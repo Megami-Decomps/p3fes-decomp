@@ -70,6 +70,39 @@
 - **`effAfterRunCommands` (`k_vpad.c`, 72 edits)**: the idiom is not a union accident. Retail reads the six-byte record's 32-bit duration three times (case 1 twice, case 0x202 once) with the same sequence each time: `addiu $3,$17,2; srl 1; andi 1` (bit 1 of the field address), halfword arm `lhu 2($17) -> sh 0($sp+0x4c)`, `lhu 4($17) -> sh 2(..)`, word arm `lwr 2($17); lwl 5($17); sw 0x4c($sp)`, then `lw 0x4c($sp)`. A pack(2) struct member (`#pragma pack(2)`, `{ u16 opcode; u32 duration; }`, 6 bytes) compiles to the `lwr/lwl` pair by itself (build/s40d lab); the runtime test and the halfword arm are hand-written in the original, so the spelling is a small unaligned-read helper with a `union { u32 value; u16 halves[2]; }` temp, which `plausibility_audit --unions2` now accepts as a packed word when its opening line carries `/* packed: <evidence> */` with two retail addresses (whole-width `lw 0x1ebbd8`, field-width `sh 0x1ebb50`). Not written: the helper body needs `(u32)&cursor[1] >> 1 & 1` (an address reduced: exempt) and the pack(2) overlay or `*(u32 *)(cursor + 1)` (a cast deref the gates flag); measured once: an inline `RuntimeRecordDuration(const u16 *)` with the packed union, the `(u32)&timed->duration >> 1 & 1` test and the existing `RuntimeDurationCommand` pack(2) member read is 52 edits (174 of 191 instructions): the compiler deletes the first read (a dead assignment in the `flags & 1` arm) that retail keeps, and addresses the halfword arm through a register (`addiu $a0,$sp,0x4c`) rather than the frame offset, so the idiom needs more than the helper.
 - **`FUN_0029ea60` / `FUN_0029ec80` / `FUN_0029ec00`**, **`func_0017fd30` / `func_0017fe10`**, **`FUN_00141660`**, **`func_0010cdd0`**: the raw 0-edit spellings are flat cursors or `(u8 *)` sums (retail forms `table + 8` / `pcId * 0x30 - 0x60` as its own `addiu`/displacement); no typed form measured below the recorded counts.
 
+## Floors round (column B of `floors63.txt`)
+
+Landed (all three are plain typed source; each verified MATCH with `tools/verify.py` on the unit):
+
+| function | edits | form |
+|---|---|---|
+| `func_0017ac60` (`g_data_2.c`) | 22 -> 0 | `DatGlobal* global = &gGlobalWork;` then `global->calendarWork.dates[i]` everywhere except the final erase (`gGlobalWork.calendarWork.dates[255].month`): a pointer to the OWNER object keeps 0x5a7 as the load displacement; a pointer to the dates folds it into the base |
+| `func_00273e90`, `func_00272400` (`brp_seq.c`) | 10 -> 0, 6 -> 0 | `#pragma opt_loop_invariants on` with the plain `work->initialSkills[i]` / `work->initialBonus.bonusNaturalStats[i]` / `work->unlockedSkills[i]` subscripts and no element pointer. Retail's "work + i in a register, field at a displacement" is the hoisted base of the subscript, not a pointer or a cast (an element pointer folds the displacement first: 10 at every setting) |
+| `FUN_003d6f80` (`fclCombineMisc.c`) | 4 -> 0 | `base->persona.id == (u32)personaId` and `(u32)personaId == 0`: the u16 pick id widened to the unsigned word, field first (the cast is the widening retail's second `andi` performs; ruled acceptable) |
+| `func_001779a0` (`datPersona.c`) | 12 -> 2 | `gPcs[i + 2].savedEquipments[j]` direct subscripts (every named `&gPcs[2]` local colours a0/a1 the other way, 10 to 25); the 2 words left are the +2 rows folded into the displacements |
+
+Reverted on the project ruling: `FUN_003d5510` (0 edits with `u32 bit; bit = j; candidate = persona->id; bit = 1u << bit;`, a single-use reordering alias). It stays NONMATCHING at 2 edits; the Residual records the 0-edit spelling and the refusal. To find: a form where the intermediate is a real value (the slot number from something other than `j`).
+
+Sweeps to run on any "retail keeps base/offset in a register" residual (`build/s40_psweep.py FILE MARKER FUNC`, `build/s40_ft.py` for whole-file spellings; scratch, not tracked): `opt_loop_invariants on` alone, with `opt_lifetimes on`, with `opt_propagation off`, with `opt_pulloutconstants off`. It converted `brp_seq.c` (two rows) and took `func_0017fd30`/`func_0017fe10` from 13 to 8. Neutral (equal to the base edit count) on: `FUN_00173040`, `FUN_0029ea60`, `FUN_0029ec00`, `FUN_0029ec80`, `FUN_004044c0`, `FUN_003f3fc0`/`4350`/`45e0`, `func_00185980`, `func_002ba3a0`, `func_00271230`; worse on `FUN_00401a00` (54), `FUN_004064e0` (59), `func_002ecc60` (77).
+
+Rows tried and left (the measured spellings are in each function's Residual):
+
+| function | edits | what the retail evidence says |
+|---|---|---|
+| `FUN_00401a00` / `FUN_00401de0` | 45 / 181 | retail's `fclShopIsOpenCard` has the literal at sp+0x60 and the by-value list copy at sp+0x70; ours the reverse. Passing `cards` directly makes no copy (47 / 172). The compiler temporary is allocated before the declared local; no spelling that keeps the copy reverses that |
+| `effAfterRunCommands` (`k_vpad.c`) | 72 | the 32-bit duration is a 4-byte copy from a halfword-aligned field with a runtime bit-1 test (two halfword copies, else `lwr`/`lwl` + `sw`). The pack(2) `RuntimeDurationCommand` read gives the `lwr`/`lwl` alone, `memcpy` a call, a pack(2) 4-byte struct copy two `lh`/`sh` with no test |
+| `FUN_004044c0` | 7 | retail narrows the slot at entry and keeps `slot * 0x40` in `$s1` across two calls; an `s16` parameter gives 9 and a row local 9 |
+| `FUN_003f3fc0`/`4350`/`45e0` | 3 | retail's `y + tilt` is a spilled compiler temporary (`sq`/`lq` at 0xb0), ours the declared local (`sw`/`lw`); x/y also take `$s5`/`$s6` the other way. The sliderY initialiser in the declaration is 8, no local 25 |
+| `func_002ecc60` | 3 | retail loads `first.z` into `$f2` before `first.x`; z-then-x stores 7, locals 3 |
+| `func_002f14a0` | 14 | the `$s0`/`$s1` pair; initialiser forms are 14 |
+| `func_002ba3a0`, `func_00185980`, `FUN_003f33d0`, `func_00271230` | 8, 7, 9, 26 | unchanged (see above; a local struct of the three cursors in `FUN_003f33d0` is 30) |
+| `func_0017fd30` / `func_0017fe10`, `H_Pad_Poll` | 13 -> 8, 11 | handed to an earlier batch after the pragma finding; `H_Pad_Poll` stores the two inverted button bytes in a stack halfword (`sb 0x4c/0x4d`, `lhu 0x4c`), a byte/halfword dual view |
+| `FUN_00173040`, `FUN_0029ea60`/`ec00`/`ec80`, `h_campComuUpdateDrawTask` | 2, 10, 4, 10 / n/a | unchanged floors; the sweeps above are neutral |
+| `func_002eba50` (`btlVoice.c`) | 4 -> 2 (spelling not landed) | arm 1: `pair[1] = dead[1]; second = pair[1];` puts retail's pair stores before the copy into `second`; arm 3 reads the copy `$s0` where retail reads `$s1` in every order of the three statements (copy propagation of `first = dead[1]` is not stopped by `opt_propagation off`). The `second = pair[1]` read-back is asymmetric, so the 4-edit symmetric form stays |
+| `FUN_0036e2f0` (`mt_evtMain.c`) | 11 | five `entry` spellings (`+ i`, after/before `key`, direct subscripts, `!value`) 11, 18 or 24; retail's `poll + i * 12` with kind at +8 and value at +0xc is the sum before the `value == 0` branch, which an `entry` pointer renders as `addiu 8` |
+| `func_002c0ac0` (`btlEffect.c`) | 2 | retail forms `(table + 0x1c) + id * 44` and `(table + 0x20) + id * 44` (two consecutive words); only the byte-offset form measures 0, the typed spellings fold the member offset into the load (15-28). No change |
+| `bppMain0020edf0` (`bpp_main.c`) | 2 | the order of the `selectedId` and `action->unit->id` loads in the second arm; the 0-edit getter is a single-use steering helper. No change |
+
 ## Levers (matching-levers F.30, F.31)
 
 See the two new entries in `docs/matching-levers.md`.

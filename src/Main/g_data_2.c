@@ -58,7 +58,7 @@ extern void FUN_003eff00(s32 index, void* out);
 void FUN_00179360(u32 saveType, u32 id, u32 size, const void* data);
 void FUN_0017a430(u32 saveType, u32 id, u32 size, const void* data);
 u32 func_0017d7b0(void);
-int FUN_0017c2f0(const u32* left, const u32* right);
+int FUN_0017c2f0(const void* leftArg, const void* rightArg);
 u32 FUN_0017d450(s32 index, const FclShopStockResult* fresh);
 
 
@@ -1530,8 +1530,10 @@ void func_0017c280(void)
 #pragma pop
 
 // FUN_0017c2f0
-s32 FUN_0017c2f0(const u32* left, const u32* right)
+int FUN_0017c2f0(const void* leftArg, const void* rightArg)
 {
+    const u32* left = leftArg;
+    const u32* right = rightArg;
     const s16* leftValue = (const s16*)*left;
     const s16* rightValue = (const s16*)*right;
     return FUN_00403740(*leftValue) - FUN_00403740(*rightValue);
@@ -1559,7 +1561,7 @@ void FUN_0017c350(void)
     }
     if (count != 0)
     {
-        qsort(sorted, count, 4, (int (*)(const void*, const void*))FUN_0017c2f0);
+        qsort(sorted, count, 4, FUN_0017c2f0);
         count = 0;
         while (count < 4)
         {

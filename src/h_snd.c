@@ -172,9 +172,9 @@ extern void func_0054d220(void* handle, s32 frames);
 
 extern void func_00540ec0(void);
 extern void func_0054d060(void* handle);
-extern void* func_0054d030(void* control, void* buffer, u32 size);
+extern void* func_0054d030(const HsndBackendControl* control, void* buffer, u32 size);
 extern void func_0054d0a0(void* handle, const char* name);
-extern void func_0054d0b8(void* handle, s32 bank, s16 id);
+extern void func_0054d0b8(void* handle, s32 bank, s32 id);
 extern void func_0054d0d0(void* handle, void* data0, void* data1);
 extern void func_0054d0e8(void* handle, void* data, s32 parameter);
 extern void func_0054d100(void* handle);
@@ -303,9 +303,9 @@ void func_00108740(void)
 
 extern void func_00540ec0(void);
 extern void func_0054d060(void* handle);
-extern void* func_0054d030(void* control, void* buffer, u32 size);
+extern void* func_0054d030(const HsndBackendControl* control, void* buffer, u32 size);
 extern void func_0054d0a0(void* handle, const char* name);
-extern void func_0054d0b8(void* handle, s32 bank, s16 id);
+extern void func_0054d0b8(void* handle, s32 bank, s32 id);
 extern void func_0054d0d0(void* handle, void* data0, void* data1);
 extern void func_0054d0e8(void* handle, void* data, s32 parameter);
 extern void func_0054d100(void* handle);
@@ -536,19 +536,10 @@ u8 func_00109170(void)
     return false;
 }
 
-/* Retail 0x1091A4-0x109994: reconstructed BGM and backend dispatch logic from retail instructions. W415 swapped the non-CDVD branch bodies to emit 0x001025c0 before 0x00102530 (nd 1202 -> 1202, object 1852/2080). W419 permuted all 24 declarations of name/handle/channelOffset/channel; every result stayed nd 796, object 1764. W419 ascending switch-case group order regressed to nd 828, object 1764; a scoped case-local index stayed nd 795, object 1764, while qualified indexing regressed to nd 939, object 1852. */
-// Retail common setup overrides channel 2 to flags=3/voices=1; dispatch bodies are present, with only the final tail still differing (1820/2080 bytes, 87.5%).
-// FUN_00109180 NONMATCHING
-void H_Snd_00109180(s32 channelIndex)
+/* Starts the pending BGM or sound stream request on channelIndex. */
+// FUN_00109180
+u8 H_Snd_00109180(s32 channelIndex)
 {
-    // Residual (168 edit instructions, 506/517 instructions; the opcode sequence matches except four missing address
-    // rebuilds): retail rebuilds &sBackendControls[channelIndex] for each func_0054d030 call from a fresh idx*0x28
-    // (lui/addiu/addu, never reusing the address of .flags it stored to before the switch), this body keeps that address
-    // in a register across the jump table, which shifts the temporaries of the whole setup (the literal 2 lands in a2 for
-    // a0, the class address in a1 for v1). Tried: the control pointer as a local (279, 283), `+` for `&[]`, a static
-    // inline for the shared create/test/fade tail used by three arms (168), opt_lifetimes, opt_loop_invariants,
-    // opt_propagation, opt_dead_assignments, opt_strength_reduction (all 168), opt_common_subs off (830), the id parameter
-    // of func_0054d0b8 as s32/u32 (166).
     char name[256];
 
     if (channelIndex == 0)
@@ -582,7 +573,7 @@ void H_Snd_00109180(s32 channelIndex)
         func_0054d208(sChannels[0].handle, 1);
         sChannels[channelIndex].active = 1;
         sChannels[channelIndex].state = HSND_CHANNEL_STARTING;
-        return;
+        return true;
     }
 
     if (sChannels[channelIndex].handle != NULL)
@@ -733,6 +724,7 @@ void H_Snd_00109180(s32 channelIndex)
 
     sChannels[channelIndex].active = 1;
     sChannels[channelIndex].state = HSND_CHANNEL_STARTING;
+    return true;
 }
 
 // FUN_001099A0

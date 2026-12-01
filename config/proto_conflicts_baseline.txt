@@ -229,7 +229,6 @@ func_004b7760 | 1
 func_004b79d0 | 1
 func_004bad50 | 1
 func_004be310 | 2
-func_004c6c20 | 1
 func_004ca030 | 2
 func_004caf10 | 1
 func_004cb420 | 1

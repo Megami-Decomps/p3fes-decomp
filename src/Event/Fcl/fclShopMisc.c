@@ -3640,6 +3640,7 @@ s32 FUN_003f3280(const void *leftEntry, const void *rightEntry)
 NmContext *FUN_003f33d0(s32 mode, u32 options)
 {
     // Residual: 9 edits (64 before the scans shared one cursor, 19 then, 11 with opt_loop_invariants and opt_lifetimes on, 9 with the two result tests written as `if ((other = ...) != NULL)`, which tests the call's `$v0` as retail does): all nine are the frame slots. The shared cursor `index` stays in memory because its address reaches FUN_003f00d0 (the stock steps and the first-stock lookup), at 0x13C; retail has three slots (catalogue cursor 0x134, first-stock index 0x138, stock cursor 0x13C), the catalogue cursor's address never taken. No scalar local gives the third slot (a local struct grouping the cursors does: the FUN_003f39a0 Residual).
+    // Floors round: the three cursors as one local struct (catalog, firstStock, stock) are 30 edits; every opt_* knob beyond the two already on is 9 or worse.
     // With options bit 2 the retail result is the 0/1 of FUN_003f3e60 (g_data_2.c tests it against NULL), hence the cast.
     NmContext *owner;
     u32 flags = 0;
@@ -3879,6 +3880,7 @@ u32 FUN_003f3f00(FclShopListOwner *task)
 void FUN_003f3fc0(s32 x, s32 y, s32 alpha, NmContext *owner)
 {
     // Residual: 3 edits; as FUN_003f4350 / FUN_003f45e0 retail spills the slider y (y + tilt) as a compiler temporary (sq/lq), ours as the declared local (sw/lw).
+    // Floors round: retail also has x in $s5 and y in $s6 (ours the reverse, the first two `move`s). Without the sliderY local the sum is recomputed at both uses (25), declared with its initializer 8, assigned after scroll 16; every opt_* knob is 3 or worse (the function is already under optimization_level 1).
     s32 panelAlpha = 0;
     NmNode *selected = owner->list.cursor;
     FclShopSlideWork *work = owner->mgr->work;
@@ -7033,8 +7035,10 @@ u32 FUN_003fd990(FclShopPartyList *party)
 #pragma push
 #pragma opt_propagation off
 // FUN_003FDCC0
-void FUN_003fdcc0(FclResultStream *stream, FclDrawResult *draw, FclShopPartyList *party)
+void FUN_003fdcc0(FclResultStream* stream, void* payload, void* context)
 {
+    FclDrawResult * draw = payload;
+    FclShopPartyList * party = context;
     FclShopPartyMember *member = stream->work;
     s32 badges[2] = {96, 84};
     s32 x = draw->x_offset;
@@ -7099,11 +7103,11 @@ u32 FUN_003fdf80(FclShopPartyList *handles)
 {
     FclShopListLink *link;
 
-    FUN_003e0680(handles->result, (FclResultCallback)FUN_003fdcc0, handles);
+    FUN_003e0680(handles->result, FUN_003fdcc0, handles);
     for (link = handles->owner->list.head; link != NULL; link = link->next) {
         FclShopListMeta *meta = ((FclShopListMeta *)link->obj);
 
-        FUN_003e0680(meta->result, (FclResultCallback)FUN_003fdcc0, handles);
+        FUN_003e0680(meta->result, FUN_003fdcc0, handles);
         FUN_003c6380(meta->task);
     }
     return 0;
@@ -8588,6 +8592,7 @@ static inline FclShopKeyRule *fclShopFindKeyRule(u16 key, DatPersonaWork *person
 u32 FUN_00401a00(s16 itemId, DatPersonaWork *persona, s16 *outSkill)
 {
     // Residual: 45 edits; retail keeps the open-card list copy at sp+0x60 and its slot at sp+0x70 (ours the reverse), hoists the three copy-loop operands and orders the key lookup loads row, index, count.
+    // Floors round: passing `cards` itself to fclShopIdAt (no `*list`) makes no per-iteration copy at all (47 edits, FUN_00401de0 172); the helper split `fclShopIsOpenCardIn(FclShopIdList *, item)` is the same 47; opt_* knobs (loop_invariants, lifetimes, propagation, pulloutconstants, common_subs, strength_reduction, dead_code, singly and in pairs) are 45 or worse. Retail allocates the literal below the by-value copy (0x60, 0x70), i.e. the compiler temporary is created before the declared local; no spelling that keeps the copy changed that order.
     FclShopKeyRule *rule;
     u16 fallback;
     u16 *skill;
@@ -9679,6 +9684,7 @@ void FUN_00404470(s16 slot, s32 unused)
 void FUN_004044c0(s32 slot)
 {
     // Residual: 7 edits (the wide slot parameter gives retail's narrowing for the first call); retail also forms slot * 0x40 right after that narrowing and keeps the offset in a saved register, ours keeps the raw slot and scales at the use.
+    // Floors round: an s16 slot parameter (retail's own prologue narrowing, prototype changed in fclFacility.c) is 9 edits, with a `row = &gFclShopSlots[slot]` local 9; every opt_* knob singly or in pairs is 7 or worse.
     FclShopPersonaRef *persona;
     FclShopRequirement *req;
     s16 stat;
@@ -10844,8 +10850,10 @@ typedef struct FclShopNameFont {
 static char sFclCompendiumNumberFormat[4] = "%d";
 
 // FUN_0040A7F0
-void FUN_0040a7f0(FclResultStream *unused, FclShopSpriteNode *sprite, FclShopDrawRecord *draw)
+void FUN_0040a7f0(FclResultStream* unused, void* payload, void* context)
 {
+    FclShopSpriteNode * sprite = payload;
+    FclShopDrawRecord * draw = context;
     s32 x;
     s32 y;
     /* Y of the visible name row, separate from the fixed panel origin. */
@@ -11057,8 +11065,10 @@ void FUN_0040a7f0(FclResultStream *unused, FclShopSpriteNode *sprite, FclShopDra
 
 // Residual: retail adds the skill table row offset before the table base (offset + base); typed table indexing emits base + offset, matching needs flat stride math (banned).
 // FUN_0040B3A0
-void FUN_0040b3a0(u32 unused,FclShopSpriteNode *node,FclShopDrawData *data)
+void FUN_0040b3a0(FclResultStream* unused, void* payload, void* context)
 {
+    FclShopSpriteNode * node = payload;
+    FclShopDrawData * data = context;
   int x;
   int y;
   int alpha;
@@ -11123,20 +11133,20 @@ void FUN_0040b630(u32 x,u32 y,u16 alpha,FclShopListOwner *owner)
   data.owner = owner;
   data.selected = 0;
   work->flags = work->flags | 4;
-  FUN_003e0680(spriteList,(FclResultCallback)FUN_0040a7f0,&data);
+  FUN_003e0680(spriteList,FUN_0040a7f0,&data);
   flags = work->flags;
   work->flags = flags & 0xfffffffb;
   work->flags = flags & 0xfffffffb | 4;
   FUN_003c4e70(owner);
   work->flags = work->flags & 0xfffffffb;
-  FUN_003e0680(spriteList,(FclResultCallback)FUN_0040a7f0,&data);
+  FUN_003e0680(spriteList,FUN_0040a7f0,&data);
   if (selectList != 0) {
     data.x = x;
     data.y = y;
     data.alpha = alpha;
     data.owner = owner;
     data.selected = owner->list.cursor;
-    FUN_003e0680(selectList,(FclResultCallback)FUN_0040b3a0,&data);
+    FUN_003e0680(selectList,FUN_0040b3a0,&data);
   }
 }
 
@@ -11155,7 +11165,7 @@ void FUN_0040b780(u32 x, u32 y, u16 alpha, FclShopListOwner *owner, FclShopListL
     record.alpha = alpha;
     record.owner = owner;
     record.link = link;
-    FUN_003e0680(result, (FclResultCallback)FUN_0040a7f0, &record);
+    FUN_003e0680(result, FUN_0040a7f0, &record);
 }
 
 // FUN_0040B840
@@ -11626,7 +11636,7 @@ void FUN_0040cad0(FclShopResultTask *work)
       record.alpha = (u16)owner->mgr->alpha;
       record.owner = owner;
       record.link = link;
-      FUN_003e0680(meta->result,(FclResultCallback)FUN_0040cc30,&record);
+      FUN_003e0680(meta->result,FUN_0040cc30,&record);
     }
     link = link->next;
     count = count + 1;
@@ -11642,12 +11652,14 @@ void FUN_0040cad0(FclShopResultTask *work)
   record.alpha = (u16)owner->mgr->alpha;
   record.owner = owner;
   record.link = selected;
-  FUN_003e0680(meta->result,(FclResultCallback)FUN_0040cc30,&record);
+  FUN_003e0680(meta->result,FUN_0040cc30,&record);
 }
 
 // FUN_0040CC30
-void FUN_0040cc30(FclResultStream *stream, FclShopSpriteNode *sprite, FclShopDrawRecord *draw)
+void FUN_0040cc30(FclResultStream* stream, void* payload, void* context)
 {
+    FclShopSpriteNode * sprite = payload;
+    FclShopDrawRecord * draw = context;
     s32 x;
     s32 y;
     s32 alpha;
@@ -11811,7 +11823,7 @@ void FUN_0040d3b0(u32 x, u32 y, u16 alpha, FclShopListOwner *owner)
     record.alpha = alpha;
     record.owner = owner;
     record.link = 0;
-    FUN_003e0680(work->result, (FclResultCallback)FUN_0040cc30, &record);
+    FUN_003e0680(work->result, FUN_0040cc30, &record);
 }
 
 // FUN_0040D400

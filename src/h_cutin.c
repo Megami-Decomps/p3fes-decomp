@@ -108,8 +108,6 @@ typedef struct MaestroStreamWork
 
 
 static const RwV3d sRotationAxisZ = {0.0f, 0.0f, 1.0f};
-extern RwMatrix* func_004c2fc0(RwReal oneMinusCosine, RwReal sine, RwMatrix* matrix, const RwV3d* unitAxis, RwOpCombineType combineOp);
-extern RwV3d* func_004c6c20(RwV3d* pointsOut, const RwV3d* pointsIn, RwUInt32 numPoints, const RwMatrix* matrix);
 static const char* const sCutinPackNames[225] = {
     "c01_1100.cpk", "c01_1101.cpk", "c01_1201.cpk", "c01_1c00.cpk",
     "c01_3101.cpk", "c02_1101.cpk", "c02_1102.cpk", "c02_1104.cpk",
@@ -1735,8 +1733,8 @@ void campD8SetSprite(MaestroRenderNode* node, u32 setStates)
         polynomial = x2 * polynomial + (-0.16666667f);
         cubic = x2 * x;
         sine = x + cubic * polynomial;
-        rotation = func_004c2fc0(oneMinusCosine, sine, matrix, &sRotationAxisZ, rwCOMBINEREPLACE);
-        func_004c6c20(transformed, source, 4, rotation);
+        rotation = RwMatrixRotateOneMinusCosineSine(matrix, &sRotationAxisZ, oneMinusCosine, sine, rwCOMBINEREPLACE);
+        RwV3dTransformPoints(transformed, source, 4, rotation);
         RwMatrixDestroy(rotation);
         for (index = 0; index < 4; index++)
         {

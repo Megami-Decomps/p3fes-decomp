@@ -74,12 +74,12 @@ extern u32 sKClumpList7DrawEnabled;
 extern u32 sKClumpList8DrawEnabled;
 extern u32 sKClumpDebugSphereEnabled;
 
-extern void* K_Clump_AtomicMatUsrDataCb(void* geometry, const char** name);
-extern void* K_Clump_FindIntUsrDataFrameCb(void* object, u32* context);
-extern void* K_Clump_IntUsrDataAtCb(void* object, u32* context);
+extern void* K_Clump_AtomicMatUsrDataCb(void* geometry, void* data);
+extern void* K_Clump_FindIntUsrDataFrameCb(void* object, void* data);
+extern void* K_Clump_IntUsrDataAtCb(void* object, void* data);
 extern void func_001a71a0(u32* state, u32 kind, void* object, u32 enabled, u32 flags);
-extern void* func_001a7370(void* material, u32* state);
-extern void* func_001a74e0(void* object, u32* state);
+extern void* func_001a7370(void* material, void* data);
+extern void* func_001a74e0(void* object, void* data);
 /* Free-list set: nine independent singly linked lists of material nodes. */
 extern void func_001a7710(KClumpFreeState* state);
 extern void func_001a7910(void* object, f32* scale);
@@ -128,8 +128,9 @@ u32 K_Clump_MatUsrDataHasData(const RpMaterial* material, const char* name)
 }
 
 // FUN_001A65C0
-void* K_Clump_AtomicMatUsrDataCb(void* geometry, const char** name)
+void* K_Clump_AtomicMatUsrDataCb(void* geometry, void* data)
 {
+    const char** name = data;
     KClumpAtomicSearch* search = (KClumpAtomicSearch*)name;
     KClumpResourceList* resourceList;
     s32 resourceIndex;
@@ -172,7 +173,7 @@ u32 K_Clump_ClumpHasMatUsrData(void* clump, const char* name)
 
     context.found = 0;
     strcpy(context.copiedName, name);
-    func_004916d0(clump, (KClumpCallback)K_Clump_AtomicMatUsrDataCb, &context);
+    func_004916d0(clump, K_Clump_AtomicMatUsrDataCb, &context);
     return context.found;
 }
 
@@ -208,8 +209,9 @@ u32 K_Clump_GeometryHasMatUsrData(void* geometry, const char* name)
 }
 
 // FUN_001a6860
-void* K_Clump_FindIntUsrDataFrameCb(void* object, u32* context)
+void* K_Clump_FindIntUsrDataFrameCb(void* object, void* data)
 {
+    u32* context = data;
     s32 resourceIndex;
     s32 materialIndex;
     s32 elementIndex;
@@ -233,7 +235,7 @@ void* K_Clump_FindIntUsrDataFrameCb(void* object, u32* context)
             }
         }
     }
-    func_004cb6e0(object, (KClumpCallback)K_Clump_FindIntUsrDataFrameCb, context);
+    func_004cb6e0(object, K_Clump_FindIntUsrDataFrameCb, context);
     return object;
 }
 
@@ -271,13 +273,14 @@ void* K_Clump_FindIntUsrDataFrame(void* object, const char* name, s32 value)
             }
         }
     }
-    func_004cb6e0(geometry, (KClumpCallback)K_Clump_FindIntUsrDataFrameCb, context.nameCopy);
+    func_004cb6e0(geometry, K_Clump_FindIntUsrDataFrameCb, context.nameCopy);
     return context.result;
 }
 
 // FUN_001a6af0
-void* K_Clump_CountIntUsrDataCb(void* object, u32* context)
+void* K_Clump_CountIntUsrDataCb(void* object, void* data)
 {
+    u32* context = data;
     s32 resourceIndex;
     s32 elementIndex;
     void* material;
@@ -296,7 +299,7 @@ void* K_Clump_CountIntUsrDataCb(void* object, u32* context)
             }
         }
     }
-    func_004cb6e0(object, (KClumpCallback)K_Clump_CountIntUsrDataCb, context);
+    func_004cb6e0(object, K_Clump_CountIntUsrDataCb, context);
     return object;
 }
 
@@ -326,13 +329,14 @@ s32 K_Clump_CountIntUsrData(void* object, const char* name)
             }
         }
     }
-    func_004cb6e0(clump, (KClumpCallback)K_Clump_CountIntUsrDataCb, &context);
+    func_004cb6e0(clump, K_Clump_CountIntUsrDataCb, &context);
     return (s32)context.count;
 }
 
 // FUN_001a6d20
-void* K_Clump_IntUsrDataAtCb(void* object, u32* context)
+void* K_Clump_IntUsrDataAtCb(void* object, void* data)
 {
+    u32* context = data;
     s32 resourceIndex;
     s32 elementIndex;
     void* material;
@@ -362,7 +366,7 @@ void* K_Clump_IntUsrDataAtCb(void* object, u32* context)
             }
         }
     }
-    func_004cb6e0(object, (KClumpCallback)K_Clump_IntUsrDataAtCb, context);
+    func_004cb6e0(object, K_Clump_IntUsrDataAtCb, context);
     return object;
 }
 
@@ -399,7 +403,7 @@ void K_Clump_GetIntUsrDataAt(KClumpIntPropertyResult* result, void* object, cons
             }
         }
     }
-    func_004cb6e0(geometry, (KClumpCallback)K_Clump_IntUsrDataAtCb, &context);
+    func_004cb6e0(geometry, K_Clump_IntUsrDataAtCb, &context);
     *result = context.result;
 }
 
@@ -539,8 +543,9 @@ static const u32 sClumpKindRank[10] = { 0, 1, 7, 8, 5, 6, 9, 2, 4, 3 };
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_001a7370
-void* func_001a7370(void* material, u32* state)
+void* func_001a7370(void* material, void* data)
 {
+    u32* state = data;
     s32 kind;
     s32 current;
     s32 candidate;
@@ -591,8 +596,9 @@ static void* kclump_alpha_callback(void* material, void* data)
 }
 
 // FUN_001a74e0
-void* func_001a74e0(void* object, u32* state)
+void* func_001a74e0(void* object, void* data)
 {
+    u32* state = data;
     u32 callbackState[3];
     void* resources;
 
@@ -600,7 +606,7 @@ void* func_001a74e0(void* object, u32* state)
     resources = ((KClumpContainer*)object)->resources;
     if (resources != NULL)
     {
-        FUN_004932c0(resources, (KClumpCallback)func_001a7370, callbackState);
+        FUN_004932c0(resources, func_001a7370, callbackState);
         func_001a71a0(state, callbackState[0], object, callbackState[1], callbackState[2]);
     }
     return object;
@@ -612,7 +618,7 @@ void* func_001a7570(void* clump)
     KClumpFreeState* state;
 
     state = RwCalloc(1, 0x2c, 0x40000);
-    func_004916d0(clump, (KClumpCallback)func_001a74e0, state);
+    func_004916d0(clump, func_001a74e0, state);
     if (state->unk04 == 0 &&
         (state->active == 0 ||
          (state->lists[2] == NULL && state->lists[1] == NULL && state->lists[3] == NULL &&
@@ -1163,7 +1169,7 @@ void func_001a8140(void* stateData, u32 mode)
 #pragma pop
 
 // FUN_001A8820
-void* K_Clump_RenderAtomicIfVisibleCb(void* item)
+void* K_Clump_RenderAtomicIfVisibleCb(void* item, void* data)
 {
     RwSphere* sphere;
     if ((((RpAtomic*)item)->object.object.flags & 4) == 0)
@@ -1191,7 +1197,7 @@ void* K_Clump_RenderAtomicIfVisibleCb(void* item)
 // FUN_001a88e0
 void func_001a88e0(void* object)
 {
-    func_004916d0(object, (KClumpCallback)K_Clump_RenderAtomicIfVisibleCb, NULL);
+    func_004916d0(object, K_Clump_RenderAtomicIfVisibleCb, NULL);
 }
 
 // FUN_001a8910

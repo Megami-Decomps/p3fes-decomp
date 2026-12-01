@@ -1794,10 +1794,9 @@ void func_002e5060(BtlCamera* camera)
 }
 
 /* Frames the party/enemy pair for the camera (side-on framing); same-genus pairs use the boss presets. */
-// FUN_002e58a0 NONMATCHING
+// FUN_002e58a0
 void func_002e58a0(BtlCamera *camera)
 {
-    // Residual: 36 edit instructions of 545, 5 non-register diffs: retail reads camera->action again from the saved register at the two arms of the party/enemy test (`lw $v0, 0xE0($s4)` before each targetedActions[0] read), this body reuses the value already in $v0 across the join, and the state-history loads of the inlined close-view test take `$v0/$v1` where this one takes `$v1/$a0` (the camera->action value sits in `$a0` in retail, in `$v0` here). The 1-edit form is a same-type alias of the camera parameter (`BtlCamera *cameraWork = camera;` used for every later access: banned alias temporary, recorded so nobody retries it); its last instruction is the loop's `targetedActions[index]` address (`addu idx4, base` here, `addu base, idx4` in retail; u16/u32 index, pointer-add, index[array], pointer local, for/while all give index-first). Not enough: the file's inline btlCameraGetCloseView and an inline `btlCameraFaceTargets(camera)` helper for the first block (a parameter copy is propagated away) compile to the same 36 as spelling every read `camera->action...`.
     RwV3d firstCenter;
     RwV3d secondCenter;
     RwV3d lookAt;
@@ -1833,7 +1832,7 @@ void func_002e58a0(BtlCamera *camera)
     BtlUnit *first;
     BtlUnit *second;
     BtlUnit *target;
-    BtlAction *targetAction;
+    BtlAction **slot;
     u16 index;
     s32 reverseSide;
     s32 allowCut;
@@ -1843,7 +1842,9 @@ void func_002e58a0(BtlCamera *camera)
         unit = camera->action->unit;
         if (unit->genus == 0) {
             for (index = 0; index < camera->action->target.targetedCount; index++) {
-                target = camera->action->target.targetedActions[index]->unit;
+                /* element pointer: retail adds the base first (matching-levers E.5) */
+                slot = &camera->action->target.targetedActions[index];
+                target = (*slot)->unit;
                 if (target->genus == 1) {
                     btlUnitFaceTarget(target, &unit->pos);
                 }
@@ -1851,16 +1852,14 @@ void func_002e58a0(BtlCamera *camera)
         }
     }
     allowCut = btlCameraGetCloseView(camera->action);
-    second = camera->action->unit;
-    if (second->genus == 0) {
-        targetAction = camera->action;
-        first = second;
-        second = targetAction->target.targetedActions[0]->unit;
+    if (camera->action->unit->genus == 0) {
+        first = camera->action->unit;
+        second = camera->action->target.targetedActions[0]->unit;
         reverseSide = 0;
         forceActorSide = 1;
     } else {
-        targetAction = camera->action;
-        first = targetAction->target.targetedActions[0]->unit;
+        first = camera->action->target.targetedActions[0]->unit;
+        second = camera->action->unit;
         reverseSide = 1;
         forceActorSide = 0;
     }
@@ -4350,7 +4349,8 @@ void func_002eba50(BtlAction* action)
     s32 i;
     BtlUnit* first;
     BtlUnit* second;
-    // Residual: 10 register-renumber edits, no structural difference (281/281 instructions; opt_loop_invariants + opt_lifetimes + opt_propagation off + opt_pulloutconstants off: 15 -> 10; 1,800 permuted declaration orders). Retail colours the formation `$s5` and the second unit `$s6`; this body has them the other way round. Both are numbered by their first assignment (a declared local at its first definition, the formation at the call), so the second unit would have to be assigned before the formation call; no declaration position moves either.
+    // Floors round: 2 edits with `first = dead[0]; pair[0] = first; pair[1] = dead[1]; second = pair[1];` in the first arm (retail stores both pair words before the copy into second), the last arm's reads of `first` stay at 2 in every order (second = first before or after the stores, chain assignment, `second = pair[0]`, pair[0] first through first or dead[1]): the copy of dead[1] into first is propagated to $s0 whatever the order; the asymmetric `second = pair[1]` is not landed.
+    // Residual: 4 edits of 281 (was 10; 1,800 permuted declaration orders did not move it, building the pair from `first`/`second` did: the formation and the second unit now get retail's $s5/$s6). Left: retail stores pair[0]/pair[1] before the copy into `second` in the first arm, and in the last arm reads `first` ($s1) for the store and the copy where this compile reads the value register ($s0).
 
     gBtl->flags &= ~0x02000000;
     gBtl->flags |= 0x00080000;
@@ -4389,9 +4389,9 @@ void func_002eba50(BtlAction* action)
     formation = func_002b8f90(0);
     if (action == NULL) {
         first = dead[0];
-        pair[0] = first;
-        pair[1] = dead[1];
         second = dead[1];
+        pair[0] = first;
+        pair[1] = second;
         phase = 2;
         btlPacketRegister(FUN_002dd690(3, "E1A4_97.ADX"), BTLPACKET_TYPE_1);
     } else if (current->unit == dead[0]) {
@@ -4902,6 +4902,7 @@ extern const BtlVoiceJointRow gBtlVoiceJointRowsE6[];
 void func_002ecc60(s16* outA, s16* outB)
 {
     // Residual: 3 edit instructions (retail loads pair.first.z into $f2 and pair.first.x into $f0 together at the top of the first direction block, then subtracts x and z; this body loads z after the first store). The rest matches: the loop test computes the row address and `&row->idA` once (`*(idA = &rows[index].idA) != -1`, a plain `rows[index].idA != -1` test gives 40 edits), `foundA = *idA` is 59 edits, the stack layout needs the two joint vectors and the four directions as two aggregates (`pair`, `dir`) declared before the scalar `center`/`origin`. Statement-order, temporary and `RwV2dDotProduct` spellings of the direction block did not move the load.
+    // Floors round: z-then-x stores 7 edits, a `firstZ` local and `firstX`/`firstZ` locals 3; opt_* knobs are 3 or far worse (loop_invariants 77, propagation off 37).
     RwV3d center;
     RwV2d origin;
     BtlVoiceJointPair pair;
@@ -6745,6 +6746,7 @@ void func_002f0ea0(BtlAction* action)
 u32 func_002f14a0(BtlAction* action)
 {
     // Residual: retail keeps the loop index in $s0 and the slot count in $s1; this body gets them the other way round (nd 13, 120/120 insns). Declaration order, count type and init order do not move the pair. Measured with ra_whatif: b210 numbers a loop-carried local at its declaration (the index, v33) and a single-definition local at its definition (count, v40), so count is always pushed after, coloured before, the index; the pair swaps only if count were numbered between the parameter and the index (`--moves --want "33=s0,40=s1"`: v40 -> 32.5..33.5) or the index above v40. Block-scoped index declarations, a second definition of count (`count = 0; ...count = count;`) and count declared first all leave 14 edits: count's web is split by the second definition and block locals are numbered with the function-scope ones.
+    // Floors round: `s32 count = gBtl->bossSlots[3].count;` as an initializer (before or after the indices, with `actionIndex = 0` initialised too) is 14 as well; the opt_* sweep adds nothing beyond opt_loop_invariants on.
     u16 actionIndex;
     u16 cleanupIndex;
     s32 count;
@@ -7398,29 +7400,25 @@ u32 func_002f2b40(BtlAction* action)
   return status != 0;
 }
 
-#pragma push
-#pragma opt_loop_invariants on
-#pragma opt_lifetimes on
-// FUN_002f2b90 NONMATCHING
+// FUN_002f2b90
 void func_002f2b90(BtlAction* action)
 {
-    // Residual: 32 register-renumber edits, no structural difference (381/381 instructions). Retail colours `action` and the second formation packet `$s2` and the three parent packets (start, animation, effect) `$s4`; this body gets them the other way round (tools/ra_sim.py: `action` is pushed before the effect packet). 80 random declaration orders and merging the parent packets into one variable do not move it (opt_lifetimes + opt_loop_invariants are kept; the other pragma knobs tie).
-    u64 actionUID;
-    BtlPacket* packet;
-    BtlPacket* startPacket;
-    BtlPacket* camPacket;
-    BtlPacket* animPacket;
-    BtlPacket* effectPacket;
-    BtlPacket* sePacket;
-    BtlPacket* formPacket;
-    struct BtlFormationState* formationA;
-    struct BtlFormationState* formationB;
-    char formationName[0x80];
     u32 colorFirst;
     u32 colorSecond;
-    u32 colorId;
-    s32 animFrames;
+    char formationName[0x80];
     u16 skillId;
+    s64 actionUID;
+    BtlPacket* effectPacket;
+    BtlPacket* parentPacket;
+    BtlPacket* camPacket;
+    struct BtlFormationState* formationB;
+    BtlPacket* packet;
+    BtlPacket* sePacket;
+    BtlPacket* formPacket0;
+    BtlPacket* formPacket1;
+    u32 colorId;
+    struct BtlFormationState* formationA;
+    s32 animFrames;
 
     actionUID = action->uid;
     animFrames = func_002835e0(action->unit, 0x17, 1.0f);
@@ -7428,13 +7426,13 @@ void func_002f2b90(BtlAction* action)
     formationA = func_002b8f90(0);
     formationB = func_002b8f90(1);
     btlFormationCopyRecord(formationA, func_002f87e0(5));
-    startPacket = FUN_002d1d00(action, 2, "NYX_TAROT_CHANGE");
-    startPacket->preUpdateDelay = 0x1e;
-    startPacket->actionUID = action->uid;
-    btlPacketRegister(startPacket, BTLPACKET_TYPE_0);
+    parentPacket = FUN_002d1d00(action, 2, "NYX_TAROT_CHANGE");
+    parentPacket->preUpdateDelay = 0x1e;
+    parentPacket->actionUID = action->uid;
+    btlPacketRegister(parentPacket, BTLPACKET_TYPE_0);
     camPacket = btlCameraCreateSetStatePacket(NULL, 1);
     camPacket->unk_00 = 4;
-    camPacket->parentUID = startPacket->uid;
+    camPacket->parentUID = parentPacket->uid;
     camPacket->preUpdateDelay = 0x10;
     btlPacketRegister(camPacket, BTLPACKET_TYPE_0);
     packet = func_002bb2f0(formationA, action->unit, (s16)animFrames + 6, 0, 0x200);
@@ -7442,19 +7440,19 @@ void func_002f2b90(BtlAction* action)
     packet->parentUID = camPacket->uid;
     packet->actionUID = action->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_3D);
-    animPacket = btlUnitCreateAnimPacket(action->unit, 0x17, 0, 1.0f, 0);
-    animPacket->unk_00 = 4;
-    animPacket->parentUID = camPacket->uid;
-    animPacket->preUpdateDelay = 4;
-    animPacket->actionUID = action->uid;
-    btlPacketRegister(animPacket, BTLPACKET_TYPE_1);
+    parentPacket = btlUnitCreateAnimPacket(action->unit, 0x17, 0, 1.0f, 0);
+    parentPacket->unk_00 = 4;
+    parentPacket->parentUID = camPacket->uid;
+    parentPacket->preUpdateDelay = 4;
+    parentPacket->actionUID = action->uid;
+    btlPacketRegister(parentPacket, BTLPACKET_TYPE_1);
     packet = btlFormation002b8d60(3, 0xfff);
     packet->unk_00 = 4;
-    packet->parentUID = animPacket->uid;
+    packet->parentUID = parentPacket->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
     packet = btlEffectCreateSpriteFramePacket(action->unit, skillId);
     packet->unk_00 = 4;
-    packet->parentUID = animPacket->uid;
+    packet->parentUID = parentPacket->uid;
     packet->actionUID = actionUID;
     btlPacketRegister(packet, BTLPACKET_TYPE_2D);
     FUN_0029ea60(skillId, &colorFirst, &colorSecond);
@@ -7491,46 +7489,46 @@ void func_002f2b90(BtlAction* action)
     sePacket->unk_00 = 4;
     sePacket->parentUID = effectPacket->uid;
     btlPacketRegister(sePacket, BTLPACKET_TYPE_1);
-    formPacket = btlFormationCreatePacket(formationB, action->unit, action->unit, 0, 0);
-    formPacket->unk_00 = 4;
-    formPacket->parentUID = effectPacket->uid;
-    formPacket->preUpdateWait.type = 4;
-    formPacket->preUpdateWait.value = sePacket->uid;
-    formPacket->actionUID = actionUID;
-    btlPacketRegister(formPacket, BTLPACKET_TYPE_3D);
+    formPacket0 = btlFormationCreatePacket(formationB, action->unit, action->unit, 0, 0);
+    formPacket0->unk_00 = 4;
+    formPacket0->parentUID = effectPacket->uid;
+    formPacket0->preUpdateWait.type = 4;
+    formPacket0->preUpdateWait.value = sePacket->uid;
+    formPacket0->actionUID = actionUID;
+    btlPacketRegister(formPacket0, BTLPACKET_TYPE_3D);
     packet = btlSoundCreateCueQueuePacket(0);
     packet->unk_00 = 5;
-    packet->parentUID = formPacket->uid;
+    packet->parentUID = formPacket0->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
-    formPacket = btlFormationCreatePacket(formationB, action->unit, action->unit, 1, 0);
-    formPacket->unk_00 = 4;
-    formPacket->parentUID = effectPacket->uid;
-    formPacket->preUpdateWait.type = 4;
-    formPacket->preUpdateWait.value = sePacket->uid;
-    formPacket->actionUID = actionUID;
-    btlPacketRegister(formPacket, BTLPACKET_TYPE_3D);
+    formPacket1 = btlFormationCreatePacket(formationB, action->unit, action->unit, 1, 0);
+    formPacket1->unk_00 = 4;
+    formPacket1->parentUID = effectPacket->uid;
+    formPacket1->preUpdateWait.type = 4;
+    formPacket1->preUpdateWait.value = sePacket->uid;
+    formPacket1->actionUID = actionUID;
+    btlPacketRegister(formPacket1, BTLPACKET_TYPE_3D);
     packet = btlSoundCreateCueQueuePacket(1);
     packet->unk_00 = 5;
-    packet->parentUID = formPacket->uid;
+    packet->parentUID = formPacket1->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
     packet = btlCreateTimingPacket(0x10);
     packet->unk_00 = 0xb;
-    packet->parentUID = formPacket->uid;
+    packet->parentUID = formPacket1->uid;
     packet->actionUID = actionUID;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
     packet = btlMainCreateFadePacket(0x10, 4);
     packet->unk_00 = 0xb;
-    packet->parentUID = formPacket->uid;
+    packet->parentUID = formPacket1->uid;
     packet->actionUID = actionUID;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
     packet = btlMainCreateColorFadePacket(0x10);
     packet->unk_00 = 0xb;
-    packet->parentUID = formPacket->uid;
+    packet->parentUID = formPacket1->uid;
     packet->actionUID = actionUID;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
     packet = btlMainCreateColorSetPacket(8);
     packet->unk_00 = 0xb;
-    packet->parentUID = formPacket->uid;
+    packet->parentUID = formPacket1->uid;
     packet->actionUID = actionUID;
     btlPacketRegister(packet, BTLPACKET_TYPE_0);
     gBtl->flags |= 0x400000;
@@ -7538,7 +7536,6 @@ void func_002f2b90(BtlAction* action)
     btlFormationSetPlacement(formationB);
     btlFormationSetPlacement(formationA);
 }
-#pragma pop
 
 /* W367 pragma probe: opt_propagation off nd 1176 -> 1109; on nd 1176; object 1812/1824. */
 // FUN_002f3190

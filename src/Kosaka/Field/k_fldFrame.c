@@ -20,6 +20,7 @@
 #include "rw/std/math.h"
 #include "Kosaka/k_support.h"
 #include "Yajima/y_misc.h"
+#include "rwEngineCalls.h"
 
 
 /* RenderWare's retail globals place memFuncs at absolute offset 0x178. */
@@ -95,7 +96,6 @@ extern void func_00464120(void* collision, void* state, void* callback, void* pa
 extern void RpClumpForAllAtomics(void* collisionWorld, void* callback, void* param);
 extern RwV3d* func_004c6ca0(RwV3d* out, const RwV3d* in,
                             u32 count, const RwMatrix* matrix);
-extern RwV3d* func_004c6c20(RwV3d* pointsOut, const RwV3d* pointsIn, RwUInt32 pointCount, const RwMatrix* matrix);
 
 
 typedef struct FldFrameMovePoint
@@ -290,8 +290,10 @@ void func_001a8920(KClumpNodeList* entries, const KClumpMaterialNode* source)
 }
 
 // FUN_001a89c0
-s32 func_001a89c0(const KClumpMaterialNode* left, const KClumpMaterialNode* right)
+int func_001a89c0(const void* leftArg, const void* rightArg)
 {
+    const KClumpMaterialNode* left = leftArg;
+    const KClumpMaterialNode* right = rightArg;
     RwCamera* camera;
     RwMatrix* cameraMatrix;
     RwV3d leftDelta;
@@ -322,7 +324,7 @@ void func_001a8b10(KClumpNodeList* list)
     RwSphere* sphere;
 
     qsort(list->items, list->count, sizeof(KClumpMaterialNode),
-          (int (*)(const void*, const void*))func_001a89c0);
+          func_001a89c0);
     for (i = list->count - 1; i >= 0; i--)
     {
         item = &list->items[i];
@@ -1690,7 +1692,7 @@ RpCollisionTriangle* FldFrame_CollectSphereHits(RpIntersection* intersection,
     RwV3dNormalize(&normal, &normal);
     for (i = 0; i < 3; i++)
     {
-        func_004c6c20(&vertices[i], triangle->vertices[i], 1, matrix);
+        RwV3dTransformPoints(&vertices[i], triangle->vertices[i], 1, matrix);
         vertexPointers[i] = &vertices[i];
     }
     /* Retail reads direction before testing mode. Mode-one sphere queries leave it unwritten;

@@ -307,9 +307,6 @@ extern void func_00277070(void);
 
 extern void func_001ed0f0(const RuntimeWork* work, s32 channel, f32 amount,
                           RwRGBA* output);
-extern void func_004c6c20(RwV3d* destination,
-                          const RwV3d* source, s32 count,
-                          RwMatrix* matrix);
 
 /* Retail addresses the controller state by absolute address. */
 
@@ -2235,7 +2232,7 @@ void Vpad_BuildRotatedQuad(RwV3d* vertices, const RwV3d* translation,
     matrix->flags |= 0x20003;
 
     RwMatrixRotate(matrix, (const RwV3d*)(&axis), angle, 2);
-    func_004c6c20(vertices, vertices, 4, matrix);
+    RwV3dTransformPoints(vertices, vertices, 4, matrix);
     RwMatrixDestroy(matrix);
     for (i = 0; i < 4; i++)
     {
@@ -4554,6 +4551,7 @@ void effAfterRunCommands(RuntimeCommandWork* work, u32* unused)
     // aligned, stores the two halfwords into a stack word and loads that word back; the 0-edit spelling was that test plus
     // `union { u32 value; u16 halves[2]; } duration` filled through `halves` and read through `value` (an untagged width
     // overlay that this body does not keep).
+    // Floors round: retail's read is a 4-byte copy of the field into the stack word with a runtime test of the field address (bit 1: two halfword copies, else lwr/lwl + sw). `((RuntimeDurationCommand*)cursor)->duration` (the pack(2) record above) compiles to the lwr/lwl load alone (72 edits, 148 instructions), memcpy(&duration, &cursor[1], 4) to a real memcpy call (68), a 4-byte pack(2) struct copy of the member to two lh/sh pairs with no test (68); none reproduces the alignment test.
     u16* cursor;
     u32 duration;
     RuntimeWork* target;

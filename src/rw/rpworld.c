@@ -1410,7 +1410,7 @@ extern code FUN_004c6970;
 extern code FUN_004c69f0;
 extern code FUN_004c6ac0;
 extern code FUN_004c6be0;
-extern code func_004c6c20;
+extern code RwV3dTransformPoints;
 extern code func_004c7a50;
 extern code func_004c7b60;
 extern code func_004c7b90;
@@ -4914,7 +4914,7 @@ void FUN_00463f20(int param_1,u64 param_2,u64 param_3,u64 param_4,
   iVar1 = *(int *)(param_1 + 0x18);
   uVar2 = ((code)FUN_004cb2f0)(*(u32 *)(param_1 + 4));
   RwMatrixInvert((RwMatrix*)(auStack_50), (const RwMatrix*)(uVar2));
-  ((code)func_004c6c20)(auStack_10,param_2,1,auStack_50);
+  ((code)RwV3dTransformPoints)(auStack_10,param_2,1,auStack_50);
   fStack_4 = SQRT(fStack_28 * fStack_28 + fStack_30 * fStack_30 + fStack_2c * fStack_2c) *
              *(float *)((int)param_2 + 0xc);
   if (*(int *)(iVar1 + 0x18) < 2) {
@@ -4992,7 +4992,7 @@ u64 func_00464120(u64 param_1,u64 param_2,u64 param_3,u64 param_4)
     iVar1 = *(int *)(iVar4 + 0x18);
     uVar3 = ((code)FUN_004cb2f0)(*(u32 *)(iVar4 + 4));
     RwMatrixInvert((RwMatrix*)(auStack_50), (const RwMatrix*)(uVar3));
-    ((code)func_004c6c20)(auStack_70,param_2,2,auStack_50);
+    ((code)RwV3dTransformPoints)(auStack_70,param_2,2,auStack_50);
     if (*(int *)(iVar1 + 0x18) < 2) {
       ((code)FUN_00461ea0)(iVar1,auStack_70,param_2,param_3,param_4);
     }

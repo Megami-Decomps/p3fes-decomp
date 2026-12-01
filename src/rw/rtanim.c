@@ -1351,7 +1351,7 @@ extern code FUN_004c6970;
 extern code FUN_004c69f0;
 extern code FUN_004c6ac0;
 extern code FUN_004c6be0;
-extern code func_004c6c20;
+extern code RwV3dTransformPoints;
 extern code func_004c7a50;
 extern code func_004c7b60;
 extern code func_004c7b90;

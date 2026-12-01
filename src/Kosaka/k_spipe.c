@@ -55,7 +55,6 @@ extern void* func_004d0be0(void* texture, RwRaster* raster);
 extern void func_00317a20(Model* model);
 extern void* func_004ca030(void* camera);
 extern RwSphere* func_004912b0(void* atomic);
-extern RwV3d* func_004c6c20(RwV3d* pointsOut, const RwV3d* pointsIn, u32 pointCount, const RwMatrix* matrix);
 extern void* func_00464120(void* atomic, void* geometry, void* callback, void* context);
 extern void func_004f2150(s32 primitiveType);
 extern void func_004f1f80(void);
@@ -376,7 +375,7 @@ void* FldShadow_ProjectTriangle(void* ignored1,
     positions[0] = *tri->vertices[0];
     positions[1] = *tri->vertices[1];
     positions[2] = *tri->vertices[2];
-    func_004c6c20(projected, positions, 3, &base->projectionMatrix);
+    RwV3dTransformPoints(projected, positions, 3, &base->projectionMatrix);
     normalOffsetX = 1.5f * normal->x;
     normalOffsetY = 1.5f * normal->y;
     normalOffsetZ = 1.5f * normal->z;
@@ -551,7 +550,7 @@ void* FldShadow_ProjectSkinnedTriangle(void* ignored,
     normal = triangle->normal;
     for (i = 0; i < 3; i++)
     {
-        func_004c6c20(&skinned[i], triangle->vertices[i], 1,
+        RwV3dTransformPoints(&skinned[i], triangle->vertices[i], 1,
                       RwFrameGetLTM(((RwObjectHasFrame*)context->atomic)->object.parent));
     }
     dot = normal.x * direction->x + normal.y * direction->y + normal.z * direction->z;
@@ -562,7 +561,7 @@ void* FldShadow_ProjectSkinnedTriangle(void* ignored,
     positions[0] = skinned[0];
     positions[1] = skinned[1];
     positions[2] = skinned[2];
-    func_004c6c20(projected, positions, 3, &base->projectionMatrix);
+    RwV3dTransformPoints(projected, positions, 3, &base->projectionMatrix);
     normalOffsetX = 1.5f * normal.x;
     normalOffsetY = 1.5f * normal.y;
     normalOffsetZ = 1.5f * normal.z;

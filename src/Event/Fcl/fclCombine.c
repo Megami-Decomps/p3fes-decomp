@@ -689,8 +689,10 @@ void FUN_003d3760(int ownerHandle, int choiceIndex, int slotIndex)
 
 
 // FUN_003D38B0
-void FUN_003d38b0(u32 unused, FclAnimationNode *node, FclAnimationNode *parent)
+void FUN_003d38b0(FclResultStream* unused, void* payload, void* context)
 {
+    FclAnimationNode * node = payload;
+    FclAnimationNode * parent = context;
     s32 x = node->current_x + parent->current_x;
     s32 y = node->current_y + parent->current_y;
     s16 alpha = node->current_w;
@@ -738,7 +740,7 @@ s32 fclCombine003d3b00(NmContext* ctx, NmNode* node)
     work = FUN_003c5470(node);
     fclCombineList003deda0(work->animation);
     selected = FUN_003dfac0(work->animation);
-    FUN_003e0680(work->resultStream, (FclResultCallback)FUN_003d38b0, selected);
+    FUN_003e0680(work->resultStream, FUN_003d38b0, selected);
     return 0;
 }
 

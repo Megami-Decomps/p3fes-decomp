@@ -285,23 +285,23 @@ static __inline u32 effectVuPackColorViaSlotV0(void)
         tail \
         : "=r"(out), "=m"(slot) : : "$2", "$vf2", "$vf10")
 
-/* fixed-register idiom: the second colour unpack of the ring callbacks (ring tint 00338360, 00339200,
- * RingUpdateLineSegment 00338AC0): the same unpack chain in $2, but the scale transfer runs in $3
- * (`mfc1 $3,$f; nop; qmtc2.ni $3,$vf2`). The first unpack of those callbacks is the V0 form above.
- * Compiler-allocated operands move the whole chain to $v1 and reorder the sample copy (measured nd 66-143
- * on 0033A220's twin). */
+/* fixed-register idiom: the second colour unpack of the ring and trail callbacks (ring tint 00338360,
+ * 00339200, RingUpdateLineSegment 00338AC0, mdlEffectUpdateParticleTrail 0032A890): the same unpack chain
+ * in $2, followed by compiler-allocated effectVuScale10(scale) so the scale transfer takes the free
+ * scratch register ($v1) without clobbering $3 across neighbouring webs. Compiler-allocated operands for
+ * the unpack chain move the whole chain to $v1 and reorder the sample copy (measured nd 66-143 on
+ * 0033A220's twin). */
 #define EFFECT_VU_UNPACK_SCALED_V0_SCALE_V1(word, scale) \
-    __asm__ volatile( \
-        "lw $2, 0(%0)\n" \
-        "pextlb $2, $zero, $2\n" \
-        "pextlh $2, $zero, $2\n" \
-        "qmtc2.ni $2, $vf10\n" \
-        "vitof0.xyzw $vf10, $vf10\n" \
-        "mfc1 $3, %2\n" \
-        "nop\n" \
-        "qmtc2.ni $3, $vf2\n" \
-        "vmulx.xyzw $vf10, $vf10, $vf2x\n" \
-        : : "r"(&(word)), "m"(word), "f"(scale) : "$2", "$3", "$vf2", "$vf10")
+    do { \
+        __asm__ volatile( \
+            "lw $2, 0(%0)\n" \
+            "pextlb $2, $zero, $2\n" \
+            "pextlh $2, $zero, $2\n" \
+            "qmtc2.ni $2, $vf10\n" \
+            "vitof0.xyzw $vf10, $vf10\n" \
+            : : "r"(&(word)), "m"(word) : "$2", "$vf10"); \
+        effectVuScale10(scale); \
+    } while (0)
 
 /* fixed-register idiom: the tail of the ring callbacks, the V0 tail with every scratch in $3 (slot named by
  * symbol as in effectVuPackColorViaSlotV0). */

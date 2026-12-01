@@ -1063,7 +1063,7 @@ void func_00271230(OpTitleMeshArgs* args)
     // third use (`neg.s $f1,$f21` at 0x00271464); b210 CSEs `-primaryClock` across the calls (IRO_CommonSubs temp in the IR dump),
     // so the negation stays in a callee-saved register. A second clock local read from counters[8] (CSE'd conversion) gives the
     // opcode stream exactly (23 edits) but is unproven; ra_whatif puts the remaining colours on the clock numbered after the
-    // opt_lifetimes webs (v52.5) and theta before secondaryClock. Phases inline in the sine arguments; `sqrtf(x * x + y * y)`
+    // opt_lifetimes webs (v52.5) and theta before secondaryClock. Floors round: the second clock local (pulseClock) placed at the top, before the first use or after primaryClock is 26 to 46; the opt_* sweep is 26 or worse. Phases inline in the sine arguments; `sqrtf(x * x + y * y)`
     // (retail squares y first); the shade is opacity = 0.5 + 0.5 * wave, then 0.2 + 0.8 * (1 - opacity).
     OpWaitWork* work;
     RwIm2DVertex* vertex;

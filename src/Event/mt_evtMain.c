@@ -6935,6 +6935,7 @@ u32 FUN_0036e260(KwlnTask* task)
 // FUN_0036E2F0 NONMATCHING
 u32 FUN_0036e2f0(KwlnTask* task)
 {
+    // Floors round: `entry = poll->entry + i`, assigning `entry` after `key`, `!value` and the direct `poll->entry[i].value` / `.kind` reads (kind through a late `entry`) stay at 11 / 18; `entry` before `key` is 24.
     // Residual: 11 edits of 231 instructions. Retail keeps the entry address as the poll base plus i * 12 (`addu $v1, $v0, $s0`, fields at displacements 0x8/0xC) and reuses it for the kind in the else arm; ours materialises `entry` with `addiu $v1, $v0, 8`, and the case-3 slot address adds its operands in the other order (`addu $v0, $s0, $v0`). Reading `poll->entry[i].value` and `.kind` directly (no `entry`) gives 18 edits: the sum `poll + i * 12` is formed twice, retail holds it once in $v1 across the branch with the displacements 0x8/0xC folded; `entry->value` for both reads 12. With `opt_common_subs` on (the file pragma applies; a pragma inside a --candidate does not) the direct-subscript form does share the index-first sum in $v1 like retail, but it also shares `&poll->node[i]` (`addiu $s0, $v0, 0x2C`) and takes a sixth saved register (0x70 frame; 86 edits, 63 after a declaration-order search), so retail's sharing is not plain CSE of the subscripts.
     EvtEventWork* work;
     EvtPollState* poll;

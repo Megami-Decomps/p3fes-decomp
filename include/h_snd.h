@@ -172,7 +172,7 @@ void H_Snd_StopBgmFade(s16 fadeDuration);
 u8 hsndQueueSound(s16 id, s16 unused);
 u8 func_00109070(s32 channelIndex);
 u8 func_00109170(void);
-void H_Snd_00109180(s32 channelIndex);
+u8 H_Snd_00109180(s32 channelIndex);
 s16 func_001099a0(void);
 u8 H_Snd_PlayBgm(s16 id, s32 unused);
 u8 H_Snd_FUN_00109ae0(s32 slotIndex, void* data0, u32 data0Size, void* data1, u32 data1Size, void* data2, u32 data2Size);

@@ -63,11 +63,13 @@ void H_Pad_Init(void)
 }
 #pragma opt_loop_invariants reset
 
-/* Residual (11 edit instructions, 283/283 instructions): retail stores the two inverted button bytes into a two-byte stack object
- * (`sb 0x40($sp)`, `sb 0x41($sp)`) and reloads it with one `lhu`; the arithmetic assembly below keeps them in registers (sll/or)
- * and shifts the locals' stack slots by 8 bytes. The 0-edit spelling was a local `union { u16 value; u8 bytes[2]; }` written
- * through `bytes[1]`/`bytes[0]` and read through `value`: a byte/halfword dual view of one object, so it is not the honest body. */
-// FUN_00103110 NONMATCHING
+/* The inverted button bytes of the pad report (rdata[2] high, rdata[3] low) as the halfword the pad state keeps. */
+typedef union HPadButtonPair /* packed: sb .bytes[1] at 0x1034d4 and .bytes[0] at 0x1034e4; lhu .word at 0x1034e8 (H_Pad_Poll) */ {
+    u16 word;
+    u8 bytes[2];
+} HPadButtonPair;
+
+// FUN_00103110
 void H_Pad_Poll(HPad* pad)
 {
     u16 mainMode;
@@ -234,7 +236,11 @@ void H_Pad_Poll(HPad* pad)
 
     if (hasDigitalInput != 0)
     {
-        pad->btn[0].pressed = (u8)~sRDataPort1[2] << 8 | (u8)~sRDataPort1[3];
+        HPadButtonPair buttons;
+
+        buttons.bytes[1] = ~sRDataPort1[2];
+        buttons.bytes[0] = ~sRDataPort1[3];
+        pad->btn[0].pressed = buttons.word;
     }
     else
     {

@@ -231,7 +231,7 @@ s32 fclCombine003d0400(void)
     work = FUN_003c5460(gFclBankContext);
     fclCombine003d21d0();
     work->flags |= 2;
-    FUN_003e0680(work->list, (FclResultCallback)FUN_003d1df0, 0);
+    FUN_003e0680(work->list, FUN_003d1df0, 0);
     work->flags &= ~2;
     return 0;
 }
@@ -242,7 +242,7 @@ s32 fclCombine003d0470(void)
     FclBankWork* work;
 
     work = FUN_003c5460(gFclBankContext);
-    FUN_003e0680(work->list, (FclResultCallback)FUN_003d1df0, 0);
+    FUN_003e0680(work->list, FUN_003d1df0, 0);
     return 0;
 }
 
@@ -443,8 +443,9 @@ void FUN_003d06d0(FclBankWork *bank, s32 preset, s32 phase)
 
 
 // FUN_003D1DF0
-void FUN_003d1df0(FclResultStream *stream, FclDrawResult *draw, void *context)
+void FUN_003d1df0(FclResultStream* stream, void* payload, void* context)
 {
+    FclDrawResult * draw = payload;
     FclBankWork *work = FUN_003c5460(gFclBankContext);
     s32 sprites[3] = {9, 10, 8}; /* Retail table at 006A4610. */
     s32 x = draw->x_offset;

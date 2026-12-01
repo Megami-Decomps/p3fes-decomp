@@ -79,3 +79,37 @@ Measured, no gain (kept as they were): `bppMain0020edf0` (assignment in either o
 `func_0010cdd0`: with a block-scope retail view `u8* H_Cdvd_CacheFindFile(const char*, s32*)` and `s32 size` the function goes 29 -> 5
 edits (retail's size is signed); the last 5 are the loop-top slot address (retail scales the index before the base: only the raw
 `(u8*)slotBase + slotIndex * sizeof` spelling reaches it). Not landed (a view is only valid on a MATCH caller).
+
+Floors round, second batch (column A):
+
+* `func_002eba50` 10 -> 4 (still NONMATCHING; landed): building the pair from the named units in the first arm
+  (`first = dead[0]; second = dead[1]; pair[0] = first; pair[1] = second;`) moves the formation and the second unit to retail's `$s5`/`$s6`
+  (the old `pair[1] = dead[1]; second = dead[1];` raised `second`'s priority above the formation's). Left: retail stores the pair before the copy
+  in that arm and reads `first` ($s1) in the last arm where this compile reads the value register ($s0).
+* Measured, no gain: `func_002f2b90` (32 register-renumber edits; `action`/parent packet colours), `FUN_0029ec80` and `func_002ba0f0`
+  (retail forms `table + member offset` before adding the scaled index: the typed element read folds the offset into the load, a local array
+  pointer gives the base-first form but with the 0x3b4 array offset and one extra instruction, 7 edits; only the banned integer address
+  sum reaches 0), `FUN_00405f70` (every form that moves the base load also changes FUN_003760's bytes), `FUN_003bb620` (the lw/lw/sw/sw
+  copy loop needs a pointer-reached source; the 0-edit spelling is a one-use pointer alias), `func_001cf940`.
+
+Floors round, third batch (column B rows taken over, then the leftovers handed back):
+
+* `func_0017fd30`, `func_0017fe10` (datCalendar.c) 13 -> 0, MATCH: the default-item rows are read straight off
+  `gPcDefaultItemSlots[pcId - 2][index].id/.value` (no `defaults` row local) with `opt_loop_invariants on` + `opt_propagation off`; the hoisted row
+  base is `table + pcId * 0x30` and the `- 2` bias folds into the load displacement (`lh -0x60`). The two pragmas separately give 8 and 3.
+  `func_0017ac60` and `func_00273e90` had been matched by an earlier batch in parallel with the same bodies (merged, p3fes-complete's comments kept).
+* `H_Pad_Poll` stays 11 edits: retail builds the two inverted button bytes in a 2-byte stack object (`sb 0x4d`, `sb 0x4c`, `lhu 0x4c`). The only
+  spelling that reproduces it is a `union { u16; u8[2] }` (banned, no discriminant); `memcpy(&pressed, bytes, 2)` keeps the stack layout (0x4c/0x4d)
+  but calls the library (26 edits, one jal).
+* `FUN_00403970`: `enough = 0; if (owned >= count) enough = 1;` in the type-4 arm 19 -> 16 edits (the instruction count matches, 308/308) but
+  `enough` then gets a saved register where retail keeps it in $v0; a u16 `id` local for retail's `andi $s3,$s5,0xFFFF` copy changes nothing.
+  Not landed.
+* `fclCombineList003dd260`: pure colouring (retail `selected` $s0 / `yOffset` $s4 / list base $s4, ours the other way round); `yOffset` is read once
+  and `selected` is live across the whole switch, so the pairing of long-lived and short-lived locals decides it (the `func_002eba50` lesson: more
+  or earlier references to the variable that should get the lower register, built from named units, moved two variables there).
+* `FUN_00405f70`: still the base-before-index order of `gFclShopSlots[data->slot]` after the spilled slot temp (4 edits).
+* RenderWare names: `RwMatrixRotateOneMinusCosineSine` (004c2fc0) and `RwV3dTransformPoints` (004c6c20) registered with tools/rename.py (10 files,
+  rows unchanged); one declaration each in include/rwEngineCalls.h in the SDK parameter order (retail: matrix $a0, axis $a1, oneMinusCosine $f12,
+  sine $f13; the register classes count separately on this ABI, so the call sites only reorder their arguments); the local declarations in
+  h_cutin.c, datCalendar.c, k_spipe.c, k_vpad.c and k_fldFrame.c are gone. The vendor definition `FUN_004c2fc0` in src/rw/rwplcore.c got the
+  typed signature (RwMatrix*, RwV3d*) with its Ghidra body kept behind locals.

@@ -22,4 +22,9 @@ void func_004aa550(RwCamera* camera);
 void* func_004b45b0(void* maestro, struct RwStream* stream);
 void FUN_004f1780(RwRaster* raster, RwUInt32 lock);
 
+/* RenderWare matrix routines the first-party code calls (named from the SDK; the retail bodies are in src/rw/rwplcore.c). RwV3dTransformPoints is a thunk
+ * through the engine function table that returns pointsOut. */
+RwMatrix* RwMatrixRotateOneMinusCosineSine(RwMatrix* matrix, const RwV3d* unitAxis, RwReal oneMinusCosine, RwReal sine, RwOpCombineType combineOp);
+RwV3d* RwV3dTransformPoints(RwV3d* pointsOut, const RwV3d* pointsIn, RwInt32 numPoints, const RwMatrix* matrix);
+
 #endif

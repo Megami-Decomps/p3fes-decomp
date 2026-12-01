@@ -660,9 +660,10 @@ void fclCombineList003db5e0(NmContext* owner)
 #pragma push
 #pragma opt_propagation off
 // FUN_003DB650
-void fclCombineList003db650(FclResultStream* stream, FclDb650Result* result,
-                            NmContext *owner)
+void fclCombineList003db650(FclResultStream* stream, void* payload, void* context)
 {
+    FclDb650Result* result = payload;
+    NmContext * owner = context;
     FclList *work;
     s32 mode;
     s32 x;
@@ -908,12 +909,12 @@ void fclCombineList003dc210(s32 unused0, s32 unused1, s32 unused2, NmContext* ow
 {
     FclList* work = owner->mgr->work;
 
-    FUN_003e0680(work->result, (code)fclCombineList003db650, owner);
+    FUN_003e0680(work->result, fclCombineList003db650, owner);
     work->flags |= 0x10000;
     FUN_003c4e70(owner);
     work->flags &= 0xfffeffff;
     work->flags |= 0x10000;
-    FUN_003e0680(work->result, (code)fclCombineList003db650, owner);
+    FUN_003e0680(work->result, fclCombineList003db650, owner);
     work->flags &= 0xfffeffff;
 }
 
@@ -1230,9 +1231,10 @@ void fclCombineList003dcfb0(FclResultStream *unused, FclDrawResult *result, FclD
 /* measured: 003dd260 opt_loop_invariants on hoists the case 8 loop invariants, which frees record from a saved register. */
 #pragma opt_loop_invariants on
 // FUN_003dd260 NONMATCHING
-void fclCombineList003dd260(FclResultStream* callback_target, FclDrawResult* result,
-                             FclDrawCallbackRecord* record)
+void fclCombineList003dd260(FclResultStream* callback_target, void* payload, void* context)
 {
+    FclDrawResult* result = payload;
+    FclDrawCallbackRecord* record = context;
     // Residual: 32 edits; retail keeps `selected` in $s0 and the y offset in $s4 (ours swapped) and holds alpha in a caller-saved temp, re-narrowing it at the zero test into the register the draws read (ours reads the variable's own register). `if (selected)` (not `!= 0`) drops the extra sign-extension (49 -> 32). Measured without effect: alpha through a second variable (51-53), declaration-order hill climb.
     s16 alpha;
     s16 selected;
@@ -1387,7 +1389,7 @@ void fclCombineList003dd800(s32 x, s32 y, s32 alpha, NmContext *owner, FclTaskLi
     record.candidate_data = data;
     record.owner = owner;
     record.candidate = candidate;
-    FUN_003e0680(data->callback_target, (FclResultCallback)fclCombineList003dd260, &record);
+    FUN_003e0680(data->callback_target, fclCombineList003dd260, &record);
 }
 #pragma opt_propagation reset
 #pragma pop
@@ -1817,7 +1819,7 @@ void fclCombineList003deb80(s32 unused0, s32 unused1, s32 unused2, NmContext* ow
 {
     FclList* work = owner->mgr->work;
 
-    FUN_003e0680(work->result, (code)fclCombineList003db650, owner);
+    FUN_003e0680(work->result, fclCombineList003db650, owner);
     work->flags |= 0x10000;
     FUN_003c4e70(owner);
     work->flags &= 0xfffeffff;
@@ -1842,7 +1844,7 @@ void fclCombineList003dec00(s32 arg0, s32 arg1, s16 arg2, NmContext* owner,
     data.resource_data = resource_data;
     data.owner = owner;
     data.node = node;
-    FUN_003e0680(resource_data->callback_target, (code)fclCombineList003dd260, &data);
+    FUN_003e0680(resource_data->callback_target, fclCombineList003dd260, &data);
 }
 
 // FUN_003decd0
@@ -2593,7 +2595,7 @@ u32 FUN_003e0650(FclResultStream* stream)
 }
 
 // FUN_003E0680
-void FUN_003e0680(FclResultStream* stream, code callback, void* context)
+void FUN_003e0680(FclResultStream* stream, FclResultCallback callback, void* context)
 {
     NmNode* link;
 
@@ -2650,7 +2652,7 @@ void* fclCombineListUpdateShopDrawTask(KwlnTask *task)
 
     FUN_003e6d40();
     main->flags |= 0x20;
-    FUN_003e0680(main->result, (code)FUN_003e6400, 0);
+    FUN_003e0680(main->result, FUN_003e6400, 0);
     main->flags &= 0xffffffdf;
     return 0;
 }
@@ -2660,7 +2662,7 @@ void* fclCombineListUpdateShopDraw2Task(KwlnTask *task)
 {
     FclShopMain* main = (FclShopMain*)FUN_003c5460(gFclShopContext);
 
-    FUN_003e0680(main->result, (code)FUN_003e6400, 0);
+    FUN_003e0680(main->result, FUN_003e6400, 0);
     return 0;
 }
 
@@ -3360,8 +3362,9 @@ typedef struct FclShopButtonGroup {
 static char sFclShopBackdropNumber[4] = "%d";
 
 // FUN_003E6400
-void FUN_003e6400(FclResultStream *unused, FclParticleDraw *draw)
+void FUN_003e6400(FclResultStream* unused, void* payload, void* context)
 {
+    FclParticleDraw * draw = payload;
     FclShopMain *shop = FUN_003c5460(gFclShopContext);
     s32 weaponButtons[3] = { 31, 32, 33 };
     s32 armorButtons[3] = { 31, 32, 33 };

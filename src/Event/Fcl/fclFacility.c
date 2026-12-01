@@ -337,13 +337,13 @@ s16 FUN_003cf6c0(FclBankNode *node);
 FclBankNode* FUN_003cf960(s32 id, s32 mask);
 void FUN_003cfb50(void);
 
-void FUN_003d1df0(FclResultStream *stream, FclDrawResult *draw, void *context);
+void FUN_003d1df0(FclResultStream* stream, void* payload, void* context);
 u32 FUN_003d2200(NmContext *context);
 
 extern int FUN_003c5170(void);
 
 void** FUN_003d2f00(void);
-void FUN_003d38b0(u32 unused, FclAnimationNode *node, FclAnimationNode *parent);
+void FUN_003d38b0(FclResultStream* stream, void* payload, void* context);
 
 
 u32 FUN_003d5510(FclCombineMatch *match, FclCombineRecipe *recipe, s32 required, FclCombineSlot *slots);
@@ -392,7 +392,7 @@ void FUN_003e0c20(FclShopMain *shop, u32 slot, u32 phase);
 void FUN_003e5b00(FclParticleSet* set, u32 source, char direction, int count, int magnitude);
 void FUN_003e5e20(FclParticleSet* set, FclParticle* particle);
 void FUN_003e6130(FclParticleDraw* draw);
-void FUN_003e6400(FclResultStream *unused, FclParticleDraw *draw);
+void FUN_003e6400(FclResultStream* unused, void* payload, void* context);
 u32 FUN_003e6d40(void);
 u32 FUN_003e6d70(void);
 u32 FUN_003e6dc0(void);
@@ -544,7 +544,7 @@ s32 FUN_003fd570(s32 mode, FclShopPartyList *party);
 
 u32 FUN_003fd7e0(u32 unused0, FclShopListLink *link);
 
-void FUN_003fdcc0(FclResultStream *stream, FclDrawResult *draw, FclShopPartyList *party);
+void FUN_003fdcc0(FclResultStream* stream, void* payload, void* context);
 
 NmContext *FUN_003fe020(s32 mode, s32 pcId);
 u32 FUN_003fe1f0(FclShopListOwner *task);
@@ -648,8 +648,8 @@ s32 FUN_0040a640(const void *leftEntry, const void *rightEntry);
 s32 FUN_0017cf00(void);
 void FUN_0040a7c0(s32 x, s32 y, f32 depth, u32 color, s32 palette,
                   s32 glyph, s32 index, s32 length, void *userData);
-void FUN_0040a7f0(FclResultStream *unused, FclShopSpriteNode *sprite, FclShopDrawRecord *draw);
-void FUN_0040b3a0(u32 unused,FclShopSpriteNode *node,FclShopDrawData *data);
+void FUN_0040a7f0(FclResultStream* unused, void* payload, void* context);
+void FUN_0040b3a0(FclResultStream* unused, void* payload, void* context);
 void FUN_0040b630(u32 x,u32 y,u16 alpha,FclShopListOwner *owner);
 void FUN_0040b780(u32 x, u32 y, u16 alpha, FclShopListOwner *owner, FclShopListLink *link);
 
@@ -659,7 +659,7 @@ void FUN_0040c1e0(FclShopResultTask *work,FclShopGatedList *list,s32 *slots);
 
 void FUN_0040c460(u32 unused0, FclShopListLink *link);
 
-void FUN_0040cc30(FclResultStream *stream, FclShopSpriteNode *sprite, FclShopDrawRecord *draw);
+void FUN_0040cc30(FclResultStream* stream, void* payload, void* context);
 void FUN_0040d330(FclShopListOwner *owner);
 void FUN_0040d3b0(u32 x, u32 y, u16 alpha, FclShopListOwner *owner);
 void FUN_0040d400(void);
@@ -777,14 +777,14 @@ DatPersonaWork *fclCombineList003da470(FclList *work, DatPersonaWork *value);
 void fclCombineList003da570(FclList *work, const FclNodeData *unused);
 s32 fclCombineList003da700(FclList *work);
 void fclCombineList003db5e0(NmContext* owner);
-void fclCombineList003db650(FclResultStream* stream, FclDb650Result* result, NmContext* owner);
+void fclCombineList003db650(FclResultStream* stream, void* payload, void* context);
 void fclCombineList003dc210(s32 unused0, s32 unused1, s32 unused2, NmContext* owner);
 void fclCombineList003dc2d0(s32 base_x, s32 base_y, s16 alpha, NmContext* owner, FclTaskLink* source_link, s32 selected_style, s32 alternate_layout);
 void fclCombineList003dc700(s32 base_x, s32 base_y, s16 alpha, NmContext* owner, FclTaskLink* source_link, s32 selected_style, s32 unused_alternate);
 void fclCombineList003dca10(s32 base_x, s32 base_y, s16 alpha, NmContext* owner, FclTaskLink* source_link, s32 selected_style);
 void fclCombineList003dcc90(s32 x, s32 y, s16 alpha, NmContext* owner, FclTaskLink* source_link, s32 selected);
 void fclCombineList003dcfb0(FclResultStream* callback_target, FclDrawResult* result, FclDrawCallbackRecord* record, s32 selected);
-void fclCombineList003dd260(FclResultStream* callback_target, FclDrawResult* result, FclDrawCallbackRecord* record);
+void fclCombineList003dd260(FclResultStream* callback_target, void* payload, void* context);
 void fclCombineList003dd800(s32 x, s32 y, s32 alpha, NmContext* owner, FclTaskLink* candidate);
 s32 fclCombineList003dd9e0(FclList* list);
 s32 fclCombineList003dda80(FclList* work);

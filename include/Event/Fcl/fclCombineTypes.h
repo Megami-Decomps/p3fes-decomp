@@ -414,7 +414,8 @@ FclAnimationNode *fclCombineList003df100(FclAnimationNode *node, FclAnimationRes
 void FUN_003d8850(FclList *work, u32 command, u32 mode);
 void FUN_003d9cc0(FclList *work);
 void FUN_003d9ea0(FclList *work);
-typedef int (*FclResultCallback)(...);
+/* The visitor of FUN_003e0680: called once per node of the result stream with the node's payload and the caller's context. */
+typedef void (*FclResultCallback)(FclResultStream* stream, void* payload, void* context);
 void FUN_003e0680(FclResultStream* stream, FclResultCallback callback, void* context);
 
 /* The NmContext of the bank (fusion) screen; fclBankManager.c creates it and its FclBankWork is read through it. */

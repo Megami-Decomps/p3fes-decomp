@@ -6366,24 +6366,16 @@ void mdlEffectSampleKeyState(u8 *particle, u8 *parameters, s32 frame, u_long128 
 /* Update a particle's trail: shift the trail slots back by one trail width, fading their alpha, copy the particle into
  * the head slot and interpolate the slots between the head and the next stored sample (a Catmull-Rom spline through the
  * last four samples once enough history exists, a linear blend before that), together with size, angle and packed colour.
- * Ported from the Persona 4 twin (mdlEffectUpdateParticleTrail at 0x0048B340, found by name).
- * Residual (measured 21 edits, 423 of 423 instructions, the opcode sequence and every stack slot as retail): the else (linear blend) branch declares
- * `const f32 one3 = 1.0f` like the twin, which is what gives retail's fresh `lui 0x3F80`/`mtc1` there instead of sharing the saved `$f20` (`one`)
- * with the spline branch; the per-branch locals are block-scoped as in the twin, including `packedTmp`/`colorTransfer` of the colour pack (the
- * twin's asm in the function body: the helper's own inline local took its frame slot after the else branch's locals, retail's order is the
- * source order, 0x14C..0x138), and the call-free blend loop has its own counter `m` (a caller-saved register; the counter shared with the
- * spline loop took `$s3`). What is left is register naming in that branch (retail: counter `$t0`, 255.0 transfer `$t1`, loop bound `$a0`, anchor
- * `$a3`; ours: `$t1`, `$t0`, `$a1`, `$a0`) and two `addu` with swapped operands (`last` index first, `anchor` base first). The allocator spills
- * here, so tools/ra_want.py does not apply; 100 shuffles of the block locals, 160 of the function-level locals and the twin's pragma set
- * (`opt_lifetimes on`, no `opt_propagation off`: 73 edits) measured no better. `opt_propagation off` and `opt_lifetimes off` keep `one`, the
- * `src1 = clear` copy and the long-lived variable ranges; the width copy `step` gives the head-slot address its own shift as retail does; the
- * spline control points are passed first (retail evaluates the pointer before the float). */
+ * Ported from the Persona 4 twin (mdlEffectUpdateParticleTrail at 0x0048B340, found by name). */
 #pragma push
-/* measured: retail keeps the constant `one` in a saved FPR and the `src1 = clear` copy; whole-variable lifetimes. */
+/* measured: retail keeps the constant `one` in a saved FPR and preserves the `src1 = clear` copy. */
 #pragma opt_propagation off
-#pragma opt_lifetimes off
+/* measured: splits the reused interpolation counter `k` into separate spline (`$s3`) and linear (`$t0`) webs
+ * while leaving the native-asm cursor `src1` whole (`IRO_SplitLifetimes` skips asm-referenced locals). */
+#pragma opt_lifetimes on
+/* measured: hoists the linear loop's colour-vector addresses and 255.0f colour-pack scale out of the loop. */
 #pragma opt_loop_invariants on
-// FUN_0032A890 NONMATCHING
+// FUN_0032A890
 void mdlEffectUpdateParticleTrail(void *emitterData, SpawnParticle *particle)
 {
     MdlEffectTrailEmitter *emitter = emitterData;
@@ -6472,27 +6464,29 @@ void mdlEffectUpdateParticleTrail(void *emitterData, SpawnParticle *particle)
     }
     if (age >= 2 && trailCount >= 3) {
         SpawnParticle *last;
+        s32 lastOffset;
         u32 colTmpA;
         u32 colTmpB;
         f32 scale;
         u32 packedTmp;
         u32 colorTransfer;
 
-        last = clear + trailWidth * 2;
+        lastOffset = trailWidth * 2 * (s32)sizeof(SpawnParticle);
+        last = (SpawnParticle *)(lastOffset + (s32)clear); /* addu order: clear + trailWidth * 2 and &clear[trailWidth * 2] give base-first addu, nd 1 */
         if (last->age < 0) {
             return;
         }
         {
             EffectVuVector *dst = &controlPoints[0];
 
-            *dst = *(EffectVuVector *)last;
+            *dst = last->position;
             dst = &controlPoints[1];
             second = clear + step;
-            *dst = *(EffectVuVector *)second;
+            *dst = second->position;
             dst = &controlPoints[2];
-            *dst = *(EffectVuVector *)clear;
+            *dst = clear->position;
             dst = &controlPoints[3];
-            *dst = *(EffectVuVector *)clear;
+            *dst = clear->position;
         }
         iter = second - 1;
         acc2 = 0.0f;
@@ -6503,7 +6497,7 @@ void mdlEffectUpdateParticleTrail(void *emitterData, SpawnParticle *particle)
         diffY = clear->angle - baseY;
         colTmpA = clear->color;
         EFFECT_VU_UNPACK_SCALED_V0_LOADING(colTmpA, scale, 0.003921569f);
-        __asm__ volatile("vmove.xyzw $vf11, $vf10" : : : "$vf11");
+        effectVuCopy10To11();
         colTmpB = second->color;
         EFFECT_VU_UNPACK_SCALED_V0_SCALE_V1(colTmpB, scale);
         effectVuStore10(&colorVector);
@@ -6512,12 +6506,12 @@ void mdlEffectUpdateParticleTrail(void *emitterData, SpawnParticle *particle)
             "vaddw.xyz $vf10, $vf0, $vf0w\n"
             "vmulx.w $vf10, $vf0, $vf0x\n" : : : "$vf10", "$vf11");
         effectVuScale10(inv2);
-        __asm__ volatile("vmul.xyzw $vf10, $vf10, $vf11" : : : "$vf10");
+        effectVuMultiply10By11();
         effectVuStore10(&colorStep);
         for (k = 0; k < (u32)trailWidth - 1; iter--, k++) {
             acc2 = acc2 + inv2;
             mdlEffectCatmullRomVU(controlPoints, acc2);
-            effectVuStore10((EffectVuVector *)iter);
+            effectVuStore10(&iter->position);
             iter->size = baseX + diffX * acc2;
             iter->angle = baseY + diffY * acc2;
             effectVuLoad10(&colorVector);
@@ -6525,21 +6519,14 @@ void mdlEffectUpdateParticleTrail(void *emitterData, SpawnParticle *particle)
             __asm__ volatile("vadd.xyzw $vf10, $vf10, $vf11" : : : "$vf10");
             effectVuStore10(&colorVector);
             __asm__ volatile(
-                "qmtc2.ni %2, $vf2
-"
-                "vmulx.xyzw $vf10, $vf10, $vf2x
-"
-                "vftoi0.xyzw $vf10, $vf10
-"
-                "qmfc2.ni %0, $vf10
-"
-                "ppach %0, $zero, %0
-"
-                "ppacb %0, $zero, %0
-"
-                "sw %0, packedTmp
-"
-                : "=&r"(colorTransfer), "=m"(packedTmp)
+                "qmtc2.ni %2, $vf2\n"
+                "vmulx.xyzw $vf10, $vf10, $vf2x\n"
+                "vftoi0.xyzw $vf10, $vf10\n"
+                "qmfc2.ni %0, $vf10\n"
+                "ppach %0, $zero, %0\n"
+                "ppacb %0, $zero, %0\n"
+                "sw %0, packedTmp\n"
+                : "=r"(colorTransfer), "=m"(packedTmp)
                 : "r"(255.0f)
                 : "$vf2", "$vf10");
             iter->color = packedTmp;
@@ -6547,6 +6534,7 @@ void mdlEffectUpdateParticleTrail(void *emitterData, SpawnParticle *particle)
         }
     } else {
         SpawnParticle *anchor;
+        s32 anchorOffset;
         u32 colTmpA3;
         u32 colTmpB3;
         f32 scale3;
@@ -6557,14 +6545,14 @@ void mdlEffectUpdateParticleTrail(void *emitterData, SpawnParticle *particle)
         f32 dx;
         f32 by;
         f32 dy;
-        u32 m;
         u32 packedTmp;
         u32 colorTransfer;
 
         if (age <= 0) {
             return;
         }
-        anchor = clear + trailWidth;
+        anchorOffset = trailWidth * (s32)sizeof(SpawnParticle);
+        anchor = (SpawnParticle *)(anchorOffset + (s32)clear); /* addu order: clear + trailWidth and &clear[trailWidth] give base-first addu, nd 1 */
         if (anchor->age < 0) {
             return;
         }
@@ -6577,7 +6565,7 @@ void mdlEffectUpdateParticleTrail(void *emitterData, SpawnParticle *particle)
         dy = clear->angle - by;
         colTmpA3 = clear->color;
         EFFECT_VU_UNPACK_SCALED_V0_LOADING(colTmpA3, scale3, 0.003921569f);
-        __asm__ volatile("vmove.xyzw $vf11, $vf10" : : : "$vf11");
+        effectVuCopy10To11();
         colTmpB3 = anchor->color;
         EFFECT_VU_UNPACK_SCALED_V0_SCALE_V1(colTmpB3, scale3);
         effectVuStore10(&colorVector);
@@ -6586,14 +6574,16 @@ void mdlEffectUpdateParticleTrail(void *emitterData, SpawnParticle *particle)
             "vaddw.xyz $vf10, $vf0, $vf0w\n"
             "vmulx.w $vf10, $vf0, $vf0x\n" : : : "$vf10", "$vf11");
         effectVuScale10(inv3);
-        __asm__ volatile("vmul.xyzw $vf10, $vf10, $vf11" : : : "$vf10");
+        effectVuMultiply10By11();
         effectVuStore10(&colorStep);
-        for (m = 0; m < (u32)trailWidth - 1; src1--, m++) {
+        for (k = 0; k < (u32)trailWidth - 1; src1--, k++) {
             acc3 = acc3 + inv3;
-            effectVuLoad10(&anchor->position);
+            /* Native MWCCPS2 C-local operand: avoids GNU-asm's loop copy temp on `anchor` (measured 36 edits). */
+            __asm__ volatile("lqc2 $vf10, 0(anchor)" : : "m"(anchor->position) : "$vf10");
             effectVuLoad11(&clear->position);
             effectVuBlend10With11(acc3);
-            effectVuStore10(&src1->position);
+            /* Native MWCCPS2 C-local operand: keeps `src1`'s web whole under `opt_lifetimes on` (measured 75 edits). */
+            __asm__ volatile("sqc2 $vf10, 0(src1)" : "=m"(src1->position) : : "memory");
             src1->size = bx + dx * acc3;
             src1->angle = by + dy * acc3;
             effectVuLoad10(&colorVector);
@@ -6601,21 +6591,14 @@ void mdlEffectUpdateParticleTrail(void *emitterData, SpawnParticle *particle)
             __asm__ volatile("vadd.xyzw $vf10, $vf10, $vf11" : : : "$vf10");
             effectVuStore10(&colorVector);
             __asm__ volatile(
-                "qmtc2.ni %2, $vf2
-"
-                "vmulx.xyzw $vf10, $vf10, $vf2x
-"
-                "vftoi0.xyzw $vf10, $vf10
-"
-                "qmfc2.ni %0, $vf10
-"
-                "ppach %0, $zero, %0
-"
-                "ppacb %0, $zero, %0
-"
-                "sw %0, packedTmp
-"
-                : "=&r"(colorTransfer), "=m"(packedTmp)
+                "qmtc2.ni %2, $vf2\n"
+                "vmulx.xyzw $vf10, $vf10, $vf2x\n"
+                "vftoi0.xyzw $vf10, $vf10\n"
+                "qmfc2.ni %0, $vf10\n"
+                "ppach %0, $zero, %0\n"
+                "ppacb %0, $zero, %0\n"
+                "sw %0, packedTmp\n"
+                : "=r"(colorTransfer), "=m"(packedTmp)
                 : "r"(255.0f)
                 : "$vf2", "$vf10");
             src1->color = packedTmp;

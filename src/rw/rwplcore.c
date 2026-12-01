@@ -187,7 +187,7 @@ extern u32 uGpffffbc38;
 
 extern RwUInt32 _rwerror(RwUInt32 errorCode, ...);
 extern void RwErrorSet(void* error);
-extern RwMatrix* func_004c2fc0(RwReal oneMinusCosine, RwReal sine, RwMatrix* matrix, const RwV3d* axis, RwOpCombineType combineOp);
+extern RwMatrix* RwMatrixRotateOneMinusCosineSine(RwReal oneMinusCosine, RwReal sine, RwMatrix* matrix, const RwV3d* axis, RwOpCombineType combineOp);
 extern RwBool func_004c3960(RwBool useDefaultMemory);
 extern void _rwFreeListAllocReal(void);
 extern void func_004c3ee0(void);
@@ -2506,9 +2506,14 @@ u64 FUN_004c2f30(u64 param_1,u8 (*param_2) [16],u8 (*param_3) [16])
 
 u64 thunk_FUN_004c2330(u64 param_1,float *param_2);
 // FUN_004C2FC0 NONMATCHING
-float * FUN_004c2fc0(float param_1,float param_2,float *param_3,float *param_4,long param_5)
+RwMatrix* RwMatrixRotateOneMinusCosineSine(RwReal oneMinusCosine, RwReal sine, RwMatrix* matrix, const RwV3d* axis, RwOpCombineType combineOp)
 
 {
+  float param_1 = oneMinusCosine;
+  float param_2 = sine;
+  float *param_3 = (float *)matrix;
+  float *param_4 = (float *)axis;
+  long param_5 = combineOp;
   int iVar1;
   float *pfVar2;
   float *pfVar3;
@@ -2595,7 +2600,7 @@ float * FUN_004c2fc0(float param_1,float param_2,float *param_3,float *param_4,l
     FUN_004c1c50((u64)(unsigned int)(&uStack_8));
     param_3 = (float *)0x0;
   }
-  return param_3;
+  return (RwMatrix *)param_3;
 }
 // FUN_004c31b0 NONMATCHING
 RwMatrix* RwMatrixRotate(RwMatrix* matrix, const RwV3d* axis, RwReal angle, RwOpCombineType combineOp)
@@ -3886,7 +3891,7 @@ u64 FUN_004c6be0(u64 param_1)
   return param_1;
 }
 // FUN_004C6C20
-u64 func_004c6c20(u64 param_1)
+u64 RwV3dTransformPoints(u64 param_1)
 
 {
   {
@@ -4983,7 +4988,7 @@ void FUN_004c9400(int param_1)
   *(float *)(param_1 + 0x158) = fVar4;
   *(float *)(param_1 + 0x17c) = fVar6;
   *(float *)(param_1 + 0x170) = fVar6;
-  func_004c6c20((u64)(unsigned int)(pfVar3));
+  RwV3dTransformPoints((u64)(unsigned int)(pfVar3));
   uVar9 = *(u32 *)(iVar1 + 0x74);
   uVar5 = *(u32 *)(iVar1 + 0x78);
   *pfVar2 = *(float *)(iVar1 + 0x70);

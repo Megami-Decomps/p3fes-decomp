@@ -213,7 +213,7 @@ void FUN_0041c180(McWindowWork* work, s32 kind, s32 side);
 void FUN_0041cc70(McWindowWork* work, s32 operation);
 s32 FUN_0041d120(McWindowWork* work);
 s32 FUN_0041cea0(McWindowWork* work);
-void FUN_0041ff50(FclResultStream* stream, FclAnimationNode* node, McWindowWork* work);
+void FUN_0041ff50(FclResultStream* stream, void* payload, void* context);
 void FUN_0041eca0(s32 x, s32 y, s32 alpha, McWindowWork* work, FclAnimationNode* node);
 void FUN_0041c140(u32 arg0, u32 arg1, u8 arg2, s32 index);
 void FUN_0041f940(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32 selected);
@@ -228,7 +228,7 @@ void* FUN_0041e830(KwlnTask* task);
 void* FUN_0041eb50(KwlnTask* task);
 void FUN_0041eaf0(KwlnTask* task);
 void FUN_00420520(McNodeWork* node, s32 kind, s32 mode);
-void FUN_00420da0(FclResultStream* stream, FclAnimationNode* node, McListWork* work);
+void FUN_00420da0(FclResultStream* stream, void* payload, void* context);
 void FUN_00420a20(s32 x, s32 y, s32 alpha, McNodeWork* node);
 s32 FUN_00420fe0(McListWork* work, McNodeWork* node);
 s32 FUN_00420f60(NmContext* context, NmNode* node);
@@ -1021,10 +1021,10 @@ void* FUN_0041eb50(KwlnTask* task)
         return NULL;
     }
     work->flags |= 4;
-    FUN_003e0680(work->streamB, (FclResultCallback)FUN_0041ff50, work);
+    FUN_003e0680(work->streamB, FUN_0041ff50, work);
     work->flags &= ~4;
     FUN_003c6380(work->list);
-    FUN_003e0680(work->streamB, (FclResultCallback)FUN_0041ff50, work);
+    FUN_003e0680(work->streamB, FUN_0041ff50, work);
     if (work->fadeAlpha)
     {
         func_00113a30(0.0f, 0x0f1f2800 | (work->fadeAlpha & 0xff), 0.0f, 0.0f, 640, 448);
@@ -1369,8 +1369,10 @@ void FUN_0041fd90(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node)
 }
 
 // FUN_0041FF50
-void FUN_0041ff50(FclResultStream* stream, FclAnimationNode* node, McWindowWork* work)
+void FUN_0041ff50(FclResultStream* stream, void* nodeArg, void* context)
 {
+    FclAnimationNode* node = nodeArg;
+    McWindowWork* work = context;
     s32 x;
     s32 y;
     s32 alpha;
@@ -1603,8 +1605,10 @@ void FUN_00420a20(s32 x, s32 y, s32 alpha, McNodeWork* node)
 }
 
 // FUN_00420DA0
-void FUN_00420da0(FclResultStream* stream, FclAnimationNode* node, McListWork* work)
+void FUN_00420da0(FclResultStream* stream, void* payload, void* context)
 {
+    FclAnimationNode* node = payload;
+    McListWork* work = context;
     s32 x;
     s32 y;
     s32 alpha;
@@ -1801,7 +1805,7 @@ void* mcUpdateWndProcDrawTask(KwlnTask* task)
         entry = (McNodeWork*)node->obj;
         if ((entry->flags & 1) != 0)
         {
-            FUN_003e0680(entry->stream, (FclResultCallback)FUN_00420da0, work);
+            FUN_003e0680(entry->stream, FUN_00420da0, work);
         }
     }
     return KWLNTASK_CONTINUE;

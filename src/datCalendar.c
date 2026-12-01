@@ -27,6 +27,7 @@ KwlnTask* func_00188640(void);
 #include "h_sfdply.h"
 #include "temporary.h"
 #include "Scene/mt_sceneFunc.h"
+#include "rwEngineCalls.h"
 typedef struct
 {
     f32 x;
@@ -1418,30 +1419,27 @@ KwlnTask* func_0017fc70(KwlnTask* clndTask)
     return actionTask;
 }
 
-/* Residual (13 edit instructions, 57/56 instructions, nd 134): retail folds the `- 2` of the pc-id bias into the load displacement (`lh -0x60($s4)` / `lh -0x5e($s4)` off
- * gPcDefaultItemSlots + pcId * 0x30 + index * 4) and keeps `index = 0` before the row base; ours subtracts 2 from pcId before the
- * 0x30 scale (one extra addiu, 4 bytes). `row = gPcDefaultItemSlots[0] + pcId * 12; slot = row + index; slot[-24].id` is 0 edit
- * instructions, but it is a hand-written stride with a compensating negative subscript, so the honest body stays. The
- * `gPcDefaultItemSlots[pcId - 2][index]` spelling without the row local measured 38 edit instructions. */
-// FUN_0017FD30 NONMATCHING
+/* measured: func_0017fd30 13 -> 0 edit instructions with opt_loop_invariants on and opt_propagation off: the default-item rows are read straight off
+ * gPcDefaultItemSlots[pcId - 2][index], so the row base is hoisted as table + pcId * 0x30 and the `- 2` bias folds into the load displacement (lh -0x60). */
+#pragma push
+#pragma opt_loop_invariants on
+#pragma opt_propagation off
+// FUN_0017FD30
 u32 func_0017fd30(void)
 {
     s32 pcId;
     s32 index;
-    const DatPcEquipPair* defaults;
     DatPcEquipPair* destination;
     s16 value;
 
     for (pcId = 2; pcId < 0xb; pcId++)
     {
-        index = 0;
-        defaults = gPcDefaultItemSlots[pcId - 2];
-        for (; index < 0xc; index++)
+        for (index = 0; index < 0xc; index++)
         {
-            value = defaults[index].id;
+            value = gPcDefaultItemSlots[pcId - 2][index].id;
             destination = func_00170620(pcId, index);
             destination->id = value;
-            value = defaults[index].value;
+            value = gPcDefaultItemSlots[pcId - 2][index].value;
             destination = func_00170620(pcId, index);
             destination->value = value;
         }
@@ -1449,13 +1447,14 @@ u32 func_0017fd30(void)
 
     return true;
 }
+#pragma pop
 
-/* Residual (13 edit instructions, nd 269): retail folds the `- 2` of the pc-id bias into the load displacement (`lh -0x60($s4)` / `lh -0x5e($s4)` off
- * gPcDefaultItemSlots + pc id * 0x30 + index * 4) and keeps `day = 0` before the row base; ours subtracts 2 from pc id before the
- * 0x30 scale (one extra addiu, 4 bytes). `row = gPcDefaultItemSlots[0] + pc id * 12; slot = row + index; slot[-24].id` is 0 edit
- * instructions, but it is a hand-written stride with a compensating negative subscript, so the honest body stays. The
- * `gPcDefaultItemSlots[pc id - 2][day]` spelling without the row local measured 38 edit instructions. */
-// FUN_0017FE10 NONMATCHING
+/* measured: func_0017fe10 13 -> 0 edit instructions with opt_loop_invariants on and opt_propagation off (the default-item rows are read straight off
+ * gPcDefaultItemSlots[month - 2][day]: the row base is hoisted and the `- 2` bias folds into the load displacement, as in func_0017fd30). */
+#pragma push
+#pragma opt_loop_invariants on
+#pragma opt_propagation off
+// FUN_0017FE10
 void func_0017fe10(KwlnTask* clndTask)
 {
     CalendarFlagTable* table;
@@ -1467,7 +1466,6 @@ void func_0017fe10(KwlnTask* clndTask)
     u16 flag;
     u32 index;
     s16 value;
-    const DatPcEquipPair* defaults;
     DatPcEquipPair* destination;
 
     for (i = 0xbd0; i < 0xc00; i++)
@@ -1480,14 +1478,12 @@ void func_0017fe10(KwlnTask* clndTask)
     table = func_003bd8a0();
     for (month = 2; month < 0xb; month++)
     {
-        day = 0;
-        defaults = gPcDefaultItemSlots[month - 2];
-        for (; day < 0xc; day++)
+        for (day = 0; day < 0xc; day++)
         {
-            value = defaults[day].id;
+            value = gPcDefaultItemSlots[month - 2][day].id;
             destination = func_00170620(month, day);
             destination->id = value;
-            value = defaults[day].value;
+            value = gPcDefaultItemSlots[month - 2][day].value;
             destination = func_00170620(month, day);
             destination->value = value;
         }
@@ -1521,6 +1517,7 @@ void func_0017fe10(KwlnTask* clndTask)
     }
     K_Fldrc_CreateEverydayScriptTask(clndTask);
 }
+#pragma pop
 
 /* W212: first divergence is the prologue (ours 0x60-byte frame, retail 0x40).
  * Recomputing dates in-loop measured nd202 -> nd296 (424/496), and additionally
@@ -3753,15 +3750,6 @@ static const char* const sConditionMessages[13] = // 005e4150
 };
 extern void* H_Calloc(u32 count, size_t size);
 extern f32 sinf(f32 angle);
-extern RwMatrix* func_004c2fc0(RwReal oneMinusCosine,
-                               RwReal sine,
-                               RwMatrix* matrix,
-                               const RwV3d* axis,
-                               RwOpCombineType combineOp);
-extern RwV3d* func_004c6c20(RwV3d* pointsOut,
-                            const RwV3d* pointsIn,
-                            RwUInt32 pointCount,
-                            const RwMatrix* matrix);
 
 
 typedef struct
@@ -5086,12 +5074,12 @@ void func_001875f0(s32 angle, s32 scaleAngle, s32 alpha)
     polynomial = angleSquared * polynomial + 0.0416666679f;
     cosine = 0.5f * angleSquared - angleSquared * (angleSquared * polynomial);
     cosine = 1.0f - cosine;
-    matrix = func_004c2fc0(1.0f - cosine,
-                  radians + (angleSquared * radians) * (angleSquared * (angleSquared * (angleSquared * (angleSquared * (1.58969102e-10f * angleSquared + -2.50507597e-08f) + 2.75573143e-06f) + -0.000198412701f) + 0.00833333377f) + -0.166666672f),
-                  RwMatrixCreate(),
+    matrix = RwMatrixRotateOneMinusCosineSine(RwMatrixCreate(),
                   &sZAxis,
+                  1.0f - cosine,
+                  radians + (angleSquared * radians) * (angleSquared * (angleSquared * (angleSquared * (angleSquared * (1.58969102e-10f * angleSquared + -2.50507597e-08f) + 2.75573143e-06f) + -0.000198412701f) + 0.00833333377f) + -0.166666672f),
                   rwCOMBINEREPLACE);
-    func_004c6c20(transformed, local, 4, matrix);
+    RwV3dTransformPoints(transformed, local, 4, matrix);
     RwMatrixDestroy(matrix);
     do
     {
