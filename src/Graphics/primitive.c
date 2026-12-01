@@ -120,7 +120,6 @@ typedef struct
 #ifndef CONCAT12
 #define CONCAT12(hi, lo) ((u32)((((u32)(u8)(hi)) << 16) | (u16)(lo)))
 #endif
-extern u8 gp0xffff9d68;
 extern void LAB_0035aa10(void);
 s32 LAB_0035a850(void* animation);
 extern void* FUN_004c33d0(void* matrix, const void* scale, int combineOp);
@@ -964,7 +963,7 @@ void FUN_0035ac50(const char* message)
 {
     while (true)
     {
-        printf((const char*)&gp0xffff9d68, message);
+        printf("%s\n", message);
     }
 }
 

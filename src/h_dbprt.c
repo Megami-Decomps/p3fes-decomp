@@ -23,8 +23,6 @@ RwV2d sLogStringsPos = {36.0f, 50.0f};
 
 static RwRaster* sFontRaster;
 
-extern RwBool (*D_009600A0)(RwPrimitiveType primitiveType,
-                            RwIm2DVertex* vertices, s32 vertexCount);
 static RwImage* sFontImage;
 static HDbText3D* sText3DList;
 static s8 sLogLine;
@@ -1126,16 +1124,14 @@ void H_Chrdsp_Init(void)
 void H_Chrdsp_Main(void)
 {
     s16 workIndex;
-    RwRenderStateSetFunc* setRenderState;
-    setRenderState = &rwGlobals.device.setRenderState;
-    (*setRenderState)(rwRENDERSTATEZTESTENABLE, (void*)true);
-    (*setRenderState)(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEGOURAUD);
-    (*setRenderState)(rwRENDERSTATEZWRITEENABLE, (void*)true);
-    (*setRenderState)(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-    (*setRenderState)(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    (*setRenderState)(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
-    (*setRenderState)(rwRENDERSTATEVERTEXALPHAENABLE, (void*)true);
-    (*setRenderState)(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSBORDER);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, true);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEGOURAUD);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, true);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERNEAREST);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, true);
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, rwTEXTUREADDRESSBORDER);
 
     for (workIndex = 0; workIndex < HCHRDP_WORK_COUNT; workIndex++)
     {

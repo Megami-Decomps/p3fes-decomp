@@ -136,7 +136,6 @@ static const RwV3d sFclMiscUnitScale = { 1.0f, 1.0f, 1.0f }; // 006a4260
 /* Two assist handles of the facility menu (the second is the one func_003c9790 drives). */
 extern KwlnTask* h_campPersonaCreateDispCtlDrawTask(KwlnTask* parent, u32 priority, f32 alpha, u32 personaId, u32 mode);
 
-extern u8 sPsStatusStartFmt[];
 extern FclAssistManager* iGpffffb98c;
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
@@ -796,8 +795,8 @@ KwlnTask *FUN_003c9850(KwlnTask *parent, s32 facility, u16 width, u16 height)
     FUN_00194b20(task, "psStatusDrawHigh", 0x18aa, FUN_003ca660, 0, work);
     work->drawHandle = h_campPersonaCreateDispCtlDrawTask(task, 0x1488, 0.0f, 0, -1);
     printf((char*)&gp0xffffaa08, DAT_006a3e18, 0x67c);
-    printf((char*)sPsStatusStartFmt);
-    H_Dbprt_FmtLog((char*)sPsStatusStartFmt);
+    printf("psStatusStart\n");
+    H_Dbprt_FmtLog("psStatusStart\n");
     return task;
   }
 }
@@ -866,15 +865,14 @@ void FUN_003c9d00(KwlnTask* task, u32 flags)
     FclMiscMenuWork* work;
     char *message;
     char *source;
-    extern u8 sPsStatusSetStateONFmt[];
 
     work = kwlnTaskGetWorkData(task);
     work->flags |= flags;
     message = (char *)&gp0xffffaa08;
     source = DAT_006a3e18;
     printf(message, source, 0x6b3);
-    printf((char*)sPsStatusSetStateONFmt, flags);
-    H_Dbprt_FmtLog((const char *)sPsStatusSetStateONFmt, flags);
+    printf("psStatusSetStateON %d\n", flags);
+    H_Dbprt_FmtLog("psStatusSetStateON %d\n", flags);
 }
 // FUN_003C9D80
 void func_003c9d80(KwlnTask* task, u32 flags)
@@ -882,15 +880,14 @@ void func_003c9d80(KwlnTask* task, u32 flags)
     FclMiscMenuWork* work;
     char *message;
     char *source;
-    extern u8 sPsStatusSetStateOFFFmt[];
 
     work = kwlnTaskGetWorkData(task);
     work->flags &= ~flags;
     message = (char *)&gp0xffffaa08;
     source = DAT_006a3e18;
     printf(message, source, 0x6b9);
-    printf((char*)sPsStatusSetStateOFFFmt, flags);
-    H_Dbprt_FmtLog((const char *)sPsStatusSetStateOFFFmt, flags);
+    printf("psStatusSetStateOFF %d\n", flags);
+    H_Dbprt_FmtLog("psStatusSetStateOFF %d\n", flags);
 }
 // FUN_003C9E00
 void FUN_003c9e00(KwlnTask* task, u16 value)

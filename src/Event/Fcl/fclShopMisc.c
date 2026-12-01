@@ -4472,7 +4472,7 @@ void FUN_003f5830(s32 x, s32 y, s32 alpha, FclShopListOwner *owner, FclShopListL
         const char* skillName = gDatPersonaNames[node->persona->id].text;
         frFontDrawTextEffect(nameX, nameY, nameScale, color, character, 1, skillName, 0, 0x78);
     }
-    sprintf(text, (const char *)&sFclStockCountFormat, node->persona->level);
+    sprintf(text, sFclStockCountFormat, node->persona->level);
     FUN_0040eb50(x2 + 0x14e, y2 + 10, 0.0f, alpha & 0xff, costCharacters[row], text, 1);
     if (node->amount != 0) {
         FUN_0040e3c0(x2 + 0x15e, y2 - 1, 0.0f, alpha, 4, (node->element << 1) + row);
@@ -4496,7 +4496,7 @@ void FUN_003f5830(s32 x, s32 y, s32 alpha, FclShopListOwner *owner, FclShopListL
 // FUN_003F5AB0
 void FUN_003f5ab0(u32 x, u32 y, u32 alpha, NmContext *unused, NmNode *node)
 {
-  u8 text[24];
+  char text[24];
   char rowMask[5] = {3, 4, 8, 0, 0};
   s16 positions[8] = {98, 35, 222, 35, 98, 56, 222, 56};
   FclShopStatus* status;
@@ -4514,7 +4514,7 @@ void FUN_003f5ab0(u32 x, u32 y, u32 alpha, NmContext *unused, NmNode *node)
   for (i = 0; (int)i < 4; i++) {
     if (((long)rowMask[(int)(status->flags & 0xf00) >> 8] & (long)(1 << i)) != 0) {
       stat = &status->stats[i];
-      sprintf((char *)text, sFclStockCountFormat, *stat);
+      sprintf(text, sFclStockCountFormat, *stat);
       position = positions + i * 2;
       FUN_0040eb50((int)x + (int)position[0], (int)y + (int)position[1], 0.0f, alpha, 1, text, 2);
     } else {
@@ -4867,7 +4867,7 @@ void FUN_003f7730(int x,int y,u32 alpha,FclShopListOwner *owner,FclShopListLink 
 {
   FclShopListWork *work;
   FclShopListNode *node;
-  u8 text[16];
+  char text[16];
   s16 sprites[15] = { 40, 41, 42, 38, 39, 40, 42, 43, 44, 26, 27, 28, 196, 197, 198 };
 
   work = (FclShopListWork *)nmContextManager(owner)->work;
@@ -4875,7 +4875,7 @@ void FUN_003f7730(int x,int y,u32 alpha,FclShopListOwner *owner,FclShopListLink 
   FUN_0040e3c0(x, y, 0.0f, alpha, sprites[work->unk_04 * 3], 0);
   FUN_0040e3c0(x, y, 0.0f, alpha, sprites[work->unk_04 * 3 + 1], 0);
   FUN_0040e3c0(x, y, 0.0f, alpha, sprites[work->unk_04 * 3 + 2], 0);
-  sprintf((char *)text,"%2d",(short)node->item.count);
+  sprintf(text,"%2d",(short)node->item.count);
   FUN_0040eb50(x + 0x8b, y + 0xc, 0.0f, alpha, 1, text, 1);
 }
 
@@ -10270,7 +10270,7 @@ void FUN_00406aa0(int x,int y,u32 alpha)
 
   float scaledAlpha;
 
-  u8 text [8];
+  char text [8];
 
 
 
@@ -10306,7 +10306,7 @@ void FUN_00406aa0(int x,int y,u32 alpha)
 
   dateValue = clndGetCurrentMonth();
 
-  sprintf((char *)text,(const char *)&sFclStockCountFormat,dateValue);
+  sprintf(text,sFclStockCountFormat,dateValue);
 
   scaledAlpha = gFloat0p8 * (float)(int)alpha;
 
@@ -10326,7 +10326,7 @@ void FUN_00406aa0(int x,int y,u32 alpha)
 
   dateValue = clndGetCurrentDay();
 
-  sprintf((char *)text,(const char *)&sFclStockCountFormat,dateValue);
+  sprintf(text,sFclStockCountFormat,dateValue);
 
   drawX = baseX + 0x23c;
   drawY = baseY + 0x1b;
@@ -12215,18 +12215,16 @@ void FUN_0040dcc0(s32 x, s32 y, f32 depth, s32 firstRadius, s32 secondRadius, s3
     f32 screenZ;
 
     if (preserveState == 0) {
-        RwRenderStateSetFunc *setState;
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)SCE_GS_SET_ALPHA(0, 1, 0, 1, 0));
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)SCE_GS_SET_TEST(1, 5, 127, 1, 0, 0, 1, 3));
-        setState = &rwGlobals.device.setRenderState;
-        (*setState)(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-        (*setState)(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
-        (*setState)(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEGOURAUD);
-        (*setState)(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
-        (*setState)(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-        (*setState)(rwRENDERSTATEFOGENABLE, FALSE);
-        (*setState)(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
-        (*setState)(rwRENDERSTATETEXTURERASTER, NULL);
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, TRUE);
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, TRUE);
+        RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEGOURAUD);
+        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, TRUE);
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE, FALSE);
+        RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
     }
     red = (u8)(color >> 24);
     green = (u8)(color >> 16);

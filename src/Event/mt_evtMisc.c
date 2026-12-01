@@ -201,19 +201,17 @@ void FUN_00386e50(void)
 {
   ResrcManager* manager;
   Resrc* res;
-  RwRenderStateSetFunc* setState;
   RwMatrix matrix;
   RwV3d position;
   RwV3d rotation;
 
   manager = MT_Scene_GetResManager();
   if (manager != NULL) {
-    setState = &rwGlobals.device.setRenderState;
-    (*setState)(1, (void *)0);
-    (*setState)(7, (void *)2);
-    (*setState)(0xc, (void *)1);
-    (*setState)(10, (void *)3);
-    (*setState)(0xb, (void *)6);
+    RwRenderStateSet(1, 0);
+    RwRenderStateSet(7, 2);
+    RwRenderStateSet(0xc, 1);
+    RwRenderStateSet(10, 3);
+    RwRenderStateSet(0xb, 6);
     for (res = manager->resLists[8]; res != NULL; res = res->next) {
       position = res->position;
       rotation = res->rotation;
@@ -237,7 +235,6 @@ void FUN_00386f70(float depth,RwV2d *origin,RwV2d *size,RwRGBA *colorValue)
   s32 top;
   s32 bottom;
   EvtRenderFrame *camera;
-  RwRenderStateSetFunc* setState;
 
   left = (s32)origin->x;
   right = (s32)(origin->x + size->x);
@@ -302,14 +299,13 @@ void FUN_00386f70(float depth,RwV2d *origin,RwV2d *size,RwRGBA *colorValue)
   vertices[5].u.els.color.b = (f32)color.b;
   vertices[5].u.els.color.a = (f32)color.a;
   vertices[5].u.els.recipZ = recipZ;
-  setState = &rwGlobals.device.setRenderState;
-  (*setState)(1, (void *)0);
-  (*setState)(7, (void *)2);
-  (*setState)(0xc, (void *)1);
-  (*setState)(6, (void *)1);
-  (*setState)(8, (void *)1);
-  (*setState)(10, (void *)5);
-  (*setState)(0xb, (void *)6);
+  RwRenderStateSet(1, 0);
+  RwRenderStateSet(7, 2);
+  RwRenderStateSet(0xc, 1);
+  RwRenderStateSet(6, 1);
+  RwRenderStateSet(8, 1);
+  RwRenderStateSet(10, 5);
+  RwRenderStateSet(0xb, 6);
   RpSkyRenderStateSet(2,(void*)0x44);
   RpSkyRenderStateSet(3,(void*)0x717fb);
   RwIm2DRenderPrimitive(3,vertices,6);
@@ -327,7 +323,6 @@ void FUN_003877c0(RwV2d* positions, RwV2d* uv, RwTexture* texture, RwRGBA* color
     f32 z;
     s32 i;
     EvtRenderFrame* camera;
-    RwRenderStateSetFunc* setState;
 
     for (i = 0; i < 4; i++) {
         corner[i] = positions[i];
@@ -403,15 +398,13 @@ void FUN_003877c0(RwV2d* positions, RwV2d* uv, RwTexture* texture, RwRGBA* color
     vertices[5].u.els.u = texCoord[3].x;
     vertices[5].u.els.v = texCoord[3].y;
     vertices[5].u.els.recipZ = recipZ;
-
-    setState = &rwGlobals.device.setRenderState;
-    (*setState)(1, texture->raster);
-    (*setState)(7, (void*)2);
-    (*setState)(0xc, (void*)1);
-    (*setState)(6, (void*)1);
-    (*setState)(8, (void*)1);
-    (*setState)(10, (void*)5);
-    (*setState)(0xb, (void*)6);
+    RwRenderStateSet(1, texture->raster);
+    RwRenderStateSet(7, 2);
+    RwRenderStateSet(0xc, 1);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(8, 1);
+    RwRenderStateSet(10, 5);
+    RwRenderStateSet(0xb, 6);
     RpSkyRenderStateSet(2, (void*)0x44);
     RpSkyRenderStateSet(3, (void*)0x717fb);
     RwIm2DRenderPrimitive(3, vertices, 6);
@@ -441,7 +434,6 @@ void FUN_00388000(f32* position, f32* size, f32* uv0, f32* uv1, u32* texture, Rw
     f32 recipZ;
     f32 z;
     EvtRenderFrame* camera;
-    RwRenderStateSetFunc* setState;
 
     left = (s32)position[0];
     right = (s32)(position[0] + size[0]);
@@ -545,13 +537,11 @@ void FUN_00388000(f32* position, f32* size, f32* uv0, f32* uv1, u32* texture, Rw
     vertices[5].u.els.u = uv1[0];
     vertices[5].u.els.v = uv1[1];
     vertices[5].u.els.recipZ = recipZ;
-
-    setState = &rwGlobals.device.setRenderState;
-    (*setState)(1, (void*)*texture);
-    (*setState)(7, (void*)2);
-    (*setState)(0xc, (void*)1);
-    (*setState)(6, (void*)1);
-    (*setState)(8, (void*)1);
+    RwRenderStateSet(1, *texture);
+    RwRenderStateSet(7, 2);
+    RwRenderStateSet(0xc, 1);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(8, 1);
     switch (mode) {
     case 0:
         RpSkyRenderStateSet(2, (void*)0x44);
@@ -576,7 +566,6 @@ void FUN_00388a40(float depth,RwV2d *from,RwV2d *to,RwRGBA *colorValue)
   s32 top;
   s32 bottom;
   EvtRenderFrame *camera;
-  RwRenderStateSetFunc* setState;
 
   left = (s32)from->x;
   right = (s32)to->x;
@@ -605,13 +594,11 @@ void FUN_00388a40(float depth,RwV2d *from,RwV2d *to,RwRGBA *colorValue)
   vertices[1].u.els.color.b = (f32)color.b;
   vertices[1].u.els.color.a = (f32)color.a;
   vertices[1].u.els.recipZ = recipZ;
-
-  setState = &rwGlobals.device.setRenderState;
-  (*setState)(1, (void *)0);
-  (*setState)(7, (void *)2);
-  (*setState)(0xc, (void *)1);
-  (*setState)(10, (void *)3);
-  (*setState)(0xb, (void *)6);
+  RwRenderStateSet(1, 0);
+  RwRenderStateSet(7, 2);
+  RwRenderStateSet(0xc, 1);
+  RwRenderStateSet(10, 3);
+  RwRenderStateSet(0xb, 6);
   RpSkyRenderStateSet(2,(void*)0x44);
   RpSkyRenderStateSet(3,(void*)0x717fb);
   RwIm2DRenderPrimitive(1,vertices,2);
@@ -719,7 +706,7 @@ void FUN_00388ff0(EvtEventWork* work)
 
 #define EVT_SAVE_RES(TYPE) \
     do { \
-        saved = (*allocate)(1, sizeof(TYPE), 0x40000); \
+        saved = RwCalloc(1, sizeof(TYPE), 0x40000); \
         if (saved == NULL) { \
             K_Assert("mt_evtMisc.c", 0x3b); \
         } \
@@ -739,7 +726,6 @@ void FUN_003890e0(EvtEventWork* work)
     s32 type;
     s32 total;
     s32 index;
-    void* (**allocate)(u32, u32, u32);
     void** entries;
 
     total = 0;
@@ -773,8 +759,7 @@ void FUN_003890e0(EvtEventWork* work)
     if (total != 0) {
         work->slots.arrayCount = total;
         size = total * sizeof(void*);
-        allocate = &rwGlobals.memFuncs.RwCalloc;
-        entries = (*allocate)(1, size, 0x40000);
+        entries = RwCalloc(1, size, 0x40000);
         if (entries == NULL) {
             K_Assert("mt_evtMisc.c", 0x3b);
         }
@@ -1422,7 +1407,6 @@ EvtLightBurst* FUN_0038ab00(s32 mode, u16 resId)
     s32 pairs;
     s32 size;
     f32 a;
-    void* (**allocate)(u32, u32, u32);
 
     if (mode == 0) {
         return NULL;
@@ -1442,8 +1426,7 @@ EvtLightBurst* FUN_0038ab00(s32 mode, u16 resId)
         return NULL;
     }
     size = total * sizeof(EvtMenuRow);
-    allocate = &rwGlobals.memFuncs.RwCalloc;
-    rows = (*allocate)(1, size, 0x40000);
+    rows = RwCalloc(1, size, 0x40000);
     if (rows == NULL) {
         K_Assert("mt_evtMisc.c", 0x3b);
     }
@@ -1483,7 +1466,7 @@ EvtLightBurst* FUN_0038ab00(s32 mode, u16 resId)
             return NULL;
         }
     }
-    burst = (*allocate)(1, sizeof(EvtLightBurst), 0x40000);
+    burst = RwCalloc(1, sizeof(EvtLightBurst), 0x40000);
     if (burst == NULL) {
         K_Assert("mt_evtMisc.c", 0x3b);
     }

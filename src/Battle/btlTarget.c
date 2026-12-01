@@ -858,29 +858,29 @@ f32 btlTargetQuatAngle(f32* left, f32* right)
 }
 
 // FUN_002d1fd0
-f32 btlTargetAngleBetween(f32* a, f32* b, f32* point, f32* projected)
+f32 btlTargetAngleBetween(RwV2d* a, RwV2d* b, RwV2d* point, RwV2d* projected)
 {
     f32 result;
     RwV2d axis;
     f32 distance;
-    f32* pointAlias;
+    RwV2d* pointAlias;
     f32 axisY;
     f32 dx;
     f32 dy;
 
-    axis.x = a[0] - b[0];
-    axis.y = a[1] - b[1];
+    axis.x = a->x - b->x;
+    axis.y = a->y - b->y;
     RwV2dNormalize(&axis, &axis);
-    dx = point[0] - a[0];
+    dx = point->x - a->x;
     axisY = axis.y;
-    distance = a[1];
+    distance = a->y;
     pointAlias = point;
-    dy = point[1] - distance;
+    dy = point->y - distance;
     result = dx * axisY + dy * -axis.x;
     distance = result;
     if (projected != NULL) {
-        projected[0] = pointAlias[0] - distance * axisY;
-        projected[1] = point[1] - distance * -axis.x;
+        projected->x = pointAlias->x - distance * axisY;
+        projected->y = point->y - distance * -axis.x;
     }
     return fabsf(distance);
 }
@@ -962,10 +962,10 @@ f32 btlTargetSmoothStep(f32 value, f32* motion)
 #pragma pop
 
 // FUN_002d2280
-void btlTargetPositionToCell(s16* outX, s16* outZ, f32* position)
+void btlTargetPositionToCell(s16* outX, s16* outZ, RwV3d* position)
 {
-    s32 x = (s32)(position[0] + 1750.0f);
-    s32 z = (s32)(position[2] + 1750.0f);
+    s32 x = (s32)(position->x + 1750.0f);
+    s32 z = (s32)(position->z + 1750.0f);
     s16 tileX = (s16)(x / 0x19);
     s16 tileZ = (s16)(z / 0x19);
     if (x % 0x19 > 0x0C) tileX++;

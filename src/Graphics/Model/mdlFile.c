@@ -1722,7 +1722,7 @@ void FUN_0031e4d0(MdlCueOwner *owner, u16 type, u16 id)
                         sprintf(path, "%splayer/bc%03Xa.acx", DAT_007cca10, id);
                     }
                 }
-                owner->cue->request = (u32)H_Cdvd_Request(path, 0);
+                owner->cue->request = H_Cdvd_Request(path, 0);
                 owner->cue->flags |= 2;
                 break;
             case 2:
@@ -1737,7 +1737,7 @@ void FUN_0031e4d0(MdlCueOwner *owner, u16 type, u16 id)
                 }
                 owner->cue->channel = mdlFileSelectCacheSlot(type, id);
                 sprintf(path, "%senemy/em%03X.se", DAT_007cca10, id);
-                owner->cue->request = (u32)H_Cdvd_Request(path, 1);
+                owner->cue->request = H_Cdvd_Request(path, 1);
                 owner->cue->flags |= 2;
                 break;
             }
@@ -1846,16 +1846,16 @@ u32 func_0031ebe0(MdlCueOwner *owner)
     } else {
         switch (cue->type) {
         case 1:
-            if (H_Cdvd_IsFileLoaded((HCdvd *)cue->request) != 0) {
+            if (H_Cdvd_IsFileLoaded(cue->request) != 0) {
                 loaded = owner->cue;
-                request = (HCdvd *)loaded->request;
+                request = loaded->request;
                 fileSize = request->fileSize;
                 fileData = request->fileMemory;
                 copy = RwMalloc(fileSize, 0x40000);
                 loaded->channel = (s32)copy;
                 memcpy(copy, fileData, fileSize);
                 if (owner->cue->request != 0) {
-                    H_Cdvd_Destroy((HCdvd *)owner->cue->request);
+                    H_Cdvd_Destroy(owner->cue->request);
                     owner->cue->request = 0;
                 }
                 owner->cue->flags |= 1;
@@ -1865,12 +1865,12 @@ u32 func_0031ebe0(MdlCueOwner *owner)
             break;
         case 2:
             if ((cue->flags & 8) == 0) {
-                if (H_Cdvd_IsFileLoaded((HCdvd *)cue->request) == 0) {
+                if (H_Cdvd_IsFileLoaded(cue->request) == 0) {
                     return 0;
                 }
-                data0 = H_Cdvd_ArchiveGetFile((HCdvd *)owner->cue->request, 0, &size0);
-                data1 = H_Cdvd_ArchiveGetFile((HCdvd *)owner->cue->request, 1, &size1);
-                data2 = H_Cdvd_ArchiveGetFile((HCdvd *)owner->cue->request, 2, &size2);
+                data0 = H_Cdvd_ArchiveGetFile(owner->cue->request, 0, &size0);
+                data1 = H_Cdvd_ArchiveGetFile(owner->cue->request, 1, &size1);
+                data2 = H_Cdvd_ArchiveGetFile(owner->cue->request, 2, &size2);
                 H_Snd_FUN_00109ae0((s16)owner->cue->channel, data0, size0, data1, size1, data2, size2);
                 owner->cue->flags |= 8;
             } else {
@@ -1878,7 +1878,7 @@ u32 func_0031ebe0(MdlCueOwner *owner)
                     return 0;
                 }
                 if (owner->cue->request != 0) {
-                    H_Cdvd_Destroy((HCdvd *)owner->cue->request);
+                    H_Cdvd_Destroy(owner->cue->request);
                     owner->cue->request = 0;
                 }
                 owner->cue->flags |= 1;

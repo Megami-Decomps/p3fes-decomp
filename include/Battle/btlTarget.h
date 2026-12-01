@@ -104,7 +104,7 @@ f32 btlTargetVectorDistance(const RwV3d* from, const RwV3d* to);
 u32 FUN_002d6370(s16 commandId);
 u32 btlActionHasNoTargetClass(BtlAction* action);
 void func_002d6620(BtlAction* action);
-f32 btlTargetAngleBetween(f32* a, f32* b, f32* point, f32* projected);
+f32 btlTargetAngleBetween(RwV2d* a, RwV2d* b, RwV2d* point, RwV2d* projected);
 u16 FUN_002d4e10(u16 mask, u32 badStatus);
 u32 FUN_002d4cc0(u16 index);
 u32 FUN_002d5c70(struct BtlUnit* unit);

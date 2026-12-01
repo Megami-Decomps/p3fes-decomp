@@ -2561,9 +2561,28 @@ def _ac_text(inner, operand):
 def _ac_sdk_slot(callee, argi):
     """Does the SDK declare the parameter ARGI of CALLEE as a void *? (An SDK entry that takes a void * for an integer value,
     RwRenderStateSet(state, (void*)TRUE), is called with the cast by design; the SDK's prototypes are not ours to retype.)"""
+    if callee.startswith("*"):
+        return _SDK_VOIDP_FNPTRS.get(callee[1:]) == argi
     _ac_header_symbols()
     params = _ARGCAST_CACHE["vendor"].get(callee)
     return bool(params) and 0 <= argi < len(params) and params[argi].ptr == 1 and params[argi].spec == ("words", ["void"])
+
+
+# Function-pointer typedefs the vendor headers declare with a void * for an integer value: a call through a variable of one of them,
+# (*setState)(rwRENDERSTATEZTESTENABLE, (void*)TRUE), is the SDK's own RwRenderStateSet macro written out and is exempt like it.
+_SDK_VOIDP_FNPTRS = {"RwRenderStateSetFunc": 1}
+
+
+def _ac_fnptr_callee(ctx, env, toks, open_paren):
+    """The callee marker "*TypedefName" of the call whose '(' is toks[OPEN_PAREN] when it goes through a `(*name)` variable of a
+    function-pointer typedef the vendor headers declare (see _SDK_VOIDP_FNPTRS), else None."""
+    k = open_paren - 1
+    if k < 3 or toks[k].text != ")" or toks[k - 1].kind != "id" or toks[k - 2].text != "*" or toks[k - 3].text != "(":
+        return None
+    ty = _ac_eval(ctx, env, [toks[k - 1]])
+    if not isinstance(ty, tuple) or ty.spec is None or ty.spec[0] != "name" or ty.spec[1] not in _SDK_VOIDP_FNPTRS:
+        return None
+    return "*" + ty.spec[1]
 
 
 def _ac_classify(ctx, env, toks, close, inner, callee=None, argi=-1):
@@ -2628,6 +2647,13 @@ def argcast_sites(text, ctx):
                                 depth += toks[k].text in ("(", "[", "{")
                                 depth -= toks[k].text in (")", "]", "}")
                                 argi += depth == 0 and toks[k].text == ","
+                        if callee is None and top is not None and top.kind == "call" and top.open > 0:
+                            depth, argi = 0, 0
+                            for k in range(top.open + 1, i):
+                                depth += toks[k].text in ("(", "[", "{")
+                                depth -= toks[k].text in (")", "]", "}")
+                                argi += depth == 0 and toks[k].text == ","
+                            callee = _ac_fnptr_callee(ctx, env, toks, top.open)
                         site = _ac_classify(ctx, env, toks, close, inner, callee, argi)
                         if site:
                             sites.append(ArgcastSite("return " + site[0] if prev == "return" else site[0], site[1], t.line, callee, argi))

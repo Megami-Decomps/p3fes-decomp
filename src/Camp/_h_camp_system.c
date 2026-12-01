@@ -4711,7 +4711,7 @@ typedef struct CampBridgeStateWork
     u32 state;          /* 0x00 */
     u32 mode;           /* 0x04 */
     u32 setupTask;      /* 0x08 */
-    u32 activeTask;     /* 0x0c */
+    KwlnTask* activeTask; /* 0x0c */
     u32 screenMode;     /* 0x10 */
 } CampBridgeStateWork;
 
@@ -4738,9 +4738,9 @@ typedef struct CampBridgeBlendWork
     s32 timer;       /* 0x04 */
     u32 command;     /* 0x08. The last command the status flash accepted (FUN_001685e0) */
     u32 mode;        /* 0x0c */
-    u32 archive;     /* 0x10 */
-    u32 sourceTask;  /* 0x14 */
-    u32 targetTask;  /* 0x18 */
+    HCdvd* archive;  /* 0x10 */
+    KwlnTask* sourceTask; /* 0x14 */
+    KwlnTask* targetTask; /* 0x18 */
 } CampBridgeBlendWork;
 
 

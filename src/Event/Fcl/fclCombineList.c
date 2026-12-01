@@ -3091,8 +3091,6 @@ void FUN_003e0c20(FclShopMain *shop, u32 slot, u32 phase)
 #undef FCL_KEEP_AXIS
 
 /* auto-extern (generated) */
-extern u32 gp0xffffaad8;
-extern u32 gp0xffffaae8;
 typedef unsigned int ShopU128 __attribute__((mode(TI)));
 
 

@@ -2960,7 +2960,6 @@ void* func_00183410(KwlnTask* task)
 {
     CalendarConfirmWork* work;
     u32 oldState;
-    RwRenderStateSetFunc* setState;
 
     work = (CalendarConfirmWork*)task->workData;
     if (RwCameraBeginUpdate(kwlnGetMainCamera()) == NULL)
@@ -2969,14 +2968,13 @@ void* func_00183410(KwlnTask* task)
     }
 
     rwGlobals.device.getRenderState(14, &oldState);
-    setState = &rwGlobals.device.setRenderState;
-    (*setState)(14, 0);
+    RwRenderStateSet(14, 0);
     work->frame++;
     work->frame %= 0x168;
 
     if (work->state >= 2 && work->confirmed == 0)
     {
-        (*setState)(14, (void*)oldState);
+        RwRenderStateSet(14, oldState);
         RwCameraEndUpdate(kwlnGetMainCamera());
         return KWLNTASK_CONTINUE;
     }
@@ -3111,7 +3109,7 @@ void* func_00183410(KwlnTask* task)
                 break;
         }
 
-    (*setState)(14, (void*)oldState);
+    RwRenderStateSet(14, oldState);
     RwCameraEndUpdate(kwlnGetMainCamera());
     return KWLNTASK_CONTINUE;
 }
@@ -3371,7 +3369,6 @@ void func_001842c0(KwlnTask* task,
                    void* context)
 {
     CalendarConfirmWork* work;
-    RwRenderStateSetFunc* setState;
     void* unused; // retail passes the uninitialised saved register $s5 as the first argument of every draw call
     s32 i;
     s32 red;
@@ -3424,16 +3421,15 @@ void func_001842c0(KwlnTask* task,
             if (moonOffset >= 10)
             {
                 func_001159f0(unused, work->resource, 0x4c, CLND_CALENDAR_X + 497.0f, 66.0f, 0, 50.0f);
-                setState = &rwGlobals.device.setRenderState;
-                (*setState)(6, (void*)1);
-                (*setState)(7, (void*)2);
-                (*setState)(8, (void*)1);
-                (*setState)(9, (void*)2);
-                (*setState)(0xc, (void*)1);
-                (*setState)(0xb, (void*)6);
-                (*setState)(0xa, (void*)5);
-                (*setState)(2, (void*)4);
-                (*setState)(0xe, (void*)0);
+                RwRenderStateSet(6, 1);
+                RwRenderStateSet(7, 2);
+                RwRenderStateSet(8, 1);
+                RwRenderStateSet(9, 2);
+                RwRenderStateSet(0xc, 1);
+                RwRenderStateSet(0xb, 6);
+                RwRenderStateSet(0xa, 5);
+                RwRenderStateSet(2, 4);
+                RwRenderStateSet(0xe, 0);
                 RpSkyRenderStateSet(2, (void*)0x48);
                 RpSkyRenderStateSet(3, (void*)0x71801);
                 func_00115cd0((u32)unused, work->resource, moonOffset / 10 + 0x23, CLND_CALENDAR_X + 554.0f, 67.0f, 0, red, green, blue, 50.0f);
@@ -3441,16 +3437,15 @@ void func_001842c0(KwlnTask* task,
                 return;
             }
             func_001159f0(unused, work->resource, 0x4c, CLND_CALENDAR_X + 514.0f, 66.0f, 0, 50.0f);
-            setState = &rwGlobals.device.setRenderState;
-            (*setState)(6, (void*)1);
-            (*setState)(7, (void*)2);
-            (*setState)(8, (void*)1);
-            (*setState)(9, (void*)2);
-            (*setState)(0xc, (void*)1);
-            (*setState)(0xb, (void*)6);
-            (*setState)(0xa, (void*)5);
-            (*setState)(2, (void*)4);
-            (*setState)(0xe, (void*)0);
+            RwRenderStateSet(6, 1);
+            RwRenderStateSet(7, 2);
+            RwRenderStateSet(8, 1);
+            RwRenderStateSet(9, 2);
+            RwRenderStateSet(0xc, 1);
+            RwRenderStateSet(0xb, 6);
+            RwRenderStateSet(0xa, 5);
+            RwRenderStateSet(2, 4);
+            RwRenderStateSet(0xe, 0);
             RpSkyRenderStateSet(2, (void*)0x48);
             RpSkyRenderStateSet(3, (void*)0x71801);
             func_00115cd0((u32)unused, work->resource, moonOffset % 10 + 0x23, CLND_CALENDAR_X + 571.0f, 67.0f, 0, red, green, blue, 50.0f);
@@ -3840,11 +3835,8 @@ KwlnTask* func_00184db0(KwlnTask* parent)
     KwlnTask* task;
     KwlnTask* child;
     CalendarXWork* childWork;
-    void* (**allocator)(u32, u32, u32);
     f32 calendarX;
-
-    allocator = &rwGlobals.memFuncs.RwCalloc;
-    work = (CalendarConfirmWork*)(*allocator)(1, sizeof(CalendarConfirmWork), 0x40000);
+    work = (CalendarConfirmWork*)RwCalloc(1, sizeof(CalendarConfirmWork), 0x40000);
     if (work == NULL)
     {
         return NULL;
@@ -3865,7 +3857,7 @@ KwlnTask* func_00184db0(KwlnTask* parent)
     work->day = clndGetCurrentDay();
     work->time = datGetTime() & 0xff;
 
-    childWork = (CalendarXWork*)(*allocator)(1, sizeof(CalendarXWork), 0x40000);
+    childWork = (CalendarXWork*)RwCalloc(1, sizeof(CalendarXWork), 0x40000);
     if (childWork != NULL)
     {
         child = kwlnTaskCreate(task,
@@ -5130,7 +5122,6 @@ void func_001875f0(s32 angle, s32 scaleAngle, s32 alpha)
 void* func_00187be0(KwlnTask* task)
 {
     CalendarSkipDrawWork* work;
-    RwRenderStateSetFunc* setState;
     u32 oldState;
 
     work = (CalendarSkipDrawWork*)task->workData;
@@ -5139,8 +5130,7 @@ void* func_00187be0(KwlnTask* task)
         return KWLNTASK_CONTINUE;
     }
     rwGlobals.device.getRenderState(0xe, &oldState);
-    setState = &rwGlobals.device.setRenderState;
-    (*setState)(0xe, (void*)0);
+    RwRenderStateSet(0xe, 0);
 
     switch (work->state)
     {
@@ -5179,7 +5169,7 @@ void* func_00187be0(KwlnTask* task)
 
         case 3:
             func_001875f0(work->scaleAngle, work->angle, work->alpha);
-            (*setState)(0xe, (void*)oldState);
+            RwRenderStateSet(0xe, oldState);
             RwCameraEndUpdate(kwlnGetMainCamera());
             work->angle += 10;
             work->alpha -= 20;
@@ -5190,7 +5180,7 @@ void* func_00187be0(KwlnTask* task)
             return KWLNTASK_CONTINUE;
     }
 
-    (*setState)(0xe, (void*)oldState);
+    RwRenderStateSet(0xe, oldState);
     RwCameraEndUpdate(kwlnGetMainCamera());
     return KWLNTASK_CONTINUE;
 }
@@ -5281,7 +5271,6 @@ void func_00187ec0(KwlnTask* task, s32 month, s32 day, s32 time)
 void* func_00188250(KwlnTask* task)
 {
     CalendarTransitionMessageWork* work;
-    RwRenderStateSetFunc* setState;
     u32 oldState;
 
     work = (CalendarTransitionMessageWork*)task->workData;
@@ -5309,10 +5298,9 @@ void* func_00188250(KwlnTask* task)
                 return KWLNTASK_CONTINUE;
             }
             rwGlobals.device.getRenderState(0xe, &oldState);
-            setState = &rwGlobals.device.setRenderState;
-            (*setState)(0xe, (void*)0);
+            RwRenderStateSet(0xe, 0);
             func_00187ec0(task, work->month, work->day, work->time);
-            (*setState)(0xe, (void*)oldState);
+            RwRenderStateSet(0xe, oldState);
             RwCameraEndUpdate(kwlnGetMainCamera());
             break;
     }

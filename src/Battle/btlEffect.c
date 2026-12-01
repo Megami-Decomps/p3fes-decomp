@@ -2700,7 +2700,7 @@ void func_002c0070(BtlAction* action, BtlTargetSelection* selection)
             btlUnitGetSphereWorldCenter(entry->unit, &center);
             point.x = center.x;
             point.y = center.z;
-            distance = btlTargetAngleBetween(&lineStart.x, &lineEnd.x, &point.x, &closest.x);
+            distance = btlTargetAngleBetween(&lineStart, &lineEnd, &point, &closest);
             offset.x = point.x - closest.x;
             offset.y = point.y - closest.y;
             RwV2dNormalize(&offset, &offset);

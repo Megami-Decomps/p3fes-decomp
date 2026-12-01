@@ -567,7 +567,7 @@ void FUN_002b71e0(void)
         target = &entry->slots[chosen];
         position.x = target->x;
         position.z = target->z;
-        btlTargetPositionToCell(&unit->unk_94, &unit->unk_96, &position.x);
+        btlTargetPositionToCell(&unit->unk_94, &unit->unk_96, &position);
         position.x = unit->unk_94 * 25 - 0x6d6;
         position.z = unit->unk_96 * 25 - 0x6d6;
         btlUnitSetPos(unit, &position);
@@ -600,7 +600,7 @@ void FUN_002b71e0(void)
             taken[chosen] = 1;
             position.x = (entry->slots + 4)[chosen].x;
             position.z = (entry->slots + 4)[chosen].z;
-            btlTargetPositionToCell(&enemy->unk_94, &enemy->unk_96, &position.x);
+            btlTargetPositionToCell(&enemy->unk_94, &enemy->unk_96, &position);
             position.x = enemy->unk_94 * 25 - 0x6d6;
             position.z = enemy->unk_96 * 25 - 0x6d6;
             btlUnitSetPos(enemy, &position);
@@ -686,7 +686,7 @@ void func_002b77c0(BtlUnit* unit)
             // uninitialized when btlUnitSetPos reads the vector at 002b7918.
             position.x = D_00694F10[entryIndex].slots[slot].x;
             position.z = D_00694F10[entryIndex].slots[slot].z;
-            btlTargetPositionToCell(&unit->unk_94, &unit->unk_96, &position.x);
+            btlTargetPositionToCell(&unit->unk_94, &unit->unk_96, &position);
             btlUnitSetPos(unit, &position);
             FUN_002b7000(unit, slot, 1);
             unit->unk_9f0 = slot;
@@ -1021,7 +1021,7 @@ u32 btlFormationUpdateStepPacket(void* workData)
                         btlUnitGetSphereCenterTowardTarget(enemyUnit, unit, &targetCenter);
                         offset.x = targetCenter.x;
                         offset.y = targetCenter.z;
-                        btlTargetAngleBetween(&segmentStart.x, &segmentEnd.x, &offset.x, &projected.x);
+                        btlTargetAngleBetween(&segmentStart, &segmentEnd, &offset, &projected);
                         offset.x = segmentStart.x - projected.x;
                         offset.y = segmentStart.y - projected.y;
                         length = RwV2dLength(&offset);

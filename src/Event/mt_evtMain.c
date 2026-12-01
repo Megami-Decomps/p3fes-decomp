@@ -6830,7 +6830,7 @@ void* FUN_0036db20(KwlnTask* task)
         work->slots.load.state = 14;
     case 14:
         if (work->sceneInfo.options & 1) {
-            work->slots.streamTask = H_Snd_CreateStreamTask((KwlnTask*)work->slots.parentWindow, (void*)2, NULL, (void*)2, FUN_00386e10(work), FUN_00386e30(work));
+            work->slots.streamTask = H_Snd_CreateStreamTask(work->slots.parentWindow, (void*)2, NULL, (void*)2, FUN_00386e10(work), FUN_00386e30(work));
             work->slots.load.state = 15;
         } else {
             work->slots.load.state = 16;

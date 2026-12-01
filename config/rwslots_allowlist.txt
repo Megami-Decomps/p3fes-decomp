@@ -7,15 +7,6 @@
 # pending: the site is waiting for the batch that owns the file; convert it with the SDK macro and delete the line.
 #
 # The list may only shrink: a line whose site is gone fails the gate until it is deleted.
-src/Event/Fcl/fclShopBGManager.c | 00411ee0 | setState | pending: other (setRenderState)
-src/Event/Fcl/fclShopMisc.c | 0040dcc0 | setState | pending: other (setRenderState)
-src/Event/mt_evtMisc.c | 00386e50 | setState | pending: yajima-handlers (setRenderState)
-src/Event/mt_evtMisc.c | 00386f70 | setState | pending: yajima-handlers (setRenderState)
-src/Event/mt_evtMisc.c | 003877c0 | setState | pending: yajima-handlers (setRenderState)
-src/Event/mt_evtMisc.c | 00388000 | setState | pending: yajima-handlers (setRenderState)
-src/Event/mt_evtMisc.c | 00388a40 | setState | pending: yajima-handlers (setRenderState)
-src/Event/mt_evtMisc.c | 003890e0 | allocate | pending: yajima-handlers (RwCalloc)
-src/Event/mt_evtMisc.c | 0038ab00 | allocate | pending: yajima-handlers (RwCalloc)
 src/Main/Battle/Cmd/bsa_main.c | 00213e80 | drawBadges | measured: macro form nd 19 (fpIm2DRenderTriangle)
 src/Main/Battle/Cmd/bsa_main.c | 00213e80 | setBadges | measured: macro form nd 28 (setRenderState)
 src/Main/Battle/Cmd/bsa_main.c | 00213e80 | setFrame | measured: macro form nd 11 (setRenderState)
@@ -35,11 +26,4 @@ src/Main/Social/bi_main.c | 00241910 | setOverlayState | measured: macro form nd
 src/Main/Social/sfl_ground.c | 0023c8c0 | DAT_0096009c | measured: the table read stays with setState (see setState; rwGlobals.device.fpIm2DRenderTriangle)
 src/Main/Social/sfl_ground.c | 0023c8c0 | setState | measured: macro form nd 233 (draws as macros 106, both 223) (setRenderState)
 src/Main/Social/sfl_ground.c | file scope | DAT_0096009c | measured: declaration of the table func_0023c8c0 reads (rwGlobals.device.fpIm2DRenderTriangle)
-src/datCalendar.c | 00183410 | setState | pending: yajima-handlers (setRenderState)
-src/datCalendar.c | 001842c0 | setState | pending: yajima-handlers (setRenderState)
-src/datCalendar.c | 00184db0 | allocator | pending: yajima-handlers (RwCalloc)
-src/datCalendar.c | 00187be0 | setState | pending: yajima-handlers (setRenderState)
-src/datCalendar.c | 00188250 | setState | pending: yajima-handlers (setRenderState)
 src/h_cutin.c | 00114450 | nearZ | measured: macro form nd 899 (zBufferNear)
-src/h_dbprt.c | 001058a0 | setRenderState | pending: yajima-handlers (setRenderState)
-src/h_dbprt.c | file scope | D_009600A0 | pending: yajima-handlers (rwGlobals.device.fpIm2DRenderPrimitive)

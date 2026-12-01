@@ -566,13 +566,12 @@ u32 FUN_00411ee0(u32 unused, FclShopBgObject *object)
             s32 originY;
 
             if (i == 3) {
-                RwRenderStateSetFunc *setState = &rwGlobals.device.setRenderState;
-                (*setState)(rwRENDERSTATEZWRITEENABLE, (void *)1);
-                (*setState)(rwRENDERSTATEZTESTENABLE, (void *)0);
+                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+                RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
                 RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)SCE_GS_SET_TEST(1, 6, 0, 2, 0, 0, 1, 1));
                 FUN_0040d610(0x102, 0x1d, 0.0f, 0x80, 2, 0, 1);
-                (*setState)(rwRENDERSTATEZWRITEENABLE, (void *)0);
-                (*setState)(rwRENDERSTATEZTESTENABLE, (void *)1);
+                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+                RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
                 RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)SCE_GS_SET_TEST(1, 6, 0, 0, 0, 0, 1, 3));
             }
             x = icon->x >> 4;
@@ -2047,6 +2046,8 @@ void FUN_00416240(FclShopTitleWork* title, FclShopTitleRow* row, s32 x, s32 y, s
     }
 }
 
+static char sFclShopBgNumberFormat[4] = "%d"; // 007CDA50
+
 // FUN_004163F0
 void FUN_004163f0(FclShopTitleWork* title, FclShopTitleRow* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
@@ -2064,7 +2065,7 @@ void FUN_004163f0(FclShopTitleWork* title, FclShopTitleRow* row, s32 x, s32 y, s
     FUN_0040e3c0(left, top, depth, alpha, 0xae, 0);
     FUN_0040e3c0(left + 0x58, top + 7, 0.0f, alpha, 3, (gPersonaTable[persona->id].arcana - 1) * 2 + 1);
 
-    sprintf(text, "%d", persona->level);
+    sprintf(text, sFclShopBgNumberFormat, persona->level);
     if (persona->level < 10) {
         FUN_0040eb50(left + 0x47, top + 0x24, 0.0f, alpha, 2, text, 2);
     } else {
@@ -2121,13 +2122,13 @@ void FUN_004167d0(FclShopTitleWork* title, FclShopTitleRow* row, s32 x, s32 y, s
 
     FUN_0040e3c0(x + 0x17d, y + 0xb3, depth, alpha, 0xb5, 0);
     if ((u8)bought->attrs != 13) {
-        sprintf(text, "%d", bought->stat[0]);
+        sprintf(text, sFclShopBgNumberFormat, bought->stat[0]);
         FUN_0040eb50(x + 0x17d + offsets[0].first, y + 0xb3 + offsets[0].second, 0.0f, alpha, 1, text, 2);
     } else {
         FUN_0040e3c0(x + 0x17d, y + 0xb3, depth, alpha, 0xb7, 0);
     }
     FUN_0040e3c0(x + 0x17d, y + 0xb3, depth, alpha, 0xb6, 0);
-    sprintf(text, "%d", equipped->stat[0]);
+    sprintf(text, sFclShopBgNumberFormat, equipped->stat[0]);
     equippedY = offsets[1].second;
     equippedXOffset = offsets[1].first;
     equippedX = x + 0x17d + equippedXOffset;
@@ -2135,13 +2136,13 @@ void FUN_004167d0(FclShopTitleWork* title, FclShopTitleRow* row, s32 x, s32 y, s
 
     FUN_0040e3c0(x + 0x17d, y + 0xcf, depth, alpha, 0xb5, 0);
     if ((u8)bought->attrs != 13) {
-        sprintf(text, "%d", bought->stat[1]);
+        sprintf(text, sFclShopBgNumberFormat, bought->stat[1]);
         FUN_0040eb50(x + 0x17d + offsets[0].first, y + 0xcf + offsets[0].second, 0.0f, alpha, 1, text, 2);
     } else {
         FUN_0040e3c0(x + 0x17d, y + 0xcf, depth, alpha, 0xb7, 0);
     }
     FUN_0040e3c0(x + 0x17d, y + 0xcf, depth, alpha, 0xb6, 0);
-    sprintf(text, "%d", equipped->stat[1]);
+    sprintf(text, sFclShopBgNumberFormat, equipped->stat[1]);
     FUN_0040eb50(equippedX, y + 0xcf + equippedY, 0.0f, alpha, 1, text, 2);
 }
 #pragma pop

@@ -12,7 +12,7 @@ typedef struct MdlCue {
     u16 id; /* +0x0A */
     u16 mode; /* +0x0C */
     u16 flags; /* +0x0E: 1 = playing, 2 = requested, 4 = ramping */
-    u32 request; /* +0x10 */
+    struct HCdvd *request; /* +0x10 */
     u8 pad14[0xC];
 } MdlCue;
 

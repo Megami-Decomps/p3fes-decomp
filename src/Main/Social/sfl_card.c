@@ -91,7 +91,6 @@ extern void func_0020d770(void* panel, f32 value);
 extern void func_0034fd70(void* effect, u32 value);
 extern f32 sinf(f32 value);
 extern f32 cosf(f32 value);
-extern u8 sSflCardSourceFile[];
 extern f32 sqrtf(f32 value);
 #define BCM_29_STATE(...) (*setStatePtr)(__VA_ARGS__)
 #define BCM_29_QUAD(...) (*setQuadPtr)(__VA_ARGS__)
@@ -2048,7 +2047,7 @@ void bpTexPrepareNodes(void)
 
     if (BP_TEX_GLOBAL == NULL)
     {
-        K_Assert((const char *)sSflCardSourceFile, 0xbc);
+        K_Assert("sfl_card.c", 0xbc);
     }
     work = (SflCardWork *)BP_TEX_GLOBAL;
     {
@@ -2058,7 +2057,7 @@ void bpTexPrepareNodes(void)
         {
             if (BP_TEX_GLOBAL == NULL)
             {
-                K_Assert((const char *)sSflCardSourceFile, 0xbc);
+                K_Assert("sfl_card.c", 0xbc);
             }
             scan = ((SflCardWork *)BP_TEX_GLOBAL)->head;
             while (scan != NULL)
@@ -2073,7 +2072,7 @@ void bpTexPrepareNodes(void)
             }
             if (scan == NULL)
             {
-                K_Assert((const char *)sSflCardSourceFile, 0x47a);
+                K_Assert("sfl_card.c", 0x47a);
             }
             func_00250cf0(&node->rotMotion,
                           &origin,

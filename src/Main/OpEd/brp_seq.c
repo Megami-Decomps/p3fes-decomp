@@ -39,7 +39,6 @@ extern DatPersonaWork* FUN_001749a0(u16);
 extern s32 func_00274f00(void);
 extern u32 func_002741f0(void);
 extern const char* PTR_s_Strength_0068ed70[];
-extern u32 gp0xffff97d0;
 extern void sprintf(void*, ...);
 extern u32 func_001828d0(s16 id, DatEquipment* out);
 /* Unprototyped: retail passes the halfword persona id zero-extended (lhu) to these two, while their definitions take an s16. */
@@ -278,7 +277,7 @@ void func_00272810(void)
                             slot++;
                         }
                         work->firstStatIndex = slot;
-                        sprintf(text, &gp0xffff97d0, work->initialBonus.bonusNaturalStats[slot]);
+                        sprintf(text, "%d", work->initialBonus.bonusNaturalStats[slot]);
                         nmMesWindowSetCurrentString(0, PTR_s_Strength_0068ed70[work->firstStatIndex]);
                         nmMesWindowSetCurrentString(1, text);
                         FUN_003c7430(1);
@@ -743,7 +742,7 @@ void func_00273b30(void)
 
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
-    sprintf(text, &gp0xffff97d0, work->initialBonus.bonusNaturalStats[work->firstStatIndex]);
+    sprintf(text, "%d", work->initialBonus.bonusNaturalStats[work->firstStatIndex]);
     nmMesWindowSetCurrentString(0, PTR_s_Strength_0068ed70[work->firstStatIndex]);
     nmMesWindowSetCurrentString(1, text);
     FUN_003c7430(1);

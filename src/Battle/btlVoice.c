@@ -157,7 +157,6 @@ extern f32 tanf(f32 angle);
 extern BtlBossCameraKey gBtlEncounter1b4CameraKey;
 extern f32 gBtlVoiceFaceAngleLimit;
 extern f32 func_002d1f30(RtQuat *, RtQuat *);
-extern void btlTargetPositionToCell(s16* outX, s16* outZ, f32* position);
 extern void FUN_002d7890(BtlAction* action, u32 mode);
 /* Old-style on purpose: retail calls btlCameraSelectMode without the camera argument (the prototype in btlCamera.h rejects that call). */
 extern u32 FUN_002a7830();
@@ -1799,16 +1798,16 @@ void func_002e58a0(BtlCamera *camera)
     RwV3d lookAt;
     RwV3d anchor;
     RwV3d direction;
-    f32 firstXZ[2];
-    f32 projectedXZ[2];
+    RwV2d firstXZ;
+    RwV2d projectedXZ;
     f32 sideXZ[2];
     struct CameraPosePair {
         BtlCameraKeyFrame first;
         BtlCameraKeyFrame second;
     };
     struct {
-        f32 lookAtXZ[2];
-        f32 anchorXZ[2];
+        RwV2d lookAtXZ;
+        RwV2d anchorXZ;
         f32 perpendicular[2];
         RwV2d cameraSide;
         struct CameraPosePair poses;
@@ -1932,17 +1931,17 @@ void func_002e58a0(BtlCamera *camera)
     }
     btlCameraLookAtQuat(&geometry.poses.second.rot, &anchor, &lookAt, &gBtlAxisY);
     RtQuatTransformVectors(&direction, &gBtlAxisNegZ, 1, &geometry.poses.second.rot);
-    geometry.lookAtXZ[0] = lookAt.x;
-    geometry.lookAtXZ[1] = lookAt.z;
-    geometry.anchorXZ[0] = anchor.x;
-    geometry.anchorXZ[1] = anchor.z;
-    firstXZ[0] = firstCenter.x;
-    firstXZ[1] = firstCenter.z;
-    scale = btlTargetAngleBetween(geometry.lookAtXZ, geometry.anchorXZ, firstXZ, projectedXZ);
+    geometry.lookAtXZ.x = lookAt.x;
+    geometry.lookAtXZ.y = lookAt.z;
+    geometry.anchorXZ.x = anchor.x;
+    geometry.anchorXZ.y = anchor.z;
+    firstXZ.x = firstCenter.x;
+    firstXZ.y = firstCenter.z;
+    scale = btlTargetAngleBetween(&geometry.lookAtXZ, &geometry.anchorXZ, &firstXZ, &projectedXZ);
     scale += distance;
     distance = scale;
-    anchor.x = projectedXZ[0];
-    anchor.z = projectedXZ[1];
+    anchor.x = projectedXZ.x;
+    anchor.z = projectedXZ.y;
     distance /= tanf(gBtlCameraFovDefault * (0.5f * camera->fovRad));
     direction.x *= distance;
     direction.y *= distance;
@@ -2204,13 +2203,13 @@ void func_002e6a20(BtlCamera *camera, f32 duration)
     RwV3d offset;
     RwV3d direction;
     RwV3d eye;
-    f32 baseXZ[2];
-    f32 projectionXZ[2];
+    RwV2d baseXZ;
+    RwV2d projectionXZ;
     struct {
         f32 perpendicular[2];
         RwV2d horizontal;
-        f32 focusXZ[2];
-        f32 eyeXZ[2];
+        RwV2d focusXZ;
+        RwV2d eyeXZ;
         RtQuat yaw;
     } geometry;
     struct {
@@ -2310,17 +2309,17 @@ void func_002e6a20(BtlCamera *camera, f32 duration)
     }
     btlCameraLookAtQuat(&poses.second.rot, &eye, &focus, &gBtlAxisY);
     RtQuatTransformVectors(&direction, &gBtlAxisNegZ, 1, &poses.second.rot);
-    geometry.focusXZ[0] = focus.x;
-    geometry.focusXZ[1] = focus.z;
-    geometry.eyeXZ[0] = eye.x;
-    geometry.eyeXZ[1] = eye.z;
-    baseXZ[0] = basePosition.x;
-    baseXZ[1] = baseZ;
-    extent = btlTargetAngleBetween(geometry.focusXZ, geometry.eyeXZ, baseXZ, projectionXZ);
+    geometry.focusXZ.x = focus.x;
+    geometry.focusXZ.y = focus.z;
+    geometry.eyeXZ.x = eye.x;
+    geometry.eyeXZ.y = eye.z;
+    baseXZ.x = basePosition.x;
+    baseXZ.y = baseZ;
+    extent = btlTargetAngleBetween(&geometry.focusXZ, &geometry.eyeXZ, &baseXZ, &projectionXZ);
     extent = (0.0f + extent) + framingScale * (nearUnit->sphereRadius * nearUnit->scale);
-    eye.x = projectionXZ[0];
+    eye.x = projectionXZ.x;
     eye.y = baseHeight;
-    eye.z = projectionXZ[1];
+    eye.z = projectionXZ.y;
     halfAngle = 0.5f * camera->fovRad;
     distance = extent / tanf(gBtlCameraFovDefault * halfAngle);
     if (distance < 100.0f) {
@@ -2733,10 +2732,10 @@ void func_002e7db0(BtlCamera *camera)
     RwV3d direction;
     RwV3d eye;
     RwV3d originalDirection;
-    f32 targetXZ[2];
-    f32 projected[2];
-    f32 eyeXZ[2];
-    f32 centerXZ[2];
+    RwV2d targetXZ;
+    RwV2d projected;
+    RwV2d eyeXZ;
+    RwV2d centerXZ;
     RwV2d previousView;
     f32 perpendicular[2];
     struct {
@@ -2804,17 +2803,17 @@ void func_002e7db0(BtlCamera *camera)
     originalDirection = direction;
     btlCameraLookAtQuat(&poses.first.rot, &eye, &center, &gBtlAxisY);
     RtQuatTransformVectors(&direction, &gBtlAxisNegZ, 1, &poses.first.rot);
-    centerXZ[0] = center.x;
-    centerXZ[1] = center.z;
-    eyeXZ[0] = eye.x;
-    eyeXZ[1] = eye.z;
-    targetXZ[0] = targetSnapshot.x;
-    targetXZ[1] = targetZ;
-    fitRadius = btlTargetAngleBetween(centerXZ, eyeXZ, targetXZ, projected);
+    centerXZ.x = center.x;
+    centerXZ.y = center.z;
+    eyeXZ.x = eye.x;
+    eyeXZ.y = eye.z;
+    targetXZ.x = targetSnapshot.x;
+    targetXZ.y = targetZ;
+    fitRadius = btlTargetAngleBetween(&centerXZ, &eyeXZ, &targetXZ, &projected);
     fitRadius = (0.0f + fitRadius) + 3.5f * (target->sphereRadius * target->scale);
-    eye.x = projected[0];
+    eye.x = projected.x;
     eye.y = targetSnapshot.y;
-    eye.z = projected[1];
+    eye.z = projected.y;
     distance = fitRadius / tanf(gBtlCameraFovDefault * (0.5f * camera->fovRad));
     if (distance < 500.0f) {
         distance = 500.0f;
@@ -3223,8 +3222,7 @@ void func_002e9170(void)
             position.x = 0.0f;
             position.z = 0.0f;
         }
-        btlTargetPositionToCell(&primaryUnit->unk_94, &primaryUnit->unk_96,
-                     (f32*)&position);
+        btlTargetPositionToCell(&primaryUnit->unk_94,&primaryUnit->unk_96,&position);
         btlUnitSetPos(primaryUnit, &position);
     }
 
@@ -3235,8 +3233,7 @@ void func_002e9170(void)
         position.x = selected->x;
         position.z = selected->z;
         index++;
-        btlTargetPositionToCell(&secondaryUnit->unk_94, &secondaryUnit->unk_96,
-                     (f32*)&position);
+        btlTargetPositionToCell(&secondaryUnit->unk_94,&secondaryUnit->unk_96,&position);
         btlUnitSetPos(secondaryUnit, &position);
     }
 }
@@ -3271,7 +3268,7 @@ void func_002e92c0(void)
     default:
       break;
     }
-    btlTargetPositionToCell(&unit->unk_94,&unit->unk_96,&position.x);
+    btlTargetPositionToCell(&unit->unk_94,&unit->unk_96,&position);
     btlUnitSetPos(unit, &position);
   }
   for (unit = gBtl->unitLists[1].head; unit != 0; unit = unit->next) {
@@ -3292,7 +3289,7 @@ void func_002e92c0(void)
     default:
       break;
     }
-    btlTargetPositionToCell(&unit->unk_94,&unit->unk_96,&position.x);
+    btlTargetPositionToCell(&unit->unk_94,&unit->unk_96,&position);
     btlUnitSetPos(unit, &position);
   }
   return;
@@ -3472,7 +3469,7 @@ void func_002e9950(void)
       unit->unk_9f0 = 1;
       break;
     }
-    btlTargetPositionToCell(&unit->unk_94,&unit->unk_96,(f32*)&position);
+    btlTargetPositionToCell(&unit->unk_94,&unit->unk_96,&position);
     btlUnitSetPos(unit,&position);
   }
   for (unit = gBtl->unitLists[1].head; unit != 0; unit = unit->next) {
@@ -3487,7 +3484,7 @@ void func_002e9950(void)
       position.z = -350.0f;
       break;
     }
-    btlTargetPositionToCell(&unit->unk_94,&unit->unk_96,(f32*)&position);
+    btlTargetPositionToCell(&unit->unk_94,&unit->unk_96,&position);
     btlUnitSetPos(unit,&position);
   }
 }
@@ -3672,7 +3669,7 @@ void func_002ea060(void)
       unit1->unk_9f0 = slots[index];
       index++;
     }
-    btlTargetPositionToCell(&unit1->unk_94,&unit1->unk_96,(f32*)&position);
+    btlTargetPositionToCell(&unit1->unk_94,&unit1->unk_96,&position);
     btlUnitSetPos(unit1,&position);
   }
   for (unit2 = gBtl->unitLists[1].head; unit2 != 0; unit2 = unit2->next) {
@@ -3683,7 +3680,7 @@ void func_002ea060(void)
       position.z = -300.0f;
       break;
     }
-    btlTargetPositionToCell(&unit2->unk_94,&unit2->unk_96,(f32*)&position);
+    btlTargetPositionToCell(&unit2->unk_94,&unit2->unk_96,&position);
     btlUnitSetPos(unit2,&position);
   }
 }
@@ -3760,7 +3757,7 @@ void func_002ea400(void)
       unit1->unk_9f0 = (char)value2[(short)value7];
       value7 = (short)((int)value7 + 1);
     }
-    btlTargetPositionToCell(&unit1->unk_94,&unit1->unk_96,&scratch.x);
+    btlTargetPositionToCell(&unit1->unk_94,&unit1->unk_96,&scratch);
     btlUnitSetPos(unit1,&scratch);
   }
   for (unit2 = gBtl->unitLists[1].head; unit2 != 0; unit2 = unit2->next) {
@@ -3770,7 +3767,7 @@ void func_002ea400(void)
       scratch.z = -300.0f;
       break;
     }
-    btlTargetPositionToCell(&unit2->unk_94,&unit2->unk_96,&scratch.x);
+    btlTargetPositionToCell(&unit2->unk_94,&unit2->unk_96,&scratch);
     btlUnitSetPos(unit2,&scratch);
   }
   return;
@@ -3880,7 +3877,7 @@ void func_002ea860(void)
       unit->unk_9f0 = ids[index];
       index++;
     }
-    btlTargetPositionToCell(&unit->unk_94, &unit->unk_96, &position.x);
+    btlTargetPositionToCell(&unit->unk_94,&unit->unk_96,&position);
     btlUnitSetPos(unit, &position);
   }
   for (enemy = gBtl->unitLists[1].head; enemy != 0; enemy = enemy->next) {
@@ -3900,7 +3897,7 @@ void func_002ea860(void)
     default:
       break;
     }
-    btlTargetPositionToCell(&enemy->unk_94, &enemy->unk_96, &position.x);
+    btlTargetPositionToCell(&enemy->unk_94,&enemy->unk_96,&position);
     btlUnitSetPos(enemy, &position);
   }
 }
@@ -4499,7 +4496,7 @@ void func_002ec000(void)
       unit1->unk_9f0 = (char)value2[(short)value7];
       value7 = (short)((int)value7 + 1);
     }
-    btlTargetPositionToCell(&unit1->unk_94,&unit1->unk_96,&scratch.x);
+    btlTargetPositionToCell(&unit1->unk_94,&unit1->unk_96,&scratch);
     btlUnitSetPos(unit1,&scratch);
   }
   for (unit2 = gBtl->unitLists[1].head; unit2 != 0; unit2 = unit2->next) {
@@ -4509,7 +4506,7 @@ void func_002ec000(void)
       scratch.z = -400.0f;
       break;
     }
-    btlTargetPositionToCell(&unit2->unk_94,&unit2->unk_96,&scratch.x);
+    btlTargetPositionToCell(&unit2->unk_94,&unit2->unk_96,&scratch);
     btlUnitSetPos(unit2,&scratch);
   }
   return;
@@ -4677,7 +4674,7 @@ void func_002ec5c0(void)
       unit->unk_9f0 = ids[index];
       index++;
     }
-    btlTargetPositionToCell(&unit->unk_94, &unit->unk_96, &position.x);
+    btlTargetPositionToCell(&unit->unk_94,&unit->unk_96,&position);
     btlUnitSetPos(unit, &position);
   }
   for (enemy = gBtl->unitLists[1].head; enemy != 0; enemy = enemy->next) {
@@ -4693,7 +4690,7 @@ void func_002ec5c0(void)
     default:
       break;
     }
-    btlTargetPositionToCell(&enemy->unk_94, &enemy->unk_96, &position.x);
+    btlTargetPositionToCell(&enemy->unk_94,&enemy->unk_96,&position);
     btlUnitSetPos(enemy, &position);
   }
 }
@@ -5693,7 +5690,7 @@ void func_002eec60(void)
       unit->unk_9f0 = ids[index];
       index++;
     }
-    btlTargetPositionToCell(&unit->unk_94, &unit->unk_96, &position.x);
+    btlTargetPositionToCell(&unit->unk_94,&unit->unk_96,&position);
     btlUnitSetPos(unit, &position);
   }
   for (enemy = gBtl->unitLists[1].head; enemy != 0; enemy = enemy->next) {
@@ -5709,7 +5706,7 @@ void func_002eec60(void)
     default:
       break;
     }
-    btlTargetPositionToCell(&enemy->unk_94, &enemy->unk_96, &position.x);
+    btlTargetPositionToCell(&enemy->unk_94,&enemy->unk_96,&position);
     btlUnitSetPos(enemy, &position);
   }
 }
@@ -5878,7 +5875,7 @@ void func_002ef360(void)
       unit->unk_9f0 = ids[index];
       index++;
     }
-    btlTargetPositionToCell(&unit->unk_94, &unit->unk_96, &position.x);
+    btlTargetPositionToCell(&unit->unk_94,&unit->unk_96,&position);
     btlUnitSetPos(unit, &position);
   }
   for (enemy = gBtl->unitLists[1].head; enemy != 0;
@@ -5911,7 +5908,7 @@ void func_002ef360(void)
     default:
       break;
     }
-    btlTargetPositionToCell(&enemy->unk_94, &enemy->unk_96, &position.x);
+    btlTargetPositionToCell(&enemy->unk_94,&enemy->unk_96,&position);
     btlUnitSetPos(enemy, &position);
   }
 }
@@ -6812,7 +6809,7 @@ void func_002f1680(void)
       unit1->unk_9f0 = (char)value2[(short)value7];
       value7 = (short)((int)value7 + 1);
     }
-    btlTargetPositionToCell(&unit1->unk_94,&unit1->unk_96,&scratch.x);
+    btlTargetPositionToCell(&unit1->unk_94,&unit1->unk_96,&scratch);
     btlUnitSetPos(unit1,&scratch);
   }
   for (unit2 = gBtl->unitLists[1].head; unit2 != 0; unit2 = unit2->next) {
@@ -6824,7 +6821,7 @@ void func_002f1680(void)
     default:
       break;
     }
-    btlTargetPositionToCell(&unit2->unk_94,&unit2->unk_96,&scratch.x);
+    btlTargetPositionToCell(&unit2->unk_94,&unit2->unk_96,&scratch);
     btlUnitSetPos(unit2,&scratch);
   }
   return;
@@ -6899,7 +6896,7 @@ void func_002f19d0(void)
       unit1->unk_9f0 = (char)value2[(short)value7];
       value7 = (short)((int)value7 + 1);
     }
-    btlTargetPositionToCell(&unit1->unk_94,&unit1->unk_96,&scratch.x);
+    btlTargetPositionToCell(&unit1->unk_94,&unit1->unk_96,&scratch);
     btlUnitSetPos(unit1,&scratch);
   }
   for (unit2 = gBtl->unitLists[1].head; unit2 != 0; unit2 = unit2->next) {
@@ -6911,7 +6908,7 @@ void func_002f19d0(void)
     default:
       break;
     }
-    btlTargetPositionToCell(&unit2->unk_94,&unit2->unk_96,&scratch.x);
+    btlTargetPositionToCell(&unit2->unk_94,&unit2->unk_96,&scratch);
     btlUnitSetPos(unit2,&scratch);
   }
   return;
@@ -7049,7 +7046,7 @@ void func_002f1f00(void)
       unit1->unk_9f0 = (char)value2[(short)value7];
       value7 = (short)((int)value7 + 1);
     }
-    btlTargetPositionToCell(&unit1->unk_94,&unit1->unk_96,&scratch.x);
+    btlTargetPositionToCell(&unit1->unk_94,&unit1->unk_96,&scratch);
     btlUnitSetPos(unit1,&scratch);
   }
   for (unit2 = gBtl->unitLists[1].head; unit2 != 0; unit2 = unit2->next) {
@@ -7061,7 +7058,7 @@ void func_002f1f00(void)
     default:
       break;
     }
-    btlTargetPositionToCell(&unit2->unk_94,&unit2->unk_96,&scratch.x);
+    btlTargetPositionToCell(&unit2->unk_94,&unit2->unk_96,&scratch);
     btlUnitSetPos(unit2,&scratch);
   }
   return;
@@ -7136,13 +7133,13 @@ void func_002f2250(void)
       unit1->unk_9f0 = (char)value2[(short)value7];
       value7 = (short)((int)value7 + 1);
     }
-    btlTargetPositionToCell(&unit1->unk_94,&unit1->unk_96,&scratch.x);
+    btlTargetPositionToCell(&unit1->unk_94,&unit1->unk_96,&scratch);
     btlUnitSetPos(unit1,&scratch);
   }
   for (unit2 = gBtl->unitLists[1].head; unit2 != 0; unit2 = unit2->next) {
     scratch.x = 0.0f;
     scratch.z = -500.0f;
-    btlTargetPositionToCell(&unit2->unk_94,&unit2->unk_96,&scratch.x);
+    btlTargetPositionToCell(&unit2->unk_94,&unit2->unk_96,&scratch);
     btlUnitSetPos(unit2,&scratch);
   }
   return;
@@ -7686,7 +7683,7 @@ void func_002f3760(void)
             position.x = 0.0f;
             position.z = 0.0f;
         }
-        btlTargetPositionToCell(&unit->unk_94, &unit->unk_96, (f32*)&position);
+        btlTargetPositionToCell(&unit->unk_94,&unit->unk_96,&position);
         btlUnitSetPos(unit, &position);
     }
 
@@ -7694,7 +7691,7 @@ void func_002f3760(void)
          unit != NULL; unit = unit->next) {
         position.x = 0.0f;
         position.z = -500.0f;
-        btlTargetPositionToCell(&unit->unk_94, &unit->unk_96, (f32*)&position);
+        btlTargetPositionToCell(&unit->unk_94,&unit->unk_96,&position);
         btlUnitSetPos(unit, &position);
     }
 }
@@ -8103,7 +8100,7 @@ void func_002f4540(void)
       unit1->unk_9f0 = (char)value2[(short)value7];
       value7 = (short)((int)value7 + 1);
     }
-    btlTargetPositionToCell(&unit1->unk_94,&unit1->unk_96,&scratch.x);
+    btlTargetPositionToCell(&unit1->unk_94,&unit1->unk_96,&scratch);
     btlUnitSetPos(unit1,&scratch);
   }
   for (unit2 = gBtl->unitLists[1].head; unit2 != 0; unit2 = unit2->next) {
@@ -8113,7 +8110,7 @@ void func_002f4540(void)
       scratch.z = -300.0f;
       break;
     }
-    btlTargetPositionToCell(&unit2->unk_94,&unit2->unk_96,&scratch.x);
+    btlTargetPositionToCell(&unit2->unk_94,&unit2->unk_96,&scratch);
     btlUnitSetPos(unit2,&scratch);
   }
   return;
@@ -8210,7 +8207,7 @@ void func_002f4950(void)
             position.z = 300.0f;
             unit->unk_9f0 = 0;
         }
-        btlTargetPositionToCell(&unit->unk_94, &unit->unk_96, (f32*)&position);
+        btlTargetPositionToCell(&unit->unk_94,&unit->unk_96,&position);
         btlUnitSetPos(unit, &position);
     }
     for (unit = gBtl->unitLists[UNIT_GENUS_EC].head;
@@ -8222,7 +8219,7 @@ void func_002f4950(void)
             position.x = 0.0f;
             position.z = -300.0f;
         }
-        btlTargetPositionToCell(&unit->unk_94, &unit->unk_96, (f32*)&position);
+        btlTargetPositionToCell(&unit->unk_94,&unit->unk_96,&position);
         btlUnitSetPos(unit, &position);
     }
 }
@@ -8330,8 +8327,7 @@ void func_002f4ce0(void)
             primaryUnit->unk_9f0 = slots.values[index];
             index++;
         }
-        btlTargetPositionToCell(&primaryUnit->unk_94, &primaryUnit->unk_96,
-                     (f32*)&position);
+        btlTargetPositionToCell(&primaryUnit->unk_94,&primaryUnit->unk_96,&position);
         btlUnitSetPos(primaryUnit, &position);
     }
     for (secondaryUnit = gBtl->unitLists[UNIT_GENUS_EC].head;
@@ -8343,8 +8339,7 @@ void func_002f4ce0(void)
             position.x = 0.0f;
             position.z = -300.0f;
         }
-        btlTargetPositionToCell(&secondaryUnit->unk_94, &secondaryUnit->unk_96,
-                     (f32*)&position);
+        btlTargetPositionToCell(&secondaryUnit->unk_94,&secondaryUnit->unk_96,&position);
         btlUnitSetPos(secondaryUnit, &position);
     }
 }
@@ -8568,7 +8563,7 @@ void func_002f5490(void)
         break;
       }
     }
-    btlTargetPositionToCell(&unit->unk_94, &unit->unk_96, (f32*)&position);
+    btlTargetPositionToCell(&unit->unk_94,&unit->unk_96,&position);
     btlUnitSetPos(unit, &position);
   }
   for (unit = gBtl->unitLists[UNIT_GENUS_EC].head;
@@ -8587,7 +8582,7 @@ void func_002f5490(void)
       position.z = -300.0f;
       break;
     }
-    btlTargetPositionToCell(&unit->unk_94, &unit->unk_96, (f32*)&position);
+    btlTargetPositionToCell(&unit->unk_94,&unit->unk_96,&position);
     btlUnitSetPos(unit, &position);
   }
 }
@@ -8726,13 +8721,13 @@ void func_002f5a70(void)
       unit1->unk_9f0 = (char)value2[(short)value7];
       value7 = (short)((int)value7 + 1);
     }
-    btlTargetPositionToCell(&unit1->unk_94,&unit1->unk_96,&scratch.x);
+    btlTargetPositionToCell(&unit1->unk_94,&unit1->unk_96,&scratch);
     btlUnitSetPos(unit1,&scratch);
   }
   for (unit2 = gBtl->unitLists[1].head; unit2 != 0; unit2 = unit2->next) {
     scratch.x = 0.0f;
     scratch.z = -500.0f;
-    btlTargetPositionToCell(&unit2->unk_94,&unit2->unk_96,&scratch.x);
+    btlTargetPositionToCell(&unit2->unk_94,&unit2->unk_96,&scratch);
     btlUnitSetPos(unit2,&scratch);
   }
   return;

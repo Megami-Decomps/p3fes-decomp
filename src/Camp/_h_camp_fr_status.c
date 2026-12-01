@@ -985,8 +985,8 @@ void* FUN_001675e0(KwlnTask* task)
             }
         }
         work->setupTask = (u32)child;
-        work->activeTask = (u32)h_campFrStatusCreateFrStatusFlashDrawTask(task, 0x18bf);
-        sCampFrStatusFlashTask = (KwlnTask*)work->activeTask;
+        work->activeTask = h_campFrStatusCreateFrStatusFlashDrawTask(task, 0x18bf);
+        sCampFrStatusFlashTask = work->activeTask;
         work->state = 1;
         break;
     }
@@ -1003,7 +1003,7 @@ void* FUN_001675e0(KwlnTask* task)
         else {
             ready = 0;
         }
-        if ((ready != 0) && FUN_001685b0((KwlnTask*)work->activeTask)) {
+        if ((ready != 0) && FUN_001685b0(work->activeTask)) {
             if (work->mode == 0) {
                 s16 screenMode0;
                 CampSocialScreenWork* socialWork;
@@ -1026,7 +1026,7 @@ void* FUN_001675e0(KwlnTask* task)
                         socialWork->pcId = screenMode0;
                     }
                 }
-                work->activeTask = (u32)nextTask0;
+                work->activeTask = nextTask0;
             }
             else {
                 KwlnTask* nextTask1;
@@ -1048,14 +1048,14 @@ void* FUN_001675e0(KwlnTask* task)
                         skillWork->screenMode = screenMode;
                     }
                 }
-                work->activeTask = (u32)nextTask1;
+                work->activeTask = nextTask1;
             }
             work->state = 2;
         }
         break;
     }
     case 2:
-        if (kwlnTaskGetState((KwlnTask*)work->activeTask) == 3) {
+        if (kwlnTaskGetState(work->activeTask) == 3) {
             return KWLNTASK_STOP;
         }
         break;
@@ -1324,39 +1324,39 @@ bool FUN_001681d0(void)
 void* h_campFrStatusUpdateFrStatusFlashDrawTask(KwlnTask* task)
 {
     CampBridgeBlendWork* work;
-    u32 child;
+    KwlnTask* child;
     s32 frame;
 
     work = (CampBridgeBlendWork*)task->workData;
     switch (work->state) {
     case 0:
-        work->archive = (u32)H_Cdvd_Request("camp/anm_status.pak", 1);
+        work->archive = H_Cdvd_Request("camp/anm_status.pak", 1);
         work->state = 1;
         break;
     case 1:
-        if (H_Cdvd_IsFileLoaded((HCdvd*)work->archive) != 0) {
+        if (H_Cdvd_IsFileLoaded(work->archive) != 0) {
             work->state = 2;
         }
         break;
     case 3:
         switch (work->mode) {
         case 0:
-            child = (u32)H_Maestro_CreateTask(task, 0x18bd,
+            child = H_Maestro_CreateTask(task, 0x18bd,
                                               "camp/status/anm/if_c_sta_nakama01.anm");
             work->targetTask = child;
             break;
         case 1:
-            child = (u32)H_Maestro_CreateTask(task, 0x18bd,
+            child = H_Maestro_CreateTask(task, 0x18bd,
                                               "camp/status/anm/if_c_sta_nakama07.anm");
             work->targetTask = child;
             break;
         case 2:
-            child = (u32)H_Maestro_CreateTask(task, 0x18bd,
+            child = H_Maestro_CreateTask(task, 0x18bd,
                                               "camp/status/anm/if_c_sta_nakama09.anm");
             work->targetTask = child;
             break;
         case 3:
-            child = (u32)H_Maestro_CreateTask(task, 0x18bd,
+            child = H_Maestro_CreateTask(task, 0x18bd,
                                               "camp/status/anm/if_c_equ_trade01.anm");
             work->targetTask = child;
             break;
@@ -1365,10 +1365,10 @@ void* h_campFrStatusUpdateFrStatusFlashDrawTask(KwlnTask* task)
         work->state = 4;
         break;
     case 4:
-        if (H_Maestro_FinishedInit((KwlnTask*)work->targetTask) == 1) {
+        if (H_Maestro_FinishedInit(work->targetTask) == 1) {
             sdkSndStartStream(0, 0, 0, 5);
-            H_Maestro_RequestDraw((KwlnTask*)work->targetTask);
-            H_Maestro_00111f20((KwlnTask*)work->targetTask, 1);
+            H_Maestro_RequestDraw(work->targetTask);
+            H_Maestro_00111f20(work->targetTask, 1);
             work->state = 5;
         }
         break;
@@ -1377,19 +1377,19 @@ void* h_campFrStatusUpdateFrStatusFlashDrawTask(KwlnTask* task)
             if (work->timer != 10) {
                 work->timer++;
             }
-            H_Maestro_SetAlphaMult((KwlnTask*)work->sourceTask,
+            H_Maestro_SetAlphaMult(work->sourceTask,
                          1.0f - (f32)(s32)work->timer / 10.0f);
         }
-        if (H_Maestro_00111cb0((KwlnTask*)work->targetTask) != 0) {
+        if (H_Maestro_00111cb0(work->targetTask) != 0) {
             if (work->mode != 3) {
                 if (work->sourceTask != 0) {
-                    kwlnTaskDestroyWithHierarchy((KwlnTask*)work->sourceTask);
+                    kwlnTaskDestroyWithHierarchy(work->sourceTask);
                 }
                 work->sourceTask = work->targetTask;
                 work->targetTask = 0;
             }
             else {
-                H_Maestro_SetAlphaMult((KwlnTask*)work->sourceTask, 0.0f);
+                H_Maestro_SetAlphaMult(work->sourceTask, 0.0f);
             }
             work->state = 2;
         }
@@ -1398,7 +1398,7 @@ void* h_campFrStatusUpdateFrStatusFlashDrawTask(KwlnTask* task)
         frame = (s32)work->timer - 1;
         work->timer = (u32)frame;
         if (frame != 0) {
-            H_Maestro_SetAlphaMult((KwlnTask*)work->sourceTask,
+            H_Maestro_SetAlphaMult(work->sourceTask,
                          (f32)frame / 10.0f);
         }
         else {
@@ -1409,16 +1409,16 @@ void* h_campFrStatusUpdateFrStatusFlashDrawTask(KwlnTask* task)
         frame = (s32)work->timer - 1;
         work->timer = (u32)frame;
         if (frame != 0) {
-            H_Maestro_SetAlphaMult((KwlnTask*)work->targetTask,
+            H_Maestro_SetAlphaMult(work->targetTask,
                          (f32)frame / 10.0f);
-            H_Maestro_SetAlphaMult((KwlnTask*)work->sourceTask,
+            H_Maestro_SetAlphaMult(work->sourceTask,
                          1.0f - (f32)frame / 10.0f);
         }
         else {
             if (work->targetTask != 0) {
-                kwlnTaskDestroyWithHierarchy((KwlnTask*)work->targetTask);
+                kwlnTaskDestroyWithHierarchy(work->targetTask);
             }
-            H_Maestro_SetAlphaMult((KwlnTask*)work->sourceTask, 1.0f);
+            H_Maestro_SetAlphaMult(work->sourceTask, 1.0f);
             work->targetTask = 0;
             work->state = 2;
         }
@@ -1506,7 +1506,7 @@ void h_campFrStatusDestroyFrStatusFlashDrawTask(KwlnTask* task)
 
     work = task->workData;
     if (work->archive != 0) {
-        H_Cdvd_Destroy((HCdvd*)work->archive);
+        H_Cdvd_Destroy(work->archive);
     }
     work->archive = 0;
     RwFree(work);

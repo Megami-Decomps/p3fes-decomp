@@ -3535,7 +3535,7 @@ NmCallback FUN_003ea820(NmContext* ctx, NmNode* node)
     case 7:
         work->phase = 8;
         FUN_003eed10(work->picker.quantity.item.price * work->picker.quantity.value);
-        sprintf(text, (const char *)&gp0xffffaad8,
+        sprintf(text, sFclShopDateNumber,
                 work->picker.quantity.item.price * work->picker.quantity.value);
         nmMesWindowSetCurrentString(0, text);
         FUN_003c7430(6);
@@ -4117,7 +4117,7 @@ NmCallback FUN_003ebcb0(NmContext* ctx, NmNode* node)
         work->phase = 6;
         price = (u32)func_00171110(
             ((FclShopListRow*)nmNodeObject(work->selection)->params[1])->id, 2);
-        sprintf(text, (const char *)&gp0xffffaae8, price);
+        sprintf(text, sShopLoadFileFormat, price);
         nmMesWindowSetCurrentString(0, text);
         FUN_003c7430(0x10);
         FUN_003c74e0(0);
@@ -4355,10 +4355,10 @@ NmCallback FUN_003ec2c0(NmContext* ctx, NmNode* node)
         work->phase = 6;
         item = (FclShopListRow*)nmNodeObject(work->selection)->params[1];
         value = FUN_00403800(item->id);
-        sprintf(text, (const char *)&gp0xffffaad8, value);
+        sprintf(text, sFclShopDateNumber, value);
         nmMesWindowSetCurrentString(0, text);
         value = FUN_00403830(item->id);
-        sprintf(text, (const char *)&gp0xffffaad8, value);
+        sprintf(text, sFclShopDateNumber, value);
         nmMesWindowSetCurrentString(1, text);
         mode = FUN_00403410(item->id);
         switch (mode)
@@ -4549,7 +4549,7 @@ NmCallback FUN_003ec920(NmContext* ctx, NmNode* node)
         work->phase = 4;
         amount = FUN_004038e0(
             ((FclShopListRow*)nmNodeObject(work->selection)->params[1])->id);
-        sprintf(text, (const char *)&gp0xffffaad8, amount / 2);
+        sprintf(text, sFclShopDateNumber, amount / 2);
         nmMesWindowSetCurrentString(0, text);
         FUN_003c7430(6);
         FUN_003c74e0(0);
@@ -5651,7 +5651,7 @@ u32 FUN_003ee920(NmContext* ctx, NmNode* node)
     zero = 0.0f;
     FUN_0040e3c0(x, 0, zero, 0xff, descriptors[shop->mode * 2], 0);
     FUN_0040e3c0(x, -3, 0.0f, 0xff, descriptors[shop->mode * 2 + 1], 0);
-    sprintf(text, (const char *)&gp0xffffaad8, value);
+    sprintf(text, sFclShopDateNumber, value);
     textX = x + 0x26d;
     FUN_0040eb50(textX, 0x27, 0.0f, 0xff, 0, text, 9);
 
@@ -5660,10 +5660,10 @@ u32 FUN_003ee920(NmContext* ctx, NmNode* node)
     FUN_0040e3c0(x, -0xc, 0.0f, 0xff, descriptors[shop->mode * 2], 0);
     FUN_0040e3c0(x, 10, 0.0f, 0xff, descriptors[shop->mode * 2], 0);
     FUN_0040e3c0(x, -3, 0.0f, 0xff, descriptors[shop->mode * 2 + 1], 0);
-    sprintf(text, (const char *)&gp0xffffaad8, value);
+    sprintf(text, sFclShopDateNumber, value);
     textX = x + 0x26d;
     FUN_0040eb50(textX, 0x1c, 0.0f, 0xff, 0, text, 9);
-    sprintf(text, (const char *)&gp0xffffaad8, work->price);
+    sprintf(text, sFclShopDateNumber, work->price);
     textX = x + 0x26d;
     FUN_0040eb50(textX, 0x31, 0.0f, 0xff, 0, text, 9);
 

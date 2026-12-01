@@ -4553,9 +4553,6 @@ sMsgAssistTaskName 006a3f60 debug-string retail string "MsgAssist": passed as th
 sPsStatusTaskName 006a40a0 debug-string retail string "psStatus": passed as the task name of kwlnTaskCreate
 sPsStatusDrawLowTaskName 006a40b0 debug-string retail string "psStatusDrawLow": passed as the task name of kwlnTaskCreate
 sPsStatusDrawHighTaskName 006a40c0 debug-string retail string "psStatusDrawHigh": passed as the task name of kwlnTaskCreate
-sPsStatusStartFmt 006a40d8 debug-string retail string "psStatusStart\n": a debug print format
-sPsStatusSetStateONFmt 006a40f0 debug-string retail string "psStatusSetStateON %d\n": a debug print format
-sPsStatusSetStateOFFFmt 006a4110 debug-string retail string "psStatusSetStateOFF %d\n": a debug print format
 sBankNoFmt 006a42d8 debug-string retail string "BankNo:%d\n": a debug print format
 sShopTypeFmt 006a6b08 debug-string retail string "SHOP TYPE%d\n": a debug print format
 sPsModelTaskName 007cd720 debug-string retail string "psModel": passed as the task name of kwlnTaskCreate
@@ -4570,7 +4567,6 @@ sBattlePanelBpTutorialBinPath 0068e350 debug-string retail string "battle/panel/
 sBpcMainSourceFile 0068e880 file-literal retail string "bpc_main.c": the unit's __FILE__ literal handed to K_Assert
 sBpTutSourceFile 0068e9c0 file-literal retail string "bp_tut.c": the unit's __FILE__ literal handed to K_Assert
 sBpTutaSourceFile 0068e9d0 file-literal retail string "bp_tuta.c": the unit's __FILE__ literal handed to K_Assert
-sSflCardSourceFile 0068ea00 file-literal retail string "sfl_card.c": the unit's __FILE__ literal handed to K_Assert
 sBpRushSourceFile 0068ebe8 file-literal retail string "bp_rush.c": the unit's __FILE__ literal handed to K_Assert
 sDatCalcSourceFile 0069aa80 file-literal retail string "datCalc.c": the unit's __FILE__ literal handed to K_Assert
 sLine0Fmt 007cc4e8 debug-string retail string "line 0\n": a debug print format

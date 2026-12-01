@@ -30,9 +30,9 @@ static const char *const sSflStatNames[6] = // 00684a10
     "Luck",
     0,
 };
-extern void func_0034fe30(float, u32, float, float);
-extern void func_0034fd30(u32);
-extern void func_0034fd70(u32, u32);
+extern void func_0034fe30(float, void*, float, float);
+extern void func_0034fd30(void*);
+extern void func_0034fd70(void*, u32);
 #define func_00182c50 func_00182c50
 #define func_001831e0 func_001831e0
 #define FUN_0016da50 datSetEquipmentIdx
@@ -1960,7 +1960,7 @@ void sflResult001f9c60(void)
     mdlEffectSetPackedColor(work->activeEffect, &color);
     FUN_0034ff70(work->activeEffect, 1.2f);
     mdlEffectSetChildPositionVec(work->activeEffect, &position.x);
-    func_0034fe30(0.0f, (u32)work->activeEffect, 0.0f, 0.0f);
-    func_0034fd30((u32)work->activeEffect);
-    func_0034fd70((u32)work->activeEffect, 7);
+    func_0034fe30(0.0f, work->activeEffect, 0.0f, 0.0f);
+    func_0034fd30(work->activeEffect);
+    func_0034fd70(work->activeEffect, 7);
 }

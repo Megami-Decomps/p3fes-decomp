@@ -804,7 +804,7 @@ void func_00190700(s32 file, void* buffer, s32* result)
 s32 func_00190720(void)
 {
     s32 cardMode;
-    s32 cardCode;
+    u32 cardCode;
     s32 cardError;
 
     printf(" ### MemcardSeqMode = %d ###\n", sMemcardSeqMode);
@@ -813,14 +813,14 @@ s32 func_00190720(void)
         case 0:
             cardMode = 0;
             cardCode = 0;
-            if (func_0018f190(&cardMode, (u32*)&cardCode, &cardError) == -1)
+            if (func_0018f190(&cardMode, &cardCode, &cardError) == -1)
             {
                 FUN_005136f8(sSocketNo, (u32)sMemcardInfo);
                 sMemcardSeqMode = 1;
             }
             break;
         case 1:
-            if (func_0018f190(&cardMode, (u32*)&cardCode, &cardError) == 1)
+            if (func_0018f190(&cardMode, &cardCode, &cardError) == 1)
             {
                 if (cardError == 0)
                 {
@@ -880,7 +880,7 @@ s32 func_00190720(void)
             }
             break;
         case 2:
-            if (func_0018f190(&cardMode, (u32*)&cardCode, &cardError) == 1)
+            if (func_0018f190(&cardMode, &cardCode, &cardError) == 1)
             {
                 if (cardError == 0)
                 {
@@ -930,7 +930,7 @@ s32 func_00190720(void)
             }
             break;
         case 3:
-            if (func_0018f190(&cardMode, (u32*)&cardCode, &cardError) == 1)
+            if (func_0018f190(&cardMode, &cardCode, &cardError) == 1)
             {
                 if (cardError != 0)
                 {
@@ -1129,7 +1129,7 @@ void H_Memcard_Reset(void)
 s32 func_00191260(void)
 {
     s32 cardMode;
-    s32 cardCode;
+    u32 cardCode;
     s32 cardError;
 
     printf(" ### ChkMemcardAreaSeq = %d ###\n", sMemcardSeqMode);
@@ -1141,14 +1141,14 @@ s32 func_00191260(void)
             cardMode = 0;
             cardCode = 0;
             sSlotScanMode = 0;
-            if (func_0018f190(&cardMode, (u32*)&cardCode, &cardError) == -1)
+            if (func_0018f190(&cardMode, &cardCode, &cardError) == -1)
             {
                 FUN_005136f8(sSocketNo, (u32)sMemcardInfo);
                 sMemcardSeqMode = 1;
             }
             break;
         case 1:
-            if (func_0018f190(&cardMode, (u32*)&cardCode, &cardError) == 1)
+            if (func_0018f190(&cardMode, &cardCode, &cardError) == 1)
             {
                 if (cardError == 0)
                 {
@@ -1195,7 +1195,7 @@ s32 func_00191260(void)
             }
             break;
         case 2:
-            if (func_0018f190(&cardMode, (u32*)&cardCode, &cardError) == -1)
+            if (func_0018f190(&cardMode, &cardCode, &cardError) == -1)
             {
                 if (gMcOtherGameSaveMode != 0)
                 {
@@ -1217,7 +1217,7 @@ s32 func_00191260(void)
             }
             break;
         case 3:
-            if (func_0018f190(&cardMode, (u32*)&cardCode, &cardError) == 1)
+            if (func_0018f190(&cardMode, &cardCode, &cardError) == 1)
             {
                 if (cardError == 0)
                 {
@@ -1273,7 +1273,7 @@ void H_Memcard_SetSlot(s32 slot)
 s32 func_00191660(void)
 {
     s32 cardMode;
-    s32 cardCode;
+    u32 cardCode;
     s32 cardError;
 
     printf(" ### ChkMemcardAreaSeq = %d ###\n", sMemcardSeqMode);
@@ -1282,14 +1282,14 @@ s32 func_00191660(void)
         case 0:
             cardMode = 0;
             cardCode = 0;
-            if (func_0018f190(&cardMode, (u32*)&cardCode, &cardError) == -1)
+            if (func_0018f190(&cardMode, &cardCode, &cardError) == -1)
             {
                 FUN_005136f8(sSocketNo, (u32)sMemcardInfo);
                 sMemcardSeqMode = 1;
             }
             break;
         case 1:
-            if (func_0018f190(&cardMode, (u32*)&cardCode, &cardError) == 1)
+            if (func_0018f190(&cardMode, &cardCode, &cardError) == 1)
             {
                 if (cardError == 0)
                 {
@@ -1328,7 +1328,7 @@ s32 func_00191660(void)
             }
             break;
         case 2:
-            if (func_0018f190(&cardMode, (u32*)&cardCode, &cardError) == -1)
+            if (func_0018f190(&cardMode, &cardCode, &cardError) == -1)
             {
                 if (gMcOtherGameSaveMode != 0)
                 {
@@ -1350,7 +1350,7 @@ s32 func_00191660(void)
             }
             break;
         case 3:
-            if (func_0018f190(&cardMode, (u32*)&cardCode, &cardError) == 1)
+            if (func_0018f190(&cardMode, &cardCode, &cardError) == 1)
             {
                 if (cardError == 0)
                 {

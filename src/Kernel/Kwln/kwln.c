@@ -141,9 +141,7 @@ extern const RwV3d D_006784D0;
 extern const RwV3d D_006784E0;
 extern const RwRGBAReal D_006784F0;
 extern const RwRGBAReal D_00678500;
-extern u8 D_00678740[];
 extern void* DAT_007ce0c4;
-extern char gp0xffff9430;
 extern u8 kKwlnPluginData00[];
 extern u8 kKwlnPluginData01[];
 extern u8 kKwlnPluginData02[];
@@ -935,7 +933,7 @@ void kwlnInitRenderer(void)
     }
     sMainCamera = camera;
 
-    printf((const char*)D_00678740, func_004f1e10(), camera->frameBuffer->depth, camera->zBuffer->depth);
+    printf("--->camera raster depth %d %d %d\n", func_004f1e10(), camera->frameBuffer->depth, camera->zBuffer->depth);
     func_004aa550(sMainCamera);
     func_004aa390(0.5f);
     func_004aa3d0(1.01f * sMainCamera->nearPlane);
@@ -968,7 +966,7 @@ void kwlnInitRenderer(void)
 void kwlnPrintStreamError(void* unused, char* value)
 {
     func_00505e48(value);
-    func_00505e48(&gp0xffff9430);
+    func_00505e48("\r\n");
 }
 
 
@@ -998,7 +996,7 @@ void kwln00198010()
     func_00108740();
 
     memset(D_00847F10, 0, 0x14);
-    (*(u32*)D_00847F10) = (u32)(&gp0xffff9430 + 4);
+    (*(u32*)D_00847F10) = (u32)(&"/");
     (*(u32*)D_00847F14) = 0;
     func_00547668(D_00847F10);
     func_00540588(0);
@@ -1016,19 +1014,19 @@ void kwln00198010()
     func_00569f60(0, 0, 1);
     cvFs_init_wrapper(0);
 
-    while (cvFs_open_add_volume_wrapper(&gp0xffff9430 + 8, D_00678798, 0) != 0)
+    while (cvFs_open_add_volume_wrapper(&"VOL", D_00678798, 0) != 0)
     {
     }
-    while (cvFs_open_add_volume_wrapper(&gp0xffff9430 + 12, D_006787A8, 0) != 0)
+    while (cvFs_open_add_volume_wrapper(&"BGM", D_006787A8, 0) != 0)
     {
     }
-    while (cvFs_open_add_volume_wrapper(&gp0xffff9430 + 16, D_006787B8, 0) != 0)
+    while (cvFs_open_add_volume_wrapper(&"BTL", D_006787B8, 0) != 0)
     {
     }
-    func_00566b08(&gp0xffff9430 + 8, D_005E5150);
-    func_00566b08(&gp0xffff9430 + 12, D_006418E0);
-    func_00566b08(&gp0xffff9430 + 16, D_00644330);
-    func_0053b4f8(&gp0xffff9430 + 8);
+    func_00566b08(&"VOL", D_005E5150);
+    func_00566b08(&"BGM", D_006418E0);
+    func_00566b08(&"BTL", D_00644330);
+    func_0053b4f8(&"VOL");
 
     memset(&gKwlnVideoMode, 0, 0x20);
     gKwlnVideoMode.aspect = *((f32*)&gAspectRatio + 4);

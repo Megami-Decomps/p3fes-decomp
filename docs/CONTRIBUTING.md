@@ -177,7 +177,10 @@ claimed-MATCH body, an inline helper or a macro it uses: `f((DatUnit*)unit)` whe
 `h((u32)&x)`, `g((A*)b)` with a `B* b`. The cast makes the one call compile against a callee whose declared type is not the value's: the
 parameter, the local that carries the value, the field or the callee's return type is typed wrongly, or the value really is another type and
 the cast hides it. Exempt: a value-converting integer cast (`(u8)x`, `(s16)y`: the operand is no pointer), the cast of NULL/0, and a `void *`
-viewed as a struct pointer (a work area or a payload read as its real struct: a `void *` has no type of its own). A `void *` cast to a byte or
+viewed as a struct pointer (a work area or a payload read as its real struct: a `void *` has no type of its own), and an integer handed to a
+`void *` parameter a vendor header declares, whether the SDK function is called by name (`RpSkyRenderStateSet`) or through a variable of the
+vendor function-pointer typedef `RwRenderStateSetFunc` (`(*setState)(rwRENDERSTATEZTESTENABLE, (void*)TRUE)` is the SDK's `RwRenderStateSet`
+macro written out; the slot locals that stay are the `--rwslots` allowlist's measured sites). A `void *` cast to a byte or
 scalar pointer is not exempt, nor is an identity cast. The honest forms: type the parameter or the local as the pointer it is (and the
 caller's `(u32)` casts go with it), give the callee its pointer return type, make the field the pointer it holds, hold the work area as `void *`
 and view it as its struct. A cast that stays has a reason in `config/argcast_allowlist.txt` (file | function | cast expression | reason): what the

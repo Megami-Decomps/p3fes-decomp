@@ -146,6 +146,18 @@ class ArgcastGate(unittest.TestCase):
         flagged = {"00100000": ("src/a.c", {"argcast": 1}), "00100010": ("src/a.c", {"raw_offset": 1})}
         self.assertEqual(set(P.ungrandfathered(flagged, {"00100000", "00100010"})), {"00100000"})
 
+    def test_a_call_through_a_render_state_function_pointer_is_the_sdk_macro_written_out(self):
+        types = ("typedef int RwBool;\n"
+                 "typedef RwBool (*RwRenderStateSetFunc)(int state, void *val);\n"
+                 "typedef RwBool (*OtherFunc)(int state, void *val);\n")
+        ok = "void f(void) { RwRenderStateSetFunc *setState; (*setState)(7, (void*)2); }"
+        self.assertEqual(P.argcast_sites_in(ok, types), [])
+        # only the vendor typedef is exempt, and only its void * parameter
+        other = "void f(void) { OtherFunc *setState; (*setState)(7, (void*)2); }"
+        self.assertEqual([s.expr for s in P.argcast_sites_in(other, types)], ["(void*)2"])
+        wrong = "void f(void) { RwRenderStateSetFunc *setState; (*setState)((void*)7, 2); }"
+        self.assertEqual([s.expr for s in P.argcast_sites_in(wrong, types)], ["(void*)7"])
+
     def test_a_cast_expression_with_a_pipe_survives_the_allowlist_format(self):
         row = "src/a.c | 00100000 | (void*)(a|b) | removing the cast: illegal implicit conversion"
         parts = [x.strip() for x in row.split(" | ")]

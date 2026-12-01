@@ -26,8 +26,10 @@ A name qualifies when
   * the unit is not already using the text at another retail address (mwcc pools equal literals of a unit into one
     copy; tools/lit_accept.py catches that through link_report --explain and drops the name).
 
-Always run tools/lit_accept.py on the file after an apply: it keeps only the names that verify, link_report --explain,
-literal_audit and reloc_audit accept.
+Do not --apply by hand: run tools/lit_accept.py on the file instead (it plans, applies and keeps only the names that verify,
+link_report --explain, literal_audit and reloc_audit accept; link_report reads rebuilt objects, so run `ninja` before the
+last --explain). In a unity unit a text that retail holds at two addresses (two parts that were separate TUs) must not become
+the same literal: each copy is a named `static char NAME[4] = "%d"; // ADDRESS` (docs/tu_split.md, end of section 11).
 """
 from __future__ import annotations
 
@@ -45,7 +47,7 @@ RODATA = (0x5A0000, 0x700000)
 SDATA = (0x7C0000, 0x7D2CF0)  # small data: strings of at most -G bytes the compiler pooled into .sdata
 GP_VALUE = 0x7D2CF0                      # `_gp`: a gp-relative placeholder is GP_VALUE plus its signed offset
 NAME = r"(?:DAT_|D_|s_\w*?_)[0-9a-fA-F]{8}|(?:[a-z]*Gp(?:0x)?|gp0x)ffff[0-9a-fA-F]{4}"
-DECL = re.compile(r"^[ \t]*extern[ \t]+(?:const[ \t]+)?(?:unsigned[ \t]+)?(char|u8|s8)[ \t]+(" + NAME + r")[ \t]*(\[[ \t]*\d*[ \t]*\])?[ \t]*;[ \t]*(?://[^\n]*)?\n", re.M)
+DECL = re.compile(r"^[ \t]*extern[ \t]+(?:const[ \t]+)?(?:unsigned[ \t]+)?(char|u8|s8|u16|u32|s32|int)[ \t]+(" + NAME + r")[ \t]*(\[[ \t]*\d*[ \t]*\])?[ \t]*;[ \t]*(?://[^\n]*)?\n", re.M)
 CONST = r"(0[xX][0-9a-fA-F]+|\d+)"
 PLACEHOLDER = re.compile(r"\b(?:(?:D_|DAT_|s_\w*?_)([0-9a-fA-F]{8})|(?:[a-z]*Gp(?:0x)?|gp0x)(ffff[0-9a-fA-F]{4}))\b")
 
@@ -96,6 +98,8 @@ def escape(raw: bytes) -> str:
             out.append(BS + '"')
         elif c == 10:
             out.append(BS + "n")
+        elif c == 13:
+            out.append(BS + "r")
         elif c == 9:
             out.append(BS + "t")
         elif 32 <= c < 127:
@@ -134,10 +138,10 @@ def plan(text: str, this_file: str, only: set[str] | None = None) -> list[tuple[
         raw = read_string(addr)
         if raw is None or other_units("%08x" % addr, this_file):
             continue
-        if kind != "char" and not all(32 <= c < 127 for c in raw):
+        if kind != "char" and not all(32 <= c < 127 or c in (9, 10, 13) for c in raw):
             continue  # a u8 table that merely starts with printable bytes
         decls = [d for d in DECL.finditer(text) if d.group(2) == name]
-        if scalar and not all(32 <= c < 127 for c in raw):
+        if scalar and not all(32 <= c < 127 or c in (9, 10, 13) for c in raw):
             continue                        # a scalar whose address is passed: only a printable string qualifies
         spans = []
         bad = False

@@ -15,7 +15,7 @@ struct MdlEffectCameraTexture;
  * the effect root as a u8* (BtlEffectNode::effect) or a u32 handle (btlFormation's item tables), which an MdlEffectRoot* parameter rejects. */
 struct MdlEffectRoot* FUN_00324bd0(void* data);
 struct MdlEffectRoot* FUN_00325920(const struct MdlEffectRoot* source);
-void FUN_00325d60(struct MdlEffectNode* effect, const struct EffectVuVector* rotation);
+void FUN_00325d60(void* effect, const struct EffectVuVector* rotation);
 void mdlSetFileStatePair(struct BtlUnit* first, struct BtlUnit* second);
 void mdlSetFileStateTriple(struct BtlUnit* first, struct BtlUnit* second, struct BtlUnit* third);
 
@@ -51,7 +51,7 @@ void mdlEffectDestroyMultipartGeometry(struct EffMultipartBlock* block);
 u32 FUN_00351bb0(u16 slot);
 void FUN_00321320(RwMatrix *matrix);
 void FUN_003252a0(u8 *effect);
-void FUN_00325c10(u8 *effect, f32 *position);
+void FUN_00325c10(void *effect, f32 *position);
 void FUN_00350080(u32 row);
 void FUN_0034fdb0(u8 *effect, u16 row);
 void FUN_003257e0(void *effect);

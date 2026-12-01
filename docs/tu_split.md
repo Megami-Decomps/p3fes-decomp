@@ -339,3 +339,14 @@ that polynomial are shared slots of the unit (`0x7CAD38`, `0x7CAD40`, `0x7CAD44`
 
 Routine addition: when `--explain` reports `.lit4__N: its references imply different retail addresses`, list the slots with
 `lwc1 off($gp)` per function and compare the reader groups before cutting; a cut is justified only if the groups are contiguous in address.
+
+String copies follow the same rule. The Fcl unity (`fclFacility.c` and its nine parts) reads the 3-byte format `"%d"` at `0x007CD7C8` (the shop
+drawing in `fclShop.c`: `sFclShopDateNumber`, a named `static char[4]` that its other readers already used) and again at `0x007CDA50`
+(`FUN_004163F0`, `FUN_004167D0` in `fclShopBGManager.c`, retail's second copy: `sFclShopBgNumberFormat`). Spelled as the literal `"%d"` in both
+parts, mwcc pools the two into one `.sdata` object and `link_report --explain` demotes the readers of the second copy ("static section
+`.sdata__31`: its references imply different retail addresses"; the link went from 3 to 5 demotions). Each retail copy is its own named object, a
+`static char NAME[4] = "%d"; // 007CD7C8` declared once in the part that owns its readers; a literal is only right where the text sits at one
+retail address of the whole unit. `tools/lit_accept.py FILE` (instead of `lit_inline.py --apply` followed by anything else) applies the inline and
+runs this check, on objects it rebuilds; run `ninja` and `link_report --explain` on the unit again before a commit, and on every unity unit after
+inlining a string in one of its parts. A string that gp-relative code reads at an address a named static of the unit already holds is that static, not a
+second object: `fclShop.c`'s `"%s"` at `0x007CD7D8` is `sShopLoadFileFormat`.
