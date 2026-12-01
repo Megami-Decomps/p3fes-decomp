@@ -571,7 +571,7 @@ void* fclShopMiscUpdateDrawBgHighLowTask(KwlnTask* task);
 void* fclShopMiscUpdateDrawBgHighTopTask(KwlnTask* task);
 
 u32 FUN_004016d0(void *persona);
-int FUN_00401800(s16 id);
+int FUN_00401800(u16 id);
 NmNode *FUN_003c5af0(NmContext *ctx);
 NmNode *FUN_003c5bb0(NmContext *ctx);
 u8 FUN_00174fb0(DatPersonaWork *source);

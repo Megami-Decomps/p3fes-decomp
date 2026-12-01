@@ -6928,30 +6928,24 @@ u32 FUN_0036e260(KwlnTask* task)
 }
 
 
-/* measured: FUN_0036e2f0 85 -> 2 edits (228/230 exact; drops opt_common_subs off, opt_loop_invariants on, and invented entry/slot locals) with opt_dead_code off. */
+/* measured: FUN_0036e2f0 85 -> 2 edits with opt_dead_code off (drops opt_common_subs off and opt_loop_invariants on): evtInitNode's folded
+ * `case 0x30:` stays as an unreachable block, so case 1 keeps retail's frame. The node slot is an E.5 element pointer taken at both of
+ * its case-1 uses (before the test and again after the allocation call), which gives retail's base-first addu at 0x36e390/0x36e408: 2 -> 0. */
 #pragma push
 #pragma opt_dead_code off
-// FUN_0036E2F0 NONMATCHING
+// FUN_0036E2F0
 u32 FUN_0036e2f0(KwlnTask* task)
 {
-    // Residual: 2 edit instructions (228/230 exact; was 11 under opt_common_subs off + invented entry/slot locals). With
-    // direct poll->entry[i] and poll->node[i] accesses and opt_dead_code off, cases 0, 2, 3, 4 and 5 match retail 100%
-    // (including case 2's shared index-first poll + i*12 in $v1 with 0xC/0x8 offsets and case 3's shared addiu $s4,$v0,0x2C
-    // with index-first addu), and case 1 keeps retail's 5-saved-reg -0x60 frame without CSE'ing &poll->node[i] because
-    // evtInitNode(node, 1, work)'s dead `case 0x30:` stays as an unreachable block entering the merge before poll->node[i] = node.
-    // The 2 remaining diffs are the operand order of case 1's two `poll->node[i]` adds (`addu $v0, $v0, $s0` vs retail's
-    // base-first `addu $v0, $s0, $v0` at 0x36e390 and 0x36e408): the same unreachable block makes case 1's loop irreducible
-    // (`LoopDepth = 0`), preventing IRO_MoveInvariantsInAddressExpr from flipping them to base-first; with opt_dead_code on +
-    // opt_loop_invariants on, LoopDepth = 1 flips 0x36e390 to base-first but IRO_CommonSubs then CSEs &poll->node[i] (-0x70, 85 edits).
     EvtEventWork* work;
     EvtPollState* poll;
     u32 value;
     s32 i;
     u16 key;
     EvtNode* node;
-    Resrc* res;
+    ResrcModelNpc* res;
     RwRGBA* color;
     u16 resId;
+    EvtNode** slot;
 
     work = task->workData;
     poll = &work->poll;
@@ -6966,14 +6960,16 @@ u32 FUN_0036e2f0(KwlnTask* task)
     case 1:
         for (i = 0; i < poll->count; i++) {
             key = ((i + 0x384) & 0x3ff) | 0xc00;
-            if (poll->node[i] == NULL) {
+            slot = &poll->node[i];
+            if (*slot == NULL) {
                 node = FUN_00386ae0(0x9c, 7);
                 if (node == NULL) {
                     node = NULL;
                 } else {
                     evtInitNode(node, 1, work);
                 }
-                poll->node[i] = node;
+                slot = &poll->node[i];
+                *slot = node;
                 FUN_0038f8c0(work->customData, work, node, key);
             }
         }
@@ -7003,10 +6999,10 @@ u32 FUN_0036e2f0(KwlnTask* task)
                 K_Assert("mt_evtMain.c", 0x2eb7);
             }
             FUN_003b9550(resId, 1);
-            res = MT_Scene_GetRes(resId);
-            FUN_0038d910((ResrcModelNpc*)res);
-            evtNodeSetResource(poll->node[i], resId, res);
-            color = mdlGetColor(((ResrcModelNpc*)res)->mdl);
+            res = (ResrcModelNpc*)MT_Scene_GetRes(resId);
+            FUN_0038d910(res);
+            evtNodeSetResource(poll->node[i], resId, &res->base);
+            color = mdlGetColor(res->mdl);
             poll->node[i]->color = *color;
             poll->index++;
             poll->flag = 2;

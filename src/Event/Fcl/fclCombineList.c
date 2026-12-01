@@ -1230,22 +1230,29 @@ void fclCombineList003dcfb0(FclResultStream *unused, FclDrawResult *result, FclD
 }
 #pragma pop
 #pragma opt_propagation reset
-/* measured: 003dd260 opt_loop_invariants on hoists the case 8 loop invariants, which frees record from a saved register. */
+/* measured: 003dd260 opt_loop_invariants on makes case 8's preview->ingredients[i] address base-first (16 -> 15 edits). */
 #pragma opt_loop_invariants on
 // FUN_003dd260 NONMATCHING
 void fclCombineList003dd260(FclResultStream* callback_target, void* payload, void* context)
 {
     FclDrawResult* result = payload;
     FclDrawCallbackRecord* record = context;
-    // Residual: 32 edits; retail keeps `selected` in $s0 and `yOffset` in $s4 (ours swapped) and holds `alpha` in caller-saved $t2, widening it at `if (alpha != 0)` into $s3 for all draws (ours reads $s3 directly). `if (selected)` drops the extra sign-extension (49 -> 32). Retyping the 4 single-caller draw helpers (`003dc2d0`/`700`/`a10`/`c90`) to `s32 alpha` keeps all 4 MATCH (0 edits) and, with an `s32` alpha widening before `FUN_0040e3c0`, hits 0 opcode diffs (359/359, exact `$t2` -> `$sN`), but `yOffset` still pins to `$s0` (shifting `sel/i, x, y/list, a32` by +1 to `$s1..$s4`, 51-89 edits) unless `rowY` is named (which frees `$s0` for `selected` but permutes `x`/`a32`, 77 edits). Measured without effect: 11 single opt_* knobs beside `opt_loop_invariants on`, block-scoped case-8 locals, `s32 yOffset`, declaration-order hill climb.
+    // Residual: 15 edits (improved from 32; 344/359 exact; cases 0, 1, 2, 3, 7, 11 and all outer saved regs $s0-$s6 match 100%).
+    // Typing `s32 yOffset` (matching MATCH sibling FUN_00406ca0, removing the @cse temp on s16 yOffset) and naming `s32 rowY` in
+    // each case-8 arm puts selected=$s0, x=$s1, y=$s2, alpha=$s3, yOffset=$s4, rowY=$s5, preview=$s6. Remaining 15 edits: (1) 5
+    // edits on alpha widening at [24:26]/[35:38] (retail keeps s16 alpha in $t2 and widens to $s3 at `if (alpha != 0)`; retyping
+    // the 4 single-caller draw helpers to `s32 alpha` keeps all 4 MATCH and closes those 5 edits, but turns widened alpha into a
+    // high-vreg CSE temp in $s1, 56 edits); (2) 10 edits in case 8 where `i` ($s2) and `list` ($s0) are swapped (retail i=$s0,
+    // list=$s2; `list` ignores decl order across 0..9, direct cast, void*, while, and all opt_* knobs).
+    s32 rowY;
+    s32 yOffset;
     s16 alpha;
+    s32 y;
+    FclList* list;
     s16 selected;
     s32 i;
-    s32 y;
-    s16 alternate;
     s32 x;
-    s16 yOffset;
-    FclList* list;
+    s16 alternate;
     FclFusionPreview* preview;
 
     selected = 0;
@@ -1328,11 +1335,13 @@ void fclCombineList003dd260(FclResultStream* callback_target, void* payload, voi
                     preview = &record->candidate->payload->data.node_data->preview;
                     for (i = 0; i < list->capacity; i++) {
                         if (preview->ingredients[i] != 0) {
-                            FUN_0040e3c0(x + 0x128, yOffset + i * 0x18, 0.0f, (byte)alpha, 0x22, 0);
-                            FUN_0040e3c0(x + 0x128, yOffset + i * 0x18, 0.0f, (byte)alpha, 0x29, 0);
+                            rowY = yOffset + i * 0x18;
+                            FUN_0040e3c0(x + 0x128, rowY, 0.0f, (byte)alpha, 0x22, 0);
+                            FUN_0040e3c0(x + 0x128, rowY, 0.0f, (byte)alpha, 0x29, 0);
                         } else {
-                            FUN_0040e3c0(x + 0x128, yOffset + i * 0x18, 0.0f, (byte)alpha, 0x23, 0);
-                            FUN_0040e3c0(x + 0x128, yOffset + i * 0x18, 0.0f, (byte)alpha, 0x29, 0);
+                            rowY = yOffset + i * 0x18;
+                            FUN_0040e3c0(x + 0x128, rowY, 0.0f, (byte)alpha, 0x23, 0);
+                            FUN_0040e3c0(x + 0x128, rowY, 0.0f, (byte)alpha, 0x29, 0);
                         }
                     }
                 } else {

@@ -8527,9 +8527,9 @@ u32 FUN_004016d0(void *persona)
 
 
 // FUN_00401800
-int FUN_00401800(s16 id)
+int FUN_00401800(u16 id)
 {
-    return fclShopFindSkillFlag((u16)id);
+    return fclShopFindSkillFlag(id);
 }
 
 // FUN_00401890
@@ -8562,54 +8562,49 @@ typedef struct FclShopIdList {
 
 static inline u16 fclShopIdAt(FclShopIdList list, u32 index)
 {
-    if (index >= 8) {
-        return 0;
+    if (index < 8) {
+        return list.id[index];
     }
-    return list.id[index];
+    return 0;
 }
 
 /* Cards that teach their skill to any persona; the list is read by value one slot at a time. */
-static inline s32 fclShopIsOpenCard(u32 item)
+static inline s32 fclShopIsOpenCard(u16 item)
 {
+    u32 i = 0;
     FclShopIdList cards = {{0xfb2, 0xfe5, 0xfe6, 0xfe7, 0xfe8, 0xfe9, 0xfea, 0xfeb}};
     FclShopIdList *list = &cards;
-    u16 listed;
-    u32 i;
+    u32 listed;
 
-    for (i = 0; (listed = fclShopIdAt(*list, i)) != 0; i++) {
-        if (listed == item) {
+    for (; (listed = fclShopIdAt(*list, i)) != 0; i++) {
+        if (item == listed) {
             return 1;
         }
     }
     return 0;
 }
 
-static inline s32 fclShopPersonaSkillOf(DatPersonaWork *persona)
+static inline s32 fclShopFindPersonaSkill(s32 personaId)
 {
-    FclShopPersonaSkill *row;
-    s32 count;
-    s32 id;
+    FclShopPersonaSkill *row = gFclShopPersonaSkills;
+    s32 count = gFclShopPersonaSkillCount;
     s32 i;
 
-    K_ASSERT(persona != 0, 0x1aa8);
-    id = persona->id;
-    row = gFclShopPersonaSkills;
-    count = gFclShopPersonaSkillCount;
     for (i = 0; i < count; i++) {
-        if (row[i].persona == id) {
+        if (personaId == row[i].persona) {
             return row[i].skill;
         }
     }
     return 0;
 }
 
-static inline u16 fclShopItemKeyOf(u32 item)
+static inline u16 fclShopItemKeyOf(u16 item)
 {
     FclShopItemKey *row = gFclShopItemKeys;
+    u32 i = 0;
     u32 count = gFclShopItemKeyCount;
-    u32 i;
 
-    for (i = 0; i < count; i++) {
+    for (; i < count; i++) {
         if (row->item == item) {
             return row->key;
         }
@@ -8624,12 +8619,12 @@ static inline s32 fclShopKeyRuleFits(FclShopKeyRule *rule, DatPersonaWork *perso
     return (rule->affinity & FUN_004016d0(persona)) != 0 ? 1 : 0;
 }
 
-static inline FclShopKeyRule *fclShopFindKeyRule(u16 key, DatPersonaWork *persona)
+static inline FclShopKeyRule *fclShopFindKeyRule(s16 key, DatPersonaWork *persona)
 {
     FclShopKeyRule *rule = gFclShopKeyRules;
-    u32 i;
+    u32 i = 0;
 
-    for (i = 0; i < gFclShopKeyRuleCount; i++) {
+    for (; i < gFclShopKeyRuleCount; i++) {
         if (rule->key == key && fclShopKeyRuleFits(rule, persona)) {
             return rule;
         }
@@ -8639,39 +8634,39 @@ static inline FclShopKeyRule *fclShopFindKeyRule(u16 key, DatPersonaWork *person
 }
 
 #pragma push
-#pragma opt_propagation off
+#pragma opt_propagation off /* measured: keeps copy-propagation off for the inlined lookups */
+#pragma opt_loop_invariants on /* measured: hoists the three open-card copy-loop operands (45 -> 31 edits) */
 // FUN_00401A00 NONMATCHING
 u32 FUN_00401a00(s16 itemId, DatPersonaWork *persona, s16 *outSkill)
 {
-    // Residual: 45 edits; retail keeps the open-card list copy at sp+0x60 and its slot at sp+0x70 (ours the reverse), hoists the three copy-loop operands and orders the key lookup loads row, index, count.
+    // Residual: 31 edits (improved from 45); opt_loop_invariants on + if (index < 8) in fclShopIdAt hoists the three copy-loop operands while keeping retail sltiu; bnez, and u16 item + item == listed + direct ternary key match everything outside the open-card stack slot order (retail puts cards at sp+0x60 and the fclShopIdAt parameter copy at sp+0x70; ours is the reverse) and the resulting register swap in fclShopItemKeyOf.
     // Floors round: passing `cards` itself to fclShopIdAt (no `*list`) makes no per-iteration copy at all (47 edits, FUN_00401de0 172); the helper split `fclShopIsOpenCardIn(FclShopIdList *, item)` is the same 47; opt_* knobs (loop_invariants, lifetimes, propagation, pulloutconstants, common_subs, strength_reduction, dead_code, singly and in pairs) are 45 or worse. Retail allocates the literal below the by-value copy (0x60, 0x70), i.e. the compiler temporary is created before the declared local; no spelling that keeps the copy changed that order.
     // an earlier batch (reduced units): b210 gives the outermost function's declared locals the top frame slots in declaration order (block scopes included, whatever the textual position of an inline call), then every inline-created variable (an inline's locals and by-value parameters) below them in creation order; so retail's literal-below-copy means the literal is created after fclShopIdAt's parameter. The per-iteration halfword copy (lh/sh loop) needs a pointer-reached source (a direct `cards` argument copies with lq/sq); retail's three hoisted copy operands are opt_loop_invariants-style, but that pragma flips fclShopIdAt's test to `sltiu $at; beqz` (retail `sltiu $v0; bnez`). A struct-returning `fclShopOpenCards()` in the argument with opt_loop_invariants on gives retail's literal-below-copy order and the `i = 0; andi; lui; lq; sq` head, but three return temporaries and an lq/sq copy (51); 20 at()/list/pragma combinations 43-54.
     FclShopKeyRule *rule;
     u16 fallback;
     u16 *skill;
     s32 personaSkill;
-    s16 key;
-    s32 id;
 
     if (outSkill != NULL) {
         skill = (u16 *)outSkill;
     } else {
         skill = &fallback;
     }
-    personaSkill = fclShopPersonaSkillOf(persona);
+    K_ASSERT(persona != 0, 0x1aa8);
+    personaSkill = fclShopFindPersonaSkill(persona->id);
     *skill = personaSkill;
     if (personaSkill != 0) {
         return 2;
     }
-    id = (u16)itemId;
-    key = fclShopIsOpenCard(id) ? itemId : (s16)fclShopItemKeyOf(id);
-    rule = fclShopFindKeyRule(key, persona);
+    rule = fclShopFindKeyRule(fclShopIsOpenCard(itemId) ? itemId : (s16)fclShopItemKeyOf(itemId), persona);
     if (rule == NULL) {
         return 0;
     }
     *skill = rule->skill;
     return 1;
 }
+#pragma opt_propagation reset
+#pragma opt_loop_invariants reset
 #pragma pop
 
 // FUN_00401C90
@@ -8733,11 +8728,13 @@ FclShopSlotRow *FUN_00401d90(DatPersonaWork *persona)
     return NULL;
 }
 
+#pragma push
+#pragma opt_propagation off /* measured: matches FUN_00401a00 and keeps retail sext/zero-ext flow */
+#pragma opt_loop_invariants on /* measured: hoists open-card copy-loop operands (181 -> 132 edits, op_d 54 -> 16) */
 // FUN_00401DE0 NONMATCHING
 u32 FUN_00401de0(FclShopItemSource *source, FclShopItem *item, DatPersonaWork *persona)
 {
-    // Residual: 181 edits; the skill lookup, the open-card list copy and the item-key loop are not yet in retail's order (it hoists the table operands and keeps the list copy at sp+0x80 and its slot at sp+0x90), and the register assignment differs throughout.
-    FclShopPersonaSkill *skillRows;
+    // Residual: 132 edits (improved from 181; opcode diffs cut 54 -> 16 across 390 insns). Remaining diffs: (1) the shared open-card stack slot order (retail cards at sp+0x80, fclShopIdAt copy at sp+0x90; ours reversed); (2) s0-s6 register coloring (retail source=s4, item=s0, persona=s3; ours source=s1, item=s2, persona=s0 across decl orders and opt_* knobs); (3) retail auto-inlined FUN_00401890 (leaving jal FUN_00401800 + materialized 1/0 branch at 0x4022e0-0x402318) and five static helpers proven by ascending K_ASSERT line numbers (0x1afa < 0x1b05 < 0x1b2f < 0x1b37 < 0x1b51/0x1b52 < 0x1b5d/0x1b5e), which reaches 117 edits (390/390) under #pragma auto_inline on but would require changing already-MATCH FUN_00401890/FUN_00401950 and adding 1-caller helpers.
     FclShopKeyRule *rule;
     FclShopRange *range;
     FclShopStageRow *stage;
@@ -8746,44 +8743,38 @@ u32 FUN_00401de0(FclShopItemSource *source, FclShopItem *item, DatPersonaWork *p
     s32 category;
     s32 price;
     s32 flagId;
-    s32 i;
-    s32 count;
-    s32 id;
-    u16 skill;
+    s32 personaId;
+    s32 rawSkill;
+    s16 skill;
+    s16 itemId;
     s16 key;
     s16 episode;
+    u16 skillId;
+    s32 today;
     s16 date;
-    s16 today;
 
     K_ASSERT(item != NULL, 0x1b5d);
     K_ASSERT(persona != NULL, 0x1b5e);
     memset(source, 0, sizeof(*source));
-    id = persona->id;
-    skillRows = gFclShopPersonaSkills;
-    count = gFclShopPersonaSkillCount;
-    skill = 0;
-    for (i = 0; i < count; i++) {
-        if (id == skillRows[i].persona) {
-            skill = skillRows[i].skill;
-            break;
-        }
-    }
-    if (skill != 0) {
+    personaId = persona->id;
+    rawSkill = fclShopFindPersonaSkill(personaId);
+    skill = rawSkill;
+    if (rawSkill != 0) {
         source->tradeFlags |= 2;
         K_ASSERT(&source->id != NULL, 0x1b2f);
-        func_001828d0((s16)skill, &source->id);
+        func_001828d0(skill, &source->id);
     } else {
-        id = item->id;
-        if (fclShopIsOpenCard(id) != 0) {
-            key = item->id;
-            if (gPersonaTable[persona->id].arcana == 1) {
+        itemId = item->id;
+        if (fclShopIsOpenCard(itemId) != 0) {
+            key = itemId;
+            if (gPersonaTable[personaId].arcana == 1) {
                 episode = 1;
             } else {
                 episode = 0;
             }
         } else {
-            key = fclShopItemKeyOf(id);
-            if (gPersonaTable[persona->id].arcana == 1) {
+            key = (s16)fclShopItemKeyOf(itemId);
+            if (gPersonaTable[personaId].arcana == 1) {
                 episode = 1;
             } else {
                 episode = 0;
@@ -8794,8 +8785,9 @@ u32 FUN_00401de0(FclShopItemSource *source, FclShopItem *item, DatPersonaWork *p
             return 0;
         }
         K_ASSERT(rule != NULL, 0x1b37);
-        source->id = rule->skill;
-        values = func_00170d60((s16)rule->skill);
+        skillId = rule->skill;
+        values = func_00170d60((s16)skillId);
+        source->id = skillId;
         source->flags = values[1];
         FUN_003f1a10(source->flags);
         func_00170d60(source->id);
@@ -8806,7 +8798,7 @@ u32 FUN_00401de0(FclShopItemSource *source, FclShopItem *item, DatPersonaWork *p
         stage = FUN_00401cf0(persona);
         K_ASSERT(stage != NULL, 0x1b05);
         source->effect = stage->effect[gPersonaTable[persona->id].arcana - 1];
-        if (episode != 0) {
+        if (episode) {
             slotRow = FUN_00401d90(persona);
             K_ASSERT(slotRow != NULL, 0x1b51);
             K_ASSERT(&source->id != NULL, 0x1b52);
@@ -8815,7 +8807,7 @@ u32 FUN_00401de0(FclShopItemSource *source, FclShopItem *item, DatPersonaWork *p
             source->effect = slotRow->effect;
         }
     }
-    today = datGetDaysSinceApr5();
+    today = (s16)datGetDaysSinceApr5();
     if ((source->tradeFlags & 2) != 0) {
         date = today + 2;
     } else {
@@ -8850,6 +8842,9 @@ u32 FUN_00401de0(FclShopItemSource *source, FclShopItem *item, DatPersonaWork *p
     }
     return 1;
 }
+#pragma opt_propagation reset
+#pragma opt_loop_invariants reset
+#pragma pop
 
 // FUN_00402400
 void FUN_00402400(FclShopItemSource *source, FclShopItem *item)
