@@ -42,6 +42,8 @@ typedef struct BtlStateWork
 } BtlStateWork;
 
 void btlMainCurveReset(BtlCameraCurve* curve, BtlCameraKeyFrame* pose);
+u32 btlMainCurveAppendKeyframe(BtlCameraCurve* curve, RwV3d* position, RtQuat* rotation);
+void btlMainCurveSetPoses(BtlCameraCurve* curve, BtlCameraKeyFrame* first, BtlCameraKeyFrame* last, u16 mode);
 void func_0029ee20(BtlUnit* unit);
 
 void btlMainSetState(u32 state);

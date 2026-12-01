@@ -24,6 +24,11 @@ audit counts the constructs that rule excludes, per marked function:
                 is defined with a type the API's callback type does not have, and the cast hides the difference at the one place the
                 pointer is handed over. Give the callee the API's callback type (or the API the callee's), or list the function in
                 config/fnptr_cast_allowlist.txt with the reason. Never grandfathered (see fnptr_cast_sites).
+  argcast       (--argcast) a pointer cast, or a pointer/integer cast, on a call argument or a returned value: `f((DatUnit*)unit)` with a
+                `u32 unit`, `return (NmContext*)task;`, `g((void*)0x44)`, `g((A*)b)` with a `B* b`. The cast makes one call compile
+                against a callee whose declared type is not the value's; type the parameter, the local, the field or the callee. Exempt:
+                a value-converting integer cast, NULL, and a `void *` viewed as a struct pointer. Never grandfathered; a reviewed cast
+                is one line of config/argcast_allowlist.txt (file | function | cast | reason), the list may only shrink (see argcast_sites).
   byte_cursor   a byte-pointer local (u8/s8/char/void *) assigned a raw sum and dereferenced through a pointer cast:
                 `entry = base + 8; entry += offset; v = *(u32 *)entry;`. Never grandfathered; runtime-data parsers are listed in
                 config/byte_cursor_allowlist.txt (see byte_cursor_sites).
@@ -225,7 +230,7 @@ def unit_text(path):
     return "\n".join(f.read_text(encoding="utf-8", errors="replace") for f in files)
 
 
-def scan(path, rawaddr=False, evidence=None, callcast=False, puns=False, launder=False):
+def scan(path, rawaddr=False, evidence=None, callcast=False, puns=False, launder=False, argcast=False):
     """-> {addr: hits} for one file's marked bodies. With RAWADDR the raw-address checks
     (raw_address_hits) are included."""
     found = {}
@@ -291,6 +296,10 @@ def scan(path, rawaddr=False, evidence=None, callcast=False, puns=False, launder
             n = launder_count(text, rel_path, addr)
             if n:
                 hits["launder"] = n
+        if argcast:
+            n = argcast_count(_blank_comments(text), rel_path, addr, path)
+            if n:
+                hits["argcast"] = n
         if puns:
             n = pun_count(text, rel_path, addr, pun_decls)
             if pun_macro_use:
@@ -530,7 +539,7 @@ def unmarked_defs(path):
     return [(name, body) for pos, name, body in defs if pos not in marked]
 
 
-def preamble_helpers(path, rawaddr=False, evidence=None, puns=False, launder=False):
+def preamble_helpers(path, rawaddr=False, evidence=None, puns=False, launder=False, argcast=False):
     """-> {"inline:<file>:<name>": hits} for unmarked helper definitions anywhere in a
     file. A helper the compiler inlines has no retail window of its own, but its body is
     still emitted into the MATCH functions that call it, so it must be plausible too;
@@ -549,6 +558,8 @@ def preamble_helpers(path, rawaddr=False, evidence=None, puns=False, launder=Fal
         hits["byte_index"] = byte_index_count(_blank_comments(body), rel, f"inline:{rel}:{name}", path)
         if launder:
             hits["launder"] = launder_count(_blank_comments(body, strings=False), rel, f"inline:{rel}:{name}")
+        if argcast:
+            hits["argcast"] = argcast_count(_blank_comments(body, strings=False), rel, f"inline:{rel}:{name}", path)
         if puns:
             hits["pun"] = pun_count(_blank_comments(body, strings=False), rel, f"inline:{rel}:{name}", pun_declarations(path))
         if rawaddr:
@@ -562,7 +573,7 @@ def preamble_helpers(path, rawaddr=False, evidence=None, puns=False, launder=Fal
     return out
 
 
-def claimed_flagged(rawaddr=False, third_party=False, evidence=None, callcast=False, puns=False, launder=False):
+def claimed_flagged(rawaddr=False, third_party=False, evidence=None, callcast=False, puns=False, launder=False, argcast=False):
     """First-party functions whose marker claims a match (no NONMATCHING/STUB tag)
     and whose body has a flagged construct, plus flagged inline helpers in a file's
     preamble. Needs no compiler or retail input. RAWADDR adds the raw-address checks;
@@ -574,15 +585,16 @@ def claimed_flagged(rawaddr=False, third_party=False, evidence=None, callcast=Fa
             continue
         lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
         tags = {m.group(1).lower(): l for l in lines for m in [MARK.match(l)] if m}
-        for addr, hits in scan(path, rawaddr, evidence, callcast, puns, launder).items():
+        for addr, hits in scan(path, rawaddr, evidence, callcast, puns, launder, argcast).items():
             tag = tags.get(addr, "")
             if hits and "NONMATCHING" not in tag and "STUB" not in tag:
                 out[addr] = (rel, hits)
-        for key, hits in preamble_helpers(path, rawaddr, evidence, puns, launder).items():
+        for key, hits in preamble_helpers(path, rawaddr, evidence, puns, launder, argcast).items():
             out[key] = (rel, hits)
-    global BYTE_CURSOR_SCANNED, BYTE_INDEX_SCANNED
+    global BYTE_CURSOR_SCANNED, BYTE_INDEX_SCANNED, ARGCAST_SCANNED
     BYTE_CURSOR_SCANNED = True
     BYTE_INDEX_SCANNED = True
+    ARGCAST_SCANNED = bool(argcast) and not third_party
     return out
 
 
@@ -2057,6 +2069,656 @@ def launder_findings(out):
 
 
 # --- END launder ---
+
+# --- BEGIN argcast ---
+
+# A POINTER cast, or a cast between a pointer and an integer, on a call ARGUMENT or on a returned value (--argcast):
+# `FUN_003c5220((NmContext*)gFclBankContext)`, `f((DatUnit*)unit)` with a `u32 unit`, `return (NmContext*)task;`, `g((void*)0x44)`,
+# `h((u32)&x)`. A cast on the argument is the caller's way of making the call compile against a callee whose declared type is
+# not what the value has: the parameter, the local that carries the value, the field or the return type is typed wrongly, or the
+# value really is another type and the cast hides it. Every one of them is a per-call steering cast; type the parameter, the local
+# or the callee instead. Exempt: a value-converting integer cast (`(u8)x`, `(s16)y`: the operand is no pointer), the cast of
+# NULL/0, and a cast from a void * to a struct pointer (a void * has no type of its own: a work area or payload viewed as its
+# real struct is not steering). A cast of a void * to a byte or scalar pointer is not exempt (that is a re-typed view of the same
+# bytes), nor is a cast between two struct pointers, an integer in a pointer slot, a pointer in an integer slot or an identity cast.
+# Never grandfathered; a reviewed site is one line of config/argcast_allowlist.txt:
+#     file | FUN address or inline:file:name | cast expression as written | reason (what removing the cast does)
+# A line that no longer matches a site fails the gate; the list may only shrink.
+ARGCAST_ALLOWLIST = REPO / "config" / "argcast_allowlist.txt"
+ARGCAST_SITES = {}
+ARGCAST_USED = set()
+ARGCAST_SCANNED = False
+_ARGCAST_CACHE = {}
+_AC_FLOAT = {"float", "double"}
+_AC_VOIDP_PRODUCERS = {"RwMalloc", "RwCalloc", "RwRealloc", "malloc", "calloc", "realloc"}
+_AC_BINOPS = {"+", "-", "*", "/", "%", "&", "|", "^", "<<", ">>", "&&", "||", "==", "!=", "<", ">", "<=", ">=", "?", ":", "=",
+              ",", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>="}
+_AC_UNARY = ("&", "*", "-", "+", "!", "~", "++", "--")
+_AcTy = namedtuple("_AcTy", "spec ptr dims fn")
+ArgcastSite = namedtuple("ArgcastSite", "expr why line callee arg")
+_AC_INT_TY = _AcTy(("words", ["int"]), 0, (), False)
+
+
+def _ac_resolve(scope, ty):
+    """Follow typedef names and struct tags of TY (an _AcTy): the result's spec is words, an Agg, an enum or an unknown name."""
+    spec, ptr, dims, fn = ty
+    for _ in range(16):
+        if spec and spec[0] == "name":
+            td = scope._find("typedefs", spec[1])
+            if td is None:
+                break
+            sp2, decl = td
+            ptr += decl.ptr
+            dims = tuple(decl.dims) + tuple(dims)
+            fn = fn or decl.fnptr
+            spec = sp2
+        else:
+            break
+    if spec and spec[0] == "tag":
+        agg = scope._find("aggs", spec[1])
+        if agg is not None:
+            spec = ("agg", agg)
+    return _AcTy(spec, ptr, tuple(dims), fn)
+
+
+def _ac_kind(scope, ty):
+    """voidp | ptr | int | float | agg | fn | None (unknown) for the type TY."""
+    if not isinstance(ty, _AcTy):
+        return None
+    spec, ptr, dims, fn = _ac_resolve(scope, ty)
+    if fn:
+        return "fn"
+    if ptr > 0 or dims:
+        if ptr == 1 and not dims and spec and spec[0] == "words" and spec[1] == ["void"]:
+            return "voidp"
+        return "ptr"
+    if spec is None:
+        return None
+    if spec[0] == "words":
+        words = set(spec[1])
+        if words & _AC_FLOAT:
+            return "float"
+        return None if words == {"void"} else "int"
+    if spec[0] == "enum":
+        return "int"
+    if spec[0] == "agg":
+        return "agg"
+    if spec[0] == "name":
+        info = _SCALAR_NAMES.get(spec[1])
+        if info:
+            return "float" if info[1] == "float" else "int"
+    return None
+
+
+def _ac_points_to_struct(scope, ty):
+    spec, ptr, dims, _fn = _ac_resolve(scope, ty)
+    return bool(spec and spec[0] == "agg" and (ptr >= 1 or dims))
+
+
+def _ac_scratch(scope):
+    """A throwaway child of SCOPE for parsing declarations: the parser keeps its position and the struct bodies it meets in the scope
+    it runs on, which must not be the shared header scope (the union gate reads that one)."""
+    tmp = CTypes(scope)
+    tmp.file, tmp.vendor, tmp.lines = "argcast", False, []
+    return tmp
+
+
+def _ac_decls(scope, toks, a, b, env):
+    """Record every declaration found at a statement start in toks[a:b] into ENV {name: _AcTy}."""
+    scope.toks = toks
+    i, start = a, True
+    while i < b:
+        t = toks[i]
+        if t.text in (";", "{", "}"):
+            start = True
+            i += 1
+            continue
+        if start and t.kind == "id" and t.text not in ("return", "else", "goto"):
+            stmt = []
+            for tk in toks[i:i + 10]:
+                if tk.text == ";":
+                    break
+                stmt.append(tk)
+            if _is_declaration(stmt):
+                spec, j = scope._spec(i)
+                if spec is not None:
+                    while j < b and toks[j].text != ";":
+                        decl, j2 = scope._declarator(j)
+                        if decl.name:
+                            env[decl.name] = _AcTy(spec, decl.ptr, tuple(decl.dims), decl.fnptr)
+                        j = j2
+                        if j < b and toks[j].text == ",":
+                            j += 1
+                        elif j < b and toks[j].text != ";":
+                            j += 1
+                    i, start = j, False
+                    continue
+        start = False
+        i += 1
+
+
+def _ac_env(scope, toks):
+    """{name: _AcTy} of the parameters and the locals of the function whose tokens are TOKS."""
+    env = {}
+    scope = _ac_scratch(scope)
+    scope.toks = toks
+    n = len(toks)
+    brace = next((i for i, t in enumerate(toks) if t.text == "{"), n)
+    popen = next((i for i, t in enumerate(toks[:brace]) if t.text == "("), None)
+    if popen is not None:
+        pclose = scope._skip_balanced(popen)
+        j = popen + 1
+        while j < pclose - 1:
+            spec, j2 = scope._spec(j)
+            if spec is not None:
+                decl, j3 = scope._declarator(j2)
+                if decl.name:
+                    env[decl.name] = _AcTy(spec, decl.ptr, tuple(decl.dims), decl.fnptr)
+                j = j3
+            else:
+                j = j2 + 1
+            while j < pclose - 1 and toks[j].text != ",":
+                j += 1
+            j += 1
+        _ac_decls(scope, toks, pclose, brace, env)          # K&R parameter declarations
+    _ac_decls(scope, toks, brace, n, env)
+    return env
+
+
+def _ac_params(scope, toks, popen, pclose):
+    """[_AcTy] of the parameters of the declarator whose parentheses are toks[popen:pclose]."""
+    out, j = [], popen + 1
+    while j < pclose - 1:
+        spec, j2 = scope._spec(j)
+        if spec is not None:
+            decl, j3 = scope._declarator(j2)
+            out.append(_AcTy(spec, decl.ptr, tuple(decl.dims), decl.fnptr))
+            j = j3
+        else:
+            j = j2 + 1
+        while j < pclose - 1 and toks[j].text != ",":
+            j += 1
+        j += 1
+    return out
+
+
+def _ac_top_symbols(scope, text):
+    """{name: ("var", _AcTy, None) | ("fn", return _AcTy, [parameter _AcTy])} of the top-level declarations in TEXT."""
+    out = {}
+    scope = _ac_scratch(scope)
+    toks = [t for t in lex(text) if t.kind != "pp"]
+    scope.toks = toks
+    n, i = len(toks), 0
+    while i < n:
+        t = toks[i]
+        if t.text in (";", "}"):
+            i += 1
+            continue
+        if t.text == "{":
+            i = scope._skip_balanced(i)
+            continue
+        if t.kind == "id" and t.text == "typedef":
+            while i < n and toks[i].text != ";":
+                i = scope._skip_balanced(i) if toks[i].text in ("(", "[", "{") else i + 1
+            continue
+        if t.kind != "id":
+            i += 1
+            continue
+        spec, j = scope._spec(i)
+        if spec is None:
+            i += 1
+            continue
+        while j < n and toks[j].text not in (";", "{"):
+            k, ptr = j, 0
+            while k < n and (toks[k].text == "*" or toks[k].text in _QUAL):
+                ptr += toks[k].text == "*"
+                k += 1
+            if k + 1 < n and toks[k].kind == "id" and toks[k + 1].text == "(":
+                end = scope._skip_balanced(k + 1)
+                out.setdefault(toks[k].text, ("fn", _AcTy(spec, ptr, (), False), _ac_params(scope, toks, k + 1, end)))
+                j = end
+                while j < n and toks[j].text not in (";", "{", ","):
+                    j += 1
+                if j < n and toks[j].text == ",":
+                    j += 1
+                continue
+            decl, j2 = scope._declarator(j)
+            if decl.name:
+                out.setdefault(decl.name, ("var", _AcTy(spec, decl.ptr, tuple(decl.dims), decl.fnptr), None))
+            j = j2
+            if j < n and toks[j].text == ",":
+                j += 1
+            elif j < n and toks[j].text not in (";", "{"):
+                j += 1
+        if j < n and toks[j].text == "{":
+            j = scope._skip_balanced(j)
+        i = j + (j < n and toks[j].text == ";")
+    return out
+
+
+def _ac_header_symbols():
+    if "headers" not in _ARGCAST_CACHE:
+        scope = _header_types()
+        syms, vendor = {}, {}
+        for path in sorted((REPO / "include").rglob("*.h")):
+            rel = path.relative_to(REPO / "include").as_posix()
+            for name, v in _ac_top_symbols(scope, path.read_text(encoding="utf-8", errors="replace")).items():
+                syms.setdefault(name, v)
+                if v[0] == "fn" and _is_vendor_header(rel):
+                    vendor.setdefault(name, v[2])
+        _ARGCAST_CACHE["headers"] = syms
+        _ARGCAST_CACHE["vendor"] = vendor
+    return _ARGCAST_CACHE["headers"]
+
+
+def _ac_is_type(scope):
+    return lambda name: name in _SCALAR_NAMES or scope._find("typedefs", name) is not None
+
+
+def argcast_context(path):
+    """-> (scope, symbols, is_type) of PATH's unit: the headers' types and symbols plus the unit's own (cached per unit)."""
+    import sys
+    sys.path.insert(0, str(REPO / "tools"))
+    import srcunits
+    key = str(srcunits.unit_of(Path(path)))
+    if key not in _ARGCAST_CACHE:
+        scope = CTypes(_header_types())
+        text = unit_text(path)
+        scope.read(text, "unit", False)
+        syms = dict(_ac_header_symbols())
+        syms.update(_ac_top_symbols(scope, text))
+        _ARGCAST_CACHE[key] = (scope, syms, _ac_is_type(scope))
+    return _ARGCAST_CACHE[key]
+
+
+def _ac_match(toks, i):
+    depth = 0
+    for j in range(i, len(toks)):
+        if toks[j].text in ("(", "[", "{"):
+            depth += 1
+        elif toks[j].text in (")", "]", "}"):
+            depth -= 1
+            if depth == 0:
+                return j
+    return len(toks) - 1
+
+
+def _ac_unary_end(toks, i, is_type):
+    """Index just past the unary (cast) expression that starts at toks[i]."""
+    n = len(toks)
+    while i < n and toks[i].text in _AC_UNARY:
+        i += 1
+    if i < n and toks[i].kind == "id" and toks[i].text == "sizeof":
+        if i + 1 < n and toks[i + 1].text == "(":
+            return _ac_match(toks, i + 1) + 1
+        return _ac_unary_end(toks, i + 1, is_type)
+    if i < n and toks[i].text == "(":
+        close = _ac_match(toks, i)
+        if _is_cast_content(toks[i + 1:close], is_type) and close + 1 < n:
+            return _ac_unary_end(toks, close + 1, is_type)
+        i = close + 1
+    elif i < n and toks[i].kind in ("id", "num", "str", "chr"):
+        i += 1
+    else:
+        return i
+    while i < n:
+        s = toks[i].text
+        if s in ("->", ".") and i + 1 < n and toks[i + 1].kind == "id":
+            i += 2
+        elif s in ("[", "("):
+            i = _ac_match(toks, i) + 1
+        elif s in ("++", "--"):
+            i += 1
+        else:
+            break
+    return i
+
+
+def _ac_cast_close(toks, k, is_type):
+    """Is toks[k] (a `)`) the close of a cast?"""
+    depth = 0
+    for j in range(k, -1, -1):
+        if toks[j].text == ")":
+            depth += 1
+        elif toks[j].text == "(":
+            depth -= 1
+            if depth == 0:
+                return _is_cast_content(toks[j + 1:k], is_type)
+    return False
+
+
+def _ac_member(agg, name, depth=0):
+    for m in agg.members:
+        if m.name == name:
+            return m
+    for m in agg.members:
+        if m.name is None and m.spec and m.spec[0] == "agg" and depth < 4:
+            found = _ac_member(m.spec[1], name, depth + 1)
+            if found:
+                return found
+    return None
+
+
+def _ac_cast_type(inner):
+    """The _AcTy a cast's type tokens INNER name."""
+    ptr = sum(1 for t in inner if t.text == "*")
+    ids = [t.text for t in inner if t.kind == "id" and t.text not in _QUAL]
+    if ids and ids[0] in ("struct", "union", "enum") and len(ids) >= 2:
+        spec = ("enum", ids[1]) if ids[0] == "enum" else ("tag", ids[0] + " " + ids[1])
+    elif ids and all(w in _BUILTIN_WORDS for w in ids):
+        spec = ("words", ids)
+    elif ids:
+        spec = ("name", ids[-1])
+    else:
+        spec = None
+    return _AcTy(spec, ptr, (), False)
+
+
+def _ac_eval(ctx, env, toks, depth=0):
+    """The type of the expression TOKS: an _AcTy, "null" for a literal null pointer, or None when it is not known."""
+    scope, syms, is_type = ctx
+    if depth > 12 or not toks:
+        return None
+    d, split = 0, None
+    for k, t in enumerate(toks):
+        if t.text in ("(", "[", "{"):
+            d += 1
+        elif t.text in (")", "]", "}"):
+            d -= 1
+        elif d == 0 and t.text in _AC_BINOPS and k > 0:
+            prev = toks[k - 1].text
+            if t.text in ("&", "*", "-", "+") and (prev in _AC_BINOPS or prev in ("(", "return")):
+                continue                                           # a unary operator
+            if prev == ")" and _ac_cast_close(toks, k - 1, is_type):
+                continue                                           # `(T)-x`, `(T)&x`
+            split = k
+            break
+    if split is not None:
+        op = toks[split].text
+        if op in ("?", ":", "=", ",") or (op.endswith("=") and op not in ("==", "!=", "<=", ">=")):
+            return None
+        if op in ("+", "-"):
+            for part in (toks[:split], toks[split + 1:]):
+                ty = _ac_eval(ctx, env, part, depth + 1)
+                if _ac_kind(scope, ty) in ("ptr", "voidp"):
+                    return ty
+        return _AC_INT_TY
+    i, prefix = 0, []
+    while i < len(toks) and toks[i].text in _AC_UNARY:
+        prefix.append(toks[i].text)
+        i += 1
+    got = _ac_primary(ctx, env, toks, i, depth)
+    if got is None or got[0] is None:
+        return None
+    ty = got[0]
+    for op in reversed(prefix):
+        if ty == "null" or not isinstance(ty, _AcTy):
+            return None
+        if op == "&":
+            ty = _AcTy(ty.spec, ty.ptr + 1, tuple(ty.dims[1:]), ty.fn)
+        elif op == "*":
+            if ty.dims:
+                ty = _AcTy(ty.spec, ty.ptr, tuple(ty.dims[1:]), ty.fn)
+            elif ty.ptr > 0:
+                ty = _AcTy(ty.spec, ty.ptr - 1, (), ty.fn)
+            else:
+                return None
+        elif op == "!":
+            return _AC_INT_TY
+    return ty
+
+
+def _ac_primary(ctx, env, toks, i, depth):
+    scope, syms, is_type = ctx
+    n = len(toks)
+    if i >= n:
+        return None
+    t, ty, j = toks[i], None, i
+    if t.kind == "num":
+        ty, j = ("null" if re.fullmatch(r"0[uUlL]*", t.text) else _AC_INT_TY), i + 1
+    elif t.kind == "chr":
+        ty, j = _AC_INT_TY, i + 1
+    elif t.kind == "str":
+        ty, j = _AcTy(("words", ["char"]), 1, (), False), i + 1
+    elif t.text == "(":
+        close = _ac_match(toks, i)
+        inner = toks[i + 1:close]
+        if _is_cast_content(inner, is_type):
+            return _ac_cast_type(inner), _ac_unary_end(toks, close + 1, is_type)
+        ty, j = _ac_eval(ctx, env, inner, depth + 1), close + 1
+    elif t.kind == "id":
+        name = t.text
+        if name == "NULL":
+            ty, j = "null", i + 1
+        elif name == "sizeof":
+            return _AC_INT_TY, n
+        elif name in env:
+            ty, j = env[name], i + 1
+        elif name in syms:
+            kind, vt, _params = syms[name]
+            ty, j = (vt if kind == "var" else ("fn", vt)), i + 1
+        elif name in _AC_VOIDP_PRODUCERS and i + 1 < n and toks[i + 1].text == "(":
+            ty, j = ("fn", _AcTy(("words", ["void"]), 1, (), False)), i + 1
+        else:
+            return None
+    else:
+        return None
+    while j < n and ty is not None:
+        s = toks[j].text
+        if s in ("->", ".") and j + 1 < n and toks[j + 1].kind == "id":
+            if not isinstance(ty, _AcTy):
+                return None
+            base = _ac_resolve(scope, ty)
+            if not base.spec or base.spec[0] != "agg":
+                return None
+            member = _ac_member(base.spec[1], toks[j + 1].text)
+            if member is None:
+                return None
+            ty, j = _AcTy(member.spec, member.ptr, tuple(member.dims), member.fnptr), j + 2
+        elif s == "[":
+            if not isinstance(ty, _AcTy):
+                return None
+            base = _ac_resolve(scope, ty)
+            if base.dims:
+                ty = _AcTy(base.spec, base.ptr, tuple(base.dims[1:]), base.fn)
+            elif base.ptr > 0:
+                ty = _AcTy(base.spec, base.ptr - 1, (), base.fn)
+            else:
+                return None
+            j = _ac_match(toks, j) + 1
+        elif s == "(":
+            if isinstance(ty, tuple) and not isinstance(ty, _AcTy) and len(ty) == 2 and ty[0] == "fn":
+                ty = ty[1]
+            else:
+                return None
+            j = _ac_match(toks, j) + 1
+        elif s in ("++", "--"):
+            j += 1
+        else:
+            break
+    if isinstance(ty, tuple) and not isinstance(ty, _AcTy):
+        return None
+    return ty, j
+
+
+def _ac_text(inner, operand):
+    """The cast expression as written, spaced the way C reads (`(NmContext*)task`, `(unsigned char*)data[2]`)."""
+    words = []
+    for t in inner:
+        words.append(t.text)
+    typ = re.sub(r"\s+\*", "*", " ".join(words))
+    ops = []
+    for t in operand:
+        ops.append(t.text)
+    body = ""
+    for k, w in enumerate(ops):
+        if k and operand[k - 1].kind in ("id", "num") and operand[k].kind in ("id", "num"):
+            body += " "
+        body += w
+    return "(" + typ + ")" + body
+
+
+def _ac_sdk_slot(callee, argi):
+    """Does the SDK declare the parameter ARGI of CALLEE as a void *? (An SDK entry that takes a void * for an integer value,
+    RwRenderStateSet(state, (void*)TRUE), is called with the cast by design; the SDK's prototypes are not ours to retype.)"""
+    _ac_header_symbols()
+    params = _ARGCAST_CACHE["vendor"].get(callee)
+    return bool(params) and 0 <= argi < len(params) and params[argi].ptr == 1 and params[argi].spec == ("words", ["void"])
+
+
+def _ac_classify(ctx, env, toks, close, inner, callee=None, argi=-1):
+    """-> (cast expression, why) when the cast ending at toks[close] is flagged, else None."""
+    scope, _syms, is_type = ctx
+    target = _ac_cast_type(inner)
+    tkind = _ac_kind(scope, target)
+    end = _ac_unary_end(toks, close + 1, is_type)
+    operand = toks[close + 1:end]
+    if not operand or tkind not in ("ptr", "voidp", "int"):
+        return None
+    oty = _ac_eval(ctx, env, operand)
+    okind = _ac_kind(scope, oty)
+    text = _ac_text(inner, operand)
+    if tkind == "int":
+        return (text, "pointer->integer") if okind in ("ptr", "voidp") else None
+    if oty == "null":
+        return None
+    if tkind == "voidp" and okind in ("int", "float", None) and callee and _ac_sdk_slot(callee, argi):
+        return None
+    if okind == "voidp" and _ac_points_to_struct(scope, target):
+        return None
+    if okind in ("ptr", "voidp"):
+        a, b = _ac_resolve(scope, oty), _ac_resolve(scope, target)
+        if a.spec == b.spec and a.ptr == b.ptr and a.spec is not None:
+            return text, "identity"
+        return text, ("void*->non-struct pointer" if okind == "voidp" else "pointer->pointer")
+    return text, {"int": "integer->pointer", "fn": "function->pointer", "agg": "struct->pointer", "float": "float->pointer",
+                  None: "unknown->pointer"}[okind]
+
+
+def argcast_sites(text, ctx):
+    """-> [ArgcastSite(expr, why, line, callee, arg)] for the casts in the function TEXT (comments blanked) that sit on a call
+    argument or a returned value and are not exempt (value-converting integer casts, NULL, void * to a struct pointer); LINE counts
+    from 1 at the first line of TEXT, CALLEE and ARG name the call and the argument index (None, -1 for a returned value)."""
+    toks = [t for t in lex(text) if t.kind != "pp"]
+    scope, _syms, is_type = ctx
+    env = _ac_env(scope, toks)
+    sites, frames, popped, n = [], [], None, len(toks)
+    for i, t in enumerate(toks):
+        s = t.text
+        top = frames[-1] if frames else None
+        if t.kind in ("str", "chr", "num"):
+            continue
+        if t.kind == "id":
+            if s in ("else", "do") and top is not None and top.kind in ("block", "top"):
+                top.start = i + 1
+            continue
+        if s == "(":
+            kind = _paren_kind(toks, i, popped, is_type)
+            if kind == "group":
+                close = _ac_match(toks, i)
+                inner = toks[i + 1:close]
+                if close + 1 < n and _is_cast_content(inner, is_type):
+                    prev = toks[i - 1].text if i else ""
+                    if (top is not None and top.kind == "call" and prev in ("(", ",")) or prev == "return":
+                        callee, argi = None, -1
+                        if top is not None and top.kind == "call" and top.open > 0 and toks[top.open - 1].kind == "id":
+                            callee = toks[top.open - 1].text
+                            depth, argi = 0, 0
+                            for k in range(top.open + 1, i):
+                                depth += toks[k].text in ("(", "[", "{")
+                                depth -= toks[k].text in (")", "]", "}")
+                                argi += depth == 0 and toks[k].text == ","
+                        site = _ac_classify(ctx, env, toks, close, inner, callee, argi)
+                        if site:
+                            sites.append(ArgcastSite("return " + site[0] if prev == "return" else site[0], site[1], t.line, callee, argi))
+            frames.append(_Frame(kind, i))
+        elif s == "[":
+            frames.append(_Frame("index", i))
+        elif s in (")", "]"):
+            if top is not None and top.kind in _PAREN_FRAMES:
+                frames.pop()
+                popped = (top.kind, top.open, i)
+        elif s == "{":
+            frames.append(_Frame(_brace_kind(toks, i, frames, popped), i, i + 1))
+        elif s == "}":
+            while frames and frames[-1].kind in _PAREN_FRAMES:
+                frames.pop()
+            if frames and frames[-1].kind in ("block", "record", "init"):
+                frames.pop()
+    return sites
+
+
+def argcast_sites_in(text, types=""):
+    """The sites of a function TEXT against the type declarations in TYPES alone (tests, a quick look at one snippet)."""
+    scope = CTypes()
+    scope.read(types, "types", False)
+    syms = _ac_top_symbols(scope, types)
+    return argcast_sites(_blank_comments(text), (scope, syms, _ac_is_type(scope)))
+
+
+def _argcast_allowlist():
+    if "allow" not in _ARGCAST_CACHE:
+        rows = []
+        if ARGCAST_ALLOWLIST.is_file():
+            for line in ARGCAST_ALLOWLIST.read_text(encoding="utf-8").splitlines():
+                if line.strip() and not line.startswith("#"):
+                    parts = [x.strip() for x in line.split(" | ")]      # a cast expression may hold a `|`
+                    if len(parts) >= 4:
+                        rows.append((parts[0], parts[1].lower(), _pun_norm(parts[2])))
+        _ARGCAST_CACHE["allow"] = rows
+    return _ARGCAST_CACHE["allow"]
+
+
+def argcast_count(text, rel, key, path):
+    """The number of un-allowlisted argument/return casts in a function body TEXT (comments blanked); the sites land in
+    ARGCAST_SITES[(rel, key)] for the gate's report, and the allowlist lines that excuse one are marked used."""
+    allow = _argcast_allowlist()
+    sites = []
+    for expr, why, _line, _callee, _arg in argcast_sites(text, argcast_context(path)):
+        norm = _pun_norm(expr)
+        hit = [row for row in allow if row[0] == rel and row[1] == key.lower() and row[2] == norm]
+        if hit:
+            ARGCAST_USED.update(hit)
+        else:
+            sites.append(f"{expr}  [{why}]")
+    if sites:
+        ARGCAST_SITES[(rel, key)] = sites
+    return len(sites)
+
+
+def argcast_stale():
+    """Allowlist lines that excuse no site any more (empty until the whole tree was scanned)."""
+    if not ARGCAST_SCANNED:
+        return []
+    return sorted(set(_argcast_allowlist()) - ARGCAST_USED)
+
+
+def argcast_findings(out):
+    """List every argument/return cast the gate would fail on, build/argcast_findings.json (a count by kind and by file)."""
+    global ARGCAST_SCANNED
+    flagged = {k: v for k, v in claimed_flagged(True, argcast=True).items() if "argcast" in v[1]}
+    ARGCAST_SCANNED = True
+    rows = [{"function": k, "file": rel, "sites": ARGCAST_SITES.get((rel, k), [])} for k, (rel, _h) in sorted(flagged.items())]
+    kinds, files = Counter(), Counter()
+    for r in rows:
+        for s in r["sites"]:
+            kinds[s.rsplit("[", 1)[-1].rstrip("]")] += 1
+            files[r["file"]] += 1
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    Path(out).write_text(json.dumps({"functions": len(rows), "sites": sum(files.values()), "by_kind": dict(kinds),
+                                      "by_file": dict(files.most_common(40)), "rows": rows}, indent=1))
+    for r in rows:
+        for s in r["sites"]:
+            print(f"ARGCAST {r['file']} {r['function']}: {s}")
+    print(f"argument/return casts: {sum(files.values())} site(s) in {len(rows)} claimed-MATCH function(s) "
+          f"({', '.join(f'{k} {v}' for k, v in kinds.most_common())}); wrote {out}")
+    stale = argcast_stale()
+    for rel, key, snippet in stale:
+        print(f"stale argcast_allowlist line: {rel} | {key} | {snippet}")
+    return 1 if rows or stale else 0
+
+
+# --- END argcast ---
 
 # --- BEGIN rwslots ---
 # ---------------------------------------------------------------------------------------------
@@ -3643,11 +4305,11 @@ CALLCast_KINDS = ("self_call_cast",)
 def ungrandfathered(flagged, allowed):
     """The flagged claims the gate fails on: those not in the grandfathered set ALLOWED. A comma
     expression and a type pun postdate the list, so a grandfathered body may not hide one."""
-    return {a: v for a, v in flagged.items() if a.lower() not in allowed or "comma_expr" in v[1] or "pun" in v[1] or "launder" in v[1]
+    return {a: v for a, v in flagged.items() if a.lower() not in allowed or "comma_expr" in v[1] or "pun" in v[1] or "launder" in v[1] or "argcast" in v[1]
             or "sum_deref" in v[1] or "byte_cursor" in v[1] or "byte_index" in v[1] or "wide_sig" in v[1] or "fnptr_call" in v[1] or "fnptr_cast" in v[1]}
 
 
-def gate(write=False, rawaddr=False, callcast=False, unions=False, puns=False, launder=False, pragmas=False, unions2=False):
+def gate(write=False, rawaddr=False, callcast=False, unions=False, puns=False, launder=False, pragmas=False, unions2=False, argcast=False):
     """Fail when a claimed-MATCH first-party body is flagged and not grandfathered.
 
     The raw-address checks are part of the gate for first-party code: a MATCH body may not
@@ -3658,7 +4320,7 @@ def gate(write=False, rawaddr=False, callcast=False, unions=False, puns=False, l
     MATCH with these constructs before the plausibility rule was enforced
     (2026-11-25). The list may only shrink: clean a function, then delete its line.
     """
-    flagged = claimed_flagged(True, callcast=callcast, puns=puns, launder=launder)
+    flagged = claimed_flagged(True, callcast=callcast, puns=puns, launder=launder, argcast=argcast)
     if not rawaddr:
         flagged = {a: v for a, v in flagged.items() if not v[0].startswith(THIRD_PARTY)}
     if write:
@@ -3684,6 +4346,8 @@ def gate(write=False, rawaddr=False, callcast=False, unions=False, puns=False, l
             print(f"    pun: {site}")
         for site in LAUNDER_SITES.get((f, a), [])[:6]:
             print(f"    launder: {site}")
+        for site in ARGCAST_SITES.get((f, a), [])[:8]:
+            print(f"    argcast: {site}")
         for site in SUM_DEREF_SITES.get((f, a), [])[:6]:
             print(f"    sum_deref: {site}")
         for site in BYTE_CURSOR_SITES.get((f, a), [])[:6]:
@@ -3705,6 +4369,11 @@ def gate(write=False, rawaddr=False, callcast=False, unions=False, puns=False, l
         print(f"type-pun gate: {sum(1 for v in new.values() if 'pun' in v[1])} function(s) with a pun")
     if launder:
         print(f"pointer/integer laundering gate: {sum(1 for v in new.values() if 'launder' in v[1])} function(s) with a laundering cast")
+    if argcast:
+        print(f"argument-cast gate: {sum(1 for v in new.values() if 'argcast' in v[1])} function(s) with a pointer cast on a call argument or a returned value")
+        for rel, key, snippet in argcast_stale():
+            print(f"ARGCAST allowlist line no longer matches a cast, delete it: {rel} | {key} | {snippet}")
+            status = 1
     print(f"offset-sum gate: {sum(1 for v in new.values() if 'sum_deref' in v[1])} function(s) dereferencing a pointer cast over a sum with a literal offset")
     print(f"byte-cursor gate: {sum(1 for v in new.values() if 'byte_cursor' in v[1])} function(s) dereferencing a byte-pointer local built from a raw sum")
     for rel, key in byte_cursor_stale():
@@ -3943,6 +4612,12 @@ def main():
                          "config/launder_allowlist.txt); with --gate they fail the gate (never grandfathered); "
                          "alone they list the findings and write --launder-out")
     ap.add_argument("--launder-out", default=str(REPO / "build" / "launder_findings.json"))
+    ap.add_argument("--argcast", action="store_true",
+                    help="flag a pointer cast (or a pointer/integer cast) on a call argument or a returned value in claimed-MATCH "
+                         "bodies (exempt: value-converting integer casts, NULL, void * to a struct pointer; reviewed sites in "
+                         "config/argcast_allowlist.txt); with --gate they fail the gate (never grandfathered); alone they list "
+                         "the findings with a count by kind and file and write --argcast-out")
+    ap.add_argument("--argcast-out", default=str(REPO / "build" / "argcast_findings.json"))
     ap.add_argument("--sumderef", action="store_true",
                     help="list the offset-sum dereferences `*(T *)(g + i * 8 + 0x150)` in claimed-MATCH bodies and write "
                          "--sumderef-out (the check itself is always part of --gate and never grandfathered)")
@@ -3984,13 +4659,15 @@ def main():
         rwslot_findings(args.rwslots_out, quiet=args.gate)   # a report; with --gate the exit status is rwslot_gate's
         if args.gate:
             rwslots_rc = rwslot_gate(args.rwslots_out)
-        if not (args.gate or args.write_grandfathered or args.report or args.pragmas or args.launder or args.puns
+        if not (args.gate or args.write_grandfathered or args.report or args.pragmas or args.launder or args.argcast or args.puns
                 or args.unions or args.unions2 or args.callcast or args.rawaddr or args.sumderef or args.bytecursor or args.byteindex or args.wordwork or args.widesig):
             return
     if args.pragmas and not args.gate:
         raise SystemExit(pragma_scope_gate(args.pragmas_out))
     if args.launder and not args.gate:
         raise SystemExit(launder_findings(args.launder_out))
+    if args.argcast and not args.gate:
+        raise SystemExit(argcast_findings(args.argcast_out))
     if args.sumderef and not args.gate:
         raise SystemExit(sum_deref_findings(args.sumderef_out))
     if args.bytecursor and not args.gate:
@@ -4021,7 +4698,7 @@ def main():
             ap.error("--write-grandfathered must not take --rawaddr: the list may only shrink")
         raise SystemExit(gate(write=args.write_grandfathered, rawaddr=args.rawaddr,
                               callcast=args.callcast, unions=args.unions, puns=args.puns, launder=args.launder,
-                              pragmas=args.pragmas, unions2=args.unions2) or rwslots_rc)
+                              pragmas=args.pragmas, unions2=args.unions2, argcast=args.argcast) or rwslots_rc)
     if not args.report:
         ap.error("--report is required unless --gate/--write-grandfathered")
     rows = json.load(open(args.report))["results"]

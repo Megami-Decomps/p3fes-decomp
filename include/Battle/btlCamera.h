@@ -163,8 +163,7 @@ typedef struct BtlCameraTrack
 typedef struct BtlCamera
 {
     BtlCameraCurve curve;           // 0x00
-    RwV3d pos;                      // 0x9c
-    RtQuat rot;                     // 0xa8
+    BtlCameraKeyFrame pose;         // 0x9c. The current position (pos) and rotation (rot)
     f32 fovRad;                     // 0xb8
     u8 unkData2[0x14];
     u16 state;                      // 0xd0. See enum 'BtlCameraState'
@@ -278,9 +277,9 @@ void FUN_002a3a90(BtlAction* action);
 u16 btlCameraGetState(void);
 void FUN_002a4c20(void);
 void btlCameraLookAtQuat(void* out, const void* first, const void* second, const void* config);
-void FUN_002a4470(f32 *destination, f32 *source);
-void FUN_002a44b0(f32 *destination, f32 *source);
-void FUN_002a44f0(f32 *destination, f32 *source);
+void FUN_002a4470(BtlCameraKeyFrame *destination, const BtlCameraKeyFrame *source);
+void FUN_002a44b0(BtlCameraKeyFrame *destination, const BtlCameraKeyFrame *source);
+void FUN_002a44f0(BtlCameraKeyFrame *destination, const BtlCameraKeyFrame *source);
 void btlCameraInitStateAttackShort(BtlCamera* camera);
 void btlCameraUpdateStateAttackShort(int cameraAddress);
 void btlCameraInitStateAttackDownP(BtlCamera* camera);

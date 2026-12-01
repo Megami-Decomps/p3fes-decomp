@@ -589,7 +589,7 @@ s32 FUN_00174b40(u16 personaId);
 
 u32 FUN_00402510(s32 packedItem, s32 equipType, u32 flags, s32 slot);
 u32 FUN_004026b0(int item,int quantity,u32 mode);
-void FUN_00402800(); /* Retail callers pass a default-promoted signed slot. */
+void FUN_00402800(s16 slot);
 void FUN_00402c80(s16 slot);
 s16 FUN_004030b0(u16 slot);
 s16 FUN_004030f0(u16 slot);

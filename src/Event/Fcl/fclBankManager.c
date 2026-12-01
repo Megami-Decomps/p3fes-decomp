@@ -54,7 +54,6 @@ void* FUN_003c5460();
 
 void FUN_003c6f50(NmContext* ctx);
 
-u32 LAB_003c5170[];
 
 u32 FUN_003c5490(NmContext* ctx);
 

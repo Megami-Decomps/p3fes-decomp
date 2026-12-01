@@ -712,7 +712,6 @@ FUN_003c49e0 = 0x003c49e0; // type:func
 FUN_003c4de0 = 0x003c4de0; // type:func
 FUN_003c4e60 = 0x003c4e60; // type:func
 FUN_003c4e70 = 0x003c4e70; // type:func
-LAB_003c5170 = 0x003c5170; // type:data
 FUN_003c5180 = 0x003c5180; // type:func
 FUN_003c5220 = 0x003c5220; // type:func
 FUN_003c5460 = 0x003c5460; // type:func

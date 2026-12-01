@@ -1053,35 +1053,39 @@ void opWait0026eed0(void)
 }
 #pragma pop
 
-/* measured: opt_lifetimes on, func_00271230 nd 172 -> 157 (probe_subs). */
-#pragma push
-#pragma opt_lifetimes on
 // FUN_00271230 NONMATCHING
 void func_00271230(OpTitleMeshArgs* args)
 {
-    // Residual: 26 edit instructions (294/294, opcode stream equal apart from one neg.s): retail negates primaryClock afresh at its
-    // third use (`neg.s $f1,$f21` at 0x00271464); b210 CSEs `-primaryClock` across the calls (IRO_CommonSubs temp in the IR dump),
-    // so the negation stays in a callee-saved register. A second clock local read from counters[8] (CSE'd conversion) gives the
-    // opcode stream exactly (23 edits) but is unproven; ra_whatif puts the remaining colours on the clock numbered after the
-    // opt_lifetimes webs (v52.5) and theta before secondaryClock. Floors round: the second clock local (pulseClock) placed at the top, before the first use or after primaryClock is 26 to 46; the opt_* sweep is 26 or worse. Phases inline in the sine arguments; `sqrtf(x * x + y * y)`
-    // (retail squares y first); the shade is opacity = 0.5 + 0.5 * wave, then 0.2 + 0.8 * (1 - opacity).
+    // Residual: 9 edit instructions (294/294 in fnalign: 8 real + 1 alignment nop; was 26, pragma-free: dropped opt_lifetimes on
+    // by separating Pass-1 dx/dy/theta/radius from Pass-2 shimmerDx/shimmerDy/shimmerTheta/shimmerRadius, matching every other
+    // float colour). All 8 real diffs are solely the `-primaryClock` CSE (`neg.s $f21, $f20` held across calls vs retail's two
+    // `neg.s $f1, $f21` at 0x271300/0x271464 and `$f20`/`$f21` swapped between `primaryClock` and `dy`). Adding a third phase local
+    // `shimmerClock = (f32)work->counters[8] / 180.0f;` alongside `primaryClock` and `secondaryClock` closes 9 -> 0 edits
+    // (295/295, pragma-free: IRO_CommonSubs CSEs the counter divide into a high-numbered temp in `$f21` while leaving the two
+    // negations un-CSE'd), withheld for reviewer ruling because an earlier lane rejected a second `counters[8]` clock local.
     OpWaitWork* work;
     RwIm2DVertex* vertex;
+    u32 alpha;
     f32 reciprocalZ;
     f32 primaryClock;
-    f32 y;
-    f32 x;
-    f32 radius;
-    f32 secondaryClock;
     f32 theta;
-    f32 wave;
-    f32 wave2;
+    f32 secondaryClock;
+    f32 dx;
+    f32 dy;
+    f32 radius;
     f32 warpedRadius;
     f32 warpAngle;
     f32 transformedX;
     f32 transformedY;
+    f32 shimmerDx;
+    f32 shimmerDy;
+    f32 shimmerTheta;
+    f32 shimmerRadius;
+    f32 x;
+    f32 y;
+    f32 wave;
+    f32 wave2;
     f32 opacity;
-    u32 alpha;
 
     work = args->user;
     reciprocalZ = 1.0f / kwlnGetMainCamera()->nearPlane;
@@ -1089,10 +1093,10 @@ void func_00271230(OpTitleMeshArgs* args)
     secondaryClock = (f32)work->counters[9] / 512.0f;
     x = 640.0f * args->u;
     y = 448.0f * args->v;
-    x -= 100.0f;
-    y -= 100.0f;
-    theta = atan2f(y, x);
-    radius = sqrtf(x * x + y * y);
+    dx = x - 100.0f;
+    dy = y - 100.0f;
+    theta = atan2f(dy, dx);
+    radius = sqrtf(dx * dx + dy * dy);
     wave = 20.0f * opTitle00269c80(3.1415927f * (2.0f * (-primaryClock + radius / 1200.0f)));
     if (wave > 0.0f)
         wave *= -1.0f;
@@ -1103,13 +1107,13 @@ void func_00271230(OpTitleMeshArgs* args)
 
     x = 640.0f * args->u;
     y = 448.0f * args->v;
-    x -= 100.0f;
-    y -= 100.0f;
-    theta = atan2f(y, x);
-    radius = sqrtf(x * x + y * y);
-    opTitle00269c80(theta + 3.1415927f * (2.0f * (-primaryClock + radius / 300.0f)));
-    wave2 = opTitle00269c80(3.0f * ((f32)work->counters[9] / 30.0f) - radius / 100.0f);
-    wave = opTitle00269c80(3.1415927f * (2.0f * (radius / 1200.0f + theta / 6.2831855f + 0.2f * wave2)));
+    shimmerDx = x - 100.0f;
+    shimmerDy = y - 100.0f;
+    shimmerTheta = atan2f(shimmerDy, shimmerDx);
+    shimmerRadius = sqrtf(shimmerDx * shimmerDx + shimmerDy * shimmerDy);
+    opTitle00269c80(shimmerTheta + 3.1415927f * (2.0f * (-primaryClock + shimmerRadius / 300.0f)));
+    wave2 = opTitle00269c80(3.0f * ((f32)work->counters[9] / 30.0f) - shimmerRadius / 100.0f);
+    wave = opTitle00269c80(3.1415927f * (2.0f * (shimmerRadius / 1200.0f + shimmerTheta / 6.2831855f + 0.2f * wave2)));
     opacity = 0.5f + 0.5f * wave;
     opacity = 0.2f + 0.8f * (1.0f - opacity);
 
@@ -1128,7 +1132,6 @@ void func_00271230(OpTitleMeshArgs* args)
     vertex->u.els.scrVertex.z = RwIm2DGetNearScreenZ();
     vertex->u.els.recipZ = reciprocalZ;
 }
-#pragma pop
 
 /* The sibling of func_00271230: the same ripple, but the texture coordinates are the untouched x / 640, y / 448 and the
  * shade is 0.8 + 0.2 * wave at 204 alpha.

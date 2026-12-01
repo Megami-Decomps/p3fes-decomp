@@ -74,7 +74,7 @@ required.
    by address, not just aggregate counts. If removing a body changes a caller's match or a C
    link, retry from the original file with `--retain ADDR` (repeat as needed) and record why
    the analysis build still needs that body. Commit each file only after verification agrees.
-3. After roughly ten files, run `python configure.py && ninja`, `python tools/plausibility_audit.py --gate --unions --unions2 --puns --launder --pragmas`,
+3. After roughly ten files, run `python configure.py && ninja`, `python tools/plausibility_audit.py --gate --unions --unions2 --puns --launder --argcast --pragmas`,
    `ninja defuse`, `ninja reloc` (with a current `build/verify.json`), and
    `python tools/name_audit.py --gate`. Compare `python tools/link_report.py` against the merged
    baseline, including the demotions, not just the checksum. At the end, repeat the gates with a

@@ -1143,11 +1143,11 @@ void FUN_003ca6b0(KwlnTask* task)
 
   work = kwlnTaskGetWorkData(task);
   resource = func_00119a60(6);
-  func_001124b0((void*)resource);
+  func_001124b0(resource);
   resource = func_00119a60(8);
-  func_001124b0((void*)resource);
+  func_001124b0(resource);
   resource = func_00119a60(10);
-  func_001124b0((void*)resource);
+  func_001124b0(resource);
   func_001124b0(work->spriteA);
   if (work->spriteB != 0) {
     func_001124b0(work->spriteB);
@@ -2380,7 +2380,6 @@ void* FUN_003c5460();
 
 void FUN_003c6f50(NmContext* ctx);
 
-u32 LAB_003c5170[];
 
 u32 FUN_003c5490(NmContext* ctx);
 

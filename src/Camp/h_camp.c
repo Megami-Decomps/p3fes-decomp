@@ -316,7 +316,7 @@ void* h_campUpdateTask(KwlnTask* task)
         break;
     case 4:
         if (sCampRootDrawTask == NULL) {
-            return (void*)-1;
+            return KWLNTASK_STOP;
         }
         break;
     case 5:
@@ -389,7 +389,7 @@ void* h_campUpdateTask(KwlnTask* task)
     case 18:
         if (kwlnTaskGetState(work->activeScreenTask) == 3) {
             if (datGetFlag(0x1417) != 0) {
-                return (void*)-1;
+                return KWLNTASK_STOP;
             }
             work->activeScreenTask = NULL;
             work->needsRootRedraw = 1;
@@ -857,7 +857,7 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
         if (--work->frame != 0) {
             h_campUpdateRootMenuEntryFadeOut(work, 100.0f);
         } else {
-            return (void*)-1;
+            return KWLNTASK_STOP;
         }
         break;
     case 8:
@@ -866,7 +866,7 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
             h_campUpdateRootMenuEntryFadeOut(work, 100.0f);
         } else {
             work->frame = 0;
-            return (void*)-1;
+            return KWLNTASK_STOP;
         }
         break;
     case 9:
@@ -874,7 +874,7 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
             h_campUpdateRootMenuEntryFinish(work, 100.0f);
         } else {
             work->frame = 0;
-            return (void*)-1;
+            return KWLNTASK_STOP;
         }
         break;
     case 6:

@@ -67,7 +67,6 @@ void* FUN_003c5460();
 void FUN_003db580();
 void FUN_003c6f50(NmContext* ctx);
 
-u32 LAB_003c5170[];
 
 
 u32 FUN_003c5490(NmContext* ctx);
@@ -359,14 +358,14 @@ s32 fclCombine003d2dd0(s32 unused, NmNode* trackId, s32 unusedChannel) {
 }
 
 // FUN_003d2e00
-s32 fclCombine003d2e00(NmContext* ctx, NmNode* node)
+NmCallback fclCombine003d2e00(NmContext* ctx, NmNode* node)
 {
     FclCombineListWork* work;
     s32 temp;
 
     work = (FclCombineListWork*)FUN_003c5470(node);
     if (fclCombine003d3010(work->list) != 0) {
-        return (s32)LAB_003c5170;
+        return FUN_003c5170;
     }
     temp = fclCombine003d3050(work->list);
     if (temp != -1) {
@@ -607,7 +606,7 @@ s32 fclCombine003d35c0(NmContext* ctx, NmNode* node)
 }
 
 // FUN_003d3620
-s32 fclCombine003d3620(NmContext* ctx, NmNode* node)
+NmCallback fclCombine003d3620(NmContext* ctx, NmNode* node)
 {
     FclCombineMainListWork* work;
     NmContext *item;
@@ -621,7 +620,7 @@ s32 fclCombine003d3620(NmContext* ctx, NmNode* node)
     switch (state) {
     case 3:
         if (fclCombineList003df010(work->animation) != 0) {
-            return (s32)LAB_003c5170;
+            return FUN_003c5170;
         }
         break;
     case 2:
@@ -1317,7 +1316,7 @@ s32 fclCombine003d4f90(NmContext* ctx, NmNode* node)
 }
 
 // FUN_003D4FF0
-u8 *FUN_003d4ff0(NmContext *context, NmNode *node)
+NmCallback FUN_003d4ff0(NmContext *context, NmNode *node)
 {
     FclBankWork *bank = FUN_003c5460(context);
     FclResultNodeWork *work = FUN_003c5470(node);
@@ -1325,7 +1324,7 @@ u8 *FUN_003d4ff0(NmContext *context, NmNode *node)
     NmContext *owner = task->task;
 
     if (FUN_0040ca00(task) == 3) {
-        return (u8 *)&LAB_003c5170;
+        return FUN_003c5170;
     }
     if (FUN_003c6ce0(owner) != 0 || FUN_003c6d10(owner) != 0) {
         sdkSndStartStream(0, 0, 0, 0);

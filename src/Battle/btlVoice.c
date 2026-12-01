@@ -151,7 +151,6 @@ extern f32 fBtlVoiceCameraTableDuration;
 extern BtlAction* FUN_0029a1d0();
 extern u32 FUN_0029a320(BtlAction* action);
 extern BtlPacket* btlMainCreateFadePacket(s32 param, u16 mode);
-extern void btlMainCurveSetPoses(void *param_1, const f32 *param_2, const f32 *param_3, int param_4);
 extern void FUN_002a3110(void *param_1, float param_2);
 
 extern f32 tanf(f32 angle);
@@ -325,8 +324,8 @@ static inline void btlVoicePlayCameraVoice(BtlBossCameraKey *key,
                &gBtlAxisY);
   *endPosition = key->endPos;
   duration = (f32)key->duration / 30.0f;
-  btlMainCurveSetPoses(&gBtl->camera,
-               (f32 *)startPosition, (f32 *)endPosition, 1);
+  btlMainCurveSetPoses(&gBtl->camera.curve,
+               (BtlCameraKeyFrame *)startPosition, (BtlCameraKeyFrame *)endPosition, 1);
   FUN_002a3110(&gBtl->camera, duration);
 }
 
@@ -1504,7 +1503,7 @@ void func_002e4a40(BtlCamera* camera)
     }
     gBtl->unk_b7c = action->id;
     gBtl->unk_b80 = 0;
-    FUN_002a4470((f32*)&frames[0], (f32*)&camera->pos);
+    FUN_002a4470(&frames[0], &camera->pose);
     if (unit->genus == UNIT_GENUS_PC) {
         func_00280870(2, 1, &party, NULL, NULL, 1);
         btlUnitGetSphereWorldCenter(unit, &center);
@@ -1564,7 +1563,7 @@ void func_002e4a40(BtlCamera* camera)
     if (frames[1].pos.y < 25.0f) {
         frames[1].pos.y = 25.0f;
     }
-    btlMainCurveSetPoses(camera, (f32*)&frames[0], (f32*)&frames[1], 1);
+    btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
     FUN_002a3110(camera, canClose != 0 ? 2.5f : 1.25f);
 }
 
@@ -1737,7 +1736,7 @@ void func_002e5060(BtlCamera* camera)
         if (frames[1].pos.y < 25.0f) {
             frames[1].pos.y = 25.0f;
         }
-        btlMainCurveSetPoses(camera, (f32*)&frames[0], (f32*)&frames[1], 1);
+        btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
         FUN_002a3110(camera, 3.0f);
         return;
     }
@@ -1748,7 +1747,7 @@ void func_002e5060(BtlCamera* camera)
         frames[0].pos = key->startPos;
         hasKey = 1;
     } else {
-        FUN_002a4470((f32*)&frames[0], (f32*)&camera->pos);
+        FUN_002a4470(&frames[0], &camera->pose);
         hasKey = 0;
     }
     btlCameraLookAtQuat(&frames[1].rot, &frames[0].pos, &center, &gBtlAxisY);
@@ -1787,7 +1786,7 @@ void func_002e5060(BtlCamera* camera)
     if (hasKey != 0) {
         FUN_00351bb0(8);
     }
-    btlMainCurveSetPoses(camera, (f32*)&frames[0], (f32*)&frames[1], 1);
+    btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
     FUN_002a3110(camera, 2.0f);
 }
 
@@ -1804,10 +1803,8 @@ void func_002e58a0(BtlCamera *camera)
     f32 projectedXZ[2];
     f32 sideXZ[2];
     struct CameraPosePair {
-        RwV3d first;
-        RtQuat firstRotation;
-        RwV3d second;
-        RtQuat secondRotation;
+        BtlCameraKeyFrame first;
+        BtlCameraKeyFrame second;
     };
     struct {
         f32 lookAtXZ[2];
@@ -1873,19 +1870,19 @@ void func_002e58a0(BtlCamera *camera)
     case 0x1b4:
         if (first->genus == 0) {
             key = &gBtlEncounter1b4CameraKey;
-            btlCameraLookAtQuat(&fixedPoses.firstRotation, &key->startPos, &key->startAt, &gBtlAxisY);
-            fixedPoses.first = key->startPos;
-            btlCameraLookAtQuat(&fixedPoses.secondRotation, &key->endPos, &key->endAt, &gBtlAxisY);
-            fixedPoses.second = key->endPos;
+            btlCameraLookAtQuat(&fixedPoses.first.rot, &key->startPos, &key->startAt, &gBtlAxisY);
+            fixedPoses.first.pos = key->startPos;
+            btlCameraLookAtQuat(&fixedPoses.second.rot, &key->endPos, &key->endAt, &gBtlAxisY);
+            fixedPoses.second.pos = key->endPos;
             duration = (f32)key->duration / 30.0f;
-            btlMainCurveSetPoses(&gBtl->camera, (f32 *)&fixedPoses.first, (f32 *)&fixedPoses.second, 1);
+            btlMainCurveSetPoses(&gBtl->camera.curve, &fixedPoses.first, &fixedPoses.second, 1);
             FUN_002a3110(&gBtl->camera, duration);
             return;
         }
         break;
     }
 
-    FUN_002a4470((f32 *)&geometry.poses.first, (f32 *)&camera->pos);
+    FUN_002a4470(&geometry.poses.first, &camera->pose);
     btlUnitGetGridSphereCenter(first, &firstCenter);
     btlUnitGetGridSphereCenter(second, &secondCenter);
     radius = first->sphereRadius * first->scale;
@@ -1901,8 +1898,8 @@ void func_002e58a0(BtlCamera *camera)
     lookAt.x += secondCenter.x;
     lookAt.y += secondCenter.y;
     lookAt.z += secondCenter.z;
-    geometry.cameraSide.x = camera->pos.x - lookAt.x;
-    geometry.cameraSide.y = camera->pos.z - lookAt.z;
+    geometry.cameraSide.x = camera->pose.pos.x - lookAt.x;
+    geometry.cameraSide.y = camera->pose.pos.z - lookAt.z;
     RwV2dNormalize(&geometry.cameraSide, &geometry.cameraSide);
     geometry.perpendicular[0] = direction.z;
     geometry.perpendicular[1] = -direction.x;
@@ -1933,8 +1930,8 @@ void func_002e58a0(BtlCamera *camera)
         lookAt.y = (0.0f + lookAt.y) - 0.15f * secondHeight;
         distance = 3.5f * radius;
     }
-    btlCameraLookAtQuat(&geometry.poses.secondRotation, &anchor, &lookAt, &gBtlAxisY);
-    RtQuatTransformVectors(&direction, &gBtlAxisNegZ, 1, &geometry.poses.secondRotation);
+    btlCameraLookAtQuat(&geometry.poses.second.rot, &anchor, &lookAt, &gBtlAxisY);
+    RtQuatTransformVectors(&direction, &gBtlAxisNegZ, 1, &geometry.poses.second.rot);
     geometry.lookAtXZ[0] = lookAt.x;
     geometry.lookAtXZ[1] = lookAt.z;
     geometry.anchorXZ[0] = anchor.x;
@@ -1961,31 +1958,31 @@ void func_002e58a0(BtlCamera *camera)
         anchor.x = (0.0f + anchor.x) + sideXZ[1] * firstHeight;
         anchor.z = (0.0f + anchor.z) - sideXZ[0] * firstHeight;
     }
-    geometry.poses.second.x = anchor.x + direction.x;
-    geometry.poses.second.y = anchor.y + direction.y;
-    geometry.poses.second.z = anchor.z + direction.z;
-    if (geometry.poses.second.y < 25.0f) {
-        geometry.poses.second.y = 25.0f;
+    geometry.poses.second.pos.x = anchor.x + direction.x;
+    geometry.poses.second.pos.y = anchor.y + direction.y;
+    geometry.poses.second.pos.z = anchor.z + direction.z;
+    if (geometry.poses.second.pos.y < 25.0f) {
+        geometry.poses.second.pos.y = 25.0f;
     }
-    angle = func_002d1f30(&geometry.poses.firstRotation, &geometry.poses.secondRotation);
+    angle = func_002d1f30(&geometry.poses.first.rot, &geometry.poses.second.rot);
     if (forceActorSide == 1 || !(angle <= gBtlVoiceFaceAngleLimit)) {
         if (allowCut == 1) {
-            geometry.poses.firstRotation = geometry.poses.secondRotation;
-            RtQuatTransformVectors(&direction, &gBtlAxisNegZ, 1, &geometry.poses.secondRotation);
+            geometry.poses.first.rot = geometry.poses.second.rot;
+            RtQuatTransformVectors(&direction, &gBtlAxisNegZ, 1, &geometry.poses.second.rot);
             scale = 200.0f + distance;
             direction.x *= scale;
             direction.y *= scale;
             direction.z *= scale;
-            geometry.poses.first.x = anchor.x + direction.x;
-            geometry.poses.first.y = anchor.y + direction.y;
-            geometry.poses.first.z = anchor.z + direction.z;
-            if (geometry.poses.first.y < 25.0f) {
-                geometry.poses.first.y = 25.0f;
+            geometry.poses.first.pos.x = anchor.x + direction.x;
+            geometry.poses.first.pos.y = anchor.y + direction.y;
+            geometry.poses.first.pos.z = anchor.z + direction.z;
+            if (geometry.poses.first.pos.y < 25.0f) {
+                geometry.poses.first.pos.y = 25.0f;
             }
             FUN_00351bb0(8);
         }
     }
-    btlMainCurveSetPoses(camera, (f32 *)&geometry.poses.first, (f32 *)&geometry.poses.second, 1);
+    btlMainCurveSetPoses(&camera->curve, &geometry.poses.first, &geometry.poses.second, 1);
     FUN_002a3110(camera, 1.5f);
 }
 
@@ -2217,10 +2214,8 @@ void func_002e6a20(BtlCamera *camera, f32 duration)
         RtQuat yaw;
     } geometry;
     struct {
-        RwV3d first;
-        RtQuat firstRotation;
-        RwV3d second;
-        RtQuat secondRotation;
+        BtlCameraKeyFrame first;
+        BtlCameraKeyFrame second;
     } poses;
     BtlAction *action;
     BtlUnit *actor;
@@ -2247,8 +2242,8 @@ void func_002e6a20(BtlCamera *camera, f32 duration)
     framingScale = func_002e6130(actor, target, &actorPosition, &targetPosition);
     actorRadius = actor->sphereRadius * actor->scale;
     targetRadius = target->sphereRadius * target->scale;
-    geometry.horizontal.x = camera->pos.x - actorPosition.x;
-    geometry.horizontal.y = camera->pos.z - actorPosition.z;
+    geometry.horizontal.x = camera->pose.pos.x - actorPosition.x;
+    geometry.horizontal.y = camera->pose.pos.z - actorPosition.z;
     RwV2dNormalize(&geometry.horizontal, &geometry.horizontal);
 
     if (actor->genus == 0) {
@@ -2313,8 +2308,8 @@ void func_002e6a20(BtlCamera *camera, f32 duration)
         baseZ = basePosition.z;
         eye.z = (0.0f + baseZ) + direction.x * sideOffset;
     }
-    btlCameraLookAtQuat(&poses.secondRotation, &eye, &focus, &gBtlAxisY);
-    RtQuatTransformVectors(&direction, &gBtlAxisNegZ, 1, &poses.secondRotation);
+    btlCameraLookAtQuat(&poses.second.rot, &eye, &focus, &gBtlAxisY);
+    RtQuatTransformVectors(&direction, &gBtlAxisNegZ, 1, &poses.second.rot);
     geometry.focusXZ[0] = focus.x;
     geometry.focusXZ[1] = focus.z;
     geometry.eyeXZ[0] = eye.x;
@@ -2334,36 +2329,36 @@ void func_002e6a20(BtlCamera *camera, f32 duration)
     direction.x = direction.x * distance;
     direction.y = direction.y * distance;
     direction.z = direction.z * distance;
-    poses.second.x = eye.x + direction.x;
-    poses.second.y = eye.y + direction.y;
-    poses.second.z = eye.z + direction.z;
-    if (poses.second.y < 22.5f) {
-        poses.second.y = 22.5f;
+    poses.second.pos.x = eye.x + direction.x;
+    poses.second.pos.y = eye.y + direction.y;
+    poses.second.pos.z = eye.z + direction.z;
+    if (poses.second.pos.y < 22.5f) {
+        poses.second.pos.y = 22.5f;
     }
-    FUN_002a4470((f32 *)&poses.first, (f32 *)&camera->pos);
-    if (!(func_002d1f30(&poses.firstRotation, &poses.secondRotation) <= 0.7853982f)) {
-        FUN_002a44f0((f32 *)&poses.first, (f32 *)&poses.second);
+    FUN_002a4470(&poses.first, &camera->pose);
+    if (!(func_002d1f30(&poses.first.rot, &poses.second.rot) <= 0.7853982f)) {
+        FUN_002a44f0(&poses.first, &poses.second);
         flags = 3;
     } else {
         flags = 0x33;
     }
-    btlCameraSetupActionGeometry(camera->action, &farUnit->pos, &poses.second, 50.0f, flags);
+    btlCameraSetupActionGeometry(camera->action, &farUnit->pos, &poses.second.pos, 50.0f, flags);
     if (duration == 0.0f) {
-        FUN_002a44f0((f32 *)&poses.first, (f32 *)&poses.second);
-        RtQuatTransformVectors(&direction, &gBtlAxisNegZ, 1, &poses.firstRotation);
+        FUN_002a44f0(&poses.first, &poses.second);
+        RtQuatTransformVectors(&direction, &gBtlAxisNegZ, 1, &poses.first.rot);
         direction.x = direction.x * 150.0f;
         direction.y = direction.y * 150.0f;
         direction.z = direction.z * 150.0f;
-        poses.second.x = poses.first.x + direction.x;
-        poses.second.y = poses.first.y + direction.y;
-        poses.second.z = poses.first.z + direction.z;
-        if (poses.second.y < 22.5f) {
-            poses.second.y = 22.5f;
+        poses.second.pos.x = poses.first.pos.x + direction.x;
+        poses.second.pos.y = poses.first.pos.y + direction.y;
+        poses.second.pos.z = poses.first.pos.z + direction.z;
+        if (poses.second.pos.y < 22.5f) {
+            poses.second.pos.y = 22.5f;
         }
-        btlMainCurveSetPoses(camera, (f32 *)&poses.first, (f32 *)&poses.second, 1);
+        btlMainCurveSetPoses(&camera->curve, &poses.first, &poses.second, 1);
         FUN_002a3110(camera, 2.0f);
     } else {
-        btlMainCurveSetPoses(camera, (f32 *)&poses.first, (f32 *)&poses.second, 1);
+        btlMainCurveSetPoses(&camera->curve, &poses.first, &poses.second, 1);
         FUN_002a3110(camera, duration);
     }
 }
@@ -2618,10 +2613,8 @@ void func_002e7890(BtlCamera *camera)
 {
     RwRGBA color;
     struct CameraPosePair {
-        RwV3d first;
-        RtQuat firstRotation;
-        RwV3d second;
-        RtQuat secondRotation;
+        BtlCameraKeyFrame first;
+        BtlCameraKeyFrame second;
     } selected, player, other;
     f32 duration;
     BtlAction *action;
@@ -2685,12 +2678,12 @@ void func_002e7890(BtlCamera *camera)
         unit = camera->action->unit;
         variant = datCalcRand(2);
         key = &gBtl->bossScriptData->cameraKeysParty[unit->unk_9f0][variant];
-        btlCameraLookAtQuat(&selected.firstRotation, &key->startPos, &key->startAt, &gBtlAxisY);
-        selected.first = key->startPos;
-        btlCameraLookAtQuat(&selected.secondRotation, &key->endPos, &key->endAt, &gBtlAxisY);
-        selected.second = key->endPos;
+        btlCameraLookAtQuat(&selected.first.rot, &key->startPos, &key->startAt, &gBtlAxisY);
+        selected.first.pos = key->startPos;
+        btlCameraLookAtQuat(&selected.second.rot, &key->endPos, &key->endAt, &gBtlAxisY);
+        selected.second.pos = key->endPos;
         duration = (f32)key->duration / 30.0f;
-        btlMainCurveSetPoses(&gBtl->camera, (f32 *)&selected.first, (f32 *)&selected.second, 1);
+        btlMainCurveSetPoses(&gBtl->camera.curve, &selected.first, &selected.second, 1);
         FUN_002a3110(&gBtl->camera, duration);
         btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 0x40);
         break;
@@ -2701,22 +2694,22 @@ void func_002e7890(BtlCamera *camera)
         }
         if (action->unit->genus == 0) {
             key = &gBtl->bossScriptData->cameraKeyFixed;
-            btlCameraLookAtQuat(&player.firstRotation, &key->startPos, &key->startAt, &gBtlAxisY);
-            player.first = key->startPos;
-            btlCameraLookAtQuat(&player.secondRotation, &key->endPos, &key->endAt, &gBtlAxisY);
-            player.second = key->endPos;
+            btlCameraLookAtQuat(&player.first.rot, &key->startPos, &key->startAt, &gBtlAxisY);
+            player.first.pos = key->startPos;
+            btlCameraLookAtQuat(&player.second.rot, &key->endPos, &key->endAt, &gBtlAxisY);
+            player.second.pos = key->endPos;
             duration = (f32)key->duration / 30.0f;
-            btlMainCurveSetPoses(&gBtl->camera, (f32 *)&player.first, (f32 *)&player.second, 1);
+            btlMainCurveSetPoses(&gBtl->camera.curve, &player.first, &player.second, 1);
             FUN_002a3110(&gBtl->camera, duration);
         } else {
             variant = datCalcRand(2);
             key = &gBtl->bossScriptData->cameraKeysB[variant];
-            btlCameraLookAtQuat(&other.firstRotation, &key->startPos, &key->startAt, &gBtlAxisY);
-            other.first = key->startPos;
-            btlCameraLookAtQuat(&other.secondRotation, &key->endPos, &key->endAt, &gBtlAxisY);
-            other.second = key->endPos;
+            btlCameraLookAtQuat(&other.first.rot, &key->startPos, &key->startAt, &gBtlAxisY);
+            other.first.pos = key->startPos;
+            btlCameraLookAtQuat(&other.second.rot, &key->endPos, &key->endAt, &gBtlAxisY);
+            other.second.pos = key->endPos;
             duration = (f32)key->duration / 30.0f;
-            btlMainCurveSetPoses(&gBtl->camera, (f32 *)&other.first, (f32 *)&other.second, 1);
+            btlMainCurveSetPoses(&gBtl->camera.curve, &other.first, &other.second, 1);
             FUN_002a3110(&gBtl->camera, duration);
         }
         btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 0x40);
@@ -2747,10 +2740,8 @@ void func_002e7db0(BtlCamera *camera)
     RwV2d previousView;
     f32 perpendicular[2];
     struct {
-        RwV3d first;
-        RtQuat firstRotation;
-        RwV3d second;
-        RtQuat secondRotation;
+        BtlCameraKeyFrame first;
+        BtlCameraKeyFrame second;
     } poses;
     BtlUnit *actor;
     BtlUnit *target;
@@ -2778,8 +2769,8 @@ void func_002e7db0(BtlCamera *camera)
     direction.y = actorPosition.y - targetPosition.y;
     direction.z = actorPosition.z - targetPosition.z;
     separation = RwV3dNormalize(&direction, &direction);
-    previousView.x = camera->pos.x - actorPosition.x;
-    previousView.y = camera->pos.z - actorPosition.z;
+    previousView.x = camera->pose.pos.x - actorPosition.x;
+    previousView.y = camera->pose.pos.z - actorPosition.z;
     RwV2dNormalize(&previousView, &previousView);
     centerOffset = 0.35f * separation;
     center.x = direction.x * centerOffset;
@@ -2811,8 +2802,8 @@ void func_002e7db0(BtlCamera *camera)
         eye.z = (0.0f + targetZ) + direction.x * lateralRadius;
     }
     originalDirection = direction;
-    btlCameraLookAtQuat(&poses.firstRotation, &eye, &center, &gBtlAxisY);
-    RtQuatTransformVectors(&direction, &gBtlAxisNegZ, 1, &poses.firstRotation);
+    btlCameraLookAtQuat(&poses.first.rot, &eye, &center, &gBtlAxisY);
+    RtQuatTransformVectors(&direction, &gBtlAxisNegZ, 1, &poses.first.rot);
     centerXZ[0] = center.x;
     centerXZ[1] = center.z;
     eyeXZ[0] = eye.x;
@@ -2837,22 +2828,22 @@ void func_002e7db0(BtlCamera *camera)
         eye.z = (0.0f + eye.z) + originalDirection.x * radius;
     }
     eye.y = (0.0f + targetSnapshot.y) + 0.25f * (target->unk_8c * target->scale);
-    poses.first.x = eye.x + stepX;
-    poses.first.y = eye.y + stepY;
-    poses.first.z = eye.z + stepZ;
-    poses.secondRotation = poses.firstRotation;
+    poses.first.pos.x = eye.x + stepX;
+    poses.first.pos.y = eye.y + stepY;
+    poses.first.pos.z = eye.z + stepZ;
+    poses.second.rot = poses.first.rot;
     endDistance = 85.0f + distance;
-    poses.second.x = (0.0f + eye.x) + direction.x * endDistance;
-    poses.second.y = (0.0f + eye.y) + direction.y * endDistance;
-    poses.second.z = (0.0f + eye.z) + direction.z * endDistance;
-    if (poses.first.y < 25.0f) {
-        poses.first.y = 25.0f;
+    poses.second.pos.x = (0.0f + eye.x) + direction.x * endDistance;
+    poses.second.pos.y = (0.0f + eye.y) + direction.y * endDistance;
+    poses.second.pos.z = (0.0f + eye.z) + direction.z * endDistance;
+    if (poses.first.pos.y < 25.0f) {
+        poses.first.pos.y = 25.0f;
     }
-    if (poses.second.y < 25.0f) {
-        poses.second.y = 25.0f;
+    if (poses.second.pos.y < 25.0f) {
+        poses.second.pos.y = 25.0f;
     }
     btlCameraSetupActionGeometry(camera->action, &actor->pos, &target->pos, 50.0f, 3);
-    btlMainCurveSetPoses(camera, (f32 *)&poses.first, (f32 *)&poses.second, 1);
+    btlMainCurveSetPoses(&camera->curve, &poses.first, &poses.second, 1);
     FUN_002a3110(camera, 2.0f);
 }
 #pragma pop
@@ -2989,7 +2980,7 @@ void func_002e87b0(BtlCamera* camera)
 void func_002e8820(BtlCamera *camera)
 {
     struct {
-        f32 start[7];
+        BtlCameraKeyFrame start;
         BtlCameraKeyFrame pose;
     } work;
     BtlUnit *unit;
@@ -3018,7 +3009,7 @@ void func_002e8820(BtlCamera *camera)
         }
     }
 
-    FUN_002a4470(work.start, (f32 *)&camera->pos);
+    FUN_002a4470(&work.start, &camera->pose);
     if (unit == 0) {
         pose = &gBtl->bossScriptData->voicePosesUnmarked[voiceVariant];
         btlCameraLookAtQuat(&work.pose.rot, &pose->position, &pose->lookAt, &gBtlAxisY);
@@ -3034,7 +3025,7 @@ void func_002e8820(BtlCamera *camera)
         btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 0x40);
         btlMainCurveReset(&camera->curve, &work.pose);
     } else {
-        btlMainCurveSetPoses(camera, work.start, (f32 *)&work.pose.pos, 1);
+        btlMainCurveSetPoses(&camera->curve, &work.start, &work.pose, 1);
         FUN_002a3110(camera, 1.25f);
     }
 }
@@ -3043,7 +3034,7 @@ void func_002e8820(BtlCamera *camera)
 void func_002e8a40(BtlCamera* camera)
 {
     struct {
-        f32 start[7];
+        BtlCameraKeyFrame start;
         BtlCameraKeyFrame pose;
     } work;
     BtlBossVoicePose* pose;
@@ -3066,7 +3057,7 @@ void func_002e8a40(BtlCamera* camera)
 
     voiceVariant = func_002f88c0();
     unitType = btlEffectCollectGenusMask(&camera->action->selection);
-    FUN_002a4470(work.start, (f32*)&camera->pos);
+    FUN_002a4470(&work.start, &camera->pose);
 
     if (unitType == 2) {
         pose = &gBtl->bossScriptData->voicePosesUnit2[voiceVariant];
@@ -3086,7 +3077,7 @@ void func_002e8a40(BtlCamera* camera)
         btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 0x40);
         btlMainCurveReset(&camera->curve, &work.pose);
     } else {
-        btlMainCurveSetPoses(camera, work.start, (f32*)&work.pose.pos, 1);
+        btlMainCurveSetPoses(&camera->curve, &work.start, &work.pose, 1);
         FUN_002a3110(camera, 1.0f);
     }
 }
@@ -3107,7 +3098,7 @@ void func_002e8c90(BtlCamera* camera)
   btlCameraLookAtQuat(&work.pose.rot, &pose->position, &pose->lookAt, &gBtlAxisY);
   work.pose.pos = pose->position;
   btlMainCurveReset(&gBtl->camera.curve, &work.pose);
-  FUN_002a44b0((f32 *)&camera->pos, (f32 *)&work.pose.pos);
+  FUN_002a44b0(&camera->pose, &work.pose);
 }
 
 // FUN_002e8d20
@@ -3129,15 +3120,15 @@ void func_002e8d70(BtlCamera* camera)
 {
   BtlBossVoicePose *pose;
   struct {
-    f32 start[7];
+    BtlCameraKeyFrame start;
     RwV3d position;
     f32 end[6];
   } work;
-  FUN_002a4470(work.start, (f32 *)&camera->pos);
+  FUN_002a4470(&work.start, &camera->pose);
   pose = &gBtl->bossScriptData->voicePosesExtra[0];
   btlCameraLookAtQuat(work.end, &pose->position, &pose->lookAt, &gBtlAxisY);
   work.position = pose->position;
-  btlMainCurveSetPoses(camera, work.start, (f32 *)&work.position, 1);
+  btlMainCurveSetPoses(&camera->curve, &work.start, (BtlCameraKeyFrame *)&work.position, 1);
   FUN_002a3110(camera, 0.75f);
 }
 
@@ -3161,8 +3152,8 @@ void func_002e8e20(BtlCamera* camera)
   btlCameraLookAtQuat(work.end, &key->endPos, &key->endAt, &gBtlAxisY);
   work.endPosition = key->endPos;
   duration = (float)key->duration / 30.0f;
-  btlMainCurveSetPoses((void *)&gBtl->camera, (f32 *)&work.startPosition,
-               (f32 *)&work.endPosition, 1);
+  btlMainCurveSetPoses(&gBtl->camera.curve, (BtlCameraKeyFrame *)&work.startPosition,
+               (BtlCameraKeyFrame *)&work.endPosition, 1);
   FUN_002a3110(&gBtl->camera, duration);
 }
 
@@ -3186,8 +3177,8 @@ void func_002e8f40(BtlCamera* camera)
   btlCameraLookAtQuat(work.end, &key->endPos, &key->endAt, &gBtlAxisY);
   work.endPosition = key->endPos;
   duration = (float)key->duration / 30.0f;
-  btlMainCurveSetPoses((void *)&gBtl->camera, (f32 *)&work.startPosition,
-               (f32 *)&work.endPosition, 1);
+  btlMainCurveSetPoses(&gBtl->camera.curve, (BtlCameraKeyFrame *)&work.startPosition,
+               (BtlCameraKeyFrame *)&work.endPosition, 1);
   FUN_002a3110(&gBtl->camera, duration);
 }
 
@@ -3207,7 +3198,7 @@ void func_002e9060(void)
   btlCameraLookAtQuat(work.end, DAT_0069925c, DAT_00699268, &gBtlAxisY);
   work.endPosition = *(VoiceVector *)DAT_0069925c;
   duration = (float)DAT_00699240[0] / 30.0f;
-  btlMainCurveSetPoses(&gBtl->camera, (f32 *)&work.startPosition, (f32 *)&work.endPosition, 1);
+  btlMainCurveSetPoses(&gBtl->camera.curve, (BtlCameraKeyFrame *)&work.startPosition, (BtlCameraKeyFrame *)&work.endPosition, 1);
   FUN_002a3110(&gBtl->camera, duration);
 }
 
@@ -4329,11 +4320,10 @@ u32 func_002eb9e0(BtlAction* action)
 
 #pragma push
 #pragma opt_loop_invariants on
-#pragma opt_lifetimes on
-/* measured: func_002eba50 nd 21 -> 17 (15 -> 10 edits) with opt_propagation off + opt_pulloutconstants off. */
+/* measured: func_002eba50 13 -> 0 edits (281/281) with opt_propagation off + opt_pulloutconstants off (opt_propagation on folds current==NULL to action==NULL and permutes $s5/$s6/$s7; opt_propagation off alone is 57 edits / 285 insns). */
 #pragma opt_propagation off
 #pragma opt_pulloutconstants off
-// FUN_002eba50 NONMATCHING
+// FUN_002eba50
 void func_002eba50(BtlAction* action)
 {
     BtlPacket* packet;
@@ -4347,8 +4337,6 @@ void func_002eba50(BtlAction* action)
     s32 i;
     BtlUnit* first;
     BtlUnit* second;
-    // Floors round: 2 edits with `first = dead[0]; pair[0] = first; pair[1] = dead[1]; second = pair[1];` in the first arm (retail stores both pair words before the copy into second), the last arm's reads of `first` stay at 2 in every order (second = first before or after the stores, chain assignment, `second = pair[0]`, pair[0] first through first or dead[1]): the copy of dead[1] into first is propagated to $s0 whatever the order; the asymmetric `second = pair[1]` is not landed.
-    // Residual: 4 edits of 281 (was 10; 1,800 permuted declaration orders did not move it, building the pair from `first`/`second` did: the formation and the second unit now get retail's $s5/$s6). Left: retail stores pair[0]/pair[1] before the copy into `second` in the first arm, and in the last arm reads `first` ($s1) for the store and the copy where this compile reads the value register ($s0).
 
     gBtl->flags &= ~0x02000000;
     gBtl->flags |= 0x00080000;
@@ -4386,10 +4374,10 @@ void func_002eba50(BtlAction* action)
     }
     formation = func_002b8f90(0);
     if (action == NULL) {
-        first = dead[0];
-        second = dead[1];
-        pair[0] = first;
-        pair[1] = second;
+        pair[0] = dead[0];
+        pair[1] = dead[1];
+        first = pair[0];
+        second = pair[1];
         phase = 2;
         btlPacketRegister(FUN_002dd690(3, "E1A4_97.ADX"), BTLPACKET_TYPE_1);
     } else if (current->unit == dead[0]) {
@@ -4400,10 +4388,10 @@ void func_002eba50(BtlAction* action)
         phase = 3;
         btlPacketRegister(FUN_002dd690(3, "E1A4_98.ADX"), BTLPACKET_TYPE_1);
     } else if (current->unit == dead[1]) {
-        first = dead[1];
-        pair[0] = first;
+        pair[0] = dead[1];
         pair[1] = NULL;
-        second = first;
+        first = dead[1];
+        second = dead[1];
         phase = 4;
         btlPacketRegister(FUN_002dd690(3, "E1A4_99.ADX"), BTLPACKET_TYPE_1);
     }
@@ -6740,14 +6728,16 @@ void func_002f0ea0(BtlAction* action)
 /* measured: func_002f14a0 nd 31 -> 13 with opt_loop_invariants on. */
 #pragma push
 #pragma opt_loop_invariants on
-// FUN_002f14a0 NONMATCHING
+// FUN_002f14a0
+// count is copied into cleanupCount for the second loop. The copy is a move-use of count, so b210's
+// copy propagation keeps count in its own declared register (declared first: below both indices)
+// instead of renaming it to the lhu temp; that is what puts the indices in $s0 and count in $s1.
 u32 func_002f14a0(BtlAction* action)
 {
-    // Residual: retail keeps the loop index in $s0 and the slot count in $s1; this body gets them the other way round (nd 13, 120/120 insns). Declaration order, count type and init order do not move the pair. Measured with ra_whatif: b210 numbers a loop-carried local at its declaration (the index, v33) and a single-definition local at its definition (count, v40), so count is always pushed after, coloured before, the index; the pair swaps only if count were numbered between the parameter and the index (`--moves --want "33=s0,40=s1"`: v40 -> 32.5..33.5) or the index above v40. Block-scoped index declarations, a second definition of count (`count = 0; ...count = count;`) and count declared first all leave 14 edits: count's web is split by the second definition and block locals are numbered with the function-scope ones.
-    // Floors round: `s32 count = gBtl->bossSlots[3].count;` as an initializer (before or after the indices, with `actionIndex = 0` initialised too) is 14 as well; the opt_* sweep adds nothing beyond opt_loop_invariants on.
+    s32 count;
     u16 actionIndex;
     u16 cleanupIndex;
-    s32 count;
+    s32 cleanupCount;
     BtlAction* current;
     BtlAction* cleanupAction;
     BtlPacket* packet;
@@ -6772,7 +6762,8 @@ u32 func_002f14a0(BtlAction* action)
     if (btlPacketFindFirstByActionUID(action->uid, BTL_UIDMAX) == NULL)
     {
         gBtl->flags &= ~0x80000;
-        for (cleanupIndex = 0; cleanupIndex < count; cleanupIndex++)
+        cleanupCount = count;
+        for (cleanupIndex = 0; cleanupIndex < cleanupCount; cleanupIndex++)
         {
             cleanupAction = (BtlAction*)gBtl->bossSlots[cleanupIndex].object;
             FUN_002d7890(cleanupAction, 0);
@@ -8945,8 +8936,8 @@ u32 func_002f6330(BtlCamera *camera)
                  &sBtlVoiceElizabethCamAimB, &gBtlAxisY);
     work.first.pos = sBtlVoiceElizabethCamB;
   }
-  btlMainCurveSetPoses(camera, (f32 *)&work.first.pos,
-                (f32 *)&work.second.pos, 1);
+  btlMainCurveSetPoses(&camera->curve, &work.first,
+                &work.second, 1);
   FUN_002a3110(camera, 5.0f);
   btlCameraSetupActionGeometry(camera->action, NULL, NULL,
                 0.0f, 8);
@@ -9018,8 +9009,8 @@ u32 func_002f6510(BtlCamera *camera)
   }
 
   if (result) {
-    btlMainCurveSetPoses(&gBtl->camera,
-                 &work.first.pos.x, &work.second.pos.x, 1);
+    btlMainCurveSetPoses(&gBtl->camera.curve,
+                 &work.first, &work.second, 1);
     FUN_002a3110(&gBtl->camera, distance);
     if (special) {
       btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 0x40);

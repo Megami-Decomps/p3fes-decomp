@@ -4596,20 +4596,14 @@ u32 func_00319970(Model* mdl)
  * dictionary, per-slot track animations, clump, material animation chunks) and, once every one has arrived,
  * copies the cloned animation entries of each slot. Returns 1 when all are ready.
  * measured: opt_loop_invariants on hoists the per-slot animation table address and clone-slot cursor out of
- * the copy loops (first draft: 309 -> 189 edit instructions); opt_propagation off keeps the clone-slot array in its
- * own local (7 -> 4 edit instructions with it). The declaration order fixes the saved registers: the track
- * request counter, the material cursor and the outer slot index share one register. */
+ * the copy loops (without it: 155 edit instructions, matching func_00319970). The declaration order fixes the
+ * saved registers: the track request counter, the material cursor and the outer slot index share one register. */
 #pragma push
 #pragma opt_loop_invariants on
-#pragma opt_propagation off
-// FUN_0031AAD0 NONMATCHING
-#ifdef NON_MATCHING
+// FUN_0031AAD0
 u32 func_0031aad0(Model* mdl)
 {
-    // Residual: nd 4; in the track and blend track copies retail scales the narrowed index before it loads the entries pointer (sll, lw, addu), ours loads first (lw, sll, addu). Source forms tried: inline (s16) casts, nested ifs, entry pointers, pointer arithmetic, s64 locals,
-    // the mdlTrackAt accessor that closes func_00319970 (condition only: 4; every use: 30). Under opt_loop_invariants a tie between a loaded base and a one-shift index evaluates the base first (measured in a reduced copy of this case).
-    s32 map;
-    s16* slots;
+    s16 map;
     u32 i;
     s32 allReady;
     MdlAnimResourceSet* resources;
@@ -4621,7 +4615,6 @@ u32 func_0031aad0(Model* mdl)
     s32 textureReady;
     void* data;
     u32 ready;
-    s16 narrowed;
     MdlStreamMaterial* material;
     RwTexDictionary* dictionary;
     MdlAnimEntryTable* table;
@@ -4723,30 +4716,25 @@ u32 func_0031aad0(Model* mdl)
         for (i = 0; i < 4; i++) {
             if (stream->cloneSlots[i] != NULL) {
                 for (j = 0; j < stream->capacities[i]; j++) {
-                    slots = stream->cloneSlots[i];
-                    map = slots[j];
-                    if (map != -1) {
+                    if (stream->cloneSlots[i][j] != -1) {
+                        map = stream->cloneSlots[i][j];
                         table = mdl->animSlots[i].anim.table;
                         if (table->entries[(u16)map].rtAnim != NULL) {
                             table->entries[(u16)j].rtAnim = table->entries[(u16)map].rtAnim;
                         }
                         table->entries[(u16)j].flags |= 1;
                         if (i == 0) {
-                            tracks = mdl->trackTable;
-                            if (tracks != NULL) {
-                                narrowed = map;
-                                if (narrowed < tracks->count && tracks->entries[narrowed].track != NULL) {
-                                    tracks->entries[(u16)j].track = tracks->entries[(u16)map].track;
-                                    tracks->entries[(u16)j].flags |= 1;
-                                }
+                            if (mdl->trackTable != NULL && map < mdl->trackTable->count &&
+                                mdl->trackTable->entries[map].track != NULL) {
+                                tracks = mdl->trackTable;
+                                tracks->entries[(u16)j].track = tracks->entries[(u16)map].track;
+                                tracks->entries[(u16)j].flags |= 1;
                             }
-                            blendTrack = mdl->trackAnim.blendTrack;
-                            if (blendTrack != NULL) {
-                                narrowed = map;
-                                if (narrowed < blendTrack->count && blendTrack->entries[narrowed].track != NULL) {
-                                    blendTrack->entries[(u16)j].track = blendTrack->entries[(u16)map].track;
-                                    blendTrack->entries[(u16)j].flags |= 1;
-                                }
+                            if (mdl->trackAnim.blendTrack != NULL && map < mdl->trackAnim.blendTrack->count &&
+                                mdl->trackAnim.blendTrack->entries[map].track != NULL) {
+                                blendTrack = mdl->trackAnim.blendTrack;
+                                blendTrack->entries[(u16)j].track = blendTrack->entries[(u16)map].track;
+                                blendTrack->entries[(u16)j].flags |= 1;
                             }
                             resources = mdl->animSlots[i].anim.resources;
                             if (resources != NULL) {
@@ -4766,10 +4754,6 @@ u32 func_0031aad0(Model* mdl)
     }
     return allReady;
 }
-#else
-u32 func_0031aad0(Model* mdl);
-INCLUDE_ASM("Graphics/Model/mdlManager", func_0031aad0);
-#endif
 #pragma pop
 
 

@@ -619,16 +619,16 @@ void FUN_00124e60(CampVec2 position, f32 alpha, void* personaData, s32 fade)
 
     level = persona->level;
     if (level >= 10) {
-        func_001159f0(parent, (void*)FUN_001120a0(2),
+        func_001159f0(parent, FUN_001120a0(2),
                                  level / 10 + 0xb,
                                  position.x + 67.0f,
                                  position.y + 127.0f, fade, alpha);
-        func_001159f0(parent, (void*)FUN_001120a0(2),
+        func_001159f0(parent, FUN_001120a0(2),
                                  persona->level % 10 + 0xb,
                                  position.x + 82.0f,
                                  position.y + 127.0f, fade, alpha);
     } else {
-        func_001159f0(parent, (void*)FUN_001120a0(2),
+        func_001159f0(parent, FUN_001120a0(2),
                                  level % 10 + 0xb,
                                  position.x + 75.0f,
                                  position.y + 127.0f, fade, alpha);

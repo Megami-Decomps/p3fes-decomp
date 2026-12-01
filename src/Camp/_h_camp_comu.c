@@ -144,7 +144,7 @@ void* FUN_00134a10(KwlnTask* task)
             s32 index;
             ready = 1;
             for (index = 0; index < 0x0b; index++) {
-                if (!H_Maestro_00111f30((s16*)work->sprites[index])) {
+                if (!H_Maestro_00111f30(work->sprites[index])) {
                     ready = 0;
                 }
             }
@@ -542,7 +542,7 @@ void* h_campComuUpdateDrawTask(KwlnTask* task)
 
         if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) {
             sdkSndStartStream(0, 0, 0, 2);
-            return (void*)-1;
+            return KWLNTASK_STOP;
         }
         if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_CROSS) != 0) {
             if (work->linkIds[work->firstVisible + work->selected] != -1) {
@@ -3918,54 +3918,54 @@ void FUN_00141660(CampEquipmentPanelWork* work)
   pair.y = 12.0f;
   pairE8 = pair;
   pairE8.x += 50.0f;
-  func_0018bc10((void*)work->drawBuffer, 0, 2, 1, pairE8, pair, 0, 0, 100.0f, 6, 13);
+  func_0018bc10(work->drawBuffer, 0, 2, 1, pairE8, pair, 0, 0, 100.0f, 6, 13);
 
   pair.x = 219.0f;
   pair.y = 27.0f;
   pair68 = pair;
   pair68.x += 50.0f;
-  func_0018bc10((void*)(work->drawBuffer + 0x44), 0, 2, 1, pair68, pair, 0, 0, 100.0f, 6, 13);
+  func_0018bc10((work->drawBuffer + 0x44), 0, 2, 1, pair68, pair, 0, 0, 100.0f, 6, 13);
   pair.x = 318.0f;
   pair.y = 27.0f;
   pair70 = pair;
   pair70.x += 50.0f;
-  func_0018bc10((void*)(work->drawBuffer + 0xcc), 0, 2, 1, pair70, pair, 0, 0, 100.0f, 6, 13);
+  func_0018bc10((work->drawBuffer + 0xcc), 0, 2, 1, pair70, pair, 0, 0, 100.0f, 6, 13);
 
   pair.x = 341.0f;
   pair.y = 27.0f;
   pair78 = pair;
   pair78.x += 50.0f;
-  func_0018bc10((void*)(work->drawBuffer + 0x110), 0, 2, 1, pair78, pair, 0, 0, 100.0f, 6, 13);
+  func_0018bc10((work->drawBuffer + 0x110), 0, 2, 1, pair78, pair, 0, 0, 100.0f, 6, 13);
 
   pair.x = 484.0f;
   pair.y = 27.0f;
   pair80 = pair;
   pair80.x += 50.0f;
-  func_0018bc10((void*)(work->drawBuffer + 0x154), 0, 2, 1, pair80, pair, 0, 0, 100.0f, 6, 13);
+  func_0018bc10((work->drawBuffer + 0x154), 0, 2, 1, pair80, pair, 0, 0, 100.0f, 6, 13);
 
   pair.x = 507.0f;
   pair.y = 27.0f;
   pair88 = pair;
   pair88.x += 50.0f;
-  func_0018bc10((void*)(work->drawBuffer + 0x198), 0, 2, 1, pair88, pair, 0, 0, 100.0f, 6, 13);
+  func_0018bc10((work->drawBuffer + 0x198), 0, 2, 1, pair88, pair, 0, 0, 100.0f, 6, 13);
 
   pair.x = 227.0f;
   pair.y = 61.0f;
   pair90 = pair;
   pair90.x -= 50.0f;
-  func_0018bc10((void*)(work->drawBuffer + 0x1dc), 0, 2, 1, pair90, pair, 0, 0, 100.0f, 8, 13);
+  func_0018bc10((work->drawBuffer + 0x1dc), 0, 2, 1, pair90, pair, 0, 0, 100.0f, 8, 13);
 
   pair.x = 247.0f;
   pair.y = 219.0f;
   pair98 = pair;
   pair98.x -= 50.0f;
-  func_0018bc10((void*)(work->drawBuffer + 0x220), 0, 2, 1, pair98, pair, 0, 0, 100.0f, 8, 13);
+  func_0018bc10((work->drawBuffer + 0x220), 0, 2, 1, pair98, pair, 0, 0, 100.0f, 8, 13);
 
   pair.x = 558.0f;
   pair.y = 67.0f;
   pairA0 = pair;
   pairA0.x -= 50.0f;
-  func_0018bc10((void*)(work->drawBuffer + 0x7f8), 0, 2, 1, pairA0, pair, 0, 0, 100.0f, 8, 13);
+  func_0018bc10((work->drawBuffer + 0x7f8), 0, 2, 1, pairA0, pair, 0, 0, 100.0f, 8, 13);
 
   for (row = 0; row < 4; row = row + 1) {
     if (row < work->visibleCount) {
@@ -3976,35 +3976,35 @@ void FUN_00141660(CampEquipmentPanelWork* work)
       pairA8 = pair;
       pairA8.x -= 50.0f;
       index = row * 10;
-      func_0018bc10((void*)(work->drawBuffer + (index + 0x1e) * 0x44), 0, 2, 1, pairA8,
+      func_0018bc10((work->drawBuffer + (index + 0x1e) * 0x44), 0, 2, 1, pairA8,
                     pair, 0, 0, 100.0f, 6, 13);
 
       pair.x = 65.0f;
       pair.y = slotX + 31.0f;
       pairB0 = pair;
       pairB0.x -= 50.0f;
-      func_0018bc10((void*)(work->drawBuffer + (index + 0x1f) * 0x44), 0, 2, 1, pairB0,
+      func_0018bc10((work->drawBuffer + (index + 0x1f) * 0x44), 0, 2, 1, pairB0,
                     pair, 0, 0, 100.0f, 6, 13);
 
       pair.x = 65.0f;
       pair.y = slotX + 45.0f;
       pairB8 = pair;
       pairB8.x -= 50.0f;
-      func_0018bc10((void*)(work->drawBuffer + (index + 0x20) * 0x44), 0, 2, 1, pairB8,
+      func_0018bc10((work->drawBuffer + (index + 0x20) * 0x44), 0, 2, 1, pairB8,
                     pair, 0, 0, 100.0f, 6, 13);
 
       pair.x = 65.0f;
       pair.y = slotX + 64.0f;
       pairC0 = pair;
       pairC0.x -= 50.0f;
-      func_0018bc10((void*)(work->drawBuffer + (index + 0x21) * 0x44), 0, 2, 1, pairC0,
+      func_0018bc10((work->drawBuffer + (index + 0x21) * 0x44), 0, 2, 1, pairC0,
                     pair, 0, 0, 100.0f, 6, 13);
 
       pair.x = 14.0f;
       pair.y = slotX + 2.0f;
       pairC8 = pair;
       pairC8.x -= 50.0f;
-      func_0018bc10((void*)(work->drawBuffer + (index + 0x22) * 0x44), 0, 2, 1, pairC8,
+      func_0018bc10((work->drawBuffer + (index + 0x22) * 0x44), 0, 2, 1, pairC8,
                     pair, 0, 0, 100.0f, 3, 10);
       campEquipmentDrawItems(work)[row * 10 + 0x23].active = 0;
       campEquipmentDrawItems(work)[row * 10 + 0x24].active = 0;
@@ -4024,14 +4024,14 @@ void FUN_00141660(CampEquipmentPanelWork* work)
   pair.y = (f32)0x19f;
   pairD0 = pair;
   pairD0.x -= 50.0f;
-  func_0018bc10((void*)(work->drawBuffer + 0x1298), 0, 2, 1, pairD0, pair, 0, 0, 100.0f, 8, 13);
+  func_0018bc10((work->drawBuffer + 0x1298), 0, 2, 1, pairD0, pair, 0, 0, 100.0f, 8, 13);
   ((CampMenuDrawItem*)work->drawBuffer)[71].active = 0;
 
   pair.x = 239.0f;
   pair.y = (f32)0x19f;
   pairD8 = pair;
   pairD8.x -= 50.0f;
-  func_0018bc10((void*)(work->drawBuffer + 0x1364), 0, 2, 1, pairD8, pair, 0, 0, 100.0f, 8, 13);
+  func_0018bc10((work->drawBuffer + 0x1364), 0, 2, 1, pairD8, pair, 0, 0, 100.0f, 8, 13);
 }
 
 
@@ -6560,32 +6560,32 @@ void h_campDrawSocialEntry(CampMenuDrawItem* item, s32 type, CampEquipmentPanelW
 
     switch (type) {
     case 0:
-        func_001159f0(parent, (void*)gCampScreenSprites[0], 0x2d,
+        func_001159f0(parent, gCampScreenSprites[0], 0x2d,
                         item->x, item->y,
                         (u8)item->alpha, item->scale);
         break;
     case 1:
-        func_001159f0(parent, (void*)gCampScreenSprites[0], 0x21,
+        func_001159f0(parent, gCampScreenSprites[0], 0x21,
                         item->x, item->y,
                         (u8)item->alpha, item->scale);
         break;
     case 2:
-        func_001159f0(parent, (void*)gCampScreenSprites[0], 0x24,
+        func_001159f0(parent, gCampScreenSprites[0], 0x24,
                         item->x, item->y,
                         (u8)item->alpha, item->scale);
         break;
     case 3:
-        func_001159f0(parent, (void*)gCampScreenSprites[0], 0x22,
+        func_001159f0(parent, gCampScreenSprites[0], 0x22,
                         item->x, item->y,
                         (u8)item->alpha, item->scale);
         break;
     case 4:
-        func_001159f0(parent, (void*)gCampScreenSprites[0], 0x24,
+        func_001159f0(parent, gCampScreenSprites[0], 0x24,
                         item->x, item->y,
                         (u8)item->alpha, item->scale);
         break;
     case 5:
-        func_001159f0(parent, (void*)gCampScreenSprites[0], 0x29,
+        func_001159f0(parent, gCampScreenSprites[0], 0x29,
                         item->x, item->y,
                         (u8)item->alpha, item->scale);
         break;
@@ -6593,7 +6593,7 @@ void h_campDrawSocialEntry(CampMenuDrawItem* item, s32 type, CampEquipmentPanelW
     case 11:
     case 12:
     case 13:
-        func_001159f0(parent, (void*)gCampScreenSprites[1], 6,
+        func_001159f0(parent, gCampScreenSprites[1], 6,
                         item->x, item->y,
                         (u8)item->alpha, item->scale);
         break;
@@ -6606,19 +6606,19 @@ void h_campDrawSocialEntry(CampMenuDrawItem* item, s32 type, CampEquipmentPanelW
     case 0x15:
         break;
     case 0x1e:
-        func_001159f0(parent, (void*)gCampScreenSprites[2], 8,
+        func_001159f0(parent, gCampScreenSprites[2], 8,
                         item->x, item->y,
                         (u8)item->alpha, item->scale);
-        func_001159f0(parent, (void*)gCampScreenSprites[2], 4,
+        func_001159f0(parent, gCampScreenSprites[2], 4,
                         item->x + 16.0f,
                         item->y,
                         (u8)item->alpha, item->scale);
         break;
     case 0x1f:
-        func_001159f0(parent, (void*)gCampScreenSprites[0x55], 3,
+        func_001159f0(parent, gCampScreenSprites[0x55], 3,
                         item->x, item->y,
                         (u8)item->alpha, item->scale);
-        func_001159f0(parent, (void*)gCampScreenSprites[0x55], 5,
+        func_001159f0(parent, gCampScreenSprites[0x55], 5,
                         (item->x - 561.0f) + 459.0f,
                         item->y,
                         (u8)item->alpha, item->scale);
@@ -6979,7 +6979,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             }
         }
         if (complete) {
-            return (void*)-1;
+            return KWLNTASK_STOP;
         }
         break;
     case CAMP_ITEM_OPEN_TARGETS:
@@ -7031,7 +7031,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                         func_00170860(1, portalItem, (s16)(partyId - 1));
                         datSetFlag(0x1417, 1);
                         sdkSndStartStream(0, 0, 0, 1);
-                        return (void*)-1;
+                        return KWLNTASK_STOP;
                     }
                     sdkSndStartStream(0, 0, 0, 8);
                 } else if (work->effectKind == 0) {
@@ -7550,7 +7550,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             }
         }
         if (complete) {
-            return (void*)-1;
+            return KWLNTASK_STOP;
         }
         break;
     case CAMP_ITEM_OPEN_EQUIPMENT_FROM_SOCIAL:
@@ -7721,7 +7721,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             }
         }
         if (complete) {
-            return (void*)-1;
+            return KWLNTASK_STOP;
         }
         break;
     case CAMP_ITEM_OPEN_SOCIAL:

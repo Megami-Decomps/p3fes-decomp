@@ -6928,25 +6928,29 @@ u32 FUN_0036e260(KwlnTask* task)
 }
 
 
-/* measured: 99 -> 11 edits with opt_common_subs off + opt_loop_invariants on (the poll pointer, key and entry locals and the !resId test do the rest). */
+/* measured: FUN_0036e2f0 85 -> 2 edits (228/230 exact; drops opt_common_subs off, opt_loop_invariants on, and invented entry/slot locals) with opt_dead_code off. */
 #pragma push
-#pragma opt_common_subs off
-#pragma opt_loop_invariants on
+#pragma opt_dead_code off
 // FUN_0036E2F0 NONMATCHING
 u32 FUN_0036e2f0(KwlnTask* task)
 {
-    // Floors round: `entry = poll->entry + i`, assigning `entry` after `key`, `!value` and the direct `poll->entry[i].value` / `.kind` reads (kind through a late `entry`) stay at 11 / 18; `entry` before `key` is 24.
-    // Residual: 11 edits of 231 instructions. Retail keeps the entry address as the poll base plus i * 12 (`addu $v1, $v0, $s0`, fields at displacements 0x8/0xC) and reuses it for the kind in the else arm; ours materialises `entry` with `addiu $v1, $v0, 8`, and the case-3 slot address adds its operands in the other order (`addu $v0, $s0, $v0`). Reading `poll->entry[i].value` and `.kind` directly (no `entry`) gives 18 edits: the sum `poll + i * 12` is formed twice, retail holds it once in $v1 across the branch with the displacements 0x8/0xC folded; `entry->value` for both reads 12. With `opt_common_subs` on (the file pragma applies; a pragma inside a --candidate does not) the direct-subscript form does share the index-first sum in $v1 like retail, but it also shares `&poll->node[i]` (`addiu $s0, $v0, 0x2C`) and takes a sixth saved register (0x70 frame; 86 edits, 63 after a declaration-order search), so retail's sharing is not plain CSE of the subscripts.
+    // Residual: 2 edit instructions (228/230 exact; was 11 under opt_common_subs off + invented entry/slot locals). With
+    // direct poll->entry[i] and poll->node[i] accesses and opt_dead_code off, cases 0, 2, 3, 4 and 5 match retail 100%
+    // (including case 2's shared index-first poll + i*12 in $v1 with 0xC/0x8 offsets and case 3's shared addiu $s4,$v0,0x2C
+    // with index-first addu), and case 1 keeps retail's 5-saved-reg -0x60 frame without CSE'ing &poll->node[i] because
+    // evtInitNode(node, 1, work)'s dead `case 0x30:` stays as an unreachable block entering the merge before poll->node[i] = node.
+    // The 2 remaining diffs are the operand order of case 1's two `poll->node[i]` adds (`addu $v0, $v0, $s0` vs retail's
+    // base-first `addu $v0, $s0, $v0` at 0x36e390 and 0x36e408): the same unreachable block makes case 1's loop irreducible
+    // (`LoopDepth = 0`), preventing IRO_MoveInvariantsInAddressExpr from flipping them to base-first; with opt_dead_code on +
+    // opt_loop_invariants on, LoopDepth = 1 flips 0x36e390 to base-first but IRO_CommonSubs then CSEs &poll->node[i] (-0x70, 85 edits).
     EvtEventWork* work;
     EvtPollState* poll;
-    EvtPollEntry* entry;
     u32 value;
     s32 i;
     u16 key;
     EvtNode* node;
     Resrc* res;
     RwRGBA* color;
-    EvtNode** slot;
     u16 resId;
 
     work = task->workData;
@@ -6979,13 +6983,12 @@ u32 FUN_0036e2f0(KwlnTask* task)
         i = poll->index;
         if (i < poll->count) {
             key = ((i + 0x384) & 0x3ff) | 0xc00;
-            entry = &poll->entry[i];
-            value = entry->value;
+            value = poll->entry[i].value;
             if (value == 0) {
                 evtNodeSetResource(poll->node[i], key, NULL);
                 poll->index++;
             } else {
-                poll->handle = mdlCreateAndResolvePath(entry->kind, value, 0);
+                poll->handle = mdlCreateAndResolvePath(poll->entry[i].kind, value, 0);
                 poll->flag = 3;
             }
         } else {
@@ -7002,10 +7005,9 @@ u32 FUN_0036e2f0(KwlnTask* task)
             FUN_003b9550(resId, 1);
             res = MT_Scene_GetRes(resId);
             FUN_0038d910((ResrcModelNpc*)res);
-            slot = &poll->node[i];
-            evtNodeSetResource(*slot, resId, res);
+            evtNodeSetResource(poll->node[i], resId, res);
             color = mdlGetColor(((ResrcModelNpc*)res)->mdl);
-            (*slot)->color = *color;
+            poll->node[i]->color = *color;
             poll->index++;
             poll->flag = 2;
         }
@@ -7019,6 +7021,7 @@ u32 FUN_0036e2f0(KwlnTask* task)
     }
     return 0;
 }
+#pragma opt_dead_code reset
 #pragma pop
 
 

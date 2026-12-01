@@ -33,7 +33,7 @@ typedef struct EffTrackInstance {
     f32 scale;
     EffTrackRecord record;
     EffTrackRibbons *ribbons;
-    u32 particle;
+    void *particle;
     u8 *path;
     u16 active;
     u8 pad36[2];

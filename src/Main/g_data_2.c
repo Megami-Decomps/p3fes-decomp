@@ -1659,13 +1659,13 @@ s16* FUN_0017c670(s32 index)
 }
 
 // FUN_0017c6c0
-void dat0017c6c0(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 effect, s16 slot)
+void dat0017c6c0(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 effect, s32 slot)
 {
     FUN_00403130(x, y, depth, color, style, effect, slot);
 }
 
 // FUN_0017c6e0
-void dat0017c6e0(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 effect, s16 slot)
+void dat0017c6e0(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 effect, s32 slot)
 {
     FUN_00403220(x, y, depth, color, style, effect, slot);
 }

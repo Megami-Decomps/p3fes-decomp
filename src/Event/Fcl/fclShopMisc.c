@@ -8463,16 +8463,16 @@ int FUN_00401600(FclShopTitleWork* work, KwlnTask* maestro, s32 phase)
   switch (phase) {
   case 1:
   case 3:
-    H_Maestro_00111c50((KwlnTask *)maestro);
+    H_Maestro_00111c50(maestro);
     H_Maestro_RequestDraw(maestro);
     break;
   case 0x24:
     H_Maestro_SetAlphaMult(maestro,0.0f);
-    H_Maestro_00111c50((KwlnTask *)maestro);
+    H_Maestro_00111c50(maestro);
     break;
   case 2:
   case 0x23:
-    H_Maestro_00111c50((KwlnTask *)maestro);
+    H_Maestro_00111c50(maestro);
     break;
   }
   return phase;
@@ -8990,14 +8990,11 @@ static inline void fclShopFormatSlotName(char *text, s32 kind, const FclShopSlot
     }
 }
 
-/* measured: 00402800 nd 25 -> 0; load the category before the item ID.
- * Retail callers sign-extend the slot before the call (00403184-00403188,
- * 00403264-00403268). The old-style definition receives that promoted value. */
+/* measured: 00402800 nd 25 -> 0; load the category before the item ID. */
 #pragma push
 #pragma opt_propagation off
 // FUN_00402800
-void FUN_00402800(slot)
-s16 slot;
+void FUN_00402800(s16 slot)
 {
     s32 window = FUN_003c7d60(8);
     FclShopRequirement *requirement = FUN_00403860(slot);
@@ -9100,24 +9097,24 @@ s16 FUN_004030f0(u16 slot)
     return FUN_004037c0(slotId);
 }
 
-/* measured: FUN_00405F70 only expands this wrapper (and the slot query it calls, below) with the pragma on: 14 edits, a plain call is 18+. */
+/* measured: FUN_00405F70 only expands this wrapper (and the slot query it calls, below) with the pragma on: 0 edits, a plain call is 18+. */
 #pragma push
 #pragma auto_inline on
 // FUN_00403130
-void FUN_00403130(s32 x, s32 y, s32 depth, s32 color, s32 unk0, s32 unk1, s16 slot)
+void FUN_00403130(s32 x, s32 y, s32 depth, s32 color, s32 unk0, s32 unk1, s32 slot)
 {
     datSetFlag(0x1424, 1);
     FUN_00402800(slot);
     datSetFlag(0x1424, 0);
-    FUN_003c7e20(x, y, depth, color, unk0, unk1, 6, FUN_00403760((long)slot));
+    FUN_003c7e20(x, y, depth, color, unk0, unk1, 6, FUN_00403760(slot));
 }
 #pragma pop
 
 // FUN_00403220
-void FUN_00403220(s32 x, s32 y, s32 depth, s32 color, s32 unk0, s32 unk1, s16 slot)
+void FUN_00403220(s32 x, s32 y, s32 depth, s32 color, s32 unk0, s32 unk1, s32 slot)
 {
     FUN_00402800(slot);
-    FUN_003c7e20(x, y, depth, color, unk0, unk1, 6, FUN_00403780((long)slot));
+    FUN_003c7e20(x, y, depth, color, unk0, unk1, 6, FUN_00403780(slot));
 }
 
 // FUN_004032F0
@@ -9254,7 +9251,7 @@ s16 FUN_00403740(s16 slot)
     return fclShopSlotSortKey(slot);
 }
 
-/* measured: FUN_00405F70 expands the query inside FUN_00403130's body (14 edits; left as a call, 17); read into a local first the expansion is a statement placed before the call's arguments, as retail has it (nd 48 -> 14, the standalone bytes unchanged). */
+/* measured: FUN_00405F70 expands the query inside FUN_00403130's body (0 edits; left as a call, 17); read into a local first the expansion is a statement placed before the call's arguments, as retail has it (nd 48 -> 0, the standalone bytes unchanged). */
 #pragma push
 #pragma auto_inline on
 // FUN_00403760
@@ -10106,10 +10103,9 @@ static inline s32 fclShopWindowState(FclShopAvailability *avail)
     return 0;
 }
 
-// FUN_00405F70 NONMATCHING
+// FUN_00405F70
 void FUN_00405f70(s32 x, s32 y, s32 alpha, FclAnimationNode *node, FclShopListOwner *owner, FclShopListLink *link, s32 selected)
 {
-    // Residual: 4 edits (was 14); the slot query nested in FUN_00403130's last argument now comes before the argument setup as in retail (FUN_00403760 reads it into a local). Left: retail loads the table pointer before reloading the slot (ours after the sign extension) and adds the scaled slot first; every form that moves the base load (pointer local, `&table[slot]`, `table + slot`) also changes FUN_00403760's own bytes.
     s32 *phase = node->value_storage;
     u32 iconColors[8] = { 0xb3defb00, 0xb3defb00, 0x6d6d6d00, 0x6d6d6d00, 0x004fa000, 0x004fa000, 0x2a2a2a00, 0x2a2a2a00 };
     u32 numberColors[8] = { 0xb3defb00, 0x2e375b00, 0x76767600, 0x76767600, 0x004fa000, 0x004fa000, 0x2a2a2a00, 0x2a2a2a00 };
@@ -10549,7 +10545,7 @@ void FUN_004072d0(NmContext *owner, s32 row, s32 side)
 
   case 0xf:
     if (side == 0) {
-      FUN_003e0c20((void *)FUN_003c5460(FUN_003e0940()), 2, 0);
+      FUN_003e0c20(FUN_003c5460(FUN_003e0940()), 2, 0);
       FCL_SHOP_MISC_BUILD(result, 8, 0, 16, out6);
       FCL_SHOP_MISC_BUILD(result, 4, 5, 8, out7);
       FCL_SHOP_MISC_BUILD(result, 5, 5, 10, out8);
@@ -10557,7 +10553,7 @@ void FUN_004072d0(NmContext *owner, s32 row, s32 side)
       FCL_SHOP_MISC_BUILD(result, 7, 0, 14, out10);
       FCL_SHOP_MISC_BUILD(result, 3, 10, 6, out11);
     } else if (side == 1) {
-      FUN_003e0c20((void *)FUN_003c5460(FUN_003e0940()), 2, 2);
+      FUN_003e0c20(FUN_003c5460(FUN_003e0940()), 2, 2);
       FCL_SHOP_MISC_BUILD(result, 8, 0, 17, out12);
       FCL_SHOP_MISC_BUILD(result, 4, 0, 9, out13);
       FCL_SHOP_MISC_BUILD(result, 5, 0, 11, out14);
@@ -12093,9 +12089,9 @@ void FUN_0040d610(int x,int y,float depth,int width,int height,u32 color,s32 tex
 // FUN_0040D640 NONMATCHING
 void FUN_0040d640(int x, int y, float depth, int width, int height, u32 color, s32 mode, s32 texture)
 {
-    // Residual: nd 2 / 2 edits (413 insns; only the frame size word and its mirror in the epilogue): the frame is 0x1b0 here against retail's 0x1f0. Retail has an extra 0x40-byte slot above the four vertices it
-    // fills and passes with count 4; no retail caller or sibling uses a fifth vertex (FUN_0040dcc0 fills three), so the slot is not modelled (an unused fifth array element
-    // would be a frame-padding local).
+    // Residual: nd 2 / 2 edits (413 insns; only addiu $sp,-0x1F0/+0x1F0 vs -0x1B0/+0x1B0). Retail has an untouched 0x40-byte slot at 0x1B0..0x1EF($sp) above vertices[0..3] (0xB0..0x1AF);
+    // b210 strips every unused 0x40-byte local (RwIm2DVertex extra, RwMatrix m, u8 buf[0x40] all stay -0x1B0), so only RwIm2DVertex vertices[5] reaches 0 edits (413/413).
+    // Second retail function with the identical 0x40 gap above a 4-vertex tristrip: btlMainDrawColorOverlay (0x0029e4b0, src/Battle/btlMain.c:1665, MATCH with RwSky2DVertex vertices[5], frame 0x160, vertices at 0x20, untouched 0x120..0x15F). Left NONMATCHING pending reviewer ruling under Megami 0.1.
     RwIm2DVertex vertices[4];
     u32 red;
     u32 green;
@@ -12228,7 +12224,7 @@ void FUN_0040dcc0(s32 x, s32 y, f32 depth, s32 firstRadius, s32 secondRadius, s3
         (*setState)(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEGOURAUD);
         (*setState)(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
         (*setState)(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-        (*setState)(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+        (*setState)(rwRENDERSTATEFOGENABLE, FALSE);
         (*setState)(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
         (*setState)(rwRENDERSTATETEXTURERASTER, NULL);
     }

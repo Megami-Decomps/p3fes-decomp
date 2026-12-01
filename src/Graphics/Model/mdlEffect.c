@@ -161,22 +161,22 @@ void *mdlEffectUpdate2dTask(KwlnTask *task);
 void *mdlEffectUpdateBustupTask(KwlnTask *task);
 void *mdlEffectUpdateFadeTask(KwlnTask *task);
 void FUN_00321f10(u32 param_1);
-u32 FUN_00322530(const void *param_1);
-u32 FUN_003225d0(int *param_1);
-void FUN_00322660(int param_1);
+MdlEffectTrackInstance *FUN_00322530(const void *param_1);
+MdlEffectTrackInstance *FUN_003225d0(MdlEffectTrackInstance *param_1);
+void FUN_00322660(MdlEffectTrackInstance *param_1);
 struct MdlEffectTrackInstance;
 void FUN_003226b0(struct MdlEffectTrackInstance* instance, s32 entryIndex);
 struct MdlEffectTrackResource;
 struct MdlEffectTrackResource* FUN_00322880(const u8* source);
-void FUN_00322a20(int param_1);
+void FUN_00322a20(void *param_1);
 void mdlEffectAdvanceTrackQuad(MdlEffectTrackInstance *player, MdlEffectTrack *track, MdlEffectTrackOutput *output);
-void mdlEffectEvalSubPose(int instance, MdlEffectTrackOutput *output);
-void mdlEffectWrapTrackFrames(int param_1,u32 param_2);
-RwTexture *FUN_00322da0(int *param_1,int param_2);
-u32 FUN_00322dc0(u32 *param_1);
-void FUN_00322f20(int param_1);
-u32 FUN_00322fb0(u32 param_1);
-void FUN_00322fd0(int param_1,u32 param_2,struct MdlEffectFrameResult *param_3);
+void mdlEffectEvalSubPose(MdlEffectTrackInstance *instance, MdlEffectTrackOutput *output);
+void mdlEffectWrapTrackFrames(MdlEffectTrackInstance *param_1,u32 param_2);
+RwTexture *FUN_00322da0(MdlEffectTrackInstance *param_1,int param_2);
+struct MdlEffectFrameAnim *FUN_00322dc0(u32 *param_1);
+void FUN_00322f20(struct MdlEffectFrameAnim *param_1);
+struct MdlEffectFrameAnim *FUN_00322fb0(struct MdlEffectFrameAnim *param_1);
+void FUN_00322fd0(struct MdlEffectFrameAnim *param_1,u32 param_2,struct MdlEffectFrameResult *param_3);
 typedef struct MdlEffectSingleClone {
     u16 id; /* +0x00 */
     u8 pad02[2];
@@ -219,8 +219,8 @@ void mdlEffectSetGeometryTexture(EffMultipartBlock *block, RwTexture *texture);
 void FUN_00324470(float scale,EffMultipartBlock *block,u32 *translation,const f32 *basis);
 void FUN_003244c0(EffMultipartBlock *block, RwV3d *translation, void *basis, RwV3d *scale);
 void mdlEffectUploadGeometryTexture(EffMultipartBlock *block, const void *source);
-void *mdlEffectResolveRelPtrA(int param_1);
-void *mdlEffectResolveRelPtrB(int param_1);
+void *mdlEffectResolveRelPtrA(void *source);
+void *mdlEffectResolveRelPtrB(void *source);
 u32 FUN_00324680(u32 param_1);
 void FUN_00324740(void *param_1);
 void mdlEffectReleasePrimarySource(void *instance);
@@ -253,7 +253,7 @@ MdlEffectNode *FUN_00326200(const MdlEffectRoot *root, s32 index);
 s32 FUN_00326240(const MdlEffectRoot *root, const MdlEffectNode *target);
 u_long128 mdlEffectResolveChildOrientation(u8 *effect,u8 *target,u_long128 *output);
 u32 FUN_00326490(u32 param_1);
-void FUN_00326740(int param_1);
+void FUN_00326740(void *object);
 void FUN_003269e0(EffParticleInstance* destination, const EffParticleInstance* source);
 void ParticleAllocRecords(EffParticleInstance* particle, u32 sourceId, u32 options);
 static inline u16 mdlEffectLoadType(u16 value)
@@ -268,7 +268,7 @@ void FUN_00326f60(u32 *param_1,int param_2);
 void FUN_00327090(u32 *param_1,int param_2);
 void ParticleSetAuxResource(u8 *particle, s32 *source);
 void ParticleUpdateScaled(u8 *particle,f32 scale);
-void FUN_003275d0(int particle, float scale);
+void FUN_003275d0(void *particle, float scale);
 /* Writes the object word at offset four. */ void mdlSetObjectHeaderValue(void* object, u32 value);
 void FUN_003295c0(u64 param_1);
 void FUN_00329630(void);
@@ -287,18 +287,18 @@ static inline f32 mdlMulFirst(f32 left, f32 right)
   return left * right;
 }
 void effMiscMatrixToQuatVU(const EffectVuVector rows[4]);
-s32 mdlEffectSamplePackedColor(u8 *colorData,u8 *opacityData,s32 frame,s32 duration);
-f32 mdlEffectSampleScalarKeys(u8 *keys, s32 frame, s32 duration);
-void mdlEffectSampleKeyState(u8 *particle,u8 *parameters,s32 frame,u_long128 *previousPosition);
+s32 mdlEffectSamplePackedColor(const EffectPackedColorKeys *colorData,const EffectPackedOpacityKeys *opacityData,s32 frame,s32 duration);
+f32 mdlEffectSampleScalarKeys(const MdlEffectScalarKeys *keys, s32 frame, s32 duration);
+void mdlEffectSampleKeyState(SpawnParticle *particle,void *parameters,s32 frame,u_long128 *previousPosition);
 void mdlEffectUpdateParticleTrail(void *emitter, SpawnParticle *particle);
 EffTrackPath *FUN_00332070(u16 kind, s32 count, const void *source);
-void mdlEffectFreeEmitterAllocation(int instance);
+void mdlEffectFreeEmitterAllocation(void *instance);
 void FUN_00332200(int instance);
 void mdlEffectAdvanceEmitter(void *object);
-u_long128 mdlEffectLoadQuadA(int instance, u32 *quadData);
-u_long128 mdlEffectStoreQuadA(int instance, u32 *quadData);
-u_long128 mdlEffectLoadQuadB(int instance, u32 *quadData);
-u_long128 mdlEffectStoreQuadB(int instance, u32 *quadData);
+u_long128 mdlEffectLoadQuadA(void *instance, void *quadData);
+u_long128 mdlEffectStoreQuadA(void *instance, void *quadData);
+u_long128 mdlEffectLoadQuadB(void *instance, void *quadData);
+u_long128 mdlEffectStoreQuadB(void *instance, void *quadData);
 void EffEmitterApplyScale(u16 *emitter, f32 scale);
 void FUN_00332470(u8 *instance,u16 mode,s32 *resource);
 void FUN_00332990(u32 *param_1,int param_2);
@@ -332,8 +332,7 @@ void FUN_00342550(MdlEffectMultipartBlock *instance, const MdlRuntimeState *para
 void FallingFunnelWindInitEntries(MdlEffectMultipartBlock *instance, const MdlRuntimeState *parameters);
 void FUN_00344b70(MdlEffectMultipartBlock *instance, const MdlRuntimeState *parameters);
 MdlEffectVectorInstance *FUN_00345cf0(u32 kind, const void *parameters);
-u32 FUN_003461a0(u32 param_1);
-void mdlEffectCopyReferences(int param_1,int param_2);
+void mdlEffectCopyReferences(void *param_1,void *param_2);
 void EffSpriteUpdate(u8 *instance);
 u32 FUN_00347170(const f32 (*param_1)[4]);
 void mdlEffectRenderFlares(MdlEffectFlareInstance *instance);
@@ -351,7 +350,7 @@ void effBlurFilterAdvanceSlots(BlurFilterParameters *parameters, BlurFilterSlot 
 void effBlurFilterCopiedDispatch(void *object);
 void FUN_0034ba90(void *object);
 u32 FUN_0034bbc0(const void *param_1,u16 param_2);
-void FUN_0034bc80(u32 param_1);
+void FUN_0034bc80(void *handle);
 u32 FUN_0034bcf0(u32 param_1);
 void mdlEffectCacheDisplayRaster(void);
 void FUN_0034bd60(Model *param_1);
@@ -359,7 +358,7 @@ Model *FUN_0034bdf0(void *param_1,u32 param_2);
 void FUN_0034bef0(Model *param_1);
 Model *FUN_0034bf10(Model *param_1);
 void FUN_0034c250(int param_1,int param_2);
-EffHlpWork *EffHelperCreate(const MdlEffectSource *source);
+EffHlpWork *EffHelperCreate(MdlEffectSource *source);
 void FUN_0034c9b0(int param_1,int param_2);
 void mdlEffectInitDirectionEntry(u32 param_1,f32 *param_2);
 void FUN_0034d3a0(MdlEffectPaletteParameters *palette, MdlEffectDirectionEntry *entry, s32 elapsed);
@@ -380,7 +379,6 @@ void btlCameraResetToDefault(DistortParticleInstance *particle);
 void mdlEffectSeqStart(s32 duration, s16 sequenceId);
 void FUN_003500e0(void);
 void mdlEffectSeqStep(void);
-u32 FUN_00350230(u32 param_1);
 void mdlEffectScreenSpriteCopyResource(int destination, int source);
 void mdlEffectUpdateScreenSprite(u8 *instance);
 s32 FUN_00351290(MdlEffectCameraTexture *texture);
@@ -504,13 +502,13 @@ typedef struct MdlEffectParticleInstance {
     u32 id; /* +0x00 */
     u8 pad04[0x28];
     int entry; /* +0x2C */
-    u32 resource; /* +0x30 */
+    void *resource; /* +0x30 */
 } MdlEffectParticleInstance;
 typedef struct MdlEffectEntryRef {
     u8 pad00[0xC];
     u16 mode; /* +0x0C */
     u8 pad0E[0x3E];
-    u32 unk4C; /* +0x4C */
+    void *unk4C; /* +0x4C */
     EffGeometryBlock *geometry; /* +0x50 */
     u8 pad54[0xC];
 } MdlEffectEntryRef;
@@ -583,14 +581,6 @@ typedef struct MdlEffectHandle {
     u32 unk0;
     s32 references; /* +0x04 */
 } MdlEffectHandle;
-typedef struct MdlEffectResource {
-    u8 pad00[0x1C];
-    s32 references; /* +0x1C */
-} MdlEffectResource;
-typedef struct MdlEffectTable {
-    u8 pad00[0x14];
-    RwTexture **entries; /* +0x14: the resource's stream textures */
-} MdlEffectTable;
 typedef struct MdlEffectTextureRef {
     s32 kind; /* +0x00 */
     s32 references; /* +0x04 */
@@ -649,16 +639,6 @@ typedef struct MdlEffectKind18 {
     s32 kind; /* +0x18 */
     u32 payload; /* +0x1C */
 } MdlEffectKind18;
-typedef struct MdlEffectRasterSet {
-    u8 pad00[4];
-    u32 count; /* +0x04 */
-    u8 pad08[0xC];
-    RwTexture **textures; /* +0x14 */
-    u8 pad18[4];
-    s32 references; /* +0x1C */
-    u8 pad20[4];
-    u32 buffer; /* +0x24 */
-} MdlEffectRasterSet;
 typedef struct MdlEffectCloneSource {
     u8 pad00[0x30];
     Model **params; /* +0x30 */
@@ -806,7 +786,7 @@ typedef struct MdlEffectRasterList {
     s32 count; /* +0x0C */
     u32 references; /* +0x10 */
     RwTexture **textures; /* +0x14 */
-    u32 buffer; /* +0x18 */
+    void *buffer; /* +0x18 */
 } MdlEffectRasterList;
 typedef struct MdlEffectEmitterShared {
     u8 pad00[8];
@@ -818,11 +798,11 @@ typedef struct MdlEffectEmitterObject {
     u8 flags; /* +0x0E */
     u8 pad0F[0x25];
     u32 *spriteHandles; /* +0x34 */
-    u32 spriteBuffer; /* +0x38 */
+    void *spriteBuffer; /* +0x38 */
     u32 *quadHandles; /* +0x3C */
-    u32 quadBuffer; /* +0x40 */
-    u32 textureSet; /* +0x44 */
-    u32 rasterSet; /* +0x48 */
+    void *quadBuffer; /* +0x40 */
+    MdlEffectTrackInstance *textureSet; /* +0x44 */
+    MdlEffectFrameAnim *rasterSet; /* +0x48 */
     MdlEffectEmitterShared *shared; /* +0x4C */
     EffGeometryBlock *geometryBlock; /* +0x50 */
 } MdlEffectEmitterObject;
@@ -834,11 +814,11 @@ typedef struct MdlEffectRecordBuffers {
     u8 pad0C[4];
     u32 unk10; /* +0x10 */
     u32 unk14; /* +0x14 */
-    u32 bufferA; /* +0x18 */
+    void *bufferA; /* +0x18 */
     u32 unk1C; /* +0x1C */
     u32 unk20; /* +0x20 */
     u32 unk24; /* +0x24 */
-    u32 bufferB; /* +0x28 */
+    void *bufferB; /* +0x28 */
 } MdlEffectRecordBuffers;
 typedef struct MdlEffectParticleInfo {
     u8 pad00[0x20];
@@ -960,19 +940,9 @@ typedef struct MdlEffectDrawOwnerCC {
     MdlEffectDrawDescCC *desc; /* +0x24 */
     MdlEffectDrawSourceRef *source; /* +0x28 */
 } MdlEffectDrawOwnerCC;
-typedef struct MdlEffectSpriteSizeKeys {
-    u8 mode;
-    u8 pad1[3];
-    f32 start, end;
-    u8 padC[4];
-    u8 repeat; /* +0x10: the sprite restarts instead of ending */
-    u8 pad11[3];
-    f32 firstMiddle, firstFraction, secondMiddle, secondFraction;
-    u8 pad24[8];
-} MdlEffectSpriteSizeKeys;
 typedef struct MdlEffectSpriteParameters {
     EffectTintKeys tint; /* +0x00 */
-    MdlEffectSpriteSizeKeys size; /* +0x34 */
+    EffectScalarTrack size; /* +0x34 */
     EffectScalarTrack rotation; /* +0x60 */
     s32 duration; /* +0x8C */
     f32 sizeScale; /* +0x90 */
@@ -993,8 +963,8 @@ typedef struct MdlEffectSpriteWork {
     s32 age; /* +0x2C */
     MdlEffectSpriteParameters params; /* +0x30 */
     EffGeometryBlock *geometry; /* +0xC8 */
-    u32 tlp; /* +0xCC: frame animation */
-    u32 tracks; /* +0xD0: track player */
+    MdlEffectFrameAnim *tlp; /* +0xCC: frame animation */
+    MdlEffectTrackInstance *tracks; /* +0xD0: track player */
 } MdlEffectSpriteWork;
 typedef struct MdlEffectGlowParameters {
     EffectTintKeys tint; /* +0x00 */
@@ -1010,8 +980,8 @@ typedef struct MdlEffectGlowWork {
     s32 age; /* +0x08 */
     MdlEffectGlowParameters params; /* +0x0C */
     EffGeometryBlock *geometry; /* +0xA4 */
-    u32 tlp; /* +0xA8: frame animation */
-    u32 tracks; /* +0xAC: track player */
+    MdlEffectFrameAnim *tlp; /* +0xA8: frame animation */
+    MdlEffectTrackInstance *tracks; /* +0xAC: track player */
 } MdlEffectGlowWork;
 struct MdlEffectMultipartBlock {
     void *entries; /* +0x00 */
@@ -1081,10 +1051,10 @@ typedef struct MdlEffectBeamWork {
 typedef struct MdlEffectDistortOwner {
     u32 id; /* +0x00 */
     u8 pad04[0x58];
-    u32 resource; /* +0x5C */
+    void *resource; /* +0x5C */
     u8 pad60[4];
     DistortParticleRecord *records; /* +0x64 */
-    u32 buffer; /* +0x68 */
+    void *buffer; /* +0x68 */
 } MdlEffectDistortOwner;
 typedef struct MdlEffectChainRecord {
     f32 values[6];
@@ -1092,9 +1062,9 @@ typedef struct MdlEffectChainRecord {
 typedef struct MdlEffectChainBuilder {
     u32 id; /* +0x00 */
     u8 pad04[0x54];
-    u32 resource; /* +0x58 */
+    void *resource; /* +0x58 */
     MdlEffectChainRecord *records; /* +0x5C */
-    u32 buffer; /* +0x60 */
+    void *buffer; /* +0x60 */
 } MdlEffectChainBuilder;
 typedef struct MdlEffectWaveParams {
     s32 count; /* +0x00 */
@@ -1145,7 +1115,7 @@ typedef struct MdlEffectModelInstance {
     int drawMode; /* +0x90 */
     u8 pad94[4];
     u32 *entries; /* +0x98 */
-    u32 entryBuffer; /* +0x9C */
+    void *entryBuffer; /* +0x9C */
     Model *model; /* +0xA0 */
 } MdlEffectModelInstance;
 typedef struct MdlEffectTimeline {
@@ -1895,50 +1865,46 @@ void func_00322010(void)
 
 
 // FUN_00322530
-u32 FUN_00322530(const void *source)
+MdlEffectTrackInstance *FUN_00322530(const void *source)
 {
     MdlEffectTrackResource *resource;
     MdlEffectTrackInstance *instance;
-    u32 block;
 
     resource = 0;
     if (source != 0) {
         resource = FUN_00322880(source);
     }
-    block = (u32)RwMalloc(resource->trackCount * sizeof(MdlEffectTrack) + sizeof(MdlEffectTrackInstance), 0x40000);
-    instance = (MdlEffectTrackInstance *)block;
+    instance = RwMalloc(resource->trackCount * sizeof(MdlEffectTrack) + sizeof(MdlEffectTrackInstance), 0x40000);
     instance->resource = resource;
     instance->tracks = (MdlEffectTrack *)(instance + 1);
     FUN_003226b0(instance, 0);
     instance->active = 1;
-    return block;
+    return instance;
 }
 
 
 // FUN_003225D0
-u32 FUN_003225d0(int *handle)
+MdlEffectTrackInstance *FUN_003225d0(MdlEffectTrackInstance *handle)
 {
     MdlEffectTrackResource *resource;
     MdlEffectTrackInstance *instance;
-    u32 block;
 
-    resource = *(MdlEffectTrackResource **)handle;
+    resource = handle->resource;
     resource->references = resource->references + 1;
-    block = (u32)RwMalloc(resource->trackCount * sizeof(MdlEffectTrack) + sizeof(MdlEffectTrackInstance), 0x40000);
-    instance = (MdlEffectTrackInstance *)block;
+    instance = RwMalloc(resource->trackCount * sizeof(MdlEffectTrack) + sizeof(MdlEffectTrackInstance), 0x40000);
     instance->resource = resource;
     instance->tracks = (MdlEffectTrack *)(instance + 1);
     FUN_003226b0(instance, 0);
     instance->active = 1;
-    return block;
+    return instance;
 }
 
 
 // FUN_00322660
-void FUN_00322660(int instance)
+void FUN_00322660(MdlEffectTrackInstance *instance)
 {
-    FUN_00322a20(*(u32 *)instance);
-    RwFree((void *)instance);
+    FUN_00322a20(instance->resource);
+    RwFree(instance);
 }
 
 
@@ -2081,7 +2047,7 @@ MdlEffectTrackResource* FUN_00322880(const u8* source)
 
 
 // FUN_00322A20
-void FUN_00322a20(int object)
+void FUN_00322a20(void *object)
 {
     MdlEffectRasterList *list;
     u32 references;
@@ -2094,7 +2060,7 @@ void FUN_00322a20(int object)
         for (index = 0; index < list->count; index = index + 1) {
             RwTextureDestroy(list->textures[index]);
         }
-        RwFree((void *)(list->buffer));
+        RwFree(list->buffer);
     }
 }
 
@@ -2189,24 +2155,24 @@ void mdlEffectAdvanceTrackQuad(MdlEffectTrackInstance *player, MdlEffectTrack *t
 
 
 // FUN_00322D10
-void mdlEffectEvalSubPose(int instance, MdlEffectTrackOutput *output)
+void mdlEffectEvalSubPose(MdlEffectTrackInstance *instance, MdlEffectTrackOutput *output)
 {
-  mdlEffectAdvanceTrackQuad((MdlEffectTrackInstance *)instance, ((MdlEffectTrackInstance *)instance)->tracks, output);
+  mdlEffectAdvanceTrackQuad(instance, instance->tracks, output);
 }
 
 
 /* Removing this loses FUN_00322d40 (MATCH nd0 -> MISMATCH nd45) - measured W161. */
 // FUN_00322D40
 #pragma opt_loop_invariants on
-void mdlEffectWrapTrackFrames(int instance, u32 frame)
+void mdlEffectWrapTrackFrames(MdlEffectTrackInstance *instance, u32 frame)
 {
     int trackCount;
     MdlEffectTrack *track;
     int trackIndex;
 
-    trackCount = ((MdlEffectTrackInstance *)instance)->trackCount;
+    trackCount = instance->trackCount;
     for (trackIndex = 0; trackIndex < trackCount; trackIndex = trackIndex + 1) {
-        track = ((MdlEffectTrackInstance *)instance)->tracks + trackIndex;
+        track = instance->tracks + trackIndex;
         track->frame = frame % track->resource->count;
         track->active = 1;
     }
@@ -2215,35 +2181,33 @@ void mdlEffectWrapTrackFrames(int instance, u32 frame)
 
 
 // FUN_00322DA0
-RwTexture *FUN_00322da0(int *handle, int index)
+RwTexture *FUN_00322da0(MdlEffectTrackInstance *handle, int index)
 {
-    return ((MdlEffectTable *)*handle)->entries[index];
+    return handle->resource->streams[index];
 }
 
 
 // FUN_00322DC0
-u32 FUN_00322dc0(u32 *source)
+MdlEffectFrameAnim *FUN_00322dc0(u32 *source)
 {
     RwTexture *texture;
-    u32 raw;
+    MdlEffectFrameAnim *anim;
     u32 count;
     MdlEffectFrameDuration *entry;
     const u8 *data;
     u32 index;
-    MdlEffectFrameAnim *anim;
     int total;
     u32 elementCount;
     u32 frameIndex;
 
     count = ((MdlEffectFrameAnim *)source)->count;
-    raw = (u32)RwMalloc(count * sizeof(MdlEffectFrameDuration) + sizeof(MdlEffectFrameAnim) + count * 4, 0x40000);
-    anim = (MdlEffectFrameAnim *)raw;
+    anim = RwMalloc(count * sizeof(MdlEffectFrameDuration) + sizeof(MdlEffectFrameAnim) + count * 4, 0x40000);
     anim->durations = (MdlEffectFrameDuration *)(anim + 1);
     anim->frames = (RwTexture **)(anim->durations + count);
     anim->references = 0;
     anim->mark = 0xffffffff;
     anim->self = anim;
-    memcpy((void *)raw, source, 0x10);
+    memcpy(anim, source, 0x10);
     entry = (MdlEffectFrameDuration *)(source + 4);
     data = (const u8 *)(entry + count);
     for (index = 0; index < count; index = index + 1) {
@@ -2262,39 +2226,36 @@ u32 FUN_00322dc0(u32 *source)
     }
     anim->total = total;
     anim->references = anim->references + 1;
-    return raw;
+    return anim;
 }
 
 
 // FUN_00322F20
-void FUN_00322f20(int object)
+void FUN_00322f20(MdlEffectFrameAnim *anim)
 {
-    MdlEffectRasterSet *set;
     u32 index;
 
-    set = (MdlEffectRasterSet *)object;
-    set->references = set->references - 1;
-    if (set->references == 0) {
-        for (index = 0; index < set->count; index = index + 1) {
-            RwTextureDestroy(set->textures[index]);
+    anim->references = anim->references - 1;
+    if (anim->references == 0) {
+        for (index = 0; index < anim->count; index = index + 1) {
+            RwTextureDestroy(anim->frames[index]);
         }
-        RwFree((void *)(set->buffer));
+        RwFree(anim->self);
     }
 }
 
 
 // FUN_00322FB0
-u32 FUN_00322fb0(u32 resource)
+MdlEffectFrameAnim *FUN_00322fb0(MdlEffectFrameAnim *resource)
 {
-    ((MdlEffectResource *)resource)->references = ((MdlEffectResource *)resource)->references + 1;
+    resource->references = resource->references + 1;
     return resource;
 }
 
 
 // FUN_00322FD0
-void FUN_00322fd0(int resource, u32 frame, MdlEffectFrameResult *out)
+void FUN_00322fd0(MdlEffectFrameAnim *anim, u32 frame, MdlEffectFrameResult *out)
 {
-    MdlEffectFrameAnim *anim;
     MdlEffectFrameResult *result;
     MdlEffectFrameDuration *durations;
     RwTexture *entry;
@@ -2305,7 +2266,6 @@ void FUN_00322fd0(int resource, u32 frame, MdlEffectFrameResult *out)
     int index;
     u32 elapsed;
 
-    anim = (MdlEffectFrameAnim *)resource;
     result = out;
     time = 0;
     index = -1;
@@ -2987,9 +2947,9 @@ void mdlEffectUploadGeometryTexture(EffMultipartBlock *block, const void *source
 
 
 // FUN_003245B0
-void *mdlEffectResolveRelPtrA(int source)
+void *mdlEffectResolveRelPtrA(void *source)
 {
-    u8 *instance = (u8 *)source;
+    u8 *instance = source;
     u8 *value;
 
     if (((MdlEffectSource *)instance)->allocation != 0) {
@@ -3006,9 +2966,9 @@ void *mdlEffectResolveRelPtrA(int source)
 }
 
 // FUN_003245F0
-void *mdlEffectResolveRelPtrB(int source)
+void *mdlEffectResolveRelPtrB(void *source)
 {
-    u8 *instance = (u8 *)source;
+    u8 *instance = source;
     u8 *value;
 
     if (((MdlEffectSource *)instance)->secondaryAllocation != 0) {
@@ -3704,13 +3664,13 @@ void FUN_003257e0(void *effect)
                 gEffectRecordCallbacks[record->type].callbacks[4](record->payload);
             }
             if (record->bufferA != 0) {
-                RwFree((void *)(record->bufferA));
+                RwFree(record->bufferA);
                 record->unk10 = 0;
                 record->unk14 = 0;
                 record->bufferA = 0;
             }
             if (record->bufferB != 0) {
-                RwFree((void *)(record->bufferB));
+                RwFree(record->bufferB);
                 record->unk20 = 0;
                 record->unk24 = 0;
                 record->bufferB = 0;
@@ -4234,14 +4194,14 @@ u32 FUN_00326490(u32 owner)
 
 
 // FUN_00326510
-EffParticleInstance* FUN_00326510(const EffSourceDescriptor* descriptor)
+EffParticleInstance* FUN_00326510(EffSourceDescriptor* descriptor)
 {
     const MdlEffectEmitterParameters* parameters;
     s32* extra;
     u32 count;
     EffParticleInstance* particle;
 
-    parameters = (const MdlEffectEmitterParameters*)mdlEffectResolveRelPtrA((int)descriptor);
+    parameters = (const MdlEffectEmitterParameters*)mdlEffectResolveRelPtrA(descriptor);
     if (parameters->emissionDuration == 0) {
         count = parameters->lifetime * parameters->emissionRate;
     } else {
@@ -4259,7 +4219,7 @@ EffParticleInstance* FUN_00326510(const EffSourceDescriptor* descriptor)
     if (particle->recordCount == 0) {
         return particle;
     }
-    extra = mdlEffectResolveRelPtrB((int)descriptor);
+    extra = mdlEffectResolveRelPtrB(descriptor);
     if (extra != NULL) {
         switch (descriptor->kind) {
         case 1:
@@ -4292,7 +4252,7 @@ EffParticleInstance* FUN_00326510(const EffSourceDescriptor* descriptor)
 
 
 // FUN_00326740
-void FUN_00326740(int object)
+void FUN_00326740(void *object)
 {
     MdlEffectEmitterObject *emitter;
     u32 count;
@@ -4308,7 +4268,7 @@ void FUN_00326740(int object)
         for (index = 0; index < count; index = index + 1) {
             FUN_00324740((void *)emitter->spriteHandles[index]);
         }
-        RwFree((void *)(emitter->spriteBuffer));
+        RwFree(emitter->spriteBuffer);
     }
     if (emitter->quadBuffer != 0) {
         if (emitter->shared != 0) {
@@ -4319,7 +4279,7 @@ void FUN_00326740(int object)
         for (index = 0; index < count; index = index + 1) {
             FUN_003257e0((void *)emitter->quadHandles[index]);
         }
-        RwFree((void *)(emitter->quadBuffer));
+        RwFree(emitter->quadBuffer);
     }
     if (emitter->textureSet != 0) {
         FUN_00322660(emitter->textureSet);
@@ -4328,12 +4288,12 @@ void FUN_00326740(int object)
         FUN_00322f20(emitter->rasterSet);
     }
     if ((emitter->flags & 1) != 0) {
-        mdlEffectFreeEmitterAllocation((int)(emitter->shared));
+        mdlEffectFreeEmitterAllocation(emitter->shared);
     }
     if (emitter->geometryBlock != 0) {
         GeometryBlockDestroy(emitter->geometryBlock);
     }
-    RwFree((void *)(object));
+    RwFree(object);
 }
 
 
@@ -4394,9 +4354,9 @@ void FUN_003269e0(EffParticleInstance* destination, const EffParticleInstance* s
         destination->texScaleY = source->texScaleY;
         break;
     case 2:
-        if ((s32)destination->animation != 0)
-            FUN_00322660((s32)destination->animation);
-        destination->animation = (u8 *)FUN_003225d0((int*)source->animation);
+        if (destination->animation != 0)
+            FUN_00322660(destination->animation);
+        destination->animation = FUN_003225d0(source->animation);
         break;
     case 5:
         /* Replacing an existing mode uses the same emitter count for both arrays. */
@@ -4458,7 +4418,7 @@ void FUN_003269e0(EffParticleInstance* destination, const EffParticleInstance* s
 void ParticleAllocRecords(EffParticleInstance* particle, u32 sourceId, u32 options)
 {
     if (particle->emitter != NULL) {
-        mdlEffectFreeEmitterAllocation((int)particle->emitter);
+        mdlEffectFreeEmitterAllocation(particle->emitter);
     }
     particle->emitter = (u8 *)FUN_00332070((u16)sourceId, particle->recordCount, (const void *)options);
     particle->flags |= 1;
@@ -4521,12 +4481,12 @@ void ParticleSetTextureFromHandle(u8 *particle, s32 source)
 void ParticleSetLinkedGroup(int particle, const void *source)
 {
     EffParticleInstance *instance = (EffParticleInstance *)particle;
-    s32 previousHandle = (s32)instance->animation;
+    MdlEffectTrackInstance *previousHandle = instance->animation;
 
     if (previousHandle != 0) {
-        FUN_00322660((int)previousHandle);
+        FUN_00322660(previousHandle);
     }
-    instance->animation = (u8 *)FUN_00322530(source);
+    instance->animation = FUN_00322530(source);
 }
 
 
@@ -4548,14 +4508,13 @@ void FUN_00326f60(u32 *object, int source)
         for (index = 0; index < count; index = index + 1) {
             FUN_00324740((void *)emitter->spriteHandles[index]);
         }
-        RwFree((void *)(emitter->spriteBuffer));
+        RwFree(emitter->spriteBuffer);
         emitter->spriteHandles = 0;
         emitter->spriteBuffer = 0;
     }
     if (count << 2 != 0) {
-        index = (u32)RwMalloc(count << 2, 0x40000);
-        emitter->spriteBuffer = index;
-        emitter->spriteHandles = (u32 *)index;
+        emitter->spriteBuffer = RwMalloc(count << 2, 0x40000);
+        emitter->spriteHandles = emitter->spriteBuffer;
         value = FUN_00324680(source);
         *emitter->spriteHandles = value;
         for (index = 1; index < count; index = index + 1) {
@@ -4584,14 +4543,13 @@ void FUN_00327090(u32 *object, int source)
         for (index = 0; index < count; index = index + 1) {
             FUN_003257e0((void *)emitter->quadHandles[index]);
         }
-        RwFree((void *)(emitter->quadBuffer));
+        RwFree(emitter->quadBuffer);
         emitter->quadHandles = 0;
         emitter->quadBuffer = 0;
     }
     if (count << 2 != 0) {
-        index = (u32)RwMalloc(count << 2, 0x40000);
-        emitter->quadBuffer = index;
-        emitter->quadHandles = (u32 *)index;
+        emitter->quadBuffer = RwMalloc(count << 2, 0x40000);
+        emitter->quadHandles = emitter->quadBuffer;
         value = (u32)FUN_00324bd0((void *)source);
         *emitter->quadHandles = value;
         for (index = 1; index < count; index = index + 1) {
@@ -4606,12 +4564,12 @@ void FUN_00327090(u32 *object, int source)
 void ParticleSetAuxResource(u8 *particle, s32 *source)
 {
     EffParticleInstance *instance = (EffParticleInstance *)particle;
-    s32 previousHandle = instance->tlpRef;
+    MdlEffectFrameAnim *previousHandle = instance->tlpRef;
 
     if (previousHandle != 0) {
-        FUN_00322f20((int)previousHandle);
+        FUN_00322f20(previousHandle);
     }
-    instance->tlpRef = (s32)FUN_00322dc0((u32 *)source);
+    instance->tlpRef = FUN_00322dc0((u32 *)source);
 }
 
 
@@ -4644,20 +4602,20 @@ void ParticleUpdateScaled(u8* particle, f32 scale)
     f32 transform[4][4] __attribute__((aligned(16)));
     s32 particleCount;
     u16 subtype;
-    s32 emitterAddress;
+    WaveSpawnEmitter *emitterAddress;
     ParticleUpdateRecord* record;
 
-    emitterAddress = (s32)((EffParticleInstance *)particle)->emitter;
+    emitterAddress = ((EffParticleInstance *)particle)->emitter;
     subtype = ((EffParticleInstance *)particle)->kind;
     switch (subtype)
     {
     case 5:
-        record = (ParticleUpdateRecord *)((WaveSpawnEmitter *)emitterAddress)->particles;
+        record = (ParticleUpdateRecord *)emitterAddress->particles;
         /* The object-array traversal starts after the record-base lookup. */
         {
             u8** objects = ((EffParticleInstance *)particle)->children;
-            particleCount = (s32)((WaveSpawnEmitter *)emitterAddress)->totalCount;
-            if ((((WaveSpawnEmitter *)emitterAddress)->flags & 1) == 0)
+            particleCount = (s32)emitterAddress->totalCount;
+            if ((emitterAddress->flags & 1) == 0)
             {
                 {
                     /* This traversal starts only after its emitter/setup phase. */
@@ -4745,12 +4703,12 @@ void ParticleUpdateScaled(u8* particle, f32 scale)
             return;
         }
     case 6:
-        record = (ParticleUpdateRecord *)((WaveSpawnEmitter *)emitterAddress)->particles;
+        record = (ParticleUpdateRecord *)emitterAddress->particles;
         /* The object-array traversal starts after the record-base lookup. */
         {
             u8** objects = ((EffParticleInstance *)particle)->models;
-            particleCount = (s32)((WaveSpawnEmitter *)emitterAddress)->totalCount;
-            if ((((WaveSpawnEmitter *)emitterAddress)->flags & 1) == 0)
+            particleCount = (s32)emitterAddress->totalCount;
+            if ((emitterAddress->flags & 1) == 0)
             {
                 {
                     /* This traversal starts only after its emitter/setup phase. */
@@ -4866,9 +4824,9 @@ extern f32 gEffectArcStepD;
  * stack local and read back by the asm itself, which is what makes retail load the argument before the object pointer (read back from C the object is
  * loaded first: nd 16). Parameter order (particle, scale): the prologue copies them in that order, so the callers pass the particle first. */
 // FUN_003275D0
-void FUN_003275d0(int particle, float scale)
+void FUN_003275d0(void *particle, float scale)
 {
-    EffParticleInstance *instance = (EffParticleInstance *)particle;
+    EffParticleInstance *instance = particle;
     RpMaterial *material;
     RwRGBA materialColor;
     EffectVuVector transformedPoint;
@@ -4970,8 +4928,8 @@ void FUN_003275d0(int particle, float scale)
                 record++;
             }
         } else {
-            mdlEffectLoadQuadB((s32)emitter, (u32 *)&rotationSnapshot);
-            mdlEffectLoadQuadA((s32)emitter, (u32 *)&translationSnapshot);
+            mdlEffectLoadQuadB(emitter, &rotationSnapshot);
+            mdlEffectLoadQuadA(emitter, &translationSnapshot);
             effectVuLoad10(&rotationSnapshot);
             FUN_00357e30();
             effectVuLoad31(&translationSnapshot);
@@ -5033,7 +4991,7 @@ void FUN_003275d0(int particle, float scale)
         break;
     }
     case 2: {
-        s32 handle = (s32)instance->animation;
+        MdlEffectTrackInstance *handle = instance->animation;
         s32 animatedActiveCount = 0;
         atomic = instance->geometry->atomic;
         parameters = emitter->parameters;
@@ -5043,7 +5001,7 @@ void FUN_003275d0(int particle, float scale)
         func_00474640(atomic, &sizeLock, 4, 0x40000000);
         func_00474640(atomic, &rotationLock, 0x20, 0x40000000);
         func_00474640(atomic, &uvLock, 0x80, 0x40000000);
-        RpMaterialSetTexture((RpMaterial *)atomic->geometry->matList.materials[0], FUN_00322da0((int *)handle, 0));
+        RpMaterialSetTexture((RpMaterial *)atomic->geometry->matList.materials[0], FUN_00322da0(handle, 0));
         if ((emitter->flags & 1) == 0) {
             animatedIndex = 0;
             while (animatedIndex < particleCount) {
@@ -5106,8 +5064,8 @@ void FUN_003275d0(int particle, float scale)
             f32 upperAngle;
             f32 angleStep;
             f32 lowerAngle;
-            mdlEffectLoadQuadB((s32)emitter, (u32 *)&rotationSnapshot);
-            mdlEffectLoadQuadA((s32)emitter, (u32 *)&translationSnapshot);
+            mdlEffectLoadQuadB(emitter, &rotationSnapshot);
+            mdlEffectLoadQuadA(emitter, &translationSnapshot);
             effectVuLoad10(&rotationSnapshot);
             FUN_00357e30();
             effectVuLoad31(&translationSnapshot);
@@ -5392,8 +5350,8 @@ void FUN_003282e0(EffParticleInstance *instance)
         f32 one;
         f32 s640;
         f32 s448;
-        mdlEffectLoadQuadB((s32)emitter, snapA);
-        mdlEffectLoadQuadA((s32)emitter, snapB);
+        mdlEffectLoadQuadB(emitter, snapA);
+        mdlEffectLoadQuadA(emitter, snapB);
         __asm__ volatile("lqc2 $vf10, 0(%0)\n" : : "r"(snapA) : "$vf10", "memory");
         FUN_00357e30();
         __asm__ volatile("lqc2 $vf31, 0(%0)\n" : : "r"(snapB) : "$vf31", "memory");
@@ -5549,21 +5507,21 @@ void ParticleReleaseEmitterAndUpdate(u8 *instance)
 
 
 // FUN_003293A0
-void mdlEffectSetUnitWeight(int particle)
+void mdlEffectSetUnitWeight(void *particle)
 {
     FUN_003275d0(particle, 1.0f);
 }
 
 
 // FUN_003293D0
-void ParticleReleaseEmitterAndProject(int instance)
+void ParticleReleaseEmitterAndProject(void *instance)
 {
     u8 *emitter;
 
     emitter = ((EffParticleInstance *)instance)->emitter;
     if (emitter != 0) {
         mdlEffectAdvanceEmitter(emitter);
-        ParticleUpdateScaled((u8 *)instance, 1.0f);
+        ParticleUpdateScaled(instance, 1.0f);
     }
     FUN_003275d0(instance, 1.0f);
 }
@@ -5572,14 +5530,14 @@ void ParticleReleaseEmitterAndProject(int instance)
 // FUN_00329430
 void ParticleSetEmitterPosition(u8 *instance, u32 *position)
 {
-    mdlEffectStoreQuadA((s32)((EffParticleInstance *)instance)->emitter, position);
+    mdlEffectStoreQuadA(((EffParticleInstance *)instance)->emitter, position);
 }
 
 
 // FUN_00329460
 void FUN_00329460(u8 *instance, u32 *position)
 {
-    mdlEffectStoreQuadB((s32)((EffParticleInstance *)instance)->emitter, position);
+    mdlEffectStoreQuadB(((EffParticleInstance *)instance)->emitter, position);
 }
 
 
@@ -6135,10 +6093,8 @@ static inline f32 mdlEffectColorOpacity(s32 frame, s32 duration, s32 fadeIn, s32
 /* Interpolate the configured RGB keys in VU0 and apply the independent alpha envelope. Packed RGBA
  * returns as a sign-extended 32-bit word. */
 // FUN_0032A120
-s32 mdlEffectSamplePackedColor(u8 *colorData, u8 *opacityData, s32 frame, s32 duration)
+s32 mdlEffectSamplePackedColor(const EffectPackedColorKeys *colors, const EffectPackedOpacityKeys *opacityKeys, s32 frame, s32 duration)
 {
-    const EffectPackedColorKeys *colors = (const EffectPackedColorKeys *)colorData;
-    const EffectPackedOpacityKeys *opacityKeys = (const EffectPackedOpacityKeys *)opacityData;
     s32 secondColor;
     s32 firstColor;
     s32 packedRgb;
@@ -6253,7 +6209,7 @@ s32 mdlEffectSamplePackedColor(u8 *colorData, u8 *opacityData, s32 frame, s32 du
 
 #pragma opt_propagation off
 // FUN_0032A540
-f32 mdlEffectSampleScalarKeys(u8 *keys, s32 frame, s32 duration)
+f32 mdlEffectSampleScalarKeys(const MdlEffectScalarKeys *keys, s32 frame, s32 duration)
 {
     u8 mode;
     f32 from;
@@ -6262,51 +6218,51 @@ f32 mdlEffectSampleScalarKeys(u8 *keys, s32 frame, s32 duration)
     f32 durationFloat;
 
     if (duration == 0) {
-        return ((MdlEffectScalarKeys *)keys)->start;
+        return keys->start;
     }
 
     durationFloat = (f32)duration;
-    mode = ((MdlEffectScalarKeys *)keys)->mode;
+    mode = keys->mode;
     switch (mode) {
     case 0:
-        from = ((MdlEffectScalarKeys *)keys)->start;
-        to = ((MdlEffectScalarKeys *)keys)->end;
+        from = keys->start;
+        to = keys->end;
         t = (f32)frame / durationFloat;
         break;
     case 1: {
-        s32 middleFrame = (s32)(((MdlEffectScalarKeys *)keys)->firstFraction * durationFloat);
+        s32 middleFrame = (s32)(keys->firstFraction * durationFloat);
         if (frame < middleFrame) {
-            from = ((MdlEffectScalarKeys *)keys)->start;
-            to = ((MdlEffectScalarKeys *)keys)->firstMiddle;
+            from = keys->start;
+            to = keys->firstMiddle;
             t = (f32)frame / (f32)middleFrame;
         } else {
             f32 denom;
-            from = ((MdlEffectScalarKeys *)keys)->firstMiddle;
-            to = ((MdlEffectScalarKeys *)keys)->end;
+            from = keys->firstMiddle;
+            to = keys->end;
             denom = (f32)(duration - middleFrame);
             t = (f32)(frame - middleFrame) / denom;
         }
         break;
     }
     case 2: {
-        s32 firstFrame = (s32)(((MdlEffectScalarKeys *)keys)->firstFraction * durationFloat);
+        s32 firstFrame = (s32)(keys->firstFraction * durationFloat);
         if (frame < firstFrame) {
-            from = ((MdlEffectScalarKeys *)keys)->start;
-            to = ((MdlEffectScalarKeys *)keys)->firstMiddle;
+            from = keys->start;
+            to = keys->firstMiddle;
             t = (f32)frame / (f32)firstFrame;
         } else {
-            s32 secondFrame = (s32)(((MdlEffectScalarKeys *)keys)->secondFraction * durationFloat);
+            s32 secondFrame = (s32)(keys->secondFraction * durationFloat);
             if (frame < secondFrame) {
-                from = ((MdlEffectScalarKeys *)keys)->firstMiddle;
-                to = ((MdlEffectScalarKeys *)keys)->secondMiddle;
+                from = keys->firstMiddle;
+                to = keys->secondMiddle;
                 {
                     f32 denom = (f32)(secondFrame - firstFrame);
                     t = (f32)(frame - firstFrame) / denom;
                 }
             } else {
                 f32 denom;
-                from = ((MdlEffectScalarKeys *)keys)->secondMiddle;
-                to = ((MdlEffectScalarKeys *)keys)->end;
+                from = keys->secondMiddle;
+                to = keys->end;
                 denom = (f32)(duration - secondFrame);
                 t = (f32)(frame - secondFrame) / denom;
             }
@@ -6314,8 +6270,8 @@ f32 mdlEffectSampleScalarKeys(u8 *keys, s32 frame, s32 duration)
         break;
     }
     default:
-        from = ((MdlEffectScalarKeys *)keys)->start;
-        to = ((MdlEffectScalarKeys *)keys)->end;
+        from = keys->start;
+        to = keys->end;
         t = 0.0f;
         break;
     }
@@ -6326,23 +6282,23 @@ f32 mdlEffectSampleScalarKeys(u8 *keys, s32 frame, s32 duration)
 
 
 // FUN_0032A770
-void mdlEffectSampleKeyState(u8 *particle, u8 *parameters, s32 frame, u_long128 *previousPosition)
+void mdlEffectSampleKeyState(SpawnParticle *particle, void *parameters, s32 frame, u_long128 *previousPosition)
 {
     MdlEffectEmitterParameters *params;
     u_long128 projectedDelta;
     s32 size;
 
-    params = (MdlEffectEmitterParameters *)parameters;
+    params = parameters;
     size = params->lifetime;
-    ((SpawnParticle *)particle)->color =
-        mdlEffectSamplePackedColor(parameters + 0x2C, parameters + 0x50, frame, size);
+    particle->color =
+        mdlEffectSamplePackedColor(&params->tint.color, &params->tint.opacity, frame, size);
     size = params->lifetime;
-    ((SpawnParticle *)particle)->size =
-        mdlEffectSampleScalarKeys(parameters + 0x60, frame, size);
-    if (params->angleMode != 2) {
+    particle->size =
+        mdlEffectSampleScalarKeys(&params->size.keys, frame, size);
+    if (params->angle.keys.option != 2) {
         size = params->lifetime;
-        ((SpawnParticle *)particle)->angle =
-            mdlEffectSampleScalarKeys(parameters + 0x8C, frame, size);
+        particle->angle =
+            mdlEffectSampleScalarKeys(&params->angle.keys, frame, size);
         return;
     }
     __asm__ volatile("lqc2 $vf10, 0(%0)" : : "r"(particle) : "$vf10", "memory");
@@ -6354,12 +6310,12 @@ void mdlEffectSampleKeyState(u8 *particle, u8 *parameters, s32 frame, u_long128 
     __asm__ volatile("sqc2 $vf10, 0(%0)" : : "r"(&projectedDelta) : "$vf10", "memory");
     if ((((EffectVuVector *)&projectedDelta)->lane[0] != 0.0f) ||
         (((EffectVuVector *)&projectedDelta)->lane[1] != 0.0f)) {
-        ((SpawnParticle *)particle)->angle =
+        particle->angle =
             FUN_0052ea18(((EffectVuVector *)&projectedDelta)->lane[1],
                           ((EffectVuVector *)&projectedDelta)->lane[0]);
         return;
     }
-    ((SpawnParticle *)particle)->angle = 0.0f;
+    particle->angle = 0.0f;
 }
 
 
@@ -6843,7 +6799,7 @@ void EffWaveUpdate(u8 *emitterData)
                 state->previousSine = a;
                 particle->age = (s32)prerollElapsed;
             }
-            mdlEffectSampleKeyState((u8 *)particle, (u8 *)parameters, (s32)(particle->age), (u_long128 *)(&previousPosition));
+            mdlEffectSampleKeyState(particle, parameters, (s32)(particle->age), &previousPosition);
             particle->size = particle->size * state->sizeScale;
             particle->angle = particle->angle * state->angleScale;
             particle->angle = particle->angle + state->angleOffset;
@@ -6877,7 +6833,7 @@ void EffWaveUpdate(u8 *emitterData)
         state->phase = state->phase + state->phaseStep;
         state->amplitude = state->amplitude + state->amplitudeStep;
         state->previousSine = scaledValue;
-        mdlEffectSampleKeyState((u8 *)particle, (u8 *)parameters, (s32)(age), (u_long128 *)(&previousPosition));
+        mdlEffectSampleKeyState(particle, parameters, (s32)(age), &previousPosition);
         particle->size = particle->size * state->sizeScale;
         particle->angle = particle->angle * state->angleScale;
         particle->angle = particle->angle + state->angleOffset;
@@ -6982,7 +6938,7 @@ void EffMotionEmitterUpdate(u8 *emitterData)
         return;
     }
     emissionDuration = parameters->common.emissionDuration;
-    angleMode = parameters->common.angleMode;
+    angleMode = parameters->common.angle.keys.option;
     gravity = parameters->gravity;
     acceleration = parameters->acceleration;
     direction.lane[3] = 0.0f;
@@ -7086,11 +7042,11 @@ void EffMotionEmitterUpdate(u8 *emitterData)
                 spawnVuAdd10();
             }
             effectVuStore10(&particle->position);
-            sizeVariation = parameters->common.sizeVariation;
+            sizeVariation = parameters->common.size.keys.variation;
             b = effMiscRandFloat(NULL);
             state->sizeScale = (one - sizeVariation) + sizeVariation * b;
             if (angleMode != 2) {
-                angleVariation = parameters->common.angleVariation;
+                angleVariation = parameters->common.angle.keys.variation;
                 b = effMiscRandFloat(NULL);
                 state->angleScale = (one - angleVariation) + angleVariation * b;
                 if (angleMode == 1) {
@@ -7140,7 +7096,7 @@ void EffMotionEmitterUpdate(u8 *emitterData)
                 effectVuStore10(&particle->position);
                 particle->age = (s32)prerollElapsed;
             }
-            mdlEffectSampleKeyState((u8 *)(particle), (u8 *)(parameters), (s32)(sampleParticle->age), (u_long128 *)(&previousPosition));
+            mdlEffectSampleKeyState(particle, parameters, (s32)(sampleParticle->age), &previousPosition);
             particle->size = particle->size * state->sizeScale;
             particle->angle = particle->angle * state->angleScale;
             particle->angle = particle->angle + state->angleOffset;
@@ -7176,7 +7132,7 @@ void EffMotionEmitterUpdate(u8 *emitterData)
         effectVuLoad10(&direction);
         spawnVuAdd10();
         effectVuStore10(&particle->position);
-        mdlEffectSampleKeyState((u8 *)(particle), (u8 *)(parameters), (s32)(age), (u_long128 *)(&previousPosition));
+        mdlEffectSampleKeyState(particle, parameters, (s32)(age), &previousPosition);
         particle->size = particle->size * state->sizeScale;
         particle->angle = particle->angle * state->angleScale;
         particle->angle = particle->angle + state->angleOffset;
@@ -7281,7 +7237,7 @@ void mdlEffectUpdateHelixEmitter(u8 *emitterData)
         return;
     }
     emissionDuration = parameters->common.emissionDuration;
-    angleMode = parameters->common.angleMode;
+    angleMode = parameters->common.angle.keys.option;
     gravity = parameters->gravity;
     angularAcceleration = parameters->angularAcceleration;
     direction.lane[3] = 0.0f;
@@ -7403,11 +7359,11 @@ void mdlEffectUpdateHelixEmitter(u8 *emitterData)
                     spawnVuAdd10();
                 }
                 effectVuStore10(&particle->position);
-                c = parameters->common.sizeVariation;
+                c = parameters->common.size.keys.variation;
                 b = effMiscRandFloat(NULL);
                 state->sizeScale = (one - c) + c * b;
                 if (angleMode != 2) {
-                    c = parameters->common.angleVariation;
+                    c = parameters->common.angle.keys.variation;
                     b = effMiscRandFloat(NULL);
                     state->angleScale = (one - c) + c * b;
                     if (angleMode == 1) {
@@ -7450,7 +7406,7 @@ void mdlEffectUpdateHelixEmitter(u8 *emitterData)
                     effectVuStore10(&particle->position);
                     particle->age = (s32)c;
                 }
-                mdlEffectSampleKeyState((u8 *)particle, (u8 *)parameters, sampleParticle->age, &previousPosition);
+                mdlEffectSampleKeyState(particle, parameters, sampleParticle->age, &previousPosition);
                 particle->size = particle->size * state->sizeScale;
                 particle->angle = particle->angle * state->angleScale;
                 particle->angle = particle->angle + state->angleOffset;
@@ -7498,7 +7454,7 @@ void mdlEffectUpdateHelixEmitter(u8 *emitterData)
             particle->position.lane[0] = position.lane[0];
             particle->position.lane[1] = position.lane[1];
             particle->position.lane[2] = position.lane[2];
-            mdlEffectSampleKeyState((u8 *)particle, (u8 *)parameters, age, &previousPosition);
+            mdlEffectSampleKeyState(particle, parameters, age, &previousPosition);
             particle->size = particle->size * state->sizeScale;
             particle->angle = particle->angle * state->angleScale;
             particle->angle = particle->angle + state->angleOffset;
@@ -7602,7 +7558,7 @@ void mdlEffectUpdateOrbitEmitter(u8 *emitterData)
         return;
     }
     emissionDuration = parameters->common.emissionDuration;
-    angleMode = parameters->common.angleMode;
+    angleMode = parameters->common.angle.keys.option;
     gravity = parameters->gravity;
     angularAcceleration = parameters->angularAcceleration;
     orbitPosition.lane[3] = 0.0f;
@@ -7714,11 +7670,11 @@ void mdlEffectUpdateOrbitEmitter(u8 *emitterData)
                     spawnVuAdd10();
                 }
                 effectVuStore10(&particle->position);
-                c = parameters->common.sizeVariation;
+                c = parameters->common.size.keys.variation;
                 b = effMiscRandFloat(NULL);
                 state->sizeScale = (one - c) + c * b;
                 if (angleMode != 2) {
-                    c = parameters->common.angleVariation;
+                    c = parameters->common.angle.keys.variation;
                     b = effMiscRandFloat(NULL);
                     state->angleScale = (one - c) + c * b;
                     if (angleMode == 1) {
@@ -7759,7 +7715,7 @@ void mdlEffectUpdateOrbitEmitter(u8 *emitterData)
                     particle->position.lane[1] = particle->position.lane[1] + state->height;
                     particle->age = (s32)scaledValue;
                 }
-                mdlEffectSampleKeyState((u8 *)particle, (u8 *)parameters, sampleParticle->age, &previousPosition);
+                mdlEffectSampleKeyState(particle, parameters, sampleParticle->age, &previousPosition);
                 particle->size = particle->size * state->sizeScale;
                 particle->angle = particle->angle * state->angleScale;
                 particle->angle = particle->angle + state->angleOffset;
@@ -7804,7 +7760,7 @@ void mdlEffectUpdateOrbitEmitter(u8 *emitterData)
             particle->position.lane[0] = position.lane[0];
             particle->position.lane[1] = position.lane[1] + state->height;
             particle->position.lane[2] = position.lane[2];
-            mdlEffectSampleKeyState((u8 *)particle, (u8 *)parameters, age, &previousPosition);
+            mdlEffectSampleKeyState(particle, parameters, age, &previousPosition);
             particle->size = particle->size * state->sizeScale;
             particle->angle = particle->angle * state->angleScale;
             particle->angle = particle->angle + state->angleOffset;
@@ -7901,7 +7857,7 @@ void EffConeEmitterUpdate(u8 *emitterData)
         return;
     }
     emissionDuration = parameters->common.emissionDuration;
-    angleMode = parameters->common.angleMode;
+    angleMode = parameters->common.angle.keys.option;
     gravity = parameters->gravity;
     acceleration = parameters->acceleration;
     direction.lane[3] = 0.0f;
@@ -8009,11 +7965,11 @@ void EffConeEmitterUpdate(u8 *emitterData)
                 spawnVuAdd10();
             }
             effectVuStore10(&particle->position);
-            variation = parameters->common.sizeVariation;
+            variation = parameters->common.size.keys.variation;
             b = effMiscRandFloat(NULL);
             state->sizeScale = (one - variation) + variation * b;
             if (angleMode != 2) {
-                variation = parameters->common.angleVariation;
+                variation = parameters->common.angle.keys.variation;
                 b = effMiscRandFloat(NULL);
                 state->angleScale = (one - variation) + variation * b;
                 if (angleMode == 1) {
@@ -8063,7 +8019,7 @@ void EffConeEmitterUpdate(u8 *emitterData)
                 effectVuStore10(&particle->position);
                 particle->age = (s32)prerollElapsed;
             }
-            mdlEffectSampleKeyState((u8 *)(particle), (u8 *)(parameters), (s32)(sampleParticle->age), (u_long128 *)(&previousPosition));
+            mdlEffectSampleKeyState(particle, parameters, (s32)(sampleParticle->age), &previousPosition);
             particle->size = particle->size * state->sizeScale;
             particle->angle = particle->angle * state->angleScale;
             particle->angle = particle->angle + state->angleOffset;
@@ -8099,7 +8055,7 @@ void EffConeEmitterUpdate(u8 *emitterData)
         effectVuLoad10(&direction);
         spawnVuAdd10();
         effectVuStore10(&particle->position);
-        mdlEffectSampleKeyState((u8 *)(particle), (u8 *)(parameters), (s32)(age), (u_long128 *)(&previousPosition));
+        mdlEffectSampleKeyState(particle, parameters, (s32)(age), &previousPosition);
         particle->size = particle->size * state->sizeScale;
         particle->angle = particle->angle * state->angleScale;
         particle->angle = particle->angle + state->angleOffset;
@@ -8201,7 +8157,7 @@ void EffConeAngleEmitterUpdate(u8 *emitterData)
         return;
     }
     emissionDuration = parameters->common.emissionDuration;
-    angleMode = parameters->common.angleMode;
+    angleMode = parameters->common.angle.keys.option;
     gravity = parameters->gravity;
     acceleration = parameters->acceleration;
     direction.lane[3] = 0.0f;
@@ -8314,11 +8270,11 @@ void EffConeAngleEmitterUpdate(u8 *emitterData)
                 spawnVuAdd10();
             }
             effectVuStore10(&particle->position);
-            transient = parameters->common.sizeVariation;
+            transient = parameters->common.size.keys.variation;
             b = effMiscRandFloat(NULL);
             state->sizeScale = (one - transient) + transient * b;
             if (angleMode != 2) {
-                transient = parameters->common.angleVariation;
+                transient = parameters->common.angle.keys.variation;
                 b = effMiscRandFloat(NULL);
                 state->angleScale = (one - transient) + transient * b;
                 if (angleMode == 1) {
@@ -8368,7 +8324,7 @@ void EffConeAngleEmitterUpdate(u8 *emitterData)
                 effectVuStore10(&particle->position);
                 particle->age = (s32)prerollElapsed;
             }
-            mdlEffectSampleKeyState((u8 *)(particle), (u8 *)(parameters), (s32)(sampleParticle->age), (u_long128 *)(&previousPosition));
+            mdlEffectSampleKeyState(particle, parameters, (s32)(sampleParticle->age), &previousPosition);
             particle->size = particle->size * state->sizeScale;
             particle->angle = particle->angle * state->angleScale;
             particle->angle = particle->angle + state->angleOffset;
@@ -8404,7 +8360,7 @@ void EffConeAngleEmitterUpdate(u8 *emitterData)
         effectVuLoad10(&direction);
         spawnVuAdd10();
         effectVuStore10(&particle->position);
-        mdlEffectSampleKeyState((u8 *)(particle), (u8 *)(parameters), (s32)(age), (u_long128 *)(&previousPosition));
+        mdlEffectSampleKeyState(particle, parameters, (s32)(age), &previousPosition);
         particle->size = particle->size * state->sizeScale;
         particle->angle = particle->angle * state->angleScale;
         particle->angle = particle->angle + state->angleOffset;
@@ -8532,7 +8488,7 @@ void EffBezierEmitterUpdate(u8 *emitterData)
         return;
     }
     emissionDuration = parameters->common.emissionDuration;
-    angleMode = parameters->common.angleMode;
+    angleMode = parameters->common.angle.keys.option;
     rotationAcceleration = parameters->rotationAcceleration;
     travelAcceleration = parameters->travelAcceleration;
     startPosition.lane[0] = parameters->start[0];
@@ -8709,11 +8665,11 @@ void EffBezierEmitterUpdate(u8 *emitterData)
 
                     particle->position = *origin;
                 }
-                angle = parameters->common.sizeVariation;
+                angle = parameters->common.size.keys.variation;
                 b = effMiscRandFloat(NULL);
                 state->opacity = (one - angle) + angle * b;
                 if (angleMode != 2) {
-                    angle = parameters->common.angleVariation;
+                    angle = parameters->common.angle.keys.variation;
                     b = effMiscRandFloat(NULL);
                     state->scale = (one - angle) + angle * b;
                     if (angleMode == 1) {
@@ -8809,7 +8765,7 @@ void EffBezierEmitterUpdate(u8 *emitterData)
                     effectVuStore10(&particle->position);
                     particle->age = (s32)scaledValue;
                 }
-                mdlEffectSampleKeyState((u8 *)particle, (u8 *)parameters, sampleParticle->age, &previousPosition);
+                mdlEffectSampleKeyState(particle, parameters, sampleParticle->age, &previousPosition);
                 particle->size = particle->size * state->opacity;
                 particle->angle = particle->angle * state->scale;
                 particle->angle = particle->angle + state->spin;
@@ -8912,7 +8868,7 @@ void EffBezierEmitterUpdate(u8 *emitterData)
                     "vadd.xyzw $vf10, $vf10, $vf11\n" : : : "$vf10", "$vf11");
             }
             effectVuStore10(&particle->position);
-            mdlEffectSampleKeyState((u8 *)particle, (u8 *)parameters, age, &previousPosition);
+            mdlEffectSampleKeyState(particle, parameters, age, &previousPosition);
             particle->size = particle->size * state->opacity;
             particle->angle = particle->angle * state->scale;
             particle->angle = particle->angle + state->spin;
@@ -9007,7 +8963,7 @@ void mdlEffectUpdateFloorEmitter(u8 *emitterData)
         return;
     }
     emissionDuration = parameters->common.emissionDuration;
-    angleMode = parameters->common.angleMode;
+    angleMode = parameters->common.angle.keys.option;
     gravity = parameters->gravity;
     bounceDecay = parameters->bounceDecay;
     acceleration = parameters->acceleration;
@@ -9117,11 +9073,11 @@ void mdlEffectUpdateFloorEmitter(u8 *emitterData)
                     spawnVuAdd10();
                 }
                 effectVuStore10(&particle->position);
-                variation = parameters->common.sizeVariation;
+                variation = parameters->common.size.keys.variation;
                 b = effMiscRandFloat(NULL);
                 state->sizeScale = (one - variation) + variation * b;
                 if (angleMode != 2) {
-                    variation = parameters->common.angleVariation;
+                    variation = parameters->common.angle.keys.variation;
                     b = effMiscRandFloat(NULL);
                     state->angleScale = (one - variation) + variation * b;
                     if (angleMode == 1) {
@@ -9138,7 +9094,7 @@ void mdlEffectUpdateFloorEmitter(u8 *emitterData)
                     state->angleScale = one;
                 }
                 particle->age = 0;
-                mdlEffectSampleKeyState((u8 *)particle, (u8 *)parameters, 0, (u_long128 *)particle);
+                mdlEffectSampleKeyState(particle, parameters, 0, (u_long128 *)particle);
                 particle->size = particle->size * state->sizeScale;
                 particle->angle = particle->angle * state->angleScale;
                 particle->angle = particle->angle + state->angleOffset;
@@ -9171,7 +9127,7 @@ void mdlEffectUpdateFloorEmitter(u8 *emitterData)
                 scaledValue = state->bounce;
                 particle->position.lane[1] = floorHeight + scaledValue * (particle->position.lane[1] - floorHeight);
             }
-            mdlEffectSampleKeyState((u8 *)particle, (u8 *)parameters, age, &previousPosition);
+            mdlEffectSampleKeyState(particle, parameters, age, &previousPosition);
             particle->size = particle->size * state->sizeScale;
             particle->angle = particle->angle * state->angleScale;
             particle->angle = particle->angle + state->angleOffset;
@@ -9284,7 +9240,7 @@ void mdlEffectUpdateBoundedEmitter(u8 *emitterData)
     lifetime = parameters->common.lifetime;
     emissionDuration = parameters->common.emissionDuration;
     radiusDuration = parameters->radiusDuration;
-    angleMode = parameters->common.angleMode;
+    angleMode = parameters->common.angle.keys.option;
     growth = parameters->acceleration;
     dir.lane[3] = 0.0f;
     if (emissionDuration != 0 && emitter->ticks >= emissionDuration) {
@@ -9389,10 +9345,10 @@ void mdlEffectUpdateBoundedEmitter(u8 *emitterData)
                     spawnVuAdd10();
                 }
                 effectVuStore10(&particle->position);
-                t = parameters->common.sizeVariation;
+                t = parameters->common.size.keys.variation;
                 state->sizeScale = (one - t) + t * effMiscRandFloat(NULL);
                 if (angleMode != 2) {
-                    t = parameters->common.angleVariation;
+                    t = parameters->common.angle.keys.variation;
                     state->angleScale = (one - t) + t * effMiscRandFloat(NULL);
                     if (angleMode == 1) {
                         state->angleOffset = spin * effMiscRandFloat(NULL);
@@ -9406,7 +9362,7 @@ void mdlEffectUpdateBoundedEmitter(u8 *emitterData)
                     state->angleOffset = zero;
                     state->angleScale = one;
                 }
-                mdlEffectSampleKeyState((u8 *)particle, (u8 *)parameters, particle->age, (u_long128 *)particle);
+                mdlEffectSampleKeyState(particle, parameters, particle->age, (u_long128 *)particle);
                 particle->size = particle->size * state->sizeScale;
                 particle->angle = particle->angle * state->angleScale;
                 particle->angle = particle->angle + state->angleOffset;
@@ -9469,7 +9425,7 @@ void mdlEffectUpdateBoundedEmitter(u8 *emitterData)
             } else {
                 effectVuStore11(&particle->position);
             }
-            mdlEffectSampleKeyState((u8 *)particle, (u8 *)parameters, age, &previousPosition);
+            mdlEffectSampleKeyState(particle, parameters, age, &previousPosition);
             particle->size = particle->size * state->sizeScale;
             particle->angle = particle->angle * state->angleScale;
             particle->angle = particle->angle + state->angleOffset;
@@ -9568,7 +9524,7 @@ void mdlEffectUpdateSwirlEmitter(u8 *emitterData)
         return;
     }
     emissionDuration = parameters->common.emissionDuration;
-    angleMode = parameters->common.angleMode;
+    angleMode = parameters->common.angle.keys.option;
     gravity = parameters->gravity;
     angularAcceleration = parameters->angularAcceleration;
     spawnPosition.lane[3] = 0.0f;
@@ -9685,11 +9641,11 @@ void mdlEffectUpdateSwirlEmitter(u8 *emitterData)
                     spawnVuAdd10();
                 }
                 effectVuStore10(&particle->position);
-                angle = parameters->common.sizeVariation;
+                angle = parameters->common.size.keys.variation;
                 randomSample = effMiscRandFloat(NULL);
                 state->sizeScale = (one - angle) + angle * randomSample;
                 if (angleMode != 2) {
-                    angle = parameters->common.angleVariation;
+                    angle = parameters->common.angle.keys.variation;
                     randomSample = effMiscRandFloat(NULL);
                     state->angleScale = (one - angle) + angle * randomSample;
                     if (angleMode == 1) {
@@ -9728,7 +9684,7 @@ void mdlEffectUpdateSwirlEmitter(u8 *emitterData)
                     effectVuStore10(&particle->position);
                     particle->age = (s32)angle;
                 }
-                mdlEffectSampleKeyState((u8 *)particle, (u8 *)parameters, particle->age, &previousPosition);
+                mdlEffectSampleKeyState(particle, parameters, particle->age, &previousPosition);
                 particle->size = particle->size * state->sizeScale;
                 particle->angle = particle->angle * state->angleScale;
                 particle->angle = particle->angle + state->angleOffset;
@@ -9771,7 +9727,7 @@ void mdlEffectUpdateSwirlEmitter(u8 *emitterData)
                 spawnVuAdd10();
             }
             effectVuStore10(&particle->position);
-            mdlEffectSampleKeyState((u8 *)particle, (u8 *)parameters, age, &previousPosition);
+            mdlEffectSampleKeyState(particle, parameters, age, &previousPosition);
             particle->size = particle->size * state->sizeScale;
             particle->angle = particle->angle * state->angleScale;
             particle->angle = particle->angle + state->angleOffset;
@@ -10029,7 +9985,7 @@ void FUN_00331650(u8 *emitterBytes)
                 u_long128 *snapshot = &previousPosition;
                 *snapshot = *(u_long128 *)&particle->position;
             }
-            mdlEffectSampleKeyState((u8 *)particle, (u8 *)parameters, (s32)(particle->age), (u_long128 *)(&previousPosition));
+            mdlEffectSampleKeyState(particle, parameters, (s32)(particle->age), &previousPosition);
             particle->size = particle->size * state->sizeScale;
             particle->angle = particle->angle * state->angleScale;
             particle->angle = particle->angle + state->angleOffset;
@@ -10072,7 +10028,7 @@ void FUN_00331650(u8 *emitterBytes)
                 state->speed = state->speed * state->bounceScale;
                 particle->position.lane[1] = floorHeight + state->bounceScale * (particle->position.lane[1] - floorHeight);
             }
-            mdlEffectSampleKeyState((u8 *)particle, (u8 *)parameters, (s32)(age), (u_long128 *)(&previousPosition));
+            mdlEffectSampleKeyState(particle, parameters, (s32)(age), &previousPosition);
             particle->size = particle->size * state->sizeScale;
             particle->angle = particle->angle * state->angleScale;
             particle->angle = particle->angle + state->angleOffset;
@@ -10187,7 +10143,7 @@ EffTrackPath *FUN_00332070(u16 kind, s32 count, const void *source)
 
 
 // FUN_003321D0
-void mdlEffectFreeEmitterAllocation(int instance)
+void mdlEffectFreeEmitterAllocation(void *instance)
 {
     RwFree(((EffTrackPath *)instance)->allocation);
 }
@@ -10231,7 +10187,7 @@ void mdlEffectAdvanceEmitter(void *object) {
 
 
 // FUN_003322B0
-u_long128 mdlEffectLoadQuadA(int instance, u32 *quadData)
+u_long128 mdlEffectLoadQuadA(void *instance, void *quadData)
 {
   u_long128 value = ((u_long128 *)((EffTrackPath *)instance)->parameters)[0];
   *(u_long128 *)quadData = value;
@@ -10242,7 +10198,7 @@ u_long128 mdlEffectLoadQuadA(int instance, u32 *quadData)
 #pragma push
 #pragma opt_propagation off
 // FUN_003322D0
-u_long128 mdlEffectStoreQuadA(int instance, u32 *quadData)
+u_long128 mdlEffectStoreQuadA(void *instance, void *quadData)
 {
   u_long128 *dst;
   u_long128 value;
@@ -10256,7 +10212,7 @@ u_long128 mdlEffectStoreQuadA(int instance, u32 *quadData)
 
 
 // FUN_003322F0
-u_long128 mdlEffectLoadQuadB(int instance, u32 *quadData)
+u_long128 mdlEffectLoadQuadB(void *instance, void *quadData)
 {
   return *(u_long128 *)quadData =
       ((u_long128 *)((EffTrackPath *)instance)->parameters)[1];
@@ -10266,7 +10222,7 @@ u_long128 mdlEffectLoadQuadB(int instance, u32 *quadData)
 #pragma push
 #pragma opt_propagation off
 // FUN_00332310
-u_long128 mdlEffectStoreQuadB(int instance, u32 *quadData)
+u_long128 mdlEffectStoreQuadB(void *instance, void *quadData)
 {
   u_long128 *dst;
   u_long128 value;
@@ -10295,7 +10251,7 @@ u32 FUN_00332370(EffSourceDescriptor *descriptor)
   u16 kind;
   u32 instance;
 
-  recordAddress = mdlEffectResolveRelPtrA((int)descriptor);
+  recordAddress = mdlEffectResolveRelPtrA(descriptor);
   record = recordAddress;
   if (record->parameters.emissionDuration == 0) {
     count = record->parameters.lifetime * record->parameters.emissionRate;
@@ -10377,7 +10333,7 @@ EffTrackInstance *FUN_003325d0(EffSourceDescriptor *descriptor)
   u32 instance;
   void *extra;
 
-  recordAddress = mdlEffectResolveRelPtrA((int)descriptor);
+  recordAddress = mdlEffectResolveRelPtrA(descriptor);
   record = recordAddress;
   parameters = &record->parameters;
   if (record->parameters.emissionDuration == 0) {
@@ -10399,7 +10355,7 @@ EffTrackInstance *FUN_003325d0(EffSourceDescriptor *descriptor)
   TrackLoadRecord((u8 *)instance,kind,(u8 *)record);
   kind = descriptor->id;
   FUN_00332ac0((u8 *)track,kind,(u8 *)&record->parameters);
-  extra = mdlEffectResolveRelPtrB((int)descriptor);
+  extra = mdlEffectResolveRelPtrB(descriptor);
   if (extra != 0) {
     FUN_00332470((u8 *)track,descriptor->kind,extra);
   }
@@ -10410,13 +10366,13 @@ EffTrackInstance *FUN_003325d0(EffSourceDescriptor *descriptor)
 // FUN_00332700
 void TrackFreeInstance(u8 *instance)
 {
-    u32 particle;
+    void *particle;
     EffTrackRibbons *ribbons;
     u8 *path;
 
     particle = ((EffTrackInstance *)instance)->particle;
     if (particle != 0) {
-        FUN_00326740((int)((void *)particle));
+        FUN_00326740(particle);
     }
     ribbons = ((EffTrackInstance *)instance)->ribbons;
     if (ribbons != NULL) {
@@ -10424,7 +10380,7 @@ void TrackFreeInstance(u8 *instance)
     }
     path = ((EffTrackInstance *)instance)->path;
     if (path != NULL) {
-        mdlEffectFreeEmitterAllocation((int)path);
+        mdlEffectFreeEmitterAllocation(path);
     }
     RwFree(instance);
 }
@@ -10556,13 +10512,13 @@ void TrackLoadRecord(u8 *instance, u16 kind, u8 *record)
 void FUN_00332ac0(u8 *instance, int kind, u8 *parameters)
 {
     MdlEffectParticleInstance *owner;
-    u32 created;
+    EffTrackPath *created;
 
     owner = (MdlEffectParticleInstance *)instance;
     if (owner->resource != 0) {
-        mdlEffectFreeEmitterAllocation((int)owner->resource);
+        mdlEffectFreeEmitterAllocation(owner->resource);
     }
-    created = (u32)FUN_00332070((u16)kind, owner->id, parameters);
+    created = FUN_00332070((u16)kind, owner->id, parameters);
     owner->resource = created;
 }
 
@@ -10666,8 +10622,8 @@ void TrackUpdateSlots(u8 *instance)
     if ((u32)((EffTrackPath *)track->path)->ticks < track->record.drawStart) {
         return;
     }
-    mdlSetObjectHeaderValue((void *)track->particle, track->packedColor);
-    ParticleUpdateScaled((u8 *)track->particle, track->record.width / 10.0f);
+    mdlSetObjectHeaderValue(track->particle, track->packedColor);
+    ParticleUpdateScaled(track->particle, track->record.width / 10.0f);
 }
 
 
@@ -10691,8 +10647,8 @@ void TrackApplyWidth(int *instance)
             ribbons = track->ribbons;
             parameters = (EffTrackPathParameters *)path->parameters;
             if ((path->flags & 1) != 0) {
-                mdlEffectLoadQuadB((int)path, (u32 *)&rotation);
-                mdlEffectLoadQuadA((s32)track->path, (u32 *)&position);
+                mdlEffectLoadQuadB(path, &rotation);
+                mdlEffectLoadQuadA(track->path, &position);
                 FUN_00324470(1.0f, ribbons->ribbon, (u32 *)&position, (const f32 *)&rotation);
                 FUN_00324470(1.0f, ribbons->cap, (u32 *)&position, (const f32 *)&rotation);
             }
@@ -10727,8 +10683,8 @@ void TrackRefresh(int *instance)
             ribbons = track->ribbons;
             parameters = (EffTrackPathParameters *)path->parameters;
             if ((path->flags & 1) != 0) {
-                mdlEffectLoadQuadB((int)path, (u32 *)&rotation);
-                mdlEffectLoadQuadA((s32)track->path, (u32 *)&position);
+                mdlEffectLoadQuadB(path, &rotation);
+                mdlEffectLoadQuadA(track->path, &position);
                 FUN_00324470(1.0f, ribbons->ribbon, (u32 *)&position, (const f32 *)&rotation);
                 FUN_00324470(1.0f, ribbons->cap, (u32 *)&position, (const f32 *)&rotation);
             }
@@ -10744,26 +10700,26 @@ void TrackRefresh(int *instance)
 // FUN_00333020
 void TrackSetPosition(u8 *instance, u32 *position)
 {
-    mdlEffectStoreQuadA((s32)((EffTrackInstance *)instance)->path, position);
+    mdlEffectStoreQuadA(((EffTrackInstance *)instance)->path, position);
 }
 
 
 // FUN_00333050
 void FUN_00333050(u8 *instance, u32 *position)
 {
-    mdlEffectStoreQuadB((s32)((EffTrackInstance *)instance)->path, position);
+    mdlEffectStoreQuadB(((EffTrackInstance *)instance)->path, position);
 }
 
 
 // FUN_00333080
 void TrackSetColor(u8 *instance, u32 color)
 {
-    u32 particle;
+    void *particle;
 
     ((EffTrackInstance *)instance)->packedColor = color;
     particle = ((EffTrackInstance *)instance)->particle;
     if (particle != 0) {
-        mdlSetObjectHeaderValue((void *)particle, color);
+        mdlSetObjectHeaderValue(particle, color);
     }
 }
 
@@ -11808,7 +11764,7 @@ void ThunderBoltWriteRows(EffThunderInstance *effect)
     duration = params->duration;
     if (duration >= age || duration == 0) {
         copies = params->copies;
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&params->tint.color, (u8 *)&params->tint.opacity, age, duration);
+        sampledColor = mdlEffectSamplePackedColor(&params->tint.color, &params->tint.opacity, age, duration);
         parentColor = effect->packedColor;
         EFFECT_VU_UNPACK_SCALED_V0_LOADING(parentColor, normalization, 0.003921569f);
         effectVuCopy10To11();
@@ -12377,7 +12333,7 @@ void ThunderOrbitBoltWriteRows(EffThunderInstance *effect)
     duration = params->duration;
     if (duration >= age || duration == 0) {
         copies = params->copies;
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&params->tint.color, (u8 *)&params->tint.opacity, age, duration);
+        sampledColor = mdlEffectSamplePackedColor(&params->tint.color, &params->tint.opacity, age, duration);
         parentColor = effect->packedColor;
         EFFECT_VU_UNPACK_SCALED_V0_LOADING(parentColor, normalization, 0.003921569f);
         effectVuCopy10To11();
@@ -12940,7 +12896,7 @@ void ThunderPairedWriteRows(EffThunderInstance *effect)
     duration = params->duration;
     if (duration >= age || duration == 0) {
         copies = params->copies;
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&params->tint.color, (u8 *)&params->tint.opacity, age, duration);
+        sampledColor = mdlEffectSamplePackedColor(&params->tint.color, &params->tint.opacity, age, duration);
         parentColor = effect->packedColor;
         EFFECT_VU_UNPACK_SCALED_V0_LOADING(parentColor, normalization, 0.003921569f);
         effectVuCopy10To11();
@@ -13024,12 +12980,12 @@ EffThunderInstance *FUN_00337a60(u32 kind, EffThunderParameters *source)
 
 
 // FUN_00337B70
-void FUN_00337b70(int script)
+void FUN_00337b70(MdlEffectScript *script)
 {
     void *value;
 
     value = mdlEffectResolveRelPtrA(script);
-    FUN_00337a60(((MdlEffectScript *)script)->id, value);
+    FUN_00337a60(script->id, value);
 }
 
 // FUN_00337BB0
@@ -13298,7 +13254,7 @@ void FUN_00338360(MdlEffectVectorInstance *ring)
     u32 lastFrame = params->lastFrame;
 
     if (lastFrame >= age || lastFrame == 0) {
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&params->tint.color, (u8 *)&params->tint.opacity, age, lastFrame);
+        sampledColor = mdlEffectSamplePackedColor(&params->tint.color, &params->tint.opacity, age, lastFrame);
         parentColor = ring->packedColor;
         EFFECT_VU_UNPACK_SCALED_V0(parentColor, 0.003921569f);
         effectVuCopy10To11();
@@ -13577,7 +13533,7 @@ void RingUpdateLineSegment(MdlEffectVectorInstance *ring)
     u32 lastFrame = params->lastFrame;
 
     if (lastFrame >= age || lastFrame == 0) {
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&params->tint.color, (u8 *)&params->tint.opacity, age, lastFrame);
+        sampledColor = mdlEffectSamplePackedColor(&params->tint.color, &params->tint.opacity, age, lastFrame);
         parentColor = ring->packedColor;
         EFFECT_VU_UNPACK_SCALED_V0(parentColor, 0.003921569f);
         effectVuCopy10To11();
@@ -13805,7 +13761,7 @@ void FUN_00339200(MdlEffectVectorInstance *ring)
     u32 lastFrame = params->lastFrame;
 
     if (lastFrame >= age || lastFrame == 0) {
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&params->tint.color, (u8 *)&params->tint.opacity, age, lastFrame);
+        sampledColor = mdlEffectSamplePackedColor(&params->tint.color, &params->tint.opacity, age, lastFrame);
         parentColor = ring->packedColor;
         EFFECT_VU_UNPACK_SCALED_V0(parentColor, 0.003921569f);
         effectVuCopy10To11();
@@ -13862,12 +13818,12 @@ MdlEffectVectorInstance *FUN_003393d0(u32 kind, const void *parameters)
 
 
 // FUN_003394F0
-void FUN_003394f0(int script)
+void FUN_003394f0(MdlEffectScript *script)
 {
     void *value;
 
     value = mdlEffectResolveRelPtrA(script);
-    FUN_003393d0(((MdlEffectScript *)script)->id, value);
+    FUN_003393d0(script->id, value);
 }
 
 // FUN_00339530
@@ -14293,7 +14249,7 @@ void FUN_0033a220(FlashEffect *effect)
     u32 lastFrame = params->lastFrame;
 
     if (frame <= lastFrame || lastFrame == 0) {
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&params->tint.color, (u8 *)&params->tint.opacity, frame, lastFrame);
+        sampledColor = mdlEffectSamplePackedColor(&params->tint.color, &params->tint.opacity, frame, lastFrame);
         parentColor = effect->color;
         EFFECT_VU_UNPACK_SCALED_V0(parentColor, 0.003921569f);
         effectVuCopy10To11();
@@ -14688,7 +14644,7 @@ void FUN_0033af10(FlashEffect *effect)
     u32 lastFrame = params->lastFrame;
 
     if (frame <= lastFrame || lastFrame == 0) {
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&params->tint.color, (u8 *)&params->tint.opacity, frame, lastFrame);
+        sampledColor = mdlEffectSamplePackedColor(&params->tint.color, &params->tint.opacity, frame, lastFrame);
         parentColor = effect->color;
         EFFECT_VU_UNPACK_SCALED_V0(parentColor, 0.003921569f);
         effectVuCopy10To11();
@@ -15079,7 +15035,7 @@ void FUN_0033bbe0(FlashEffect *effect)
     u32 lastFrame = params->lastFrame;
 
     if (frame <= lastFrame || lastFrame == 0) {
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&params->tint.color, (u8 *)&params->tint.opacity, frame, lastFrame);
+        sampledColor = mdlEffectSamplePackedColor(&params->tint.color, &params->tint.opacity, frame, lastFrame);
         parentColor = effect->color;
         EFFECT_VU_UNPACK_SCALED_V0(parentColor, 0.003921569f);
         effectVuCopy10To11();
@@ -15209,7 +15165,7 @@ typedef struct FlashDirectionalAllocation {
 #pragma push
 #pragma opt_propagation off
 // FUN_0033BFA0
-u32 FUN_0033bfa0(u32 *object, const void *texture)
+FlashDirectionalState *FUN_0033bfa0(u32 *object, const void *texture)
 {
     MdlEffectBillboardParams *params;
     EffGeometryBlock *geometry;
@@ -15236,7 +15192,7 @@ u32 FUN_0033bfa0(u32 *object, const void *texture)
         GeometryBlockSetTextureFromHandle(block->geometry, texture);
     }
     FUN_0033be90((int)block, (int)object);
-    return (u32)block;
+    return block;
 }
 #pragma pop
 
@@ -15245,7 +15201,7 @@ u32 FUN_0033bfa0(u32 *object, const void *texture)
 #pragma push
 #pragma opt_propagation off
 // FUN_0033C0A0
-u32 FUN_0033c0a0(int object)
+FlashDirectionalState *FUN_0033c0a0(int object)
 {
     FlashBlock *source;
     MdlEffectBillboardParams *params;
@@ -15266,7 +15222,7 @@ u32 FUN_0033c0a0(int object)
     geometry = GeometryCloneBlock(source->geometry);
     block->geometry = geometry;
     FUN_0033be90((u32)block, (int)params);
-    return (u32)block;
+    return block;
 }
 #pragma pop
 
@@ -15523,7 +15479,7 @@ void FUN_0033c960(FlashEffect *effect)
     u32 lastFrame = params->lastFrame;
 
     if (frame <= lastFrame || lastFrame == 0) {
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&params->tint.color, (u8 *)&params->tint.opacity, frame, lastFrame);
+        sampledColor = mdlEffectSamplePackedColor(&params->tint.color, &params->tint.opacity, frame, lastFrame);
         parentColor = effect->color;
         EFFECT_VU_UNPACK_SCALED_V0(parentColor, 0.003921569f);
         effectVuCopy10To11();
@@ -15940,7 +15896,7 @@ void FUN_0033d6d0(FlashEffect *effect)
     u32 lastFrame = params->lastFrame;
 
     if (frame <= lastFrame || lastFrame == 0) {
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&params->tint.color, (u8 *)&params->tint.opacity, frame, lastFrame);
+        sampledColor = mdlEffectSamplePackedColor(&params->tint.color, &params->tint.opacity, frame, lastFrame);
         parentColor = effect->color;
         EFFECT_VU_UNPACK_SCALED_V0(parentColor, 0.003921569f);
         effectVuCopy10To11();
@@ -16374,7 +16330,7 @@ void FUN_0033e540(FlashEffect *effect)
     u32 lastFrame = params->lastFrame;
 
     if (frame <= lastFrame || lastFrame == 0) {
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&params->tint.color, (u8 *)&params->tint.opacity, frame, lastFrame);
+        sampledColor = mdlEffectSamplePackedColor(&params->tint.color, &params->tint.opacity, frame, lastFrame);
         parentColor = effect->color;
         EFFECT_VU_UNPACK_SCALED_V0(parentColor, 0.003921569f);
         effectVuCopy10To11();
@@ -16749,7 +16705,7 @@ void FUN_0033f2e0(FlashEffect *effect)
     u32 lastFrame = params->lastFrame;
 
     if (frame <= lastFrame || lastFrame == 0) {
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&params->tint.color, (u8 *)&params->tint.opacity, frame, lastFrame);
+        sampledColor = mdlEffectSamplePackedColor(&params->tint.color, &params->tint.opacity, frame, lastFrame);
         parentColor = effect->color;
         EFFECT_VU_UNPACK_SCALED_V0(parentColor, 0.003921569f);
         effectVuCopy10To11();
@@ -17204,7 +17160,7 @@ void FUN_00340100(FlashEffect *effect)
     u32 lastFrame = params->lastFrame;
 
     if (frame <= lastFrame || lastFrame == 0) {
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&params->tint.color, (u8 *)&params->tint.opacity, frame, lastFrame);
+        sampledColor = mdlEffectSamplePackedColor(&params->tint.color, &params->tint.opacity, frame, lastFrame);
         parentColor = effect->color;
         EFFECT_VU_UNPACK_SCALED_V0(parentColor, 0.003921569f);
         effectVuCopy10To11();
@@ -18039,7 +17995,7 @@ void FUN_00341ba0(FlashEffect *effect)
     u32 lastFrame = params->lastFrame;
 
     if (frame <= lastFrame || lastFrame == 0) {
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&params->tint.color, (u8 *)&params->tint.opacity, frame, lastFrame);
+        sampledColor = mdlEffectSamplePackedColor(&params->tint.color, &params->tint.opacity, frame, lastFrame);
         parentColor = effect->color;
         EFFECT_VU_UNPACK_SCALED_V0(parentColor, 0.003921569f);
         effectVuCopy10To11();
@@ -18114,7 +18070,7 @@ MdlEffectVectorInstance *FUN_00341f10(u32 kind, const void *parameters)
 
 
 // FUN_00341FD0
-MdlEffectVectorInstance *FUN_00341fd0(u32 object)
+MdlEffectVectorInstance *FUN_00341fd0(MdlEffectSpawnSource *object)
 {
     MdlEffectSpawnSource *source;
     u32 kind;
@@ -18123,7 +18079,7 @@ MdlEffectVectorInstance *FUN_00341fd0(u32 object)
     void *relB;
     MdlEffectVectorInstance *effect;
 
-    source = (MdlEffectSpawnSource *)object;
+    source = object;
     relB = mdlEffectResolveRelPtrB(object);
     switch (source->argument) {
     case 1:
@@ -18660,7 +18616,7 @@ static __inline u32 windModulateParticleColor(const MdlEffectWindParameters *par
     u32 particleColor;
     u32 effectColor;
 
-    particleColor = mdlEffectSamplePackedColor((u8 *)&params->particleTint.color, (u8 *)&params->particleTint.opacity, age, lifetime);
+    particleColor = mdlEffectSamplePackedColor(&params->particleTint.color, &params->particleTint.opacity, age, lifetime);
     EFFECT_VU_UNPACK_SCALED_V0(particleColor, 0.003921569f);
     effectVuCopy10To11();
     effectColor = combined;
@@ -18690,7 +18646,7 @@ void FUN_00343410(MdlEffectVectorInstance *effect)
     lastFrame = params->lastFrame;
     if (lastFrame >= elapsed || lastFrame == 0) {
         entry = (MdlEffectEntry30 *)block->entries;
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&params->tint.color, (u8 *)&params->tint.opacity, elapsed, lastFrame);
+        sampledColor = mdlEffectSamplePackedColor(&params->tint.color, &params->tint.opacity, elapsed, lastFrame);
         tintColor = effect->packedColor;
         EFFECT_VU_UNPACK_SCALED_V0(tintColor, 0.003921569f);
         effectVuCopy10To11();
@@ -19197,7 +19153,7 @@ void FUN_00344720(MdlEffectVectorInstance *effect)
     lastFrame = params->lastFrame;
     if (lastFrame >= elapsed || lastFrame == 0) {
         entry = (MdlEffectEntry30 *)block->entries;
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&params->tint.color, (u8 *)&params->tint.opacity, elapsed, lastFrame);
+        sampledColor = mdlEffectSamplePackedColor(&params->tint.color, &params->tint.opacity, elapsed, lastFrame);
         tintColor = effect->packedColor;
         EFFECT_VU_UNPACK_SCALED_V0(tintColor, 0.003921569f);
         effectVuCopy10To11();
@@ -19669,7 +19625,7 @@ void FUN_00345970(MdlEffectVectorInstance *effect)
     lastFrame = params->lastFrame;
     if (lastFrame >= elapsed || lastFrame == 0) {
         entry = (MdlEffectEntry2C *)block->entries;
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&params->tint.color, (u8 *)&params->tint.opacity, elapsed, lastFrame);
+        sampledColor = mdlEffectSamplePackedColor(&params->tint.color, &params->tint.opacity, elapsed, lastFrame);
         tintColor = effect->packedColor;
         EFFECT_VU_UNPACK_SCALED_V0(tintColor, 0.003921569f);
         effectVuCopy10To11();
@@ -19742,7 +19698,7 @@ MdlEffectVectorInstance *FUN_00345cf0(u32 kind, const void *parameters)
 
 
 // FUN_00345DB0
-MdlEffectVectorInstance *FUN_00345db0(int params)
+MdlEffectVectorInstance *FUN_00345db0(MdlEffectSpawnSource *params)
 {
     MdlEffectSpawnSource *source;
     u16 type;
@@ -19751,7 +19707,7 @@ MdlEffectVectorInstance *FUN_00345db0(int params)
     MdlEffectVectorInstance *object;
     u32 data;
 
-    source = (MdlEffectSpawnSource *)params;
+    source = params;
     extra = mdlEffectResolveRelPtrB(params);
     switch (source->argument) {
     case 1:
@@ -19861,7 +19817,7 @@ void FUN_00346180(u8 *instance, f32 *scale) {
 
 
 // FUN_003461A0
-u32 FUN_003461a0(u32 object)
+MdlEffectSpriteWork *FUN_003461a0(MdlEffectSpawnSource *object)
 {
     MdlEffectSpriteWork *work;
     EffGeometryBlock *model;
@@ -19869,7 +19825,7 @@ u32 FUN_003461a0(u32 object)
     void *value;
     MdlEffectSpawnSource *source;
 
-    source = (MdlEffectSpawnSource *)object;
+    source = object;
     work = (MdlEffectSpriteWork *)RwMalloc(sizeof(MdlEffectSpriteWork), 0x40000);
     memset(work, 0, sizeof(MdlEffectSpriteWork));
     __asm__ volatile ("sqc2 vf0, 0(%0)" : : "r"(work) : "memory");
@@ -19877,7 +19833,7 @@ u32 FUN_003461a0(u32 object)
     work->packedColor = 0xffffffff;
     work->scale = 1.0f;
     if (object == 0) {
-        return (u32)work;
+        return work;
     }
     model = FUN_003233a0(1, 2, 4, kEffectQuadIndicesZOrder, 0x4c);
     work->geometry = model;
@@ -19905,15 +19861,15 @@ u32 FUN_003461a0(u32 object)
             break;
         }
     }
-    return (u32)work;
+    return work;
 }
 
 
 // FUN_00346350
-void mdlEffectDestroyInstance(int instance)
+void mdlEffectDestroyInstance(void *instance)
 {
-    s32 tlpRef;
-    s32 trackInstance;
+    MdlEffectFrameAnim *tlpRef;
+    MdlEffectTrackInstance *trackInstance;
 
     tlpRef = ((MdlEffectSpriteInstance *)instance)->tlpRef;
     if (tlpRef != 0) {
@@ -19924,43 +19880,43 @@ void mdlEffectDestroyInstance(int instance)
         FUN_00322660(trackInstance);
     }
     GeometryBlockDestroy(((MdlEffectSpriteInstance *)instance)->geometry);
-    RwFree((void *)instance);
+    RwFree(instance);
 }
 
 
 // FUN_003463C0
 void *mdlEffectCloneInstance(void *source)
 {
-    u8 *original = (u8 *)source;
-    u8 *clone;
+    MdlEffectSpriteWork *original = source;
+    MdlEffectSpriteWork *clone;
     EffGeometryBlock *geometryBlock;
     u8 *colors;
 
-    clone = (void *)FUN_003461a0((u32)NULL);
-    geometryBlock = GeometryCloneBlock(((MdlEffectSpriteInstance *)original)->geometry);
-    ((MdlEffectSpriteInstance *)clone)->geometry = geometryBlock;
+    clone = FUN_003461a0(NULL);
+    geometryBlock = GeometryCloneBlock(original->geometry);
+    clone->geometry = geometryBlock;
     colors = (u8 *)geometryBlock->atomic->geometry->preLitLum;
     ((s32 *)colors)[0] = -1;
     ((s32 *)colors)[1] = -1;
     ((s32 *)colors)[2] = -1;
     ((s32 *)colors)[3] = -1;
-    memcpy(clone + 0x30, original + 0x30, 0x98);
-    mdlEffectCopyReferences((int)clone, (int)original);
+    memcpy(&clone->params, &original->params, sizeof(clone->params));
+    mdlEffectCopyReferences(clone, original);
     return clone;
 }
 
 
 // FUN_00346460
-void mdlEffectCopyReferences(int destination, int source)
+void mdlEffectCopyReferences(void *destination, void *source)
 {
-    MdlEffectSpriteInstance *to = (MdlEffectSpriteInstance *)destination;
-    MdlEffectSpriteInstance *from = (MdlEffectSpriteInstance *)source;
+    MdlEffectSpriteInstance *to = destination;
+    MdlEffectSpriteInstance *from = source;
 
     if (from->tracks != 0) {
         if (to->tracks != 0) {
             FUN_00322660(to->tracks);
         }
-        to->tracks = FUN_003225d0((int *)from->tracks);
+        to->tracks = FUN_003225d0(from->tracks);
     } else if (from->tlpRef != 0) {
         if (to->tlpRef != 0) {
             FUN_00322f20(to->tlpRef);
@@ -20036,7 +19992,7 @@ void EffSpriteUpdate(u8 *instance)
         return;
     }
     if (age >= duration && duration > 0) {
-        if (sprite->params.size.repeat != 0) {
+        if (sprite->params.size.keys.option != 0) {
             sprite->age = 0;
             age = 0;
         } else {
@@ -20044,7 +20000,7 @@ void EffSpriteUpdate(u8 *instance)
         }
     }
     GeometryBlockSetFrameMatrix(model, (RwV3d *)sprite->position, sprite->rotation, sprite->scale);
-    sampledColor = mdlEffectSamplePackedColor((u8 *)&sprite->params.tint.color, (u8 *)&sprite->params.tint.opacity, age, duration);
+    sampledColor = mdlEffectSamplePackedColor(&sprite->params.tint.color, &sprite->params.tint.opacity, age, duration);
     parentColor = sprite->packedColor;
     EFFECT_VU_UNPACK_SCALED_V0_LOADING(parentColor, colorScale, 0.003921569f);
     effectVuCopy10To11();
@@ -20059,9 +20015,9 @@ void EffSpriteUpdate(u8 *instance)
         model->material->color = tint;
         tint.a = 255;
     }
-    scale = mdlEffectSampleScalarKeys((u8 *)&sprite->params.size, age, duration);
+    scale = mdlEffectSampleScalarKeys(&sprite->params.size.keys, age, duration);
     scale = scale * sprite->params.sizeScale;
-    rotation = mdlEffectSampleScalarKeys((u8 *)&sprite->params.rotation, age, duration);
+    rotation = mdlEffectSampleScalarKeys(&sprite->params.rotation.keys, age, duration);
     if (sprite->tracks != 0) {
         f32 scaleU;
         f32 scaleV;
@@ -20264,7 +20220,7 @@ u32 FUN_00347170(const f32 (*matrix)[4])
 #pragma opt_loop_invariants off
 
 // FUN_003472D0
-u32 mdlEffectCreateGridForObject(int source)
+u32 mdlEffectCreateGridForObject(MdlEffectSource *source)
 {
     void *record;
 
@@ -20349,7 +20305,7 @@ void mdlEffectRenderFlares(MdlEffectFlareInstance *instance)
     maxDistance = sqrtf(152576.0f);
     scale = (maxDistance - dist) / maxDistance;
     scale = scale * instance->scale;
-    sampledColor = mdlEffectSamplePackedColor((u8 *)&instance->tint.color, (u8 *)&instance->tint.opacity, age, duration);
+    sampledColor = mdlEffectSamplePackedColor(&instance->tint.color, &instance->tint.opacity, age, duration);
     EFFECT_VU_UNPACK_SCALED_V0_TO11(sampledColor, 0.003921569f);
     baseColor = instance->packedColor;
     EFFECT_VU_UNPACK_SCALED_V0(baseColor, 0.003921569f);
@@ -20695,7 +20651,7 @@ void FUN_00347f80(void)
 
 
 // FUN_00347FC0
-u32 FUN_00347fc0(int object)
+u32 FUN_00347fc0(MdlEffectSource *object)
 {
     void *source;
     u32 raw;
@@ -20710,11 +20666,11 @@ u32 FUN_00347fc0(int object)
 
 
 // FUN_00348030
-void mdlEffectReleaseSequenceFrame(int instance)
+void mdlEffectReleaseSequenceFrame(void *instance)
 {
     RwFrameTranslate(gEffectShakeFrame, &gEffectZeroPosition, 0);
     gEffectShakePending = 0;
-    RwFree((void *)instance);
+    RwFree(instance);
 }
 
 
@@ -21352,7 +21308,7 @@ void effBlurFilterUpdateScreenRect(BlurFilterNode *node)
         base->unk04.unsignedValue = config->tint.opacity.resourceId.signedValue;
     }
     if (duration >= elapsed) {
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&config->tint.color, (u8 *)&config->tint.opacity, elapsed, duration);
+        sampledColor = mdlEffectSamplePackedColor(&config->tint.color, &config->tint.opacity, elapsed, duration);
         effectColor = node->color;
         EFFECT_VU_UNPACK_SCALED_V0(effectColor, 0.003921569f);
         effectVuCopy10To11();
@@ -21360,8 +21316,8 @@ void effBlurFilterUpdateScreenRect(BlurFilterNode *node)
         EFFECT_VU_UNPACK_SCALED_V0(sampleColor, 0.003921569f);
         effectVuMultiply10By11();
         base->unk00.signedValue = effectVuPackColorViaSlotV0();
-        base->unk0C.scalar = 1.0f + 0.01f * mdlEffectSampleScalarKeys((u8 *)&config->intensity.keys, elapsed, duration);
-        base->unk08.scalar = 0.01f * mdlEffectSampleScalarKeys((u8 *)&config->spread.keys, elapsed, duration);
+        base->unk0C.scalar = 1.0f + 0.01f * mdlEffectSampleScalarKeys(&config->intensity.keys, elapsed, duration);
+        base->unk08.scalar = 0.01f * mdlEffectSampleScalarKeys(&config->spread.keys, elapsed, duration);
         return;
     }
     base->unk00.signedByte[3] = 0;
@@ -21410,7 +21366,7 @@ void effBlurFilterUpdateRectFromScale(BlurFilterNode *node)
         elapsed = node->elapsed;
     }
     if (duration >= elapsed) {
-        extent = mdlEffectSampleScalarKeys((u8 *)&config->extent.keys, elapsed, duration);
+        extent = mdlEffectSampleScalarKeys(&config->extent.keys, elapsed, duration);
         if (config->screenSpace != 0) {
             base->unk14.scalar = 320.0f;
             base->unk18.scalar = 224.0f;
@@ -21430,7 +21386,7 @@ void effBlurFilterUpdateRectFromScale(BlurFilterNode *node)
             base->unk24 = anchor.lane[0] + radius;
             base->unk28.scalar = anchor.lane[1] + radius;
         }
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&config->tint.color, (u8 *)&config->tint.opacity, elapsed, duration);
+        sampledColor = mdlEffectSamplePackedColor(&config->tint.color, &config->tint.opacity, elapsed, duration);
         effectColor = node->color;
         EFFECT_VU_UNPACK_SCALED_V0(effectColor, 0.003921569f);
         effectVuCopy10To11();
@@ -21438,8 +21394,8 @@ void effBlurFilterUpdateRectFromScale(BlurFilterNode *node)
         EFFECT_VU_UNPACK_SCALED_V0(sampleColor, 0.003921569f);
         effectVuMultiply10By11();
         base->unk04.colour.word = effectVuPackColorViaSlotV0();
-        base->unk10.scalar = 1.0f + 0.01f * mdlEffectSampleScalarKeys((u8 *)&config->intensity.keys, elapsed, duration);
-        base->unk0C.scalar = 0.01f * mdlEffectSampleScalarKeys((u8 *)&config->spread.keys, elapsed, duration);
+        base->unk10.scalar = 1.0f + 0.01f * mdlEffectSampleScalarKeys(&config->intensity.keys, elapsed, duration);
+        base->unk0C.scalar = 0.01f * mdlEffectSampleScalarKeys(&config->spread.keys, elapsed, duration);
         base->unk08.signedValue = config->tint.opacity.resourceId.signedValue;
         return;
     }
@@ -21547,7 +21503,7 @@ void FUN_00349fd0(BlurFilterNode *node)
         elapsed = node->elapsed;
     }
     if (duration >= elapsed) {
-        extent = mdlEffectSampleScalarKeys((u8 *)&config->extent.keys, elapsed, duration);
+        extent = mdlEffectSampleScalarKeys(&config->extent.keys, elapsed, duration);
         if (config->screenSpace != 0) {
             base->unk1C = 320.0f;
             base->unk20 = 224.0f;
@@ -21561,7 +21517,7 @@ void FUN_00349fd0(BlurFilterNode *node)
             base->unk1C = anchor.lane[0];
             base->unk20 = anchor.lane[1];
         }
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&config->tint.color, (u8 *)&config->tint.opacity, elapsed, duration);
+        sampledColor = mdlEffectSamplePackedColor(&config->tint.color, &config->tint.opacity, elapsed, duration);
         effectColor = node->color;
         EFFECT_VU_UNPACK_SCALED_V0(effectColor, 0.003921569f);
         effectVuCopy10To11();
@@ -21569,8 +21525,8 @@ void FUN_00349fd0(BlurFilterNode *node)
         EFFECT_VU_UNPACK_SCALED_V0(sampleColor, 0.003921569f);
         effectVuMultiply10By11();
         base->unk0C.colour.word = effectVuPackColorViaSlotV0();
-        base->unk18.scalar = 0.01f * mdlEffectSampleScalarKeys((u8 *)&config->intensity.keys, elapsed, duration);
-        base->unk14.scalar = 0.01f * mdlEffectSampleScalarKeys((u8 *)&config->spread.keys, elapsed, duration);
+        base->unk18.scalar = 0.01f * mdlEffectSampleScalarKeys(&config->intensity.keys, elapsed, duration);
+        base->unk14.scalar = 0.01f * mdlEffectSampleScalarKeys(&config->spread.keys, elapsed, duration);
         base->unk10.signedValue = config->tint.opacity.resourceId.signedValue;
         FUN_00349090(base, slots);
         return;
@@ -21665,7 +21621,7 @@ void effBlurFilterStepSlotsC(BlurFilterNode *node)
         elapsed = node->elapsed;
     }
     if (duration >= elapsed) {
-        extent = mdlEffectSampleScalarKeys((u8 *)&config->extent.keys, elapsed, duration);
+        extent = mdlEffectSampleScalarKeys(&config->extent.keys, elapsed, duration);
         if (config->screenSpace != 0) {
             base->unk20 = 320.0f;
             base->unk24 = 224.0f;
@@ -21679,7 +21635,7 @@ void effBlurFilterStepSlotsC(BlurFilterNode *node)
             base->unk20 = anchor.lane[0];
             base->unk24 = anchor.lane[1];
         }
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&config->tint.color, (u8 *)&config->tint.opacity, elapsed, duration);
+        sampledColor = mdlEffectSamplePackedColor(&config->tint.color, &config->tint.opacity, elapsed, duration);
         effectColor = node->color;
         EFFECT_VU_UNPACK_SCALED_V0(effectColor, 0.003921569f);
         effectVuCopy10To11();
@@ -21687,8 +21643,8 @@ void effBlurFilterStepSlotsC(BlurFilterNode *node)
         EFFECT_VU_UNPACK_SCALED_V0(sampleColor, 0.003921569f);
         effectVuMultiply10By11();
         base->unk0C.colour.word = effectVuPackColorViaSlotV0();
-        base->unk1C = 0.01f * mdlEffectSampleScalarKeys((u8 *)&config->intensity.keys, elapsed, duration);
-        base->unk14.scalar = 0.01f * mdlEffectSampleScalarKeys((u8 *)&config->spread.keys, elapsed, duration);
+        base->unk1C = 0.01f * mdlEffectSampleScalarKeys(&config->intensity.keys, elapsed, duration);
+        base->unk14.scalar = 0.01f * mdlEffectSampleScalarKeys(&config->spread.keys, elapsed, duration);
         base->unk10.signedValue = config->tint.opacity.resourceId.signedValue;
         effBlurFilterAdvanceSlots(base, slots);
         return;
@@ -21750,7 +21706,7 @@ void effBlurFilterUpdateScreenRectSimple(BlurFilterNode *node)
         base->unk04.unsignedValue = config->tint.opacity.resourceId.signedValue;
     }
     if (duration >= elapsed) {
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&config->tint.color, (u8 *)&config->tint.opacity, elapsed, duration);
+        sampledColor = mdlEffectSamplePackedColor(&config->tint.color, &config->tint.opacity, elapsed, duration);
         effectColor = node->color;
         EFFECT_VU_UNPACK_SCALED_V0(effectColor, 0.003921569f);
         effectVuCopy10To11();
@@ -21758,8 +21714,8 @@ void effBlurFilterUpdateScreenRectSimple(BlurFilterNode *node)
         EFFECT_VU_UNPACK_SCALED_V0(sampleColor, 0.003921569f);
         effectVuMultiply10By11();
         base->unk00.signedValue = effectVuPackColorViaSlotV0();
-        base->unk0C.scalar = 1.0f + mdlEffectSampleScalarKeys((u8 *)&config->intensity.keys, elapsed, duration);
-        base->unk08.scalar = mdlEffectSampleScalarKeys((u8 *)&config->spread.keys, elapsed, duration);
+        base->unk0C.scalar = 1.0f + mdlEffectSampleScalarKeys(&config->intensity.keys, elapsed, duration);
+        base->unk08.scalar = mdlEffectSampleScalarKeys(&config->spread.keys, elapsed, duration);
         return;
     }
     base->unk00.signedByte[3] = 0;
@@ -21846,7 +21802,7 @@ void FUN_0034a9c0(BlurFilterNode *node)
         elapsed = node->elapsed;
     }
     if (duration >= elapsed) {
-        extent = mdlEffectSampleScalarKeys((u8 *)&config->extent.keys, elapsed, duration);
+        extent = mdlEffectSampleScalarKeys(&config->extent.keys, elapsed, duration);
         if (config->screenSpace != 0) {
             base->unk1C = 320.0f;
             base->unk20 = 224.0f;
@@ -21860,7 +21816,7 @@ void FUN_0034a9c0(BlurFilterNode *node)
             base->unk1C = anchor.lane[0];
             base->unk20 = anchor.lane[1];
         }
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&config->tint.color, (u8 *)&config->tint.opacity, elapsed, duration);
+        sampledColor = mdlEffectSamplePackedColor(&config->tint.color, &config->tint.opacity, elapsed, duration);
         effectColor = node->color;
         EFFECT_VU_UNPACK_SCALED_V0(effectColor, 0.003921569f);
         effectVuCopy10To11();
@@ -21868,8 +21824,8 @@ void FUN_0034a9c0(BlurFilterNode *node)
         EFFECT_VU_UNPACK_SCALED_V0(sampleColor, 0.003921569f);
         effectVuMultiply10By11();
         base->unk0C.colour.word = effectVuPackColorViaSlotV0();
-        base->unk18.scalar = 0.01f * mdlEffectSampleScalarKeys((u8 *)&config->intensity.keys, elapsed, duration);
-        base->unk14.scalar = 0.01f * mdlEffectSampleScalarKeys((u8 *)&config->spread.keys, elapsed, duration);
+        base->unk18.scalar = 0.01f * mdlEffectSampleScalarKeys(&config->intensity.keys, elapsed, duration);
+        base->unk14.scalar = 0.01f * mdlEffectSampleScalarKeys(&config->spread.keys, elapsed, duration);
         base->unk10.signedValue = config->tint.opacity.resourceId.signedValue;
         FUN_00349450(base, slots);
         return;
@@ -21928,7 +21884,7 @@ void effBlurFilterUpdateScreenRectFlagged(BlurFilterNode *node)
         base->unk04.unsignedValue = config->tint.opacity.resourceId.signedValue;
     }
     if (duration >= elapsed) {
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&config->tint.color, (u8 *)&config->tint.opacity, elapsed, duration);
+        sampledColor = mdlEffectSamplePackedColor(&config->tint.color, &config->tint.opacity, elapsed, duration);
         effectColor = node->color;
         EFFECT_VU_UNPACK_SCALED_V0(effectColor, 0.003921569f);
         effectVuCopy10To11();
@@ -21985,7 +21941,7 @@ void effBlurFilterUpdateRectFromScaleAux(BlurFilterNode *node)
         elapsed = node->elapsed;
     }
     if (duration >= elapsed) {
-        extent = mdlEffectSampleScalarKeys((u8 *)&config->extent.keys, elapsed, duration);
+        extent = mdlEffectSampleScalarKeys(&config->extent.keys, elapsed, duration);
         if (config->screenSpace != 0) {
             base->unk04.scalar = 320.0f;
             base->unk08.scalar = 224.0f;
@@ -22005,7 +21961,7 @@ void effBlurFilterUpdateRectFromScaleAux(BlurFilterNode *node)
             base->unk1C = anchor.lane[0] + radius;
             base->unk20 = anchor.lane[1] + radius;
         }
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&config->tint.color, (u8 *)&config->tint.opacity, elapsed, duration);
+        sampledColor = mdlEffectSamplePackedColor(&config->tint.color, &config->tint.opacity, elapsed, duration);
         effectColor = node->color;
         EFFECT_VU_UNPACK_SCALED_V0(effectColor, 0.003921569f);
         effectVuCopy10To11();
@@ -22064,7 +22020,7 @@ void FUN_0034b010(int object)
 
 
 // FUN_0034B1A0
-u32 FUN_0034b1a0(u32 object)
+u8 *FUN_0034b1a0(MdlEffectSpawnSource *object)
 {
     MdlEffectSpawnSource *source;
     MdlEffectKindBlock *block;
@@ -22078,8 +22034,8 @@ u32 FUN_0034b1a0(u32 object)
     void *shared;
     int total;
 
-    source = (MdlEffectSpawnSource *)object;
-    payload = mdlEffectResolveRelPtrA((int)(object));
+    source = object;
+    payload = mdlEffectResolveRelPtrA(object);
     kind = source->kind;
     headerSize = sizeof(MdlEffectKindBlock);
     size = gEffBlurFilterKindsA[kind].allocationSize;
@@ -22101,12 +22057,12 @@ u32 FUN_0034b1a0(u32 object)
         created = gEffBlurFilterKindsA[kind].create(block->payload);
         block->handle = created;
     }
-    shared = mdlEffectResolveRelPtrB((int)(object));
+    shared = mdlEffectResolveRelPtrB(object);
     if ((shared != 0) && (gEffBlurFilterKindsA[block->kind].sharesHandle != '\0')) {
         created = FUN_0034bbc0(shared, source->argument);
         block->shared = created;
     }
-    return (u32)storage;
+    return storage;
 }
 
 
@@ -22116,14 +22072,14 @@ void FUN_0034b320(void *object) {
         gEffBlurFilterKindsA[((BlurFilterNode *)object)->kind.signedValue].destroy(((BlurFilterNode *)object)->slots);
     }
     if (((BlurFilterNode *)object)->reference != 0) {
-        FUN_0034bc80((u32)(((BlurFilterNode *)object)->reference));
+        FUN_0034bc80(((BlurFilterNode *)object)->reference);
     }
     RwFree(object);
 }
 
 
 // FUN_0034B3A0
-u32 FUN_0034b3a0(int object)
+u8 *FUN_0034b3a0(int object)
 {
     MdlEffectKindSource *source;
     MdlEffectKindBlock *block;
@@ -22162,7 +22118,7 @@ u32 FUN_0034b3a0(int object)
         payload = FUN_0034bcf0(source->shared);
         block->shared = payload;
     }
-    return (u32)storage;
+    return storage;
 }
 
 
@@ -22232,7 +22188,7 @@ void effBlurFilterCopiedSetScale(void *object, f32 value) {
 
 
 // FUN_0034B6B0
-u32 FUN_0034b6b0(u32 object)
+u8 *FUN_0034b6b0(MdlEffectSpawnSource *object)
 {
     MdlEffectSpawnSource *source;
     MdlEffectKindBlock *block;
@@ -22246,8 +22202,8 @@ u32 FUN_0034b6b0(u32 object)
     void *shared;
     int total;
 
-    source = (MdlEffectSpawnSource *)object;
-    payload = mdlEffectResolveRelPtrA((int)(object));
+    source = object;
+    payload = mdlEffectResolveRelPtrA(object);
     kind = source->kind;
     headerSize = sizeof(MdlEffectKindBlock);
     size = gEffBlurFilterKindsB[kind].allocationSize;
@@ -22269,12 +22225,12 @@ u32 FUN_0034b6b0(u32 object)
         created = gEffBlurFilterKindsB[kind].create(payload);
         block->handle = created;
     }
-    shared = mdlEffectResolveRelPtrB((int)(object));
+    shared = mdlEffectResolveRelPtrB(object);
     if ((shared != 0) && (gEffBlurFilterKindsB[block->kind].sharesHandle != '\0')) {
         created = FUN_0034bbc0(shared, source->argument);
         block->shared = created;
     }
-    return (u32)storage;
+    return storage;
 }
 
 // FUN_0034B830
@@ -22283,14 +22239,14 @@ void FUN_0034b830(void *object) {
         gEffBlurFilterKindsB[((BlurFilterNode *)object)->kind.signedValue].destroy(((BlurFilterNode *)object)->slots);
     }
     if (((BlurFilterNode *)object)->reference != 0) {
-        FUN_0034bc80((u32)(((BlurFilterNode *)object)->reference));
+        FUN_0034bc80(((BlurFilterNode *)object)->reference);
     }
     RwFree(object);
 }
 
 
 // FUN_0034B8B0
-u32 FUN_0034b8b0(int object)
+u8 *FUN_0034b8b0(int object)
 {
     MdlEffectKindSource *source;
     MdlEffectKindBlock *block;
@@ -22329,7 +22285,7 @@ u32 FUN_0034b8b0(int object)
         payload = FUN_0034bcf0(source->shared);
         block->shared = payload;
     }
-    return (u32)storage;
+    return storage;
 }
 
 
@@ -22425,7 +22381,7 @@ u32 FUN_0034bbc0(const void *object, u16 kind)
 
 
 // FUN_0034BC80
-void FUN_0034bc80(u32 handle)
+void FUN_0034bc80(void *handle)
 {
     MdlEffectTextureRef *ref;
 
@@ -22435,7 +22391,7 @@ void FUN_0034bc80(u32 handle)
         if (ref->kind != 4) {
             RwTextureDestroy(ref->texture);
         }
-        RwFree((void *)(handle));
+        RwFree(handle);
     }
 }
 
@@ -22533,7 +22489,7 @@ Model *FUN_0034bf10(Model *source)
 
 
 // FUN_0034BFC0
-u32 FUN_0034bfc0(u32 object)
+u32 FUN_0034bfc0(MdlEffectSpawnSource *object)
 {
     void *shared;
     u32 memory;
@@ -22552,10 +22508,10 @@ u32 FUN_0034bfc0(u32 object)
     __asm__ volatile ("sqc2 vf0, 0(%0)" : : "r"(instance) : "memory");
     __asm__ volatile ("sqc2 vf0, 16(%0)" : : "r"(instance) : "memory");
     if (object != 0) {
-        memcpy(&instance->params, mdlEffectResolveRelPtrA((int)object), sizeof(instance->params));
-        shared = mdlEffectResolveRelPtrB((int)(object));
+        memcpy(&instance->params, mdlEffectResolveRelPtrA(object), sizeof(instance->params));
+        shared = mdlEffectResolveRelPtrB(object);
         if (shared != 0) {
-            memory = ((MdlEffectSpawnSource *)object)->extra;
+            memory = object->extra;
             while (mdlSearch(6, sGpffffb880, 0) != 0) {
                 sGpffffb880 = sGpffffb880 + 1;
             }
@@ -22575,12 +22531,12 @@ u32 FUN_0034bfc0(u32 object)
 
 
 // FUN_0034C160
-void EffModelFree(u32 effect)
+void EffModelFree(void *effect)
 {
     if (((MdlEffectInstance *)effect)->model != NULL) {
         mdlDestroy(((MdlEffectInstance *)effect)->model);
     }
-    RwFree((void *)effect);
+    RwFree(effect);
 }
 
 // FUN_0034C1B0
@@ -22662,7 +22618,7 @@ void FUN_0034c390(MdlEffectInstance *effect)
     u32 duration = effect->params.duration;
 
     if (duration >= elapsed || duration == 0) {
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&effect->params.tint.color, (u8 *)&effect->params.tint.opacity, elapsed, duration);
+        sampledColor = mdlEffectSamplePackedColor(&effect->params.tint.color, &effect->params.tint.opacity, elapsed, duration);
         parentColor = effect->tint;
         EFFECT_VU_UNPACK_SCALED_V0(parentColor, fGpffff8218);
         effectVuCopy10To11();
@@ -22671,7 +22627,7 @@ void FUN_0034c390(MdlEffectInstance *effect)
         effectVuMultiply10By11();
         *(u32 *)&color = effectVuPackColorViaSlotV0();
         mdlSetColor(effect->model, &color);
-        size = mdlEffectSampleScalarKeys((u8 *)&effect->params.size.keys, elapsed, duration) / 10.0f;
+        size = mdlEffectSampleScalarKeys(&effect->params.size.keys, elapsed, duration) / 10.0f;
         mdlEffectBuildBasisRows(&matrix, effect->rotation);
         mdl00318a70(effect->model, &matrix, 0);
         scale = effect->scale * size;
@@ -22741,7 +22697,7 @@ void FUN_0034c660(u8 *instance, f32 scale) {
 
 
 // FUN_0034C670
-EffHlpWork *EffHelperCreate(const MdlEffectSource *source)
+EffHlpWork *EffHelperCreate(MdlEffectSource *source)
 {
     EffHlpWork *work;
     s32 headerSize;
@@ -22760,7 +22716,7 @@ EffHlpWork *EffHelperCreate(const MdlEffectSource *source)
     if (source == NULL) {
         return work;
     }
-    payload = mdlEffectResolveRelPtrA((s32)source);
+    payload = mdlEffectResolveRelPtrA(source);
     /* Format zero begins with helper data ahead of the embedded model. */
     switch (source->helperFormat) {
     case 0:
@@ -22784,7 +22740,7 @@ EffHlpWork *EffHelperCreate(const MdlEffectSource *source)
     if (count == 0) {
         return work;
     }
-    effect = mdlEffectResolveRelPtrB((s32)source);
+    effect = mdlEffectResolveRelPtrB(source);
     if (effect != NULL) {
         list = RwMalloc(work->count * sizeof(*work->list), 0x40000);
         work->listAlloc = list;
@@ -22861,11 +22817,10 @@ void FUN_0034c9b0(int object, int source)
             for (index = 0; index < dst->frameCount; index = index + 1) {
                 FUN_003257e0((void *)dst->entries[index]);
             }
-            RwFree((void *)(dst->entryBuffer));
+            RwFree(dst->entryBuffer);
         }
-        frameCount = (u32)RwMalloc(dst->frameCount << 2, 0x40000);
-        dst->entryBuffer = frameCount;
-        dst->entries = (u32 *)frameCount;
+        dst->entryBuffer = RwMalloc(dst->frameCount << 2, 0x40000);
+        dst->entries = dst->entryBuffer;
         for (index = 0; index < dst->frameCount; index = index + 1) {
             frameCount = (u32)FUN_00325920((const MdlEffectRoot *)(*src->entries));
             dst->entries[index] = frameCount;
@@ -22940,7 +22895,7 @@ void mdlEffectCommitTreeFrame(MdlEffectSpriteInstance *instance)
         mdlAnimSetSpeed(instance->model, 0, instance->animationSpeed);
         mdl00317730(instance->model);
         if (instance->drawable != 0) {
-            sampledColor = mdlEffectSamplePackedColor((u8 *)&instance->tint.color, (u8 *)&instance->tint.opacity, age, duration);
+            sampledColor = mdlEffectSamplePackedColor(&instance->tint.color, &instance->tint.opacity, age, duration);
             baseColor = instance->packedColor;
             EFFECT_VU_UNPACK_SCALED_V0(baseColor, 0.003921569f);
             effectVuCopy10To11();
@@ -22948,7 +22903,7 @@ void mdlEffectCommitTreeFrame(MdlEffectSpriteInstance *instance)
             EFFECT_VU_UNPACK_SCALED_V0(sampleColor, 0.003921569f);
             effectVuMultiply10By11();
             color = effectVuPackColorViaSlotV0();
-            size = mdlEffectSampleScalarKeys((u8 *)&instance->size, age, duration) / 10.0f;
+            size = mdlEffectSampleScalarKeys(&instance->size, age, duration) / 10.0f;
             childScale = size * instance->scale;
             index = 0;
             zero = 0.0f;
@@ -23205,7 +23160,7 @@ u32 FUN_0034d510(EffSourceDescriptor *descriptor)
   u32 count;
 
   desc = descriptor;
-  sourceAddress = mdlEffectResolveRelPtrA((int)desc);
+  sourceAddress = mdlEffectResolveRelPtrA(desc);
   source = sourceAddress;
   if (source->recordCount == 0) {
     count = source->fallbackCount * source->recordMultiplier;
@@ -23226,7 +23181,7 @@ u32 FUN_0034d510(EffSourceDescriptor *descriptor)
   if (particle->list->count == 0) {
     return instance;
   }
-  resource = mdlEffectResolveRelPtrB((int)desc);
+  resource = mdlEffectResolveRelPtrB(desc);
   if (resource != 0) {
     switch (desc->kind) {
     case 3:
@@ -23242,18 +23197,18 @@ u32 FUN_0034d510(EffSourceDescriptor *descriptor)
 // FUN_0034D670
 void ObjectParticleFree(u8 *particle)
 {
-    u32 sourceList;
-    u32 recordAllocation;
+    u8 *sourceList;
+    u8 *recordAllocation;
     u8 *clump;
     ObjectParticleInstance *inst = (ObjectParticleInstance *)particle;
 
-    sourceList = (u32)inst->list;
+    sourceList = inst->list;
     if (sourceList != 0) {
-        mdlEffectFreeEmitterAllocation((int)((void *)sourceList));
+        mdlEffectFreeEmitterAllocation(sourceList);
     }
-    recordAllocation = (u32)inst->recordTable;
+    recordAllocation = inst->recordTable;
     if (recordAllocation != 0) {
-        RwFree((void *)recordAllocation);
+        RwFree(recordAllocation);
     }
     clump = inst->clump;
     if (clump != 0) {
@@ -23327,7 +23282,7 @@ void FUN_0034d810(int object, int source)
 void FUN_0034d8a0(u8 *particle, int sourceId, u8 *sourceData)
 {
     u32 count;
-    u32 created;
+    EffTrackPath *created;
     MdlEffectChainRecord *records;
     MdlEffectChainBuilder *owner;
     MdlEffectChainRecord *record;
@@ -23337,14 +23292,14 @@ void FUN_0034d8a0(u8 *particle, int sourceId, u8 *sourceData)
         mdlEffectFreeEmitterAllocation(((MdlEffectChainBuilder *)particle)->resource);
     }
     owner = (MdlEffectChainBuilder *)particle;
-    created = (u32)FUN_00332070((u16)sourceId, owner->id, sourceData);
+    created = FUN_00332070((u16)sourceId, owner->id, sourceData);
     owner->resource = created;
     if (((MdlEffectChainBuilder *)particle)->buffer != 0) {
-        RwFree((void *)((MdlEffectChainBuilder *)particle)->buffer);
+        RwFree(((MdlEffectChainBuilder *)particle)->buffer);
     }
     count = ((MdlEffectEmitterShared *)owner->resource)->count;
-    owner->buffer = (u32)RwMalloc(count * sizeof(MdlEffectChainRecord), 0x40000);
-    owner->records = (MdlEffectChainRecord *)owner->buffer;
+    owner->buffer = RwMalloc(count * sizeof(MdlEffectChainRecord), 0x40000);
+    owner->records = owner->buffer;
     records = owner->records;
     record = records;
     for (index = 0; index < count; index = index + 1, record = record + 1) {
@@ -23511,7 +23466,7 @@ void ObjectParticleDraw(u8 *particle)
         switch (self->kind) {
         case 3:
             if ((list->flags & 1) == 0) {
-                mdlEffectLoadQuadB((int)list, (u32 *)&snapA);
+                mdlEffectLoadQuadB(list, &snapA);
                 effectVuLoad10(&snapA);
                 FUN_00357e30();
                 effectVuStoreBasis(snap);
@@ -23584,8 +23539,8 @@ void ObjectParticleDraw(u8 *particle)
             } else {
                 u32 mask;
 
-                mdlEffectLoadQuadB((int)list, (u32 *)&snapA);
-                mdlEffectLoadQuadA((int)self->list, (u32 *)&snapB);
+                mdlEffectLoadQuadB(list, &snapA);
+                mdlEffectLoadQuadA(self->list, &snapB);
                 effectVuLoad10(&snapA);
                 FUN_00357e30();
                 effectVuLoad31(&snapB);
@@ -23686,14 +23641,14 @@ void FUN_0034e3d0(int object)
 // FUN_0034E420
 void ObjectParticleStorePosition(u8 *instance, u32 *position)
 {
-    mdlEffectStoreQuadA((s32)((ObjectParticleInstance *)instance)->list, position);
+    mdlEffectStoreQuadA(((ObjectParticleInstance *)instance)->list, position);
 }
 
 
 // FUN_0034E450
 void FUN_0034e450(u8 *instance, u32 *position)
 {
-    mdlEffectStoreQuadB((s32)((ObjectParticleInstance *)instance)->list, position);
+    mdlEffectStoreQuadB(((ObjectParticleInstance *)instance)->list, position);
 }
 
 
@@ -23727,7 +23682,7 @@ u32 FUN_0034e4c0(EffSourceDescriptor *descriptor)
   u32 count;
 
   desc = descriptor;
-  sourceAddress = mdlEffectResolveRelPtrA((int)desc);
+  sourceAddress = mdlEffectResolveRelPtrA(desc);
   source = sourceAddress;
   if (source->recordCount == 0) {
     count = source->fallbackCount * source->recordMultiplier;
@@ -23750,7 +23705,7 @@ u32 FUN_0034e4c0(EffSourceDescriptor *descriptor)
   if (particle->list->count == 0) {
     return instance;
   }
-  resource = mdlEffectResolveRelPtrB((int)desc);
+  resource = mdlEffectResolveRelPtrB(desc);
   if (resource != 0) {
     switch (desc->kind) {
     case 1:
@@ -23772,7 +23727,7 @@ void DistortParticleFree(u8 *particle) {
         RwTextureDestroy(texture);
     }
     if (inst->list != NULL) {
-        mdlEffectFreeEmitterAllocation((int)inst->list);
+        mdlEffectFreeEmitterAllocation(inst->list);
     }
     allocation = inst->table;
     if (allocation != NULL) {
@@ -23842,7 +23797,7 @@ void FUN_0034e800(int dst, int src)
 void FUN_0034e820(u8 *particle, int sourceId, u8 *sourceData)
 {
     u32 count;
-    u32 created;
+    EffTrackPath *created;
     DistortParticleRecord *records;
     MdlEffectDistortOwner *owner;
     DistortParticleRecord *record;
@@ -23852,14 +23807,14 @@ void FUN_0034e820(u8 *particle, int sourceId, u8 *sourceData)
         mdlEffectFreeEmitterAllocation(((MdlEffectDistortOwner *)particle)->resource);
     }
     owner = (MdlEffectDistortOwner *)particle;
-    created = (u32)FUN_00332070((u16)sourceId, owner->id, sourceData);
+    created = FUN_00332070((u16)sourceId, owner->id, sourceData);
     owner->resource = created;
     if (((MdlEffectDistortOwner *)particle)->buffer != 0) {
-        RwFree((void *)((MdlEffectDistortOwner *)particle)->buffer);
+        RwFree(((MdlEffectDistortOwner *)particle)->buffer);
     }
     count = ((MdlEffectEmitterShared *)owner->resource)->count;
-    owner->buffer = (u32)RwMalloc(count * sizeof(DistortParticleRecord), 0x40000);
-    owner->records = (DistortParticleRecord *)owner->buffer;
+    owner->buffer = RwMalloc(count * sizeof(DistortParticleRecord), 0x40000);
+    owner->records = owner->buffer;
     records = owner->records;
     record = records;
     for (index = 0; index < count; index = index + 1, record = record + 1) {
@@ -24205,8 +24160,8 @@ void FUN_0034f910(DistortParticleInstance *data, u32 mode)
                 record = record + 1;
             }
         } else {
-            mdlEffectLoadQuadB((int)data->list, (u32 *)&localMatrix);
-            mdlEffectLoadQuadA((u32)data->list, (u32 *)&localVector);
+            mdlEffectLoadQuadB(data->list, &localMatrix);
+            mdlEffectLoadQuadA(data->list, &localVector);
             __asm__ volatile ("lqc2 vf10, 0(%0)" : : "r" (&localMatrix) : "vf10", "memory");
             FUN_00357e30();
             __asm__ volatile (
@@ -24295,14 +24250,14 @@ void FUN_0034fbe0(u32 object)
 // FUN_0034FC30
 void DistortParticleStorePosition(u8 *instance, u32 *position)
 {
-    mdlEffectStoreQuadA((s32)((DistortParticleInstance *)instance)->list, position);
+    mdlEffectStoreQuadA(((DistortParticleInstance *)instance)->list, position);
 }
 
 
 // FUN_0034FC60
 void FUN_0034fc60(u8 *instance, u32 *position)
 {
-    mdlEffectStoreQuadB((s32)((DistortParticleInstance *)instance)->list, position);
+    mdlEffectStoreQuadB(((DistortParticleInstance *)instance)->list, position);
 }
 
 // FUN_0034FC90
@@ -24570,7 +24525,7 @@ u32 FUN_00350200(void)
 
 
 // FUN_00350230
-u32 FUN_00350230(u32 object)
+MdlEffectGlowWork *FUN_00350230(MdlEffectSpawnSource *object)
 {
     MdlEffectGlowWork *work;
     EffGeometryBlock *model;
@@ -24578,12 +24533,12 @@ u32 FUN_00350230(u32 object)
     void *value;
     MdlEffectSpawnSource *source;
 
-    source = (MdlEffectSpawnSource *)object;
+    source = object;
     work = (MdlEffectGlowWork *)RwMalloc(sizeof(MdlEffectGlowWork), 0x40000);
     memset(work, 0, sizeof(MdlEffectGlowWork));
     work->packedColor = 0xffffffff;
     if (object == 0) {
-        return (u32)work;
+        return work;
     }
     work->kind = source->kind;
     memcpy(&work->params, mdlEffectResolveRelPtrA(object), sizeof(work->params));
@@ -24612,25 +24567,26 @@ u32 FUN_00350230(u32 object)
             break;
         }
     }
-    return (u32)work;
+    return work;
 }
 
 
 // FUN_003503E0
-void mdlEffectScreenSpriteRelease(int sprite)
+void mdlEffectScreenSpriteRelease(void *sprite)
 {
-    s32 handle;
+    MdlEffectFrameAnim *tlp;
+    MdlEffectTrackInstance *handle;
 
-    handle = ((MdlEffectGlowWork *)sprite)->tlp;
-    if (handle != 0) {
-        FUN_00322f20(handle);
+    tlp = ((MdlEffectGlowWork *)sprite)->tlp;
+    if (tlp != 0) {
+        FUN_00322f20(tlp);
     }
     handle = ((MdlEffectGlowWork *)sprite)->tracks;
     if (handle != 0) {
         FUN_00322660(handle);
     }
     GeometryBlockDestroy(((MdlEffectGlowWork *)sprite)->geometry);
-    RwFree((void *)sprite);
+    RwFree(sprite);
 }
 
 // FUN_00350450
@@ -24641,7 +24597,7 @@ void *mdlEffectCloneHelperInstance(void *opaqueSource) {
     EffGeometryBlock *geometryBlock;
     u8 *colors;
 
-    clone = (MdlEffectGlowWork *)FUN_00350230((u32)NULL);
+    clone = FUN_00350230(NULL);
     clone->kind = source->kind;
     memcpy(&clone->params, &source->params, sizeof(clone->params));
     geometry = source->geometry;
@@ -24663,23 +24619,23 @@ void mdlEffectScreenSpriteCopyResource(int destination, int source)
 {
     MdlEffectGlowWork *destinationFields = (MdlEffectGlowWork *)(destination);
     MdlEffectGlowWork *sourceFields = (MdlEffectGlowWork *)(source);
-    s32 previousTracks;
-    s32 previousTlp;
+    MdlEffectTrackInstance *previousTracks;
+    MdlEffectFrameAnim *previousTlp;
 
     if (((MdlEffectGlowWork *)(source))->tracks != 0) {
         previousTracks = ((MdlEffectGlowWork *)(destination))->tracks;
         if (previousTracks != 0) {
-            FUN_00322660((int)previousTracks);
+            FUN_00322660(previousTracks);
         }
-        destinationFields->tracks = (s32)FUN_003225d0((int *)(sourceFields->tracks));
+        destinationFields->tracks = FUN_003225d0(sourceFields->tracks);
         return;
     }
     if (((MdlEffectGlowWork *)(source))->tlp != 0) {
         previousTlp = ((MdlEffectGlowWork *)(destination))->tlp;
         if (previousTlp != 0) {
-            FUN_00322f20((int)previousTlp);
+            FUN_00322f20(previousTlp);
         }
-        destinationFields->tlp = (s32)FUN_00322fb0((u32)(sourceFields->tlp));
+        destinationFields->tlp = FUN_00322fb0(sourceFields->tlp);
     }
 }
 
@@ -24755,7 +24711,7 @@ void mdlEffectUpdateScreenSprite(u8 *instance)
     age = glow->age;
     model = glow->geometry;
     if (age != 0 && age < duration) {
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&glow->params.tint.color, (u8 *)&glow->params.tint.opacity, age, duration);
+        sampledColor = mdlEffectSamplePackedColor(&glow->params.tint.color, &glow->params.tint.opacity, age, duration);
         parentColor = glow->packedColor;
         EFFECT_VU_UNPACK_SCALED_V0(parentColor, 0.003921569f);
         effectVuCopy10To11();
@@ -24770,8 +24726,8 @@ void mdlEffectUpdateScreenSprite(u8 *instance)
             model->material->color = tint;
             tint.a = 255;
         }
-        scale = mdlEffectSampleScalarKeys((u8 *)&glow->params.size, age, duration) / 100.0f;
-        rotation = mdlEffectSampleScalarKeys((u8 *)&glow->params.rotation, age, duration);
+        scale = mdlEffectSampleScalarKeys(&glow->params.size.keys, age, duration) / 100.0f;
+        rotation = mdlEffectSampleScalarKeys(&glow->params.rotation.keys, age, duration);
         rotation = rotation + gPI;
         if (glow->tracks != 0) {
             f32 scaleU;
@@ -25478,7 +25434,7 @@ void FUN_003520a0(FlashRandomState *state)
     frame = state->age;
     lastFrame = params->duration;
     if (lastFrame >= frame || lastFrame == 0) {
-        sampledColor = mdlEffectSamplePackedColor((u8 *)&params->tint.color, (u8 *)&params->tint.opacity, frame, lastFrame);
+        sampledColor = mdlEffectSamplePackedColor(&params->tint.color, &params->tint.opacity, frame, lastFrame);
         parentColor = state->packedColor;
         EFFECT_VU_UNPACK_SCALED_V0_LOADING(parentColor, normalization, 0.003921569f);
         effectVuCopy10To11();
@@ -25639,7 +25595,7 @@ void FUN_003520a0(FlashRandomState *state)
 
 
 // FUN_00352800
-u32 FUN_00352800(int object)
+u32 FUN_00352800(MdlEffectScript *object)
 {
     u16 kind;
     void *payload;
@@ -25648,8 +25604,8 @@ u32 FUN_00352800(int object)
     int size;
     MdlEffectKindBlock20 *block;
 
-    payload = mdlEffectResolveRelPtrA((int)(object));
-    kind = ((MdlEffectScript *)object)->id;
+    payload = mdlEffectResolveRelPtrA(object);
+    kind = object->id;
     size = gEffLineNovaKinds[kind].allocationSize;
     raw = (u32)RwMalloc(size + sizeof(MdlEffectKindBlock20), 0x40000);
     block = (MdlEffectKindBlock20 *)raw;
@@ -25667,13 +25623,13 @@ u32 FUN_00352800(int object)
 
 
 // FUN_00352910
-void FUN_00352910(u32 object)
+void FUN_00352910(void *object)
 {
     MdlEffectKind18 *effect;
 
     effect = (MdlEffectKind18 *)object;
     gEffLineNovaKinds[effect->kind].release(effect->payload);
-    RwFree((void *)(object));
+    RwFree(object);
 }
 
 
@@ -27259,7 +27215,7 @@ u32 FUN_00356fd0(float ignored, u32 matrixAddress, u16 mode, void *source, u32 a
 
 
 // FUN_003570B0
-u32 FUN_003570b0(int object)
+MdlEffectRandomBlock *FUN_003570b0(int object)
 {
     MdlEffectRandomBlock *block;
     Model *model;
@@ -27282,7 +27238,7 @@ u32 FUN_003570b0(int object)
     } else {
         block->model = 0;
     }
-    return (u32)block;
+    return block;
 }
 
 
@@ -27513,7 +27469,7 @@ u32 FUN_00357770(u32 kind, const void *source)
 
 
 // FUN_00357830
-u32 FUN_00357830(int object)
+u32 FUN_00357830(MdlEffectSpawnSource *object)
 {
     MdlEffectSpawnSource *source;
     void *relA;
@@ -27523,9 +27479,9 @@ u32 FUN_00357830(int object)
     u32 effect;
     u16 kind;
 
-    source = (MdlEffectSpawnSource *)object;
-    relA = mdlEffectResolveRelPtrA((int)(object));
-    relB = mdlEffectResolveRelPtrB((int)(object));
+    source = object;
+    relA = mdlEffectResolveRelPtrA(object);
+    relB = mdlEffectResolveRelPtrB(object);
     argument = source->argument;
     extra = source->extra;
     kind = source->kind;
@@ -27545,7 +27501,7 @@ u32 FUN_00357830(int object)
 
 /* Retail sibling body starts at offset 0xB0 from 0x00357CE0. */
 // FUN_00357930
-void FUN_00357930(u32 object)
+void FUN_00357930(void *object)
 {
     MdlEffectKindObject *effect;
 
@@ -27555,7 +27511,7 @@ void FUN_00357930(u32 object)
             gEffKindBlockKinds[effect->kind].release(effect->payload);
         }
     }
-    RwFree((void *)(object));
+    RwFree(object);
 }
 
 /* Retail sibling body starts at offset 0xC0 from 0x00357CE0. */

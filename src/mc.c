@@ -968,7 +968,7 @@ void* FUN_0041e830(KwlnTask* task)
             }
             break;
         case 10:
-            return (void*)-1;
+            return KWLNTASK_STOP;
     }
     if ((work->flags & 0x400) != 0)
     {

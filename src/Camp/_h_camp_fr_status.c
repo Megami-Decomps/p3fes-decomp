@@ -894,7 +894,7 @@ void* h_campFrStatusUpdatePartyStatusRootTask(KwlnTask* task)
         break;
     case 5:
         if (kwlnTaskGetState(work->child) == 3) {
-            return (void*)-1;
+            return KWLNTASK_STOP;
         }
         break;
     case 6:
@@ -1163,7 +1163,7 @@ void* h_campFrStatusUpdatePersonaDrawTask(KwlnTask* task)
     case 3:
         work->opacity -= 25;
         if (work->opacity < 0) {
-            return (void*)-1;
+            return KWLNTASK_STOP;
         }
         origin.x = origin.y = 0.0f;
         level = 0xff - work->opacity;
@@ -1176,7 +1176,7 @@ void* h_campFrStatusUpdatePersonaDrawTask(KwlnTask* task)
         break;
     case 5:
         if (work->fadeTimer == 10) {
-            return (void*)-1;
+            return KWLNTASK_STOP;
         }
         work->fadeTimer++;
         level = work->fadeTimer;
@@ -1529,7 +1529,7 @@ KwlnTask* h_campFrStatusCreateFrStatusFlashDrawTask(KwlnTask* parent, u32 priori
     if (taskValue == 0) {
         return 0;
     }
-    return (KwlnTask*)taskValue;
+    return taskValue;
 }
 
 
@@ -1702,7 +1702,7 @@ void* FUN_00168810(KwlnTask* task)
         FUN_00169110(work->drawIdWord, origin, work->listA, fade);
         break;
     case 7:
-        return (void*)-1;
+        return KWLNTASK_STOP;
     }
     return NULL;
 }
@@ -1985,7 +1985,7 @@ void* FUN_00169470(KwlnTask* task)
         FUN_00169B90(work->resources, origin, work->list, fade);
         break;
     case 7:
-        return (void*)-1;
+        return KWLNTASK_STOP;
     }
     return NULL;
 }

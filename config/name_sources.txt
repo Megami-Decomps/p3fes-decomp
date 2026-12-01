@@ -2696,7 +2696,6 @@ Day_GetCurrentDayString 003c4130 retail-symbol upstream:config/symbol_addrs.txt:
 ComuData_FUN_003c4210 003c4210 file-literal file:comuData.c
 comuDataGetNextMeetingDayString 003c4270 file-literal file:comuData.c
 comuDataGetUltimatePersonaName 003c4390 file-literal file:comuData.c
-LAB_003c5170 003c5170 inferred inferred: returns 0 (the communication data stub)
 nmMesWindowInitRecord 003c72a0 inferred inferred: initialises a message-window record: the state, pause and pending fields and the cursor/result pair
 nmMesWindowOpenCurrent 003c72d0 inferred inferred: opens the current message window for the handle: installs it and starts the command stream, or reports that one is already open
 nmMesWindowSetCurrentFlag 003c7560 inferred inferred: stores the flag byte in the current message window

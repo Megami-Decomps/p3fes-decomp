@@ -9,13 +9,6 @@
 
 /* Effect-instance, particle and helper layouts recovered from the shared P4 sources. */
 
-/* A scalar key track of a colour-keyed effect's parameters: the keys are followed by eight bytes the
- * samplers never read. */
-typedef struct EffectScalarTrack {
-    MdlEffectScalarKeys keys;
-    u8 pad24[8];
-} EffectScalarTrack;
-
 /* Parameter block the model effect copies in at +0x2C (0x68 bytes): colour keys, the size track, the
  * duration and the draw-flag byte. */
 typedef struct MdlEffectModelParameters {

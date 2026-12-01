@@ -236,7 +236,7 @@ def write_ninja(args, build, units: list[Path], picked: list[Path]) -> bool:
         "verify": (f"{py} tools/verify.py", "verify (per-function match report)", []),
         "objdiff": (f"{py} tools/gen_objdiff.py", "objdiff inputs", []),
         "progress": (f"{py} tools/progress.py", "progress", []),
-        "plausibility": (f"{py} tools/plausibility_audit.py --gate --callcast --unions --unions2 --puns --launder --pragmas --rwslots", "plausibility gate (with the call-cast, union (both passes), type-pun, pointer-laundering, pragma-scope and rwGlobals-slot gates)", []),
+        "plausibility": (f"{py} tools/plausibility_audit.py --gate --callcast --unions --unions2 --puns --launder --argcast --pragmas --rwslots", "plausibility gate (with the call-cast, union (both passes), type-pun, pointer-laundering, pragma-scope and rwGlobals-slot gates)", []),
         "names": (f"{py} tools/name_audit.py --gate", "name provenance gate", []),
         "reloc": (f"{py} tools/reloc_audit.py --report {BUILD}/verify.json --gate",
                   "call and callback relocation gate", [f"{BUILD}/verify.json"]),

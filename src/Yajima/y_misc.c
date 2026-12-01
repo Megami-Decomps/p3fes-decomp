@@ -4241,7 +4241,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
         FUN_0042b540(task);
         break;
     case 19:
-        return (void *)-1;
+        return KWLNTASK_STOP;
     }
     if (gPads[HPAD_PORT_2].btn[0].justReleased & 0x10) {
         RwV3d probe;

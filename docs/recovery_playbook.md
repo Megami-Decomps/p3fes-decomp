@@ -57,7 +57,7 @@ previous recoveries; do not apply their changes again.
    Re-run `tools/verify.py` on the whole unit and header users; no other status
    should change. Preserve the original per-line CRLF/LF; compare the diff before
    saving any generated whole-file candidate.
-6. **Check the repository gates.** Run `python tools/plausibility_audit.py --gate --unions --unions2 --puns --launder --pragmas`,
+6. **Check the repository gates.** Run `python tools/plausibility_audit.py --gate --unions --unions2 --puns --launder --argcast --pragmas`,
    full `tools/verify.py --json build/after.json`, `tools/reloc_audit.py
    --report build/after.json --gate` and `tools/literal_audit.py --report build/after.json --gate`
    (a matched function's strings and tables must be retail's bytes, which the byte

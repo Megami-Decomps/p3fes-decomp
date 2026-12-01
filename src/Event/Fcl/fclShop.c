@@ -480,7 +480,6 @@ typedef struct FclShopRow
     u8 bytes[0x10];
 } FclShopRow;
 /* FUSION_GLOBALS */
-u32 LAB_003c5170[];
 u32 LAB_003e7330[];
 u32 LAB_003e789c[];
 u32 LAB_003e8b7c[];
@@ -2610,7 +2609,7 @@ NmNode* FUN_003e8e20(FclShopMain* owner)
 
     K_ASSERT(owner != NULL, 0x922);
     context = (FclShopMain*)FUN_003c5460(gFclShopContext);
-    FUN_003e0c20((void *)context, 4, 0);
+    FUN_003e0c20(context, 4, 0);
     node = owner->nodes[0];
     if (node == NULL)
     {
@@ -2620,7 +2619,7 @@ NmNode* FUN_003e8e20(FclShopMain* owner)
         if (owner->mode == 4)
         {
             context = (FclShopMain*)FUN_003c5460(gFclShopContext);
-            FUN_003e0c20((void *)context, 0x11, 0);
+            FUN_003e0c20(context, 0x11, 0);
         }
     }
     else
@@ -2641,7 +2640,7 @@ NmNode* FUN_003e8e20(FclShopMain* owner)
             FUN_003c6ee0(work->handles->owner);
             work->flags |= 2;
             context = (FclShopMain*)FUN_003c5460(gFclShopContext);
-            FUN_003e0c20((void *)context, 0, 1);
+            FUN_003e0c20(context, 0, 1);
         }
     }
     return node;
@@ -2691,7 +2690,7 @@ u32 FUN_003e90b0(NmContext* ctx, NmNode* node)
     {
         work->task = FUN_0040c6f0(2);
         context = (FclShopMain*)FUN_003c5460(gFclShopContext);
-        FUN_003e0c20((void *)context, 0, 0);
+        FUN_003e0c20(context, 0, 0);
         work->phase = 0;
     }
     else
@@ -2715,7 +2714,7 @@ u32 FUN_003e9160(NmContext* ctx, NmNode* node)
     {
         FUN_0040c9a0(work->task);
         context = (FclShopMain*)FUN_003c5460(gFclShopContext);
-        FUN_003e0c20((void *)context, 1, 1);
+        FUN_003e0c20(context, 1, 1);
     }
     else
     {
@@ -2752,7 +2751,7 @@ u32 FUN_003e9200(NmContext* ctx, NmNode* node)
             return 0;
         }
         context = (FclShopMain*)FUN_003c5460(gFclShopContext);
-        FUN_003e0c20((void *)context, 1, 0);
+        FUN_003e0c20(context, 1, 0);
         work->phase = 1;
         break;
     case 1:
@@ -2775,7 +2774,7 @@ u32 FUN_003e9200(NmContext* ctx, NmNode* node)
             FUN_003c6f50(resource);
             FUN_0040c520(item);
             context = (FclShopMain*)FUN_003c5460(gFclShopContext);
-            FUN_003e0c20((void *)context, 1, 1);
+            FUN_003e0c20(context, 1, 1);
             return event->id;
         }
         if (flag != 0)
@@ -2790,7 +2789,7 @@ u32 FUN_003e9200(NmContext* ctx, NmNode* node)
         FUN_003c6f50(resource);
         FUN_0040c520(item);
         context = (FclShopMain*)FUN_003c5460(gFclShopContext);
-        FUN_003e0c20((void *)context, 1, 1);
+        FUN_003e0c20(context, 1, 1);
         return 4;
     }
     else if (FUN_003c6ce0(resource) != 0 || FUN_003c6d10(resource) != 0)
@@ -2839,7 +2838,7 @@ u32 FUN_003e94f0(NmContext* ctx, NmNode* node)
                 SceneDraw_SetResVisible(0xc01, 1);
                 SceneDraw_SetResVisible(0xc02, 1);
                 current = (FclShopMain*)FUN_003c5460(gFclShopContext);
-                FUN_003e0c20((void *)current, 0, 1);
+                FUN_003e0c20(current, 0, 1);
                 work->flags |= 2;
             }
             else
@@ -2870,7 +2869,7 @@ u32 FUN_003e94f0(NmContext* ctx, NmNode* node)
             if (next != 3)
             {
                 current = (FclShopMain*)FUN_003c5460(gFclShopContext);
-                FUN_003e0c20((void *)current, 0, 0);
+                FUN_003e0c20(current, 0, 0);
             }
             break;
         }
@@ -3427,7 +3426,7 @@ u32 FUN_003ea7e0(NmContext* ctx, NmNode* node)
 // FUN_003EA820
 
 
-u8* FUN_003ea820(NmContext* ctx, NmNode* node)
+NmCallback FUN_003ea820(NmContext* ctx, NmNode* node)
 {
     FclShopBuyWork* work;
     NmContext* resource;
@@ -3444,7 +3443,7 @@ u8* FUN_003ea820(NmContext* ctx, NmNode* node)
     resource = work->resource;
     if (FUN_003fa0d0(resource) != 0)
     {
-        return (u8*)&LAB_003c5170;
+        return FUN_003c5170;
     }
 
     switch (work->phase)
@@ -4036,7 +4035,7 @@ u32 FUN_003ebc70(NmContext* ctx, NmNode* node)
 #pragma push
 #pragma opt_propagation off
 // FUN_003EBCB0
-u8* FUN_003ebcb0(NmContext* ctx, NmNode* node)
+NmCallback FUN_003ebcb0(NmContext* ctx, NmNode* node)
 {
     /* This caller passes the signed quantities with default argument promotions. */
     extern u32 FUN_003f1720();
@@ -4058,7 +4057,7 @@ u8* FUN_003ebcb0(NmContext* ctx, NmNode* node)
     resource = work->resource;
     if (FUN_003ff570(resource) != 0)
     {
-        return (u8*)&LAB_003c5170;
+        return FUN_003c5170;
     }
 
     switch (work->phase)
@@ -4252,7 +4251,7 @@ u32 FUN_003ec280(NmContext* ctx, NmNode* node)
 }
 
 // FUN_003EC2C0
-u8* FUN_003ec2c0(NmContext* ctx, NmNode* node)
+NmCallback FUN_003ec2c0(NmContext* ctx, NmNode* node)
 {
     FclShopTradeWork* work;
     NmContext* resource;
@@ -4274,7 +4273,7 @@ u8* FUN_003ec2c0(NmContext* ctx, NmNode* node)
     resource = work->resource;
     if (FUN_00405e30(resource) != 0)
     {
-        return (u8*)&LAB_003c5170;
+        return FUN_003c5170;
     }
 
     switch (work->phase)
@@ -4492,7 +4491,7 @@ u32 FUN_003ec8e0(NmContext* ctx, NmNode* node)
 // FUN_003EC920
 
 
-u8* FUN_003ec920(NmContext* ctx, NmNode* node)
+NmCallback FUN_003ec920(NmContext* ctx, NmNode* node)
 {
     FclShopTradeWork* work;
     NmContext* resource;
@@ -4512,7 +4511,7 @@ u8* FUN_003ec920(NmContext* ctx, NmNode* node)
     resource = work->resource;
     if (FUN_00405e30(resource) != 0)
     {
-        return (u8*)&LAB_003c5170;
+        return FUN_003c5170;
     }
 
     switch (work->phase)
@@ -4555,7 +4554,7 @@ u8* FUN_003ec920(NmContext* ctx, NmNode* node)
         FUN_003c7430(6);
         FUN_003c74e0(0);
         nmMesWindowSetCurrentFlag(0);
-        FUN_003e0c20((void *)FUN_003c5460(gFclShopContext), 2, 0);
+        FUN_003e0c20(FUN_003c5460(gFclShopContext), 2, 0);
         /* fallthrough */
     case 4:
         if (nmMesWindowCurrentOpenState() == 0)
@@ -4568,7 +4567,7 @@ u8* FUN_003ec920(NmContext* ctx, NmNode* node)
             else
             {
                 work->phase = 1;
-                FUN_003e0c20((void *)FUN_003c5460(gFclShopContext), 2, 2);
+                FUN_003e0c20(FUN_003c5460(gFclShopContext), 2, 2);
             }
         }
         break;
@@ -4588,7 +4587,7 @@ u8* FUN_003ec920(NmContext* ctx, NmNode* node)
             FUN_003c5fa0(resource, work->selection);
             work->selection = 0;
             work->phase = 9;
-            FUN_003e0c20((void *)FUN_003c5460(gFclShopContext), 2, 1);
+            FUN_003e0c20(FUN_003c5460(gFclShopContext), 2, 1);
         }
         break;
 
@@ -4725,7 +4724,7 @@ u32 FUN_003ecf80(NmContext* ctx, NmNode* node)
 // FUN_003ECFE0
 
 
-u8* FUN_003ecfe0(NmContext* ctx, NmNode* node)
+NmCallback FUN_003ecfe0(NmContext* ctx, NmNode* node)
 {
     FclShopChoiceWork* work;
     NmContext* resource;
@@ -4742,7 +4741,7 @@ u8* FUN_003ecfe0(NmContext* ctx, NmNode* node)
     resource = work->resource;
     if (FUN_0040a2b0(resource) != 0)
     {
-        return (u8*)&LAB_003c5170;
+        return FUN_003c5170;
     }
 
     switch (work->phase)
@@ -4762,7 +4761,7 @@ u8* FUN_003ecfe0(NmContext* ctx, NmNode* node)
             work->phase = 3;
             FUN_003c6f10(resource);
             context = (FclShopMain*)FUN_003c5460(gFclShopContext);
-            FUN_003e0c20((void *)context, 0xc, 1);
+            FUN_003e0c20(context, 0xc, 1);
             break;
         }
         if (FUN_003c6c80(resource) != 0)
@@ -4798,7 +4797,7 @@ u8* FUN_003ecfe0(NmContext* ctx, NmNode* node)
         work->phase = 4;
         FUN_0040b840(resource);
         context = (FclShopMain*)FUN_003c5460(gFclShopContext);
-        FUN_003e0c20((void *)context, 2, 2);
+        FUN_003e0c20(context, 2, 2);
         /* fallthrough */
     case 4:
         if (FUN_0040b910(resource) != 0)
@@ -4806,11 +4805,11 @@ u8* FUN_003ecfe0(NmContext* ctx, NmNode* node)
             work->phase = 1;
             FUN_003c6ee0(resource);
             context = (FclShopMain*)FUN_003c5460(gFclShopContext);
-            FUN_003e0c20((void *)context, 2, 0);
+            FUN_003e0c20(context, 2, 0);
             context = (FclShopMain*)FUN_003c5460(gFclShopContext);
-            FUN_003e0c20((void *)context, 0xc, 0);
+            FUN_003e0c20(context, 0xc, 0);
             context = (FclShopMain*)FUN_003c5460(gFclShopContext);
-            FUN_003e0c20((void *)context, 0xd, 1);
+            FUN_003e0c20(context, 0xd, 1);
         }
         break;
     }
@@ -4916,7 +4915,7 @@ u32 FUN_003ed5a0(NmContext* ctx, NmNode* node)
 }
 
 // FUN_003ED5E0
-u8* FUN_003ed5e0(u32 contextHandle, NmNode* nodeHandle)
+NmCallback FUN_003ed5e0(u32 contextHandle, NmNode* nodeHandle)
 {
   FclShopFlowWork* work;
   NmContext* owner;
@@ -4944,7 +4943,7 @@ u8* FUN_003ed5e0(u32 contextHandle, NmNode* nodeHandle)
   event = FUN_0040a490(owner);
 
   if (event != 0) {
-    return (u8 *)&LAB_003c5170;
+    return FUN_003c5170;
   }
   switch (work->state) {
     case 0:
@@ -5343,14 +5342,14 @@ u32 FUN_003edf80(NmContext* ctx, NmNode* node)
 }
 
 // FUN_003EDFC0
-u8 *FUN_003edfc0(NmContext *unused, NmNode *node)
+NmCallback FUN_003edfc0(NmContext *unused, NmNode *node)
 {
     FclResultNodeWork *work = FUN_003c5470(node);
     FclShopResultTask *task = work->task;
     NmContext *owner = task->task;
 
     if (FUN_0040ca00(task) == 3) {
-        return (u8 *)&LAB_003c5170;
+        return FUN_003c5170;
     }
     if (FUN_003c6ce0(owner) != 0 || FUN_003c6d10(owner) != 0) {
         sdkSndStartStream(0, 0, 0, 0);
@@ -5361,7 +5360,7 @@ u8 *FUN_003edfc0(NmContext *unused, NmNode *node)
     switch (work->flags) {
     case 1:
         work->flags = 0;
-        FUN_003e0c20((void *)FUN_003c5460(gFclShopContext), 1, 1);
+        FUN_003e0c20(FUN_003c5460(gFclShopContext), 1, 1);
         break;
     case 2:
         work->flags = 3;
@@ -5370,7 +5369,7 @@ u8 *FUN_003edfc0(NmContext *unused, NmNode *node)
         if (FUN_003dff30(work->task->result) == 0) {
             break;
         }
-        FUN_003e0c20((void *)FUN_003c5460(gFclShopContext), 1, 0);
+        FUN_003e0c20(FUN_003c5460(gFclShopContext), 1, 0);
         work->flags = 4;
         FUN_003c6ec0(owner);
         /* fall through */
@@ -5379,8 +5378,8 @@ u8 *FUN_003edfc0(NmContext *unused, NmNode *node)
             sdkSndStartStream(0, 0, 0, 1);
             FUN_003c6ea0(owner);
             work->flags = 5;
-            FUN_003e0c20((void *)FUN_003c5460(gFclShopContext), 1, 1);
-            FUN_003e0c20((void *)FUN_003c5460(gFclShopContext), 5, 1);
+            FUN_003e0c20(FUN_003c5460(gFclShopContext), 1, 1);
+            FUN_003e0c20(FUN_003c5460(gFclShopContext), 5, 1);
             FUN_0040c650(work->task);
         } else if (FUN_003c6c80(owner) != 0) {
             sdkSndStartStream(0, 0, 0, 2);
@@ -5403,7 +5402,7 @@ u8 *FUN_003edfc0(NmContext *unused, NmNode *node)
         if (nmMesWindowCurrentOpenState() == 0) {
             nmMesWindowReleaseCurrent();
             work->flags = 3;
-            FUN_003e0c20((void *)FUN_003c5460(gFclShopContext), 5, 0);
+            FUN_003e0c20(FUN_003c5460(gFclShopContext), 5, 0);
             FUN_0040c6a0(work->task);
         }
         break;
@@ -5493,12 +5492,12 @@ s32 FUN_003ee4e0(s32 unused, NmNode* trackId, s32 unusedChannel) {
 }
 
 // FUN_003EE510
-u8* FUN_003ee510(void)
+NmCallback FUN_003ee510(void)
 {
     if (nmMesWindowCurrentOpenState() == 0)
     {
         nmMesWindowReleaseCurrent();
-        return (u8*)&LAB_003c5170;
+        return FUN_003c5170;
     }
     return NULL;
 }

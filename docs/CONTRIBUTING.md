@@ -125,7 +125,7 @@ background (types, control flow, loops, allocation, `addu`/`mul.s` walls) and
 `tools/plausibility_audit.py --gate` fails when a function that claims `MATCH` still reads like
 decompiler output: raw offsets (`*(u32*)((u8*)p + 0x18)`, or spelled as an index, `work[0x2a5c / 4]`),
 flat byte cursors and stride maths,
-Ghidra names (`iVar1`, `param_1`), steering casts (not a value-converting integer cast that retail visibly performs at that site, such as `(s8)` read back with `lb`: see AGENTS.md), `#pragma alias`/typed alias names, `goto`
+Ghidra names (`iVar1`, `param_1`), role-less temporaries (a copy into a second named local with a role of its own, such as a loop bound, a previous value or a working copy, is allowed: see AGENTS.md), steering casts (not a value-converting integer cast that retail visibly performs at that site, such as `(s8)` read back with `lb`: see AGENTS.md), `#pragma alias`/typed alias names, `goto`
 where a loop or switch exists, `volatile` used to pin codegen, asm barriers naming GPRs, and
 `comma_expr`, a comma operator in a body (grouping parentheses, a condition, an index, `return`, an
 expression statement; call arguments, `for` headers, declarators and initialisers are not). The comma check
@@ -170,6 +170,18 @@ struct copy of the same type; a float-bit store is the float literal, a copied i
 aggregate initializer), or the function is demoted to `NONMATCHING` with a `// Residual:` note naming the measured
 honest form; the few reviewed sites that need neither live in `config/pun_allowlist.txt` (file | function | snippet
 | reason; it only shrinks). A pun is never grandfathered.
+
+`--argcast` (alone it lists the findings with a count by kind and file and writes `build/argcast_findings.json`; with `--gate` it fails the
+gate, never grandfathered) flags a pointer cast, or a cast between a pointer and an integer, on a call argument or a returned value in a
+claimed-MATCH body, an inline helper or a macro it uses: `f((DatUnit*)unit)` where `unit` is a `u32`, `return (NmContext*)task;`, `g((void*)0x44)`,
+`h((u32)&x)`, `g((A*)b)` with a `B* b`. The cast makes the one call compile against a callee whose declared type is not the value's: the
+parameter, the local that carries the value, the field or the callee's return type is typed wrongly, or the value really is another type and
+the cast hides it. Exempt: a value-converting integer cast (`(u8)x`, `(s16)y`: the operand is no pointer), the cast of NULL/0, and a `void *`
+viewed as a struct pointer (a work area or a payload read as its real struct: a `void *` has no type of its own). A `void *` cast to a byte or
+scalar pointer is not exempt, nor is an identity cast. The honest forms: type the parameter or the local as the pointer it is (and the
+caller's `(u32)` casts go with it), give the callee its pointer return type, make the field the pointer it holds, hold the work area as `void *`
+and view it as its struct. A cast that stays has a reason in `config/argcast_allowlist.txt` (file | function | cast expression | reason): what the
+compiler said when the cast was removed, or that the bytes change; a line whose cast is gone fails the gate and the list only shrinks.
 
 `--launder` (alone it lists the findings and writes `build/launder_findings.json`; with `--gate` it fails the gate, never
 grandfathered) flags pointer/integer laundering in a claimed-MATCH body, an inline helper or a macro it uses: `(uintptr_t)x`,
@@ -343,7 +355,7 @@ verify concurrently; each run uses separate temporary object files.
 | Gate | Command | What it proves |
 |---|---|---|
 | Per-function | `python tools/verify.py [file.c]` | the function's C compiles to the retail bytes, padding included |
-| Plausibility | `python tools/plausibility_audit.py --gate --callcast --unions --unions2 --puns --launder --pragmas --rwslots` (`ninja plausibility`) | no `MATCH` claim reads like decompiler output or carries a comma operator, and no union overlays one field under two types |
+| Plausibility | `python tools/plausibility_audit.py --gate --callcast --unions --unions2 --puns --launder --argcast --pragmas --rwslots` (`ninja plausibility`) | no `MATCH` claim reads like decompiler output or carries a comma operator, and no union overlays one field under two types |
 | Source lint | `ninja lint` (`python tools/decomp_lint.py --severity error`) | no error-tier finding of `tools/decomp_lint.py` in `src/` and `include/`: a banned pragma (`optimization_level 0/1`, `schedule off`, `opt_common_subs off`, `opt_rebuildconditionals`) or a `volatile` with no `measured` note within three lines (or above the marker), a pragma state left on or off at the end of a unit, an `INCLUDE_ASM` fallback behind a `MATCH` marker, a symbol declared twice with different signatures, mixed line endings |
 | Relocations | `ninja reloc` | masked relocation fields name the right symbols, including `lui`/`addiu` function-address pairs |
 | Literals | `ninja literals` | the strings, floats, tables and statics a matched function reads, and the strings its pointer tables name, are retail's bytes at the address retail's instruction reaches |

@@ -436,8 +436,8 @@ void func_00170860(s16 pcId, s16 index, u16 value);
 void* func_00170e90(s16 id);
 void* func_00170ed0(s16 id, s32* category);
 /* Facility text forwarded without changing its seven integer arguments. */
-void dat0017c6c0(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 effect, s16 slot);
-void dat0017c6e0(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 effect, s16 slot);
+void dat0017c6c0(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 effect, s32 slot);
+void dat0017c6e0(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 effect, s32 slot);
 const char* func_00171110(s16 id, s16 field);
 void func_0016f320(void);
 void dat0016f450(void);

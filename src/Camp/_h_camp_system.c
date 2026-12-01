@@ -342,7 +342,7 @@ void* h_campUpdateSystemMenuTask_148(KwlnTask* task)
     case CAMP_SYSTEM_WAIT_CLOSE_ROOT:
         status = FUN_00154F70(work->transitions, work->drawResources, work->texture, work->selectedRow);
         if (status != 0) {
-            return (void*)-1;
+            return KWLNTASK_STOP;
         }
         work->transitions[0].startPos = work->transitions[0].endPos;
         break;
@@ -5052,7 +5052,7 @@ void* h_campSystemUpdateFrStatusRootTask(KwlnTask* task)
         break;
     case 5:
         if (kwlnTaskGetState(work->child) == 3) {
-            return (void*)-1;
+            return KWLNTASK_STOP;
         }
         break;
     }

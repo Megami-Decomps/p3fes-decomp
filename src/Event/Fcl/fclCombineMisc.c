@@ -520,21 +520,19 @@ static inline u32 fclCombineSlotBit(u32 slot)
     return 1u << slot;
 }
 
-/* measured: 003D5510 hoists the persona table out of the slot loop. */
+/* measured: 003D5510 hoists the persona table out of the slot loop (opt_loop_invariants on); FUN_003d5510 2 -> 0 edits with opt_propagation off
+ * and the slot number kept in its own u32 local (below): without the pragma the copy is propagated into the accessor call and the narrowing
+ * lands after the persona id load (2); a signed slot number is 17. */
 #pragma push
 #pragma opt_loop_invariants on
-// FUN_003D5510 NONMATCHING
+#pragma opt_propagation off
+// FUN_003D5510
 u32 FUN_003d5510(FclCombineMatch *match, FclCombineRecipe *recipe, s32 required, FclCombineSlot *slots)
 {
-    // Residual: 2 edits (was 23): retail narrows the slot counter for the bit (dsll32/dsra32) before it loads the persona id (`lhu`) and shifts after the load; ours loads the id first.
-    // The bit is the slot accessor fclCombineSlotBit(u32): the u32 parameter makes the narrowing a conversion of its own (F.15), not the loop test's shared one.
-    // The bit before the id load and the bit inline at its two uses measure 2 as well (the shift is then scheduled before the id load); declaration order (decl_order, 300 steps) is flat.
-    // Measured 0 edits (refused, not landed: a single-use reordering alias, not a value with its own role): `u32 bit; ... bit = j; candidate = persona->id; bit = 1u << bit;`, the slot
-    // number copied into the mask's own word before the id load so that the shift lands after it (retail's sllv writes the register of the dsra32). With a separate `slot` word it is 2 edits.
-    // A form where the intermediate is a real value (the slot number computed from something other than j at that point) is still to be found.
     s16 count;
     s32 value;
     s32 bit;
+    u32 slotNumber;
     u16 candidate;
     s16 i;
     FclRecipeRequirements *requirements;
@@ -562,8 +560,9 @@ u32 FUN_003d5510(FclCombineMatch *match, FclCombineRecipe *recipe, s32 required,
             for (j = 0; j < 12; j++) {
                 persona = slots[j].persona;
                 if (persona != NULL) {
+                    slotNumber = j;
                     candidate = persona->id;
-                    bit = fclCombineSlotBit(j);
+                    bit = fclCombineSlotBit(slotNumber);
                     if ((used & bit) == 0) {
                         if (entry->category != 0) {
                             candidate = gPersonaTable[candidate].arcana;

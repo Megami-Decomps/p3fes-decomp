@@ -248,7 +248,7 @@ void* K_Support_UpdateSupporterProcTask(KwlnTask* task)
         work->state = 1;
         break;
     case 4:
-        return (void*)-1;
+        return KWLNTASK_STOP;
     }
     return NULL;
 }

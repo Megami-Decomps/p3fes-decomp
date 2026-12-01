@@ -57,18 +57,18 @@ From the committed [`progress/metrics.json`](../progress/metrics.json):
 
 | Group | Function bytes matched | Functions matched |
 |---|---:|---:|
-| Game code | 99.17% (3,422 of 3,450 KiB) | 8,209 of 8,245 |
+| Game code | 99.32% (3,427 of 3,450 KiB) | 8,214 of 8,245 |
 | Vendor code | 8.45% (110 of 1,300 KiB) | 2,009 of 5,804 |
-| Whole executable | 74.34% (3,532 of 4,750 KiB) | 10,218 of 14,049 |
+| Whole executable | 74.46% (3,537 of 4,750 KiB) | 10,223 of 14,049 |
 
 | Scope | Known functions | Matching (`verify.py`) | Linked from C |
 |---|---:|---:|---:|
-| Essential (`config/function_scope.json`) | 8,291 | 8,213 (99.059%) | 8,212 (99.047%) |
-| Whole executable | 14,050 (14,049 with a verifier row) | 10,218 (72.726%) | 9,367 (66.669%) |
+| Essential (`config/function_scope.json`) | 8,291 | 8,218 (99.12%) | 8,217 (99.107%) |
+| Whole executable | 14,050 (14,049 with a verifier row) | 10,223 (72.762%) | 9,372 (66.705%) |
 
-Essential statuses: 8,213 `MATCH` and 78 `NONMATCHING`. Whole-executable statuses: 10,218
-`MATCH`, 3,829 `NONMATCHING` and 2 `STUB`. Matched body bytes (the compiled object sizes, not
-the retail windows) are 3,456,008 in the essential scope and 3,564,612 executable-wide.
+Essential statuses: 8,218 `MATCH` and 73 `NONMATCHING`. Whole-executable statuses: 10,223
+`MATCH`, 3,824 `NONMATCHING` and 2 `STUB`. Matched body bytes (the compiled object sizes, not
+the retail windows) are 3,461,396 in the essential scope and 3,570,000 executable-wide.
 
 ## Regenerating the snapshots
 

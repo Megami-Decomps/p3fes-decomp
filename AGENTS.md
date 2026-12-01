@@ -16,7 +16,7 @@ holds the working rules that only matter when an agent is driving the repository
 - Only claim `MATCH` when `tools/verify.py` reports `MATCH` for that function. Cite
   `tools/verify.py`, never `ninja`, as the evidence for a match.
 - After every merge or batch of edits, run all nine gates: `python tools/verify.py`,
-  `python tools/plausibility_audit.py --gate --callcast --unions --unions2 --puns --launder --pragmas --rwslots`, `python tools/decomp_lint.py --severity error` (`ninja lint`), `ninja reloc`, `ninja literals`, `ninja defuse`, `ninja protos` (`python tools/proto_conflicts.py --gate --lint`: no call without a prototype, and one signature per function across the units, baseline may only shrink), `ninja data` (`python tools/data_audit.py --gate`: the
+  `python tools/plausibility_audit.py --gate --callcast --unions --unions2 --puns --launder --argcast --pragmas --rwslots`, `python tools/decomp_lint.py --severity error` (`ninja lint`), `ninja reloc`, `ninja literals`, `ninja defuse`, `ninja protos` (`python tools/proto_conflicts.py --gate --lint`: no call without a prototype, and one signature per function across the units, baseline may only shrink), `ninja data` (`python tools/data_audit.py --gate`: the
   tables the C defines equal retail's bytes, after the objects are built; it also fails a file `static`, an `extern` or a `static` function nothing in its unit reads or calls, unless it names a retail address or carries a retail marker), and
   `python configure.py && ninja` for the checksum. `python tools/name_audit.py --gate` (`ninja names`) includes
   `name_dupes --gate`, which also fails on one retail object declared as a file-local `static` in two files, and on a static of one name, type and size declared in two translation units that both use it (reviewed twin units: `config/static_twins_allowlist.txt`), on an extern object declared twice in one translation unit, on a named extern declared in the `.c` files of two units (declare it once in the owner's header; reviewed exceptions: `config/extern_owner_allowlist.txt`), and on a global defined in two units. `verify.py` compiles with
@@ -76,10 +76,20 @@ available:
 - type puns: `*(T *)&lvalue` views of an object as another type and byte-stride indexing `table[i * 0x2c]` of a byte-typed table (`--puns`; exempt: the
   RwRGBA packed-word idiom, `u_long128`/`long128` qword transfers, element-typed arrays and the reviewed sites in `config/pun_allowlist.txt`); retype the
   field or copy a struct of the same type instead; never grandfathered;
+- a pointer cast, or a pointer/integer cast, on a call ARGUMENT or a returned value (`f((DatUnit*)unit)` with a `u32 unit`, `return (NmContext*)task;`,
+  `g((void*)0x44)`, `g((A*)b)` with a `B* b`; `--argcast`; exempt: a value-converting integer cast, NULL, and a `void *` viewed as a struct pointer):
+  type the parameter, the local, the field or the callee; never grandfathered; a cast that stays has a measured reason in
+  `config/argcast_allowlist.txt` (file | function | cast | reason), a stale line fails the gate and the list only shrinks;
 - pointer/integer laundering: `(uintptr_t)x`, `(int)(uintptr_t)&arr[i]`, `(u32)&x` (`--launder`; exempt: an address only masked or reduced, and the
   reviewed address-as-integer sites in `config/launder_allowlist.txt`): retype the local or field to the pointer, fix the prototype, use a
   pointer-typed local; never grandfathered;
 - comma operators in a body (`(a = x, b = y)`, `(t = p->a, t < n)`, `return a, b;`); write statements;
+- copies into a second local (ruling, user-approved): a copy of a value into another NAMED local that has a role of its own is ordinary
+  source and allowed even when it is a plain copy read once: a per-loop bound (`cleanupCount = count;` in btlVoice `func_002f14a0`), a
+  "previous" value, a working copy of a parameter or global (`modelId = id;`, `work = gWork;`), an out-parameter copied into a working
+  local, a value kept for a later phase (`scaled = amount; amount = scaled * f();` in g_data `FUN_0016e2b0`). Still banned: self-assignments,
+  stores never read, a temporary with no role of its own (`t = x; f(t);` named like `tmp`/`v`/`copy`), and one local reused for two unrelated
+  roles purely to order code;
 - `volatile` added to pin codegen, dummy variables, self-cancelling statements, masks like
   `x & 0xffff`, and asm barriers naming GPRs;
 - one-off wrappers or helpers that exist only to steer codegen.

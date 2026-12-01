@@ -1237,7 +1237,7 @@ void fclCombineList003dd260(FclResultStream* callback_target, void* payload, voi
 {
     FclDrawResult* result = payload;
     FclDrawCallbackRecord* record = context;
-    // Residual: 32 edits; retail keeps `selected` in $s0 and the y offset in $s4 (ours swapped) and holds alpha in a caller-saved temp, re-narrowing it at the zero test into the register the draws read (ours reads the variable's own register). `if (selected)` (not `!= 0`) drops the extra sign-extension (49 -> 32). Measured without effect: alpha through a second variable (51-53), declaration-order hill climb.
+    // Residual: 32 edits; retail keeps `selected` in $s0 and `yOffset` in $s4 (ours swapped) and holds `alpha` in caller-saved $t2, widening it at `if (alpha != 0)` into $s3 for all draws (ours reads $s3 directly). `if (selected)` drops the extra sign-extension (49 -> 32). Retyping the 4 single-caller draw helpers (`003dc2d0`/`700`/`a10`/`c90`) to `s32 alpha` keeps all 4 MATCH (0 edits) and, with an `s32` alpha widening before `FUN_0040e3c0`, hits 0 opcode diffs (359/359, exact `$t2` -> `$sN`), but `yOffset` still pins to `$s0` (shifting `sel/i, x, y/list, a32` by +1 to `$s1..$s4`, 51-89 edits) unless `rowY` is named (which frees `$s0` for `selected` but permutes `x`/`a32`, 77 edits). Measured without effect: 11 single opt_* knobs beside `opt_loop_invariants on`, block-scoped case-8 locals, `s32 yOffset`, declaration-order hill climb.
     s16 alpha;
     s16 selected;
     s32 i;
@@ -2647,7 +2647,7 @@ void FUN_003e0780(u32 mode)
 void* FUN_003e0830(KwlnTask *task)
 {
     if (FUN_003e0bc0() != 0) {
-        return (void *)-1;
+        return KWLNTASK_STOP;
     }
     return 0;
 }
@@ -3202,7 +3202,6 @@ typedef unsigned int ShopU128 __attribute__((mode(TI)));
 
 
 /* FUSION_GLOBALS */
-u32 LAB_003c5170[];
 u32 LAB_003e7330[];
 u32 LAB_003e789c[];
 u32 LAB_003e8b7c[];

@@ -3103,7 +3103,7 @@ u16 func_002c0f40(BtlAction* action, u32 selector, u32 excluded, u8 sideFlags, u
 }
 
 // FUN_002C1080
-u32 func_002c1080(int action, u32 selector, u32 sideMaskArg, u32 excludedStatus, u16 optionsArg, FormationPredicate predicate)
+u32 func_002c1080(BtlAction* action, u32 selector, u32 sideMaskArg, u32 excludedStatus, u16 optionsArg, FormationPredicate predicate)
 {
     BtlAction *entry;
     BtlUnit *unit;
@@ -3205,8 +3205,8 @@ u8 btlCond_MYMP(BtlAction* action, s32 percent)
 }
 
 // FUN_002C1440
-s32 btlCond_FRHP(u8 *action, u32 conditionValue) {
-    return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)((1 << ((u8)((BtlAction *)action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYHP);
+s32 btlCond_FRHP(BtlAction* action, u32 conditionValue) {
+    return (int)func_002c1080(action, (u32)conditionValue, (u32)((1 << ((u8)(action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYHP);
 }
 
 #pragma push
@@ -3220,7 +3220,7 @@ s32 btlCond_ENHP(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYHP);
+    return (int)func_002c1080(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYHP);
 }
 #pragma pop
 
@@ -3235,7 +3235,7 @@ s32 btlCond_ENHP_O(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, func_002c1360);
+    return (int)func_002c1080(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, func_002c1360);
 }
 #pragma pop
 
@@ -3249,11 +3249,11 @@ u8 btlCond_MYLV_O(BtlAction* action, u32 level)
 }
 
 // FUN_002C1590
-bool btlCond_FRLV_O(int action, u32 conditionValue)
+bool btlCond_FRLV_O(BtlAction* action, u32 conditionValue)
 {
   u32 averageLevel = 0;
 
-  averageLevel = FUN_002d4cf0(1 << ((BtlAction *)action)->unit->genus & 0xffff, 0x80000);
+  averageLevel = FUN_002d4cf0(1 << (action)->unit->genus & 0xffff, 0x80000);
   return conditionValue <= (averageLevel & 0xffff);
 }
 
@@ -3261,12 +3261,12 @@ bool btlCond_FRLV_O(int action, u32 conditionValue)
 /* Removing this loses FUN_002c15e0 (MATCH nd0 -> MISMATCH nd49) - measured W161. */
 #pragma opt_rebuildconditionals off
 // FUN_002C15E0
-bool btlCond_ENLV_O(int action, u32 conditionValue)
+bool btlCond_ENLV_O(BtlAction* action, u32 conditionValue)
 {
   u32 averageLevel = 0;
   u16 genus;
   u32 shift;
-  if (((BtlAction *)action)->unit->genus == 0) {
+  if ((action)->unit->genus == 0) {
       shift = 1;
   } else {
       shift = 0;
@@ -3291,13 +3291,13 @@ u8 btlCond_FRCNT(BtlAction* action, u32 conditionValue)
 /* Removing this loses FUN_002c16a0 (MATCH nd0 -> MISMATCH nd49) - measured W161. */
 #pragma opt_rebuildconditionals off
 // FUN_002C16A0
-bool btlCond_ENCNT(int action, u32 conditionValue)
+bool btlCond_ENCNT(BtlAction* action, u32 conditionValue)
 {
   u32 unitCount = 0;
   u16 genus;
   {
     u32 shift;
-    if (((BtlAction *)action)->unit->genus == 0) {
+    if ((action)->unit->genus == 0) {
         shift = 1;
     } else {
         shift = 0;
@@ -3318,15 +3318,15 @@ u32 btlCond_MYBAD(BtlAction* action, u32 selector)
 }
 
 // FUN_002C1740
-s32 btlCond_FRBAD(u8 *action, u32 conditionValue)
+s32 btlCond_FRBAD(BtlAction* action, u32 conditionValue)
 {
     u32 mask;
 
-    mask = (1 << (u8)((BtlAction *)action)->unit->genus) & 0xFFFF;
+    mask = (1 << (u8)(action)->unit->genus) & 0xFFFF;
     if ((conditionValue & 0x80000) != 0) {
-        return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)mask, (u32)0, (u16)0, btlCond_MYBAD);
+        return (int)func_002c1080(action, (u32)conditionValue, (u32)mask, (u32)0, (u16)0, btlCond_MYBAD);
     } else {
-        return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)mask, (u32)0x80000, (u16)0, btlCond_MYBAD);
+        return (int)func_002c1080(action, (u32)conditionValue, (u32)mask, (u32)0x80000, (u16)0, btlCond_MYBAD);
     }
 }
 
@@ -3346,9 +3346,9 @@ s32 btlCond_ENBAD(BtlAction *action, u32 conditionValue)
     }
     sideIndex = shift & 0xFFFF;
     if ((conditionValue & 0x80000) != 0) {
-        return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (sideIndex & 0xFFFF)) & 0xFFFF), 0, 0, btlCond_MYBAD);
+        return (int)func_002c1080(action, conditionValue, (u32)((1 << (sideIndex & 0xFFFF)) & 0xFFFF), 0, 0, btlCond_MYBAD);
     } else {
-        return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (sideIndex & 0xFFFF)) & 0xFFFF), 0x80000, 0, btlCond_MYBAD);
+        return (int)func_002c1080(action, conditionValue, (u32)((1 << (sideIndex & 0xFFFF)) & 0xFFFF), 0x80000, 0, btlCond_MYBAD);
     }
 }
 #pragma pop
@@ -3554,13 +3554,13 @@ u32 btlCond_SUMMON(void)
 }
 
 // FUN_002C1D90
-s32 btlCond_SENSEI(u8 *action)
+s32 btlCond_SENSEI(BtlAction* action)
 {
     u8 genus;
 
-    if ((s32)((BtlAction *)action)->unk_20 > 0)
+    if ((s32)(action)->unk_20 > 0)
         return 0;
-    genus = (u8)((BtlAction *)action)->unit->genus;
+    genus = (u8)(action)->unit->genus;
     switch (genus) {
     case 0:
         return ((BtlBattleState *)gBtl)->openingSide == 1;
@@ -3612,8 +3612,8 @@ u32 btlCond_MYWEAK(BtlAction* action, u32 slot)
 }
 
 // FUN_002C1F10
-s32 btlCond_FRHANSYA(u8 *action, u32 conditionValue) {
-    return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)((1 << ((u8)((BtlAction *)action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYHANSYA);
+s32 btlCond_FRHANSYA(BtlAction* action, u32 conditionValue) {
+    return (int)func_002c1080(action, (u32)conditionValue, (u32)((1 << ((u8)(action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYHANSYA);
 }
 
 #pragma push
@@ -3627,13 +3627,13 @@ s32 btlCond_ENHANSYA(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYHANSYA);
+    return (int)func_002c1080(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYHANSYA);
 }
 #pragma pop
 
 // FUN_002C1FC0
-s32 btlCond_FRKYUSYU(u8 *action, u32 conditionValue) {
-    return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)((1 << ((u8)((BtlAction *)action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYKYUSYU);
+s32 btlCond_FRKYUSYU(BtlAction* action, u32 conditionValue) {
+    return (int)func_002c1080(action, (u32)conditionValue, (u32)((1 << ((u8)(action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYKYUSYU);
 }
 
 #pragma push
@@ -3647,13 +3647,13 @@ s32 btlCond_ENKYUSYU(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYKYUSYU);
+    return (int)func_002c1080(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYKYUSYU);
 }
 #pragma pop
 
 // FUN_002C2070
-s32 btlCond_FRMUKOU(u8 *action, u32 conditionValue) {
-    return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)((1 << ((u8)((BtlAction *)action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYMUKOU);
+s32 btlCond_FRMUKOU(BtlAction* action, u32 conditionValue) {
+    return (int)func_002c1080(action, (u32)conditionValue, (u32)((1 << ((u8)(action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYMUKOU);
 }
 
 #pragma push
@@ -3667,13 +3667,13 @@ s32 btlCond_ENMUKOU(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYMUKOU);
+    return (int)func_002c1080(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYMUKOU);
 }
 #pragma pop
 
 // FUN_002C2120
-s32 btlCond_FRWEAK(u8 *action, u32 conditionValue) {
-    return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)((1 << ((u8)((BtlAction *)action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYWEAK);
+s32 btlCond_FRWEAK(BtlAction* action, u32 conditionValue) {
+    return (int)func_002c1080(action, (u32)conditionValue, (u32)((1 << ((u8)(action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYWEAK);
 }
 
 #pragma push
@@ -3687,7 +3687,7 @@ s32 btlCond_ENWEAK(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYWEAK);
+    return (int)func_002c1080(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYWEAK);
 }
 #pragma pop
 
@@ -3701,8 +3701,8 @@ u32 btlCond_MYUSEATTR(BtlAction* action, u32 targetId)
 }
 
 // FUN_002C2220
-s32 btlCond_FRUSEATTR(u8 *action, u32 conditionValue) {
-    return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)((1 << ((u8)((BtlAction *)action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYUSEATTR);
+s32 btlCond_FRUSEATTR(BtlAction* action, u32 conditionValue) {
+    return (int)func_002c1080(action, (u32)conditionValue, (u32)((1 << ((u8)(action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYUSEATTR);
 }
 
 #pragma push
@@ -3716,7 +3716,7 @@ s32 btlCond_ENUSEATTR(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYUSEATTR);
+    return (int)func_002c1080(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYUSEATTR);
 }
 #pragma pop
 
@@ -3738,8 +3738,8 @@ u32 btlCond_MYUSESKIL(BtlAction* action, u32 skillId)
 }
 
 // FUN_002C2310
-s32 btlCond_FRUSESKIL(u8 *action, u32 conditionValue) {
-    return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)((1 << ((u8)((BtlAction *)action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYUSESKIL);
+s32 btlCond_FRUSESKIL(BtlAction* action, u32 conditionValue) {
+    return (int)func_002c1080(action, (u32)conditionValue, (u32)((1 << ((u8)(action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYUSESKIL);
 }
 
 #pragma push
@@ -3753,7 +3753,7 @@ s32 btlCond_ENUSESKIL(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYUSESKIL);
+    return (int)func_002c1080(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYUSESKIL);
 }
 #pragma pop
 
@@ -3773,8 +3773,8 @@ u32 btlCond_MYGROUP(BtlAction* action, u32 selector)
 }
 
 // FUN_002C2420
-s32 btlCond_FRGROUP(u8 *action, u32 conditionValue) {
-    return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)((1 << ((u8)((BtlAction *)action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYGROUP);
+s32 btlCond_FRGROUP(BtlAction* action, u32 conditionValue) {
+    return (int)func_002c1080(action, (u32)conditionValue, (u32)((1 << ((u8)(action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYGROUP);
 }
 
 #pragma push
@@ -3788,20 +3788,20 @@ s32 btlCond_ENGROUP(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYGROUP);
+    return (int)func_002c1080(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYGROUP);
 }
 #pragma pop
 
 // FUN_002C24D0
-bool btlCond_TURN(int action, u32 conditionValue)
+bool btlCond_TURN(BtlAction* action, u32 conditionValue)
 {
-    return conditionValue >= ((BtlAction *)action)->unk_20;
+    return conditionValue >= (action)->unk_20;
 }
 
 // FUN_002C24F0
-bool btlCond_TURN_O(int action, u32 conditionValue)
+bool btlCond_TURN_O(BtlAction* action, u32 conditionValue)
 {
-    return conditionValue <= ((BtlAction *)action)->unk_20;
+    return conditionValue <= (action)->unk_20;
 }
 
 // FUN_002C2510
@@ -3827,14 +3827,14 @@ u32 btlCond_MYHREC(BtlAction* action, u32 unused)
 }
 
 // FUN_002C25D0
-u32 btlCond_MORE(s32 action)
+u32 btlCond_MORE(BtlAction* action)
 {
-    return ((BtlAction *)action)->unk_28 > 0;
+    return (action)->unk_28 > 0;
 }
 
 // FUN_002C25E0
 s32 btlCond_FRHANSYA_ST(BtlAction *action, u32 conditionValue) {
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x180000, 0, btlCond_MYHANSYA);
+    return (int)func_002c1080(action, conditionValue, (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x180000, 0, btlCond_MYHANSYA);
 }
 
 #pragma push
@@ -3848,13 +3848,13 @@ s32 btlCond_ENHANSYA_ST(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0, btlCond_MYHANSYA);
+    return (int)func_002c1080(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0, btlCond_MYHANSYA);
 }
 #pragma pop
 
 // FUN_002C2690
 s32 btlCond_FRKYUSYU_ST(BtlAction *action, u32 conditionValue) {
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x180000, 0, btlCond_MYKYUSYU);
+    return (int)func_002c1080(action, conditionValue, (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x180000, 0, btlCond_MYKYUSYU);
 }
 
 #pragma push
@@ -3868,13 +3868,13 @@ s32 btlCond_ENKYUSYU_ST(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0, btlCond_MYKYUSYU);
+    return (int)func_002c1080(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0, btlCond_MYKYUSYU);
 }
 #pragma pop
 
 // FUN_002C2740
 s32 btlCond_FRMUKOU_ST(BtlAction *action, u32 conditionValue) {
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x180000, 0, btlCond_MYMUKOU);
+    return (int)func_002c1080(action, conditionValue, (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x180000, 0, btlCond_MYMUKOU);
 }
 
 #pragma push
@@ -3888,13 +3888,13 @@ s32 btlCond_ENMUKOU_ST(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0, btlCond_MYMUKOU);
+    return (int)func_002c1080(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0, btlCond_MYMUKOU);
 }
 #pragma pop
 
 // FUN_002C27F0
 s32 btlCond_FRWEAK_ST(BtlAction *action, u32 conditionValue) {
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x180000, 0, btlCond_MYWEAK);
+    return (int)func_002c1080(action, conditionValue, (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x180000, 0, btlCond_MYWEAK);
 }
 
 #pragma push
@@ -3908,7 +3908,7 @@ s32 btlCond_ENWEAK_ST(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0, btlCond_MYWEAK);
+    return (int)func_002c1080(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0, btlCond_MYWEAK);
 }
 #pragma pop
 

@@ -87,7 +87,7 @@ directory like `C:/some dir/Persona 3 Decomp`.
 | `ninja objdiff` | `python tools/gen_objdiff.py` (objdiff inputs and `objdiff.json`) |
 | `ninja progress` | `python tools/progress.py` |
 | `ninja report` | writes `build/linked_report.json`, then `python tools/progress.py --linked-report ...` |
-| `ninja plausibility` | `python tools/plausibility_audit.py --gate --callcast --unions --unions2 --puns --launder --pragmas --rwslots` |
+| `ninja plausibility` | `python tools/plausibility_audit.py --gate --callcast --unions --unions2 --puns --launder --argcast --pragmas --rwslots` |
 | `ninja names` | `python tools/name_audit.py --gate` — every first-party name has provenance in `config/name_sources.txt`, and no address is registered under two names (`tools/name_dupes.py --gate`, `config/name_dupes_allowlist.txt`) ([naming](naming.md)) |
 | `ninja reloc` | `python tools/reloc_audit.py --report build/verify.json --gate` |
 | `ninja literals` | `python tools/literal_audit.py --report build/verify.json --gate` |
@@ -99,7 +99,7 @@ directory like `C:/some dir/Persona 3 Decomp`.
 The `--gate` flags are the acceptance checks, and each covers something the byte
 comparison cannot see:
 
-- `tools/plausibility_audit.py --gate --unions --puns --launder`: no MATCH-claimed function may read like
+- `tools/plausibility_audit.py --gate --unions --puns --launder --argcast`: no MATCH-claimed function may read like
   decompiler output (raw offsets, flat cursors, Ghidra names, steering casts,
   goto, volatile, asm barriers, comma operators), and every unmarked helper defined before a file's
   first marker is audited too, keyed `inline:<file>:<name>`. Pre-existing offenders
@@ -108,9 +108,11 @@ comparison cannot see:
   as an integer and a pointer, a 64/128-bit integer and narrower members, or a signed and an unsigned
   twin, unless its opening line says `/* tagged: <field> */`; there is no list for it.
   `--puns` rejects `*(T *)&lvalue` views of an object as another type and byte-stride indexing of a byte table,
-  and `--launder` rejects pointers carried through integers (`(uintptr_t)x`, `(int)&a[i]`, `(u32)&x`) in a claimed-MATCH body;
-  both are never grandfathered and take reviewed exceptions only from `config/pun_allowlist.txt` and
-  `config/launder_allowlist.txt` (details in `docs/CONTRIBUTING.md`). `--pragmas` (`tools/pragma_scope.py`) rejects an optimisation
+  `--launder` rejects pointers carried through integers (`(uintptr_t)x`, `(int)&a[i]`, `(u32)&x`) in a claimed-MATCH body,
+  and `--argcast` rejects a pointer cast (or a pointer/integer cast) on a call argument or a returned value
+  (`f((DatUnit*)unit)` with a `u32 unit`, `return (NmContext*)task;`, `g((void*)0x44)`; a value-converting integer cast, NULL and a `void *`
+  viewed as a struct pointer are exempt); all three are never grandfathered and take reviewed exceptions only from `config/pun_allowlist.txt`,
+  `config/launder_allowlist.txt` and `config/argcast_allowlist.txt` (details in `docs/CONTRIBUTING.md`). `--pragmas` (`tools/pragma_scope.py`) rejects an optimisation
   pragma that acts on functions it is not written around: a stale `reset` re-exposing a dead `on` (b210's `#pragma pop` restores knob
   values, not the `on`/`off` reset stacks), a bare `opt_X on` that nobody closes, an unbalanced push/pop; reviewed exceptions only in
   `config/pragma_scope_allowlist.txt`.

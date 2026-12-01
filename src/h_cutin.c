@@ -662,7 +662,7 @@ void* func_001107d0(KwlnTask* task)
             work->frameIndex++;
             func_00110510(work->resourceTask);
             if (work->frameIndex >= work->recordCount) {
-                return (void*)-1;
+                return KWLNTASK_STOP;
             }
         }
         break;
@@ -2474,7 +2474,7 @@ void func_00114af0(f32 depth,
     vertices[3].u.els.u = 1.0f;
     vertices[3].u.els.v = 1.0f;
 
-    RwRenderStateSet(1, (void*)*textureState);
+    RwRenderStateSet(1, *textureState);
 
     RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, vertices, 4);
 }

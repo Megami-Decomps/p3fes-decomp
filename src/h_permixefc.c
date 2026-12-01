@@ -661,7 +661,7 @@ void* h_permixefcUpdatePerEfcMixraidDrawTask(KwlnTask* task)
         }
         if (work->timer >= 0x50)
         {
-            return (void*)-1;
+            return KWLNTASK_STOP;
         }
         break;
     case 4:

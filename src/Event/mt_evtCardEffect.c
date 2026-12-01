@@ -488,7 +488,7 @@ void* evtCardEffectCreateEffTask(KwlnTask* task)
     }
     break;
   case 4:
-    return (void*)-1;
+    return KWLNTASK_STOP;
   }
   return 0;
 }

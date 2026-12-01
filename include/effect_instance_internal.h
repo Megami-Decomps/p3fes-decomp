@@ -79,9 +79,9 @@ typedef struct EffParticleInstance {
     void *childAllocation;   /* +0x38 */
     u8 **models;             /* +0x3C */
     void *modelAllocation;   /* +0x40 */
-    u8 *animation;           /* +0x44: animation handle object */
-    s32 tlpRef;              /* +0x48: TLP handle, reference-counted by ParticleCopyModeFromSource */
-    u8 *emitter;             /* +0x4C: emitter record owned by the particle */
+    struct MdlEffectTrackInstance *animation; /* +0x44: animation handle object */
+    struct MdlEffectFrameAnim *tlpRef; /* +0x48: TLP handle, reference-counted by ParticleCopyModeFromSource */
+    void *emitter;           /* +0x4C: emitter record owned by the particle (a wave or track emitter, by kind) */
     EffGeometryBlock *geometry; /* +0x50 */
     f32 texScaleX;           /* +0x54: texture scale, the texture's +0xC word divided by 32 */
     f32 texScaleY;           /* +0x58: texture scale, the texture's +0x10 word divided by 32 */

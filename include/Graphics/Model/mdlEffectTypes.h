@@ -90,34 +90,6 @@ typedef struct MdlEffectState {
     u8 pad78[8];
 } MdlEffectState;
 
-typedef struct EffectPackedColorKeys {
-    u8 mode;
-    u8 pad01[3];
-    u32 startColor;
-    u32 endColor;
-    u32 firstMiddleColor;
-    f32 firstFraction;
-    u32 secondMiddleColor;
-    f32 secondFraction;
-} EffectPackedColorKeys;
-typedef struct EffectPackedOpacityKeys {
-    u32 alpha;
-    union {
-        s32 signedValue;
-        u16 half[2];
-    } resourceId; /* +0x04: the geometry resource the colour callbacks bind; the sampler never reads it */
-    f32 fadeInFraction;
-    f32 fadeOutFraction;
-} EffectPackedOpacityKeys;
-
-/* Head of the colour-keyed effect parameter blocks (flash, ring, blur): the colour keys, then the
- * opacity keys at +0x24; the last frame follows at +0x34. */
-typedef struct EffectTintKeys {
-    EffectPackedColorKeys color;
-    u8 pad1C[8];
-    EffectPackedOpacityKeys opacity;
-} EffectTintKeys;
-
 /* Common scalar-scale prefix of sprite/model drawable instances. Later
  * members are only used by the model drawable and reference-copy paths. */
 typedef struct MdlEffectSpriteInstance {
@@ -137,8 +109,8 @@ typedef struct MdlEffectSpriteInstance {
     Model *model;
     u8 padA4[0x24];
     EffGeometryBlock *geometry;
-    s32 tlpRef;
-    s32 tracks;
+    struct MdlEffectFrameAnim *tlpRef;
+    MdlEffectTrackInstance *tracks;
 } MdlEffectSpriteInstance;
 
 /* Object whose delayed entries mdlEffectRandomizeEntryDelays restarts. */

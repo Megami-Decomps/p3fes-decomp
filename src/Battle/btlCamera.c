@@ -65,7 +65,6 @@ typedef struct F32Vec4 {
     f32 w;
 } F32Vec4;
 extern u32 FUN_0048dab0(int, int, void*);
-extern u32 btlMainCurveAppendKeyframe(u16* camera, f32* pos, f32* rot);
 extern void FUN_002a1e00(f32* out, f32* start, f32* end, f32 t);
 extern f32 tanf(f32 angle);
 extern f32 func_002d1de0(RtQuat* out, const RwV3d* a, const RwV3d* b);
@@ -217,7 +216,7 @@ void btlCameraUpdate(BtlCamera* camera)
     }
     camera->curve.progress += step;
     btlCameraAdvanceKeyframes(camera, step);
-    btlCameraSampleKeyframes(&gBtl->camera.curve, &gBtl->camera.pos, &gBtl->camera.rot);
+    btlCameraSampleKeyframes(&gBtl->camera.curve, &gBtl->camera.pose.pos, &gBtl->camera.pose.rot);
 }
 
 // FUN_002A32F0
@@ -565,8 +564,7 @@ u32 btlCameraUpdateMoveToPacket(void* work)
 
     if (packet->currPosAsStart != 0)
     {
-        FUN_002a4470((f32*)&frames.start,
-                     (f32*)&gBtl->camera.pos);
+        FUN_002a4470(&frames.start, &gBtl->camera.pose);
     }
     else
     {
@@ -587,18 +585,18 @@ u32 btlCameraUpdateMoveToPacket(void* work)
     camera->curve.progress = 0;
     camera->curve.time = 0;
 
-    btlMainCurveAppendKeyframe((u16*)camera, (f32*)&frames.start.pos,
-                 (f32*)&frames.start.rot);
+    btlMainCurveAppendKeyframe(&camera->curve, &frames.start.pos,
+                 &frames.start.rot);
     FUN_002a1e00((f32*)&frames.current, (f32*)&frames.start,
                  (f32*)&frames.end, gBtlCurveKeyPeriod);
-    btlMainCurveAppendKeyframe((u16*)camera, (f32*)&frames.current.pos,
-                 (f32*)&frames.current.rot);
+    btlMainCurveAppendKeyframe(&camera->curve, &frames.current.pos,
+                 &frames.current.rot);
     FUN_002a1e00((f32*)&frames.current, (f32*)&frames.start,
                  (f32*)&frames.end, 0.6666667f);
-    btlMainCurveAppendKeyframe((u16*)camera, (f32*)&frames.current.pos,
-                 (f32*)&frames.current.rot);
-    btlMainCurveAppendKeyframe((u16*)camera, (f32*)&frames.end.pos,
-                 (f32*)&frames.end.rot);
+    btlMainCurveAppendKeyframe(&camera->curve, &frames.current.pos,
+                 &frames.current.rot);
+    btlMainCurveAppendKeyframe(&camera->curve, &frames.end.pos,
+                 &frames.end.rot);
 
     battle = gBtl;
     battle->camera.curve.speed =
@@ -840,24 +838,24 @@ void btlCameraCheckUnitFade()
 }
 
 // FUN_002A4470
-void FUN_002a4470(f32 *destination, f32 *source)
+void FUN_002a4470(BtlCameraKeyFrame *destination, const BtlCameraKeyFrame *source)
 {
-    ((BtlCameraPose *)destination)->pos = ((BtlCameraPose *)source)->pos;
-    ((BtlCameraPose *)destination)->rot = ((BtlCameraPose *)source)->rot;
+    destination->pos = source->pos;
+    destination->rot = source->rot;
 }
 
 // FUN_002A44B0
-void FUN_002a44b0(f32 *destination, f32 *source)
+void FUN_002a44b0(BtlCameraKeyFrame *destination, const BtlCameraKeyFrame *source)
 {
-    ((BtlCameraPose *)destination)->pos = ((BtlCameraPose *)source)->pos;
-    ((BtlCameraPose *)destination)->rot = ((BtlCameraPose *)source)->rot;
+    destination->pos = source->pos;
+    destination->rot = source->rot;
 }
 
 // FUN_002A44F0
-void FUN_002a44f0(f32 *destination, f32 *source)
+void FUN_002a44f0(BtlCameraKeyFrame *destination, const BtlCameraKeyFrame *source)
 {
-    ((BtlCameraPose *)destination)->pos = ((BtlCameraPose *)source)->pos;
-    ((BtlCameraPose *)destination)->rot = ((BtlCameraPose *)source)->rot;
+    destination->pos = source->pos;
+    destination->rot = source->rot;
 }
 // FUN_002A4530
 
@@ -926,8 +924,8 @@ void btlCameraMain()
             gBtl->camera.framesUntilUpdate--;
         }
 
-        RtQuatConvertToMatrix(&gBtl->camera.rot, &mat);
-        mat.pos = gBtl->camera.pos;
+        RtQuatConvertToMatrix(&gBtl->camera.pose.rot, &mat);
+        mat.pos = gBtl->camera.pose.pos;
 
         RwFrameTransform((RwFrame*)kwlnGetMainCamera()->object.object.parent,
                          &mat,
@@ -956,10 +954,10 @@ void btlCameraDebugDraw()
         quadCol.b = 0;
         quadCol.a = 255;
 
-        RtQuatConvertToMatrix(&gBtl->camera.rot, &axisMat);
-        axisMat.pos = gBtl->camera.pos;
+        RtQuatConvertToMatrix(&gBtl->camera.pose.rot, &axisMat);
+        axisMat.pos = gBtl->camera.pose.pos;
 
-        primQuad3D(&gBtl->camera.pos, &quadCol, 6.0f, 1);
+        primQuad3D(&gBtl->camera.pose.pos, &quadCol, 6.0f, 1);
         primAxisLine3D(&axisMat, 150.0f, 1);
     }
 }
@@ -986,13 +984,13 @@ void btlCamera002a4a70(void)
   cam->curve.spline = (void*)FUN_0048dab0(4,1,heap);
   RwFree(heap);
   kwlnGetMainCamera();
-  gBtl->camera.rot.real = 0.9292f;
-  gBtl->camera.rot.imag.x = 0.09328f;
-  gBtl->camera.rot.imag.y = 0.35578f;
-  gBtl->camera.rot.imag.z = (-0.03572f);
-  gBtl->camera.pos.x = (-1025.9f);
-  gBtl->camera.pos.y = 510.1f;
-  gBtl->camera.pos.z = (-981.2f);
+  gBtl->camera.pose.rot.real = 0.9292f;
+  gBtl->camera.pose.rot.imag.x = 0.09328f;
+  gBtl->camera.pose.rot.imag.y = 0.35578f;
+  gBtl->camera.pose.rot.imag.z = (-0.03572f);
+  gBtl->camera.pose.pos.x = (-1025.9f);
+  gBtl->camera.pose.pos.y = 510.1f;
+  gBtl->camera.pose.pos.z = (-981.2f);
   gBtl->camera.fovRad = 0.6981317f;
   gBtl->camera.state = 0;
   gBtl->camera.sameStateCount = 0;
@@ -1029,7 +1027,6 @@ void btlCameraFreeze(void)
 {
     gBtl->camera.flags |= BTLCAMERA_FLAG_FREEZE;
 }
-extern void btlMainCurveSetPoses(void* camera, const void* first, const void* second, int mode);
 extern void FUN_002a3110(void* camera, f32 step);
 extern f32 btlTargetQuatAngle(const void* left, const void* right);
 /* Old-style on purpose: the call sites pass RtQuat*, f32* and the unit-local blend structs (BtlCameraQuatBlend, a work.values array) to the three slerp parameters; rtquat.h and rwplcore.c type them as RtQuat/RtQuatSlerpCache/float*. */
@@ -1082,7 +1079,7 @@ void FUN_002a4c70(BtlCamera* camera, f32 turnDegrees, f32 abortDegrees)
 
     unit = camera->action->unit;
     extent = unit->sphereRadius * unit->scale;
-    FUN_002a4470((f32*)&frames[0], (f32*)&camera->pos);
+    FUN_002a4470(&frames[0], &camera->pose);
     btlUnitGetSphereWorldCenter(unit, &center);
     if (extent < 180.0f)
     {
@@ -1236,7 +1233,7 @@ void FUN_002a4c70(BtlCamera* camera, f32 turnDegrees, f32 abortDegrees)
             zoom = 2.0f;
         }
     }
-    btlMainCurveSetPoses(camera, &frames[0].pos, &frames[1].pos, 1);
+    btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
     FUN_002a3110(camera, zoom);
 }
 
@@ -1259,7 +1256,7 @@ void btlCameraUpdateStateOwn(BtlCamera* camera)
     {
         unit = action->unit;
         btlUnitGetSphereWorldCenter(unit, &center);
-        btlCameraSetupActionGeometry(camera->action, &camera->pos, &center,
+        btlCameraSetupActionGeometry(camera->action, &camera->pose.pos, &center,
             unit->sphereRadius * unit->scale * 0.5f, 0x31);
     }
 }
@@ -1314,7 +1311,7 @@ void btlCameraFrameAction(BtlCamera* camera, u32 closeView, s32 nearScale, s32 f
     // Retry with close framing if the wide view exceeds the turn limit.
     if (closeView == 0) do
     {
-        FUN_002a4470((f32*)&frames[0], (f32*)&camera->pos);
+        FUN_002a4470(&frames[0], &camera->pose);
         distance = unit->sphereRadius * unit->scale;
         btlUnitGetSphereWorldCenter(unit, &sphereCenter);
         RtQuatTransformVectors(&forward, &gBtlAxisZ, 1, &unit->rot);
@@ -1453,7 +1450,7 @@ void btlCameraFrameAction(BtlCamera* camera, u32 closeView, s32 nearScale, s32 f
                 radius = ratio;
             }
         }
-        btlMainCurveSetPoses(camera, &frames[0], &frames[1], 1);
+        btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
         FUN_002a3110(camera, radius);
         return;
     } while (0);
@@ -1543,7 +1540,7 @@ void btlCameraFrameAction(BtlCamera* camera, u32 closeView, s32 nearScale, s32 f
     {
         frames[1].pos.y = 25.0f;
     }
-    btlMainCurveSetPoses(camera, &frames[0], &frames[1], 1);
+    btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
     FUN_002a3110(camera, 3.0f);
 }
 
@@ -1573,7 +1570,7 @@ void btlCameraFrameActionClose(BtlCamera* camera)
     {
         unit = camera->action->unit;
         btlUnitGetSphereWorldCenter(unit, &center);
-        btlCameraSetupActionGeometry(camera->action, &camera->pos, &center,
+        btlCameraSetupActionGeometry(camera->action, &camera->pose.pos, &center,
             unit->sphereRadius * unit->scale * 0.25f, 0x31);
     }
 }
@@ -1606,7 +1603,7 @@ void btlCameraFrameActionPair(BtlCamera* camera)
     action = camera->action;
     unit = action->unit;
     unit2 = action->target.targetedActions[0]->unit;
-    FUN_002a4470((f32*)&frames[0], (f32*)&camera->pos);
+    FUN_002a4470(&frames[0], &camera->pose);
     btlUnitGetSphereWorldCenter(unit, &center1);
     btlUnitGetSphereWorldCenter(unit2, &center2);
     center1.y = 0.0f + center1.y + 0.15f * (unit->unk_8c * unit->scale);
@@ -1719,7 +1716,7 @@ void btlCameraFrameActionPair(BtlCamera* camera)
     frames[1].pos.x = firstPos.x + dir.x;
     frames[1].pos.y = firstPos.y + dir.y;
     frames[1].pos.z = firstPos.z + dir.z;
-    btlMainCurveSetPoses(camera, &frames[0].pos, &frames[1].pos, 1);
+    btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
     FUN_002a3110(camera, 1.0f);
 }
 
@@ -1732,7 +1729,7 @@ void btlCameraFrameActionQuarter(BtlCamera* camera)
     {
         unit = camera->action->unit;
         btlUnitGetSphereWorldCenter(unit, &center);
-        btlCameraSetupActionGeometry(camera->action, &camera->pos, &center,
+        btlCameraSetupActionGeometry(camera->action, &camera->pose.pos, &center,
             unit->sphereRadius * unit->scale * 0.25f, 0x33);
     }
 }
@@ -1771,7 +1768,7 @@ void btlCameraFrameActionDuel(BtlCamera* camera)
     f32 sideLength;
     unit = camera->action->unit;
     target = camera->action->target.targetedActions[0]->unit;
-    FUN_002a4470((f32*)&frames[0], (f32*)&camera->pos);
+    FUN_002a4470(&frames[0], &camera->pose);
     unitPoint.x = unit->unk_dc.x;
     unitPoint.y = unit->sphereCenter.y * unit->scale;
     unitPoint.z = unit->unk_dc.z;
@@ -1940,7 +1937,7 @@ void btlCameraFrameActionDuel(BtlCamera* camera)
     frames[1].pos.z = center.z + eyeAdj.z;
     btlCameraClampOffsetToLimit((f32*)&frames[0].pos, (f32*)&frames[0].pos);
     btlCameraClampOffsetToLimit((f32*)&frames[1].pos, (f32*)&frames[1].pos);
-    btlMainCurveSetPoses(camera, &frames[0].pos, &frames[1].pos, 1);
+    btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
     FUN_002a3110(camera, 2.0f);
     }
     }
@@ -1995,8 +1992,8 @@ void btlCameraFrameActionSide(BtlCamera* camera)
     dir.y = center1.y - center2.y;
     dir.z = center1.z - center2.z;
     len = RwV3dNormalize(&dir, &dir);
-    horizontal[1].x = camera->pos.x - center1.x;
-    horizontal[1].y = camera->pos.z - center1.z;
+    horizontal[1].x = camera->pose.pos.x - center1.x;
+    horizontal[1].y = camera->pose.pos.z - center1.z;
     RwV2dNormalize(&horizontal[1], &horizontal[1]);
     t = 0.65f * len;
     sideDir.x = dir.x * t;
@@ -2072,9 +2069,9 @@ void btlCameraFrameActionSide(BtlCamera* camera)
     {
         out2.pos.y = 25.0f;
     }
-    FUN_002a44b0((f32*)&camera->pos, (f32*)&out2.pos);
+    FUN_002a44b0(&camera->pose, &out2);
     btlCameraInitStateAttackShort(camera);
-    btlCameraSetupActionGeometry(camera->action, &camera->pos, &camera->focus.position,
+    btlCameraSetupActionGeometry(camera->action, &camera->pose.pos, &camera->focus.position,
         0.5f * (radius2 + (len + radius1)), 3);
     if (radius1 > radius2) {
         radius = radius1;
@@ -2112,7 +2109,7 @@ void btlCameraFrameActionTarget(BtlCamera* camera)
     f32 sideOffset;
 
     unit = camera->action->unit;
-    FUN_002a4470((f32*)&frames[0], (f32*)&camera->pos);
+    FUN_002a4470(&frames[0], &camera->pose);
     btlUnit0027f7c0(unit, &center, 0, 0);
     height = unit->sphereCenter.y * unit->scale;
     height += 0.15f * (unit->unk_8c * unit->scale);
@@ -2194,7 +2191,7 @@ void btlCameraFrameActionTarget(BtlCamera* camera)
     {
         frames[1].pos.y = 25.0f;
     }
-    btlMainCurveSetPoses(camera, &frames[0].pos, &frames[1].pos, 1);
+    btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
     FUN_002a3110(camera, 1.85f);
 }
 
@@ -2290,7 +2287,7 @@ void btlCameraFrameActionTargeting(BtlCamera* camera, s32 unused)
     BtlUnit* unit;
     BtlUnit* persona;
 
-    FUN_002a4470((f32*)&frames[0], (f32*)&camera->pos);
+    FUN_002a4470(&frames[0], &camera->pose);
     unit = camera->action->unit;
     btlUnitGetSphereWorldCenter(unit, &unitCenter);
     groupRadius = func_00280870(3, 1, &groupCenter, &top, 0, 0);
@@ -2430,7 +2427,7 @@ void btlCameraFrameActionTargeting(BtlCamera* camera, s32 unused)
     btlCameraClampOffsetToLimit((f32*)&frames[1], (f32*)&frames[1]);
     if (frames[0].pos.y < 25.0f) frames[0].pos.y = 25.0f;
     if (frames[1].pos.y < 25.0f) frames[1].pos.y = 25.0f;
-    btlMainCurveSetPoses(camera, &frames[0], &frames[1], 1);
+    btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
     FUN_002a3110(camera, 10.0f);
 }
 
@@ -2541,8 +2538,8 @@ void btlCameraFrameActionPersona(BtlCamera* camera, int notify, int distinctPose
             top2 = 1.0f + top1;
             reach = 5.5f * radius1;
         }
-        axes[1].x = camera->pos.x - base.x;
-        axes[1].y = camera->pos.z - base.z;
+        axes[1].x = camera->pose.pos.x - base.x;
+        axes[1].y = camera->pose.pos.z - base.z;
         RwV2dNormalize(&axes[1], &axes[1]);
         RtQuatTransformVectors(&fwd, &gBtlAxisZ, 1, &unit->rot);
         axes[0].x = fwd.z;
@@ -2697,7 +2694,7 @@ void btlCameraFrameActionPersona(BtlCamera* camera, int notify, int distinctPose
         frames[0].rot = frames[1].rot;
     }
     btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 1);
-    btlMainCurveSetPoses(camera, &frames[0], &frames[1], 1);
+    btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
     FUN_002a3110(camera, 2.5f);
     if (notify != 0)
     {
@@ -2872,7 +2869,7 @@ void btlCameraFrameActionAll(BtlCamera* camera, u32 suppressEffects)
     if (work[1] < 25.0f) work[1] = 25.0f;
     if (work[8] < 25.0f) work[8] = 25.0f;
     btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 1);
-    btlMainCurveSetPoses(camera, work, (work + 7), 1);
+    btlMainCurveSetPoses(&camera->curve, (BtlCameraKeyFrame *)work, (BtlCameraKeyFrame *)(work + 7), 1);
     FUN_002a3110(camera, 2.0f);
     if (suppressEffects != 0) FUN_00351bb0(0xc);
 }
@@ -2973,8 +2970,8 @@ void btlCameraFrameActionResult(BtlCamera* camera, int notify, int distinctPoses
         focus.y = focus.y + targetCenter.y;
         focus.z = focus.z + targetCenter.z;
     }
-    plane.cameraHorizontal.x = camera->pos.x - focus.x;
-    plane.cameraHorizontal.y = camera->pos.z - focus.z;
+    plane.cameraHorizontal.x = camera->pose.pos.x - focus.x;
+    plane.cameraHorizontal.y = camera->pose.pos.z - focus.z;
     RwV2dNormalize(&plane.cameraHorizontal, &plane.cameraHorizontal);
     if ((forceSide != 0) || (((effMiscRand(NULL) & 1) != 0) && (FUN_002a3380(camera) != 0))) {
         f32 sideRadius;
@@ -3144,7 +3141,7 @@ void btlCameraFrameActionResult(BtlCamera* camera, int notify, int distinctPoses
         frames[0].rot = frames[1].rot;
     }
     btlCameraSetupActionGeometry(camera->action, &unit->pos, &frames[0].pos, 50.0f, 3);
-    btlMainCurveSetPoses(camera, &frames[0], &frames[1], 1);
+    btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
     FUN_002a3110(camera, extentScale);
     if (notify != 0) {
         FUN_00351bb0(0xc);
@@ -3310,8 +3307,8 @@ void func_002aa2b0(BtlCamera* camera, int notify, int distinctPoses)
     focus.y = focus.y + groupCenter.y;
     focus.z = focus.z + groupCenter.z;
     savedFocus = focus;
-    bearings.camera.x = camera->pos.x - focus.x;
-    bearings.camera.y = camera->pos.z - focus.z;
+    bearings.camera.x = camera->pose.pos.x - focus.x;
+    bearings.camera.y = camera->pose.pos.z - focus.z;
     RwV2dNormalize(&bearings.camera, &bearings.camera);
     bearings.side.x = delta.z;
     bearings.side.y = -delta.x;
@@ -3554,7 +3551,7 @@ void func_002aa2b0(BtlCamera* camera, int notify, int distinctPoses)
     }
     btlCameraClampOffsetToLimit((f32*)&frames[0], (f32*)&frames[0]);
     btlCameraClampOffsetToLimit((f32 *)&frames[1], (f32 *)&frames[1]);
-    btlMainCurveSetPoses(camera, &frames[0], &frames[1], 1);
+    btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
     if (directTiming == 0) {
         FUN_002a3110(camera, distance);
     } else {
@@ -3698,8 +3695,8 @@ void func_002ab330(BtlCamera* camera, int notify, int distinctPoses)
     focus.x = focus.x + targetCenter.x;
     focus.y = focus.y + targetCenter.y;
     focus.z = focus.z + targetCenter.z;
-    plane.camera.x = camera->pos.x - focus.x;
-    plane.camera.y = camera->pos.z - focus.z;
+    plane.camera.x = camera->pose.pos.x - focus.x;
+    plane.camera.y = camera->pose.pos.z - focus.z;
     RwV2dNormalize(&plane.camera, &plane.camera);
     if (sideView != 0) {
         f32 cameraDistance;
@@ -3958,7 +3955,7 @@ void func_002ab330(BtlCamera* camera, int notify, int distinctPoses)
         frames[0].rot = frames[1].rot;
     }
     btlCameraSetupActionGeometry(camera->action, &selectedUnit->pos, &frames[0].pos, 50.0f, 3);
-    btlMainCurveSetPoses(camera, &frames[0], &frames[1], 1);
+    btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
     FUN_002a3110(camera, duration);
     if (notify != 0) {
         FUN_00351bb0(0xc);
@@ -4065,7 +4062,7 @@ void btlCameraUpdateStateSkillExecPc(BtlCamera* camera)
                 {
                     btlUnit002880e0(camera->animUnit, camera->animId);
                 }
-                btlCameraSetupActionGeometry(camera->action, &camera->pos, (const RwV3d*)camera->unkData7,
+                btlCameraSetupActionGeometry(camera->action, &camera->pose.pos, (const RwV3d*)camera->unkData7,
                     10.0f, 0x33);
             }
         }
@@ -4161,8 +4158,8 @@ void func_002ac920(BtlCamera* camera, s32 unused)
     direction.z = actorPosition.z - targetPosition.z;
     length = RwV3dNormalize(&direction, &direction);
 
-    geometry.horizontal.x = camera->pos.x - actorPosition.x;
-    geometry.horizontal.y = camera->pos.z - actorPosition.z;
+    geometry.horizontal.x = camera->pose.pos.x - actorPosition.x;
+    geometry.horizontal.y = camera->pose.pos.z - actorPosition.z;
     RwV2dNormalize(&geometry.horizontal, &geometry.horizontal);
 
     scale = gBtlCameraFocusRatio * length;
@@ -4261,9 +4258,9 @@ void func_002ac920(BtlCamera* camera, s32 unused)
     poses.second.pos.y = eye.y + direction.y;
     poses.second.pos.z = eye.z + direction.z;
 
-    FUN_002a4470((f32*)&poses.first, (f32*)&camera->pos);
+    FUN_002a4470(&poses.first, &camera->pose);
     if (!(func_002d1f30(&poses.first.rot, &poses.second.rot) <= 1.0471976f)) {
-        FUN_002a44f0((f32*)&poses.first, (f32*)&poses.second);
+        FUN_002a44f0(&poses.first, &poses.second);
         RtQuatTransformVectors(&direction, &gBtlAxisNegZ, 1, &poses.first.rot);
         direction.x *= 150.0f;
         direction.y *= 150.0f;
@@ -4287,7 +4284,7 @@ void func_002ac920(BtlCamera* camera, s32 unused)
     }
 
     btlCameraSetupActionGeometry(camera->action, &secondaryUnit->pos, &poses.second.pos, 50.0f, command);
-    btlMainCurveSetPoses(camera, &poses.first, &poses.second, 1);
+    btlMainCurveSetPoses(&camera->curve, &poses.first, &poses.second, 1);
     FUN_002a3110(camera, duration);
 }
 
@@ -4328,7 +4325,7 @@ void func_002acf90(BtlCamera* camera, s32 unused)
     BtlAction* entry;
 
     fixedShot = FUN_002a3820(camera);
-    FUN_002a4470((f32*)&frames[0], (f32*)&camera->pos);
+    FUN_002a4470(&frames[0], &camera->pose);
     work = camera->action;
     if (work->target.targetedCount > 1) {
         group = btlTargetGetUnitIndex(&work->target);
@@ -4457,7 +4454,7 @@ void func_002acf90(BtlCamera* camera, s32 unused)
     }
     btlCameraClampOffsetToLimit((f32*)&frames[0], (f32*)&frames[0]);
     btlCameraClampOffsetToLimit((f32*)&frames[1], (f32*)&frames[1]);
-    btlMainCurveSetPoses(camera, &frames[0], &frames[1], 1);
+    btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
     FUN_002a3110(camera, duration);
 }
 #pragma opt_dead_assignments reset
@@ -4510,7 +4507,7 @@ void btlCameraUpdateStateSkillExecEc(BtlCamera* camera)
     if ((action != NULL) && ((action->unk_1a & 1) != 0)) {
       unit = action->unit;
       btlUnitGetSphereWorldCenter(unit, &center);
-      btlCameraSetupActionGeometry(camera->action, &camera->pos, &center,
+      btlCameraSetupActionGeometry(camera->action, &camera->pose.pos, &center,
           unit->sphereRadius * unit->scale * 0.5f, 0x31);
     }
     break;
@@ -4590,7 +4587,7 @@ void btlCameraFrameOrbit(BtlCamera *camera, float angle, float distanceScale, fl
   poses[1].pos.y = center.y + direction.y;
   poses[1].pos.z = center.z + direction.z;
   btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 1);
-  btlMainCurveSetPoses(camera, &poses[0].pos, &poses[1].pos, 1);
+  btlMainCurveSetPoses(&camera->curve, &poses[0], &poses[1], 1);
   FUN_002a3110(camera, 3.5f);
 }
 
@@ -4664,7 +4661,7 @@ u32 func_002add10(BtlCamera* camera, u32 mode, BtlCameraKeyFrame* first, BtlCame
     f32 unitHeight;
     f32 halfFov;
 
-    FUN_002a4470((f32*)&frames[0], (f32*)&camera->pos);
+    FUN_002a4470(&frames[0], &camera->pose);
     groupRadius = func_00280870(2, 0, &target, &distance, NULL, 1);
     target.y = 0.6f * distance;
     unit = camera->action->unit;
@@ -4757,7 +4754,7 @@ void btlCameraInitStateCommand(BtlCamera* camera)
     btlMainCurveReset(&camera->curve, &poses[1]);
   }
   else {
-    btlMainCurveSetPoses(camera, &poses[0], &poses[1], 1);
+    btlMainCurveSetPoses(&camera->curve, &poses[0], &poses[1], 1);
     FUN_002a3110(camera, 1.25f);
   }
 }
@@ -4830,7 +4827,7 @@ void btlCameraFrameActionUnitPose(BtlCamera* camera)
   work.eye.y = work.direction.y * distance + centerY;
   work.eye.z = work.direction.z * distance + centerZ;
   btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 1);
-  btlMainCurveSetPoses(camera, &work.position, &work.eye, 1);
+  btlMainCurveSetPoses(&camera->curve, (BtlCameraKeyFrame *)&work.position, (BtlCameraKeyFrame *)&work.eye, 1);
   FUN_002a3110(camera, 2.5f);
 }
 
@@ -4901,7 +4898,7 @@ void btlCameraFrameActionUnitPoseMirror(BtlCamera* camera)
   work.eye.y = work.direction.y * distance + centerY;
   work.eye.z = work.direction.z * distance + centerZ;
   btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 1);
-  btlMainCurveSetPoses(camera, &work.eye, &work.position, 1);
+  btlMainCurveSetPoses(&camera->curve, (BtlCameraKeyFrame *)&work.eye, (BtlCameraKeyFrame *)&work.position, 1);
   FUN_002a3110(camera, 2.5f);
 }
 
@@ -4948,7 +4945,7 @@ void func_002ae740(BtlCamera* camera, int snapToTarget)
     action = camera->action;
     unit = action->unit;
     found = btlFormationCurrentEntry(&action->selection);
-    FUN_002a4470((f32*)&poses[0], (f32*)&camera->pos);
+    FUN_002a4470(&poses[0], &camera->pose);
     distance = func_00280870(3, !FUN_002a3850(camera), &center, &top, &bottom, 1);
     center.y = 0.0f + bottom + 0.5f * (top - bottom);
     distance = (0.95f * distance) / tanf(1.2f * (0.5f * camera->fovRad));
@@ -5028,7 +5025,7 @@ void func_002ae740(BtlCamera* camera, int snapToTarget)
         }
         else
         {
-            FUN_002a44f0((f32*)&poses[1], (f32*)&frames[0]);
+            FUN_002a44f0(&poses[1], &frames[0]);
         }
     }
     else
@@ -5094,7 +5091,7 @@ void func_002ae740(BtlCamera* camera, int snapToTarget)
         }
         else
         {
-            FUN_002a44f0((f32*)&poses[1], (f32*)&frames[0]);
+            FUN_002a44f0(&poses[1], &frames[0]);
         }
     }
     btlCameraClampOffsetToLimit((f32*)&poses[1].pos, (f32*)&poses[1].pos);
@@ -5104,7 +5101,7 @@ void func_002ae740(BtlCamera* camera, int snapToTarget)
     }
     else
     {
-        btlMainCurveSetPoses(camera, &poses[0], &poses[1], 1);
+        btlMainCurveSetPoses(&camera->curve, &poses[0], &poses[1], 1);
         FUN_002a3110(camera, 0.75f);
     }
 }
@@ -5151,7 +5148,7 @@ void func_002aef80(BtlCamera* camera, int snapToTarget)
     action = camera->action;
     found = btlFormationCurrentEntry(&action->selection);
     unit = action->unit;
-    FUN_002a4470((f32*)&poses[0], (f32*)&camera->pos);
+    FUN_002a4470(&poses[0], &camera->pose);
     groupMask = 1 << found->unit->genus;
     extent = func_00280870(groupMask, 1, &center, &top, &bottom, 1);
     btlUnitGetGridSphereCenter(unit, &unitPos);
@@ -5299,7 +5296,7 @@ void func_002aef80(BtlCamera* camera, int snapToTarget)
     }
     else
     {
-        FUN_002a44f0((f32*)&poses[1], (f32*)&frames[0]);
+        FUN_002a44f0(&poses[1], &frames[0]);
     }
     if (snapToTarget != 0)
     {
@@ -5307,7 +5304,7 @@ void func_002aef80(BtlCamera* camera, int snapToTarget)
     }
     else
     {
-        btlMainCurveSetPoses(camera, &poses[0], &poses[1], 1);
+        btlMainCurveSetPoses(&camera->curve, &poses[0], &poses[1], 1);
         FUN_002a3110(camera, 0.75f);
     }
 }
@@ -5406,7 +5403,7 @@ void btlCameraInitStateAttackShort(BtlCamera* camera)
     unit = camera->action->unit;
     target = camera->action->target.targetedActions[0]->unit;
     camera->unk_118 = camera->action->target.targetedActions[0];
-    FUN_002a4470((f32*)&frames[0], (f32*)&camera->pos);
+    FUN_002a4470(&frames[0], &camera->pose);
     unitPoint.x = unit->unk_dc.x;
     unitPoint.y = unit->sphereCenter.y * unit->scale;
     unitPoint.z = unit->unk_dc.z;
@@ -5573,7 +5570,7 @@ void btlCameraInitStateAttackShort(BtlCamera* camera)
     frames[1].pos.x = center.x + eyeAdj.x;
     frames[1].pos.y = center.y + eyeAdj.y;
     frames[1].pos.z = center.z + eyeAdj.z;
-    btlMainCurveSetPoses(camera, &frames[0].pos, &frames[1].pos, 1);
+    btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
     FUN_002a3110(camera, 1.0f);
     }
     }
@@ -5591,7 +5588,7 @@ void btlCameraUpdateStateAttackShort(int cameraAddress)
   if (((action != NULL) && (action->target.targetedCount == 1)) &&
       (camera->unk_118 == action->target.targetedActions[0]) &&
       ((action->unk_1a & 1) != 0)) {
-    btlCameraSetupActionGeometry(action, &camera->pos, &camera->focus.position,
+    btlCameraSetupActionGeometry(action, &camera->pose.pos, &camera->focus.position,
         camera->focus.radius, 0x33);
   }
   return;
@@ -5647,7 +5644,7 @@ void FUN_002b0280(BtlCamera* camera, float angleLimit, s32 reverse, s32 preserve
     f32 targetTop;
     f32 difference;
 
-    FUN_002a4470((f32*)&frames[0], (f32*)&camera->pos);
+    FUN_002a4470(&frames[0], &camera->pose);
     action = camera->action;
     actor = action->unit;
     target = action->target.targetedActions[0]->unit;
@@ -5668,8 +5665,8 @@ void FUN_002b0280(BtlCamera* camera, float angleLimit, s32 reverse, s32 preserve
     focus.x += targetCenter.x;
     focus.y += targetCenter.y;
     focus.z += targetCenter.z;
-    plane.camera.x = camera->pos.x - focus.x;
-    plane.camera.y = camera->pos.z - focus.z;
+    plane.camera.x = camera->pose.pos.x - focus.x;
+    plane.camera.y = camera->pose.pos.z - focus.z;
     RwV2dNormalize(&plane.camera, &plane.camera);
     plane.horizontal.x = direction.x;
     plane.horizontal.y = direction.z;
@@ -5803,7 +5800,7 @@ void FUN_002b0280(BtlCamera* camera, float angleLimit, s32 reverse, s32 preserve
             frames[0].rot = frames[1].rot;
             if (frames[0].pos.y < 25.0f) frames[0].pos.y = 25.0f;
             if (frames[1].pos.y < 25.0f) frames[1].pos.y = 25.0f;
-            btlMainCurveSetPoses(camera, &frames[0], &frames[1], 1);
+            btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
             FUN_002a3110(camera, 1.15f);
         } else {
             viewRadius = viewUnit->sphereRadius * viewUnit->scale;
@@ -5841,7 +5838,7 @@ void FUN_002b0280(BtlCamera* camera, float angleLimit, s32 reverse, s32 preserve
             frames[0].pos.z = eye.z + direction.z;
             if (frames[0].pos.y < 25.0f) frames[0].pos.y = 25.0f;
             if (frames[1].pos.y < 25.0f) frames[1].pos.y = 25.0f;
-            btlMainCurveSetPoses(camera, &frames[0], &frames[1], 1);
+            btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
             FUN_002a3110(camera, 1.15f);
         }
         actorRadius = actorRadius > targetRadius ? actorRadius : targetRadius;
@@ -5862,7 +5859,7 @@ void FUN_002b0280(BtlCamera* camera, float angleLimit, s32 reverse, s32 preserve
         } else speed = 0.85f;
         if (!(speed <= 1.25f)) speed = 1.25f;
     }
-    btlMainCurveSetPoses(camera, &frames[0], &frames[1], 1);
+    btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
     FUN_002a3110(camera, speed);
 }
 
@@ -5921,7 +5918,7 @@ void btlCameraFrameSweep(BtlCamera* camera, f32 sweepAngle, f32 duration)
 
     actor = camera->action->unit;
     target = camera->action->target.targetedActions[0]->unit;
-    FUN_002a4470((f32*)&frames[0], (f32*)&camera->pos);
+    FUN_002a4470(&frames[0], &camera->pose);
     actorPosition.x = actor->unk_dc.x;
     actorPosition.y = actor->sphereCenter.y * actor->scale;
     actorPosition.z = actor->unk_dc.z;
@@ -6028,7 +6025,7 @@ void btlCameraFrameSweep(BtlCamera* camera, f32 sweepAngle, f32 duration)
     frames[1].pos.x = focus.x + viewDirection.x;
     frames[1].pos.y = focus.y + viewDirection.y;
     frames[1].pos.z = focus.z + viewDirection.z;
-    btlMainCurveSetPoses(camera, &frames[0].pos, &frames[1].pos, 1);
+    btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
     FUN_002a3110(camera, duration);
 }
 
@@ -6065,7 +6062,7 @@ void btlCameraFrameFourPoseCurve(BtlCamera* camera, f32 sweepAngle, f32 duration
 
     actor = camera->action->unit;
     targetUnit = camera->action->target.targetedActions[0]->unit;
-    FUN_002a4470((f32*)&work.frames[0], (f32*)&camera->pos);
+    FUN_002a4470(&work.frames[0], &camera->pose);
     prod = actor->sphereCenter.y * actor->scale;
     btlUnitGetSphereWorldCenter(targetUnit, &work.center);
     srcProd = actor->unk_8c * actor->scale;
@@ -6188,14 +6185,14 @@ void btlCameraUpdateStateAttackComb(BtlCamera* camera)
         switch (gBtl->camera.sameStateCount) {
         case 0:
           if ((action != NULL) && ((flags & 1) != 0)) {
-            btlCameraSetupActionGeometry(action, &camera->pos, &camera->focus.position,
+            btlCameraSetupActionGeometry(action, &camera->pose.pos, &camera->focus.position,
                 camera->focus.radius, 0x33);
           }
           break;
         case 1:
         default:
           if ((action != NULL) && ((flags & 1) != 0)) {
-            btlCameraSetupActionGeometry(action, &camera->pos, &camera->focus.position,
+            btlCameraSetupActionGeometry(action, &camera->pose.pos, &camera->focus.position,
                 camera->focus.radius, 0x33);
           }
           break;
@@ -6305,7 +6302,7 @@ void btlCameraUpdateStateAttackDownP(BtlCamera* camera)
         if (camera->unk_114 == 0) {
           if (datCalcIsDead(camera->phaseTarget->unit->datUnit, 0) == 0) {
             BtlUnit* target = camera->phaseTarget->unit;
-            btlCameraSetupActionGeometry(camera->action, &camera->pos, &target->pos,
+            btlCameraSetupActionGeometry(camera->action, &camera->pose.pos, &target->pos,
                 50.0f, mode);
           }
         }
@@ -6363,8 +6360,8 @@ void FUN_002b21f0(BtlCamera *camera, f32 duration, int initialize)
     direction.y = actorPosition.y - targetPosition.y;
     direction.z = actorPosition.z - targetPosition.z;
     length = RwV3dNormalize(&direction, &direction);
-    geometry.horizontal.x = camera->pos.x - actorPosition.x;
-    geometry.horizontal.y = camera->pos.z - actorPosition.z;
+    geometry.horizontal.x = camera->pose.pos.x - actorPosition.x;
+    geometry.horizontal.y = camera->pose.pos.z - actorPosition.z;
     RwV2dNormalize(&geometry.horizontal, &geometry.horizontal);
     geometry.perpendicular[0] = direction.x;
     geometry.perpendicular[1] = direction.z;
@@ -6449,17 +6446,17 @@ void FUN_002b21f0(BtlCamera *camera, f32 duration, int initialize)
     poses[1].pos.y = eye.y + direction.y;
     poses[1].pos.z = eye.z + direction.z;
     if (poses[1].pos.y < 12.5f) poses[1].pos.y = 12.5f;
-    FUN_002a4470((f32 *)&poses[0], (f32 *)&camera->pos);
+    FUN_002a4470(&poses[0], &camera->pose);
     if (initialize != 0) {
         if (!(func_002d1f30(&poses[0].rot, &poses[1].rot) <= 0.7853982f)) {
-            FUN_002a44f0((f32 *)&poses[0], (f32 *)&poses[1]);
+            FUN_002a44f0(&poses[0], &poses[1]);
             mode = 3;
         } else {
             mode = 0x23;
         }
         btlCameraSetupActionGeometry(camera->action, &otherUnit->pos, &poses[1].pos, 50.0f, mode);
     }
-    btlMainCurveSetPoses(camera, &poses[0].pos, &poses[1].pos, 1);
+    btlMainCurveSetPoses(&camera->curve, &poses[0], &poses[1], 1);
     FUN_002a3110(camera, duration);
 }
 
@@ -6593,9 +6590,9 @@ void btlCameraInitStateAttackSlip(void *arg0)
     scratch.center.y = scratch.targetCenter.y + scratch.direction.y;
     scratch.center.z = scratch.targetCenter.z + scratch.direction.z;
 
-    scratch.direction.x = scratch.targetCenter.x - camera->pos.x;
-    scratch.direction.y = scratch.targetCenter.y - camera->pos.y;
-    scratch.direction.z = scratch.targetCenter.z - camera->pos.z;
+    scratch.direction.x = scratch.targetCenter.x - camera->pose.pos.x;
+    scratch.direction.y = scratch.targetCenter.y - camera->pose.pos.y;
+    scratch.direction.z = scratch.targetCenter.z - camera->pose.pos.z;
     scratch.viewDirection.x = scratch.direction.x;
     scratch.viewDirection.y = scratch.direction.z;
     RwV2dNormalize(&scratch.viewDirection, &scratch.viewDirection);
@@ -6721,12 +6718,12 @@ void btlCameraFrameSlerpTarget(BtlCamera* camera, BtlCameraCurveFrame* frame)
   work.output[1] = work.result;
   work.output[2] = -ratio;
   btlCameraLookAtQuat(&frame->rotation, work.output, &work.helper, &gBtlAxisY);
-  angle = btlTargetQuatAngle(&camera->rot, &frame->rotation);
+  angle = btlTargetQuatAngle(&camera->pose.rot, &frame->rotation);
   if (!(angle <= 0.7853982f)) {
     factor = 0.7853982f / angle;
-    FUN_004be310(&camera->rot, &frame->rotation, work.values);
+    FUN_004be310(&camera->pose.rot, &frame->rotation, work.values);
     if (factor <= 0.0f) {
-      work.blend = camera->rot;
+      work.blend = camera->pose.rot;
     } else if (1.0f <= factor) {
       work.blend = frame->rotation;
     } else {
@@ -6789,13 +6786,13 @@ void btlCameraFrameSlerpTarget(BtlCamera* camera, BtlCameraCurveFrame* frame)
 void btlCameraInitStateFree(BtlCamera* camera)
 {
   struct {
-    undefined1 first[28];
+    BtlCameraKeyFrame first;
     undefined1 second[36];
   } scratch;
 
-  FUN_002a4470((f32*)scratch.first, (f32*)&camera->pos);
+  FUN_002a4470(&scratch.first, &camera->pose);
   btlCameraFrameSlerpTarget(camera, (BtlCameraCurveFrame*)scratch.second);
-  btlMainCurveSetPoses(camera, scratch.first, scratch.second, 1);
+  btlMainCurveSetPoses(&camera->curve, &scratch.first, (BtlCameraKeyFrame *)scratch.second, 1);
   FUN_002a3110(camera, 10.0f);
   return;
 }
@@ -6891,7 +6888,7 @@ void btlCameraInitStateReset(BtlCamera* camera)
     btlCameraClampOffsetToLimit((f32*)&scratch.pose.pos, (f32*)&scratch.pose.pos);
     btlCameraSetupActionGeometry(NULL, NULL, NULL, 0.0f, 0x40);
     btlMainCurveReset(&camera->curve, &scratch.pose);
-    FUN_002a44b0((f32*)&camera->pos, (f32*)&scratch.pose.pos);
+    FUN_002a44b0(&camera->pose, &scratch.pose);
 }
 
 // FUN_002b3680
@@ -6959,7 +6956,7 @@ void btlCameraInitStateEncount(BtlCamera* camera)
     work.secondPos.x = work.base.x + work.direction.x;
     work.secondPos.y = work.base.y + work.direction.y;
     work.secondPos.z = work.base.z + work.direction.z;
-    btlMainCurveSetPoses(camera, &work.firstPos, &work.secondPos, 1);
+    btlMainCurveSetPoses(&camera->curve, (BtlCameraKeyFrame *)&work.firstPos, (BtlCameraKeyFrame *)&work.secondPos, 1);
     FUN_002a3110(camera, 1.725f);
 }
 
@@ -7123,8 +7120,7 @@ void btlCameraInitStateCondition(BtlCamera* camera)
 void btlCameraInitStateOrder(BtlCamera* camera)
 {
   struct Scratch {
-    RwV3d matrix;
-    u8 gap_0c[16];
+    BtlCameraKeyFrame matrix;
     RwV3d transformed;
     RwV3d view;
     u8 gap_30[4];
@@ -7148,7 +7144,7 @@ void btlCameraInitStateOrder(BtlCamera* camera)
   f32 midpoint;
 
   unit = camera->action->unit;
-  FUN_002a4470((f32*)&scratch.matrix, (f32*)&camera->pos);
+  FUN_002a4470(&scratch.matrix, &camera->pose);
   scale = func_00280870(3, 1, &scratch.endpoint, &scratch.halfB, &scratch.halfA, 1);
   midpoint = scratch.halfB - scratch.halfA;
   scratch.endpoint.y = midpoint * 0.5f + scratch.halfA;
@@ -7183,7 +7179,7 @@ void btlCameraInitStateOrder(BtlCamera* camera)
   scratch.transformed.z = scratch.candidate.z + scratch.direction.z;
   btlCameraClampOffsetToLimit((f32*)&scratch.matrix, (f32*)&scratch.matrix);
   btlCameraClampOffsetToLimit((f32*)&scratch.transformed, (f32*)&scratch.transformed);
-  btlMainCurveSetPoses(camera, &scratch.matrix, &scratch.transformed, 1);
+  btlMainCurveSetPoses(&camera->curve, &scratch.matrix, (BtlCameraKeyFrame *)&scratch.transformed, 1);
   FUN_002a3110(camera, 0.75f);
 }
 
@@ -7223,7 +7219,7 @@ void btlCameraFrameActionFocus(BtlCamera* camera)
 
     unit = camera->action->unit;
     radius = unit->sphereRadius * unit->scale;
-    FUN_002a4470((f32*)&work.current, (f32*)&camera->pos);
+    FUN_002a4470(&work.current, &camera->pose);
     btlUnitGetGridSphereCenter(unit, &work.center);
 
     work.delta.x = work.current.pos.x - work.center.x;
@@ -7354,7 +7350,7 @@ void btlCameraFrameActionFocus(BtlCamera* camera)
     work.target.x = work.pointNear.x + work.delta.x;
     work.target.y = work.pointNear.y + work.delta.y;
     work.target.z = work.pointNear.z + work.delta.z;
-    btlMainCurveSetPoses(camera, &work.current.pos, &work.target, 1);
+    btlMainCurveSetPoses(&camera->curve, &work.current, (BtlCameraKeyFrame *)&work.target, 1);
     FUN_002a3110(camera, 1.25f);
 }
 
@@ -7370,7 +7366,7 @@ void btlCameraUpdateStateReinforce(int cameraAddress)
   if ((action != NULL) && ((action->unk_1a & 1) != 0)) {
     unit = action->unit;
     btlUnitGetSphereWorldCenter(unit,&center);
-    btlCameraSetupActionGeometry(camera->action, &camera->pos, &center,
+    btlCameraSetupActionGeometry(camera->action, &camera->pose.pos, &center,
         unit->sphereRadius * unit->scale * 0.5f, 0x31);
   }
   return;
@@ -7461,8 +7457,8 @@ void btlCameraInitStateAnalyze(BtlCamera* camera)
     scratch.finalPos[1] = 25.0f;
   }
   btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 1);
-  btlMainCurveSetPoses(camera, scratch.finalPos,
-               scratch.worldBase, 1);
+  btlMainCurveSetPoses(&camera->curve, (BtlCameraKeyFrame *)scratch.finalPos,
+               (BtlCameraKeyFrame *)scratch.worldBase, 1);
   FUN_002a3110(camera, 2.0f);
 }
 
@@ -7490,7 +7486,7 @@ void btlCameraUpdateStateAssist(int cameraAddress)
     scratch.first = D_00694E90;
     btlCameraLookAtQuat(scratch.secondTransform, &D_00694ED0, D_00694EF0, &gBtlAxisY);
     scratch.second = D_00694ED0;
-    btlMainCurveSetPoses(&gBtl->camera, &scratch.first, &scratch.second, 1);
+    btlMainCurveSetPoses(&gBtl->camera.curve, (BtlCameraKeyFrame *)&scratch.first, (BtlCameraKeyFrame *)&scratch.second, 1);
     cameraData = (u16 *)&gBtl->camera;
     FUN_002a3110(cameraData, 1.2333333f);
   } else if (((BtlCamera*)cameraAddress)->updateCounter == 0x25) {
@@ -7498,7 +7494,7 @@ void btlCameraUpdateStateAssist(int cameraAddress)
     scratch.first = *(RwV3d*)D_00694E9C;
     btlCameraLookAtQuat(scratch.secondTransform, &D_00694EDC, D_00694EFC, &gBtlAxisY);
     scratch.second = D_00694EDC;
-    btlMainCurveSetPoses(&gBtl->camera, &scratch.first, &scratch.second, 1);
+    btlMainCurveSetPoses(&gBtl->camera.curve, (BtlCameraKeyFrame *)&scratch.first, (BtlCameraKeyFrame *)&scratch.second, 1);
     cameraData = (u16 *)&gBtl->camera;
     FUN_002a3110(cameraData, 0.7f);
   }
@@ -7566,13 +7562,13 @@ void btlCameraInitStateEscape(int cameraAddress)
   RwV3d pos;
   RwV3d diff;
   struct {
-    u8 out [28];
+    BtlCameraKeyFrame out;
     f32 end [3];
     RtQuat unk;
   } pkt;
   camera = (BtlCamera*)cameraAddress;
   unit = camera->action->unit;
-  FUN_002a4470((f32 *)pkt.out,(f32 *)&camera->pos);
+  FUN_002a4470(&pkt.out, &camera->pose);
   scale = func_00280870(3,1,&mat,0,0,1);
   mat.y = 0.0f;
   btlUnitGetGridSphereCenter(unit,&pos);
@@ -7601,7 +7597,7 @@ void btlCameraInitStateEscape(int cameraAddress)
   if ((gBtl->flags & 0x200000) == 0) {
     btlCameraClampOffsetToLimit(pkt.end,pkt.end);
   }
-  btlMainCurveSetPoses(camera,pkt.out,pkt.end,1);
+  btlMainCurveSetPoses(&camera->curve,&pkt.out,(BtlCameraKeyFrame *)pkt.end,1);
   FUN_002a3110(camera,1.0f);
 }
 
@@ -7829,7 +7825,7 @@ void btlCameraFrameAllUnits(BtlCamera* camera)
     btlCameraSetupActionGeometry(NULL, NULL, NULL, 0.0f, 0x40);
     btlCameraClampOffsetToLimit(&poses[0].position.x, &poses[0].position.x);
     btlCameraClampOffsetToLimit(&poses[1].position.x, &poses[1].position.x);
-    btlMainCurveSetPoses(camera, &poses[0], &poses[1], 1);
+    btlMainCurveSetPoses(&camera->curve, (BtlCameraKeyFrame *)&poses[0], (BtlCameraKeyFrame *)&poses[1], 1);
     FUN_002a3110(camera, 3.0f);
 }
 
@@ -7964,7 +7960,7 @@ void btlCameraInitStateEnemyAll(BtlCamera* camera)
     sp44 = temp_e4 + temp_f2_2;
     sp48 = temp_f5 + temp_f0_2;
     btlCameraSetupActionGeometry(NULL, NULL, NULL, 0.0f, 0x40);
-    btlMainCurveSetPoses(camera, &sp40, &sp5C, 1);
+    btlMainCurveSetPoses(&camera->curve, (BtlCameraKeyFrame *)&sp40, (BtlCameraKeyFrame *)&sp5C, 1);
     FUN_002a3110(camera, 3.5f);
 }
 #undef sp40
@@ -8249,7 +8245,7 @@ u32 FUN_002b64d0(BtlCamera* camera, B64CameraWork* work)
                 config = gBtlAxisY;
             }
             btlCameraLookAtQuat(&frames[1].rot, &frames[1].pos, &target[1], &config);
-            btlMainCurveSetPoses(camera, &frames[0], &frames[1], 1);
+            btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
             FUN_002a3110(camera, (f32)entry->duration / 30.0f);
             work->index = index + 1;
             work->frame = 0;

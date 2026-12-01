@@ -463,7 +463,7 @@ void* FUN_00422670(KwlnTask* task)
             work->state = 1;
             break;
         case 2:
-            return (void*)-1;
+            return KWLNTASK_STOP;
     }
     return NULL;
 }
@@ -813,7 +813,7 @@ void* FUN_00422ce0(KwlnTask* task)
             Y_LMAP_MENU_DRAW_BACKDROP(work, backdrop);
             break;
         case 13:
-            return (void*)-1;
+            return KWLNTASK_STOP;
         case 7:
         case 8:
         case 9:

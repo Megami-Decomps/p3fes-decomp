@@ -365,7 +365,7 @@ s32 btlCond_ENWEAK_PAI(BtlAction *action, u32 value) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)((s32)action), value, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 6, btlCond_MYWEAK);
+    return (int)func_002c1080(action, value, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 6, btlCond_MYWEAK);
 }
 #pragma pop
 
@@ -380,7 +380,7 @@ s32 btlCond_ENWEAK_ST_PAI(BtlAction *action, u32 value) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)((s32)action), value, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 6, btlCond_MYWEAK);
+    return (int)func_002c1080(action, value, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 6, btlCond_MYWEAK);
 }
 #pragma pop
 
@@ -388,16 +388,16 @@ s32 btlCond_ENWEAK_ST_PAI(BtlAction *action, u32 value) {
 /* Removing this loses FUN_002c2ca0 (MATCH nd0 -> MISMATCH nd43) - measured W161. */
 #pragma opt_rebuildconditionals off
 // FUN_002C2CA0
-s32 btlCond_ENWEAK_DW_PAI(s32 action, u32 value)
+s32 btlCond_ENWEAK_DW_PAI(BtlAction* action, u32 value)
 {
   u32 shift;
 
-  if ((((BtlAction *)action))->unit->genus == 0) {
+  if (action->unit->genus == 0) {
       shift = 1;
   } else {
       shift = 0;
   }
-  return (int)func_002c1080((int)action, value, (u32)(1 << (shift & 0xffff) & 0xffff), 0x80000, 7, btlCond_MYWEAK);
+  return (int)func_002c1080(action, value, (u32)(1 << (shift & 0xffff) & 0xffff), 0x80000, 7, btlCond_MYWEAK);
 }
 #pragma pop
 
@@ -529,7 +529,7 @@ s32 btlCond_ENNOMAL(BtlAction *action, u32 value) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)((s32)action), value, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0xA, btlCond_MYNOMAL);
+    return (int)func_002c1080(action, value, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0xA, btlCond_MYNOMAL);
 }
 #pragma pop
 
@@ -544,7 +544,7 @@ s32 btlCond_ENNOMAL_ST(BtlAction *action, u32 value) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)((s32)action), value, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0xA, btlCond_MYNOMAL);
+    return (int)func_002c1080(action, value, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0xA, btlCond_MYNOMAL);
 }
 #pragma pop
 
@@ -552,27 +552,27 @@ s32 btlCond_ENNOMAL_ST(BtlAction *action, u32 value) {
 /* Removing this loses FUN_002c3210 (MATCH nd0 -> MISMATCH nd43) - measured W161. */
 #pragma opt_rebuildconditionals off
 // FUN_002C3210
-s32 btlCond_ENNOMAL_DW(s32 action, u32 value)
+s32 btlCond_ENNOMAL_DW(BtlAction* action, u32 value)
 {
   u32 shift;
 
-  if ((((BtlAction *)action))->unit->genus == 0) {
+  if (action->unit->genus == 0) {
       shift = 1;
   } else {
       shift = 0;
   }
-  return (int)func_002c1080((int)action, value, (u32)(1 << (shift & 0xffff) & 0xffff), 0x80000, 0xb, btlCond_MYNOMAL);
+  return (int)func_002c1080(action, value, (u32)(1 << (shift & 0xffff) & 0xffff), 0x80000, 0xb, btlCond_MYNOMAL);
 }
 #pragma pop
 
 // FUN_002C3270
-u8 btlCond_ANALYZE(s32 action)
+u8 btlCond_ANALYZE(BtlAction* action)
 {
   u32 analysisFlag = 0;
-  if ((((BtlAction *)action))->unit->genus != 1) {
+  if (action->unit->genus != 1) {
     return 0;
   }
-  analysisFlag = func_0017b260((((BtlAction *)action))->unit->charId);
+  analysisFlag = func_0017b260(action->unit->charId);
   return analysisFlag != 0;
 }
 

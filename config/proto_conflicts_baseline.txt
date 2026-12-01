@@ -47,9 +47,7 @@ btlCameraSetState | 1
 btlCameraUpdateStateAttackDownP | 1
 btlEffectAllocEntry | 1
 btlEffectFreeEntry | 1
-btlMainCurveAppendKeyframe | 1
 btlMainCurveSetFourPoses | 1
-btlMainCurveSetPoses | 2
 btlTargetQuatAngle | 1
 comuDataClearList | 1
 comuDataGetLinkResourceId | 1

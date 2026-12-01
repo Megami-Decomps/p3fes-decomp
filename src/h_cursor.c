@@ -49,7 +49,7 @@ void* H_Cursor_UpdateTask(KwlnTask* hcursorTask)
         work->state = 1;
         break;
     case 2:
-        return (void*)-1;
+        return KWLNTASK_STOP;
     }
     return NULL;
 }

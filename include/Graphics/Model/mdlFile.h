@@ -17,7 +17,7 @@ u32 func_0031c1d0(Model* mdl);
 u32 func_0031c7e0(Model* model);
 void mdlEffectListDestroy(u32* list);
 void mdlEffectListCallFlagged(u32* list, s16 unusedIndex);
-void mdlReleaseSharedWrapper(int* wrapper);
+void mdlReleaseSharedWrapper(MdlRefWrapper* wrapper);
 void func_0031e8d0(MdlCueOwner* owner, u16 type, u16 id, void* data, u32 size);
 void func_0031ef80(MdlCueOwner* owner, s16 slot, u16 delay);
 void mdlEffectListReleaseHandles(u32 *list);

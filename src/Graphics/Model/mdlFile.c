@@ -1463,14 +1463,14 @@ u32 func_0031e0b0(MdlRefWrapper *source)
 
 
 // FUN_0031E130
-void mdlReleaseSharedWrapper(int *wrapper)
+void mdlReleaseSharedWrapper(MdlRefWrapper *wrapper)
 {
-    if (wrapper[1] != 0) {
-        Vpad_Activate(wrapper[1]);
+    if (wrapper->handle != 0) {
+        Vpad_Activate(wrapper->handle);
     }
-    ((MdlFileSharedResource *)*wrapper)->references = ((MdlFileSharedResource *)*wrapper)->references - 1;
-    if (((MdlFileSharedResource *)*wrapper)->references == 0) {
-        RwFree((void *)(*wrapper));
+    wrapper->resource->references = wrapper->resource->references - 1;
+    if (wrapper->resource->references == 0) {
+        RwFree(wrapper->resource);
     }
     RwFree(wrapper);
 }

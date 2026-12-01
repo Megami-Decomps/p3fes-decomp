@@ -21,6 +21,50 @@ typedef struct MdlEffectEmitter {
     u32 unk2C;
 } MdlEffectEmitter;
 
+typedef struct EffectPackedColorKeys {
+    u8 mode;
+    u8 pad01[3];
+    u32 startColor;
+    u32 endColor;
+    u32 firstMiddleColor;
+    f32 firstFraction;
+    u32 secondMiddleColor;
+    f32 secondFraction;
+} EffectPackedColorKeys;
+typedef struct EffectPackedOpacityKeys {
+    u32 alpha;
+    union {
+        s32 signedValue;
+        u16 half[2];
+    } resourceId; /* +0x04: the geometry resource the colour callbacks bind; the sampler never reads it */
+    f32 fadeInFraction;
+    f32 fadeOutFraction;
+} EffectPackedOpacityKeys;
+
+/* Head of the colour-keyed effect parameter blocks (flash, ring, blur): the colour keys, then the
+ * opacity keys at +0x24; the last frame follows at +0x34. */
+typedef struct EffectTintKeys {
+    EffectPackedColorKeys color;
+    u8 pad1C[8];
+    EffectPackedOpacityKeys opacity;
+} EffectTintKeys;
+
+typedef struct MdlEffectScalarKeys {
+    u8 mode;
+    u8 pad1[3];
+    f32 start, end;
+    f32 variation; /* +0x0C: the emitter size and angle keys keep their random variation here */
+    u8 option; /* +0x10: the sprite size keys restart instead of ending; the emitter angle keys' mode */
+    u8 pad11[3];
+    f32 firstMiddle, firstFraction, secondMiddle, secondFraction;
+} MdlEffectScalarKeys;
+/* A scalar key track of a colour-keyed effect's parameters: the keys are followed by eight bytes the
+ * samplers never read. */
+typedef struct EffectScalarTrack {
+    MdlEffectScalarKeys keys;
+    u8 pad24[8];
+} EffectScalarTrack;
+
 /* All controller readers agree on this common 0xC8-byte parameter prefix.
  * Key-block boundaries follow the sample calls, not guessed field meanings. */
 typedef struct MdlEffectEmitterParameters {
@@ -29,15 +73,9 @@ typedef struct MdlEffectEmitterParameters {
     s32 emissionDuration;
     s32 emissionRate;
     f32 emissionVariation;
-    u8 colorKeys[0x24];
-    u8 opacityKeys[0x10];
-    u8 sizeKeys[0xC];
-    f32 sizeVariation;
-    u8 pad70[0x1C];
-    u8 angleKeys[0xC];
-    f32 angleVariation;
-    u8 angleMode;
-    u8 pad9D[0x1B];
+    EffectTintKeys tint; /* +0x2C: the colour keys, then the opacity keys at +0x50 */
+    EffectScalarTrack size; /* +0x60 */
+    EffectScalarTrack angle; /* +0x8C */
     s32 lifetime;
     u8 unkBC;
     u8 preroll;
@@ -141,13 +179,6 @@ typedef struct MdlEffectBezierState {
     f32 opacity, spin, scale;
 } MdlEffectBezierState;
 
-typedef struct MdlEffectScalarKeys {
-    u8 mode;
-    u8 pad1[3];
-    f32 start, end;
-    u8 padC[8];
-    f32 firstMiddle, firstFraction, secondMiddle, secondFraction;
-} MdlEffectScalarKeys;
 
 /* Per-particle state strides follow the controller's state cursor increments. */
 typedef struct MdlEffectMotionState {
