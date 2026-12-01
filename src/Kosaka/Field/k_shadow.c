@@ -527,10 +527,10 @@ void* K_FldShadow_UpdateShadowMapTask(KwlnTask* fldShadowMapTask)
                                     }
                                 }
                                 mdlSetColor(character->mdl, &originalColor);
-                                RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)false);
-                                RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)false);
-                                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)false);
-                                RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEGOURAUD);
+                                RwRenderStateSet(rwRENDERSTATEFOGENABLE, false);
+                                RwRenderStateSet(rwRENDERSTATEZTESTENABLE, false);
+                                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, false);
+                                RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEGOURAUD);
                                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
                                 RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
                                 RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
@@ -544,10 +544,10 @@ void* K_FldShadow_UpdateShadowMapTask(KwlnTask* fldShadowMapTask)
                                                  RwIm2DGetNearScreenZ(), 1.0f / camera->nearPlane);
                                 RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
                                 RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
-                                RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);
+                                RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
                                 if (gFogEnabled == true)
                                 {
-                                    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)true);
+                                    RwRenderStateSet(rwRENDERSTATEFOGENABLE, true);
                                 }
                                 RwCameraEndUpdate(camera);
                             }
@@ -660,10 +660,10 @@ void* K_FldShadow_UpdateShadowMapTask(KwlnTask* fldShadowMapTask)
                                         wpn->flags |= 1;
                                     }
                                 }
-                                RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)false);
-                                RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)false);
-                                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)false);
-                                RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEGOURAUD);
+                                RwRenderStateSet(rwRENDERSTATEFOGENABLE, false);
+                                RwRenderStateSet(rwRENDERSTATEZTESTENABLE, false);
+                                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, false);
+                                RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEGOURAUD);
                                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
                                 RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
                                 RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
@@ -675,10 +675,10 @@ void* K_FldShadow_UpdateShadowMapTask(KwlnTask* fldShadowMapTask)
                                                  RwIm2DGetNearScreenZ(), 1.0f / camera->nearPlane);
                                 RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
                                 RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
-                                RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);
+                                RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
                                 if (gFogEnabled == true)
                                 {
-                                    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)true);
+                                    RwRenderStateSet(rwRENDERSTATEFOGENABLE, true);
                                 }
                                 RwCameraEndUpdate(camera);
                             }

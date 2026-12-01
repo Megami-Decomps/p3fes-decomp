@@ -56,17 +56,9 @@ void bppMain0020edc0(void)
     gBppMainWork = NULL;
 }
 
-/* Removing this worsens bppMain0020edf0 (nd135 -> nd794) - measured W161. */
-#pragma optimization_level 1
-// FUN_0020edf0 NONMATCHING
+// FUN_0020edf0
 void bppMain0020edf0(void)
 {
-    // Residual: nd 2 of 281, the order of two loads in the selected-id test (retail loads work->selectedId
-    // into actionId before the action->unit->id chain, ours schedules the chain first). Both fields are u32
-    // words (lw/lw), so no conversion node can reorder them. Measured: assignment inside the comparison in
-    // either operand order (2), a (u32) cast (2), a nested if (1, wrong branch layout), direct work->selectedId
-    // (9), `|| 1` split (1). A single-use inline getter for selectedId gives 0 but is a one-off steering helper
-    // (rejected); the old matched form used a comma operator.
     s32 i;
     BtlAction* action;
     BppMainWork* work;
@@ -74,8 +66,6 @@ void bppMain0020edf0(void)
     u32 value;
     u32 badStatus;
     s32 masked;
-    u32 actionId;
-    u32 flags;
     u32 initialFlags;
     s32 transition;
 
@@ -115,10 +105,10 @@ void bppMain0020edf0(void)
             }
             work->flags &= ~4u;
             work->flags &= ~1u;
-        } else if (action != NULL && ((flags = work->flags) & 1) != 0 &&
-                   ((actionId = work->selectedId) != action->unit->id)) {
-            if ((flags & 4) != 0) {
-                BtlUnit* unit = func_001ff430(actionId);
+        } else if (action != NULL && (work->flags & 1) != 0 &&
+                   action->unit->id != work->selectedId) {
+            if ((work->flags & 4) != 0) {
+                BtlUnit* unit = func_001ff430(work->selectedId);
 
                 switch (unit->genus) {
                 case 0:
@@ -185,7 +175,6 @@ void bppMain0020edf0(void)
         }
     }
 }
-#pragma optimization_level 2
 
 // FUN_0020f260
 void bppMain0020f260(void)

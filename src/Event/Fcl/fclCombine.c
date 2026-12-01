@@ -70,14 +70,12 @@ void FUN_003c6f50(NmContext* ctx);
 u32 LAB_003c5170[];
 
 
-s32 datGetFlag(s32 param_1);
-s32 FUN_003c5180(s32 param_1, s32 param_2);
 u32 FUN_003c5490(NmContext* ctx);
 
 void FUN_003c77a0(void);
 NmNode* FUN_003c5240(NmContext* ctx, u32 id, const NmNodeDesc* desc, u16 argA, u16 argB);
 void** FUN_003c5480(NmNode* node);
-u32 FUN_003c6c50(NmContext* ctx);
+NmNode* FUN_003c6c50(NmContext* ctx);
 void FUN_003def80(s32 param_1);
 NmNode* FUN_003c4e60(NmContext* ctx, NmList* list);
 u32 FUN_003c4de0(NmContext* ctx, NmList* list, NmNode* cursor);
@@ -309,7 +307,7 @@ NmNode* FUN_003d2c10(FclBankWork* owner)
     NmNode* node;
 
     desc = sFclCombineRootNodeDesc;
-    node = (NmNode*)FUN_003c5240((NmContext*)gFclBankContext, 1, &desc, 0, 2);
+    node = FUN_003c5240(gFclBankContext, 1, &desc, 0, 2);
     if (owner != 0) {
         owner->nodes[0] = node;
     }
@@ -328,7 +326,7 @@ s32 fclCombine003d2ce0(FclBankWork* owner)
     if (task == 0 || task->obj == 0) {
         return -1;
     }
-    if ((task->obj->flags & 8) != 0) {
+    if ((nmNodeObject(task)->flags & 8) != 0) {
         FUN_003d06d0(FUN_003c5460(gFclBankContext), 4, 1);
         work = (s32*)FUN_003c5470(task);
         owner->nodes[0] = 0;
@@ -464,12 +462,12 @@ s32 fclCombine003d3050(FclListRef* list)
     NmNode* result;
     s32 value;
     FclBankWork* work;
-    FclBankManager* bank;
+    FclBankWork* bank;
 
     if (list == 0 || (item = list->item) == 0) {
         return 0;
     }
-    result = (NmNode*)FUN_003c6c50(item->task);
+    result = FUN_003c6c50(item->task);
     if (result != 0) {
         if (fclCombineList003df010(item->animation) == 0) {
             return -1;
@@ -480,9 +478,9 @@ s32 fclCombine003d3050(FclListRef* list)
             FUN_003d06d0(work, 0, 0);
         }
         fclCombine003d3760(item, 0, 1);
-        value = result->obj->key[2];
+        value = nmNodeObject(result)->key[2];
         bank = FUN_003c5460(gFclBankContext);
-        bank->unk_10 = value;
+        bank->selectedSpreadEntry = value;
         sdkSndStartStream(0, 0, 0, 1);
         return result->id;
     }
@@ -500,7 +498,7 @@ s32 fclCombine003d3170(FclListRef* list)
         return 0;
     }
     ctx = item->task;
-    if (FUN_003c6c80((NmContext*)ctx) != 0) {
+    if (FUN_003c6c80(ctx) != 0) {
         if (fclCombineList003df010(item->animation) == 0) {
             return 0;
         }
@@ -752,7 +750,7 @@ NmNode* FUN_003d3b70(FclBankWork* owner, s32 spread)
     FclCombineWork* work;
 
     desc = sFclCombineSpreadNodeDesc;
-    node = (NmNode*)FUN_003c5240((NmContext*)gFclBankContext, 2, &desc, 0, 2);
+    node = FUN_003c5240(gFclBankContext, 2, &desc, 0, 2);
     work = (FclCombineWork*)FUN_003c5470(node);
     if (owner != 0) {
         owner->nodes[1] = node;
@@ -771,7 +769,7 @@ s32 fclCombine003d3c20(FclBankWork* owner)
     if (task == 0 || task->obj == 0) {
         return -1;
     }
-    if ((task->obj->flags & 8) != 0) {
+    if ((nmNodeObject(task)->flags & 8) != 0) {
         work = (s32*)FUN_003c5470(task);
         owner->nodes[1] = 0;
         return *work;
@@ -1268,7 +1266,7 @@ NmNode* FUN_003d4de0(FclBankWork* owner)
     NmNode* node;
 
     desc = sFclCombineHelpNodeDesc;
-    node = (NmNode*)FUN_003c5240((NmContext*)gFclBankContext, 4, &desc, 0, 2);
+    node = FUN_003c5240(gFclBankContext, 4, &desc, 0, 2);
     if (owner != 0) {
         owner->nodes[3] = node;
     }
@@ -1286,7 +1284,7 @@ s32 fclCombine003d4e90(FclBankWork* owner)
     if (task == 0 || task->obj == 0) {
         return -1;
     }
-    if ((task->obj->flags & 8) != 0) {
+    if ((nmNodeObject(task)->flags & 8) != 0) {
         work = (s32*)FUN_003c5470(task);
         owner->nodes[3] = 0;
         FUN_003d06d0(FUN_003c5460(gFclBankContext), 7, 1);

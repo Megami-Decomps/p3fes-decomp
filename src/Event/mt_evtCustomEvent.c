@@ -65,7 +65,6 @@ void FUN_00361050(EvtEventWork* work, u32 value);
 s32 FUN_00395200(s32 max);
 u8* FUN_003c3fe0(s32 socialLink);
 const u8* Comu_GetGiftThresholds(void);
-void FUN_0017b070(u16 itemId);
 
 #ifndef CONCAT44
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
@@ -1264,7 +1263,7 @@ void* FUN_0039a8a0(KwlnTask* task)
       }
       func_00176fb0((u16)persona, skills, &skillCount);
       for (i = 0; i < skillCount; i++) {
-        nmMesWindowSetCurrentString(i + 2, (const void*)FUN_0030bb40(skills[i]));
+        nmMesWindowSetCurrentString(i + 2, FUN_0030bb40(skills[i]));
       }
       printf("personaid = %d\n", persona);
       func_003c9790(0);
@@ -1359,7 +1358,7 @@ void* FUN_0039a8a0(KwlnTask* task)
       }
       func_00176fb0((u16)persona, skills, &skillCount);
       for (i = 0; i < skillCount; i++) {
-        nmMesWindowSetCurrentString(i + 2, (const void*)FUN_0030bb40(skills[i]));
+        nmMesWindowSetCurrentString(i + 2, FUN_0030bb40(skills[i]));
       }
       printf("personaid = %d\n", persona);
       func_003c9790(0);
@@ -2107,7 +2106,7 @@ void FUN_0039d1c0(EvtCustomMovieTaskWork* work)
         uv1[0] = 0.515625f;
         uv1[1] = 0.65625f;
         FUN_00388000(position, size, uv0, uv1,
-                     (u32*)work->texture, &color, 5.0f, 0.0f, 0);
+                     work->texture, &color, 5.0f, 0.0f, 0);
 
         position[0] = 137.0f;
         size[0] = 367.0f;
@@ -2117,7 +2116,7 @@ void FUN_0039d1c0(EvtCustomMovieTaskWork* work)
         uv1[0] = 0.515625f;
         uv1[1] = 0.65625f;
         FUN_00388000(position, size, uv0, uv1,
-                     (u32*)work->texture, &color, 5.0f, 0.0f, 0);
+                     work->texture, &color, 5.0f, 0.0f, 0);
 
         position[0] = 504.0f;
         size[0] = 10.0f;
@@ -2127,7 +2126,7 @@ void FUN_0039d1c0(EvtCustomMovieTaskWork* work)
         uv1[0] = 0.578125f;
         uv1[1] = 0.65625f;
         FUN_00388000(position, size, uv0, uv1,
-                     (u32*)work->texture, &color, 5.0f, 0.0f, 0);
+                     work->texture, &color, 5.0f, 0.0f, 0);
 
         if (work->toggle == 0)
         {
@@ -2153,7 +2152,7 @@ void FUN_0039d1c0(EvtCustomMovieTaskWork* work)
         uv1[0] = 0.83203125f;
         uv1[1] = 0.2109375f;
         FUN_00388000(position, size, uv0, uv1,
-                     (u32*)work->texture, &color, 4.0f, 0.0f, 0);
+                     work->texture, &color, 4.0f, 0.0f, 0);
 
         if (work->toggle == 1)
         {
@@ -2176,7 +2175,7 @@ void FUN_0039d1c0(EvtCustomMovieTaskWork* work)
         uv1[0] = 0.625f;
         uv1[1] = 0.421875f;
         FUN_00388000(position, size, uv0, uv1,
-                     (u32*)work->texture, &color, 4.0f, 0.0f, 0);
+                     work->texture, &color, 4.0f, 0.0f, 0);
 
         position[0] = 341.0f;
         position[1] = 214.0f;
@@ -2187,7 +2186,7 @@ void FUN_0039d1c0(EvtCustomMovieTaskWork* work)
         uv1[0] = 0.46484375f;
         uv1[1] = 0.6328125f;
         FUN_00388000(position, size, uv0, uv1,
-                     (u32*)work->texture, &color, 4.0f, 0.0f, 0);
+                     work->texture, &color, 4.0f, 0.0f, 0);
     }
 }
 // FUN_0039D550
@@ -2503,7 +2502,7 @@ void* evtCustomEventUpdatePerukoeTask(KwlnTask* task)
         }
         func_00176fb0((u16)persona, skills, &skillCount);
         for (i = 0; i < skillCount; i++) {
-            nmMesWindowSetCurrentString(i + 2, (const void*)FUN_0030bb40(skills[i]));
+            nmMesWindowSetCurrentString(i + 2, FUN_0030bb40(skills[i]));
         }
         printf("personaid = %d\n", persona);
         func_003c9790(0);

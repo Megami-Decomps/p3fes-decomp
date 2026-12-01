@@ -12,13 +12,8 @@ typedef struct FclResultStream FclResultStream;
 typedef struct KwlnTask KwlnTask;
 
 /* The result-node list a stream owns and the stream itself (a list and the work of the owner that created it). */
-typedef struct FclNodeList FclNodeList;
-struct FclNodeList {
-    u8 pad00[4];                      /* 0x000 */
-    NmList nodes;                     /* 0x004. Intrusive result-node list */
-};
 struct FclResultStream {
-    FclNodeList* list;                  /* 0x000 */
+    NmContext* list;                  /* 0x000 */
     void* work;                         /* 0x004. Opaque owner work */
 };
 
@@ -157,21 +152,12 @@ typedef struct FclBankTable {
     FclBankSlot slots[3];     /* 0x04 */
 } FclBankTable;
 
-typedef struct FclBankNode FclBankNode;
-struct FclBankNode {
-    u8 unk_00[0x10];   /* 0x00 */
-    FclBankNode* next; /* 0x10 */
-    void *item;        /* 0x14 */
-};
-
-typedef struct FclBankManager {
-    u8 unk_00[4];          /* 0x00 */
-    FclBankNode* nodes;    /* 0x04 */
-    u8 unk_08[8];          /* 0x08 */
-    s32 unk_10;            /* 0x10. Word FUN_003d3050 stores from the fused node */
-    u8 unk_14[0x10];       /* 0x14 */
-    FclBankTable* table;   /* 0x24 */
-} FclBankManager;
+/* The bank list context (007ce680, FUN_003c44d0(0x40)): its work is the FclBankTable, the nodes of its list carry the loading banks. */
+extern NmContext* gFclBankManager;
+static inline FclBankTable* fclBankTable(NmContext* manager)
+{
+    return manager->work;
+}
 
 // Row of the story-flag rules for fusion results (8 bytes)
 typedef struct FclCombineRule {

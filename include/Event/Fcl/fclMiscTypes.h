@@ -141,7 +141,7 @@ typedef char FclMiscMenuWorkOffsets[(sizeof(FclMiscMenuWork) == 0xec) ? 1 : -1];
 // Object of a node in the manager's request context (0x30 bytes). The manager itself is FclAssistManager.
 typedef struct FclMiscRequest
 {
-    FclAssistNode* node; // 0x00
+    NmNode* node; // 0x00
     u32 flags;           // 0x04. Bit 0: waiting for the slot, bit 1: handle open, bit 2: playing
     u8 unk_08[6];        // 0x08
     u16 mode;            // 0x0e

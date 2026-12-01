@@ -226,18 +226,18 @@ void hmallocPrepareTilePacket(u32 source, u32 owner, s32 tileIndex, s32 tileCoun
     tileBytes = tileCount * 0x10;
     if (tileBytes < 0x1c1)
     {
-        hmallocInitTilePacket(texture, (void*)&D_00846F00, owner, 0, 0,
+        hmallocInitTilePacket(texture, &D_00846F00, owner, 0, 0,
                                 tileIndex << 4, tileBytes, 0, 0, 0);
     }
     else
     {
-        hmallocInitTilePacket(texture, (void*)&D_00846F00, owner, 0, 0,
+        hmallocInitTilePacket(texture, &D_00846F00, owner, 0, 0,
                                 tileIndex << 4, 0x1c0, 0, 0,
                                 tileBytes - 0x1c0);
     }
     if (&D_00846F00 != NULL)
     {
-        func_004d5000((void*)&D_00846F00, 0x102);
+        func_004d5000(&D_00846F00, 0x102);
     }
 }
 
@@ -246,7 +246,7 @@ static void hmallocInitTilePacket(u32 texture, void* packet, u32 source, s32 a3,
                                   s32 a4, s32 a5, s32 a6, s32 a7, s32 a8,
                                   s32 a9)
 {
-    hmallocEmitCommands(texture, (u8*)packet, source, 0x400, a3, a4, a5, a6,
+    hmallocEmitCommands(texture, packet, source, 0x400, a3, a4, a5, a6,
                         a7, a8, a9);
 }
 

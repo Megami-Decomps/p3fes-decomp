@@ -103,6 +103,25 @@ Rows tried and left (the measured spellings are in each function's Residual):
 | `func_002c0ac0` (`btlEffect.c`) | 2 | retail forms `(table + 0x1c) + id * 44` and `(table + 0x20) + id * 44` (two consecutive words); only the byte-offset form measures 0, the typed spellings fold the member offset into the load (15-28). No change |
 | `bppMain0020edf0` (`bpp_main.c`) | 2 | the order of the `selectedId` and `action->unit->id` loads in the second arm; the 0-edit getter is a single-use steering helper. No change |
 
+### Fresh-eyes swap (an earlier batch's column-A rows, measured again from the original-form question)
+
+Landed: `FUN_00423790` (`y_lmap.c`) 8 -> 0, plain `work->sprite[i]` / `cellFront[i]` / `cellBack[i]` subscripts with no `handle` pointer under `#pragma opt_loop_invariants on` (the F.40 shape: retail shares `work + i * 4`, base first, across the front and back cell tests and forms `&cellBack[i]` for the store after the back test). `y_lmap.c` is 29/29. The handle-pointer form and the unpragma'd form share the index-first `i * 4` instead (8 to 11).
+
+Not landed (what each shows, so the next attempt starts from it):
+
+| function | edits | finding |
+|---|---|---|
+| `func_0010c5f0` (`h_sfdply.c`) | 1 | the queue loop runs once (`blez`), so retail's state-3 `beqz $s1,epilogue` is mwcc's own jump threading of the first test; the second test and `b top` are the do-while footer duplicated into the `continue` site. `for (;;)`/`while (1)` give 13 (no guard + hoisted `3`); `return` + `if (entry == NULL) break; continue;` and the `else if`/`else` forms stay 1 (`bnez top` where retail has `beqz exit; b top`) |
+| `func_00239170` (`sfl_ground.c`) | 10 | retail's later stores use `work + index * 2` (base first) + 0x10000 + displacement, the first store `cellIndex + index * 2`; ours shares `index * 2` first. All-plain `work->cellIndex[index + k]` is 30; `opt_loop_invariants` is 48 |
+| `func_001cf940` (`k_unit.c`) | 10 | retail reloads `unit->genusBase` in each iteration of the final level-sum loop and keeps only `count`; ours keeps `genusBase` in a register from the count read. `while`, `count` in the loop head, a `(u16)` cast and reusing `members` are 9 to 15 |
+| `FUN_003aea50` (`frTagTable.c`) | 7 | retail's fifth halfword takes `low` in `$t0` and `high` in `$t1`, ours the reverse; every declaration permutation of the three fifth temporaries is 7, reusing `low`/`high`/`rawHigh` 7, the high byte first 11, the expression inline in the call 22 |
+| `FUN_001729d0` (`g_data.c`) | 4 | retail's `lui 0x83; addiu 0x6458; lbu 0x24`: the record address is a value, not a member offset; nothing typed in the same object reproduces it (an earlier batch's record pointer / inline accessor) |
+| `FUN_003bb620` (`mt_sceneFunc.c`) | 14 | the `lw/lw/sw/sw` copy loop needs a pointer-reached source; `RwMatrixCopy(&dst, &src)` folds to `lq`/`sq`; the 0-edit `RwMatrix *p = &matrix; copy = *p` stays a one-use alias (refused) |
+| `func_002ba0f0` (`btlFormation.c`) | 11 | retail forms `mdl + 0x3b8` (`&attachedWpns[0].wpnMdl`) before adding `idx * 12`; direct subscript is 15 and no `opt_*` knob changes it (`opt_dead_code off` shows 4 edit instructions but adds an `andi 0xff` on the type and still differs in 11 words) |
+| `FUN_00403970` (`fclShopMisc.c`) | 19 | retail keeps `(u16)packed` in `$s3` across the call and narrows it again for the second call; `(u16)` casts at both calls or one give 19 to 20 |
+| `FUN_00389b50` (`mt_evtMisc.c`) | 25 | register numbering only; not re-run |
+| `mdlEffectUpdateShakeFrame`, `FUN_0029ec80`, `FUN_00405f70`, `fclCombineList003dd260` | n/a | not re-measured beyond an earlier batch's notes (the first needs the byte-offset spelling, the second is the `FUN_0029ea60` family, the last two have the documented base-load / 32-edit floors) |
+
 ## Levers (matching-levers F.30, F.31)
 
 See the two new entries in `docs/matching-levers.md`.

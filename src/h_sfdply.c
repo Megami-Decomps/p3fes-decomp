@@ -1279,7 +1279,7 @@ void func_0010c7d0(HSfdQueueSlot* slot)
                         break;
                     case 4:
                         slot->entry->result1 = (void*)RwStreamRead(slot->entry->source,
-                                                             (void*)slot->entry->buffer,
+                                                             slot->entry->buffer,
                                                              slot->entry->byteCount);
                         /* retail falls through into case 5 */
                     case 5:

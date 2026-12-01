@@ -1124,10 +1124,10 @@ void func_00242540(void* work)
     origin[1] = 0.0f;
     origin[2] = 0.0f;
     origin[3] = 0.0f;
-    func_0021eae0(&slot->effects[0], (const f32*)origin);
+    func_0021eae0(&slot->effects[0], origin);
     func_0021d950(&slot->effects[0], (const u8*)&color);
     func_0021eac0(&slot->effects[0], 0.0f);
-    func_0021eae0(&slot->effects[1], (const f32*)origin);
+    func_0021eae0(&slot->effects[1], origin);
     func_0021d950(&slot->effects[1], (const u8*)&color);
     func_0021eac0(&slot->effects[1], 0.0f);
     slot->age = 0;
@@ -1228,7 +1228,7 @@ void func_00242840(void* glyphs, s32 capacity, s32 value)
 // FUN_002428F0
 void func_002428f0(void* glyph, s32 digit)
 {
-    func_0021d3b0(glyph, func_0021cca0((void*)func_0021c3f0(1), digit + 0x2e));
+    func_0021d3b0(glyph, func_0021cca0(func_0021c3f0(1), digit + 0x2e));
 }
 
 // FUN_00242950

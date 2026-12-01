@@ -161,7 +161,7 @@ typedef char FclDrawCallbackRecordSizeMustBe1C[
 void FUN_003c45f0(NmContext* ctx);
 NmNode *FUN_003c4e50(NmContext *ctx, NmList *list);
 void* FUN_003c5460();
-u32 FUN_003c6c50(NmContext* ctx);
+NmNode* FUN_003c6c50(NmContext* ctx);
 void FUN_003c6f50(NmContext* ctx);
 void FUN_003c74e0(s32);
 
@@ -209,7 +209,7 @@ FclList* fclCombineList003da0c0(FclCombineSlot* input, s32 kind, s32 reserved)
         break;
     }
     task = FUN_003c58f0(0, capacity * 4 + 0x1b0, 0xc, 0x18);
-    work = task->mgr->work;
+    work = nmContextManager(task)->work;
     work->list = task;
     work->mode = kind;
     work->capacity = capacity;
@@ -275,7 +275,7 @@ void fclCombineList003da3a0(FclList* work)
     NmContext* list;
     list = work->list;
     FUN_003dff00(work->result);
-    FUN_003c5a20((NmContext*)list);
+    FUN_003c5a20(list);
 }
 // FUN_003da3e0
 inline DatPersonaWork *fclCombineList003da3e0(FclList *work, s32 index)
@@ -637,18 +637,19 @@ s32 fclCombineList003da700(FclList *work)
 s32 fclCombineList003db580(FclList* work)
 {
     if (work == 0) return 0;
-    FUN_003c6380((NmContext*)work->list);
+    FUN_003c6380(work->list);
     fclCombineList003ddb00(work);
     fclCombineList003de160(&work->selection);
     return 0;
 }
 
 // FUN_003DB5E0
-void fclCombineList003db5e0(NmContext* owner)
+void fclCombineList003db5e0(void* context)
 {
+    NmContext* owner = context;
     FclTaskLink* node;
 
-    FUN_003e0650(((FclList *)owner->mgr->work)->result);
+    FUN_003e0650(((FclList *)nmContextManager(owner)->work)->result);
     for (node = (FclTaskLink *)owner->list.head; node != 0; node = node->next) {
         FUN_003e0650(node->payload->data.node_data->callback_target);
     }
@@ -672,7 +673,7 @@ void fclCombineList003db650(FclResultStream* stream, void* payload, void* contex
     char heroLevelText[8];
     char firstLevelText[8];
     char secondLevelText[8];
-    work = owner->mgr->work;
+    work = nmContextManager(owner)->work;
     x = result->x;
     y = result->y;
     frameAlpha = result->alpha;
@@ -762,7 +763,7 @@ void fclCombineList003db650(FclResultStream* stream, void* payload, void* contex
         FUN_0040e3c0(x, y, 0.0f, alpha, 0x11, 0);
         FUN_0040e3c0(x, y, 0.0f, alpha, 0x12, 0);
         frFontDrawTextEffect(x + 0x197, y + 0x33, 0.0f, alpha | 0xffffff00U,
-                             6, 1, (const char *)func_00177790(1), 0x10, 0x74);
+                             6, 1, func_00177790(1), 0x10, 0x74);
         FUN_0040e3c0(x + 3, y, 0.0f, alpha, 0x13, 0);
         sprintf(heroLevelText, sFclFusionLevelFormat, (s32)datGetLevel(1));
         FUN_0040eb50(x + 0x26b, y + 0x35, 0.0f, alpha, 3, heroLevelText, 1);
@@ -905,9 +906,10 @@ void fclCombineList003db650(FclResultStream* stream, void* payload, void* contex
 #pragma opt_propagation reset
 
 // FUN_003dc210
-void fclCombineList003dc210(s32 unused0, s32 unused1, s32 unused2, NmContext* owner)
+void fclCombineList003dc210(s32 unused0, s32 unused1, u32 unused2, void* context)
 {
-    FclList* work = owner->mgr->work;
+    NmContext* owner = context;
+    FclList* work = nmContextManager(owner)->work;
 
     FUN_003e0680(work->result, fclCombineList003db650, owner);
     work->flags |= 0x10000;
@@ -1001,7 +1003,7 @@ void fclCombineList003dc700(s32 x, s32 y, s16 alpha, NmContext *owner, FclTaskLi
     s16 nameFonts[2] = {6, 5};
     s16 numberFonts[2] = {3, 4};
     char text[40];
-    FclList *work = owner->mgr->work;
+    FclList *work = nmContextManager(owner)->work;
     FclFusionPreview *preview = &link->payload->data.node_data->preview;
     s32 i = 0;
     const s16 *nameFont = &nameFonts[selected];
@@ -1085,7 +1087,7 @@ void fclCombineList003dca10(s32 base_x, s32 base_y, s16 alpha, NmContext* owner,
     available_count = (s32)(FUN_00175410() & 0xffff);
     resource_data = (FclTextResourceData*)source_link->payload->data.text_node;
 
-    if (((FclList *)owner->mgr->work)->capacity == 3) {
+    if (((FclList *)nmContextManager(owner)->work)->capacity == 3) {
         s32 i;
 
         for (i = 0; i < 0xc; i++) {
@@ -1198,7 +1200,7 @@ void fclCombineList003dcfb0(FclResultStream *unused, FclDrawResult *result, FclD
     if (selected == 0) {
         alpha = (s16)((f32)alpha * gFloat0p8);
     }
-    work = record->owner->mgr->work;
+    work = nmContextManager(record->owner)->work;
     if (work->mode >= 2) {
         s16 opacity = alpha;
         FUN_0040e3c0(x, y, 0.0f, opacity, 0x53, 0);
@@ -1322,7 +1324,7 @@ void fclCombineList003dd260(FclResultStream* callback_target, void* payload, voi
         case 8:
             if (selected) {
                 if ((record->work->flags & 0x10000) != 0) {
-                    list = record->owner->mgr->work;
+                    list = nmContextManager(record->owner)->work;
                     preview = &record->candidate->payload->data.node_data->preview;
                     for (i = 0; i < list->capacity; i++) {
                         if (preview->ingredients[i] != 0) {
@@ -1364,15 +1366,17 @@ static inline DatPersonaWork *fclCombineLookupSelection(FclList *work, DatPerson
 #pragma push
 #pragma opt_propagation off
 // FUN_003DD800
-void fclCombineList003dd800(s32 x, s32 y, s32 alpha, NmContext *owner, FclTaskLink *candidate)
+void fclCombineList003dd800(s32 x, s32 y, u32 alpha, void* context, void* node)
 {
+    NmContext * owner = context;
+    FclTaskLink * candidate = node;
     FclDrawCallbackRecord record;
     FclList *work;
     FclNodeData *data;
     DatPersonaWork *detail;
 
     memset(&record, 0, sizeof(record));
-    work = owner->mgr->work;
+    work = nmContextManager(owner)->work;
     data = candidate->payload->data.node_data;
     detail = data->selection_detail;
     if (candidate == (FclTaskLink *)owner->list.cursor) {
@@ -1662,7 +1666,7 @@ FclList* fclCombineList003de290(FclCombineSlot* input, s32 state, s32 reserved)
         break;
     }
     task = FUN_003c58f0(0, capacity * 4 + 0x1b0, 0xc, 0x18);
-    work = task->mgr->work;
+    work = nmContextManager(task)->work;
     work->list = task;
     work->mode = state;
     work->capacity = capacity;
@@ -1699,9 +1703,9 @@ s32 fclCombineList003de470(FclList* work)
         FUN_003d06d0(FUN_003c5460(FUN_003d02e0()), 6, 1);
         return 2;
     }
-    if (FUN_003c6ce0((NmContext*)task) != 0 || FUN_003c6d10((NmContext*)task) != 0)
+    if (FUN_003c6ce0(task) != 0 || FUN_003c6d10(task) != 0)
         sdkSndStartStream(0, 0, 0, 0);
-    if (FUN_003c6ca0((NmContext*)task) != 0 || FUN_003c6cc0((NmContext*)task) != 0)
+    if (FUN_003c6ca0(task) != 0 || FUN_003c6cc0(task) != 0)
         sdkSndStartStream(0, 0, 0, 5);
 
     switch (work->state) {
@@ -1710,7 +1714,7 @@ s32 fclCombineList003de470(FclList* work)
 
     case 3:
         FUN_003d8850(work, 0xb, 1);
-        selection = (FclResourceNode*)FUN_003c6c50((NmContext*)task);
+        selection = (FclResourceNode*)FUN_003c6c50(task);
         if (selection != 0) {
             resource_data = selection->meta->data;
             if ((resource_data->mode_flags & 1) != 0) {
@@ -1722,8 +1726,8 @@ s32 fclCombineList003de470(FclList* work)
             FUN_003c6f10(task);
             memcpy(&work->fusion, resource_data->input, sizeof(work->fusion));
             fclCombineList003deb20(work);
-            FUN_003d6ae0((FclCombineResult*)&work->fusion, work->mode,
-                         (FclCombineEntry**)work->values);
+            FUN_003d6ae0(&work->fusion, work->mode,
+                         work->values);
             FUN_003d8850(work, 7, 1);
             FUN_003d8850(work, 8, 1);
             FUN_003d8850(work, 9, 1);
@@ -1731,9 +1735,9 @@ s32 fclCombineList003de470(FclList* work)
             FUN_003d8850(work, 0xc, 1);
             FUN_003d8850(work, 0xf, 1);
             FUN_003d8850(work, 0x16, 1);
-        } else if (FUN_003c6c80((NmContext*)task) != 0) {
+        } else if (FUN_003c6c80(task) != 0) {
             sdkSndStartStream(0, 0, 0, 2);
-            FUN_003c6f50((NmContext*)task);
+            FUN_003c6f50(task);
             work->state = 2;
             FUN_003d8850(work, 7, 1);
             FUN_003d8850(work, 8, 1);
@@ -1772,7 +1776,7 @@ s32 fclCombineList003de470(FclList* work)
             }
             FUN_003d72f0(&work->fusion.persona);
             FUN_003c6f10(task);
-            FUN_003c6f50((NmContext*)task);
+            FUN_003c6f50(task);
             work->state = 2;
             work->flags |= 0x10;
             break;
@@ -1815,9 +1819,10 @@ void fclCombineList003deb20(FclList* work)
 }
 
 // FUN_003deb80
-void fclCombineList003deb80(s32 unused0, s32 unused1, s32 unused2, NmContext* owner)
+void fclCombineList003deb80(s32 unused0, s32 unused1, u32 unused2, void* context)
 {
-    FclList* work = owner->mgr->work;
+    NmContext* owner = context;
+    FclList* work = nmContextManager(owner)->work;
 
     FUN_003e0680(work->result, fclCombineList003db650, owner);
     work->flags |= 0x10000;
@@ -1826,15 +1831,16 @@ void fclCombineList003deb80(s32 unused0, s32 unused1, s32 unused2, NmContext* ow
 }
 
 // FUN_003dec00
-void fclCombineList003dec00(s32 arg0, s32 arg1, s16 arg2, NmContext* owner,
-                             FclResourceNode* node)
+void fclCombineList003dec00(s32 arg0, s32 arg1, u32 arg2, void* context, void* nodeArg)
 {
+    NmContext* owner = context;
+    FclResourceNode* node = nodeArg;
     FclDrawCallbackData data;
     FclList* work;
     FclResourceData* resource_data;
 
     memset(&data, 0, sizeof(data));
-    work = owner->mgr->work;
+    work = nmContextManager(owner)->work;
     resource_data = node->meta->data;
     if (node == (FclResourceNode *)owner->list.cursor) data.flags |= 1;
     data.callback_arg0 = arg0;
@@ -1850,13 +1856,13 @@ void fclCombineList003dec00(s32 arg0, s32 arg1, s16 arg2, NmContext* owner,
 // FUN_003decd0
 FclNodeListContext* fclCombineList003decd0(NmContext *owner)
 {
-    FclCreatedTask* created;
+    NmContext* created;
     FclNodeListContext* proxy;
 
     K_ASSERT(owner != 0, 0xa3e);
-    created = (FclCreatedTask*)FUN_003c44d0(0x14, 0, 0, FUN_003df4a0);
-    proxy = created->proxy;
-    proxy->list = (FclNodeList *)created;
+    created = FUN_003c44d0(0x14, 0, 0, FUN_003df4a0);
+    proxy = created->work;
+    proxy->list = created;
     proxy->owner = owner;
     return proxy;
 }
@@ -1864,26 +1870,26 @@ FclNodeListContext* fclCombineList003decd0(NmContext *owner)
 // FUN_003ded40
 void fclCombineList003ded40(FclNodeListContext* proxy)
 {
-    if (proxy != 0) FUN_003c45f0((NmContext*)proxy->list);
+    if (proxy != 0) FUN_003c45f0(proxy->list);
 }
 
 // FUN_003ded70
 void fclCombineList003ded70(FclNodeListContext* proxy)
 {
-    FUN_003c4e70((NmContext *)proxy->list);
+    FUN_003c4e70(proxy->list);
 }
 
 /* The list allocator puts each node's work immediately after the NmNode.
  * Animation result lists allocate FclAnimationNode work there, not NmObject. */
 static inline FclAnimationNode *fclAnimationPayload(NmNode *link)
 {
-    return (FclAnimationNode *)link->obj;
+    return link->obj;
 }
 
 // FUN_003deda0
 void fclCombineList003deda0(FclNodeListContext* context)
 {
-    FclNodeList* list;
+    NmContext* list;
     NmNode* primary_node;
     NmNode* secondary_node;
     FclAnimationNode* payload;
@@ -1894,7 +1900,7 @@ void fclCombineList003deda0(FclNodeListContext* context)
     selected = FUN_003dfac0(context);
     if (selected == 0) return;
 
-    primary_node = list->nodes.head;
+    primary_node = list->list.head;
     while (primary_node != 0) {
         if (primary_node == selected->link) break;
         payload = fclAnimationPayload(primary_node);
@@ -1902,7 +1908,7 @@ void fclCombineList003deda0(FclNodeListContext* context)
         primary_node = primary_node->next;
     }
 
-    secondary_node = list->nodes.tail;
+    secondary_node = list->list.tail;
     while (secondary_node != 0) {
         if (secondary_node == selected->link) break;
         payload = fclAnimationPayload(secondary_node);
@@ -1954,7 +1960,7 @@ s32 fclCombineList003def80(FclNodeListContext* context)
 {
     NmNode* node;
     FclAnimationNode* selected;
-    node = context->list->nodes.head;
+    node = context->list->list.head;
     selected = FUN_003dfac0(context);
     if (selected == 0)
         return 0;
@@ -1974,7 +1980,7 @@ s32 fclCombineList003def80(FclNodeListContext* context)
 // FUN_003df010
 s32 fclCombineList003df010(FclNodeListContext* context)
 {
-    NmNode* node = context->list->nodes.head;
+    NmNode* node = context->list->list.head;
 
     if (FUN_003dfac0(context) == 0) return 1;
     while (node != 0) {
@@ -1991,7 +1997,7 @@ FclAnimationNode* fclCombineList003df090(FclNodeListContext* context,
     NmNode* link;
     FclAnimationNode* payload;
 
-    link = FUN_003c4910((NmContext *)context->list, context->list->nodes.count + 1,
+    link = FUN_003c4910(context->list, context->list->list.count + 1,
                          extraSize + 0x38);
     payload = fclAnimationPayload(link);
     payload->link = link;
@@ -2108,8 +2114,9 @@ void fclCombineList003df220(FclAnimationNode *node, s32 value, s32 preset,
 
 
 // FUN_003DF4A0
-s32 FUN_003df4a0(NmContext *owner, NmNode *link)
+u32 FUN_003df4a0(void* context, void* nodeArg)
 {
+    NmNode * link = nodeArg;
     FclAnimationNode *node = fclAnimationPayload(link);
     switch (node->field_0c) {
     case 1:
@@ -2203,7 +2210,7 @@ s32 FUN_003df4a0(NmContext *owner, NmNode *link)
 FclAnimationNode *FUN_003dfac0(FclNodeListContext *context)
 {
     NmNode *entry = context->owner->list.cursor;
-    FclShopListMeta *meta = (FclShopListMeta *)entry->obj;
+    FclShopListMeta *meta = entry->obj;
     FclAnimationNode **animation = meta->data;
 
     return *animation;
@@ -2282,12 +2289,12 @@ void FUN_003dfae0(FclNodeListContext *context, FclAnimationNode *node)
 // FUN_003DFEB0
 FclResultStream* FUN_003dfeb0(void* work)
 {
-    FclCreatedTask* task;
+    NmContext* task;
     FclResultStream* stream;
 
-    task = (FclCreatedTask*)FUN_003c44d0(8, 0, 0, FUN_003df4a0);
-    stream = (FclResultStream*)task->proxy;
-    stream->list = (FclNodeList*)task;
+    task = FUN_003c44d0(8, 0, 0, FUN_003df4a0);
+    stream = task->work;
+    stream->list = task;
     stream->work = work;
     return stream;
 }
@@ -2296,7 +2303,7 @@ FclResultStream* FUN_003dfeb0(void* work)
 void FUN_003dff00(FclResultStream* stream)
 {
     if (stream != 0) {
-        FUN_003c45f0((NmContext*)stream->list);
+        FUN_003c45f0(stream->list);
     }
 }
 
@@ -2305,7 +2312,7 @@ u32 FUN_003dff30(FclResultStream* stream)
 {
     NmNode* link;
 
-    for (link = stream->list->nodes.head; link != 0; link = link->next) {
+    for (link = stream->list->list.head; link != 0; link = link->next) {
         if ((fclAnimationPayload(link)->flags & 4) == 0) {
             return 0;
         }
@@ -2313,11 +2320,11 @@ u32 FUN_003dff30(FclResultStream* stream)
     return 1;
 }
 
-static inline FclAnimationNode* fclResultFindNode(FclNodeList* list, s32 value)
+static inline FclAnimationNode* fclResultFindNode(NmContext* list, s32 value)
 {
     NmNode* link;
 
-    for (link = list->nodes.head; link != NULL; link = link->next) {
+    for (link = list->list.head; link != NULL; link = link->next) {
         FclAnimationNode* node = fclAnimationPayload(link);
         if (node->source_value == value) {
             return node;
@@ -2335,14 +2342,14 @@ FclAnimationNode* FUN_003dff80(FclResultStream* stream, s32 value)
 // FUN_003DFFC0
 FclAnimationNode *FUN_003dffc0(FclResultStream *stream, s32 value, u32 extraSize)
 {
-    FclNodeList *list;
+    NmContext *list;
     NmNode *link;
     FclAnimationNode *node;
 
     list = stream->list;
     node = fclResultFindNode(list, value);
     if (node == 0) {
-        link = FUN_003c4910((NmContext *)list, list->nodes.count + 1,
+        link = FUN_003c4910(list, list->list.count + 1,
                                           extraSize + 0x38);
         node = fclAnimationPayload(link);
         node->link = link;
@@ -2466,7 +2473,7 @@ FclAnimationNode* FUN_003e0260(FclResultStream* stream, s32 row, s32 column, s32
     extraSize = result.extraSize;
     node = FUN_003dff80(stream, row);
     if (node == 0) {
-        link = FUN_003c4910((NmContext *)stream->list, stream->list->nodes.count + 1,
+        link = FUN_003c4910(stream->list, stream->list->list.count + 1,
                             extraSize + 0x38);
         node = fclAnimationPayload(link);
         node->link = link;
@@ -2527,7 +2534,7 @@ FclAnimationNode* FUN_003e0330(FclResultStream* stream, s32 row, s32 column, s32
     extraSize = result.extraSize;
     node = FUN_003dff80(stream, row);
     if (node == 0) {
-        link = FUN_003c4910((NmContext *)stream->list, stream->list->nodes.count + 1,
+        link = FUN_003c4910(stream->list, stream->list->list.count + 1,
                             extraSize + 0x38);
         node = fclAnimationPayload(link);
         node->link = link;
@@ -2572,7 +2579,7 @@ FclAnimationNode* FUN_003e04e0(FclResultStream* stream, s32 row, s32 column, u16
     extraSize = result.extraSize;
     node = FUN_003dff80(stream, row);
     if (node == 0) {
-        link = FUN_003c4910((NmContext *)stream->list, stream->list->nodes.count + 1,
+        link = FUN_003c4910(stream->list, stream->list->list.count + 1,
                             extraSize + 0x38);
         node = fclAnimationPayload(link);
         node->link = link;
@@ -2590,7 +2597,7 @@ FclAnimationNode* FUN_003e04e0(FclResultStream* stream, s32 row, s32 column, u16
 // FUN_003E0650
 u32 FUN_003e0650(FclResultStream* stream)
 {
-    FUN_003c4e70((NmContext *)stream->list);
+    FUN_003c4e70(stream->list);
     return 0;
 }
 
@@ -2599,7 +2606,7 @@ void FUN_003e0680(FclResultStream* stream, FclResultCallback callback, void* con
 {
     NmNode* link;
 
-    for (link = stream->list->nodes.head; link != 0; link = link->next) {
+    for (link = stream->list->list.head; link != 0; link = link->next) {
         callback(stream, fclAnimationPayload(link), context);
     }
 }
@@ -2697,7 +2704,7 @@ void FUN_003e0950(s32 mode)
     if (gFclShopContext != 0) {
         return;
     }
-    gFclShopContext = (NmContext *)FUN_003c5180((s32)FUN_003e6e80, 0x9c);
+    gFclShopContext = FUN_003c5180(FUN_003e6e80, 0x9c);
     main = (FclShopMain*)FUN_003c5460(gFclShopContext);
     main->mode = mode;
     main->result = FUN_003dfeb0(main);
@@ -2781,7 +2788,7 @@ u32 FUN_003e0bc0(void)
 {
     if (FUN_003c5490(gFclShopContext) != 0) {
         FUN_003e0a10((s32)gFclShopContext);
-        FUN_003c5220((NmContext*)gFclShopContext);
+        FUN_003c5220(gFclShopContext);
         gFclShopContext = 0;
         return 1;
     }
@@ -2869,8 +2876,8 @@ void FUN_003e0c20(FclShopMain *shop, u32 slot, u32 phase)
             FclAnimationNode *node;
             FCL_SHOP_READ_MOTION(0, 0, 0, motion0Start);
             node = FUN_003dffc0(stream, 0, motion0Start.extraSize);
-            FUN_003c4820(&stream->list->nodes, node->link);
-            FUN_003c4710(&stream->list->nodes, NULL, node->link);
+            FUN_003c4820(&stream->list->list, node->link);
+            FUN_003c4710(&stream->list->list, NULL, node->link);
             fclCombineList003df100(node, &motion0Start);
             return;
         }
@@ -2878,8 +2885,8 @@ void FUN_003e0c20(FclShopMain *shop, u32 slot, u32 phase)
             FclAnimationNode *node;
             FCL_SHOP_READ_MOTION(0, 1, 0, motion0End);
             node = FUN_003dffc0(stream, 0, motion0End.extraSize);
-            FUN_003c4820(&stream->list->nodes, node->link);
-            FUN_003c4710(&stream->list->nodes, NULL, node->link);
+            FUN_003c4820(&stream->list->list, node->link);
+            FUN_003c4710(&stream->list->list, NULL, node->link);
             fclCombineList003df100(node, &motion0End);
             return;
         }

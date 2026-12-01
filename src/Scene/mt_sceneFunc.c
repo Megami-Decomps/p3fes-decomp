@@ -1281,7 +1281,7 @@ u32 FUN_003bb180(u16 resTypeId,int enabled)
 
   res = MT_Scene_GetRes(resTypeId);
   if (res != 0) {
-    return (FUN_003bb0c0)((Resrc *)res,enabled);
+    return (FUN_003bb0c0)(res,enabled);
   }
 
   return 0;

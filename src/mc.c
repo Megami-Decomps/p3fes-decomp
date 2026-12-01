@@ -196,7 +196,7 @@ static inline McNodeWork* mcFindOpenNode(NmContext* context)
     node = context->list.head;
     while (node != NULL)
     {
-        entry = (McNodeWork*)node->obj;
+        entry = node->obj;
         if ((entry->flags & 4) == 0)
         {
             return entry;
@@ -221,9 +221,9 @@ void FUN_0041f370(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32
 void FUN_0041ef40(s32 x, s32 y, s32 alpha, McWindowWork* work, FclAnimationNode* node);
 s32 FUN_0041e010(McWindowWork* work);
 u32 FUN_0041ec70(McWindowWork* work);
-void FUN_0041ec30(NmContext* context);
-void FUN_0041ec60(void);
-void FUN_0041fd90(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node);
+void FUN_0041ec30(void* contextArg);
+void FUN_0041ec60(s32 drawX, s32 drawY, u32 alpha, void* context);
+void FUN_0041fd90(s32 x, s32 y, u32 alpha, void* contextArg, void* nodeArg);
 void* FUN_0041e830(KwlnTask* task);
 void* FUN_0041eb50(KwlnTask* task);
 void FUN_0041eaf0(KwlnTask* task);
@@ -231,7 +231,7 @@ void FUN_00420520(McNodeWork* node, s32 kind, s32 mode);
 void FUN_00420da0(FclResultStream* stream, void* payload, void* context);
 void FUN_00420a20(s32 x, s32 y, s32 alpha, McNodeWork* node);
 s32 FUN_00420fe0(McListWork* work, McNodeWork* node);
-s32 FUN_00420f60(NmContext* context, NmNode* node);
+u32 FUN_00420f60(void* contextArg, void* nodeArg);
 void mcDestroyWndProcTask(KwlnTask* task);
 void* mcUpdateWndProcTask(KwlnTask* task);
 void* mcUpdateWndProcDrawTask(KwlnTask* task);
@@ -1033,16 +1033,17 @@ void* FUN_0041eb50(KwlnTask* task)
 }
 
 // FUN_0041EC30
-void FUN_0041ec30(NmContext* context)
+void FUN_0041ec30(void* contextArg)
 {
+    NmContext* context = contextArg;
     McWindowWork* work;
 
-    work = context->mgr->work;
+    work = nmContextManager(context)->work;
     FUN_003e0650(work->streamA);
 }
 
 // FUN_0041EC60
-void FUN_0041ec60(void)
+void FUN_0041ec60(s32 drawX, s32 drawY, u32 alpha, void* context)
 {
 }
 
@@ -1202,7 +1203,7 @@ void FUN_0041f370(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32
     u32 minutes;
 
     index = node->id - 1;
-    work = context->mgr->work;
+    work = nmContextManager(context)->work;
     slot = &work->entries.slot[index];
     month = clndGetMonthFromDaysSinceApr5(slot->day);
     day = clndGetDayOfMonthFromDaysSinceApr5(slot->day);
@@ -1299,7 +1300,7 @@ void FUN_0041f940(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32
     u32 color;
 
     index = node->id - 1;
-    work = context->mgr->work;
+    work = nmContextManager(context)->work;
     slot = &work->entries.slot[index];
     month = clndGetMonthFromDaysSinceApr5(slot->day);
     day = clndGetDayOfMonthFromDaysSinceApr5(slot->day);
@@ -1336,14 +1337,16 @@ void FUN_0041f940(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32
 }
 
 // FUN_0041FD90
-void FUN_0041fd90(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node)
+void FUN_0041fd90(s32 x, s32 y, u32 alpha, void* contextArg, void* nodeArg)
 {
+    NmContext* context = contextArg;
+    NmNode* node = nodeArg;
     McWindowWork* work;
     McSaveSlot* slot;
     s32 selected;
     s32 index;
 
-    work = context->mgr->work;
+    work = nmContextManager(context)->work;
     selected = 0;
     index = node->id - 1;
     slot = &work->entries.slot[index];
@@ -1474,13 +1477,13 @@ KwlnTask* FUN_00420340(KwlnTask* parent, u32 mode)
     s32 i;
 
     context = FUN_003c58f0(0, 0x3bc, 4, 0x5a);
-    work = context->mgr->work;
+    work = nmContextManager(context)->work;
     work->list = context;
     work->streamA = FUN_003dfeb0(work);
     work->streamB = FUN_003dfeb0(work);
-    FUN_003c5e80(context, (NmCallback)FUN_0041ec30);
-    FUN_003c5e20(context, (NmCallback)FUN_0041ec60);
-    FUN_003c5ee0(context, (NmCallback)FUN_0041fd90);
+    FUN_003c5e80(context, FUN_0041ec30);
+    FUN_003c5e20(context, FUN_0041ec60);
+    FUN_003c5ee0(context, FUN_0041fd90);
     FUN_003c6d40(context, 0x4b, 0x29);
     list = work->list;
     for (i = 0; i < 0x10; i++)
@@ -1660,9 +1663,10 @@ void FUN_00420da0(FclResultStream* stream, void* payload, void* context)
 }
 
 // FUN_00420F60
-s32 FUN_00420f60(NmContext* context, NmNode* node)
+u32 FUN_00420f60(void* contextArg, void* nodeArg)
 {
-    FUN_003dff00((FclResultStream*)node->obj->params[0]);
+    NmNode* node = nodeArg;
+    FUN_003dff00((FclResultStream*)nmNodeObject(node)->params[0]);
     return 0;
 }
 
@@ -1769,7 +1773,7 @@ void* mcUpdateWndProcTask(KwlnTask* task)
     work = kwlnTaskGetWorkData(task);
     for (node = work->context->list.head; node != NULL; node = next)
     {
-        entry = (McNodeWork*)node->obj;
+        entry = node->obj;
         next = node->next;
         if ((entry->flags & 4) != 0 && FUN_00420fe0(work, entry) != 0)
         {
@@ -1802,7 +1806,7 @@ void* mcUpdateWndProcDrawTask(KwlnTask* task)
     work = kwlnTaskGetWorkData(task);
     for (node = work->context->list.head; node != NULL; node = node->next)
     {
-        entry = (McNodeWork*)node->obj;
+        entry = node->obj;
         if ((entry->flags & 1) != 0)
         {
             FUN_003e0680(entry->stream, FUN_00420da0, work);
@@ -1819,7 +1823,7 @@ KwlnTask* func_004214e0(KwlnTask* parent, s32 mode)
     KwlnTask* drawTask;
 
     context = FUN_003c44d0(0x28, NULL, FUN_00420f60, NULL);
-    work = (McListWork*)context->mgr;
+    work = context->work;
     work->context = context;
     work->resultStream = FUN_003dfeb0(work);
     work->mode = mode;
@@ -1842,7 +1846,7 @@ void func_004215b0(KwlnTask* task, s32 slot)
         func_00421650(task);
     }
     created = FUN_003c4910(work->context, work->context->list.count + 1, 0x1c);
-    node = (McNodeWork*)created->obj;
+    node = created->obj;
     node->node = created;
     node->slot = slot;
     node->stream = FUN_003dfeb0(node);

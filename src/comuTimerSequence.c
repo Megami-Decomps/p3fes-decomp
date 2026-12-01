@@ -199,7 +199,7 @@ void* FUN_003bf950(KwlnTask* task)
         break;
     case 3:
         ComuTimerWork_Reset(work);
-        return (void*)FUN_003bf8e0;
+        return FUN_003bf8e0;
     }
     return KWLNTASK_CONTINUE;
 }
@@ -268,7 +268,7 @@ void* FUN_003bfc50(KwlnTask* task)
         break;
     case 3:
         ComuTimerWork_Reset(work);
-        return (void*)FUN_003bf950;
+        return FUN_003bf950;
     }
     return KWLNTASK_CONTINUE;
 }
@@ -311,7 +311,7 @@ void* FUN_003bff40(KwlnTask* task)
     work = kwlnTaskGetWorkData(task);
     FUN_003bdde0();
     ComuTimerWork_Reset(work);
-    return (void*)FUN_003bfdb0;
+    return FUN_003bfdb0;
 }
 static inline u32 comuOutingDateMatches(const ComuFixedOuting* outing, s32 month, s32 day)
 {
@@ -532,7 +532,7 @@ void* FUN_003c0570(KwlnTask* task)
         break;
     case 3:
         ComuTimerWork_Reset(work);
-        return (void*)FUN_003c03f0;
+        return FUN_003c03f0;
     }
     return KWLNTASK_CONTINUE;
 }
@@ -583,7 +583,7 @@ void* FUN_003c07c0(KwlnTask* task)
         break;
     case 3:
         ComuTimerWork_Reset(work);
-        return (void*)FUN_003c0570;
+        return FUN_003c0570;
     }
     return KWLNTASK_CONTINUE;
 }
@@ -617,7 +617,7 @@ void* FUN_003c09a0(KwlnTask* task)
                 return KWLNTASK_STOP;
             }
             ComuTimerWork_Reset(work);
-            return (void*)FUN_003c07c0;
+            return FUN_003c07c0;
         }
         break;
     }
@@ -649,7 +649,7 @@ void* FUN_003c0bd0(KwlnTask* task)
     FUN_003bdde0();
     uGpffffb980 = 1;
     ComuTimerWork_Reset(work);
-    return (void*)FUN_003c0b30;
+    return FUN_003c0b30;
 }
 // FUN_003C0C30
 void* FUN_003c0c30(KwlnTask* task)
@@ -848,7 +848,7 @@ void* FUN_003c1300(KwlnTask* task)
 
     work = kwlnTaskGetWorkData(task);
     ComuTimerWork_Reset(work);
-    return (void*)FUN_003c1150;
+    return FUN_003c1150;
 }
 // FUN_003C1340
 void* FUN_003c1340(KwlnTask* task)
@@ -902,7 +902,7 @@ void* FUN_003c1440(KwlnTask* task)
     case 1:
         if (ComuTimerWork_Tick(work)) {
             ComuTimerWork_Reset(work);
-            return (void*)FUN_003c1340;
+            return FUN_003c1340;
         }
         break;
     case 2:
@@ -910,10 +910,10 @@ void* FUN_003c1440(KwlnTask* task)
             if (FUN_0038d6f0(0) == 0) {
                 FUN_001728d0(&DAT_0095b750);
                 ComuTimerWork_Reset(work);
-                return (void*)FUN_003bf370;
+                return FUN_003bf370;
             }
             ComuTimerWork_Reset(work);
-            return (void*)FUN_003c1340;
+            return FUN_003c1340;
         }
         break;
     }
@@ -968,7 +968,7 @@ void* FUN_003c15d0(KwlnTask* task)
         break;
     case 3:
         ComuTimerWork_Reset(work);
-        return (void*)FUN_003bf370;
+        return FUN_003bf370;
     }
     return KWLNTASK_CONTINUE;
 }

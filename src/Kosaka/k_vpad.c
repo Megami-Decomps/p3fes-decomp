@@ -211,6 +211,11 @@ typedef struct RuntimeDurationCommand {
 #pragma pack(pop)
 typedef char RuntimeDurationCommandSize[(sizeof(RuntimeDurationCommand) == 6) ? 1 : -1];
 
+typedef union RuntimeDurationWord { /* packed: lw 0x4c($sp) at 0x1ebbd8; sh .halves at 0x1ebb50 (effAfterRunCommands) */
+    u32 value;
+    u16 halves[2];
+} RuntimeDurationWord;
+
 typedef struct RuntimeCommandWork
 {
     u32 flags;
@@ -2231,7 +2236,7 @@ void Vpad_BuildRotatedQuad(RwV3d* vertices, const RwV3d* translation,
     matrix->pos.x = 0.0f;
     matrix->flags |= 0x20003;
 
-    RwMatrixRotate(matrix, (const RwV3d*)(&axis), angle, 2);
+    RwMatrixRotate(matrix, (&axis), angle, 2);
     RwV3dTransformPoints(vertices, vertices, 4, matrix);
     RwMatrixDestroy(matrix);
     for (i = 0; i < 4; i++)
@@ -4540,20 +4545,20 @@ void effAfterResetCommand(RuntimeResetWork* work)
 }
 
 #pragma push
+/* measured (packed duration body): each of the three is needed; without opt_propagation off 31 edits, without
+ * opt_loop_invariants on 4, without opt_pulloutconstants off 116. */
 #pragma opt_propagation off
-#pragma opt_loop_invariants on /* measured: effAfterRunCommands nd 4 -> 0 together with opt_pulloutconstants off */
+#pragma opt_loop_invariants on
 #pragma opt_pulloutconstants off
-// FUN_001EBA80 NONMATCHING
+/* The P4 twin (P4 0x004BAED0, eff_after.c) reads the six-byte record's 32-bit duration the same way: a halfword-aligned
+ * operand is copied as two halves through a pointer to the stack word, a word-aligned one with one word load of the
+ * packed record (lwr/lwl here). The first read in the opcode-1 timing arm is retail's (0x1ebb30-0x1ebb6c). */
+// FUN_001EBA80
 void effAfterRunCommands(RuntimeCommandWork* work, u32* unused)
 {
-    // Residual: 72 edits (152 instructions against retail's 191). The 32-bit duration of the six-byte record is read as
-    // two halfwords and combined in registers. Retail tests bit 1 of the field's address and, when the field is not word
-    // aligned, stores the two halfwords into a stack word and loads that word back; the 0-edit spelling was that test plus
-    // `union { u32 value; u16 halves[2]; } duration` filled through `halves` and read through `value` (an untagged width
-    // overlay that this body does not keep).
-    // Floors round: retail's read is a 4-byte copy of the field into the stack word with a runtime test of the field address (bit 1: two halfword copies, else lwr/lwl + sw). `((RuntimeDurationCommand*)cursor)->duration` (the pack(2) record above) compiles to the lwr/lwl load alone (72 edits, 148 instructions), memcpy(&duration, &cursor[1], 4) to a real memcpy call (68), a 4-byte pack(2) struct copy of the member to two lh/sh pairs with no test (68); none reproduces the alignment test.
     u16* cursor;
-    u32 duration;
+    RuntimeDurationWord duration;
+    u16* durationParts;
     RuntimeWork* target;
     s32 stop;
 
@@ -4569,7 +4574,16 @@ void effAfterRunCommands(RuntimeCommandWork* work, u32* unused)
         case 1:
             if ((~work->flags & 1) != 0)
             {
-                duration = cursor[1] | ((u32)cursor[2] << 16);
+                if ((((u32)(cursor + 1) >> 1) & 1) != 0)
+                {
+                    durationParts = duration.halves;
+                    durationParts[0] = cursor[1];
+                    durationParts[1] = cursor[2];
+                }
+                else
+                {
+                    duration.value = ((RuntimeDurationCommand*)cursor)->duration;
+                }
                 work->flags |= 1;
                 work->elapsed = 0;
             }
@@ -4577,9 +4591,18 @@ void effAfterRunCommands(RuntimeCommandWork* work, u32* unused)
             {
                 work->elapsed++;
             }
-            duration = cursor[1] | ((u32)cursor[2] << 16);
+            if ((((u32)(cursor + 1) >> 1) & 1) != 0)
+            {
+                durationParts = duration.halves;
+                durationParts[0] = cursor[1];
+                durationParts[1] = cursor[2];
+            }
+            else
+            {
+                duration.value = ((RuntimeDurationCommand*)cursor)->duration;
+            }
             stop = 1;
-            if (work->elapsed >= duration)
+            if (work->elapsed >= duration.value)
             {
                 cursor += 3;
                 work->flags &= ~1;
@@ -4617,8 +4640,17 @@ void effAfterRunCommands(RuntimeCommandWork* work, u32* unused)
             cursor += 2;
             break;
         case 0x202:
-            duration = cursor[1] | ((u32)cursor[2] << 16);
-            work->duration = duration;
+            if ((((u32)(cursor + 1) >> 1) & 1) != 0)
+            {
+                durationParts = duration.halves;
+                durationParts[0] = cursor[1];
+                durationParts[1] = cursor[2];
+            }
+            else
+            {
+                duration.value = ((RuntimeDurationCommand*)cursor)->duration;
+            }
+            work->duration = duration.value;
             cursor += 3;
             break;
         case 0x400:

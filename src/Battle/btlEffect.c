@@ -233,7 +233,7 @@ void btlEffectDrawAll(void)
             if (node->model != NULL) {
                 u32 tint = color;
                 mdlSetColor(node->model, (const RwRGBA*)&tint);
-                FUN_00317a20((Model*)node->model);
+                FUN_00317a20(node->model);
             }
             if (node->effect != NULL) {
                 FUN_00326030(node->effect, color);

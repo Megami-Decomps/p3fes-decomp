@@ -208,7 +208,6 @@ void func_0017b2a0(void);
 void func_0017c190(void);
 void func_0017c280(void);
 void func_0017d3c0(void);
-void func_0017d7c0(s32 value);
 void func_001cd7a0(void);
 void func_004ac860(u32 size, u32 alignment);
 RwCamera* kwlnCameraCreate(u32 width, u32 height, u32 zBuffer);
@@ -969,7 +968,7 @@ void kwlnInitRenderer(void)
 void kwlnPrintStreamError(void* unused, char* value)
 {
     func_00505e48(value);
-    func_00505e48((const char *)&gp0xffff9430);
+    func_00505e48(&gp0xffff9430);
 }
 
 
@@ -998,10 +997,10 @@ void kwln00198010()
     func_0010cac0();
     func_00108740();
 
-    memset((void*)D_00847F10, 0, 0x14);
+    memset(D_00847F10, 0, 0x14);
     (*(u32*)D_00847F10) = (u32)(&gp0xffff9430 + 4);
     (*(u32*)D_00847F14) = 0;
-    func_00547668((void*)D_00847F10);
+    func_00547668(D_00847F10);
     func_00540588(0);
     func_005417e0(5, 5);
     ADXT_Init();
@@ -1013,7 +1012,7 @@ void kwln00198010()
     (*(u32*)D_00847F04) = 3;
     (*(u32*)D_00847F08) = 0x344;
     (*(u32*)D_00847F0C) = (u32)D_00847F50;
-    func_00567820((void*)D_00847F00);
+    func_00567820(D_00847F00);
     func_00569f60(0, 0, 1);
     cvFs_init_wrapper(0);
 

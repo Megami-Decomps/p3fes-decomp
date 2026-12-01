@@ -220,7 +220,7 @@ void brHero00262790(void)
     frFontClearFlagBits(2);
     gFrFontWidthScale = 0x78;
     /* The character-name table stores encoded bytes. */
-    task = FUN_003b0970((const char*)func_00177790(1), 1, 5, 0, 0);
+    task = FUN_003b0970(func_00177790(1), 1, 5, 0, 0);
     gFrFontWidthScale = 0;
     work->name = task;
     frFontClearFlagBits(1);

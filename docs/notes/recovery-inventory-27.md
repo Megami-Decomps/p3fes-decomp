@@ -98,9 +98,10 @@ Floors round, third batch (column B rows taken over, then the leftovers handed b
   `gPcDefaultItemSlots[pcId - 2][index].id/.value` (no `defaults` row local) with `opt_loop_invariants on` + `opt_propagation off`; the hoisted row
   base is `table + pcId * 0x30` and the `- 2` bias folds into the load displacement (`lh -0x60`). The two pragmas separately give 8 and 3.
   `func_0017ac60` and `func_00273e90` had been matched by an earlier batch in parallel with the same bodies (merged, p3fes-complete's comments kept).
-* `H_Pad_Poll` stays 11 edits: retail builds the two inverted button bytes in a 2-byte stack object (`sb 0x4d`, `sb 0x4c`, `lhu 0x4c`). The only
-  spelling that reproduces it is a `union { u16; u8[2] }` (banned, no discriminant); `memcpy(&pressed, bytes, 2)` keeps the stack layout (0x4c/0x4d)
-  but calls the library (26 edits, one jal).
+* `H_Pad_Poll` (h_pad.c) 11 -> 0, MATCH: retail builds the two inverted button bytes in a 2-byte stack object (`sb 0x4d`/`sb 0x4c`, `lhu 0x4c`);
+  that is the project's packed exemption, a one-halfword union of `u16 word` and `u8 bytes[2]` named `HPadButtonPair`
+  (`/* packed: sb .bytes[1] at 0x1034d4 and .bytes[0] at 0x1034e4; lhu .word at 0x1034e8 */`), a block-scope local written through the bytes and read
+  through the word. `memcpy(&pressed, bytes, 2)` had kept the stack layout but called the library (26 edits).
 * `FUN_00403970`: `enough = 0; if (owned >= count) enough = 1;` in the type-4 arm 19 -> 16 edits (the instruction count matches, 308/308) but
   `enough` then gets a saved register where retail keeps it in $v0; a u16 `id` local for retail's `andi $s3,$s5,0xFFFF` copy changes nothing.
   Not landed.
@@ -113,3 +114,22 @@ Floors round, third batch (column B rows taken over, then the leftovers handed b
   sine $f13; the register classes count separately on this ABI, so the call sites only reorder their arguments); the local declarations in
   h_cutin.c, datCalendar.c, k_spipe.c, k_vpad.c and k_fldFrame.c are gone. The vendor definition `FUN_004c2fc0` in src/rw/rwplcore.c got the
   typed signature (RwMatrix*, RwV3d*) with its Ghidra body kept behind locals.
+* `FUN_00405f70`, new angle checked: retail inlines FUN_00403130 and FUN_00403760 there; the existing `(long)slot` argument is what makes the
+  inline arguments spill as `sq`/`lq`; without it (`slot` or `(s32)slot`) the function goes 4 -> 30/29 edits. The remaining 4 edits are the
+  base-before-index order of the inlined `gFclShopSlots[slot]` read, unchanged.
+
+Fresh-eyes swap (an earlier batch's measured-floor rows; nothing landed, spellings measured and not adopted):
+
+* `func_002ba3a0` (8): pure `$s3`/`$s5` colouring of the packet counter and the entry index (retail: counter `$s3`, index `$s5`); the counter is
+  read at one place in the loop and the index at three, so the allocator ranks the index first. No spelling that keeps the loop moved it.
+* `FUN_004064e0` (2): retail sets `$a0` (`&item`) before `lh $a1` for `FUN_003f1ba0`. A block-scope retail view with an `s16` parameter changes
+  nothing (2): the field is `u16`. Retyping `FclShopSlotItem.id` to `s16` regresses only `FUN_00403f20` and `FUN_00404120` (retail `lhu` at
+  0x8) in the current tree, not 25 functions, but does not reach 0 either without the `s16` parameter view on every caller.
+* `FUN_00173040` (2): `itemIndex[record->entryIds]` and the mixed forms measure 2 (the commutation is normalised); only the byte-offset spelling
+  is 0.
+* `func_002ecc60` (3): a `btlVoiceDirection(out, x, z, origin)` inline for the three direction blocks (either parameter order) is still 3 edits.
+* `func_00185980` (7): every `opt_*` knob on/off, direct `position.x` reads, `289.0f + x` operand order and inlining `xFirst` leave 7 (the inline
+  of `xFirst` is 31).
+* `FUN_003d5510` (2): the bit's narrowing precedes the `lhu` of the persona id in retail and the `sllv` follows it; every spelling with a
+  named slot/bit word measured earlier is 2; no other real value found.
+* `FUN_00401a00`/`FUN_00401de0`: the literal-before-copy stack order stays (the by-value list helper is what makes the second 16-byte object).

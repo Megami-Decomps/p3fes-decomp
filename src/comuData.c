@@ -247,19 +247,19 @@ u8 * FUN_003c43f0(void)
 }
 
 // FUN_003C4400
-u32 FUN_003c4400(void)
+u32 FUN_003c4400(void* context, void* node)
 {
     return 0;
 }
 
 // FUN_003C4410
-u32 FUN_003c4410(void)
+u32 FUN_003c4410(void* context, void* node)
 {
     return 0;
 }
 
 // FUN_003C4420
-u32 FUN_003c4420(void)
+u32 FUN_003c4420(void* context, void* node)
 {
     return 0;
 }
@@ -285,13 +285,13 @@ NmNode* FUN_003c4430(u32 workSize)
     }
     memset(node, 0, size);
     if (workSize != 0) {
-        node->obj = (NmObject*)(node + 1);
+        node->obj = node + 1;
     }
     node->allocSize = size;
     return node;
 }
 // FUN_003C44D0
-NmContext* FUN_003c44d0(u32 workSize, NmCallback onCreate, NmCallback onDestroy, NmCallback onCheck)
+NmContext* FUN_003c44d0(u32 workSize, NmNodeCallback onCreate, NmNodeCallback onDestroy, NmNodeCallback onCheck)
 {
     u32 size;
     NmContext* ctx;
@@ -303,23 +303,23 @@ NmContext* FUN_003c44d0(u32 workSize, NmCallback onCreate, NmCallback onDestroy,
     }
     memset(ctx, 0, size);
     if (workSize != 0) {
-        ctx->mgr = (NmManager*)(ctx + 1);
+        ctx->work = ctx + 1;
     }
     ctx->workSize = workSize;
     if (onCreate != NULL) {
         ctx->onCreate = onCreate;
     } else {
-        ctx->onCreate = (NmCallback)FUN_003c4400;
+        ctx->onCreate = FUN_003c4400;
     }
     if (onDestroy != NULL) {
         ctx->onDestroy = onDestroy;
     } else {
-        ctx->onDestroy = (NmCallback)FUN_003c4410;
+        ctx->onDestroy = FUN_003c4410;
     }
     if (onCheck != NULL) {
         ctx->onCheck = onCheck;
     } else {
-        ctx->onCheck = (NmCallback)FUN_003c4420;
+        ctx->onCheck = FUN_003c4420;
     }
     return ctx;
 }
@@ -346,7 +346,7 @@ NmNode* FUN_003c4650(NmContext* ctx, u32 id, u32 workSize)
     }
     memset(node, 0, size);
     if (workSize != 0) {
-        node->obj = (NmObject*)(node + 1);
+        node->obj = node + 1;
     }
     node->allocSize = size;
     if (id == 0) {
@@ -713,13 +713,13 @@ int FUN_003c5170(void)
     return 0;
 }
 // FUN_003C5180
-void FUN_003c5180(NmCallback handler, s32 extraSize)
+NmContext* FUN_003c5180(NmHandlerCallback handler, s32 extraSize)
 {
     NmContext* ctx;
     NmSeqWork* work;
 
-    ctx = FUN_003c44d0(extraSize + 0x30, (NmCallback)FUN_003c57e0, (NmCallback)FUN_003c5810, (NmCallback)FUN_003c5840);
-    work = (NmSeqWork*)ctx->mgr;
+    ctx = FUN_003c44d0(extraSize + 0x30, FUN_003c57e0, FUN_003c5810, (NmNodeCallback)FUN_003c5840);
+    work = ctx->work;
     if (handler == NULL) {
         work->handler = FUN_003c5210;
     } else {
@@ -728,9 +728,10 @@ void FUN_003c5180(NmCallback handler, s32 extraSize)
     if (extraSize != 0) {
         work->extra = work + 1;
     }
+    return ctx;
 }
 // FUN_003C5210
-int FUN_003c5210(void)
+u32 FUN_003c5210(void* context)
 {
     return 0;
 }

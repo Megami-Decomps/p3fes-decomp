@@ -9,21 +9,21 @@
 // Command-list manager (nmCmdList.c, 0x3c5e20-0x3c83b0): the callbacks and queries every nm screen calls on its
 // NmContext, and the message window API (nmMesWindow*) built on the NmMesWindow global.
 /* Region 0x390000-0x3CFFFF recovered prototypes */
-void FUN_003c5e20(NmContext* ctx, NmCallback callback);
-void FUN_003c5e80(NmContext* ctx, NmCallback callback);
-void FUN_003c5ee0(NmContext* ctx, NmCallback callback);
+void FUN_003c5e20(NmContext* ctx, NmDrawCallback callback);
+void FUN_003c5e80(NmContext* ctx, NmUpdateCallback callback);
+void FUN_003c5ee0(NmContext* ctx, NmItemCallback callback);
 void FUN_003c5f40(NmContext* ctx, NmCallback callback);
 NmNode* FUN_003c5fa0(NmContext* ctx, NmNode* node);
-u32 FUN_003c60c0(NmContext* ctx, NmNode* node);
-u32 FUN_003c60f0(NmContext* ctx);
-u32 FUN_003c6120(NmContext* ctx, NmNode* node);
+u32 FUN_003c60c0(void* context, void* nodeArg);
+u32 FUN_003c60f0(void* context, void* node);
+u32 FUN_003c6120(void* context, void* nodeArg);
 u32 FUN_003c6270(NmContext* ctx);
 u32 FUN_003c6380(NmContext* ctx);
 u32 FUN_003c63f0(NmContext* ctx);
 void FUN_003c6900(NmContext* ctx);
 void FUN_003c69d0(NmContext* ctx);
 u32 FUN_003c6b70(NmContext* ctx);
-u32 FUN_003c6c50(NmContext* ctx);
+NmNode* FUN_003c6c50(NmContext* ctx);
 u32 FUN_003c6c80(NmContext* ctx);
 u32 FUN_003c6ca0(NmContext* ctx);
 u32 FUN_003c6cc0(NmContext* ctx);

@@ -2694,7 +2694,7 @@ u32 FUN_00375590(s32 column, s32 row, EvtEventWork* menu)
 {
     u32 result;
     float step;
-    FUN_0036f900(column,row,0x16,9,0,1,(int)menu,(code *)FUN_00375350,
+    FUN_0036f900(column,row,0x16,9,0,1,menu,(code *)FUN_00375350,
         (code *)FUN_003753c0);
     if (menu->state != 8) {
         result = 0;
@@ -4275,7 +4275,7 @@ u32 FUN_0037a640(int x,int y,EvtEventWork *menu)
     }
   }
   FUN_0036f900(x,y,rowCount,menu->itemCount + 3,0,
-               menu->itemCount,(int)menu,(code *)FUN_0037a4d0,
+               menu->itemCount,menu,(code *)FUN_0037a4d0,
                (code *)FUN_0037a560);
   if (menu->state != 2) {
     return 0;
@@ -4362,7 +4362,7 @@ void FUN_0037a790(s32 column, s32 row, s32 index, EvtEventWork* menu)
         depth = FUN_0038a220(menu->menuArg);
         value = evtCutinGetSequenceIndex(menu);
         evtMenuDrawText((column + 10) * 0xc, y, depth, style, "(CURNO %d)",
-                        (void *)value);
+                        value);
       }
     }
     else if (index == 0xe) {
@@ -4393,7 +4393,7 @@ void FUN_0037a790(s32 column, s32 row, s32 index, EvtEventWork* menu)
 // FUN_0037ABD0
 u32 FUN_0037abd0(int x,int y,EvtEventWork *menu)
 {
-  FUN_0036f900(x,y,0x16,0x11,0,0x11,(int)menu,0,(code *)FUN_0037a790);
+  FUN_0036f900(x,y,0x16,0x11,0,0x11,menu,0,(code *)FUN_0037a790);
 
   if (menu->state != 1) {
     return 0;
@@ -7630,7 +7630,7 @@ int FUN_00382d60(s32 column, s32 row, EvtEventWork* menu)
   s32 delta;
 
   delta = 0;
-  FUN_0036f900(column,row,0x1e,5,0,1,(int)menu,(code *)FUN_00382c10,(code *)FUN_00382c80);
+  FUN_0036f900(column,row,0x1e,5,0,1,menu,(code *)FUN_00382c10,(code *)FUN_00382c80);
   if (menu->state != 0x29) {
     return 0;
   }

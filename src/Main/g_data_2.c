@@ -1079,7 +1079,7 @@ u32 FUN_0017afd0(u16 id)
 }
 
 // FUN_0017b070
-void FUN_0017b070(u32 id)
+void FUN_0017b070(u16 id)
 {
     u16 value = (u16)id;
 
@@ -1187,7 +1187,7 @@ void func_0017b2a0(void)
 #pragma pop
 
 // FUN_0017b2e0
-void FUN_0017b2e0(u32 personaId, u32 slot, s32 enabled)
+void FUN_0017b2e0(u16 personaId, u16 slot, s32 enabled)
 {
     u32 persona = personaId & 0xffff;
     u32 slotValue;
@@ -1208,7 +1208,7 @@ void FUN_0017b2e0(u32 personaId, u32 slot, s32 enabled)
 }
 
 // FUN_0017b3d0
-bool FUN_0017b3d0(u32 personaId, u32 slot)
+bool FUN_0017b3d0(u16 personaId, u16 slot)
 {
     u32 index;
     s32 wordIndex;
@@ -1453,7 +1453,7 @@ u8 FUN_0017bfa0(s32 id, s32 field)
 
 /* Removing this loses FUN_0017c700 (MATCH nd0 -> MISMATCH nd21) - measured W161. */
 // FUN_0017c070
-u32 FUN_0017c070(u32 id)
+u32 FUN_0017c070(u16 id)
 {
     u32 result;
 
@@ -1713,7 +1713,7 @@ void FUN_0017c750(s16 value)
 #pragma pop
 
 // FUN_0017c7f0
-void FUN_0017c7f0(s32 index, u8 value)
+void func_0017c7f0(s32 index, u8 value)
 {
     if (index < 0 || index >= 8) K_Assert("g_data.c", 0x180f);
     gGlobalWork.unk_4528[index] = value;

@@ -9,12 +9,6 @@
 #include "Main/Battle/Data/datScript.h"
 
 extern f32 sqrtf(f32);
-extern u32 FUN_0016c920();
-extern u32 FUN_0016f900();
-extern u32 FUN_0016f9f0(s16 pcId, s32 equipmentIdx);
-extern u32 FUN_0016fae0(s16 pcId, s32 equipmentIdx);
-extern u32 FUN_0016fbd0();
-extern u32 FUN_0016fcc0();
 extern void* func_00170e90(s16 itemId);
 /* W419 scenario prototype probe: datGetScenarioMode(void) changed FUN_00306e80
  * nd2428/object4584 to nd2780/object4584; retained old-style declaration. */
@@ -373,12 +367,15 @@ u32 datCalcChkBadStatus(DatUnit* unit, u32 badStatus)
 // FUN_003005a0
 u32 FUN_003005a0(DatUnit* unit)
 {
+    /* Retail's view in this function (config/retail_view_allowlist.txt): the returned halfword is handed on as the full word, with no andi 0xFFFF. */
+    extern u32 datGetPhysicalCondition(s16 pcId);
+
     if ((unit->flags & UNIT_FLAG_ENEMY) != 0)
     {
         return 0;
     }
 
-    return FUN_0016c920((s16)unit->id);
+    return datGetPhysicalCondition((s16)unit->id);
 }
 
 // W415 census recheck: datCalcHasSkill direct call sequence matches retail; no call-census defect.
@@ -449,22 +446,24 @@ s32 FUN_00300750(u16 pcId, u16 effect)
     u32 target;
     /* Retail's view in this function (config/retail_view_allowlist.txt): the s16 index is taken from the returned word, with no sll/sra. */
     extern u32 datGetEquipmentIdx();
+    /* Retail's view in this function (config/retail_view_allowlist.txt): the pc id goes to datGetEquipmentEffect as the full word, with no dsll32/dsra32. */
+    extern u8 datGetEquipmentEffect(s32 pcId, s32 equipmentIdx);
 
     K_ASSERT(pcId < 11, 0x259);
     pc = (s16)pcId;
     target = effect & 0xffff;
     equipmentIdx = datGetEquipmentIdx(pc, 0);
-    equipmentEffect = FUN_0016f900(pc, equipmentIdx);
+    equipmentEffect = datGetEquipmentEffect(pc, equipmentIdx);
     if (target == (equipmentEffect & 0xff)) {
         return true;
     }
     equipmentIdx = datGetEquipmentIdx(pc, 1);
-    equipmentEffect = FUN_0016f900(pc, equipmentIdx);
+    equipmentEffect = datGetEquipmentEffect(pc, equipmentIdx);
     if (target == (equipmentEffect & 0xff)) {
         return true;
     }
     equipmentIdx = datGetEquipmentIdx((s16)pcId, 2);
-    equipmentEffect = FUN_0016f900((s16)pcId, equipmentIdx);
+    equipmentEffect = datGetEquipmentEffect((s16)pcId, equipmentIdx);
     return target == (equipmentEffect & 0xff);
 }
 
@@ -3953,6 +3952,9 @@ u32 FUN_00309080(DatUnit* unit, u8 which)
 {
     u16 id;
     s32 equipmentIdx;
+    /* Retail's views in this function (config/retail_view_allowlist.txt): the returned halfword is handed on as the full word, with no andi 0xFFFF. */
+    extern u32 func_0016f9f0(s16 pcId, s32 equipmentIdx);
+    extern u32 func_0016fae0(s16 pcId, s32 equipmentIdx);
 
     if ((unit->flags & UNIT_FLAG_ENEMY) != 0) {
         id = unit->id;
@@ -3972,9 +3974,9 @@ u32 FUN_00309080(DatUnit* unit, u8 which)
         equipmentIdx = datGetEquipmentIdx((s16)id, 0);
         switch (which) {
         case 0:
-            return FUN_0016f9f0((s16)id, equipmentIdx);
+            return func_0016f9f0((s16)id, equipmentIdx);
         case 1:
-            return FUN_0016fae0((s16)id, equipmentIdx);
+            return func_0016fae0((s16)id, equipmentIdx);
         default:
             K_ASSERT(false, 0x111f);
         }
@@ -3991,6 +3993,9 @@ u32 FUN_00309250(DatUnit* unit, u8 which)
 {
     u16 id;
     s16 equipmentIdx;
+    /* Retail's views in this function (config/retail_view_allowlist.txt): the returned halfword is handed on as the full word, with no andi 0xFFFF. */
+    extern u32 func_0016fcc0(s16 pcId, s32 equipmentIdx);
+    extern u32 func_0016fbd0(s16 pcId, s32 equipmentIdx);
     /* Retail's view in this function (config/retail_view_allowlist.txt): the s16 index is taken from the returned word, with no sll/sra. */
     extern u32 datGetEquipmentIdx();
 
@@ -4009,10 +4014,10 @@ u32 FUN_00309250(DatUnit* unit, u8 which)
         switch (which) {
         case 0:
             equipmentIdx = datGetEquipmentIdx((s16)id, 2);
-            return FUN_0016fcc0((s16)id, (s16)equipmentIdx);
+            return func_0016fcc0((s16)id, equipmentIdx);
         case 1:
             equipmentIdx = datGetEquipmentIdx((s16)id, 1);
-            return FUN_0016fbd0((s16)id, (s16)equipmentIdx);
+            return func_0016fbd0((s16)id, equipmentIdx);
         default:
             K_ASSERT(false, 0x114b);
         }

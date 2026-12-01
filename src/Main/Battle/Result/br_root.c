@@ -1413,7 +1413,7 @@ void brRoot001f1b60(KwlnTask* task)
     K_ASSERT(root->state == 2, 0x51e);
     if ((root->flags & 2) != 0) {
         work = (BrRootWork*)task->workData;
-        func_001f30f0((KwlnTask*)work->cardTask);
+        func_001f30f0(work->cardTask);
         brRes002339d0();
         work->flags |= 0x8000;
         work->state = 3;

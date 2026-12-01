@@ -534,7 +534,7 @@ void FUN_003a1f30(KwlnTask* task)
   FUN_0039ee80(&work->windowA);
   FUN_0039ee80(&work->windowB);
   if (work->resStates != 0) {
-    RwFree((void *)work->resStates);
+    RwFree(work->resStates);
   }
   RwFree(work);
   return;

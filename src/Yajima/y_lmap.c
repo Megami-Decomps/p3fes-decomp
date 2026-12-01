@@ -826,38 +826,37 @@ void* FUN_00422ce0(KwlnTask* task)
 
 #pragma pop
 
-/* Residual: 8 edits (retail 69 instructions, ours 68), no pragma or declaration order moves it. Both loops match except the back handle:
- * retail forms `&cellBack[i]` (sll; addu; addiu 0x148) after the null test of the second cell, ours shares it with the test's address. */
-// FUN_00423790 NONMATCHING
+/* measured: FUN_00423790 8 edits -> 0 with opt_loop_invariants on and the plain subscripts: retail keeps `work + i * 4` (base first) as one value across the
+ * front/back cell tests and forms `&cellBack[i]` for the store after the back test; with a handle pointer, or without the pragma, the shared value is the
+ * index-first `i * 4` (8 to 11). */
+#pragma push
+#pragma opt_loop_invariants on
+// FUN_00423790
 void FUN_00423790(KwlnTask* task)
 {
     YLmapMenuWork* work;
-    MaestroRenderNode** handle;
     s32 i;
 
     work = task->workData;
     for (i = 0; i < 25; i++)
     {
-        handle = &work->sprite[i];
-        if (*handle != NULL)
+        if (work->sprite[i] != NULL)
         {
-            campD8SubmitSprite(*handle);
-            *handle = NULL;
+            campD8SubmitSprite(work->sprite[i]);
+            work->sprite[i] = NULL;
         }
     }
     for (i = 0; i < 6; i++)
     {
-        handle = &work->cellFront[i];
-        if (*handle != NULL)
+        if (work->cellFront[i] != NULL)
         {
-            campD8SubmitSprite(*handle);
-            *handle = NULL;
+            campD8SubmitSprite(work->cellFront[i]);
+            work->cellFront[i] = NULL;
         }
-        handle = &work->cellBack[i];
-        if (*handle != NULL)
+        if (work->cellBack[i] != NULL)
         {
-            campD8SubmitSprite(*handle);
-            *handle = NULL;
+            campD8SubmitSprite(work->cellBack[i]);
+            work->cellBack[i] = NULL;
         }
     }
     if (work->pack != NULL)
@@ -867,6 +866,7 @@ void FUN_00423790(KwlnTask* task)
     }
     RwFree(task->workData);
 }
+#pragma pop
 
 /* measured: FUN_004238b0 edits 15 -> 0 with loop invariants on (the s8 location is narrowed once ahead of the search loop). */
 #pragma push

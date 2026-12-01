@@ -48,8 +48,8 @@ void H_Pad_Init(void)
     memset(((HPad*)gPads) + HPAD_PORT_2, 0, sizeof(HPad));
 
     scePadInit(0);
-    scePadPortOpen(HPAD_PORT_1, 0, (u_long128*)sAddrPort1);
-    scePadPortOpen(HPAD_PORT_2, 0, (u_long128*)sAddrPort2);
+    scePadPortOpen(HPAD_PORT_1, 0, sAddrPort1);
+    scePadPortOpen(HPAD_PORT_2, 0, sAddrPort2);
     i = 0;
 
     for (; i < HPAD_PORT_MAX; i++)

@@ -703,7 +703,7 @@ void pscBuildModelMatrix(RwMatrix* output, const PanelTransform* transform)
     scale.x = transform->scale.x;
     scale.y = aspectRatio * transform->scale.y;
     scale.z = transform->scale.z;
-    RwMatrixScale(output, (const RwV3d*)&scale, 0);
+    RwMatrixScale(output, &scale, 0);
 
     rotation = RwMatrixCreate();
     factor = 2.0f /
@@ -740,7 +740,7 @@ void pscBuildModelMatrix(RwMatrix* output, const PanelTransform* transform)
 
     RwMatrixTransform(output, rotation, rwCOMBINEPOSTCONCAT);
     RwMatrixDestroy(rotation);
-    RwMatrixTranslate(output, (const RwV3d*)&transform->translation, 2);
+    RwMatrixTranslate(output, &transform->translation, 2);
     if (transform->model != NULL)
     {
         RwMatrixTransform(output, RwFrameGetLTM(transform->model), rwCOMBINEPOSTCONCAT);

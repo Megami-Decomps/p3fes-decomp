@@ -171,7 +171,6 @@ void FUN_0048d480(void* curve,s32 mode,f32 time,RwV3d* dst,void* aux);
 void btlSound002dced0(u16 param_1);
 void btlBoss002f6e00();
 u32 btl002facc0();
-void datAddBattleCount(s32 amount);
 u32 func_001f1f40();
 u32 FUN_002dba60();
 void FUN_002dcf10();

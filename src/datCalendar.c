@@ -2989,7 +2989,7 @@ void* func_00183410(KwlnTask* task)
                 break;
 
             case 1:
-                if (H_Maestro_00111f30((s16*)work->resource) == 1)
+                if (H_Maestro_00111f30(work->resource) == 1)
                 {
                     DAT_007cdff0 = work->resource;
                     work->timer = 60;
@@ -3907,7 +3907,7 @@ void* func_00184f00(KwlnTask* task)
             break;
 
         case 1:
-            if (H_Maestro_00111f30((s16*)work->resource) == 1)
+            if (H_Maestro_00111f30(work->resource) == 1)
             {
                 work->frame = 0;
                 work->currentMonth = work->sourceMonth;
@@ -5293,7 +5293,7 @@ void* func_00188250(KwlnTask* task)
             break;
 
         case 1:
-            if (H_Maestro_00111f30((s16*)work->resource) == true)
+            if (H_Maestro_00111f30(work->resource) == true)
             {
                 work->state = 2;
             }

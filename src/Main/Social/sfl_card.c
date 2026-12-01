@@ -2075,7 +2075,7 @@ void bpTexPrepareNodes(void)
             {
                 K_Assert((const char *)sSflCardSourceFile, 0x47a);
             }
-            func_00250cf0((u32 *)&node->rotMotion,
+            func_00250cf0(&node->rotMotion,
                           &origin,
                           3.1415927f,
                           0.0f,
@@ -2133,7 +2133,7 @@ void sflCardStartReturnAnim(void)
             scan = scan->next;
         }
         K_ASSERT(scan != NULL, 0x47a);
-        func_00250cf0((u32 *)&node->rotMotion, &target, 0.0f, 3.1415927f, 0xc);
+        func_00250cf0(&node->rotMotion, &target, 0.0f, 3.1415927f, 0xc);
         node->animTimer = 0;
         node->animDuration = 0xc;
         node->animKind = 3;
@@ -2658,7 +2658,7 @@ void sflCardStartShuffleSpin(void)
         SflCardVec target = {0.0f, 1.0f, 0.0f};
         rng = RpRandom();
         work->shuffleTargetIndex = rng % work->nodeCount;
-        func_00250cf0((u32 *)&work->globalRotPose, &target, 3.1415927f, 9.424778f, 0x5a);
+        func_00250cf0(&work->globalRotPose, &target, 3.1415927f, 9.424778f, 0x5a);
         sdkSndStartStream(1, 2, 6, 2);
         work->timer = 0;
         work->flags |= 0x40;

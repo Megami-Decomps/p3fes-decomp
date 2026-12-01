@@ -1323,17 +1323,17 @@ void func_00313ca0(MdlTrackPlayer *player, MdlAnim *anim)
     if (anim->blendFactor < 1.0f) {
         oldTrack = entries[anim->oldId].track;
         if (oldTrack != NULL) {
-            func_003204a0((int *)oldTrack, anim->oldTime, 0.0f, anim->blendFactor, (int *)track);
+            func_003204a0(oldTrack, anim->oldTime, 0.0f, anim->blendFactor, track);
         } else {
             if (track != NULL) {
-                mdlMatAnimApplyWithPivot((u8 **)track, 0.0f, 1.0f - anim->blendFactor);
+                mdlMatAnimApplyWithPivot(track, 0.0f, 1.0f - anim->blendFactor);
             }
         }
         player->current = track;
     } else {
         if (track == NULL) {
             if (player->current != NULL) {
-                func_00320770((int *)player->current);
+                func_00320770(player->current);
             }
         } else {
             table = anim->table;
@@ -1343,9 +1343,9 @@ void func_00313ca0(MdlTrackPlayer *player, MdlAnim *anim)
                 } else {
                     time = anim->currTime;
                 }
-                func_00320380((int *)track, time);
+                func_00320380(track, time);
             } else {
-                func_00320380((int *)track, anim->currTime);
+                func_00320380(track, anim->currTime);
                 length = func_00320810(track);
                 if (anim->currTime > length) {
                     func_00313090(NULL, anim);
@@ -1368,7 +1368,7 @@ void mdlReleaseBlendTrack(MdlAnimResource* table)
             func_004c20b0(table->objects);
         }
         if (table->unknown04 != 0) {
-            func_004b78b0((void*)table->unknown04);
+            func_004b78b0(table->unknown04);
         }
         for (entryIndex = 0; (entryIndex & 0xffff) < table->count; entryIndex = entryIndex + 1 & 0xffff) {
             entry = table->entries;
@@ -2345,7 +2345,7 @@ void mdlClumpApplyMatColorScale(RpClump* clump, const RwRGBA* color, u16 flags)
 
     context.color = color;
     context.flags = flags;
-    RpClumpForAllAtomics(clump, (void *)mdlMatColorScaleCallback, &context);
+    RpClumpForAllAtomics(clump, mdlMatColorScaleCallback, &context);
 }
 
 // FUN_00316360
@@ -2393,7 +2393,7 @@ u32 func_00316410(struct RpAtomic* atomic)
 // FUN_003164C0
 void mdl003164c0(void* clump)
 {
-    RpClumpForAllAtomics(clump, (void *)func_00316410, 0);
+    RpClumpForAllAtomics(clump, func_00316410, 0);
 }
 
 #pragma push

@@ -216,8 +216,6 @@ extern void func_00116ef0(KwlnTask* task);
 extern s32 func_00116f10(KwlnTask* task);
 extern u32 func_00116f30(KwlnTask* task);
 extern void func_00116f50(KwlnTask* task);
-extern void FUN_0017b2e0(u16 charId, u16 index, s32 enabled);
-extern u32 FUN_0017b3d0(u16 voiceId,u16 index);
 extern KwlnTask* h_permixefcCreateBtlEscEfectDrawTask();
 extern s32 FUN_0018f0a0(KwlnTask* task);
 extern u32 func_0018f0c0(KwlnTask* task);
@@ -320,10 +318,10 @@ static inline void btlVoicePlayCameraVoice(BtlBossCameraKey *key,
 {
   f32 duration;
 
-  btlCameraLookAtQuat(startTransform, (f32*)&key->startPos, (f32*)&key->startAt,
+  btlCameraLookAtQuat(startTransform, &key->startPos, &key->startAt,
                &gBtlAxisY);
   *startPosition = key->startPos;
-  btlCameraLookAtQuat(endTransform, (f32*)&key->endPos, (f32*)&key->endAt,
+  btlCameraLookAtQuat(endTransform, &key->endPos, &key->endAt,
                &gBtlAxisY);
   *endPosition = key->endPos;
   duration = (f32)key->duration / 30.0f;
@@ -2349,7 +2347,7 @@ void func_002e6a20(BtlCamera *camera, f32 duration)
     } else {
         flags = 0x33;
     }
-    btlCameraSetupActionGeometry(camera->action, &farUnit->pos, (RwV3d *)&poses.second, 50.0f, flags);
+    btlCameraSetupActionGeometry(camera->action, &farUnit->pos, &poses.second, 50.0f, flags);
     if (duration == 0.0f) {
         FUN_002a44f0((f32 *)&poses.first, (f32 *)&poses.second);
         RtQuatTransformVectors(&direction, &gBtlAxisNegZ, 1, &poses.firstRotation);
@@ -3165,7 +3163,7 @@ void func_002e8e20(BtlCamera* camera)
   duration = (float)key->duration / 30.0f;
   btlMainCurveSetPoses((void *)&gBtl->camera, (f32 *)&work.startPosition,
                (f32 *)&work.endPosition, 1);
-  FUN_002a3110((void *)&gBtl->camera, duration);
+  FUN_002a3110(&gBtl->camera, duration);
 }
 
 // FUN_002e8f40
@@ -3190,7 +3188,7 @@ void func_002e8f40(BtlCamera* camera)
   duration = (float)key->duration / 30.0f;
   btlMainCurveSetPoses((void *)&gBtl->camera, (f32 *)&work.startPosition,
                (f32 *)&work.endPosition, 1);
-  FUN_002a3110((void *)&gBtl->camera, duration);
+  FUN_002a3110(&gBtl->camera, duration);
 }
 
 // FUN_002e9060
@@ -4738,7 +4736,7 @@ void func_002ec790(void)
     }
     object = func_002b8f90(0);
     btlFormationCopyRecord(object, func_002f87e0(1));
-    parent = btlFormationCreatePacket(object, (BtlUnit*)(value2), (BtlUnit*)(value), 0, 0x200);
+    parent = btlFormationCreatePacket(object, (value2), (value), 0, 0x200);
     btlPacketRegister(parent, 2);
     packet = func_002dd830(value2, 10, 0, 6);
     packet->unk_00 = 5;
@@ -4750,12 +4748,12 @@ void func_002ec790(void)
     packet->parentUID = parent->uid;
     packet->preUpdateDelay = 0x84;
     btlPacketRegister(packet, 1);
-    packet = btlPacketCreateCallbackPacket(func_002ecbe0, (void*)value);
+    packet = btlPacketCreateCallbackPacket(func_002ecbe0, value);
     packet->unk_00 = 5;
     packet->parentUID = parent->uid;
     packet->preUpdateDelay = 0x8c;
     btlPacketRegister(packet, 1);
-    packet = btlUnitCreateAnimPacket((BtlUnit*)(value), 0, 0, 1.0f, 1);
+    packet = btlUnitCreateAnimPacket((value), 0, 0, 1.0f, 1);
     packet->unk_00 = 5;
     packet->parentUID = parent->uid;
     packet->preUpdateDelay = 0x8c;
@@ -8298,7 +8296,7 @@ void func_002f4c00(BtlAction* action)
             unit->flags3 |= 0x80;
             gBtl->bossFlag = 1;
             gBtl->unk_b58 = 0xe1;
-            memset((u8*)&gBtl->voiceTimer, 0, 0x16);
+            memset(&gBtl->voiceTimer, 0, 0x16);
             gBtl->unk_b5e = 1;
         }
         switch (unit->charId)

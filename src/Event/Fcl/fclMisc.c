@@ -11,7 +11,6 @@ s32 FUN_0017d800(void);
 
 
 
-extern FclBankManager* gFclBankManager; // 0x7ce680
 
 
 
@@ -26,7 +25,6 @@ extern FclBankManager* gFclBankManager; // 0x7ce680
 extern void H_Dbprt_FmtLog(const char* fmt, ...);
 
 
-s32 datGetFlag(s32 flagId);
 /* FUSION_GLOBALS */
 
 
@@ -162,10 +160,10 @@ extern s32 func_00119a60(s32);
 
 
 // Retail inlines the early-return pending-slot lookup.
-static inline FclAssistSlot* FclMiscFindPendingSlot(FclAssistNode* node, s32 index)
+static inline FclAssistSlot* FclMiscFindPendingSlot(NmNode* node, s32 index)
 {
     for (; node != NULL; node = node->next) {
-        FclAssistSlot* slot = node->data;
+        FclAssistSlot* slot = node->obj;
         if (slot->index == index) {
             return slot;
         }
@@ -185,15 +183,15 @@ u32 FUN_003c8400(FclAssistManager* work, s32 index)
     }
     slot = &work->slots[index];
     if ((slot->flags & 2) == 0) {
-        if (FclMiscFindPendingSlot(work->pending->head, index) == NULL) {
-            FclAssistNode* node;
+        if (FclMiscFindPendingSlot(work->pending->list.head, index) == NULL) {
+            NmNode* node;
 
             slot->index = index;
-            node = (FclAssistNode*)FUN_003c4910((NmContext*)work->pending, work->pending->count + 1, 0);
+            node = FUN_003c4910(work->pending, work->pending->list.count + 1, 0);
             if (node == NULL) {
                 K_Assert("nmlist.h", 0x50);
             }
-            node->data = slot;
+            node->obj = slot;
             return 1;
         }
     }
@@ -213,14 +211,14 @@ u32 FUN_003c8550(FclAssistManager* work)
   u32 resource;
   FclAssistSlot* slot;
   FclAssistSlot* pending;
-  FclAssistNode* node;
+  NmNode* node;
 
   if (work == 0) {
     K_Assert("fclMisc.c",0x3ad);
   }
-  node = work->pending->head;
+  node = work->pending->list.head;
   if (node != 0) {
-    pending = node->data;
+    pending = node->obj;
     if (pending->sprite == 0) {
       if (pending->index == 0) {
         sprintf(name,DAT_006a3e18 + 0xc8);
@@ -243,7 +241,7 @@ u32 FUN_003c8550(FclAssistManager* work)
       loaded = H_Maestro_00111f30((s16 *)pending->sprite);
       if (loaded != 0) {
         pending->flags = pending->flags | 2;
-        comuDataRemoveAndReleaseNode((NmContext*)work->pending,(NmList*)&work->pending->head,(NmNode*)node);
+        comuDataRemoveAndReleaseNode(work->pending,&work->pending->list,node);
       }
     }
   }
@@ -286,21 +284,21 @@ u32 FUN_003c8770(FclAssistManager* work, s32 index)
 // FUN_003C8810
 u32 fclMiscPruneLists(FclAssistManager* manager)
 {
-  FclAssistNode* item;
+  NmNode* item;
 
-  item = manager->pending->head;
+  item = manager->pending->list.head;
   while (item != NULL) {
-    if (((FclAssistSlot*)item->data)->sprite == 0) {
-      item = (FclAssistNode*)comuDataRemoveAndReleaseNode((NmContext*)manager->pending, (NmList*)&manager->pending->head, (NmNode*)item);
+    if (((FclAssistSlot*)item->obj)->sprite == 0) {
+      item = comuDataRemoveAndReleaseNode(manager->pending, &manager->pending->list, item);
     }
     else {
       item = item->next;
     }
   }
-  item = manager->entries->head;
+  item = manager->entries->list.head;
   while (item != NULL) {
-    if ((((FclMiscRequest*)item->data)->flags & 2) == 0) {
-      item = (FclAssistNode*)comuDataRemoveAndReleaseNode((NmContext*)manager->entries, (NmList*)&manager->entries->head, (NmNode*)item);
+    if ((((FclMiscRequest*)item->obj)->flags & 2) == 0) {
+      item = comuDataRemoveAndReleaseNode(manager->entries, &manager->entries->list, item);
     }
     else {
       item = item->next;
@@ -314,15 +312,15 @@ u32 fclMiscPruneLists(FclAssistManager* manager)
 
 void FUN_003c88d0(void)
 {
-  FclAssistList* list;
+  NmContext* list;
   FclAssistManager* work;
   NmMesWindow* handle;
 
   handle = &gFclMiscHandles[0];
-  list = (FclAssistList*)FUN_003c44d0(0xa0, 0, 0, 0);
-  work = (FclAssistManager*)list->work;
+  list = FUN_003c44d0(0xa0, 0, 0, 0);
+  work = list->work;
   work->entries = list;
-  list = (FclAssistList*)FUN_003c44d0(0xc, 0, 0, 0);
+  list = FUN_003c44d0(0xc, 0, 0, 0);
   work->pending = list;
   work->flags |= 1;
   iGpffffb98c = work;
@@ -337,7 +335,7 @@ void FUN_003c88d0(void)
 u32 FUN_003c89a0(void)
 {
     FclAssistManager* work;
-    FclAssistNode* node;
+    NmNode* node;
     FclMiscRequest* request;
     u32 result;
     s32 i;
@@ -350,14 +348,14 @@ u32 FUN_003c89a0(void)
             if (result != 0) {
                 work->flags &= ~2;
                 fclMiscSetWord14(0);
-                comuDataClearList(work->entries, &work->entries->head);
+                comuDataClearList(work->entries, &work->entries->list);
                 for (i = 0; i < 0xb; i++) {
                     FUN_003c8770(work, i);
                 }
             }
         } else {
-            node = work->entries->head;
-            request = node == 0 ? 0 : (FclMiscRequest*)node->data;
+            node = work->entries->list.head;
+            request = node == 0 ? 0 : node->obj;
             if (request != 0) {
                 work->flags &= ~1;
                 FUN_003c91b0(&request->handle, request->resource);
@@ -368,12 +366,12 @@ u32 FUN_003c89a0(void)
             }
         }
     }
-    node = work->entries->head;
+    node = work->entries->list.head;
     if (node != 0) {
-        request = (FclMiscRequest*)node->data;
+        request = node->obj;
         if ((request->flags & 2U) != 0 && FUN_003c8b50(work, request) != 0) {
             work->flags |= 1;
-            comuDataRemoveAndReleaseNode((NmContext*)work->entries, (NmList*)&work->entries->head, (NmNode*)node);
+            comuDataRemoveAndReleaseNode(work->entries, &work->entries->list, node);
         }
     }
     FUN_003c8550(work);
@@ -427,7 +425,7 @@ u32 FUN_003c8b50(FclAssistManager* work, FclMiscRequest* request)
 // FUN_003C8D80
 s32 fclMiscPendingIsEmpty(void)
 {
-    return ((FclAssistManager *)iGpffffb98c)->pending->head == 0;
+    return iGpffffb98c->pending->list.head == 0;
 }
 // FUN_003C8DA0
 void fclMiscOrStateFlags(u32 flags)
@@ -451,14 +449,14 @@ u32 FUN_003c8de0(s32 slotIndex, s32 argA, s32 argB, u16 mode)
 {
   FclAssistManager* work;
   FclMiscRequest* request;
-  FclAssistNode* node;
+  NmNode* node;
   u32 resource;
 
   work = iGpffffb98c;
   K_ASSERT(work->source != 0, 0x4ae);
   resource = work->source;
-  node = (FclAssistNode*)FUN_003c4910((NmContext *)work->entries, work->entries->count + 1, 0x30);
-  request = (FclMiscRequest*)node->data;
+  node = FUN_003c4910(work->entries, work->entries->list.count + 1, 0x30);
+  request = node->obj;
   request->node = node;
   request->slotIndex = slotIndex;
   request->argA = argA;
@@ -476,18 +474,18 @@ u16 fclMiscGetRecordCount(void)
 
 {
 
-  return iGpffffb98c->entries->count;
+  return iGpffffb98c->entries->list.count;
 
 }
 // FUN_003C8EC0
 u32 fclMiscHasEntry(s32 slotIndex, s32 argA)
 {
-  FclAssistNode* node;
+  NmNode* node;
 
-  node = iGpffffb98c->entries->head;
+  node = iGpffffb98c->entries->list.head;
   while (node != NULL) {
-    if (((FclMiscRequest*)node->data)->slotIndex == slotIndex &&
-        ((FclMiscRequest*)node->data)->argA == argA) {
+    if (((FclMiscRequest*)node->obj)->slotIndex == slotIndex &&
+        ((FclMiscRequest*)node->obj)->argA == argA) {
       return 1;
     }
     node = node->next;
@@ -535,8 +533,8 @@ void fclMiscCloseActiveHandle(void)
 {
   FclMiscRequest* request;
 
-  if (iGpffffb98c->entries->head != NULL) {
-    request = (FclMiscRequest*)iGpffffb98c->entries->head->data;
+  if (iGpffffb98c->entries->list.head != NULL) {
+    request = iGpffffb98c->entries->list.head->obj;
     if ((request->flags & 2) != 0) {
       fclMiscCloseHandle(&request->handle);
       request->flags |= 4;
@@ -1972,8 +1970,8 @@ void fclCombine003cf080(KwlnTask* task)
 // FUN_003cf120
 FclBankTable* fclCombine003cf120(void)
 {
-    gFclBankManager = (FclBankManager*)FUN_003c44d0(0x40, 0, 0, 0);
-    return gFclBankManager->table;
+    gFclBankManager = FUN_003c44d0(0x40, 0, 0, 0);
+    return fclBankTable(gFclBankManager);
 }
 
 /* measured: 003cf160 nd 26 -> 0 with peephole off */
@@ -2017,7 +2015,7 @@ s32 fclCombine003cf240(s32 id, s32 mask)
     H_Dbprt_FmtLog("%d:%d:%d:%d\n", id, hi, mid, lo);
     index = fclCombine003cf8f0(id);
     if (index != -1) {
-        table = gFclBankManager->table;
+        table = fclBankTable(gFclBankManager);
         flagMask = mask & 0xff00;
         table->slots[index].flags |= flagMask;
         printf(gFclBankAssertFormat, "fclBankManager.c", 0x83);
@@ -2036,7 +2034,7 @@ s32 fclCombine003cf3a0(s32 wantAlt)
     s32 i;
     s16 flags;
 
-    slot = gFclBankManager->table->slots;
+    slot = fclBankTable(gFclBankManager)->slots;
     i = 0;
     while (i < 3) {
         flags = slot->flags;
@@ -2059,11 +2057,11 @@ void fclCombine003cf440(void)
 {
     s16 flags;
     s32 i;
-    FclBankNode* next;
-    FclBankNode* node;
+    NmNode* next;
+    NmNode* node;
     FclBankSlot* slot;
 
-    slot = gFclBankManager->table->slots;
+    slot = fclBankTable(gFclBankManager)->slots;
     for (i = 0; i < 3; i++) {
         flags = slot->flags;
         if ((flags & 1) != 0) {
@@ -2076,10 +2074,10 @@ void fclCombine003cf440(void)
         }
         slot++;
     }
-    node = gFclBankManager->nodes;
+    node = gFclBankManager->list.head;
     while (node != 0) {
         next = node->next;
-        comuDataRemoveAndReleaseNode((NmContext*)gFclBankManager, (NmList*)&gFclBankManager->nodes, (NmNode*)node);
+        comuDataRemoveAndReleaseNode(gFclBankManager, &gFclBankManager->list, node);
         node = next;
     }
 }
@@ -2091,7 +2089,7 @@ void fclCombine003cf520(void)
     FclBankSlot* slot;
     s16 flags;
 
-    slot = gFclBankManager->table->slots;
+    slot = fclBankTable(gFclBankManager)->slots;
     for (i = 0; i < 3; i++) {
         flags = slot->flags;
         if ((flags & 1) != 0) {
@@ -2113,7 +2111,7 @@ void fclCombine003cf5d0(void)
     FclBankSlot* slot;
     s16 flags;
 
-    slot = gFclBankManager->table->slots;
+    slot = fclBankTable(gFclBankManager)->slots;
     for (i = 0; i < 3; i++) {
         flags = slot->flags;
         if ((flags & 1) != 0 && (flags & 8) == 0) {
@@ -2130,8 +2128,8 @@ s32 fclCombine003cf630(void)
     FclBankSlot* slot;
     s16 flags;
 
-    slot = gFclBankManager->table->slots;
-    if (gFclBankManager->nodes != 0) {
+    slot = fclBankTable(gFclBankManager)->slots;
+    if (gFclBankManager->list.head != 0) {
         return 1;
     }
     for (i = 0; i < 3; i++) {
@@ -2174,9 +2172,9 @@ static inline s16 fclBankFindEvictableSlot(FclBankTable *table)
 #pragma push
 #pragma opt_propagation off
 // FUN_003CF6C0
-s16 FUN_003cf6c0(FclBankNode *node)
+s16 FUN_003cf6c0(NmNode *node)
 {
-    FclBankTable *table = gFclBankManager->table;
+    FclBankTable *table = fclBankTable(gFclBankManager);
     FclBankSlot *slot;
     FclBankSlot *request;
     s16 index;
@@ -2191,8 +2189,8 @@ s16 FUN_003cf6c0(FclBankNode *node)
     if (index == -1) {
         return -1;
     }
-    table = gFclBankManager->table;
-    request = node->item;
+    table = fclBankTable(gFclBankManager);
+    request = node->obj;
     slot = &table->slots[index];
     slot->info = request->info;
     slot->flags = request->flags;
@@ -2209,7 +2207,7 @@ s16 FUN_003cf6c0(FclBankNode *node)
     func_00106f30(slot->id, 0);
     slot->flags |= 1;
     slot->flags |= 2;
-    comuDataRemoveAndReleaseNode((NmContext *)gFclBankManager, (NmList *)&gFclBankManager->nodes, (NmNode *)node);
+    comuDataRemoveAndReleaseNode(gFclBankManager, &gFclBankManager->list, node);
     return index;
 }
 #pragma opt_propagation reset
@@ -2232,12 +2230,12 @@ static inline s16 fclBankFindSlot(FclBankTable* table, s32 id)
 // FUN_003cf8f0
 s16 fclCombine003cf8f0(s32 id)
 {
-    return fclBankFindSlot(gFclBankManager->table, id);
+    return fclBankFindSlot(fclBankTable(gFclBankManager), id);
 }
 // FUN_003CF960
-FclBankNode* FUN_003cf960(s32 id, s32 mask)
+NmNode* FUN_003cf960(s32 id, s32 mask)
 {
-    FclBankTable* table = gFclBankManager->table;
+    FclBankTable* table = fclBankTable(gFclBankManager);
     s16 index = fclBankFindSlot(table, id);
 
     if (index != -1) {
@@ -2250,8 +2248,8 @@ FclBankNode* FUN_003cf960(s32 id, s32 mask)
         H_Dbprt_FmtLog("fclBankManagerRequest:Bank Hit[%d]!!!\n", index);
         return NULL;
     } else {
-        FclBankNode* node = (FclBankNode*)FUN_003c4910((NmContext*)gFclBankManager, 0, sizeof(FclBankSlot));
-        FclBankSlot* slot = node->item;
+        NmNode* node = FUN_003c4910(gFclBankManager, 0, sizeof(FclBankSlot));
+        FclBankSlot* slot = node->obj;
         s16 incoming = mask;
         slot->info = id;
         slot->flags = (incoming & 0xff00) | 3;
@@ -2267,7 +2265,7 @@ s32 fclCombine003cfac0(FclBankSlot* target)
     s16 flags;
 
     result = 1;
-    slot = gFclBankManager->table->slots;
+    slot = fclBankTable(gFclBankManager)->slots;
     for (i = 0; i < 3; i++) {
         if (slot != target) {
             flags = slot->flags;
@@ -2285,7 +2283,7 @@ s32 fclCombine003cfac0(FclBankSlot* target)
 // FUN_003CFB50
 void FUN_003cfb50(void)
 {
-    FclBankSlot *slot = gFclBankManager->table->slots;
+    FclBankSlot *slot = fclBankTable(gFclBankManager)->slots;
     s32 i;
 
     for (i = 0; i < 3; i++) {
@@ -2384,14 +2382,12 @@ void FUN_003c6f50(NmContext* ctx);
 
 u32 LAB_003c5170[];
 
-s32 datGetFlag(s32 param_1);
-s32 FUN_003c5180(s32 param_1, s32 param_2);
 u32 FUN_003c5490(NmContext* ctx);
 
 void FUN_003c77a0(void);
 NmNode* FUN_003c5240(NmContext* ctx, u32 id, const NmNodeDesc* desc, u16 argA, u16 argB);
 void** FUN_003c5480(NmNode* node);
-u32 FUN_003c6c50(NmContext* ctx);
+NmNode* FUN_003c6c50(NmContext* ctx);
 NmNode* FUN_003c4e60(NmContext* ctx, NmList* list);
 u32 FUN_003c4de0(NmContext* ctx, NmList* list, NmNode* cursor);
 void FUN_003c6f50(NmContext* ctx);

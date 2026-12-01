@@ -1122,7 +1122,7 @@ void* K_SPipe_UpdateRenderTexForShadowTask(KwlnTask* renderTexTask)
                 func_00318b90(shadow->model);
                 func_00317a20(shadow->model);
                 shadow->model->flags &= ~0x40;
-                RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);
+                RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
                 *mdlGetMatrix(shadow->model) = savedMatrix;
                 shadow->model->flags &= ~FLDSHADOW_MODEL_FLAGS_SHADOWPASS;
                 func_003176c0(shadow->model);

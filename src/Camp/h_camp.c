@@ -65,6 +65,7 @@ extern int sprintf(char* buffer, const char* format, ...);
 #include "Kernel/Kwln/kwlnTask.h"
 #include "Kernel/Kwln/kwln.h"
 #include "Main/g_data.h"
+#include "Main/datSkill.h"
 /* Skill functions of g_data_2.c (Main/datSkill.h has the definitions' forms, which this unit does not include: a skill id is a u16 parameter).
  * FUN_0017b860 / FUN_0017bc20 take the u16 id of their definitions. _h_camp_comu.c's FUN_0013BE50 passes `card->skillId`, a u32 word of the skill card
  * (DatCalcSkillCard, 0x08): the narrowing to the u16 parameter is a conversion node, so retail loads it ahead of the constant arguments
@@ -74,8 +75,6 @@ s16 FUN_0017b480(u16 skillId);
 s32 dat0017b4e0(u16 skillId);
 s32 FUN_0017b660(s16 player, u16 id);
 s32 FUN_0017b860(s16 player, s16 sourcePlayer, u16 skillId, u32 extra);
-s32 FUN_0017bb40(u16 id);
-s32 FUN_0017bbb0(u16 id);
 s32 FUN_0017bc20(s16 player, s16 sourcePlayer, u16 skillId, u32 extra);
 #include "Main/Battle/Data/datUnit.h"
 #include "Main/Battle/Data/datPersona.h"

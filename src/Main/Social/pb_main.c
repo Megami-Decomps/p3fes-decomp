@@ -261,7 +261,6 @@ void func_001fccc0(u8* src, u8* dst, u32 skillId)
     currentSkill = func_001706c0(srcEvent->pcId, (s16)i);
     func_00170710(srcEvent->pcId, i, currentSkill - 1);
 }
-extern s32 FUN_0017c070(u16 skillId);
 
 /* Uses a skill on the persona's own unit and pays its cost out of HP or SP (the type from FUN_0017b500). */
 static inline void pbUseHealSkill(u8* persona, u16 skillId)

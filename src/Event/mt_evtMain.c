@@ -2354,7 +2354,7 @@ EvtChildNode* FUN_00364b10(u32 frame, EvtNode* node)
                              best->payload.h00364b10.blinkOn, best->payload.h00364b10.blinkOff);
             }
             if (curve.segmentCount > 0) {
-                MT_Scene_BeginResPathAnimById(node->flags, (ResrcPathBlock*)&curve,
+                MT_Scene_BeginResPathAnimById(node->flags, &curve,
                                               speed, loop);
                 node->word64 = updateNode;
                 FUN_005225a8("bezier path move\n");
@@ -4404,7 +4404,7 @@ s32 FUN_00368d70(s32 task, s16 arg, EvtEventWork* work)
     FUN_00386e40(work,gEvtMinorNo);
     majorNo = FUN_00386e10(work);
     minorNo = FUN_00386e30(work);
-    FUN_00523ac8((int)work->eventName,(int)"E%3d_%03d",majorNo,minorNo);
+    FUN_00523ac8(work->eventName,"E%3d_%03d",majorNo,minorNo);
     state = work->cursor104;
     if (state == 0) {
       FUN_0038e860(1,work);
@@ -6530,7 +6530,7 @@ void* FUN_0036d500(KwlnTask* task)
             work->flags = work->flags & 0xfffffeff;
             FUN_0038a0c0(work, FUN_0038a0b0(work));
             gEvtWindowIdleFrames = 0;
-            return (void*)FUN_0036e690;
+            return FUN_0036e690;
         }
         gEvtWindowIdleFrames = wait + 1;
     }
@@ -6569,7 +6569,7 @@ void* FUN_0036d5f0(KwlnTask* task)
     FUN_00395910(menu);
     if (menu->flags & 0x100) {
         menu->slots.windowTask = K_VPad_CreateFieldEditorTask(menu->slots.parentWindow);
-        return (void*)FUN_0036d500;
+        return FUN_0036d500;
     }
     menu->nodeNameRow = 3;
     i = 1;
@@ -6666,7 +6666,7 @@ void* FUN_0036d5f0(KwlnTask* task)
         FUN_0038a730(menu);
         menu->prevFrame = -1;
         printf("restore objcamera\n");
-        return (void*)FUN_0036e690;
+        return FUN_0036e690;
     }
     return NULL;
 }
@@ -7043,16 +7043,16 @@ void* FUN_0036e690(KwlnTask* task)
     next = NULL;
     FUN_00385b20(work);
     if (work->flags & 0x40000) {
-        return (void*)FUN_0036e260;
+        return FUN_0036e260;
     }
     if (work->flags & 0x80) {
-        return (void*)FUN_0036db20;
+        return FUN_0036db20;
     }
     if (work->flags & 0x10000) {
-        return (void*)FUN_0036e2f0;
+        return FUN_0036e2f0;
     }
     if (work->flags & 0x20000) {
-        return (void*)FUN_0036e140;
+        return FUN_0036e140;
     }
     FUN_00362ff0(work);
     if (work->frame != work->prevFrame) {
@@ -7209,7 +7209,7 @@ void* FUN_0036ed30(KwlnTask* task)
     K_View_SetFov(camera, 35.0f);
     FUN_001a0420(1);
     FUN_0038a0c0(work, 0);
-    return (void*)FUN_0036e690;
+    return FUN_0036e690;
 }
 
 
@@ -7220,10 +7220,10 @@ void* FUN_0036edd0(KwlnTask* task)
 
     work = dds3GetProcessWorkData(task);
     if ((work->flags & 0x80) != 0) {
-        return (void*)FUN_0036db20;
+        return FUN_0036db20;
     }
     FUN_005225a8("(polygon movie start!! zikki load&datset complete)\n");
-    return (void*)FUN_0036ed30;
+    return FUN_0036ed30;
 }
 
 
@@ -7256,7 +7256,7 @@ void* FUN_0036ee30(KwlnTask* task)
     work->flags = work->flags | 8;
     startMajor = FUN_00386e10(work);
     FUN_00393e30(work, startMajor, FUN_00386e30(work), evtCutinGetSequenceIndex(work), 0, FUN_0036edd0);
-    return (void*)FUN_0036edd0;
+    return FUN_0036edd0;
 }
 
 

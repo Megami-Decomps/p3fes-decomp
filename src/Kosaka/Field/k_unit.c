@@ -731,11 +731,6 @@ s32 func_001ce960(void)
 }
 #pragma pop
 #pragma opt_loop_invariants off
-// Measured opt_propagation off: nd535 -> 529, object 744/784; opt_dead_assignments off: nd535 -> 529, object 744/784; stacked opt_propagation off + opt_dead_assignments off: nd535 -> 529, object 744/784; retained (under window).
-#pragma opt_propagation off
-#pragma opt_dead_assignments off
-/* measured: func_001cf940 opt_pulloutconstants off takes nd 18 -> 13 (the grid constants load after their operands). */
-#pragma opt_pulloutconstants off
 // FUN_001CF940 NONMATCHING
 FldUnit* func_001cf940(u32 encounter, FldUnitData* spawn)
 {
@@ -751,7 +746,11 @@ FldUnit* func_001cf940(u32 encounter, FldUnitData* spawn)
     u32 total;
     u32 count;
 
-    // Residual: nd 10. Retail reloads unit->genusBase inside the final level-sum loop; ours keeps it in a register from the count read.
+    // Residual: 11 edits, all in the final level-sum loop: retail reloads unit->genusBase in each iteration and keeps only the count
+    // (lhu) from the read before the loop; ours keeps genusBase in a register from the count read (IRO_CommonSubs). No pragma: the
+    // former opt_propagation off / opt_dead_assignments off / opt_pulloutconstants off give the same 11 (64 knob subsets with
+    // opt_common_subs off, opt_loop_invariants on, opt_lifetimes on: best 10, opt_loop_invariants on); a `for` with the count in the
+    // test 19, `while` 11, `total = total + ...` 11.
     unit = NULL;
     i = 0;
     units = gFldUnitsEc;
@@ -829,9 +828,6 @@ FldUnit* func_001cf940(u32 encounter, FldUnitData* spawn)
     gFldUnitsEcCount++;
     return unit;
 }
-#pragma opt_pulloutconstants reset
-#pragma opt_dead_assignments reset
-#pragma opt_propagation reset
 
 // FUN_001cfc50
 FldUnit* K_FldUnit_CreateReaper(u32 unused, const RwV3d* spawnPos)

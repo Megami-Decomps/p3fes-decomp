@@ -144,7 +144,7 @@ static inline void fldrc_apply_field_config(void* file)
     gFldFogBaseAlpha = 0;
     kwlnSetClearColor(config->field08[4], config->field08[5], config->field08[6], 0);
     func_001985e0(config->field08[4], config->field08[5], config->field08[6], 0);
-    RwCameraSetFarClipPlane((RwCamera*)kwlnGetMainCamera(), config->nearPlane);
+    RwCameraSetFarClipPlane(kwlnGetMainCamera(), config->nearPlane);
     f = config->fogPlane;
     ((RwCamera*)kwlnGetMainCamera())->fogPlane = f;
     kwlnGetMainCamera();
@@ -154,11 +154,11 @@ static inline void fldrc_apply_field_config(void* file)
         f = config->farPlane;
         if (!(f <= 1.0f))
         {
-            RwCameraSetNearClipPlane((RwCamera*)kwlnGetMainCamera(), f);
+            RwCameraSetNearClipPlane(kwlnGetMainCamera(), f);
         }
         if (config->farPlane == 50.0f)
         {
-            RwCameraSetNearClipPlane((RwCamera*)kwlnGetMainCamera(), 100.0f);
+            RwCameraSetNearClipPlane(kwlnGetMainCamera(), 100.0f);
         }
         if (config->tintFlag == 0xFF)
         {
@@ -214,13 +214,13 @@ static inline void fldrc_apply_field_config(void* file)
         while (modelList != NULL)
         {
             RpClump* clump = mdlGetClump(modelList->mdl);
-            RpClumpForAllAtomics(clump, FUN_001b6060, (u32*)&config->modelColor);
+            RpClumpForAllAtomics(clump, FUN_001b6060, &config->modelColor);
             modelList = (ResrcModelChar*)modelList->base.next;
         }
         while (npcList != NULL)
         {
             RpClump* clump = mdlGetClump(npcList->mdl);
-            RpClumpForAllAtomics(clump, FUN_001b6060, (u32*)&config->modelColor);
+            RpClumpForAllAtomics(clump, FUN_001b6060, &config->modelColor);
             npcList = (ResrcModelNpc*)npcList->base.next;
         }
     }
@@ -1957,7 +1957,7 @@ void FUN_001b5200(FldrcRes* resource, f32 angle)
     {
         if ((resource->models[i].type == 0) || (resource->models[i].type == 2))
         {
-            mdlRotate((Model*)resource->models[i].mdl, &axis, angle, rwCOMBINEPOSTCONCAT);
+            mdlRotate(resource->models[i].mdl, &axis, angle, rwCOMBINEPOSTCONCAT);
         }
         else if (resource->models[i].type == 1)
         {
@@ -2165,14 +2165,14 @@ void FUN_001b5a30(u8* color)
     u32 value;
     u32 packed;
 
-    if (FUN_001a64f0((u32)color, "per3modelMatColor") == 0)
+    if (FUN_001a64f0(color, "per3modelMatColor") == 0)
     {
         packed = (u32)color[7] << 24 |
                  (u32)color[4] << 16 |
                  (u32)color[5] << 8 |
                  (u32)color[6];
-        value = FUN_0048ee70((u32)color, "per3modelMatColor", 1, 1);
-        value = FUN_0048eed0((u32)color, value);
+        value = FUN_0048ee70(color, "per3modelMatColor", 1, 1);
+        value = FUN_0048eed0(color, value);
         FUN_0048efa0(value, 0, packed);
     }
 }
@@ -2249,13 +2249,13 @@ void *FUN_001b5df0(void *object, void *data)
 // FUN_001b5e30
 void FUN_001b5e30(RpClump* clump, const void* scale)
 {
-    RpClumpForAllAtomics(clump, (void (*)())FUN_001b5df0, (u32)scale);
+    RpClumpForAllAtomics(clump, (void (*)())FUN_001b5df0, scale);
 }
 
 // FUN_001b5e60
 void FUN_001b5e60(u32 color, const void* scale)
 {
-    FUN_0049a7c0(color, (void (*)())FUN_001b5b50, (u32)scale);
+    FUN_0049a7c0(color, (void (*)())FUN_001b5b50, scale);
 }
 
 // FUN_001b5e90
@@ -2266,17 +2266,17 @@ void* FUN_001b5e90(FldrcLightParam* value, const f32* scale)
     RwV3d* base;
     RwV3d out;
 
-    if (FUN_001a64f0((u32)value, "per3modelMatProp") == 0)
+    if (FUN_001a64f0(value, "per3modelMatProp") == 0)
     {
         base = &value->color;
         created = FUN_0048eed0(
-            (u32)value,
-            FUN_0048ee70((u32)value, "per3modelMatProp", 2, 3));
+            value,
+            FUN_0048ee70(value, "per3modelMatProp", 2, 3));
         FUN_0048efc0(created, 0, base->x);
         FUN_0048efc0(created, 1, base->y);
         FUN_0048efc0(created, 2, base->z);
     }
-    target = func_001a6350((u32)value, "per3modelMatProp");
+    target = func_001a6350(value, "per3modelMatProp");
     if (target != 0)
     {
         out.x = FUN_0048ef60(target, 0);
@@ -2304,13 +2304,13 @@ void *FUN_001b6060(void *object, void *data)
 // FUN_001b60a0
 void FUN_001b60a0(RpClump* clump, const void* scale)
 {
-    RpClumpForAllAtomics(clump, (void (*)())FUN_001b6060, (u32)scale);
+    RpClumpForAllAtomics(clump, (void (*)())FUN_001b6060, scale);
 }
 
 // FUN_001b60d0
 void FUN_001b60d0(u32 value, const void* scale)
 {
-    FUN_0049a7c0(value, (void (*)())FUN_001b5e90, (u32)scale);
+    FUN_0049a7c0(value, (void (*)())FUN_001b5e90, scale);
 }
 // FUN_001b6100
 HCdvd* FUN_001b6100(s32 id)

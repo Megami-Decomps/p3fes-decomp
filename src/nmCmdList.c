@@ -36,28 +36,28 @@ extern u8 DAT_0095be9d[];
 /* Region call-cast macros */
 
 // FUN_003C5E20
-void FUN_003c5e20(NmContext* ctx, NmCallback callback)
+void FUN_003c5e20(NmContext* ctx, NmDrawCallback callback)
 {
     if (callback == NULL) {
         K_Assert("nmCmdList.c", 0x144);
     }
-    ctx->mgr->drawCallback = callback;
+    nmContextManager(ctx)->drawCallback = callback;
 }
 // FUN_003C5E80
-void FUN_003c5e80(NmContext* ctx, NmCallback callback)
+void FUN_003c5e80(NmContext* ctx, NmUpdateCallback callback)
 {
     if (callback == NULL) {
         K_Assert("nmCmdList.c", 0x153);
     }
-    ctx->mgr->updateCallback = callback;
+    nmContextManager(ctx)->updateCallback = callback;
 }
 // FUN_003C5EE0
-void FUN_003c5ee0(NmContext* ctx, NmCallback callback)
+void FUN_003c5ee0(NmContext* ctx, NmItemCallback callback)
 {
     if (callback == NULL) {
         K_Assert("nmCmdList.c", 0x172);
     }
-    ctx->mgr->itemCallback = callback;
+    nmContextManager(ctx)->itemCallback = callback;
 }
 // FUN_003C5F40
 void FUN_003c5f40(NmContext* ctx, NmCallback callback)
@@ -65,7 +65,7 @@ void FUN_003c5f40(NmContext* ctx, NmCallback callback)
     if (callback == NULL) {
         K_Assert("nmCmdList.c", 0x181);
     }
-    ctx->mgr->exitCallback = callback;
+    nmContextManager(ctx)->exitCallback = callback;
 }
 /* Removes NODE from the command list, renumbers the nodes behind it and keeps the manager's top node within the visible window.
  * Returns the node that followed NODE: retail leaves comuDataRemoveAndReleaseNode's result in $v0 from the call to the `jr` (no later write), stores
@@ -81,7 +81,7 @@ NmNode* FUN_003c5fa0(NmContext* ctx, NmNode* node)
     NmManager* mgr;
     NmNode* walker;
 
-    mgr = ctx->mgr;
+    mgr = ctx->work;
     moved = 1;
     if (ctx->list.tail == node) {
         moved = 0;
@@ -93,7 +93,7 @@ NmNode* FUN_003c5fa0(NmContext* ctx, NmNode* node)
             mgr->topNode = next;
         }
         for (; cursor != NULL; cursor = cursor->next) {
-            cursor->obj->key[2] = cursor->obj->key[2] - 1;
+            nmNodeObject(cursor)->key[2] = nmNodeObject(cursor)->key[2] - 1;
         }
     }
     top = mgr->topNode;
@@ -115,13 +115,15 @@ NmNode* FUN_003c5fa0(NmContext* ctx, NmNode* node)
     return next;
 }
 // FUN_003C60C0
-u32 FUN_003c60c0(NmContext* ctx, NmNode* node)
+u32 FUN_003c60c0(void* context, void* nodeArg)
 {
+    NmContext* ctx = context;
+    NmNode* node = nodeArg;
     NmManager* mgr;
     NmObject* obj;
     u32 seq;
 
-    mgr = ctx->mgr;
+    mgr = ctx->work;
     obj = node->obj;
     seq = mgr->nodeSeq + 1;
     mgr->nodeSeq = seq;
@@ -129,16 +131,19 @@ u32 FUN_003c60c0(NmContext* ctx, NmNode* node)
     return 0;
 }
 // FUN_003C60F0
-u32 FUN_003c60f0(NmContext* ctx)
+u32 FUN_003c60f0(void* context, void* node)
 {
-    ctx->mgr->exitCallback();
+    NmContext* ctx = context;
+    nmContextManager(ctx)->exitCallback();
     return 0;
 }
 // W419 staged call-argument locals for FUN_003c6120; nd28/object324 was unchanged.
 // W420 reversed mixed-argument static inline helper measured nd29/object324/window336; commutative OR helper measured nd32/object324/window336; reverted.
 // FUN_003C6120
-u32 FUN_003c6120(NmContext* ctx, NmNode* node)
+u32 FUN_003c6120(void* context, void* nodeArg)
 {
+    NmContext* ctx = context;
+    NmNode* node = nodeArg;
     NmManager* mgr;
     NmItem* item;
     s32 first;
@@ -148,9 +153,9 @@ u32 FUN_003c6120(NmContext* ctx, NmNode* node)
     s32 y;
     u32 color;
 
-    mgr = ctx->mgr;
-    item = (NmItem*)node->obj;
-    first = mgr->topNode->obj->key[2];
+    mgr = ctx->work;
+    item = node->obj;
+    first = nmNodeObject(mgr->topNode)->key[2];
     index = item->index;
     if (index < first) {
         return 0;
@@ -182,8 +187,9 @@ u32 FUN_003c6270(NmContext* ctx)
     NmManager* mgr;
     u32 result;
     u32 value;
+    NmNode* node;
 
-    mgr = ctx->mgr;
+    mgr = ctx->work;
     FUN_003c63f0(ctx);
     FUN_003c6900(ctx);
     FUN_003c69d0(ctx);
@@ -193,9 +199,9 @@ u32 FUN_003c6270(NmContext* ctx)
         FUN_003c6380(ctx);
     }
     if ((mgr->flags & 0x200) != 0) {
-        value = FUN_003c6c50(ctx);
-        if (value != 0) {
-            return *(u32*)value;
+        node = FUN_003c6c50(ctx);
+        if (node != NULL) {
+            return node->id;
         }
         value = FUN_003c6c80(ctx);
         if (value != 0) {
@@ -214,7 +220,7 @@ u32 FUN_003c6380(NmContext* ctx)
 {
     NmManager* mgr;
 
-    mgr = ctx->mgr;
+    mgr = ctx->work;
     mgr->drawCallback(mgr->drawX, mgr->drawY, mgr->alpha, ctx);
     if ((mgr->flags & 0x40) != 0) {
         FUN_003c4e70(ctx);
@@ -232,12 +238,12 @@ static inline s32 nmCursorInputHeld(u16 directionMask)
  * the selected node to report a movement event. */
 static inline NmNode* nmAdvanceCursorAndScroll(NmContext* ctx)
 {
-    NmManager* mgr = ctx->mgr;
+    NmManager* mgr = ctx->work;
     NmNode* node = FUN_003c4c80(ctx, &ctx->list);
 
     if (node != NULL) {
-        u32 limit = mgr->itemCount + (s32)mgr->topNode->obj->key[2] - 1;
-        if (node->obj->key[2] >= limit) {
+        u32 limit = mgr->itemCount + (s32)nmNodeObject(mgr->topNode)->key[2] - 1;
+        if (nmNodeObject(node)->key[2] >= limit) {
             if (limit != ctx->list.count) {
                 mgr->topNode = mgr->topNode->next;
             }
@@ -258,7 +264,7 @@ u32 FUN_003c63f0(NmContext* ctx)
     s32 count;
     s32 held;
 
-    mgr = ctx->mgr;
+    mgr = ctx->work;
     mgr->flags &= ~0x10;
     mgr->flags &= ~0x20;
     mgr->flags &= ~0x4000;
@@ -302,7 +308,7 @@ u32 FUN_003c63f0(NmContext* ctx)
                 NmManager* pageMgr;
 
                 node = NULL;
-                pageMgr = ctx->mgr;
+                pageMgr = ctx->work;
                 count = pageMgr->itemCount;
                 for (steps = 0; steps < count; steps++) {
                     NmNode* top = pageMgr->topNode;
@@ -355,7 +361,7 @@ void FUN_003c6900(NmContext* ctx)
 {
     NmManager* mgr;
 
-    mgr = ctx->mgr;
+    mgr = ctx->work;
     if ((mgr->flags & 8) != 0) {
         if ((mgr->flags & 0x100000) != 0) {
             mgr->flags &= ~4;
@@ -391,7 +397,7 @@ void FUN_003c69d0(NmContext* ctx)
 {
     NmManager* mgr;
 
-    mgr = ctx->mgr;
+    mgr = ctx->work;
     switch (mgr->state) {
     case 0:
         break;
@@ -449,15 +455,15 @@ u32 FUN_003c6b70(NmContext* ctx)
     s32 span;
     u32 total;
 
-    mgr = ctx->mgr;
+    mgr = ctx->work;
     scroll = &mgr->scroll;
     if (ctx->list.count == 0) {
         scroll->cursorPos = 0;
         scroll->topPos = 0;
         return 0;
     } else {
-        selected = ctx->list.cursor->obj->key[2] - 1;
-        top = mgr->topNode->obj->key[2] - 1;
+        selected = nmNodeObject(ctx->list.cursor)->key[2] - 1;
+        top = nmNodeObject(mgr->topNode)->key[2] - 1;
         span = ctx->list.count - 1;
         if (span >= 1) {
             scroll->cursorPos = (selected * 0xffff) / span;
@@ -476,32 +482,32 @@ u32 FUN_003c6b70(NmContext* ctx)
     return 0;
 }
 // FUN_003C6C50
-u32 FUN_003c6c50(NmContext* ctx)
+NmNode* FUN_003c6c50(NmContext* ctx)
 {
-    if ((ctx->mgr->flags & 0x10) != 0) {
-        return (u32)ctx->list.cursor;
+    if ((nmContextManager(ctx)->flags & 0x10) != 0) {
+        return ctx->list.cursor;
     }
-    return 0;
+    return NULL;
 }
 // FUN_003C6C80
 u32 FUN_003c6c80(NmContext* ctx)
 {
-    return ctx->mgr->flags & 0x20;
+    return nmContextManager(ctx)->flags & 0x20;
 }
 // FUN_003C6CA0
 u32 FUN_003c6ca0(NmContext* ctx)
 {
-    return ctx->mgr->flags & 0x8000;
+    return nmContextManager(ctx)->flags & 0x8000;
 }
 // FUN_003C6CC0
 u32 FUN_003c6cc0(NmContext* ctx)
 {
-    return ctx->mgr->flags & 0x10000;
+    return nmContextManager(ctx)->flags & 0x10000;
 }
 // FUN_003C6CE0
 u32 FUN_003c6ce0(NmContext* ctx)
 {
-    if ((ctx->mgr->flags & 0x2000) != 0) {
+    if ((nmContextManager(ctx)->flags & 0x2000) != 0) {
         return (u32)ctx->list.cursor;
     }
     return 0;
@@ -509,7 +515,7 @@ u32 FUN_003c6ce0(NmContext* ctx)
 // FUN_003C6D10
 u32 FUN_003c6d10(NmContext* ctx)
 {
-    if ((ctx->mgr->flags & 0x4000) != 0) {
+    if ((nmContextManager(ctx)->flags & 0x4000) != 0) {
         return (u32)ctx->list.cursor;
     }
     return 0;
@@ -519,14 +525,14 @@ void FUN_003c6d40(NmContext* ctx, s32 x, s32 y)
 {
     NmManager* mgr;
 
-    mgr = ctx->mgr;
+    mgr = ctx->work;
     mgr->drawX = x;
     mgr->drawY = y;
 }
 // FUN_003C6D60
 u32 FUN_003c6d60(NmContext* ctx, u32 flags)
 {
-    ctx->mgr->flags |= flags;
+    nmContextManager(ctx)->flags |= flags;
     return 0;
 }
 // FUN_003C6D80
@@ -536,7 +542,7 @@ u32 FUN_003c6d80(NmContext* ctx)
     u32 result;
 
     result = 0;
-    flags = ctx->mgr->flags;
+    flags = nmContextManager(ctx)->flags;
     if ((flags & 0x400) != 0) {
         result |= 0x80000000;
     }
@@ -562,21 +568,21 @@ u32 FUN_003c6e10(NmContext* ctx)
 // FUN_003C6EA0
 void FUN_003c6ea0(NmContext* ctx)
 {
-    ctx->mgr->flags |= 0x400;
+    nmContextManager(ctx)->flags |= 0x400;
 }
 // FUN_003C6EC0
 void FUN_003c6ec0(NmContext* ctx)
 {
-    ctx->mgr->flags &= ~0x400;
+    nmContextManager(ctx)->flags &= ~0x400;
 }
 // FUN_003C6EE0
 void FUN_003c6ee0(NmContext* ctx)
 {
     u32 flags;
 
-    flags = ctx->mgr->flags;
+    flags = nmContextManager(ctx)->flags;
     if ((flags & 2) == 0) {
-        ctx->mgr->flags = flags | 0x100000;
+        nmContextManager(ctx)->flags = flags | 0x100000;
     }
 }
 // FUN_003C6F10
@@ -584,9 +590,9 @@ void FUN_003c6f10(NmContext* ctx)
 {
     u32 flags;
 
-    flags = ctx->mgr->flags;
+    flags = nmContextManager(ctx)->flags;
     if (((flags & 2) != 0) && ((flags & 0x100) == 0)) {
-        ctx->mgr->flags = flags | 0x200000;
+        nmContextManager(ctx)->flags = flags | 0x200000;
     }
 }
 // FUN_003C6F50
@@ -594,7 +600,7 @@ void FUN_003c6f50(NmContext* ctx)
 {
     NmManager* mgr;
 
-    mgr = ctx->mgr;
+    mgr = ctx->work;
     mgr->flags = mgr->flags | 0x400000;
     mgr->flags |= 0x200000;
 }
@@ -605,7 +611,7 @@ u32 FUN_003c6f80(NmContext* ctx)
     u32 visible;
 
     count = ctx->list.count;
-    visible = ctx->mgr->itemCount;
+    visible = nmContextManager(ctx)->itemCount;
     if ((s32)visible < (s32)count) {
         return visible;
     }
@@ -625,7 +631,7 @@ s32 FUN_003c6fb0(NmContext* ctx)
     s32 index;
 
     index = 0;
-    mgr = ctx->mgr;
+    mgr = ctx->work;
     node = ctx->list.cursor;
     top = mgr->topNode;
     if (top == NULL) {
@@ -649,11 +655,11 @@ void FUN_003c7000(NmContext* ctx, NmCompareFunc compare, s32 reserved)
     index = 1;
     node = ctx->list.head;
     while (node != NULL) {
-        node->obj->key[2] = index;
+        nmNodeObject(node)->key[2] = index;
         node = node->next;
         index++;
     }
-    ctx->mgr->topNode = ctx->list.head;
+    nmContextManager(ctx)->topNode = ctx->list.head;
     FUN_003c6b70(ctx);
 }
 /* measured: FUN_003c7070 nd 132 -> 0 with scoped CSE disabled; keep the

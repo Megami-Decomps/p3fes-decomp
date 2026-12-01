@@ -33,7 +33,6 @@ src/Graphics/Model/mdlEffect.c FUN_00198590 kwlnGetMainCamera the real prototype
 src/Graphics/Model/mdlEffect.c FUN_00521408 memset the real prototype of memset rejects the unit's call sites (10210: memset(instance,0,0x38); | illegal implicit conversion from 'unsigned int' to 'v...)
 src/Kosaka/Field/k_enemy.c func_001016b0 H_Cdvd_IsFileLoaded the real prototype of H_Cdvd_IsFileLoaded rejects the unit's call sites (337: if (H_Cdvd_IsFileLoaded() == 0) | function call 'H_Cdvd_IsFileLoaded()' does not m...)
 src/Kosaka/k_vpad.c func_004c3880 RwMatrixDestroy the real prototype of RwMatrixDestroy rejects the unit's call sites (3457: RwMatrixDestroy(work->next); | illegal implicit conversion from 'struct RuntimeLi...)
-src/Main/Battle/Data/datCalc.c FUN_0016c920 datGetPhysicalCondition dropping the unit's own declaration of datGetPhysicalCondition changes the status of a MATCH function (003005a0 MATCH->MISMATCH)
 src/Main/Social/gc_model.c func_004f1ed0 RwIm3DTransform the real prototype of RwIm3DTransform rejects the unit's call sites (308: RwIm3DTransform(model->u.m01.b0, 4, matrix, 3); | illegal implicit conversion from...)
 src/cri/cri_adx.c FUN_00521250 memcpy the real prototype of memcpy rejects the unit's call sites (16839: memcpy(uStack_50,uStack_60); | illegal implicit conversion from 'unsigned int' t...)
 src/cri/cri_adx.c FUN_00521408 memset the real prototype of memset rejects the unit's call sites (6896: memset(0x7833a8,0,0x300); | illegal implicit conversion from 'int' to 'void *')

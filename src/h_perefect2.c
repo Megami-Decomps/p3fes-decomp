@@ -376,13 +376,13 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
 
     work = (MaestroPerEffectWork*)task->workData;
     kwlnGetMainCamera();
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)1);
-    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEGOURAUD);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)1);
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)1);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEGOURAUD);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERNEAREST);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
 
     switch (work->state) {
     case 0: {
@@ -1121,7 +1121,7 @@ void* h_perefect2UpdateCampSprSetupFileTask(KwlnTask* task)
         for (i = 0; i < 14; i++)
         {
             if (work->resources[i] != NULL &&
-                H_Maestro_00111f30((s16*)work->resources[i]) == 0)
+                H_Maestro_00111f30(work->resources[i]) == 0)
             {
                 ready = false;
             }

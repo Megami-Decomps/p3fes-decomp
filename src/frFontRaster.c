@@ -419,7 +419,7 @@ void FUN_003b3f90(FrFontRasterEntry* entry, u8* glyphData, int paletteIndex)
     K_Assert("frFontRaster.c",0x1ac);
   }
 
-  FUN_00521250(decoded,(u32)DAT_006a2130 + paletteIndex * 0x40,0x40);
+  FUN_00521250(decoded,DAT_006a2130 + paletteIndex * 0x40,0x40);
 
   func_004cde40(entry->texture);
 

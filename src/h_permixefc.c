@@ -1030,7 +1030,7 @@ void func_0018bc80(void)
         allReady = 1;
         for (i = 0; i < 0x12; i++)
         {
-            ready = H_Maestro_00111f30((s16*)sMixResources[i]);
+            ready = H_Maestro_00111f30(sMixResources[i]);
             if (ready == 0)
             {
                 allReady = 0;
@@ -1917,7 +1917,7 @@ void func_0018e4a0(void)
     do
     {
         func_001120c0();
-    } while (H_Maestro_00111f30((s16*)sMixResource) ? 0 : 1);
+    } while (H_Maestro_00111f30(sMixResource) ? 0 : 1);
     H_Cdvd_Destroy(cdvd);
 }
 

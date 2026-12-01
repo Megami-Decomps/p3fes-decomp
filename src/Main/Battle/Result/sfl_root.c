@@ -696,7 +696,7 @@ void func_001f4750(KwlnTask *task)
             FUN_003c7430(2);
             sdkSndStartStream(1, 15, 6, 11);
         } else {
-            nmMesWindowSetCurrentString(0, (const void*)datPersonaGetRow(card->header.data.card.id));
+            nmMesWindowSetCurrentString(0, datPersonaGetRow(card->header.data.card.id));
             if (func_001f5760(card->header.data.card.id) != 0) {
                 FUN_003c7430(3);
             } else {
@@ -706,7 +706,7 @@ void func_001f4750(KwlnTask *task)
         break;
     case 1:
         func_003c7c20(0, card->header.data.blank.minorId, 0);
-        nmMesWindowSetCurrentString(1, (const void*)sSflSuitNames[card->header.data.blank.majorId]);
+        nmMesWindowSetCurrentString(1, sSflSuitNames[card->header.data.blank.majorId]);
         FUN_003c7430(0);
         break;
     case 2:

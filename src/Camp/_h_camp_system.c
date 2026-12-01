@@ -2858,8 +2858,6 @@ typedef struct CampDrawSprite { u8 bytes[0x30]; } CampDrawSprite;
 typedef char CampDrawRecordSizeCheck[(sizeof(CampDrawRecord) == 0x44) ? 1 : -1];
 typedef char CampDrawWorkSizeCheck[(sizeof(CampSystemDrawWork) == 0x50) ? 1 : -1];
 /* Skill cost / type lookups of g_data_2.c (y_stparts.c declares the same u16 view): FUN_0015C840 passes persona skill ids. */
-extern s32 FUN_0017b500(s16 pcId, u16 skillId);
-extern s32 FUN_0017b5b0(s16 pcId, u16 skillId);
 
 /* Retail globals shared by these translated slices. */
 

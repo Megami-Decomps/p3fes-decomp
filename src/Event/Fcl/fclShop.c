@@ -18,7 +18,7 @@ u32 datGetScenarioMode(void);
 
 
 /* nmCmdList.c, included by this TU only as the prototypes it needs. */
-u32 FUN_003c6c50(NmContext* ctx);
+NmNode* FUN_003c6c50(NmContext* ctx);
 void FUN_003c6f50(NmContext* ctx);
 void FUN_003c7b90(void);
 void FUN_003c7c20(s32 group, s32 id, s32 kind);
@@ -1547,8 +1547,9 @@ static inline s32 fclShopHasLink(FclShopMain *shop, s32 id)
 #pragma opt_lifetimes on
 #pragma opt_loop_invariants on
 // FUN_003E6E80
-s32 FUN_003e6e80(NmContext *context)
+u32 FUN_003e6e80(void* contextArg)
 {
+    NmContext * context = contextArg;
     s16 slotCode;
     FclShopMain *shop;
     FclShopMain *activeShop;
@@ -2377,7 +2378,7 @@ void FUN_003e86c0(FclShopMain* owner)
     NmNode* node;
 
     desc = sFclShopLoadNodeDesc;
-    node = (NmNode*)FUN_003c5240(gFclShopContext, 16, &desc, 0, 2);
+    node = FUN_003c5240(gFclShopContext, 16, &desc, 0, 2);
     if (owner != NULL)
     {
         owner->nodes[15] = node;
@@ -2614,7 +2615,7 @@ NmNode* FUN_003e8e20(FclShopMain* owner)
     if (node == NULL)
     {
         desc = sFclShopRootNodeDesc;
-        node = (NmNode*)FUN_003c5240(gFclShopContext, 1, &desc, 0, 2);
+        node = FUN_003c5240(gFclShopContext, 1, &desc, 0, 2);
         owner->nodes[0] = node;
         if (owner->mode == 4)
         {
@@ -2737,7 +2738,7 @@ u32 FUN_003e9200(NmContext* ctx, NmNode* node)
     FUN_003c5460(ctx);
     work = (FclShopRootWork*)FUN_003c5470(node);
     resource = work->task->task;
-    item = resource->mgr->work;
+    item = nmContextManager(resource)->work;
     result = FUN_0040ca00(item);
     if (result == 3)
     {
@@ -2759,10 +2760,10 @@ u32 FUN_003e9200(NmContext* ctx, NmNode* node)
     default:
         break;
     }
-    event = (NmNode*)FUN_003c6c50((NmContext *)resource);
+    event = FUN_003c6c50(resource);
     if (event != NULL)
     {
-        flag = *(u32*)event->obj->params[1] & 1;
+        flag = *(u32*)nmNodeObject(event)->params[1] & 1;
         if (flag == 0)
         {
             FUN_003c6ea0(resource);
@@ -2771,7 +2772,7 @@ u32 FUN_003e9200(NmContext* ctx, NmNode* node)
             SceneDraw_SetResVisible(0xc00, 0);
             SceneDraw_SetResVisible(0xc01, 0);
             SceneDraw_SetResVisible(0xc02, 0);
-            FUN_003c6f50((NmContext *)resource);
+            FUN_003c6f50(resource);
             FUN_0040c520(item);
             context = (FclShopMain*)FUN_003c5460(gFclShopContext);
             FUN_003e0c20((void *)context, 1, 1);
@@ -2786,7 +2787,7 @@ u32 FUN_003e9200(NmContext* ctx, NmNode* node)
     {
         FUN_003c6ea0(resource);
         sdkSndStartStream(0, 0, 0, 2);
-        FUN_003c6f50((NmContext *)resource);
+        FUN_003c6f50(resource);
         FUN_0040c520(item);
         context = (FclShopMain*)FUN_003c5460(gFclShopContext);
         FUN_003e0c20((void *)context, 1, 1);
@@ -2922,7 +2923,7 @@ NmNode* FUN_003e97f0(FclShopMain* owner)
     FclShopMain* shop;
 
     desc = sFclShopBuyNodeDesc;
-    node = (NmNode*)FUN_003c5240(gFclShopContext, 2, &desc, 0, 2);
+    node = FUN_003c5240(gFclShopContext, 2, &desc, 0, 2);
     if (owner != NULL)
     {
         owner->nodes[1] = node;
@@ -3059,9 +3060,9 @@ NmCallback FUN_003e9af0(NmContext *ctx, NmNode *node)
         work->selection = NULL;
         /* fall through */
     case 2: {
-        NmNode *selected = (NmNode *)FUN_003c6c50(list);
+        NmNode *selected = FUN_003c6c50(list);
         if (selected != NULL) {
-            FclShopListNode *row = (FclShopListNode *)selected->obj->params[1];
+            FclShopListNode *row = (FclShopListNode *)nmNodeObject(selected)->params[1];
             work->selection = selected;
             if ((row->flags & 0x20) != 0) {
                 work->phase = 7;
@@ -3233,7 +3234,7 @@ NmCallback FUN_003e9af0(NmContext *ctx, NmNode *node)
                 slot = (s32)(work->picker.quantity.item.attrs & 0xf00) >> 8;
                 equipmentId = work->purchaseId;
                 datSetEquipmentIdx(1, slot, equipmentId);
-                member = (FclShopListMeta *)work->party->owner->list.head->obj;
+                member = work->party->owner->list.head->obj;
                 FUN_003fd730(1, member);
                 work->phase = 15;
             } else {
@@ -3341,7 +3342,7 @@ u32 FUN_003ea560(int command)
         work->flags &= ~2;
         break;
     case 1:
-        if ((*(u32*)work->list->mgr->work & 2) != 0)
+        if ((*(u32*)nmContextManager(work->list)->work & 2) != 0)
         {
             return 1;
         }
@@ -3358,7 +3359,7 @@ NmNode* FUN_003ea600(FclShopMain* owner)
     FclShopMain* shop;
 
     desc = sFclShopSellNodeDesc;
-    node = (NmNode*)FUN_003c5240(gFclShopContext, 3, &desc, 0, 2);
+    node = FUN_003c5240(gFclShopContext, 3, &desc, 0, 2);
     if (owner != NULL)
     {
         owner->nodes[2] = node;
@@ -3454,10 +3455,10 @@ u8* FUN_003ea820(NmContext* ctx, NmNode* node)
         work->selection = 0;
         /* fallthrough */
     case 2:
-        object = (NmNode*)FUN_003c6c50(resource);
+        object = FUN_003c6c50(resource);
         if (object != NULL)
         {
-            item = (FclShopListNode*)object->obj->params[1];
+            item = (FclShopListNode*)nmNodeObject(object)->params[1];
             work->selection = object;
             if ((item->flags & 0x40) != 0)
             {
@@ -3598,7 +3599,7 @@ NmNode* FUN_003ead10(FclShopMain* owner)
     FclShopMain* shop;
 
     desc = sFclShopArmsCombineNodeDesc;
-    node = (NmNode*)FUN_003c5240(gFclShopContext, 7, &desc, 0, 2);
+    node = FUN_003c5240(gFclShopContext, 7, &desc, 0, 2);
     if (owner != NULL)
     {
         owner->nodes[6] = node;
@@ -3707,7 +3708,7 @@ NmCallback FUN_003eaf90(NmContext *ctx, NmNode *node)
         /* fall through */
     case 2: {
         NmContext *list = work->seq;
-        NmNode *row = (NmNode *)FUN_003c6c50(list);
+        NmNode *row = FUN_003c6c50(list);
         if (row != NULL) {
             sdkSndStartStream(0, 0, 0, 1);
             work->selection = row;
@@ -3727,7 +3728,7 @@ NmCallback FUN_003eaf90(NmContext *ctx, NmNode *node)
         FUN_003e0c20(FUN_003c5460(gFclShopContext), 5, 1);
         FUN_003e0c20(FUN_003c5460(gFclShopContext), 9, 0);
         if (work->extra == NULL) {
-            FclShopListNode *row = (FclShopListNode *)work->selection->obj->params[1];
+            FclShopListNode *row = (FclShopListNode *)nmNodeObject(work->selection)->params[1];
             work->extra = FUN_003fe850(0, &row->item);
         }
         FUN_003c6ec0(work->extra);
@@ -3735,9 +3736,9 @@ NmCallback FUN_003eaf90(NmContext *ctx, NmNode *node)
         /* fall through */
     case 6: {
         NmContext *list = work->extra;
-        NmNode *row = (NmNode *)FUN_003c6c50(list);
+        NmNode *row = FUN_003c6c50(list);
         if (row != NULL) {
-            FclShopSkillNode *candidate = (FclShopSkillNode *)row->obj->params[1];
+            FclShopSkillNode *candidate = (FclShopSkillNode *)nmNodeObject(row)->params[1];
             work->selection = row;
             if ((candidate->flags & 0x10) == 0) {
                 FclShopListNode *itemRow;
@@ -3745,7 +3746,7 @@ NmCallback FUN_003eaf90(NmContext *ctx, NmNode *node)
                 work->phase = 11;
                 FUN_003c6ea0(list);
                 FUN_003c6f10(list);
-                itemRow = (FclShopListNode *)work->seq->list.cursor->obj->params[1];
+                itemRow = (FclShopListNode *)nmNodeObject(work->seq->list.cursor)->params[1];
                 FUN_00401de0(&work->source, &itemRow->item, candidate->persona);
                 FUN_00402400(&work->source, &work->item);
                 FUN_003efde0(0, 12);
@@ -3765,7 +3766,7 @@ NmCallback FUN_003eaf90(NmContext *ctx, NmNode *node)
             work->phase = 7;
             FUN_003c6f10(work->extra);
             FUN_003efde0(0, 17);
-            candidate = (FclShopSkillNode *)work->extra->list.cursor->obj->params[1];
+            candidate = (FclShopSkillNode *)nmNodeObject(work->extra->list.cursor)->params[1];
             FUN_003c9d00(shop->effect, 8);
             fclMisc003c9b00(shop->effect, candidate->persona, NULL);
         }
@@ -3822,7 +3823,7 @@ NmCallback FUN_003eaf90(NmContext *ctx, NmNode *node)
             FclShopListNode *itemRow;
             s16 slot;
             sdkSndStartStream(0, 0, 0, 1);
-            itemRow = (FclShopListNode *)work->seq->list.cursor->obj->params[1];
+            itemRow = (FclShopListNode *)nmNodeObject(work->seq->list.cursor)->params[1];
             if ((itemRow->flags & 0x40) != 0) {
                 slot = itemRow->item.slot;
                 if (slot == (s16)datGetEquipmentIdx(1, 0)) {
@@ -3831,7 +3832,7 @@ NmCallback FUN_003eaf90(NmContext *ctx, NmNode *node)
                 }
             }
             {
-                FclShopSkillNode *candidate = (FclShopSkillNode *)work->extra->list.cursor->obj->params[1];
+                FclShopSkillNode *candidate = (FclShopSkillNode *)nmNodeObject(work->extra->list.cursor)->params[1];
                 if ((candidate->flags & 0x40) != 0) {
                     work->phase = 9;
                 } else {
@@ -3899,9 +3900,9 @@ NmCallback FUN_003eaf90(NmContext *ctx, NmNode *node)
         FclShopSkillNode *candidate;
         FclShopListNode *itemRow;
         work->phase = 0;
-        candidate = (FclShopSkillNode *)work->extra->list.cursor->obj->params[1];
+        candidate = (FclShopSkillNode *)nmNodeObject(work->extra->list.cursor)->params[1];
         FUN_00174b40(candidate->persona->id);
-        itemRow = (FclShopListNode *)work->seq->list.cursor->obj->params[1];
+        itemRow = (FclShopListNode *)nmNodeObject(work->seq->list.cursor)->params[1];
         FUN_003f1830(&itemRow->item, 1);
         FUN_003c6f50(work->seq);
         break;
@@ -3952,7 +3953,7 @@ NmNode* FUN_003eba10(FclShopMain* owner)
     FclShopMain* shop;
 
     desc = sFclShopTradeNodeDesc;
-    node = (NmNode*)FUN_003c5240(gFclShopContext, 6, &desc, 0, 2);
+    node = FUN_003c5240(gFclShopContext, 6, &desc, 0, 2);
     if (owner != NULL)
     {
         owner->nodes[5] = node;
@@ -4069,10 +4070,10 @@ u8* FUN_003ebcb0(NmContext* ctx, NmNode* node)
         work->phase = 2;
         /* fallthrough */
     case 2:
-        object = (NmNode*)FUN_003c6c50(resource);
+        object = FUN_003c6c50(resource);
         if (object != NULL)
         {
-            item = (FclShopListRow*)object->obj->params[1];
+            item = (FclShopListRow*)nmNodeObject(object)->params[1];
             work->selection = object;
             FUN_003c6ea0(resource);
             if ((item->flags & 0x10) == 0)
@@ -4116,7 +4117,7 @@ u8* FUN_003ebcb0(NmContext* ctx, NmNode* node)
     case 5:
         work->phase = 6;
         price = (u32)func_00171110(
-            ((FclShopListRow*)work->selection->obj->params[1])->id, 2);
+            ((FclShopListRow*)nmNodeObject(work->selection)->params[1])->id, 2);
         sprintf(text, (const char *)&gp0xffffaae8, price);
         nmMesWindowSetCurrentString(0, text);
         FUN_003c7430(0x10);
@@ -4129,7 +4130,7 @@ u8* FUN_003ebcb0(NmContext* ctx, NmNode* node)
             nmMesWindowReleaseCurrent();
             if (nmMesWindowCurrentAnimFlag() == 0)
             {
-                item = (FclShopListRow*)work->selection->obj->params[1];
+                item = (FclShopListRow*)nmNodeObject(work->selection)->params[1];
                 FUN_003f1720(item->id, 1);
                 amount = -item->unk_16;
                 FUN_003f1720(item->unk_14, amount);
@@ -4183,7 +4184,7 @@ NmNode* FUN_003ec090(FclShopMain* owner)
     FclShopMain* shop;
 
     desc = sFclShopQuestNodeDesc;
-    node = (NmNode*)FUN_003c5240(gFclShopContext, 8, &desc, 0, 2);
+    node = FUN_003c5240(gFclShopContext, 8, &desc, 0, 2);
     if (owner != NULL)
     {
         owner->nodes[7] = node;
@@ -4285,10 +4286,10 @@ u8* FUN_003ec2c0(NmContext* ctx, NmNode* node)
         work->phase = 2;
         /* fallthrough */
     case 2:
-        object = (NmNode*)FUN_003c6c50(resource);
+        object = FUN_003c6c50(resource);
         if (object != NULL)
         {
-            itemFlags = (u32*)object->obj->params[1];
+            itemFlags = (u32*)nmNodeObject(object)->params[1];
             work->selection = object;
             if ((*itemFlags & 0x10) == 0)
             {
@@ -4334,7 +4335,7 @@ u8* FUN_003ec2c0(NmContext* ctx, NmNode* node)
             if (nmMesWindowCurrentAnimFlag() == 0)
             {
                 if (FUN_004032f0(
-                    ((FclShopListRow*)work->selection->obj->params[1])->id) != 0)
+                    ((FclShopListRow*)nmNodeObject(work->selection)->params[1])->id) != 0)
                 {
                     FUN_00405970(work->resource, work->selection);
                     work->phase = 5;
@@ -4353,7 +4354,7 @@ u8* FUN_003ec2c0(NmContext* ctx, NmNode* node)
 
     case 5:
         work->phase = 6;
-        item = (FclShopListRow*)work->selection->obj->params[1];
+        item = (FclShopListRow*)nmNodeObject(work->selection)->params[1];
         value = FUN_00403800(item->id);
         sprintf(text, (const char *)&gp0xffffaad8, value);
         nmMesWindowSetCurrentString(0, text);
@@ -4421,7 +4422,7 @@ NmNode* FUN_003ec6f0(FclShopMain* owner)
     FclShopMain* shop;
 
     desc = sFclShopQuestCancelNodeDesc;
-    node = (NmNode*)FUN_003c5240(gFclShopContext, 9, &desc, 0, 2);
+    node = FUN_003c5240(gFclShopContext, 9, &desc, 0, 2);
     if (owner != NULL)
     {
         owner->nodes[8] = node;
@@ -4523,10 +4524,10 @@ u8* FUN_003ec920(NmContext* ctx, NmNode* node)
         work->phase = 2;
         /* fallthrough */
     case 2:
-        object = (NmNode*)FUN_003c6c50(resource);
+        object = FUN_003c6c50(resource);
         if (object != NULL)
         {
-            itemFlags = (u32*)object->obj->params[1];
+            itemFlags = (u32*)nmNodeObject(object)->params[1];
             work->selection = object;
             if ((*itemFlags & 2) == 0)
             {
@@ -4548,7 +4549,7 @@ u8* FUN_003ec920(NmContext* ctx, NmNode* node)
     case 3:
         work->phase = 4;
         amount = FUN_004038e0(
-            ((FclShopListRow*)work->selection->obj->params[1])->id);
+            ((FclShopListRow*)nmNodeObject(work->selection)->params[1])->id);
         sprintf(text, (const char *)&gp0xffffaad8, amount / 2);
         nmMesWindowSetCurrentString(0, text);
         FUN_003c7430(6);
@@ -4580,7 +4581,7 @@ u8* FUN_003ec920(NmContext* ctx, NmNode* node)
         if (nmMesWindowCurrentOpenState() == 0)
         {
             nmMesWindowReleaseCurrent();
-            item = (FclShopListRow*)work->selection->obj->params[1];
+            item = (FclShopListRow*)nmNodeObject(work->selection)->params[1];
             amount = -FUN_004038e0(item->id);
             datAddMoney(amount / 2);
             FUN_00403340(item->id);
@@ -4642,7 +4643,7 @@ NmNode* FUN_003ecd30(FclShopMain* owner)
     FclShopMain* shop;
 
     desc = sFclShopBookNodeDesc;
-    node = (NmNode*)FUN_003c5240(gFclShopContext, 10, &desc, 0, 2);
+    node = FUN_003c5240(gFclShopContext, 10, &desc, 0, 2);
     if (owner != NULL)
     {
         owner->nodes[9] = node;
@@ -4697,7 +4698,7 @@ u32 FUN_003eceb0(NmContext* ctx, NmNode* node)
     mode = shop->mode;
     work = (FclShopEffectWork*)FUN_003c5470(node);
     work->sub = FUN_00409f50(mode, 0);
-    effect = work->sub->mgr->work;
+    effect = nmContextManager(work->sub)->work;
     effect->personaPanel = shop->effect;
     task = FUN_003cda60(shop->task, 0);
     effect->effect = task;
@@ -4715,7 +4716,7 @@ u32 FUN_003ecf80(NmContext* ctx, NmNode* node)
     FclShopDrawWork* effect;
 
     work = (FclShopEffectWork*)FUN_003c5470(node);
-    effect = work->sub->mgr->work;
+    effect = nmContextManager(work->sub)->work;
     kwlnTaskDestroyWithHierarchy(effect->effect);
     FUN_0040a200(work->sub);
     return 0;
@@ -4841,7 +4842,7 @@ NmNode* FUN_003ed380(FclShopMain* owner)
     NmNode* node;
 
     desc = sFclShopBookRegistNodeDesc;
-    node = (NmNode*)FUN_003c5240(gFclShopContext, 11, &desc, 0, 2);
+    node = FUN_003c5240(gFclShopContext, 11, &desc, 0, 2);
     if (owner != NULL)
     {
         owner->nodes[10] = node;
@@ -4894,7 +4895,7 @@ u32 FUN_003ed4e0(NmContext* ctx, NmNode* node)
     mode = shop->mode;
     work = (FclShopEffectWorkB*)FUN_003c5470(node);
     work->sub = FUN_00409f50(mode, 1);
-    effect = work->sub->mgr->work;
+    effect = nmContextManager(work->sub)->work;
     handle = shop->effect;
     effect->personaPanel = handle;
     FUN_003c9e00(handle, 4);
@@ -4938,7 +4939,7 @@ u8* FUN_003ed5e0(u32 contextHandle, NmNode* nodeHandle)
 
   owner = work->owner;
 
-  ui = owner->mgr->work;
+  ui = nmContextManager(owner)->work;
 
   event = FUN_0040a490(owner);
 
@@ -4973,7 +4974,7 @@ u8* FUN_003ed5e0(u32 contextHandle, NmNode* nodeHandle)
     /* Fall through. */
     case 2:
 
-      selection = (NmNode*)FUN_003c6c50((NmContext *)owner);
+      selection = FUN_003c6c50(owner);
 
       if (selection != NULL) {
         context = (void *)FUN_003c5460(gFclShopContext);
@@ -5007,7 +5008,7 @@ u8* FUN_003ed5e0(u32 contextHandle, NmNode* nodeHandle)
 
           sdkSndStartStream(0, 0, 0, 2);
 
-          FUN_003c6f50((NmContext *)owner);
+          FUN_003c6f50(owner);
 
           work->flags |= 1;
 
@@ -5198,7 +5199,7 @@ u8* FUN_003ed5e0(u32 contextHandle, NmNode* nodeHandle)
       if (event == 0) {
         nmMesWindowReleaseCurrent();
 
-        FUN_003c6f50((NmContext *)owner);
+        FUN_003c6f50(owner);
 
         work->state = 0;
       }
@@ -5254,7 +5255,7 @@ u8* FUN_003ed5e0(u32 contextHandle, NmNode* nodeHandle)
 
         work->state = 0;
 
-        FUN_003c6f50((NmContext *)owner);
+        FUN_003c6f50(owner);
   }
   }
   return NULL;
@@ -5281,7 +5282,7 @@ NmNode* FUN_003eddd0(FclShopMain* owner)
     FclShopMain* shop;
 
     desc = sFclShopHelpNodeDesc;
-    node = (NmNode*)FUN_003c5240(gFclShopContext, 12, &desc, 0, 2);
+    node = FUN_003c5240(gFclShopContext, 12, &desc, 0, 2);
     if (owner != NULL)
     {
         owner->nodes[11] = node;
@@ -5428,7 +5429,7 @@ NmNode* FUN_003ee310(FclShopMain* owner)
     FclShopMain* shop;
 
     desc = sFclShopTalkNodeDesc;
-    node = (NmNode*)FUN_003c5240(gFclShopContext, 4, &desc, 0, 2);
+    node = FUN_003c5240(gFclShopContext, 4, &desc, 0, 2);
     if (owner != NULL)
     {
         owner->nodes[3] = node;
@@ -5515,7 +5516,7 @@ void FUN_003ee570(FclShopMain* owner)
     NmNode* node;
 
     desc = sFclShopMoneyNodeDesc;
-    node = (NmNode*)FUN_003c5240(gFclShopContext, 14, &desc, 0, 2);
+    node = FUN_003c5240(gFclShopContext, 14, &desc, 0, 2);
     if (owner != NULL)
     {
         owner->nodes[13] = node;
@@ -5725,7 +5726,7 @@ void FUN_003eed90(FclShopMain* owner)
     NmNode* node;
 
     desc = sFclShopSubtitleNodeDesc;
-    node = (NmNode*)FUN_003c5240(gFclShopContext, 15, &desc, 0, 2);
+    node = FUN_003c5240(gFclShopContext, 15, &desc, 0, 2);
     if (owner != NULL)
     {
         owner->nodes[14] = node;
@@ -6070,7 +6071,7 @@ void FUN_003efb40(FclShopMain* owner)
     NmNode* node;
 
     desc = sFclShopBgNodeDesc;
-    node = (NmNode*)FUN_003c5240(gFclShopContext, 13, &desc, 0, 2);
+    node = FUN_003c5240(gFclShopContext, 13, &desc, 0, 2);
     if (owner != NULL)
     {
         owner->nodes[12] = node;

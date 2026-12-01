@@ -741,7 +741,7 @@ void btlUnitGetHudAnchor(BtlUnit* unit, RwV3d* outPosition)
     scaled.x = unit->sphereCenter.x * unit->scale;
     scaled.y = unit->sphereCenter.y * unit->scale;
     scaled.z = unit->sphereCenter.z * unit->scale;
-    RtQuatTransformVectors(&transformed, &scaled, 1, (const RtQuat*)(&unit->rot));
+    RtQuatTransformVectors(&transformed, &scaled, 1, (&unit->rot));
     outPosition->x = transformed.x + unit->pos.x;
     outPosition->y = transformed.y + unit->pos.y;
     outPosition->z = transformed.z + unit->pos.z;
@@ -4164,7 +4164,7 @@ void func_00287740(BtlUnit* unit)
             FUN_00287cf0(unit, 1);
             FUN_00287cf0(unit, 2);
             FUN_00287cf0(unit, 3);
-            mdlSetColor(unit->mdl, (const RwRGBA*)&gBtlWhite);
+            mdlSetColor(unit->mdl, &gBtlWhite);
             mdlAnimSetSpeed(unit->mdl, 0, 1.0f);
             if (category == 1 && !(unit->flags2 & (1 << 3)))
             {

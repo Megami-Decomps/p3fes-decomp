@@ -1047,7 +1047,7 @@ u8 FUN_003d6910(DatPersonaWork* persona, s32 kind, FclCombineEntry** inputs)
         result = 2;
         break;
     }
-    FUN_00176ac0(persona, (DatPersonaWork* const*)inputs, count);
+    FUN_00176ac0(persona, inputs, count);
     return result;
 }
 // FUN_003D6AE0
@@ -1067,7 +1067,7 @@ u8 FUN_003d6ae0(FclCombineResult* result, s32 kind, FclCombineEntry** inputs)
     }
     memcpy(&before, &result->persona, sizeof(DatPersonaWork));
     /* The fusion entry is the common persona header. */
-    fclCombineMisc003d7a30((FclCombineEntry*)&result->persona, inputs, counts[kind]);
+    fclCombineMisc003d7a30(&result->persona, inputs, counts[kind]);
     level = result->persona.level;
     if (datGetLevel(1) < level) {
         result->flags |= 2;
@@ -2352,14 +2352,14 @@ void FUN_003d9cc0(FclList* work)
     slot = &slots[i];
     node = 0;
     if (slot->persona != 0 && slot->persona->id != 0) {
-      node = (NmNode *)FUN_003c5a40(context, context->list.count + 1, 0x8c, 0);
+      node = FUN_003c5a40(context, context->list.count + 1, 0x8c, 0);
       item = (FclCombineItemWork *)((NmItem *)node->obj)->work;
       if (work->mode == 0) {
         item->state = FUN_003d8260(slots, i);
       }
       item->record = slot->persona;
     } else if (i < (s32)(FUN_00175410() & 0xffff)) {
-      node = (NmNode *)FUN_003c5a40(context, context->list.count + 1, 0x8c, 0);
+      node = FUN_003c5a40(context, context->list.count + 1, 0x8c, 0);
       item = (FclCombineItemWork *)((NmItem *)node->obj)->work;
       item->state = 0;
       item->record = 0;
@@ -2403,7 +2403,7 @@ void FUN_003d9ea0(FclList* work)
   }
   for (j = 0; j <= fclCombineMisc003d8830(spread); j++) {
     if (FUN_003d5730(&scratch, spread, j, slots) != 0) {
-      node = (NmNode *)FUN_003c5a40(context, context->list.count + 1, 0x8c, 0);
+      node = FUN_003c5a40(context, context->list.count + 1, 0x8c, 0);
       item = (FclCombineItemWork *)((NmItem *)node->obj)->work;
       item->state = 0;
       memcpy(&item->match, &scratch, 0x28);

@@ -405,7 +405,7 @@ void FUN_003877c0(RwV2d* positions, RwV2d* uv, RwTexture* texture, RwRGBA* color
     vertices[5].u.els.recipZ = recipZ;
 
     setState = &rwGlobals.device.setRenderState;
-    (*setState)(1, (void*)texture->raster);
+    (*setState)(1, texture->raster);
     (*setState)(7, (void*)2);
     (*setState)(0xc, (void*)1);
     (*setState)(6, (void*)1);
@@ -1171,7 +1171,7 @@ void evtMenuDrawText(s32 x,s32 y,f32 depth,s32 style,const char *format,...)
 
   position.x = (f32)x;
   position.y = (f32)y;
-  FUN_001050e0(position,depth,color,(u8 *)text);
+  FUN_001050e0(position,depth,color,text);
 }
 
 
@@ -2617,7 +2617,7 @@ void FUN_0038d910(ResrcModelNpc* res)
   visible = 0;
   state = 0;
   mdl = res->mdl;
-  if ((func_0031b680(mdl->type,mdl->id,&visible,(s32 *)&state) == 1) && (visible == 0)) {
+  if ((func_0031b680(mdl->type,mdl->id,&visible,&state) == 1) && (visible == 0)) {
     MT_Scene_SetResActive((int)res,0);
   }
 }

@@ -8,6 +8,7 @@
 #include "datCalendar.h"
 #include "frTagTable.h"
 #include "g_flags.h"
+#include "Main/g_data.h"
 #include "frFont.h"
 #include "Main/datSocialLink.h"
 #include "fmGslCont.h"
@@ -46,12 +47,7 @@ extern char D_007CD524[4]; /* "%d"; sized so it is gp-relative small data, as in
 static u32 sTagArguments[4];
 #include "Main/Battle/Data/datCalc.h"
 #include "comuSasoi.h"
-extern s32 datGetAcademicPoint();
-extern s32 datGetCharmPoint();
-extern s32 datGetCouragePoint();
 extern u8 func_001738d0(u16 pcId, u16 statId);
-extern u16 datGetPhysicalCondition(s16 pcId);
-extern void FUN_0017c7f0(s32 index, s64 value);
 extern s32 DAT_007ce648;
 extern u32 frFontRasterLookup(u32 key, int palette);
 extern void FUN_003b35e0(int count);
@@ -130,6 +126,8 @@ u32 FUN_003ae420(u32 arg, ItfMesCmdCtx* ctx)
     u8 high;
     s32 highByte;
     const u8* data;
+    /* Retail's view in this function (config/retail_view_allowlist.txt): the halfword goes to func_0017c7f0 sign-extended, where the u8 parameter would be masked. */
+    extern void func_0017c7f0(s32 index, s32 value);
 
     data = itfMesCmdData(ctx);
     low = data[0] - 1;
@@ -152,7 +150,7 @@ u32 FUN_003ae420(u32 arg, ItfMesCmdCtx* ctx)
     K_ASSERT(first >= 0 && first < 8, 0x2d1);
     decodedSecond = (s16)second;
     K_ASSERT(decodedSecond >= 0 && decodedSecond < 4, 0x2d2);
-    FUN_0017c7f0(first, (s16)second);
+    func_0017c7f0(first, (s16)second);
     return 0;
 }
 #pragma pop
@@ -439,7 +437,7 @@ u32 FUN_003aec20(u32 unused, ItfMesCmdCtx* ctx)
         tag[2] = 0;
     }
     FUN_003b22a0(ctx);
-    FUN_003b2020((const char*)tag, ctx);
+    FUN_003b2020(tag, ctx);
     return 0;
 }
 // FUN_003AED10
@@ -509,17 +507,17 @@ u32 FUN_003aee20(u32 arg, void* context)
     passed = 0;
     switch (operation) {
     case 0:
-        if ((s16)datGetAcademicPoint(1) < value) {
+        if (datGetAcademicPoint(1) < value) {
             passed = 1;
         }
         break;
     case 1:
-        if ((s16)datGetCharmPoint(1) < value) {
+        if (datGetCharmPoint(1) < value) {
             passed = 1;
         }
         break;
     case 2:
-        if ((s16)datGetCouragePoint(1) < value) {
+        if (datGetCouragePoint(1) < value) {
             passed = 1;
         }
         break;

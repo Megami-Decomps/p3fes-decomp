@@ -43,7 +43,6 @@ u32 func_001b9130();
 void FUN_003c8f70();
 void fclMiscSetDoneFlag();
 extern void* func_00177a40(u16 type, s32 slot);
-extern DatEquipment* func_00177a90(u16 type, s32 slot);
 extern void func_00177b50(s32 value, s32 slot);
 extern DatEquipment* func_0016fdb0(s16 pcId, s32 equipmentIdx);
 extern u8 func_0010a370(s16 channelIndex, const char* name);

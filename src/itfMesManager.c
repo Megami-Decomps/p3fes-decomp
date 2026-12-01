@@ -682,8 +682,8 @@ void FUN_003a3530(ItfMes* object)
     }
     box->frame[2] = FUN_003a8b00(9, gItfMesManager.frameBase);
     width = maxWidth / 2;
-    FUN_003a8dc0((ItfMesFrameTask*)box->frame[2], 0xe00 - width, 0x430, width + 0x1200, height + 0x530, object->value);
-    FUN_003a8fb0((ItfMesFrameTask*)box->frame[2], 0, 0, 0, 0);
+    FUN_003a8dc0(box->frame[2], 0xe00 - width, 0x430, width + 0x1200, height + 0x530, object->value);
+    FUN_003a8fb0(box->frame[2], 0, 0, 0, 0);
     object->flags &= 0xfffff3ff;
     object->flags |= 0x400;
 }
@@ -709,8 +709,8 @@ void FUN_003a3680(ItfMes* object)
     }
     box->frame[2] = FUN_003a8b00(0xb, gItfMesManager.frameBase);
     width = maxWidth / 2;
-    FUN_003a8dc0((ItfMesFrameTask*)box->frame[2], 0xef0 - width, 0x788, width + 0xef0, height + 0x788, object->value);
-    FUN_003a8fb0((ItfMesFrameTask*)box->frame[2], 0, 0, 0, 0);
+    FUN_003a8dc0(box->frame[2], 0xef0 - width, 0x788, width + 0xef0, height + 0x788, object->value);
+    FUN_003a8fb0(box->frame[2], 0, 0, 0, 0);
     object->flags &= 0xfffff3ff;
     object->flags |= 0x400;
 }
@@ -1114,7 +1114,7 @@ void itfMesMngChangeWindowType(s32 mesHandleIdx, s32 type, u32 alpha)
             printf("itfMesMngChangeWindowType() type=%d\n", type);
             FUN_003a6ca0(&mes->box, type, alpha);
             if (box->frame[1] != 0) {
-                FUN_003a8d60((ItfMesFrameTask*)box->frame[1]);
+                FUN_003a8d60(box->frame[1]);
                 box->frame[1] = 0;
             }
         }
@@ -1563,14 +1563,14 @@ void FUN_003a5ca0(ItfMes* object, s32 slot, const void* text, s32 length)
         slots->objects[slot] = 0;
     }
     if (length < 1) {
-        size = (strlen((const char*)text) + 4U) & 0xfffffffc;
+        size = (strlen(text) + 4U) & 0xfffffffc;
         if (datGetFlag(0x1424) != 0) {
             slots->allocations[slot] = RwMalloc(size, rwMEMHINTDUR_GLOBAL);
         } else {
             slots->allocations[slot] = H_Malloc(size);
         }
         slots->objects[slot] = slots->allocations[slot];
-        memcpy((void*)slots->objects[slot], text, size);
+        memcpy(slots->objects[slot], text, size);
     } else {
         size = (length + 5U) & 0xfffffffc;
         if (datGetFlag(0x1424) != 0) {
@@ -1579,8 +1579,8 @@ void FUN_003a5ca0(ItfMes* object, s32 slot, const void* text, s32 length)
             slots->allocations[slot] = H_Malloc(size);
         }
         slots->objects[slot] = slots->allocations[slot];
-        memset((void*)slots->objects[slot], 0, size);
-        memcpy((void*)slots->objects[slot], text, length);
+        memset(slots->objects[slot], 0, size);
+        memcpy(slots->objects[slot], text, length);
     }
 }
 #pragma pop
@@ -1613,7 +1613,7 @@ void itfMesApplySlotTable(ItfMesAllocationSlots* slots)
     s32 i;
 
     for (i = 0; i < 0x20; i++) {
-        FUN_003b2a10(i, (const void*)slots->objects[i]);
+        FUN_003b2a10(i, slots->objects[i]);
     }
 }
 // FUN_003A6030
@@ -2545,8 +2545,8 @@ u32 FUN_003a7a40(ItfMes* object)
         if (index >= 0) {
             sdkSndStartStream(0, 0, 0, 2);
             if (index != selection->cursor) {
-                FUN_003a6380((FrFontLineLayout*)selection->list, selection->cursor, (s16)selection->count, 0);
-                FUN_003a6380((FrFontLineLayout*)selection->list, index, (s16)selection->count, 6);
+                FUN_003a6380(selection->list, selection->cursor, (s16)selection->count, 0);
+                FUN_003a6380(selection->list, index, (s16)selection->count, 6);
                 selection->cursor = index;
                 selection->selected = index;
             }
@@ -2675,7 +2675,7 @@ void FUN_003a7e90(ItfMes* object)
             selection->cursor = 0;
             selection->selected = 0;
         }
-        FUN_003a6380((FrFontLineLayout*)selection->list, selection->cursor, (s16)selection->count, 6);
+        FUN_003a6380(selection->list, selection->cursor, (s16)selection->count, 6);
         object->flags &= ~0x38;
         object->flags |= 0x20;
         object->placement.enabled = 2;

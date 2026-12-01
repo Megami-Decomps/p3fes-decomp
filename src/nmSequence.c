@@ -13,7 +13,7 @@ NmNode* FUN_003c5240(NmContext* ctx, u32 id, const NmNodeDesc* desc, u16 argA, u
     K_ASSERT(ctx != NULL, 0x86);
     K_ASSERT(desc != NULL, 0x87);
     K_ASSERT(desc->key != NULL, 0x88);
-    work = (NmSeqWork*)ctx->mgr;
+    work = ctx->work;
     K_ASSERT(id != 0, 0x8c);
     node = FUN_003c4650(ctx, id, desc->workSize + 0x30);
     obj = node->obj;
@@ -61,17 +61,20 @@ void FUN_003c53e0(NmList* list, u32 id, NmNode* node)
 // FUN_003C5460
 void* FUN_003c5460(NmContext* ctx)
 {
-    return ((NmSeqWork*)ctx->mgr)->extra;
+    {
+        NmSeqWork* work = ctx->work;
+        return work->extra;
+    }
 }
 // FUN_003C5470
 void* FUN_003c5470(NmNode* node)
 {
-    return node->obj->work;
+    return nmNodeObject(node)->work;
 }
 // FUN_003C5480
 void** FUN_003c5480(NmNode* node)
 {
-    return &node->obj->work;
+    return &nmNodeObject(node)->work;
 }
 /* Ticks the sequence manager: counts down the finished and the delayed nodes, runs the manager's handler, then steps every
  * running node until its step function returns NULL.
@@ -97,7 +100,7 @@ u32 FUN_003c5490(NmContext* ctx)
     if (ctx == NULL) {
         return -1;
     }
-    work = (NmSeqWork*)ctx->mgr;
+    work = ctx->work;
     node = work->finished.head;
     while (node != NULL) {
         obj = node->obj;
@@ -111,7 +114,7 @@ u32 FUN_003c5490(NmContext* ctx)
         }
         node = node->next;
     }
-    delayedWork = (NmSeqWork*)ctx->mgr;
+    delayedWork = ctx->work;
     delayedNode = delayedWork->delayed.head;
     while (delayedNode != NULL) {
         obj = delayedNode->obj;
@@ -174,45 +177,47 @@ u32 FUN_003c5760(NmContext* ctx)
     return 0;
 }
 // FUN_003C57E0
-u32 FUN_003c57e0(NmContext* ctx, NmNode* node)
+u32 FUN_003c57e0(void* context, void* nodeArg)
 {
-    ((NmCallback)node->obj->params[0])();
+    NmNode* node = nodeArg;
+    ((NmCallback)nmNodeObject(node)->params[0])();
     return 0;
 }
 // FUN_003C5810
-u32 FUN_003c5810(NmContext* ctx, NmNode* node)
+u32 FUN_003c5810(void* context, void* nodeArg)
 {
-    ((NmCallback)node->obj->params[1])();
+    NmNode* node = nodeArg;
+    ((NmCallback)nmNodeObject(node)->params[1])();
     return 0;
 }
 // FUN_003C5840
 void* FUN_003c5840(NmContext* ctx, NmNode* node)
 {
-    return ((NmStepFunc)node->obj->params[2])();
+    return ((NmStepFunc)nmNodeObject(node)->params[2])();
 }
 // FUN_003C5870
 u32 FUN_003c5870(NmContext* ctx, NmNode* node)
 {
-    ((NmCallback)node->obj->params[3])();
+    ((NmCallback)nmNodeObject(node)->params[3])();
     return 0;
 }
 // FUN_003C58A0
-void FUN_003c58a0(void)
+void FUN_003c58a0(void* context)
 {
   return;
 }
 // FUN_003C58B0
-void FUN_003c58b0(void)
+void FUN_003c58b0(void* context)
 {
   return;
 }
 // FUN_003C58C0
-void FUN_003c58c0(void)
+void FUN_003c58c0(s32 x, s32 y, u32 alpha, void* context, void* node)
 {
   return;
 }
 // FUN_003C58D0
-void FUN_003c58d0(void)
+void FUN_003c58d0(s32 drawX, s32 drawY, u32 alpha, void* context)
 {
   return;
 }
@@ -227,8 +232,8 @@ NmContext* FUN_003c58f0(u32 flags, u32 extraSize, s32 itemCount, s32 itemSpacing
     NmContext* ctx;
     NmManager* mgr;
 
-    ctx = FUN_003c44d0(extraSize + 0x48, (NmCallback)FUN_003c60c0, (NmCallback)FUN_003c60f0, (NmCallback)FUN_003c6120);
-    mgr = ctx->mgr;
+    ctx = FUN_003c44d0(extraSize + 0x48, FUN_003c60c0, FUN_003c60f0, FUN_003c6120);
+    mgr = ctx->work;
     if (extraSize != 0) {
         mgr->work = mgr + 1;
     }
@@ -236,10 +241,10 @@ NmContext* FUN_003c58f0(u32 flags, u32 extraSize, s32 itemCount, s32 itemSpacing
     mgr->fadeInFrames = 5;
     mgr->fadeOutFrames = 5;
     mgr->itemCount = itemCount;
-    mgr->itemCallback = (NmCallback)FUN_003c58c0;
-    mgr->drawCallback = (NmCallback)FUN_003c58d0;
-    mgr->updateCallback = (NmCallback)FUN_003c58a0;
-    mgr->inputCallback = (NmCallback)FUN_003c58b0;
+    mgr->itemCallback = FUN_003c58c0;
+    mgr->drawCallback = FUN_003c58d0;
+    mgr->updateCallback = FUN_003c58a0;
+    mgr->inputCallback = FUN_003c58b0;
     mgr->exitCallback = (NmCallback)FUN_003c58e0;
     mgr->state = 0;
     mgr->flags |= 8;
@@ -267,7 +272,7 @@ NmNode* FUN_003c5a40(NmContext* ctx, u32 id, u32 workSize, const char* text)
         size += 0x20;
     }
     node = FUN_003c4910(ctx, id, size);
-    item = (NmItem*)node->obj;
+    item = node->obj;
     if (workSize != 0) {
         item->work = item + 1;
     }
@@ -275,7 +280,7 @@ NmNode* FUN_003c5a40(NmContext* ctx, u32 id, u32 workSize, const char* text)
         item->text = (char*)(item + 1) + workSize;
         strcpy(item->text, text);
     }
-    ctx->mgr->topNode = ctx->list.head;
+    nmContextManager(ctx)->topNode = ctx->list.head;
     return node;
 }
 /* measured: FUN_003c5af0 nd 3 -> 0 with opt_propagation off. */
@@ -291,11 +296,11 @@ NmNode* FUN_003c5af0(NmContext* ctx)
     s32 topIndex;
     s32 selectedIndex;
 
-    mgr = ctx->mgr;
+    mgr = ctx->work;
     node = FUN_003c4d20(ctx, &ctx->list);
     if (node != NULL) {
-        topIndex = (s32)mgr->topNode->obj->key[2];
-        selectedIndex = (s32)node->obj->key[2];
+        topIndex = (s32)nmNodeObject(mgr->topNode)->key[2];
+        selectedIndex = (s32)nmNodeObject(node)->key[2];
         if (selectedIndex <= topIndex) {
             prev = mgr->topNode->prev;
             if (prev != NULL) {
@@ -327,11 +332,11 @@ NmNode* FUN_003c5bb0(NmContext* ctx)
     NmNode* node;
     u32 limit;
 
-    mgr = ctx->mgr;
+    mgr = ctx->work;
     node = FUN_003c4c80(ctx, &ctx->list);
     if (node != NULL) {
-        limit = mgr->itemCount + (s32)mgr->topNode->obj->key[2] - 1;
-        if (node->obj->key[2] >= limit) {
+        limit = mgr->itemCount + (s32)nmNodeObject(mgr->topNode)->key[2] - 1;
+        if (nmNodeObject(node)->key[2] >= limit) {
             if (limit != ctx->list.count) {
                 mgr->topNode = mgr->topNode->next;
             }
@@ -354,7 +359,7 @@ NmNode* FUN_003c5c50(NmContext* ctx)
     s32 steps;
 
     result = NULL;
-    mgr = ctx->mgr;
+    mgr = ctx->work;
     itemCount = mgr->itemCount;
     walker = mgr->topNode;
     visible = FUN_003c6f80(ctx);
@@ -391,7 +396,7 @@ void FUN_003c5d40(NmContext* ctx, NmNode* node, s32 offset)
     s32 index;
     s32 remaining;
 
-    mgr = ctx->mgr;
+    mgr = ctx->work;
     visible = FUN_003c6f80(ctx);
     walker = node;
     if (walker != NULL) {

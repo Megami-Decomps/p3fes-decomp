@@ -125,7 +125,7 @@ void K_Data_LoadDngFloorsData(u32 scenarioMode)
     K_ASSERT(fileSize < 0x2000, 170);
 
     fileSize = cdvd->fileSize;
-    memcpy((u8*)gFldDngFloorsData, (u8*)cdvd->fileMemory, fileSize);
+    memcpy(gFldDngFloorsData, cdvd->fileMemory, fileSize);
 
     H_Cdvd_Destroy(cdvd);
 }

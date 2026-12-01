@@ -2936,7 +2936,7 @@ void *mdlMatAnimCountAtomicMatch(void *atomic, void *context)
         j = 0;
         while (j < arrayCount) {
             userData = RpMaterialGetUserDataArray(material, j);
-            if (strcmp((char *)RpUserDataArrayGetName(userData), "name") == 0) {
+            if (strcmp(RpUserDataArrayGetName(userData), "name") == 0) {
                 dataCount = func_0048ef30(userData);
                 k = 0;
                 while (k < dataCount) {

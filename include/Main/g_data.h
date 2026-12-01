@@ -490,6 +490,7 @@ s16 datGetAcademicLevel(s16 academicPoint);
 s16 datGetCharmLevel(s16 charmPoint);
 s16 datGetCourageLevel(s16 couragePoint);
 u32 datGetNextExp(s16 pcId);
+void func_0017c7f0(s32 index, u8 value);
 u16 datGetPhysicalCondition(s16 pcId);
 s16 datGetEquipmentIdx(s16 pcId, s16 equipmentType);
 void datSetEquipmentIdx(s16 pcId, s16 equipmentType, s16 equipmentIdx);
@@ -604,5 +605,19 @@ void func_00171b50(s32 socialLink);
 u8 func_00171550(u8 unused1, u32 unused2, u16 index);
 
 void FUN_00172820(s32 pcId);
+
+void* func_00177a90(u16 pcId, s32 index);
+
+void FUN_0017b070(u16 id);
+
+u32 datAddBattleCount(s32 amount);
+
+void FUN_0017b2e0(u16 personaId, u16 slot, s32 enabled);
+
+int FUN_0017b3d0(u16 personaId, u16 slot);
+
+u32 FUN_0017c070(u16 id);
+
+void func_0017d7c0(u32 value);
 
 #endif // G_DATA_H

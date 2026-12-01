@@ -2726,10 +2726,14 @@ static inline f32 btlFormationEffectScale(const BtlUnit* unit)
   return scale;
 }
 
-// FUN_002BA3A0 NONMATCHING
+/* The P4 twin (btlFormationUpdateAttachments, P4 0x001D53E0) reads the counter into `frame` for the refresh test and gives the
+ * entry loop its own `now = (u32)frame`; here the counter is signed and `now` is the unsigned frame the start frames are
+ * compared with. Measured: u32 counter with `now` 8 edits, s32 counter without `now` 8, both 0. */
+// FUN_002BA3A0
 void func_002ba3a0(BtlFormationWork* work)
 {
-    u32 counter;
+    s32 counter;
+    u32 now;
     u16 i;
     u32* effect;
     u32 color;
@@ -2746,7 +2750,6 @@ void func_002ba3a0(BtlFormationWork* work)
     f32 fadeScale;
     EffectVuVector direction;
 
-    // Residual: retail colours the packet counter $s3 and the entry index $s5, ours the reverse (8 edit instructions of 344, nothing else differs).
     source = work->source;
     color = work->sentinel;
     flags = work->argument5;
@@ -2778,11 +2781,12 @@ void func_002ba3a0(BtlFormationWork* work)
             work->scale = source->scale;
         }
         func_00352c30(work->source, work->target);
+        now = counter;
         effect = work->items;
         count = work->count;
         entry = work->list->entries;
         for (i = 0; i < count; i++, entry++, effect++) {
-            if (entry->params.startFrame >= counter) {
+            if (entry->params.startFrame >= now) {
                 continue;
             }
             if (entry->kind == 0xfe) {

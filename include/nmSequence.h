@@ -35,8 +35,14 @@ struct NmNode
     u32 allocSize;   // 0x08. Size of the whole allocation, header included
     NmNode* prev;    // 0x0c
     NmNode* next;    // 0x10
-    NmObject* obj;   // 0x14
+    void* obj;       // 0x14. The payload behind the node: an NmObject for a command-list node (nmNodeObject), the screen's own record elsewhere
 };
+
+// The command-list view of a node's payload.
+static inline NmObject* nmNodeObject(NmNode* node)
+{
+    return node->obj;
+}
 
 /* Retail tests a node cursor against NULL as an inlined value (`sltu`, `xori`, then the branch), not as a direct branch on the pointer:
  * FUN_003c5d40 at 0x3c5dc4 (backward walk) and FUN_003c5fa0 at 0x3c603c (forward walk). */
@@ -55,8 +61,17 @@ typedef struct NmList
     s16 flags;       // 0x0e. Bit 1 is set while the cursor walks and cleared by FUN_003c4dc0
 } NmList;
 
-// Callbacks are called unprototyped (the callers pass up to four register arguments).
+// The exit callback and the callbacks of the sequences nobody typed yet are called unprototyped.
 typedef int (*NmCallback)();
+// The command-list callbacks (nmCmdList.c). The context (the NmContext of the screen, which every screen reads through its own work
+// struct) and the node are passed as void*: each callee holds them as the type its screen uses.
+typedef void (*NmUpdateCallback)(void* context);
+typedef void (*NmDrawCallback)(s32 drawX, s32 drawY, u32 alpha, void* context);
+typedef void (*NmItemCallback)(s32 x, s32 y, u32 alpha, void* context, void* node);
+// The node callbacks of an NmContext (nmList.c): called with (context, node).
+typedef u32 (*NmNodeCallback)(void* context, void* node);
+// The per-frame handler of an NmSeqWork: called with the context.
+typedef u32 (*NmHandlerCallback)(void* context);
 // A node step callback returns the next step to run (or NULL once the node is settled).
 typedef void* (*NmStepFunc)();
 typedef s32 (*NmCompareFunc)(const void *left, const void *right);
@@ -96,10 +111,10 @@ typedef struct NmManager
     s32 itemCount;           // 0x20
     NmScroll scroll;         // 0x24
     NmNode* topNode;         // 0x2c. First visible node (its object key[2] is the first index)
-    NmCallback itemCallback; // 0x30. Called with (x, y, alpha, context, node) for every item
-    NmCallback drawCallback; // 0x34. Called with (drawX, drawY, alpha, context)
-    NmCallback updateCallback; // 0x38. Called with (context) every frame
-    NmCallback inputCallback; // 0x3c. Called with (context) after the pad input was handled
+    NmItemCallback itemCallback; // 0x30. Called with (x, y, alpha, context, node) for every item
+    NmDrawCallback drawCallback; // 0x34. Called with (drawX, drawY, alpha, context)
+    NmUpdateCallback updateCallback; // 0x38. Called with (context) every frame
+    NmUpdateCallback inputCallback; // 0x3c. Called with (context) after the pad input was handled
     NmCallback exitCallback; // 0x40
     void* work;              // 0x44. Object the owning sequence keeps for its screen
 } NmManager;
@@ -108,12 +123,19 @@ struct NmContext
 {
     u32 id;               // 0x00
     NmList list;          // 0x04. list.cursor is the node picked by the player
-    NmCallback onCreate;  // 0x14. Called with (context, node) after a node was created
-    NmCallback onDestroy; // 0x18. Called with (context, node) before a node is destroyed
-    NmCallback onCheck;   // 0x1c. Called with (context, node), a non-zero result destroys the node
+    NmNodeCallback onCreate;  // 0x14. Called with (context, node) after a node was created
+    NmNodeCallback onDestroy; // 0x18. Called with (context, node) before a node is destroyed
+    NmNodeCallback onCheck;   // 0x1c. Called with (context, node), a non-zero result destroys the node
     u32 workSize;         // 0x20. Size of the work area behind the context
-    NmManager* mgr;       // 0x24. Work area
+    void* work;           // 0x24. Work area behind the context: an NmManager for a command list (nmContextManager), the NmSeqWork of a
+                          // sequence, or the work of a plain list (FUN_003c44d0 points it right behind the context)
 };
+
+// The command-list view of a context's work area.
+static inline NmManager* nmContextManager(NmContext* context)
+{
+    return context->work;
+}
 
 // State of the current message window (global at 0x95be90; nmMesWindow* functions in nmCmdList.c).
 // Work area of a sequence created by FUN_003c5180: the context work starts with this 0x30 byte header, the
@@ -122,7 +144,7 @@ typedef struct NmSeqWork
 {
     u32 flags;           // 0x00. Bit 0: the sequence is finishing
     u32 unk_04;          // 0x04
-    NmCallback handler;  // 0x08. Called with the context every update, a non-zero result starts the finish
+    NmHandlerCallback handler;  // 0x08. Called with the context every update, a non-zero result starts the finish
     void* extra;         // 0x0c
     NmList delayed;      // 0x10. Nodes waiting out NmObject.argA frames before they run
     NmList finished;     // 0x20. Finished nodes that linger for NmObject.argB frames

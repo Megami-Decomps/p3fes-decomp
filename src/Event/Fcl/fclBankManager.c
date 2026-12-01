@@ -56,14 +56,12 @@ void FUN_003c6f50(NmContext* ctx);
 
 u32 LAB_003c5170[];
 
-s32 datGetFlag(s32 param_1);
-s32 FUN_003c5180(s32 param_1, s32 param_2);
 u32 FUN_003c5490(NmContext* ctx);
 
 void FUN_003c77a0(void);
 NmNode* FUN_003c5240(NmContext* ctx, u32 id, const NmNodeDesc* desc, u16 argA, u16 argB);
 void** FUN_003c5480(NmNode* node);
-u32 FUN_003c6c50(NmContext* ctx);
+NmNode* FUN_003c6c50(NmContext* ctx);
 NmNode* FUN_003c4e60(NmContext* ctx, NmList* list);
 u32 FUN_003c4de0(NmContext* ctx, NmList* list, NmNode* cursor);
 void FUN_003c6f50(NmContext* ctx);
@@ -88,7 +86,7 @@ static inline s32 FclBankSlotSharesOwner(FclBankSlot* slot)
     FclBankSlot* other;
     s32 j;
 
-    other = gFclBankManager->table->slots;
+    other = fclBankTable(gFclBankManager)->slots;
     for (j = 0; j < 3; j++) {
         if (other != slot && (other->flags & 1) != 0 && (other->flags & 8) != 0
             && (other->flags & 0x100) == (slot->flags & 0x100)
@@ -106,13 +104,13 @@ void* FUN_003cfe50(KwlnTask* task)
 {
     FclBankSlot* slot;
     FclBankTable* table;
-    FclBankNode* node;
-    FclBankNode* next;
+    NmNode* node;
+    NmNode* next;
     s32 i;
 
     K_ASSERT(gFclBankManager != 0, 0x270);
-    table = gFclBankManager->table;
-    for (node = gFclBankManager->nodes; node != 0; node = next) {
+    table = fclBankTable(gFclBankManager);
+    for (node = gFclBankManager->list.head; node != 0; node = next) {
         next = node->next;
         if (FUN_003cf6c0(node) == -1) {
             printf(gFclBankAssertFormat, "fclBankManager.c", 0x279);
@@ -260,7 +258,7 @@ FclBankWork* fclCombine003d04d0(void)
     if (gFclBankContext != 0) {
         return NULL;
     }
-    gFclBankContext = (NmContext *)FUN_003c5180((s32)FUN_003d2200, 0xe0);
+    gFclBankContext = FUN_003c5180(FUN_003d2200, 0xe0);
     work = FUN_003c5460(gFclBankContext);
     work->state = 1;
     work->list = FUN_003dfeb0(work);
@@ -285,7 +283,7 @@ void fclCombine003d0560(void)
             H_Cdvd_Destroy(work->resultRequest);
         }
         FUN_003dff00(work->list);
-        FUN_003c5220((NmContext*)gFclBankContext);
+        FUN_003c5220(gFclBankContext);
     }
     gFclBankContext = 0;
 }
@@ -301,7 +299,7 @@ s32 fclCombine003d0610(void)
 {
     FclBankWork* work;
 
-    if (FUN_003c5490((NmContext*)gFclBankContext) != 0) {
+    if (FUN_003c5490(gFclBankContext) != 0) {
         work = FUN_003c5460(gFclBankContext);
         FUN_0040e360();
         FUN_003c77a0();
@@ -313,7 +311,7 @@ s32 fclCombine003d0610(void)
             H_Cdvd_Destroy(work->resultRequest);
         }
         FUN_003dff00(work->list);
-        FUN_003c5220((NmContext*)gFclBankContext);
+        FUN_003c5220(gFclBankContext);
         gFclBankContext = 0;
         return 1;
     }
@@ -522,8 +520,9 @@ s32 fclCombine003d21d0(void)
 }
 
 // FUN_003D2200
-u32 FUN_003d2200(NmContext *context)
+u32 FUN_003d2200(void* contextArg)
 {
+    NmContext * context = contextArg;
     FclBankWork *work = FUN_003c5460(context);
     FclCombineSlot slots[12];
     s32 option;

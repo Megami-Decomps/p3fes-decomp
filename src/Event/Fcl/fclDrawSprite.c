@@ -768,7 +768,7 @@ u32 FUN_004105e0(FclShopTitleWork *work, FclShopTitleRow *row, const FclShopTitl
         case 6:
             node = FUN_003c4b50(work->listTask, &work->listTask->list, 4);
             if (node != NULL) {
-                peer = (FclShopTitleRow *)node->obj;
+                peer = node->obj;
             }
             key = event->operation - 4;
             memcpy(sprite, &keys[key], sizeof(FclTurnKey));

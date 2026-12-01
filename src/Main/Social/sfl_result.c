@@ -677,7 +677,7 @@ void brRewardAnimateCurrentEntry(void)
         }
     }
     idx = work->personaIndices[work->personaCursor];
-    nmMesWindowSetCurrentString(0, (const void*)datPersonaGetRow(work->entries[idx].header.data.card.id));
+    nmMesWindowSetCurrentString(0, datPersonaGetRow(work->entries[idx].header.data.card.id));
     FUN_003c7430(9);
     if (work->personaCursor == work->personaCount - 1) {
         work->flags |= 0x40;
@@ -693,7 +693,7 @@ void func_001f7030(void)
     K_ASSERT(gBrReward != NULL, 0x8c);
     work = gBrReward;
     nmMesWindowSetCurrentString(0, func_001775a0(1));
-    nmMesWindowSetCurrentString(1, (const void*)datPersonaGetRow(work->unkIds1[work->unkCursor1]));
+    nmMesWindowSetCurrentString(1, datPersonaGetRow(work->unkIds1[work->unkCursor1]));
     FUN_003c7430(14);
     work->state = 5;
 }
@@ -808,7 +808,7 @@ void func_001f70d0(void)
     K_ASSERT(gBrReward != NULL, 0x8c);
     work = gBrReward;
     nmMesWindowSetCurrentString(0, func_001775a0(1));
-    nmMesWindowSetCurrentString(1, (const void*)datPersonaGetRow(work->unkIds2[work->unkCursor2]));
+    nmMesWindowSetCurrentString(1, datPersonaGetRow(work->unkIds2[work->unkCursor2]));
     FUN_003c7430(16);
     work->state = 6;
 }

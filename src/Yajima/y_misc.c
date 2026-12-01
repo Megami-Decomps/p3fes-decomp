@@ -4933,7 +4933,7 @@ void FUN_0042bfd0(KwlnTask *task)
         offset = func_00423fe0(0, 0x7e, 0x7e, 0x20, 0x20);
         work->cursorPos.x = work->scroll.x + offset.x;
         work->cursorPos.y = work->scroll.y + offset.y;
-        work->cursorTask = Y_StParts_CreateSmapSymbolDirpTask((KwlnTask *)task, work->cursorPos.x, work->cursorPos.y, 0x20, 0x20, 1.0f);
+        work->cursorTask = Y_StParts_CreateSmapSymbolDirpTask(task, work->cursorPos.x, work->cursorPos.y, 0x20, 0x20, 1.0f);
     }
 }
 

@@ -2888,11 +2888,11 @@ void Y_StParts_DestroyStratumPartsProcTask(KwlnTask *task)
         }
     }
     if (work->spriteSet != 0) {
-        func_001124b0((void *)work->spriteSet);
+        func_001124b0(work->spriteSet);
         work->spriteSet = 0;
     }
     if (work->spriteSet2 != 0) {
-        func_001124b0((void *)work->spriteSet2);
+        func_001124b0(work->spriteSet2);
         work->spriteSet2 = 0;
     }
     for (i = 0; i < 0x38; i++) {
@@ -6072,7 +6072,7 @@ void *Y_StParts_UpdateEneDeadEffectProcTask(KwlnTask *task)
     switch (work->state) {
     case 0:
         work->position.y = work->position.y + 100.0f;
-        func_001a91b0((KwlnTask *)(K_Field_Get()->battleEffectTasks[4]), &work->position);
+        func_001a91b0((K_Field_Get()->battleEffectTasks[4]), &work->position);
         work->state = 1;
         break;
     case 1:
@@ -6167,7 +6167,7 @@ u32 FUN_00454520(YVec3f input, char slot)
     delta.x = data->position.x - input.x;
     delta.y = data->position.y - input.y;
     delta.z = data->position.z - input.z;
-    if (RwV3dLength((const RwV3d *)&delta) < radius->radius) {
+    if (RwV3dLength(&delta) < radius->radius) {
         inside = 1;
     }
     return inside;
@@ -8054,7 +8054,7 @@ void Y_StParts_DestroyTimeLimitDrawTask(KwlnTask *task)
 
     work = task->workData;
     if (work->handle != 0) {
-        func_001124b0((void *)work->handle);
+        func_001124b0(work->handle);
         work->handle = 0;
     }
     RwFree(task->workData);
