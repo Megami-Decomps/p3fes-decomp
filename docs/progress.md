@@ -63,8 +63,8 @@ From the committed [`progress/metrics.json`](../progress/metrics.json):
 
 | Scope | Known functions | Matching (`verify.py`) | Linked from C |
 |---|---:|---:|---:|
-| Essential (`config/function_scope.json`) | 8,291 | 8,213 (99.059%) | 8,211 (99.035%) |
-| Whole executable | 14,050 (14,049 with a verifier row) | 10,218 (72.726%) | 9,366 (66.662%) |
+| Essential (`config/function_scope.json`) | 8,291 | 8,213 (99.059%) | 8,212 (99.047%) |
+| Whole executable | 14,050 (14,049 with a verifier row) | 10,218 (72.726%) | 9,367 (66.669%) |
 
 Essential statuses: 8,213 `MATCH` and 78 `NONMATCHING`. Whole-executable statuses: 10,218
 `MATCH`, 3,829 `NONMATCHING` and 2 `STUB`. Matched body bytes (the compiled object sizes, not

@@ -54,8 +54,8 @@ middleware, the SDK and the compiler runtime archives. 8.45% of its bytes match.
 RenderWare library units (`src/rw/b119`) keep every function's name and signature but link
 from retail's bytes, pending a clean-room decompilation from the binary
 ([vendor code](docs/vendor-code.md)). Of the 8,291 essential
-Persona-specific functions 8,213 match (99.059%) and 8,211 are linked from C (99.035%);
-across the whole executable 9,366 of 14,050 functions are linked from C (66.662%). The badges
+Persona-specific functions 8,213 match (99.059%) and 8,212 are linked from C (99.047%);
+across the whole executable 9,367 of 14,050 functions are linked from C (66.669%). The badges
 above read the generated snapshots in `progress/`, published to
 <https://megami-decomps.github.io/p3fes-decomp/>, and `python tools/progress.py
 --validate-dir progress --readme README.md` checks them; [Reading progress](docs/progress.md)
