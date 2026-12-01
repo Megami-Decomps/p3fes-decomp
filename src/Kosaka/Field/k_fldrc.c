@@ -59,16 +59,10 @@ typedef struct FldrcScriptLoadWork
     HCdvd* request;   // 0x04
     KwlnTask* scrTask; // 0x08
 } FldrcScriptLoadWork;
-extern u8 gFldFogBaseRed;
-extern u8 gFldFogBaseGreen;
-extern u8 gFldFogBaseBlue;
-extern u8 gFldFogBaseAlpha;
 
 /* Unrecovered engine entry points are kept typed at the ABI boundary. */
-extern u32 FUN_00100d80();
 extern u32 H_Cdvd_Destroy();
 extern u32 FUN_001016b0();
-extern u32 FUN_0017e480();
 typedef u32 (*KFldTaskUpdateFunc)(u32 task);
 typedef void (*KFldTaskDestroyFunc)(u32 task);
 extern u32 func_0019fdd0();
@@ -76,13 +70,10 @@ extern u32 func_0019fe20();
 extern u32 func_0019fe70();
 extern u32 func_0019fec0();
 extern u32 func_001a6350();
-extern u32 FUN_001a6400();
 extern u32 FUN_001a64f0();
 extern u32 func_001a7710();
-extern u32 FUN_001d4610();
 extern u32 fldFilterBeginTransition();
 extern void FUN_001d5130(u32 alpha);
-extern u32 FUN_00318a50();
 extern u32 FUN_00318ad0();
 extern u32 FUN_00318b80();
 extern u32 FUN_0048da30();
@@ -96,19 +87,11 @@ extern void FUN_004932c0();
 extern u32 FUN_0049a290();
 extern u32 FUN_0049a7c0();
 static const RwV3d sFldrcUpAxis = { 0.0f, 1.0f, 0.0f }; // 00678f68
-extern u32 FUN_00523e68();
-extern u32 FUN_00524270();
-extern u32 FUN_001b9120();
-extern u32 FUN_001ba5f0(u32 parentTask, u16 majorId, u16 minorId,
-                        u16 param4, s16 param5, s16 param6, u32 flags,
-                        u8 param8, u8 param9, s16 param10,
-                        s32 param11, s32 param12, s32 param13, s32 param14);
 extern s32 iGpffffb470;
 
 static HCdvd* sFldFpcCdvd; // 007ce160. "field/pack/f%03d_%03d.fpc"
 static HCdvd* sFldPacCdvd; // 007ce15c. "field/pack/f%03d_%03d.pac"
 
-extern MtScene* gMtScene;
 extern char sFieldEnvFEnvPathFmt[];
 extern char sEverydayScriptTaskName[];
 extern char sFieldScriptEverydayBfPath[];
@@ -253,27 +236,6 @@ static inline void fldrc_apply_field_config(void* file)
     {
         func_001a1540(0, 0, 0x178, "CAUTION!! READ OLD VER ENV DATA");
     }
-}
-static u32 fldrc_event_override(u16 group, u32 id)
-{
-    if (((group == 6) && ((id == 4) || (id == 5) || (id == 7) || (id == 8) ||
-                          (id == 0x15) || (id == 0x16))) ||
-        ((group == 7) && ((id == 1) || (id == 3) || (id == 4) || (id == 5) ||
-                          (id == 6) || (id == 7) || (id == 0x0e) || (id == 0x0f))) ||
-        (group == 8) ||
-        ((group == 9) && ((id == 3) || (id == 4) || (id == 5) || (id == 6))) ||
-        ((group == 10) && (id == 2)) ||
-        ((group == 0x0e) && (id == 2)) ||
-        ((group == 0x0f) && (id == 1)) ||
-        ((group == 0x10) && ((id == 4) || (id == 5))))
-    {
-        if ((FUN_0017e480(4, 0x1b, 0x0c, 0x1f) == 1) ||
-            (FUN_0017e480(1, 1, 2, 0x1c) == 1))
-        {
-            return id;
-        }
-    }
-    return 0xffffffff;
 }
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 void *FUN_001b5df0(void *object, void *data);
@@ -955,17 +917,17 @@ void* FldRc_CreateResource(s16 majorId, s16 minorId)
 
     if (iGpffffb470 == 0)
     {
-        FUN_00524270(path, "field/model/f");
+        strcpy(path, "field/model/f");
     }
     else
     {
-        FUN_00524270(path, "field/pack/f");
+        strcpy(path, "field/pack/f");
     }
     sprintf(token, "%03d", majorId);
-    FUN_00523e68(path, token);
+    strcat(path, token);
     sprintf(token, "_%03d", minorId);
-    FUN_00523e68(path, token);
-    FUN_00523e68(path, ".rws");
+    strcat(path, token);
+    strcat(path, ".rws");
     return FldRc_CreateResourceFromPath(path);
 }
 
@@ -2608,6 +2570,6 @@ KwlnTask* K_Fldrc_CreateEverydayScriptTask(KwlnTask* parent)
     }
     task = kwlnTaskCreateWithAutoPriority(parent, 10, sEverydayScriptTaskName,
                                           K_Fldrc_UpdateEverydayScriptTask, K_Fldrc_DestroyEverydayScriptTask, work);
-    work->request = (HCdvd*)FUN_00100d80(sFieldScriptEverydayBfPath, 0);
+    work->request = (HCdvd*)H_Cdvd_Request(sFieldScriptEverydayBfPath, 0);
     return task;
 }

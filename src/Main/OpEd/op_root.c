@@ -12,24 +12,17 @@
 #include "Kernel/Kwln/kwln.h"
 #include "h_fade.h"
 #include "Kernel/h_malloc.h"
+#include "h_snd.h"
+#include "h_sfdply.h"
 void opRoot00265b30(void);
 void opRoot00265bb0(void);
 void opRoot00266060(void);
-void gmRootStartOpeningTask(void);
-void gmRootStartCalendarTask(void);
-void func_0017d820(u32 arg);
-u32 func_00182750(u32 arg);
-u32 func_0017fad0(void);
-u32 clndCreateTask(void);
 u32 func_00188660(void);
 void func_00188680(void);
 KwlnTask* func_00188860(KwlnTask* parent);
 u32 opRoot00265dc0(void);
 u32 opRoot00265e30(void);
 void opRoot00265ef0(KwlnTask* task);
-void* gmRootUpdateTask(KwlnTask* gmRootTask);
-void gmRootDestroyTask(KwlnTask* gmRootTask);
-u32 opRootCreateTask(KwlnTask* task);
 extern void kwlnTaskAddChild();
 extern void opResInit(OpResWork* work);
 extern void opLogoInit();      /* op logo task */
@@ -70,7 +63,6 @@ static u8 sMovieToggle;     // 007ce384. Alternates the two opening movies
 
 void func_00265030(void);
 KwlnTask* FUN_00420340(KwlnTask* parentTask, u32 mode);
-int H_Snd_GetCurrentBgmId(void);
 u8 H_Snd_PlayBgm(s16 id, s32 unused);
 void func_00269f50(void);
 void opMenuDrawTitleRasters(void);
@@ -91,7 +83,6 @@ void opResShutdown(void);
 void H_Free(void* memory);
 void opResDestroyLogo(void);
 void opTitle002694b0(void);
-extern KwlnTask* func_0010bc20(KwlnTask* parent, s32 id);
 extern KwlnTask* func_001938e0(KwlnTask* parent);
 extern KwlnTask* func_001928d0(void);
 extern KwlnTask* func_00192aa0(void);

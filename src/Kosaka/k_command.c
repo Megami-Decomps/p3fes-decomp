@@ -56,7 +56,6 @@ static s32 sCmdTimeLimitFrame; // 007ce270
  */
 extern u16 MT_Scene_CreateResModelNpc(u16 resId, u16 param_2, Model* mdl);
 extern void H_Pad_StartRumblePattern(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
-extern void func_00103cb0(void);
 extern void func_001d6270(KwlnTask* parent, s32 mode, s32 value);
 extern KwlnTask* func_001d6630(KwlnTask* parentTask, s32 duration, s32 heading);
 extern void FUN_003c8f70(void);
@@ -65,12 +64,9 @@ extern f32 KDraw_MatrixYawDeg(void* matrix);
 extern u32 func_001d00b0(void);
 extern u32 func_001d1a90(void);
 extern u32 func_001d1ce0(void);
-extern void func_001cd870(s32 index);
 extern void func_004c43b0(void);
 extern void func_0030c440(void);
 extern void FUN_003952d0(s32 arg0, s32 arg1, s32 arg2);
-extern void func_0045a400(void);
-extern void FUN_0035bc00(s32 arg0, u32 arg1, u32 arg2, u32 arg3);
 extern void func_0027d8d0(void);
 extern void func_003b78b0(u16 resourceId, void* data, void* values);
 extern void func_0019c320(KwlnTask* task, f32 value);
@@ -97,8 +93,6 @@ static const char sFldEnvSoundFiles[14][0x40] = // 0067f040
     "ENV_054.ADX",
 };
 
-void* func_001c0960(KwlnTask* fadeTask);
-void func_001c0d30(KwlnTask* fadeTask);
 
 
 // FUN_001c2480

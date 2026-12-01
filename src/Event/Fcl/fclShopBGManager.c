@@ -13,9 +13,6 @@ void* FUN_003c5460();
 
 void H_Maestro_00111c50(KwlnTask* hmaestroTask);
 void H_Maestro_SetAlphaMult(KwlnTask* hmaestroTask, f32 alphaMult);
-extern float gRadToDegFactor2;
-float gPI;
-float gNegHalfPi;
 
 
 

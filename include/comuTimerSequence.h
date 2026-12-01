@@ -62,4 +62,8 @@ typedef struct ComuFieldSeqReq
     u8 unk_0a[0x12]; // 0x0a
 } ComuFieldSeqReq;
 
+u32 FUN_003bffa0(u32* eventId, u32* argument1, u32* argument2);
+
+KwlnTask* comuTimerCreateRevMailSeqTask(KwlnTask* parent, u16 sceneResourceId);
+
 #endif

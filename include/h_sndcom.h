@@ -8,4 +8,9 @@ void func_0010d7b0(s16 index, s16 fileIndex, void* data0, u32 data0Size, void* d
 u32 func_0010d910(s16 index);
 void func_0010da70(s16 bank, s16 cue);
 
+typedef struct HSfdImage HSfdImage;
+HSfdImage* func_0010e500(void* stream);
+
+void* tmxImageWriteCallback(void* stream, void* output);
+
 #endif

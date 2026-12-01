@@ -77,7 +77,6 @@ extern const BtlResDesc gBtlResDescs[];
 extern u32 gBtlResPoolUsed;
 extern HCdvd* gBtlResCdvd;
 extern u32 gBtlResLoadIndex;
-extern f32 gBtlCameraFovDefault;
 /* The clamp range of the starting fatigue counter of one party member (func_0027d8d0). */
 typedef struct BtlFatigueRange
 {
@@ -85,21 +84,9 @@ typedef struct BtlFatigueRange
     u16 upper;
 } BtlFatigueRange;
 extern BtlFatigueRange* DAT_007ce490;
-/* Scenario mode copies party member record 3 of the party table into the block gBtlPlayerActorRecords points at, 0x818 bytes in
- * (0x4fa after record 3), and record 0 into record 9. */
-typedef struct BtlScenarioBackupBlock
-{
-    u8 pad000[0x818];
-    BtlPartyActorRecord record;                     // 0x818
-} BtlScenarioBackupBlock;
-extern BtlScenarioBackupBlock* gBtlPlayerActorRecords;
-
-
 extern u32 func_0027dcd0(const BtlResDesc* descriptor, u32 synchronous);
 extern void func_0027df20(void);
 extern void* func_0027e1d0(KwlnTask* task);
-extern u32 func_002bfc90(void);
-extern u32 func_00300700(DatUnit* unit, u32 id);
 extern void func_002b6490(void);
 extern void func_002bc6d0(void);
 extern void func_002dd9b0(void);
@@ -820,16 +807,16 @@ void func_0027df20(void)
 
     if (datGetScenarioMode() != 0)
     {
-        memcpy(&gBtlPlayerActorRecords->record.geometry, &gBtlPartyActorRecords[3].geometry, 10);
-        memcpy(&gBtlPlayerActorRecords->record.geometry9, &gBtlPartyActorRecords[3].geometry9, 10);
-        gBtlPlayerActorRecords->record.scale = gBtlPartyActorRecords[3].scale;
-        gBtlPlayerActorRecords->record.unk_16 = gBtlPartyActorRecords[3].unk_16;
-        memcpy(&gBtlPlayerActorRecords->record.anim[0], &gBtlPartyActorRecords[3].anim[0], 4);
-        memcpy(&gBtlPlayerActorRecords->record.anim[1], &gBtlPartyActorRecords[3].anim[1], 4);
-        memcpy(&gBtlPlayerActorRecords->record.anim[2], &gBtlPartyActorRecords[3].anim[2], 4);
+        memcpy(&gBtlPlayerActorRecords[7].geometry, &gBtlPartyActorRecords[3].geometry, 10);
+        memcpy(&gBtlPlayerActorRecords[7].geometry9, &gBtlPartyActorRecords[3].geometry9, 10);
+        gBtlPlayerActorRecords[7].scale = gBtlPartyActorRecords[3].scale;
+        gBtlPlayerActorRecords[7].unk_16 = gBtlPartyActorRecords[3].unk_16;
+        memcpy(&gBtlPlayerActorRecords[7].anim[0], &gBtlPartyActorRecords[3].anim[0], 4);
+        memcpy(&gBtlPlayerActorRecords[7].anim[1], &gBtlPartyActorRecords[3].anim[1], 4);
+        memcpy(&gBtlPlayerActorRecords[7].anim[2], &gBtlPartyActorRecords[3].anim[2], 4);
         for (i = 0; i < 23; i++)
         {
-            memcpy(&gBtlPlayerActorRecords->record.table[i], &gBtlPartyActorRecords[3].table[i], 10);
+            memcpy(&gBtlPlayerActorRecords[7].table[i], &gBtlPartyActorRecords[3].table[i], 10);
             memcpy(&gMdlWeaponCueRows[7][i], &gMdlVoiceCueRows[10][i], sizeof(MdlCueRow));
         }
 

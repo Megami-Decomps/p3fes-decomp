@@ -30,16 +30,8 @@
 
 
 
-extern void func_0021a760(u16);
-extern void func_0034fe30(float, u32, float, float);
-extern void FUN_0034fd70(u32, u32);
 
-void func_001fb1b0(u32 param_1,u32 param_2);
-u8 func_001fc230(DatPersonaWork* persona);
-void func_001fc980(u8* event, u16* result, s32* count);
-void func_001fce20(u8* persona, u16* skills, s32 count);
 
-extern u8* gEncountTbl;
 
 
 
@@ -49,7 +41,6 @@ extern u8* gEncountTbl;
 
 
 
-extern void* sflResGetTutorialFileUnchecked();
 extern s32 printf(const char *, ...);
 extern void brPanel002350f0(void);
 extern void func_00278550(void);
@@ -58,85 +49,27 @@ extern void func_00275a80(void);
 extern void func_00276920(void);
 extern void func_00276d30(void);
 extern void func_00275a90(void);
-extern void func_0010a370(s32, const char *);
-extern s32 func_0016d280(s32);
-extern void func_0024da00(void *);
-extern void sflCamera0024d110(void *);
-extern void sflScript00259610(void *);
 extern void func_00215fc0(void);
-extern u32 func_00254f70(void);
-extern u32 func_00259740(void);
 extern u32 sflCount0025b640(void);
 extern void sflCount0025b5f0(void);
-extern u8 *func_00256030(void);
-extern void func_003c7990(s32);
-extern u32 nmMesWindowCloseCurrent(s32);
-extern u32 func_003c78d0(void);
-extern void func_003c94e0(void *);
-extern void func_003c9790(s32);
-extern void sflCamera0024d1c0(void);
-extern void func_0023b990(void);
-extern void bpTexSortVisibleNodes(void);
 extern void func_002168f0(void);
-extern void sflPersonaShutdown();
-extern void sflCount0025b4b0(void);
 extern void func_00215aa0(void);
-extern void sflPsel00260a10(void);
 extern void sflScriptClearWork(void);
-extern void sflCamera0024d160(void);
-extern void func_0024fd10(void *);
-extern void func_0024d8d0(void *);
-extern void sflCamera0024d2e0(s32, void *);
-extern void sflCamera0024d940(void *, void *);
-extern void sflCamera0024d9a0(void *, void *);
-extern void sflCamera0024d280(void *);
-extern void func_0024d4c0(s32);
-extern u32 func_00255130(void);
-extern void func_002551b0(void *);
-extern void sflScript00259690(void *, u32);
-extern void func_0020b250(void *);
 extern void sflDataSetupLayoutPanel(void *);
-extern void func_0020c590(void *, u16);
 extern void sflDataSetupFramePanel(void *);
 extern void func_0020c5f0(void *, u32, u32);
 extern void func_0024fd80(void *);
-extern f32 pscModelPanelScale(void *, f32);
-extern void func_0020c400(void *, const float *, float, float *);
 extern void sflResSetSpriteScale(void *, const f32 *);
 extern void sflResSetSpriteRotation(void *, const f32 *);
 extern void func_0020ac90(void *);
 extern void *sflResGetBaseSpriteData(void);
 extern void func_00217590(u16);
 extern void func_00215b00(void);
-extern void scrReleaseScript(void *);
-extern void *scrStartScriptFirstPrcd(void *header);
-extern void func_0021ab80(u16 id);
-extern u32 func_00255130(void);
-extern void func_002599c0(u32, u32);
-extern void func_00259a60(u32, s32);
-extern f32 fptodp(f32);
 extern void sflResRequestBaseArchive(void);
 extern u32 func_0021a120(void);
 extern void *sflResGetBaseDataFile(s32);
 extern void datSetMoney(u32);
-extern void func_001828d0(s16, void *, void *);
-extern void func_001828d0_2arg(s16, void *);
-extern void memcpy(void *, const void *, u32);
-extern u32 func_003c7c20(s32, u32, u32);
-extern const char *h_camp_getAcademicLevelString(s16);
-extern const char *h_camp_getCharmLevelString(s16);
-extern const char *h_camp_getCourageLevelString(s16);
 extern u32 sflCard00259380(void);
-extern u32 func_0016c6f0(u32);
-extern u32 func_00177280(u32);
-extern u32 func_0011a810(u32);
-extern u32 func_0016c740(u32);
-extern u32 func_001772f0(u32);
-extern u32 func_0011a840(u32);
-extern u32 func_0016c790(u32);
-extern u32 func_00177360(u32);
-extern u32 func_0011a870(u32);
-extern u32 func_0016c920(u32);
 extern void sflResRequestTutorialArchive(void);
 /* Retail's calls in this unit (func_001fb130, func_001fb1b0, FUN_001f9e90) hand datPersonaGetByPcId the caller's
  * register at full width: no `andi $a0, $a0, 0xffff` before the jal, and some pass no argument at all (a0 is still the
@@ -144,14 +77,7 @@ extern void sflResRequestTutorialArchive(void);
  * is the one unit that never saw the prototype: an old-style declaration under the canonical name, and this file must
  * not include datPersonaGetByPcId.h. */
 DatPersonaWork* datPersonaGetByPcId();
-extern void func_0016cfe0(u32, u32);
-extern void func_0016d090(u32, u32);
-extern void func_0016d160(u32, u32);
-void func_001f13b0(KwlnTask *);
-void func_001f3270(KwlnTask *);
-void func_001f4a00(void);
 void brRewardAdvanceState(void);
-extern void *func_001f2300_update(KwlnTask *);
 void *brRootUpdateShuffleRootTask(KwlnTask *);
 // FUN_001f9d70
 void sflResult001f9d70(u32 pcId)
@@ -709,7 +635,7 @@ void func_001fb130(s32 pcId, s32 personaId)
 }
 
 // FUN_001FB1B0
-void func_001fb1b0(u32 source, u32 amount)
+s32 func_001fb1b0(u32 source, u32 amount)
 {
     DatPersonaWork* persona;
 
@@ -730,6 +656,8 @@ void func_001fb1b0(u32 source, u32 amount)
 #include "h_fade.h"
 #include "rw/rwcore.h"
 #include "rw/rprandom.h"
+#include "Battle/battle.h"
+#include "libc.h"
 
 
 
@@ -742,28 +670,9 @@ void func_001fb1b0(u32 source, u32 amount)
 
 
 
-static void brCopyWords(u8 *dst, const u8 *src, u32 count)
-{
-    u32 i;
-    for (i = 0; i < count; i++) {
-        dst[i] = src[i];
-    }
-}
 
-static u32 brRootFlags(void)
-{
-    return gBrRoot != NULL ? gBrRoot->flags : 0;
-}
 
-static u32 brCardFlags(void)
-{
-    return gBrCard != NULL ? gBrCard->flags : 0;
-}
 
-static u32 brRewardFlags(void)
-{
-    return gBrReward != NULL ? gBrReward->flags : 0;
-}
 
 
 

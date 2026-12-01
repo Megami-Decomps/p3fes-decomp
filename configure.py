@@ -245,6 +245,8 @@ def write_ninja(args, build, units: list[Path], picked: list[Path]) -> bool:
         "data": (f"{py} tools/data_audit.py --gate",
                  "data audit gate (every static table with a retail address, as the compiler laid it out, equals retail's bytes)",
                  [f"{BUILD}/SLUS_216.21.ok"] if plan is not None else []),   # the objects of the units the image is built from
+        "protos": (f"{py} tools/proto_conflicts.py --gate --lint",
+                   "prototype gates (no call without a prototype; one signature per function across the units)", []),
         "defuse": (f"{py} tools/defuse_check.py --gate",
                    "call sites agree with matched definitions (arity, void used)", []),
         "lint": (f"{py} tools/decomp_lint.py --severity error", "decomp lint gate (error tier)", []),

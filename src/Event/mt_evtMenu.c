@@ -186,7 +186,6 @@ static s32 sResPickCount;
 extern RwV3d gEvtPathOrigin;
 extern RwV3d gEvtPathTarget;
 extern EvtBezierPath gEvtMenuPathBackup; // the path editor's backup copy of gEvtMenuPath
-extern EvtBezierPath gEvtMenuPath; // the path the event menu edits
 static u16 sResPickIds[0x1e];
 extern RwV3d DAT_00958890;
 extern RwV3d DAT_009588a0;
@@ -196,12 +195,7 @@ extern const KWindowEntryDescriptor DAT_006a06b0[1];
 extern const KWindowEntryDescriptor DAT_006a06d0[1];
 extern const KWindowEntryDescriptor DAT_006a06f0[1];
 extern const KWindowEntryDescriptor DAT_006a0730[2];
-extern f32 PTR_s_COMSE_007cd3d4_f32;
 extern u8 *PTR_s_START_0069e100[];
-extern f32 DAT_0069eadc_f32[];
-extern f32 DAT_0069eae0_f32[];
-extern f32 DAT_0069eb1c_f32[];
-extern f32 DAT_0069eb20_f32[];
 
 
 // 0xc-byte row of heading characters, one row per menu item.
@@ -217,16 +211,10 @@ typedef union EvtNodeKindLabels
 extern const EvtNodeKindLabels gEvtNodeKindLabels;
 
 u32 FUN_00524388(const char *param_1);
-bool func_0036f480(void);
 u32 FUN_00523ac8(); // (buffer, format, ...)
 
-extern void FUN_00523ac8_evt4(u8 *param_1,const char *param_2,void *param_3,void *param_4);
 float evtCommandParamF32(int param_1);
-long FUN_0038ab00(int param_1,u64 param_2);
-u16 * FUN_00366540(u64 param_1,int param_2,long param_3,long param_4);
 u32 FUN_00375f30(s32 column, s32 row, EvtEventWork* menu);
-void FUN_00361050(int param_1,u32 param_2);
-void FUN_00361070(u64 param_1);
 void mdlEffectGetPackedColor(void* object, u32 *color);
 s32 FUN_00397520(EvtEventWork* menu, u8* buffer);
 u32 evtCutinGetSequenceIndex(EvtEventWork* menu);
@@ -246,20 +234,10 @@ void FUN_00100780(u32 task,RwRGBA color);
 void FUN_00386110(RwV3d** outPosition, RwV3d** outTarget);
 void FUN_00386210(RwV3d** outPosition, RwV3d** outTarget);
 void FUN_00386390(u16** outTable, s32** outFirst, u32** outSecond, u32* outValue);
-void evtMenuClearSlots(void);
-void FUN_00386d50(int param_1);
-void FUN_00386f70(float param_1,float *param_2,float *param_3,u8 *param_4);
-void FUN_00388a40(float param_1,float *param_2,float *param_3,u8 *param_4);
 // Text of a float value slot (mdlEffect.c).
 extern u32 FUN_00530da0(f32 value);
 
 u32 FUN_00397870(EvtEventWork* menu, s32 index, u32 *param_3,u32 *param_4,u32 *param_5,u32 *param_6);
-extern u32 FUN_00397870_i(int param_1,int param_2,u32 *param_3,u32 *param_4,u32 *param_5,u32 *param_6);
-void FUN_0038a590(int param_1,long param_2);
-void FUN_0038cc10(int param_1,u16 *param_2,long param_3);
-void sceneLightSlotSet(long param_1,long param_2,u32 param_3,u32 *param_4, u32 *param_5,u32 *param_6);
-void FUN_0038d6b0(long param_1,u32 param_2);
-void FUN_0038dad0(u32 param_1,long param_2,u64 param_3);
 
 #pragma push
 #pragma opt_loop_invariants on
@@ -1275,7 +1253,7 @@ void FUN_00371790(s32 column, s32 row, u32 index, EvtEventWork* menu)
         case 3:
         case 4:
         case 5:
-            if (FUN_00397580((EvtCutinWork*)menu, source - 1, &groupBase) == 1) {
+            if (FUN_00397580(menu, source - 1, &groupBase) == 1) {
                 first = groupBase;
                 if (first != 0xffff) {
                     y = row * 12;
@@ -1461,7 +1439,7 @@ s32 FUN_00371dd0(s32 column, s32 row, EvtEventWork *menu)
             menu->messagePageField = 0;
         }
     }
-    validGroup = FUN_00397580((EvtCutinWork *)menu, group - 1, &groupBase);
+    validGroup = FUN_00397580(menu, group - 1, &groupBase);
     if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) {
         if (validGroup == 0) {
             switch (source) {

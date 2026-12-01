@@ -35,15 +35,6 @@ typedef struct BrDataArcanaRangeEntry
 
 typedef char BrDataArcanaRangeEntry_size_must_be_4[sizeof(BrDataArcanaRangeEntry) == 4 ? 1 : -1];
 
-// 0x1c bytes (28 bytes)
-typedef struct BrDataCategoryEntry
-{
-    u32 flags;       // 0x00
-    u8 unk_04[0x18]; // 0x04
-} BrDataCategoryEntry;
-
-typedef char BrDataCategoryEntry_size_must_be_0x1c[sizeof(BrDataCategoryEntry) == 0x1c ? 1 : -1];
-
 void func_001fb3f0(const BrDataEquipmentPreset* entries, s32 lowerBound, s32 range,
                    s32* firstIndex, s32* indexCount);
 void func_001fb4b0(DatPersonaLearnEntry* entries, s32 capacity, s32 lowerBound,
@@ -67,5 +58,7 @@ s32 func_001fbdf0(s32 start, s32 end, s32 amount, s32 category, s32 scaleMode);
 s32 func_001fbfa0(s32 personaLevel, s32 enemyLevel, s32 amount, u16 growthSkill, s32 category, s32 scaleMode);
 s32 func_001fbca0(u16 id);
 BrDataArcanaRangeEntry* func_001fbd50(u16 id, s32 index);
+
+u32 func_001fc230(DatPersonaWork* persona);
 
 #endif

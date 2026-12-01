@@ -18,4 +18,11 @@ u32 func_002ddc10(u32 unitId);
 
 
 
+/* 007ce500. 1 once func_002dd9b0 has loaded the battle voice archives; the voice packet func_002e2d70 (btlVoice.c) requests its stream only while it is 0 */
+extern u32 gBtlVoiceAfsLoaded;
+
+void btlSound002dcf80(s16 channel, s32 fadeFrames);
+
+BtlPacket* btlSoundCreateWaitPacket(void);
+
 #endif

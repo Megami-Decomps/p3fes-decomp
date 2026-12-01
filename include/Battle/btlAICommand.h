@@ -193,4 +193,6 @@ u32 func_002cf890(void);
 u32 btlAICommandScriptCollectSkills(void);
 u32 btlAICommandScriptSpawnChild(void);
 
+u32 btlAICommandTryReleaseProc(BtlTarget* work);
+
 #endif

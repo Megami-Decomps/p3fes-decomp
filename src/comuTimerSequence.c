@@ -36,7 +36,6 @@ void* FUN_003bf720(KwlnTask* task);
 void* FUN_003bf8e0(KwlnTask* task);
 void* FUN_003bf950(KwlnTask* task);
 void* FUN_003bfae0(KwlnTask* task);
-u32 FUN_003bffa0(u32 *,u32 *,u32 *);
 void* FUN_003bfdb0(KwlnTask* task);
 void* FUN_003bff40(KwlnTask* task);
 void* FUN_003c03f0(KwlnTask* task);
@@ -59,7 +58,6 @@ void* FUN_003c18c0(KwlnTask* task);
 void comuTimerDestroyProcessTask(u8 *unusedTask);
 void* comuTimerUpdateRevMailSeqTask(KwlnTask* task);
 void comuTimerDestroyRevMailSeqTask(KwlnTask* task);
-void comuTimerCreateRevMailSeqTask(KwlnTask* parent, u16 sceneResourceId);
 
 s32 FUN_00172d70(s32* outSocialLinks);
 s32 func_0039ec70(EvtMessageWindow* window, u32 resource);
@@ -74,8 +72,6 @@ void FUN_00171c40(s32 socialLink, s32 enabled);
 
 
 
-int adminiGetNowSeqId();
-int adminiGetNextSeqId();
 
 static inline void ComuTimerWork_Reset(ComuTimerWork* work)
 {
@@ -340,7 +336,7 @@ static inline u32 comuOutingDateMatches(const ComuFixedOuting* outing, s32 month
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
-// FUN_003BFFA0
+// FUN_003bffa0
 u32 FUN_003bffa0(u32* eventId, u32* argument1, u32* argument2)
 {
     const ComuOutingAgenda* agenda;
@@ -1283,14 +1279,14 @@ void comuTimerDestroyRevMailSeqTask(KwlnTask* task)
     RwFree(work);
 }
 // FUN_003C2350
-void comuTimerCreateRevMailSeqTask(KwlnTask* parent, u16 sceneResourceId)
+KwlnTask* comuTimerCreateRevMailSeqTask(KwlnTask* parent, u16 sceneResourceId)
 {
     RevMailSeqWork* work;
 
     work = RwMalloc(sizeof(RevMailSeqWork), rwMEMHINTDUR_GLOBAL);
     memset(work, 0, sizeof(RevMailSeqWork));
     work->sceneResourceId = sceneResourceId;
-    kwlnTaskCreate(parent, "RevMailSeq", 0x10, comuTimerUpdateRevMailSeqTask, comuTimerDestroyRevMailSeqTask, work);
+    return kwlnTaskCreate(parent, "RevMailSeq", 0x10, comuTimerUpdateRevMailSeqTask, comuTimerDestroyRevMailSeqTask, work);
 }
 /* measured: FUN_003c23f0 nd 144 -> 0 with opt_loop_invariants on (retail recomputes the entry address from the index in each arm instead of caching it). */
 #pragma push

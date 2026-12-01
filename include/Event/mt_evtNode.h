@@ -5,6 +5,7 @@
 #include "rw/rwplcore.h"
 #include "Event/mt_evtMessage.h"
 #include "Scene/resrcManager.h"
+#include "Event/mt_evtCutin.h"
 
 // Bezier path of an event: a flag, the segment count and the control points. Segment n uses
 // points[3n .. 3n+3], so a path of `segments` segments carries 3 * segments + 1 points (up to 8
@@ -1695,21 +1696,63 @@ typedef struct EvtSceneFile
     u32 unk_0c;                       // 0x0c
 } EvtSceneFile;
 
+// 0x20-byte entry referenced by the event data entry table.
+typedef struct MtEvtCustomEntry
+{
+    u8 unk_00[0x10];  // 0x00
+    s32 unk_10;       // 0x10
+    union /* tagged: type */
+    {
+        u32 unk_14;   // 0x14: whole word
+        struct
+        {
+            s8 kind;  // 0x14
+            u8 unk_15;
+            u16 value;// 0x16
+        };
+    };
+    s32 type;         // 0x18
+    u8 unk_1c[0x04];  // 0x1c
+} MtEvtCustomEntry;
+
+// Resource list filled from the type-1 custom entries (10 slots, ids start at 30000).
+typedef struct
+{
+    s32 count;          // 0x00
+    void* resources[10]; // 0x04. Address of the .RMD data inside the event file
+    u16 ids[10];        // 0x2c
+    u32 values[10];     // 0x40. Size of that data
+} MtEvtCustomList10;
+
+// Resource list filled from the type-2 custom entries (5 slots, ids start at 31000).
+typedef struct
+{
+    s32 count;          // 0x00
+    s32 resources[5];   // 0x04
+    s16 ids[5];         // 0x18
+    u8 unk_22[2];       // 0x22
+    s32 values[5];      // 0x24
+} MtEvtCustomList5;
+
 typedef struct EvtSceneSource
 {
     u8 unk_00[8];                     // 0x00
     u32 word08;                       // 0x08: loaded from the event entry (FUN_0036db20)
     u8 unk_0c[4];                     // 0x0c
-    u32 fileBase;                     // 0x10: address of the package's file data
+    s32 fileBase;                     // 0x10: address of the package's file data
     u8 unk_14[4];                     // 0x14
     char (*names)[0x20];              // 0x18: node names, 0x20 bytes each
-    u8 unk_1c[0x24];                  // 0x1c
+    u8 unk_1c[0x18];                  // 0x1c
+    MtEvtCustomEntry* entries;        // 0x34: the custom-event entry table (0x20 bytes each)
+    s32 entryCount;                   // 0x38
+    u8 unk_3c[4];                     // 0x3c
     EvtSceneFile* files;              // 0x40
     s32 fileCount;                    // 0x44
     u8 unk_48[0xc];                   // 0x48
     EvtSceneNameRef* nameRefs;        // 0x54
     s32 nameCount;                    // 0x58
-    u8 unk_5c[8];                     // 0x5c
+    u8 unk_5c[4];                     // 0x5c
+    EvtCutinSequenceTable* cutinTable; // 0x60: the cut-in sequences (mt_evtCutin.c)
     EvtBezierPath* blocks;            // 0x64: array of paths
     u8 unk_68[8];                     // 0x68
     u32 word70;                       // 0x70: loaded from the event entry
@@ -1907,7 +1950,7 @@ typedef struct EvtLoadControl
 // They hold the debug menu's window handles and the event numbers.
 typedef struct EvtWorkSlots
 {
-    u32 unk_00;                // 0x00
+    s32 allocBaseline;         // 0x00 (work+0x928): gRwAllocatedBytes when the counter was last reset; FUN_00386d50 prints the difference
     KwlnTask* parentWindow;    // 0x04 (work+0x92c): the main event task, parent of the debug menu windows
     KwlnTask* windowTask;      // 0x08 (work+0x930): task whose end closes the event windows
     KwlnTask* eventTask;       // 0x0c (work+0x934): task that owns the running event record
@@ -2064,7 +2107,8 @@ typedef struct EvtEventWork
     s32 mode77c;                    // 0x77c
     EvtNode* previousNode;          // 0x780: selected node saved by the list page
     EvtShortQuad clipboardArea;     // 0x784: debug menu clipboard
-    u8 unk_78c[0xa0];               // 0x78c
+    MtEvtCustomList10 list1;        // 0x78c: type-1 custom entries (attached models, ids from 30000)
+    MtEvtCustomList5 list2;         // 0x7f4: type-2 custom entries (ids from 31000)
     EvtMessageWindow messageWindow; // 0x82c
     RwV4d functionCurvePreview;     // 0x84c: editable control point pairs
     u32 packedColor;                 // 0x85c: colour of the selected effect resource

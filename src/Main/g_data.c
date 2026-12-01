@@ -49,24 +49,6 @@ static const s16 academicLevelThreshold[6] = { 0, 20, 80, 140, 200, 260 }; // 00
 static const s16 charmLevelThreshold[6] =    { 0, 15, 30, 45, 60, 80 };    // 005e3078
 static const s16 courageLevelThreshold[6] =  { 0, 15, 30, 45, 60, 80 };    // 005e3088
 
-// 005e4150
-static const char* physicalConditionsString[13] = 
-{
-    "You recovered from your cold.",
-    "Your cold is not gone yet...",
-    "Your cold worsened because you're tired.",
-    "You've caught a cold.",
-    "You've become tired.",
-    "You're not tired anymore.",
-    "Your condition improved because you rested.",
-    "Your condition has improved.",
-    "You are no longer in great condition.",
-    "You're still tired.",
-    "You're no longer sick because you rested.",
-    "You're no longer tired because you rested.",
-    "The medicine cured your illness."
-};
-
 static s16 sSavedPartyIds[4]; // 007cdfa8
 static u32 sScenarioMode;     // 007cdfa4. See enum 'ScenarioMode'
 
@@ -78,7 +60,6 @@ extern u8 DAT_00830000_a[];
 extern u8 DAT_00830000_b[];
 extern u8 DAT_00830000_c[];
 
-extern void func_001754a0(u16 mode);
 
 const s8 gDatSocialLinkArcana[30] = // 005e3220
 {
@@ -348,7 +329,6 @@ static const DatNameRow sDatWeaponNames[257] = // 005dddc0
     { "Reserved", "Reserved", "Reserved", "Reserved", "Reserved" },
 };
 
-void func_00171b50(s32 socialLink);
 void FUN_00171c40(s32 socialLink, s32 enabled);
 void FUN_00171e90(s32 socialLink, u16 value);
 void FUN_00172200(s32 socialLink, s32 enabled);
@@ -356,12 +336,6 @@ void FUN_001723a0(s32 socialLink, s32 rank, s32 enabled);
 void FUN_001724a0(s32 socialLink, s32 rank, s32 enabled);
 extern f32 FUN_003bdb80(void);
 
-u8 func_0016d280(s32 exp);
-s16 func_0016e190(s32 socialLink);
-void func_0016e2b0(s16 socialLink, s32 amount);
-u32 func_00170c00(s16 pcId, s16 index, s16 delta);
-u16 func_001712d0(s16 id);
-u8 func_00171550(s16 unused1, s16 unused2, u16 index);
 
 
 #include "Camp/h_camp.h"
@@ -384,65 +358,12 @@ typedef struct CampFloatPair
     f32 y;
 } CampFloatPair;
 #define CAMP_PTR64(value) ((undefined8)(uintptr_t)(value))
-typedef struct CampDataBridgeRoot CampDataBridgeRoot;
-extern CampDataBridgeRoot* gCampDataBridge;
-#define gCampDataBridge gCampDataBridge
 extern s32* gDatItemTblRecords28;
 extern u8* gDatItemTblRecords16;
 static HCdvd* sItemTblRequest; // 007cdfe8
-extern u32 D_0083BB30[];
-extern u32 FUN_00111d50();
-extern u32 FUN_00111dd0();
-extern u32 FUN_00111ee0();
-extern u32 FUN_00111f20();
-extern u32 FUN_0011abd0();
-extern u32 FUN_00122710(KwlnTask* task, u32 command);
-extern u32 FUN_0012a560(f32, RwV2d, void*, s32);
-extern u32 FUN_0012ac60(f32, RwV2d, void*, s32);
-extern u32 FUN_00129b30(f32, RwV2d, void*, s32);
-extern void FUN_0013c240(void* work, s16 pcId, s16 equipmentType);
-extern void FUN_0013cf80(u32 pcId, void* work);
 extern u32 kwlnTaskGetState();
-extern void* h_campPersonaUpdateDispCtlDrawTask(KwlnTask* task);
-extern void* h_campSystemUpdateFrStatusRootTask(KwlnTask* task);
-extern void* h_campFrStatusUpdatePartyStatusRootTask(KwlnTask* task);
-extern void h_campPersonaDestroyDispCtlDrawTask(KwlnTask* task);
-void h_campFrStatusDestroyPartyStatusRootTask(KwlnTask*);
-void* FUN_001675e0(KwlnTask*);
-void FUN_001678e0(KwlnTask*);
-void* h_campFrStatusUpdatePersonaDrawTask(KwlnTask*);
-void h_campFrStatusDestroyPersonaDrawTask(KwlnTask*);
-void FUN_00167ef0(KwlnTask*);
-void FUN_00167f10(KwlnTask*);
-u32 FUN_00167f30(KwlnTask*);
-KwlnTask* h_campFrStatusCreatePersonaDrawTask(KwlnTask*, u32, CampFloatPair, u16, u16, u16);
-u32 FUN_00168040(void);
-u32 FUN_00168100(void);
-bool FUN_001681d0(void);
-void* h_campFrStatusUpdateFrStatusFlashDrawTask(KwlnTask*);
-bool FUN_001685b0(KwlnTask*);
-u32 FUN_001685d0(KwlnTask*);
-void FUN_001685e0(KwlnTask*, s32);
-void h_campFrStatusDestroyFrStatusFlashDrawTask(KwlnTask*);
-KwlnTask* h_campFrStatusCreateFrStatusFlashDrawTask(KwlnTask*, u32);
-u32 FUN_00168810(u32);
-void FUN_00169040(int);
-undefined4 FUN_00169330(void);
-bool FUN_00169420(void);
-undefined4 FUN_00169470(KwlnTask*);
-void FUN_00169AE0(int);
-void FUN_00169B90(void* resources, undefined8 coordinates,
-                  void* list, s32 alpha, undefined8 stackArg);
-undefined4 FUN_0016A030(void);
-undefined4 FUN_0016A6A0(void);
-void FUN_0016bc80(u32, u32, f32*);
-void FUN_0016bdb0(u32, u32, f32*);
 void FUN_0016bf80(u16, u16, void*) __attribute__((aligned(16)));
 void FUN_0016c010(void) __attribute__((aligned(16)));
-void FUN_0016a700(f32 depth, void* resources, undefined8 coordinates,
-                  void* list, s32 alpha);
-void FUN_0016af90(f32 depth, void* resources, undefined8 coordinates,
-                  void* list, s32 alpha);
 typedef struct CampBridgeScreenWork
 {
     u32 state;          /* 0x00 */
@@ -512,31 +433,6 @@ typedef struct CampTargetMenuWork
     void* childTask;           /* +0x1c */
     u32 result;                /* +0x20 */
 } CampTargetMenuWork;
-typedef struct CampDataBridgeRecord
-{
-    s16 axis0;                 /* +0x00 */
-    s16 axis1;                 /* +0x02 */
-    s16 axis2;                 /* +0x04 */
-    s16 axis3;                 /* +0x06 */
-    f32 value;                 /* +0x08 */
-    u32 reserved0c;            /* +0x0c */
-    u16 reserved10;            /* +0x10 */
-    s16 helpIndex;             /* +0x12 */
-    u32 color0;                /* +0x14 */
-    u32 color1;                /* +0x18 */
-    u32 reserved1c;            /* +0x1c */
-} CampDataBridgeRecord;
-typedef struct CampDataBridgeGroup
-{
-    s32 recordCount;           /* +0x00 */
-    s32 auxiliaryCount;        /* +0x04 */
-    CampDataBridgeRecord* records; /* +0x08 */
-    u8* auxiliaryData;         /* +0x0c */
-} CampDataBridgeGroup;
-typedef struct CampDataBridgeRoot
-{
-    CampDataBridgeGroup groups[2];
-} CampDataBridgeRoot;
 
 static inline u8 datGetLevel_impl(s16 pcId)
 {
@@ -845,7 +741,7 @@ void FUN_0016c1d0(void)
     H_Cdvd_ReadSync(sItemTblRequest);
     cdvd = sItemTblRequest;
     copySize = cdvd->fileSize;
-    memcpy(D_0083BB30, cdvd->fileMemory, copySize);
+    memcpy(gItemTblFile, cdvd->fileMemory, copySize);
 
     H_Cdvd_Destroy(sItemTblRequest);
     FUN_0016c2f0();
@@ -860,7 +756,7 @@ void FUN_0016c2f0(void)
     s32 scaled;
     u8* p;
 
-    data = (u8*)D_0083BB30;
+    data = (u8*)gItemTblFile;
     count = *(u32*)data;
     p = data + 0x10;
     gDatResource0Table = (DatResource0*)p;
@@ -2384,7 +2280,7 @@ u32 datGetSkipToTarget()
 }
 
 
-/* Removing this loses FUN_0016d280 (MATCH nd0 -> MISMATCH nd19) - measured W161. */
+/* Removing this loses func_0016d280 (MATCH nd0 -> MISMATCH nd19) - measured W161. */
 // FUN_0016ef70. Updates 'daysSinceApr5' and sets the correct 'FLG_DAY_*' flags
 void datSetDaysSinceApr5(s16 daysSinceApr5)
 {
@@ -4152,7 +4048,7 @@ f32 func_00171510(s16 row, s16 column)
 }
 
 // FUN_00171550
-u8 func_00171550(s16 unused1, s16 unused2, u16 index)
+u8 func_00171550(u8 unused1, u32 unused2, u16 index)
 {
     u32 random = RpRandom() % 100;
     s32 i;
@@ -4809,7 +4705,7 @@ void FUN_001727e0(void)
 }
 
 // FUN_00172820
-void FUN_00172820(s16 pcId)
+void FUN_00172820(s32 pcId)
 {
     gGlobalWork.flags[0x4c] |= 0x400;
     datSetPhysicalCondition(1, pcId);

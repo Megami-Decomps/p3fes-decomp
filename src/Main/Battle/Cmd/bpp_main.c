@@ -16,7 +16,6 @@
 void bppMain0020f680(void);
 u8* bppMain0020f720(u16 pcId);
 
-extern u32 func_0029b0c0(void* action);
 extern s32 bpMisc001ff5b0(void);
 extern u16 datGetPhysicalCondition(s16 pcId);
 extern void func_0022c720(void* panel, u16 pcId);

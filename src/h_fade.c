@@ -30,9 +30,7 @@ static s16 sFadeCounter;               // 007cdf04
 static s16 sFadeDuration;              // 007cdf00. In frames
 static s16 sFadeState __attribute__((section(".sdata")));                 // 007cdefc
 static u8 sFadeRed;                    // 007cdef8
-static u8 sbssPadRed[3];
 static u8 sFadeGreen;                  // 007cdef4
-static u8 sbssPadGreen[3];
 static u8 sFadeBlue;                   // 007cdef0
 static s16 sFadeDayEplAlphaFrame;      // 007cdeec
 static HSfdAsyncEntry* sFadeDayTmxRequest; // 007cdee8

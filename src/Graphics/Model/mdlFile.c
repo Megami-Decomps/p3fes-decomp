@@ -79,7 +79,6 @@ typedef struct MdlRuntimeState {
     u8 unk_3c[0x50];
     u32 minimumMode;
 } MdlRuntimeState;
-static const u32 sMdlNanBits = 0x7fffffff;
 typedef u8 *(*MdlMatAnimBeginFn)(MdlMatAnimChannel *channel, f32 scale);
 typedef u8 *(*MdlMatAnimBlendFn)(MdlMatAnimChannel *channel, MdlMatAnimChannel *other, f32 scale1, f32 scale2, f32 scale3);
 typedef u8 *(*MdlMatAnimCreateFn)(MdlMatAnimChannel *channel, f32 scale1, RwRGBA *color, f32 scale2);
@@ -108,25 +107,10 @@ typedef struct MdlMatAnimSearch {
     u32 collector;
     const char *name;
 } MdlMatAnimSearch;
-static inline uintptr_t MdlFile_AddOffsetFirst(uintptr_t offset, uintptr_t base)
-{
-  return offset + base;
-}
-static u64 gEffectVuOnes;
-static float _fStack_50;
-static u8 gEffectTint, bGpffffb855, bGpffffb856, bGpffffb857;
-u32 func_0031d6b0(void);
 void mdlFileEffectListClear(u32 *list);
-void func_0031dc80(u8 **list, s32 *color);
-void func_0031dd40(u8 **list, s32 *color);
-void mdlEffectListSetUniformScale(int *list, float scale[3]);
 void mdlEffectListReleaseNodes(u32 *list);
-void mdlEffectListRefreshHandles(u32 *list);
 void mdlEffectListReleaseHandles(u32 *list);
 /* All three retail callers pass the owning model, but this updater does not read it. */ void mdlRefreshSecondaryEffect(u8 *attachment, void *model);
-/* All three retail callers pass the owning model, but this updater does not read it. */ void func_0031e1e0(u8 *attachment, void *model);
-/* All three retail callers pass the owning model, but this updater does not read it. */ void func_0031e210(u8 *attachment, void *model);
-/* All three retail callers pass the owning model, but this updater does not read it. */ void func_0031e240(u8 *attachment, void *model);
 void mdlSetWrapperValue(int wrapper,u32 value);
 void mdlClearWrapperHandle(MdlFileAttachment *wrapper);
 /* Dereferences the resource pointer then returns the first word of its payload. */ u32 mdlReadResourceHeaderWord(u32* resource);
@@ -135,21 +119,8 @@ void FUN_0031e4d0(MdlCueOwner *owner, u16 type, u16 id);
 u32 func_0031ebe0(MdlCueOwner *owner);
 static s32 mdlFindTrackKeyIndex(MdlFileTrack *track, f32 sampleTime);
 u8 *mdlSampleTrackScalar(MdlFileTrack *track, f32 time);
-u8 *mdlBlendTrackSamples(MdlFileTrack *track, f32 sampleTime, MdlFileTrack *other, f32 otherTime, f32 blendFactor);
-void *mdlBlendTrackWithAlpha(float sampleTime,MdlFileTrack *track,float otherTime,const RwRGBA *other);
-void mdlApplyMaterialColorRow(void *row,void *material);
 static u32 *mdlSampleVec4Track(int *table, float t);
-u8 * mdlBlendVec4Tracks(float firstTime, int *track1, float secondTime, int *track2, float blend);
-void *mdlBlendTrackColorBytes(u8 *track, f32 time, u8 *color, f32 weight);
 void FUN_00320080(MdlMatAnimNode *node, f32 scale1, MdlMatAnimNode *other, f32 scale2, f32 scale3);
-u32 func_00320230(void);
-void mdlMatAnimFreeList(MdlMatAnimNode **list);
-void mdlMatAnimApplyScaled(MdlMatAnimNode **list, f32 scale);
-void func_003204a0(MdlMatAnimNode **list, f32 scale1, f32 scale2, f32 scale3);
-void mdlMatAnimApplyWithPivot(MdlMatAnimNode **list, f32 scale1, f32 scale2);
-void mdlMatAnimCopyNodeMaterial(MdlMatAnimNode **list);
-f32 mdlMatAnimMaxDuration(u8 **list);
-u32 func_00320880(RwStream *stream, MdlMatAnimNode **list, s32 chunkTag, void *clump);
 void *mdlMatAnimCollectMaterial(void *material, void *context);
 void *mdlMatAnimFlagMatchedAtomic(void *atomic, void *context);
 void *mdlMatAnimFlagClumpMatches(void *clump, void *context);
@@ -159,40 +130,12 @@ u32 FUN_00320fb0(u16 param_1);
 void mdlReleaseU16Ref(int wrapper);
 u32 mdlRetainU16Ref(int wrapper);
 void mdlAppendU32Entry(MdlU32List *list, u32 value);
-void GeometryBlockDestroy(int param_1);
- extern void FUN_003237c0_i(int param_1);
- extern void FUN_00323920_out(u8 *param_1);
- extern void FUN_00323a30_out(u8 *param_1);
-void GeometryMatrixBuild(RwMatrix *param_1,void *param_2,s32 param_3,f32 param_4);
-void GeometryMatrixBuildCombined(RwMatrix *param_1,void *param_2,s32 param_3,void *param_4);
-int FUN_00323fb0(u32 param_1,u32 param_2,int param_3,u16 param_4,u32 param_5);
-int mdlEffectResolveRelPtrA(int param_1);
- extern int FUN_003245b0_passthru(void);
-void mdlEffectSampleKeyState(u8 (*param_1) [16],int param_2,int param_3,
-
-                 u8 (*param_4) [16]);
-void FUN_00332210(int param_1);
-void FUN_003397d0(int param_1);
-void FUN_0033b0d0(int param_1);
-void FUN_0033bda0(int param_1);
-void FUN_0033be90(int param_1,int param_2);
-void FUN_0033cc10(int param_1,int param_2);
-void FUN_0033d890(int param_1);
-void FUN_0033d980(int param_1,int param_2);
-void FUN_0033e700(int param_1);
-void FUN_0033f590(int param_1,int param_2);
-void FUN_003402c0(int param_1);
-u32 FUN_00347170(u64 param_1);
 extern void FUN_0034fd70(void *object, s32 *packedColor);
-void mdlEffectUpdateScreenSprite(int *param_1);
-bool FUN_00351290(int param_1);
 extern u64 func_0010a240();
 extern u32 FUN_001a6400(u32 wrapper,u8 *value);
 extern u64 FUN_001b5ae0();
 extern u32 func_001eda00(u32 wrapper, u32 value);
 extern void FUN_00317a20(Model* param_1);
-extern void FUN_00358a30(float param_1,void *param_2,void *param_3,int param_4);
-extern void FUN_00359380(float param_1,void *param_2,int param_3);
 extern s32 func_0048ef30(RpUserDataArray *array);
 extern char *func_0048ef80(RpUserDataArray *array, s32 index);
 extern void *RpClumpForAllAtomics(void *clump, void *callback, void *data);
@@ -200,7 +143,6 @@ extern void *RpClumpForAllAtomics(void *clump, void *callback, void *data);
 extern u32 gMdlCueCacheUseCounter;
 extern MdlScalarSample gMdlScalarSample0; /* 0x007ce530: time, value */
 extern MdlScalarSample gMdlScalarSample1; /* 0x007ce538: time, value */
-extern u8 LAB_003209a8;
 typedef void (*MdlVoidFn)(...);
 #include "rw/rpworld.h"
 #include "rw/rphanim.h"
@@ -209,18 +151,12 @@ typedef void (*MdlVoidFn)(...);
 extern void Vpad_MarkDirty();
 extern void func_001ee220();
 extern void Vpad_SetColor();
-f32 gFrameDuration = (1.0f / 30.0f);   // 007cadd4. 33.3ms. Not sure where to place this
 typedef struct MdlShortVec8 {
     short values[8];
 } MdlShortVec8;
 void mdl003196d0(Model* mdl, u16 wpnIdx, s32 value);
 /* "model/", the model directory. Unsized: retail takes its address absolutely (lui/addiu at 0031e5a8), not through gp. */
 extern char DAT_007cca10[];
-void func_00314d30(void* state);
-void func_00314850(RpClump* clump, void* state, s16 id, u16 blendFrameCount, u16 flags);
-void* func_00313490(MdlAnimSlot* slot, void* hierarchy);
-void func_00316970(Model* mdl);
-extern void func_004916d0_callback(RpClump* object, void (*callback)(void), void* data);
 typedef struct MdlAnimResourceEntry
 {
     void* resource;
@@ -238,10 +174,6 @@ typedef struct MdlNpcModelRemap {
 extern MdlNpcModelRemap DAT_0069aee0[4];
 /* Ascending ids of the NPC models that have seasonal variants. */
 extern u16 DAT_0069af00[0xbe];
-u32 mdlBlendAnimInterpolators(RtAnimInterpolator* param_2, RtAnimInterpolator* param_3,
-                  RtAnimInterpolator* param_4, f32 param_1);
-u32 func_00319970(Model* param_1);
-int func_0031aad0(Model* param_1);
 void func_0031b4a0(char* param_1,u16 param_2);
 u32 func_0031b680(int param_1,int param_2,int *param_3,int *param_4);
 void func_0031c000(char* param_1,u16 param_2);
@@ -259,15 +191,7 @@ typedef struct MdlCacheSlot {
     u16 id; /* +0x6 */
 } MdlCacheSlot;
 extern MdlCacheSlot gMdlCueCacheSlots[3];
-u32 FUN_0031e420(u16 type, u32 id);
 u32 FUN_0031d900(MdlEffectListNode **list, MdlEffectListNode *source, u16 matrixIndex);
-u32 func_0031d700(MdlEffectListNode **source);
-u32 FUN_0031dff0(const void *source, u32 size);
-u32 func_0031e0b0(MdlRefWrapper *source);
-void func_0031ee80(MdlCue **dst, MdlCue **src);
-void func_0031eeb0(MdlCueOwner *owner);
-void func_0031eee0(MdlCue **slot);
-void FUN_0031f5c0(MdlCueOwner *owner);
 void FUN_0031f6d0(MdlCueOwner *owner, u16 a, u16 b, u16 c);
 
 
@@ -2510,7 +2434,6 @@ void *mdlBlendTrackColorBytes(u8 *track, f32 time, u8 *color, f32 weight)
 
 
 
-void mdlStoreColorBytes(void *sample, void *material);
 // FUN_0031FF40
 void mdlStoreColorBytes(void *sample, void *material)
 {

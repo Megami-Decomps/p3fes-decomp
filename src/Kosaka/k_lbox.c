@@ -13,39 +13,12 @@
 #include "Kosaka/k_assert.h"
 #include "Kernel/Kwln/kwlnTask.h"
 #include "Kosaka/k_lbox.h"
-extern void strcpy(void* destination, const void* source);
-extern s32 func_00524388(const char* text);
-extern f32 fptodp(f32 value);
-extern void func_00494cc0(void* colorData);
-extern void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task);
-extern void* func_001e78c0(s32 width, s32 height);
-extern void* func_00494be0(void);
-extern f32 func_001a4600(void* camera);
-extern u32 func_00195790(void);
+#include "libc.h"
 extern void H_Dbprt_Fmt3D(RwV2d pos, const char* fmt, ...);
 extern void H_Dbprt_FmtCol3D(RwV2d pos, RwRGBA color, const char* fmt, ...);
-extern void H_Dbprt_FmtCol3D_f32(RwV2d pos, RwRGBA color, const char* fmt, f32 value);
-extern s32 strlen(const char* text);
-extern void strcpy(void* destination, const void* source);
 extern const char sKLboxSourceFile[];
-static const char sKWindowValueLabel[] = "%s";
-static const char sKWindowType3Label[] = "%d";
-static const char sKWindowType4Label[] = "%.2f";
-static const char sKWindowTextLabel[] = "%s";
-void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task);
-void K_SceneDraw_DestroyKskListBoxTask(KwlnTask* task);
-void func_001a44a0(KwlnTask* task);
 void func_001a3c30(KwlnTask* task);
-u32 func_001a3f20(KwlnTask* task, const char* name);
-char* func_001a4010(KwlnTask* task, s32 id);
-void sdkLboxSetCallback(KwlnTask* task, u32 id, KWindowEntryCallback callback);
-void func_001a4090(KwlnTask* task, u32 id, const char* text);
-void* sdkLboxGetValuePtr(KwlnTask* task, u32 id);
-void func_001a41f0(KwlnTask* task, u32 id, s32 value);
-void func_001a4260(KwlnTask* task, u32 id, s32 value, s32 minValue,
-                   s32 maxValue);
 KWindowEntry* func_001a4330(KwlnTask* task, s32 id);
-s32 func_001a4510(KwlnTask* task);
 
 static inline KWindowManagerWork* KWindow_GetManager(KwlnTask* task)
 {

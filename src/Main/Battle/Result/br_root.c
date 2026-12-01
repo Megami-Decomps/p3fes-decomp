@@ -41,6 +41,9 @@
 #include "Main/Battle/Result/br_item.h"
 #include "Graphics/Model/mdlManager.h"
 #include "Main/Social/gc_model.h"
+#include "Battle/battle.h"
+#include "libc.h"
+#include "Yajima/y_misc_callees.h"
 typedef struct Model Model;
 #define MDL_READASYNC 0
 #define MODEL_TYPE_FLD 4
@@ -102,29 +105,6 @@ typedef struct RuntimeFieldEditorWork
     void* choiceTask;
     s32 selection;
 } RuntimeFieldEditorWork;
-extern void sdkLboxAddDescriptors(void* task, const void* descriptors, u32 count);
-extern s32 func_001a4510(void* task);
-extern void* func_001a4010(void* task, u32 index);
-extern void FUN_00524270(void* destination, const char* source);
-extern void* sdkLboxGetValuePtr(void* task, u32 id);
-extern void* K_Draw_GetPositionMatrix(void* task);
-extern void K_Draw_SetPositionPos(void* task, const RuntimeVec3* position);
-extern void K_Draw_MovePositionInDir(f32 distance, void* task,
-                                     const RuntimeVec3* direction);
-extern void K_Draw_RotatePosition(void* task, const RuntimeVec3* axis,
-                                  f32 angle);
-extern void* func_001a5000(void* task);
-extern void* func_001a4cd0(s32 parent);
-extern u32 func_001a3f20(void* task, const char* name);
-extern void* FUN_00316e00(u16 majorId, u16 minorId, s32 mode);
-extern void* func_00316b40(s32 majorId, s32 minorId, const char* path,
-                           s32 mode);
-extern u16 func_003b6270(u16 resourceId, u8 type, void* model);
-extern void func_001ad8c0(f32 value, void* controller);
-extern void func_001ad890(void* controller, u32 flags);
-extern void func_001addf0(f32 amount, void* controller,
-                          const RuntimeVec3* direction);
-extern void func_0019c320(f32 value, void* controller);
 typedef struct RuntimeControllerWork RuntimeControllerWork;
 struct RuntimeControllerWork
 {
@@ -205,67 +185,12 @@ typedef struct RuntimeCommandWork
     u16 reserved1a;
     u32 duration;
 } RuntimeCommandWork;
-extern RuntimeWork* func_001ee2e0(const void* data);
-extern RuntimeWork* func_001eeb90(RuntimeWork* input);
-extern void func_001eee40(RuntimeWork* work);
-extern void AfPackListAppend(void* node);
-extern void func_004c6c20(RuntimeVec3* destination,
-                          const RuntimeVec3* source, s32 count,
-                          RuntimeMatrix* matrix);
-extern void func_00492d10(void* manager, void* frame);
-extern void func_00491a80(void* manager);
-extern void memcpy(void* destination, const void* source, u32 size);
-s32 AfPackIsActive(RuntimeListNode* node);
-void func_001e7f90(const RuntimeDistanceWork* data, f32 distance,
-                   u32* section, f32* fraction);
-extern void func_00493230();
-void func_001ef340(void* owner);
-extern u8* FUN_001b9120(void);
-extern u32 func_001b0910(void);
-extern FieldRuntimeTaskNode* func_001e29e0(u32 resourceId);
-FieldRuntimeResourceNode* func_001e2850(void);
-FieldRuntimeTaskNode* func_001e2a20(void);
 extern HCdvd* K_Fldrc_GetFldPacCdvd(void);
-extern void func_004c6be0(RuntimeVec3* destination,
-                          const RuntimeVec3* source, void* matrix);
-extern u8* K_Field_Get(void);
-extern void sprintf(char* destination, const char* format, ...);
-extern void* func_004bad50(void* file, const char* path);
-extern void memset(void* destination, s32 value, u32 size);
-extern void func_00195770(s32 enabled);
-extern void func_004bf540();
-extern void* func_00493710(s32 vertexCount, s32 triangleCount, void* data);
-extern void func_00493210(void* geometry, void* triangle, u16 a, u16 b, u16 c);
-extern void* func_00491880(void);
-extern void func_004919b0(void* manager, void* geometry, s32 index);
-extern void func_00493b60(void* geometry);
-extern void* func_004ca5b0(void);
-extern void func_004ca560(void* dimensions, void* context);
-extern void FUN_004caf80(void* object);
-extern void func_00494cc0(void* object);
-extern void* func_00494be0(void);
-extern void* func_004caf10(void);
-extern void func_004cb930(void* geometry);
-extern void* FUN_00318b60(void* owner);
 #define FIELD_RUNTIME_ALLOCATOR RwCalloc
 #define FIELD_RUNTIME_PRIMARY_ALLOCATOR RwMalloc
-extern void func_003b78b0(u16 resourceId, void* position, void* angles);
-extern f32 KDraw_MatrixYawDeg(void* matrix);
-extern void* K_Support_CreateSetFreeCameraProcTask(void* task, void* camera);
-extern void FUN_003b7090(u16 resourceId);
-extern void func_001a4dc0(void* task, const void* color);
-extern void func_001e2a70(FieldRuntimeTaskNode* node, s32 releaseResource);
-extern s32 func_001e2bd0();
-extern void func_001edbe0(RuntimeRenderCollection* work);
-extern void func_001edf10(void* work);
-extern void effAfterResetCommand(RuntimeResetWork* work);
-extern void effAfterRunCommands(RuntimeCommandWork* work, u32* result);
-extern void func_001ebd80(RuntimeWork* work, s32 param2);
-extern s32 func_00236340(void);
 extern void func_003c7990();
 extern void sflCamera0024d1c0(void);
 extern void func_003c94e0(void* resource);
-extern u8 func_0016d280(s32 exp);
 extern void func_003c9790(s32 mode);
 extern void func_003c7c20(s32 group, u32 id, u32 kind);
 extern void sdkSndStartStream(s32 a0, s32 a1, s32 a2, s32 a3);
@@ -274,61 +199,13 @@ extern void func_0010a370(s32 mode, const char* name);
 extern void func_00275bc0(void);
 extern void func_00276930(void);
 extern void func_002770f0(void);
-extern s32 func_00233ad0(void);
-extern s32 func_00233bb0(void);
-extern s32 func_00233d20(void);
-extern s32 func_001fb1b0(s32 type, u16 id);
 extern void* func_00264ff0(void);
 extern void func_002769c0(struct KwlnTask *arg0, u16 arg1);
 extern void func_00276ba0(void);
 extern void func_00276d90(void);
 extern void func_002753c0(void);
 extern void func_00277070(void);
-extern void* gBtl;
-extern void func_00233970(void* work);
-extern void func_00234820(void* work);
-extern void func_002626e0(void* work);
-extern void func_00272330(void* work);
 
-static void Runtime_Clear(RuntimeWork* work, u32 first, u32 count)
-{
-    u32 i;
-
-    for (i = 0; i < count; i++)
-    {
-        work->slots[first + i] = 0;
-    }
-}
-static void Runtime_Unlink(RuntimeListNode** head, RuntimeListNode** tail, RuntimeListNode* node)
-{
-    if (node->next != NULL)
-    {
-        node->next->previous = node->previous;
-    }
-    if (node->previous != NULL)
-    {
-        node->previous->next = node->next;
-    }
-    if (*head == node)
-    {
-        *head = node->next;
-    }
-    if (*tail == node)
-    {
-        *tail = node->previous;
-    }
-}
-static u32 Runtime_RingIndex(const RuntimeWork* work, u32 index)
-{
-    s32 remaining;
-
-    remaining = (s32)work->count - 1 - (s32)index;
-    if (remaining < 0)
-    {
-        remaining += (s32)work->slots[0];
-    }
-    return (u32)remaining;
-}
 
 
 
@@ -348,12 +225,10 @@ extern s32 printf(const char *, ...);
 extern void brPanel002350f0(void);
 extern void func_00278550(void);
 extern void func_00275cb0(void);
-extern void FUN_003c77a0(void);
 extern void func_00275a80(void);
 extern void func_00276920(void);
 extern void func_00276d30(void);
 extern void func_00275a90(void);
-extern void func_00174e20(u16);
 
 extern void FUN_002534d0(void* memory);
 extern void sflCamera0024d110(void*);
@@ -376,75 +251,24 @@ extern void sflCamera0024d940(void *, void *);
 extern void sflCamera0024d9a0(void *, void *);
 extern void sflCamera0024d280(void *);
 extern void func_0024d4c0(s32);
-extern u32 func_00255130(void);
-extern void func_002551b0(void *);
-extern void sflScript00259690(void *, u32);
-extern void func_0020b250(void *);
-extern f32 pscModelPanelScale(void *, f32);
-extern void func_0020c400(void *, const float *, float, float *);
 extern void sflResSetSpriteScale(void *, const f32 *);
 extern void sflResSetSpriteRotation(void *, const f32 *);
 extern void *sflResGetBaseSpriteData(void);
 extern void func_00217590(u16);
 extern void func_00215b00(void);
-extern void scrReleaseScript(void *);
-extern void *scrStartScriptFirstPrcd(void *header);
-extern void func_0021ab80(u16 id);
-extern u32 func_00255130(void);
-extern void func_002599c0(u32, u32);
-extern void func_00259a60(u32, s32);
-extern f32 fptodp(f32);
 extern void sflResRequestBaseArchive(void);
 extern void *sflResGetBaseDataFile(s32);
 extern u16 func_00170760(s16, s16);
 extern void datSetMoney(u32);
-extern void func_001828d0(s16, void *, void *);
-extern void func_001828d0_2arg(s16, void *);
-extern const char *h_camp_getAcademicLevelString(s16);
-extern const char *h_camp_getCharmLevelString(s16);
-extern const char *h_camp_getCourageLevelString(s16);
 extern void sflResSetSpritePosition(void *, const float *);
-extern u32 func_0016c6f0(u32);
-extern u32 func_00177280(u32);
-extern u32 func_0011a810(u32);
-extern u32 func_0016c740(u32);
-extern u32 func_001772f0(u32);
-extern u32 func_0011a840(u32);
-extern u32 func_0016c790(u32);
-extern u32 func_00177360(u32);
-extern u32 func_0011a870(u32);
-extern u32 func_0016c920(u32);
 extern void sflResRequestTutorialArchive(void);
-extern void func_00174650(u32, u32, u32);
-extern void func_0016cfe0(u32, u32);
-extern void func_0016d090(u32, u32);
-extern void func_0016d160(u32, u32);
 
 
 void func_001f13b0(KwlnTask *);
 
-static void brCopyWords(u8 *dst, const u8 *src, u32 count)
-{
-    u32 i;
-    for (i = 0; i < count; i++) {
-        dst[i] = src[i];
-    }
-}
 
-static u32 brRootFlags(void)
-{
-    return gBrRoot != NULL ? gBrRoot->flags : 0;
-}
 
-static u32 brCardFlags(void)
-{
-    return gBrCard != NULL ? gBrCard->flags : 0;
-}
 
-static u32 brRewardFlags(void)
-{
-    return gBrReward != NULL ? gBrReward->flags : 0;
-}
 
 // FUN_001EF7F0
 void* brRootUpdateBattleResultTask(KwlnTask* task)
@@ -474,12 +298,12 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
         work->completedFlags |= 1;
         work->requestFlags &= ~1;
     }
-    if ((work->requestFlags & 2) != 0 && func_00233ad0() == 0)
+    if ((work->requestFlags & 2) != 0 && brRes00233ad0() == 0)
     {
         work->completedFlags |= 2;
         work->requestFlags &= ~2;
     }
-    if ((work->requestFlags & 4) != 0 && func_00233bb0() == 0)
+    if ((work->requestFlags & 4) != 0 && brRes00233bb0() == 0)
     {
         work->completedFlags |= 4;
         work->requestFlags &= ~4;
@@ -532,7 +356,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     break;
                 }
             }
-            else if (func_00236340() != 0)
+            else if (brPanel00236340() != 0)
             {
                 break;
             }
@@ -548,7 +372,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
             {
                 break;
             }
-            if (func_00233ad0() != 0)
+            if (brRes00233ad0() != 0)
             {
                 break;
             }
@@ -581,7 +405,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
             break;
 
         case 6:
-            if (func_00236340() == 0)
+            if (brPanel00236340() == 0)
             {
                 func_001f0a60(task);
                 func_001f0ab0(task);
@@ -614,7 +438,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     break;
 
                 case 1:
-                    if (func_00236340() == 0)
+                    if (brPanel00236340() == 0)
                     {
                         func_001f0d70(task);
                     }
@@ -765,7 +589,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                 }
 
                 case 4:
-                    if (func_00236340() == 0)
+                    if (brPanel00236340() == 0)
                     {
                         func_001f0d70(task);
                     }
@@ -781,7 +605,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
             {
                 case 0:
                     if ((~work->completedFlags & 4) != 0 ||
-                        func_00233d20() != 0)
+                        brRes00233d20() != 0)
                     {
                         break;
                     }
@@ -795,7 +619,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     break;
 
                 case 1:
-                    if (func_00236340() != 0)
+                    if (brPanel00236340() != 0)
                     {
                         break;
                     }
@@ -912,7 +736,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     break;
 
                 case 1:
-                    if (func_00236340() != 0)
+                    if (brPanel00236340() != 0)
                     {
                         break;
                     }
@@ -1228,7 +1052,7 @@ void func_001f0c40(KwlnTask *task)
         }
     }
     for (j = 0; j < (s32)work->resultCount; j++) {
-        func_00174e20(work->resultIds[j]);
+        FUN_00174e20(work->resultIds[j]);
     }
     work->flags &= ~1u;
     work->state = 13;

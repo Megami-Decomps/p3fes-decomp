@@ -15,30 +15,15 @@
 #include "Main/Battle/Cmd/bpe_main.h"
 #include "Main/Battle/Data/datPersona.h"
 #include "libm.h"
+#include "Main/Battle/Data/datCalc.h"
 
-extern void* func_00198590(void);
-extern void* func_004caf10(void);
 extern void FUN_004caf80(void* resource);
 extern void func_00474640(void* resource, void** buffer, s32 type, u32 flags);
 extern void func_00492d10(void* resource, void* model);
 extern void func_004747f0(void* resource);
 extern void func_004c6be0(void* destination, const void* source, void* matrix);
-extern void memcpy(void* destination, const void* source, u32 size);
-extern void printf(const void* name, ...);
 extern u32 DAT_007ce770;
 #define BPE_ICON_NODE(icon) (*RWPLUGINOFFSET(BpeIconNode*, (icon)->object, DAT_007ce770))
-extern const u8 sBpcMainSourceFile[];
-static inline f32 bpeAdd(f32 left, f32 right) { return left + right; }
-/* Message state of the battle-popup (sBpc328 is shared by name with bpc_main.c). */
-typedef struct BpeMessageWork
-{
-    u32 flags;      /* 0x00 */
-    s32 mode;       /* 0x04 */
-    u16 result;     /* 0x08 */
-    u16 actor;      /* 0x0a */
-    u16 target;     /* 0x0c */
-} BpeMessageWork;
-
 typedef RwV3d BpeVec3;
 
 /* Icon block embedded at +0x600 of the owning work area. */
@@ -105,13 +90,7 @@ typedef struct BpeIconWork
     SflGroundColor color;   /* 0x614 */
 } BpeIconWork;
 
-BpeMessageWork* sBpc328;
-typedef void (*BpcRenderState)(s32 property, u32 value);
-typedef void (*BpcRenderQuad)(void* quad, s32 count, s32 group, s32 pass, s32 blend);
-extern BpcRenderState gBpcRenderState;
-extern BpcRenderQuad gBpcRenderQuad;
 extern void* func_0021c550(s32 index);
-extern s32 func_003b19d0(u32 resource);
 extern void nmMesWindowOpenCurrent(void* resource);
 extern void nmMesWindowCloseCurrent(s32 mode);
 extern void func_003c7990(s32 mode);
@@ -122,11 +101,10 @@ extern void FUN_003c77a0(void);
 extern const char* func_00173220(u16 value);
 extern void func_003c94e0(void* resource);
 extern void func_003c9790(s32 mode);
-extern void* func_0030c0c0(void);
-void* FUN_00248f40(void*);
-void FUN_002491f0(void);
-void FUN_00248fc0(void*);
 #include "Main/Social/sfl_res.h"
+#include "Kernel/Kwln/kwln.h"
+#include "libc.h"
+#include "Graphics/Model/mdlEffectCallees.h"
 typedef struct SflGroundVec2
 {
     f32 x;
@@ -166,25 +144,6 @@ enum
     SFL_GROUND_TILE_OFFSET = 0x6B00,
     SFL_GROUND_TILE_STRIDE = 0x40
 };
-extern f32 gPI;
-void FUN_00249690_y2();
-void func_00249680_y2(void* work);
-void func_002496e0_y2();
-void func_00249c10_y2();
-void func_0024a180();
-void func_0024a230();
-void* kwlnGetMainCamera();
-f32 func_0052ea18(f32 y, f32 x);
-f32 func_00269c80(f32 value);
-f32 func_00269ca0(f32 value);
-f32 sinf(f32 angle);
-f32 FUN_0052e6d8(f32 angle);
-f32 cosf(f32 angle);
-f32 sinf(f32 angle);
-void func_0023b990();
-void func_0023c3a0(void* destination);
-void func_0023c850(void* vertices, const SflGroundColor* color);
-void func_0023c8c0(void* vertices);
 
 
 
@@ -210,12 +169,12 @@ void bpe00249250(void)
 // FUN_002492B0
 void func_002492b0(void)
 {
-    BpeMessageWork* work;
+    BpeWork* work;
     void* cursor;
     s32 mode;
 
-    K_ASSERT(sBpc328 != NULL, 0x37);
-    work = sBpc328;
+    K_ASSERT(gBpeWork != NULL, 0x37);
+    work = gBpeWork;
     if (!(~work->flags & 1u)) {
         cursor = func_0021c550(1);
         mode = work->mode;
@@ -251,18 +210,18 @@ void func_002492b0(void)
 // FUN_00249420
 void func_00249420(u16 result, u16 actor, u16 target)
 {
-    BpeMessageWork* work;
+    BpeWork* work;
     void* first;
     void* second;
     u16* unit;
     s32 firstMessage;
 
-    K_ASSERT(sBpc328 != NULL, 0x37);
-    work = sBpc328;
+    K_ASSERT(gBpeWork != NULL, 0x37);
+    work = gBpeWork;
     first = func_0021c550(0);
     second = func_0021c550(1);
     firstMessage = !(datGetFlag(0x1301) != 0);
-    unit = func_0030c0c0();
+    unit = FUN_0030c0c0();
     K_ASSERT(unit != NULL, 0x8c);
     datSetFlag(*unit + 0x12c0, 1);
     datSetFlag(0x1301, 1);
@@ -322,21 +281,6 @@ void FUN_00249690(void* work)
 /* BPC command subtask state at DAT_007CE328 / GP -0x49C8. */
 
 
-static void bpc324RenderState(u32 state, u32 value)
-{
-    gBpcRenderState(state, value);
-}
-
-static void bpc324Draw(void* quad, s32 pass, s32 blend)
-{
-    gBpcRenderQuad(quad, 4, 0, pass, blend);
-}
-
-static u32 bpc324Flags(void)
-{
-    K_ASSERT(sBpc324 != NULL, 0x3d);
-    return sBpc324->flags;
-}
 
 
 
@@ -386,7 +330,7 @@ void func_002496e0(void* work)
     struct Local local;
 
     icon = (BpeIconWork*)work;
-    camera = (BpeCamera*)func_00198590();
+    camera = (BpeCamera*)kwlnGetMainCamera();
     icon->object = (BpeIconObject*)RpPTankAtomicCreate(0x80, 0x20080003, 0);
     func_00492d10(icon->object, func_004caf10());
 
@@ -420,7 +364,7 @@ void func_002496e0(void* work)
     node = BPE_ICON_NODE(icon);
     node->flags |= 0x40000;
     node = BPE_ICON_NODE(icon);
-    printf((const void*)(sBpcMainSourceFile + 0x30), node->matrixSource);
+    printf("sfl_eff: max %d\n", node->matrixSource);
     node = BPE_ICON_NODE(icon);
     node->flags |= 0x800000;
     BPE_ICON_NODE(icon)->vertexCount = 0x80;
@@ -509,7 +453,7 @@ void func_00249c10(void* work)
     RwMatrix* matrix;
 
     icon = (BpeIconWork*)work;
-    camera = (BpeCamera*)func_00198590();
+    camera = (BpeCamera*)kwlnGetMainCamera();
     if ((~icon->flags & 1) != 0) {
         return;
     }
@@ -638,44 +582,10 @@ void func_0024a230(void* work, const SflGroundColor* color)
     icon->color = *color;
 }
 
-static f32 sflGroundClamp01(f32 value)
-{
-    if (value < 0.0f) {
-        return 0.0f;
-    }
-    if (value > 1.0f) {
-        return 1.0f;
-    }
-    return value;
-}
 
-static u8 sflGroundAlpha(f32 value)
-{
-    value *= 255.0f;
-    if (value >= 255.0f) {
-        return 0xff;
-    }
-    if (value <= 0.0f) {
-        return 0;
-    }
-    return (u8)value;
-}
 
-static f32 sflGroundRandomUnit(void)
-{
-    return (f32)(RpRandom() & 0xfff) / 4095.0f;
-}
 
-static void sflGroundDraw(void* vertices, u32 pass, u32 blend)
-{
-    RwIm2DRenderTriangle(vertices, 4, 0, pass, blend);
-}
 
-static void sflGroundSetSkyState(u32 textureState)
-{
-    RpSkyRenderStateSet(3, (void*)textureState);
-    RpSkyRenderStateSet(2, (void*)(textureState == 0x71801 ? 0x48 : 0x44));
-}
 
 
 

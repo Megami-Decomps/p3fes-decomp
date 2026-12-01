@@ -7,12 +7,8 @@
 
 extern u32 func_00176210(DatPersonaWork* persona, u16 level);
 u32 datGetScenarioMode(void);
-u32 FUN_00176600(DatPersonaWork* persona);
 void FUN_00176da0(DatPersonaWork* persona);
-void func_00176fb0(u16 personaId, u16* skills, s32* skillCount);
-s32 func_001770d0(u16 personaId, s16 skillId);
 s16 FUN_001748c0(void);
-DatPersonaWork* FUN_001749a0(s16 heroPersonaIdx);
 u32 FUN_00174c10(s16 heroPersonaIdx);
 DatPersonaWork* FUN_00174e70(u16 personaId);
 u8 FUN_00175200(s16 heroPersonaIdx);
@@ -33,10 +29,6 @@ static inline void datPersonaCollectValidSkills(DatPersonaLearnEntry* skillData,
     }
 }
 
-static inline u8* datPersonaAddOffset(u32 offset, u8* base)
-{
-    return base + offset;
-}
 
 
 
@@ -49,13 +41,6 @@ extern s8 FUN_00173c60(DatPersonaWork* persona, u16 statId);
 #define SOCIAL_DATA_POINTS_OFFSET 0xD2
 #define SOCIAL_DATA_COUNTER_OFFSET 0xD6
 extern char D_007cc078[8]; /* "%s %s"; sized, so it is gp-relative small data as in retail (E.4) */
-extern u32 gSpecialStatusMessage;
-u8 func_0016d280(s32 exp);
-s16 func_0016e190(s32 socialLink);
-void func_0016e2b0(s16 socialLink, s32 amount);
-u32 func_00170c00(s16 pcId, s16 index, s16 delta);
-u16 func_001712d0(s16 id);
-u8 func_00171550(s16 unused1, s16 unused2, u16 index);
 #include "Camp/h_camp.h"
 #include "Kernel/Kwln/kwlnTask.h"
 #include "h_cdvd.h"
@@ -870,7 +855,7 @@ u16 FUN_00175410(void)
 
 /* Removing this loses FUN_00176510 (MATCH nd0 -> MISMATCH nd76) - measured W161. */
 // FUN_001754a0
-void func_001754a0(u16 mode)
+void func_001754a0(u32 mode)
 {
 
     gGlobalWork.flags[0x90] &= ~0x1000;

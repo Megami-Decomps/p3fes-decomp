@@ -1049,52 +1049,10 @@ void* scrGetUnkF0(void)
 #include "Kernel/Kwln/kwlnTask.h"
 
 
-void func_00171110(short, short);
-void datPersonaAddToNaturalStatHeroPersona(u16, u16, char);
-void datPersonaAddToBonusStatByPcId(u16 pcId, u16 statId, s8 amount);
 
-void func_0016e2b0(short, int);
 int FUN_001717c0(s32 socialLink);
-int FUN_003bded0(u64 param_1);
-void FUN_003a4220(int param_1, u64 param_2, u64 param_3);
-void FUN_00171c40(s32 socialLink, s32 enabled);
-void FUN_00172200(s32 socialLink, s32 enabled);
-u32 FUN_003c3f40(u32 param_1);
-int FUN_00173780(u16, u16);
 
-int adminiGetNowSeqId();
-int adminiGetNextSeqId();
-int FUN_003bffa0(u32 *param_1, u32 *param_2, u32 *param_3);
-short datGetAcademicPoint(short);
-short datGetCharmPoint(short);
-short datGetCouragePoint(short);
-short datGetAcademicLevel(short);
-short datGetCharmLevel(short);
-short datGetCourageLevel(short);
-void datSetAcademicPoint(short, short);
-void datSetCharmPoint(short, short);
-void datSetCouragePoint(short, short);
-const char* h_camp_getAcademicLevelString(short);
-const char* h_camp_getCharmLevelString(short);
-const char* h_camp_getCourageLevelString(short);
-void FUN_003a4270(int param_1);
-void FUN_003a4010(int param_1, int param_2, int param_3, u32 param_4);
-int FUN_003beab0(u32 param_1, u32 param_2, int *param_3);
-int FUN_003beb10(int param_1);
-u32 ComuData_FUN_003c4210(s32 idx);
-u32 FUN_003c43f0();
-void func_00176fb0(u16, u16*, int*);
-u32 FUN_0030bbb0(u8);
-u32 FUN_003c3f80(s32 socialLink);
 void FUN_00173040(s32 slot);
-int FUN_003beca0(void* param_1);
-int FUN_003bee80(int param_1, int *param_2);
-u32 comuTimerCreateRevMailSeqTask(int param_1, int param_2);
-u32 evtCustomEventCreateHanDenwaTask(int param_1, int param_2);
-void mtMiscStopSoundChannel(int param_1, int param_2);
-void FUN_003952d0(int param_1, int param_2, int param_3);
-int FUN_0036f500(int param_1);
-u16 FUN_001752b0();
 
 
 
@@ -1170,69 +1128,18 @@ typedef struct {
   f32 z;
 } EvtPosition65430;
 typedef u8 bool;
-extern void FUN_00393e30_evt_main(u32 param_1,u32 param_2,u32 param_3,u32 param_4,u32 param_5,code *(*param_6)(int));
 
-extern u32 FUN_0039f710_evt_main(int *param_1);
-extern void FUN_003bb010_evt_main(u16 param_1,u8 param_2);
 typedef struct {
   u8 pad_00[0x80];
   s32 count;
   int *head;
   int *tail;
 } MtEvtNodeList;
-extern void mtEvtInsertPriorityNode(int *node, MtEvtNodeList *list);
-extern void mtEvtCreateMainTask(u64 taskArg,u32 mode);
-extern u8 *PTR_s_SAVE_PROJ_;
  
  
  
  
 
-bool func_0036f480(void);
-float FUN_0038a220(int param_1);
-float evtCommandParamF32(int param_1);
-u32 MT_Scene_BeginResPathAnimById(f32 param_1, u16 param_2, char *param_3, u32 param_4);
-int FUN_00361830(int param_1);
-int FUN_0037d5d0(u64 param_1,u64 param_2,u64 param_3);
-extern u32 FUN_00386ae0_evt(u32 param_1,u32 param_2);
-long FUN_00386ae0(u64 param_1,u64 param_2);
-extern u32 FUN_00360ed0_evt(u32 param_1);
-extern void FUN_003b9550_evt(u32 param_1,u32 param_2);
-u32 FUN_003952d0_y2(u64 param_1,int param_2,s16 param_3);
-u32 FUN_00397870(int param_1,long param_2,u32 *param_3,u32 *param_4,u32 *param_5,u32 *param_6);
-void func_00396f50(int param_1);
-long FUN_0038ab00(int param_1,u64 param_2);
-u16 * FUN_00366540(u32 param_1,int param_2,int param_3,int param_4);
-u32 FUN_00386e10(int param_1);
-u32 FUN_00386e30(int param_1);
-u32 FUN_0036f500_y2(long param_1);
-u64 FUN_00386430(int param_1,short param_2,u32 param_3);
-void FUN_00361050(int param_1,u32 param_2);
-void FUN_00361070(int param_1);
-void FUN_00361b60(int *param_1,int param_2);
-void FUN_00361c30(int param_1,int param_2);
-void FUN_00362240(int param_1);
-void FUN_0036f680(long param_1,long param_2,int param_3,int param_4,u32 param_5, u16 param_6,u16 param_7);
-void FUN_0036f900(u64 param_1,int param_2,int param_3,int param_4,int param_5, u64 param_6,u64 param_7,long param_8,code *param_9);
-void FUN_00386110(u32 *param_1,u32 *param_2);
-void FUN_00386210(u32 *param_1,u32 *param_2);
-void FUN_00386390(u32 *param_1,u32 *param_2,u32 *param_3,u32 *param_4);
-void evtMenuClearSlots(void);
-extern void FUN_005225a8_evt_main(void *param_1);
-void FUN_00386c40(int param_1,int param_2);
-void FUN_00386d50(int param_1);
-void FUN_00386f70(float param_1,float *param_2,float *param_3,u8 *param_4);
-void FUN_00388a40(float param_1,float *param_2,float *param_3,u8 *param_4);
-extern void FUN_001a4580(int param_1,float param_2);
-void FUN_0038a260(u32 param_1,int param_2,int param_3,int param_4,u32 param_5, u64 param_6,u64 param_7,u64 param_8,u64 param_9);
-void FUN_0038a590(int param_1,long param_2);
-void FUN_0038b140(long param_1);
-void FUN_0038b550(long param_1,u64 param_2,u64 param_3,u64 param_4);
-void FUN_0038ca80(u64 param_1);
-void FUN_0038cc10(int param_1,u16 *param_2,long param_3);
-void sceneLightSlotSet(long param_1,long param_2,u32 param_3,u32 *param_4, u32 *param_5,u32 *param_6);
-void FUN_0038d6b0(long param_1,u32 param_2);
-void FUN_0038dad0(u32 param_1,long param_2,u64 param_3);
 
 
 

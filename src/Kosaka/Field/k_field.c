@@ -27,30 +27,20 @@
 #include "h_cdvd.h"
 #include "g_flags.h"
 #include "Yajima/y_timeLimit.h"
-extern f32 gFldPadRunSpeedScale;
-extern f32 gFldPadDefaultMoveSpeed;
-extern u32 gFldPadCameraTurnStep;
 
-extern u8 sKDungeonSourceFile[];
 static RwV3d sFldCameraStartPosition = { 0.0f, 6e+01f, -1e+02f }; // 0067f5b8
 
-extern f32 func_001a5aa0(void* value);
 extern u32 func_001a02c0(void);
-extern void func_001b3c90(void* resource);
-extern u16 func_003b65d0(u16 resourceId, void* model);
-extern void func_004c6be0(void* dst, const void* src, void* object);
 #include "Kernel/Kwln/kwlnTask.h"
-extern KwlnTask* gDungeonTask;
 extern u32 gDungeonSequenceFlag;
 #include "temporary.h"
 #include "h_permixefc.h"
+#include "Event/mt_evtPMFileReader.h"
+#include "Event/mt_evtMain.h"
 extern void func_00109e30();
 
 extern void func_001d8cb0(void);
 extern u32 DAT_007ce24c;
-void func_001bb300(u16 patternId, u16 x, u16 y);
-void func_001bf220(RwV3d* dst, u32 x, u32 y);
-u32 func_001bf340(const FldDungeonFloorData* floorData);
 
 
 extern void K_Fldrc_RequestFldPac(s16 majorId, s16 minorId);
@@ -68,13 +58,6 @@ extern void FUN_003c8f70(void);
 extern void func_003c8f40(void);
 extern void func_004cb930(void* frame);
 
-extern KwlnTask* FUN_00397ec0(s32 param1, s32 param2, s32 param3, s32 param4);
-extern u32 func_00398060(KwlnTask* task);
-extern u32 func_00398140(KwlnTask* task, s32* majorId, s32* minorId, s32* setupId, s32* altMinorId);
-extern u32 func_003982d0(KwlnTask* task);
-extern KwlnTask* func_0036f3b0(KwlnTask* parent, KwlnTask* sceneResource);
-extern u32 func_0036f480(void);
-extern u16 func_0036f4c0(void);
 extern u32 func_001b7d60(void);
 extern void* func_001e7200(u16 majorId);
 extern s32 func_001e7290(void* request, u16 majorId);
@@ -87,8 +70,6 @@ extern void func_001aa1b0(void);
 extern KwlnTask* K_FldDungeon_CreateTransWallCtlTask(KwlnTask* parent, KwlnTask* collisCtlTask);
 extern KwlnTask* K_Support_CreateSupporterProcTask(KwlnTask* parent);
 extern u32 func_001d9fd0(KwlnTask* task);
-extern void func_00429e80(KwlnTask* task, s32 enabled);
-extern s32 func_0042ba30(void);
 extern RwV2d vGpffff95b0;
 
 static Field sField; // 00869f60
@@ -146,7 +127,7 @@ void func_001b9140(u16 majorId, u16 minorId)
     {
         gFldPadRunSpeedScale = 0.08f;
         gFldPadDefaultMoveSpeed = 10.24f;
-        gFldPadCameraTurnStep = 0x40800000;
+        gFldPadCameraTurnStep = 4.0f;
     }
     else if ((majorId == 6 && minorId == 1) ||
              (majorId == 6 && minorId == 2) ||
@@ -162,19 +143,19 @@ void func_001b9140(u16 majorId, u16 minorId)
     {
         gFldPadRunSpeedScale = 0.2f;
         gFldPadDefaultMoveSpeed = 25.6f;
-        gFldPadCameraTurnStep = 0x40800000;
+        gFldPadCameraTurnStep = 4.0f;
     }
     else if (scale > 0.0f)
     {
         gFldPadRunSpeedScale = scale;
         gFldPadDefaultMoveSpeed = 128.0f * scale;
-        gFldPadCameraTurnStep = 0x40800000;
+        gFldPadCameraTurnStep = 4.0f;
     }
     else
     {
         gFldPadRunSpeedScale = 0.2f;
         gFldPadDefaultMoveSpeed = 25.6f;
-        gFldPadCameraTurnStep = 0x40800000;
+        gFldPadCameraTurnStep = 4.0f;
     }
 
 }
@@ -438,7 +419,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             {
                 break;
             }
-            if (sField.mapTask != 0 && func_0042ba30() == 0)
+            if (sField.mapTask != 0 && FUN_0042ba30() == 0)
             {
                 break;
             }
@@ -522,7 +503,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             FUN_004350e0(0, 0);
             if (sField.mapTask != 0 && sField.mapObjectsEnabled == 0)
             {
-                func_00429e80(sField.mapTask, 1);
+                FUN_00429e80(sField.mapTask, 1);
             }
             if (sField.unk_28 != 0)
             {
@@ -850,10 +831,6 @@ u16 K_Field_GetMinorId(KwlnTask* fldRootTask)
 
 
 
-static FieldDungeonCell* dungeonCell(s32 x, s32 y)
-{
-    return &K_Field_Get()->dungeonCells[y][x];
-}
 
 
 

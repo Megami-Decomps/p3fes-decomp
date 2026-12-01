@@ -89,22 +89,6 @@ f32 func_00242950(s32 value);
 
 
 
-static void biMainTickSlot(BiSlot* slot)
-{
-    void* unit;
-
-    if ((slot->flags & BI_SLOT_ACTIVE) == 0) {
-        return;
-    }
-
-    unit = btlUnitFindFromId((u16)slot->unitId);
-    if (slot->age < 50) {
-        slot->age++;
-    }
-    if (unit == NULL || slot->age == 50) {
-        slot->flags &= ~(BI_SLOT_ACTIVE | BI_SLOT_INITIALIZED);
-    }
-}
 
 void func_002428f0(void* glyph, s32 digit);
 
@@ -124,29 +108,11 @@ typedef unsigned short ushort;
 typedef unsigned int ulong;
 
 // Typed aliases preserve the established ABI of unrelated callers.
-extern u32 func_002d20a0_vec(const RwV3d* projected, RwV2d* screen);
-extern s32 func_003b19d0(u32 resource);
-extern u32 func_0017b260(u16 id);
-extern int printf(const char* format, ...);
 
 
 
 
 /* High-gap entry points; declarations keep cross-calls typed under MWCC. */
-void func_00243150(void);
-void bpcAddSelectedUnit(u32);
-void func_002441b0(u32);
-void FUN_00244770(void);
-void FUN_00244e80(void);
-void func_002453d0(u16);
-void FUN_00245420(uint*,u32);
-void FUN_00245910(uint*);
-void FUN_00245970(uint*);
-void FUN_002459d0(uint*);
-void FUN_00245a00(void);
-uint *FUN_00245bf0(int);
-void FUN_00245cd0(void);
-void FUN_00245ea0(void);
 
 
 /* At level 2, loop-invariant motion hoists the slot size as retail does (nd 15 -> 0). */

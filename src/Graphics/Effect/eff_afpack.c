@@ -84,29 +84,6 @@ typedef struct RuntimeFieldEditorWork
     s32 selection;
 } RuntimeFieldEditorWork;
 
-extern void sdkLboxAddDescriptors(void* task, const void* descriptors, u32 count);
-extern s32 func_001a4510(void* task);
-extern void* func_001a4010(void* task, u32 index);
-extern void FUN_00524270(void* destination, const char* source);
-extern void* sdkLboxGetValuePtr(void* task, u32 id);
-extern void* K_Draw_GetPositionMatrix(void* task);
-extern void K_Draw_SetPositionPos(void* task, const RuntimeVec3* position);
-extern void K_Draw_MovePositionInDir(f32 distance, void* task,
-                                     const RuntimeVec3* direction);
-extern void K_Draw_RotatePosition(void* task, const RuntimeVec3* axis,
-                                  f32 angle);
-extern void* func_001a5000(void* task);
-extern void* func_001a4cd0(s32 parent);
-extern u32 func_001a3f20(void* task, const char* name);
-extern void* FUN_00316e00(u16 majorId, u16 minorId, s32 mode);
-extern void* func_00316b40(s32 majorId, s32 minorId, const char* path,
-                           s32 mode);
-extern u16 func_003b6270(u16 resourceId, u8 type, void* model);
-extern void func_001ad8c0(f32 value, void* controller);
-extern void func_001ad890(void* controller, u32 flags);
-extern void func_001addf0(f32 amount, void* controller,
-                          const RuntimeVec3* direction);
-extern void func_0019c320(f32 value, void* controller);
 typedef struct RuntimeControllerWork RuntimeControllerWork;
 struct RuntimeControllerWork
 {
@@ -196,133 +173,43 @@ typedef struct RuntimeCommandWork
 
 
 
-extern RuntimeWork* func_001eeb90();
-extern void func_001eee40(RuntimeWork* work);
-void AfPackListAppend(void* node);
-extern void func_004c6c20(RuntimeVec3* destination,
-                          const RuntimeVec3* source, s32 count,
-                          RuntimeMatrix* matrix);
 extern void func_00492d10(void* manager, void* frame);
 extern void func_00491a80(void* manager);
-s32 AfPackIsActive(RuntimeListNode* node);
-void func_001e7f90(const RuntimeDistanceWork* data, f32 distance,
-                   u32* section, f32* fraction);
-extern void func_00493230();
-void func_001ef340(void* owner);
-extern u8* FUN_001b9120(void);
-extern u32 func_001b0910(void);
-extern FieldRuntimeTaskNode* func_001e29e0(u32 resourceId);
 
 
-FieldRuntimeResourceNode* func_001e2850(void);
-FieldRuntimeTaskNode* func_001e2a20(void);
 
 
-extern HCdvd* K_Fldrc_GetFldPacCdvd(void);
-extern void func_004c6be0(RuntimeVec3* destination,
-                          const RuntimeVec3* source, void* matrix);
-extern u8* K_Field_Get(void);
-extern void* func_004bad50(void* file, const char* path);
-extern void func_00195770(s32 enabled);
-extern void func_004bf540();
-extern void* func_00493710(s32 vertexCount, s32 triangleCount, void* data);
-extern void func_00493210(void* geometry, void* triangle, u16 a, u16 b, u16 c);
 extern void* func_00491880(void);
 extern void func_004919b0(void* manager, void* geometry, s32 index);
 extern void func_00493b60(void* geometry);
-extern void* func_004ca5b0(void);
-extern void func_004ca560(void* dimensions, void* context);
 extern void FUN_004caf80(void* object);
 extern void func_00494cc0(void* object);
 extern void* func_00494be0(void);
 extern void func_00494d50(void* material, void* texture);
 extern void* func_004caf10(void);
-extern void func_004cb930(void* geometry);
-extern void* FUN_00318b60(void* owner);
 #define FIELD_RUNTIME_ALLOCATOR RwCalloc
 #define FIELD_RUNTIME_PRIMARY_ALLOCATOR RwMalloc
 extern RuntimeListNode* gAfPackNodeTail;
 extern RuntimeListNode* gAfPackNodeHead;
 extern void* D_007CE2D0;
 extern RwTexture* D_007CE2D4;
-extern void func_003b78b0(u16 resourceId, void* position, void* angles);
-extern f32 KDraw_MatrixYawDeg(void* matrix);
-extern void* K_Support_CreateSetFreeCameraProcTask(void* task, void* camera);
-extern void FUN_003b7090(u16 resourceId);
-extern void func_001a4dc0(void* task, const void* color);
-extern void func_001e2a70(FieldRuntimeTaskNode* node, s32 releaseResource);
-extern s32 func_001e2bd0();
 extern void func_001edbe0(RuntimeRenderCollection* work);
 extern void func_001edf10(void* work);
 extern void effAfterResetCommand(RuntimeResetWork* work);
 extern void effAfterRunCommands(RuntimeCommandWork* work, u32* result);
-extern void func_001ebd80(RuntimeWork* work, s32 param2);
-extern s32 func_00236340(void);
-extern void nmMesWindowCloseCurrent(s32 mode);
-extern void func_003c7990();
-extern void func_003c7c20(s32 group, s32 id, s32 kind);
 extern void func_00275bc0(void);
 extern void func_00276930(void);
 extern void func_002770f0(void);
-extern s32 func_00233ad0(void);
-extern s32 func_00233bb0(void);
-extern s32 func_00233d20(void);
-extern s32 func_001fb1b0(s32 type, u16 id);
 extern void func_00275a90(void);
-extern void* func_00264ff0(void);
 extern void func_002769c0(struct KwlnTask *arg0, u16 arg1);
 extern void func_00276ba0(void);
 extern void func_00276d90(void);
 extern void func_002753c0(void);
 extern void func_00277070(void);
-extern void* gBtl;
 
-extern void func_00233970(void* work);
-extern void func_00234820(void* work);
-extern void func_002626e0(void* work);
 extern void func_00272330(void* work);
-extern void* func_001f2080(void* work);
-static void Runtime_Clear(RuntimeWork* work, u32 first, u32 count)
-{
-    u32 i;
 
-    for (i = 0; i < count; i++)
-    {
-        work->slots[first + i] = 0;
-    }
-}
 
-static void Runtime_Unlink(RuntimeListNode** head, RuntimeListNode** tail, RuntimeListNode* node)
-{
-    if (node->next != NULL)
-    {
-        node->next->previous = node->previous;
-    }
-    if (node->previous != NULL)
-    {
-        node->previous->next = node->next;
-    }
-    if (*head == node)
-    {
-        *head = node->next;
-    }
-    if (*tail == node)
-    {
-        *tail = node->previous;
-    }
-}
-
-static u32 Runtime_RingIndex(const RuntimeWork* work, u32 index)
-{
-    s32 remaining;
-
-    remaining = (s32)work->count - 1 - (s32)index;
-    if (remaining < 0)
-    {
-        remaining += (s32)work->slots[0];
-    }
-    return (u32)remaining;
-}
 
 /* Retail field-editor controller: menu dispatch, modal prompts, cursor updates,
  * and editor task lifetime management are reconstructed for states 0 through 8. */
@@ -1111,9 +998,9 @@ KwlnTask* func_001ef500(const BrRootSetupParams* params)
     kwlnTaskAddChild(task, child);
     work->cardTask = NULL;
     func_001f0ad0(task, params);
-    func_00233970(&work->res);
-    func_00234820(&work->panel);
-    func_002626e0(&work->hero);
+    brRes00233970(&work->res);
+    brPanel00234820(&work->panel);
+    brHero002626e0(&work->hero);
     brPersonaInit(&work->persona);
     func_00272330(&work->seq);
     func_00275a70(&work->lvpnl);

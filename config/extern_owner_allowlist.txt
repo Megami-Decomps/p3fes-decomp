@@ -1,0 +1,7 @@
+# Reviewed exceptions to the extern-owner check (tools/name_dupes.py, extern_owner_findings): name | reason.
+# A named extern object declared in the .c files of two or more units, or in a .c while a first-party header declares it, has no owner
+# header. Fix it by declaring it once in the owner's header and including that header; list a name here only when that cannot be done yet.
+# The list may only shrink: a line whose name no longer has a finding fails the gate.
+_mips_gp0_value | the toolchain's global-pointer symbol; its only declaring header is the vendor harvest file mw_harvest_compat.h (4,500+ lines of Ghidra-export declarations) that no first-party unit includes
+gItfMesWindowSprites | src/fmGslCont.c: including itfMesManager.h conflicts with the file's own prototypes of FUN_003b4a90, FUN_003b4b40, FUN_003b4d10, FUN_003b4eb0, FUN_003b4ec0 (different parameter types than the header's): prototype debt, protos_lint family
+gTwoPi | src/Main/Battle/Panel/sfl_data.c: including kwln.h conflicts with the file's local externs of RwV3dTransformPoint, RwIm3DTransform and RwRenderStateSet (void* parameters where the RW headers have the real types): prototype debt

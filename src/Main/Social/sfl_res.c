@@ -10,19 +10,10 @@
 #include "Main/Battle/Cmd/bpp_main.h"
 #include "Main/Battle/Panel/bp_tex.h"
 #include "Main/Social/gc_res.h"
+#include "libc.h"
 void bppMain0020f680(void);
 u8* bppMain0020f720(u16 pcId);
-extern u32 func_0029b0c0(void* action);
-extern s32 bpMisc001ff5b0(void);
 extern u16 datGetPhysicalCondition(s16 pcId);
-extern void func_0022c720(void* panel, u16 pcId);
-extern void func_0022c850(void* panel);
-extern void func_0022c8a0(void* panel);
-extern void func_0022df10(void* panel);
-extern void func_0022e780(void* panel);
-extern void func_0022e900(void* panel, u32 value);
-extern void func_0022e9a0(void* panel, u32 value);
-extern void func_0022f1c0(void* panel, u32 value);
 #define BPP_MAIN_ENTRY_STRIDE 0x1690
 #define BPP_MAIN_ENTRY_BASE 0x10
 
@@ -33,11 +24,7 @@ extern void func_0022f1c0(void* panel, u32 value);
 
 static SflResourceManager* sSflRes; // DAT_007ce2f0
 
-extern void RwIm3DTransform(void* vertices, u32 count, void* matrix, u32 stride);
-extern void func_004f1fd0(u32 primitive, void* indices, u32 count);
-extern void func_004f1f80(void);
 extern void func_004cde90(void* resource);
-extern void* memcpy(void* destination, const void* source, u32 size);
 void sflResLoadGroundRasters(void* resource);
 void sflResDestroyTutorialFiles(void);
 void sflResDestroyPersonaChangeSprite(void);

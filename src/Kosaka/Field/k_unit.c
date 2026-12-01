@@ -41,46 +41,37 @@ static const char sFldPartyScriptPaths[11][0x20] = // 006837b0
 #include "Kosaka/k_assert.h"
 #include "Yajima/y_stparts.h"
 #include "Yajima/y_misc.h"
+#include "Kernel/Kwln/kwln.h"
+#include "Kosaka/k_data.h"
+#include "Kosaka/k_copy.h"
  
 
 extern const char sFldPartyScriptPaths[][0x20]; /* the party members' field script paths, by pcId */
-extern s32 iGpffffb598;
-extern f32 gPI2;
 extern YUnitRadius* DAT_007ce294;
 extern YUnitRadius gFldEnemyTableBuffer[8];
-extern char s__field_script_reserve_xxx_006837af[];
 static RwV3d sFldUnitAxis = { 0.0f, 1.0f, 0.0f }; // 00683910
 static RwV3d sFldUnitSpawnPos = { 0.0f, 2.0f, 0.0f }; // 00683920
-extern YUnitRadius* gUnitRadiusTable;
 extern const char sEnemyPopSchedulerTaskName[];
 extern const char sEnemyMaterialAnimTaskName[];
 extern const char sFieldTableEnemyBinPath[];
 extern const char sFieldTableEnemyAegisBinPath[];
 
-extern u8* FUN_001b9120(void);
 extern u32 func_001d77d0(u32 major, u32 minor, u16 area);
 extern u16* func_001d78c0(u32 major, u32 minor, u16 area);
 extern FldUnit* func_001cf940(u32 encounter, FldUnitData* spawn);
 extern u32 func_001cfdd0(u32 index);
 extern void* func_00317450(void* value);
 extern void func_00317730(void* model);
-extern void FUN_003182d0(void* model, u32 slot, u32 anim, u32 blend, u32 flags);
 extern void func_00319190(void* model);
-extern u32 func_0017d920(void);
-extern u32 func_0017da40(void);
 extern u32 FUN_0017e480(u32 a, u32 b, u32 c, u32 d);
 extern void FUN_003b7090(u16 resourceId);
 extern void func_00434f60();
-extern Model* gFldBaseMdl;
 extern RwV3d func_00452010(void);
 extern void func_004cb420(RwFrame* parent, RwFrame* child);
 extern f32 sinf(f32 value);
-extern void func_00521250(void* dst, const void* src, s32 size);
-extern u32 func_001016b0(void);
 extern void func_0019c2f0(void* task, u32 value);
 extern KwlnTask* func_001a60d0(KwlnTask* parentTask, Model* mdl,
                                u32 targetAlpha, s32 frames);
-extern void func_001ad8c0(f32 value, void* task);
 extern f32 func_001ad8b0(void* task);
 extern u32 func_001ad930(void* task);
 extern void* func_001a91b0(void* task, const RwV3d* pos);
@@ -143,30 +134,6 @@ typedef struct FldUnitNode
     { \
         func_00319190(model); \
     }
-static inline RwV3d* FldUnit_NodePos(u8* node)
-{
-    return &((FldUnitNode*)node)->pos;
-}
-static inline f32 FldUnit_NodeDistance(const RwV3d* a, const RwV3d* b)
-{
-    RwV3d delta;
-
-    delta.x = a->x - b->x;
-    delta.y = a->y - b->y;
-    delta.z = a->z - b->z;
-    return RwV3dLength(&delta);
-}
-static inline s32 FldUnit_GridCoord(f32 value)
-{
-    s32 cell;
-
-    cell = (s32)((s32)(value + 400.0f) / 800);
-    if (cell < 0)
-    {
-        return (cell + 3) >> 2;
-    }
-    return cell >> 2;
-}
 
 #pragma opt_loop_invariants off
 
@@ -320,8 +287,8 @@ void* func_001cd9a0(s32 charId)
         }
         else if (gMtScene->fldMajorId == 14 &&
                  datGetTime() == 6 &&
-                 ((func_0017d920() == 11 && func_0017da40() == 18) ||
-                  (func_0017d920() == 11 && func_0017da40() == 19)))
+                 ((clndGetCurrentMonth() == 11 && clndGetCurrentDay() == 18) ||
+                  (clndGetCurrentMonth() == 11 && clndGetCurrentDay() == 19)))
         {
             type = 9;
             id = 0x108;
@@ -529,10 +496,10 @@ s32 func_001ce960(void)
                 {
                     return 0;
                 }
-                /* retail converts the size as a signed value here and in the memcpy below (arguments evaluate size first); HCdvd.fileSize stays u32, three unsigned users (k_data 001b7dc0, 001b7e60, k_unit 001d4290) flip with s32; same cast as k_dungeon.c's twin memcpy */
+                /* retail converts the size as a signed value here and in the K_Copy below (the size is evaluated first); HCdvd.fileSize stays u32, three unsigned users (k_data 001b7dc0, 001b7e60, k_unit 001d4290) flip with s32 */
                 gFldUnitsPc[i].unk_1b4 = RwCalloc(1, (s32)gFldUnitsPc[i].scrCdvd->fileSize, 0x40000);
                 gFldUnitsPc[i].scrSize = gFldUnitsPc[i].scrCdvd->fileSize;
-                memcpy(gFldUnitsPc[i].unk_1b4, gFldUnitsPc[i].scrCdvd->fileMemory, (s32)gFldUnitsPc[i].scrCdvd->fileSize);
+                K_Copy(gFldUnitsPc[i].unk_1b4, gFldUnitsPc[i].scrCdvd->fileMemory, gFldUnitsPc[i].scrCdvd->fileSize);
                 H_Cdvd_Destroy(gFldUnitsPc[i].scrCdvd);
                 gFldUnitsPc[i].scrCdvd = NULL;
                 for (j = 0; j < 5; j++)
@@ -1854,7 +1821,7 @@ void func_001d1db0(FldObject* object, const ResrcVecParam* source, u32 resourceI
         cellZ = (s32)((400.0f + source->vec100.z) / 800.0f);
         resource->cellResource = MT_Scene_GetRes(K_Field_Get()->dungeonCells[cellZ][cellX].resourceId);
         SceneDraw_SetResVisible(object->resTypeId, 1);
-        iGpffffb598++;
+        gFldObjectCount++;
     }
 }
 
@@ -1874,7 +1841,7 @@ void func_001d1fa0(void)
 
     area = K_FldDungeon_GetCurrentFloor();
     memset(gFldObjects, 0, sizeof(gFldObjects));
-    iGpffffb598 = 0;
+    gFldObjectCount = 0;
     /* Retail reads these two fields mostly as words (lw 00177DE4, 00177DF0) and in a few functions as halfwords (lhu 001B16B8, 001B16BC):
      * the u16 casts are those halfword reads, not a steer. */
     count = func_001d77d0((u16)gMtScene->fldMajorId, (u16)gMtScene->fldMinorId, area);
@@ -1964,7 +1931,7 @@ void func_001d22a0(FldObject* object)
 {
     FUN_003b7090(object->resTypeId);
     memset(object, 0, 0x0c);
-    iGpffffb598--;
+    gFldObjectCount--;
     func_001d2a10();
 }
 
@@ -1991,7 +1958,7 @@ ResrcVecParam* func_001d2300(s32 ordinal, s32 maxCount)
     K_FldDungeon_GetCurrentFloor();
     if (K_Scene_001a0250() == 1)
     {
-        if (iGpffffb598 < maxCount)
+        if (gFldObjectCount < maxCount)
         {
             bestDistance = minimumDistance;
             while (marker != NULL)
@@ -2016,7 +1983,7 @@ ResrcVecParam* func_001d2300(s32 ordinal, s32 maxCount)
                         continue;
                     }
                 }
-                if (iGpffffb598 == 0)
+                if (gFldObjectCount == 0)
                 {
                     return marker;
                 }
@@ -2876,7 +2843,7 @@ void func_001d4290(void)
         object = (HCdvd*)H_Cdvd_Request(path, 0);
         H_Cdvd_ReadSync(object);
         gUnitRadiusTable = gFldEnemyTableBuffer;
-        func_00521250(gFldEnemyTableBuffer, object->fileMemory, object->fileSize);
+        K_Copy(gFldEnemyTableBuffer, object->fileMemory, object->fileSize);
         DAT_007ce294 = &gUnitRadiusTable[6];
         H_Cdvd_Destroy(object);
     }

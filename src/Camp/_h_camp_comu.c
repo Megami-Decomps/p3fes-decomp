@@ -18,7 +18,6 @@
 
 extern void* FUN_00133c40(KwlnTask* task);
 extern void FUN_00133d00(KwlnTask* task);
-static const CampPair sCampMenuOrigin = {0.0f, 0.0f};
 
 // Three portrait slots per link; retail table at 005dbb00.
 static const u16 sCampLinkBustupIds[30][3] = {
@@ -804,13 +803,7 @@ extern s32 gCampBackdropScrollY __attribute__((section(".sdata")));
 extern s32 iGpffffb2a0;
 extern const char* gCampLinkLevelNames[][10];
 
-extern void hCampMainDrawSprite7(void* parent, void* resource, s32 frame,
-                                 u32 alpha, f32 x, f32 y, f32 scale);
-extern void hCampMainDrawSprite3(f32 x, f32 y, f32 scale);
-extern void hCampMainDrawSpriteAlt3(f32 x, f32 y, f32 scale);
-extern void* FUN_0016e100(s16 id);
 extern void sdkSndStartStream();
-extern s32 FUN_0016df30(s16 id);
 extern void FUN_00134d80(KwlnTask* task);
 extern void FUN_00133d00(KwlnTask* task);
 
@@ -821,11 +814,6 @@ extern void FUN_00137580(CampPair position, f32 alpha, const s32* entries, s32 c
 extern void FUN_001380e0(CampPair position, f32 alpha, const s32* entries, s32 count, s32 offset, s32 selected, s32 frame);
 extern void FUN_001387b0(CampPair position, f32 alpha, const s32* entries, s32 count, s32 offset, s32 selected, s32 frame);
 
-static void campDrawCardSprite(void* resource, s32 frame, f32 scale,
-                               f32 x, f32 y, s32 alpha)
-{
-    hCampMainDrawSprite7(NULL, resource, frame, (u32)alpha, x, y, scale);
-}
 
 /* measured: FUN_001365b0 nd 130 -> 0; keep the indexed work base through cleanup. */
 #pragma push
@@ -914,10 +902,6 @@ void FUN_00136820(f32 alpha, CampPair position, const s32* entries, s32 count,
 
 /* W373 pragma sweep: default nd22/object364/368; lifetimes on nd14/object364/368. Retained lifetimes on. */
 #pragma opt_lifetimes on
-static inline f32 campAddOffsetFirst(f32 offset, f32 base)
-{
-    return offset + base;
-}
 
 // FUN_001368A0
 void FUN_001368a0(CampPair position, f32 alpha, u8 drawAlpha)
@@ -1044,47 +1028,6 @@ void FUN_00136a10(CampPair position, f32 depth, s32 id, s32 selected, s32 fade)
 }
 #pragma pop
 
-/* Draw the common five-card carousel frame used by all three modes. */
-static void campDrawCarousel(f32 alpha, CampPair position, const s32* entries,
-                             s32 count, s32 offset, s32 selected,
-                             s32 frame, u8 finalAlpha)
-{
-    CampPair slot;
-    s32 i;
-    s32 visible;
-    s32 index;
-    s32 id;
-    s32 fade;
-
-    campDrawCardSprite(gCampComuSprites[2], 0, alpha, position.x, position.y, finalAlpha);
-    for (i = 0; i < 5; i++) {
-        index = offset + i;
-        if (index >= count) {
-            break;
-        }
-        id = entries[index];
-        visible = frame - i * 3;
-        if (visible < 0) {
-            continue;
-        }
-        fade = visible < 8 ? ((8 - visible) * 0xff) / 8 : 0;
-        if (visible < 8) {
-            fade = 0xff - fade;
-        } else {
-            fade = 0xff;
-        }
-        campDrawCardSprite(gCampComuSprites[2], 0xd, alpha,
-                           position.x + 73.0f + i * 64.0f,
-                           position.y + 49.0f + i * 64.0f, fade);
-        slot.x = position.x + i * 64.0f;
-        slot.y = position.y + i * 64.0f;
-        FUN_00136a10(slot, alpha, id, i == selected, fade);
-        FUN_00137300(slot, alpha, id, i == selected, 0, fade);
-    }
-    if (count < 10) {
-        FUN_001368a0(position, alpha, (u8)((10 - count) * 0xff / 10));
-    }
-}
 
 // FUN_00137300
 void FUN_00137300(CampPair position, f32 depth, s32 socialLink, s32 selected, s32 frame, s32 fade)
@@ -1725,18 +1668,8 @@ void FUN_00139660(CampPair position, f32 depth, s32 socialLink, s32 selected, s3
 
 
 extern void FUN_00139DC0(CampPair origin, f32 alpha, s32 mode);
-static inline void campDrawSprite(void* resource, s32 frame, u32 alpha, f32 x, f32 y, f32 scale)
-{
-    hCampMainDrawSprite7(NULL, resource, frame, alpha, x, y, scale);
-}
-static inline void campDrawSpriteWithParent(void* parent, void* resource, s32 frame, u32 alpha,
-                                            f32 x, f32 y, f32 scale)
-{
-    hCampMainDrawSprite7(parent, resource, frame, alpha, x, y, scale);
-}
 extern s32 sprintf(char* buffer, const char* format, ...);
 
-extern s32 iGpffffb2a0;
 
 // FUN_00139DC0
 void FUN_00139DC0(CampPair origin, f32 alpha, s32 mode)
@@ -2282,10 +2215,6 @@ static inline CampEquipmentEntry* campEquipmentEntry(CampEquipmentWork* work, s3
 
 
 
-static f32 campPackedX_subb(u64 position)
-{
-    return (f32)(u32)position;
-}
 
 
 
@@ -2293,9 +2222,6 @@ static f32 campPackedX_subb(u64 position)
 extern void* func_00170ed0(s16 id, s32* category);
 extern const char* func_00171110(s16 id, s16 field);
 
-extern void campDrawText(f32 scale, s32 x, s32 y, s32 color, u32 font,
-                         u32 alignment, const char* text, u32 maxWidth,
-                         u32 shadow);
 extern s32 FUN_0012df50(u32 mask);
 extern void FUN_001406d0(CampPair position, f32 texture,
                                         CampEquipmentDetailWork* detail,
@@ -5647,7 +5573,6 @@ typedef int bool;
 #ifndef UINT64_C
 #define UINT64_C(x) x##ull
 #endif
-extern void *memcpy(void *dst, const void *src, u32 size);
 extern void* h_campUpdateSystemMenuTask(KwlnTask* task);
 #define h_campFrStatusCreatePersonaDrawTask FUN_00167f40_skill
 #define campDrawEquipmentDetailListAlt campDrawEquipmentDetailListAlt_148
@@ -5661,7 +5586,6 @@ typedef u16 undefined2;
 typedef u32 undefined4;
 typedef u64 undefined8;
 
-extern u8* DAT_007cdf60_y5;
 #include "Main/datSocialLink.h"
 extern void h_campItemDestroyNewItemTask(KwlnTask* task);
 
@@ -5672,7 +5596,6 @@ extern u32 FUN_00155710();
 extern u32 FUN_00156140();
 extern u32 FUN_00156E80();
 extern u32 FUN_00159900();
-extern u32 FUN_0017d830();
 // FUN_001482F0
 void h_campDrawStatusOverview(CampEquipmentPanelWork* work)
 {

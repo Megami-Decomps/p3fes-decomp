@@ -6,4 +6,6 @@ void func_00208b20(void);
 void func_00208b30(void);
 void func_002094f0(void);
 
+void func_00208ad0(void* work);
+
 #endif

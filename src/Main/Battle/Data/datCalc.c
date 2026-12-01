@@ -24,97 +24,22 @@ extern u8 FUN_00173510(u16 pcId, u32 statId);
 extern u8 FUN_001738d0(u16 pcId, u32 statId);
 /* W419 scenario prototype probe: datGetScenarioMode(void) changed FUN_00306e80
  * nd2428/object4584 to nd2780/object4584; retained old-style declaration. */
-extern u32 FUN_002ffcc0();
-extern u32 FUN_002ffd70();
-extern u32 FUN_002ffdf0();
-extern u32 FUN_003004f0();
-extern u32 FUN_003004f0();
-extern u32 FUN_00300530();
-extern u32 FUN_00300560();
-extern u32 FUN_003009a0();
-extern u32 FUN_003009a0();
-extern u32 FUN_00308BA0();
 extern u32 datCalcGetHeldWeaponType();
 extern u32 datCalcGetHeldWeaponType();
-extern u32 FUN_0030b5e0();
-extern u32 FUN_0030b5e0();
 extern void datScriptSetCalculationResult(s32 value);
-extern s32 datScript003111f0(void);
-extern void scrSetFloatReturnVal(float);
-u8 func_00300700(DatUnit* unit, s16 skillId);
 s32 FUN_00300750(u16 pcId, u16 effect);
 u8 FUN_00300b60(DatUnit* unit, u32 statId);
-u8 FUN_00300c90(DatUnit* unit, u32 statId);
 s8 FUN_00300f60(DatUnit* unit, u8 index);
 void FUN_00301030(DatUnit* unit, u8 index, s8 level);
 void FUN_00301150(DatUnit* unit, u8 index, s8 level);
 s8 FUN_00301230(DatUnit* unit, u8 buffIndex, s8 delta);
 void FUN_00301540(DatUnit* unit, u32 buffIndex);
 s8 FUN_00301750(DatUnit* unit, u32 buffIndex);
-void FUN_00302d40(u32 unit);
 u32 FUN_00305970(u16 skillId, DatUnit* source, DatUnit* target);
-u32 func_00306d90(u16 flag, u32 targetMask);
 u16 FUN_00308930(DatUnit* unit);
-u16 func_00308ed0(DatUnit* unit);
-u32 FUN_00309080(DatUnit* unit, u8 which);
-u32 FUN_00309250(DatUnit* unit, u8 which);
-const char* FUN_0030bbb0(u8 index);
 u16 FUN_0030bc20(u16 itemId);
-u8 FUN_0030c2a0(DatUnit* unit);
-void datCalcInitializeCharacters(void);
 void datCalcInitializeCharacter(u16 characterId);
-void FUN_0030c520(void);
-void FUN_0030c930(void);
-void FUN_0030cb90(void);
-void FUN_0030cc40(void);
-void FUN_0030cdb0(void);
-void FUN_0030cec0(void);
-void FUN_0030cf00(void);
-void FUN_0030d000(void);
-void FUN_0030d0e0(void);
-void FUN_0030d1c0(void);
-void FUN_0030d2a0(void);
-void FUN_0030d380(void);
-void FUN_0030d460(void);
-void FUN_0030d4a0(void);
-void FUN_0030d4e0(void);
-void datCalcFormulaRatioOfProducts(void);
-void FUN_0030d760(void);
-void FUN_0030db80(void);
-void FUN_0030ddf0(void);
-void FUN_0030dec0(void);
-void FUN_0030e030(void);
-void FUN_0030e140(void);
-void FUN_0030e180(void);
-void FUN_0030e280(void);
-void FUN_0030e360(void);
-void FUN_0030e440(void);
-void FUN_0030e520(void);
-void FUN_0030e600(void);
-void FUN_0030e6e0(void);
-void FUN_0030e720(void);
-void FUN_0030e760(void);
-void FUN_0030e8a0(void);
-void FUN_0030ea00(void);
-void FUN_0030ee10(void);
-void FUN_0030f070(void);
-void FUN_0030f120(void);
-void FUN_0030f290(void);
-void FUN_0030f3a0(void);
-void FUN_0030f3e0(void);
-void FUN_0030f4e0(void);
-void FUN_0030f5c0(void);
-void FUN_0030f6a0(void);
-void FUN_0030f780(void);
-void FUN_0030f860(void);
-void FUN_0030f940(void);
-void FUN_0030f980(void);
-void FUN_0030f9c0(void);
-void FUN_0030faf0(void);
-u32 FUN_0030fdc0(void);
 extern f32 FUN_0030fdf0(u32 term, s32 parameter);
-extern u32 gBtl;
-extern DatCalcRecipeRow* gDatFusionSpellRecipes;
 // 3 bytes. Rate of one buff-level step (-1, 0, +1) from the table at gDatBuffRateTable.
 typedef struct DatCalcRateRow
 {
@@ -508,7 +433,7 @@ u32 datCalcHasSkill(DatUnit* unit, u16 skillId)
 #pragma opt_loop_invariants reset
 
 // FUN_00300700
-u8 func_00300700(DatUnit* unit, s16 skillId)
+u32 func_00300700(DatUnit* unit, s16 skillId)
 {
     s32 found;
 
@@ -3789,7 +3714,7 @@ u16 FUN_00308930(DatUnit* unit)
 
 
 // FUN_00308a50
-u8 FUN_00308a50(u16 skillId)
+s32 FUN_00308a50(u16 skillId)
 {
     u32 inRange;
 
@@ -5218,7 +5143,7 @@ extern u32 FUN_001752b0(void);
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_0030c0c0
-const DatCalcRecipeRow* FUN_0030c0c0(void)
+void* FUN_0030c0c0(void)
 {
     u16 current;
     u16 count;
@@ -5273,7 +5198,7 @@ const DatCalcRecipeRow* FUN_0030c220(u16 skillId)
 }
 
 // FUN_0030c2a0
-u8 FUN_0030c2a0(DatUnit* unit)
+u32 FUN_0030c2a0(DatUnit* unit)
 {
   u16 chance;
   u16 roll;

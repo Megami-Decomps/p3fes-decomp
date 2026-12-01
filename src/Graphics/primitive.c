@@ -132,7 +132,6 @@ extern long FUN_004c17f0(void* stream, void* buf, int size);
 extern long FUN_004c18b0();
 extern long func_004c1910();
 extern long FUN_004b6680(void* desc);
-extern f32 FUN_0052e878(f32 angle);
 extern f32 FUN_0052e9e8(f32 param_1);
 void PrimInterpToMatrix(PrimRenderInstance* instance, const PrimInterpData* frame);
 void PrimInterpSlerp(PrimInterpData* out, const PrimInterpData* first,
@@ -903,7 +902,6 @@ void PrimInterpDelta(void* destination, void* source)
     out->values[4] -= in->values[4];
     out->values[5] -= in->values[5];
 }
-void PrimInterpCompose(void *destination, void *first, void *second);
 // FUN_0035AA10
 void PrimInterpCompose(void *destination, void *first, void *second)
 {

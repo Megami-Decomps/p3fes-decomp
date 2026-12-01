@@ -23,11 +23,8 @@ void FUN_0039f350(void);
 void FUN_003a3060(s32 stream);
 
 extern u8 *FUN_003c3f40(u32 param_1);
-extern s8 FUN_0016df30(s16 param_1);
 extern int FUN_0030bbb0(u8 param_1);
 extern u8 *comuDataGetUltimatePersonaName(int param_1);
-extern void FUN_0039f2a0_narg(void);
-extern void FUN_0039f350_narg(void);
 void FUN_003a25f0(s32 stream, s32 enable);
 void FUN_003a2a30(s32 stream);
 void FUN_003a3420(s32 stream, s32 enable);
@@ -35,52 +32,25 @@ void FUN_003a3e90(s32 stream, u32 mask);
 extern u8 *FUN_003c3f80(int param_1);
 extern u8 *func_0013bcb0(s32 param_1, s32 param_2);
 extern void FUN_003189f0(f32 param_3, u32 param_1, int param_2);
-extern void FUN_003189f0_f32_evtmsg(float param_1, u32 param_2, float param_3);
 extern s8 FUN_0016dba0(s16 param_1);
 extern u32 FUN_003a51a0(int param_1);
 extern void FUN_003a4010(); // unprototyped in retail callers (arguments keep their own widths)
 extern s8 datGetSocialLinkLevel(s16 socialLink);
 extern u32 FUN_003a5120(int param_1, int param_2);
-extern void FUN_003b7090(u16 param_1);
 
 #ifndef CONCAT44
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
 #endif
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
-s32 func_0039ec70(EvtMessageWindow* window, u32 resource);
-s32 FUN_0039ed20(EvtMessageWindow* window, u32 resource);
-s32 func_0039edd0(EvtMessageWindow* window, u32 resource);
 void FUN_0039ee80(EvtMessageWindow* window);
 void FUN_0039eef0(EvtMessageWindow* window, s32 channel, s32 value);
-void FUN_0039ef70(EvtMessageWindow* window, u32 channel, s32 id);
-void FUN_0039efd0(EvtMessageWindow* window, s32 channel, s32 id);
-void FUN_0039f050(EvtMessageWindow* window, u32 channel, u16 socialLink);
-void FUN_0039f0c0(EvtMessageWindow* window, u32 channel, u8 id);
-void FUN_0039f120(EvtMessageWindow* window, s32 channel, s32 eventNo, s32 arcana);
-void FUN_0039f190(EvtMessageWindow* window, s32 channel, s32 id);
-extern int FUN_0039ec70_call(int *param_1, u32 param_2);
-extern int FUN_0039ed20_call(int *param_1, u32 param_2);
-extern void FUN_0039eef0_call(int *param_1, int param_2, int param_3);
-extern void FUN_0039ef70_call(int *param_1, int param_2, int param_3);
-extern void FUN_0039efd0_call(int *param_1, int param_2, int param_3);
-extern void FUN_0039f120_call(int *param_1, int param_2, int param_3, int param_4);
-extern void FUN_0039f190_call(int *param_1, int param_2, int param_3);
-void evtMessageWindowReset(EvtMessageWindow* window);
 void evtMessageWindowResetTyped(EvtMessageWindow* window);
 void FUN_0039f7c0(EvtMessageWindow* window, u32 hiddenMask);
 s32 FUN_0039f800(EvtMessageWindow* window);
-u32 FUN_0039f850(EvtMessageWork* work);
-void FUN_0039fb10(void);
-u32 evtCardEffectCreateEffTask(KwlnTask* task);
-u32 FUN_003a0b50(EvtMessageWork* work);
-extern int FUN_0039f850_call(int param_1);
-extern void FUN_0039fb10_call(void);
-extern void FUN_003a05b0_call(int param_1, int param_2);
 extern u16 FUN_003b64c0(u32 resId, u32 effectSrc, u8 mode);
 extern u32 FUN_003b9550(u64 id, int enabled);
 extern void mdlEffectGetPackedColor(void* effect, void* color);
-void FUN_003a1f30(KwlnTask* task);
 
 /* Region call-cast macros */
 
@@ -193,14 +163,14 @@ void FUN_0039efd0(EvtMessageWindow* window, s32 channel, s32 id)
     s8 index;
     u32 value;
 
-    index = FUN_0016df30(id);
+    index = func_0016df30(id);
     value = FUN_0030bbb0(index);
     if (evtMessageWindowOpenTest(window)) {
         FUN_003a4220(window->handle, channel, value);
     }
 }
 // FUN_0039F050
-void FUN_0039f050(EvtMessageWindow* window, u32 channel, u16 socialLink)
+void FUN_0039f050(EvtMessageWindow* window, u32 channel, s32 socialLink)
 {
     s32 level;
 
@@ -235,7 +205,7 @@ void FUN_0039f190(EvtMessageWindow* window, s32 channel, s32 id)
     s8 index;
     u8* data;
 
-    index = FUN_0016df30(id);
+    index = func_0016df30(id);
     data = comuDataGetUltimatePersonaName(index);
     if (evtMessageWindowOpenTest(window)) {
         FUN_003a4220(window->handle, channel, data);

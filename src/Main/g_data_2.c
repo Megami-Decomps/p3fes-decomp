@@ -13,7 +13,9 @@
 #include "temporary.h"
 
 #include "Main/Battle/Data/datCalc.h"
-#include "Battle/btlCalls.h"
+#include "Battle/btlCallsCommon.h"
+#include "Battle/btlMain.h"
+#include "Main/Battle/Data/datCalc.h"
 #include "Battle/btlUnit.h"
 #include "Script/scrTraceCode.h"
 #include "datCalendar.h"
@@ -22,12 +24,6 @@
 #define SOCIAL_LINK_COUNT 30
 #define SOCIAL_DATA_POINTS_OFFSET 0xD2
 #define SOCIAL_DATA_COUNTER_OFFSET 0xD6
-u8 func_0016d280(s32 exp);
-s16 func_0016e190(s32 socialLink);
-void func_0016e2b0(s16 socialLink, s32 amount);
-u32 func_00170c00(s16 pcId, s16 index, s16 delta);
-u16 func_001712d0(s16 id);
-u8 func_00171550(s16 unused1, s16 unused2, u16 index);
 s32 fclCombineMisc003d74b0(u32 personaId);
 #include "Camp/h_camp.h"
 #include "Kernel/Kwln/kwlnTask.h"
@@ -43,8 +39,6 @@ typedef u64 undefined8;
 typedef int bool;
 typedef unsigned long ulong;
 #define CAMP_PTR64(value) ((undefined8)(uintptr_t)(value))
-extern u8 DAT_007e094e_abs[];
-extern u8 DAT_007e0958_abs[];
 
 
 
@@ -54,8 +48,6 @@ typedef int bool;
 #define true 1
 #define false 0
 
-extern void* memcpy(void* dst, const void* src, u32 size);
-extern void* memset(void* dst, u8 value, u32 size);
 extern int memcmp(const void* left, const void* right, u32 size);
 extern void qsort(void* base, u32 count, u32 width, int (*compare)(const void*, const void*));
 extern int printf(const char* fmt, ...);
@@ -87,7 +79,6 @@ static const s32 sDatPcSkillFlagIndices[11][2] = // 005e3840
 
 
 extern u32 D_0083aa98[];
-extern u32 gSpecialStatusMessage;
 extern void* gDatChunkDestUnit;
 extern void* gDatChunkDestCompendium;
 extern void* gDatChunkDestFlags;
@@ -120,16 +111,7 @@ typedef struct DateRecord
 
 
 
-static s32 bit_index(s32 value)
-{
-    if (value < 0) return 0;
-    return value >> 5;
-}
 
-static u32 bit_mask(s32 value)
-{
-    return 1u << (value & 31);
-}
 
 
 // FUN_00177A90

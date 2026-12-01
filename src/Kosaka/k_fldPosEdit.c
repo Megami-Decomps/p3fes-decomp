@@ -17,6 +17,7 @@
 #include "libm.h"
 #include "Utils.h"
 #include "Kosaka/Field/k_fieldRuntime.h"
+#include "libc.h"
 
 extern s32 func_001a4510(void* task);
 extern u32 func_001a3f20(void* task, const char* name);
@@ -25,7 +26,6 @@ extern void sdkLboxAddDescriptors(void* task, const void* descriptors, u32 count
 extern void* sdkLboxGetValuePtr(void* task, u32 id);
 extern f32 KDraw_MatrixYawDeg(const RwMatrix* matrix);
 extern void func_001a5000(KwlnTask* positionTask);
-extern void sprintf(char* destination, const char* format, ...);
 extern FieldRuntimeTaskNode* func_001e29e0(u32 resourceId);
 extern FieldRuntimeTaskNode* func_001e2a20(void);
 extern void func_001e2a70(FieldRuntimeTaskNode* node, s32 releaseResource);

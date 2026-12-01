@@ -1,3 +1,4 @@
+#include "libc.h"
 
 
 
@@ -12,9 +13,6 @@
 
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
 
-extern FclBankManager* gFclBankManager;
-extern u32 LAB_003cff00;
-extern u32 LAB_003d00e8;
 
 #ifndef CONCAT44
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
@@ -37,7 +35,6 @@ void func_00106730(s16 id);
 
 extern void (*PTR_LAB_007bb510[])();
 extern const NmNodeDesc sFclBankManagerLoadNodeDesc;
-extern u8 PTR_FUN_006a46e0_abs[];
 extern f32 cosf(f32);
 extern f32 sinf(f32);
 
@@ -55,11 +52,8 @@ extern void H_Dbprt_FmtLog(const char* fmt, ...);
 void* FUN_003c5470(NmNode* node);
 void* FUN_003c5460();
 
-void FUN_003db580(int param_1);
 void FUN_003c6f50(NmContext* ctx);
-void FUN_003deda0(int param_1);
 
-void func_003d38b0(void);
 u32 LAB_003c5170[];
 s32 FUN_00195540(void);
 s32 mdlStreamRead(s32 param_1);
@@ -73,13 +67,8 @@ void FUN_003c77a0(void);
 NmNode* FUN_003c5240(NmContext* ctx, u32 id, const NmNodeDesc* desc, u16 argA, u16 argB);
 void** FUN_003c5480(NmNode* node);
 u32 FUN_003c6c50(NmContext* ctx);
-void FUN_003def80(s32 param_1);
 NmNode* FUN_003c4e60(NmContext* ctx, NmList* list);
 u32 FUN_003c4de0(NmContext* ctx, NmList* list, NmNode* cursor);
-void FUN_003def10();
-s32 FUN_003def40();
-s32 FUN_003dee80();
-void FUN_00521408(void *destination,s32 value,u32 size);
 void FUN_003c6f50(NmContext* ctx);
 
 

@@ -10,14 +10,6 @@
 
 typedef RwV3d BrpBirthVec;
 
-typedef struct BrpBirthColor
-{
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-} BrpBirthColor;
-
 /* 0x600 bytes. Transform block of the frame panel at the head of the work area. */
 typedef struct BrpBirthFrame
 {

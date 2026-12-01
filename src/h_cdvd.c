@@ -208,7 +208,6 @@ extern s32 func_00508f28(s32 fd, void* dst, u32 size);
 extern void func_0050a888(const char* path, void* unused);
 extern void func_00505e48(const char* message, ...);
 extern s32 func_00566b08(void* output, const void* source);
-extern s32 func_0053c268(void* source);
 extern void func_00580378(void* handle, const char* name);
 extern void func_00584290(void* handle, const char* name);
 

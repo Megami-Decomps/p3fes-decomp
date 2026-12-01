@@ -2,6 +2,8 @@
 #define K_FLDFILTER_H
 
 #include "Utils.h"
+#include "rw/rwcore.h"
+#include "Kernel/Kwln/kwln.h"
 
 // 20 bytes
 typedef struct FldFilterWork
@@ -14,5 +16,18 @@ typedef struct FldFilterWork
 
 void K_FldFilter_Init();
 void K_FldFilter_Main();
+// num of pixels in a single quad
+#define FLDFILTER_QUAD_XPIXELS 80
+#define FLDFILTER_QUAD_YPIXELS 64
+#define FLDFILTER_GRID_WIDTH  (SCREEN_WIDTH / FLDFILTER_QUAD_XPIXELS)  // 8
+#define FLDFILTER_GRID_HEIGHT (SCREEN_HEIGHT / FLDFILTER_QUAD_YPIXELS) // 7
+
+// 256 bytes
+typedef struct
+{
+    RwIm2DVertex vert[4]; // 0x00
+} FilterQuad;
+
+extern FilterQuad sFilterGrid[FLDFILTER_GRID_HEIGHT][FLDFILTER_GRID_WIDTH]; // 00872240
 
 #endif

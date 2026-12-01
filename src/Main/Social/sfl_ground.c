@@ -7,6 +7,7 @@
 #include "rw/rwcore.h"
 #include "rw/rprandom.h"
 #include "Main/Social/sfl_ground.h"
+#include "Kernel/Kwln/kwln.h"
 typedef struct SflGroundRwObject
 {
     u8 type;
@@ -25,7 +26,6 @@ typedef struct SflGroundRwCamera
     u8 pad_08[0x78];
     f32 nearPlane;      /* 0x80 */
 } SflGroundRwCamera;
-extern SflGroundRwCamera* kwlnGetMainCamera();
 
 
 
@@ -126,7 +126,7 @@ void func_00249680(void* work);
 
 // FUN_00239170 NONMATCHING
 #ifdef NON_MATCHING
-void func_00239170(u32* memory)
+void func_00239170(void* memory)
 {
     // Residual: nd 16/268 B; retail forms the second store base before the next vertex, not after.
     SflGroundWork* work;
@@ -168,7 +168,6 @@ INCLUDE_ASM("Main/Social/sfl_ground", func_00239170);
 #endif
 
 void func_002496e0(void* work);
-SflGroundRwCamera* kwlnGetMainCamera();
 void func_0021d950(void* destination, const void* color);
 void func_0021e170(void* destination, const void* center,
                    const void* direction, const void* size);
@@ -178,149 +177,13 @@ void func_0023c850();
 
 void func_0023c8c0();
 
-static f32 sflGroundClamp01(f32 value)
-{
-    if (value < 0.0f) {
-        return 0.0f;
-    }
-    if (value > 1.0f) {
-        return 1.0f;
-    }
-    return value;
-}
 
-static u8 sflGroundAlpha(f32 value)
-{
-    value *= 255.0f;
-    if (value >= 255.0f) {
-        return 0xff;
-    }
-    if (value <= 0.0f) {
-        return 0;
-    }
-    return (u8)value;
-}
 
-static f32 sflGroundRandomUnit(void)
-{
-    return (f32)(RpRandom() & 0xfff) / 4095.0f;
-}
 
-static void sflGroundDraw(void* vertices, u32 pass, u32 blend)
-{
-    RwIm2DRenderTriangle(vertices, 4, 0, pass, blend);
-}
 
-static void sflGroundSetSkyState(u32 textureState)
-{
-    RpSkyRenderStateSet(3, (void*)textureState);
-    RpSkyRenderStateSet(2, (void*)(textureState == 0x71801 ? 0x48 : 0x44));
-}
 
-static void sflGroundInitParticle(SflGroundParticle* particle)
-{
-    u32 lifetime;
 
-    particle->flags |= 1;
-    particle->age = 0;
-    lifetime = 0x78 + RpRandom() % 0x3c;
-    particle->life = lifetime;
-    particle->kind = RpRandom() % 3;
-    particle->start.x = 640.0f * sflGroundRandomUnit();
-    particle->start.y = 448.0f * sflGroundRandomUnit();
-    particle->end.x = 640.0f * sflGroundRandomUnit();
-    particle->end.y = 448.0f * sflGroundRandomUnit();
-}
 
-static void sflGroundInitFxLayout(u32 flag, s32 state)
-{
-    SflGroundWork* work;
-    SflGroundViewport* viewport;
-    f32 cameraScale;
-    f32 rect[4];
-    s32 i;
-    s32 j;
-
-    K_ASSERT(sSflGround != NULL, 0x87);
-    work = sSflGround;
-    cameraScale = 1.0f / kwlnGetMainCamera()->nearPlane;
-
-    viewport = sflResGetEffectRaster(5);
-    rect[0] = 0.0f;
-    rect[1] = 0.0f;
-    rect[2] = 1.0f;
-    rect[3] = 1.0f;
-    func_0021eb80(&work->flashB, rect);
-
-    viewport = sflResGetEffectRaster(4);
-    rect[0] = 1.0f / (f32)viewport->width;
-    rect[1] = 0.0f;
-    rect[2] = 51.0f / (f32)viewport->width;
-    rect[3] = 128.0f / (f32)viewport->height;
-    for (i = 0; i < 7; i++) {
-        for (j = 0; j < 4; j++) {
-            func_0021eb80(&work->ribbon[i].quad[j], rect);
-        }
-        work->ribbon[i].phase = sflGroundRandomUnit();
-        work->ribbon[i].counter = 0;
-        work->ribbon[i].seed = RpRandom();
-    }
-
-    viewport = sflResGetEffectRaster(3);
-    rect[0] = 1.0f / (f32)viewport->width;
-    rect[1] = 0.0f;
-    rect[2] = (flag == 0x20 ? 511.0f : 503.0f) / (f32)viewport->width;
-    rect[3] = 44.0f / (f32)viewport->height;
-    for (i = 0; i < 6; i++) {
-        func_0021eb80(&work->strip[i], rect);
-        work->strip[i].vertex[0].u.els.scrVertex.z = RwIm2DGetNearScreenZ();
-        work->strip[i].vertex[0].u.els.recipZ = cameraScale;
-    }
-
-    work->timer = 0;
-    work->stripTimer = 0x78;
-    work->flags |= 8;
-    work->flags |= 0x10;
-    work->flags |= flag;
-    work->mode = state;
-}
-
-static void sflGroundUpdateParticles(SflGroundWork* work, f32 intensity)
-{
-    SflGroundParticle* particle;
-    SflGroundVec2 center;
-    SflGroundVec2 direction;
-    SflGroundVec2 scale;
-    SflGroundColor color;
-    s32 i;
-    s32 j;
-
-    color.r = 0xff;
-    color.g = 0xff;
-    color.b = 0xff;
-    color.a = sflGroundAlpha(intensity);
-    direction.x = 1.0f;
-    direction.y = 0.0f;
-    for (i = 0; i < 48; i++) {
-        particle = &work->particle[i];
-        if ((particle->flags & 1) == 0) {
-            continue;
-        }
-        particle->age++;
-        if (particle->age > particle->life) {
-            particle->flags &= ~1;
-            continue;
-        }
-        center.x = particle->start.x + particle->end.x * intensity;
-        center.y = particle->start.y + particle->end.y * intensity;
-        scale.x = 124.0f * intensity;
-        scale.y = 162.0f * intensity;
-        for (j = 0; j < 4; j++) {
-            func_0021e170(&particle->quad.vertex[j], &center, &direction, &scale);
-        }
-        func_0021d950(&particle->quad.vertex[0], &color);
-    }
-}
 
 // FUN_00239280
 void sflGround00239280(void)
@@ -1614,14 +1477,6 @@ void func_0023d650(void)
 /* This owner begins at 0x0023D7A0; 0x0023F480 switches to bi_main.c/DAT_007CE31C. */
 
 typedef int (*code)(...);
-void func_0021d8e0_y2();
-void func_0021d950_y2();
-void func_0021e170_y2();
-void func_0021eb80_y2();
-u32 func_00255130();
-float sinf_y2(float);
-float cosf_y2(float);
-void func_0023dac0(void);
 
 // FUN_0023D7A0
 void func_0023d7a0(void* work)

@@ -16,33 +16,17 @@
 
 /* Recovered battle-misc support prelude */
 typedef int (*code)(...);
-extern KwlnTask* scrCreateTaskFromHeader_2(u32 priority, ScrHeader* header);
-extern void* dds3GetProcessWorkData(KwlnTask* task);
-extern void FUN_003a4220(s32 handle, s32 arg_2, u32 value);
-u32 func_002fcaa0(BtlAction* action, u32* outSlots);
-u32 func_002fd060(BtlAction* action);
-u32 func_002fd160(BtlAction* action);
-u32 FUN_002fd2e0(int param_1,u16 param_2);
-u8 FUN_002fd500(void);
-u8 FUN_002fdfa0(void);
 u32 FUN_002fdfe0(int cameraAddress);
-u8 FUN_00301750(int datUnit, u32 flag);
 /* Single-precision. Left implicitly declared these promoted their float
    argument to double, emitting fptodp calls retail does not make. */
-extern f32 FUN_0052e6d8(f32 x);
-extern f32 FUN_0052e878(f32 x);
-extern f32 sqrtf(f32 value);
 /* Retail DATA table loads span 0x002fb8e4-0x002fc3ec; keep each table as a
    separate symbol so every lookup retains its retail HI/LO address pair. */
 /* Retail keeps each animation-byte table as a distinct external DATA object. */
 
 /* Absolute vtable aliases preserve the retail address materialization. */
-extern ScrHeader* DAT_0069aa50_ptr;
 /* W442: FUN_002fd2e0 indexes the battle work block through its own extern
  * declaration of the same object; that separate declaration is what reproduces
  * retail's relocation there. Measured nd 200 -> 62 at 448/448B. */
-extern Battle* gBtlWork;
-extern void* FUN_004e3630(void);
 
 extern const BtlCameraStateEntry gBtlBossCameraStateEntries[][BTLCAMERA_STATE_MAX];
 
@@ -177,7 +161,6 @@ const BtlCameraStateEntry gBtlBossCameraStateEntries[3][BTLCAMERA_STATE_MAX] =
         {NULL, NULL, 1, 0, NULL},
     },
 };
-extern void func_002d3fe0(BtlUnit* unit);
 
 static inline u16 btlBossGetEncounterId()
 {

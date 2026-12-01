@@ -2,67 +2,14 @@
 #define MT_EVT_CUSTOM_EVENT_H
 
 #include "type.h"
+#include "Event/mt_evtNode.h"
 #include "Event/mt_evtMessage.h"
 #include "Kernel/Kwln/kwlnTask.h"
 #include "comuSasoiData.h"
 
-// 0x20-byte entry referenced by the event data entry table.
-typedef struct MtEvtCustomEntry
-{
-    u8 unk_00[0x10];  // 0x00
-    s32 unk_10;       // 0x10
-    union /* tagged: type */
-    {
-        u32 unk_14;   // 0x14: whole word
-        struct
-        {
-            s8 kind;  // 0x14
-            u8 unk_15;
-            u16 value;// 0x16
-        };
-    };
-    s32 type;         // 0x18
-    u8 unk_1c[0x04];  // 0x1c
-} MtEvtCustomEntry;
 
-// Partial event data layout containing the fields used by custom-event entry scans.
-typedef struct
-{
-    u8 unk_00[0x10];
-    s32 unk_10;                    // 0x10
-    u8 unk_14[0x20];
-    MtEvtCustomEntry* entries;     // 0x34
-    s32 entryCount;                // 0x38
-} MtEvtCustomData;
 
-// Resource list filled from the type-1 custom entries (10 slots, ids start at 30000).
-typedef struct
-{
-    s32 count;          // 0x00
-    void* resources[10]; // 0x04. Address of the .RMD data inside the event file
-    u16 ids[10];        // 0x2c
-    u32 values[10];     // 0x40. Size of that data
-} MtEvtCustomList10;
 
-// Resource list filled from the type-2 custom entries (5 slots, ids start at 31000).
-typedef struct
-{
-    s32 count;          // 0x00
-    s32 resources[5];   // 0x04
-    s16 ids[5];         // 0x18
-    u8 unk_22[2];       // 0x22
-    s32 values[5];      // 0x24
-} MtEvtCustomList5;
-
-// Partial event work layout: the custom event data pointer and the two entry lists.
-typedef struct
-{
-    u8 unk_000[8];
-    MtEvtCustomData* customData;    // 0x008
-    u8 unk_00c[0x780];
-    MtEvtCustomList10 list1;        // 0x78c
-    MtEvtCustomList5 list2;         // 0x7f4
-} MtEvtCustomWork;
 
 typedef struct HCdvd HCdvd;
 
@@ -388,5 +335,7 @@ typedef struct EvtCustomDialogTaskWork
 u32 FUN_0039e6f0(void);
 void evtCustomEventReleaseRes(void);
 s32 evtCustomEventResId(s32 object);
+
+KwlnTask* evtCustomEventCreateHanDenwaTask(KwlnTask* parent, u16 resourceId);
 
 #endif // MT_EVT_CUSTOM_EVENT_H

@@ -12,9 +12,8 @@
 #include "rw/rwplcore.h"
 #include "rw/rpusrdat.h"
 #include "temporary.h"
-extern u32 clndIsHolidayOrSunday(void);
+#include "Kernel/Kwln/kwln.h"
 extern u32 clndIsDateInRange(u32 startMonth, u32 startDay, u32 endMonth, u32 endDay);
-extern f32 gPI;
 typedef struct RmdFadeWork
 {
     u32 unk_00;             // 0x00

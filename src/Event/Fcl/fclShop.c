@@ -69,7 +69,6 @@ f32 func_00171510(s16 row, s16 column);
 
 
 
- u64 FUN_003f33d0_i(int param_1,u32 param_2);
 // Measured FUN_00400740: direct call nd8; alias alone nd8; typed byte-pointer a1 nd0 (object 432).
 
 NmContext *FUN_003f39a0(s32 title, s32 alt, u32 options);
@@ -168,7 +167,6 @@ NmContext *FUN_003f39a0(s32 title, s32 alt, u32 options);
 
 
 
-int FUN_004038e0_i(int param_1);
 
 
 
@@ -217,8 +215,6 @@ int FUN_004038e0_i(int param_1);
 
 
 void FUN_001725a0(u64 socialLink);
-void FUN_0040e3c0_f32(float param_1,int param_2,int param_3,u8 param_4,int param_5,int param_6);
-s32 FUN_0040eb50_f32(f32 scale,s32 x,s32 y,u8 color,s32 font,const void *text,s32 width);
 extern const char* func_00171110(s16 id, s16 field);
 DatPersonaWork *datGetPersonaByCompendium(s32 idx);
 
@@ -266,8 +262,6 @@ u32 _DAT_006af184;
 
 
 /* auto-extern (generated) */
-extern u32 gp0xffffaad8;
-extern u32 gp0xffffaae8;
 
 typedef unsigned int ShopU128 __attribute__((mode(TI)));
 
@@ -279,6 +273,7 @@ typedef struct {
 
 #include "Main/Battle/Data/datEquipment.h"
 #include "Kernel/Kwln/kwln.h"
+#include "libc.h"
 
 typedef struct FclShopDelivery {
     u32 unk_00;
@@ -1530,7 +1525,7 @@ u32 FUN_003e6e20(u32 mask)
     return 0;
 }
 
-static char sFclShopDateNumber[4] = "%d"; /* 007CD7C8 */
+static char sFclShopDateNumber[4] = "%d"; // 007CD7C8
 
 /* The two link scans keep the element address before dereferencing it
  * (base-first addu at 003E7300 and 003E786C; see matching-levers E.5). */
@@ -6686,9 +6681,6 @@ void FUN_003eff00(s32 shopIndex, void* history)
 
 /* FUSION_EXACT_PROTOS */
 
-void FUN_0040e3c0_draw(int param_2,int param_3,float param_1,u8 param_4,int param_5,int param_6);
-void FUN_0040e3f0_draw(float param_1,float param_2,float param_3,float param_4,int param_5,int param_6,
-                   u8 param_7,int param_8,int param_9,int param_10,int param_11);
 
 
 
@@ -6702,7 +6694,6 @@ void FUN_0040e3f0_draw(float param_1,float param_2,float param_3,float param_4,i
 
 
 
-void FUN_00521408(void *destination,s32 value,u32 size);
 
 
 
@@ -6747,11 +6738,7 @@ void FUN_00521408(void *destination,s32 value,u32 size);
 
 
 
-float gPI;
-float gNegHalfPi;
 
-extern f32 sinf_fclShop(f32);
-extern f32 cosf_fclShop(f32);
 /* FUSION_EXACT_PROTOS */
 
 

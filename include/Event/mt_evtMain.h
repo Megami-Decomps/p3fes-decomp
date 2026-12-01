@@ -45,7 +45,7 @@ void FUN_0036d030(EvtEventWork* work);
 void FUN_00362120(s32 mode, s32 frame, EvtEventWork* work);
 EvtChildNode* FUN_00362290(EvtEventWork* work);
 EvtChildNode* FUN_00362310(EvtEventWork* work);
-void func_0036f3b0(KwlnTask* parent, KwlnTask* eventTask);
+KwlnTask* func_0036f3b0(KwlnTask* parent, KwlnTask* eventTask);
 void FUN_00361890(EvtNode* node, EvtChildNode* child);
 EvtNode* FUN_00361ca0(s32 kind, EvtEventWork* work);
 s32 func_00361ee0(s32 kind, EvtEventWork* work);
@@ -105,5 +105,7 @@ void* FUN_0036ee30(KwlnTask* task);
 void FUN_0036f000(EvtEventWork* work);
 void FUN_0036f260(KwlnTask* task);
 void FUN_0036f370(EvtEventWork* work);
+
+u32 func_0036f480(void);
 
 #endif

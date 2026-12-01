@@ -13,6 +13,7 @@
 #include "Main/Battle/Data/datCalc.h"
 #include "Main/Battle/Data/datEquipment.h"
 #include "Main/Social/pb_main.h"
+#include "Battle/battle.h"
 
 
 
@@ -21,16 +22,7 @@
 
 
 
-extern void func_0021a760(u16);
-extern u32 pscModelPanelScale(float, void*);
-extern void func_0020c400(u32, void*, const float*, float*);
-extern void func_0034fe30(float, u32, float, float);
-extern void FUN_0034fd70(u32, u32);
-extern void func_00176840(DatPersonaWork*, u16);
-extern void func_001768e0(DatPersonaWork*, u16);
 
-void func_001fb1b0(u32 param_1,u32 param_2);
-u8 func_001fc230(DatPersonaWork* persona);
 typedef struct PbPersonaEvent {
     u16 flags; // 0x00
     u16 pcId;  // 0x02: retail converts it for every s16 parameter (lh), one conversion shared by a double use
@@ -38,9 +30,7 @@ typedef struct PbPersonaEvent {
 
 void func_001fc980(PbPersonaEvent* event, u16* result, s32* count);
 void func_001fce20(u8* persona, u16* skills, s32 count);
-extern void FUN_005225a8_pb(const char* format, ...);
 
-extern u8* gEncountTbl;
 static const f32 sPbLevelDiffRates[21] = // 00684d70
 {
     0.021f, 0.024f, 0.03f, 0.039f, 0.048f, 0.06f, 0.078f, 0.096f,

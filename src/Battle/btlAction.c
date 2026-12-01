@@ -5,7 +5,8 @@
 #include "include_asm.h"
 #include "Battle/btlAction.h"
 #include "Battle/btlEffect.h"
-#include "Battle/btlCalls.h"
+#include "Battle/btlCallsCommon.h"
+#include "Battle/btlMain.h"
 #include "pcId.h"
 #include "Battle/btlMain.h"
 #include "Battle/btlOrder.h"
@@ -36,6 +37,7 @@
 #include "Battle/btlBossElizabeth.h"
 #include "Kosaka/Field/k_sceneDraw.h"
 #include "Battle/btlActorRecord.h"
+#include "Battle/btlTarget.h"
 
 extern u32 func_002e4430(BtlAction* action, s32 skillId, u32 param_3);
 
@@ -48,7 +50,6 @@ extern u32 func_002e4430(BtlAction* action, s32 skillId, u32 param_3);
 /* Packet constructors not yet assigned public subsystem names. */
 /* u16 on purpose: retail's callers here pass the pose with lhu, unnarrowed (a u16 parameter); the definition in btlUnit.c
  * takes s16 and normalises it itself. */
-extern BtlPacket* btlUnit002843e0(BtlUnit* unit, u16 pose);
 u32 FUN_002dbb00(BtlUnit* unit);
 /* Old-style on purpose: retail passes the survivor count to func_002b7060, which btlFormation.c defines with no parameter (config/defuse_allowlist.txt). */
 extern s16 func_002b7060();
@@ -106,16 +107,10 @@ static inline u32 btlActionCounterEndsFormation(BtlAction* action, s32 survivors
 }
 
 void func_002e2d00(u16 result);
-BtlPacket* FUN_002bddd0(void);
 extern f32 D_00693300[];
 s16 FUN_002dc670(BtlAction* action);
-BtlPacket* func_002e3fe0(u16 voiceId);
-BtlPacket* func_002e40d0();
-BtlPacket* func_002e41d0();
-u32 func_002e43a0();
 BtlPacket* btlMainCreateColorSetPacket(s32 param_1);
 
-u32 FUN_002d5bf0(BtlUnit* unit);
 
 void FUN_002899e0(BtlAction* action);
 void FUN_00289b50(BtlAction* action);
@@ -206,9 +201,7 @@ void btlAction00299e50(BtlAction* action);
 void FUN_002dc5e0(BtlAction* action);
 u16 func_002bff60(BtlAction* action, BtlTargetSelection* selection, u16 skillId, s32 keepSides);
 u32 func_002e4330(BtlAction* action);
-u32 func_002e43a0();
 BtlAction* func_002c08c0(BtlTargetSelection* selection);
-u32 btlAICommandTryReleaseProc(BtlTarget* target);
 u16 FUN_00308930(DatUnit* unit);
 extern void func_002ddbe0(void);
 
@@ -854,8 +847,6 @@ void btlActionUpdateStateStandBy(BtlAction* action)
 /* W373 pragma sweep nd/obj: base 1392/2044; singles LI=1392/2044 CS=1377/2060 LT=1339/1984 PR=1392/2044 SR=1392/2044 DA=1392/2044. */
 /* Pair nd/obj: LI+CS=1377/2060 LI+LT=1339/1984 LI+PR=1392/2044 LI+SR=1392/2044 LI+DA=1392/2044 CS+LT=1334/2000 CS+PR=1377/2060 CS+SR=1377/2060 CS+DA=1377/2060 LT+PR=1339/1984 LT+SR=1339/1984 LT+DA=1339/1984 PR+SR=1392/2044 PR+DA=1392/2044 SR+DA=1392/2044; retain CS+LT. */
 extern s32 func_002e42e0(BtlAction* action);
-extern u32 func_002e4310();
-extern s32 func_001feec0(void);
 extern s32 FUN_002d1a70(void);
 extern BtlPacket* func_002d7e20(BtlAction* source, BtlAction* target, BtlTargetResult* result, u16 first, u16 second);
 // FUN_0028aa20
@@ -904,7 +895,7 @@ void btlActionInitStateStart(BtlAction* action)
     {
         ready = 0;
     }
-    if (func_001feec0() == 0 && FUN_002d1a70() == 1)
+    if (FUN_001FEEC0() == 0 && FUN_002d1a70() == 1)
     {
         gBtl->flags |= 0x4000;
     }
@@ -3491,10 +3482,8 @@ extern BtlPacket* func_002d8330(BtlAction* action);
 /* Old-style on purpose: btlTargetGetUnitIndex (btlTarget.c, u16) has no header prototype yet because btlCamera.c's
  * func_002acf90 needs the wider return view (retail masks only after its if/else join). */
 extern u16 btlTargetGetUnitIndex();
-extern s32 func_002fcaa0(BtlAction* action, struct BtlFormationState** formations);
 extern struct BtlFormationState* func_002fd060(BtlAction* action);
 extern s32 func_002fded0(s16 skillId);
-extern s32 func_00308a50(u16 id);
 /* Typed port of the whole skill state (cast, weapon and persona variants, per-target packet chains, the voice selection and the
  * survive-at-1-HP tail).
  * measured: btlActionUpdateStateSkill opt_lifetimes on 1696 -> 0 (each packet keeps its own register), opt_loop_invariants on 447 -> 0. */
@@ -3623,7 +3612,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
     isPersona = action->target.commandId == 3;
     hasTarget = btlActionHasNoTargetClass(action);
     skillFlag = FUN_002d6370(skillId);
-    skillClass = func_00308a50(action->target.originalSpecificId);
+    skillClass = FUN_00308a50(action->target.originalSpecificId);
     contactPacket = NULL;
     actionUID = action->uid;
     btlAction0028a780(action);
@@ -4994,7 +4983,6 @@ void btlActionInitStateReinforce(BtlAction* action)
     action->unit->flags3 |= BTLUNIT_FLAG3_UNK08;
     gBtl->unk_a06 &= ~(1 << 0);
 }
-extern void func_002d3e00(BtlUnit* unit, s32 param_2);
 extern void func_002b77c0(BtlUnit* unit);
 // FUN_00294d40
 void btlActionUpdateStateReinforce(BtlAction* action)
@@ -5046,7 +5034,7 @@ void btlActionUpdateStateReinforce(BtlAction* action)
             parentUID = resource->uid;
         }
         FUN_00287b20(unit, 4);
-        func_002d3e00(unit, 0);
+        FUN_002d3e00(unit, 0);
         unit->cols[0].a = 0;
         FUN_00287490(unit);
     }
@@ -5757,7 +5745,6 @@ void btlActionInitStateEscape(BtlAction* action)
 extern BtlPacket* func_002dd1f0(s32 first, s32 second, s32 third);
 extern BtlPacket* func_002bfb50(void);
 extern void btlUnitGetGridSphereCenter(BtlUnit* unit, RwV3d* out);
-extern u32 FUN_0030c2a0(DatUnit* unit);
 /* measured: btlActionUpdateStateEscape nd 0 needs both; without opt_loop_invariants on it is 43 edits, without opt_lifetimes on 97. */
 #pragma push
 #pragma opt_loop_invariants on
@@ -6126,7 +6113,7 @@ void btlActionInitStatePersona(BtlAction* action)
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
     if (action->unit->genus == UNIT_GENUS_PC)
     {
-        packet = FUN_002bddd0();
+        packet = func_002bddd0();
         packet->unk_00 = 4;
         packet->parentUID = root->uid;
         packet->actionUID = action->uid;
@@ -6262,7 +6249,6 @@ u32 FUN_00297a50(void* data)
 
 /* W373 pragma sweep nd/obj: base 1024/1492; singles LI=907/1488 CS=1073/1532 LT=1024/1492 PR=1024/1492 SR=1024/1492 DA=1024/1492; retain LI on. */
 #pragma opt_loop_invariants on
-extern BtlPacket* func_002e38a0(u16 charId);
 #pragma opt_lifetimes on /* measured: FUN_00297a60 edits 95 -> 16 with opt_lifetimes on (then 0 with the helper and declaration order below) */
 // FUN_00297a60
 void btlActionInitStateRoundUpMes(BtlAction* action)

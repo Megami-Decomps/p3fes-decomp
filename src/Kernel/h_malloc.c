@@ -185,8 +185,6 @@ typedef void (*HmallocReleaser)(void*);
 typedef s32 (*HmallocStepCallback)(void);
 
 extern u8 D_00846F00[];
-extern u8 D_0083BB30[];
-extern u8 gCalendarScenarioTable[];
 #define HMALLOC_ENGINE_ALLOC(count, size, flags) \
     RwCalloc((count), (size), (flags))
 #define HMALLOC_ENGINE_FREE(memory) \
@@ -197,31 +195,8 @@ extern u8 gCalendarScenarioTable[];
 
 extern void RpSkyTexGetTex0(u32 source, void* bytes, u16* header);
 extern void func_004d5000(void* packet, u32 size);
-extern void func_0016cfe0(s32 group, s32 value);
-extern void func_0016d090(s32 group, s32 value);
-extern void func_0016d160(s32 group, s32 value);
 
-static u32 sHmallocInputWords[0x100];
-static u32 sHmallocInputBits[0x20];
-static u8 sHmallocInputRecords[0x34 * 0x100];
-static void* sHmallocResourceA;
-static void* sHmallocResourceB;
-static void* sHmallocResourceC;
-static void* sHmallocResourceD;
-static u32 sHmallocResourceReady;
-static u32 sHmallocResourceMode;
-static u32 sHmallocResourceFlag;
-static void* sHmallocControllerTask;
-
-extern u32 func_004214e0(void* task, s32 mode);
-extern void func_004215b0(u32 handle, u32 command);
-extern void func_00421650(u32 handle);
-extern s32 func_00510e30(void);
-extern s32 func_00509ed0(const char* path);
-extern s32 func_0050a100(s32 file, void* entry);
-extern void func_00509f98(s32 file);
 extern s32 strcmp(const char* path, const char* name);
-extern s32 FUN_00420340(void* task, s32 flags);
 
 static void hmallocInitTilePacket(u32 texture, void* packet, u32 source, s32 a3,
                                   s32 a4, s32 a5, s32 a6, s32 a7, s32 a8,
@@ -414,7 +389,7 @@ static s32 hmallocTaskUpdateA(KwlnTask* task)
             {
                 HCdvd* resource = work->resourceA;
                 u32 fileSize = resource->fileSize;
-                memcpy(D_0083BB30, resource->fileMemory, fileSize);
+                memcpy(gItemTblFile, resource->fileMemory, fileSize);
                 H_Cdvd_Destroy((HCdvd*)work->resourceA);
                 work->resourceA = NULL;
                 FUN_0016c2f0();
@@ -451,7 +426,7 @@ KwlnTask* hmallocCreateTaskA(KwlnTask* parent)
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "HonpenItemTblDataRead", (KwlnTaskUpdateFunc)hmallocTaskUpdateA, (KwlnTaskDestroyFunc)hmallocTaskDestroyA, work);
+    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "HonpenItemTblDataRead", (KwlnTaskUpdateFunc)hmallocTaskUpdateA, hmallocTaskDestroyA, work);
     if (task == NULL)
     {
         return NULL;
@@ -484,7 +459,7 @@ static s32 hmallocTaskUpdateB(KwlnTask* task)
             {
                 resource = (HCdvd*)work->resourceA;
                 fileSize = resource->fileSize;
-                destination = &D_0083BB30;
+                destination = gItemTblFile;
                 memcpy(destination, resource->fileMemory, fileSize);
                 resource = (HCdvd*)work->resourceB;
                 fileSize = resource->fileSize;
@@ -533,7 +508,7 @@ KwlnTask* hmallocCreateTaskB(KwlnTask* parent)
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "GojitudanItemTblDataRead", (KwlnTaskUpdateFunc)hmallocTaskUpdateB, (KwlnTaskDestroyFunc)hmallocTaskDestroyB, work);
+    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "GojitudanItemTblDataRead", (KwlnTaskUpdateFunc)hmallocTaskUpdateB, hmallocTaskDestroyB, work);
     if (task == NULL)
     {
         return NULL;

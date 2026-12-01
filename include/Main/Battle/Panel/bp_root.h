@@ -116,6 +116,8 @@ u32 bpRoot001fe630(void);
 u32 bpRoot001fea90(void);
 u32 bpRoot001feb30(void);
 
+u32 bpRoot001fecc0(void);
+
 #endif
 void bpRoot001ff310();
 void bpRoot001ff330();

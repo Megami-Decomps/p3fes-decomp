@@ -1,4 +1,5 @@
 #include "Kosaka/Field/k_sceneDraw.h"
+#include "Kosaka/k_clump.h"
 #include "include_asm.h"
 #include "Kosaka/Field/k_field.h"
 #include "Kosaka/Field/k_fldrc.h"
@@ -45,7 +46,6 @@ extern u32 uGpffffb450;
 extern u32 uGpffffb454;
 extern char gFalseText; /* "FALSE", read through a sized object so the access is gp-relative */
 static RwRGBA sKskWindowTint = { 0, 84, 0, 168 }; // 007cc1b4
-extern s32 func_00524388(const char* text);
 extern void func_00494cc0(void* colorData);
 extern void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task);
 extern void* func_001e78c0(s32 count, u32 flags);
@@ -74,70 +74,21 @@ extern KWindowEntry* func_001a4330(KwlnTask* task, s32 id);
 extern s32 func_001a4510(KwlnTask* task);
 extern void H_Dbprt_Fmt3D(RwV2d pos, const char* fmt, ...);
 extern void H_Dbprt_FmtCol3D(RwV2d pos, RwRGBA color, const char* fmt, ...);
-extern const char sKLboxSourceFile[];
-static const char sKWindowValueLabel[] = "%s";
-static const char sKWindowType3Label[] = "%d";
-static const char sKWindowType4Label[] = "%.2f";
-static const char sKWindowTextLabel[] = "%s";
 void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task);
 void K_SceneDraw_DestroyKskListBoxTask(KwlnTask* task);
 void func_001a44a0(KwlnTask* task);
-void func_001a3c30(KwlnTask* task);
 u32 func_001a3f20(KwlnTask* task, const char* name);
-char* func_001a4010(KwlnTask* task, s32 id);
 void sdkLboxSetCallback(KwlnTask* task, u32 id, KWindowEntryCallback callback);
 void func_001a4090(KwlnTask* task, u32 id, const char* text);
-void* sdkLboxGetValuePtr(KwlnTask* task, u32 id);
 void func_001a41f0(KwlnTask* task, u32 id, s32 value);
 void func_001a4260(KwlnTask* task, u32 id, s32 value, s32 minValue,
                    s32 maxValue);
-static inline void KWindow_ApplyValueDelta(KWindowEntry* entry, s32 delta,
-                                    s32 floatDelta)
-{
-    f32 value;
-
-    if (entry == NULL)
-    {
-        return;
-    }
-
-    if (entry->type == 4)
-    {
-        value = entry->floatValue + (f32)floatDelta;
-        if (value < (f32)entry->minValue)
-        {
-            value = (f32)entry->maxValue;
-        }
-        else if (value > (f32)entry->maxValue)
-        {
-            value = (f32)entry->minValue;
-        }
-        entry->floatValue = value;
-    }
-    else if (entry->type == 3)
-    {
-        entry->intValue += delta;
-        if (entry->intValue < entry->minValue)
-        {
-            entry->intValue = entry->maxValue;
-        }
-        else if (entry->intValue > entry->maxValue)
-        {
-            entry->intValue = entry->minValue;
-        }
-    }
-    else if (entry->type == 2)
-    {
-        entry->intValue = (entry->intValue == 1) ? 0 : 1;
-    }
-}
 
 
 
 
 extern s32 func_001a7660(void* param);
 extern s32 K_Clump_StateFlagIsSet(void* param);
-extern void func_001a8b10(u32* param);
 extern void func_00317a20(Model* mdl);
 extern void func_001b56f0(void* fieldData, const void* color);
 extern void func_001b5950(void* fieldData, const void* position);
@@ -152,13 +103,7 @@ extern int printf(const char* format, ...);
 extern void FUN_0034fd70(Model* mdl, s32 param);
 s32 func_0019db10(KwlnTask* task);
 s32 func_0019de80(KwlnTask* task);
-extern u32 gCurrWorldIdx;
 s32 func_0019e1f0(const void* charPtr1, const void* charPtr2);
-extern u32 gUnk_008668f0[];
-extern u8 gFldFogBaseRed;
-extern u8 gFldFogBaseGreen;
-extern u8 gFldFogBaseBlue;
-extern u8 gFldFogBaseAlpha;
 
 
 
@@ -225,7 +170,7 @@ void* K_SceneDraw_UpdateDrwTrnsFldSrtTask(KwlnTask* drwTrnsFldSrtTask)
     RwRGBAReal directionalColor;
     RwMatrix directionalMatrix;
 
-    if (gUnk_008668f0[0] == 0)
+    if (gUnk_008668f0.count == 0)
     {
         return KWLNTASK_CONTINUE;
     }
@@ -245,7 +190,7 @@ void* K_SceneDraw_UpdateDrwTrnsFldSrtTask(KwlnTask* drwTrnsFldSrtTask)
     RpWorldRemoveLight(kwlnGetWorld(gCurrWorldIdx), func_00198580());
     if (RwCameraBeginUpdate(kwlnGetMainCamera()) != NULL)
     {
-        func_001a8b10(gUnk_008668f0);
+        func_001a8b10(&gUnk_008668f0);
         RwCameraEndUpdate(kwlnGetMainCamera());
     }
 

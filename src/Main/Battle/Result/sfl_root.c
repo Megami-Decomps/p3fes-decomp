@@ -24,7 +24,6 @@
 #include "Main/Social/sfl_panel.h"
 #include "Main/Battle/Panel/bp_tex.h"
 #include "Battle/battle.h"
-extern void* sflResGetTutorialFileUnchecked();
 
 
 /* Result-resource and data helpers not yet described by public headers. */
@@ -36,63 +35,29 @@ extern void func_00275a80(void);
 extern void func_00276920(void);
 extern void func_00276d30(void);
 extern void func_00275a90(void);
-extern void func_0010a370(s32, const char *);
-extern s32 func_0016d280(s32);
 
-extern void func_0024da00(void *);
-extern void sflCamera0024d110(void *);
-extern void sflScript00259610(void *);
 extern void func_00215fc0(void);
-extern u32 func_00254f70(void);
-extern u32 func_00259740(void);
 extern u32 sflCount0025b640(void);
 extern void sflCount0025b5f0(void);
 extern SflCardNode *func_00256030(void);
 extern void func_003c7990(s32);
 extern u32 nmMesWindowCloseCurrent(s32);
-extern u32 func_003c78d0(void);
-extern void func_003c94e0(void *);
-extern void func_003c9790(s32);
-extern void sflCamera0024d1c0(void);
 
-extern void func_0023b990(void);
 extern void bpTexSortVisibleNodes(void);
 extern void func_002168f0(void);
-extern void sflPersonaShutdown();
-extern void sflCount0025b4b0(void);
 extern void func_00215aa0(void);
-extern void sflPsel00260a10(void);
 extern void sflScriptClearWork(void);
-extern void sflCamera0024d160(void);
 
-extern void func_0024d8d0(void *);
-extern void sflCamera0024d2e0(s32, void *);
-extern void sflCamera0024d940(void *, void *);
-extern void sflCamera0024d9a0(void *, void *);
-extern void sflCamera0024d280(void *);
-extern void func_0024d4c0(s32);
-extern void sflScript00259690(void *, u32);
-extern void func_0020b250(void *);
-extern f32 pscModelPanelScale(void *, f32);
-extern void func_0020c400(void *, const float *, float, float *);
 extern void sflResSetSpriteScale(void *, const f32 *);
 extern void sflResSetSpriteRotation(void *, const f32 *);
 extern void *sflResGetBaseSpriteData(void);
 extern void func_00217590(u16);
 extern void func_00215b00(void);
-extern void scrReleaseScript(void *);
-extern void *scrStartScriptFirstPrcd(void *header);
-extern void func_0021ab80(u16 id);
 extern void sflResRequestBaseArchive(void);
 extern void *sflResGetBaseDataFile(s32);
 extern void datSetMoney(u32);
-extern void func_001828d0(s16, void *, void *);
-extern void func_001828d0_2arg(s16, void *);
 extern u32 func_003c7c20(s32, u32, u32);
 extern void sdkSndStartStream(s32, s32, s32, s32);
-extern const char *h_camp_getAcademicLevelString(s16);
-extern const char *h_camp_getCharmLevelString(s16);
-extern const char *h_camp_getCourageLevelString(s16);
 static const char *const sSflSuitNames[4] = // 00684610
 {
     "Sword",
@@ -100,25 +65,10 @@ static const char *const sSflSuitNames[4] = // 00684610
     "Wand",
     "Cup",
 };
-extern u32 func_0016c6f0(u32);
-extern u32 func_00177280(u32);
-extern u32 func_0011a810(u32);
-extern u32 func_0016c740(u32);
-extern u32 func_001772f0(u32);
-extern u32 func_0011a840(u32);
-extern u32 func_0016c790(u32);
-extern u32 func_00177360(u32);
-extern u32 func_0011a870(u32);
-extern u32 func_0016c920(u32);
 extern void sflResRequestTutorialArchive(void);
 extern u32 func_00255130(void);
-extern void func_0016cfe0(u32, u32);
-extern void func_0016d090(u32, u32);
-extern void func_0016d160(u32, u32);
 
 
-void func_001f13b0(KwlnTask *);
-extern void *func_001f2300_update(KwlnTask *);
 void *brRootUpdateShuffleRootTask(KwlnTask *);
 
 /* Retail 0x1f13f0-0x1f1a64: level-up propagation, hero/party EXP, and

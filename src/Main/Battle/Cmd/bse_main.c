@@ -86,9 +86,9 @@ void bseCompleteSelection(u32 result)
 #include "Main/Battle/Panel/bs_root.h"
 #include "Main/g_data.h"
 #include "rw/rwplcore.h"
+#include "libc.h"
 
 void func_0021c7e0(void);
-extern void* memcpy(void* dest, const void* src, u32 size);
 
 
 

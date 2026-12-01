@@ -56,7 +56,6 @@ extern s32 DAT_007ce648;
 extern u32 frFontRasterLookup(u32 key, int palette);
 extern void FUN_003b35e0(int count);
 extern u32 frFontFindOrLoadEntry(u32 key, u32 glyphData, u32 palette);
-extern void fmGslContSetupSubBlocks(void* block, u8** subBlocks);
 extern int fmGslContDecodeRun(u8* out, int runIndex, void* stream, u8** dir);
 extern u32 FUN_003b41a0(u32 unused, s32 columns, s32 rows, s32 width, s32 height, s32 stride);
 extern FmGslContPool* FUN_003b45f0(s32 payloadSize, s32 count);
@@ -67,59 +66,19 @@ extern const char* PTR_s_Go_home_006a25c0[];
 #endif
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
-u32 FUN_003ae420(u32 arg, ItfMesCmdCtx* ctx);
-u32 FUN_003ae560(u32 arg, ItfMesCmdCtx* ctx);
-u32 FUN_003ae650(u32 param_1,FrTagReader* reader);
-u32 FUN_003ae750(u32 arg, ItfMesCmdCtx* ctx);
-u32 FUN_003ae870(u32 arg, ItfMesCmdCtx* ctx);
-u32 FUN_003ae8d0(u32 arg, ItfMesCmdCtx* ctx);
-u32 FUN_003ae930(void);
-u32 FUN_003ae970(void);
-u32 FUN_003ae9b0(u32 arg, ItfMesCmdCtx* ctx);
 void MT_Scene_SetResMotionSlot(u32 resId, s16 slot, s16 animId, s16 motion, s16 loop);
 s16 datGetActiveSocialLink(void);
 void FUN_00171c40(s32 socialLink, s32 enabled);
 void func_0016e2b0(s16 socialLink, s32 value);
-u32 FUN_003aed10(u32 arg, ItfMesCmdCtx* ctx);
-u32 FUN_003af360(void);
-u32 FUN_003af370(void);
-u32 FUN_003af380(void);
-u32 FUN_003af390(void);
-u32 FUN_003af520(void);
-u32 FUN_003af560(void);
-u32 FUN_003af660(u32 param_1,FrTagReader* reader);
-void func_003af770(int first, int second);
 u32 func_00170c00(s16 pcId, s16 index, s16 delta);
 
 /* Region call-cast macros */
 
  
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
-s32 FUN_003ae840(u8 *unusedTask);
-s32 FUN_003ae850(u8 *unusedTask);
 /* ---- canonical prototypes for functions the parts define (build/protos.py) ---- */
 typedef u32 int3;
 typedef u32 undefined3;
-u32 FUN_003ae420(u32 arg, ItfMesCmdCtx* ctx);
-u32 FUN_003ae560(u32 arg, ItfMesCmdCtx* ctx);
-u32 FUN_003ae650(u32 unused,FrTagReader* reader);
-u32 FUN_003ae750(u32 arg, ItfMesCmdCtx* ctx);
-u32 FUN_003ae820(u32 arg, ItfMesCmdCtx* ctx);
-s32 FUN_003ae840(u8 *unusedTask);
-s32 FUN_003ae850(u8 *unusedTask);
-s32 FUN_003ae860(u8 *unusedTask);
-u32 FUN_003ae870(u32 arg, ItfMesCmdCtx* ctx);
-u32 FUN_003ae8d0(u32 arg, ItfMesCmdCtx* ctx);
-u32 FUN_003ae930(void);
-u32 FUN_003ae970(void);
-u32 FUN_003ae9b0(u32 arg, ItfMesCmdCtx* ctx);
-u32 FUN_003aed10(u32 arg, ItfMesCmdCtx* ctx);
-u32 FUN_003aee00(u32 arg, ItfMesCmdCtx* ctx);
-u32 FUN_003af520(void);
-u32 FUN_003af560(void);
-u32 FUN_003af5a0(u32 tagValue,FrTagReader* reader);
-u32 FUN_003af660(u32 tagValue,FrTagReader* reader);
-void func_003af770(int first, int second);
 void FUN_003afa40(void);
 void FUN_003afad0(int slot_id, int font_data, int resource);
 void FUN_003afc70(void);
@@ -154,22 +113,13 @@ FrFontLineLayout* FUN_003b2430(FrFontDrawParams* params);
 FrFontLineLayout* FUN_003b2990(u32 x, u32 y, s32 width, u8 slot, u8 unk0d, u8 unk0e, u8 alpha, u32 text, FrFontLineLayout* layout);
 s8 FUN_003b2bf0(u32 text, u32 layoutArg, u32 slotId);
 FrFontLineLayout * frFontAppendList(FrFontLineLayout *firstList, FrFontLineLayout *secondList,int mode);
-static inline s8 * frFontBlockOffset(int offset, s8 *base);
 s32 frFontDrawListMode(FrFontLineLayout* list, u32 mode);
 u32 frFontFadeNodes(FrFontLineLayout* line);
 FrFontLineLayout* frFontListRelease(FrFontLineLayout* line);
 void frFontLoadSystemSlot(u32 fontDataAddress);
 u32 frFontMaskFlags(u32 value);
 int frFontNodeWidth(FrFontLineLayout *node);
-u32 frTagTableGetArgument0(void);
-u32 frTagTableGetArgument1(void);
-u32 frTagTableGetArgument2(void);
-u32 frTagTableGetArgument3(void);
-u32 frTagTableReadArguments01(u32 unused, FrTagReader* reader);
-u32 frTagTableReadArguments23(u32 unused, FrTagReader* reader);
-void thunk_FUN_003b0e04(FrFontLineLayout *line, u8 palette);
 /* ---- end canonical prototypes ---- */
-s32 FUN_003ae860(u8 *unusedTask);
 
 /* measured: FUN_003ae420 nd 149 -> 0 with opt_common_subs off; the second argument re-reads the command cursor. */
 #pragma push
@@ -1036,9 +986,7 @@ typedef struct FrFontState {
   u8 position_dirty;
 } FrFontState;
 
-extern u8 DAT_006a2830[];
-extern u32 LAB_003b28b8;
-extern u8 bGpffffb950;
+extern u8 gFrFontCurrentSlot;
 extern u32 uGpffffb940;
 
 #ifndef CONCAT44
@@ -1064,8 +1012,6 @@ void FUN_003afa40(void);
 
 
 
-void FUN_003b0e04(int param_1,u8 param_2);
-void func_003b0e54(int param_1,u32 param_2);
 
 
 

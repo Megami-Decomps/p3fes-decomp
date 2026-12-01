@@ -84,9 +84,6 @@ extern u32 gp0xffffb930;
 /* Region 0x390000-0x3CFFFF recovered prototypes */
 s32 itfMesMngInitialize(BmdHeader* bmdHeader);
 u32 itfMesMngCheckBmdMagic(BmdHeader* bmdHeader);
-u32 itfMesMng003a3da0(s32 mesHandleIdx);
-u32 itfMesCmdWindowSetValue(void);
-u32 itfMesCmdWindowSetParam(void);
 u32 FUN_003a30c0(s32,s32,u16);
 void FUN_003a37c0(s32 handle, u32 choiceIndex);
 u32 FUN_003a4360(u32,int);
@@ -122,15 +119,6 @@ void FUN_003a8530(void);
 
 extern s16 DAT_006a2080[];
 
-extern u8 LAB_003a9170[];
-extern u8 LAB_003a9230[];
-extern u8 LAB_003a92d0[];
-extern u8 LAB_003a93a0[];
-extern u8 LAB_003a9400[];
-extern u8 LAB_003a9470[];
-extern u8 LAB_003a9510[];
-extern u8 LAB_003a9580[];
-extern u32 LAB_003aa508;
 extern const char* PTR_s_Sayonara_006a24d0[][4];
 extern u32 FUN_0017c860(s32 index);
 extern u32 gp0xffffa7d0;
@@ -2895,19 +2883,10 @@ u32 FUN_003a8710(int x, int y, float depth, u8 alpha, int frame)
 /* Region 0x390000-0x3CFFFF recovered prototypes */
 void FUN_003a87d0(int,int,float,ItfMesVec2 *,u32,u32,
                   s32);
-void FUN_003aa720(ItfMesWindowOwner* owner);
-void FUN_003aaae0(ItfMesFrameTask*);
-void FUN_003ac240(ItfMesFrameTask*,s32);
-void FUN_003ac500(ItfMesFrameTask*,s32);
 void FUN_003ac590(s32 mode);
-s32 itfMesCmdPlayEventVoice(u32 unused, ItfMesCmdCtx *ctx);
 extern const s32 sItfMesBorderInsetY[3];
 extern s16 fclCombine003cf160(s32 id, s32 mask);
 extern u8 func_0010a370(s16 channelIndex, const char* name);
-u32 FUN_003ada00(u32 unused, ItfMesCmdCtx* ctx);
-u32 FUN_003add00(void);
-u32 FUN_003add30(void);
-u32 FUN_003ae000(u32,ItfMesCmdCtx*);
 
 /* Region call-cast macros */
 
@@ -4687,7 +4666,7 @@ s32 FUN_003acda0(u32 arg, ItfMesCmdCtx* ctx)
     if ((gFrFontGlyphFlags & 0x100) != 0) {
         return 0;
     }
-    FUN_0010a2e0(2, 2, packed);
+    func_0010a2e0(2, 2, packed);
     return 0;
 }
 
@@ -4709,7 +4688,7 @@ u32 FUN_003ace60(u32 unused, ItfMesCmdCtx *ctx)
     if ((gFrFontGlyphFlags & 0x100) != 0) {
         return 0;
     }
-    FUN_0010a2e0(first, 2, second);
+    func_0010a2e0(first, 2, second);
     return 0;
 }
 #pragma pop
@@ -4723,7 +4702,7 @@ u32 FUN_003acf80(u32 arg, ItfMesCmdCtx* ctx)
     if (datGetFlag(0x184) == 0) {
         return 0;
     }
-    FUN_0010a2e0(2, 2, packed);
+    func_0010a2e0(2, 2, packed);
     return 0;
 }
 /* measured: FUN_003ad030 nd 110 -> 0 with independent argument decodes. */
@@ -4741,7 +4720,7 @@ u32 FUN_003ad030(u32 unused, ItfMesCmdCtx *ctx)
     if (datGetFlag(0x184) == 0) {
         return 0;
     }
-    FUN_0010a2e0(first, 2, second);
+    func_0010a2e0(first, 2, second);
     return 0;
 }
 #pragma pop

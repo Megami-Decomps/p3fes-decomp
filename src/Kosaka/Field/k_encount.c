@@ -28,26 +28,8 @@
 #include "h_permixefc.h"
 #include "Kosaka/Field/k_dungeon.h"
 extern f32 acosf(f32 value);
-extern RwV3d sEncountAxis;
-extern RwV3d sEncountForward;
 #include "Kosaka/Field/k_fldFilter.h"
 #include "rw/rwcore.h"
-#define FLDFILTER_QUAD_XPIXELS 80
-#define FLDFILTER_QUAD_YPIXELS 64
-#define FLDFILTER_GRID_WIDTH  (SCREEN_WIDTH / FLDFILTER_QUAD_XPIXELS)  // 8
-#define FLDFILTER_GRID_HEIGHT (SCREEN_HEIGHT / FLDFILTER_QUAD_YPIXELS) // 7
-typedef struct
-{
-    RwIm2DVertex vert[4]; // 0x00
-} FilterQuad;
-extern FilterQuad sFilterGrid[FLDFILTER_GRID_HEIGHT][FLDFILTER_GRID_WIDTH];
-extern void func_004cb420(RwFrame* parent, RwFrame* child);
-extern void func_004cb590(RwFrame* frame);
-extern RwFrame* func_004caf10(void);
-extern RwFrame* FUN_004caf80(RwFrame* frame);
-extern void func_004cb930(RwFrame* frame);
-extern void* K_FldFilter_UpdateFieldCameraControlerTask(KwlnTask* cameraTask);
-extern void K_FldFilter_DestroyFieldCameraControlerTask(KwlnTask* cameraTask);
 
 
 
@@ -55,13 +37,6 @@ extern void K_FldFilter_DestroyFieldCameraControlerTask(KwlnTask* cameraTask);
 
 
 
-extern f32 func_001a5aa0(const RwMatrix* matrix);
-extern void FUN_0048d270(void* curve, s32 index, RwV3d* dst);
-extern void FUN_0048d480(f32 time, void* curve, s32 mode, RwV3d* dst, void* aux);
-extern void FUN_004cb7f0(RwFrame* frame, const RwMatrix* matrix, u32 flags);
-extern void func_004c2330(RwMatrix* dst, const RwMatrix* src);
-extern void thunk_FUN_004c2330(RwMatrix* dst, const RwMatrix* src);
-extern s32 fptodp(f32 value);
 
 /* W421 probe floors for K_FldCamera_CreateFieldCameraControlerTask: declaration-order variants and the
  * scalar field-address helper stayed nd16/object356/window368 (0.044944);
@@ -194,22 +169,6 @@ static DatUnit* func_001d7b70(KwlnTask* task, s32 index)
 }
 #pragma pop
 
-static void K_Encount_CompactEc(EncounterWork* work)
-{
-    u32 i;
-    u32 out = 0;
-    for (i = 0; i < work->ecCount && i < 4; ++i)
-    {
-        if (work->ec[i] != NULL)
-        {
-            work->ec[out++] = work->ec[i];
-        }
-    }
-    while (out < 4)
-    {
-        work->ec[out++] = NULL;
-    }
-}
 
 /* measured: opt_loop_invariants hoists the encounter index base in the typed walk (nd 98 -> 0). */
 #pragma push

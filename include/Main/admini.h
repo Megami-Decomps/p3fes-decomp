@@ -49,7 +49,7 @@ typedef struct AdminiWork
     u8 unk_23;                      // 0x23
 } AdminiWork;
 
-void adminiChangeSeq(s8 seqId, void* seqData, u8 seqDataSize, u8 isNotRestorable);
+void adminiChangeSeq(s8 seqId, void* seqData, u32 seqDataSize, u8 isNotRestorable);
 void adminiForcePassedCheck();
 s32 adminiGetNowSeqId(void);
 s32 adminiGetNextSeqId(void);

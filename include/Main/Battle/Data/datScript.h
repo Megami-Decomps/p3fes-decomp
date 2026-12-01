@@ -11,4 +11,6 @@ u32 datScript00311250(void);
 /* Runs calculation script `handler` for a command of `source` on `target` and returns its published result. */
 s32 FUN_0030fc40(u32 handler, DatUnit* source, DatUnit* target, u16 skillId, u32 parameter);
 
+u32 datScript003111f0(void);
+
 #endif

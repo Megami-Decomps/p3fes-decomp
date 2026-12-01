@@ -513,5 +513,157 @@ class StaticNameTests(unittest.TestCase):
         self.assertEqual(D.static_name_dupes(), ([], []))
 
 
+class ExternTwinTests(unittest.TestCase):
+    """The same extern object declared twice in one translation unit (a .c, the .c parts it includes, their headers)."""
+
+    def twins(self, files):
+        root = tempfile.mkdtemp()
+        for rel, text in files.items():
+            write(root, rel, text, "\r\n")
+        return [(unit, name, [f for f, _n in sites]) for unit, name, sites in D.extern_twins(Path(root))]
+
+    def test_the_same_extern_twice_in_one_file(self):
+        found = self.twins({"src/a.c": "extern u8 gSlot;\nvoid f(void) { gSlot = 1; }\nextern u8 gSlot;\n"})
+        self.assertEqual(found, [("src/a.c", "gSlot", ["src/a.c", "src/a.c"])])
+
+    def test_an_extern_in_the_unit_and_again_in_a_part_it_includes(self):
+        files = {"src/a.c": 'extern u32 gTable[4];\n#include "../src/a_part.c"\n', "src/a_part.c": "extern u32 gTable[4];\n"}
+        self.assertEqual(self.twins(files), [("src/a.c", "gTable", ["src/a.c", "src/a_part.c"])])
+
+    def test_a_header_declaration_repeated_in_the_source(self):
+        files = {"src/a.c": '#include "Kernel/k.h"\nextern f32 gHalfPi;\n', "include/Kernel/k.h": "extern f32 gHalfPi;\n"}
+        self.assertEqual(self.twins(files), [("src/a.c", "gHalfPi", ["src/a.c", "include/Kernel/k.h"])])
+
+    def test_the_same_extern_in_two_units_is_not_a_twin(self):
+        files = {"src/a.c": "extern u8 gSlot;\n", "src/b.c": "extern u8 gSlot;\n"}
+        self.assertEqual(self.twins(files), [])
+
+    def test_comments_prototypes_and_vendor_trees_are_not_declarations(self):
+        files = {"src/a.c": '#include "rw/rwcore.h"\nextern u8 gSlot;\n// extern u8 gSlot;\n/* extern u8 gSlot; */\n'
+                            "extern void func_00100000(void);\nextern void func_00100000(void);\nextern RwGlobals rwGlobals;\n",
+                 "include/rw/rwcore.h": "extern RwGlobals rwGlobals;\n",
+                 "src/rw/lib.c": "extern u8 gX;\nextern u8 gX;\n"}
+        self.assertEqual(self.twins(files), [])
+
+    def test_a_line_comment_before_the_declaration_does_not_move_the_reported_line(self):
+        root = tempfile.mkdtemp()
+        write(root, "src/a.c", "// a long comment line\nextern u8 gSlot; // note\nextern u8 gSlot;\n")
+        (unit, name, sites), = D.extern_twins(Path(root))
+        self.assertEqual(sites, [("src/a.c", 2), ("src/a.c", 3)])
+
+    def test_the_gate_fails_and_names_the_object_and_its_sites(self):
+        root = tempfile.mkdtemp()
+        write(root, "config/symbol_addrs.txt", "")
+        write(root, "config/symbols_recovered.txt", "")
+        write(root, "src/a.c", "extern u8 gSlot;\nextern u8 gSlot;\n")
+        out = io.StringIO()
+        self.assertEqual(D.gate(Path(root), out), 1)
+        self.assertIn("1 extern object(s) declared more than once in one translation unit", out.getvalue())
+        self.assertIn("src/a.c: gSlot at src/a.c:1, src/a.c:2", out.getvalue())
+
+    def test_the_tree_declares_every_extern_once_per_unit(self):
+        self.assertEqual(D.extern_twins(), [])
+
+
+class ExternOwnerTests(unittest.TestCase):
+    """A named extern declared in the .c files of two units, or in a .c while a header declares it: no owner header."""
+
+    def gate(self, files, allow=None):
+        root = tempfile.mkdtemp()
+        for rel, text in files.items():
+            write(root, rel, text, "\r\n")
+        if allow is not None:
+            write(root, D.EXTERN_OWNER_ALLOWLIST, allow)
+        return D.extern_owner_gate(Path(root))
+
+    def test_two_units_declaring_the_same_object_have_no_owner(self):
+        found, stale = self.gate({"src/a.c": "extern f32 gGlow;\n", "src/b.c": "extern u32 gGlow;\n"})
+        self.assertEqual(found, {"gGlow": ("cross", ["src/a.c", "src/b.c"])})
+        self.assertEqual(stale, [])
+
+    def test_one_unit_alone_is_fine_and_so_is_a_part_of_the_same_unit(self):
+        files = {"src/a.c": 'extern f32 gGlow;\n#include "../src/a_part.c"\n', "src/a_part.c": "extern f32 gGlow;\n"}
+        self.assertEqual(self.gate(files)[0], {})
+
+    def test_a_header_declaration_is_the_owner_and_a_c_repeating_it_is_flagged(self):
+        files = {"src/a.c": "extern f32 gPI;\n", "src/b.c": '#include "Kernel/k.h"\n', "include/Kernel/k.h": "extern f32 gPI;\n"}
+        found, _stale = self.gate(files)
+        self.assertEqual(found, {"gPI": ("header", ["src/a.c"])})
+
+    def test_placeholders_and_prototypes_are_not_named_objects(self):
+        files = {"src/a.c": "extern u32 DAT_007ce5d8;\nextern u8 iGpffffb598;\nextern u8 pcRam006971bc;\nextern void func_00100000(void);\n",
+                 "src/b.c": "extern u32 DAT_007ce5d8;\nextern u8 iGpffffb598;\nextern u8 pcRam006971bc;\nextern void func_00100000(void);\n"}
+        self.assertEqual(self.gate(files)[0], {})
+
+    def test_a_vendor_header_is_no_owner_so_two_units_declaring_its_object_are_flagged(self):
+        files = {"src/a.c": "extern RwGlobals rwGlobals;\n", "src/b.c": "extern RwGlobals rwGlobals;\n",
+                 "include/rw/rwcore.h": "extern RwGlobals rwGlobals;\n"}
+        self.assertEqual(list(self.gate(files)[0]), ["rwGlobals"])
+
+    def test_the_allowlist_waives_a_name_and_a_stale_line_fails(self):
+        files = {"src/a.c": "extern f32 gGlow;\n", "src/b.c": "extern f32 gGlow;\n"}
+        self.assertEqual(self.gate(files, "gGlow | two retail types\n"), ({}, []))
+        self.assertEqual(self.gate({"src/a.c": "extern f32 gGlow;\n"}, "gGlow | two retail types\n"), ({}, ["gGlow"]))
+
+    def test_the_gate_names_the_object_and_fails(self):
+        root = tempfile.mkdtemp()
+        write(root, "config/symbol_addrs.txt", "")
+        write(root, "config/symbols_recovered.txt", "")
+        write(root, "src/a.c", "extern f32 gGlow;\n")
+        write(root, "src/b.c", "extern f32 gGlow;\n")
+        out = io.StringIO()
+        self.assertEqual(D.gate(Path(root), out), 1)
+        self.assertIn("gGlow (cross): src/a.c, src/b.c", out.getvalue())
+
+    def test_the_tree_has_no_unlisted_object_without_an_owner_header(self):
+        self.assertEqual(D.extern_owner_gate(), ({}, []))
+
+
+class DefinitionTwinTests(unittest.TestCase):
+    """The same non-static data object defined in two translation units."""
+
+    def twins(self, files):
+        root = tempfile.mkdtemp()
+        for rel, text in files.items():
+            write(root, rel, text, "\r\n")
+        return D.definition_twins(Path(root))
+
+    def test_a_scalar_an_array_and_a_table_defined_twice(self):
+        a = "u32 gHeapCursor; // 007ce040\nHPad gPads[HPAD_PORT_MAX];\nconst u8 gTable[] =\n{\n    1, 2\n};\n"
+        b = "u32 gHeapCursor;\nHPad gPads[HPAD_PORT_MAX];\nconst u8 gTable[] = {\n    1, 2\n};\n"
+        self.assertEqual(self.twins({"src/a.c": a, "src/b.c": b}),
+                         {"gHeapCursor": ["src/a.c", "src/b.c"], "gPads": ["src/a.c", "src/b.c"], "gTable": ["src/a.c", "src/b.c"]})
+
+    def test_a_tentative_float_beside_an_initialised_definition(self):
+        files = {"src/a.c": "f32 gPI = 3.14159274;\n", "src/b.c": "float gPI;\n"}
+        self.assertEqual(self.twins(files), {"gPI": ["src/a.c", "src/b.c"]})
+
+    def test_statics_externs_prototypes_locals_and_k_and_r_parameters_are_not_definitions(self):
+        t = ("static u32 sA;\nextern u32 gB;\nvoid func_00100000(void);\ntypedef u32 Word;\n"
+             "void f(slot)\nchar slot;\n{\n    u32 local;\n    local = 1;\n}\n")
+        self.assertEqual(self.twins({"src/a.c": t, "src/b.c": t}), {})
+
+    def test_a_unit_and_its_parts_are_one_definition(self):
+        files = {"src/a.c": 'u32 gWork;\n#include "../src/a_part.c"\n', "src/a_part.c": "u32 gWork;\n"}
+        self.assertEqual(self.twins(files), {})
+
+    def test_placeholders_and_vendor_trees_are_ignored(self):
+        files = {"src/a.c": "u32 LAB_00417fb0[];\nu32 gOnly;\n", "src/b.c": "u32 LAB_00417fb0[];\n", "src/rw/c.c": "u32 gOnly;\n"}
+        self.assertEqual(self.twins(files), {})
+
+    def test_the_gate_names_the_global_and_fails(self):
+        root = tempfile.mkdtemp()
+        write(root, "config/symbol_addrs.txt", "")
+        write(root, "config/symbols_recovered.txt", "")
+        write(root, "src/a.c", "u32 gHeapCursor;\n")
+        write(root, "src/b.c", "u32 gHeapCursor;\n")
+        out = io.StringIO()
+        self.assertEqual(D.gate(Path(root), out), 1)
+        self.assertIn("gHeapCursor: src/a.c, src/b.c", out.getvalue())
+
+    def test_the_tree_defines_every_global_once(self):
+        self.assertEqual(D.definition_twins(), {})
+
+
 if __name__ == "__main__":
     unittest.main()

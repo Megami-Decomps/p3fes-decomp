@@ -4,7 +4,6 @@
 
 
 u32 itfMesMng003a3da0(s32 handle);
-void FUN_00521408(void *destination,s32 value,u32 size);
 s32 FUN_0017d800(void);
 
 
@@ -142,17 +141,11 @@ static const RwV3d sFclMiscUnitScale = { 1.0f, 1.0f, 1.0f }; // 006a4260
 /* Two assist handles of the facility menu (the second is the one func_003c9790 drives). */
 extern KwlnTask* h_campPersonaCreateDispCtlDrawTask(KwlnTask* parent, u32 priority, f32 alpha, u32 personaId, u32 mode);
 
-extern u32 LAB_003c84bc;
-extern u32 LAB_003cf728;
-extern u32 LAB_003cf7a4;
-extern u32 LAB_003cf9d8;
 extern u8 sPsStatusStartFmt[];
-extern f32 gHalfPi;
 extern FclAssistManager* iGpffffb98c;
 
 void* kwlnTaskGetWorkData(KwlnTask* task);
 /* Region 0x390000-0x3CFFFF recovered prototypes */
-extern f32 FUN_0052e878(f32);
 extern void FUN_004c31b0(f32, void *, void *, s32);
 
 
@@ -556,7 +549,6 @@ void fclMiscCloseActiveHandle(void)
     }
   }
 }
-static inline f32 fclMiscMulFirst(f32 left, f32 right) { return left * right; }
 // FUN_003C9000
 void FUN_003c9000(int x, int y, f32 depth, u8 alpha, int slot, u32 frame, f32 scaleX, f32 scaleY)
 {
@@ -793,7 +785,7 @@ KwlnTask *FUN_003c9850(KwlnTask *parent, s32 facility, u16 width, u16 height)
     KwlnTask* task;
 
     work = (FclMisc9850Work*)RwMalloc(0xec, 0x40000);
-    FUN_00521408(work, 0, 0xec);
+    memset(work, 0, 0xec);
     work->active = 1;
     work->facility = facility;
     work->battlePackage = (u32)packages[facility];
@@ -1603,7 +1595,7 @@ KwlnTask* FUN_003cda60(KwlnTask* parent, s32 unused)
   FclMiscRGBA color = {255, 255, 255, 255};
 
   work = (FclMiscEffectWork*)RwMalloc(0x100, 0x40000);
-  FUN_00521408(work,0,0x100);
+  memset(work,0,0x100);
   work->effectId = 0;
   work->state = 1;
   FUN_004c31b0(180.0f,&work->matrix40,&translation,0);
@@ -1892,6 +1884,7 @@ s32 FUN_003ce2a0(KwlnTask *task)
 }
 extern RwCamera* RwCameraSetViewOffset(RwCamera* camera, const RwV2d* offset);
 #include "Main/campDataBridge.h"
+#include "libc.h"
 extern void func_00317a20(u32 mdl);
 extern void mdl00318a70(u32 mdl, RwMatrix* matrix, RwOpCombineType combineOp);
 extern void mdlScale(u32 mdl, const RwV3d* scale, RwOpCombineType combineOp);
@@ -2400,11 +2393,8 @@ extern void H_Dbprt_FmtLog(const char* fmt, ...);
 void* FUN_003c5470(NmNode* node);
 void* FUN_003c5460();
 
-void FUN_003db580(int param_1);
 void FUN_003c6f50(NmContext* ctx);
-void FUN_003deda0(int param_1);
 
-void func_003d38b0(void);
 u32 LAB_003c5170[];
 
 s32 datGetFlag(s32 param_1);
@@ -2415,12 +2405,8 @@ void FUN_003c77a0(void);
 NmNode* FUN_003c5240(NmContext* ctx, u32 id, const NmNodeDesc* desc, u16 argA, u16 argB);
 void** FUN_003c5480(NmNode* node);
 u32 FUN_003c6c50(NmContext* ctx);
-void FUN_003def80(s32 param_1);
 NmNode* FUN_003c4e60(NmContext* ctx, NmList* list);
 u32 FUN_003c4de0(NmContext* ctx, NmList* list, NmNode* cursor);
-void FUN_003def10();
-s32 FUN_003def40();
-s32 FUN_003dee80();
 void FUN_003c6f50(NmContext* ctx);
 
 

@@ -15,6 +15,7 @@
 #include "Kosaka/Field/k_fldFrame.h"
 #include "Kosaka/Field/k_sceneDraw.h"
 #include "sce/eekernel.h"
+#include "libc.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 s32 FldShadow_PollIntcBit13(void);
 extern f32 cosf(f32 x);
@@ -65,45 +66,15 @@ typedef struct FldShadowRenderTex
 #define FLDSHADOW_MODEL_FLAGS_SHADOWPASS 0x0004
 
 /* Shadow-pass bookkeeping shared with the Kosaka scene pipe. */
-extern u32 gFldShadowRenderActive;      // 007ce158
-extern u32 gFldShadowCharRenderGuard;   // 007cc1ec
 #define FLDSHADOW_TASK_NAME ((const char*)0x00678930)
 #define FLDSHADOW_SOURCE_FILE ((const char*)0x00678948)
 
-extern void func_004cb930_one(RwFrame* frame);
 extern RwMatrix* func_004c2fb0(RwMatrix* matrixOut, RwMatrix* matrixIn);
 extern void func_00317a20(Model* model);
-extern void* FUN_004caf80(void* frame);
-extern void* func_004cde90(void* raster);
-extern void* func_004ca030(void* camera);
-extern RwSphere* func_004912b0(void* atomic);
-extern RwV3d* func_004c6c20(RwV3d* pointsOut, const RwV3d* pointsIn, u32 pointCount, const RwMatrix* matrix);
-extern void* func_00464120(void* atomic, void* geometry, void* callback, void* context);
-extern void func_004f2150(s32 primitiveType);
-extern void func_004f1f80(void);
 extern RwRGBA gFldShadowClearColor; // 007ce138
 static s32 sFldShadowIntcHandler = -1; // 007cc148
 static s32 sFldShadowIntcEnableResult; // 007ce13c
-extern void* memset(void* dest, s32 value, u32 size);
-extern void* func_00491880(void);
-extern void* func_004919b0(void* renderObject, void* geometry, u32 flags);
-extern void* func_00492d10(void* renderObject, void* frame);
-extern void* func_00492e20(void* geometry, f32* bounds);
-extern void* func_00493230(void* layout, u16* indices, void* colorData);
-extern void* func_00493710(s32 type, s32 count, u32 format);
-extern void* func_00493b60(void* layout);
-extern void* func_00494be0(void);
-extern void* func_00494cc0(void* colorData);
-extern void* func_00491a80(void* renderObject);
-extern void func_00318b90(Model* model);
-extern u32 func_00319010(Model* model);
 
-extern void* func_00464020(void* collisionWorld, void* query, void* callback, void* context);
-extern void* K_Field_Get_A(void);
-extern void* K_Field_Get_B(void);
-extern void* K_Field_Get_C(void);
-extern void* K_Field_Get_D(void);
-extern void* K_Field_Get_E(void);
 typedef struct FldShadowTriangle
 {
     RwV3d normal;                 // 0x00
@@ -140,10 +111,6 @@ typedef struct FldShadowAtomicContext
     FldShadowProjectionWork* work; // 0x04
     void* atomic;                 // 0x08
 } FldShadowAtomicContext;
-extern void* FldShadow_ProjectTriangle(void* ignored1,
-                           void* ignored2,
-                           const FldShadowTriangle* triangle,
-                           FldShadowProjectionWork* work);
 
 
 
@@ -182,35 +149,6 @@ static ShadowColors gShadowColors =
 #define FLDSHADOW_RING_COLOR ((const RwRGBA*)0x007cc140)
 #define FLDSHADOW_RING_ANGLE_STEP 0.19634955f
 
-static void K_FldShadow_SubmitFieldResource(ResrcFld* field,
-                                             const RwV3d* position,
-                                             FldShadowProjectionWork* work)
-{
-    FldShadowField* collisionData;
-    void* collisionWorld;
-    u32 collisionCount;
-    u32 i;
-
-    if (field == NULL || field->unk_160 == NULL)
-    {
-        return;
-    }
-
-    collisionData = field->unk_160;
-    collisionWorld = collisionData->alternateWorld;
-    if (collisionWorld != NULL)
-    {
-        func_00464020(collisionWorld, (void*)position, (void*)FldShadow_ProjectTriangle, work);
-        return;
-    }
-
-    collisionCount = collisionData->clumpCount;
-    for (i = 0; i < collisionCount; i++)
-    {
-        func_00464020(collisionData->clumps[i],
-                      (void*)position, (void*)FldShadow_ProjectTriangle, work);
-    }
-}
 
 /* Removing this worsens FUN_0019ab80 (nd1126 -> nd1129) - measured W161. */
 

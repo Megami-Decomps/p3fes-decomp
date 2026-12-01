@@ -3,6 +3,5 @@
 # split over several C objects (the file statics of a module that two source files share). List a name here only when each unit
 # really has its own copy in the executable, or while a unit's retail boundary is being corrected. The list may only shrink: a line
 # whose name is no longer a static in two units fails the gate.
-gShadowColors | retail has one copy of this colour table (00678960, read only by 0019c4b0 in k_shadow.c); k_spipe.c's copy serves the inline K_FldShadow_DrawMapBands macro and has no retail object of its own
 sSfdCueTable | h_sfdply.c (0x10a860-0x10cac0) and h_sndcom.c (0x10cce0-0x10e630) are separate retail units that each compile the SFD player glue: two copies exist in the executable
 sSfdDecodeSlots | same two units as sSfdCueTable

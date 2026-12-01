@@ -151,24 +151,7 @@ typedef struct GslPoolAllocation
 } GslPoolAllocation;
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
-GslListNode* FUN_003b4520(void);
-s32 FUN_003b4580(GslListNode* node);
-GslPoolNode* FUN_003b45f0(int payloadSize, int count);
-int * fmGslContPopNode(int param_1);
-u32 fmGslContPushNode(void* payload, FmGslContPool* pool);
-void fmGslContSetupSubBlocks(FmGslContBlock* block, u8** subBlocks);
-int fmGslContDecodeRun(u8* out, int runIndex, s32 streamHandle, FmGslContCodeDir* dir);
-void fmGslContPoolInit(FmGslContPool* pool, u8* nodes, s32 count, s32 stride);
-FmGslContNode* fmGslContPoolAlloc(FmGslContPool* pool);
-void fmGslContPoolUnlink(FmGslContNode* node, FmGslContPool* pool);
-void FUN_003b4a90(GslColor* out, int scaleR, int scaleG, int scaleB, int alpha, GslColor* in, int count);
 void FUN_003b4b40(s32* positions, u32* colors, u8* positionIndices, u8* colorIndices, s32 unusedArg5, s32 unusedArg6);
-void FUN_003b4d10(int* rect, u32* color, s32 layer, int edge, s32 blend);
-void FUN_003b4ea0(void* bounds, void* a, void* b, u32 color, u32 e, u32 mode);
-void FUN_003b4eb0(void* rect, void* a, void* b, void* c, u32 d, u32 e, u32 f);
-void FUN_003b4ec0(void* rect, void* a, void* b, void* c, u32 d, u32 e, u32 f);
-void FUN_003b4ed0(u32 mode, u32 a, u32 b);
-void func_003b4ee0(void);
 
 /* Region call-cast macros */
 

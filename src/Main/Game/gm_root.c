@@ -5,13 +5,10 @@
 #include "rw/rwplcore.h"
 #include "Kernel/Kwln/kwln.h"
 #include "g_flags.h"
+#include "Main/Game/game_support.h"
 extern void func_00188670();
 
 u32 opRootCreateTask(KwlnTask* task);
-extern void opResInit(void* work);
-extern void opFadeSetColor(const RwRGBA* color);
-extern void opFadeIn();
-extern void H_Fade_SetDuration(s16 duration);
 
 
 
@@ -24,15 +21,11 @@ void gmRootStartCalendarTask(void);
 u32 datGetScenarioMode(void);
 void func_0017d820(u32 arg);
 u32 func_00182750(u32 arg);
-void func_00188670(u32 arg);
 u32 func_0017fad0(void);
 u32 clndCreateTask(void);
 u32 func_00188660(void);
 void func_00188680(void);
 KwlnTask* func_00188860(KwlnTask* parent);
-void opRootUpdateTask(void);
-void opRootDrawTask(void);
-void opRootDestroyTask(int param_1);
 
 void* gmRootUpdateTask(KwlnTask* gmRootTask);
 void gmRootDestroyTask(KwlnTask* gmRootTask);

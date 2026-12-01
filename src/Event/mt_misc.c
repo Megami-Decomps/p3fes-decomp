@@ -22,16 +22,7 @@
 #include "Graphics/Effect/effMisc.h"
 
 /* ---- canonical prototypes for functions the parts define (build/protos.py) ---- */
-u32 FUN_003971a0(void);
-u8 FUN_003973e0(void);
-u32 evtCutinGetSequenceIndex(EvtCutinWork* work);
-void evtCutinSetSequenceIndex(EvtCutinWork* work, s32 index);
-u32 FUN_00397520(EvtCutinWork* work, u32* outCount);
-u32 FUN_00397580(EvtCutinWork* work, s32 subIndex, u16* outValue);
-u32 FUN_00397630(EvtCutinWork* work, s32 subIndex, u32* outValue);
-u32 FUN_003976f0(EvtCutinWork* work, s32 subIndex, u32* outFirst, u32* outSecond);
-u8 FUN_003977c0(EvtCutinWork* work, u32* outA, u32* outB, u32* outC);
-u32 FUN_00397870(EvtCutinWork* work, s32 subIndex, u32* outA, u32* outB, u32* outC, u32* outD);
+u32 FUN_00397580(EvtEventWork* work, s32 subIndex, u16* outValue);
 // Accessors of the task work data (dds3Process.h declares the dds3 wrappers; these two
 // are the underlying Kwln helpers the event task callbacks go through).
 void* dds3GetProcessWorkData(KwlnTask* task);
@@ -94,8 +85,6 @@ extern RwV4d DAT_006a0ef0[]; // curve control points (unsized: retail uses lui)
 extern RwV4d DAT_006a0f00[];
 extern EvtCurveTextRecord DAT_006a0f10[]; // curve + three menu strings
 extern RwIm2DVertex gEvtDebugQuad[5];
-extern f32 _DAT_006a0f1c;
-extern u32 FUN_00530da0_evt(f32 param_1);
 // Text of a float value slot.
 extern u32 FUN_00530da0(f32 value);
 
@@ -105,18 +94,12 @@ extern u32 FUN_00530da0(f32 value);
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
 void MT_Scene_EvalCubicBezier(f32 param_1, void *param_2, void *param_3, void *param_4, void *param_5, void *param_6, void *param_7);
-u32 mtMiscPlayCue(s16 cueId);
-u32 FUN_003952c0(void);
-u32 mtMiscStopSoundChannel(s16 channel, int fadeFrames);
-void FUN_00395550(EvtEventWork* work, u32 arg0, u32 arg1);
 void FUN_00395570(EvtEventWork* work);
 void FUN_00395810(EvtEventWork* work);
 void FUN_00395950(EvtEventWork* work);
 extern void func_004f2150(s32 primitiveType);
 extern void func_004f1f80(void);
 void FUN_00395e20(EvtEventWork* work);
-void mtMiscAppendEntry(EvtEffectTable* table, u32 resourceData);
-void FUN_00396530(MtMiscMovieList* list);
 s32 FUN_00396c70(s32, s32, s32, s32, s32, s32, s32);
 
 
@@ -124,12 +107,9 @@ s32 FUN_00396c70(s32, s32, s32, s32, s32, s32, s32);
 
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
-u32 FUN_00396e30(s32 slot);
-u32 FUN_00396ed0(int slot);
 void func_00396f50(int param_1);
 void FUN_00397030(s32 slot);
 void FUN_003970d0(void);
-extern void FUN_00396f50_int(int);
 
 
 
@@ -181,14 +161,7 @@ extern u8 DAT_006a0e20[0x20];
 extern u8 DAT_006a0e40[0x20];
 extern u8 DAT_006a0e60[0x20];
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
-void FUN_00393e30(u8 *param_1,u8 *param_2,u8 *param_3,u8 *param_4,u32 param_5,u32 param_6);
-void FUN_00393f30(u8 *param_1,u32 param_2);
-int FUN_00394270(void);
-u32 FUN_00394ce0(u32 *outBlock);
-u32 FUN_00394d60(u32 *outBlock);
-u32 FUN_00394df0(u32 *outBlock);
 void FUN_00394e70(int eventNo,int partNo,u8 *pm1Path,u8 *pm2Path,u8 *pm3Path);
-void FUN_00395000(int eventNo,int partNo,u8 *pm1Path,u8 *pm2Path,u8 *pm3Path,u8 *pakPath);
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 
 #pragma opt_loop_invariants off

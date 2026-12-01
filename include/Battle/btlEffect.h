@@ -160,7 +160,7 @@ u32 func_002bd6f0(BtlMessageWork* work);
 u8 func_002bd7e0(BtlCastMessageWork* work);
 BtlPacket* func_002bdbd0(BtlUnit* attacker, BtlUnit* target, s32 skillId, u16 attackFlags, u16 reactionFlags, u16 hitCount, u16 hitIndex, const void* payload);
 u32 func_002bdcd0(u16* state);
-void func_002bddd0(void);
+BtlPacket* func_002bddd0(void);
 u16 func_002bde10(BtlAction* actor, u16* output);
 u32 func_002be580(u32 unused, BtlAction* action);
 u32 func_002BE5D0(u32 unused, BtlAction* action);
@@ -317,5 +317,17 @@ KwlnTask* FUN_002bf3f0(BtlAction *action);
 BtlAction* btlFormationCurrentEntry(BtlTargetSelection* selection);
 // Bit per unit genus among the selection's candidate actions
 u32 btlEffectCollectGenusMask(BtlTargetSelection* selection);
+
+void btlUnitResourceClearFlag(void** units);
+
+u8 btlCond_MYHANSYA(BtlAction* action, u32 slot);
+
+u8 btlCond_MYKYUSYU(BtlAction* action, u32 slot);
+
+u8 btlCond_MYMUKOU(BtlAction* action, u32 slot);
+
+u8 btlCond_MYWEAK(BtlAction* action, u32 slot);
+
+u32 func_002bfc90(void);
 
 #endif

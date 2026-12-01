@@ -223,7 +223,6 @@ extern Model* mdlCreateAndResolvePath(u16 type, u16 id, u32 readMode);
 extern void sdkLboxAddDescriptors(void* task, const void* descriptors, u32 count);
 extern s32 func_001a4510(void* task);
 extern void* func_001a4010(void* task, u32 index);
-extern void FUN_00524270(void* destination, const char* source);
 static const KWindowEntryDescriptor sVpadMainMenuDescriptors[11] = // 00683e10
 {
     { "CAMERA", 0, 0, 0, 0, 0, 0, 0 },
@@ -251,13 +250,12 @@ extern void AfPackListAppend(void* node);
 static const RwV3d sKVpadAxis = { 0.0f, 1.0f, 0.0f }; // 00684400
 extern void func_00492d10(void* manager, void* frame);
 extern void func_00491a80(void* manager);
-extern void memcpy(void* destination, const void* source, s32 size);
+#include "libc.h"
 extern s32 D_007CE2C0;
 s32 AfPackIsActive(RuntimeListNode* node);
 extern void func_00493230();
 void func_001ef340(void* owner);
 extern u32 func_001b0910(void);
-extern FieldRuntimeTaskNode* func_001e29e0(u32 resourceId);
 FieldRuntimeResourceNode* func_001e2850(void);
 FieldRuntimeTaskNode* func_001e2a20(void);
 extern HCdvd* K_Fldrc_GetFldPacCdvd(void);
@@ -265,10 +263,7 @@ extern char D_007CC348;
 extern char D_007CC350;
 static u32 sImageDumpIndex; // 007ce2c4
 extern u32 D_007CDF38;
-extern void sprintf(char* destination, const char* format, ...);
-extern void printf(const char* format, ...);
 extern void* func_004bad50(void* file, const char* path);
-extern void memset(void* destination, s32 value, u32 size);
 extern void func_00195770(s32 enabled);
 extern void func_004bf540();
 extern void* func_00493710(s32 vertexCount, s32 triangleCount, u32 flags);
@@ -278,10 +273,6 @@ extern void func_004919b0(void* manager, void* geometry, s32 index);
 extern void func_00493b60(void* geometry);
 extern void* func_004ca5b0(void);
 extern void func_004ca560(void* dimensions, void* context);
-extern void FUN_004caf80(void* object);
-extern void func_00494cc0(void* object);
-extern void* func_00494be0(void);
-extern void* func_004caf10(void);
 static const u16 sQuadTriangleIndices[6] = // 006844e8
 {
     0, 2, 1, 1, 2, 3,
@@ -292,9 +283,7 @@ extern u16 func_0019c300(KwlnTask* renderTexTask);
 extern f32 func_0019c490(KwlnTask* renderTexTask);
 extern void* K_Support_CreateSetFreeCameraProcTask(void* task, void* camera);
 extern void FUN_003b7090(u16 resourceId);
-extern void func_001e2a70(FieldRuntimeTaskNode* node, s32 releaseResource);
 extern s32 func_001e2bd0();
-extern void effAfterResetCommand(RuntimeResetWork* work);
 typedef struct RuntimeSurfaceQueue
 {
     RuntimeRibbonConfig* config; // 0x00
@@ -307,32 +296,15 @@ typedef struct RuntimeSurfaceQueue
 
 extern void effAfterRunCommands(RuntimeCommandWork* work, u32* result);
 extern void func_001ebd80(RuntimeSurfaceQueue* queue, s32 param2);
-extern s32 func_00236340(void);
-extern void nmMesWindowCloseCurrent(s32 mode);
-extern void func_003c7990();
-extern void func_003c7c20(s32 group, s32 id, s32 kind);
-extern void H_Snd_PlayBgm(s32 id, s32 restart);
-extern void func_0010a370(s32 mode, const char* name);
 extern void func_00275bc0(void);
 extern void func_00276930(void);
 extern void func_002770f0(void);
-extern s32 func_00233ad0(void);
-extern s32 func_00233bb0(void);
-extern s32 func_00233d20(void);
-extern s32 func_001fb1b0(s32 type, u16 id);
 extern void func_00275a90(void);
-extern void* func_00264ff0(void);
 extern void func_002769c0(struct KwlnTask *arg0, u16 arg1);
 extern void func_00276ba0(void);
 extern void func_00276d90(void);
 extern void func_002753c0(void);
 extern void func_00277070(void);
-extern void* gBtl;
-extern void func_00233970(void* work);
-extern void func_00234820(void* work);
-extern void func_002626e0(void* work);
-extern void func_00272330(void* work);
-extern void* func_001f2080(void* work);
 
 extern void func_001ed0f0(const RuntimeWork* work, s32 channel, f32 amount,
                           RwRGBA* output);
@@ -345,11 +317,8 @@ extern void func_004c6c20(RwV3d* destination,
 extern void func_001d5e30(KwlnTask* cameraTask, f32 amount);
 extern KwlnTask* func_001d6270(KwlnTask* parent, s32 mode, s32 duration);
 extern KwlnTask* func_001d6630(KwlnTask* parent, s32 mode, s32 heading);
-extern f32 sqrtf(f32 value);
 extern void func_001e1300(KwlnTask* task, s32 arg);
-extern void func_001e1360(KwlnTask* task, s32 arg);
 extern s32 func_001e1590(KwlnTask* rotateTask, f32 playerHeading, f32 inputHeading, const RwMatrix* matrix);
-extern f32 gFldPadDefaultMoveSpeed;
 /* The two list heads are one object: the reset clears both with one memset. */
 static FieldRuntimeLists sFieldRuntimeNodes; // 007ce2b8
 
@@ -362,8 +331,6 @@ static f32 sVPadMoveSpeed;
 extern RwMatrix* func_004c2fb0(RwMatrix* matrixOut, RwMatrix* matrixIn);
 extern f32 func_001b02c0(s32 padIndex, s32 stickIndex);
 extern f32 KDraw_MatrixYawDeg(const RwMatrix* matrix);
-extern f32 gFldPadCameraTurnStep;
-extern f32 gFldPadRunSpeedScale;
 void* K_VPad_UpdateTask(KwlnTask* task);
 // FUN_001e05b0
 /* The player's pad task on the field. State 1: the right stick or the shoulder buttons turn the field camera (with
@@ -1122,7 +1089,7 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
                 }
                 sprintf(path, "SAVEFILE = f%03d_%03d_%03d.FBN", gMtScene->fldMajorId,
                              gMtScene->fldMinorId, work->selection);
-                FUN_00524270(func_001a4010(work->choiceTask, 0), path);
+                strcpy(func_001a4010(work->choiceTask, 0), path);
             }
             else if ((input & 0x6000) != 0)
             {
@@ -1133,7 +1100,7 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
                 }
                 sprintf(path, "SAVEFILE = f%03d_%03d_%03d.FBN", gMtScene->fldMajorId,
                              gMtScene->fldMinorId, work->selection);
-                FUN_00524270(func_001a4010(work->choiceTask, 0), path);
+                strcpy(func_001a4010(work->choiceTask, 0), path);
             }
             else if ((input & 0x0a) != 0)
             {
@@ -1144,7 +1111,7 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
                 }
                 sprintf(path, "SAVEFILE = f%03d_%03d_%03d.FBN", gMtScene->fldMajorId,
                              gMtScene->fldMinorId, work->selection);
-                FUN_00524270(func_001a4010(work->choiceTask, 0), path);
+                strcpy(func_001a4010(work->choiceTask, 0), path);
             }
             else if ((input & 0x05) != 0)
             {
@@ -1155,7 +1122,7 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
                 }
                 sprintf(path, "SAVEFILE = f%03d_%03d_%03d.FBN", gMtScene->fldMajorId,
                              gMtScene->fldMinorId, work->selection);
-                FUN_00524270(func_001a4010(work->choiceTask, 0), path);
+                strcpy(func_001a4010(work->choiceTask, 0), path);
             }
 
             input = gPads[HPAD_PORT_1].btn[0].justPressed;
@@ -1585,7 +1552,6 @@ s32 func_001e2bd0(void)
  * pointer in the list editors; each use says which. */
 extern void* sdkLboxGetValuePtr(void* task, u32 id);
 extern void func_001a4380(KwlnTask* task, s32 id);
-extern void func_001a5000(KwlnTask* positionTask);
 extern void func_001a0dc0(u16 resourceId, s32 value);
 extern void func_001adc20(KwlnTask* collisCtlTask, const RwV3d* position);
 extern void func_0019c320(KwlnTask* renderTexTask, f32 radius);
@@ -2308,9 +2274,14 @@ HCdvd* func_001e6cb0(u16 majorId, u16 minorId)
 }
 
 // Load a field runtime archive from disc or the cache.
-// FUN_001E6D50
+// FUN_001E6D50 NONMATCHING
 u32 func_001e6d50(HCdvd* request, void** outFile, u16 majorId, u16 minorId)
 {
+    // Residual: 21 edit words at 336 B. Scheduling only: retail loads the memcpy size argument (`lw $a2,...`) before it moves dst and src
+    // into $a0/$a1, as if a signed size parameter converted it first; libc.h's size_t memcpy has no conversion node and the load
+    // schedules after the moves. The 0-edit spellings were a local `memcpy(void*, const void*, s32 size)` prototype or an `(s32)` cast on
+    // the size (both a second opinion about memcpy, banned); a shared `static inline` s32 helper (include/Kosaka/k_copy.h) matches
+    // func_001e6d50 but adds spill temporaries here (frame 0x90 against retail's 0x80, nd 256).
     char path[76];
     void* cached;
     u32 size;
@@ -2482,9 +2453,14 @@ void* func_001e7200(u16 majorId)
 }
 
 // Load the current field archive into the global field buffer.
-// FUN_001E7290
+// FUN_001E7290 NONMATCHING
 s32 func_001e7290(HCdvd* request, u16 majorId)
 {
+    // Residual: 22 edit words at 384 B. Scheduling only: retail loads the memcpy size argument (`lw $a2,...`) before it moves dst and src
+    // into $a0/$a1, as if a signed size parameter converted it first; libc.h's size_t memcpy has no conversion node and the load
+    // schedules after the moves. The 0-edit spellings were a local `memcpy(void*, const void*, s32 size)` prototype or an `(s32)` cast on
+    // the size (both a second opinion about memcpy, banned); a shared `static inline` s32 helper (include/Kosaka/k_copy.h) matches
+    // func_001e6d50 but adds spill temporaries here (frame 0x90 against retail's 0x80, nd 256).
     char path[76];
     u32 size;
     void* source;

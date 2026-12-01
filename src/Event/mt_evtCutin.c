@@ -138,24 +138,24 @@ void FUN_00397450(void)
 }
 
 // FUN_00397500
-u32 evtCutinGetSequenceIndex(EvtCutinWork* work)
+u32 evtCutinGetSequenceIndex(EvtEventWork* work)
 {
-    return work->sequenceIndex;
+    return work->slots.load.sequenceIndex;
 }
 
 // FUN_00397510
-void evtCutinSetSequenceIndex(EvtCutinWork* work, s32 index)
+void evtCutinSetSequenceIndex(EvtEventWork* work, s32 index)
 {
-    work->sequenceIndex = index;
+    work->slots.load.sequenceIndex = index;
 }
 
 // FUN_00397520
-u32 FUN_00397520(EvtCutinWork* work, u32* outCount)
+u32 FUN_00397520(EvtEventWork* work, u32* outCount)
 {
-    EvtCutinData* data;
+    EvtSceneSource* data;
     EvtCutinSequenceTable* table;
 
-    data = work->data;
+    data = work->customData;
     if (work == NULL)
     {
         return 0;
@@ -164,7 +164,7 @@ u32 FUN_00397520(EvtCutinWork* work, u32* outCount)
     {
         return 0;
     }
-    table = data->table;
+    table = data->cutinTable;
     if (table == NULL)
     {
         return 0;
@@ -174,29 +174,29 @@ u32 FUN_00397520(EvtCutinWork* work, u32* outCount)
 }
 
 // FUN_00397580
-u32 FUN_00397580(EvtCutinWork* work, s32 subIndex, u16* outValue)
+u32 FUN_00397580(EvtEventWork* work, s32 subIndex, u16* outValue)
 {
-    EvtCutinData* data;
+    EvtSceneSource* data;
     EvtCutinSequenceTable* table;
     s32 index;
     s32 length;
     u32 valid;
 
-    data = work->data;
+    data = work->customData;
     if (data == NULL)
     {
         valid = 0;
     }
     else
     {
-        table = data->table;
+        table = data->cutinTable;
         if (table == NULL)
         {
             valid = 0;
         }
         else
         {
-            index = work->sequenceIndex;
+            index = work->slots.load.sequenceIndex;
             length = table->count;
             if (length <= index)
             {
@@ -212,8 +212,8 @@ u32 FUN_00397580(EvtCutinWork* work, s32 subIndex, u16* outValue)
     {
         return 0;
     }
-    index = work->sequenceIndex;
-    table = data->table;
+    index = work->slots.load.sequenceIndex;
+    table = data->cutinTable;
     *outValue = table->entries[index].values00[subIndex];
     return 1;
 }
@@ -221,30 +221,30 @@ u32 FUN_00397580(EvtCutinWork* work, s32 subIndex, u16* outValue)
 #pragma push
 #pragma opt_propagation off
 // FUN_00397630
-u32 FUN_00397630(EvtCutinWork* work, s32 subIndex, u32* outValue)
+u32 FUN_00397630(EvtEventWork* work, s32 subIndex, u32* outValue)
 {
-    EvtCutinData* data;
+    EvtSceneSource* data;
     EvtCutinSequenceTable* table;
     s32 index;
     s32 length;
     EvtCutinSequenceEntry* entries;
     u32 valid;
 
-    data = work->data;
+    data = work->customData;
     if (data == NULL)
     {
         valid = 0;
     }
     else
     {
-        table = data->table;
+        table = data->cutinTable;
         if (table == NULL)
         {
             valid = 0;
         }
         else
         {
-            index = work->sequenceIndex;
+            index = work->slots.load.sequenceIndex;
             length = table->count;
             if (length <= index)
             {
@@ -264,8 +264,8 @@ u32 FUN_00397630(EvtCutinWork* work, s32 subIndex, u32* outValue)
     {
         return 0;
     }
-    index = work->sequenceIndex;
-    table = data->table;
+    index = work->slots.load.sequenceIndex;
+    table = data->cutinTable;
     entries = table->entries;
     *outValue = entries[index].byteArr16[subIndex];
     return 1;
@@ -273,30 +273,30 @@ u32 FUN_00397630(EvtCutinWork* work, s32 subIndex, u32* outValue)
 #pragma pop
 
 // FUN_003976F0
-u32 FUN_003976f0(EvtCutinWork* work, s32 subIndex, u32* outFirst, u32* outSecond)
+u32 FUN_003976f0(EvtEventWork* work, s32 subIndex, u32* outFirst, u32* outSecond)
 {
-    EvtCutinData* data;
+    EvtSceneSource* data;
     EvtCutinSequenceTable* table;
     EvtCutinSequenceEntry* entries;
     s32 index;
     s32 length;
     u32 valid;
 
-    data = work->data;
+    data = work->customData;
     if (data == NULL)
     {
         valid = 0;
     }
     else
     {
-        table = data->table;
+        table = data->cutinTable;
         if (table == NULL)
         {
             valid = 0;
         }
         else
         {
-            index = work->sequenceIndex;
+            index = work->slots.load.sequenceIndex;
             length = table->count;
             if (length <= index)
             {
@@ -316,8 +316,8 @@ u32 FUN_003976f0(EvtCutinWork* work, s32 subIndex, u32* outFirst, u32* outSecond
     {
         return 0;
     }
-    index = work->sequenceIndex;
-    table = data->table;
+    index = work->slots.load.sequenceIndex;
+    table = data->cutinTable;
     entries = table->entries;
     *outFirst = entries[index].pairs20[subIndex].first;
     *outSecond = entries[index].pairs20[subIndex].second;
@@ -325,30 +325,30 @@ u32 FUN_003976f0(EvtCutinWork* work, s32 subIndex, u32* outFirst, u32* outSecond
 }
 
 // FUN_003977C0
-u8 FUN_003977c0(EvtCutinWork* work, u32* outA, u32* outB, u32* outC)
+s32 FUN_003977c0(EvtEventWork* work, u32* outA, u32* outB, u32* outC)
 {
-    EvtCutinData* data;
+    EvtSceneSource* data;
     EvtCutinSequenceTable* table;
     EvtCutinSequenceEntry* entries;
     s32 index;
     s32 length;
     u32 valid;
 
-    data = work->data;
+    data = work->customData;
     if (data == NULL)
     {
         valid = 0;
     }
     else
     {
-        table = data->table;
+        table = data->cutinTable;
         if (table == NULL)
         {
             valid = 0;
         }
         else
         {
-            index = work->sequenceIndex;
+            index = work->slots.load.sequenceIndex;
             length = table->count;
             if (length <= index)
             {
@@ -364,8 +364,8 @@ u8 FUN_003977c0(EvtCutinWork* work, u32* outA, u32* outB, u32* outC)
     {
         return 0;
     }
-    index = work->sequenceIndex;
-    table = data->table;
+    index = work->slots.load.sequenceIndex;
+    table = data->cutinTable;
     entries = table->entries;
     *outA = entries[index].idA;
     *outB = entries[index].idB;
@@ -374,30 +374,30 @@ u8 FUN_003977c0(EvtCutinWork* work, u32* outA, u32* outB, u32* outC)
 }
 
 // FUN_00397870
-u32 FUN_00397870(EvtCutinWork* work, s32 subIndex, u32* outA, u32* outB, u32* outC, u32* outD)
+u32 FUN_00397870(EvtEventWork* work, s32 subIndex, u32* outA, u32* outB, u32* outC, u32* outD)
 {
-    EvtCutinData* data;
+    EvtSceneSource* data;
     EvtCutinSequenceTable* table;
     EvtCutinSequenceEntry* entries;
     s32 index;
     s32 length;
     u32 valid;
 
-    data = work->data;
+    data = work->customData;
     if (data == NULL)
     {
         valid = 0;
     }
     else
     {
-        table = data->table;
+        table = data->cutinTable;
         if (table == NULL)
         {
             valid = 0;
         }
         else
         {
-            index = work->sequenceIndex;
+            index = work->slots.load.sequenceIndex;
             length = table->count;
             if (length <= index)
             {
@@ -417,8 +417,8 @@ u32 FUN_00397870(EvtCutinWork* work, s32 subIndex, u32* outA, u32* outB, u32* ou
     {
         return 0;
     }
-    index = work->sequenceIndex;
-    table = data->table;
+    index = work->slots.load.sequenceIndex;
+    table = data->cutinTable;
     entries = table->entries;
     *outA = entries[index].quads34[subIndex].a;
     *outB = entries[index].quads34[subIndex].b;

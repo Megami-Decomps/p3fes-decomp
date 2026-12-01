@@ -72,6 +72,9 @@ void func_001a8140(void* object, u32 mode);
 void func_001a7b50(void* stateData, u32 mode);
 void func_001a88e0(void* object);
 void func_001a8920(KClumpNodeList* entries, const KClumpMaterialNode* source);
+void func_001a8910(KClumpNodeList* list);   /* empties the list */
+void func_001a8b10(KClumpNodeList* list);
+extern KClumpNodeList gUnk_008668f0; // 008668f0. The field clump material list: filled by the stream player (k_clump.c), emptied and drawn by the shadow node and scene draw tasks
 
 /* Integer user-data lookup by ordinal: the output pair is the value and its owning frame. */
 typedef struct KClumpIntPropertyResult

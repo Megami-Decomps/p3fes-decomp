@@ -13,7 +13,8 @@
 #include "Battle/btlTarget.h"
 #include "Battle/battle.h"
 #include "Battle/btlVoice.h"
-#include "Battle/btlCalls.h"
+#include "Battle/btlCallsCommon.h"
+#include "Battle/btlMain.h"
 #include "Battle/btlBoss.h"
 #include "Main/g_data.h"
 #include "Script/scrTraceCode.h"
@@ -33,6 +34,7 @@
 #include "Battle/btlBossElizabeth.h"
 #include "temporary.h"
 #include "Script/scrScriptProcess.h"
+#include "Battle/btlPacket.h"
 /* Old-style on purpose: the skill-slot count is the constant 8 (datCalc.c defines it with no parameter) and retail's call sites here still pass the
  * unit's DatUnit*, which a prototype rejects. */
 extern u32 datCalc00308ba0();
@@ -40,8 +42,6 @@ extern u32 datCalc00308ba0();
 
 
 
-extern u32 btlFormation002b8c00(void* work);
-extern u32 btlFormation002b8dc0(void* work);
 
 
 
@@ -86,16 +86,11 @@ typedef struct FormationUpdateResult {
   u32 value4;
 } FormationUpdateResult;
 extern BtlPacket* func_0027e310(u64 uid, u64 mask);
-extern u32 func_0027ec10();
 extern BtlUnit* func_00289030(u32 id);
 extern s32 FUN_002d1a70(void);
-extern u16 func_002ffdf0(u32 unit);
 extern u32 func_00300580();
 extern void func_00317730(void* model);
 extern void FUN_00317a20(Model* param_1);
-extern u32 func_00318b90(u32 param_1);
-extern void func_003297a0(float *position);
-extern void effMiscEulerToQuatVU(f32 angleX, f32 angleY, f32 angleZ);
 /* Old-style on purpose (measured): retail calls these two without narrowing or, for func_0045a430, without an argument; the prototypes in
  * y_timeLimit.h (char / u8 parameters) add the andi (FUN_0045af70: func_002bfc70 nd 19) and reject the no-argument call. */
 /* FUN_00325500/FUN_00326030 are old-style too: btlEffect holds the effect root as the u8* BtlEffectNode::effect, which an MdlEffectRoot* parameter rejects. */
@@ -103,8 +98,6 @@ extern void FUN_00325500();
 extern void FUN_00326030();
 extern void func_0045a430();
 extern void func_0045af70();
-extern u32 func_00524388();
-extern u32 func_0052ea18(float param_1, float param_2);
 extern FormationMenuState D_00696E10;
 typedef s32 (*BtlAiConditionTest)(BtlAction* action, u32 conditionValue);
 extern FormationMenuState* PTR_DAT_00696f30[];
@@ -114,23 +107,9 @@ extern char* PTR_s_battle_effect_SHADOW_S_BED_007cc6f0[1];
 
 
 /* Target forward declarations. */
-extern void btlFormationSetState(int param_1);
-extern bool btlFormationGetCount(int param_1);
-extern u32 btlFormationGetIndex(int param_1,u16 param_2);
-extern u32 btlFormationGetEntry(int param_1,u16 param_2);
-extern u32 func_002b93e0_4arg(u32 param_1,u16 param_2,u32 param_3,u32 param_4);
 extern void btlFormationResetState(BtlFormationWork* work);
-extern void func_002ba0f0(int param_1,int param_2,u8 *param_3,u8 (*param_4) [16]);
 extern void func_002ba3a0(void* formation);
 extern void func_002ba900(void* formation);
-extern void func_002baa20(int *param_1);
-extern bool btlFormationHasEntry(u32 *param_1);
-extern void func_002bb050(u32 *param_1);
-extern u32 func_002bb0b0(u32 *param_1);
-extern void func_002bb290(u32 *param_1);
-u16 *btlEffectAllocEntry(int pool);
-u32 btlEffectFreeEntry(int pool, u16 *entry);
-void btlUnitResourceClearFlag(void** units);
 /* Work of the formation dispatch packet: the three arguments handed on to mdlSetFileStateTriple. */
 typedef struct BtlFormationDispatchWork {
     BtlUnit* arg0;
@@ -140,32 +119,15 @@ typedef struct BtlFormationDispatchWork {
 
 extern u32 btlFormationDispatchArgs(BtlFormationDispatchWork *work);
 static u32 func_002bdfb0(FormationMenuState* menu);
-extern void func_002bfc50(void);
-extern void func_002bfc90(void);
 extern void func_002bfcb0(BtlAction *action,BtlTargetSelection *selection,u8 sideFlags,u8 filterFlags,u32 statusMask);
-extern void func_002bfcb0_u64call(u64 param_1,u64 param_2,u32 param_3,u32 param_4,long param_5);
 extern u16 func_002bff60(BtlAction* action, BtlTargetSelection* selection, u16 skillId, s32 keepSides);
 extern bool btlCond_MYHP(BtlAction* action, s32 percent);
 extern bool btlCond_MYUSESKIL(BtlAction *action, int skillId);
-bool btlCond_MYID(int action, int conditionValue);
-bool btlCond_FRLV_O(int action, u32 conditionValue);
-bool btlCond_ENLV_O(int action, u32 conditionValue);
-bool btlCond_ENCNT(int action, u32 conditionValue);
-extern bool btlCond_MYHANSYA(BtlAction* action, u32 slot);
-extern bool btlCond_MYKYUSYU(BtlAction* action, u32 slot);
-extern bool btlCond_MYMUKOU(BtlAction* action, u32 slot);
-extern bool btlCond_MYWEAK(BtlAction* action, u32 slot);
 extern bool btlCond_MYUSEATTR(BtlAction* action, s32 targetId);
 RwCamera* kwlnGetMainCamera();
 static u16 sBtlEffectQuadIndices[6] = {0, 1, 2, 0, 2, 3};
 extern const char* D_00696D90[]; /* the formation menu labels */
-extern bool btlCond_ENALLHP(BtlAction *action, s32 percent);
-extern bool func_002c2ed0(int param_1,u16 param_2,int param_3);
-extern bool func_002c3400(BtlAction* action);
-extern s32 func_002c5fc0(u32 param_1,u32 param_2,short param_3,int param_4);
-extern u32 func_002c6f50(u32 param_1,int param_2,u32 param_3,u32 param_4);
 // The caller passes two 32-bit resource identifiers.
-extern u32 btlAICommandTryReleaseProc(BtlAiCommandWork *work);
 
 
 
@@ -222,8 +184,6 @@ static inline u32 btlEffectAndBaseFirst(u32 base, u32 mask)
   return base & mask;
 }
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
-bool btlCond_TURN(int action, u32 conditionValue);
-bool btlCond_TURN_O(int action, u32 conditionValue);
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
@@ -1496,9 +1456,9 @@ BtlPacket* func_002bdbd0(BtlUnit* attacker, BtlUnit* target, s32 skillId, u16 at
     BtlFormation050aWork* work;
 
     packet = btlPacketCreate(0x50a, sizeof(BtlFormation050aWork));
-    packet->initFunc = (BtlPacketInitFunc)btlFormationInit050aPacket;
+    packet->initFunc = btlFormationInit050aPacket;
     packet->updateFunc = btlFormationUpdate050aPacket;
-    packet->destroyFunc = (BtlPacketDestroyFunc)btlFormationDestroy050aPacket;
+    packet->destroyFunc = btlFormationDestroy050aPacket;
     work = packet->workData;
     memcpy(work->payload, payload, sizeof(work->payload));
     work->attacker = attacker;
@@ -1548,13 +1508,14 @@ u32 func_002bdcd0(u16* state)
 }
 
 // FUN_002BDDD0
-void func_002bddd0(void)
+BtlPacket* func_002bddd0(void)
 {
     BtlPacket* packet;
 
     packet = btlPacketCreate(0x50b, 2);
     packet->updateFunc = (BtlPacketUpdateFunc)func_002bdcd0;
     *(u16*)packet->workData = 0;
+    return packet;
 }
 
 /* Removing this loses FUN_002bde10 (MATCH nd0 -> MISMATCH nd119) - measured W161. */
@@ -2515,11 +2476,10 @@ void func_002bfc70(s32 mode)
 
 // FUN_002bfc90
 
-void func_002bfc90(void)
+u32 func_002bfc90(void)
 
 {
-  FUN_0045af40();
-  return;
+  return FUN_0045af40();
 }
 
 /* Candidate list of the target selection (P3 layout): entry pointers, then counters. */

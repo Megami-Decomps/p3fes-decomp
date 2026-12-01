@@ -56,4 +56,6 @@ u32 FUN_003c3120(void);
 u32 FUN_003c3190(s32* outComuId);
 ComuSasoiRequest* FUN_003c3390(void);
 
+u32 func_003c2570(s32 comuId);
+
 #endif

@@ -13,6 +13,9 @@
 #include "Main/Battle/Result/br_data.h"
 #include "Main/Battle/Result/brp_param.h"
 #include "Main/Battle/Result/br_item.h"
+#include "libc.h"
+#include "Main/Battle/Data/datPersona.h"
+#include "h_snd.h"
 typedef int (*code)(...);
 
 #define OP_MATCH_ASSERT(condition, line) \
@@ -24,25 +27,8 @@ typedef int (*code)(...);
 
 /* Retail helpers used by the opening/ending result state. */
 
-extern u16 *datPersonaGetSkills(void *persona);
-extern u8 datPersonaGetTotalStat(void *persona, u16 stat);
-extern u32 datPersonaCountValidSkills(void *persona);
 extern void *FUN_001749a0(u16 id);
-extern void func_0010a370(s32 channel, const char *message);
-extern u32 func_001fc230(void *persona);
-extern f32 sinf(f32 angle);
-extern f32 func_00269c80(f32 value);
-extern f32 func_00269ca0(f32 value);
-extern void func_00272330(void *task);
 extern void func_00272380(void);
-extern void func_003c7e20(s32 mode, s32 x, s32 y, u64 value, s32 a,
-                           s32 b, s32 c);
-extern u32 fclMisc003c9ab0(u32 resource);
-extern void fclMesWindowSetUserData(u32 resource, s32 value);
-extern void FUN_003c9d00(u32 resource, s32 value);
-extern void func_003c9d80(u32 resource, s32 value);
-extern void memcpy(void *destination, const void *source, u32 size);
-extern void printf(const void *message, ...);
 extern void brLvpnlDisableDrawing(void);
 extern void brLvpnlEnableDrawing(void);
 #define opTexW(resource, frame) \
@@ -56,10 +42,6 @@ extern void brLvpnlEnableDrawing(void);
 #define OP_ALLOC(size, flags) RwMalloc((size), (flags))
 
 
-static inline u8 opFadeColorByte(f32 value)
-{
-    return (u8)(u32)value;
-}
 
 
 

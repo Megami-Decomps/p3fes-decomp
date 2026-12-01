@@ -1,4 +1,5 @@
 #include "Main/admini.h"
+#include "libc.h"
 #include "Kernel/Kwln/kwlnTask.h"
 #include "rw/rwplcore.h"
 #include "Kosaka/k_assert.h"
@@ -9,23 +10,22 @@
 
 typedef struct
 {
-    void (*adminiCallFunc)(u8 isRestored, void* seqData);
+    void (*adminiCallFunc)(s32 isRestored, void* seqData);
     s32 (*adminiExitFunc)();
     u8 (*adminiCheckFunc)();
 } AdminiSeqEntry;
 
-void adminiSeqCallTest(u8 isRestored, void* seqData);
+void adminiSeqCallTest(s32 isRestored, void* seqData);
 s32 adminiSeqExitTest();
 u8 adminiSeqCheckTest();
-void adminiSeqCallBtl(u8 isRestored, void* seqData);
+void adminiSeqCallBtl(s32 isRestored, void* seqData);
 s32 adminiSeqExitBtl();
 u8 adminiSeqCheckBtl();
-void adminiSeqCallFacility(u8 isRestored, void* seqData);
+void adminiSeqCallFacility(s32 isRestored, void* seqData);
 s32 adminiSeqExitFacility(void);
 u8 adminiSeqCheckFacility(void);
 extern void FUN_003e0780(u32 value);
 extern u32 FUN_003e0920(void);
-void* memcpy(void* dst, const void* src, u8 size);
 int printf(const char* fmt, ...);
 
 // 0068f020
@@ -44,7 +44,7 @@ static const AdminiSeqEntry gAdminiSeqTable[ADMINI_SEQ_MAX] =
 void* adminiUpdateTask_Check(KwlnTask* adminiTask);
 
 // FUN_0027c080
-void adminiChangeSeq(s8 seqId, void* seqData, u8 seqDataSize, u8 isNotRestorable)
+void adminiChangeSeq(s8 seqId, void* seqData, u32 seqDataSize, u8 isNotRestorable)
 {
     KwlnTask* adminiTask;
     AdminiWork* admini;
@@ -76,7 +76,7 @@ void adminiChangeSeq(s8 seqId, void* seqData, u8 seqDataSize, u8 isNotRestorable
 
     if (seqData != NULL)
     {
-        admini->seqData = ((void* (*)(u8, u32))rwGlobals.memFuncs.RwMalloc)(seqDataSize, rwMEMHINTDUR_GLOBAL);
+        admini->seqData = RwMalloc(seqDataSize, rwMEMHINTDUR_GLOBAL);
         K_ASSERT(admini->seqData != NULL, 93);
 
         memcpy(admini->seqData, seqData, seqDataSize);
@@ -146,7 +146,7 @@ s32 adminiGetNextSeqId(void)
 void* adminiUpdateTask_Call(KwlnTask* adminiTask)
 {
     AdminiWork* admini;
-    void (*callFunc)(u8 isRestored, void* seqData);
+    void (*callFunc)(s32 isRestored, void* seqData);
     u32 flags;
     s32 isRestored;
 
@@ -211,7 +211,7 @@ void* adminiUpdateTask_Call(KwlnTask* adminiTask)
     callFunc = gAdminiSeqTable[admini->nowSeqId].adminiCallFunc;
     if (callFunc != NULL)
     {
-        ((void (*)(s32, void*))callFunc)(isRestored, admini->seqData);
+        callFunc(isRestored, admini->seqData);
     }
 
     return adminiUpdateTask_Check;
@@ -367,7 +367,7 @@ KwlnTask* adminiCreateTask()
 }
 
 // FUN_0027c9e0
-void adminiSeqCallTest(u8 isRestored, void* seqData)
+void adminiSeqCallTest(s32 isRestored, void* seqData)
 {
     printf("+++ call\n");
 }
@@ -389,7 +389,7 @@ u8 adminiSeqCheckTest()
 }
 
 // FUN_0027ca70
-void adminiSeqCallBtl(u8 isRestored, void* seqData)
+void adminiSeqCallBtl(s32 isRestored, void* seqData)
 {
     btlStart((BtlStartInfo*)seqData);
     btl0027d8b0();
@@ -415,7 +415,7 @@ u8 adminiSeqCheckBtl()
     return btlGetTask() == NULL;
 }
 // FUN_0027CB10
-void adminiSeqCallFacility(u8 isRestored, void* seqData)
+void adminiSeqCallFacility(s32 isRestored, void* seqData)
 {
     FUN_003e0780(*(u32*)seqData);
 }

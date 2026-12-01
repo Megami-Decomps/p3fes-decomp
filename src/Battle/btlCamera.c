@@ -23,20 +23,18 @@
 #include "Graphics/Model/mdlEffect.h"
 #include "Battle/btlEffect.h"
 #include "temporary.h"
+#include "Battle/btlTarget.h"
 /* Small-data float constants of retail's battle camera code. Retail keeps the same value in several gp slots (copies A, B, C, in address
  * order: the functions that share a copy are not contiguous, docs/tu_split.md section 11), so each copy is its own object. The sine series
  * coefficients are those of the sin(x) polynomial the slerp functions evaluate (c9 = 2.7557314e-06, c13 = 1.589691e-10). */
 extern f32 sBtlCameraDegToRadA; /* 0x007CADD8, pi/180 read by btlCameraFrameAction */
 extern f32 sBtlCameraDegToRadB; /* 0x007CADF4, pi/180 read by FUN_002b0280 */
 extern f32 sBtlCameraDegToRadC; /* 0x007CAE1C, pi/180 read by FUN_002a4c70 */
-extern f32 sBtlCameraSinC9A; /* 0x007CAD3C */
-extern f32 sBtlCameraSinC9B; /* 0x007CAE08 */
 extern f32 sBtlCameraSinC13A; /* 0x007CADDC */
 extern f32 sBtlCameraSinC13B; /* 0x007CAE04 */
 extern f32 sBtlCameraSinC13C; /* 0x007CAE20 */
 extern void btlUnitGetGridSphereCenter(BtlUnit* unit, RwV3d* out);
 /* old-style split: datCalc.h declares u8 FUN_00308a50; the retail callers in this unit use the full result register (no andi), which the u8 prototype adds (FUN_002a3550 nd 0 -> 13) */
-extern u32 func_00308a50(u16 specificId);
 
 /* Recovered battle-misc support prelude */
 typedef int (*code)(...);
@@ -58,8 +56,6 @@ extern u8 DAT_006941d4[];
 void FUN_002a42a0(void);
 void btlCameraBuildLookAtFrame(RwMatrix* frame, RwV3d* eye, RwV3d* target, RwV3d* up);
 /* b6070 exact call signatures */
-extern u8 DAT_006941d4[];
-extern u8 DAT_006941d4[];
 
 extern void btlCameraAdvanceKeyframes(BtlCamera* camera, f32 step);
 typedef struct F32Vec4 {
@@ -69,16 +65,11 @@ typedef struct F32Vec4 {
     f32 w;
 } F32Vec4;
 extern u32 FUN_0048dab0(int, int, void*);
-extern f32 gSflPanelSecondaryScale;
-extern float gBtlCameraFovDefault;
-extern f32 gBtlCurveKeyPeriod;
 extern u32 btlMainCurveAppendKeyframe(u16* camera, f32* pos, f32* rot);
 extern void FUN_002a1e00(f32* out, f32* start, f32* end, f32 t);
 extern f32 tanf(f32 angle);
 extern f32 func_002d1de0(RtQuat* out, const RwV3d* a, const RwV3d* b);
-extern f32 gBtlCameraWideRadiusScale;
 extern void FUN_002a3160(BtlCamera* camera, float duration);
-extern f32 gFldShadowViewScale;
 extern f32 func_002d1f30(const RtQuat *first, const RtQuat *second);
 
 
@@ -321,7 +312,7 @@ u32 FUN_002a3550(BtlCamera* camera)
     result = 0;
   }
   else {
-    result = func_00308a50(camera->action->target.originalSpecificId);
+    result = FUN_00308a50(camera->action->target.originalSpecificId);
   }
   return result;
 }
@@ -1055,7 +1046,6 @@ typedef struct BtlCameraQuatBlend
     s32 flag;
 } BtlCameraQuatBlend;
 
-extern float gBtlCameraFovDefault;
 extern u32 btlTargetGetUnitIndex(BtlTarget* target);
 
 /* Frames the unit of the camera's action: the end position backs away from the unit along its facing, the end rotation is the look-at from there,
@@ -1278,159 +1268,11 @@ void btlCameraUpdateStateOwn(BtlCamera* camera)
  * routines share the same unit framing and look-at path; the callbacks keep
  * that state typed while remaining NONMATCHING until instruction scheduling
  * is tuned against the retail object. */
-static BtlUnit* btlCameraRangeUnit(BtlCamera* camera)
-{
-    if (camera == NULL || camera->action == NULL)
-    {
-        return NULL;
-    }
-    return camera->action->unit;
-}
 
-static BtlUnit* btlCameraRangeTarget(BtlCamera* camera)
-{
-    BtlAction* target;
-    if (camera == NULL || camera->action == NULL)
-    {
-        return NULL;
-    }
-    target = camera->action->target.targetedActions[0];
-    return target != NULL ? target->unit : NULL;
-}
 
-static void btlCameraRangeCross(RwV3d* out, const RwV3d* a, const RwV3d* b)
-{
-    out->x = a->y * b->z - a->z * b->y;
-    out->y = a->z * b->x - a->x * b->z;
-    out->z = a->x * b->y - a->y * b->x;
-}
 
-static void btlCameraRangeLookAt(BtlCamera* camera, const RwV3d* eye,
-                                 const RwV3d* target)
-{
-    RwV3d at;
-    RwV3d upAxis;
-    RwV3d right;
-    RwV3d up;
-    RwMatrix matrix;
 
-    at.x = target->x - eye->x;
-    at.y = target->y - eye->y;
-    at.z = target->z - eye->z;
-    if (RwV3dNormalize(&at, &at) <= 0.0001f)
-    {
-        at.x = 0.0f;
-        at.y = 0.0f;
-        at.z = 1.0f;
-    }
-    upAxis.x = 0.0f;
-    upAxis.y = 1.0f;
-    upAxis.z = 0.0f;
-    btlCameraRangeCross(&right, &upAxis, &at);
-    if (RwV3dNormalize(&right, &right) <= 0.0001f)
-    {
-        upAxis.x = 0.0f;
-        upAxis.y = 0.0f;
-        upAxis.z = 1.0f;
-        btlCameraRangeCross(&right, &upAxis, &at);
-        RwV3dNormalize(&right, &right);
-    }
-    btlCameraRangeCross(&up, &at, &right);
-    RwV3dNormalize(&up, &up);
-    matrix.right = right;
-    matrix.up = up;
-    matrix.at = at;
-    matrix.pos = *eye;
-    matrix.pad1 = matrix.pad2 = matrix.pad3 = 0;
-    rwMatrixSetFlags(&matrix, rwMATRIXTYPEORTHONORMAL);
-    camera->pos = *eye;
-    RtQuatConvertFromMatrix(&camera->rot, &matrix);
-}
 
-static void btlCameraRangeFrame(BtlCamera* camera, const RwV3d* first,
-                                const RwV3d* second, f32 margin, f32 minimum)
-{
-    RwV3d center;
-    RwV3d delta;
-    RwV3d direction;
-    RwV3d eye;
-    f32 radius;
-    f32 distance;
-
-    if (camera == NULL || first == NULL)
-    {
-        return;
-    }
-    if (second != NULL)
-    {
-        center.x = (first->x + second->x) * 0.5f;
-        center.y = (first->y + second->y) * 0.5f;
-        center.z = (first->z + second->z) * 0.5f;
-        delta.x = second->x - first->x;
-        delta.y = second->y - first->y;
-        delta.z = second->z - first->z;
-        radius = RwV3dLength(&delta) * 0.5f;
-    }
-    else
-    {
-        center = *first;
-        radius = 0.0f;
-    }
-    radius += 100.0f;
-    distance = radius * (margin < 1.0f ? 1.0f : margin);
-    if (distance < minimum)
-    {
-        distance = minimum;
-    }
-    direction.x = camera->pos.x - center.x;
-    direction.y = camera->pos.y - center.y;
-    direction.z = camera->pos.z - center.z;
-    if (RwV3dNormalize(&direction, &direction) <= 0.0001f)
-    {
-        direction.x = 0.0f;
-        direction.y = 0.25f;
-        direction.z = 1.0f;
-        RwV3dNormalize(&direction, &direction);
-    }
-    eye.x = center.x + direction.x * distance;
-    eye.y = center.y + direction.y * distance;
-    eye.z = center.z + direction.z * distance;
-    btlCameraRangeLookAt(camera, &eye, &center);
-    camera->curve.head = 0;
-    camera->curve.key[0].pos = eye;
-    camera->curve.key[0].rot = camera->rot;
-    camera->framesUntilUpdate = 0;
-    if (camera->fovRad <= 0.01f)
-    {
-        camera->fovRad = 0.7853982f;
-    }
-}
-
-static void btlCameraRangeActionFrame(BtlCamera* camera, f32 margin,
-                                      f32 minimum, u32 includeTarget)
-{
-    BtlUnit* unit;
-    BtlUnit* target;
-    RwV3d first;
-    RwV3d second;
-
-    unit = btlCameraRangeUnit(camera);
-    if (unit == NULL)
-    {
-        return;
-    }
-    btlUnitGetSphereWorldCenter(unit, (RwV3d*)&first);
-    target = includeTarget != 0 ? btlCameraRangeTarget(camera) : NULL;
-    if (target != NULL && target != unit)
-    {
-        btlUnitGetSphereWorldCenter(target, (RwV3d*)&second);
-        btlCameraRangeFrame(camera, &first, &second, margin, minimum);
-    }
-    else
-    {
-        btlCameraRangeFrame(camera, &first, NULL, margin, minimum);
-    }
-}
 
 
 
@@ -3325,11 +3167,8 @@ extern void btlMainCurveSetFourPoses(BtlCamera* camera, BtlCameraKeyFrame* first
                          BtlCameraKeyFrame* second, BtlCameraKeyFrame* third,
                          BtlCameraKeyFrame* fourth, int mode);
 extern void btlTargetPositionToCell(s16* outX, s16* outZ, f32* position);
-extern int FUN_002d5bf0();
 /* Broad K&R declarations preserve this function's retail call ABI; typed callers below narrow them locally. */
 /* RtQuatTransformVectors is declared by rtquat.h */
-extern void LAB_002b8970(u32 *work);
-extern void LAB_002b8b50(u32 *work);
 extern BtlCameraSeqTable DAT_006944b0[];
 extern BtlCameraSeqTable DAT_006945b0[];
 extern BtlCameraSeqTable DAT_006946a4[];
@@ -3344,7 +3183,6 @@ extern RwV3d D_00694E90;
 extern f32 D_00694E9C[3];
 extern RwV3d D_00694ED0;
 extern RwV3d D_00694EDC;
-extern float gBtlCameraFovDefault;
 extern u8 D_00694EB0[];
 extern u8 D_00694EBC[];
 extern u8 D_00694EF0[];

@@ -29,6 +29,7 @@
 #include "Main/Battle/Cmd/bp_tuta.h"
 #include "Main/Battle/Cmd/bpo_main.h"
 #include "Main/Battle/Cmd/bp_res.h"
+#include "Battle/btlUnit.h"
 
 void basShutdown(void); // bas_main.c
 void FUN_00215770();
@@ -45,32 +46,18 @@ void FUN_00251f40(s32 mode);
 void bpd00252e90();
 void bpd00252ee0();
 void bpDialog0025c110();
-u32 bpMisc001ff740(void);
-void bcmPanel00222d60(void);
-void bcmPanel0022bf60(void);
-void func_0021f0c0(void*);
-u32 bpRoot_0021c720_ret(void);
-u32 bpRoot_003c72d0_arg(u32);
 void bppMain0020edf0(void);
 u32 baiMainIsActive(void);
 void func_00209540(void);
 void func_0023f540(void);
 void func_002095a0(void);
 void func_00243150(void);
-void* btlUnitFindFromId(u16);
-void* func_00242260(void);
-void func_00242a50(void*, u32);
 void func_00242600(void*, u32);
 void func_00242720(void*, u32);
-void func_00242a30(void*);
 void func_002453d0(s32);
-void func_002441b0(s32);
 u32 func_00207f70(void);
 u32 func_00207fc0(void);
 void func_0027bae0();
-u32 itfMesMngInitialize(void*);
-void itfMesMngDestroyHandle(u32);
-void func_0021f3c0(void);
 
 
 
@@ -81,77 +68,14 @@ void func_0021f3c0(void);
 
 
 
-void FUN_00201880(void);
-void FUN_002024B0(void);
-void FUN_002025E0(void);
-void FUN_00202A10(void);
-void FUN_00203030(void);
-void FUN_002031C0(void);
-void FUN_00203410(void);
-void FUN_00203990(void);
-void FUN_00203C30(void);
-void FUN_00203DE0(void);
-void FUN_00204760(void);
-void FUN_00205000(void);
-u32 FUN_002055F0(u32 id);
-void FUN_002057C0(void);
-void FUN_00205D60(void);
-void FUN_00206170(void);
-void FUN_00206310(void);
-void FUN_00206740(void);
-void FUN_00206E40(void);
-void FUN_00206EB0(void);
-void FUN_00206F70(void);
-void FUN_00207010(void);
-void FUN_00207340(void);
-void FUN_002078A0(void);
-u32 FUN_00207960(u32 id);
-void FUN_00202BC0(void);
-void FUN_00202C90(void);
-void FUN_00202D70(void);
-void FUN_00203630(void);
-void FUN_00203760(void);
-void FUN_00203850(void);
-void FUN_00203B70(void);
-void FUN_00204000(void);
-void FUN_00204480(void);
-void FUN_00204AF0(void);
-void FUN_00204BE0(void);
-void FUN_00204CC0(void);
 u32 FUN_002054C0(void);
 u16 FUN_00205500(void);
 u16 FUN_00205550(void);
 u16 FUN_002055A0(void);
-u32 FUN_00205650(s32 id);
-void FUN_002056A0(void);
-void FUN_00205700(void);
-void FUN_00205760(void);
-void FUN_002060B0(void);
-void FUN_002063F0(void);
-void FUN_002065A0(void);
 
-void func_00208570(void* descriptor);
-void FUN_00208860(u16 id);
-void FUN_0020FE30(void*, u32, void*);
-void FUN_00229300(void);
-void func_003c72d0(void);
-u32 FUN_0030c0c0(void);
-u32 FUN_0022D5550(void);
-void FUN_002C0A50(u32, u32);
 void datSetAiTactic(s16, s16);
-int printf(const char*, ...);
-void* func_0021f410(void);
-void func_00221b60(void);
-void func_0021f140(void);
-void func_0021f150(u32);
-void func_00208570(void*);
-void func_00208860(u16);
-void func_0023c0a0(void);
-void* func_0030c0c0(void);
 const char* func_00171110(s16, s16);
-u32 func_00249420(u16, u16, u16);
 
-void FUN_001FF410(void);
 void FUN_001ff890(void);
 void FUN_001FFC60(void);
 u32 bpRes0021bab0(void);
@@ -176,7 +100,6 @@ static KwlnTask* sBtlPanelTask; // 007ce2e4
 
 void* bpRootUpdateBattlePanelTask(KwlnTask*);
 void* bpRootUpdateBattlePanelDrawTask(KwlnTask*);
-void func_00208ad0(void*);
 void FUN_00201730(void*);
 void func_0023f480(void*);
 void FUN_00248490(void*);
@@ -834,7 +757,7 @@ void FUN_001FEAB0(void)
     BpRootWork* work;
 
     work = (BpRootWork*)sBtlPanelTask->workData;
-    values = (u16*)func_0030c0c0();
+    values = (u16*)FUN_0030c0c0();
     K_ASSERT(values != NULL, 0x371);
     func_00249420(values[0], values[1], values[2]);
     work->flags |= 0x1000;
@@ -903,7 +826,7 @@ void bpRoot001fec50(void)
 
 
 // FUN_001fecc0
-void bpRoot001fecc0(void)
+u32 bpRoot001fecc0(void)
 {
     baiMainIsActive();
 }
@@ -1047,17 +970,6 @@ void bpRoot001fef50(void)
 {
     bpd00252e90();
 }
-static u32 panelDataType(u16 id)
-{
-    DatCalcSkillCard* record;
-
-    record = func_00170e90((s16)id);
-    if (record == NULL)
-    {
-        return 0;
-    }
-    return record->itemType;
-}
 
 
 
@@ -1118,11 +1030,6 @@ static u32 panelDataType(u16 id)
 
 
 
-static void panelTargetEffect(u32 first, u32 second)
-{
-    FUN_003c7430(first);
-    FUN_003c74e0(second);
-}
 
 
 

@@ -190,6 +190,21 @@ KwlnTask* clndCreateTask(void);
 u8 clndGetCurrentMoonPhase(void);
 u8 clndGetMoonPhase(u32 daysSinceApr5);
 
+/* One row of the scenario table event/AEGIS_seq.bin is loaded into (gCalendarScenarioTable, 0083ab30), read by the calendar task. */
+typedef struct CalendarScenarioEntry
+{
+    u16 procedure;
+    u8 argument;
+    u8 mode;
+    u8 month;
+    u8 day;
+    u8 time;
+    u8 reserved07;
+    s16 flagsOn[10];
+    s16 flagsOff[6];
+} CalendarScenarioEntry;
+extern CalendarScenarioEntry gCalendarScenarioTable[]; // 0083ab30
+
 u32 clndScrCmd_SET_DATE();
 void func_0017f8d0(void);
 u32 func_00182d90(s16 id, u8 rank, u8 effect, DatEquipment* out);

@@ -37,7 +37,21 @@ typedef struct BtlEnemyActorRecord
 } BtlEnemyActorRecord;
 typedef char BtlEnemyActorRecordSizeCheck[(sizeof(BtlEnemyActorRecord) == 0xe8) ? 1 : -1];
 
+// 0x128 bytes. Player record, indexed by held-weapon type (gp-relative table pointer gBtlPlayerActorRecords); scenario mode fills slot 7
+// (0x818 = 7 * 0x128) from party record 3 (func_0027df20).
+typedef struct BtlPlayerActorRecord
+{
+    BtlActorGeometry geometry; // 0x00
+    BtlActorGeometry geometry9; // 0x0a. Sphere for animation 9
+    u16 scale;                // 0x14
+    u16 unk_16;
+    BtlUnitAnimPair anim[3];  // 0x18
+    BtlUnitAnimInfo table[26]; // 0x24
+} BtlPlayerActorRecord;
+typedef char BtlPlayerActorRecordSizeCheck[(sizeof(BtlPlayerActorRecord) == 0x128) ? 1 : -1];
+
 extern const BtlEnemyActorRecord* gBtlEnemyActorRecordTable;
+extern BtlPlayerActorRecord* gBtlPlayerActorRecords; // 007ce408
 extern BtlPartyActorRecord* gBtlPartyActorRecords;
 
 #endif

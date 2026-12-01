@@ -25,6 +25,7 @@
 #include "Kosaka/k_assert.h"
 #include "Main/Battle/Data/datCalc.h"
 #include "Event/mt_evtMisc.h"
+#include "Event/mt_evtMessage.h"
 typedef int (*code)(...);
 typedef u32 undefined3;
 typedef u32 int3;
@@ -33,13 +34,8 @@ typedef u32 int3;
 extern const char* DAT_006a1320[];
 static RwRGBA sMovieBaseColor = {255, 255, 255, 255};
 extern u32 DAT_007ce618;
-extern u8 * PTR_s_;
  
-extern void FUN_00521408_b8b0(void *,int,int);
 /* W419 typed-return probe: FUN_0039e1b0 nd 736 -> 317, object 1332 -> 1336. */
-extern void FUN_0039b830_b8b0(int);
-extern void FUN_0039ea20_e820(u64,u32);
-extern void FUN_005225a8_eaa0(const char *,...);
 extern u32 FUN_003b91c0(u16 resId, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed);
 
 /* Retail callers keep the int result, so the u16 parameters of the callee below mask it (the definition returns u16). */
@@ -51,7 +47,6 @@ extern s32 FUN_003bc8f0(MtSceneCurve* curve);
 /* Old-style on purpose (the one unit that cannot take MT_Scene_GetRes(u16)): evtCustomEventReleaseRes matches only when the
  * `(u16)resourceId` cast is evaluated once and shared by the lookup and by FUN_003b7090; a u16 parameter narrows at each call (nd 4). */
 extern u32 FUN_003b5d10();
-extern void FUN_003b7090_eb90(u32);
 // Helpers of the custom-event task updates. Declared unprototyped where the value is
 // only compared with 0/1, so the call keeps the shape retail has.
 int func_0017d920();
@@ -62,12 +57,10 @@ u32 FUN_003bda60(u32 fieldNo, u32 areaNo, u32 resourceNo, u32 unitNo);
 int FUN_00100d80();
 int FUN_001016b0();
 int FUN_001021c0();
-int FUN_0016e920();
 int FUN_00172660();
 s16 FUN_0016dd40(void);
 u32 func_0016dce0(s16);
 int FUN_0016dbc0();
-int FUN_0016df30();
 int FUN_0030bbb0();
 u32 FUN_0017ae50(s32 id);
 void FUN_0017af20(u16 id);
@@ -77,7 +70,6 @@ void FUN_00361050(EvtEventWork* work, u32 value);
 s32 FUN_00395200(s32 max);
 u8* FUN_003c3fe0(s32 socialLink);
 const u8* Comu_GetGiftThresholds(void);
-s32 FUN_00172a50(s16 comuId);
 void FUN_0017b070(u16 itemId);
 int func_003bb010(int resTypeId, int value);
 int func_0039ec70();
@@ -110,7 +102,6 @@ s32 FUN_003beca0(s32* links);
 void FUN_003beb70(s32 socialLink);
 void FUN_0039ef70(EvtMessageWindow* window, u32 channel, s32 id);
 void FUN_0039efd0(EvtMessageWindow* window, s32 channel, s32 id);
-void FUN_0039f050(EvtMessageWindow* window, u32 channel, s32 socialLink);
 void FUN_0039f0c0(EvtMessageWindow* window, u32 channel, u8 id);
 u8* FUN_003c3f80(s32 socialLink);
 u8* FUN_003c3f40(u8 index);
@@ -131,7 +122,6 @@ u32 evtCustomEventUpdateHolyHogoTask(KwlnTask* task);
 void evtCustomEventDestroyHolyHogoTask(KwlnTask* task);
 u32 FUN_0039a8a0(KwlnTask* task);
 void FUN_0039b830(KwlnTask* task);
-void evtCustomEventCreateHanDenwaTask(KwlnTask* parent, u16 resourceId);
 void evtCustomEventDestroyUwakiHakkakuTask(KwlnTask* task);
 void evtCustomEventDestroyMorauPresentTask(KwlnTask* task);
 void evtCustomEventDestroyAgeruPresentTask(KwlnTask* task);
@@ -147,13 +137,8 @@ void evtCustomEventDestroyHavePeruTask(KwlnTask* task);
 u32 evtCustomEventUpdateLvupMesHavePeruTask(KwlnTask* task);
 void evtCustomEventDestroyLvupMesHavePeruTask(KwlnTask* task);
 void evtCustomEventDestroyPerukoeTask(KwlnTask* task);
-void FUN_0039e700(MtEvtCustomWork *work);
-void FUN_0039e7c0(void);
 void FUN_0039e820(Model* mdl);
-u32 FUN_0039e880(MtEvtCustomWork* work, Model* mdl, s32 slot, s32 index, u32 text);
 void FUN_0039ea20(Model* mdl, int wpnIdx);
-void FUN_0039eaa0(MtEvtCustomWork *work);
-u32 FUN_0039ec10(MtEvtCustomWork* work, int index, u32* value, u32* id);
 
 
 /* Region call-cast macros */
@@ -1235,7 +1220,7 @@ u32 FUN_0039a8a0(KwlnTask* task)
     s8 level;
 
     FUN_0039ef30(window, 0, FUN_003c3f80(work->socialLink));
-    arcana = FUN_0016df30((s16)work->socialLink);
+    arcana = func_0016df30((s16)work->socialLink);
     FUN_0039ef30(window, 1, (const void*)FUN_0030bbb0((u8)arcana));
     level = datGetSocialLinkLevel((s16)work->socialLink);
     FUN_0039eef0(window, 2, level);
@@ -1253,7 +1238,7 @@ u32 FUN_0039a8a0(KwlnTask* task)
   case 17: {
     s8 arcana;
 
-    arcana = FUN_0016df30((s16)work->socialLink);
+    arcana = func_0016df30((s16)work->socialLink);
     FUN_0039ef30(window, 0, (const void*)FUN_0030bbb0((u8)arcana));
     FUN_0039f210(window, 6, 7, -1);
     work->phase = 0x12;
@@ -1350,7 +1335,7 @@ u32 FUN_0039a8a0(KwlnTask* task)
 
     link = work->activeLink;
     FUN_0039ef30(window, 0, FUN_003c3f80(link));
-    arcana = FUN_0016df30((s16)link);
+    arcana = func_0016df30((s16)link);
     FUN_0039ef30(window, 1, (const void*)FUN_0030bbb0((u8)arcana));
     level = datGetSocialLinkLevel(link);
     FUN_0039eef0(window, 2, level);
@@ -1457,14 +1442,14 @@ void FUN_0039b830(KwlnTask* task)
     RwFree(work);
 }
 // FUN_0039B8B0
-void evtCustomEventCreateHanDenwaTask(KwlnTask* parent, u16 resourceId)
+KwlnTask* evtCustomEventCreateHanDenwaTask(KwlnTask* parent, u16 resourceId)
 {
     EvtCustomWorkB830* work;
 
     work = RwMalloc(sizeof(EvtCustomWorkB830), 0x40000);
     memset(work, 0, sizeof(EvtCustomWorkB830));
     work->resourceId = resourceId;
-    kwlnTaskCreate(parent, "HanDenwa", 0x10, (KwlnTaskUpdateFunc)FUN_0039a8a0, FUN_0039b830, work);
+    return kwlnTaskCreate(parent, "HanDenwa", 0x10, (KwlnTaskUpdateFunc)FUN_0039a8a0, FUN_0039b830, work);
 }
 /* The two-timing event: walks the social links the hero can be caught with (from the global pick table or three fixed ones), shows each link's character walking in along the event path, plays the reaction lines and the follow-up message task, then walks them out again.
  * measured: opt_loop_invariants on puts the work pointer first in the `links[i]` address adds (2 edits without); the first copy loop and the later call loop use two index locals (one shared local sits in a saved register, retail copies in `$a3`); the message line is a named `line` (`level + roll + prod` as one expression swaps the `addu` operands); `command->payload` is read as an s16 view (`lh`), the work's `resourceId` is a u16 (`lhu` at the calls). */
@@ -2364,7 +2349,7 @@ u32 evtCustomEventUpdateHavePeruTask(KwlnTask* task)
     }
     break;
   case 2:
-    arcana = FUN_0016df30((s16)work->characterId);
+    arcana = func_0016df30((s16)work->characterId);
     data = FUN_0030bbb0((u8)arcana);
     FUN_0039ef30(window, 0, (const void*)data);
     personaName = datPersonaGetRow((u16)work->row);
@@ -2416,7 +2401,7 @@ u32 evtCustomEventUpdateLvupMesHavePeruTask(KwlnTask* task)
   switch (work->phase) {
   case 0:
     if ((config[1] & 8) == 0) {
-      FUN_0016e920(6);
+      datSetActiveSocialLink(6);
       func_0016dfb0(6);
       FUN_001723a0(6,2,1);
     }
@@ -2733,9 +2718,9 @@ u32 FUN_0039e6f0(void)
 #pragma push
 #pragma opt_propagation off
 // FUN_0039E700
-void FUN_0039e700(MtEvtCustomWork *work)
+void FUN_0039e700(EvtEventWork *work)
 {
-  MtEvtCustomData *customData;
+  EvtSceneSource *customData;
   int entryCount;
   int recordIndex;
   int resourceData;
@@ -2761,7 +2746,7 @@ void FUN_0039e700(MtEvtCustomWork *work)
     if (entryCount >= 10) {
       break;
     }
-    resourceData = customData->unk_10 + record->unk_10;
+    resourceData = customData->fileBase + record->unk_10;
     value = record->unk_14;
     listId = entryCount + 30000;
     idSlot = &work->list1.ids[entryCount];
@@ -2795,9 +2780,8 @@ void FUN_0039e820(Model* mdl)
         FUN_0039ea20(mdl, i);
     }
 }
-static inline int mtEvtAddOffsetFirst(int offset, int base) { return offset + base; }
 // FUN_0039E880
-u32 FUN_0039e880(MtEvtCustomWork* work, Model* mdl, s32 slot, s32 index, u32 text)
+u32 FUN_0039e880(EvtEventWork* work, Model* mdl, s32 slot, s32 index, u32 text)
 {
   s32 started;
   RwMatrix matrix;
@@ -2848,10 +2832,10 @@ void FUN_0039ea20(Model* mdl, int wpnIdx)
 #pragma push
 #pragma opt_propagation off
 // FUN_0039EAA0
-void FUN_0039eaa0(MtEvtCustomWork *work)
+void FUN_0039eaa0(EvtEventWork *work)
 {
   MtEvtCustomList5 *output;
-  MtEvtCustomData *customData;
+  EvtSceneSource *customData;
   int entryCount;
   int recordIndex;
   int resourceData;
@@ -2878,7 +2862,7 @@ void FUN_0039eaa0(MtEvtCustomWork *work)
     if (entryCount >= 5) {
       break;
     }
-    resourceData = customData->unk_10 + record->unk_10;
+    resourceData = customData->fileBase + record->unk_10;
     value = record->unk_14;
     listId = entryCount + 31000;
     idSlot = &output->ids[entryCount];
@@ -2911,7 +2895,7 @@ void evtCustomEventReleaseRes(void)
     return;
 }
 // FUN_0039EC10
-u32 FUN_0039ec10(MtEvtCustomWork* work, int index, u32* value, u32* id)
+u32 FUN_0039ec10(EvtEventWork* work, int index, u32* value, u32* id)
 {
     if (index >= 5 || index < 0) {
         return 0;

@@ -33,4 +33,9 @@ void FUN_0038a0c0(EvtEventWork* work, s32 mode);
 void FUN_0038a6c0(EvtEventWork* work);
 void FUN_0038a730(EvtEventWork* work);
 
+typedef struct EvtLightBurst EvtLightBurst;
+EvtLightBurst* FUN_0038ab00(s32 mode, u16 resId);
+
+void FUN_0038d6b0(s32 index, s32 value);
+
 #endif

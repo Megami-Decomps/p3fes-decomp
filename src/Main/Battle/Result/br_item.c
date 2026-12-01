@@ -12,15 +12,9 @@
 #include "Main/Social/sfl_res.h"
 #include "Kernel/Kwln/kwln.h"
 #include "Main/Battle/Panel/bp_tex.h"
+#include "libc.h"
 u32 brItem0025f4a0(void);
 void brItem0025f510(KwlnTask* task);
-void sflPselDrawFrame();
-extern u16 DAT_007e0952_a[8];
-extern void nmMesWindowCloseCurrent(s32 mode);
-extern u32 func_003c78d0(void);
-extern void func_003c7990(s32 mode);
-extern void sprintf(char* destination, const char* format, ...);
-extern s32 func_00524388(const char* text);
 typedef void (*SflPselStateCallback)(u32 state, u32 value);
 typedef void (*SflPselDrawCallback)(void* quad, u32 layer, u32 group, u32 pass, u32 blend);
 
@@ -534,7 +528,7 @@ KwlnTask* brItemCreateStockOverBgTask(KwlnTask* parent, void* battle_data)
     work = RwMalloc(sizeof(*work), rwMEMHINTDUR_GLOBAL);
     task = kwlnTaskInitEx("stock over bg", 0x18b5, 1, 2,
                           (KwlnTaskUpdateFunc)brItem0025f4a0,
-                          (KwlnTaskDestroyFunc)brItem0025f510, work);
+                          brItem0025f510, work);
     kwlnTaskAddChild(parent, task);
     work->flags = 0;
 

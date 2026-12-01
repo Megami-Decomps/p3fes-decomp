@@ -14,9 +14,6 @@
 
 /* Recovered battle-misc support prelude */
 typedef int (*code)(...);
-void bpTutaUpdate(void);
-void bpTutaStart(void);
-u32 bpTutaIsActive(void);
 void bpTutaClose(void);
 void func_003c7990(s32 mode);
 u32 nmMesWindowCloseCurrent(s32 close);
@@ -24,11 +21,8 @@ u32 nmMesWindowCloseCurrent(s32 close);
 
 /* Recovered battle-misc support prelude */
 typedef int (*code)(...);
-void FUN_00251f40(s32 mode);
-void func_00252340(void);
 
 
-void func_00252340(void);
 
 
 /* Recovered battle-misc harvest: 0x00251A80-0x00251ED0 */

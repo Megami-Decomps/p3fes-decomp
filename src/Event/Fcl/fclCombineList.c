@@ -1,4 +1,5 @@
 #include "Kernel/Kwln/kwln.h"
+#include "libc.h"
 
 
 
@@ -45,8 +46,6 @@ NmNode *FUN_003c4820(NmList *list, NmNode *node);
 
 
 
-void* memcpy(void* dest, const void* src, u32 size);
-void* memset(void* dst, u8 value, u32 size);
 s32 sprintf(char*, const char*, ...);
 void K_Assert(const char* file, s32 line);
 
@@ -169,7 +168,6 @@ void FUN_003c74e0(s32);
 s32 FUN_003d02e0(void);
 
 
-s32 FUN_003d7180();
 
 
 /* ABI reorder retained: 003dc2d0 nd574->534, 003dd260 nd911->901, 003dca10 MATCH. */
@@ -1854,7 +1852,7 @@ FclNodeListContext* fclCombineList003decd0(NmContext *owner)
     FclNodeListContext* proxy;
 
     K_ASSERT(owner != 0, 0xa3e);
-    created = (FclCreatedTask*)FUN_003c44d0(0x14, 0, 0, (NmCallback)FUN_003df4a0);
+    created = (FclCreatedTask*)FUN_003c44d0(0x14, 0, 0, FUN_003df4a0);
     proxy = created->proxy;
     proxy->list = (FclNodeList *)created;
     proxy->owner = owner;
@@ -2285,7 +2283,7 @@ FclResultStream* FUN_003dfeb0(void* work)
     FclCreatedTask* task;
     FclResultStream* stream;
 
-    task = (FclCreatedTask*)FUN_003c44d0(8, 0, 0, (NmCallback)FUN_003df4a0);
+    task = (FclCreatedTask*)FUN_003c44d0(8, 0, 0, FUN_003df4a0);
     stream = (FclResultStream*)task->proxy;
     stream->list = (FclNodeList*)task;
     stream->work = work;

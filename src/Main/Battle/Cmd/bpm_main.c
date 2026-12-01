@@ -11,18 +11,7 @@
 #include "Main/Battle/Cmd/bpm_main.h"
 #include "Main/Battle/Cmd/bpe_main.h"
 #include "itfMesRecords.h"
-u32* sBpc328;
-typedef void (*BpcRenderState)(s32 property, u32 value);
-typedef void (*BpcRenderQuad)(void* quad, s32 count, s32 group, s32 pass, s32 blend);
-extern BpcRenderState gBpcRenderState;
-extern BpcRenderQuad gBpcRenderQuad;
 extern void* func_0021c550(s32 index);
-extern void nmMesWindowCloseCurrent(s32 mode);
-extern void func_003c7990(s32 mode);
-extern void func_003c7c20(s32 mode, u32 value, s32 count);
-extern void func_003c94e0(void* resource);
-extern void func_003c9790(s32 mode);
-extern void* func_0030c0c0(void);
 void* FUN_00248f40(void*);
 void FUN_002491f0(void);
 void FUN_00248fc0(void*);
@@ -48,21 +37,6 @@ void FUN_002484a0(void)
 /* BPC command subtask state at DAT_007CE328 / GP -0x49C8. */
 
 
-static void bpc324RenderState(u32 state, u32 value)
-{
-    gBpcRenderState(state, value);
-}
-
-static void bpc324Draw(void* quad, s32 pass, s32 blend)
-{
-    gBpcRenderQuad(quad, 4, 0, pass, blend);
-}
-
-static u32 bpc324Flags(void)
-{
-    K_ASSERT(sBpc324 != NULL, 0x3d);
-    return sBpc324->flags;
-}
 
 
 // FUN_00248500

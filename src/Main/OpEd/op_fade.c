@@ -11,9 +11,6 @@
 typedef void (*OpFadeSetRenderState)(u32 state, u32 value);
 typedef void (*OpFadeRenderQuad)(void* quad, u32 layer, u32 group, u32 pass, u32 blend);
 
-extern f32 func_00269c80(f32 value);
-extern f32 func_00269ca0(f32 value);
-extern f32 func_0052ea18(f32 y, f32 x);
 extern f32 sqrtf(f32 value);
 
 
@@ -21,15 +18,6 @@ extern f32 sqrtf(f32 value);
 #include "Kernel/Kwln/kwlnTask.h"
 #include "Main/Battle/Data/datPersona.h"
 #include "Main/g_data.h"
-extern void func_0024b8a0(void);
-extern void func_0024a7f0(void);
-extern void func_0024abd0(void);
-extern void func_0024ab10(s16);
-extern void func_0024a870(void);
-extern void func_0024ac90(void);
-extern void func_0024adf0(void);
-extern u32 func_0024b9e0(void);
-extern u32 func_0024ac40(void);
 extern void func_002796b0(void);
 extern u32 func_00279700(void);
 extern u32 func_002797a0(void);
@@ -38,42 +26,9 @@ extern void func_00279890(u32 mode, u32 page);
 extern u32 func_00276cc0(void);
 extern void brLvpnlDisableDrawing(void);
 extern void brLvpnlEnableDrawing(void);
-extern void func_003c7990(s32);
-extern void nmMesWindowCloseCurrent(s32);
-extern void FUN_00176100(DatPersonaWork*, u8*);
-extern void FUN_00175ce0(DatPersonaWork*, u8*);
-extern u16 func_001fb560(s16);
-extern u32 FUN_00171110(s16, s32);
-extern void func_001828d0(s16, void*);
-extern void func_001fb4b0(u8*, s32, s32, u8, u8*, u8*);
-extern u8* FUN_00275050(s32);
-extern s32 func_00274f00(void);
-extern u32 func_002741f0(void);
-extern void printf(u32 format, ...);
-extern void sprintf(void*, ...);
-extern u8* FUN_003d5c90(void);
-extern u8 FUN_0016c470(s32);
-void brpSeq00273980(void);
-void brpSeq00273c00(void);
-void brpSeq00273c70(void);
-void func_00273800(void);
-void func_00273a10(void);
-void func_00273b30(void);
-void func_00273d50(void);
-void func_00273e90(void);
-void func_00274030(void);
-void func_00274100(void);
-u32 func_002741f0(void);
-void func_002743a0(void);
-void func_002743e0(void*, s32*);
-void func_00274590(void);
-void func_00274c00(void);
-u32 func_00274d40(void);
-u32 func_00274d90(void);
-u32 func_00274e10(void);
-s32 func_00274e90(void);
 #include "Main/OpEd/op_fade_mid.h"
 #include "Main/Battle/Result/br_res.h"
+#include "libc.h"
 typedef int (*code)(...);
 #define OP_MATCH_ASSERT(condition, line) \
     do {                                 \
@@ -81,17 +36,6 @@ typedef int (*code)(...);
             K_Assert(__FILE__, (line));  \
         }                                \
     } while (0)
-extern void func_0010a370(s32 channel, const char *message);
-extern u32 func_001fc230(void *persona);
-extern f32 sinf(f32 angle);
-extern void func_00272330(void *task);
-extern void func_003c7e20(s32 mode, s32 x, s32 y, u64 value, s32 a,
-                           s32 b, s32 c);
-extern u32 fclMisc003c9ab0(u32 resource);
-extern void fclMesWindowSetUserData(u32 resource, s32 value);
-extern void FUN_003c9d00(u32 resource, s32 value);
-extern void func_003c9d80(u32 resource, s32 value);
-extern void memcpy(void *destination, const void *source, u32 size);
 #define opTexW(resource, frame) \
     ((s32)sflPsel00260900((u32 *)(uintptr_t)(resource), (frame)))
 #define opTexH(resource, frame) \

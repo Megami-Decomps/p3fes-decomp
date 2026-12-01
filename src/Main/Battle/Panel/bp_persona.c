@@ -8,10 +8,8 @@
 #include "Kosaka/k_assert.h"
 #include "Main/Battle/Data/datPersona.h"
 #include "Main/Battle/Panel/bp_persona.h"
-extern void* opResGetTitleSprite(u32 id);
 #include "libm.h"
 typedef int (*code)(...);
-void opTitle00269500(void);
 typedef struct OpTitleSlot
 {
     u32 flag;           /* 0x000 */

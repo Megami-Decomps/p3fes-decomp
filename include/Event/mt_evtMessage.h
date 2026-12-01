@@ -115,4 +115,6 @@ void FUN_0039f7c0(EvtMessageWindow* window, u32 hiddenMask);
 void FUN_0039ee80(EvtMessageWindow* window);
 void evtMessageWindowResetTyped(EvtMessageWindow* window);
 
+void FUN_0039f050(EvtMessageWindow* window, u32 channel, s32 socialLink);
+
 #endif

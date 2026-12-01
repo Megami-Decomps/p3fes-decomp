@@ -37,6 +37,7 @@ extern s32 datCalcCountEquipmentWithEffect();
 #include "h_snd.h"
 #include "Main/Battle/Result/br_root.h"
 #include "Battle/btlCallsCommon.h"
+#include "Battle/btlMain.h"
 
 
 /* Result of the quaternion pair preparation FUN_004be310: the two endpoints, the angle between them
@@ -83,22 +84,12 @@ u32 FUN_002a0440(BtlMainFadeWork* work);
 u8 FUN_002a10e0(BtlMainLerpWork* work);
 u8 FUN_002a1400(BtlMainTintFadeWork* work);
 u32 FUN_002a1710(BtlUnitTintWork* work);
-BtlPacket* btlMainCreateUnitTintPacket(BtlAction* action,s16 selector,s32 duration);
 u32 FUN_002a1b70(void* param_1);
 void FUN_002a1e00(BtlCameraKeyFrame* out, BtlCameraKeyFrame* first, BtlCameraKeyFrame* second, f32 weight);
-u32 btlMainCurveAppendKeyframe(BtlCameraCurve* curve, RwV3d* position, RtQuat* rotation);
-void btlMainCurveSetPoses(BtlCameraCurve* curve, BtlCameraKeyFrame* first, BtlCameraKeyFrame* last, u16 mode);
-void btlMainCurveSetFourPoses(BtlCameraCurve* curve, BtlCameraKeyFrame* first, BtlCameraKeyFrame* second, BtlCameraKeyFrame* third, BtlCameraKeyFrame* fourth, u16 mode);
 void btlMainEvalBezierPosition(BtlCameraCurve* curve, f32* outPos, f32 t);
 void btlMainEvalLinearPosition(BtlCameraCurve* curve, RwV3d* outPos, f32 t);
 void btlMainEvalSlerpRotation(BtlCameraCurve* curve, RtQuat* rotation, f32 time);
-u32 btlCameraAdvanceKeyframes(BtlCameraCurve* curve, f32 deltaTime);
-void FUN_002a3110(BtlCamera* camera, float duration);
-void FUN_002a3160(BtlCamera* camera, float duration);
 extern f32 gSinPolyC13A;
-extern f32 sBtlCameraSinC9A;
-extern f32 gSinPolyC3A;
-extern f32 gBtlCurveKeyPeriod;
 extern f32 gSinPolyC13B;
 extern f32 gSinPolyC3B;
 extern RwRGBA gBtlCharTint;
@@ -153,7 +144,6 @@ extern RwRGBAReal gBtlUnitLightColorB;
 
 RwRGBAReal* func_001a09d0(void);
 void* func_001a0700(u16 resTypeId);
-void* SceneDraw_GetLightMatrixA(u16 resTypeId);
 void* func_001a08e0(u16 resTypeId);
 void func_0019f8f0(const RwRGBAReal* color);
 
@@ -164,10 +154,7 @@ DatUnit* FUN_0016cd60(s16 pcId);
 void* func_001f1ae0();
 void bpRoot001fec50();
 
-BtlPacket* FUN_002e2ec0();
-BtlPacket* btlSoundCreateWaitPacket();
 
-void FUN_00300560();
 
 void FUN_0029dfc0(void);
 void FUN_002ffd90();
@@ -180,41 +167,23 @@ void nmMesWindowOpenCurrent(void* param_1);
 void FUN_003c7430();
 void nmMesWindowSetCurrentFlag();
 void FUN_003c74e0();
-void FUN_0029ea60(u32 index, u32* colorA, u32* colorB);
-s32 FUN_0029ec00(s32 index);
-void FUN_0029ec80(u32 index, u32* colorA, u32* colorB);
-s32 FUN_0029ec50(s32 index);
 u32 FUN_002ffdf0();
 void FUN_0048d480(void* curve,s32 mode,f32 time,RwV3d* dst,void* aux);
 
 
-static void btlMainRegisterDependentPacket(BtlPacket* packet, u8 type, u64 parentUID)
-{
-    packet->unk_00 = 4;
-    packet->parentUID = parentUID;
-    btlPacketRegister(packet, type);
-}
 
 
 
 void btlSound002dced0(u16 param_1);
-void btlSound002dcf80(s32 param_1, u16 param_2);
 void btlBoss002f6e00();
 u32 btl002facc0();
 void datAddBattleCount(s32 amount);
-void brRoot001f1b60(void* param_1);
-u32 func_001f1b00(void* param_1);
-u32 func_001f1b40(void* param_1);
-void func_001f1b20(void* param_1);
 u32 func_001f1f40();
 u32 FUN_002dba60();
 void FUN_002dcf10();
-void func_002fb690();
 void FUN_0029e3c0(void);
 void func_002bfc50(s32 param_1);
 
-u32 bpRoot001fecc0();
-u32 func_002e42c0();
 u32 func_002e4290(BtlAction* action);
 void FUN_0029b040();
 void bpRoot001fdd20();
@@ -845,7 +814,7 @@ u32 btlMainUpdateStateAction(BtlStateWork* work)
                 {
                     if (unit2->datUnit != NULL)
                     {
-                        FUN_00300560(unit2->datUnit, 0xfff7ff7f);
+                        datCalcClearBadStatus(unit2->datUnit, 0xfff7ff7f);
                     }
                 }
                 gBtl->resultHandle = (void*)func_001f1ae0(&gBtl->result);
@@ -1772,13 +1741,13 @@ RwRGBAReal* FUN_0029ea50(void)
  * table reproduces it (0 edits; the banned flat byte cursor, not used): `offset = (index & 0xffff) * 0x1c; entry = gBtlCommandRecords + 8; entry += offset; value = *(u32*)entry;`
  * and the same with `+ 0xc` for the second colour (the sibling FUN_0029ec00 rests on the same measurement). */
 // FUN_0029EA60 NONMATCHING
-void FUN_0029ea60(u32 index, u32* colorA, u32* colorB)
+void FUN_0029ea60(u16 index, u32* colorA, u32* colorB)
 {
     BtlCommandRecord* record;
     u32 value;
     u8 rgba[4];
 
-    record = &gBtlCommandRecords[index & 0xffff];
+    record = &gBtlCommandRecords[index];
     value = record->fieldColorA;
     if ((value & 0xff000000) != 0)
     {
@@ -1809,15 +1778,15 @@ void FUN_0029ea60(u32 index, u32* colorA, u32* colorB)
 }
 
 // FUN_0029ec00 NONMATCHING
-s32 FUN_0029ec00(s32 index)
+u32 FUN_0029ec00(u16 index)
 {
     // Residual: nd 47, 4 edits of 19 instructions: retail forms the tint field's address (table + 4) in its own addiu before adding the scaled index and loads at displacement 0; the typed record[index].tint folds the 4 into the load's displacement (lw a0,4(v0)). Only a pointer into the byte table (the previous (uintptr_t)(table + 4) + offset spelling) reproduces it. Measured again with the sibling spelling (`entry = table + 4; entry += offset; value = *(u32*)entry`) and with `(s32)table + 4 + offset`: 6 edits, because retail computes the scaled index before it loads the global and these hoist the load; no typed form measures below 4.
     BtlCommandRecord* records;
     BtlCommandRecord* record;
-    s32 value;
+    u32 value;
 
     records = (BtlCommandRecord*)gBtlCommandRecords;
-    record = &records[index & 0xffff];
+    record = &records[index];
     value = record->tint;
     if ((value & 0xff000000) != 0)
     {
@@ -1831,11 +1800,11 @@ s32 FUN_0029ec00(s32 index)
 }
 
 // FUN_0029EC50
-s32 FUN_0029ec50(s32 index)
+u32 FUN_0029ec50(u16 index)
 {
     BtlCommandRecord* record;
     record = (BtlCommandRecord*)gBtlCommandRecords;
-    return record[index & 0xffff].unk_18;
+    return record[index].unk_18;
 }
 
 /* Residual (measured 10 edits, 103 vs 100 instructions): retail forms each colour address as `table + 0x10` in its own addiu, adds the scaled record index and loads at
@@ -1843,13 +1812,13 @@ s32 FUN_0029ec50(s32 index)
  * table reproduces it (0 edits; the banned flat byte cursor, not used): `offset = (index & 0xffff) * 0x1c; entry = gBtlCommandRecords + 0x10; entry += offset; value = *(u32*)entry;`
  * and the same with `+ 0x14` for the second colour (the sibling FUN_0029ec00 rests on the same measurement). */
 // FUN_0029EC80 NONMATCHING
-void FUN_0029ec80(u32 index, u32* colorA, u32* colorB)
+void FUN_0029ec80(u16 index, u32* colorA, u32* colorB)
 {
     BtlCommandRecord* record;
     u32 value;
     u8 rgba[4];
 
-    record = &gBtlCommandRecords[index & 0xffff];
+    record = &gBtlCommandRecords[index];
     value = record->charColorA;
     if ((value & 0xff000000) != 0)
     {
@@ -2810,7 +2779,7 @@ u32 FUN_002a1710(BtlUnitTintWork* work)
 #pragma pop
 
 // FUN_002A1B00
-BtlPacket* btlMainCreateUnitTintPacket(BtlAction* action, s16 selector, s32 duration)
+BtlPacket* btlMainCreateUnitTintPacket(BtlAction* action, u16 selector, s32 duration)
 {
     BtlUnitTintWork* work;
     BtlPacket* packet;

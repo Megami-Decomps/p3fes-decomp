@@ -44,6 +44,7 @@ typedef char FldDungeonTeleportSizeCheck[(sizeof(FldDungeonTeleport) == 0x118) ?
 
 extern FldDungeonTeleport gFldDungeonTeleport;
 extern FldObject gFldObjects[32];
+extern s32 gFldObjectCount; // 007ce288. How many of gFldObjects are live: incremented by func_001d1db0, decremented by func_001d22a0, zeroed by the field init
 extern FldObject* gFldScriptObject;
 
 #endif

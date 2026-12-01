@@ -16,6 +16,6 @@ u32 sflGround0023cd50(void);
 u32 sflGround0023d0e0(void);
 u32 sflGround0023d1f0(void);
 void func_0023d7a0(void* work);
-void func_00239170(u32* memory);
+void func_00239170(void* memory);
 
 #endif

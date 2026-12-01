@@ -168,4 +168,14 @@ void func_001f1c20(KwlnTask *task);
 void func_001f10b0(void);
 void func_001f10f0(void);
 
+u32 func_001f1b00(KwlnTask* task);
+
+void func_001f1b20(KwlnTask* task);
+
+u32 func_001f1b40(KwlnTask* task);
+
+void brRoot001f1b60(KwlnTask* task);
+
+KwlnTask* func_001f2080(const BrCardSetupParams* params);
+
 #endif

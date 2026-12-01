@@ -22,21 +22,11 @@
 
 /* Recovered battle-misc support prelude */
 typedef int (*code)(...);
-extern f64 btlUnitFabs(f64 value);
-void btlAction00299e30(BtlAction* action);
-extern f32 fGpffff8218;
 extern void func_0029ee20(BtlUnit* unit);
-extern u32 func_002bbfa0(u64 bad);
 
 
 
-extern void func_002ff890(DatUnit* unit, u32 param_2, u16 id);
 
-BtlPacket* btlUnitCreateResNullifiedAnimPacket(BtlUnit* unit, f32 param_2);
-BtlPacket* btlUnit00284900(BtlUnit* unit, s32 param_2);
-BtlPacket* btlUnitCreateEnmDodgeAnimPacket(BtlUnit* unit, s32 unused);
-void FUN_003b7090(u16 resTypeId);
-void btlUnitResourceClearFlag(void* param);
 
 typedef struct BtlUnitPacketBackstep
 {
@@ -48,19 +38,9 @@ typedef struct BtlUnitPacketBackstep
     f32 phase;             // 0x20
 } BtlUnitPacketBackstep;
 
-void btlPacketResetUnit(BtlUnit* unit);
-u32 func_002f8ea0(BtlUnit* unit, RwV3d* param_2);
-f32 func_0052ea18(f32 x, f32 z);
-f32 effMiscRandFloat(s32 param_1);
-void btlUnitGetHudAnchor(BtlUnit* unit, RwV3d* param_2);
-void func_00280da0(BtlUnit* unit);
-void func_002826d0(BtlUnit* unit);
-u32 func_00281f20(void* work);
 u32 func_00318620(Model* mdl, u16 slotIdx, s16 id);
 s16 btlUnit00282c30(BtlUnit* unit);
 u32 btlUnit00282c60(BtlUnit* unit);
-u32 btlUnit00282cd0(BtlUnit* unit);
-void btlUnit00283c00(BtlUnit* unit, s32 param_2);
 
 // 12 bytes
 typedef struct BtlUnitPacketResNullifiedAnim
@@ -70,9 +50,6 @@ typedef struct BtlUnitPacketResNullifiedAnim
     u32 counter;   // 0x08
 } BtlUnitPacketResNullifiedAnim;
 
-void btlUnitInitResNullifiedAnimPacket(void* work);
-u32 btlUnitUpdateResNullifiedAnimPacket(void* work);
-void btlUnitDestroyResNullifiedAnimPacket(void* work);
 
 // 24 bytes
 typedef struct BtlUnitPacket00284900
@@ -84,9 +61,6 @@ typedef struct BtlUnitPacket00284900
     f32 phase;     // 0x14
 } BtlUnitPacket00284900;
 
-void btlUnitInitArcMovePacket(void* work);
-u32 btlUnitUpdate00284900Packet(void* work);
-void btlUnitDestroyArcMovePacket(void* work);
 
 // 16 bytes
 typedef struct BtlUnitPacketEnmDodgeAnim
@@ -97,9 +71,6 @@ typedef struct BtlUnitPacketEnmDodgeAnim
     f32 step;      // 0x0c
 } BtlUnitPacketEnmDodgeAnim;
 
-void btlUnitInitEnmDodgeAnimPacket(void* work);
-u32 btlUnitUpdateEnmDodgeAnimPacket(void* work);
-void btlUnitDestroyEnmDodgeAnimPacket(void* work);
 
 // 4 bytes
 typedef struct BtlUnitPacket00284c90
@@ -107,9 +78,6 @@ typedef struct BtlUnitPacket00284c90
     BtlUnit* unit; // 0x00
 } BtlUnitPacket00284c90;
 
-void btlUnitInitStatusCountPacket(void* work);
-u32 btlUnitUpdate00284c90Packet(void* work);
-void btlUnitDestroyStatusCountPacket(void* work);
 
 // 8 bytes
 typedef struct BtlUnitPacket00284d80
@@ -119,9 +87,6 @@ typedef struct BtlUnitPacket00284d80
     u8 unkData[0x02];
 } BtlUnitPacket00284d80;
 
-void btlUnitInitModelAnimPacket(void* work);
-u32 btlUnitUpdate00284d80Packet(void* work);
-void btlUnitDestroyModelAnimPacket(void* work);
 
 // 16 bytes
 typedef struct BtlUnitPacket00284f50
@@ -132,9 +97,6 @@ typedef struct BtlUnitPacket00284f50
     u16 unk_c;     // 0x0c
 } BtlUnitPacket00284f50;
 
-void btlUnitInitAnimBlendPacket(void* work);
-u32 btlUnitUpdate00284f50Packet(void* work);
-void btlUnitDestroyAnimBlendPacket(void* work);
 
 // 16 bytes
 typedef struct BtlUnitPacketModel
@@ -147,9 +109,6 @@ typedef struct BtlUnitPacketModel
     HCdvd* cdvd;   // 0x0c
 } BtlUnitPacketModel;
 
-void btlUnitInitModelPacket(void* work);
-u32 btlUnitUpdateModelPacket(void* work);
-void btlUnitDestroyModelPacket(void* work);
 
 // 4 bytes
 typedef struct BtlUnitPacket002857f0
@@ -157,9 +116,6 @@ typedef struct BtlUnitPacket002857f0
     BtlUnit* unit; // 0x00
 } BtlUnitPacket002857f0;
 
-void btlUnitInitResReleasePacket(void* work);
-u32 btlUnitUpdate002857f0Packet(void* work);
-void btlUnitDestroyResReleasePacket(void* work);
 
 // 20 bytes
 typedef struct BtlUnitPacket00285d30
@@ -174,9 +130,6 @@ typedef struct BtlUnitPacket00285d30
     s16 counter;   // 0x12
 } BtlUnitPacket00285d30;
 
-void btlUnitInitColorFadePacket(void* work);
-u32 btlUnitUpdate00285d30Packet(void* work);
-void btlUnitDestroyColorFadePacket(void* work);
 
 // 4 bytes
 typedef struct BtlUnitPacketUnitPtr
@@ -184,24 +137,9 @@ typedef struct BtlUnitPacketUnitPtr
     BtlUnit* unit; // 0x00
 } BtlUnitPacketUnitPtr;
 
-void btlUnitInitShowPacket(void* work);
-u32 btlUnitUpdate00285e50Packet(void* work);
-void btlUnitDestroyShowPacket(void* work);
 
-void btlUnitInitHidePacket(void* work);
-u32 btlUnitUpdate00285f20Packet(void* work);
-void btlUnitDestroyHidePacket(void* work);
 
-void btlUnitInit002860b0Packet(void* work);
-u32 btlUnitUpdate00286240Packet(void* work);
-void btlUnitInit00286240Packet(void* work);
-void btlUnitDestroy00286240Packet(void* work);
-u32 btlUnitUpdate002860b0Packet(void* work);
-void btlUnitDestroy002860b0Packet(void* work);
 
-void btlUnit002862a0(void* work);
-u32 btlUnit002862c0(void* work);
-void btlUnit00286300(void* work);
 
 
 
@@ -1049,8 +987,6 @@ typedef struct BtlUnitPacket002843e0
 
 /* Data tables used by the retail animation and character helpers. */
 
-extern void func_002d4040(BtlUnit* unit);
-extern u32 func_0031ebe0(void* data);
 
 
 
@@ -1058,31 +994,6 @@ extern u32 func_0031ebe0(void* data);
 
 
 
-static s16 btlUnitAnimCategory(const BtlUnit* unit, s16 id)
-{
-    if (unit->genus == UNIT_GENUS_EC)
-    {
-        if (id == 4 || id == 5 || id == 6)
-        {
-            return 0;
-        }
-        return -1;
-    }
-
-    if (id == 4)
-    {
-        return 0;
-    }
-    if (id == 5)
-    {
-        return 1;
-    }
-    if (id == 6)
-    {
-        return 2;
-    }
-    return -1;
-}
 
 
 
@@ -1104,36 +1015,10 @@ typedef struct BtlUnitPacketResource
 
 
 /* W389 measured: opt_propagation off nd2216->2197, object 3760/3776 -> 3672/3776. */
-extern void func_002d3fe0(BtlUnit* unit);
 extern void mdl00319050(Model* mdl);
 extern void mdl00319070(Model* mdl);
 extern void mdl003191b0(Model* mdl);
-extern void* func_003b54c0(void* value);
-extern void func_00358460(const RwRGBA* color, u32 mode);
 
-static void btlUnitUnlinkAndFree(BtlUnit* unit)
-{
-    BtlUnitList* list;
-
-    list = &gBtl->unitLists[unit->genus];
-    if (unit->prev != NULL)
-    {
-        unit->prev->next = unit->next;
-    }
-    else
-    {
-        list->head = unit->next;
-    }
-    if (unit->next != NULL)
-    {
-        unit->next->prev = unit->prev;
-    }
-    else
-    {
-        list->tail = unit->prev;
-    }
-    RwFree(unit);
-}
 
 
 

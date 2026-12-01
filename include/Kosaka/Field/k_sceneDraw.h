@@ -40,5 +40,9 @@ void func_0019ff10(void);
 void func_001a3bf0(KwlnTask* task, u32 request);
 RwMatrix* func_001a0d80(void);
 void func_001a3be0(KwlnTask* task, u32 flags);
+extern u8 gFldFogBaseAlpha; // 007ce0f4
+extern u8 gFldFogBaseRed; // 007ce0e8
+extern u8 gFldFogBaseGreen; // 007ce0ec
+extern u8 gFldFogBaseBlue; // 007ce0f0
 
 #endif

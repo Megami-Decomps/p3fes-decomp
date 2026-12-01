@@ -81,7 +81,6 @@ typedef struct DungeonModelFadeWork
 typedef char DungeonModelFadeWorkSizeCheck[(sizeof(DungeonModelFadeWork) == 0x14) ? 1 : -1];
 extern void func_001c1e20(KwlnTask* transWallTask);
 extern void func_001d0270(void);
-extern void func_00171b50(u32 socialLink);
 typedef struct
 {
     u16 unk_00;
@@ -101,77 +100,27 @@ typedef struct
 } SocialLinkSequenceData;
 #include "Kosaka/Field/k_event.h"
 #include "rw/rprandom.h"
-extern u8 D_006833C0_y2[];
 extern const char sKDungeonSourceFile[];
 extern u32 func_001a02c0(void);
-extern u16 func_003b65d0(u16 resourceId, void* model);
-extern u32 gFieldLoadMajorId;          // 0086afa8. field the script asked to load
-extern u32 gFieldLoadMinorId;          // 0086afac
 u32 gDungeonSequenceFlag;       // 007ce26c
 static u32 sDungeonGenerationAttempts; // 007ce260
 static u32 sDungeonGenerationFailed;   // 007ce264
 static u32 sDungeonRoomCounter;         // 007ce25c
-extern KwlnTask* gDungeonTask;
 extern void K_Fldrc_RequestFldPac(s16 majorId, s16 minorId);
 extern void K_FldUnit_DestroyPcMdl(s32 unitId);
 extern void MT_Scene_Load(s32 majorId, s32 minorId);
 extern s32 K_FldFrame_CtlGetXGrid(KwlnTask* collisCtlTask);
 extern s32 K_FldFrame_CtlGetZGrid(KwlnTask* collisCtlTask);
-extern void Y_TimeLimit_Stop(void);
-extern void H_Snd_StopBgmFade(s16 fadeDuration);
-extern u8 func_00109f60(s16 channelIndex, s16 mappedChannelIndex);
-extern void clnd00187ea0(void* task);
-extern void func_0019fec0(const void* position);
-extern void FUN_003c8f70(void);
-extern void func_003c8f40(void);
-extern void func_004cb930(void* frame);
-extern u32 func_00398060(u32 resource);
-extern u32 func_00398140(u32 resource, s32* id, u32* minor, u32* param4, u32* param5);
-extern u32 func_001b7d60(void);
 extern u32 func_001c0440(void);
 extern u32 func_001c0740(void);
-extern u32 func_00398060(u32 resource);
-extern u32 func_00398140(u32 resource, s32* id, u32* minor, u32* param4, u32* param5);
-extern u32 FUN_00397ec0(s32 param1, s32 param2, s32 param3, s32 param4);
-extern u32 FUN_0035bc00(s32 type, u32 list, u32 list2, s32 index);
-extern u32 func_001e7200(s16 majorId);
-extern u32 func_001e7290(u32 request, s16 majorId);
-extern u32 func_001c7e70(s16 majorId, u16 minorId);
-extern u32 func_001c7f20(u32 request);
-extern u32 func_00187e20(void);
-extern u32 func_001ce960(void);
 extern void func_001d19d0(void);
 extern void func_001d70a0(void);
-extern void FUN_001d5f30(u32 cameraTask, u32 model);
-extern void FUN_001d6270(KwlnTask* task, s32 enabled, s32 value);
-extern u32 func_003982d0(u32 resource);
-extern void func_001aa1b0(void);
-extern void FUN_00187ea0(void);
 extern void func_001d2610(void);
-extern u32 K_Support_CreateSupporterProcTask(KwlnTask* task);
-extern u64 h_permixefcCreatePartyPanelDrawProcTask(KwlnTask* task);
-extern u32 h_permixefcCreateAreaPanelDrawProcTask(KwlnTask* task);
-extern u32 FUN_001c03b0(u32 task);
-extern u32 func_001d9fd0(u32 task);
-extern u32 func_0018c0a0(u32 object);
 extern void func_001d2a10(void);
-extern void func_00188650(void);
-extern void FUN_001086a0(s32 duration);
-extern u32 func_0036f480(void);
-extern u32 FUN_001e1230(KwlnTask* task, u32 camera, u32 model);
-extern u32 FUN_001cd5a0(KwlnTask* task);
-extern u32 FUN_001c0330(u8 blockId);
-extern u32 K_FldCamera_CreateFieldCameraControlerTask(KwlnTask* task);
-extern void func_001d8cb0(void);
 void func_001bb300(u16 patternId, u16 x, u16 y);
-void func_001bf220(RwV3d* dst, u32 x, u32 y);
 
 void* func_001c0880(KwlnTask* task);
 void func_001c0920(KwlnTask* task);
-static FieldDungeonCell* dungeonCell(s32 x, s32 y)
-{
-    return &K_Field_Get()->dungeonCells[y][x];
-}
 
 #pragma push
 #pragma opt_loop_invariants on

@@ -94,6 +94,7 @@ typedef struct DatCalcRecipeRow
     u16 first;  // 0x02
     u16 second; // 0x04
 } DatCalcRecipeRow;
+extern DatCalcRecipeRow* gDatFusionSpellRecipes; // 007ce3fc. Not const, measured: a const pointee costs func_002e3d50 16 edit words
 const DatCalcRecipeRow* FUN_0030c220(u16 skillId);
 u32 FUN_0030af00(DatUnit* attacker, DatUnit* target, u16 skillId, u16 flags, u16 mode);
 u32 FUN_0030b130(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outcome, u16 hitKind, u32 options);
@@ -131,10 +132,16 @@ u8 FUN_00308f80(DatUnit* unit);
 u32 FUN_0030bc50(DatUnit* unit);
 u16 FUN_0030bde0(DatUnit* unit, s32* outFlag);
 void FUN_00302380(DatUnit* unit, u32 mask, s8 delta);
-u8 FUN_00308a50(u16 skillId);
+s32 FUN_00308a50(u16 skillId);
 u16 FUN_00308930(DatUnit* unit);
 void FUN_00301540(DatUnit* unit, u32 buffIndex);
 u16 FUN_0030bc20(u16 itemId);
 u32 FUN_00301ca0(DatUnit* unit, u32 flags);
+
+u32 func_00300700(DatUnit* unit, s16 skillId);
+
+void* FUN_0030c0c0(void);
+
+u32 FUN_0030c2a0(DatUnit* unit);
 
 #endif

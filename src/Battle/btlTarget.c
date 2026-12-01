@@ -30,16 +30,12 @@
 #include "rw/std/stdlib.h"
 #include "Battle/btlBossElizabeth.h"
 
-void FUN_002dc550(BtlAction* action, u32 flags);
 extern u16 FUN_002bff60(BtlAction* action, BtlTarget* target,
                          u16 commandId, u32 flags);
 extern f32 FUN_004c6af0(f32*);
 extern f32 FUN_0052e9e8(f32);
 extern f32 FUN_0052ea18(f32, f32);
-extern void* FUN_0027EC10(s32, s32);
 typedef s32 (*BtlTargetEffectFn)(BtlAction*, s32, s32, s32);
-extern u32 FUN_0030fc40(u32 command, DatUnit* unit_a, DatUnit* unit_b,
-                        u32 param_4, u32 param_5);
 extern u8* DAT_007ce488;
 /* Private helper; every caller is in this file. */
 static s32 btlTargetCrossSign(const float *param_1, const float *param_2, const float *param_3);
@@ -95,8 +91,6 @@ typedef struct FormationUpdateResult {
   u16 value3;
   u32 value4;
 } FormationUpdateResult;
-extern BtlPacket* func_002db800(u32,u32);
-extern u32 func_0030bc20(u16 skill);
 /* Four 16-byte camera keyframe points edited by the script commands (0x00957140 .. 0x0095717f). */
 typedef struct BtlTargetCameraPoint
 {
@@ -104,18 +98,7 @@ typedef struct BtlTargetCameraPoint
     u32 pad0C;
 } BtlTargetCameraPoint;
 extern BtlTargetCameraPoint gBtlTargetCameraPoints[4];
-extern bool btlFormationGetCount(int param_1);
-extern u32 func_002b93e0_4arg(u32 param_1,u16 param_2,u32 param_3,u32 param_4);
-extern void func_002ba0f0(int param_1,int param_2,u8 *param_3,u8 (*param_4) [16]);
-extern void func_002ba3a0(int param_1);
-extern void func_002ba3a0_void(void);
-static u32 func_002bdfb0(int param_1);
-extern void func_002bfcb0(int param_1,void *param_2,u32 param_3,u32 param_4,int param_5);
-extern void func_002bfcb0_u64call(u64 param_1,u64 param_2,u32 param_3,u32 param_4,long param_5);
-extern u8 func_002bff60(u64 param_1,long param_2,u32 param_3,long param_4);
 typedef u32 (*FormationPredicate)(int unit,u32 selector);
-extern bool func_002c2ed0(int param_1,u16 param_2,int param_3);
-extern u32 func_002c6f50(u32 param_1,int param_2,u32 param_3,u32 param_4);
 typedef struct FormationLoadWork {
   BtlFormationState* state;
   u32 request;
@@ -341,7 +324,7 @@ u32 btlTargetScriptEnqueue(void)
   packet = func_002db890();
   packet->preUpdateDelay = value;
   btlPacketRegister(packet,1);
-  packet = func_002db800(0x20,selector);
+  packet = FUN_002db800(0x20,selector);
   packet->preUpdateDelay = value;
   btlPacketRegister(packet,1);
   return 1;
@@ -800,7 +783,7 @@ u32 btlTargetSpawnActionProc(void* data)
 BtlPacket* FUN_002d1d00(BtlAction* action, u16 mode,
                          const char* procedureName)
 {
-    BtlPacket* packet = FUN_0027EC10(0xd00, 0x10);
+    BtlPacket* packet = btlPacketCreate(0xd00, 0x10);
     BtlTargetScriptWork* work;
 
     packet->unk_47 &= 0xee;

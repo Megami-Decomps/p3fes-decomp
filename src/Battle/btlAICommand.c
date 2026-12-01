@@ -82,12 +82,6 @@ extern u8* DAT_007ce41c;
 
 
 /* Target forward declarations. */
-extern bool btlFormationGetCount(int param_1);
-extern u32 func_002b93e0_4arg(u32 param_1,u16 param_2,u32 param_3,u32 param_4);
-extern void func_002ba0f0(int param_1,int param_2,u8 *param_3,u8 (*param_4) [16]);
-u16 *btlEffectAllocEntry(int pool);
-u32 btlEffectFreeEntry(int pool, u16 *entry);
-void btlUnitResourceClearFlag(void** units);
 /* Work of the formation dispatch packet: the three arguments handed on to func_00352c50. */
 typedef struct BtlFormationDispatchWork {
     u32 arg0;
@@ -95,21 +89,13 @@ typedef struct BtlFormationDispatchWork {
     u32 arg2;
 } BtlFormationDispatchWork;
 
-static u32 func_002bdfb0(int param_1);
 extern void func_002bfcb0(BtlAction *action,BtlTargetSelection *selection,u32 sideFlags,u32 filterFlags,u32 statusMask);
-extern void func_002bfcb0_u64call(u64 param_1,u64 param_2,u32 param_3,u32 param_4,long param_5);
 extern u16 func_002bff60(BtlAction* action, BtlTargetSelection* selection, u16 skillId, s32 keepSides);
 // Typed alias for callers that consume the helper's full 16-bit result.
 extern bool btlCond_MYHP(BtlAction* action, s32 percent);
-bool btlCond_MYID(int action, int conditionValue);
-bool btlCond_FRLV_O(int action, u32 conditionValue);
-bool btlCond_ENLV_O(int action, u32 conditionValue);
-bool btlCond_ENCNT(int action, u32 conditionValue);
-extern bool btlCond_MYWEAK(BtlAction* action, s16 slot);
 extern s32 func_002c2ed0(BtlAction* action, s16 skillCategory, s32 flag);
 extern bool func_002c3400(BtlAction* action);
 extern s32 func_002c5fc0(u32 param_1, u32 param_2, short param_3, int param_4);
-extern u32 btlAICommandTryReleaseProc(BtlAiCommandWork *work);
 
 
 
@@ -162,8 +148,6 @@ typedef struct FormationLoadWork {
 /* W357 measured btlEffectDrawAll: opt_propagation off nd224/480B -> nd222/480B; window 480B. */
 #pragma opt_propagation off
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
-bool btlCond_TURN(int action, u32 conditionValue);
-bool btlCond_TURN_O(int action, u32 conditionValue);
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
@@ -762,7 +746,7 @@ u32 func_002c7250(void* object)
 }
 
 // FUN_002C7280
-u32 btlAICommandTryReleaseProc(BtlAiCommandWork *work)
+u32 btlAICommandTryReleaseProc(BtlTarget* work)
 {
     if (work->procedureActive == 0) {
         return 1;

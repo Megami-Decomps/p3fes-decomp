@@ -346,7 +346,7 @@ void* memmove(void* dst, const void* src, u32 size)
 }
 
 // FUN_00521408 NONMATCHING
-void* memset(void* dst, u8 value, u32 size)
+void* memset(void* dst, int value, u32 size)
 {
     u8* out = dst;
     while (size-- != 0) *out++ = value;

@@ -5,6 +5,7 @@
 
 #include "Main/datPairKey.h"
 #include "Kernel/Kwln/kwln.h"
+#include "libc.h"
 
 void H_Maestro_00111c50(KwlnTask* hmaestroTask);
 
@@ -187,13 +188,11 @@ float gFclShopZoomSettleFrom;
 FclShopPersonaSkill *gFclShopPersonaSkills;
 s32 gFclShopPersonaSkillCount;
 FclShopSlot *gFclShopSlots;
-extern u8 *pbGpffffabe8;
 FclShopItemKey *gFclShopItemKeys;
 FclShopSlotRow *psGpffffabf0;
 FclShopKeyRule *gFclShopKeyRules;
 u32 gFclShopItemKeyCount;
 u32 gFclShopKeyRuleCount;
-extern u32 uGpffffabec;
 u32 uGpffffabf4;
 /* FUSION_EXACT_PROTOS */
 extern float sinf(float);
@@ -2026,8 +2025,6 @@ static inline FclShopTier *fclShopGetTier(FclShopData *data, s32 socialLink)
 
 
 
-void FUN_003f7730_i(int,int,int,int,int);
-void FUN_003f5f50_i(int,int,int,int,int);
 
 
 
@@ -2043,7 +2040,6 @@ void FUN_003f5f50_i(int,int,int,int,int);
 
 
 
-void FUN_00521408(void *destination,s32 value,u32 size);
 
 
 extern HCdvd *DAT_007ce69c; /* Package request retained alongside the sprite pack. */
@@ -2053,10 +2049,6 @@ extern FclShopSpritePack *DAT_007ce6a0;
 
 
 
-float gPI;
-float gNegHalfPi;
-extern f32 sinf_fclShop(f32);
-extern f32 cosf_fclShop(f32);
 
 
 
@@ -7117,16 +7109,6 @@ u32 FUN_003fdf80(FclShopPartyList *handles)
     return 0;
 }
 
-static inline void fclShopListSetPanelCallbacks(FclShopListOwner *list, s32 mode)
-{
-    NmCallback update[2] = {(NmCallback)FUN_003fcad0, (NmCallback)FUN_003fd030};
-    NmCallback draw[2] = {(NmCallback)FUN_003fd010, (NmCallback)FUN_003fd320};
-    s32 size[4] = {26, 78, 26, 104};
-
-    FUN_003c5e20(list, update[mode]);
-    FUN_003c5ee0(list, draw[mode]);
-    FUN_003c6d40(list, size[mode * 2], size[mode * 2 + 1]);
-}
 
 static inline void fclShopListAddEquipRow(FclShopListOwner *list, s32 pcId, s32 i)
 {
@@ -9690,7 +9672,6 @@ void FUN_00404470(s16 slot, s32 unused)
 }
 
 
-static inline u32 fclShopAddTableOffset(u32 offset, u32 base) { return offset + base; }
 // Confirmed b210 floor: only +0xd0 differs in commutative addu operand order
 // (`addu $v0,$v1,$v0` versus `$v0,$v0,$v1`); all table loads and remaining words match.
 // Residual: retail keeps the byte offset slot*0x40 in a register and adds the table base at every use; typed slot indexing loads the base first.
@@ -12354,7 +12335,6 @@ u32 FUN_0040e610(int x, int y, float depth, u8 alpha, int entryIndex, int frameO
   return 0;
 }
 
-static inline f32 fclShopMulFirst(f32 left, f32 right) { return left * right; }
 
 #pragma push
 /* Removing this worsens FUN_0040e710 (nd14 -> nd76) - measured W161. */

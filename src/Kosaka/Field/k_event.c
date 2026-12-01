@@ -45,54 +45,10 @@
 #include "Yajima/y_stparts.h"
 #include "Graphics/Model/mdlEffect.h"
 #include "h_permixefc.h"
-extern f32 gPI2;
-extern u8* gUnitRadiusTable;
-extern u32 DAT_007ce288;
-extern u8* DAT_007ce294_y2;
-extern char s__field_script_reserve_xxx_006837af[];
-extern const char sEnemyPopSchedulerTaskName[];
-extern const char sEnemyMaterialAnimTaskName[];
-extern const char sFieldTableEnemyBinPath[];
-extern const char sFieldTableEnemyAegisBinPath[];
 extern u32 func_001a02c0(void);
-extern u32 func_001d7300(u32 major, u16 minor, u32 area);
-extern u16 func_001d77d0(u32 major, u16 minor, u16 area);
-extern u16* func_001d78c0(u32 major, u32 minor, u16 area);
-extern FldUnit* func_001cf940(u32 encounter, void* unit);
-extern u32 func_001cfdd0(u32 index);
-extern u16 func_003b65d0(u16 id, void* table);
-extern u64 func_00318b70(void* model);
-extern void func_00317730(void* model);
-extern void FUN_003182d0(void* model, u32 slot, u32 anim, u32 blend, u32 flags);
-extern void func_00319190(void* model);
-extern u32 func_0017d920(void);
-extern u32 func_0017da40(void);
-extern u32 FUN_0017e480(u32 a, u32 b, u32 c, u32 d);
-extern void FUN_003b7090(u16 resourceId);
-extern void func_00434f60();
-extern void func_00452010(RwV3d* value);
-extern void func_004cb420(u64 left, u64 right);
-extern f32 sinf(f32 value);
-extern void FUN_0019d400(const char* file, s32 line, s32 value);
-extern void func_0019c2f0(void* task, u32 value);
-extern KwlnTask* func_001a60d0(KwlnTask* parentTask, Model* mdl,
-                               u32 targetAlpha, s32 frames);
-extern void func_001ad8c0(f32 value, void* task);
-extern void func_001ad8c0_reordered(KwlnTask* task, f32 value);
-extern f32 func_001ad8b0(void* task);
-extern u32 func_001ad930(void* task);
 extern void* func_001a91b0(void* task, const RwV3d* pos);
-extern void func_001a92d0(void* task, void* handle, const RwV3d* pos);
 extern void func_001a9390(void* task, void* handle, u32 value);
-extern void func_001a9400(void* task, void* handle);
-extern void* K_Support_CreateFieldIconDrawTask(u32 parent, u32 mode, u32 id);
-extern void func_001dd5f0(void* task, void* model);
-extern void* K_FldFrame_CreateCollisMoverTask(u32 parent, void* resource);
-extern void* func_001828d0(s16 id, void* dst);
-extern u32 func_00319770(Model* model, u16 slot);
 extern KwlnTask* K_FldUnit_CreateBadstatCtlTask(KwlnTask* parent, FldUnit* unit);
-extern void func_001adc20(KwlnTask* collisCtlTask, const RwV3d* position);
-FldUnitMdl gFldUnitsPcMdl[FLDUNIT_PC_MAX]; // 00871ea0
 typedef struct FldUnitNode
 {
     Resrc base;
@@ -116,7 +72,6 @@ u32 K_FldEvent_IsPosWithinFov(const RwMatrix* viewerMat,
                                f32 fov);
 
 extern u32 func_001b0910(void);
-extern void* FUN_00316e00(u32 type, u32 id, u32 mode);
 
 extern void K_Abort(const char* message, const char* file, s32 line);
 extern void func_001c80c0(void);
@@ -1331,7 +1286,6 @@ extern s32 func_003c7850(void);
 extern void FUN_003c7b90(void);
 /* kept old-style: FUN_0042ba30 returns u8 (y_misc.h), but retail does not narrow the result here; the u8 prototype adds an andi at both calls
    and moves K_FldEvent_UpdateFldEventTask nd 7752 -> 7897 */
-extern s32 func_0042ba30(void);
 extern void func_004c43b0(void);
 extern void Y_TimeLimit_Stop(void);
 extern s32 btlFadeAllowsBattleTransition(void);
@@ -2527,7 +2481,7 @@ swing:
         }
         break;
     case 19:
-        if (K_Field_Get()->mapTask == NULL || func_0042ba30() != 0) {
+        if (K_Field_Get()->mapTask == NULL || FUN_0042ba30() != 0) {
             if (K_Field_Get()->bgmStreamTask != NULL) {
                 if (H_Snd_StreamTaskIsFinished(K_Field_Get()->bgmStreamTask) == 0) {
                     break;
@@ -2729,7 +2683,7 @@ swing:
         break;
     case 27:
         if (func_001ce960() != 0 && func_001d00b0() != 0 && func_001d1a90() != 0 && func_001d1ce0() != 0 &&
-            (K_Field_Get()->mapTask == NULL || func_0042ba30() != 0)) {
+            (K_Field_Get()->mapTask == NULL || FUN_0042ba30() != 0)) {
             work->heroRes = (ResrcModelChar*)MT_Scene_GetRes(0x400);
             func_001c2000(K_Field_Get()->unk_1c, gFldUnitsPc[0].resrc->collisCtlTask);
             func_00195710(K_Field_Get()->unk_1c, 0x20, 2);
@@ -2887,7 +2841,7 @@ void func_001cd7a0(void)
     gFldUnitsEcCount = 0;
     memset(&gFldDungeonTeleport, 0, sizeof(gFldDungeonTeleport));
     memset(gFldObjects, 0, 0x2700);
-    DAT_007ce288 = 0;
+    gFldObjectCount = 0;
     gFldScriptObject = NULL;
     memset(gFldDungeonRcRes, 0, 0x40);
     gDungeonTpMdl = 0;
@@ -2917,34 +2871,11 @@ void func_001cd7a0(void)
 
 
 
-static void FldUnit_InitPcUnit(FldUnit* unit, u16 charId, u8* modelNode)
-{
-    unit->genusBase = (DatUnitGenusBase*)datUnitCreatePc(charId);
-    unit->mdl = (Model*)func_001cd9a0(charId);
-    unit->charId = charId;
-    unit->unk_44 = 0;
-    unit->unk_184 = datPersonaGetLevelByPcId(charId) & 0xff;
-    unit->unk_168 = modelNode;
-    if (charId == 1)
-    {
-        unit->unk_188 = datGetLevel(1) & 0xff;
-        unit->unk_174 = (KwlnTask*)K_Support_CreateFieldIconDrawTask(0, 0, 0x106f);
-    }
-    else
-    {
-        unit->scrCdvd = (HCdvd*)H_Cdvd_Request(
-            s__field_script_reserve_xxx_006837af + charId * 0x20 + 1, 0);
-    }
-}
 
 // Measured opt_common_subs off: nd506 -> 418, object 812/816; retained (under window).
 #pragma opt_common_subs reset
 
 
-static inline RwV3d* FldUnit_NodePos(u8* node)
-{
-    return &((FldUnitNode*)node)->pos;
-}
 
 
 /* Removing this worsens func_001d0880 (nd485 -> nd512) - measured W161. */

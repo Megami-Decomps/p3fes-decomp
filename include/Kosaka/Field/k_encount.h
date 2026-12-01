@@ -2,6 +2,7 @@
 #define K_ENCOUNT_H
 
 #include "Utils.h"
+#include "rw/rwplcore.h"
 
 typedef struct FldUnit FldUnit;
 typedef struct KwlnTask KwlnTask;
@@ -123,5 +124,7 @@ u32 K_Encount_001d76e0(u16 mapId, u16 flag, u16 areaId);
 u8 K_Encount_001d77d0(u32 mapId, u16 flag, u32 areaId);
 u32 K_Encount_001d7300(u32 mapId, u16 flag, u32 areaId);
 EncounterGroupEntry* K_Encount_001d78c0(u32 mapId, u16 flag, u32 areaId);
+extern RwV3d sEncountAxis; // 00683b38
+extern RwV3d sEncountForward; // 00683b48
 
 #endif

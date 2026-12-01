@@ -4,20 +4,15 @@
 #include "Kosaka/k_assert.h"
 #include "Main/Social/sfl_script.h"
 #include "Main/Social/sfl_card.h"
+#include "libc.h"
+#include "Main/Battle/Panel/bp_tex.h"
 
-s32 bpTexHasPendingNode();
 #ifndef SQRT
 #define SQRT(x) sqrtf(x)
 #endif
 float sqrtf(float x);
 typedef int (*code)(...);
-void FUN_0025aad0(void);
-extern f32 FUN_0052e878(f32 angle);
 typedef struct { f32 a; f32 b; f32 c; } SflVec3;
-extern u32 FUN_0020e510(s32 index);
-extern void FUN_00250f80(f32* output, const void* input);
-extern u32* FUN_00256110(u32 id);
-extern void FUN_002561e0(f32 amount, void* node);
 
 
 
@@ -30,14 +25,6 @@ typedef int (*code)(...);
 void sflScriptClearWork(void);
 void sflScriptDispatchCommands(void);
 void sflScriptAppendCommand(int opcode, const void* parameters);
-u32 sflScriptHandleEndCommand(void);
-u32 sflScriptHandleSwapCommand(s16* params);
-u32 sflScriptHandleStartActionsCommand(void);
-u32 sflScriptHandleSetCardValueCommand(u16 *mode);
-u32 sflScriptHandleShuffleCommand(void);
-u32 sflScriptHandleCloseCommand(s16* params);
-u32 sflScriptHandleOpenCommand(s16* params);
-u32 sflScriptHandleWaitCommand(s16* params);
 typedef struct SflScriptCommand
 {
     code handler;  // 0x00
@@ -53,10 +40,7 @@ typedef struct SflScriptPacket
 } SflScriptPacket;
 
 extern u32 sSflScriptShuffleStarted;
-void memcpy(void* destination, const void* source, u32 size);
 
-void printf(const char* message, ...);
-void bpTexRemoveNodeAt(s16 param_1);
 
 
 

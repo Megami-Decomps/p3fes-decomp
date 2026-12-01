@@ -135,7 +135,6 @@ void func_0024fd80(void* pose);
 void brRewardAdvanceState(void);
 u32 func_0021a120(void);
 u32 sflCard00259380(void);
-void pscPanelSetColor(void* panel, const void* color);
 void func_0020ac90(void* panel);
 void brRewardAnimateCurrentEntry(void);
 void sflResult001f98d0(void);

@@ -26,27 +26,13 @@
 #include "Main/Battle/Data/datPersona.h"
 #include "Script/scrScriptProcess.h"
 #include "rw/rprandom.h"
-extern f32 acosf(f32 value);
-extern RwV3d sEncountAxis;
-extern RwV3d sEncountForward;
-extern void* func_001a91b0(KwlnTask* task, const RwV3d* position);
-extern void func_001a9390(KwlnTask* task, void* handle, u32 value);
-extern void func_001a9400(KwlnTask* task, void* handle);
 #include "Kosaka/Field/k_fldFilter.h"
 #include "rw/rwcore.h"
-#define FLDFILTER_QUAD_XPIXELS 80
-#define FLDFILTER_QUAD_YPIXELS 64
-#define FLDFILTER_GRID_WIDTH  (SCREEN_WIDTH / FLDFILTER_QUAD_XPIXELS)  // 8
-#define FLDFILTER_GRID_HEIGHT (SCREEN_HEIGHT / FLDFILTER_QUAD_YPIXELS) // 7
-typedef struct
-{
-    RwIm2DVertex vert[4]; // 0x00
-} FilterQuad;
-extern FilterQuad sFilterGrid[FLDFILTER_GRID_HEIGHT][FLDFILTER_GRID_WIDTH];
+#include "Yajima/y_misc_internal.h"
+#include "Kosaka/k_copy.h"
 extern void func_004cb420(RwFrame* parent, RwFrame* child);
 extern void func_004cb590(RwFrame* frame);
 extern RwFrame* func_004caf10(void);
-extern RwFrame* FUN_004caf80(RwFrame* frame);
 extern void func_004cb930(RwFrame* frame);
 typedef struct FldFilterCameraWork
 {
@@ -87,13 +73,10 @@ typedef struct FldCameraResource
 extern void FUN_0048d270(void* curve, s32 index, RwV3d* dst);
 extern void FUN_0048d480(f32 time, void* curve, s32 mode, RwV3d* dst, void* aux);
 extern void FUN_004cb7f0(RwFrame* frame, const RwMatrix* matrix, u32 flags);
-extern void func_004c2330(RwMatrix* dst, const RwMatrix* src);
 extern void thunk_FUN_004c2330(RwMatrix* dst, const RwMatrix* src);
 static const RwRGBA sFldCameraPointRed = { 255, 0, 0, 200 }; // 00683a8c
 static const RwRGBA sFldCameraPointBlue = { 0, 0, 255, 200 }; // 00683a90
 static const RwV3d sKFldCameraUpAxis = { 0.0f, 1.0f, 0.0f }; // 00683a98
-extern void* sSmapFloors;
-extern void func_00521250(void* destination, const void* source, s32 size);
 
 /* Creates the field camera controller task: its own frame goes between the main camera's frame and that frame's parent.
  * measured: K_FldCamera_CreateFieldCameraControlerTask edits 20 -> 0 with optimization_level 1 + opt_common_subs on (level 1 alone: 1 edit, the frame
@@ -125,8 +108,8 @@ KwlnTask* K_FldCamera_CreateFieldCameraControlerTask(KwlnTask* parentTask)
     task = kwlnTaskCreateWithAutoPriority(parentTask,
                                           10,
                                           "field camera controler",
-                                          (KwlnTaskUpdateFunc)K_FldFilter_UpdateFieldCameraControlerTask,
-                                          (KwlnTaskDestroyFunc)K_FldFilter_DestroyFieldCameraControlerTask,
+                                          K_FldFilter_UpdateFieldCameraControlerTask,
+                                          K_FldFilter_DestroyFieldCameraControlerTask,
                                           work);
     frame = &work->frame;
     *frame = func_004caf10();
@@ -761,7 +744,7 @@ void func_001d7260(void)
     fileSize = object->fileSize;
     opmap = sSmapFloors = RwCalloc(1, fileSize, rwMEMHINTDUR_GLOBAL);
     fileSize = object->fileSize;
-    func_00521250(opmap, object->fileMemory, fileSize);
+    K_Copy(opmap, object->fileMemory, fileSize);
     H_Cdvd_Destroy(object);
 }
 

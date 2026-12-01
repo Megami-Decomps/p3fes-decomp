@@ -18,10 +18,6 @@
 typedef void (*OpFadeSetRenderState)(u32 state, u32 value);
 typedef void (*OpFadeRenderQuad)(void* quad, u32 layer, u32 group, u32 pass, u32 blend);
 
-extern f32 func_00269c80(f32 value);
-extern f32 func_00269ca0(f32 value);
-extern f32 func_0052ea18(f32 y, f32 x);
-extern f32 sqrtf(f32 value);
 
 
 
@@ -83,17 +79,7 @@ typedef int (*code)(...);
             K_Assert(__FILE__, (line));  \
         }                                \
     } while (0)
-extern void func_0010a370(s32 channel, const char *message);
-extern u32 func_001fc230(void *persona);
-extern f32 sinf(f32 angle);
 extern void func_00272330(void *task);
-extern void func_003c7e20(s32 mode, s32 x, s32 y, u64 value, s32 a,
-                           s32 b, s32 c);
-extern u32 fclMisc003c9ab0(u32 resource);
-extern void fclMesWindowSetUserData(u32 resource, s32 value);
-extern void FUN_003c9d00(u32 resource, s32 value);
-extern void func_003c9d80(u32 resource, s32 value);
-extern void memcpy(void *destination, const void *source, u32 size);
 extern void printf(const void *message, ...);
 #define opTexW(resource, frame) \
     ((s32)sflPsel00260900((u32 *)(uintptr_t)(resource), (frame)))

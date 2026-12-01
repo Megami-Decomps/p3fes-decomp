@@ -19,6 +19,9 @@ The rule (docs/naming.md, "One name per address") is one name per function or da
     python tools/name_dupes.py --json F        # the full census (names, files, uses, canonical choice)
     python tools/name_dupes.py --plan          # the rename and delete plan, one line per extra name
     python tools/name_dupes.py --gate          # exit 1 when an address has more than one registered name
+    python tools/name_dupes.py --definitions   # report: a named global defined in two translation units (the gate fails on it)
+    python tools/name_dupes.py --owners        # report: a named extern object with no owner header (the gate fails on it)
+    python tools/name_dupes.py --externs       # report: an extern object declared twice in one translation unit (the gate fails on it)
     python tools/name_dupes.py --statics       # report: one retail object declared as a file-local `static` in two or more files (--gate fails on it too)
     python tools/name_dupes.py --prune-stale   # delete the allowlist lines whose unit no longer spells the legacy name
     python tools/name_dupes.py --apply ADDR... # rename the extras in src/ and include/, drop their lines
@@ -738,9 +741,33 @@ def gate(root=REPO, out=sys.stdout):
     if name_stale:
         print(f"name gate: {len(name_stale)} stale line(s) in {STATIC_TWINS} (the name is no longer a static in two units): "
               + ", ".join(name_stale[:10]), file=out)
-    if not dupes and not names and not problems and not twins and not twin_stale and not statics and not name_dupes_ and not name_stale:
+    externs = extern_twins(root)
+    if externs:
+        print(f"name gate: {len(externs)} extern object(s) declared more than once in one translation unit "
+              "(python tools/name_dupes.py --externs lists them; one retail object is one declaration: keep the header's, or the first)", file=out)
+        for unit, name, sites in externs[:10]:
+            print(f"  {unit}: {name} at " + ", ".join(f"{f}:{n}" for f, n in sites), file=out)
+        if len(externs) > 10:
+            print(f"  ... {len(externs) - 10} more", file=out)
+    owners, owner_stale = extern_owner_gate(root)
+    if owners:
+        print(f"name gate: {len(owners)} named extern object(s) with no owner header: declared in the .c files of two or more units, or in a .c "
+              f"while a header declares them (python tools/name_dupes.py --owners lists them; declare once in the owner's header, or list the name in "
+              f"{EXTERN_OWNER_ALLOWLIST} with the reason)", file=out)
+        for name, (kind, where) in list(owners.items())[:10]:
+            print(f"  {name} ({kind}): " + ", ".join(where), file=out)
+    if owner_stale:
+        print(f"name gate: {len(owner_stale)} stale line(s) in {EXTERN_OWNER_ALLOWLIST}: " + ", ".join(owner_stale[:10]), file=out)
+    defs = definition_twins(root)
+    if defs:
+        print(f"name gate: {len(defs)} global(s) defined in two or more translation units "
+              "(python tools/name_dupes.py --definitions lists them; define it once in the owner unit and declare it extern in the owner's header)", file=out)
+        for name, us in list(defs.items())[:10]:
+            print(f"  {name}: " + ", ".join(us), file=out)
+    bad = dupes or names or problems or twins or twin_stale or statics or name_dupes_ or name_stale or externs or owners or owner_stale or defs
+    if not bad:
         print("name gate: every registered address has one name", file=out)
-    return 1 if dupes or names or problems or twins or twin_stale or statics or name_dupes_ or name_stale else 0
+    return 1 if bad else 0
 
 
 # ---------------------------------------------------------------- command line
@@ -889,6 +916,200 @@ def print_static_dupes(found, out=sys.stdout):
     out.write("%d address(es) with a static in two or more files, or a static and a placeholder spelling of it in another file (%d shared, %d dead copies, %d static+extern)" % (len(found), sum(1 for f in found if f[1] == "shared"), sum(1 for f in found if f[1] == "dead"), sum(1 for f in found if f[1] == "static+extern")) + chr(10))
 
 
+# ---------------------------------------------------------------- one extern, one declaration per translation unit
+
+# One retail object is one declaration. The checks above catch it declared as two statics, or under two names; a translation unit
+# that declares the same extern twice (`extern u8 gFrFontCurrentSlot;` in frTagTable.c and again in the _frFont.c part it includes,
+# `extern f32 gHalfPi;` in a .c and in kwln.h) is the same object named twice in one place: the second line says nothing the first
+# did not, and when the two disagree (a `u8` there, a `u32` here) one of them is wrong and the compiler may not say so. A unit is
+# a `.c` and the `.c` parts it includes (PART_INCLUDE), plus the first-party headers they include. Function prototypes are not
+# looked at (tools/protos_lint.py and the unity rules do that).
+EXTERN_DECL = re.compile(r"(?m)^[ \t]*extern[ \t]+(?!\"C\")([^\n;(]*?)\b(\w+)((?:\[[^\]\n]*\])*)[ \t]*;")
+VENDOR_INCLUDE = ("rw/", "cri/", "cri_", "sce/", "libm.h")
+THIRD_PARTY_UNITS = ("src/rw/", "src/cri/", "src/sce/", "src/lib/", "src/libc_core.c", "src/crt0.c", "src/libcdvd.c",
+                     "src/_divdi3.c", "src/_moddi3.c")
+
+
+def _blank_comments(text):
+    text = re.sub(r"/[*].*?[*]/", lambda m: re.sub(r"[^\n]", " ", m.group(0)), text, flags=re.S)
+    return re.sub(r"//[^\n]*", lambda m: " " * len(m.group(0)), text)
+
+
+def translation_units(root=REPO):
+    """-> ({file: text}, {unit .c: [its files]}) for the first-party `.c` files of src/; a part belongs to the unit that includes it."""
+    root = Path(root)
+    texts = {}
+    for path in sorted((root / "src").rglob("*.c")):
+        rel = path.relative_to(root).as_posix()
+        if not rel.startswith(THIRD_PARTY_UNITS):
+            texts[rel] = path.read_bytes().decode("latin-1").replace("\r\n", "\n")
+    unit_of = {rel: rel for rel in texts}
+    for rel, text in texts.items():
+        for m in PART_INCLUDE.finditer(text):
+            tail = m.group(1).replace(chr(92), "/").split("../")[-1].lstrip("/")
+            part = next((other for other in texts if other == tail or other.endswith("/" + tail)), None)
+            if part and part != rel:
+                unit_of[part] = rel
+    units = defaultdict(list)
+    for rel in texts:
+        units[unit_of[rel]].append(rel)
+    return texts, dict(units)
+
+
+def _header_closure(root, texts, files):
+    """-> {header path: text} of the first-party headers the files include, transitively (`.c` parts excluded)."""
+    root = Path(root)
+    seen = {}
+    todo = [m.group(1) for f in files for m in re.finditer(r'(?m)^[ \t]*#[ \t]*include[ \t]+"([^"]+)"', texts[f])]
+    while todo:
+        name = todo.pop()
+        if name.endswith(".c") or name.startswith(VENDOR_INCLUDE):
+            continue
+        path = next((root / base / name for base in ("include", "src") if (root / base / name).is_file()), None)
+        if path is None or path in seen:
+            continue
+        seen[path] = path.read_bytes().decode("latin-1").replace("\r\n", "\n")
+        todo += [m.group(1) for m in re.finditer(r'(?m)^[ \t]*#[ \t]*include[ \t]+"([^"]+)"', seen[path])]
+    return seen
+
+
+def extern_twins(root=REPO):
+    """-> [(unit, name, [(file, line)])] for the extern data objects a translation unit declares two or more times."""
+    root = Path(root)
+    texts, units = translation_units(root)
+    found = []
+    for unit, files in sorted(units.items()):
+        where = defaultdict(list)
+        for f in files:
+            for m in EXTERN_DECL.finditer(_blank_comments(texts[f])):
+                where[m.group(2)].append((f, texts[f].count("\n", 0, m.start()) + 1))
+        for path, text in _header_closure(root, texts, files).items():
+            for m in EXTERN_DECL.finditer(_blank_comments(text)):
+                where[m.group(2)].append((path.relative_to(root).as_posix(), text.count("\n", 0, m.start()) + 1))
+        for name, sites in sorted(where.items()):
+            if len(sites) >= 2:
+                found.append((unit, name, sites))
+    return found
+
+
+def print_extern_twins(found, out=sys.stdout):
+    for unit, name, sites in found:
+        out.write(f"{unit}: extern `{name}` is declared {len(sites)} times: " + ", ".join(f"{f}:{n}" for f, n in sites) + "\n")
+    out.write(f"extern gate: {len(found)} extern object(s) declared more than once in one translation unit\n")
+
+
+# ---------------------------------------------------------------- one extern object, one owner header
+
+# A named object that two translation units each declare in their own .c (`extern f32 gSflPanelGlowPulse;` in btlUnit.c, btlVoice.c,
+# k_fldFrame.c and sfl_panel.c) has no owner: each unit decides its type, the types drift apart (a `u32` there, a `f32` here;
+# `u8[]` for a table another file types as a struct array; `f32[1]` for a scalar), and a rename or a retype must find every copy.
+# The retail object is one: declare it once, in the header of the module that owns it, and include that header. A .c that declares
+# an object a first-party header already declares says the same thing a second time, usually because it does not include the header.
+# Placeholder spellings (`DAT_007ce5d8`, `iGpffffb598`, a `pcRam...`) are not named objects yet and are the census's, not this
+# check's. A reviewed exception is one name per line in config/extern_owner_allowlist.txt (name | reason): an object that really has
+# two types in retail's code, or a unit whose local prototypes conflict with the header; the list may only shrink, and a line whose
+# name no longer has a finding fails the gate.
+EXTERN_OWNER_ALLOWLIST = "config/extern_owner_allowlist.txt"
+PLACEHOLDER_NAME = re.compile(r"[0-9a-fA-F]{8}|Gp(?:ffff|0000)[0-9a-fA-F]{4}|^gp0x|^LAB_|^FUN_|^func_|^pcRam|^puRam")
+
+
+def read_extern_owner_allowlist(root=REPO):
+    path = Path(root) / EXTERN_OWNER_ALLOWLIST
+    out = {}
+    if path.is_file():
+        for raw in path.read_text(encoding="latin-1").splitlines():
+            line = raw.strip()
+            if line and not line.startswith("#") and "|" in line:
+                name, _sep, reason = line.partition("|")
+                out[name.strip()] = reason.strip()
+    return out
+
+
+def extern_owner_findings(root=REPO):
+    """-> {name: ("cross", [units]) | ("header", [files])} for named extern objects declared in the .c files of two or more units, or
+    in a .c while a first-party header declares them (before the allowlist)."""
+    root = Path(root)
+    texts, units = translation_units(root)
+    unit_of = {f: u for u, files in units.items() for f in files}
+    in_header = defaultdict(list)
+    for path in sorted((root / "include").rglob("*.h")):
+        rel = path.relative_to(root).as_posix()
+        if rel.startswith(("include/rw/", "include/cri/", "include/sce/", "include/lib/")):
+            continue
+        for m in EXTERN_DECL.finditer(_blank_comments(path.read_bytes().decode("latin-1").replace("\r\n", "\n"))):
+            in_header[m.group(2)].append(rel)
+    in_c = defaultdict(set)
+    for f, text in texts.items():
+        for m in EXTERN_DECL.finditer(_blank_comments(text)):
+            if not PLACEHOLDER_NAME.search(m.group(2)):
+                in_c[m.group(2)].add((unit_of[f], f))
+    found = {}
+    for name, sites in sorted(in_c.items()):
+        if name in in_header:
+            found[name] = ("header", sorted(f for _u, f in sites))
+        elif len({u for u, _f in sites}) >= 2:
+            found[name] = ("cross", sorted({u for u, _f in sites}))
+    return found
+
+
+def extern_owner_gate(root=REPO):
+    """-> ({name: finding} not in the allowlist, [stale allowlist names])."""
+    found = extern_owner_findings(root)
+    allow = read_extern_owner_allowlist(root)
+    return {n: v for n, v in found.items() if n not in allow}, sorted(set(allow) - set(found))
+
+
+def print_extern_owner(found, stale, out=sys.stdout):
+    for name, (kind, where) in found.items():
+        why = "declared in the .c files of " if kind == "cross" else "declared in a .c while a header declares it: "
+        out.write(f"extern `{name}` {why}{', '.join(where)}\n")
+    for name in stale:
+        out.write(f"stale line in {EXTERN_OWNER_ALLOWLIST}: `{name}` has no finding any more\n")
+    out.write(f"extern-owner gate: {len(found)} object(s) without one owner header, {len(stale)} stale allowlist line(s)\n")
+
+
+# ---------------------------------------------------------------- one global, one definition
+
+# The same non-static data object defined in two translation units (`u32 gHeapCursor; // 007ce040` in h_malloc.c, h_fileSetup.c and
+# h_memcard.c; `HPad gPads[..]` in h_pad.c and h_dbprt.c; a tentative `float gPI;` in four fcl files beside kwln.c's `f32 gPI = ...`)
+# is one retail object with several C definitions: the link keeps one section per definition, a retype lands in one copy, and the
+# copies may disagree on the initial value. Define it in the unit that owns it; every other unit declares it extern through the owner's
+# header. Placeholder spellings (`LAB_...`, address-named) are not named objects yet. A unit and the .c parts it includes are one unit.
+GLOBAL_DEF = re.compile(
+    r"(?m)^(?!extern\b|static\b|typedef\b|#|return\b|else\b|case\b|goto\b)"
+    r"((?:(?:const|volatile|unsigned|signed|struct|enum|union)[ \t]+)*[A-Za-z_]\w*(?:[ \t]*\*+[ \t]*|[ \t]+)(?:const[ \t]+)?)"
+    r"(\w+)((?:\[[^\]\n]*\])*)[ \t]*(?:=[^\n;]*(?:;|\{|,)?|;)[ \t]*$")
+
+
+def definition_twins(root=REPO):
+    """-> {name: [units]} for the named non-static data objects defined in two or more translation units."""
+    root = Path(root)
+    texts, units = translation_units(root)
+    defined = defaultdict(set)
+    for unit, files in units.items():
+        for f in files:
+            depth = 0
+            keep = []
+            previous = ""
+            for line in _blank_comments(texts[f]).split("\n"):
+                # a K&R definition `void f(slot)` / `char slot;` declares a parameter, not a global
+                knr = previous.endswith(")") and not previous.startswith((" ", "\t")) and "(" in previous
+                keep.append("" if (depth or knr) else line)
+                depth += line.count("{") - line.count("}")
+                if line.strip():
+                    previous = line.rstrip()
+            for m in GLOBAL_DEF.finditer("\n".join(keep)):
+                if not PLACEHOLDER_NAME.search(m.group(2)):
+                    defined[m.group(2)].add(unit)
+    return {name: sorted(us) for name, us in sorted(defined.items()) if len(us) >= 2}
+
+
+def print_definition_twins(found, out=sys.stdout):
+    for name, us in found.items():
+        out.write(f"`{name}` is defined in {len(us)} translation units: {', '.join(us)}\n")
+    out.write(f"definition gate: {len(found)} global(s) defined in more than one translation unit\n")
+
+
 def print_report(report, show_all=False, out=sys.stdout):
     rows = report["addresses"]
     fam = Counter(family(r) for r in rows)
@@ -921,6 +1142,12 @@ def main(argv=None):
                     help="list address-spelled names in src/ and include/ that are not the registered name")
     ap.add_argument("--statics", action="store_true",
                     help="report retail objects that two or more files declare as their own `static` (an address in the comment); with --gate exit 1 on any")
+    ap.add_argument("--externs", action="store_true",
+                    help="report extern objects a translation unit (a .c, its parts and its headers) declares more than once; with --gate exit 1 on any")
+    ap.add_argument("--owners", action="store_true",
+                    help="report named extern objects declared in the .c files of two or more units, or in a .c while a header declares them; with --gate exit 1 on any")
+    ap.add_argument("--definitions", action="store_true",
+                    help="report named globals defined in two or more translation units; with --gate exit 1 on any")
     ap.add_argument("--apply", nargs="+", metavar="ADDR", help="rename and delete for these addresses (hex)")
     ap.add_argument("--twins", "--case-twins", dest="twins", action="store_true",
                     help="list address-spelled names that are two spellings of one name: hex letter case, FUN_ / func_, D_ / DAT_")
@@ -930,6 +1157,18 @@ def main(argv=None):
                     help="rename every twin to its canonical spelling (src/ and include/)")
     args = ap.parse_args(argv)
 
+    if args.definitions:
+        found = definition_twins()
+        print_definition_twins(found)
+        return 1 if (args.gate and found) else 0
+    if args.owners:
+        found, stale = extern_owner_gate()
+        print_extern_owner(found, stale)
+        return 1 if (args.gate and (found or stale)) else 0
+    if args.externs:
+        found = extern_twins()
+        print_extern_twins(found)
+        return 1 if (args.gate and found) else 0
     if args.statics:
         found = static_dupes()
         print_static_dupes(found)

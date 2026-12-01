@@ -79,12 +79,6 @@ typedef s32 (*BtlAiConditionTest)(BtlAction* action, u32 conditionValue);
 
 
 /* Target forward declarations. */
-extern bool btlFormationGetCount(int param_1);
-extern u32 func_002b93e0_4arg(u32 param_1,u16 param_2,u32 param_3,u32 param_4);
-extern void func_002ba0f0(int param_1,int param_2,u8 *param_3,u8 (*param_4) [16]);
-u16 *btlEffectAllocEntry(int pool);
-u32 btlEffectFreeEntry(int pool, u16 *entry);
-void btlUnitResourceClearFlag(void** units);
 /* Work of the formation dispatch packet: the three arguments handed on to func_00352c50. */
 typedef struct BtlFormationDispatchWork {
     u32 arg0;
@@ -92,19 +86,10 @@ typedef struct BtlFormationDispatchWork {
     u32 arg2;
 } BtlFormationDispatchWork;
 
-static u32 func_002bdfb0(int param_1);
 extern void func_002bfcb0(BtlAction *action,BtlTargetSelection *selection,u32 sideFlags,u32 filterFlags,u32 statusMask);
-extern void func_002bfcb0_u64call(u64 param_1,u64 param_2,u32 param_3,u32 param_4,long param_5);
 extern u16 func_002bff60(BtlAction* action, BtlTargetSelection* selection, u16 skillId, s32 keepSides);
 // Typed alias for callers that consume the helper's full 16-bit result.
 bool btlCond_MYID(int action, int conditionValue);
-bool btlCond_FRLV_O(int action, u32 conditionValue);
-bool btlCond_ENLV_O(int action, u32 conditionValue);
-bool btlCond_ENCNT(int action, u32 conditionValue);
-extern bool btlCond_MYHANSYA(BtlAction* action, s16 slot);
-extern bool btlCond_MYKYUSYU(BtlAction* action, s16 slot);
-extern bool btlCond_MYMUKOU(BtlAction* action, s16 slot);
-extern bool btlCond_MYWEAK(BtlAction* action, s16 slot);
 extern u32 func_002c2ed0(BtlAction* action, s32 element, int flag);
 extern bool func_002c3400(BtlAction* action);
 typedef struct BtlTargetRank
@@ -113,7 +98,6 @@ typedef struct BtlTargetRank
     f32 ratio;
 } BtlTargetRank;
 extern u8 D_00696FA0[];
-extern u32 func_002c6f50(u32 param_1,int param_2,u32 param_3,u32 param_4);
 // The caller passes two 32-bit resource identifiers.
 
 
@@ -167,8 +151,6 @@ typedef struct FormationLoadWork {
 /* W357 measured btlEffectDrawAll: opt_propagation off nd224/480B -> nd222/480B; window 480B. */
 #pragma opt_propagation off
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
-bool btlCond_TURN(int action, u32 conditionValue);
-bool btlCond_TURN_O(int action, u32 conditionValue);
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */

@@ -16,12 +16,6 @@
 #include "Main/g_data.h"
 #include "h_cdvd.h"
 #include "temporary.h"
-extern void* K_Field_Get_A(void);
-extern void* K_Field_Get_B(void);
-extern void* K_Field_Get_C(void);
-extern void* K_Field_Get_D(void);
-extern void* K_Field_Get_E(void);
-extern void* K_Field_Get_Z(void);
 typedef u8 undefined1;
 typedef u16 undefined2;
 typedef u32 undefined4;
@@ -30,78 +24,17 @@ typedef struct FldrcColor
 {
     f32 value[3];
 } __attribute__((packed)) FldrcColor;
-extern u32 FUN_0017e480();
 typedef u32 (*KFldTaskUpdateFunc)(u32 task);
 typedef void (*KFldTaskDestroyFunc)(u32 task);
-extern u32 FUN_00198540();
-extern u32 func_0019fdd0();
-extern u32 func_0019fe20();
-extern u32 func_0019fe70();
-extern u32 func_0019fec0();
-extern u32 func_001a6350();
-extern u32 FUN_001a6400();
-extern u32 FUN_001a64f0();
-extern u32 FUN_001a66f0();
-extern u32 FUN_001a6740();
-extern u32 func_001a7570();
-extern u32 func_001a7710();
-extern u32 func_001a7b50();
-extern u32 FUN_001d4610();
-extern void fldFilterBeginTransition(s32 index, u32 type, s32 duration);
-extern void FUN_001d5130(u32 alpha);
-extern u32 func_00316b40();
-extern u32 FUN_00316bd0();
-extern u32 FUN_003182d0();
-extern u32 FUN_00318a70();
-extern u32 FUN_00319230();
-extern u64 FUN_0048d0e0(u64 param_1);
-extern u32 FUN_0048da30(u64 param_1);
-extern u32 FUN_0048ee70();
-extern u32 FUN_0048eed0();
-extern f32 FUN_0048ef60(int param_1, int param_2);
-extern void FUN_0048efa0(int param_1, int param_2, u32 param_3);
-extern void FUN_0048efc0(int param_1, int param_2, f32 param_3);
-extern u64 RpClumpForAllAtomics(u64 param_1, void* param_2, u64 param_3);
-extern u64 FUN_004932c0(u64 param_1, void* param_2, u64 param_3);
-extern u64 FUN_0049a250(u64 param_1);
-extern u32 FUN_0049a290(int param_1);
-extern u64 FUN_0049a7c0(u64 param_1, void* param_2, u64 param_3);
-extern void func_004bcbf0(int param_1, int param_2);
-extern u32 FUN_004bda10(u64 param_1);
-extern u32 FUN_004c1970(u32 param_1, u32 param_2);
-extern u64 FUN_004c5620(u64 param_1, u32 param_2);
-extern u8 FUN_004c5780(u64 param_1, long param_2);
-extern u32 FUN_004c58a0(u32 param_1, u32 param_2, u32 param_3);
-extern u64 FUN_004c6be0(u64 param_1);
-extern long FUN_004c8680(u64 param_1);
-extern undefined8 FUN_004cb7f0(undefined8 param_1);
-extern undefined4 FUN_004d0d10(int param_1);
-extern undefined8 FUN_004d0dc0(undefined8 param_1, void* param_2, undefined8 param_3);
-extern u64 atoi(u64 param_1);
-extern u32 FUN_00523e68();
-extern u32 FUN_00524270();
 extern u32 FUN_001b9120();
 extern u32 FUN_001ba5f0(u32 parentTask, u16 majorId, u16 minorId,
                         u16 param4, s16 param5, s16 param6, u32 flags,
                         u8 param8, u8 param9, s16 param10,
                         s32 param11, s32 param12, s32 param13, s32 param14);
-extern char sFieldEnvFEnvPathFmt[];
-extern char sEverydayScriptTaskName[];
-extern char sFieldScriptEverydayBfPath[];
 extern u32 func_001a02c0(void);
-extern u16 func_003b78b0(u16 resourceId, void* position, void* angles);
-extern void FUN_003b7090(u16 resTypeId);
-extern f32 KDraw_MatrixYawDeg(void* matrix);
 extern u32 func_001d6bc0(HCdvd* request, RwMatrix* matrix, f32* fov,
                          u32* type, RwV3d* posOffset, f32* xzDeadZone,
                          f32* yDeadZone);
-u32 func_001b09b0(void);
-void* FUN_001b2860(char* path);
-void* FldRc_CreateResource(s16 majorId, s16 minorId);
-void FUN_001b5e30(u32 color, const void* scale);
-void FUN_001b5e60(u32 color, const void* scale);
-void FUN_001b60a0(u32 value, const void* scale);
-void FUN_001b60d0(u32 value, const void* scale);
 typedef struct FldrcCloneRecord
 {
     u32 words[6];
@@ -126,7 +59,7 @@ typedef struct
 } SeqField2;
 
 // FUN_001b77b0
-void FUN_001b77b0(u8 isRestored, void* seqData)
+void FUN_001b77b0(s32 isRestored, void* seqData)
 {
     const s16* params;
     u32* field;
@@ -172,7 +105,7 @@ u8 K_Seq_CheckField(void)
 }
 
 // FUN_001b7900
-void K_Seq_CallField2(u8 isRestored, void* seqData)
+void K_Seq_CallField2(s32 isRestored, void* seqData)
 {
     SeqField2* fieldData;
 
@@ -213,7 +146,7 @@ u8 K_Seq_CheckField2(void)
 }
 
 // FUN_001b7a50
-void K_Seq_CallDungeon(u8 isRestored, void* seqData)
+void K_Seq_CallDungeon(s32 isRestored, void* seqData)
 {
     SeqDungeon* seq = (SeqDungeon*)seqData;
 

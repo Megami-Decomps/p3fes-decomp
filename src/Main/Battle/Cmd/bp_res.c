@@ -7,9 +7,9 @@
 #include "Main/g_data.h"
 #include "Kosaka/k_assert.h"
 #include "rw/rwplcore.h"
+#include "libc.h"
 
 void func_0021c7e0(void);
-extern void* memcpy(void* dest, const void* src, u32 size);
 
 #pragma push
 #pragma opt_loop_invariants on

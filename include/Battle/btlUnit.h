@@ -380,4 +380,6 @@ u32 btlUnit00287580(BtlUnit* unit);
 void func_00280390(BtlUnit* unit, BtlUnit* target, RwV3d* out);
 void btlUnitGetAnimBoundsWorldCenter(BtlUnit* unit, RwV3d* outPosition);
 
+BtlPacket* btlUnit002843e0(BtlUnit* unit, u16 frame);
+
 #endif

@@ -26,46 +26,18 @@ static BrpParamWork* sBrpParam; // gBrpParamWork
 #include "frFont.h"
 #include "nmMesWindow.h"
 #include "Main/Battle/Result/br_panel.h"
-extern void memcpy(void* dst, const void* src, u32 size);
-extern s32 func_00524388(const char* text);
-extern void strncpy(char* dst, const char* src, s32 size);
-extern void printf(const void* text, ...);
 #include "h_cdvd.h"
-extern void func_003af770(s32 slot, void* data);
-extern void* func_0010bce0(void* task, u32 id);
-extern void func_00176680(void* dst, u32 id);
-extern void FUN_003c9850(s32 a, s32 b, s32 c, s32 d);
-extern void fclMisc003c9b00(u32 resource, const void* data, s32 mode);
-extern void fclMesWindowSetUserData(u32 resource, s32 value);
-extern void FUN_003c9d00(u32 resource, s32 value);
-extern void FUN_003c9e00(u32 resource, s32 value);
-extern s32 fclMisc003c9ab0(u32 resource);
-extern u32 func_0021c3f0(s32 id);
-extern void memset(void* dst, s32 value, u32 size);
-void func_0027b6c0(void);
-void func_0027b5b0(u32* work);
-void func_0027b6c0(void);
-void func_0027bae0(const OpTailPosition* value);
 #include "Main/Battle/Result/br_res.h"
 #include "Main/Battle/Result/br_item.h"
 #include "Main/Battle/Data/datCalc.h"
+#include "libc.h"
 #define OP_MATCH_ASSERT(condition, line) \
     do {                                 \
         if (!(condition)) {              \
             K_Assert(__FILE__, (line));  \
         }                                \
     } while (0)
-extern u16 *datPersonaGetSkills(void *persona);
-extern u8 datPersonaGetTotalStat(void *persona, u16 stat);
-extern u32 datPersonaCountValidSkills(void *persona);
-extern void func_0010a370(s32 channel, const char *message);
 extern void* func_00119a60(s32 index);
-extern u32 func_001fc230(void *persona);
-extern f32 func_00269c80(f32 value);
-extern f32 func_00269ca0(f32 value);
-extern void func_00272330(void *task);
-extern void func_00272380(void);
-extern void func_003c9d80(u32 resource, s32 value);
 extern void brLvpnlDisableDrawing(void);
 extern void brLvpnlEnableDrawing(void);
 
@@ -80,14 +52,6 @@ extern void brLvpnlEnableDrawing(void);
 #define OP_ALLOC(size, flags) RwMalloc((size), (flags))
 
 
-static inline u8 opFadeColorByte(f32 value)
-{
-    return (u8)(u32)value;
-}
-static inline f32 opFadeMul(f32 left, f32 right)
-{
-    return left * right;
-}
 
 // FUN_00276d30
 void func_00276d30(void)

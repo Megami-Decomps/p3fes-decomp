@@ -2910,11 +2910,6 @@ u32 FUN_0012dc20(CampEquipDrawWork* work);
 u32 FUN_0012dcf0(CampEquipDrawWork* work);
 void FUN_0012ddc0(CampEquipDrawWork* work);
 extern s32 FUN_0012df50(u32 mask);
-extern s32 campEquipDrawTextRawCall(f32 scale, s32 x, s32 y, s32 color,
-                                    s32 style, s32 alignment, const char* text,
-                                    s32 maxWidth, s32 shadow);
-extern void campEquipDrawValueCall(f32 scale, s32 x, s32 y, u32 color,
-                                   s32 mode, s32 width, s32 style, u32 value);
 
 extern s32 FUN_00131090(u16* output, void* unused, u16 pcId, s32 category);
 

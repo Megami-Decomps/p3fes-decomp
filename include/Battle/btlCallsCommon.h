@@ -10,7 +10,7 @@
 #include "rw/rwplcore.h"
 #include "Main/Battle/Data/datUnit.h"
 
-/* Battle helpers whose prototype agrees with the owner's definition (btlMain.c may include this header; btlCalls.h adds the callers' view). */
+/* Battle helpers whose prototype agrees with the owner's definition (btlMain.c may include this header). */
 
 BtlPacket* FUN_002bc7e0(u16 type);
 

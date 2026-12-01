@@ -19,6 +19,7 @@
 #include "Kosaka/k_vpad.h"
 #include "Kosaka/k_data.h"
 #include "libm.h"
+#include "Main/admini.h"
 typedef int (*code)(...);
 typedef u32 undefined3;
 typedef u32 int3;
@@ -29,7 +30,6 @@ typedef u32 int3;
 #define CONCAT44_F32(hi,lo) ((((u64)(*(u32 *)&(hi))) << 32) | *(u32 *)&(lo))
 extern RwV3d DAT_006a2dc8;
 
-extern s32 adminiGetNowSeqId(void);
 extern void func_001b3c90(void* param_1);
 extern void func_001c80c0(void);
 extern void FUN_003b7090(u16 resTypeId);
@@ -41,34 +41,22 @@ MtScene gMtSceneData;          // 0095afc0
 MtScene* gMtScene = &gMtSceneData; // 007cd540
 extern Resrc* resrcMngCreateRes(ResrcManager* resManager, u16 resTypeId);
 extern u32 FUN_003b50d0(u32 resManager, u16 resTypeId);
-extern u32 FUN_00530da0_mt_scene(f32 param_1);
-extern f32 FUN_005318a0_mt_scene(u32 param_1);
 extern u32 FUN_00530da0(f32 value);
 extern f32 FUN_005318a0(u32 value);
 
 
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
-extern const RwV3d gMtSceneYAxis;
-extern const RwV3d gMtSceneXAxis;
-extern const RwV3d gMtSceneZAxis;
 extern f32 gMtSceneRadToDeg;
 extern f32 gFldShadowFarScale;
 void MT_Scene_Load(s32 fldMajorId, s32 fldMinorId);
 MtScene* MT_Scene_GetScene(void);
-u16 MT_Scene_CreateResModelNpc(u16 resId, u8 shadowParam, Model* mdl);
 u16 MT_Scene_CreateResLightChar(u16 resId);
 u16 MT_Scene_CreateResLightNpc(u16 resId);
 u16 MT_Scene_CreateResModelFld(u16 resId, Model* mdl);
-void FUN_003b55d0(u32 param_1,u32 *param_2);
-u32 FUN_003b5620(int param_1,int param_2);
-u16 FUN_003b64c0(u32 resId, u32 effectSrc, u8 mode);
 void FUN_003b7090(u16 resTypeId);
-void MT_Scene_SetResAngles(u16 resId, RwV3d* scale);
 u32 MT_Scene_SetResEnabled(Resrc* param_1,int param_2);
 u32 MT_Scene_GetSegmentHeading(float *param_1,float *param_2,float *param_3,float *param_4);
-u32 MT_Scene_GetSegmentHeadingAngle(f32* start, f32* end, f32* headingOutput);
-u8 FUN_003b86c0(Resrc* res, RwV3d* target, f32 speed);
 
 /* Region call-cast macros */
 

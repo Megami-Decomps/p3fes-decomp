@@ -10,4 +10,6 @@ void func_001fa0d0(void);
 void func_001fa4f0(u32 pcId);
 u32 func_001faea0(void);
 
+s32 func_001fb1b0(u32 source, u32 amount);
+
 #endif

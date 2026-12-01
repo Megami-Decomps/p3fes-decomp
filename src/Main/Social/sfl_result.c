@@ -32,11 +32,6 @@ static const char *const sSflStatNames[6] = // 00684a10
 extern void func_0034fe30(float, u32, float, float);
 extern void func_0034fd30(u32);
 extern void FUN_0034fd70(u32, u32);
-void func_001fb1b0(u32 param_1,u32 param_2);
-u8 func_001fc230(DatPersonaWork* persona);
-void func_001fc980(u8* event, u16* result, s32* count);
-void func_001fce20(u8* persona, u16* skills, s32 count);
-extern u8* gEncountTbl;
 #define func_00182c50 func_00182c50
 #define func_001831e0 func_001831e0
 #define FUN_0016da50 datSetEquipmentIdx
@@ -52,7 +47,8 @@ extern u8* gEncountTbl;
 #include "h_snd.h"
 #include "Camp/h_camp.h"
 #include "Main/Battle/Data/datPersonaGetByPcId.h"
-extern void* sflResGetTutorialFileUnchecked();
+#include "Battle/battle.h"
+#include "libc.h"
 extern void brPanel002350f0(void);
 extern void func_00278550(void);
 extern void func_00275cb0(void);
@@ -60,41 +56,15 @@ extern void func_00275a80(void);
 extern void func_00276920(void);
 extern void func_00276d30(void);
 extern void func_00275a90(void);
-extern s32 func_0016d280(s32);
-extern void func_0024da00(void *);
-extern void sflCamera0024d110(void *);
-extern void sflScript00259610(void *);
 extern void func_00215fc0(void);
-extern u32 func_00254f70(void);
-extern u32 func_00259740(void);
 extern u32 sflCount0025b640(void);
 extern void sflCount0025b5f0(void);
-extern u8 *func_00256030(void);
-extern u32 func_003c78d0(void);
-extern void func_003c94e0(void *);
-extern void func_003c9790(s32);
-extern void sflCamera0024d1c0(void);
-extern void func_0023b990(void);
 extern void bpTexSortVisibleNodes(void);
 extern void func_002168f0(void);
-extern void sflPersonaShutdown();
-extern void sflCount0025b4b0(void);
 extern void func_00215aa0(void);
-extern void sflPsel00260a10(void);
 extern void sflScriptClearWork(void);
-extern void sflCamera0024d160(void);
-extern void func_0024d8d0(void *);
-extern void sflCamera0024d2e0(s32, void *);
-extern void sflCamera0024d940(void *, void *);
-extern void sflCamera0024d9a0(void *, void *);
-extern void sflCamera0024d280(void *);
-extern void func_0024d4c0(s32);
-extern u32 func_00255130(void);
-extern void func_002551b0(void *);
-extern void sflScript00259690(void *, u32);
 extern void func_0020b250(void *);
 extern f32 pscModelPanelScale(void *, f32);
-extern void func_0020c400(void *, const float *, float, float *);
 extern void sflResSetSpriteScale(void *, const f32 *);
 extern void sflResSetSpriteRotation(void *, const f32 *);
 extern void *sflResGetBaseSpriteData(void);
@@ -102,10 +72,6 @@ extern void func_00217590(u16);
 extern void func_00215b00(void);
 extern void func_0021ab80(u16 id);
 extern ScrHeader gSflResultScript[];
-extern u32 func_00255130(void);
-extern void func_002599c0(u32, u32);
-extern void func_00259a60(u32, s32);
-extern f32 fptodp(f32);
 extern void sflResRequestBaseArchive(void);
 extern void *sflResGetBaseDataFile(s32);
 extern void datSetMoney(u32);
@@ -113,14 +79,6 @@ extern u32 func_001828d0(s16 itemId, DatEquipment* equipment);
 extern void nmMesWindowSetCurrentString(s32 slot, const void* text);
 extern void sflResRequestTutorialArchive(void);
 extern int printf(const char* format, ...);
-extern void* memcpy(void* dest, const void* src, size_t count);
-extern void func_0016cfe0(u32, u32);
-extern void func_0016d090(u32, u32);
-extern void func_0016d160(u32, u32);
-void func_001f13b0(KwlnTask *);
-void func_001f3270(KwlnTask *);
-void func_001f4a00(void);
-extern void *func_001f2300_update(KwlnTask *);
 void *brRootUpdateShuffleRootTask(KwlnTask *);
 
 
@@ -203,7 +161,7 @@ void func_001f5b20(void)
     SflResultEntry* entry;
     s32 release;
     f32 ratio;
-    u8 color[4];
+    RwRGBA color;
     RwV3d position;
 
     K_ASSERT(gBrReward != NULL, 0x8c);
@@ -414,11 +372,11 @@ void func_001f5b20(void)
             u32* indexPtr = &work->personaIndices[i];
 
             entry = &work->entries[*indexPtr];
-            color[0] = 0xff;
-            color[1] = 0xff;
-            color[2] = 0xff;
-            color[3] = 255.0f * (f32)work->fade1Alpha / 256.0f;
-            pscPanelSetColor(&entry->panel, color);
+            color.r = 0xff;
+            color.g = 0xff;
+            color.b = 0xff;
+            color.a = 255.0f * (f32)work->fade1Alpha / 256.0f;
+            pscPanelSetColor(&entry->panel, &color);
             gcPose0024f960(&entry->pose, &position);
             sflResSetSpritePosition(&entry->panel, &position.x);
             func_0020ac90(&entry->panel);
@@ -427,11 +385,11 @@ void func_001f5b20(void)
             u32* indexPtr = &work->nonPersonaIndices[i];
 
             entry = &work->entries[*indexPtr];
-            color[0] = 0xff;
-            color[1] = 0xff;
-            color[2] = 0xff;
-            color[3] = 255.0f * (f32)work->fade2Alpha / 256.0f;
-            pscPanelSetColor(&entry->panel, color);
+            color.r = 0xff;
+            color.g = 0xff;
+            color.b = 0xff;
+            color.a = 255.0f * (f32)work->fade2Alpha / 256.0f;
+            pscPanelSetColor(&entry->panel, &color);
             gcPose0024f960(&entry->pose, &position);
             sflResSetSpritePosition(&entry->panel, &position.x);
             func_0020ac90(&entry->panel);
@@ -775,20 +733,8 @@ void func_001f7030(void)
 
 
 
-static u32 brRootFlags(void)
-{
-    return gBrRoot != NULL ? gBrRoot->flags : 0;
-}
 
-static u32 brCardFlags(void)
-{
-    return gBrCard != NULL ? gBrCard->flags : 0;
-}
 
-static u32 brRewardFlags(void)
-{
-    return gBrReward != NULL ? gBrReward->flags : 0;
-}
 
 
 

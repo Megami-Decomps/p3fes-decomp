@@ -210,6 +210,19 @@ word, halfword or int pointer whose name ends in Work, Task, Panel, Root, Ctx or
 whose functions cast it to the real struct. Declare it as a pointer to that struct. One whose struct is not recovered yet is listed in
 `config/word_work_allowlist.txt` (file | name | reason; may only shrink).
 
+The `fnptr_call` check (always part of `--gate`, never grandfathered) flags a call through a cast function pointer, `((void (*)(s32, void *))callFunc)(isRestored, data)` or
+`((void* (*)(u8, u32))rwGlobals.memFuncs.RwMalloc)(size, hint)`: the cast re-types the callee for that one call (an argument not narrowed to the callee's `u8`, a result read at
+another width) and hides that the pointer, the table field or the callee carries the wrong type. `--callcast` never saw it (it reads self-calling cast macros). Declare the real
+type; a reviewed site is one line in `config/fnptr_call_allowlist.txt` (file | FUN address | reason; may only shrink, stale lines fail). A function pointer passed as an argument
+(`(void (*)())fn` to RpClumpForAllAtomics) is a callback type and is not flagged.
+
+The `fnptr_cast` check (always part of `--gate`, never grandfathered) flags a function or local cast to a callback type, `(KwlnTaskUpdateFunc)func_00183410`,
+`(void (*)())FUN_001b5df0`: the callee is defined with a type the API's callback type does not have, and the cast hides it at the one place the pointer is handed over. The callback
+types are the function-pointer typedefs of the first-party headers; a cast of NULL, of a call result or of a member is not flagged. A cast whose callee already has the callback's
+signature converts nothing and is deleted (38 were). The rest are one line each in `config/fnptr_cast_allowlist.txt` (file | FUN address | reason: the callee's signature against
+the callback's; the list may only shrink, stale lines fail). It is the work list for retyping the callees (e.g. the 87 `FormationPredicate` casts of the `btlCond_*` conditions:
+a `u8` result and a `short` parameter against `u32 (BtlAction*, u32)`).
+
 The `wide_sig` check (always part of `--gate`, never grandfathered; `--widesig` lists it) flags a `u64`, `s64` or `long` (all one 64-bit
 register type in mwcc) in the signature of a MATCH definition, as a return or a parameter. A decompiler gives that spelling to every
 register-wide return and every argument it cannot name; the source did not, and the u64 view changes bytes (a zero-extension, a
@@ -280,6 +293,15 @@ same object two ways. `python tools/name_dupes.py --gate`, part of `python tools
   both use it, and the declarations name no different retail addresses: one retail object, two C objects, whatever the trailing comment
   says (`python tools/name_dupes.py --statics` lists them). Twin units that each really link their own copy are listed one name per line in
   `config/static_twins_allowlist.txt` (name | reason; may only shrink, stale lines fail);
+- an `extern` object is declared twice in one translation unit (a `.c`, the `.c` parts it includes, the first-party headers they include):
+  `extern u8 gFrFontCurrentSlot;` in the unity head and again in its `_frFont.c` part, `extern f32 gHalfPi;` in a `.c` and in `kwln.h`.
+  One retail object is one declaration: keep the header's, else the first in include order, and delete the rest
+  (`python tools/name_dupes.py --externs` lists them; no allowlist);
+- a *named* `extern` object is declared in the `.c` files of two or more units, or in a `.c` while a first-party header declares it: the object has no
+  owner header. Declare it once, in the header of the module that owns it, and include that header (`python tools/name_dupes.py --owners` lists them;
+  `config/extern_owner_allowlist.txt`, name | reason, holds the reviewed exceptions and may only shrink). Placeholder spellings are the census's;
+- a non-static global is defined in two or more translation units (`python tools/name_dupes.py --definitions`; no allowlist): define it in the
+  unit that owns it and declare it extern through the owner's header;
 - `config/name_dupes_allowlist.txt` lists a (file, legacy spelling) pair the file no longer spells (stale: delete the
   line), a line has no reason, or a file spells a listed legacy name without a line;
 - two address-spelled names of the code differ only in letter case or placeholder prefix (`FUN_00171B50` beside `FUN_00171b50`: both resolve
@@ -327,6 +349,7 @@ verify concurrently; each run uses separate temporary object files.
 | Literals | `ninja literals` | the strings, floats, tables and statics a matched function reads, and the strings its pointer tables name, are retail's bytes at the address retail's instruction reaches |
 | Data tables | `ninja data` (`python tools/data_audit.py --gate`, after the objects are built) | every initialised `static` table with a retail address in its comment, as the compiler laid it out, equals retail's bytes: relocated words resolve to the retail address of their targets, pooled strings are compared by text, the extent is retail's; this reaches tables only another table points to, which the literal audit cannot |
 | Call shapes | `ninja defuse` | every call site passes the argument count its matched definition takes and only uses a value the definition returns (a K&R `f();` declaration is the truthful form when retail leaves the extra registers unset; a narrower local prototype is not; calls and definitions are compared by retail address, so spelling `FUN_` against `func_` does not dodge it; reviewed exceptions: `config/defuse_allowlist.txt`, which may only shrink) |
+| Prototypes | `ninja protos` (`python tools/proto_conflicts.py --gate --lint`) | no call has no prototype (`protos_lint.py`), and every declaration and definition of a function, read from the preprocessed text of every first-party unit, has one signature (baseline `config/proto_conflicts_baseline.txt`, `function \| disagreeing sites`, may only shrink) |
 | Image | `python configure.py && ninja` | the spliced `build/SLUS_216.21` matches the retail SHA-1 |
 
 The reloc gate exists because `verify.py` masks relocation fields: a function can be
@@ -359,10 +382,37 @@ tools/data_audit.py [--gate]` (after `ninja`) closes that gap: it takes every su
 relocated words to the retail addresses of their targets (another audited table, a registered name, a pooled string whose text is
 compared with the text retail's pointer reaches) and compares the bytes with the retail image. A mismatch, a wrong extent or an
 unresolvable pointer is reported; the tree is at zero (346 tables).
+The same gate (`--dead`) fails a first-party file `static` that nothing in its translation unit names (the unit, the `.c` parts it
+includes, their headers; comments do not count) and whose comment names no retail address. The link drops such an object
+(`tools/elfstrip.py`), so it occupies no retail bytes: it is a leftover copy of an object another file owns, a Ghidra temporary, or a
+placeholder for data nobody located. Delete it. One that stands for a retail table keeps its address (`// 005d53a0`, on the first line of a
+multi-line initialiser) and is then audited like any table. The sweep that added the gate removed 131 of them (21 Camp animation
+pointers, the SFD queue state of four sound units, the `h_malloc` input arrays copied into `h_fileSetup` and `h_memcard`, ...).
+The same gate also fails an `extern` object a `.c` declares that nothing in its unit reads (276 deleted in the sweep), and a `static` function or static
+prototype of a `.c` that nothing in its unit calls and whose doc block above carries no retail marker or address (209 deleted, in 74 files, to a fixed point: a deleted
+caller exposes its callees). A `static` that carries a `// FUN_` marker is a verified retail function and stays; `static inline` helpers in headers are not scanned.
+**One prototype per function.** mwcc rejects two disagreeing declarations of one function inside a unit, so a disagreement can only live across units: `battle.c` declares
+`datSetFatigueCounter(s16, s64)` for itself while `g_data.h` and the definition say `u16`, and every call site compiles against its own private idea of the callee (an argument
+widened, a return value sign-extended or not). `python tools/proto_conflicts.py` preprocesses every first-party unit exactly as the build compiles it (`mwcc -E`, the flags of
+`tools/toolchain.py`), reads the declarations with a small C declaration parser (typedefs resolved, parameter names and top-level parameter qualifiers dropped, arrays and functions
+decayed, pointee qualifiers kept, K&R definitions promoted, block-scope `extern`s included) and merges them by function (`FUN_00169AE0`, `func_00169ae0` and a registered name
+for that address are one function; static functions are local and skipped). A function whose prototyped signatures differ is a conflict: the reference is the definition's
+signature (else the owner header's, else the most common one), every other site is a disagreeing site with its file:line, and an unprototyped `int f();` agrees with any parameter
+list but not with another return type. `--list [NAME ...]` prints the sites, `--split N` deals the directories out to N workers by site count, and the summary breaks the sites
+down by directory and by kind (pointee, pointer/int, width, signedness, qualifiers, arity, return type, K&R promotion). To fix one: make the local prototype the header's
+(declare it once in the owner's header and include it), or, where the local one was written to steer a call, measure it and say so in a comment; then `python
+tools/proto_conflicts.py --update` ratchets the baseline down (it refuses to add a line or raise a count). `--vendor` also preprocesses src/rw, src/sce, src/lib (their definitions
+then count as references); the default scope is the first-party units.
+`python tools/proto_unify.py` does the mechanical part of a fix (`base` once on a clean tree, then `apply NAME... --owner src/X`): it declares the definition's prototype in the
+owner header, deletes the local declarations, includes the header, compiles every touched unit and keeps the edit only if each function's bytes and relocations equal the pristine
+object (`--variants` also tries retyping the definition to a disagreeing caller's types); anything else is rolled back with the first reason. Tests: `tests/test_proto_unify.py`.
+`--gate` also fails a function prototype of a `.c` that nothing in its unit mentions again (`--dead` lists them): the first sweep deleted 7,927 of them in 150 files, the
+P4-twin and Ghidra preludes, which was 1,300 of the 2,224 disagreeing sites. A prototype is dead when the unit (and its parts) mentions the name no more often than the parser found
+declaration sites for it and no header of the unit mentions it.
 Both `ninja reloc` and `ninja literals` read a current `build/verify.json`
 (`python tools/verify.py --json build/verify.json`).
 
-`ninja verify`, `ninja plausibility`, `ninja reloc`, `ninja literals`, `ninja defuse`, `ninja lint` and
+`ninja verify`, `ninja plausibility`, `ninja reloc`, `ninja literals`, `ninja defuse`, `ninja lint`, `ninja protos` and
 `ninja test` run the same checks; see [building.md](building.md) for every target and for checksum
 troubleshooting.
 

@@ -19,6 +19,8 @@
 #include "rw/rprandom.h"
 #include "Main/Battle/Data/datCalc.h"
 #include "Main/Social/pb_main.h"
+#include "Battle/battle.h"
+#include "libc.h"
 
 
 
@@ -29,17 +31,8 @@
 
 
 
-extern void func_0021a760(u16);
-extern void func_0034fe30(float, u32, float, float);
-extern void FUN_0034fd70(u32, u32);
-extern u16 func_00308930(void);
 extern DatPersonaWork* FUN_001749a0(s16 personaId);
-extern void printf(const char*, ...);
 
-void func_001fb1b0(u32 param_1,u32 param_2);
-u8 func_001fc230(DatPersonaWork* persona);
-void func_001fc980(u8* event, u16* result, s32* count);
-void func_001fce20(u8* persona, u16* skills, s32 count);
 extern u8* pbGpffffb758;
 /* Packed lottery rows, terminated by an entry with id, skill and chance all zero. */
 typedef struct BrDataSkillLottery {
@@ -52,7 +45,6 @@ typedef char BrDataSkillLotterySizeCheck[sizeof(BrDataSkillLottery) == 6 ? 1 : -
 extern const BrDataSkillLottery* psGpffffb754;
 
 extern u8* iGpffffb7ac;
-extern u8* gEncountTbl;
 
 
 
@@ -248,7 +240,6 @@ typedef char BrDataPersonaEvolution_size_must_be_6[sizeof(BrDataPersonaEvolution
 
 extern const BrDataPersonaEvolution* sBrDataPersonaEvolutions;
 extern const u16* sBrDataPersonaFallbacks;
-extern u8 func_0016d280(s32 exp);
 
 /* measured: FUN_001FB560 nd 756 -> 0 with level 2, loop invariants and lifetimes. */
 #pragma push
@@ -527,7 +518,7 @@ s32 func_001fbdf0(s32 start, s32 end, s32 amount, s32 category, s32 scaleMode)
     s32 i;
     s32 result;
 
-    flags = &((BrDataCategoryEntry*)gEncountTbl)[category].flags;
+    flags = &gEncountTbl[category].flags;
     switch (scaleMode)
     {
     case 1:
@@ -576,7 +567,7 @@ s32 func_001fbdf0(s32 start, s32 end, s32 amount, s32 category, s32 scaleMode)
 s32 func_001fbfa0(s32 personaLevel, s32 enemyLevel, s32 amount, u16 growthSkill, s32 category, s32 scaleMode)
 {
     enum { GROWTH_1 = 0x229, GROWTH_2, GROWTH_3 };
-    const BrDataCategoryEntry* entry;
+    const BtlEncountTable* entry;
     s32 levelDifference;
     s32 rateIndex;
     const f32* rates;
@@ -586,7 +577,7 @@ s32 func_001fbfa0(s32 personaLevel, s32 enemyLevel, s32 amount, u16 growthSkill,
     f32 value;
     s32 result;
 
-    entry = &((const BrDataCategoryEntry*)gEncountTbl)[category];
+    entry = &gEncountTbl[category];
     levelDifference = enemyLevel - personaLevel;
     if (levelDifference >= 10) {
         rateIndex = 20;
@@ -656,7 +647,7 @@ void func_001fc1f0(void)
 /* Removing this loses FUN_001fc230 (MATCH nd0 -> MISMATCH nd78) - measured W161. */
 #pragma opt_loop_invariants on
 // FUN_001FC230
-u8 func_001fc230(DatPersonaWork* persona)
+u32 func_001fc230(DatPersonaWork* persona)
 {
     u16* skills;
     s32 count;
@@ -772,7 +763,7 @@ u32 func_001fc590(DatUnit* unit, DatUnit* target)
     u32 criticalDamage;
     u16 skill;
 
-    skill = func_00308930();
+    skill = FUN_00308930(unit);
     damage = FUN_00303130(skill, unit, target, 1, 1, 1, 0, 1);
     if ((unit->flags & UNIT_FLAG_ENEMY) != 0)
     {

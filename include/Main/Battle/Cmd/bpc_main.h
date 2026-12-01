@@ -77,4 +77,6 @@ void FUN_00244a00(void);
 void FUN_00245e00(void);
 void bpcClearFlag80(void);
 
+void func_002441b0(u32 mode);
+
 #endif /* BPC_MAIN_H */

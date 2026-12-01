@@ -8,6 +8,7 @@
 
 #include "Utils.h"
 #include "Main/Social/gc_res.h"
+#include "Kosaka/k_copy.h"
 typedef void (*BpEffectSetRenderState)(s32 state, u32 value);
 typedef void (*BpEffectRenderQuad)(void* quad, s32 layer, s32 group, s32 pass, s32 blend);
 
@@ -15,7 +16,6 @@ typedef void (*BpEffectRenderQuad)(void* quad, s32 layer, s32 group, s32 pass, s
 
 
 
-extern void* memcpy(void* destination, const void* source, s32 size);
 static const char sBrpBirthArchivePath[] = "battle/result/brp_birth.bin";
 static const char sBrpCombineMessagePath[] = "facility/msg/msg_combine.bmd";
 
@@ -78,22 +78,22 @@ void func_0024bb30(void)
                     case 2:
                         file = H_Cdvd_ArchiveGetFile(work->archive, i, &fileSize);
                         work->archiveData[0] = BRP_RES_ALLOC(fileSize, 0x40000);
-                        memcpy(work->archiveData[0], file, fileSize);
+                        K_Copy(work->archiveData[0], file, fileSize);
                         break;
                     case 3:
                         file = H_Cdvd_ArchiveGetFile(work->archive, i, &fileSize);
                         work->archiveData[1] = BRP_RES_ALLOC(fileSize, 0x40000);
-                        memcpy(work->archiveData[1], file, fileSize);
+                        K_Copy(work->archiveData[1], file, fileSize);
                         break;
                     case 4:
                         file = H_Cdvd_ArchiveGetFile(work->archive, i, &fileSize);
                         work->archiveData[2] = BRP_RES_ALLOC(fileSize, 0x40000);
-                        memcpy(work->archiveData[2], file, fileSize);
+                        K_Copy(work->archiveData[2], file, fileSize);
                         break;
                     case 5:
                         file = H_Cdvd_ArchiveGetFile(work->archive, i, &fileSize);
                         work->archiveData[3] = BRP_RES_ALLOC(fileSize, 0x40000);
-                        memcpy(work->archiveData[3], file, fileSize);
+                        K_Copy(work->archiveData[3], file, fileSize);
                         break;
                     default:
                         K_ASSERT(false, 0x8e);
@@ -111,7 +111,7 @@ void func_0024bb30(void)
         if (H_Cdvd_IsFileLoaded(work->message))
         {
             work->messageData = BRP_RES_ALLOC(work->message->fileSize, 0x40000);
-            memcpy(work->messageData, work->message->fileMemory, work->message->fileSize);
+            K_Copy(work->messageData, work->message->fileMemory, work->message->fileSize);
             work->loaded |= 2;
             H_Cdvd_Destroy(work->message);
             work->flags &= ~2;

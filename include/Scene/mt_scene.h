@@ -89,5 +89,9 @@ u16 FUN_003b6f50(u32 resId, u32 state, f32 value, RwMatrix* matrix, RwV3d* vec, 
 u32 FUN_003b8730(u16 resId, RwV3d* target, f32 speed);
 u32 FUN_003b8470(u16 dstResId, u16 srcResId);
 void FUN_003b83d0(u32 value);
+extern const RwV3d gMtSceneXAxis; // 006a2a60
+extern const RwV3d gMtSceneYAxis; // 006a2a70
+extern const RwV3d gMtSceneZAxis; // 006a2a80
+extern const u8* const sFieldFloorMaterialByArea[]; // 0067ef00
 
 #endif

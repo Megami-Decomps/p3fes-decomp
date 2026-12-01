@@ -17,6 +17,7 @@
 #include "Scene/mt_scene.h"
 #include "h_pad.h"
 #include "h_cutin.h"
+#include "Kernel/h_fileSetup.h"
 
 
 KwlnTask* kwlnRootCreate2DDrawBeginTask();
@@ -31,7 +32,6 @@ KwlnTask* kwlnRootCreateDrawBustupTask();
 KwlnTask* kwlnRootCreateEtcDrawBeginTask();
 KwlnTask* kwlnRootCreateEtcDrawEndTask();
 KwlnTask* kwlnRootCreateShowRasterTask();
-KwlnTask* hmallocCreateTaskE();
 extern u32 DAT_007ce12c;
 extern u32 DAT_007ce114;
 extern RwGlobals rwGlobals;

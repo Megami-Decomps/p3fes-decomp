@@ -304,22 +304,13 @@ typedef u32 int3;
 #endif
 extern RwV4d DAT_006a2af0[6];
 
-extern s32 adminiGetNowSeqId(void);
-extern void func_001b3c90(void* param_1);
-extern void func_001c80c0(void);
-extern void func_004c43b0(void);
 
-extern u32 FUN_003b50d0(u32 resManager, u16 resTypeId);
-extern u32 FUN_00530da0_mt_scene(f32 param_1);
-extern f32 FUN_005318a0_mt_scene(u32 param_1);
-extern f32 FUN_0052e9e8_mt_scene(f32 param_1);
 
 
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
 void MT_Scene_Load(s32 fldMajorId, s32 fldMinorId);
 MtScene* MT_Scene_GetScene(void);
-u16 MT_Scene_CreateResModelNpc(u16 resId, s32 param_2, Model* mdl);
 u16 MT_Scene_CreateResLightChar(u16 resId);
 u16 MT_Scene_CreateResLightNpc(u16 resId);
 u16 MT_Scene_CreateResModelFld(u16 resId, Model* mdl);

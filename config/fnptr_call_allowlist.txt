@@ -1,0 +1,3 @@
+# Reviewed calls through a cast function pointer (tools/plausibility_audit.py, fnptr_call): file | FUN address | reason.
+# The cast gives one call a type the callee does not have; declare the pointer, the table field or the callee with the real type instead.
+# The list may only shrink, and a line whose function no longer calls through such a cast fails the gate.

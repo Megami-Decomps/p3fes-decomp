@@ -17,17 +17,6 @@
 
 #define FLDFILTER_FILE_SIZE 74752 // in bytes
 
-// num of pixels in a single quad
-#define FLDFILTER_QUAD_XPIXELS 80
-#define FLDFILTER_QUAD_YPIXELS 64
-#define FLDFILTER_GRID_WIDTH  (SCREEN_WIDTH / FLDFILTER_QUAD_XPIXELS)  // 8
-#define FLDFILTER_GRID_HEIGHT (SCREEN_HEIGHT / FLDFILTER_QUAD_YPIXELS) // 7
-
-// 256 bytes
-typedef struct
-{
-    RwIm2DVertex vert[4]; // 0x00
-} FilterQuad;
 
 /* The filter controller keeps the first six words in the small-BSS block. */
 /* 0x124-byte frame record: leading type word, then the cell grid. */
@@ -43,7 +32,6 @@ extern s32 sFilterBrightness;
 extern f32 sFilterPrevious;
 extern f32 sFilterBlend;
 extern s32 sFilterBlendDuration;
-extern FilterQuad sFilterGrid[FLDFILTER_GRID_HEIGHT][FLDFILTER_GRID_WIDTH];
 
 /* This word belongs to the neighbouring field-resource work block. */
 extern s32 gp0xffff95d8;
@@ -51,9 +39,7 @@ extern s32 gp0xffff95d8;
 
 extern void func_004cb420(RwFrame* parent, RwFrame* child);
 extern void func_004cb590(RwFrame* frame);
-extern RwFrame* func_004caf10(void);
 extern RwFrame* FUN_004caf80(RwFrame* frame);
-extern void func_004cb930(RwFrame* frame);
 extern void FUN_0048d480(void* curve, s32 mode, f32 time, RwV3d* dst, void* aux);
 
 /* Work data for the field camera controller (the public header intentionally

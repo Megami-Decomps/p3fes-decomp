@@ -7,20 +7,15 @@ typedef struct KwlnTask KwlnTask;
 #include "g_flags.h"
 #include "Event/mt_evtPMFileReader.h"
 #include "temporary.h"
+#include "Event/mt_evtMisc.h"
+#include "Kernel/Kwln/kwlnTask.h"
 
 u32 FUN_00397950(void);
 void FUN_00397d60(void);
-void FUN_00397ec0(u32 eventId, u32 variantId, u32 field14, u32 useAllocatedTables);
-KwlnTask* FUN_00397f80(u32 eventId, u32 variantId, u32 field14, u32 useAllocatedTables);
-u8 func_00398060(KwlnTask* task);
-u32 func_00398140(u32 task, u32* outFirst, u32* outSecond, u32* outByte, s32* outHalf);
-u8 func_003982d0(u32 task);
 void FUN_00398390(EvtPMCounter* counter, u32 limit);
 u32 FUN_003983a0(EvtPMCounter* counter);
 
 extern u32 FUN_00386ae0(u32 size, u32 flags);
-extern void FUN_00386b70(void* ptr, s32 slot, u32 size);
-extern s32 FUN_00195460();
 extern void* kwlnTaskGetWorkData();
 extern KwlnTask* FUN_00194e10(void* name, s32 prio, s32 a2, s32 a3, void* update, void* destroy, void* work);
 extern EvtPMReaderWork* dds3GetProcessWorkData();
@@ -236,7 +231,7 @@ void FUN_00397d60(void)
 }
 
 // FUN_00397EC0
-void FUN_00397ec0(u32 eventId, u32 variantId, u32 field14, u32 useAllocatedTables)
+KwlnTask* FUN_00397ec0(u32 eventId, u32 variantId, u32 field14, u32 useAllocatedTables)
 {
     EvtPMReaderWork* reader;
 
@@ -247,7 +242,7 @@ void FUN_00397ec0(u32 eventId, u32 variantId, u32 field14, u32 useAllocatedTable
     reader->field14 = field14;
     reader->useAllocatedTables = useAllocatedTables;
     reader->loadDirectory = 0;
-    FUN_00194e10("evtPMFileReader", 0xf, 1, 1, FUN_00397950, FUN_00397d60, reader);
+    return FUN_00194e10("evtPMFileReader", 0xf, 1, 1, FUN_00397950, FUN_00397d60, reader);
 }
 
 // FUN_00397F80
@@ -270,12 +265,12 @@ KwlnTask* FUN_00397f80(u32 eventId, u32 variantId, u32 field14, u32 useAllocated
 }
 
 // FUN_00398060
-u8 func_00398060(KwlnTask* task)
+u32 func_00398060(KwlnTask* task)
 {
     EvtPMReaderWork* reader;
     s32 exists;
 
-    exists = FUN_00195460(task);
+    exists = kwlnTaskExists(task);
     if (exists == 0)
     {
         K_Assert("mt_evtPMFileReader.c", 0x115);
@@ -294,7 +289,7 @@ EvtEntryRecord* FUN_003980e0(KwlnTask* task)
 {
     s32 exists;
 
-    exists = FUN_00195460(task);
+    exists = kwlnTaskExists(task);
     if (exists == 0)
     {
         K_Assert("mt_evtPMFileReader.c", 0x127);
@@ -305,7 +300,7 @@ EvtEntryRecord* FUN_003980e0(KwlnTask* task)
 }
 
 // FUN_00398140
-u32 func_00398140(u32 task, u32* outFirst, u32* outSecond, u32* outByte, s32* outHalf)
+u32 func_00398140(KwlnTask* task, s32* outFirst, s32* outSecond, s32* outByte, s32* outHalf)
 {
     EvtPMReaderWork* reader;
     s32 exists;
@@ -319,7 +314,7 @@ u32 func_00398140(u32 task, u32* outFirst, u32* outSecond, u32* outByte, s32* ou
     ctx = &context;
     memset(ctx, 0, sizeof(context));
 
-    exists = FUN_00195460(task);
+    exists = kwlnTaskExists(task);
     if (exists == 0)
     {
         K_Assert("mt_evtPMFileReader.c", 0x115);
@@ -366,13 +361,13 @@ u32 func_00398140(u32 task, u32* outFirst, u32* outSecond, u32* outByte, s32* ou
 }
 
 // FUN_003982D0
-u8 func_003982d0(u32 task)
+u32 func_003982d0(KwlnTask* task)
 {
     EvtPMReaderWork* reader;
     s32 exists;
     s32 found;
 
-    exists = FUN_00195460(task);
+    exists = kwlnTaskExists(task);
     if (exists == 0)
     {
         K_Assert("mt_evtPMFileReader.c", 0x115);

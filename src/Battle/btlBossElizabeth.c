@@ -27,11 +27,6 @@
 /* Recovered battle-misc support prelude */
 /* The Elizabeth call at 0x002fd258 passes only the two unit pointers. */
 typedef int (*code)(...);
-u32 func_002fcaa0(BtlAction* action, u32* outSlots);
-u32 func_002fd060(BtlAction* action);
-u32 func_002fd160(BtlAction* action);
-u8 FUN_002fd500(void);
-u8 FUN_002fdfa0(void);
 u32 FUN_002fdfe0(int cameraAddress);
 /* The view this file has of FUN_00301750 (datCalc.c, where it returns s8): retail tests its raw result at 002fbfcc
  * (jal; bnez v0) and narrows it itself where it wants the sign (dsll32/dsra32 24 at 002fbf94 and in func_002fd160).
@@ -46,139 +41,6 @@ s32 FUN_00301750(DatUnit* unit, u32 buffIndex);
  * retail's relocation there. Measured nd 200 -> 62 at 448/448B. */
 extern void* FUN_004e3630(void);
 
-extern const BtlCameraStateEntry gBtlBossCameraStateEntries[][BTLCAMERA_STATE_MAX];
-
-
-
-const BtlCameraStateEntry gBtlBossCameraStateEntries[3][BTLCAMERA_STATE_MAX] =
-{
-    {
-        {NULL, NULL, 0, 0, NULL},
-        {NULL, NULL, 1, 0, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e8d20, func_002e8d40, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e4a40, NULL, 1, 0, NULL},
-        {func_002e70b0, (void(*)(BtlCamera*))func_002e71c0, 1, 1, NULL},
-        {func_002e7210, (void(*)(BtlCamera*))func_002e7320, 1, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e7330, (void(*)(BtlCamera*))func_002e7680, 1, 1, NULL},
-        {func_002e76a0, func_002e7710, 1, 1, NULL},
-        {func_002e77c0, (void(*)(BtlCamera*))func_002e7810, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {func_002e4f50, (void(*)(BtlCamera*))func_002e5040, 1, 0, NULL},
-        {(void(*)(BtlCamera*))func_002e5060, NULL, 1, 0, NULL},
-        {(void(*)(BtlCamera*))func_002e58a0, NULL, 1, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e58a0, NULL, 1, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e7880, NULL, 1, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e7890, NULL, 1, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e82b0, func_002e87b0, 1, 1, NULL},
-        {NULL, NULL, 1, 0, NULL},
-        {NULL, NULL, 1, 0, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {func_002e8820, NULL, 0, 1, NULL},
-        {func_002e8a40, (void(*)(BtlCamera*))func_002e8c80, 0, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e8c90, NULL, 0, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e8c90, NULL, 0, 1, NULL},
-        {NULL, NULL, 1, 0, NULL},
-        {NULL, NULL, 1, 0, NULL},
-        {(void(*)(BtlCamera*))func_002e8d70, NULL, 1, 1, NULL},
-        {NULL, NULL, 0, 1, NULL},
-        {NULL, NULL, 0, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e8e20, NULL, 1, 0, NULL},
-        {(void(*)(BtlCamera*))func_002e8f40, NULL, 1, 0, NULL},
-        {NULL, NULL, 1, 0, NULL},
-    },
-    {
-        {NULL, NULL, 0, 0, NULL},
-        {NULL, NULL, 1, 0, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 0, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e5060, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e7890, NULL, 1, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e82b0, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 0, NULL},
-        {NULL, NULL, 1, 0, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {func_002e8820, NULL, 0, 1, NULL},
-        {func_002e8a40, (void(*)(BtlCamera*))func_002e8c80, 0, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e8c90, NULL, 0, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e8c90, NULL, 0, 1, NULL},
-        {NULL, NULL, 1, 0, NULL},
-        {NULL, NULL, 1, 0, NULL},
-        {(void(*)(BtlCamera*))func_002e8d70, NULL, 1, 1, NULL},
-        {NULL, NULL, 0, 1, NULL},
-        {NULL, NULL, 0, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e8e20, NULL, 1, 0, NULL},
-        {(void(*)(BtlCamera*))func_002e8f40, NULL, 1, 0, NULL},
-        {NULL, NULL, 1, 0, NULL},
-    },
-    {
-        {NULL, NULL, 0, 0, NULL},
-        {NULL, NULL, 1, 0, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {func_002e8820, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {func_002e8820, NULL, 1, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e9060, NULL, 1, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e9060, NULL, 1, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e9060, NULL, 1, 0, NULL},
-        {(void(*)(BtlCamera*))func_002e9060, NULL, 1, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e9060, NULL, 1, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e9060, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {func_002e8820, NULL, 1, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e4a30, NULL, 1, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e4a30, NULL, 1, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e4a30, NULL, 1, 1, NULL},
-        {func_002e8820, NULL, 1, 1, NULL},
-        {func_002e8820, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 0, NULL},
-        {NULL, NULL, 1, 0, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {func_002e8820, NULL, 0, 1, NULL},
-        {func_002e8a40, (void(*)(BtlCamera*))func_002e8c80, 0, 1, NULL},
-        {func_002e8820, NULL, 0, 1, NULL},
-        {func_002e8820, NULL, 0, 1, NULL},
-        {NULL, NULL, 1, 0, NULL},
-        {NULL, NULL, 1, 0, NULL},
-        {(void(*)(BtlCamera*))func_002e8d70, NULL, 1, 1, NULL},
-        {NULL, NULL, 0, 1, NULL},
-        {NULL, NULL, 0, 1, NULL},
-        {func_002e8820, NULL, 1, 0, NULL},
-        {func_002e8820, NULL, 1, 0, NULL},
-        {NULL, NULL, 1, 0, NULL},
-    },
-};
 extern u32 func_002f6ab0(BtlAction* action);
 extern void func_002d3fe0(BtlUnit* unit);
 typedef struct BtlBossAnimRecord
@@ -1971,7 +1833,7 @@ f32 func_002fc5d0(const BtlUnit* actor, const BtlUnit* target, u16 mode)
 // FUN_002FCAA0
 
 
-u32 func_002fcaa0(BtlAction* action, u32* outSlots)
+u32 func_002fcaa0(BtlAction* action, struct BtlFormationState** outSlots)
 {
     u16 encounterId;
     u32 result;
@@ -1993,9 +1855,9 @@ u32 func_002fcaa0(BtlAction* action, u32* outSlots)
                 {
                 case 0x10b:
                 case 0x10c:
-                    *outSlots = gBtl->bossSlots[0].value;
-                    outSlots[1] = gBtl->bossSlots[1].value;
-                    outSlots[2] = gBtl->bossSlots[2].value;
+                    *outSlots = gBtl->bossSlots[0].formation;
+                    outSlots[1] = gBtl->bossSlots[1].formation;
+                    outSlots[2] = gBtl->bossSlots[2].formation;
                     caseResult = 1;
                     break;
                 default:
@@ -2018,9 +1880,9 @@ u32 func_002fcaa0(BtlAction* action, u32* outSlots)
                 switch (action->unit->charId)
                 {
                 case 0x108:
-                    *outSlots = gBtl->bossSlots[0].value;
-                    outSlots[1] = gBtl->bossSlots[1].value;
-                    outSlots[2] = gBtl->bossSlots[2].value;
+                    *outSlots = gBtl->bossSlots[0].formation;
+                    outSlots[1] = gBtl->bossSlots[1].formation;
+                    outSlots[2] = gBtl->bossSlots[2].formation;
                     caseResult = 1;
                     break;
                 default:
@@ -2043,9 +1905,9 @@ u32 func_002fcaa0(BtlAction* action, u32* outSlots)
                 switch (action->unit->charId)
                 {
                 case 0x10f:
-                    *outSlots = gBtl->bossSlots[0].value;
-                    outSlots[1] = gBtl->bossSlots[1].value;
-                    outSlots[2] = gBtl->bossSlots[2].value;
+                    *outSlots = gBtl->bossSlots[0].formation;
+                    outSlots[1] = gBtl->bossSlots[1].formation;
+                    outSlots[2] = gBtl->bossSlots[2].formation;
                     caseResult = 1;
                     break;
                 default:
@@ -2068,9 +1930,9 @@ u32 func_002fcaa0(BtlAction* action, u32* outSlots)
                 switch (action->unit->charId)
                 {
                 case 0x110:
-                    *outSlots = gBtl->bossSlots[0].value;
-                    outSlots[1] = gBtl->bossSlots[1].value;
-                    outSlots[2] = gBtl->bossSlots[2].value;
+                    *outSlots = gBtl->bossSlots[0].formation;
+                    outSlots[1] = gBtl->bossSlots[1].formation;
+                    outSlots[2] = gBtl->bossSlots[2].formation;
                     caseResult = 1;
                     break;
                 default:
@@ -2093,9 +1955,9 @@ u32 func_002fcaa0(BtlAction* action, u32* outSlots)
                 switch (action->unit->charId)
                 {
                 case 0x126:
-                    *outSlots = gBtl->bossSlots[0].value;
-                    outSlots[1] = gBtl->bossSlots[1].value;
-                    outSlots[2] = gBtl->bossSlots[2].value;
+                    *outSlots = gBtl->bossSlots[0].formation;
+                    outSlots[1] = gBtl->bossSlots[1].formation;
+                    outSlots[2] = gBtl->bossSlots[2].formation;
                     caseResult = 1;
                     break;
                 default:
@@ -2118,9 +1980,9 @@ u32 func_002fcaa0(BtlAction* action, u32* outSlots)
                 switch (action->unit->charId)
                 {
                 case 0xe9:
-                    *outSlots = gBtl->bossSlots[0].value;
-                    outSlots[1] = gBtl->bossSlots[1].value;
-                    outSlots[2] = gBtl->bossSlots[2].value;
+                    *outSlots = gBtl->bossSlots[0].formation;
+                    outSlots[1] = gBtl->bossSlots[1].formation;
+                    outSlots[2] = gBtl->bossSlots[2].formation;
                     caseResult = 1;
                     break;
                 default:
@@ -2143,9 +2005,9 @@ u32 func_002fcaa0(BtlAction* action, u32* outSlots)
                 switch (action->unit->charId)
                 {
                 case 0xea:
-                    *outSlots = gBtl->bossSlots[0].value;
-                    outSlots[1] = gBtl->bossSlots[1].value;
-                    outSlots[2] = gBtl->bossSlots[2].value;
+                    *outSlots = gBtl->bossSlots[0].formation;
+                    outSlots[1] = gBtl->bossSlots[1].formation;
+                    outSlots[2] = gBtl->bossSlots[2].formation;
                     caseResult = 1;
                     break;
                 default:
@@ -2175,9 +2037,9 @@ u32 func_002fcaa0(BtlAction* action, u32* outSlots)
                 case 0xee:
                 case 0xef:
                 case 0xf0:
-                    *outSlots = gBtl->bossSlots[0].value;
-                    outSlots[1] = gBtl->bossSlots[1].value;
-                    outSlots[2] = gBtl->bossSlots[2].value;
+                    *outSlots = gBtl->bossSlots[0].formation;
+                    outSlots[1] = gBtl->bossSlots[1].formation;
+                    outSlots[2] = gBtl->bossSlots[2].formation;
                     caseResult = 1;
                     break;
                 default:
@@ -2260,11 +2122,11 @@ struct BtlFormationState* FUN_002fcf50(BtlAction* action)
 // FUN_002FD060
 
 
-u32 func_002fd060(BtlAction* action)
+struct BtlFormationState* func_002fd060(BtlAction* action)
 {
     u16 encounterId;
-    u32 result;
-    u32 caseResult;
+    struct BtlFormationState* result;
+    struct BtlFormationState* caseResult;
 
     encounterId = gBtl->startInfo.enmUnits->encountId;
     switch (encounterId)
@@ -2279,7 +2141,7 @@ u32 func_002fd060(BtlAction* action)
             else
             {
                 if (action->unit->charId == 0x112)
-                    caseResult = gBtl->bossSlots[0].value;
+                    caseResult = gBtl->bossSlots[0].formation;
                 else
                     caseResult = 0;
             }
@@ -2296,7 +2158,7 @@ u32 func_002fd060(BtlAction* action)
             else
             {
                 if (action->unit->charId == 0xf1)
-                    caseResult = gBtl->bossSlots[0].value;
+                    caseResult = gBtl->bossSlots[0].formation;
                 else
                     caseResult = 0;
             }
@@ -2313,11 +2175,11 @@ u32 func_002fd060(BtlAction* action)
 // FUN_002FD160
 
 
-u32 func_002fd160(BtlAction* action)
+struct BtlFormationState* func_002fd160(BtlAction* action)
 {
     s8 helperResult;
-    u32 result;
-    u32 caseResult;
+    struct BtlFormationState* result;
+    struct BtlFormationState* caseResult;
     u16 encounterId;
 
     encounterId = gBtl->startInfo.enmUnits->encountId;
@@ -2334,7 +2196,7 @@ u32 func_002fd160(BtlAction* action)
             {
                 helperResult = (s8)FUN_00301750(action->unit->datUnit, 0xb);
                 if (helperResult > 0)
-                    caseResult = gBtl->bossSlots[0].value;
+                    caseResult = gBtl->bossSlots[0].formation;
                 else
                     caseResult = 0;
             }
@@ -2461,7 +2323,7 @@ u32 FUN_002fd4a0(void)
 }
 
 // FUN_002FD500
-u8 FUN_002fd500(void)
+u32 FUN_002fd500(void)
 {
   return gBtl->bossPakTask != NULL;
 }

@@ -106,10 +106,7 @@ extern const f32 gSflPanelEffectAlpha[];
 extern const s32 gSflPanelCrestKeys[];
 extern const f32 gSflPanelCrestAlpha[];
 extern f32 gSflPanelCrestAngle[];
-extern f32 gSflPanelSecondaryScale;
-extern f32 gSflPanelGlowPulse;
 extern f32 gSflPanelGlowAngle;
-extern f32 gPI2;
 
 /* The base quad is scaled by the literal 1.0f: retail's first scale loop (0x0023DC44) keeps its test and increment and has no body,
  * because b210 folds a literal factor (and not a variable, a `const` or an inline argument). The secondary quad's real scale

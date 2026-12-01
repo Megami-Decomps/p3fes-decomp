@@ -85,4 +85,13 @@ typedef char EvtPMCounter_size_must_be_0x08[sizeof(EvtPMCounter) == 0x08 ? 1 : -
 void FUN_00398390(EvtPMCounter* counter, u32 limit);
 u32 FUN_003983a0(EvtPMCounter* counter);
 
+typedef struct KwlnTask KwlnTask;
+KwlnTask* FUN_00397ec0(u32 eventId, u32 variantId, u32 field14, u32 useAllocatedTables);
+
+u32 func_00398060(KwlnTask* task);
+
+u32 func_00398140(KwlnTask* task, s32* outFirst, s32* outSecond, s32* outByte, s32* outHalf);
+
+u32 func_003982d0(KwlnTask* task);
+
 #endif

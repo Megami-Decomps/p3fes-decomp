@@ -26,10 +26,6 @@ typedef struct BaiEffectFrame
 
 #define BAI_MAIN_ACTIVE 1
 
-static inline f32 baiMul(f32 left, f32 right)
-{
-    return left * right;
-}
 
 typedef struct
 {

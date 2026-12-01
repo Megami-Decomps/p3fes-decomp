@@ -18,7 +18,8 @@
 #include "Main/Battle/Data/datPersona.h"
 #include "Main/Battle/Data/datUnit.h"
 #include "Kernel/Kwln/kwlnTask.h"
-#include "Battle/btlCalls.h"
+#include "Battle/btlCallsCommon.h"
+#include "Battle/btlMain.h"
 #include "Battle/btlSound.h"
 #include "Main/Battle/Panel/bp_root.h"
 #include "Battle/btlCastMessage.h"
@@ -82,14 +83,6 @@ typedef struct
   u32 param;
 } BtlVoicePacketC09Work;
 
-// 6 bytes. Voice movie table row, indexed from voice id 272.
-typedef struct
-{
-  u16 unk_00;
-  u16 firstPersonaId;
-  u16 secondPersonaId;
-} BtlVoiceEntry;
-
 typedef struct
 {
   u16 voiceId;
@@ -128,6 +121,7 @@ extern u32 btlVoice002e2a60(void* work);
 
 #include "Battle/btlVoice.h"
 #include "Utils.h"
+#include "Battle/btlTarget.h"
 #define CONCAT13(a, b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
 #define CONCAT44(a, b) ((((u64)(u32)(a)) << 32) | (u32)(b))
 extern const RwV3d sBtlVoiceElizabethCamA __attribute__((aligned(8)));
@@ -163,7 +157,6 @@ extern void FUN_002a3110(void *param_1, float param_2);
 extern f32 tanf(f32 angle);
 extern BtlBossCameraKey gBtlEncounter1b4CameraKey;
 extern f32 gBtlVoiceFaceAngleLimit;
-extern f32 gBtlCameraFovDefault;
 extern f32 func_002d1f30(RtQuat *, RtQuat *);
 extern void btlTargetPositionToCell(s16* outX, s16* outZ, f32* position);
 extern void FUN_002d7890(BtlAction* action, u32 mode);
@@ -177,7 +170,6 @@ u32 func_002f43a0(BtlAction* action);
 void func_002f4410(BtlAction* unused);
 u32 func_002f4480(BtlAction* action);
 extern u32 func_002f8a40(BtlUnit* unit);
-extern u32 FUN_002d5bf0(BtlUnit* unit);
 extern u8 FUN_002fdfa0();
 extern BtlCameraSeqTable gB64CamHeroByWeapon[];
 extern B64CameraScript gB64CamCh2[];
@@ -218,9 +210,6 @@ extern f32 DAT_00699244[];
 extern f32 DAT_00699250[];
 extern f32 DAT_0069925c[];
 extern f32 DAT_00699268[];
-extern f32 gSflPanelGlowPulse;
-extern BtlVoiceEntry* gDatFusionSpellRecipes;
-extern u32 iGpffffb810;
 extern u32 FUN_0010a720();
 extern u32 FUN_0010a770();
 extern KwlnTask* func_001166a0();
@@ -237,11 +226,8 @@ extern u32 func_00116f30(KwlnTask* task);
 extern void func_00116f50(KwlnTask* task);
 extern void FUN_0017b2e0(u16 charId, u16 index, s32 enabled);
 extern u32 FUN_0017b3d0(u16 voiceId,u16 index);
-extern u32 FUN_0018b360();
-extern void FUN_0018b380(KwlnTask* task);
 extern KwlnTask* h_permixefcCreateBtlEscEfectDrawTask();
 extern s32 FUN_0018f0a0(KwlnTask* task);
-extern s32 FUN_0018f0b0(KwlnTask* task);
 extern u32 func_0018f0c0(KwlnTask* task);
 extern void func_0018f0e0(KwlnTask* task);
 /* Old-style on purpose: retail passes the position array (stack.floats3) to FUN_001FF410, which bp_root.c defines with no parameter. */
@@ -262,18 +248,13 @@ extern void FUN_002bfcb0(BtlAction* action, void* target, u8 arg2,
 extern u16 btlTargetGetUnitIndex(BtlTarget* target);
 extern void func_002d3fe0(BtlUnit* unit);
 extern void FUN_002d7890(BtlAction* action, u32 mode);
-extern u32 FUN_002e2a60(int *param_1);
 u32 func_002f6330(BtlCamera *camera);
 u32 func_002f6510(BtlCamera *camera);
 extern u32 FUN_002fd2e0(u32 param_1, u16 param_2);
-extern u32 FUN_002fd500(void);
 /* old-style split: datCalc.h declares u8 FUN_00308a50; the retail callers in this unit use the full result register (no andi), which the u8 prototype adds (FUN_002e4f50 nd 0 -> 48) */
-extern u32 func_00308a50(u16 id);
 extern void FUN_004c6be0(float* out, const RwV3d* basis, void* source);
 u32 func_002e2c70(u16 *work);
 u32 func_002e2cb0(u16 voiceId);
-void func_002e2d00(u16 voiceId);
-void func_002e2d40(void);
 u32 func_002e2d70(BtlVoicePacketA03Work* work);
 u32 func_002e3010(BtlVoicePacketA04Work* work);
 BtlVoiceCharSlot* func_002e3120(BtlAction* action);
@@ -284,7 +265,6 @@ u32 func_002e3650(BtlVoicePacketWaitWork* work);
 u32 func_002e3740(BtlVoicePacketWaitWork* work);
 void func_002e3830(u16 *work);
 u32 func_002e3870(void);
-void func_002e38a0(u16 param_1);
 u32 func_002e3900(BtlVoicePacketWaitWork* work);
 u32 func_002e39e0(BtlVoicePacketWaitWork* work);
 void func_002e3ae0(const u32* cue);
@@ -297,19 +277,9 @@ u32 func_002e3db0(void);
 u32 func_002e3e60(BtlVoicePacketC0AWork* work);
 void func_002e3f70(u16 *work);
 u32 func_002e3fb0(void);
-void func_002e3fe0(u16 param_1);
 u32 func_002e4040(BtlVoicePacketWaitWork* work);
-void func_002e40d0(void);
 u32 func_002e4120(BtlVoicePacketWaitWork* work);
-void func_002e41d0(void);
 void func_002e4240(BtlAction* action);
-u32 func_002e4290(u32 action);
-void func_002e42e0(u32 action);
-void func_002e4310(void);
-u32 func_002e4330(u32 action);
-s32 func_002e43a0(void);
-u32 func_002e4430(BtlAction* action, s32 skillId, u32 value2);
-u32 func_002e4720(u16 id);
 f32 func_002e6130(BtlUnit* from,BtlUnit* to,RwV3d* fromPos,RwV3d* toPos);
 void func_002e6a20(BtlCamera* camera, float duration);
 void func_002e7db0(BtlCamera* param_1);
@@ -321,8 +291,6 @@ u32 func_002eb250(BtlAction* action);
 void func_002eb2c0(BtlAction* unused);
 u32 func_002eb9e0(BtlAction* action);
 u32 func_002ebec0(BtlAction* action);
-void func_002ec4b0(BtlUnit* unit);
-void func_002ec990(BtlUnit* unit);
 u32 func_002ecbe0(void* unused);
 u32 func_002ecc20(void* unused);
 void func_002ecc60(s16 *param_1, s16 *param_2);
@@ -408,7 +376,7 @@ BtlPacket* btlVoice002e2be0(BtlAction* action, s32 value, s32 value2, s32 value3
 u32 func_002e2c70(u16 *work)
 
 {
-  FUN_0010a2e0(gBtl->voicePlayback.bank,4,*work);
+  func_0010a2e0(gBtl->voicePlayback.bank,4,*work);
   return 1;
 }
 
@@ -429,7 +397,7 @@ u32 func_002e2cb0(u16 voiceId)
 void func_002e2d00(u16 voiceId)
 
 {
-  FUN_0010a2e0(gBtl->voicePlayback.idBank,2,voiceId);
+  func_0010a2e0(gBtl->voicePlayback.idBank,2,voiceId);
   return;
 }
 
@@ -461,7 +429,7 @@ u32 func_002e2d70(BtlVoicePacketA03Work* work)
       gBtl->voicePlayback.idBank = 5;
       break;
     }
-    if (iGpffffb810 == 0) {
+    if (gBtlVoiceAfsLoaded == 0) {
       gBtl->voicePlayback.idBuffer = 0;
       result = FUN_0010a770(gBtl->btlTask,
                             gBtl->voicePlayback.idBank,
@@ -549,7 +517,7 @@ u32 func_002e3010(BtlVoicePacketA04Work* work)
   s32 status;
 
   if (work->state == 0) {
-    FUN_0010a2e0(work->arg0,work->arg1,work->arg2);
+    func_0010a2e0(work->arg0,work->arg1,work->arg2);
     work->state = 1;
   }
   if ((work->flags & 1) != 0) {
@@ -831,7 +799,7 @@ u32 func_002e3870(void)
 }
 
 // FUN_002e38a0
-void func_002e38a0(u16 voiceId)
+BtlPacket* func_002e38a0(u16 voiceId)
 {
   BtlPacket* packet;
   BtlVoicePacketC03Work* work;
@@ -842,6 +810,7 @@ void func_002e38a0(u16 voiceId)
   packet->updateFunc = (BtlPacketUpdateFunc)func_002e3870;
   work = (BtlVoicePacketC03Work*)packet->workData;
   work->voiceId = voiceId;
+  return packet;
 }
 
 // FUN_002e3900
@@ -1013,13 +982,13 @@ void func_002e3d50(BtlVoicePacketC09Work* work)
 {
     KwlnTask* playbackTask;
     s32 voiceId;
-    const BtlVoiceEntry* entries;
+    const DatCalcRecipeRow* entries;
     u32 personaIds[2];
 
     entries = gDatFusionSpellRecipes;
     voiceId = work->param;
-    personaIds[0] = entries[voiceId - 0x110].firstPersonaId;
-    personaIds[1] = entries[voiceId - 0x110].secondPersonaId;
+    personaIds[0] = entries[voiceId - 0x110].first;
+    personaIds[1] = entries[voiceId - 0x110].second;
     playbackTask = h_permixefcCreatePerEfcMixraidDrawTask(gBtl->btlTask, voiceId, personaIds);
     gBtl->voiceMovie = playbackTask;
 }
@@ -1031,7 +1000,7 @@ u32 func_002e3db0(void)
 {
   s32 status;
   
-  status = FUN_0018b360(gBtl->voiceMovie);
+  status = func_0018b360(gBtl->voiceMovie);
   return status == 1;
 }
 // FUN_002e3de0
@@ -1055,7 +1024,7 @@ u32 func_002e3e60(BtlVoicePacketC0AWork* work)
 {
     if (work->frame == 0)
     {
-        FUN_0018b380(gBtl->voiceMovie);
+        func_0018b380(gBtl->voiceMovie);
     }
     else
     {
@@ -1117,7 +1086,7 @@ u32 func_002e3fb0(void)
 
 /* Removing this loses FUN_002f4e70 (MATCH nd0 -> MISMATCH nd12) - measured W161. */
 // FUN_002e3fe0
-void func_002e3fe0(u16 voiceId)
+BtlPacket* func_002e3fe0(u16 voiceId)
 {
   BtlPacket* packet;
   BtlVoicePacketC0BWork* work;
@@ -1128,6 +1097,7 @@ void func_002e3fe0(u16 voiceId)
   packet->updateFunc = (BtlPacketUpdateFunc)func_002e3fb0;
   work = (BtlVoicePacketC0BWork*)packet->workData;
   work->voiceId = voiceId;
+  return packet;
 }
 // FUN_002e4040
 u32 func_002e4040(BtlVoicePacketWaitWork* work)
@@ -1146,7 +1116,7 @@ u32 func_002e4040(BtlVoicePacketWaitWork* work)
 }
 
 // FUN_002e40d0
-void func_002e40d0(void)
+BtlPacket* func_002e40d0(void)
 {
   BtlPacket* packet;
   BtlVoicePacketWaitWork* work;
@@ -1157,6 +1127,7 @@ void func_002e40d0(void)
   work = (BtlVoicePacketWaitWork*)packet->workData;
   work->state = 0;
   work->frame = 0;
+  return packet;
 }
 
 // FUN_002e4120
@@ -1167,7 +1138,7 @@ u32 func_002e4120(BtlVoicePacketWaitWork* work)
   if (work->state == 0) {
     func_0018f0e0(gBtl->voiceMovie);
     work->state = 1;
-    work->frame = FUN_0018f0b0(gBtl->voiceMovie);
+    work->frame = func_0018f0b0(gBtl->voiceMovie);
   }
   else {
     endFrame = FUN_0018f0a0(gBtl->voiceMovie);
@@ -1181,7 +1152,7 @@ u32 func_002e4120(BtlVoicePacketWaitWork* work)
 }
 
 // FUN_002e41d0
-void func_002e41d0(void)
+BtlPacket* func_002e41d0(void)
 {
   BtlPacket* packet;
   BtlVoicePacketWaitWork* work;
@@ -1192,6 +1163,7 @@ void func_002e41d0(void)
   work = (BtlVoicePacketWaitWork*)packet->workData;
   work->state = 0;
   work->frame = 0;
+  return packet;
 }
 
 // FUN_002e4220
@@ -1236,9 +1208,9 @@ u32 func_002e4290(u32 action)
 
 
 // FUN_002e42c0
-void func_002e42c0(void)
+u32 func_002e42c0(void)
 {
-  FUN_002fd4a0();
+  return FUN_002fd4a0();
 }
 // FUN_002e42e0
 void func_002e42e0(u32 action)
@@ -1248,9 +1220,9 @@ void func_002e42e0(u32 action)
 
 /* Removing this loses func_002f6120 (MATCH nd0 -> MISMATCH nd12) - measured W296. */
 // FUN_002e4310
-void func_002e4310(void)
+u32 func_002e4310(void)
 {
-  FUN_002fd4a0();
+  return FUN_002fd4a0();
 }
 // FUN_002e4330
 u32 func_002e4330(u32 action)
@@ -1269,7 +1241,7 @@ u32 func_002e4330(u32 action)
 }
 
 // FUN_002e43a0
-s32 func_002e43a0(void)
+u32 func_002e43a0(void)
 
 {
   u32 (*callback)(BtlAction* action);
@@ -1615,7 +1587,7 @@ void func_002e4f50(BtlCamera* camera)
 
     action = camera->action;
     closeView = btlCameraGetCloseView(action);
-    if (func_00308a50(action->target.originalSpecificId) != 0)
+    if (FUN_00308a50(action->target.originalSpecificId) != 0)
         closeView = 1;
     FUN_002a54f0(camera, closeView, 10, 10);
 }
@@ -4172,7 +4144,6 @@ u32 func_002eb250(BtlAction* action)
     return 1;
 }
 
-extern BtlPacket* btlUnit002843e0(BtlUnit* unit, s16 frame);
 /* measured: func_002eb2c0 needs both opt_loop_invariants on and opt_lifetimes on (the register colours follow the declaration order: formation, formPacket, groupPacket, statePacket last, nd 11 -> 0). */
 #pragma push
 #pragma opt_loop_invariants on

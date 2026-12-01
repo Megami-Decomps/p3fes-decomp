@@ -1,4 +1,5 @@
 #include "Kosaka/k_spipe.h"
+#include "Kosaka/k_clump.h"
 #include "include_asm.h"
 #include "rw/rwplcore.h"
 #include "Kosaka/k_assert.h"
@@ -14,8 +15,6 @@
 
 
 extern u32 kwlnTaskIsPriorityGateAOpen(void);
-extern void func_001a8910(u32 param);
-extern u32 gUnk_008668f0[];
 
 
 
@@ -26,9 +25,6 @@ extern u32 gUnk_008668f0[];
 #include "Kosaka/Field/k_field.h"
 #include "Kosaka/Field/k_fldFrame.h"
 #include "Kosaka/Field/k_sceneDraw.h"
-extern s32 AddIntcHandler(s32 cause, s32 (*handler)(s32), s32 mode);
-extern s32 EnableIntc(s32 cause);
-extern s32 RemoveIntcHandler(s32 cause, s32 handle);
 typedef struct FldShadowRingWork FldShadowRingWork;
 typedef struct FldShadowRenderTex
 {
@@ -52,24 +48,10 @@ typedef struct FldShadowRenderTex
     RwV3d sourcePosition;   // 0x74
     RwV3d projectionAxis;   // 0x80
 } FldShadowRenderTex;
-#define FLDSHADOW_RESOURCE_FLAGS_MATRIX 0x80000000
 #define FLDSHADOW_MODEL_FLAGS_SHADOWPASS 0x0004
-#define FLDSHADOW_VIEW_SCALE (*(const f32*)0x007cadb0)
-#define FLDSHADOW_FAR_SCALE (*(const f32*)0x007caf24)
-#define FLDSHADOW_CLEAR_COLOR ((RwRGBA*)0x007ce138)
-#define FLDSHADOW_TINT (*(const RwRGBA*)0x007cc144)
-#define FLDSHADOW_RENDER_ACTIVE (*(u32*)0x007ce158)
-#define FLDSHADOW_CHAR_RENDER_GUARD (*(u32*)0x007cc1ec)
-#define FLDSHADOW_CAMERA_OFFSET ((const RwV3d*)0x00678920)
-#define FLDSHADOW_TASK_NAME ((const char*)0x00678930)
-#define FLDSHADOW_SOURCE_FILE ((const char*)0x00678948)
-extern void K_SPipe_DestroyRenderTexForShadowTask(KwlnTask* renderTexTask);
-extern void FldShadow_DestroyCamera(RwCamera* camera);
 extern void FUN_004f1780(RwRaster* raster, u32 enabled);
 extern void* func_004d0be0(void* texture, RwRaster* raster);
-extern RwCamera* func_004ca090(void);
 extern RwCamera* func_004d1840(RwCamera* camera, RwFrame* frame);
-extern RwMatrix* func_004c2fb0(RwMatrix* matrixOut, RwMatrix* matrixIn);
 extern void func_00317a20(Model* model);
 extern void* FUN_004caf80(void* frame);
 extern void* func_004cde90(void* raster);
@@ -80,7 +62,6 @@ extern void* func_00464120(void* atomic, void* geometry, void* callback, void* c
 extern void func_004f2150(s32 primitiveType);
 extern void func_004f1f80(void);
 extern RwRGBA gFldShadowRingColor;
-extern void* memset(void* dest, u8 value, u32 size);
 extern void* func_00494cc0(void* colorData);
 extern void* func_00491a80(void* renderObject);
 extern void func_003176c0(Model* model);
@@ -138,215 +119,21 @@ typedef struct FldShadowAtomicContext
 } FldShadowAtomicContext;
 extern void* func_00464020(void* world, void* intersection, void* callback, void* data);
 extern void* func_004916d0(void* clump, void* callback, void* context);
-extern u32 gFogEnabled;
 void* FldShadow_ProjectTriangle(void* ignored1,
                     void* ignored2,
                     const FldShadowTriangle* tri,
                     void* data);
 KwlnTask* K_SPipe_CreateShadowNodeTask(KwlnTask* draw3DTask);
-typedef struct
-{
-    RwRGBA col1;
-    RwRGBA col2;
-    RwRGBA col3;
-    RwRGBA col4;
-} ShadowColors;
-static ShadowColors gShadowColors =
-{
-    {0, 0, 0, 0},
-    {0, 0, 0, 0},
-    {0, 0, 0, 255},
-    {0, 0, 0, 255}
-};
 typedef struct FldShadowRingWork
 {
     f32 radius;           // 0x00
     RpAtomic* renderObject; // 0x04
     RpMaterial* colorData;  // 0x08
 } FldShadowRingWork;
-#define K_FldShadow_SetAttachedShadowEnabled(model_, enabled_)                                            \
-    do                                                                                                     \
-    {                                                                                                      \
-        s32 i;                                                                                             \
-                                                                                                           \
-        for (i = 0; i < 5; i++)                                                                            \
-        {                                                                                                  \
-            if ((enabled_) != 0)                                                                           \
-            {                                                                                              \
-                (model_)->attachedWpns[i].flags |= 1;                                                     \
-            }                                                                                              \
-            else                                                                                           \
-            {                                                                                              \
-                (model_)->attachedWpns[i].flags &= ~1;                                                    \
-            }                                                                                              \
-        }                                                                                                  \
-    } while (false)
-#define K_FldShadow_UsesCharRenderGuard(model_)                                                           \
-    ((model_)->type == MODEL_TYPE_BTLCHAR &&                                                              \
-     ((model_)->id == 2 || (model_)->id == 4 || (model_)->id == 5 ||                                     \
-      (model_)->id == 7 || (model_)->id == 8))
-#define K_FldShadow_PositionCamera(shadow_, direction_, modelPosition_, useCustom_, fallback_)         \
-    do                                                                                                  \
-    {                                                                                                   \
-        RwFrame* cameraFrame;                                                                           \
-        RwMatrixTolerance tolerance;                                                                    \
-        RwV2d viewWindow;                                                                               \
-        RwV3d translation;                                                                              \
-        RwMatrix* ltm;                                                                                  \
-        f32 scale;                                                                                      \
-                                                                                                        \
-        cameraFrame = (RwFrame*)(shadow_)->camera->object.object.parent;                               \
-        if ((useCustom_) != 0)                                                                          \
-        {                                                                                               \
-            cameraFrame->modelling.right = (direction_)->right;                                      \
-            cameraFrame->modelling.up = (direction_)->up;                                            \
-            cameraFrame->modelling.at = (direction_)->at;                                             \
-            RwEngineGetMatrixTolerances(&tolerance);                                                   \
-            RwMatrixOptimize(&cameraFrame->modelling, &tolerance);                                     \
-            RwMatrixUpdate(&cameraFrame->modelling);                                                   \
-        }                                                                                               \
-        else                                                                                            \
-        {                                                                                               \
-            cameraFrame->modelling = *((fallback_)());                                                \
-            RwEngineGetMatrixTolerances(&tolerance);                                                   \
-            RwMatrixOptimize(&cameraFrame->modelling, &tolerance);                                     \
-            RwMatrixUpdate(&cameraFrame->modelling);                                                   \
-        }                                                                                               \
-                                                                                                        \
-        scale = FLDSHADOW_VIEW_SCALE * (shadow_)->projectionDistance;                                 \
-        RwCameraSetFarClipPlane((shadow_)->camera, 10.0f * scale);                                               \
-        RwCameraSetNearClipPlane((shadow_)->camera, FLDSHADOW_FAR_SCALE * scale);                                \
-                                                                                                        \
-        if (func_001a01c0() == 1)                                                                       \
-        {                                                                                                \
-            viewWindow.x = 2.0f * scale;                                                               \
-            viewWindow.y = 2.0f * scale;                                                               \
-        }                                                                                                \
-        else                                                                                             \
-        {                                                                                                \
-            viewWindow.x = FLDSHADOW_FAR_SCALE * scale;                                                \
-            viewWindow.y = FLDSHADOW_FAR_SCALE * scale;                                                \
-        }                                                                                                \
-        RwCameraSetViewWindow((shadow_)->camera, &viewWindow);                                          \
-                                                                                                         \
-        translation.x = (modelPosition_)->x - cameraFrame->modelling.pos.x;                            \
-        translation.y = (modelPosition_)->y + ((shadow_)->projectionDistance / 2.0f) -                \
-                        cameraFrame->modelling.pos.y;                                                  \
-        translation.z = (modelPosition_)->z - cameraFrame->modelling.pos.z;                           \
-        translation.x += cameraFrame->modelling.at.x * ((shadow_)->camera->farPlane * -0.5f);         \
-        translation.y += cameraFrame->modelling.at.y * ((shadow_)->camera->farPlane * -0.5f);         \
-        translation.z += cameraFrame->modelling.at.z * ((shadow_)->camera->farPlane * -0.5f);         \
-                                                                                                         \
-        RwFrameTranslate(cameraFrame, &translation, rwCOMBINEPOSTCONCAT);                                 \
-        ltm = RwFrameGetLTM(cameraFrame);                                                               \
-        func_004c2fb0(ltm, ltm);                                                                        \
-    } while (false)
-#define K_FldShadow_DrawMapBands(camera_)                                                                 \
-    do                                                                                                     \
-    {                                                                                                      \
-        f32 recipZ;                                                                                        \
-                                                                                                           \
-        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)false);                                           \
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)false);                                         \
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)false);                                        \
-        RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEGOURAUD);                              \
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);                                               \
-        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);                                        \
-        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);                                    \
-                                                                                                           \
-        recipZ = 1.0f / (camera_)->nearPlane;                                                             \
-        K_FldShadow_Draw(0.0f, 0.0f, 128.0f, 48.0f, RwIm2DGetNearScreenZ(), recipZ,                       \
-                         &gShadowColors.col1, &gShadowColors.col2);                                      \
-                                                                                                           \
-        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);                                        \
-        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x3c803);                                    \
-        K_FldShadow_Draw(0.0f, 48.0f, 128.0f, 76.0f, RwIm2DGetNearScreenZ(), recipZ,                      \
-                         &gShadowColors.col2, &gShadowColors.col3);                                      \
-        K_FldShadow_Draw(0.0f, 76.0f, 128.0f, 128.0f, RwIm2DGetNearScreenZ(), recipZ,                     \
-                         &gShadowColors.col3, &gShadowColors.col4);                                      \
-                                                                                                           \
-        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);                                        \
-        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);                                    \
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);                               \
-    } while (false)
-#define K_FldShadow_RenderModelInline(shadow_, direction_, modelPosition_, useCustom_, fallback_, tintModel_, useCharRenderGuard_) \
-    do                                                                                                     \
-    {                                                                                                      \
-        RwRGBA originalColor;                                                                              \
-                                                                                                           \
-        K_FldShadow_PositionCamera((shadow_), (direction_), (modelPosition_), (useCustom_), (fallback_)); \
-        RwCameraClear((shadow_)->camera, FLDSHADOW_CLEAR_COLOR, rwCAMERACLEAR1 | rwCAMERACLEARZ);         \
-                                                                                                           \
-        if (RwCameraBeginUpdate((shadow_)->camera) == NULL)                                               \
-        {                                                                                                  \
-            K_Assert("k_shadow.c", (tintModel_) != 0 ? 1903 : 2032);                                    \
-            return;                                                                                        \
-        }                                                                                                  \
-                                                                                                           \
-        if ((tintModel_) != 0)                                                                             \
-        {                                                                                                  \
-            originalColor = *mdlGetColor((shadow_)->model);                                               \
-            mdlSetColor((shadow_)->model, &FLDSHADOW_TINT);                                               \
-        }                                                                                                  \
-                                                                                                           \
-        K_FldShadow_SetAttachedShadowEnabled((shadow_)->model, false);                                    \
-        FLDSHADOW_RENDER_ACTIVE = true;                                                                    \
-        if ((useCharRenderGuard_) != 0 && K_FldShadow_UsesCharRenderGuard((shadow_)->model) != 0)         \
-        {                                                                                                  \
-            FLDSHADOW_CHAR_RENDER_GUARD = false;                                                          \
-        }                                                                                                  \
-                                                                                                           \
-        (shadow_)->model->flags |= FLDSHADOW_MODEL_FLAGS_SHADOWPASS;                                     \
-        func_00317a20((shadow_)->model);                                                                   \
-        (shadow_)->model->flags &= ~FLDSHADOW_MODEL_FLAGS_SHADOWPASS;                                    \
-                                                                                                           \
-        if ((useCharRenderGuard_) != 0)                                                                    \
-        {                                                                                                  \
-            FLDSHADOW_CHAR_RENDER_GUARD = true;                                                           \
-        }                                                                                                  \
-        FLDSHADOW_RENDER_ACTIVE = false;                                                                   \
-        K_FldShadow_SetAttachedShadowEnabled((shadow_)->model, true);                                     \
-                                                                                                           \
-        if ((tintModel_) != 0)                                                                             \
-        {                                                                                                  \
-            mdlSetColor((shadow_)->model, &originalColor);                                                \
-        }                                                                                                  \
-                                                                                                           \
-        K_FldShadow_DrawMapBands((shadow_)->camera);                                                      \
-        if (gFogEnabled == true)                                                                           \
-        {                                                                                                  \
-            RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)false);                                      \
-        }                                                                                                  \
-        RwCameraEndUpdate((shadow_)->camera);                                                             \
-    } while (false)
 extern void kwlnRootDestroy3DDrawTask(KwlnTask* draw3DTask);
-KwlnTask* kwlnRootCreate2DDrawBeginTask();
-KwlnTask* kwlnRootCreate2DDrawBeginPreEndTask();
-KwlnTask* kwlnRootCreate2DDrawEndTask();
-KwlnTask* kwlnRootCreate3DOn2DZClearTask();
-KwlnTask* kwlnRootCreate3DOn2DDrawBeginTask();
-KwlnTask* kwlnRootCreate3DOn2DDrawEndTask();
-KwlnTask* kwlnRootCreateEtcDrawTask();
-KwlnTask* kwlnRootCreate3DDrawTask(KwlnTask* rootTask);
-KwlnTask* kwlnRootCreateDrawBustupTask();
-KwlnTask* kwlnRootCreateEtcDrawBeginTask();
-KwlnTask* kwlnRootCreateEtcDrawEndTask();
-KwlnTask* kwlnRootCreateShowRasterTask();
-KwlnTask* hmallocCreateTaskE();
-extern RwGlobals rwGlobals;
 #define KWLN_ALLOC2(size, flags) RwMalloc((size), (flags))
 #define KWLN_FREE(memory) RwFree(memory)
 #define KWLN_ALLOC3(count, size, flags) RwCalloc((count), (size), (flags))
-void* func_004c9ed0(RwCamera* camera, u32 param_2, u32 param_3);
-int func_004c4d20(void);
-void* func_004ce200(RwRaster* raster, u32 param2, s32 param3);
-void* func_004cbf20(void* image);
-void* func_004cdc70(void* image, RwRaster* raster);
-void* func_004cde00(RwRaster* raster);
-void func_004c7cf0(s32 value);
-void func_0010bff0(void);
-void func_0010c5f0(void);
-void func_005810f0(void);
 void H_Snd_StopBgm();
 typedef struct KwlnDraw3DWork
 {
@@ -354,11 +141,6 @@ typedef struct KwlnDraw3DWork
     u32 rasterB;
 } KwlnDraw3DWork;
 
-#undef K_FldShadow_RenderModelInline
-#undef K_FldShadow_DrawMapBands
-#undef K_FldShadow_PositionCamera
-#undef K_FldShadow_UsesCharRenderGuard
-#undef K_FldShadow_SetAttachedShadowEnabled
 
 // FUN_00199440
 KwlnTask* kwlnRootCreate3DDrawTask(KwlnTask* rootTask)
@@ -437,7 +219,7 @@ KwlnTask* K_SPipe_Create3DDrwEndTask(KwlnTask* draw3DTask)
 void* K_SPipe_UpdateShadowNodeTask(KwlnTask* shadowNodeTask)
 {
     RwCameraClear(kwlnGetMainCamera(), kwlnGetClearColor(), rwCAMERACLEAR1 | rwCAMERACLEARZ);
-    func_001a8910((u32)gUnk_008668f0);
+    func_001a8910(&gUnk_008668f0);
 
     return KWLNTASK_CONTINUE;
 }

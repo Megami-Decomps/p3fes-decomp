@@ -137,6 +137,20 @@ int func_002ef9d0(void);
 u32 btlGetBossFlag(void);
 u32 func_002f24d0(void);
 
+BtlPacket* func_002e38a0(u16 voiceId);
+
+BtlPacket* func_002e3fe0(u16 voiceId);
+
+BtlPacket* func_002e40d0(void);
+
+BtlPacket* func_002e41d0(void);
+
+u32 func_002e42c0(void);
+
+u32 func_002e4310(void);
+
+u32 func_002e43a0(void);
+
 #endif
 u32 func_002e4910(BtlAction* action, s32 skillId, u32 value);
 u32 func_002e47a0(BtlAction* action, s32 skillId, u32 options);

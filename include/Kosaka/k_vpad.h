@@ -95,5 +95,8 @@ f32 func_001ecec0(void* data, s32 index);
 void func_001ed080(f32 value, RuntimeWork* work);
 void func_001ed0b0(RuntimeWork* work);
 s32 Vpad_HasEntries(void* workData);
+extern f32 gFldPadDefaultMoveSpeed; // 007ce230
+extern f32 gFldPadRunSpeedScale; // 007ce234
+extern f32 gFldPadCameraTurnStep; // 007ce22c
 
 #endif

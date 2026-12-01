@@ -40,23 +40,10 @@ HCdvd* K_FldEnemy_RequestTable(void)
  
  
 
-extern s32 iGpffffb598;
-extern f32 gPI2;
 
 
-FldUnitMdl gFldUnitsPcMdl[FLDUNIT_PC_MAX]; // 00871ea0
 
 
-static void FldUnit_ClearPcMdlSlot(s32 index)
-{
-    if (gFldUnitsPcMdl[index].mdl != NULL)
-    {
-        mdlDestroy(gFldUnitsPcMdl[index].mdl);
-        gFldUnitsPcMdl[index].mdl = NULL;
-        gFldUnitsPcMdl[index].type = 0;
-        gFldUnitsPcMdl[index].id = 0;
-    }
-}
 
 
 /* Removing this loses FUN_001cd8e0 (MATCH nd0 -> MISMATCH nd82) - measured W161. */
@@ -70,129 +57,7 @@ static void FldUnit_ClearPcMdlSlot(s32 index)
 #pragma opt_propagation on
 #pragma opt_loop_invariants off
 
-static inline void FldUnit_SetPcFormationPosition(s32 index,
-                                                    FldUnit* unit,
-                                                    RwMatrix* reference,
-                                                    const RwV3d* fieldPosition)
-{
-    RwV3d offset;
-    RwV3d position;
-    KwlnTask* collisCtlTask;
 
-    collisCtlTask = ((ResrcModelChar*)unit->resrc)->collisCtlTask;
-    switch (index)
-    {
-    case 0:
-        func_001adc20(collisCtlTask, fieldPosition);
-        break;
-    case 1:
-        position = reference->pos;
-        offset = reference->right;
-        RwV3dNormalize(&offset, &offset);
-        position.x += offset.x * 120.0f;
-        position.y += offset.y * 120.0f;
-        position.z += offset.z * 120.0f;
-        func_001adc20(collisCtlTask, &position);
-        break;
-    case 2:
-        position = reference->pos;
-        offset = reference->right;
-        RwV3dNormalize(&offset, &offset);
-        offset.x = -offset.x;
-        offset.y = -offset.y;
-        offset.z = -offset.z;
-        position.x += offset.x * 120.0f;
-        position.y += offset.y * 120.0f;
-        position.z += offset.z * 120.0f;
-        func_001adc20(collisCtlTask, &position);
-        break;
-    case 3:
-        position = reference->pos;
-        offset = reference->at;
-        RwV3dNormalize(&offset, &offset);
-        offset.x = -offset.x;
-        offset.y = -offset.y;
-        offset.z = -offset.z;
-        position.x += offset.x * 150.0f;
-        position.y += offset.y * 150.0f;
-        position.z += offset.z * 150.0f;
-        func_001adc20(collisCtlTask, &position);
-        break;
-    }
-}
-
-static inline void FldUnit_SetPcDungeonPosition(s32 index,
-                                                 FldUnit* unit,
-                                                 RwMatrix* reference,
-                                                 RwV3d* axis)
-{
-    RwV3d position;
-    RwV3d offset;
-    KwlnTask* task;
-    f32 angle;
-
-    task = ((ResrcModelChar*)unit->resrc)->collisCtlTask;
-    angle = ((ResrcVecParam*)unit->unk_168)->value10c;
-    switch (index)
-    {
-    case 0:
-        K_FldFrame_CtlRotate(task, axis, angle);
-        func_001adc20(task, &((ResrcVecParam*)unit->unk_168)->vec100);
-        break;
-    case 1:
-        position = reference->pos;
-        offset = reference->right;
-        RwV3dNormalize(&offset, &offset);
-        position.x += offset.x * 90.0f;
-        position.y += offset.y * 90.0f;
-        position.z += offset.z * 90.0f;
-        offset = reference->at;
-        RwV3dNormalize(&offset, &offset);
-        offset.x = -offset.x;
-        offset.y = -offset.y;
-        offset.z = -offset.z;
-        position.x += offset.x * 70.0f;
-        position.y += offset.y * 70.0f;
-        position.z += offset.z * 70.0f;
-        K_FldFrame_CtlRotate(task, axis, angle);
-        func_001adc20(task, &position);
-        break;
-    case 2:
-        position = reference->pos;
-        offset = reference->right;
-        RwV3dNormalize(&offset, &offset);
-        offset.x = -offset.x;
-        offset.y = -offset.y;
-        offset.z = -offset.z;
-        position.x += offset.x * 90.0f;
-        position.y += offset.y * 90.0f;
-        position.z += offset.z * 90.0f;
-        offset = reference->at;
-        RwV3dNormalize(&offset, &offset);
-        offset.x = -offset.x;
-        offset.y = -offset.y;
-        offset.z = -offset.z;
-        position.x += offset.x * 70.0f;
-        position.y += offset.y * 70.0f;
-        position.z += offset.z * 70.0f;
-        K_FldFrame_CtlRotate(task, axis, angle);
-        func_001adc20(task, &position);
-        break;
-    case 3:
-        position = reference->pos;
-        offset = reference->at;
-        RwV3dNormalize(&offset, &offset);
-        offset.x = -offset.x;
-        offset.y = -offset.y;
-        offset.z = -offset.z;
-        position.x += offset.x * 150.0f;
-        position.y += offset.y * 150.0f;
-        position.z += offset.z * 150.0f;
-        K_FldFrame_CtlRotate(task, axis, angle);
-        func_001adc20(task, &position);
-        break;
-    }
-}
 
 
 /* Removing this worsens func_001ce960 (nd2894 -> nd3129) - measured W161. */
@@ -214,37 +79,7 @@ typedef struct FldMarkerListNode
     struct FldMarkerListNode* next;   // 0x1f0
 } FldMarkerListNode;
 
-static u8* FldUnit_FindModelNode(u16 id)
-{
-    u8* node;
 
-    node = (u8*)MT_Scene_GetResListHead(RESRC_TYPE_14);
-    while (node != NULL && ((*(u16*)node & 0x3ff) != id))
-    {
-        node = (u8*)((FldMarkerListNode*)node)->next;
-    }
-    return node;
-}
-
-static void FldUnit_InitPcUnit(FldUnit* unit, u16 charId, u8* modelNode)
-{
-    unit->genusBase = (DatUnitGenusBase*)datUnitCreatePc(charId);
-    unit->mdl = (Model*)func_001cd9a0(charId);
-    unit->charId = charId;
-    unit->unk_44 = 0;
-    unit->unk_184 = datPersonaGetLevelByPcId(charId) & 0xff;
-    unit->unk_168 = modelNode;
-    if (charId == 1)
-    {
-        unit->unk_188 = datGetLevel(1) & 0xff;
-        unit->unk_174 = (KwlnTask*)K_Support_CreateFieldIconDrawTask(0, 0, 0x106f);
-    }
-    else
-    {
-        unit->scrCdvd = (HCdvd*)H_Cdvd_Request(
-            s__field_script_reserve_xxx_006837af + charId * 0x20 + 1, 0);
-    }
-}
 
 // Measured opt_common_subs off: nd506 -> 418, object 812/816; retained (under window).
 #pragma opt_common_subs reset

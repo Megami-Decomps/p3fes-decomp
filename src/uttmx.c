@@ -19,13 +19,7 @@
 extern void H_Maestro_00111c50(KwlnTask* hmaestroTask);
 extern void* func_004aa3d0(f32 param_1);
 extern void* func_004aa410(RwCamera* camera);
-extern void func_004a9d80(RwV2d* param_1, RwV2d* param_2, RwV2d* param_3);
 extern void* func_004a9bf0();
-extern void* func_004aef60(Rt2dObject* scene);
-extern void* func_004ae060(Rt2dObject* scene);
-extern void* func_004ae070(Rt2dObject* scene, f32 param_2, f32 param_3);
-extern void* func_004ae0c0(Rt2dObject* scene, f32 param_2, f32 param_3);
-extern void* func_004ae110(Rt2dObject* scene, RwRGBAReal* color);
 extern void* func_004b45b0(void* param_1, RwStream* stream);
 extern void* func_004b4c70(Rt2dMaestro* maestro);
 extern void* func_004b3cc0(Rt2dMaestro* maestro);
@@ -34,10 +28,6 @@ extern void* func_004b5330(Rt2dMaestro* maestro);
 extern void* func_004b4d60(Rt2dMaestro* maestro);
 extern void* func_004c1600(RwStream* stream, u32 param_2, u32 param_3, u32 param_4);
 extern void* RwStreamClose(RwStream* stream, void* param_2);
-extern RwMatrix* func_004c2fc0(RwReal oneMinusCosine, RwReal sine, RwMatrix* matrix, const RwV3d* axis, RwOpCombineType combineOp);
-extern RwV3d* func_004c6c20(RwV3d* pointsOut, const RwV3d* pointsIn, RwUInt32 pointCount, const RwMatrix* matrix);
-extern f32 sinf(f32 angle);
-extern f32 cosf(f32 angle);
 
 /* Rt2dMaestro, partial: only the animation pointer is read here. */
 struct Rt2dMaestro
@@ -64,7 +54,7 @@ typedef struct MaestroFrameRecord
 
 
 
-static s8 sMaestroVertexColor[4] = {-1, -1, -1, -1}; /* 0x007cb568: opaque white, the four vertex colours of a fresh image */
+static s8 sMaestroVertexColor[4] = {-1, -1, -1, -1}; // 0x007cb568: opaque white, the four vertex colours of a fresh image
 extern void* uttmxUpdateCutInDrawTask(KwlnTask* task);
 extern const char* H_Cdvd_ArchiveEntryName(HCdvd* cdvd, s32 entryIndex);
 extern void func_00102720(const char* path, const void* archive);
@@ -76,7 +66,6 @@ extern void func_004cde90(void* resource);
 extern void func_0010ec50(KwlnTask* task);
 extern u32 func_0018b700(void* animation);
 extern void* func_0018b6d0(s32 size);
-extern void FUN_003c7b90(void);
 /* 0x2a bytes. Per-effect header at the start of each effect archive file. */
 #include "Kernel/Kwln/kwln.h"
 #include "Script/scrTraceCode.h"
@@ -86,31 +75,12 @@ extern void FUN_003c7b90(void);
 #include "rw/rwplcore.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 extern char sMaestroSourceName[8]; /* "uttmx.c", the file name its asserts report */
-extern void H_Pad_IgnoreRumbleCallback(s32 a, s32 b, s32 c, s32 d);
-extern void func_004b6500(void);
-extern void func_004aa5c0(void);
-extern s32 func_004c2120(void* value);
-extern void func_004b7690(void* value);
-extern void func_004faec0(void* stream, s32 a, s32 b);
-extern void FUN_004f1780(void* target, s32 mode);
-extern void func_00191d70(void* target, void* pixels, s32 width, s32 height);
-extern void* func_004fa8f0(s32 mode);
 #define HSFD_TABLE(base, index) ((u8*)(base) + ((index) * 0x28))
 extern void func_004aa390(f32 nearPlane);
 extern void func_004a9f20(f32 x, f32 y, f32 z, f32 w);
 extern void* func_004a5470(void);
 extern void func_004a5dd0(void* image, const s8* c0, const s8* c1,
                           const s8* c2, const s8* c3);
-extern void* func_004cc5c0(const char* path);
-extern void* func_00490050(const char* path);
-extern void* func_004b7760(const char* message);
-extern void* RpClumpStreamRead(const char* path);
-extern void* func_004b69b0(const char* path);
-extern void* func_00464540(const char* path);
-extern void* func_0048d960(const char* path);
-extern void* func_004b79d0(u32 size, const void* source);
-extern void* RwTexDictionaryStreamRead(const char* path);
-extern void PS2RNA_Init(void);
 extern void* func_004ac570(void);
 extern void func_004ac5f0(void* image);
 extern void func_004ab1b0(void* image);
@@ -126,11 +96,6 @@ extern void func_004ab200(void* image, f32 x, f32 y);
 extern void func_004ab2c0(void* image, f32 x, f32 y);
 extern void func_004ab410(void* image, f32 x0, f32 y0, f32 x1, f32 y1,
                           f32 x2, f32 y2);
-extern void* func_0050b690(s32 arg1, u32 size, s32 arg3);
-extern void func_0050b710(void* ptr);
-extern void func_0051dbc0(s32 a0, void* a1, void* a2, u32 a3);
-extern s32 func_0051dc70(s32 a0, s32 a1, ...);
-extern s32 func_0051ddf0(s32 a0, s32 a1, ...);
 #define HSFD_ENTRY_COUNT 256
 #define HSFD_QUEUE_COUNT 1
 #define HSFD_DECODE_SLOTS 6
@@ -181,54 +146,14 @@ static HSfdAsyncEntry sSfdEntries[HSFD_ENTRY_COUNT];
 static u8* sSfdScratch;
 static u8* sSfdDecodeBuffer;
 static u8* sSfdFrameBuffers[4];
-static const char* const sSfdDecodePaths[] =
-{
-    "sound/BSE.hd", "sound/BSE.bd", "sound/BSE.sq",
-    "sound/spu/comse.hd", "sound/spu/comse.bd", "sound/spu/comse.sq",
-    "sound/spu/bse.hd", "sound/spu/bse.bd", "sound/spu/bse.sq"
-};
 static HSfdDmaDescriptor sSfdDmaDescriptor;
-extern void func_0051e028(s32 outputHandle, s32 channel, s32 count, s32 value);
-extern s32 func_0051df58(s32 outputHandle, s32 channel, s32 count, s32 value, ...);
-extern u32 FUN_00512868(void);
-extern u32 FUN_0051d5b0(u32 base, u32 stride, u32 count);
-extern u64 FUN_0051da48(u32 value);
-extern u64 FUN_0051da50(u64 size);
-extern void func_0051db00(u32 a0, u32 a1, u32 a2, ...);
-extern u32 FUN_0051d6f8(s32 size);
-extern void FUN_0051deb0(u32 channel, void* handle);
-extern void FUN_0051dd48(u32 channel, void* handle);
-extern s32 func_0050d3f0(void);
-extern s32 func_00502f60(void* threadParam);
-extern s32 func_005042a0(s32 threadId, void* arg);
-extern s32 FUN_0050d3a0(void);
-extern void func_005030f0(s32 threadId);
 static s32 sSfdResumePending;
 static s32 sSfdResumeThreadId;
-extern void func_004aa550(void* param1);
-extern void func_004b6350(void);
-extern void FUN_004b7630(void* param1);
-extern void func_00503060(s32 threadId, EeThreadStatus* status);
-extern void func_005030d0(s32 threadId);
-extern void* func_0057c680(void* descriptor);
-extern void* func_0057d5d8(void* descriptor);
-extern void func_0057e378(void* decoder, s32 mode);
-extern s32 func_0057e530(void* decoder, s32* status);
-extern void func_0057ee50(void* decoder);
-extern s32 func_00581840(void* decoder);
-extern void func_00584338(void* streamAux);
-extern void func_0057db58(void* decoder);
 extern void* func_004cdf30(void* raster, s32 palette);
 extern void* func_004ce200(void* raster, void* mipData, s32 level);
 extern void* func_004cde00(void* raster);
-extern void FUN_004d5e90(void);
 extern void func_004cde40(void* raster);
 extern void* RwStreamOpen(s32 source, s32 mode, void* stream);
-extern s32 RwStreamRead(void* stream, void* dst, u32 bytes);
-extern HSfdImage* func_004cbe00(u32 width, u32 height, u32 bits);
-extern void func_0010c7d0(HSfdQueueSlot* slot);
-extern void func_004cbf20(HSfdImage* image);
-extern void FlushCache(s32 mode);
 
 extern void func_00117470(KwlnTask* task);
 

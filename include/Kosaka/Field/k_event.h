@@ -122,5 +122,6 @@ u32 K_FldEvent_IsCharNearHeroBeforeBtl(u32 charId);
 KwlnTask* K_FldEvent_CreateTasks(KwlnTask* fldRootTask);
 void K_FldEvent_001cd650(KwlnTask* fldEventTask, u32 locked);
 void K_FldEvent_001cd670(KwlnTask* fldEventTask, u32 locked);
+extern char s__field_script_reserve_xxx_006837af[];
 
 #endif

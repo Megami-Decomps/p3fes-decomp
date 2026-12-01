@@ -17,24 +17,8 @@
 #include "h_snd.h"
 
 // Message work helpers defined in this unit.
-void FUN_0039f2a0(void);
-void FUN_003a3060(s32 stream);
 typedef int (*code)(...);
 
-extern u8 *FUN_003c3f40(u32 param_1);
-extern int FUN_0030bbb0(u8 param_1);
-extern u8 *comuDataGetUltimatePersonaName(int param_1);
-extern void FUN_0039f2a0_narg(void);
-void FUN_003a25f0(s32 stream, s32 enable);
-void FUN_003a2a30(s32 stream);
-void FUN_003a3420(s32 stream, s32 enable);
-void FUN_003a3e90(s32 stream, u32 mask);
-extern u8 *FUN_003c3f80(int param_1);
-extern u8 *func_0013bcb0(s32 param_1, s32 param_2);
-extern u32 FUN_003a51a0(int param_1);
-extern u32 FUN_00530da0_evtmsg(f32);
-extern void FUN_003a4010(); // unprototyped in retail callers (arguments keep their own widths)
-extern u32 FUN_003a5120(int param_1, int param_2);
 extern void FUN_003b7090(u16 param_1);
 
 #ifndef CONCAT44
@@ -44,25 +28,12 @@ extern void FUN_003b7090(u16 param_1);
 /* Region 0x390000-0x3CFFFF recovered prototypes */
 s32 func_0039ec70(EvtMessageWindow* window, u32 resource);
 s32 FUN_0039ed20(EvtMessageWindow* window, u32 resource);
-s32 func_0039edd0(EvtMessageWindow* window, u32 resource);
 void FUN_0039eef0(EvtMessageWindow* window, s32 channel, s32 value);
 void FUN_0039ef70(EvtMessageWindow* window, u32 channel, s32 id);
 void FUN_0039efd0(EvtMessageWindow* window, s32 channel, s32 id);
-void FUN_0039f050(EvtMessageWindow* window, u32 channel, u16 socialLink);
-void FUN_0039f0c0(EvtMessageWindow* window, u32 channel, u8 id);
 void FUN_0039f120(EvtMessageWindow* window, s32 channel, s32 eventNo, s32 arcana);
 void FUN_0039f190(EvtMessageWindow* window, s32 channel, s32 id);
-extern int FUN_0039ec70_call(int *param_1, u32 param_2);
-extern int FUN_0039ed20_call(int *param_1, u32 param_2);
-extern void FUN_0039eef0_call(int *param_1, int param_2, int param_3);
-extern void FUN_0039ef70_call(int *param_1, int param_2, int param_3);
-extern void FUN_0039efd0_call(int *param_1, int param_2, int param_3);
-extern void FUN_0039f120_call(int *param_1, int param_2, int param_3, int param_4);
-extern void FUN_0039f190_call(int *param_1, int param_2, int param_3);
-void evtMessageWindowReset(EvtMessageWindow* window);
 s32 FUN_0039f800(EvtMessageWindow* window);
-void FUN_0039fbd0(int param_1);
-extern void FUN_0039fbd0_call(int param_1);
 void* evtCardEffectCreateEffTask(KwlnTask* task);
 void* FUN_003a0e90(KwlnTask* task);
 void* evtMessageUpdateCardEffDrawProcTask(KwlnTask* task);

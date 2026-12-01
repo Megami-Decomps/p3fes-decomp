@@ -17,6 +17,7 @@
 #include "h_permixefc.h"
 #include "Kosaka/k_battle.h"
 #include "Yajima/y_misc.h"
+#include "libc.h"
 
 
 
@@ -24,7 +25,6 @@
 
 
 
-extern void* memset(void* dst, int value, u32 count);
 
 extern f32 acosf(f32 value);
 static const RwV3d sKBattleAxis = { 0.0f, 1.0f, 0.0f }; // 00683b78
@@ -36,9 +36,6 @@ static const RwV3d sKBattleForward = { 0.0f, 0.0f, 1.0f }; // 00683b88
 
 extern void* func_001d7d40(KwlnTask* task);
 extern void func_001d89b0(KwlnTask* task);
-extern void* func_001a91b0(KwlnTask* task, const RwV3d* position);
-extern void func_001a9390(KwlnTask* task, void* handle, u32 value);
-extern void func_001a9400(KwlnTask* task, void* handle);
 extern u16 func_002ffb00(DatUnitGenusBase* genus);
 
 

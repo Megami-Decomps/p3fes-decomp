@@ -15,35 +15,20 @@ include/Graphics/Model/mdlEffectCallees.h FUN_003189f0 mdlAnimSetSpeed legacy de
 include/Yajima/y_misc_callees.h FUN_0016c920 datGetPhysicalCondition legacy declaration kept for the unit(s) that still spell it: datCalc.c
 include/Yajima/y_misc_callees.h FUN_00521250 memcpy legacy declaration kept for the unit(s) that still spell it: mt_misc.c, cri_adx.c, frFontRaster.c, frTagTable.c ...
 include/itfMesCallees.h FUN_00191a10 H_Free legacy declaration kept for the unit(s) that still spell it: itfMesManager.c
-include/itfMesCmd.h FUN_0010a2e0 func_0010a2e0 legacy declaration kept for the unit(s) that still spell it: btlSupport.c, btlVoice.c, itfMesManager.c
 src/Battle/btlEffect.c func_00300580 datCalcChkBadStatus dropping the unit's own declaration of datCalcChkBadStatus changes the status of a MATCH function (unify drops 1 decl: 1 compile error(s...)
 src/Battle/btlFormation.c func_002b8dc0 btlFormation002b8dc0 the real prototype of btlFormation002b8dc0 rejects the unit's call sites (1990: if ((work->flags & 1) != 0) { | not a struct/union/class)
 src/Battle/btlFormation.c func_00300580 datCalcChkBadStatus dropping the unit's own declaration of datCalcChkBadStatus changes the status of a MATCH function (unify drops 1 decl: 1 compile error(s...)
-src/Battle/btlSupport.c FUN_0010a2e0 func_0010a2e0 the real prototype of func_0010a2e0 rejects the unit's call sites (4583: func_0010a2e0(gBtl->voicePlayback.bank,4,voice & 0xffff); | illegal implicit conv...)
 src/Battle/btlTarget.c FUN_002bff60 func_002bff60 the real prototype of func_002bff60 rejects the unit's call sites (return func_002bff60(action, NULL, specificId, 0) == 0; | illegal implicit conversion f...)
-src/Battle/btlVoice.c FUN_0010a2e0 func_0010a2e0 the real prototype of func_0010a2e0 rejects the unit's call sites (638: func_0010a2e0(gBtl->voicePlayback.bank,4,*work); | illegal implicit conversion fro...)
 src/Event/Fcl/fclBankManager.c FUN_00194b20 kwlnTaskCreate Fcl lane, pure renames only: the real prototype of kwlnTaskCreate rejects the unit's call sites (406: kwlnTaskCreate(0, DAT_006a3f60, 0x18bf, FUN_003c89a0, 0, 0); | illegal implicit co...)
 src/Event/Fcl/fclBankManager.c FUN_00195540 kwlnTaskGetWorkData Fcl lane, pure renames only: the unit declares kwlnTaskGetWorkData as `int (...)`, the real prototype is `void * (struct KwlnTask *)`
-src/Event/Fcl/fclBankManager.c FUN_003db580 fclCombineList003db580 Fcl lane, pure renames only: the unit declares fclCombineList003db580 as `void (int)`, the real prototype is `int (struct FclList *)`
-src/Event/Fcl/fclBankManager.c FUN_003deda0 fclCombineList003deda0 Fcl lane, pure renames only: the unit declares fclCombineList003deda0 as `void (int)`, the real prototype is `void (struct FclNodeListContext *)`
-src/Event/Fcl/fclBankManager.c FUN_003def80 fclCombineList003def80 Fcl lane, pure renames only: the unit declares fclCombineList003def80 as `void (int)`, the real prototype is `int (struct FclNodeListContext *)`
-src/Event/Fcl/fclBankManager.c FUN_00521408 memset Fcl lane, pure renames only: the unit declares memset as `void (void *, int, unsigned int)`, the real prototype is `void * (void *, unsigned char, unsigned int)`
 src/Event/Fcl/fclCombine.c FUN_00195540 kwlnTaskGetWorkData Fcl lane, pure renames only: the unit declares kwlnTaskGetWorkData as `int (...)`, the real prototype is `void * (struct KwlnTask *)`
 src/Event/Fcl/fclCombine.c FUN_003db580 fclCombineList003db580 Fcl lane, pure renames only: the unit declares fclCombineList003db580 as `void (int)`, the real prototype is `int (struct FclList *)`
 src/Event/Fcl/fclCombine.c FUN_003def80 fclCombineList003def80 Fcl lane, pure renames only: the unit declares fclCombineList003def80 as `void (int)`, the real prototype is `int (struct FclNodeListContext *)`
-src/Event/Fcl/fclCombine.c FUN_00521408 memset Fcl lane, pure renames only: the unit declares memset as `void (void *, int, unsigned int)`, the real prototype is `void * (void *, unsigned char, unsigned int)`
 src/Event/Fcl/fclCombineMisc.c FUN_0017d800 datGetScenarioMode Fcl lane, pure renames only: the unit declares datGetScenarioMode as `unsigned int ()`, the real prototype is `int ()`
-src/Event/Fcl/fclDrawSprite.c FUN_00521408 memset Fcl lane, pure renames only: the unit declares memset as `void (void *, int, unsigned int)`, the real prototype is `void * (void *, unsigned char, unsigned int)`
 src/Event/Fcl/fclMisc.c FUN_00100ec0 H_Cdvd_Destroy Fcl lane, pure renames only: the unit declares H_Cdvd_Destroy as `void (int)`, the real prototype is `unsigned int (struct HCdvd *)`
 src/Event/Fcl/fclMisc.c FUN_0017d800 datGetScenarioMode Fcl lane, pure renames only: the unit declares datGetScenarioMode as `unsigned int ()`, the real prototype is `int ()`
 src/Event/Fcl/fclMisc.c FUN_00194b20 kwlnTaskCreate Fcl lane, pure renames only: the real prototype of kwlnTaskCreate rejects the unit's call sites (406: kwlnTaskCreate(0, DAT_006a3f60, 0x18bf, FUN_003c89a0, 0, 0); | illegal implicit co...)
 src/Event/Fcl/fclMisc.c FUN_00195540 kwlnTaskGetWorkData Fcl lane, pure renames only: the unit declares kwlnTaskGetWorkData as `int (...)`, the real prototype is `void * (struct KwlnTask *)`
-src/Event/Fcl/fclMisc.c FUN_003db580 fclCombineList003db580 Fcl lane, pure renames only: the unit declares fclCombineList003db580 as `void (int)`, the real prototype is `int (struct FclList *)`
-src/Event/Fcl/fclMisc.c FUN_003deda0 fclCombineList003deda0 Fcl lane, pure renames only: the unit declares fclCombineList003deda0 as `void (int)`, the real prototype is `void (struct FclNodeListContext *)`
-src/Event/Fcl/fclMisc.c FUN_003def80 fclCombineList003def80 Fcl lane, pure renames only: the unit declares fclCombineList003def80 as `void (int)`, the real prototype is `int (struct FclNodeListContext *)`
-src/Event/Fcl/fclMisc.c FUN_00521408 memset Fcl lane, pure renames only: the unit declares memset as `void (void *, int, unsigned int)`, the real prototype is `void * (void *, unsigned char, unsigned int)`
-src/Event/Fcl/fclShop.c FUN_00521408 memset Fcl lane, pure renames only: the unit declares memset as `void (void *, int, unsigned int)`, the real prototype is `void * (void *, unsigned char, unsigned int)`
-src/Event/Fcl/fclShopMisc.c FUN_00521408 memset Fcl lane, pure renames only: the unit declares memset as `void (void *, int, unsigned int)`, the real prototype is `void * (void *, unsigned char, unsigned int)`
 src/Event/mt_evtCustomEvent.c FUN_001021c0 H_Cdvd_CacheFindFile the real prototype of H_Cdvd_CacheFindFile rejects the unit's call sites (244: streamId = H_Cdvd_CacheFindFile(DAT_006a12d0, loadBuffer); | illegal implicit conv...)
 src/Event/mt_evtCustomEvent.c FUN_003b5d10 MT_Scene_GetRes the real prototype of MT_Scene_GetRes rejects the unit's call sites (1510: resource = MT_Scene_GetRes((u16)resourceId); | illegal implicit conversion from '...)
 src/Event/mt_evtMain.c FUN_005225a8 printf the real prototype of printf rejects the unit's call sites (3267: s32 window; |)
@@ -59,23 +44,16 @@ src/Graphics/Model/mdlEffect.c FUN_003174e0 mdlDestroy the real prototype of mdl
 src/Graphics/Model/mdlEffect.c FUN_003189f0 mdlAnimSetSpeed the real prototype of mdlAnimSetSpeed rejects the unit's call sites (3814: f32 scale; /* never assigned: retail 003252A0 saves $f21 and reads it at 003253A |)
 src/Graphics/Model/mdlEffect.c FUN_00521408 memset the real prototype of memset rejects the unit's call sites (10210: memset(instance,0,0x38); | illegal implicit conversion from 'unsigned int' to 'v...)
 src/Kosaka/Field/k_enemy.c func_001016b0 H_Cdvd_IsFileLoaded the real prototype of H_Cdvd_IsFileLoaded rejects the unit's call sites (337: if (H_Cdvd_IsFileLoaded() == 0) | function call 'H_Cdvd_IsFileLoaded()' does not m...)
-src/Kosaka/Field/k_fldCamera.c func_00521250 memcpy dropping the unit's own declaration of memcpy changes the status of a MATCH function (001d7260 MATCH->MISMATCH)
 src/Kosaka/Field/k_fldrc.c FUN_00318b80 mdlGetClump the real prototype of mdlGetClump rejects the unit's call sites (270: Model* model = (Model*)mdlGetClump((u32)modelList->mdl); | illegal implicit conver...)
-src/Kosaka/Field/k_unit.c func_001016b0 H_Cdvd_IsFileLoaded the real prototype of H_Cdvd_IsFileLoaded rejects the unit's call sites (337: if (H_Cdvd_IsFileLoaded() == 0) | function call 'H_Cdvd_IsFileLoaded()' does not m...)
-src/Kosaka/Field/k_unit.c func_00521250 memcpy dropping the unit's own declaration of memcpy changes the status of a MATCH function (001d4290 MATCH->MISMATCH)
 src/Kosaka/k_vpad.c func_004c3880 RwMatrixDestroy the real prototype of RwMatrixDestroy rejects the unit's call sites (3457: RwMatrixDestroy(work->next); | illegal implicit conversion from 'struct RuntimeLi...)
 src/Main/Battle/Data/datCalc.c FUN_0016c920 datGetPhysicalCondition dropping the unit's own declaration of datGetPhysicalCondition changes the status of a MATCH function (003005a0 MATCH->MISMATCH)
-src/Main/Battle/Result/br_data.c func_00308930 FUN_00308930 the unit declares `u16 func_00308930(void)` and retail passes no unit argument; FUN_00308930 is defined with one parameter (datCalc.c), the defuse gate rejects arity 0!=1
 src/Main/Social/gc_model.c func_004f1ed0 RwIm3DTransform the real prototype of RwIm3DTransform rejects the unit's call sites (308: RwIm3DTransform(model->u.m01.b0, 4, matrix, 3); | illegal implicit conversion from...)
-src/Yajima/y_misc.c FUN_00100ec0 H_Cdvd_Destroy the real prototype of H_Cdvd_Destroy rejects the unit's call sites (7549: H_Cdvd_Destroy(file); | illegal implicit conversion from 'unsigned int' to 'struc...)
-src/Yajima/y_stparts.c FUN_00100ec0 H_Cdvd_Destroy the real prototype of H_Cdvd_Destroy rejects the unit's call sites (7337: H_Cdvd_Destroy(work->handle); | illegal implicit conversion from 'unsigned int' t...)
 src/cri/cri_adx.c FUN_00521250 memcpy the real prototype of memcpy rejects the unit's call sites (16839: memcpy(uStack_50,uStack_60); | illegal implicit conversion from 'unsigned int' t...)
 src/cri/cri_adx.c FUN_00521408 memset the real prototype of memset rejects the unit's call sites (6896: memset(0x7833a8,0,0x300); | illegal implicit conversion from 'int' to 'void *')
 src/cri/cri_adx.c FUN_00523ac8 sprintf the real prototype of sprintf rejects the unit's call sites (9276: sprintf(auStack_30,0x7c1a08,param_4); | illegal implicit conversion from 'union V...)
 src/cri/re4/adx_tlk_6910.c func_00562388 SJRBF_Create the unit also declares SJRBF_Create under its own raw type
 src/frFontRaster.c FUN_00521250 memcpy the real prototype of memcpy rejects the unit's call sites (338: memcpy(entry->bitmap,glyphData,0x200); | illegal implicit conversion from 'unsigne...)
 src/frTagTable.c FUN_00521250 memcpy the real prototype of memcpy rejects the unit's call sites (283: memcpy(DAT_0095abf0,base + offset,index); | illegal implicit conversion from 'unsi...)
-src/itfMesManager.c FUN_0010a2e0 func_0010a2e0 the real prototype of func_0010a2e0 rejects the unit's call sites (4590: func_0010a2e0(2, 2, packed); | illegal implicit conversion from 'int' to 'void *')
 src/itfMesManager.c FUN_00191a10 H_Free the real prototype of H_Free rejects the unit's call sites (1374: H_Free((u32)object); | illegal implicit conversion from 'unsigned int' to 'void *')
 src/libc_core.c FUN_00521250 memcpy the real prototype of memcpy rejects the unit's call sites (1133: u64 in_a0_udw; |)
 src/libcdvd.c FUN_00521250 memcpy the real prototype of memcpy rejects the unit's call sites (840: memcpy(param_3,auStack_a0,uStack_40); | illegal implicit conversion from 'unsigned...)

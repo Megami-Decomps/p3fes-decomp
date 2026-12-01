@@ -20,6 +20,7 @@
 #include "Event/mt_evtMisc.h"
 #include "Event/mt_evtLoadSave.h"
 #include "Event/mt_evtCustomEvent.h"
+#include "Event/mt_evtCutin.h"
 
 
 
@@ -36,16 +37,12 @@ typedef u8 bool;
 
 
 
-extern u32 LAB_00391290;
-extern u32 LAB_00392bb0;
 
 
 
 /* Event-work callees used by the typed starters below. */
 void FUN_00386e20(EvtEventWork* work, u32 majorNo);
 void FUN_00386e40(EvtEventWork* work, u32 minorNo);
-void evtCutinSetSequenceIndex(EvtEventWork* work, u32 value);
-s32 FUN_003977c0(EvtEventWork* work, u32* first, u32* second, u32* third);
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
 void FUN_0038dad0(void* file, s32 mode, EvtEventWork* work);
@@ -66,7 +63,6 @@ u8* FUN_003c3f40(u8 index);
 u8* FUN_003c3f80(s32 socialLink);
 u8* FUN_003c3fe0(s32 socialLink);
 u8* FUN_0030bbb0(u8 index);
-void FUN_0038d6b0(s32 index, s32 value);
 
 
 /* Region call-cast macros */

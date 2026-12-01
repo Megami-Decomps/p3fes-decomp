@@ -54,21 +54,13 @@ typedef struct EvtCutinSequenceTable
     EvtCutinSequenceEntry* entries;  // 0x04
 } EvtCutinSequenceTable;
 
-typedef struct EvtCutinData
-{
-    u8 unk_00[0x60];               // 0x00
-    EvtCutinSequenceTable* table;  // 0x60
-} EvtCutinData;
+typedef struct EvtEventWork EvtEventWork;
 
-typedef struct EvtCutinWork
-{
-    u8 unk_00[0x08];       // 0x000
-    EvtCutinData* data;    // 0x008
-    u8 unk_00c[0x964];     // 0x00c
-    s32 sequenceIndex;     // 0x970
-} EvtCutinWork;
-
-u32 FUN_00397580(EvtCutinWork* work, s32 subIndex, u16* outValue);
+u32 FUN_00397580(EvtEventWork* work, s32 subIndex, u16* outValue);
 void FUN_00397450(void);
+
+void evtCutinSetSequenceIndex(EvtEventWork* work, s32 index);
+
+s32 FUN_003977c0(EvtEventWork* work, u32* outA, u32* outB, u32* outC);
 
 #endif

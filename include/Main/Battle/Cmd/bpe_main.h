@@ -7,12 +7,21 @@
 typedef struct BpeWork
 {
     u32 flags;       // 0x00
-    u8 unk_04[0xc];  // 0x04
+    s32 mode;        // 0x04
+    u16 result;      // 0x08
+    u16 actor;       // 0x0a
+    u16 target;      // 0x0c
+    u8 unk_0e[2];    // 0x0e
 } BpeWork;
+typedef char BpeWorkSizeCheck[(sizeof(BpeWork) == 0x10) ? 1 : -1];
 
 /* The effect panel: bpe00249240 (bpm_main.c) installs it, bpe_main.c works on it */
 extern BpeWork* gBpeWork; // 007ce328
 void bpe00249240(BpeWork* work);
 void bpe00249250(void);
+
+void func_00249420(u16 result, u16 actor, u16 target);
+
+u32 func_00249650(u32 flag);
 
 #endif

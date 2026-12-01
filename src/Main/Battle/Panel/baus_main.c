@@ -13,6 +13,7 @@
 #include "Main/g_data.h"
 #include "rw/rwcore.h"
 #include "Main/Battle/Panel/baus_main.h"
+#include "libc.h"
 
 
 
@@ -57,15 +58,9 @@ typedef struct PanelTransform {
     PanelVec3 scale;
     void* model;
 } PanelTransform;
-extern void pscBuildModelMatrix(PanelMatrix* output, const PanelTransform* transform);
-
-extern void func_004cde90(void* resource);
-extern void* func_004ca5b0(void);
-extern void func_004ca560(void* viewport, void* cameraData);
 
 
-extern void FUN_004c6be0(void* out, const void* in, const void* matrix);
-extern void printf(const char*, ...);
+
 extern int sprintf(char*, const char*, ...);
 extern u32 strlen(const char*);
 
@@ -607,21 +602,10 @@ static const SflRewardConditionRow sSflRewardConditionRowsAnswer[33] = // 0068cd
     { 0 },
     { 0 },
 };
-extern char sGcmInitializeFmt[];
 extern void func_00209ba0(void* destination, s32 digit);
-extern void func_0020c7b0(u8* work);
-extern void func_0020cda0(u8* work);
-extern void* memcpy(void* destination, const void* source, u32 size);
-extern void func_004f1fd0(u32 primitive, void* indices, u32 count);
-extern void func_004f1f80(void);
-extern void func_0020d500(s32* work, void* matrix);
-extern u32 func_0021a590(u16 value);
 
 
 
-extern f32 FUN_0052e878(f32 angle);
-extern f32 FUN_0052e6d8(f32 angle);
-extern void pscModelBuildTileVertices(void* destination, PanelTransform* transform);
 typedef struct BattlePanelWork BattlePanelWork;
 BattlePanelWork* gBattlePanelWork;
 
@@ -660,13 +644,10 @@ typedef struct BausFrame
     s32 height; // 0x10
 } BausFrame;
 extern void func_00209940(void* dst, s32 capacity, s32 value);
-extern void func_0020c400(void* dst, u32 mode);
-extern void pscModelPanelScale(void* dst, u32 mode);
-extern void func_0020c590(void* dst);
 extern RwRaster* func_00209c00(void);
 
 // FUN_00208ad0
-void func_00208ad0(BattlePanelWork* work)
+void func_00208ad0(void* work)
 {
     K_ASSERT(gBattlePanelWork == NULL, 0x4e);
     *(u32*)work = 0;

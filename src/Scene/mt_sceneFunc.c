@@ -27,6 +27,7 @@
 #include "g_flags.h"
 #include "Kernel/Kwln/kwln.h"
 #include "datCalendar.h"
+#include "Main/g_data.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 extern u16 sSceneShakeEnabled;
 extern s16 sSceneShakeFrames;
@@ -34,24 +35,17 @@ extern u16 sSceneShakeStrengthX;
 extern u16 sSceneShakeStrengthY;
 
 extern u32 DAT_007ce66c;
-extern u32 FUN_0027c2b0(void);
-extern u32 FUN_0027c330(void);
 extern u32 func_0016dce0(s16 socialLink);
 
 extern s8 datGetSocialLinkLevel(s16 socialLink);
 extern u32 datSocialLinkLevelIsNotZero(s16 socialLink);
-extern u32 func_00172a50(s32 socialLink);
 extern void func_0016e410(s16 socialLink,s8 level);
 extern s8 func_0016dd20(s16 socialLink);
-extern s32 func_003c2570(s32 socialLink);
 extern s32 clndGetCurrentMonth(void);
 extern s32 clndGetCurrentDay(void);
 extern u32 func_003c2c50(u32 comuId);
-extern s8 func_0016df30(s16 socialLink);
 extern u32 datGetNextExp(s16 pcId);
-extern u32 func_0016d280(s32 exp);
 extern u32 func_003c3e80(ComuSasoiCandidate* event);
-extern u32 FUN_003be1c0_wide(long param_1,long param_2);
 extern const char* sComuPackPath;     // "event/comuPack.pak"
 extern const char* sComuTablePath;    // "event/comuTable.bin"
 extern const char* sSiteibiEventPath; // "event/SiteibiEvent.bf"
@@ -67,7 +61,6 @@ typedef u32 int3;
 #ifndef ABS
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 #endif
-extern const u8* const sFieldFloorMaterialByArea[];
 extern const RwV3d sSceneFloorNormal __attribute__((aligned(8)));
 /* Axis constants copied by MT_Scene_OffsetPointByRotation. */
 extern const RwV3d DAT_006a2ed8 __attribute__((aligned(8)));
@@ -75,7 +68,6 @@ extern const RwV3d DAT_006a2ee8 __attribute__((aligned(8)));
 extern const RwV3d DAT_006a2ef8 __attribute__((aligned(8)));
 extern const RwV3d DAT_006a2f08 __attribute__((aligned(8)));
 extern const RwV3d DAT_006a2f48;
-extern f32 gBtlUnitArcScaleLimit[1];
 extern u32 DAT_0095b000[];
 
  
@@ -171,18 +163,11 @@ KwlnTask* MT_SceneFunc_CreateTasks();
 u32 FUN_003b88c0(Resrc* res, ResrcPathBlock* path, f32 speed, u32 loop);
 u32 MT_Scene_BeginResPathAnimById(u16 resTypeId, ResrcPathBlock* path, f32 speed,
                                   u32 loop);
-u8 FUN_003b8a60(Resrc* res, RwV3d* target, u32 duration, u8 mode);
-u32 FUN_003b8b30(u16 resId, RwV3d* rotation, u32 duration, u8 mode);
 u32 FUN_003b8c30(u16 resId, RwV3d* target, u32 duration);
 u32 FUN_003b8ce0(Resrc* res, u8 target, u32 duration, u32 flag);
 extern void mdlEffectGetPackedColor(void* effect, void* color);
 u32 FUN_003b8f30(u16 resId);
-u32 FUN_003b91c0(u16 resId, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed);
-void MT_Scene_SetResMotionSlot(u32 param_1,short param_2,short param_3,short param_4,
-
-                 short param_5);
 extern f64 FUN_00530da0(f32 value);
-extern void *FUN_00100d80_typed_scene(const char *param_1,u32 param_2);
 
 // Note: func_003bd130 keeps an absolute table base in retail.
 
@@ -192,12 +177,9 @@ void FUN_003b9610(Resrc* res);
 u32 MT_Scene_GetFloorMaterial(const RwV3d* position);
 u32 MT_Scene_SetModelIcon(Resrc* res, u32 iconIndex);
 u32 func_003bb010(u16 param_1,u32 param_2);
-void FUN_003bb060(u16 resId, u16 value);
 u32 FUN_003bb0c0(Resrc* res, int enable);
 extern void func_0019c310(KwlnTask* task, s32 flags);
 u32 FUN_003bb180(u16 param_1,int param_2);
-u32 FUN_003bb280(u16 resId);
-void FUN_003bb340(void);
 void FUN_003bb400(u16 resId);
 
 void FUN_003bb620(RwV3d* outVec, ResrcType07* anchor, f32 scale);
@@ -218,29 +200,15 @@ float MT_Scene_SamplePath(char *param_1,float param_2,float param_3,float *param
 /* Retail calls: FUN_003bbd40 + 0x0ac, + 0x178; FUN_003bc220 + 0x110, + 0x138, + 0x2a0, + 0x2d8, + 0x3e0, + 0x408; FUN_003bc730 + 0x0e0, + 0x118. */
 /* Retail call: FUN_003bbed0 + 0x0d4. */
 /* Retail call: FUN_003bc0e0 + 0x0d8. */
-float FUN_003bc730(ScenePathSample* path, int limit);
-int FUN_003bc8f0(char *code);
 s32 MT_Scene_GetShakeOffset(RwV2d* offset);
 void FUN_003bc940(void);
-void MT_Scene_StartShake(s32 first, s32 second);
 void MT_Scene_StopShake(void);
 int FUN_003bcda0(const void* lhsSlot, const void* rhsSlot);
 void FUN_003bceb0(Resrc* head);
-void func_003bd130(void);
 // Icon textures loaded for the scene menu (indexed like gMtSceneIconEffectPaths).
 extern int FUN_00100d80();
 extern void FUN_001023a0();
 void* MT_Scene_FindIconEffectData(u32 iconIndex);
-u32 FUN_003bd230(void);
-SiteibiEventTable* FUN_003bd880(void);
-ComuTableRef* func_003bd890(void);
-ComuTableRef* func_003bd8a0(void);
-u32 FUN_003bd8b0(u32 param_1,u32 param_2,u32 param_3);
-u16 FUN_003bd9a0(u32 linkId, u32 level);
-u32 FUN_003bda60(u32 command, u32 sub, u32 id, u32 mode);
-float FUN_003bdb80(void);
-const u8* Comu_GetGiftThresholds(void);
-u16 FUN_003bdbb0(void);
 
 /* Region call-cast macros */
 
@@ -1910,7 +1878,7 @@ float MT_Scene_SamplePath(char *pathData, float elapsedDistance, float totalDist
       y[controlIndex] = path->points[pointIndex + controlIndex].y;
       z[controlIndex] = path->points[pointIndex + controlIndex].z;
     }
-    MT_Scene_EvalCubicBezier(gBtlUnitArcScaleLimit[0], x, y, z, &ax0, &ay0, &az0);
+    MT_Scene_EvalCubicBezier(gBtlUnitArcScaleLimit, x, y, z, &ax0, &ay0, &az0);
     MT_Scene_EvalCubicBezier(1.0f, x, y, z, &ax1, &ay1, &az1);
     endDelta.x = ax1 - ax0;
     endDelta.y = ay1 - ay0;
@@ -2680,7 +2648,7 @@ void FUN_003bdbd0(s32 socialLink)
     s32 i;
     u32 ready;
 
-    if (func_0016dce0((s16)socialLink) != 0 && func_00172a50((s16)socialLink) != 0) {
+    if (func_0016dce0((s16)socialLink) != 0 && FUN_00172a50((s16)socialLink) != 0) {
         for (i = 0; i < 6; i++) {
             if (socialLink != i + 6) {
                 if (func_0016dce0((s16)(i + 6)) == 0) {
@@ -2688,7 +2656,7 @@ void FUN_003bdbd0(s32 socialLink)
                 }
                 if (datSocialLinkLevelIsNotZero((s16)(i + 6)) == 0) {
                     ready = 0;
-                } else if (func_00172a50((s16)(i + 6)) == 0) {
+                } else if (FUN_00172a50((s16)(i + 6)) == 0) {
                     ready = 0;
                 } else if (datGetSocialLinkLevel((s16)(i + 6)) >= gComuTable.data[0x8c][i]) {
                     ready = 1;
@@ -2903,7 +2871,7 @@ u32 FUN_003be020(s32 unused, void* record, u32 socialLink)
             continue;
         }
         minLevel = requirements[i].minLevel;
-        if (func_00172a50((s16)id) == 0) {
+        if (FUN_00172a50((s16)id) == 0) {
             continue;
         }
         if (datSocialLinkLevelIsNotZero((s16)id) == 1) {
@@ -3072,7 +3040,7 @@ u32 FUN_003be2a0(s32 advance, s32* choice, u32 comuId, u32 kind, void* record)
         count = 1;
         break;
     case 6:
-        if (func_00172a50((s16)comuId) == 0) {
+        if (FUN_00172a50((s16)comuId) == 0) {
             K_Assert("comuFunction.c", 0x388);
         }
         linkIndex = func_003c2570(comuId);
@@ -3420,9 +3388,9 @@ u32 FUN_003bf130(void)
 
   
 
-  status = FUN_0027c2b0();
+  status = adminiGetNowSeqId();
 
-  if ((status == 0) && ((status = FUN_0027c330()) == -1)) {
+  if ((status == 0) && ((status = adminiGetNextSeqId()) == -1)) {
 
     result = 1;
 
@@ -3603,7 +3571,7 @@ void* FUN_003bf370(KwlnTask* task)
     state->phase = 4;
     break;
   case 4:
-    if (FUN_0027c2b0() == 0 && FUN_0027c330() == -1) {
+    if (adminiGetNowSeqId() == 0 && adminiGetNextSeqId() == -1) {
       complete = 1;
     } else {
       complete = 0;
@@ -3640,7 +3608,7 @@ void* FUN_003bf510(KwlnTask* task)
   case 2:
     return KWLNTASK_STOP;
   case 3:
-    if (FUN_0027c2b0() == 0 && FUN_0027c330() == -1) {
+    if (adminiGetNowSeqId() == 0 && adminiGetNextSeqId() == -1) {
       complete = 1;
     } else {
       complete = 0;
@@ -3681,8 +3649,8 @@ void* FUN_003bf610(KwlnTask* task)
         work->state = 2;
         break;
     case 2:
-        status = FUN_0027c2b0();
-        if ((status == 0) && ((status = FUN_0027c330()) == -1)) {
+        status = adminiGetNowSeqId();
+        if ((status == 0) && ((status = adminiGetNextSeqId()) == -1)) {
             done = 1;
         }
         else {

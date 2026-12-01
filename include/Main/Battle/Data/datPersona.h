@@ -91,4 +91,8 @@ void datBuildPersonaDisplayName(void);
 void func_00176680(DatPersonaWork* persona, u16 personaId);
 s16 FUN_00175360(void);
 
+void func_001754a0(u32 mode);
+
+u32 FUN_00176600(DatPersonaWork* persona);
+
 #endif

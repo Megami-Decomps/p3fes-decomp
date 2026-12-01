@@ -31,6 +31,9 @@
 #include "Camp/h_camp.h"
 #include "Main/Battle/Result/br_friend.h"
 #include "Main/Social/sfl_cursor.h"
+#include "Graphics/Model/mdlEffectCallees.h"
+#include "h_sndcom.h"
+#include "Main/Battle/Data/datPersona.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 void kwln00197fb0(void* unused, char* value);
 
@@ -51,11 +54,8 @@ static RwRGBA sClearColorAlt;      // 007ce124
 static u32 sFlags;                 // 007ce120
 u32 gT0CountVal;                   // 007ce0fc. Current value of T0_COUNT reg
 u8 gFogAlpha;                      // 007ce0e4
-static u8 sbssPad3[0x03];
 u8 gFogGreen;                      // 007ce0e0
-static u8 sbssPad2[0x03];
 u8 gFogBlue;                       // 007ce0dc
-static u8 sbssPad1[0x03];
 u8 gFogRed;                        // 007ce0d8
 u32 gFogEnabled;                   // 007ce0d4
 static KwlnTask* sRootTask;        // 007ce0d0
@@ -185,9 +185,6 @@ extern void D_00847F08(void);
 extern void D_00847F0C(void);
 extern void D_00847F10(void);
 extern void D_00847F14(void);
-extern void D_00847F34(void);
-extern void D_00847F38(void);
-extern void D_00847F3C(void);
 extern void D_00847F50(void);
 extern const void D_00678798[];
 extern const void D_006787A8[];
@@ -201,7 +198,6 @@ extern const u16 D_005E4F20[];
 
 u32 func_0017d7b0(void);
 u32 func_001755c0(void);
-void func_001754a0(u32 value);
 extern void func_00505e48(const char* message, ...);
 void func_00540ea8(void);
 void func_0016f320(void);
@@ -218,7 +214,6 @@ void func_0017d3c0(void);
 void func_0017d7c0(s32 value);
 void func_001cd7a0(void);
 void func_004ac860(u32 size, u32 alignment);
-RwMemoryFunctions* func_001040f0(void);
 RwCamera* kwlnCameraCreate(u32 width, u32 height, u32 zBuffer);
 void func_0045f7d0(void);
 void func_004661b0(void);
@@ -249,7 +244,6 @@ const void* func_004ca5b0(void);
 void func_004ca600(u32 value);
 void func_004ca640(void);
 void func_004ca700(u32* output);
-void* func_004caf10(void);
 void func_004cb930(void* frame);
 s32 func_004ccd50(void** output, void* callback, void* cleanup);
 void func_004d1840(void* object, void* frame);
@@ -299,8 +293,6 @@ void func_003bd130(void);
 void func_003bd280(void);
 void func_004ba2a0(void);
 void func_004bad50(void);
-void func_0010e500(void);
-void tmxImageWriteCallback(void);
 void kwlnPrintStreamError(void* unused, char* value);
 void func_00177d40(void);
 void kwlnCameraResizeView(RwCamera* camera, KwlnCameraView* view, f32 scale, f32 aspectRatio);

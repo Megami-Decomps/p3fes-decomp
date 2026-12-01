@@ -26,4 +26,10 @@ void FUN_002fe780(f32 scale, const RwRGBA* centerColor, const RwRGBA* edgeColor,
 BtlPacketUpdateFunc FUN_002fded0(s16 param);
 u32 func_002fa240(void);
 
+u32 func_002fb690(void);
+
+u32 FUN_002fd500(void);
+
+u32 func_002fcaa0(BtlAction* action, struct BtlFormationState** outSlots);
+
 #endif

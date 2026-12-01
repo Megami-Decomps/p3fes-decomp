@@ -12,26 +12,12 @@
 #include "h_pad.h"
 #include "g_flags.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
-s32 scrCommand_RESOURCE_LOADED(void);
-
-extern s32 scrGetResourceFlag(s32 value);
 
 
 
 
 
-u32 scrCommand_RAND();
-u32 scrCommand_SYNC();
-u32 scrCommand_WAIT();
-u32 scrCommand_PUT();
-u32 scrCommand_PUTSTR();
-u32 scrCommand_SWITCH();
-u32 scrCommand_SCR_RUN();
-u32 scrCommand_SCR_KILL();
-u32 scrCommand_SCR_KILL_SYNC();
-u32 scrCommand_SCR_EXISTS();
-u32 scrCommand_SCR_GET_TIMER();
-u32 scrCommand_SQRT();
+
 
 // 007b92b0
 ScrCommandTable gScrCmdTable =

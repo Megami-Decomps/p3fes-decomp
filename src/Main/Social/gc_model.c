@@ -57,12 +57,12 @@ typedef struct SflSprite
     f32 scale;                  /* 0x328 */
 } SflSprite;
 
-void func_0020c7b0(SflQuadVertex* quad);
 
 
 #include "Utils.h"
 #include "Main/Social/gc_modelTwinTypes.h"
 #include "Main/Battle/Panel/sfl_dataTwinTypes.h"
+#include "libc.h"
 
 /* Camera prefix up to the view window (RwCamera prefix). */
 typedef struct GcCameraView
@@ -101,21 +101,15 @@ static const RwV3d sGcModelLightAxis = { 0.0f, 0.0f, 1.0f }; // 0068e0c8
 static const RwV3d sGcModelModelNormal = { 0.0f, 0.0f, 1.0f }; // 0068e0d8
 static const RwV3d sGcModelFlipAxis = { 0.0f, 1.0f, 0.0f }; // 0068e0e8
 static const RwV3d sGcModelWorldNormal = { 0.0f, 0.0f, 1.0f }; // 0068e0f8
-extern void printf(const char*, ...);
 extern int sprintf(char*, const char*, ...);
 extern u32 strlen(const char*);
 extern const char sGcmInitializeFmt[];
-extern void func_00209ba0(void* destination, s32 digit);
 extern void func_0020cda0(PanelTileMesh* mesh);
-extern f32 FUN_0052e878(f32 angle);
-extern f32 FUN_0052e6d8(f32 angle);
-extern void pscModelBuildTileVertices(void* destination, PanelTransform* transform);
 static const u16 sGcModelQuadIndices[6] = // 0068e090
 {
     0, 1, 3, 1, 2, 3,
 };
 extern void func_0020d500(PanelTileMesh* mesh, RwMatrix* matrix);
-extern void* func_0021a590(u16 id);
 
 
 
@@ -128,8 +122,6 @@ extern u16 D_00875A90[];
 extern void func_004f1ed0(void* vertices, u32 count, void* matrix, u32 stride);
 extern void func_004f1fd0(u32 primitive, const void* indices, u32 count);
 extern void func_004f1f80(void);
-extern void func_004cde90(void* resource);
-extern void* memcpy(void* destination, const void* source, u32 size);
 void sflResLoadGroundRasters(void* resource);
 void sflResDestroyTutorialFiles(void);
 void sflResDestroyPersonaChangeSprite(void);
@@ -431,7 +423,7 @@ void pscModelScreenPos(s32 unused, const f32* source, f32 scale, void* viewport)
 }
 
 // FUN_0020c400
-void func_0020c400(s32 unused, const f32* source, f32 scale, void* viewport)
+void func_0020c400(void* unused, const f32* source, f32 scale, void* viewport)
 {
     s32 size[8];
     f32* viewWindow;
@@ -765,23 +757,16 @@ void pscBuildModelMatrix(RwMatrix* output, const PanelTransform* transform)
 }
 
 // FUN_0020cc80
-void pscPanelSetColor(void* work, const u8* color)
+void pscPanelSetColor(void* work, const RwRGBA* color)
 {
-    struct Color {
-        u8 red;
-        u8 green;
-        u8 blue;
-        u8 alpha;
-    };
     struct Panel {
         u32 flags;
         u8 pad[0x3c];
-        struct Color color;
+        RwRGBA color;
     };
     struct Panel* panel = (struct Panel*)work;
-    const struct Color* rgba = (const struct Color*)color;
 
-    panel->color = *rgba;
+    panel->color = *color;
     panel->flags |= 4;
 }
 

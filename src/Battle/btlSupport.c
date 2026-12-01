@@ -24,34 +24,8 @@
 
 /* Recovered battle-misc support prelude */
 typedef int (*code)(...);
-u32 FUN_002dddc0(BtlAction* action);
-u32 FUN_002ddf10(BtlAction* action);
-u32 FUN_002de030(BtlAction* action);
-u32 FUN_002de150(BtlAction* action);
-u32 FUN_002de2a0(BtlAction* action);
-u32 FUN_002de3c0(BtlAction* action);
-u32 FUN_002de4e0(BtlAction* action);
-u32 FUN_002ded60(BtlAction* action);
-u32 FUN_002defe0(BtlAction* action);
-u32 FUN_002e0350(BtlAction* action);
-u32 FUN_002e0540(BtlAction* action);
-s32 FUN_002e0620(BtlAction* action, s32 skillId);
 u32 FUN_002e0f70(BtlAction* action, int unused2, int unused3);
-u32 FUN_002e12d0(BtlAction* action);
-u32 FUN_002e1500(BtlAction* action, u32 value);
-u32 FUN_002e1bf0(BtlAction* action);
-u32 FUN_002e1cd0(BtlAction* action);
-u32 FUN_002e1df0(BtlAction* action);
-u32 FUN_002e1f10(BtlAction* action);
-u32 FUN_002e2030(BtlAction* action);
-u32 FUN_002e2110(BtlAction* action);
-u32 FUN_002e22a0(BtlAction* action);
-u32 FUN_002e2410(BtlAction* action);
-u32 FUN_002e2560(BtlAction* action);
-u32 FUN_002e2630(BtlAction* action);
-u32 FUN_002e2680(BtlAction* action);
 u32 FUN_002e2920(void* workData);
-void btlSoundCreateWaitPacket(void);
 /* Queued action-voice request (0x18 bytes). */
 typedef struct BtlVoiceRequest
 {
@@ -64,7 +38,6 @@ typedef struct BtlVoiceRequest
     s32 state;              /* 0x14. 0 pending, 1 playing */
 } BtlVoiceRequest;
 
-u32 FUN_002e2a60(BtlVoiceRequest* request);
 /* Unlock flag id per voice line (-1 when always available). */
 extern code DAT_00697c10[];
 extern char LAB_002dd8b0[];
@@ -72,12 +45,9 @@ extern char LAB_002dd930[];
 
 extern u32 func_00524388(const char* text);
 extern u32 func_0053c268(s32 channel);
-extern u32 func_002ffd70(void* unit);
-extern u32 func_002ffdf0(void* unit);
 extern void func_001024a0(void* source, const char* path, s32 flags, void* callback);
 extern s32 gBtlCharEventFlagIds[];
 extern s32 DAT_007CE4FC;
-extern s32 DAT_007CE500;
 extern s32 iGpffffb80c;
 
 typedef struct BtlSoundSlotWork
@@ -137,17 +107,8 @@ typedef struct BtlSoundThreeCueWorkView
 #include "Main/Battle/Data/datPersona.h"
 #include "Kosaka/k_assert.h"
 #include "libm.h"
-void FUN_002dc550(BtlAction* action, u32 flags);
-extern f32 FUN_004c6af0(f32*);
-extern void FUN_004c6be0(f32*, u64, s32);
-extern f32 FUN_0052e9e8(f32);
-extern f32 FUN_0052ea18(f32, f32);
 extern const char* D_00697B90[];
 typedef s32 (*BtlTargetEffectFn)(BtlAction*, s32, s32, s32);
-extern void fclMiscSetDoneFlag(void);
-extern void func_003c8f40(void);
-extern void FUN_003c8f70(void);
-extern void fclMiscCloseActiveHandle(void);
 extern void fclMiscOrStateFlags(u32 flags);
 typedef u8 undefined1;
 typedef u8 byte;
@@ -164,8 +125,6 @@ typedef struct BtlTargetCdWork
 } BtlTargetCdWork;
 #include "Battle/btlFormation.h"
 #include "Battle/btlFade.h"
-extern u32 btlFormation002b8c00(void* work);
-extern u32 btlFormation002b8dc0(void* work);
 typedef u8 undefined1;
 typedef u8 bool;
 typedef u16 undefined2;
@@ -203,106 +162,8 @@ typedef struct FormationUpdateResult {
   u16 value3;
   u32 value4;
 } FormationUpdateResult;
-extern void func_002f5030(int param_1);
-extern u32 func_00318b90(u32 param_1);
-extern void func_003297a0(float *position);
 extern void effMiscEulerToQuatVU(f32 angleX, f32 angleY, f32 angleZ);
-extern u32 func_0052ea18(float param_1, float param_2);
-extern void btlFormationSetState(int param_1);
-extern bool btlFormationGetCount(int param_1);
-extern u32 btlFormationGetIndex(int param_1,u16 param_2);
-extern u32 btlFormationGetEntry(int param_1,u16 param_2);
-extern void btlFormationResetState(BtlFormationWork *param_1);
-extern void func_002ba0f0(int param_1,int param_2,u8 *param_3,u8 (*param_4) [16]);
-extern void func_002ba3a0(int param_1);
-extern void func_002ba900(int param_1);
-extern void func_002baa20(int *param_1);
-extern bool btlFormationHasEntry(u32 *param_1);
-extern void func_002bb050(u32 *param_1);
-extern u32 func_002bb0b0(u32 *param_1);
-extern void func_002bb290(u32 *param_1);
-extern void func_002bb770(void);
-extern u16 * btlEffectAllocEntry(int param_1);
-extern u32 btlEffectFreeEntry(int param_1,u16 *param_2);
-extern void btlUnitResourceClearFlag(int param_1);
-extern u32 func_002bbfa0(int param_1);
-extern void func_002bc2f0(void);
-extern void func_002bc420(void);
-extern u32 func_002bc480(void);
-extern void func_002bc6d0(void);
-extern u32 btlFormationDispatchArgs(u32 *param_1);
-extern u32 func_002bdcd0(u16 *param_1);
-extern void func_002bddd0(void);
-static u32 func_002bdfb0(int param_1);
-extern u16 func_002becc0(void);
-extern void func_002bed10(void);
-extern void func_002bf9b0(void);
-extern BtlPacket* func_002bfae0(void);
-extern u32 func_002bfb90(int *param_1);
-extern void func_002bfc50(void);
-extern void func_002bfc90(void);
-extern void func_002bfcb0(int param_1,void *param_2,u32 param_3,u32 param_4,int param_5);
-extern u8 func_002bff60(u64 param_1,long param_2,u32 param_3,long param_4);
-extern void func_002c0a50(u32 param_1,u16 param_2);
 typedef u32 (*FormationPredicate)(int unit,u32 selector);
-extern bool btlCond_MYHP(int param_1,int param_2);
-extern bool btlCond_MYUSESKIL(int param_1,int param_2);
-extern bool btlCond_MYID(int param_1,int param_2);
-extern bool btlCond_FRLV_O(int param_1,u32 param_2);
-extern bool btlCond_ENLV_O(int param_1,u32 param_2);
-extern bool btlCond_ENCNT(int param_1,u32 param_2);
-extern bool func_002c1e10(int param_1,short param_2);
-extern bool func_002c1e50(int param_1,short param_2);
-extern bool func_002c1e90(int param_1,short param_2);
-extern bool func_002c1ed0(int param_1,short param_2);
-extern bool btlCond_MYUSEATTR(int param_1,int param_2);
-extern bool btlCond_ENALLHP(int param_1,int param_2);
-extern bool func_002c2ed0(int param_1,u16 param_2,int param_3);
-extern bool func_002c3400(int param_1);
-extern s32 func_002c5fc0(u32 param_1,u32 param_2,short param_3,int param_4);
-extern u32 func_002c6f50(u32 param_1,int param_2,u32 param_3,u32 param_4);
-extern u32 btlAICommandTryReleaseProc(int param_1);
-extern u32 func_002c7540(void);
-extern u32 func_002c75d0(void);
-extern u32 func_002c9ce0(void);
-extern u32 func_002cc330(void);
-extern u32 func_002cd4e0(void);
-extern u32 func_002cd7f0(void);
-extern u32 func_002cd8c0(void);
-extern u32 func_002cd940(void);
-extern u32 func_002cda10(void);
-extern u32 func_002cded0(void);
-extern u32 func_002ce010(void);
-extern u32 func_002ce090(void);
-extern u32 func_002ce440(void);
-extern u32 func_002ce4e0(void);
-extern u32 func_002ce5c0(void);
-extern u32 func_002ceb20(void);
-extern u32 func_002cec30(void);
-extern u32 func_002ced60(void);
-extern u32 func_002cef10(void);
-extern u32 func_002cf070(void);
-extern u32 func_002cf1d0(void);
-extern u32 func_002cf340(void);
-extern u32 func_002cf450(void);
-extern u32 func_002cf580(void);
-extern u32 func_002cf6b0(void);
-extern u32 func_002cf9f0(void);
-extern u32 func_002cfa40(void);
-extern u32 func_002cfb20(void);
-extern u32 func_002cfc50(void);
-extern u32 func_002cfd80(void);
-extern u32 func_002cfeb0(void);
-extern u32 func_002cffc0(void);
-extern u32 func_002d0150(void);
-extern u32 func_002d0270(void);
-extern u32 func_002d05c0(void);
-extern u32 func_002d06e0(void);
-extern u32 func_002d0720(void);
-extern u32 func_002d0760(void);
-extern u32 func_002d0860(void);
-extern u32 func_002d0970(void);
-extern u32 func_002d09d0(void);
 typedef struct FormationLoadWork {
   BtlFormationState* state;
   u32 request;
@@ -1372,13 +1233,13 @@ void func_002dd9b0(void)
             func_001024a0((void*)(uintptr_t)5, path, 0, thirdMemory);
         }
     }
-    DAT_007CE500 = 1;
+    gBtlVoiceAfsLoaded = 1;
 }
 
 // FUN_002ddba0
 void func_002ddba0(u32 id)
 {
-    func_0010a2e0((void*)(uintptr_t)gBtl->voicePlayback.bank, 4, id);
+    func_0010a2e0(gBtl->voicePlayback.bank, 4, (u16)id);
 }
 
 // FUN_002ddbe0
@@ -4020,17 +3881,18 @@ u32 FUN_002e2920(void* workData)
     return 0;
 }
 // FUN_002E2A10
-void btlSoundCreateWaitPacket(void)
+BtlPacket* btlSoundCreateWaitPacket(void)
 {
     BtlPacket* packet;
     BtlSoundWaitWork* work;
 
     packet = btlPacketCreate(0xa00, 8);
     packet->unk_47 &= 0xfe;
-    packet->updateFunc = (BtlPacketUpdateFunc)FUN_002e2920;
+    packet->updateFunc = FUN_002e2920;
     work = (BtlSoundWaitWork*)packet->workData;
     work->result = 0;
     work->state = 0;
+    return packet;
 }
 
 // FUN_002E2A60
@@ -4052,7 +3914,7 @@ u32 FUN_002e2a60(BtlVoiceRequest* request)
     if (voice == 0xffffffff) {
       return 1;
     }
-    FUN_0010a2e0(gBtl->voicePlayback.bank,4,voice & 0xffff);
+    func_0010a2e0(gBtl->voicePlayback.bank,4,(u16)voice);
     request->state = 1;
   }
   else {

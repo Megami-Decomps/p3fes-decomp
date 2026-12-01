@@ -102,11 +102,6 @@ typedef struct GcResTmxResource
 static u8* sGcRes;
 
 
-static u8* gcResRequire(void)
-{
-    K_ASSERT(sGcRes != NULL, 0x7c);
-    return sGcRes;
-}
 s32 func_0021ac90(s32 majorId, s32 minorId);
 void* func_0021ad40(s32 majorId, s32 minorId);
 void func_0021ae30(s32 majorId, s32 minorId);
@@ -351,7 +346,7 @@ void* func_0021a480(s32 majorId, s32 minorId)
 #pragma pop
 #pragma opt_loop_invariants reset
 // FUN_0021A590
-void* func_0021a590(s16 id)
+void* func_0021a590(u16 id)
 {
     GcResWork* work;
     GcResPersona* persona;
@@ -811,7 +806,6 @@ void func_0021b4a0(void* resourceData)
 
 
 
-extern int printf(const char* format, ...);
 
 // FUN_0021b650
 void bseInit(BseSelectionWork* work)

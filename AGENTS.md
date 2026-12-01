@@ -15,11 +15,11 @@ holds the working rules that only matter when an agent is driving the repository
   particular function's C produced those bytes.
 - Only claim `MATCH` when `tools/verify.py` reports `MATCH` for that function. Cite
   `tools/verify.py`, never `ninja`, as the evidence for a match.
-- After every merge or batch of edits, run all eight gates: `python tools/verify.py`,
-  `python tools/plausibility_audit.py --gate --callcast --unions --unions2 --puns --launder --pragmas --rwslots`, `python tools/decomp_lint.py --severity error` (`ninja lint`), `ninja reloc`, `ninja literals`, `ninja defuse`, `ninja data` (`python tools/data_audit.py --gate`: the
-  tables the C defines equal retail's bytes, after the objects are built), and
+- After every merge or batch of edits, run all nine gates: `python tools/verify.py`,
+  `python tools/plausibility_audit.py --gate --callcast --unions --unions2 --puns --launder --pragmas --rwslots`, `python tools/decomp_lint.py --severity error` (`ninja lint`), `ninja reloc`, `ninja literals`, `ninja defuse`, `ninja protos` (`python tools/proto_conflicts.py --gate --lint`: no call without a prototype, and one signature per function across the units, baseline may only shrink), `ninja data` (`python tools/data_audit.py --gate`: the
+  tables the C defines equal retail's bytes, after the objects are built; it also fails a file `static`, an `extern` or a `static` function nothing in its unit reads or calls, unless it names a retail address or carries a retail marker), and
   `python configure.py && ninja` for the checksum. `python tools/name_audit.py --gate` (`ninja names`) includes
-  `name_dupes --gate`, which also fails on one retail object declared as a file-local `static` in two files, and on a static of one name, type and size declared in two translation units that both use it (reviewed twin units: `config/static_twins_allowlist.txt`). `verify.py` compiles with
+  `name_dupes --gate`, which also fails on one retail object declared as a file-local `static` in two files, and on a static of one name, type and size declared in two translation units that both use it (reviewed twin units: `config/static_twins_allowlist.txt`), on an extern object declared twice in one translation unit, on a named extern declared in the `.c` files of two units (declare it once in the owner's header; reviewed exceptions: `config/extern_owner_allowlist.txt`), and on a global defined in two units. `verify.py` compiles with
   `-DNON_MATCHING`; only the full `ninja` build proves the link compile, so run it after any
   prototype change.
 
@@ -52,7 +52,7 @@ available:
 - a shared work pointer typed as a word pointer, `extern u32* gBpResWork;`: declare the module's struct (`word_work`);
 - Ghidra names — `iVar1`, `uVar2`, `param_1`, `fVar3`, `DAT_`/`D_` where a real name is
   recoverable;
-- per-call steering casts and typed aliases, including `#pragma alias X_fn Y` names: mwcc
+- per-call steering casts (a call through a cast function pointer, `((void (*)(s32, void *))cb)(x, y)`: `fnptr_call`; a function cast to a callback type, `(KwlnTaskUpdateFunc)func_00183410`: `fnptr_cast`) and typed aliases, including `#pragma alias X_fn Y` names: mwcc
   ignores the pragma, so the alias is a second declaration of the same symbol used to change
   addressing or argument width;
   a *value-converting* integer cast is not a steering cast: narrowing (or sign/zero-changing) an integer where
@@ -121,6 +121,7 @@ cleaned or demoted, never add one.
 | `tools/fn_splice.py` | `put` / `score`: replace or score a whole function definition (signature and body) in place, line endings kept |
 | `tools/port_p4.py` | port a Persona 4 twin into its per-toolchain unit |
 | `tools/tu_pools.py` | translation-unit boundary evidence |
+| `tools/proto_unify.py` | apply one-prototype-per-function unifications (owner-header prototype, local declarations gone), each kept only when every touched unit stays object-identical; `base` records the pristine objects, `apply NAME... --owner PREFIX`, `check`; `--variants` retypes a definition to a caller's view |
 
 ## Reporting
 

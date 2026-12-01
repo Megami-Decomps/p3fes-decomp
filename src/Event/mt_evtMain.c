@@ -59,6 +59,7 @@ static inline EvtChildNode* evtMenuSelectedChild(EvtEventWork* menu)
 #include "Event/mt_miscRandom.h"
 #include "Main/g_data.h"
 #include "Kosaka/k_assert.h"
+#include "h_sfdply.h"
 extern void FUN_00385b90();
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 extern u32 DAT_007ce5f0; /* event flag set only for the enabled value 1 */
@@ -73,7 +74,7 @@ extern u32 FUN_003b5620(s32 major, s32 minor);
 /* W419 typed float + nested call: FUN_0036db20 nd 927 -> 869, object 1564 -> 1560. */
 extern void func_003bb010(u16 resId, u8 value);
 extern u32 FUN_003b8b30(u16 resId, RwV3d* rotation, u32 duration, u8 mode);
-extern u32 FUN_0039e880(MtEvtCustomWork* work, Model* mdl, s32 slot, s32 index, u32 text);
+extern u32 FUN_0039e880(EvtEventWork* work, Model* mdl, s32 slot, s32 index, u32 text);
 extern void FUN_0039ea20(Model* mdl, s32 index);
 extern void FUN_0039e820(Model* mdl);
 extern f32 evtCommandParamF32(s32 param);
@@ -94,7 +95,6 @@ static const s8 sNodeKindOrder[51] = {
     36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 5,
     48, 5, 6
 };
-extern void mtEvtCreateMainTask(u64 taskArg,u32 mode);
 extern u64 DAT_0069d6e8[];  // unsized arrays: retail reaches both through lui, not $gp
 extern f32 DAT_0069d6f0[];
 
@@ -107,7 +107,6 @@ void FUN_0038bc70(EvtEventWork* work, s32 from, s32 delta);
 void FUN_00393f30(EvtEventWork* work, void* (*update)(KwlnTask* task));
 void FUN_0038b140(struct EvtLightBurst* burst);
 KwlnTask* FUN_00397f80(u32 eventId, u32 variantId, u32 field14, u32 useAllocatedTables);
-u8 func_00398060(KwlnTask* task);
 EvtSceneSource* FUN_00394270(void);
 void FUN_003942f0(EvtMessageWindow* window, EvtSceneSource* source, u32 word34, u32 word38, u32 word3c);
 u32 evtCutinGetSequenceIndex(EvtEventWork* work);
@@ -125,7 +124,6 @@ extern u32 DAT_00958580[];
 extern u32 uGpffffb900;
 extern u32 uGpffffb904;
 void FUN_0038d560(s32 param04, s32 type, Resrc* res, f32* first, f32* second, f32* third);
-void FUN_00172820(s32 pcId);
 void FUN_00397030(s32 slot);
 u32 FUN_00396ed0(s32 slot);
 u32 FUN_00396e30(s32 slot);
@@ -137,16 +135,13 @@ void FUN_003bb340(void);
 void FUN_0039e7c0(void);
 extern Model* pGpffffb8f8;
 extern u16 uGpffffb8fc;
-void evtCutinSetSequenceIndex(EvtEventWork* work, s32 index);
 void FUN_00386110(RwV3d** outPosition, RwV3d** outTarget);
 void FUN_00386210(RwV3d** outPosition, RwV3d** outTarget);
 void FUN_00386390(u16** outTable, s32** outFirst, s32** outSecond, s32** outValue);
 void FUN_0038a620(EvtEventWork* work, s32 slot);
 extern s32 gEvtPausedFlag;
 extern int gEvtWindowIdleFrames;
-extern u32 DAT_007ce5f0;
 extern u32 DAT_007ce5f4;
-extern EvtBezierPath gEvtMenuPath;
 const char* const gEvtCEventModeNames[14] = {"HIRU SASO", "BASHO2SAS", "PARA UPDW", "HOLYHOGO", "HANDENWA", "UWAKI HAK", "MORAU PRE", "AGERU PRE", "HIDUKEMES", "CARDEFF", "GAMEOVER", "HAVEPERU", "LVUPMES", "PERUKOE"};
 const char* gEvtFieldobjModeNames[2] = {"DISP", "ANIM"};
 const char* gEvtFieldeffModeNames[1] = {"DISPONOFF"};
@@ -178,21 +173,15 @@ static const char* sKuchiMepachiOffOnNames[2] = {"OFF", "ON"};
 static const char* sYesNoNames[2] = {"YES", "NO"};
 static const char* sNoYesNames[2] = {"NO", "YES"};
 static const char* sNormalGameoverNames[2] = {"NORMAL", "GAMEOVER"};
-extern u8 *PTR_s_SAVE_PROJ_;
  
  
  
  
 
-bool func_0036f480(void);
-int FUN_0037d5d0(u64 param_1,u64 param_2,u64 param_3);
 u32 FUN_003976f0(EvtEventWork* work, s32 subIndex, u32* outFirst, u32* outSecond);
 extern u32 FUN_003b9550(u16 resId, int enabled);
-extern u32 FUN_00388df0_evt(u32 param_1,u32 *param_2);
 extern u32 MT_Scene_SetResActive(Resrc* res, s32 enabled);
 extern void mtMiscAppendEntry(EvtEffectTable* table, u32 resourceData);
-s32 FUN_0036f500(s32 kind);
-void FUN_00361050(int param_1,u32 param_2);
 /* Scene resource entry owned by the event main task (partial layout). */
 typedef struct MtEvtResEntry {
   s32 type;                     /* 0x00. 1 or 0x30 for placed scene resources */
@@ -223,20 +212,8 @@ typedef struct MtEvtMain {
 
 void FUN_00366660(u32 frame, Resrc* resource, EvtNode* node, EvtEventWork* work, u32 unused);
 void FUN_00366970(u32 param_1, EvtEventWork* work);
-void FUN_0036f680(long param_1,long param_2,int param_3,int param_4,u32 param_5, u16 param_6,u16 param_7);
-void FUN_0036f900(u64 param_1,int param_2,int param_3,int param_4,int param_5, u64 param_6,u64 param_7,long param_8,code *param_9);
-extern void FUN_00385b90_evt_main(u32 param_1);
 void evtMenuClearSlots(void);
-extern void FUN_005225a8_evt_main(void *param_1);
 void FUN_00386d50(EvtEventWork* work);
-void FUN_00386f70(float param_1,float *param_2,float *param_3,u8 *param_4);
-void FUN_00388a40(float param_1,float *param_2,float *param_3,u8 *param_4);
-void FUN_0038a260(u32 param_1,int param_2,int param_3,int param_4,u32 param_5, u64 param_6,u64 param_7,u64 param_8,u64 param_9);
-void FUN_0038b550(long param_1,u64 param_2,u64 param_3,u64 param_4);
-extern void FUN_0038c830_2390(int param_1,int param_2);
-void FUN_0038cc10(int param_1,u16 *param_2,long param_3);
-void FUN_0038d6b0(long param_1,u32 param_2);
-void FUN_0038dad0(u32 param_1,long param_2,u64 param_3);
 
 
 
@@ -1356,7 +1333,6 @@ extern u32 mtMiscPlayCue(s32 cueId);
 extern u32 mtMiscStopSoundChannel(s16 channel, int fadeFrames);
 extern void FUN_003bcc80(s32 kind);
 extern void FUN_003bcbf0(u16 first, s16 second);
-extern KwlnTask* func_0010bc20(KwlnTask* parent, s16 id);
 extern EvtSasoiRequest* FUN_003c2ee0(s32 comuId);
 extern u8* FUN_003c3f40(u32 slot);
 extern u8* FUN_003c3fe0(s32 socialLink);
@@ -2552,7 +2528,7 @@ void FUN_003650c0(u32 frame, EvtEventWork* work, EvtNode* node)
                 if (child->start == frame) {
                     if (child->payload.h003650c0.operation == 0) {
                         if (mdl != NULL) {
-                            FUN_0039e880((MtEvtCustomWork*)work, mdl, child->payload.h003650c0.slot, child->payload.h003650c0.index, child->payload.h003650c0.text);
+                            FUN_0039e880(work, mdl, child->payload.h003650c0.slot, child->payload.h003650c0.index, child->payload.h003650c0.text);
                         }
                     } else if (child->payload.h003650c0.operation == 1 && mdl != NULL) {
                         FUN_0039ea20(mdl, child->payload.h003650c0.slot);
@@ -4833,7 +4809,6 @@ extern void FUN_0038a590(EvtEventWork *menu, s32 mode);
  * moves the menu pointer last ($a1, $a2, $a0). A prototyped call hoists the s16-to-u32 conversion ahead of the u16 load
  * (measured: 2 edits). */
 extern u32 FUN_00386430();
-extern struct EvtLightBurst* FUN_0038ab00(s8 kind, u16 id);
 /* Edit-page opener: pushes the edit page that matches the selected child field (menu->fieldKind). The nested switches carry the retail label order (a small switch compiles its compare chain in reverse source
  * order; empty cases such as 33 in the first inner switch and the 11/13/14/15/23/27/16/17 group are explicit), single-test `if`s are
  * a mix of `if` and one-case `switch` exactly as measured. */
@@ -7428,7 +7403,7 @@ void FUN_0036f260(KwlnTask* task)
 // FUN_0036F370
 void FUN_0036f370(EvtEventWork* work)
 {
-    work->slots.unk_00 = gRwAllocatedBytes;
+    work->slots.allocBaseline = gRwAllocatedBytes;
     FUN_003858c0(work);
     evtMenuClearSlots();
     datSetFlagOn(0x1419);
@@ -7436,7 +7411,7 @@ void FUN_0036f370(EvtEventWork* work)
 
 
 // FUN_0036F3B0
-void func_0036f3b0(KwlnTask* parent, KwlnTask* eventTask)
+KwlnTask* func_0036f3b0(KwlnTask* parent, KwlnTask* eventTask)
 {
     EvtEventWork* work;
     KwlnTask* mainTask;
@@ -7452,13 +7427,14 @@ void func_0036f3b0(KwlnTask* parent, KwlnTask* eventTask)
     mainTask = kwlnTaskCreate(parent, "(ZikkiPlayMode)EventViewer", 0xf, FUN_0036ee30, FUN_0036f260, work);
     work->slots.parentWindow = mainTask;
     work->slots.eventTask = eventTask;
+    return mainTask;
 }
 
 
 // FUN_0036f480
 
 
-bool func_0036f480(void)
+u32 func_0036f480(void)
 
 
 

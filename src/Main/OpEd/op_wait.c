@@ -23,10 +23,6 @@ static inline void opWaitSetRect(f32* points, f32 x, f32 y, f32 width, f32 heigh
     points[7] = y + height;
 }
 
-static inline u8 opWaitColorByte(f32 value)
-{
-    return (u8)(u32)value;
-}
 #include "Main/OpEd/op_fade.h"
 
 

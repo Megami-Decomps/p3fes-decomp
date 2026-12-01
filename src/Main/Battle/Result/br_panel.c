@@ -26,29 +26,8 @@ extern void (*brPanelSetStateRaw)(u32 state, u32 value);
 extern void (*brPanelSetQuadRaw)(u32* quad, u32 primitive, u32 offset, u32 first, u32 second);
 
 static void brPanel002361d0(void* glyph, s32 digit, s32 style);
-void brPanel00236390(void);
 
-static void brPanelSetQuad(void* quad, float x, float y, float width, float height)
-{
-    float rect[4];
 
-    rect[0] = x;
-    rect[1] = y;
-    rect[2] = width;
-    rect[3] = height;
-    func_0021d8e0(quad, rect);
-}
-
-static void brPanelSetColor(void* quad, u8 red, u8 green, u8 blue, u8 alpha)
-{
-    u8 color[4];
-
-    color[0] = red;
-    color[1] = green;
-    color[2] = blue;
-    color[3] = alpha;
-    func_0021d950(quad, color);
-}
 
 
 // FUN_00234960

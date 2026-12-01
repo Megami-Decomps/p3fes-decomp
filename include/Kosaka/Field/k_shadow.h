@@ -40,5 +40,7 @@ KwlnTask* K_FldShadow_CreateShadowMapTask(KwlnTask* fldSceneDrawTask);
  * evaluates them in that order (they land in $a0/$a1, the floats in $f12..$f17 whatever their position). */
 u32 K_FldShadow_Draw(f32 xLeft, f32 yTop, f32 xRight, f32 yBot, const RwRGBA* topColor, const RwRGBA* botColor,
                      f32 zBufferNear, f32 recipZ);
+extern u32 gFldShadowCharRenderGuard; // 007cc1ec
+extern u32 gFldShadowRenderActive; // 007ce158
 
 #endif

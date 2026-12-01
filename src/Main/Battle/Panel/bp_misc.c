@@ -2,44 +2,26 @@
 #include "Kosaka/k_assert.h"
 #include "g_flags.h"
 #include "Battle/btlUnit.h"
+#include "Battle/battle.h"
 #include "Main/Battle/Data/datUnit.h"
 #include "Main/Battle/Panel/bp_misc.h"
 
-u32 itfMesMngInitialize(void*);
-void itfMesMngDestroyHandle(u32);
-void func_0021f3c0(void);
-void bpRushRequestHide(void);
-void bpRushClearHideRequest(void);
 
 
-typedef struct BpMiscList
-{
-    BtlUnit* head;              /* 0x00 */
-    BtlUnit* tail;              /* 0x04 */
-} BpMiscList;
-
-typedef struct BpMiscWork
-{
-    u8 pad_000[0x150];
-    BpMiscList list[4];         /* 0x150 */
-} BpMiscWork;
-
-static BpMiscWork* sBpMisc; // gBtl
-extern BpMiscWork* gBtl;
 
 // FUN_001FF430
 BtlUnit* func_001ff430(u32 id)
 {
     s32 i;
-    BpMiscWork* base;
+    Battle* base;
     BtlUnit* node;
-    BpMiscList* list;
+    BtlUnitList* list;
 
     base = gBtl;
     K_ASSERT(base != NULL, 0x2f);
     for (i = 0; i < 4; i++)
     {
-        list = &base->list[i];
+        list = &base->unitLists[i];
         node = list->head;
         while (node != NULL)
         {
@@ -58,12 +40,12 @@ BtlUnit* func_001ff430(u32 id)
 // FUN_001ff500
 BtlUnit* bpMisc001ff500(u32 id)
 {
-    BpMiscWork* base;
+    Battle* base;
     BtlUnit* node;
 
-    base = sBpMisc;
-    K_ASSERT(sBpMisc != NULL, 0x47);
-    node = base->list[0].head;
+    base = gBtl;
+    K_ASSERT(gBtl != NULL, 0x47);
+    node = base->unitLists[0].head;
     while (node != NULL) {
         if ((~node->flags3 & 8) == 0 && node->charId == id) {
             return node;
@@ -77,14 +59,14 @@ BtlUnit* bpMisc001ff500(u32 id)
 // FUN_001ff5b0
 int bpMisc001ff5b0(void)
 {
-    BpMiscWork* base;
+    Battle* base;
     int count;
     BtlUnit* node;
 
-    base = sBpMisc;
-    K_ASSERT(sBpMisc != NULL, 0x5d);
+    base = gBtl;
+    K_ASSERT(gBtl != NULL, 0x5d);
     count = 0;
-    for (node = base->list[0].head; node != NULL; node = node->next) {
+    for (node = base->unitLists[0].head; node != NULL; node = node->next) {
         if ((~node->flags3 & 8) == 0) {
             count++;
         }
@@ -95,8 +77,8 @@ int bpMisc001ff5b0(void)
 // FUN_001FF630
 u32 FUN_001FF630(u32 index)
 {
-    BpMiscWork* base;
-    BpMiscWork* scan;
+    Battle* base;
+    Battle* scan;
     BtlUnit* node;
     s32 count;
 
@@ -105,7 +87,7 @@ u32 FUN_001FF630(u32 index)
     scan = gBtl;
     K_ASSERT(scan != NULL, 0x5d);
     count = 0;
-    node = scan->list[0].head;
+    node = scan->unitLists[0].head;
     while (node != NULL)
     {
         if ((~node->flags3 & 8) == 0)
@@ -115,7 +97,7 @@ u32 FUN_001FF630(u32 index)
         node = node->next;
     }
     count--;
-    node = base->list[0].head;
+    node = base->unitLists[0].head;
     while (node != NULL)
     {
         if ((~node->flags3 & 8) == 0)
@@ -166,12 +148,12 @@ u32 bpMisc001ff740(void)
 // FUN_001ff7f0
 u32 bpMisc001ff7f0(u32 id)
 {
-    BpMiscWork* base;
+    Battle* base;
     BtlUnit* node;
 
-    base = sBpMisc;
-    K_ASSERT(sBpMisc != NULL, 0xf1);
-    node = base->list[0].head;
+    base = gBtl;
+    K_ASSERT(gBtl != NULL, 0xf1);
+    node = base->unitLists[0].head;
     while (node != NULL) {
         if ((~node->flags3 & 8) == 0 && node->datUnit->id == id) {
             return 1;

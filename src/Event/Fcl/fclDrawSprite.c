@@ -1,3 +1,4 @@
+#include "libc.h"
 
 
 
@@ -26,7 +27,6 @@
 
 
 
-void FUN_00521408(void *destination,s32 value,u32 size);
 
 
 
@@ -605,12 +605,8 @@ u32 FUN_0040fb90(FclShopTitleWork *unused, FclShopTitleRow *row, const FclShopTi
 
 
 void H_Maestro_00111c50(KwlnTask* hmaestroTask);
-float gPI;
-float gNegHalfPi;
-extern f32 gHalfPi;
 
 /* FUSION_EXACT_PROTOS */
-void FUN_0040e3c0_i(s32, s32, float, u8, s32, s32);
 
 
 

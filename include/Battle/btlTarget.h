@@ -148,4 +148,7 @@ f32 btlTargetSmoothStep(f32 value, f32* motion);
 u32 btlGetEncountId(void);
 s32 FUN_002d5bc0(void);
 
+typedef struct BtlUnit BtlUnit;
+u32 FUN_002d5bf0(BtlUnit* unit);
+
 #endif

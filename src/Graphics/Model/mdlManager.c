@@ -65,7 +65,6 @@ void func_00313230(MdlAnimSlot* slot);
 void func_003132c0(MdlAnimSlot* slot);
 void mdlReleaseAnimEntryTable(MdlAnimEntryTable* table);
 void mdlReleaseBlendTrack(MdlAnimResource* table);
-void mdlSetupNamedFrameAnims(u8* state, RpClump* clump);
 void func_00314850(RpClump* clump, MdlAnimControl* state, s16 id, u16 blendFrameCount, u16 flags);
 void func_003138e0(MdlAnimSlot* slot, s16 id, u16 blendFrameCount, u16 flags);
 RtAnimInterpolator* func_004b6e10(s32 numNodes, s32 maxKeyFrameSize);
@@ -94,7 +93,7 @@ void FUN_004cb7f0(RwFrame* frame, const RwMatrix* matrix, u32 flags);
 void func_004b74c0(RtAnimInterpolator* interpolator, f32 frame);
 extern void func_004b74c0(RtAnimInterpolator* interpolator, f32 time);
 extern u32 func_00469030(u32 material);
-extern RtAnimAnimation* func_004b77f0(void* resource, u32 name);
+extern RtAnimAnimation* func_004b77f0(void* resource, const char* name);
 extern void func_004b92d0(RtAnimAnimation* animation);
 extern s32 func_004b6dd0(RtAnimAnimation* animation);
 extern void func_004b9350(RtAnimAnimation* animation);
@@ -115,7 +114,6 @@ extern f32 func_00320810(void* animation);
 void func_00316970(Model* mdl);
 u32 mdlFindFrameHierarchy(void* frame, u32* hierarchyOut);
 extern void FUN_004932c0(u32 object, u32 arg1, u32 arg2);
-extern void func_004916d0_callback(RpClump* object, void (*callback)(void), void* data);
 
 /* Removing this loses FUN_00311310 (MATCH nd0 -> MISMATCH nd178) - measured W161. */
 
@@ -124,11 +122,8 @@ u64 RpClumpForAllAtomics(void *param_1,void *param_2,void *param_3);
 typedef int (*code)(...);
 #define CONCAT44(hi, lo) ((((u64)(hi)) << 32) | (u32)(lo))
 #define CONCAT11(hi, lo) ((u16)((((u16)(u8)(hi)) << 8) | (u8)(lo)))
-extern u8 LAB_0031b594;
 extern s32 func_0048ef30(RpUserDataArray* array);
 extern char* func_0048ef80(RpUserDataArray* array, s32 index);
-u32 mdlBlendAnimInterpolators(RtAnimInterpolator* param_2, RtAnimInterpolator* param_3,
-                  RtAnimInterpolator* param_4, f32 param_1);
 u32 func_00311730(RpHAnimHierarchy* hierarchy, MdlAnimSlot* slot, MdlLookAt* lookAt, RwMatrix* parentMatrix);
 void mdlHierarchyScaleHook(u8* matrix, int keyFrame);
 void func_00312d40(RpHAnimHierarchy *hierarchy, MdlAnimSlot *slot);
@@ -139,7 +134,7 @@ int mdlAppendUniqueListEntry(int entry, void* listData);
 void* mdlForEachAtomicListEntry(void* atomic, void* data);
 void* mdlAnimLoopRewind(void* interpolator, u16* control);
 RtAnimInterpolator* mdlAnimLoopCallback(RtAnimInterpolator* animation, void* control);
-u32 mdlGetFrameNameUserData(void* param_1);
+const char* mdlGetFrameNameUserData(void* param_1);
 void* mdlSetupMatFXMaterials(void* atomic, void* data);
 void* mdlFindFrameById(void* object, void* data);
 int mdlComputeAttachMatrix(void* destination, void* tableData, u32 attachmentId, void* clumpData);
@@ -148,12 +143,8 @@ void* mdlMatColorScaleCallback(void* atomic, void* context);
 void mdlClumpApplyMatColorScale(RpClump* clump, const RwRGBA* color, u16 flags);
 u32 mdlMatColorUncoloredCallback(void* atomic, u32* uncolored);
 void* mdlDoubleAtomicEntryW(void* param_1);
-void mdlInitIdentityMatrix(RwMatrix* matrix);
-u32 func_00318b90(u32 param_1);
 u32 func_00319970(Model* param_1);
 u32 func_0031aad0(Model* mdl);
-void func_0031b470(void);
-void func_0031b4a0(char* param_1,u16 param_2);
 /* ---- plausible declarations ---- */
 
 typedef struct MdlMaterial {
@@ -177,10 +168,8 @@ typedef struct MdlGeometry {
 void mdlSetupMatFXMaterial(MdlMaterial* material);
 extern void* func_0046a890(u32 pipelineId);
 void func_00311480(MdlAnimResourceSet* res, Model* mdl);
-u32 func_00318fc0(Model* mdl);
 void func_003196f0(Model* mdl, u16 wpnIdx);
 void func_00319390(Model* mdl, u16 wpnIdx, u16 type, u16 id, void* rmdMemory, u32 rmdSize, u32 readMode);
-u32 func_0031b680(int kind, int id, int* category, int* variant);
 void* func_00314510(struct RpAtomic* atomic);
 void func_00314730(MdlTrackAnim* state, f32 frame);
 u32 func_0031be80(Model *mdl);
@@ -341,8 +330,6 @@ u32 mdlBlendAnimInterpolators(RtAnimInterpolator* destination, RtAnimInterpolato
 
 extern f32 DAT_009571c0 __attribute__((section(".bss")));
 extern f32 DAT_009571c4 __attribute__((section(".bss")));
-extern f32 gSinPolyC3A;
-extern f32 sBtlCameraSinC9B;
 /* The x^13 sine coefficient (1.589691e-10) sits in three retail slots, read by different slerp copies (docs/tu_split.md section 11). */
 extern f32 sMdlManagerSinC13A; /* 0x007CAE3C: the first from/to weight pair of func_00311730 */
 extern f32 sMdlManagerSinC13B; /* 0x007CAE48: the second weight pair of func_00311730 */
@@ -1319,11 +1306,6 @@ void mdlReleaseAnimEntryTable(MdlAnimEntryTable* table)
     }
 }
 
-/* W415 direct call census: CLEAN (12 calls, exact retail sequence); no missing callee. */
-static inline u32 mdlManagerAdd(u32 left, u32 right)
-{
-  return left + right;
-}
 
 /* Applies the track animation of a player for one tick: blends the previous and next track while a blend is running, otherwise
  * advances the current track (the clip entries are read through the repeated subscript, retail shares `entries + 0x40`). */
@@ -1543,7 +1525,7 @@ RtAnimInterpolator* mdlAnimLoopCallback(RtAnimInterpolator* animation, void* con
 #pragma pop
 
 // FUN_003142B0
-u32 mdlGetFrameNameUserData(void* frame)
+const char* mdlGetFrameNameUserData(void* frame)
 {
     s32 valueCount;
     s32 arrayCount;
@@ -1562,7 +1544,7 @@ u32 mdlGetFrameNameUserData(void* frame)
             valueIndex = 0;
             while (valueIndex < valueCount) {
                 if (RpUserDataArrayGetFormat(userData) == rpSTRINGUSERDATA) {
-                    return (u32)func_0048ef80(userData, valueIndex);
+                    return func_0048ef80(userData, valueIndex);
                 }
                 valueIndex++;
             }
@@ -1578,7 +1560,7 @@ void mdlSetupNamedFrameAnims(u8* control, RpClump* clump)
     u32 frames;
     u32* frameEntry;
     u32* framesEnd;
-    u32 userData;
+    const char* userData;
     RtAnimInterpolator* animation;
     struct {
         code callback;
@@ -1721,7 +1703,7 @@ void func_00314850(RpClump* clump, MdlAnimControl* state, s16 id, u16 blendFrame
     void* objects;
     u32* object;
     u32* objectsEnd;
-    u32 name;
+    const char* name;
     RtAnimInterpolator* interpolator;
     RtAnimAnimation* animation;
     s32 special;

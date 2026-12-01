@@ -23,6 +23,7 @@
 #include "Battle/btlEfficacy.h"
 #include "Script/scrScriptProcess.h"
 #include "Main/Battle/Panel/bp_root.h"
+#include "Battle/btlPacket.h"
 
 /* The genus gatherer and the VU placement transform share this work area. */
 
@@ -86,10 +87,6 @@ typedef struct FormationUpdateResult {
   u16 value3;
   u32 value4;
 } FormationUpdateResult;
-extern u32 func_0027ec10();
-extern void func_002f5030(int param_1);
-extern u16 func_002ffd70(u32 unit);
-extern u16 func_002ffdf0(u32 unit);
 extern u32 func_00300580(u32 unit,u32 flags);
 extern void FUN_00317a20(Model* param_1);
 extern u32 func_00318b90(Model* mdl);
@@ -101,161 +98,18 @@ u32 func_00325920(u32 effect);
 extern char* strcpy(char* destination, const char* source);
 extern u32 strlen(const char* string);
 extern RwMatrix gBtlFormationDrawMatrix;
-extern code pcRam006971bc;
-extern code pcRam006971c8;
-extern code pcRam006971d4;
-extern code pcRam006971e0;
-extern code pcRam006971ec;
-extern code pcRam006971f8;
-extern code pcRam00697204;
-extern code pcRam00697210;
-extern code pcRam00697228;
-extern code pcRam00697234;
-extern code pcRam00697240;
-extern code pcRam0069724c;
-extern code pcRam00697258;
-extern code pcRam00697264;
-extern code pcRam00697270;
-extern code pcRam0069727c;
-extern code pcRam00697288;
-extern code pcRam006972b8;
-extern code pcRam006972c4;
-extern code pcRam006972d0;
-extern code pcRam006972dc;
-extern code pcRam006972e8;
-extern code pcRam006972f4;
-extern code pcRam00697300;
-extern code pcRam0069730c;
-extern code pcRam00697318;
-extern code pcRam00697324;
-extern code pcRam00697330;
-extern code pcRam0069733c;
-extern code pcRam00697348;
-extern code pcRam00697354;
-extern code pcRam00697360;
-extern code pcRam0069736c;
-extern code pcRam00697378;
-extern code pcRam00697384;
-extern code pcRam006973b4;
-extern code pcRam006973c0;
-extern code pcRam006973e4;
-extern code pcRam006973f0;
-extern code pcRam006973fc;
-extern code pcRam00697408;
-extern code pcRam00697414;
-extern code pcRam00697420;
-extern code pcRam0069742c;
-extern code pcRam00697438;
-extern code pcRam00697450;
-extern code pcRam0069745c;
-extern code pcRam00697468;
-extern code pcRam00697474;
-extern code pcRam00697480;
-extern code pcRam0069748c;
-extern code pcRam00697498;
-extern code pcRam006974a4;
-extern code pcRam006974b0;
-extern code pcRam006974bc;
-extern code pcRam006974c8;
-extern code pcRam006974f8;
-extern code pcRam00697504;
-u32 func_002b8dc0(BtlFormationPacket002b8f40* work);
 extern void btlFormationSetState(BtlFormationState* state);
 extern u32 btlFormationGetCount(BtlFormationState* state);
 extern u32 btlFormationGetIndex(BtlFormationState* state, u16 side);
 u32 btlFormationGetEntry(BtlFormationState* formation, u32 index);
-extern u32 func_002b93e0_4arg(u32 param_1,u16 param_2,u32 param_3,u32 param_4);
-extern void btlFormationResetState(BtlFormationWork *param_1);
-extern void func_002ba3a0_void(void);
-void func_002ba900(BtlFormationWork* work);
 void func_002baa20(FormationLoadWork* work);
 extern bool btlFormationHasEntry(BtlFormationEffectWork* work);
 void func_002bb050(BtlFormationHoldWork* work);
 extern u32 func_002bb0b0(struct BtlFormationHoldWork* work);
 void func_002bb290(BtlFormationHoldWork* work);
-extern void func_002bb770(void);
 extern BtlEffectNode* btlEffectAllocEntry(int resource);
 extern u32 btlEffectFreeEntry(int resource, BtlEffectNode* node);
-extern void btlUnitResourceClearFlag(int param_1);
-extern u32 func_002bbfa0(int param_1);
-extern void func_002bc2f0(void);
-extern void func_002bc420(void);
-extern u32 func_002bc480(void);
-extern void func_002bc6d0(void);
-extern u32 btlFormationDispatchArgs(u32 *param_1);
-extern u32 func_002bdcd0(u16 *param_1);
-extern void func_002bddd0(void);
-static u32 func_002bdfb0(int param_1);
-extern u16 func_002becc0(void);
-extern void func_002bed10(void);
-extern void func_002bf9b0(void);
-extern BtlPacket* func_002bfae0(void);
-extern u32 func_002bfb90(int *param_1);
-extern void func_002bfc50(void);
-extern void func_002bfc90(void);
-extern void func_002bfcb0(int param_1,void *param_2,u32 param_3,u32 param_4,int param_5);
-extern void func_002bfcb0_u64call(u64 param_1,u64 param_2,u32 param_3,u32 param_4,long param_5);
-extern u8 func_002bff60(u64 param_1,long param_2,u32 param_3,long param_4);
-extern void func_002c0a50(u32 param_1,u16 param_2);
 typedef u32 (*FormationPredicate)(int unit,u32 selector);
-extern bool btlCond_MYHP(int param_1,int param_2);
-extern bool btlCond_MYUSESKIL(int param_1,int param_2);
-extern bool btlCond_MYID(int param_1,int param_2);
-extern bool btlCond_FRLV_O(int param_1,u32 param_2);
-extern bool btlCond_ENLV_O(int param_1,u32 param_2);
-extern bool btlCond_ENCNT(int param_1,u32 param_2);
-extern bool func_002c1e10(int param_1,short param_2);
-extern bool func_002c1e50(int param_1,short param_2);
-extern bool func_002c1e90(int param_1,short param_2);
-extern bool func_002c1ed0(int param_1,short param_2);
-extern bool btlCond_MYUSEATTR(int param_1,int param_2);
-extern bool btlCond_ENALLHP(int param_1,int param_2);
-extern bool func_002c2ed0(int param_1,u16 param_2,int param_3);
-extern bool func_002c3400(int param_1);
-extern s32 func_002c5fc0(u32 param_1,u32 param_2,short param_3,int param_4);
-extern u32 func_002c6f50(u32 param_1,int param_2,u32 param_3,u32 param_4);
-extern u32 btlAICommandTryReleaseProc(int param_1);
-extern u32 func_002c7540(void);
-extern u32 func_002c75d0(void);
-extern u32 func_002c9ce0(void);
-extern u32 func_002cc330(void);
-extern u32 func_002cd4e0(void);
-extern u32 func_002cd7f0(void);
-extern u32 func_002cd8c0(void);
-extern u32 func_002cd940(void);
-extern u32 func_002cda10(void);
-extern u32 func_002cded0(void);
-extern u32 func_002ce010(void);
-extern u32 func_002ce090(void);
-extern u32 func_002ce440(void);
-extern u32 func_002ce4e0(void);
-extern u32 func_002ce5c0(void);
-extern u32 func_002ceb20(void);
-extern u32 func_002cec30(void);
-extern u32 func_002ced60(void);
-extern u32 func_002cef10(void);
-extern u32 func_002cf070(void);
-extern u32 func_002cf1d0(void);
-extern u32 func_002cf340(void);
-extern u32 func_002cf450(void);
-extern u32 func_002cf580(void);
-extern u32 func_002cf6b0(void);
-extern u32 func_002cf9f0(void);
-extern u32 func_002cfa40(void);
-extern u32 func_002cfb20(void);
-extern u32 func_002cfc50(void);
-extern u32 func_002cfd80(void);
-extern u32 func_002cfeb0(void);
-extern u32 func_002cffc0(void);
-extern u32 func_002d0150(void);
-extern u32 func_002d0270(void);
-extern u32 func_002d05c0(void);
-extern u32 func_002d06e0(void);
-extern u32 func_002d0720(void);
-extern u32 func_002d0760(void);
-extern u32 func_002d0860(void);
-extern u32 func_002d0970(void);
-extern u32 func_002d09d0(void);
 #include "Battle/btlCamera.h"
 #include "Kosaka/k_view.h"
 #include "Kernel/Kwln/kwln.h"
@@ -284,149 +138,15 @@ typedef struct LocalCameraPacket {
   f32 f11c;
   RwV3d center;
 } LocalCameraPacket;
-u32 FUN_002a32f0(int param_1);
-u32 FUN_002a3380(u8* camera);
-u32 FUN_002a3420(int param_1);
-u8 FUN_002a3520(int param_1);
-u32 FUN_002a3550(u8* camera);
-u32 btlCameraClampOffsetToLimit(float *param_1, float *param_2);
-s32 btlCameraUnitAnimFinished(BtlCamera* camera,u32 unit);
 extern s16 btlUnit00282c30(BtlUnit* unit);
 extern s16 btlUnitGetAnimFrame(BtlUnit* unit);
-u8 FUN_002a3820(int param_1);
-u32 FUN_002a3850(BtlCamera* camera);
-u32 FUN_002a3520_result(int param_1);
-void FUN_002a42a0(void);
-void btlCameraBuildLookAtFrame(float *param_1,float *param_2,float *param_3,float *param_4);
-void FUN_002a42a0(void);
-void btlCameraBuildLookAtFrame(float *param_1,float *param_2,float *param_3,float *param_4);
-extern u32 FUN_00300580_b6070(void* unitData, u32 flags);
-extern void FUN_00280130_b6070(BtlUnit* unit, RwV3d* out);
-extern void FUN_002a2290_b6070(BtlCamera* camera, const RwV3d* start, const RwV3d* end, s32 mode);
-extern void FUN_002a3110_b6070(BtlCamera* camera, f32 step);
-extern void btlCameraAdvanceKeyframes(BtlCamera* camera, f32 step);
 typedef struct F32Vec4 {
     f32 x;
     f32 y;
     f32 z;
     f32 w;
 } F32Vec4;
-extern f32 FUN_002d1f30_b21f0v2(RtQuat *first, RtQuat *second);
-extern void FUN_00280130_b21f0v2(BtlUnit *unit, RwV3d *out);
-extern void FUN_001a4580(int handle, f32 value);
-extern u32 FUN_0048dab0(int, int, u32);
-extern u32 btlMainCurveAppendKeyframe(u16* camera, f32* pos, f32* rot);
-extern void FUN_002a1e00(f32* out, f32* start, f32* end, f32 t);
-extern f32 tanf(f32 angle);
-extern u32 FUN_002a3850_ae740(BtlCamera* camera);
-extern void FUN_004be310_ae740(const RtQuat* first, const RtQuat* second, RwV3d* out);
-extern void FUN_002a2170_ae740(BtlCamera* camera, void* out);
-extern void btlCameraInitStateOwn(BtlCamera* camera);
-extern void btlCameraUpdateStateOwn(BtlCamera* camera);
-extern void btlCameraFrameActionDefault(BtlCamera* camera);
-extern void btlCameraFrameActionClose(BtlCamera* camera);
-extern void btlCameraFrameActionPair(BtlCamera* camera);
-extern void btlCameraFrameActionQuarter(BtlCamera* camera);
-extern void btlCameraFrameActionDuel(BtlCamera* camera);
-extern void btlCameraUpdateStateMoveTarget(void);
-extern void btlCameraFrameActionSide(BtlCamera* camera);
-extern void btlCameraUpdateStateMoveTargetA(void);
-extern void btlCameraFrameActionTarget(BtlCamera* camera);
-extern void btlCameraUpdateStateMoveHome(void);
 extern void btlCameraInitStateSkillExecPc(BtlCamera* camera);
-extern void btlCameraUpdateStateSkillExecPc(BtlCamera* camera);
-extern void btlCameraDispatchFrameMode(BtlCamera* camera);
-extern void btlCameraUpdateStateSkillExecEc(BtlCamera* camera);
-extern void btlCameraFrameOrbitTight(BtlCamera* camera);
-extern void btlCameraNoop002adc70(void);
-extern void btlCameraInitStateSkillExecRec(BtlCamera* camera);
-extern void btlCameraNoop002adcc0(void);
-extern void btlCameraInitStateSkillExecPs(BtlCamera* camera);
-extern void btlCameraUpdateStateSkillExecPs(void);
-extern void btlCameraInitStateCommand(BtlCamera* camera);
-extern void btlCameraUpdateStateCommand(void);
-extern void btlCameraFrameActionUnitPose(BtlCamera* camera);
-extern void btlCameraUpdateStatePersona(void);
-extern void btlCameraFrameActionUnitPoseMirror(BtlCamera* camera);
-extern void btlCameraUpdateStateOverlimit(void);
-extern void btlCameraInitStateTarget(BtlCamera* camera);
-extern void btlCameraUpdateStateTarget(BtlCamera* camera);
-extern void btlCameraSetDefaultLimit(u64 param_1);
-extern void btlCameraNoOp(void);
-extern void btlCameraInitStateAttackComb(int param_1);
-extern void btlCameraUpdateStateAttackComb(int param_1);
-extern void btlCameraUpdateStateAttackDownP(int param_1);
-extern void btlCameraInitStateAttackSlip(void *arg0);
-extern void btlCameraUpdateStateAttackSlip(void);
-extern void btlCameraInitStateFree(u16* camera);
-extern void btlCameraUpdateStateFree(void);
-extern void btlCameraInitStateReset(BtlCamera* camera);
-extern void btlCameraUpdateStateReset(void);
-extern void btlCameraInitStateEncount(BtlCamera* camera);
-extern void btlCameraInitStateWin(BtlCamera* camera);
-extern void btlCameraInitStateCondition(BtlCamera* camera);
-extern void btlCameraInitStateOrder(BtlCamera* camera);
-extern void btlCameraFrameActionFocus(BtlCamera* camera);
-extern void btlCameraUpdateStateReinforce(int param_1);
-extern void btlCameraInitStateAnalyze(BtlCamera* camera);
-extern void btlCameraSetVisibility(int param_1);
-extern void btlCameraUpdateStateAssist(int param_1);
-extern void btlCameraUpdateStateRoundup(void);
-extern void btlCameraInitStateEscape(int param_1);
-extern void btlCameraInitStateEscapeMes(BtlCamera* camera);
-extern void btlCameraInitStateChangeForm(void);
-extern void btlCameraUpdateStateChangeForm(void* param_1);
-extern void btlCameraInitStateNyxFeather(int param_1);
-extern void btlCameraUpdateStateNyxFeather(u8* param_1);
-extern void btlCameraInitStateEnemyAll(BtlCamera* camera);
-static const BtlCameraStateEntry sCameraStateEntries[] =
-{
-    {NULL, NULL, 0, 0, NULL}, // BTLCAMERA_STATE_NULL
-    {NULL, NULL, 1, 0, "NOP"}, // NOP
-    {btlCameraInitStateEncount, NULL, 1, 1, "ENCOUNT"}, // ENCOUNT
-    {btlCameraInitStateAnalyze, NULL, 1, 1, "ANALYZE"}, // ANALYZE
-    {(void(*)(BtlCamera*))btlCameraSetVisibility, (void(*)(BtlCamera*))btlCameraUpdateStateAssist, 1, 1, "ASSIST"}, // ASSIST
-    {btlCameraFrameActionFocus, (void(*)(BtlCamera*))btlCameraUpdateStateReinforce, 1, 1, "REINFORCE"}, // REINFORCE
-    {(void(*)(BtlCamera*))btlCameraInitStateRoundup, (void(*)(BtlCamera*))btlCameraUpdateStateRoundup, 1, 1, "ROUNDUP"}, // ROUNDUP
-    {(void(*)(BtlCamera*))btlCameraInitStateEscape, NULL, 1, 1, "ESCAPE"}, // ESCAPE
-    {btlCameraInitStateEscapeMes, NULL, 1, 1, "ESCAPE_MES"}, // ESCAPE_MES
-    {btlCameraInitStateOwn, btlCameraUpdateStateOwn, 1, 1, "OWN"}, // OWN
-    {btlCameraInitStateAttackShort, (void(*)(BtlCamera*))btlCameraUpdateStateAttackShort, 1, 1, "ATTACK_SHORT"}, // ATTACK_SHORT
-    {(void(*)(BtlCamera*))btlCameraSetDefaultLimit, (void(*)(BtlCamera*))btlCameraNoOp, 1, 1, "ATTACK_LONG"}, // ATTACK_LONG
-    {(void(*)(BtlCamera*))btlCameraInitStateAttackDownP, (void(*)(BtlCamera*))btlCameraUpdateStateAttackDownP, 1, 1, "ATTACK_DOWN_P"}, // ATTACK_DOWN_P
-    {btlCameraInitStateAttackDownE, (void(*)(BtlCamera*))btlCameraSelectPreset, 1, 1, "ATTACK_DOWN_E"}, // ATTACK_DOWN_E
-    {(void(*)(BtlCamera*))btlCameraInitStateAttackSlip, (void(*)(BtlCamera*))btlCameraUpdateStateAttackSlip, 1, 1, "ATTACK_SLIP"}, // ATTACK_SLIP
-    {(void(*)(BtlCamera*))btlCameraInitStateAttackComb, (void(*)(BtlCamera*))btlCameraUpdateStateAttackComb, 1, 1, "ATTACK_COMB"}, // ATTACK_COMB
-    {btlCameraFrameActionDefault, btlCameraFrameActionClose, 1, 1, "SKILL_RECITE_P"}, // SKILL_RECITE_P
-    {btlCameraFrameActionPair, btlCameraFrameActionQuarter, 1, 1, "SKILL_RECITE_E"}, // SKILL_RECITE_E
-    {btlCameraFrameActionDuel, (void(*)(BtlCamera*))btlCameraUpdateStateMoveTarget, 1, 1, "MOVE_TARGET"}, // MOVE_TARGET
-    {btlCameraFrameActionSide, (void(*)(BtlCamera*))btlCameraUpdateStateMoveTargetA, 1, 1, "MOVE_TARGET_A"}, // MOVE_TARGET_A
-    {btlCameraFrameActionTarget, (void(*)(BtlCamera*))btlCameraUpdateStateMoveHome, 1, 1, "MOVE_HOME"}, // MOVE_HOME
-    {btlCameraInitStateSkillExecPc, btlCameraUpdateStateSkillExecPc, 1, 1, "SKILL_EXEC_PC"}, // SKILL_EXEC_PC
-    {btlCameraDispatchFrameMode, btlCameraUpdateStateSkillExecEc, 1, 1, "SKILL_EXEC_EC"}, // SKILL_EXEC_EC
-    {btlCameraFrameOrbitTight, (void(*)(BtlCamera*))btlCameraNoop002adc70, 1, 0, "SKILL_EXEC_ONE"}, // SKILL_EXEC_ONE
-    {btlCameraInitStateSkillExecRec, (void(*)(BtlCamera*))btlCameraNoop002adcc0, 1, 0, "SKILL_EXEC_REC"}, // SKILL_EXEC_REC
-    {btlCameraInitStateSkillExecPs, (void(*)(BtlCamera*))btlCameraUpdateStateSkillExecPs, 1, 1, "SKILL_EXEC_PS"}, // SKILL_EXEC_PS
-    {btlCameraFrameActionUnitPose, (void(*)(BtlCamera*))btlCameraUpdateStatePersona, 1, 1, "PERSONA"}, // PERSONA
-    {btlCameraFrameActionUnitPoseMirror, (void(*)(BtlCamera*))btlCameraUpdateStateOverlimit, 1, 1, "OVERLIMIT"}, // OVERLIMIT
-    {btlCameraInitStateCommand, (void(*)(BtlCamera*))btlCameraUpdateStateCommand, 0, 1, "COMMAND"}, // COMMAND
-    {btlCameraInitStateTarget, btlCameraUpdateStateTarget, 0, 1, "TARGET"}, // TARGET
-    {(void(*)(BtlCamera*))btlCameraInitStateFree, (void(*)(BtlCamera*))btlCameraUpdateStateFree, 0, 1, "FREE"}, // FREE
-    {btlCameraInitStateReset, (void(*)(BtlCamera*))btlCameraUpdateStateReset, 0, 1, "RESET"}, // RESET
-    {btlCameraInitStateWin, NULL, 1, 0, "WIN"}, // WIN
-    {btlCameraInitStateCondition, NULL, 1, 0, "CONDITION"}, // CONDITION
-    {btlCameraInitStateOrder, NULL, 1, 1, "ORDER"}, // ORDER
-    {(void(*)(BtlCamera*))btlCameraInitStateChangeForm, (void(*)(BtlCamera*))btlCameraUpdateStateChangeForm, 0, 1, "CHANGE FORM"}, // CHANGE FORM
-    {(void(*)(BtlCamera*))btlCameraInitStateNyxFeather, (void(*)(BtlCamera*))btlCameraUpdateStateNyxFeather, 0, 1, "NYX FEATHER"}, // NYX FEATHER
-    {btlCameraFrameAllUnits, NULL, 1, 0, "ALL"}, // ALL
-    {btlCameraInitStateEnemyAll, NULL, 1, 0, "ENEMY_ALL"}, // ENEMY_ALL
-    {btlCameraInitStateTargetOnly, NULL, 1, 0, "TARGET_ONLY"}, // TARGET_ONLY
-};
-extern void btlMainCurveSetPoses(u16* camera, RwV3d* first, RwV3d* second, int mode);
-extern void FUN_002a3110(u16* camera, f32 param_1);
-extern f32 btlTargetQuatAngle(f32* left, f32* right);
-extern void FUN_004be310(float *param_1, float *param_2, float *param_3);
-extern f32 FUN_0052e930(f32 x);
 typedef struct BtlCameraQuatBlend
 {
     RtQuat first;
@@ -469,12 +189,6 @@ typedef u16 undefined2;
 typedef u64 undefined8;
 typedef void undefined;
 #define CONCAT44(hi, lo) ((((u64)(hi)) << 32) | (u32)(lo))
-extern void btlMainCurveSetFourPoses(BtlCamera* camera, BtlCameraKeyFrame* first,
-                         BtlCameraKeyFrame* second, BtlCameraKeyFrame* third,
-                         BtlCameraKeyFrame* fourth, int mode);
-extern f32 btlTargetQuatAngle(f32* left, f32* right);
-extern u32 FUN_002d5bf0(BtlUnit* unit);
-extern float FUN_004c6af0(float *param_1);
 void LAB_002b8970(u8 *context);
 void LAB_002b8b50(u8 *packetWork);
 extern BtlFormationEntry D_00694F10[];
@@ -485,20 +199,10 @@ static inline const BtlFormationEntry* btlFormationEntryAt(u32 index)
     return &D_00694F10[index];
 }
 
-extern u32 FUN_002b64d0(BtlCamera* camera, struct B64CameraWork* work);
-extern u32 btlCameraIsEnabled(int param_1);
 typedef struct BtlCameraPoseLocal {
   RwV3d pos;
   RtQuat rot;
 } BtlCameraPoseLocal;
-extern f32 FUN_002d1f30_b280(RtQuat* first, RtQuat* second);
-extern void FUN_002a2170_b280(BtlCamera* camera, RwV3d* out);
-extern void FUN_002a2290_b280(BtlCamera* camera, RwV3d* start,
-                              RwV3d* end, s32 mode);
-extern void FUN_002a3110_b280(BtlCamera* camera, f32 step);
-extern s32 FUN_002d5bf0_b280(BtlUnit* unit);
-extern f32 FUN_0052e930_b280(f32 angle);
-extern void FUN_002b4db0_float(float);
 #undef sp40
 #undef sp44
 #undef sp48
@@ -557,11 +261,6 @@ typedef struct B64CameraScratch {
   RwV3d sphereVector;
   u8 pad_13c[4];
 } B64CameraScratch;
-extern void FUN_00280130_b64d0(BtlUnit *unit, RwV3d *out);
-extern u32 FUN_002b6bd0_b64d0(struct B64CameraWork* work);
-extern void FUN_002a2290_b64d0(BtlCamera* camera, RwV3d* first,
-                                RwV3d* second, s32 mode);
-extern void FUN_002a3110_b64d0(BtlCamera* camera, f32 step);
 #define BTLCAMERA_GHIDRA_PAIR
 typedef u8 u8;
 typedef u8 byte;
@@ -665,165 +364,6 @@ typedef struct BtlCameraFramingWork {
   f32 fStack_4;
 } BtlCameraFramingWork;
 
-static inline u16 btlFormationGetOpposingGenus(BtlAction* action)
-{
-    u32 side;
-
-    if (action->unit->genus == 0) {
-        side = 1;
-    } else {
-        side = 0;
-    }
-    return side;
-}
-static BtlUnit* btlCameraRangeUnit(BtlCamera* camera)
-{
-    if (camera == NULL || camera->action == NULL)
-    {
-        return NULL;
-    }
-    return camera->action->unit;
-}
-static BtlUnit* btlCameraRangeTarget(BtlCamera* camera)
-{
-    BtlAction* target;
-    if (camera == NULL || camera->action == NULL)
-    {
-        return NULL;
-    }
-    target = camera->action->target.targetedActions[0];
-    return target != NULL ? target->unit : NULL;
-}
-static void btlCameraRangeCross(RwV3d* out, const RwV3d* a, const RwV3d* b)
-{
-    out->x = a->y * b->z - a->z * b->y;
-    out->y = a->z * b->x - a->x * b->z;
-    out->z = a->x * b->y - a->y * b->x;
-}
-static void btlCameraRangeLookAt(BtlCamera* camera, const RwV3d* eye,
-                                 const RwV3d* target)
-{
-    RwV3d at;
-    RwV3d upAxis;
-    RwV3d right;
-    RwV3d up;
-    RwMatrix matrix;
-
-    at.x = target->x - eye->x;
-    at.y = target->y - eye->y;
-    at.z = target->z - eye->z;
-    if (RwV3dNormalize(&at, &at) <= 0.0001f)
-    {
-        at.x = 0.0f;
-        at.y = 0.0f;
-        at.z = 1.0f;
-    }
-    upAxis.x = 0.0f;
-    upAxis.y = 1.0f;
-    upAxis.z = 0.0f;
-    btlCameraRangeCross(&right, &upAxis, &at);
-    if (RwV3dNormalize(&right, &right) <= 0.0001f)
-    {
-        upAxis.x = 0.0f;
-        upAxis.y = 0.0f;
-        upAxis.z = 1.0f;
-        btlCameraRangeCross(&right, &upAxis, &at);
-        RwV3dNormalize(&right, &right);
-    }
-    btlCameraRangeCross(&up, &at, &right);
-    RwV3dNormalize(&up, &up);
-    matrix.right = right;
-    matrix.up = up;
-    matrix.at = at;
-    matrix.pos = *eye;
-    matrix.pad1 = matrix.pad2 = matrix.pad3 = 0;
-    rwMatrixSetFlags(&matrix, rwMATRIXTYPEORTHONORMAL);
-    camera->pos = *eye;
-    RtQuatConvertFromMatrix(&camera->rot, &matrix);
-}
-static void btlCameraRangeFrame(BtlCamera* camera, const RwV3d* first,
-                                const RwV3d* second, f32 margin, f32 minimum)
-{
-    RwV3d center;
-    RwV3d delta;
-    RwV3d direction;
-    RwV3d eye;
-    f32 radius;
-    f32 distance;
-
-    if (camera == NULL || first == NULL)
-    {
-        return;
-    }
-    if (second != NULL)
-    {
-        center.x = (first->x + second->x) * 0.5f;
-        center.y = (first->y + second->y) * 0.5f;
-        center.z = (first->z + second->z) * 0.5f;
-        delta.x = second->x - first->x;
-        delta.y = second->y - first->y;
-        delta.z = second->z - first->z;
-        radius = RwV3dLength(&delta) * 0.5f;
-    }
-    else
-    {
-        center = *first;
-        radius = 0.0f;
-    }
-    radius += 100.0f;
-    distance = radius * (margin < 1.0f ? 1.0f : margin);
-    if (distance < minimum)
-    {
-        distance = minimum;
-    }
-    direction.x = camera->pos.x - center.x;
-    direction.y = camera->pos.y - center.y;
-    direction.z = camera->pos.z - center.z;
-    if (RwV3dNormalize(&direction, &direction) <= 0.0001f)
-    {
-        direction.x = 0.0f;
-        direction.y = 0.25f;
-        direction.z = 1.0f;
-        RwV3dNormalize(&direction, &direction);
-    }
-    eye.x = center.x + direction.x * distance;
-    eye.y = center.y + direction.y * distance;
-    eye.z = center.z + direction.z * distance;
-    btlCameraRangeLookAt(camera, &eye, &center);
-    camera->curve.head = 0;
-    camera->curve.key[0].pos = eye;
-    camera->curve.key[0].rot = camera->rot;
-    camera->framesUntilUpdate = 0;
-    if (camera->fovRad <= 0.01f)
-    {
-        camera->fovRad = 0.7853982f;
-    }
-}
-static void btlCameraRangeActionFrame(BtlCamera* camera, f32 margin,
-                                      f32 minimum, u32 includeTarget)
-{
-    BtlUnit* unit;
-    BtlUnit* target;
-    RwV3d first;
-    RwV3d second;
-
-    unit = btlCameraRangeUnit(camera);
-    if (unit == NULL)
-    {
-        return;
-    }
-    btlUnitGetSphereWorldCenter(unit, (RwV3d*)&first);
-    target = includeTarget != 0 ? btlCameraRangeTarget(camera) : NULL;
-    if (target != NULL && target != unit)
-    {
-        btlUnitGetSphereWorldCenter(target, (RwV3d*)&second);
-        btlCameraRangeFrame(camera, &first, &second, margin, minimum);
-    }
-    else
-    {
-        btlCameraRangeFrame(camera, &first, NULL, margin, minimum);
-    }
-}
 
 /* FUN_002b6de0, FUN_002b6f70 and FUN_002b7000 (0x2b6de0..0x2b7060) are standalone functions of this unit: MWCC inlines only definitions of its
    own translation unit, and retail expands FUN_002b7000 into FUN_002b71e0 (twice) and func_002b77c0, FUN_002b6f70 into func_002b7060, while

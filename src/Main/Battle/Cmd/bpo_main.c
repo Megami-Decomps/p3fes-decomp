@@ -15,8 +15,6 @@
 #include "Kernel/Kwln/kwln.h"
 #include "Main/Battle/Data/datCalc.h"
 typedef int (*code)(...);
-extern int gBtl;
-extern u32 btlTargetFindInRange(const RwV3d *projected, RwV2d *screen);
 
 
 
@@ -24,16 +22,11 @@ extern u32 btlTargetFindInRange(const RwV3d *projected, RwV2d *screen);
 
 /* Recovered battle-misc support prelude */
 typedef int (*code)(...);
-void FUN_00251f40(s32 param_1);
 void func_00252340(void);
 
 
 void func_00252340(void);
 
-static inline f32 bpoMul(f32 left, f32 right)
-{
-    return left * right;
-}
 
 
 

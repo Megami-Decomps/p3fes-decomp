@@ -12,6 +12,7 @@
 #include "rw/rwTextureInternal.h"
 #include "rw/rtquat.h"
 #include "h_maestro.h"
+#include "h_cdvd.h"
 #include "Event/Fcl/fclCombineEffect.h"
 #include "Event/Fcl/fclCombineTypes.h"
 
@@ -239,6 +240,9 @@ typedef char YNpcThinkWorkSizeCheck[(sizeof(YNpcThinkWork) == 0x1264) ? 1 : -1];
 #undef Y_UNIT_WORK_FIELDS
 
 extern s8 gYFollowerDash; /* 007ce6bc. 1 while the field followers (gFldUnitsPc[1..3]) are in dash mode (FUN_00434D30 sets it, FUN_00434E60 clears it) */
+extern s8 gUnitSlotFlag[4]; // one mode per unit; the declared size keeps it gp-relative (small data) as retail addresses it
+extern u8 gUnitCtlState[24]; // 0095c210
+extern RwTexture* gSmapBackdropTexture; // 007ce6e0
 extern s8 DAT_007cdb10; /* default target check mode */
 
 /* Marker table at gSmapMarkers, stride 0x10. */
@@ -246,6 +250,7 @@ typedef struct YSmapMarker {
     u32 active;                 /* 0x00 */
     RwV3d position;             /* 0x04 */
 } YSmapMarker;
+extern YSmapMarker gSmapMarkers[]; // 0086be00
 
 /* "y_lmap_model proc" work, allocated with RwCalloc(1, 4). */
 typedef struct YLmapModelWork {
@@ -460,6 +465,12 @@ typedef struct YSmapFloorEntry {
     u8 unk_20[4];
     f32 originZ;                /* 0x24 */
 } YSmapFloorEntry;
+typedef struct YSmapFloor {
+    s32 count;
+    YSmapFloorEntry entry[24];
+} YSmapFloor;
+typedef char YSmapFloorSizeCheck[(sizeof(YSmapFloor) == 0x3c4) ? 1 : -1];
+extern YSmapFloor* sSmapFloors; // 007ce2b0
 
 /* One tile of the dungeon map: the sprite task drawing it. */
 typedef struct YSmapTile {
@@ -530,7 +541,7 @@ typedef char YSmapDrawWorkSizeCheck[(sizeof(YSmapDrawWork) == 0xbb4) ? 1 : -1];
 typedef struct YIconWork {
     s8 state;                   /* 0x000 */
     u8 pad_001[3];
-    u32 handle;                 /* 0x004 */
+    HCdvd *handle;              /* 0x004 */
     RwTexture *texture;         /* 0x008 */
     u8 pad_00c[4];
     RwIm2DVertex vertex[4];     /* 0x010 */
@@ -765,6 +776,7 @@ typedef struct YUnitRadius {
     s32 unk_28;                 /* 0x28 */
     u8 pad_2c[0x14];
 } YUnitRadius;
+extern YUnitRadius* gUnitRadiusTable; // 007ce290
 
 /* Collision entry returned by func_001c7270 for a unit body. */
 /* Work of the unit control task named DAT_006b4a18 (0x1098 bytes, partial). */

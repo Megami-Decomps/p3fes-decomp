@@ -9,6 +9,7 @@
 #include "rw/rwcore.h"
 #include "Main/Battle/Panel/bp_tex.h"
 #include "Main/Battle/Cmd/bpd_main.h"
+#include "Main/Battle/Cmd/bp_res.h"
 
 
 /* 0x1264 bytes. One battle-result card slot; sfl_card.c walks the same array. */
@@ -53,7 +54,6 @@ typedef int (*code)(...);
 
 static u32* sBpd664;
 
-void* func_0021c3f0(u32 set);
 RwRaster* func_0021cce0(void* frame);
 void func_0021d3b0(void* destination, void* frame);
 

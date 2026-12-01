@@ -69,12 +69,6 @@ static const char* unkStrings1[6] =
 /* Region 0x390000-0x3CFFFF recovered prototypes */
 const char* Day_GetCurrentDayString(u32 month, u32 day);
 const char* ComuData_FUN_003c4210(s32 idx);
-u8 * FUN_003c4040(int param_2,int param_1);
-s8 FUN_003c40f0(int param_1);
-u16 FUN_003c4110(int param_1);
-u8 * FUN_003c4270(void);
-u8 * FUN_003c4390(int param_1);
-u8 * FUN_003c43f0(void);
 
 /* Region call-cast macros */
 typedef int (*code)(...);
@@ -727,7 +721,7 @@ void FUN_003c5180(NmCallback handler, s32 extraSize)
     ctx = FUN_003c44d0(extraSize + 0x30, (NmCallback)FUN_003c57e0, (NmCallback)FUN_003c5810, (NmCallback)FUN_003c5840);
     work = (NmSeqWork*)ctx->mgr;
     if (handler == NULL) {
-        work->handler = (NmCallback)FUN_003c5210;
+        work->handler = FUN_003c5210;
     } else {
         work->handler = handler;
     }

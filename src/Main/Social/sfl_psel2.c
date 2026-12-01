@@ -9,6 +9,7 @@
 #include "rw/rwcore.h"
 #include "sce/eestruct.h"
 #include "Main/Social/sfl_psel2.h"
+#include "libc.h"
 
 
 
@@ -16,31 +17,11 @@
 void sflPselDrawFrame();
 extern void func_0021d8e0(void* destination, const f32* rect);
 extern void func_0021d950(void* destination, const u8* color);
-extern void nmMesWindowCloseCurrent(s32 mode);
-extern u32 func_003c78d0(void);
-extern void func_003c7990(s32 mode);
-extern void sprintf(char* destination, const char* format, ...);
-extern s32 func_00524388(const char* text);
 
 
 
 
-static inline void sflPselSetAlpha(void* object, u8 alpha)
-{
-    u8 color[4];
 
-    color[0] = 0xff;
-    color[1] = 0xff;
-    color[2] = 0xff;
-    color[3] = alpha;
-    func_0021d950(object, color);
-}
-
-static void sflPselDraw(void* object)
-{
-    RwIm2DRenderTriangle(object, 4, 0, 1, 2);
-    RwIm2DRenderTriangle(object, 4, 0, 2, 3);
-}
 
 
 

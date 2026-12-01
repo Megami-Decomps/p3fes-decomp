@@ -44,13 +44,10 @@ void basClearAnalyzePending(void)
 #include "Main/Social/sfl_res.h"
 #include "Main/Battle/Result/brp_res.h"
 #include "rw/rwplcore.h"
+#include "Main/Social/sfl_ground.h"
 
 
 
-static const BrpBirthVec sBrpBirthTranslation = {0.0f, 100.0f, 200.0f};
-static const BrpBirthVec sBrpBirthAxis = {0.0f, 1.0f, 0.0f};
-static const BrpBirthVec sBrpBirthRotation = {1.0f, 0.0f, 0.0f};
-extern void func_00239170(void* work);
 
 #define BRP_BIRTH_ALLOC(size, flags) \
     RwMalloc((size), (flags))
@@ -77,23 +74,4 @@ void func_0024a7f0(void)
 
 
 
-static void brpBirthSetColor(void* resource, u8 r, u8 g, u8 b, u8 a)
-{
-    BrpBirthColor color;
 
-    color.r = r;
-    color.g = g;
-    color.b = b;
-    color.a = a;
-    mdlEffectSetPackedColor(resource, (s32*)&color);
-}
-
-static void brpBirthSetOrigin(void* resource, f32 x, f32 y, f32 z)
-{
-    BrpBirthVec origin;
-
-    origin.x = x;
-    origin.y = y;
-    origin.z = z;
-    mdlEffectSetChildPositionVec(resource, &origin.x);
-}

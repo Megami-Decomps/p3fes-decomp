@@ -15,32 +15,16 @@
 #include "Main/Social/sfl_psel2.h"
 #include "Main/Social/sfl_persona.h"
 #include "nmCmdList.h"
+#include "libc.h"
 
 static SflPselWork* sSflPsel; // 007ce2f8
-void sflPselDrawFrame();
 extern char D_007cc424[4]; /* "%d"; sized so it is gp-relative small data, as in retail */
 extern void func_0021d8e0(void* destination, const f32* rect);
 extern void func_0021d950(void* destination, const u8* color);
 extern void func_003b0e20(FrFontLineLayout* line, u32 color);
-extern void sprintf(char* destination, const char* format, ...);
-extern s32 func_00524388(const char* text);
 
 
-static inline u8* sflPselAddOffset(u32 offset, u8* base)
-{
-    return base + offset;
-}
 
-static inline void sflPselSetAlpha(void* object, u8 alpha)
-{
-    u8 color[4];
-
-    color[0] = 0xff;
-    color[1] = 0xff;
-    color[2] = 0xff;
-    color[3] = alpha;
-    func_0021d950(object, color);
-}
 
 static inline void sflPselSetColor(u8* color, u8 red, u8 green, u8 blue, f32 alpha)
 {
@@ -50,11 +34,6 @@ static inline void sflPselSetColor(u8* color, u8 red, u8 green, u8 blue, f32 alp
     color[3] = (u8)(alpha * 255.0f);
 }
 
-static void sflPselDraw(void* object)
-{
-    RwIm2DRenderTriangle(object, 4, 0, 1, 2);
-    RwIm2DRenderTriangle(object, 4, 0, 2, 3);
-}
 
 
 
@@ -63,7 +42,6 @@ static void sflPselDraw(void* object)
 
 
 
-extern void FUN_0021d890(void*, const void*);
 
 
 
@@ -893,7 +871,7 @@ void func_00218250(void* glyphs, s32 capacity, u32 value)
     s32 i;
 
     sprintf(text, D_007cc424);
-    length = func_00524388(text);
+    length = strlen(text);
     if (capacity < length)
     {
         K_ASSERT(0, 0x612);
@@ -924,7 +902,7 @@ void func_00218370(void* glyphs, s32 capacity, u32 value, const f32* origin)
 
     texture = sflResGetPersonaChangeSprite();
     sprintf(text, D_007cc424, value);
-    length = func_00524388(text);
+    length = strlen(text);
     if (capacity < length)
     {
         K_ASSERT(0, 0x62c);
@@ -967,7 +945,7 @@ void func_00218570(void* glyphs, s32 capacity, u32 value, const f32* origin)
 
     texture = sflResGetPersonaChangeSprite();
     sprintf(text, D_007cc424, value);
-    length = func_00524388(text);
+    length = strlen(text);
     if (capacity < length)
     {
         K_ASSERT(0, 0x64d);

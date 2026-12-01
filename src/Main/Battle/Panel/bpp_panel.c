@@ -8,11 +8,9 @@
 #include "rw/rwcore.h"
 #include "rw/rprandom.h"
 #include "libm.h"
+#include "libc.h"
 
-void func_0022e780(u32*, u32);
 void FUN_0022fa80(BppPanelWork*);
-void func_0022e900(BppPanelWork*, s32);
-void func_0022e9a0(BppPanelWork*, s32);
 void FUN_0022ea40(BppDigit*, u32);
 void FUN_0022ecb0(BppGaugeQuad*, BppFrame*, f32);
 u32 FUN_0022e850(u32);
@@ -20,8 +18,6 @@ void FUN_0022eb30(BppDigit* digits, u32 value, const f32* origin);
 
 
 extern s32 sprintf(char* buffer, const char* format, ...);
-extern s32 strlen(const char* string);
-void func_0022f1c0(BppPanelWork*, u32);
 void FUN_0022f3b0(BppPanelWork*);
 
 

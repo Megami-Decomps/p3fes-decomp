@@ -1817,12 +1817,12 @@ KwlnTask* func_004214e0(KwlnTask* parent, s32 mode)
     McListWork* work;
     KwlnTask* drawTask;
 
-    context = FUN_003c44d0(0x28, NULL, (NmCallback)FUN_00420f60, NULL);
+    context = FUN_003c44d0(0x28, NULL, FUN_00420f60, NULL);
     work = (McListWork*)context->mgr;
     work->context = context;
     work->resultStream = FUN_003dfeb0(work);
     work->mode = mode;
-    drawTask = kwlnTaskCreate(kwlnTaskCreate(parent, "mcWNDProc", 10, (KwlnTaskUpdateFunc)mcUpdateWndProcTask, (KwlnTaskDestroyFunc)mcDestroyWndProcTask, work),
+    drawTask = kwlnTaskCreate(kwlnTaskCreate(parent, "mcWNDProc", 10, (KwlnTaskUpdateFunc)mcUpdateWndProcTask, mcDestroyWndProcTask, work),
                               "mcWNDProcDraw", 0x1cc9, (KwlnTaskUpdateFunc)mcUpdateWndProcDrawTask, NULL, work);
     work->drawTask = drawTask;
     return drawTask;

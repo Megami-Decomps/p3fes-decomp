@@ -6,6 +6,7 @@
 #include "Main/g_data.h"
 #include "libm.h"
 #include "Main/Battle/Panel/sfl_data.h"
+#include "libc.h"
 extern f32 gSflDataLowerY; // 007cb024, -3.84f
 
 typedef struct PanelUv {
@@ -53,19 +54,11 @@ typedef struct PanelTransform {
     PanelVec3 scale;
     void* model;
 } PanelTransform;
-extern void pscBuildModelMatrix(PanelMatrix* output, const PanelTransform* transform);
 extern void pscModelBuildTileVertices(void* destination, PscModel* model);
 extern f32 gTwoPi;
 
-extern void func_004cde90(void* resource);
-extern void* func_004ca5b0(void);
-extern void func_004ca560(void* viewport, void* cameraData);
 
 
-extern void RwV3dTransformPoint(void* out, const void* in, const void* matrix);
-extern void FUN_004c6be0(void* out, const void* in, const void* matrix);
-extern void RwRenderStateSet(s32 state, void* value);
-extern void printf(const char*, ...);
 extern int sprintf(char*, const char*, ...);
 extern u32 strlen(const char*);
 
@@ -502,21 +495,9 @@ static const SflBlankRanges sSflBlankRangesJourney[32] = // 0068dd20
     { { { 1, 4 }, { 1, 4 }, { 1, 4 }, { 1, 4 } } },
     { { { 1, 4 }, { 1, 4 }, { 1, 4 }, { 1, 4 } } },
 };
-extern char sGcmInitializeFmt[];
-extern void func_00209ba0(void* destination, s32 digit);
 extern void func_0020c7b0(u8* dst);
-extern void func_0020cda0(u8* work);
-extern void* memcpy(void* destination, const void* source, u32 size);
-extern void RwIm3DTransform(void* vertices, u32 count, void* matrix, u32 stride);
-extern void func_004f1fd0(u32 primitive, void* indices, u32 count);
-extern void func_004f1f80(void);
-extern void func_0020d500(s32* work, void* matrix);
-extern u32 func_0021a590(u16 value);
 
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
-void sflDataSetupLayoutPanel(void* work);
-void sflDataSetupFramePanel(void* work);
-void sflDataSetupQuadPanel(void* work);
 
 
 

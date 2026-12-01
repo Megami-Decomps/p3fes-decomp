@@ -67,13 +67,7 @@ extern const char D_00679A4A[];
 #include "libm.h"
 extern s32 func_001a91b0(KwlnTask* task, void* data);
 extern void func_001a9390(KwlnTask* task, s32 index, u16 value);
-extern f32 acosf(f32 value);
 extern RwMatrix* func_004c2fb0(RwMatrix* matrixOut, RwMatrix* matrixIn);
-extern RwV3d sEncountAxis;
-extern RwV3d sEncountForward;
-extern void* func_001d7d40(KwlnTask* task);
-extern void func_001d89b0(KwlnTask* task);
-extern void func_001a9400(KwlnTask* task, void* handle);
 extern u16 func_002ffb00(DatUnitGenusBase* genus);
 
 
@@ -81,15 +75,12 @@ extern u16 func_002ffb00(DatUnitGenusBase* genus);
 
 extern s32 func_001de630(s32 charId);
 extern void sdkSndStartStream(s32 arg1, s16 arg2, s32 arg3, s16 arg4);
-extern u8* sFieldFloorMaterialByArea[];
 static const RwV3d sKFootstepDir = { 0.0f, 1.0f, 0.0f }; // 00683bb8
 void func_001dd530(KwlnTask* task, const RwV3d* position);
 static u32 sFootstepCounters[RESRC_ID_MASK + 1]; // 00875a50: per resource id, the footstep sound variant counter
 extern u16* gFldAreaNameIndexTables[];
 extern const char gFldTartarusFloorNames[][0x1A];
 extern const char gFldAbyssFloorNames[][0x1A];
-extern const char D_00679A30[];
-extern const char D_00679A4A[];
 static RwTexture* sFieldIconTextures[9]; // 00875a60: field/icon/i_f_icon01..07, 01a, 01b
 extern f32 cosf(f32 value);
 
@@ -333,7 +324,7 @@ void K_Footstep_Update(Model* mdl, u16 charId, u16 resTypeId)
     const RwV3d* tri[3];
     RwV3d dir;
     ResrcFldHit* resource;
-    u8* table;
+    const u8* table;
 
     type = mdl->type;
     id = mdl->id;

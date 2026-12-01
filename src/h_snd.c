@@ -18,8 +18,6 @@ static HsndBackendControl sBackendControls[HSND_CHANNEL_COUNT];
 static u32 sChannelData1[HSND_CHANNEL_COUNT];
 static void* sChannelData0[HSND_CHANNEL_COUNT];
 static HsndSlotWork sSlotWork[HSND_SLOT_COUNT];
-static void* sChannelData2[HSND_CHANNEL_COUNT];
-static void* sChannelData3[HSND_CHANNEL_COUNT];
 static u8 sChannelMap[HSND_CHANNEL_COUNT][8];
 
 /* Retail D_005D4014: BGM id is the direct 12-byte-record index. */
@@ -176,7 +174,7 @@ extern void func_0051db00(s32 group, s32 left, s32 right, s32 rear);
 extern void func_0054d060(void* handle);
 extern void* func_0054d030(void* control, void* buffer, u32 size);
 extern void func_0054d0a0(void* handle, const char* name);
-extern void func_0054d0b8(void* handle, void* data, s16 id);
+extern void func_0054d0b8(void* handle, s32 bank, s16 id);
 extern void func_0054d0d0(void* handle, void* data0, void* data1);
 extern void func_0054d0e8(void* handle, void* data, s32 parameter);
 extern void func_0054d100(void* handle);
@@ -198,30 +196,8 @@ extern void func_0010db60(s32 bank, s32 cue, s32 variant, s32 pan);
 extern char D_007E39F0[];
 #define HSND_ALLOC(count, size, flags) RwCalloc(count, size, flags)
 
-static HsndChannel* H_Snd_GetChannel(s32 index)
-{
-    if (index < 0 || index >= HSND_CHANNEL_COUNT)
-    {
-        return NULL;
-    }
 
-    return &sChannels[index];
-}
 
-static void H_Snd_ClearChannel(HsndChannel* channel)
-{
-    channel->active = false;
-    channel->state = HSND_CHANNEL_INACTIVE;
-    channel->id = HSND_BGM_NONE;
-}
-
-static void H_Snd_ApplyChannelFade(HsndChannel* channel, s32 frames)
-{
-    if (channel->handle != NULL)
-    {
-        func_0054d220(channel->handle, frames);
-    }
-}
 
 
 /* measured: func_00108740 MATCH only with opt_loop_invariants on (MISMATCH nd 186 without). */
@@ -330,7 +306,7 @@ extern void func_0051db00(s32 group, s32 left, s32 right, s32 rear);
 extern void func_0054d060(void* handle);
 extern void* func_0054d030(void* control, void* buffer, u32 size);
 extern void func_0054d0a0(void* handle, const char* name);
-extern void func_0054d0b8(void* handle, void* data, s16 id);
+extern void func_0054d0b8(void* handle, s32 bank, s16 id);
 extern void func_0054d0d0(void* handle, void* data0, void* data1);
 extern void func_0054d0e8(void* handle, void* data, s32 parameter);
 extern void func_0054d100(void* handle);
@@ -447,7 +423,7 @@ void func_00108bc0(void)
 }
 
 // FUN_00108E50
-s16 H_Snd_GetCurrentBgmId(void)
+int H_Snd_GetCurrentBgmId(void)
 {
     if (sChannels[0].active == false)
     {
@@ -681,7 +657,7 @@ void H_Snd_00109180(s32 channelIndex)
             }
             if (sChannels[channelIndex].requestType == HSND_START_CDVD)
             {
-                func_0054d0b8(sChannels[channelIndex].handle, sChannels[channelIndex].modeArg.data, sChannels[channelIndex].id);
+                func_0054d0b8(sChannels[channelIndex].handle, sChannels[channelIndex].modeArg, sChannels[channelIndex].id);
             }
             else if (channelIndex != 0)
             {
@@ -752,7 +728,7 @@ void H_Snd_00109180(s32 channelIndex)
                     func_0054d220(sChannels[channelIndex].handle, 0);
                 }
             }
-            func_0054d0e8(sChannels[channelIndex].handle, sChannels[channelIndex].modeData, sChannels[channelIndex].modeArg.parameter);
+            func_0054d0e8(sChannels[channelIndex].handle, sChannels[channelIndex].modeData, sChannels[channelIndex].modeArg);
             break;
     }
 
@@ -996,7 +972,7 @@ u8 func_0010a240(s16 channelIndex, void* streamData, s16 parameter)
     if (channelIndex < HSND_CHANNEL_COUNT)
     {
         sChannels[channelIndex].active = true;
-        sChannels[channelIndex].modeArg.parameter = parameter;
+        sChannels[channelIndex].modeArg = parameter;
         sChannels[channelIndex].state = HSND_CHANNEL_INACTIVE;
         sChannels[channelIndex].requestType = HSND_START_STREAM;
         sChannels[channelIndex].modeData = streamData;
@@ -1007,11 +983,11 @@ u8 func_0010a240(s16 channelIndex, void* streamData, s16 parameter)
 }
 
 // FUN_0010A2E0
-u8 func_0010a2e0(void* streamData, s32 channelIndex, u16 id)
+u8 func_0010a2e0(u32 bank, u32 channelIndex, u32 id)
 {
     sChannels[channelIndex].active = true;
     sChannels[channelIndex].id = id;
-    sChannels[channelIndex].modeArg.data = streamData;
+    sChannels[channelIndex].modeArg = bank;
     sChannels[channelIndex].state = HSND_CHANNEL_INACTIVE;
     sChannels[channelIndex].requestType = HSND_START_CDVD;
     H_Snd_00109180(channelIndex);

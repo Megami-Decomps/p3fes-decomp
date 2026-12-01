@@ -30,14 +30,9 @@ typedef unsigned int ulong;
 extern u32 func_002d20a0(const RwV3d *projected, RwV2d *screen);
 extern const char* func_001775a0(s16 id);
 
-static inline u32 bpcAddBaseFirst(u32 base, u32 offset)
-{
-  return base + offset;
-}
 
 // Typed aliases preserve the established ABI of unrelated callers.
 extern int func_0029a1d0(int unit);
-extern int func_00301ca0(u32 calc, u32 skill);
 extern u32 func_0017b260(u16 id);
 extern int printf(const char* format, ...);
 
@@ -45,17 +40,13 @@ extern int printf(const char* format, ...);
 
 
 /* High-gap entry points; declarations keep cross-calls typed under MWCC. */
-void bpcAddSelectedUnit(u32);
 void bpcApplySelection(void);
 void bpcUpdateAffinitySprites(void);
-void bpcSetSkillId(u16);
 void bpcPopulateEntries(void);
 void bpcClassifyEntries(void);
 void bpcDraw(void);
-void bpcAddSelectedUnit(u32 unitId);
 void bpcApplySelection(void);
 void bpcUpdateAffinitySprites(void);
-void bpcSetSkillId(u16 skillId);
 void bpcInitEntry(BpcUnitEntry *entry, u32 unitId);
 void bpcSetEntryEnter(BpcUnitEntry *entry);
 void bpcSetEntryExit(BpcUnitEntry *entry);
@@ -919,16 +910,16 @@ void bpcUpdateAffinitySprites(void)
     {
         K_Assert(sBpcMainSourceFile, 0x3f1);
     }
-    match = func_00301ca0((u32)unit->datUnit, 5);
+    match = FUN_00301ca0(unit->datUnit, 5);
     if (match != 0)
     {
-        if (func_00301ca0((u32)unit->datUnit, 10) != 0)
+        if (FUN_00301ca0(unit->datUnit, 10) != 0)
         {
             K_Assert(sBpcMainSourceFile, 0x3f6);
         }
         work->affinityStates[0] = 1;
     }
-    else if (func_00301ca0((u32)unit->datUnit, 10) != 0)
+    else if (FUN_00301ca0(unit->datUnit, 10) != 0)
     {
         work->affinityStates[0] = 2;
     }
@@ -937,16 +928,16 @@ void bpcUpdateAffinitySprites(void)
         work->affinityStates[0] = 0;
     }
 
-    match = func_00301ca0((u32)unit->datUnit, 0x40);
+    match = FUN_00301ca0(unit->datUnit, 0x40);
     if (match != 0)
     {
-        if (func_00301ca0((u32)unit->datUnit, 0x80) != 0)
+        if (FUN_00301ca0(unit->datUnit, 0x80) != 0)
         {
             K_Assert(sBpcMainSourceFile, 0x405);
         }
         work->affinityStates[1] = 1;
     }
-    else if (func_00301ca0((u32)unit->datUnit, 0x80) != 0)
+    else if (FUN_00301ca0(unit->datUnit, 0x80) != 0)
     {
         work->affinityStates[1] = 2;
     }
@@ -955,16 +946,16 @@ void bpcUpdateAffinitySprites(void)
         work->affinityStates[1] = 0;
     }
 
-    match = func_00301ca0((u32)unit->datUnit, 0x210);
+    match = FUN_00301ca0(unit->datUnit, 0x210);
     if (match != 0)
     {
-        if (func_00301ca0((u32)unit->datUnit, 0x120) != 0)
+        if (FUN_00301ca0(unit->datUnit, 0x120) != 0)
         {
             K_Assert(sBpcMainSourceFile, 0x414);
         }
         work->affinityStates[2] = 1;
     }
-    else if (func_00301ca0((u32)unit->datUnit, 0x120) != 0)
+    else if (FUN_00301ca0(unit->datUnit, 0x120) != 0)
     {
         work->affinityStates[2] = 2;
     }

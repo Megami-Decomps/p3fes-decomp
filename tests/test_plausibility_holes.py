@@ -147,5 +147,80 @@ class WordWork(unittest.TestCase):
         self.assertEqual((bad, stale), ([], []))
 
 
+class FnptrCall(unittest.TestCase):
+    """A call through a cast function pointer: the cast re-types the callee for one call."""
+
+    def sites(self, body):
+        return P.fnptr_call_sites("void f(void)\n{\n" + body + "\n}\n")
+
+    def test_a_table_callback_called_through_a_cast(self):
+        self.assertEqual(len(self.sites("    ((void (*)(s32, void*))callFunc)(isRestored, admini->seqData);")), 1)
+
+    def test_a_member_function_pointer_called_through_a_cast(self):
+        self.assertEqual(len(self.sites("    p = ((void* (*)(u8, u32))rwGlobals.memFuncs.RwMalloc)(size, hint);")), 1)
+        self.assertEqual(len(self.sites("    ((int (*)(int))table[2])(x);")), 1)
+
+    def test_a_callback_argument_a_plain_call_and_a_cast_value_are_not_flagged(self):
+        self.assertEqual(self.sites("    RpClumpForAllAtomics(c, (void (*)())fn, d);"), [])
+        self.assertEqual(self.sites("    callFunc(isRestored, data);\n    ((u8*)p)[0] = 0;\n    x = (int)(f(1));"), [])
+        self.assertEqual(self.sites("    handler = (void (*)(int))fn;"), [])
+
+    def test_an_allowlisted_function_counts_zero_and_a_stale_line_fails_after_the_scan(self):
+        saved_list, saved_scanned = P._fnptr_call_allowlist, P.BYTE_CURSOR_SCANNED
+        P._fnptr_call_allowlist = lambda: {("src/x.c", "0027c3b0"): "pending", ("src/x.c", "00000000"): "gone"}
+        P.FNPTR_CALL_USED.clear()
+        body = "    ((void (*)(s32, void*))callFunc)(a, b);"
+        try:
+            self.assertEqual(P.fnptr_call_count(body, "src/x.c", "0027C3B0"), 0)
+            self.assertEqual(P.fnptr_call_count(body, "src/y.c", "0027c3b0"), 1)
+            P.BYTE_CURSOR_SCANNED = False
+            self.assertEqual(P.fnptr_call_stale(), [])
+            P.BYTE_CURSOR_SCANNED = True
+            self.assertEqual(P.fnptr_call_stale(), [("src/x.c", "00000000")])
+        finally:
+            P._fnptr_call_allowlist, P.BYTE_CURSOR_SCANNED = saved_list, saved_scanned
+
+    def test_the_tree_has_no_unlisted_call_through_a_cast(self):
+        flagged = {k: v for k, v in P.claimed_flagged(True).items() if "fnptr_call" in v[1]}
+        self.assertEqual(flagged, {})
+        self.assertEqual(P.fnptr_call_stale(), [])
+
+
+class FnptrCast(unittest.TestCase):
+    """A function cast to a callback type hides that the callee does not have the callback's type."""
+
+    def test_a_function_cast_to_a_callback_typedef_or_a_spelled_pointer_type(self):
+        self.assertEqual(P.fnptr_cast_sites("x = (KwlnTaskUpdateFunc)func_00183410;"), ["(KwlnTaskUpdateFunc)func_00183410"])
+        self.assertEqual(P.fnptr_cast_sites("RpClumpForAllAtomics(c, (void (*)())FUN_001b5df0, d);"), ["(void (*)())FUN_001b5df0"])
+        self.assertEqual(P.fnptr_cast_sites("qsort(a, n, 4, (int (*)(const void*, const void*))cmp);"), ["(int (*)(const void*, const void*))cmp"])
+
+    def test_an_address_of_a_function_and_a_local_are_casts_too(self):
+        self.assertEqual(P.fnptr_cast_sites("t->update = (KwlnTaskUpdateFunc)&step;"), ["(KwlnTaskUpdateFunc)&step"])
+
+    def test_null_calls_members_and_other_casts_are_not_flagged(self):
+        self.assertEqual(P.fnptr_cast_sites("x = (KwlnTaskUpdateFunc)0;\ny = (KwlnTaskUpdateFunc)f(1);\nz = (KwlnTaskUpdateFunc)s->cb;\nw = (u32)func_001;"), [])
+        self.assertEqual(P.fnptr_cast_sites("v = (void*)p;\nu = (KwlnTask*)task;"), [])
+
+    def test_an_allowlisted_function_counts_zero_and_a_stale_line_fails_after_the_scan(self):
+        saved_list, saved_scanned = P._fnptr_cast_allowlist, P.BYTE_CURSOR_SCANNED
+        P._fnptr_cast_allowlist = lambda: {("src/x.c", "002cdb70"): "reviewed", ("src/x.c", "00000000"): "gone"}
+        P.FNPTR_CAST_USED.clear()
+        body = "    t->update = (KwlnTaskUpdateFunc)step;"
+        try:
+            self.assertEqual(P.fnptr_cast_count(body, "src/x.c", "002CDB70"), 0)
+            self.assertEqual(P.fnptr_cast_count(body, "src/y.c", "002cdb70"), 1)
+            P.BYTE_CURSOR_SCANNED = False
+            self.assertEqual(P.fnptr_cast_stale(), [])
+            P.BYTE_CURSOR_SCANNED = True
+            self.assertEqual(P.fnptr_cast_stale(), [("src/x.c", "00000000")])
+        finally:
+            P._fnptr_cast_allowlist, P.BYTE_CURSOR_SCANNED = saved_list, saved_scanned
+
+    def test_the_tree_has_no_unlisted_callback_cast_and_no_stale_line(self):
+        flagged = {k: v for k, v in P.claimed_flagged(True).items() if "fnptr_cast" in v[1]}
+        self.assertEqual(flagged, {})
+        self.assertEqual(P.fnptr_cast_stale(), [])
+
+
 if __name__ == "__main__":
     unittest.main()

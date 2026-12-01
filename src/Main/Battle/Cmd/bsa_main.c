@@ -33,20 +33,6 @@ BpTexFrameData* bsaMain00215830(u32 type);
 
 
 
-static inline s32 bsaSkillCategory(u32 flags)
-{
-    if ((flags & 0x100) != 0)
-        return 1;
-    if ((flags & 0x200) != 0)
-        return 4;
-    if ((flags & 0x400) != 0)
-        return 3;
-    if ((flags & 0x800) != 0)
-        return 0;
-    if ((flags & 0x1000) != 0)
-        return 2;
-    return 5;
-}
 
 
 #pragma optimization_level 2

@@ -26,117 +26,7 @@ typedef struct
     f32 y;
 } CalendarPackedPosition;
 
-typedef struct
-{
-    s16 month;
-    s16 day;
-} Holiday;
 
-// 005e3a40
-static const Holiday sHolidays[] = 
-{
-    {CALENDAR_MONTH_APRIL, 29}, {CALENDAR_MONTH_MAY, 2}, {CALENDAR_MONTH_MAY, 5},
-    {CALENDAR_MONTH_JULY, 20}, {CALENDAR_MONTH_JULY, 21}, {CALENDAR_MONTH_JULY, 22},
-    {CALENDAR_MONTH_JULY, 23}, {CALENDAR_MONTH_JULY, 26}, {CALENDAR_MONTH_JULY, 27},
-    {CALENDAR_MONTH_JULY, 28}, {CALENDAR_MONTH_JULY, 29}, {CALENDAR_MONTH_JULY, 30},
-    {CALENDAR_MONTH_JULY, 31}, {CALENDAR_MONTH_AUGUST, 1}, {CALENDAR_MONTH_AUGUST, 2},
-    {CALENDAR_MONTH_AUGUST, 3}, {CALENDAR_MONTH_AUGUST, 4}, {CALENDAR_MONTH_AUGUST, 5},
-    {CALENDAR_MONTH_AUGUST, 6}, {CALENDAR_MONTH_AUGUST, 7}, {CALENDAR_MONTH_AUGUST, 8},
-    {CALENDAR_MONTH_AUGUST, 9}, {CALENDAR_MONTH_AUGUST, 10}, {CALENDAR_MONTH_AUGUST, 11},
-    {CALENDAR_MONTH_AUGUST, 12}, {CALENDAR_MONTH_AUGUST, 13}, {CALENDAR_MONTH_AUGUST, 14} ,
-    {CALENDAR_MONTH_AUGUST, 15}, {CALENDAR_MONTH_AUGUST, 16}, {CALENDAR_MONTH_AUGUST, 17},
-    {CALENDAR_MONTH_AUGUST, 18}, {CALENDAR_MONTH_AUGUST, 19}, {CALENDAR_MONTH_AUGUST, 20},
-    {CALENDAR_MONTH_AUGUST, 21}, {CALENDAR_MONTH_AUGUST, 23}, {CALENDAR_MONTH_AUGUST, 24},
-    {CALENDAR_MONTH_AUGUST, 25}, {CALENDAR_MONTH_AUGUST, 26}, {CALENDAR_MONTH_AUGUST, 27},
-    {CALENDAR_MONTH_AUGUST, 28}, {CALENDAR_MONTH_AUGUST, 29}, {CALENDAR_MONTH_AUGUST, 30},
-    {CALENDAR_MONTH_AUGUST, 31}, {CALENDAR_MONTH_SEPTEMBER, 21}, {CALENDAR_MONTH_SEPTEMBER, 22},
-    {CALENDAR_MONTH_SEPTEMBER, 23}, {CALENDAR_MONTH_OCTOBER, 12}, {CALENDAR_MONTH_NOVEMBER, 3},
-    {CALENDAR_MONTH_NOVEMBER, 17}, {CALENDAR_MONTH_NOVEMBER, 18}, {CALENDAR_MONTH_NOVEMBER, 19},
-    {CALENDAR_MONTH_NOVEMBER, 20}, {CALENDAR_MONTH_NOVEMBER, 23}, {CALENDAR_MONTH_DECEMBER, 23},
-    {CALENDAR_MONTH_DECEMBER, 27}, {CALENDAR_MONTH_DECEMBER, 28}, {CALENDAR_MONTH_DECEMBER, 29},
-    {CALENDAR_MONTH_DECEMBER, 30}, {CALENDAR_MONTH_DECEMBER, 31}, {CALENDAR_MONTH_JANUARY, 1},
-    {CALENDAR_MONTH_JANUARY, 2}, {CALENDAR_MONTH_JANUARY, 3}, {CALENDAR_MONTH_JANUARY, 4},
-    {CALENDAR_MONTH_JANUARY, 5}, {CALENDAR_MONTH_JANUARY, 6}, {CALENDAR_MONTH_JANUARY, 7},
-    {CALENDAR_MONTH_JANUARY, 10}, {CALENDAR_MONTH_JANUARY, 11}, {CALENDAR_MONTH_FEBRUARY, 11},
-    {CALENDAR_MONTH_MARCH, 22}, {-1, -1},
-};
-
-s16 gNumOfDaysInMonths[CALENDAR_MONTH_MAX - 1] =
-{  /*JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC*/
-     31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
-};
-
-// 005e38d0. Moon phases from April 5, 2009 through April 4, 2010.
-// Values intentionally use MoonPhases' retail enum order; the final four entries are zero.
-static const u8 daysMoonPhases[365] =
-{
-    10, 11, 12, 13, 14, 15, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28,
-    29, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19,
-    20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
-    10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
-    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 20,
-    21, 22, 23, 24, 25, 26, 27, 28, 29, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
-    11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 0, 1,
-    2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 13, 14, 15, 16, 17, 18, 19, 20,
-    21, 22, 23, 24, 25, 26, 27, 29, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
-    12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 0, 1, 2,
-    3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
-    22, 23, 24, 25, 26, 27, 29, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
-    13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 0, 1, 2, 3,
-    4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 17, 18, 19, 20, 21, 22,
-    23, 24, 25, 26, 27, 29, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12,
-    13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 0, 1, 2, 3,
-    4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
-    25, 26, 27, 28, 28, 29, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14,
-    15, 0, 0, 0, 0,
-};
-
-
-s32 clndFindAndExecSiteibiEvents();
-u32 func_0017db40(s16 daysSinceApr5);
-KwlnTask* func_0017fc70(KwlnTask* clndTask);
-KwlnTask* func_00180a20(KwlnTask* clndTask);
-KwlnTask* func_00180c40(KwlnTask* clndTask);
-void func_00180e60(void);
-KwlnTask* func_00180ee0(KwlnTask* clndTask);
-KwlnTask* func_00181010(KwlnTask* clndTask);
-KwlnTask* func_00181170(KwlnTask* clndTask);
-KwlnTask* func_00181310(KwlnTask* clndTask);
-KwlnTask* func_00181430(KwlnTask* clndTask);
-KwlnTask* func_00181580(KwlnTask* clndTask, u32* specialAction);
-void func_00181b70(void);
-void func_001848f0(KwlnTask* task, u32 confirmed);
-void func_00184c80(KwlnTask* task, u32 confirmed);
-KwlnTask* func_00184db0(KwlnTask* parent);
-KwlnTask* func_00187550(KwlnTask* parent);
-void* func_00184f00(KwlnTask* task);
-void func_00185830(KwlnTask* task);
-KwlnTask* func_00185880(KwlnTask* parent, s16 sourceMonth, s16 sourceDay, s16 targetMonth, s16 targetDay);
-void func_00185980(void* resource, CalendarPackedPosition position, s16 alpha, s16 day);
-void func_00185ae0(void* resource, CalendarPackedPosition position, s16 alpha, s16 day);
-void func_00185b40(void* resource, CalendarPackedPosition position, s16 alpha, s16 month, s16 day);
-void func_00186050(void* resource, CalendarPackedPosition position, s16 alpha);
-void func_00186100(void* resource, CalendarPackedPosition position, s16 alpha);
-void func_00186140(void* resource, CalendarPackedPosition position, s16 alpha);
-void* func_00186190(KwlnTask* task);
-void func_001868f0(KwlnTask* task);
-KwlnTask* func_00186960(KwlnTask* parent, s32 currentValue, s32 targetValue);
-void func_00186a40(void* resource, CalendarPackedPosition position, u32 alpha, s16 selection);
-void func_00186bd0(void* resource, CalendarPackedPosition position, u32 alpha, s16 selection);
-void* func_00186d50(KwlnTask* task);
-void func_00187050(KwlnTask* task);
-KwlnTask* func_001870e0(KwlnTask* parent);
-void* func_001871a0(KwlnTask* task);
-void func_001875f0(s32 angle, s32 scaleAngle, s32 alpha);
-void* func_00187be0(KwlnTask* task);
-KwlnTask* func_00187e20(void);
-void func_00187ec0(KwlnTask* task, s32 month, s32 day, s32 time);
-void* func_00188250(KwlnTask* task);
-void func_001883d0(KwlnTask* task);
-void func_00188420(KwlnTask* task, s32 month, s32 day, s32 time);
-KwlnTask* func_00188440(KwlnTask* parent, s32 month, s32 day, s32 time);
-u32 clnd00184d90(KwlnTask* task);
-KwlnTask* func_00181950(KwlnTask* clndTask, s32 eventIndex);
 // Table behind func_003bd8a0: flag changes that apply on a calendar date
 typedef struct CalendarFlagRecord
 {
@@ -154,17 +44,7 @@ typedef struct CalendarFlagTable
 
 extern s32 clndGetMonthFromDaysSinceApr5(s32 daysSinceApr5);
 extern s32 clndGetDayOfMonthFromDaysSinceApr5(s32 daysSinceApr5);
-extern void func_0027d8d0(void);
-extern CalendarDateTable* func_003bd890(void);
-extern CalendarFlagTable* func_003bd8a0(void);
-extern void func_001a5cd0(void);
-extern KwlnTask* comuTimerCreateProcessTask(KwlnTask* parent, u8 time);
-extern KwlnTask* func_003bdd60(u32 priority, u32 procedure);
-extern KwlnTask* func_001ba5f0(KwlnTask* parent, ...);
-extern u32 func_00195290(KwlnTask* task);
 
-void* clndUpdateTask(KwlnTask* clndTask);
-void clndDestroyTask(KwlnTask* clndTask);
 
  
 
@@ -209,21 +89,11 @@ void clndDestroyTask(KwlnTask* clndTask);
 
 
 
-extern u8 func_00171550(s16 unused1, s16 unused2, u16 index);
 extern void* func_00112370(const char* path);
-extern void func_00115cd0(u32 unused, MaestroBlobNode* atlas, s32 tile, f32 x, f32 y,
-                           u8 alpha, u8 red, u8 green, u8 blue, f32 depth);
 
 
 /* W357 measured opt_propagation off: without nd554/object820, with nd461/object832; window 896; retained. */
 
-extern void func_001842c0(KwlnTask* task,
-                          s32 month,
-                          s32 day,
-                          s32 time,
-                          s32 timer,
-                          s32 frame,
-                          void* context);
 
 
 /* W357 measured opt_common_subs off: without nd707/object1052, with nd633/object1068; window 1072; retained. */
@@ -460,96 +330,11 @@ typedef struct GsSprite
     f32 depth;
 } GsSprite;
 
-static inline void gsDrawSprite(void* atlas, s32 tile, u32 alpha,
-                                f32 x, f32 y, f32 depth)
-{
-    func_001159f0(NULL, atlas, tile, x, y, alpha, depth);
-}
 
 
 
-static inline void* gsPcAtlas(GsDrawWork* object, s16 pcId)
-{
-    if (datGetScenarioMode() != 0)
-    {
-        if (pcId == 1)
-        {
-            pcId = 11;
-        }
-        if (pcId == 9)
-        {
-            pcId = 12;
-        }
-        if (pcId == 3)
-        {
-            pcId = 11;
-        }
-    }
-    return object->pcAtlases[pcId];
-}
 
-static inline void gsDrawHeader(GsDrawWork* object, s32 tile0, s32 tile1, s32 tile2)
-{
-    void* atlas;
-    GsTransition* transition;
 
-    transition = object->transition;
-    atlas = gsPcAtlas(object, object->pcId);
-    gsDrawSprite(atlas, tile0, (u8)transition->alpha,
-                 transition->position.valueF[0] + 20.0f,
-                 transition->position.valueF[1] + 18.0f,
-                 transition->depth);
-    gsDrawSprite(atlas, tile1, (u8)transition->alpha,
-                 transition->position.valueF[0] + 20.0f,
-                 transition->position.valueF[1] + 18.0f,
-                 transition->depth);
-    gsDrawSprite(object->baseAtlas, tile2, (u8)transition->alpha,
-                 transition->position.valueF[0] + 44.0f,
-                 transition->position.valueF[1] + 39.0f,
-                 transition->depth);
-}
-
-static inline void gsDrawStatusBars(GsDrawWork* object)
-{
-    s16 pcId;
-    s32 value;
-    s32 maxValue;
-    s32 width;
-    GsTransition* transition;
-
-    transition = object->transition;
-    pcId = object->pcId;
-
-    value = datGetHp(pcId);
-    maxValue = datGetMaxHp(pcId);
-    width = ((value & 0xffff) << 5) / (maxValue & 0xffff);
-    if (width != 0x20)
-    {
-        func_00113a30(transition->depth - 1.0f,
-                      0xffffff00,
-                      transition->position.valueF[0] + (f32)width + 50.0f,
-                      transition->position.valueF[1] + 46.0f, 0x20 - width, 0x14);
-    }
-    gsDrawSprite(object->baseAtlas, 1, (u8)transition->alpha,
-                 transition->position.valueF[0] + 50.0f,
-                 transition->position.valueF[1] + 46.0f,
-                 transition->depth);
-
-    value = datGetSp(pcId);
-    maxValue = func_0016c670(pcId);
-    width = ((value & 0xffff) << 5) / (maxValue & 0xffff);
-    if (width != 0x20)
-    {
-        func_00113a30(transition->depth - 3.0f,
-                      0xffffff00,
-                      transition->position.valueF[0] + (f32)width + 50.0f,
-                      transition->position.valueF[1] + 51.0f, 0x20 - width, 0x14);
-    }
-    gsDrawSprite(object->baseAtlas, 2, (u8)transition->alpha,
-                 transition->position.valueF[0] + 50.0f,
-                 transition->position.valueF[1] + 51.0f,
-                 transition->depth - 2.0f);
-}
 
 /* Removing this loses h_permixefcUpdatePartyPanelDrawProcTask (MATCH nd0 -> MISMATCH nd24) - measured W161. */
 
@@ -585,23 +370,9 @@ static inline void gsDrawStatusBars(GsDrawWork* object)
 
  
 
-extern void* func_001832c0(KwlnTask* task);
-extern void* func_00183410(KwlnTask* task);
-extern void func_00184890(KwlnTask* task);
-extern void H_Snd_StopBgm();
-extern u8 func_00109f60(s16 channelIndex, s16 mappedChannelIndex);
 extern void* H_Calloc(u32 count, size_t size);
 extern f32 sinf(f32 angle);
 extern f32 cosf(f32 angle);
-extern RwMatrix* func_004c2fc0(RwReal oneMinusCosine,
-                               RwReal sine,
-                               RwMatrix* matrix,
-                               const RwV3d* axis,
-                               RwOpCombineType combineOp);
-extern RwV3d* func_004c6c20(RwV3d* pointsOut,
-                            const RwV3d* pointsIn,
-                            RwUInt32 pointCount,
-                            const RwMatrix* matrix);
 
 
 
@@ -648,15 +419,6 @@ extern RwV3d* func_004c6c20(RwV3d* pointsOut,
  * These helpers are implemented by the game-support and memory-card modules.
  * Their retail symbols are kept here until those modules are decompiled.
  */
-extern KwlnTask* FUN_00420340(KwlnTask* parentTask, u32 mode);
-extern u32 func_004204f0(KwlnTask* task);
-extern KwlnTask* func_004214e0(KwlnTask* parentTask, u32 mode);
-extern void func_004215b0(KwlnTask* task, u32 state);
-extern void func_00421650(KwlnTask* task);
-extern u32 func_00421700(KwlnTask* task);
-extern void H_Memcard_Reset(void);
-extern s32 func_00191260(void);
-extern void func_001967d0(void);
 
 /* Retail small-data globals used by the two game-support state machines. */
 

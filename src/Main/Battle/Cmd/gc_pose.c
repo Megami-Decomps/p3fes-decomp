@@ -17,24 +17,9 @@ static void gcPose0024fe40(GcPoseController* pose);
 static void gcPose0024ff10(GcPoseController* pose);
 static void gcPose00250280(GcPoseController* pose, const RwV3d* offset);
 
-u32 sflCamera0024d430();
-void func_0024d5e0();
-void func_0024d7d0();
-u32 sflCamera0024d3b0();
-void func_0024dc90(GcPoseController* pose);
 typedef int (*code)(...);
-void func_002510d0(void);
-void func_002518b0(s32 param_1);
-u32 FUN_002519d0(void);
-void FUN_00251a20(void);
-u32 func_001114b0(KwlnTask* task);
-void func_00111500(KwlnTask* task);
-void func_00111530(KwlnTask* task);
-u32 nmMesWindowCloseCurrent(s32 param_1);
-void func_003c7990(s32 param_1);
 
 void bpTut00251010(GcPoseController* pose, s32 delta);
-void bpTut00251030(GcPoseController* pose);
 
 
 
@@ -44,7 +29,6 @@ void bpTut00251030(GcPoseController* pose);
 
 /* Recovered battle-misc support prelude */
 typedef int (*code)(...);
-void gcPoseSetRotationVectorElement(GcPoseController* pose, s32 element, GcPoseController* value);
 void gcPoseProjectToScreen(float* output, const RwV3d* input);
 
 
@@ -148,7 +132,7 @@ static inline f32 gcPoseRandomExtent(f32 extent)
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 // FUN_0024DC90
-void func_0024dc90(GcPoseController* camera)
+void func_0024dc90(void* camera)
 {
     GcPoseManager* list = gcPoseGetManager();
     s32 queued;

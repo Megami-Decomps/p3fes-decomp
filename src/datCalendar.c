@@ -136,7 +136,6 @@ KwlnTask* func_001870e0(KwlnTask* parent);
 void* func_001871a0(KwlnTask* task);
 void func_001875f0(s32 angle, s32 scaleAngle, s32 alpha);
 void* func_00187be0(KwlnTask* task);
-KwlnTask* func_00187e20(void);
 void func_00187ec0(KwlnTask* task, s32 month, s32 day, s32 time);
 void* func_00188250(KwlnTask* task);
 void func_001883d0(KwlnTask* task);
@@ -168,7 +167,6 @@ extern void func_001a5cd0(void);
 extern KwlnTask* comuTimerCreateProcessTask(KwlnTask* parent, u8 time);
 extern KwlnTask* func_003bdd60(u32 priority, u32 procedure);
 extern KwlnTask* func_001ba5f0(KwlnTask* parent, ...);
-extern u32 func_00195290(KwlnTask* task);
 
 extern const DatPcEquipPair gPcDefaultItemSlots[9][12]; /* row pcId - 2: what func_0017fd30 and func_0017fe10 copy into gPcs[pcId].itemSlots */
 extern s32 sCalendarMoonBlinkCount;
@@ -2308,19 +2306,6 @@ typedef struct
     KwlnTask* calendarDisplayTask;
 } CalendarAigesWork;
 
-typedef struct
-{
-    u16 procedure;
-    u8 argument;
-    u8 mode;
-    u8 month;
-    u8 day;
-    u8 time;
-    u8 reserved07;
-    s16 flagsOn[10];
-    s16 flagsOff[6];
-} CalendarScenarioEntry;
-extern CalendarScenarioEntry gCalendarScenarioTable[];
 
 typedef struct
 {
@@ -2697,7 +2682,6 @@ typedef struct DatStatRange
     u16 max;
 } DatStatRange;
 
-extern u8 func_00171550(u8 rank, u32 type, u16 tableIndex);
 
 /* Percentage of an item stat rolled between the rank's min and max. */
 static inline u16 datRollStatPercent(u16 table, u32 rank)
@@ -3476,7 +3460,6 @@ void func_001842c0(KwlnTask* task,
     }
 }
 
-extern void* DAT_007cdff0;
 
 #pragma opt_loop_invariants reset
 // FUN_00184890
@@ -3633,7 +3616,6 @@ extern u32 func_00111530(KwlnTask* task);
 extern void func_001115b0(KwlnTask* task);
 extern void func_001115e0(KwlnTask* task);
 
-extern s32 fptodp(f32 value);
 extern s32 sprintf(char* buffer, const char* format, ...);
 extern char* strcpy(char* destination, const char* source);
 
@@ -3760,7 +3742,8 @@ extern void func_00184890(KwlnTask* task);
 extern void H_Snd_StopBgm();
 extern u8 func_00109f60(s16 channelIndex, s16 mappedChannelIndex);
 static const RwV3d sZAxis = {0.0f, 0.0f, 1.0f};
-static const char* const sConditionMessages[13] = {
+static const char* const sConditionMessages[13] = // 005e4150
+{
     "You recovered from your cold.", "Your cold is not gone yet...", "Your cold worsened because you're tired.",
     "You've caught a cold.", "You've become tired.", "You're not tired anymore.",
     "Your condition improved because you rested.", "Your condition has improved.", "You are no longer in great condition.",
@@ -3769,7 +3752,6 @@ static const char* const sConditionMessages[13] = {
 };
 extern void* H_Calloc(u32 count, size_t size);
 extern f32 sinf(f32 angle);
-extern f32 cosf(f32 angle);
 extern RwMatrix* func_004c2fc0(RwReal oneMinusCosine,
                                RwReal sine,
                                RwMatrix* matrix,
@@ -3882,8 +3864,8 @@ KwlnTask* func_00184db0(KwlnTask* parent)
     task = kwlnTaskCreate(parent,
                           "H_DayPartsDraw",
                           0x1cd5,
-                          (KwlnTaskUpdateFunc)func_00183410,
-                          (KwlnTaskDestroyFunc)func_00184890,
+                          func_00183410,
+                          func_00184890,
                           work);
     if (task == NULL)
     {
@@ -3900,7 +3882,7 @@ KwlnTask* func_00184db0(KwlnTask* parent)
         child = kwlnTaskCreate(task,
                                "H_DayPartsPos",
                                0x1cd5,
-                               (KwlnTaskUpdateFunc)func_001832c0,
+                               func_001832c0,
                                clnd001833e0,
                                childWork);
         if (child != NULL)

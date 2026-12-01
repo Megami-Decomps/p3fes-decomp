@@ -192,4 +192,10 @@ void gcPoseStartRotation(GcPoseController* work, RwV3d* target, f32 startAngle, 
 /* The pose manager: sfl_camera.c's init stores it, gc_pose.c's functions work on it */
 extern GcPoseManager* gGcPoseManager;    // 007ce340
 
+void func_0024dc90(void* camera);
+
+void gcPose00250c70(GcPoseController *pose);
+
+u32 gcPose00250e70(GcPoseController *pose);
+
 #endif

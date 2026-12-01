@@ -6,9 +6,8 @@
 #include "rw/rwplcore.h"
 #include "rw/rwcore.h"
 #include "Kernel/Kwln/kwln.h"
+#include "libc.h"
 
-static BcmPanel* sBcmPanel;
-void bpIFont00238bf0(void* glyphs, s32 capacity, s32 value, s32 font, const float* origin);
 #define BCM_29_STATE(state, value) (*setStatePtr)((state), (void *)(value))
 #define BCM_29_QUAD(vertices, count, a, b, c) (*setQuadPtr)((RwIm2DVertex *)(vertices), (count), (a), (b), (c))
 #define BCM_29_STATE2(state, value) (*setStatePtr2)((state), (void *)(value))
@@ -18,27 +17,9 @@ void bpIFont00238bf0(void* glyphs, s32 capacity, s32 value, s32 font, const floa
 
 
 
-extern void func_0021ab80(u16 value);
-extern void func_0020b250(void* value);
-extern void pscPanelSetColor(void* value, const void* color);
-extern void func_0020ac90(void* value);
-extern void func_0024dc90(void* value);
-extern void func_0024daf0(void* state);
-extern u32 func_00250b90(void* state);
-extern void func_00251030(void* state);
-extern void printf(u32 id, ...);
 extern f32 sinf(f32 value);
 extern f32 FUN_0052e6d8(f32 value);
-extern f32 pscModelPanelScale(void* object, f32 value);
-extern void func_0020c400(void* object, const f32* position, f32 scale, void* output);
-extern void func_00257d00(void* out, u32 index, void* source, s32 count);
-extern void func_00257d90(void* out, void* source);
-extern void func_00256f20(void* node, void* values, s32* count);
 extern void bpTexCollectLeaves(void* node, void* values, s32* count);
-extern void func_002564c0(void* node);
-extern void func_0034fe30(void* resource, u32 a, u32 b, u32 c);
-extern void FUN_0034fd70(void* resource, u32 layer);
-extern u8 sSflCardSourceFile;
 
 extern void func_004cde90(void* resource);
 extern f32 func_0052ea18(f32 x, f32 y);
@@ -47,7 +28,6 @@ extern void* func_004cdf30(RwRaster* raster, u32 palette);
 extern void* func_004ce200(RwRaster* raster, void* mipData, u32 level);
 extern void func_004cde40(RwRaster* raster);
 extern void func_004cde00(RwRaster* raster);
-extern void* memcpy(void* destination, const void* source, u32 size);
 
 typedef struct BpTexTexture
 {
@@ -92,8 +72,6 @@ typedef struct BpTexSprFrame
 
 
 
-extern void func_002265d0(void);
-extern void func_00227f30(void);
 
 /* measured: bpTex0021c9f0 nd 146 -> 0 with opt_rotateloops off, preserving the entry jump of the four-color loop.
  * On this typed body, optimization_level 2 instead of 3 gives nd 122; schedule on gives nd 366. */

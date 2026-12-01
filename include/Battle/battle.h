@@ -94,6 +94,7 @@ typedef union BtlBossSlot /* tagged: startInfo */
     u16 count;
     s16 shortValue;
     BtlUnit* unit; // Slot 1 in the boss voice scenes: the unit they follow
+    struct BtlFormationState* formation; // Slots 0-2 of the Elizabeth/Margaret encounters: the boss formations (func_002fcaa0 copies all three out)
 } BtlBossSlot;
 
 // 8 bytes

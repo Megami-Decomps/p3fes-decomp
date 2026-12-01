@@ -4,13 +4,12 @@
 #include "Kernel/Kwln/kwlnTask.h"
 #include "Main/Social/sfl_persona.h"
 #include "Event/Fcl/fclMiscTypes.h"
-extern void sflPersonaShutdown();
+#include "libc.h"
 
 
 static SflPersonaWork* sSflPersona; // 007ce3e8
 
 
-extern void memset(void* dst, s32 value, u32 size);
 extern void* FUN_001749a0(u32 id);
 extern void func_00176680(void* dst, u32 id);
 

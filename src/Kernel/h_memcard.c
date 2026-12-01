@@ -1386,14 +1386,8 @@ s32 func_00191660(void)
 #include "Kosaka/k_assert.h"
 #include "temporary.h"
 
-extern s32 func_0050d3a0(void);
-extern void func_0050d3f0(void);
 
 
-HHeapAlloc* gHeapAllocs; // 007ce04c
-u32 gHeapEnd;            // 007ce048
-u32 gHeapAllocCount;     // 007ce044
-u32 gHeapCursor;         // 007ce040
 
 
 
@@ -1418,68 +1412,18 @@ typedef void* (*HmallocAllocator)(u32, u32, u32);
 typedef void (*HmallocReleaser)(void*);
 typedef s32 (*HmallocStepCallback)(void);
 
-extern u8 gCalendarScenarioTable[];
 #define HMALLOC_ENGINE_ALLOC(count, size, flags) RwCalloc((count), (size), (flags))
 #define HMALLOC_ENGINE_FREE(memory) RwFree((memory))
 #define HMALLOC_STEP_TABLE ((HmallocStepCallback*)0x005e4d00)
 #define HMALLOC_GLOBAL_FLOAT_VALUES ((const f32*)0x007cc0d8)
 #define HMALLOC_GLOBAL_IMAGE_VALUES ((const f32*)0x007cc0e0)
 
-extern void RpSkyTexGetTex0(u32 source, void* bytes, u16* header);
-extern void func_004d5000(void* packet, u32 size);
-extern void func_0016cfe0(s32 group, s32 value);
-extern void func_0016d090(s32 group, s32 value);
-extern void func_0016d160(s32 group, s32 value);
 
-static u32 sHmallocInputWords[0x100];
-static u32 sHmallocInputBits[0x20];
-static u8 sHmallocInputRecords[0x34 * 0x100];
-static void* sHmallocResourceA;
-static void* sHmallocResourceB;
-static void* sHmallocResourceC;
-static void* sHmallocResourceD;
-static u32 sHmallocResourceReady;
-static u32 sHmallocResourceMode;
-static u32 sHmallocResourceFlag;
-static void* sHmallocControllerTask;
-
-extern u32 func_004214e0(void* task, s32 mode);
-extern void func_004215b0(u32 handle, u32 command);
-extern void func_00421650(u32 handle);
-extern s32 func_00510e30(void);
-extern s32 func_00509ed0(const char* path);
-extern s32 func_0050a100(s32 file, void* entry);
-extern void func_00509f98(s32 file);
 extern s32 strcmp(const char* path, const char* name);
-extern s32 FUN_00420340(void* task, s32 flags);
-
-static void hmallocInitTilePacket(u32 texture, void* packet, u32 source, s32 a3,
-                                   s32 a4, s32 a5, s32 a6, s32 a7, s32 a8,
-                                   s32 a9, s32 a10);
-static void hmallocInitTilePacket32(u32 texture, void* packet, u32 source,
-                                    s32 a3, s32 a4, s32 a5, s32 a6, s32 a7,
-                                    s32 a8, s32 a9);
-static void hmallocEmitCommands(u32 texture, u32 packet, u32 source, s32 a3,
-                                 s32 a4, s32 a5, s32 a6, s32 a7, s32 a8,
-                                 s32 a9, s32 a10);
-static void hmallocPackHeader(u64* out, u32 a1, s32 a2, u32 a3, u32 a4,
-                              u32 a5, u32 a6);
-static void hmallocPackDescriptor(u32* out, u64 address, s32 a2, s32 a3,
-                                  s32 a4, s32 a5, s32 a6, u32 a7);
-static void hmallocWriteImage(u32* out, u32 image, u32 a2, u32 a3);
-static void hmallocWriteTile(u32* out, u32 a1, u32 image, u32 a3);
-static void hmallocWriteScale(u32* out, u32 x, u32 y);
-static void hmallocWriteSolid(u32* out, u32 value);
 
 
 
-static void hmallocInitTilePacket32(u32 texture, void* packet, u32 source,
-                                    s32 a3, s32 a4, s32 a5, s32 a6, s32 a7,
-                                    s32 a8, s32 a9)
-{
-    hmallocInitTilePacket(texture, packet, source,
-                          a3, a4, a5, a6, a7, a8, a9, 0);
-}
+
 
 
 

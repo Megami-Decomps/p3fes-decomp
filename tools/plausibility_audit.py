@@ -15,6 +15,15 @@ audit counts the constructs that rule excludes, per marked function:
   wide_sig      a u64/s64/long in the signature of a MATCH definition (return or parameter): the register-wide spelling a
                 decompiler gives what it cannot name. Never grandfathered; a value that really is 64 bits wide is listed in
                 config/wide_sig_allowlist.txt (see wide_sig_sites).
+  fnptr_call    a call through a cast function pointer, `((void (*)(s32, void *))callback)(flag, data)` or
+                `((void *(*)(u8, u32))rwGlobals.memFuncs.RwMalloc)(size, hint)`: the cast re-types the callee for this one call
+                (an argument that is not widened, a result that is not narrowed) and hides that the callee's declared type
+                is wrong. Declare the pointer (or the table field) with its real type. Never grandfathered; a reviewed
+                site is listed in config/fnptr_call_allowlist.txt (see fnptr_call_sites).
+  fnptr_cast    a function (or a local) cast to a callback type, `(KwlnTaskUpdateFunc)func_00183410`, `(void (*)())FUN_001b5df0`: the callee
+                is defined with a type the API's callback type does not have, and the cast hides the difference at the one place the
+                pointer is handed over. Give the callee the API's callback type (or the API the callee's), or list the function in
+                config/fnptr_cast_allowlist.txt with the reason. Never grandfathered (see fnptr_cast_sites).
   byte_cursor   a byte-pointer local (u8/s8/char/void *) assigned a raw sum and dereferenced through a pointer cast:
                 `entry = base + 8; entry += offset; v = *(u32 *)entry;`. Never grandfathered; runtime-data parsers are listed in
                 config/byte_cursor_allowlist.txt (see byte_cursor_sites).
@@ -272,6 +281,8 @@ def scan(path, rawaddr=False, evidence=None, callcast=False, puns=False, launder
         hits["byte_cursor"] = byte_cursor_count(_blank_comments(text), rel_path, addr)
         hits["byte_index"] = byte_index_count(_blank_comments(text), rel_path, addr, path)
         hits["wide_sig"] = wide_sig_count(text, rel_path, addr)
+        hits["fnptr_call"] = fnptr_call_count(_blank_comments(text), rel_path, addr)
+        hits["fnptr_cast"] = fnptr_cast_count(_blank_comments(text), rel_path, addr)
         if callcast_use:
             n = len(callcast_use.findall(_blank_comments(text)))
             if n:
@@ -1813,6 +1824,135 @@ def wide_sig_stale():
     if not BYTE_CURSOR_SCANNED:
         return []
     return sorted(set(_wide_sig_allowlist()) - WIDE_SIG_USED)
+
+
+# --- BEGIN fnptr_call ---
+
+# A call through a cast function pointer (always on): `((void (*)(s32, void *))callFunc)(isRestored, data)`. The cast gives this one call
+# a type the callee does not have (so an argument is not narrowed to the callee's `u8`, or a result is read as another width) instead of
+# declaring the pointer, the table field or the callee with the type retail's callers really use. It is the call-site cousin of a local
+# prototype that disagrees with the definition (tools/proto_conflicts.py). Never grandfathered; a reviewed site is one line in
+# config/fnptr_call_allowlist.txt (file | FUN address | reason), the list may only shrink, and a line whose function no longer
+# calls through such a cast fails the gate. A function pointer passed as an ARGUMENT (`RpClumpForAllAtomics(c, (void (*)())fn, d)`) is a
+# callback type, not a call, and is not flagged here.
+FNPTR_CALL_ALLOWLIST = REPO / "config" / "fnptr_call_allowlist.txt"
+FNPTR_CALL_SITES = {}
+FNPTR_CALL_USED = set()
+_FNPTR_CALL = re.compile(r"\(\s*\(\s*[A-Za-z_][\w\s\*]*\(\s*\*\s*\)\s*\([^()]*\)\s*\)\s*[\w.\->\[\]]+\s*\)\s*\(")
+
+
+def fnptr_call_sites(text):
+    """Every call through a cast function pointer in a function body TEXT (comments blanked)."""
+    return [re.sub(r"\s+", " ", m.group(0)) for m in _FNPTR_CALL.finditer(text)]
+
+
+def _fnptr_call_allowlist():
+    rows = {}
+    if FNPTR_CALL_ALLOWLIST.is_file():
+        for line in FNPTR_CALL_ALLOWLIST.read_text(encoding="utf-8").splitlines():
+            if line.strip() and not line.startswith("#"):
+                parts = [x.strip() for x in line.split("|")]
+                if len(parts) >= 3:
+                    rows[(parts[0], parts[1].lower())] = parts[2]
+    return rows
+
+
+def fnptr_call_count(text, rel, key):
+    """The number of calls through a cast function pointer in a MATCH body (0 for an allowlisted function); sites land in
+    FNPTR_CALL_SITES[(rel, key)]."""
+    sites = fnptr_call_sites(text)
+    if not sites:
+        return 0
+    if (rel, key.lower()) in _fnptr_call_allowlist():
+        FNPTR_CALL_USED.add((rel, key.lower()))
+        return 0
+    FNPTR_CALL_SITES[(rel, key)] = sites
+    return len(sites)
+
+
+def fnptr_call_stale():
+    """Allowlist lines whose function no longer calls through a cast function pointer (empty until the whole tree was scanned)."""
+    if not BYTE_CURSOR_SCANNED:
+        return []
+    return sorted(set(_fnptr_call_allowlist()) - FNPTR_CALL_USED)
+
+
+# --- END fnptr_call ---
+
+# --- BEGIN fnptr_cast ---
+
+# A function (or a local) cast to a callback type (always on): `(KwlnTaskUpdateFunc)func_00183410`, `(void (*)())FUN_001b5df0`,
+# `(code)mdlAppendUniqueListEntry`. The function is handed to an API whose callback type it does not have, and the cast hides the
+# mismatch at the one call that hands it over: either the callee is declared with the wrong type or the API's callback type is. The
+# cast of NULL/0 and a cast in a typedef are not flagged. Never grandfathered; a reviewed function is one line in
+# config/fnptr_cast_allowlist.txt (file | FUN address | reason), the list may only shrink, and a line whose function no longer
+# casts to a callback type fails the gate. The callback types are the function-pointer typedefs of the first-party headers and sources.
+FNPTR_CAST_ALLOWLIST = REPO / "config" / "fnptr_cast_allowlist.txt"
+FNPTR_CAST_SITES = {}
+FNPTR_CAST_USED = set()
+_FNPTR_TYPEDEF = re.compile(r"typedef\s+[\w\s\*]+\(\s*\*\s*(\w+)\s*\)\s*\(")
+_FNPTR_CAST_DIRECT = r"\(\s*[A-Za-z_][\w\s\*]*\(\s*\*\s*\)\s*\([^()]*\)\s*\)"
+_FNPTR_CAST_RE = None
+
+
+def _fnptr_cast_regex():
+    global _FNPTR_CAST_RE
+    if _FNPTR_CAST_RE is None:
+        names = set()
+        for base in ("src", "include"):
+            for path in (REPO / base).rglob("*"):
+                if path.suffix not in (".c", ".h"):
+                    continue
+                rel = path.relative_to(REPO).as_posix()
+                if rel.startswith(THIRD_PARTY + ("include/rw/", "include/cri", "include/sce/", "include/mw_")):
+                    continue
+                names.update(m.group(1) for m in _FNPTR_TYPEDEF.finditer(path.read_bytes().decode("latin-1")))
+        typedefs = "|".join(map(re.escape, sorted(names)))
+        alt = _FNPTR_CAST_DIRECT + (r"|\(\s*(?:%s)\s*\)" % typedefs if typedefs else "")
+        _FNPTR_CAST_RE = re.compile(r"(?:%s)\s*&?\s*[A-Za-z_]\w*\b(?!\s*[(\[.>-])" % alt)
+    return _FNPTR_CAST_RE
+
+
+def fnptr_cast_sites(text):
+    """Every function or local cast to a callback type in a function body TEXT (comments blanked)."""
+    sites = []
+    for m in _fnptr_cast_regex().finditer(text):
+        # a cast of a call result or of a member reached through `->`/`.` ends in `(`/`.`/`>`: excluded by the lookahead
+        sites.append(re.sub(r"\s+", " ", m.group(0)))
+    return sites
+
+
+def _fnptr_cast_allowlist():
+    rows = {}
+    if FNPTR_CAST_ALLOWLIST.is_file():
+        for line in FNPTR_CAST_ALLOWLIST.read_text(encoding="utf-8").splitlines():
+            if line.strip() and not line.startswith("#"):
+                parts = [x.strip() for x in line.split("|")]
+                if len(parts) >= 3:
+                    rows[(parts[0], parts[1].lower())] = parts[2]
+    return rows
+
+
+def fnptr_cast_count(text, rel, key):
+    """The number of casts to a callback type in a MATCH body (0 for an allowlisted function); sites land in FNPTR_CAST_SITES[(rel, key)]."""
+    sites = fnptr_cast_sites(text)
+    if not sites:
+        return 0
+    if (rel, key.lower()) in _fnptr_cast_allowlist():
+        FNPTR_CAST_USED.add((rel, key.lower()))
+        return 0
+    FNPTR_CAST_SITES[(rel, key)] = sites
+    return len(sites)
+
+
+def fnptr_cast_stale():
+    """Allowlist lines whose function no longer casts to a callback type (empty until the whole tree was scanned)."""
+    if not BYTE_CURSOR_SCANNED:
+        return []
+    return sorted(set(_fnptr_cast_allowlist()) - FNPTR_CAST_USED)
+
+
+# --- END fnptr_cast ---
 
 
 def wide_sig_findings(out):
@@ -3504,7 +3644,7 @@ def ungrandfathered(flagged, allowed):
     """The flagged claims the gate fails on: those not in the grandfathered set ALLOWED. A comma
     expression and a type pun postdate the list, so a grandfathered body may not hide one."""
     return {a: v for a, v in flagged.items() if a.lower() not in allowed or "comma_expr" in v[1] or "pun" in v[1] or "launder" in v[1]
-            or "sum_deref" in v[1] or "byte_cursor" in v[1] or "byte_index" in v[1] or "wide_sig" in v[1]}
+            or "sum_deref" in v[1] or "byte_cursor" in v[1] or "byte_index" in v[1] or "wide_sig" in v[1] or "fnptr_call" in v[1] or "fnptr_cast" in v[1]}
 
 
 def gate(write=False, rawaddr=False, callcast=False, unions=False, puns=False, launder=False, pragmas=False, unions2=False):
@@ -3552,6 +3692,10 @@ def gate(write=False, rawaddr=False, callcast=False, unions=False, puns=False, l
             print(f"    byte_index: {site}")
         if (f, a) in WIDE_SIG_SITES:
             print(f"    wide_sig: {', '.join(WIDE_SIG_SITES[(f, a)])} in the signature")
+        for site in FNPTR_CALL_SITES.get((f, a), [])[:6]:
+            print(f"    fnptr_call: {site}")
+        for site in FNPTR_CAST_SITES.get((f, a), [])[:6]:
+            print(f"    fnptr_cast: {site}")
     if cleaned:
         print(f"{len(cleaned)} grandfathered entries are now clean or NONMATCHING; delete their lines: "
               + " ".join(cleaned[:20]) + (" ..." if len(cleaned) > 20 else ""))
@@ -3574,6 +3718,14 @@ def gate(write=False, rawaddr=False, callcast=False, unions=False, puns=False, l
     print(f"wide-signature gate: {sum(1 for v in new.values() if 'wide_sig' in v[1])} function(s) with a u64/s64/long in the signature")
     for rel, key in wide_sig_stale():
         print(f"WIDE_SIG allowlist line no longer matches a wide signature, delete it: {rel} | {key}")
+        status = 1
+    print(f"call-through-cast gate: {sum(1 for v in new.values() if 'fnptr_call' in v[1])} function(s) calling through a cast function pointer")
+    for rel, key in fnptr_call_stale():
+        print(f"FNPTR_CALL allowlist line no longer matches a call through a cast, delete it: {rel} | {key}")
+        status = 1
+    print(f"callback-cast gate: {sum(1 for v in new.values() if 'fnptr_cast' in v[1])} function(s) casting to a callback type")
+    for rel, key in fnptr_cast_stale():
+        print(f"FNPTR_CAST allowlist line no longer matches a callback cast, delete it: {rel} | {key}")
         status = 1
     if callcast:
         status |= self_castmacro_gate()

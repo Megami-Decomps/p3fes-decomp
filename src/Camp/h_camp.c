@@ -87,35 +87,14 @@ s32 FUN_0017bc20(s16 player, s16 sourcePlayer, u16 skillId, u32 extra);
 #include "rw/rwplcore.h"
 #include "Camp/_h_camp_persona.h"
 extern void FUN_0012e170(void* atlas, s32 baseTile, CampVec2 position, s32 scale, u8 red, u8 green, u8 blue, s32 alpha, s32 value, s32 digits);
-extern void * FUN_00174a90();
-extern s32 FUN_003c7e20_y6();
-extern u32 FUN_00141590_y3();
-extern u32 FUN_00141660_y3();
-extern u32 FUN_00145350_y3();
-extern u32 FUN_00146710_y3();
-extern u32 FUN_001474f0_y3();
-extern s32 FUN_003c7e20_y7();
-extern s32 FUN_0040eb50_y7();
-extern void FUN_00115bc0_y4(f32 first, ...);
-extern void FUN_003c7e20_y4(f32 first, ...);
-extern void FUN_0013c240_y4(void* data, s16 pcId, s16 category);
-extern void FUN_00177c10_y4(s16 pcId, s16 equipment);
 extern void* func_00170e90(s16 id);
-extern s32 FUN_001C7CE0(s16 id);
-extern s32 func_0017da40();
-extern u32 FUN_0017d8b0();
 extern u8 FUN_00175200(s16 heroPersonaIdx);
-extern u32 FUN_00174960();
-extern s32 FUN_0016f900();
 extern KwlnTask* h_campFrStatusCreateFrStatusFlashDrawTask(KwlnTask*, u32);
 extern s32 FUN_001685b0(KwlnTask* task);
 extern u32 FUN_0012ac60(f32, RwV2d, void*, s32);
 extern u32 FUN_0012a560(f32, RwV2d, void*, s32);
 extern u32 FUN_00129b30(f32, RwV2d, void*, s32);
 extern u32 FUN_00122710(KwlnTask* task, u32 command);
-extern s32 FUN_00121de0();
-extern s32 FUN_0011bba0(s32 a, s32 b, f32 z, s32 c, s32 d);
-extern u32 FUN_0011abd0();
 extern void H_Pad_StopRumble(void);
 
 
@@ -161,28 +140,6 @@ static KwlnTask* sCampScriptTask; // 007cdf84. The CampScriptTaskWork task FUN_0
 static KwlnTask* sCampFrStatusFlashTask; // 007cdf88. The Fr status flash draw task
 static s32 sCampSystemScroll; // 007cdf8c. Horizontal scroll of the system screen's banner sprite (FUN_0015D8E0 decrements it each frame and wraps it at -640)
 static void* sCampSpriteResources[14];
-
-static const char* sMainMenuAnimation = "camp/main_all/if_c_mai01.anm";
-static const char* sStatusMainAnimation = "camp/status/anm/if_c_sta01.anm";
-static const char* sStatusDetailAnimation = "camp/status/anm/if_c_sta07.anm";
-static const char* sStatusPersonaAnimation = "camp/status/anm/if_c_sta09.anm";
-static const char* sItemMainAnimation = "camp/item/anm/i_c_ite01.anm";
-static const char* sItemDetailAnimation = "camp/item/anm/i_c_ite02.anm";
-static const char* sItemThirdAnimation = "camp/item/anm/i_c_ite03.anm";
-static const char* sItemEighthAnimation = "camp/item/anm/i_c_ite08.anm";
-static const char* sItemSixthAnimation = "camp/item/anm/i_c_ite06.anm";
-static const char* sItemFifthAnimation = "camp/item/anm/i_c_ite05.anm";
-static const char* sItemFourthAnimation = "camp/item/anm/i_c_ite04.anm";
-static const char* sItemSeventhAnimation = "camp/item/anm/i_c_ite07.anm";
-static const char* sSocialMainAnimation = "camp/commu/anm/i_c_com01.anm";
-static const char* sSocialDetailAnimation = "camp/commu/anm/i_c_com02.anm";
-static const char* sSkillMainAnimation = "camp/skill/anm/if_c_skl01.anm";
-static const char* sEquipMainAnimation = "camp/EQUIP/anm/if_c_equ01.anm";
-static const char* sSkillDetailAnimation = "camp/skill/anm/if_c_skl02.anm";
-static const char* sEquipDetailAnimation = "camp/EQUIP/anm/if_c_equ02.anm";
-static const char* sPersonaMainAnimation = "camp/persona/anm/if_c_per01.anm";
-static const char* sPersonaDetailAnimation = "camp/persona/anm/if_c_per02.anm";
-static const char* sSystemMainAnimation = "camp/system/anm/if_c_sys01.anm";
 
 typedef struct CampDrawWork
 {
@@ -1258,17 +1215,6 @@ void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha)
 #pragma opt_lifetimes reset
 #pragma pop
 
-static void h_campDrawMenuEntryPass(CampRootDrawWork* work, f32 alpha, s32 mode)
-{
-    s32 i;
-
-    for (i = 0; i < 7; i++) {
-        if (work->selectedEntry == i) {
-            work->transitionKind = mode;
-        }
-    }
-    h_campDrawRootUi(work, alpha);
-}
 
 /* Keep the selected-row product separate from the Y addition, and calculate
  * each slide offset at its point of use (nd 23 -> 0 with scoped settings). */
@@ -1741,10 +1687,6 @@ void h_campDrawRootMenuEntriesFadeOut(CampRootDrawWork* work, f32 depth)
                       start, end, 0, 0, depth, 0, 0xa);
 }
 
-static inline f32 campAddBaseFirst(f32 base, f32 offset)
-{
-    return base + offset;
-}
 
 // FUN_0011ddb0
 void h_campUpdateRootMenuEntryFinish(CampRootDrawWork* work, f32 alpha)
@@ -1763,10 +1705,6 @@ void h_campUpdateRootMenuEntryFinish(CampRootDrawWork* work, f32 alpha)
     h_campDrawRootUi(work, alpha);
 }
 
-static inline f32 campAddDurationOffsetFirst(f32 offset, f32 duration)
-{
-    return duration + offset;
-}
 
 // FUN_0011dfe0
 void h_campUpdateRootMenuSelectionEffect(CampRootDrawWork* work, f32 depth)
@@ -4225,27 +4163,8 @@ void h_campStatusDrawRankValue(CampVec2 position, f32 scale, s32 row, s32 value,
 void* h_campStatusUpdatePcStatusRootTask(KwlnTask*);
 void* h_campStatusUpdatePersonaDrawTask(KwlnTask*);
 extern void (*jtbl_007B5AF0[6])();
-extern s32 campStatusDrawFadeSprite(f32 x, f32 y, f32 alpha, void* resource,
-                                    s32 frame, s32 fade);
 /* Fade XY order: h_campStatusDrawSp nd637/1020B -> nd591/1024B. */
-extern void campStatusDrawGaugeCall(f32 scale, f32 x, f32 y, u32 color,
-                                    s32 width, s32 height);
-extern void campStatusDrawTextCall(f32 scale, s32 x, s32 y, s32 color,
-                                   s32 font, s32 alignment, const char* text,
-                                   s32 maxWidth, s32 shadow);
 
-extern void* campStatusGetFont(s32 font);
-extern s32 FUN_0011d3a0();
-extern s32 FUN_00128140();
-extern s32 FUN_001281e0();
-extern s32 FUN_00128480();
-extern s32 FUN_00128720();
-extern s32 FUN_00128c40();
-extern s32 FUN_00129160();
-extern s32 FUN_001293b0();
-extern KwlnTask* campStatusCreatePersonaChild(KwlnTask* parent,
-                                              u32 priority, u32 personaId,
-                                              u32 mode, f32 alpha);
 extern void FUN_00133b80(KwlnTask* task, u32 personaId, u32 mode);
 extern f32 sinf(f32 angle);
 extern f32 cosf(f32 angle);
@@ -4328,20 +4247,6 @@ typedef s32 (*CampStatusRawSpriteFn)(void* parent, void* resource,
                                      s32 frame, u32 alpha, f32 x, f32 y,
                                      f32 scale);
 
-static inline void campStatusDrawBar(f32 scale, f32 x, f32 y, u8 alpha,
-                              s32 frame, s32 value)
-{
-    MaestroRenderNode* sprite;
-
-    sprite = campD8MakeSprite(0, gCampResources[10], frame);
-    sprite->depth = scale;
-    sprite->x = x;
-    sprite->y = y;
-    sprite->alphaCutoff = alpha;
-    sprite->extraWidth = (s16)((value * 0xe3) / 99);
-    campD8SetSprite(sprite, 1);
-    campD8SubmitSprite(sprite);
-}
 
 /* opt_loop_invariants on: off nd897/1192B -> on nd755/1232B; retained. */
 
@@ -4403,22 +4308,9 @@ typedef struct CampStatusVertex
 
 extern void (*jtbl_007B5B60[9])();
 /* The real callee returns u8 but its callers test the full word (no andi after the call). */
-extern u32 func_001fc230(DatPersonaWork* persona);
 
 
 
-static inline void h_campStatusResetInput(CampStatusPartsWork* work, s32 mask)
-{
-    if ((gPads[HPAD_PORT_1].btn[0].justPressed & 0x20) != 0) {
-        sdkSndStartStream(0, 0, 0, 2);
-        work->result = -1;
-    }
-    else if ((gPads[HPAD_PORT_1].btn[0].justPressed & mask) != 0 ||
-             (gPads[HPAD_PORT_1].btn[1].released & mask) != 0) {
-        sdkSndStartStream(0, 0, 0, 0);
-        work->result = 1;
-    }
-}
 
 
 /* Retail panel frame: seventeen status sprites, two footer sprites, and the
@@ -4479,89 +4371,8 @@ typedef KwlnTask* (*CampStatusPersonaChildCreateFn)(KwlnTask* parent,
         if ((selected) != 0) (position).x += 21.0f; \
     } while (0)
 
-static inline void campStatusInitializePersonaList(void* records, s32 selected,
-                                            s32 count)
-{
-    CampVec2 zero;
-    CampVec2 position;
-    CampVec2 start;
-    s32 i;
 
-    zero.x = 0.0f;
-    zero.y = 0.0f;
-    func_0018bc10(&((CampMenuDrawItem*)records)[0], 0, 2, 1, zero, zero, 0, 0, 100.0f, 5, 5);
-    for (i = 0; i < count; i++) {
-        campStatusSetListPosition(position, i, i == selected, 0);
-        start = position;
-        start.x -= 600.0f;
-        func_0018bc10(&((CampMenuDrawItem*)records)[i + 1], 0, 2, 1, start, position, 0, 0, 100.0f, 0, 10);
-        campStatusSetListPosition(position, i, i == selected, 1);
-        start = position;
-        start.x -= 600.0f;
-        func_0018bc10(&((CampMenuDrawItem*)records)[i + 14], 0, 2, 1, start, position, 0, 0, 100.0f, 0, 6);
-    }
-    position.x = 497.0f;
-    position.y = 26.0f;
-    start = position;
-    start.x += 600.0f;
-    func_0018bc10(&((CampMenuDrawItem*)records)[27], 0, 2, 1, start, position, 0, 0, 100.0f, 0, 10);
-    position.x = 34.0f;
-    position.y = 415.0f;
-    start = position;
-    start.x += 600.0f;
-    func_0018bc10(&((CampMenuDrawItem*)records)[28], 0, 2, 1, start, position, 0, 0, 100.0f, 0, 10);
-}
-static inline void campStatusAnimateSelection(void* records, s32 oldSelected,
-                                       s32 selected)
-{
-    CampVec2 start;
-    CampVec2 end;
 
-    campStatusSetListPosition(start, oldSelected, 1, 0);
-    campStatusSetListPosition(end, oldSelected, 0, 0);
-    func_0018bc10(&((CampMenuDrawItem*)records)[oldSelected + 1], 0, 2, 0, start, end, 0, 0, 100.0f, 0, 2);
-    campStatusSetListPosition(start, oldSelected, 1, 1);
-    campStatusSetListPosition(end, oldSelected, 0, 1);
-    func_0018bc10(&((CampMenuDrawItem*)records)[oldSelected + 14], 0, 2, 0, start, end, 0, 0, 100.0f, 0, 2);
-    campStatusSetListPosition(start, selected, 0, 0);
-    campStatusSetListPosition(end, selected, 1, 0);
-    func_0018bc10(&((CampMenuDrawItem*)records)[selected + 1], 0, 2, 0, start, end, 0, 0, 100.0f, 0, 2);
-    campStatusSetListPosition(start, selected, 0, 1);
-    campStatusSetListPosition(end, selected, 1, 1);
-    func_0018bc10(&((CampMenuDrawItem*)records)[selected + 14], 0, 2, 0, start, end, 0, 0, 100.0f, 0, 2);
-}
-
-static inline void campStatusInitializeDetail(void* records, s32 alphaMode)
-{
-    CampVec2 position;
-
-    position.x = 0.0f;
-    position.y = 0.0f;
-    func_0018bc10(&((CampMenuDrawItem*)records)[0], 0, 2, alphaMode, position,
-                  position, 0, 0, 100.0f, 0, 10);
-    position.x = 42.0f;
-    position.y = 12.0f;
-    func_0018bc10(&((CampMenuDrawItem*)records)[2], 0, 2, alphaMode, position, position, 0, 0, 100.0f, 0, 8);
-    position.x = 519.0f;
-    position.y = 12.0f;
-    func_0018bc10(&((CampMenuDrawItem*)records)[3], 0, 2, alphaMode, position, position, 0, 0, 100.0f, 0, 8);
-    position.x = 170.0f;
-    position.y = 8.0f;
-    func_0018bc10(&((CampMenuDrawItem*)records)[4], 0, 2, alphaMode, position, position, 0, 0, 100.0f, 0, 8);
-    position.x = 34.0f;
-    position.y = 415.0f;
-    func_0018bc10(&((CampMenuDrawItem*)records)[5], 0, 2, alphaMode, position, position, 0, 0, 100.0f, 0, 8);
-}
-
-static inline void campStatusAnimateDetailSelection(void* records)
-{
-    CampVec2 zero;
-
-    zero.x = 0.0f;
-    zero.y = 0.0f;
-    func_0018bc10(&((CampMenuDrawItem*)records)[0], 0, 2, 1, zero, zero, 0, 0, 100.0f, 0, 10);
-    func_0018bc10(&((CampMenuDrawItem*)records)[1], 0, 2, 2, zero, zero, 0, 0, 100.0f, 0, 10);
-}
 
 
 
@@ -4583,12 +4394,6 @@ static inline void campStatusAnimateDetailSelection(void* records)
 extern void FUN_00124e00(CampVec2 position, CampVec2 otherPosition,
                          f32 alpha, void* persona,
                          s32 mode, s32 frame, s32 fade);
-extern s32 FUN_00176600(void* persona);
-extern void campPersonaDrawSprite(void* parent, void* resource, s32 frame,
-                                  f32 x, f32 y, u8 alpha, f32 scale);
-extern s32 campPersonaDrawTextCall(f32 scale, s32 x, s32 y, s32 color,
-                                   s32 font, s32 alignment, const char* text,
-                                   s32 maxWidth, s32 shadow);
 extern void* h_campUpdatePanelTransition(KwlnTask* task);
 
 

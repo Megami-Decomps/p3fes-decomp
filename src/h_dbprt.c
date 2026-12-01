@@ -62,7 +62,6 @@ typedef struct HChrdspTexture
 extern HChrdspWork gHChrdspWorkTable[HCHRDP_WORK_COUNT];
 typedef void (*HChrdspDrawPrimitive)(s32 primitiveType, RwIm2DVertex* vertices,
                                      s32 vertexCount);
-extern HChrdspDrawPrimitive hChrdspDrawPrimitiveSlot[];
 static const char* const sBustupTextureNames[576] = {
     "i_bust_01_11a.tmx", "i_bust_01_11b.tmx", "i_bust_01_21a.tmx",
     "i_bust_01_21b.tmx", "i_bust_01_31.tmx", "i_bust_01_61.tmx",
@@ -268,30 +267,14 @@ extern s32 strcmp(const char* lhs, const char* rhs);
 #include "Kosaka/k_assert.h"
 #define HPAD_PAD_STATE_FIND_CTP1 2
 #define HPAD_PAD_STATE_STABLE    6
-extern s32 scePadGetState(s32 port, s32 slot);
-extern s32 scePadSetMainMode(s32 port, s32 slot, s32 mode, s32 lock);
-extern s32 scePadInfoAct(s32 port, s32 slot, s32 actuator, s32 command);
-extern s32 scePadSetActAlign(s32 port, s32 slot, u8* align);
-extern s32 scePadGetReqState(s32 port, s32 slot);
-extern s32 scePadRead(s32 port, s32 slot, u8* data);
-extern s32 scePadSetActDirect(s32 port, s32 slot, u8* data);
 extern void* func_00520728(size_t size);
-extern void func_00520748(void* memory);
-HPad gWorkPads[HPAD_PORT_MAX]; // 007e09b0
-HPad gPads[HPAD_PORT_MAX];     // 007e0940
 static u_long128 sAddrPort1[scePadDmaBufferMax] __attribute__((aligned(64))); // 007e0840
 static u_long128 sAddrPort2[scePadDmaBufferMax] __attribute__((aligned(64))); // 007e0740
-static s16 sRumbleState;
 static union
 {
     u16 h;
     u8 b;
 } sRumbleIntensity;
-static s16 sRumblePhase;
-static s16 sRumbleOffFrames;
-static s16 sRumbleOnFrames;
-static s16 sRumbleCadence;
-static s16 sRumbleDuration;
 static u32 sRwAllocationCount;
 static u32 sRwCallocCount;
 static u32 sRwReallocCount __attribute__((section(".sdata")));
@@ -318,236 +301,6 @@ static inline void H_Dbprt_AppendText3D(HDbText3D* text)
         }
         last = last->next;
     }
-}
-static void H_Chrdsp_BuildQuad(RwIm2DVertex* vertices, f32 x, f32 y, f32 width,
-                                f32 height, f32 z, f32 recipZ, const RwRGBA* color)
-{
-    s32 vertexIndex;
-
-    for (vertexIndex = 0; vertexIndex < 4; vertexIndex++)
-    {
-        vertices[vertexIndex].u.els.scrVertex.z = z;
-        vertices[vertexIndex].u.els.recipZ = recipZ;
-        vertices[vertexIndex].u.els.color.r = (f32)color->r;
-        vertices[vertexIndex].u.els.color.g = (f32)color->g;
-        vertices[vertexIndex].u.els.color.b = (f32)color->b;
-        vertices[vertexIndex].u.els.color.a = (f32)color->a;
-    }
-
-    vertices[0].u.els.scrVertex.x = x;
-    vertices[0].u.els.scrVertex.y = y;
-    vertices[0].u.els.u = 0.0f;
-    vertices[0].u.els.v = 0.0f;
-
-    vertices[1].u.els.scrVertex.x = x + width;
-    vertices[1].u.els.scrVertex.y = y;
-    vertices[1].u.els.u = 1.0f;
-    vertices[1].u.els.v = 0.0f;
-
-    vertices[2].u.els.scrVertex.x = x;
-    vertices[2].u.els.scrVertex.y = y + height;
-    vertices[2].u.els.u = 0.0f;
-    vertices[2].u.els.v = 1.0f;
-
-    vertices[3].u.els.scrVertex.x = x + width;
-    vertices[3].u.els.scrVertex.y = y + height;
-    vertices[3].u.els.u = 1.0f;
-    vertices[3].u.els.v = 1.0f;
-}
-static void H_Chrdsp_RenderTexture(HChrdspTexture* texture, RwIm2DVertex* vertices)
-{
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texture->raster);
-    RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, vertices, 4);
-}
-static s32 H_Chrdsp_GetFadeFrames(s32 index)
-{
-    switch (index)
-    {
-    case 0:
-        return 3;
-    case 1:
-        return 100;
-    case 2:
-    case 3:
-    case 4:
-        return 2;
-    default:
-        return 80;
-    }
-}
-static f32 H_Chrdsp_GetOverlayYOffset(const HChrdspWork* work)
-{
-    switch (work->characterId)
-    {
-    case 15:
-        return 189.0f;
-    case 10:
-        return 149.0f;
-    case 39:
-        return 81.0f;
-    case 30:
-        return 100.0f;
-    case 42:
-        return 76.0f;
-    case 48:
-        return 97.0f;
-    case 12:
-        return 134.0f;
-    case 9:
-        return 122.0f;
-    case 5:
-        if ((work->variant == 4) || (work->variant == 5) || (work->variant == 6))
-        {
-            return 101.0f;
-        }
-        return 111.0f;
-    case 8:
-        return 130.0f;
-    case 6:
-        return 116.0f;
-    case 13:
-        return 119.0f;
-    case 27:
-        return 136.0f;
-    default:
-        return 111.0f;
-    }
-}
-static void H_Chrdsp_AdvanceAlphaTimer(HChrdspWork* work)
-{
-    work->alphaTimer--;
-    if (work->alphaTimer > 0)
-    {
-        return;
-    }
-
-    work->alphaPhase = work->alphaPhase == 0;
-    work->alphaIndex++;
-    if (work->alphaIndex >= 6)
-    {
-        work->alphaIndex = 0;
-    }
-    work->alphaTimer = H_Chrdsp_GetFadeFrames(work->alphaIndex);
-}
-static void H_Chrdsp_Draw(HChrdspWork* work)
-{
-    RwIm2DVertex overlayVertices[4];
-    RwCamera* camera;
-    RwV2d position;
-    f32 recipZ;
-    f32 z;
-    f32 primaryWidth;
-    f32 primaryHeight;
-    f32 overlayWidth;
-    f32 overlayHeight;
-    f32 overlayYOffset;
-    s32 quadIndex;
-
-    camera = kwlnGetMainCamera();
-    recipZ = 1.0f / camera->nearPlane;
-    z = RwIm2DGetNearScreenZ() - work->zOffset;
-    position = work->position;
-    if (work->characterId == 39)
-    {
-        position.y += 48.0f;
-    }
-
-    primaryWidth = work->layerWidth * 4.0f;
-    primaryHeight = work->layerHeight * 4.0f;
-    for (quadIndex = 0; quadIndex < HCHRDP_QUAD_COUNT; quadIndex++)
-    {
-        H_Chrdsp_BuildQuad(work->vertices[quadIndex],
-                            position.x + 256.0f - primaryWidth / 2.0f,
-                            position.y + 256.0f - primaryHeight / 2.0f,
-                            primaryWidth - 1.0f, primaryHeight - 1.0f,
-                            z, recipZ, &work->color);
-    }
-    H_Chrdsp_RenderTexture((HChrdspTexture*)work->resources[0], work->vertices[0]);
-
-    if ((work->resourceIndex < 2) || (work->color.a != 255) || (work->drawMiddleLayer == 0))
-    {
-        return;
-    }
-
-    H_Chrdsp_AdvanceAlphaTimer(work);
-
-    overlayWidth = work->layerWidth * 4.0f;
-    overlayHeight = work->layerHeight * 128.0f;
-    overlayYOffset = H_Chrdsp_GetOverlayYOffset(work);
-    H_Chrdsp_BuildQuad(overlayVertices,
-                        position.x + 256.0f - overlayWidth / 2.0f,
-                        position.y + 32.0f - overlayHeight / 2.0f + overlayYOffset,
-                        overlayWidth - 1.0f, overlayHeight - 1.0f,
-                        z, recipZ, &work->color);
-    H_Chrdsp_RenderTexture((HChrdspTexture*)work->resources[1], overlayVertices);
-
-    if ((work->resourceIndex < HCHRDP_LAYER_COUNT) || (work->color.a != 255) ||
-        (work->drawTopLayer == 0))
-    {
-        return;
-    }
-
-    H_Chrdsp_BuildQuad(overlayVertices,
-                        position.x + 256.0f - overlayWidth / 2.0f,
-                        position.y + 32.0f - overlayHeight / 2.0f + overlayYOffset + 155.0f,
-                        overlayWidth - 1.0f, overlayHeight - 1.0f,
-                        z, recipZ, &work->color);
-    H_Chrdsp_RenderTexture((HChrdspTexture*)work->resources[2], overlayVertices);
-}
-static void H_Chrdsp_LoadArchiveLayer(HChrdspWork* work)
-{
-    char archivePath[256];
-    const char* archiveEntry;
-
-    if (H_Cdvd_IsFileLoaded(work->archive) == 0)
-    {
-        return;
-    }
-
-    if (work->usesCustomPath == 0)
-    {
-        if ((datGetScenarioMode() != 0) && (work->characterId == 9))
-        {
-            sprintf(archivePath, "test/char/i_bust29_%1d", work->resourceIndex);
-        }
-        else
-        {
-            sprintf(archivePath, "test/char/i_bust%02d_%1d", work->characterId,
-                    work->resourceIndex);
-        }
-    }
-
-    archiveEntry = H_Cdvd_ArchiveEntryName(work->archive, work->resourceIndex);
-    if (archiveEntry == NULL)
-    {
-        H_Cdvd_Destroy(work->archive);
-        work->archive = NULL;
-        work->state = HCHRDP_STATE_UNAVAILABLE;
-        return;
-    }
-
-    sprintf(work->texturePath, "bustup/%s", archiveEntry);
-    work->asyncRequest = func_0010c1a0(0, work->texturePath, NULL, 0, NULL, NULL, 0,
-                                       NULL, NULL, NULL, "h_chrdsp.c", 0x9F);
-    work->state = HCHRDP_STATE_PARSE_LAYER;
-}
-static void H_Chrdsp_ParseLayer(HChrdspWork* work)
-{
-    HChrdspTexture* texture;
-    u32 isReady;
-
-    isReady = false;
-    texture = (HChrdspTexture*)func_0010c3a0(work->asyncRequest, &isReady, NULL);
-    work->resources[work->resourceIndex] = texture;
-    if (isReady == false)
-    {
-        return;
-    }
-
-    texture->renderFlags = (texture->renderFlags & 0xFFFF00FF) | 0x00003300;
-    work->asyncRequest = NULL;
-    work->resourceIndex++;
-    work->state = HCHRDP_STATE_LOAD_ARCHIVE;
 }
 
 // FUN_00103DA0

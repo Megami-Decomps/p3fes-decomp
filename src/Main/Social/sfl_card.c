@@ -33,14 +33,12 @@ typedef struct {
 } SflCardDrawFrame;
 void sflCardDestroyNode(SflCardNode *node);
 void FUN_00258140(void);
-void sflCardStartReturnAnim(void);
 void sflCardShuffleCards(void);
 void sflCardReleaseStreams(void);
 extern void func_0021a760(u16);
 extern void func_0024f410(void *);
 extern void func_0024ff10(void *);
 extern void func_00250480(void *);
-extern void func_00250c70(void *);
 extern f32 pscModelPanelScale(void *, f32);
 extern u64 DAT_0068eab0[];
 extern f32 DAT_0068eab8[];
@@ -56,7 +54,6 @@ extern void func_0020d6c0(void*);
 extern void func_0020d710(void*);
 extern void* func_0020e710(u32);
 extern void func_0024da60(void*);
-extern void FUN_0024f090(void*);
 extern void func_0024f210(void*, f32, u32, f32);
 extern void func_0024fd20(void*);
 extern void func_0024fd40(void*);
@@ -73,7 +70,7 @@ SflCardNode* bpTexFindFreeNode(void);
 #include "Graphics/Model/mdlEffect.h"
 #include "rw/rwplcore.h"
 #include "rw/rwcore.h"
-void bpIFont00238bf0(void* glyphs, s32 capacity, s32 value, s32 font, const float* origin);
+#include "Main/Battle/Cmd/gc_pose.h"
 #define BCM_29_STATE(...) (*setStatePtr)(__VA_ARGS__)
 #define BCM_29_QUAD(...) (*setQuadPtr)(__VA_ARGS__)
 #define BCM_29_STATE2(...) (*setStatePtr2)(__VA_ARGS__)
@@ -89,10 +86,6 @@ extern void func_0024fc40(void* state, void* value);
 extern void func_0024fda0(void* value);
 extern void func_0024daf0(void* state);
 extern void func_00250cf0(void* pose, void* target, f32 startAngle, f32 endAngle, s32 frames);
-extern void func_0020c400(void* object, const f32* position, f32 scale, void* output);
-extern void func_00257d00(void* out, u32 index, void* source, s32 count);
-extern void func_00257d90(void* out, void* source);
-extern void func_00256f20(void* node, void* values, s32* count);
 extern void bpTexCollectLeaves(void* node, void* values, s32* count);
 extern void func_002564c0(void* node);
 extern void func_0020cc80(void* panel, u8* color);
@@ -100,21 +93,11 @@ extern void func_0020d770(void* panel, f32 value);
 extern void FUN_0034fd70(void* effect, u32 value);
 extern f32 sinf(f32 value);
 extern f32 cosf(f32 value);
-extern void func_00255b20(void);
 extern void bpTut00251030(void* pose);
-extern s32 gcPose00250e70(void* pose);
 extern void gcPose00250500(void* pose, void* position, s32 frames);
 extern u32 gcPose00250b90(void* pose);
-extern void func_0024dc90(void* pose);
 extern u8 sSflCardSourceFile[];
-extern void func_004cde90(void* resource);
-extern f32 func_0052ea18(f32 x, f32 y);
 extern f32 sqrtf(f32 value);
-extern void* func_004cdf30(RwRaster* raster, u32 palette);
-extern void* func_004ce200(RwRaster* raster, void* mipData, u32 level);
-extern void func_004cde40(RwRaster* raster);
-extern void func_004cde00(RwRaster* raster);
-extern void* memcpy(void* destination, const void* source, u32 size);
 #define BCM_29_STATE(...) (*setStatePtr)(__VA_ARGS__)
 #define BCM_29_QUAD(...) (*setQuadPtr)(__VA_ARGS__)
 #define BCM_29_STATE2(...) (*setStatePtr2)(__VA_ARGS__)
@@ -127,58 +110,16 @@ extern void* memcpy(void* destination, const void* source, u32 size);
 #undef BCM_2AE_QUAD
 extern u8* DAT_007ce308;
 #define BP_PANEL_GLOBAL DAT_007ce308
-extern u32 func_002d1a70(void);
-extern void func_002265d0(void);
-extern void func_00227f30(void);
 #include "Main/Social/sfl_script.h"
 #include "h_pad.h"
 typedef int (*code)(...);
 void sflScriptClearWork(void);
 void sflScriptDispatchCommands(void);
 void sflScriptAppendCommand(int param_1,const void* param_2);
-u32 sflScriptHandleEndCommand(void);
-u32 sflScriptHandleSwapCommand(s16 *param_1);
-u32 sflScriptHandleStartActionsCommand(void);
-u32 sflScriptHandleSetCardValueCommand(u16 *param_1);
-u32 sflScriptHandleShuffleCommand(void);
-u32 sflScriptHandleCloseCommand(s16 *param_1);
-u32 sflScriptHandleOpenCommand(s16 *param_1);
-u32 sflScriptHandleWaitCommand(s16 *param_1);
-void copyMemory(void* destination, const void* source, u32 size);
-void debugPrintf(const char* message, ...);
 
-static SflCardWork* bpTexWork(void)
-{
-    SflCardWork* work;
-
-    work = BP_TEX_GLOBAL;
-    K_ASSERT(work != NULL, 0xbc);
-    return work;
-}
 static inline SflCardNode* bpTexNodeNext(SflCardNode* node)
 {
     return node->next;
-}
-static s32 bpTexNodeCount(void)
-{
-    s32 count;
-    SflCardNode* node;
-
-    count = 0;
-    for (node = bpTexWork()->head;
-         node != NULL;
-         node = bpTexNodeNext(node))
-    {
-        if ((node->flags & 2) == 0)
-        {
-            count++;
-        }
-    }
-    return count;
-}
-static inline void bpTexCollect(void* node, void* values, s32* count)
-{
-    bpTexCollectLeaves(node, values, count);
 }
 // FUN_00253560
 void sflCard00253560(void)
@@ -2550,7 +2491,7 @@ void sflCardShuffleCards(void)
 
         func_00250480(&targetNode->posTarget);
         gcPose0024f9f0(&targetNode->posTarget, &transformed);
-        func_00250c70(&targetNode->rotMotion);
+        gcPose00250c70(&targetNode->rotMotion);
         func_0024f410(&targetNode->posRandom);
         func_0024ff10(&targetNode->rotRandom);
         func_0024f2c0(&targetNode->posRandom, 1.0f);

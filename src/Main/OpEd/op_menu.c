@@ -8,7 +8,6 @@
 #include "Main/Battle/Panel/bp_panelWork.h"
 
 extern f32 sinf(f32 value);
-extern f32 FUN_0052e6d8(f32 value);
 extern f32 cosf(f32 angle);
 
 void opMenuSelectItem(s32 param_1);
@@ -76,14 +75,6 @@ static inline void opMenuColor(void* quad, f32 alpha, u8* color)
     func_0021d950(quad, color);
 }
 
-static inline f32 opMenuClamp01(s32 value, s32 begin, s32 end)
-{
-    if (value <= begin)
-        return 0.0f;
-    if (value >= end)
-        return 1.0f;
-    return (f32)(value - begin) / (f32)(end - begin);
-}
 
 static inline void opMenuSetRect(f32* rect, BcmPanelSlot* sprite, f32 x, f32 y, f32 width, f32 height)
 {
@@ -94,56 +85,7 @@ static inline void opMenuSetRect(f32* rect, BcmPanelSlot* sprite, f32 x, f32 y, 
     func_0021d8e0(sprite, rect);
 }
 
-static void opMenuSetPoly(f32* poly, BcmPanelSlot* sprite, f32 x, f32 y, f32 width, f32 height,
-                          f32 angle, f32 scaleX, f32 scaleY)
-{
-    f32 centerX = width * 0.5f;
-    f32 centerY = height * 0.5f;
-    s32 i;
 
-    poly[0] = -centerX;
-    poly[1] = -centerY;
-    poly[2] = centerX;
-    poly[3] = -centerY;
-    poly[4] = centerX;
-    poly[5] = centerY;
-    poly[6] = -centerX;
-    poly[7] = centerY;
-    for (i = 0; i < 4; i++)
-    {
-        f32 sineX = sinf(angle);
-        f32 py = poly[i * 2 + 1] * scaleY;
-        f32 cosineX = FUN_0052e6d8(angle);
-        f32 px = poly[i * 2] * scaleX;
-        f32 outX = px * cosineX - py * sineX + x + centerX;
-        f32 sineY = sinf(angle);
-        f32 px2 = poly[i * 2] * scaleX;
-        f32 cosineY = FUN_0052e6d8(angle);
-        f32 outY = px2 * sineY + py * cosineY + y + centerY;
-        poly[i * 2] = outX;
-        poly[i * 2 + 1] = outY;
-    }
-    func_0021d890(sprite, poly);
-}
-
-static inline void opMenuSetIcon(BcmPanelSlot* sprite, void* frame, f32 x, f32 y)
-{
-    OpMenuFrame* info;
-    f32 width;
-    f32 height;
-
-    info = (OpMenuFrame*)frame;
-    width = (f32)info->width;
-    height = (f32)info->height;
-    sprite->vertices[0].u.els.scrVertex.x = x;
-    sprite->vertices[0].u.els.scrVertex.y = y;
-    sprite->vertices[1].u.els.scrVertex.x = x + width;
-    sprite->vertices[1].u.els.scrVertex.y = y;
-    sprite->vertices[2].u.els.scrVertex.x = x + width;
-    sprite->vertices[2].u.els.scrVertex.y = y + height;
-    sprite->vertices[3].u.els.scrVertex.x = x;
-    sprite->vertices[3].u.els.scrVertex.y = y + height;
-}
 
 static inline f32 opMenuFade(s32 value, s32 begin, s32 end)
 {

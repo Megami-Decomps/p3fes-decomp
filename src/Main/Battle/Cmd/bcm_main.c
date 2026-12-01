@@ -27,6 +27,7 @@
 #include "Battle/btlEffect.h"
 #include "Main/Battle/Cmd/bp_res.h"
 #include "Battle/btlSupport.h"
+#include "Main/Battle/Cmd/bpe_main.h"
 
 void basRequestAnalyze(u32 unitId);
 u32 basIsAnalyzePending(void);
@@ -46,99 +47,32 @@ static const char *const sBcmTacticNames[10] = // 00684f00
 u32 FUN_002055F0(u32 id);
 void func_00208570(void* descriptor);
 void FUN_00208860(u16 id);
-void FUN_0020FE30(void*, u32, void*);
-void FUN_00229300(void);
-u32 FUN_0030c0c0(void);
-void FUN_005225a8_y2(const char*, ...);
-u32 FUN_0022D5550(void);
 void bcmDestroyCommandResources(void);
 u32 bcmIsItemUsable(u32 id);
 void datSetAiTactic(s16, s16);
 int printf(const char*, ...);
-void func_00221b60_y2(void);
 void func_0021f140(void);
 void func_0021f150(u32);
 void bcmStoreOwnedResource(FrFontLineLayout*);
 void func_00208570(void*);
 void bcmPanel00222fa0();
-void func_00208860_y2(u16);
-void func_0023c0a0(void);
 static const char *sBcmLabelRequestHelp = "Request Help"; // 007cc418
 static const char *sBcmLabelAllMembers = "All Members"; // 007cc414
 static const char *sBcmLabelSupport = "Support"; // 007cc410
-void* func_0030c0c0(void);
 const char* func_00171110(s16, s16);
-u32 func_00249420(u16, u16, u16);
 void FUN_001FEF90(u32);
-void FUN_001FF410(void);
-void FUN_001ff890_y2(void);
-void FUN_001FFC60_y2(void);
-void* bpRootUpdateBattlePanelTask(KwlnTask*);
-void* bpRootUpdateBattlePanelDrawTask(KwlnTask*);
-void func_00208ad0(void*);
-void FUN_00201730_y2(void*);
-void FUN_0020fe20(void*);
-void func_0023f480(void*);
-void FUN_00248490(void*);
-void FUN_0024a6c0(void*);
-void FUN_0025bdf0(void*);
-void FUN_00266eb0(void*);
-void func_0027b5b0(void*);
 void bppMain0020ed70(void);
-void FUN_0025cf20(void);
-void bpRootDestroyTask(KwlnTask*);
-void basShutdown(void); // bas_main.c
-void FUN_00215770();
-void FUN_0021bb60();
 void func_0021b940();
-void bsaMainBeginAnalyze();
-void FUN_00248500(void* destination);
 void bpRes0021bb00();
-void func_00210d60();
-void basClearAnalyzePending(void); // bas_main.c
-void FUN_0024cf00(s32 mode);
 void bpcAddSelectedUnit(u32 param_1);
-u32 baiMainIsActive(void);
-void func_00242b80();
-void FUN_00251f40(s32 param_1);
-void bcmPanel00222d60(void);
-void bcmPanel0022bf60(void);
 void func_0021bcb0(void);
-void func_0024c110(void);
 u32 bpRes0021bab0(void);
-void bpd00253410(void);
-void func_00210d90(void*);
-void func_002510d0(void);
-void bpTutaUpdate(void);
 void bppMain0020edf0(void);
-u32 baiMainIsActive(void);
 void func_0021c7e0(void);
-void bpo00252060(void);
-void func_002492b0(void);
-void func_00248620(void);
-void func_0025c220(void);
-void bpPersonaUpdate(void);
-u32 func_00249130(void);
-void func_00213e80(void*);
-void func_00209540(void);
-void func_0023f540(void);
-void func_002095a0(void);
-void func_00243150(void);
-void* func_00242260(void);
-void func_00242a50(void*, u32);
-void func_00242600(void*, u32);
-void func_00242720(void*, u32);
-void func_00242a30(void*);
-void func_002453d0(s32);
-void func_002441b0(s32);
-u32 func_00207f70(void);
-u32 func_00207fc0(void);
-void func_0027bae0(void);
 #include "Battle/battle.h"
 #include "h_pad.h"
-extern void func_002518b0(u32 mode);
+#include "Main/Battle/Cmd/bp_tut.h"
 extern void bpTutaStart(void);
-extern u32 func_00249650(u16 id);
 extern u32 bpMisc001ff7f0(u32 id);
 extern void bcmPanel00222ed0(void);
 extern void func_002ddba0(u32 id);
@@ -206,11 +140,6 @@ void FUN_00204480(void);
 void FUN_00204AF0(void);
 void FUN_00204BE0(void);
 void FUN_00204CC0(void);
-u32 FUN_002053C0(void);
-u32 FUN_002054C0(void);
-u16 FUN_00205500(void);
-u16 FUN_00205550(void);
-u16 FUN_002055A0(void);
 u32 FUN_00205650(s32 id);
 void FUN_002056A0(void);
 void FUN_00205700(void);
@@ -218,7 +147,6 @@ void FUN_00205760(void);
 void FUN_002060B0(void);
 void FUN_002063F0(void);
 void FUN_002065A0(void);
-u32 FUN_002055F0_y2(u32);
 
 // Retail state-3 persona selection also handles input-driven left/right
 // navigation and invokes bpPersona00267070 before the transition effect.
@@ -1445,7 +1373,7 @@ void FUN_00201EF0(void)
     work = gBcmWork;
     persona = datPersonaGetByPcId(1);
     count = datPersonaCountValidSkills(persona);
-    special = func_0030c0c0();
+    special = FUN_0030c0c0();
     skills = datPersonaGetSkills(persona);
     for (i = 0; i < count; i++)
     {
@@ -1493,7 +1421,7 @@ void FUN_00202010(void)
     count = datPersonaCountValidSkills(persona);
     skills = datPersonaGetSkills(persona);
     out = 0;
-    special = (u16*)func_0030c0c0();
+    special = (u16*)FUN_0030c0c0();
     if (special != NULL)
     {
         p->rows[0].flags = 0;
@@ -4101,7 +4029,7 @@ void FUN_002078A0(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    values = (u16*)func_0030c0c0();
+    values = (u16*)FUN_0030c0c0();
     K_ASSERT(values != NULL, 0x12d0);
     func_00249420(values[0], values[1], values[2]);
     work->state = 9;
@@ -4339,7 +4267,7 @@ u32 bcmIsCurrentUnitTutorialPending(void)
 {
     void* unit;
 
-    unit = func_0030c0c0();
+    unit = FUN_0030c0c0();
     if (unit != NULL) {
         return func_00249650(*(u16*)unit);
     }

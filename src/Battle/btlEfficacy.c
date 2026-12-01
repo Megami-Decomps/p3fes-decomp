@@ -15,7 +15,8 @@
 #include "Battle/btlUnit.h"
 #include "Battle/btlVoice.h"
 #include "Battle/btlBoss.h"
-#include "Battle/btlCalls.h"
+#include "Battle/btlCallsCommon.h"
+#include "Battle/btlMain.h"
 #include "Main/Battle/Panel/bp_root.h"
 #include "Main/Battle/Data/datCalc.h"
 #include "Main/Battle/Data/datPersona.h"
@@ -30,21 +31,12 @@
 #include "Battle/btlSupport.h"
 
 void FUN_002dc550(BtlAction* action, u32 flags);
-extern f32 FUN_004c6af0(f32*);
-extern void FUN_004c6be0(f32*, u64, s32);
-extern f32 FUN_0052e9e8(f32);
-extern f32 FUN_0052ea18(f32, f32);
 typedef s32 (*BtlTargetEffectFn)(BtlAction*, s32, s32, s32);
 extern BtlTargetEffectFn D_006978F0[];
-extern u32 FUN_0030fc40(u32 command, DatUnit* unit_a, DatUnit* unit_b,
-                        u32 param_4, u32 param_5);
 extern void fclMiscSetDoneFlag(void);
 extern void func_003c8f40(void);
 extern void FUN_003c8f70(void);
 extern void fclMiscCloseActiveHandle(void);
-extern void fclMiscOrStateFlags(u32 flags);
-/* Private helper; every caller is in this file. */
-static s32 btlTargetCrossSign(const float *param_1, const float *param_2, const float *param_3);
 typedef u8 undefined1;
 typedef void (*code)();
 typedef u64 undefined8;
@@ -79,8 +71,6 @@ typedef struct BtlTargetSimpleWork
 } BtlTargetSimpleWork;
 #include "Battle/btlFormation.h"
 #include "Battle/btlFade.h"
-extern u32 btlFormation002b8c00(void* work);
-extern u32 btlFormation002b8dc0(void* work);
 typedef u8 undefined1;
 typedef u8 bool;
 typedef u64 undefined8;
@@ -118,113 +108,8 @@ typedef struct FormationUpdateResult {
   u16 value3;
   u32 value4;
 } FormationUpdateResult;
-extern void func_002f5030(int param_1);
-extern u16 func_002ffd70(u32 unit);
-extern u16 func_002ffdf0(u32 unit);
-extern u32 func_00318b90(u32 param_1);
-extern void func_003297a0(float *position);
-extern void effMiscEulerToQuatVU(f32 angleX, f32 angleY, f32 angleZ);
-extern u32 func_00524388();
-extern u32 func_0052ea18(float param_1, float param_2);
 /* Four 16-byte camera keyframe points edited by the script commands (0x00957140 .. 0x0095717f). */
-extern void btlFormationSetState(int param_1);
-extern bool btlFormationGetCount(int param_1);
-extern u32 btlFormationGetIndex(int param_1,u16 param_2);
-extern u32 btlFormationGetEntry(int param_1,u16 param_2);
-extern u32 func_002b93e0_4arg(u32 param_1,u16 param_2,u32 param_3,u32 param_4);
-extern void btlFormationResetState(BtlFormationWork *param_1);
-extern void func_002ba0f0(int param_1,int param_2,u8 *param_3,u8 (*param_4) [16]);
-extern void func_002ba3a0(int param_1);
-extern void func_002ba3a0_void(void);
-extern void func_002ba900(int param_1);
-extern void func_002baa20(int *param_1);
-extern bool btlFormationHasEntry(u32 *param_1);
-extern void func_002bb050(u32 *param_1);
-extern u32 func_002bb0b0(u32 *param_1);
-extern void func_002bb290(u32 *param_1);
-extern void func_002bb770(void);
-extern u16 * btlEffectAllocEntry(int param_1);
-extern u32 btlEffectFreeEntry(int param_1,u16 *param_2);
-extern void btlUnitResourceClearFlag(int param_1);
-extern u32 func_002bbfa0(int param_1);
-extern void func_002bc2f0(void);
-extern void func_002bc420(void);
-extern u32 func_002bc480(void);
-extern void func_002bc6d0(void);
-extern u32 btlFormationDispatchArgs(u32 *param_1);
-extern u32 func_002bdcd0(u16 *param_1);
-extern void func_002bddd0(void);
-static u32 func_002bdfb0(int param_1);
-extern u16 func_002becc0(void);
-extern void func_002bed10(void);
-extern void func_002bf9b0(void);
-extern BtlPacket* func_002bfae0(void);
-extern u32 func_002bfb90(int *param_1);
-extern void func_002bfc50(void);
-extern void func_002bfc90(void);
-extern void func_002bfcb0(int param_1,void *param_2,u32 param_3,u32 param_4,int param_5);
-extern void func_002bfcb0_u64call(u64 param_1,u64 param_2,u32 param_3,u32 param_4,long param_5);
-extern u8 func_002bff60(u64 param_1,long param_2,u32 param_3,long param_4);
-extern void func_002c0a50(u32 param_1,u16 param_2);
 typedef u32 (*FormationPredicate)(int unit,u32 selector);
-extern bool btlCond_MYHP(int param_1,int param_2);
-extern bool btlCond_MYUSESKIL(int param_1,int param_2);
-extern bool btlCond_MYID(int param_1,int param_2);
-extern bool btlCond_FRLV_O(int param_1,u32 param_2);
-extern bool btlCond_ENLV_O(int param_1,u32 param_2);
-extern bool btlCond_ENCNT(int param_1,u32 param_2);
-extern bool func_002c1e10(int param_1,short param_2);
-extern bool func_002c1e50(int param_1,short param_2);
-extern bool func_002c1e90(int param_1,short param_2);
-extern bool func_002c1ed0(int param_1,short param_2);
-extern bool btlCond_MYUSEATTR(int param_1,int param_2);
-extern bool btlCond_ENALLHP(int param_1,int param_2);
-extern bool func_002c2ed0(int param_1,u16 param_2,int param_3);
-extern bool func_002c3400(int param_1);
-extern s32 func_002c5fc0(u32 param_1,u32 param_2,short param_3,int param_4);
-extern u32 func_002c6f50(u32 param_1,int param_2,u32 param_3,u32 param_4);
-extern u32 btlAICommandTryReleaseProc(int param_1);
-extern u32 func_002c7540(void);
-extern u32 func_002c75d0(void);
-extern u32 func_002c9ce0(void);
-extern u32 func_002cc330(void);
-extern u32 func_002cd4e0(void);
-extern u32 func_002cd7f0(void);
-extern u32 func_002cd8c0(void);
-extern u32 func_002cd940(void);
-extern u32 func_002cda10(void);
-extern u32 func_002cded0(void);
-extern u32 func_002ce010(void);
-extern u32 func_002ce090(void);
-extern u32 func_002ce440(void);
-extern u32 func_002ce4e0(void);
-extern u32 func_002ce5c0(void);
-extern u32 func_002ceb20(void);
-extern u32 func_002cec30(void);
-extern u32 func_002ced60(void);
-extern u32 func_002cef10(void);
-extern u32 func_002cf070(void);
-extern u32 func_002cf1d0(void);
-extern u32 func_002cf340(void);
-extern u32 func_002cf450(void);
-extern u32 func_002cf580(void);
-extern u32 func_002cf6b0(void);
-extern u32 func_002cf9f0(void);
-extern u32 func_002cfa40(void);
-extern u32 func_002cfb20(void);
-extern u32 func_002cfc50(void);
-extern u32 func_002cfd80(void);
-extern u32 func_002cfeb0(void);
-extern u32 func_002cffc0(void);
-extern u32 func_002d0150(void);
-extern u32 func_002d0270(void);
-extern u32 func_002d05c0(void);
-extern u32 func_002d06e0(void);
-extern u32 func_002d0720(void);
-extern u32 func_002d0760(void);
-extern u32 func_002d0860(void);
-extern u32 func_002d0970(void);
-extern u32 func_002d09d0(void);
 typedef struct FormationLoadWork {
   BtlFormationState* state;
   u32 request;

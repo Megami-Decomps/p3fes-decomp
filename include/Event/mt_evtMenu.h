@@ -233,5 +233,8 @@ void FUN_0037cf50(const EvtBezierPath* path, const RwV3d* target, const RwV3d* o
 extern const char* const gEvtCEventModeNames[];
 extern const char* gEvtFieldobjModeNames[];
 extern const char* gEvtFieldeffModeNames[];
+extern EvtBezierPath gEvtMenuPath; // the path the event menu edits
+
+u32 FUN_0036f500(s32 kind);
 
 #endif

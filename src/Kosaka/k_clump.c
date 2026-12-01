@@ -15,6 +15,7 @@
 #include "rw/rpworldTypes.h"
 #include "temporary.h"
 #include "Kosaka/Field/k_fldrc.h"
+#include "Kosaka/Field/k_shadow.h"
 
 typedef void* (*KClumpCallback)(void* object, void* data);
 
@@ -63,22 +64,14 @@ extern void func_0048a3f0(void* object, u32 mode);
 extern void FUN_0048a2a0(void* object, void* data);
 extern void func_00466640(void* data);
 extern RwSphere* func_004912b0(void* object);
-extern void* FUN_0034fd70(void* data, u16 value);
-extern u32 FUN_001c7130(f32 value, u32 state);
-extern void FUN_001099d0(u32 value, ...);
-extern void FUN_00108fd0(u32 value, ...);
-extern u32 FUN_0017e480(u32 a, u32 b, u32 c, u32 d);
 extern u32 sKClumpList0DrawEnabled;
 extern u32 sKClumpList1DrawEnabled;
-extern u32 gFldShadowCharRenderGuard;
 extern u32 sKClumpList3DrawEnabled;
 extern u32 sKClumpList4DrawEnabled;
 extern u32 sKClumpList5DrawEnabled;
 extern u32 sKClumpList6DrawEnabled;
 extern u32 sKClumpList7DrawEnabled;
 extern u32 sKClumpList8DrawEnabled;
-extern u32 gFldShadowRenderActive;
-extern KClumpNodeList gUnk_008668f0;
 extern u32 sKClumpDebugSphereEnabled;
 
 extern void* K_Clump_AtomicMatUsrDataCb(void* geometry, const char** name);
@@ -90,9 +83,6 @@ extern void* func_001a74e0(void* object, u32* state);
 /* Free-list set: nine independent singly linked lists of material nodes. */
 extern void func_001a7710(KClumpFreeState* state);
 extern void func_001a7910(void* object, f32* scale);
-extern s32 func_001a91b0(KwlnTask* task, void* data);
-extern s32 func_001a8db0(KwlnTask* task);
-extern s32 func_001a91b0(KwlnTask* task, void* data);
 
 // FUN_001a6400
 s32 K_Clump_MatUsrDataGetInt(const RpMaterial* material, const char* name)
@@ -468,7 +458,7 @@ void* K_Clump_UpdateObjectCb(void* object, void* data)
 // FUN_001a7170
 void func_001a7170(void* object, void* data)
 {
-    func_004916d0(object, (KClumpCallback)K_Clump_UpdateObjectCb, data);
+    func_004916d0(object, K_Clump_UpdateObjectCb, data);
 }
 
 // FUN_001a71a0
@@ -835,7 +825,7 @@ void func_001a7b50(void* stateData, u32 mode)
         if (resources != NULL)
         {
             func_001a7910(item->object, item->colorScale);
-            FUN_004932c0(resources, (KClumpCallback)kclump_alpha_callback, &found);
+            FUN_004932c0(resources, kclump_alpha_callback, &found);
             if (item->colorScale[3] >= 1.0f && found == 1)
             {
                 sphere = func_004912b0(item->object);
@@ -946,7 +936,7 @@ void func_001a7fc0(void* stateData, u32 mode)
         resources = (RpAtomic*)((RpAtomic*)item->object)->geometry;
         if (resources != NULL)
         {
-            FUN_004932c0(resources, (KClumpCallback)kclump_alpha_callback, &found);
+            FUN_004932c0(resources, kclump_alpha_callback, &found);
             if (found == 0)
             {
                 sphere = func_004912b0(item->object);
@@ -1065,7 +1055,7 @@ void func_001a8140(void* stateData, u32 mode)
         resources = (RpAtomic*)((RpAtomic*)item->object)->geometry;
         if (resources != NULL)
         {
-            FUN_004932c0(resources, (KClumpCallback)kclump_alpha_callback, &found);
+            FUN_004932c0(resources, kclump_alpha_callback, &found);
             if (found == 0)
             {
                 sphere = func_004912b0(item->object);
@@ -1205,9 +1195,9 @@ void func_001a88e0(void* object)
 }
 
 // FUN_001a8910
-void func_001a8910(u32* count)
+void func_001a8910(KClumpNodeList* list)
 {
-    *count = 0;
+    list->count = 0;
 }
 
 

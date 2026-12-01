@@ -1406,44 +1406,11 @@ KwlnTask *h_campSystemCreateMenuDrawTask(KwlnTask *parent, u32 priority)
 extern s32 FUN_0012df50(u32 mask);
 /* Typed ABI aliases keep the scale in f12 instead of treating it as a ninth integer argument. */
 
-static inline f32 campDrawX(const CampMenuDrawItem* item)
-{
-    return item->x;
-}
 
-static inline f32 campDrawY(const CampMenuDrawItem* item)
-{
-    return item->y;
-}
 
-static inline u32 campDrawAlpha(const CampMenuDrawItem* item)
-{
-    return (0xffU - item->alpha) | 0xffffff00U;
-}
-static inline void campSprite(const CampMenuDrawItem* item, f32 x, f32 y)
-{
-    func_001159f0(0, NULL, 0, x, y, (u8)item->alpha, item->scale);
-}
 
-static inline void campText(const CampMenuDrawItem* item, f32 x, f32 y,
-                            const char* text, s32 font, s32 width)
-{
-    frFontDrawTextEffect( (s32)x, (s32)y,item->scale, campDrawAlpha(item), font, 1,
-                 text, 0x10, width);
-}
 
-static inline void campDrawPanel(const CampMenuDrawItem* item)
-{
-    campSprite(item, campDrawX(item), campDrawY(item));
-}
 
-static inline void campDrawRows(const CampMenuDrawItem* item, s32 count, f32 spacing)
-{
-    s32 i;
-    for (i = 0; i < count; i++) {
-        campSprite(item, campDrawX(item), campDrawY(item) + (f32)i * spacing);
-    }
-}
 
 /* The first callback is a small jump-table dispatcher in retail.  Keeping the
  * cases explicit makes the mode contract visible while preserving the same
@@ -2812,30 +2779,10 @@ void func_001599f0(CampMenuDrawItem* item, MaestroBlobNode** resources, s32 mode
 #undef FUN_0013cc90
 #undef h_campUpdateSystemMenuTask
 #define CAMP_MENU_ENTRY_COUNT 100
-static inline CampSystemMenuWork *camp_menu_work(KwlnTask *task)
-{
-    return (CampSystemMenuWork *)task->workData;
-}
 
 /* Item-list work used by FUN_0015C520/FUN_0015C840/FUN_0015CE50. */
 static inline uintptr_t camp_list_base_address(u32 base)
 {
-}
-static inline u32 camp_list_load_u32(uintptr_t base, size_t offset)
-{
-    return *(const u32 *)(base + offset);
-}
-static inline s32 camp_list_load_s32(uintptr_t base, size_t offset)
-{
-    return *(const s32 *)(base + offset);
-}
-static inline u16 camp_list_load_u16(uintptr_t base, size_t offset)
-{
-    return *(const u16 *)(base + offset);
-}
-static inline void camp_list_store_u32(uintptr_t base, size_t offset, u32 value)
-{
-    *(u32 *)(base + offset) = value;
 }
 #define CAMP_LIST_CONST_PTR(address) ((const char *)(uintptr_t)(address))
 
@@ -2915,14 +2862,10 @@ extern s32 FUN_0017b500(s16 pcId, u16 skillId);
 extern s32 FUN_0017b5b0(s16 pcId, u16 skillId);
 
 /* Retail globals shared by these translated slices. */
-extern KwlnTask *iGpffffb270_sys;
 
 /* Explicit unresolved retail API declarations. */
 /* FUN_00115AD0's value-glyph entry point uses the integer style and alpha
  * arguments after the first three integer parameters. */
-extern void campCE50DrawValue(f32 scale, s32 x, s32 y, u32 color,
-                              u32 font, u32 alignment, u32 style,
-                              u32 value);
 
 void *h_campSystemUpdateConfigMenuDrawTask(KwlnTask *task);
 void FUN_0015D8E0(CampSystemPosition position, f32 drawContext, u32 alpha);
@@ -3267,8 +3210,8 @@ KwlnTask *h_campSystemCreateConfigMenuDrawTask(KwlnTask *parent)
         return 0;
     }
     task = kwlnTaskCreate(parent, "H_ConfigMenuDraw", 0x18be,
-                        (KwlnTaskUpdateFunc)h_campSystemUpdateConfigMenuDrawTask,
-                        (KwlnTaskDestroyFunc)h_campSystemDestroyMenuDrawTask,
+                        h_campSystemUpdateConfigMenuDrawTask,
+                        h_campSystemDestroyMenuDrawTask,
                         work);
     if (task == NULL) {
         return 0;
@@ -4736,45 +4679,9 @@ typedef struct CampHelpPaths
 /* Retail accesses these flag words by absolute address. */
 
 /* Data bridge globals initialized by FUN_0016C010/FUN_0016C2F0. */
-typedef struct CampDataBridgeRoot CampDataBridgeRoot;
-extern CampDataBridgeRoot* gCampDataBridge;
-#define gCampDataBridge gCampDataBridge
 
 /* Unresolved retail helpers. Old-style declarations preserve the mixed-width
  * call ABI recovered from the stripped executable. */
-extern u32 FUN_00111d50();
-extern u32 FUN_00111dd0();
-extern u32 FUN_00111ee0();
-extern u32 FUN_00111f20();
-extern void campDataDrawPersonaSprite(f32 alpha, f32 slidePosition, f32 depth,
-                                      s32 mode, u32 color, u32 width,
-                                      u32 height, void* resource);
-extern void campDataDrawSpriteAltFade(f32 x, f32 y, f32 depth,
-                                      void* atlas, s32 tile, s32 alpha,
-                                      s32 red, s32 green, s32 blue, s32 flags);
-extern u32 FUN_00115de0();
-extern void campDataDrawEquipment(f32 depth, CampFloatPair position,
-                                  void* work, s32 alpha);
-extern void campDataDrawEquipmentAlt(f32 depth, CampFloatPair position,
-                                     void* work, s32 alpha);
-extern u32 FUN_0016f9f0();
-extern u32 FUN_0016fae0();
-extern u32 FUN_0016fbd0();
-extern u32 FUN_0016fcc0();
-extern u32 FUN_0016ff90();
-extern u32 FUN_00170080();
-extern u32 FUN_00170170();
-extern u32 FUN_00170260();
-extern u32 FUN_00170350();
-extern u32 FUN_00170440();
-extern u32 FUN_00170530();
-extern s32 campDataDrawTextRaw(f32 scale, s32 x, s32 y, s32 color,
-                               s32 font, s32 alignment, const char* text,
-                               s32 maxWidth, s32 shadow);
-extern void campDataDrawDigits(f32 depth, s32 x, s32 y, s32 color,
-                               s32 style, s32 font, s32 alignment, u32 value);
-extern s32 campDataDrawText(f32 scale, s32 x, s32 y, u8 color, s16 font,
-                            const char* text, s32 maxWidth);
 
 extern void* h_campSystemUpdateFrStatusRootTask(KwlnTask* task);
 extern void* h_campFrStatusUpdatePartyStatusRootTask(KwlnTask* task);
@@ -4866,33 +4773,6 @@ typedef struct CampTargetMenuWork
     KwlnTask* resultTask;      /* +0x20: battle result item task (brItemCreateStockOverBgTask) */
 } CampTargetMenuWork;
 
-typedef struct CampDataBridgeRecord
-{
-    s16 axis0;                 /* +0x00 */
-    s16 axis1;                 /* +0x02 */
-    s16 axis2;                 /* +0x04 */
-    s16 axis3;                 /* +0x06 */
-    f32 value;                 /* +0x08 */
-    u32 reserved0c;            /* +0x0c */
-    u16 reserved10;            /* +0x10 */
-    s16 helpIndex;             /* +0x12 */
-    u32 color0;                /* +0x14 */
-    u32 color1;                /* +0x18 */
-    u32 reserved1c;            /* +0x1c */
-} CampDataBridgeRecord;
-
-typedef struct CampDataBridgeGroup
-{
-    s32 recordCount;           /* +0x00 */
-    s32 auxiliaryCount;        /* +0x04 */
-    CampDataBridgeRecord* records; /* +0x08 */
-    u8* auxiliaryData;         /* +0x0c */
-} CampDataBridgeGroup;
-
-typedef struct CampDataBridgeRoot
-{
-    CampDataBridgeGroup groups[2];
-} CampDataBridgeRoot;
 
 #undef h_campFrStatusCreatePersonaDrawTask
 
@@ -5000,7 +4880,6 @@ extern KwlnTask* h_campFrStatusCreatePersonaDrawTask(KwlnTask* parent, u32 prior
 extern u32 FUN_001685d0(KwlnTask* task);
 extern void FUN_001685e0(KwlnTask* task, s32 command);
 extern void* func_0018b6d0(s32 count);
-extern s32 FUN_0018b700(void* record);
 
 extern KwlnTask* h_campFrStatusCreatePartyStatusDrawTask(KwlnTask* parent, u32 priority, s16 pcId,
                               u32 mode, u32 displayMode);

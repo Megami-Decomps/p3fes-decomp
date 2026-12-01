@@ -39,18 +39,6 @@ typedef struct BtlUnitPacket002843e0
 } BtlUnitPacket002843e0;
 extern const u8 DAT_00693290[3][26];
 extern const u8 DAT_006932e0[];
-typedef struct BtlPlayerActorRecord // 0x128 bytes
-{
-    BtlActorGeometry geometry; // 0x00
-    BtlActorGeometry geometry9; // 0x0a. Sphere for animation 9
-    u16 scale;                // 0x14
-    u16 unk_16;
-    BtlUnitAnimPair anim[3];  // 0x18
-    BtlUnitAnimInfo table[26]; // 0x24
-} BtlPlayerActorRecord;
-
-
-extern const BtlPlayerActorRecord* gBtlPlayerActorRecords;
 /* Three s16 entries for ids 4..6: btlUnitAnimCategory returns -1 for every other id and func_00283c70 returns before the table read in that case,
  * so 0x9830 is the first element that can be read. Small data, which is why retail reaches it with `addiu $v0,$gp,-0x67d8`. */
 extern s16 gp0xffff9830[3];
@@ -67,7 +55,6 @@ typedef struct BtlUnitPacketResource
 } BtlUnitPacketResource;
 extern void func_002d3fe0(BtlUnit* unit);
 extern void mdl00319070(Model* mdl);
-extern void* func_003b54c0(void* value);
 extern void func_00358460(const RwRGBA* color, u32 mode);
 extern void func_00317a20(Model* mdl);
 typedef struct BtlUnitSortEntry
@@ -76,37 +63,12 @@ typedef struct BtlUnitSortEntry
     Model* mdl;
 } BtlUnitSortEntry;
 
-static void btlUnitUnlinkAndFree(BtlUnit* unit)
-{
-    BtlUnitList* list;
-
-    list = &gBtl->unitLists[unit->genus];
-    if (unit->prev != NULL)
-    {
-        unit->prev->next = unit->next;
-    }
-    else
-    {
-        list->head = unit->next;
-    }
-    if (unit->next != NULL)
-    {
-        unit->next->prev = unit->prev;
-    }
-    else
-    {
-        list->tail = unit->prev;
-    }
-    RwFree(unit);
-}
 
 
 
 /* Recovered battle-misc support prelude */
 typedef int (*code)(...);
 void btlAction00299e30(BtlAction* action);
-extern f32 gSflPanelGlowPulse;
-extern f32 gBtlUnitArcScaleLimit;
 
 static u32 sNextId = 1; // 007cc51c
 
@@ -114,19 +76,16 @@ static f32 gUnk_007cad7c = 0.3f; // 007cad7c. No idea where to put this
 static f32 sBtlUnitLookAtBlend = 0.3f;    // 007cb080: the same 0.3 as above, pooled again by the look-at code
 static f32 sBtlUnitNullifyScale = 0.825f;   // 007cae10
 
-extern f32 gBtlUnitArcScaleLimit; // 007caea4. 0.99f: the arc packet counts as finished at this scale
 /* The float epsilon is stored in EE small data. */
 static f32 sBtlPathTurnEpsilon = 0.05f;
 static const RwV3d sPathUp = {0.0f, 1.0f, 0.0f};
 static const RwV3d sPathForward = {0.0f, 0.0f, 1.0f};
 
-extern void func_002ff890(DatUnit* unit, u32 param_2, u16 id);
 
 BtlPacket* btlUnitCreateResNullifiedAnimPacket(BtlUnit* unit, f32 value);
 BtlPacket* btlUnit00284900(BtlUnit* unit, s32 value);
 BtlPacket* btlUnitCreateEnmDodgeAnimPacket(BtlUnit* unit, s32 unused);
 void FUN_003b7090(u16 resTypeId);
-void btlUnitResourceClearFlag(void* param);
 
 typedef struct BtlUnitPacketBackstep
 {
@@ -144,7 +103,6 @@ s16 func_002838d0(BtlUnit* unit, u16 id, f32 scale);
 s16 func_00283510(BtlUnit* unit, u16 id);
 f32 func_0052ea18(f32 x, f32 z);
 f32 effMiscRandFloat(s32 param_1);
-void btlUnitGetHudAnchor(BtlUnit* unit, RwV3d* outPosition);
 s16 func_002838d0(BtlUnit* unit, u16 id, f32 scale);
 f32 func_002fc5d0(const BtlUnit* actor, const BtlUnit* target, u16 mode);
 u32 func_00281f20(void* work);
@@ -295,7 +253,6 @@ void btlUnit002862a0(void* work);
 u32 btlUnit002862c0(void* work);
 void btlUnit00286300(void* work);
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
-BtlPacket* btlUnit00284f50(BtlUnit* unit, u16 value, f32 speed, u16 mode);
 
 // FUN_0027f650
 void btlUnitSetPos(BtlUnit* unit, const RwV3d* pos)
@@ -2548,7 +2505,7 @@ void btlUnitDestroyActiveAnimPacket(void* work)
 }
 
 // FUN_002843e0
-BtlPacket* btlUnit002843e0(BtlUnit* unit, s16 frame)
+BtlPacket* btlUnit002843e0(BtlUnit* unit, u16 frame)
 {
     BtlPacket* packet;
     BtlUnitPacket002843e0* work;
@@ -5014,7 +4971,7 @@ void btlUnitInitFromCharId(BtlUnit* unit, u32 id)
     {
     case UNIT_GENUS_PC:
         unit->datUnit->id = id;
-        func_002ff890(unit->datUnit, 0, id);
+        datUnitInit(unit->datUnit, 0, id);
         if (unit->charId == 1)
         {
             const BtlPlayerActorRecord* record;

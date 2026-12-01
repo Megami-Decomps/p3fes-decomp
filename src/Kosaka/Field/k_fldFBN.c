@@ -20,8 +20,8 @@
 #include "Utils.h"
 #include "Kosaka/Field/k_fieldRuntime.h"
 #include "Kosaka/k_data.h"
+#include "libc.h"
 
-extern void sprintf(char* destination, const char* format, ...);
 extern f32 KDraw_MatrixYawDeg(const RwMatrix* matrix);
 extern void func_001a0dc0(u16 resourceId, s32 value);
 extern void func_0019c320(KwlnTask* renderTexTask, f32 radius);

@@ -37,26 +37,12 @@ extern u8 sLine0Fmt[1];
 #define OP_F82FC (*(volatile /* Removing this file's qualifier batch loses 2 MATCH(es) and worsens 0 other function(s) - measured W170. */ float*)(uintptr_t)0x007cafec)
 #define OP_F839C (*(volatile /* Removing this file's qualifier batch loses 2 MATCH(es) and worsens 0 other function(s) - measured W170. */ float*)(uintptr_t)0x007cb08c)
 
-extern void memcpy(void* dst, const void* src, u32 size);
 extern s32 func_00524388(const char* text);
 extern void strncpy(char* dst, const char* src, s32 size);
 extern void printf(const void* text, ...);
 #include "h_cdvd.h"
 #include "frFont.h"
-extern void func_003af770(s32 slot, void* data);
-extern void* func_0010bce0(void* task, u32 id);
-extern void FUN_003c9850(s32 a, s32 b, s32 c, s32 d);
-extern void fclMisc003c9b00(u32 resource, const void* data, s32 mode);
-extern void fclMesWindowSetUserData(u32 resource, s32 value);
-extern void FUN_003c9d00(u32 resource, s32 value);
-extern void FUN_003c9e00(u32 resource, s32 value);
-extern s32 fclMisc003c9ab0(u32 resource);
-extern void memset(void* dst, s32 value, u32 size);
 
-void func_0027b6c0(void);
-void func_0027b5b0(u32* work);
-void func_0027b6c0(void);
-void func_0027bae0(const OpTailPosition* value);
 
 
 

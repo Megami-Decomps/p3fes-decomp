@@ -15,7 +15,6 @@ extern s32 scePadSetActAlign(s32 port, s32 slot, u8* align);
 extern s32 scePadGetReqState(s32 port, s32 slot);
 extern s32 scePadRead(s32 port, s32 slot, u8* data);
 extern s32 scePadSetActDirect(s32 port, s32 slot, u8* data);
-extern void* func_00520728(size_t size);
 extern void func_00520748(void* memory);
 extern s32 printf(const char* format, ...);
 extern const char D_005CEAE0_sda[] __attribute__((section(".sdata")));
@@ -35,12 +34,6 @@ static s16 sRumbleOffFrames;
 static s16 sRumbleOnFrames;
 static s16 sRumbleCadence;
 static s16 sRumbleDuration;
-
-static u32 sRwAllocationCount;
-static u32 sRwCallocCount;
-static u32 sRwReallocCount;
-static u32 sRwAllocationHint;
-static RwMemoryFunctions sRwMemoryFunctions;
 
 /* Removing this loses FUN_00103000 (MATCH nd0 -> MISMATCH nd48) - measured W161. */
 #pragma opt_loop_invariants on

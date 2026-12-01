@@ -3,6 +3,7 @@
 #include "Scene/mt_scene.h"
 #include "Kosaka/Field/k_sceneDraw.h"
 #include "Main/OpEd/op_fade_mid.h"
+#include "libc.h"
 
 
 
@@ -26,7 +27,7 @@ extern const NmNodeDesc sFclCombineRootNodeDesc;
 extern u8 PTR_FUN_006a46e0[]; // buffer at 0x6a46e0, addressed absolutely
 extern const NmNodeDesc sFclCombineSpreadNodeDesc;
 extern const NmNodeDesc sFclCombineHelpNodeDesc;
-static char sFclCombineAssertFormat[8] = "[%s:%d]"; /* 007cd758. The unit keeps its own copy of the text (the bank manager has 007cd728) */
+static char sFclCombineAssertFormat[8] = "[%s:%d]"; // 007cd758. The unit keeps its own copy of the text (the bank manager has 007cd728)
 extern f32 cosf(f32);
 extern f32 sinf(f32);
 
@@ -43,9 +44,9 @@ typedef struct FclLevelUpSceneArgs {
     KwlnTask *personaPanel;
 } FclLevelUpSceneArgs;
 
-static char sFclFusionExpFormat[4] = "%d"; /* 007CD76C */
-static char sFclFusionNameFormat[4] = "%s"; /* 007CD750 */
-static FclMiscRGBA sFclLevelUpShade = {255, 255, 255, 0}; /* 007CD768 */
+static char sFclFusionExpFormat[4] = "%d"; // 007CD76C
+static char sFclFusionNameFormat[4] = "%s"; // 007CD750
+static FclMiscRGBA sFclLevelUpShade = {255, 255, 255, 0}; // 007CD768
 extern int printf(const char* fmt, ...);
 extern void H_Dbprt_FmtLog(const char* fmt, ...);
 u32 FUN_004173e0(KwlnTask *task);
@@ -83,10 +84,6 @@ u32 FUN_003c6c50(NmContext* ctx);
 void FUN_003def80(s32 param_1);
 NmNode* FUN_003c4e60(NmContext* ctx, NmList* list);
 u32 FUN_003c4de0(NmContext* ctx, NmList* list, NmNode* cursor);
-void FUN_003def10();
-s32 FUN_003def40();
-s32 FUN_003dee80();
-void FUN_00521408(void *destination,s32 value,u32 size);
 
 
 
@@ -1254,7 +1251,7 @@ void fclCombine003d4cd0(FclCombineBigWork* work, FclCombineSummary* out)
     u16* slot;
 
     K_ASSERT(out != 0, 0x82f);
-    FUN_00521408(out, 0, 0x18);
+    memset(out, 0, 0x18);
     if ((work->flags & 2) != 0) {
         out->flags |= 1;
     }

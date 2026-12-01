@@ -5,6 +5,8 @@
 #include "Scene/mt_sceneFunc.h"
 #include "g_flags.h"
 #include "comuSasoi.h"
+#include "Main/datSocialLink.h"
+#include "Main/g_data.h"
 typedef int (*code)(...);
 typedef u32 undefined3;
 typedef u32 int3;
@@ -22,10 +24,8 @@ extern u8 *PTR_DAT_006a38e0[]; // per-entry command table (retail uses lui)
 #endif
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
-u32 func_003c3e80(ComuSasoiCandidate *event);
 /* This unit does not include Main/g_data.h: retail reads func_0016e850's result (days since the link was met) without re-extending it, so it is
  * declared s32 here instead of g_data.h's s16, and the other results below are read as full words with no mask after the call. */
-extern void datSetActiveSocialLink(s16 socialLink);
 extern s16 datGetActiveSocialLink(void);
 extern s16 datGetDaysSinceApr5(void);
 extern u16 datGetPhysicalCondition(s16 pcId);
@@ -38,7 +38,6 @@ extern u32 FUN_0038d6f0(s32 index);
 extern s32 FUN_003be1a0(ComuSasoiCandidate* record);
 extern void FUN_001727e0(void);
 extern void FUN_001725a0(s32 socialLink);
-extern void func_00171b50(s32 socialLink);
 extern void FUN_00171c40(s32 socialLink, s32 enabled);
 extern void FUN_00172200(s32 socialLink, s32 enabled);
 extern void FUN_00172ab0(s16 personaId);
@@ -46,10 +45,7 @@ extern void FUN_00172ae0(void);
 extern u8 FUN_00172860(void);
 extern void FUN_003bdbd0(s32 socialLink);
 extern const s8 gComuNeglectDays[];
-u8 * FUN_003c3f40(u32 slot);
 extern u32 func_0016dce0(s16 socialLink);
-u8 * FUN_003c3f80(int param_1);
-u8 * FUN_003c3fe0(int param_1);
 
 /* Region call-cast macros */
 

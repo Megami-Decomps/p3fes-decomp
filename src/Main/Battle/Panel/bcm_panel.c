@@ -12,42 +12,15 @@
 #include "frFont.h"
 #include "libm.h"
 #include "Battle/btlTarget.h"
+#include "libc.h"
 
 static BcmPanel* sBcmPanel;
 
 
 
 
-extern void func_0021ab80(u16 value);
-extern void func_0020b250(void* value);
-extern void pscPanelSetColor(void* value, const void* color);
-extern void func_0020ac90(void* value);
-extern void func_0024dc90(void* value);
-extern void func_0024daf0(void* state);
-extern u32 func_00250b90(void* state);
-extern void func_00251030(void* state);
-extern void printf(u32 id, ...);
-extern f32 FUN_0052e878(f32 value);
-extern f32 FUN_0052e6d8(f32 value);
-extern f32 pscModelPanelScale(void* object, f32 value);
-extern void func_0020c400(void* object, const f32* position, f32 scale, void* output);
-extern void func_00257d00(void* out, u32 index, void* source, s32 count);
-extern void func_00257d90(void* out, void* source);
-extern void func_00256f20(void* node, void* values, s32* count);
-extern void func_00256fa0(void* node, void* values, s32* count);
-extern void func_002564c0(void* node);
-extern void func_0034fe30(void* resource, u32 a, u32 b, u32 c);
-extern void FUN_0034fd70(void* resource, u32 layer);
-extern u8 sSflCardSourceFile;
 
-extern void func_004cde90(void* resource);
-extern f32 func_0052ea18(f32 x, f32 y);
 extern f32 sqrtf(f32 value);
-extern void* func_004cdf30(RwRaster* raster, u32 palette);
-extern void* func_004ce200(RwRaster* raster, void* mipData, u32 level);
-extern void func_004cde40(RwRaster* raster);
-extern void func_004cde00(RwRaster* raster);
-extern void* memcpy(void* destination, const void* source, u32 size);
 
 
 // Header of the sprite file the panel textures are built from
@@ -61,172 +34,6 @@ extern void* memcpy(void* destination, const void* source, u32 size);
 
 /* W357 measured bpTex0021c9f0: optimization_level 3 nd121/556B -> nd0/556B. */
 
-static inline s32 bpPanelFrameWidth(void* frame)
-{
-    return ((BpTexFrameData*)frame)->width;
-}
-static inline s32 bpPanelFrameHeight(void* frame)
-{
-    return ((BpTexFrameData*)frame)->height;
-}
-static inline int bpPanelInTransition(u32 value)
-{
-    return value >= 1 && value <= 4;
-}
-static inline u8 bpPanelColor(f32 value)
-{
-    return (u8)value;
-}
-static inline void bpPanelSetRect(void* destination, f32 x, f32 y, void* frame)
-{
-    f32 rect[4];
-
-    rect[0] = x;
-    rect[1] = y;
-    rect[2] = (f32)bpPanelFrameWidth(frame);
-    rect[3] = (f32)bpPanelFrameHeight(frame);
-    func_0021d8e0(destination, rect);
-}
-static inline void bpPanelSetRectBuffered(void* destination, f32* rect,
-                                          f32 x, f32 y, void* frame)
-{
-    rect[0] = x;
-    rect[1] = y;
-    rect[2] = (f32)bpPanelFrameWidth(frame);
-    rect[3] = (f32)bpPanelFrameHeight(frame);
-    func_0021d8e0(destination, rect);
-}
-static inline void bpPanelSetColorUnsigned(void* destination, u8* color,
-                                           u8 red, u8 green, u8 blue, f32 alpha)
-{
-
-    color[0] = red;
-    color[1] = green;
-    color[2] = blue;
-    color[3] = (u8)alpha;
-    func_0021d950(destination, color);
-}
-static inline void bpPanelGetCommandPosition(u32 mode, u32 sub, f32 timer, f32* x, f32* y)
-{
-    if (mode == 3)
-    {
-        if (sub == 0)
-        {
-            *x = 82.0f - 68.0f * timer / 3.0f;
-            *y = 369.0f - 23.0f * timer / 3.0f;
-        }
-        else if (bpPanelInTransition(sub))
-        {
-            *x = 14.0f + 68.0f * timer / 3.0f;
-            *y = 346.0f + 23.0f * timer / 3.0f;
-        }
-        else
-        {
-            *x = 14.0f;
-            *y = 346.0f;
-        }
-    }
-    else if (sub == 0)
-    {
-        *x = 14.0f;
-        *y = 346.0f;
-    }
-    else
-    {
-        *x = 82.0f;
-        *y = 369.0f;
-    }
-}
-static inline void bpPanelSetRotatedQuad(void* destination,
-                                  f32 centerX,
-                                  f32 centerY,
-                                  f32 left,
-                                  f32 top,
-                                  void* frame,
-                                  f32 angle)
-{
-    f32 vertices[8];
-    f32 width;
-    f32 height;
-    f32 sine;
-    f32 cosine;
-    f32 sourceX[4];
-    f32 sourceY[4];
-    s32 i;
-
-    width = (f32)bpPanelFrameWidth(frame);
-    height = (f32)bpPanelFrameHeight(frame);
-    sourceX[0] = left;
-    sourceY[0] = top;
-    sourceX[1] = left + width;
-    sourceY[1] = top;
-    sourceX[2] = left + width;
-    sourceY[2] = top + height;
-    sourceX[3] = left;
-    sourceY[3] = top + height;
-    for (i = 0; i < 4; i += 2)
-    {
-        sine = FUN_0052e878(angle);
-        cosine = FUN_0052e6d8(angle);
-        vertices[i * 2] = centerX + (sourceX[i] - centerX) * cosine -
-                          (sourceY[i] - centerY) * sine;
-        vertices[i * 2 + 1] = centerY + (sourceX[i] - centerX) * sine +
-                              (sourceY[i] - centerY) * cosine;
-        sine = FUN_0052e878(angle);
-        cosine = FUN_0052e6d8(angle);
-        vertices[(i + 1) * 2] = centerX + (sourceX[i + 1] - centerX) * cosine -
-                                (sourceY[i + 1] - centerY) * sine;
-        vertices[(i + 1) * 2 + 1] =
-            centerY + (sourceX[i + 1] - centerX) * sine +
-            (sourceY[i + 1] - centerY) * cosine;
-    }
-    func_0021d890(destination, vertices);
-}
-static inline void bpPanelSetRotatedQuadBuffered(void* destination,
-                                                  f32* vertices,
-                                                  f32* sourceX,
-                                                  f32* sourceY,
-                                                  f32 centerX,
-                                                  f32 centerY,
-                                                  f32 left,
-                                                  f32 top,
-                                                  void* frame,
-                                                  f32 angle)
-{
-    f32 width;
-    f32 height;
-    f32 sine;
-    f32 cosine;
-    s32 i;
-
-    width = (f32)bpPanelFrameWidth(frame);
-    height = (f32)bpPanelFrameHeight(frame);
-    sourceX[0] = left;
-    sourceY[0] = top;
-    sourceX[1] = left + width;
-    sourceY[1] = top;
-    sourceX[2] = left + width;
-    sourceY[2] = top + height;
-    sourceX[3] = left;
-    sourceY[3] = top + height;
-    for (i = 0; i < 4; i += 2)
-    {
-        sine = FUN_0052e878(angle);
-        cosine = FUN_0052e6d8(angle);
-        vertices[i * 2] = centerX + (sourceX[i] - centerX) * cosine -
-                          (sourceY[i] - centerY) * sine;
-        vertices[i * 2 + 1] = centerY + (sourceX[i] - centerX) * sine +
-                              (sourceY[i] - centerY) * cosine;
-        sine = FUN_0052e878(angle);
-        cosine = FUN_0052e6d8(angle);
-        vertices[(i + 1) * 2] = centerX + (sourceX[i + 1] - centerX) * cosine -
-                                (sourceY[i + 1] - centerY) * sine;
-        vertices[(i + 1) * 2 + 1] =
-            centerY + (sourceX[i + 1] - centerX) * sine +
-            (sourceY[i + 1] - centerY) * cosine;
-    }
-    func_0021d890(destination, vertices);
-}
 #pragma optimization_level 3
 #pragma push
 /*

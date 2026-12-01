@@ -112,12 +112,6 @@ typedef struct HsndBackendControl
 } HsndBackendControl;
 
 /* Retail D_007E4430: six contiguous 0x134-byte sound records. */
-typedef union HsndChannelModeArg /* tagged: startMode */
-{
-    void* data;
-    s32 parameter;
-} HsndChannelModeArg;
-
 typedef struct HsndChannel
 {
     u32 active;              /* 0x00 */
@@ -130,7 +124,7 @@ typedef struct HsndChannel
     s16 requestType;         /* 0x14 */
     char name[0x102];        /* 0x16 */
     void* modeData;          /* 0x118 */
-    HsndChannelModeArg modeArg; /* 0x11C */
+    s32 modeArg;             /* 0x11C. The stream parameter of a stream request, the archive bank of a CDVD request (handed to ACSSND_StartAfs) */
     void* modeData2;         /* 0x120 */
     u8 pad124[0xC];          /* 0x124 */
     s16 resetId;             /* 0x130 */
@@ -172,7 +166,7 @@ typedef struct HsndStreamTaskWork
 void func_00108740(void);
 void func_00108bc0(void);
 void hsndSlotUpdate(HsndSlotWork* slot);
-s16 H_Snd_GetCurrentBgmId(void);
+int H_Snd_GetCurrentBgmId(void);
 void H_Snd_StopBgm(void);
 void H_Snd_StopBgmFade(s16 fadeDuration);
 u8 hsndQueueSound(s16 id, s16 unused);
@@ -189,7 +183,7 @@ u8 func_00109f60(s16 channelIndex, s16 mappedChannelIndex);
 void H_Snd_FUN_0010a0e0(s16 bank, s16 cue);
 void func_0010a100(s16 channelIndex, s32 unused, s32 fadeFrames);
 u8 func_0010a240(s16 channelIndex, void* streamData, s16 parameter);
-u8 func_0010a2e0(void* streamData, s32 channelIndex, u16 id);
+u8 func_0010a2e0(u32 bank, u32 channelIndex, u32 id);
 u8 func_0010a370(s16 channelIndex, const char* name);
 u8 func_0010a410(s16 channelIndex, const char* name);
 void sdkSndStartStream(s32 bank, s32 stream, s32 variant, s32 pan);

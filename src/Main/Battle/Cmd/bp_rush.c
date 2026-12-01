@@ -7,14 +7,6 @@
 #include "rw/rwcore.h"
 
 typedef int (*code)(...);
-void func_0025c220(void);
-void FUN_0025cd30(void);
-void FUN_0025cdb0(float param_1,float param_2,int param_3);
-void FUN_0025ce30(float param_1,float param_2,int param_3);
-int FUN_0025ceb0(int param_1);
-s32 func_0021c3f0();
-void FUN_0025cf20(void);
-extern int gBtl;
 
 
 

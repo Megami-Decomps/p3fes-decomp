@@ -24,7 +24,6 @@
 extern void SceneDraw_SetCustomLight(u16 resTypeId, u32 customLight);
 extern RwRGBAReal* func_001a0d00(void);
 extern RwRGBAReal* func_001a0d40(void);
-extern const RwV3d gMtSceneZAxis;
 
 typedef int (*code)(...);
 typedef u8 bool;
@@ -38,10 +37,6 @@ extern void vsprintf(u8 *text,const char *format,va_list args);
 extern u32 FUN_00530da0(float);
 // Draws one formatted menu line: screen position, layer depth, colour and text.
 extern void FUN_001050e0(RwV2d position, f32 depth, RwRGBA color, u8 *text);
-typedef struct MtEvtMiscObj {
-  u8 pad_928[0x928];
-  int value_928;
-} MtEvtMiscObj;
 /* One entry of the weighted-pick table at 0x9589e0: the ticket range
  * [start, end] the random draw falls in, and the entry's weight. */
 typedef struct MtEvtWeightEntry {
@@ -58,37 +53,16 @@ extern MtEvtWeightEntry DAT_009589e0[];
 extern EvtChildNode gEvtEaseClipboard; // the child copied by FUN_0038a140
 extern EvtRecordTable gEvtChildTemplateTable[];
 enum { EVT_POOL_MISC = 12 };
-extern const RwV3d gMtSceneYAxis;
-extern const RwV3d gMtSceneXAxis;
 extern void FUN_003bb280(int param_1);
 extern void FUN_00359380(f32 param_1,void *param_2,int param_3);
 extern int func_0031b680(u16 param_1,u16 param_2,u32 *param_3,int *param_4);
 extern u32 MT_Scene_SetResActive(int param_1,int param_2);
 extern EvtMenuData *PTR_DAT_007cca5c; // layout data: ten value slots at 0x320
-extern u8 *PTR_s_SAVE_PROJ_;
 extern u32 iGpffffb920;
 extern u32 gEvtEaseClipboardKind;
 
-bool func_0036f480(void);
 f32 evtCommandParamF32(s32 param);
-int FUN_0037d5d0(u64 param_1,u64 param_2,u64 param_3);
-u16 * FUN_00366540(u64 param_1,int param_2,long param_3,long param_4);
-u32 FUN_0038a4b0(EvtEventWork* work, const EvtChildNode* child, u32* value, u32* kind);
-u32 FUN_00397580(EvtCutinWork* work, s32 subIndex, u16* outValue);
-u32 FUN_0036f500(int param_1);
-u64 FUN_00386430(int param_1,short param_2,u32 param_3);
-void FUN_00361050(int param_1,u32 param_2);
-void FUN_00361070(u64 param_1);
-void FUN_0036f680(long param_1,long param_2,int param_3,int param_4,u32 param_5, u16 param_6,u16 param_7);
-void FUN_0036f900(u64 param_1,int param_2,int param_3,int param_4,int param_5, u64 param_6,u64 param_7,long param_8,code *param_9);
-void FUN_00386110(u32 *param_1,u32 *param_2);
-void FUN_00386210(u32 *param_1,u32 *param_2);
-void FUN_00386390(u32 *param_1,u32 *param_2,u32 *param_3,u32 *param_4);
-void evtMenuClearSlots(void);
-void FUN_00386d50(MtEvtMiscObj *obj);
-void FUN_00386f70(float depth,f32 *origin,f32 *size,u8 *colorValue);
-void FUN_00388a40(float depth, f32 *from, f32 *to, u8 *colorValue);
-void FUN_0038a590(int work,int slot);
+u32 FUN_00397580(EvtEventWork* work, s32 subIndex, u16* outValue);
 void FUN_0038b140(EvtLightBurst *burst);
 int FUN_001a0d00();
   // Residual: this body is the goto structure rewritten as if/else, with the aliases
@@ -98,12 +72,8 @@ int FUN_001a0d00();
 struct EvtMiscWork;
 struct Resrc;
 void FUN_0038cc10(struct EvtMiscWork *work, struct Resrc *resource, struct Resrc *source);
-void sceneLightSlotSet(s32 slotIndex, s32 mode, u32 resource, f32 *secondColor,
-                       f32 *angles, f32 *firstColor);
-void FUN_0038d6b0(int param_1,u32 param_2);
 int FUN_003952c0();
 s32 func_0031b680(u16 type, u16 id, u32 *visible, s32 *state);
-void FUN_0038dad0(u32 param_1,long param_2,u64 param_3);
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 extern SceneLightSlot gSceneLightSlots[];
 
@@ -182,17 +152,17 @@ u32 evtSlotTableIdle(void)
 
 
 // FUN_00386D50
-void FUN_00386d50(MtEvtMiscObj *obj)
+void FUN_00386d50(EvtEventWork *work)
 {
     u32 usedMb;
     int i;
     char text [32];
     for (i = 0; i < 0xd; i = i + 1) {
     }
-    if (gRwAllocatedBytes < obj->value_928) {
-        obj->value_928 = gRwAllocatedBytes;
+    if (gRwAllocatedBytes < work->slots.allocBaseline) {
+        work->slots.allocBaseline = gRwAllocatedBytes;
     }
-    usedMb = FUN_00530da0(((float)(gRwAllocatedBytes - obj->value_928) / 1024.0f) / 1024.0f);
+    usedMb = FUN_00530da0(((float)(gRwAllocatedBytes - work->slots.allocBaseline) / 1024.0f) / 1024.0f);
     sprintf(text,"TOTAL(%3.2fM)",usedMb);
     return;
 }
@@ -1239,7 +1209,7 @@ u32 FUN_0038a4b0(EvtEventWork* work, const EvtChildNode* child, u32* value, u32*
   case 4:
   case 5:
     resolved = 0;
-    if (FUN_00397580((EvtCutinWork*)work, record->selector - 1, &resolved) == 1) {
+    if (FUN_00397580(work, record->selector - 1, &resolved) == 1) {
       if (resolved == 0xffff) {
         return 0;
       }
@@ -2209,7 +2179,7 @@ static inline s32 evtCutFlagKeyIsActive(EvtEventWork* work, const EvtChildNode* 
     case 4:
     case 5:
         resolved = 0;
-        if (FUN_00397580((EvtCutinWork*)work, data->selector - 1, &resolved) == 1) {
+        if (FUN_00397580(work, data->selector - 1, &resolved) == 1) {
             if (resolved != 0xffff)
                 break;
             return 0;
@@ -2566,8 +2536,8 @@ void sceneLightSlotSet(s32 slotIndex, s32 mode, u32 resource, f32 *secondColor,
 }
 
 
-// FUN_0038D6B0
-void FUN_0038d6b0(s32 index, u32 value)
+// FUN_0038d6b0
+void FUN_0038d6b0(s32 index, s32 value)
 {
   u32* slot;
   if (index >= 0xa || index < 0) {

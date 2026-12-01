@@ -22,12 +22,10 @@
 #include "Main/Social/gc_res.h"
 #include "Main/Social/gc_model.h"
 #include "Main/Battle/Panel/sfl_data.h"
-extern void* memcpy(void* destination, const void* source, u32 size);
-static const char sBrpBirthArchivePath[] = "battle/result/brp_birth.bin";
-static const char sBrpCombineMessagePath[] = "facility/msg/msg_combine.bmd";
 #define BRP_RES_ALLOC(size, flags) \
     RwMalloc((size), (flags))
 #include "Utils.h"
+#include "libc.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 typedef void (*BpEffectSetRenderState)(s32 state, u32 value);
 typedef void (*BpEffectRenderQuad)(void* quad, s32 layer, s32 group, s32 pass, s32 blend);
@@ -41,7 +39,6 @@ typedef void (*BpEffectRenderQuad)(void* quad, s32 layer, s32 group, s32 pass, s
 static const BrpBirthVec sBrpBirthTranslation = {0.0f, 100.0f, 200.0f};
 static const BrpBirthVec sBrpBirthCameraAxis = {0.0f, 1.0f, 0.0f}; // 0068e908
 static const BrpBirthVec sBrpBirthTiltAxis = {0.0f, 1.0f, 0.0f};   // 0068e918
-static const BrpBirthVec sBrpBirthRotation = {1.0f, 0.0f, 0.0f};
 extern void func_0023b990(void);
 extern void sflDataSetupFramePanel(void* frame);
 extern void sflDataSetupLayoutPanel(void* frame);
@@ -67,7 +64,7 @@ void func_0024a870(void)
     RwFrame* cameraFrame;
     BrpBirthFrame* frame;
     void* resource;
-    BrpBirthColor color;
+    RwRGBA color;
     BrpBirthVec translation;
     BrpBirthVec axis;
 
@@ -233,7 +230,7 @@ void func_0024adf0(void)
     f32 orbitAngle;
     RwV3d axis;
     RwV3d origin;
-    BrpBirthColor color;
+    RwRGBA color;
     u32 flags;
 
     K_ASSERT(gBrpBirthWork != NULL, 0x7f);
@@ -447,7 +444,7 @@ void func_0024adf0(void)
         color.g = 255;
         color.b = 255;
         color.a = 255.0f * opacity;
-        pscPanelSetColor(frame, &color.r);
+        pscPanelSetColor(frame, &color);
         switch (work->state) {
         case 1:
         case 2:
@@ -474,26 +471,7 @@ void func_0024adf0(void)
     }
 }
 
-static void brpBirthSetColor(void* resource, u8 r, u8 g, u8 b, u8 a)
-{
-    BrpBirthColor color;
 
-    color.r = r;
-    color.g = g;
-    color.b = b;
-    color.a = a;
-    mdlEffectSetPackedColor(resource, (s32*)&color);
-}
-
-static void brpBirthSetOrigin(void* resource, f32 x, f32 y, f32 z)
-{
-    BrpBirthVec origin;
-
-    origin.x = x;
-    origin.y = y;
-    origin.z = z;
-    mdlEffectSetChildPositionVec(resource, &origin.x);
-}
 
 // FUN_0024B8A0
 void func_0024b8a0(void)

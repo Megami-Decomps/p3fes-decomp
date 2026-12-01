@@ -16,31 +16,6 @@
 #include "Kosaka/Field/k_fldrc.h"
 #include "Script/scr.h"
 
-static void fieldReplaceBuffer(void** destination, u32* destinationSize,
-                               const void* source, u32 sourceSize)
-{
-    void* buffer;
-
-    if (*destination != NULL)
-    {
-        RwFree(*destination);
-        *destination = NULL;
-    }
-    if (destinationSize != NULL)
-    {
-        *destinationSize = sourceSize;
-    }
-    if (source == NULL || sourceSize == 0)
-    {
-        return;
-    }
-    buffer = RwCalloc(1, sourceSize, rwMEMHINTDUR_GLOBAL);
-    if (buffer != NULL)
-    {
-        memcpy(buffer, source, sourceSize);
-        *destination = buffer;
-    }
-}
 
 
 /*
@@ -54,7 +29,6 @@ extern u32 H_Snd_StreamTaskIsFinished(u32 request);
 extern u32 FUN_0010a770(u32 arg0, u32 arg1, void* buffer,
                          u32 arg3, u32 arg4, u32 arg5);
 extern u32 FUN_0017e480(u32 major, u32 minor, u32 mode, u32 limit);
-extern void* FUN_00316bd0(u32 type, u32 priority, void* data, u32 size, u32 mode);
 
 
 void* gFldScrMemory; // 007ce228
@@ -69,14 +43,6 @@ ScrHeader* gFldFukaScript;
 void* D_007CE218;
 s32 D_007CE214;
 
-static void* sFieldMainTable;
-static u32 sFieldMainTableCount;
-static void* sFieldMainTableCursor;
-static void* sFieldMainTableEnd;
-static void* sFieldNmScript;
-static u32 sFieldNmScriptSize;
-static void* sFieldNsScript;
-static u32 sFieldNsScriptSize;
 typedef char ResrcNpcTalkBSizeCheck[(sizeof(ResrcNpcTalkB) == 0x80) ? 1 : -1];
 
 static ResrcNpcTalkB* sComuTable;

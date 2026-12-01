@@ -112,4 +112,8 @@ KwlnTask* H_SfdPlay_CreateTaskIdle(KwlnTask* parent);
 u32 H_SfdPlayCmd_CALL_MOVIE(void);
 u32 H_SfdPlayCmd_MOVIE_SYNC(void);
 
+KwlnTask* func_0010bc20(KwlnTask* parent, s16 id);
+
+KwlnTask* func_0010bce0(KwlnTask* parent, s32 id);
+
 #endif

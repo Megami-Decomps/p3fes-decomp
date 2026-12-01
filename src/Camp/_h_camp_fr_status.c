@@ -12,36 +12,6 @@
  */
 
 
-static void campSkillStartPanelPersona(KwlnTask* parent, s16 pcId)
-{
-    CampPanelTransitionWork* panelWork;
-    CampPersonaKaniWork* personaWork;
-
-    panelWork = (CampPanelTransitionWork*)RwCalloc(1, 0x18, 0x40000);
-    if (panelWork != NULL) {
-        sCampPanelTransitionTask = kwlnTaskCreate(parent, "h_camp_pc_kani_control",
-                                      0x18c1, h_campUpdatePanelTransition,
-                                      h_campDestroyPcKaniControlTask, panelWork);
-        if (sCampPanelTransitionTask != NULL) {
-            panelWork->drawId = pcId;
-        } else {
-            RwFree(panelWork);
-        }
-    }
-    personaWork = (CampPersonaKaniWork*)RwCalloc(1, 0x1c, 0x40000);
-    if (personaWork != NULL) {
-        sCampKaniControlTask = kwlnTaskCreate(parent, "h_camp_persona_kani_control",
-                                      0x18c1, h_campUpdatePersonaKaniControlTask,
-                                      h_campPersonaDestroyKaniControlTask,
-                                      personaWork);
-        if (sCampKaniControlTask != NULL) {
-            personaWork->persona = datPersonaGetByPcId((u32)(u16)pcId);
-            personaWork->pcId = pcId;
-        } else {
-            RwFree(personaWork);
-        }
-    }
-}
 
 /* measured: invariant hoisting retains the transition row calculations
  * (off nd 6388/8276 B; on nd 0/8324 B). */
@@ -967,21 +937,13 @@ void FUN_001678e0(KwlnTask*);
 void* h_campFrStatusUpdatePersonaDrawTask(KwlnTask*);
 void h_campFrStatusDestroyPersonaDrawTask(KwlnTask*);
 KwlnTask* h_campFrStatusCreatePersonaDrawTask(KwlnTask*, u32, CampFloatPair, s16, s16, s16, f32);
-u32 FUN_00168040(void);
-u32 FUN_00168100(void);
-bool FUN_001681d0(void);
 void* h_campFrStatusUpdateFrStatusFlashDrawTask(KwlnTask*);
 u32 FUN_001685d0(KwlnTask*);
 void FUN_001685e0(KwlnTask*, s32);
 void h_campFrStatusDestroyFrStatusFlashDrawTask(KwlnTask*);
 void* FUN_00168810(KwlnTask* task);
 void FUN_00169040(KwlnTask* task);
-u32 FUN_00169330(void);
-bool FUN_00169420(void);
 void FUN_00169AE0(KwlnTask* task);
-u32 FUN_0016A6A0(void);
-void FUN_0016bc80(u32, u32, f32*);
-void FUN_0016bdb0(u32, u32, f32*);
 void FUN_0016c010(void) __attribute__((aligned(16)));
 // FUN_001675b0
 void h_campFrStatusDestroyPartyStatusRootTask(KwlnTask* task)

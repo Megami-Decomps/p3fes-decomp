@@ -13,50 +13,25 @@
 
 
 extern void func_004cde90(void* resource);
-extern void* memcpy(void* dest, const void* src, u32 size);
 
 static BrRes* sBrRes; // puGpffffb61c
 
 
 
 #include "Main/Battle/Result/br_panel.h"
+#include "libc.h"
 
 extern u8 datGetLevel(s16 pcId);
 extern const char* func_00171110(s16 id, s16 field);
-extern void func_003b1360(u32 resource, s32 visible, s32 flags);
 extern void func_0021d3b0(void* panel, void* source);
 extern void func_0021d8e0(void* panel, const float* rect);
 extern void func_0021d950(void* panel, const u8* color);
 extern int sprintf(char* buffer, const char* format, ...);
 extern u32 strlen(const char* string);
-extern u32 brPanelResRaw(s32 type);
 extern f32 sqrtf(f32 value);
-extern void bpIFont00238a50(void* glyphs, s32 capacity, s32 value, s32 style, const float* origin);
 
-static void brPanel002361d0(void* glyph, s32 digit, s32 style);
-static void brPanel00236390(void);
 
-static void brPanelSetQuad(void* quad, float x, float y, float width, float height)
-{
-    float rect[4];
 
-    rect[0] = x;
-    rect[1] = y;
-    rect[2] = width;
-    rect[3] = height;
-    func_0021d8e0(quad, rect);
-}
-
-static void brPanelSetColor(void* quad, u8 red, u8 green, u8 blue, u8 alpha)
-{
-    u8 color[4];
-
-    color[0] = red;
-    color[1] = green;
-    color[2] = blue;
-    color[3] = alpha;
-    func_0021d950(quad, color);
-}
 
 
 // FUN_00233970

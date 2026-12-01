@@ -384,6 +384,11 @@ typedef f32 DatRankScaleRow[5];
 // 007cdfbc. Points into the table blob FUN_0016c2f0 parses: one row per rank table index
 extern DatRankScaleRow* gDatRankScaleTable;
 
+// 0083bb30. The item table file as loaded (event/itemtbl.bin; event/AEGIS_itemtbl.bin on the AEGIS path); FUN_0016c2f0 parses it in place.
+// A word array, measured: the buffer is 16-byte aligned, FUN_0016c2f0 reads its count with `lw` (0016c2f8) and keeps its address in a
+// register; declared `u8[]` the address folds into the field offsets (5 edit words).
+extern u32 gItemTblFile[];
+
 // The tables FUN_0016c2f0 points into the loaded table blob (one pointer each; every row is sized as the struct says)
 extern DatResource0* gDatResource0Table;      // 007cdfe4. Ids 0 to 999
 extern DatResource1* gDatResource1Table;      // 007cdfdc. Ids 1000 to 1999
@@ -591,5 +596,13 @@ void FUN_0017b220(u32 id);
 
 /* Arcana id (1..22) of each of the 30 social links. */
 extern const s8 gDatSocialLinkArcana[30];
+
+u8 func_0016d280(s32 exp);
+
+void func_00171b50(s32 socialLink);
+
+u8 func_00171550(u8 unused1, u32 unused2, u16 index);
+
+void FUN_00172820(s32 pcId);
 
 #endif // G_DATA_H

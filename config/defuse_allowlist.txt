@@ -8,7 +8,6 @@
 # The list may only shrink: give the definition the parameter retail passes (an ignored one changes no byte), fix the call, or give
 # the call file a K&R declaration of the function (`extern T f();`, a deliberately unprototyped call), then delete the line.
 # A line the gate no longer needs is stale and fails it.
-src/Battle/btlAction.c | 002bddd0 | the call uses the result of a function the definition in src/Battle/btlEffect.c returns as void: retail reads the register
 src/Battle/btlAction.c | 00308ed0 | retail passes 2 argument(s) where the definition in src/Main/Battle/Data/datCalc.c declares 1 (u16 func_00308ed0): the callee ignores the extra argument or the caller leaves it unset
 src/Battle/btlBossElizabeth.c | 002ec4b0 | retail passes 0 argument(s) where the definition in src/Battle/btlVoice.c declares 1 (void FUN_002ec4b0): the callee ignores the extra argument or the caller leaves it unset
 src/Battle/btlBossElizabeth.c | 002ec990 | retail passes 0 argument(s) where the definition in src/Battle/btlVoice.c declares 1 (void FUN_002ec990): the callee ignores the extra argument or the caller leaves it unset
@@ -29,7 +28,6 @@ src/Graphics/Model/mdlManager.c | 003204a0 | retail passes 5 argument(s) where t
 src/Graphics/Model/mdlManager.c | 00321fe0 | retail passes 1 argument(s) where the definition in src/Graphics/Model/mdlEffect.c declares 0 (void func_00321fe0): the callee ignores the extra argument or the caller leaves it unset
 src/Kosaka/Field/k_enemy.c | 001016b0 | retail passes 0 argument(s) where the definition in src/h_cdvd.c declares 1 (u32 func_001016b0): the callee ignores the extra argument or the caller leaves it unset
 src/Main/Battle/Cmd/bpp_main.c | 0022e780 | retail passes 1 argument(s) where the definition in src/Main/Battle/Panel/bpp_panel.c declares 2 (void func_0022e780): the callee ignores the extra argument or the caller leaves it unset
-src/Main/Battle/Result/br_data.c | 00308930 | retail passes 0 argument(s) where the definition in src/Main/Battle/Data/datCalc.c declares 1 (u16 func_00308930): the callee ignores the extra argument or the caller leaves it unset
 src/Main/Battle/Result/sfl_root.c | 00255130 | the call uses the result of a function the definition in src/Main/Social/sfl_card.c returns as void: retail reads the register
 src/Yajima/y_misc.c | 004311f0 | struct return: the caller declares the by-value result (a hidden result pointer is the first argument) where the definition in src/Yajima/y_misc.c spells it as a parameter (void, 3 parameter(s))
 src/Yajima/y_stparts.c | 001bf220 | struct return: the caller declares the by-value result (a hidden result pointer is the first argument) where the definition in src/Kosaka/Field/k_dungeon.c spells it as a parameter (void, 3 parameter(s))

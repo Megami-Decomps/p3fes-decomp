@@ -49,9 +49,6 @@ void dds3SetProcessWorkData(KwlnTask* task, void* workData)
 /* ---- Recovered range 0x35AE50-0x35AFA0 (Ghidra reference, pending match) ---- */
 #include "Script/scrTraceCode.h"
 #include "Kosaka/k_assert.h"
-extern s32 scrGetResourceFlag(s32 value);
-extern void scrSetResourceFlag(u32 value);
-extern void scrClearResourceFlag(u32 value);
 
 // FUN_0035AE50
 

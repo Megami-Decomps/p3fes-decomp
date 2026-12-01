@@ -17,29 +17,7 @@ static BrHeroWork* sBrHero; // puGpffffb68c
 
 
 extern void* brPersonaGetPortraitFrame(u32 personaId);
-u32 FUN_003c9850(int param_1, int param_2, u16 param_3, u16 param_4);
-void fclMisc003c9b00();
-void fclMesWindowSetUserData(u64 param_1, u32 param_2);
-void FUN_003c9d00(u32 param_1, u32 param_2);
 
-static void brHeroSetColor(void* object, u8 r, u8 g, u8 b, u8 a)
-{
-    u8 color[4];
-    color[0] = r;
-    color[1] = g;
-    color[2] = b;
-    color[3] = a;
-    func_0021d950(object, color);
-}
-static void brHeroSetRect(void* object, float x, float y, float w, float h)
-{
-    float rect[4];
-    rect[0] = x;
-    rect[1] = y;
-    rect[2] = w;
-    rect[3] = h;
-    func_0021d8e0(object, rect);
-}
 
 // FUN_002626e0
 void brHero002626e0(BrHeroWork* work)

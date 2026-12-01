@@ -56,7 +56,6 @@ void FUN_003b22a0(ItfMesCmdCtx* ctx);
 void FUN_003b2020(const char* text, ItfMesCmdCtx* ctx);
 void FUN_003b2400(ItfMesCmdCtx* ctx);
 void FUN_003b1d90(u32 glyph, ItfMesCmdCtx* ctx);
-void FUN_0010a2e0(u32 a, u32 b, u32 c);
 
 /* Inline text of a message command (FUN_003ae650 fills it, the itfMesManager line layout hands it on when the font flag 0x10 is set) */
 extern u8 gItfMesInlineText[0x80]; // 0095abf0

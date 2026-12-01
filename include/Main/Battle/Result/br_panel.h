@@ -69,6 +69,7 @@ void brPanel00235ff0(void* glyphs, s32 capacity, s32 value, s32 style, const flo
 void brPanel00236280(void);
 void brPanel002362e0(void);
 u32 brPanel00236340(void);
+void brPanel00236390(void);
 
 /* br_panel's work: br_res.c's init stores it, br_panel.c's functions work on it */
 extern BrPanelResultWork* gBrPanelWork;                // 007ce310

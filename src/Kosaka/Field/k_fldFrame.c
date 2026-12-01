@@ -32,8 +32,6 @@ static RwRGBA sCollisionSphereColor = {0, 168, 168, 168}; // 0x007cc218
 static RwRGBA sMoverDebugColor = {255, 0, 0, 255}; // 0x007cc21c: the collis mover's spline points have a copy of their own
 static RwRGBA sDebugSphereColor = {255, 0, 0, 255};
 static RwRGBA sDebugSphereColor2 = {255, 0, 0, 255}; // the second function has a copy of its own
-static const RwV3d sAxisUp = {0.0f, 1.0f, 0.0f};
-static const RwV3d sAxisForward = {0.0f, 0.0f, 1.0f};
 
 KwlnTask* K_FldFrame_CreateCollisSphereTask(KwlnTask* parent);
 void K_FldFrame_CollisSphereSetDrawEnabled(KwlnTask* collisSphereTask, u32 drawEnabled);
@@ -98,8 +96,6 @@ extern void RpClumpForAllAtomics(void* collisionWorld, void* callback, void* par
 extern RwV3d* func_004c6ca0(RwV3d* out, const RwV3d* in,
                             u32 count, const RwMatrix* matrix);
 extern RwV3d* func_004c6c20(RwV3d* pointsOut, const RwV3d* pointsIn, RwUInt32 pointCount, const RwMatrix* matrix);
-extern f32 gSflPanelGlowPulse;
-extern f32 gFldPadDefaultMoveSpeed;
 
 
 typedef struct FldFrameMovePoint
@@ -143,7 +139,6 @@ typedef struct FldFrameMoveWork
     FldFramePendingPoint pendingPoints[8]; // 0x4e0
 } FldFrameMoveWork;
 typedef char FldFrameMoveWorkSizeCheck[(sizeof(FldFrameMoveWork) == 0x5a0) ? 1 : -1];
-extern void func_0045edc0(void* work);
 extern void* FUN_0048dab0(s32 count, s32 type, RwV3d* points);
 extern void FUN_0048d480(void* curve, s32 mode, f32 time, RwV3d* dst, void* aux);
 extern void FUN_0048da30(void* curve);
@@ -151,9 +146,6 @@ extern f32 func_001a5aa0(RwMatrix* matrix);
 extern KwlnTask* K_Draw_CreatePositionTask(s32 parent);
 extern void K_Draw_SetPositionColor(KwlnTask* task, const RwRGBA* color);
 extern void K_Draw_SetPositionPos(KwlnTask* task, const RwV3d* position);
-extern void* func_001a4cd0(s32 parent);
-extern void func_001a4dc0(void* task, const RwRGBA* color);
-extern void func_001a4e60(void* task, const RwV3d* position);
 typedef struct FldFrameCollisionTriangle
 {
     RwV3d normal;
@@ -249,6 +241,7 @@ extern u32 func_001afd40(KwlnTask* task, const RwV3d* position, f32 duration);
 #include "rw/rpworld.h"
 #include "temporary.h"
 #include "Kosaka/Field/k_fldFrameTwinTypes.h"
+#include "Kosaka/k_vpad.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 void* FldFrame_SphereAtomicCallback(void* collisionWorld, void* state);
 typedef void* (*KClumpCallback)(void* object, void* data);
@@ -280,57 +273,11 @@ typedef struct KClumpUserDataContext
     u32 count;
 } KClumpUserDataContext;
 extern void* func_004916d0(void* object, KClumpCallback callback, void* data);
-extern void* FUN_004932c0(void* object, KClumpCallback callback, void* data);
-extern void* func_004cb6e0(void* object, KClumpCallback callback, void* data);
-extern void* func_0048ee30(void* object, s32 index);
-extern s32 func_0048ede0(void* object);
-extern s32 func_0048ef30(void* object);
-extern s32 func_0048a2c0(void* object);
-extern s32 func_0048a480(void* object);
-extern void func_0048a3f0(void* object, u32 mode);
-extern void FUN_0048a2a0(void* object, void* data);
-extern void func_00466640(void* data);
 extern void* FUN_0034fd70(void* data, u16 value);
 extern u32 FUN_0017e480(u32 a, u32 b, u32 c, u32 d);
-extern void* K_Clump_AtomicMatUsrDataCb(void* geometry, const char** name);
-extern void* K_Clump_FindIntUsrDataFrameCb(void* object, u32* context);
-extern void* K_Clump_IntUsrDataAtCb(void* object, u32* context);
-extern void func_001a71a0(u32* state, u32 kind, void* object, u32 enabled, u32 flags);
-extern void* func_001a7370(void* material, u32* state);
-extern void* func_001a74e0(void* object, u32* state);
 extern void func_001a7910(void* object, f32* scale);
 extern s32 func_001a8db0(KwlnTask* task);
 extern s32 func_001a91b0(KwlnTask* task, void* data);
-static inline FldFrameMoveWork* fldFrameMoveWork(KwlnTask* task)
-{
-    return (FldFrameMoveWork*)task->workData;
-}
-static inline Model* fldFrameMoveModel(const FldFrameMoveWork* work)
-{
-    return work->resource->mdl;
-}
-static KwlnTask* fldFrameMoveCtl(const FldFrameMoveWork* work)
-{
-    if (work->resource == NULL)
-    {
-        return NULL;
-    }
-    return work->resource->collisCtlTask;
-}
-static void fldFrameMoveCreateDebugPoint(FldFrameMoveWork* work,
-                                         FldFrameMovePoint* point,
-                                         const RwRGBA* color)
-{
-    if ((work->flags & 0x80000000) != 0)
-    {
-        point->drawTask = K_Draw_CreatePositionTask(0);
-        if (point->drawTask != NULL)
-        {
-            K_Draw_SetPositionColor(point->drawTask, color);
-            K_Draw_SetPositionPos(point->drawTask, &point->position);
-        }
-    }
-}
 // FUN_001a8920
 void func_001a8920(KClumpNodeList* entries, const KClumpMaterialNode* source)
 {
@@ -560,7 +507,7 @@ KwlnTask* func_001a9080(KwlnTask* parent, const char* path, u32 state, HCdvd* cd
     }
     task = kwlnTaskCreate(parent, "epl(kosaka)", 0x14,
                           (KwlnTaskUpdateFunc)func_001a8db0,
-                          (KwlnTaskDestroyFunc)func_001a8fe0, work);
+                          func_001a8fe0, work);
     if (cdvd == NULL)
     {
         work->cdvd = H_Cdvd_Request(path, 0);
@@ -813,7 +760,7 @@ KwlnTask* func_001a96c0(KwlnTask* parent)
     }
     task = kwlnTaskCreateWithAutoPriority(parent, 10, "epl delay(kosaka)",
                                           (KwlnTaskUpdateFunc)func_001a9500,
-                                          (KwlnTaskDestroyFunc)func_001a9690, work);
+                                          func_001a9690, work);
     work->delay = 0x14;
     return task;
 }

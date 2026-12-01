@@ -10,9 +10,6 @@
 #include "h_snd.h"
 #include "Main/Social/sfl_count.h"
 
-void FUN_0025cf20(void);
-extern u16 DAT_007e094e_abs[];
-extern int gBtl;
 
 
 

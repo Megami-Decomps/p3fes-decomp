@@ -20,7 +20,6 @@ typedef int (*code)(...);
 typedef s32 (*FrFontTagHandler)(u32 tag, void* context);
 extern FrFontTagHandler gFrFontTagHandlers[76]; /* The callback table stays in retail .data. */
 extern s8 gFrFontSlotHeights[8];
-extern u8 DAT_006a2830[];
 extern u8 DAT_006a2860[];
 
 typedef struct FrFontGlyphMetrics
@@ -29,11 +28,8 @@ typedef struct FrFontGlyphMetrics
     u16 width;           // 0x10
     u16 height;          // 0x12
 } FrFontGlyphMetrics;
-extern u32 LAB_003b28b8;
-extern u8 bGpffffb950;
 /* Empty string used when creating a fresh line in the text interpreter. */
 static char sFrFontEmptyText[4] = {0};
-extern u32 uGpffffb940;
 
 #ifndef CONCAT44
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
@@ -59,8 +55,6 @@ extern u32 uGpffffb940;
 
 
 
-void FUN_003b0e04(int param_1,u8 param_2);
-void func_003b0e54(int param_1,u32 param_2);
 
 
 
@@ -94,9 +88,6 @@ void func_003b0e54(int param_1,u32 param_2);
 
 #undef FUN_003afa40
 
-static inline s8 *frFontBlockOffset(int offset, s8 *base) {
-  return base + offset;
-}
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 
 #undef FUN_003afad0
@@ -361,7 +352,7 @@ FrFontRasterRef *FUN_003b03a0(u32 width, u32 height, void *data, u32 mode)
 
   node = (FrFontCacheNode *)FUN_003b4520();
   if (node == NULL) {
-    FUN_0019d400(DAT_006a2830, "frFont.c", 0x63f);
+    FUN_0019d400("FONT SYS : GS buffer over flow.\n", "frFont.c", 0x63f);
   }
   ref = node->ref;
   if (ref == NULL) {
@@ -575,9 +566,9 @@ FrFontLineLayout* FUN_003b0970(const char* text, int slot, int palette, int styl
     u8 textPalette;
 
     if ((s8)slot >= 0) {
-        bGpffffb950 = slot;
+        gFrFontCurrentSlot = slot;
     }
-    if (gFrFontManager.slots[bGpffffb950].object == NULL) {
+    if (gFrFontManager.slots[gFrFontCurrentSlot].object == NULL) {
         return NULL;
     }
     if (text != NULL) {
@@ -609,7 +600,7 @@ FrFontLineLayout* FUN_003b0970(const char* text, int slot, int palette, int styl
             lead = character << 8;
             character = (u16)(lead | trail);
         }
-        glyph = FUN_003b0620(character, bGpffffb950, textPalette, textStyle);
+        glyph = FUN_003b0620(character, gFrFontCurrentSlot, textPalette, textStyle);
         if (tail == NULL) {
             line->glyphs = glyph;
         } else {

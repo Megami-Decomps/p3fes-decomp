@@ -4,35 +4,24 @@
 #include "g_flags.h"
 #include "Main/Battle/Cmd/bp_tut.h"
 #include "Main/Battle/Cmd/bp_tuta.h"
+#include "Yajima/y_misc_callees.h"
+#include "h_maestro.h"
 
 
 
 
 /* Recovered battle-misc support prelude */
 typedef int (*code)(...);
-void func_002510d0(void);
-void func_002518b0(s32 mode);
-u32 FUN_002519d0(void);
 void FUN_00251a20(void);
 
-s32 FUN_0021c8b0(s32 param_1);
 u32 func_001114b0(KwlnTask* task);
-void func_00111500(KwlnTask* task);
-void func_00111530(KwlnTask* task);
-void nmMesWindowOpenCurrent(s32 handle);
-void nmMesWindowSetCurrentFlag(s32 param_1);
 u32 nmMesWindowCloseCurrent(s32 param_1);
-void FUN_003c77a0(void);
 void func_003c7990(s32 param_1);
 
 
 
 /* Recovered battle-misc support prelude */
 typedef int (*code)(...);
-void bpTutaUpdate(void);
-void bpTutaStart(void);
-u32 bpTutaIsActive(void);
-void bpTutaClose(void);
 
 /* Recovered battle-misc harvest: 0x00251060-0x00251A20 */
 // FUN_00251060
@@ -68,7 +57,7 @@ void func_002510d0(void)
     BpTutWork* work;
     u32 result;
     u32 value2;
-    s16 flags[4];
+    MaestroStreamDimensions dimensions;
     u32 value;
 
     if (gBpTutWork == NULL) {
@@ -81,7 +70,7 @@ void func_002510d0(void)
         case 0:
             if ((FUN_0021c860() == 0) &&
                 (func_001114b0(work->task) != 0)) {
-                nmMesWindowOpenCurrent(FUN_0021c8b0(0));
+                nmMesWindowOpenCurrent(func_0021c8b0(0));
                 func_00111530(work->task);
                 switch (work->type) {
                 case 0:
@@ -270,7 +259,7 @@ void func_002510d0(void)
             case 4:
                 result = kwlnTaskExists(work->task);
                 if (result == 0) {
-                    func_003c94e0(FUN_0021c8b0(1));
+                    func_003c94e0(func_0021c8b0(1));
                     func_003c9790(0);
                     work->step = 5;
                 }
@@ -281,15 +270,15 @@ void func_002510d0(void)
                 if (nmMesWindowCurrentOpenState() == 0) {
                     nmMesWindowCloseCurrent(1);
                     FUN_003c77a0();
-                    nmMesWindowOpenCurrent(FUN_0021c8b0(0));
+                    nmMesWindowOpenCurrent(func_0021c8b0(0));
                     FUN_003c7430(8);
                     FUN_003c74e0(9);
                     nmMesWindowSetCurrentFlag(0);
-                    flags[0] = 4;
-                    flags[1] = 4;
-                    flags[2] = 2;
-                    flags[3] = 0;
-                    work->task = (KwlnTask*)func_00110f80(0, *(s64*)flags);
+                    dimensions.values[0] = 4;
+                    dimensions.values[1] = 4;
+                    dimensions.values[2] = 2;
+                    dimensions.values[3] = 0;
+                    work->task = func_00110f80(NULL, dimensions);
                     work->step = 6;
                 }
                 break;
@@ -319,7 +308,7 @@ void func_002510d0(void)
 void func_002518b0(s32 mode)
 {
     BpTutWork* work;
-    s16 flags[4];
+    MaestroStreamDimensions dimensions;
 
     if (gBpTutWork == NULL) {
         K_Assert("bp_tut.c", 0x39);
@@ -340,11 +329,11 @@ void func_002518b0(s32 mode)
         break;
     }
     func_0021c7f0();
-    flags[0] = 4;
-    flags[1] = 4;
-    flags[2] = 2;
-    flags[3] = 0;
-    work->task = (KwlnTask*)func_00110f80(0, *(s64*)flags);
+    dimensions.values[0] = 4;
+    dimensions.values[1] = 4;
+    dimensions.values[2] = 2;
+    dimensions.values[3] = 0;
+    work->task = func_00110f80(NULL, dimensions);
     work->phase = 0;
     work->flags |= 1;
     work->type = mode;
