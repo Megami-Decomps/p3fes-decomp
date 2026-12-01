@@ -46,16 +46,16 @@ Progress is counted in bytes: the share of the retail function bytes whose funct
 
 | | Function bytes matched | Functions matched |
 |---|---:|---:|
-| Game code (first-party C) | **99.32%** (3,427 of 3,450 KiB) | 8,214 of 8,245 (99.6%) |
-| Whole executable | **74.46%** (3,537 of 4,750 KiB) | 10,223 of 14,049 (72.8%) |
+| Game code (first-party C) | **99.35%** (3,428 of 3,450 KiB) | 8,215 of 8,245 (99.6%) |
+| Whole executable | **74.47%** (3,538 of 4,750 KiB) | 10,224 of 14,049 (72.8%) |
 
 The rest of the executable is vendor code: the RenderWare library, the CRI ADX/Sofdec
 middleware, the SDK and the compiler runtime archives. 8.45% of its bytes match. The
 RenderWare library units (`src/rw/b119`) keep every function's name and signature but link
 from retail's bytes, pending a clean-room decompilation from the binary
 ([vendor code](docs/vendor-code.md)). Of the 8,291 essential
-Persona-specific functions 8,218 match (99.12%) and 8,217 are linked from C (99.107%);
-across the whole executable 9,372 of 14,050 functions are linked from C (66.705%). The badges
+Persona-specific functions 8,219 match (99.132%) and 8,218 are linked from C (99.12%);
+across the whole executable 9,373 of 14,050 functions are linked from C (66.712%). The badges
 above read the generated snapshots in `progress/`, published to
 <https://megami-decomps.github.io/p3fes-decomp/>, and `python tools/progress.py
 --validate-dir progress --readme README.md` checks them; [Reading progress](docs/progress.md)
