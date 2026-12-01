@@ -6,6 +6,7 @@
 #include "itfMesCmd.h"
 #include "itfMesRecords.h"
 #include "h_maestro.h"
+#include "fmGslCont.h"
 
 typedef struct FrFontLineLayout FrFontLineLayout;
 
@@ -59,7 +60,7 @@ typedef struct ItfMesTextRecord
     u8 pad_00[0x18];
     s16 count;         // 0x18
     u16 labelIndex;    // 0x1a
-    u32 texts[1];      // 0x1c
+    u8* texts[1];      // 0x1c
 } ItfMesTextRecord;
 
 typedef struct ItfMesChoiceRecord
@@ -67,7 +68,7 @@ typedef struct ItfMesChoiceRecord
     u8 pad_00[0x1a];
     s16 count;         // 0x1a
     u8 pad_1c[0x04];
-    u32 texts[1];      // 0x20
+    u8* texts[1];      // 0x20
 } ItfMesChoiceRecord;
 
 /* Title label of a window. */
@@ -158,8 +159,8 @@ typedef struct ItfMesPlacement
 
 typedef struct ItfMesAllocationSlots
 {
-    u32 objects[ITF_MES_SLOT_COUNT];
-    u32 allocations[ITF_MES_SLOT_COUNT];
+    void* objects[ITF_MES_SLOT_COUNT];
+    void* allocations[ITF_MES_SLOT_COUNT];
 } ItfMesAllocationSlots;
 
 typedef struct ItfMes
@@ -213,7 +214,7 @@ typedef struct ItfMesManager
     u32 flushCount;    // 0x08
     u16 flags;         // 0x0c bit 1: draw pending
     u8 pad_0e[0x02];
-    u32 pool[4];       // 0x10 fmGslCont pool header
+    FmGslContPool pool; // 0x10 the entries below are its records
     ItfMesEntry entries[0x40]; // 0x20
 } ItfMesManager;
 
@@ -254,7 +255,7 @@ void FUN_003a3ce0(s32 index, s32 x, s32 y);
 void itfMesMng003a3e10(s32 mesHandleIdx, u32 flags);
 void itfMesMng003a3e90(s32 mesHandleIdx, u32 flags);
 s16 itfMesMng003a3f20(s32 mesHandleIdx);
-u32 FUN_003a3f90(s32 index, s32 slot);
+u8* FUN_003a3f90(s32 index, s32 slot);
 void FUN_003a4220(s32 index, s32 slot, const void* text);
 void FUN_003a4270(s32 index, s32 slot, u32 value);
 BmdHeader* FUN_003a42c0(ItfMes* mes, BmdHeader* bmd);
@@ -365,11 +366,11 @@ void itfMesClearSlots(ItfMesAllocationSlots* slots);
 void FUN_003a7490(ItfMes* object);
 void FUN_003a7940(ItfMes* object, s32 dy);
 u32 FUN_003a7a40(ItfMes* object);
-FrFontLineLayout* FUN_003a6140(u32* texts, s32 count, u32 skipMask, s32 x, s32 y, u32 color, s32 step, u32 style);
+FrFontLineLayout* FUN_003a6140(u8** texts, s32 count, u32 skipMask, s32 x, s32 y, u32 color, s32 step, u32 style);
 void FUN_003a5030(BmdHeader* bmd);
 ItfMesRecordEntry* itfMesRecordEntry(ItfMes* object, s32 index);
 ItfMesRecordTail* itfMesRecordTail(BmdHeader* bmd);
-u32 itfMesRecordTextAt(ItfMesTextRecord* record, s32 index);
+u8* itfMesRecordTextAt(ItfMesTextRecord* record, s32 index);
 void itfMesApplySlotTable(ItfMesAllocationSlots* slots);
 s32 itfMesCountClearBits(s32 count, u32 mask);
 #endif

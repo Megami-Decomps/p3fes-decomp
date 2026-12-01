@@ -28,9 +28,6 @@
 #include "Battle/btlCamera.h"
 #include "Battle/btlEffect.h"
 #include "Battle/btlSound.h"
-/* Retail reads the result of this u16 function unmasked here (jal; bnez v0 at 0029bc58, 0029bca8, 0029bcf8), so it saw an int return, not the u16 of the definition
- * in datCalc.c (the one prototype is private to that file; datCalc.h does not declare it). */
-extern s32 datCalcCountEquipmentWithEffect();
 #include "Battle/btlSupport.h"
 #include "Battle/btlBossElizabeth.h"
 #include "Battle/btlVoice.h"
@@ -79,11 +76,11 @@ typedef struct BtlMainTintFadeWork
 #define CONCAT13(a, b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
 u32 btlMainFieldColorFadePacketUpdate(void *workData);
 u32 FUN_0029f760(void* param_1);
-u32 FUN_0029faa0(BtlMainColorWork *param_1);
-u32 FUN_002a0440(BtlMainFadeWork* work);
-u8 FUN_002a10e0(BtlMainLerpWork* work);
-u8 FUN_002a1400(BtlMainTintFadeWork* work);
-u32 FUN_002a1710(BtlUnitTintWork* work);
+u32 FUN_0029faa0(void* workData);
+u32 FUN_002a0440(void* workData);
+u32 FUN_002a10e0(void* workData);
+u32 FUN_002a1400(void* workData);
+u32 FUN_002a1710(void* workData);
 u32 FUN_002a1b70(void* param_1);
 void FUN_002a1e00(BtlCameraKeyFrame* out, BtlCameraKeyFrame* first, BtlCameraKeyFrame* second, f32 weight);
 void btlMainEvalBezierPosition(BtlCameraCurve* curve, f32* outPos, f32 t);
@@ -151,13 +148,11 @@ extern char DAT_006935c0[];
 
 void FUN_001a0410();
 DatUnit* FUN_0016cd60(s16 pcId);
-void* func_001f1ae0();
 void bpRoot001fec50();
 
 
 
 void FUN_0029dfc0(void);
-void FUN_002ffd90();
 extern s32 btlFadeIsActive(void);
 void func_002faab0();
 void FUN_0029b070();
@@ -167,7 +162,6 @@ void nmMesWindowOpenCurrent(void* param_1);
 void FUN_003c7430();
 void nmMesWindowSetCurrentFlag();
 void FUN_003c74e0();
-u32 FUN_002ffdf0();
 void FUN_0048d480(void* curve,s32 mode,f32 time,RwV3d* dst,void* aux);
 
 
@@ -474,6 +468,8 @@ u32 btlMainUpdateStateUnitCreate(BtlStateWork* work)
     s32 hasAttack;
     s32 hasGuard;
     s32 hasEvasion;
+    /* Retail's view in this function (config/retail_view_allowlist.txt): the count is read unmasked (jal then bnez v0 at 0029bc58, 0029bca8, 0029bcf8). */
+    extern s32 datCalcCountEquipmentWithEffect();
 
     if (btlPacketCount() == 0 && bpRoot001fec30() == 0) {
         btlSoundPlayBgm();
@@ -817,7 +813,7 @@ u32 btlMainUpdateStateAction(BtlStateWork* work)
                         datCalcClearBadStatus(unit2->datUnit, 0xfff7ff7f);
                     }
                 }
-                gBtl->resultHandle = (void*)func_001f1ae0(&gBtl->result);
+                gBtl->resultHandle = func_001f1ae0(&gBtl->result);
                 battleMode = gBtl->endMode;
                 if (battleMode == 1)
                 {
@@ -1362,6 +1358,9 @@ void btlMainInitStateEnd(BtlStateWork* work)
     u16 value;
     u16 index;
     u32 flags;
+    /* Retail's views in this function (config/retail_view_allowlist.txt): the u16 maximum HP goes to datCalcSetHp as the returned word, with no andi 0xFFFF. */
+    extern u32 datCalcGetMaxHp();
+    extern void datCalcSetHp();
 
     if (gBtl->endMode == 1)
     {
@@ -1373,12 +1372,12 @@ void btlMainInitStateEnd(BtlStateWork* work)
             }
             if (datCalcHasSkill(unit->datUnit, 0x25e) != 0)
             {
-                FUN_002ffd90(unit->datUnit, FUN_002ffdf0(unit->datUnit));
+                datCalcSetHp(unit->datUnit, datCalcGetMaxHp(unit->datUnit));
                 datCalcSetSp(unit->datUnit, datCalcGetMaxSp(unit->datUnit));
             }
             else if (datCalcHasSkill(unit->datUnit, 0x25d) != 0)
             {
-                value = FUN_002ffdf0(unit->datUnit);
+                value = datCalcGetMaxHp(unit->datUnit);
                 datCalcAddHp(unit->datUnit, value * 100 / 0x4e2);
                 value = datCalcGetMaxSp(unit->datUnit);
                 datCalcAddSp(unit->datUnit, value * 100 / 0x4e2);
@@ -2163,8 +2162,9 @@ BtlPacket* btlCreateTimingPacket(u32 value)
 #pragma opt_propagation off
 #pragma opt_pulloutconstants off
 // FUN_0029FAA0
-u32 FUN_0029faa0(BtlMainColorWork* work)
+u32 FUN_0029faa0(void* workData)
 {
+    BtlMainColorWork* work = workData;
     RwMatrix matrix;
     RwRGBAReal color;
     BtlUnit* unit;
@@ -2312,7 +2312,7 @@ BtlPacket* btlMainCreateColorWorkPacket(u32 lightColor, u32 ambientColor, u32 fo
     PackedRgba packed;
 
     packet = btlPacketCreate(0x602, 0x6c);
-    packet->updateFunc = (BtlPacketUpdateFunc)FUN_0029faa0;
+    packet->updateFunc = FUN_0029faa0;
     work = packet->workData;
 
     packed.word = lightColor;
@@ -2345,8 +2345,9 @@ BtlPacket* btlMainCreateColorWorkPacket(u32 lightColor, u32 ambientColor, u32 fo
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 // FUN_002A0440
-u32 FUN_002a0440(BtlMainFadeWork* work)
+u32 FUN_002a0440(void* workData)
 {
+    BtlMainFadeWork* work = workData;
     RwRGBAReal color;
     RwRGBAReal target;
     BtlUnit* unit;
@@ -2574,7 +2575,7 @@ BtlPacket* btlMainCreateFadePacket(s32 duration, u16 flags)
     BtlPacket* packet;
 
     packet = btlPacketCreate(0x603, 0x5c);
-    packet->updateFunc = (BtlPacketUpdateFunc)FUN_002a0440;
+    packet->updateFunc = FUN_002a0440;
     work = packet->workData;
     work->totalFrames = duration;
     work->flags = flags;
@@ -2583,8 +2584,9 @@ BtlPacket* btlMainCreateFadePacket(s32 duration, u16 flags)
 
 /* W389 measured: opt_common_subs off with existing opt_loop_invariants on nd356->309, object 544/576 -> 556/576. */
 // FUN_002A10E0
-u8 FUN_002a10e0(BtlMainLerpWork* work)
+u32 FUN_002a10e0(void* workData)
 {
+    BtlMainLerpWork* work = workData;
     f32 currentFloat;
     f32 totalFloat;
     f32 ratio;
@@ -2629,7 +2631,7 @@ BtlPacket* btlMainCreateTintPacket(u32 color, u32 duration)
     PackedRgba packed;
 
     packet = btlPacketCreate(0x604, 0x28);
-    packet->updateFunc = (BtlPacketUpdateFunc)FUN_002a10e0;
+    packet->updateFunc = FUN_002a10e0;
     work = packet->workData;
     packed.word = color;
     work->value.r = 0.003921569f * (float)packed.rgba.r;
@@ -2643,8 +2645,9 @@ BtlPacket* btlMainCreateTintPacket(u32 color, u32 duration)
 /* Removing this loses FUN_002A1400 (MATCH nd0 -> MISMATCH nd432) - measured. */
 #pragma opt_common_subs off
 // FUN_002A1400
-u8 FUN_002a1400(BtlMainTintFadeWork* work)
+u32 FUN_002a1400(void* workData)
 {
+    BtlMainTintFadeWork* work = workData;
     f32 ratio;
     f32 inverse;
     u32 duration;
@@ -2687,7 +2690,7 @@ BtlPacket* btlMainCreateColorFadePacket(s32 duration)
     BtlPacket* packet;
 
     packet = btlPacketCreate(0x605, 0x18);
-    packet->updateFunc = (BtlPacketUpdateFunc)FUN_002a1400;
+    packet->updateFunc = FUN_002a1400;
     ((BtlMainTintFadeWork*)packet->workData)->duration = duration;
     return packet;
 }
@@ -2696,8 +2699,9 @@ BtlPacket* btlMainCreateColorFadePacket(s32 duration)
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_002a1710
-u32 FUN_002a1710(BtlUnitTintWork* work)
+u32 FUN_002a1710(void* workData)
 {
+    BtlUnitTintWork* work = workData;
     BtlAction* action;
     BtlUnit* unit;
     u32 result;
@@ -2785,7 +2789,7 @@ BtlPacket* btlMainCreateUnitTintPacket(BtlAction* action, u16 selector, s32 dura
     BtlPacket* packet;
 
     packet = btlPacketCreate(0x606, 0x10);
-    packet->updateFunc = (BtlPacketUpdateFunc)FUN_002a1710;
+    packet->updateFunc = FUN_002a1710;
     work = packet->workData;
     work->action = action;
     work->totalFrames = duration;

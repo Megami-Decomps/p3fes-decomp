@@ -15,14 +15,6 @@ void FUN_0040d5b0(int x, int y, int width, int height, u32 color);
 void FUN_003c9000(int x, int y, f32 depth, u8 alpha, int slot, u32 frame, f32 scaleX, f32 scaleY);
 void FUN_003cf440(void);
 
-/* Allocator selection flag and the two allocator routines behind it. */
-void FUN_00191a10(u32 block);
-
-/* fmGslCont entry pool. */
-void fmGslContPoolInit(void* pool, void* entries, s32 count, s32 stride);
-void* fmGslContPoolAlloc(void* pool);
-void fmGslContPoolUnlink(void* entry, void* pool);
-
 /* Font list setters used on the lists built for window text. */
 void FUN_003b0bb0(FrFontLineLayout* list, u8 flags);
 void FUN_003b0c20(FrFontLineLayout* list, s16 nodeId);

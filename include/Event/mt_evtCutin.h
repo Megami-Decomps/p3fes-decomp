@@ -47,15 +47,29 @@ typedef struct EvtCutinSequenceEntry
 
 typedef char EvtCutinSequenceEntry_size_must_be_0x8c[sizeof(EvtCutinSequenceEntry) == 0x8c ? 1 : -1];
 
+// The cut-in sequences of a scene package (section 27 of the movie file): a header word, the entries pointer the binder fixes up
+// to point at the first entry 0x10 bytes in, and the entries.
 typedef struct EvtCutinSequenceTable
 {
-    u16 unk_00;                      // 0x00
-    u16 count;                       // 0x02
+    union /* packed: lw .word at 0x394640 (FUN_003942f0 prints it); lhu .count at 0x397564 (FUN_00397520) */
+    {
+        u32 word;                    // 0x00
+        struct
+        {
+            u16 unk_00;              // 0x00
+            u16 count;               // 0x02
+        };
+    };
     EvtCutinSequenceEntry* entries;  // 0x04
+    u8 unk_08[8];                    // 0x08
+    EvtCutinSequenceEntry body[1];   // 0x10
 } EvtCutinSequenceTable;
 
 typedef struct EvtEventWork EvtEventWork;
 
+// The cut-in sequence count of the scene package, and the four values of the current sequence (both return 1 when the package has one).
+u32 FUN_00397520(EvtEventWork* work, s32* outCount);
+u32 FUN_00397870(EvtEventWork* work, s32 subIndex, s32* outA, s32* outB, s32* outC, s32* outD);
 u32 FUN_00397580(EvtEventWork* work, s32 subIndex, u16* outValue);
 void FUN_00397450(void);
 

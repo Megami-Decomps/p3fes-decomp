@@ -13,7 +13,7 @@
 #include "Kernel/Kwln/kwln.h"
 #include "Main/Battle/Panel/bp_tex.h"
 #include "libc.h"
-u32 brItem0025f4a0(void);
+void* brItem0025f4a0(KwlnTask* task);
 void brItem0025f510(KwlnTask* task);
 typedef void (*SflPselStateCallback)(u32 state, u32 value);
 typedef void (*SflPselDrawCallback)(void* quad, u32 layer, u32 group, u32 pass, u32 blend);
@@ -527,7 +527,7 @@ KwlnTask* brItemCreateStockOverBgTask(KwlnTask* parent, void* battle_data)
 
     work = RwMalloc(sizeof(*work), rwMEMHINTDUR_GLOBAL);
     task = kwlnTaskInitEx("stock over bg", 0x18b5, 1, 2,
-                          (KwlnTaskUpdateFunc)brItem0025f4a0,
+                          brItem0025f4a0,
                           brItem0025f510, work);
     kwlnTaskAddChild(parent, task);
     work->flags = 0;
@@ -553,15 +553,15 @@ KwlnTask* brItemCreateStockOverBgTask(KwlnTask* parent, void* battle_data)
 
 /* Recovered battle-misc harvest: 0x0025F370-0x0025FC50 */
 // FUN_0025f4a0
-u32 brItem0025f4a0(void)
+void* brItem0025f4a0(KwlnTask* task)
 {
     FUN_0025da30();
     FUN_0025ed40();
     K_ASSERT(sBrItem != NULL, 0x75);
     if ((sBrItem->flags & 1) == 0) {
-        return -1;
+        return KWLNTASK_STOP;
     }
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 
 // FUN_0025f510

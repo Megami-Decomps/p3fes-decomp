@@ -26,4 +26,16 @@ void mdlSetWrapperValue(int wrapper, u32 value);
 MdlEffectListNode* FUN_0031d7e0(MdlEffectListNode** list, const void* source, s32 size, u16 matrixIndex, u32 flags);
 void mdlClearWrapperHandle(MdlFileAttachment *wrapper);
 
+void func_0031d9c0(MdlEffectListNode** list, Model* model);
+u32 FUN_0031dff0(const void *source, s32 size);
+void func_0031e240(u8 *attachment, void *model);
+u32 FUN_0031e420(u16 type, u16 id);
+u32 func_0031ebe0(MdlCueOwner *owner);
+void func_0031eeb0(MdlCueOwner *owner);
+void func_0031eee0(MdlCue **slot);
+u32 func_00320880(RwStream *stream, MdlMatAnimNode **list, u32 chunkTag, void *clump);
+
+void func_0031dc80(u8 **list, s32 mode);
+void func_0031dd40(u8 **list, const RwRGBA *color);
+
 #endif

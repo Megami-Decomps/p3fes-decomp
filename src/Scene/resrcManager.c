@@ -295,6 +295,7 @@ u32 resrcMngGetTotalResInList(ResrcManager* resManager, u8 resType)
 #include "Kosaka/Field/k_dungeon.h"
 #include "Kosaka/Field/k_field.h"
 #include "Kernel/Kwln/kwlnTask.h"
+#include "Yajima/y_misc_callees.h"
 typedef int (*code)(...);
 typedef u32 undefined3;
 typedef u32 int3;
@@ -316,7 +317,6 @@ u16 MT_Scene_CreateResLightNpc(u16 resId);
 u16 MT_Scene_CreateResModelFld(u16 resId, Model* mdl);
 void FUN_003b55d0(u32 index,RwV4d *color);
 u32 FUN_003b5620(int param_1,int param_2);
-void FUN_003b7090(u64 param_1);
 void MT_Scene_SetResAngles(u64 param_1,RwV3d *param_2);
 u32 MT_Scene_SetResEnabled(Resrc* param_1,int param_2);
 u32 MT_Scene_GetSegmentHeading(float *param_1,float *param_2,float *param_3,float *param_4);

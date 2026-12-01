@@ -15,6 +15,7 @@
 #include "datCalendar.h"
 #include "Main/Game/game_support.h"
 #include "rw/rwcore.h"
+#include "rwEngineCalls.h"
 #include "temporary.h"
 
 
@@ -48,7 +49,6 @@ typedef struct MaestroAnimationRecord
 } MaestroAnimationRecord;
 
 extern void H_Maestro_00111c50(KwlnTask* hmaestroTask);
-extern void* func_004aa3d0(f32 param_1);
 extern void* func_004aa410(RwCamera* camera);
 extern void func_004a9d80(RwV2d* param_1, RwV2d* param_2, RwV2d* param_3);
 extern void* func_004a9bf0();
@@ -108,8 +108,8 @@ typedef struct MaestroStreamWork
 
 
 static const RwV3d sRotationAxisZ = {0.0f, 0.0f, 1.0f};
-extern RwMatrix* RwMatrixRotateOneMinusCosineSine(RwMatrix* matrix, const RwV3d* unitAxis, RwReal oneMinusCosine, RwReal sine, RwOpCombineType combineOp);
-extern RwV3d* RwV3dTransformPoints(RwV3d* pointsOut, const RwV3d* pointsIn, RwInt32 numPoints, const RwMatrix* matrix);
+extern RwMatrix* func_004c2fc0(RwReal oneMinusCosine, RwReal sine, RwMatrix* matrix, const RwV3d* unitAxis, RwOpCombineType combineOp);
+extern RwV3d* func_004c6c20(RwV3d* pointsOut, const RwV3d* pointsIn, RwUInt32 numPoints, const RwMatrix* matrix);
 static const char* const sCutinPackNames[225] = {
     "c01_1100.cpk", "c01_1101.cpk", "c01_1201.cpk", "c01_1c00.cpk",
     "c01_3101.cpk", "c02_1101.cpk", "c02_1102.cpk", "c02_1104.cpk",
@@ -177,7 +177,6 @@ extern u32 func_004a5540(void* resource);
 extern void func_004a6200(void* resource, const f32* uv0, const f32* uv1, const f32* uv2, const f32* uv3);
 extern void func_004ac120(void* resource, f32* output);
 extern u32 func_004ac390(void* resource);
-extern void func_004cde90(void* resource);
 extern void func_0010ec50(KwlnTask* task);
 extern void* D_00833a40[];
 extern void* func_0018b6d0(s32 size);
@@ -229,6 +228,7 @@ typedef struct MaestroBlobTaskWork
 #include "h_fade.h"
 #include "h_sfdply.h"
 #include "rw/rwplcore.h"
+#include "rwEngineCalls.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 
 #define HSFD_TABLE(base, index) ((u8*)(base) + ((index) * 0x28))
@@ -268,10 +268,6 @@ static u8* sSfdFrameBuffers[4];
 static HSfdDmaDescriptor sSfdDmaDescriptor;
 static s32 sSfdResumePending;
 static s32 sSfdResumeThreadId;
-extern void* func_004cdf30(void* raster, s32 palette);
-extern void* func_004ce200(void* raster, void* mipData, s32 level);
-extern void* func_004cde00(void* raster);
-extern void func_004cde40(void* raster);
 extern void* RwStreamOpen(s32 source, s32 mode, void* stream);
 
 extern void func_00117470(KwlnTask* task);
@@ -1571,12 +1567,11 @@ f32 func_00112740(MaestroRenderNode* sample)
     return (f32)value;
 }
 
-/* measured: campD8SetSprite 906 -> 8 edit instructions: opt_loop_invariants on (906 -> 826; the vertex-fill and polynomial constants are formed once ahead of their loops, as retail) and opt_lifetimes on (94 -> 83; the three `index` loops get their own registers as retail). */
+/* measured: campD8SetSprite needs opt_loop_invariants on (the vertex-fill and polynomial constants are formed once ahead of their loops, as retail) and opt_lifetimes on (the three index loops get their own registers as retail); 0 edits MATCH with both on. */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
-/* Residual: 8 edit instructions of 1172 (typed draft, opt_loop_invariants and opt_lifetimes on, frame 0x220 as retail; 906 -> 8 raw). What reproduced retail's shape: four separate 8-byte UV swap temporaries (swap0, swap2, swap1, swap3 in that order); a vertex-colour unpack in each of the three `index` arms, each with its own record address, and u8 channels (signed products and the signed /255 and /128 divisions); the record's resourceIndex read once into a local (retail keeps resourceIndex * 4 in $s0 through the whole function, the fourth saved register); every extension block storing the four vertices' positions first and then their UVs (83 -> 13: the extraHeight and extraWidth blocks had each vertex's position and UV interleaved, which made the scheduler hold the UV loads across the corner stores); and MaestroBlobNode.output typed MaestroOutputRecord* (it was void*, which made every record field a base-first `output + 0x74`-style sum: 826 -> 174 with the fields read straight off `node->blob->output[node->outputIndex]`, 174 -> 116 once the casts were gone, and func_001126b0 / func_00112740 closed); the sprite extent converted into the f32 local `extent` and the pivot subtracted from it in the next statement (116 -> 94 as two stores to source[3]; 13 -> 12 with the local, which keeps the extent in a register instead of storing the intermediate); the angle wrap tested through the shared inline `!kwlnDegreesWithinHalfTurn(angle)` (Kernel/Kwln/kwln.h; retail materialises the compare and flips it with xori: 12 -> 8; datCalendar func_001875f0 uses the same helper at both its wrap loops and closes with it). Still open: the first raster read forms `blob + 0x104` before adding resourceIndex * 4 (`addiu $v0,$a0,0x104; addu; lw 0`) where this body folds the displacement (pointer local, `*(base + i)`, u32 index, blob local and a table-pointer local all fold the same); and the alpha-loss scale reads the u8 alpha (`andi $t2,$t2,0xFF` in place) ahead of the factor where this body forms the factor in $t7 first and narrows alpha into a fresh register (operand order, a scale local, a split product and a u8 cast gave the same 8). */
-// FUN_001127D0 NONMATCHING
+// FUN_001127D0
 void campD8SetSprite(MaestroRenderNode* node, u32 setStates)
 {
     RwIm2DVertex vertices[4];
@@ -1588,7 +1583,6 @@ void campD8SetSprite(MaestroRenderNode* node, u32 setStates)
     RwV2d swap1;
     RwV2d swap2;
     RwV2d swap3;
-    RwRaster* raster;
     f32 recipZ;
     f32 angle;
     f32 x;
@@ -1622,17 +1616,16 @@ void campD8SetSprite(MaestroRenderNode* node, u32 setStates)
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, 2);
         RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
-        RwRenderStateSet((RwRenderState)0xb, 6);
-        RwRenderStateSet((RwRenderState)0xa, 5);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, 6);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, 5);
         RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, 4);
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
     }
-        resourceIndex = node->blob->output[node->outputIndex].resourceIndex;
-    raster = node->blob->resources[resourceIndex];
-    if (raster != NULL)
+    resourceIndex = node->blob->output[node->outputIndex].resourceIndex;
+    if (node->blob->resources[resourceIndex] != NULL)
     {
-        width = raster->width;
-        height = raster->height;
+        width = node->blob->resources[resourceIndex]->width;
+        height = node->blob->resources[resourceIndex]->height;
         uv[0].x = (f32)node->blob->output[node->outputIndex].left;
         uv[0].x /= (f32)width;
         uv[0].y = (f32)node->blob->output[node->outputIndex].top;
@@ -1742,8 +1735,8 @@ void campD8SetSprite(MaestroRenderNode* node, u32 setStates)
         polynomial = x2 * polynomial + (-0.16666667f);
         cubic = x2 * x;
         sine = x + cubic * polynomial;
-        rotation = RwMatrixRotateOneMinusCosineSine(matrix, &sRotationAxisZ, oneMinusCosine, sine, rwCOMBINEREPLACE);
-        RwV3dTransformPoints(transformed, source, 4, rotation);
+        rotation = func_004c2fc0(oneMinusCosine, sine, matrix, &sRotationAxisZ, rwCOMBINEREPLACE);
+        func_004c6c20(transformed, source, 4, rotation);
         RwMatrixDestroy(rotation);
         for (index = 0; index < 4; index++)
         {
@@ -1823,7 +1816,11 @@ void campD8SetSprite(MaestroRenderNode* node, u32 setStates)
                 alpha = alpha * 255 / 128;
             }
         }
-        alpha = alpha * (255 - node->alphaLoss) / 255;
+        {
+            s32 fadedAlpha = alpha;
+            fadedAlpha *= 255 - node->alphaLoss;
+            alpha = fadedAlpha / 255;
+        }
         if (node->alphaCutoff < alpha)
         {
             alpha -= node->alphaCutoff;
@@ -3092,7 +3089,7 @@ void* func_001166a0(KwlnTask* parent, u32 param, u32 param2)
 }
 
 // FUN_00116760
-u8 func_00116760(KwlnTask* task)
+u32 func_00116760(KwlnTask* task)
 {
     return ((MaestroSceneWork*)task->workData)->state == 3;
 }
@@ -3309,7 +3306,7 @@ void* func_00116e20(KwlnTask* parent, u32 param)
 }
 
 // FUN_00116ED0
-u8 func_00116ed0(KwlnTask* task)
+u32 func_00116ed0(KwlnTask* task)
 {
     return ((MaestroPartWork*)task->workData)->state == 3;
 }

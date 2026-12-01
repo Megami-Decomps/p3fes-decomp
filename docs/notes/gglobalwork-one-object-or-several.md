@@ -55,6 +55,23 @@ shapes would be a codegen-motivated restructure, not recovered truth, so it was 
   form reaches retail's shape.
 * `func_0017ac60` is BIG (`0x836200` plus 0x5a7..0x5ae): one struct, and the dates folded into the base register by
   `opt_loop_invariants` are what differ; the overlay that matches is a pun (`struct { u8 unused[0x5a7]; ... }`).
+  **Update (floors round): MATCH, no overlay.** `DatGlobal* global = &gGlobalWork;` then `global->calendarWork.dates[i]`
+  (the way `func_0017adf0` reaches the same array) keeps 0x5a7 as the load displacement: the walk is `gGlobalWork + i * 4`, base
+  first. Reading through a pointer to the dates folds the 0x5a7 into the base. The same shape (a pointer to the OWNER object, the
+  member then the element in the access) is what to try on the other three.
 
 The four demoted functions keep the honest member form and a `Residual:` that cites this note: `func_0017ac60`,
 `FUN_0017b660`, `func_0016ddd0`, `FUN_001729d0` (812 + 180 bytes).
+
+## Addendum (floors round): two of the four closed with typed forms
+
+The "pointer rvalue" shape needs no cast. mwcc folds the member address into one `lui`/`addiu` constant when the source READS an
+element of the array member, and keeps the index-first shape when the source FORMS a pointer `member + i`:
+
+* `FUN_0017b660` (11 -> 0): `return (gGlobalWork.flags[index / 32] & (1u << (index % 32))) != 0 ? 4 : 0;` in both arms (the old
+  `word = gGlobalWork.flags + index / 32; ... *word & mask` was the pointer-forming spelling). Same shape as `datGetFlag`.
+* `func_0016ddd0` (5 -> 0): a local `u8* counters = SOCIAL_LINK_BLOCK->extraCounters;` indexed at each use
+  (`counters[index]`), not a single `counters + index` pointer.
+
+`FUN_001729d0` still differs by 4 (direct element, a local record pointer and an inline accessor were measured: all fold the
+whole offset into the load); `func_0017ac60` is an earlier batch's row.

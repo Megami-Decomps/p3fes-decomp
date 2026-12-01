@@ -23,7 +23,6 @@ extern f32 fabsf(f32 value);
 #pragma intrinsic fabsf
 #define MODEL_PATH "model/"
 u32 func_0031c820(u16 type, u16 id, char* dst);
-u32 func_0031e420(u16 type, u16 id);
 
 
 
@@ -130,10 +129,10 @@ u32 FUN_00320fb0(u16 param_1);
 void mdlReleaseU16Ref(int wrapper);
 u32 mdlRetainU16Ref(int wrapper);
 void mdlAppendU32Entry(MdlU32List *list, u32 value);
-extern void FUN_0034fd70(void *object, s32 *packedColor);
 extern u64 func_0010a240();
+/* Retail view (config/retail_view_allowlist.txt): func_0031dc80 hands its incoming word to func_0034fd70 unnarrowed. */
+extern void func_0034fd70(void *object, s32 row);
 extern u32 FUN_001a6400(u32 wrapper,u8 *value);
-extern u64 FUN_001b5ae0();
 extern u32 func_001eda00(u32 wrapper, u32 value);
 extern void FUN_00317a20(Model* param_1);
 extern s32 func_0048ef30(RpUserDataArray *array);
@@ -147,6 +146,7 @@ typedef void (*MdlVoidFn)(...);
 #include "rw/rpworld.h"
 #include "rw/rphanim.h"
 #include "h_cdvd.h"
+#include "Kosaka/Field/k_fldrc.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 extern void Vpad_MarkDirty();
 extern void func_001ee220();
@@ -807,7 +807,7 @@ u32 func_0031c820(u16 type, u16 id, char* dst)
             else
             {
                 weaponType = datCalcGetHeldWeaponType(datGetUnit(1));
-                if (weaponType == 0 && datGetFlag(0x15) == 0 && datGetFlag(0x1310) == 0 && func_0031e420(1, 1) == 0)
+                if (weaponType == 0 && datGetFlag(0x15) == 0 && datGetFlag(0x1310) == 0 && FUN_0031e420(1, 1) == 0)
                 {
                     sprintf(dst, "%splayer/bc001_wp0_c9.RMD", MODEL_PATH);
                 }
@@ -1121,7 +1121,7 @@ u32 mdlFileResolvePackPath(u16 type, u16 id, char* dst)
     }
     func_0031c820(type, id, path);
     len = strlen(path);
-    if (!func_0031e420(type, id))
+    if (!FUN_0031e420(type, id))
     {
         path[len - 3] = 'p';
         path[len - 2] = 'a';
@@ -1295,7 +1295,7 @@ void func_0031d9c0(MdlEffectListNode** list, Model* model)
 }
 
 // FUN_0031DC80
-void func_0031dc80(u8 **list, s32 *color)
+void func_0031dc80(u8 **list, s32 mode)
 {
     void *payload;
     MdlEffectListNode *node;
@@ -1304,7 +1304,7 @@ void func_0031dc80(u8 **list, s32 *color)
     while (node != NULL) {
         payload = node->handle;
         if (payload != 0) {
-            FUN_0034fd70(payload, color);
+            func_0034fd70(payload, mode);
         }
         node = node->next;
     }
@@ -1330,7 +1330,7 @@ void mdlEffectListCallFlagged(u32 *list, s16 unusedIndex)
 }
 
 // FUN_0031DD40
-void func_0031dd40(u8 **list, s32 *color)
+void func_0031dd40(u8 **list, const RwRGBA *color)
 {
     void *payload;
     MdlEffectListNode *node;
@@ -1429,7 +1429,7 @@ void mdlEffectListReleaseHandles(u32 *list)
 
 
 // FUN_0031DFF0
-u32 FUN_0031dff0(const void *source, u32 size)
+u32 FUN_0031dff0(const void *source, s32 size)
 {
     MdlFileSharedResource *block;
     MdlRefWrapper *wrapper;
@@ -1617,7 +1617,7 @@ int mdlFileSelectCacheSlot(u16 type, u16 id)
 
 
 // FUN_0031E420
-u32 FUN_0031e420(u16 type, u32 id)
+u32 FUN_0031e420(u16 type, u16 id)
 {
     u32 available;
     s32 index;
@@ -2752,7 +2752,7 @@ f32 mdlMatAnimMaxDuration(u8 **list)
 
 
 // FUN_00320880
-u32 func_00320880(RwStream *stream, MdlMatAnimNode **list, s32 chunkTag, void *clump)
+u32 func_00320880(RwStream *stream, MdlMatAnimNode **list, u32 chunkTag, void *clump)
 {
     MdlMatAnimChunkHeader header;
     MdlMatAnimSearch search;

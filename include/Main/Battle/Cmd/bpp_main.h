@@ -2,6 +2,7 @@
 #define BPP_MAIN_H
 
 #include "Utils.h"
+#include "Main/Battle/Panel/bpp_panel.h"
 
 // 0x1690 bytes. One party member record of the battle-order panel.
 typedef struct BppMainEntry
@@ -14,14 +15,7 @@ typedef struct BppMainEntry
     s32 value14;        // 0x014
     s32 value18;        // 0x018
     s32 value1c;        // 0x01c
-    u8  panel[0x510];   // 0x020
-    u32 unk_530;        // 0x530
-    f32 unk_534;        // 0x534
-    u8  unk_538[0x320]; // 0x538
-    u32 maxHp;          // 0x858
-    u32 unk_85c;        // 0x85c
-    u32 sp;             // 0x860
-    u8  unk_864[0xe2c]; // 0x864
+    BppPanelWork panel; // 0x020. The rest of the record: BppPanelWork is 0x1670 bytes
 } BppMainEntry;         // 0x1690
 typedef char BppMainEntry_size_must_be_0x1690[sizeof(BppMainEntry) == 0x1690 ? 1 : -1];
 
@@ -49,7 +43,7 @@ void bppMain0020f260(void);
 void bppMain0020f3b0(void);
 void bppMain0020f570(void);
 void bppMain0020f680(void);
-u8* bppMain0020f720(u16 pcId);
+BppMainEntry* bppMain0020f720(u16 pcId);
 void bppMain0020f7d0(u16 pcId);
 void bppMain0020f8b0(u16 pcId);
 void bppMain0020f9a0(s16 pcId);

@@ -3,6 +3,7 @@
 
 #include "type.h"
 #include "Event/mt_evtNode.h"
+#include "Event/mt_evtMisc.h"
 #include "PackedRgba.h"
 #include "Kernel/Kwln/kwlnTask.h"
 
@@ -11,26 +12,6 @@ EvtChildNode* FUN_00361830(EvtEventWork* menu);
 // Menu stack push / pop.
 void FUN_0036f5f0(u32 menuId, u16 cursor, u16 page, EvtEventWork* menu);
 s32 FUN_0036f640(EvtEventWork* menu);
-
-// Running-event record behind the event task (task work data; FUN_003980e0 returns it).
-typedef struct EvtEntryRecord
-{
-    u8 unk_00[0xc];
-    u32 majorNo;    // 0x0c
-    u32 minorNo;    // 0x10
-    s32 param14;    // 0x14
-    u8 unk_18[4];   // 0x18
-    u32 word1c;     // 0x1c: the words up to 0x30 are copied into the scene source by FUN_0036db20
-    u32 word20;     // 0x20
-    u32 word24;     // 0x24
-    u32 word28;     // 0x28
-    u32 word2c;     // 0x2c
-    u32 word30;     // 0x30
-    u32 word34;     // 0x34: the last three go to FUN_003942f0
-    u32 word38;     // 0x38
-    u32 word3c;     // 0x3c
-} EvtEntryRecord;
-EvtEntryRecord* FUN_003980e0(KwlnTask* task);
 
 // Debug-menu helpers defined in mt_evtMisc.c.
 void FUN_00389b50(EvtNode* node);
@@ -120,11 +101,13 @@ u32 FUN_00386940(EvtEventWork* menu, int value0, f32 value1);
 u32 FUN_00386a00(EvtEventWork* menu, u32 value0);
 
 // Defined in mt_evtMisc.c (event numbers, resource mode).
+// The resource picker's table of ids, its count, the selected index and the pointer to the edit window's value slot.
+void FUN_00386390(u16** outTable, s32** outFirst, u32** outSecond, s32** outValue);
 u32 FUN_00386e10(EvtEventWork* work);
 u32 FUN_00386e30(EvtEventWork* work);
+void FUN_0038a590(EvtEventWork* work, s32 slot);
 void FUN_0038a620(EvtEventWork* work, s32 slot);
 
-void* FUN_00386ae0(s32 size, s32 pool); // event allocation: RwCalloc plus per-pool accounting
  // event free: RwFree plus per-pool accounting
 void FUN_00386c40(s32 pool, s32 size); // per-pool byte counter update
  // main event update state

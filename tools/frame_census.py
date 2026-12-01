@@ -114,6 +114,8 @@ def main():
 
     import tempfile
     objdir = Path(tempfile.mkdtemp())
+    import atexit, shutil
+    atexit.register(shutil.rmtree, objdir, ignore_errors=True)
     hits, totals = [], Counter()
     for i, (f, funcs) in enumerate(sorted(want.items()), 1):
         obj, _log = V.compile_object(V.REPO / f, cfg, objdir)

@@ -191,6 +191,13 @@ enum {
     BPP_PANEL_FLAG_ACTION_OVERLAY = 0x200,
 };
 
+void func_0022c850(BppPanelWork* object);
+void func_0022c8a0(BppPanelWork* work);
+void func_0022df10(BppPanelWork* work);
+void func_0022e900(BppPanelWork* work, s32 value);
+void func_0022e9a0(BppPanelWork* work, s32 value);
+void func_0022f1c0(BppPanelWork* work, u32 event);
+void func_0022e780(BppPanelWork* panel, u32 command);
 void bppPanelDrawParameterLayout(BppPanelWork* work);
 void bppPanelRequestStatusRefresh(BppPanelWork* work);
 void bppPanelCancelStatusRefresh(BppPanelWork* work);
@@ -202,5 +209,6 @@ void bppPanelEnableActionOverlay(BppPanelWork* work);
 void bppPanelDisableActionOverlay(BppPanelWork* work);
 void bppPanelSetPrimaryAnimation(float value, BppPanelWork* work);
 void bppPanelSetSecondaryAnimation(float value, BppPanelWork* work);
+void func_0022c720(BppPanelWork* object, u32 style);
 
 #endif

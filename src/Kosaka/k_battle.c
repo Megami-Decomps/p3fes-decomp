@@ -325,9 +325,10 @@ u32 func_001d8e60(KwlnTask* owner, FldUnit* pc, FldUnit* ec)
 }
 
 /* Party hit points as this unit sees them. Retail converts both results to float as unsigned 32-bit values with no
- * mask (`bltz $v0` / `srl; andi; or; cvt.s.w; add.s` at 0x001d93d0 and 0x001d9414), so the unit declared the getters
+ * mask (`bltz $v0` / `srl, andi, or, cvt.s.w, add.s` at 0x001d93d0 and 0x001d9414), so the unit declared the getters
  * itself with a 32-bit result, old style; Main/g_data.h (u16 results) is not included here. The ids are passed as
  * s16 (`lh $a0`). */
+
 extern u32 datGetHp();
 extern u32 datGetMaxHp();
 /* Same result type as Main/g_data.h; declared here because this unit cannot include that header (it would bring the

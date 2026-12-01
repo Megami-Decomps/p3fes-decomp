@@ -5,18 +5,29 @@ import io
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
 import proto_conflicts as P  # noqa: E402
 
+_TMP = []
+
+
+def tmpdir():
+    """a scratch folder that is removed when the test run ends (never a bare mkdtemp: nothing would delete it)"""
+    d = tempfile.TemporaryDirectory()
+    _TMP.append(d)
+    return Path(d.name)
+
+
 MARK = '/* #line %d\t"%s"\t/* stack depth %d */\n'
 
 
 def analyse(body, files=None, name="x.c"):
     """the declarations of a hand-written preprocessed unit; `files` are written under a temp root so lines can be found."""
-    root = Path(tempfile.mkdtemp())
+    root = tmpdir()
     for rel, text in (files or {}).items():
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -117,7 +128,7 @@ class LocationTests(unittest.TestCase):
                  "include/h.h": "typedef int T;\nvoid in_header(T a);\n"}
         body = (MARK % (1, "h.h", 1) + "typedef int T;\nvoid in_header(T a);\n" + MARK % (2, "x.c", 0)
                 + "extern void first(int a);\nextern int second(void);\nvoid third(void) { first(1); }\n")
-        root = Path(tempfile.mkdtemp())
+        root = tmpdir()
         for rel, text in files.items():
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
             (root / rel).write_text(text)
@@ -127,7 +138,7 @@ class LocationTests(unittest.TestCase):
 
     def test_two_headers_of_one_basename_are_told_apart_by_the_include_directive(self):
         files = {"src/x.c": "#include \"a/t.h\"\n#include \"b/t.h\"\n", "include/a/t.h": "void from_a(int a);\n", "include/b/t.h": "void from_b(int b);\n"}
-        root = Path(tempfile.mkdtemp())
+        root = tmpdir()
         for rel, text in files.items():
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
             (root / rel).write_text(text)
@@ -138,7 +149,7 @@ class LocationTests(unittest.TestCase):
 
     def test_a_part_included_by_a_relative_path_is_normalised(self):
         files = {"src/x.c": '#include "../src/y_part.c"\n', "src/y_part.c": "void in_part(int a);\n"}
-        root = Path(tempfile.mkdtemp())
+        root = tmpdir()
         for rel, text in files.items():
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
             (root / rel).write_text(text)
@@ -201,6 +212,38 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(P.display_name({"FUN_00100EC0", "H_Cdvd_Destroy"}), "H_Cdvd_Destroy")
         self.assertEqual(P.display_name({"FUN_00100EC0"}), "func_00100ec0")
 
+    def test_a_view_declares_the_function_under_the_canonical_spelling_the_rule_name_dupes_uses(self):
+        # `FUN_001749a0` (defined so) is the spelling, though the report labels the conflict by the lowercase func_ one
+        self.assertEqual(P.canonical_name({"FUN_001749a0", "func_001749a0"}, {"FUN_001749a0"}), "FUN_001749a0")
+        self.assertEqual(P.canonical_name({"FUN_001749a0", "func_001749a0"}, {"func_001749a0"}), "func_001749a0")
+        with mock.patch.object(P, "registry_addresses", lambda: {}):
+            self.assertEqual(P.canonical_name({"FUN_001749a0", "func_001749a0"}), "func_001749a0")        # nothing registered: func_ first
+        with mock.patch.object(P, "registry_addresses", lambda: {"FUN_001749a0": 0x1749A0}):
+            self.assertEqual(P.canonical_name({"FUN_001749a0", "func_001749a0"}), "FUN_001749a0")         # the registered spelling
+            self.assertEqual(P.canonical_name({"FUN_001749a0", "func_001749a0"}, {"func_001749a0"}), "func_001749a0")   # a definition beats the registry
+        # a real name beats every address spelling, definition or not; the report's label is unchanged
+        self.assertEqual(P.canonical_name({"FUN_00100EC0", "H_Cdvd_Destroy"}, {"FUN_00100EC0"}), "H_Cdvd_Destroy")
+        self.assertEqual(P.display_name({"FUN_001749a0", "func_001749a0"}), "func_001749a0")
+
+    def test_a_view_under_the_definitions_spelling_is_right_and_under_the_other_is_a_second_spelling(self):
+        root = tmpdir()
+        P._LINES.clear()
+        self.addCleanup(P._LINES.clear)
+        (root / "src").mkdir()
+        (root / "src/callee.c").write_text("unsigned short FUN_00100000(short id)\n{\n    return id;\n}\n".replace(chr(92) + "n", chr(10)), encoding="latin-1")
+        (root / "src/caller.c").write_text("extern int FUN_00100000(int id);" + chr(10), encoding="latin-1")
+        units = [("src/callee.c", [site("src/callee.c", 1, "unsigned short", ["short"], kind="def", name="FUN_00100000")]),
+                 ("src/caller.c", [site("src/caller.c", 1, "int", ["int"], name="FUN_00100000")]),
+                 ("src/other.c", [site("src/other.c", 1, "unsigned short", ["short"], name="func_00100000")])]
+        ev = "true: lhu of the id at 0x1a2b3c in the callee; retail: andi 0xffff at 0x4d5e6f in the caller"
+        view = dict(function="FUN_00100000", file="src/caller.c", view="int FUN_00100000(int id);", evidence=ev, line=1, error=None)
+        self.assertEqual(P.view_problems(units, views=[view], seed=None, root=root), [])
+        wrong = dict(view, function="func_00100000", view="int func_00100000(int id);")
+        (root / "src/caller.c").write_text("extern int func_00100000(int id);" + chr(10), encoding="latin-1")
+        P._LINES.clear()
+        problems = P.view_problems(units, views=[wrong], seed=None, root=root)
+        self.assertTrue(any("one real name is FUN_00100000" in x for x in problems), problems)
+
     def test_kinds_of_difference(self):
         ref = ("void", ("int", "const char*"), False)
         k = lambda *s: P.kind_of(ref, ("void", tuple(s), False))
@@ -225,11 +268,131 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(sorted(sum(n for _b, n in g) for g in parts), [7, 8])
 
 
+class RetailViewTests(unittest.TestCase):
+    """config/retail_view_allowlist.txt: a caller's evidenced per-file view of a callee is not a conflict site, and a malformed, header-bound,
+    second-spelling, evidence-less or stale line fails"""
+
+    EVIDENCE = "true: lhu of the id at 0x1a2b3c in the callee's body; retail: andi 0xffff at 0x4d5e6f in the caller on the narrowed result"
+
+    def setUp(self):
+        self.root = tmpdir()
+        P._LINES.clear()
+        self.addCleanup(P._LINES.clear)
+        (self.root / "src").mkdir()
+        (self.root / "src/callee.c").write_text("unsigned short f(short id)\n{\n    return id;\n}\n", encoding="latin-1")
+        (self.root / "src/caller.c").write_text('#include "h.h"\n\nextern int f(int id);\n\nint g(int q)\n{\n    return f(q);\n}\n', encoding="latin-1")
+        (self.root / "src/other.c").write_text("extern long long f(long long id);\n", encoding="latin-1")
+        self.units = [("src/callee.c", [site("src/callee.c", 1, "unsigned short", ["short"], kind="def")]),
+                      ("src/h", [site("include/h.h", 3, "unsigned short", ["short"])]),
+                      ("src/caller.c", [site("src/caller.c", 3, "int", ["int"])]),
+                      ("src/other.c", [site("src/other.c", 1, "long long", ["long long"])])]
+
+    def view(self, **kw):
+        e = dict(function="f", file="src/caller.c", view="int f(int id);", evidence=self.EVIDENCE, line=1, error=None)
+        e.update(kw)
+        return e
+
+    def merge(self, views):
+        return P.merge(self.units, views=views, root=self.root)
+
+    def problems(self, views, seed=None):
+        return P.view_problems(self.units, views=views, seed=seed, root=self.root)
+
+    def test_a_listed_view_is_not_a_conflict_site_and_the_other_one_still_is(self):
+        c = self.merge([self.view()])
+        self.assertEqual([r["file"] for r in c["f"]["bad"]], ["src/other.c"])
+        self.assertTrue([r for r in c["f"]["rows"] if r["file"] == "src/caller.c"][0]["view"])
+        self.assertEqual(self.problems([self.view()]), [])
+
+    def test_with_every_disagreeing_site_a_listed_view_the_function_is_no_conflict_at_all(self):
+        c = self.merge([self.view(), self.view(file="src/other.c", view="long long f(long long id);")])
+        self.assertEqual(c, {})
+
+    def test_a_view_whose_declaration_reads_differently_is_not_exempt_and_is_stale(self):
+        views = [self.view(view="int f(long id);")]
+        self.assertEqual(len(self.merge(views)["f"]["bad"]), 2)
+        self.assertIn("stale, the declaration is gone", self.problems(views)[0])
+
+    def test_a_view_whose_declaration_was_deleted_is_stale(self):
+        (self.root / "src/caller.c").write_text("int g(int q)\n{\n    return q;\n}\n", encoding="latin-1")
+        P._LINES.clear()
+        self.assertIn("stale", self.problems([self.view()])[0])
+
+    def test_a_view_the_caller_now_agrees_with_is_stale(self):
+        self.units[2] = ("src/caller.c", [site("src/caller.c", 1, "unsigned short", ["short"])])
+        (self.root / "src/caller.c").write_text("extern unsigned short f(short id);\n", encoding="latin-1")
+        P._LINES.clear()
+        problems = self.problems([self.view(view="unsigned short f(short id);")])
+        self.assertTrue(any("agrees with the true type now" in x for x in problems), problems)
+
+    def test_a_view_with_no_other_declaration_carrying_the_true_type_is_stale(self):
+        self.units = [self.units[2]]
+        problems = self.problems([self.view()])
+        self.assertTrue(any("no other declaration carries the true type" in x for x in problems), problems)
+
+    def test_a_view_in_a_header_is_refused(self):
+        entry = P.read_views_text("f | include/h.h | int f(int id); | " + self.EVIDENCE)[0]
+        self.assertIn("never a header", entry["error"])
+
+    def test_the_evidence_must_name_both_the_true_type_and_the_retail_instruction(self):
+        for ev, fragment in (("true: lhu of the id in the callee body", "needs both"),
+                             ("retail: andi 0xffff at 0x4d5e6f in the caller", "needs both"),
+                             ("true: ; retail: andi 0xffff at 0x4d5e6f", "`true:` part"),
+                             ("true: lhu of the id in the body; retail:", "`retail:` part"),
+                             ("because retail does it", "needs both")):
+            entry = P.read_views_text("f | src/caller.c | int f(int id); | " + ev)[0]
+            self.assertIsNotNone(entry["error"], ev)
+            self.assertIn(fragment, entry["error"], ev)
+        ok = P.read_views_text("f | src/caller.c | int f(int id); | " + self.EVIDENCE)[0]
+        self.assertIsNone(ok["error"])
+
+    def test_a_line_with_a_missing_field_is_malformed(self):
+        self.assertIn("function | caller file | view | evidence", P.read_views_text("f | src/caller.c | int f(int id);")[0]["error"])
+        self.assertIn("does not declare f", P.read_views_text("f | src/caller.c | int g(int id); | " + self.EVIDENCE)[0]["error"])
+
+    def test_a_view_under_a_second_spelling_is_refused(self):
+        self.units[2] = ("src/caller.c", [site("src/caller.c", 1, "int", ["int"], name="FUN_00100000")])
+        self.units[0] = ("src/callee.c", [site("src/callee.c", 1, "unsigned short", ["short"], kind="def", name="func_00100000")])
+        (self.root / "src/caller.c").write_text("extern int FUN_00100000(int id);\n", encoding="latin-1")
+        (self.root / "src/callee.c").write_text("unsigned short func_00100000(short id)\n{\n    return id;\n}\n", encoding="latin-1")
+        P._LINES.clear()
+        views = [self.view(function="FUN_00100000", view="int FUN_00100000(int id);")]
+        problems = self.problems(views)
+        self.assertTrue(any("one real name is func_00100000" in x for x in problems), problems)
+
+    def test_after_the_seeding_closes_a_new_line_fails_and_a_missing_one_is_fine(self):
+        self.assertEqual(self.problems([self.view()], seed={("f", "src/caller.c")}), [])
+        self.assertEqual(self.problems([], seed={("f", "src/caller.c")}), [])
+        problems = self.problems([self.view()], seed={("g", "src/other.c")})
+        self.assertTrue(any("added after the seeding closed" in x for x in problems), problems)
+
+    def test_a_line_listed_twice_is_refused(self):
+        problems = self.problems([self.view(), self.view(line=2)])
+        self.assertTrue(any("listed twice" in x for x in problems), problems)
+
+    def test_the_seed_command_refuses_once_the_set_is_frozen_and_a_header(self):
+        with mock.patch.object(P, "read_view_seed", lambda path=None: {("f", "src/caller.c")}):
+            self.assertEqual(P.seed_views(self.units, ["f"], "src/caller.c", self.EVIDENCE), 2)
+        self.assertEqual(P.seed_views(self.units, ["f"], "include/h.h", self.EVIDENCE), 2)
+        self.assertEqual(P.seed_views(self.units, ["f"], "src/caller.c", "no evidence"), 2)
+
+    def test_seeding_writes_the_declaration_as_the_caller_spells_it_and_close_freezes_the_set(self):
+        views, seed = self.root / "views.txt", self.root / "seed.txt"
+        with mock.patch.object(P, "VIEWS", views), mock.patch.object(P, "VIEW_SEED", seed), mock.patch.object(P, "REPO", self.root):
+            self.assertEqual(P.seed_views(self.units, ["f"], "src/caller.c", self.EVIDENCE), 0)
+            line = [x for x in views.read_text().splitlines() if x and not x.startswith("#")][0]
+            self.assertEqual(line, "f | src/caller.c | int f(int id); | " + self.EVIDENCE)
+            self.assertEqual(P.close_views(), 0)
+            self.assertEqual(P.read_view_seed(), {("f", "src/caller.c")})
+            self.assertEqual(P.seed_views(self.units, ["f"], "src/other.c", self.EVIDENCE), 2)     # closed: nothing more can be seeded
+            self.assertEqual(P.close_views(), 2)
+
+
 class DeadPrototypeTests(unittest.TestCase):
     """A function prototype of a .c that nothing in its unit mentions again."""
 
     def dead(self, files, results):
-        root = Path(tempfile.mkdtemp())
+        root = tmpdir()
         for rel, text in files.items():
             path = root / rel
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -272,7 +435,7 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(P.gate({"a": 2}, {"a": 2}), [])
 
     def test_baseline_round_trip_and_comments(self):
-        path = Path(tempfile.mkdtemp()) / "b.txt"
+        path = tmpdir() / "b.txt"
         P.write_baseline({"zeta": 2, "alpha": 1}, path)
         text = path.read_text()
         self.assertTrue(text.startswith("# "))
@@ -280,7 +443,7 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(P.read_baseline(path), {"alpha": 1, "zeta": 2})
 
     def test_update_refuses_to_add_or_raise_a_line_and_ratchets_down(self):
-        path = Path(tempfile.mkdtemp()) / "b.txt"
+        path = tmpdir() / "b.txt"
         P.write_baseline({"a": 3, "b": 1}, path)
         saved_collect, saved_merge, saved_baseline = P.collect, P.merge, P.BASELINE
         P.BASELINE = path

@@ -89,9 +89,9 @@ typedef struct BtlFormationDispatchWork {
 extern void func_002bfcb0(BtlAction *action,BtlTargetSelection *selection,u32 sideFlags,u32 filterFlags,u32 statusMask);
 extern u16 func_002bff60(BtlAction* action, BtlTargetSelection* selection, u16 skillId, s32 keepSides);
 // Typed alias for callers that consume the helper's full 16-bit result.
-bool btlCond_MYID(int action, int conditionValue);
+u32 btlCond_MYID(BtlAction* action, u32 conditionValue);
 extern u32 func_002c2ed0(BtlAction* action, s32 element, int flag);
-extern bool func_002c3400(BtlAction* action);
+extern u32 func_002c3400(BtlAction* action, u32 selector);
 typedef struct BtlTargetRank
 {
     BtlAction* action;
@@ -365,7 +365,7 @@ s32 btlCond_ENWEAK_PAI(BtlAction *action, u32 value) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)((s32)action), value, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 6, (FormationPredicate)btlCond_MYWEAK);
+    return (int)func_002c1080((int)((s32)action), value, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 6, btlCond_MYWEAK);
 }
 #pragma pop
 
@@ -380,7 +380,7 @@ s32 btlCond_ENWEAK_ST_PAI(BtlAction *action, u32 value) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)((s32)action), value, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 6, (FormationPredicate)btlCond_MYWEAK);
+    return (int)func_002c1080((int)((s32)action), value, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 6, btlCond_MYWEAK);
 }
 #pragma pop
 
@@ -397,7 +397,7 @@ s32 btlCond_ENWEAK_DW_PAI(s32 action, u32 value)
   } else {
       shift = 0;
   }
-  return (int)func_002c1080((int)action, value, (u32)(1 << (shift & 0xffff) & 0xffff), 0x80000, 7, (FormationPredicate)btlCond_MYWEAK);
+  return (int)func_002c1080((int)action, value, (u32)(1 << (shift & 0xffff) & 0xffff), 0x80000, 7, btlCond_MYWEAK);
 }
 #pragma pop
 
@@ -416,7 +416,7 @@ u32 btlCond_MYATTRSKIL(BtlAction* action, u32 option)
     u16 skill;
 
     unit = action->unit;
-    current = FUN_003082f0(unit->datUnit, 0);
+    current = func_003082f0(unit->datUnit, 0);
     if (current == option) {
         result = 1;
     } else {
@@ -427,7 +427,7 @@ u32 btlCond_MYATTRSKIL(BtlAction* action, u32 option)
         while (index < count) {
             entry = &skills[index];
             if ((*entry != 0) && (*entry < 0x1d0)) {
-                current = FUN_003082f0(unit->datUnit, *entry);
+                current = func_003082f0(unit->datUnit, *entry);
                 if (current == option) {
                     skill = *entry;
                     if (skill >= 0x270) {
@@ -507,13 +507,13 @@ u32 func_002c2ed0(BtlAction* action, s32 element, int flag)
 #pragma pop
 
 // FUN_002C30F0
-u32 btlCond_MYNOMAL(BtlAction* action, s32 skillId)
+u32 btlCond_MYNOMAL(BtlAction* action, u32 skillId)
 {
     return func_002c2ed0(action, skillId, 1);
 }
 
 // FUN_002C3120
-u32 btlAICommandNomalCheckNoGate(BtlAction* action, s32 skillId)
+u32 btlAICommandNomalCheckNoGate(BtlAction* action, u32 skillId)
 {
     return func_002c2ed0(action, skillId, 0);
 }
@@ -529,7 +529,7 @@ s32 btlCond_ENNOMAL(BtlAction *action, u32 value) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)((s32)action), value, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0xA, (FormationPredicate)btlCond_MYNOMAL);
+    return (int)func_002c1080((int)((s32)action), value, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0xA, btlCond_MYNOMAL);
 }
 #pragma pop
 
@@ -544,7 +544,7 @@ s32 btlCond_ENNOMAL_ST(BtlAction *action, u32 value) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)((s32)action), value, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0xA, (FormationPredicate)btlCond_MYNOMAL);
+    return (int)func_002c1080((int)((s32)action), value, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0xA, btlCond_MYNOMAL);
 }
 #pragma pop
 
@@ -561,7 +561,7 @@ s32 btlCond_ENNOMAL_DW(s32 action, u32 value)
   } else {
       shift = 0;
   }
-  return (int)func_002c1080((int)action, value, (u32)(1 << (shift & 0xffff) & 0xffff), 0x80000, 0xb, (FormationPredicate)btlCond_MYNOMAL);
+  return (int)func_002c1080((int)action, value, (u32)(1 << (shift & 0xffff) & 0xffff), 0x80000, 0xb, btlCond_MYNOMAL);
 }
 #pragma pop
 
@@ -624,8 +624,7 @@ u32 btlCond_ENOVERLV(BtlAction *action, u32 levelGap)
 
 // FUN_002c3400
 
-bool func_002c3400(BtlAction* action)
-
+u32 func_002c3400(BtlAction* action, u32 selector)
 {
   return func_00301ca0(action->unit->datUnit) != 0;
 }
@@ -927,17 +926,17 @@ u32 btlAICommandPickMpMax(void)
 
 // FUN_002C3E20
 s32 btlAICommandPickMyBad(BtlAction *formation, u32 flags) {
-    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 0, (FormationPredicate)btlCond_MYBAD);
+    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 0, btlCond_MYBAD);
 }
 
 // FUN_002C3E60
 s32 btlAICommandPickNotMyBad(BtlAction *formation, u32 flags) {
-    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 1, (FormationPredicate)btlCond_MYBAD);
+    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 1, btlCond_MYBAD);
 }
 
 // FUN_002C3EA0
 s32 btlAICommandPickId(BtlAction *formation, u32 flags) {
-    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 0, (FormationPredicate)btlCond_MYID);
+    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 0, btlCond_MYID);
 }
 
 // FUN_002C3EE0
@@ -977,42 +976,42 @@ u32 btlAICommandPickMyAi(BtlAction* action)
 
 // FUN_002C4000
 s32 btlAICommandPickMyHansya(BtlAction *formation, u32 flags) {
-    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 0, (FormationPredicate)btlCond_MYHANSYA);
+    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 0, btlCond_MYHANSYA);
 }
 
 // FUN_002C4040
 s32 btlAICommandPickMyKyusyu(BtlAction *formation, u32 flags) {
-    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 0, (FormationPredicate)btlCond_MYKYUSYU);
+    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 0, btlCond_MYKYUSYU);
 }
 
 // FUN_002C4080
 s32 btlAICommandPickMyMukou(BtlAction *formation, u32 flags) {
-    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 0, (FormationPredicate)btlCond_MYMUKOU);
+    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 0, btlCond_MYMUKOU);
 }
 
 // FUN_002C40C0
 s32 btlAICommandPickMyWeak(BtlAction *formation, u32 flags) {
-    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 0, (FormationPredicate)btlCond_MYWEAK);
+    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 0, btlCond_MYWEAK);
 }
 
 // FUN_002C4100
 s32 btlAICommandPickNotMyHansya(BtlAction *formation, u32 flags) {
-    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 1, (FormationPredicate)btlCond_MYHANSYA);
+    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 1, btlCond_MYHANSYA);
 }
 
 // FUN_002C4140
 s32 btlAICommandPickNotMyKyusyu(BtlAction *formation, u32 flags) {
-    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 1, (FormationPredicate)btlCond_MYKYUSYU);
+    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 1, btlCond_MYKYUSYU);
 }
 
 // FUN_002C4180
 s32 btlAICommandPickNotMyMukou(BtlAction *formation, u32 flags) {
-    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 1, (FormationPredicate)btlCond_MYMUKOU);
+    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 1, btlCond_MYMUKOU);
 }
 
 // FUN_002C41C0
 s32 btlAICommandPickNotMyWeak(BtlAction *formation, u32 flags) {
-    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 1, (FormationPredicate)btlCond_MYWEAK);
+    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 1, btlCond_MYWEAK);
 }
 
 // FUN_002c4200
@@ -1069,78 +1068,78 @@ u32 btlAICommandPickAppoint(BtlAction* action,u32 selector)
 // FUN_002C43A0
 u32 btlAICommandPickMyDown(BtlAction *action)
 {
-    return btlAICommandSelectCandidates(action, UNIT_BADSTATUS_DOWN, 0, 0, 0, (FormationPredicate)btlCond_MYBAD);
+    return btlAICommandSelectCandidates(action, UNIT_BADSTATUS_DOWN, 0, 0, 0, btlCond_MYBAD);
 }
 
 // FUN_002C43E0
 u32 btlAICommandPickNotMyDown(BtlAction *action)
 {
-    return btlAICommandSelectCandidates(action, UNIT_BADSTATUS_DOWN, 0, 0, 1, (FormationPredicate)btlCond_MYBAD);
+    return btlAICommandSelectCandidates(action, UNIT_BADSTATUS_DOWN, 0, 0, 1, btlCond_MYBAD);
 }
 
 // FUN_002C4420
 s32 btlAICommandPickMyHansyaExcludingDown(BtlAction *formation, u32 flags) {
-    return (s32)btlAICommandSelectCandidates(formation, flags, 1048576, 0, 0, (FormationPredicate)btlCond_MYHANSYA);
+    return (s32)btlAICommandSelectCandidates(formation, flags, 1048576, 0, 0, btlCond_MYHANSYA);
 }
 
 // FUN_002C4460
 s32 btlAICommandPickMyKyusyuExcludingDown(BtlAction *formation, u32 flags) {
-    return (s32)btlAICommandSelectCandidates(formation, flags, 1048576, 0, 0, (FormationPredicate)btlCond_MYKYUSYU);
+    return (s32)btlAICommandSelectCandidates(formation, flags, 1048576, 0, 0, btlCond_MYKYUSYU);
 }
 
 // FUN_002C44A0
 s32 btlAICommandPickMyMukouExcludingDown(BtlAction *formation, u32 flags) {
-    return (s32)btlAICommandSelectCandidates(formation, flags, 1048576, 0, 0, (FormationPredicate)btlCond_MYMUKOU);
+    return (s32)btlAICommandSelectCandidates(formation, flags, 1048576, 0, 0, btlCond_MYMUKOU);
 }
 
 // FUN_002C44E0
 s32 btlAICommandPickMyWeakExcludingDown(BtlAction *formation, u32 flags) {
-    return (s32)btlAICommandSelectCandidates(formation, flags, 1048576, 0, 0, (FormationPredicate)btlCond_MYWEAK);
+    return (s32)btlAICommandSelectCandidates(formation, flags, 1048576, 0, 0, btlCond_MYWEAK);
 }
 
 // FUN_002C4520
 s32 btlAICommandPickNotMyHansyaExcludingDown(BtlAction *formation, u32 flags) {
-    return (s32)btlAICommandSelectCandidates(formation, flags, 1048576, 0, 1, (FormationPredicate)btlCond_MYHANSYA);
+    return (s32)btlAICommandSelectCandidates(formation, flags, 1048576, 0, 1, btlCond_MYHANSYA);
 }
 
 // FUN_002C4560
 s32 btlAICommandPickNotMyKyusyuExcludingDown(BtlAction *formation, u32 flags) {
-    return (s32)btlAICommandSelectCandidates(formation, flags, 1048576, 0, 1, (FormationPredicate)btlCond_MYKYUSYU);
+    return (s32)btlAICommandSelectCandidates(formation, flags, 1048576, 0, 1, btlCond_MYKYUSYU);
 }
 
 // FUN_002C45A0
 s32 btlAICommandPickNotMyMukouExcludingDown(BtlAction *formation, u32 flags) {
-    return (s32)btlAICommandSelectCandidates(formation, flags, 1048576, 0, 1, (FormationPredicate)btlCond_MYMUKOU);
+    return (s32)btlAICommandSelectCandidates(formation, flags, 1048576, 0, 1, btlCond_MYMUKOU);
 }
 
 // FUN_002C45E0
 s32 btlAICommandPickNotMyWeakExcludingDown(BtlAction *formation, u32 flags) {
-    return (s32)btlAICommandSelectCandidates(formation, flags, 1048576, 0, 1, (FormationPredicate)btlCond_MYWEAK);
+    return (s32)btlAICommandSelectCandidates(formation, flags, 1048576, 0, 1, btlCond_MYWEAK);
 }
 
 // FUN_002C4620
 s32 btlAICommandPickMyHansyaRequireDown(BtlAction *formation, u32 flags) {
-    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 1, 0, (FormationPredicate)btlCond_MYHANSYA);
+    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 1, 0, btlCond_MYHANSYA);
 }
 
 // FUN_002C4660
 s32 btlAICommandPickMyKyusyuRequireDown(BtlAction *formation, u32 flags) {
-    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 1, 0, (FormationPredicate)btlCond_MYKYUSYU);
+    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 1, 0, btlCond_MYKYUSYU);
 }
 
 // FUN_002C46A0
 s32 btlAICommandPickMyMukouRequireDown(BtlAction *formation, u32 flags) {
-    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 1, 0, (FormationPredicate)btlCond_MYMUKOU);
+    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 1, 0, btlCond_MYMUKOU);
 }
 
 // FUN_002C46E0
 s32 btlAICommandPickMyWeakRequireDown(BtlAction *formation, u32 flags) {
-    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 1, 0, (FormationPredicate)btlCond_MYWEAK);
+    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 1, 0, btlCond_MYWEAK);
 }
 
 // FUN_002C4720
 s32 btlAICommandPickNotId(BtlAction *formation, u32 flags) {
-    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 1, (FormationPredicate)btlCond_MYID);
+    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 1, btlCond_MYID);
 }
 
 // FUN_002c4760
@@ -1169,13 +1168,13 @@ u32 btlAICommandPickRnd(BtlAction* action)
 
 // FUN_002C4820
 s32 btlAICommandPickHojo(BtlAction *formation, u32 flags) {
-    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 0, (FormationPredicate)func_002c3400);
+    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 0, func_002c3400);
 }
 
 // FUN_002C4860
 u32 btlAICommandPickNotHojo(BtlAction *action, u32 selector)
 {
-    return btlAICommandSelectCandidates(action, selector, 0, 0, 1, (FormationPredicate)func_002c3400);
+    return btlAICommandSelectCandidates(action, selector, 0, 0, 1, func_002c3400);
 }
 
 /* W322 probe: func_002c48a0 with opt_loop_invariants on improved normalized_diff 206 -> 48 (object 484/496). */
@@ -1378,7 +1377,7 @@ s32 func_002c5030(BtlAction* action, BtlAction* target, s32 mode, s32 flag)
 
     count = 0;
     unit = action->unit;
-    if (func_002c2ed0(target, FUN_003082f0(unit->datUnit, 0), 1)) {
+    if (func_002c2ed0(target, func_003082f0(unit->datUnit, 0), 1)) {
         candidates[0] = 0;
         count++;
     }
@@ -1391,7 +1390,7 @@ s32 func_002c5030(BtlAction* action, BtlAction* target, s32 mode, s32 flag)
         if (*entry == 0 || *entry >= 0x1d0) {
             continue;
         }
-        element = FUN_003082f0(unit->datUnit, *entry);
+        element = func_003082f0(unit->datUnit, *entry);
         elementFlags = FUN_003080c0(element);
         if (flag == 0) {
             if ((elementFlags & 0x1fe) == 0) {
@@ -1800,7 +1799,7 @@ s32 func_002c5fc0(BtlAction* action, BtlAction* target, s32 element, s32 flag)
     }
     count = 0;
     unit = action->unit;
-    current = FUN_003082f0(unit->datUnit, 0);
+    current = func_003082f0(unit->datUnit, 0);
     if (current == wanted && func_002c2ed0(target, current, 1)) {
         candidates[0] = 0;
         count++;
@@ -1814,7 +1813,7 @@ s32 func_002c5fc0(BtlAction* action, BtlAction* target, s32 element, s32 flag)
         if (*entry == 0 || *entry >= 0x1d0) {
             continue;
         }
-        current = FUN_003082f0(unit->datUnit, *entry);
+        current = func_003082f0(unit->datUnit, *entry);
         if (current != wanted) {
             continue;
         }

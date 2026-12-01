@@ -20,9 +20,9 @@
 #include "Event/mt_evtMisc.h"
 #include "Kosaka/Field/k_sceneDraw.h"
 #include "Event/mt_evtMain.h"
+#include "Scene/mt_sceneFunc.h"
 
 extern void SceneDraw_SetCustomLight(u16 resTypeId, u32 customLight);
-extern RwRGBAReal* func_001a0d00(void);
 extern RwRGBAReal* func_001a0d40(void);
 
 typedef int (*code)(...);
@@ -53,7 +53,6 @@ extern MtEvtWeightEntry DAT_009589e0[];
 extern EvtChildNode gEvtEaseClipboard; // the child copied by FUN_0038a140
 extern EvtRecordTable gEvtChildTemplateTable[];
 enum { EVT_POOL_MISC = 12 };
-extern void FUN_003bb280(int param_1);
 extern void FUN_00359380(f32 param_1,void *param_2,int param_3);
 extern int func_0031b680(u16 param_1,u16 param_2,u32 *param_3,int *param_4);
 extern u32 MT_Scene_SetResActive(int param_1,int param_2);
@@ -64,7 +63,6 @@ extern u32 gEvtEaseClipboardKind;
 f32 evtCommandParamF32(s32 param);
 u32 FUN_00397580(EvtEventWork* work, s32 subIndex, u16* outValue);
 void FUN_0038b140(EvtLightBurst *burst);
-int FUN_001a0d00();
   // Residual: this body is the goto structure rewritten as if/else, with the aliases
   // and every field typed. What is left (nd 126) is block order: retail lays the
   // current-child matrix copy and the empty-child fill out in the opposite order to
@@ -228,7 +226,7 @@ void FUN_00386e50(void)
 
 
 // FUN_00386F70
-void FUN_00386f70(float depth,f32 *origin,f32 *size,u8 *colorValue)
+void FUN_00386f70(float depth,RwV2d *origin,RwV2d *size,RwRGBA *colorValue)
 {
   RwIm2DVertex vertices[6];
   RwRGBA color;
@@ -241,11 +239,11 @@ void FUN_00386f70(float depth,f32 *origin,f32 *size,u8 *colorValue)
   EvtRenderFrame *camera;
   RwRenderStateSetFunc* setState;
 
-  left = (s32)*origin;
-  right = (s32)(*origin + *size);
-  top = (s32)origin[1];
-  bottom = (s32)(origin[1] + size[1]);
-  color = *(RwRGBA *)colorValue;
+  left = (s32)origin->x;
+  right = (s32)(origin->x + size->x);
+  top = (s32)origin->y;
+  bottom = (s32)(origin->y + size->y);
+  color = *colorValue;
 
   camera = (EvtRenderFrame *)kwlnGetMainCamera();
   recipZ = 1.0f / camera->scale;
@@ -567,7 +565,7 @@ void FUN_00388000(f32* position, f32* size, f32* uv0, f32* uv1, u32* texture, Rw
     RwIm2DRenderPrimitive(3, vertices, 6);
 }
 // FUN_00388A40
-void FUN_00388a40(float depth,f32 *from,f32 *to,u8 *colorValue)
+void FUN_00388a40(float depth,RwV2d *from,RwV2d *to,RwRGBA *colorValue)
 {
   RwIm2DVertex vertices[6];
   RwRGBA color;
@@ -580,11 +578,11 @@ void FUN_00388a40(float depth,f32 *from,f32 *to,u8 *colorValue)
   EvtRenderFrame *camera;
   RwRenderStateSetFunc* setState;
 
-  left = (s32)*from;
-  right = (s32)*to;
-  top = (s32)from[1];
-  bottom = (s32)to[1];
-  color = *(RwRGBA *)colorValue;
+  left = (s32)from->x;
+  right = (s32)to->x;
+  top = (s32)from->y;
+  bottom = (s32)to->y;
+  color = *colorValue;
 
   camera = (EvtRenderFrame *)kwlnGetMainCamera();
   recipZ = 1.0f / camera->scale;
@@ -1232,30 +1230,12 @@ u32 FUN_0038a4b0(EvtEventWork* work, const EvtChildNode* child, u32* value, u32*
 
 
 // FUN_0038A590
-void FUN_0038a590(int work,int slot)
+void FUN_0038a590(EvtEventWork* work, s32 slot)
 {
-    u32 first;
-    u32 second;
-    u32 *src;
-    u32 *dst;
-    int count;
-    int offset;
-    src = (u32 *)MT_Scene_GetRes(0x1e59);
-    if ((slot < 3) && (src != (u32 *)0x0)) {
-        offset = (int)slot * 0x110;
-        dst = (u32 *)(offset + work + 0x328);
-        count = 0x22;
-        do {
-            first = *src;
-            second = src[1];
-            src = src + 2;
-            count = count + -1;
-            *dst = first;
-            dst[1] = second;
-            dst = dst + 2;
-        } while (0 < count);
+    ResrcType07* source = (ResrcType07*)MT_Scene_GetRes(0x1e59);
+    if (slot < 3 && source != NULL) {
+        work->sceneSnapshots[slot] = *source;
     }
-    return;
 }
 
 
@@ -1647,8 +1627,8 @@ void FUN_0038b140(EvtLightBurst *burst)
     for (i = 0; i < burst->count; i++) {
       FUN_0038af70(&burst->entries[i]);
     }
-    first = (f32 *)FUN_001a0d00();
-    second = (f32 *)FUN_001a0d00();
+    first = (f32 *)func_001a0d00();
+    second = (f32 *)func_001a0d00();
     table = (u32 *)func_001a0d80();
     if (first != 0) {
       color0 = burst->color0[0];

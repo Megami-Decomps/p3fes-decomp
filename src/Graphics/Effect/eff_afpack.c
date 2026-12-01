@@ -17,6 +17,7 @@
 #include "Main/Battle/Result/br_root.h"
 #include "Main/Battle/Result/sfl_root.h"
 #include "Graphics/Model/mdlManager.h"
+#include "rwEngineCalls.h"
 typedef struct Model Model;
 #define MDL_READASYNC 0
 #define MODEL_TYPE_FLD 4
@@ -182,7 +183,6 @@ extern void func_00491a80(void* manager);
 extern void* func_00491880(void);
 extern void func_004919b0(void* manager, void* geometry, s32 index);
 extern void func_00493b60(void* geometry);
-extern void FUN_004caf80(void* object);
 extern void func_00494cc0(void* object);
 extern void* func_00494be0(void);
 extern void func_00494d50(void* material, void* texture);
@@ -194,7 +194,6 @@ extern RuntimeListNode* gAfPackNodeHead;
 extern void* D_007CE2D0;
 extern RwTexture* D_007CE2D4;
 extern void func_001edbe0(RuntimeRenderCollection* work);
-extern void func_001edf10(void* work);
 extern void effAfterResetCommand(RuntimeResetWork* work);
 extern void effAfterRunCommands(RuntimeCommandWork* work, u32* result);
 extern void func_00275bc0(void);
@@ -958,7 +957,7 @@ void func_001ef340(void* owner)
 
 
 // FUN_001EF500. Allocate and initialize the battle result root (BrRootWork) and its task hierarchy.
-KwlnTask* func_001ef500(const BrRootSetupParams* params)
+KwlnTask* func_001ef500(const struct BtlResult* params)
 {
     KwlnTask* task;
     BrRootWork* work;

@@ -5,6 +5,7 @@
 #include "Kosaka/k_assert.h"
 #include "Main/Battle/Result/br_item.h"
 #include "libc.h"
+#include "Event/Fcl/fclMiscTypes.h"
 typedef int (*code)(...);
 
 #define OP_MATCH_ASSERT(condition, line) \
@@ -17,10 +18,7 @@ typedef int (*code)(...);
 /* Retail helpers used by the opening/ending result state. */
 
 extern void *FUN_001749a0(u16 id);
-extern u32 fclMisc003c9ab0(struct KwlnTask *task);
 extern void func_003c9ba0(struct KwlnTask *task, void *paramA);
-extern void fclMesWindowSetUserData(struct KwlnTask *window, u32 userData);
-extern void FUN_003c9d00(struct KwlnTask *task, u32 flags);
 extern void func_003c9d80(struct KwlnTask *task, u32 flags);
 extern void brLvpnlDisableDrawing(void);
 extern void brLvpnlEnableDrawing(void);

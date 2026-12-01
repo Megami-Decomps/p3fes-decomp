@@ -63,6 +63,7 @@ typedef struct SflSprite
 #include "Main/Social/gc_modelTwinTypes.h"
 #include "Main/Battle/Panel/sfl_dataTwinTypes.h"
 #include "libc.h"
+#include "rwEngineCalls.h"
 
 /* Camera prefix up to the view window (RwCamera prefix). */
 typedef struct GcCameraView
@@ -77,14 +78,6 @@ typedef struct PanelQuaternion {
     f32 z;
     f32 w;
 } PanelQuaternion;
-typedef struct PanelVideoMode {
-    s32 width;
-    s32 height;
-    s32 depth;
-    u32 flags;
-    s32 refreshRate;
-    s32 format;
-} PanelVideoMode;
 typedef struct PanelTransform {
     u8 unknown00[0x10];
     PanelQuaternion rotation;
@@ -95,8 +88,6 @@ typedef struct PanelTransform {
     u8 color[4];
 } PanelTransform;
 extern void pscBuildModelMatrix(RwMatrix* output, const PanelTransform* transform);
-extern void* func_004ca5b0(void);
-extern void func_004ca560(void* viewport, void* cameraData);
 static const RwV3d sGcModelLightAxis = { 0.0f, 0.0f, 1.0f }; // 0068e0c8
 static const RwV3d sGcModelModelNormal = { 0.0f, 0.0f, 1.0f }; // 0068e0d8
 static const RwV3d sGcModelFlipAxis = { 0.0f, 1.0f, 0.0f }; // 0068e0e8
@@ -410,43 +401,43 @@ void func_0020b250(PscModel* model)
 // FUN_0020c320
 void pscModelScreenPos(s32 unused, const f32* source, f32 scale, void* viewport)
 {
-    s32 size[8];
+    RwVideoMode size;
     f32* viewWindow;
     f32 panelScale = scale;
     f32* out = viewport;
 
     viewWindow = &((GcCameraView*)kwlnGetMainCamera())->windowX;
-    func_004ca560(size, func_004ca5b0());
-    out[0] = panelScale * (viewWindow[0] * (1.0f + (-source[0] / (f32)(size[0] >> 1))));
-    out[1] = panelScale * (viewWindow[1] * (1.0f + (-source[1] / (f32)(size[1] >> 1))));
+    func_004ca560(&size, func_004ca5b0());
+    out[0] = panelScale * (viewWindow[0] * (1.0f + (-source[0] / (f32)(size.width >> 1))));
+    out[1] = panelScale * (viewWindow[1] * (1.0f + (-source[1] / (f32)(size.height >> 1))));
     out[2] = panelScale;
 }
 
 // FUN_0020c400
 void func_0020c400(void* unused, const f32* source, f32 scale, void* viewport)
 {
-    s32 size[8];
+    RwVideoMode size;
     f32* viewWindow;
     f32 panelScale = scale;
     f32* out = viewport;
 
     viewWindow = &((GcCameraView*)kwlnGetMainCamera())->windowX;
-    func_004ca560(size, func_004ca5b0());
-    out[0] = panelScale * (viewWindow[0] * (1.0f + (-(source[0] - 0.5f) / (f32)(size[0] >> 1))));
-    out[1] = panelScale * (viewWindow[1] * (1.0f + (-(source[1] - 0.5f) / (f32)(size[1] >> 1))));
+    func_004ca560(&size, func_004ca5b0());
+    out[0] = panelScale * (viewWindow[0] * (1.0f + (-(source[0] - 0.5f) / (f32)(size.width >> 1))));
+    out[1] = panelScale * (viewWindow[1] * (1.0f + (-(source[1] - 0.5f) / (f32)(size.height >> 1))));
     out[2] = panelScale;
 }
 
 // FUN_0020c500
 f32 pscModelPanelScale(const f32* value, f32 scale)
 {
-    s32 size[8];
+    RwVideoMode size;
     f32* viewWindow;
     f32 panelScale = scale;
 
     viewWindow = &((GcCameraView*)kwlnGetMainCamera())->windowX;
-    func_004ca560(size, func_004ca5b0());
-    return (6.0f * value[11] * (f32)(size[0] >> 1)) / (panelScale * viewWindow[0]);
+    func_004ca560(&size, func_004ca5b0());
+    return (6.0f * value[11] * (f32)(size.width >> 1)) / (panelScale * viewWindow[0]);
 }
 
 // FUN_0020c590
@@ -684,7 +675,7 @@ void pscBuildModelMatrix(RwMatrix* output, const PanelTransform* transform)
     const RwV3d* cameraScale;
     RwMatrix* rotation;
     RwV3d scale;
-    PanelVideoMode viewport;
+    RwVideoMode viewport;
     f32 aspectRatio;
     f32 factor;
     f32 scaledX;
@@ -700,12 +691,12 @@ void pscBuildModelMatrix(RwMatrix* output, const PanelTransform* transform)
     f32 yw;
     f32 zw;
     GcCameraView* camera;
-    void* viewportData;
+    s32 viewportMode;
 
     camera = (GcCameraView*)kwlnGetMainCamera();
     cameraScale = (const RwV3d*)&camera->windowX;
-    viewportData = func_004ca5b0();
-    func_004ca560(&viewport, viewportData);
+    viewportMode = func_004ca5b0();
+    func_004ca560(&viewport, viewportMode);
 
     aspectRatio = (f32)viewport.width * cameraScale->y /
                   ((f32)viewport.height * cameraScale->x);

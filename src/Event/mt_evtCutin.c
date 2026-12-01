@@ -150,7 +150,7 @@ void evtCutinSetSequenceIndex(EvtEventWork* work, s32 index)
 }
 
 // FUN_00397520
-u32 FUN_00397520(EvtEventWork* work, u32* outCount)
+u32 FUN_00397520(EvtEventWork* work, s32* outCount)
 {
     EvtSceneSource* data;
     EvtCutinSequenceTable* table;
@@ -374,7 +374,7 @@ s32 FUN_003977c0(EvtEventWork* work, u32* outA, u32* outB, u32* outC)
 }
 
 // FUN_00397870
-u32 FUN_00397870(EvtEventWork* work, s32 subIndex, u32* outA, u32* outB, u32* outC, u32* outD)
+u32 FUN_00397870(EvtEventWork* work, s32 subIndex, s32* outA, s32* outB, s32* outC, s32* outD)
 {
     EvtSceneSource* data;
     EvtCutinSequenceTable* table;

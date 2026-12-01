@@ -153,7 +153,7 @@ typedef struct FclBankSlot {
 } FclBankSlot;
 
 typedef struct FclBankTable {
-    s32 unk_00;               /* 0x00 */
+    struct KwlnTask* task;    /* 0x00 the bank manager task (func_003b4ee0 stores it) */
     FclBankSlot slots[3];     /* 0x04 */
 } FclBankTable;
 
@@ -242,10 +242,12 @@ typedef struct FclCombineItemWork {
     FclCombineMatch match; /* 0x64 */
 } FclCombineItemWork;
 
+typedef struct Model Model;
+
 // Head of the work area of the bank manager's task
 typedef struct FclBankTaskWork {
     u8 unk_00[0x18]; /* 0x00 */
-    s32 child;       /* 0x18. Child task, 0 for none */
+    Model* child;    /* 0x18. The model the task streams in, 0 for none */
 } FclBankTaskWork;
 
 /* Fusion-list work object (defined in fclCombineMisc.c). Declared here because FUN_003d9820,

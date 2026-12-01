@@ -10,28 +10,25 @@
 #include "Event/Comu/comuFunction.h"
 #include "Main/Battle/Data/datCalc.h"
 #include "Main/Battle/Data/datPersonaTypes.h"
+#include "Main/Battle/Data/datPersona.h"
 #include "Event/mt_evtMisc.h"
 #include "datCalendar.h"
 #include "Main/admini.h"
 #include "comuData.h"
 #include "Event/mt_evtMenu.h"
 #include "comuTimerSequence.h"
+#include "Scene/mt_sceneFunc.h"
 #include "Event/mt_evtCustomEvent.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 
 
 void func_00171110(short, short);
-void datPersonaAddToNaturalStatHeroPersona(u16, u16, char);
-void datPersonaAddToBonusStatByPcId(int pcId, int statId, int amount);
 
-int FUN_003bded0(int param_1);
-u32 datPersonaGetRow(u16);
 void FUN_003a4220(int param_1, ...);
 void FUN_00171c40(s32 socialLink, s32 enabled);
 void FUN_00172200(s32 socialLink, s32 enabled);
 short FUN_00175360();
 u32 FUN_003c3f40(u32 param_1);
-int FUN_00173780(u16, u16);
 extern ComuSasoiCandidate DAT_00958400;
 extern u8 DAT_0095841e[];
 
@@ -49,17 +46,14 @@ const char* h_camp_getCharmLevelString(short);
 const char* h_camp_getCourageLevelString(short);
 void FUN_003a4270(int param_1, ...);
 void FUN_003a4010(int param_1, ...);
-int FUN_003beab0(u32 param_1, u32 param_2, int *param_3);
 ComuDayEvent* FUN_003beb10(int eventId);
 u32 FUN_003c43f0();
 void FUN_003952d0(int param_1, int param_2, int param_3);
 void func_00176fb0(u16, u16*, int*);
-u32 FUN_0030bbb0(u8);
 u32 FUN_003c3f80(s32 socialLink);
 int FUN_003beca0(void* param_1);
 u16* FUN_003bee80(int param_1, int *param_2);
-void mtMiscStopSoundChannel(int param_1, int param_2);
-u16 FUN_001752b0();
+void mtMiscStopSoundChannel(int channel, int fadeFrames);
 void func_0016e2b0(short, int);
 /* Old-style on purpose: the retail call in scrComuSetDayEventValue evaluates its arguments in K&R order (the two gp loads, then the
  * values[slot] load before the slot move); the prototype in datSocialLink.h reorders them (nd 17). */
@@ -404,7 +398,7 @@ u32 scrComu0035fbd0(void)
     K_ASSERT(statId < 5, 0x186);
     amount = scrGetIntPara(1);
     personaId = FUN_00175360();
-    datPersonaAddToNaturalStatHeroPersona(personaId, statId & 0xffff, amount);
+    datPersonaAddToNaturalStatHeroPersona(personaId, statId, amount);
     return 1;
 }
 
@@ -414,12 +408,13 @@ u32 scrComu0035fc70(void)
     int pcId;
     int statId;
     int amount;
+    extern void datPersonaAddToBonusStatByPcId(u16 pcId, u16 statId, int amount);
 
     pcId = scrGetIntPara(0);
     statId = scrGetIntPara(1);
     K_ASSERT(statId < 5, 0x19a);
     amount = scrGetIntPara(2);
-    datPersonaAddToBonusStatByPcId(pcId & 0xffff, statId & 0xffff, amount);
+    datPersonaAddToBonusStatByPcId(pcId, statId, amount);
     return 1;
 }
 
@@ -432,7 +427,7 @@ u32 scrComu0035fd00(void)
     statId = scrGetIntPara(0);
     K_ASSERT(statId < 5, 0x1af);
     personaId = FUN_00175360();
-    scrSetIntReturnVal(FUN_00173780(personaId, statId & 0xffff) & 0xff);
+    scrSetIntReturnVal(FUN_00173780(personaId, statId));
     return 1;
 }
 
@@ -847,7 +842,7 @@ u32 scrComu00360b70(void)
     found = func_0016dbc0(socialLink, &personaId);
     if (found == 1) {
         if (handle >= 0) {
-            FUN_003a4220(handle, 0, datPersonaGetRow((u16)personaId));
+            FUN_003a4220(handle, 0, datPersonaGetRow(personaId));
         }
         scrSetIntReturnVal(personaId);
     } else {

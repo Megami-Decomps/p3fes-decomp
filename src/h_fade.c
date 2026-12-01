@@ -23,7 +23,7 @@ static inline f32 MaestroBig2_mulFirst(f32 left, f32 right)
     return right * left;
 }
 
-extern void FUN_0034fd70(FadeDayEpl* epl, s32 layer);
+extern void func_0034fd70(FadeDayEpl* epl, s32 layer);
 
 static s16 sFadeType;                  // 007cdf08
 static s16 sFadeCounter;               // 007cdf04
@@ -498,8 +498,8 @@ static void H_Fade_Day()
                 sFadeDayEplAlphaFrame++;
                 eplColor.a = (u8)((sFadeDayEplAlphaFrame * 255) / 100);
             }
-            mdlEffectSetPackedColor(sFadeDayEpl, (s32*)&eplColor);
-            FUN_0034fd70(sFadeDayEpl, 7);
+            mdlEffectSetPackedColor(sFadeDayEpl, &eplColor);
+            func_0034fd70(sFadeDayEpl, 7);
             sFadeCounter = sFadeDuration;
             break;
 
@@ -529,7 +529,7 @@ static void H_Fade_Day()
             mdlEffectSetChildPositionVec(sFadeDayEpl, &origin.x);
             FUN_0034ff70(sFadeDayEpl, 1.0f);
             FUN_0034fd30(sFadeDayEpl);
-            FUN_0034fd70(sFadeDayEpl, 7);
+            func_0034fd70(sFadeDayEpl, 7);
 
             if (sFadeDayTmx != NULL)
             {
@@ -576,7 +576,7 @@ static void H_Fade_Day()
             mdlEffectSetChildPositionVec(sFadeDayEpl, &origin.x);
             FUN_0034ff70(sFadeDayEpl, 1.0f);
             FUN_0034fd30(sFadeDayEpl);
-            FUN_0034fd70(sFadeDayEpl, 7);
+            func_0034fd70(sFadeDayEpl, 7);
 
             sFadeDayTmx = func_0010c3a0(sFadeDayTmxRequest, &resourceReady, 0);
             if (resourceReady == 0)

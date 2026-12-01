@@ -6,30 +6,17 @@
 #include "include_asm.h"
 #include "rw/rwplcore.h"
 #include "Kernel/Kwln/kwln.h"
-#include "fmGslContTwinTypes.h"
 #include "nmCmdList.h"
 #include "fmGslCont.h"
+#include "itfMesFrame.h"
 #include "frTagTable.h"
+#include "Event/Fcl/fclMiscTypes.h"
+#include "Event/Fcl/fclCombineTypes.h"
+#include "fr_font_internal.h"
 typedef int (*code)(...);
 typedef u32 undefined3;
 typedef u32 int3;
 /* Pool node: doubly linked, with its slot index in the low byte of the third word. */
-/* 6-byte node of the run-length code tree: two child indices, the second
- * of which doubles as the literal byte on a leaf (child[0] == 0). */
-typedef struct FmGslContCodeNode
-{
-    u16 unused;        /* 0x00 */
-    u16 child[2];      /* 0x02 */
-} FmGslContCodeNode;
-
-/* Per-run tables: the code tree, the bit-offset table and the bit words. */
-typedef struct FmGslContCodeDir
-{
-    const FmGslContCodeNode* nodes; /* 0x00 */
-    u8* offsets;       /* 0x04 */
-    u16* codes;        /* 0x08 */
-} FmGslContCodeDir;
-
 typedef struct FmGslContNode FmGslContNode;
 
 /* Links precede the payload returned by fmGslContPopNode. */
@@ -53,56 +40,19 @@ struct FmGslContNode
     s32 index;               // 0x08. Sign-extended byte slot index
 };
 
-typedef struct FmGslContPool
-{
-    FmGslContNode* freeHead;   // 0x00
-    FmGslContNode* freeTail;   // 0x04
-    FmGslContNode* first;      // 0x08
-    FmGslContNode* last;       // 0x0c
-} FmGslContPool;
-
-/* Stream header of the gsl container: two sub-block sizes up front and a
- * third one after the 0x10 byte colour block. */
-typedef struct FmGslContBlock
-{
-    s32 size0;        // 0x00
-    s32 size1;        // 0x04
-    u8 pad08[0x10];   // 0x08
-    s32 size2;        // 0x18
-} FmGslContBlock;
-
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
 
 extern u32 DAT_007ce650;
 extern MaestroBlobNode* gItfMesWindowSprites;
 extern RwIm2DVertex DAT_0095aec0[4];
-extern u32 DAT_007cd530;
-extern u32 DAT_007cd538;
 extern u8 DAT_007cd52c;
 extern u8 DAT_006a2a28[];
 extern u8 DAT_006a2a2c[];
 extern u8 DAT_006a2a30[];
-extern void FUN_003cfe50(void);
-extern u32 FUN_003b18c0(void);
-extern void FUN_003afa40(void);
-extern u32 FUN_00194e10(void* slot, u32 priority, u32 flags, u32 mode, code update, code destroy, void* work);
 
 #ifndef CONCAT44
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
 #endif
-
-/* Doubly linked cache-list node (0x20 bytes). The list head keeps the sentinel. */
-typedef struct GslListNode
-{
-    s32 index;                  // 0x00. Slot zero is the sentinel
-    s32 left;
-    s32 top;
-    s32 right;
-    s32 bottom;
-    u8* storage;
-    struct GslListNode* prev;    // 0x18
-    struct GslListNode* next;    // 0x1c
-} GslListNode;
 
 typedef struct GslCacheState
 {
@@ -118,40 +68,11 @@ typedef struct GslCacheState
 
 extern GslCacheState sFmGslCache;
 
-/* Four-int colour (r, g, b, a). */
-typedef struct GslColor
-{
-    s32 r;
-    s32 g;
-    s32 b;
-    s32 a;
-} GslColor;
-
-/* Free-list pool node: payload bytes follow. */
-typedef struct GslPoolNode GslPoolNode;
-
-typedef struct GslPoolNodeHeader
-{
-    s32 index;                  /* 0x00 */
-    GslPoolNode* next;          /* 0x04 */
-} GslPoolNodeHeader;
-
-typedef char GslPoolNodeHeaderSize[(sizeof(GslPoolNodeHeader) == 8) ? 1 : -1];
-
-struct GslPoolNode
-{
-    GslPoolNodeHeader header;
-    u8 payload[];              /* 0x08. Runtime-sized payload follows each node header. */
-};
-
 /* The allocation address is saved immediately before the first node. */
 typedef struct GslPoolAllocation
 {
     struct GslPoolAllocation* allocation;
 } GslPoolAllocation;
-
-/* Region 0x390000-0x3CFFFF recovered prototypes */
-void FUN_003b4b40(s32* positions, u32* colors, u8* positionIndices, u8* colorIndices, s32 unusedArg5, s32 unusedArg6);
 
 /* Region call-cast macros */
 
@@ -299,69 +220,44 @@ GslPoolNode* FUN_003b45f0(int payloadSize, int count)
 #pragma opt_propagation reset
 #pragma pop
 // FUN_003B46B0
-
-
-int * fmGslContPopNode(int pool)
-
-
-
+void* fmGslContPopNode(GslPoolNode* pool)
 {
+  GslPoolNode* node;
 
-  int *node;
-
-  int *head;
-
-  
-
-  head = (int *)pool;
-
-  node = (int *)head[1];
-
-  if (*node == 0) {
-
-    node = (int *)0x0;
-
+  node = pool->header.next;
+  if (node->header.index == 0) {
+    return NULL;
   }
-
-  else {
-
-    head[1] = node[1];
-
-    node[1] = 0;
-
-    node = node + 2;
-
-  }
-
-  return node;
-
+  pool->header.next = node->header.next;
+  node->header.next = NULL;
+  return node->payload;
 }
 // FUN_003B46F0
-u32 fmGslContPushNode(void* payload, FmGslContPool* pool)
+u32 fmGslContPushNode(void* payload, GslPoolNode* pool)
 {
-  FmGslContNode* node;
+  GslPoolNode* node;
 
   if (payload == NULL) {
     return 0;
   }
-  node = (FmGslContNode*)((FmGslContLinks*)payload - 1);
-  if (node->next != NULL) {
+  node = (GslPoolNode*)((GslPoolNodeHeader*)payload - 1);
+  if (node->header.next != NULL) {
     return 0;
   }
-  node->next = pool->freeTail;
-  pool->freeTail = node;
+  node->header.next = pool->header.next;
+  pool->header.next = node;
   return 1;
 }
 
 // FUN_003B4740
-u32 fmGslContFreeNode(int payloadAddress)
+u32 fmGslContFreeNode(GslPoolNode* pool)
 {
-    /* The allocation pointer is stored one word before the externally returned payload. */
-    RwFree((void*)((FmGslAllocation *)(payloadAddress + -4))->allocation);
+    /* The allocation pointer is stored one word before the first node, the pool handle. */
+    RwFree(((GslPoolAllocation*)pool - 1)->allocation);
     return 1;
 }
 // FUN_003B4770
-void fmGslContSetupSubBlocks(FmGslContBlock* block, u8** subBlocks)
+void fmGslContSetupSubBlocks(FmGslContBlock* block, FmGslContCodeDir* dir)
 {
     u8* bytes;
     s32 first;
@@ -371,12 +267,12 @@ void fmGslContSetupSubBlocks(FmGslContBlock* block, u8** subBlocks)
     bytes = (u8*)block;
     first = block->size0 + block->size1;
     second = first + block->size2;
-    subBlocks[0] = bytes + block->size0;
-    subBlocks[1] = bytes + first;
-    subBlocks[2] = bytes + second;
+    dir->nodes = (const FmGslContCodeNode*)(bytes + block->size0);
+    dir->offsets = bytes + first;
+    dir->codes = (u16*)(bytes + second);
 }
 // FUN_003B47B0
-int fmGslContDecodeRun(u8* out, int runIndex, s32 streamHandle, FmGslContCodeDir* dir)
+int fmGslContDecodeRun(u8* out, int runIndex, void* stream, const FmGslContCodeDir* dir)
 {
   const FmGslContCodeNode* nodes;
   const u16* codes;
@@ -427,7 +323,7 @@ int fmGslContDecodeRun(u8* out, int runIndex, s32 streamHandle, FmGslContCodeDir
 }
 
 // FUN_003B4920
-void fmGslContPoolInit(FmGslContPool* pool, u8* nodes, s32 count, s32 stride)
+void fmGslContPoolInit(FmGslContPool* pool, void* nodes, s32 count, s32 stride)
 {
     s8 index;
     FmGslContNode* current;
@@ -436,7 +332,7 @@ void fmGslContPoolInit(FmGslContPool* pool, u8* nodes, s32 count, s32 stride)
 
     index = 0;
     previous = NULL;
-    current = (FmGslContNode*)nodes;
+    current = nodes;
     do
     {
         // The pool accepts a caller-supplied record size (0x34 for ItfMesEntry).
@@ -455,51 +351,54 @@ void fmGslContPoolInit(FmGslContPool* pool, u8* nodes, s32 count, s32 stride)
     current->previous = previous;
     current->next = NULL;
     current->index = index;
-    pool->freeHead = NULL;
-    pool->freeTail = NULL;
-    pool->first = (FmGslContNode*)nodes;
-    pool->last = current;
+    pool->usedHead = NULL;
+    pool->usedTail = NULL;
+    pool->unusedHead = nodes;
+    pool->unusedTail = current;
 }
 // FUN_003B49A0
-FmGslContNode* fmGslContPoolAlloc(FmGslContPool* pool)
+void* fmGslContPoolAlloc(FmGslContPool* pool)
 {
     FmGslContNode* node;
     FmGslContNode* nextFree;
+    FmGslContNode* tail;
 
-    node = pool->first;
+    node = pool->unusedHead;
     if (node == NULL)
     {
         return NULL;
     }
 
     nextFree = node->next;
-    if (pool->freeHead != NULL)
+    if (pool->usedHead != NULL)
     {
-        node->previous = pool->freeTail;
-        pool->freeTail->next = node;
+        node->previous = pool->usedTail;
+        tail = pool->usedTail;
+        tail->next = node;
     }
     else
     {
         node->previous = NULL;
-        pool->freeHead = node;
+        pool->usedHead = node;
     }
     node->next = NULL;
-    pool->freeTail = node;
+    pool->usedTail = node;
     if (nextFree != NULL)
     {
         nextFree->previous = NULL;
     }
     else
     {
-        pool->last = NULL;
+        pool->unusedTail = NULL;
     }
-    pool->first = nextFree;
+    pool->unusedHead = nextFree;
     return node;
 }
 
 // FUN_003B4A20
-void fmGslContPoolUnlink(FmGslContNode* node, FmGslContPool* pool)
+void fmGslContPoolUnlink(void* entry, FmGslContPool* pool)
 {
+    FmGslContNode* node = entry;
     FmGslContNode* previous;
     FmGslContNode* next;
 
@@ -511,7 +410,7 @@ void fmGslContPoolUnlink(FmGslContNode* node, FmGslContPool* pool)
     }
     else
     {
-        pool->freeHead = next;
+        pool->usedHead = next;
     }
     if (next != NULL)
     {
@@ -519,26 +418,26 @@ void fmGslContPoolUnlink(FmGslContNode* node, FmGslContPool* pool)
     }
     else
     {
-        pool->freeTail = previous;
+        pool->usedTail = previous;
     }
     node->next = NULL;
-    previous = pool->last;
+    previous = pool->unusedTail;
     node->previous = previous;
     if (previous != NULL)
     {
         previous->next = node;
     }
-    pool->last = node;
-    if (pool->first == NULL)
+    pool->unusedTail = node;
+    if (pool->unusedHead == NULL)
     {
-        pool->first = node;
+        pool->unusedHead = node;
     }
 }
 
 /* W377 six-knob/pair probe: opt_loop_invariants on improved FUN_003b4a90 from nd139/object160 to nd8/object164; window=176. */
 #pragma opt_loop_invariants on
 // FUN_003B4A90
-void FUN_003b4a90(GslColor* out, int scaleR, int scaleG, int scaleB, int alpha, GslColor* in, int count)
+void FUN_003b4a90(ItfMesRgba* out, int scaleR, int scaleG, int scaleB, int alpha, ItfMesRgba* in, int count)
 {
   int red;
   int green;
@@ -571,10 +470,11 @@ void FUN_003b4a90(GslColor* out, int scaleR, int scaleG, int scaleB, int alpha, 
 /* measured: retail hoists the vertex table base and the Z constant out of the 4-vertex loop. */
 #pragma opt_loop_invariants on
 // FUN_003B4B40
-void FUN_003b4b40(s32* positions, u32* colors, u8* positionIndices, u8* colorIndices, s32 unusedArg5, s32 unusedArg6)
+void FUN_003b4b40(const void* vertices, const ItfMesRgba* colors, const u8* positionIndices, const u8* colorIndices, u32 frameColor, s32 mode)
 {
-  s32* position;
-  s32* color;
+  const s32* positions = vertices;
+  const s32* position;
+  const s32* color;
   RwIm2DVertex* vertex;
   f32 recipZ;
   s32 i;
@@ -583,7 +483,7 @@ void FUN_003b4b40(s32* positions, u32* colors, u8* positionIndices, u8* colorInd
   i = 0;
   while (i < 4) {
     position = positions + (u32)*positionIndices * 2;
-    color = (s32*)(colors + (u32)*colorIndices * 4);
+    color = (const s32*)(colors + (u32)*colorIndices);
     vertex = &DAT_0095aec0[i];
 
     vertex->u.els.scrVertex.x = (f32)(position[0] >> 4);
@@ -611,20 +511,20 @@ void FUN_003b4b40(s32* positions, u32* colors, u8* positionIndices, u8* colorInd
 }
 #pragma opt_loop_invariants reset
 // FUN_003B4D10
-void FUN_003b4d10(int* rect, u32* color, s32 layer, int edge, s32 blend)
+void FUN_003b4d10(s32* rect, ItfMesRgba* color, u32 frameColor, s32 edge, s32 mode)
 {
   int inner;
   s32 positions[8];
-  u32 colors[8];
+  ItfMesRgba colors[2];
   inner = (rect[2] - rect[0]) - edge * 2;
-  colors[0] = color[0];
-  colors[1] = color[1];
-  colors[2] = color[2];
-  colors[3] = 0;
-  colors[4] = colors[0];
-  colors[5] = colors[1];
-  colors[6] = colors[2];
-  colors[7] = color[3];
+  colors[0].r = color->r;
+  colors[0].g = color->g;
+  colors[0].b = color->b;
+  colors[0].a = 0;
+  colors[1].r = colors[0].r;
+  colors[1].g = colors[0].g;
+  colors[1].b = colors[0].b;
+  colors[1].a = color->a;
   positions[0] = rect[0];
   positions[1] = rect[1];
   positions[2] = positions[0] + edge;
@@ -633,17 +533,17 @@ void FUN_003b4d10(int* rect, u32* color, s32 layer, int edge, s32 blend)
   positions[5] = rect[3];
   positions[6] = positions[0];
   positions[7] = positions[5];
-  FUN_003b4b40(positions, colors, &DAT_007cd52c, DAT_006a2a28, layer, blend);
+  FUN_003b4b40(positions, colors, &DAT_007cd52c, DAT_006a2a28, frameColor, mode);
   positions[0] = positions[0] + edge;
   positions[2] = positions[2] + inner;
   positions[4] = positions[4] + inner;
   positions[6] = positions[6] + edge;
-  FUN_003b4b40(positions, colors, &DAT_007cd52c, DAT_006a2a2c, layer, blend);
+  FUN_003b4b40(positions, colors, &DAT_007cd52c, DAT_006a2a2c, frameColor, mode);
   positions[0] = positions[0] + inner;
   positions[2] = positions[2] + edge;
   positions[4] = positions[4] + edge;
   positions[6] = positions[6] + inner;
-  FUN_003b4b40(positions, colors, &DAT_007cd52c, DAT_006a2a30, layer, blend);
+  FUN_003b4b40(positions, colors, &DAT_007cd52c, DAT_006a2a30, frameColor, mode);
 }
 // FUN_003B4E90
 
@@ -710,17 +610,12 @@ void FUN_003b4ed0(u32 mode, u32 a, u32 b)
 void func_003b4ee0(void)
 {
   HCdvd* fontHandle;
-  u32* taskSlot;
-  u32 task;
+  FclBankTable* bankTable;
   FUN_003c7270();
-  taskSlot = (u32 *)FUN_003cf120();
-  task = FUN_00194e10((void*)&DAT_007cd530,0x18b0,0,0,
-                             (code)FUN_003cfe50,0,0);
-  *taskSlot = task;
+  bankTable = fclCombine003cf120();
+  bankTable->task = kwlnTaskInitEx("fclBank", 0x18b0, 0, 0, FUN_003cfe50, NULL, NULL);
   FUN_003af7a0(0x100,0x100);
-  FUN_00194e10((void*)&DAT_007cd538,0x1064,0,0,
-                      (code)FUN_003b18c0,
-                      (code)FUN_003afa40,0);
+  kwlnTaskInitEx("fontMan", 0x1064, 0, 0, FUN_003b18c0, FUN_003afa40, NULL);
   FUN_003a4ce0();
   FUN_003c88d0();
   fontHandle = H_Cdvd_Request("facility/i_mes_win01.spr",0);

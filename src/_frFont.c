@@ -259,7 +259,7 @@ FrFontLineLayout* frFontListRelease(FrFontLineLayout* line)
             raster->flags &= ~1u;
             raster->references = 0;
           }
-          FUN_003b4580(ref->slotId);
+          FUN_003b4580(ref->cacheNode);
           gFrFontManager.rasterCount--;
         }
       }
@@ -348,18 +348,18 @@ void FUN_003b01d0(FrFontGlyphData* glyph, s32 index)
 FrFontRasterRef *FUN_003b03a0(u32 width, u32 height, void *data, u32 mode)
 {
   FrFontRasterRef *ref;
-  FrFontCacheNode *node;
+  GslListNode *node;
 
-  node = (FrFontCacheNode *)FUN_003b4520();
+  node = FUN_003b4520();
   if (node == NULL) {
     FUN_0019d400("FONT SYS : GS buffer over flow.\n", "frFont.c", 0x63f);
   }
-  ref = node->ref;
+  ref = node->storage;
   if (ref == NULL) {
     K_Assert("frFont.c", 0x644);
   }
   ref->refCount = 1;
-  ref->slotId = (u32)node;
+  ref->cacheNode = node;
   return ref;
 }
 #undef FUN_003b0430
@@ -371,7 +371,7 @@ FrFontRasterRef *FUN_003b0430(FrFontGlyphData *glyph, u32 glyphIndex)
     u8* buffer;
     FrFontRasterEntry* entry;
     FrFontSlot* slot;
-    u8* subBlocks[3];
+    FmGslContCodeDir codeDir;
 
     if ((entry = (FrFontRasterEntry*)frFontRasterLookup(glyphIndex, glyph->palette)) != NULL && entry->references != NULL) {
         ref = entry->references;
@@ -381,8 +381,8 @@ FrFontRasterRef *FUN_003b0430(FrFontGlyphData *glyph, u32 glyphIndex)
     if (entry == NULL) {
         slot = &gFrFontManager.slots[glyph->slot];
         buffer = RwMalloc(0x200, rwMEMHINTDUR_GLOBAL);
-        fmGslContSetupSubBlocks(slot->object, subBlocks);
-        fmGslContDecodeRun(buffer, glyphIndex, slot->object, subBlocks);
+        fmGslContSetupSubBlocks(slot->object, &codeDir);
+        fmGslContDecodeRun(buffer, glyphIndex, slot->object, &codeDir);
         entry = (FrFontRasterEntry*)frFontFindOrLoadEntry(glyphIndex, (u32)buffer, glyph->palette);
         if (entry == NULL) {
             K_Assert("frFont.c", 0x6c2);
@@ -437,7 +437,7 @@ FrFontGlyphData* FUN_003b0620(u16 character,u8 slotId,u8 palette,u8 effect)
   s8 hit;
   s32 value;
 
-  glyph = (FrFontGlyphData *)fmGslContPopNode((FmGslContPool*)gFrFontManager.glyphPool);
+  glyph = (FrFontGlyphData *)fmGslContPopNode(gFrFontManager.glyphPool);
   gFrFontManager.glyphCount += 1;
   if (glyph == NULL) {
     FUN_0019d400(DAT_006a2860, "frFont.c", 0x743);
@@ -1110,7 +1110,7 @@ s32 FUN_003b1710(FrFontLineLayout* line)
 
 #undef FUN_003b18c0
 // FUN_003B18C0
-u32 FUN_003b18c0(void)
+void* FUN_003b18c0(KwlnTask* task)
 {
     u32 index;
     FrFontLineLayout **heads;
@@ -1121,7 +1121,7 @@ u32 FUN_003b18c0(void)
     entry = &heads[index];
     *entry = frFontListRelease(*entry);
     frFontRasterEvictExpired();
-    return 0;
+    return NULL;
 }
 
 #undef frFontAppendList
@@ -1804,14 +1804,14 @@ FrFontLineLayout* FUN_003b2430(FrFontDrawParams* params)
 // FUN_003B2900
 
 
-FrFontLineLayout* FUN_003b2900(u32 x, u32 y, u32 text, FrFontLineLayout* layout)
+FrFontLineLayout* FUN_003b2900(u32 x, u32 y, u8* text, FrFontLineLayout* layout)
 {
   return FUN_003b2990(x, y, 0, 0, 0, 0, 0xff, text, layout);
 }
 
 // FUN_003B2940
 FrFontLineLayout* frFontBuildTextSimple(u32 x, u32 y, u8 style, u8 palette, u8 effect, u8 intensity,
-                           u32 text, FrFontLineLayout* list)
+                           u8* text, FrFontLineLayout* list)
 {
   return FUN_003b2990(x, y, 0, style, palette, effect, intensity, text, list);
 }
@@ -1820,7 +1820,7 @@ FrFontLineLayout* frFontBuildTextSimple(u32 x, u32 y, u8 style, u8 palette, u8 e
 #undef FUN_003b2430
 // FUN_003B2990
 FrFontLineLayout* FUN_003b2990(u32 x, u32 y, s32 width, u8 slot,
-                  u8 unk0d, u8 unk0e, u8 alpha, u32 text,
+                  u8 unk0d, u8 unk0e, u8 alpha, u8* text,
                   FrFontLineLayout* layout)
 {
   FrFontDrawParams data;
@@ -1832,7 +1832,7 @@ FrFontLineLayout* FUN_003b2990(u32 x, u32 y, s32 width, u8 slot,
   data.unk0d = unk0d;
   data.unk0e = unk0e;
   data.alpha = alpha;
-  data.text = (u8 *)text;
+  data.text = text;
   data.layout = layout;
   data.cursor = 0;
   data.unk1c = 1;
@@ -1902,7 +1902,7 @@ u32 FUN_003b2a30(FrFontDrawParams* params, u32 requestedTag)
 // FUN_003B2BF0
 
 
-s8 FUN_003b2bf0(u32 text, u32 layoutArg, u32 slotId)
+s8 FUN_003b2bf0(u8* text, FrFontLineLayout* layout, u32 slotId)
 {
   FrFontDrawParams data;
 
@@ -1913,8 +1913,8 @@ s8 FUN_003b2bf0(u32 text, u32 layoutArg, u32 slotId)
   data.unk0d = 0;
   data.unk0e = 0;
   data.alpha = 0;
-  data.text = (u8 *)text;
-  data.layout = (FrFontLineLayout *)layoutArg;
+  data.text = text;
+  data.layout = layout;
   data.cursor = 0;
   data.unk1c = 1;
   data.unk1d = 1;

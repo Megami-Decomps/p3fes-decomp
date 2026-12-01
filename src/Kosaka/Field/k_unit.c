@@ -1,3 +1,7 @@
+#define LIBC_VIEW_MEMCPY
+
+/* This unit's retail view of memcpy: an int size (config/retail_view_allowlist.txt) */
+void* memcpy(void* dst, const void* src, int size);
 static const char sFldPartyScriptPaths[11][0x20] = // 006837b0
 {
     "field/script/reserve.xxx",
@@ -43,7 +47,7 @@ static const char sFldPartyScriptPaths[11][0x20] = // 006837b0
 #include "Yajima/y_misc.h"
 #include "Kernel/Kwln/kwln.h"
 #include "Kosaka/k_data.h"
-#include "Kosaka/k_copy.h"
+#include "Kosaka/Field/k_shadow.h"
  
 
 extern const char sFldPartyScriptPaths[][0x20]; /* the party members' field script paths, by pcId */
@@ -56,33 +60,22 @@ extern const char sEnemyMaterialAnimTaskName[];
 extern const char sFieldTableEnemyBinPath[];
 extern const char sFieldTableEnemyAegisBinPath[];
 
-extern u32 func_001d77d0(u32 major, u32 minor, u16 area);
-extern u16* func_001d78c0(u32 major, u32 minor, u16 area);
 extern FldUnit* func_001cf940(u32 encounter, FldUnitData* spawn);
 extern u32 func_001cfdd0(u32 index);
-extern void* func_00317450(void* value);
-extern void func_00317730(void* model);
-extern void func_00319190(void* model);
 extern u32 FUN_0017e480(u32 a, u32 b, u32 c, u32 d);
 extern void FUN_003b7090(u16 resourceId);
 extern void func_00434f60();
 extern RwV3d func_00452010(void);
 extern void func_004cb420(RwFrame* parent, RwFrame* child);
 extern f32 sinf(f32 value);
-extern void func_0019c2f0(void* task, u32 value);
 extern KwlnTask* func_001a60d0(KwlnTask* parentTask, Model* mdl,
                                u32 targetAlpha, s32 frames);
-extern f32 func_001ad8b0(void* task);
-extern u32 func_001ad930(void* task);
 extern void* func_001a91b0(void* task, const RwV3d* pos);
 extern void func_001a92d0(void* task, void* handle, const RwV3d* pos);
 extern void func_001a9390(void* task, void* handle, u32 value);
 extern void func_001a9400(void* task, void* handle);
-extern void* K_Support_CreateFieldIconDrawTask(u32 parent, u32 mode, u32 id);
-extern void func_001dd5f0(void* task, void* model);
 extern void* K_FldFrame_CreateCollisMoverTask(u32 parent, void* resource);
 extern u32 func_001828d0(s16 id, DatEquipment* out);
-extern void* FUN_00316e00(u16 type, u16 id, s32 mode);
 extern KwlnTask* func_001d40e0(KwlnTask* parent, FldUnit* unit);
 extern void func_001adc20(KwlnTask* collisCtlTask, const RwV3d* position);
 extern void K_Abort(const char* message, const char* file, s32 line);
@@ -116,7 +109,7 @@ typedef struct FldUnitNode
     } \
     if (model == NULL) \
     { \
-        model = FUN_00316e00(wantType, wantId, 0); \
+        model = mdlCreateAndResolvePath(wantType, wantId, 0); \
         if ((wantType) == 1) \
         { \
             func_0031c1d0(model); \
@@ -132,7 +125,7 @@ typedef struct FldUnitNode
     } \
     else \
     { \
-        func_00319190(model); \
+        mdlLookAtDisableTarget(model); \
     }
 
 #pragma opt_loop_invariants off
@@ -454,7 +447,7 @@ void func_001ce880(void)
 
 /* Party model load tick: finishes the model streams and the script copies, then creates the resources, collision controllers and start positions of the four party units. Returns 0 until every stream is done.
  * measured: func_001ce960 opt_loop_invariants on (578 -> 223 edit instructions: the unit address is formed once, member offsets follow) plus opt_lifetimes on (223 -> 5: the loop counters and
- * the unit pointer are recoloured per loop); the rest is source shape: struct copies for the RwV3d/RwMatrix moves, `adult` is a u8 like the shadow parameter, the sizes of RwCalloc and memcpy carry (s32) like k_dungeon.c's twin. */
+ * the unit pointer are recoloured per loop); the rest is source shape: struct copies for the RwV3d/RwMatrix moves, `adult` is a u16 like the shadow parameter, the sizes of RwCalloc and memcpy carry (s32) like k_dungeon.c's twin. */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
@@ -471,7 +464,7 @@ s32 func_001ce960(void)
     f32 radius;
     s32 i;
     s32 j;
-    u8 adult;
+    u16 adult;
     u16 resourceId;
     s32 partyCount;
 
@@ -499,7 +492,7 @@ s32 func_001ce960(void)
                 /* retail converts the size as a signed value here and in the K_Copy below (the size is evaluated first); HCdvd.fileSize stays u32, three unsigned users (k_data 001b7dc0, 001b7e60, k_unit 001d4290) flip with s32 */
                 gFldUnitsPc[i].unk_1b4 = RwCalloc(1, (s32)gFldUnitsPc[i].scrCdvd->fileSize, 0x40000);
                 gFldUnitsPc[i].scrSize = gFldUnitsPc[i].scrCdvd->fileSize;
-                K_Copy(gFldUnitsPc[i].unk_1b4, gFldUnitsPc[i].scrCdvd->fileMemory, gFldUnitsPc[i].scrCdvd->fileSize);
+                memcpy(gFldUnitsPc[i].unk_1b4, gFldUnitsPc[i].scrCdvd->fileMemory, gFldUnitsPc[i].scrCdvd->fileSize);
                 H_Cdvd_Destroy(gFldUnitsPc[i].scrCdvd);
                 gFldUnitsPc[i].scrCdvd = NULL;
                 for (j = 0; j < 5; j++)
@@ -920,14 +913,14 @@ u32 func_001cfdd0(u32 index)
     SceneDraw_SetResVisibleChecked(unit->resrc->base.resTypeId, 1);
     K_FldFrame_CtlSetFlags(unit->resrc->collisCtlTask, 0x40000000);
     K_FldFrame_CtlSetSphereCollisRadius(unit->resrc->collisCtlTask, 35.0f);
-    unit->resrc->baseMdl = (Model*)func_00317450(gFldBaseMdl);
+    unit->resrc->baseMdl = (Model*)mdlClone(gFldBaseMdl);
     scale.z = K_FldFrame_CtlGetSphereCollisRadius(unit->resrc->collisCtlTask);
     scale.y = scale.z;
     scale.x = scale.z;
     mdlScale(unit->resrc->baseMdl, &scale, rwCOMBINEPOSTCONCAT);
     frame = mdlGetClumpFrame(unit->mdl);
     func_004cb420(frame, mdlGetClumpFrame(unit->resrc->baseMdl));
-    func_00317730(unit->resrc->baseMdl);
+    mdl00317730(unit->resrc->baseMdl);
     unit->unk_170 = (KwlnTask*)K_FldFrame_CreateCollisMoverTask(0, unit->resrc);
     unit->unk_16c = (KwlnTask*)Y_StParts_CreateEneThinkProcTask(0, (s32)(s8)index);
     if (unit->unk_18c == 2)
@@ -1425,13 +1418,13 @@ void func_001d0e50(s32 isDungeon)
             {
                 K_FldFrame_CtlSetSphereCollisRadius(gFldUnitsPc[i].resrc->collisCtlTask, 35.0f);
             }
-            gFldUnitsPc[i].resrc->baseMdl = (Model*)func_00317450(gFldBaseMdl);
-            light.z = func_001ad8b0(gFldUnitsPc[i].resrc->collisCtlTask);
+            gFldUnitsPc[i].resrc->baseMdl = (Model*)mdlClone(gFldBaseMdl);
+            light.z = K_FldFrame_CtlGetSphereCollisRadius(gFldUnitsPc[i].resrc->collisCtlTask);
             light.y = light.z;
             light.x = light.z;
             mdlScale(gFldUnitsPc[i].resrc->baseMdl, &light, rwCOMBINEPOSTCONCAT);
             func_004cb420(mdlGetClumpFrame(gFldUnitsPc[i].mdl), mdlGetClumpFrame(gFldUnitsPc[i].resrc->baseMdl));
-            func_00317730(gFldUnitsPc[i].resrc->baseMdl);
+            mdl00317730(gFldUnitsPc[i].resrc->baseMdl);
             if (func_002ff790(gFldUnitsPc[i].genusBase) == 0)
             {
                 mdlAnimSet(gFldUnitsPc[i].mdl, 0, (s16)func_001dde00(gFldUnitsPc[i].charId), 0, 1);
@@ -1477,16 +1470,16 @@ void func_001d11b0(void)
             {
                 case 5:
                 case 1:
-                    unit->mdl = (Model*)FUN_00316e00(8, 1, 0);
+                    unit->mdl = (Model*)mdlCreateAndResolvePath(8, 1, 0);
                     break;
                 case 2:
-                    unit->mdl = (Model*)FUN_00316e00(8, 2, 0);
+                    unit->mdl = (Model*)mdlCreateAndResolvePath(8, 2, 0);
                     break;
                 case 4:
-                    unit->mdl = (Model*)FUN_00316e00(8, 3, 0);
+                    unit->mdl = (Model*)mdlCreateAndResolvePath(8, 3, 0);
                     break;
                 case 3:
-                    unit->mdl = (Model*)FUN_00316e00(8, 4, 0);
+                    unit->mdl = (Model*)mdlCreateAndResolvePath(8, 4, 0);
                     break;
             }
         }
@@ -1540,14 +1533,14 @@ void func_001d1360(void)
             K_FldFrame_CtlSetFlags((*resource)->collisCtlTask, 0x40000000);
             func_001add40((*resource)->collisCtlTask);
             K_FldFrame_CtlSetSphereCollisRadius((*resource)->collisCtlTask, 35.0f);
-            (*resource)->baseMdl = (Model*)func_00317450(gFldBaseMdl);
-            light.z = func_001ad8b0((*resource)->collisCtlTask);
+            (*resource)->baseMdl = (Model*)mdlClone(gFldBaseMdl);
+            light.z = K_FldFrame_CtlGetSphereCollisRadius((*resource)->collisCtlTask);
             light.y = light.z;
             light.x = light.z;
             mdlScale((*resource)->baseMdl, &light, rwCOMBINEPOSTCONCAT);
             func_004cb420(mdlGetClumpFrame(*model),
                           mdlGetClumpFrame((*resource)->baseMdl));
-            func_00317730((*resource)->baseMdl);
+            mdl00317730((*resource)->baseMdl);
             unit->unk_170 = (KwlnTask*)K_FldFrame_CreateCollisMoverTask(0, *resource);
             unit->unk_16c = (KwlnTask*)Y_StParts_CreateEneThinkProcTask(0, (s32)(s8)i);
             if (unit->unk_18c == 2)
@@ -1828,6 +1821,9 @@ void func_001d1db0(FldObject* object, const ResrcVecParam* source, u32 resourceI
 // FUN_001d1fa0
 void func_001d1fa0(void)
 {
+    /* retail views (config/retail_view_allowlist.txt): this unit takes the area as a halfword and uses the results as a word / a halfword pointer. */
+    extern u32 K_Encount_001d77d0(u32 major, u32 minor, u16 area);
+    extern u16* K_Encount_001d78c0(u32 major, u32 minor, u16 area);
     u32 area;
     FldObject* candidate;
     u16 spawnId;
@@ -1844,7 +1840,7 @@ void func_001d1fa0(void)
     gFldObjectCount = 0;
     /* Retail reads these two fields mostly as words (lw 00177DE4, 00177DF0) and in a few functions as halfwords (lhu 001B16B8, 001B16BC):
      * the u16 casts are those halfword reads, not a steer. */
-    count = func_001d77d0((u16)gMtScene->fldMajorId, (u16)gMtScene->fldMinorId, area);
+    count = K_Encount_001d77d0((u16)gMtScene->fldMajorId, (u16)gMtScene->fldMinorId, area);
     switch (func_001c0040())
     {
         case 0:
@@ -1864,7 +1860,7 @@ void func_001d1fa0(void)
     index = 0;
     while ((spawn = func_001d2300(index, count)) != NULL)
     {
-        work = (FldObjectWork*)func_001d78c0((u16)gMtScene->fldMajorId, (u16)gMtScene->fldMinorId, area);
+        work = (FldObjectWork*)K_Encount_001d78c0((u16)gMtScene->fldMajorId, (u16)gMtScene->fldMinorId, area);
         if (work == NULL)
         {
             K_Assert("k_unit.c", 0x85c);
@@ -2714,7 +2710,7 @@ void* K_FldUnit_UpdateBadstatCtlTask(KwlnTask* task)
             }
             work->effect = func_001a91b0(K_Field_Get()->battleEffectTasks[1], &pos);
             func_001a9390(K_Field_Get()->battleEffectTasks[1], work->effect, 3);
-            work->lastDamage = func_001ad930(work->unit->resrc->collisCtlTask);
+            work->lastDamage = K_FldFrame_CtlGetTotalDist(work->unit->resrc->collisCtlTask);
             work->effectShown = 1;
         }
         else
@@ -2727,7 +2723,7 @@ void* K_FldUnit_UpdateBadstatCtlTask(KwlnTask* task)
                 pos.y += 200.0f;
             }
             deadline = work->lastDamage + 0x960;
-            now = func_001ad930(work->unit->resrc->collisCtlTask);
+            now = K_FldFrame_CtlGetTotalDist(work->unit->resrc->collisCtlTask);
             if (deadline < now)
             {
                 maxHp = datGetMaxHp(work->unit->charId);
@@ -2744,7 +2740,7 @@ void* K_FldUnit_UpdateBadstatCtlTask(KwlnTask* task)
                     finalDamage = 1;
                 }
                 datSetHp(pcId, finalDamage);
-                work->lastDamage = func_001ad930(work->unit->resrc->collisCtlTask);
+                work->lastDamage = K_FldFrame_CtlGetTotalDist(work->unit->resrc->collisCtlTask);
             }
             current = *mdlGetColor(work->unit->mdl);
             colors[1].a = current.a;
@@ -2843,7 +2839,7 @@ void func_001d4290(void)
         object = (HCdvd*)H_Cdvd_Request(path, 0);
         H_Cdvd_ReadSync(object);
         gUnitRadiusTable = gFldEnemyTableBuffer;
-        K_Copy(gFldEnemyTableBuffer, object->fileMemory, object->fileSize);
+        memcpy(gFldEnemyTableBuffer, object->fileMemory, object->fileSize);
         DAT_007ce294 = &gUnitRadiusTable[6];
         H_Cdvd_Destroy(object);
     }

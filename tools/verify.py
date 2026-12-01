@@ -882,7 +882,9 @@ def compile_object(cpath, cfg, objdir=None):
     rel = cpath.relative_to(REPO)
     tmp = None
     if objdir is None:
-        tmp = tempfile.mkdtemp()
+        tmp = tempfile.mkdtemp(prefix="p3verify_")
+        import atexit, shutil
+        atexit.register(shutil.rmtree, tmp, ignore_errors=True)
         objdir = Path(tmp)
     opath = Path(objdir) / (rel.as_posix().replace("/", "_") + ".o")
     ok, log = TC.compile_unit(cpath, cfg, opath, cwd=REPO)

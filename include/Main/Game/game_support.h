@@ -13,7 +13,7 @@ u32 func_001885f0(void);
 KwlnTask* func_00188640(void);
 void func_00188650(void);
 u32 func_00188660(void);
-void func_00188670(void);
+void func_00188670(s32 arg); /* empty stub; gmRootUpdate passes 0 */
 void func_00188680(void);
 void* func_00188690(KwlnTask* task);
 void func_00188830(KwlnTask* task);

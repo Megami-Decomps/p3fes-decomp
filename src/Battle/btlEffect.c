@@ -86,10 +86,8 @@ typedef struct FormationUpdateResult {
   u32 value4;
 } FormationUpdateResult;
 extern BtlPacket* func_0027e310(u64 uid, u64 mask);
-extern BtlUnit* func_00289030(u32 id);
 extern s32 FUN_002d1a70(void);
 extern u32 func_00300580();
-extern void func_00317730(void* model);
 extern void FUN_00317a20(Model* param_1);
 /* Old-style on purpose (measured): retail calls these two without narrowing or, for func_0045a430, without an argument; the prototypes in
  * y_timeLimit.h (char / u8 parameters) add the andi (FUN_0045af70: func_002bfc70 nd 19) and reject the no-argument call. */
@@ -117,13 +115,13 @@ typedef struct BtlFormationDispatchWork {
     BtlUnit* arg2;
 } BtlFormationDispatchWork;
 
-extern u32 btlFormationDispatchArgs(BtlFormationDispatchWork *work);
+extern u32 btlFormationDispatchArgs(void* workData);
 static u32 func_002bdfb0(FormationMenuState* menu);
 extern void func_002bfcb0(BtlAction *action,BtlTargetSelection *selection,u8 sideFlags,u8 filterFlags,u32 statusMask);
 extern u16 func_002bff60(BtlAction* action, BtlTargetSelection* selection, u16 skillId, s32 keepSides);
-extern bool btlCond_MYHP(BtlAction* action, s32 percent);
-extern bool btlCond_MYUSESKIL(BtlAction *action, int skillId);
-extern bool btlCond_MYUSEATTR(BtlAction* action, s32 targetId);
+extern u32 btlCond_MYHP(BtlAction* action, u32 percent);
+extern u32 btlCond_MYUSESKIL(BtlAction* action, u32 skillId);
+extern u32 btlCond_MYUSEATTR(BtlAction* action, u32 targetId);
 RwCamera* kwlnGetMainCamera();
 static u16 sBtlEffectQuadIndices[6] = {0, 1, 2, 0, 2, 3};
 extern const char* D_00696D90[]; /* the formation menu labels */
@@ -221,7 +219,7 @@ void btlEffectDrawAll(void)
             }
             if ((node->flags & 0x220) == 0x220) {
                 if (node->model != NULL) {
-                    func_00317730(node->model);
+                    mdl00317730(node->model);
                 }
                 if (node->effect != NULL) {
                     FUN_003252a0(node->effect);
@@ -746,7 +744,7 @@ void func_002bc2f0(void)
 #pragma pop
 
 // FUN_002BC420
-void func_002bc420(void)
+void func_002bc420(void* workData)
 {
     if ((gBtl->flags2 & 0x4000000) == 0) {
         if (gBtl->effectResource != NULL) {
@@ -763,7 +761,7 @@ void func_002bc420(void)
 // measured: opt_loop_invariants on restores base-first formation slot addresses, nd 8 -> 0.
 #pragma opt_loop_invariants on
 // FUN_002BC480
-u32 func_002bc480(void)
+u32 func_002bc480(void* workData)
 {
     u32 result;
     s32 loaded;
@@ -818,8 +816,8 @@ BtlPacket *btlEffectCreateLoadPacket(void)
 
   packet = btlPacketCreate(0x306, 0);
   packet->unk_47 = packet->unk_47 & 0xfe;
-  packet->initFunc = (BtlPacketInitFunc)func_002bc420;
-  packet->updateFunc = (BtlPacketUpdateFunc)func_002bc480;
+  packet->initFunc = func_002bc420;
+  packet->updateFunc = func_002bc480;
   return packet;
 }
 
@@ -847,8 +845,9 @@ void func_002bc6d0(void)
 #pragma pop
 
 // FUN_002BC7B0
-u32 func_002bc7b0(u16 *mode)
+u32 func_002bc7b0(void* workData)
 {
+    u16 * mode = workData;
     FUN_00351bb0(*mode);
     return 1;
 }
@@ -859,7 +858,7 @@ BtlPacket *btlEffectCreateReleasePacket(u16 mode)
     BtlPacket *packet;
 
     packet = btlPacketCreate(0x308, (s32)(sizeof(u16)));
-    packet->updateFunc = (BtlPacketFunc)func_002bc7b0;
+    packet->updateFunc = func_002bc7b0;
     *(u16 *)packet->workData = mode;
     return packet;
 }
@@ -891,8 +890,9 @@ BtlPacket* btlEffectCreateMessagePacket(const RwRGBA* color,u16 fadeMode)
 }
 
 // FUN_002BC910
-u32 btlFormationDispatchArgs(BtlFormationDispatchWork *work)
+u32 btlFormationDispatchArgs(void* workData)
 {
+    BtlFormationDispatchWork * work = workData;
     mdlSetFileStateTriple(work->arg0, work->arg1, work->arg2);
     return 1;
 }
@@ -904,7 +904,7 @@ BtlPacket* btlFormationDispatchPacketNew(BtlUnit* arg0, BtlUnit* arg1, BtlUnit* 
     BtlFormationDispatchWork *work;
 
     packet = btlPacketCreate(0x309, 0xc);
-    packet->updateFunc = (BtlPacketUpdateFunc)btlFormationDispatchArgs;
+    packet->updateFunc = btlFormationDispatchArgs;
     work = packet->workData;
     work->arg0 = arg0;
     work->arg1 = arg1;
@@ -1071,8 +1071,9 @@ void LAB_002bd060(void* context)
 }
 
 // FUN_002BD080
-u32 func_002bd080(BtlGaugeWork* work)
+u32 func_002bd080(void* workData)
 {
+    BtlGaugeWork* work = workData;
     BtlUnit* unit;
 
     unit = work->unit;
@@ -1130,7 +1131,7 @@ BtlPacket* btlPacketCreateUnitCounter(BtlUnit* unit, u8 mode, s16 value)
     packet = btlPacketCreate(0x500, sizeof(BtlGaugeWork));
     packet->unk_47 &= ~0x10;
     packet->initFunc = LAB_002bd060;
-    packet->updateFunc = (BtlPacketUpdateFunc)func_002bd080;
+    packet->updateFunc = func_002bd080;
     packet->destroyFunc = LAB_002bd210;
     work = packet->workData;
     work->unit = unit;
@@ -1149,8 +1150,9 @@ void btlFormationInit0501Packet(void* work)
 }
 
 // FUN_002BD2E0
-u32 func_002bd2e0(BtlGaugeWork* work)
+u32 func_002bd2e0(void* workData)
 {
+    BtlGaugeWork* work = workData;
     BtlUnit* unit;
 
     unit = work->unit;
@@ -1182,7 +1184,7 @@ BtlPacket* btlPacketCreateHpRatio(BtlUnit* unit)
     packet = btlPacketCreate(0x501, sizeof(*work));
     packet->unk_47 &= ~0x10;
     packet->initFunc = btlFormationInit0501Packet;
-    packet->updateFunc = (BtlPacketUpdateFunc)func_002bd2e0;
+    packet->updateFunc = func_002bd2e0;
     packet->destroyFunc = btlFormationDestroy0501Packet;
     work = packet->workData;
     *work = unit;
@@ -1191,8 +1193,9 @@ BtlPacket* btlPacketCreateHpRatio(BtlUnit* unit)
 
 
 // FUN_002BD4F0
-u32 func_002bd4f0(BtlMessageWork* work)
+u32 func_002bd4f0(void* workData)
 {
+    BtlMessageWork* work = workData;
     u32 done;
     u32 frame;
 
@@ -1220,7 +1223,7 @@ BtlPacket* btlEffectCreateSpriteFramePacket(BtlUnit* unit, u16 id)
     BtlMessageWork *work;
 
     packet = btlPacketCreate(0x504, 0xc);
-    packet->updateFunc = (BtlPacketUpdateFunc)func_002bd4f0;
+    packet->updateFunc = func_002bd4f0;
     work = packet->workData;
     work->unit = unit;
     work->id = id;
@@ -1230,8 +1233,9 @@ BtlPacket* btlEffectCreateSpriteFramePacket(BtlUnit* unit, u16 id)
 
 
 // FUN_002BD5F0
-u32 func_002bd5f0(BtlMessageWork* work)
+u32 func_002bd5f0(void* workData)
 {
+    BtlMessageWork* work = workData;
     u32 done;
     u32 frame;
     const char* text;
@@ -1261,7 +1265,7 @@ BtlPacket* btlPacketCreateSpriteStep(BtlUnit* unit, u16 id)
     BtlMessageWork *work;
 
     packet = btlPacketCreate(0x505, 0xc);
-    packet->updateFunc = (BtlPacketUpdateFunc)func_002bd5f0;
+    packet->updateFunc = func_002bd5f0;
     work = packet->workData;
     work->unit = unit;
     work->id = id;
@@ -1270,8 +1274,9 @@ BtlPacket* btlPacketCreateSpriteStep(BtlUnit* unit, u16 id)
 }
 
 // FUN_002BD6F0
-u32 func_002bd6f0(BtlMessageWork* work)
+u32 func_002bd6f0(void* workData)
 {
+    BtlMessageWork* work = workData;
     u32 result;
     u32 frame;
 
@@ -1301,7 +1306,7 @@ BtlPacket* btlPacketCreateSpriteTable(BtlUnit* unit, u16 id)
     BtlMessageWork *work;
 
     packet = btlPacketCreate(0x507, 0xc);
-    packet->updateFunc = (BtlPacketUpdateFunc)func_002bd6f0;
+    packet->updateFunc = func_002bd6f0;
     work = packet->workData;
     work->unit = unit;
     work->id = id;
@@ -1310,8 +1315,9 @@ BtlPacket* btlPacketCreateSpriteTable(BtlUnit* unit, u16 id)
 }
 
 // FUN_002BD7E0
-u8 func_002bd7e0(BtlCastMessageWork* work)
+u32 func_002bd7e0(void* workData)
 {
+    BtlCastMessageWork* work = workData;
     u32 frame;
 
     if (work->frame == 0) {
@@ -1332,7 +1338,7 @@ BtlPacket* btlPacketCreateCastMessage(BtlUnit* unit, s32 messageId)
     BtlCastMessageWork* work;
 
     packet = btlPacketCreate(0x506, sizeof(*work));
-    packet->updateFunc = (BtlPacketUpdateFunc)func_002bd7e0;
+    packet->updateFunc = func_002bd7e0;
     work = packet->workData;
     work->unit = unit;
     work->skill = messageId;
@@ -1392,7 +1398,7 @@ u32 btlFormationUpdate050aPacket(void *data)
             }
             if (work->attackFlags & 0x100) {
                 if (work->skillId != -1 && work->attacker->datUnit != NULL) {
-                    s16 element = FUN_003082f0(work->attacker->datUnit, work->skillId);
+                    s16 element = func_003082f0(work->attacker->datUnit, work->skillId);
                     skillStatus = FUN_003080c0(element);
                 } else {
                     skillStatus = 0;
@@ -1473,8 +1479,9 @@ BtlPacket* func_002bdbd0(BtlUnit* attacker, BtlUnit* target, s32 skillId, u16 at
 }
 
 // FUN_002BDCD0 MATCHING
-u32 func_002bdcd0(u16* state)
+u32 func_002bdcd0(void* workData)
 {
+    u16* state = workData;
     u32 result;
 
     switch (*state) {
@@ -1513,7 +1520,7 @@ BtlPacket* func_002bddd0(void)
     BtlPacket* packet;
 
     packet = btlPacketCreate(0x50b, 2);
-    packet->updateFunc = (BtlPacketUpdateFunc)func_002bdcd0;
+    packet->updateFunc = func_002bdcd0;
     *(u16*)packet->workData = 0;
     return packet;
 }
@@ -1988,7 +1995,7 @@ void func_002bedd0(BtlAction* action)
 
 /* W416 shape probe: update.state if/else chain converted to ascending switch cases; nd550/object892 -> nd537/object900, window912. */
 // FUN_002BEF20
-u32 btlEffectUpdateBattleCommandCalcTask(KwlnTask* task)
+void* btlEffectUpdateBattleCommandCalcTask(KwlnTask* task)
 {
     BtlMenuTask* work;
     FormationMenuState* menu;
@@ -1997,10 +2004,10 @@ u32 btlEffectUpdateBattleCommandCalcTask(KwlnTask* task)
     FormationUpdateResult result;
 
     if (btlFadeSuppressesFormationUpdates() != 0) {
-        return 0;
+        return KWLNTASK_CONTINUE;
     }
     if ((gBtl->flags2 & 4) != 0) {
-        return 0;
+        return KWLNTASK_CONTINUE;
     }
     work = kwlnTaskGetWorkData(task);
     switch (work->state) {
@@ -2008,14 +2015,14 @@ u32 btlEffectUpdateBattleCommandCalcTask(KwlnTask* task)
     case 5:
     case 7:
     case 8:
-        return 0;
+        return KWLNTASK_CONTINUE;
     }
     if ((gBtl->flags2 & 0x2000000) != 0) {
         datSetFlag(0x140c, 1);
         datSetFlag(0x1409, 1);
         if (work->state == 6) {
             work->state = 2;
-            return 0;
+            return KWLNTASK_CONTINUE;
         }
         menu = work->current;
         if (menu != NULL && menu->onInput != NULL) {
@@ -2096,21 +2103,21 @@ u32 btlEffectUpdateBattleCommandCalcTask(KwlnTask* task)
             }
         }
     }
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 
 // FUN_002BF2B0
-u32 btlEffectUpdateBattleCommandDrawTask(KwlnTask* task)
+void* btlEffectUpdateBattleCommandDrawTask(KwlnTask* task)
 {
     BtlMenuTask* work;
     FormationMenuState* entry;
     void (*callback)(FormationMenuState*, u32, u32, BtlAction*);
 
     if (btlFadeSuppressesFormationUpdates() != 0) {
-        return 0;
+        return KWLNTASK_CONTINUE;
     }
     if ((gBtl->flags2 & 4) != 0) {
-        return 0;
+        return KWLNTASK_CONTINUE;
     }
     if ((gBtl->flags2 & 0x2000000) != 0) {
         work = kwlnTaskGetWorkData(task);
@@ -2123,7 +2130,7 @@ u32 btlEffectUpdateBattleCommandDrawTask(KwlnTask* task)
             entry = entry->child;
         } while (entry != 0);
     }
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 
 
@@ -2158,8 +2165,8 @@ KwlnTask *FUN_002bf3f0(BtlAction *action)
     }
     work = RwMalloc(sizeof(*work), 0x40000);
     memset(work, 0, sizeof(*work));
-    work->task = kwlnTaskCreate(gBtl->btlTask, "battle_command_calc", 10, (KwlnTaskUpdateFunc)btlEffectUpdateBattleCommandCalcTask, btlEffectDestroyBattleCommandCalcTask, work);
-    kwlnTaskCreate(work->task, "battle_command_draw", 0x106f, (KwlnTaskUpdateFunc)btlEffectUpdateBattleCommandDrawTask, NULL, work);
+    work->task = kwlnTaskCreate(gBtl->btlTask, "battle_command_calc", 10, btlEffectUpdateBattleCommandCalcTask, btlEffectDestroyBattleCommandCalcTask, work);
+    kwlnTaskCreate(work->task, "battle_command_draw", 0x106f, btlEffectUpdateBattleCommandDrawTask, NULL, work);
     gBtl->menuTask = work->task;
     D_00696E10.parent = NULL;
     D_00696E10.child = NULL;
@@ -2390,8 +2397,7 @@ void func_002bf9b0(void)
 
 // FUN_002bfab0
 
-u32 func_002bfab0(void)
-
+u32 func_002bfab0(void* workData)
 {
   FUN_001FF3B0();
   return 1;
@@ -2403,15 +2409,14 @@ BtlPacket* func_002bfae0(void)
     BtlPacket* packet;
 
     packet = btlPacketCreate(0x50c, 0);
-    packet->updateFunc = (BtlPacketUpdateFunc)func_002bfab0;
+    packet->updateFunc = func_002bfab0;
   /* retail returns the packet: v0 still holds it at jr $31 */
     return packet;
 }
 
 // FUN_002bfb20
 
-u32 func_002bfb20(void)
-
+u32 func_002bfb20(void* workData)
 {
   FUN_001FF390();
   return 1;
@@ -2423,13 +2428,14 @@ u8 *btlFormationCreateDefaultPacket(void)
     u8 *task;
 
     task = (u8 *)btlPacketCreate(0x50d, (s32)0);
-    ((BtlPacket *)task)->updateFunc = (BtlPacketFunc)func_002bfb20;
+    ((BtlPacket *)task)->updateFunc = func_002bfb20;
     return task;
 }
 
 // FUN_002BFB90
-u32 func_002bfb90(s32* state)
+u32 func_002bfb90(void* workData)
 {
+    s32* state = workData;
     u32 result;
 
     if (*state == 0) {
@@ -2451,7 +2457,7 @@ BtlPacket* func_002bfc00(void)
 
     packet = btlPacketCreate(0x508, 4);
     packet->unk_47 = packet->unk_47 & 0xfe;
-    packet->updateFunc = (BtlPacketUpdateFunc)func_002bfb90;
+    packet->updateFunc = func_002bfb90;
     *(s32*)packet->workData = 0;
     return packet;
 }
@@ -2923,9 +2929,11 @@ u16 id;
     BtlAction* destination;
     BtlAction* source;
     BtlUnit* other;
+    /* Retail's view in this function (config/retail_view_allowlist.txt): the u16 id is zero-extended for a full-word parameter. */
+    extern BtlUnit* btlUnitFindFromId(u32 id);
 
     destination = btlActionFindByUnit(unit);
-    other = func_00289030(id);
+    other = btlUnitFindFromId(id);
     if (other == NULL) {
         return;
     }
@@ -3163,8 +3171,7 @@ u32 func_002c1080(int action, u32 selector, u32 sideMaskArg, u32 excludedStatus,
 
 // FUN_002c12f0
 
-bool btlCond_MYHP(BtlAction* action, s32 percent)
-
+u32 btlCond_MYHP(BtlAction* action, u32 percent)
 {
   u32 max;
   u32 hp;
@@ -3176,8 +3183,7 @@ bool btlCond_MYHP(BtlAction* action, s32 percent)
 
 // FUN_002c1360
 
-u32 func_002c1360(BtlAction* action, s32 percent)
-
+u32 func_002c1360(BtlAction* action, u32 percent)
 {
   u32 max;
   u32 hp;
@@ -3200,7 +3206,7 @@ u8 btlCond_MYMP(BtlAction* action, s32 percent)
 
 // FUN_002C1440
 s32 btlCond_FRHP(u8 *action, u32 conditionValue) {
-    return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)((1 << ((u8)((BtlAction *)action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, (FormationPredicate)btlCond_MYHP);
+    return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)((1 << ((u8)((BtlAction *)action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYHP);
 }
 
 #pragma push
@@ -3214,7 +3220,7 @@ s32 btlCond_ENHP(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, (FormationPredicate)btlCond_MYHP);
+    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYHP);
 }
 #pragma pop
 
@@ -3229,7 +3235,7 @@ s32 btlCond_ENHP_O(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, (FormationPredicate)func_002c1360);
+    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, func_002c1360);
 }
 #pragma pop
 
@@ -3306,11 +3312,9 @@ bool btlCond_ENCNT(int action, u32 conditionValue)
 
 // FUN_002c1710
 
-void btlCond_MYBAD(BtlAction* action)
-
+u32 btlCond_MYBAD(BtlAction* action, u32 selector)
 {
-  func_00300580(action->unit->datUnit);
-  return;
+  return func_00300580(action->unit->datUnit, selector);
 }
 
 // FUN_002C1740
@@ -3320,9 +3324,9 @@ s32 btlCond_FRBAD(u8 *action, u32 conditionValue)
 
     mask = (1 << (u8)((BtlAction *)action)->unit->genus) & 0xFFFF;
     if ((conditionValue & 0x80000) != 0) {
-        return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)mask, (u32)0, (u16)0, (FormationPredicate)btlCond_MYBAD);
+        return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)mask, (u32)0, (u16)0, btlCond_MYBAD);
     } else {
-        return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)mask, (u32)0x80000, (u16)0, (FormationPredicate)btlCond_MYBAD);
+        return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)mask, (u32)0x80000, (u16)0, btlCond_MYBAD);
     }
 }
 
@@ -3342,9 +3346,9 @@ s32 btlCond_ENBAD(BtlAction *action, u32 conditionValue)
     }
     sideIndex = shift & 0xFFFF;
     if ((conditionValue & 0x80000) != 0) {
-        return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (sideIndex & 0xFFFF)) & 0xFFFF), 0, 0, (FormationPredicate)btlCond_MYBAD);
+        return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (sideIndex & 0xFFFF)) & 0xFFFF), 0, 0, btlCond_MYBAD);
     } else {
-        return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (sideIndex & 0xFFFF)) & 0xFFFF), 0x80000, 0, (FormationPredicate)btlCond_MYBAD);
+        return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (sideIndex & 0xFFFF)) & 0xFFFF), 0x80000, 0, btlCond_MYBAD);
     }
 }
 #pragma pop
@@ -3569,8 +3573,7 @@ s32 btlCond_SENSEI(u8 *action)
 
 // FUN_002c1e10
 
-bool btlCond_MYHANSYA(BtlAction* action, u32 slot)
-
+u32 btlCond_MYHANSYA(BtlAction* action, u32 slot)
 {
   u32 flags;
 
@@ -3580,8 +3583,7 @@ bool btlCond_MYHANSYA(BtlAction* action, u32 slot)
 
 // FUN_002c1e50
 
-bool btlCond_MYKYUSYU(BtlAction* action, u32 slot)
-
+u32 btlCond_MYKYUSYU(BtlAction* action, u32 slot)
 {
   u32 flags;
 
@@ -3591,8 +3593,7 @@ bool btlCond_MYKYUSYU(BtlAction* action, u32 slot)
 
 // FUN_002c1e90
 
-bool btlCond_MYMUKOU(BtlAction* action, u32 slot)
-
+u32 btlCond_MYMUKOU(BtlAction* action, u32 slot)
 {
   u32 flags;
 
@@ -3602,8 +3603,7 @@ bool btlCond_MYMUKOU(BtlAction* action, u32 slot)
 
 // FUN_002c1ed0
 
-bool btlCond_MYWEAK(BtlAction* action, u32 slot)
-
+u32 btlCond_MYWEAK(BtlAction* action, u32 slot)
 {
   u32 flags;
 
@@ -3613,7 +3613,7 @@ bool btlCond_MYWEAK(BtlAction* action, u32 slot)
 
 // FUN_002C1F10
 s32 btlCond_FRHANSYA(u8 *action, u32 conditionValue) {
-    return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)((1 << ((u8)((BtlAction *)action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, (FormationPredicate)btlCond_MYHANSYA);
+    return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)((1 << ((u8)((BtlAction *)action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYHANSYA);
 }
 
 #pragma push
@@ -3627,13 +3627,13 @@ s32 btlCond_ENHANSYA(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, (FormationPredicate)btlCond_MYHANSYA);
+    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYHANSYA);
 }
 #pragma pop
 
 // FUN_002C1FC0
 s32 btlCond_FRKYUSYU(u8 *action, u32 conditionValue) {
-    return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)((1 << ((u8)((BtlAction *)action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, (FormationPredicate)btlCond_MYKYUSYU);
+    return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)((1 << ((u8)((BtlAction *)action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYKYUSYU);
 }
 
 #pragma push
@@ -3647,13 +3647,13 @@ s32 btlCond_ENKYUSYU(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, (FormationPredicate)btlCond_MYKYUSYU);
+    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYKYUSYU);
 }
 #pragma pop
 
 // FUN_002C2070
 s32 btlCond_FRMUKOU(u8 *action, u32 conditionValue) {
-    return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)((1 << ((u8)((BtlAction *)action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, (FormationPredicate)btlCond_MYMUKOU);
+    return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)((1 << ((u8)((BtlAction *)action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYMUKOU);
 }
 
 #pragma push
@@ -3667,13 +3667,13 @@ s32 btlCond_ENMUKOU(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, (FormationPredicate)btlCond_MYMUKOU);
+    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYMUKOU);
 }
 #pragma pop
 
 // FUN_002C2120
 s32 btlCond_FRWEAK(u8 *action, u32 conditionValue) {
-    return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)((1 << ((u8)((BtlAction *)action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, (FormationPredicate)btlCond_MYWEAK);
+    return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)((1 << ((u8)((BtlAction *)action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYWEAK);
 }
 
 #pragma push
@@ -3687,22 +3687,22 @@ s32 btlCond_ENWEAK(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, (FormationPredicate)btlCond_MYWEAK);
+    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYWEAK);
 }
 #pragma pop
 
 // FUN_002c21d0
-bool btlCond_MYUSEATTR(BtlAction* action, s32 targetId)
+u32 btlCond_MYUSEATTR(BtlAction* action, u32 targetId)
 {
   s16 id;
 
-  id = FUN_003082f0(action->unit->datUnit, action->target.oldSpecificId);
+  id = func_003082f0(action->unit->datUnit, action->target.oldSpecificId);
   return id == targetId;
 }
 
 // FUN_002C2220
 s32 btlCond_FRUSEATTR(u8 *action, u32 conditionValue) {
-    return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)((1 << ((u8)((BtlAction *)action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, (FormationPredicate)btlCond_MYUSEATTR);
+    return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)((1 << ((u8)((BtlAction *)action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYUSEATTR);
 }
 
 #pragma push
@@ -3716,18 +3716,18 @@ s32 btlCond_ENUSEATTR(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, (FormationPredicate)btlCond_MYUSEATTR);
+    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYUSEATTR);
 }
 #pragma pop
 
 // FUN_002C22D0
-bool btlCond_MYUSESKIL(BtlAction *action, int skillId)
+u32 btlCond_MYUSESKIL(BtlAction* action, u32 skillId)
 {
-    bool result;
+    u32 result;
 
     switch (action->target.oldCommandId) {
     default:
-        result = false;
+        result = 0;
         break;
     case 1:
     case 2:
@@ -3739,7 +3739,7 @@ bool btlCond_MYUSESKIL(BtlAction *action, int skillId)
 
 // FUN_002C2310
 s32 btlCond_FRUSESKIL(u8 *action, u32 conditionValue) {
-    return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)((1 << ((u8)((BtlAction *)action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, (FormationPredicate)btlCond_MYUSESKIL);
+    return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)((1 << ((u8)((BtlAction *)action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYUSESKIL);
 }
 
 #pragma push
@@ -3753,12 +3753,12 @@ s32 btlCond_ENUSESKIL(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, (FormationPredicate)btlCond_MYUSESKIL);
+    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYUSESKIL);
 }
 #pragma pop
 
 // FUN_002C23C0
-u32 btlCond_MYGROUP(BtlAction *action)
+u32 btlCond_MYGROUP(BtlAction* action, u32 selector)
 {
     u16 result;
 
@@ -3774,7 +3774,7 @@ u32 btlCond_MYGROUP(BtlAction *action)
 
 // FUN_002C2420
 s32 btlCond_FRGROUP(u8 *action, u32 conditionValue) {
-    return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)((1 << ((u8)((BtlAction *)action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, (FormationPredicate)btlCond_MYGROUP);
+    return (int)func_002c1080((int)((int)action), (u32)conditionValue, (u32)((1 << ((u8)((BtlAction *)action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYGROUP);
 }
 
 #pragma push
@@ -3788,7 +3788,7 @@ s32 btlCond_ENGROUP(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, (FormationPredicate)btlCond_MYGROUP);
+    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYGROUP);
 }
 #pragma pop
 
@@ -3834,7 +3834,7 @@ u32 btlCond_MORE(s32 action)
 
 // FUN_002C25E0
 s32 btlCond_FRHANSYA_ST(BtlAction *action, u32 conditionValue) {
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x180000, 0, (FormationPredicate)btlCond_MYHANSYA);
+    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x180000, 0, btlCond_MYHANSYA);
 }
 
 #pragma push
@@ -3848,13 +3848,13 @@ s32 btlCond_ENHANSYA_ST(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0, (FormationPredicate)btlCond_MYHANSYA);
+    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0, btlCond_MYHANSYA);
 }
 #pragma pop
 
 // FUN_002C2690
 s32 btlCond_FRKYUSYU_ST(BtlAction *action, u32 conditionValue) {
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x180000, 0, (FormationPredicate)btlCond_MYKYUSYU);
+    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x180000, 0, btlCond_MYKYUSYU);
 }
 
 #pragma push
@@ -3868,13 +3868,13 @@ s32 btlCond_ENKYUSYU_ST(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0, (FormationPredicate)btlCond_MYKYUSYU);
+    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0, btlCond_MYKYUSYU);
 }
 #pragma pop
 
 // FUN_002C2740
 s32 btlCond_FRMUKOU_ST(BtlAction *action, u32 conditionValue) {
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x180000, 0, (FormationPredicate)btlCond_MYMUKOU);
+    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x180000, 0, btlCond_MYMUKOU);
 }
 
 #pragma push
@@ -3888,13 +3888,13 @@ s32 btlCond_ENMUKOU_ST(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0, (FormationPredicate)btlCond_MYMUKOU);
+    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0, btlCond_MYMUKOU);
 }
 #pragma pop
 
 // FUN_002C27F0
 s32 btlCond_FRWEAK_ST(BtlAction *action, u32 conditionValue) {
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x180000, 0, (FormationPredicate)btlCond_MYWEAK);
+    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x180000, 0, btlCond_MYWEAK);
 }
 
 #pragma push
@@ -3908,14 +3908,14 @@ s32 btlCond_ENWEAK_ST(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0, (FormationPredicate)btlCond_MYWEAK);
+    return (int)func_002c1080((int)action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0, btlCond_MYWEAK);
 }
 #pragma pop
 
 // FUN_002C28A0
-bool btlCond_MYID(int action, int conditionValue)
+u32 btlCond_MYID(BtlAction* action, u32 conditionValue)
 {
-    return ((BtlUnit *)((s32)((BtlAction *)action)->unit))->charId == conditionValue;
+    return action->unit->charId == conditionValue;
 }
 
 // FUN_002C28C0

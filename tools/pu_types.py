@@ -42,6 +42,8 @@ def visible_names(header_rel, unit_rel):
 def proto_type_ids(proto):
     """(typedef-style type names, struct tags) a prototype uses in its return and parameter types; None if it has a function-pointer parameter."""
     p = proto.strip().rstrip(';')
+    if '(' not in p or ')' not in p[p.index('('):]:
+        return None                                 # no parameter list to read (a macro, a split signature): the caller reports it
     open_ = p.index('(')
     head, rest = p[:open_], p[open_ + 1:p.rindex(')')]
     tags = set(re.findall(r'(?:struct|union|enum)\s+(\w+)', p))

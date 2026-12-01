@@ -6,6 +6,7 @@
 #include "Main/g_data.h"
 #include "h_pad.h"
 #include "temporary.h"
+#include "rwEngineCalls.h"
 
 #define KWLNTASK_MAXINLIST 10000
 
@@ -1396,33 +1397,22 @@ void kwlnTaskMoveBefore(KwlnTask* sourceTask, KwlnTask* task)
 }
 
 
-typedef struct KwlnTaskCameraView
-{
-    RwV2d offset;
-    s32 width;
-    s32 height;
-} KwlnTaskCameraView;
-extern KwlnTaskCameraView sTaskCameraFallbackView; // 00847ea0
+extern KwlnCameraView sTaskCameraFallbackView; // 00847ea0
 
-extern KwlnTaskCameraView sTaskCameraCachedView;
+extern KwlnCameraView sTaskCameraCachedView;
 
-extern RwInt32 func_004ca5b0(void);
-extern RwVideoMode* func_004ca560(RwVideoMode* modeInfo, RwInt32 modeIndex);
 extern RwCamera* func_004ca090(void);
 extern RwCamera* func_004ca030(RwCamera* camera);
 extern RwFrame* func_004caf10(void);
-extern RwFrame* FUN_004caf80(RwFrame* frame);
-extern RwCamera* func_004d1840(RwCamera* camera, RwFrame* frame);
-extern RwBool func_004cde90(RwRaster* raster);
 
 // Replace a camera's rasters and update its view window.
 // FUN_00195980
 void kwlnCameraResizeView(RwCamera* camera,
-                          KwlnTaskCameraView* requestedView,
+                          KwlnCameraView* requestedView,
                           f32 scale, f32 aspectRatio)
 {
     RwVideoMode displayInfo;
-    KwlnTaskCameraView* view;
+    KwlnCameraView* view;
     RwRaster* newFrameBuffer;
     RwRaster* newZBuffer;
     RwV2d viewWindow;

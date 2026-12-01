@@ -21,6 +21,7 @@
 #include "Event/mt_evtLoadSave.h"
 #include "Event/mt_evtCustomEvent.h"
 #include "Event/mt_evtCutin.h"
+#include "Main/Battle/Data/datCalc.h"
 
 
 
@@ -58,11 +59,9 @@ void FUN_00391080(EvtSceneSource* source, EvtEventWork* work);
 void FUN_0039e700(EvtEventWork* work);
 void FUN_0039eaa0(EvtEventWork* work);
 void FUN_0039eef0(EvtMessageWindow* window, s32 channel, s32 value);
-u8* FUN_00172c50(s16* outValue);
 u8* FUN_003c3f40(u8 index);
 u8* FUN_003c3f80(s32 socialLink);
 u8* FUN_003c3fe0(s32 socialLink);
-u8* FUN_0030bbb0(u8 index);
 
 
 /* Region call-cast macros */
@@ -2611,11 +2610,6 @@ typedef struct {
 void FUN_00393e30(EvtEventWork* work, u32 majorNo, u32 minorNo, u32 arg3, u32 arg4, void* (*update)(KwlnTask* task));
 void FUN_00393f30(EvtEventWork* work, u32 pending);
 
-int FUN_00394270(void);
-u32 FUN_00394ce0(u32 *param_1);
-u32 FUN_00394d60(u32 *param_1);
-u32 FUN_00394df0(u32 *param_1);
-void FUN_00395000(int param_1,int param_2,u8 *param_3,u8 *param_4,u8 *param_5,u8 *param_6);
 
 
 /* Region call-cast macros */

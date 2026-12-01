@@ -82,7 +82,7 @@ u32 func_002f3520(BtlAction* action);
 void func_002f5660(BtlAction* action);
 u32 func_002f5870(BtlAction* action);
 void func_002f6840(BtlAction* action);
-u32 func_002f6bc0(void);
+u32 func_002f6bc0(void* workData);
 s32 func_002f6c50(u16 charId);
 void func_002eeb70(BtlAction* action);
 void func_002ef5a0(void);

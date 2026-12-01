@@ -30,6 +30,11 @@
 #include "Yajima/y_timeLimit.h"
 #include "Yajima/y_stparts.h"
 #include "Kosaka/k_draw.h"
+#include "Kosaka/Field/k_fldCamera.h"
+#include "Kosaka/k_support.h"
+#include "Scene/mt_sceneFunc.h"
+#include "Event/Fcl/fclMiscTypes.h"
+#include "Event/mt_misc.h"
 
 void func_001d0270();
 void func_001bfcc0();
@@ -41,8 +46,6 @@ extern void* func_00177a40(u16 type, s32 slot);
 extern DatEquipment* func_00177a90(u16 type, s32 slot);
 extern void func_00177b50(s32 value, s32 slot);
 extern DatEquipment* func_0016fdb0(s16 pcId, s32 equipmentIdx);
-extern KwlnTask* K_Support_CreateTraestProcTask(s32 mode, s32 value);
-extern void func_003bb010(u16 resourceId, u8 value);
 extern u8 func_0010a370(s16 channelIndex, const char* name);
 extern void Y_TimeLimit_Stop(void);
 static u32 sCmdPartySwapState; // 007ce278
@@ -54,25 +57,19 @@ static s32 sCmdTimeLimitFrame; // 007ce270
  * argument. The mt_scene definition uses the opposite source widths, so keep
  * this translation unit's original ABI declaration local.
  */
-extern u16 MT_Scene_CreateResModelNpc(u16 resId, u16 param_2, Model* mdl);
 extern void H_Pad_StartRumblePattern(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
-extern void func_001d6270(KwlnTask* parent, s32 mode, s32 value);
 extern KwlnTask* func_001d6630(KwlnTask* parentTask, s32 duration, s32 heading);
 extern void FUN_003c8f70(void);
 extern void fclMiscSetDoneFlag(void);
-extern f32 KDraw_MatrixYawDeg(void* matrix);
 extern u32 func_001d00b0(void);
 extern u32 func_001d1a90(void);
 extern u32 func_001d1ce0(void);
 extern void func_004c43b0(void);
 extern void func_0030c440(void);
-extern void FUN_003952d0(s32 arg0, s32 arg1, s32 arg2);
 extern void func_0027d8d0(void);
 extern void func_003b78b0(u16 resourceId, void* data, void* values);
 extern void func_0019c320(KwlnTask* task, f32 value);
-extern void fclMiscOrStateFlags(s32 mode);
 extern void fclMiscSetStatusCode(BmdHeader* header);
-extern u32 func_003c8de0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern u32 fclMiscHasEntry(s32 arg0, s32 arg1);
 static const RwV3d sKCommandAxis = { 0.0f, 1.0f, 0.0f }; // 00683670
 static const char sFldEnvSoundFiles[14][0x40] = // 0067f040
@@ -955,7 +952,7 @@ u32 FUN_001C3CD0()
     fclMiscOrStateFlags(1);
     script = scrGetCurrent();
     fclMiscSetStatusCode(script->msgContentHeader);
-    func_003c8de0(resourceId, value, 0, 0);
+    FUN_003c8de0(resourceId, value, 0, 0);
 
     return true;
 }

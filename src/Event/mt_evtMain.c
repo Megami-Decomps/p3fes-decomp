@@ -7,6 +7,7 @@
 #include "Event/mt_evtMenu.h"
 #include "Event/mt_evtCustomEvent.h"
 #include "Event/mt_misc.h"
+#include "Event/mt_evtMovie.h"
 #include "Event/mt_miscTwinTypes.h"
 #include "dds3Process.h"
 #include "h_fade.h"
@@ -60,6 +61,7 @@ static inline EvtChildNode* evtMenuSelectedChild(EvtEventWork* menu)
 #include "Main/g_data.h"
 #include "Kosaka/k_assert.h"
 #include "h_sfdply.h"
+#include "comuSasoi.h"
 extern void FUN_00385b90();
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 extern u32 DAT_007ce5f0; /* event flag set only for the enabled value 1 */
@@ -72,7 +74,6 @@ typedef u8 bool;
 
 extern u32 FUN_003b5620(s32 major, s32 minor);
 /* W419 typed float + nested call: FUN_0036db20 nd 927 -> 869, object 1564 -> 1560. */
-extern void func_003bb010(u16 resId, u8 value);
 extern u32 FUN_003b8b30(u16 resId, RwV3d* rotation, u32 duration, u8 mode);
 extern u32 FUN_0039e880(EvtEventWork* work, Model* mdl, s32 slot, s32 index, u32 text);
 extern void FUN_0039ea20(Model* mdl, s32 index);
@@ -98,7 +99,6 @@ static const s8 sNodeKindOrder[51] = {
 extern u64 DAT_0069d6e8[];  // unsized arrays: retail reaches both through lui, not $gp
 extern f32 DAT_0069d6f0[];
 
-u16 MT_Scene_CreateResModelNpc(u16 resId, s32 param_2, Model* mdl);
 extern s8 gEvtFieldKinds[][12];
 KwlnTask* K_VPad_CreateFieldEditorTask(KwlnTask* parent);
 void FUN_0038b6e0(EvtEventWork* work, s32 delta, s32 firstFrame);
@@ -107,11 +107,7 @@ void FUN_0038bc70(EvtEventWork* work, s32 from, s32 delta);
 void FUN_00393f30(EvtEventWork* work, void* (*update)(KwlnTask* task));
 void FUN_0038b140(struct EvtLightBurst* burst);
 KwlnTask* FUN_00397f80(u32 eventId, u32 variantId, u32 field14, u32 useAllocatedTables);
-EvtSceneSource* FUN_00394270(void);
-void FUN_003942f0(EvtMessageWindow* window, EvtSceneSource* source, u32 word34, u32 word38, u32 word3c);
 u32 evtCutinGetSequenceIndex(EvtEventWork* work);
-u32 FUN_00397520(EvtEventWork* work, s32* outCount);
-s32 FUN_003bd8b0(u32 majorNo, u32 minorNo, u32 sequenceIndex);
 void FUN_00361070(EvtEventWork* work);
 extern EvtMotionMatrix D_00958440;
 extern u32 DAT_00958470[];
@@ -129,7 +125,6 @@ u32 FUN_00396ed0(s32 slot);
 u32 FUN_00396e30(s32 slot);
 void func_00396f50(s32 slot);
 s32 FUN_00396c70(s32 slot, s32 x, s32 y, s32 a, s32 b, s32 c, s32 d);
-u32 FUN_00397870(EvtEventWork* work, s32 index, s32* outA, s32* outB, s32* outC, s32* outD);
 void FUN_0039eb90(void);
 void FUN_003bb340(void);
 void FUN_0039e7c0(void);
@@ -137,8 +132,6 @@ extern Model* pGpffffb8f8;
 extern u16 uGpffffb8fc;
 void FUN_00386110(RwV3d** outPosition, RwV3d** outTarget);
 void FUN_00386210(RwV3d** outPosition, RwV3d** outTarget);
-void FUN_00386390(u16** outTable, s32** outFirst, s32** outSecond, s32** outValue);
-void FUN_0038a620(EvtEventWork* work, s32 slot);
 extern s32 gEvtPausedFlag;
 extern int gEvtWindowIdleFrames;
 extern u32 DAT_007ce5f4;
@@ -179,9 +172,7 @@ static const char* sNormalGameoverNames[2] = {"NORMAL", "GAMEOVER"};
  
 
 u32 FUN_003976f0(EvtEventWork* work, s32 subIndex, u32* outFirst, u32* outSecond);
-extern u32 FUN_003b9550(u16 resId, int enabled);
 extern u32 MT_Scene_SetResActive(Resrc* res, s32 enabled);
-extern void mtMiscAppendEntry(EvtEffectTable* table, u32 resourceData);
 /* Scene resource entry owned by the event main task (partial layout). */
 typedef struct MtEvtResEntry {
   s32 type;                     /* 0x00. 1 or 0x30 for placed scene resources */
@@ -1133,8 +1124,6 @@ static const RwV3d sCameraSpinAxis = {0.0f, 1.0f, 0.0f};
 static const RwV3d sCameraTiltAxis = {1.0f, 0.0f, 0.0f};
 extern s32 gEvtDebugCameraLastView;
 extern s32 gEvtDebugCameraViewStep;
-extern s32 func_0038a0b0(void);
-extern s32 func_001a11d0(void);
 extern RwMatrix* func_001a1150(void);
 extern f32 func_001a1190(void);
 /* Event debug camera: the stick moves the scene camera resource 0x1e59 along its own axes (forward/side vectors are the
@@ -1162,7 +1151,7 @@ void FUN_003628f0(EvtEventWork* unused)
     sideAxis = sCameraSideAxis;
     spinAxis = sCameraSpinAxis;
     tiltAxis = sCameraTiltAxis;
-    if (func_0038a0b0() == 1) {
+    if (FUN_0038a0b0(unused) == 1) {
         res = (ResrcType07*)MT_Scene_GetRes(0x1e59);
         if (res != NULL) {
             RwMatrixSetIdentity(&cameraMatrix);
@@ -1318,13 +1307,6 @@ void FUN_00362ff0(EvtEventWork* work)
  * retail does (`slti $a1, 4` over `lw 0x50($sp)`..`0x5c($sp)`). In the ADX_BGM switch, modes 4 and 5 are empty arms that jump to the
  * epilogue (jump table entries 4 and 5 point at 0x3638b4, only out-of-range modes reach the assert), and that call-free arm is what
  * puts the dispatch value in $v1 and the table base in $a0. */
-typedef struct EvtSasoiRequest
-{
-    u8 unk_00[4];
-    s32 month;                   // 0x04
-    s32 day;                     // 0x08
-    ComuSasoiCandidate entry;    // 0x0c
-} EvtSasoiRequest;
 /* Old-style on purpose (retail call shapes preserved): the definition in mt_evtCustomEvent.c takes (work, command), but the call at
  * 0x3631e8 (inside FUN_00363030, node kind 41) sets only $a0 (`daddu $4,$18,$0`) and leaves $a1 as the command pointer received by
  * FUN_00363030 itself, so the callee still sees the right second argument. A prototyped call would add a `daddu $5,$19,$0`. */
@@ -1333,10 +1315,8 @@ extern u32 mtMiscPlayCue(s32 cueId);
 extern u32 mtMiscStopSoundChannel(s16 channel, int fadeFrames);
 extern void FUN_003bcc80(s32 kind);
 extern void FUN_003bcbf0(u16 first, s16 second);
-extern EvtSasoiRequest* FUN_003c2ee0(s32 comuId);
 extern u8* FUN_003c3f40(u32 slot);
 extern u8* FUN_003c3fe0(s32 socialLink);
-extern s32 FUN_00172c50(s16* linkId);
 extern void FUN_0039eef0(EvtMessageWindow* window, s32 channel, s32 value);
 // FUN_00363030
 void FUN_00363030(EvtNode* node, EvtChildNode* child, s32 frame, EvtEventWork* work)
@@ -1574,7 +1554,7 @@ void FUN_00363030(EvtNode* node, EvtChildNode* child, s32 frame, EvtEventWork* w
         if (frame == child->start) {
             s16 link;
             s32 found;
-            EvtSasoiRequest* request;
+            ComuSasoiRequest* request;
             s32 value;
 
             link = datGetActiveSocialLink();
@@ -3884,7 +3864,7 @@ s32 FUN_003674b0(s32 mode, s16 key, EvtEventWork* menu)
         case 33: {
             u16* table;
             s32* unused;
-            s32* indexPtr;
+            u32* indexPtr;
             s32* value;
 
             table = NULL;
@@ -4803,7 +4783,6 @@ s32 FUN_003698a0(s32 mode, s16 arg, EvtEventWork* menu)
 
 
 /* edit-page opener externs */
-extern void FUN_0038a590(EvtEventWork *menu, s32 mode);
 /* Old-style on purpose (retail call shape): the definition in mt_evtMenu.c takes (menu, u16 selectedId, u32 value), but the call at
  * 0x36afd8 (inside FUN_00369a20, camera kind) loads the u16 field and the s16 field as plain promoted ints in argument order and
  * moves the menu pointer last ($a1, $a2, $a0). A prototyped call hoists the s16-to-u32 conversion ahead of the u16 load
@@ -6734,7 +6713,7 @@ u32 FUN_0036da10(EvtEventWork* work)
 void* FUN_0036db20(KwlnTask* task)
 {
     EvtEventWork* work;
-    EvtEntryRecord* record;
+    EvtPMReaderWork* record;
     EvtLoadControl* load;
     EvtSceneSource* source;
     Resrc* res;
@@ -6765,20 +6744,20 @@ void* FUN_0036db20(KwlnTask* task)
     case 3:
         record = FUN_003980e0(work->slots.eventTask);
         source = FUN_00394270();
-        FUN_003942f0(&work->messageWindow, source, record->word34, record->word38, record->word3c);
+        FUN_003942f0(&work->messageWindow, source, record->tableA, record->tableB, record->tableC);
         if (source == NULL) {
             work->customData = NULL;
             K_Assert("mt_evtMain.c", 0x2d61);
             return NULL;
         }
-        source->word08 = record->word28;
-        source->word70 = record->word2c;
-        source->word7c = record->word30;
-        source->word114 = record->word1c;
-        source->word118 = record->word20;
-        source->word11c = record->word24;
-        source->majorNo = record->majorNo;
-        source->minorNo = record->minorNo;
+        source->ownedTableA = record->ownedTableA;
+        source->ownedTableB = record->ownedTableB;
+        source->ownedTableC = record->ownedTableC;
+        source->dirA = record->dirA;
+        source->dirB = record->dirB;
+        source->dirC = record->dirC;
+        source->majorNo = record->eventId;
+        source->minorNo = record->variantId;
         work->customData = source;
         load->state = 4;
         printf("[evtEventViewerProcessSceneRead] data create!\n");
@@ -6822,11 +6801,11 @@ void* FUN_0036db20(KwlnTask* task)
         }
         work->slots.load.state = 9;
     case 9:
-        work->effectTable = (void*)FUN_003964c0();
+        work->effectTable = FUN_003964c0();
         for (index = 0; index < work->customData->fileCount; index++) {
             switch (work->customData->files[index].kind) {
             case 4:
-                mtMiscAppendEntry(work->effectTable, work->customData->fileBase + work->customData->files[index].offset);
+                mtMiscAppendEntry(work->effectTable, work->customData->primary->image + work->customData->files[index].offset);
                 break;
             }
         }
@@ -6873,8 +6852,8 @@ void* FUN_0036db20(KwlnTask* task)
             FUN_003890e0(work);
         }
         if (FUN_00397520(work, &count) == 1) {
-            if (record->param14 < count && record->param14 >= 0) {
-                evtCutinSetSequenceIndex(work, record->param14);
+            if (record->field14 < count && record->field14 >= 0) {
+                evtCutinSetSequenceIndex(work, record->field14);
                 FUN_00393f30(work, FUN_0036e690);
             }
         }
@@ -7260,12 +7239,12 @@ void* FUN_0036ee30(KwlnTask* task)
         K_Assert("mt_evtMain.c", 0x306f);
     }
     {
-        EvtEntryRecord* record;
+        EvtPMReaderWork* record;
 
         record = FUN_003980e0(work->slots.eventTask);
-        FUN_00386e20(work, record->majorNo);
-        FUN_00386e40(work, record->minorNo);
-        evtCutinSetSequenceIndex(work, record->param14);
+        FUN_00386e20(work, record->eventId);
+        FUN_00386e40(work, record->variantId);
+        evtCutinSetSequenceIndex(work, record->field14);
     }
     major = FUN_00386e10(work);
     FUN_00523ac8(work->eventName, "E%3d_%03d", major, FUN_00386e30(work));

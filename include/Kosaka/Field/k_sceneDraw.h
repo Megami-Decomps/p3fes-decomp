@@ -8,6 +8,7 @@ typedef struct KwlnTask KwlnTask;
 typedef struct KSceneListNode KSceneListNode;
 typedef struct RwRGBAReal RwRGBAReal;
 typedef struct RwTexture RwTexture;
+typedef struct KWindowEntryDescriptor KWindowEntryDescriptor;
 
 KwlnTask* K_SceneDraw_CreateTasks(KwlnTask* rootProcTask);
 
@@ -44,5 +45,17 @@ extern u8 gFldFogBaseAlpha; // 007ce0f4
 extern u8 gFldFogBaseRed; // 007ce0e8
 extern u8 gFldFogBaseGreen; // 007ce0ec
 extern u8 gFldFogBaseBlue; // 007ce0f0
+
+void func_0019f8f0(const RwRGBAReal* color);
+void sdkLboxAddDescriptors(KwlnTask* task, const KWindowEntryDescriptor* descriptors, u32 count);
+
+void func_0019fdd0(s32 value);
+void func_0019fe20(u32 value);
+void func_0019fe70(s32 value);
+void func_0019fec0(u32 value);
+
+RwRGBAReal* func_001a0d00(void);
+
+u32 func_001a11d0();
 
 #endif

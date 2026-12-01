@@ -142,7 +142,7 @@ BtlPacket* btlFormationCreateTurnPacket(BtlUnit* actor, struct BtlAction* target
 u32 func_002b93e0(struct BtlFormationState* state, u16 listIndex, BtlUnit* source, BtlUnit* target, u32 flags);
 struct BtlFormationState* FUN_002fcf50(struct BtlAction* action);
 
-u32 btlFormationIsReady(BtlFormationEffectWork* work);
+u32 btlFormationIsReady(void* workData);
 
 BtlPacket* btlFormation002b8d60(s32 param_1, u32 flags);
 f32 btlFormationGetScale(BtlUnit* unit);
@@ -163,8 +163,8 @@ void func_002b9d40(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormation
 void func_002b9e80(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out);
 void func_002b9f30(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out);
 void func_002ba000(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out);
-u32 func_002baad0(int* data);
-void func_002bacb0(BtlFormationEffectWork* work);
-void btlFormationRelease(BtlFormationEffectWork* work);
+u32 func_002baad0(void* workData);
+void func_002bacb0(void* workData);
+void btlFormationRelease(void* workData);
 
 #endif

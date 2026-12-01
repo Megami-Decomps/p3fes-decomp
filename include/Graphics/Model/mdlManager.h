@@ -341,6 +341,7 @@ void mdlCopy(const Model* src, Model* dst);
 Model* mdlClone(const Model* mdl);
 void mdlDestroy(Model* mdl);
 void mdl00317730(Model* mdl);
+void func_00317a20(Model* mdl);
 void mdl00318a70(Model* mdl, RwMatrix* matrix, RwOpCombineType combineOp);
 void func_00319230(Model* mdl, u16 mode);
 u32 mdl00319770(Model* mdl, u16 wpnIdx);
@@ -392,5 +393,9 @@ void func_003196f0(Model* mdl, u16 wpnIdx);
 void mdlUpdateModelMatrix(Model* model);
 u32 func_003186e0(Model* mdl, u16 slotIdx, s16 id);
 void FUN_00317a20(Model* mdl);
+
+u32 func_00318b90(Model* mdl);
+
+u32 func_00318fc0(Model* mdl);
 
 #endif

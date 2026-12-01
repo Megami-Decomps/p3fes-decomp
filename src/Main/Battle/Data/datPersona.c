@@ -33,7 +33,6 @@ static inline void datPersonaCollectValidSkills(DatPersonaLearnEntry* skillData,
 
 
 #include "Main/Battle/Data/datCalc.h"
-extern s32 func_00306d90(s32 channel, u16 skillId);
 extern s8 FUN_00173c60(DatPersonaWork* persona, u16 statId);
 #include "Script/scrTraceCode.h"
 #include "datCalendar.h"
@@ -60,13 +59,10 @@ typedef unsigned long ulong;
 
 
 // FUN_00173220
-const char* datPersonaGetRow(s32 personaId)
+const char* datPersonaGetRow(u16 personaId)
 {
-    u16 id;
-
-    K_ASSERT((personaId & 0xffff) < 0x100, 0x18);
-    id = personaId;
-    return gDatPersonaNames[id].text;
+    K_ASSERT(personaId < 0x100, 0x18);
+    return gDatPersonaNames[personaId].text;
 }
 
 // FUN_00173280
@@ -160,7 +156,7 @@ s32 FUN_00173460(u16 pcId, s32 skillIdx)
 }
 
 // FUN_00173510
-u8 FUN_00173510(u16 pcId, u16 statId)
+u8 func_00173510(u16 pcId, u16 statId)
 {
     DatPersonaWork* persona = datPersonaGetByPcId(pcId);
 
@@ -247,7 +243,7 @@ u8 FUN_00173780(u16 heroPersonaIdx, u16 statId)
 }
 
 // FUN_001738D0
-u8 FUN_001738d0(u16 pcId, u16 statId)
+u8 func_001738d0(u16 pcId, u16 statId)
 {
     DatPersonaWork* persona;
     s16 natural;
@@ -2169,21 +2165,20 @@ const char* func_001778b0(s16 pcId)
 // FUN_001779A0 NONMATCHING
 void func_001779a0(void)
 {
-    // Residual: 12 edits of 39 (pure colouring). Retail keeps the pc counter in $t0 (initialised before the hoisted &gPcs[2]), the base in $a0, the row in $a2, the first slot
-    // counter in $a3 and the second in $a1; ours takes the base in $a1 and the row-offset temporary and second counter in $a0. With `i = 0;` ahead of `pcs = &gPcs[2]` and a
-    // `while`/`for (;;)` the order matches and 10 edits remain (the base/temporary exchange); direct `gPcs[i + 2]` folds 0x6C8 into the load displacement (2 edits, wrong form);
-    // a row pointer local 25; declaration order is flat (3 declarations).
-    DatPc *pcs;
+    // Residual: 2 edits of 39 (the folded base). Retail keeps `&gPcs[2]` as one base constant in a register (lui $a0,0x83 / addiu 0x4010, the row is that base
+    // plus i * 868) and loads/stores at the member displacements 0x130 and 0x110; this form makes mwcc fold the +2 rows into the displacements instead (0x7f8 and
+    // 0x7d8), the only two differing words. Every other spelling of the same base that keeps it in a register (a `pcs = &gPcs[2]` local, in any declaration
+    // order, with `i = 0` first, as an initialiser, a row pointer inside the loop) matches the displacement but colours the base and the row-offset temporary
+    // the other way round (a0/a1 exchanged, 10-25 edits); `(&gPcs[2])[i]`, `(gPcs + 2)[i]`, `gPcs[2 + i]` and `*(gPcs + 2 + i)` all fold like this one.
     s32 i;
     s32 j;
 
-    pcs = &gPcs[2];
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 4; j++) {
-            pcs[i].savedEquipments[j].id = 0;
+            gPcs[i + 2].savedEquipments[j].id = 0;
         }
         for (j = 0; j < 4; j++) {
-            pcs[i].slotFlags[j] = 0;
+            gPcs[i + 2].slotFlags[j] = 0;
         }
     }
 }

@@ -72,12 +72,13 @@ def first_party_units() -> list[str]:
 
 def lint_unit(rel: str, cfg: dict) -> list[dict]:
     import toolchain as TC
-    out = Path(tempfile.mkdtemp()) / "lint.o"
-    try:
-        command = TC.compile_command(REPO / rel, cfg, out) + ["-requireprotos"]
-    except TC.ToolchainError as error:
-        return [dict(file=rel, line=0, src=str(error), kind="error")]
-    p = subprocess.run(command, cwd=str(REPO), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    with tempfile.TemporaryDirectory(prefix="p3protos_") as td:
+        out = Path(td) / "lint.o"
+        try:
+            command = TC.compile_command(REPO / rel, cfg, out) + ["-requireprotos"]
+        except TC.ToolchainError as error:
+            return [dict(file=rel, line=0, src=str(error), kind="error")]
+        p = subprocess.run(command, cwd=str(REPO), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     return parse_log(p.stdout)
 
 

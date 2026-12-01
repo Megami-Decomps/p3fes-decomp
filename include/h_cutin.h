@@ -17,4 +17,16 @@ void campD8SetSprite(MaestroRenderNode* sprite, u32 setStates);
 void func_001124b0(void* node);
 void func_00115de0(MaestroRenderNode* node, MaestroBlobNode* blob, s32 outputIndex, f32 x, f32 y, u16 scale, u8 alphaCutoff, u8 red, u8 green, u8 blue, f32 depth);
 
+void* func_001166a0(KwlnTask* parent, u32 param, u32 param2);
+
+u32 func_00116760(KwlnTask* task);
+
+u32 func_001167c0(KwlnTask* task, u32 index);
+
+void* func_00116e20(KwlnTask* parent, u32 param);
+
+u32 func_00116ed0(KwlnTask* task);
+
+u32 func_00116f20(KwlnTask* task);
+
 #endif

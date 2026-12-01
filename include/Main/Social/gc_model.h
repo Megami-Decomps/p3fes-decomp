@@ -2,6 +2,8 @@
 #define MAIN_SOCIAL_GC_MODEL_H
 
 #include "Utils.h"
+#include "rw/rwplcore.h"
+
 f32 func_0020c660(s32 value, s32 mode);
 void pscModelScreenPos(s32 unused, const f32* source, f32 scale, void* viewport);
 void pscPanelWriteVertexColors(void* work, const u8* color);

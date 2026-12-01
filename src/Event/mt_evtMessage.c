@@ -16,6 +16,8 @@ void FUN_003a4220();
 #include "Kernel/Kwln/kwlnTask.h"
 
 #include "Kernel/Kwln/kwlnTask.h"
+#include "Main/Battle/Data/datCalc.h"
+#include "Scene/mt_sceneFunc.h"
 
 // Message work helpers defined in this unit.
 void FUN_0039f2a0(void);
@@ -23,7 +25,6 @@ void FUN_0039f350(void);
 void FUN_003a3060(s32 stream);
 
 extern u8 *FUN_003c3f40(u32 param_1);
-extern int FUN_0030bbb0(u8 param_1);
 extern u8 *comuDataGetUltimatePersonaName(int param_1);
 void FUN_003a25f0(s32 stream, s32 enable);
 void FUN_003a2a30(s32 stream);
@@ -31,7 +32,6 @@ void FUN_003a3420(s32 stream, s32 enable);
 void FUN_003a3e90(s32 stream, u32 mask);
 extern u8 *FUN_003c3f80(int param_1);
 extern u8 *func_0013bcb0(s32 param_1, s32 param_2);
-extern void FUN_003189f0(f32 param_3, u32 param_1, int param_2);
 extern s8 FUN_0016dba0(s16 param_1);
 extern u32 FUN_003a51a0(int param_1);
 extern void FUN_003a4010(); // unprototyped in retail callers (arguments keep their own widths)
@@ -48,14 +48,12 @@ void FUN_0039eef0(EvtMessageWindow* window, s32 channel, s32 value);
 void evtMessageWindowResetTyped(EvtMessageWindow* window);
 void FUN_0039f7c0(EvtMessageWindow* window, u32 hiddenMask);
 s32 FUN_0039f800(EvtMessageWindow* window);
-extern u16 FUN_003b64c0(u32 resId, u32 effectSrc, u8 mode);
-extern u32 FUN_003b9550(u64 id, int enabled);
-extern void mdlEffectGetPackedColor(void* effect, void* color);
+extern u16 FUN_003b64c0(u32 resId, const void* effectSrc, u8 mode);
 
 /* Region call-cast macros */
 
 // FUN_0039EC70
-s32 func_0039ec70(EvtMessageWindow* window, u32 resource)
+s32 func_0039ec70(EvtMessageWindow* window, BmdHeader* bmd)
 {
     s32 handle;
     u32 wasOpen;
@@ -65,7 +63,7 @@ s32 func_0039ec70(EvtMessageWindow* window, u32 resource)
         K_Assert("mt_evtMessage.c", 0x1f);
     }
     window->type = 0;
-    handle = FUN_003a2d80(resource);
+    handle = FUN_003a2d80(bmd);
     FUN_003a4990(handle, 4, 0);
     window->handle = handle;
     if (handle < 0) {
@@ -75,7 +73,7 @@ s32 func_0039ec70(EvtMessageWindow* window, u32 resource)
     return handle;
 }
 // FUN_0039ED20
-s32 FUN_0039ed20(EvtMessageWindow* window, u32 resource)
+s32 FUN_0039ed20(EvtMessageWindow* window, BmdHeader* bmd)
 {
     s32 handle;
     u32 wasOpen;
@@ -85,7 +83,7 @@ s32 FUN_0039ed20(EvtMessageWindow* window, u32 resource)
         K_Assert("mt_evtMessage.c", 0x1f);
     }
     window->type = 1;
-    handle = FUN_003a2d80(resource);
+    handle = FUN_003a2d80(bmd);
     FUN_003a4990(handle, 4, 0);
     window->handle = handle;
     if (handle < 0) {
@@ -95,7 +93,7 @@ s32 FUN_0039ed20(EvtMessageWindow* window, u32 resource)
     return handle;
 }
 // FUN_0039EDD0
-s32 func_0039edd0(EvtMessageWindow* window, u32 resource)
+s32 func_0039edd0(EvtMessageWindow* window, BmdHeader* bmd)
 {
     s32 handle;
     u32 wasOpen;
@@ -105,7 +103,7 @@ s32 func_0039edd0(EvtMessageWindow* window, u32 resource)
         K_Assert("mt_evtMessage.c", 0x1f);
     }
     window->type = 2;
-    handle = FUN_003a2d80(resource);
+    handle = FUN_003a2d80(bmd);
     FUN_003a4990(handle, 4, 0);
     window->handle = handle;
     if (handle < 0) {
@@ -161,7 +159,7 @@ void FUN_0039ef70(EvtMessageWindow* window, u32 channel, s32 id)
 void FUN_0039efd0(EvtMessageWindow* window, s32 channel, s32 id)
 {
     s8 index;
-    u32 value;
+    const char* value;
 
     index = func_0016df30(id);
     value = FUN_0030bbb0(index);
@@ -486,12 +484,12 @@ void FUN_0039fb10(void)
   MT_Scene_GetResListHead(1);
   for (res = (ResrcModelChar *)MT_Scene_GetResListHead(1); res != NULL; res = (ResrcModelChar *)res->base.next) {
     speed = 0.0f;
-    FUN_003189f0(speed,(u32)res->mdl,0);
+    mdlAnimSetSpeed(res->mdl, 0, speed);
     MT_Scene_SetResEnabledById(res->base.resTypeId,1);
   }
   for (res = (ResrcModelChar *)MT_Scene_GetResListHead(3); res != NULL; res = (ResrcModelChar *)res->base.next) {
     speed = 0.0f;
-    FUN_003189f0(speed,(u32)res->mdl,0);
+    mdlAnimSetSpeed(res->mdl, 0, speed);
     MT_Scene_SetResEnabledById(res->base.resTypeId,1);
   }
   return;
@@ -691,11 +689,11 @@ void FUN_003a05b0(EvtMessageWork* work, s32 kind)
     RwMatrix camera;
     ResrcEffect* effect;
     u16* effectId;
-    u32 source;
+    void* source;
     u16* resourceIds;
 
-    source = work->messages[kind];
-    if (source != 0) {
+    source = work->effectFiles[kind];
+    if (source != NULL) {
         resourceIds = work->resIds;
         effectId = &resourceIds[kind];
         *effectId = FUN_003b64c0((u16)(kind + 250), source, 1);
@@ -729,7 +727,7 @@ void FUN_003a05b0(EvtMessageWork* work, s32 kind)
             mdlEffectGetPackedColor(effect->handle, &colorIn);
             colorOut = colorIn;
             colorOut.a = 0;
-            mdlEffectSetPackedColor(effect->handle, (s32*)&colorOut);
+            mdlEffectSetPackedColor(effect->handle, &colorOut);
             break;
         }
         FUN_003b9550(*effectId, 1);
@@ -742,11 +740,11 @@ void FUN_003a05b0(EvtMessageWork* work, s32 kind)
 void evtMessageAttachSceneEffect(EvtMessageWork *work, s32 slot, u16 actorId)
 {
     Resrc *actor;
-    u32 source;
+    void* source;
     u16 *effectId;
 
-    source = work->messages[slot];
-    if (source != 0) {
+    source = work->effectFiles[slot];
+    if (source != NULL) {
         u16 *resourceIds = work->resIds;
         effectId = &resourceIds[slot];
         *effectId = FUN_003b64c0((u16)(slot + 250), source, 0);

@@ -507,6 +507,14 @@ def _prefix_rank(name):
     return len(PLACEHOLDER_ORDER)
 
 
+BS = chr(92)
+
+
+def defines(text, name):
+    """True when `text` defines the function `name` (a head with a parameter list and a `{`, not a declaration or a call)"""
+    return re.search(r"(?m)^[A-Za-z_][^;{}()=]*" + BS + "b" + re.escape(name) + BS + "s*" + BS + "([^;{}]*" + BS + ")" + BS + "s*" + BS + "{", text) is not None
+
+
 def case_twins(root=REPO):
     """Address-spelled names of src/ and include/ code that are two spellings of one name: the hex digits in two letter
     cases (`FUN_00171B50`, `FUN_00171b50`) or the placeholder prefix `FUN_` / `func_` or `D_` / `DAT_`
@@ -514,13 +522,17 @@ def case_twins(root=REPO):
 
     -> [{"key": "kind:digits", "addr": "%08x", "canonical": spelling, "names": {spelling: {"code": n, "files": [...]}}}]
     sorted by address.  A comment, a string and a `// FUN_XXXXXXXX` marker are not code: marker spellings are the retail
-    address, not a name.  The canonical spelling is a registered one, then the most used (least churn), then the one with
-    lower-case hex digits, then the prefix order of the placeholders (`func_` before `FUN_`, `DAT_` before `D_`)."""
+    address, not a name.  The canonical spelling is the one a definition in src/ uses (the rule tools/proto_conflicts.py applies
+    to the name of a function in a retail view, and the census applies to placeholders), then a registered one, then the most
+    used (least churn), then the one with lower-case hex digits, then the prefix order of the placeholders (`func_` before
+    `FUN_`, `DAT_` before `D_`)."""
     registered = {e.name for e in read_registry(root)}
     seen = defaultdict(lambda: defaultdict(lambda: {"code": 0, "files": set()}))
+    texts = {}
     for path in source_files(root):
         text = path.read_bytes().decode("latin-1")
         rel = path.relative_to(root).as_posix()
+        texts[rel] = text
         for _start, _end, name, region in iter_identifiers(text):
             if region != "code":
                 continue
@@ -540,7 +552,8 @@ def case_twins(root=REPO):
         for name in registered:
             if name not in spellings and twin_key(name) == key:
                 spellings[name]["code"] += 0
-        pick = sorted(spellings, key=lambda n: (n not in registered, -spellings[n]["code"], not _hex_lower(n),
+        defined = {n for n in spellings if any(defines(texts.get(f, ""), n) for f in spellings[n]["files"])}
+        pick = sorted(spellings, key=lambda n: (n not in defined, n not in registered, -spellings[n]["code"], not _hex_lower(n),
                                                 _prefix_rank(n), n))
         out.append({"key": "%s:%s" % key, "addr": "%08x" % addr, "canonical": pick[0],
                     "names": {n: {"code": r["code"], "files": sorted(r["files"])} for n, r in sorted(spellings.items())}})

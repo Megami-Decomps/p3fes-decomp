@@ -1,3 +1,4 @@
+#define LIBC_VIEW_MEMCPY
 #include "rw/rwcore.h"
 #include "Utils.h"
 #include "Kosaka/k_assert.h"
@@ -12,15 +13,17 @@
 /* Work area of the ending scroll tail (gEdSrWork). */
 
 /* The resource record at gEdResWork: state flags, the oped/ed_sr archive request and the stream built from its first entry. */
+#include "h_cdvd.h"
+
+/* This unit's retail view of memcpy: an int size (config/retail_view_allowlist.txt) */
+void* memcpy(void* dst, const void* src, int size);
 typedef struct EdResWork {
     u32 flags;       /* 0x00. Bit 0: the archive is requested */
     u32 state;       /* 0x04. Bit 0: the archive is loaded */
-    void* cdvd;      /* 0x08 */
+    HCdvd* cdvd;     /* 0x08 */
     const u32* stream; /* 0x0c */
 } EdResWork;
 
-extern void* FUN_00102100(void* resource, s32 index, s32* size);
-#include "h_cdvd.h"
 #include "Main/Battle/Result/brp_param.h"
 #include "libc.h"
 extern void func_003af770(s32 slot, void* data);
@@ -75,7 +78,7 @@ void func_0027ac80(void)
 void func_0027ace0(void)
 {
     EdResWork* work;
-    s32 size;
+    u32 size;
     s32 i;
     void* data;
     void* copy;
@@ -86,7 +89,7 @@ void func_0027ace0(void)
     work = (EdResWork*)gEdResWork;
     if ((work->flags & 1) != 0 && H_Cdvd_IsFileLoaded(work->cdvd) != 0) {
         for (i = 0; i < 3; i++) {
-            data = FUN_00102100(work->cdvd, i, &size);
+            data = H_Cdvd_ArchiveGetFile(work->cdvd, i, &size);
             switch (i) {
             case 0:
                 work->stream = (const u32*)func_00279940((const EdCreditsHeader*)data);

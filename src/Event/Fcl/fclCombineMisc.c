@@ -529,6 +529,9 @@ u32 FUN_003d5510(FclCombineMatch *match, FclCombineRecipe *recipe, s32 required,
     // Residual: 2 edits (was 23): retail narrows the slot counter for the bit (dsll32/dsra32) before it loads the persona id (`lhu`) and shifts after the load; ours loads the id first.
     // The bit is the slot accessor fclCombineSlotBit(u32): the u32 parameter makes the narrowing a conversion of its own (F.15), not the loop test's shared one.
     // The bit before the id load and the bit inline at its two uses measure 2 as well (the shift is then scheduled before the id load); declaration order (decl_order, 300 steps) is flat.
+    // Measured 0 edits (refused, not landed: a single-use reordering alias, not a value with its own role): `u32 bit; ... bit = j; candidate = persona->id; bit = 1u << bit;`, the slot
+    // number copied into the mask's own word before the id load so that the shift lands after it (retail's sllv writes the register of the dsra32). With a separate `slot` word it is 2 edits.
+    // A form where the intermediate is a real value (the slot number computed from something other than j at that point) is still to be found.
     s16 count;
     s32 value;
     s32 bit;
@@ -1197,12 +1200,12 @@ static inline s32 fclCombineLevelWithinWindow(s32 personaLevel, s32 playerLevel)
     return 0;
 }
 #pragma pop
-// FUN_003D6F80 NONMATCHING
+// FUN_003D6F80
 u32 FUN_003d6f80(FclCombineResult *output, FclCombineResult *base, void *party)
 {
-    // Residual: 4 edits; retail narrows the pick id again (andi) at the duplicate-id compare and reuses that value for the zero test;
-    // ours compares the u16 register raw. Writing both tests on (u32)personaId gives retail's andi (1 edit left, the beq operand
-    // order), so retail converts to an unsigned type there (F.15), but no cast-free form was found (u32/s32 local, operand order).
+    // Retail narrows the pick id (`andi $v1,$s0,0xffff`) again where the duplicate-id test and the zero test read it, though the call's result was
+    // narrowed on assignment already: the two reads are conversions to an unsigned word (F.15, a value-converting cast retail visibly performs), the
+    // field first in the compare as retail orders the beq.
     // The level window is an inline returning 1 inside the window (`level - 10 <= p && level + 1 >= p`) on the lbu level (18 -> 4).
     s32 arcana;
     s32 target;
@@ -1225,8 +1228,8 @@ u32 FUN_003d6f80(FclCombineResult *output, FclCombineResult *base, void *party)
             }
             personaId = FUN_003d7ac0(arcana, target, party);
         } while (FUN_001749a0(personaId) != 0);
-    } while (personaId == base->persona.id);
-    if (personaId == 0) {
+    } while (base->persona.id == (u32)personaId);
+    if ((u32)personaId == 0) {
         return 0;
     }
     func_00176680(&output->persona, personaId);

@@ -395,6 +395,8 @@ def score_candidates(site, candidates, jobs=1, batch=0, log=None):
     base_map = file_marker_map(site, drop=site.name)
     results = {}
     objdir = tempfile.mkdtemp(prefix="p3lever_")
+    import atexit, shutil
+    atexit.register(shutil.rmtree, objdir, ignore_errors=True)
 
     def one(label, text):
         obj, out = compile_text(site.path, site.splice(text), env.cfg, objdir)

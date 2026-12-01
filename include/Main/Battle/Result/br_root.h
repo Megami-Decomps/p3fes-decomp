@@ -14,36 +14,6 @@
 
 typedef struct KwlnTask KwlnTask;
 
-// 68 bytes
-typedef struct BrRootSetupEntry
-{
-    union
-    {
-        u32 valid;                 // 0x00
-        struct
-        {
-            u16 id;                // 0x00
-            u16 pad;               // 0x02
-        };
-    };
-    u32 value;                     // 0x04
-} BrRootSetupEntry;
-
-typedef struct BrRootSetupParams
-{
-    u32 flags;
-    BrRootSetupEntry entries[3];
-    u32 entryCount;
-    u32 field20;
-    u16 partyIds[4];
-    u32 partyCount;
-    u32 field30;
-    u32 field34;
-    u32 field38;
-    u32 field3c;
-    u32 field40;
-} BrRootSetupParams;
-
 // 8 bytes
 typedef struct BrRootEntry
 {
@@ -136,7 +106,10 @@ typedef char BrRootWork_size_must_be_0xa7a0[sizeof(BrRootWork) == 0xa7a0 ? 1 : -
 extern BrRootWork* gBrRoot; // 007ce2d8
 void brRootDestroyShuffleRootTask(KwlnTask *task);
 void* brRootUpdateShuffleRootTask(KwlnTask* task);
-void func_001f0ad0(KwlnTask* task, const BrRootSetupParams* params);
+/* The result root takes the battle result record itself (gBtl->result): func_001f1ae0 creates the task, func_001f0ad0 copies it into BrRootWork. */
+struct BtlResult;
+KwlnTask* func_001f1ae0(const struct BtlResult* params);
+void func_001f0ad0(KwlnTask* task, const struct BtlResult* params);
 void* brRootUpdateBattleResultTask(KwlnTask* task);
 void* func_001f07a0(KwlnTask* task);
 void* func_001f08c0(KwlnTask* task);

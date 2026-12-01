@@ -90,7 +90,7 @@ u32 func_00275670(void)
 }
 
 // FUN_002756c0
-u32 brpRootUpdatePersonaGrowTask(void)
+void* brpRootUpdatePersonaGrowTask(KwlnTask* task)
 {
     OpFadeSceneWork *work;
     OP_MATCH_ASSERT(gBrpRootWork != NULL, 0x46);
@@ -107,17 +107,17 @@ u32 brpRootUpdatePersonaGrowTask(void)
     }
     if ((work->flags & 1) != 0 && func_002727c0() == 0)
         work->flags &= ~1u;
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 
 // FUN_002757A0
-u32 brpRootUpdatePersonaGrowDrawTask(void)
+void* brpRootUpdatePersonaGrowDrawTask(KwlnTask* task)
 {
     printf("%x\n",
                   rwGlobals.currCamera);
     func_00275cb0();
     func_00278550();
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 
 typedef struct

@@ -53,7 +53,6 @@ KwlnTask* func_001ba5f0(KwlnTask* parentTask, u16 majorId, u16 minorId, u16 para
                          s16 param_10, s32 param_11, s32 param_12, s32 param_13,
                          s32 param_14);
 void func_001baa50(KwlnTask* fldRootTask, u32 enabled);
-void func_001b3c90(void* resource);
 
 extern void func_001d4180(void);
 extern s32 DAT_007ce250;

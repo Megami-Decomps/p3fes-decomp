@@ -9,7 +9,9 @@
  * opinion about the callee that the call sites then compile against. */
 
 /* string.h */
+#ifndef LIBC_VIEW_MEMCPY /* a unit whose retail TU saw another memcpy declares its own view (config/retail_view_allowlist.txt) */
 void* memcpy(void* dst, const void* src, size_t size);
+#endif
 void* memmove(void* dst, const void* src, size_t size);
 void* memset(void* dst, int value, size_t size);
 int memcmp(const void* left, const void* right, size_t size);

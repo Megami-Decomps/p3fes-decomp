@@ -886,7 +886,7 @@ f32 btlTargetAngleBetween(f32* a, f32* b, f32* point, f32* projected)
 }
 
 // FUN_002d20a0
-u32 btlTargetFindInRange(const RwV3d* projected, f32* screen)
+u32 btlTargetFindInRange(const RwV3d* projected, RwV2d* screen)
 {
     RwCamera* camera;
     RwV3d cameraPoint;
@@ -912,8 +912,8 @@ u32 btlTargetFindInRange(const RwV3d* projected, f32* screen)
     {
         return 0;
     }
-    screen[0] = x;
-    screen[1] = y;
+    screen->x = x;
+    screen->y = y;
     return 1;
 }
 
@@ -3078,7 +3078,7 @@ void func_002d6620(BtlAction* action)
     {
         flags |= 1;
     }
-    element = FUN_003082f0(user, skillId);
+    element = func_003082f0(user, skillId);
     action->resultCount = 0;
     action->unk_cc = 0;
     action->unk_d0 = 0;

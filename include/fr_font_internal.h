@@ -2,6 +2,8 @@
 #define FR_FONT_INTERNAL_H
 
 #include "Utils.h"
+#include "fmGslCont.h"
+#include "Kernel/Kwln/kwlnTask.h"
 
 /* Cached glyph raster entry. The constructor allocates a 0x18-byte header followed by 0x21C-byte
  * entries; each entry ends with its 0x200-byte packed glyph bitmap. */
@@ -13,7 +15,7 @@ struct FrFontRasterEntry {
   s16 age;                   /* 0x0a */
   u8* bitmap;                 /* 0x0c points at pixels */
   struct FrFontRasterRef *references; /* 0x10 */
-  u32 texture;               /* 0x14 value for the texture-raster render state */
+  struct RwRaster *texture;  /* 0x14 the 32x32 raster of the entry; the texture-raster render state takes it */
   FrFontRasterEntry *next;   /* 0x18 */
   u8 pixels[0x200];          /* 0x1c */
 };
@@ -36,7 +38,7 @@ typedef struct FrFontRasterRef {
   u8 unk02[2];               /* 0x02 */
   u16 refCount;              /* 0x04 */
   u8 unk06[2];               /* 0x06 */
-  u32 slotId;                /* 0x08 passed to FUN_003b4580 when released */
+  GslListNode *cacheNode;    /* 0x08 the texture-cell cache node of the raster; FUN_003b4580 takes it back when released */
   FrFontRasterEntry *entry;  /* 0x0c */
 } FrFontRasterRef;
 
@@ -60,14 +62,6 @@ typedef struct FrFontGlyphData {
   struct FrFontGlyphData *previous; /* 0x24 */
   struct FrFontGlyphData *next;     /* 0x28 */
 } FrFontGlyphData;
-
-/* Cache-list node returned by FUN_003b4520 (0x20 bytes). */
-typedef struct FrFontCacheNode {
-  u32 unk00[5];                 /* 0x00 */
-  FrFontRasterRef *ref;         /* 0x14 */
-  struct FrFontCacheNode *prev; /* 0x18 */
-  struct FrFontCacheNode *next; /* 0x1c */
-} FrFontCacheNode;
 
 /* Layout glyph node view matching FrFontGlyphData's width and list link. */
 typedef struct FrFontGlyphLayout {
@@ -145,8 +139,8 @@ typedef struct FrFontManagerData {
   u32 rasterCount;      /* 0x120 */
   u32 glyphCount;       /* 0x124 */
   u32 lineCount;        /* 0x128 */
-  struct FmGslContPool *glyphPool; /* 0x12c */
-  struct FmGslContPool *linePool;  /* 0x130 */
+  GslPoolNode *glyphPool;    /* 0x12c */
+  GslPoolNode *linePool;     /* 0x130 */
   u32 workMemory[2];    /* 0x134. Handles the shutdown (FUN_003afa40) hands to FUN_0035ac80 */
   u32 cacheSize;        /* 0x13c. Raster cache bytes per entry */
   u32 cacheShift;       /* 0x140. log2 of cacheSize */
@@ -185,9 +179,8 @@ void FUN_003b2a10(s32 index, const void* entry);
 FrFontLineLayout* frFontListRelease(FrFontLineLayout* line);
 void frFontLoadSystemSlot(u32 fontDataAddress);
 FrFontLineLayout* frFontBuildTextSimple(u32 x, u32 y, u8 style, u8 palette, u8 effect, u8 intensity,
-                          u32 text, FrFontLineLayout* list);
+                          u8* text, FrFontLineLayout* list);
 FrFontRasterRef *FUN_003b0430(FrFontGlyphData *glyph, u32 glyphIndex);
-s32 FUN_003b4580(int slotId);
 /* Draws one text string with its tag layout; defined in _frFontEx.c. `text` is the encoded string handed to FUN_003b0970. */
 int FUN_003b2cb0(s32 x, s32 y, f32 scale, u32 color, u32 character, u32 fontId, const char* text, u32 flags, u32 unused);
 /* Draws one text string with an explicit glyph spacing; defined in _frFontEx.c. */
@@ -198,11 +191,9 @@ s32 frFontGetHeight(u32 index);
 // Glyph-quad draw for one font record. Defined in frFontRaster.c, called from frFont.c.
 u32 FUN_003b38f0(int xFixed, int yFixed, float depthBias, FrFontGlyphData *glyph, int palette, u32 width, u32 height, s32 colour);
 
+/* The font manager task func_003b4ee0 (fmGslCont.c) starts: per-frame update and shutdown. */
+void* FUN_003b18c0(KwlnTask* task);
+void FUN_003afa40(KwlnTask* task);
+
 #endif
 
-/* fmGslCont.c free-list helpers used by the font slot pool. */
-typedef struct FmGslContNode FmGslContNode;
-typedef struct FmGslContPool FmGslContPool;
-
-u32 fmGslContPushNode(void* payload, FmGslContPool* pool);
-void* fmGslContPopNode(FmGslContPool* pool);

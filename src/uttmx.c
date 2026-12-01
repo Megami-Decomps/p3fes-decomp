@@ -7,6 +7,7 @@
 #include "rw/rt2danim.h"
 #include "h_cdvd.h"
 #include "rw/rwcore.h"
+#include "rwEngineCalls.h"
 #include "rw/rwTextureInternal.h"
 #include "temporary.h"
 #include "uttmx.h"
@@ -17,7 +18,6 @@
 
 
 extern void H_Maestro_00111c50(KwlnTask* hmaestroTask);
-extern void* func_004aa3d0(f32 param_1);
 extern void* func_004aa410(RwCamera* camera);
 extern void* func_004a9bf0();
 extern void* func_004b45b0(void* param_1, RwStream* stream);
@@ -62,7 +62,6 @@ extern u32 func_004a5540(void* resource);
 extern void func_004a6200(void* resource, const f32* uv0, const f32* uv1, const f32* uv2, const f32* uv3);
 extern void func_004ac120(void* resource, f32* output);
 extern u32 func_004ac390(void* resource);
-extern void func_004cde90(void* resource);
 extern void func_0010ec50(KwlnTask* task);
 extern u32 func_0018b700(void* animation);
 extern void* func_0018b6d0(s32 size);
@@ -149,10 +148,6 @@ static u8* sSfdFrameBuffers[4];
 static HSfdDmaDescriptor sSfdDmaDescriptor;
 static s32 sSfdResumePending;
 static s32 sSfdResumeThreadId;
-extern void* func_004cdf30(void* raster, s32 palette);
-extern void* func_004ce200(void* raster, void* mipData, s32 level);
-extern void* func_004cde00(void* raster);
-extern void func_004cde40(void* raster);
 extern void* RwStreamOpen(s32 source, s32 mode, void* stream);
 
 extern void func_00117470(KwlnTask* task);
@@ -262,7 +257,7 @@ void* func_0010e880(const TmxHeader* tmx)
         K_Assert(sMaestroSourceName, 0x48E);
     }
 
-    pixels = func_004ce200(raster, NULL, 1);
+    pixels = func_004ce200(raster, 0, 1);
     if (pixels == NULL)
     {
         K_Assert(sMaestroSourceName, 0x490);

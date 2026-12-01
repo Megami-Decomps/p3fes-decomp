@@ -129,7 +129,6 @@ extern SflResultWork* gBrReward; // 007ce2e0
 /* Panel and pose helpers the result screens call (retail gc_model, sfl_data, gc_pose). */
 void sflDataSetupLayoutPanel(void* panel);
 void sflDataSetupFramePanel(void* panel);
-void func_0020c590(void* panel, u16 id);
 void func_0020c5f0(void* panel, u32 majorId, u32 minorId);
 void func_0024fd80(void* pose);
 void brRewardAdvanceState(void);

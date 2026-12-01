@@ -17,11 +17,9 @@
 #include "libm.h"
 #include "Main/Battle/Data/datCalc.h"
 
-extern void FUN_004caf80(void* resource);
 extern void func_00474640(void* resource, void** buffer, s32 type, u32 flags);
 extern void func_00492d10(void* resource, void* model);
 extern void func_004747f0(void* resource);
-extern void func_004c6be0(void* destination, const void* source, void* matrix);
 extern u32 DAT_007ce770;
 #define BPE_ICON_NODE(icon) (*RWPLUGINOFFSET(BpeIconNode*, (icon)->object, DAT_007ce770))
 typedef RwV3d BpeVec3;
@@ -105,6 +103,8 @@ extern void func_003c9790(s32 mode);
 #include "Kernel/Kwln/kwln.h"
 #include "libc.h"
 #include "Graphics/Model/mdlEffectCallees.h"
+#include "rw/rwplcore.h"
+#include "rwEngineCalls.h"
 typedef struct SflGroundVec2
 {
     f32 x;
@@ -422,7 +422,7 @@ void func_002496e0(void* work)
     local.origin.z = 100.0f;
     local.origin.x = 0.0f;
     local.origin.y = 0.0f;
-    func_004c6be0(&local.world, &local.origin, matrix);
+    RwV3dTransformPoint(&local.world, &local.origin, matrix);
     icon->center = local.world;
     icon->flags |= 1;
 }

@@ -14,6 +14,7 @@
 #include "rw/rwcore.h"
 #include "h_cdvd.h"
 #include "temporary.h"
+#include "rwEngineCalls.h"
 
 #define FLDFILTER_FILE_SIZE 74752 // in bytes
 
@@ -39,7 +40,6 @@ extern s32 gp0xffff95d8;
 
 extern void func_004cb420(RwFrame* parent, RwFrame* child);
 extern void func_004cb590(RwFrame* frame);
-extern RwFrame* FUN_004caf80(RwFrame* frame);
 extern void FUN_0048d480(void* curve, s32 mode, f32 time, RwV3d* dst, void* aux);
 
 /* Work data for the field camera controller (the public header intentionally

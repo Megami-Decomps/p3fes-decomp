@@ -137,8 +137,15 @@ def fn_ranges(lines):
     return out
 
 
+def _tmpdir():
+    """A temporary directory removed when the process exits."""
+    import atexit, shutil
+    d = tempfile.mkdtemp(prefix="p3pragma_")
+    atexit.register(shutil.rmtree, d, ignore_errors=True)
+    return d
+
 def states_of(text_lines):
-    tmp = Path(tempfile.mkdtemp()) / 'x.c'
+    tmp = Path(_tmpdir()) / 'x.c'
     tmp.write_bytes('\n'.join(text_lines).encode('latin-1'))
     return S.states(str(tmp))
 
@@ -220,7 +227,7 @@ def stubwrap(path, base, dry, commit):
             print(dele)
         return 0
     apply_ops(path, delete=dele)
-    out = Path(tempfile.mkdtemp()) / 'v.json'
+    out = Path(_tmpdir()) / 'v.json'
     run_verify(path, out)
     summ = summary_counts(out)
     worse, better = compare(out, base)
@@ -267,7 +274,7 @@ def narrow(path, opener, closers, base, dry, commit):
     print('region', knob, value, 'opener', opener, 'closers', closers, 'covers', len(cov), 'C function(s)')
     ops_del = [opener] + closers
     apply_ops(path, delete=ops_del)
-    out = Path(tempfile.mkdtemp()) / 'v.json'
+    out = Path(_tmpdir()) / 'v.json'
     run_verify(path, out)
     git('checkout', '-q', '--', str(path))
     if summary_counts(out).get('COMPILE_ERROR'):
@@ -300,7 +307,7 @@ def narrow(path, opener, closers, base, dry, commit):
         before.setdefault(g[0][0], []).extend(['/* measured: ' + '; '.join(notes) + '. */', '#pragma %s %s' % (knob, value)])
         after.setdefault(g[-1][1], []).append('#pragma %s reset' % knob)
     apply_ops(path, delete=ops_del, before=before, after=after)
-    out2 = Path(tempfile.mkdtemp()) / 'v2.json'
+    out2 = Path(_tmpdir()) / 'v2.json'
     run_verify(path, out2)
     w2, b2 = compare(out2, base)
     if summary_counts(out2).get('COMPILE_ERROR') or w2:

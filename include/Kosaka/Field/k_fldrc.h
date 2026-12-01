@@ -177,4 +177,12 @@ typedef struct HbnPoint
     f32 radius;      // 0x10
 } HbnPoint;
 
+void func_001b3c90(FldrcRes* resource);
+void FUN_001b5ae0(u32 value, const u8* rgba);
+
+void func_001b5950(KwlnTask* task, s32 value);
+void func_001b5990(KwlnTask* task, u32 value);
+void func_001b59c0(KwlnTask* task, s32 value);
+void func_001b5a00(KwlnTask* task, u32 value);
+
 #endif

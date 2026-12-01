@@ -8,12 +8,6 @@
 
 
 
-u32 FUN_00316910(u16 type, u16 id, u32 mode);
-
-u32 FUN_00316bd0(u16 type, u16 id, u32 first, u32 second, u32 mode);
-
-u32 FUN_00316e00(u16 type, u16 id, u32 readMode);
-
 u32 func_00491880(void);
 
 u32 FUN_004920a0(u32 handle);
@@ -30,9 +24,6 @@ void FUN_004cb7f0(u32 frame, void *matrix, u32 combineOp);
 f32 FUN_0052e878(f32 value);
 
 
-
-
-void FUN_003189f0(u32 model, u32 slotIdx, f32 speed);
 
 
 void RpClumpForAllAtomics(u32 clump, void *callback, void *data);

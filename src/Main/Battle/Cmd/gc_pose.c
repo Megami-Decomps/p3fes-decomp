@@ -67,9 +67,10 @@ void func_0024da60(void* node)
 }
 
 // FUN_0024DAF0
-void func_0024daf0(GcPoseController* pose)
+void func_0024daf0(void* node)
 {
     GcPoseManager* list = gcPoseGetManager();
+    GcPoseController* pose = node;
     GcPoseController* link;
 
     link = pose->next;
@@ -939,23 +940,23 @@ void gcPose002503f0(GcPoseController* pose, s32 index, GcPoseController* value)
 
 /* Recovered battle-misc harvest: 0x002505B0-0x00250F80 */
 // FUN_00250480
-void gcPose00250480(GcPoseController *pose)
+void gcPose00250480(GcPosePositionController *pose)
 {
     K_ASSERT(pose->type == 0, 0x466);
-    K_ASSERT(pose->state.position.mode == 3, 0x467);
-    pose->state.position.data.translation.flags &= 0xfffffffe;
+    K_ASSERT(pose->mode == 3, 0x467);
+    pose->data.translation.flags &= 0xfffffffe;
 }
 
 // FUN_00250500
-void gcPose00250500(GcPoseController *pose, RwV3d *acceleration, int frames)
+void gcPose00250500(GcPosePositionController *pose, RwV3d *acceleration, int frames)
 {
-    K_ASSERT(pose->state.position.mode == 3, 0x471);
-    pose->state.position.data.translation.active = 0;
-    pose->state.position.data.translation.acceleration = *acceleration;
-    pose->state.position.data.translation.direction = pose->state.position.value;
+    K_ASSERT(pose->mode == 3, 0x471);
+    pose->data.translation.active = 0;
+    pose->data.translation.acceleration = *acceleration;
+    pose->data.translation.direction = pose->value;
     pose->field_0x10 = 0;
-    pose->state.position.data.translation.duration = frames << 0x10;
-    pose->state.position.data.translation.flags |= 1;
+    pose->data.translation.duration = frames << 0x10;
+    pose->data.translation.flags |= 1;
 }
 
 // FUN_002505B0
@@ -1135,10 +1136,10 @@ void gcPoseStartEaseInTranslation(GcPosePositionController* work, RwV3d* target,
 
 
 // FUN_00250b90
-u32 gcPose00250b90(GcPoseController *pose)
+u32 gcPose00250b90(GcPosePositionController *pose)
 {
-    K_ASSERT(pose->state.position.mode == 3, 0x512);
-    return pose->state.position.data.translation.flags & 1;
+    K_ASSERT(pose->mode == 3, 0x512);
+    return pose->data.translation.flags & 1;
 }
 
 
@@ -1261,8 +1262,10 @@ void bpTut00251010(GcPoseController* pose, s32 delta)
 }
 
 // FUN_00251030
-void bpTut00251030(GcPoseController* pose)
+void bpTut00251030(void* node)
 {
+    GcPoseController* pose = node;
+
     pose->flags |= 2;
 }
 

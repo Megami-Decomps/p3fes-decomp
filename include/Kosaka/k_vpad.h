@@ -8,6 +8,7 @@
 typedef struct KwlnTask KwlnTask;
 typedef struct Model Model;
 typedef struct HCdvd HCdvd;
+typedef struct RuntimeListNode RuntimeListNode;
 
 // 144 bytes
 typedef struct VPadWork
@@ -98,5 +99,8 @@ s32 Vpad_HasEntries(void* workData);
 extern f32 gFldPadDefaultMoveSpeed; // 007ce230
 extern f32 gFldPadRunSpeedScale; // 007ce234
 extern f32 gFldPadCameraTurnStep; // 007ce22c
+
+void* func_001eda00(void* work, void* value);
+void func_001edf10(RuntimeListNode* node);
 
 #endif

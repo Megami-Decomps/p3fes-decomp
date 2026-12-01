@@ -410,10 +410,10 @@ void* K_Clump_CreateMetricsDrawTask(s32 unused)
 }
 
 // FUN_001a7030
-s32 K_Clump_UpdateKillMetricsTask(void)
+void* K_Clump_UpdateKillMetricsTask(KwlnTask* task)
 {
     kwlnTaskDestroyWithHierarchyByName("cpu draw");
-    return -1;
+    return KWLNTASK_STOP;
 }
 
 // FUN_001a7060
@@ -421,7 +421,7 @@ void K_Clump_CreateKillMetricsTask(s32 unused)
 {
     kwlnTaskCreateWithAutoPriority(NULL, 10,
                                    "kill metrics",
-                                   (KwlnTaskUpdateFunc)K_Clump_UpdateKillMetricsTask,
+                                   K_Clump_UpdateKillMetricsTask,
                                    NULL, NULL);
 }
 

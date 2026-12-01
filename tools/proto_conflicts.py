@@ -30,6 +30,18 @@ How it works
 
 config/proto_conflicts_baseline.txt is `function | count` (count = disagreeing sites). It may only shrink: a function that is
 not listed, a count above its line, and a stale line (the function agrees now, or the count is lower) fail the gate.
+
+Retail views. A MATCH caller whose retail translation unit visibly saw another declaration of a callee keeps that declaration as a
+per-file prototype in its own .c, listed in config/retail_view_allowlist.txt (`function | caller file | the view | evidence`). A listed
+declaration is not a disagreeing site. The owner header carries the TRUE type; the view uses the function's one real name and lives in a
+.c (never a header); the evidence names BOTH `true:` (what proves the true type: the callee's own body) and `retail:` (the instruction(s)
+of that caller that show the other view). The gate fails a malformed or evidence-less line, a view in a header or under a second
+spelling, and a stale line (the declaration is gone, the caller now agrees, or no other declaration carries the true type). The list may
+only shrink: `--seed-views` writes entries during the one initial conversion, `--close-views` freezes the set in
+config/retail_view_seed.txt, and a line whose function and file are not in that set fails.
+
+    python tools/proto_conflicts.py --seed-views NAME... --in src/X.c --evidence "true: ...; retail: ..."   # initial conversion only
+    python tools/proto_conflicts.py --close-views          # freeze the seeded set (no entry can be added afterwards)
 """
 from __future__ import annotations
 
@@ -48,6 +60,8 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "tools"))
 
 BASELINE = REPO / "config" / "proto_conflicts_baseline.txt"
+VIEWS = REPO / "config" / "retail_view_allowlist.txt"
+VIEW_SEED = REPO / "config" / "retail_view_seed.txt"
 CACHE = REPO / "build" / "proto_conflicts"
 VENDOR_PREFIXES = ("src/rw/", "src/sce/", "src/cri/", "src/lib/")
 VENDOR_HEADERS = ("include/rw/", "include/cri", "include/sce/", "include/lib/", "include/mw_")
@@ -865,57 +879,258 @@ def function_key(name):
 
 
 def display_name(names):
-    """the name a report uses for one function: a real name beats an address spelling; lowercase func_ beats FUN_."""
+    """the name a report uses for one function (the key of a conflict): a real name beats an address spelling; lowercase func_ beats FUN_.
+    A label only: the spelling a source file must use is canonical_name()."""
     real = sorted(n for n in names if not ADDRESS_NAME.match(n))
     if real:
         return real[0]
     return "func_" + ADDRESS_NAME.match(sorted(names)[0]).group(1).lower()
 
 
-def merge(per_unit):
-    """-> {name: dict(ref=sig, sites=[...], disagreeing=[...])} for the functions with a disagreement."""
-    sites = collections.defaultdict(dict)       # function key -> {(file, line, sig): site}
-    names = collections.defaultdict(set)
+def canonical_name(names, defnames=()):
+    """the ONE spelling a source file uses for a function, the rule tools/name_dupes.py applies to the canonical spelling of an address:
+    a real name, else the spelling a definition in src/ uses (`defnames`), else a registered spelling (func_ before FUN_), else the
+    lowercase `func_` spelling. A retail view declares the function under this name."""
+    real = sorted(n for n in names if not ADDRESS_NAME.match(n))
+    if real:
+        return real[0]
+    defined = sorted(n for n in defnames if n in names)
+    if defined:
+        return defined[0]
+    registry = registry_addresses()
+    registered = sorted((n for n in names if n in registry), key=lambda n: (not n.startswith("func_"), n))
+    if registered:
+        return registered[0]
+    return "func_" + ADDRESS_NAME.match(sorted(names)[0]).group(1).lower()
+
+
+def canon(text):
+    """a declaration as one comparable string: comments, `extern`, the semicolon and the blanks around punctuation dropped"""
+    t = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
+    t = re.sub(r"//[^\n]*", " ", t)
+    t = re.sub(r"\s+", " ", t).strip().rstrip(";").strip()
+    t = re.sub(r"^extern\b\s*", "", t)
+    return re.sub(r"\s*([(),*])\s*", r"\1", t)
+
+
+_LINES: dict = {}
+
+
+def source_lines(rel, root=None):
+    key = (str(root or REPO), rel)
+    if key not in _LINES:
+        try:
+            _LINES[key] = (Path(root or REPO) / rel).read_bytes().decode("latin-1").replace("\r\n", "\n").split("\n")
+        except OSError:
+            _LINES[key] = []
+    return _LINES[key]
+
+
+def declaration_text(rel, line, root=None):
+    """the statement that starts at (or a line or two above) the parser's line of a declaration, up to its semicolon"""
+    lines = source_lines(rel, root)
+    i = max(line - 1, 0)
+
+    def tail(s):                       # the line without its comments
+        return re.sub(r"//.*$", "", re.sub(r"/\*.*?\*/", "", s)).rstrip()
+
+    while i > 0 and line - 1 - i < 3 and tail(lines[i - 1]) and not tail(lines[i - 1]).endswith((";", "}", "{")) \
+            and not lines[i - 1].lstrip().startswith("#"):
+        i -= 1
+    out = []
+    for j in range(i, min(i + 8, len(lines))):
+        out.append(lines[j])
+        if ";" in lines[j] or "{" in lines[j]:
+            break
+    return " ".join(out)
+
+
+def _reference(rows):
+    """-> (ref, bad) of a function's rows (the definition's signature, else the owner header's, else the most common one)"""
+    proto = [r for r in rows if r["sig"][1] is not None]
+    defs = [r for r in rows if r["kind"] == "def"]
+    if defs:
+        ref = collections.Counter(r["sig"] for r in defs).most_common(1)[0][0]
+        if ref[1] is None and proto:
+            ref = collections.Counter(r["sig"] for r in proto).most_common(1)[0][0]
+    else:
+        pool = proto or rows
+        headers = [r for r in pool if r["file"].startswith("include/") and not r["file"].startswith(VENDOR_HEADERS)]
+        if headers:                    # the owner header's signature is the reference: the others are fixed to match it
+            pool = headers
+        count = collections.Counter(r["sig"] for r in pool)
+        top = max(count.values())
+        tied = sorted(s for s, n in count.items() if n == top)
+        ref = tied[0]
+    return ref, [r for r in rows if not compatible(ref, r["sig"])]
+
+
+# ----------------------------------------------------------------------------------------------------------- retail views
+
+
+def evidence_problem(evidence):
+    """why an evidence field is not enough, or None: it must carry a `true:` part (the true type and what proves it) and a `retail:` part
+    (the caller's instruction(s) that show the other view), each with words in it"""
+    low = evidence.lower()
+    marks = sorted((low.find(k), k) for k in ("true:", "retail:") if low.find(k) >= 0)
+    if len(marks) < 2:
+        return "the evidence needs both a `true:` part (the true type, proved by the callee's body) and a `retail:` part (the caller's instruction)"
+    for i, (at, key) in enumerate(marks):
+        end = marks[i + 1][0] if i + 1 < len(marks) else len(evidence)
+        if len(evidence[at + len(key):end].strip(" ;.,")) < 8:
+            return "the `%s` part of the evidence is empty" % key
+    return None
+
+
+def read_views(path=None):
+    """-> [dict(function, file, view, evidence, line, error)] of config/retail_view_allowlist.txt (error: why a line is unusable)"""
+    path = Path(path or VIEWS)
+    if not path.is_file():
+        return []
+    return read_views_text(path.read_text(encoding="utf-8"))
+
+
+def read_views_text(text):
+    out = []
+    for n, raw in enumerate(text.splitlines(), 1):
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        parts = [p.strip() for p in raw.split(" | ", 3)]
+        e = dict(function=parts[0], file="", view="", evidence="", line=n, error=None)
+        if len(parts) != 4 or not all(parts):
+            e["error"] = "a line is `function | caller file | view | evidence`, all four non-empty"
+            out.append(e)
+            continue
+        e.update(file=parts[1], view=parts[2], evidence=parts[3])
+        if not (e["file"].startswith("src/") and e["file"].endswith(".c")):
+            e["error"] = "a view lives in a .c under src/ (never a header)"
+        elif evidence_problem(e["evidence"]):
+            e["error"] = evidence_problem(e["evidence"])
+        elif not re.search(r"\b%s\s*\(" % re.escape(e["function"]), e["view"]):
+            e["error"] = "the view does not declare %s" % e["function"]
+        out.append(e)
+    return out
+
+
+def read_view_seed(path=None):
+    """the frozen set of (function, file) the allowlist may contain; None while seeding is open"""
+    path = Path(path or VIEW_SEED)
+    if not path.is_file():
+        return None
+    keys = set()
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        if raw.strip() and not raw.lstrip().startswith("#") and "|" in raw:
+            f, _s, file = raw.partition("|")
+            keys.add((f.strip(), file.strip()))
+    return keys
+
+
+def _view_rows(sites, names, views, root=None):
+    """{function key: {(file, line, sig, kind) of the rows that ARE the listed views}}"""
+    mine = {}
+    for e in views:
+        if e["error"]:
+            continue
+        fkey = function_key(e["function"])
+        for key, r in sites.get(fkey, {}).items():
+            if r["file"] == e["file"] and canon(declaration_text(r["file"], r["line"], root)) == canon(e["view"]):
+                mine.setdefault(fkey, {})[key] = e
+    return mine
+
+
+def merge(per_unit, views=None, root=None):
+    """-> {name: dict(ref=sig, sites=[...], disagreeing=[...])} for the functions with a disagreement. The declarations listed in
+    config/retail_view_allowlist.txt (a caller's retail view of a callee) are rows marked `view` and never disagreeing sites."""
+    sites, names = _collect(per_unit)
+    views = read_views() if views is None else views
+    marked = _view_rows(sites, names, views, root)
+    conflicts = {}
+    for fkey, found in sorted(sites.items(), key=lambda kv: str(kv[0])):
+        name = display_name(names[fkey])
+        vkeys = set(marked.get(fkey, {}))
+        rows = [r for k, r in found.items() if k not in vkeys]
+        view_rows = [dict(r, view=True) for k, r in found.items() if k in vkeys]
+        sigs = {r["sig"] for r in rows}
+        if len(sigs) < 2:
+            continue
+        ref, bad = _reference(rows)
+        if not bad:
+            continue
+        for r in rows + view_rows:
+            r["units"] = sorted(r["units"])
+        conflicts[name] = dict(ref=ref, rows=sorted(rows + view_rows, key=lambda r: (r["file"], r["line"])),
+                               bad=sorted(bad, key=lambda r: (r["file"], r["line"])),
+                               has_def=any(r["kind"] == "def" for r in rows))
+    return conflicts
+
+
+class _Names(collections.defaultdict):
+    """function key -> every spelling seen; `.defined` maps the key to the spellings a definition uses"""
+    defined = None
+
+
+def _collect(per_unit):
+    sites = collections.defaultdict(dict)       # function key -> {(file, line, sig, kind): site}
+    names = _Names(set)
+    defnames = collections.defaultdict(set)
     for unit, decls in per_unit:
         for d in decls:
             sig = signature(d)
             fkey = function_key(d["name"])
             names[fkey].add(d["name"])
+            if d["kind"] == "def":
+                defnames[fkey].add(d["name"])
             key = (d["file"], d["line"], sig, d["kind"])
             sites[fkey].setdefault(key, dict(file=d["file"], line=d["line"], sig=sig, kind=d["kind"], block=d["block"],
                                              units={unit}, name=d["name"], knr=d["knr"], approx=d.get("approx", False)))
             sites[fkey][key]["units"].add(unit)
-    conflicts = {}
-    for fkey, found in sorted(sites.items(), key=lambda kv: str(kv[0])):
-        name = display_name(names[fkey])
-        rows = list(found.values())
-        proto = [r for r in rows if r["sig"][1] is not None]
-        sigs = {r["sig"] for r in rows}
-        if len(sigs) < 2:
+    names.defined = defnames                     # the spellings a definition uses, by function key
+    return sites, names
+
+
+def view_problems(per_unit, views=None, seed=None, root=None):
+    """-> problem strings of config/retail_view_allowlist.txt: a malformed line, a missing or insufficient evidence, a header, a second
+    spelling, a stale line (the declaration is gone, the caller now agrees with the true type, or nothing else carries the true
+    type) and a line outside the frozen seed set"""
+    views = read_views() if views is None else views
+    seed = read_view_seed() if seed is None else seed
+    sites, names = _collect(per_unit)
+    marked = _view_rows(sites, names, views, root)
+    problems = []
+    seen = set()
+    for e in views:
+        where = "retail_view_allowlist.txt:%d %s | %s" % (e["line"], e["function"], e["file"])
+        if e["error"]:
+            problems.append("%s: %s" % (where, e["error"]))
             continue
-        defs = [r for r in rows if r["kind"] == "def"]
-        if defs:
-            ref = collections.Counter(r["sig"] for r in defs).most_common(1)[0][0]
-            if ref[1] is None and proto:
-                ref = collections.Counter(r["sig"] for r in proto).most_common(1)[0][0]
-        else:
-            pool = proto or rows
-            headers = [r for r in pool if r["file"].startswith("include/") and not r["file"].startswith(VENDOR_HEADERS)]
-            if headers:                    # the owner header's signature is the reference: the others are fixed to match it
-                pool = headers
-            count = collections.Counter(r["sig"] for r in pool)
-            top = max(count.values())
-            tied = sorted(s for s, n in count.items() if n == top)
-            ref = tied[0]
-        bad = [r for r in rows if not compatible(ref, r["sig"])]
-        if not bad:
+        if (e["function"], e["file"]) in seen:
+            problems.append("%s: listed twice" % where)
             continue
-        for r in rows:
-            r["units"] = sorted(r["units"])
-        conflicts[name] = dict(ref=ref, rows=sorted(rows, key=lambda r: (r["file"], r["line"])),
-                               bad=sorted(bad, key=lambda r: (r["file"], r["line"])),
-                               has_def=bool(defs))
-    return conflicts
+        seen.add((e["function"], e["file"]))
+        if seed is not None and (e["function"], e["file"]) not in seed:
+            problems.append("%s: added after the seeding closed (config/retail_view_seed.txt): the list may only shrink" % where)
+        fkey = function_key(e["function"])
+        found = [(k, r) for k, r in marked.get(fkey, {}).items() if marked[fkey][k] is e]
+        if not found:
+            problems.append("%s: stale, the declaration is gone from %s (or reads differently): delete the line" % (where, e["file"]))
+            continue
+        all_names = set(names[fkey])
+        real = canonical_name(all_names, names.defined.get(fkey, ()))
+        if e["function"] != real:
+            problems.append("%s: the function's one real name is %s" % (where, real))
+        for k, r in [(k, sites[fkey][k]) for k, _e in found]:
+            if r["name"] != real:
+                problems.append("%s: the view declares it as %s, the one real name is %s (no second spelling)" % (where, r["name"], real))
+        core = [r for k, r in sites[fkey].items() if k not in marked.get(fkey, {})]
+        if not core:
+            problems.append("%s: stale, no other declaration carries the true type (declare it in the owner header)" % where)
+            continue
+        ref, _bad = _reference(core)
+        for k, _e in found:
+            if compatible(ref, sites[fkey][k]["sig"]):
+                problems.append("%s: stale, the caller's declaration agrees with the true type now: delete the line" % where)
+                break
+    return problems
 
 
 def counts(conflicts):
@@ -1110,6 +1325,76 @@ def print_dead_prototypes(found, out=None):
     out.write(f"dead-prototype gate: {len(found)} function prototype(s) nothing in their unit mentions again\n")
 
 
+def seed_views(results, names, in_file, evidence):
+    """the initial conversion: list the declarations of NAME... in IN_FILE as retail views (refused once the seed set is frozen)"""
+    if read_view_seed() is not None:
+        print("refusing: the retail-view seeding is closed (config/retail_view_seed.txt); the list may only shrink")
+        return 2
+    if not names or not in_file or not evidence:
+        print("--seed-views needs NAME..., --in FILE and --evidence 'true: ...; retail: ...'")
+        return 2
+    if not (in_file.startswith("src/") and in_file.endswith(".c")):
+        print("a view lives in a .c under src/ (never a header): %s" % in_file)
+        return 2
+    why = evidence_problem(evidence)
+    if why:
+        print(why)
+        return 2
+    sites, nm = _collect(results)
+    have = read_views()
+    keys = {(e["function"], e["file"]) for e in have}
+    add = []
+    for name in names:
+        fkey = function_key(name)
+        real = canonical_name(nm[fkey], nm.defined.get(fkey, ())) if fkey in nm else name
+        rows = [r for r in sites.get(fkey, {}).values() if r["file"] == in_file and r["kind"] != "def"]
+        if not rows:
+            print("%s: no declaration in %s" % (name, in_file))
+            return 2
+        if (real, in_file) in keys:
+            print("%s | %s: already listed" % (real, in_file))
+            continue
+        raw = declaration_text(in_file, rows[0]["line"])
+        raw = re.sub(r"/\*.*?\*/", " ", raw, flags=re.S)
+        raw = re.sub(r"//[^\n]*", " ", raw)
+        parts = [p for p in re.split(r"[;{}]", raw) if re.search(r"\b%s\s*\(" % re.escape(rows[0]["name"]), p)]
+        text = " ".join((parts[-1] if parts else raw).split()).strip()
+        if not text.endswith(";"):
+            text += ";"
+        if rows[0]["name"] != real:
+            print("%s: the declaration spells it %s, the one real name is %s: rename it first (no second spelling)" % (name, rows[0]["name"], real))
+            return 2
+        add.append((real, in_file, re.sub(r"^extern\s+", "", text), evidence))
+    path = VIEWS
+    head = ("# Retail views: a MATCH caller whose retail translation unit visibly saw another declaration of a callee keeps that declaration\n"
+            "# as a per-file prototype in its own .c. function | caller file | the view (as declared there) | evidence.\n"
+            "# The evidence names BOTH `true:` (the true type and what proves it: the callee's own body) and `retail:` (the instruction(s) of\n"
+            "# that caller showing the other view). The owner header carries the true type; the view uses the one real name. The list may only\n"
+            "# shrink: a stale line (declaration gone, caller agrees now) fails the gate, `--close-views` freezes the seeded set.\n")
+    lines = [raw for raw in (path.read_text(encoding="utf-8").splitlines() if path.is_file() else []) if raw.strip() and not raw.lstrip().startswith("#")]
+    lines += ["%s | %s | %s | %s" % x for x in add]
+    path.write_text(head + "".join(l + "\n" for l in sorted(lines)), encoding="utf-8", newline="\n")
+    print("wrote %s: %d view(s) (+%d)" % (rel_to_repo(path), len(lines), len(add)))
+    return 0
+
+
+def close_views():
+    """freeze the seeded set: only these (function, file) pairs may stay in the allowlist, which can then only shrink"""
+    if read_view_seed() is not None:
+        print("already closed")
+        return 2
+    bad = [e for e in read_views() if e["error"]]
+    if bad:
+        print("refusing to close: %d malformed line(s), e.g. line %d: %s" % (len(bad), bad[0]["line"], bad[0]["error"]))
+        return 2
+    keys = sorted({(e["function"], e["file"]) for e in read_views()})
+    VIEW_SEED.write_text("# The retail views allowed in config/retail_view_allowlist.txt (function | file), frozen by --close-views.\n"
+                         "# A line of the allowlist that is not here fails the gate: the list may only shrink.\n"
+                         + "".join("%s | %s\n" % k for k in keys), encoding="utf-8", newline="\n")
+    print("wrote %s: %d key(s)" % (rel_to_repo(VIEW_SEED), len(keys)))
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("names", nargs="*", help="with --list: these functions only")
@@ -1125,9 +1410,17 @@ def main(argv=None):
     ap.add_argument("--link", action="store_true", help="preprocess as the linked object is compiled (without -DNON_MATCHING)")
     ap.add_argument("--jobs", type=int, default=6)
     ap.add_argument("--unit", action="append", default=[], help="restrict to these units (repeatable); the report is then partial")
+    ap.add_argument("--seed-views", action="store_true", help="initial conversion only: list NAME... (with --in FILE and --evidence TEXT) as retail views")
+    ap.add_argument("--close-views", action="store_true", help="freeze the seeded retail views (config/retail_view_seed.txt); no entry can be added afterwards")
+    ap.add_argument("--in", dest="in_file", help="with --seed-views: the caller .c whose declaration of NAME is the view")
+    ap.add_argument("--evidence", help="with --seed-views: `true: ...; retail: ...`")
     args = ap.parse_args(argv)
+    if args.close_views:
+        return close_views()
 
     results, errors, nunits = collect(args.vendor, args.link, args.jobs, [u.replace("\\", "/") for u in args.unit] or None)
+    if args.seed_views:
+        return seed_views(results, args.names, args.in_file, args.evidence)
     conflicts = merge(results)
     current = counts(conflicts)
     dead = dead_prototypes(results) if (args.gate or args.dead) else []
@@ -1162,6 +1455,8 @@ def main(argv=None):
 
             lint_status = protos_lint.main(["--gate"])
         problems = gate(current, read_baseline())
+        if not args.unit:
+            problems += ["VIEW " + x for x in view_problems(results)]
         for p in problems[:40]:
             print("GATE: " + p)
         if len(problems) > 40:

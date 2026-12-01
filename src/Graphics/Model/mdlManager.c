@@ -19,6 +19,7 @@
 #include "sce/eestruct.h"
 #include "h_sfd_async.h"
 #include "rw/rwResourceStream.h"
+#include "Graphics/Effect/eff_afpack.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 void* mdl00311610(void* atomic, void* hierarchy);
 RpClump* FUN_00491cc0(RpClump* clump);
@@ -47,9 +48,6 @@ void mdl00319900(Model* mdl, u32 value);
 void mdl003164c0(void* clump);
 extern RwSphere* func_004912b0(void* object);
 extern void func_001a7fc0(void* stateData, u32 mode);
-extern void func_0031dd40(void* effects, const RwRGBA* color);
-extern void func_0031dc80(void* effects, u16 mode);
-extern void func_0031e240(void* attachment, const RwRGBA* color);
 extern void func_0031e1e0(void* attachment);
 extern void func_00320640(u32 track, f32 start, f32 end);
 extern void func_00321fe0(s32 mode);
@@ -58,8 +56,6 @@ extern RwMatrix* FUN_004c2f30(RwMatrix* dst, const RwMatrix* left, const RwMatri
 extern s32 K_Clump_CountIntUsrData(void* object, const char* name);
 extern const char DAT_0069b210[];
 #define MDL_PATH_FORMAT(addr) (DAT_0069b210 + ((addr) - 0x69b210))
-void func_001a7710(void* object);
-void func_001ef340(Model* mdl);
 void func_00320290(void* resource);
 void func_00313230(MdlAnimSlot* slot);
 void func_003132c0(MdlAnimSlot* slot);
@@ -77,18 +73,13 @@ extern void func_004b7510(RtAnimInterpolator* current, RtAnimInterpolator* from,
 extern void func_00311640(RtAnimInterpolator* dst, RtAnimInterpolator* from, RtAnimInterpolator* to, f32 blend);
 void FUN_0031f5c0(MdlCueOwner* owner);
 u32 func_0031b220(Model* mdl);
-u32 func_0031ebe0(void* data);
 void func_0031ded0(void* data);
 void* func_0031d700(void* list);
 void* func_0031e0b0(void* wrapper);
 void* func_00320230(void);
-u32 func_00320880(RwStream* stream, void* list, u32 chunkTag, void* clump);
 extern u8 DAT_0077e4e0[];
 void* func_004b7760(void* list, void* dictionary);
-void func_0031eee0(void* data);
-void func_0031eeb0(void* data);
 void func_0031dda0(void* data, const RwV3d* scale);
-void func_0031d9c0(void* data, Model* mdl);
 void FUN_004cb7f0(RwFrame* frame, const RwMatrix* matrix, u32 flags);
 void func_004b74c0(RtAnimInterpolator* interpolator, f32 frame);
 extern void func_004b74c0(RtAnimInterpolator* interpolator, f32 time);
@@ -3182,6 +3173,8 @@ void mdl00317730(Model* mdl)
 // FUN_00317A20
 void FUN_00317a20(Model* mdl)
 {
+    /* retail view (config/retail_view_allowlist.txt): this unit passes the cue mode as the halfword it loads. */
+    extern void func_0031dc80(u8** list, u16 mode);
     KClumpFreeState* state;
     RwRGBAReal real;
     RwRGBAReal tint;
@@ -3683,7 +3676,7 @@ RpClump* mdlGetClump(Model* mdl)
 
 
 // FUN_00318B90
-u32 func_00318b90(u32 mdl)
+u32 func_00318b90(Model* mdl)
 {
     Model* model = (Model*)mdl;
     MdlAnimEntryTable* table;
@@ -4296,7 +4289,6 @@ extern RtAnimAnimation* func_004b6a40(RwStream* stream);
 extern void* func_004b79d0(void* list, RwStream* stream);
 extern void* func_0031d6b0(void);
 extern u32 FUN_0031d900(MdlEffectListNode** list, MdlEffectListNode* source, u16 matrixIndex);
-extern u32 FUN_0031dff0(const void* source, s32 size);
 
 /* Track entry `index` of a track table or blend track, formed as a pointer at each use (matching-levers E.5,
  * accessor form): retail scales the index before it loads `entries` in func_00319970's clone copies

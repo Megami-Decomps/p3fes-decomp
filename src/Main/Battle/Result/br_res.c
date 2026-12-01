@@ -12,7 +12,6 @@
 
 
 
-extern void func_004cde90(void* resource);
 
 static BrRes* sBrRes; // puGpffffb61c
 
@@ -20,6 +19,7 @@ static BrRes* sBrRes; // puGpffffb61c
 
 #include "Main/Battle/Result/br_panel.h"
 #include "libc.h"
+#include "rwEngineCalls.h"
 
 extern u8 datGetLevel(s16 pcId);
 extern const char* func_00171110(s16 id, s16 field);

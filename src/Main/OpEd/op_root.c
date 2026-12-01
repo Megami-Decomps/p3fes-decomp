@@ -1,4 +1,5 @@
 #include "Main/Game/game_support.h"
+#include "Main/OpEd/op_root.h"
 #include "Kernel/h_memcard.h"
 #include "Kernel/Kwln/kwlnTask.h"
 #include "include_asm.h"
@@ -20,8 +21,8 @@ void opRoot00266060(void);
 u32 func_00188660(void);
 void func_00188680(void);
 KwlnTask* func_00188860(KwlnTask* parent);
-u32 opRoot00265dc0(void);
-u32 opRoot00265e30(void);
+void* opRoot00265dc0(KwlnTask* task);
+void* opRoot00265e30(KwlnTask* task);
 void opRoot00265ef0(KwlnTask* task);
 extern void kwlnTaskAddChild();
 extern void opResInit(OpResWork* work);
@@ -542,7 +543,7 @@ void opRoot00265bb0(void)
 }
 
 // FUN_00265c20
-u32 opRootCreateTask(KwlnTask* parent)
+KwlnTask* opRootCreateTask(KwlnTask* parent)
 {
     KwlnTask* task;
     OpRootWork* work;
@@ -552,9 +553,9 @@ u32 opRootCreateTask(KwlnTask* parent)
 
     work = (OpRootWork*)H_Malloc(0x4530);
     task = kwlnTaskCreateWithAutoPriority(parent, 10, "op",
-                        (KwlnTaskUpdateFunc)opRoot00265dc0, opRoot00265ef0, work);
+                        opRoot00265dc0, opRoot00265ef0, work);
     child = kwlnTaskInitEx("op draw", 0x106f, 1, 2,
-                         (KwlnTaskUpdateFunc)opRoot00265e30, 0, 0);
+                         opRoot00265e30, 0, 0);
     work->drawTask = child;
     kwlnTaskAddChild(task, child);
     work->flags = 0;
@@ -582,22 +583,22 @@ u32 opRootCreateTask(KwlnTask* parent)
     opResRequestLogo();
     root->mode = 0;
     root->flags |= 1;
-    return (u32)task;
+    return task;
 }
 
 // FUN_00265dc0
-u32 opRoot00265dc0(void)
+void* opRoot00265dc0(KwlnTask* task)
 {
     func_00265030();
     K_ASSERT(sOpRoot != NULL, 0x9a);
     if ((sOpRoot->flags & 1) != 0) {
-        return 0;
+        return KWLNTASK_CONTINUE;
     }
-    return -1;
+    return KWLNTASK_STOP;
 }
 
 // FUN_00265e30
-u32 opRoot00265e30(void)
+void* opRoot00265e30(KwlnTask* task)
 {
     OpRootWork* work;
 
@@ -616,7 +617,7 @@ u32 opRoot00265e30(void)
         }
         func_002720c0();
     }
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
  
 // FUN_00265ef0

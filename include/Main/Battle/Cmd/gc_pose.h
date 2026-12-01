@@ -192,7 +192,15 @@ void gcPoseStartRotation(GcPoseController* work, RwV3d* target, f32 startAngle, 
 /* The pose manager: sfl_camera.c's init stores it, gc_pose.c's functions work on it */
 extern GcPoseManager* gGcPoseManager;    // 007ce340
 
+/* The controllers are polymorphic: a position controller is 0x64 bytes (SflCardNode keeps three in a row), a rotation controller is a full
+ * GcPoseController (0x70), and the list/queue routines below serve both, so their parameter is the untyped controller pointer. The
+ * position-only starters take the GcPosePositionController. */
+void func_0024daf0(void* node);
+void bpTut00251030(void* node);
 void func_0024dc90(void* camera);
+void gcPose00250480(GcPosePositionController* pose);
+void gcPose00250500(GcPosePositionController* pose, RwV3d* acceleration, int frames);
+u32 gcPose00250b90(GcPosePositionController* pose);
 
 void gcPose00250c70(GcPoseController *pose);
 

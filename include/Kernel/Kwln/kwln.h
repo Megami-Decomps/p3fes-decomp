@@ -7,6 +7,16 @@
 
 typedef struct KwlnTask KwlnTask;
 
+/* The window of a camera: offset and size of the area it renders to (kwlnTask.c's kwlnCameraResizeView reads and fills it). */
+typedef struct KwlnCameraView
+{
+    RwV2d offset;
+    s32 width;
+    s32 height;
+} KwlnCameraView;
+
+void kwlnCameraResizeView(RwCamera* camera, KwlnCameraView* requestedView, f32 scale, f32 aspectRatio);
+
 #define SCREEN_WIDTH  640
 #define SCREEN_HEIGHT 448
 

@@ -3,6 +3,7 @@
 #include "Main/Battle/Panel/bp_tex.h"
 #include "include_asm.h"
 #include "Main/Battle/Panel/bp_panelWork.h"
+#include "Main/Battle/Panel/bpp_panel.h"
 #include "Kosaka/k_assert.h"
 #include "tmx.h"
 #include "rw/rwplcore.h"
@@ -4673,29 +4674,29 @@ void FUN_0022C5A0(void)
 
 
 // FUN_0022c720
-void func_0022c720(BcmPanelObject* object, u32 style)
+void func_0022c720(BppPanelWork* object, u32 style)
 {
     void*table;
     void*resource;
 
     object->flags = 0;
     table = func_0021c3f0(3);
-    object->x = 100.0f;
-    object->y = 100.0f;
-    object->style = (u16)style;
+    object->originX = 100.0f;
+    object->originY = 100.0f;
+    object->partyId = (u16)style;
     resource = func_0021c450(style);
-    func_0021d3b0(&object->slots[0],
+    func_0021d3b0(&object->frameQuad[0],
                  func_0021cca0(resource, 0));
     resource = func_0021cca0(resource, 1);
-    func_0021d3b0(&object->slots[1], resource);
-    func_0021d3b0(&object->slots[2], resource);
-    func_0021d3b0(&object->slots[3], resource);
-    func_0021d3b0(&object->slots[4], resource);
+    func_0021d3b0(&object->frameQuad[1], resource);
+    func_0021d3b0(&object->frameQuad[2], resource);
+    func_0021d3b0(&object->frameQuad[3], resource);
+    func_0021d3b0(&object->frameQuad[4], resource);
     resource = func_0021cca0(table, 0xa);
-    func_0021d3b0(&object->slot630, resource);
-    func_0021d3b0(&object->slot730, resource);
-    object->unk_850 = 0;
-    object->unk_854 = 0;
+    func_0021d3b0(&object->meterQuad, resource);
+    func_0021d3b0(&object->meterShadeQuad, resource);
+    object->primaryAnimation = 0;
+    object->secondaryAnimation = 0;
     object->flags |= 1;
 }
 

@@ -2016,9 +2016,7 @@ btlSoundCreateSkillSEPacket 002dd4a0 retail-symbol upstream:config/symbol_addrs.
 btlSoundCreateCueQueuePacket 002dd5e0 inferred inferred: creates a 0x904 cue-queue packet carrying the state word
 btlSoundLoadStream 002dd630 inferred inferred: formats the stream path into the packet's buffer and starts it on the channel
 btlSoundCreateStreamPacket 002dd690 inferred inferred: creates a 0x905 stream packet sized to the stream name and copies the name into its work
-LAB_002dd8b0 002dd8b0 inferred inferred: sets bit 0x20 of the unit model's cue-owner flags when the unit is updated
 btlSoundCreateUnitFlagClearPacket 002dd8e0 inferred inferred: creates a 0x909 packet that sets the unit model's cue flag on update
-LAB_002dd930 002dd930 inferred inferred: clears bit 0x20 of the unit model's animation flags when the unit is updated
 btlSoundCreateUnitFlagSetPacket 002dd960 inferred inferred: creates a 0x90a packet that clears the unit model's cue flag on update
 btlSoundCreateWaitPacket 002e2a10 inferred inferred: creates a 0xa00 wait packet with its result and state words
 btlVoice002e2a60 002e2a60 inferred inferred: advances a voice request: checks the voice-playback flag, then requests the voice for the action's state

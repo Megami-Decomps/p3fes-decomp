@@ -1,4 +1,5 @@
 #include "Kernel/Kwln/kwlnTask.h"
+#include "mc.h"
 #include "Kernel/h_memcard.h"
 #include "Main/datAuxData.h"
 #include "include_asm.h"
@@ -25,6 +26,7 @@ KwlnTask* func_00188640(void);
 #include "h_pad.h"
 #include "h_sfdply.h"
 #include "temporary.h"
+#include "Scene/mt_sceneFunc.h"
 typedef struct
 {
     f32 x;
@@ -165,7 +167,6 @@ extern CalendarDateTable* func_003bd890(void);
 extern CalendarFlagTable* func_003bd8a0(void);
 extern void func_001a5cd0(void);
 extern KwlnTask* comuTimerCreateProcessTask(KwlnTask* parent, u8 time);
-extern KwlnTask* func_003bdd60(u32 priority, u32 procedure);
 extern KwlnTask* func_001ba5f0(KwlnTask* parent, ...);
 
 extern const DatPcEquipPair gPcDefaultItemSlots[9][12]; /* row pcId - 2: what func_0017fd30 and func_0017fe10 copy into gPcs[pcId].itemSlots */
@@ -5392,11 +5393,6 @@ KwlnTask* func_00188440(KwlnTask* parent, s32 month, s32 day, s32 time)
  * Their retail symbols are kept here until those modules are decompiled.
  */
 extern KwlnTask* FUN_00420340(KwlnTask* parentTask, u32 mode);
-extern u32 func_004204f0(KwlnTask* task);
-extern KwlnTask* func_004214e0(KwlnTask* parentTask, u32 mode);
-extern void func_004215b0(KwlnTask* task, u32 state);
-extern void func_00421650(KwlnTask* task);
-extern u32 func_00421700(KwlnTask* task);
 extern void H_Memcard_Reset(void);
 extern s32 func_00191260(void);
 extern void func_001967d0(void);
@@ -5489,7 +5485,7 @@ u32 func_00188660(void)
 }
 
 // FUN_00188670
-void func_00188670(void)
+void func_00188670(s32 arg)
 {
     return;
 }
@@ -5752,7 +5748,6 @@ u32 func_00188be0(void)
 
 
 #include "type.h"
-extern void func_00188670();
 
 
 typedef struct CalendarMoveSpriteWork

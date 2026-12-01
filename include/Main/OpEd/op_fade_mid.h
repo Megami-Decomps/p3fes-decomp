@@ -6,6 +6,7 @@
 #include "Main/Battle/Panel/bp_panelWork.h"
 #include "Main/Battle/Data/datEquipment.h"
 #include "Main/OpEd/brpSeqParam.h"
+#include "Kernel/Kwln/kwlnTask.h"
 #include "Main/Battle/Data/datPersonaTypes.h"
 
 typedef struct DatPersonaWork DatPersonaWork;
@@ -47,10 +48,7 @@ typedef struct BrpSeqWork
     s32 lastStatIndex;          // 0x02c
     DatPersonaWork *persona;    // 0x030
     DatPersonaNormalLearnTable *growthTable;// 0x034
-    u8 initialLevelDiff;        // 0x038
-    u8 pad_0x39[0x21];          // 0x039
-    u8 statGains[5];            // 0x05a
-    u8 pad_0x5f;                // 0x05f
+    DatPersonaInitBonus initialBonus; // 0x038. Level difference and natural stat gains, filled by func_00175ce0
     u16 initialSkills[8];       // 0x060
     u32 pad_0x70;               // 0x070
     s32 initialSkillCount;      // 0x074
@@ -133,8 +131,8 @@ void func_002753c0(void);
 void func_00275440(void);
 void func_00275520(void);
 u32 func_00275670(void);
-u32 brpRootUpdatePersonaGrowTask(void);
-u32 brpRootUpdatePersonaGrowDrawTask(void);
+void* brpRootUpdatePersonaGrowTask(KwlnTask* task);
+void* brpRootUpdatePersonaGrowDrawTask(KwlnTask* task);
 void func_002757e0(void *resource);
 void func_002758e0(struct KwlnTask *arg0, u16 arg1);
 void func_00275a70(BrLvpnlWork *work);

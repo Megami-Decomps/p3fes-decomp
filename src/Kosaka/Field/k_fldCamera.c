@@ -1,3 +1,4 @@
+#define LIBC_VIEW_MEMCPY
 #include "Kosaka/Field/k_fldCamera.h"
 #include "include_asm.h"
 #include "Kosaka/Field/k_field.h"
@@ -29,11 +30,13 @@
 #include "Kosaka/Field/k_fldFilter.h"
 #include "rw/rwcore.h"
 #include "Yajima/y_misc_internal.h"
-#include "Kosaka/k_copy.h"
+#include "rwEngineCalls.h"
+
+/* This unit's retail view of memcpy: an int size (config/retail_view_allowlist.txt) */
+void* memcpy(void* dst, const void* src, int size);
 extern void func_004cb420(RwFrame* parent, RwFrame* child);
 extern void func_004cb590(RwFrame* frame);
 extern RwFrame* func_004caf10(void);
-extern void func_004cb930(RwFrame* frame);
 typedef struct FldFilterCameraWork
 {
     u32 state;                 // 0x00
@@ -744,7 +747,7 @@ void func_001d7260(void)
     fileSize = object->fileSize;
     opmap = sSmapFloors = RwCalloc(1, fileSize, rwMEMHINTDUR_GLOBAL);
     fileSize = object->fileSize;
-    K_Copy(opmap, object->fileMemory, fileSize);
+    memcpy(opmap, object->fileMemory, fileSize);
     H_Cdvd_Destroy(object);
 }
 

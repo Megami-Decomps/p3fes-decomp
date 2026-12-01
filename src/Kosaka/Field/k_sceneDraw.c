@@ -87,20 +87,14 @@ void func_001a4260(KwlnTask* task, u32 id, s32 value, s32 minValue,
 
 
 
-extern s32 func_001a7660(void* param);
-extern s32 K_Clump_StateFlagIsSet(void* param);
 extern void func_00317a20(Model* mdl);
 extern void func_001b56f0(void* fieldData, const void* color);
-extern void func_001b5950(void* fieldData, const void* position);
-extern void func_001b5990(void* fieldData, const void* position);
-extern void func_001b59c0(void* fieldData, const void* position);
-extern void func_001b5a00(void* fieldData, const void* position);
 extern void* func_004d1110(void* manager, void* object);
 extern void* func_004d1170(void* manager, void* object);
 extern void* func_004d11f0(void);
 extern char* strcpy(char* destination, const char* source);
 extern int printf(const char* format, ...);
-extern void FUN_0034fd70(Model* mdl, s32 param);
+extern void func_0034fd70(Model* mdl, s32 param);
 s32 func_0019db10(KwlnTask* task);
 s32 func_0019de80(KwlnTask* task);
 s32 func_0019e1f0(const void* charPtr1, const void* charPtr2);
@@ -275,7 +269,7 @@ void* K_SceneDraw_UpdateDrwOpcFldObjTask(KwlnTask* drwOpcFldObjTask)
         if (modelFld2->base.flags & SCENEDRAW_RESRC_FLAG_VISIBLE)
         {
             FUN_0034fd30(modelFld2->mdl);
-            FUN_0034fd70(modelFld2->mdl, 3);
+            func_0034fd70(modelFld2->mdl, 3);
         }
 
         modelFld2 = (ResrcModelFld*)modelFld2->base.next;
@@ -602,7 +596,7 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
                         }
 
                         mdlEffectSetChildPositionVec(charList[index]->effects[slot], &position.x);
-                        FUN_0034fd70((Model*)charList[index]->effects[slot], 5);
+                        func_0034fd70((Model*)charList[index]->effects[slot], 5);
                     }
                 }
 
@@ -659,7 +653,7 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
                             }
 
                             mdlEffectSetChildPositionVec(npcRes->effects[slot], &position.x);
-                            FUN_0034fd70((Model*)npcRes->effects[slot], 5);
+                            func_0034fd70((Model*)npcRes->effects[slot], 5);
                         }
                     }
                 }
@@ -718,7 +712,7 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
                         }
 
                         mdlEffectSetChildPositionVec(customNpcRes->effects[slot], &position.x);
-                        FUN_0034fd70((Model*)customNpcRes->effects[slot], 5);
+                        func_0034fd70((Model*)customNpcRes->effects[slot], 5);
                     }
                 }
 
@@ -893,7 +887,7 @@ void* K_SceneDraw_UpdateDrwTrnsNpcSrtTask(KwlnTask* drwTrnsNpcSrtTask)
                         }
 
                         mdlEffectSetChildPositionVec(npcList[npcCount]->effects[slot], &position.x);
-                        FUN_0034fd70((Model*)npcList[npcCount]->effects[slot], 5);
+                        func_0034fd70((Model*)npcList[npcCount]->effects[slot], 5);
                     }
                 }
 
@@ -1094,30 +1088,30 @@ RwMatrix* func_0019fda0(void)
 }
 
 // FUN_0019fdd0
-void func_0019fdd0(const void* position)
+void func_0019fdd0(s32 value)
 {
     MT_Scene_GetResListHead(RESRC_TYPE_FLD);
-    func_001b5950(gMtScene->fldFilterTask, position);
+    func_001b5950(gMtScene->fldFilterTask, value);
 }
 // FUN_0019fe20
-void func_0019fe20(const void* position)
+void func_0019fe20(u32 value)
 {
     MT_Scene_GetResListHead(RESRC_TYPE_FLD);
-    func_001b5990(gMtScene->fldFilterTask, position);
+    func_001b5990(gMtScene->fldFilterTask, value);
 }
 
 // FUN_0019fe70
-void func_0019fe70(const void* position)
+void func_0019fe70(s32 value)
 {
     MT_Scene_GetResListHead(RESRC_TYPE_FLD);
-    func_001b59c0(gMtScene->fldFilterTask, position);
+    func_001b59c0(gMtScene->fldFilterTask, value);
 }
 
 // FUN_0019fec0
-void func_0019fec0(const void* position)
+void func_0019fec0(u32 value)
 {
     MT_Scene_GetResListHead(RESRC_TYPE_FLD);
-    func_001b5a00(gMtScene->fldFilterTask, position);
+    func_001b5a00(gMtScene->fldFilterTask, value);
 }
 
 // FUN_0019ff10

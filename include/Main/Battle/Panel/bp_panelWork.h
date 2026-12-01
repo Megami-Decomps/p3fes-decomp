@@ -132,23 +132,6 @@ typedef union BcmPanelSingle /* tagged: BcmPanel.unk_4644 */
     BcmPanelRecordB b;
 } BcmPanelSingle;
 
-// 0x858 bytes. Gauge object the panel draws
-typedef struct BcmPanelObject
-{
-    u32 flags;               // 0x000
-    u16 style;               // 0x004
-    u8 unk_06[10];           // 0x006
-    BcmPanelSlot slots[5];   // 0x010
-    f32 x;                   // 0x510
-    f32 y;                   // 0x514
-    u8 unk_518[0x118];       // 0x518
-    BcmPanelSlot slot630;    // 0x630
-    BcmPanelSlot slot730;    // 0x730
-    u8 unk_830[0x20];        // 0x830
-    u32 unk_850;             // 0x850
-    u32 unk_854;             // 0x854
-} BcmPanelObject;
-
 // Work area of the battle command panel (bp_tex). Only the fields the panel state routines touch are named.
 typedef struct BcmPanel
 {

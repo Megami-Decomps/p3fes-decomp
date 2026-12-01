@@ -233,6 +233,17 @@ class CaseTwinTests(unittest.TestCase):
         write(root, "src/a.c", "extern void D_0068F0F0[];\nextern void D_0068f0f0[];\nextern void D_0068f0f0[];\n")
         self.assertEqual(D.case_twins(root)[0]["canonical"], "D_0068F0F0")
 
+    def test_the_spelling_a_definition_uses_beats_the_more_used_one(self):
+        root = self.make({"src/a.c": "// FUN_001a7020\n" + "void FUN_001a7020(void)\n{\n}\n",
+                          "src/b.c": "void g(void) { func_001a7020(); func_001a7020(); func_001a7020(); }\n"})
+        (row,) = D.case_twins(root)
+        self.assertEqual(row["canonical"], "FUN_001a7020")
+        # a call or a declaration is not a definition: the most used spelling wins again
+        root = self.make({"src/a.c": "extern void FUN_001a7020(void);\n" + "void h(void) { FUN_001a7020(); }\n",
+                          "src/b.c": "void g(void) { func_001a7020(); func_001a7020(); }\n"})
+        (row,) = D.case_twins(root)
+        self.assertEqual(row["canonical"], "func_001a7020")
+
     def test_comments_markers_strings_and_one_spelling_are_not_twins(self):
         root = self.make({"src/a.c": "// FUN_00171B50\nvoid FUN_00171b50(void) {}\n/* FUN_00171B50 */ char* s = \"FUN_00171B50\";\n",
                           "src/b.c": "void g(void) { FUN_00171b50(); }\n"})

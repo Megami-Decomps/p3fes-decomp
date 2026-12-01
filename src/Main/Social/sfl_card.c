@@ -38,7 +38,6 @@ void sflCardReleaseStreams(void);
 extern void func_0021a760(u16);
 extern void func_0024f410(void *);
 extern void func_0024ff10(void *);
-extern void func_00250480(void *);
 extern f32 pscModelPanelScale(void *, f32);
 extern u64 DAT_0068eab0[];
 extern f32 DAT_0068eab8[];
@@ -84,18 +83,14 @@ extern void func_0024f960(void* state, void* value);
 extern void func_0024faf0(void* state, void* value);
 extern void func_0024fc40(void* state, void* value);
 extern void func_0024fda0(void* value);
-extern void func_0024daf0(void* state);
 extern void func_00250cf0(void* pose, void* target, f32 startAngle, f32 endAngle, s32 frames);
 extern void bpTexCollectLeaves(void* node, void* values, s32* count);
 extern void func_002564c0(void* node);
 extern void func_0020cc80(void* panel, u8* color);
 extern void func_0020d770(void* panel, f32 value);
-extern void FUN_0034fd70(void* effect, u32 value);
+extern void func_0034fd70(void* effect, u32 value);
 extern f32 sinf(f32 value);
 extern f32 cosf(f32 value);
-extern void bpTut00251030(void* pose);
-extern void gcPose00250500(void* pose, void* position, s32 frames);
-extern u32 gcPose00250b90(void* pose);
 extern u8 sSflCardSourceFile[];
 extern f32 sqrtf(f32 value);
 #define BCM_29_STATE(...) (*setStatePtr)(__VA_ARGS__)
@@ -1470,7 +1465,7 @@ void bpTexUpdateNode(SflCardNode* node)
     s32 childCount;
     s32 leafCount;
     u8 leafColor[4];
-    u8 color[4];
+    RwRGBA color;
     s32 rootCount;
     RwV3d position;
     RwV3d spread;
@@ -1645,16 +1640,16 @@ void bpTexUpdateNode(SflCardNode* node)
             target.x = toCamera.x + position.x;
             target.y = toCamera.y + position.y;
             target.z = toCamera.z + position.z;
-            color[0] = 0xff;
-            color[1] = 0xff;
-            color[2] = 0xff;
-            color[3] = (u8)(255.0f * (f32)node->fadeAlpha / 256.0f);
-            mdlEffectSetPackedColor(leaf->effectHandle, (s32*)color);
+            color.r = 0xff;
+            color.g = 0xff;
+            color.b = 0xff;
+            color.a = (u8)(255.0f * (f32)node->fadeAlpha / 256.0f);
+            mdlEffectSetPackedColor(leaf->effectHandle, &color);
             FUN_0034ff70(leaf->effectHandle, 1.2f);
             mdlEffectSetChildPositionVec(leaf->effectHandle, &target.x);
             mdlEffectSetEulerRotation(leaf->effectHandle, -0.0f, 0.0f, 0.0f);
             FUN_0034fd30(leaf->effectHandle);
-            FUN_0034fd70(leaf->effectHandle, 5);
+            func_0034fd70(leaf->effectHandle, 5);
         }
     }
     bpTexCollectLeaves(node, leaves, &leafCount);
@@ -2489,7 +2484,7 @@ void sflCardShuffleCards(void)
         func_0020c400(&nodes[0]->panel, (const f32 *)&origin, panelScale, &transformed);
         transformed.y += 100.0f;
 
-        func_00250480(&targetNode->posTarget);
+        gcPose00250480(&targetNode->posTarget);
         gcPose0024f9f0(&targetNode->posTarget, &transformed);
         gcPose00250c70(&targetNode->rotMotion);
         func_0024f410(&targetNode->posRandom);

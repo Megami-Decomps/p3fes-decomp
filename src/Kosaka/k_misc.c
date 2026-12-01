@@ -5,6 +5,7 @@
 #undef DATCALENDAR_H
 #include "libm.h"
 #include "Kosaka/k_misc.h"
+#include "datCalendar.h"
 #include "Kernel/Kwln/kwlnTask.h"
 #include "Graphics/Model/mdlManager.h"
 #include "Scene/mt_scene.h"

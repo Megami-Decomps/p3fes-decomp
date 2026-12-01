@@ -10,6 +10,7 @@
 #include "Main/Battle/Cmd/bp_tuta.h"
 #include "Main/Battle/Cmd/bpe_main.h"
 #include "Main/Battle/Cmd/bp_rush.h"
+#include "Main/Battle/Cmd/bas_main.h"
 #include "Main/Battle/Cmd/bai_main.h"
 #include "Main/Battle/Cmd/bpc_main.h"
 #include "Main/Battle/Cmd/bse_main.h"
@@ -38,7 +39,8 @@ typedef struct BpRootWork
     BpcWork battleCommand;      // 0x2b620
     u8 messagePanel[0x610];     // 0x32910
     BpeWork extraPanel;         // 0x32f20
-    u8 statusList[0x10];        // 0x32f30
+    BasWork basWork;            // 0x32f30. basInit(&basWork) stores it in gBasMainWork
+    u8 unk_32f38[8];            // 0x32f38
     BaiEffectWork resultResources; // 0x32f40
     s32 mode33310;              // 0x33310
     BpTutWork tutWork;          // 0x33314

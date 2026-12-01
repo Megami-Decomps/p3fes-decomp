@@ -27,14 +27,6 @@ typedef struct PanelQuaternion {
     f32 w;
 } PanelQuaternion;
 
-typedef struct PanelVideoMode {
-    s32 width;
-    s32 height;
-    s32 depth;
-    u32 flags;
-    s32 refreshRate;
-    s32 format;
-} PanelVideoMode;
 
 typedef struct PanelMatrix {
     PanelVec3 right;

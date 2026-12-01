@@ -31,7 +31,6 @@
 #include "Main/Battle/Cmd/bp_res.h"
 #include "Battle/btlUnit.h"
 
-void basShutdown(void); // bas_main.c
 void FUN_00215770();
 void FUN_0021bb60();
 void func_0021b940();
@@ -103,7 +102,6 @@ void* bpRootUpdateBattlePanelDrawTask(KwlnTask*);
 void FUN_00201730(void*);
 void func_0023f480(void*);
 void FUN_00248490(void*);
-void FUN_0024a6c0(void*);
 void FUN_0025bdf0(void*);
 void FUN_00266eb0(void*);
 void func_0027b5b0(void*);
@@ -138,7 +136,7 @@ KwlnTask* bpRootCreateTasks(KwlnTask* parent)
     FUN_00242c40(&workData->battleCommand);
     FUN_00248490(workData->messagePanel);
     bpe00249240(&workData->extraPanel);
-    FUN_0024a6c0(workData->statusList);
+    basInit(&workData->basWork);
     FUN_0024c100(&workData->resultResources);
     bpTut00251050(&workData->tutWork);
     bpTutaInit(&workData->tutaWork);

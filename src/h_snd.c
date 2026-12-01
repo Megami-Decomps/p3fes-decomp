@@ -1,4 +1,5 @@
 #include "h_snd.h"
+#include "sceCalls.h"
 #include "include_asm.h"
 #include "h_cdvd.h"
 #include "Kernel/Kwln/kwlnTask.h"
@@ -170,7 +171,6 @@ extern void func_0054d220(void* handle, s32 frames);
 // opt_loop_invariants on: func_00108740 normalized_diff 472 -> 451, object 1080/1152; off restores 472.
 
 extern void func_00540ec0(void);
-extern void func_0051db00(s32 group, s32 left, s32 right, s32 rear);
 extern void func_0054d060(void* handle);
 extern void* func_0054d030(void* control, void* buffer, u32 size);
 extern void func_0054d0a0(void* handle, const char* name);
@@ -302,7 +302,6 @@ void func_00108740(void)
 #pragma opt_loop_invariants reset
 
 extern void func_00540ec0(void);
-extern void func_0051db00(s32 group, s32 left, s32 right, s32 rear);
 extern void func_0054d060(void* handle);
 extern void* func_0054d030(void* control, void* buffer, u32 size);
 extern void func_0054d0a0(void* handle, const char* name);

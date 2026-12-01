@@ -4,6 +4,7 @@
 #include "fr_font_internal.h"
 #include "Kernel/Kwln/kwln.h"
 #include "frFontRaster.h"
+#include "rwEngineCalls.h"
 typedef int (*code)(...);
 typedef u32 undefined3;
 typedef u32 int3;
@@ -56,7 +57,7 @@ void FUN_003b35e0(int count)
   current = sFrFontRasterCache->freeHead;
   while (current != NULL) {
     raster = RwRasterCreate(0x20, 0x20, 4, 0x4504);
-    current->texture = (u32)raster;
+    current->texture = raster;
     if (raster == NULL) {
       printf("raster create false\n");
     } else {
@@ -200,7 +201,7 @@ u32 FUN_003b38f0(int x, int y, float depth, FrFontGlyphData *glyph, int palette,
                             previousRaster->flags &= ~1;
                             previousRaster->references = 0;
                         }
-                        FUN_003b4580(previous->slotId);
+                        FUN_003b4580(previous->cacheNode);
                         gFrFontManager.rasterCount -= 1;
                     }
                 }
@@ -340,7 +341,7 @@ void FUN_003b3f90(FrFontRasterEntry* entry, u8* glyphData, int paletteIndex)
 {
   short first;
   short second;
-  u32 decoded;
+  RwUInt8 *decoded;
   short* pairSource;
   u32 glyphRow;
   u16* pairDestination;
@@ -392,7 +393,7 @@ void FUN_003b3f90(FrFontRasterEntry* entry, u8* glyphData, int paletteIndex)
       rowOffset = ((int)inner16 >> 4) * 0x20;
       rowOffset += base;
       packedOffset = (packedOffset + (rowOffset & 0xffffU)) & 0xffff;
-      destination = (u8 *)(decoded + ((int)packedOffset >> 1));
+      destination = decoded + ((int)packedOffset >> 1);
       shift = *source >> ((glyphRow & 1) << 2);
       rawByte = shift & 0xf;
       if ((packedOffset & 1) == 0) {
@@ -414,7 +415,7 @@ void FUN_003b3f90(FrFontRasterEntry* entry, u8* glyphData, int paletteIndex)
 
   decoded = func_004cdf30(entry->texture,1);
 
-  if (decoded == 0) {
+  if (decoded == NULL) {
     K_Assert("frFontRaster.c",0x1ac);
   }
 

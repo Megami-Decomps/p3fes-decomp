@@ -400,12 +400,18 @@ for that address are one function; static functions are local and skipped). A fu
 signature (else the owner header's, else the most common one), every other site is a disagreeing site with its file:line, and an unprototyped `int f();` agrees with any parameter
 list but not with another return type. `--list [NAME ...]` prints the sites, `--split N` deals the directories out to N workers by site count, and the summary breaks the sites
 down by directory and by kind (pointee, pointer/int, width, signedness, qualifiers, arity, return type, K&R promotion). To fix one: make the local prototype the header's
-(declare it once in the owner's header and include it), or, where the local one was written to steer a call, measure it and say so in a comment; then `python
+(declare it once in the owner's header and include it); a second declaration is never kept to steer a call. The one exception is a **retail view**: a MATCH caller whose
+retail translation unit visibly saw another declaration of the callee (`andi 0xffff` on a result the callee already narrowed, float registers into an integer callee, no
+sign-extension, a size loaded before the pointer moves) keeps it as a per-file prototype in its own `.c` (never a header, never a second spelling) and lists it in
+`config/retail_view_allowlist.txt`: `function | caller file | view | evidence`, where the evidence has a `true:` part (the true type, proved by the callee's own body) and a
+`retail:` part (the caller's instruction(s)), and the owner header carries the true type. A listed declaration is not a disagreeing site; the gate fails a malformed or
+evidence-less line, a view in a header or under a second spelling, a stale line (the declaration is gone, the caller agrees now, nothing else carries the true type) and, once
+`--close-views` froze the seeded set (`config/retail_view_seed.txt`), a line that was not in it, so the list only shrinks. Then `python
 tools/proto_conflicts.py --update` ratchets the baseline down (it refuses to add a line or raise a count). `--vendor` also preprocesses src/rw, src/sce, src/lib (their definitions
 then count as references); the default scope is the first-party units.
-`python tools/proto_unify.py` does the mechanical part of a fix (`base` once on a clean tree, then `apply NAME... --owner src/X`): it declares the definition's prototype in the
+`python tools/proto_unify.py` does the mechanical part of a fix (`base` once on a committed tree, `base --stale` after a merge, then `apply NAME... --owner src/X`): it declares the definition's prototype in the
 owner header, deletes the local declarations, includes the header, compiles every touched unit and keeps the edit only if each function's bytes and relocations equal the pristine
-object (`--variants` also tries retyping the definition to a disagreeing caller's types); anything else is rolled back with the first reason. Tests: `tests/test_proto_unify.py`.
+object (`--variants` also tries retyping the definition to a disagreeing caller's types); anything else is rolled back with the first reason. For a function with no C definition (retail asm, a vendor library) `apply --owner X --header H --proto "RET NAME(PARAMS);"` takes the typed prototype as the reference. A result is only `same` with evidence: a unit with no baseline, a baseline taken from a modified tree or older than a committed change of the unit, and a compile that fails or writes no object are failures, and `check` compiles every edited unit and every includer of an edited header on top of the units named. `tools/verify.py` stays the authority. Tests: `tests/test_proto_unify.py`.
 `--gate` also fails a function prototype of a `.c` that nothing in its unit mentions again (`--dead` lists them): the first sweep deleted 7,927 of them in 150 files, the
 P4-twin and Ghidra preludes, which was 1,300 of the 2,224 disagreeing sites. A prototype is dead when the unit (and its parts) mentions the name no more often than the parser found
 declaration sites for it and no header of the unit mentions it.

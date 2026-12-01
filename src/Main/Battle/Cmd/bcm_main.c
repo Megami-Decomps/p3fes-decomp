@@ -46,7 +46,6 @@ static const char *const sBcmTacticNames[10] = // 00684f00
 };
 u32 FUN_002055F0(u32 id);
 void func_00208570(void* descriptor);
-void FUN_00208860(u16 id);
 void bcmDestroyCommandResources(void);
 u32 bcmIsItemUsable(u32 id);
 void datSetAiTactic(s16, s16);
@@ -3486,7 +3485,7 @@ void FUN_002063F0(void)
         case 1:
             dispatchRow->value = id;
             dispatchRow->flags |= 1;
-            FUN_00208860(dispatchRow->id);
+            func_00208860(dispatchRow->id);
             break;
         case 2:
             K_ASSERT(0, 0x104e);
@@ -3542,7 +3541,7 @@ void FUN_002065A0(void)
         dispatchRow->value = work->ids3b0[work->tacticsList.selected];
         dispatchRow->unk_14 = work->unk_0428;
         dispatchRow->flags |= 1;
-        FUN_00208860(dispatchRow->id);
+        func_00208860(dispatchRow->id);
         break;
     case 2:
         K_ASSERT(0, 0x108b);

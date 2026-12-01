@@ -59,4 +59,8 @@ typedef struct KWindowManagerWork
 void func_001a4380(KwlnTask* task, s32 id);
 void func_001a4110(KwlnTask* task, u32 id, s32 value, s32 minValue, s32 maxValue, s32 flags);
 
+u32 func_001a3f20(KwlnTask* task, const char* name);
+char* func_001a4010(KwlnTask* task, s32 id);
+void* sdkLboxGetValuePtr(KwlnTask* task, u32 id);
+
 #endif

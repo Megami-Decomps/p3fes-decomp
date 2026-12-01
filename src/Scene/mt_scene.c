@@ -30,7 +30,6 @@ typedef u32 int3;
 #define CONCAT44_F32(hi,lo) ((((u64)(*(u32 *)&(hi))) << 32) | *(u32 *)&(lo))
 extern RwV3d DAT_006a2dc8;
 
-extern void func_001b3c90(void* param_1);
 extern void func_001c80c0(void);
 extern void FUN_003b7090(u16 resTypeId);
 extern void func_004c43b0(void);
@@ -368,7 +367,7 @@ u16 MT_Scene_003b6000(u16 resId, Model* mdl)
     return MT_Scene_CreateResModelChar(resId, 0, mdl);
 }
 // FUN_003b6030
-u16 MT_Scene_CreateResModelChar(u16 resId, u8 shadowParam, Model* mdl)
+u16 MT_Scene_CreateResModelChar(u16 resId, u16 shadowParam, Model* mdl)
 {
     ResrcManager* resManager;
     u16 resTypeId;
@@ -428,7 +427,7 @@ u16 FUN_003b6180(u16 resId, Model* mdl)
     return resTypeId;
 }
 // FUN_003b6270
-u16 MT_Scene_CreateResModelNpc(u16 resId, u8 shadowParam, Model* mdl)
+u16 MT_Scene_CreateResModelNpc(u16 resId, u16 shadowParam, Model* mdl)
 {
     ResrcManager* resManager;
     u16 resTypeId;
@@ -512,7 +511,7 @@ u16 MT_Scene_CreateResLightNpc(u16 resId)
 extern const char D_006A2C00_abs[];
 
 // FUN_003B64C0
-u16 FUN_003b64c0(u32 resId, u32 effectSrc, u8 mode)
+u16 FUN_003b64c0(u32 resId, const void* effectSrc, u8 mode)
 {
     u16 resTypeId;
     ResrcEffect* res;
@@ -524,7 +523,7 @@ u16 FUN_003b64c0(u32 resId, u32 effectSrc, u8 mode)
         printf("not found active resmanager\n");
         return 0;
     }
-    else if (effectSrc == 0)
+    else if (effectSrc == NULL)
     {
         printf(D_006A2C00_abs);
         return 0;
@@ -538,7 +537,7 @@ u16 FUN_003b64c0(u32 resId, u32 effectSrc, u8 mode)
         }
         else
         {
-            res->handle = FUN_0034fcd0((const void *)effectSrc);
+            res->handle = FUN_0034fcd0(effectSrc);
             res->mode = mode;
             offset.x = 100.0f;
             offset.y = 0.0f;

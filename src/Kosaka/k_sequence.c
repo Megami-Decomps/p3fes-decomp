@@ -26,7 +26,6 @@ typedef struct FldrcColor
 } __attribute__((packed)) FldrcColor;
 typedef u32 (*KFldTaskUpdateFunc)(u32 task);
 typedef void (*KFldTaskDestroyFunc)(u32 task);
-extern u32 FUN_001b9120();
 extern u32 FUN_001ba5f0(u32 parentTask, u16 majorId, u16 minorId,
                         u16 param4, s16 param5, s16 param6, u32 flags,
                         u8 param8, u8 param9, s16 param10,
@@ -74,7 +73,7 @@ void FUN_001b77b0(s32 isRestored, void* seqData)
                         ((const u16*)params)[1], ((const u16*)params)[2],
                         params[3], params[4], 0, 6, 0x80, 0,
                         -1, -1, -1, -1);
-    field = (u32*)FUN_001b9120();
+    field = (u32*)K_Field_Get();
     *field = task;
 }
 

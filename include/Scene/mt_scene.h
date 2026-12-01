@@ -54,7 +54,7 @@ Resrc* MT_Scene_GetRes(u16 resTypeId);
 Resrc* MT_Scene_GetResListHead(u32 resType);
 Resrc* MT_Scene_GetResTail(u32 resType);
 u32 MT_Scene_GetTotalResInList(u32 resType);
-u16 MT_Scene_CreateResModelChar(u16 resId, u8 shadowParam, Model* mdl);
+u16 MT_Scene_CreateResModelChar(u16 resId, u16 shadowParam, Model* mdl);
 u16 MT_Scene_CreateResLightChar(u16 resId);
 u16 MT_Scene_CreateResLightNpc(u16 resId);
 u16 MT_Scene_CreateResModelFld(u16 resId, Model* mdl);
@@ -93,5 +93,7 @@ extern const RwV3d gMtSceneXAxis; // 006a2a60
 extern const RwV3d gMtSceneYAxis; // 006a2a70
 extern const RwV3d gMtSceneZAxis; // 006a2a80
 extern const u8* const sFieldFloorMaterialByArea[]; // 0067ef00
+
+u16 MT_Scene_CreateResModelNpc(u16 resId, u16 shadowParam, Model* mdl);
 
 #endif

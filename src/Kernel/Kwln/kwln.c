@@ -33,7 +33,11 @@
 #include "Main/Social/sfl_cursor.h"
 #include "Graphics/Model/mdlEffectCallees.h"
 #include "h_sndcom.h"
+#include "Graphics/primitive.h"
 #include "Main/Battle/Data/datPersona.h"
+#include "rwEngineCalls.h"
+#include "sceCalls.h"
+#include "Kosaka/Field/k_shadow.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 void kwln00197fb0(void* unused, char* value);
 
@@ -101,17 +105,11 @@ typedef struct KwlnWorldBounds
     RwV3d maximum;
     RwV3d minimum;
 } KwlnWorldBounds;
-typedef struct KwlnCameraView
-{
-    RwV2d offset;
-    u32 width;
-    u32 height;
-} KwlnCameraView;
 typedef struct KwlnRendererLocals
 {
     KwlnCameraView cameraView;
-    u32 cameraDescriptor[2];
-    u32 gap[6];
+    RwVideoMode videoMode;
+    u32 gap[2];
     KwlnWorldBounds bounds;
 } KwlnRendererLocals;
 
@@ -202,7 +200,6 @@ extern void func_00505e48(const char* message, ...);
 void func_00540ea8(void);
 void func_0016f320(void);
 void dat0016f450(void);
-void func_00175820(u16 pcId, u16 personaId);
 void func_001773d0(void);
 void func_001779a0(void);
 void func_0017adf0(void);
@@ -232,21 +229,16 @@ void func_0049a980(void);
 RpWorld* func_0049a400(const KwlnWorldBounds* bounds);
 void func_004a9f20(f32 x, f32 y, f32 z, f32 w);
 void func_004aa390(f32 nearPlane);
-void func_004aa3d0(f32 farPlane);
 void func_004aa550(RwCamera* camera);
 void func_004b6350(void);
 void func_004b6640(void);
 void RpUVAnimPluginAttach(void);
 void func_004c4c00(u32 value);
 void func_004c7cf0(s32 value);
-void func_004ca560(u32* output, const void* descriptor);
-const void* func_004ca5b0(void);
 void func_004ca600(u32 value);
 void func_004ca640(void);
 void func_004ca700(u32* output);
-void func_004cb930(void* frame);
 s32 func_004ccd50(void** output, void* callback, void* cleanup);
-void func_004d1840(void* object, void* frame);
 void func_004d6ab0(u32 size, u32 alignment, u32 flags);
 void func_004d82a0(u32 value);
 void func_004d8300(u32 value);
@@ -262,7 +254,6 @@ void func_00540588(u32 value);
 void func_005417e0(u32 width, u32 height);
 void func_00547668(void* data);
 void func_0054cfe8(void);
-void func_00566b08(void* output, const void* data);
 void func_00567820(void* data);
 void func_00569f60(u32 a0, u32 a1, u32 a2);
 void func_0057f768(void* data);
@@ -295,9 +286,6 @@ void func_004ba2a0(void);
 void func_004bad50(void);
 void kwlnPrintStreamError(void* unused, char* value);
 void func_00177d40(void);
-void kwlnCameraResizeView(RwCamera* camera, KwlnCameraView* view, f32 scale, f32 aspectRatio);
-void FldShadow_InstallIntcHandler(void);
-void PrimInterpRegister(void);
 void func_004fa4b8(void* callback);
 s32 func_00197fe0(void);
 
@@ -933,16 +921,16 @@ void kwlnInitRenderer(void)
     sSecondaryLight = kwlnCreateDirectionalLight(&D_00678500, 1);
 
     world = sWorlds[gCurrWorldIdx];
-    func_004ca560(locals.cameraDescriptor, func_004ca5b0());
-    if ((camera = kwlnCameraCreate(locals.cameraDescriptor[0], locals.cameraDescriptor[1], 1)) != NULL)
+    func_004ca560(&locals.videoMode, func_004ca5b0());
+    if ((camera = kwlnCameraCreate(locals.videoMode.width, locals.videoMode.height, 1)) != NULL)
     {
         RwCameraSetFarClipPlane(camera, 25600.0f);
         RwCameraSetNearClipPlane(camera, 20.0f);
         RpWorldAddCamera(world, camera);
         locals.cameraView.offset.x = 0.0f;
         locals.cameraView.offset.y = 0.0f;
-        locals.cameraView.width = locals.cameraDescriptor[0];
-        locals.cameraView.height = locals.cameraDescriptor[1];
+        locals.cameraView.width = locals.videoMode.width;
+        locals.cameraView.height = locals.videoMode.height;
         kwlnCameraResizeView(camera, &locals.cameraView, 0.5f, gAspectRatio);
         camera->fogPlane = 0.1f;
     }

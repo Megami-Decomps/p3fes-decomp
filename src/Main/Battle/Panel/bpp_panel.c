@@ -24,10 +24,10 @@ void FUN_0022f3b0(BppPanelWork*);
 
 
 // FUN_0022C850
-void func_0022c850(u32* object)
+void func_0022c850(BppPanelWork* object)
 {
-    K_ASSERT((object[0] & 1) != 0, 0x1b3);
-    object[0] = 0;
+    K_ASSERT((object->flags & 1) != 0, 0x1b3);
+    object->flags = 0;
 }
 
 extern const f32 gBppPanelPopOffsetHead[11];
@@ -600,30 +600,28 @@ void func_0022df10(BppPanelWork* work)
 }
 
 // FUN_0022E780
-void func_0022e780(u32* object, u32 command)
+void func_0022e780(BppPanelWork* panel, u32 command)
 {
-    u32* panel;
     void*table;
     u32 mapped;
     u32 style;
 
-    panel = object;
     style = command;
-    panel[0x14a] = style;
+    panel->commandId = style;
     table = func_0021c3f0(3);
     switch (style) {
     case 0:
-        panel[0] &= ~2u;
+        panel->flags &= ~2u;
         break;
     case 1:
     case 2:
     case 3:
     case 4:
     case 5:
-        mapped = FUN_0022e850(panel[0x14a]);
-        func_0021d3b0(panel + 0x14c,
+        mapped = FUN_0022e850(panel->commandId);
+        func_0021d3b0(&panel->commandQuad,
                      func_0021cca0(table, mapped));
-        panel[0] |= 2;
+        panel->flags |= 2;
         break;
     }
 }

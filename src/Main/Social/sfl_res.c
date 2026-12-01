@@ -11,8 +11,8 @@
 #include "Main/Battle/Panel/bp_tex.h"
 #include "Main/Social/gc_res.h"
 #include "libc.h"
+#include "rwEngineCalls.h"
 void bppMain0020f680(void);
-u8* bppMain0020f720(u16 pcId);
 extern u16 datGetPhysicalCondition(s16 pcId);
 #define BPP_MAIN_ENTRY_STRIDE 0x1690
 #define BPP_MAIN_ENTRY_BASE 0x10
@@ -24,7 +24,6 @@ extern u16 datGetPhysicalCondition(s16 pcId);
 
 static SflResourceManager* sSflRes; // DAT_007ce2f0
 
-extern void func_004cde90(void* resource);
 void sflResLoadGroundRasters(void* resource);
 void sflResDestroyTutorialFiles(void);
 void sflResDestroyPersonaChangeSprite(void);

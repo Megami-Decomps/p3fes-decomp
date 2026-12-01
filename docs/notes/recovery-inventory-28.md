@@ -117,3 +117,27 @@ prototype edit; the applier lists each with the compiler's conversion error.
 
 The applier is scratch (`build/s40_auto.py`, `s40_unify.py`, `s40_objsig.py base` for the pristine signatures, `s40_chk.py` to compare units, `s40_try.py`
 to try one definition retype); nothing in `tools/` depends on it.
+
+## Retail views (project policy): how the floors became evidenced per-file declarations
+
+The 20 floor callees, `datSetFatigueCounter`/`datSetOldFatigueCounter`, `datGetLevel`, `func_00386c40` and `func_001749a0` are entries of
+`config/retail_view_allowlist.txt`. The evidence of each entry was measured, not remembered: for every function the true type was applied
+everywhere with `proto_unify apply NAME --force`, `check` listed the regressing functions and `tools/fndiff.py` gave the first differing
+instruction pair (ours with the true type / retail). Only the caller files that regress carry a view; the others were unified (mtMiscPlayCue's
+CardEffect, func_0020c590's y_misc.c, k_event/k_command, datGetHp/datGetEquipmentId's other callers).
+
+What the measurements showed (the three shapes):
+  * a caller that passes a narrow value whole where the callee takes a short: retail has no `dsll32/dsra32` before the call (func_0010db60,
+    func_0021ab80 in brp_birth.c, func_001749a0, datGetEquipmentIdx, mtMiscPlayCue, mtMiscStopSoundChannel, func_003952d0);
+  * a caller that loads a halfword with `lhu` where the short prototype makes ours load it with `lh` (func_0021a760, func_0021ab80);
+  * a caller that masks or tests a result the callee already narrowed (`andi $v0,$v0,0xFFFF` after func_00170760, `bltz` on datGetLevel's u8,
+    `andi $s0,$v0,0xFFFF` on func_002f88c0's 0/1, no mask where ours adds one for datGetMaxHp/datGetEquipmentId/btlTargetGetUnitIndex).
+
+Two limits found on the way:
+  * mwcc rejects a per-file view that coexists with a visible prototype of the true type ("identifier redeclared"), so a view unit must not
+    include a header that declares the true type: this is why `func_0020c590` has no gc_model.h declaration and why `mtMiscPlayCue` has none
+    in mt_misc.h. The owner header carries the true type only where no view unit includes it.
+  * four views exist only because the retail source spelled the callee by its address (`FUN_0016c5f0`, `func_00289030`, `FUN_0016cb80`,
+    `FUN_00170760`): the second spelling is what let the unit keep a K&R/other-width declaration beside the header's prototype (g_data.h,
+    btlUnit.h are included there). Renaming them to the one real name makes the unit fail to compile, so they are NOT listed:
+    `datGetMaxHp`/y_misc.c, `datGetEquipmentIdx` and `func_00170760`/datCalc.c, `btlUnitFindFromId`/btlEffect.c stay counted in the baseline.

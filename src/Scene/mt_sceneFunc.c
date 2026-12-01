@@ -27,6 +27,7 @@
 #include "g_flags.h"
 #include "Kernel/Kwln/kwln.h"
 #include "datCalendar.h"
+#include "Kosaka/Field/k_shadow.h"
 #include "Main/g_data.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 extern u16 sSceneShakeEnabled;
@@ -68,7 +69,7 @@ extern const RwV3d DAT_006a2ee8 __attribute__((aligned(8)));
 extern const RwV3d DAT_006a2ef8 __attribute__((aligned(8)));
 extern const RwV3d DAT_006a2f08 __attribute__((aligned(8)));
 extern const RwV3d DAT_006a2f48;
-extern u32 DAT_0095b000[];
+extern HCdvd* DAT_0095b000[];
 
  
 
@@ -79,7 +80,7 @@ extern const char* const gMtSceneIconEffectPaths[26]; // 25 paths followed by a 
 extern f64 acos(f64 value);
 void MT_Scene_StopShake(void);
 void FUN_003bceb0(Resrc* head);
-void FUN_0034fd70(Model* mdl, s32 type);
+void func_0034fd70(Model* mdl, s32 type);
 void FUN_003bc940(void);
 void MT_Scene_ApplyCameraResource(ResrcType07* res);
 
@@ -165,20 +166,17 @@ u32 MT_Scene_BeginResPathAnimById(u16 resTypeId, ResrcPathBlock* path, f32 speed
                                   u32 loop);
 u32 FUN_003b8c30(u16 resId, RwV3d* target, u32 duration);
 u32 FUN_003b8ce0(Resrc* res, u8 target, u32 duration, u32 flag);
-extern void mdlEffectGetPackedColor(void* effect, void* color);
 u32 FUN_003b8f30(u16 resId);
 extern f64 FUN_00530da0(f32 value);
 
 // Note: func_003bd130 keeps an absolute table base in retail.
 
 u32 MT_Scene_SetResActive(Resrc* param_1,int param_2);
-u32 FUN_003b9550(u16 param_1,int param_2);
 void FUN_003b9610(Resrc* res);
 u32 MT_Scene_GetFloorMaterial(const RwV3d* position);
 u32 MT_Scene_SetModelIcon(Resrc* res, u32 iconIndex);
 u32 func_003bb010(u16 param_1,u32 param_2);
 u32 FUN_003bb0c0(Resrc* res, int enable);
-extern void func_0019c310(KwlnTask* task, s32 flags);
 u32 FUN_003bb180(u16 param_1,int param_2);
 void FUN_003bb400(u16 resId);
 
@@ -187,7 +185,6 @@ void MT_Scene_WrapObjectAngles(int param_1);
 void MT_Scene_GetAngleDelta(float *param_1,float *param_2,float *param_3);
 extern void MT_Scene_GetAngleDelta(float *param_1, float *param_2, float *param_3);
 void MT_Scene_GetDirectionYaw(const float *param_1,float *param_2);
-void MT_Scene_EvalCubicBezier(float param_1,float *param_2,float *param_3,float *param_4,float *param_5,  float *param_6,float *param_7);
 void MT_Scene_SampleCurve(ScenePathSample* path, float t, float* out);
 float FUN_003bbed0(u32 param_3,float param_1,float param_2);
 float MT_Scene_GetCurveSegmentLength(float param_1,float param_2,float *param_3,float *param_4,
@@ -206,8 +203,6 @@ void MT_Scene_StopShake(void);
 int FUN_003bcda0(const void* lhsSlot, const void* rhsSlot);
 void FUN_003bceb0(Resrc* head);
 // Icon textures loaded for the scene menu (indexed like gMtSceneIconEffectPaths).
-extern int FUN_00100d80();
-extern void FUN_001023a0();
 void* MT_Scene_FindIconEffectData(u32 iconIndex);
 
 /* Region call-cast macros */
@@ -616,7 +611,7 @@ u32 MT_Scene_SetResActive(Resrc* res, int enabled)
     return result;
 }
 
-// FUN_003B9550
+// FUN_003b9550
 
 
 u32 FUN_003b9550(u16 id,int enabled)
@@ -911,7 +906,7 @@ void FUN_003b9610(Resrc* res)
             RwRGBA color;
             mdlEffectGetPackedColor(effect->handle, &color);
             color.a = alpha;
-            mdlEffectSetPackedColor(effect->handle, (s32*)&color);
+            mdlEffectSetPackedColor(effect->handle, &color);
             break;
         }
         }
@@ -2249,7 +2244,7 @@ void FUN_003bceb0(Resrc* res)
     }
     qsort(sorted, count, sizeof(ResrcEffect*), FUN_003bcda0);
     for (i = 0; i < count; i++) {
-        FUN_0034fd70((Model*)sorted[i]->handle, 3);
+        func_0034fd70((Model*)sorted[i]->handle, 3);
     }
     RwFree(sorted);
 }
@@ -2271,7 +2266,7 @@ void* MT_SceneFunc_UpdateSceneMngDrawTask(KwlnTask* sceneMngDrawTask)
             case 0:
                 break;
             case 1:
-                FUN_0034fd70((Model*)effect->handle, 6);
+                func_0034fd70((Model*)effect->handle, 6);
                 break;
             default:
                 break;
@@ -2306,14 +2301,14 @@ KwlnTask* MT_SceneFunc_CreateTasks()
 // FUN_003BD130
 void func_003bd130(void)
 {
-  int* slot;
+  HCdvd** slot;
   s32 i;
 
   for (i = 0; i < 0x19; i++) {
     if (gMtSceneIconEffectPaths[i] != NULL) {
-      slot = (int *)DAT_0095b000;
-      slot[i] = FUN_00100d80(gMtSceneIconEffectPaths[i],0);
-      FUN_001023a0(slot[i]);
+      slot = DAT_0095b000;
+      slot[i] = H_Cdvd_Request(gMtSceneIconEffectPaths[i],0);
+      H_Cdvd_ReadSync(slot[i]);
     }
   }
   return;
@@ -2505,7 +2500,7 @@ ComuTableRef* func_003bd8a0(void)
 // FUN_003BD8B0
 
 
-u32 FUN_003bd8b0(u32 id, u32 variant, u32 subVariant)
+u32 FUN_003bd8b0(u32 id, u32 variant, s32 subVariant)
 {
   int index = 0;
   ComuLookupRow *entries = gComuTable.lookups;
@@ -2691,7 +2686,7 @@ ComuSasoiState* FUN_003bdd50(void)
 // FUN_003BDD60
 
 
-void func_003bdd60(u32 handle,u32 value)
+KwlnTask* func_003bdd60(u32 handle,u32 value)
 
 
 
@@ -2895,7 +2890,7 @@ u32 FUN_003be020(s32 unused, void* record, u32 socialLink)
 
 // FUN_003BE1A0
 
-u8 FUN_003be1a0(ComuSasoiCandidate* record)
+u32 FUN_003be1a0(ComuSasoiCandidate* record)
 {
   return record->promptCount == 3;
 }

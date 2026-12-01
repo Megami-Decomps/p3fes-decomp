@@ -32,4 +32,6 @@ u32 FUN_002fd500(void);
 
 u32 func_002fcaa0(BtlAction* action, struct BtlFormationState** outSlots);
 
+s32 FUN_002fd2e0(BtlAction* action, u16 kind);
+
 #endif

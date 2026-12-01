@@ -136,17 +136,17 @@ void func_0027b200(void)
 }
 
 // FUN_0027b2b0
-u32 edSrUpdateEdsrTask(void)
+void* edSrUpdateEdsrTask(KwlnTask* task)
 {
     func_0027b0b0();
     if (gEdSrWork == NULL) {
         K_Assert("ed_sr.c", 0x3d);
     }
-    return (gEdSrWork[0] & 1) != 0 ? 0 : (u32)-1;
+    return (gEdSrWork[0] & 1) != 0 ? KWLNTASK_CONTINUE : KWLNTASK_STOP;
 }
 
 // FUN_0027b310
-u32 edSrUpdateEdsrDrawTask(void)
+void* edSrUpdateEdsrDrawTask(KwlnTask* task)
 {
     void* saved;
 
@@ -162,25 +162,18 @@ u32 edSrUpdateEdsrDrawTask(void)
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, saved);
         RwCameraEndUpdate(kwlnGetMainCamera());
     }
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 
-// Work passed to the ed-sr destroy callback.
-typedef struct EdSrDestroyWork
-{
-    u8 reserved00[0x3c]; // 0x00
-    void* drawTask;      // 0x3c
-} EdSrDestroyWork;
-
 // FUN_0027b3f0
-void edSrDestroyEdsrTask(void* param)
+void edSrDestroyEdsrTask(KwlnTask* task)
 {
     if (gEdSrWork == NULL) {
         K_Assert("ed_sr.c", 0x3d);
     }
     func_00279bf0();
     func_0027ac80();
-    RwFree(((EdSrDestroyWork*)param)->drawTask);
+    RwFree(task->workData);
 }
 
 // FUN_0027b460
@@ -193,10 +186,10 @@ u32 func_0027b460(void)
     if (gEdSrTask == NULL) {
         root = RwMalloc(0x1258, rwMEMHINTDUR_GLOBAL);
         task = kwlnTaskCreateWithAutoPriority(NULL, 10, "edsr",
-                                              (KwlnTaskUpdateFunc)edSrUpdateEdsrTask,
-                                              (KwlnTaskDestroyFunc)edSrDestroyEdsrTask, root);
+                                              edSrUpdateEdsrTask,
+                                              edSrDestroyEdsrTask, root);
         resource = kwlnTaskInitEx("edsr draw", 0x1cd8, 1, 2,
-                                  (KwlnTaskUpdateFunc)edSrUpdateEdsrDrawTask, NULL, NULL);
+                                  edSrUpdateEdsrDrawTask, NULL, NULL);
         root[2] = (u32)resource;
         kwlnTaskAddChild(task, resource);
         root[0] = 0;

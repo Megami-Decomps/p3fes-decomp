@@ -109,6 +109,17 @@ typedef char DatPersonaNormalLearnTable_size_must_be_0x46[sizeof(DatPersonaNorma
 // 007ce428. One record per compendium persona id
 extern DatPersonaNormalLearnTable* gDatPersonaLearnTable;
 
+// 0x28 bytes (40 bytes): result buffer filled by func_00175ce0
+typedef struct DatPersonaInitBonus
+{
+    u8 bonusLevel;                          // 0x00
+    u8 unk_01[0x21];                        // 0x01
+    u8 bonusNaturalStats[PERSONA_STAT_MAX]; // 0x22
+    u8 unk_27;                              // 0x27
+} DatPersonaInitBonus;
+
+typedef char DatPersonaInitBonus_size_must_be_0x28[sizeof(DatPersonaInitBonus) == 0x28 ? 1 : -1];
+
 // 0x15 bytes. The name of one arcana
 typedef struct DatArcanaName
 {

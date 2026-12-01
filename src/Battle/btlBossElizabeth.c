@@ -2770,7 +2770,7 @@ BtlPacketUpdateFunc FUN_002fded0(s16 param)
         case 0x125:
         case 0x127:
         case 0x128:
-            caseResult = (BtlPacketUpdateFunc)func_002f6bc0;
+            caseResult = func_002f6bc0;
             break;
         default:
             caseResult = 0;

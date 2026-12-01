@@ -617,8 +617,9 @@ void func_002d80f0(void* arg)
 }
 
 // FUN_002d8110
-u32 FUN_002d8110(BtlAction **first)
+u32 FUN_002d8110(void* workData)
 {
+    BtlAction ** first = workData;
     BtlAction *action;
     BtlUnit *unit;
     u32 command;
@@ -703,7 +704,7 @@ void btlTargetCreateHitPacket(BtlAction* action)
     BtlTargetActionPacketWork* work;
 
     packet->initFunc = func_002d80f0;
-    packet->updateFunc = (BtlPacketUpdateFunc)FUN_002d8110;
+    packet->updateFunc = FUN_002d8110;
     packet->destroyFunc = func_002d8310;
     work = (BtlTargetActionPacketWork*)packet->workData;
     work->action = action;

@@ -20,6 +20,7 @@ void FUN_003890e0(EvtEventWork* work);
 void FUN_0038a7c0(RwV3d* atOut, RwV3d* rightOut);
 void FUN_0038d720(EvtEventWork *work);
 u32 FUN_0038a0b0(EvtEventWork* work);
+void* FUN_00386ae0(s32 size, s32 pool); // event allocation: RwCalloc plus per-pool accounting
 void FUN_00386b70(void* ptr, s32 pool, s32 size);
 s32 FUN_00388df0(s32 count, const s32* weights);
 void FUN_0038c830(EvtEventWork* work, s32 frame);

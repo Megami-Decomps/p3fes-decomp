@@ -44,7 +44,7 @@ extern u32 datCalcGetMaxSp();
 extern u32 FUN_00300c90();
 u32 FUN_00309080(DatUnit* unit, u8 which);
 u32 FUN_00309250(DatUnit* unit, u8 which);
-s32 FUN_003082f0(DatUnit* unit, u16 skillId);
+s32 func_003082f0(DatUnit* unit, u16 skillId);
 #include "Main/g_data.h"
 #include "Graphics/Effect/effMisc.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
@@ -155,13 +155,13 @@ f32 FUN_0030fdf0(u32 term, s32 parameter)
         break;
     case 11:
         K_ASSERT(gDatScriptCtx.source != NULL, 0xE6);
-        result = (f32)(u32)(FUN_00306e80(gDatScriptCtx.source, (s16)FUN_003082f0(gDatScriptCtx.source, gDatScriptCtx.skillId)) & 0xFFFF) /
+        result = (f32)(u32)(FUN_00306e80(gDatScriptCtx.source, (s16)func_003082f0(gDatScriptCtx.source, gDatScriptCtx.skillId)) & 0xFFFF) /
                  100.0f;
         break;
     case 12:
         K_ASSERT(gDatScriptCtx.source != NULL, 0xEC);
         K_ASSERT(gDatScriptCtx.target != NULL, 0xED);
-        result = (f32)(u32)(FUN_00306e80(gDatScriptCtx.target, (s16)FUN_003082f0(gDatScriptCtx.source, gDatScriptCtx.skillId)) & 0xFFFF) /
+        result = (f32)(u32)(FUN_00306e80(gDatScriptCtx.target, (s16)func_003082f0(gDatScriptCtx.source, gDatScriptCtx.skillId)) & 0xFFFF) /
                  100.0f;
         break;
     case 15:

@@ -3,11 +3,13 @@
 
 #include "Utils.h"
 
+typedef struct KwlnTask KwlnTask;
+
 /* Battle-result persona portrait work (sBrPersona). */
 typedef struct BrPersonaWork
 {
     u32 flags;     // 0x00: bit 0 = portrait loaded
-    u32 task;      // 0x04: portrait message-window task
+    KwlnTask* task; // 0x04: portrait message-window task
     u16 personaId; // 0x08: persona whose portrait is loaded
     u16 unk_0a;    // 0x0a
 } BrPersonaWork;   // 0x0c

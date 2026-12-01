@@ -16,6 +16,8 @@
 #include "g_flags.h"
 #include "Kosaka/k_assert.h"
 #include "Main/admini.h"
+#include "rwEngineCalls.h"
+#include "sceCalls.h"
 // The 2D resource list the movie borrows while it plays; the Sofdec P4 twin names it MovieResourceList.
 typedef struct HSfdResourceList
 {
@@ -36,7 +38,6 @@ extern void* func_00464540(const char* path);
 extern void* func_0048d960(const char* path);
 extern void* func_004b79d0(u32 size, const void* source);
 extern void* RwTexDictionaryStreamRead(const char* path);
-extern void* func_004b45b0(s32 mode, const void* source);
 extern void PS2RNA_Init(void);
 
 #define HSFD_ENTRY_COUNT 256
@@ -224,7 +225,6 @@ extern u32 FUN_00512868(void);
 extern u32 FUN_0051d5b0(u32 base, u32 stride, u32 count);
 extern u64 FUN_0051da48(u32 value);
 extern u64 FUN_0051da50(u64 size);
-extern void func_0051db00(u32 a0, u32 a1, u32 a2, ...);
 extern u32 FUN_0051d6f8(s32 size);
 extern s32 func_0050d3f0(void);
 extern s32 func_00502f60(void* threadParam);
@@ -234,7 +234,6 @@ extern void func_005030f0(s32 threadId);
 
 static s32 sSfdResumePending;
 static s32 sSfdResumeThreadId;
-extern void func_004aa550(void* param1);
 extern void func_004b6350(void);
 extern void FUN_004b7630(void* param1);
 
@@ -261,11 +260,9 @@ extern s32 func_004c2120(void* value);
 extern void func_004b7690(void* value);
 extern void func_001cd8e0(void);
 extern void func_003b5ab0(void);
-extern void FUN_004f1780(void* raster, s32 lock);
 extern void func_00191d70(void* raster, void* pixels, s32 columns, s32 rows);
 extern void* func_004fa8f0(s32 channel);
 extern void func_004faec0(void* channel, s32 mode, s32 timeout);
-extern void func_004cde90(void* renderTarget);
 extern s32 RwStreamRead(void* stream, void* dst, u32 bytes);
 extern void func_0010c7d0(HSfdQueueSlot* slot);
 

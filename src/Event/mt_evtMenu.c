@@ -14,6 +14,7 @@
 #include "Graphics/Model/mdlManager.h"
 #include "Kosaka/Field/k_fldFrame.h"
 #include "Kernel/Kwln/kwln.h"
+#include "Graphics/Model/mdlEffect.h"
 extern void FUN_00385b90();
 /* The effect-preview start (mt_misc.c: work, two page values) stays unprototyped here: retail rereads both page values for the call, which a
  * prototyped call does not (measured: 20 edit instructions in FUN_00373700 with the prototype). */
@@ -173,14 +174,14 @@ typedef struct EvtMenuClampWork {
   f32 minimum;
   f32 maximum;
 } EvtMenuClampWork;
-extern f32 DAT_007cce48;
-extern f32 DAT_007cce4c;
+extern RwRGBA DAT_007cce48;
+extern RwRGBA DAT_007cce4c;
 extern u8 DAT_007cce78[5];
 extern s32 gEvtBezierPointCursor;
 /* The event menu's resource picker (FUN_00386430): its list-box window, the value field of that window, the resource ids it lists
  * (up to 0x1e, from resource lists 3 and 1), how many there are and which one is selected. */
 static u32 sResPickWindow;
-static u32 sResPickValueField;
+static s32* sResPickValueField;
 static u32 sResPickSelected;
 static s32 sResPickCount;
 extern RwV3d gEvtPathOrigin;
@@ -215,11 +216,7 @@ u32 FUN_00523ac8(); // (buffer, format, ...)
 
 float evtCommandParamF32(int param_1);
 u32 FUN_00375f30(s32 column, s32 row, EvtEventWork* menu);
-void mdlEffectGetPackedColor(void* object, u32 *color);
-s32 FUN_00397520(EvtEventWork* menu, u8* buffer);
 u32 evtCutinGetSequenceIndex(EvtEventWork* menu);
-void FUN_00318ad0(void* handle, void* color);
-u8* FUN_00318b00(void* handle);
 static void FUN_0036f680(int* param_1,int* param_2,int param_3,int param_4,u32 param_5, int param_6,int param_7);
 /* Menu frame constructor: callers pass the update/draw callbacks as either pointers or raw addresses, so it stays unprototyped. */
 void FUN_0036f900();
@@ -233,11 +230,9 @@ void FUN_00100770(u32 task,f32 zOffset);
 void FUN_00100780(u32 task,RwRGBA color);
 void FUN_00386110(RwV3d** outPosition, RwV3d** outTarget);
 void FUN_00386210(RwV3d** outPosition, RwV3d** outTarget);
-void FUN_00386390(u16** outTable, s32** outFirst, u32** outSecond, u32* outValue);
 // Text of a float value slot (mdlEffect.c).
 extern u32 FUN_00530da0(f32 value);
 
-u32 FUN_00397870(EvtEventWork* menu, s32 index, u32 *param_3,u32 *param_4,u32 *param_5,u32 *param_6);
 
 #pragma push
 #pragma opt_loop_invariants on
@@ -1994,7 +1989,7 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
     u16* table;
     s32* count;
     u32* index;
-    u32 value;
+    s32* value;
     RwV3d at;
     RwV3d right;
     RwV3d angles;
@@ -2314,20 +2309,32 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
 #pragma pop
 
 
+/* The resource picker walks the list of the selected type: its word at 0x104 is the type-10 resource's model (ResrcModelFld) or the effect object of an
+ * effect resource (ResrcEffect). */
+typedef struct EvtMenuResource {
+    Resrc base;            // 0x00
+    s8 mode;               // 0x100
+    u8 unk_101[3];
+    union /* tagged: base.resTypeId */ {   // 0x104
+        Model* model;      // type 10
+        void* effect;      // type 11 and the other effect resources
+    } handle;
+} EvtMenuResource;
+
 // FUN_003747A0
 void FUN_003747a0(s32 column, s32 row, u32 index, EvtEventWork* menu)
 {
   ResrcManager* manager;
-  ResrcEffect* res;
+  EvtMenuResource* res;
   s32 selected;
   s32 count;
   u32 style;
   u32 type;
   void* handle;
-  f32 packColor;
-  f32 effectColor;
+  RwRGBA packColor;
+  RwRGBA effectColor;
   u8 text[72];
-  u8* packed;
+  RwRGBA* packed;
   f32 depth;
 
   selected = menu->unk_108 + menu->unk_110;
@@ -2348,7 +2355,7 @@ void FUN_003747a0(s32 column, s32 row, u32 index, EvtEventWork* menu)
       if (menu->unk_108 + menu->unk_110 == 0) {
         if (menu->unk_660 == 10) {
           if (menu->colorHandle != 0) {
-            FUN_00318ad0(menu->colorHandle,&menu->packedColor);
+            mdlSetColor(menu->colorHandle,&menu->packedColor);
             menu->colorHandle = 0;
           }
         }
@@ -2360,35 +2367,35 @@ void FUN_003747a0(s32 column, s32 row, u32 index, EvtEventWork* menu)
       count = 0;
       for (type = 0; (int)type < 0x16; type = type + 1) {
         if (menu->unk_660 == type) {
-          for (res = (ResrcEffect *)resrcMngGetListHead(manager,(u8)type); res != NULL;
-               res = (ResrcEffect *)res->base.next) {
+          for (res = (EvtMenuResource *)resrcMngGetListHead(manager,(u8)type); res != NULL;
+               res = (EvtMenuResource *)res->base.next) {
             count = count + 1;
             if ((count == menu->unk_108 + menu->unk_110) && (res != NULL)) {
               if (menu->unk_660 == 10) {
                 packColor = DAT_007cce48;
                 handle = menu->colorHandle;
-                if (handle != res->handle) {
+                if (handle != res->handle.model) {
                   if (handle != 0) {
-                    FUN_00318ad0(handle,&menu->packedColor);
+                    mdlSetColor(handle,&menu->packedColor);
                     menu->colorHandle = 0;
                   }
-                  packed = (u8 *)FUN_00318b00(res->handle);
-                  *(RwRGBA *)&menu->packedColor = *(RwRGBA *)packed;
-                  menu->colorHandle = res->handle;
-                  FUN_00318ad0(res->handle,&packColor);
+                  packed = mdlGetColor(res->handle.model);
+                  menu->packedColor = *packed;
+                  menu->colorHandle = res->handle.model;
+                  mdlSetColor(res->handle.model,&packColor);
                 }
               }
               else if (menu->unk_660 == 0xb) {
                 effectColor = DAT_007cce4c;
                 handle = menu->packedHandle;
-                if (handle != res->handle) {
+                if (handle != res->handle.effect) {
                   if (handle != 0) {
                     mdlEffectSetPackedColor(handle,&menu->packedColor);
                     menu->packedHandle = 0;
                   }
-                  mdlEffectGetPackedColor(res->handle,&menu->packedColor);
-                  menu->packedHandle = res->handle;
-                  mdlEffectSetPackedColor(res->handle,&effectColor);
+                  mdlEffectGetPackedColor(res->handle.effect,&menu->packedColor);
+                  menu->packedHandle = res->handle.effect;
+                  mdlEffectSetPackedColor(res->handle.effect,&effectColor);
                 }
               }
               else {
@@ -2439,7 +2446,7 @@ s32 FUN_00374af0(s32 column, s32 row, EvtEventWork* menu)
         result = 0;
     }
     if ((result == -1 || result == 1) && menu->unk_660 == 10 && menu->colorHandle != 0) {
-        FUN_00318ad0(menu->colorHandle, &menu->packedColor);
+        mdlSetColor(menu->colorHandle, &menu->packedColor);
         menu->colorHandle = 0;
     }
     return result;
@@ -4299,7 +4306,7 @@ void FUN_0037a790(s32 column, s32 row, s32 index, EvtEventWork* menu)
       "BATTLE BLUR",
   };
   const char* choices[2] = { "FALSE", "TRUE" };
-  u8 buffer[4];
+  s32 tableCount;
   u32 style;
   s32 y;
   f32 depth;
@@ -4346,7 +4353,7 @@ void FUN_0037a790(s32 column, s32 row, s32 index, EvtEventWork* menu)
                       choices[menu->sceneInfo.unk_44]);
     }
     else if (index == 0xb) {
-      found = FUN_00397520(menu,buffer);
+      found = FUN_00397520(menu,&tableCount);
       if (found == 0) {
         depth = FUN_0038a220(menu->menuArg);
         evtMenuDrawText((column + 10) * 0xc, y, depth, style, "(NO TABLE)");
@@ -5689,10 +5696,10 @@ void FUN_0037e460(s32 column, s32 row, u32 index, EvtEventWork* menu)
 {
   u32 style = 0;
   const char* choices[2] = { "DIRECT", "REF" };
-  u32 choiceValue;
-  u32 choiceValue1;
-  u32 choiceValue2;
-  u32 choiceValue3;
+  s32 choiceValue;
+  s32 choiceValue1;
+  s32 choiceValue2;
+  s32 choiceValue3;
   f32 depth;
 
   if (menu->selectedField == index) {
@@ -9090,7 +9097,7 @@ u32 FUN_00386310(EvtEventWork* menu)
 
 
 // FUN_00386390
-void FUN_00386390(u16** outTable, s32** outFirst, u32** outSecond, u32* outValue)
+void FUN_00386390(u16** outTable, s32** outFirst, u32** outSecond, s32** outValue)
 {
     *outTable = sResPickIds;
     *outFirst = &sResPickCount;
@@ -9132,7 +9139,7 @@ u32 FUN_00386430(EvtEventWork* menu, u16 selectedId, u32 value)
     FUN_001a3dc0(window, DAT_006a0730, 2);
     func_001a3bf0(window, 1);
     menu->value16c = 10;
-    sResPickValueField = FUN_001a41b0(window, 0);
+    sResPickValueField = func_001a41b0(window, 0);
     field = (u32*)FUN_001a41b0(window, 0);
     *field = value;
     sResPickCount = 0;

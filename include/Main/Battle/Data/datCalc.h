@@ -73,15 +73,15 @@ u32 datCalcClearBadStatus(DatUnit* unit, u32 badStatus);
 u32 datCalcChkBadStatus(DatUnit* unit, u32 badStatus);
 u32 datCalcHasSkill(DatUnit* unit, u16 skillId);
 u16 datCalcCountEquipmentWithEffectById(u16 pcId, u16 effect);
-/* datCalcCountEquipmentWithEffect (0x3009a0) is declared in datCalc.c and, as an int, in btlMain.c: its definition returns u16, but retail's callers outside
- * datCalc.c read $v0 unmasked, which a u16 prototype in scope would turn into an andi. */
+u16 datCalcCountEquipmentWithEffect(DatUnit* unit, u16 effect);
 u32 datCalcGetPassiveSkillFlags(DatUnit* unit);
 u32 datCalcGetHeldWeaponType(DatUnit* unit);
 s32 datCalcIsDead(const DatUnit* unit, s32 hpDelta);
 u32 datCalcIsLowHp(DatUnit* unit);
 u32 FUN_003088b0(u16 skillId);
 u32 FUN_00300e90(DatUnit* unit, u16 skillId);
-s16 FUN_003082f0(DatUnit* unit, u16 skillId);
+u32 func_00306d90(u16 flag, u16 skillId);
+s16 func_003082f0(DatUnit* unit, u16 skillId);
 u16* FUN_00308bb0(DatUnit* unit);
 const char* FUN_0030bb40(u16 skillId);
 /* Skill name table: one 19-byte name per skill ID. FUN_0030bb40 indexes it with an asserted ID below 0x270; the Camp skill
@@ -143,5 +143,7 @@ u32 func_00300700(DatUnit* unit, s16 skillId);
 void* FUN_0030c0c0(void);
 
 u32 FUN_0030c2a0(DatUnit* unit);
+
+const char* FUN_0030bbb0(u8 index);
 
 #endif

@@ -11,6 +11,8 @@
 #include "Event/mt_miscRandom.h"
 #include "Event/mt_misc.h"
 #include "Event/mt_evtMovie.h"
+#include "Event/mt_evtDraw.h"
+#include "Event/mt_evtMisc.h"
 #include "Kernel/Kwln/kwlnTask.h"
 #include "Graphics/primitive.h"
 #include "Kernel/Kwln/kwln.h"
@@ -18,8 +20,8 @@
 #include "h_maestro.h"
 #include "Script/scrTraceCode.h"
 #include "nmCmdList.h"
-#include "Event/mt_evtMisc.h"
 #include "Graphics/Effect/effMisc.h"
+#include "Scene/mt_sceneFunc.h"
 
 /* ---- canonical prototypes for functions the parts define (build/protos.py) ---- */
 u32 FUN_00397580(EvtEventWork* work, s32 subIndex, u16* outValue);
@@ -35,9 +37,8 @@ extern s32 MT_Scene_GetRes(u16);
 extern void FUN_003b7090(u16);
 
 // Real prototypes of the resource helpers the slot functions call.
-void FUN_003b9550(u16 resTypeId, int enable);
 /* Old-style width on purpose: retail passes the whole effect-parameter word; the u8 `mode` of the definition (mt_scene.c) adds an andi (mtMiscSetSlotRes nd 70). */
-u16 FUN_003b64c0(u32 resId, u32 effectSource, u32 param);
+u16 FUN_003b64c0(u32 resId, const void* effectSource, u32 param);
 
 // 12-byte entries of the koma manager's work (FUN_00396e30).
 typedef struct MtMiscKomaEntry
@@ -93,7 +94,6 @@ extern u32 FUN_00530da0(f32 value);
 #endif
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
-void MT_Scene_EvalCubicBezier(f32 param_1, void *param_2, void *param_3, void *param_4, void *param_5, void *param_6, void *param_7);
 void FUN_00395570(EvtEventWork* work);
 void FUN_00395810(EvtEventWork* work);
 void FUN_00395950(EvtEventWork* work);
@@ -114,8 +114,6 @@ void FUN_003970d0(void);
 
 
 
-extern void FUN_00386f70(f32 depth, RwV2d *position, RwV2d *size, RwRGBA *color);
-extern void FUN_00388a40(f32 depth, RwV2d *start, RwV2d *end, RwRGBA *color);
 extern void FUN_0038a260(f32 depth, int width, int height, int unused, void *data, ...);
 typedef struct {
   u32 state;
@@ -217,9 +215,9 @@ void FUN_00394070(s32 enable, f32 t, EvtMotionMatrix* from, EvtMotionMatrix* to,
 #pragma opt_loop_invariants reset
 
 // FUN_00394270
-int FUN_00394270(void)
+EvtSceneSource* FUN_00394270(void)
 {
-    int movie;
+    EvtSceneSource* movie;
     movie = FUN_00386ae0(0x130,1);
     if (movie == 0) {
         K_Assert("mt_evtPolygonMovie.c",0x421);
@@ -229,9 +227,6 @@ int FUN_00394270(void)
     return movie;
 }
 
-extern void func_0039ec70(s32 context, u8* message);
-extern void func_0039edd0(s32 context, u8* message);
-extern void func_003c94e0(u8* message);
 
 /* measured: without opt_lifetimes on the binder is 223 edit instructions, without opt_loop_invariants on 28 (the P4 twin 0x28fc40 carries the same settings). */
 #pragma push
@@ -239,20 +234,20 @@ extern void func_003c94e0(u8* message);
 #pragma opt_loop_invariants on
 /* Binds the section tables of the primary, secondary and overlay files of a polygon movie to its work block. */
 // FUN_003942F0
-EvtMovieWork* FUN_003942f0(s32 messageContext, EvtMovieWork* work, EvtMovieFile* primary, EvtMovieFile* secondary, EvtMovieFile* overlay)
+EvtSceneSource* FUN_003942f0(EvtMessageWindow* messageContext, EvtSceneSource* work, EvtMovieFile* primary, EvtMovieFile* secondary, EvtMovieFile* overlay)
 {
     s32 index;
     s32 slot;
     EvtMovieSection* section;
     EvtMovieSection* records;
-    EvtMovieRefTable* table;
+    EvtCutinSequenceTable* table;
 
     if (primary == NULL) {
         K_Assert("mt_evtPolygonMovie.c", 0x449);
         return NULL;
     }
     work->unk128 = 0;
-    work->slots = (s32*)FUN_00386ae0(0x1fc, 1);
+    work->slots = FUN_00386ae0(0x1fc, 1);
     if (work->slots == NULL) {
         K_Assert("mt_evtPolygonMovie.c", 0x45c);
     }
@@ -261,25 +256,25 @@ EvtMovieWork* FUN_003942f0(s32 messageContext, EvtMovieWork* work, EvtMovieFile*
     }
     work->primary = primary;
     work->primaryRecords = primary->records;
-    work->unk18 = NULL;
+    work->names = NULL;
     work->count1C = 0;
     work->unk20 = NULL;
     work->count24 = 0;
     work->unk28 = NULL;
     work->unk2C = NULL;
     work->unk30 = NULL;
-    work->unk34 = NULL;
-    work->count38 = 0;
+    work->entries = NULL;
+    work->entryCount = 0;
     work->unk3C = NULL;
-    work->unk40 = NULL;
-    work->count44 = 0;
+    work->files = NULL;
+    work->fileCount = 0;
     work->unk48 = NULL;
     work->count50 = 0;
     work->message = NULL;
-    work->unk54 = NULL;
-    work->count58 = 0;
+    work->nameRefs = NULL;
+    work->nameCount = 0;
     work->unk5C = NULL;
-    work->refTable = NULL;
+    work->cutinTable = NULL;
     for (index = 0; index < work->primary->recordCount; index++) {
         records = work->primaryRecords;
         section = &records[index];
@@ -298,40 +293,40 @@ EvtMovieWork* FUN_003942f0(s32 messageContext, EvtMovieWork* work, EvtMovieFile*
             work->unk30 = primary->image + section->offset;
             break;
         case 3:
-            work->unk34 = primary->image + section->offset;
-            work->count38 = work->primaryRecords[index].count;
+            work->entries = (MtEvtCustomEntry*)(primary->image + section->offset);
+            work->entryCount = work->primaryRecords[index].count;
             break;
         case 9:
             work->unk3C = primary->image + section->offset;
             break;
         case 1:
-            work->unk18 = primary->image + section->offset;
+            work->names = (char (*)[0x20])(primary->image + section->offset);
             work->count1C = work->primaryRecords[index].count;
             break;
         case 6:
-            work->message = primary->image + section->offset;
+            work->message = (BmdHeader*)(primary->image + section->offset);
             work->count50 = work->primaryRecords[index].count;
             break;
         case 7:
-            work->unk40 = primary->image + section->offset;
-            work->count44 = work->primaryRecords[index].count;
+            work->files = (EvtSceneFile*)(primary->image + section->offset);
+            work->fileCount = work->primaryRecords[index].count;
             break;
         case 8:
             work->unk48 = primary->image + section->offset;
             break;
         case 22:
-            work->unk54 = primary->image + section->offset;
-            work->count58 = work->primaryRecords[index].count;
+            work->nameRefs = (EvtSceneNameRef*)(primary->image + section->offset);
+            work->nameCount = work->primaryRecords[index].count;
             break;
         case 23:
             work->unk5C = primary->image + section->offset;
             break;
         case 27:
             if (section->count != 0) {
-                table = (EvtMovieRefTable*)(primary->image + section->offset);
-                work->refTable = table;
+                table = (EvtCutinSequenceTable*)(primary->image + section->offset);
+                work->cutinTable = table;
                 table->entries = table->body;
-                printf("!!!!!!!!!!! gaibu Ref Table found  =%x\n", work->refTable->tag);
+                printf("!!!!!!!!!!! gaibu Ref Table found  =%x\n", work->cutinTable->word);
             }
             break;
         default:
@@ -339,20 +334,20 @@ EvtMovieWork* FUN_003942f0(s32 messageContext, EvtMovieWork* work, EvtMovieFile*
             break;
         }
     }
-    work->secondary = secondary;
+    work->header = secondary;
     if (secondary != NULL) {
-        work->secondaryRecords = secondary->records;
+        work->headerRecords = secondary->records;
     } else {
-        work->secondaryRecords = NULL;
+        work->headerRecords = NULL;
     }
     work->unk8C = NULL;
     work->count90 = 0;
-    work->head = NULL;
-    work->unk98 = NULL;
-    work->countB0 = 0;
+    work->times = NULL;
+    work->packedRecords = NULL;
+    work->recordCount = 0;
     work->unkB4 = NULL;
     work->countB8 = 0;
-    work->unkBC = NULL;
+    work->pathBlocks = NULL;
     work->countC0 = 0;
     work->unkC4 = NULL;
     work->countC8 = 0;
@@ -368,108 +363,108 @@ EvtMovieWork* FUN_003942f0(s32 messageContext, EvtMovieWork* work, EvtMovieFile*
     work->countF0 = 0;
     work->unkF4 = NULL;
     work->countF8 = 0;
-    work->unk104 = NULL;
-    work->count108 = 0;
+    work->keys = NULL;
+    work->keyCount = 0;
     work->unkFC = NULL;
     work->count100 = 0;
     work->unk10C = NULL;
     work->count110 = 0;
-    work->unk64 = NULL;
+    work->blocks = NULL;
     work->count68 = 0;
     if (secondary == NULL) {
         return work;
     }
-    printf("pm2 TypeTableCount=%d\n", work->secondary->recordCount);
-    for (index = 0; index < work->secondary->recordCount; index++) {
-        records = work->secondaryRecords;
+    printf("pm2 TypeTableCount=%d\n", work->header->recordCount);
+    for (index = 0; index < work->header->recordCount; index++) {
+        records = work->headerRecords;
         section = &records[index];
         switch (section->code) {
         case 0:
-            work->head = (EvtMovieHead*)(secondary->image + section->offset);
+            work->times = (EvtSceneInfo*)(secondary->image + section->offset);
             break;
         case 4:
-            if (work->secondary->version == 4) {
-                work->unk98 = secondary->image + section->offset;
-                work->unk9C = NULL;
+            if (work->header->format == 4) {
+                work->packedRecords = (EvtScenePackedRecord*)(secondary->image + section->offset);
+                work->records = NULL;
             } else {
-                work->unk9C = secondary->image + section->offset;
-                work->unk98 = NULL;
+                work->records = (EvtSceneRecord*)(secondary->image + section->offset);
+                work->packedRecords = NULL;
             }
-            work->countB0 = work->secondaryRecords[index].count;
+            work->recordCount = work->headerRecords[index].count;
             break;
         case 1:
             work->unk8C = secondary->image + section->offset;
-            work->count90 = work->secondaryRecords[index].count;
+            work->count90 = work->headerRecords[index].count;
             break;
         case 5:
             work->unkB4 = secondary->image + section->offset;
-            work->countB8 = work->secondaryRecords[index].count;
+            work->countB8 = work->headerRecords[index].count;
             break;
         case 13:
-            work->unkBC = secondary->image + section->offset;
-            work->countC0 = work->secondaryRecords[index].count;
+            work->pathBlocks = (EvtBlock30*)(secondary->image + section->offset);
+            work->countC0 = work->headerRecords[index].count;
             break;
         case 14:
             work->unkC4 = secondary->image + section->offset;
-            work->countC8 = work->secondaryRecords[index].count;
+            work->countC8 = work->headerRecords[index].count;
             break;
         case 15:
             work->unkCC = secondary->image + section->offset;
-            work->countD0 = work->secondaryRecords[index].count;
+            work->countD0 = work->headerRecords[index].count;
             break;
         case 16:
             work->unkD4 = secondary->image + section->offset;
-            work->countD8 = work->secondaryRecords[index].count;
+            work->countD8 = work->headerRecords[index].count;
             break;
         case 17:
             work->unkDC = secondary->image + section->offset;
-            work->countE0 = work->secondaryRecords[index].count;
+            work->countE0 = work->headerRecords[index].count;
             break;
         case 18:
             work->unkE4 = secondary->image + section->offset;
-            work->countE8 = work->secondaryRecords[index].count;
+            work->countE8 = work->headerRecords[index].count;
             break;
         case 19:
             work->unkEC = secondary->image + section->offset;
-            work->countF0 = work->secondaryRecords[index].count;
+            work->countF0 = work->headerRecords[index].count;
             break;
         case 20:
             work->unkF4 = secondary->image + section->offset;
-            work->countF8 = work->secondaryRecords[index].count;
+            work->countF8 = work->headerRecords[index].count;
             break;
         case 24:
             work->unkFC = secondary->image + section->offset;
-            work->count100 = work->secondaryRecords[index].count;
+            work->count100 = work->headerRecords[index].count;
             break;
         case 21:
-            work->unk104 = secondary->image + section->offset;
-            work->count108 = work->secondaryRecords[index].count;
+            work->keys = (EvtSceneKey*)(secondary->image + section->offset);
+            work->keyCount = work->headerRecords[index].count;
             printf("object table set ok.\n");
             break;
         case 25:
             work->unk10C = secondary->image + section->offset;
-            work->count110 = work->secondaryRecords[index].count;
+            work->count110 = work->headerRecords[index].count;
             break;
         case 26:
-            work->unk64 = secondary->image + section->offset;
-            work->count68 = work->secondaryRecords[index].count;
+            work->blocks = (EvtBezierPath*)(secondary->image + section->offset);
+            work->count68 = work->headerRecords[index].count;
             break;
         default:
             K_Assert("mt_evtPolygonMovie.c", 0x54f);
             break;
         }
     }
-    work->head->flags |= 8;
-    if (work->head != NULL) {
+    work->times->options |= 8;
+    if (work->times != NULL) {
         if (work->message != NULL && work->count50 > 0) {
-            if ((work->head->flags & 2) != 0) {
+            if ((work->times->options & 2) != 0) {
                 func_0039edd0(messageContext, work->message);
-                if ((work->head->flags & 8) != 0) {
+                if ((work->times->options & 8) != 0) {
                     func_003c94e0(work->message);
                 }
             } else {
                 func_0039ec70(messageContext, work->message);
-                if ((work->head->flags & 8) != 0) {
+                if ((work->times->options & 8) != 0) {
                     func_003c94e0(work->message);
                 }
             }
@@ -481,8 +476,8 @@ EvtMovieWork* FUN_003942f0(s32 messageContext, EvtMovieWork* work, EvtMovieFile*
     } else {
         work->overlayRecords = NULL;
     }
-    work->unkA8 = NULL;
-    work->countAC = 0;
+    work->altRecords = NULL;
+    work->altRecordCount = 0;
     if (overlay == NULL) {
         return work;
     }
@@ -491,8 +486,8 @@ EvtMovieWork* FUN_003942f0(s32 messageContext, EvtMovieWork* work, EvtMovieFile*
         section = &records[index];
         switch (section->code) {
         case 4:
-            work->unkA8 = overlay->image + section->offset;
-            work->countAC = work->overlayRecords[index].count;
+            work->altRecords = (EvtSceneRecord*)(overlay->image + section->offset);
+            work->altRecordCount = work->overlayRecords[index].count;
             break;
         default:
             break;
@@ -505,11 +500,11 @@ EvtMovieWork* FUN_003942f0(s32 messageContext, EvtMovieWork* work, EvtMovieFile*
 // FUN_00394C30
 void FUN_00394c30(EvtSceneSource* source, EvtMessageWindow* window)
 {
-    void* block;
+    s32* block;
     int isOpen;
 
     if (source != NULL) {
-        block = source->block;
+        block = source->slots;
         if (block != 0) {
             FUN_00386b70(block, 1, 0x1fc);
         }
@@ -525,38 +520,38 @@ void FUN_00394c30(EvtSceneSource* source, EvtMessageWindow* window)
     return;
 }
 // FUN_00394CE0
-u32 FUN_00394ce0(u32 *outBlock)
+EvtMovieFile* FUN_00394ce0(EvtMovieFile** outBlock)
 {
-    u32 block;
+    EvtMovieFile* block;
     PolyMovieData defaults;
     defaults = DAT_006a0cd0;
     block = FUN_00386ae0(0x20,4);
     FUN_00521250(block,&defaults,0x20);
-    *outBlock = (int)block;
+    *outBlock = block;
     return block;
 }
 
 // FUN_00394D60
-u32 FUN_00394d60(u32 *outBlock)
+EvtMovieFile* FUN_00394d60(EvtMovieFile** outBlock)
 {
-    u32 block;
+    EvtMovieFile* block;
     PolyMovieBlock defaults;
     defaults = DAT_006a0cf0;
     block = FUN_00386ae0(0x54,5);
     FUN_00521250(block,&defaults,0x54);
-    *outBlock = (int)block;
+    *outBlock = block;
     return block;
 }
 
 // FUN_00394DF0
-u32 FUN_00394df0(u32 *outBlock)
+EvtMovieFile* FUN_00394df0(EvtMovieFile** outBlock)
 {
-    u32 block;
+    EvtMovieFile* block;
     PolyMovieData defaults;
     defaults = DAT_006a0d50;
     block = FUN_00386ae0(0x20,6);
     FUN_00521250(block,&defaults,0x20);
-    *outBlock = (int)block;
+    *outBlock = block;
     return block;
 }
 
@@ -588,7 +583,7 @@ void FUN_00394e70(int eventNo,int partNo,u8 *pm1Path,u8 *pm2Path,u8 *pm3Path)
 }
 
 // FUN_00395000
-void FUN_00395000(int eventNo,int partNo,u8 *pm1Path,u8 *pm2Path,u8 *pm3Path,u8 *pakPath)
+void FUN_00395000(int eventNo,int partNo,char *pm1Path,char *pm2Path,char *pm3Path,char *pakPath)
 {
     int groupNo;
     if (pm1Path == 0) {
@@ -1175,7 +1170,7 @@ void FUN_00396410(KwlnTask* parent)
 }
 
 // FUN_00396480
-void mtMiscAppendEntry(EvtEffectTable* table, u32 resourceData)
+void mtMiscAppendEntry(EvtEffectTable* table, void* resourceData)
 {
     s32 count;
     count = table->count;
@@ -1188,15 +1183,15 @@ void mtMiscAppendEntry(EvtEffectTable* table, u32 resourceData)
 }
 
 // FUN_003964C0
-u32 FUN_003964c0(void)
+EvtEffectTable* FUN_003964c0(void)
 {
-    u32 work;
+    EvtEffectTable* work;
     work = FUN_00386ae0(400,0xb);
     if (work == 0) {
         K_Assert("mt_evtEffect.c",0x70);
     }
     FUN_00521408(work,0,400);
-    *(u32 *)work = 0;
+    work->state = 0;
     return work;
 }
 
@@ -1289,7 +1284,7 @@ u32 FUN_003965f0(EvtEffectTable* table)
             if (H_Cdvd_IsFileLoaded(table->pendingRequest) == 1) {
                 char* path = table->entries[index].filename;
 
-                table->entries[index].lookupResult = (s32)H_Cdvd_CacheFindFile(path, &fileSize);
+                table->entries[index].lookupResult = H_Cdvd_CacheFindFile(path, &fileSize);
                 printf("reg effect [no %d]= %s  from file\n", index, path);
                 table->pendingRequest = NULL;
                 table->nextIndex++;
@@ -1308,7 +1303,7 @@ void mtMiscSetSlotRes(EvtEffectTable* table, int slotIndex, int entryIndex, u32 
 {
   u16 oldResourceId;
   u16 resourceId;
-  int lookupResult;
+  void* lookupResult;
 
   if (((slotIndex < 0x10) && (entryIndex < table->count)) &&
       (FUN_003b5cf0() != 0)) {
@@ -1320,12 +1315,12 @@ void mtMiscSetSlotRes(EvtEffectTable* table, int slotIndex, int entryIndex, u32 
       table->slots[slotIndex] = 0;
     }
     if (table->count <= entryIndex) {
-      lookupResult = 0;
+      lookupResult = NULL;
     }
     else {
       lookupResult = table->entries[entryIndex].lookupResult;
     }
-    if (lookupResult != 0) {
+    if (lookupResult != NULL) {
       resourceId = FUN_003b64c0((u16)(slotIndex + 0xc8), lookupResult, param);
       printf("create effect resource =%x\n", resourceId);
       FUN_003b9550(resourceId, 1);
@@ -1451,10 +1446,10 @@ void mtMiscDestroyKomaManagerTask(KwlnTask* task)
 // FUN_00396BF0
 void mtMiscCreateKomaManagerTask(KwlnTask* parent)
 {
-    u32 work;
+    MtMiscKomaTable* work;
     work = FUN_00386ae0(0x24,0xb);
     FUN_00521408(work,0,0x24);
-    kwlnTaskCreate(parent,"koma_Manager",0x10,mtMiscUpdateKomaManagerTask,mtMiscDestroyKomaManagerTask,(void*)work);
+    kwlnTaskCreate(parent,"koma_Manager",0x10,mtMiscUpdateKomaManagerTask,mtMiscDestroyKomaManagerTask,work);
     return;
 }
 // FUN_00396C70

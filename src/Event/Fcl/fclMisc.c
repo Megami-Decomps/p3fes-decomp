@@ -23,9 +23,6 @@ extern FclBankManager* gFclBankManager; // 0x7ce680
 
 
 
-s32 mdlStreamRead(s32);
-void mdlDestroy(u32);
-s32 FUN_00195540();
 extern void H_Dbprt_FmtLog(const char* fmt, ...);
 
 
@@ -144,7 +141,6 @@ extern KwlnTask* h_campPersonaCreateDispCtlDrawTask(KwlnTask* parent, u32 priori
 extern u8 sPsStatusStartFmt[];
 extern FclAssistManager* iGpffffb98c;
 
-void* kwlnTaskGetWorkData(KwlnTask* task);
 /* Region 0x390000-0x3CFFFF recovered prototypes */
 extern void FUN_004c31b0(f32, void *, void *, s32);
 
@@ -152,13 +148,11 @@ extern void FUN_004c31b0(f32, void *, void *, s32);
 
 
 
-void FUN_003cf080(void);
 extern void FUN_0016bc80(s32, u16, void *);
 extern void FUN_0016bdb0(s32, u16, void *);
 
 extern s32 FUN_003a2580(s32); /* lint: allow H011 -- fclMiscUpdateHandle's "< 0" test uses the full s32 return register. */
 extern s32 func_00119a60(s32);
-extern void FUN_00100ec0(s32);
 
 
 
@@ -1144,12 +1138,12 @@ u32 FUN_003ca660(KwlnTask* task)
 // FUN_003CA6B0
 
 
-void FUN_003ca6b0(void)
+void FUN_003ca6b0(KwlnTask* task)
 {
   FclMiscScreenWork* work;
   s32 resource;
 
-  work = (FclMiscScreenWork*)FUN_00195540();
+  work = kwlnTaskGetWorkData(task);
   resource = func_00119a60(6);
   func_001124b0((void*)resource);
   resource = func_00119a60(8);
@@ -1163,7 +1157,7 @@ void FUN_003ca6b0(void)
   if (work->spriteC != 0) {
     func_001124b0(work->spriteC);
   }
-  FUN_00100ec0((s32)work->archive);
+  H_Cdvd_Destroy(work->archive);
   RwFree(work);
 }
 
@@ -1570,11 +1564,11 @@ void FUN_003cd5a0(FclMiscScreenWork *work)
 // FUN_003CDA00
 
 
-u32 FUN_003cda00(void)
+u32 FUN_003cda00(KwlnTask* task)
 {
-  u32 context;
+  Model* context;
 
-  context = FUN_00195540();
+  context = kwlnTaskGetWorkData(task);
   if (mdlStreamRead(context) != 0) {
     mdlDestroy(context);
     return 0xffffffff;
@@ -1592,7 +1586,7 @@ KwlnTask* FUN_003cda60(KwlnTask* parent, s32 unused)
   FclMiscEffectWork* work;
   RwV3d rotation = {0.0f, 0.0f, 500.0f};
   RwV3d translation = {0.0f, 1.0f, 0.0f};
-  FclMiscRGBA color = {255, 255, 255, 255};
+  RwRGBA color = {255, 255, 255, 255};
 
   work = (FclMiscEffectWork*)RwMalloc(0x100, 0x40000);
   memset(work,0,0x100);
@@ -1604,7 +1598,7 @@ KwlnTask* FUN_003cda60(KwlnTask* parent, s32 unused)
   FUN_0016bc80(0,work->effectId,&work->ambientColor);
   FUN_0016bdb0(0,work->effectId,&work->directionalColor);
   return FUN_00194b20(parent,"psModel",0x147c,
-                FUN_003ce2a0,FUN_003cf080,work);
+                FUN_003ce2a0,fclCombine003cf080,work);
 }
 #pragma opt_propagation reset
 #pragma pop
@@ -1662,7 +1656,8 @@ u32 FUN_003cdcd0(KwlnTask* task, u32 arg1, u32 arg2, u32 arg3)
 {
     FclMiscEffectWork* work;
     u32 result;
-    extern u32 FUN_003182d0(u32, u32, u32, u32, u32);
+    /* Retail passes the words untouched: no narrowing to mdlAnimSet's u16/s16 parameters (a floor of the prototype work). */
+    extern u32 mdlAnimSet(Model*, u32, u32, u32, u32);
 
     work = kwlnTaskGetWorkData(task);
     if (work == NULL) {
@@ -1671,7 +1666,7 @@ u32 FUN_003cdcd0(KwlnTask* task, u32 arg1, u32 arg2, u32 arg3)
     if ((work->flags & 1) == 0) {
         result = 0;
     } else {
-        result = FUN_003182d0(work->handle, 0, arg1, arg2, arg3);
+        result = mdlAnimSet(work->handle, 0, arg1, arg2, arg3);
     }
     return result;
 }
@@ -1726,7 +1721,7 @@ void FUN_003cdee0(KwlnTask* task, u16 value)
     work->group = value;
 }
 // FUN_003CDF40
-void FUN_003cdf40(KwlnTask* task, FclMiscRGBA* value, s32 mode)
+void FUN_003cdf40(KwlnTask* task, RwRGBA* value, s32 mode)
 {
     FclMiscEffectWork* work;
 
@@ -1797,10 +1792,6 @@ void FUN_003ce180(KwlnTask* task, RwRGBAReal* value, s32 mode)
 
 
 
-extern u32 mdlCreateAndResolvePath(s32 type, s32 id, s32 mode);
-extern void mdl00319050(u32 mdl);
-extern void mdl00319070(u32 mdl);
-extern void func_00319230(u32 mdl, s32 mode);
 extern u32 FUN_0017c0e0(u32 id);
 // FUN_003CE2A0
 s32 FUN_003ce2a0(KwlnTask *task)
@@ -1855,10 +1846,10 @@ s32 FUN_003ce2a0(KwlnTask *task)
             colorFade = &work->colorFade;
             if (work->colorFade.elapsed < work->colorFade.duration) {
                 colorFade->elapsed = work->colorFade.elapsed + 1;
-                work->color.red = colorFade->start.red + (f32)(colorFade->elapsed * (colorFade->target.red - colorFade->start.red)) / (f32)colorFade->duration;
-                work->color.green = colorFade->start.green + (f32)(colorFade->elapsed * (colorFade->target.green - colorFade->start.green)) / (f32)colorFade->duration;
-                work->color.blue = colorFade->start.blue + (f32)(colorFade->elapsed * (colorFade->target.blue - colorFade->start.blue)) / (f32)colorFade->duration;
-                work->color.alpha = colorFade->start.alpha + (f32)(colorFade->elapsed * (colorFade->target.alpha - colorFade->start.alpha)) / (f32)colorFade->duration;
+                work->color.r = colorFade->start.r + (f32)(colorFade->elapsed * (colorFade->target.r - colorFade->start.r)) / (f32)colorFade->duration;
+                work->color.g = colorFade->start.g + (f32)(colorFade->elapsed * (colorFade->target.g - colorFade->start.g)) / (f32)colorFade->duration;
+                work->color.b = colorFade->start.b + (f32)(colorFade->elapsed * (colorFade->target.b - colorFade->start.b)) / (f32)colorFade->duration;
+                work->color.a = colorFade->start.a + (f32)(colorFade->elapsed * (colorFade->target.a - colorFade->start.a)) / (f32)colorFade->duration;
             }
             ambientFade = &work->ambientFade;
             if (work->ambientFade.elapsed < work->ambientFade.duration) {
@@ -1885,14 +1876,10 @@ s32 FUN_003ce2a0(KwlnTask *task)
 extern RwCamera* RwCameraSetViewOffset(RwCamera* camera, const RwV2d* offset);
 #include "Main/campDataBridge.h"
 #include "libc.h"
-extern void func_00317a20(u32 mdl);
-extern void mdl00318a70(u32 mdl, RwMatrix* matrix, RwOpCombineType combineOp);
-extern void mdlScale(u32 mdl, const RwV3d* scale, RwOpCombineType combineOp);
-extern void mdlSetColor(u32 mdl, const FclMiscRGBA* color);
 // FUN_003CEA50
 s32 FUN_003cea50(FclMiscEffectWork *work)
 {
-    FclMiscRGBA color;
+    RwRGBA color;
     RwV2d cameraOffset;
     RwV2d viewOffset;
     RwV3d axis;
@@ -1936,7 +1923,7 @@ s32 FUN_003cea50(FclMiscEffectWork *work)
         offset.z = (f32)(work->offset[2] + record.offset[2]);
         scale.x = scale.y = scale.z = work->scale + record.scale; /* retail stores z, y, x from one sum: the chain */
         memcpy(&color, &work->color, 4);
-        color.alpha = color.alpha * record.opacity / 255;
+        color.a = color.a * record.opacity / 255;
         modelMatrix = work->matrix40;
         RwMatrixRotate(&modelMatrix, &axis, record.angle, rwCOMBINEPRECONCAT);
         RwMatrixTranslate(&modelMatrix, &offset, rwCOMBINEPOSTCONCAT);
@@ -1967,11 +1954,11 @@ s32 FUN_003cea50(FclMiscEffectWork *work)
     return 0;
 }
 // FUN_003cf080
-void fclCombine003cf080(void)
+void fclCombine003cf080(KwlnTask* task)
 {
     FclBankTaskWork* work;
 
-    work = (FclBankTaskWork*)FUN_00195540();
+    work = kwlnTaskGetWorkData(task);
     if (work->child != 0) {
         if (mdlStreamRead(work->child) != 0) {
             mdlDestroy(work->child);
@@ -1983,10 +1970,10 @@ void fclCombine003cf080(void)
 }
 
 // FUN_003cf120
-s32 fclCombine003cf120(void)
+FclBankTable* fclCombine003cf120(void)
 {
     gFclBankManager = (FclBankManager*)FUN_003c44d0(0x40, 0, 0, 0);
-    return (s32)gFclBankManager->table;
+    return gFclBankManager->table;
 }
 
 /* measured: 003cf160 nd 26 -> 0 with peephole off */

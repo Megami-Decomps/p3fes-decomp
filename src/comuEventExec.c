@@ -5,6 +5,7 @@
 #include "Scene/mt_sceneFunc.h"
 #include "g_flags.h"
 #include "comuSasoi.h"
+#include "Event/Comu/comuFunction.h"
 #include "Main/datSocialLink.h"
 #include "Main/g_data.h"
 typedef int (*code)(...);
@@ -35,7 +36,6 @@ extern void FUN_00172890(void);
 extern void FUN_00172b20(void);
 extern s32 FUN_00172750(const ComuSasoiPrompt* prompt);
 extern u32 FUN_0038d6f0(s32 index);
-extern s32 FUN_003be1a0(ComuSasoiCandidate* record);
 extern void FUN_001727e0(void);
 extern void FUN_001725a0(s32 socialLink);
 extern void FUN_00171c40(s32 socialLink, s32 enabled);

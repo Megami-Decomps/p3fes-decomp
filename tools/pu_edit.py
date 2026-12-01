@@ -137,9 +137,36 @@ def add_include(rel, header, before_line):
     return pos + 1
 
 
+def add_include_to_header(rel, owner):
+    """include the owner header from another header: after its last #include, else after its guard's #define, else first"""
+    f = F(rel)
+    last = None
+    for i, l in enumerate(f.lines):
+        if i in f.dead:
+            continue
+        if re.match(r'\s*#\s*include\s+"', l):
+            last = i
+    if last is None:
+        for i, l in enumerate(f.lines):
+            if i not in f.dead and re.match(r'\s*#\s*define\s+\w+\s*$', l):
+                last = i
+                break
+    f.after[last if last is not None else -1].append(include_text(owner))
+    f.added_includes.add(owner)
+    f.dirty = True
+
+
 def stmt_span(f, line):
     i = line - 1
     return i, stmt_end(f.lines, i)
+
+
+# The `// FUN_xxxxxxxx` marker above a definition names the retail function and is read by verify.py: no edit may touch one.
+MARKER = re.compile(r'^\s*//\s*FUN_[0-9A-Fa-f]{8}\b')
+
+
+def marker_lines(lines):
+    return [l.strip() for l in lines if MARKER.match(l)]
 
 
 def rename_in_unit(rel, old_names, new):
@@ -148,7 +175,7 @@ def rename_in_unit(rel, old_names, new):
     for r in unit_files(rel):
         f = F(r)
         for k, l in enumerate(f.lines):
-            if k not in f.dead and pat.search(l):
+            if k not in f.dead and not MARKER.match(l) and pat.search(l):
                 f.lines[k] = pat.sub(new, l)
                 f.dirty = True
                 n += 1
@@ -250,15 +277,53 @@ def strip_local_decls(rel, name):
     return n
 
 
+def given_prototype(text):
+    """-> (prototype statement, function name) of a prototype typed on the command line; (None, None) when it has no parameter list"""
+    t = re.sub(r'\s+', ' ', text.strip())
+    t = re.sub(r'^extern\s+', '', t)
+    if not t.endswith(';'):
+        t += ';'
+    m = re.match(r'^[^()]*?\b(\w+)\s*\(', t)
+    if not m or '(' not in t or ')' not in t:
+        return None, None
+    return t, m.group(1)
+
+
+def proto_unit(c):
+    """a unit that sees the function (the first caller's), for resolving the types of a prototype with no definition"""
+    for r in c['rows']:
+        if r['file'].startswith('src/') and r['file'].endswith('.c'):
+            return r['file']
+    for r in c['rows']:
+        for u in r.get('units') or ():
+            return u
+    return None
+
+
 def process(name, c, args):
     notes = []
     defs = [r for r in c['rows'] if r['kind'] == 'def']
-    if not defs:
+    given = (args.get('proto_for') or {}).get(name)
+    if given:
+        # a function with no C definition (retail asm, a vendor library): the prototype typed by the user is the reference
+        proto, real = given_prototype(given)
+        if proto is None:
+            return ['--proto has no parameter list: manual']
+        if defs:
+            return ['--proto is for functions with no C definition (%s defines it): drop --proto: manual' % defs[0]['file']]
+        unit = proto_unit(c)
+        if unit is None:
+            return ['no unit sees the function: manual']
+        if not args.get('header'):
+            return ['--proto needs --header (the owner header): manual']
+        d = {'name': real, 'file': unit, 'line': 0, 'knr': False, 'kind': 'proto'}
+    elif not defs:
         return ['no definition: skipped (retail evidence needed)']
-    d = defs[0]
-    real = d['name']
-    if d['knr']:
-        return ['K&R definition: manual']
+    else:
+        d = defs[0]
+        real = d['name']
+        if d['knr']:
+            return ['K&R definition: manual']
     if args.get('ret'):
         msg = retype_def_return(d, args['ret'])
         if msg:
@@ -269,12 +334,15 @@ def process(name, c, args):
         if msg:
             return [msg]
         notes.append('definition parameter types -> %s' % args['ptypes'])
-    proto = def_prototype(d)
+    if not given:
+        proto = def_prototype(d)
     if re.match(r'^(static|inline)\b', proto):
         return ['static definition: manual']
     header, need = owner_header(c, args.get('header'))
     if header is None:
         return ['no owner header found: pass --header']
+    if given and any(r['file'] == header for r in c['rows']):
+        need = False            # the owner header already declares it: that statement is retyped below, not declared twice
     aliases = S.aliases(name, c) - {real}
     notes.append('owner header %s (%s); real name %s' % (header, 'add prototype' if need else 'existing', real))
     if need:
@@ -289,7 +357,7 @@ def process(name, c, args):
         import pu_types as T
         got = T.proto_type_ids(proto)
         if got is None:
-            return notes + ['function-pointer parameter: manual']
+            return notes + ['prototype without a readable parameter list, or a function-pointer parameter: manual']
         ids, tags = got
         try:
             vis, vtags = T.visible_names(header, d['file'])
@@ -340,10 +408,25 @@ def process(name, c, args):
     for r in c['rows']:
         if r['kind'] == 'def':
             continue
-        variant = bool(args.get('ret') or args.get('ptypes'))
+        if r.get('view'):
+            continue            # a caller's evidenced retail view (config/retail_view_allowlist.txt) stays as it is
+        variant = bool(args.get('ret') or args.get('ptypes') or given)
         if r['file'] == header and not need and not variant:
             continue
         if r['file'].startswith('include/'):
+            if given and r['file'] != header:
+                # another header's own copy of the declaration: the owner header has the prototype now, so that header includes it
+                f = F(r['file'])
+                i, j = stmt_span(f, r['line'])
+                if j is None:
+                    notes.append('header site %s:%d: statement end not found' % (r['file'], r['line']))
+                    continue
+                f.kill(i, j)
+                f.dirty = True
+                if not has_include(r['file'], header):
+                    add_include_to_header(r['file'], header)
+                notes.append('dropped the declaration in %s:%d (it includes %s)' % (r['file'], r['line'], header))
+                continue
             if variant or not PC.compatible(c['ref'], r['sig']):
                 f = F(r['file'])
                 i, j = stmt_span(f, r['line'])

@@ -187,6 +187,8 @@ u32 clndIsDateInRangeFromDate(u32 monthToTest, u32 dayToTest, u32 startMonth, u3
 int clndIsDateInRangeFromStart(u32 month, u32 day, u32 range);
 void clndReqSkip();
 KwlnTask* clndCreateTask(void);
+KwlnTask* func_0017fad0(void);
+KwlnTask* func_00182750(KwlnTask* parent);
 u8 clndGetCurrentMoonPhase(void);
 u8 clndGetMoonPhase(u32 daysSinceApr5);
 

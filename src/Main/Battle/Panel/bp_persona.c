@@ -9,6 +9,7 @@
 #include "Main/Battle/Data/datPersona.h"
 #include "Main/Battle/Panel/bp_persona.h"
 #include "libm.h"
+#include "Event/Fcl/fclMiscTypes.h"
 typedef int (*code)(...);
 typedef struct OpTitleSlot
 {
@@ -40,21 +41,13 @@ typedef struct OpTitleWork
 typedef struct BpPersonaWork
 {
     u32 flags;      /* 0x00. 1 window created, 2 window loading */
-    u32 window;     /* 0x04. message window task */
+    KwlnTask* window; /* 0x04. message window task */
     u16 persona;    /* 0x08 */
     u16 pad_0a;
 } BpPersonaWork;
 
 static BpPersonaWork* sBpPersona; // DAT_007ce398
-long fclMisc003c9ab0();
-u32 FUN_001749a0(u32 param_1);
-u32 FUN_003c9850(u32 param_1, u32 param_2, u32 param_3, u32 param_4);
-void fclMisc003c9b00(u32 param_1, u32 param_2, u32 param_3);
-void fclMesWindowSetUserData(u32 param_1, s64 param_2);
-void FUN_003c9d00(u32 param_1, u32 param_2);
-void FUN_003c9e00(u32 param_1, u32 param_2);
-u32 FUN_001749a0();
-void fclMisc003c9b00();
+DatPersonaWork* FUN_001749a0(u32 personaId);
 
 
 
@@ -88,7 +81,7 @@ void bpPersonaShutdown(void)
 void bpPersonaLoad(u32 persona)
 {
     BpPersonaWork* work;
-    u32 message;
+    DatPersonaWork* message;
 
     K_ASSERT(sBpPersona != NULL, 0x24);
     work = sBpPersona;
@@ -96,7 +89,7 @@ void bpPersonaLoad(u32 persona)
     message = FUN_001749a0(persona);
     work->window = FUN_003c9850(0, 0, 5, 0);
     fclMisc003c9b00(work->window, message, 0);
-    fclMesWindowSetUserData(work->window, (s64)-1);
+    fclMesWindowSetUserData(work->window, -1);
     FUN_003c9d00(work->window, 8);
     if ((u16)FUN_001756f0() > 1)
     {
@@ -123,7 +116,7 @@ void bpPersonaLoad(u32 persona)
 void bpPersonaSetPersona(u32 persona)
 {
     BpPersonaWork* work;
-    u32 message;
+    DatPersonaWork* message;
 
     K_ASSERT(sBpPersona != NULL, 0x24);
     work = sBpPersona;
@@ -141,7 +134,7 @@ void bpPersonaDestroy(void)
 
     K_ASSERT(sBpPersona != NULL, 0x24);
     work = sBpPersona;
-    kwlnTaskDestroyWithHierarchy((KwlnTask*)work->window);
+    kwlnTaskDestroyWithHierarchy(work->window);
     work->flags &= 0xfffffffe;
 }
 

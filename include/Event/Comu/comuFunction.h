@@ -10,7 +10,7 @@ SiteibiEventTable* Comu_GetSiteibiEvtTable();
 // 1 when the link still owes this event its next rank (mt_sceneFunc.c).
 u32 FUN_003be1c0();  // (socialLink, level): the link id is passed with the full width of the u64 source value
 // Whether the command's social link is left unranked (mt_sceneFunc.c).
-u8 FUN_003be1a0(ComuSasoiCandidate* record);
+u32 FUN_003be1a0(ComuSasoiCandidate* record);
 // Stores the rank the command reached into the entry (mt_sceneFunc.c).
 u32 FUN_003be8e0(s32 socialLink, void* entry);
 

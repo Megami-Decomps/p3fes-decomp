@@ -75,7 +75,6 @@ typedef struct ItfMesChoiceWork
 
 static ItfMesHandleSystem sItfMesHandleSystem;
 
-extern void* fmGslContPoolAlloc(void* param);
 extern u32 gp0xffffb930;
 
 
@@ -99,7 +98,7 @@ extern void FUN_003b1a80(s32 pending);
 FrFontLineLayout* thunk_FUN_003a628c(FrFontLineLayout* line);
 s32 FUN_003a62e0(FrFontLineLayout* first, FrFontLineLayout* last);
 void FUN_003a5980(ItfMes* object);
-u32 FUN_003a6030(ItfMes* object);
+u8* FUN_003a6030(ItfMes* object);
 void FUN_003a62b0(FrFontLineLayout* line, ItfMesRow* row);
 static int FUN_003a6380();
 void FUN_003a6e30(ItfMes* object);
@@ -123,12 +122,12 @@ extern const char* PTR_s_Sayonara_006a24d0[][4];
 extern u32 FUN_0017c860(s32 index);
 extern u32 gp0xffffa7d0;
 extern u32 gp0xffffa7d4;
-extern u32 gp0xffffa7d8;
-extern u32 gp0xffffa7dc;
-extern u32 gp0xffffa7e0;
+extern u8 gp0xffffa7d8[4];
+extern u8 gp0xffffa7dc[4];
+extern u8 gp0xffffa7e0[4];
 extern u32 gp0xffffa7e8;
 extern u32 gp0xffffa7f0;
-extern u32 gp0xffffb934;
+extern u8 gp0xffffb934[4];
 extern u32 gp0xffffb938;
 extern u32 gp0xffffb93c;
 extern void FUN_003bb060(u16,u16);
@@ -473,7 +472,7 @@ s32 itfMesMngInitialize(BmdHeader* bmdHeader)
 
     K_ASSERT(itfMesMngCheckBmdMagic(bmdHeader) == 1, 0x69d);
 
-    entry = (ItfMesEntry*)fmGslContPoolAlloc(gItfMesManager.pool);
+    entry = fmGslContPoolAlloc(&gItfMesManager.pool);
     K_ASSERT(entry != NULL, 0x6a1);
 
     result = entry->handle;
@@ -540,7 +539,7 @@ u32 FUN_003a30c0(s32 handleIndex, s32 recordIndex, u16 textIndex)
     ItfMesRecordEntry* entry;
     ItfMesTextRecord* record;
     u16 labelIndex;
-    u32 text;
+    u8* text;
     s32 width;
     u32 phase;
 
@@ -726,7 +725,7 @@ void FUN_003a37c0(s32 handle, u32 choiceIndex)
     ItfMesSelection* selection;
     ItfMesChoiceRecord* record;
     s32 count;
-    u32* text;
+    u8** text;
     u32 skip;
     u32 hidden;
     s32 i;
@@ -953,7 +952,7 @@ s16 itfMesMng003a3f20(s32 mesHandleIdx)
     return object->selection.cursor;
 }
 // FUN_003A3F90
-u32 FUN_003a3f90(s32 index, s32 slot)
+u8* FUN_003a3f90(s32 index, s32 slot)
 {
     ItfMes* object;
 
@@ -1171,7 +1170,7 @@ u32 FUN_003a4b90(s32 index, s32 recordIndex, s32 textIndex)
 {
     u32 width;
     FrFontLineLayout* list;
-    u32 text;
+    u8* text;
     ItfMesTextRecord* record;
     ItfMesRecordEntry* entry;
     ItfMes* object;
@@ -1205,8 +1204,8 @@ void FUN_003a4ce0(void)
     gItfMesManager.windowCount = 0;
     gItfMesManager.flushCount = 0;
     gItfMesManager.flags = 0;
-    fmGslContPoolInit(gItfMesManager.pool, gItfMesManager.entries, 0x40, 0x34);
-    for (entry = (ItfMesEntry*)gItfMesManager.pool[2]; entry != NULL; entry = entry->next) {
+    fmGslContPoolInit(&gItfMesManager.pool, gItfMesManager.entries, 0x40, 0x34);
+    for (entry = gItfMesManager.pool.unusedHead; entry != NULL; entry = entry->next) {
         entry->object = NULL;
     }
     FUN_0035ad80("CalcMsgMng", 0x106f, 0, 0, FUN_003a8440, FUN_003a8530, 0);
@@ -1240,7 +1239,7 @@ void FUN_003a4dd0(s32 handleIndex)
             FUN_003a4ef0(mes);
         }
     }
-    fmGslContPoolUnlink(entry, gItfMesManager.pool);
+    fmGslContPoolUnlink(entry, &gItfMesManager.pool);
     gItfMesManager.windowCount--;
 }
 // FUN_003A4EF0
@@ -1280,7 +1279,7 @@ void FUN_003a4ef0(ItfMes* object)
         object->flags &= 0xfffbffff;
         FUN_003a6b90(&object->slots);
         object->flags = 0;
-        FUN_00191a10((u32)object);
+        H_Free(object);
     }
 }
 // FUN_003A5030
@@ -1386,7 +1385,7 @@ FrFontLineLayout* FUN_003a53b0(s32 x, s32 y, f32 scale, u32 color, s32 style, s3
     ItfMesRecordEntry* base;
     ItfMesRecordEntry* entry;
     ItfMesTextRecord* record;
-    u32 text;
+    u8* text;
     FrFontLineLayout* list;
 
     object = gItfMesManager.entries[handle].object;
@@ -1465,9 +1464,9 @@ FrFontLineLayout* FUN_003a56f0(s32 x, s32 y, f32 scale, u32 color, s32 style, s3
 /* Retail calls this out of line at 003a4c64 and 003a5488, before the definition;
    the identical bounds check is expanded in the following FUN_003a5980. */
 // FUN_003A5940
-inline u32 itfMesRecordTextAt(ItfMesTextRecord* record, s32 index)
+inline u8* itfMesRecordTextAt(ItfMesTextRecord* record, s32 index)
 {
-    u32 text;
+    u8* text;
     s32 count;
 
     count = record->count;
@@ -1483,7 +1482,7 @@ void FUN_003a5980(ItfMes* object)
 {
     ItfMesRow* row;
     s16 index;
-    u32 text;
+    u8* text;
     FrFontLineLayout* list;
     u32 fontFlags;
     FrFontLineLayout* tail;
@@ -1560,24 +1559,24 @@ void FUN_003a5ca0(ItfMes* object, s32 slot, const void* text, s32 length)
     K_ASSERT(slot >= 0 && slot < ITF_MES_SLOT_COUNT, 0x10a8);
     slots = &object->slots;
     if (slots->objects[slot] != 0) {
-        FUN_00191a10(slots->allocations[slot]);
+        H_Free(slots->allocations[slot]);
         slots->objects[slot] = 0;
     }
     if (length < 1) {
         size = (strlen((const char*)text) + 4U) & 0xfffffffc;
         if (datGetFlag(0x1424) != 0) {
-            slots->allocations[slot] = (u32)RwMalloc(size, rwMEMHINTDUR_GLOBAL);
+            slots->allocations[slot] = RwMalloc(size, rwMEMHINTDUR_GLOBAL);
         } else {
-            slots->allocations[slot] = (u32)H_Malloc(size);
+            slots->allocations[slot] = H_Malloc(size);
         }
         slots->objects[slot] = slots->allocations[slot];
         memcpy((void*)slots->objects[slot], text, size);
     } else {
         size = (length + 5U) & 0xfffffffc;
         if (datGetFlag(0x1424) != 0) {
-            slots->allocations[slot] = (u32)RwMalloc(size, rwMEMHINTDUR_GLOBAL);
+            slots->allocations[slot] = RwMalloc(size, rwMEMHINTDUR_GLOBAL);
         } else {
-            slots->allocations[slot] = (u32)H_Malloc(size);
+            slots->allocations[slot] = H_Malloc(size);
         }
         slots->objects[slot] = slots->allocations[slot];
         memset((void*)slots->objects[slot], 0, size);
@@ -1597,13 +1596,13 @@ void FUN_003a5ea0(ItfMes* object, s32 slot, u32 value)
     K_ASSERT(slot >= 0 && slot < ITF_MES_SLOT_COUNT, 0x10eb);
     slots = &object->slots;
     if (slots->objects[slot] != 0) {
-        FUN_00191a10(slots->allocations[slot]);
+        H_Free(slots->allocations[slot]);
         slots->objects[slot] = 0;
     }
     if (datGetFlag(0x1424) != 0) {
-        slots->allocations[slot] = (u32)RwMalloc(4, rwMEMHINTDUR_GLOBAL);
+        slots->allocations[slot] = RwMalloc(4, rwMEMHINTDUR_GLOBAL);
     } else {
-        slots->allocations[slot] = (u32)H_Malloc(4);
+        slots->allocations[slot] = H_Malloc(4);
     }
     slots->objects[slot] = slots->allocations[slot];
     *(u32*)slots->objects[slot] = value;
@@ -1618,7 +1617,7 @@ void itfMesApplySlotTable(ItfMesAllocationSlots* slots)
     }
 }
 // FUN_003A6030
-u32 FUN_003a6030(ItfMes* object)
+u8* FUN_003a6030(ItfMes* object)
 {
     u16 labelIndex;
     BmdHeader* bmd;
@@ -1629,7 +1628,7 @@ u32 FUN_003a6030(ItfMes* object)
     bmd = object->bmd;
     offset = bmd->entryCount * 8;
     tail = (ItfMesRecordTail*)(offset + (s32)bmd + BMD_ENTRIES_OFFSET);
-    return ((u32*)tail->names)[labelIndex];
+    return ((u8**)tail->names)[labelIndex];
 }
 // FUN_003A6060
 void FUN_003a6060(ItfMes* object, const void* text)
@@ -1641,7 +1640,7 @@ void FUN_003a6060(ItfMes* object, const void* text)
     if (label->list != 0) {
         FUN_003b0170(label->list);
     }
-    label->list = frFontBuildTextSimple(label->x, label->y, 0, 1, 0, 0xff, (u32)text, 0);
+    label->list = frFontBuildTextSimple(label->x, label->y, 0, 1, 0, 0xff, (u8*)text, 0);
     label->index = 0xffff;
 }
 // FUN_003A6100
@@ -1660,7 +1659,7 @@ s32 itfMesCountClearBits(s32 count, u32 mask)
     return clear;
 }
 // FUN_003A6140
-FrFontLineLayout* FUN_003a6140(u32* texts, s32 count, u32 skipMask, s32 x, s32 y, u32 color, s32 step, u32 style)
+FrFontLineLayout* FUN_003a6140(u8** texts, s32 count, u32 skipMask, s32 x, s32 y, u32 color, s32 step, u32 style)
 {
     s32 i;
     FrFontLineLayout* list;
@@ -2035,13 +2034,13 @@ void FUN_003a6b00(ItfMes* object)
 // FUN_003A6B90
 void FUN_003a6b90(ItfMesAllocationSlots* slots)
 {
-    u32* shown;
+    void** shown;
     s32 i;
 
     for (i = 0; i < ITF_MES_SLOT_COUNT; i++) {
         shown = &slots->objects[i];
         if (*shown != 0) {
-            FUN_00191a10(slots->allocations[i]);
+            H_Free(slots->allocations[i]);
             *shown = 0;
         }
     }
@@ -2142,7 +2141,7 @@ void FUN_003a6e30(ItfMes* object)
   int done;
   int alpha;
   u32 phase;
-  u32 text;
+  u8* text;
   ItfMesBox* box;
   ItfMesTextRecord* record;
   ItfMesFrameTask* primary;
@@ -2247,7 +2246,7 @@ void FUN_003a7120(ItfMes* object)
     ItfMesPlacement saved;
     FrFontLineLayout* line;
     s32 i;
-    u32* slot;
+    void** slot;
     FrFontLineLayout* list;
 
     row = &object->row;
@@ -2287,7 +2286,7 @@ void FUN_003a7120(ItfMes* object)
             }
             for (i = 0; i < ITF_MES_SLOT_COUNT; i++) {
                 slot = &object->slots.objects[i];
-                FUN_003b2a10(i, (const void*)*slot);
+                FUN_003b2a10(i, *slot);
             }
             if (object->font != 0) {
                 frFontLoadSystemSlot(object->font);
@@ -2330,7 +2329,7 @@ void FUN_003a7490(ItfMes* object)
     FrFontLineLayout* line;
     ItfMesRecordEntry* entry;
     ItfMesChoiceRecord* record;
-    u32* text;
+    u8** text;
     s32 top;
     s32 bottom;
     s32 i;
@@ -2784,7 +2783,7 @@ u32 FUN_003a8440(void)
   ItfMesEntry* current;
   ItfMes* object;
 
-  current = (ItfMesEntry*)gItfMesManager.pool[0];
+  current = gItfMesManager.pool.usedHead;
   while (current != NULL) {
     object = current->object;
     FUN_003a6e30(object);
@@ -2804,7 +2803,7 @@ u32 itfMesFlushPending(void)
     ItfMesEntry* current;
     u32 count;
 
-    current = (ItfMesEntry*)gItfMesManager.pool[0];
+    current = gItfMesManager.pool.usedHead;
     while (current != NULL) {
         FUN_003a7e90(current->object);
         current = current->next;
@@ -2820,7 +2819,7 @@ void FUN_003a8530(void)
     ItfMesEntry* current;
     ItfMesEntry* next;
 
-    current = (ItfMesEntry*)gItfMesManager.pool[0];
+    current = gItfMesManager.pool.usedHead;
     while (current != NULL) {
         next = current->next;
         FUN_003a4dd0(current->handle);
@@ -3026,9 +3025,9 @@ void FUN_003a8d60(ItfMesFrameTask* frame)
     printf("itfPnlRelease()\n");
     if (frame != NULL) {
         if (frame->body != NULL) {
-            FUN_00191a10((u32)frame->bodyBlock);
+            H_Free(frame->bodyBlock);
         }
-        FUN_00191a10((u32)frame->self);
+        H_Free(frame->self);
     }
 }
 
@@ -3734,7 +3733,7 @@ void FUN_003aa130(ItfMesFrameTask* frame, s32 mode)
         inset[i][3].x = body->corner[3].x + i * 0x10;
         inset[i][3].y = body->corner[3].y - i * 8;
     }
-    FUN_003b4b40(body, color, &gp0xffffa7d8, &gp0xffffa7dc, frame->color, mode);
+    FUN_003b4b40(body, color, gp0xffffa7d8, gp0xffffa7dc, frame->color, mode);
     for (k = 0; k < 3; k++) {
         FUN_003b4ec0(inset, color, insetIndex[k], insetUv[k], 5, frame->color, mode);
     }
@@ -3750,7 +3749,7 @@ void FUN_003aa280(ItfMesFrameTask* frame, s32 mode)
     body = frame->body;
     color = &body->color;
     color->a = frame->inner[3];
-    FUN_003b4b40(body, color, &gp0xffffa7e0, &gp0xffffb934, frame->color, mode);
+    FUN_003b4b40(body, color, gp0xffffa7e0, gp0xffffb934, frame->color, mode);
 }
 
 // FUN_003AA2D0

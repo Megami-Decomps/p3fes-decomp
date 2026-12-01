@@ -7,6 +7,7 @@
 #include "Event/Fcl/fclCombineList.h"
 #include "Event/Fcl/fclShopPacks.h"
 #include "h_cdvd.h"
+#include "mc.h"
 #include "datCalendar.h"
 #include "h_dbprt.h"
 #include "Kernel/h_memcard.h"
@@ -212,7 +213,6 @@ void FUN_0041c180(McWindowWork* work, s32 kind, s32 side);
 void FUN_0041cc70(McWindowWork* work, s32 operation);
 s32 FUN_0041d120(McWindowWork* work);
 s32 FUN_0041cea0(McWindowWork* work);
-s32 func_00421700(KwlnTask* task);
 void FUN_0041ff50(FclResultStream* stream, FclAnimationNode* node, McWindowWork* work);
 void FUN_0041eca0(s32 x, s32 y, s32 alpha, McWindowWork* work, FclAnimationNode* node);
 void FUN_0041c140(u32 arg0, u32 arg1, u8 arg2, s32 index);
@@ -227,17 +227,14 @@ void FUN_0041fd90(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node);
 void* FUN_0041e830(KwlnTask* task);
 void* FUN_0041eb50(KwlnTask* task);
 void FUN_0041eaf0(KwlnTask* task);
-KwlnTask* func_004214e0(KwlnTask* parent, s32 mode);
 void FUN_00420520(McNodeWork* node, s32 kind, s32 mode);
 void FUN_00420da0(FclResultStream* stream, FclAnimationNode* node, McListWork* work);
 void FUN_00420a20(s32 x, s32 y, s32 alpha, McNodeWork* node);
 s32 FUN_00420fe0(McListWork* work, McNodeWork* node);
 s32 FUN_00420f60(NmContext* context, NmNode* node);
 void mcDestroyWndProcTask(KwlnTask* task);
-s32 mcUpdateWndProcTask(KwlnTask* task);
-s32 mcUpdateWndProcDrawTask(KwlnTask* task);
-void func_00421650(KwlnTask* task);
-void func_004215b0(KwlnTask* task, s32 slot);
+void* mcUpdateWndProcTask(KwlnTask* task);
+void* mcUpdateWndProcDrawTask(KwlnTask* task);
 
 // FUN_0041CC70
 void FUN_0041cc70(McWindowWork* work, s32 operation)
@@ -1758,7 +1755,7 @@ s32 FUN_00420fe0(McListWork* work, McNodeWork* node)
 }
 
 // FUN_00421330
-s32 mcUpdateWndProcTask(KwlnTask* task)
+void* mcUpdateWndProcTask(KwlnTask* task)
 {
     McListWork* work;
     NmNode* node;
@@ -1788,11 +1785,11 @@ s32 mcUpdateWndProcTask(KwlnTask* task)
         }
         comuDataRemoveAndReleaseNode(work->context, &work->context->list, entry->node);
     }
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 
 // FUN_00421460
-s32 mcUpdateWndProcDrawTask(KwlnTask* task)
+void* mcUpdateWndProcDrawTask(KwlnTask* task)
 {
     McListWork* work;
     NmNode* node;
@@ -1807,7 +1804,7 @@ s32 mcUpdateWndProcDrawTask(KwlnTask* task)
             FUN_003e0680(entry->stream, (FclResultCallback)FUN_00420da0, work);
         }
     }
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 
 // FUN_004214E0
@@ -1822,8 +1819,8 @@ KwlnTask* func_004214e0(KwlnTask* parent, s32 mode)
     work->context = context;
     work->resultStream = FUN_003dfeb0(work);
     work->mode = mode;
-    drawTask = kwlnTaskCreate(kwlnTaskCreate(parent, "mcWNDProc", 10, (KwlnTaskUpdateFunc)mcUpdateWndProcTask, mcDestroyWndProcTask, work),
-                              "mcWNDProcDraw", 0x1cc9, (KwlnTaskUpdateFunc)mcUpdateWndProcDrawTask, NULL, work);
+    drawTask = kwlnTaskCreate(kwlnTaskCreate(parent, "mcWNDProc", 10, mcUpdateWndProcTask, mcDestroyWndProcTask, work),
+                              "mcWNDProcDraw", 0x1cc9, mcUpdateWndProcDrawTask, NULL, work);
     work->drawTask = drawTask;
     return drawTask;
 }

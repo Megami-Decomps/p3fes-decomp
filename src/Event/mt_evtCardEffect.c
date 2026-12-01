@@ -26,8 +26,6 @@ extern void FUN_003b7090(u16 param_1);
 #endif
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
-s32 func_0039ec70(EvtMessageWindow* window, u32 resource);
-s32 FUN_0039ed20(EvtMessageWindow* window, u32 resource);
 void FUN_0039eef0(EvtMessageWindow* window, s32 channel, s32 value);
 void FUN_0039ef70(EvtMessageWindow* window, u32 channel, s32 id);
 void FUN_0039efd0(EvtMessageWindow* window, s32 channel, s32 id);
@@ -41,8 +39,7 @@ void FUN_003a05b0(EvtMessageWork* work, s32 kind);
 u32 FUN_003a0b50(EvtMessageWork* work);
 u32 FUN_0039f850(EvtMessageWork* work);
 void FUN_0039fb10(void);
-extern u32 mtMiscPlayCue(s32 cueId);
-extern void mdlEffectGetPackedColor(void* effect, void* color);
+extern u32 mtMiscPlayCue(s16 cueId);
 void FUN_003a1f30(KwlnTask* task);
 
 /* Region call-cast macros */
@@ -418,7 +415,7 @@ void* FUN_003a0e90(KwlnTask* task)
     mdlEffectGetPackedColor(effect->handle, &packed);
     color = packed;
     color.a = card->alpha / 2;
-    mdlEffectSetPackedColor(effect->handle, (s32*)&color);
+    mdlEffectSetPackedColor(effect->handle, &color);
   }
   FUN_0039f410(window);
   FUN_0039f410(&work->windowB);
@@ -433,7 +430,7 @@ void* evtCardEffectCreateEffTask(KwlnTask* task)
   s8 arcana;
   u16 channel;
   s32 tmp;
-  u32 data;
+  BmdHeader* data;
   KwlnTask* task90;
 
   work = task->workData;
@@ -446,8 +443,8 @@ void* evtCardEffectCreateEffTask(KwlnTask* task)
     break;
   case 1:
     if (H_Cdvd_IsFileLoaded(work->handle10) == 1) {
-      data = (u32)H_Cdvd_CacheFindFile("event/sys/cardeff.bmd", &fileSize);
-      work->data5c = (void *)data;
+      data = H_Cdvd_CacheFindFile("event/sys/cardeff.bmd", &fileSize);
+      work->data5c = data;
       func_0039ec70(window,data);
       channel = func_001099a0();
       work->cueId = channel;
@@ -461,17 +458,17 @@ void* evtCardEffectCreateEffTask(KwlnTask* task)
         FUN_0039f120(window,4,(s16)work->eventNo,arcana);
       }
       FUN_0039eef0(window,5,arcana);
-      data = (u32)H_Cdvd_CacheFindFile("event/sys/arcana.bmd", &fileSize);
+      data = H_Cdvd_CacheFindFile("event/sys/arcana.bmd", &fileSize);
       FUN_0039ed20(&work->windowB,data);
       FUN_0039efd0(&work->windowB,0,(s16)work->eventNo);
       FUN_0039f190(&work->windowB,1,(s16)work->eventNo);
-      work->messages[0] = (u32)H_Cdvd_CacheFindFile("event/sys/CMY01_02.EPL", &fileSize);
-      work->messages[1] = (u32)H_Cdvd_CacheFindFile("event/sys/CMY02_01.EPL", &fileSize);
-      work->messages[2] = (u32)H_Cdvd_CacheFindFile("event/sys/CMY01_02.EPL", &fileSize);
-      work->messages[3] = (u32)H_Cdvd_CacheFindFile("event/sys/CMY04_06.EPL", &fileSize);
-      work->messages[4] = (u32)H_Cdvd_CacheFindFile("event/sys/CMY05_05.EPL", &fileSize);
-      work->messages[5] = (u32)H_Cdvd_CacheFindFile("event/sys/FLASH.EPL", &fileSize);
-      work->messages[6] = (u32)H_Cdvd_CacheFindFile("event/sys/CMY06_01.EPL", &fileSize);
+      work->effectFiles[0] = H_Cdvd_CacheFindFile("event/sys/CMY01_02.EPL", &fileSize);
+      work->effectFiles[1] = H_Cdvd_CacheFindFile("event/sys/CMY02_01.EPL", &fileSize);
+      work->effectFiles[2] = H_Cdvd_CacheFindFile("event/sys/CMY01_02.EPL", &fileSize);
+      work->effectFiles[3] = H_Cdvd_CacheFindFile("event/sys/CMY04_06.EPL", &fileSize);
+      work->effectFiles[4] = H_Cdvd_CacheFindFile("event/sys/CMY05_05.EPL", &fileSize);
+      work->effectFiles[5] = H_Cdvd_CacheFindFile("event/sys/FLASH.EPL", &fileSize);
+      work->effectFiles[6] = H_Cdvd_CacheFindFile("event/sys/CMY06_01.EPL", &fileSize);
       for (tmp = 0; tmp < 7; tmp = tmp + 1) {
         u16* entry = &work->resIds[tmp];
         *entry = 0;

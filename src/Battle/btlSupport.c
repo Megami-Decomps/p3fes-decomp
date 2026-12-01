@@ -40,8 +40,6 @@ typedef struct BtlVoiceRequest
 
 /* Unlock flag id per voice line (-1 when always available). */
 extern code DAT_00697c10[];
-extern char LAB_002dd8b0[];
-extern char LAB_002dd930[];
 
 extern u32 func_00524388(const char* text);
 extern u32 func_0053c268(s32 channel);
@@ -107,9 +105,9 @@ typedef struct BtlSoundThreeCueWorkView
 #include "Main/Battle/Data/datPersona.h"
 #include "Kosaka/k_assert.h"
 #include "libm.h"
+#include "Event/Fcl/fclMiscTypes.h"
 extern const char* D_00697B90[];
 typedef s32 (*BtlTargetEffectFn)(BtlAction*, s32, s32, s32);
-extern void fclMiscOrStateFlags(u32 flags);
 typedef u8 undefined1;
 typedef u8 byte;
 typedef u16 undefined2;
@@ -868,8 +866,9 @@ void btlSound002dcf80(s16 channel, s32 fadeFrames)
 }
 
 // FUN_002dcfb0
-void func_002dcfb0(BtlSoundSlotWork* work)
+void func_002dcfb0(void* workData)
 {
+    BtlSoundSlotWork* work = workData;
     if (gBtl->sound.slot[work->slot].soundId != work->soundId ||
         gBtl->sound.slot[work->slot].param != work->param)
     {
@@ -878,8 +877,9 @@ void func_002dcfb0(BtlSoundSlotWork* work)
 }
 
 // FUN_002dd020
-u32 func_002dd020(BtlSoundSlotWork* work)
+u32 func_002dd020(void* workData)
 {
+    BtlSoundSlotWork* work = workData;
     u16 channel;
     u16 expectedCue;
 
@@ -902,8 +902,8 @@ BtlPacket* btlSoundCreateChannelCuePacket(u16 channel, u16 cue, u16 variant)
     BtlPacket* packet = btlPacketCreate(0x902, 6);
     BtlSoundSlotWork* work;
 
-    packet->initFunc = (BtlPacketInitFunc)func_002dcfb0;
-    packet->updateFunc = (BtlPacketUpdateFunc)func_002dd020;
+    packet->initFunc = func_002dcfb0;
+    packet->updateFunc = func_002dd020;
     work = (BtlSoundSlotWork*)packet->workData;
     work->slot = channel;
     work->soundId = cue;
@@ -912,13 +912,15 @@ BtlPacket* btlSoundCreateChannelCuePacket(u16 channel, u16 cue, u16 variant)
 }
 
 // FUN_002dd180
-void btlSoundStopChannel(BtlSoundCueWork* work)
+void btlSoundStopChannel(void* workData)
 {
+    BtlSoundCueWork* work = workData;
     H_Snd_FUN_0010a0e0(0, (s16)work->channel);
 }
 // FUN_002dd1b0
-u32 btlSoundPlayCue(BtlSoundCueWork* work)
+u32 btlSoundPlayCue(void* workData)
 {
+    BtlSoundCueWork* work = workData;
     sdkSndStartStream(0, (s16)work->channel, (s16)work->cue, (s16)work->variant);
     return 1;
 }
@@ -929,8 +931,8 @@ BtlPacket* btlSoundCreateCuePacket(u16 channel, u16 cue, u16 variant)
     BtlPacket* packet = btlPacketCreate(0x901, 6);
     BtlSoundCueWork* work;
 
-    packet->initFunc = (BtlPacketInitFunc)btlSoundStopChannel;
-    packet->updateFunc = (BtlPacketUpdateFunc)btlSoundPlayCue;
+    packet->initFunc = btlSoundStopChannel;
+    packet->updateFunc = btlSoundPlayCue;
     work = (BtlSoundCueWork*)packet->workData;
     work->channel = channel;
     work->cue = cue;
@@ -1031,8 +1033,9 @@ BtlPacket* btlSoundCreateSkillSEPacket(u16 skillId, u16 flags)
 
 /* Recovered battle-misc harvest: 0x002DD8E0-0x002E2A60 */
 // FUN_002dd510
-u32 func_002dd510(u16* work)
+u32 func_002dd510(void* workData)
 {
+    u16* work = workData;
     u16 state = *work;
 
     switch (state)
@@ -1063,14 +1066,15 @@ u32 func_002dd510(u16* work)
 BtlPacket* btlSoundCreateCueQueuePacket(u16 state)
 {
     BtlPacket* packet = btlPacketCreate(0x904, 2);
-    packet->updateFunc = (BtlPacketUpdateFunc)func_002dd510;
+    packet->updateFunc = func_002dd510;
     *(u16*)packet->workData = state;
     return packet;
 }
 
 // FUN_002dd630
-u32 btlSoundLoadStream(BtlSoundStreamWork* work)
+u32 btlSoundLoadStream(void* workData)
 {
+    BtlSoundStreamWork* work = workData;
     char path[512];
 
     sprintf(path, "%s%s", "SOUND2\\BATTLE\\", work->name);
@@ -1085,7 +1089,7 @@ BtlPacket* btlSoundCreateStreamPacket(u16 channel, const char* streamName)
     BtlPacket* packet = btlPacketCreate(0x905, length + 8);
     BtlSoundStreamWork* work;
 
-    packet->updateFunc = (BtlPacketUpdateFunc)btlSoundLoadStream;
+    packet->updateFunc = btlSoundLoadStream;
     work = (BtlSoundStreamWork*)packet->workData;
     work->channel = channel;
     work->name = work->nameBuffer;
@@ -1094,8 +1098,9 @@ BtlPacket* btlSoundCreateStreamPacket(u16 channel, const char* streamName)
 }
 
 // FUN_002dd720
-u32 func_002dd720(BtlSoundThreeCueWorkView* work)
+u32 func_002dd720(void* workData)
 {
+    BtlSoundThreeCueWorkView* work = workData;
     s32 parameter = work->parameter;
 
     func_0010a240(work->channel, work->streamData, parameter);
@@ -1108,7 +1113,7 @@ BtlPacket* func_002dd760(u16 channel, void* streamData, u32 parameter)
     BtlPacket* packet = btlPacketCreate(0x907, 0xc);
     BtlSoundThreeCueWork* work;
 
-    packet->updateFunc = (BtlPacketUpdateFunc)func_002dd720;
+    packet->updateFunc = func_002dd720;
     work = (BtlSoundThreeCueWork*)packet->workData;
     work->channel = channel;
     work->streamData = streamData;
@@ -1117,8 +1122,9 @@ BtlPacket* func_002dd760(u16 channel, void* streamData, u32 parameter)
 }
 
 // FUN_002dd7d0
-u32 func_002dd7d0(BtlSoundUnitCueWork* work)
+u32 func_002dd7d0(void* workData)
 {
+    BtlSoundUnitCueWork* work = workData;
     BtlUnit* unit = work->unit;
     if ((unit->flags2 & BTLUNIT_FLAG2_UPDATE) == 0)
     {
@@ -1135,7 +1141,7 @@ BtlPacket* func_002dd830(BtlUnit* unit, u16 a, u16 b, u16 c)
     BtlPacket* packet = btlPacketCreate(0x908, 0xc);
     BtlSoundUnitCueWork* work;
 
-    packet->updateFunc = (BtlPacketUpdateFunc)func_002dd7d0;
+    packet->updateFunc = func_002dd7d0;
     work = (BtlSoundUnitCueWork*)packet->workData;
     work->unit = unit;
     work->arg0 = a;
@@ -1145,8 +1151,9 @@ BtlPacket* func_002dd830(BtlUnit* unit, u16 a, u16 b, u16 c)
 }
 
 // FUN_002DD8B0 (retail callback; no standalone inventory marker)
-u32 func_002DD8B0(BtlUnit** work)
+u32 func_002dd8b0(void* workData)
 {
+    BtlUnit** work = workData;
     BtlUnit* unit = *work;
     if ((unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0)
     {
@@ -1161,7 +1168,7 @@ BtlPacket* btlSoundCreateUnitFlagClearPacket(BtlUnit* unit)
   BtlPacket* packet;
 
   packet = btlPacketCreate(0x909, 4);
-  packet->updateFunc = (BtlPacketUpdateFunc)LAB_002dd8b0;
+  packet->updateFunc = func_002dd8b0;
   *(BtlUnit**)packet->workData = unit;
   return packet;
 }
@@ -1169,8 +1176,9 @@ BtlPacket* btlSoundCreateUnitFlagClearPacket(BtlUnit* unit)
 
 
 // FUN_002DD930
-int func_002DD930(BtlUnit** work)
+u32 func_002dd930(void* workData)
 {
+    BtlUnit** work = workData;
     BtlUnit* unit;
     Model* model;
 
@@ -1190,7 +1198,7 @@ BtlPacket* btlSoundCreateUnitFlagSetPacket(BtlUnit* unit)
   BtlPacket* packet;
 
   packet = btlPacketCreate(0x90a, 4);
-  packet->updateFunc = (BtlPacketUpdateFunc)LAB_002dd930;
+  packet->updateFunc = func_002dd930;
   *(BtlUnit**)packet->workData = unit;
   return packet;
 }

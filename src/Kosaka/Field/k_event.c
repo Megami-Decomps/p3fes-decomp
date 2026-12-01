@@ -45,6 +45,7 @@
 #include "Yajima/y_stparts.h"
 #include "Graphics/Model/mdlEffect.h"
 #include "h_permixefc.h"
+#include "Event/mt_misc.h"
 extern u32 func_001a02c0(void);
 extern void* func_001a91b0(void* task, const RwV3d* pos);
 extern void func_001a9390(void* task, void* handle, u32 value);
@@ -71,7 +72,6 @@ u32 K_FldEvent_IsPosWithinFov(const RwMatrix* viewerMat,
                                const RwV3d* targetPos,
                                f32 fov);
 
-extern u32 func_001b0910(void);
 
 extern void K_Abort(const char* message, const char* file, s32 line);
 extern void func_001c80c0(void);
@@ -1021,7 +1021,7 @@ u32 func_001c7e70(u16 resourceId, u16 variant)
     {
         return false;
     }
-    if (func_001b0910() == false)
+    if (K_Fldrc_GetFldPacCdvd() == false)
     {
         sprintf(path, "field/table/h%03d_%03d.bin", resourceId, variant);
         if (H_Cdvd_FileExists(path) == 0)
@@ -1257,8 +1257,6 @@ extern void func_00396f50(s32 arg);
 extern void FUN_003c8f70(void);
 extern void func_003c8f20(void);
 extern void func_001baaa0(KwlnTask* rootTask, u16 majorId, u16 minorId, u16 entry);
-extern s32 func_001bab40(KwlnTask* rootTask);
-extern s32 func_001bab50(KwlnTask* rootTask);
 extern s32 func_001e7200(u16 majorId);
 extern s32 func_001e7290(s32 value, u16 majorId);
 extern u32 func_001c0440(void);
@@ -1276,9 +1274,7 @@ extern s32 func_001ce960(void);
 extern u32 func_001d00b0(void);
 extern void func_0030c440(void);
 extern void func_001a9330(KwlnTask* task, void* handle, const RwMatrix* matrix);
-extern s32 func_001a93d0(KwlnTask* task, s32 value);
 extern u32 func_001b09b0(void);
-extern void func_001b3c90(void* resource);
 extern s32 func_001b8fd0(void* record, void* heap, s32 size);
 extern void func_003c72d0(void* script);
 extern void func_003c7700(void);
@@ -1294,7 +1290,6 @@ extern u32 K_FldCamera_GetType(KwlnTask* cameraTask);
 extern void K_FldCamera_SetPlayerResrcByTypeid(KwlnTask* cameraTask, u16 resTypeId);
 extern void func_001d8c60(u32 paused);
 extern void func_001d5c10(KwlnTask* cameraTask, u32 type);
-extern void FUN_003952d0(s32 arg0, s32 arg1, s32 arg2);
 extern void func_003b5ab0(void);
 extern void func_001c8120(BtlStartInfo* startInfo);
 extern void func_001dd530(KwlnTask* task, const RwV3d* position);

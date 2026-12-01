@@ -24,8 +24,8 @@ typedef struct ComuSasoiCandidates
 typedef struct ComuSasoiRequest
 {
     u32 active;     // 0x00
-    u32 month;      // 0x04
-    u32 day;        // 0x08
+    s32 month;      // 0x04
+    s32 day;        // 0x08
     ComuSasoiCandidate entry;    // 0x0c. Record filled by FUN_003be2a0
     u8 unk_44[0xc];              // 0x44
 } ComuSasoiRequest;

@@ -9,19 +9,13 @@
 #include "Main/Battle/Data/datScript.h"
 
 extern f32 sqrtf(f32);
-/* Not in datCalc.h: retail's callers in other files (btlMain) read the result unmasked, so only this file sees the u16 prototype. */
-u16 datCalcCountEquipmentWithEffect(DatUnit* unit, u16 effect);
 extern u32 FUN_0016c920();
-extern u32 FUN_0016cb80();
 extern u32 FUN_0016f900();
 extern u32 FUN_0016f9f0(s16 pcId, s32 equipmentIdx);
 extern u32 FUN_0016fae0(s16 pcId, s32 equipmentIdx);
 extern u32 FUN_0016fbd0();
 extern u32 FUN_0016fcc0();
-extern u32 FUN_00170760();
 extern void* func_00170e90(s16 itemId);
-extern u8 FUN_00173510(u16 pcId, u32 statId);
-extern u8 FUN_001738d0(u16 pcId, u32 statId);
 /* W419 scenario prototype probe: datGetScenarioMode(void) changed FUN_00306e80
  * nd2428/object4584 to nd2780/object4584; retained old-style declaration. */
 extern u32 datCalcGetHeldWeaponType();
@@ -436,11 +430,13 @@ u32 datCalcHasSkill(DatUnit* unit, u16 skillId)
 u32 func_00300700(DatUnit* unit, s16 skillId)
 {
     s32 found;
+    /* Retail's view in this function (config/retail_view_allowlist.txt): the u16 count is tested as the returned word, with the (u16) cast below as the only narrowing. */
+    extern u32 func_00170760();
 
     if ((unit->flags & UNIT_FLAG_ENEMY) != 0) {
         return 0;
     }
-    found = (u16)FUN_00170760((s16)unit->id, skillId);
+    found = (u16)func_00170760((s16)unit->id, skillId);
     return found > 0;
 }
 
@@ -451,21 +447,23 @@ s32 FUN_00300750(u16 pcId, u16 effect)
     s16 equipmentIdx;
     u16 equipmentEffect;
     u32 target;
+    /* Retail's view in this function (config/retail_view_allowlist.txt): the s16 index is taken from the returned word, with no sll/sra. */
+    extern u32 datGetEquipmentIdx();
 
     K_ASSERT(pcId < 11, 0x259);
     pc = (s16)pcId;
     target = effect & 0xffff;
-    equipmentIdx = FUN_0016cb80(pc, 0);
+    equipmentIdx = datGetEquipmentIdx(pc, 0);
     equipmentEffect = FUN_0016f900(pc, equipmentIdx);
     if (target == (equipmentEffect & 0xff)) {
         return true;
     }
-    equipmentIdx = FUN_0016cb80(pc, 1);
+    equipmentIdx = datGetEquipmentIdx(pc, 1);
     equipmentEffect = FUN_0016f900(pc, equipmentIdx);
     if (target == (equipmentEffect & 0xff)) {
         return true;
     }
-    equipmentIdx = FUN_0016cb80((s16)pcId, 2);
+    equipmentIdx = datGetEquipmentIdx((s16)pcId, 2);
     equipmentEffect = FUN_0016f900((s16)pcId, equipmentIdx);
     return target == (equipmentEffect & 0xff);
 }
@@ -588,6 +586,8 @@ u8 FUN_00300b60(DatUnit* unit, u32 statId)
     u8 value;
     u32 check;
     BtlEnemyData* table;
+    /* Retail's view in this function (config/retail_view_allowlist.txt): statId goes to func_00173510 as the full word, with no andi 0xFFFF. */
+    extern u8 func_00173510(u16 pcId, u32 statId);
 
     K_ASSERT((s32)(statId & 0xffff) >= 0 && (s32)(statId & 0xffff) < 5, 0x2e1);
     id = unit->id;
@@ -598,7 +598,7 @@ u8 FUN_00300b60(DatUnit* unit, u32 statId)
     } else {
         check = id;
         K_ASSERT((s32)check < 0xb, 0x2eb);
-        value = FUN_00173510(id, statId);
+        value = func_00173510(id, statId);
     }
     if ((s32)value <= 0) {
         value = 1;
@@ -616,13 +616,15 @@ u8 FUN_00300b60(DatUnit* unit, u32 statId)
 u8 FUN_00300c90(DatUnit* unit, u32 statId)
 {
     u8 value;
+    /* Retail's view in this function (config/retail_view_allowlist.txt): statId goes to func_001738d0 as the full word, with no andi 0xFFFF. */
+    extern u8 func_001738d0(u16 pcId, u32 statId);
 
     K_ASSERT((s32)(statId & 0xffff) >= 0 && (s32)(statId & 0xffff) < 5, 0x304);
     if ((unit->flags & UNIT_FLAG_ENEMY) != 0) {
         value = FUN_00300b60(unit, statId);
     } else {
         K_ASSERT(unit->id < 11, 0x30b);
-        value = FUN_001738d0(unit->id, statId);
+        value = func_001738d0(unit->id, statId);
     }
     if ((s32)value <= 0) {
         value = 1;
@@ -693,7 +695,7 @@ u32 FUN_00300e90(DatUnit* unit, u16 skillId)
   u32 badStatus;
   
   /* At 00300EA4, a1 carries bpcInitEntry's skill ID through unchanged. */
-  weaponKind = FUN_003082f0(NULL, skillId);
+  weaponKind = func_003082f0(NULL, skillId);
   badStatus = FUN_003080c0(weaponKind);
   if ((badStatus & 0xe0001) == 0) {
     if ((badStatus & 0xe) != 0) {
@@ -1800,7 +1802,7 @@ s32 FUN_00303130(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u1
     }
     if (fixed == 0 && damage > 0 && !(options & 1))
     {
-        rawElement = FUN_003082f0(source, skillId);
+        rawElement = func_003082f0(source, skillId);
         switch (gBtlSkillTable[skillId].unk_02)
         {
         case 1:
@@ -2575,7 +2577,7 @@ u32 FUN_00305970(u16 skillId, DatUnit* source, DatUnit* target)
                 multiplier *= 1.5f;
             }
         }
-        element = FUN_003082f0(source, skillId);
+        element = func_003082f0(source, skillId);
         switch (element)
         {
         case 10:
@@ -2965,14 +2967,14 @@ FUN_00306bc0(u16 skillId, DatUnit* attacker, DatUnit* target, u32 mode, u32* out
 }
 
 // FUN_00306d90
-u32 func_00306d90(u16 flag, u32 targetMask)
+u32 func_00306d90(u16 flag, u16 skillId)
 {
   u32 highBits;
   s32 enabled;
   u32 lowScaled;
   u32 result;
 
-  lowScaled = targetMask & 0xffff;
+  lowScaled = skillId;
   highBits = (lowScaled & 0xff00) << 0x10;
   lowScaled = (lowScaled & 0xffff00ff) * 5;
   result = highBits | lowScaled;
@@ -3430,7 +3432,7 @@ short FUN_00308120(short kind, int elementMask)
 {
   short result;
 
-  if ((kind != -1) && ((result = FUN_003082f0(NULL, kind)) == 8)) {
+  if ((kind != -1) && ((result = func_003082f0(NULL, kind)) == 8)) {
     return 8;
   }
   switch (elementMask) {
@@ -3483,7 +3485,7 @@ short FUN_00308120(short kind, int elementMask)
 #pragma push
 #pragma auto_inline on
 // FUN_003082f0
-s16 FUN_003082f0(DatUnit* unit, u16 skillId)
+s16 func_003082f0(DatUnit* unit, u16 skillId)
 {
   s16 equipIdx;
   u16 weaponId;
@@ -3495,7 +3497,7 @@ s16 FUN_003082f0(DatUnit* unit, u16 skillId)
       index = gBtlEnemyDataTable[unit->id].skillId;
     } else {
       DatCalcWeapon* weapon;
-      equipIdx = FUN_0016cb80((s16)unit->id, 0);
+      equipIdx = datGetEquipmentIdx((s16)unit->id, 0);
       weaponId = datGetEquipmentId((s16)unit->id, equipIdx);
       weapon = func_00170d60((s16)weaponId);
       return weapon->attr;
@@ -3686,7 +3688,7 @@ u16 FUN_00308930(DatUnit* unit)
 
     return gBtlEnemyDataTable[unit->id].skillId;
   }
-  equipIdx = FUN_0016cb80((s16)unit->id, 0);
+  equipIdx = datGetEquipmentIdx((s16)unit->id, 0);
   weaponId = datGetEquipmentId((s16)unit->id, equipIdx);
   weapon = func_00170d60((s16)weaponId);
   switch (weapon->attr) {
@@ -3883,7 +3885,7 @@ u16 func_00308ed0(DatUnit* unit)
         return 0;
     }
     K_ASSERT(unit->id < 0xb, 0x10b8);
-    result = datGetEquipmentId((s16)unit->id, (s16)FUN_0016cb80((s16)unit->id, 0));
+    result = datGetEquipmentId((s16)unit->id, datGetEquipmentIdx((s16)unit->id, 0));
     K_ASSERT(result < 0xff, 0x10bd);
     return result;
 }
@@ -3967,7 +3969,7 @@ u32 FUN_00309080(DatUnit* unit, u8 which)
     } else {
         id = unit->id;
         K_ASSERT(id < 11, 0x1116);
-        equipmentIdx = (s16)FUN_0016cb80((s16)id, 0);
+        equipmentIdx = datGetEquipmentIdx((s16)id, 0);
         switch (which) {
         case 0:
             return FUN_0016f9f0((s16)id, equipmentIdx);
@@ -3989,6 +3991,8 @@ u32 FUN_00309250(DatUnit* unit, u8 which)
 {
     u16 id;
     s16 equipmentIdx;
+    /* Retail's view in this function (config/retail_view_allowlist.txt): the s16 index is taken from the returned word, with no sll/sra. */
+    extern u32 datGetEquipmentIdx();
 
     if ((unit->flags & UNIT_FLAG_ENEMY) != 0) {
         switch (which) {
@@ -4004,10 +4008,10 @@ u32 FUN_00309250(DatUnit* unit, u8 which)
         K_ASSERT(id < 0xb, 0x1141);
         switch (which) {
         case 0:
-            equipmentIdx = FUN_0016cb80((s16)id, 2);
+            equipmentIdx = datGetEquipmentIdx((s16)id, 2);
             return FUN_0016fcc0((s16)id, (s16)equipmentIdx);
         case 1:
-            equipmentIdx = FUN_0016cb80((s16)id, 1);
+            equipmentIdx = datGetEquipmentIdx((s16)id, 1);
             return FUN_0016fbd0((s16)id, (s16)equipmentIdx);
         default:
             K_ASSERT(false, 0x114b);
@@ -4031,7 +4035,7 @@ u8 FUN_003093a0(DatUnit* unit)
         value = 0;
     } else {
         K_ASSERT(unit->id < 0xb, 0x10b8);
-        equipmentIdx = FUN_0016cb80((s16)unit->id, 0);
+        equipmentIdx = datGetEquipmentIdx((s16)unit->id, 0);
         result = datGetEquipmentId((s16)unit->id, equipmentIdx);
         K_ASSERT(result < 0xff, 0x10bd);
         value = result;
@@ -4078,7 +4082,7 @@ s32 FUN_00309490(DatUnit* source, DatUnit* target, u16 skillId, s32 options)
         }
         return 4;
     }
-    element = FUN_003082f0(source, skillId);
+    element = func_003082f0(source, skillId);
     mask = FUN_003080c0(element);
     if (!(mask & 0xe0001))
     {
@@ -4505,7 +4509,7 @@ s32 FUN_0030a740(DatUnit* source, DatUnit* target, u16 skillId, u16 outcome, u32
     case 4:
         return 1;
     }
-    element = FUN_003082f0(source, skillId);
+    element = func_003082f0(source, skillId);
     mask = FUN_003080c0(element);
     if (mask & 0xe0001)
     {
@@ -4677,7 +4681,7 @@ u32 FUN_0030af00(DatUnit* attacker, DatUnit* target, u16 skillId, u16 flags, u16
     {
         return 0;
     }
-    if ((FUN_003080c0(FUN_003082f0(attacker, skillId)) & 0xe0001) != 0)
+    if ((FUN_003080c0(func_003082f0(attacker, skillId)) & 0xe0001) != 0)
     {
         return 0;
     }
@@ -4867,7 +4871,7 @@ s16 FUN_0030b640(DatUnit* unit, u16 skillId)
     {
         return 0;
     }
-    attr = FUN_003082f0(unit, skillId);
+    attr = func_003082f0(unit, skillId);
     if (attr == 8)
     {
         if ((unit->flags & UNIT_FLAG_ENEMY) != 0)
@@ -5135,8 +5139,6 @@ u16 FUN_0030bde0(DatUnit* unit, s32* outFlag)
 
 
 
-
-extern u32 FUN_001752b0(void);
 
 /* measured: FUN_0030c0c0 nd 234 -> 0 with scoped opt_loop_invariants, the recipe table indexed directly (retail keeps only the scaled
  * row offset across the calls) and the party persona held in a pointer local (the id compare then takes (id, partner)). */

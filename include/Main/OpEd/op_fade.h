@@ -56,4 +56,6 @@ void opFadeSetColor(const RwRGBA* color);
 void opFadeIn();
 void opFadeOut();
 
+u32 func_00271e70(void);
+
 #endif

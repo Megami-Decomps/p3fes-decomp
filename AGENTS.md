@@ -54,7 +54,14 @@ available:
   recoverable;
 - per-call steering casts (a call through a cast function pointer, `((void (*)(s32, void *))cb)(x, y)`: `fnptr_call`; a function cast to a callback type, `(KwlnTaskUpdateFunc)func_00183410`: `fnptr_cast`) and typed aliases, including `#pragma alias X_fn Y` names: mwcc
   ignores the pragma, so the alias is a second declaration of the same symbol used to change
-  addressing or argument width;
+  addressing or argument width. A second declaration of a function is banned, with ONE exception: a MATCH caller whose retail translation unit
+  visibly saw another declaration of the callee keeps that **retail view** as a per-file prototype in its own `.c`, listed in
+  `config/retail_view_allowlist.txt` (`function | caller file | view | evidence`). The owner header carries the TRUE type; the view uses the
+  function's one real name and is never in a header; the evidence names BOTH `true:` (the true type and what proves it, the callee's own body)
+  and `retail:` (the instruction(s) in that caller that show the other view: an `andi 0xffff` on a result the callee already narrowed,
+  float-register arguments to an integer callee, a size loaded before the pointer moves, no sign-extension). The gate fails an unlisted
+  disagreeing declaration, a malformed or evidence-less line, and a stale one (the declaration is gone or the caller agrees now); the list
+  only shrinks (`python tools/proto_conflicts.py --seed-views` is for the initial conversion, `--close-views` freezes it);
   a *value-converting* integer cast is not a steering cast: narrowing (or sign/zero-changing) an integer where
   retail's code visibly performs that conversion at that site (`lb`/`lh`/`lbu`/`lhu` of a wider object, an
   `andi 0xff`/`0xffff`, an `sll`+`sra` pair) is the operation retail performs, e.g. mc.c `FUN_0041f370`'s
@@ -116,12 +123,13 @@ cleaned or demoted, never add one.
 | `tools/reloc_audit.py` | relocation and `lui`/`addiu` pointer gate (`ninja reloc`) |
 | `tools/literal_audit.py` | strings, floats, tables and statics a MATCH function reads equal retail's bytes (`ninja literals`) |
 | `tools/guard_nonmatching.py` | optional: write/remove the old `#ifdef NON_MATCHING` + `INCLUDE_ASM` guard (ignored by the link) |
+| `tools/eol_check.py` | line-ending check of a change set (`python tools/eol_check.py [BASE]`): added lines must end like the file did; run before every commit |
 | `tools/permute.py`, `tools/permute_ast.py` | permuter, as a hint generator |
 | `tools/m2ctx.py`, `tools/m2c_decompile.py` | decomp.me context and an m2c first draft; `m2c_decompile.py - FUNC` skips the C context, and jump tables (`switch` bodies) are read from the retail executable |
 | `tools/fn_splice.py` | `put` / `score`: replace or score a whole function definition (signature and body) in place, line endings kept |
 | `tools/port_p4.py` | port a Persona 4 twin into its per-toolchain unit |
 | `tools/tu_pools.py` | translation-unit boundary evidence |
-| `tools/proto_unify.py` | apply one-prototype-per-function unifications (owner-header prototype, local declarations gone), each kept only when every touched unit stays object-identical; `base` records the pristine objects, `apply NAME... --owner PREFIX`, `check`; `--variants` retypes a definition to a caller's view |
+| `tools/proto_unify.py` | apply one-prototype-per-function unifications (owner-header prototype, local declarations gone), each kept only when every touched unit stays object-identical; `base` records the pristine objects of a committed tree (`base --stale` re-takes the units a merge changed), `apply NAME... --owner PREFIX`, `apply --proto "RET NAME(...);" --header H` for functions with no C definition, `check` (compiles every edited unit and every includer of an edited header); `--variants` retypes a definition to a caller's view. It never says identical on no evidence (no/stale/modified-tree baseline, compile errors); `tools/verify.py` stays the authority |
 
 ## Reporting
 

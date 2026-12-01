@@ -31,7 +31,7 @@ typedef struct EvtCustomWorkA560
     struct EvtChildNode* command; // 0x08
     HCdvd* cdvd;                 // 0x0c
     EvtMessageWindow window;     // 0x10
-    void* messageData;           // 0x30
+    BmdHeader* messageData;           // 0x30
     s32 stat;                    // 0x34: payload stat, 0 academics .. 7
     s32 mode;                    // 0x38: payload mode
     s32 roll;                    // 0x3c: amount chosen from the payload by the roll
@@ -63,7 +63,7 @@ typedef struct EvtCustomWorkC090
     struct EvtChildNode* command; // 0x08
     HCdvd* cdvd;                 // 0x0c
     EvtMessageWindow window;     // 0x10
-    void* messageData;           // 0x30
+    BmdHeader* messageData;           // 0x30
     s32 index;                   // 0x34: next link to show
     s32 count;                   // 0x38
     s32 links[6];                // 0x3c
@@ -95,7 +95,7 @@ typedef struct EvtCustomWorkC3E0
     struct EvtChildNode* command;      // 0x08
     HCdvd* cdvd;                       // 0x0c
     EvtMessageWindow window;           // 0x10
-    void* messageData;                 // 0x30
+    BmdHeader* messageData;                 // 0x30
     s32 slot;                          // 0x34
     u16 itemId;                        // 0x38
     s32 page;                          // 0x3c
@@ -112,7 +112,7 @@ typedef struct EvtCustomWorkCD60
     struct EvtChildNode* command; // 0x08
     HCdvd* cdvd;                 // 0x0c
     EvtMessageWindow window;     // 0x10
-    void* messageData;           // 0x30
+    BmdHeader* messageData;           // 0x30
     s32 choice;                  // 0x34: menu result
     u8 pad_38[4];                // 0x38
     u16 items[4];                // 0x3c: gift item ids on offer
@@ -191,7 +191,7 @@ typedef struct EvtCustomWorkB830
     EvtPMCounter timer;          // 0x890: frame wait (count so far, limit)
     HCdvd* cdvd;                 // 0x898
     EvtMessageWindow window;     // 0x89c
-    void* messageData;           // 0x8bc
+    BmdHeader* messageData;           // 0x8bc
     s32 socialLink;              // 0x8c0
     u8 unk_8c4[4];
     s32 choice;                  // 0x8c8
@@ -218,7 +218,7 @@ typedef struct EvtCustomWork9830
     struct ComuSasoiCandidates* candidates; // 0x50
     HCdvd* cdvd;                 // 0x54
     EvtMessageWindow window;     // 0x58
-    void* messageData;           // 0x78
+    BmdHeader* messageData;           // 0x78
     s32 answer;                  // 0x7c: 0 accept, 1 decline, 2 other
     s32 accepted;                // 0x80
     ComuSasoiRule* rule;         // 0x84
@@ -237,7 +237,7 @@ typedef struct EvtCustomMessageTaskWork
     u32* config;             // 0x04: config[1] bit 3 = the event has no intro lines
     u8 unk_08[4];            // 0x08
     s32 characterId;         // 0x0c: s16 character id in the low half
-    s32 textHandle;          // 0x10
+    HCdvd* textHandle;       // 0x10
     EvtMessageWindow window; // 0x14
     s32 row;                 // 0x34
 } EvtCustomMessageTaskWork;
@@ -257,9 +257,9 @@ typedef struct EvtCustomHolyHogoWork
     s32 phase;               // 0x00
     u32* config;             // 0x04: config[1] bit 3 = the event has no intro lines
     EvtCustomGiveRecord* record; // 0x08: the record being given
-    s32 archive;             // 0x0c: archive handle from FUN_00100d80
+    HCdvd* archive;          // 0x0c: archive request (H_Cdvd_Request)
     EvtMessageWindow window; // 0x10
-    s32 stream;              // 0x30: message stream handle from func_0010c1a0
+    BmdHeader* messageData;  // 0x30: the archive's message file
     s16 itemId;              // 0x34: the page's item id
     u8 pad_36[2];
     s32 itemIndex;           // 0x38: item table index, -1 until chosen
@@ -270,9 +270,9 @@ typedef struct EvtCustomBasho2SasoiWork
     s32 phase;               // 0x00
     u32* config;             // 0x04: config[1] bit 3 = the event has no intro lines
     EvtCustomGiveRecord* record; // 0x08: the record being given
-    s32 archive;             // 0x0c: archive handle from FUN_00100d80
+    HCdvd* archive;          // 0x0c: archive request (H_Cdvd_Request)
     EvtMessageWindow window; // 0x10
-    s32 stream;              // 0x30: message stream handle from func_0010c1a0
+    BmdHeader* messageData;  // 0x30: the archive's message file
     s32 choice;              // 0x34: the selection result
     s32 itemIndex;           // 0x38: item table index, -1 until chosen
 } EvtCustomBasho2SasoiWork;
@@ -284,7 +284,7 @@ typedef struct EvtCustomMovieTaskWork
     s32 phase;               // 0x00
     u32* config;             // 0x04: config[1] bit 3 = the event has no intro lines
     u8 unk_08[4];            // 0x08
-    s32 archive;             // 0x0c: archive handle from FUN_00100d80
+    HCdvd* archive;          // 0x0c: archive request (H_Cdvd_Request)
     struct HSfdAsyncEntry* stream; // 0x10: async message stream request from func_0010c1a0
     void* texture;           // 0x14: texture returned by func_0010c3a0, drawn by FUN_0039d1c0
     s32 fade;                // 0x18: 0..0xff, 8 per frame
@@ -322,11 +322,11 @@ typedef struct EvtCustomSetupTaskWork
 typedef struct EvtCustomDialogTaskWork
 {
     s32 phase;               // 0x00
-    s32 eventNo;             // 0x04
+    EvtEventWork* event;     // 0x04
     u8 unk_08[4];            // 0x08
-    s32 textHandle;          // 0x0c
+    HCdvd* textHandle;       // 0x0c
     EvtMessageWindow window; // 0x10
-    s32* data;               // 0x30
+    BmdHeader* messageData;  // 0x30
     s32 dialogId;            // 0x34
     u8 unk_38[4];            // 0x38
 } EvtCustomDialogTaskWork;

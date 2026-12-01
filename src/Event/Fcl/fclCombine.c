@@ -46,7 +46,7 @@ typedef struct FclLevelUpSceneArgs {
 
 static char sFclFusionExpFormat[4] = "%d"; // 007CD76C
 static char sFclFusionNameFormat[4] = "%s"; // 007CD750
-static FclMiscRGBA sFclLevelUpShade = {255, 255, 255, 0}; // 007CD768
+static RwRGBA sFclLevelUpShade = {255, 255, 255, 0}; // 007CD768
 extern int printf(const char* fmt, ...);
 extern void H_Dbprt_FmtLog(const char* fmt, ...);
 u32 FUN_004173e0(KwlnTask *task);
@@ -69,9 +69,6 @@ void FUN_003c6f50(NmContext* ctx);
 
 u32 LAB_003c5170[];
 
-s32 FUN_00195540(void);
-s32 mdlStreamRead(s32 param_1);
-void mdlDestroy(u32 param_1);
 
 s32 datGetFlag(s32 param_1);
 s32 FUN_003c5180(s32 param_1, s32 param_2);
@@ -157,8 +154,6 @@ static const char sFclBankPackage[] = "facility/%s";
 
 extern RwMatrix *func_001a1150(void);
 extern f32 func_001a1190(void);
-extern KwlnTask *FUN_003c9850(KwlnTask *parent, s32 facility, u16 width, u16 height);
-extern u32 fclMisc003c9ab0(KwlnTask *task);
 
 static inline void fclApplyLoadedSceneCamera(RwMatrix *transform)
 {
@@ -830,7 +825,7 @@ static const char sFclFieldHiddenLog[] = "fclCombine_FIELD_INVISIBLE\n";
 // FUN_003D3D20
 NmCallback FUN_003d3d20(NmContext *context, NmNode *node)
 {
-    FclMiscRGBA shade;
+    RwRGBA shade;
     FclLevelUpSceneArgs levelUp;
     FclCombineSlot slots[12];
     char text[32];

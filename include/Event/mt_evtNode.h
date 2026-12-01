@@ -7,6 +7,11 @@
 #include "Scene/resrcManager.h"
 #include "Event/mt_evtCutin.h"
 
+typedef struct HCdvd HCdvd;
+typedef struct BmdHeader BmdHeader;
+typedef struct EvtMovieFile EvtMovieFile;
+typedef struct EvtMovieSection EvtMovieSection;
+
 // Bezier path of an event: a flag, the segment count and the control points. Segment n uses
 // points[3n .. 3n+3], so a path of `segments` segments carries 3 * segments + 1 points (up to 8
 // segments, 25 points). The same 0x130-byte block is the path the event menu edits (gEvtMenuPath),
@@ -1610,13 +1615,6 @@ struct EvtNode
 
 typedef char EvtNodeSizeCheck[(sizeof(EvtNode) == 0x9c) ? 1 : -1];
 
-// Header of a loaded scene event file.
-typedef struct EvtSceneHeader
-{
-    u8 unk_00[0x14];           // 0x00
-    s32 format;                // 0x14: 4 selects the packed record table
-} EvtSceneHeader;
-
 // 16-byte record of the packed table used by format 4. Only the first eight payload bytes are
 // stored; the loaders still read the same payload fields as for EvtSceneRecord.
 typedef struct EvtScenePackedRecord
@@ -1691,7 +1689,7 @@ typedef struct EvtSceneNameRef
 typedef struct EvtSceneFile
 {
     u32 unk_00;                       // 0x00
-    u32 offset;                       // 0x04: from EvtSceneSource.fileBase
+    u32 offset;                       // 0x04: from the start of EvtSceneSource.primary
     s32 kind;                         // 0x08
     u32 unk_0c;                       // 0x0c
 } EvtSceneFile;
@@ -1728,7 +1726,7 @@ typedef struct
 typedef struct
 {
     s32 count;          // 0x00
-    s32 resources[5];   // 0x04
+    void* resources[5]; // 0x04. Address of the pack data inside the event file
     s16 ids[5];         // 0x18
     u8 unk_22[2];       // 0x22
     s32 values[5];      // 0x24
@@ -1737,50 +1735,79 @@ typedef struct
 typedef struct EvtSceneSource
 {
     u8 unk_00[8];                     // 0x00
-    u32 word08;                       // 0x08: loaded from the event entry (FUN_0036db20)
+    EvtMovieFile* ownedTableA;        // 0x08: the default table the event reader allocated when its file was missing (FUN_0036db20)
     u8 unk_0c[4];                     // 0x0c
-    s32 fileBase;                     // 0x10: address of the package's file data
-    u8 unk_14[4];                     // 0x14
+    EvtMovieFile* primary;            // 0x10: the package file; the sections lie behind its image
+    EvtMovieSection* primaryRecords;  // 0x14
     char (*names)[0x20];              // 0x18: node names, 0x20 bytes each
-    u8 unk_1c[0x18];                  // 0x1c
+    s32 count1C;                      // 0x1c
+    u8* unk20;                        // 0x20
+    s32 count24;                      // 0x24
+    u8* unk28;                        // 0x28
+    u8* unk2C;                        // 0x2c
+    u8* unk30;                        // 0x30
     MtEvtCustomEntry* entries;        // 0x34: the custom-event entry table (0x20 bytes each)
     s32 entryCount;                   // 0x38
-    u8 unk_3c[4];                     // 0x3c
+    u8* unk3C;                        // 0x3c
     EvtSceneFile* files;              // 0x40
     s32 fileCount;                    // 0x44
-    u8 unk_48[0xc];                   // 0x48
+    u8* unk48;                        // 0x48
+    BmdHeader* message;               // 0x4c: the message file of the movie
+    s32 count50;                      // 0x50
     EvtSceneNameRef* nameRefs;        // 0x54
     s32 nameCount;                    // 0x58
-    u8 unk_5c[4];                     // 0x5c
+    u8* unk5C;                        // 0x5c
     EvtCutinSequenceTable* cutinTable; // 0x60: the cut-in sequences (mt_evtCutin.c)
     EvtBezierPath* blocks;            // 0x64: array of paths
-    u8 unk_68[8];                     // 0x68
-    u32 word70;                       // 0x70: loaded from the event entry
+    s32 count68;                      // 0x68
+    u8 unk_6c[4];                     // 0x6c
+    EvtMovieFile* ownedTableB;        // 0x70: loaded from the event entry
     u8 unk_74[8];                     // 0x74
-    u32 word7c;                       // 0x7c: loaded from the event entry
+    EvtMovieFile* ownedTableC;        // 0x7c: loaded from the event entry
     u8 unk_80[4];                     // 0x80
-    EvtSceneHeader* header;           // 0x84
-    u8 unk_88[0xc];                   // 0x88
+    EvtMovieFile* header;             // 0x84: the scene file; its format 4 selects the packed record table
+    EvtMovieSection* headerRecords;   // 0x88
+    u8* unk8C;                        // 0x8c
+    s32 count90;                      // 0x90
     EvtSceneInfo* times;              // 0x94
     EvtScenePackedRecord* packedRecords; // 0x98
     EvtSceneRecord* records;          // 0x9c
-    u8 unk_a0[8];                     // 0xa0
+    EvtMovieFile* overlay;            // 0xa0
+    EvtMovieSection* overlayRecords;  // 0xa4
     EvtSceneRecord* altRecords;       // 0xa8: kind 5 / 0x13 records of files with header format 6 or more
     s32 altRecordCount;               // 0xac
     s32 recordCount;                  // 0xb0
-    u8 unk_b4[8];                     // 0xb4
+    u8* unkB4;                        // 0xb4
+    s32 countB8;                      // 0xb8
     EvtBlock30* pathBlocks;           // 0xbc
-    u8 unk_c0[0x44];                  // 0xc0
+    s32 countC0;                      // 0xc0
+    u8* unkC4;                        // 0xc4
+    s32 countC8;                      // 0xc8
+    u8* unkCC;                        // 0xcc
+    s32 countD0;                      // 0xd0
+    u8* unkD4;                        // 0xd4
+    s32 countD8;                      // 0xd8
+    u8* unkDC;                        // 0xdc
+    s32 countE0;                      // 0xe0
+    u8* unkE4;                        // 0xe4
+    s32 countE8;                      // 0xe8
+    u8* unkEC;                        // 0xec
+    s32 countF0;                      // 0xf0
+    u8* unkF4;                        // 0xf4
+    s32 countF8;                      // 0xf8
+    u8* unkFC;                        // 0xfc
+    s32 count100;                     // 0x100
     EvtSceneKey* keys;                // 0x104
     s32 keyCount;                     // 0x108
-    u8 unk_10c[8];                    // 0x10c
-    u32 word114;                      // 0x114: the next five come from the event entry (FUN_0036db20)
-    u32 word118;                      // 0x118
-    u32 word11c;                      // 0x11c
+    u8* unk10C;                       // 0x10c
+    s32 count110;                     // 0x110
+    HCdvd* dirA;                      // 0x114: the event reader's archive requests (FUN_0036db20)
+    HCdvd* dirB;                      // 0x118
+    HCdvd* dirC;                      // 0x11c
     u32 majorNo;                      // 0x120
     u32 minorNo;                      // 0x124
-    u8 unk_128[4];                    // 0x128
-    void* block;                      // 0x12c: heap block FUN_00394c30 releases with the source (FUN_00394ce0 creates it)
+    s32 unk128;                       // 0x128
+    s32* slots;                       // 0x12c: 0x7f words, cleared; FUN_00394c30 releases the block with the source
 } EvtSceneSource;
 
 typedef char EvtSceneSourceSizeCheck[(sizeof(EvtSceneSource) == 0x130) ? 1 : -1];
@@ -2111,8 +2138,8 @@ typedef struct EvtEventWork
     MtEvtCustomList5 list2;         // 0x7f4: type-2 custom entries (ids from 31000)
     EvtMessageWindow messageWindow; // 0x82c
     RwV4d functionCurvePreview;     // 0x84c: editable control point pairs
-    u32 packedColor;                 // 0x85c: colour of the selected effect resource
-    void* colorHandle;               // 0x860: model whose colour is applied (the type-10 resource's model)
+    RwRGBA packedColor;              // 0x85c: colour of the selected resource (the type-10 model's, or the type-11 effect object's packed colour)
+    Model* colorHandle;              // 0x860: model whose colour is applied (the type-10 resource's model)
     void* packedHandle;              // 0x864: effect object whose colour is applied (the type-11 resource's handle)
     u8 unk_868[8];                 // 0x868
     RwRGBAReal sceneAmbientColor;  // 0x870

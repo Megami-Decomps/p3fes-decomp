@@ -1,4 +1,5 @@
 #include "libc.h"
+#include "h_dbprt.h"
 
 
 
@@ -22,7 +23,6 @@
 
 
 s32 FUN_003cfac0(FclBankSlot* slot);
-s32 func_00106ff0(s16 slotIndex);
 void func_00106730(s16 id);
 
 
@@ -55,9 +55,6 @@ void* FUN_003c5460();
 void FUN_003c6f50(NmContext* ctx);
 
 u32 LAB_003c5170[];
-s32 FUN_00195540(void);
-s32 mdlStreamRead(s32 param_1);
-void mdlDestroy(u32 param_1);
 
 s32 datGetFlag(s32 param_1);
 s32 FUN_003c5180(s32 param_1, s32 param_2);
@@ -105,7 +102,7 @@ static inline s32 FclBankSlotSharesOwner(FclBankSlot* slot)
 
 // FUN_003CFE50
 #pragma opt_loop_invariants on /* measured W161: without it nd 0 -> 56 */
-s32 FUN_003cfe50(void)
+void* FUN_003cfe50(KwlnTask* task)
 {
     FclBankSlot* slot;
     FclBankTable* table;
@@ -185,7 +182,7 @@ s32 FUN_003cfe50(void)
         slot++;
     }
     FUN_003cfb50();
-    return 0;
+    return NULL;
 }
 #pragma opt_loop_invariants off
 

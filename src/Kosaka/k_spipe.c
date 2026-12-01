@@ -1,4 +1,5 @@
 #include "Kosaka/k_spipe.h"
+#include "rwEngineCalls.h"
 #include "Kosaka/k_clump.h"
 #include "include_asm.h"
 #include "rw/rwplcore.h"
@@ -51,10 +52,7 @@ typedef struct FldShadowRenderTex
 #define FLDSHADOW_MODEL_FLAGS_SHADOWPASS 0x0004
 extern void FUN_004f1780(RwRaster* raster, u32 enabled);
 extern void* func_004d0be0(void* texture, RwRaster* raster);
-extern RwCamera* func_004d1840(RwCamera* camera, RwFrame* frame);
 extern void func_00317a20(Model* model);
-extern void* FUN_004caf80(void* frame);
-extern void* func_004cde90(void* raster);
 extern void* func_004ca030(void* camera);
 extern RwSphere* func_004912b0(void* atomic);
 extern RwV3d* func_004c6c20(RwV3d* pointsOut, const RwV3d* pointsIn, u32 pointCount, const RwMatrix* matrix);
@@ -65,7 +63,6 @@ extern RwRGBA gFldShadowRingColor;
 extern void* func_00494cc0(void* colorData);
 extern void* func_00491a80(void* renderObject);
 extern void func_003176c0(Model* model);
-extern void func_00318b90(Model* model);
 extern RpMaterial* func_00494be0(void);
 extern RpGeometry* func_00493710(s32 numVertices, s32 numTriangles, u32 format);
 extern RpGeometry* func_00493210(RpGeometry* geometry, RpTriangle* triangle, RwUInt16 vertex1, RwUInt16 vertex2, RwUInt16 vertex3);

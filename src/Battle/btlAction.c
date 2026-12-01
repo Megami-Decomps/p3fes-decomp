@@ -724,7 +724,7 @@ void FUN_0028a540(BtlAction* action, u16 id, s16* out1, s16* out2, s16* out3, s1
         return;
     }
 
-    type = FUN_003082f0(unit->datUnit, id);
+    type = func_003082f0(unit->datUnit, id);
     switch (type)
     {
     case 0:
@@ -795,7 +795,7 @@ void btlAction0028a780(BtlAction* action)
     }
     if (gBtl->unk_18 & 8)
     {
-        packet = FUN_002bc7e0(8);
+        packet = func_002bc7e0(8);
         packet->actionUID = action->uid;
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
     }
@@ -848,7 +848,6 @@ void btlActionUpdateStateStandBy(BtlAction* action)
 /* Pair nd/obj: LI+CS=1377/2060 LI+LT=1339/1984 LI+PR=1392/2044 LI+SR=1392/2044 LI+DA=1392/2044 CS+LT=1334/2000 CS+PR=1377/2060 CS+SR=1377/2060 CS+DA=1377/2060 LT+PR=1339/1984 LT+SR=1339/1984 LT+DA=1339/1984 PR+SR=1392/2044 PR+DA=1392/2044 SR+DA=1392/2044; retain CS+LT. */
 extern s32 func_002e42e0(BtlAction* action);
 extern s32 FUN_002d1a70(void);
-extern BtlPacket* func_002d7e20(BtlAction* source, BtlAction* target, BtlTargetResult* result, u16 first, u16 second);
 // FUN_0028aa20
 void btlActionInitStateStart(BtlAction* action)
 {
@@ -995,7 +994,7 @@ void btlActionInitStateStart(BtlAction* action)
             btlPacketRegister(childPacket, BTLPACKET_TYPE_1);
             FUN_002d5dc0(&argBlock);
             argBlock.statusFlags = 0x100;
-            childPacket = func_002d7e20(action, action, &argBlock, 1, 1);
+            childPacket = FUN_002d7e20(action, action, &argBlock, 1, 1);
             childPacket->unk_00 = 5;
             childPacket->parentUID = movePacket->uid;
             childPacket->actionUID = action->uid;
@@ -2326,18 +2325,12 @@ void btlActionUpdateStateReady(BtlAction* action)
     }
 }
 
-/* W373 pragma sweep nd/obj: base 1396/1948; singles LI=1444/1992 CS=1459/2020 LT=1362/1936 PR=1397/1948 SR=1396/1948 DA=1396/1964; retain LT on. */
+/* measured: btlActionInitStateMoveTarget needs opt_lifetimes on (51 edits without it, 0 edits with it: unit/targetUnit webs recolour per branch as in retail). */
+#pragma push
 #pragma opt_lifetimes on
-/* Retail algorithm: target distance/facing, helper-offset chain, camera dispatch, and move-speed packet; implemented 1976/2112 bytes (94%); remaining register/layout differences. */
 extern s32 func_002d63b0(BtlUnit* persona, s16 id, s32 mode);
 extern void func_0027f940(BtlUnit* persona, BtlUnit* unit, BtlUnit* target, s16 id, RwV3d* out, s32 first, s32 second);
-/* Residual: 2 edits at 527/527 instructions (was 32): the two flags are initialised in retail's order, `doMove = 1; usesUnit = 1;` (the second variable is
- * the register copy of the first, so the first one keeps the saved register and the copy is the spilled word at 0xCC: this alone took 32 to 9), and the
- * persona branch's reach is `scale = a * b; scale += c * d; scale += reach; scale += 50.0f;` (each radius product loads right before its fused op,
- * variable-first adds: 9 to 2). Left: retail loads `action->target.targetedActions[0]` (`lw $v0,0x38`) one instruction before `unit = action->unit` in the
- * persona arm; writing `targetUnit` first swaps the colours of the two units (17). Earlier moves kept: the camera-state pair with its own packet tail per
- * arm, `moveSlot` and `unitId` formed before the genus switch, `moveFlags |= 8`, the distance-minus-radii chain as two statements, the skill id as `s16`. */
-// FUN_0028df00 NONMATCHING
+// FUN_0028df00
 void btlActionInitStateMoveTarget(BtlAction* action)
 {
     u16 speedIndex;
@@ -2350,7 +2343,6 @@ void btlActionInitStateMoveTarget(BtlAction* action)
     BtlPacket* movePacket;
     BtlPacket* packet;
     BtlUnit* unit;
-    u16 pose;
     s32 doMove;
     s32 closeIn;
     f32 scale;
@@ -2371,6 +2363,7 @@ void btlActionInitStateMoveTarget(BtlAction* action)
     RwV3d targetCenter;
     u16 estimate;
     BtlUnit* targetUnit;
+    BtlAction* targetAction;
 
     specific = action->target.specificId;
     doMove = 1;
@@ -2384,7 +2377,7 @@ void btlActionInitStateMoveTarget(BtlAction* action)
     packet->actionUID = action->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
     action->flags |= 0x200;
-    if (gBtlSkillTable[(u32)specific].flags & 2)
+    if (gBtlSkillTable[specific].flags & 2)
     {
         switch (action->unit->genus)
         {
@@ -2397,8 +2390,9 @@ void btlActionInitStateMoveTarget(BtlAction* action)
                 }
                 else
                 {
+                    targetAction = action->target.targetedActions[0];
                     unit = action->unit;
-                    targetUnit = action->target.targetedActions[0]->unit;
+                    targetUnit = targetAction->unit;
                     btlUnitGetSphereWorldCenter(unit, &center);
                     btlUnitGetGridSphereCenterTowardTarget(targetUnit, unit, &targetCenter);
                     if (btlTargetVectorDistance(&center, &targetCenter) < 500.0f)
@@ -2421,7 +2415,8 @@ void btlActionInitStateMoveTarget(BtlAction* action)
             else
             {
                 reachKind = FUN_002d5e10(action) != 0 ? 0xb : 4;
-                reach = func_002812d0(action->unit, action->target.targetedActions[0]->unit, reachKind);
+                targetAction = action->target.targetedActions[0];
+                reach = func_002812d0(action->unit, targetAction->unit, reachKind);
             }
             break;
         }
@@ -2436,10 +2431,11 @@ void btlActionInitStateMoveTarget(BtlAction* action)
         {
         case UNIT_GENUS_PC:
             unit = action->unit;
-            targetUnit = action->target.targetedActions[0]->unit;
+            targetAction = action->target.targetedActions[0];
+            targetUnit = targetAction->unit;
             personaUnit = unit->personaUnit;
             mode = btlActionHasNoTargetClass(action);
-            id = (s16)specific;
+            id = specific;
             estimate = btlCommandGetPlacementCategory(personaUnit, unit, id, mode);
             canReach = func_002d63b0(personaUnit, id, mode);
             btlUnitGetSphereWorldCenter(unit, &center);
@@ -2456,7 +2452,7 @@ void btlActionInitStateMoveTarget(BtlAction* action)
             {
                 gap += unit->sphereRadius * unit->scale;
                 gap += targetUnit->sphereRadius * targetUnit->scale;
-                func_0027f940(personaUnit, unit, targetUnit, (s16)estimate, &moveTarget, 0, 2);
+                func_0027f940(personaUnit, unit, targetUnit, estimate, &moveTarget, 0, 2);
                 reach = btlTargetVectorDistance(&moveTarget, &targetCenter);
                 scale = 300.0f;
                 scale += unit->sphereRadius * unit->scale;
@@ -2479,7 +2475,8 @@ void btlActionInitStateMoveTarget(BtlAction* action)
             break;
         case UNIT_GENUS_EC:
             reachKind = FUN_002d5e10(action) != 0 ? 0xb : 4;
-            reach = func_002812d0(action->unit, action->target.targetedActions[0]->unit, reachKind);
+            targetAction = action->target.targetedActions[0];
+            reach = func_002812d0(action->unit, targetAction->unit, reachKind);
             break;
         }
     }
@@ -2489,7 +2486,7 @@ void btlActionInitStateMoveTarget(BtlAction* action)
         movePacket = NULL;
         moveFlags = 0;
         speedIndex = 2;
-        moveSlot = !(gBtlSkillTable[(u32)action->target.specificId].flags & 2);
+        moveSlot = !(gBtlSkillTable[action->target.specificId].flags & 2);
         unit = action->unit;
         unitId = unit->datUnit->id;
         switch (unit->genus)
@@ -2505,7 +2502,8 @@ void btlActionInitStateMoveTarget(BtlAction* action)
         {
             if (closeIn == 0)
             {
-                targetUnit = action->target.targetedActions[0]->unit;
+                targetAction = action->target.targetedActions[0];
+                targetUnit = targetAction->unit;
                 btlUnitGetSphereWorldCenter(unit, &center);
                 btlUnitGetGridSphereCenterTowardTarget(targetUnit, unit, &targetCenter);
                 offset.x = center.x - targetCenter.x;
@@ -2536,7 +2534,8 @@ void btlActionInitStateMoveTarget(BtlAction* action)
         }
         if (usesUnit == 1)
         {
-            movePacket = btlUnitCreateMoveToUnitPacket(action->unit, action->target.targetedActions[0]->unit, reach, speed, moveFlags | 0x40);
+            targetAction = action->target.targetedActions[0];
+            movePacket = btlUnitCreateMoveToUnitPacket(action->unit, targetAction->unit, reach, speed, moveFlags | 0x40);
             movePacket->actionUID = action->uid;
             btlPacketRegister(movePacket, BTLPACKET_TYPE_0);
         }
@@ -2564,7 +2563,7 @@ void btlActionInitStateMoveTarget(BtlAction* action)
         action->flags &= ~0x10;
     }
 }
-#pragma opt_lifetimes reset
+#pragma pop
 // FUN_0028E740
 void btlActionUpdateStateMoveTarget(BtlAction* action)
 {
@@ -3414,7 +3413,7 @@ void btlActionUpdateStateAttack(BtlAction* action)
                     packet->parentUID = hitUID;
                     btlPacketRegister(packet, BTLPACKET_TYPE_1);
                 } else if (FUN_002d6210(action) == 1 && FUN_002d5f50(action) == 0) {
-                    packet = btlVoice002e2be0(action, 0xf, FUN_003082f0(action->unit->datUnit, action->target.specificId), 0, 0);
+                    packet = btlVoice002e2be0(action, 0xf, func_003082f0(action->unit->datUnit, action->target.specificId), 0, 0);
                     packet->unk_00 = 5;
                     packet->parentUID = hitUID;
                     btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -4753,7 +4752,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
             packet->preUpdateDelay = maxDelay;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
         } else if (FUN_002d6210(action) == 1 && FUN_002d5f50(action) == 0 && hitFlag40 == 0) {
-            packet = btlVoice002e2be0(action, 0xf, FUN_003082f0(action->unit->datUnit, skillId), 0, 0);
+            packet = btlVoice002e2be0(action, 0xf, func_003082f0(action->unit->datUnit, skillId), 0, 0);
             packet->unk_00 = 5;
             packet->parentUID = chargeUID;
             packet->preUpdateDelay = maxDelay;
@@ -5086,7 +5085,6 @@ void btlActionInitStateSummon(BtlAction* action)
 /* Pair nd/obj: LI+CS=1324/2188 LI+LT=1210/2172 LI+PR=1531/2196 LI+SR=1253/2180 LI+DA=1252/2180 CS+LT=1270/2180 CS+PR=1325/2188 CS+SR=1324/2188 CS+DA=1324/2188 LT+PR=1446/2180 LT+SR=1210/2172 LT+DA=1210/2172 PR+SR=1503/2188 PR+DA=1503/2188 SR+DA=1254/2180; retain LT on. */
 #pragma opt_loop_invariants on /* measured: FUN_00295160 edits 107 -> 8 (the command-record stride multiply is hoisted out of the spawn loop), then 0 with the source forms below */
 extern BtlPacket* func_002d8330(BtlAction* action);
-extern BtlPacket* func_002bc7e0(s32 flags);
 // FUN_00295160
 void btlActionUpdateStateSummon(BtlAction* action)
 {
@@ -6747,7 +6745,7 @@ void btlActionUpdateStateRoundUp(BtlAction* action)
             packet->unk_47 &= ~0x20;
             packet->actionUID = actionUID;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
-            hitPacket = func_002d7e20(action, resultAction, &targetAction->results[k], targetAction->unk_cc, targetAction->unk_ce);
+            hitPacket = FUN_002d7e20(action, resultAction, &targetAction->results[k], targetAction->unk_cc, targetAction->unk_ce);
             hitPacket->unk_00 = 5;
             hitPacket->parentUID = animPacket->uid;
             hitPacket->actionUID = actionUID;
@@ -6778,7 +6776,7 @@ void btlActionUpdateStateRoundUp(BtlAction* action)
             {
                 FUN_002d5dc0(&statusResult);
                 statusResult.otherStatusFlags = 0x100000;
-                packet = func_002d7e20(targetAction, targetAction, &statusResult, 1, 1);
+                packet = FUN_002d7e20(targetAction, targetAction, &statusResult, 1, 1);
                 packet->unk_00 = 4;
                 packet->parentUID = parentUID;
                 packet->actionUID = actionUID;

@@ -47,10 +47,10 @@ typedef struct FldrcLightParam
 typedef struct FldrcFilterWork
 {
     u32 unk_00;   // 0x00
-    u32 red;      // 0x04
+    s32 red;      // 0x04
     u32 green;    // 0x08
     u32 alpha;    // 0x0c
-    u32 blue;     // 0x10
+    s32 blue;     // 0x10
 } FldrcFilterWork;
 // 12 bytes. Task data of the field script loader task
 typedef struct FldrcScriptLoadWork
@@ -65,17 +65,9 @@ extern u32 H_Cdvd_Destroy();
 extern u32 FUN_001016b0();
 typedef u32 (*KFldTaskUpdateFunc)(u32 task);
 typedef void (*KFldTaskDestroyFunc)(u32 task);
-extern u32 func_0019fdd0();
-extern u32 func_0019fe20();
-extern u32 func_0019fe70();
-extern u32 func_0019fec0();
 extern u32 func_001a6350();
 extern u32 FUN_001a64f0();
-extern u32 func_001a7710();
-extern u32 fldFilterBeginTransition();
 extern void FUN_001d5130(u32 alpha);
-extern u32 FUN_00318ad0();
-extern u32 FUN_00318b80();
 extern u32 FUN_0048da30();
 extern u32 FUN_0048ee70();
 extern u32 FUN_0048eed0();
@@ -101,9 +93,9 @@ extern u32 func_001d6bc0(HCdvd* request, RwMatrix* matrix, f32* fov,
 u32 func_001b09b0(void);
 FldrcRes* FldRc_CreateResourceFromPath(const char* path);
 void* FldRc_CreateResource(s16 majorId, s16 minorId);
-void FUN_001b5e30(u32 color, const void* scale);
+void FUN_001b5e30(RpClump* clump, const void* scale);
 void FUN_001b5e60(u32 color, const void* scale);
-void FUN_001b60a0(u32 value, const void* scale);
+void FUN_001b60a0(RpClump* clump, const void* scale);
 void FUN_001b60d0(u32 value, const void* scale);
 
 
@@ -221,14 +213,14 @@ static inline void fldrc_apply_field_config(void* file)
         }
         while (modelList != NULL)
         {
-            Model* model = (Model*)FUN_00318b80((u32)modelList->mdl);
-            RpClumpForAllAtomics(model, FUN_001b6060, (u32*)&config->modelColor);
+            RpClump* clump = mdlGetClump(modelList->mdl);
+            RpClumpForAllAtomics(clump, FUN_001b6060, (u32*)&config->modelColor);
             modelList = (ResrcModelChar*)modelList->base.next;
         }
         while (npcList != NULL)
         {
-            Model* model = (Model*)FUN_00318b80((u32)npcList->mdl);
-            RpClumpForAllAtomics(model, FUN_001b6060, (u32*)&config->modelColor);
+            RpClump* clump = mdlGetClump(npcList->mdl);
+            RpClumpForAllAtomics(clump, FUN_001b6060, (u32*)&config->modelColor);
             npcList = (ResrcModelNpc*)npcList->base.next;
         }
     }
@@ -465,7 +457,6 @@ void K_Fldrc_001b0a20(s16 majorId, s16 minorId)
 static HCdvd* sFldrcLoadRequests[3]; // 00867ef8
 extern u32 func_001a02c0(void);
 extern f32 func_001a5aa0(const RwMatrix* matrix);
-extern u16 func_003b6790(u32 resId, void* data);
 extern void FUN_003b7090(u16 resTypeId);
 
 /* The .MAP starts with a word before the cell grid read by the dungeon loader. */
@@ -732,7 +723,7 @@ u32 K_Fldrc_Init(void)
                 u16 handle;
                 RwMatrix* matrix;
                 s32 i;
-                func_003b6790(0, K_Field_Get()->rcRes[0]);
+                FUN_003b6790(0, K_Field_Get()->rcRes[0]);
                 for (i = 0; i < K_Field_Get()->rcRes[0]->modelCount; i++) {
                     matrix = RwFrameGetLTM(fldrc_primary_model(i)->frame);
                     if (fldrc_primary_model(i)->type == 0 || fldrc_primary_model(i)->type == 2) {
@@ -2039,7 +2030,7 @@ void FUN_001b5610(FldrcRes* resource, const f32* color)
     u32 i;
     ResrcModelFld* node;
     void** entry;
-    u32 model;
+    RpClump* model;
 
     node = (ResrcModelFld*)MT_Scene_GetResListHead(10);
     if ((resource->flags & 1) != 0)
@@ -2049,11 +2040,11 @@ void FUN_001b5610(FldrcRes* resource, const f32* color)
     for (i = 0; i < resource->entryCount; i++)
     {
         entry = &resource->entries[i];
-        FUN_001b60a0((u32)*entry, color);
+        FUN_001b60a0(*entry, color);
     }
     while (node != NULL)
     {
-        model = FUN_00318b80(node->mdl);
+        model = mdlGetClump(node->mdl);
         FUN_001b60a0(model, color);
         node = (ResrcModelFld*)node->base.next;
     }
@@ -2066,7 +2057,7 @@ void func_001b56f0(FldrcRes* resource, const f32* color)
     ResrcModelFld* node;
     void** entry;
     RwRGBA rgba;
-    u32 model;
+    Model* model;
 
     node = (ResrcModelFld*)MT_Scene_GetResListHead(10);
     if ((resource->flags & 1) != 0)
@@ -2076,7 +2067,7 @@ void func_001b56f0(FldrcRes* resource, const f32* color)
     for (i = 0; i < resource->entryCount; i++)
     {
         entry = &resource->entries[i];
-        FUN_001b5e30((u32)*entry, color);
+        FUN_001b5e30(*entry, color);
     }
     while (node != NULL)
     {
@@ -2084,8 +2075,8 @@ void func_001b56f0(FldrcRes* resource, const f32* color)
         rgba.g = (s32)(color[1] * 255.0f + 0.5f);
         rgba.b = (s32)(color[2] * 255.0f + 0.5f);
         rgba.a = (s32)(color[3] * 255.0f + 0.5f);
-        model = (u32)node->mdl;
-        FUN_00318ad0(model, &rgba);
+        model = node->mdl;
+        mdlSetColor(model, &rgba);
         node = (ResrcModelFld*)node->base.next;
     }
 }
@@ -2130,7 +2121,7 @@ KwlnTask* K_Fldrc_CreateFilterTask(KwlnTask* parent)
 }
 
 // FUN_001b5950
-void func_001b5950(KwlnTask* task, u32 value)
+void func_001b5950(KwlnTask* task, s32 value)
 {
     FldrcFilterWork* work;
 
@@ -2150,7 +2141,7 @@ void func_001b5990(KwlnTask* task, u32 value)
 }
 
 // FUN_001b59c0
-void func_001b59c0(KwlnTask* task, u32 value)
+void func_001b59c0(KwlnTask* task, s32 value)
 {
     FldrcFilterWork* work;
 
@@ -2256,9 +2247,9 @@ void *FUN_001b5df0(void *object, void *data)
 }
 
 // FUN_001b5e30
-void FUN_001b5e30(u32 color, const void* scale)
+void FUN_001b5e30(RpClump* clump, const void* scale)
 {
-    RpClumpForAllAtomics(color, (void (*)())FUN_001b5df0, (u32)scale);
+    RpClumpForAllAtomics(clump, (void (*)())FUN_001b5df0, (u32)scale);
 }
 
 // FUN_001b5e60
@@ -2311,9 +2302,9 @@ void *FUN_001b6060(void *object, void *data)
 }
 
 // FUN_001b60a0
-void FUN_001b60a0(u32 value, const void* scale)
+void FUN_001b60a0(RpClump* clump, const void* scale)
 {
-    RpClumpForAllAtomics(value, (void (*)())FUN_001b6060, (u32)scale);
+    RpClumpForAllAtomics(clump, (void (*)())FUN_001b6060, (u32)scale);
 }
 
 // FUN_001b60d0

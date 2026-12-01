@@ -15,6 +15,7 @@
 #include "rw/rprandom.h"
 #include "Scene/mt_sceneFunc.h"
 #include "comuTable.h"
+#include "comuSasoi.h"
 
 
 
@@ -23,10 +24,9 @@
 #define SOCIAL_LINK_BLOCK (&gGlobalWork.heroStatus.socialLink)
 #define SOCIAL_DATA_POINTS_OFFSET 0xD2
 #define SOCIAL_DATA_COUNTER_OFFSET 0xD6
-extern u8* FUN_00172c50(s16* outValue);
 extern s16* func_003bddd0(void);
 extern void func_0017ac60(DatSocialLinkDate date);
-extern void func_001828d0(s16 itemId, void* itemData);
+extern u32 func_001828d0(s16 itemId, DatEquipment* itemData);
 
 
 // 005dc050
@@ -1575,23 +1575,20 @@ s32 datGetAiTactic(s16 pcId)
     return gPcs[pcId].unit.aiTactic;
 }
 
-/* Residual: 5 edit instructions (measured). Retail forms the address of the counter byte as one folded constant (lui/addiu 0x836773) and adds the
- * index; the member form adds the index to the gGlobalWork base first and the member offset (0x4ff) last. Only a separate byte array at
- * 00836773 reaches retail's shape, which would be a second model of the same bytes, so the function keeps the member form and is NONMATCHING. See docs/notes/gglobalwork-one-object-or-several.md. */
-// FUN_0016ddd0 NONMATCHING
+// FUN_0016ddd0
 void func_0016ddd0(s32 index)
 {
-    u8* value;
+    u8* counters;
 
     K_ASSERT(index < 8 && index >= 0, 1257);
-    value = SOCIAL_LINK_BLOCK->extraCounters + index;
-    if (*value < 200)
+    counters = SOCIAL_LINK_BLOCK->extraCounters;
+    if (counters[index] < 200)
     {
-        *value += 1;
+        counters[index] += 1;
     }
     else
     {
-        *value = 200;
+        counters[index] = 200;
     }
 }
 

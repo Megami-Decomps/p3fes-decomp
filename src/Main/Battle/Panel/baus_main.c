@@ -1,4 +1,5 @@
 #include "Utils.h"
+#include "Battle/btlTargetGeometry.h"
 #include "include_asm.h"
 #include "Kosaka/k_assert.h"
 #include "Main/Battle/Panel/bp_panelWork.h"
@@ -31,14 +32,6 @@ typedef struct PanelQuaternion {
     f32 w;
 } PanelQuaternion;
 
-typedef struct PanelVideoMode {
-    s32 width;
-    s32 height;
-    s32 depth;
-    u32 flags;
-    s32 refreshRate;
-    s32 format;
-} PanelVideoMode;
 
 typedef struct PanelMatrix {
     PanelVec3 right;
@@ -751,7 +744,6 @@ void func_00208b30(void)
 }
 #pragma pop
 
-extern s32 func_002d20a0(RwV3d* position, f32* screen);
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_00208F60
@@ -763,7 +755,7 @@ void func_00208f60(void)
     BausPanelRow* row;
     BausFrame* frame;
     u8 color[4];
-    f32 screen[2];
+    RwV2d screen;
     f32 origin[2];
     RwV3d position;
     BpTexGeometry rect;
@@ -785,12 +777,12 @@ void func_00208f60(void)
         row = &work->rows[i];
         row->flags &= ~1u;
         func_00280580(func_001ff430(row->unitId), &position);
-        if (func_002d20a0(&position, screen) == 0) {
+        if (btlTargetFindInRange(&position, &screen) == 0) {
             row->flags |= 1;
         }
         if ((row->flags & 1) == 0) {
-            x = screen[0] - 55.0f;
-            y = 20.0f + (screen[1] - 55.0f);
+            x = screen.x - 55.0f;
+            y = 20.0f + (screen.y - 55.0f);
             for (j = 0; j < row->count; j++) {
                 /* The second compare is dead, but retail emits both. */
                 if (row->values[j] == 0 && row->values[j] != -1) {

@@ -7,6 +7,7 @@
 #include "rw/rwcore.h"
 #include "Kernel/Kwln/kwln.h"
 #include "libc.h"
+#include "rwEngineCalls.h"
 
 #define BCM_29_STATE(state, value) (*setStatePtr)((state), (void *)(value))
 #define BCM_29_QUAD(vertices, count, a, b, c) (*setQuadPtr)((RwIm2DVertex *)(vertices), (count), (a), (b), (c))
@@ -21,13 +22,8 @@ extern f32 sinf(f32 value);
 extern f32 FUN_0052e6d8(f32 value);
 extern void bpTexCollectLeaves(void* node, void* values, s32* count);
 
-extern void func_004cde90(void* resource);
 extern f32 func_0052ea18(f32 x, f32 y);
 extern f32 sqrtf(f32 value);
-extern void* func_004cdf30(RwRaster* raster, u32 palette);
-extern void* func_004ce200(RwRaster* raster, void* mipData, u32 level);
-extern void func_004cde40(RwRaster* raster);
-extern void func_004cde00(RwRaster* raster);
 
 typedef struct BpTexTexture
 {
@@ -892,7 +888,7 @@ RwRaster* bpTexCreateTmxRaster(void* tmxMemory)
         }
         func_004cde40(raster);
     }
-    pixelsOut = (u8*)func_004ce200(raster, NULL, 1);
+    pixelsOut = func_004ce200(raster, 0, 1);
     switch (depth)
     {
     case 0x20:

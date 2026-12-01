@@ -29,15 +29,13 @@ extern void func_0024a7f0(void);
 extern void func_0024a870(void);
 extern void func_0024ac90(void);
 extern u32 func_00276cc0(void);
+extern void func_001fb4b0(u8*, s32, s32, u8, u8*, u8*);
+extern u16 func_001fb560();
 extern void brLvpnlDisableDrawing(void);
 extern void brLvpnlEnableDrawing(void);
 extern void sdkSndStartStream(s32, s32, s32, s32);
 extern void sdkSndStartStream(s32, s32, s32, s32);
 extern DatPersonaWork* FUN_001749a0(u16);
-extern void FUN_00176100(DatPersonaWork*, u8*);
-extern void FUN_00175ce0(DatPersonaWork*, u8*);
-extern void func_001fb4b0(u8*, s32, s32, u8, u8*, u8*);
-extern u8* FUN_00275050(s32);
 extern s32 func_00274f00(void);
 extern u32 func_002741f0(void);
 extern const char* PTR_s_Strength_0068ed70[];
@@ -45,7 +43,6 @@ extern u32 gp0xffff97d0;
 extern void sprintf(void*, ...);
 extern u32 func_001828d0(s16 id, DatEquipment* out);
 /* Unprototyped: retail passes the halfword persona id zero-extended (lhu) to these two, while their definitions take an s16. */
-extern u16 func_001fb560();
 extern u32 func_001fba70();
 void brpSeq00273980(void);
 void brpSeq00273c00(void);
@@ -112,11 +109,15 @@ void func_00272380(void)
     gBrpSeqWork = NULL;
 }
 
-// FUN_00272400 NONMATCHING
+/* measured: func_00272400 6 edit instructions (nd 15) -> 0 with opt_loop_invariants on: retail computes work + i (base first, `addu $v1, $s1, $a1`) and loads the
+ * row field at a displacement from it (lhu 0x60 for the initial skills, lbu 0x5a for the stat gains, sh 0x1c4 + 8 * i for the unlocked skill rows), which is the
+ * loop-invariant base of the plain `work->initialSkills[i]`, `work->initialBonus.bonusNaturalStats[i]` and `work->unlockedSkills[i]` subscripts. The same
+ * pragma gives 0 on func_00273e90. opt_lifetimes alone, opt_propagation off, opt_common_subs off and opt_strength_reduction off: 6 or more. */
+#pragma push
+#pragma opt_loop_invariants on
+// FUN_00272400
 void func_00272400(const BrpSeqParam *param)
 {
-    // Residual: nd 15, 6 edit instructions (operand order only). Retail computes work + i (base first: addu $s1, offset) once per row access and loads the row field at a displacement from it (lhu 0x60($v1) for the initial skills, lbu 0x5a for the stat gains, 0x1c4 + 8 * i for the unlocked skill rows), the shape of ((BrpSeqWork*)((u8*)work + i))->field: byte-offset pointer arithmetic, which was the matching form (0 edits) and is banned.
-    // Tried, all nd 15 / 6 edits: work->initialSkills[i], *(work->initialSkills + i), (work->unlockedSkills + i)->skillId, in every combination of the three rows. A later pass could try a row struct whose stride equals the shift, or a table whose index is genuinely a byte offset if retail's data supports it.
     BrpSeqWork *work;
     u16 *skills;
     s32 skillCount;
@@ -150,7 +151,7 @@ void func_00272400(const BrpSeqParam *param)
     work->persona = FUN_001749a0(work->personaId);
     K_ASSERT(datPersonaCanLevelUp(work->persona) != 0, 0xe8);
     persona = work->persona;
-    FUN_00175ce0(persona, &work->initialLevelDiff);
+    func_00175ce0(persona, &work->initialBonus);
     work->growthTable = &gDatPersonaLearnTable[work->personaId];
 
     skillCount = (s32)datPersonaCountValidSkills(work->persona);
@@ -162,7 +163,7 @@ void func_00272400(const BrpSeqParam *param)
     persona = work->persona;
     difference = (s32)persona->level -
                  (s32)gPersonaTable[persona->id].baseLevel;
-    levelDiff = work->initialLevelDiff;
+    levelDiff = work->initialBonus.bonusLevel;
     func_001fb4b0((u8 *)work->growthTable->skills, 0x10, difference,
                  levelDiff, (u8 *)&work->nextGrowthIndex,
                  (u8 *)&work->growthCount);
@@ -170,21 +171,21 @@ void func_00272400(const BrpSeqParam *param)
     work->unlockedSkillCursor = 0;
     work->pendingSkillCount = func_00274f00();
     persona = work->persona;
-    FUN_00176100(persona, &work->initialLevelDiff);
+    func_00176100(persona, &work->initialBonus);
     if (func_002741f0() != 0)
         work->flags |= 0x10;
 
     work->firstStatIndex = 0;
     for (i = 0; i < 5; i++)
     {
-        if (work->statGains[i] != 0)
+        if (work->initialBonus.bonusNaturalStats[i] != 0)
             break;
     }
     work->firstStatIndex = i;
     work->lastStatIndex = 0;
     for (i = 0; i < 5; i++)
     {
-        if (work->statGains[i] != 0)
+        if (work->initialBonus.bonusNaturalStats[i] != 0)
             work->lastStatIndex = i;
     }
 
@@ -192,7 +193,7 @@ void func_00272400(const BrpSeqParam *param)
     work->unlockedSkillTotal = resultCount;
     for (resultIndex = 0; resultIndex < resultCount; resultIndex++)
     {
-        entry = (DatPersonaLearnEntry *)FUN_00275050(resultIndex);
+        entry = (DatPersonaLearnEntry *)func_00275050(resultIndex);
         work->unlockedSkills[resultIndex].skillId =
             entry->skillId;
         tableEntry = &gPersonaTable[work->persona->id];
@@ -207,6 +208,7 @@ void func_00272400(const BrpSeqParam *param)
     work->flags |= 0x100;
     work->flags |= 1;
 }
+#pragma pop
 
 // FUN_002727C0
 u32 func_002727c0(void)
@@ -269,14 +271,14 @@ void func_00272810(void)
                     if (slot < work->lastStatIndex) {
                         slot++;
                         while (slot < 5) {
-                            u8* gain = &work->statGains[slot];
+                            u8* gain = &work->initialBonus.bonusNaturalStats[slot];
                             if (*gain != 0) {
                                 break;
                             }
                             slot++;
                         }
                         work->firstStatIndex = slot;
-                        sprintf(text, &gp0xffff97d0, work->statGains[slot]);
+                        sprintf(text, &gp0xffff97d0, work->initialBonus.bonusNaturalStats[slot]);
                         nmMesWindowSetCurrentString(0, PTR_s_Strength_0068ed70[work->firstStatIndex]);
                         nmMesWindowSetCurrentString(1, text);
                         FUN_003c7430(1);
@@ -741,7 +743,7 @@ void func_00273b30(void)
 
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
-    sprintf(text, &gp0xffff97d0, work->statGains[work->firstStatIndex]);
+    sprintf(text, &gp0xffff97d0, work->initialBonus.bonusNaturalStats[work->firstStatIndex]);
     nmMesWindowSetCurrentString(0, PTR_s_Strength_0068ed70[work->firstStatIndex]);
     nmMesWindowSetCurrentString(1, text);
     FUN_003c7430(1);
@@ -811,11 +813,15 @@ void brpSeq00273e10(void)
     work->skillTimer = 2;
 }
 
-// FUN_00273E90 NONMATCHING
+/* measured: func_00273e90 10 edit instructions -> 0 with opt_loop_invariants on: retail keeps work + addIndex * 2 (base first) in a register across the
+ * inner scan and loads each row field at the displacement 0x60 from it (lhu 0x60($a1)), which is the loop-invariant `work->initialSkills[addIndex]`
+ * read written out in the scan test and the call (an element pointer folds the 0x60 into the address first, 10 edits at every pragma setting; the
+ * direct read without the pragma recomputes the base per iteration, 20). opt_lifetimes alone: 20. */
+#pragma push
+#pragma opt_loop_invariants on
+// FUN_00273E90
 void func_00273e90(void)
 {
-    // Residual: nd 107, 10 edit instructions. Retail keeps work + addIndex * 2 (base first) in a register across the inner scan and loads each row field at the displacement 0x60 from it (lhu 0x60($a1)); a typed element pointer u16* newSkill = &work->initialSkills[addIndex] folds the 0x60 into the address first (addiu $a1, $v1, 0x60) and the loop then loads at displacement 0.
-    // The matching form was (BrpSeqWork*)((u8*)work + addIndex * 2) read as ->initialSkills[0] (byte-offset pointer arithmetic, banned). Tried: work->initialSkills[addIndex] in the loop test (large, the base is recomputed per iteration) and the element pointer above (nd 107, 10 edits).
     s32 existingCount;
     s32 removeIndex;
     s32 addIndex;
@@ -826,7 +832,6 @@ void func_00273e90(void)
     s32 count;
     BrpSeqWork *work;
     u16 *oldSkill;
-    u16 *newSkill;
     u16 current[8];
 
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
@@ -853,18 +858,18 @@ void func_00273e90(void)
     }
     for (addIndex = 0; addIndex < work->initialSkillCount; addIndex++)
     {
-        newSkill = &work->initialSkills[addIndex];
         currentIndex = 0;
         while (currentIndex < count)
         {
-            if (*newSkill == current[currentIndex])
+            if (work->initialSkills[addIndex] == current[currentIndex])
                 break;
             currentIndex++;
         }
         if (currentIndex >= count)
-            datPersonaSetSkill(work->persona, *newSkill);
+            datPersonaSetSkill(work->persona, work->initialSkills[addIndex]);
     }
 }
+#pragma pop
 // FUN_00274030
 void func_00274030(void)
 {
@@ -1278,7 +1283,7 @@ void func_00274c00(void)
         value = (u8)datPersonaGetTotalStat(persona, stat);
         func_00279510(i, value);
         func_00279580(i, value);
-        gain = &work->statGains[i];
+        gain = &work->initialBonus.bonusNaturalStats[i];
         func_002795f0(i, *gain);
     }
 }
@@ -1465,7 +1470,7 @@ s32 func_002751e0(void)
     persona = work->persona;
     remaining = persona->level -
                 gPersonaTable[persona->id].baseLevel -
-                work->initialLevelDiff;
+                work->initialBonus.bonusLevel;
 
     for (;;)
     {
@@ -1531,9 +1536,9 @@ void func_00275440(void)
     func_00276910(&work->persona);
     func_00276d10(&work->brpParam);
     work->growTask = kwlnTaskCreateWithAutoPriority(NULL, 10, "persona grow",
-                                       (KwlnTaskUpdateFunc)brpRootUpdatePersonaGrowTask, NULL, NULL);
+                                       brpRootUpdatePersonaGrowTask, NULL, NULL);
     work->growDrawTask = kwlnTaskInitEx("persona grow draw", 0x18ab,
-                                      1, 2, (KwlnTaskUpdateFunc)brpRootUpdatePersonaGrowDrawTask, NULL, NULL);
+                                      1, 2, brpRootUpdatePersonaGrowDrawTask, NULL, NULL);
     gBrpRootWork = work;
 }
 

@@ -16,6 +16,7 @@
 #include "Event/mt_evtMisc.h"
 #include "Scene/mt_sceneFunc.h"
 #include "Main/admini.h"
+#include "Main/Battle/Data/datCalc.h"
 typedef int (*code)(...);
 typedef u32 undefined3;
 typedef u32 int3;
@@ -55,16 +56,13 @@ void* FUN_003c1440(KwlnTask* task);
 void* FUN_003c15d0(KwlnTask* task);
 void* FUN_003c1810(KwlnTask* task);
 void* FUN_003c18c0(KwlnTask* task);
-void comuTimerDestroyProcessTask(u8 *unusedTask);
+void comuTimerDestroyProcessTask(KwlnTask* task);
 void* comuTimerUpdateRevMailSeqTask(KwlnTask* task);
 void comuTimerDestroyRevMailSeqTask(KwlnTask* task);
 
 s32 FUN_00172d70(s32* outSocialLinks);
-s32 func_0039ec70(EvtMessageWindow* window, u32 resource);
-u32 func_003bb010(u64 id, u32 value);
 u32 FUN_003b91c0(u16 resId, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed);
 u8* FUN_003c3fe0(s32 socialLink);
-s32 FUN_0030bbb0(u8 index);
 s16 FUN_00171ac0(s32 socialLink);
 void FUN_00171c40(s32 socialLink, s32 enabled);
 
@@ -1041,11 +1039,11 @@ void* FUN_003c18c0(KwlnTask* task)
 }
 
 // FUN_003C1A70
-void comuTimerDestroyProcessTask(u8 *unusedTask)
+void comuTimerDestroyProcessTask(KwlnTask* task)
 {
     void* work;
 
-    work = kwlnTaskGetWorkData((KwlnTask*)unusedTask);
+    work = kwlnTaskGetWorkData(task);
     RwFree(work);
 }
 /* W389 pragma pair: opt_lifetimes on + opt_propagation off; without nd=91/object=624, with nd=40/object=624; window=624. */
@@ -1055,7 +1053,7 @@ void comuTimerDestroyProcessTask(u8 *unusedTask)
 // FUN_003C1AB0
 u32 comuTimerCreateProcessTask(KwlnTask* parent, u32 kind)
 {
-    void* step;
+    KwlnTaskUpdateFunc step;
     s32 month;
     s32 day;
     ComuTimerWork* work;
@@ -1066,39 +1064,39 @@ u32 comuTimerCreateProcessTask(KwlnTask* parent, u32 kind)
     switch (kind) {
     case 1:
         if (func_0017e050(100, month, day) == 1) {
-            step = (void*)FUN_003bff40;
+            step = FUN_003bff40;
         } else {
-            step = (void*)FUN_003c0bd0;
+            step = FUN_003c0bd0;
         }
         break;
     case 2:
         if (func_0017e050(100, month, day) != 1) {
-            step = (void*)FUN_003c0f20;
+            step = FUN_003c0f20;
         }
         break;
     case 3:
         if (func_0017e050(100, month, day) == 0) {
-            step = (void*)FUN_003c1300;
+            step = FUN_003c1300;
         }
         break;
     case 4:
         if (func_0017e050(100, month, day) == 1) {
             FUN_003bec50();
-            step = (void*)FUN_003c0d20;
+            step = FUN_003c0d20;
         } else if (clndGetCurrentWeekDay() != 6 && func_0017e050(100, month, day) == 0) {
-            step = (void*)FUN_003c0f20;
+            step = FUN_003c0f20;
         }
         break;
     case 5:
         if (func_0017e050(100, month, day) == 0) {
-            step = (void*)FUN_003c1810;
+            step = FUN_003c1810;
         }
         break;
     case 6:
-        step = (void*)FUN_003c18c0;
+        step = FUN_003c18c0;
         break;
     case 7:
-        step = (void*)FUN_003bf610;
+        step = FUN_003bf610;
     case 8:
         break;
     }
@@ -1108,8 +1106,8 @@ u32 comuTimerCreateProcessTask(KwlnTask* parent, u32 kind)
     work = RwMalloc(sizeof(ComuTimerWork), rwMEMHINTDUR_GLOBAL);
     K_ASSERT(work != NULL, 0x836);
     memset(work, 0, sizeof(ComuTimerWork));
-    return (u32)(work->task = kwlnTaskCreate(parent, "comuTimerProcess", 0xe, (KwlnTaskUpdateFunc)step,
-                                              (KwlnTaskDestroyFunc)comuTimerDestroyProcessTask, work));
+    return (u32)(work->task = kwlnTaskCreate(parent, "comuTimerProcess", 0xe, step,
+                                              comuTimerDestroyProcessTask, work));
 }
 #pragma pop
 #pragma opt_propagation reset
@@ -1150,8 +1148,8 @@ void* comuTimerUpdateRevMailSeqTask(KwlnTask* task)
     case 2:
         if (H_Cdvd_IsFileLoaded(work->fileHandle) == 1) {
             u32 fileSize;
-            void* data = H_Cdvd_CacheFindFile("event/sys/revmail.bmd", &fileSize);
-            func_0039ec70(window, (u32)data);
+            BmdHeader* data = H_Cdvd_CacheFindFile("event/sys/revmail.bmd", &fileSize);
+            func_0039ec70(window, data);
             work->state = 3;
         }
         break;
@@ -1193,12 +1191,12 @@ void* comuTimerUpdateRevMailSeqTask(KwlnTask* task)
     case 9: {
         const u8* name;
         s8 arcana;
-        const void* personaName;
+        const char* personaName;
 
         name = FUN_003c3fe0(work->socialLinks[work->mailIdx]);
         FUN_0039ef30(window, 0, name);
         arcana = func_0016df30(work->socialLinks[work->mailIdx]);
-        personaName = (const void*)FUN_0030bbb0(arcana);
+        personaName = FUN_0030bbb0(arcana);
         FUN_0039ef30(window, 1, personaName);
         FUN_0039f210(window, 0, -1, -1);
         work->state = 10;

@@ -6,9 +6,9 @@
 #include "Kosaka/k_assert.h"
 #include "temporary.h"
 #include "Main/g_data.h"
+#include "sceCalls.h"
 
 extern s32 func_0050d3a0(void);
-extern void func_0050d3f0(void);
 
 HHeapAlloc* gHeapAllocs; // 007ce04c
 u32 gHeapEnd;            // 007ce048
@@ -373,7 +373,7 @@ static void hmallocWriteSolid(u32* out, u32 value)
 #pragma push
 #pragma opt_propagation off
 // FUN_001923B0
-static s32 hmallocTaskUpdateA(KwlnTask* task)
+static void* hmallocTaskUpdateA(KwlnTask* task)
 {
     // Measured: keep the file-size load before the copy arguments (nd 10 -> 0).
     HmallocLoadWork* work;
@@ -393,11 +393,11 @@ static s32 hmallocTaskUpdateA(KwlnTask* task)
                 H_Cdvd_Destroy((HCdvd*)work->resourceA);
                 work->resourceA = NULL;
                 FUN_0016c2f0();
-                return -1;
+                return KWLNTASK_STOP;
             }
             break;
     }
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 #pragma pop
 
@@ -426,7 +426,7 @@ KwlnTask* hmallocCreateTaskA(KwlnTask* parent)
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "HonpenItemTblDataRead", (KwlnTaskUpdateFunc)hmallocTaskUpdateA, hmallocTaskDestroyA, work);
+    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "HonpenItemTblDataRead", hmallocTaskUpdateA, hmallocTaskDestroyA, work);
     if (task == NULL)
     {
         return NULL;
@@ -437,7 +437,7 @@ KwlnTask* hmallocCreateTaskA(KwlnTask* parent)
 #pragma push
 #pragma opt_propagation off
 // FUN_00192570
-static s32 hmallocTaskUpdateB(KwlnTask* task)
+static void* hmallocTaskUpdateB(KwlnTask* task)
 {
     // measured: opt_propagation off nd 4 -> 0.
     HmallocLoadWork* work;
@@ -470,11 +470,11 @@ static s32 hmallocTaskUpdateB(KwlnTask* task)
                 H_Cdvd_Destroy((HCdvd*)work->resourceB);
                 work->resourceB = NULL;
                 FUN_0016c2f0();
-                return -1;
+                return KWLNTASK_STOP;
             }
             break;
     }
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 #pragma pop
 
@@ -508,7 +508,7 @@ KwlnTask* hmallocCreateTaskB(KwlnTask* parent)
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "GojitudanItemTblDataRead", (KwlnTaskUpdateFunc)hmallocTaskUpdateB, hmallocTaskDestroyB, work);
+    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "GojitudanItemTblDataRead", hmallocTaskUpdateB, hmallocTaskDestroyB, work);
     if (task == NULL)
     {
         return NULL;

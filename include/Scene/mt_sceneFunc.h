@@ -42,4 +42,16 @@ void FUN_003bdde0(void);
 void FUN_003bec50(void);
 void FUN_003bf180(u32 value0, u32 value1, u32 value2);
 
+u32 func_003bb010(u16 id,u32 value);
+
+u32 FUN_003bb280(u16 resId);
+
+u32 FUN_003bd8b0(u32 id, u32 variant, s32 subVariant);
+
+KwlnTask* func_003bdd60(u32 handle,u32 value);
+
+u32 FUN_003bded0(s32 socialLink);
+
+u32 FUN_003beab0(u32 first, u32 second, s32* outIndex);
+
 #endif

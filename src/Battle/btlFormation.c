@@ -87,9 +87,7 @@ typedef struct FormationUpdateResult {
   u16 value3;
   u32 value4;
 } FormationUpdateResult;
-extern u32 func_00300580(u32 unit,u32 flags);
 extern void FUN_00317a20(Model* param_1);
-extern u32 func_00318b90(Model* mdl);
 u32 func_00324bd0(u32 resource);
 /* Old-style on purpose: the callers below hold the effect root as a u32 item handle, which the MdlEffectRoot* prototype rejects. */
 extern void func_00325500();
@@ -102,11 +100,11 @@ extern void btlFormationSetState(BtlFormationState* state);
 extern u32 btlFormationGetCount(BtlFormationState* state);
 extern u32 btlFormationGetIndex(BtlFormationState* state, u16 side);
 u32 btlFormationGetEntry(BtlFormationState* formation, u32 index);
-void func_002baa20(FormationLoadWork* work);
-extern bool btlFormationHasEntry(BtlFormationEffectWork* work);
-void func_002bb050(BtlFormationHoldWork* work);
-extern u32 func_002bb0b0(struct BtlFormationHoldWork* work);
-void func_002bb290(BtlFormationHoldWork* work);
+void func_002baa20(void* workData);
+extern u32 btlFormationHasEntry(void* workData);
+void func_002bb050(void* workData);
+extern u32 func_002bb0b0(void* workData);
+void func_002bb290(void* workData);
 extern BtlEffectNode* btlEffectAllocEntry(int resource);
 extern u32 btlEffectFreeEntry(int resource, BtlEffectNode* node);
 typedef u32 (*FormationPredicate)(int unit,u32 selector);
@@ -189,8 +187,8 @@ typedef u16 undefined2;
 typedef u64 undefined8;
 typedef void undefined;
 #define CONCAT44(hi, lo) ((((u64)(hi)) << 32) | (u32)(lo))
-void LAB_002b8970(u8 *context);
-void LAB_002b8b50(u8 *packetWork);
+void LAB_002b8970(void* workData);
+void LAB_002b8b50(void* packetWork);
 extern BtlFormationEntry D_00694F10[];
 
 /* The formation row of an entry index; the index is unsigned wherever it comes from (the s16 selection is converted at the call). */
@@ -709,8 +707,9 @@ void func_002b77c0(BtlUnit* unit)
 
 
 // FUN_002b79e0
-u32 FUN_002b79e0(BtlFormationMoveWork* work)
+u32 FUN_002b79e0(void* workData)
 {
+    BtlFormationMoveWork* work = workData;
   BtlUnit* source;
   BtlUnit* target;
   const BtlActorGeometry* bounds;
@@ -764,7 +763,7 @@ BtlPacket* btlFormationCreateMovePacket(BtlUnit* source, BtlUnit* target, f32 di
     BtlPacket* packet;
 
     packet = btlPacketCreate(0xb00, 0x10);
-    packet->updateFunc = (BtlPacketUpdateFunc)FUN_002b79e0;
+    packet->updateFunc = FUN_002b79e0;
     work = packet->workData;
     work->source = source;
     work->target = target;
@@ -787,17 +786,10 @@ extern u16 btlTargetGetUnitIndex(BtlTarget* target);
  * group-side placement stays in a float register across the normalise call, as in retail). */
 #pragma push
 #pragma opt_propagation off
-// FUN_002b7c50 NONMATCHING
-u32 btlFormationUpdateStepPacket(BtlFormationStepWork* work)
+// FUN_002b7c50
+u32 btlFormationUpdateStepPacket(void* workData)
 {
-    // Residual: 11 edits (808 of 809 instructions). The persona distance test is an if/else whose then-arm retail emptied:
-    // c.lt.s; bc1f over its own `b` stub (0x002B80DC / 0x002B80E4, target 0x002B81D0), no executed copy; ours is one bc1t.
-    // b210 keeps such an arm only when it assigns a variable the else arm also assigns and the copy is coalesced away: a
-    // self-assignment of distance, actorRadius or extraDistance measures 0 edits, but that is a self-cancelling placeholder
-    // (the original was more likely a copy from a second variable the allocator coalesced, which retail cannot name) and is
-    // not used (project ruling). Folding forms, 11 edits each: an empty arm, a null statement, (void)distance, a dead block
-    // local, an empty inline, self-assignments of margin, shouldMove or category. extraDistance = 0.0f leaves the stub but
-    // ends the $f22 zero that retail keeps live through the arm (291 edits).
+    BtlFormationStepWork* work = workData;
     RwV3d unitCenter;
     RwV3d facingCenter;
     RwV3d farthestCenter;
@@ -823,6 +815,7 @@ u32 btlFormationUpdateStepPacket(BtlFormationStepWork* work)
     u16 specificId;
     u32 shouldMove;
     f32 distance;
+    f32 initialGap;
     f32 actorRadius;
     f32 extraDistance;
     f32 length;
@@ -905,7 +898,7 @@ u32 btlFormationUpdateStepPacket(BtlFormationStepWork* work)
                         // Retail reads shouldMove unassigned (002b8200) when the actor has no persona.
                         shouldMove = btlCommandIsMovement(persona, specificId, 1);
                         category = (s16)btlCommandGetPlacementCategory(persona, unit, specificId, 1);
-                        distance = distance - unit->sphereRadius * unit->scale;
+                        initialGap = distance - unit->sphereRadius * unit->scale;
                         if (shouldMove == 0)
                         {
                             switch ((s16)btlCommandGetPlacementCategory(persona, unit, specificId, 1))
@@ -933,7 +926,11 @@ u32 btlFormationUpdateStepPacket(BtlFormationStepWork* work)
                         margin = length - personaRadius;
                         if (shouldMove == 0)
                         {
-                            if (distance + unit->sphereRadius * unit->scale >= margin + personaRadius)
+                            if (!(initialGap + unit->sphereRadius * unit->scale >= margin + personaRadius))
+                            {
+                                distance = initialGap;
+                            }
+                            else
                             {
                                 distance = margin;
                                 actorRadius = personaRadius;
@@ -954,8 +951,9 @@ u32 btlFormationUpdateStepPacket(BtlFormationStepWork* work)
                             delta.y = unitCenter.y - position.y;
                             delta.z = position.z - unitCenter.z;
                             extraDistance = RwV3dLength(&delta);
-                            if (extraDistance + (margin + personaRadius) <= distance)
+                            if (extraDistance + (margin + personaRadius) <= initialGap)
                             {
+                                distance = initialGap;
                                 extraDistance = 0.0f;
                             }
                             else
@@ -1155,7 +1153,7 @@ BtlPacket* btlFormationCreateStepPacket(BtlAction* action, u32 moveActor, u32 ro
     BtlPacket* packet;
 
     packet = btlPacketCreate(0xb01, 0xc);
-    packet->updateFunc = (BtlPacketUpdateFunc)btlFormationUpdateStepPacket;
+    packet->updateFunc = btlFormationUpdateStepPacket;
     work = packet->workData;
     work->action = action;
     work->moveActor = moveActor;
@@ -1164,8 +1162,9 @@ BtlPacket* btlFormationCreateStepPacket(BtlAction* action, u32 moveActor, u32 ro
 }
 
 // FUN_002B8970
-void LAB_002b8970(u8 *context)
+void LAB_002b8970(void* workData)
 {
+    u8 * context = workData;
     ((BtlUnit *)*(u8 **)context)->packetCount = ((BtlUnit *)*(u8 **)context)->packetCount + 1;
 }
 
@@ -1181,8 +1180,9 @@ typedef struct BtlFormationPlacementWork
 #pragma opt_propagation off
 // Per-step placement callback: places the actor and returns 1 once placed.
 // FUN_002b8990
-u32 btlFormationPlaceStep(BtlFormationPlacementWork* placement)
+u32 btlFormationPlaceStep(void* workData)
 {
+    BtlFormationPlacementWork* placement = workData;
     BtlFormationPlacementWork* work;
     BtlUnit* actor;
     BtlUnit* unit;
@@ -1233,7 +1233,7 @@ u32 btlFormationPlaceStep(BtlFormationPlacementWork* placement)
 
 
 // FUN_002B8B50
-void LAB_002b8b50(u8 *packetWork)
+void LAB_002b8b50(void* packetWork)
 {
     ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->packetCount = ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->packetCount + -1;
 }
@@ -1245,9 +1245,9 @@ BtlPacket* btlFormationCreateTurnPacket(BtlUnit* actor, BtlAction* targetAction,
     BtlPacket* packet;
 
     packet = btlPacketCreate(0xb02, 0x10);
-    packet->initFunc = (BtlPacketInitFunc)LAB_002b8970;
-    packet->updateFunc = (BtlPacketUpdateFunc)btlFormationPlaceStep;
-    packet->destroyFunc = (BtlPacketDestroyFunc)LAB_002b8b50;
+    packet->initFunc = LAB_002b8970;
+    packet->updateFunc = btlFormationPlaceStep;
+    packet->destroyFunc = LAB_002b8b50;
     work = packet->workData;
     work->actor = actor;
     work->targetAction = targetAction;
@@ -1333,7 +1333,7 @@ u32 func_002b8dc0(BtlFormationPacket002b8f40* work)
   FUN_002b71e0();
   if ((work->flags & 1) != 0) {
     for (unit = gBtl->unitLists[0].head; unit != NULL; unit = unit->next) {
-      if (func_00300580((u32)unit->datUnit, 0x180271) == 0 &&
+      if (datCalcChkBadStatus(unit->datUnit, 0x180271) == 0 &&
           datCalcIsDead(unit->datUnit, 0) == 0) {
         if (currentAction->unit == unit) {
           distance = 250.0f;
@@ -2869,8 +2869,9 @@ void func_002ba900(BtlFormationWork* work)
 }
 
 // FUN_002baa20
-void func_002baa20(FormationLoadWork* work)
+void func_002baa20(void* workData)
 {
+    FormationLoadWork* work = workData;
   BtlFormationState *state;
   state = work->state;
   state->counter++;
@@ -2888,8 +2889,9 @@ void func_002baa20(FormationLoadWork* work)
 
 // FUN_002baad0 MATCHING
 
-u32 func_002baad0(int* data)
+u32 func_002baad0(void* workData)
 {
+    int* data = workData;
   FormationLoadWork* work;
   BtlFormationState* state;
   u32 result;
@@ -2932,8 +2934,8 @@ BtlPacket* btlFormationCreateNamedPacket(BtlFormationState* formation, const cha
 
   packet = btlPacketCreate(0x400, strlen(path) + sizeof(FormationLoadWork));
   packet->unk_47 &= 0xfe;
-  packet->initFunc = (BtlPacketInitFunc)func_002baa20;
-  packet->updateFunc = (BtlPacketUpdateFunc)func_002baad0;
+  packet->initFunc = func_002baa20;
+  packet->updateFunc = func_002baad0;
   work = packet->workData;
   work->state = formation;
   work->source = (char*)(work + 1);
@@ -2943,8 +2945,9 @@ BtlPacket* btlFormationCreateNamedPacket(BtlFormationState* formation, const cha
 }
 
 // FUN_002bacb0
-void func_002bacb0(BtlFormationEffectWork* work)
+void func_002bacb0(void* workData)
 {
+    BtlFormationEffectWork* work = workData;
   work->elapsed = 0;
   btlFormationCopyDefault(work->formation);
   work->source->packetCount = work->source->packetCount + 1;
@@ -2965,8 +2968,9 @@ void func_002bacb0(BtlFormationEffectWork* work)
  * value argument. */
 #pragma opt_propagation off
 // FUN_002bad60
-u32 btlFormationIsReady(BtlFormationEffectWork *work)
+u32 btlFormationIsReady(void* workData)
 {
+    BtlFormationEffectWork * work = workData;
   BtlEffectNode *effect;
   short side;
   int duration;
@@ -3014,8 +3018,9 @@ u32 btlFormationIsReady(BtlFormationEffectWork *work)
 #pragma opt_lifetimes reset
 /* W367 measured: opt_propagation off nd2117 -> 2094, object 3236/3248; baseline object 3248/3248. */
 // FUN_002baec0
-bool btlFormationHasEntry(BtlFormationEffectWork* work)
+u32 btlFormationHasEntry(void* workData)
 {
+    BtlFormationEffectWork* work = workData;
   s32 duration;
 
   if (!btlFormationGetCount(work->formation)) {
@@ -3030,8 +3035,9 @@ bool btlFormationHasEntry(BtlFormationEffectWork* work)
 }
 
 // FUN_002baf30
-void btlFormationRelease(BtlFormationEffectWork* work)
+void btlFormationRelease(void* workData)
 {
+  BtlFormationEffectWork* work = workData;
   btlEffectFreeEntry(work->resource, work->effect);
   btlFormationSetPlacement(work->formation);
   work->source->packetCount = work->source->packetCount + -1;
@@ -3046,10 +3052,10 @@ BtlPacket* btlFormationCreatePacket(BtlFormationState* formation, BtlUnit* sourc
 
   packet = btlPacketCreate(0x301, 0x20);
   packet->unk_47 = packet->unk_47 & 0xef;
-  packet->initFunc = (BtlPacketInitFunc)func_002bacb0;
-  packet->updateFunc = (BtlPacketUpdateFunc)btlFormationIsReady;
-  packet->unk_74 = (BtlPacketConditionFunc)btlFormationHasEntry;
-  packet->destroyFunc = (BtlPacketDestroyFunc)btlFormationRelease;
+  packet->initFunc = func_002bacb0;
+  packet->updateFunc = btlFormationIsReady;
+  packet->unk_74 = btlFormationHasEntry;
+  packet->destroyFunc = btlFormationRelease;
   work = packet->workData;
   work->formation = formation;
   work->source = sourceUnit;
@@ -3061,8 +3067,9 @@ BtlPacket* btlFormationCreatePacket(BtlFormationState* formation, BtlUnit* sourc
 
 #pragma opt_propagation reset
 // FUN_002bb050
-void func_002bb050(BtlFormationHoldWork* work)
+void func_002bb050(void* workData)
 {
+    BtlFormationHoldWork* work = workData;
   work->elapsed = 0;
   btlFormationCopyDefault(work->formation);
   work->unit->packetCount = work->unit->packetCount + 1;
@@ -3071,8 +3078,9 @@ void func_002bb050(BtlFormationHoldWork* work)
 }
 
 // FUN_002bb0b0
-u32 func_002bb0b0(BtlFormationHoldWork* work)
+u32 func_002bb0b0(void* workData)
 {
+    BtlFormationHoldWork* work = workData;
   BtlEffectNode* node;
   s32 timeout;
   BtlPacket* waitResult;
@@ -3115,8 +3123,9 @@ u32 func_002bb0b0(BtlFormationHoldWork* work)
 }
 
 // FUN_002bb290
-void func_002bb290(BtlFormationHoldWork* work)
+void func_002bb290(void* workData)
 {
+    BtlFormationHoldWork* work = workData;
   btlEffectFreeEntry((u32)work->unit->unk_9fc,work->effect);
   btlFormationSetPlacement(work->formation);
   work->unit->packetCount = work->unit->packetCount + -1;
@@ -3130,9 +3139,9 @@ BtlPacket* func_002bb2f0(BtlFormationState* formation, BtlUnit* unit, u32 durati
   BtlPacket* packet;
   packet = btlPacketCreate(0x302,0x28);
   packet->unk_47 = packet->unk_47 & 0xef;
-  packet->initFunc = (BtlPacketInitFunc)func_002bb050;
-  packet->updateFunc = (BtlPacketUpdateFunc)func_002bb0b0;
-  packet->destroyFunc = (BtlPacketDestroyFunc)func_002bb290;
+  packet->initFunc = func_002bb050;
+  packet->updateFunc = func_002bb0b0;
+  packet->destroyFunc = func_002bb290;
   work = (BtlFormationHoldWork*)packet->workData;
   work->formation = formation;
   work->unit = unit;

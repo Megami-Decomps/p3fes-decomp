@@ -45,20 +45,18 @@ extern char D_007CD524[4]; /* "%d"; sized so it is gp-relative small data, as in
 /* The four arguments of the tag being decoded: the decoders below store them, frTagTableGetArgument0..3 read them. */
 static u32 sTagArguments[4];
 #include "Main/Battle/Data/datCalc.h"
+#include "comuSasoi.h"
 extern s32 datGetAcademicPoint();
 extern s32 datGetCharmPoint();
 extern s32 datGetCouragePoint();
-extern u8 FUN_001738d0(u16 pcId, u16 statId);
+extern u8 func_001738d0(u16 pcId, u16 statId);
 extern u16 datGetPhysicalCondition(s16 pcId);
-extern s32 FUN_00172c50(s16* outComuId);
 extern void FUN_0017c7f0(s32 index, s64 value);
 extern s32 DAT_007ce648;
 extern u32 frFontRasterLookup(u32 key, int palette);
 extern void FUN_003b35e0(int count);
 extern u32 frFontFindOrLoadEntry(u32 key, u32 glyphData, u32 palette);
-extern int fmGslContDecodeRun(u8* out, int runIndex, void* stream, u8** dir);
 extern u32 FUN_003b41a0(u32 unused, s32 columns, s32 rows, s32 width, s32 height, s32 stride);
-extern FmGslContPool* FUN_003b45f0(s32 payloadSize, s32 count);
 extern const char* PTR_s_Go_home_006a25c0[];
 
 #ifndef CONCAT44
@@ -79,7 +77,6 @@ u32 func_00170c00(s16 pcId, s16 index, s16 delta);
 /* ---- canonical prototypes for functions the parts define (build/protos.py) ---- */
 typedef u32 int3;
 typedef u32 undefined3;
-void FUN_003afa40(void);
 void FUN_003afad0(int slot_id, int font_data, int resource);
 void FUN_003afc70(void);
 void FUN_003afe30(void);
@@ -95,7 +92,6 @@ void FUN_003b0c70(FrFontLineLayout *node);
 void FUN_003b0ce0(FrFontLineLayout* line, u8 slot);
 int FUN_003b0f50(FrFontLineLayout* line, FrFontGlyphData* glyph, u8 step, u8 speed);
 s32 FUN_003b1300(FrFontLineLayout* list);
-u32 FUN_003b18c0(void);
 u32 FUN_003b1a10(u32 glyphIndex);
 u32 FUN_003b1a40(u32 glyphIndex);
 void FUN_003b1a70(void);
@@ -110,8 +106,8 @@ void FUN_003b2020(const char* text, ItfMesCmdCtx* ctx);
 void FUN_003b22a0(ItfMesCmdCtx* ctx);
 void FUN_003b2400(ItfMesCmdCtx* ctx);
 FrFontLineLayout* FUN_003b2430(FrFontDrawParams* params);
-FrFontLineLayout* FUN_003b2990(u32 x, u32 y, s32 width, u8 slot, u8 unk0d, u8 unk0e, u8 alpha, u32 text, FrFontLineLayout* layout);
-s8 FUN_003b2bf0(u32 text, u32 layoutArg, u32 slotId);
+FrFontLineLayout* FUN_003b2990(u32 x, u32 y, s32 width, u8 slot, u8 unk0d, u8 unk0e, u8 alpha, u8* text, FrFontLineLayout* layout);
+s8 FUN_003b2bf0(u8* text, FrFontLineLayout* layout, u32 slotId);
 FrFontLineLayout * frFontAppendList(FrFontLineLayout *firstList, FrFontLineLayout *secondList,int mode);
 s32 frFontDrawListMode(FrFontLineLayout* list, u32 mode);
 u32 frFontFadeNodes(FrFontLineLayout* line);
@@ -434,7 +430,7 @@ u32 FUN_003aec20(u32 unused, ItfMesCmdCtx* ctx)
     } else {
         high = command[1] - 1;
     }
-    glyph = FUN_003082f0(NULL, high << 8 | low);
+    glyph = func_003082f0(NULL, high << 8 | low);
     {
         char table[19] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10};
 
@@ -532,7 +528,7 @@ u32 FUN_003aee20(u32 arg, void* context)
     case 5:
     case 6:
     case 7:
-        if (FUN_001738d0(1, operation - 3) < value) {
+        if (func_001738d0(1, operation - 3) < value) {
             passed = 1;
         }
         break;
@@ -994,7 +990,6 @@ extern u32 uGpffffb940;
 #endif
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
-void FUN_003afa40(void);
 
 
 
@@ -1043,13 +1038,13 @@ void FUN_003afa40(void);
 // FUN_003AFA40 MATCHING
 
 
-void FUN_003afa40(void)
+void FUN_003afa40(KwlnTask* task)
 {
   FUN_003afe30();
   frFontListRelease(gFrFontManager.lineHeads[0]);
   frFontListRelease(gFrFontManager.lineHeads[1]);
-  fmGslContFreeNode((u32)gFrFontManager.glyphPool);
-  fmGslContFreeNode((u32)gFrFontManager.linePool);
+  fmGslContFreeNode(gFrFontManager.glyphPool);
+  fmGslContFreeNode(gFrFontManager.linePool);
   FUN_003b44a0();
   FUN_0035ac80(gFrFontManager.workMemory[0]);
   FUN_0035ac80(gFrFontManager.workMemory[1]);

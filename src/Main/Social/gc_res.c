@@ -5,13 +5,13 @@
 #include "h_cdvd.h"
 #include "Main/Battle/Panel/bp_tex.h"
 #include "Main/Social/gc_res.h"
+#include "rwEngineCalls.h"
 
 
 
 
 extern int sprintf(char* buffer, const char* format, ...);
 extern char* strcpy(char* destination, const char* source);
-extern void func_004cde90(void* raster);
 
 /* The GC resource task owns this private work area (DAT_007ce2fc). */
 typedef struct GcResPair

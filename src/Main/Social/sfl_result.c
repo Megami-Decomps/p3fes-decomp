@@ -2,6 +2,7 @@
 #include "Main/Social/sfl_res.h"
 #include "include_asm.h"
 #include "Main/Social/sfl_result.h"
+extern void func_0020c590(void* panel, u16 id);
 #include "Main/Battle/Result/br_root.h"
 #include "Main/Battle/Result/br_card.h"
 #include "Kernel/Kwln/kwlnTask.h"
@@ -31,7 +32,7 @@ static const char *const sSflStatNames[6] = // 00684a10
 };
 extern void func_0034fe30(float, u32, float, float);
 extern void func_0034fd30(u32);
-extern void FUN_0034fd70(u32, u32);
+extern void func_0034fd70(u32, u32);
 #define func_00182c50 func_00182c50
 #define func_001831e0 func_001831e0
 #define FUN_0016da50 datSetEquipmentIdx
@@ -1940,7 +1941,7 @@ void sflResult001f9a80(void)
 void sflResult001f9c60(void)
 {
     SflResultWork* work;
-    u8 color[4];
+    RwRGBA color;
     RwV3d position;
     u32 index;
     SflResultEntry* entry;
@@ -1952,14 +1953,14 @@ void sflResult001f9c60(void)
     position.x = 0.0f;
     position.y = 120.0f;
     position.z = 200.0f;
-    color[0] = 0xff;
-    color[1] = 0xff;
-    color[2] = 0xff;
-    color[3] = 0xff;
-    mdlEffectSetPackedColor(work->activeEffect, (s32*)color);
+    color.r = 0xff;
+    color.g = 0xff;
+    color.b = 0xff;
+    color.a = 0xff;
+    mdlEffectSetPackedColor(work->activeEffect, &color);
     FUN_0034ff70(work->activeEffect, 1.2f);
     mdlEffectSetChildPositionVec(work->activeEffect, &position.x);
     func_0034fe30(0.0f, (u32)work->activeEffect, 0.0f, 0.0f);
     func_0034fd30((u32)work->activeEffect);
-    FUN_0034fd70((u32)work->activeEffect, 7);
+    func_0034fd70((u32)work->activeEffect, 7);
 }

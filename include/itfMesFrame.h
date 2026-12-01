@@ -111,18 +111,15 @@ typedef struct ItfMesFrameTextured
 } ItfMesFrameTextured;
 
 /* Draw primitives of the frame bodies: vertex and colour blocks plus index tables. */
-void FUN_003b4b40(void* vertices, ItfMesRgba* color, const void* index, const void* uv, u32 frameColor, s32 mode);
+void FUN_003b4b40(const void* vertices, const ItfMesRgba* colors, const u8* vertexIndex, const u8* colorIndex, u32 frameColor, s32 mode);
 void FUN_003b4d10(s32* rect, ItfMesRgba* color, u32 frameColor, s32 edge, s32 mode);
-void FUN_003b4eb0(void* vertices, ItfMesRgba* color, const void* index, const void* uv, s32 count, u32 frameColor, u32 mode);
-void FUN_003b4ec0(void* vertices, ItfMesRgba* color, const void* index, const void* uv, s32 count, u32 frameColor, u32 mode);
-void FUN_003b4ed0(u32 mode, s32 a, s32 b);
 
 /* Gradient table builder: fills count colours after `out` from the base colour and a step table. */
-void FUN_003b4a90(ItfMesRgba* out, s32 r, s32 g, s32 b, s32 a, s32* table, s32 count);
-extern s32 FUN_006a1e00[];
-extern s32 FUN_006a1e60[];
-extern s32 FUN_006a1ea0[];
-extern s32 FUN_006a1eb0[];
+void FUN_003b4a90(ItfMesRgba* out, s32 r, s32 g, s32 b, s32 a, ItfMesRgba* table, s32 count);
+extern ItfMesRgba FUN_006a1e00[];
+extern ItfMesRgba FUN_006a1e60[];
+extern ItfMesRgba FUN_006a1ea0[];
+extern ItfMesRgba FUN_006a1eb0[];
 
 /* Per-kind callbacks: draw rectangle update, inner rectangle update, and a two-argument hook. */
 typedef void (*ItfMesFrameRectFunc)(void* body, s32 x0, s32 y0, s32 x1, s32 y1);

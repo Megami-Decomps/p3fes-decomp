@@ -8,6 +8,8 @@ struct MdlEffectNode;
 struct MdlEffectRoot;
 struct EffectVuVector;
 struct BtlUnit;
+struct EffGeometryBlock;
+struct MdlEffectCameraTexture;
 
 /* The effect-tree API the battle units call (definitions in mdlEffect.c). FUN_00325500 and FUN_00326030 are not here: their callers hold
  * the effect root as a u8* (BtlEffectNode::effect) or a u32 handle (btlFormation's item tables), which an MdlEffectRoot* parameter rejects. */
@@ -24,7 +26,8 @@ RwTexture *FUN_003210c0(const TmxHeader *image);
 
 void mdlEffectSetEulerRotation(struct MdlEffectNode* effect, f32 angleX, f32 angleY, f32 angleZ);
 void mdlEffectSetMatrixPose(struct MdlEffectNode* effect, const RwMatrix* matrix);
-void mdlEffectSetPackedColor(void *object, s32 *packedColor);
+void mdlEffectSetPackedColor(void *object, const RwRGBA *packedColor);
+void mdlEffectGetPackedColor(void *object, RwRGBA *color);
 void mdlEffectSeqStart(s32 duration, s16 sequenceId);
 void FUN_003500e0(void);
 void FUN_0034fd30(void* effect);
@@ -52,5 +55,6 @@ void FUN_00325c10(u8 *effect, f32 *position);
 void FUN_00350080(u32 row);
 void FUN_0034fdb0(u8 *effect, u16 row);
 void FUN_003257e0(void *effect);
+
 
 #endif

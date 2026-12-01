@@ -7,6 +7,7 @@
 
 struct KwlnTask;
 struct HCdvd;
+typedef struct BmdHeader BmdHeader;
 struct HSfdAsyncEntry;
 struct RwTexture;
 
@@ -23,6 +24,11 @@ typedef struct EvtMessageWindow
     s32 pendingArgs[3];        // 0x10
     s32 result;                // 0x1c: -1 until a selection is made
 } EvtMessageWindow;
+
+// Open a message window on a BMD image (the message stream is itfMesMngInitialize's); the type selects the window kind.
+s32 func_0039ec70(EvtMessageWindow* window, BmdHeader* bmd);
+s32 FUN_0039ed20(EvtMessageWindow* window, BmdHeader* bmd);
+s32 func_0039edd0(EvtMessageWindow* window, BmdHeader* bmd);
 
 u32 evtMessageWindowIsOpen(EvtMessageWindow* window);
 s32 evtMessageWindowRecordCount(EvtMessageWindow* window);
@@ -80,11 +86,11 @@ typedef struct EvtMessageWork
     struct HCdvd* textureArchives[2]; // 0x14
     EvtMessageWindow windowA; // 0x1c
     EvtMessageWindow windowB; // 0x3c
-    void* data5c;             // 0x5c
+    BmdHeader* data5c;        // 0x5c
     struct HSfdAsyncEntry* textureRequests[2]; // 0x60
     struct RwTexture* textures[2];             // 0x68
     s32 loadCount;            // 0x70
-    u32 messages[7];          // 0x74: texts loaded for the running message box
+    void* effectFiles[7];     // 0x74: the .EPL effect files loaded for the running message box
     struct KwlnTask* task90; // 0x90: task that drives the message box
     EvtMessageCard card;      // 0x94
     s16 cueId;                // 0xe0. Sound cue restarted when the effect ends, -1 stops the BGM

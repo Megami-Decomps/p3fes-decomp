@@ -1,15 +1,13 @@
 #include "Kernel/Kwln/kwlnTask.h"
 #include "Kosaka/k_assert.h"
+#include "Main/Battle/Data/datPersona.h"
 #include "Main/Battle/Result/br_persona.h"
+#include "Event/Fcl/fclMiscTypes.h"
 
 
 static BrPersonaWork* sBrPersona; // 007ce380
 
-u32 FUN_001749a0(u32 personaId);
-u32 FUN_003c9850(int param_1, int param_2, u16 param_3, u16 param_4);
-void fclMisc003c9b00(u32 task, u32 resource, void* param);
-void fclMesWindowSetUserData(u32 task, s32 value);
-void FUN_003c9d00(u32 param_1, u32 param_2);
+DatPersonaWork* FUN_001749a0(u32 personaId);
 
 // FUN_00264d80
 void brPersonaInit(BrPersonaWork* work)
@@ -33,8 +31,8 @@ void brPersonaShutdown(void)
 void brPersonaLoad(u32 personaId)
 {
     BrPersonaWork* work;
-    u32 resource;
-    u32 task;
+    DatPersonaWork* resource;
+    KwlnTask* task;
 
     K_ASSERT(sBrPersona != NULL, 0x27);
     work = sBrPersona;
@@ -52,7 +50,7 @@ void brPersonaLoad(u32 personaId)
 void brPersonaSetPersona(u32 personaId)
 {
     BrPersonaWork* work;
-    u32 resource;
+    DatPersonaWork* resource;
 
     K_ASSERT(sBrPersona != NULL, 0x27);
     work = sBrPersona;
@@ -68,12 +66,12 @@ void brPersonaDestroy(void)
 
     K_ASSERT(sBrPersona != NULL, 0x27);
     work = sBrPersona;
-    kwlnTaskDestroyWithHierarchy((KwlnTask*)work->task);
+    kwlnTaskDestroyWithHierarchy(work->task);
     work->flags &= 0xfffffffe;
 }
 
 // FUN_00264ff0
-u32 brPersonaGetResource(void)
+KwlnTask* brPersonaGetResource(void)
 {
     K_ASSERT(sBrPersona != NULL, 0x27);
     return sBrPersona->task;

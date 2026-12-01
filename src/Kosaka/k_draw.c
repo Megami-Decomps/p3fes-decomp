@@ -10,9 +10,9 @@
 #include "rw/rpworldTypes.h"
 #include "Kosaka/Field/k_sceneDraw.h"
 #include "Kosaka/k_lbox.h"
+#include "rwEngineCalls.h"
 
 extern KwlnTask* sdkLboxCreate(KwlnTask* parent, u32 width, u32 height);
-extern u32 func_001a3f20(KwlnTask* task, const void* descriptor);
 extern void* sdkLboxGetValuePtr(KwlnTask* task, u32 index);
 
 extern const char sColorBoxTaskName[];
@@ -30,8 +30,6 @@ extern void func_00493b60(void* renderObject);
 extern void* func_00494be0(void);
 extern void func_00494cc0(void* colorData);
 extern RwFrame* func_004caf10(void);
-extern RwFrame* FUN_004caf80(RwFrame* frame);
-extern void func_004cb930(void* frame);
 extern RwMatrix* func_004c2fb0(RwMatrix* matrixOut, RwMatrix* matrixIn);
 extern f32 func_0052ea18(f32 x, f32 y);
 

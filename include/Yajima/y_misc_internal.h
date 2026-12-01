@@ -520,7 +520,7 @@ typedef struct YSmapDrawWork {
     u8 pad_b0d[3];
     RwV3d startPos;             /* 0xb10 only x and y are ever written (retail never stores z); readers pass it as RwV3d and use x and z */
     KwlnTask *markTask;         /* 0xb1c */
-    u32 unk_b20;                /* 0xb20 */
+    KwlnTask* fillTask;         /* 0xb20. Box-fill task (FUN_004229d0, type 2) */
     KwlnTask *markerTask;       /* 0xb24 */
     s8 unk_b28;                 /* 0xb28 */
     s8 scale;                   /* 0xb29 */
@@ -710,7 +710,7 @@ typedef struct YMapMemberWork {
     MaestroRenderNode *spriteB;          /* 0x86c */
     YMapPair6 hold[2];          /* 0x870 */
     YMapGrow grow[6];           /* 0x87c */
-    u32 panelSprite;            /* 0x8a0 */
+    KwlnTask* panelSprite;      /* 0x8a0 */
     YajimaVec2 panelPos;        /* 0x8a4 */
     YSpriteRect panelRect;      /* 0x8ac */
     YMapPair6 listPair[6];      /* 0x8bc */
@@ -919,12 +919,6 @@ typedef struct YArgTaskWork {
     void *arg;                  /* 0x08 object the task watches */
 } YArgTaskWork;
 
-/* Effect object behind ResrcModelChar.effects[1] (partial). */
-typedef struct YFxObject {
-    u8 pad_00[0xee];
-    u8 done;                    /* 0xee */
-} YFxObject;
-
 /* Character data passed to the unit effect task. */
 typedef struct YUnitActorData {
     u8 pad_00[8];
@@ -935,7 +929,7 @@ typedef struct YUnitActorData {
 typedef struct YMapFrameWork {
     s8 state;                   /* 0x00 */
     u8 pad_01[3];
-    u32 sprite[4];              /* 0x04 */
+    KwlnTask* sprite[4];        /* 0x04 */
     YajimaVec2 origin;          /* 0x14 */
     YSpriteRect rect[4];        /* 0x1c */
     YajimaVec2 position[4];     /* 0x5c */

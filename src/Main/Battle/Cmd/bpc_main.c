@@ -1,4 +1,5 @@
 #include "Main/Battle/Data/datCalc.h"
+#include "Battle/btlTargetGeometry.h"
 #include "Main/Battle/Data/datPersonaTypes.h"
 #include "Main/Battle/Data/datPersona.h"
 #include "Main/Battle/Data/datPersonaGetByPcId.h"
@@ -27,7 +28,6 @@ extern const char sBpcMainSourceFile[];
 typedef unsigned int uint;
 typedef unsigned int ulong;
 
-extern u32 func_002d20a0(const RwV3d *projected, RwV2d *screen);
 extern const char* func_001775a0(s16 id);
 
 
@@ -201,7 +201,7 @@ void bpcUpdate(void)
             entry->maxHp = datCalcGetMaxHp(unit->datUnit) & 0xffff;
             func_00280580(unit, &projected);
             entry->flags &= ~0x40u;
-            projectedOk = func_002d20a0(&projected, &entry->screenPos);
+            projectedOk = btlTargetFindInRange(&projected, &entry->screenPos);
             if (projectedOk == 0)
             {
                 entry->flags |= 0x40;
@@ -805,7 +805,7 @@ void bpcSelectUnit(u32 unitId)
     }
     unit = func_001ff430(work->selectedIds[0]);
     func_00280580(unit, &projected);
-    projectedOk = func_002d20a0(&projected, &screen);
+    projectedOk = btlTargetFindInRange(&projected, &screen);
     if (projectedOk != 0)
     {
         work->cursorScreenPos = screen;
@@ -1060,7 +1060,7 @@ void bpcInitEntry(BpcUnitEntry* entry, u32 unitId)
     entry->hp = (u16)datCalcGetHp(unit->datUnit);
     entry->maxHp = (u16)datCalcGetMaxHp(unit->datUnit);
     func_00280580(unit, &position);
-    if (func_002d20a0(&position, &entry->screenPos) == 0) {
+    if (btlTargetFindInRange(&position, &entry->screenPos) == 0) {
         entry->flags |= 0x40;
     }
     entry->screenPos.y += 20.0f;
@@ -1076,7 +1076,7 @@ void bpcInitEntry(BpcUnitEntry* entry, u32 unitId)
         if ((work->flags & 8) && (!(unit->datUnit->flags & UNIT_FLAG_ENEMY) ||
             !(gBtlEnemyDataTable[unit->datUnit->id].analyzeFlags & 0x20))) {
             DatUnit* attacker = NULL;
-            element = FUN_003082f0(attacker, work->skillId);
+            element = func_003082f0(attacker, work->skillId);
             affinities = FUN_00306e80(unit->datUnit, element);
             if (func_0017b260(unit->datUnit->id) != 0 &&
                 ((affinities & 0x1000000) || (affinities & 0x2000000) || (affinities & 0x4000000))) {

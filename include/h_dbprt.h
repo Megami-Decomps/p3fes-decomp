@@ -26,4 +26,6 @@ void H_Dbprt_Fmt3D(RwV2d pos, const char* fmt, ...);
 void H_Dbprt_FmtZOff3D(RwV2d pos, f32 zOffset, RwRGBA color, const char* fmt, ...);
 void H_Dbprt_FmtLog(const char* fmt, ...);
 
+u32 func_00106ff0(s16 index);
+
 #endif

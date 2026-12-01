@@ -30,4 +30,6 @@ typedef struct
 
 extern FilterQuad sFilterGrid[FLDFILTER_GRID_HEIGHT][FLDFILTER_GRID_WIDTH]; // 00872240
 
+void fldFilterBeginTransition(s32 index, u32 type, s32 duration);
+
 #endif

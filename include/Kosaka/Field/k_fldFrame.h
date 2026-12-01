@@ -81,6 +81,8 @@ u32 K_FldFrame_CtlGetTotalDist(KwlnTask* collisCtlTask);
 void K_FldFrame_CtlSetFlags(KwlnTask* collisCtlTask, u32 flags);
 void K_FldFrame_CtlClearFlags(KwlnTask* collisCtlTask, u32 flags);
 RwV3d K_FldFrame_CtlGetPos(KwlnTask* collisCtlTask);
+u32 func_001afa20(KwlnTask* task, const RwV3d* position, f32 duration);
+u32 func_001b0020(KwlnTask* task, const RwV3d* position, s32 duration);
 void K_FldFrame_CtlUpdateMdlMat(KwlnTask* collisCtlTask, const RwMatrix* mat);
 void K_FldFrame_CtlMoveInDir(f32 dist, KwlnTask* collisCtlTask, const RwV3d* normalizedDir);
 void K_FldFrame_CtlMoveForward(KwlnTask* collisCtlTask, f32 dist);
@@ -98,5 +100,12 @@ void func_001ae0d0(KwlnTask* collisCtlTask);
 void func_001b0240(KwlnTask* task, s32 mode);
 void func_001b0250(KwlnTask* task, s32 turnMode);
 u32* func_001b01b0(KwlnTask* task, s32 index);
+
+s32 func_001a93d0(const KwlnTask* task, s32 index);
+void func_001a9760(KwlnTask* task, u32 value, const RwV3d* position, u32 sound, u32 flags);
+void func_001aaac0(KwlnTask* task, u32 value);
+void func_001adc20(KwlnTask* collisCtlTask, const RwV3d* position);
+u32 func_001aff70(KwlnTask* task, s32 duration);
+void func_001b0230(KwlnTask* task, s32 pointCount);
 
 #endif

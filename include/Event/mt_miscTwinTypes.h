@@ -10,7 +10,7 @@
 struct EvtEffectEntry {
     s32 kind;
     char filename[0x20];
-    s32 lookupResult;
+    void* lookupResult;
     HCdvd *request;
 };
 typedef struct EvtEffectEntry EvtEffectEntry;

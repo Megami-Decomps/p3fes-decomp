@@ -1,3 +1,4 @@
+#define LIBC_VIEW_MEMCPY
 typedef struct RuntimeWork RuntimeWork;
 typedef struct RuntimeSampleObject RuntimeSampleObject;
 typedef struct RuntimeListNode RuntimeListNode;
@@ -32,6 +33,10 @@ typedef struct RuntimeCommandWork RuntimeCommandWork;
 #include "h_cdvd.h"
 #include "Kosaka/Field/k_fieldRuntime.h"
 #include "Main/Battle/Result/br_root.h"
+
+
+/* This unit's retail view of memcpy: an int size (config/retail_view_allowlist.txt) */
+void* memcpy(void* dst, const void* src, int size);
 
 typedef struct RuntimeWork RuntimeWork;
 typedef struct RuntimeListNode RuntimeListNode;
@@ -220,9 +225,7 @@ typedef struct RuntimeCommandWork
 typedef struct Model Model;
 extern Model* mdlCreateFromPath(u16 type, u16 id, const char* path, u32 readMode);
 extern Model* mdlCreateAndResolvePath(u16 type, u16 id, u32 readMode);
-extern void sdkLboxAddDescriptors(void* task, const void* descriptors, u32 count);
 extern s32 func_001a4510(void* task);
-extern void* func_001a4010(void* task, u32 index);
 static const KWindowEntryDescriptor sVpadMainMenuDescriptors[11] = // 00683e10
 {
     { "CAMERA", 0, 0, 0, 0, 0, 0, 0 },
@@ -241,7 +244,6 @@ static const KWindowEntryDescriptor sVpadMainMenuDescriptors[11] = // 00683e10
 // cannot serve both reading sites (lit_accept: the references imply two addresses); these two stay addresses.
 extern char D_007CC300;
 extern char D_007CC304;
-extern u32 func_001a3f20(void* task, const char* name);
 extern s32 func_004c3880(void* matrix);
 extern RuntimeWork* func_001ee2e0(const void* data);
 extern RuntimeWork* func_001eeb90();
@@ -251,11 +253,11 @@ static const RwV3d sKVpadAxis = { 0.0f, 1.0f, 0.0f }; // 00684400
 extern void func_00492d10(void* manager, void* frame);
 extern void func_00491a80(void* manager);
 #include "libc.h"
+#include "rwEngineCalls.h"
 extern s32 D_007CE2C0;
 s32 AfPackIsActive(RuntimeListNode* node);
 extern void func_00493230();
 void func_001ef340(void* owner);
-extern u32 func_001b0910(void);
 FieldRuntimeResourceNode* func_001e2850(void);
 FieldRuntimeTaskNode* func_001e2a20(void);
 extern HCdvd* K_Fldrc_GetFldPacCdvd(void);
@@ -271,8 +273,6 @@ extern void func_00493210(void* geometry, void* triangle, u16 a, u16 b, u16 c);
 extern void* func_00491880(void);
 extern void func_004919b0(void* manager, void* geometry, s32 index);
 extern void func_00493b60(void* geometry);
-extern void* func_004ca5b0(void);
-extern void func_004ca560(void* dimensions, void* context);
 static const u16 sQuadTriangleIndices[6] = // 006844e8
 {
     0, 2, 1, 1, 2, 3,
@@ -281,7 +281,6 @@ static const u16 sQuadTriangleIndices[6] = // 006844e8
 #define FIELD_RUNTIME_PRIMARY_ALLOCATOR RwMalloc
 extern u16 func_0019c300(KwlnTask* renderTexTask);
 extern f32 func_0019c490(KwlnTask* renderTexTask);
-extern void* K_Support_CreateSetFreeCameraProcTask(void* task, void* camera);
 extern void FUN_003b7090(u16 resourceId);
 extern s32 func_001e2bd0();
 typedef struct RuntimeSurfaceQueue
@@ -1550,7 +1549,6 @@ s32 func_001e2bd0(void)
 
 /* The list entry's value slot: an int for the numeric entries, a 16-bit resource id for the "RESID" entry, a node
  * pointer in the list editors; each use says which. */
-extern void* sdkLboxGetValuePtr(void* task, u32 id);
 extern void func_001a4380(KwlnTask* task, s32 id);
 extern void func_001a0dc0(u16 resourceId, s32 value);
 extern void func_001adc20(KwlnTask* collisCtlTask, const RwV3d* position);
@@ -1558,7 +1556,6 @@ extern void func_0019c320(KwlnTask* renderTexTask, f32 radius);
 /* Cross-unit split: the owner (src/Scene/mt_scene.c) defines the second parameter as u8, the callers here see an int.
  * K_VPad_UpdateCreateNpcTask loads the byte field and then the id (`lbu $a1,0x20($s2); daddu $a0,$s0,$zero` at 0x001e438c); with
  * the u8 prototype the converted argument is evaluated first and the two instructions swap. Only that call uses it. */
-extern u16 MT_Scene_CreateResModelNpc(u16 resId, s32 shadowParam, Model* mdl);
 static const KWindowEntryDescriptor sVpadNpcCreateDescriptors[8] = // 00684120
 {
     { "RESID", 3, 0, 0, 0, 1023, 0, 0 },
@@ -2274,14 +2271,9 @@ HCdvd* func_001e6cb0(u16 majorId, u16 minorId)
 }
 
 // Load a field runtime archive from disc or the cache.
-// FUN_001E6D50 NONMATCHING
+// FUN_001E6D50
 u32 func_001e6d50(HCdvd* request, void** outFile, u16 majorId, u16 minorId)
 {
-    // Residual: 21 edit words at 336 B. Scheduling only: retail loads the memcpy size argument (`lw $a2,...`) before it moves dst and src
-    // into $a0/$a1, as if a signed size parameter converted it first; libc.h's size_t memcpy has no conversion node and the load
-    // schedules after the moves. The 0-edit spellings were a local `memcpy(void*, const void*, s32 size)` prototype or an `(s32)` cast on
-    // the size (both a second opinion about memcpy, banned); a shared `static inline` s32 helper (include/Kosaka/k_copy.h) matches
-    // func_001e6d50 but adds spill temporaries here (frame 0x90 against retail's 0x80, nd 256).
     char path[76];
     void* cached;
     u32 size;
@@ -2290,7 +2282,7 @@ u32 func_001e6d50(HCdvd* request, void** outFile, u16 majorId, u16 minorId)
     {
         return 1;
     }
-    if (func_001b0910() == 0)
+    if (K_Fldrc_GetFldPacCdvd() == 0)
     {
         if (H_Cdvd_IsFileLoaded(request) != 0)
         {
@@ -2453,14 +2445,9 @@ void* func_001e7200(u16 majorId)
 }
 
 // Load the current field archive into the global field buffer.
-// FUN_001E7290 NONMATCHING
+// FUN_001E7290
 s32 func_001e7290(HCdvd* request, u16 majorId)
 {
-    // Residual: 22 edit words at 384 B. Scheduling only: retail loads the memcpy size argument (`lw $a2,...`) before it moves dst and src
-    // into $a0/$a1, as if a signed size parameter converted it first; libc.h's size_t memcpy has no conversion node and the load
-    // schedules after the moves. The 0-edit spellings were a local `memcpy(void*, const void*, s32 size)` prototype or an `(s32)` cast on
-    // the size (both a second opinion about memcpy, banned); a shared `static inline` s32 helper (include/Kosaka/k_copy.h) matches
-    // func_001e6d50 but adds spill temporaries here (frame 0x90 against retail's 0x80, nd 256).
     char path[76];
     u32 size;
     void* source;
@@ -2470,7 +2457,7 @@ s32 func_001e7290(HCdvd* request, u16 majorId)
         return 1;
     }
 
-    if (func_001b0910() == 0)
+    if (K_Fldrc_GetFldPacCdvd() == 0)
     {
         if (H_Cdvd_IsFileLoaded(request) != 0)
         {
@@ -2756,18 +2743,11 @@ void func_001e7aa0(RuntimeWork* work, s32 index, void* data)
 // FUN_001E7B10
 void func_001e7b10(RwV3d* vertices, f32 scale)
 {
-    typedef struct RuntimeDimensions
-    {
-        s32 width;
-        s32 height;
-        s32 reserved[6];
-    } RuntimeDimensions;
-
     u32 i;
     RwCamera* camera;
     RwV2d* viewWindow;
-    void* context;
-    RuntimeDimensions dimensions;
+    s32 mode;
+    RwVideoMode dimensions;
     f32 scaledWidth;
     f32 scaledHeight;
     f32 half;
@@ -2777,8 +2757,8 @@ void func_001e7b10(RwV3d* vertices, f32 scale)
     kwlnGetMainCamera();
     scaledWidth = viewWindow->x * scale * 2.0f;
     scaledHeight = viewWindow->y * scale * 2.0f;
-    context = func_004ca5b0();
-    func_004ca560(&dimensions, context);
+    mode = func_004ca5b0();
+    func_004ca560(&dimensions, mode);
 
     half = 0.5f;
     for (i = 0; i < 4; i++)

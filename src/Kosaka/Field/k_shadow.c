@@ -16,6 +16,7 @@
 #include "Kosaka/Field/k_sceneDraw.h"
 #include "sce/eekernel.h"
 #include "libc.h"
+#include "rwEngineCalls.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 s32 FldShadow_PollIntcBit13(void);
 extern f32 cosf(f32 x);
@@ -27,7 +28,6 @@ extern void FUN_004f1780(RwRaster* raster, u32 enabled);
 extern void* func_004d0be0(RwTexture* texture, RwRaster* raster);
 extern RwCamera* func_004ca090(void);
 extern RwFrame* func_004caf10(void);
-extern RwCamera* func_004d1840(RwCamera* camera, RwFrame* frame);
 extern RwFrame* func_004cb930(RwFrame* frame);
 
 extern s32 (**D_00882204[])(s32, s32, s32, u8 *, u8 *);
@@ -155,11 +155,11 @@ static ShadowColors gShadowColors =
 /* measured: opt_loop_invariants on hoists the loop's constants (1.0f, 4, 1) as retail does: K_FldShadow_CreateRenderTexTask edit instructions 83 -> 70. */
 #pragma push
 #pragma opt_loop_invariants on
-// FUN_0019beb0 NONMATCHING
-KwlnTask* K_FldShadow_CreateRenderTexTask(KwlnTask* parent, u16 resTypeId, u8 shadowParam)
+// FUN_0019beb0
+KwlnTask* K_FldShadow_CreateRenderTexTask(KwlnTask* parent, u16 resTypeId, u16 shadowParam)
 {
-    // Residual (3 edit instructions, was 64): retail stores the third argument with a bare `sh` while the callers pass it unmasked; a u8 parameter here
-    // re-masks it with andi 0xFF (u16 fixes the store but makes MT_Scene_CreateResModelChar and MT_Scene_CreateResModelNpc mask the argument).
+    // shadowParam is u16: retail stores it with a bare `sh` and its callers (MT_Scene_CreateResModelChar and MT_Scene_CreateResModelNpc, which take u16 too) pass it
+    // unmasked, where a u8 parameter re-masks it with andi 0xFF.
     // Retail keeps the member addresses it reuses in registers (&shadow->mode, &texture, &raster, &camera, &radius, and &camera->parent after the
     // first parent read): written as pointer locals at those places, the camera setup as one shared failure exit (a forward goto: the destroy
     // call is reached from the three tests) and `case 4: case 3:` for retail's compare order.
@@ -249,12 +249,11 @@ KwlnTask* K_FldShadow_CreateRenderTexTask(KwlnTask* parent, u16 resTypeId, u8 sh
             {
                 camera->zBuffer = zBuffer;
                 RwCameraSetProjectionType(camera, rwPARALLEL);
-                goto cameraReady;
+                goto cameraReady; /* shared exit: retail reaches the one FldShadow_DestroyCamera call from all three tests; the success path jumps over it. */
             }
         }
         FldShadow_DestroyCamera(camera);
         camera = NULL;
-    /* shared exit: retail reaches the one FldShadow_DestroyCamera call from all three tests; the success path jumps over it. */
     cameraReady:
         cameraSlot = &shadow->camera;
         *cameraSlot = camera;

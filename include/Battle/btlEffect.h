@@ -144,22 +144,22 @@ void func_002bbd00(BtlEffectHandle* handle);
 void func_002bbe00(BtlEffectHandle* handle);
 u32 func_002bbfa0(s32 mask);
 void func_002bc0e0(s32 mask, RwRGBA* color);
-void func_002bc420(void);
-u32 func_002bc480(void);
+void func_002bc420(void* workData);
+u32 func_002bc480(void* workData);
 void func_002bc6d0(void);
 u32 func_002bc830(void* arg);
 const char* func_00173220(u16 id);
 void func_001fe9b0(const char* text);
 void func_002bccd0(BtlUnit* unit, u32 skill);
 void func_002bcde0(BtlUnit* unit, BtlUnitGauge* gauges);
-u32 func_002bd080(BtlGaugeWork* work);
-u32 func_002bd2e0(BtlGaugeWork* work);
-u32 func_002bd4f0(BtlMessageWork* work);
-u32 func_002bd5f0(BtlMessageWork* work);
-u32 func_002bd6f0(BtlMessageWork* work);
-u8 func_002bd7e0(BtlCastMessageWork* work);
+u32 func_002bd080(void* workData);
+u32 func_002bd2e0(void* workData);
+u32 func_002bd4f0(void* workData);
+u32 func_002bd5f0(void* workData);
+u32 func_002bd6f0(void* workData);
+u32 func_002bd7e0(void* workData);
 BtlPacket* func_002bdbd0(BtlUnit* attacker, BtlUnit* target, s32 skillId, u16 attackFlags, u16 reactionFlags, u16 hitCount, u16 hitIndex, const void* payload);
-u32 func_002bdcd0(u16* state);
+u32 func_002bdcd0(void* workData);
 BtlPacket* func_002bddd0(void);
 u16 func_002bde10(BtlAction* actor, u16* output);
 u32 func_002be580(u32 unused, BtlAction* action);
@@ -171,7 +171,7 @@ u32 func_002be9e0(FormationMenuState* menu, BtlAction* action);
 u16 func_002becc0(void);
 u32 func_002be2f0(FormationMenuState* menu);
 void func_002bed10(void);
-u32 btlEffectUpdateBattleCommandDrawTask(KwlnTask* task);
+void* btlEffectUpdateBattleCommandDrawTask(KwlnTask* task);
 void btlEffectDestroyBattleCommandCalcTask(KwlnTask* task);
 void func_002bedd0(BtlAction* action);
 void func_002bf690(u16 id);
@@ -185,7 +185,7 @@ u32 btlCond_ENHOJO(BtlAction* action, u32 status);
 u32 btlCond_ESCAPE(BtlAction* action, s32 unused);
 void func_002bf9b0(void);
 BtlPacket* func_002bfae0(void);
-u32 func_002bfb90(s32* state);
+u32 func_002bfb90(void* workData);
 void func_002f5030(BtlAction* action);
 u32 func_002f5320(void);
 u32 func_002cda10(void);
@@ -227,7 +227,7 @@ u32 func_002c0970(BtlTargetSelection* selection);
 #include "Battle/btlEffectTarget.h"
 u32 func_002cfeb0(void);
 u32 func_002d0150(void);
-u16 func_002c0f40(BtlAction* action, u32 selector, u32 excluded, u8 sideFlags, u32 rejected, FormationPredicate predicate, BtlAction** out);
+u16 func_002c0f40(BtlAction* action, u32 selector, u32 excluded, u8 sideFlags, u32 rejected, FormationPredicate predicate, BtlAction** out);
 
 // Fills `action->target` with the actions of `action->selection` (or one of them) that pass `predicate`:
 // `options` bit 0x20 re-collects the selection, 0x1/0x2/0x10 add down/affinity/skill filters, 0x4 keeps every match,
@@ -258,7 +258,7 @@ void func_002bc9c0(f32 x, f32 y, f32 width, f32 height, f32 textureX, f32 textur
 void func_002bce10(BtlUnit* unit, f32 offsetX, f32 offsetY, u32 color, BtlUnitGauge* gauge);
 void func_002c0ac0(BtlAction* action, BtlTargetSelection* selection);
 void btlEffectResetEntry(u16 *node);
-u32 func_002bc7b0(u16 *mode);
+u32 func_002bc7b0(void* workData);
 void LAB_002bd060(void* context);
 void LAB_002bd210(void* packetWork);
 void func_002be390(FormationMenuState* menu, s16 offsetX, s16 offsetY);
@@ -268,7 +268,7 @@ void btlFormationEntryCopySelected(s32 destination, s32 source);
 s32 btlCond_FRHP(u8 *action, u32 conditionValue);
 s32 btlCond_ENHP(BtlAction *action, u32 conditionValue);
 s32 btlCond_ENHP_O(BtlAction *action, u32 conditionValue);
-void btlCond_MYBAD(BtlAction* action);
+u32 btlCond_MYBAD(BtlAction* action, u32 selector);
 s32 btlCond_FRBAD(u8 *action, u32 conditionValue);
 s32 btlCond_ENBAD(BtlAction *action, u32 conditionValue);
 s32 btlCond_SENSEI(u8 *action);
@@ -299,19 +299,19 @@ void func_002bf980(void);
 u32 func_002c1080(int action, u32 selector, u32 sideMaskArg, u32 excludedStatus, u16 optionsArg, FormationPredicate predicate);
 u32 btlFormationUpdate050aPacket(void *data);
 void func_002bea80(FormationMenuState* menu, s16 offsetX, s16 offsetY);
-u32 btlEffectUpdateBattleCommandCalcTask(KwlnTask* task);
+void* btlEffectUpdateBattleCommandCalcTask(KwlnTask* task);
 void func_002bf850(void);
 void func_002bf880(void);
 void func_002bf8b0(void);
 void func_002bf8e0(void);
 void func_002bf910(void);
 void func_002bf940(void);
-u32 func_002bfab0(void);
-u32 func_002bfb20(void);
+u32 func_002bfab0(void* workData);
+u32 func_002bfb20(void* workData);
 void func_002bfc70(s32 mode);
-u32 func_002c1360(BtlAction* action, s32 percent);
+u32 func_002c1360(BtlAction* action, u32 percent);
 u32 btlCond_SUMMON(void);
-u32 btlCond_MYGROUP(BtlAction *action);
+u32 btlCond_MYGROUP(BtlAction* action, u32 selector);
 u8* btlFormationCreateDefaultPacket(void);
 KwlnTask* FUN_002bf3f0(BtlAction *action);
 BtlAction* btlFormationCurrentEntry(BtlTargetSelection* selection);
@@ -320,13 +320,13 @@ u32 btlEffectCollectGenusMask(BtlTargetSelection* selection);
 
 void btlUnitResourceClearFlag(void** units);
 
-u8 btlCond_MYHANSYA(BtlAction* action, u32 slot);
+u32 btlCond_MYHANSYA(BtlAction* action, u32 slot);
 
-u8 btlCond_MYKYUSYU(BtlAction* action, u32 slot);
+u32 btlCond_MYKYUSYU(BtlAction* action, u32 slot);
 
-u8 btlCond_MYMUKOU(BtlAction* action, u32 slot);
+u32 btlCond_MYMUKOU(BtlAction* action, u32 slot);
 
-u8 btlCond_MYWEAK(BtlAction* action, u32 slot);
+u32 btlCond_MYWEAK(BtlAction* action, u32 slot);
 
 u32 func_002bfc90(void);
 

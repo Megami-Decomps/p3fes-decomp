@@ -163,7 +163,6 @@ void func_00239170(void* memory)
     sSflGround = work;
 }
 #else
-void func_00239170(u32* memory);
 INCLUDE_ASM("Main/Social/sfl_ground", func_00239170);
 #endif
 

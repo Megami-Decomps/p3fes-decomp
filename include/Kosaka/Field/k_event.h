@@ -103,8 +103,7 @@ typedef struct FldEvent
 } FldEvent;
 typedef char FldEventSizeCheck[(sizeof(FldEvent) == 0x120) ? 1 : -1];
 
-/* FldEvent_HasLineOfSight is defined in k_event.c with a `const RwV3d*` second parameter; its Yajima callers see the by-value declaration in
- * Yajima/y_misc_callees.h (retail's call sites bind a call-result temp to that parameter). */
+u32 FldEvent_HasLineOfSight(const RwMatrix* viewerMat, const RwV3d* targetPos, f32 fov, f32 maxDist);
 u32 func_001c65e0(const FldUnit* unit);
 FldUnit* func_001c6720(const FldUnit* unit, f32 maxDist);
 FldUnit* func_001c6d70(const FldUnit* unit, f32 maxDist);

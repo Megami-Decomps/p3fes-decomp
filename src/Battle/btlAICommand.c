@@ -72,8 +72,6 @@ typedef struct FormationUpdateResult {
   u16 value3;
   u32 value4;
 } FormationUpdateResult;
-extern u16 func_002ffd70(u32 unit);
-extern u16 func_002ffdf0(u32 unit);
 #pragma ali08860
 extern s32 DAT_00696fb0[];
 extern BtlAction* func_0029a210(u32);
@@ -92,9 +90,9 @@ typedef struct BtlFormationDispatchWork {
 extern void func_002bfcb0(BtlAction *action,BtlTargetSelection *selection,u32 sideFlags,u32 filterFlags,u32 statusMask);
 extern u16 func_002bff60(BtlAction* action, BtlTargetSelection* selection, u16 skillId, s32 keepSides);
 // Typed alias for callers that consume the helper's full 16-bit result.
-extern bool btlCond_MYHP(BtlAction* action, s32 percent);
+extern u32 btlCond_MYHP(BtlAction* action, u32 percent);
 extern s32 func_002c2ed0(BtlAction* action, s16 skillCategory, s32 flag);
-extern bool func_002c3400(BtlAction* action);
+extern u32 func_002c3400(BtlAction* action, u32 selector);
 extern s32 func_002c5fc0(u32 param_1, u32 param_2, short param_3, int param_4);
 
 
@@ -378,7 +376,7 @@ s32 func_002c6300(BtlAction* action, BtlAction* target, s16 category, s32 mode)
                         skillIndex = FUN_0030bc20(skillId);
                         if (skillIndex > 0 && skillIndex < 0x1d0)
                         {
-                            skillCategory = FUN_003082f0(unit->datUnit, skillIndex);
+                            skillCategory = func_003082f0(unit->datUnit, skillIndex);
                             if (skillCategory == category && func_001706c0(personaId, slot) > 0)
                             {
                                 result = func_002c2ed0(target, skillCategory, 1);
@@ -4157,7 +4155,7 @@ u32 func_002cdb70(void)
     u16 count;
 
     action = scrGetUnkF0();
-    count = func_002c0f40(action, scrGetIntPara(0), 0x80000, 1, 0, (FormationPredicate)func_002c3400, 0);
+    count = func_002c0f40(action, scrGetIntPara(0), 0x80000, 1, 0, func_002c3400, 0);
     scrSetIntReturnVal(count);
     return 1;
 }
@@ -4169,7 +4167,7 @@ u32 btlAICommandScriptCountOwnNotHojo(void)
     u16 count;
 
     action = scrGetUnkF0();
-    count = func_002c0f40(action, scrGetIntPara(0), 0x80000, 1, 1, (FormationPredicate)func_002c3400, 0);
+    count = func_002c0f40(action, scrGetIntPara(0), 0x80000, 1, 1, func_002c3400, 0);
     scrSetIntReturnVal(count);
     return 1;
 }
@@ -4181,7 +4179,7 @@ u32 func_002cdc50(void)
     u16 count;
 
     action = scrGetUnkF0();
-    count = func_002c0f40(action, scrGetIntPara(0), 0x80000, 1, 0, (FormationPredicate)btlCond_MYBAD, 0);
+    count = func_002c0f40(action, scrGetIntPara(0), 0x80000, 1, 0, btlCond_MYBAD, 0);
     scrSetIntReturnVal(count);
     return 1;
 }
@@ -4193,7 +4191,7 @@ u32 func_002cdcc0(void)
     u16 count;
 
     action = scrGetUnkF0();
-    count = func_002c0f40(action, scrGetIntPara(0), 0x80000, 2, 0, (FormationPredicate)func_002c3400, 0);
+    count = func_002c0f40(action, scrGetIntPara(0), 0x80000, 2, 0, func_002c3400, 0);
     scrSetIntReturnVal(count);
     return 1;
 }
@@ -4205,7 +4203,7 @@ u32 btlAICommandScriptCountOppNotHojo(void)
     u16 count;
 
     action = scrGetUnkF0();
-    count = func_002c0f40(action, scrGetIntPara(0), 0x80000, 2, 1, (FormationPredicate)func_002c3400, 0);
+    count = func_002c0f40(action, scrGetIntPara(0), 0x80000, 2, 1, func_002c3400, 0);
     scrSetIntReturnVal(count);
     return 1;
 }
@@ -4217,7 +4215,7 @@ u32 func_002cdda0(void)
     u16 count;
 
     action = scrGetUnkF0();
-    count = func_002c0f40(action, scrGetIntPara(0), 0x80000, 1, 0, (FormationPredicate)btlCond_MYHP, 0);
+    count = func_002c0f40(action, scrGetIntPara(0), 0x80000, 1, 0, btlCond_MYHP, 0);
     scrSetIntReturnVal(count);
     return 1;
 }
@@ -4258,7 +4256,7 @@ u32 func_002cded0(void)
 
     action = scrGetUnkF0();
     id = scrGetIntPara(0);
-    result = FUN_003082f0(action->unit->datUnit, id);
+    result = func_003082f0(action->unit->datUnit, id);
     scrSetIntReturnVal(result);
     return 0xffffffff;
 }
@@ -4466,7 +4464,7 @@ u32 func_002ce5c0(void)
 
     action = scrGetUnkF0();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0, 0x2e, 0, (FormationPredicate)btlCond_MYWEAK) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, 0, 0x2e, 0, btlCond_MYWEAK) == 1) {
         if (action->target.targetedCount == 1) {
             scrSetIntReturnVal(action->target.targetedActions[0]->id | 0x80000000);
         } else {
@@ -4493,7 +4491,7 @@ u32 btlAICommandPickWeakCandidateGated(void)
 
     action = scrGetUnkF0();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0x100000, 0x2e, 0, (FormationPredicate)btlCond_MYWEAK) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, 0x100000, 0x2e, 0, btlCond_MYWEAK) == 1) {
         if (action->target.targetedCount == 1) {
             scrSetIntReturnVal(action->target.targetedActions[0]->id | 0x80000000);
         } else {
@@ -4515,7 +4513,7 @@ u32 btlAICommandPickWeakCandidate(void)
 
     action = scrGetUnkF0();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0, 0x2f, 0, (FormationPredicate)btlCond_MYWEAK) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, 0, 0x2f, 0, btlCond_MYWEAK) == 1) {
         if (action->target.targetedCount == 1) {
             scrSetIntReturnVal(action->target.targetedActions[0]->id | 0x80000000);
         } else {
@@ -4537,7 +4535,7 @@ u32 btlAICommandPickNormalCandidate(void)
 
     action = scrGetUnkF0();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0, 0x2c, 0, (FormationPredicate)btlCond_MYNOMAL) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, 0, 0x2c, 0, btlCond_MYNOMAL) == 1) {
         if (action->target.targetedCount == 1) {
             scrSetIntReturnVal(action->target.targetedActions[0]->id | 0x80000000);
         } else {
@@ -4559,7 +4557,7 @@ u32 btlAICommandPickNormalCandidateGated(void)
 
     action = scrGetUnkF0();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0x100000, 0x2c, 0, (FormationPredicate)btlCond_MYNOMAL) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, 0x100000, 0x2c, 0, btlCond_MYNOMAL) == 1) {
         if (action->target.targetedCount == 1) {
             scrSetIntReturnVal(action->target.targetedActions[0]->id | 0x80000000);
         } else {
@@ -4581,7 +4579,7 @@ u32 btlAICommandPickNormalCandidateAlt(void)
 
     action = scrGetUnkF0();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0, 0x2d, 0, (FormationPredicate)btlCond_MYNOMAL) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, 0, 0x2d, 0, btlCond_MYNOMAL) == 1) {
         if (action->target.targetedCount == 1) {
             scrSetIntReturnVal(action->target.targetedActions[0]->id | 0x80000000);
         } else {
@@ -4607,7 +4605,7 @@ u32 func_002ceb20(void)
 
     action = scrGetUnkF0();
     selector = scrGetIntPara(0);
-    count = func_002c0f40(action, selector, 0x80000, 1, 1, (FormationPredicate)&func_002c3400, candidates);
+    count = func_002c0f40(action, selector, 0x80000, 1, 1, func_002c3400, candidates);
     if (count > 0) {
         index = 0;
         formation = gBtl;
@@ -4642,7 +4640,7 @@ u32 func_002cec30(void)
 
     action = scrGetUnkF0();
     selector = scrGetIntPara(0);
-    count = func_002c0f40(action, selector, 0x80000, 2, 1, (FormationPredicate)&func_002c3400, candidates);
+    count = func_002c0f40(action, selector, 0x80000, 2, 1, func_002c3400, candidates);
     if (count > 0) {
         selected = NULL;
         for (index = 0; index < count; index++) {
@@ -4739,7 +4737,7 @@ u32 func_002cef10(void)
 
     action = scrGetUnkF0();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0, 0x2c, 0, (FormationPredicate)btlCond_MYNOMAL) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, 0, 0x2c, 0, btlCond_MYNOMAL) == 1) {
         if (action->target.targetedCount == 1) {
             selected = action->target.targetedActions[0];
         } else {
@@ -4780,7 +4778,7 @@ u32 func_002cf070(void)
 
     action = scrGetUnkF0();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0, 0x2c, 0, (FormationPredicate)btlCond_MYNOMAL) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, 0, 0x2c, 0, btlCond_MYNOMAL) == 1) {
         selectedCount = 0;
         for (index = 0; index < action->target.targetedCount; index++) {
             entry = &action->target.targetedActions[index];
@@ -4818,7 +4816,7 @@ u32 func_002cf1d0(void)
 
     action = scrGetUnkF0();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0, 0x2c, 1, (FormationPredicate)btlAICommandNomalCheckNoGate) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, 0, 0x2c, 1, btlAICommandNomalCheckNoGate) == 1) {
         if (action->target.targetedCount == 1) {
             selectedUnit = action->target.targetedActions[0];
         } else {
@@ -4857,7 +4855,7 @@ u32 func_002cf340(void)
     BtlAction** entry;
 
     action = scrGetUnkF0();
-    if (btlAICommandSelectCandidates(action, scrGetIntPara(0), 0, 0x2c, 0, (FormationPredicate)btlCond_MYNOMAL) == 1) {
+    if (btlAICommandSelectCandidates(action, scrGetIntPara(0), 0, 0x2c, 0, btlCond_MYNOMAL) == 1) {
         count = 0;
         for (index = 0; index < action->target.targetedCount; index++) {
             entry = &action->target.targetedActions[index];
@@ -4885,7 +4883,7 @@ u32 func_002cf450(void)
 
     action = scrGetUnkF0();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0, 0x2e, 0, (FormationPredicate)btlCond_MYWEAK) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, 0, 0x2e, 0, btlCond_MYWEAK) == 1) {
         if (action->target.targetedCount == 1) {
             selected = action->target.targetedActions[0];
         } else {
@@ -4922,7 +4920,7 @@ u32 func_002cf580(void)
 
     action = scrGetUnkF0();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0x100000, 0x2e, 0, (FormationPredicate)btlCond_MYWEAK) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, 0x100000, 0x2e, 0, btlCond_MYWEAK) == 1) {
         if (action->target.targetedCount == 1) {
             selected = action->target.targetedActions[0];
         } else {
@@ -4959,7 +4957,7 @@ u32 func_002cf6b0(void)
 
     action = scrGetUnkF0();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0, 0x2f, 0, (FormationPredicate)btlCond_MYWEAK) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, 0, 0x2f, 0, btlCond_MYWEAK) == 1) {
         if (action->target.targetedCount == 1) {
             selected = action->target.targetedActions[0];
         } else {
@@ -5052,7 +5050,7 @@ u32 func_002cf9f0(void)
     s16 result;
 
     action = scrGetUnkF0();
-    result = FUN_003082f0(action->unit->datUnit, 0);
+    result = func_003082f0(action->unit->datUnit, 0);
     scrSetIntReturnVal(result);
     return 1;
 }
@@ -5096,7 +5094,7 @@ u32 func_002cfb20(void)
 
     action = scrGetUnkF0();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0, 0x2c, 0, (FormationPredicate)btlCond_MYNOMAL) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, 0, 0x2c, 0, btlCond_MYNOMAL) == 1) {
         if (action->target.targetedCount == 1) {
             selected = action->target.targetedActions[0];
         } else {
@@ -5133,7 +5131,7 @@ u32 func_002cfc50(void)
 
     action = scrGetUnkF0();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0x100000, 0x2c, 0, (FormationPredicate)btlCond_MYNOMAL) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, 0x100000, 0x2c, 0, btlCond_MYNOMAL) == 1) {
         if (action->target.targetedCount == 1) {
             selected = action->target.targetedActions[0];
         } else {
@@ -5170,7 +5168,7 @@ u32 func_002cfd80(void)
 
     action = scrGetUnkF0();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0, 0x2d, 0, (FormationPredicate)btlCond_MYNOMAL) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, 0, 0x2d, 0, btlCond_MYNOMAL) == 1) {
         if (action->target.targetedCount == 1) {
             selected = action->target.targetedActions[0];
         } else {
@@ -5239,7 +5237,7 @@ u32 func_002cffc0(void)
     selector = scrGetIntPara(0);
     target = btlActionFindById(selector & 0xfffffff);
     actor = actorAction->unit;
-    option = FUN_003082f0(actor->datUnit, 0);
+    option = func_003082f0(actor->datUnit, 0);
     flags = FUN_0030b4b0(target->unit->datUnit, option);
     if ((flags & 0x8000000) != 0) {
         scrSetIntReturnVal((s32)option);
@@ -5250,7 +5248,7 @@ u32 func_002cffc0(void)
     for (i = 0; i < count; i++) {
         id = ids[i];
         if ((id != 0) && (id < 0x1d0)) {
-            option = FUN_003082f0(actor->datUnit, id);
+            option = func_003082f0(actor->datUnit, id);
             flags = FUN_0030b4b0(target->unit->datUnit, option);
             if ((flags & 0x8000000) != 0) {
                 scrSetIntReturnVal((s32)option);
@@ -5364,12 +5362,12 @@ u32 func_002d03e0(void)
       continue;
     if ((allowDead == 0) && (datCalcIsDead(current->unit->datUnit, 0) != 0))
       continue;
-    hp = func_002ffd70((u32)current->unit->datUnit) & 0xFFFF;
+    hp = datCalcGetHp(current->unit->datUnit) & 0xFFFF;
     if ((u32)minimumHp > hp)
       continue;
     unitData = current->unit->datUnit;
     storedHp = unitData->hp;
-    maximumHp = (u32)(func_002ffdf0((u32)unitData) & 0xFFFF);
+    maximumHp = (u32)(datCalcGetMaxHp(unitData) & 0xFFFF);
     if ((u32)storedHp * 0x64 > maximumHp * (u32)maximumPercent)
       continue;
     if ((statusMask != 0) && (datCalcChkBadStatus(current->unit->datUnit, statusMask) == 0))

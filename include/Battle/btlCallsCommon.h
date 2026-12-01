@@ -12,7 +12,7 @@
 
 /* Battle helpers whose prototype agrees with the owner's definition (btlMain.c may include this header). */
 
-BtlPacket* FUN_002bc7e0(u16 type);
+BtlPacket* func_002bc7e0(u16 type);
 
 BtlPacket* FUN_002d1d00(BtlAction*, u16, const char*);
 

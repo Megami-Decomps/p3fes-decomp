@@ -18,6 +18,7 @@
 #include "h_pad.h"
 #include "h_cutin.h"
 #include "Kernel/h_fileSetup.h"
+#include "rwEngineCalls.h"
 
 
 KwlnTask* kwlnRootCreate2DDrawBeginTask();
@@ -41,10 +42,7 @@ extern RwGlobals rwGlobals;
 #define KWLN_ALLOC3(count, size, flags) RwCalloc((count), (size), (flags))
 void* func_004c9ed0(RwCamera* camera, u32 param_2, u32 param_3);
 int func_004c4d20(void);
-void* func_004ce200(RwRaster* raster, u32 param2, s32 param3);
-void* func_004cbf20(void* image);
 void* func_004cdc70(void* image, RwRaster* raster);
-void* func_004cde00(RwRaster* raster);
 void func_004c7cf0(s32 value);
 void func_0010bff0(void);
 void func_0010c5f0(void);

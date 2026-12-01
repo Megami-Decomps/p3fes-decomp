@@ -31,6 +31,7 @@
 #include "Kosaka/k_battle.h"
 #include "Main/Game/game_support.h"
 #include "h_cdvd.h"
+#include "Yajima/y_lmap.h"
 #include "h_sfd_async.h"
 
 #include "Kosaka/k_vpad.h"
@@ -73,7 +74,7 @@ void Y_Misc_DestroyLmapModelProcTask(KwlnTask *task);
 void *FUN_004260a0(KwlnTask *task);
 void FUN_004264a0(KwlnTask *task);
 KwlnTask *FUN_004264d0(KwlnTask *parent, s8 target);
-s32 FUN_00426590(KwlnTask *task);
+void* FUN_00426590(KwlnTask* task);
 void FUN_00427640(KwlnTask *task);
 void Y_Misc_DestroySmapDrawProcTask(KwlnTask *task);
 f32 FUN_00429ef0(f32 size, s8 slot);
@@ -150,17 +151,20 @@ void FUN_0042cfc0(KwlnTask *task, s16 column, s16 row, s32 x, s32 y);
 void FUN_0042dd90(KwlnTask *task, s16 column, s16 row, s32 x, s32 y);
 void FUN_0042ea60(KwlnTask *task, s16 column, s16 row, s32 x, s32 y);
 void FUN_0042f440(KwlnTask *task, s16 column, s16 row, s32 x, s32 y);
-void FUN_00422cd0(u32 sprite, s32 value);
 s32 FUN_00530da0(f32 value);
 /* FUSION_PROTOS */
 #include "sce/eeregs.h"
 #include "Kosaka/k_assert.h"
+#include "rw/rwplcore.h"
+
+/* Retail views of FldEvent_HasLineOfSight, func_001afa20 and func_001b0020 (config/retail_view_allowlist.txt): this unit passes the position by value (a
+ * by-value RwV3d is passed by address on this ABI); the functions are defined over a `const RwV3d*` (k_event.h, k_fldFrame.h). Block-scope declarations
+ * below, because one unit cannot carry both under one name. */
 
 
 static float sCombineSpinAngle; // 007cda68. Spin of the panel sprites of the fusion effect (kind 0x40), in degrees
 extern f32 pscModelPanelScale(const f32 *value,f32 scale);
 
-extern void FUN_004c2f30(void *out,const void *left,const void *right);
 void *Y_Misc_UpdateFclCmbEffCalcTask(KwlnTask *task);
 void *Y_Misc_UpdateFclCmbEffDrawTask(KwlnTask *task);
 void *Y_Misc_UpdateFclCmbEffDraw3DTask(KwlnTask *task);
@@ -229,10 +233,8 @@ extern char DAT_006b44f0[];
 extern void sdkSndStartStream(int, int, int, int);
 
 extern u8 FUN_0016c470(s16 id);
-extern u32 FUN_0016c5f0(s16 pcId);
 
 extern void func_001bf220(void *, u16, u16);
-extern u32 FUN_003182d0(u32, u32, u32, u32, u32);
 
 
 
@@ -242,10 +244,6 @@ extern u32 FUN_003182d0(u32, u32, u32, u32, u32);
 
 
 
-extern u32 FUN_004229d0(KwlnTask *task, YajimaVec2 position, int type);
-extern void FUN_00422c10(u32, int);
-extern void FUN_00422c30(u32 sprite, YajimaVec2 position, YSpriteRect *rect);
-extern void FUN_00422c90(u32, int, int, int, int);
 extern u8 FUN_0016c470(s16 id);
 
 void FUN_00456410();
@@ -482,7 +480,7 @@ u32 FUN_004177e0(FclCmbEffWork *work)
 }
 
 extern void func_00209f00(void *panel);
-extern void func_0020c590(void *panel, u32 id);
+extern void func_0020c590(void *panel, s32 id);
 extern void func_0020cc80(void *panel, const f32 *value);
 extern void func_0020d630(void *panel, const RwV3d *scale);
 extern void func_0020c7a0(void *panel, RwFrame *frame);
@@ -1185,7 +1183,7 @@ u32 FUN_00419790(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     position.z += FUN_0016bb80(0, fusionId);
     RwMatrixRotate(&matrix, &axis, 180.0f, 0);
     RwMatrixTranslate(&matrix, &position, 2);
-    FUN_004c2f30(&matrix, &matrix, cameraMatrix);
+    RwMatrixMultiply(&matrix, &matrix, cameraMatrix);
     mdl00318a70(item->object, &matrix, 0);
     mdlScale(item->object, &scale, 1);
     return 1;
@@ -2089,7 +2087,7 @@ void FUN_0041bf80(FclCmbEffMesh *mesh)
     RpSkyRenderStateSet(3, (void *)0x71801);
     if ((mesh->flags & 1) != 0) {
         cameraMatrix = &((RwFrame *)kwlnGetMainCamera()->object.object.parent)->modelling;
-        FUN_004c2f30(&matrix, mesh->matrix, cameraMatrix);
+        RwMatrixMultiply(&matrix, mesh->matrix, cameraMatrix);
     } else {
         matrix = *mesh->matrix;
     }
@@ -3262,7 +3260,7 @@ KwlnTask *FUN_004264d0(KwlnTask *parent, s8 target)
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_00426590
-s32 FUN_00426590(KwlnTask *task)
+void* FUN_00426590(KwlnTask* task)
 {
     YSpriteWork *work;
     f32 reciprocalZ;
@@ -3306,7 +3304,7 @@ s32 FUN_00426590(KwlnTask *task)
         RpSkyRenderStateSet(3, (void *)0x71801);
     }
     if (work->unk_150 == 1) {
-        return 0;
+        return KWLNTASK_CONTINUE;
     }
     switch (work->state) {
     case 0:
@@ -3326,7 +3324,7 @@ s32 FUN_00426590(KwlnTask *task)
                     work->vertex[i].lane[11] = (f32)work->color[i].a;
                 }
             } else if (work->unk_150 == 1) {
-                return 0;
+                return KWLNTASK_CONTINUE;
             }
             work->vertex[0].lane[4] = work->unk_17c;
             work->vertex[0].lane[5] = work->unk_180;
@@ -3508,9 +3506,9 @@ s32 FUN_00426590(KwlnTask *task)
         work->state = 1;
         break;
     case 2:
-        return -1;
+        return KWLNTASK_STOP;
     }
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 #pragma pop
 
@@ -3533,7 +3531,7 @@ KwlnTask *Y_Misc_CreateTmxDispProcTask(KwlnTask *parent, RwTexture *texture, s8 
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreate(parent, "y_tmx_disp_proc", 0x18a7, (KwlnTaskUpdateFunc)FUN_00426590, FUN_00427640, work);
+    task = kwlnTaskCreate(parent, "y_tmx_disp_proc", 0x18a7, FUN_00426590, FUN_00427640, work);
     work->state = 0;
     for (i = 0; i < 4; i++) {
         YajimaColor *vertexColor = &work->color[i];
@@ -3593,7 +3591,7 @@ KwlnTask *FUN_00427830(KwlnTask *parent, RwTexture *texture, YajimaVec2 position
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "y_tmx_disp_ex_proc", (KwlnTaskUpdateFunc)FUN_00426590,
+    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "y_tmx_disp_ex_proc", FUN_00426590,
                                           FUN_00427640, work);
     work->state = 0;
     for (i = 0; i < 4; i++) {
@@ -3634,7 +3632,7 @@ KwlnTask *FUN_00427a10(KwlnTask *parent, RwTexture *texture, YajimaVec2 position
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreate(parent, "y_tmx_disp_ex_proc", 0x18a6, (KwlnTaskUpdateFunc)FUN_00426590,
+    task = kwlnTaskCreate(parent, "y_tmx_disp_ex_proc", 0x18a6, FUN_00426590,
                           FUN_00427640, work);
     work->state = 0;
     for (i = 0; i < 4; i++) {
@@ -3673,7 +3671,7 @@ KwlnTask *FUN_00427bf0(KwlnTask *parent, RwTexture *texture, YajimaVec2 position
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreate(parent, "y_tmx_disp_ex_proc", 0x18a7, (KwlnTaskUpdateFunc)FUN_00426590,
+    task = kwlnTaskCreate(parent, "y_tmx_disp_ex_proc", 0x18a7, FUN_00426590,
                           FUN_00427640, work);
     work->state = 0;
     for (i = 0; i < 4; i++) {
@@ -3999,18 +3997,18 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
         break;
     }
     case 12: {
-        u32 sprite;
+        KwlnTask* sprite;
 
         rect.width = 0x7E;
         rect.height = 0x7E;
-        if (work->unk_b20 != 0) {
-            work->unk_b20 = 0;
+        if (work->fillTask != NULL) {
+            work->fillTask = NULL;
         }
         sprite = FUN_004229d0(task, work->scroll, 2);
-        work->unk_b20 = sprite;
-        FUN_00422c30(sprite, work->scroll, &rect);
-        FUN_00422c10(work->unk_b20, 0xA);
-        FUN_00422cd0(work->unk_b20, 1);
+        work->fillTask = sprite;
+        FUN_00422c30(sprite, work->scroll, rect);
+        FUN_00422c10(work->fillTask, 0xA);
+        FUN_00422cd0(work->fillTask, 1);
         work->markerTask = Y_Misc_CreateSmapMaskDrawTask(task, work->scroll, work->unk_b28, 0);
         work->state = 0xD;
         break;
@@ -4196,19 +4194,19 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
             }
         }
         if (loaded == work->count) {
-            u32 sprite;
+            KwlnTask* sprite;
 
             FUN_0042ac60(task, gMtScene->fldMajorId, gMtScene->fldMinorId);
             rect2.width = 0x7E;
             rect2.height = 0x7E;
-            if (work->unk_b20 != 0) {
-                work->unk_b20 = 0;
+            if (work->fillTask != NULL) {
+                work->fillTask = NULL;
             }
             sprite = FUN_004229d0(task, work->scroll, 2);
-            work->unk_b20 = sprite;
-            FUN_00422c30(sprite, work->scroll, &rect2);
-            FUN_00422c10(work->unk_b20, 0xA);
-            FUN_00422cd0(work->unk_b20, 1);
+            work->fillTask = sprite;
+            FUN_00422c30(sprite, work->scroll, rect2);
+            FUN_00422c10(work->fillTask, 0xA);
+            FUN_00422cd0(work->fillTask, 1);
             for (i = 0; i < work->count; i++) {
                 HCdvd **request = &work->cdvd[i];
 
@@ -4230,7 +4228,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
         work->state = 0x12;
         break;
     case 18:
-        FUN_00422cd0(work->unk_b20, 1);
+        FUN_00422cd0(work->fillTask, 1);
         active = K_FldUnit_HasResources(&gFldUnitsPc[0]);
         if (active) {
             FUN_00456400(work->cursorTask, 1);
@@ -5660,7 +5658,7 @@ void FUN_00430a40(char slot)
 
 #pragma opt_loop_invariants off
 // FUN_00430BB0
-u32 Y_Misc_UpdateSmapMaskDrawTask(KwlnTask *task)
+void* Y_Misc_UpdateSmapMaskDrawTask(KwlnTask* task)
 {
     YMapFrameWork *work;
 
@@ -5673,7 +5671,7 @@ u32 Y_Misc_UpdateSmapMaskDrawTask(KwlnTask *task)
             work->position[0].y = work->origin.y - 76.0f;
             work->rect[0].width = 0xd3;
             work->rect[0].height = 0x4c;
-            FUN_00422c30(work->sprite[0], work->position[0], &work->rect[0]);
+            FUN_00422c30(work->sprite[0], work->position[0], work->rect[0]);
             FUN_00422c90(work->sprite[0], 0, 0, 0, 0);
             FUN_00422c10(work->sprite[0], 1);
             work->sprite[1] = FUN_004229d0(task, work->origin, 3);
@@ -5681,7 +5679,7 @@ u32 Y_Misc_UpdateSmapMaskDrawTask(KwlnTask *task)
             work->position[1].y = work->origin.y - 76.0f;
             work->rect[1].width = 0x4c;
             work->rect[1].height = 0xca;
-            FUN_00422c30(work->sprite[1], work->position[1], &work->rect[1]);
+            FUN_00422c30(work->sprite[1], work->position[1], work->rect[1]);
             FUN_00422c90(work->sprite[1], 0, 0, 0, 0);
             FUN_00422c10(work->sprite[1], 1);
             work->sprite[2] = FUN_004229d0(task, work->origin, 3);
@@ -5689,7 +5687,7 @@ u32 Y_Misc_UpdateSmapMaskDrawTask(KwlnTask *task)
             work->position[2].y = work->origin.y + 126.0f;
             work->rect[2].width = 0xca;
             work->rect[2].height = 0x4c;
-            FUN_00422c30(work->sprite[2], work->position[2], &work->rect[2]);
+            FUN_00422c30(work->sprite[2], work->position[2], work->rect[2]);
             FUN_00422c90(work->sprite[2], 0, 0, 0, 0);
             FUN_00422c10(work->sprite[2], 1);
             work->sprite[3] = FUN_004229d0(task, work->origin, 3);
@@ -5697,7 +5695,7 @@ u32 Y_Misc_UpdateSmapMaskDrawTask(KwlnTask *task)
             work->position[3].y = work->origin.y;
             work->rect[3].width = 0x55;
             work->rect[3].height = 0xca;
-            FUN_00422c30(work->sprite[3], work->position[3], &work->rect[3]);
+            FUN_00422c30(work->sprite[3], work->position[3], work->rect[3]);
             FUN_00422c90(work->sprite[3], 0, 0, 0, 0);
             FUN_00422c10(work->sprite[3], 1);
         } else {
@@ -5706,7 +5704,7 @@ u32 Y_Misc_UpdateSmapMaskDrawTask(KwlnTask *task)
             work->position[0].y = 0.0f;
             work->rect[0].width = 0x140;
             work->rect[0].height = (s32)work->origin.y;
-            FUN_00422c30(work->sprite[0], work->position[0], &work->rect[0]);
+            FUN_00422c30(work->sprite[0], work->position[0], work->rect[0]);
             FUN_00422c90(work->sprite[0], 0, 0, 0, 0);
             FUN_00422c10(work->sprite[0], 1);
             work->sprite[1] = FUN_004229d0(task, work->origin, 3);
@@ -5714,7 +5712,7 @@ u32 Y_Misc_UpdateSmapMaskDrawTask(KwlnTask *task)
             work->position[1].y = 0.0f;
             work->rect[1].width = 0x4c;
             work->rect[1].height = (s32)(work->origin.y + 126.0f);
-            FUN_00422c30(work->sprite[1], work->position[1], &work->rect[1]);
+            FUN_00422c30(work->sprite[1], work->position[1], work->rect[1]);
             FUN_00422c90(work->sprite[1], 0, 0, 0, 0);
             FUN_00422c10(work->sprite[1], 1);
             work->sprite[2] = FUN_004229d0(task, work->origin, 3);
@@ -5722,7 +5720,7 @@ u32 Y_Misc_UpdateSmapMaskDrawTask(KwlnTask *task)
             work->position[2].y = work->origin.y + 126.0f;
             work->rect[2].width = 0xca;
             work->rect[2].height = 0x4c;
-            FUN_00422c30(work->sprite[2], work->position[2], &work->rect[2]);
+            FUN_00422c30(work->sprite[2], work->position[2], work->rect[2]);
             FUN_00422c90(work->sprite[2], 0, 0, 0, 0);
             FUN_00422c10(work->sprite[2], 1);
             work->sprite[3] = FUN_004229d0(task, work->origin, 3);
@@ -5730,7 +5728,7 @@ u32 Y_Misc_UpdateSmapMaskDrawTask(KwlnTask *task)
             work->position[3].y = work->origin.y;
             work->rect[3].width = 0x140;
             work->rect[3].height = 0xca;
-            FUN_00422c30(work->sprite[3], work->position[3], &work->rect[3]);
+            FUN_00422c30(work->sprite[3], work->position[3], work->rect[3]);
             FUN_00422c90(work->sprite[3], 0, 0, 0, 0);
             FUN_00422c10(work->sprite[3], 1);
         }
@@ -5741,7 +5739,7 @@ u32 Y_Misc_UpdateSmapMaskDrawTask(KwlnTask *task)
     default:
         break;
     }
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 
 // FUN_004310E0
@@ -5760,7 +5758,7 @@ KwlnTask *Y_Misc_CreateSmapMaskDrawTask(KwlnTask *parent, YajimaVec2 position, s
     if (work == NULL) {
         task = NULL;
     } else {
-        task = kwlnTaskCreate(parent, DAT_006b45e0, 0x18a6, (KwlnTaskUpdateFunc)Y_Misc_UpdateSmapMaskDrawTask, Y_Misc_DestroySmapMaskDrawTask, work);
+        task = kwlnTaskCreate(parent, DAT_006b45e0, 0x18a6, Y_Misc_UpdateSmapMaskDrawTask, Y_Misc_DestroySmapMaskDrawTask, work);
         work->state = 0;
         *(YajimaVec2 *)work->position = position;
         work->unk_7c = arg / 2;
@@ -6810,6 +6808,7 @@ void FUN_004344f0(YVec3f* output, KwlnTask* task, YVec3f* from, YVec3f* to, f32 
 // FUN_00434770
 u32 FUN_00434770(KwlnTask* task, f32 reach, f32 threshold, const YVec3f* target)
 {
+    extern u32 func_001afa20(KwlnTask* task, RwV3d position, f32 duration);
     YVec3f position;
     YVec3f delta;
     YVec3f result;
@@ -6850,6 +6849,7 @@ u32 FUN_00434770(KwlnTask* task, f32 reach, f32 threshold, const YVec3f* target)
 // FUN_00434920
 u32 FUN_00434920(KwlnTask *task, const YVec3f *target, f32 limit, f32 reach)
 {
+    extern u32 func_001afa20(KwlnTask* task, RwV3d position, f32 duration);
     YVec3f position;
     YVec3f delta;
     YVec3f result;
@@ -7382,6 +7382,8 @@ s32 FUN_004359f0(KwlnTask *task, s32 startX, s32 startY, YVec3f *position, s8 go
 // FUN_00435C00
 void FUN_00435c00(KwlnTask *task)
 {
+    extern u32 FldEvent_HasLineOfSight(const RwMatrix* viewerMat, RwV3d targetPos, f32 fov, f32 maxDist);
+    extern u32 func_001afa20(KwlnTask* task, RwV3d position, f32 duration);
     YNpcThinkWork *work;
     YUnitRadius *radius;
     s32 unit;
@@ -8031,6 +8033,7 @@ void FUN_00437e80(YVec3f *output, char slot)
 // FUN_00438010
 void FUN_00438010(KwlnTask *task)
 {
+    extern u32 func_001afa20(KwlnTask* task, RwV3d position, f32 duration);
     YUnitWork *work;
     YUnitRadius *radius;
     s32 unit;
@@ -8342,6 +8345,7 @@ waitDone:
 // FUN_00439400
 void FUN_00439400(char slot)
 {
+    extern u32 FldEvent_HasLineOfSight(const RwMatrix* viewerMat, RwV3d targetPos, f32 fov, f32 maxDist);
     YUnitWork *work;
     YUnitRadius *radius;
     FldObject *entry;
@@ -8370,6 +8374,7 @@ void FUN_00439400(char slot)
 // FUN_00439520
 void FUN_00439520(KwlnTask *task)
 {
+    extern u32 func_001afa20(KwlnTask* task, RwV3d position, f32 duration);
     YUnitWork *work;
     YUnitRadius *radius;
     FldUnit *near;
@@ -8601,6 +8606,7 @@ void FUN_00439520(KwlnTask *task)
 // FUN_00439F60
 u32 FUN_00439f60(void *unused, char slot)
 {
+    extern u32 FldEvent_HasLineOfSight(const RwMatrix* viewerMat, RwV3d targetPos, f32 fov, f32 maxDist);
     YUnitWork *work;
     YUnitRadius *radius;
     FldUnit* other;
@@ -8633,6 +8639,7 @@ u32 FUN_00439f60(void *unused, char slot)
 // FUN_0043A0B0
 u32 FUN_0043a0b0(void *unused, char slot)
 {
+    extern u32 FldEvent_HasLineOfSight(const RwMatrix* viewerMat, RwV3d targetPos, f32 fov, f32 maxDist);
     YUnitWork *work;
     YUnitRadius *radius;
     FldUnit* other;
@@ -9182,6 +9189,7 @@ short FUN_0043bda0(char slotA, char slotB)
 // FUN_0043BF50
 void FUN_0043bf50(KwlnTask *task)
 {
+    extern u32 func_001afa20(KwlnTask* task, RwV3d position, f32 duration);
     YUnitWork *work = task->workData;
 
     switch (work->unk_1255) {
@@ -9315,11 +9323,11 @@ short FUN_0043c340(char slotIndex)
 
 #pragma pop
 // FUN_0043C500
-u32 Y_Misc_UpdateTreasureFreeProcTask(int task)
+void* Y_Misc_UpdateTreasureFreeProcTask(KwlnTask* task)
 {
     YArgTaskWork *work;
     ResrcModelChar *resource;
-    YFxObject *object;
+    Model *object;
 
     work = ((KwlnTask *)task)->workData;
     switch (work->state) {
@@ -9335,7 +9343,7 @@ u32 Y_Misc_UpdateTreasureFreeProcTask(int task)
             work->state = 2;
             break;
         }
-        FUN_003182d0((u32)object, 0, 1, 0, 0);
+        mdlAnimSet(object, 0, 1, 0, 0);
         work->state = 1;
     case 1:
         object = ((ResrcModelChar *)work->resource)->effects[1];
@@ -9343,7 +9351,7 @@ u32 Y_Misc_UpdateTreasureFreeProcTask(int task)
             work->state = 2;
             func_001d22a0((FldObject*)work->arg);
         } else if ((((ResrcModelChar *)work->resource)->base.flags & 2) != 0) {
-            if (object->done == 1) {
+            if (object->animSlots[0].anim.isAnimEnd == 1) {
                 func_001d22a0((FldObject*)work->arg);
                 work->state = 2;
             }
@@ -9353,11 +9361,11 @@ u32 Y_Misc_UpdateTreasureFreeProcTask(int task)
         }
         break;
     case 2:
-        return 0xffffffff;
+        return KWLNTASK_STOP;
     case 3:
         break;
     }
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 
 // FUN_0043C660
@@ -9376,7 +9384,7 @@ KwlnTask *Y_Misc_CreateTreasureFreeProcTask(void *arg)
     if (work == NULL) {
         task = NULL;
     } else {
-        task = kwlnTaskCreateWithAutoPriority(NULL, 10, "treasure free proc", (KwlnTaskUpdateFunc)Y_Misc_UpdateTreasureFreeProcTask,
+        task = kwlnTaskCreateWithAutoPriority(NULL, 10, "treasure free proc", Y_Misc_UpdateTreasureFreeProcTask,
                                               Y_Misc_DestroyTreasureFreeProcTask, work);
         work->state = 0;
         work->arg = arg;
@@ -9440,11 +9448,13 @@ char FUN_0043c7f0(char slot)
 // FUN_0043C910
 u32 FUN_0043c910(char slot)
 {
+    /* retail view (config/retail_view_allowlist.txt): this unit returns the call's word unnarrowed. */
+    extern u32 datGetMaxHp(s16 pcId);
     u32 result;
     s32 index = slot;
 
     if (slot == 0) {
-        result = FUN_0016c5f0(1);
+        result = datGetMaxHp(1);
     } else if (slot < 4) {
         if (Y_UnitRow_IsActive(&gFldUnitsPc[index]) == 0) {
             result = 0;

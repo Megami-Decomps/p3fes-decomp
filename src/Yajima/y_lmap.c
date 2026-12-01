@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "Yajima/y_misc_internal.h"
+#include "Yajima/y_lmap.h"
 #include "Yajima/y_misc_callees.h"
 #include "rw/rwcore.h"
 #include "Kernel/Kwln/kwlnTask.h"
@@ -585,10 +586,9 @@ void FUN_00422cd0(KwlnTask* task, u8 shown)
 #pragma dont_inline on
 #pragma opt_lifetimes on
 #pragma opt_loop_invariants on
-// FUN_00422CE0 NONMATCHING
+// FUN_00422CE0
 void* FUN_00422ce0(KwlnTask* task)
 {
-    s16 targetY;
     s8 moving;
     f32 ratio;
     u32 size;
@@ -775,12 +775,15 @@ void* FUN_00422ce0(KwlnTask* task)
             for (i = 0; i < work->count; i++)
             {
                 YajimaVec2 result;
+                s16 elapsed;
+                s16 currentY;
+                s16 selectedY;
 
-                frame = work->anim[i].frame;
-                targetY = work->cellPos[work->selected].y;
-                y = work->cellPos[i].y;
-                result.x = FUN_00421fe0(1, work->cellPos[i].x, work->cellPos[i].x, frame, 15);
-                result.y = FUN_00421fe0(1, y, targetY, frame, 15);
+                elapsed = work->anim[i].frame;
+                selectedY = work->cellPos[work->selected].y;
+                currentY = work->cellPos[i].y;
+                result.x = FUN_00421fe0(1, work->cellPos[i].x, work->cellPos[i].x, elapsed, 15);
+                result.y = FUN_00421fe0(1, currentY, selectedY, elapsed, 15);
                 work->cellPos[i] = result;
                 work->anim[i].frame++;
                 if (work->anim[i].frame >= 15)

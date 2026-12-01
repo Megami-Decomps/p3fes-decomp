@@ -8128,10 +8128,10 @@ FclShopTitleWork *FUN_00400d60(void)
     owner = (FclShopListOwner *)FUN_003c44d0(0x20, 0, 0, 0);
     work = (FclShopTitleWork *)owner->mgr;
     work->listTask = owner;
-    task = kwlnTaskCreate(0, "fclShopDrawBGLow", 0x18b3, (KwlnTaskUpdateFunc)fclShopMiscUpdateDrawBgLowTask, 0, work);
+    task = kwlnTaskCreate(0, "fclShopDrawBGLow", 0x18b3, fclShopMiscUpdateDrawBgLowTask, 0, work);
     work->task = task;
-    task = kwlnTaskCreate(task, "fclShopDrawBGHighLow", 0x18b5, (KwlnTaskUpdateFunc)fclShopMiscUpdateDrawBgHighLowTask, 0, work);
-    kwlnTaskCreate(task, "fclShopDrawBGHighTop", 0x18b7, (KwlnTaskUpdateFunc)fclShopMiscUpdateDrawBgHighTopTask, 0, work);
+    task = kwlnTaskCreate(task, "fclShopDrawBGHighLow", 0x18b5, fclShopMiscUpdateDrawBgHighLowTask, 0, work);
+    kwlnTaskCreate(task, "fclShopDrawBGHighTop", 0x18b7, fclShopMiscUpdateDrawBgHighTopTask, 0, work);
     work->target = -1;
     return work;
 }
@@ -8252,7 +8252,7 @@ void FUN_00401170(FclShopTitleWork* work)
 }
 
 // FUN_00401210
-u32 fclShopMiscUpdateDrawBgLowTask(KwlnTask *task)
+void* fclShopMiscUpdateDrawBgLowTask(KwlnTask* task)
 {
     FclShopTitleWork *work = task->workData;
     FclShopListLink *link;
@@ -8261,7 +8261,7 @@ u32 fclShopMiscUpdateDrawBgLowTask(KwlnTask *task)
     u32 active = flags & 1;
 
     if (active == 0) {
-        return 0;
+        return KWLNTASK_CONTINUE;
     }
     owner = work->listTask;
     if (active != 0) {
@@ -8274,18 +8274,18 @@ u32 fclShopMiscUpdateDrawBgLowTask(KwlnTask *task)
             }
         }
     }
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 
 // FUN_004012C0
-u32 fclShopMiscUpdateDrawBgHighLowTask(KwlnTask *task)
+void* fclShopMiscUpdateDrawBgHighLowTask(KwlnTask* task)
 {
     FclShopTitleWork *work = task->workData;
     FclShopListLink *link;
     FclShopListOwner *owner;
 
     if ((work->flags & 1) == 0) {
-        return 0;
+        return KWLNTASK_CONTINUE;
     }
     owner = work->listTask;
     if ((work->flags & 1) != 0) {
@@ -8298,11 +8298,11 @@ u32 fclShopMiscUpdateDrawBgHighLowTask(KwlnTask *task)
             }
         }
     }
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 
 // FUN_00401370
-u32 fclShopMiscUpdateDrawBgHighTopTask(KwlnTask *task)
+void* fclShopMiscUpdateDrawBgHighTopTask(KwlnTask* task)
 {
     FclShopTitleWork *work = task->workData;
     FclShopListLink *link;
@@ -8311,7 +8311,7 @@ u32 fclShopMiscUpdateDrawBgHighTopTask(KwlnTask *task)
     u32 active = flags & 1;
 
     if (active == 0) {
-        return 0;
+        return KWLNTASK_CONTINUE;
     }
     owner = work->listTask;
     if (active != 0) {
@@ -8324,7 +8324,7 @@ u32 fclShopMiscUpdateDrawBgHighTopTask(KwlnTask *task)
             }
         }
     }
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 
 // Residual: retail adds the title def array base before the row offset (base + offset); typed array indexing emits offset + base, matching needs a hoisted byte offset temp (banned stride math).

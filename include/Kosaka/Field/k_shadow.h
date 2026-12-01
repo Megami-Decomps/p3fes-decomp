@@ -32,7 +32,7 @@ typedef struct FldShadowField
     void* clumps[1];        // 0x18. Clump list used when 'alternateWorld' is NULL
 } FldShadowField;
 
-KwlnTask* K_FldShadow_CreateRenderTexTask(KwlnTask* parent, u16 resTypeId, u8 shadowParam);
+KwlnTask* K_FldShadow_CreateRenderTexTask(KwlnTask* parent, u16 resTypeId, u16 shadowParam);
 void* K_FldShadow_UpdateShadowMapTask(KwlnTask* fldShadowMapTask);
 void K_FldShadow_DestroyShadowMapTask(KwlnTask* fldShadowMapTask);
 KwlnTask* K_FldShadow_CreateShadowMapTask(KwlnTask* fldSceneDrawTask);
@@ -42,5 +42,11 @@ u32 K_FldShadow_Draw(f32 xLeft, f32 yTop, f32 xRight, f32 yBot, const RwRGBA* to
                      f32 zBufferNear, f32 recipZ);
 extern u32 gFldShadowCharRenderGuard; // 007cc1ec
 extern u32 gFldShadowRenderActive; // 007ce158
+
+void func_0019c310(KwlnTask* renderTexTask, u16 mode);
+
+void func_0019c2f0(KwlnTask* renderTexTask, u32 value);
+
+s32 FldShadow_InstallIntcHandler(void);
 
 #endif

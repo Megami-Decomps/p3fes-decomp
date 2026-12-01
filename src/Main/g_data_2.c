@@ -920,14 +920,13 @@ void FUN_0017a430(u32 saveType, u32 id, u32 size, const void* data)
 
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
-/* Residual: 22 edit instructions (measured; the best of the member forms). Retail walks the dates as gGlobalWork + i * 4 with 0x5a7 as the
- * load displacement; indexing calendarWork.dates folds that 0x5a7 into the base register. The raw spelling that matches is a local overlay
- * `struct { u8 unused[0x5a7]; struct { u8 first, second, third, fourth; } entries[0x100]; }*` cast from gGlobalWork's address, which is a
- * type pun over the typed object, so this function keeps the honest member form and is NONMATCHING. See docs/notes/gglobalwork-one-object-or-several.md. */
-// FUN_0017ac60 NONMATCHING
+/* Retail walks the dates as gGlobalWork + i * 4 with 0x5a7 as the load displacement: that is the walk through a pointer to the whole DatGlobal
+ * (`global = &gGlobalWork; global->calendarWork.dates[i]`, as func_0017adf0 does), not through a pointer to the dates (which folds 0x5a7 into the base:
+ * 22 edits). The final erase of the last date reads gGlobalWork directly, as the member form of the same object. */
+// FUN_0017ac60
 void func_0017ac60(DatSocialLinkDate code)
 {
-    DatSocialLinkDate* work;
+    DatGlobal* global;
     s32 i;
     s32 j;
     s32 b0;
@@ -938,16 +937,16 @@ void func_0017ac60(DatSocialLinkDate code)
     b0 = code.month;
     b1 = code.day;
     b2 = code.linkId;
-    work = gGlobalWork.calendarWork.dates;
+    global = &gGlobalWork;
     while (i < 0x100)
     {
-        if (work[i].month != 0 && work[i].month == b0 &&
-            work[i].day == b1 && work[i].linkId == b2)
+        if (global->calendarWork.dates[i].month != 0 && global->calendarWork.dates[i].month == b0 &&
+            global->calendarWork.dates[i].day == b1 && global->calendarWork.dates[i].linkId == b2)
         {
             j = i;
             while (j < 0xff)
             {
-                work[j] = work[j + 1];
+                global->calendarWork.dates[j] = global->calendarWork.dates[j + 1];
                 j++;
             }
             gGlobalWork.calendarWork.dates[255].month = 0;
@@ -955,12 +954,12 @@ void func_0017ac60(DatSocialLinkDate code)
         i++;
     }
     i = 0;
-    work = gGlobalWork.calendarWork.dates;
+    global = &gGlobalWork;
     while (i < 0x100)
     {
-        if (work[i].month == 0)
+        if (global->calendarWork.dates[i].month == 0)
         {
-            work[i] = code;
+            global->calendarWork.dates[i] = code;
             break;
         }
         i++;
@@ -1263,18 +1262,12 @@ u32 FUN_0017b5b0(s16 player, u16 skillId)
     return FUN_003083f0(record, skillId);
 }
 
-/* Residual: retail forms the address of the flag array as one folded constant (lui 0x84, addiu -0x5de4 = 0x83a21c) and then adds the
- * scaled index; gGlobalWork.flags + index / 32 adds the index first and the member offset 0x401c last (11 edit instructions, measured).
- * A no-op (u32*) cast on the array reaches 0 edits but only steers the folding, and the raw spelling D_0083a21c is a second name of
- * gGlobalWork.flags: this function keeps the honest member form and is NONMATCHING. See docs/notes/gglobalwork-one-object-or-several.md. */
-// FUN_0017b660 NONMATCHING
+// FUN_0017b660
 s32 FUN_0017b660(s16 player, u16 id)
 {
     DatPc* pcsNoReserved;
     DatUnit* record;
     s32 index;
-    u32* word;
-    u32 mask;
 
     if (player == 1)
     {
@@ -1293,14 +1286,10 @@ s32 FUN_0017b660(s16 player, u16 id)
     {
     case 0x19f:
         index = sDatPcSkillFlagIndices[record->id][0];
-        word = gGlobalWork.flags + index / 32;
-        mask = 1u << (index % 32);
-        return (*word & mask) != 0 ? 4 : 0;
+        return (gGlobalWork.flags[index / 32] & (1u << (index % 32))) != 0 ? 4 : 0;
     case 0x1a9:
         index = sDatPcSkillFlagIndices[record->id][1];
-        word = gGlobalWork.flags + index / 32;
-        mask = 1u << (index % 32);
-        return (*word & mask) != 0 ? 4 : 0;
+        return (gGlobalWork.flags[index / 32] & (1u << (index % 32))) != 0 ? 4 : 0;
     default:
         return FUN_003086f0(record, id);
     }
@@ -2001,7 +1990,7 @@ s32 FUN_0017d2e0(u16 id)
 {
     s32 index;
 
-    index = FUN_003082f0(NULL, id);
+    index = func_003082f0(NULL, id);
     {
         s8 values[0x13] = {
             0, 1, 2, 3, 4, 5, 6, 7, 8, 9,

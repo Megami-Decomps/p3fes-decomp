@@ -2,8 +2,8 @@
 #include "Main/Battle/Panel/bp_tex.h"
 #include "Kosaka/k_assert.h"
 #include "h_cdvd.h"
+#include "rwEngineCalls.h"
 
-void func_004cde90();
 
 
 

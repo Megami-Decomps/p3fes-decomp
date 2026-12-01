@@ -46,7 +46,7 @@ extern void func_0020c590(void* frame, u16 value);
 extern void func_0020b250(void* frame);
 extern void func_0021ab80(s32 value);
 extern void FUN_0034fcf0(void* resource);
-extern void FUN_0034fd70(void* resource, s32 layer);
+extern void func_0034fd70(void* resource, s32 layer);
 extern KwlnTask* FUN_003cda60(KwlnTask* parent, s32 unused);
 extern u32 func_003cdba0(KwlnTask* task, u16 effectId);
 extern void func_0024be40(void);
@@ -118,7 +118,7 @@ void func_0024a870(void)
     color.g = 0xFF;
     color.b = 0xFF;
     color.a = 0xFF;
-    mdlEffectSetPackedColor(work->objects[2], (s32*)&color);
+    mdlEffectSetPackedColor(work->objects[2], &color);
     work->flags |= 1;
     work->state = 1;
 }
@@ -296,7 +296,7 @@ void func_0024adf0(void)
                 color.g = 0;
                 color.b = 0;
                 color.a = 255.0f - (255.0f * (f32)work->timer / 20.0f);
-                mdlEffectSetPackedColor(work->objects[2], (s32*)&color);
+                mdlEffectSetPackedColor(work->objects[2], &color);
             } else {
                 switch (work->mode) {
                 case 0:
@@ -319,7 +319,7 @@ void func_0024adf0(void)
                 color.g = 0;
                 color.b = 0;
                 color.a = 0;
-                mdlEffectSetPackedColor(work->objects[2], (s32*)&color);
+                mdlEffectSetPackedColor(work->objects[2], &color);
             }
             break;
         case 5:
@@ -491,23 +491,23 @@ void func_0024b8a0(void)
         if ((work->flags & 0x10) != 0)
         {
             FUN_0034fd30(work->objects[0]);
-            FUN_0034fd70(work->objects[0], 5);
+            func_0034fd70(work->objects[0], 5);
         }
         if ((work->flags & 0x100) != 0)
         {
             FUN_0034ff70(work->objects[3], 0.4f);
             FUN_0034fd30(work->objects[3]);
-            FUN_0034fd70(work->objects[3], 5);
+            func_0034fd70(work->objects[3], 5);
         }
         if ((work->flags & 0x20) != 0)
         {
             FUN_0034fd30(work->objects[1]);
-            FUN_0034fd70(work->objects[1], 5);
+            func_0034fd70(work->objects[1], 5);
         }
         if ((work->flags & 0x40) != 0)
         {
             FUN_0034fd30(work->objects[2]);
-            FUN_0034fd70(work->objects[2], 5);
+            func_0034fd70(work->objects[2], 5);
         }
     }
 }

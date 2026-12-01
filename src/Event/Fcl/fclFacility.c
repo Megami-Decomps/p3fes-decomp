@@ -2,10 +2,14 @@
 #include "Event/Fcl/fclShopPacks.h"
 #include "Event/Fcl/fclNmPredicates.h"
 #include "Event/Fcl/fclRetailCalls.h"
+/* Retail view (config/retail_view_allowlist.txt): 003F9C38 calls 0016F630 and 003F9C40 tests its full v0 without andi, though the callee
+ * returns lhu (0016F65C, 0016F68C, 0016F6D4, 0016F710): the unit saw an int result. Main/g_data.h carries the true u16 type. */
+s32 datGetEquipmentId();
 #include "Event/Fcl/fclPublic.h"
 #include "temporary.h"
 #include "include_asm.h"
 #include "Event/Fcl/fclMiscTypes.h"
+#include "Graphics/Model/mdlManager.h"
 #include "nmSequence.h"
 #include "Kosaka/k_assert.h"
 #include "Event/Fcl/fclCombineTypes.h"
@@ -34,6 +38,7 @@
 #include "sce/eestruct.h"
 #include "Event/Fcl/fclDrawSpriteTypes.h"
 #include "Event/Fcl/fclShopBgTypes.h"
+#include "Main/Battle/Data/datPersona.h"
 
 extern u8 datGetEquipmentEffect(s16 pcId, s32 slot);
 extern u16 func_0016f9f0(s16 pcId, s32 slot);
@@ -305,7 +310,7 @@ void FUN_003c9fe0(FclMiscScreenWork* work);
 u32 FUN_003ca230(KwlnTask *task);
 u32 FUN_003ca610(KwlnTask* task);
 u32 FUN_003ca660(KwlnTask* task);
-void FUN_003ca6b0(void);
+void FUN_003ca6b0(KwlnTask* task);
 u32 FUN_003ca780(int x, int y, float depth, u32 rgba, u32 frame, s16 unk24, u16 unk26, float unk20, float scaleX, float scaleY, MaestroBlobNode* spriteSet);
 void FUN_003ca960(FclMiscScreenWork *work);
 void FUN_003cacc0(FclMiscScreenWork *work);
@@ -320,7 +325,7 @@ void FUN_003cd0a0(void);
 void FUN_003cd0b0(FclMiscScreenWork *work);
 void FUN_003cd590(void);
 void FUN_003cd5a0(FclMiscScreenWork *work);
-u32 FUN_003cda00(void);
+u32 FUN_003cda00(KwlnTask* task);
 
 u32 func_003cdba0(KwlnTask* task, u16 effectId);
 void FUN_003cde00(KwlnTask* task, s32 flags);
@@ -540,7 +545,6 @@ s32 FUN_003fd570(s32 mode, FclShopPartyList *party);
 u32 FUN_003fd7e0(u32 unused0, FclShopListLink *link);
 
 void FUN_003fdcc0(FclResultStream *stream, FclDrawResult *draw, FclShopPartyList *party);
-u8 *func_00177790(s16 pcId);
 
 NmContext *FUN_003fe020(s32 mode, s32 pcId);
 u32 FUN_003fe1f0(FclShopListOwner *task);
@@ -567,9 +571,9 @@ void FUN_004008f0(s32 x, s32 y, s32 alpha, FclShopListOwner* owner);
 void FUN_00400a90(s32 x, s32 y, s32 alpha, FclShopListOwner* owner, FclShopListLink* link);
 void FUN_00400b90(s32 x, s32 y, s32 alpha, FclShopListOwner* owner, FclShopListLink* link);
 
-u32 fclShopMiscUpdateDrawBgLowTask(KwlnTask *task);
-u32 fclShopMiscUpdateDrawBgHighLowTask(KwlnTask *task);
-u32 fclShopMiscUpdateDrawBgHighTopTask(KwlnTask *task);
+void* fclShopMiscUpdateDrawBgLowTask(KwlnTask* task);
+void* fclShopMiscUpdateDrawBgHighLowTask(KwlnTask* task);
+void* fclShopMiscUpdateDrawBgHighTopTask(KwlnTask* task);
 
 u32 FUN_004016d0(void *persona);
 int FUN_00401800(s16 id);
@@ -632,7 +636,6 @@ void FUN_00407180(u32 x, u32 y, u16 alpha, FclShopListOwner *owner);
 void FUN_00407210(u32 x, u32 y, u16 alpha, FclShopListOwner *owner, FclShopListLink *link);
 void FUN_004072d0(NmContext *owner, s32 row, s32 side);
 u32 FUN_00409c80(NmContext* list);
-u16 datPersonaGetTotalStat(DatPersonaWork* persona, u16 statId);
 NmNode* FUN_003c5a40(NmContext* ctx, u32 id, u32 workSize, const char* text);
 u32 FUN_00409e90(void);
 void FUN_00409f20(u32 unused0, FclShopListLink *link);

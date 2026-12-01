@@ -24,17 +24,6 @@ extern void* gDatPersonaPartyLearnTable;
 typedef u32 DatPersonaExpCurve[98];
 extern DatPersonaExpCurve* gDatPartyExpCurves;
 
-// 0x28 bytes (40 bytes): result buffer filled by func_00175ce0
-typedef struct DatPersonaInitBonus
-{
-    u8 bonusLevel;                          // 0x00
-    u8 unk_01[0x21];                        // 0x01
-    u8 bonusNaturalStats[PERSONA_STAT_MAX]; // 0x22
-    u8 unk_27;                              // 0x27
-} DatPersonaInitBonus;
-
-typedef char DatPersonaInitBonus_size_must_be_0x28[sizeof(DatPersonaInitBonus) == 0x28 ? 1 : -1];
-
 /* 0x20 bytes: the skill ids of one persona kind (gDatPersonaSkillRows is indexed by DatPersonaWork.id). */
 typedef struct DatPersonaSkillRow
 {
@@ -52,7 +41,11 @@ void func_00175ce0(DatPersonaWork* persona, DatPersonaInitBonus* result);
 void func_00176100(DatPersonaWork* persona, DatPersonaInitBonus* result);
 u16* datPersonaGetSkills(DatPersonaWork* persona);
 u16* datPersonaGetSkillsByPcId(u16 pcId);
+u8 func_00173510(u16 pcId, u16 statId);
+u8 FUN_00173780(u16 heroPersonaIdx, u16 statId);
+u8 func_001738d0(u16 pcId, u16 statId);
 u8 datPersonaGetTotalStat(DatPersonaWork* persona, u16 statId);
+u16 FUN_001752b0(void);
 u8 FUN_00173660(DatPersonaWork* persona, u16 statId);
 u8 datPersonaGetNaturalStat(DatPersonaWork* persona, u16 statId);
 s8 datPersonaGetBonusStat(DatPersonaWork* persona, u16 statId);
@@ -61,6 +54,7 @@ void datPersonaAddToBonusStatByPcId(u16 pcId, u16 statId, s8 amount);
 s8 datPersonaGetStat3(DatPersonaWork* persona, u16 statId);
 u16 datPersonaAddToNaturalStat(DatPersonaWork* persona, u16 statId, s8 amount);
 u16 datPersonaAddToNaturalStatHeroPersona(u16 heroPersonaIdx, u16 statId, s8 amount);
+u32 func_00175820(u16 mode, u16 personaId);
 
 s32 datPersonaHeroPersonaValid(s16 heroPersonaIdx);
 DatPersonaWork* datPersonaGetHeroPersona(s16 heroPersonaIdx);
@@ -81,7 +75,7 @@ s32 FUN_00174b40(u16 personaId);
 const char* func_00177670(s16 pcId);
 const char* func_00177790(s16 pcId);
 void datSetHeroNameParts(const char* first, const char* second);
-const char* datPersonaGetRow(s32 personaId);
+const char* datPersonaGetRow(u16 personaId);
 const char* func_001775a0(s16 pcId);
 const char* func_001778b0(s16 pcId);
 u8 FUN_00173280(s32 personaId);

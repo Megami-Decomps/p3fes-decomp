@@ -62,4 +62,7 @@ void func_001a57a0(KwlnTask* task, f32 angle, f32 radius);
 f32 KDraw_MatrixPitchDeg(const RwMatrix* matrix);
 f32 KDraw_MatrixRollDeg(const RwMatrix* matrix);
 
+void* func_001a5000(KwlnTask* task);
+f32 KDraw_MatrixYawDeg(const RwMatrix* matrix);
+
 #endif

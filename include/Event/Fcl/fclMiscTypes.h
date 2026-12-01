@@ -2,11 +2,13 @@
 #define FCL_MISC_TYPES_H
 
 #include "type.h"
+#include "rw/rwplcore.h"
 #include "Event/Fcl/fclMiscTwinTypes.h"
 #include "Camp/_h_camp_status.h"
 
 typedef struct KwlnTask KwlnTask;
 typedef struct HCdvd HCdvd;
+typedef struct Model Model;
 
 /* Sets/clears the screen flag bits of a menu task (fclMisc.c). */
 void fclMisc003c9b00(KwlnTask* task, void* paramA, void* block);
@@ -28,15 +30,7 @@ void FUN_003cdee0(KwlnTask* task, u16 value);
 
 typedef int (*FclMiscCallback)();
 
-typedef struct FclMiscRGBA
-{
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 alpha;
-} FclMiscRGBA;
-
-void FUN_003cdf40(KwlnTask* task, FclMiscRGBA* color, s32 mode);
+void FUN_003cdf40(KwlnTask* task, RwRGBA* color, s32 mode);
 
 // 0x34-byte parameter block copied into and out of the menu work.
 typedef struct FclMiscParam
@@ -79,8 +73,8 @@ typedef struct FclMesWindowWork
 // Linear fades of the effect work: value = start + elapsed * (target - start) / duration, one frame per update while elapsed < duration.
 typedef struct FclMiscColorFade
 {
-    FclMiscRGBA target;        // 0x00
-    FclMiscRGBA start;         // 0x04
+    RwRGBA target;        // 0x00
+    RwRGBA start;         // 0x04
     s16 elapsed;               // 0x08
     s16 duration;              // 0x0a. 0 applies the target at once
 } FclMiscColorFade;
@@ -125,13 +119,13 @@ typedef struct FclMiscEffectWork
     s16 effectId;              // 0x0c
     s16 pendingId;             // 0x0e
     u8 unk_10[8];              // 0x10
-    u32 handle;                // 0x18. FclMiscEffect object
+    Model* handle;             // 0x18. FclMiscEffect object
     s16 offset[3];             // 0x1c. Added to the record's offset
     u8 unk_22[2];              // 0x22
     f32 scale;                 // 0x24. Added to the record's scale
     u8 unk_28[0x18];           // 0x28
     RwMatrix matrix40;         // 0x40
-    FclMiscRGBA color;         // 0x80
+    RwRGBA color;         // 0x80
     RwRGBAReal ambientColor;          // 0x84
     RwRGBAReal directionalColor;          // 0x94
     FclMiscColorFade colorFade; // 0xa4
@@ -189,5 +183,28 @@ typedef struct FclMiscScreenWork
 } FclMiscScreenWork;
 
 typedef char FclMiscScreenWorkSize[(sizeof(FclMiscScreenWork) == 0xec) ? 1 : -1];
+
+void fclCombine003cf080(KwlnTask* task);
+
+void fclMiscOrStateFlags(u32 flags);
+
+u32 FUN_003c8de0(s32 slotIndex, s32 argA, s32 argB, u16 mode);
+
+void* FUN_003cfe50(KwlnTask* task);
+
+struct FclBankTable;
+struct FclBankTable* fclCombine003cf120(void);
+
+void fclMesWindowSetUserData(KwlnTask* window, u32 userData);
+
+u32 fclMisc003c9ab0(KwlnTask* task);
+
+KwlnTask *FUN_003c9850(KwlnTask *parent, s32 facility, u16 width, u16 height);
+
+void fclMisc003c9b00(KwlnTask* task, void* paramA, void* block);
+
+void FUN_003c9d00(KwlnTask* task, u32 flags);
+
+void FUN_003c9e00(KwlnTask* task, u16 value);
 
 #endif

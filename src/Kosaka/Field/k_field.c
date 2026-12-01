@@ -37,6 +37,7 @@ extern u32 gDungeonSequenceFlag;
 #include "h_permixefc.h"
 #include "Event/mt_evtPMFileReader.h"
 #include "Event/mt_evtMain.h"
+#include "rwEngineCalls.h"
 extern void func_00109e30();
 
 extern void func_001d8cb0(void);
@@ -52,11 +53,9 @@ extern void Y_TimeLimit_Stop(void);
 extern void H_Snd_StopBgmFade(s16 fadeDuration);
 extern u8 func_00109f60(s16 channelIndex, s16 mappedChannelIndex);
 extern void clnd00187ea0(KwlnTask* task);
-extern void func_0019fec0(const void* position);
 extern void func_001c07f0(void);
 extern void FUN_003c8f70(void);
 extern void func_003c8f40(void);
-extern void func_004cb930(void* frame);
 
 extern u32 func_001b7d60(void);
 extern void* func_001e7200(u16 majorId);
@@ -769,7 +768,7 @@ void func_001ba8d0(void)
         other->flags &= otherFlags;
         other = other->next;
     }
-    func_0019fec0(NULL);
+    func_0019fec0(0);
     kwlnSetClearColor(0, 0, 0, 0);
     func_001985e0(0, 0, 0, 0);
     if (gDungeonTask != NULL)

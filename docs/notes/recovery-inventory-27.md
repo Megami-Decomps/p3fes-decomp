@@ -45,3 +45,37 @@ Cast tried and not landed (measured on the same tip):
 - `campD8SetSprite` (8): retail narrows the alpha in place before the loss factor; `(u8)alpha` is an identity cast on a `u8` local and measured the same 8.
 - Retail performs no narrowing at all in `K_FldShadow_CreateRenderTexTask` (bare `sh $s5,0xA($s3)`; ours adds `andi 0xFF`), so the ruling does not reach it.
 - No narrowing is involved in the remaining rows: the diffs are register colouring, load order, `$gp` addressing or the stack frame.
+
+## Prototype conflicts (one prototype per function)
+
+- **By-value `RwV3d` callers of `FldEvent_HasLineOfSight`, `func_001afa20`, `func_001b0020` (Yajima, 60 call sites).** The definitions take `const RwV3d*` (a by-value definition copies the struct into the callee frame: `func_001b0020` 40 -> 48 instructions); `y_misc_callees.h` declares them by value under their real names (a pending floor, one `proto_conflicts` site each). Measured with the pointer prototypes and the callers converted: the 39 sites whose argument is an lvalue take `&lvalue` with no change in any of the 349 functions of y_misc.c and y_stparts.c (edit instructions 0); the 21 sites that pass the `RwV3d` returned by `K_FldFrame_CtlGetPos` need a named local for the pointer form (`FUN_0044d600` with `heroPos` at its 4 sites: 130 edit instructions). One translation unit cannot carry both declarations under one name, so nothing is converted until the ruling.
+- **`MT_Scene_CreateResModelChar/Npc`, `K_FldShadow_CreateRenderTexTask`:** the shadow parameter is `u16` in all three (retail stores it with a bare `sh`, its callers pass it unmasked); `K_FldShadow_CreateRenderTexTask` is MATCH with it.
+- **Model handles in mdlEffect.c:** `mdlEffectResolveRelPtrA/B` return pointers, the model routines (`FUN_0034bd60/bdf0/bef0/bf10/bfc0/c250/c9b0`) and the effect-kind constructors, clones and frees take and return `Model*` (`MdlEffectRandomBlock.model`, `MdlEffectCloneBlock.handle`, `MdlEffectCloneSource.params`), the texture and resource handles the resolvers reach are `const void*` (`GeometryBlockSetTextureFromHandle`, `mdlEffectUploadGeometryTexture`, `FUN_0034bbc0`, the eight `texture` creators) and the `long found` of the animation tests is `u32` (the prototype's `u32` return would otherwise zero-extend). `mdlDestroy`, `mdlAnim003185b0`, `func_00318fc0`, `mdlAnimSet`, `mdlSearch`, `mdlCreateFromRmdMemory`, `mdlCreateAndResolvePath` and `mdlAnimSetSpeed` unify there and `mdlEffectCallees.h` loses its four second spellings. The effect-kind tables are `int (*)(...)` pointers, so they take pointers without a cast.
+- **`mdlSetColor`/`mdlGetColor` in mt_evtMenu.c:** the picker walks the resource list of the selected type; the word at 0x104 is the type-10 resource's model or an effect object (`EvtMenuResource.handle`, tagged by the resource type) and the colour it edits is an RGBA for the model and a packed word for the effect object (`EvtMenuColor`, tagged by `EvtEventWork.unk_660`).
+- **`mdlAnimSet` in fclMisc.c:** retail passes the three words unnarrowed to the `u16/s16` parameters (documented floor).
+
+
+## Floors round (column A of <worktree>)
+
+Matched (3): `func_001f1c90` (br_root.c), `func_0016ddd0` and `FUN_0017b660` (g_data.c / g_data_2.c).
+
+* `func_001f1c90` 4 -> 0 (propagation off + common_subs off kept): retail builds the bonus word of the setup packet in a scratch
+  register (`daddu $v0,$zero,$zero; ori $v0,$v0,1; sw`) after storing the zero word first; the block-scope local
+  `u32 bonusFlags = 0; bonusFlags |= 1; params[0] = bonusFlags;` reproduces it (a function-top local lives in $s0; `params[0] |= 1` reloads the
+  zero from the stack).
+* `func_0016ddd0` 5 -> 0 and `FUN_0017b660` 11 -> 0: the "gGlobalWork region" floors of the an earlier batch note were pointer-FORMING
+  spellings. mwcc folds the member address into one `lui`/`addiu` constant when the source READS an element of an array member
+  (`gGlobalWork.flags[i]`, `counters[i]` through a local array pointer used at each use) and keeps the index-first shape for a formed
+  `member + i` pointer. No cast, no second object. `FUN_001729d0` (`lui/addiu 0x836458; lbu 0x24`) still differs by 4 (direct element,
+  record pointer local and inline accessor measured).
+
+Measured, no gain (kept as they were): `bppMain0020edf0` (assignment in either operand order, xor test: 2),
+`btlActionInitStateMoveTarget` (a `BtlAction*` for targetedActions[0], declaration/statement order swaps: 2 or 17), `func_0010c5f0`
+(state-3 tail: 1), `FUN_00447f90` (needs the unread `row`: stays refused), `FUN_0040d640` (the extra 0x40 frame slot is a dead local),
+`FUN_00423790` (back-handle forms: 8), `func_00239170` (pragmas, nextVertex forms: 10), `func_001cf940` (pragmas: 10),
+`FUN_003aea50` (inline decoder helper: 14), `FUN_003f45e0` (sliderY type/inline: 3 or 16), `mdlEffectUpdateShakeFrame`,
+`campD8SetSprite`.
+
+`func_0010cdd0`: with a block-scope retail view `u8* H_Cdvd_CacheFindFile(const char*, s32*)` and `s32 size` the function goes 29 -> 5
+edits (retail's size is signed); the last 5 are the loop-top slot address (retail scales the index before the base: only the raw
+`(u8*)slotBase + slotIndex * sizeof` spelling reaches it). Not landed (a view is only valid on a MATCH caller).

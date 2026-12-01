@@ -2,6 +2,7 @@
 #define MAIN_BATTLE_CMD_BP_LIST_H
 
 #include "type.h"
+#include "Main/Battle/Cmd/bas_main.h"
 
 typedef struct BpListSound
 {
@@ -25,5 +26,9 @@ typedef struct BpListWork
 typedef char BpListWorkSizeCheck[(sizeof(BpListWork) == 0x34) ? 1 : -1];
 
 void func_0024a260(BpListWork* state);
+
+/* bas_main.c's work: basInit stores it in gBasMainWork, basShutdown clears it. */
+void basInit(BasWork* work);
+void basShutdown(void);
 
 #endif

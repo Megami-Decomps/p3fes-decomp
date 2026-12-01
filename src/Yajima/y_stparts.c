@@ -29,6 +29,7 @@
 #include "Yajima/y_stparts.h"
 #include "h_permixefc.h"
 #include "h_cdvd.h"
+#include "Yajima/y_lmap.h"
 #include "h_sfd_async.h"
 #include "h_snd.h"
 #include "h_cutin.h"
@@ -59,10 +60,6 @@ static YMapSpriteCell sMapSpriteCells[0x38] = {
 static const RwV3d sUnitUpAxis = {0.0f, 1.0f, 0.0f};
 static const s32 sProbeRadiusByType[4] = {3, 3, 3, 0};
 static const s32 sSlotListYOffset[6] = {161, 129, 97, 65, 33, 1};
-extern void FUN_00422c90(u32 sprite, int a, int b, int c, int d);
-extern void FUN_00422c30(u32 sprite, YajimaVec2 position, YSpriteRect *rect);
-extern void FUN_00422c10(u32 sprite, int value);
-extern u32 FUN_004229d0(KwlnTask *task, YajimaVec2 position, int type);
 typedef struct YajimaPackedRow {
     u8 pad[0x8c0];
     YajimaVec2 value;
@@ -103,6 +100,10 @@ void FUN_0043c7a0(char slot, u8 value);
 /* FUSION_PROTOS */
 #include "sce/eeregs.h"
 #include "Kosaka/k_assert.h"
+
+/* Retail views of FldEvent_HasLineOfSight, func_001afa20 and func_001b0020 (config/retail_view_allowlist.txt): this unit passes the position by value (a
+ * by-value RwV3d is passed by address on this ABI); the functions are defined over a `const RwV3d*` (k_event.h, k_fldFrame.h). Block-scope declarations
+ * below, because one unit cannot carry both under one name. */
 
 
 extern f32 FUN_0016bc00(u32,u32);
@@ -161,7 +162,7 @@ extern void FUN_00429e80(KwlnTask *task, u8 value);
 extern void FUN_00429e80(KwlnTask *task, u8 value);
 
 char FUN_0043bc20(char);
-u32 Y_Misc_UpdateTreasureFreeProcTask(int);
+void* Y_Misc_UpdateTreasureFreeProcTask(KwlnTask* task);
 u32 FUN_00453ed0(char slot, char goalX, char goalY, YVec3f goalPos, char startX, char startY);
 u32 Y_TimeLimit_CreateMNameEntryTask(void);
 u32 FUN_0045eba0(void);
@@ -173,7 +174,7 @@ void FUN_0045ace0(void);
 void FUN_0045b620(u32,float,float,float,float,u8,int);
 void yTimeLimitReset(void);
 char FUN_0043bc20(char);
-u32 Y_Misc_UpdateTreasureFreeProcTask(int);
+void* Y_Misc_UpdateTreasureFreeProcTask(KwlnTask* task);
 u32 Y_TimeLimit_CreateMNameEntryTask(void);
 u32 FUN_0045eba0(void);
 void FUN_00439400(char);
@@ -439,7 +440,7 @@ static inline s32 Y_UnitCtl_IsUnitActive(YUnitCtlWork *work)
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 // FUN_0043CA30
-u32 Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
+void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
 {
     YMapMemberWork* work;
     u32 fileSize;
@@ -910,7 +911,7 @@ u32 Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                 work->panelRect.width = 0x10;
                 work->panelRect.height = 0;
                 work->panelSprite = FUN_004229d0(task, work->panelPos, 1);
-                FUN_00422c30(work->panelSprite, work->panelPos, &work->panelRect);
+                FUN_00422c30(work->panelSprite, work->panelPos, work->panelRect);
                 FUN_00422c90(work->panelSprite, 0, 0x6a, 0xc3, 0xff);
                 FUN_00422c10(work->panelSprite, 5);
                 work->state = 0x1f;
@@ -1093,7 +1094,7 @@ u32 Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         rise = fclEaseInterpolate(0, 0.0f, (f32)stepStart, (f32)work->grow[0].a, (f32)stepEnd);
         work->panelRect.height = rise;
         work->panelPos.y = (f32)0x1b1 - rise - (f32)((6 - work->unk_253) * 0x20);
-        FUN_00422c30(work->panelSprite, work->panelPos, &work->panelRect);
+        FUN_00422c30(work->panelSprite, work->panelPos, work->panelRect);
         if (work->grow[0].a < stepEnd) {
             work->grow[0].a++;
             done = 1;
@@ -1205,7 +1206,7 @@ u32 Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         rise = fclEaseInterpolate(0, 0.0f, (f32)stepStart, (f32)work->grow[0].a, (f32)stepEnd);
         work->panelRect.height = rise;
         work->panelPos.y = (f32)0x1b1 - rise - (f32)((6 - work->unk_253) * 0x20);
-        FUN_00422c30(work->panelSprite, work->panelPos, &work->panelRect);
+        FUN_00422c30(work->panelSprite, work->panelPos, work->panelRect);
         if (work->grow[0].a < stepEnd) {
             work->grow[0].a++;
             done = 1;
@@ -1283,7 +1284,7 @@ u32 Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         rise = fclEaseInterpolate(0, 0.0f, (f32)stepStart, (f32)work->grow[0].a, (f32)stepEnd);
         work->panelRect.height = rise;
         work->panelPos.y = (f32)0x1b1 - rise - (f32)((6 - work->unk_254) * 0x20);
-        FUN_00422c30(work->panelSprite, work->panelPos, &work->panelRect);
+        FUN_00422c30(work->panelSprite, work->panelPos, work->panelRect);
         if (work->grow[0].a < stepEnd) {
             work->grow[0].a++;
             done = 1;
@@ -2083,7 +2084,7 @@ u32 Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         FUN_004222d0(&baseV, 0, 0x110, 700, 0x19f, 0x19f, gYSmapCfg->slot[0].unk_02, 0xa);
         work->panelPos.x = baseV.x - 16.0f;
-        FUN_00422c30(work->panelSprite, work->panelPos, &work->panelRect);
+        FUN_00422c30(work->panelSprite, work->panelPos, work->panelRect);
         if (work->unk_258 == 1) {
             if (H_Fade_IsFadeOutDone() != 0) {
                 H_Fade_FadeIn();
@@ -2262,7 +2263,7 @@ u32 Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         offset = gYSmapCfg->unk_a4 << 6;
         work->panelRect.height = (s32)(16.0f + zoom + (f32)offset - (f32)(offset + 0x10));
         work->panelPos.y = (f32)0x1b1 - zoom - (f32)((6 - work->unk_253) << 5);
-        FUN_00422c30(work->panelSprite, work->panelPos, &work->panelRect);
+        FUN_00422c30(work->panelSprite, work->panelPos, work->panelRect);
         if (work->grow[0].a < 0xf) {
             work->grow[0].a++;
             done = 1;
@@ -2339,11 +2340,11 @@ u32 Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         func_001140d0(4.0f, color, work->pos[gYSmapCfg->unk_ae - 1].x - 128.0f, work->pos[gYSmapCfg->unk_ae - 1].y - 64.0f, 0x100, 0x80, work->textureA[gYSmapCfg->unk_ae - 1]);
         FUN_004222d0(&baseV, 0, 0x110, 700, 0x19f, 0x19f, gYSmapCfg->slot[0].unk_02, 0xa);
         work->panelPos.x = baseV.x - 16.0f;
-        FUN_00422c30(work->panelSprite, work->panelPos, &work->panelRect);
+        FUN_00422c30(work->panelSprite, work->panelPos, work->panelRect);
         if (work->unk_258 == 1) {
             if (H_Fade_IsFadeOutDone() != 0) {
                 datSetFlag(0x141d, 0);
-                return -1;
+                return KWLNTASK_STOP;
             }
         } else if (done == 0 && work->unk_251 != 1) {
             H_Fade_FadeOut();
@@ -2467,7 +2468,7 @@ u32 Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         offset = gYSmapCfg->unk_a4 << 6;
         work->panelRect.height = (s32)(16.0f + zoom + (f32)offset - (f32)(offset + 0x10));
         work->panelPos.y = (f32)0x1b1 - zoom - (f32)((6 - work->unk_254) << 5);
-        FUN_00422c30(work->panelSprite, work->panelPos, &work->panelRect);
+        FUN_00422c30(work->panelSprite, work->panelPos, work->panelRect);
         if (work->grow[0].a < 0xf) {
             work->grow[0].a++;
             done = 1;
@@ -2536,11 +2537,11 @@ u32 Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         FUN_004222d0(&baseV, 0, 0x110, 700, 0x19f, 0x19f, gYSmapCfg->slot[0].unk_02, 0xa);
         work->panelPos.x = baseV.x - 16.0f;
-        FUN_00422c30(work->panelSprite, work->panelPos, &work->panelRect);
+        FUN_00422c30(work->panelSprite, work->panelPos, work->panelRect);
         if (work->unk_258 == 1) {
             if (H_Fade_IsFadeOutDone() != 0) {
                 datSetFlag(0x141d, 0);
-                return -1;
+                return KWLNTASK_STOP;
             }
         } else if (done == 0 && work->unk_251 != 1) {
             H_Fade_FadeOut();
@@ -2839,7 +2840,7 @@ u32 Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
     {
             if (H_Fade_IsFadeOutDone() != 0) {
                 datSetFlag(0x141d, 0);
-                return -1;
+                return KWLNTASK_STOP;
             }
             break;
     }
@@ -2848,12 +2849,12 @@ u32 Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             work->unk_252++;
             if (work->unk_252 >= 0x14) {
                 datSetFlag(0x141d, 0);
-                return -1;
+                return KWLNTASK_STOP;
             }
             break;
     }
     }
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 #pragma pop
 /* measured: Y_StParts_DestroyStratumPartsProcTask nd 628 -> 0 with opt_loop_invariants (retail hoists the grid row addresses out of the inner loops) */
@@ -2964,7 +2965,7 @@ KwlnTask *Y_StParts_CreateStratumPartsProcTask(KwlnTask *parent, u8 mode, u8 fla
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "y_StratumParts_proc", (KwlnTaskUpdateFunc)Y_StParts_UpdateStratumPartsProcTask, Y_StParts_DestroyStratumPartsProcTask, work);
+    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "y_StratumParts_proc", Y_StParts_UpdateStratumPartsProcTask, Y_StParts_DestroyStratumPartsProcTask, work);
     work->state = 0;
     work->unk_30c = 1.0f;
     work->cursor = 0;
@@ -3698,7 +3699,7 @@ void FUN_0044a990(YMapMemberWork *work, RwTexture *texture)
 }
 
 // FUN_0044AAF0
-s32 Y_StParts_UpdateEneThinkProcTask(KwlnTask *task)
+void* Y_StParts_UpdateEneThinkProcTask(KwlnTask* task)
 {
     YUnitCtlWork *work;
 
@@ -3707,16 +3708,16 @@ s32 Y_StParts_UpdateEneThinkProcTask(KwlnTask *task)
         work->kind = 6;
     }
     if (work->unk_40 == 1) {
-        return 0;
+        return KWLNTASK_CONTINUE;
     }
     if (K_Scene_001a0250() != 1 && func_001a02c0() != 1) {
         FUN_00454110(task);
-        return 0;
+        return KWLNTASK_CONTINUE;
     }
     if (gFldUnitsEc[work->unitIndex].unk_18c != 4 &&
         K_FldEvent_AreUnitsWithinDist(&gFldUnitsEc[work->unitIndex], &gFldUnitsPc[0], 2400.0f) == 0) {
         func_001b00c0(gFldUnitsEc[work->unitIndex].unk_170);
-        return 0;
+        return KWLNTASK_CONTINUE;
     }
     switch (work->kind) {
     case 3:
@@ -3732,7 +3733,7 @@ s32 Y_StParts_UpdateEneThinkProcTask(KwlnTask *task)
     case 6:
         break;
     }
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 
 // FUN_0044ACF0
@@ -3751,7 +3752,7 @@ KwlnTask *Y_StParts_CreateEneThinkProcTask(KwlnTask *parent, char slot)
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 10, DAT_006b4a18, (KwlnTaskUpdateFunc)Y_StParts_UpdateEneThinkProcTask,
+    task = kwlnTaskCreateWithAutoPriority(parent, 10, DAT_006b4a18, Y_StParts_UpdateEneThinkProcTask,
                                           Y_StParts_DestroyEneThinkProcTask, work);
     work->state = 0;
     work->kind = 4;
@@ -3791,6 +3792,7 @@ KwlnTask *Y_StParts_CreateEneThinkProcTask(KwlnTask *parent, char slot)
 // FUN_0044AF60
 void FUN_0044af60(KwlnTask *task)
 {
+    extern u32 func_001afa20(KwlnTask* task, RwV3d position, f32 duration);
     YUnitCtlWork *work;
     YUnitRadius *radius;
     s32 head;
@@ -3920,6 +3922,7 @@ void FUN_0044af60(KwlnTask *task)
 // FUN_0044B7D0
 void FUN_0044b7d0(KwlnTask *task)
 {
+    extern u32 func_001afa20(KwlnTask* task, RwV3d position, f32 duration);
     YUnitCtlWork *work;
     YUnitRadius *radius;
     YUnitData *data;
@@ -4051,6 +4054,9 @@ void FUN_0044b7d0(KwlnTask *task)
 // FUN_0044BEB0
 void FUN_0044beb0(KwlnTask *task)
 {
+    extern u32 FldEvent_HasLineOfSight(const RwMatrix* viewerMat, RwV3d targetPos, f32 fov, f32 maxDist);
+    extern u32 func_001afa20(KwlnTask* task, RwV3d position, f32 duration);
+    extern u32 func_001b0020(KwlnTask* task, RwV3d position, s32 duration);
     YUnitCtlWork *work;
     YUnitRadius *radius;
     s32 kind;
@@ -4341,6 +4347,9 @@ void FUN_0044beb0(KwlnTask *task)
 // FUN_0044D600
 void FUN_0044d600(KwlnTask *task)
 {
+    extern u32 FldEvent_HasLineOfSight(const RwMatrix* viewerMat, RwV3d targetPos, f32 fov, f32 maxDist);
+    extern u32 func_001afa20(KwlnTask* task, RwV3d position, f32 duration);
+    extern u32 func_001b0020(KwlnTask* task, RwV3d position, s32 duration);
     YUnitCtlWork *work;
     YUnitRadius *radius;
     RwLine line;
@@ -4849,6 +4858,7 @@ f32 FUN_0044f270(RwV3d a, RwV3d b)
 // FUN_0044F300
 u32 FUN_0044f300(char slot)
 {
+    extern u32 FldEvent_HasLineOfSight(const RwMatrix* viewerMat, RwV3d targetPos, f32 fov, f32 maxDist);
     u32 result;
     s32 direction;
     s32 inRange;
@@ -4953,6 +4963,7 @@ u32 FUN_0044f300(char slot)
 // FUN_0044FAB0
 s8 FUN_0044fab0(KwlnTask *task)
 {
+    extern u32 FldEvent_HasLineOfSight(const RwMatrix* viewerMat, RwV3d targetPos, f32 fov, f32 maxDist);
     s32 kind;
     s32 i;
     YUnitRadius *radius;
@@ -5044,6 +5055,7 @@ s8 FUN_0044fab0(KwlnTask *task)
 // FUN_0044FFB0
 s32 FUN_0044ffb0(KwlnTask *task)
 {
+    extern u32 FldEvent_HasLineOfSight(const RwMatrix* viewerMat, RwV3d targetPos, f32 fov, f32 maxDist);
     YUnitCtlWork *work;
     YUnitRadius *radius;
     RwMatrix *matrix;
@@ -5081,6 +5093,9 @@ s32 FUN_0044ffb0(KwlnTask *task)
 // FUN_004501B0
 void FUN_004501b0(char slot)
 {
+    extern u32 FldEvent_HasLineOfSight(const RwMatrix* viewerMat, RwV3d targetPos, f32 fov, f32 maxDist);
+    extern u32 func_001afa20(KwlnTask* task, RwV3d position, f32 duration);
+    extern u32 func_001b0020(KwlnTask* task, RwV3d position, s32 duration);
     YUnitCtlWork *work;
     YUnitRadius *radius;
     RwLine line;
@@ -5193,6 +5208,9 @@ void FUN_004501b0(char slot)
 // FUN_00450B30
 void FUN_00450b30(char slot)
 {
+    extern u32 FldEvent_HasLineOfSight(const RwMatrix* viewerMat, RwV3d targetPos, f32 fov, f32 maxDist);
+    extern u32 func_001afa20(KwlnTask* task, RwV3d position, f32 duration);
+    extern u32 func_001b0020(KwlnTask* task, RwV3d position, s32 duration);
     YUnitCtlWork *work;
     YUnitRadius *radius;
     RwLine line;
@@ -5586,6 +5604,7 @@ RwV3d func_00452010(void)
 // FUN_004523C0
 u32 FUN_004523c0(KwlnTask *unused, char slot)
 {
+    extern u32 FldEvent_HasLineOfSight(const RwMatrix* viewerMat, RwV3d targetPos, f32 fov, f32 maxDist);
     YUnitCtlWork *work;
     YUnitRadius *radius;
     s16 gridX;
@@ -6158,6 +6177,7 @@ u32 FUN_00454520(YVec3f input, char slot)
 // FUN_00454620
 u32 FUN_00454620(char slot)
 {
+    extern u32 func_001afa20(KwlnTask* task, RwV3d position, f32 duration);
     YUnitCtlWork* work;
     YUnitRadius* radius;
     YUnitData* data;
@@ -6213,6 +6233,7 @@ u32 FUN_00454620(char slot)
 // FUN_00454A70
 u32 FUN_00454a70(char slot, YVec3f target)
 {
+    extern u32 func_001afa20(KwlnTask* task, RwV3d position, f32 duration);
     YUnitCtlWork *work;
     YUnitRadius *radius;
     YUnitData *data;
@@ -6293,6 +6314,7 @@ u32 FUN_00454d00(RwV3d position)
 // FUN_00454F50
 void FUN_00454f50(char slot, char targetSlot)
 {
+    extern u32 func_001afa20(KwlnTask* task, RwV3d position, f32 duration);
     YUnitCtlWork *work;
     YUnitRadius *radius;
     RwV3d heading;
@@ -6463,7 +6485,7 @@ void FUN_00455cf0(void)
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_00455E00
-s32 Y_StParts_UpdateSmapSymbolDirpTask(KwlnTask *task)
+void* Y_StParts_UpdateSmapSymbolDirpTask(KwlnTask* task)
 {
     /* measured: Y_StParts_UpdateSmapSymbolDirpTask nd 380 -> 0 with opt_loop_invariants (hoists the rwGlobals.device base out of the vertex loop). */
     YIconWork *work;
@@ -6472,7 +6494,7 @@ s32 Y_StParts_UpdateSmapSymbolDirpTask(KwlnTask *task)
 
     work = task->workData;
     if (work->unk_148 == 0) {
-        return 0;
+        return KWLNTASK_CONTINUE;
     }
     switch (work->state) {
     case 0:
@@ -6513,7 +6535,7 @@ s32 Y_StParts_UpdateSmapSymbolDirpTask(KwlnTask *task)
     case 3:
         break;
     }
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 #pragma pop
 
@@ -6546,7 +6568,7 @@ KwlnTask *Y_StParts_CreateSmapSymbolDirpTask(KwlnTask *parent, f32 x, f32 y, u32
     if (work == NULL) {
         task = NULL;
     } else {
-        task = kwlnTaskCreate(parent, DAT_006b4a60, 0x18a6, (KwlnTaskUpdateFunc)Y_StParts_UpdateSmapSymbolDirpTask, Y_StParts_DestroySmapSymbolDirpTask, work);
+        task = kwlnTaskCreate(parent, DAT_006b4a60, 0x18a6, Y_StParts_UpdateSmapSymbolDirpTask, Y_StParts_DestroySmapSymbolDirpTask, work);
         work->state = 0;
         work->x = x;
         work->y = y;
@@ -6981,7 +7003,7 @@ u32 FUN_00457470(int slot)
 #pragma push
 #pragma opt_lifetimes on
 // FUN_004575E0
-u32 Y_StParts_UpdateKyotoNpcModeReadProcTask(int task)
+void* Y_StParts_UpdateKyotoNpcModeReadProcTask(KwlnTask* task)
 {
     // measured: opt_lifetimes on nd 40 -> 0.
 
@@ -7088,9 +7110,9 @@ u32 Y_StParts_UpdateKyotoNpcModeReadProcTask(int task)
         }
         break;
     case 9:
-        return 0xffffffff;
+        return KWLNTASK_STOP;
     }
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 #pragma pop
 
@@ -7110,7 +7132,7 @@ KwlnTask *Y_StParts_CreateKyotoNpcModeReadProcTask(KwlnTask *parent)
     if (work == NULL) {
         task = NULL;
     } else {
-        task = kwlnTaskCreateWithAutoPriority(parent, 10, "Kyoto_NpcModeRead proc", (KwlnTaskUpdateFunc)Y_StParts_UpdateKyotoNpcModeReadProcTask,
+        task = kwlnTaskCreateWithAutoPriority(parent, 10, "Kyoto_NpcModeRead proc", Y_StParts_UpdateKyotoNpcModeReadProcTask,
                                               Y_StParts_DestroyKyotoNpcModeReadProcTask, work);
         *work = 0;
     }
@@ -7123,6 +7145,8 @@ KwlnTask *Y_StParts_CreateKyotoNpcModeReadProcTask(KwlnTask *parent)
 // FUN_00457A40
 void *Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task)
 {
+    extern u32 func_001afa20(KwlnTask* task, RwV3d position, f32 duration);
+    extern u32 func_001b0020(KwlnTask* task, RwV3d position, s32 duration);
     YUnitFxWork *work;
     FldUnit *row;
     const YUnitFxConfig *config;
@@ -7605,6 +7629,7 @@ void FUN_00458bb0(void)
 // FUN_00458CB0
 u32 FUN_00458cb0(KwlnTask *task, char slot, char mode)
 {
+    extern u32 FldEvent_HasLineOfSight(const RwMatrix* viewerMat, RwV3d targetPos, f32 fov, f32 maxDist);
     s32 i;
     s32 j;
     char cue;
@@ -7773,6 +7798,7 @@ u32 FUN_00458cb0(KwlnTask *task, char slot, char mode)
 // FUN_00459790
 u32 FUN_00459790(KwlnTask *parent, char slot)
 {
+    extern u32 FldEvent_HasLineOfSight(const RwMatrix* viewerMat, RwV3d targetPos, f32 fov, f32 maxDist);
     s32 i;
     char cue;
     RwMatrix *matrix;
@@ -7913,7 +7939,7 @@ u32 FUN_00459e00(char slot)
 #pragma opt_loop_invariants reset
 
 // FUN_00459E80
-u32 Y_StParts_UpdateWaitTask(KwlnTask *task)
+void* Y_StParts_UpdateWaitTask(KwlnTask* task)
 {
     YCueWork *work;
     Field *field;
@@ -7931,9 +7957,9 @@ u32 Y_StParts_UpdateWaitTask(KwlnTask *task)
             scriptSize = K_Field_Get()->fieldBufferSize;
             work->handle = (u32)scrCreateTaskFromScriptMemory(10, field->fieldBuffer, scriptSize, work->arg);
         }
-        return 0xffffffff;
+        return KWLNTASK_STOP;
     }
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 
 // FUN_00459F30
@@ -7952,7 +7978,7 @@ KwlnTask *Y_StParts_CreateWaitTask(KwlnTask *parent, s16 id, char arg)
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 10, "y wait task", (KwlnTaskUpdateFunc)Y_StParts_UpdateWaitTask,
+    task = kwlnTaskCreateWithAutoPriority(parent, 10, "y wait task", Y_StParts_UpdateWaitTask,
                                           Y_StParts_DestroyWaitTask, work);
     work->id = id;
     work->timer = 0;
@@ -7961,12 +7987,12 @@ KwlnTask *Y_StParts_CreateWaitTask(KwlnTask *parent, s16 id, char arg)
 }
 
 // FUN_0045A020
-u32 Y_StParts_UpdateTimeLimitDrawTask(KwlnTask* task)
+void* Y_StParts_UpdateTimeLimitDrawTask(KwlnTask* task)
 {
     YTimerWork* work = task->workData;
 
     if (work->paused == 1) {
-        return 0;
+        return KWLNTASK_CONTINUE;
     }
     switch (work->state) {
     case 0:
@@ -8014,11 +8040,11 @@ u32 Y_StParts_UpdateTimeLimitDrawTask(KwlnTask* task)
         FUN_0045a490();
         break;
     case 6:
-        return 0xffffffff;
+        return KWLNTASK_STOP;
     case 7:
         break;
     }
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 
 // FUN_0045A220
@@ -8048,7 +8074,7 @@ u32 Y_StParts_CreateTimeLimitDrawTask(KwlnTask *parent, u32 seconds)
     if (work == NULL) {
         result = 0;
     } else {
-        task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "y_TimeLimit draw", (KwlnTaskUpdateFunc)Y_StParts_UpdateTimeLimitDrawTask,
+        task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "y_TimeLimit draw", Y_StParts_UpdateTimeLimitDrawTask,
                                               Y_StParts_DestroyTimeLimitDrawTask, work);
         gYTimerTask = task;
         work->state = 0;

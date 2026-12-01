@@ -625,6 +625,8 @@ void func_001fb130(s32 pcId, s32 personaId)
     DatPersonaWork* persona;
     u32 skill;
     u16 level;
+    /* Retail's view in this function (config/retail_view_allowlist.txt): the caller's two words go to func_00175820 unconverted, with no andi 0xFFFF. */
+    extern u32 func_00175820();
 
     persona = datPersonaGetByPcId();
     level = persona->level;

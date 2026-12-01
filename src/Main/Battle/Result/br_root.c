@@ -986,7 +986,7 @@ void func_001f0ab0(KwlnTask *task)
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_001f0ad0
-void func_001f0ad0(KwlnTask *task, const BrRootSetupParams *params)
+void func_001f0ad0(KwlnTask *task, const BtlResult *params)
 {
     BrRootWork *work;
     s32 i;
@@ -996,30 +996,30 @@ void func_001f0ad0(KwlnTask *task, const BrRootSetupParams *params)
     if ((params->flags & 1) != 0) {
         work->flags |= 2;
     }
-    work->entryCount = params->entryCount;
-    for (i = 0; i < (s32)params->entryCount; i++) {
-        work->entries[i].id = params->entries[i].id;
-        work->entries[i].value = params->entries[i].value;
+    work->entryCount = params->rewardCount;
+    for (i = 0; i < (s32)params->rewardCount; i++) {
+        work->entries[i].id = params->rewards[i].personaId;
+        work->entries[i].value = params->rewards[i].count;
     }
-    work->baseExperience = params->field20;
-    work->partyCount = params->partyCount;
-    work->expScaleMode = params->field30;
+    work->baseExperience = params->unk_20;
+    work->partyCount = params->aliveCount;
+    work->expScaleMode = params->unitCount;
     printf("num_unit %d\n", work->partyCount);
     printf("num_unit_dead %d\n", work->expScaleMode);
     work->partyIdCount = 0;
-    for (j = 0; j < (s32)params->partyCount; j++) {
-        u16 id = params->partyIds[j];
+    for (j = 0; j < (s32)params->aliveCount; j++) {
+        u16 id = params->aliveIds[j];
         if (id == 1) {
             continue;
         }
         work->partyIds[work->partyIdCount] = id;
         work->partyIdCount = work->partyIdCount + 1;
     }
-    work->rewardCategory = params->field3c;
-    work->cardParams.level = params->field34;
-    work->cardParams.enemyLevel = params->field38;
-    work->cardParams.requestCode = params->field3c;
-    work->cardParams.unk_08 = params->field40;
+    work->rewardCategory = params->unk_3c;
+    work->cardParams.level = params->maxLevel;
+    work->cardParams.enemyLevel = params->levelSum;
+    work->cardParams.requestCode = params->unk_3c;
+    work->cardParams.unk_08 = params->killCount;
     work->cardParams.flags = 0;
     if ((params->flags & 2) != 0) {
         work->cardParams.flags |= 1;
@@ -1380,7 +1380,7 @@ void func_001f1aa0(KwlnTask *task)
 }
 
 // FUN_001f1ae0
-KwlnTask *func_001f1ae0(const BrRootSetupParams *params)
+KwlnTask *func_001f1ae0(const BtlResult *params)
 {
     return func_001ef500(params);
 }
@@ -1440,16 +1440,14 @@ inline BrRootWork* brRoot001f1c50(void)
     return gBrRoot;
 }
 
-/* measured: func_001f1c90 nd 31 -> 4 with propagation off alongside common_subs off;
- * the value store re-forms the source index ahead of the output address. */
+/* measured: func_001f1c90 nd 31 -> 0 with propagation off alongside common_subs off;
+ * retail re-forms the source index ahead of each output address and keeps the bonus word in a scratch register. */
 #pragma push
 #pragma opt_common_subs off
 #pragma opt_propagation off
-// FUN_001F1C90 NONMATCHING
-#ifdef NON_MATCHING
+// FUN_001F1C90
 void func_001f1c90(KwlnTask* task)
 {
-    // Residual: nd 4 / 348 B; the panel flag update reloads params[0] instead of using the already stored zero.
     /* Setup packet: flags, three {type, id, value} triples, count, value. */
     u32 params[12];
     s32 i;
@@ -1462,7 +1460,10 @@ void func_001f1c90(KwlnTask* task)
     params[11] = rootWork->adjustedExperience;
     params[10] = rootWork->entryCount;
     if (rootWork->expRewardPercent > 100) {
-        params[0] |= 1;
+        /* A flags word started at 0 and OR'd: retail forwards the zero (daddu $v0,$zero,$zero; ori) instead of reloading params[0] as `params[0] |= 1` does. */
+        u32 bonusFlags = 0;
+        bonusFlags |= 1;
+        params[0] = bonusFlags;
     }
     for (i = 0; i < (s32)rootWork->entryCount; i++) {
         BrRootEntry* entry = &rootWork->entries[i];
@@ -1487,9 +1488,6 @@ void func_001f1c90(KwlnTask* task)
     brPanel00236280();
     rootWork->flags |= 0x200000;
 }
-#else
-INCLUDE_ASM("Main/Battle/Result/br_root", func_001f1c90);
-#endif
 #pragma pop
 
 // FUN_001f1df0

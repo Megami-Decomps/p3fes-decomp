@@ -151,7 +151,7 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
         *affinityEntry = slotId;
     }
     /* Retail 0x0498-0x04b8: reload calc for the result and slot list. */
-    work->ailment = FUN_003082f0(
+    work->ailment = func_003082f0(
         unit->datUnit, 0);
     skills = FUN_00308bb0(unit->datUnit);
     /* Retail 0x04c0-0x04f4: keep an index separate from the nonzero count. */

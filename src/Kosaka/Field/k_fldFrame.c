@@ -143,7 +143,6 @@ extern void* FUN_0048dab0(s32 count, s32 type, RwV3d* points);
 extern void FUN_0048d480(void* curve, s32 mode, f32 time, RwV3d* dst, void* aux);
 extern void FUN_0048da30(void* curve);
 extern f32 func_001a5aa0(RwMatrix* matrix);
-extern KwlnTask* K_Draw_CreatePositionTask(s32 parent);
 extern void K_Draw_SetPositionColor(KwlnTask* task, const RwRGBA* color);
 extern void K_Draw_SetPositionPos(KwlnTask* task, const RwV3d* position);
 typedef struct FldFrameCollisionTriangle
@@ -242,6 +241,7 @@ extern u32 func_001afd40(KwlnTask* task, const RwV3d* position, f32 duration);
 #include "temporary.h"
 #include "Kosaka/Field/k_fldFrameTwinTypes.h"
 #include "Kosaka/k_vpad.h"
+#include "Kosaka/k_draw.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 void* FldFrame_SphereAtomicCallback(void* collisionWorld, void* state);
 typedef void* (*KClumpCallback)(void* object, void* data);
@@ -273,10 +273,10 @@ typedef struct KClumpUserDataContext
     u32 count;
 } KClumpUserDataContext;
 extern void* func_004916d0(void* object, KClumpCallback callback, void* data);
-extern void* FUN_0034fd70(void* data, u16 value);
+extern void* func_0034fd70(void* data, u16 value);
 extern u32 FUN_0017e480(u32 a, u32 b, u32 c, u32 d);
 extern void func_001a7910(void* object, f32* scale);
-extern s32 func_001a8db0(KwlnTask* task);
+extern void* func_001a8db0(KwlnTask* task);
 extern s32 func_001a91b0(KwlnTask* task, void* data);
 // FUN_001a8920
 void func_001a8920(KClumpNodeList* entries, const KClumpMaterialNode* source)
@@ -384,7 +384,7 @@ void func_001a8b10(KClumpNodeList* list)
  * nd143/560. The single-index helper was 576/560 nd193. Retain the nd2/552
  * indexed form. */
 // FUN_001a8db0
-s32 func_001a8db0(KwlnTask* task)
+void* func_001a8db0(KwlnTask* task)
 {
     KClumpStreamWork* work;
     s32 i;
@@ -432,7 +432,7 @@ s32 func_001a8db0(KwlnTask* task)
                 if (work->current < work->duration)
                 {
                     FUN_0034fd30(work->stream);
-                    FUN_0034fd70(work->stream, work->currentStatus);
+                    func_0034fd70(work->stream, work->currentStatus);
                     work->current++;
                 }
                 else
@@ -449,7 +449,7 @@ s32 func_001a8db0(KwlnTask* task)
                     {
                         FUN_0034fd30(*slot);
                         status = &work->queuedStatus[i];
-                        FUN_0034fd70(*slot, *status);
+                        func_0034fd70(*slot, *status);
                         work->queuedValues[i]++;
                     }
                     else
@@ -465,10 +465,10 @@ s32 func_001a8db0(KwlnTask* task)
         break;
     case 3:
     {
-        return -1;
+        return KWLNTASK_STOP;
     }
     }
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 
 // FUN_001a8fe0
@@ -506,7 +506,7 @@ KwlnTask* func_001a9080(KwlnTask* parent, const char* path, u32 state, HCdvd* cd
         return NULL;
     }
     task = kwlnTaskCreate(parent, "epl(kosaka)", 0x14,
-                          (KwlnTaskUpdateFunc)func_001a8db0,
+                          func_001a8db0,
                           func_001a8fe0, work);
     if (cdvd == NULL)
     {
@@ -632,7 +632,7 @@ void func_001a9390(KwlnTask* task, s32 index, u16 value)
 }
 
 // FUN_001a93d0
-u32 func_001a93d0(const KwlnTask* task, s32 index)
+s32 func_001a93d0(const KwlnTask* task, s32 index)
 {
     const KClumpStreamWork* work = (const KClumpStreamWork*)task->workData;
     if (index >= 0)
@@ -693,7 +693,7 @@ void func_001a9470(KwlnTask* task)
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_001a9500
-s32 func_001a9500(KwlnTask* task)
+void* func_001a9500(KwlnTask* task)
 {
     KClumpSoundWork* work;
     s32 i;
@@ -734,9 +734,9 @@ s32 func_001a9500(KwlnTask* task)
         }
         break;
     case 3:
-        return -1;
+        return KWLNTASK_STOP;
     }
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 
 #pragma pop
@@ -759,7 +759,7 @@ KwlnTask* func_001a96c0(KwlnTask* parent)
         return NULL;
     }
     task = kwlnTaskCreateWithAutoPriority(parent, 10, "epl delay(kosaka)",
-                                          (KwlnTaskUpdateFunc)func_001a9500,
+                                          func_001a9500,
                                           func_001a9690, work);
     work->delay = 0x14;
     return task;

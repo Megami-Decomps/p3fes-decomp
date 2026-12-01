@@ -29,6 +29,7 @@
 #include "Battle/btlEffect.h"
 #include "Battle/btlMain.h"
 #include "Battle/btlOrder.h"
+#include "Graphics/Effect/effMisc.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 
 typedef struct BtlUnitPacket002843e0
@@ -42,8 +43,6 @@ extern const u8 DAT_006932e0[];
 /* Three s16 entries for ids 4..6: btlUnitAnimCategory returns -1 for every other id and func_00283c70 returns before the table read in that case,
  * so 0x9830 is the first element that can be read. Small data, which is why retail reaches it with `addiu $v0,$gp,-0x67d8`. */
 extern s16 gp0xffff9830[3];
-extern f32 func_00318910(Model* mdl, u32 slot, s16 id);
-extern u32 func_0031ebe0(void* data);
 typedef struct BtlUnitPacketResource
 {
     BtlUnit* unit;
@@ -102,7 +101,6 @@ u32 func_002f8ea0(BtlUnit* unit, RwV3d* param_2);
 s16 func_002838d0(BtlUnit* unit, u16 id, f32 scale);
 s16 func_00283510(BtlUnit* unit, u16 id);
 f32 func_0052ea18(f32 x, f32 z);
-f32 effMiscRandFloat(s32 param_1);
 s16 func_002838d0(BtlUnit* unit, u16 id, f32 scale);
 f32 func_002fc5d0(const BtlUnit* actor, const BtlUnit* target, u16 mode);
 u32 func_00281f20(void* work);
@@ -2170,7 +2168,7 @@ s16 func_002838d0(BtlUnit* unit, u16 id, f32 scale)
         return 0;
     }
     animId = func_00283510(unit, id);
-    duration = func_00318910(unit->mdl, 0, animId);
+    duration = mdlAnimGetDurationInFrameById(unit->mdl, 0, animId);
     if (animId < unit->unk_9d8)
     {
         duration /= scale * ((f32)unit->animations[animId].speedPercent / 100.0f);
@@ -2361,7 +2359,7 @@ u32 btlCommandGetPlacementCategory(BtlUnit* persona, BtlUnit* unit, s16 commandI
         }
         return 0;
     }
-    type = FUN_003082f0(unit->datUnit, commandId);
+    type = func_003082f0(unit->datUnit, commandId);
     switch (type)
     {
         case 0x10:

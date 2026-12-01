@@ -1,4 +1,5 @@
 #include "Kernel/Kwln/kwlnTask.h"
+#include "Battle/btlTargetGeometry.h"
 #include "include_asm.h"
 #include "Kosaka/k_assert.h"
 #include "rw/rwcore.h"
@@ -76,7 +77,6 @@ enum
 };
 
 void btlUnitGetHudAnchor(BtlUnit* unit, RwV3d* position);
-u32 btlTargetFindInRange(const RwV3d* projected, f32* screen);
 f32 cosf(f32 angle);
 f32 sinf(f32 angle);
 int sprintf(char*, const char*, ...);
@@ -149,7 +149,7 @@ void func_0023f540(void)
 {
     // measured: opt_loop_invariants on (file-level push above) 723 -> 22 edit instructions, 22 -> 0 with the in-place slide-in distance (`travel` holds the progress, then the distance: the quotient is the variable's first value, so 50.0f loads before 1.0f as retail has it); the corner loops use `a += c` (variable-first add.s, `a = a + c` emits constant-first); each corner loop has its own block-scoped counter (one shared counter costs 56 edit instructions per loop); declaration order of atlas, holdEnd, j, digit and of the f32 pairs (slideX/travel before digitAlpha/digitDrop, x and y last) is the colouring order, found with tools/ra_want.py.
     u8 color[4];
-    f32 screen[2];
+    RwV2d screen;
     RwV3d anchor;
     BpTexGeometry geometry;
     const BpTexFrameData* frame;
@@ -204,18 +204,18 @@ void func_0023f540(void)
         if ((~slot->flags & BI_SLOT_ACTIVE) == 0) {
             unit = btlUnitFindFromId(slot->unitId);
             btlUnitGetHudAnchor(unit, &anchor);
-            if ((btlTargetFindInRange(&anchor, screen) != 0) && (unit->cols[1].a != 0)) {
+            if ((btlTargetFindInRange(&anchor, &screen) != 0) && (unit->cols[1].a != 0)) {
                 slot->flags &= ~BI_SLOT_HIDDEN;
             } else {
                 slot->flags |= BI_SLOT_HIDDEN;
             }
-            geometry[0] = screen[0] - 1.0f;
-            geometry[1] = screen[1] - 100.0f;
+            geometry[0] = screen.x - 1.0f;
+            geometry[1] = screen.y - 100.0f;
             geometry[2] = 2.0f;
             geometry[3] = 200.0f;
             func_0021d8e0(slot->effects, geometry);
-            geometry[0] = screen[0] - 100.0f;
-            geometry[1] = screen[1] - 1.0f;
+            geometry[0] = screen.x - 100.0f;
+            geometry[1] = screen.y - 1.0f;
             geometry[2] = 200.0f;
             geometry[3] = 2.0f;
             func_0021d8e0(&slot->effects[1], geometry);
@@ -223,8 +223,8 @@ void func_0023f540(void)
                 switch (slot->mode) {
                 case 0:
                     glyphs = slot->glyphs;
-                    x = 9.0f + (screen[0] - 110.0f);
-                    y = ((screen[1] - 60.0f) - 7.0f) - 14.0f;
+                    x = 9.0f + (screen.x - 110.0f);
+                    y = ((screen.y - 60.0f) - 7.0f) - 14.0f;
                     frame = func_0021cca0(atlas, 0xB);
                     geometry[0] = 53.0f + x;
                     geometry[1] = 51.0f + y;
@@ -396,8 +396,8 @@ void func_0023f540(void)
                     break;
                 case 1:
                     glyphs = slot->glyphs;
-                    x = 9.0f + (screen[0] - 110.0f);
-                    y = ((screen[1] - 60.0f) - 7.0f) - 14.0f;
+                    x = 9.0f + (screen.x - 110.0f);
+                    y = ((screen.y - 60.0f) - 7.0f) - 14.0f;
                     frame = func_0021cca0(atlas, 0xB);
                     geometry[0] = 53.0f + x;
                     geometry[1] = 51.0f + y;
@@ -569,16 +569,16 @@ void func_0023f540(void)
                     break;
                 case 3:
                     frame = func_0021cca0(atlas, 0x22);
-                    geometry[0] = screen[0] - (f32) (frame->width / 2);
-                    geometry[1] = screen[1] - (f32) (frame->height / 2);
+                    geometry[0] = screen.x - (f32) (frame->width / 2);
+                    geometry[1] = screen.y - (f32) (frame->height / 2);
                     geometry[2] = (f32) frame->width;
                     geometry[3] = (f32) frame->height;
                     func_0021d8e0(slot->glyphs, geometry);
                     break;
                 case 2:
                     spriteGlyphs = slot->glyphs;
-                    x = screen[0] - 135.0f;
-                    y = screen[1] - 87.0f;
+                    x = screen.x - 135.0f;
+                    y = screen.y - 87.0f;
                     frame = func_0021cca0(atlas, 0x1E);
                     geometry[0] = 86.0f + x;
                     geometry[1] = 78.0f + y;
@@ -724,8 +724,8 @@ void func_0023f540(void)
             }
             if (slot->flags & BI_SLOT_NUMERIC_0) {
                 frame = func_0021cca0(atlas, 0x2E);
-                x = screen[0] - (func_00242950((s32) slot->firstValue) / 2.0f);
-                y = screen[1] - (f32) (frame->height / 2);
+                x = screen.x - (func_00242950((s32) slot->firstValue) / 2.0f);
+                y = screen.y - (f32) (frame->height / 2);
                 if ((slot->flags & BI_SLOT_RANGE) && (slot->leftValue < (slot->rightValue - 1))) {
                     holdEnd = 0xE;
                     fadeEnd = 0x12;
@@ -805,8 +805,8 @@ void func_0023f540(void)
             }
             if (slot->flags & BI_SLOT_NUMERIC_1) {
                 frame = func_0021cca0(atlas, 0x2E);
-                x = screen[0] - (func_00242950((s32) slot->secondValue) / 2.0f);
-                y = screen[1] - (f32) (frame->height / 2);
+                x = screen.x - (func_00242950((s32) slot->secondValue) / 2.0f);
+                y = screen.y - (f32) (frame->height / 2);
                 for (digit = 0; digit < (s32) slot->secondLength; digit++) {
                     if (slot->age < digit) {
                         digitDrop = 0.0f;
@@ -1315,18 +1315,18 @@ u32 func_00242b80(u16 unitId, RwV2d* screenPosition)
 {
     void* unit;
     RwV3d projected;
-    f32 transformed[2];
+    RwV2d transformed;
 
     unit = btlUnitFindFromId((u32)unitId);
     if (unit == NULL) {
         return 0;
     }
     btlUnitGetHudAnchor(unit, &projected);
-    if (btlTargetFindInRange(&projected, transformed) == 0) {
+    if (btlTargetFindInRange(&projected, &transformed) == 0) {
         return 0;
     }
-    screenPosition->x = transformed[0];
-    screenPosition->y = transformed[1] + 14.0f;
+    screenPosition->x = transformed.x;
+    screenPosition->y = transformed.y + 14.0f;
     return 1;
 }
 

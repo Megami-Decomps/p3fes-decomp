@@ -8,7 +8,6 @@
 
 extern void func_00271e10(void);
 
-extern long func_00271e70(void);
 extern void func_00271db0(void);
 
 typedef struct OpLogoWork
