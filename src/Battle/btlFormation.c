@@ -787,17 +787,9 @@ extern u16 btlTargetGetUnitIndex(BtlTarget* target);
  * group-side placement stays in a float register across the normalise call, as in retail). */
 #pragma push
 #pragma opt_propagation off
-// FUN_002b7c50 NONMATCHING
+// FUN_002b7c50
 u32 btlFormationUpdateStepPacket(BtlFormationStepWork* work)
 {
-    // Residual: 11 edits (808 of 809 instructions). The persona distance test is an if/else whose then-arm retail emptied:
-    // c.lt.s; bc1f over its own `b` stub (0x002B80DC / 0x002B80E4, target 0x002B81D0), no executed copy; ours is one bc1t.
-    // b210 keeps such an arm only when it assigns a variable the else arm also assigns and the copy is coalesced away: a
-    // self-assignment of distance, actorRadius or extraDistance measures 0 edits, but that is a self-cancelling placeholder
-    // (the original was more likely a copy from a second variable the allocator coalesced, which retail cannot name) and is
-    // not used (project ruling). Folding forms, 11 edits each: an empty arm, a null statement, (void)distance, a dead block
-    // local, an empty inline, self-assignments of margin, shouldMove or category. extraDistance = 0.0f leaves the stub but
-    // ends the $f22 zero that retail keeps live through the arm (291 edits).
     RwV3d unitCenter;
     RwV3d facingCenter;
     RwV3d farthestCenter;
@@ -823,6 +815,7 @@ u32 btlFormationUpdateStepPacket(BtlFormationStepWork* work)
     u16 specificId;
     u32 shouldMove;
     f32 distance;
+    f32 initialGap;
     f32 actorRadius;
     f32 extraDistance;
     f32 length;
@@ -905,7 +898,7 @@ u32 btlFormationUpdateStepPacket(BtlFormationStepWork* work)
                         // Retail reads shouldMove unassigned (002b8200) when the actor has no persona.
                         shouldMove = btlCommandIsMovement(persona, specificId, 1);
                         category = (s16)btlCommandGetPlacementCategory(persona, unit, specificId, 1);
-                        distance = distance - unit->sphereRadius * unit->scale;
+                        initialGap = distance - unit->sphereRadius * unit->scale;
                         if (shouldMove == 0)
                         {
                             switch ((s16)btlCommandGetPlacementCategory(persona, unit, specificId, 1))
@@ -933,7 +926,11 @@ u32 btlFormationUpdateStepPacket(BtlFormationStepWork* work)
                         margin = length - personaRadius;
                         if (shouldMove == 0)
                         {
-                            if (distance + unit->sphereRadius * unit->scale >= margin + personaRadius)
+                            if (!(initialGap + unit->sphereRadius * unit->scale >= margin + personaRadius))
+                            {
+                                distance = initialGap;
+                            }
+                            else
                             {
                                 distance = margin;
                                 actorRadius = personaRadius;
@@ -954,8 +951,9 @@ u32 btlFormationUpdateStepPacket(BtlFormationStepWork* work)
                             delta.y = unitCenter.y - position.y;
                             delta.z = position.z - unitCenter.z;
                             extraDistance = RwV3dLength(&delta);
-                            if (extraDistance + (margin + personaRadius) <= distance)
+                            if (extraDistance + (margin + personaRadius) <= initialGap)
                             {
+                                distance = initialGap;
                                 extraDistance = 0.0f;
                             }
                             else
