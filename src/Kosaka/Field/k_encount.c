@@ -157,9 +157,9 @@ static DatUnit* func_001d7b70(KwlnTask* task, s32 index)
     }
     for (ecIndex = 0; ecIndex < work->ecCount; ecIndex++) {
         for (unitIndex = 0; unitIndex < 6; unitIndex++) {
-            if (work->ec[ecIndex]->genusBase->unit[unitIndex].id != 0) {
+            if (fldGetMember(work->ec[ecIndex], unitIndex)->id != 0) {
                 if (index == counted) {
-                    return &work->ec[ecIndex]->genusBase->unit[unitIndex];
+                    return fldGetMember(work->ec[ecIndex], unitIndex);
                 }
                 counted++;
             }
@@ -205,7 +205,7 @@ static FldUnit* func_001d7c60(KwlnTask* task, s32 flatIndex)
         unitIndex = 0;
         while (unitIndex < 6)
         {
-            if (work->ec[ecIndex]->genusBase->unit[unitIndex].id != 0)
+            if (fldGetMember(work->ec[ecIndex], unitIndex)->id != 0)
             {
                 if (flatIndex == flatUnitIndex)
                 {

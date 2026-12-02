@@ -731,7 +731,7 @@ s32 func_001ce960(void)
 }
 #pragma pop
 #pragma opt_loop_invariants off
-// FUN_001CF940 NONMATCHING
+// FUN_001CF940
 FldUnit* func_001cf940(u32 encounter, FldUnitData* spawn)
 {
     FldUnit* units;
@@ -746,9 +746,6 @@ FldUnit* func_001cf940(u32 encounter, FldUnitData* spawn)
     u32 total;
     u32 count;
 
-    // Residual: 10 edits, one missing load. Retail reloads unit->genusBase at 001cfbbc for each member;
-    // this build shares the pointer from the pre-loop count read. Taking the member's address gives retail's
-    // index calculation before the member-array load at 001cfbcc (direct level subscript: 11 edits).
     unit = NULL;
     i = 0;
     units = gFldUnitsEc;
@@ -816,7 +813,7 @@ FldUnit* func_001cf940(u32 encounter, FldUnitData* spawn)
     count = unit->genusBase->count;
     for (; index < count; index++)
     {
-        const DatUnit* member = &unit->genusBase->unit[index];
+        const DatUnit* member = fldGetMember(unit, index);
         total += member->level;
     }
     unit->unk_184 = total / (u16)count;

@@ -3,6 +3,7 @@
 
 #include "Utils.h"
 #include "rw/rwplcore.h"
+#include "Main/Battle/Data/datUnit.h"
 
 #define FLDUNIT_PC_HERO 0
 #define FLDUNIT_PC_MAX  4
@@ -12,7 +13,6 @@
 typedef struct HCdvd HCdvd;
 typedef struct Model Model;
 typedef struct ResrcModelChar ResrcModelChar;
-typedef struct DatUnitGenusBase DatUnitGenusBase;
 typedef struct BtlEncountTable BtlEncountTable;
 typedef struct KwlnTask KwlnTask;
 typedef struct FldObject FldObject;
@@ -83,6 +83,13 @@ typedef struct FldUnit
     u32 unk_1bc;                 // 0x1bc
 } FldUnit;
 typedef char FldUnitSizeCheck[(sizeof(FldUnit) == 0x1c0) ? 1 : -1];
+
+/* Expanded in 001cf940, 001d7b70 and 001d7c60 to address an indexed encounter member.
+ * In 001cf940 the member walk reloads genusBase at 001cfbbc, independently of the count read. */
+static inline DatUnit* fldGetMember(const FldUnit* unit, u32 index)
+{
+    return &unit->genusBase->unit[index];
+}
 
 // 24 bytes. Task data of the Reaper countdown task (K_FldUnit_CreateEnemyPopSchedulerTask)
 typedef struct FldReaperWork
