@@ -746,11 +746,9 @@ FldUnit* func_001cf940(u32 encounter, FldUnitData* spawn)
     u32 total;
     u32 count;
 
-    // Residual: 11 edits, all in the final level-sum loop: retail reloads unit->genusBase in each iteration and keeps only the count
-    // (lhu) from the read before the loop; ours keeps genusBase in a register from the count read (IRO_CommonSubs). No pragma: the
-    // former opt_propagation off / opt_dead_assignments off / opt_pulloutconstants off give the same 11 (64 knob subsets with
-    // opt_common_subs off, opt_loop_invariants on, opt_lifetimes on: best 10, opt_loop_invariants on); a `for` with the count in the
-    // test 19, `while` 11, `total = total + ...` 11.
+    // Residual: 10 edits, one missing load. Retail reloads unit->genusBase at 001cfbbc for each member;
+    // this build shares the pointer from the pre-loop count read. Taking the member's address gives retail's
+    // index calculation before the member-array load at 001cfbcc (direct level subscript: 11 edits).
     unit = NULL;
     i = 0;
     units = gFldUnitsEc;
@@ -768,7 +766,7 @@ FldUnit* func_001cf940(u32 encounter, FldUnitData* spawn)
         return NULL;
     }
     id = (u16)encounter;
-    unit->genusBase = (DatUnitGenusBase*)datUnitCreateEc(id);
+    unit->genusBase = &datUnitCreateEc(id)->base;
     unit->encount = &gEncountTbl[id];
     unit->charId = 0;
     members = unit->genusBase->count;
@@ -818,7 +816,8 @@ FldUnit* func_001cf940(u32 encounter, FldUnitData* spawn)
     count = unit->genusBase->count;
     for (; index < count; index++)
     {
-        total += unit->genusBase->unit[index].level;
+        const DatUnit* member = &unit->genusBase->unit[index];
+        total += member->level;
     }
     unit->unk_184 = total / (u16)count;
     if (unit->unk_18c == 3)

@@ -329,88 +329,78 @@ u32 FUN_003ae9b0(u32 arg, ItfMesCmdCtx* ctx)
     FUN_003b2020(names[weekday], ctx);
     return 0;
 }
-/* W416 triage: retail offsets 0x178-0x18C have 0x10 pairs already emitted nearby in ours; value locals are already s16/u16, so no width edit retained. */
-/* Typed five-argument motion-slot decoder: opt_common_subs off preserves the
- * retail cursor reload for each argument; nd 288 asm-only -> 26, object 452/window 464.
- * Residual: the fifth decoded halfword's two temporaries are register-coloured
- * in the opposite order, which also moves one mask across the call setup. */
+/* measured: opt_lifetimes on gives each decoded high byte its own live range (12 edits without). */
 #pragma push
-#pragma opt_dead_assignments off
-/* Removing this loses FUN_003AEA50 (NONMATCHING nd26 -> NONMATCHING nd260) - measured. */
+#pragma opt_lifetimes on
+/* measured: opt_common_subs off reloads the cursor per argument (92 edits without). */
 #pragma opt_common_subs off
-// FUN_003AEA50 NONMATCHING
+// FUN_003AEA50
 u32 FUN_003aea50(u32 arg, ItfMesCmdCtx* ctx)
 {
     u8* data;
     u8 low;
     u8 high;
-    u32 rawHigh;
     u32 first;
     u32 second;
     u32 third;
     u32 fourth;
     u32 fifth;
-    u8 fifthLow;
-    u8 fifthHigh;
-    u32 fifthRawHigh;
 
     data = itfMesCmdData(ctx);
     low = data[0] - 1;
-    rawHigh = data[1];
-    if (rawHigh == 0xff) {
+    high = data[1];
+    if (high == 0xff) {
         high = 0;
     } else {
-        high = rawHigh - 1;
+        high--;
     }
     first = high << 8 | low;
 
     data = ctx->stream + ctx->pos + 2;
     low = data[0] - 1;
-    rawHigh = data[1];
-    if (rawHigh == 0xff) {
+    high = data[1];
+    if (high == 0xff) {
         high = 0;
     } else {
-        high = rawHigh - 1;
+        high--;
     }
     second = high << 8 | low;
 
     data = ctx->stream + ctx->pos + 4;
     low = data[0] - 1;
-    rawHigh = data[1];
-    if (rawHigh == 0xff) {
+    high = data[1];
+    if (high == 0xff) {
         high = 0;
     } else {
-        high = rawHigh - 1;
+        high--;
     }
     third = high << 8 | low;
 
     data = ctx->stream + ctx->pos + 6;
     low = data[0] - 1;
-    rawHigh = data[1];
-    if (rawHigh == 0xff) {
+    high = data[1];
+    if (high == 0xff) {
         high = 0;
     } else {
-        high = rawHigh - 1;
+        high--;
     }
     fourth = high << 8 | low;
 
     data = ctx->stream + ctx->pos + 8;
-    fifthLow = data[0] - 1;
-    fifthRawHigh = data[1];
-    if (fifthRawHigh == 0xff) {
-        fifthHigh = 0;
+    low = data[0] - 1;
+    high = data[1];
+    if (high == 0xff) {
+        high = 0;
     } else {
-        fifthHigh = fifthRawHigh - 1;
+        high--;
     }
-    fifth = fifthHigh << 8 | fifthLow;
+    fifth = high << 8 | low;
 
     MT_Scene_SetResMotionSlot((u16)first, (s16)second, (s16)third,
                               (s16)fourth, (s16)fifth);
     return 0;
 }
 #pragma pop
-#pragma opt_dead_assignments reset
-#pragma opt_common_subs reset
 
 // FUN_003AEC20
 u32 FUN_003aec20(u32 unused, ItfMesCmdCtx* ctx)

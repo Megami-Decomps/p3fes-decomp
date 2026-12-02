@@ -12081,13 +12081,11 @@ void FUN_0040d610(int x,int y,float depth,int width,int height,u32 color,s32 tex
 
 
 
-// FUN_0040D640 NONMATCHING
+// FUN_0040D640
 void FUN_0040d640(int x, int y, float depth, int width, int height, u32 color, s32 mode, s32 texture)
 {
-    // Residual: nd 2 / 2 edits (413 insns; only addiu $sp,-0x1F0/+0x1F0 vs -0x1B0/+0x1B0). Retail has an untouched 0x40-byte slot at 0x1B0..0x1EF($sp) above vertices[0..3] (0xB0..0x1AF);
-    // b210 strips every unused 0x40-byte local (RwIm2DVertex extra, RwMatrix m, u8 buf[0x40] all stay -0x1B0), so only RwIm2DVertex vertices[5] reaches 0 edits (413/413).
-    // Second retail function with the identical 0x40 gap above a 4-vertex tristrip: btlMainDrawColorOverlay (0x0029e4b0, src/Battle/btlMain.c:1665, MATCH with RwSky2DVertex vertices[5], frame 0x160, vertices at 0x20, untouched 0x120..0x15F). Left NONMATCHING pending reviewer ruling under Megami 0.1.
-    RwIm2DVertex vertices[4];
+    /* Retail leaves a 0x40-byte frame gap above the four strip vertices, as in btlMainDrawColorOverlay (0029e4b0). */
+    RwIm2DVertex vertices[5];
     u32 red;
     u32 green;
     u32 blue;

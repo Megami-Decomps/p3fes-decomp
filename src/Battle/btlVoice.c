@@ -4881,11 +4881,9 @@ extern const BtlVoiceJointRow gBtlVoiceJointRowsE3[];
 extern const BtlVoiceJointRow gBtlVoiceJointRowsE4[];
 extern const BtlVoiceJointRow gBtlVoiceJointRowsE5[];
 extern const BtlVoiceJointRow gBtlVoiceJointRowsE6[];
-// FUN_002ecc60 NONMATCHING
+// FUN_002ecc60
 void func_002ecc60(s16* outA, s16* outB)
 {
-    // Residual: 3 edit instructions (retail loads pair.first.z into $f2 and pair.first.x into $f0 together at the top of the first direction block, then subtracts x and z; this body loads z after the first store). The rest matches: the loop test computes the row address and `&row->idA` once (`*(idA = &rows[index].idA) != -1`, a plain `rows[index].idA != -1` test gives 40 edits), `foundA = *idA` is 59 edits, the stack layout needs the two joint vectors and the four directions as two aggregates (`pair`, `dir`) declared before the scalar `center`/`origin`. Statement-order, temporary and `RwV2dDotProduct` spellings of the direction block did not move the load.
-    // Floors round: z-then-x stores 7 edits, a `firstZ` local and `firstX`/`firstZ` locals 3; opt_* knobs are 3 or far worse (loop_invariants 77, propagation off 37).
     RwV3d center;
     RwV2d origin;
     BtlVoiceJointPair pair;
@@ -4934,8 +4932,15 @@ void func_002ecc60(s16* outA, s16* outB)
                 dir.mean.x = (origin.x + pair.first.x + pair.second.x) / 3.0f - origin.x;
                 dir.mean.y = (origin.y + pair.first.z + pair.second.z) / 3.0f - origin.y;
                 RwV2dNormalize(&dir.mean, &dir.mean);
-                dir.first.x = pair.first.x - origin.x;
-                dir.first.y = pair.first.z - origin.y;
+                {
+                    /* Retail loads z before x at 0x2ece0c/10 and subtracts z at 0x2ece24, after the x store. */
+                    f32 firstZ = pair.first.z;
+                    f32 firstX = pair.first.x;
+                    firstX -= origin.x;
+                    dir.first.x = firstX;
+                    firstZ -= origin.y;
+                    dir.first.y = firstZ;
+                }
                 RwV2dNormalize(&dir.first, &dir.first);
                 dir.second.x = pair.second.x - origin.x;
                 dir.second.y = pair.second.z - origin.y;

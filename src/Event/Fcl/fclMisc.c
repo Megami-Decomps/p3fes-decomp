@@ -685,15 +685,9 @@ u32 func_003c94e0(BmdHeader* bmd)
   }
   return 0;
 }
-// FUN_003C9570 NONMATCHING
+// FUN_003C9570
 void FUN_003c9570(s32 window)
 {
-  // Residual: 4 edits (0.4% of the 532-byte function). The template copies are exact: both locals are plain
-  // initialisers, the 24-byte table is the three-pair copy loop and the three heights the lwc1/swc1 copy. What differs
-  // is the one load of the preset height: retail builds `(index << 2) + $sp` and adds 0x90 in its own addiu before
-  // `lw`, ours folds the 0x90 into the load. The 0-edit spelling was a struct { s32 sizeTable[8]; union { f32 vec[3];
-  // s32 raw[3]; } specialValues; } with `source = layout.specialValues.raw + index;` (an untagged float/int overlay and a
-  // multi-def pointer): a dual view of one object that this body does not keep.
   int x;
   int width;
   int height;
@@ -724,9 +718,8 @@ void FUN_003c9570(s32 window)
 
   if (special) {
     FUN_003a3ce0(window,0x4d0,0x4e0);
-    index = specialHeights[index];
-    FUN_003a8650(window,0,0x408,0,0x2800,index << 3);
-    FUN_003a6a80(window,0x254,index + 0x71);
+    FUN_003a8650(window,0,0x408,0,0x2800,specialHeights[index] << 3);
+    FUN_003a6a80(window,0x254,specialHeights[index] + 0x71);
   }
   else {
     FUN_003a3ce0(window,x << 4,y << 3);

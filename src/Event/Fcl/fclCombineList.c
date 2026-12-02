@@ -921,7 +921,7 @@ void fclCombineList003dc210(s32 unused0, s32 unused1, u32 unused2, void* context
 }
 
 // FUN_003DC2D0
-void fclCombineList003dc2d0(s32 x, s32 y, s16 alpha, NmContext *owner, FclTaskLink *link,
+void fclCombineList003dc2d0(s32 x, s32 y, s32 alpha, NmContext *owner, FclTaskLink *link,
                            s32 selected, s32 alternate)
 {
     s16 nameFonts[2] = {6, 5};
@@ -998,7 +998,7 @@ void fclCombineList003dc2d0(s32 x, s32 y, s16 alpha, NmContext *owner, FclTaskLi
 #pragma push
 #pragma opt_propagation off
 // FUN_003DC700
-void fclCombineList003dc700(s32 x, s32 y, s16 alpha, NmContext *owner, FclTaskLink *link, s32 selected, s32 alternate)
+void fclCombineList003dc700(s32 x, s32 y, s32 alpha, NmContext *owner, FclTaskLink *link, s32 selected, s32 alternate)
 {
     s16 nameFonts[2] = {6, 5};
     s16 numberFonts[2] = {3, 4};
@@ -1078,7 +1078,7 @@ void fclCombineList003dc700(s32 x, s32 y, s16 alpha, NmContext *owner, FclTaskLi
 #pragma opt_propagation reset
 
 // FUN_003dca10
-void fclCombineList003dca10(s32 base_x, s32 base_y, s16 alpha, NmContext* owner,
+void fclCombineList003dca10(s32 base_x, s32 base_y, s32 alpha, NmContext* owner,
                              FclTaskLink* source_link, s32 selected_style)
 {
     FclTextResourceData* resource_data;
@@ -1122,7 +1122,7 @@ void fclCombineList003dca10(s32 base_x, s32 base_y, s16 alpha, NmContext* owner,
 #pragma push
 #pragma opt_propagation off
 // FUN_003DCC90
-void fclCombineList003dcc90(s32 x, s32 y, s16 alpha, NmContext *unused, FclTaskLink *sourceLink, s32 selected)
+void fclCombineList003dcc90(s32 x, s32 y, s32 alpha, NmContext *unused, FclTaskLink *sourceLink, s32 selected)
 {
     s16 nameFonts[2] = {6, 5};
     s16 numberFonts[2] = {3, 4};
@@ -1230,27 +1230,24 @@ void fclCombineList003dcfb0(FclResultStream *unused, FclDrawResult *result, FclD
 }
 #pragma pop
 #pragma opt_propagation reset
-/* measured: 003dd260 opt_loop_invariants on makes case 8's preview->ingredients[i] address base-first (16 -> 15 edits). */
-#pragma opt_loop_invariants on
-// FUN_003dd260 NONMATCHING
+/* measured: O1 places the case-8 index and list in retail's registers (56 edits with O2);
+ * common_subs retains the flags mask reused by case 3 (22 edits with O1 alone). */
+#pragma push
+#pragma optimization_level 1
+#pragma opt_common_subs on
+// FUN_003dd260
 void fclCombineList003dd260(FclResultStream* callback_target, void* payload, void* context)
 {
     FclDrawResult* result = payload;
     FclDrawCallbackRecord* record = context;
-    // Residual: 15 edits (improved from 32; 344/359 exact; cases 0, 1, 2, 3, 7, 11 and all outer saved regs $s0-$s6 match 100%).
-    // Typing `s32 yOffset` (matching MATCH sibling FUN_00406ca0, removing the @cse temp on s16 yOffset) and naming `s32 rowY` in
-    // each case-8 arm puts selected=$s0, x=$s1, y=$s2, alpha=$s3, yOffset=$s4, rowY=$s5, preview=$s6. Remaining 15 edits: (1) 5
-    // edits on alpha widening at [24:26]/[35:38] (retail keeps s16 alpha in $t2 and widens to $s3 at `if (alpha != 0)`; retyping
-    // the 4 single-caller draw helpers to `s32 alpha` keeps all 4 MATCH and closes those 5 edits, but turns widened alpha into a
-    // high-vreg CSE temp in $s1, 56 edits); (2) 10 edits in case 8 where `i` ($s2) and `list` ($s0) are swapped (retail i=$s0,
-    // list=$s2; `list` ignores decl order across 0..9, direct cast, void*, while, and all opt_* knobs).
     s32 rowY;
     s32 yOffset;
-    s16 alpha;
+    s32 alpha;
+    s16 blendedAlpha;
+    s32 flags;
     s32 y;
     FclList* list;
     s16 selected;
-    s32 i;
     s32 x;
     s16 alternate;
     FclFusionPreview* preview;
@@ -1260,13 +1257,15 @@ void fclCombineList003dd260(FclResultStream* callback_target, void* payload, voi
     x = record->x + result->x_offset;
     yOffset = result->y_offset;
     y = record->y + yOffset;
-    alpha = (s16)(((s32)record->alpha * (s32)result->alpha_scale) / 0xff);
-    if ((record->flags & 1) != 0) {
+    blendedAlpha = record->alpha * result->alpha_scale / 255;
+    flags = record->flags;
+    if ((flags & 1) != 0) {
         selected = 1;
     }
-    if ((record->flags & 2) != 0) {
+    if ((flags & 2) != 0) {
         alternate = 1;
     }
+    alpha = blendedAlpha;
     if (alpha != 0) {
         switch (result->mode) {
         case 11:
@@ -1305,7 +1304,7 @@ void fclCombineList003dd260(FclResultStream* callback_target, void* payload, voi
             break;
 
         case 3:
-            if ((record->flags & 2) == 0) {
+            if ((flags & 2) == 0) {
                 if ((record->work->flags & 0x10000) != 0) {
                     FUN_0040e3c0(x, y, 0.0f, (byte)alpha, 0x37, 0);
                     FUN_0040e3c0(x, y, 0.0f, (byte)alpha, 0x38, selected);
@@ -1331,10 +1330,12 @@ void fclCombineList003dd260(FclResultStream* callback_target, void* payload, voi
         case 8:
             if (selected) {
                 if ((record->work->flags & 0x10000) != 0) {
+                    s32 i;
                     list = nmContextManager(record->owner)->work;
                     preview = &record->candidate->payload->data.node_data->preview;
                     for (i = 0; i < list->capacity; i++) {
-                        if (preview->ingredients[i] != 0) {
+                        DatPersonaWork** ingredientSlot = &preview->ingredients[i]; /* E.5: retail adds the preview base first at 003dd6d8. */
+                        if (*ingredientSlot != NULL) {
                             rowY = yOffset + i * 0x18;
                             FUN_0040e3c0(x + 0x128, rowY, 0.0f, (byte)alpha, 0x22, 0);
                             FUN_0040e3c0(x + 0x128, rowY, 0.0f, (byte)alpha, 0x29, 0);
@@ -1353,7 +1354,7 @@ void fclCombineList003dd260(FclResultStream* callback_target, void* payload, voi
         }
     }
 }
-#pragma opt_loop_invariants reset
+#pragma pop
 
 /* measured: 003DD800 nd 9 -> 0; materialize the selection-array base before the element index. */
 static inline DatPersonaWork *fclCombineLookupSelection(FclList *work, DatPersonaWork *persona)

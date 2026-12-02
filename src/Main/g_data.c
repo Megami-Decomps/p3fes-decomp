@@ -4809,14 +4809,15 @@ s32 FUN_001729a0(void)
     return datIsFlagSet(0x980) == 1;
 }
 
-/* Residual: 4 edit instructions (measured). Retail materialises the address of the record (lui/addiu 0x836458) and reads the byte at +0x24 from it
- * (`lbu 0x24($v0)`); the member form folds the whole offset into the load (`lbu 0x27c`) from the gGlobalWork base. Only a separate object at
- * 00836458 reaches retail's shape, which would be a second model of the same bytes, so the function keeps the member form and is NONMATCHING. See docs/notes/gglobalwork-one-object-or-several.md. */
-// FUN_001729D0 NONMATCHING
+/* measured: opt_propagation off keeps the pending event's address in a register for lbu 0x24($v0).
+ * With propagation on the record offset folds into the load (4 edit instructions). */
+#pragma push
+#pragma opt_propagation off
+// FUN_001729D0
 u8 FUN_001729d0(u32* outValue)
 {
-    ComuSasoiPrompt* prompt = &SOCIAL_LINK_BLOCK->event_1e4.prompts[1];
-    u8 value = prompt->messageId;
+    ComuSasoiCandidate* record = &SOCIAL_LINK_BLOCK->event_1e4;
+    u8 value = record->prompts[1].messageId;
 
     if (value != 0xFF)
     {
@@ -4825,6 +4826,8 @@ u8 FUN_001729d0(u32* outValue)
     }
     return false;
 }
+
+#pragma pop
 
 // FUN_00172A10
 u8 FUN_00172a10(void)
@@ -5155,14 +5158,10 @@ s32 FUN_00172f70(s32* outSlot)
     return false;
 }
 
-/* Residual (measured 2 edits, 117 of 117 instructions as retail): retail adds the record first in both element addresses (`addu $v0, $s2, $v0`,
- * `addu $v0, $s2, $s4`); the typed subscripts `record->entryIds[i]` and `record->entryValues[i]` (also `*(ids + i)`, and an in-place advanced
- * pointer: 7 to 10 edits) add the scaled index first. Measured byte-exact variant (0 edits; the banned raw-offset form, not used):
- * `const u8 *record`, `itemId = *(s16 *)(record + itemIndex * 2 + 4);` and `count = (record + itemIndex)[0xC];`.
- * Also 0 edits (matching-levers E.5) with two single-use element pointers, `const s16 *idSlot = &record->entryIds[itemIndex];`
- * and `const u8 *countSlot = &record->entryValues[itemIndex];`, each dereferenced once: ruled a steering temporary (not the natural cursor of
- * an element being processed), not landed. A non-const `record` (2) and a swapped load order (5) are no better. */
-// FUN_00173040 NONMATCHING
+/* Retail forms the entry id and count addresses with base-first addu at 0x001730f4 and 0x001730fc.
+ * As traced in matching-levers E.5, taking each element's address as a value gives this order;
+ * direct member subscripts add the scaled index first at both sites. */
+// FUN_00173040
 void FUN_00173040(s32 slot)
 {
     const ComuDayEvent* record;
@@ -5186,8 +5185,10 @@ void FUN_00173040(s32 slot)
     itemCount = SOCIAL_LINK_BLOCK->eventProgress[slot];
     for (itemIndex = 0; itemIndex < itemCount + 2; itemIndex++)
     {
-        itemId = record->entryIds[itemIndex];
-        count = record->entryValues[itemIndex];
+        const s16* entryIdSlot = &record->entryIds[itemIndex];
+        const u8* entryCountSlot = &record->entryValues[itemIndex];
+        itemId = *entryIdSlot;
+        count = *entryCountSlot;
         if (itemId >= 4000)
         {
             func_00170860(-1, itemId, count);

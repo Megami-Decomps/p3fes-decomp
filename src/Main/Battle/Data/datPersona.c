@@ -2157,28 +2157,22 @@ const char* func_001778b0(s16 pcId)
 }
 
 
-/* measured: func_001779a0 nd 121 -> 30 with opt_loop_invariants (W161 measured 121 -> 14 on an earlier untyped draft); 21 -> 12 with opt_lifetimes on and one `j` for both inner loops
- * (retail colours the two slot counters differently: two webs of one variable). */
-/* W389 classification: register-colouring/loop-index allocation floor; six singles and all 15 knob pairs were neutral, declaration-order trial nd19 vs baseline nd14. */
+/* measured: opt_loop_invariants hoists the party table and current row; opt_lifetimes gives the two
+ * uses of j distinct registers, as retail does for the equipment and flag loops. */
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
-// FUN_001779A0 NONMATCHING
+// FUN_001779A0
 void func_001779a0(void)
 {
-    // Residual: 2 edits of 39 (the folded base). Retail keeps `&gPcs[2]` as one base constant in a register (lui $a0,0x83 / addiu 0x4010, the row is that base
-    // plus i * 868) and loads/stores at the member displacements 0x130 and 0x110; this form makes mwcc fold the +2 rows into the displacements instead (0x7f8 and
-    // 0x7d8), the only two differing words. Every other spelling of the same base that keeps it in a register (a `pcs = &gPcs[2]` local, in any declaration
-    // order, with `i = 0` first, as an initialiser, a row pointer inside the loop) matches the displacement but colours the base and the row-offset temporary
-    // the other way round (a0/a1 exchanged, 10-25 edits); `(&gPcs[2])[i]`, `(gPcs + 2)[i]`, `gPcs[2 + i]` and `*(gPcs + 2 + i)` all fold like this one.
     s32 i;
     s32 j;
 
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 4; j++) {
-            gPcs[i + 2].savedEquipments[j].id = 0;
+            gPartyPcs[i].savedEquipments[j].id = 0;
         }
         for (j = 0; j < 4; j++) {
-            gPcs[i + 2].slotFlags[j] = 0;
+            gPartyPcs[i].slotFlags[j] = 0;
         }
     }
 }

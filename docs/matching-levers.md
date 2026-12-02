@@ -527,6 +527,8 @@ accessor form `func_0030bb40(bcmListRow(p, i)->id)` is the one that matches. Ord
 | `src/Event/Fcl/fclShopMisc.c` | 0x003F5AB0, 0x003F5D10 |
 | `src/Script/scrComuCommand.c` | 0x0035FDB0, 0x00360110 |
 
+`FUN_00173040`: two single-use element pointers (entry id and count slots) landed under the CONDITIONAL row: retail adds base-first at 0x001730f4 and 0x001730fc.
+
 **Not closed (measured).** These carry a different residual and keep `NONMATCHING`:
 - *Reverse direction (retail index first, typed source base first):* `FUN_002E3D50` (`func_002e3d50`: `voiceId + entry` then `entry[-272]`; four respellings nd 15-59), `FUN_003F5830` offset 252 and
   `FUN_0040B3A0` offset 512 (`((FclShopSkillRow *)gp_ptr + idx)->element`: retail is the flat `u8 *` form `g[idx*14 + 2]` where the displacement sits on the index side; typed cast

@@ -4155,62 +4155,57 @@ KwlnTask* func_00185880(KwlnTask* parent,
     return task;
 }
 
+/* Expanded four times in 00185980 and once in 00185ae0: depth-50 signed-alpha date header draws.
+ * The depth-48 background and unsigned-alpha holiday overlays use different calls. */
+static inline void clndDrawDateHeaderTile(void* parent, MaestroBlobNode* atlas, s32 frame,
+                                         const CalendarPackedPosition* position, s16 alpha)
+{
+    func_001159f0(parent, atlas, frame, position->x, position->y, alpha, 50.0f);
+}
+
 #pragma push
-/* Removing this pragma worsens func_00185980 (fndiff nd3 -> nd75, object 352B -> 344B) - measured W305. */
+/* measured: opt_common_subs off keeps the signed halfword month test and later tile-index calculation separate
+ * (13 edit instructions with common subexpressions on, 0 with them off). */
 #pragma opt_common_subs off
-#pragma opt_propagation off
-// FUN_00185980 NONMATCHING
-#ifdef NON_MATCHING
+// FUN_00185980
 void func_00185980(void* resource, CalendarPackedPosition position, s16 alpha, s16 month)
 {
-    // Residual (nd 26, 88/88, 7 edit instructions): retail loads position.y once into $f21 but reads position.x from its stack home at each of
-    // the two sums (289.0f + x before the branch, 251.0f + x after the first call); b210 CSEs the two x loads into $f20 for every spelling tried
-    // (x as a local, direct reads, operand order, 251.0f + x), which also commutes the first add.s.
+    /* Retail forwards the inherited $s0 in the unused first draw argument. */
     void* unused;
+    CalendarPackedPosition banner;
+    CalendarPackedPosition tile;
     f32 y;
-    f32 x;
-    f32 xFirst;
-    f32 yFirst;
-    f32 x2;
-    f32 ySecond;
-    f32 yThird;
     s32 signedMonth;
 
     y = position.y;
-    x = position.x;
-    xFirst = x + 289.0f;
-    yFirst = y + 112.0f;
+    banner.x = position.x + 289.0f;
+    banner.y = y + 112.0f;
     if (month < 4)
     {
-        func_001159f0(unused, resource, 0x50, xFirst, yFirst, alpha, 50.0f);
+        clndDrawDateHeaderTile(unused, resource, 0x50, &banner, alpha);
     }
     else
     {
-        func_001159f0(unused, resource, 0x4f, xFirst, yFirst, alpha, 50.0f);
+        clndDrawDateHeaderTile(unused, resource, 0x4f, &banner, alpha);
     }
-    x2 = position.x + 251.0f;
-    ySecond = y + 131.0f;
+    tile.x = position.x + 251.0f;
+    tile.y = y + 131.0f;
     signedMonth = month;
-    func_001159f0(unused, resource, signedMonth - 1, x2, ySecond, alpha, 50.0f);
-    yThird = y + 163.0f;
-    func_001159f0(unused, resource, signedMonth + 0xb, x2, yThird, alpha, 50.0f);
+    clndDrawDateHeaderTile(unused, resource, signedMonth - 1, &tile, alpha);
+    tile.y = y + 163.0f;
+    clndDrawDateHeaderTile(unused, resource, signedMonth + 0xb, &tile, alpha);
 }
-#else
-void func_00185980(void* resource, CalendarPackedPosition position, s16 alpha, s16 month);
-INCLUDE_ASM("datCalendar", func_00185980);
-#endif
 #pragma pop
 
 // FUN_00185AE0
 void func_00185ae0(void* resource, CalendarPackedPosition position, s16 alpha, s16 day)
 {
-    f32 x;
-    f32 y;
+    CalendarPackedPosition tile;
 
     (void)day;
-    x = position.x + 305.0f;
-    y = position.y + 188.0f;
-    func_001159f0(resource, resource, 0x4e, x, y, alpha, 50.0f);
+    tile.x = position.x + 305.0f;
+    tile.y = position.y + 188.0f;
+    clndDrawDateHeaderTile(resource, resource, 0x4e, &tile, alpha);
 }
 
 /* measured: func_00185b40 5 -> 0 edit instructions with opt_dead_assignments off + opt_pulloutconstants off together (alone: 18 / 5); the 0xff of the fade complement is loaded after the argument conversion, as retail. No dead store is kept by this pair. */

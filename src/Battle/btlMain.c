@@ -1734,16 +1734,14 @@ RwRGBAReal* FUN_0029ea50(void)
     return &gBtl->tints[0];
 }
 
-/* Residual (measured 10 edits, 103 vs 100 instructions): retail forms each colour address as `table + 8` in its own addiu, adds the scaled record index and loads at
- * displacement 0; the typed `record->fieldColorA` folds the offset into the load (lw $a0, 0x8($a3)) and computes the index first. Only a byte pointer into the
- * table reproduces it (0 edits; the banned flat byte cursor, not used): `offset = (index & 0xffff) * 0x1c; entry = gBtlCommandRecords + 8; entry += offset; value = *(u32*)entry;`
- * and the same with `+ 0xc` for the second colour (the sibling FUN_0029ec00 rests on the same measurement). */
+/* Residual: 7 edit instructions. Both reads reload the record table and reuse the scaled index. Retail adds
+ * 8 and 12 to the base before indexing; the typed member accesses fold those offsets into the loads. */
 // FUN_0029EA60 NONMATCHING
 void FUN_0029ea60(u16 index, u32* colorA, u32* colorB)
 {
     BtlCommandRecord* record;
     u32 value;
-    u8 rgba[4];
+    PackedRgba color;
 
     record = &gBtlCommandRecords[index];
     value = record->fieldColorA;
@@ -1753,13 +1751,14 @@ void FUN_0029ea60(u16 index, u32* colorA, u32* colorB)
     }
     else
     {
-        rgba[0] = (u8)(s32)(gBtl->lightSets[0].ambient.r * 255.0f + 0.5f);
-        rgba[1] = (u8)(s32)(gBtl->lightSets[0].ambient.g * 255.0f + 0.5f);
-        rgba[2] = (u8)(s32)(gBtl->lightSets[0].ambient.b * 255.0f + 0.5f);
-        rgba[3] = (u8)(s32)(gBtl->lightSets[0].ambient.a * 255.0f + 0.5f);
-        *colorA = *(u32*)rgba;
+        color.rgba.r = (u8)(s32)(gBtl->lightSets[0].ambient.r * 255.0f + 0.5f);
+        color.rgba.g = (u8)(s32)(gBtl->lightSets[0].ambient.g * 255.0f + 0.5f);
+        color.rgba.b = (u8)(s32)(gBtl->lightSets[0].ambient.b * 255.0f + 0.5f);
+        color.rgba.a = (u8)(s32)(gBtl->lightSets[0].ambient.a * 255.0f + 0.5f);
+        *colorA = color.word;
     }
 
+    record = &gBtlCommandRecords[index];
     value = record->fieldColorB;
     if ((value & 0xff000000) != 0)
     {
@@ -1767,11 +1766,11 @@ void FUN_0029ea60(u16 index, u32* colorA, u32* colorB)
     }
     else
     {
-        rgba[0] = (u8)(s32)(gBtl->lightSets[0].directional.r * 255.0f + 0.5f);
-        rgba[1] = (u8)(s32)(gBtl->lightSets[0].directional.g * 255.0f + 0.5f);
-        rgba[2] = (u8)(s32)(gBtl->lightSets[0].directional.b * 255.0f + 0.5f);
-        rgba[3] = (u8)(s32)(gBtl->lightSets[0].directional.a * 255.0f + 0.5f);
-        *colorB = *(u32*)rgba;
+        color.rgba.r = (u8)(s32)(gBtl->lightSets[0].directional.r * 255.0f + 0.5f);
+        color.rgba.g = (u8)(s32)(gBtl->lightSets[0].directional.g * 255.0f + 0.5f);
+        color.rgba.b = (u8)(s32)(gBtl->lightSets[0].directional.b * 255.0f + 0.5f);
+        color.rgba.a = (u8)(s32)(gBtl->lightSets[0].directional.a * 255.0f + 0.5f);
+        *colorB = color.word;
     }
 }
 
@@ -1805,16 +1804,14 @@ u32 FUN_0029ec50(u16 index)
     return record[index].unk_18;
 }
 
-/* Residual (measured 10 edits, 103 vs 100 instructions): retail forms each colour address as `table + 0x10` in its own addiu, adds the scaled record index and loads at
- * displacement 0; the typed `record->charColorA` folds the offset into the load (lw $a0, 0x10($a3)) and computes the index first. Only a byte pointer into the
- * table reproduces it (0 edits; the banned flat byte cursor, not used): `offset = (index & 0xffff) * 0x1c; entry = gBtlCommandRecords + 0x10; entry += offset; value = *(u32*)entry;`
- * and the same with `+ 0x14` for the second colour (the sibling FUN_0029ec00 rests on the same measurement). */
+/* Residual: 7 edit instructions. Both reads reload the record table and reuse the scaled index. Retail adds
+ * 16 and 20 to the base before indexing; the typed member accesses fold those offsets into the loads. */
 // FUN_0029EC80 NONMATCHING
 void FUN_0029ec80(u16 index, u32* colorA, u32* colorB)
 {
     BtlCommandRecord* record;
     u32 value;
-    u8 rgba[4];
+    PackedRgba color;
 
     record = &gBtlCommandRecords[index];
     value = record->charColorA;
@@ -1824,13 +1821,14 @@ void FUN_0029ec80(u16 index, u32* colorA, u32* colorB)
     }
     else
     {
-        rgba[0] = (u8)(s32)(gBtl->lightSets[2].ambient.r * 255.0f + 0.5f);
-        rgba[1] = (u8)(s32)(gBtl->lightSets[2].ambient.g * 255.0f + 0.5f);
-        rgba[2] = (u8)(s32)(gBtl->lightSets[2].ambient.b * 255.0f + 0.5f);
-        rgba[3] = (u8)(s32)(gBtl->lightSets[2].ambient.a * 255.0f + 0.5f);
-        *colorA = *(u32*)rgba;
+        color.rgba.r = (u8)(s32)(gBtl->lightSets[2].ambient.r * 255.0f + 0.5f);
+        color.rgba.g = (u8)(s32)(gBtl->lightSets[2].ambient.g * 255.0f + 0.5f);
+        color.rgba.b = (u8)(s32)(gBtl->lightSets[2].ambient.b * 255.0f + 0.5f);
+        color.rgba.a = (u8)(s32)(gBtl->lightSets[2].ambient.a * 255.0f + 0.5f);
+        *colorA = color.word;
     }
 
+    record = &gBtlCommandRecords[index];
     value = record->charColorB;
     if ((value & 0xff000000) != 0)
     {
@@ -1838,11 +1836,11 @@ void FUN_0029ec80(u16 index, u32* colorA, u32* colorB)
     }
     else
     {
-        rgba[0] = (u8)(s32)(gBtl->lightSets[2].directional.r * 255.0f + 0.5f);
-        rgba[1] = (u8)(s32)(gBtl->lightSets[2].directional.g * 255.0f + 0.5f);
-        rgba[2] = (u8)(s32)(gBtl->lightSets[2].directional.b * 255.0f + 0.5f);
-        rgba[3] = (u8)(s32)(gBtl->lightSets[2].directional.a * 255.0f + 0.5f);
-        *colorB = *(u32*)rgba;
+        color.rgba.r = (u8)(s32)(gBtl->lightSets[2].directional.r * 255.0f + 0.5f);
+        color.rgba.g = (u8)(s32)(gBtl->lightSets[2].directional.g * 255.0f + 0.5f);
+        color.rgba.b = (u8)(s32)(gBtl->lightSets[2].directional.b * 255.0f + 0.5f);
+        color.rgba.a = (u8)(s32)(gBtl->lightSets[2].directional.a * 255.0f + 0.5f);
+        *colorB = color.word;
     }
 }
 

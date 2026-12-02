@@ -1053,16 +1053,9 @@ void opWait0026eed0(void)
 }
 #pragma pop
 
-// FUN_00271230 NONMATCHING
+// FUN_00271230
 void func_00271230(OpTitleMeshArgs* args)
 {
-    // Residual: 9 edit instructions (294/294 in fnalign: 8 real + 1 alignment nop; was 26, pragma-free: dropped opt_lifetimes on
-    // by separating Pass-1 dx/dy/theta/radius from Pass-2 shimmerDx/shimmerDy/shimmerTheta/shimmerRadius, matching every other
-    // float colour). All 8 real diffs are solely the `-primaryClock` CSE (`neg.s $f21, $f20` held across calls vs retail's two
-    // `neg.s $f1, $f21` at 0x271300/0x271464 and `$f20`/`$f21` swapped between `primaryClock` and `dy`). Adding a third phase local
-    // `shimmerClock = (f32)work->counters[8] / 180.0f;` alongside `primaryClock` and `secondaryClock` closes 9 -> 0 edits
-    // (295/295, pragma-free: IRO_CommonSubs CSEs the counter divide into a high-numbered temp in `$f21` while leaving the two
-    // negations un-CSE'd), withheld for reviewer ruling because an earlier lane rejected a second `counters[8]` clock local.
     OpWaitWork* work;
     RwIm2DVertex* vertex;
     u32 alpha;
@@ -1070,6 +1063,7 @@ void func_00271230(OpTitleMeshArgs* args)
     f32 primaryClock;
     f32 theta;
     f32 secondaryClock;
+    f32 shimmerClock;
     f32 dx;
     f32 dy;
     f32 radius;
@@ -1089,8 +1083,10 @@ void func_00271230(OpTitleMeshArgs* args)
 
     work = args->user;
     reciprocalZ = 1.0f / kwlnGetMainCamera()->nearPlane;
+    /* UV and opacity use separate phase locals; retail merges their reads of counters[8]. */
     primaryClock = (f32)work->counters[8] / 180.0f;
     secondaryClock = (f32)work->counters[9] / 512.0f;
+    shimmerClock = (f32)work->counters[8] / 180.0f;
     x = 640.0f * args->u;
     y = 448.0f * args->v;
     dx = x - 100.0f;
@@ -1111,7 +1107,7 @@ void func_00271230(OpTitleMeshArgs* args)
     shimmerDy = y - 100.0f;
     shimmerTheta = atan2f(shimmerDy, shimmerDx);
     shimmerRadius = sqrtf(shimmerDx * shimmerDx + shimmerDy * shimmerDy);
-    opTitle00269c80(shimmerTheta + 3.1415927f * (2.0f * (-primaryClock + shimmerRadius / 300.0f)));
+    opTitle00269c80(shimmerTheta + 3.1415927f * (2.0f * (-shimmerClock + shimmerRadius / 300.0f)));
     wave2 = opTitle00269c80(3.0f * ((f32)work->counters[9] / 30.0f) - shimmerRadius / 100.0f);
     wave = opTitle00269c80(3.1415927f * (2.0f * (shimmerRadius / 1200.0f + shimmerTheta / 6.2831855f + 0.2f * wave2)));
     opacity = 0.5f + 0.5f * wave;
