@@ -1420,26 +1420,14 @@ void MT_Scene_OffsetPointByRotation(float *input, float scale, float angle_y, fl
   *(RwV3d *)result = output;
 }
 #pragma pop
-/* measured: retail keeps values in their own registers instead of propagating copies. */
-#pragma push
-#pragma opt_propagation off
-// FUN_003BB620 NONMATCHING
+// FUN_003BB620
 void FUN_003bb620(RwV3d *outVec, ResrcType07* anchor, float scale)
 {
-    // Residual (14 edit instructions of 93): `matrixCopy = matrix` is a RwMatrix struct copy, which mwcc emits as four 16-byte lq/sq pairs (a local copied to a local);
-    // retail copies with the eight-iteration lw/lw/sw/sw loop (0x003bb6b4), which mwcc emits when the source is reached through a pointer, an array element or a struct
-    // member (alignment unknown) and the destination is still a plain local (its `.right` is then read with ld/sd). Measured 0-edit spelling, refused as a one-use alias
-    // temporary: `RwMatrix *matrixPointer = &matrix; ... matrixCopy = *matrixPointer;` (under the function's opt_propagation off the pointer survives and the copy becomes
-    // the lw loop). RwMatrixCopy(&matrixCopy, &matrix) folds back to lq/sq (14); `RwMatrix matrices[2]` gives the loop but 8 edits (the `.right` read loses its ld/sd).
-    // The former `directionPointer = &direction` local is gone: it changed nothing (14 edits with and without).
-
   RwV3d base;
   RwV3d axis;
   RwV3d output;
   RwV3d direction;
   RwV3d normalized;
-  RwMatrix matrixCopy;
-  RwMatrix matrix;
   Resrc* camera;
 
   base = anchor->base.position;
@@ -1451,9 +1439,10 @@ void FUN_003bb620(RwV3d *outVec, ResrcType07* anchor, float scale)
       base.y = camera->position.y;
       base.z = camera->position.z;
       scale = anchor->value104;
-      MT_Scene_BuildResMatrix((u32 *)&matrix, &base, &axis);
-      matrixCopy = matrix;
-      direction = matrixCopy.right;
+      {
+        RwMatrix matrix = MT_Scene_BuildResMatrix(&base, &axis);
+        direction = matrix.right;
+      }
       RwV3dNormalize(&normalized, &direction);
       base.x = base.x - 15.0f * normalized.x;
       base.z = base.z - 15.0f * normalized.z;
@@ -1462,7 +1451,6 @@ void FUN_003bb620(RwV3d *outVec, ResrcType07* anchor, float scale)
   MT_Scene_OffsetPointByRotation(&base.x, scale, axis.x, axis.y, axis.z, &output.x);
   *outVec = output;
 }
-#pragma pop
 
 extern RwFrame* func_004cb930(RwFrame* frame);
 

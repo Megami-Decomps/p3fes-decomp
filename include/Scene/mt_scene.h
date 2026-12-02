@@ -15,7 +15,9 @@ typedef struct KwlnTask KwlnTask;
 typedef struct Model Model;
 
 /* Scene transform builders shared by the scene, event and resource units. */
-void MT_Scene_BuildResMatrix(u32 *matrixOut, RwV3d *position, RwV3d *rotation);
+/* $a0 is the hidden result pointer: 003b7a78 copies the local matrix into it.
+ * The block initializers at 003b7460 and 003bb620 then copy that result (003bb6c8). */
+RwMatrix MT_Scene_BuildResMatrix(RwV3d *position, RwV3d *rotation);
 void FUN_003b7460(Resrc *res, RwV3d *position, RwV3d *rotation, RwV3d *scaleInput);
 void MT_Scene_WrapAngles(float *angles);
 void func_003b7ac0(const RwMatrix* matrix, RwV3d* rotation, RwV3d* position);

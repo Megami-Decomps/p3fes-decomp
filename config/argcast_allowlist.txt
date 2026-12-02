@@ -113,21 +113,15 @@ src/Event/Fcl/fclMisc.c | 003ca230 | (char*)&gp0xffffaa08 | removing the cast: i
 src/Event/Fcl/fclShopMisc.c | 003fe690 | (FclShopListOwner*)task | removing the cast: pointer/array required
 src/Event/Fcl/fclShopMisc.c | 0040e4f0 | (u32*)fileSize | removing the cast: illegal implicit conversion from 'unsigned char[4]' to 'unsigned int *'
 src/Event/Fcl/fclShopMisc.c | 0040e4f0 | (void*)file | removing the cast: illegal implicit conversion from 'unsigned int' to 'void *'
-src/Event/mt_evtMain.c | 00364e40 | (u32*)&matrix | removing the cast: illegal implicit conversion from 'struct RwMatrixTag *' to 'unsigned int *'
 src/Event/mt_evtMain.c | 00365cd0 | (int)work->effectTable | removing the cast: illegal implicit conversion from 'void *' to 'int'
 src/Event/mt_evtMain.c | 00366540 | (u32*)&scratch | removing the cast: illegal implicit conversion from 'int *' to 'unsigned int *'
 src/Event/mt_evtMain.c | 0036db20 | (void*)2 | removing the cast: illegal implicit conversion from 'int' to 'void *'
 src/Event/mt_evtMain.c | 0036f260 | (void*)work->type | removing the cast: illegal implicit conversion from 'unsigned int' to 'void *'
 src/Event/mt_evtMenu.c | 00373700 | (KwlnTask*)menu->editWindow | removing the cast: illegal implicit conversion from 'unsigned int' to 'struct KwlnTask *'
-src/Event/mt_evtMenu.c | 00373700 | (u32*)&cameraMatrix | removing the cast: illegal implicit conversion from 'struct RwMatrixTag *' to 'unsigned int *'
-src/Event/mt_evtMenu.c | 00373700 | (u32*)&viewMatrix | removing the cast: illegal implicit conversion from 'struct RwMatrixTag *' to 'unsigned int *'
 src/Event/mt_evtMenu.c | 0037a150 | (const char*)line | removing the cast: illegal implicit conversion from 'unsigned char[16]' to 'const char *'
 src/Event/mt_evtMenu.c | 0037a1e0 | (const char*)heading->text[index] | removing the cast: illegal implicit conversion from 'const char' to 'const char *'
-src/Event/mt_evtMenu.c | 0037be50 | (u32*)&matrix | removing the cast: illegal implicit conversion from 'struct RwMatrixTag *' to 'unsigned int *'
-src/Event/mt_evtMenu.c | 0037cfe0 | (u32*)&matrix | removing the cast: illegal implicit conversion from 'struct RwMatrixTag *' to 'unsigned int *'
 src/Event/mt_evtMessage.c | 003a0220 | (u32*)work->textures[0] | removing the cast: illegal implicit conversion from 'struct RwTexture *' to 'unsigned int *'
 src/Event/mt_evtMessage.c | 003a0220 | (u32*)work->textures[1] | removing the cast: illegal implicit conversion from 'struct RwTexture *' to 'unsigned int *'
-src/Event/mt_evtMisc.c | 00386e50 | (u32*)&matrix | removing the cast: illegal implicit conversion from 'struct RwMatrixTag *' to 'unsigned int *'
 src/Event/mt_evtMisc.c | 0038ab00 | (ResrcMenuPayload*)res | removing the cast: illegal implicit conversion from 'struct Resrc *' to 'struct ResrcMenuPayload *'
 src/Event/mt_evtMisc.c | 0038ca80 | (Resrc*)found | removing the cast: illegal implicit conversion from 'struct EvtResNode *' to 'struct Resrc *'
 src/Event/mt_evtMisc.c | 0038ca80 | (Resrc*)node | removing the cast: illegal implicit conversion from 'struct EvtResNode *' to 'struct Resrc *'
@@ -450,8 +444,6 @@ src/Main/Social/sfl_result.c | 001f9170 | (u16*)members | removing the cast: ill
 src/Main/g_data.c | 00171390 | (char*)&gSpecialStatusMessage | removing the cast: illegal implicit conversion from 'unsigned int *' to 'const char *'
 src/Main/g_data_2.c | 0017b860 | (char*)&gSpecialStatusMessage | removing the cast: illegal implicit conversion from 'unsigned int *' to 'char *'
 src/Scene/mt_scene.c | 003b6180 | (u32)gMtScene->resManager | removing the cast: illegal implicit conversion from 'struct ResrcManager *' to 'unsigned int'
-src/Scene/mt_scene.c | 003b7460 | (const RwMatrix*)effectMatrix | removing the cast: illegal implicit conversion from 'unsigned int[16]' to 'const struct RwMatrixTag *'
-src/Scene/mt_scene.c | 003b79a0 | (RwMatrix*)matrix | removing the cast fails to compile
 src/Scene/mt_scene.c | 003b8540 | (RwV3d*)&direction | removing the cast fails to compile
 src/Scene/mt_scene.c | 003b8540 | (const RwV3d*)&delta | removing the cast fails to compile
 src/Scene/mt_sceneFunc.c | 003b8a60 | (float*)&values | removing the cast: illegal implicit conversion from 'struct RwV3d *' to 'float *'

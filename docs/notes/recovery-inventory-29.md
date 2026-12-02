@@ -106,7 +106,7 @@ the P4 address to its `// FUN_` marker in `C:/p4w/base/src`. Twins found (ratio 
 |---|---|---|---|
 | `mdlEffectUpdateShakeFrame` | 004a7830 `mdlEffect_inferred_004a77b0.c` | 0.99 | no: byte-offset casts (`(u8 *)delta + axisOffset`) |
 | `func_002ba0f0` | 001d5130 `btlFormation_inferred.c` | 0.99 | no: `lookupBase += 0x290` byte cursor |
-| `FUN_003bb620` | 0026c190 `Scene/mt_sceneFunc.c` | 0.98 | no: hand-written `s32` word-pair copy loop over a `u8 matrix[64]` |
+| `FUN_003bb620` | 0026c190 `Scene/mt_sceneFunc.c` | 0.98 | P4's draft uses a hand-written word-pair copy. Superseded on P3 (astra62b): `MT_Scene_BuildResMatrix` returns `RwMatrix`; initializing a block-local matrix from the result emits that loop in both `003bb620` and `003b7460`. No pun or pointer alias. |
 | `func_0010c5f0` | 00466c60 `sdkWrap.c` | 0.92 | no: retail's un-inverted `beqz; b top` is a `switch ((uintptr_t)request) { case 0: goto next_queue; }` (a switch on the pointer is not branch-inverted; the `if` spelling is, 13 edits with for(;;) + one label); laundering cast |
 | `func_002c0ac0` | 001d8e50 `btlEffect_inferred_001d8e50.c` | 0.89 | no: the same `MEMBER_OFFSET` integer sums already ruled out |
 | `FUN_003aea50` | 002704f0 `frFont_inferred_00270100.c` | 0.88 | no: comma-operator reloads and `opt_rebuildconditionals off` (12 here); its per-argument `s16` locals 75-89 |

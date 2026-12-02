@@ -2161,7 +2161,7 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
         aim->x = viewAngles.x;
         aim->y = viewAngles.y;
         aim->z = viewAngles.z;
-        MT_Scene_BuildResMatrix((u32*)&viewMatrix, &viewPosition, &viewAngles);
+        viewMatrix = MT_Scene_BuildResMatrix(&viewPosition, &viewAngles);
         FUN_003957d0(100.0f, menu, &viewMatrix);
         break;
     }
@@ -2191,7 +2191,7 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
         aim->x = cameraAngles.x;
         aim->y = cameraAngles.y;
         aim->z = cameraAngles.z;
-        MT_Scene_BuildResMatrix((u32*)&cameraMatrix, &cameraPosition, &cameraAngles);
+        cameraMatrix = MT_Scene_BuildResMatrix(&cameraPosition, &cameraAngles);
         FUN_003957d0(100.0f, menu, &cameraMatrix);
         break;
     }
@@ -4950,7 +4950,7 @@ s32 FUN_0037be50(s32 column, s32 row, EvtEventWork *work)
     MT_Scene_WrapAngles(&angles.x);
     work->fields.i[1] = (s32)angles.x;
     work->fields.i[0] = (s32)angles.y;
-    MT_Scene_BuildResMatrix((u32*)&matrix, &position, &angles);
+    matrix = MT_Scene_BuildResMatrix(&position, &angles);
     FUN_003957d0(150.0f, work, &matrix);
     work->value16c = FUN_0038a480(work->value16c, change, work->lowerBound, work->upperBound);
     FUN_003b7460(resource, NULL, &resource->rotation, NULL);
@@ -5305,7 +5305,7 @@ void FUN_0037cfe0(void)
             x[0] = gEvtPathTarget.x;
             y[0] = gEvtPathTarget.y;
             z[0] = gEvtPathTarget.z;
-            MT_Scene_BuildResMatrix((u32*)&matrix, &gEvtPathTarget, &gEvtPathOrigin);
+            matrix = MT_Scene_BuildResMatrix(&gEvtPathTarget, &gEvtPathOrigin);
             forward = matrix.at;
             RwV3dNormalize(&unit, &forward);
             gEvtMenuPath.points[0] = gEvtPathTarget;

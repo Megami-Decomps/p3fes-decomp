@@ -7221,10 +7221,10 @@ static inline u16 fclShopLandmarkId(u32 index)
 {
     s16 ids[8] = { 0xfb2, 0xfe5, 0xfe6, 0xfe7, 0xfe8, 0xfe9, 0xfea, 0xfeb };
 
-    if (index >= 8) {
-        return 0;
+    if (index < 8) {
+        return ids[index];
     }
-    return ids[index];
+    return 0;
 }
 
 /* Retail 003FE2C8-003FE36C has the landmark scan and its early-success exit inline. */
@@ -7241,6 +7241,9 @@ static inline u32 fclShopOwnsLandmark(void)
     return 0;
 }
 
+/* measured: 003FE2B0 8 -> 0; use the loop-invariant pass for the shared landmark ID range test. */
+#pragma push
+#pragma opt_loop_invariants on
 // FUN_003FE2B0
 u32 FUN_003fe2b0(void)
 {
@@ -7259,6 +7262,12 @@ u32 FUN_003fe2b0(void)
   return 0;
 }
 
+#pragma opt_loop_invariants reset
+#pragma pop
+
+/* measured: 003FE3E0 8 -> 0; use the loop-invariant pass for the shared landmark ID range test. */
+#pragma push
+#pragma opt_loop_invariants on
 // FUN_003FE3E0
 NmContext *FUN_003fe3e0(s32 menuId)
 {
@@ -7294,6 +7303,9 @@ NmContext *FUN_003fe3e0(s32 menuId)
     nmContextManager(owner)->fadeOutFrames = 6;
     return owner;
 }
+
+#pragma opt_loop_invariants reset
+#pragma pop
 
 // FUN_003FE5D0
 u32 FUN_003fe5d0(FclShopListOwner *task)
@@ -8532,17 +8544,20 @@ int FUN_00401800(u16 id)
     return fclShopFindSkillFlag(id);
 }
 
-// FUN_00401890
-u32 FUN_00401890(s32 id)
+static inline u32 fclShopSkillFlagUnset(s32 flagId)
 {
-    s32 flagId = fclShopFindSkillFlag((u16)id);
-
     if (flagId != 0) {
         if (datGetFlag(flagId) == 0) {
             return 1;
         }
     }
     return 0;
+}
+
+// FUN_00401890
+u32 FUN_00401890(s32 id)
+{
+    return fclShopSkillFlagUnset(fclShopFindSkillFlag((u16)id));
 }
 
 // FUN_00401950
@@ -8556,27 +8571,13 @@ u32 FUN_00401950(u16 id)
     return 0;
 }
 
-typedef struct FclShopIdList {
-    u16 id[8];
-} FclShopIdList;
-
-static inline u16 fclShopIdAt(FclShopIdList list, u32 index)
-{
-    if (index < 8) {
-        return list.id[index];
-    }
-    return 0;
-}
-
-/* Cards that teach their skill to any persona; the list is read by value one slot at a time. */
+/* Cards that teach their skill to any persona are the shop's landmark items. */
 static inline s32 fclShopIsOpenCard(u16 item)
 {
     u32 i = 0;
-    FclShopIdList cards = {{0xfb2, 0xfe5, 0xfe6, 0xfe7, 0xfe8, 0xfe9, 0xfea, 0xfeb}};
-    FclShopIdList *list = &cards;
     u32 listed;
 
-    for (; (listed = fclShopIdAt(*list, i)) != 0; i++) {
+    for (; (listed = fclShopLandmarkId(i)) != 0; i++) {
         if (item == listed) {
             return 1;
         }
@@ -8600,9 +8601,13 @@ static inline s32 fclShopFindPersonaSkill(s32 personaId)
 
 static inline u16 fclShopItemKeyOf(u16 item)
 {
-    FclShopItemKey *row = gFclShopItemKeys;
-    u32 i = 0;
-    u32 count = gFclShopItemKeyCount;
+    u32 i;
+    FclShopItemKey *row;
+    u32 count;
+
+    row = gFclShopItemKeys;
+    i = 0;
+    count = gFclShopItemKeyCount;
 
     for (; i < count; i++) {
         if (row->item == item) {
@@ -8634,21 +8639,18 @@ static inline FclShopKeyRule *fclShopFindKeyRule(s16 key, DatPersonaWork *person
 }
 
 #pragma push
-#pragma opt_propagation off /* measured: keeps copy-propagation off for the inlined lookups */
-#pragma opt_loop_invariants on /* measured: hoists the three open-card copy-loop operands (45 -> 31 edits) */
-// FUN_00401A00 NONMATCHING
+/* measured: 00401A00: hoist the landmark literal to sp+0x60 above the scan; each iteration copies it to sp+0x70. */
+#pragma opt_loop_invariants on
+// FUN_00401A00
 u32 FUN_00401a00(s16 itemId, DatPersonaWork *persona, s16 *outSkill)
 {
-    // Residual: 31 edits (improved from 45); opt_loop_invariants on + if (index < 8) in fclShopIdAt hoists the three copy-loop operands while keeping retail sltiu; bnez, and u16 item + item == listed + direct ternary key match everything outside the open-card stack slot order (retail puts cards at sp+0x60 and the fclShopIdAt parameter copy at sp+0x70; ours is the reverse) and the resulting register swap in fclShopItemKeyOf.
-    // Floors round: passing `cards` itself to fclShopIdAt (no `*list`) makes no per-iteration copy at all (47 edits, FUN_00401de0 172); the helper split `fclShopIsOpenCardIn(FclShopIdList *, item)` is the same 47; opt_* knobs (loop_invariants, lifetimes, propagation, pulloutconstants, common_subs, strength_reduction, dead_code, singly and in pairs) are 45 or worse. Retail allocates the literal below the by-value copy (0x60, 0x70), i.e. the compiler temporary is created before the declared local; no spelling that keeps the copy changed that order.
-    // an earlier batch (reduced units): b210 gives the outermost function's declared locals the top frame slots in declaration order (block scopes included, whatever the textual position of an inline call), then every inline-created variable (an inline's locals and by-value parameters) below them in creation order; so retail's literal-below-copy means the literal is created after fclShopIdAt's parameter. The per-iteration halfword copy (lh/sh loop) needs a pointer-reached source (a direct `cards` argument copies with lq/sq); retail's three hoisted copy operands are opt_loop_invariants-style, but that pragma flips fclShopIdAt's test to `sltiu $at; beqz` (retail `sltiu $v0; bnez`). A struct-returning `fclShopOpenCards()` in the argument with opt_loop_invariants on gives retail's literal-below-copy order and the `i = 0; andi; lui; lq; sq` head, but three return temporaries and an lq/sq copy (51); 20 at()/list/pragma combinations 43-54.
     FclShopKeyRule *rule;
-    u16 fallback;
-    u16 *skill;
+    s16 fallback;
+    s16 *skill;
     s32 personaSkill;
 
     if (outSkill != NULL) {
-        skill = (u16 *)outSkill;
+        skill = outSkill;
     } else {
         skill = &fallback;
     }
@@ -8665,7 +8667,6 @@ u32 FUN_00401a00(s16 itemId, DatPersonaWork *persona, s16 *outSkill)
     *skill = rule->skill;
     return 1;
 }
-#pragma opt_propagation reset
 #pragma opt_loop_invariants reset
 #pragma pop
 
@@ -8730,11 +8731,12 @@ FclShopSlotRow *FUN_00401d90(DatPersonaWork *persona)
 
 #pragma push
 #pragma opt_propagation off /* measured: matches FUN_00401a00 and keeps retail sext/zero-ext flow */
-#pragma opt_loop_invariants on /* measured: hoists open-card copy-loop operands (181 -> 132 edits, op_d 54 -> 16) */
+/* measured: 00401DE0: the same landmark literal and per-iteration copy as 00401A00, at sp+0x80 and sp+0x90. */
+#pragma opt_loop_invariants on
 // FUN_00401DE0 NONMATCHING
 u32 FUN_00401de0(FclShopItemSource *source, FclShopItem *item, DatPersonaWork *persona)
 {
-    // Residual: 132 edits (improved from 181; opcode diffs cut 54 -> 16 across 390 insns). Remaining diffs: (1) the shared open-card stack slot order (retail cards at sp+0x80, fclShopIdAt copy at sp+0x90; ours reversed); (2) s0-s6 register coloring (retail source=s4, item=s0, persona=s3; ours source=s1, item=s2, persona=s0 across decl orders and opt_* knobs); (3) retail auto-inlined FUN_00401890 (leaving jal FUN_00401800 + materialized 1/0 branch at 0x4022e0-0x402318) and five static helpers proven by ascending K_ASSERT line numbers (0x1afa < 0x1b05 < 0x1b2f < 0x1b37 < 0x1b51/0x1b52 < 0x1b5d/0x1b5e), which reaches 117 edits (390/390) under #pragma auto_inline on but would require changing already-MATCH FUN_00401890/FUN_00401950 and adding 1-caller helpers.
+    // Residual: 85 edits, primarily saved-register allocation. The landmark lookup and price gate match; the second item lookup still folds retail's signed ID load and argument move into a single lh $a0.
     FclShopKeyRule *rule;
     FclShopRange *range;
     FclShopStageRow *stage;
@@ -8742,7 +8744,6 @@ u32 FUN_00401de0(FclShopItemSource *source, FclShopItem *item, DatPersonaWork *p
     s32 *values;
     s32 category;
     s32 price;
-    s32 flagId;
     s32 personaId;
     s32 rawSkill;
     s16 skill;
@@ -8816,8 +8817,7 @@ u32 FUN_00401de0(FclShopItemSource *source, FclShopItem *item, DatPersonaWork *p
     source->month = clndGetMonthFromDaysSinceApr5(date);
     source->day = clndGetDayOfMonthFromDaysSinceApr5(date);
     source->tradeFlags |= 1;
-    flagId = FUN_00401800(source->id);
-    if (flagId != 0 && datGetFlag(flagId) == 0) {
+    if (fclShopSkillFlagUnset(FUN_00401800(source->id))) {
         values = func_00170ed0((s16)source->id, &category);
         switch (category) {
         case 0:

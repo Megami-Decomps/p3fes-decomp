@@ -108,8 +108,7 @@ Other families, all verified status-identical against the previous full report:
 - **Return/parameter widths decided by the callers**: `clndIsDateInRangeFromStart` and `nmMesWindowCurrentOpenState` are `int`/`s32` (a u8/s8 return adds a mask/extension at every call site and
   retail's callers do not have it); `FUN_002d6370` is `u32 (s16 commandId)` (the body sign-extends; btlUnit.c's one `u64` call stays on its own text: the typed form moves that NONMATCHING
   function's nd 140 -> 141).
-- **Scene transform builders**: `MT_Scene_BuildResMatrix`, `FUN_003b7460`, `MT_Scene_WrapAngles` declared once in `Scene/mt_scene.h`. Left as measured: the matrix out-parameter is `u32 *` (the definition copies a
-  local u32[16] into it as 8 word pairs: a typed `RwMatrix*`/`EvtMatrix4*` needs that body rewritten), `MT_Scene_WrapAngles` is `float *` (callers pass `float delta[3]` and `(float *)(object + 0x10)`).
+- **Scene transform builders**: `MT_Scene_BuildResMatrix`, `FUN_003b7460`, `MT_Scene_WrapAngles` declared once in `Scene/mt_scene.h`. Superseded for the matrix builder (astra62b): the eight word-pair stores copy a local `RwMatrix` to the hidden result pointer; the function returns the matrix by value, `MT_Scene_WrapAngles` is `float *` (callers pass `float delta[3]` and `(float *)(object + 0x10)`).
 - **evtMessageWindowIsOpen** (0039EEE0): `u32 (EvtMessageWindow*)` in `Event/mt_evtMessage.h`; `FUN_00394c30`'s `u32 window` parameter is an `EvtMessageWindow*` now.
 
 ## Still open

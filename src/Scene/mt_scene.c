@@ -1029,9 +1029,6 @@ void FUN_003b7090(u16 resTypeId)
 #pragma opt_loop_invariants reset
 extern const char DAT_006a2d60_str[];
 extern const char DAT_006a2d80_str[];
-typedef struct ResMatrixWords {
-    u32 words[16];
-} ResMatrixWords;
 // FUN_003B7460
 void FUN_003b7460(Resrc *res, RwV3d *position, RwV3d *rotation, RwV3d *scaleInput)
 {
@@ -1039,13 +1036,6 @@ void FUN_003b7460(Resrc *res, RwV3d *position, RwV3d *rotation, RwV3d *scaleInpu
     RwV3d axisX = {1.0f, 0.0f, 0.0f};
     RwV3d axisZ = {0.0f, 0.0f, 1.0f};
     RwV3d scale = {2.0f, 2.0f, 2.0f};
-    u32 effectMatrix[16];
-    u32 transformMatrix[16];
-    u32 *sourceWords;
-    u32 *outputWords;
-    s32 remainingPairs;
-    u32 first;
-    u32 second;
     Model *model;
     ResrcEffect *effect;
     s32 resourceType;
@@ -1105,20 +1095,10 @@ void FUN_003b7460(Resrc *res, RwV3d *position, RwV3d *rotation, RwV3d *scaleInpu
                 printf(DAT_006a2d80_str);
                 return;
             }
-            MT_Scene_BuildResMatrix(transformMatrix, &res->position, &res->rotation);
-            sourceWords = transformMatrix;
-            outputWords = effectMatrix;
-            remainingPairs = 8;
-            do {
-                first = sourceWords[0];
-                second = sourceWords[1];
-                sourceWords = sourceWords + 2;
-                remainingPairs = remainingPairs - 1;
-                outputWords[0] = first;
-                outputWords[1] = second;
-                outputWords = outputWords + 2;
-            } while (remainingPairs > 0);
-            mdlEffectSetMatrixPose(effect->handle, (const RwMatrix*)effectMatrix);
+            {
+                RwMatrix matrix = MT_Scene_BuildResMatrix(&res->position, &res->rotation);
+                mdlEffectSetMatrixPose(effect->handle, &matrix);
+            }
             return;
         case 10:
             model = ((ResrcModelFld *)res)->mdl;
@@ -1178,49 +1158,17 @@ void MT_Scene_SetResAngles(u16 resId, RwV3d* scale)
 }
 
 // FUN_003B79A0
-
-
-void MT_Scene_BuildResMatrix(u32 *matrixOut, RwV3d *position, RwV3d *rotation)
+RwMatrix MT_Scene_BuildResMatrix(RwV3d *position, RwV3d *rotation)
 {
-    u32 lo;
-    u32 hi;
-    u32 *source;
-    int pairs;
-    u32 matrix[16];
+    RwMatrix matrix;
 
-    matrix[10] = 0x3f800000;
-    matrix[5] = 0x3f800000;
-    matrix[0] = 0x3f800000;
-    matrix[4] = 0;
-    matrix[2] = 0;
-    matrix[1] = 0;
-    matrix[9] = 0;
-    matrix[8] = 0;
-    matrix[6] = 0;
-    matrix[14] = 0;
-    matrix[13] = 0;
-    matrix[12] = 0;
-    matrix[3] = matrix[3] | 0x20003;
+    RwMatrixSetIdentity(&matrix);
+    RwMatrixRotate(&matrix, &gMtSceneYAxis, rotation->y, rwCOMBINEPRECONCAT);
+    RwMatrixRotate(&matrix, &gMtSceneXAxis, rotation->x, rwCOMBINEPRECONCAT);
+    RwMatrixRotate(&matrix, &gMtSceneZAxis, rotation->z, rwCOMBINEPRECONCAT);
+    RwMatrixTranslate(&matrix, position, rwCOMBINEPOSTCONCAT);
 
-    RwMatrixRotate((RwMatrix*)matrix, &gMtSceneYAxis, rotation->y, rwCOMBINEPRECONCAT);
-    RwMatrixRotate((RwMatrix*)matrix, &gMtSceneXAxis, rotation->x, rwCOMBINEPRECONCAT);
-    RwMatrixRotate((RwMatrix*)matrix, &gMtSceneZAxis, rotation->z, rwCOMBINEPRECONCAT);
-    RwMatrixTranslate((RwMatrix*)matrix, position, rwCOMBINEPOSTCONCAT);
-
-    source = matrix;
-    pairs = 8;
-    do
-    {
-        lo = *source;
-        hi = source[1];
-        source = source + 2;
-        pairs = pairs + -1;
-        *matrixOut = lo;
-        matrixOut[1] = hi;
-        matrixOut = matrixOut + 2;
-    } while (0 < pairs);
-
-    return;
+    return matrix;
 }
 /* Measured W389: opt_dead_assignments off, with/without nd 942/940, object 1868/1868 (window 1872). W420 integer-first FUN_004c31b0 arguments plus angle declaration order angle2, angle1, angle3: nd 940/object 1868/1872 (rate 0.503212) -> nd 913/object 1868/1872 (rate 0.488758; retained). */
 /* Euler angles (pitch, yaw, roll in degrees) and translation of a placement matrix. Each angle is found by building the

@@ -76,6 +76,9 @@ s32 func_0031b680(u16 type, u16 id, u32 *visible, s32 *state);
 extern SceneLightSlot gSceneLightSlots[];
 
 
+/* measured: FUN_00389b50 95 -> 0 edits when b210 inlines this allocator at both sites. */
+#pragma push
+#pragma auto_inline on
 // FUN_00386AE0
 void* FUN_00386ae0(s32 size, s32 pool)
 {
@@ -88,6 +91,7 @@ void* FUN_00386ae0(s32 size, s32 pool)
     FUN_00386c40(pool, size);
     return ptr;
 }
+#pragma pop
 
 
 // FUN_00386B70
@@ -215,7 +219,7 @@ void FUN_00386e50(void)
     for (res = manager->resLists[8]; res != NULL; res = res->next) {
       position = res->position;
       rotation = res->rotation;
-      MT_Scene_BuildResMatrix((u32 *)&matrix, &position, &rotation);
+      matrix = MT_Scene_BuildResMatrix(&position, &rotation);
       FUN_00359380(15.0f,&matrix,1);
     }
   }
@@ -884,21 +888,18 @@ void FUN_003897f0(EvtEventWork* work)
 }
 
 
-/* measured: FUN_00389B50 nd 56 -> 25 with opt_lifetimes on + opt_common_subs off (retail computes `index * 0x54` twice and shares registers between dead variables). */
+/* measured: FUN_00389b50 needs both passes: 33 edits without opt_lifetimes (allocator register reuse),
+ * 1 without opt_loop_invariants (base-first addu in the second indexed write). */
 #pragma push
 #pragma opt_lifetimes on
-#pragma opt_common_subs off
-// FUN_00389B50 NONMATCHING
-// Residual: 25 edit instructions, all register numbering: retail keeps count/block in $s0, the allocation pointer in $s1, node/child in $s2, records in $s3 and size/index in $s4; declaration order (800 steps), statement order, one cursor for both loops and a size/index merge do not move the assignment. The loop steps `child = child->next, index++` in retail order (0x00389D48: 27 -> 25).
+#pragma opt_loop_invariants on
+// FUN_00389B50
 void FUN_00389b50(EvtNode* node)
 {
     s32 index;
-    EvtBezierPath* block;
-    s32 size;
     EvtChildNode* records;
     s32 count;
     EvtChildNode* child;
-    void* (**allocate)(u32, u32, u32);
 
     count = 0;
     switch (node->kind) {
@@ -915,13 +916,7 @@ void FUN_00389b50(EvtNode* node)
         if (gEvtChildTemplateTable[0].entries != NULL) {
             FUN_00389f40();
         }
-        size = count * sizeof(EvtChildNode);
-        allocate = &rwGlobals.memFuncs.RwCalloc;
-        records = (*allocate)(1, size, 0x40000);
-        if (records == NULL) {
-            K_Assert("mt_evtMisc.c", 0x3b);
-        }
-        FUN_00386c40(1, size);
+        records = FUN_00386ae0(count * sizeof(*records), 1);
         gEvtChildTemplateTable[0].entries = records;
         gEvtChildTemplateTable[0].count = count;
         gEvtChildTemplateTable[0].kind = node->kind;
@@ -929,13 +924,8 @@ void FUN_00389b50(EvtNode* node)
         for (child = node->childHead; child != NULL; child = child->next, index++) {
             records[index] = *child;
             if (child->ownedBlock40 != NULL) {
-                block = (*allocate)(1, sizeof(EvtBezierPath), 0x40000);
-                if (block == NULL) {
-                    K_Assert("mt_evtMisc.c", 0x3b);
-                }
-                FUN_00386c40(10, sizeof(EvtBezierPath));
-                records[index].ownedBlock40 = block;
-                *block = *child->ownedBlock40;
+                records[index].ownedBlock40 = FUN_00386ae0(sizeof(EvtBezierPath), 10);
+                *records[index].ownedBlock40 = *child->ownedBlock40;
             }
         }
     }

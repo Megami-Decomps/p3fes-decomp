@@ -2441,7 +2441,7 @@ void FUN_00364e40(u32 frame, EvtEventWork* work, EvtNode* node)
                             rotation.x = child->payload.h00364e40.position.x;
                         rotation.y = child->payload.h00364e40.position.y;
                         rotation.z = 0.0f;
-                        MT_Scene_BuildResMatrix((u32*)&matrix, &origin, &rotation);
+                        matrix = MT_Scene_BuildResMatrix(&origin, &rotation);
                         mdlLookAtSetBlendRotFactor(mdl, blend);
                             mdlLookAtSetTargetPosXYZCS(mdl, &matrix.at);
                         }
