@@ -6,7 +6,6 @@
 #include "Main/Battle/Result/br_item.h"
 #include "libc.h"
 #include "Event/Fcl/fclMiscTypes.h"
-typedef int (*code)(...);
 
 #define OP_MATCH_ASSERT(condition, line) \
     do {                                 \

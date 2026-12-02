@@ -61,7 +61,6 @@ typedef struct YPositionWork {
     u8 pad_0f0[4];
     s16 counter1;
 } YPositionWork;
-typedef int (*code)(...);
 char cGpffffb9ec;
 u8 uGpffffb9ec;
 extern f32 sinf(f32 value);
@@ -156,10 +155,12 @@ s32 FUN_00530da0(f32 value);
 #include "sce/eeregs.h"
 #include "Kosaka/k_assert.h"
 #include "rw/rwplcore.h"
+#include "h_snd.h"
+#include "Main/Social/sfl_result.h"
 
-/* Retail views of FldEvent_HasLineOfSight, func_001afa20 and func_001b0020 (config/retail_view_allowlist.txt): this unit passes the position by value (a
- * by-value RwV3d is passed by address on this ABI); the functions are defined over a `const RwV3d*` (k_event.h, k_fldFrame.h). Block-scope declarations
- * below, because one unit cannot carry both under one name. */
+/* FldEvent_HasLineOfSight, func_001afa20 and func_001b0020 take a `const RwV3d*` (k_event.h, k_fldFrame.h); every call here passes the address of
+ * the position (a by-value view of the position, which this unit once carried, compiles to the same bytes: no block-scope
+ * declarations are needed). */
 
 
 static float sCombineSpinAngle; // 007cda68. Spin of the panel sprites of the fusion effect (kind 0x40), in degrees
@@ -5426,7 +5427,6 @@ RwV3d FUN_0042fd80(KwlnTask *task)
 
 
 
-typedef int (*code)(...);
 
 #ifndef SQRT
 #define SQRT(x) sqrtf(x)
@@ -6808,7 +6808,6 @@ void FUN_004344f0(YVec3f* output, KwlnTask* task, YVec3f* from, YVec3f* to, f32 
 // FUN_00434770
 u32 FUN_00434770(KwlnTask* task, f32 reach, f32 threshold, const YVec3f* target)
 {
-    extern u32 func_001afa20(KwlnTask* task, RwV3d position, f32 duration);
     YVec3f position;
     YVec3f delta;
     YVec3f result;
@@ -6830,7 +6829,7 @@ u32 FUN_00434770(KwlnTask* task, f32 reach, f32 threshold, const YVec3f* target)
     if (!(length < threshold)) {
         FUN_004344f0(&result, task, &work->goal, &position, reach);
         duration = func_001e13c0();
-        func_001afa20(work->body->unk_170, result, duration);
+        func_001afa20(work->body->unk_170, &result, duration);
         work->goal = result;
     } else {
         delta.x = position.x - mdlGetMatrix(work->mainModel->mdl)->pos.x;
@@ -6849,7 +6848,6 @@ u32 FUN_00434770(KwlnTask* task, f32 reach, f32 threshold, const YVec3f* target)
 // FUN_00434920
 u32 FUN_00434920(KwlnTask *task, const YVec3f *target, f32 limit, f32 reach)
 {
-    extern u32 func_001afa20(KwlnTask* task, RwV3d position, f32 duration);
     YVec3f position;
     YVec3f delta;
     YVec3f result;
@@ -6924,7 +6922,7 @@ u32 FUN_00434920(KwlnTask *task, const YVec3f *target, f32 limit, f32 reach)
                 break;
             }
             duration = func_001e13c0();
-            func_001afa20(work->body->unk_170, result, duration);
+            func_001afa20(work->body->unk_170, &result, duration);
             work->goal = result;
         } else if (length < limit) {
             reached = 1;
@@ -7382,8 +7380,6 @@ s32 FUN_004359f0(KwlnTask *task, s32 startX, s32 startY, YVec3f *position, s8 go
 // FUN_00435C00
 void FUN_00435c00(KwlnTask *task)
 {
-    extern u32 FldEvent_HasLineOfSight(const RwMatrix* viewerMat, RwV3d targetPos, f32 fov, f32 maxDist);
-    extern u32 func_001afa20(KwlnTask* task, RwV3d position, f32 duration);
     YNpcThinkWork *work;
     YUnitRadius *radius;
     s32 unit;
@@ -7453,7 +7449,7 @@ void FUN_00435c00(KwlnTask *task)
                 work->unk_1223 = 0xD;
             }
         } else {
-            if (FldEvent_HasLineOfSight(mdlGetMatrix(gFldUnitsPc[work->unitIndex].mdl), mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, radius->unk_10, radius->unk_14) == 1) {
+            if (FldEvent_HasLineOfSight(mdlGetMatrix(gFldUnitsPc[work->unitIndex].mdl), &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, radius->unk_10, radius->unk_14) == 1) {
                 switch (DAT_007ce6c0) {
                 case 0:
                     if (work->unk_1223 != 7) {
@@ -7838,7 +7834,7 @@ void FUN_00435c00(KwlnTask *task)
         break;
     }
     case 4:
-        if (func_001afa20(work->body->unk_170, work->target, 25.6f) == 0) {
+        if (func_001afa20(work->body->unk_170, &work->target, 25.6f) == 0) {
             if (K_FldFrame_CtlGetXGrid(gFldUnitsPc[0].resrc->collisCtlTask) == K_FldFrame_CtlGetXGrid(work->body->resrc->collisCtlTask)) {
                 if (K_FldFrame_CtlGetZGrid(gFldUnitsPc[0].resrc->collisCtlTask) == K_FldFrame_CtlGetZGrid(work->body->resrc->collisCtlTask)) {
                     work->unk_1223 = 0;
@@ -7863,7 +7859,7 @@ void FUN_00435c00(KwlnTask *task)
                 work->unk_1223 = 1;
             } else {
                 func_001b0240(work->body->unk_170, 0);
-                if (func_001afa20(work->body->unk_170, mdlGetMatrix(work->heroModel->mdl)->pos, 25.6f) != 0) {
+                if (func_001afa20(work->body->unk_170, &mdlGetMatrix(work->heroModel->mdl)->pos, 25.6f) != 0) {
                     work->unk_1223 = 6;
                 }
                 break;
@@ -7895,7 +7891,7 @@ void FUN_00435c00(KwlnTask *task)
                 work->unk_1228 = res->vec100;
             }
         }
-        if (func_001afa20(work->body->unk_170, work->unk_1228, 25.6f) != 0) {
+        if (func_001afa20(work->body->unk_170, &work->unk_1228, 25.6f) != 0) {
             work->unk_1223 = 0xE;
             break;
         }
@@ -7947,12 +7943,12 @@ void FUN_00435c00(KwlnTask *task)
             break;
         }
         if (func_001b0220(work->body->unk_170) == 0) {
-            if (func_001afa20(work->body->unk_170, mdlGetMatrix(work->heroModel->mdl)->pos, 25.6f) != 0) {
+            if (func_001afa20(work->body->unk_170, &mdlGetMatrix(work->heroModel->mdl)->pos, 25.6f) != 0) {
                 work->unk_1223 = 0xF;
                 break;
             }
         } else if (improved != 0) {
-            func_001afa20(work->body->unk_170, best, 25.6f);
+            func_001afa20(work->body->unk_170, &best, 25.6f);
             break;
         }
         break;
@@ -8033,7 +8029,6 @@ void FUN_00437e80(YVec3f *output, char slot)
 // FUN_00438010
 void FUN_00438010(KwlnTask *task)
 {
-    extern u32 func_001afa20(KwlnTask* task, RwV3d position, f32 duration);
     YUnitWork *work;
     YUnitRadius *radius;
     s32 unit;
@@ -8145,7 +8140,7 @@ void FUN_00438010(KwlnTask *task)
                 func_001b0240(work->body->unk_170, 0);
                 func_001b00c0(work->body->unk_170);
                 FUN_00437e80(&spot, work->unitIndex);
-                if (func_001afa20(work->body->unk_170, spot, 25.6f) != 0) {
+                if (func_001afa20(work->body->unk_170, &spot, 25.6f) != 0) {
                     work->unk_1220 = 5;
                     goto waitDone; /* shared exit: case 5 tail, measured nd 16 when duplicated inline */
                 }
@@ -8179,7 +8174,7 @@ void FUN_00438010(KwlnTask *task)
         work->unk_1220 = 3;
         return;
     case 3:
-        if (func_001afa20(work->body->unk_170, work->target, 25.6f) != 0 &&
+        if (func_001afa20(work->body->unk_170, &work->target, 25.6f) != 0 &&
             ((s16)(RpRandom() % 100) >= 10 || func_001aff70(work->body->unk_170, 0x3C) != 0)) {
             work->position = work->target;
             work->unk_1220 = 1;
@@ -8228,7 +8223,7 @@ waitDone:
         aim.x = aim.x + there.x;
         aim.y = aim.y + there.y;
         aim.z = aim.z + there.z;
-        func_001afa20(work->body->unk_170, aim, 25.6f);
+        func_001afa20(work->body->unk_170, &aim, 25.6f);
         work->unk_1220 = 7;
     case 7:
         if (func_001b0220(work->body->unk_170) == 0) {
@@ -8345,7 +8340,6 @@ waitDone:
 // FUN_00439400
 void FUN_00439400(char slot)
 {
-    extern u32 FldEvent_HasLineOfSight(const RwMatrix* viewerMat, RwV3d targetPos, f32 fov, f32 maxDist);
     YUnitWork *work;
     YUnitRadius *radius;
     FldObject *entry;
@@ -8361,7 +8355,7 @@ void FUN_00439400(char slot)
             active = gFldUnitsPc[slot].resrc != 0;
         }
         if (active) {
-            if (FldEvent_HasLineOfSight(mdlGetMatrix(work->body->mdl), entry->spawn.vec100, radius->unk_10,
+            if (FldEvent_HasLineOfSight(mdlGetMatrix(work->body->mdl), &entry->spawn.vec100, radius->unk_10,
                              radius->unk_14) == 1) {
                 work->unk_1222 = 1;
                 work->unk_1220 = 6;
@@ -8374,7 +8368,6 @@ void FUN_00439400(char slot)
 // FUN_00439520
 void FUN_00439520(KwlnTask *task)
 {
-    extern u32 func_001afa20(KwlnTask* task, RwV3d position, f32 duration);
     YUnitWork *work;
     YUnitRadius *radius;
     FldUnit *near;
@@ -8423,7 +8416,7 @@ void FUN_00439520(KwlnTask *task)
             point.y = point.y + targetPos.y;
             point.z = point.z + targetPos.z;
             resultA = point;
-            func_001afa20(work->body->unk_170, resultA, 25.6f);
+            func_001afa20(work->body->unk_170, &resultA, 25.6f);
             work->unk_1218 = 1;
             return;
         }
@@ -8473,7 +8466,7 @@ void FUN_00439520(KwlnTask *task)
             point.y = point.y + targetPos.y;
             point.z = point.z + targetPos.z;
             resultB = point;
-            func_001afa20(work->body->unk_170, resultB, 25.6f);
+            func_001afa20(work->body->unk_170, &resultB, 25.6f);
             work->unk_1218 = 1;
             return;
         }
@@ -8606,7 +8599,6 @@ void FUN_00439520(KwlnTask *task)
 // FUN_00439F60
 u32 FUN_00439f60(void *unused, char slot)
 {
-    extern u32 FldEvent_HasLineOfSight(const RwMatrix* viewerMat, RwV3d targetPos, f32 fov, f32 maxDist);
     YUnitWork *work;
     YUnitRadius *radius;
     FldUnit* other;
@@ -8617,7 +8609,7 @@ u32 FUN_00439f60(void *unused, char slot)
     if (work->unk_1216 == 0) {
         if (other != NULL) {
             if (FldEvent_HasLineOfSight(mdlGetMatrix(work->body->mdl),
-                             mdlGetMatrix(other->mdl)->pos, radius->unk_10,
+                             &mdlGetMatrix(other->mdl)->pos, radius->unk_10,
                              radius->unk_14) == 1) {
                 return 1;
             }
@@ -8625,7 +8617,7 @@ u32 FUN_00439f60(void *unused, char slot)
     } else {
         if (other != NULL) {
             if (FldEvent_HasLineOfSight(mdlGetMatrix(work->body->mdl),
-                             mdlGetMatrix(other->mdl)->pos, radius->unk_10,
+                             &mdlGetMatrix(other->mdl)->pos, radius->unk_10,
                              radius->unk_14) == 1) {
                 if (func_001d8d80(other) != 0) {
                     return 1;
@@ -8639,7 +8631,6 @@ u32 FUN_00439f60(void *unused, char slot)
 // FUN_0043A0B0
 u32 FUN_0043a0b0(void *unused, char slot)
 {
-    extern u32 FldEvent_HasLineOfSight(const RwMatrix* viewerMat, RwV3d targetPos, f32 fov, f32 maxDist);
     YUnitWork *work;
     YUnitRadius *radius;
     FldUnit* other;
@@ -8649,7 +8640,7 @@ u32 FUN_0043a0b0(void *unused, char slot)
     other = func_001c6720(gFldUnitsPc, radius->unk_14);
     if (work->unk_1216 == 0 && other != NULL) {
         if (FldEvent_HasLineOfSight(mdlGetMatrix(gFldUnitsPc[slot].mdl),
-                         mdlGetMatrix(other->mdl)->pos, radius->unk_10,
+                         &mdlGetMatrix(other->mdl)->pos, radius->unk_10,
                          radius->unk_14) == 1) {
             return 1;
         }
@@ -9189,7 +9180,6 @@ short FUN_0043bda0(char slotA, char slotB)
 // FUN_0043BF50
 void FUN_0043bf50(KwlnTask *task)
 {
-    extern u32 func_001afa20(KwlnTask* task, RwV3d position, f32 duration);
     YUnitWork *work = task->workData;
 
     switch (work->unk_1255) {
@@ -9212,7 +9202,7 @@ void FUN_0043bf50(KwlnTask *task)
             aim.x = aim.x + hero.x;
             aim.y = aim.y + hero.y;
             aim.z = aim.z + hero.z;
-            func_001afa20(work->body->unk_170, aim, 25.6f);
+            func_001afa20(work->body->unk_170, &aim, 25.6f);
         }
         work->unk_1255 = 1;
     case 1:

@@ -171,10 +171,8 @@ void func_0021d950(void* destination, const void* color);
 void func_0021e170(void* destination, const void* center,
                    const void* direction, const void* size);
 void func_0021eb80(void* destination, const f32* layout);
-void func_0023c3a0();
 void func_0023c850();
 
-void func_0023c8c0();
 
 
 
@@ -1475,7 +1473,6 @@ void func_0023d650(void)
 
 /* This owner begins at 0x0023D7A0; 0x0023F480 switches to bi_main.c/DAT_007CE31C. */
 
-typedef int (*code)(...);
 
 // FUN_0023D7A0
 void func_0023d7a0(void* work)

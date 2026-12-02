@@ -4,7 +4,6 @@
 #include "include_asm.h"
 #include "fr_font_internal.h"
 
-typedef int (*code)(...);
 
 
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))

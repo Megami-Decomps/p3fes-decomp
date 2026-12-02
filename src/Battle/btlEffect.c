@@ -35,6 +35,8 @@
 #include "temporary.h"
 #include "Script/scrScriptProcess.h"
 #include "Battle/btlPacket.h"
+#include "itfMesManager.h"
+#include "Kernel/Kwln/kwln.h"
 /* Old-style on purpose: the skill-slot count is the constant 8 (datCalc.c defines it with no parameter) and retail's call sites here still pass the
  * unit's DatUnit*, which a prototype rejects. */
 extern u32 datCalc00308ba0();
@@ -54,7 +56,6 @@ extern u32 datCalc00308ba0();
 /* Retail formation reference recovery, retained NONMATCHING until codegen cleanup. */
 typedef u8 bool;
 typedef void undefined;
-typedef int (*code)(...);
 typedef struct BtlFormationWork {
   u32 state;
   u32 list;
@@ -87,7 +88,6 @@ typedef struct FormationUpdateResult {
 } FormationUpdateResult;
 extern BtlPacket* func_0027e310(u64 uid, u64 mask);
 extern s32 FUN_002d1a70(void);
-extern u32 func_00300580();
 extern void FUN_00317a20(Model* param_1);
 /* Old-style on purpose (measured): retail calls these two without narrowing or, for func_0045a430, without an argument; the prototypes in
  * y_timeLimit.h (char / u8 parameters) add the andi (FUN_0045af70: func_002bfc70 nd 19) and reject the no-argument call. */
@@ -122,7 +122,6 @@ extern u16 func_002bff60(BtlAction* action, BtlTargetSelection* selection, u16 s
 extern u32 btlCond_MYHP(BtlAction* action, u32 percent);
 extern u32 btlCond_MYUSESKIL(BtlAction* action, u32 skillId);
 extern u32 btlCond_MYUSEATTR(BtlAction* action, u32 targetId);
-RwCamera* kwlnGetMainCamera();
 static u16 sBtlEffectQuadIndices[6] = {0, 1, 2, 0, 2, 3};
 extern const char* D_00696D90[]; /* the formation menu labels */
 // The caller passes two 32-bit resource identifiers.
@@ -3059,7 +3058,7 @@ BtlAction *func_002c0e30(u16 charId, u32 sideMask, u32 statusMask)
             unit = action->unit;
             if ((sides & (1 << unit->genus)) != 0) {
                 if ((activeOnly == 0 || datCalcIsDead(unit->datUnit, 0) == 0) &&
-                    func_00300580(unit->datUnit, status) == 0 &&
+                    datCalcChkBadStatus(unit->datUnit, status) == 0 &&
                     unit->charId == id)
                     return action;
             }
@@ -3083,7 +3082,7 @@ u16 func_002c0f40(BtlAction* action, u32 selector, u32 excluded, u8 sideFlags, u
     while (index < candidates.count) {
         unit = candidates.entries[index];
         if (((unit->unk_1a & 1) != 0) && ((unit->unk_1a & 8) != 0) &&
-            (func_00300580(unit->unit->datUnit, excluded) == 0) &&
+            (datCalcChkBadStatus(unit->unit->datUnit, excluded) == 0) &&
             ((*predicate)(unit, selector) != rejected)) {
             if (out != 0) {
                 out[result] = unit;
@@ -3307,7 +3306,7 @@ bool btlCond_ENCNT(BtlAction* action, u32 conditionValue)
 
 u32 btlCond_MYBAD(BtlAction* action, u32 selector)
 {
-  return func_00300580(action->unit->datUnit, selector);
+  return datCalcChkBadStatus(action->unit->datUnit, selector);
 }
 
 // FUN_002C1740
@@ -3375,7 +3374,7 @@ u8 btlCond_ENBAD_ALL(BtlAction* action, u32 status)
             continue;
         if (datCalcIsDead(unit->datUnit, 0) != 0)
             continue;
-        if (func_00300580(unit->datUnit, status) == 0)
+        if (datCalcChkBadStatus(unit->datUnit, status) == 0)
             break;
     }
     if (entry == NULL)

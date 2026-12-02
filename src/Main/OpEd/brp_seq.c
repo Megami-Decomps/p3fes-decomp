@@ -68,7 +68,6 @@ s32 func_00274e90(void);
 #include "Event/Fcl/fclCombineTypes.h"
 #include "Main/Battle/Result/br_res.h"
 #include "h_pad.h"
-typedef int (*code)(...);
 #define OP_MATCH_ASSERT(condition, line) \
     do {                                 \
         if (!(condition)) {              \

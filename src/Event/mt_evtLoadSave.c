@@ -22,10 +22,10 @@
 #include "Event/mt_evtCustomEvent.h"
 #include "Event/mt_evtCutin.h"
 #include "Main/Battle/Data/datCalc.h"
+#include "Scene/mt_sceneFunc.h"
 
 
 
-typedef int (*code)(...);
 typedef u32 undefined3;
 typedef u32 int3;
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
@@ -1560,7 +1560,7 @@ void FUN_00390ef0(EvtEventWork* work, EvtNode* node)
   if (modelData != NULL) {
     model = mdlCreateFromRmdMemory(MODEL_TYPE_NPC, modelId, modelData, modelSize, 1);
     resId = evtCustomEventResId(node->param04);
-    resId = func_003b6270(resId, 3, model);
+    resId = MT_Scene_CreateResModelNpc(resId, 3, model);
     FUN_003b9550(resId, 1);
     position.x = (f32)(node->param04 * 0x1e);
     position.y = 0.0f;
@@ -2570,7 +2570,6 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
 #pragma opt_loop_invariants reset
 
 
-typedef int (*code)(...);
 typedef u32 undefined3;
 typedef u32 int3;
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))

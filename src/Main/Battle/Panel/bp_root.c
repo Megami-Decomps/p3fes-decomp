@@ -33,7 +33,6 @@
 
 void FUN_00215770();
 void FUN_0021bb60();
-void func_0021b940();
 void bsaMainBeginAnalyze();
 void FUN_00248500();
 void bpRes0021bb00();
@@ -42,9 +41,6 @@ void FUN_0024cf00(s32 mode);
 u32 baiMainIsActive(void);
 u32 func_00242b80();
 void FUN_00251f40(s32 mode);
-void bpd00252e90();
-void bpd00252ee0();
-void bpDialog0025c110();
 void bppMain0020edf0(void);
 u32 baiMainIsActive(void);
 void func_00209540(void);

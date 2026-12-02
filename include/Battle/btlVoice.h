@@ -151,6 +151,12 @@ u32 func_002e4310(void);
 
 u32 func_002e43a0(void);
 
+void func_002ec4b0(BtlUnit* unit);
+
+void func_002ec990(BtlUnit* unit);
+
+void func_002f5d80(BtlUnit* unit);
+
 #endif
 u32 func_002e4910(BtlAction* action, s32 skillId, u32 value);
 u32 func_002e47a0(BtlAction* action, s32 skillId, u32 options);

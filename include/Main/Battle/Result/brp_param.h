@@ -126,4 +126,8 @@ void func_00279840(void);
 /* The skill the cursor of the persona birth screen is on, -1 for none (brp_seq writes it, brp_param reads it) */
 extern s32 gBrpCursorSkillId; // 007cc4dc
 
+u32 brpParamReadWord1(const u32* work);
+
+u32 brpParamReadWord4(const u32* work);
+
 #endif

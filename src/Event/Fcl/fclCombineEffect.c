@@ -1,6 +1,5 @@
 #include "temporary.h"
 #include "Main/Social/sfl_res.h"
-typedef int (*code)(...);
 float fGpffff82cc;
 float fGpffff8328;
 /* FUSION_EXACT_PROTOS */

@@ -223,7 +223,7 @@ EvtSceneSource* FUN_00394270(void)
         K_Assert("mt_evtPolygonMovie.c",0x421);
         return 0;
     }
-    FUN_00521408(movie,0,0x130);
+    memset(movie,0,0x130);
     return movie;
 }
 
@@ -756,9 +756,9 @@ void FUN_00395430(EvtEventWork* work, s32 mode, s32 high, s32 mid, s32 low)
     }
     low = (high << 0x10 | mid << 8) | low;
     if (mode == 0) {
-        FUN_003cf160(low, 0x200);
+        fclCombine003cf160(low, 0x200);
     } else {
-        FUN_003cf160(low, 0x300);
+        fclCombine003cf160(low, 0x300);
     }
     work->flags |= 0x1000;
 }
@@ -771,14 +771,14 @@ void FUN_003954e0(int channel)
     flags = 0;
     flags |= 0x400;
     if (channel == 0) {
-        object = FUN_003cf3a0(0);
+        object = fclCombine003cf3a0(0);
     }
     else {
-        object = FUN_003cf3a0(1);
+        object = fclCombine003cf3a0(1);
         flags |= 0x100;
     }
     if (object != 0) {
-        FUN_003cf240(object,flags);
+        fclCombine003cf240(object,flags);
     }
     return;
 }
@@ -1190,7 +1190,7 @@ EvtEffectTable* FUN_003964c0(void)
     if (work == 0) {
         K_Assert("mt_evtEffect.c",0x70);
     }
-    FUN_00521408(work,0,400);
+    memset(work,0,400);
     work->state = 0;
     return work;
 }
@@ -1448,7 +1448,7 @@ void mtMiscCreateKomaManagerTask(KwlnTask* parent)
 {
     MtMiscKomaTable* work;
     work = FUN_00386ae0(0x24,0xb);
-    FUN_00521408(work,0,0x24);
+    memset(work,0,0x24);
     kwlnTaskCreate(parent,"koma_Manager",0x10,mtMiscUpdateKomaManagerTask,mtMiscDestroyKomaManagerTask,work);
     return;
 }

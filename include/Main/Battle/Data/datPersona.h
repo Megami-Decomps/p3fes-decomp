@@ -89,4 +89,6 @@ void func_001754a0(u32 mode);
 
 u32 FUN_00176600(DatPersonaWork* persona);
 
+s32 FUN_001770D0(u16 personaId, u16 skillId);
+
 #endif

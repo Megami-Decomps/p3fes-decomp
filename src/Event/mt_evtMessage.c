@@ -1,6 +1,5 @@
 #include "Kosaka/k_assert.h"
 #include "Main/datSocialLink.h"
-void FUN_003a4220();
 #include "temporary.h"
 #include "temporary.h"
 #include "Event/mt_evtMessage.h"
@@ -18,6 +17,8 @@ void FUN_003a4220();
 #include "Kernel/Kwln/kwlnTask.h"
 #include "Main/Battle/Data/datCalc.h"
 #include "Scene/mt_sceneFunc.h"
+#include "Event/mt_evtMisc.h"
+#include "itfMesRecords.h"
 
 // Message work helpers defined in this unit.
 void FUN_0039f2a0(void);
@@ -63,8 +64,8 @@ s32 func_0039ec70(EvtMessageWindow* window, BmdHeader* bmd)
         K_Assert("mt_evtMessage.c", 0x1f);
     }
     window->type = 0;
-    handle = FUN_003a2d80(bmd);
-    FUN_003a4990(handle, 4, 0);
+    handle = itfMesMngInitialize(bmd);
+    itfMesMngChangeWindowType(handle, 4, 0);
     window->handle = handle;
     if (handle < 0) {
         K_Assert("mt_evtMessage.c", 0x27);
@@ -83,8 +84,8 @@ s32 FUN_0039ed20(EvtMessageWindow* window, BmdHeader* bmd)
         K_Assert("mt_evtMessage.c", 0x1f);
     }
     window->type = 1;
-    handle = FUN_003a2d80(bmd);
-    FUN_003a4990(handle, 4, 0);
+    handle = itfMesMngInitialize(bmd);
+    itfMesMngChangeWindowType(handle, 4, 0);
     window->handle = handle;
     if (handle < 0) {
         K_Assert("mt_evtMessage.c", 0x27);
@@ -103,8 +104,8 @@ s32 func_0039edd0(EvtMessageWindow* window, BmdHeader* bmd)
         K_Assert("mt_evtMessage.c", 0x1f);
     }
     window->type = 2;
-    handle = FUN_003a2d80(bmd);
-    FUN_003a4990(handle, 4, 0);
+    handle = itfMesMngInitialize(bmd);
+    itfMesMngChangeWindowType(handle, 4, 0);
     window->handle = handle;
     if (handle < 0) {
         K_Assert("mt_evtMessage.c", 0x27);
@@ -334,7 +335,7 @@ void FUN_0039f410(EvtMessageWindow* window)
         case 4:
             status = FUN_003a2750(stream);
             if (status < 0) {
-                selection = FUN_003a3f20(stream);
+                selection = itfMesMng003a3f20(stream);
                 stream = window->pendingArgs[2];
                 if (stream >= 0 && stream < 10) {
                     FUN_0038d6b0(stream, selection);
@@ -386,7 +387,7 @@ u32 FUN_0039f750(EvtMessageWindow* window, u32 arg)
 void FUN_0039f7c0(EvtMessageWindow* window, u32 hiddenMask)
 {
     if (evtMessageWindowOpenTest(window)) {
-        FUN_003a3ba0(window->handle, hiddenMask);
+        itfMesMng003a3ba0(window->handle, hiddenMask);
     }
 }
 // FUN_0039F800

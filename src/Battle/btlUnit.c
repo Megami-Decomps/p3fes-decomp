@@ -30,6 +30,7 @@
 #include "Battle/btlMain.h"
 #include "Battle/btlOrder.h"
 #include "Graphics/Effect/effMisc.h"
+#include "libc.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 
 typedef struct BtlUnitPacket002843e0
@@ -66,7 +67,6 @@ typedef struct BtlUnitSortEntry
 
 
 /* Recovered battle-misc support prelude */
-typedef int (*code)(...);
 void btlAction00299e30(BtlAction* action);
 
 static u32 sNextId = 1; // 007cc51c

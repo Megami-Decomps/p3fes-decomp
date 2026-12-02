@@ -20,7 +20,7 @@
 #include "Kosaka/k_data.h"
 #include "libm.h"
 #include "Main/admini.h"
-typedef int (*code)(...);
+#include "rw/std/math.h"
 typedef u32 undefined3;
 typedef u32 int3;
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))

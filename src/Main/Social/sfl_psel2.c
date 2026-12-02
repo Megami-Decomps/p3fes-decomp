@@ -14,7 +14,6 @@
 
 
 
-void sflPselDrawFrame();
 extern void func_0021d8e0(void* destination, const f32* rect);
 extern void func_0021d950(void* destination, const u8* color);
 

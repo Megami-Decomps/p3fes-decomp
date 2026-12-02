@@ -620,4 +620,18 @@ u32 FUN_0017c070(u16 id);
 
 void func_0017d7c0(u32 value);
 
+void FUN_00172200(s32 socialLink, s32 enabled);
+
+void func_0017d820(u32 value);
+
+void FUN_0017c590(s16 value);
+
+s32 FUN_0017c700(void);
+
+void FUN_0017c960(const DatPersonaWork* record);
+
+s32 FUN_0017ca10(DatPersonaWork* persona);
+
+u32 datGetPairCounterSeq(void);
+
 #endif // G_DATA_H

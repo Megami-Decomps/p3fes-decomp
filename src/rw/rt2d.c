@@ -5,7 +5,7 @@
 
 /* auto-extern (generated) */
 extern u32 uGpffffbbc0;
-u32 func_004b92d0(u64 param_1);
+u32 func_004b92d0(u32 param_1);
 u64 FUN_004b1700(float param_1,u64 param_2,u64 param_3);
 u64 FUN_004b3f50(u64 param_1,u64 param_2,int *param_3,int param_4,u64 param_5);
 u64 FUN_004b4810(u64 param_1);
@@ -21,7 +21,7 @@ u32 FUN_004b2ba0(int param_1);
 int FUN_004b3440(int param_1);
 u32 FUN_004b91b0(void);
 long FUN_004b90a0(u64 param_1);
-long func_004b6a40(u64 param_1);
+long func_004b6a40(u32 param_1);
 u64 FUN_004b9140(u64 param_1,u64 param_2);
 u64 FUN_004b2810(float param_1,u64 param_2,u64 param_3);
 long FUN_004b43c0(void);
@@ -2483,7 +2483,7 @@ long FUN_004b3ac0(long param_1,u64 param_2)
   return param_1;
 }
 // FUN_004B3CC0 NONMATCHING
-u64 func_004b3cc0(u64 param_1)
+u64 func_004b3cc0(u32 param_1)
 
 {
   u32 uVar1;
@@ -2860,7 +2860,7 @@ u64 FUN_004b4450(u64 param_1,int param_2)
   return param_1;
 }
 // FUN_004B45B0 NONMATCHING
-long func_004b45b0(long param_1,u64 param_2)
+long func_004b45b0(long param_1,u32 param_2)
 
 {
   long lVar1;
@@ -3146,7 +3146,7 @@ long FUN_004b4ba0(long param_1,code *param_2,u64 param_3)
   return param_1;
 }
 // FUN_004B4C70 NONMATCHING
-u64 func_004b4c70(u64 param_1)
+u64 func_004b4c70(u32 param_1)
 
 {
   long lVar1;
@@ -4207,7 +4207,7 @@ RwBool func_004b6980(RtAnimAnimation* animation)
 }
 #pragma schedule off
 // FUN_004B69B0 NONMATCHING
-u64 func_004b69b0(u64 param_1)
+u64 func_004b69b0(u32 param_1)
 
 {
   long lVar1;
@@ -4231,7 +4231,7 @@ u64 func_004b69b0(u64 param_1)
   return uVar3;
 }
 // FUN_004B6A40 NONMATCHING
-long func_004b6a40(u64 param_1)
+long func_004b6a40(u32 param_1)
 
 {
   long lVar1;
@@ -4734,7 +4734,7 @@ void FUN_004b75d0(int param_1,u32 param_2,u64 param_3,int param_4)
   return;
 }
 // FUN_004B7630 NONMATCHING
-u64 FUN_004b7630(u64 param_1)
+u64 FUN_004b7630(u32 param_1)
 
 {
   u32 uVar1;
@@ -4817,7 +4817,7 @@ u32 FUN_004b7770(int *param_1)
   return 1;
 }
 // FUN_004B77F0 NONMATCHING
-u32 func_004b77f0(int *param_1,u64 param_2)
+u32 func_004b77f0(int *param_1,u32 param_2)
 
 {
   code *pcVar1;
@@ -4889,7 +4889,7 @@ LAB_004b7948:
   } while( true );
 }
 // FUN_004B79D0 NONMATCHING
-int * func_004b79d0(long param_1,u64 param_2)
+int * func_004b79d0(long param_1,u32 param_2)
 
 {
   int *piVar1;
@@ -5813,7 +5813,7 @@ long FUN_004b91c0(u64 param_1,int param_2,u64 param_3,u64 param_4,long param_5)
   return lVar2;
 }
 // FUN_004B92D0 NONMATCHING
-u32 func_004b92d0(u64 param_1)
+u32 func_004b92d0(u32 param_1)
 
 {
   int iVar1;
@@ -5968,7 +5968,7 @@ u32 FUN_004b96e0(int param_1)
 }
 #pragma optimization_level 2
 // FUN_004B96F0 NONMATCHING
-u64 func_004b96f0(u64 param_1,u64 param_2,int param_3)
+u64 func_004b96f0(u64 param_1,u32 param_2,int param_3)
 
 {
   int iVar1;
@@ -6834,7 +6834,7 @@ long func_004ba2a0(u64 param_1)
   return lVar7;
 }
 // FUN_004BAD50 NONMATCHING
-u64 func_004bad50(u64 param_1,u64 param_2)
+u64 func_004bad50(u32 param_1,u32 param_2)
 
 {
   long lVar1;
@@ -8168,7 +8168,7 @@ u32 FUN_004bd4e0(u64 param_1)
   return uVar5;
 }
 // FUN_004BDA10 NONMATCHING
-u32 FUN_004bda10(u64 param_1)
+u32 FUN_004bda10(u32 param_1)
 
 {
   u32 uVar1;

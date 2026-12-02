@@ -5554,7 +5554,7 @@ void btlActionUpdateStateEndure(BtlAction* action)
     {
         FUN_002d5dc0(work);
         work[0] = (datCalcGetMaxHp(unit->datUnit) & 0xffff) -
-                  (FUN_002ffd70(unit->datUnit) & 0xffff);
+                  (datCalcGetHp(unit->datUnit) & 0xffff);
         root = FUN_002d7e20(action, action, work, 1, 1);
         root->unk_00 = 4;
         root->parentUID = animUID;
@@ -5707,11 +5707,11 @@ void btlActionUpdateStateEscapeMes(BtlAction* action)
         {
             return;
         }
-        if (FUN_001ff2b0() == 0)
+        if (bpRoot001ff2b0() == 0)
         {
             return;
         }
-        FUN_001ff2f0();
+        bpRoot001ff2f0();
         packet = func_002e41d0();
         packet->actionUID = action->uid;
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -5723,7 +5723,7 @@ void btlActionUpdateStateEscapeMes(BtlAction* action)
         action->unk_488 = 1;
         return;
     }
-    if (FUN_001ff2d0() == 0)
+    if (bpRoot001ff2d0() == 0)
     {
         btlActionSetState(action, BTLACTION_STATE_ESCAPE);
     }

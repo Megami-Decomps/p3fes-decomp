@@ -122,6 +122,8 @@ typedef struct FormationLoadWork {
 #include "Main/Battle/Data/datUnit.h"
 #include "Battle/btlTargetTwinTypes.h"
 #include "h_pad.h"
+#include "Battle/btlBossElizabeth.h"
+#include "Event/Fcl/fclMiscTypes.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 enum
 {

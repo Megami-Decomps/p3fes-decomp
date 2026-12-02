@@ -64,7 +64,6 @@ extern FldUnit* func_001cf940(u32 encounter, FldUnitData* spawn);
 extern u32 func_001cfdd0(u32 index);
 extern u32 FUN_0017e480(u32 a, u32 b, u32 c, u32 d);
 extern void FUN_003b7090(u16 resourceId);
-extern void func_00434f60();
 extern RwV3d func_00452010(void);
 extern void func_004cb420(RwFrame* parent, RwFrame* child);
 extern f32 sinf(f32 value);

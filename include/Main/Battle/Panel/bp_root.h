@@ -120,6 +120,14 @@ u32 bpRoot001feb30(void);
 
 u32 bpRoot001fecc0(void);
 
+void bpRoot001ff2f0(void);
+
+void bpRoot001fee20(void);
+
+void bpRoot001fee60(void);
+
+void bpRoot001feea0(s16 pcId);
+
 #endif
 void bpRoot001ff310();
 void bpRoot001ff330();

@@ -57,4 +57,8 @@ void FUN_0034fdb0(u8 *effect, u16 row);
 void FUN_003257e0(void *effect);
 
 
+void FUN_0034cf30(int instance);
+
+void FldBootChain_Start(void *block, u32 slot);
+
 #endif

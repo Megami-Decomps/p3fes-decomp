@@ -6,6 +6,7 @@
 #include "Main/g_data.h"
 #include "Main/Battle/Cmd/bp_tuta.h"
 #include "nmCmdList.h"
+#include "Event/Fcl/fclPublic.h"
 
 
 
@@ -13,14 +14,12 @@
 
 
 /* Recovered battle-misc support prelude */
-typedef int (*code)(...);
 void bpTutaClose(void);
 void func_003c7990(s32 mode);
 u32 nmMesWindowCloseCurrent(s32 close);
 
 
 /* Recovered battle-misc support prelude */
-typedef int (*code)(...);
 
 
 

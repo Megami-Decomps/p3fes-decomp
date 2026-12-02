@@ -9705,6 +9705,7 @@ void FUN_00404470(s16 slot, u32 enabled)
 void FUN_004044c0(s32 slot)
 {
     // Residual: 7 edits (the wide slot parameter gives retail's narrowing for the first call); retail also forms slot * 0x40 right after that narrowing and keeps the offset in a saved register, ours keeps the raw slot and scales at the use.
+    // Behaviour: retail indexes the table with (s16)slot, ours with slot; identical for every real slot (0..99, the table holds 100 rows). `(s16)slot` at the index is 9 edits.
     // Floors round: an s16 slot parameter (retail's own prologue narrowing, prototype changed in fclFacility.c) is 9 edits, with a `row = &gFclShopSlots[slot]` local 9; every opt_* knob singly or in pairs is 7 or worse.
     FclShopPersonaRef *persona;
     FclShopRequirement *req;

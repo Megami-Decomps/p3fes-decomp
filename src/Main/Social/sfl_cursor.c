@@ -11,7 +11,6 @@
 #include "Main/Social/sfl_cursor.h"
 #include "Main/Social/sfl_card.h"
 
-typedef int (*code)(...);
 typedef struct {
     f32 sp80;
     f32 sp84;
@@ -33,7 +32,6 @@ typedef struct {
 
 
 /* Recovered battle-misc support prelude */
-typedef int (*code)(...);
 void FUN_0025aad0(void);
 
 

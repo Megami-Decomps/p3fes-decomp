@@ -214,7 +214,6 @@ extern void func_00116ef0(KwlnTask* task);
 extern s32 func_00116f10(KwlnTask* task);
 extern u32 func_00116f30(KwlnTask* task);
 extern void func_00116f50(KwlnTask* task);
-extern KwlnTask* h_permixefcCreateBtlEscEfectDrawTask();
 extern s32 FUN_0018f0a0(KwlnTask* task);
 extern u32 func_0018f0c0(KwlnTask* task);
 extern void func_0018f0e0(KwlnTask* task);

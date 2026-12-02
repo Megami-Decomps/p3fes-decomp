@@ -25,7 +25,7 @@ u32 * FUN_004c0070(u64 param_1);
 void FUN_004c3b70(int param_1);
 u32 func_004ca030(u64 param_1);
 u64 FUN_004c9db0(u32 param_1,u64 param_2);
-u32 * func_004bfd50(u64 param_1);
+u32 * func_004bfd50(u32 param_1);
 long func_004ca090(void);
 u64 func_004c53f0(u64 param_1,u64 param_2,u32 param_3);
 void func_004ca520(u64 param_1,u64 param_2,u64 param_3,u64 param_4);
@@ -773,7 +773,7 @@ LAB_004bf6a4:
   return param_1;
 }
 // FUN_004BF6E0 NONMATCHING
-long func_004bf6e0(u64 param_1,int param_2,u64 param_3,u64 param_4)
+long func_004bf6e0(u32 param_1,int param_2,u32 param_3,u32 param_4)
 
 {
   int iVar1;
@@ -1021,7 +1021,7 @@ RwBool FUN_004bfc80(RtFileSystem* fileSystem)
   return uVar2;
 }
 // FUN_004BFD50 NONMATCHING
-u32 * func_004bfd50(u64 param_1)
+u32 * func_004bfd50(u32 param_1)
 
 {
   u32 *puVar1;
@@ -1213,7 +1213,7 @@ void FUN_004c0230(RtFileSystem* fileSystem)
 }
 #pragma optimization_level 2
 // FUN_004C0240 NONMATCHING
-u64 func_004c0240(u64 param_1,u64 param_2)
+u64 func_004c0240(u32 param_1,u32 param_2)
 
 {
   bool bVar1;
@@ -1801,7 +1801,7 @@ u64 K_TexStripLoadRecords(u64 param_1,u32 param_2,u32 param_3,u32 param_4,u32 pa
 }
 u32 func_004c1600(u64 param_1,int param_2,long param_3,long param_4);
 // FUN_004C1750 NONMATCHING
-u64 FUN_004c1750(u64 param_1,int param_2,u32 param_3)
+u64 FUN_004c1750(u32 param_1,int param_2,u32 param_3)
 
 {
   long lVar1;
@@ -1860,7 +1860,7 @@ u64 FUN_004c1850(u64 param_1)
   return param_1;
 }
 // FUN_004C18B0 NONMATCHING
-u64 FUN_004c18b0(u64 param_1)
+u64 FUN_004c18b0(u32 param_1,u32 param_2,u32 param_3)
 
 {
   long lVar1;
@@ -1877,7 +1877,7 @@ u64 FUN_004c18b0(u64 param_1)
   return param_1;
 }
 // FUN_004C1910 NONMATCHING
-u64 func_004c1910(u64 param_1)
+u64 func_004c1910(u32 param_1,u32 param_2,u32 param_3)
 
 {
   long lVar1;
@@ -4617,7 +4617,7 @@ u64 FUN_004c8650(u64 param_1)
 }
 #pragma schedule off
 // FUN_004C8680 NONMATCHING
-long FUN_004c8680(u64 param_1)
+long FUN_004c8680(u32 param_1)
 
 {
   short sVar1;

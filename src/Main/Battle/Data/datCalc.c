@@ -12,8 +12,6 @@ extern f32 sqrtf(f32);
 extern void* func_00170e90(s16 itemId);
 /* W419 scenario prototype probe: datGetScenarioMode(void) changed FUN_00306e80
  * nd2428/object4584 to nd2780/object4584; retained old-style declaration. */
-extern u32 datCalcGetHeldWeaponType();
-extern u32 datCalcGetHeldWeaponType();
 extern void datScriptSetCalculationResult(s32 value);
 s32 FUN_00300750(u16 pcId, u16 effect);
 u8 FUN_00300b60(DatUnit* unit, u32 statId);

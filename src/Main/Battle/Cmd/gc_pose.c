@@ -17,7 +17,6 @@ static void gcPose0024fe40(GcPoseController* pose);
 static void gcPose0024ff10(GcPoseController* pose);
 static void gcPose00250280(GcPoseController* pose, const RwV3d* offset);
 
-typedef int (*code)(...);
 
 void bpTut00251010(GcPoseController* pose, s32 delta);
 
@@ -28,7 +27,6 @@ void bpTut00251010(GcPoseController* pose, s32 delta);
 
 
 /* Recovered battle-misc support prelude */
-typedef int (*code)(...);
 void gcPoseProjectToScreen(float* output, const RwV3d* input);
 
 

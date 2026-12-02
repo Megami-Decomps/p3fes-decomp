@@ -18,4 +18,8 @@ u32 sflGround0023d1f0(void);
 void func_0023d7a0(void* work);
 void func_00239170(void* memory);
 
+void func_0023c3a0(void* destination);
+
+void func_0023c8c0(void* vertices);
+
 #endif

@@ -22,11 +22,11 @@
 #include "Main/Battle/Panel/bp_root.h"
 #include "Battle/btlBossElizabeth.h"
 #include "Main/Battle/Data/datPersona.h"
+#include "itfMesManager.h"
 
 
 /* Recovered battle-misc support prelude */
 /* The Elizabeth call at 0x002fd258 passes only the two unit pointers. */
-typedef int (*code)(...);
 u32 FUN_002fdfe0(int cameraAddress);
 /* The view this file has of FUN_00301750 (datCalc.c, where it returns s8): retail tests its raw result at 002fbfcc
  * (jal; bnez v0) and narrows it itself where it wants the sign (dsll32/dsra32 24 at 002fbf94 and in func_002fd160).
@@ -2338,10 +2338,10 @@ void FUN_002fd520(BtlUnit* unit)
     switch (encounterId)
     {
     case 0x1a5:
-        func_002ec4b0();
+        func_002ec4b0(unit);
         break;
     case 0x1a6:
-        func_002ec990();
+        func_002ec990(unit);
         break;
     case 0x1a8:
         func_002efb40(unit);
@@ -2377,7 +2377,7 @@ void FUN_002fd520(BtlUnit* unit)
         }
         break;
     case 0x1b4:
-        func_002f5d80();
+        func_002f5d80(unit);
         break;
     default:
         break;
@@ -2444,11 +2444,11 @@ void FUN_002fd820(void)
     case 0x1ad:
         if (3 < work->bossSlots[1].count) {
             bpRoot001fece0();
-            FUN_001fee20();
+            bpRoot001fee20();
         }
         bpRoot001fed60();
         bpRoot001feda0();
-        FUN_001fee60();
+        bpRoot001fee60();
         bpRoot001fede0();
         break;
     default:

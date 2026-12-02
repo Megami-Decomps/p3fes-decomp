@@ -6,12 +6,13 @@
 #include "Main/Battle/Cmd/bp_tuta.h"
 #include "Yajima/y_misc_callees.h"
 #include "h_maestro.h"
+#include "Event/Fcl/fclRetailCalls.h"
+#include "Event/Fcl/fclPublic.h"
 
 
 
 
 /* Recovered battle-misc support prelude */
-typedef int (*code)(...);
 void FUN_00251a20(void);
 
 u32 func_001114b0(KwlnTask* task);
@@ -21,7 +22,6 @@ void func_003c7990(s32 param_1);
 
 
 /* Recovered battle-misc support prelude */
-typedef int (*code)(...);
 
 /* Recovered battle-misc harvest: 0x00251060-0x00251A20 */
 // FUN_00251060
@@ -68,7 +68,7 @@ void func_002510d0(void)
     if ((~work->flags & 1) == 0) {
         switch (work->phase) {
         case 0:
-            if ((FUN_0021c860() == 0) &&
+            if ((bpRes0021c860() == 0) &&
                 (func_001114b0(work->task) != 0)) {
                 nmMesWindowOpenCurrent(func_0021c8b0(0));
                 func_00111530(work->task);

@@ -17,7 +17,6 @@
 #include "h_snd.h"
 
 // Message work helpers defined in this unit.
-typedef int (*code)(...);
 
 extern void FUN_003b7090(u16 param_1);
 

@@ -14,6 +14,7 @@
 #include "Main/Battle/Data/datEquipment.h"
 #include "Main/Social/pb_main.h"
 #include "Battle/battle.h"
+#include "libc.h"
 
 
 

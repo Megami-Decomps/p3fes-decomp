@@ -3037,15 +3037,15 @@ void func_001165c0(KwlnTask* task)
     work = (MaestroSceneWork*)task->workData;
     if (work->archive[0].fileMemory != NULL)
     {
-        FUN_00102870(work->archive[0].fileMemory);
+        H_Cdvd_CacheRemove(work->archive[0].fileMemory);
     }
     if (work->archive[1].fileMemory != NULL)
     {
-        FUN_00102870(work->archive[1].fileMemory);
+        H_Cdvd_CacheRemove(work->archive[1].fileMemory);
     }
     if (work->archive[2].fileMemory != NULL)
     {
-        FUN_00102870(work->archive[2].fileMemory);
+        H_Cdvd_CacheRemove(work->archive[2].fileMemory);
     }
     if (work->file != NULL)
     {

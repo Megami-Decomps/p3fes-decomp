@@ -373,4 +373,14 @@ ItfMesRecordTail* itfMesRecordTail(BmdHeader* bmd);
 u8* itfMesRecordTextAt(ItfMesTextRecord* record, s32 index);
 void itfMesApplySlotTable(ItfMesAllocationSlots* slots);
 s32 itfMesCountClearBits(s32 count, u32 mask);
+u32 FUN_003a30c0(s32 handleIndex, s32 recordIndex, u16 textIndex);
+
+void FUN_003a37c0(s32 handle, u32 choiceIndex);
+
+u32 itfMesMng003a3da0(s32 mesHandleIdx);
+
+u32 FUN_003a4360(u32 index, int type);
+
+void thunk_FUN_003a6334(FrFontLineLayout* line, s32 dx, s32 dy);
+
 #endif

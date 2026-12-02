@@ -10,4 +10,7 @@ KwlnTask* func_001ef500(const struct BtlResult* params);
 
 void func_001ef340(void* owner);
 
+typedef struct RuntimeWork RuntimeWork;
+RuntimeWork* func_001eeb90(RuntimeWork* input);
+
 #endif

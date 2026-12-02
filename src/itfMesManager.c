@@ -17,6 +17,8 @@
 #include "Kernel/h_malloc.h"
 #include "h_cutin.h"
 #include "libm.h"
+#include "dds3Process.h"
+#include "Event/Fcl/fclPublic.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 typedef struct ItfMesFrame
 {
@@ -47,7 +49,6 @@ extern ItfMesName DAT_00959870[];
 extern ItfMesName DAT_00958bf0[];
 extern s8 DAT_00959eb0[];
 
-extern void thunk_FUN_003a6334();
 #define ITFMES_HANDLE_STRIDE            0x34
 #define ITFMES_HANDLE_ACTIVE_MES_OFFSET 0x2c
 
@@ -2153,7 +2154,7 @@ void FUN_003a6e30(ItfMes* object)
   phase = object->flags & 0x300;
   switch (phase) {
   case 0x100:
-    if (((object->flags & 0x2000000) != 0 || ((done = FUN_003cf630()) == 0)) &&
+    if (((object->flags & 0x2000000) != 0 || ((done = fclCombine003cf630()) == 0)) &&
         ((done = FUN_003a9630(frameTask)) != 0)) {
       textIdx = object->row.index;
       record = (ItfMesTextRecord*)object->row.record;
@@ -2194,7 +2195,7 @@ void FUN_003a6e30(ItfMes* object)
   phase = object->flags & 0x3000;
   switch (phase) {
   case 0x1000:
-    if ((object->flags & 0x2000000) != 0 || ((done = FUN_003cf630()) == 0)) {
+    if ((object->flags & 0x2000000) != 0 || ((done = fclCombine003cf630()) == 0)) {
       alpha = primary->inner[3] + 0x20;
       primary->inner[3] = alpha;
       if (alpha < 200) {

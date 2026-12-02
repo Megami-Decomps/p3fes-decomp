@@ -43,4 +43,7 @@ s32 mtMiscGetSlotRes(int tableAddress, int slotIndex);
 void mtMiscClearSlotRes(int tableAddress, int slotIndex);
 void FUN_00394c30(EvtSceneSource* source, EvtMessageWindow* window);
 
+typedef struct MtMiscMovieList MtMiscMovieList;
+void FUN_00396530(MtMiscMovieList* list);
+
 #endif

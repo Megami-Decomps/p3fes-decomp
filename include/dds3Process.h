@@ -16,4 +16,6 @@ void FUN_0035ae60(void);
 void FUN_0035ae70(void);
 void FUN_0035ae80(void);
 
+u32 FUN_0035aea0(void);
+
 #endif

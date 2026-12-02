@@ -37,4 +37,6 @@ void func_0022ae80(void);
 void bcmPanel0022b580(void);
 void FUN_0022B630(void);
 
+void bcmPanel00222fa0(void);
+
 #endif

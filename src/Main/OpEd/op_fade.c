@@ -29,7 +29,6 @@ extern void brLvpnlEnableDrawing(void);
 #include "Main/OpEd/op_fade_mid.h"
 #include "Main/Battle/Result/br_res.h"
 #include "libc.h"
-typedef int (*code)(...);
 #define OP_MATCH_ASSERT(condition, line) \
     do {                                 \
         if (!(condition)) {              \

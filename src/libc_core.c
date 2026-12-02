@@ -1203,7 +1203,7 @@ u32 FUN_005244c0(u32 param_1,char *param_2,int param_3)
   return param_1;
 }
 // FUN_00524670 NONMATCHING
-int FUN_00524670(u64 param_1,u8 (*param_2) [16],u32 param_3)
+int FUN_00524670(u32 param_1,u8 (*param_2) [16],u32 param_3)
 
 {
   Vec128 auVar1;
@@ -1298,7 +1298,7 @@ int FUN_00524670(u64 param_1,u8 (*param_2) [16],u32 param_3)
   return (u32)(u8)(*pauVar8)[0] - (u32)(u8)(*param_2)[0];
 }
 // FUN_00524828 NONMATCHING
-u64 FUN_00524828(u64 param_1,u8 (*param_2) [16],u32 param_3)
+u64 FUN_00524828(u32 param_1,u8 (*param_2) [16],u32 param_3)
 
 {
   char cVar1;
@@ -5299,7 +5299,7 @@ LAB_0052bb6c:
   return fVar10 * fVar15 * fVar15;
 }
 // FUN_0052C000 NONMATCHING
-int func_0052c000(float param_1,u64 param_2)
+int func_0052c000(float param_1,u32 param_2)
 
 {
   int iVar1;

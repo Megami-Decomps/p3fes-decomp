@@ -35,7 +35,6 @@ extern u32 datCalc00308ba0();
 
 /* Retail formation reference recovery, retained NONMATCHING until codegen cleanup. */
 typedef u8 bool;
-typedef int (*code)(...);
 typedef struct BtlFormationState {
   u8 padding[0x630];
   u16 flags;

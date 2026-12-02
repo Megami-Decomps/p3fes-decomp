@@ -15,7 +15,6 @@
 
 
 /* Recovered battle-misc support prelude */
-typedef int (*code)(...);
 u32 FUN_002fdfe0(int cameraAddress);
 /* Single-precision. Left implicitly declared these promoted their float
    argument to double, emitting fptodp calls retail does not make. */

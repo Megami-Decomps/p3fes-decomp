@@ -28,7 +28,8 @@
 #include "Event/mt_evtMessage.h"
 #include "Event/mt_evtMovie.h"
 #include "Event/mt_evtMenu.h"
-typedef int (*code)(...);
+#include "Event/mt_misc.h"
+#include "Main/Game/game_support.h"
 typedef u32 undefined3;
 typedef u32 int3;
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
@@ -50,10 +51,7 @@ extern s32 FUN_003bc8f0(MtSceneCurve* curve);
 extern u32 FUN_003b5d10();
 // Helpers of the custom-event task updates. Declared unprototyped where the value is
 // only compared with 0/1, so the call keeps the shape retail has.
-int func_0017d920();
-int func_0017da40();
 u32 FUN_003bda60(u32 fieldNo, u32 areaNo, u32 resourceNo, u32 unitNo);
-int FUN_00172660();
 s16 FUN_0016dd40(void);
 u32 func_0016dce0(s16);
 int FUN_0016dbc0();
@@ -1978,8 +1976,8 @@ void* evtCustomEventUpdateHidukeMessageTask(KwlnTask* task)
   event = state->event;
   switch (state->phase) {
   case 0:
-    fieldNo = func_0017d920();
-    areaNo = func_0017da40();
+    fieldNo = clndGetCurrentMonth();
+    areaNo = clndGetCurrentDay();
     resourceNo = FUN_00386e10(event);
     unitNo = FUN_00386e30(event);
     dialogId = FUN_003bda60(fieldNo,areaNo,resourceNo,unitNo);

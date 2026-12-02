@@ -359,7 +359,7 @@ long FUN_0047b1a0(void);
 long FUN_0047bb40(int param_1,int param_2,u32 param_3);
 long FUN_0048a9a0(long param_1,u64 param_2);
 long FUN_0048af80(u32 param_1);
-long FUN_0048dab0(int param_1,long param_2,u64 param_3);
+long FUN_0048dab0(int param_1,long param_2,u32 param_3);
 long func_00490050(u64 param_1);
 long FUN_00490dc0(u64 param_1,int *param_2,int *param_3);
 long func_00491880(void);
@@ -460,7 +460,7 @@ u32 FUN_0048a3e0(int param_1);
 u32 func_0048a480(int param_1);
 u32 FUN_0048abf0(void);
 u32 FUN_0048ac00(void);
-u32 FUN_0048da30(u64 param_1);
+u32 FUN_0048da30(u32 param_1);
 u32 func_0048ef30(int param_1);
 f32 FUN_0048ef60(int param_1, int param_2);
 u32 func_0048ef80(int param_1,int param_2);
@@ -537,7 +537,7 @@ u64 func_00465cf0(u64 param_1,u64 param_2,int param_3);
 u64 func_00465eb0(u64 param_1,u64 param_2,u32 param_3);
 u64 FUN_00466260(u32 param_1,u32 *param_2,u32 *param_3,u32 param_4,u64 param_5);
 u64 func_00466480(u32 param_1,int param_2,u32 param_3,u64 param_4);
-u64 func_00466640(u64 param_1);
+u64 func_00466640(u32 param_1);
 u64 func_00466ef0(u32 *param_1);
 u64 FUN_00467590(u64 param_1);
 u64 FUN_00467600(u64 param_1);
@@ -574,7 +574,7 @@ u64 FUN_0046a230(u64 param_1,u64 param_2,u64 param_3);
 u64 FUN_0046a470(u64 param_1,int param_2);
 u64 FUN_0046a600(u64 param_1);
 u64 FUN_0046a660(u64 param_1);
-u64 func_0046a830(u64 param_1);
+u64 func_0046a830(u32 param_1);
 u64 FUN_0046a970(u64 param_1,int param_2);
 u64 FUN_0046aa80(u64 param_1,u32 *param_2);
 u64 FUN_0046ac30(u64 param_1);
@@ -651,10 +651,10 @@ u64 FUN_0048b910(u64 param_1,float *param_2);
 u64 FUN_0048cf00(u64 param_1);
 u64 FUN_0048cfa0(u64 param_1);
 u64 FUN_0048d0e0(u64 param_1);
-u64 FUN_0048d270(int param_1,int param_2,u64 param_3);
+u64 FUN_0048d270(int param_1,int param_2,u32 param_3);
 u64 FUN_0048d370(u32 *param_1,int param_2,float *param_3);
-u64 FUN_0048d480(float param_1,int param_2,long param_3,u64 param_4,long param_5);
-u64 func_0048d960(u64 param_1);
+u64 FUN_0048d480(float param_1,int param_2,long param_3,u32 param_4,long param_5);
+u64 func_0048d960(u32 param_1);
 u64 FUN_0048e020(int *param_1,u64 param_2);
 u64 FUN_0048e2d0(int *param_1,u64 param_2);
 u64 FUN_0048e750(long param_1,u64 param_2);
@@ -1510,7 +1510,7 @@ long FUN_0047b1a0(void);
 long FUN_0047bb40(int param_1,int param_2,u32 param_3);
 long FUN_0048a9a0(long param_1,u64 param_2);
 long FUN_0048af80(u32 param_1);
-long FUN_0048dab0(int param_1,long param_2,u64 param_3);
+long FUN_0048dab0(int param_1,long param_2,u32 param_3);
 long func_00490050(u64 param_1);
 long FUN_00490dc0(u64 param_1,int *param_2,int *param_3);
 long func_00491880(void);
@@ -1611,7 +1611,7 @@ u32 FUN_0048a3e0(int param_1);
 u32 func_0048a480(int param_1);
 u32 FUN_0048abf0(void);
 u32 FUN_0048ac00(void);
-u32 FUN_0048da30(u64 param_1);
+u32 FUN_0048da30(u32 param_1);
 u32 func_0048ef30(int param_1);
 f32 FUN_0048ef60(int param_1, int param_2);
 u32 func_0048ef80(int param_1,int param_2);
@@ -1688,7 +1688,7 @@ u64 func_00465cf0(u64 param_1,u64 param_2,int param_3);
 u64 func_00465eb0(u64 param_1,u64 param_2,u32 param_3);
 u64 FUN_00466260(u32 param_1,u32 *param_2,u32 *param_3,u32 param_4,u64 param_5);
 u64 func_00466480(u32 param_1,int param_2,u32 param_3,u64 param_4);
-u64 func_00466640(u64 param_1);
+u64 func_00466640(u32 param_1);
 u64 func_00466ef0(u32 *param_1);
 u64 FUN_00467590(u64 param_1);
 u64 FUN_00467600(u64 param_1);
@@ -1725,7 +1725,7 @@ u64 FUN_0046a230(u64 param_1,u64 param_2,u64 param_3);
 u64 FUN_0046a470(u64 param_1,int param_2);
 u64 FUN_0046a600(u64 param_1);
 u64 FUN_0046a660(u64 param_1);
-u64 func_0046a830(u64 param_1);
+u64 func_0046a830(u32 param_1);
 u64 FUN_0046a970(u64 param_1,int param_2);
 u64 FUN_0046aa80(u64 param_1,u32 *param_2);
 u64 FUN_0046ac30(u64 param_1);
@@ -1786,10 +1786,10 @@ u64 FUN_0048b910(u64 param_1,float *param_2);
 u64 FUN_0048cf00(u64 param_1);
 u64 FUN_0048cfa0(u64 param_1);
 u64 FUN_0048d0e0(u64 param_1);
-u64 FUN_0048d270(int param_1,int param_2,u64 param_3);
+u64 FUN_0048d270(int param_1,int param_2,u32 param_3);
 u64 FUN_0048d370(u32 *param_1,int param_2,float *param_3);
-u64 FUN_0048d480(float param_1,int param_2,long param_3,u64 param_4,long param_5);
-u64 func_0048d960(u64 param_1);
+u64 FUN_0048d480(float param_1,int param_2,long param_3,u32 param_4,long param_5);
+u64 func_0048d960(u32 param_1);
 u64 FUN_0048e020(int *param_1,u64 param_2);
 u64 FUN_0048e2d0(int *param_1,u64 param_2);
 u64 FUN_0048e750(long param_1,u64 param_2);
@@ -2956,7 +2956,7 @@ u64 func_00466480(u32 param_1,int param_2,u32 param_3,u64 param_4)
 
 // FUN_00466640 NONMATCHING
 
-u64 func_00466640(u64 param_1)
+u64 func_00466640(u32 param_1)
 
 {
   int iVar1;
@@ -5687,7 +5687,7 @@ u32 func_0046a750(u64 param_1)
 
 // FUN_0046A830 NONMATCHING
 
-u64 func_0046a830(u64 param_1)
+u64 func_0046a830(u32 param_1)
 
 {
   u64 uVar1;
@@ -28159,7 +28159,7 @@ void FUN_00488550(int *param_1,int param_2,int param_3,int param_4,u32 param_5)
 
 // FUN_0048D270 NONMATCHING
 
-u64 FUN_0048d270(int param_1,int param_2,u64 param_3)
+u64 FUN_0048d270(int param_1,int param_2,u32 param_3)
 
 {
   int iVar1;
@@ -28256,7 +28256,7 @@ u64 FUN_0048d370(u32 *param_1,int param_2,float *param_3)
 
 // FUN_0048D480 NONMATCHING
 
-u64 FUN_0048d480(float param_1,int param_2,long param_3,u64 param_4,long param_5)
+u64 FUN_0048d480(float param_1,int param_2,long param_3,u32 param_4,long param_5)
 
 {
   int iVar1;
@@ -28373,7 +28373,7 @@ u64 FUN_0048d480(float param_1,int param_2,long param_3,u64 param_4,long param_5
 
 // FUN_0048D960 NONMATCHING
 
-u64 func_0048d960(u64 param_1)
+u64 func_0048d960(u32 param_1)
 
 {
   long lVar1;
@@ -28404,7 +28404,7 @@ u64 func_0048d960(u64 param_1)
 
 // FUN_0048DA30 NONMATCHING
 
-u32 FUN_0048da30(u64 param_1)
+u32 FUN_0048da30(u32 param_1)
 
 {
   int iVar1;
@@ -28424,7 +28424,7 @@ u32 FUN_0048da30(u64 param_1)
 
 // FUN_0048DAB0 NONMATCHING
 
-long FUN_0048dab0(int param_1,long param_2,u64 param_3)
+long FUN_0048dab0(int param_1,long param_2,u32 param_3)
 
 {
   long lVar1;

@@ -1,4 +1,3 @@
-typedef void (*MdlVoidFn)(...);
 typedef void (*MdlVoidFnU32)(unsigned int);
 #include "Graphics/Model/mdlFile.h"
 #include "Graphics/Model/mdlEffect.h"
@@ -142,11 +141,12 @@ extern void *RpClumpForAllAtomics(void *clump, void *callback, void *data);
 extern u32 gMdlCueCacheUseCounter;
 extern MdlScalarSample gMdlScalarSample0; /* 0x007ce530: time, value */
 extern MdlScalarSample gMdlScalarSample1; /* 0x007ce538: time, value */
-typedef void (*MdlVoidFn)(...);
 #include "rw/rpworld.h"
 #include "rw/rphanim.h"
 #include "h_cdvd.h"
 #include "Kosaka/Field/k_fldrc.h"
+#include "Kosaka/k_assert.h"
+#include "rw/rwResourceStream.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 extern void Vpad_MarkDirty();
 extern void func_001ee220();

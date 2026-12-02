@@ -10,4 +10,6 @@ void FUN_00422c30(KwlnTask* task, YajimaVec2 position, YSpriteRect rect);
 void FUN_00422c90(KwlnTask* task, u8 red, u8 green, u8 blue, u8 alpha);
 void FUN_00422cd0(KwlnTask* task, u8 shown);
 
+s32 FUN_00421ef0(KwlnTask* task);
+
 #endif

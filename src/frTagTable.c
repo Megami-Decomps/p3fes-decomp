@@ -37,7 +37,6 @@ typedef struct FrTagState
 
 
 
-typedef int (*code)(...);
 
 
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
@@ -958,7 +957,6 @@ void FUN_003af7a0(s32 width, s32 poolCount)
 #pragma pop
 
 
-typedef int (*code)(...);
 
 
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))

@@ -6,7 +6,6 @@
 #include "Main/Battle/Panel/bs_root.h"
 #include "rw/rwcore.h"
 
-typedef int (*code)(...);
 
 
 
@@ -14,7 +13,6 @@ typedef int (*code)(...);
 
 
 /* Recovered battle-misc support prelude */
-typedef int (*code)(...);
 extern f32 FUN_0052e6d8(f32 angle);
 extern f32 FUN_0052e878(f32 angle);
 

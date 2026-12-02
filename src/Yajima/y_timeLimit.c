@@ -45,7 +45,6 @@ typedef struct YNameEntryLauncher {
 
 
 
-typedef int (*code)(...);
 typedef u8 bool;
 
 #ifndef SQRT

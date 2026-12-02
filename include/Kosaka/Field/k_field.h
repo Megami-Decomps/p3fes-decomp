@@ -177,4 +177,6 @@ u16 K_Field_GetMinorId(KwlnTask* fldRootTask);
 u16 func_001bab40(KwlnTask* task);
 u16 func_001bab50(KwlnTask* task);
 
+u32 func_001b9130(void);
+
 #endif

@@ -10,9 +10,9 @@
 #include "Main/g_data.h"
 #include "Kosaka/k_assert.h"
 #include "fr_font_internal.h"
+#include "itfMesCallees.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 void nmMesWindowReleaseHandle(int index);
-typedef int (*code)(...);
 typedef u32 undefined3;
 typedef u32 int3;
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))

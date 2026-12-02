@@ -200,7 +200,6 @@ EffGeometryBlock* FUN_003233a0(u32 partCount, u32 triangleCount, u16 rowWidth, c
 EffGeometryBlock *FUN_003234f0(u16 capacity, s32 flags);
 EffGeometryBlock *GeometryCloneBlock(EffGeometryBlock *source);
 void GeometryBlockDestroy(EffGeometryBlock *block);
-void FldBootChain_Start();
 void GeometryBlockSetFrameMatrix(EffGeometryBlock *block, RwV3d *translation, void *basis, f32 scale);
 void FUN_003238d0(EffGeometryBlock *block, void *translation, const f32 *basis, void *scale);
 void GeometryMatrixBuild(RwMatrix *matrix, void *translation, const f32 *basis, f32 scale);

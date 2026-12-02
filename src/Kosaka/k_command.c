@@ -35,11 +35,8 @@
 #include "Scene/mt_sceneFunc.h"
 #include "Event/Fcl/fclMiscTypes.h"
 #include "Event/mt_misc.h"
+#include "h_pad.h"
 
-void func_001d0270();
-void func_001bfcc0();
-void H_Pad_StopRumble();
-u32 func_001b9130();
 void FUN_003c8f70();
 void fclMiscSetDoneFlag();
 extern void* func_00177a40(u16 type, s32 slot);

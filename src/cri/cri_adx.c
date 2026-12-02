@@ -12656,7 +12656,7 @@ long FUN_0053b7e8(u64 param_1)
 // FUN_0053B868 NONMATCHING
 
 
-u64 func_0053b868(u64 param_1,u64 param_2,u64 param_3,u64 param_4)
+u64 func_0053b868(u32 param_1,u32 param_2,u32 param_3,u32 param_4)
 
 
 
@@ -63739,7 +63739,7 @@ long FUN_00566a58(u64 param_1,u64 param_2,u64 param_3)
 // FUN_00566B08 NONMATCHING
 
 
-void func_00566b08(u64 param_1,u64 param_2)
+void func_00566b08(u32 param_1,u32 param_2)
 
 
 
@@ -64830,7 +64830,7 @@ asm char *FUN_00567810(void)
 // FUN_00567820 NONMATCHING
 
 
-void func_00567820(u64 param_1)
+void func_00567820(u32 param_1)
 
 
 
@@ -92694,7 +92694,7 @@ long FUN_0057e428(u64 param_1,u64 param_2,u64 param_3)
 // FUN_0057E530 NONMATCHING
 
 
-void func_0057e530(u64 param_1,u64 param_2)
+void func_0057e530(u32 param_1,u32 param_2)
 
 
 
@@ -93529,7 +93529,7 @@ void FUN_0057edd8(u64 param_1,u64 param_2)
 // FUN_0057EE50 NONMATCHING
 
 
-void func_0057ee50(u64 param_1)
+void func_0057ee50(u32 param_1)
 
 
 
@@ -95370,7 +95370,7 @@ void FUN_00580368(int param_1)
 // FUN_00580378 NONMATCHING
 
 
-void func_00580378(u64 param_1,long param_2)
+void func_00580378(u32 param_1,long param_2)
 
 
 
@@ -100416,7 +100416,7 @@ void FUN_00584230(int param_1,u64 param_2)
 // FUN_00584290 NONMATCHING
 
 
-void func_00584290(u64 param_1,long param_2)
+void func_00584290(u32 param_1,long param_2)
 
 
 
@@ -100465,7 +100465,7 @@ void func_00584290(u64 param_1,long param_2)
 // FUN_00584338 NONMATCHING
 
 
-void func_00584338(u64 param_1)
+void func_00584338(u32 param_1)
 
 
 

@@ -13,7 +13,8 @@
 #include "Event/Fcl/fclMiscTypes.h"
 #include "Event/Fcl/fclCombineTypes.h"
 #include "fr_font_internal.h"
-typedef int (*code)(...);
+#include "itfMesManager.h"
+#include "Event/Fcl/fclPublic.h"
 typedef u32 undefined3;
 typedef u32 int3;
 /* Pool node: doubly linked, with its slot index in the low byte of the third word. */
@@ -43,7 +44,6 @@ struct FmGslContNode
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
 
 extern u32 DAT_007ce650;
-extern MaestroBlobNode* gItfMesWindowSprites;
 extern RwIm2DVertex DAT_0095aec0[4];
 extern u8 DAT_007cd52c;
 extern u8 DAT_006a2a28[];

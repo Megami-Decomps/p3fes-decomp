@@ -10,7 +10,6 @@
 #include "Main/Battle/Result/br_lvpnl.h"
 #include "Main/Battle/Result/br_item.h"
 #include "libc.h"
-typedef int (*code)(...);
 #define OP_MATCH_ASSERT(condition, line) \
     do {                                 \
         if (!(condition)) {              \

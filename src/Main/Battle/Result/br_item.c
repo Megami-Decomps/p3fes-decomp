@@ -23,7 +23,6 @@ typedef void (*SflPselDrawCallback)(void* quad, u32 layer, u32 group, u32 pass, 
 
 
 /* Recovered battle-misc support prelude */
-typedef int (*code)(...);
 void FUN_0025da30(void);
 void FUN_0025ed40(void);
 void FUN_0025fb60(MaestroBlobNode* sprite, s32 entryIndex, f32* uv);

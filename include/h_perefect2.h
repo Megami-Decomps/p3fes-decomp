@@ -15,4 +15,6 @@ void* h_perefect2UpdateCampSprSetupFileTask(KwlnTask* task);
 void h_perefect2DestroyCampSprSetupFileTask(KwlnTask* task);
 KwlnTask* h_perefect2CreateCampSprSetupFileTask(KwlnTask* parent, u32 initializeMessages);
 
+void func_00119a80(s32 index, void* resource);
+
 #endif

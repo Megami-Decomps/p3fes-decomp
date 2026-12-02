@@ -14,4 +14,6 @@ void sflPselAdvanceOpenFrames(void);
 /* sfl_psel2's work: br_item.c's init stores it, sfl_psel2.c's functions work on it */
 extern SflPselOverlayWork* gSflPsel2Work;                // 007ce378
 
+void sflPselDrawFrame(void);
+
 #endif

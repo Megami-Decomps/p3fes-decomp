@@ -25,7 +25,6 @@
 extern void SceneDraw_SetCustomLight(u16 resTypeId, u32 customLight);
 extern RwRGBAReal* func_001a0d40(void);
 
-typedef int (*code)(...);
 typedef u8 bool;
 #ifndef CONCAT44
 #define CONCAT44(hi, lo) ((((u64)(hi)) << 32) | (u32)(lo))

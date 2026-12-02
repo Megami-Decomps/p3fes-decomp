@@ -54,4 +54,6 @@ u32 FUN_003bded0(s32 socialLink);
 
 u32 FUN_003beab0(u32 first, u32 second, s32* outIndex);
 
+void MT_Scene_GetAngleDelta(float *from,float *to,float *deltaOut);
+
 #endif

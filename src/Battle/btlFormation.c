@@ -37,7 +37,6 @@ typedef u8 bool;
 typedef u16 undefined2;
 typedef u64 undefined8;
 typedef void undefined;
-typedef int (*code)(...);
 typedef struct FormationLoadWork {
   BtlFormationState* state;
   HCdvd* request;
@@ -118,7 +117,6 @@ typedef u32 (*FormationPredicate)(int unit,u32 selector);
 #include "h_pad.h"
 #include "temporary.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
-typedef int (*code)(...);
 typedef struct Local128 { u32 w[4]; } Local128;
 typedef struct LocalCameraPacket {
   Local128 flag80;

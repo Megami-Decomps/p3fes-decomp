@@ -361,7 +361,6 @@ typedef struct CampFloatPair
 extern s32* gDatItemTblRecords28;
 extern u8* gDatItemTblRecords16;
 static HCdvd* sItemTblRequest; // 007cdfe8
-extern u32 kwlnTaskGetState();
 void FUN_0016bf80(u16, u16, void*) __attribute__((aligned(16)));
 void FUN_0016c010(void) __attribute__((aligned(16)));
 typedef struct CampBridgeScreenWork

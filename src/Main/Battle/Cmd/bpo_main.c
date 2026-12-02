@@ -14,14 +14,12 @@
 #include "libm.h"
 #include "Kernel/Kwln/kwln.h"
 #include "Main/Battle/Data/datCalc.h"
-typedef int (*code)(...);
 
 
 
 
 
 /* Recovered battle-misc support prelude */
-typedef int (*code)(...);
 void func_00252340(void);
 
 

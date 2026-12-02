@@ -927,7 +927,7 @@ undefined8 FUN_004d0dc0(undefined8 param_1,code *param_2,undefined8 param_3);
 long FUN_004d0e40(undefined4 param_1);
 undefined8 func_004d0fd0(undefined8 param_1,undefined8 param_2);
 undefined8 func_004d1070(undefined8 param_1,undefined8 param_2);
-undefined8 func_004d1170(int param_1,undefined8 param_2);
+undefined8 func_004d1170(int param_1,u32 param_2);
 undefined8 func_004d1210(undefined8 param_1,undefined8 param_2,undefined8 param_3,undefined8 param_4);
 void func_004d22f0(undefined4 param_1,undefined8 param_2,int param_3);
 int func_004d3300(undefined1 *param_1,int param_2,undefined4 *param_3);
@@ -1043,7 +1043,7 @@ undefined8 FUN_00503c40(undefined8 param_1);
 undefined8 FUN_00503ca8(undefined8 param_1);
 undefined8 FUN_00503d10(undefined8 param_1);
 undefined8 FUN_00503d78(undefined8 param_1);
-long FUN_005042a0(undefined8 param_1,undefined8 param_2);
+long FUN_005042a0(undefined8 param_1,u32 param_2);
 int FUN_005048b8(char *param_1,int param_2);
 int FUN_00504a30(int param_1,int param_2);
 bool FUN_00504b00(void);
@@ -1332,7 +1332,7 @@ void func_004cae40(undefined1 *param_1)
 long func_004caf10(void);
 
 // FUN_004CAF80 NONMATCHING
-undefined4 FUN_004caf80(undefined8 param_1)
+undefined4 FUN_004caf80(u32 param_1)
 
 {
   byte bVar1;
@@ -1418,7 +1418,7 @@ undefined8 FUN_004cb350(undefined8 param_1,undefined8 param_2)
 }
 
 // FUN_004CB420 NONMATCHING
-undefined8 func_004cb420(undefined8 param_1,undefined8 param_2)
+undefined8 func_004cb420(u32 param_1,u32 param_2)
 
 {
   byte bVar1;
@@ -1522,7 +1522,7 @@ int func_004cb590(int param_1)
 }
 
 // FUN_004CB6E0 NONMATCHING
-undefined8 func_004cb6e0(undefined8 param_1,code *param_2,undefined8 param_3)
+undefined8 func_004cb6e0(u32 param_1,code *param_2,u32 param_3)
 
 {
   int iVar1;
@@ -1571,7 +1571,7 @@ undefined8 FUN_004cb7f0(undefined8 param_1)
 INCLUDE_ASM("rw/rwcore", RwFrameRotate);
 
 // FUN_004CB930 NONMATCHING
-undefined8 func_004cb930(undefined8 param_1)
+undefined8 func_004cb930(u32 param_1)
 
 {
   byte bVar1;
@@ -2870,7 +2870,7 @@ undefined8 func_004d1070(undefined8 param_1,undefined8 param_2);
 undefined8 func_004d1110(int param_1,undefined8 param_2);
 
 // FUN_004D1170 NONMATCHING
-undefined8 func_004d1170(int param_1,undefined8 param_2)
+undefined8 func_004d1170(int param_1,u32 param_2)
 
 {
   long lVar1;
@@ -22720,7 +22720,7 @@ undefined8 FUN_004f1e40(undefined8 param_1,ulong *param_2,int param_3)
 }
 
 // FUN_004F1ED0 NONMATCHING
-undefined8 FUN_004f1ed0(undefined8 param_1,uint param_2,undefined4 param_3,uint param_4)
+undefined8 FUN_004f1ed0(u32 param_1,uint param_2,undefined4 param_3,uint param_4)
 
 {
   long lVar1;
@@ -34053,7 +34053,7 @@ long FUN_005041d8(undefined8 param_1)
 }
 
 // FUN_005042A0 NONMATCHING
-long FUN_005042a0(undefined8 param_1,undefined8 param_2)
+long FUN_005042a0(undefined8 param_1,u32 param_2)
 
 {
   undefined4 in_zero_lo;

@@ -11,7 +11,6 @@
 #include "rw/rprandom.h"
 extern void* opResGetTitleSprite(u32 id);
 #include "libm.h"
-typedef int (*code)(...);
 void opTitle00269500(void);
 typedef struct OpTitleSlot
 {

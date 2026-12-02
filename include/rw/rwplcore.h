@@ -502,4 +502,6 @@ RwMatrix* RwMatrixTranslate(RwMatrix * matrix, const RwV3d * translation, RwOpCo
 RwReal RwV3dLength(const RwV3d * in);
 RwReal RwV3dNormalize(RwV3d * out, const RwV3d * in);
 
+int func_004c21e0();
+
 #endif

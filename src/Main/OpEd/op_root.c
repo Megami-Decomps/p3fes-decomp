@@ -15,6 +15,7 @@
 #include "Kernel/h_malloc.h"
 #include "h_snd.h"
 #include "h_sfdply.h"
+#include "Main/Battle/Panel/op_title.h"
 void opRoot00265b30(void);
 void opRoot00265bb0(void);
 void opRoot00266060(void);
@@ -24,7 +25,6 @@ KwlnTask* func_00188860(KwlnTask* parent);
 void* opRoot00265dc0(KwlnTask* task);
 void* opRoot00265e30(KwlnTask* task);
 void opRoot00265ef0(KwlnTask* task);
-extern void kwlnTaskAddChild();
 extern void opResInit(OpResWork* work);
 extern void opLogoInit();      /* op logo task */
 extern void opTitleInit();   /* op title task */
@@ -645,7 +645,7 @@ void opRoot00265f80(void)
 
     K_ASSERT(sOpRoot != NULL, 0x9a);
     root = sOpRoot;
-    FUN_00108f70();
+    H_Snd_StopBgm();
     opResDestroyTitle();
     state = (s32)root->stage;
     switch (state)

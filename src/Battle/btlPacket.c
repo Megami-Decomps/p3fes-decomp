@@ -18,10 +18,10 @@
 #include "h_cdvd.h"
 #include "Kernel/Kwln/kwln.h"
 #include "Battle/btlActorRecord.h"
+#include "libc.h"
 
 
 /* Recovered battle-misc support prelude */
-typedef int (*code)(...);
 extern void func_0029ee20(BtlUnit* unit);
 
 

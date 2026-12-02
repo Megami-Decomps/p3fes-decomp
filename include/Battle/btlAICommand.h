@@ -195,4 +195,7 @@ u32 btlAICommandScriptSpawnChild(void);
 
 u32 btlAICommandTryReleaseProc(BtlTarget* work);
 
+typedef struct ScrHeader ScrHeader;
+u32 func_002c6f50(BtlAction* action, BtlTarget* target, ScrHeader* script, u32 procedureId);
+
 #endif

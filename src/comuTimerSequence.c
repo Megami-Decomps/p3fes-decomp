@@ -17,7 +17,7 @@
 #include "Scene/mt_sceneFunc.h"
 #include "Main/admini.h"
 #include "Main/Battle/Data/datCalc.h"
-typedef int (*code)(...);
+#include "Event/Fcl/fclCombineTypes.h"
 typedef u32 undefined3;
 typedef u32 int3;
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))

@@ -17,7 +17,6 @@
 
 
 /* Recovered battle-misc support prelude */
-typedef int (*code)(...);
 typedef struct { f32 x; f32 y; f32 z; } SflCardVec;
 typedef struct {
     f32 transformed[4];
@@ -106,7 +105,6 @@ extern u8* DAT_007ce308;
 #define BP_PANEL_GLOBAL DAT_007ce308
 #include "Main/Social/sfl_script.h"
 #include "h_pad.h"
-typedef int (*code)(...);
 void sflScriptClearWork(void);
 void sflScriptDispatchCommands(void);
 void sflScriptAppendCommand(int param_1,const void* param_2);

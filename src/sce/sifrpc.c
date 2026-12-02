@@ -1918,7 +1918,7 @@ INCLUDE_ASM("sce/sifrpc", func_00508a78);
 #endif
 // FUN_00508CB8 NONMATCHING
 #ifdef NON_MATCHING
-u32 func_00508cb8(u64 param_1,u64 param_2,u64 param_3)
+u32 func_00508cb8(u64 param_1,u32 param_2,u64 param_3)
 
 {
   u32 uVar1;
@@ -2003,7 +2003,7 @@ LAB_00508e14:
   return 0xfffffff7;
 }
 #else
-u32 func_00508cb8(u64 param_1,u64 param_2,u64 param_3);
+u32 func_00508cb8(u64 param_1,u32 param_2,u64 param_3);
 INCLUDE_ASM("sce/sifrpc", func_00508cb8);
 #endif
 // FUN_00508F28 NONMATCHING
@@ -2630,7 +2630,7 @@ void FUN_00509eb0(char *param_1)
 #pragma schedule off
 // FUN_00509ED0 NONMATCHING
 #ifdef NON_MATCHING
-int func_00509ed0(u64 param_1)
+int func_00509ed0(u32 param_1)
 
 {
   int iVar1;
@@ -2663,7 +2663,7 @@ int func_00509ed0(u64 param_1)
   return iVar1;
 }
 #else
-int func_00509ed0(u64 param_1);
+int func_00509ed0(u32 param_1);
 INCLUDE_ASM("sce/sifrpc", func_00509ed0);
 #endif
 // FUN_00509F98 NONMATCHING

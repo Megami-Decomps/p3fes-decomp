@@ -62,6 +62,8 @@ static inline EvtChildNode* evtMenuSelectedChild(EvtEventWork* menu)
 #include "Kosaka/k_assert.h"
 #include "h_sfdply.h"
 #include "comuSasoi.h"
+#include "itfMesCallees.h"
+#include "Event/Fcl/fclPublic.h"
 extern void FUN_00385b90();
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 extern u32 DAT_007ce5f0; /* event flag set only for the enabled value 1 */
@@ -817,7 +819,7 @@ static inline s32 evtFindShortName(const char* name, EvtEventWork* work)
         K_Assert("mt_evtMain.c", 0x571);
     }
     for (i = 0; i < work->shortNameCount; i++) {
-        if (FUN_00524128(name, &work->shortNames[i][0]) == 0) {
+        if (strcmp(name, &work->shortNames[i][0]) == 0) {
             return i;
         }
     }
@@ -840,7 +842,7 @@ int FUN_00361fe0(const char* name, EvtEventWork* work)
     if (index > 0) {
         K_Assert("mt_evtMain.c", 0x592);
     }
-    FUN_00524270(&work->shortNames[index][0], name);
+    strcpy(&work->shortNames[index][0], name);
     work->shortNameCount++;
     return index;
 }
@@ -6397,13 +6399,13 @@ void FUN_0036d030(EvtEventWork* work)
     if ((work->flags & 0x800) != 0 && FUN_00396ed0(2) != 1) {
         work->flags &= ~0x800u;
     }
-    if ((work->flags & 0x1000) != 0 && FUN_003cf630() == 0) {
+    if ((work->flags & 0x1000) != 0 && fclCombine003cf630() == 0) {
         work->flags &= ~0x1000u;
     }
     if ((work->flags & 0x2000) != 0 && H_Fade_IsFadeOutDone() == 1) {
         work->flags &= ~0x2000u;
     }
-    if ((work->flags & 0x4000) != 0 && FUN_00195460(work->closeTask) == 0) {
+    if ((work->flags & 0x4000) != 0 && kwlnTaskExists(work->closeTask) == 0) {
         work->flags &= ~0x4000u;
         work->closeTask = 0;
     }
@@ -6520,7 +6522,7 @@ void* FUN_0036d500(KwlnTask* task)
     s32 wait;
 
     work = dds3GetProcessWorkData(task);
-    windowTask = FUN_00195460(work->slots.windowTask);
+    windowTask = kwlnTaskExists(work->slots.windowTask);
     if (windowTask == 0) {
         wait = gEvtWindowIdleFrames;
         if (wait >= 5) {
@@ -6894,7 +6896,7 @@ void* FUN_0036e140(KwlnTask* task)
     if ((work != NULL) && (work->paused != 0)) {
         FUN_00386d50(work);
     }
-    alive = FUN_00195460(work->slots.resumeTask);
+    alive = kwlnTaskExists(work->slots.resumeTask);
     if (alive == 0) {
         work->flags = work->flags & 0xfffdffff;
         work->slots.resumeTask = 0;
@@ -6918,7 +6920,7 @@ u32 FUN_0036e260(KwlnTask* task)
         FUN_005225a8("wait fade end\n");
         result = 0;
     }
-    else if ((work->sceneInfo.options & 4) != 0 && FUN_002ff310() != 1) {
+    else if ((work->sceneInfo.options & 4) != 0 && btlFadeAllowsBattleTransition() != 1) {
         result = 0;
     }
     else {
@@ -7206,7 +7208,7 @@ void* FUN_0036ed30(KwlnTask* task)
     FUN_00396410(task);
     camera = kwlnGetMainCamera();
     K_View_SetFov(camera, 35.0f);
-    FUN_001a0420(1);
+    K_Scene_SetShouldSortNpcs(1);
     FUN_0038a0c0(work, 0);
     return FUN_0036e690;
 }
@@ -7291,7 +7293,7 @@ void FUN_0036f000(EvtEventWork* work)
 
     FUN_0038d720(work);
     if ((work->flags & 8) == 0) {
-        FUN_00108f70();
+        H_Snd_StopBgm();
     }
     if (work->closeTask != 0) {
         kwlnTaskDestroyWithHierarchy(work->closeTask);
@@ -7340,7 +7342,7 @@ void FUN_0036f000(EvtEventWork* work)
         FUN_00394c30(work->customData, &work->messageWindow);
         work->customData = NULL;
     }
-    if (work->slots.resumeTask != 0 && FUN_00195460(work->slots.resumeTask) == 1) {
+    if (work->slots.resumeTask != 0 && kwlnTaskExists(work->slots.resumeTask) == 1) {
         kwlnTaskDestroyWithHierarchy(work->slots.resumeTask);
         work->slots.resumeTask = 0;
     }
@@ -7369,7 +7371,7 @@ void FUN_0036f260(KwlnTask* task)
         kwlnTaskDestroyWithHierarchy(work->slots.eventTask);
         work->slots.eventTask = NULL;
     }
-    FUN_001a0420(0);
+    K_Scene_SetShouldSortNpcs(0);
     FUN_00385b90(work);
     datClearFlag(0x1419);
     FUN_003cf440();

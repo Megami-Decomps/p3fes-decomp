@@ -132,4 +132,6 @@ void func_001bd8c0(void);
 void func_001bd950(void);
 void K_FldDungeon_FUN_001c03f0(void);
 
+void func_001bfcc0(void);
+
 #endif

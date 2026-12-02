@@ -263,6 +263,7 @@ extern s32 strcmp(const char* lhs, const char* rhs);
 #include "Kernel/Kwln/kwlnTask.h"
 #include "Kernel/h_malloc.h"
 #include "Kosaka/k_assert.h"
+#include "sceCalls.h"
 #define HPAD_PAD_STATE_FIND_CTP1 2
 #define HPAD_PAD_STATE_STABLE    6
 extern void* func_00520728(size_t size);

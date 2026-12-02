@@ -251,7 +251,6 @@ extern char D_007CC300;
 extern char D_007CC304;
 extern s32 func_004c3880(void* matrix);
 extern RuntimeWork* func_001ee2e0(const void* data);
-extern RuntimeWork* func_001eeb90();
 extern void func_001eee40(RuntimeWork* work);
 extern void AfPackListAppend(void* node);
 static const RwV3d sKVpadAxis = { 0.0f, 1.0f, 0.0f }; // 00684400
@@ -259,6 +258,7 @@ extern void func_00492d10(void* manager, void* frame);
 extern void func_00491a80(void* manager);
 #include "libc.h"
 #include "rwEngineCalls.h"
+#include "Graphics/Effect/eff_afpack.h"
 extern s32 D_007CE2C0;
 s32 AfPackIsActive(RuntimeListNode* node);
 extern void func_00493230();

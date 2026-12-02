@@ -17,6 +17,7 @@
 #include "Main/Battle/Data/datPersona.h"
 #include "Main/g_data.h"
 #include "Battle/btlAIScript.h"
+#include "libc.h"
 /* Old-style on purpose: the skill-slot count is the constant 8 (datCalc.c defines it with no parameter) and retail's call sites here still pass the
  * unit's DatUnit*, which a prototype rejects. */
 extern u32 datCalc00308ba0();
@@ -35,7 +36,6 @@ extern u32 datCalc00308ba0();
 
 /* Retail formation reference recovery, retained NONMATCHING until codegen cleanup. */
 typedef u8 bool;
-typedef int (*code)(...);
 typedef struct BtlFormationState {
   u8 padding[0x630];
   u16 flags;

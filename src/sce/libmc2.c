@@ -626,7 +626,7 @@ INCLUDE_ASM("sce/libmc2", FUN_00513560);
 #endif
 // FUN_00513598 NONMATCHING
 #ifdef NON_MATCHING
-u32 FUN_00513598(u64 param_1)
+u32 FUN_00513598(u32 param_1)
 
 {
   u32 uVar1;
@@ -658,7 +658,7 @@ u32 FUN_00513598(u64 param_1)
   return uVar1;
 }
 #else
-u32 FUN_00513598(u64 param_1);
+u32 FUN_00513598(u32 param_1);
 INCLUDE_ASM("sce/libmc2", FUN_00513598);
 #endif
 // FUN_00513648 NONMATCHING
@@ -738,7 +738,7 @@ INCLUDE_ASM("sce/libmc2", FUN_005136f8);
 #endif
 // FUN_005137B8 NONMATCHING
 #ifdef NON_MATCHING
-u32 FUN_005137b8(u64 param_1,u64 param_2,u32 param_3)
+u32 FUN_005137b8(u32 param_1,u32 param_2,u32 param_3)
 
 {
   u32 uVar1;
@@ -779,7 +779,7 @@ u32 FUN_005137b8(u64 param_1,u64 param_2,u32 param_3)
   return uVar1;
 }
 #else
-u32 FUN_005137b8(u64 param_1,u64 param_2,u32 param_3);
+u32 FUN_005137b8(u32 param_1,u32 param_2,u32 param_3);
 INCLUDE_ASM("sce/libmc2", FUN_005137b8);
 #endif
 // FUN_005138B8 NONMATCHING
@@ -822,7 +822,7 @@ INCLUDE_ASM("sce/libmc2", FUN_005138b8);
 // FUN_00513968 NONMATCHING
 #ifdef NON_MATCHING
 u32
-FUN_00513968(u64 param_1,u64 param_2,u32 param_3,u32 param_4,
+FUN_00513968(u32 param_1,u32 param_2,u32 param_3,u32 param_4,
             u32 param_5)
 
 {
@@ -866,7 +866,7 @@ FUN_00513968(u64 param_1,u64 param_2,u32 param_3,u32 param_4,
   return uVar1;
 }
 #else
-u32 FUN_00513968(u64 param_1,u64 param_2,u32 param_3,u32 param_4, u32 param_5);
+u32 FUN_00513968(u32 param_1,u32 param_2,u32 param_3,u32 param_4, u32 param_5);
 INCLUDE_ASM("sce/libmc2", FUN_00513968);
 #endif
 // FUN_00513A88 NONMATCHING
@@ -1016,12 +1016,12 @@ FUN_00513cc8(u64 param_1,u64 param_2,u32 param_3,u32 param_4,
   return uVar1;
 }
 #else
-u32 FUN_00513cc8(u64 param_1,u64 param_2,u32 param_3,u32 param_4, u32 param_5);
+u32 FUN_00513cc8(u64 param_1,u32 param_2,u32 param_3,u32 param_4, u32 param_5);
 INCLUDE_ASM("sce/libmc2", FUN_00513cc8);
 #endif
 // FUN_00513DE8 NONMATCHING
 #ifdef NON_MATCHING
-u32 FUN_00513de8(u64 param_1,u64 param_2)
+u32 FUN_00513de8(u32 param_1,u32 param_2)
 
 {
   u32 uVar1;
@@ -1062,7 +1062,7 @@ u32 FUN_00513de8(u64 param_1,u64 param_2)
   return uVar1;
 }
 #else
-u32 FUN_00513de8(u64 param_1,u64 param_2);
+u32 FUN_00513de8(u32 param_1,u32 param_2);
 INCLUDE_ASM("sce/libmc2", FUN_00513de8);
 #endif
 // FUN_00513EE0 NONMATCHING
@@ -1163,7 +1163,7 @@ INCLUDE_ASM("sce/libmc2", FUN_00513fc8);
 #endif
 // FUN_005140F8 NONMATCHING
 #ifdef NON_MATCHING
-u32 FUN_005140f8(u64 param_1,u64 param_2)
+u32 FUN_005140f8(u32 param_1,u32 param_2)
 
 {
   u32 uVar1;
@@ -1204,7 +1204,7 @@ u32 FUN_005140f8(u64 param_1,u64 param_2)
   return uVar1;
 }
 #else
-u32 FUN_005140f8(u64 param_1,u64 param_2);
+u32 FUN_005140f8(u32 param_1,u32 param_2);
 INCLUDE_ASM("sce/libmc2", FUN_005140f8);
 #endif
 // FUN_005141F0 NONMATCHING
@@ -7723,12 +7723,12 @@ INCLUDE_ASM("sce/libmc2", abs);
 #pragma optimization_level 3
 // FUN_0051E0F0 NONMATCHING
 #ifdef NON_MATCHING
-u64 atoi(u64 param_1)
+u64 atoi(u32 param_1)
 {
   return (u64)FUN_00525c50(param_1,0,10);
 }
 #else
-u64 atoi(u64 param_1);
+u64 atoi(u32 param_1);
 INCLUDE_ASM("sce/libmc2", atoi);
 #endif
 #pragma optimization_level 2
@@ -9522,13 +9522,13 @@ INCLUDE_ASM("sce/libmc2", func_00520728);
 // FUN_00520748 NONMATCHING
 #pragma tailcall on
 #ifdef NON_MATCHING
-void func_00520748(u64 param_1)
+void func_00520748(u32 param_1)
 {
   FUN_0051fbb0((int)*(void **)PTR_DAT_00782f30_abs,param_1);
   return;
 }
 #else
-void func_00520748(u64 param_1);
+void func_00520748(u32 param_1);
 INCLUDE_ASM("sce/libmc2", func_00520748);
 #endif
 #pragma tailcall off

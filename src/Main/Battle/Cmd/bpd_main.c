@@ -10,6 +10,7 @@
 #include "Main/Battle/Panel/bp_tex.h"
 #include "Main/Battle/Cmd/bpd_main.h"
 #include "Main/Battle/Cmd/bp_res.h"
+#include "Battle/btlTargetGeometry.h"
 
 
 /* 0x1264 bytes. One battle-result card slot; sfl_card.c walks the same array. */
@@ -49,7 +50,6 @@ typedef struct BpdFrameInfo
     s32 height; // 0x10
 } BpdFrameInfo;
 
-typedef int (*code)(...);
 
 
 static u32* sBpd664;

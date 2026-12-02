@@ -143,7 +143,7 @@ u32 func_001d43e0(void* object)
     HCdvd* cdvd;
     u32 fileSize;
 
-    if (func_001016b0() == 0)
+    if (H_Cdvd_IsFileLoaded(object) == 0)
     {
         return 0;
     }

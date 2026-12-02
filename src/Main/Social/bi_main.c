@@ -102,6 +102,7 @@ void func_002428f0(void* glyph, s32 digit);
 #include "Battle/battle.h"
 #include "Main/Battle/Cmd/bpp_main.h"
 #include "rw/rwplcore.h"
+#include "Battle/btlEffect.h"
 
 typedef unsigned int uint;
 typedef unsigned short ushort;

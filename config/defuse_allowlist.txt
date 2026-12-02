@@ -9,9 +9,6 @@
 # the call file a K&R declaration of the function (`extern T f();`, a deliberately unprototyped call), then delete the line.
 # A line the gate no longer needs is stale and fails it.
 src/Battle/btlAction.c | 00308ed0 | retail passes 2 argument(s) where the definition in src/Main/Battle/Data/datCalc.c declares 1 (u16 func_00308ed0): the callee ignores the extra argument or the caller leaves it unset
-src/Battle/btlBossElizabeth.c | 002ec4b0 | retail passes 0 argument(s) where the definition in src/Battle/btlVoice.c declares 1 (void FUN_002ec4b0): the callee ignores the extra argument or the caller leaves it unset
-src/Battle/btlBossElizabeth.c | 002ec990 | retail passes 0 argument(s) where the definition in src/Battle/btlVoice.c declares 1 (void FUN_002ec990): the callee ignores the extra argument or the caller leaves it unset
-src/Battle/btlBossElizabeth.c | 002f5d80 | retail passes 0 argument(s) where the definition in src/Battle/btlVoice.c declares 1 (void FUN_002f5d80): the callee ignores the extra argument or the caller leaves it unset
 src/Battle/btlEffect.c | 001fe9b0 | retail passes 1 argument(s) where the definition in src/Main/Battle/Panel/bp_root.c declares 0 (void func_001fe9b0): the callee ignores the extra argument or the caller leaves it unset
 src/Battle/btlFormation.c | 00325e40 | retail passes 3 argument(s) where the definition in src/Graphics/Model/mdlEffect.c declares 2 (void func_00325e40): the callee ignores the extra argument or the caller leaves it unset
 src/Battle/btlMain.c | 002bfc50 | retail passes 1 argument(s) where the definition in src/Battle/btlEffect.c declares 0 (void FUN_002bfc50): the callee ignores the extra argument or the caller leaves it unset
@@ -25,8 +22,6 @@ src/Graphics/Model/mdlManager.c | 0031e1e0 | retail passes 1 argument(s) where t
 src/Graphics/Model/mdlManager.c | 0031e210 | retail passes 1 argument(s) where the definition in src/Graphics/Model/mdlFile.c declares 2 (void func_0031e210): the callee ignores the extra argument or the caller leaves it unset
 src/Graphics/Model/mdlManager.c | 003204a0 | retail passes 5 argument(s) where the definition in src/Graphics/Model/mdlFile.c declares 4 (void func_003204a0): the callee ignores the extra argument or the caller leaves it unset
 src/Graphics/Model/mdlManager.c | 00321fe0 | retail passes 1 argument(s) where the definition in src/Graphics/Model/mdlEffect.c declares 0 (void func_00321fe0): the callee ignores the extra argument or the caller leaves it unset
-src/Kosaka/Field/k_enemy.c | 001016b0 | retail passes 0 argument(s) where the definition in src/h_cdvd.c declares 1 (u32 func_001016b0): the callee ignores the extra argument or the caller leaves it unset
 src/Main/Battle/Result/sfl_root.c | 00255130 | the call uses the result of a function the definition in src/Main/Social/sfl_card.c returns as void: retail reads the register
 src/Yajima/y_misc.c | 004311f0 | struct return: the caller declares the by-value result (a hidden result pointer is the first argument) where the definition in src/Yajima/y_misc.c spells it as a parameter (void, 3 parameter(s))
 src/Yajima/y_stparts.c | 001bf220 | struct return: the caller declares the by-value result (a hidden result pointer is the first argument) where the definition in src/Kosaka/Field/k_dungeon.c spells it as a parameter (void, 3 parameter(s))
-src/comuData.c | 0017d8b0 | retail passes 0 argument(s) where the definition in src/datCalendar.c declares 2 (s32 FUN_0017d8b0): the callee ignores the extra argument or the caller leaves it unset

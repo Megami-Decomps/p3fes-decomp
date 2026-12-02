@@ -54,14 +54,12 @@ void func_0021f140(void);
 void func_0021f150(u32);
 void bcmStoreOwnedResource(FrFontLineLayout*);
 void func_00208570(void*);
-void bcmPanel00222fa0();
 static const char *sBcmLabelRequestHelp = "Request Help"; // 007cc418
 static const char *sBcmLabelAllMembers = "All Members"; // 007cc414
 static const char *sBcmLabelSupport = "Support"; // 007cc410
 const char* func_00171110(s16, s16);
 void FUN_001FEF90(u32);
 void bppMain0020ed70(void);
-void func_0021b940();
 void bpRes0021bb00();
 void bpcAddSelectedUnit(u32 param_1);
 void func_0021bcb0(void);

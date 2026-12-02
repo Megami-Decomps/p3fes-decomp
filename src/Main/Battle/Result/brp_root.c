@@ -16,7 +16,6 @@
 #include "libc.h"
 #include "Main/Battle/Data/datPersona.h"
 #include "h_snd.h"
-typedef int (*code)(...);
 
 #define OP_MATCH_ASSERT(condition, line) \
     do {                                 \

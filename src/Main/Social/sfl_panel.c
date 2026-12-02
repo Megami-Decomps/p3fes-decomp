@@ -10,7 +10,6 @@
 
 /* This owner begins at 0x0023D7A0; 0x0023F480 switches to bi_main.c/DAT_007CE31C. */
 
-typedef int (*code)(...);
 u32 func_00255130();
 float sinf(float);
 float cosf(float);

@@ -826,7 +826,7 @@ INCLUDE_ASM("libcdvd", FUN_00511830);
 #endif
 // FUN_005119E0 NONMATCHING
 #ifdef NON_MATCHING
-u32 FUN_005119e0(u64 param_1,u64 param_2,u64 param_3)
+u32 FUN_005119e0(u64 param_1,u64 param_2,u32 param_3)
 
 {
   u8 auStack_a0 [96];
@@ -842,7 +842,7 @@ u32 FUN_005119e0(u64 param_1,u64 param_2,u64 param_3)
   return uStack_40;
 }
 #else
-u32 FUN_005119e0(u64 param_1,u64 param_2,u64 param_3);
+u32 FUN_005119e0(u64 param_1,u64 param_2,u32 param_3);
 INCLUDE_ASM("libcdvd", FUN_005119e0);
 #endif
 // FUN_00511A58 NONMATCHING

@@ -4,6 +4,7 @@
 #include "Kosaka/k_assert.h"
 #include "Main/g_data.h"
 #include "temporary.h"
+#include "sceCalls.h"
 
 #define HPAD_PAD_STATE_FIND_CTP1 2
 #define HPAD_PAD_STATE_STABLE    6

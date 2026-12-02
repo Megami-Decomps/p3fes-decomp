@@ -56,7 +56,6 @@ void FUN_004be310(RtQuat* first, RtQuat* second, BtlMainSlerpResult* result);
 void FUN_0048d370(void* spline, s32 index, RwV3d* position);
 
 /* Recovered battle-misc support prelude */
-typedef int (*code)(...);
 typedef struct BtlMainColorWork BtlMainColorWork;
 typedef struct BtlMainFadeWork BtlMainFadeWork;
 typedef struct BtlUnitTintWork BtlUnitTintWork;
@@ -146,7 +145,6 @@ void func_0019f8f0(const RwRGBAReal* color);
 
 extern char DAT_006935c0[];
 
-void FUN_001a0410();
 DatUnit* FUN_0016cd60(s16 pcId);
 void bpRoot001fec50();
 
@@ -171,7 +169,6 @@ void FUN_0048d480(void* curve,s32 mode,f32 time,RwV3d* dst,void* aux);
 void btlSound002dced0(u16 param_1);
 void btlBoss002f6e00();
 u32 btl002facc0();
-u32 func_001f1f40();
 u32 FUN_002dba60();
 void FUN_002dcf10();
 void FUN_0029e3c0(void);
@@ -292,7 +289,7 @@ u32 btlMainUpdateStateSceneSet(BtlStateWork* work)
     s32 loadSound;
     if (btlMainTryLoadFinishScene() != 0 && btlPacketCount() == 0)
     {
-        FUN_001a0410(1);
+        K_Scene_SetShouldSortChars(1);
         FUN_0029dfc0();
         switch (datGetFlag(0x141))
         {

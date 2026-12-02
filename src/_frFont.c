@@ -11,7 +11,6 @@ extern void FUN_0035ac50();
 #include "h_snd.h"
 #include "dds3Process.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
-typedef int (*code)(...);
 
 
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))

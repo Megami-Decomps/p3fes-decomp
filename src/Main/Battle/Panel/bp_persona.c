@@ -10,7 +10,6 @@
 #include "Main/Battle/Panel/bp_persona.h"
 #include "libm.h"
 #include "Event/Fcl/fclMiscTypes.h"
-typedef int (*code)(...);
 typedef struct OpTitleSlot
 {
     u32 flag;           /* 0x000 */

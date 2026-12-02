@@ -37,7 +37,6 @@ extern void btlUnitGetGridSphereCenter(BtlUnit* unit, RwV3d* out);
 /* old-style split: datCalc.h declares u8 FUN_00308a50; the retail callers in this unit use the full result register (no andi), which the u8 prototype adds (FUN_002a3550 nd 0 -> 13) */
 
 /* Recovered battle-misc support prelude */
-typedef int (*code)(...);
 u32 FUN_002a32f0(int cameraAddress);
 u32 FUN_002a3380(BtlCamera* camera);
 u32 FUN_002a3420(BtlCamera* camera);

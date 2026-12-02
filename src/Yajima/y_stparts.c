@@ -3792,7 +3792,6 @@ KwlnTask *Y_StParts_CreateEneThinkProcTask(KwlnTask *parent, char slot)
 // FUN_0044AF60
 void FUN_0044af60(KwlnTask *task)
 {
-    extern u32 func_001afa20(KwlnTask* task, RwV3d position, f32 duration);
     YUnitCtlWork *work;
     YUnitRadius *radius;
     s32 head;
@@ -3860,7 +3859,7 @@ void FUN_0044af60(KwlnTask *task)
             return;
         }
         func_001b0250(gFldUnitsEc[work->unitIndex].unk_170, radius->unk_20);
-        if (func_001afa20(gFldUnitsEc[work->unitIndex].unk_170, work->unk_6c, radius->unk_08) == 0) {
+        if (func_001afa20(gFldUnitsEc[work->unitIndex].unk_170, &work->unk_6c, radius->unk_08) == 0) {
             return;
         }
         work->unk_60 = work->unk_6c;
@@ -3902,7 +3901,7 @@ void FUN_0044af60(KwlnTask *task)
         return;
     case 7:
         func_001b0250(gFldUnitsEc[work->unitIndex].unk_170, 0);
-        if (func_001afa20(gFldUnitsEc[work->unitIndex].unk_170, work->unk_6c, radius->unk_0c) != 0) {
+        if (func_001afa20(gFldUnitsEc[work->unitIndex].unk_170, &work->unk_6c, radius->unk_0c) != 0) {
             work->unk_60 = work->unk_6c;
             work->unk_50 = work->unk_6c;
             work->unk_04 = 6;
@@ -3922,7 +3921,6 @@ void FUN_0044af60(KwlnTask *task)
 // FUN_0044B7D0
 void FUN_0044b7d0(KwlnTask *task)
 {
-    extern u32 func_001afa20(KwlnTask* task, RwV3d position, f32 duration);
     YUnitCtlWork *work;
     YUnitRadius *radius;
     YUnitData *data;
@@ -3984,7 +3982,7 @@ void FUN_0044b7d0(KwlnTask *task)
             break;
         }
         func_001b0250(gFldUnitsEc[work->unitIndex].unk_170, radius->unk_20);
-        if (func_001afa20(gFldUnitsEc[work->unitIndex].unk_170, target, radius->unk_08) != 0) {
+        if (func_001afa20(gFldUnitsEc[work->unitIndex].unk_170, &target, radius->unk_08) != 0) {
             first = radius->unk_18;
             jitter = RpRandom() % (u32)(radius->unk_1c - first);
             func_001aff70(gFldUnitsEc[work->unitIndex].unk_170, first + jitter);
@@ -4007,7 +4005,7 @@ void FUN_0044b7d0(KwlnTask *task)
     case 5:
         func_001b0250(gFldUnitsEc[work->unitIndex].unk_170, 0);
         data = gFldUnitsEc[work->unitIndex].unk_168;
-        if (func_001afa20(gFldUnitsEc[work->unitIndex].unk_170, data->position, radius->unk_08) == 0) {
+        if (func_001afa20(gFldUnitsEc[work->unitIndex].unk_170, &data->position, radius->unk_08) == 0) {
             break;
         }
         work->unk_04 = 6;
@@ -5055,7 +5053,6 @@ s8 FUN_0044fab0(KwlnTask *task)
 // FUN_0044FFB0
 s32 FUN_0044ffb0(KwlnTask *task)
 {
-    extern u32 FldEvent_HasLineOfSight(const RwMatrix* viewerMat, RwV3d targetPos, f32 fov, f32 maxDist);
     YUnitCtlWork *work;
     YUnitRadius *radius;
     RwMatrix *matrix;
@@ -5072,7 +5069,7 @@ s32 FUN_0044ffb0(KwlnTask *task)
         func_001c6d70(&gFldUnitsEc[work->unitIndex], radius->unk_14) != 0) {
         matrix = mdlGetMatrix(gFldUnitsEc[work->unitIndex].resrc->mdl);
         position = K_FldFrame_CtlGetPos(gFldUnitsPc[0].resrc->collisCtlTask);
-        if (FldEvent_HasLineOfSight(matrix, position, radius->unk_10, radius->unk_14) == 1) {
+        if (FldEvent_HasLineOfSight(matrix, &position, radius->unk_10, radius->unk_14) == 1) {
             if (func_001c65e0(&gFldUnitsEc[work->unitIndex]) == 1) {
                 FUN_004543c0(work->unitIndex, 3);
                 work->unk_18 = 0;
@@ -6177,7 +6174,6 @@ u32 FUN_00454520(YVec3f input, char slot)
 // FUN_00454620
 u32 FUN_00454620(char slot)
 {
-    extern u32 func_001afa20(KwlnTask* task, RwV3d position, f32 duration);
     YUnitCtlWork* work;
     YUnitRadius* radius;
     YUnitData* data;
@@ -6213,7 +6209,7 @@ u32 FUN_00454620(char slot)
     distance.z = target.z - K_FldFrame_CtlGetPos(gFldUnitsEc[work->unitIndex].resrc->collisCtlTask).z;
     if (!(RwV3dLength(&distance) <= 150.0f)) {
         if (FUN_00454400(target, work->unitIndex) == 1 &&
-            func_001afa20(gFldUnitsEc[work->unitIndex].unk_170, target, radius->unk_0c) == 1) {
+            func_001afa20(gFldUnitsEc[work->unitIndex].unk_170, &target, radius->unk_0c) == 1) {
             return 1;
         }
     }
@@ -6233,7 +6229,6 @@ u32 FUN_00454620(char slot)
 // FUN_00454A70
 u32 FUN_00454a70(char slot, YVec3f target)
 {
-    extern u32 func_001afa20(KwlnTask* task, RwV3d position, f32 duration);
     YUnitCtlWork *work;
     YUnitRadius *radius;
     YUnitData *data;
@@ -6259,7 +6254,7 @@ u32 FUN_00454a70(char slot, YVec3f target)
     move.y = y + data->position.y;
     move.z = z + data->position.z;
     if (FUN_00454400(move, work->unitIndex) == 1) {
-        func_001afa20(gFldUnitsEc[work->unitIndex].unk_170, move, radius->unk_0c);
+        func_001afa20(gFldUnitsEc[work->unitIndex].unk_170, &move, radius->unk_0c);
         return 1;
     }
     return 0;
@@ -6314,7 +6309,6 @@ u32 FUN_00454d00(RwV3d position)
 // FUN_00454F50
 void FUN_00454f50(char slot, char targetSlot)
 {
-    extern u32 func_001afa20(KwlnTask* task, RwV3d position, f32 duration);
     YUnitCtlWork *work;
     YUnitRadius *radius;
     RwV3d heading;
@@ -6403,7 +6397,7 @@ void FUN_00454f50(char slot, char targetSlot)
     } else {
         standable = FUN_00454400(probe, work->unitIndex);
         if (standable == 1) {
-            func_001afa20(gFldUnitsEc[work->unitIndex].unk_170, probe, radius->unk_0c);
+            func_001afa20(gFldUnitsEc[work->unitIndex].unk_170, &probe, radius->unk_0c);
             work->unk_03 = 0x19;
             sdkSndStartStream(1, 8, 3, 6);
         }
@@ -7145,8 +7139,6 @@ KwlnTask *Y_StParts_CreateKyotoNpcModeReadProcTask(KwlnTask *parent)
 // FUN_00457A40
 void *Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task)
 {
-    extern u32 func_001afa20(KwlnTask* task, RwV3d position, f32 duration);
-    extern u32 func_001b0020(KwlnTask* task, RwV3d position, s32 duration);
     YUnitFxWork *work;
     FldUnit *row;
     const YUnitFxConfig *config;
@@ -7168,7 +7160,7 @@ void *Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task)
     }
     if (kwlnTaskExists(work->unk_10) == 0) {
         work->unk_10 = NULL;
-        func_001b0020(row->unk_170, work->anchor, config->unk_16);
+        func_001b0020(row->unk_170, &work->anchor, config->unk_16);
         work->unk_07 = 3;
         if (work->unk_10 != NULL) {
             work->unk_10 = NULL;
@@ -7223,12 +7215,12 @@ void *Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task)
     if (kwlnTaskExists(work->unk_10) == 0) {
         if (work->slot == 1) {
             point = ((YUnitData *)MT_Scene_GetRes(0x4402))->position;
-            func_001b0020(row->unk_170, point, config->unk_16);
+            func_001b0020(row->unk_170, &point, config->unk_16);
         } else if (work->slot == 3) {
             point = ((YUnitData *)MT_Scene_GetRes(0x4403))->position;
-            func_001b0020(row->unk_170, point, config->unk_16);
+            func_001b0020(row->unk_170, &point, config->unk_16);
         } else {
-            func_001b0020(row->unk_170, work->step[0].position, config->unk_16);
+            func_001b0020(row->unk_170, &work->step[0].position, config->unk_16);
         }
         work->unk_07 = 7;
         if (work->unk_10 != NULL) {
@@ -7293,7 +7285,7 @@ void *Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task)
                     } else {
                         point = ((YUnitData *)MT_Scene_GetRes((work->counter & 0x3ff) | 0x3c00))->position;
                         func_001b0250(row->unk_170, 5);
-                        if (func_001afa20(row->unk_170, point, (f32)sProbeRadiusByType[work->unk_06]) != 0) {
+                        if (func_001afa20(row->unk_170, &point, (f32)sProbeRadiusByType[work->unk_06]) != 0) {
                             if (FUN_00458a80(work->slot, work->counter) == 1) {
                                 work->unk_14 = 1;
                                 work->unk_16 = 0;
@@ -7318,7 +7310,7 @@ void *Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task)
                     } else {
                         point = ((YUnitData *)MT_Scene_GetRes((work->counter & 0x3ff) | 0x4000))->position;
                         func_001b0250(row->unk_170, 5);
-                        if (func_001afa20(row->unk_170, point, (f32)sProbeRadiusByType[work->unk_06]) != 0) {
+                        if (func_001afa20(row->unk_170, &point, (f32)sProbeRadiusByType[work->unk_06]) != 0) {
                             work->unk_18 = work->unk_18 + 1;
                             if (FUN_00458a80(work->slot, work->counter) == 1) {
                                 work->unk_14 = 1;
@@ -7798,7 +7790,6 @@ u32 FUN_00458cb0(KwlnTask *task, char slot, char mode)
 // FUN_00459790
 u32 FUN_00459790(KwlnTask *parent, char slot)
 {
-    extern u32 FldEvent_HasLineOfSight(const RwMatrix* viewerMat, RwV3d targetPos, f32 fov, f32 maxDist);
     s32 i;
     char cue;
     RwMatrix *matrix;
@@ -7859,7 +7850,7 @@ u32 FUN_00459790(KwlnTask *parent, char slot)
                 if (FUN_0044f1c0(matrix->pos, nearPosition, config->unk_04) == 1) {
                     matrix = mdlGetMatrix(row->resrc->mdl);
                     sightPosition = K_FldFrame_CtlGetPos((*pcResrc)->collisCtlTask);
-                    if (FldEvent_HasLineOfSight(matrix, sightPosition, config->unk_08, config->unk_04) == 1) {
+                    if (FldEvent_HasLineOfSight(matrix, &sightPosition, config->unk_08, config->unk_04) == 1) {
                         work->unk_07 = 1;
                         if (slot == 0) {
                             cue = 0xd;

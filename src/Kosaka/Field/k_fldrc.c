@@ -61,8 +61,6 @@ typedef struct FldrcScriptLoadWork
 } FldrcScriptLoadWork;
 
 /* Unrecovered engine entry points are kept typed at the ABI boundary. */
-extern u32 H_Cdvd_Destroy();
-extern u32 FUN_001016b0();
 typedef u32 (*KFldTaskUpdateFunc)(u32 task);
 typedef void (*KFldTaskDestroyFunc)(u32 task);
 extern u32 func_001a6350();
@@ -1037,7 +1035,7 @@ u32 FUN_001b2b30(FldrcRes* resource)
     }
     if (iGpffffb470 == 0)
     {
-        return FUN_001016b0(payload->request) != 0;
+        return H_Cdvd_IsFileLoaded(payload->request) != 0;
     }
     return true;
 }
@@ -2523,7 +2521,7 @@ void* K_Fldrc_UpdateEverydayScriptTask(KwlnTask* task)
     switch (work->state)
     {
     case 0:
-        if (FUN_001016b0(work->request) != 0)
+        if (H_Cdvd_IsFileLoaded(work->request) != 0)
         {
             work->scrTask = (KwlnTask*)scrCreateTaskFromHeader(10, work->request->fileMemory, 0);
             work->state++;

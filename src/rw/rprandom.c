@@ -725,7 +725,7 @@ u64 FUN_0048ac10(u64 param_1,long param_2);
 u64 FUN_0048b910(u32 param_1,float *param_2);
 u64 FUN_0048cf00(u64 param_1);
 u64 FUN_0048cfa0(u64 param_1);
-u64 FUN_0048d0e0(u64 param_1);
+u64 FUN_0048d0e0(u32 param_1);
 u64 FUN_0048d270(int param_1,int param_2,u64 param_3);
 u64 FUN_0048d370(u64 param_1,int param_2,u32 *param_3);
 u64 FUN_0048d480(float param_1,int param_2,long param_3,u64 param_4,long param_5);
@@ -989,7 +989,7 @@ void FUN_00488550(int *param_1,int param_2,int param_3,int param_4,u32 param_5);
 void FUN_00489350(u64 param_1,long param_2);
 void FUN_004893e0(int param_1,int param_2,u32 param_3);
 void FUN_00489460(int param_1,u32 *param_2,int *param_3,int param_4,u32 *param_5,u32 param_6);
-void func_0048a3f0(u64 param_1,long param_2);
+void func_0048a3f0(u32 param_1,long param_2);
 void FUN_0048dd70(int *param_1);
 void FUN_0048de50(int *param_1,int *param_2);
 void FUN_0048e610(int *param_1);
@@ -1629,7 +1629,7 @@ u64 FUN_0048ac10(u64 param_1,long param_2);
 u64 FUN_0048b910(u32 param_1,float *param_2);
 u64 FUN_0048cf00(u64 param_1);
 u64 FUN_0048cfa0(u64 param_1);
-u64 FUN_0048d0e0(u64 param_1);
+u64 FUN_0048d0e0(u32 param_1);
 u64 FUN_0048d270(int param_1,int param_2,u64 param_3);
 u64 FUN_0048d370(u64 param_1,int param_2,u32 *param_3);
 u64 FUN_0048d480(float param_1,int param_2,long param_3,u64 param_4,long param_5);
@@ -1893,7 +1893,7 @@ void FUN_00488550(int *param_1,int param_2,int param_3,int param_4,u32 param_5);
 void FUN_00489350(u64 param_1,long param_2);
 void FUN_004893e0(int param_1,int param_2,u32 param_3);
 void FUN_00489460(int param_1,u32 *param_2,int *param_3,int param_4,u32 *param_5,u32 param_6);
-void func_0048a3f0(u64 param_1,long param_2);
+void func_0048a3f0(u32 param_1,long param_2);
 void FUN_0048dd70(int *param_1);
 void FUN_0048de50(int *param_1,int *param_2);
 void FUN_0048e610(int *param_1);
@@ -2780,7 +2780,7 @@ u32 FUN_0048a3e0(int param_1)
 #pragma optimization_level 2
 
 // FUN_0048A3F0 NONMATCHING
-void func_0048a3f0(u64 param_1,long param_2)
+void func_0048a3f0(u32 param_1,long param_2)
 {
   long lVar1;
   
@@ -4255,7 +4255,7 @@ LAB_0048d030:
 
 // FUN_0048D0E0 NONMATCHING
 
-u64 FUN_0048d0e0(u64 param_1)
+u64 FUN_0048d0e0(u32 param_1)
 
 {
   long lVar1;

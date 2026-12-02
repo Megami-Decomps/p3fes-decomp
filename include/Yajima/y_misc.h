@@ -80,4 +80,6 @@ s16 FUN_0043a9d0(char user, char target, char mode);
 void FUN_0043bf50(KwlnTask *task);
 KwlnTask* Y_Misc_CreateTreasureFreeProcTask(void *arg);
 
+void func_00434f60(u8 value);
+
 #endif

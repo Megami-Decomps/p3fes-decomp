@@ -4,12 +4,12 @@
 #include "comuData.h"
 #include "nmCmdList.h"
 #include "Main/g_data.h"
+#include "datCalendar.h"
 #include "Kosaka/k_assert.h"
 extern u8 * comuDataGetNextMeetingDayString(u32 arg0, u32 arg1);
 
 
 
-typedef int (*code)(...);
 typedef u32 undefined3;
 typedef u32 int3;
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
@@ -71,7 +71,6 @@ const char* Day_GetCurrentDayString(u32 month, u32 day);
 const char* ComuData_FUN_003c4210(s32 idx);
 
 /* Region call-cast macros */
-typedef int (*code)(...);
 typedef u32 undefined3;
 typedef u32 int3;
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
@@ -180,7 +179,7 @@ u8 * comuDataGetNextMeetingDayString(u32 arg0, u32 arg1)
     u8 *dayString;
     u32 weekday;
 
-    targetDay = FUN_0017d8b0();
+    targetDay = clndGetDaysSinceStartFromDate(arg0, arg1);
     currentDay = datGetDaysSinceApr5();
     if (targetDay == currentDay + 1) {
         return PTR_s_tomorrow_006a3bfc[0];
