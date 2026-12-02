@@ -2430,58 +2430,6 @@ s32 FUN_003f0ac0(s32 shopIndex)
     return -1;
 }
 
-// FUN_003F0D60
-s32 FUN_003f0d60(int type, u32 id)
-{
-  s32* values;
-  s32 amount;
-  s32 socialLink;
-  s32 selected;
-  s32 category;
-
-  switch (type) {
-  case 0:
-    socialLink = 0xf;
-    values = (s32*)func_00170ed0(id, &category);
-    switch (category) {
-    case 0:
-      selected = values[9];
-      break;
-    case 1:
-      selected = values[7];
-      break;
-    case 2:
-      selected = values[7];
-      break;
-    case 3:
-      selected = values[8];
-      break;
-    case 4:
-      selected = values[6];
-      break;
-    }
-    /* The inner switch assigns a separate join value; the copy keeps its exit
-     block unthreaded, as in retail (shared-tail join lever). */
-    amount = selected;
-    break;
-  case 4:
-    socialLink = 3;
-    amount = (short)id;
-    break;
-  case 8:
-    socialLink = 2;
-    amount = (short)id;
-    break;
-  default:
-    return 0;
-  }
-  if (datSocialLinkLevelIsNotZero(socialLink) == 0) {
-    return 0;
-  }
-  func_0016e2b0(socialLink,amount);
-  return amount;
-}
-
 typedef struct FclShopWeaponDef {
     u8 unk_00[0x22];
     u16 tierFlags;
@@ -2508,6 +2456,63 @@ typedef struct FclShopSkillCardDef {
     u8 unk_12[6];
     s32 tradeValue;
 } FclShopSkillCardDef;
+
+/* The equipment's trade value is also its reward amount for the shop's social link. */
+static inline s32 fclShopTradePrice(s32 id)
+{
+    s32 category;
+    s32 amount;
+    const void *item = func_00170ed0(id, &category);
+
+    switch (category) {
+    case 0:
+        amount = ((const FclShopWeaponDef *)item)->tradeValue;
+        break;
+    case 1:
+        amount = ((const FclShopArmorDef *)item)->tradeValue;
+        break;
+    case 2:
+        amount = ((const FclShopArmorDef *)item)->tradeValue;
+        break;
+    case 3:
+        amount = ((const FclShopAccessoryDef *)item)->tradeValue;
+        break;
+    case 4:
+        amount = ((const FclShopSkillCardDef *)item)->tradeValue;
+        break;
+    }
+    return amount;
+}
+
+// FUN_003F0D60
+s32 FUN_003f0d60(int type, u32 id)
+{
+  s32 amount;
+  s32 socialLink;
+
+  switch (type) {
+  case 0:
+    socialLink = 0xf;
+    amount = fclShopTradePrice(id);
+    break;
+  case 4:
+    socialLink = 3;
+    amount = (short)id;
+    break;
+  case 8:
+    socialLink = 2;
+    amount = (short)id;
+    break;
+  default:
+    return 0;
+  }
+  if (datSocialLinkLevelIsNotZero(socialLink) == 0) {
+    return 0;
+  }
+  func_0016e2b0(socialLink,amount);
+  return amount;
+}
+
 // FUN_003F0EC0
 u32 FUN_003f0ec0(s32 itemId)
 {
@@ -8730,20 +8735,17 @@ FclShopSlotRow *FUN_00401d90(DatPersonaWork *persona)
 }
 
 #pragma push
-#pragma opt_propagation off /* measured: matches FUN_00401a00 and keeps retail sext/zero-ext flow */
+#pragma opt_propagation off /* measured: FUN_00401de0 5 -> 0 edits; preserve the ID load and move at 00402158. */
 /* measured: 00401DE0: the same landmark literal and per-iteration copy as 00401A00, at sp+0x80 and sp+0x90. */
 #pragma opt_loop_invariants on
-// FUN_00401DE0 NONMATCHING
+// FUN_00401DE0
 u32 FUN_00401de0(FclShopItemSource *source, FclShopItem *item, DatPersonaWork *persona)
 {
-    // Residual: 85 edits, primarily saved-register allocation. The landmark lookup and price gate match; the second item lookup still folds retail's signed ID load and argument move into a single lh $a0.
     FclShopKeyRule *rule;
     FclShopRange *range;
     FclShopStageRow *stage;
     FclShopSlotRow *slotRow;
-    s32 *values;
-    s32 category;
-    s32 price;
+    const FclShopWeaponPricing *weapon;
     s32 personaId;
     s32 rawSkill;
     s16 skill;
@@ -8787,11 +8789,13 @@ u32 FUN_00401de0(FclShopItemSource *source, FclShopItem *item, DatPersonaWork *p
         }
         K_ASSERT(rule != NULL, 0x1b37);
         skillId = rule->skill;
-        values = func_00170d60((s16)skillId);
+        weapon = func_00170d60((s16)skillId); /* sign extension at 00402134 */
         source->id = skillId;
-        source->flags = values[1];
+        source->flags = weapon->categoryMask;
         FUN_003f1a10(source->flags);
-        func_00170d60(source->id);
+        /* Retail reloads source->id with lh at 00402158 after the call at 00402150. */
+        skillId = source->id;
+        func_00170d60((s16)skillId);
         range = FUN_00401c90(&rule->ranges, persona);
         K_ASSERT(range != NULL, 0x1afa);
         source->stat0 = range->stat0;
@@ -8818,25 +8822,7 @@ u32 FUN_00401de0(FclShopItemSource *source, FclShopItem *item, DatPersonaWork *p
     source->day = clndGetDayOfMonthFromDaysSinceApr5(date);
     source->tradeFlags |= 1;
     if (fclShopSkillFlagUnset(FUN_00401800(source->id))) {
-        values = func_00170ed0((s16)source->id, &category);
-        switch (category) {
-        case 0:
-            price = values[9];
-            break;
-        case 1:
-            price = values[7];
-            break;
-        case 2:
-            price = values[7];
-            break;
-        case 3:
-            price = values[8];
-            break;
-        case 4:
-            price = values[6];
-            break;
-        }
-        source->price = price;
+        source->price = fclShopTradePrice((s16)source->id); /* lh at 00402320 */
     } else {
         source->price = persona->level / 5 + 1;
     }
