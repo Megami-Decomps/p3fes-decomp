@@ -3888,15 +3888,10 @@ u32 FUN_003f3f00(FclShopListOwner *task)
     return result;
 }
 
-/* measured: FUN_003f3fc0 nd 634 -> 3 under optimization_level 1; level 2 scan on FUN_003f4870, the same panel (tools/pragma_sweep.py --levels --extra and --pairs --extra: 105 combinations, every documented knob singly and in pairs, levels 3 and 4; best nd 322, level 1 alone nd 0). */
-#pragma push
-#pragma optimization_level 1
-// FUN_003F3FC0 NONMATCHING
+// FUN_003F3FC0
 void FUN_003f3fc0(s32 x, s32 y, u32 alpha, void* context)
 {
     NmContext * owner = context;
-    // Residual: 3 edits; as FUN_003f4350 / FUN_003f45e0 retail spills the slider y (y + tilt) as a compiler temporary (sq/lq), ours as the declared local (sw/lw).
-    // Floors round: retail also has x in $s5 and y in $s6 (ours the reverse, the first two `move`s). Without the sliderY local the sum is recomputed at both uses (25), declared with its initializer 8, assigned after scroll 16; every opt_* knob is 3 or worse (the function is already under optimization_level 1).
     s32 panelAlpha = 0;
     NmNode *selected = owner->list.cursor;
     FclShopSlideWork *work = nmContextManager(owner)->work;
@@ -3921,21 +3916,22 @@ void FUN_003f3fc0(s32 x, s32 y, u32 alpha, void* context)
         f32 scale;
         s32 scroll;
         s32 headerAlpha = panelAlpha * work->panelAlpha / 255;
-        RwRenderStateSetFunc *setState = &rwGlobals.device.setRenderState;
 
-        (*setState)(rwRENDERSTATEZWRITEENABLE, (void *)1);
-        (*setState)(rwRENDERSTATEZTESTENABLE, (void *)0);
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)0x3200d);
         FUN_0040d610(work->panelX + 0x89, 0x1e, 0.0f, 0x70, 0x22, 0, 1);
-        (*setState)(rwRENDERSTATEZWRITEENABLE, (void *)0);
-        (*setState)(rwRENDERSTATEZTESTENABLE, (void *)1);
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)0x7000d);
         FUN_0040e3c0(0, 0, 1.0f, headerAlpha, 0x23, 0);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)0x44);
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)0x717fb);
         FUN_0040e3c0(work->panelX, work->panelY, 0.0f, panelAlpha, 0x24, 0);
-        sliderX = x + work->tiltOffsetX;
-        sliderY = y + work->tilt;
+        sliderX = x;
+        sliderY = y;
+        sliderX += work->tiltOffsetX;
+        sliderY += work->tilt;
         sliderAlpha = panelAlpha * work->scaleAlpha / 255;
         scale = work->scale;
         scroll = nmContextManager(owner)->scroll.topPos;
@@ -3961,16 +3957,11 @@ void FUN_003f3fc0(s32 x, s32 y, u32 alpha, void* context)
     FUN_003f61d0(0x15d, 0xe0, alpha, owner, selected);
     FUN_003f7a80(0x161, 0x133, alpha, owner, selected);
 }
-#pragma pop
 
-/* measured: FUN_003f4350 nd 440 -> 3 under optimization_level 1; level 2 scan on FUN_003f4870, the same panel (tools/pragma_sweep.py --levels --extra and --pairs --extra: 105 combinations, every documented knob singly and in pairs, levels 3 and 4; best nd 322, level 1 alone nd 0). */
-#pragma push
-#pragma optimization_level 1
-// FUN_003F4350 NONMATCHING
+// FUN_003F4350
 void FUN_003f4350(s32 x, s32 y, u32 alpha, void* context)
 {
     NmContext * owner = context;
-    // Residual: 3 edits; retail spills the slider y (y + tilt) as a compiler temporary (sq/lq), ours as the declared local (sw/lw).
     s32 panelAlpha = 0;
     NmNode *selected = owner->list.cursor;
     FclShopSlideWork *work = nmContextManager(owner)->work;
@@ -3996,8 +3987,10 @@ void FUN_003f4350(s32 x, s32 y, u32 alpha, void* context)
         s32 scroll;
 
         FUN_0040e3c0(x + work->panelX, y + work->panelY, 0.0f, panelAlpha * work->panelAlpha / 255, 0x22, 0);
-        sliderX = x + work->tiltOffsetX;
-        sliderY = y + work->tilt;
+        sliderX = x;
+        sliderY = y;
+        sliderX += work->tiltOffsetX;
+        sliderY += work->tilt;
         sliderAlpha = panelAlpha * work->scaleAlpha / 255;
         scale = work->scale;
         scroll = nmContextManager(owner)->scroll.topPos;
@@ -4022,16 +4015,11 @@ void FUN_003f4350(s32 x, s32 y, u32 alpha, void* context)
     }
     FUN_003f7a80(x + 1, y + 0xac, alpha, owner, selected);
 }
-#pragma pop
 
-/* measured: FUN_003f45e0 nd 440 -> 3 under optimization_level 1 (FUN_003f4870 shape); level 2 scan on FUN_003f4870, the same panel (tools/pragma_sweep.py --levels --extra and --pairs --extra: 105 combinations, every documented knob singly and in pairs, levels 3 and 4; best nd 322, level 1 alone nd 0). */
-#pragma push
-#pragma optimization_level 1
-// FUN_003F45E0 NONMATCHING
+// FUN_003F45E0
 void FUN_003f45e0(s32 x, s32 y, u32 alpha, void* context)
 {
     NmContext * owner = context;
-    // Residual: 3 edits; retail spills the slider y (y + tilt) as a compiler temporary (sq/lq), ours as the declared local (sw/lw).
     s32 panelAlpha = 0;
     NmNode *selected = owner->list.cursor;
     FclShopSlideWork *work = nmContextManager(owner)->work;
@@ -4057,8 +4045,10 @@ void FUN_003f45e0(s32 x, s32 y, u32 alpha, void* context)
         s32 scroll;
 
         FUN_0040e3c0(x + work->panelX, y + work->panelY, 0.0f, panelAlpha * work->panelAlpha / 255, 0x26, 0);
-        sliderX = x + work->tiltOffsetX;
-        sliderY = y + work->tilt;
+        sliderX = x;
+        sliderY = y;
+        sliderX += work->tiltOffsetX;
+        sliderY += work->tilt;
         sliderAlpha = panelAlpha * work->scaleAlpha / 255;
         scale = work->scale;
         scroll = nmContextManager(owner)->scroll.topPos;
@@ -4083,10 +4073,7 @@ void FUN_003f45e0(s32 x, s32 y, u32 alpha, void* context)
     }
     FUN_003f7a80(x + 1, y + 0xaf, alpha, owner, selected);
 }
-#pragma pop
-/* measured: 003F4870 nd 355 -> 0 under optimization_level 1; level 2 scan (tools/pragma_sweep.py --levels --extra and --pairs --extra: 105 combinations, every documented knob singly and in pairs, levels 3 and 4): best nd 322, level 1 alone nd 0. */
-#pragma push
-#pragma optimization_level 1
+
 // FUN_003F4870
 void FUN_003f4870(s32 x, s32 y, u32 alpha, void* context)
 {
@@ -4116,8 +4103,10 @@ void FUN_003f4870(s32 x, s32 y, u32 alpha, void* context)
         s32 scroll;
 
         FUN_0040e3c0(x + work->panelX, y + work->panelY, 0.0f, panelAlpha * work->panelAlpha / 255, 0x16, 0);
-        sliderX = x + work->tiltOffsetX;
-        sliderY = y + work->tilt;
+        sliderX = x;
+        sliderY = y;
+        sliderX += work->tiltOffsetX;
+        sliderY += work->tilt;
         sliderAlpha = panelAlpha * work->scaleAlpha / 255;
         scale = work->scale;
         scroll = nmContextManager(owner)->scroll.topPos;
@@ -4137,7 +4126,6 @@ void FUN_003f4870(s32 x, s32 y, u32 alpha, void* context)
     FUN_003f7730(x - 0x1a, y + 0x7d, alpha, owner, selected);
     FUN_003f7a80(x - 0x16, y + 0x9d, alpha, owner, selected);
 }
-#pragma pop
 
 // FUN_003F4A90
 s32 FUN_003f4a90(s32 x, s32 y, s32 alpha, s32 style, NmContext *unused, const FclShopPanelPose *pose)

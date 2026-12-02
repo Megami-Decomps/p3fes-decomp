@@ -1957,18 +1957,12 @@ void btlFormationClearAttachVector(BtlFormationPlacement* placement, BtlUnit* un
   vector->w = 0.0f;
 }
 
-// FUN_002BA0F0 NONMATCHING
+// FUN_002BA0F0
 void func_002ba0f0(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffectParams* params, EffectVuVector* out)
 {
     RwV3d forward;
     EffectVuVector rows[4];
     RwMatrix matrix;
-    Model* model;
-    MdlAttachedWpn* wpn;
-
-    // Residual: 11 edit instructions, one real: retail has `addiu $v1,$v1,0x3B8` (model + 0x3B8) before it adds the scaled index and loads at 0 (168 vs 169 instructions, the other ten are the branch offsets after it).
-    // Typed forms measured (edits): `unit->mdl->attachedWpns[type == 8].wpnMdl` 15; an index local 19; element pointer `&attachedWpns[type == 8]` 11 (kept); `&...wpnMdl` pointer then `*slot` 11;
-    // the stride form `(&attachedWpns[0].wpnMdl)[(type == 8) * 3]` 5-13. Only an integer address sum with the member offset spelt out, `*(Model**)((s32)unit->mdl + 0x3B8 + (type == 8) * 12)`, reaches 0, and that is the banned raw-offset form.
     switch (params->type) {
     case 0:
         RtQuatTransformVectors(&forward, &gBtlAxisZ, 1, &work->rotation);
@@ -2016,10 +2010,9 @@ void func_002ba0f0(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffe
     case 8:
     case 9:
         if (unit->flags2 & 2) {
-            wpn = &unit->mdl->attachedWpns[params->type == 8];
-            model = wpn->wpnMdl;
-            if (model != NULL) {
-                if (func_00318d10(model, params->jointIndex, &matrix) != 0) {
+            if (unit->mdl->attachedWpns[params->type == 8].wpnMdl != NULL) {
+                if (func_00318d10(unit->mdl->attachedWpns[params->type == 8].wpnMdl,
+                                  params->jointIndex, &matrix) != 0) {
                     rows[0].lane[0] = matrix.right.x;
                     rows[0].lane[1] = matrix.right.y;
                     rows[0].lane[2] = matrix.right.z;

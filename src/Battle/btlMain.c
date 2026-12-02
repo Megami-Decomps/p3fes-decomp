@@ -1734,20 +1734,14 @@ RwRGBAReal* FUN_0029ea50(void)
     return &gBtl->tints[0];
 }
 
-/* Residual: 7 edit instructions. Both reads reload the record table and reuse the scaled index. Retail adds
- * 8 and 12 to the base before indexing; the typed member accesses fold those offsets into the loads. */
-// FUN_0029EA60 NONMATCHING
+// FUN_0029EA60
 void FUN_0029ea60(u16 index, u32* colorA, u32* colorB)
 {
-    BtlCommandRecord* record;
-    u32 value;
     PackedRgba color;
 
-    record = &gBtlCommandRecords[index];
-    value = record->fieldColorA;
-    if ((value & 0xff000000) != 0)
+    if ((gBtlCommandRecords[index].fieldColorA & 0xff000000) != 0)
     {
-        *colorA = value;
+        *colorA = gBtlCommandRecords[index].fieldColorA;
     }
     else
     {
@@ -1758,11 +1752,9 @@ void FUN_0029ea60(u16 index, u32* colorA, u32* colorB)
         *colorA = color.word;
     }
 
-    record = &gBtlCommandRecords[index];
-    value = record->fieldColorB;
-    if ((value & 0xff000000) != 0)
+    if ((gBtlCommandRecords[index].fieldColorB & 0xff000000) != 0)
     {
-        *colorB = value;
+        *colorB = gBtlCommandRecords[index].fieldColorB;
     }
     else
     {
@@ -1774,20 +1766,14 @@ void FUN_0029ea60(u16 index, u32* colorA, u32* colorB)
     }
 }
 
-// FUN_0029ec00 NONMATCHING
+// FUN_0029ec00
 u32 FUN_0029ec00(u16 index)
 {
-    // Residual: nd 47, 4 edits of 19 instructions: retail forms the tint field's address (table + 4) in its own addiu before adding the scaled index and loads at displacement 0; the typed record[index].tint folds the 4 into the load's displacement (lw a0,4(v0)). Only a pointer into the byte table (the previous (uintptr_t)(table + 4) + offset spelling) reproduces it. Measured again with the sibling spelling (`entry = table + 4; entry += offset; value = *(u32*)entry`) and with `(s32)table + 4 + offset`: 6 edits, because retail computes the scaled index before it loads the global and these hoist the load; no typed form measures below 4.
-    BtlCommandRecord* records;
-    BtlCommandRecord* record;
     u32 value;
 
-    records = (BtlCommandRecord*)gBtlCommandRecords;
-    record = &records[index];
-    value = record->tint;
-    if ((value & 0xff000000) != 0)
+    if ((gBtlCommandRecords[index].tint & 0xff000000) != 0)
     {
-        value = (value & 0xffffff) | 0xff000000;
+        value = (gBtlCommandRecords[index].tint & 0xffffff) | 0xff000000;
     }
     else
     {
@@ -1804,20 +1790,14 @@ u32 FUN_0029ec50(u16 index)
     return record[index].unk_18;
 }
 
-/* Residual: 7 edit instructions. Both reads reload the record table and reuse the scaled index. Retail adds
- * 16 and 20 to the base before indexing; the typed member accesses fold those offsets into the loads. */
-// FUN_0029EC80 NONMATCHING
+// FUN_0029EC80
 void FUN_0029ec80(u16 index, u32* colorA, u32* colorB)
 {
-    BtlCommandRecord* record;
-    u32 value;
     PackedRgba color;
 
-    record = &gBtlCommandRecords[index];
-    value = record->charColorA;
-    if ((value & 0xff000000) != 0)
+    if ((gBtlCommandRecords[index].charColorA & 0xff000000) != 0)
     {
-        *colorA = value;
+        *colorA = gBtlCommandRecords[index].charColorA;
     }
     else
     {
@@ -1828,11 +1808,9 @@ void FUN_0029ec80(u16 index, u32* colorA, u32* colorB)
         *colorA = color.word;
     }
 
-    record = &gBtlCommandRecords[index];
-    value = record->charColorB;
-    if ((value & 0xff000000) != 0)
+    if ((gBtlCommandRecords[index].charColorB & 0xff000000) != 0)
     {
-        *colorB = value;
+        *colorB = gBtlCommandRecords[index].charColorB;
     }
     else
     {

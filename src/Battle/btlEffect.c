@@ -2944,16 +2944,12 @@ u16 id;
     btlActionSelection(destination)->targetUid = source->uid;
 }
 
-/* W357 measured func_002c0ac0: opt_lifetimes on nd574/824B -> nd572/824B; window 880B. */
+/* measured: opt_lifetimes on gives the two target searches their retail registers (31 -> 0 edits). */
 #pragma opt_lifetimes on
-// FUN_002C0AC0 NONMATCHING
+// FUN_002C0AC0
 void func_002c0ac0(BtlAction* action, BtlTargetSelection* selection)
 {
-    /* Residual: 2 edits. Retail reads the two status words as (base + 0x1c) + offset and (base + 0x20) + offset (addiu, then addu, load at 0); the typed spelling (`gBtlSkillTable[id].unk_1c`, 17 edits),
- * `(&gBtlSkillTable->unk_1c)[id * 11]` (28), a `u32*` view (15), the `(BtlSkillData*)((s32)base + skillOffset)->unk_1c` cast (16) and the E.5a index-first cast (2, kept) all fold the member offset into the load.
- * Only `*(u32*)((s32)gBtlSkillTable + 0x1c + skillOffset)` (and `+ 0x20`) measures 0, and that is the banned raw-offset form (ruled: E.5a is not extended to a literal member offset). */
-    u32 skillOffset;
-    BtlSkillData* skill;
+    u16 skillId;
     u32 status;
     u16 i;
     u16 bestValue;
@@ -2965,12 +2961,11 @@ void func_002c0ac0(BtlAction* action, BtlTargetSelection* selection)
         case 1:
         case 3:
         case 2:
-            skillOffset = action->target.specificId * sizeof(BtlSkillData);
-            skill = (BtlSkillData*)(skillOffset + (s32)gBtlSkillTable);
-            if (skill->kind == 0) {
-                if (skill->type == 2) {
-                    status = ((BtlSkillData*)(skillOffset + (s32)gBtlSkillTable))->unk_1c; /* addu order: typed [id] and (s32)base + off both measured, 17 edits */
-                    if (status != 0) {
+            skillId = action->target.specificId;
+            if (gBtlSkillTable[skillId].kind == 0) {
+                if (gBtlSkillTable[skillId].type == 2) {
+                    if (gBtlSkillTable[skillId].unk_1c != 0) {
+                        status = gBtlSkillTable[skillId].unk_1c;
                         for (i = 0; i < selection->count; i++) {
                             if (datCalcChkBadStatus(selection->entries[i]->unit->datUnit, status) != 0) {
                                 selection->selected = i;
@@ -2979,8 +2974,8 @@ void func_002c0ac0(BtlAction* action, BtlTargetSelection* selection)
                         }
                     }
                 }
-                status = ((BtlSkillData*)(skillOffset + (s32)gBtlSkillTable))->conditions; /* addu order: as above */
-                if (status != 0) {
+                if (gBtlSkillTable[skillId].conditions != 0) {
+                    status = gBtlSkillTable[skillId].conditions;
                     for (i = 0; i < selection->count; i++) {
                         if (FUN_00301ca0(selection->entries[i]->unit->datUnit, status) == 0) {
                             selection->selected = i;
@@ -2988,8 +2983,7 @@ void func_002c0ac0(BtlAction* action, BtlTargetSelection* selection)
                         }
                     }
                 }
-                skill = (BtlSkillData*)(skillOffset + (s32)gBtlSkillTable);
-                switch (skill->effectKind) {
+                switch (gBtlSkillTable[skillId].effectKind) {
                 case 2:
                 case 5:
                 case 9:
@@ -3010,8 +3004,7 @@ void func_002c0ac0(BtlAction* action, BtlTargetSelection* selection)
                     }
                     break;
                 }
-                skill = (BtlSkillData*)(skillOffset + (s32)gBtlSkillTable);
-                switch (skill->spEffectKind) {
+                switch (gBtlSkillTable[skillId].spEffectKind) {
                 case 2:
                 case 5:
                 case 9:

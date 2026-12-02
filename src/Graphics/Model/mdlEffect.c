@@ -20544,45 +20544,21 @@ void FUN_00347d00(void)
 }
 
 /* Randomize and clamp the two camera-shake displacements, then translate the shake frame by the camera's right axis.
- * Ported from the Persona 4 twin (mdlEffectUpdateShakeFrame at 0x004A7830, found by name), with its pragma set
- * (optimization level 3, scheduling, loop rotation, tail calls, common subexpressions, propagation and loop invariants
- * off).
- * Residual (measured nd 306 / 25 edits, 136 of 136 instructions and the 0x70 frame as retail): retail computes the
- * byte offset of the axis (`idx * 4`) once into a third saved register and forms the three axis addresses lazily
- * after the random call; this compile forms the three axis pointers at the top of the iteration (each with its own
- * shift in a saved register), the lazy form recomputes the shift per use. The twin's byte-offset pointer arithmetic is
- * what keeps the shared offset; no typed spelling measured did (array subscripts, pointer locals, all pragma subsets, a local record of
- * {initial[2], delta[2]}: 42 edits). Measured byte-exact variant (0 edits, relocation words only; banned raw-offset form, not used):
- * `axisOffset = idx * 4;` then `axisAmplitude = (f32 *)((u8 *)delta + axisOffset)` and the same two spellings for the displacement table and the
- * threshold, as the Persona 4 twin writes it. */
-#pragma push
-#pragma optimization_level 3
-/* Removing this loses FUN_00347D60 (NONMATCHING nd304 -> NONMATCHING nd316) - measured. */
-#pragma schedule off
-#pragma opt_loop_invariants off
-#pragma opt_rotateloops off
-#pragma tailcall off
-/* Removing this loses FUN_00347D60 (NONMATCHING nd304 -> NONMATCHING nd351) - measured. */
-#pragma opt_common_subs off
-#pragma opt_propagation off
+ * Residual (7 instruction edits): the shared axis offset, calls and both multiply-adds match. Only the FP registers
+ * for displacement, its magnitude and zero differ between the first random step and the two directional updates. */
 // FUN_00347D60 NONMATCHING
 void mdlEffectUpdateShakeFrame(void)
 {
-    f32 *axisThreshold;
     f32 delta[2];
     f32 initial[2] = {0.6f, 0.6f};
     RwV3d translation;
     s32 idx;
-    f32 *axisDisplacement;
-    f32 *axisAmplitude;
     f32 amplitude;
     f32 step;
     f32 horizontalDisplacement;
-    f32 magnitude;
+    f32 fade;
     f32 percentScale;
-    f32 signZero;
     f32 displacement;
-    f32 randomSample;
     RwFrame *cameraFrame;
 
     if (gEffectShakePending == 0) {
@@ -20593,51 +20569,38 @@ void mdlEffectUpdateShakeFrame(void)
     delta[0] = percentScale * gEffectShakeAmplitudeH;
     delta[1] = percentScale * gEffectShakeAmplitudeV;
     for (idx = 0; idx < 2; idx++) {
-        axisAmplitude = &delta[idx];
-        axisDisplacement = &gEffectShakeDisplacement[idx];
-        axisThreshold = &initial[idx];
-        amplitude = *axisAmplitude;
-        if (amplitude != 0.0f) {
-            step = 0.5f;
-            randomSample = effMiscRandFloat(NULL);
-            {
-                const f32 weightedRandom = 0.5f * (amplitude * randomSample);
-
-                signZero = 0.0f;
-                step = step * amplitude + weightedRandom;
-            }
-            displacement = *axisDisplacement;
-            magnitude = fabsf(displacement);
-            if (!(magnitude < (amplitude * *axisThreshold))) {
-                if (displacement <= signZero) {
-                    *axisDisplacement = displacement + step;
+        if (delta[idx] != 0.0f) {
+            amplitude = delta[idx];
+            step = 0.5f * amplitude + 0.5f * (amplitude * effMiscRandFloat(NULL));
+            displacement = gEffectShakeDisplacement[idx];
+            if (!(fabsf(displacement) < amplitude * initial[idx])) {
+                if (displacement <= 0.0f) {
+                    gEffectShakeDisplacement[idx] = displacement + step;
                 } else {
-                    *axisDisplacement = displacement - step;
+                    gEffectShakeDisplacement[idx] = displacement - step;
                 }
             } else {
                 f32 random2 = effMiscRandFloat(NULL);
+                f32 offset = step * (random2 - 0.5f);
 
-                magnitude = step * (random2 - 0.5f);
-                *axisDisplacement = 0.0f + *axisDisplacement + 2.0f * magnitude;
+                gEffectShakeDisplacement[idx] = 0.0f + gEffectShakeDisplacement[idx] + 2.0f * offset;
             }
-            displacement = -amplitude;
-            if (*axisDisplacement < displacement) {
-                *axisDisplacement = displacement;
+            if (gEffectShakeDisplacement[idx] < -amplitude) {
+                gEffectShakeDisplacement[idx] = -amplitude;
             }
-            if (!(*axisDisplacement <= amplitude)) {
-                *axisDisplacement = amplitude;
+            if (!(gEffectShakeDisplacement[idx] <= amplitude)) {
+                gEffectShakeDisplacement[idx] = amplitude;
             }
         }
     }
     cameraFrame = kwlnGetMainCamera()->object.object.parent;
     horizontalDisplacement = gEffectShakeDisplacement[0];
-    magnitude = gEffectShakeFade;
-    translation.x = magnitude * (cameraFrame->modelling.right.x * horizontalDisplacement);
-    translation.y = magnitude * (gEffectShakeDisplacement[1] + cameraFrame->modelling.right.y * horizontalDisplacement);
-    translation.z = magnitude * (cameraFrame->modelling.right.z * horizontalDisplacement);
+    fade = gEffectShakeFade;
+    translation.x = fade * (cameraFrame->modelling.right.x * horizontalDisplacement);
+    translation.y = fade * (gEffectShakeDisplacement[1] + cameraFrame->modelling.right.y * horizontalDisplacement);
+    translation.z = fade * (cameraFrame->modelling.right.z * horizontalDisplacement);
     RwFrameTranslate(gEffectShakeFrame, &translation, rwCOMBINEREPLACE);
 }
-#pragma pop
 
 
 #pragma push
