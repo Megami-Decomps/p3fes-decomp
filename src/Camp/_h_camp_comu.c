@@ -5566,7 +5566,6 @@ void FUN_001474f0(CampEquipmentPanelWork* work)
 
 
 
-typedef int bool;
 #ifndef UINT32_C
 #define UINT32_C(x) x##u
 #endif

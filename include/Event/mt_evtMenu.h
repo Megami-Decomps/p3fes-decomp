@@ -147,7 +147,7 @@ s32 FUN_00366eb0(s32 mode, s16 arg, EvtEventWork* menu); // commit handler: copy
  // main event task: first update
  // main event task: destroy
  // creates the main event task
-void FUN_00385b90(void); // ignores its argument; retail passes the work pointer through
+void FUN_00385b90(EvtEventWork* work); // ignores its argument (the body is empty); retail passes the work pointer through
  // event state: waits for the resume task
  // event state: waits for the effect to finish
  // unlink and free a child node

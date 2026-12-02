@@ -60,7 +60,6 @@ static const char *sBcmLabelSupport = "Support"; // 007cc410
 const char* func_00171110(s16, s16);
 void FUN_001FEF90(u32);
 void bppMain0020ed70(void);
-void bpRes0021bb00();
 void bpcAddSelectedUnit(u32 param_1);
 void func_0021bcb0(void);
 u32 bpRes0021bab0(void);

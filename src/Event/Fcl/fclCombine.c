@@ -48,7 +48,6 @@ static char sFclFusionExpFormat[4] = "%d"; // 007CD76C
 static char sFclFusionNameFormat[4] = "%s"; // 007CD750
 static RwRGBA sFclLevelUpShade = {255, 255, 255, 0}; // 007CD768
 extern int printf(const char* fmt, ...);
-extern void H_Dbprt_FmtLog(const char* fmt, ...);
 u32 FUN_004173e0(KwlnTask *task);
 /* FUSION_PROTOS */
 

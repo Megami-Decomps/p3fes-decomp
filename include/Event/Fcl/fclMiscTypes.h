@@ -148,7 +148,7 @@ typedef struct FclMiscRequest
     NmMesWindow handle; // 0x10
     s32 argA;            // 0x20
     s32 argB;            // 0x24
-    u32 resource;        // 0x28
+    struct BmdHeader *resource; // 0x28
     s32 slotIndex;       // 0x2c
 } FclMiscRequest;
 

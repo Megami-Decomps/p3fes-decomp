@@ -15,7 +15,6 @@
 #include "Kosaka/Field/k_fldFrame.h"
 #include "Kernel/Kwln/kwln.h"
 #include "Graphics/Model/mdlEffect.h"
-extern void FUN_00385b90();
 /* The effect-preview start (mt_misc.c: work, two page values) stays unprototyped here: retail rereads both page values for the call, which a
  * prototyped call does not (measured: 20 edit instructions in FUN_00373700 with the prototype). */
 void FUN_00395550();
@@ -8823,7 +8822,7 @@ void FUN_00385b20(EvtEventWork* menu)
 // FUN_00385b90
 
 
-void FUN_00385b90(void)
+void FUN_00385b90(EvtEventWork* work)
 
 
 

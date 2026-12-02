@@ -22,7 +22,6 @@ s32 FUN_0017d800(void);
 
 
 
-extern void H_Dbprt_FmtLog(const char* fmt, ...);
 
 
 /* FUSION_GLOBALS */
@@ -149,7 +148,6 @@ extern void FUN_0016bc80(s32, u16, void *);
 extern void FUN_0016bdb0(s32, u16, void *);
 
 extern s32 FUN_003a2580(s32); /* lint: allow H011 -- fclMiscUpdateHandle's "< 0" test uses the full s32 return register. */
-extern s32 func_00119a60(s32);
 
 
 
@@ -437,7 +435,7 @@ void fclMiscSetWord14(u32 value)
     ((SceneContext *)iGpffffb98c)->sortCharacters = value;
 }
 // FUN_003C8DD0
-void fclMiscSetStatusCode(u32 code)
+void fclMiscSetStatusCode(BmdHeader* code)
 {
   iGpffffb98c->source = code;
 }
@@ -449,7 +447,7 @@ u32 FUN_003c8de0(s32 slotIndex, s32 argA, s32 argB, u16 mode)
   FclAssistManager* work;
   FclMiscRequest* request;
   NmNode* node;
-  u32 resource;
+  BmdHeader* resource;
 
   work = iGpffffb98c;
   K_ASSERT(work->source != 0, 0x4ae);
@@ -562,13 +560,13 @@ void FUN_003c9000(int x, int y, f32 depth, u8 alpha, int slot, u32 frame, f32 sc
 // FUN_003C91B0
 
 
-u8 FUN_003c91b0(NmMesWindow* handle, u32 resource)
+u8 FUN_003c91b0(NmMesWindow* handle, BmdHeader* resource)
 {
   s32 id;
 
   FclMiscHandleReset(handle);
   if (handle->handle < 0) {
-    id = FUN_003a2d80(resource);
+    id = itfMesMngInitialize(resource);
     handle->handle = id;
     FUN_003a4360(id, 5);
     return 1;
@@ -697,21 +695,21 @@ void FUN_003c9570(s32 window)
   int sizeTable[6] = {400, 4, 200, 2, 500, 6};
   int specialHeights[3] = {128, 78, 178};
 
-  if ((short)(width = FUN_003af380()) == -1) {
+  if ((short)(width = frTagTableGetArgument2()) == -1) {
     special = 1;
-    index = FUN_003af390();
+    index = frTagTableGetArgument3();
     width = sizeTable[index * 2];
     height = sizeTable[index * 2 + 1] * 25;
   }
   else {
-    height = FUN_003af390() * 25;
+    height = frTagTableGetArgument3() * 25;
   }
 
-  if ((short)(x = FUN_003af360()) == -1) {
+  if ((short)(x = frTagTableGetArgument0()) == -1) {
     x = 0x140 - (width >> 1);
   }
 
-  y = FUN_003af370();
+  y = frTagTableGetArgument1();
   if ((short)y == -1) {
     y = 0xe0 - (height >> 1);
   }
@@ -1129,7 +1127,7 @@ u32 FUN_003ca660(KwlnTask* task)
 void FUN_003ca6b0(KwlnTask* task)
 {
   FclMiscScreenWork* work;
-  s32 resource;
+  void* resource;
 
   work = kwlnTaskGetWorkData(task);
   resource = func_00119a60(6);
@@ -1581,7 +1579,7 @@ KwlnTask* FUN_003cda60(KwlnTask* parent, s32 unused)
   work->effectId = 0;
   work->state = 1;
   FUN_004c31b0(180.0f,&work->matrix40,&translation,0);
-  FUN_004c35d0(&work->matrix40,&rotation,2);
+  RwMatrixTranslate(&work->matrix40,&rotation,2);
   work->color = color;
   FUN_0016bc80(0,work->effectId,&work->ambientColor);
   FUN_0016bdb0(0,work->effectId,&work->directionalColor);
@@ -2354,7 +2352,6 @@ extern void (*PTR_LAB_007bb510[])();
 extern f32 cosf(f32);
 
 
-extern void H_Dbprt_FmtLog(const char* fmt, ...);
 /* FUSION_PROTOS */
 
 

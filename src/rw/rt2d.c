@@ -17,7 +17,7 @@ u64 FUN_004b62a0(int param_1,u64 param_2,u64 param_3,u64 param_4,
             u32 *param_5);
 u32 FUN_004b97f0(int param_1);
 u64 FUN_004b8630(u64 param_1,float *param_2);
-u32 FUN_004b2ba0(int param_1);
+u32 FUN_004b2ba0(int param_1,int param_2);
 int FUN_004b3440(int param_1);
 u32 FUN_004b91b0(void);
 long FUN_004b90a0(u64 param_1);
@@ -51,7 +51,7 @@ bool FUN_004b1b90(int param_1);
 
 /* externs for implicitly called functions */
 extern u32 FUN_004b1a30(u32 *param_1);
-extern u32 FUN_004b1a40(u32 *param_1);
+extern u32 FUN_004b1a40(u32 *param_1,int param_2);
 extern f32 Rt2dAnimGetCurrentTime(f32 *param_1);
 extern f32 Rt2dAnimGetFinalKeyFrameListTime(int param_1);
 extern int FUN_004b1a80(u32 *param_1);
@@ -1009,12 +1009,12 @@ u32 FUN_004b1a30(u32 *param_1)
 #pragma optimization_level 2
 #pragma schedule on
 // FUN_004B1A40
-u32 FUN_004b1a40(u32 *param_1)
+u32 FUN_004b1a40(u32 *param_1,int param_2)
 
 {
   int iVar1;
   
-  iVar1 = FUN_004c21b0(*param_1);
+  iVar1 = FUN_004c21b0(*param_1,param_2);
   return *(u32 *)(iVar1 + 4);
 }
 #pragma schedule off
@@ -1676,12 +1676,12 @@ u64 FUN_004b2b40(u64 param_1)
 }
 #pragma schedule on
 // FUN_004B2BA0
-u32 FUN_004b2ba0(int param_1)
+u32 FUN_004b2ba0(int param_1,int param_2)
 
 {
   u32 *puVar1;
   
-  puVar1 = (u32 *)FUN_004c21b0(*(u32 *)(param_1 + 4));
+  puVar1 = (u32 *)FUN_004c21b0(*(u32 *)(param_1 + 4),param_2);
   return *puVar1;
 }
 #pragma schedule off
@@ -2129,7 +2129,7 @@ int FUN_004b3490(int param_1)
 int FUN_004b34d0(int param_1,int param_2)
 
 {
-  return FUN_004c21b0(*(u32 *)(param_1 + 0x10));
+  return FUN_004c21b0(*(u32 *)(param_1 + 0x10),param_2);
 }
 #pragma optimization_level 2
 // FUN_004B34E0 NONMATCHING
@@ -3069,7 +3069,7 @@ u64 FUN_004b4860(u64 param_1,u64 param_2)
 int FUN_004b4a60(int param_1,int param_2)
 
 {
-  return FUN_004c21b0(*(u32 *)(param_1 + 8));
+  return FUN_004c21b0(*(u32 *)(param_1 + 8),param_2);
 }
 #pragma optimization_level 2
 // FUN_004B4A70 NONMATCHING
@@ -3295,7 +3295,7 @@ long func_004b5000(float param_1,long param_2)
       }
       lVar7 = FUN_004b1a80(puVar3 + 1);
       if (0 < lVar7) {
-        pfVar4 = (float *)FUN_004b1a40(puVar3 + 1);
+        pfVar4 = (float *)FUN_004b1a40(puVar3 + 1,0);
         fVar11 = *pfVar4;
         fVar10 = (int)((float)FUN_004b1ae0((int)(puVar3 + 1)));
         fVar11 = fVar10 - fVar11;

@@ -35,7 +35,6 @@ void FUN_00215770();
 void FUN_0021bb60();
 void bsaMainBeginAnalyze();
 void FUN_00248500();
-void bpRes0021bb00();
 void basClearAnalyzePending(void); // bas_main.c
 void FUN_0024cf00(s32 mode);
 u32 baiMainIsActive(void);
@@ -796,7 +795,7 @@ void bpRoot001febf0(s32 mode)
     work = (BpRootWork*)sBtlPanelTask->workData;
     work->mode33310 = mode;
     work->flags |= 0x4000;
-    bpRes0021bb00();
+    bpRes0021bb00(mode);
 }
 
 

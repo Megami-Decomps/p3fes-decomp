@@ -6,6 +6,7 @@
 
 #include "type.h"
 #include "Event/Fcl/fclCombineTypes.h"
+#include "Main/Battle/Data/datEquipment.h"
 
 #define FCL_SHOP_COUNT 9
 #define FCL_SHOP_MAX_SOCIAL_LEVEL 10
@@ -360,14 +361,7 @@ typedef struct FclShopItemSource {
     s16 tradeFlags;    /* 0x00 */
     s8 month;          /* 0x02 */
     s8 day;            /* 0x03 */
-    u16 id;             /* 0x04 */
-    u8 unk_06[2];       /* 0x06 */
-    u32 flags;          /* 0x08 */
-    u8 kind;            /* 0x0c */
-    u8 effect;          /* 0x0d */
-    u16 stat0;          /* 0x0e */
-    u16 stat1;          /* 0x10 */
-    u8 unk_12[6];       /* 0x12 */
+    DatEquipment equipment; /* 0x04. The item database record func_001828d0 fills */
     s32 price;          /* 0x18 */
 } FclShopItemSource;
 typedef char FclShopItemSourceSizeCheck[(sizeof(FclShopItemSource) == 0x1c) ? 1 : -1];

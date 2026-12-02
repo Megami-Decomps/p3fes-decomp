@@ -2325,7 +2325,7 @@ void FUN_003d9820(FclShopResultTask *arg0,u32 arg1,u32 arg2)
 }
 
 // FUN_003D9C90
-void fclCombineMisc003d9c90(s32 unused, NmNode* node)
+s32 fclCombineMisc003d9c90(s32 unused, NmNode* node)
 {
     FclCombineItemWork* work;
 

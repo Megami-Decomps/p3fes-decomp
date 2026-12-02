@@ -4289,7 +4289,7 @@ void FUN_005a07e0(u64 param_1,u64 param_2,u64 param_3);
 void FUN_005a0830(u64 param_1,u64 param_2,u64 param_3,u64 param_4);
 void FUN_005a0928(u64 param_1,u32 *param_2,u16 *param_3);
 void FUN_005a09b8(int param_1,int param_2,int param_3);
-void func_005a0b00(u32 param_1,u32 param_2,int param_3);
+void func_005a0b00(int param_3,f32 param_1,f32 param_2);
 u8 FUN_005a0b68(float param_1,float param_2);
 f32 func_005a0b98(int param_1,f32 *param_2,f32 *param_3);
 u32 FUN_005a0bb0(int param_1);

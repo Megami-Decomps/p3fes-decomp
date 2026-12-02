@@ -14,7 +14,7 @@
 #include "Kosaka/Field/k_fldrc.h"
 #include "Main/Battle/Result/br_friend.h"
 
-KwlnTask* func_00188640(void);
+#include "Main/Game/game_support.h"
 #include "Event/Comu/comuFunction.h"
 #include "Main/admini.h"
 #include "Main/g_data.h"
@@ -3597,7 +3597,6 @@ void H_Free(void* memory);
 #include "h_fade.h"
 #include "h_cdvd.h"
 #include "Kernel/h_malloc.h"
-#include "Main/Game/game_support.h"
 #include "h_cdvd.h"
 #include "libm.h"
 

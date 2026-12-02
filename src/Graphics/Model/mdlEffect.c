@@ -173,10 +173,6 @@ void mdlEffectAdvanceTrackQuad(MdlEffectTrackInstance *player, MdlEffectTrack *t
 void mdlEffectEvalSubPose(MdlEffectTrackInstance *instance, MdlEffectTrackOutput *output);
 void mdlEffectWrapTrackFrames(MdlEffectTrackInstance *param_1,u32 param_2);
 RwTexture *FUN_00322da0(MdlEffectTrackInstance *param_1,int param_2);
-struct MdlEffectFrameAnim *FUN_00322dc0(u32 *param_1);
-void FUN_00322f20(struct MdlEffectFrameAnim *param_1);
-struct MdlEffectFrameAnim *FUN_00322fb0(struct MdlEffectFrameAnim *param_1);
-void FUN_00322fd0(struct MdlEffectFrameAnim *param_1,u32 param_2,struct MdlEffectFrameResult *param_3);
 typedef struct MdlEffectSingleClone {
     u16 id; /* +0x00 */
     u8 pad02[2];

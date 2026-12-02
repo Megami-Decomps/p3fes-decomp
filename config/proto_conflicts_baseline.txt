@@ -57,11 +57,9 @@ comuTimerCreateProcessTask | 1
 datGetScenarioMode | 2
 fclCombineList003db580 | 1
 fclCombineList003def80 | 1
-fclMiscSetStatusCode | 1
 func_0010a240 | 1
 func_0010a370 | 1
 func_00116f10 | 1
-func_00119a60 | 1
 func_0013bcb0 | 1
 func_0016bc80 | 1
 func_0016bdb0 | 1

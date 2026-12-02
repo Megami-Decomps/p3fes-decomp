@@ -4660,7 +4660,6 @@ typedef u8 undefined1;
 typedef u16 undefined2;
 typedef u32 undefined4;
 typedef u64 undefined8;
-typedef int bool;
 typedef unsigned long ulong;
 typedef struct CampFloatPair
 {

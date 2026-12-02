@@ -36,7 +36,7 @@ struct FclAssistManager {
     NmContext *entries;
     s32 flags;
     u8 pad08[4];
-    s32 source;
+    struct BmdHeader *source;
     u8 pad10[4];
     u32 stateFlags;
     NmContext *pending;

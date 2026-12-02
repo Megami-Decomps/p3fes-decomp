@@ -2727,7 +2727,7 @@ s32 FUN_003f1690(void *record)
 u32 FUN_003f1720(u32 itemId, s32 amount)
 {
     u32 result;
-    u8 record[24];
+    DatEquipment record;
     s32 category = -1;
     DatPairKey key;
 
@@ -2737,8 +2737,8 @@ u32 FUN_003f1720(u32 itemId, s32 amount)
     case 1:
     case 2:
     case 3:
-        func_001828d0(itemId, record);
-        result = FUN_003f1690(record);
+        func_001828d0(itemId, &record);
+        result = FUN_003f1690(&record);
         break;
     case 4: {
         s16 count = amount;
@@ -7315,7 +7315,7 @@ u32 FUN_003fe5d0(FclShopListOwner *task)
 }
 
 // FUN_003FE690
-u32 FUN_003fe690(u32 task, FclShopItem *item, s32 unused)
+u32 FUN_003fe690(NmContext* task, FclShopItem *item, s32 unused)
 {
     FclShopDbRecord *record;
     s32 category;
@@ -7346,7 +7346,7 @@ u32 FUN_003fe690(u32 task, FclShopItem *item, s32 unused)
 }
 
 // FUN_003FE7D0
-u32 FUN_003fe7d0(u32 task, FclShopListLink *link)
+u32 FUN_003fe7d0(NmContext* task, FclShopListLink *link)
 {
     FclShopSkillNode *node = ((FclShopListMeta *)link->obj)->data;
 
@@ -7364,9 +7364,9 @@ NmContext *FUN_003fe850(u16 title, FclShopItem *item)
 {
     FclShopListOwner *owner;
     FclShopListWork *work;
-    u32 task;
+    NmContext *task;
 
-    task = (u32)FUN_003c58f0(0, 0x58, 6, 0x1e);
+    task = FUN_003c58f0(0, 0x58, 6, 0x1e);
     owner = (FclShopListOwner *)task;
     work = nmContextManager(owner)->work;
     work->unk_04 = title;
@@ -8752,8 +8752,8 @@ u32 FUN_00401de0(FclShopItemSource *source, FclShopItem *item, DatPersonaWork *p
     skill = rawSkill;
     if (rawSkill != 0) {
         source->tradeFlags |= 2;
-        K_ASSERT(&source->id != NULL, 0x1b2f);
-        func_001828d0(skill, &source->id);
+        K_ASSERT(&source->equipment.id != NULL, 0x1b2f);
+        func_001828d0(skill, &source->equipment);
     } else {
         itemId = item->id;
         if (fclShopIsOpenCard(itemId) != 0) {
@@ -8778,26 +8778,26 @@ u32 FUN_00401de0(FclShopItemSource *source, FclShopItem *item, DatPersonaWork *p
         K_ASSERT(rule != NULL, 0x1b37);
         skillId = rule->skill;
         weapon = func_00170d60((s16)skillId); /* sign extension at 00402134 */
-        source->id = skillId;
-        source->flags = weapon->categoryMask;
-        FUN_003f1a10(source->flags);
-        /* Retail reloads source->id with lh at 00402158 after the call at 00402150. */
-        skillId = source->id;
+        source->equipment.id = skillId;
+        source->equipment.type = weapon->categoryMask;
+        FUN_003f1a10(source->equipment.type);
+        /* Retail reloads source->equipment.id with lh at 00402158 after the call at 00402150. */
+        skillId = source->equipment.id;
         func_00170d60((s16)skillId);
         range = FUN_00401c90(&rule->ranges, persona);
         K_ASSERT(range != NULL, 0x1afa);
-        source->stat0 = range->stat0;
-        source->stat1 = range->stat1;
+        source->equipment.firstStat = range->stat0;
+        source->equipment.secondStat = range->stat1;
         stage = FUN_00401cf0(persona);
         K_ASSERT(stage != NULL, 0x1b05);
-        source->effect = stage->effect[gPersonaTable[persona->id].arcana - 1];
+        source->equipment.effect = stage->effect[gPersonaTable[persona->id].arcana - 1];
         if (episode) {
             slotRow = FUN_00401d90(persona);
             K_ASSERT(slotRow != NULL, 0x1b51);
-            K_ASSERT(&source->id != NULL, 0x1b52);
-            source->stat0 = slotRow->stat0;
-            source->stat1 = slotRow->stat1;
-            source->effect = slotRow->effect;
+            K_ASSERT(&source->equipment.id != NULL, 0x1b52);
+            source->equipment.firstStat = slotRow->stat0;
+            source->equipment.secondStat = slotRow->stat1;
+            source->equipment.effect = slotRow->effect;
         }
     }
     today = (s16)datGetDaysSinceApr5();
@@ -8809,8 +8809,8 @@ u32 FUN_00401de0(FclShopItemSource *source, FclShopItem *item, DatPersonaWork *p
     source->month = clndGetMonthFromDaysSinceApr5(date);
     source->day = clndGetDayOfMonthFromDaysSinceApr5(date);
     source->tradeFlags |= 1;
-    if (fclShopSkillFlagUnset(FUN_00401800(source->id))) {
-        source->price = fclShopTradePrice((s16)source->id); /* lh at 00402320 */
+    if (fclShopSkillFlagUnset(FUN_00401800(source->equipment.id))) {
+        source->price = fclShopTradePrice((s16)source->equipment.id); /* lh at 00402320 */
     } else {
         source->price = persona->level / 5 + 1;
     }
@@ -8825,15 +8825,15 @@ void FUN_00402400(FclShopItemSource *source, FclShopItem *item)
 {
     u32 attrs;
 
-    item->id = source->id;
+    item->id = source->equipment.id;
     item->count = 1;
-    item->effect = source->effect;
-    item->kind = source->kind;
-    attrs = FUN_003f1a10(source->flags);
+    item->effect = source->equipment.effect;
+    item->kind = source->equipment.unk_08;
+    attrs = FUN_003f1a10(source->equipment.type);
     item->attrs = attrs;
     item->price = 1;
-    item->stat[0] = source->stat0;
-    item->stat[1] = source->stat1;
+    item->stat[0] = source->equipment.firstStat;
+    item->stat[1] = source->equipment.secondStat;
 }
 
 // FUN_00402480
@@ -9096,7 +9096,7 @@ s32 FUN_004032f0(u32 slot)
 // FUN_00403340
 void FUN_00403340(s32 slot)
 {
-    FUN_0017c590();
+    FUN_0017c590(slot);
     FUN_00404470((s16)slot, 0);
 }
 
@@ -9918,7 +9918,7 @@ u32 FUN_00405970(NmContext *ctx, NmNode *link)
 }
 
 // FUN_00405A90
-void FUN_00405a90(u32 unused0, FclShopListLink *link)
+s32 FUN_00405a90(u32 unused0, FclShopListLink *link)
 {
     FclShopSlotMenuItem *data = ((FclShopListMeta *)link->obj)->data;
 
@@ -10633,7 +10633,7 @@ u32 FUN_00409e90(void)
 }
 
 // FUN_00409F20
-void FUN_00409f20(u32 unused0, FclShopListLink *link)
+s32 FUN_00409f20(u32 unused0, FclShopListLink *link)
 {
     FclShopPersonaNode *data = ((FclShopListMeta *)link->obj)->data;
 
@@ -10720,9 +10720,9 @@ void FUN_0040a260(FclShopListOwner *owner)
     FclShopListLink *link;
 
     for (link = owner->list.head; link != NULL; link = link->next) {
-        FclShopItem *item = &((FclShopListNode *)((FclShopListMeta *)link->obj)->data)->item;
+        FclShopPersonaNode *node = ((FclShopListMeta *)link->obj)->data;
 
-        FUN_0017c960(*(u32 *)item);
+        FUN_0017c960(node->persona);
     }
 }
 
@@ -10842,7 +10842,7 @@ s32 FUN_0040a640(const void *leftEntry, const void *rightEntry)
 void FUN_0040a6d0(FclShopListOwner *owner, s32 mode)
 {
     FclShopDrawWork *work = nmContextManager(owner)->work;
-    u32 callbackSet = FUN_003c6fb0();
+    u32 callbackSet = FUN_003c6fb0(owner);
     FclShopListLink *selected = owner->list.cursor;
 
     if (mode == 1) {

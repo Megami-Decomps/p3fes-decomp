@@ -221,7 +221,7 @@ static const RwV3d sFusionModelPosition = {0.0f, 0.0f, 500.0f};
 static const RwV3d sFusionModelAxis = {0.0f, 1.0f, 0.0f};
 static const RwV3d sFusionPanelTiltAxis = {1.0f, 0.0f, 0.0f};
 static const RwV3d sFusionPanelYawAxis = {0.0f, 1.0f, 0.0f};
-extern const RwV3d sFusionPanelSpinAxis __attribute__((aligned(8)));
+extern const RwV3d sFusionPanelSpinAxis;
 f32 DAT_007cda6c;
 extern FclCmbEffScript DAT_006b2aa0[];
 u32 LAB_00417fb0[];

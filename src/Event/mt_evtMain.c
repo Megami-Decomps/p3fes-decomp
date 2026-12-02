@@ -64,7 +64,6 @@ static inline EvtChildNode* evtMenuSelectedChild(EvtEventWork* menu)
 #include "comuSasoi.h"
 #include "itfMesCallees.h"
 #include "Event/Fcl/fclPublic.h"
-extern void FUN_00385b90();
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 extern u32 DAT_007ce5f0; /* event flag set only for the enabled value 1 */
 typedef int code(...);

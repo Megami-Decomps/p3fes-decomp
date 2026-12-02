@@ -18,6 +18,9 @@ s32 datGetEquipmentId();
 #include "Event/Fcl/fclMiscTwinTypes.h"
 #include "Event/Fcl/fclCombineList.h"
 #include "h_cdvd.h"
+#include "frTagTable.h"
+#include "h_perefect2.h"
+#include "h_dbprt.h"
 #include "h_maestro.h"
 #include "uttmx.h"
 #include "h_pad.h"
@@ -40,6 +43,12 @@ s32 datGetEquipmentId();
 #include "Event/Fcl/fclDrawSpriteTypes.h"
 #include "Event/Fcl/fclShopBgTypes.h"
 #include "Main/Battle/Data/datPersona.h"
+#include "h_fade.h"
+#include "h_snd.h"
+#include "h_cutin.h"
+#include "Main/admini.h"
+#include "Script/scrTraceCode.h"
+#include "rw/rwplcore.h"
 
 extern u8 datGetEquipmentEffect(s16 pcId, s32 slot);
 extern u16 func_0016f9f0(s16 pcId, s32 slot);
@@ -294,7 +303,7 @@ u32 FUN_003c8550(FclAssistManager* work);
 u32 FUN_003c8770(FclAssistManager* work, s32 index);
 u32 FUN_003c89a0(void);
 u32 FUN_003c8b50(FclAssistManager* work, FclMiscRequest* request);
-u8 FUN_003c91b0(NmMesWindow* handle, u32 resource);
+u8 FUN_003c91b0(NmMesWindow* handle, BmdHeader* resource);
 u32 FUN_003c9290(NmMesWindow* handle, u32 position, u32 size);
 void FUN_003c9570(s32 window);
 u8 func_003c9790(u32 resource);
@@ -379,7 +388,7 @@ void* fclCombineListUpdateShopDraw2Task(KwlnTask *task);
 u32 FUN_003e0920(void);
 NmContext *FUN_003e0940(void);
 void FUN_003e0950(s32 mode);
-void FUN_003e0a10(s32 unused0);
+void FUN_003e0a10(NmContext* ctx);
 void FUN_003e0b70(void);
 u32 FUN_003e0bb0(void);
 u32 FUN_003e0bc0(void);
@@ -546,8 +555,8 @@ u32 FUN_003fe1f0(FclShopListOwner *task);
 u32 FUN_003fe2b0(void);
 
 u32 FUN_003fe5d0(FclShopListOwner *task);
-u32 FUN_003fe690(u32 task, FclShopItem *item, s32 unused);
-u32 FUN_003fe7d0(u32 task, FclShopListLink *link);
+u32 FUN_003fe690(NmContext* task, FclShopItem *item, s32 unused);
+u32 FUN_003fe7d0(NmContext* task, FclShopListLink *link);
 
 u32 FUN_003fe950(FclShopListOwner *task);
 u32 FUN_003fea10(FclShopListOwner *owner,FclShopOfferList *list,int unused);
@@ -618,7 +627,7 @@ void FUN_004044c0(s32 slot);
 void FUN_004045d0(FclShopListOwner *owner);
 void FUN_00404750(NmContext *task, u32 mode, u32 side);
 
-void FUN_00405a90(u32 unused0, FclShopListLink *link);
+s32 FUN_00405a90(u32 unused0, FclShopListLink *link);
 
 s32 FUN_00405db0(const void *leftEntry, const void *rightEntry);
 void FUN_00405e00(FclShopListOwner *owner);
@@ -633,7 +642,7 @@ void FUN_004072d0(NmContext *owner, s32 row, s32 side);
 u32 FUN_00409c80(NmContext* list);
 NmNode* FUN_003c5a40(NmContext* ctx, u32 id, u32 workSize, const char* text);
 u32 FUN_00409e90(void);
-void FUN_00409f20(u32 unused0, FclShopListLink *link);
+s32 FUN_00409f20(u32 unused0, FclShopListLink *link);
 
 void FUN_0040a260(FclShopListOwner *owner);
 
@@ -811,7 +820,7 @@ s32 fclCombineMisc003d74b0(u32 personaId);
 s32 fclCombineMisc003d7a30(FclCombineEntry* persona, FclCombineEntry** record, s32 mode);
 u32 fclCombineMisc003d8230(FclCombineResult *result, DatPersonaWork **choices, s32 resultIndex);
 s32 fclCombineMisc003d8830(s32 spread);
-void fclCombineMisc003d9c90(s32 unused, NmNode* node);
+s32 fclCombineMisc003d9c90(s32 unused, NmNode* node);
 
 
 void fclMiscCloseActiveHandle(void);

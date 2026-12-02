@@ -2678,7 +2678,7 @@ void FUN_002dad00(void)
 {
     u8* stream;
     BtlPreloadEntry* entries;
-    u8* record;
+    BmdHeader* record;
     s32 offset;
     u32 randomValue;
     u16 mode;
@@ -2698,7 +2698,7 @@ void FUN_002dad00(void)
         stream = gBtl->soundBankCdvd->fileMemory;
         entries = (BtlPreloadEntry*)stream;
         offset = entries[(u16)gBtl->preloadSlots[1].id].offset;
-        record = stream + offset;
+        record = (BmdHeader*)(stream + offset);
         fclMiscSetStatusCode(record);
         randomValue = datCalcRand((u32)FUN_003a3010(record));
         FUN_003c8de0(gBtl->soundBank, randomValue, 0, 0);

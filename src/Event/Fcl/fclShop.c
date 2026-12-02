@@ -5764,7 +5764,7 @@ typedef struct FclShopGuideWork {
 #pragma push
 /* Removing this loses FUN_003eee80 (MATCH nd0 -> MISMATCH nd364) - measured W161. */
 #pragma opt_loop_invariants on
-u32 FUN_003eee80(u32 unused, NmNode* handle)
+u32 FUN_003eee80(NmContext* ctx, NmNode* handle)
 {
     typedef struct ShopMaskPair
     {
@@ -5782,7 +5782,7 @@ u32 FUN_003eee80(u32 unused, NmNode* handle)
         ShopEntry* entries;
         u32 count;
     } ShopEntryGroup;
-    s32 mode = *(s32*)FUN_003c5460();
+    s32 mode = *(s32*)FUN_003c5460(ctx);
     ShopMaskPair masks[9] = { { 0x1, 0x2 }, { 0x4, 0x8 }, { 0x10, 0x20 }, { 0x40, 0x80 }, { 0x100, 0x200 }, { 0x400, 0x800 }, { 0x1000, 0x2000 }, { 0x4000, 0x8000 }, { 0x10000, 0x20000 } };
     s32 durations[10] = { 5, 5, 5, 5, 5, 5, 5, 5, 5, 5 };
     ShopEntry group0Storage[5] = { { -200, 0, 0 }, { -200, 0, 1 }, { -200, 0, 2 }, { -200, 0, 3 }, { -200, 0, 4 } };

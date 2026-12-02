@@ -16,13 +16,16 @@ struct FclShopReward *FUN_00403880(s16 slot);
 s32 FUN_00403900(s16 slot);
 
 typedef struct BmdHeader BmdHeader;
+typedef struct KwlnTask KwlnTask;
+typedef struct RwRGBAReal RwRGBAReal;
+
 u32 func_003c94e0(BmdHeader* bmd);
 
 u8 func_003c9790(u32 resource);
 
 void FUN_003c88d0(void);
 
-void fclMiscSetStatusCode(u32 code);
+void fclMiscSetStatusCode(BmdHeader* code);
 
 s32 fclCombine003cf630(void);
 
@@ -32,17 +35,10 @@ s32 fclCombine003cf3a0(s32 wantAlt);
 
 void fclCombine003cf5d0(void);
 
-u32 func_003c94e0(BmdHeader* bmd);
-
-typedef struct KwlnTask KwlnTask;
 void FUN_003cde70(KwlnTask* task, s32 flags);
 
-typedef struct KwlnTask KwlnTask;
-typedef struct RwRGBAReal RwRGBAReal;
 void FUN_003ce060(KwlnTask* task, RwRGBAReal* value, s32 mode);
 
-typedef struct KwlnTask KwlnTask;
-typedef struct RwRGBAReal RwRGBAReal;
 void FUN_003ce180(KwlnTask* task, RwRGBAReal* value, s32 mode);
 
 s16 fclCombine003cf160(s32 id, s32 mask);

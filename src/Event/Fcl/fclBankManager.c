@@ -39,7 +39,6 @@ extern f32 cosf(f32);
 extern f32 sinf(f32);
 
 
-extern void H_Dbprt_FmtLog(const char* fmt, ...);
 
 
 
@@ -184,9 +183,9 @@ void* FUN_003cfe50(KwlnTask* task)
 #pragma opt_loop_invariants off
 
 // FUN_003d02e0
-s32 fclCombine003d02e0(void)
+NmContext* fclCombine003d02e0(void)
 {
-    return (u32)gFclBankContext;
+    return gFclBankContext;
 }
 
 // FUN_003d02f0
@@ -718,11 +717,11 @@ s32 fclCombine003d2640(FclBankWork* owner)
 }
 
 // FUN_003D26C0
-s32 fclCombine003d26c0(s32 unused, NmNode* node)
+s32 fclCombine003d26c0(NmContext* ctx, NmNode* node)
 {
     FclCombineWork* work;
 
-    FUN_003c5460();
+    FUN_003c5460(ctx);
     work = FUN_003c5470(node);
     work->unk_0c = 0;
     work->unk_08 = 0;

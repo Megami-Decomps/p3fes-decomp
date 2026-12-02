@@ -85,6 +85,8 @@ s32 FUN_0017bc20(s16 player, s16 sourcePlayer, u16 skillId, u32 extra);
 #include "rw/rwTextureInternal.h"
 #include "rw/rwplcore.h"
 #include "Camp/_h_camp_persona.h"
+#include "h_snd.h"
+typedef int bool;
 extern void FUN_0012e170(void* atlas, s32 baseTile, CampVec2 position, s32 scale, u8 red, u8 green, u8 blue, s32 alpha, s32 value, s32 digits);
 extern void* func_00170e90(s16 id);
 extern u8 FUN_00175200(s16 heroPersonaIdx);
@@ -111,7 +113,6 @@ KwlnTask* h_campSystemCreateNewCampSkillDrawTask(KwlnTask* parent, u32 priority)
 extern KwlnTask* h_campComuCreateDrawTask(KwlnTask* parent, u32 priority, CampVec2 unusedOrigin);
 extern void func_001958a0(void* source, KwlnTask* destination);
 extern void func_001957b0(KwlnTask* source, KwlnTask* destination);
-extern void sdkSndStartStream(s32 bank, s32 cue, s32 variant, s32 pan);
 extern u32 func_0018b700(void* animation);
 
 /* One name per level 1..6; the seventh slot repeats the sixth. Retail indexes these with `level - 1`. */

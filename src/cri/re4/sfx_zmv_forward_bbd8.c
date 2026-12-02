@@ -12,7 +12,7 @@ typedef struct SfxZmvForwardBbd8A0Obj {
 
 extern Uint32 func_005a0b00(Uint32 handle, float nearPlane, float farPlane);
 
-extern Uint32 func_005a0b98(Uint32 handle, float nearPlane, float farPlane);
+extern Uint32 func_005a0b98(Uint32 handle, float *nearPlane, float *farPlane);
 
 // FUN_0059FF48
 Uint32 func_0059ff48(SfxZmvForwardBbd8A0Obj *a0, float nearPlane, float farPlane)
@@ -21,7 +21,7 @@ Uint32 func_0059ff48(SfxZmvForwardBbd8A0Obj *a0, float nearPlane, float farPlane
 }
 
 // FUN_0059FF60
-Uint32 func_0059ff60(SfxZmvForwardBbd8A0Obj *a0, float nearPlane, float farPlane)
+Uint32 func_0059ff60(SfxZmvForwardBbd8A0Obj *a0, float *nearPlane, float *farPlane)
 {
 	return func_005a0b98(a0->field_24, nearPlane, farPlane);
 }

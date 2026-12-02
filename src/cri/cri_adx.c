@@ -136762,7 +136762,7 @@ void FUN_005a09b8(int param_1,int param_2,int param_3)
 // FUN_005A0B00 NONMATCHING
 
 
-void func_005a0b00(u32 param_1,u32 param_2,int param_3)
+void func_005a0b00(int param_3,f32 param_1,f32 param_2)
 
 
 
@@ -136772,7 +136772,7 @@ void func_005a0b00(u32 param_1,u32 param_2,int param_3)
 
 
 
-  lVar1 = ((code)FUN_005a0b68)();
+  lVar1 = FUN_005a0b68(param_1,param_2);
 
   if (lVar1 != 1) {
 
@@ -136780,9 +136780,9 @@ void func_005a0b00(u32 param_1,u32 param_2,int param_3)
 
   }
 
-  *(u32 *)(param_3 + 0x40) = param_2;
+  *(f32 *)(param_3 + 0x40) = param_2;
 
-  *(u32 *)(param_3 + 0x3c) = param_1;
+  *(f32 *)(param_3 + 0x3c) = param_1;
 
   return;
 

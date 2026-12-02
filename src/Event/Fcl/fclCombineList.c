@@ -165,7 +165,7 @@ NmNode* FUN_003c6c50(NmContext* ctx);
 void FUN_003c6f50(NmContext* ctx);
 void FUN_003c74e0(s32);
 
-s32 FUN_003d02e0(void);
+NmContext* FUN_003d02e0(void);
 
 
 
@@ -2729,12 +2729,12 @@ void FUN_003e0950(s32 mode)
 /* opt_loop_invariants on hoists the request-slot base, giving retail's base + i*8 + 0x60 order; measured: off nd58 -> on nd0. */
 #pragma opt_loop_invariants on
 // FUN_003E0A10
-void FUN_003e0a10(s32 unused0)
+void FUN_003e0a10(NmContext* ctx)
 {
     FclShopMain* main;
     s32 i;
 
-    main = (FclShopMain*)FUN_003c5460();
+    main = (FclShopMain*)FUN_003c5460(ctx);
     if (datGetFlag(0x121f) == 1) {
         datSetFlag(0x1407, 0);
     }
@@ -2774,7 +2774,7 @@ void FUN_003e0a10(s32 unused0)
 void FUN_003e0b70(void)
 {
     if (gFclShopContext != 0) {
-        FUN_003e0a10((s32)gFclShopContext);
+        FUN_003e0a10(gFclShopContext);
         FUN_003c5220(gFclShopContext);
     }
     gFclShopContext = 0;
@@ -2797,7 +2797,7 @@ u32 FUN_003e0bb0(void)
 u32 FUN_003e0bc0(void)
 {
     if (FUN_003c5490(gFclShopContext) != 0) {
-        FUN_003e0a10((s32)gFclShopContext);
+        FUN_003e0a10(gFclShopContext);
         FUN_003c5220(gFclShopContext);
         gFclShopContext = 0;
         return 1;
