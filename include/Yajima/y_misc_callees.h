@@ -137,7 +137,7 @@ u32 FUN_00524388(const char *);
 
 f32 FUN_0052e878(f32 angle);
 
-s32 func_001a91b0(KwlnTask *task, void *position);
+s32 K_FldFrame_StartEplSlot(KwlnTask *task, void *position);
 
 
 #endif

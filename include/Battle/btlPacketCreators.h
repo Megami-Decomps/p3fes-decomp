@@ -10,7 +10,7 @@ BtlPacket* btlEffectCreateTextMessagePacket(BtlUnit* unit, u16 id);
 BtlPacket* btlEffectCreateCommandNameMessagePacket(BtlUnit* unit, u16 id);
 BtlPacket* func_002bb2f0(struct BtlFormationState* formation, BtlUnit* unit, u32 duration, u64 waitUID, u16 flags);
 BtlPacket* btlEffectCreateLoadPacket(void);
-BtlPacket* func_002bfc00(void);
+BtlPacket* btlEffectCreateBattlePanelLoadPacket(void);
 BtlPacket* btlUnit00285d30(BtlUnit* unit, u32 targetColor, s16 startFrame, s16 duration, u8 mode, u8 flags);
 BtlPacket* FUN_002dbfe0(u16 resource);
 BtlPacket* btlTargetCreateActionPacket(BtlAction* action, u8 flags);

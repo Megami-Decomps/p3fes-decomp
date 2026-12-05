@@ -104,23 +104,23 @@ static KwlnTask* sClndTask; // 007cdfec. Task name = "CalenderDraw"
 
 s32 clndFindAndExecSiteibiEvents();
 u32 func_0017db40(s16 daysSinceApr5);
-KwlnTask* func_0017fc70(KwlnTask* clndTask);
+KwlnTask* clndSinyaSeq(KwlnTask* clndTask);
 KwlnTask* func_00180a20(KwlnTask* clndTask);
-KwlnTask* func_00180c40(KwlnTask* clndTask);
+KwlnTask* clndAsaSeq(KwlnTask* clndTask);
 void func_00180e60(void);
-KwlnTask* func_00180ee0(KwlnTask* clndTask);
-KwlnTask* func_00181010(KwlnTask* clndTask);
-KwlnTask* func_00181170(KwlnTask* clndTask);
-KwlnTask* func_00181310(KwlnTask* clndTask);
-KwlnTask* func_00181430(KwlnTask* clndTask);
+KwlnTask* clndGozenSeq(KwlnTask* clndTask);
+KwlnTask* clndHiruyasumiSeq(KwlnTask* clndTask);
+KwlnTask* clndGogoSeq(KwlnTask* clndTask);
+KwlnTask* clndHoukagoSeq(KwlnTask* clndTask);
+KwlnTask* clndYoruSeq(KwlnTask* clndTask);
 KwlnTask* func_00181580(KwlnTask* clndTask, u32* specialAction);
 void func_00181b70(void);
 void func_001848f0(KwlnTask* task, u32 confirmed);
 void func_00184c80(KwlnTask* task, u32 confirmed);
 KwlnTask* func_00184db0(KwlnTask* parent);
 KwlnTask* func_00187550(KwlnTask* parent);
-void* func_00184f00(KwlnTask* task);
-void func_00185830(KwlnTask* task);
+void* clndUpdateDayChgDrawTask(KwlnTask* task);
+void clndDestroyDayChgDrawTask(KwlnTask* task);
 KwlnTask* func_00185880(KwlnTask* parent, s16 sourceMonth, s16 sourceDay, s16 targetMonth, s16 targetDay);
 void func_00185980(void* resource, CalendarPackedPosition position, s16 alpha, s16 day);
 void func_00185ae0(void* resource, CalendarPackedPosition position, s16 alpha, s16 day);
@@ -128,15 +128,15 @@ void func_00185b40(void* resource, CalendarPackedPosition position, s16 alpha, s
 void func_00186050(void* resource, CalendarPackedPosition position, s16 alpha);
 void func_00186100(void* resource, CalendarPackedPosition position, s16 alpha);
 void func_00186140(void* resource, CalendarPackedPosition position, s16 alpha);
-void* func_00186190(KwlnTask* task);
+void* clndUpdateTimeChgDrawTask(KwlnTask* task);
 void func_001868f0(KwlnTask* task);
 KwlnTask* func_00186960(KwlnTask* parent, s32 currentValue, s32 targetValue);
 void func_00186a40(void* resource, CalendarPackedPosition position, u32 alpha, s16 selection);
 void func_00186bd0(void* resource, CalendarPackedPosition position, u32 alpha, s16 selection);
-void* func_00186d50(KwlnTask* task);
-void func_00187050(KwlnTask* task);
+void* clndUpdateTime25ChgDrawTask(KwlnTask* task);
+void clndDestroyTime25ChgDrawTask(KwlnTask* task);
 KwlnTask* func_001870e0(KwlnTask* parent);
-void* func_001871a0(KwlnTask* task);
+void* clndUpdateConditionHelpDrawTask(KwlnTask* task);
 void func_001875f0(s32 angle, s32 scaleAngle, s32 alpha);
 void* func_00187be0(KwlnTask* task);
 void func_00187ec0(KwlnTask* task, s32 month, s32 day, s32 time);
@@ -145,7 +145,7 @@ void func_001883d0(KwlnTask* task);
 void func_00188420(KwlnTask* task, s32 month, s32 day, s32 time);
 KwlnTask* func_00188440(KwlnTask* parent, s32 month, s32 day, s32 time);
 u32 clnd00184d90(KwlnTask* task);
-KwlnTask* func_00181950(KwlnTask* clndTask, s32 eventIndex);
+KwlnTask* clndExecSiteibiEvent(KwlnTask* clndTask, s32 eventIndex);
 // Table behind func_003bd8a0: flag changes that apply on a calendar date
 typedef struct CalendarFlagRecord
 {
@@ -1020,13 +1020,13 @@ void* clndUpdateTask(KwlnTask* clndTask)
             switch (datGetTime())
             {
                 case CALENDAR_TIME_NULL:          actionTask = func_00180a20(clndTask); break;
-                case CALENDAR_TIME_EARLY_MORNING: actionTask = func_00180c40(clndTask); break;
-                case CALENDAR_TIME_MORNING:       actionTask = func_00180ee0(clndTask); break;
-                case CALENDAR_TIME_LUNCH:         actionTask = func_00181010(clndTask); break;
-                case CALENDAR_TIME_AFTERNOON:     actionTask = func_00181170(clndTask); break;
-                case CALENDAR_TIME_AFTER_SCHOOL:  actionTask = func_00181310(clndTask); break;
-                case CALENDAR_TIME_EVENING:       actionTask = func_00181430(clndTask); break;
-                case CALENDAR_TIME_LATE_NIGHT:    actionTask = func_0017fc70(clndTask); break;
+                case CALENDAR_TIME_EARLY_MORNING: actionTask = clndAsaSeq(clndTask); break;
+                case CALENDAR_TIME_MORNING:       actionTask = clndGozenSeq(clndTask); break;
+                case CALENDAR_TIME_LUNCH:         actionTask = clndHiruyasumiSeq(clndTask); break;
+                case CALENDAR_TIME_AFTERNOON:     actionTask = clndGogoSeq(clndTask); break;
+                case CALENDAR_TIME_AFTER_SCHOOL:  actionTask = clndHoukagoSeq(clndTask); break;
+                case CALENDAR_TIME_EVENING:       actionTask = clndYoruSeq(clndTask); break;
+                case CALENDAR_TIME_LATE_NIGHT:    actionTask = clndSinyaSeq(clndTask); break;
                 case CALENDAR_TIME_DARK_HOUR:     actionTask = func_00181580(clndTask, &specialAction); break;
             }
             if (specialAction != 0)
@@ -1390,7 +1390,7 @@ KwlnTask* clndCreateTask(void)
  * Delaying the event pointer and retaining startTime across its call reconciled
  * the frame but regressed nd298 -> nd329 (512/560), so the probe was reverted. */
 // FUN_0017FC70
-KwlnTask* func_0017fc70(KwlnTask* clndTask)
+KwlnTask* clndSinyaSeq(KwlnTask* clndTask)
 {
     s32 eventIndex;
     KwlnTask* task = clndTask;
@@ -1403,7 +1403,7 @@ KwlnTask* func_0017fc70(KwlnTask* clndTask)
             eventIndex = clndFindAndExecSiteibiEvents();
             if (eventIndex != -1)
             {
-                return func_00181950(task, eventIndex);
+                return clndExecSiteibiEvent(task, eventIndex);
             }
             else
             {
@@ -1880,7 +1880,7 @@ KwlnTask* func_00180a20(KwlnTask* clndTask)
         eventIndex = clndFindAndExecSiteibiEvents();
         if (eventIndex != -1)
         {
-            return func_00181950(task, eventIndex);
+            return clndExecSiteibiEvent(task, eventIndex);
         }
         if (datGetFlag(0xa00) == 1)
         {
@@ -1914,7 +1914,7 @@ KwlnTask* func_00180a20(KwlnTask* clndTask)
 }
 
 // FUN_00180C40
-KwlnTask* func_00180c40(KwlnTask* clndTask)
+KwlnTask* clndAsaSeq(KwlnTask* clndTask)
 {
     CalendarTaskWork* work;
     KwlnTask* everydayTask;
@@ -1935,7 +1935,7 @@ KwlnTask* func_00180c40(KwlnTask* clndTask)
         datSetFlag(0x1402, true);
         datSetFlag(0xbd2, false);
         func_0027d8d0();
-        func_001fa450();
+        brfUpdateFriendEquip();
         everydayTask = func_0017fe10(clndTask);
         work->validateSkipTarget = false;
         return everydayTask;
@@ -1958,7 +1958,7 @@ KwlnTask* func_00180c40(KwlnTask* clndTask)
             eventIndex = clndFindAndExecSiteibiEvents();
             if (eventIndex != -1)
             {
-                return func_00181950(clndTask, eventIndex);
+                return clndExecSiteibiEvent(clndTask, eventIndex);
             }
             if (func_0017db40(datGetDaysSinceApr5()) == 0)
             {
@@ -1983,7 +1983,7 @@ void func_00180e60(void)
 }
 
 // FUN_00180EE0
-KwlnTask* func_00180ee0(KwlnTask* clndTask)
+KwlnTask* clndGozenSeq(KwlnTask* clndTask)
 {
     s32 eventIndex;
     KwlnTask* task = clndTask;
@@ -2004,7 +2004,7 @@ KwlnTask* func_00180ee0(KwlnTask* clndTask)
         eventIndex = clndFindAndExecSiteibiEvents();
         if (eventIndex != -1)
         {
-            return func_00181950(task, eventIndex);
+            return clndExecSiteibiEvent(task, eventIndex);
         }
         func_0017db40(datGetDaysSinceApr5());
         actionTask = comuTimerCreateProcessTask(task, datGetTime() & 0xff);
@@ -2013,7 +2013,7 @@ KwlnTask* func_00180ee0(KwlnTask* clndTask)
 }
 
 // FUN_00181010
-KwlnTask* func_00181010(KwlnTask* clndTask)
+KwlnTask* clndHiruyasumiSeq(KwlnTask* clndTask)
 {
     s32 eventIndex;
     KwlnTask* result;
@@ -2033,7 +2033,7 @@ KwlnTask* func_00181010(KwlnTask* clndTask)
         eventIndex = clndFindAndExecSiteibiEvents();
         if (eventIndex != -1)
         {
-            return func_00181950(clndTask, eventIndex);
+            return clndExecSiteibiEvent(clndTask, eventIndex);
         }
         if ((datGetDaysSinceApr5() + 7) % 7 == 6)
         {
@@ -2045,7 +2045,7 @@ KwlnTask* func_00181010(KwlnTask* clndTask)
 }
 
 // FUN_00181170
-KwlnTask* func_00181170(KwlnTask* clndTask)
+KwlnTask* clndGogoSeq(KwlnTask* clndTask)
 {
     KwlnTask* result;
     s32 eventIndex;
@@ -2065,7 +2065,7 @@ KwlnTask* func_00181170(KwlnTask* clndTask)
         eventIndex = clndFindAndExecSiteibiEvents();
         if (eventIndex != -1)
         {
-            return func_00181950(clndTask, eventIndex);
+            return clndExecSiteibiEvent(clndTask, eventIndex);
         }
         if (func_0017db40(datGetDaysSinceApr5()) != 0)
         {
@@ -2084,7 +2084,7 @@ KwlnTask* func_00181170(KwlnTask* clndTask)
 }
 
 // FUN_00181310
-KwlnTask* func_00181310(KwlnTask* clndTask)
+KwlnTask* clndHoukagoSeq(KwlnTask* clndTask)
 {
     s32 eventIndex;
     KwlnTask* task = clndTask;
@@ -2105,7 +2105,7 @@ KwlnTask* func_00181310(KwlnTask* clndTask)
         eventIndex = clndFindAndExecSiteibiEvents();
         if (eventIndex != -1)
         {
-            return func_00181950(task, eventIndex);
+            return clndExecSiteibiEvent(task, eventIndex);
         }
         actionTask = comuTimerCreateProcessTask(task, datGetTime() & 0xff);
     }
@@ -2113,7 +2113,7 @@ KwlnTask* func_00181310(KwlnTask* clndTask)
 }
 
 // FUN_00181430
-KwlnTask* func_00181430(KwlnTask* clndTask)
+KwlnTask* clndYoruSeq(KwlnTask* clndTask)
 {
     KwlnTask* result;
     s32 eventIndex;
@@ -2135,7 +2135,7 @@ KwlnTask* func_00181430(KwlnTask* clndTask)
             eventIndex = clndFindAndExecSiteibiEvents();
             if (eventIndex != -1)
             {
-                return func_00181950(clndTask, eventIndex);
+                return clndExecSiteibiEvent(clndTask, eventIndex);
             }
             result = comuTimerCreateProcessTask(clndTask, datGetTime() & 0xff);
         }
@@ -2177,7 +2177,7 @@ KwlnTask* func_00181580(KwlnTask* clndTask, u32* specialAction)
             eventIndex = clndFindAndExecSiteibiEvents();
             if (eventIndex != -1)
             {
-                return func_00181950(clndTask, eventIndex);
+                return clndExecSiteibiEvent(clndTask, eventIndex);
             }
             else
             {
@@ -2242,7 +2242,7 @@ s32 clndFindAndExecSiteibiEvents()
 #pragma pop
 
 // FUN_00181950
-KwlnTask* func_00181950(KwlnTask* clndTask, s32 eventIndex)
+KwlnTask* clndExecSiteibiEvent(KwlnTask* clndTask, s32 eventIndex)
 {
     CalendarTaskWork* work;
     SiteibiEventTable* eventTable;
@@ -2658,7 +2658,7 @@ u8 func_00182810(u32 index)
     u8* weights;
     s32 random;
 
-    weights = func_001714b0(index);
+    weights = datGetRankWeightRow(index);
     random = RpRandom() % 100;
     if (random < weights[4])
     {
@@ -2691,7 +2691,7 @@ static inline u16 datRollStatPercent(u16 table, u32 rank)
     u16 max;
     s32 roll;
 
-    range = (DatStatRange*)func_001714d0(table) + rank;
+    range = (DatStatRange*)datGetStatRangeRow(table) + rank;
     min = range->min;
     max = range->max;
     roll = RpRandom() % 100 + 1;
@@ -2880,7 +2880,7 @@ u32 func_001831e0(s16 pcId, s16 slot, const DatEquipment* record)
 }
 
 // FUN_001832C0
-void* func_001832c0(KwlnTask* task)
+void* clndUpdateDayPartsPosTask(KwlnTask* task)
 {
     CalendarXWork* work;
 
@@ -2958,7 +2958,7 @@ extern void func_001842c0(KwlnTask* task,
 
 
 // FUN_00183410
-void* func_00183410(KwlnTask* task)
+void* clndUpdateDayPartsDrawTask(KwlnTask* task)
 {
     CalendarConfirmWork* work;
     u32 oldState;
@@ -3730,8 +3730,8 @@ typedef char GsEb40WorkSizeCheck[(sizeof(GsEb40Work) == 0x3d0) ? 1 : -1];
 
  
 
-extern void* func_001832c0(KwlnTask* task);
-extern void* func_00183410(KwlnTask* task);
+extern void* clndUpdateDayPartsPosTask(KwlnTask* task);
+extern void* clndUpdateDayPartsDrawTask(KwlnTask* task);
 extern void func_00184890(KwlnTask* task);
 extern void H_Snd_StopBgm();
 extern u8 func_00109f60(s16 channelIndex, s16 mappedChannelIndex);
@@ -3846,7 +3846,7 @@ KwlnTask* func_00184db0(KwlnTask* parent)
     task = kwlnTaskCreate(parent,
                           "H_DayPartsDraw",
                           0x1cd5,
-                          func_00183410,
+                          clndUpdateDayPartsDrawTask,
                           func_00184890,
                           work);
     if (task == NULL)
@@ -3864,7 +3864,7 @@ KwlnTask* func_00184db0(KwlnTask* parent)
         child = kwlnTaskCreate(task,
                                "H_DayPartsPos",
                                0x1cd5,
-                               func_001832c0,
+                               clndUpdateDayPartsPosTask,
                                clnd001833e0,
                                childWork);
         if (child != NULL)
@@ -3882,7 +3882,7 @@ KwlnTask* func_00184db0(KwlnTask* parent)
 /* Retail fills the packed position field by field (x, y; the all-zero packs store y first) and stores the
  * slide offset once raw and once negated; days is a separate local because the +1 date is the CSE'd expression. */
 // FUN_00184F00
-void* func_00184f00(KwlnTask* task)
+void* clndUpdateDayChgDrawTask(KwlnTask* task)
 {
     CalendarDateTransitionWork* work;
     CalendarPackedPosition position;
@@ -4108,7 +4108,7 @@ void* func_00184f00(KwlnTask* task)
 }
 
 // FUN_00185830
-void func_00185830(KwlnTask* task)
+void clndDestroyDayChgDrawTask(KwlnTask* task)
 {
     CalendarDateTransitionWork* work;
 
@@ -4140,8 +4140,8 @@ KwlnTask* func_00185880(KwlnTask* parent,
     task = kwlnTaskCreate(parent,
                           "h_DayChgDraw",
                           0x18c0,
-                          func_00184f00,
-                          func_00185830,
+                          clndUpdateDayChgDrawTask,
+                          clndDestroyDayChgDrawTask,
                           work);
     if (task == NULL)
     {
@@ -4380,7 +4380,7 @@ void func_00186140(void* resource, CalendarPackedPosition position, s16 alpha)
     func_001159f0(resource, resource, 0x2a, x, y, alpha, 48.0f);
 }
 // FUN_00186190
-void* func_00186190(KwlnTask* task)
+void* clndUpdateTimeChgDrawTask(KwlnTask* task)
 {
     CalendarMoonWork* work;
     CalendarPackedPosition position;
@@ -4644,7 +4644,7 @@ KwlnTask* func_00186960(KwlnTask* parent, s32 currentValue, s32 targetValue)
     task = kwlnTaskCreate(parent,
                           "h_TimeChgDraw",
                           0x18bf,
-                          func_00186190,
+                          clndUpdateTimeChgDrawTask,
                           func_001868f0,
                           work);
     if (task == NULL)
@@ -4729,7 +4729,7 @@ void func_00186bd0(void* resource, CalendarPackedPosition position, u32 alpha, s
 }
 
 // FUN_00186D50
-void* func_00186d50(KwlnTask* task)
+void* clndUpdateTime25ChgDrawTask(KwlnTask* task)
 {
     CalendarTransitionWork* work;
     s32 initialized;
@@ -4824,7 +4824,7 @@ void* func_00186d50(KwlnTask* task)
 }
 
 // FUN_00187050
-void func_00187050(KwlnTask* task)
+void clndDestroyTime25ChgDrawTask(KwlnTask* task)
 {
     CalendarTransitionWork* work;
     KwlnTask** child;
@@ -4858,8 +4858,8 @@ KwlnTask* func_001870e0(KwlnTask* parent)
     task = kwlnTaskCreate(parent,
                           "h_Time25ChgDraw",
                           0x18c0,
-                          func_00186d50,
-                          func_00187050,
+                          clndUpdateTime25ChgDrawTask,
+                          clndDestroyTime25ChgDrawTask,
                           work);
     if (task == NULL)
     {
@@ -4870,7 +4870,7 @@ KwlnTask* func_001870e0(KwlnTask* parent)
 }
 
 // FUN_001871A0
-void* func_001871a0(KwlnTask* task)
+void* clndUpdateConditionHelpDrawTask(KwlnTask* task)
 {
     CalendarRecoveredColdWork* work;
     u32 color;
@@ -4971,7 +4971,7 @@ KwlnTask* func_00187550(KwlnTask* parent)
     task = kwlnTaskCreate(parent,
                           "h_ConditionHelpDraw",
                           0x18c1,
-                          func_001871a0,
+                          clndUpdateConditionHelpDrawTask,
                           clnd00187520,
                           work);
     if (task == NULL)

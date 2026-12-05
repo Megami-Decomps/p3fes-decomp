@@ -310,11 +310,11 @@ u8 func_003c9790(u32 resource);
 int FUN_003c9840(void);
 
 
-void FUN_003c9fe0(FclMiscScreenWork* work);
-u32 FUN_003ca230(KwlnTask *task);
-u32 FUN_003ca610(KwlnTask* task);
-u32 FUN_003ca660(KwlnTask* task);
-void FUN_003ca6b0(KwlnTask* task);
+void psStatusSpriteInit(FclMiscScreenWork* work);
+u32 psStatusUpdateTask(KwlnTask *task);
+u32 psStatusUpdateDrawLowTask(KwlnTask* task);
+u32 psStatusUpdateDrawHighTask(KwlnTask* task);
+void psStatusDestroyTask(KwlnTask* task);
 u32 FUN_003ca780(int x, int y, float depth, u32 rgba, u32 frame, s16 unk24, u16 unk26, float unk20, float scaleX, float scaleY, MaestroBlobNode* spriteSet);
 void FUN_003ca960(FclMiscScreenWork *work);
 void FUN_003cacc0(FclMiscScreenWork *work);
@@ -338,7 +338,7 @@ void FUN_003cde70(KwlnTask* task, s32 flags);
 s32 FUN_003ce2a0(KwlnTask *task);
 s32 FUN_003cea50(FclMiscEffectWork *work);
 s16 FUN_003cf6c0(NmNode *node);
-NmNode* FUN_003cf960(s32 id, s32 mask);
+NmNode* fclBankManagerRequest(s32 id, s32 mask);
 void FUN_003cfb50(void);
 
 void FUN_003d1df0(FclResultStream* stream, void* payload, void* context);
@@ -346,7 +346,7 @@ u32 FUN_003d2200(void* contextArg);
 
 extern int FUN_003c5170(void);
 
-void** FUN_003d2f00(void);
+void** fclCombineRootListStart(void);
 void FUN_003d38b0(FclResultStream* stream, void* payload, void* context);
 
 
@@ -815,7 +815,7 @@ static inline s32 fclCombineListGetValue(FclList* work, s32 index);
 u32 fclCombineMisc003d7180(s32 accidentMode);
 /* 003D8238 (lhu) and 003D7250/68 pass promoted unsigned IDs.
  * 001749B8/BC narrows the argument to a signed halfword. */
-DatPersonaWork *FUN_001749a0();
+DatPersonaWork *datPersonaGetHeroPersonaById();
 s32 fclCombineMisc003d74b0(u32 personaId);
 s32 fclCombineMisc003d7a30(FclCombineEntry* persona, FclCombineEntry** record, s32 mode);
 u32 fclCombineMisc003d8230(FclCombineResult *result, DatPersonaWork **choices, s32 resultIndex);

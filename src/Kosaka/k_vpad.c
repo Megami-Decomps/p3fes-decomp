@@ -2347,7 +2347,7 @@ void func_001e6ea0(void* fileMemory)
         {
             if (K_Scene_001a0250() == 0)
             {
-                FUN_003b6870(lightCursor->id & 0x3ff, &lightCursor->position, lightCursor->first, lightCursor->second, lightCursor->third,
+                MT_Scene_CreateResFldHit(lightCursor->id & 0x3ff, &lightCursor->position, lightCursor->first, lightCursor->second, lightCursor->third,
                               lightCursor->color);
             }
             lightIndex++;
@@ -2356,7 +2356,7 @@ void func_001e6ea0(void* fileMemory)
         pointCursor = (HbnPoint*)lightCursor;
         for (pointIndex = 0; pointIndex < header->pointCount;)
         {
-            FUN_003b6ad0(pointCursor->id & 0x3ff, &pointCursor->position, pointCursor->radius);
+            MT_Scene_CreateResType14(pointCursor->id & 0x3ff, &pointCursor->position, pointCursor->radius);
             pointIndex++;
             pointCursor++;
         }
@@ -2364,13 +2364,13 @@ void func_001e6ea0(void* fileMemory)
         {
             for (pointIndex = 0; pointIndex < header->pointAltCount;)
             {
-                FUN_003b6b90(pointCursor->id & 0x3ff, &pointCursor->position, pointCursor->radius);
+                MT_Scene_CreateResType15(pointCursor->id & 0x3ff, &pointCursor->position, pointCursor->radius);
                 pointIndex++;
                 pointCursor++;
             }
             for (extraIndex = 0; extraIndex < header->pointExtraCount;)
             {
-                FUN_003b6c50(pointCursor->id & 0x3ff, &pointCursor->position, pointCursor->radius);
+                MT_Scene_CreateResType16(pointCursor->id & 0x3ff, &pointCursor->position, pointCursor->radius);
                 extraIndex++;
                 pointCursor++;
             }
@@ -2378,7 +2378,7 @@ void func_001e6ea0(void* fileMemory)
             {
                 for (extraIndex = 0; extraIndex < header->pointExtendedCount;)
                 {
-                    FUN_003b6d10(pointCursor->id & 0x3ff, &pointCursor->position, pointCursor->radius);
+                    MT_Scene_CreateResType17(pointCursor->id & 0x3ff, &pointCursor->position, pointCursor->radius);
                     extraIndex++;
                     pointCursor++;
                 }
@@ -2388,7 +2388,7 @@ void func_001e6ea0(void* fileMemory)
                 lightCursor = (HbnLight*)pointCursor;
                 for (lightIndex = 0; lightIndex < header->lightExtendedCount;)
                 {
-                    FUN_003b69a0(lightCursor->id & 0x3ff, &lightCursor->position, lightCursor->first, lightCursor->second, lightCursor->third,
+                    MT_Scene_CreateResType21(lightCursor->id & 0x3ff, &lightCursor->position, lightCursor->first, lightCursor->second, lightCursor->third,
                                   lightCursor->color);
                     resource = (ResrcFldHit*)MT_Scene_GetRes((lightCursor->id & 0x3ff) | 0x5400);
                     resource->materialId = lightCursor->parameter;
@@ -2401,13 +2401,13 @@ void func_001e6ea0(void* fileMemory)
                 pointCursor = (HbnPoint*)lightCursor;
                 for (lightIndex = 0; lightIndex < header->pointLateCount;)
                 {
-                    FUN_003b6dd0(pointCursor->id & 0x3ff, &pointCursor->position, pointCursor->radius);
+                    MT_Scene_CreateResType18(pointCursor->id & 0x3ff, &pointCursor->position, pointCursor->radius);
                     lightIndex++;
                     pointCursor++;
                 }
                 for (lightIndex = 0; lightIndex < header->pointFinalCount;)
                 {
-                    FUN_003b6e90(pointCursor->id & 0x3ff, &pointCursor->position, pointCursor->radius);
+                    MT_Scene_CreateResType19(pointCursor->id & 0x3ff, &pointCursor->position, pointCursor->radius);
                     lightIndex++;
                     pointCursor++;
                 }

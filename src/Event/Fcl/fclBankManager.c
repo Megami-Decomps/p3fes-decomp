@@ -23,12 +23,12 @@
 
 
 s32 FUN_003cfac0(FclBankSlot* slot);
-void func_00106730(s16 id);
+void H_Chrdsp_Release(s16 id);
 
 
 /* Region call-cast macros */
 
-/* Removing this loses FUN_003cfe50 (MATCH nd0 -> MISMATCH nd56) - measured W161. */
+/* Removing this loses fclBankManagerUpdateTask (MATCH nd0 -> MISMATCH nd56) - measured W161. */
 
 
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
@@ -78,7 +78,7 @@ void FUN_003c7b90(void);
 void fclCombine003d3760(s32 param_1, s32 param_2, s32 param_3);
                                                   /* size = 0x2E70 */
 
-// Another finished slot of the same kind with the same owner. Retail inlines this loop into FUN_003cfe50.
+// Another finished slot of the same kind with the same owner. Retail inlines this loop into fclBankManagerUpdateTask.
 static inline s32 FclBankSlotSharesOwner(FclBankSlot* slot)
 {
     FclBankSlot* other;
@@ -98,7 +98,7 @@ static inline s32 FclBankSlotSharesOwner(FclBankSlot* slot)
 
 // FUN_003CFE50
 #pragma opt_loop_invariants on /* measured W161: without it nd 0 -> 56 */
-void* FUN_003cfe50(KwlnTask* task)
+void* fclBankManagerUpdateTask(KwlnTask* task)
 {
     FclBankSlot* slot;
     FclBankTable* table;
@@ -162,7 +162,7 @@ void* FUN_003cfe50(KwlnTask* task)
                         slot->flags &= ~0x800;
                         slot->flags &= ~4;
                         slot->flags &= ~1;
-                        func_00106730(slot->id);
+                        H_Chrdsp_Release(slot->id);
                     }
                 } else if ((slot->flags & 0x1000) != 0) {
                     printf(gFclBankAssertFormat, "fclBankManager.c", 0x2bb);
@@ -171,7 +171,7 @@ void* FUN_003cfe50(KwlnTask* task)
                     slot->flags &= ~0x1000;
                     slot->flags &= ~4;
                     slot->flags &= ~1;
-                    func_00106730(slot->id);
+                    H_Chrdsp_Release(slot->id);
                 }
             }
         }

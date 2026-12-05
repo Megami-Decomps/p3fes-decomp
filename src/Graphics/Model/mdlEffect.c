@@ -375,7 +375,7 @@ void FUN_003500e0(void);
 void mdlEffectSeqStep(void);
 void mdlEffectScreenSpriteCopyResource(int destination, int source);
 void mdlEffectUpdateScreenSprite(u8 *instance);
-s32 FUN_00351290(MdlEffectCameraTexture *texture);
+s32 mdlEffectCaptureCrossfadeDisplay(MdlEffectCameraTexture *texture);
 void FUN_00351510(MdlEffectCameraTexture *overlay);
 void mdlEffectReleaseCameraTexture(MdlEffectCameraTexture *texture);
 void* mdlEffectUpdateCrossfadeTask(KwlnTask *task);
@@ -24854,7 +24854,7 @@ void mdlEffectUpdateScreenSprite(u8 *instance)
 // and all four packed vertex records now match. Residual is 16 words: one
 // commutative FPU operand-order floor and relocation-masked global loads.
 // Camera typing and DAT_00960090/DAT_009600a0/DAT_0096008c_abs caching follow
-// the sibling FUN_00351290 implementation.
+// the sibling mdlEffectCaptureCrossfadeDisplay implementation.
 /* Retail contains this float-to-unsigned expansion: deleting it leaves the
    function UNDERSIZED at 1008/1072 and nd11 -> nd566, so the conversion is
    real code, not fabrication. No plain (u32) cast reproduces it -- four
@@ -24876,7 +24876,7 @@ void mdlEffectStoreWord(u32 *instance, u32 value)
 
 
 // FUN_00351290
-s32 FUN_00351290(MdlEffectCameraTexture *texture)
+s32 mdlEffectCaptureCrossfadeDisplay(MdlEffectCameraTexture *texture)
 {
     MdlEffectScreenVertex vertices[4];
     RwRaster *raster;
@@ -25112,7 +25112,7 @@ void* mdlEffectUpdateCrossfadeTask(KwlnTask *task)
         overlay->elapsed = 0;
         /* fall through */
     case 2:
-        if (!FUN_00351290(overlay)) {
+        if (!mdlEffectCaptureCrossfadeDisplay(overlay)) {
             return NULL;
         }
         overlay->phase = 3;

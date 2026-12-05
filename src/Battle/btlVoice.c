@@ -209,7 +209,7 @@ extern f32 DAT_00699268[];
 extern u32 FUN_0010a720();
 extern u32 FUN_0010a770();
 extern void func_00116780(KwlnTask* task);
-extern void func_001167a0(KwlnTask* task);
+extern void H_Maestro_RequestEndPerEfect0(KwlnTask* task);
 extern void func_00116ef0(KwlnTask* task);
 extern s32 func_00116f10(KwlnTask* task);
 extern u32 func_00116f30(KwlnTask* task);
@@ -737,7 +737,7 @@ u32 btlVoiceUpdatePerEfect0EndPacket(void* workData)
   s32 endFrame;
 
   if (work->state == 0) {
-    func_001167a0(gBtl->voiceMovie);
+    H_Maestro_RequestEndPerEfect0(gBtl->voiceMovie);
     work->state = 1;
   }
   else {
@@ -843,7 +843,7 @@ u32 btlVoiceUpdatePerEfect1EndPacket(void* workData)
   if (work->state == 0) {
     func_00116f50(gBtl->voiceMovie);
     work->state = 1;
-    work->frame = func_00116f20(gBtl->voiceMovie);
+    work->frame = H_Maestro_GetPerEfect1Frame(gBtl->voiceMovie);
   }
   else {
     endFrame = func_00116f10(gBtl->voiceMovie);
@@ -1432,7 +1432,7 @@ u32 func_002e4910(BtlAction* action, s32 skillId, u32 value)
 }
 
 // FUN_002e4a30
-void func_002e4a30(void)
+void btlBossCameraInitStateMoveSet2(void)
 {
 }
 
@@ -1858,9 +1858,9 @@ void btlBossCameraInitStateMoveTarget(BtlCamera *camera)
     }
     if (first->genus == second->genus) {
         if (first->genus == 0) {
-            func_002e8e20(camera);
+            btlBossCameraInitStateAll(camera);
         } else {
-            func_002e8f40(camera);
+            btlBossCameraInitStateEnemyAll(camera);
         }
         return;
     }
@@ -2439,7 +2439,7 @@ void btlBossCameraUpdateStateAttackLong(void)
 }
 
 // FUN_002E7330
-void func_002e7330(BtlCamera* camera)
+void btlBossCameraInitStateAttackDownP(BtlCamera* camera)
 {
     B64CameraScript* script;
     BtlUnit* unit;
@@ -2532,7 +2532,7 @@ void func_002e7330(BtlCamera* camera)
 }
 
 // FUN_002e7680
-void func_002e7680(int object)
+void btlBossCameraUpdateStateAttackDownP(int object)
 
 {
   btlCameraUpdateStateAttackDownP(object);
@@ -2576,7 +2576,7 @@ void btlBossCameraUpdateStateAttackDownE(BtlCamera* camera)
 }
 
 // FUN_002e77c0
-void func_002e77c0(BtlCamera* camera)
+void btlBossCameraInitStateAttackSlip(BtlCamera* camera)
 
 {
   BtlAction* action;
@@ -2590,7 +2590,7 @@ void func_002e77c0(BtlCamera* camera)
 }
 
 // FUN_002E7810
-void func_002e7810(BtlCamera* camera)
+void btlBossCameraUpdateStateAttackSlip(BtlCamera* camera)
 {
   BtlAction* action = camera->action;
 
@@ -2601,7 +2601,7 @@ void func_002e7810(BtlCamera* camera)
 }
 
 // FUN_002e7880
-void func_002e7880(void)
+void btlBossCameraInitStateMoveHome(void)
 {
 }
 
@@ -3100,7 +3100,7 @@ void btlBossCameraInitStateFree(BtlCamera* camera)
 }
 
 // FUN_002e8d20
-void func_002e8d20(int object)
+void btlBossCameraInitStateRoundup(int object)
 
 {
   btlCameraInitStateRoundup(object);
@@ -3108,13 +3108,13 @@ void func_002e8d20(int object)
 }
 
 // FUN_002e8d40
-void func_002e8d40(BtlCamera* camera)
+void btlBossCameraUpdateStateRoundup(BtlCamera* camera)
 {
   FUN_002b4db0(camera, 0.775f);
 }
 
 // FUN_002E8D70
-void func_002e8d70(BtlCamera* camera)
+void btlBossCameraInitStateOrder(BtlCamera* camera)
 {
   BtlBossVoicePose *pose;
   struct {
@@ -3131,7 +3131,7 @@ void func_002e8d70(BtlCamera* camera)
 }
 
 // FUN_002e8e20
-void func_002e8e20(BtlCamera* camera)
+void btlBossCameraInitStateAll(BtlCamera* camera)
 {
   struct {
     RwV3d startPosition;
@@ -3156,7 +3156,7 @@ void func_002e8e20(BtlCamera* camera)
 }
 
 // FUN_002e8f40
-void func_002e8f40(BtlCamera* camera)
+void btlBossCameraInitStateEnemyAll(BtlCamera* camera)
 {
   struct {
     RwV3d startPosition;
@@ -3181,7 +3181,7 @@ void func_002e8f40(BtlCamera* camera)
 }
 
 // FUN_002e9060
-void func_002e9060(void)
+void btlBossCameraInitStateAttackSet2(void)
 {
   struct {
     VoiceVector startPosition;

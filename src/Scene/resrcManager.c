@@ -388,22 +388,22 @@ u32 FUN_003b5620(s32 majorId, s32 minorId)
 #undef MT_Scene_GetResManager
 #undef FUN_003b5da0
 #undef FUN_003b5e90
-#undef FUN_003b5f70
-#undef FUN_003b64c0
-#undef FUN_003b66b0
-#undef FUN_003b6790
-#undef FUN_003b6870
-#undef FUN_003b69a0
-#undef FUN_003b6ad0
-#undef FUN_003b6b90
+#undef MT_Scene_CreateResType07
+#undef MT_Scene_CreateResType06
+#undef MT_Scene_CreateResType11
+#undef MT_Scene_CreateResFld
+#undef MT_Scene_CreateResFldHit
+#undef MT_Scene_CreateResType21
+#undef MT_Scene_CreateResType14
+#undef MT_Scene_CreateResType15
  
  
  
-#undef FUN_003b6c50
-#undef FUN_003b6d10
-#undef FUN_003b6dd0
-#undef FUN_003b6e90
-#undef FUN_003b6f50
+#undef MT_Scene_CreateResType16
+#undef MT_Scene_CreateResType17
+#undef MT_Scene_CreateResType18
+#undef MT_Scene_CreateResType19
+#undef MT_Scene_CreateResType20
 #undef FUN_003b7090
 /* Measured W389: opt_loop_invariants on, with/without nd 100/98, object 972/972 (window 976). */
 #undef FUN_003b7460

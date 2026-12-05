@@ -66,7 +66,7 @@ const char* datPersonaGetRow(u16 personaId)
 }
 
 // FUN_00173280
-u8 FUN_00173280(s32 personaId)
+u8 datPersonaGetArcana(s32 personaId)
 {
     const DatPersonaTableEntry* table;
     u16 id;
@@ -613,7 +613,7 @@ static inline u16 datHeroPersonaMaxCount(void)
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_001749a0
-DatPersonaWork* FUN_001749a0(s16 personaId)
+DatPersonaWork* datPersonaGetHeroPersonaById(s16 personaId)
 {
     s16 foundIdx;
 
@@ -2162,7 +2162,7 @@ const char* func_001778b0(s16 pcId)
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 // FUN_001779A0
-void func_001779a0(void)
+void datClearPartySavedEquipments(void)
 {
     s32 i;
     s32 j;

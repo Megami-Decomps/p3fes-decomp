@@ -316,7 +316,7 @@ void edScrollFreeRecord(u32* record)
 
     for (i = 0; i < (s32)entry->count; i++) {
         EdScrollGlyph* glyph = &entry->glyphs[i];
-        FUN_003b0170(glyph->handle);
+        frFontListReleaseWhenFaded(glyph->handle);
     }
     entry->flags &= ~1u;
 }
@@ -446,7 +446,7 @@ void edScrollMoveRecord(u32* work, const f32* pos)
 
     for (i = 0; i < (s32)record->count; i++) {
         EdScrollGlyph* glyph = &record->glyphs[i];
-        FUN_003b0d70(glyph->handle, (s32)((pos[0] + glyph->x) * 16.0f),
+        frFontSetLinePosition(glyph->handle, (s32)((pos[0] + glyph->x) * 16.0f),
                       (s32)(pos[1] * 8.0f));
         frFontSetTextScale(glyph->handle, 0.0f);
     }

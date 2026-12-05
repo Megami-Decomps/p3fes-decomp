@@ -1060,7 +1060,7 @@ void FUN_0038fa10(EvtSceneSource* source, EvtEventWork* work)
     if (MT_Scene_GetResManager() != NULL) {
         primary = (ResrcType07*)MT_Scene_GetRes(0x1e58);
         if (primary == NULL) {
-            id = FUN_003b5f70(600);
+            id = MT_Scene_CreateResType07(600);
             primary = (ResrcType07*)MT_Scene_GetRes(id);
         } else {
             id = primary->base.resTypeId;
@@ -1072,7 +1072,7 @@ void FUN_0038fa10(EvtSceneSource* source, EvtEventWork* work)
         MT_Scene_SetResPlacement(id, &position, &rotation);
         secondary = (ResrcType07*)MT_Scene_GetRes(0x1e59);
         if (secondary == NULL) {
-            id = FUN_003b5f70(601);
+            id = MT_Scene_CreateResType07(601);
             MT_Scene_GetRes(id);
         } else {
             id = secondary->base.resTypeId;
@@ -2245,12 +2245,12 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             request = FUN_003c3390();
             if (request != NULL) {
                 socialLink = datGetActiveSocialLink();
-                if (func_0016dce0(socialLink) == 0) {
+                if (datIsSocialLinkIdValid(socialLink) == 0) {
                     K_Assert("mt_evtLoadSave.c", 0xcd3);
                 }
                 FUN_0039ef30(&work->messageWindow, 0, FUN_003c3f80(socialLink));
                 arcana = func_0016df30(socialLink);
-                FUN_0039ef30(&work->messageWindow, 1, FUN_0030bbb0(arcana));
+                FUN_0039ef30(&work->messageWindow, 1, datCalcGetArcanaName(arcana));
                 FUN_0039eef0(&work->messageWindow, 2, datGetSocialLinkLevel(socialLink));
                 FUN_0039ef30(&work->messageWindow, 3, FUN_003c3f40(request->entry.prompts[0].messageId));
             }
@@ -2258,23 +2258,23 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             timerState = FUN_003c1430();
             if (timerState != NULL) {
                 socialLink = datGetActiveSocialLink();
-                if (func_0016dce0(socialLink) == 0) {
+                if (datIsSocialLinkIdValid(socialLink) == 0) {
                     K_Assert("mt_evtLoadSave.c", 0xcf5);
                 }
                 FUN_0039ef30(&work->messageWindow, 0, FUN_003c3f80(socialLink));
                 arcana = func_0016df30(socialLink);
-                FUN_0039ef30(&work->messageWindow, 1, FUN_0030bbb0(arcana));
+                FUN_0039ef30(&work->messageWindow, 1, datCalcGetArcanaName(arcana));
                 FUN_0039eef0(&work->messageWindow, 2, datGetSocialLinkLevel(socialLink));
                 FUN_0039ef30(&work->messageWindow, 3, FUN_003c3f40(timerState->prompts[0].messageId));
             }
         } else if (FUN_00386e10(work) == 0x38e && FUN_00386e30(work) == 1) {
             socialLink = datGetActiveSocialLink();
-            if (func_0016dce0(socialLink) == 0) {
+            if (datIsSocialLinkIdValid(socialLink) == 0) {
                 K_Assert("mt_evtLoadSave.c", 0xd14);
             }
             FUN_0039ef30(&work->messageWindow, 0, FUN_003c3f80(socialLink));
             arcana = func_0016df30(socialLink);
-            FUN_0039ef30(&work->messageWindow, 1, FUN_0030bbb0(arcana));
+            FUN_0039ef30(&work->messageWindow, 1, datCalcGetArcanaName(arcana));
             FUN_0039eef0(&work->messageWindow, 2, datGetSocialLinkLevel(socialLink));
         }
         node = FUN_00361ca0(4, work);

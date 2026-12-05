@@ -16,10 +16,12 @@ K_FldDungeon_GetCellMarkerPos | 2
 K_FldFrame_CreateCollisMoverTask | 1
 K_FldFrame_Raycast | 1
 K_FldFrame_SetEplSlotStatus | 4
+K_FldFrame_StartEplSlot | 3
 K_FldFrame_StopEplSlot | 2
 K_Misc_FindMaterialUserDataByName | 1
 K_VPad_InstallFieldScript | 2
 K_VPad_RequestFieldScript | 1
+MT_Scene_CreateResType06 | 1
 MT_Scene_GetRes | 2
 MT_Scene_GetScene | 1
 MT_Scene_GetSegmentHeadingAngle | 1
@@ -62,8 +64,10 @@ comuDataGetLinkType | 1
 comuDataRemoveAndReleaseNode | 1
 comuTimerCreateProcessTask | 1
 datGetScenarioMode | 2
+datPersonaGetHeroPersonaById | 5
 fclCombineList003db580 | 1
 fclCombineList003def80 | 1
+frFontSetListSlot | 1
 func_0010a240 | 1
 func_0010a370 | 1
 func_00116f10 | 1
@@ -75,7 +79,6 @@ func_001712d0 | 1
 func_001720c0 | 1
 func_001725a0 | 2
 func_00172750 | 1
-func_001749a0 | 5
 func_00176680 | 1
 func_00177a40 | 1
 func_0017c610 | 1
@@ -83,7 +86,6 @@ func_0018f0a0 | 1
 func_001a42f0 | 1
 func_001a4510 | 2
 func_001a5aa0 | 2
-func_001a91b0 | 3
 func_001a92d0 | 1
 func_001a9330 | 1
 func_001b01d0 | 1
@@ -144,8 +146,6 @@ func_003a4220 | 2
 func_003a4270 | 1
 func_003af770 | 1
 func_003b0c20 | 1
-func_003b0ce0 | 1
-func_003b64c0 | 1
 func_003bc730 | 1
 func_003bc8f0 | 1
 func_003bd890 | 1

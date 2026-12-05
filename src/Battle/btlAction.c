@@ -2080,7 +2080,7 @@ void btlActionUpdateStateBad(BtlAction* action)
     if (datCalcChkBadStatus(action->unit->datUnit, UNIT_BADSTATUS_DOWN) != 0 && action->unk_488 == 0)
     {
         playAnim = 1;
-        if ((u16)FUN_003005a0(action->unit->datUnit) == 3)
+        if ((u16)datCalcGetUnitPhysicalCondition(action->unit->datUnit) == 3)
         {
             if (datGetFlag(0x1319) != 0)
             {

@@ -2073,7 +2073,7 @@ u32 func_001c5d30()
     sCmdTimeLimitFrame = 0;
     if (FUN_0045af40() == false)
     {
-        FUN_003952d0(0, 0x87, 3);
+        mtMiscPlayEventAdx(0, 0x87, 3);
         sCmdTimeLimitStage = 1;
     }
     return true;

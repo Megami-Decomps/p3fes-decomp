@@ -2120,15 +2120,15 @@ u32 FUN_0016A030(void)
         }
     } else {
         for (i = 0; i < 20; i++) {
-            if (func_00170a40(pcId, i) != 0 && func_00170ab0(pcId, i) != 0) {
+            if (func_00170a40(pcId, i) != 0 && datGetEquipPairValue(pcId, i) != 0) {
                 s32 item = func_00170a40(pcId, i);
-                count = func_00170ab0(pcId, i) + func_00170760(1, item);
+                count = datGetEquipPairValue(pcId, i) + func_00170760(1, item);
                 if (count > 99) {
                     count = 99;
                 }
                 func_00170860(1, item, count);
-                func_00170b20(pcId, i, 0);
-                func_00170b90(pcId, i, 0);
+                datSetEquipPairId(pcId, i, 0);
+                datSetEquipPairValue(pcId, i, 0);
             }
         }
     }

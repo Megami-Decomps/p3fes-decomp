@@ -112,8 +112,8 @@ extern KwlnTask* gDungeonTask;
 extern Model* gDungeonTpMdl;
 
 void func_001bab60(DungeonPattern* pattern, s32 rotationMask);
-void func_001bb090(const DungeonPattern* pattern, u16 x, u16 y, s16 direction);
-u32 func_001bc630(const DungeonPattern* pattern, s32* x, s32* y);
+void K_FldDungeon_PlacePattern(const DungeonPattern* pattern, u16 x, u16 y, s16 direction);
+u32 K_FldDungeon_FindPatternPlacement(const DungeonPattern* pattern, s32* x, s32* y);
 void func_001bcac0(u32 patternId, u32 x, u32 y, u32 fromX, u32 fromY);
 void func_001bd450(u32 patternId, u32 mode); /* mode is ignored */
 KwlnTask* K_FldDungeon_CreateTask(KwlnTask* parentTask, u32 floor, u32 unk08Value);

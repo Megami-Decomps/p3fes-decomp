@@ -1415,8 +1415,8 @@ s32 fclCombineList003dd9e0(FclList* list)
 
     data = ((FclTaskLink *)list->list->list.cursor)->payload->data.node_data;
     list->flags |= 0x20;
-    FUN_003c9d00(list->ui, 4);
-    FUN_003c9d00(list->ui, 8);
+    psStatusSetStateON(list->ui, 4);
+    psStatusSetStateON(list->ui, 8);
     FUN_003c9e00(list->ui, 0);
     fclMesWindowSetUserData(list->ui, -1);
     fclMisc003c9b00(list->ui, data->selection_detail, 0);
@@ -1432,7 +1432,7 @@ s32 fclCombineList003dda80(FclList* work)
         (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_CIRCLE) != 0) {
         enabled = 1;
         work->flags &= ~0x20;
-        FUN_003c9d00(work->ui, 0x10);
+        psStatusSetStateON(work->ui, 0x10);
     }
     return enabled;
 }
@@ -1486,8 +1486,8 @@ void fclCombineList003ddb90(FclList* list, FclSelection* selection)
             list->fusion.statGain[i];
     }
     selection->ui = list->ui;
-    FUN_003c9d00(selection->ui, 4);
-    FUN_003c9d00(selection->ui, 8);
+    psStatusSetStateON(selection->ui, 4);
+    psStatusSetStateON(selection->ui, 8);
     FUN_003c9e00(selection->ui, 2);
     FUN_003c9e30(selection->ui, (s8)(selection->result_choice_index + 1),
                   (s8)selection->current_choice_index);
@@ -1516,7 +1516,7 @@ s32 fclCombineList003ddd20(FclSelection *selection)
     case 2:
         selection->state = 3;
         selection->flags &= ~1;
-        FUN_003c9d00(selection->ui, 0x10);
+        psStatusSetStateON(selection->ui, 0x10);
         if ((selection->flags & 2) != 0) {
             selection->flags &= ~2;
             return 1;

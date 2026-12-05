@@ -244,7 +244,7 @@ void brHero002630e0(void)
     K_ASSERT(sBrHero != NULL, 0x53);
     work = sBrHero;
     K_ASSERT(work->flags & 1, 0x19a);
-    FUN_003b0170(work->name);
+    frFontListReleaseWhenFaded(work->name);
     work->flags &= 0xfffffffe;
 }
 
@@ -492,7 +492,7 @@ void brHero00263170(void)
     func_0021d8e0(&work->portrait, rect);
     nameX = 155.0f;
     nameY = 206.0f;
-    FUN_003b0d70(work->name, (s32)nameX * 0x10,
+    frFontSetLinePosition(work->name, (s32)nameX * 0x10,
                  (s32)nameY * 8);
     thunk_FUN_003b0e54(work->name, -0x33);
 

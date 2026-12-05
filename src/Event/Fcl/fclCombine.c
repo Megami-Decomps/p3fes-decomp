@@ -180,7 +180,7 @@ NmCallback FUN_003d2740(NmContext *context, NmNode *node)
         case 0:
             switch (step->asset) {
             case 1:
-                bank->personaPanel = FUN_003c9850(bank->listTask, 2, 5, 5);
+                bank->personaPanel = psStatusStart(bank->listTask, 2, 5, 5);
                 break;
             case 2: {
                 const FclShopSpritePackFile *pack = FUN_003efed0(7);
@@ -345,7 +345,7 @@ s32 fclCombine003d2d80(NmContext* ctx, NmNode* node)
 
     FUN_003c5460(ctx);
     work = FUN_003c5470(node);
-    work->detailWorkSlot = FUN_003d2f00();
+    work->detailWorkSlot = fclCombineRootListStart();
     return 0;
 }
 
@@ -385,7 +385,7 @@ s32 fclCombine003d2ef0(void)
 }
 
 // FUN_003D2F00
-void** FUN_003d2f00(void)
+void** fclCombineRootListStart(void)
 {
     typedef unsigned int FusionU128 __attribute__((mode(TI)));
     struct {
@@ -1088,7 +1088,7 @@ NmCallback FUN_003d3d20(NmContext *context, NmNode *node)
             shade = sFclLevelUpShade;
             FUN_003cdf40((KwlnTask *)FUN_004173e0(work->effectTask), &shade, 5);
             work->initialBonusExp = work->bonusExp;
-            FUN_003c9d00(bank->personaPanel, 8);
+            psStatusSetStateON(bank->personaPanel, 8);
             FUN_003c9e00(bank->personaPanel, 0);
         }
         break;
@@ -1099,7 +1099,7 @@ NmCallback FUN_003d3d20(NmContext *context, NmNode *node)
         s32 targetExp;
         s32 expStep;
         work->state = 0x1EU;
-        persona = FUN_001749a0(work->persona.id);
+        persona = datPersonaGetHeroPersonaById(work->persona.id);
         previousExp = datPersonaGetNextExp(persona);
         nextLevelExp = datPersona00173340(persona);
         work->initialExp = previousExp;
@@ -1128,7 +1128,7 @@ NmCallback FUN_003d3d20(NmContext *context, NmNode *node)
             work->expFrame = 0x2D;
         }
         bank->flags |= 1;
-        persona = FUN_001749a0(work->persona.id);
+        persona = datPersonaGetHeroPersonaById(work->persona.id);
         remaining = work->targetExp - datPersonaGetNextExp(persona);
         step = work->expStep;
         if (step >= remaining || work->expFrame == 45) {
@@ -1147,7 +1147,7 @@ NmCallback FUN_003d3d20(NmContext *context, NmNode *node)
             levelUp.param.unitId = 1;
             levelUp.param.personaId = work->persona.id;
             levelUp.personaPanel = bank->personaPanel;
-            FUN_003c9d00(levelUp.personaPanel, 8);
+            psStatusSetStateON(levelUp.personaPanel, 8);
             FUN_003c9e00(bank->personaPanel, 0);
             FUN_003c9f10(bank->personaPanel, 0);
             FUN_003c9f60(bank->personaPanel, 0);
@@ -1161,7 +1161,7 @@ NmCallback FUN_003d3d20(NmContext *context, NmNode *node)
             work->resultRequest = NULL;
             work->state = 0x20U;
             nmMesWindowOpenCurrent(bank->message);
-            FUN_003c9d00(bank->personaPanel, 0x10);
+            psStatusSetStateON(bank->personaPanel, 0x10);
             bank->flags &= ~1U;
         }
         break;

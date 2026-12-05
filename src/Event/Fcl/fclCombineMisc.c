@@ -1226,7 +1226,7 @@ u32 FUN_003d6f80(FclCombineResult *output, FclCombineResult *base, void *party)
                 target = 99;
             }
             personaId = FUN_003d7ac0(arcana, target, party);
-        } while (FUN_001749a0(personaId) != 0);
+        } while (datPersonaGetHeroPersonaById(personaId) != 0);
     } while (base->persona.id == (u32)personaId);
     if ((u32)personaId == 0) {
         return 0;
@@ -1263,7 +1263,7 @@ u32 FUN_003d71d0(FclCombineResult* result, FclCombineResult* base, u16* partyIds
     if (personaId == 0) {
         return 0;
     }
-    if (FUN_001749a0(personaId) != 0 || base->persona.id == personaId) {
+    if (datPersonaGetHeroPersonaById(personaId) != 0 || base->persona.id == personaId) {
         return 0;
     }
     func_00176680(&result->persona, personaId);
@@ -1660,7 +1660,7 @@ u32 FUN_003d8080(FclCombineResult* result, DatPersonaWork** inputs, s32 count)
 // FUN_003D8230
 u32 fclCombineMisc003d8230(FclCombineResult *result, DatPersonaWork **choices, s32 resultIndex)
 {
-    return FUN_001749a0(result->persona.id) != NULL;
+    return datPersonaGetHeroPersonaById(result->persona.id) != NULL;
 }
 
 // FUN_003D8260

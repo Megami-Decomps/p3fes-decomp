@@ -36,7 +36,7 @@ extern u16 sSceneShakeStrengthX;
 extern u16 sSceneShakeStrengthY;
 
 extern u32 DAT_007ce66c;
-extern u32 func_0016dce0(s16 socialLink);
+extern u32 datIsSocialLinkIdValid(s16 socialLink);
 
 extern s8 datGetSocialLinkLevel(s16 socialLink);
 extern u32 datSocialLinkLevelIsNotZero(s16 socialLink);
@@ -2631,10 +2631,10 @@ void FUN_003bdbd0(s32 socialLink)
     s32 i;
     u32 ready;
 
-    if (func_0016dce0((s16)socialLink) != 0 && FUN_00172a50((s16)socialLink) != 0) {
+    if (datIsSocialLinkIdValid((s16)socialLink) != 0 && FUN_00172a50((s16)socialLink) != 0) {
         for (i = 0; i < 6; i++) {
             if (socialLink != i + 6) {
-                if (func_0016dce0((s16)(i + 6)) == 0) {
+                if (datIsSocialLinkIdValid((s16)(i + 6)) == 0) {
                     K_Assert("comuFunction.c", 0x1b6);
                 }
                 if (datSocialLinkLevelIsNotZero((s16)(i + 6)) == 0) {
@@ -2820,7 +2820,7 @@ u8 FUN_003bdfc0(int linkId)
 
   
 
-  valid = func_0016dce0((short)linkId);
+  valid = datIsSocialLinkIdValid((short)linkId);
 
   if (valid == 0) {
 
@@ -2953,7 +2953,7 @@ u32 FUN_003be2a0(s32 advance, s32* choice, u32 comuId, u32 kind, void* record)
 
     table = &gComuTable;
     count = 0;
-    if (func_0016dce0((s16)comuId) == 0) {
+    if (datIsSocialLinkIdValid((s16)comuId) == 0) {
         K_Assert("comuFunction.c", 0x32a);
     }
     memset(candidate, 0, sizeof(ComuSasoiCandidate));
@@ -3183,7 +3183,7 @@ void FUN_003beb70(int linkId)
 
   
 
-  valid = func_0016dce0((short)linkId);
+  valid = datIsSocialLinkIdValid((short)linkId);
 
   if (valid == 0) {
 
@@ -3205,7 +3205,7 @@ u8 FUN_003bebd0(int socialLink)
 {
     u32 flag;
 
-    flag = func_0016dce0(socialLink);
+    flag = datIsSocialLinkIdValid(socialLink);
     if (flag == 0) {
         K_Assert("comuFunction.c", 0x42b);
     }
@@ -3306,7 +3306,7 @@ s16* FUN_003bee80(s32 socialLink, s32* count)
 
     arcana = func_0016df30(socialLink);
     n = 0;
-    level = func_0016d280(datGetNextExp(1)) & 0xff;
+    level = datLevelFromExp(datGetNextExp(1)) & 0xff;
     nextIndex = -1;
     nextLevel = 9999;
     for (i = 1; i < 0x100; i++) {

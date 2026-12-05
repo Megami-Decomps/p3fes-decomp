@@ -1266,7 +1266,7 @@ void func_001f13b0(KwlnTask* task)
 
     work->oldLevel = datGetLevel(1);
     datDidCharacterLevelUp(1, work->adjustedExperience);
-    datSetLevel(1, func_0016d280(datGetNextExp(1)));
+    datSetLevel(1, datLevelFromExp(datGetNextExp(1)));
     work->newLevel = datGetLevel(1);
     printf("player lv %d -> %d\n", work->oldLevel, work->newLevel);
     if (work->oldLevel != work->newLevel) {
@@ -2297,7 +2297,7 @@ void func_001f30f0(KwlnTask* task)
     f32 rect[3];
 
     RwCameraSetNearClipPlane(kwlnGetMainCamera(), 1.0f);
-    func_0021a840();
+    gcResRequestMiscCardTexture();
     work->unk_e4 = 0;
     rect[0] = 0.0f;
     rect[1] = 100.0f;

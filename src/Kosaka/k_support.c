@@ -65,7 +65,7 @@ extern const char D_00679A4A[];
 #include "Kosaka/k_assert.h"
 #include "Script/scrScriptProcess.h"
 #include "libm.h"
-extern s32 func_001a91b0(KwlnTask* task, void* data);
+extern s32 K_FldFrame_StartEplSlot(KwlnTask* task, void* data);
 extern void K_FldFrame_SetEplSlotStatus(KwlnTask* task, s32 index, u16 value);
 extern RwMatrix* func_004c2fb0(RwMatrix* matrixOut, RwMatrix* matrixIn);
 extern u16 func_002ffb00(DatUnitGenusBase* genus);
@@ -600,7 +600,7 @@ void* K_Support_UpdateTraestProcTask(KwlnTask* task)
             RwV3d pos;
             pos = mdlGetMatrix(gFldUnitsPc[0].mdl)->pos;
             pos.y += 240.0f;
-            K_FldFrame_SetEplSlotStatus(work->eplTask, func_001a91b0(work->eplTask, &pos), 5);
+            K_FldFrame_SetEplSlotStatus(work->eplTask, K_FldFrame_StartEplSlot(work->eplTask, &pos), 5);
             work->timer = 0;
             work->state++;
         }

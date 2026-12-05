@@ -205,9 +205,9 @@ void func_001fcb30(u8* event, u32* result, s32* count)
     resultCount = 0;
     for (i = 0; i < 0xc; i++)
     {
-        if (func_001706c0(ev->pcId, i) == 0)
+        if (datGetItemSlotValue(ev->pcId, i) == 0)
             continue;
-        skill = func_00170670(ev->pcId, i);
+        skill = datGetItemSlotId(ev->pcId, i);
         entry = (DatCalcSkillCard*)func_00170e90((s16)skill);
         if (dat0017b4e0(entry->skillId) == 0)
             continue;
@@ -221,7 +221,7 @@ void func_001fcb30(u8* event, u32* result, s32* count)
             {
             case 0xfa1:
             case 0xfa2:
-                result[resultCount] = func_00170670(ev->pcId, i);
+                result[resultCount] = datGetItemSlotId(ev->pcId, i);
                 resultCount++;
                 break;
             }
@@ -251,16 +251,16 @@ void func_001fccc0(u8* src, u8* dst, u32 skillId)
 
     FUN_0017b860(dstEvent->pcId, srcEvent->pcId, skill, 1);
     for (i = 0; i < 0xc; i++) {
-        currentSkill = func_001706c0(srcEvent->pcId, (s16)i);
+        currentSkill = datGetItemSlotValue(srcEvent->pcId, (s16)i);
         if (currentSkill != 0) {
-            if (skillId == (u32)(func_00170670(srcEvent->pcId, (s16)i) & 0xffff))
+            if (skillId == (u32)(datGetItemSlotId(srcEvent->pcId, (s16)i) & 0xffff))
                 break;
         }
     }
     if (i >= 0xc)
         K_Assert("pb_main.c", 0x249);
-    currentSkill = func_001706c0(srcEvent->pcId, (s16)i);
-    func_00170710(srcEvent->pcId, i, currentSkill - 1);
+    currentSkill = datGetItemSlotValue(srcEvent->pcId, (s16)i);
+    datSetItemSlotValue(srcEvent->pcId, i, currentSkill - 1);
 }
 
 /* Uses a skill on the persona's own unit and pays its cost out of HP or SP (the type from FUN_0017b500). */

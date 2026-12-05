@@ -2464,11 +2464,11 @@ NmCallback FUN_003e8860(NmContext *context, NmNode *node)
             case 1:
                 switch (shop->mode) {
                 case 8:
-                    shop->effect = FUN_003c9850(shop->task, 4, 5, 5);
+                    shop->effect = psStatusStart(shop->task, 4, 5, 5);
                     break;
                 default:
                 case 4:
-                    shop->effect = FUN_003c9850(shop->task, 3, 5, 5);
+                    shop->effect = psStatusStart(shop->task, 3, 5, 5);
                     break;
                 }
                 break;
@@ -3766,7 +3766,7 @@ NmCallback FUN_003eaf90(NmContext *ctx, NmNode *node)
             FUN_003c6f10(work->extra);
             FUN_003efde0(0, 17);
             candidate = (FclShopSkillNode *)nmNodeObject(work->extra->list.cursor)->params[1];
-            FUN_003c9d00(shop->effect, 8);
+            psStatusSetStateON(shop->effect, 8);
             fclMisc003c9b00(shop->effect, candidate->persona, NULL);
         }
         break;
@@ -3805,7 +3805,7 @@ NmCallback FUN_003eaf90(NmContext *ctx, NmNode *node)
             work->phase = 5;
             FUN_003c6ee0(work->extra);
             FUN_003efde0(0, 18);
-            FUN_003c9d00(shop->effect, 0x10);
+            psStatusSetStateON(shop->effect, 0x10);
         }
         break;
     case 11:
@@ -4948,7 +4948,7 @@ NmCallback FUN_003ed5e0(u32 contextHandle, NmNode* nodeHandle)
   switch (work->state) {
     case 0:
 
-      FUN_003c9d00(ui->personaPanel, 0x10);
+      psStatusSetStateON(ui->personaPanel, 0x10);
 
       break;
 
@@ -4962,7 +4962,7 @@ NmCallback FUN_003ed5e0(u32 contextHandle, NmNode* nodeHandle)
 
       work->state = 2;
 
-      FUN_003c9d00(ui->personaPanel, 0x10);
+      psStatusSetStateON(ui->personaPanel, 0x10);
 
       FUN_003c7430(0x17);
 
@@ -5044,7 +5044,7 @@ NmCallback FUN_003ed5e0(u32 contextHandle, NmNode* nodeHandle)
           ui->personaPanel,
           ((FclShopPersonaNode*)((NmItem*)owner->list.cursor->obj)->work)->persona, 0);
 
-      FUN_003c9d00(ui->personaPanel, 8);
+      psStatusSetStateON(ui->personaPanel, 8);
 
       nmMesWindowReleaseCurrent();
 
@@ -5174,7 +5174,7 @@ NmCallback FUN_003ed5e0(u32 contextHandle, NmNode* nodeHandle)
         } else {
           work->state = 9;
 
-          FUN_003c9d00(ui->personaPanel, 0x10);
+          psStatusSetStateON(ui->personaPanel, 0x10);
         }
 
         context = (void *)FUN_003c5460(gFclShopContext);

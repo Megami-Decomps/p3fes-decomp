@@ -524,7 +524,7 @@ static const char sMaestroStreamDebug[] __attribute__((section(".sdata"))) = "%s
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 // FUN_001107D0
-void* func_001107d0(KwlnTask* task)
+void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task)
 {
     MaestroStreamWork* work = task->workData;
 
@@ -729,7 +729,7 @@ KwlnTask* func_00110f80(KwlnTask* parent, MaestroStreamDimensions dimensions)
         return NULL;
     }
 
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106F, "H_CutInPlayer", func_001107d0, func_00110e70, work);
+    task = kwlnTaskCreateWithAutoPriority(parent, 0x106F, "H_CutInPlayer", H_Maestro_UpdateCutInPlayerTask, func_00110e70, work);
     if (task == NULL)
     {
         return NULL;
@@ -771,7 +771,7 @@ KwlnTask* func_00111150(KwlnTask* parent, MaestroStreamDimensions dimensions)
         return NULL;
     }
 
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106F, "H_CutInPlayer", func_001107d0, func_00110e70, work);
+    task = kwlnTaskCreateWithAutoPriority(parent, 0x106F, "H_CutInPlayer", H_Maestro_UpdateCutInPlayerTask, func_00110e70, work);
     if (task == NULL)
     {
         return NULL;
@@ -796,7 +796,7 @@ KwlnTask* func_00111260(KwlnTask* parent, MaestroStreamDimensions dimensions, vo
         return NULL;
     }
 
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106F, "H_CutInPlayer", func_001107d0, func_00110e70, work);
+    task = kwlnTaskCreateWithAutoPriority(parent, 0x106F, "H_CutInPlayer", H_Maestro_UpdateCutInPlayerTask, func_00110e70, work);
     if (task == NULL)
     {
         return NULL;
@@ -822,7 +822,7 @@ KwlnTask* func_00111380(KwlnTask* parent, u32 priority, MaestroStreamDimensions 
         return NULL;
     }
 
-    task = kwlnTaskCreate(parent, "H_CutInPlayer", priority, func_001107d0, func_00110e70, work);
+    task = kwlnTaskCreate(parent, "H_CutInPlayer", priority, H_Maestro_UpdateCutInPlayerTask, func_00110e70, work);
     if (task == NULL)
     {
         return NULL;
@@ -1249,7 +1249,7 @@ u32 H_Maestro_00111f30(s16* state)
     return *state == 5;
 }
 // FUN_00111F50
-void func_00111f50(void)
+void H_Maestro_LoadCampFontSprites(void)
 {
     HCdvd* requests[3];
 
@@ -3099,7 +3099,7 @@ void func_00116780(KwlnTask* task)
 }
 
 // FUN_001167A0
-void func_001167a0(KwlnTask* task)
+void H_Maestro_RequestEndPerEfect0(KwlnTask* task)
 {
     ((MaestroSceneWork*)task->workData)->requestEnd = 1;
 }
@@ -3333,7 +3333,7 @@ u32 func_00116f10(void)
 }
 
 // FUN_00116F20
-u32 func_00116f20(KwlnTask* task)
+u32 H_Maestro_GetPerEfect1Frame(KwlnTask* task)
 {
     return ((MaestroPartWork*)task->workData)->frame;
 }

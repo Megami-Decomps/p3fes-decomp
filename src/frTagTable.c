@@ -81,16 +81,16 @@ FrFontRasterRef * FUN_003b0430(FrFontGlyphData *glyph,u32 param_2);
 void FUN_003b05c0(FrFontLineLayout *line);
 FrFontGlyphData* FUN_003b0620(u16 character,u8 slotId,u8 palette,u8 effect);
 int FUN_003b0840(FrFontGlyphData *glyph);
-void FUN_003b0bb0(FrFontLineLayout* line, u8 mode);
+void frFontSetListMode(FrFontLineLayout* line, u8 mode);
 void FUN_003b0c20(FrFontLineLayout* line, u16 nodeId);
-void FUN_003b0c70(FrFontLineLayout *node);
-void FUN_003b0ce0(FrFontLineLayout* line, u8 slot);
+void frFontEnableList(FrFontLineLayout *node);
+void frFontSetListSlot(FrFontLineLayout* line, u8 slot);
 int FUN_003b0f50(FrFontLineLayout* line, FrFontGlyphData* glyph, u8 step, u8 speed);
-s32 FUN_003b1300(FrFontLineLayout* list);
+s32 frFontDrawList(FrFontLineLayout* list);
 u32 FUN_003b1a10(u32 glyphIndex);
 u32 FUN_003b1a40(u32 glyphIndex);
-void FUN_003b1a70(void);
-void FUN_003b1a80(s32 pending);
+void frFontResetLineSpacing(void);
+void frFontSetLineSpacing(s32 pending);
 int FUN_003b1a90(FrFontLineLayout *line);
 int FUN_003b1b00(int targetRow, FrFontLineLayout *line);
 void FUN_003b1bc0(u32 *outPos, int targetRow, FrFontLineLayout *line);
@@ -272,7 +272,7 @@ s32 FUN_003ae860(u8 *unusedTask)
 }
 
 // FUN_003AE870
-u32 FUN_003ae870(u32 arg, ItfMesCmdCtx* ctx)
+u32 itfMesCmdInsertCurrentMonth(u32 arg, ItfMesCmdCtx* ctx)
 {
     u32 value;
     char text[8];
@@ -285,7 +285,7 @@ u32 FUN_003ae870(u32 arg, ItfMesCmdCtx* ctx)
 }
 
 // FUN_003AE8D0
-u32 FUN_003ae8d0(u32 arg, ItfMesCmdCtx* ctx)
+u32 itfMesCmdInsertCurrentDay(u32 arg, ItfMesCmdCtx* ctx)
 {
     u32 value;
     char text[8];

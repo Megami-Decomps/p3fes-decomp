@@ -1531,7 +1531,7 @@ void H_Chrdsp_UpdateWork(HChrdspWork* work)
 #pragma opt_loop_invariants reset
 
 // FUN_00106730
-void func_00106730(s16 index)
+void H_Chrdsp_Release(s16 index)
 {
     s16 originalIndex;
     s32 resourceIndex;
@@ -1570,7 +1570,7 @@ void func_00106730(s16 index)
 }
 
 // FUN_00106860
-void func_00106860(s16 index, s16 characterId, s16 layer, s16 variant)
+void H_Chrdsp_RequestBust(s16 index, s16 characterId, s16 layer, s16 variant)
 {
     char path[256];
     s16 originalIndex;
@@ -1587,7 +1587,7 @@ void func_00106860(s16 index, s16 characterId, s16 layer, s16 variant)
     gHChrdspWorkTable[signedIndex].characterId = characterId;
     gHChrdspWorkTable[signedIndex].layer = layer;
     gHChrdspWorkTable[signedIndex].variant = variant;
-    func_00106730(originalIndex);
+    H_Chrdsp_Release(originalIndex);
 
     if (layer < HCHRDP_LAYER_COUNT)
     {
@@ -1724,7 +1724,7 @@ void func_00106860(s16 index, s16 characterId, s16 layer, s16 variant)
 
 
 // FUN_00106e90
-void func_00106e90(s16 index, u8 alpha)
+void H_Chrdsp_SetAlpha(s16 index, u8 alpha)
 {
     gHChrdspWorkTable[index].color.a = alpha;
 }
@@ -1763,7 +1763,7 @@ void func_00106f60(s16 index, s16 value)
 // reads it) since the caller passes it in $a1 per retail. obj 88B->312B/
 // 320B; residual is a small OR-condition register-choice floor.
 // FUN_00106fb0
-void func_00106fb0(s16 index, RwV2d position)
+void H_Chrdsp_SetPosition(s16 index, RwV2d position)
 {
     gHChrdspWorkTable[index].position = position;
 }

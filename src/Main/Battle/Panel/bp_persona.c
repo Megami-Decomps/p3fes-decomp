@@ -46,7 +46,7 @@ typedef struct BpPersonaWork
 } BpPersonaWork;
 
 static BpPersonaWork* sBpPersona; // DAT_007ce398
-DatPersonaWork* FUN_001749a0(u32 personaId);
+DatPersonaWork* datPersonaGetHeroPersonaById(u32 personaId);
 
 
 
@@ -85,11 +85,11 @@ void bpPersonaLoad(u32 persona)
     K_ASSERT(sBpPersona != NULL, 0x24);
     work = sBpPersona;
     work->persona = (u16)persona;
-    message = FUN_001749a0(persona);
-    work->window = FUN_003c9850(0, 0, 5, 0);
+    message = datPersonaGetHeroPersonaById(persona);
+    work->window = psStatusStart(0, 0, 5, 0);
     fclMisc003c9b00(work->window, message, 0);
     fclMesWindowSetUserData(work->window, -1);
-    FUN_003c9d00(work->window, 8);
+    psStatusSetStateON(work->window, 8);
     if ((u16)FUN_001756f0() > 1)
     {
         FUN_003c9e00(work->window, 1);
@@ -121,7 +121,7 @@ void bpPersonaSetPersona(u32 persona)
     work = sBpPersona;
     K_ASSERT(sBpPersona->persona != (u16)persona, 0x5c);
     work->persona = persona;
-    message = FUN_001749a0(persona);
+    message = datPersonaGetHeroPersonaById(persona);
     fclMisc003c9b00(work->window, message, 0);
     work->flags |= 2;
 }

@@ -44,7 +44,7 @@ extern void sflDataSetupFramePanel(void* frame);
 extern void sflDataSetupLayoutPanel(void* frame);
 extern void func_0020c590(void* frame, u16 value);
 extern void func_0020b250(void* frame);
-extern void func_0021ab80(s32 value);
+extern void gcResRequestPersonaCardTexture(s32 value);
 extern void FUN_0034fcf0(void* resource);
 extern void func_0034fd70(void* resource, s32 layer);
 extern KwlnTask* FUN_003cda60(KwlnTask* parent, s32 unused);
@@ -149,7 +149,7 @@ void func_0024ab10(s32 date)
     work->flags |= 0x80;
     func_003cdba0(work->message, work->date);
     func_0024be40();
-    func_0021ab80(date);
+    gcResRequestPersonaCardTexture(date);
     work->mode = 0;
     work->flags |= 2;
 }
@@ -162,7 +162,7 @@ void brpBirth0024abd0(void)
     K_ASSERT(gBrpBirthWork != NULL, 0x7f);
     work = gBrpBirthWork;
     func_0024be40();
-    func_0021a920(0, 0xe);
+    gcResRequestSuitCardTexture(0, 0xe);
     work->mode = 1;
     work->flags |= 2;
 }

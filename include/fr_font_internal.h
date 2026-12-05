@@ -75,8 +75,8 @@ typedef struct FrFontGlyphLayout {
  * history (FrFontNode/FrFontGlyph, and itfMesManager's ItfMesFontLine mirror, now retired); this is the one the font manager uses.
  *
  * The two links are both walked forward in retail, from different ends:
- *   0x24 - from a line back towards the head of its list.  FUN_003b0bb0 (mode) and
- *          FUN_003b0c70 (enabled/mode) start at the newest line and each step is a retail
+ *   0x24 - from a line back towards the head of its list.  frFontSetListMode (mode) and
+ *          frFontEnableList (enabled/mode) start at the newest line and each step is a retail
  *          `lw 0x24`; frFontListRelease (0x003b0114) frees the chain the same way.
  *   0x28 - from the list anchor `line` (0x2c) towards the newest line.  The layout walkers
  *          FUN_003b1a90/1b00/1bc0/1c40/1c90 all do `lw 0x2c` then step `lw 0x28`.
@@ -174,7 +174,7 @@ typedef struct FrFontDrawParams {
 } FrFontDrawParams;
 
 extern const void* gFrFontTextSlots[32]; /* Text-command slots hold encoded text or a word token. */
-void FUN_003b2a10(s32 index, const void* entry);
+void frFontSetTextSlot(s32 index, const void* entry);
 
 FrFontLineLayout* frFontListRelease(FrFontLineLayout* line);
 void frFontLoadSystemSlot(u32 fontDataAddress);
@@ -192,7 +192,7 @@ s32 frFontGetHeight(u32 index);
 u32 FUN_003b38f0(int xFixed, int yFixed, float depthBias, FrFontGlyphData *glyph, int palette, u32 width, u32 height, s32 colour);
 
 /* The font manager task func_003b4ee0 (fmGslCont.c) starts: per-frame update and shutdown. */
-void* FUN_003b18c0(KwlnTask* task);
+void* frFontUpdateFontManTask(KwlnTask* task);
 void FUN_003afa40(KwlnTask* task);
 
 #endif

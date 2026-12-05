@@ -796,7 +796,7 @@ void FUN_00125740(CampVec2 position, f32 alpha, DatPersonaWork* persona, s32 fra
         }
         arcanaPanel = sliding;
         arcanaAtlas = gCampResources[6];
-        arcana = FUN_00173280(persona->id) - 1;
+        arcana = datPersonaGetArcana(persona->id) - 1;
         func_001159f0(inheritedParent, arcanaAtlas, arcana, 105.0f + arcanaPanel.x, 142.0f + arcanaPanel.y,
                      (u8)arcanaFade, alpha);
     }
@@ -855,7 +855,7 @@ void FUN_00125b40(CampVec2 position, CampVec2 unused, f32 alpha, DatPersonaWork*
                  22.0f + firstPanel.x, 117.0f + firstPanel.y, (u8)fade, alpha);
     arcanaPanel = position;
     arcanaAtlas = gCampResources[6];
-    arcana = FUN_00173280(persona->id) - 1;
+    arcana = datPersonaGetArcana(persona->id) - 1;
     // The remaining sprite calls use the inherited s1 at 00125bf8, 00125c68, 00125cb4 and 00125d14.
     func_001159f0(inheritedParent, arcanaAtlas, arcana,
                  105.0f + arcanaPanel.x, 142.0f + arcanaPanel.y, (u8)fade, alpha);
@@ -4809,7 +4809,7 @@ void FUN_00133180(CampVec2 position, f32 alpha, const CampStatPreview* preview,
         firstSpritePosition.x + 22.0f, firstSpritePosition.y + 117.0f, (u8)drawAlpha, alpha);
     secondSpritePosition = position;
     secondResource = gCampResources[6];
-    arcanaFrame = (FUN_00173280(currentStats->id) & 0xff) - 1;
+    arcanaFrame = (datPersonaGetArcana(currentStats->id) & 0xff) - 1;
     func_001159f0(
         parent,
         secondResource, arcanaFrame,
@@ -4840,7 +4840,7 @@ void FUN_001332f0(CampVec2 position, f32 alpha, void* unused,
         firstSpritePosition.x + 22.0f, firstSpritePosition.y + 117.0f, (u8)drawAlpha, alpha);
     secondSpritePosition = position;
     secondResource = gCampResources[6];
-    arcanaFrame = (FUN_00173280(persona->id) & 0xff) - 1;
+    arcanaFrame = (datPersonaGetArcana(persona->id) & 0xff) - 1;
     func_001159f0(
         parent,
         secondResource, arcanaFrame,
@@ -4871,7 +4871,7 @@ void FUN_00133460(CampVec2 position, f32 alpha, const CampStatPreview* preview,
         firstSpritePosition.x + 22.0f, firstSpritePosition.y + 117.0f, (u8)drawAlpha, alpha);
     secondSpritePosition = position;
     secondResource = gCampResources[6];
-    arcanaFrame = (FUN_00173280(persona->id) & 0xff) - 1;
+    arcanaFrame = (datPersonaGetArcana(persona->id) & 0xff) - 1;
     func_001159f0(
         parent,
         secondResource, arcanaFrame,

@@ -721,7 +721,7 @@ u32 K_Fldrc_Init(void)
                 u16 handle;
                 RwMatrix* matrix;
                 s32 i;
-                FUN_003b6790(0, K_Field_Get()->rcRes[0]);
+                MT_Scene_CreateResFld(0, K_Field_Get()->rcRes[0]);
                 for (i = 0; i < K_Field_Get()->rcRes[0]->modelCount; i++) {
                     matrix = RwFrameGetLTM(fldrc_primary_model(i)->frame);
                     if (fldrc_primary_model(i)->type == 0 || fldrc_primary_model(i)->type == 2) {
@@ -744,7 +744,7 @@ u32 K_Fldrc_Init(void)
                 for (i = 0; i < K_Field_Get()->rcRes[0]->modelCount; i++) {
                     RwFrameGetLTM(fldrc_primary_model(i)->frame);
                     if (fldrc_primary_model(i)->type == 1) {
-                        handle = FUN_003b66b0(K_Field_Get()->rcRes[0]->models[i].resourceId,
+                        handle = MT_Scene_CreateResType11(K_Field_Get()->rcRes[0]->models[i].resourceId,
                                                K_Field_Get()->rcRes[0]->models[i].effect);
                         if (handle == 0) {
                             K_Assert("k_fldrc.c", 0x305);
@@ -793,7 +793,7 @@ u32 K_Fldrc_Init(void)
     case 10:
         if (K_FldCamera_ReadCmr(gMtScene->cmrCdvd, &cameraMatrix, &cameraFov, &cameraType,
                           &cameraOffset, &xzDeadZone, &yDeadZone)) {
-            FUN_003b6f50(0, cameraType, cameraFov, &cameraMatrix, &cameraOffset, xzDeadZone, yDeadZone);
+            MT_Scene_CreateResType20(0, cameraType, cameraFov, &cameraMatrix, &cameraOffset, xzDeadZone, yDeadZone);
             K_Field_Get()->rcLoadState = 999;
             break;
         }

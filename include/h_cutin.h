@@ -27,6 +27,6 @@ void* func_00116e20(KwlnTask* parent, u32 param);
 
 u32 func_00116ed0(KwlnTask* task);
 
-u32 func_00116f20(KwlnTask* task);
+u32 H_Maestro_GetPerEfect1Frame(KwlnTask* task);
 
 #endif

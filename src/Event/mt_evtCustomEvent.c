@@ -53,7 +53,7 @@ extern u32 FUN_003b5d10();
 // only compared with 0/1, so the call keeps the shape retail has.
 u32 FUN_003bda60(u32 fieldNo, u32 areaNo, u32 resourceNo, u32 unitNo);
 s16 FUN_0016dd40(void);
-u32 func_0016dce0(s16);
+u32 datIsSocialLinkIdValid(s16);
 int FUN_0016dbc0();
 u32 FUN_0017ae50(s32 id);
 void FUN_0017af20(u16 id);
@@ -273,7 +273,7 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
             break;
         }
         work->record.comuId = candidates->entries[index].comuId;
-        if (func_0016dce0(work->record.comuId) == 0) {
+        if (datIsSocialLinkIdValid(work->record.comuId) == 0) {
             K_Assert("mt_evtCustomEvent.c", 0x18f);
         }
         datSetFlagOn(work->record.comuId + 0x9b0);
@@ -458,7 +458,7 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
         break;
     case 22:
         func_003bb010(work->heroResourceId, 0x11);
-        FUN_003952d0(0, 0x65, 3);
+        mtMiscPlayEventAdx(0, 0x65, 3);
         work->phase = 23;
         work->timer.count = 0;
         work->timer.limit = 60;
@@ -494,7 +494,7 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
         FUN_003b91c0(work->heroResourceId, 0, 14, 0, 0, 0, 1.0f);
         FUN_003b9320(work->heroResourceId, 0, 13, 0, 1, 0, 1.0f);
         func_003bb010(work->heroResourceId, 0x11);
-        FUN_003952d0(0, 0x65, 3);
+        mtMiscPlayEventAdx(0, 0x65, 3);
         break;
     case 29:
         FUN_0039f210(window, 2, -1, -1);
@@ -992,7 +992,7 @@ void* evtCustomEventUpdateHolyHogoTask(KwlnTask* task)
         item = work->record->itemId;
         FUN_003b91c0(item, 0, 3, 0, 0, 0, 1.0f);
         func_003bb010(item, 0x11);
-        FUN_003952d0(0, 0x65, 3);
+        mtMiscPlayEventAdx(0, 0x65, 3);
         work->archive = H_Cdvd_Request("event/sys/yakuhog.pak", 1);
         work->phase = 1;
         break;
@@ -1109,7 +1109,7 @@ void* FUN_0039a8a0(KwlnTask* task)
         FUN_0039ef30(window, 5, datPersonaGetRow((u16)personaId));
       }
       func_003bb010(work->resourceId, 0x11);
-      FUN_003952d0(0, 0x65, 3);
+      mtMiscPlayEventAdx(0, 0x65, 3);
       work->timer.count = 0;
       work->timer.limit = 0x32;
       work->phase = 4;
@@ -1210,7 +1210,7 @@ void* FUN_0039a8a0(KwlnTask* task)
 
     FUN_0039ef30(window, 0, FUN_003c3f80(work->socialLink));
     arcana = func_0016df30((s16)work->socialLink);
-    FUN_0039ef30(window, 1, FUN_0030bbb0((u8)arcana));
+    FUN_0039ef30(window, 1, datCalcGetArcanaName((u8)arcana));
     level = datGetSocialLinkLevel((s16)work->socialLink);
     FUN_0039eef0(window, 2, level);
     FUN_0039f210(window, work->socialLink + 0x11a, -1, -1);
@@ -1228,7 +1228,7 @@ void* FUN_0039a8a0(KwlnTask* task)
     s8 arcana;
 
     arcana = func_0016df30((s16)work->socialLink);
-    FUN_0039ef30(window, 0, FUN_0030bbb0((u8)arcana));
+    FUN_0039ef30(window, 0, datCalcGetArcanaName((u8)arcana));
     FUN_0039f210(window, 6, 7, -1);
     work->phase = 0x12;
     break;
@@ -1261,7 +1261,7 @@ void* FUN_0039a8a0(KwlnTask* task)
       }
       func_00176fb0((u16)persona, skills, &skillCount);
       for (i = 0; i < skillCount; i++) {
-        nmMesWindowSetCurrentString(i + 2, FUN_0030bb40(skills[i]));
+        nmMesWindowSetCurrentString(i + 2, datCalcGetSkillName(skills[i]));
       }
       printf("personaid = %d\n", persona);
       func_003c9790(0);
@@ -1325,7 +1325,7 @@ void* FUN_0039a8a0(KwlnTask* task)
     link = work->activeLink;
     FUN_0039ef30(window, 0, FUN_003c3f80(link));
     arcana = func_0016df30((s16)link);
-    FUN_0039ef30(window, 1, FUN_0030bbb0((u8)arcana));
+    FUN_0039ef30(window, 1, datCalcGetArcanaName((u8)arcana));
     level = datGetSocialLinkLevel(link);
     FUN_0039eef0(window, 2, level);
     FUN_0039f210(window, link + 0x11a, -1, -1);
@@ -1356,7 +1356,7 @@ void* FUN_0039a8a0(KwlnTask* task)
       }
       func_00176fb0((u16)persona, skills, &skillCount);
       for (i = 0; i < skillCount; i++) {
-        nmMesWindowSetCurrentString(i + 2, FUN_0030bb40(skills[i]));
+        nmMesWindowSetCurrentString(i + 2, datCalcGetSkillName(skills[i]));
       }
       printf("personaid = %d\n", persona);
       func_003c9790(0);
@@ -1779,7 +1779,7 @@ void* evtCustomEventUpdateAgeruPresentTask(KwlnTask* task)
     case 0:
         work->link = datGetActiveSocialLink();
         work->resourceId = command->payload.h0039c440.resourceId;
-        if (func_0016dce0(work->link) == 0) {
+        if (datIsSocialLinkIdValid(work->link) == 0) {
             K_Assert("mt_evtCustomEvent.c", 0xb69);
         }
         total = 0;
@@ -2052,7 +2052,7 @@ void* evtCustomEventUpdateCardEffectTask(KwlnTask* task)
       type = FUN_0016dd40();
       break;
     }
-    if (func_0016dce0((s16)type) == 0) {
+    if (datIsSocialLinkIdValid((s16)type) == 0) {
       if ((config[1] & 8) != 0) {
         K_Assert("mt_evtCustomEvent.c",0xd88);
         return KWLNTASK_STOP;
@@ -2316,7 +2316,7 @@ void* evtCustomEventUpdateHavePeruTask(KwlnTask* task)
     if ((config[1] & 8) != 0) {
       characterId = FUN_0016dd40();
       work->characterId = characterId;
-      if (func_0016dce0(characterId) == 0) {
+      if (datIsSocialLinkIdValid(characterId) == 0) {
         K_Assert("mt_evtCustomEvent.c",0xf23);
       }
       if (FUN_0016dbc0((s16)work->characterId,&work->row) == 0) {
@@ -2340,7 +2340,7 @@ void* evtCustomEventUpdateHavePeruTask(KwlnTask* task)
     break;
   case 2:
     arcana = func_0016df30((s16)work->characterId);
-    arcanaName = FUN_0030bbb0((u8)arcana);
+    arcanaName = datCalcGetArcanaName((u8)arcana);
     FUN_0039ef30(window, 0, arcanaName);
     personaName = datPersonaGetRow((u16)work->row);
     FUN_0039ef30(window, 1, personaName);
@@ -2500,7 +2500,7 @@ void* evtCustomEventUpdatePerukoeTask(KwlnTask* task)
         }
         func_00176fb0((u16)persona, skills, &skillCount);
         for (i = 0; i < skillCount; i++) {
-            nmMesWindowSetCurrentString(i + 2, FUN_0030bb40(skills[i]));
+            nmMesWindowSetCurrentString(i + 2, datCalcGetSkillName(skills[i]));
         }
         printf("personaid = %d\n", persona);
         func_003c9790(0);

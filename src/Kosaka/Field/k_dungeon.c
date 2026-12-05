@@ -47,7 +47,7 @@ s32 func_001bf340(FldDungeonFloorData* floorData);
 u32 func_001c0440(void);
 u32 func_001c0740(void);
 void K_FldDungeon_DestroyBattleEffectTasks(void);
-s32 func_001a91b0(KwlnTask* eplTask, void* data);
+s32 K_FldFrame_StartEplSlot(KwlnTask* eplTask, void* data);
 KwlnTask* func_001ba5f0(KwlnTask* parentTask, u16 majorId, u16 minorId, u16 param_4,
                          u16 param_5, u16 param_6, u32 flags, u8 param_8, u8 param_9,
                          s16 param_10, s32 param_11, s32 param_12, s32 param_13,
@@ -123,9 +123,9 @@ void func_001c0920(KwlnTask* task);
 
 #pragma push
 #pragma opt_loop_invariants on
-/* measured: func_001bb090 nd 156/159 -> 156/156, 0 edit instructions with opt_loop_invariants (row pointer without the header, index-first cell address) */
+/* measured: K_FldDungeon_PlacePattern nd 156/159 -> 156/156, 0 edit instructions with opt_loop_invariants (row pointer without the header, index-first cell address) */
 // FUN_001bb090
-void func_001bb090(const DungeonPattern* pattern, u16 x, u16 y, s16 direction)
+void K_FldDungeon_PlacePattern(const DungeonPattern* pattern, u16 x, u16 y, s16 direction)
 {
     s32 startX;
     s32 startY;
@@ -203,7 +203,7 @@ void func_001bb300(u16 patternId, u16 x, u16 y)
         origin.z = (f32)y * 800.0f + (f32)(K_Field_Get()->dungeonCells[y][x].height - 1) * 400.0f;
         room = FUN_001b5380(K_Field_Get()->rcRes[K_Field_Get()->dungeonCells[y][x].patternId], &origin,
                             (K_Field_Get()->dungeonCells[y][x].direction + 2) % 4);
-        resId = FUN_003b6790(patternId, room);
+        resId = MT_Scene_CreateResFld(patternId, room);
         cellRes = MT_Scene_GetRes(resId);
         SceneDraw_SetResVisible(resId, 1);
         func_0019ff10();
@@ -223,7 +223,7 @@ void func_001bb300(u16 patternId, u16 x, u16 y)
             }
             else if (room->models[i].type == 1)
             {
-                resId = FUN_003b66b0(K_Misc_FindNextFreeResId(0xb), room->models[i].effect);
+                resId = MT_Scene_CreateResType11(K_Misc_FindNextFreeResId(0xb), room->models[i].effect);
                 ((ResrcModelFld*)MT_Scene_GetRes(resId))->cellResource = cellRes;
             }
             SceneDraw_SetResVisible(resId, 1);
@@ -254,7 +254,7 @@ void func_001bb300(u16 patternId, u16 x, u16 y)
             {
                 if (K_Scene_001a0250() == 1)
                 {
-                    resId = FUN_003b6870(light->id & 0x3ff, &light->position, light->first, light->second, light->third,
+                    resId = MT_Scene_CreateResFldHit(light->id & 0x3ff, &light->position, light->first, light->second, light->third,
                                          light->color);
                     hit = (ResrcFldHit*)MT_Scene_GetRes(resId);
                     Vpad_BuildRotatedQuad(hit->vertices, &hit->center, hit->extent[0], hit->extent[1], hit->extent[2]);
@@ -297,7 +297,7 @@ void func_001bb300(u16 patternId, u16 x, u16 y)
                     {
                         angle -= 360.0f;
                     }
-                    FUN_003b6b90(K_Misc_FindNextFreeResId(0xf), &altPos, angle);
+                    MT_Scene_CreateResType15(K_Misc_FindNextFreeResId(0xf), &altPos, angle);
                 }
                 i++;
                 point++;
@@ -320,7 +320,7 @@ void func_001bb300(u16 patternId, u16 x, u16 y)
                     {
                         angle -= 360.0f;
                     }
-                    FUN_003b6c50(K_Misc_FindNextFreeResId(0x10), &extraPos, angle);
+                    MT_Scene_CreateResType16(K_Misc_FindNextFreeResId(0x10), &extraPos, angle);
                 }
                 i++;
                 point++;
@@ -345,7 +345,7 @@ void func_001bb300(u16 patternId, u16 x, u16 y)
                         {
                             angle -= 360.0f;
                         }
-                        FUN_003b6d10(K_Misc_FindNextFreeResId(0x11), &extendedPos, angle);
+                        MT_Scene_CreateResType17(K_Misc_FindNextFreeResId(0x11), &extendedPos, angle);
                     }
                     i++;
                     point++;
@@ -380,7 +380,7 @@ void func_001bb300(u16 patternId, u16 x, u16 y)
                         angle -= 360.0f;
                     }
                     lampIds[i] = K_Misc_FindNextFreeResId(0x12);
-                    FUN_003b6dd0(lampIds[i], &latePos, angle);
+                    MT_Scene_CreateResType18(lampIds[i], &latePos, angle);
                     i++;
                     point++;
                 }
@@ -457,11 +457,11 @@ void func_001bb300(u16 patternId, u16 x, u16 y)
 
 #pragma push
 #pragma opt_loop_invariants on
-/* measured: func_001bc630 fnalign edit instructions 152 -> 0 with opt_loop_invariants (hoists the row base and the shifted row index of the check loops).
+/* measured: K_FldDungeon_FindPatternPlacement fnalign edit instructions 152 -> 0 with opt_loop_invariants (hoists the row base and the shifted row index of the check loops).
  * The search is two phases as in retail: the first free placement (an occupied cell is a multi-level continue to the ix tail, a free
  * area jumps to the check block after both loops), then the door/neighbour checks with running cursors. */
 // FUN_001BC630
-u32 func_001bc630(const DungeonPattern* pattern, s32* x, s32* y)
+u32 K_FldDungeon_FindPatternPlacement(const DungeonPattern* pattern, s32* x, s32* y)
 {
     s32 row;
     s32 col;
@@ -820,7 +820,7 @@ void func_001bcac0(u32 patternId, u32 x, u32 y, u32 fromX, u32 fromY)
                 pattern = sDungeonPatternsAnswer[patternId][9];
             }
             func_001bab60(&pattern, 1 << K_Field_Get()->dungeonTargetDirection);
-            func_001bb090(&pattern, x, y, K_Field_Get()->dungeonTargetDirection);
+            K_FldDungeon_PlacePattern(&pattern, x, y, K_Field_Get()->dungeonTargetDirection);
         }
         else
         {
@@ -886,11 +886,11 @@ void func_001bcac0(u32 patternId, u32 x, u32 y, u32 fromX, u32 fromY)
                 func_001bab60(&pattern, 1 << rotation);
                 placeX = x;
                 placeY = y;
-                if (func_001bc630(&pattern, &placeX, &placeY) != 1)
+                if (K_FldDungeon_FindPatternPlacement(&pattern, &placeX, &placeY) != 1)
                 {
                     continue;
                 }
-                func_001bb090(&pattern, placeX, placeY, rotation);
+                K_FldDungeon_PlacePattern(&pattern, placeX, placeY, rotation);
                 x = placeX;
                 y = placeY;
                 if (!(K_Field_Get()->flags38 & 1))
@@ -1540,7 +1540,7 @@ void* K_FldDungeon_UpdateTask(KwlnTask* dungeonTask)
                     break;
                 }
 
-                dungeon->effectEplSlot = func_001a91b0(dungeon->effectEplTask, effectData);
+                dungeon->effectEplSlot = K_FldFrame_StartEplSlot(dungeon->effectEplTask, effectData);
             }
 
             dungeon->state++;
@@ -1633,7 +1633,7 @@ void* K_FldDungeon_UpdateTask(KwlnTask* dungeonTask)
                     break;
                 }
 
-                dungeon->effectEplSlot = func_001a91b0(dungeon->effectEplTask, reloadEffectData);
+                dungeon->effectEplSlot = K_FldFrame_StartEplSlot(dungeon->effectEplTask, reloadEffectData);
             }
 
             dungeon->encounterResult = func_001bf340(&dungeon->floorsData[dungeon->currFloor]);
@@ -1987,7 +1987,7 @@ void K_FldDungeon_StartEffectEpl(void)
             i--;
         } while (i != 0);
     }
-    dungeon->effectEplSlot = func_001a91b0(dungeon->effectEplTask, data);
+    dungeon->effectEplSlot = K_FldFrame_StartEplSlot(dungeon->effectEplTask, data);
 }
 // FUN_001c0190. Request a cdvd stream to load main tartarus script
 HCdvd* K_FldDungeon_RequestScript(void)
@@ -2896,7 +2896,7 @@ KwlnTask* K_FldDungeon_CreateTransWallCtlTask(KwlnTask* parentTask, KwlnTask* co
 
 // Residual MWCC register allocation and loop scheduling differ from retail; accepted floor.
 // Candidate bounds now follow the pattern dimensions; remaining mismatch is compiler codegen.
-/* W377: stacking opt_loop_invariants on and opt_propagation off improves func_001bc630 (nd756 -> nd667; object 996/1168). */
+/* W377: stacking opt_loop_invariants on and opt_propagation off improves K_FldDungeon_FindPatternPlacement (nd756 -> nd667; object 996/1168). */
 // FUN_001C2000
 void K_FldDungeon_SetTransWallCollisionTask(KwlnTask* transWallTask, KwlnTask* collisionTask)
 {

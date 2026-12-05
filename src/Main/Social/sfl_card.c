@@ -76,7 +76,7 @@ SflCardNode* bpTexFindFreeNode(void);
 #define BCM_2AE_QUAD(...) (*pQuad)(__VA_ARGS__)
 typedef struct RtQuat RtQuat;
 #define BP_TEX_GLOBAL gSflCard
-extern void func_0021ab80(u16 value);
+extern void gcResRequestPersonaCardTexture(u16 value);
 extern void func_0024f2c0(void* state, f32 value);
 extern void func_0024f960(void* state, void* value);
 extern void func_0024faf0(void* state, void* value);
@@ -715,10 +715,10 @@ void bpTexFinishNodeStreams(void)
             switch (node->header.type)
             {
             case 0:
-                func_0021ab80(node->header.data.card.id);
+                gcResRequestPersonaCardTexture(node->header.data.card.id);
                 break;
             case 1:
-                func_0021a920(node->header.data.blank.majorId, node->header.data.blank.minorId);
+                gcResRequestSuitCardTexture(node->header.data.blank.majorId, node->header.data.blank.minorId);
                 break;
             }
         }

@@ -9459,7 +9459,7 @@ u32 FUN_00403970(s16 slot)
                 return 0;
             }
         } else {
-            persona = FUN_001749a0((u16)req->value.persona.id);
+            persona = datPersonaGetHeroPersonaById((u16)req->value.persona.id);
             if (persona == NULL) {
                 return 0;
             }
@@ -11208,7 +11208,7 @@ void FUN_0040b840(FclShopListOwner *owner)
     work->flags |= 1;
     node = ((FclShopListMeta *)owner->list.cursor->obj)->data;
     fclMisc003c9b00(work->personaPanel, node->persona, 0);
-    FUN_003c9d00(work->personaPanel, 8);
+    psStatusSetStateON(work->personaPanel, 8);
     FUN_003c9e00(work->personaPanel, 3);
     FUN_003c9e30(work->personaPanel, 2, work->cursorLocked ^ 1);
     mainWork = (void *)FUN_003c5460(FUN_003e0940());
@@ -11246,7 +11246,7 @@ u32 FUN_0040b910(NmContext *ctx)
     switch (work->panelState) {
     case 10:
         work->flags &= ~1U;
-        FUN_003c9d00(work->personaPanel, 0x10);
+        psStatusSetStateON(work->personaPanel, 0x10);
         FUN_003cde70(work->effect, 1);
         return 1;
     case 1:
@@ -11260,7 +11260,7 @@ u32 FUN_0040b910(NmContext *ctx)
         break;
     case 5:
         work->panelState = 7;
-        if (FUN_001749a0(entry->persona->id) != NULL) {
+        if (datPersonaGetHeroPersonaById(entry->persona->id) != NULL) {
             FUN_003c7430(21);
         } else {
             s32 count = (u16)FUN_001756f0();
@@ -11388,7 +11388,7 @@ u32 FUN_0040b910(NmContext *ctx)
     if (refresh != 0) {
         switch (work->cursorLocked) {
         case 0:
-            FUN_003c9d00(work->personaPanel, 4);
+            psStatusSetStateON(work->personaPanel, 4);
             break;
         case 1:
             entry = (FclShopPersonaNode *)nmNodeObject(owner->list.cursor)->params[1];

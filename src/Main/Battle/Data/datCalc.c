@@ -23,7 +23,7 @@ void FUN_00301540(DatUnit* unit, u32 buffIndex);
 s8 FUN_00301750(DatUnit* unit, u32 buffIndex);
 u32 FUN_00305970(u16 skillId, DatUnit* source, DatUnit* target);
 u16 FUN_00308930(DatUnit* unit);
-u16 FUN_0030bc20(u16 itemId);
+u16 datCalcGetSkillCardSkillId(u16 itemId);
 void datCalcInitializeCharacter(u16 characterId);
 extern f32 FUN_0030fdf0(u32 term, s32 parameter);
 // 3 bytes. Rate of one buff-level step (-1, 0, +1) from the table at gDatBuffRateTable.
@@ -363,7 +363,7 @@ u32 datCalcChkBadStatus(DatUnit* unit, u32 badStatus)
 #pragma pop
 
 // FUN_003005a0
-u32 FUN_003005a0(DatUnit* unit)
+u32 datCalcGetUnitPhysicalCondition(DatUnit* unit)
 {
     /* Retail's view in this function (config/retail_view_allowlist.txt): the returned halfword is handed on as the full word, with no andi 0xFFFF. */
     extern u32 datGetPhysicalCondition(s16 pcId);
@@ -391,7 +391,7 @@ u32 datCalcHasSkill(DatUnit* unit, u16 skillId)
     u16 equipmentId;
 
     count = (u16)datCalc00308ba0();
-    skills = FUN_00308bb0(unit);
+    skills = datCalcGetUnitSkills(unit);
 
     for (i = 0; i < count; i++)
     {
@@ -3521,7 +3521,7 @@ static inline u32 datCalcSkillRateCost(s32 amount, u16 skillId)
 /* The HP or SP a skill costs the unit: nothing while it is silenced in a scenario fight, half with the matching passive,
  * at least 1. */
 // FUN_003083f0
-u32 FUN_003083f0(DatUnit* unit, u16 skillId)
+u32 datCalcGetSkillCost(DatUnit* unit, u16 skillId)
 {
     u32 cost;
 
@@ -3587,7 +3587,7 @@ u32 FUN_003083f0(DatUnit* unit, u16 skillId)
 
 
 // FUN_003086c0
-u16 FUN_003086c0(DatUnit* unit, u16 skillId)
+u16 datCalcGetSkillCostType(DatUnit* unit, u16 skillId)
 {
     return gBtlSkillTable[skillId].costType;
 }
@@ -3604,7 +3604,7 @@ u32 FUN_003086f0(DatUnit* unit, u16 skillId)
 
     result = 0;
     K_ASSERT(skillId < 0x270, 0xf93);
-    cost = FUN_003083f0(unit, skillId);
+    cost = datCalcGetSkillCost(unit, skillId);
     switch (gBtlSkillTable[skillId].costType) {
     case 1:
         if (datCalcHasSkill(unit, 0x242) != 0) {
@@ -3741,7 +3741,7 @@ u16 FUN_00308a80(DatUnit* unit)
     u16 i;
 
     total = datCalc00308ba0();
-    skills = FUN_00308bb0(unit);
+    skills = datCalcGetUnitSkills(unit);
     count = 0;
     for (i = 0; i < total && count < ARRAY_SIZE(items); i++) {
         if (datCalcIsSpecialItem(skills[i])) {
@@ -3771,7 +3771,7 @@ u32 datCalc00308ba0(void)
 
 
 // FUN_00308bb0
-u16* FUN_00308bb0(DatUnit* unit)
+u16* datCalcGetUnitSkills(DatUnit* unit)
 {
   if ((unit->flags & UNIT_FLAG_ENEMY) == 0) {
     if (unit->id >= 0xb) {
@@ -4994,7 +4994,7 @@ u8 FUN_0030b9a0(DatUnit* unit, u16 skillId, u16 effect)
 
 
 // FUN_0030bb40
-const char* FUN_0030bb40(u16 skillId)
+const char* datCalcGetSkillName(u16 skillId)
 {
   if (skillId < 0x270) {
   } else {
@@ -5004,7 +5004,7 @@ const char* FUN_0030bb40(u16 skillId)
 }
 
 // FUN_0030bbb0
-const char* FUN_0030bbb0(u8 index)
+const char* datCalcGetArcanaName(u8 index)
 {
   if (index < 0x20) {
   } else {
@@ -5014,7 +5014,7 @@ const char* FUN_0030bbb0(u8 index)
 }
 
 // FUN_0030bc20
-u16 FUN_0030bc20(u16 itemId)
+u16 datCalcGetSkillCardSkillId(u16 itemId)
 {
   DatCalcSkillCard* card;
 

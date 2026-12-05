@@ -33,9 +33,9 @@ static const AdminiSeqEntry gAdminiSeqTable[ADMINI_SEQ_MAX] =
 {
     {NULL, NULL, NULL},                                         // ADMINI_SEQ_NULL
     {adminiSeqCallTest, adminiSeqExitTest, adminiSeqCheckTest}, // ADMINI_SEQ_TEST
-    {FUN_001b77b0, K_Seq_ExitField, K_Seq_CheckField},           // ADMINI_SEQ_FIELD
+    {K_Seq_CallField, K_Seq_ExitField, K_Seq_CheckField},           // ADMINI_SEQ_FIELD
     {K_Seq_CallField2, K_Seq_ExitField2, K_Seq_CheckField2},    // ADMINI_SEQ_FIELD2
-    {FUN_004241e0, FUN_00424230, FUN_004242b0},                  // ADMINI_SEQ_MAP
+    {Y_Misc_SeqCallMap, Y_Misc_SeqExitMap, Y_Misc_SeqCheckMap},                  // ADMINI_SEQ_MAP
     {K_Seq_CallDungeon, K_Seq_ExitDungeon, K_Seq_CheckDungeon}, // ADMINI_SEQ_DUNGEON
     {adminiSeqCallBtl, adminiSeqExitBtl, adminiSeqCheckBtl},    // ADMINI_SEQ_BATTLE
     {adminiSeqCallFacility, adminiSeqExitFacility, adminiSeqCheckFacility}, // ADMINI_SEQ_FACILITY

@@ -293,13 +293,13 @@ s32 FUN_003a95f0(ItfMesFrameTask* frame);
 s32 FUN_003a9630(ItfMesFrameTask* frame);
 s32 FUN_003a9670(ItfMesFrameTask* frame);
 s32 FUN_003a96b0(ItfMesFrameTask* frame);
-void FUN_003a8d60(ItfMesFrameTask* frame);
-void FUN_003a8dc0(ItfMesFrameTask* frame, s32 x0, s32 y0, s32 x1, s32 y1, u32 color);
-void FUN_003a8ea0(ItfMesFrameTask* frame, s32 dx0, s32 dy0, s32 dx1, s32 dy1, s32 dColor);
-void FUN_003a8fb0(ItfMesFrameTask* frame, s32 x0, s32 y0, s32 x1, s32 y1);
+void itfPnlRelease(ItfMesFrameTask* frame);
+void itfPnlSetPosition(ItfMesFrameTask* frame, s32 x0, s32 y0, s32 x1, s32 y1, u32 color);
+void itfPnlSetPositionOffset(ItfMesFrameTask* frame, s32 dx0, s32 dy0, s32 dx1, s32 dy1, s32 dColor);
+void itfPnlSetColor(ItfMesFrameTask* frame, s32 x0, s32 y0, s32 x1, s32 y1);
 void FUN_003a9080(ItfMesFrameTask* frame, s32 unused);
 void FUN_003a90c0(ItfMesFrameTask* frame, s32 arg);
-ItfMesFrameTask* FUN_003a8b00(s32 kind, u32 param);
+ItfMesFrameTask* itfPnlRegist2(s32 kind, u32 param);
 void FUN_003ab2a0(ItfMesFrameTask* frame, s32 slide);
 void FUN_003a8600(s32 index, s32 slide);
 void FUN_003a8650(s32 index, s32 x0, s32 y0, u32 color, s32 x1, s32 y1);
@@ -373,7 +373,7 @@ ItfMesRecordTail* itfMesRecordTail(BmdHeader* bmd);
 u8* itfMesRecordTextAt(ItfMesTextRecord* record, s32 index);
 void itfMesApplySlotTable(ItfMesAllocationSlots* slots);
 s32 itfMesCountClearBits(s32 count, u32 mask);
-u32 FUN_003a30c0(s32 handleIndex, s32 recordIndex, u16 textIndex);
+u32 itfMesMngRequestMessage(s32 handleIndex, s32 recordIndex, u16 textIndex);
 
 void FUN_003a37c0(s32 handle, u32 choiceIndex);
 

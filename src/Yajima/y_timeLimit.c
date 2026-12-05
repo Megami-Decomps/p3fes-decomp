@@ -2052,7 +2052,7 @@ void yTimeLimitReset(void)
 
 
 // FUN_0045E8C0
-void *FUN_0045e8c0(KwlnTask *task)
+void *Y_TimeLimit_UpdateMNameEntryTask(KwlnTask *task)
 {
     YNameEntryLauncher *work;
     YNameEntryWork *screen;
@@ -2128,7 +2128,7 @@ u32 Y_TimeLimit_CreateMNameEntryTask(void)
         task = NULL;
     } else {
         memset(work, 0, sizeof(YNameEntryLauncher));
-        task = kwlnTaskCreate(NULL, "M_NameEntry", 0x1488, FUN_0045e8c0, Y_TimeLimit_DestroyMNameEntryTask, work);
+        task = kwlnTaskCreate(NULL, "M_NameEntry", 0x1488, Y_TimeLimit_UpdateMNameEntryTask, Y_TimeLimit_DestroyMNameEntryTask, work);
         datSetFlag(0x1407, 1);
     }
     sTimeLimitTask = task;

@@ -370,14 +370,14 @@ s32 func_002c6300(BtlAction* action, BtlAction* target, s16 category, s32 mode)
             {
                 for (slot = 0; slot < 12; slot++)
                 {
-                    skillId = func_00170670(personaId, slot);
+                    skillId = datGetItemSlotId(personaId, slot);
                     if (skillId > 4000 && skillId < 0x1080)
                     {
-                        skillIndex = FUN_0030bc20(skillId);
+                        skillIndex = datCalcGetSkillCardSkillId(skillId);
                         if (skillIndex > 0 && skillIndex < 0x1d0)
                         {
                             skillCategory = func_003082f0(unit->datUnit, skillIndex);
-                            if (skillCategory == category && func_001706c0(personaId, slot) > 0)
+                            if (skillCategory == category && datGetItemSlotValue(personaId, slot) > 0)
                             {
                                 result = func_002c2ed0(target, skillCategory, 1);
                                 if (result != 0)
@@ -801,7 +801,7 @@ u32 btlAICommandScriptSetSkillAction(void)
     if (skillId >= 0) {
         action->target.commandId = 3;
         action->target.unk_38 = skillId;
-        action->target.specificId = FUN_0030bc20((u16)skillId);
+        action->target.specificId = datCalcGetSkillCardSkillId((u16)skillId);
     } else {
         func_002c6a00(action, &action->target, 0x8002);
     }
@@ -5244,7 +5244,7 @@ u32 func_002cffc0(void)
         return 1;
     }
     count = (u16)datCalc00308ba0(actor->datUnit);
-    ids = FUN_00308bb0(actor->datUnit);
+    ids = datCalcGetUnitSkills(actor->datUnit);
     for (i = 0; i < count; i++) {
         id = ids[i];
         if ((id != 0) && (id < 0x1d0)) {

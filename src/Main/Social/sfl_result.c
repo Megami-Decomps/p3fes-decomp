@@ -71,7 +71,7 @@ extern void sflResSetSpriteRotation(void *, const f32 *);
 extern void *sflResGetBaseSpriteData(void);
 extern void func_00217590(u16);
 extern void func_00215b00(void);
-extern void func_0021ab80(u16 id);
+extern void gcResRequestPersonaCardTexture(u16 id);
 extern ScrHeader gSflResultScript[];
 extern void sflResRequestBaseArchive(void);
 extern void *sflResGetBaseDataFile(s32);
@@ -136,10 +136,10 @@ void func_001f59b0(void)
             entry = &work->entries[i];
             switch (entry->header.type) {
             case 0:
-                func_0021ab80(entry->header.data.card.id);
+                gcResRequestPersonaCardTexture(entry->header.data.card.id);
                 break;
             case 1:
-                func_0021a920(entry->header.data.blank.majorId,
+                gcResRequestSuitCardTexture(entry->header.data.blank.majorId,
                               entry->header.data.blank.minorId);
                 break;
             }

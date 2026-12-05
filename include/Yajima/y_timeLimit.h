@@ -31,7 +31,7 @@ void FUN_0045cdd0(KwlnTask *task, s32 mode);
 u32 yTimeNameConfirm(KwlnTask *task);
 void* Y_TimeLimit_UpdateMNameKeyProcTask(KwlnTask* task);
 void Y_TimeLimit_DestroyMNameKeyProcTask(KwlnTask *task);
-void* FUN_0045e8c0(KwlnTask *task);
+void* Y_TimeLimit_UpdateMNameEntryTask(KwlnTask *task);
 void FUN_0045af70(u8 value);
 
 #endif

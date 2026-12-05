@@ -903,7 +903,7 @@ void uttmxDestroyCutInDrawTask(KwlnTask* task)
 }
 
 #pragma push
-/* Retail expands this call inside func_001107d0 (no inlining there: nd 988). */
+/* Retail expands this call inside H_Maestro_UpdateCutInPlayerTask (no inlining there: nd 988). */
 #pragma auto_inline on
 // FUN_001103E0
 KwlnTask* uttmxCreateCutInDrawTask(KwlnTask* parent, u32 priority, MaestroFrameRecord* records, u32 resourceCount)
@@ -990,7 +990,7 @@ u32 func_00110510(KwlnTask* task)
 #pragma opt_loop_invariants off
 
 #pragma push
-/* Retail expands this call inside func_001107d0 (no inlining there: nd 988). */
+/* Retail expands this call inside H_Maestro_UpdateCutInPlayerTask (no inlining there: nd 988). */
 #pragma auto_inline on
 // FUN_001105D0
 void func_001105d0(KwlnTask* task, s32 index, void* resource)
@@ -1010,7 +1010,7 @@ void func_001105d0(KwlnTask* task, s32 index, void* resource)
 #pragma pop
 
 #pragma push
-/* Retail expands this call inside func_001107d0 (no inlining there: nd 988). */
+/* Retail expands this call inside H_Maestro_UpdateCutInPlayerTask (no inlining there: nd 988). */
 #pragma auto_inline on
 // FUN_00110620
 void func_00110620(KwlnTask* task, s16 index, s16 coordinate0, s16 coordinate1, s16 coordinate2)
@@ -1082,8 +1082,8 @@ void func_00110650(void* work, s32 from, s32 to)
 }
 #pragma pop
 
-/* Scope spans FUN_001105D0..FUN_001107D0. Closing it any earlier costs
- * func_001107D0 nd1162 -> 1171, object 1548 -> 1560 (measured W404), so the
+/* Scope spans FUN_001105D0..H_Maestro_UpdateCutInPlayerTask. Closing it any earlier costs
+ * H_Maestro_UpdateCutInPlayerTask nd1162 -> 1171, object 1548 -> 1560 (measured W404), so the
  * knob is live across all four functions, not just the one it precedes. */
 #pragma opt_loop_invariants reset
 

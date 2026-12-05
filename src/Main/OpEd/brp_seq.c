@@ -35,7 +35,7 @@ extern void brLvpnlDisableDrawing(void);
 extern void brLvpnlEnableDrawing(void);
 extern void sdkSndStartStream(s32, s32, s32, s32);
 extern void sdkSndStartStream(s32, s32, s32, s32);
-extern DatPersonaWork* FUN_001749a0(u16);
+extern DatPersonaWork* datPersonaGetHeroPersonaById(u16);
 extern s32 func_00274f00(void);
 extern u32 func_002741f0(void);
 extern const char* PTR_s_Strength_0068ed70[];
@@ -146,7 +146,7 @@ void func_00272400(const BrpSeqParam *param)
         work->flags |= 0x80;
     }
 
-    work->persona = FUN_001749a0(work->personaId);
+    work->persona = datPersonaGetHeroPersonaById(work->personaId);
     K_ASSERT(datPersonaCanLevelUp(work->persona) != 0, 0xe8);
     persona = work->persona;
     func_00175ce0(persona, &work->initialBonus);
@@ -880,8 +880,8 @@ void func_00274030(void)
     current = (u16)FUN_001756f0();
     K_ASSERT(current < (u16)FUN_00175410(), 0x447);
     FUN_00174e20(work->evolvePersonaId);
-    currentPersona = FUN_001749a0(work->personaId);
-    FUN_00176d10(FUN_001749a0(work->evolvePersonaId), currentPersona);
+    currentPersona = datPersonaGetHeroPersonaById(work->personaId);
+    FUN_00176d10(datPersonaGetHeroPersonaById(work->evolvePersonaId), currentPersona);
     work->flags &= ~4u;
 }
 

@@ -46,7 +46,7 @@ const char* h_camp_getCourageLevelString(short);
 void FUN_003a4270(int param_1, ...);
 void FUN_003a4010(int param_1, ...);
 ComuDayEvent* FUN_003beb10(int eventId);
-void FUN_003952d0(int param_1, int param_2, int param_3);
+void mtMiscPlayEventAdx(int param_1, int param_2, int param_3);
 void func_00176fb0(u16, u16*, int*);
 u32 FUN_003c3f80(s32 socialLink);
 int FUN_003beca0(void* param_1);
@@ -591,7 +591,7 @@ u32 scrComu00360280(void)
     int valid;
 
     socialLink = scrGetIntPara(0);
-    valid = func_0016dce0(socialLink);
+    valid = datIsSocialLinkIdValid(socialLink);
     K_ASSERT(valid != 0, 0x293);
     level = datGetSocialLinkLevel(socialLink);
     scrSetIntReturnVal(level);
@@ -605,7 +605,7 @@ u32 scrComu00360300(void)
     int result;
 
     socialLink = scrGetIntPara(0);
-    result = func_0016dce0(socialLink);
+    result = datIsSocialLinkIdValid(socialLink);
     K_ASSERT(result != 0, 0x2a1);
     result = datSocialLinkLevelIsNotZero(socialLink);
     if (result == 0) {
@@ -628,7 +628,7 @@ u32 scrComu003603d0(void)
     int result;
 
     socialLink = scrGetIntPara(0);
-    result = func_0016dce0(socialLink);
+    result = datIsSocialLinkIdValid(socialLink);
     K_ASSERT(result != 0, 0x2b9);
     result = datSocialLinkLevelIsNotZero(socialLink);
     if (result == 0) {
@@ -652,7 +652,7 @@ u32 scrComu003604a0(void)
     int isOpen;
 
     socialLink = scrGetIntPara(0);
-    value = func_0016dce0(socialLink);
+    value = datIsSocialLinkIdValid(socialLink);
     K_ASSERT(value != 0, 0x2d2);
     value = scrGetIntPara(1);
     K_ASSERT(value >= 0, 0x2d6);
@@ -672,7 +672,7 @@ u32 scrComu00360570(void)
     int result;
 
     socialLink = scrGetIntPara(0);
-    result = func_0016dce0(socialLink);
+    result = datIsSocialLinkIdValid(socialLink);
     K_ASSERT(result != 0, 0x2ea);
     result = datSocialLinkLevelIsNotZero(socialLink);
     if (result == 0) {
@@ -695,7 +695,7 @@ u32 scrComu00360640(void)
 
     socialLink = scrGetIntPara(0);
     enabled = scrGetIntPara(1);
-    result = func_0016dce0(socialLink);
+    result = datIsSocialLinkIdValid(socialLink);
     K_ASSERT(result != 0, 0x306);
     result = datSocialLinkLevelIsNotZero(socialLink);
     if (result == 0) {
@@ -714,7 +714,7 @@ u32 scrComu003606f0(void)
 
     socialLink = scrGetIntPara(0);
     enabled = scrGetIntPara(1);
-    result = func_0016dce0(socialLink);
+    result = datIsSocialLinkIdValid(socialLink);
     K_ASSERT(result != 0, 0x321);
     result = datSocialLinkLevelIsNotZero(socialLink);
     if (result == 0) {
@@ -734,7 +734,7 @@ u32 scrComuGetLinkArcana(void)
 
     socialLink = scrGetIntPara(0);
     level = 0;
-    valid = func_0016dce0(socialLink);
+    valid = datIsSocialLinkIdValid(socialLink);
     K_ASSERT(valid != 0, 0x33d);
     handle = scrGetMesHandleIdx();
     K_ASSERT(handle >= 0, 0x343);
@@ -743,7 +743,7 @@ u32 scrComuGetLinkArcana(void)
     }
     FUN_003a4220(handle, 0, FUN_003c3f80(socialLink));
     arcana = func_0016df30(socialLink);
-    FUN_003a4220(handle, 1, FUN_0030bbb0(arcana));
+    FUN_003a4220(handle, 1, datCalcGetArcanaName(arcana));
     FUN_003a4010(handle, 2, level, 0);
     return 1;
 }
@@ -755,7 +755,7 @@ u32 scrComu003608e0(void)
     int result;
 
     socialLink = scrGetIntPara(0);
-    result = func_0016dce0(socialLink);
+    result = datIsSocialLinkIdValid(socialLink);
     K_ASSERT(result != 0, 0x367);
     result = datSocialLinkLevelIsNotZero(socialLink);
     K_ASSERT(result != 0, 0x36a);
@@ -834,7 +834,7 @@ u32 scrComu00360b70(void)
     u32 personaId;
 
     socialLink = scrGetIntPara(0);
-    handle = func_0016dce0(socialLink);
+    handle = datIsSocialLinkIdValid(socialLink);
     K_ASSERT(handle != 0, 0x3d9);
     handle = scrGetMesHandleIdx();
     found = func_0016dbc0(socialLink, &personaId);
@@ -861,7 +861,7 @@ u32 scrComuPlayCue(void)
     soundId = scrGetIntPara(2);
     switch (op) {
     case 0:
-        FUN_003952d0(0, soundId, channel + 3);
+        mtMiscPlayEventAdx(0, soundId, channel + 3);
         break;
     case 1:
         mtMiscStopSoundChannel(channel + 3, 0);
@@ -903,7 +903,7 @@ u32 scrComuGetPersonaSkills(void)
     }
     func_00176fb0(personaId, skills, &skillCount);
     for (learnedSkillIdx = 0; learnedSkillIdx < skillCount; learnedSkillIdx++) {
-        FUN_003a4220(handle, learnedSkillIdx + 2, FUN_0030bb40(skills[learnedSkillIdx]));
+        FUN_003a4220(handle, learnedSkillIdx + 2, datCalcGetSkillName(skills[learnedSkillIdx]));
     }
     sEntryListIndex++;
     return 1;

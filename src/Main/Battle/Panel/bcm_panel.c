@@ -1782,7 +1782,7 @@ void func_00223290(void)
                 color[3] = reducedAlpha;
                 textColor = ((u32)color[0] << 24) | ((u32)color[1] << 16) | ((u32)color[2] << 8) | color[3];
             }
-            FUN_003b0d70(label, (s32)rect[0] * 16, (s32)rect[1] * 8);
+            frFontSetLinePosition(label, (s32)rect[0] * 16, (s32)rect[1] * 8);
             thunk_FUN_003b0e54(label, textColor);
 
             description = row->description;
@@ -1790,7 +1790,7 @@ void func_00223290(void)
             rowY = rowIndex;
             rowY *= 26;
             rect[1] = 19.0f + origin->y + (f32)rowY;
-            FUN_003b0d70(description, (s32)rect[0] * 16, (s32)rect[1] * 8);
+            frFontSetLinePosition(description, (s32)rect[0] * 16, (s32)rect[1] * 8);
             thunk_FUN_003b0e54(description, textColor);
             frame = func_0021cca0(atlas, 0x2f);
             rect[0] = 171.0f + origin->x;
@@ -1814,7 +1814,7 @@ void func_00223290(void)
             } else {
                 textColor = unselected;
             }
-            FUN_003b0d70(label, (s32)rect[0] * 16, (s32)rect[1] * 8);
+            frFontSetLinePosition(label, (s32)rect[0] * 16, (s32)rect[1] * 8);
             thunk_FUN_003b0e54(label, textColor);
             frame = func_0021cca0(atlas, 0x29);
             rect[0] = 79.0f + origin->x;
@@ -2125,7 +2125,7 @@ void func_00224940(void)
         } else {
             textColor = white;
         }
-        FUN_003b0d70(label, (s32)rect[0] * 16, (s32)rect[1] * 8);
+        frFontSetLinePosition(label, (s32)rect[0] * 16, (s32)rect[1] * 8);
         thunk_FUN_003b0e54(label, textColor);
 
         frame = func_0021cca0(atlas, 0x44);
@@ -2468,7 +2468,7 @@ void FUN_002257F0(void)
         rect[0] = 103.0f + rowOrigin->x;
         rowOffset = i * 26;
         rect[1] = 19.0f + rowOrigin->y + (f32)rowOffset;
-        FUN_003b0d70(rowLabel, (s32)rect[0] * 16, (s32)rect[1] * 8);
+        frFontSetLinePosition(rowLabel, (s32)rect[0] * 16, (s32)rect[1] * 8);
 
         kind = entry->kind;
         switch (kind) {
@@ -2523,7 +2523,7 @@ void FUN_002257F0(void)
 
                     rect[0] = 171.0f + detailOrigin->x;
                     rect[1] = 19.0f + detailOrigin->y;
-                    FUN_003b0d70(detailLabel, (s32)rect[0] * 16, (s32)rect[1] * 8);
+                    frFontSetLinePosition(detailLabel, (s32)rect[0] * 16, (s32)rect[1] * 8);
 
                     description = overlay->detailDescription;
                     if (description != NULL) {
@@ -2532,7 +2532,7 @@ void FUN_002257F0(void)
 
                         rect[0] = 171.0f + detailOrigin->x + 27.0f;
                         rect[1] = 19.0f + detailOrigin->y + 26.0f;
-                        FUN_003b0d70(description, (s32)rect[0] * 16, (s32)rect[1] * 8);
+                        frFontSetLinePosition(description, (s32)rect[0] * 16, (s32)rect[1] * 8);
                     }
                 }
             }
@@ -2545,7 +2545,7 @@ void FUN_002257F0(void)
 
             rect[0] = 171.0f + detailOrigin->x;
             rect[1] = 19.0f + detailOrigin->y;
-            FUN_003b0d70(detailLabel, (s32)(rect[0] * 16.0f), (s32)(rect[1] * 8.0f));
+            frFontSetLinePosition(detailLabel, (s32)(rect[0] * 16.0f), (s32)(rect[1] * 8.0f));
 
             description = overlay->detailDescription;
             if (description != NULL) {
@@ -2554,7 +2554,7 @@ void FUN_002257F0(void)
 
                 rect[0] = 171.0f + detailOrigin->x + 27.0f;
                 rect[1] = 19.0f + detailOrigin->y + 26.0f;
-                FUN_003b0d70(description, (s32)rect[0] * 16, (s32)rect[1] * 8);
+                frFontSetLinePosition(description, (s32)rect[0] * 16, (s32)rect[1] * 8);
             }
             break;
         }
@@ -3567,7 +3567,7 @@ void func_00228e40(void)
         rect[0] = 65.0f + origin->x + (f32)frame->width;
         labelY = rowIndex * 26;
         rect[1] = 19.0f + origin->y + (f32)labelY;
-        FUN_003b0d70(label, (s32)rect[0] * 16, (s32)rect[1] * 8);
+        frFontSetLinePosition(label, (s32)rect[0] * 16, (s32)rect[1] * 8);
 
         if (record->unk_00 & 1) {
             textColor = dimmedColor;
@@ -3652,7 +3652,7 @@ void func_00228e40(void)
         baseY = 19.0f + origin->y;
         baseY += 77.0f;
         rect[1] = baseY;
-        FUN_003b0d70(label, (s32)rect[0] * 16, (s32)rect[1] * 8);
+        frFontSetLinePosition(label, (s32)rect[0] * 16, (s32)rect[1] * 8);
 
         detailAlpha = 255.0f * detailFade * weight;
         textColor = (u32)detailAlpha | 0xffffff00u;
@@ -3939,7 +3939,7 @@ void func_0022a2b0(void)
         } else {
             textColor = unselectedColor;
         }
-        FUN_003b0d70(label, (s32)rect[0] * 16, (s32)rect[1] * 8);
+        frFontSetLinePosition(label, (s32)rect[0] * 16, (s32)rect[1] * 8);
         thunk_FUN_003b0e54(label, textColor);
 
         frame = func_0021cca0(panelAtlas, 0x28);
@@ -4012,7 +4012,7 @@ void func_0022a2b0(void)
         rect[1] = baseY;
         detailAlpha = 255.0f * detailFade * weight;
         textColor = (u32)detailAlpha | 0xffffff00u;
-        FUN_003b0d70(label, (s32)rect[0] * 16, (s32)rect[1] * 8);
+        frFontSetLinePosition(label, (s32)rect[0] * 16, (s32)rect[1] * 8);
         thunk_FUN_003b0e54(label, textColor);
 
         frame = func_0021cca0(panelAtlas, 0x28);
@@ -4302,13 +4302,13 @@ void FUN_0022B630(void)
         label = work->ownedLayout;
         previousLine = label->prev;
         if (previousLine != NULL) {
-            FUN_003b0d70(previousLine, 0x1020, 0xbe8);
-            FUN_003b0d70(work->ownedLayout, 0x1020, 0xc98);
+            frFontSetLinePosition(previousLine, 0x1020, 0xbe8);
+            frFontSetLinePosition(work->ownedLayout, 0x1020, 0xc98);
             label = work->ownedLayout;
             thunk_FUN_003b0e54(label->prev, packedColor);
             thunk_FUN_003b0e54(work->ownedLayout, packedColor);
         } else {
-            FUN_003b0d70(label, 0x1020, 0xbe8);
+            frFontSetLinePosition(label, 0x1020, 0xbe8);
             thunk_FUN_003b0e54(work->ownedLayout, packedColor);
         }
         break;
@@ -4317,13 +4317,13 @@ void FUN_0022B630(void)
         label = work->ownedLayout;
         previousLine = label->prev;
         if (previousLine != NULL) {
-            FUN_003b0d70(previousLine, 0xc60, 0xbe8);
-            FUN_003b0d70(work->ownedLayout, 0xc60, 0xc98);
+            frFontSetLinePosition(previousLine, 0xc60, 0xbe8);
+            frFontSetLinePosition(work->ownedLayout, 0xc60, 0xc98);
             label = work->ownedLayout;
             thunk_FUN_003b0e54(label->prev, packedColor);
             thunk_FUN_003b0e54(work->ownedLayout, packedColor);
         } else {
-            FUN_003b0d70(label, 0xc60, 0xbe8);
+            frFontSetLinePosition(label, 0xc60, 0xbe8);
             thunk_FUN_003b0e54(work->ownedLayout, packedColor);
         }
         if (work->unk_68f8 != 0) {
@@ -4351,13 +4351,13 @@ void FUN_0022B630(void)
             label = work->ownedLayout;
             previousLine = label->prev;
             if (previousLine != NULL) {
-                FUN_003b0d70(previousLine, 0xc60, 0xbe8);
-                FUN_003b0d70(work->ownedLayout, 0xc60, 0xc98);
+                frFontSetLinePosition(previousLine, 0xc60, 0xbe8);
+                frFontSetLinePosition(work->ownedLayout, 0xc60, 0xc98);
                 label = work->ownedLayout;
                 thunk_FUN_003b0e54(label->prev, packedColor);
                 thunk_FUN_003b0e54(work->ownedLayout, packedColor);
             } else {
-                FUN_003b0d70(label, 0xc60, 0xbe8);
+                frFontSetLinePosition(label, 0xc60, 0xbe8);
                 thunk_FUN_003b0e54(work->ownedLayout, packedColor);
             }
             break;

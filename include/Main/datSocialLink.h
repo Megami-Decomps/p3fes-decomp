@@ -83,7 +83,7 @@ ComuSasoiCandidate* FUN_00172990(void);
 s8 datGetSocialLinkLevel(s16 socialLink);
 s8 func_0016df30(s16 socialLink);
 s32 func_0016dbc0(s16 socialLink, u32* personaId);
-u32 func_0016dce0(s16 socialLink);
+u32 datIsSocialLinkIdValid(s16 socialLink);
 void func_0016e410(s16 socialLink, s8 level);
 s32 FUN_00172f70(s32* outSlot);
 void FUN_00172e50(s32 slot, s32 owner, s32 amount);

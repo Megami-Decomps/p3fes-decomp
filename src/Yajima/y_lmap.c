@@ -26,7 +26,7 @@
  * tasks the lmap draws with. The 0x421760..0x423fe0 tail of what used to be src/sce/mc.c; the strings "field/script/lmap.bf",
  * "lmap/lmap_dat" and "y_lmap proc" are in its rodata. */
 
-/* Work of the "y_lmap proc" task: a state machine that loads field/script/lmap.bf and lmap/lmap_dat (FUN_00421770). */
+/* Work of the "y_lmap proc" task: a state machine that loads field/script/lmap.bf and lmap/lmap_dat (Y_Misc_UpdateLmapProcTask). */
 typedef struct YLmapProcWork
 {
     s32 state;              /* 0x00 */
@@ -112,9 +112,9 @@ typedef struct YLmapMenuWork
 extern KwlnTask* gp0xffffb9b4;
 
 void FUN_00421fb0(void);
-void* FUN_00421770(KwlnTask* task);
+void* Y_Misc_UpdateLmapProcTask(KwlnTask* task);
 void FUN_00421f20(void);
-KwlnTask* FUN_004238b0(KwlnTask* parent, s8 slot0, s8 slot1, s8 slot2, s8 slot3, s8 slot4, s8 slot5, s8 location);
+KwlnTask* Y_Misc_CreateLMapMenuProcTask(KwlnTask* parent, s8 slot0, s8 slot1, s8 slot2, s8 slot3, s8 slot4, s8 slot5, s8 location);
 s8 FUN_00423b50(KwlnTask* task);
 s8 FUN_00423b70(KwlnTask* task);
 void FUN_00423ba0(KwlnTask* task);
@@ -122,8 +122,8 @@ s32 FUN_00423bf0(KwlnTask* task);
 void FUN_00423c10(KwlnTask* task, s8 slotId);
 void FUN_00423fc0(KwlnTask* task);
 void FUN_00423cd0(KwlnTask* task);
-void* FUN_00422670(KwlnTask* task);
-void* FUN_00422ce0(KwlnTask* task);
+void* Y_Misc_UpdateBoxfillProcTask(KwlnTask* task);
+void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task);
 
 // FUN_00421760
 KwlnTask** FUN_00421760(void)
@@ -132,7 +132,7 @@ KwlnTask** FUN_00421760(void)
 }
 
 // FUN_00421770
-void* FUN_00421770(KwlnTask* task)
+void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
 {
     YLmapProcWork* work;
     RwMatrix matrix;
@@ -207,7 +207,7 @@ void* FUN_00421770(KwlnTask* task)
             {
                 work->menuTask = NULL;
             }
-            work->menuTask = FUN_004238b0(task, gYScrCmdState->param[0], gYScrCmdState->param[1], gYScrCmdState->param[2],
+            work->menuTask = Y_Misc_CreateLMapMenuProcTask(task, gYScrCmdState->param[0], gYScrCmdState->param[1], gYScrCmdState->param[2],
                                           gYScrCmdState->param[3], gYScrCmdState->param[4], gYScrCmdState->param[5], work->location);
             work->state = 8;
             break;
@@ -286,7 +286,7 @@ void* FUN_00421770(KwlnTask* task)
 }
 
 // FUN_00421D70
-void FUN_00421d70(KwlnTask* task)
+void Y_Misc_DestroyLmapProcTask(KwlnTask* task)
 {
     YLmapProcWork* work;
 
@@ -298,7 +298,7 @@ void FUN_00421d70(KwlnTask* task)
 }
 
 // FUN_00421DE0
-KwlnTask* FUN_00421de0(s8 location, s8 param0, s8 param1, s8 param2, s8 param3)
+KwlnTask* Y_Misc_CreateLmapProcTask(s8 location, s8 param0, s8 param1, s8 param2, s8 param3)
 {
     YLmapProcWork* work;
     KwlnTask* task;
@@ -309,7 +309,7 @@ KwlnTask* FUN_00421de0(s8 location, s8 param0, s8 param1, s8 param2, s8 param3)
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(NULL, 0x106f, "y_lmap proc", FUN_00421770, FUN_00421d70, work);
+    task = kwlnTaskCreateWithAutoPriority(NULL, 0x106f, "y_lmap proc", Y_Misc_UpdateLmapProcTask, Y_Misc_DestroyLmapProcTask, work);
     work->state = 0;
     work->unk_10 = 1;
     work->param[0] = param0;
@@ -333,7 +333,7 @@ s32 FUN_00421ef0(KwlnTask* task)
 }
 
 // FUN_00421F10
-HCdvd* FUN_00421f10(KwlnTask* task)
+HCdvd* Y_Misc_GetLmapProcDataRequest(KwlnTask* task)
 {
     return ((YLmapProcWork*)task->workData)->dataRequest;
 }
@@ -415,11 +415,11 @@ void FUN_004222d0(YajimaVec2* position, char mode, s16 fromX, s16 toX, s16 fromY
     *position = result;
 }
 
-/* measured: FUN_00422670 edits 62 -> 0 with loop invariants on (the rwGlobals page address is formed once ahead of the vertex loop), as in H_Cursor_UpdateTask. */
+/* measured: Y_Misc_UpdateBoxfillProcTask edits 62 -> 0 with loop invariants on (the rwGlobals page address is formed once ahead of the vertex loop), as in H_Cursor_UpdateTask. */
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_00422670
-void* FUN_00422670(KwlnTask* task)
+void* Y_Misc_UpdateBoxfillProcTask(KwlnTask* task)
 {
     YBoxFillWork* work = task->workData;
     f32 recipZ;
@@ -470,16 +470,16 @@ void* FUN_00422670(KwlnTask* task)
 #pragma pop
 
 // FUN_004229A0
-void FUN_004229a0(KwlnTask* task)
+void Y_Misc_DestroyBoxfillProcTask(KwlnTask* task)
 {
     RwFree(task->workData);
 }
 
-/* measured: FUN_004229d0 edits 18 -> 0 with loop invariants on (the colour constants 0xff and 0x80 are formed once ahead of the loop) and the declaration order. */
+/* measured: Y_Misc_CreateBoxfillProcTask edits 18 -> 0 with loop invariants on (the colour constants 0xff and 0x80 are formed once ahead of the loop) and the declaration order. */
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_004229D0
-KwlnTask* FUN_004229d0(KwlnTask* parent, YajimaVec2 position, s8 type)
+KwlnTask* Y_Misc_CreateBoxfillProcTask(KwlnTask* parent, YajimaVec2 position, s8 type)
 {
     s16 i;
     KwlnTask* task;
@@ -494,16 +494,16 @@ KwlnTask* FUN_004229d0(KwlnTask* parent, YajimaVec2 position, s8 type)
     switch (type)
     {
         case 0:
-            task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "y_boxfill proc", FUN_00422670, FUN_004229a0, work);
+            task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "y_boxfill proc", Y_Misc_UpdateBoxfillProcTask, Y_Misc_DestroyBoxfillProcTask, work);
             break;
         case 1:
-            task = kwlnTaskCreate(parent, "y_boxfill proc", 0x1065, FUN_00422670, FUN_004229a0, work);
+            task = kwlnTaskCreate(parent, "y_boxfill proc", 0x1065, Y_Misc_UpdateBoxfillProcTask, Y_Misc_DestroyBoxfillProcTask, work);
             break;
         case 2:
-            task = kwlnTaskCreate(parent, "y_boxfill proc", 0x18a7, FUN_00422670, FUN_004229a0, work);
+            task = kwlnTaskCreate(parent, "y_boxfill proc", 0x18a7, Y_Misc_UpdateBoxfillProcTask, Y_Misc_DestroyBoxfillProcTask, work);
             break;
         case 3:
-            task = kwlnTaskCreate(parent, "y_boxfill proc", 0x18a6, FUN_00422670, FUN_004229a0, work);
+            task = kwlnTaskCreate(parent, "y_boxfill proc", 0x18a6, Y_Misc_UpdateBoxfillProcTask, Y_Misc_DestroyBoxfillProcTask, work);
             break;
     }
     work->state = 0;
@@ -527,13 +527,13 @@ KwlnTask* FUN_004229d0(KwlnTask* parent, YajimaVec2 position, s8 type)
 
 
 // FUN_00422C10
-void FUN_00422c10(KwlnTask* task, s32 depth)
+void Y_Misc_SetBoxfillDepth(KwlnTask* task, s32 depth)
 {
     ((YBoxFillWork*)task->workData)->depth = (f32)depth;
 }
 
 // FUN_00422C30
-void FUN_00422c30(KwlnTask* task, YajimaVec2 position, YSpriteRect rect)
+void Y_Misc_SetBoxfillRect(KwlnTask* task, YajimaVec2 position, YSpriteRect rect)
 {
     YBoxFillWork* work;
 
@@ -545,7 +545,7 @@ void FUN_00422c30(KwlnTask* task, YajimaVec2 position, YSpriteRect rect)
 }
 
 // FUN_00422C90
-void FUN_00422c90(KwlnTask* task, u8 red, u8 green, u8 blue, u8 alpha)
+void Y_Misc_SetBoxfillColor(KwlnTask* task, u8 red, u8 green, u8 blue, u8 alpha)
 {
     YBoxFillWork* work;
     YajimaColor* color;
@@ -563,13 +563,13 @@ void FUN_00422c90(KwlnTask* task, u8 red, u8 green, u8 blue, u8 alpha)
 }
 
 // FUN_00422CD0
-void FUN_00422cd0(KwlnTask* task, u8 shown)
+void Y_Misc_SetBoxfillShown(KwlnTask* task, u8 shown)
 {
     ((YBoxFillWork*)task->workData)->shown = shown;
 }
 
 /* Queues the menu's backdrop sprite for this frame through the caller's sprite local (output 24 of the pack, drawn at the same place by every state
- * of FUN_00422ce0; retail has the expansion in each state, so it is not a call). */
+ * of Y_Misc_UpdateLMapMenuProcTask; retail has the expansion in each state, so it is not a call). */
 #define Y_LMAP_MENU_DRAW_BACKDROP(work, sprite)                  do                                                           {                                                                (sprite) = campD8MakeSprite(NULL, (work)->pack, 24);         (sprite)->x = 81.0f;                                         (sprite)->y = 0.0f;                                          (sprite)->depth = 10.0f;                                     (sprite)->alphaCutoff = 0;                                   campD8SetSprite((sprite), 1);                                campD8SubmitSprite((sprite));                            } while (0)
 
 /* Residual: 15 edits of 684 instructions (same length), all register colouring in state 6's loop: retail keeps the cell index in $s4 and the frame in $s5
@@ -581,13 +581,13 @@ void FUN_00422cd0(KwlnTask* task, u8 shown)
  * ahead of their loops), `return NULL` for the unconfirmed state-3 exit (35 -> 26; a `break` jumps to the shared exit), the clamp comparing against
  * `work->count * 5` directly instead of a second s16 `limit` (retail does not narrow it), and one YajimaVec2 `result` per ease loop (26 -> 15: retail's
  * frame is 0xC0, a slot for each loop).
- * measured: FUN_00422ce0 nd 1,973 -> 480 with dont_inline on and opt_lifetimes on; opt_loop_invariants on 164 -> 35 edits. */
+ * measured: Y_Misc_UpdateLMapMenuProcTask nd 1,973 -> 480 with dont_inline on and opt_lifetimes on; opt_loop_invariants on 164 -> 35 edits. */
 #pragma push
 #pragma dont_inline on
 #pragma opt_lifetimes on
 #pragma opt_loop_invariants on
 // FUN_00422CE0
-void* FUN_00422ce0(KwlnTask* task)
+void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
 {
     s8 moving;
     f32 ratio;
@@ -605,7 +605,7 @@ void* FUN_00422ce0(KwlnTask* task)
     switch (work->state)
     {
         case 0:
-            work->pack = func_00112420(H_Cdvd_ArchiveGetFile(FUN_00421f10(*FUN_00421760()), 12, &size));
+            work->pack = func_00112420(H_Cdvd_ArchiveGetFile(Y_Misc_GetLmapProcDataRequest(*FUN_00421760()), 12, &size));
             work->state = 1;
         case 1:
             if (H_Maestro_00111f30(&work->pack->state) == 1)
@@ -826,13 +826,13 @@ void* FUN_00422ce0(KwlnTask* task)
 
 #pragma pop
 
-/* measured: FUN_00423790 8 edits -> 0 with opt_loop_invariants on and the plain subscripts: retail keeps `work + i * 4` (base first) as one value across the
+/* measured: Y_Misc_DestroyLMapMenuProcTask 8 edits -> 0 with opt_loop_invariants on and the plain subscripts: retail keeps `work + i * 4` (base first) as one value across the
  * front/back cell tests and forms `&cellBack[i]` for the store after the back test; with a handle pointer, or without the pragma, the shared value is the
  * index-first `i * 4` (8 to 11). */
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_00423790
-void FUN_00423790(KwlnTask* task)
+void Y_Misc_DestroyLMapMenuProcTask(KwlnTask* task)
 {
     YLmapMenuWork* work;
     s32 i;
@@ -868,11 +868,11 @@ void FUN_00423790(KwlnTask* task)
 }
 #pragma pop
 
-/* measured: FUN_004238b0 edits 15 -> 0 with loop invariants on (the s8 location is narrowed once ahead of the search loop). */
+/* measured: Y_Misc_CreateLMapMenuProcTask edits 15 -> 0 with loop invariants on (the s8 location is narrowed once ahead of the search loop). */
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_004238B0
-KwlnTask* FUN_004238b0(KwlnTask* parent, s8 slot0, s8 slot1, s8 slot2, s8 slot3, s8 slot4, s8 slot5, s8 location)
+KwlnTask* Y_Misc_CreateLMapMenuProcTask(KwlnTask* parent, s8 slot0, s8 slot1, s8 slot2, s8 slot3, s8 slot4, s8 slot5, s8 location)
 {
     YLmapMenuWork* work;
     KwlnTask* task;
@@ -883,7 +883,7 @@ KwlnTask* FUN_004238b0(KwlnTask* parent, s8 slot0, s8 slot1, s8 slot2, s8 slot3,
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "y_LMapMenu proc", FUN_00422ce0, FUN_00423790, work);
+    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "y_LMapMenu proc", Y_Misc_UpdateLMapMenuProcTask, Y_Misc_DestroyLMapMenuProcTask, work);
     work->state = 0;
     work->selected = 0;
     for (i = 0; i < 6; i++)

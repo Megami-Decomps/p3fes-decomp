@@ -199,10 +199,10 @@ void func_00540ea8(void);
 void func_0016f320(void);
 void dat0016f450(void);
 void func_001773d0(void);
-void func_001779a0(void);
+void datClearPartySavedEquipments(void);
 void func_0017adf0(void);
-void func_0017b1a0(void);
-void func_0017b2a0(void);
+void datClearCharIdBits(void);
+void datClearPersonaSlotBits(void);
 void func_0017c190(void);
 void func_0017c280(void);
 void func_0017d3c0(void);
@@ -262,15 +262,15 @@ void func_0010c050(void);
 void func_0010cac0(void);
 void func_0010cdd0(void);
 void func_00119a20(void);
-void func_00111f50(void);
+void H_Maestro_LoadCampFontSprites(void);
 void K_Data_LoadFukaScript(void);
 void func_001b7d00(void);
 void K_FldUnit_LoadEnemyTable(void);
 void K_FldCamera_LoadOpmap(void);
 void K_Support_LoadFieldIconTextures(void);
 void func_001e7720(void);
-void func_0018bc80(void);
-void func_0018e4a0(void);
+void h_permixefcLoadPartyPanelResources(void);
+void h_permixefcLoadAreaPanelResource(void);
 void AfPackCreateAfterEffectRenderTask(void);
 void func_0020c8d0(void);
 void func_0027e180(void);
@@ -415,24 +415,24 @@ void kwlnInitGameData()
         func_0016fea0(0x109, i, 0);
         func_0016fea0(0x10a, i, 0);
 
-        func_00170b20(2, 0, 0);
-        func_00170b90(2, 0, 0);
-        func_00170b20(3, 0, 0);
-        func_00170b90(3, 0, 0);
-        func_00170b20(4, 0, 0);
-        func_00170b90(4, 0, 0);
-        func_00170b20(5, 0, 0);
-        func_00170b90(5, 0, 0);
-        func_00170b20(6, 0, 0);
-        func_00170b90(6, 0, 0);
-        func_00170b20(7, 0, 0);
-        func_00170b90(7, 0, 0);
-        func_00170b20(8, 0, 0);
-        func_00170b90(8, 0, 0);
-        func_00170b20(9, 0, 0);
-        func_00170b90(9, 0, 0);
-        func_00170b20(10, 0, 0);
-        func_00170b90(10, 0, 0);
+        datSetEquipPairId(2, 0, 0);
+        datSetEquipPairValue(2, 0, 0);
+        datSetEquipPairId(3, 0, 0);
+        datSetEquipPairValue(3, 0, 0);
+        datSetEquipPairId(4, 0, 0);
+        datSetEquipPairValue(4, 0, 0);
+        datSetEquipPairId(5, 0, 0);
+        datSetEquipPairValue(5, 0, 0);
+        datSetEquipPairId(6, 0, 0);
+        datSetEquipPairValue(6, 0, 0);
+        datSetEquipPairId(7, 0, 0);
+        datSetEquipPairValue(7, 0, 0);
+        datSetEquipPairId(8, 0, 0);
+        datSetEquipPairValue(8, 0, 0);
+        datSetEquipPairId(9, 0, 0);
+        datSetEquipPairValue(9, 0, 0);
+        datSetEquipPairId(10, 0, 0);
+        datSetEquipPairValue(10, 0, 0);
     }
 
     for (i = 0; i < 300; i++)
@@ -441,7 +441,7 @@ void kwlnInitGameData()
         func_00170860(-1, i + 0xfa0, 0);
     }
 
-    func_001779a0();
+    datClearPartySavedEquipments();
     if (datGetScenarioMode() == 0)
     {
         func_00182c50(0x20, &standardRecord);
@@ -482,11 +482,11 @@ void kwlnInitGameData()
     datResetTotalBtl();
     K_Field_Init();
     func_001cd7a0();
-    func_0017b1a0();
+    datClearCharIdBits();
     FUN_0025b440();
     func_0017d3c0();
     func_0017c190();
-    func_0017b2a0();
+    datClearPersonaSlotBits();
 
     if (gCampKeepOptionFlags != 0)
     {
@@ -633,24 +633,24 @@ void func_001967d0(void)
         func_0016fea0(0x109, i, 0);
         func_0016fea0(0x10a, i, 0);
 
-        func_00170b20(2, 0, 0);
-        func_00170b90(2, 0, 0);
-        func_00170b20(3, 0, 0);
-        func_00170b90(3, 0, 0);
-        func_00170b20(4, 0, 0);
-        func_00170b90(4, 0, 0);
-        func_00170b20(5, 0, 0);
-        func_00170b90(5, 0, 0);
-        func_00170b20(6, 0, 0);
-        func_00170b90(6, 0, 0);
-        func_00170b20(7, 0, 0);
-        func_00170b90(7, 0, 0);
-        func_00170b20(8, 0, 0);
-        func_00170b90(8, 0, 0);
-        func_00170b20(9, 0, 0);
-        func_00170b90(9, 0, 0);
-        func_00170b20(10, 0, 0);
-        func_00170b90(10, 0, 0);
+        datSetEquipPairId(2, 0, 0);
+        datSetEquipPairValue(2, 0, 0);
+        datSetEquipPairId(3, 0, 0);
+        datSetEquipPairValue(3, 0, 0);
+        datSetEquipPairId(4, 0, 0);
+        datSetEquipPairValue(4, 0, 0);
+        datSetEquipPairId(5, 0, 0);
+        datSetEquipPairValue(5, 0, 0);
+        datSetEquipPairId(6, 0, 0);
+        datSetEquipPairValue(6, 0, 0);
+        datSetEquipPairId(7, 0, 0);
+        datSetEquipPairValue(7, 0, 0);
+        datSetEquipPairId(8, 0, 0);
+        datSetEquipPairValue(8, 0, 0);
+        datSetEquipPairId(9, 0, 0);
+        datSetEquipPairValue(9, 0, 0);
+        datSetEquipPairId(10, 0, 0);
+        datSetEquipPairValue(10, 0, 0);
     }
 
     for (i = 0; i < 300; i++)
@@ -659,7 +659,7 @@ void func_001967d0(void)
         func_00170860(-1, i + 0xfa0, 0);
     }
 
-    func_001779a0();
+    datClearPartySavedEquipments();
     func_001fa0d0();
     func_001fc1f0();
     datSetPartyId(0, 0);
@@ -667,11 +667,11 @@ void func_001967d0(void)
     datSetPartyId(2, 0);
     datSetPartyId(3, 0);
     datResetTotalBtl();
-    func_0017b1a0();
+    datClearCharIdBits();
     FUN_0025b440();
     func_0017d3c0();
     func_0017c190();
-    func_0017b2a0();
+    datClearPersonaSlotBits();
     datInitSocialLink();
 
     for (i = 0; i < 7; i++)
@@ -1063,15 +1063,15 @@ void kwln00198010()
     K_Data_LoadComuTable();
     K_Data_LoadNpcComuScript();
     H_Fade_ReadPak();
-    func_00111f50();
-    func_0018e4a0();
-    func_0018bc80();
+    H_Maestro_LoadCampFontSprites();
+    h_permixefcLoadAreaPanelResource();
+    h_permixefcLoadPartyPanelResources();
     AfPackCreateAfterEffectRenderTask();
     datSetAuxData(0x3f, 0);
     func_0017c280();
-    FUN_0016c1d0();
+    datLoadHelpAndItemTables();
     func_0020c8d0();
-    FUN_004302b0();
+    Y_Misc_LoadSmapTextures();
     bsRootInit();
 }
 

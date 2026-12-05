@@ -111,7 +111,7 @@ extern void* func_00112370(const char* path);
 
 /* W363 callback-address probe: cached D_00960090 setState before each branch
  * changes 1440/1488 nd945 to 1456/1488 nd789; the result remains under the window.
- * The same family covers func_00183410, but its absolute-alias probe is 1088/1072 and blocked. */
+ * The same family covers clndUpdateDayPartsDrawTask, but its absolute-alias probe is 1088/1072 and blocked. */
 
 /* W357 measured opt_common_subs off: without nd472/object808, with nd467/object820; window 912; retained. */
 void H_Free(void* memory);
@@ -399,7 +399,7 @@ extern f32 cosf(f32 angle);
 /* W357 measured opt_dead_assignments off: without nd1107/object1440, with nd1100/object1436; window 1520; retained. */
 /* W363 callback-address probe: cached D_00960090 setState once
  * changes 1436/1520 nd1100 to 1452/1520 nd935; the result remains under the window.
- * The same family covers func_00183410, but its absolute-alias probe is 1088/1072 and blocked. */
+ * The same family covers clndUpdateDayPartsDrawTask, but its absolute-alias probe is 1088/1072 and blocked. */
 /* W419 global/call probes: D_009600A0 absolute array alias measured
  * 1460/1520 nd945 versus baseline 1452/1520 nd935; D_00960088 absolute
  * array alias measured 1460/1520 nd951; both rejected. Inlining the
@@ -1008,7 +1008,7 @@ void func_0018bc10(void* transition, s32 drawMode, s32 positionMode,
 }
 
 // FUN_0018BC80
-void func_0018bc80(void)
+void h_permixefcLoadPartyPanelResources(void)
 {
     HCdvd* cdvd;
     void* archiveEntry;
@@ -1904,7 +1904,7 @@ void func_0018e490(KwlnTask* task, s32 visible)
 }
 
 // FUN_0018E4A0
-void func_0018e4a0(void)
+void h_permixefcLoadAreaPanelResource(void)
 {
     HCdvd* cdvd;
     void* entry;

@@ -1357,14 +1357,14 @@ void FUN_00363030(EvtNode* node, EvtChildNode* child, s32 frame, EvtEventWork* w
             printf("play AdxSe start frame=%d\n", frame);
             switch (child->payload.kindAdxSe.byte02) {
             case 0:
-                FUN_003952d0(FUN_00386e10(work), child->payload.kindAdxSe.half00, 3);
+                mtMiscPlayEventAdx(FUN_00386e10(work), child->payload.kindAdxSe.half00, 3);
                 printf("play adx se %d\n", child->payload.kindAdxSe.half00);
                 return;
             case 1:
                 mtMiscStopSoundChannel(3, child->payload.kindAdxSe.half00);
                 return;
             case 2:
-                FUN_003952d0(FUN_00386e10(work), child->payload.kindAdxSe.half00, 4);
+                mtMiscPlayEventAdx(FUN_00386e10(work), child->payload.kindAdxSe.half00, 4);
                 return;
             case 3:
                 mtMiscStopSoundChannel(4, child->payload.kindAdxSe.half00);

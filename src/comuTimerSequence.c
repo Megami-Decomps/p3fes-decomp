@@ -1176,7 +1176,7 @@ void* comuTimerUpdateRevMailSeqTask(KwlnTask* task)
         break;
     case 7:
         func_003bb010(work->sceneResourceId, 0x11);
-        FUN_003952d0(0, 0x65, 3);
+        mtMiscPlayEventAdx(0, 0x65, 3);
         work->timer = 0;
         work->timerMax = 50;
         work->state = 8;
@@ -1196,7 +1196,7 @@ void* comuTimerUpdateRevMailSeqTask(KwlnTask* task)
         name = FUN_003c3fe0(work->socialLinks[work->mailIdx]);
         FUN_0039ef30(window, 0, name);
         arcana = func_0016df30(work->socialLinks[work->mailIdx]);
-        personaName = FUN_0030bbb0(arcana);
+        personaName = datCalcGetArcanaName(arcana);
         FUN_0039ef30(window, 1, personaName);
         FUN_0039f210(window, 0, -1, -1);
         work->state = 10;

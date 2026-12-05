@@ -653,7 +653,7 @@ void btlMainInitStateUnitLoad(BtlStateWork* work)
     effectPacket->parentUID = modelUID;
     btlPacketRegister(effectPacket, BTLPACKET_TYPE_1);
 
-    initPacket = func_002bfc00();
+    initPacket = btlEffectCreateBattlePanelLoadPacket();
     initPacket->unk_00 = BTLPACKET_WAIT_PACKET_UID_ABSENT;
     initPacket->parentUID = effectPacket->uid;
     btlPacketRegister(initPacket, BTLPACKET_TYPE_1);

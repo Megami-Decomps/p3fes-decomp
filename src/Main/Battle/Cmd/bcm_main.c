@@ -799,7 +799,7 @@ void bcmUpdate(void)
                     targetIndex = bseGetSelectionResult();
                     work->unk_7654 = targetIndex;
                     target = func_001ff430(targetIndex);
-                    if (func_0017b260(target->datUnit->id) != 0) {
+                    if (datIsCharIdBitSet(target->datUnit->id) != 0) {
                         printf("enemy   : %d\n", target->datUnit->id);
                         printf("analyze : ON\n");
                         basRequestAnalyze(work->unk_7654);
@@ -1540,7 +1540,7 @@ void bcmCreateSkillList(void)
             break;
         }
         row->costValue =
-            FUN_003083f0(misc2->datUnit, *skill);
+            datCalcGetSkillCost(misc2->datUnit, *skill);
     }
     p->panel.unk_7210 = 0;
     p->panel.recordCount = visible;
@@ -1559,7 +1559,7 @@ void bcmCreateSkillList(void)
 /* The legacy skill-name lookup returns the address as a word. */
 static inline const char* bcmSkillText(u16 id)
 {
-    const char* text = (const char*)FUN_0030bb40(id);
+    const char* text = (const char*)datCalcGetSkillName(id);
     return text;
 }
 
@@ -1641,7 +1641,7 @@ void FUN_002025E0(void)
             row->state = 1;
             break;
         }
-        row->costValue = FUN_003083f0(
+        row->costValue = datCalcGetSkillCost(
             unit->datUnit,
             bcmListRow(work, i + work->rowList.scroll)->id);
     }
@@ -1693,7 +1693,7 @@ void bcmConfirmSkill(void)
         output->state = 1;
         break;
     }
-    output->costValue = FUN_003083f0(
+    output->costValue = datCalcGetSkillCost(
         bpMisc001ff500(1)->datUnit,
         work->rows[work->rowList.selected].id);
     FUN_0022BF60();
@@ -1719,7 +1719,7 @@ void FUN_00202A10(void)
     {
         FrFontLineLayout** slot = &work->rowHandles[destroyIndex];
 
-        FUN_003b0170(*slot);
+        frFontListReleaseWhenFaded(*slot);
     }
     if (work->flags & 0x800000)
     {
@@ -1764,11 +1764,11 @@ void bcmDestroySkillList(void)
     {
         FrFontLineLayout** handle = &work->rowHandles[i];
 
-        FUN_003b0170(*handle);
+        frFontListReleaseWhenFaded(*handle);
     }
     if (work->flags & 0x20)
     {
-        FUN_003b0170(work->rowHandles[4]);
+        frFontListReleaseWhenFaded(work->rowHandles[4]);
     }
     work->flags &= ~2u;
 }
@@ -1938,7 +1938,7 @@ void FUN_00203030(void)
                 func_00171110(*itemId, 0),
                 2, 0, 0, NULL);
         }
-        FUN_003b0d70(handle, 0x730, (i * 9 * 2 + 0x118) * 8);
+        frFontSetLinePosition(handle, 0x730, (i * 9 * 2 + 0x118) * 8);
         frFontSetTextScale(handle, 0.0f);
         thunk_FUN_003b0e54(handle, -1);
         slot = &work->listHandles[i];
@@ -1987,11 +1987,11 @@ void FUN_002031C0(void)
     work->panel.unk_606c = work->itemList.scroll;
     work->panel.unk_6074 = work->unk_0260;
     work->panel.unk_68f8 = 0;
-    if (bcmIsItemUsable(FUN_0030bc20(work->itemIds[work->itemList.selected])))
+    if (bcmIsItemUsable(datCalcGetSkillCardSkillId(work->itemIds[work->itemList.selected])))
     {
         work->panel.unk_68f8 = 1;
         work->panel.unk_68f4 = FUN_00207960(
-            FUN_0030bc20(work->itemIds[work->itemList.selected]));
+            datCalcGetSkillCardSkillId(work->itemIds[work->itemList.selected]));
     }
     FUN_00222d60();
 }
@@ -2008,10 +2008,10 @@ void bcmDestroyCommandResources(void)
     for (i = 0; i < work->itemCount; i++) {
         FrFontLineLayout **handle = &work->listHandles[i];
 
-        FUN_003b0170(*handle);
+        frFontListReleaseWhenFaded(*handle);
     }
     if ((work->flags & 0x20) != 0) {
-        FUN_003b0170(work->handle264);
+        frFontListReleaseWhenFaded(work->handle264);
     }
     work->flags &= 0xfffffffb;
 }
@@ -2034,7 +2034,7 @@ void FUN_00203410(void)
          destroyIndex++)
     {
         slot = &work->listHandles[destroyIndex];
-        FUN_003b0170(*slot);
+        frFontListReleaseWhenFaded(*slot);
     }
     if (work->flags & 0x800000)
     {
@@ -2065,7 +2065,7 @@ void FUN_00203410(void)
                 func_00171110(*itemId, 0),
                 2, 0, 0, NULL);
         }
-        FUN_003b0d70(handle, 0x730,
+        frFontSetLinePosition(handle, 0x730,
                       (rowIndex * 9 * 2 + 0x118) * 8);
         frFontSetTextScale(handle, 0.0f);
         thunk_FUN_003b0e54(handle, -1);
@@ -2219,7 +2219,7 @@ void FUN_00203990(void)
         handle = FUN_003b0970(
             datPersonaGetRow(row->id),
             2, 6, 0, NULL);
-        FUN_003b0d70(handle, 0x730, (rowIndex * 9 * 2 + 0x118) * 8);
+        frFontSetLinePosition(handle, 0x730, (rowIndex * 9 * 2 + 0x118) * 8);
         frFontSetTextScale(handle, 0.0f);
         thunk_FUN_003b0e54(handle, -1);
         slot = &work->personaHandles[rowIndex];
@@ -2244,7 +2244,7 @@ void FUN_00203B70(void)
     {
         FrFontLineLayout** handle = &p->personaHandles[i];
 
-        FUN_003b0170(*handle);
+        frFontListReleaseWhenFaded(*handle);
     }
     p->flags &= ~8u;
 }
@@ -2277,7 +2277,7 @@ void FUN_00203C30(void)
     for (i = 0; i < work->personaShown; i++)
     {
         handle = &work->personaHandles[i];
-        FUN_003b0d70(*handle,
+        frFontSetLinePosition(*handle,
                       0x730, (i * 18 + 0x118) * 8);
     }
     for (j = 0; j < work->personaShown; j++)
@@ -2315,7 +2315,7 @@ void FUN_00203DE0(void)
     for (i = 0; i < work->personaShown; i++)
     {
         slot = &work->personaHandles[i];
-        FUN_003b0170(*slot);
+        frFontListReleaseWhenFaded(*slot);
     }
     frFontSetFlagBits(1);
     frFontClearFlagBits(2);
@@ -2333,7 +2333,7 @@ void FUN_00203DE0(void)
             mode = 6;
         handle = FUN_003b0970(
             datPersonaGetRow(id), 2, (s8)mode, 0, NULL);
-        FUN_003b0d70(handle, 0x730, (i * 9 * 2 + 0x118) * 8);
+        frFontSetLinePosition(handle, 0x730, (i * 9 * 2 + 0x118) * 8);
         frFontSetTextScale(handle, 0.0f);
         row = &work->personaRows[i + work->personaList.scroll];
         id = row->id;
@@ -2763,9 +2763,9 @@ void FUN_00204BE0(void)
     for (i = 0; i < work->handlePairCount; i++)
     {
         if (work->handlePairs[i].first != NULL)
-            FUN_003b0170(work->handlePairs[i].first);
+            frFontListReleaseWhenFaded(work->handlePairs[i].first);
         if (work->handlePairs[i].second != NULL)
-            FUN_003b0170(work->handlePairs[i].second);
+            frFontListReleaseWhenFaded(work->handlePairs[i].second);
     }
     work->flags &= ~0x10u;
 }
@@ -2809,16 +2809,16 @@ void FUN_00204CC0(void)
         {
             case 0:
                 handle = work->handlePairs[i].first;
-                FUN_003b0d70(handle, 0x730, (i * 0x12 + 0x118) * 8);
+                frFontSetLinePosition(handle, 0x730, (i * 0x12 + 0x118) * 8);
                 thunk_FUN_003b0e54(handle, color);
                 break;
             case 1:
             case 2:
                 handle = work->handlePairs[i].first;
-                FUN_003b0d70(handle, 0x730, (i * 0x12 + 0x118) * 8);
+                frFontSetLinePosition(handle, 0x730, (i * 0x12 + 0x118) * 8);
                 thunk_FUN_003b0e54(handle, color);
                 handle = work->handlePairs[i].second;
-                FUN_003b0d70(handle, 0xf50, (i * 0x12 + 0x118) * 8);
+                frFontSetLinePosition(handle, 0xf50, (i * 0x12 + 0x118) * 8);
                 thunk_FUN_003b0e54(handle, color);
                 break;
         }
@@ -2883,12 +2883,12 @@ void FUN_00205000(void)
     {
         if (work->handlePairs[i].first != NULL)
         {
-            FUN_003b0170(work->handlePairs[i].first);
+            frFontListReleaseWhenFaded(work->handlePairs[i].first);
             work->handlePairs[i].first = NULL;
         }
         if (work->handlePairs[i].second != NULL)
         {
-            FUN_003b0170(work->handlePairs[i].second);
+            frFontListReleaseWhenFaded(work->handlePairs[i].second);
             work->handlePairs[i].second = NULL;
         }
     }
@@ -2993,11 +2993,11 @@ void FUN_00205410(void)
     switch (state)
     {
     case 1:
-        FUN_003b0170(work->rowHandles[4]);
+        frFontListReleaseWhenFaded(work->rowHandles[4]);
         FUN_0022C0A0();
         break;
     case 2:
-        FUN_003b0170(work->handle264);
+        frFontListReleaseWhenFaded(work->handle264);
         FUN_0022C1D0();
         break;
     default:
@@ -3177,7 +3177,7 @@ void FUN_002057C0(void)
     for (i = 0; i < work->unk_0400; i++)
     {
         label = FUN_003b0970(sBcmTacticNames[work->ids3b0[i] - 1], 2, 0, 0, NULL);
-        FUN_003b0d70(label, 0x1450, (i * 0x12 + 0x118) * 8);
+        frFontSetLinePosition(label, 0x1450, (i * 0x12 + 0x118) * 8);
         frFontSetTextScale(label, 0.0f);
         thunk_FUN_003b0e54(label, -1);
         work->overlayItemLabels[i] = label;
@@ -3287,16 +3287,16 @@ void FUN_00205D60(void)
         {
             case 0:
                 handle = work->handlePairs[i].first;
-                FUN_003b0d70(handle, 0x730, (i * 0x12 + 0x118) * 8);
+                frFontSetLinePosition(handle, 0x730, (i * 0x12 + 0x118) * 8);
                 thunk_FUN_003b0e54(handle, color);
                 break;
             case 1:
             case 2:
                 handle = work->handlePairs[i].first;
-                FUN_003b0d70(handle, 0x730, (i * 0x12 + 0x118) * 8);
+                frFontSetLinePosition(handle, 0x730, (i * 0x12 + 0x118) * 8);
                 thunk_FUN_003b0e54(handle, color);
                 handle = work->handlePairs[i].second;
-                FUN_003b0d70(handle, 0xf50, (i * 0x12 + 0x118) * 8);
+                frFontSetLinePosition(handle, 0xf50, (i * 0x12 + 0x118) * 8);
                 thunk_FUN_003b0e54(handle, color);
                 break;
         }
@@ -3383,7 +3383,7 @@ void FUN_00206170(void)
          destroyIndex++)
     {
         slot = &work->overlayItemLabels[destroyIndex];
-        FUN_003b0170(*slot);
+        frFontListReleaseWhenFaded(*slot);
     }
     if (work->flags & 0x800000)
     {
@@ -3423,14 +3423,14 @@ void FUN_00206310(void)
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
     K_ASSERT((work->flags & 0x1000) != 0, 0x1000);
-    FUN_003b0170(work->unk_77A8);
+    frFontListReleaseWhenFaded(work->unk_77A8);
     if (work->unk_77AC != 0)
-        FUN_003b0170(work->unk_77AC);
+        frFontListReleaseWhenFaded(work->unk_77AC);
     for (i = 0; i < work->unk_0400; i++)
     {
         FrFontLineLayout** label = &work->overlayItemLabels[i];
 
-        FUN_003b0170(*label);
+        frFontListReleaseWhenFaded(*label);
     }
     work->flags &= ~0x1000u;
 }
@@ -3763,12 +3763,12 @@ void FUN_00206EB0(void)
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
     K_ASSERT((work->flags & 0x2000) != 0, 0x1192);
-    FUN_003b0170(work->unk_77A8);
+    frFontListReleaseWhenFaded(work->unk_77A8);
     for (i = 0; i < work->unk_0424; i++)
     {
         FrFontLineLayout** label = &work->overlayActionLabels[i];
 
-        FUN_003b0170(*label);
+        frFontListReleaseWhenFaded(*label);
     }
     work->flags &= ~0x2000u;
 }
@@ -3813,7 +3813,7 @@ void FUN_00207010(void)
     for (rowIndex = 0; rowIndex < work->unk_0424; rowIndex++)
     {
         slot = &work->overlayActionLabels[rowIndex];
-        FUN_003b0170(*slot);
+        frFontListReleaseWhenFaded(*slot);
     }
     if (work->flags & 0x800000)
     {
@@ -4369,7 +4369,7 @@ void bcmDestroyOwnedResourceImpl(void)
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
     K_ASSERT((work->flags & 0x00800000) != 0, 0x13f9);
-    FUN_003b0170(work->ownedLayout);
+    frFontListReleaseWhenFaded(work->ownedLayout);
     work->flags &= ~0x00800000u;
 }
 

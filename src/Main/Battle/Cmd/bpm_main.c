@@ -182,7 +182,7 @@ void func_00248620(void)
 
         remaining -= (f32)frFontNodeWidth(line);
         x = 16.0f * (labelLeft + remaining);
-        FUN_003b0d70(line, x, labelY);
+        frFontSetLinePosition(line, x, labelY);
         line = line->prev;
     }
     color[0] = 200;
@@ -293,7 +293,7 @@ void FUN_00248fc0(void* destination)
     K_ASSERT(sBpc324 != NULL, 0x3d);
     work = sBpc324;
     texture = bpResGetTexture(1);
-    FUN_003b0d70(destination, 0x640, 0x320);
+    frFontSetLinePosition(destination, 0x640, 0x320);
     frFontSetTextScale(destination, 0.0f);
     thunk_FUN_003b0e54(destination, (u32)-1);
     work->font = destination;
@@ -336,7 +336,7 @@ void bpmUpdate(void)
 void FUN_002491f0(void)
 {
     K_ASSERT(sBpc324 != NULL, 0x3d);
-    FUN_003b0170(sBpc324->font);
+    frFontListReleaseWhenFaded(sBpc324->font);
 }
 
 

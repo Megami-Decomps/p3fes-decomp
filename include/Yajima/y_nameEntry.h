@@ -24,7 +24,7 @@ typedef struct YNameEntrySlot {
     s16 shown;                  /* 0x02 the status FUN_0045c8c0 last started a tween for */
 } YNameEntrySlot;
 
-/* Work of the name-entry screen task (0x1c68 bytes, allocated by the launcher FUN_0045e8c0). */
+/* Work of the name-entry screen task (0x1c68 bytes, allocated by the launcher Y_TimeLimit_UpdateMNameEntryTask). */
 typedef struct YNameEntryWork {
     s32 unk_00;                 /* 0x0000 */
     s32 phase;                  /* 0x0004 */

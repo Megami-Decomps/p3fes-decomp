@@ -543,36 +543,36 @@ u32 datScrCmd_GET_MONEY();
 u32 datScrCmd_ADD_MONEY();
 u32 datScrCmd_REMOVE_MONEY();
 u16 func_00170a40(s16 pcId, s16 index);
-s16 func_00170ab0(s16 pcId, s16 index);
-void func_00170b20(s16 pcId, s16 index, u16 value);
-void func_00170b90(s16 pcId, s16 index, s16 value);
+s16 datGetEquipPairValue(s16 pcId, s16 index);
+void datSetEquipPairId(s16 pcId, s16 index, u16 value);
+void datSetEquipPairValue(s16 pcId, s16 index, s16 value);
 void FUN_00172b20(void);
 void FUN_0016c010(void);
 u16 func_0016ccb0(s16 pcId);
 u8 FUN_00172a10(void);
 void FUN_00172a20(u32 value);
 void datResetTotalBtl();
-u32 func_0017b260(u16 charId);
+u32 datIsCharIdBitSet(u16 charId);
 void FUN_0017c750(s16 value);
 u32 FUN_0017d810(void);
 void FUN_0016c2f0(void);
-s16 func_001706c0(s16 pcId, s16 index);
-u16 func_00170670(s16 pcId, s16 index);
+s16 datGetItemSlotValue(s16 pcId, s16 index);
+u16 datGetItemSlotId(s16 pcId, s16 index);
 DatPcEquipPair* func_00170620(s16 pcId, s16 index); /* &gPcs[pcId].itemSlots[index], with the table rebased at pc id 2 */
-void func_00170710(s16 pcId, s16 index, s16 value); /* both callers sign-extend the count (0x001FCDE4, 0x002D82D4) */
+void datSetItemSlotValue(s16 pcId, s16 index, s16 value); /* both callers sign-extend the count (0x001FCDE4, 0x002D82D4) */
 void func_00171390(u32 flag);
 u16 func_0016cc00(s16 pcId);
 u32 dat00171360(u16 id);
 s8 func_0016dd20(s16 socialLink);
-u8* func_001714b0(s32 index);
-DatStatRangeRow* func_001714d0(s32 index);
+u8* datGetRankWeightRow(s32 index);
+DatStatRangeRow* datGetStatRangeRow(s32 index);
 f32 FUN_0016ba00(u32 groupIdx, u32 recordIdx);
 f32 FUN_0016ba80(u32 groupIdx, u32 recordIdx);
 f32 FUN_0016bb00(u32 groupIdx, u32 recordIdx);
 f32 FUN_0016bb80(u32 groupIdx, u32 recordIdx);
 f32 FUN_0016bc00(u32 groupIdx, u32 recordIdx);
 u8 func_0016de50(s32 index);
-void FUN_0016c1d0(void);
+void datLoadHelpAndItemTables(void);
 void func_0016ddd0(s32 index);
 s16 func_0016deb0(s16 arcana);
 void func_0016e5f0(s16 socialLink, s8 progress);
@@ -598,7 +598,7 @@ void FUN_0017b220(u32 id);
 /* Arcana id (1..22) of each of the 30 social links. */
 extern const s8 gDatSocialLinkArcana[30];
 
-u8 func_0016d280(s32 exp);
+u8 datLevelFromExp(s32 exp);
 
 void func_00171b50(s32 socialLink);
 

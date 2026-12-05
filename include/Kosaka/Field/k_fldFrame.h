@@ -81,7 +81,7 @@ u32 K_FldFrame_CtlGetTotalDist(KwlnTask* collisCtlTask);
 void K_FldFrame_CtlSetFlags(KwlnTask* collisCtlTask, u32 flags);
 void K_FldFrame_CtlClearFlags(KwlnTask* collisCtlTask, u32 flags);
 RwV3d K_FldFrame_CtlGetPos(KwlnTask* collisCtlTask);
-u32 func_001afa20(KwlnTask* task, const RwV3d* position, f32 duration);
+u32 K_FldFrame_AddMovePoint(KwlnTask* task, const RwV3d* position, f32 duration);
 u32 func_001b0020(KwlnTask* task, const RwV3d* position, s32 duration);
 void K_FldFrame_CtlUpdateMdlMat(KwlnTask* collisCtlTask, const RwMatrix* mat);
 void K_FldFrame_CtlMoveInDir(f32 dist, KwlnTask* collisCtlTask, const RwV3d* normalizedDir);
@@ -90,7 +90,7 @@ void K_FldFrame_CtlRotate(KwlnTask* collisCtlTask, const RwV3d* axis, f32 angle)
 
 KwlnTask* K_FldFrame_CreateDeathSeTask(KwlnTask* parent, FldUnit* unit);
 u32 func_001a9180(const KwlnTask* task);
-void func_001b00c0(KwlnTask* task);
+void K_FldFrame_ClearMovePoints(KwlnTask* task);
 void K_FldFrame_StopAllEplSlots(KwlnTask* task);
 KwlnTask* func_001a9080(KwlnTask* parent, const char* path, u32 state, HCdvd* cdvd);
 KwlnTask* K_FldFrame_CreateEplDelayTask(KwlnTask* parent);

@@ -31,7 +31,7 @@
 
 
 
-extern DatPersonaWork* FUN_001749a0(s16 personaId);
+extern DatPersonaWork* datPersonaGetHeroPersonaById(s16 personaId);
 
 extern u8* pbGpffffb758;
 /* Packed lottery rows, terminated by an entry with id, skill and chance all zero. */
@@ -269,8 +269,8 @@ u16 func_001fb560(s16 entryId)
 
     personaId = entryId;
     printf("get shift id:%x\n", personaId);
-    playerLevel = func_0016d280(datGetNextExp(1));
-    baseLevel = FUN_001749a0(entryId)->level;
+    playerLevel = datLevelFromExp(datGetNextExp(1));
+    baseLevel = datPersonaGetHeroPersonaById(entryId)->level;
     ownedCount = FUN_001756f0();
     for (i = 0; i < ownedCount; ++i) {
         ownedPersonas[i] = datPersonaGetHeroPersona(i)->id;
@@ -405,7 +405,7 @@ u32 func_001fba70(s16 personaId)
     u32 skillId;
     u32 itemCount;
 
-    persona = FUN_001749a0(personaId);
+    persona = datPersonaGetHeroPersonaById(personaId);
     cursor = psGpffffb754;
     matchCount = 0;
     index = 0;

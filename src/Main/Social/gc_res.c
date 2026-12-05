@@ -408,7 +408,7 @@ void func_0021a760(s16 id)
 }
 
 // FUN_0021A840
-void func_0021a840(void)
+void gcResRequestMiscCardTexture(void)
 {
     GcResWork* work;
     GcResRequest* request;
@@ -430,7 +430,7 @@ void func_0021a840(void)
 }
 
 // FUN_0021A920
-void func_0021a920(s32 majorId, s32 minorId)
+void gcResRequestSuitCardTexture(s32 majorId, s32 minorId)
 {
     s32 index;
     GcResWork* work;
@@ -501,7 +501,7 @@ void func_0021a920(s32 majorId, s32 minorId)
 }
 
 // FUN_0021ab80
-void func_0021ab80(s16 id)
+void gcResRequestPersonaCardTexture(s16 id)
 {
     GcResWork* work;
     GcResPersona* persona;

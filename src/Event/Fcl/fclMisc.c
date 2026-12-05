@@ -107,8 +107,8 @@ extern f32 sinf(f32 angle);
 extern s8 datGetSocialLinkLevel(s16 socialLink);
 static char sFclStatusRankFormat[4] = "%d";
 static char sFclStatusBonusFormat[4] = "%6d";
-void func_00106fb0(s16 index, RwV2d position);
-void func_00106e90(s16 index, u8 alpha);
+void H_Chrdsp_SetPosition(s16 index, RwV2d position);
+void H_Chrdsp_SetAlpha(s16 index, u8 alpha);
 void func_00106f60(s16 index, s16 value);
 
 
@@ -124,7 +124,7 @@ extern u32 gp0xffffaa08;
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
 #endif
 extern char DAT_006a3e18[];
-extern void func_00106860(s16 index, s16 characterId, s16 layer, s16 variant);
+extern void H_Chrdsp_RequestBust(s16 index, s16 characterId, s16 layer, s16 variant);
 extern void func_00106ec0(s16 index, u32 drawMiddleLayer);
 extern void func_00106f30(s16 index, u32 drawTopLayer);
 extern char sBankNoFmt[]; /* BankNo:%d\n */
@@ -594,7 +594,7 @@ u32 FUN_003c9290(NmMesWindow* handle, u32 position, u32 size)
     return 0;
   }
   FUN_003a3e10(handle->handle, 0x200000);
-  FUN_003a30c0(handle->handle, size, 0);
+  itfMesMngRequestMessage(handle->handle, size, 0);
   FUN_003a5210(handle->handle, 1, 5, 0x20, 0);
   FUN_003a8600(handle->handle, position);
   handle->openState = 1;
@@ -735,7 +735,7 @@ u8 func_003c9790(u32 resource)
     return 0;
   }
   FUN_003a3e10(handle->handle, 0x200000);
-  FUN_003a30c0(handle->handle, resource, 0);
+  itfMesMngRequestMessage(handle->handle, resource, 0);
   FUN_003c9570(handle->handle);
   FUN_003a5210(handle->handle, 0, 0, 0x20, 0);
   handle->openState = 1;
@@ -752,7 +752,7 @@ int FUN_003c9840(void)
 // FUN_003C9850
 
 
-KwlnTask *FUN_003c9850(KwlnTask *parent, s32 facility, u16 width, u16 height)
+KwlnTask *psStatusStart(KwlnTask *parent, s32 facility, u16 width, u16 height)
 {
   K_ASSERT(facility >= 0 && facility < 5, 0x661);
   {
@@ -781,9 +781,9 @@ KwlnTask *FUN_003c9850(KwlnTask *parent, s32 facility, u16 width, u16 height)
       work->height = 1;
     }
     work->status = -1;
-    task = FUN_00194b20(parent, "psStatus", 10, FUN_003ca230, FUN_003ca6b0, work);
-    FUN_00194b20(task, "psStatusDrawLow", 0x1070, FUN_003ca610, 0, work);
-    FUN_00194b20(task, "psStatusDrawHigh", 0x18aa, FUN_003ca660, 0, work);
+    task = FUN_00194b20(parent, "psStatus", 10, psStatusUpdateTask, psStatusDestroyTask, work);
+    FUN_00194b20(task, "psStatusDrawLow", 0x1070, psStatusUpdateDrawLowTask, 0, work);
+    FUN_00194b20(task, "psStatusDrawHigh", 0x18aa, psStatusUpdateDrawHighTask, 0, work);
     work->drawHandle = h_campPersonaCreateDispCtlDrawTask(task, 0x1488, 0.0f, 0, -1);
     printf((char*)&gp0xffffaa08, DAT_006a3e18, 0x67c);
     printf("psStatusStart\n");
@@ -851,7 +851,7 @@ void fclMesWindowSetUserData(KwlnTask* window, u32 userData)
   work->userData = userData;
 }
 // FUN_003C9D00
-void FUN_003c9d00(KwlnTask* task, u32 flags)
+void psStatusSetStateON(KwlnTask* task, u32 flags)
 {
     FclMiscMenuWork* work;
     char *message;
@@ -866,7 +866,7 @@ void FUN_003c9d00(KwlnTask* task, u32 flags)
     H_Dbprt_FmtLog("psStatusSetStateON %d\n", flags);
 }
 // FUN_003C9D80
-void func_003c9d80(KwlnTask* task, u32 flags)
+void psStatusSetStateOFF(KwlnTask* task, u32 flags)
 {
     FclMiscMenuWork* work;
     char *message;
@@ -959,7 +959,7 @@ void FUN_003c9fb0(KwlnTask* task, s32 unusedA, s32 unusedB)
 // FUN_003C9FE0
 
 
-void FUN_003c9fe0(FclMiscScreenWork* work)
+void psStatusSpriteInit(FclMiscScreenWork* work)
 {
   HCdvd* archive;
   void* data;
@@ -1013,7 +1013,7 @@ void FUN_003c9fe0(FclMiscScreenWork* work)
 #pragma push
 #pragma opt_propagation off
 // FUN_003CA230
-u32 FUN_003ca230(KwlnTask *task)
+u32 psStatusUpdateTask(KwlnTask *task)
 {
     FclMiscScreenWork *work = kwlnTaskGetWorkData(task);
 
@@ -1043,7 +1043,7 @@ u32 FUN_003ca230(KwlnTask *task)
         /* fall through */
     case 3:
         if (H_Cdvd_IsFileLoaded(work->archive) != 0) {
-            FUN_003c9fe0(work);
+            psStatusSpriteInit(work);
             work->state = 4;
             work->flags |= 0x20;
             printf((char *)&gp0xffffaa08, DAT_006a3e18, 0x747);
@@ -1100,7 +1100,7 @@ u32 FUN_003ca230(KwlnTask *task)
 #pragma opt_propagation reset
 #pragma pop
 // FUN_003CA610
-u32 FUN_003ca610(KwlnTask* task)
+u32 psStatusUpdateDrawLowTask(KwlnTask* task)
 {
     FclMiscMenuWork* work;
 
@@ -1111,7 +1111,7 @@ u32 FUN_003ca610(KwlnTask* task)
     return 0;
 }
 // FUN_003CA660
-u32 FUN_003ca660(KwlnTask* task)
+u32 psStatusUpdateDrawHighTask(KwlnTask* task)
 {
     FclMiscMenuWork* work;
 
@@ -1124,7 +1124,7 @@ u32 FUN_003ca660(KwlnTask* task)
 // FUN_003CA6B0
 
 
-void FUN_003ca6b0(KwlnTask* task)
+void psStatusDestroyTask(KwlnTask* task)
 {
   FclMiscScreenWork* work;
   void* resource;
@@ -1978,7 +1978,7 @@ s16 fclCombine003cf160(s32 id, s32 mask)
     hi = ((u32)id & 0xffff0000) >> 0x10;
     printf((char*)"%x:%d:%d:%d\n", id, hi, mid, lo);
     H_Dbprt_FmtLog("%x:%d:%d:%d\n", id, hi, mid, lo);
-    return FUN_003cf960(id, mask) != NULL;
+    return fclBankManagerRequest(id, mask) != NULL;
 }
 #pragma pop
 #pragma peephole reset
@@ -2189,7 +2189,7 @@ s16 FUN_003cf6c0(NmNode *node)
         s16 layer = (info & 0xff00) >> 8;
         s16 variant = info & 0xff;
         s16 portraitIndex = slot->id;
-        func_00106860(portraitIndex, owner, layer, variant);
+        H_Chrdsp_RequestBust(portraitIndex, owner, layer, variant);
     }
     func_00106ec0(slot->id, 1);
     func_00106f30(slot->id, 0);
@@ -2221,7 +2221,7 @@ s16 fclCombine003cf8f0(s32 id)
     return fclBankFindSlot(fclBankTable(gFclBankManager), id);
 }
 // FUN_003CF960
-NmNode* FUN_003cf960(s32 id, s32 mask)
+NmNode* fclBankManagerRequest(s32 id, s32 mask)
 {
     FclBankTable* table = fclBankTable(gFclBankManager);
     s16 index = fclBankFindSlot(table, id);
@@ -2306,9 +2306,9 @@ void FUN_003cfb50(void)
                 }
                 {
                     RwV2d position = {(f32)x};
-                    func_00106fb0(slot->id, position);
+                    H_Chrdsp_SetPosition(slot->id, position);
                 }
-                func_00106e90(slot->id, slot->fadeFrame * 255 / 5);
+                H_Chrdsp_SetAlpha(slot->id, slot->fadeFrame * 255 / 5);
                 func_00106f60(slot->id, 0);
                 if (slot->fadeFrame >= 5) {
                     slot->fadeFrame = 0;
@@ -2329,7 +2329,7 @@ void FUN_003cfb50(void)
                 /* fall through */
             case 5: {
                 s16 frame = ++slot->fadeFrame;
-                func_00106e90(slot->id, 255 - frame * 255 / 5);
+                H_Chrdsp_SetAlpha(slot->id, 255 - frame * 255 / 5);
                 func_00106f60(slot->id, 0);
                 if (slot->fadeFrame >= 5) {
                     slot->fadeFrame = 0;

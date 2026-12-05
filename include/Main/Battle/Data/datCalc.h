@@ -67,7 +67,7 @@ u16 datCalcGetMaxHp(DatUnit* unit);
 u16 datCalcGetMaxSp(DatUnit* unit);
 u32 datCalcSetBadStatus(DatUnit* unit, u32 badStatus);
 u32 datCalcGetBadStatus(DatUnit* unit);
-u32 FUN_003005a0(DatUnit* unit);
+u32 datCalcGetUnitPhysicalCondition(DatUnit* unit);
 u32 datCalcGetBadStatusNoDown(DatUnit* unit);
 u32 datCalcClearBadStatus(DatUnit* unit, u32 badStatus);
 u32 datCalcChkBadStatus(DatUnit* unit, u32 badStatus);
@@ -82,9 +82,9 @@ u32 FUN_003088b0(u16 skillId);
 u32 FUN_00300e90(DatUnit* unit, u16 skillId);
 u32 func_00306d90(u16 flag, u16 skillId);
 s16 func_003082f0(DatUnit* unit, u16 skillId);
-u16* FUN_00308bb0(DatUnit* unit);
-const char* FUN_0030bb40(u16 skillId);
-/* Skill name table: one 19-byte name per skill ID. FUN_0030bb40 indexes it with an asserted ID below 0x270; the Camp skill
+u16* datCalcGetUnitSkills(DatUnit* unit);
+const char* datCalcGetSkillName(u16 skillId);
+/* Skill name table: one 19-byte name per skill ID. datCalcGetSkillName indexes it with an asserted ID below 0x270; the Camp skill
  * lists and the message manager read it directly. */
 extern const char (*gSkillNameTable)[0x13];
 /* 6 bytes. One row of the two-persona recipe table at gDatFusionSpellRecipes (the fusion spells, skill IDs 0x110..0x130). */
@@ -100,8 +100,8 @@ u32 FUN_0030af00(DatUnit* attacker, DatUnit* target, u16 skillId, u16 flags, u16
 u32 FUN_0030b130(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outcome, u16 hitKind, u32 options);
 /* Skill result pipeline of the battle target code (func_002d6620). Retail's caller sets one argument register more than the
  * definitions of FUN_0030a740, FUN_0030b130 and FUN_0030b210 read (the extra ones are named `options` / `hitKind`). */
-u32 FUN_003083f0(DatUnit* unit, u16 skillId);
-u16 FUN_003086c0(DatUnit* unit, u16 skillId);
+u32 datCalcGetSkillCost(DatUnit* unit, u16 skillId);
+u16 datCalcGetSkillCostType(DatUnit* unit, u16 skillId);
 u32 FUN_003086f0(DatUnit* unit, u16 skillId);
 u32 FUN_00306bc0(u16 skillId, DatUnit* attacker, DatUnit* target, u32 mode, u32* outPhys, u32* outMagic, u32* outSpecial);
 u8 FUN_00308fd0(DatUnit* unit, u16 effect);
@@ -135,7 +135,7 @@ void FUN_00302380(DatUnit* unit, u32 mask, s8 delta);
 s32 FUN_00308a50(u16 skillId);
 u16 FUN_00308930(DatUnit* unit);
 void FUN_00301540(DatUnit* unit, u32 buffIndex);
-u16 FUN_0030bc20(u16 itemId);
+u16 datCalcGetSkillCardSkillId(u16 itemId);
 u32 FUN_00301ca0(DatUnit* unit, u32 flags);
 
 u32 func_00300700(DatUnit* unit, s16 skillId);
@@ -144,6 +144,6 @@ void* FUN_0030c0c0(void);
 
 u32 FUN_0030c2a0(DatUnit* unit);
 
-const char* FUN_0030bbb0(u8 index);
+const char* datCalcGetArcanaName(u8 index);
 
 #endif

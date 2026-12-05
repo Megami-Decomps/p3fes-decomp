@@ -38,7 +38,7 @@ extern void FUN_003b7090(u16);
 
 // Real prototypes of the resource helpers the slot functions call.
 /* Old-style width on purpose: retail passes the whole effect-parameter word; the u8 `mode` of the definition (mt_scene.c) adds an andi (mtMiscSetSlotRes nd 70). */
-u16 FUN_003b64c0(u32 resId, const void* effectSource, u32 param);
+u16 MT_Scene_CreateResType06(u32 resId, const void* effectSource, u32 param);
 
 // 12-byte entries of the koma manager's work (FUN_00396e30).
 typedef struct MtMiscKomaEntry
@@ -686,7 +686,7 @@ u32 FUN_003952c0(void)
 }
 
 // FUN_003952D0
-u32 FUN_003952d0(u32 handle,int id,s16 slot)
+u32 mtMiscPlayEventAdx(u32 handle,int id,s16 slot)
 {
     u8 name [32];
     if (id == 0) {
@@ -1321,7 +1321,7 @@ void mtMiscSetSlotRes(EvtEffectTable* table, int slotIndex, int entryIndex, u32 
       lookupResult = table->entries[entryIndex].lookupResult;
     }
     if (lookupResult != NULL) {
-      resourceId = FUN_003b64c0((u16)(slotIndex + 0xc8), lookupResult, param);
+      resourceId = MT_Scene_CreateResType06((u16)(slotIndex + 0xc8), lookupResult, param);
       printf("create effect resource =%x\n", resourceId);
       FUN_003b9550(resourceId, 1);
       table->slots[slotIndex] = resourceId;

@@ -44,7 +44,7 @@ extern void FUN_00172ae0(void);
 extern u8 FUN_00172860(void);
 extern void FUN_003bdbd0(s32 socialLink);
 extern const s8 gComuNeglectDays[];
-extern u32 func_0016dce0(s16 socialLink);
+extern u32 datIsSocialLinkIdValid(s16 socialLink);
 
 /* Region call-cast macros */
 
@@ -496,7 +496,7 @@ u8* FUN_003c3f80(s32 socialLink)
 {
   u8* result;
 
-  if (func_0016dce0(socialLink) == 0)
+  if (datIsSocialLinkIdValid(socialLink) == 0)
   {
     result = NULL;
   }
@@ -515,7 +515,7 @@ u8* FUN_003c3fe0(s32 socialLink)
 {
   u8* result;
 
-  if (func_0016dce0(socialLink) == 0)
+  if (datIsSocialLinkIdValid(socialLink) == 0)
   {
     result = NULL;
   }

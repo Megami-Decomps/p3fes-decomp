@@ -14,7 +14,7 @@ s32 FUN_003952b0(s32 handle, s32 id);
 
 // Event node sound-effect start: the first argument is the node's sound handle (retail callers pass it as a plain 32-bit word and the
 // stub ignores it), `id` selects the effect and `slot` the sound channel.
-u32 FUN_003952d0(u32 handle, int id, s16 slot);
+u32 mtMiscPlayEventAdx(u32 handle, int id, s16 slot);
 
 // Builds the three file paths of an event number/part pair (retail: pm1, pm2 and pm3 files).
 void FUN_00394e70(int eventNo, int partNo, u8* pm1Path, u8* pm2Path, u8* pm3Path);

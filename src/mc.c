@@ -224,9 +224,9 @@ u32 FUN_0041ec70(McWindowWork* work);
 void FUN_0041ec30(void* contextArg);
 void FUN_0041ec60(s32 drawX, s32 drawY, u32 alpha, void* context);
 void FUN_0041fd90(s32 x, s32 y, u32 alpha, void* contextArg, void* nodeArg);
-void* FUN_0041e830(KwlnTask* task);
+void* mcUpdateProcTask(KwlnTask* task);
 void* FUN_0041eb50(KwlnTask* task);
-void FUN_0041eaf0(KwlnTask* task);
+void mcDestroyProcTask(KwlnTask* task);
 void FUN_00420520(McNodeWork* node, s32 kind, s32 mode);
 void FUN_00420da0(FclResultStream* stream, void* payload, void* context);
 void FUN_00420a20(s32 x, s32 y, s32 alpha, McNodeWork* node);
@@ -908,7 +908,7 @@ s32 FUN_0041e010(McWindowWork* work)
 }
 
 // FUN_0041E830
-void* FUN_0041e830(KwlnTask* task)
+void* mcUpdateProcTask(KwlnTask* task)
 {
     McWindowWork* work;
 
@@ -997,7 +997,7 @@ void* FUN_0041e830(KwlnTask* task)
 }
 
 // FUN_0041EAF0
-void FUN_0041eaf0(KwlnTask* task)
+void mcDestroyProcTask(KwlnTask* task)
 {
     McWindowWork* work;
 
@@ -1496,7 +1496,7 @@ KwlnTask* FUN_00420340(KwlnTask* parent, u32 mode)
     {
         work->flags |= 2;
     }
-    task = kwlnTaskCreate(parent, "mcProc", 10, FUN_0041e830, FUN_0041eaf0, work);
+    task = kwlnTaskCreate(parent, "mcProc", 10, mcUpdateProcTask, mcDestroyProcTask, work);
     work->drawTask = kwlnTaskCreate(task, "mcProcDraw", 0x1cc4, FUN_0041eb50, NULL, work);
     work->listTask = func_004214e0(task, 0);
     return task;

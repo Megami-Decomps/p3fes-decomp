@@ -69,7 +69,7 @@ extern void func_004cb420(RwFrame* parent, RwFrame* child);
 extern f32 sinf(f32 value);
 extern KwlnTask* K_Misc_CreateRmdFadeTask(KwlnTask* parentTask, Model* mdl,
                                u32 targetAlpha, s32 frames);
-extern void* func_001a91b0(void* task, const RwV3d* pos);
+extern void* K_FldFrame_StartEplSlot(void* task, const RwV3d* pos);
 extern void func_001a92d0(void* task, void* handle, const RwV3d* pos);
 extern void K_FldFrame_SetEplSlotStatus(void* task, void* handle, u32 value);
 extern void K_FldFrame_StopEplSlot(void* task, void* handle);
@@ -2699,7 +2699,7 @@ void* K_FldUnit_UpdateBadstatCtlTask(KwlnTask* task)
                 pos = mdlGetMatrix(work->unit->mdl)->pos;
                 pos.y += 200.0f;
             }
-            work->effect = func_001a91b0(K_Field_Get()->battleEffectTasks[1], &pos);
+            work->effect = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[1], &pos);
             K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[1], work->effect, 3);
             work->lastDamage = K_FldFrame_CtlGetTotalDist(work->unit->resrc->collisCtlTask);
             work->effectShown = 1;

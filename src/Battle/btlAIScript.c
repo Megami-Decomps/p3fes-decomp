@@ -420,7 +420,7 @@ u32 btlCond_MYATTRSKIL(BtlAction* action, u32 option)
         result = 1;
     } else {
         count = (u16)datCalc00308ba0(unit->datUnit);
-        skills = FUN_00308bb0(unit->datUnit);
+        skills = datCalcGetUnitSkills(unit->datUnit);
         index = 0;
         count = (u16)count;
         while (index < count) {
@@ -468,7 +468,7 @@ u32 func_002c2ed0(BtlAction* action, s32 element, int flag)
     u16 index;
 
     unit = action->unit;
-    if (unit->genus == 1 && func_002e3350(action, (s16)element) == 0 && func_0017b260(unit->charId) == 0) {
+    if (unit->genus == 1 && func_002e3350(action, (s16)element) == 0 && datIsCharIdBitSet(unit->charId) == 0) {
         return 1;
     }
     elementFlags = FUN_003080c0(element);
@@ -488,7 +488,7 @@ u32 func_002c2ed0(BtlAction* action, s32 element, int flag)
             }
         } else {
             skillCount = (u16)datCalc00308ba0(unit->datUnit);
-            skills = FUN_00308bb0(unit->datUnit);
+            skills = datCalcGetUnitSkills(unit->datUnit);
             index = 0;
             skillCount = (u16)skillCount;
             for (; index < skillCount; index++) {
@@ -571,7 +571,7 @@ u8 btlCond_ANALYZE(BtlAction* action)
   if (action->unit->genus != 1) {
     return 0;
   }
-  analysisFlag = func_0017b260(action->unit->charId);
+  analysisFlag = datIsCharIdBitSet(action->unit->charId);
   return analysisFlag != 0;
 }
 
@@ -674,7 +674,7 @@ u32 btlAICommandSelectCandidates(BtlAction *action, u32 selector, u32 excludedFl
                  ((requireFlag == 0 || datCalcChkBadStatus(unit->datUnit, 0x100000) != 0) &&
                   (requireActive == 0 || unit->genus != 1 ||
                    func_002e3350(candidate, (s16)selector) != 0 ||
-                   func_0017b260(unit->charId) != 0) &&
+                   datIsCharIdBitSet(unit->charId) != 0) &&
                   (requireOrder == 0 || func_002c5030(action, candidate, 0, 0) >= 0))) &&
                 datCalcChkBadStatus(unit->datUnit, excludedFlags) == 0 &&
                 predicate(candidate, selector) != rejectedResult) {
@@ -1244,7 +1244,7 @@ u32 func_002c4a90(BtlAction* action, BtlAction* target, u16* skills, u16 count, 
     mode = modeArg;
     for (; index < (s32)count; index++) {
         entry = skills + index;
-        skill = FUN_0030bc20(*entry);
+        skill = datCalcGetSkillCardSkillId(*entry);
         if ((skill != 0) && (skill < 0x1d0)) {
             type = gBtlSkillTable[skill].kind;
             if (((mode != 0) || (type == 1)) && ((mode != 1 || (type == 0)))) {
@@ -1338,7 +1338,7 @@ u32 func_002c4e50(BtlAction* action, BtlAction* target, u16* skills, u16 count, 
     best = 0xffffff;
     for (index = 0; index < count; index++) {
         entry = skills + index;
-        id = FUN_0030bc20(*entry);
+        id = datCalcGetSkillCardSkillId(*entry);
         if (id != 0 && id < 0x1d0) {
             type = gBtlSkillTable[id].kind;
             if ((modeArg != 0 || type == 1) && (modeArg != 1 || type == 0)) {
@@ -1381,7 +1381,7 @@ s32 func_002c5030(BtlAction* action, BtlAction* target, s32 mode, s32 flag)
         count++;
     }
     skillCount = (u16)datCalc00308ba0(unit->datUnit);
-    skills = FUN_00308bb0(unit->datUnit);
+    skills = datCalcGetUnitSkills(unit->datUnit);
     index = 0;
     skillCount = (u16)skillCount;
     for (; index < skillCount; index++) {
@@ -1458,7 +1458,7 @@ s32 func_002c5380(BtlAction* action, BtlAction* target, s32 element, s32 flag)
     count = 0;
     unit = action->unit;
     skillCount = datCalc00308ba0(unit->datUnit);
-    skills = FUN_00308bb0(unit->datUnit);
+    skills = datCalcGetUnitSkills(unit->datUnit);
     if (datCalcIsDead(target->unit->datUnit, 0) != 0) {
         kind = 0;
     } else {
@@ -1683,12 +1683,12 @@ s32 func_002c59d0(BtlAction* action, BtlAction* target, s16 category, s32 mode)
     switch (state) {
     case 0:
         for (slot = 0; slot < 12; slot++) {
-            itemId = func_00170670(personaId, slot);
+            itemId = datGetItemSlotId(personaId, slot);
             if (itemId > 4000 && itemId < 0x1080) {
                 switch (itemId) {
                 case 0xfa9:
                 case 0xfaa:
-                    if (func_001706c0(personaId, slot) > 0) {
+                    if (datGetItemSlotValue(personaId, slot) > 0) {
                         candidates[count] = itemId;
                             count++;
                     }
@@ -1699,13 +1699,13 @@ s32 func_002c59d0(BtlAction* action, BtlAction* target, s16 category, s32 mode)
         break;
     case 1:
         for (slot = 0; slot < 12; slot++) {
-            itemId = func_00170670(personaId, slot);
+            itemId = datGetItemSlotId(personaId, slot);
             if (itemId > 4000 && itemId < 0x1080) {
                 switch (itemId) {
                 case 0xfa1:
                 case 0xfa2:
                 case 0xfa3:
-                    if (func_001706c0(personaId, slot) > 0) {
+                    if (datGetItemSlotValue(personaId, slot) > 0) {
                         candidates[count] = itemId;
                             count++;
                     }
@@ -1736,8 +1736,8 @@ s32 func_002c59d0(BtlAction* action, BtlAction* target, s16 category, s32 mode)
         break;
     case 2:
         for (slot = 0; slot < 12; slot++) {
-            itemId = func_00170670(personaId, slot);
-            if (itemId > 4000 && itemId < 0x1080 && func_001706c0(personaId, slot) > 0) {
+            itemId = datGetItemSlotId(personaId, slot);
+            if (itemId > 4000 && itemId < 0x1080 && datGetItemSlotValue(personaId, slot) > 0) {
                 switch (itemId) {
                 case 0xfa8:
                     if (datCalcChkBadStatus(target->unit->datUnit, 0x80) != 0) {
@@ -1804,7 +1804,7 @@ s32 func_002c5fc0(BtlAction* action, BtlAction* target, s32 element, s32 flag)
         count++;
     }
     skillCount = (u16)datCalc00308ba0(unit->datUnit);
-    skills = FUN_00308bb0(unit->datUnit);
+    skills = datCalcGetUnitSkills(unit->datUnit);
     index = 0;
     skillCount = (u16)skillCount;
     for (; index < skillCount; index++) {

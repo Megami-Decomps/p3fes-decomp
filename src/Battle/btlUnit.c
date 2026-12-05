@@ -3159,7 +3159,7 @@ u32 btlUnitUpdateModelPacket(void* work)
                 if (setup & 8) {
                     unit->mdl->flags |= 0x400;
                 }
-                unit->resTypeId = FUN_003b6180(unit->charId, unit->mdl);
+                unit->resTypeId = MT_Scene_CreateResModelUnk(unit->charId, unit->mdl);
                 func_00319230(unit->mdl, 8);
                 break;
             }

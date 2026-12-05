@@ -349,7 +349,7 @@ typedef struct EeThreadStatus
 #pragma push
 /* measured: h_perefect2UpdatePerEfect2DrawTask 684 -> 0 edits: opt_loop_invariants on hoists the 320/224
  * ring-vertex constants; opt_lifetimes on splits the reused i/j counters (as in same-TU sibling
- * func_001107d0) so the inner loop counter pushes before the CSE row pointer (v71 -> $s3, task -> $s4). */
+ * H_Maestro_UpdateCutInPlayerTask) so the inner loop counter pushes before the CSE row pointer (v71 -> $s3, task -> $s4). */
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 // FUN_00117540

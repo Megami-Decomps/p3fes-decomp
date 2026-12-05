@@ -49,7 +49,7 @@ void FUN_0039eef0(EvtMessageWindow* window, s32 channel, s32 value);
 void evtMessageWindowResetTyped(EvtMessageWindow* window);
 void FUN_0039f7c0(EvtMessageWindow* window, u32 hiddenMask);
 s32 FUN_0039f800(EvtMessageWindow* window);
-extern u16 FUN_003b64c0(u32 resId, const void* effectSrc, u8 mode);
+extern u16 MT_Scene_CreateResType06(u32 resId, const void* effectSrc, u8 mode);
 
 /* Region call-cast macros */
 
@@ -163,7 +163,7 @@ void FUN_0039efd0(EvtMessageWindow* window, s32 channel, s32 id)
     const char* value;
 
     index = func_0016df30(id);
-    value = FUN_0030bbb0(index);
+    value = datCalcGetArcanaName(index);
     if (evtMessageWindowOpenTest(window)) {
         FUN_003a4220(window->handle, channel, value);
     }
@@ -310,7 +310,7 @@ void FUN_0039f410(EvtMessageWindow* window)
                     FUN_003a3ce0(window->handle, (0x140 - argument) * 0x10, 0x5f0);
                     break;
                 }
-                FUN_003a30c0(window->handle, window->pendingArgs[0], 0);
+                itfMesMngRequestMessage(window->handle, window->pendingArgs[0], 0);
                 FUN_003a27c0(window->handle, -1);
                 window->resetPending = 2;
             } else {
@@ -697,7 +697,7 @@ void FUN_003a05b0(EvtMessageWork* work, s32 kind)
     if (source != NULL) {
         resourceIds = work->resIds;
         effectId = &resourceIds[kind];
-        *effectId = FUN_003b64c0((u16)(kind + 250), source, 1);
+        *effectId = MT_Scene_CreateResType06((u16)(kind + 250), source, 1);
         camera = *RwFrameGetLTM((RwFrame*)kwlnGetMainCamera()->object.object.parent);
         direction = camera.at;
         up = camera.up;
@@ -748,7 +748,7 @@ void evtMessageAttachSceneEffect(EvtMessageWork *work, s32 slot, u16 actorId)
     if (source != NULL) {
         u16 *resourceIds = work->resIds;
         effectId = &resourceIds[slot];
-        *effectId = FUN_003b64c0((u16)(slot + 250), source, 0);
+        *effectId = MT_Scene_CreateResType06((u16)(slot + 250), source, 0);
         actor = MT_Scene_GetRes(actorId);
         {
             RwV3d position = {0};

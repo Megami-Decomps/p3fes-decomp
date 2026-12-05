@@ -10,7 +10,7 @@
 static SflPersonaWork* sSflPersona; // 007ce3e8
 
 
-extern void* FUN_001749a0(u32 id);
+extern void* datPersonaGetHeroPersonaById(u32 id);
 extern void func_00176680(void* dst, u32 id);
 
 // FUN_0027BB50
@@ -41,16 +41,16 @@ void sflPersonaLoad(u32 id)
     K_ASSERT(sSflPersona != NULL, 0x29);
     work = sSflPersona;
     work->personaId = (u16)id;
-    data = FUN_001749a0((u32)id);
+    data = datPersonaGetHeroPersonaById((u32)id);
     if (data == NULL) {
         memset(fallback, 0, 0x34);
         func_00176680(fallback, (u32)id);
         data = fallback;
     }
-    work->resource = FUN_003c9850(NULL, 0, 5, 5);
+    work->resource = psStatusStart(NULL, 0, 5, 5);
     fclMisc003c9b00(work->resource, data, NULL);
     fclMesWindowSetUserData(work->resource, (u32)-1);
-    FUN_003c9d00(work->resource, 8);
+    psStatusSetStateON(work->resource, 8);
     FUN_003c9e00(work->resource, 1);
     work->flags |= 2;
     work->flags |= 1;
@@ -69,7 +69,7 @@ void sflPersonaSetPersona(u32 id)
         K_ASSERT(false, 0x6b);
     }
     work->personaId = (u16)id;
-    data = FUN_001749a0(id);
+    data = datPersonaGetHeroPersonaById(id);
     if (data == NULL) {
         memset(fallback, 0, 0x34);
         func_00176680(fallback, id);
@@ -134,7 +134,7 @@ void sflPersonaStartExitTransition(void)
 
     K_ASSERT(sSflPersona != NULL, 0x29);
     work = sSflPersona;
-    FUN_003c9d00(work->resource, 0x10);
+    psStatusSetStateON(work->resource, 0x10);
     work->timer = 0;
     work->flags |= 8;
 }

@@ -277,7 +277,7 @@ extern void* func_0034fd70(void* data, u16 value);
 extern u32 FUN_0017e480(u32 a, u32 b, u32 c, u32 d);
 extern void func_001a7910(void* object, f32* scale);
 extern void* K_FldFrame_UpdateEplTask(KwlnTask* task);
-extern s32 func_001a91b0(KwlnTask* task, void* data);
+extern s32 K_FldFrame_StartEplSlot(KwlnTask* task, void* data);
 // FUN_001a8920
 void K_Clump_AddMaterialNode(KClumpNodeList* entries, const KClumpMaterialNode* source)
 {
@@ -535,7 +535,7 @@ u32 func_001a9180(const KwlnTask* task)
 }
 
 // FUN_001a91b0
-s32 func_001a91b0(KwlnTask* task, void* data)
+s32 K_FldFrame_StartEplSlot(KwlnTask* task, void* data)
 {
     KClumpStreamWork* work;
     s32 index;
@@ -708,7 +708,7 @@ void* K_FldFrame_UpdateEplDelayTask(KwlnTask* task)
     case 1:
         if (work->count > 0)
         {
-            func_001a91b0(K_Field_Get()->battleEffectTasks[work->values[0]], &work->positions[0]);
+            K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[work->values[0]], &work->positions[0]);
             if ((s32)work->sounds[0] > -1)
             {
                 sdkSndStartStream(1, 8, (s16)work->sounds[0], (s16)work->flags[0]);
@@ -1538,7 +1538,7 @@ RpCollisionTriangle* FldFrame_SectorSphereHit(RpIntersection* intersection, RpWo
 }
 #pragma pop
 
-// Same inlining pattern as func_001afa20 above (fldFrameMoveWork,
+// Same inlining pattern as K_FldFrame_AddMovePoint above (fldFrameMoveWork,
 // fldFrameMoveResolvePosition, fldFrameMoveAppend/CreateDebugPoint all
 // inlined; retail does not jal any of them) - simpler single-path variant
 // with a fixed kind=3, no pathMode dispatch.
@@ -3456,7 +3456,7 @@ KwlnTask* K_FldFrame_CreateCollisMoverTask(KwlnTask* parent, ResrcModelChar* res
 
 // Replacing both 12-byte typed memcpy calls with direct RwV3d stores removes the retail-extra calls but worsens normalized_diff 363 -> 379 (object 784 -> 792, window 800); retain typed helpers (measured W414).
 // FUN_001AFA20
-u32 func_001afa20(KwlnTask* task, const RwV3d* position, f32 duration)
+u32 K_FldFrame_AddMovePoint(KwlnTask* task, const RwV3d* position, f32 duration)
 {
     FldFrameMoveWork* work;
     RwLine line;
@@ -3610,7 +3610,7 @@ u32 func_001b0020(KwlnTask* task, const RwV3d* position, s32 duration)
 }
 
 // FUN_001b00c0
-void func_001b00c0(KwlnTask* task)
+void K_FldFrame_ClearMovePoints(KwlnTask* task)
 {
     FldFrameMoveWork* work;
     KwlnTask** drawTask;

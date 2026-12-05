@@ -244,7 +244,7 @@ void func_001fa0d0(void)
 
 
 // FUN_001fa450
-void func_001fa450(void)
+void brfUpdateFriendEquip(void)
 {
     s32 busy;
 

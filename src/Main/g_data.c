@@ -716,7 +716,7 @@ void FUN_0016c010(void)
 }
 
 // FUN_0016C1D0
-void FUN_0016c1d0(void)
+void datLoadHelpAndItemTables(void)
 {
     const char* helpPaths[] = {
         "help/datWeaponHelp.bmd", "help/datArmorHelp.bmd",
@@ -1264,10 +1264,10 @@ void datSetNextExp(s16 pcId, u32 nextExp)
     }
 }
 
-/* measured: func_0016d280 MATCH only with opt_loop_invariants on (MISMATCH nd 19 without). */
+/* measured: datLevelFromExp MATCH only with opt_loop_invariants on (MISMATCH nd 19 without). */
 #pragma opt_loop_invariants on
 // FUN_0016d280
-u8 func_0016d280(s32 exp)
+u8 datLevelFromExp(s32 exp)
 {
     u8 level = 0;
     u8 index = 0;
@@ -1506,7 +1506,7 @@ s32 func_0016dbc0(s16 socialLink, u32* personaId)
         }
 
         persona = datPersonaGetHeroPersona(i);
-        personaArcana = (u8)FUN_00173280(persona->id);
+        personaArcana = (u8)datPersonaGetArcana(persona->id);
         if (personaArcana != arcana ||
             bestLevel >= persona->level)
         {
@@ -1530,7 +1530,7 @@ s32 func_0016dbc0(s16 socialLink, u32* personaId)
 #pragma opt_loop_invariants off
 
 // FUN_0016dce0
-u32 func_0016dce0(s16 socialLink)
+u32 datIsSocialLinkIdValid(s16 socialLink)
 {
     if (socialLink < 0 || socialLink >= 30)
     {
@@ -2276,7 +2276,7 @@ u32 datGetSkipToTarget()
 }
 
 
-/* Removing this loses func_0016d280 (MATCH nd0 -> MISMATCH nd19) - measured W161. */
+/* Removing this loses datLevelFromExp (MATCH nd0 -> MISMATCH nd19) - measured W161. */
 // FUN_0016ef70. Updates 'daysSinceApr5' and sets the correct 'FLG_DAY_*' flags
 void datSetDaysSinceApr5(s16 daysSinceApr5)
 {
@@ -2926,19 +2926,19 @@ DatPcEquipPair* func_00170620(s16 pcId, s16 index)
 }
 
 // FUN_00170670
-u16 func_00170670(s16 pcId, s16 index)
+u16 datGetItemSlotId(s16 pcId, s16 index)
 {
     return gPcs[pcId].itemSlots[index].id;
 }
 
 // FUN_001706c0
-s16 func_001706c0(s16 pcId, s16 index)
+s16 datGetItemSlotValue(s16 pcId, s16 index)
 {
     return gPcs[pcId].itemSlots[index].value;
 }
 
 // FUN_00170710
-void func_00170710(s16 pcId, s16 index, s16 value)
+void datSetItemSlotValue(s16 pcId, s16 index, s16 value)
 {
     gPcs[pcId].itemSlots[index].value = value;
 }
@@ -3014,7 +3014,7 @@ u16 func_00170a40(s16 pcId, s16 index)
 }
 
 // FUN_00170ab0
-s16 func_00170ab0(s16 pcId, s16 index)
+s16 datGetEquipPairValue(s16 pcId, s16 index)
 {
     if (pcId >= 0x100)
     {
@@ -3024,7 +3024,7 @@ s16 func_00170ab0(s16 pcId, s16 index)
 }
 
 // FUN_00170b20
-void func_00170b20(s16 pcId, s16 index, u16 value)
+void datSetEquipPairId(s16 pcId, s16 index, u16 value)
 {
     if (pcId >= 0x100)
     {
@@ -3034,7 +3034,7 @@ void func_00170b20(s16 pcId, s16 index, u16 value)
 }
 
 // FUN_00170b90
-void func_00170b90(s16 pcId, s16 index, s16 value)
+void datSetEquipPairValue(s16 pcId, s16 index, s16 value)
 {
     if (pcId >= 0x100)
     {
@@ -4020,13 +4020,13 @@ void func_00171390(u32 flag)
 }
 
 // FUN_001714b0
-u8* func_001714b0(s32 index)
+u8* datGetRankWeightRow(s32 index)
 {
     return gDatRankWeightRows[index].weights;
 }
 
 // FUN_001714d0
-DatStatRangeRow* func_001714d0(s32 index)
+DatStatRangeRow* datGetStatRangeRow(s32 index)
 {
     return &gDatStatRangeRows[index];
 }
@@ -4549,7 +4549,7 @@ void FUN_00172200(s32 socialLink, s32 enabled)
     defaults = func_003bddd0();
     defaultPoints = defaults[socialLink];
     block = SOCIAL_LINK_BLOCK;
-    K_ASSERT(func_0016dce0((s16)socialLink) != 0, 0xAF0);
+    K_ASSERT(datIsSocialLinkIdValid((s16)socialLink) != 0, 0xAF0);
     block->points[socialLink] = defaultPoints;
 }
 
@@ -4877,7 +4877,7 @@ s32 FUN_00172a50(s16 value)
 /* Removing this loses func_00177410 (MATCH nd0 -> MISMATCH nd89) - measured W161. */
 
 
-/* Removing this worsens FUN_001779a0 (nd14 -> nd121) - measured W161. */
+/* Removing this worsens datClearPartySavedEquipments (nd14 -> nd121) - measured W161. */
 /* W389 classification: register-colouring/loop-index allocation floor; six singles and all 15 knob pairs were neutral, declaration-order trial nd19 vs baseline nd14. */
 
 

@@ -633,7 +633,7 @@ u32 FUN_002d8110(void* workData)
     case 2:
     {
         u16 personaId = action->target.specificId;
-        u32 amount = FUN_003083f0(unit->datUnit, personaId);
+        u32 amount = datCalcGetSkillCost(unit->datUnit, personaId);
         if (amount != 0)
         {
             u8 effect = gBtlSkillTable[personaId].costType;
@@ -671,13 +671,13 @@ u32 FUN_002d8110(void* workData)
                 stateMasked = (u32)state & 0xffff;
                 for (; i < 0xc; i++)
                 {
-                    value = func_00170670((s16)unit->datUnit->id,
+                    value = datGetItemSlotId((s16)unit->datUnit->id,
                                              (s16)i);
                     if (stateMasked == value)
                         break;
                 }
-                value = func_001706c0((s16)unit->datUnit->id, (s16)i);
-                func_00170710((s16)unit->datUnit->id, (s16)i,
+                value = datGetItemSlotValue((s16)unit->datUnit->id, (s16)i);
+                datSetItemSlotValue((s16)unit->datUnit->id, (s16)i,
                                   (s32)value - 1);
         }
         }

@@ -32,7 +32,7 @@ void FUN_0039f120(EvtMessageWindow* window, s32 channel, s32 eventNo, s32 arcana
 void FUN_0039f190(EvtMessageWindow* window, s32 channel, s32 id);
 s32 FUN_0039f800(EvtMessageWindow* window);
 void* evtCardEffectCreateEffTask(KwlnTask* task);
-void* FUN_003a0e90(KwlnTask* task);
+void* evtCardEffectUpdateEffTask(KwlnTask* task);
 void* evtMessageUpdateCardEffDrawProcTask(KwlnTask* task);
 void FUN_003a05b0(EvtMessageWork* work, s32 kind);
 u32 FUN_003a0b50(EvtMessageWork* work);
@@ -45,7 +45,7 @@ void FUN_003a1f30(KwlnTask* task);
 
 /* Card effect task: steps the card through its phases (fade in, flip, split, fade out) and mirrors the card alpha on the scene effect. */
 // FUN_003A0E90
-void* FUN_003a0e90(KwlnTask* task)
+void* evtCardEffectUpdateEffTask(KwlnTask* task)
 {
   EvtMessageWork* work;
   EvtMessageCard* card;
@@ -173,7 +173,7 @@ void* FUN_003a0e90(KwlnTask* task)
     break;
   case 12:
     if (FUN_003983a0(&card->timer) != 0) {
-      FUN_003952d0(0, 0x1f5, 4);
+      mtMiscPlayEventAdx(0, 0x1f5, 4);
       FUN_003a05b0(work, 0);
       FUN_003a05b0(work, 6);
       FUN_00398390(&card->timer, 0x1e);
@@ -187,7 +187,7 @@ void* FUN_003a0e90(KwlnTask* task)
         card->alpha = 0xff;
         switch (work->kind) {
         case 0:
-          FUN_003952d0(0, 0xb0, 3);
+          mtMiscPlayEventAdx(0, 0xb0, 3);
           card->phase = 15;
           break;
         case 1:
@@ -239,7 +239,7 @@ void* FUN_003a0e90(KwlnTask* task)
       break;
     case 2:
       card->phase = 21;
-      FUN_003952d0(0, 0x1f6, 3);
+      mtMiscPlayEventAdx(0, 0x1f6, 3);
       break;
     case 3:
       card->phase = 23;
@@ -277,7 +277,7 @@ void* FUN_003a0e90(KwlnTask* task)
     break;
   case 23:
     if (FUN_003983a0(&card->timer) != 0) {
-      FUN_003952d0(0, 0x1f8, 3);
+      mtMiscPlayEventAdx(0, 0x1f8, 3);
       FUN_003a05b0(work, 3);
       card->phase = 24;
     }
@@ -302,7 +302,7 @@ void* FUN_003a0e90(KwlnTask* task)
       switch (work->kind) {
       case 0:
       case 1:
-        FUN_003952d0(0, 0x1f5, 4);
+        mtMiscPlayEventAdx(0, 0x1f5, 4);
         FUN_003a05b0(work, 2);
         break;
       case 2:
@@ -331,7 +331,7 @@ void* FUN_003a0e90(KwlnTask* task)
     break;
   case 28:
     evtMessageAttachSceneEffect(work, 4, work->actorId);
-    FUN_003952d0(0, 3, 3);
+    mtMiscPlayEventAdx(0, 3, 3);
     FUN_00398390(&card->timer, 60);
     card->phase = 29;
     break;
@@ -476,7 +476,7 @@ void* evtCardEffectCreateEffTask(KwlnTask* task)
     }
     break;
   case 2:
-    task90 = kwlnTaskCreate(task, "CardEff", 0x10, FUN_003a0e90, NULL, work);
+    task90 = kwlnTaskCreate(task, "CardEff", 0x10, evtCardEffectUpdateEffTask, NULL, work);
     FUN_0039f950(work);
     work->task90 = task90;
     work->phase = 3;

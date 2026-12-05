@@ -26,7 +26,7 @@
 
 /* Retail helpers used by the opening/ending result state. */
 
-extern void *FUN_001749a0(u16 id);
+extern void *datPersonaGetHeroPersonaById(u16 id);
 extern void func_00272380(void);
 extern void brLvpnlDisableDrawing(void);
 extern void brLvpnlEnableDrawing(void);
@@ -177,7 +177,7 @@ void func_002758e0(struct KwlnTask *arg0, u16 arg1)
     u16 *personaSkills;
     func_002769c0(arg0, arg1);
     func_00276ba0();
-    persona = FUN_001749a0(arg1);
+    persona = datPersonaGetHeroPersonaById(arg1);
     count = (s32)datPersonaCountValidSkills(persona);
     personaSkills = datPersonaGetSkills(persona);
     for (i = 0; i < count; i++)

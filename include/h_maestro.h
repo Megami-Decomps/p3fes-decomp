@@ -150,7 +150,7 @@ u32 func_00110510(KwlnTask* task);
 void func_001105d0(KwlnTask* task, s32 index, void* resource);
 void func_00110620(KwlnTask* task, s16 index, s16 param_3, s16 param_4, s16 param_5);
 void func_00110650(void* work, s32 sourceIndex, s32 destinationIndex);
-void* func_001107d0(KwlnTask* task);
+void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task);
 void func_00110e70(KwlnTask* task);
 KwlnTask* func_00110f80(KwlnTask* parent, MaestroStreamDimensions dimensions);
 KwlnTask* func_00111150(KwlnTask* parent, MaestroStreamDimensions dimensions);
@@ -167,7 +167,7 @@ void func_001115e0(KwlnTask* task);
 void H_Maestro_00111c50(KwlnTask* task);
 void func_00111ca0(KwlnTask* task, u32 value);
 void func_00111f10(KwlnTask* task, u32 noDeltaTime);
-void func_00111f50(void);
+void H_Maestro_LoadCampFontSprites(void);
 void* H_Maestro_001120a0(s32 font);
 struct RwTexture;
 void func_001140d0(f32 depth, u32 color, f32 x, f32 y, s32 width, s32 height,

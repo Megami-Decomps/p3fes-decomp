@@ -246,7 +246,7 @@ void func_002771f0(void)
         item = &work->list12[i];
         x = 34.0f + 190.0f * (f32)(i / 4);
         y = (f32)315 + 24.0f * (f32)(i % 4);
-        FUN_003b0d70(item->fontHandle, (s32)(16.0f * (10.0f + x)), (s32)(8.0f * (y - 0.8f)));
+        frFontSetLinePosition(item->fontHandle, (s32)(16.0f * (10.0f + x)), (s32)(8.0f * (y - 0.8f)));
         thunk_FUN_003b0e54(item->fontHandle, (color[0] << 24) | (color[1] << 16) | (color[2] << 8) | color[3]);
     }
     if ((work->flags & 2) != 0) {
@@ -267,7 +267,7 @@ void func_002771f0(void)
         }
         x = 16.0f * 424.0f;
         y = 8.0f * 338.0f;
-        FUN_003b0d70(work->labelFontHandle, (s32)x, (s32)y);
+        frFontSetLinePosition(work->labelFontHandle, (s32)x, (s32)y);
         color[0] = brpParamLerpByte(199.0f, 254.0f, blend);
         color[1] = brpParamLerpByte(185.0f, 255.0f, blend);
         color[2] = brpParamLerpByte(255.0f, 160.0f, blend);
@@ -633,7 +633,7 @@ void func_00279120(void)
     work = (BrpParamWork*)gBrpParamWork;
     for (i = 0; i < work->fontCount; i++) {
         BrpParamListItem* item = &work->list12[i];
-        FUN_003b0170(item->fontHandle);
+        frFontListReleaseWhenFaded(item->fontHandle);
     }
     work->fontCount = 0;
 }
@@ -652,7 +652,7 @@ void func_002791b0(u32 id)
     frFontClearFlagBits(2);
     handle = FUN_003b0970(
         gSkillNameTable[id & 0xffff], 1, 6, 0, NULL);
-    FUN_003b0d70(handle, 0x640, 0x320);
+    frFontSetLinePosition(handle, 0x640, 0x320);
     frFontSetTextScale(handle, 0.0f);
     item->fontHandle = handle;
     frFontClearFlagBits(1);
@@ -668,7 +668,7 @@ void func_002792c0(void)
     K_ASSERT(gBrpParamWork != NULL, 0x61);
     work = (BrpParamWork*)gBrpParamWork;
     if ((work->flags & 2) != 0) {
-        FUN_003b0170(work->labelFontHandle);
+        frFontListReleaseWhenFaded(work->labelFontHandle);
     }
     work->flags &= ~2u;
 }
@@ -688,7 +688,7 @@ void func_00279330(u32 id)
     frFontClearFlagBits(2);
     handle = FUN_003b0970(
         gSkillNameTable[id & 0xffff], 1, 6, 0, NULL);
-    FUN_003b0d70(handle, 0x640, 0x320);
+    frFontSetLinePosition(handle, 0x640, 0x320);
     frFontSetTextScale(handle, 0.0f);
     work->labelFontHandle = handle;
     frFontClearFlagBits(1);

@@ -225,7 +225,7 @@ static FldUnit* func_001d7c60(KwlnTask* task, s32 flatIndex)
 extern void sdkSndStartStream(s32 bank, s32 stream, s32 variant, s32 pan);
 extern u32 func_001fc720(DatUnit* unit);
 extern u32 func_001fc590(DatUnit* unit, DatUnit* target);
-extern void* func_001a91b0(KwlnTask* task, const RwV3d* position);
+extern void* K_FldFrame_StartEplSlot(KwlnTask* task, const RwV3d* position);
 extern void K_FldFrame_SetEplSlotStatus(KwlnTask* task, void* handle, u32 value);
 extern void K_FldFrame_StopEplSlot(KwlnTask* task, void* handle);
 
@@ -282,7 +282,7 @@ void* func_001d7d40(KwlnTask* task)
             center.y = center.y / 2.0f;
             center.y = center.y + 3.0f;
             center.z = center.z / 2.0f;
-            work->effectHandle = func_001a91b0(K_Field_Get()->battleEffectTasks[3], &center);
+            work->effectHandle = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[3], &center);
             K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[3], work->effectHandle, 3);
             matrix = RwMatrixCreate();
             direction.x = mdlGetMatrix(work->ec[0]->mdl)->pos.x - mdlGetMatrix(work->pc[0]->mdl)->pos.x;
@@ -339,8 +339,8 @@ void* func_001d7d40(KwlnTask* task)
             mdlAnimSetSpeed(work->pc[0]->mdl, 0, 1.0f);
             mdlAnimSet(work->ec[0]->mdl, 0, 3, 0, 1);
             mdlAnimSetSpeed(work->ec[0]->mdl, 0, 1.0f);
-            func_001b00c0(work->pc[0]->unk_170);
-            func_001b00c0(work->ec[0]->unk_170);
+            K_FldFrame_ClearMovePoints(work->pc[0]->unk_170);
+            K_FldFrame_ClearMovePoints(work->ec[0]->unk_170);
             encounter = (EncounterWork*)task->workData;
             encounter->pcTotal = encounter->pcCount;
             encounter->ecTotal = 0;
@@ -380,7 +380,7 @@ void* func_001d7d40(KwlnTask* task)
                         if (func_001fc720(func_001d7b70(task, work->selectedFlatIndex)) != 0)
                         {
                             position = mdlGetMatrix(work->pc[work->selectedFlatIndex]->mdl)->pos;
-                            func_001a91b0(K_Field_Get()->battleEffectTasks[6], &position);
+                            K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[6], &position);
                             if (K_FldEvent_IsUnitWithinDistOfHero(work->pc[work->selectedFlatIndex], 2400.0f) == 1)
                             {
                                 sdkSndStartStream(1, 8, 3, 1);
@@ -479,7 +479,7 @@ void* func_001d7d40(KwlnTask* task)
                                 {
                                     sdkSndStartStream(1, 8, 2, 8);
                                 }
-                                func_001a91b0(K_Field_Get()->battleEffectTasks[4], &ecPosition);
+                                K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[4], &ecPosition);
                                 K_FldUnit_Destroy(*encounterEnemySlot(work, ecIndex));
                                 func_001d2a10();
                                 *encounterEnemySlot(work, ecIndex) = NULL;

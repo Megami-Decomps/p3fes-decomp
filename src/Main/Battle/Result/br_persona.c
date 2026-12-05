@@ -7,7 +7,7 @@
 
 static BrPersonaWork* sBrPersona; // 007ce380
 
-DatPersonaWork* FUN_001749a0(u32 personaId);
+DatPersonaWork* datPersonaGetHeroPersonaById(u32 personaId);
 
 // FUN_00264d80
 void brPersonaInit(BrPersonaWork* work)
@@ -37,12 +37,12 @@ void brPersonaLoad(u32 personaId)
     K_ASSERT(sBrPersona != NULL, 0x27);
     work = sBrPersona;
     work->personaId = (u16)personaId;
-    resource = FUN_001749a0(personaId);
-    task = FUN_003c9850(0, 0, 0, 0);
+    resource = datPersonaGetHeroPersonaById(personaId);
+    task = psStatusStart(0, 0, 0, 0);
     work->task = task;
     fclMisc003c9b00(task, resource, NULL);
     fclMesWindowSetUserData(work->task, -1);
-    FUN_003c9d00(work->task, 8);
+    psStatusSetStateON(work->task, 8);
     work->flags |= 1;
 }
 
@@ -55,7 +55,7 @@ void brPersonaSetPersona(u32 personaId)
     K_ASSERT(sBrPersona != NULL, 0x27);
     work = sBrPersona;
     K_ASSERT(work->personaId != (u16)personaId, 0x59);
-    resource = FUN_001749a0(personaId);
+    resource = datPersonaGetHeroPersonaById(personaId);
     fclMisc003c9b00(work->task, resource, NULL);
 }
 

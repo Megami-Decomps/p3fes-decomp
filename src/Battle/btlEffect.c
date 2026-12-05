@@ -1538,7 +1538,7 @@ u16 func_002bde10(BtlAction* actor, u16* output)
     u32 swapped;
 
     count = 0;
-    unitSkills = FUN_00308bb0(actor->unit->datUnit);
+    unitSkills = datCalcGetUnitSkills(actor->unit->datUnit);
     for (index = 0; index < 8; index++) {
         skill = unitSkills[index];
         if (skill != 0 && skill < 0x1d0 && (gBtlSkillTable[skill].flags2 & 2) != 0) {
@@ -1861,7 +1861,7 @@ u32 func_002be9e0(FormationMenuState* menu, BtlAction* action)
     case 2:
         action->target.commandId = 3;
         action->target.unk_38 = menu->selectedEntry + 0xfa1;
-        skill = FUN_0030bc20(action->target.unk_38);
+        skill = datCalcGetSkillCardSkillId(action->target.unk_38);
         action->target.specificId = skill;
         result = 3;
         break;
@@ -2073,7 +2073,7 @@ void* btlEffectUpdateBattleCommandCalcTask(KwlnTask* task)
                 break;
             case 3:
                 action->target.unk_38 = result.value0;
-                action->target.specificId = FUN_0030bc20(result.value0);
+                action->target.specificId = datCalcGetSkillCardSkillId(result.value0);
                 work->state = 3;
                 break;
             case 4:
@@ -2450,7 +2450,7 @@ u32 func_002bfb90(void* workData)
 }
 
 // FUN_002BFC00
-BtlPacket* func_002bfc00(void)
+BtlPacket* btlEffectCreateBattlePanelLoadPacket(void)
 {
     BtlPacket* packet;
 
@@ -3146,7 +3146,7 @@ u32 func_002c1080(BtlAction* action, u32 selector, u32 sideMaskArg, u32 excluded
                 }
             }
             if (checkKnowledge != 0 && unit->genus == 1 && func_002e3350(entry, (s16)selector) == 0 &&
-                func_0017b260(unit->charId) == 0) {
+                datIsCharIdBitSet(unit->charId) == 0) {
                 if (knowledgeKeep != 0) {
                     continue;
                 }
@@ -3806,7 +3806,7 @@ u32 btlCond_MYHREC(BtlAction* action, u32 unused)
 
     unit = action->unit;
     count = (u16)datCalc00308ba0(unit->datUnit);
-    skills = FUN_00308bb0(unit->datUnit);
+    skills = datCalcGetUnitSkills(unit->datUnit);
     index = 0;
     count = (u16)count;
     while (index < count) {

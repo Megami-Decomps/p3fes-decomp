@@ -1131,11 +1131,11 @@ u32 datAddBattleCount(s32 amount)
     return totalBtl;
 }
 
-/* measured: func_0017b1a0 nd 1 -> 0 (retail adds the base first). */
+/* measured: datClearCharIdBits nd 1 -> 0 (retail adds the base first). */
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_0017b1a0
-void func_0017b1a0(void)
+void datClearCharIdBits(void)
 {
     s32 i = 0;
     DatGlobal* data = &gGlobalWork;
@@ -1164,7 +1164,7 @@ void FUN_0017b220(u32 id)
 }
 
 // FUN_0017b260
-u32 func_0017b260(u16 charId)
+u32 datIsCharIdBitSet(u16 charId)
 {
     s32 key = charId;
     s32 index = key >> 5;
@@ -1174,11 +1174,11 @@ u32 func_0017b260(u16 charId)
     return result & mask;
 }
 
-/* measured: func_0017b2a0 nd 1 -> 0 (retail adds the base first). */
+/* measured: datClearPersonaSlotBits nd 1 -> 0 (retail adds the base first). */
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_0017b2a0
-void func_0017b2a0(void)
+void datClearPersonaSlotBits(void)
 {
     s32 i = 0;
     DatGlobal* data = &gGlobalWork;
@@ -1247,7 +1247,7 @@ u16 FUN_0017b500(s16 player, u16 skillId)
         if ((s32)player >= 0xb) K_Assert("g_data.c", 0x2e1);
         record = &gPartyPcs[player - 2].unit;
     }
-    return FUN_003086c0(record, skillId);
+    return datCalcGetSkillCostType(record, skillId);
 }
 // FUN_0017b5b0
 u32 FUN_0017b5b0(s16 player, u16 skillId)
@@ -1259,7 +1259,7 @@ u32 FUN_0017b5b0(s16 player, u16 skillId)
         if ((s32)player >= 0xb) K_Assert("g_data.c", 0x2e1);
         record = &gPartyPcs[player - 2].unit;
     }
-    return FUN_003083f0(record, skillId);
+    return datCalcGetSkillCost(record, skillId);
 }
 
 // FUN_0017b660

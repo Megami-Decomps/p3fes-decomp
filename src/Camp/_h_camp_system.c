@@ -3410,7 +3410,7 @@ void FUN_0015CE50(CampSystemPosition position, f32 depth, CampSkillEntryPool* po
             rowY = row * 26;
             func_001159f0(inheritedParent, atlas, FUN_0017d2e0((u16)pool->items[item].skillId) + 0x20,
                           15.0f + position.x, 2.0f + position.y + (f32)rowY, alpha, depth);
-            sprintf(text, sCampHpNameFormat, FUN_0030bb40(pool->items[pool->firstVisibleItem + row].skillId));
+            sprintf(text, sCampHpNameFormat, datCalcGetSkillName(pool->items[pool->firstVisibleItem + row].skillId));
             frFontDrawTextEffect((s32)(55.0f + (s32)position.x), (s32)(14.0f + (1.0f + (s32)position.y + rowY)), depth,
                                  shade | 0xffffff00u, 6, 1, text, 0x10, 0x78);
             cost = pool->items[pool->firstVisibleItem + row].spCost;
@@ -3448,7 +3448,7 @@ void FUN_0015CE50(CampSystemPosition position, f32 depth, CampSkillEntryPool* po
             rowY = row * 26;
             func_00115bc0(inheritedParent, atlas, FUN_0017d2e0((u16)pool->items[item].skillId) + 0x2f,
                           15.0f + position.x, 2.0f + position.y + (f32)rowY, alpha, 0x20, 0x43, 0x78, depth);
-            sprintf(text, sCampHpNameFormat, FUN_0030bb40(pool->items[pool->firstVisibleItem + row].skillId));
+            sprintf(text, sCampHpNameFormat, datCalcGetSkillName(pool->items[pool->firstVisibleItem + row].skillId));
             frFontDrawTextEffect((s32)(55.0f + (s32)position.x), (s32)(14.0f + (1.0f + (s32)position.y + rowY)), depth,
                                  shade | 0xffffff00u, 10, 1, text, 0x10, 0x78);
             cost = pool->items[pool->firstVisibleItem + row].spCost;

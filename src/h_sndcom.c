@@ -1054,8 +1054,8 @@ void func_0010e630(void* destination, const void* source, u32 size)
 #pragma opt_loop_invariants on
 #pragma opt_loop_invariants off
 
-/* Scope spans FUN_001105D0..FUN_001107D0. Closing it any earlier costs
- * func_001107D0 nd1162 -> 1171, object 1548 -> 1560 (measured W404), so the
+/* Scope spans FUN_001105D0..H_Maestro_UpdateCutInPlayerTask. Closing it any earlier costs
+ * H_Maestro_UpdateCutInPlayerTask nd1162 -> 1171, object 1548 -> 1560 (measured W404), so the
  * knob is live across all four functions, not just the one it precedes. */
 #pragma opt_loop_invariants reset
 

@@ -222,9 +222,9 @@ void FUN_003aff50(void)
   return;
 }
 
-#undef FUN_003affd0
+#undef frFontListReleaseWhenFadedAlt
 // FUN_003AFFD0
-FrFontLineLayout* FUN_003affd0(FrFontLineLayout* list)
+FrFontLineLayout* frFontListReleaseWhenFadedAlt(FrFontLineLayout* list)
 {
     s8 fading = frFontFadeNodes(list);
     if (fading != 0)
@@ -273,9 +273,9 @@ FrFontLineLayout* frFontListRelease(FrFontLineLayout* line)
   }
   return NULL;
 }
-#undef FUN_003b0170
+#undef frFontListReleaseWhenFaded
 // FUN_003B0170
-FrFontLineLayout* FUN_003b0170(FrFontLineLayout* list)
+FrFontLineLayout* frFontListReleaseWhenFaded(FrFontLineLayout* list)
 {
     s8 fading = frFontFadeNodes(list);
     if (fading != 0)
@@ -630,9 +630,9 @@ FrFontLineLayout* FUN_003b0970(const char* text, int slot, int palette, int styl
     return line;
 }
 #pragma pop
-#undef FUN_003b0bb0
+#undef frFontSetListMode
 // FUN_003B0BB0
-void FUN_003b0bb0(FrFontLineLayout* line, u8 mode)
+void frFontSetListMode(FrFontLineLayout* line, u8 mode)
 {
     if (line == NULL) {
         K_Assert("frFont.c", 0x818);
@@ -650,10 +650,10 @@ void FUN_003b0c20(FrFontLineLayout* line, u16 nodeId)
     }
     line->unk00 = nodeId;
 }
-#undef FUN_003b0c70
+#undef frFontEnableList
 // FUN_003B0C70
 
-void FUN_003b0c70(FrFontLineLayout *node)
+void frFontEnableList(FrFontLineLayout *node)
 {
   FrFontLineLayout *iter;
 
@@ -666,9 +666,9 @@ void FUN_003b0c70(FrFontLineLayout *node)
     iter->mode = 0xff;
   }
 }
-#undef FUN_003b0ce0
+#undef frFontSetListSlot
 // FUN_003B0CE0
-void FUN_003b0ce0(FrFontLineLayout* line, u8 slot)
+void frFontSetListSlot(FrFontLineLayout* line, u8 slot)
 {
     FrFontGlyphData* glyph;
 
@@ -681,9 +681,9 @@ void FUN_003b0ce0(FrFontLineLayout* line, u8 slot)
         }
     }
 }
-#undef FUN_003b0d70
+#undef frFontSetLinePosition
 // FUN_003B0D70
-void FUN_003b0d70(FrFontLineLayout* line, s32 x, s32 y)
+void frFontSetLinePosition(FrFontLineLayout* line, s32 x, s32 y)
 {
     if (line == NULL) {
         K_Assert("frFont.c", 0x88c);
@@ -914,11 +914,11 @@ int FUN_003b0f50(FrFontLineLayout* line, FrFontGlyphData* glyph, u8 step, u8 spe
     return offset;
 }
 
-#undef FUN_003b1300
+#undef frFontDrawList
 #undef frFontDrawListMode
 #undef FUN_003b1360
 // FUN_003B1300
-s32 FUN_003b1300(FrFontLineLayout* list)
+s32 frFontDrawList(FrFontLineLayout* list)
 {
     return frFontDrawListMode(list, 0);
 }
@@ -1107,9 +1107,9 @@ s32 FUN_003b1710(FrFontLineLayout* line)
     return count;
 }
 
-#undef FUN_003b18c0
+#undef frFontUpdateFontManTask
 // FUN_003B18C0
-void* FUN_003b18c0(KwlnTask* task)
+void* frFontUpdateFontManTask(KwlnTask* task)
 {
     u32 index;
     FrFontLineLayout **heads;
@@ -1193,11 +1193,11 @@ u32 FUN_003b1a40(u32 glyphIndex)
 
     return metrics->height;
 }
-#undef FUN_003b1a70
+#undef frFontResetLineSpacing
 // FUN_003B1A70
 
 
-void FUN_003b1a70(void)
+void frFontResetLineSpacing(void)
 
 
 
@@ -1208,9 +1208,9 @@ void FUN_003b1a70(void)
   return;
 
 }
-#undef FUN_003b1a80
+#undef frFontSetLineSpacing
 // FUN_003B1A80
-void FUN_003b1a80(s32 pending)
+void frFontSetLineSpacing(s32 pending)
 {
     gFrFontLineSpacing = pending;
 }
@@ -1730,7 +1730,7 @@ FrFontLineLayout* FUN_003b2430(FrFontDrawParams* params)
                     line = updated;
                     params->layout = line;
                 }
-                FUN_003b0bb0(line, params->alpha);
+                frFontSetListMode(line, params->alpha);
                 flags = params->flags;
                 line = params->layout;
                 if (line == NULL) {
@@ -1845,9 +1845,9 @@ u32 frFontMaskFlags(u32 value)
 {
     return (u32)gFrFontStateFlags & value;
 }
-#undef FUN_003b2a10
+#undef frFontSetTextSlot
 // FUN_003B2A10
-void FUN_003b2a10(s32 index, const void* entry)
+void frFontSetTextSlot(s32 index, const void* entry)
 {
     gFrFontTextSlots[index] = entry;
 }

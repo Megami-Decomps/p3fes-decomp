@@ -520,7 +520,7 @@ typedef struct YSmapDrawWork {
     u8 pad_b0d[3];
     RwV3d startPos;             /* 0xb10 only x and y are ever written (retail never stores z); readers pass it as RwV3d and use x and z */
     KwlnTask *markTask;         /* 0xb1c */
-    KwlnTask* fillTask;         /* 0xb20. Box-fill task (FUN_004229d0, type 2) */
+    KwlnTask* fillTask;         /* 0xb20. Box-fill task (Y_Misc_CreateBoxfillProcTask, type 2) */
     KwlnTask *markerTask;       /* 0xb24 */
     s8 unk_b28;                 /* 0xb28 */
     s8 scale;                   /* 0xb29 */

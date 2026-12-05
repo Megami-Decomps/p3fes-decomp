@@ -613,9 +613,9 @@ void func_003b4ee0(void)
   FclBankTable* bankTable;
   FUN_003c7270();
   bankTable = fclCombine003cf120();
-  bankTable->task = kwlnTaskInitEx("fclBank", 0x18b0, 0, 0, FUN_003cfe50, NULL, NULL);
+  bankTable->task = kwlnTaskInitEx("fclBank", 0x18b0, 0, 0, fclBankManagerUpdateTask, NULL, NULL);
   FUN_003af7a0(0x100,0x100);
-  kwlnTaskInitEx("fontMan", 0x1064, 0, 0, FUN_003b18c0, FUN_003afa40, NULL);
+  kwlnTaskInitEx("fontMan", 0x1064, 0, 0, frFontUpdateFontManTask, FUN_003afa40, NULL);
   FUN_003a4ce0();
   FUN_003c88d0();
   fontHandle = H_Cdvd_Request("facility/i_mes_win01.spr",0);

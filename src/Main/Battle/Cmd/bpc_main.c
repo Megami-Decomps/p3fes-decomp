@@ -33,7 +33,7 @@ extern const char* func_001775a0(s16 id);
 
 // Typed aliases preserve the established ABI of unrelated callers.
 extern int func_0029a1d0(int unit);
-extern u32 func_0017b260(u16 id);
+extern u32 datIsCharIdBitSet(u16 id);
 extern int printf(const char* format, ...);
 
 
@@ -67,7 +67,7 @@ void FUN_00242c60(void)
     K_ASSERT(gBpcWork != NULL, 0x97);
     work = gBpcWork;
     if ((work->flags & 2) != 0) {
-        FUN_003b0170(work->descriptionLine);
+        frFontListReleaseWhenFaded(work->descriptionLine);
     }
     gBpcWork = NULL;
 }
@@ -666,7 +666,7 @@ void bpcApplySelection(void)
     work = gBpcWork;
     if ((work->flags & 2) != 0)
     {
-        FUN_003b0170(work->descriptionLine);
+        frFontListReleaseWhenFaded(work->descriptionLine);
     }
     for (i = 0; i < (s32)work->selectedCount; i++)
     {
@@ -847,7 +847,7 @@ void bpcSelectUnit(u32 unitId)
     {
         bpcUpdateAffinitySprites();
     }
-    FUN_003b0170(work->descriptionLine);
+    frFontListReleaseWhenFaded(work->descriptionLine);
     unit = func_001ff430(work->selectedIds[0]);
     switch (unit->genus)
     {
@@ -1078,7 +1078,7 @@ void bpcInitEntry(BpcUnitEntry* entry, u32 unitId)
             DatUnit* attacker = NULL;
             element = func_003082f0(attacker, work->skillId);
             affinities = FUN_00306e80(unit->datUnit, element);
-            if (func_0017b260(unit->datUnit->id) != 0 &&
+            if (datIsCharIdBitSet(unit->datUnit->id) != 0 &&
                 ((affinities & 0x1000000) || (affinities & 0x2000000) || (affinities & 0x4000000))) {
                 entry->flags |= 2;
             }
@@ -1087,7 +1087,7 @@ void bpcInitEntry(BpcUnitEntry* entry, u32 unitId)
     case 1:
         break;
     case 2:
-        if (func_0017b260(unit->datUnit->id) == 0) {
+        if (datIsCharIdBitSet(unit->datUnit->id) == 0) {
             entry->flags |= 0x80;
         }
         for (i = 0; i < 3; i++) {
@@ -1977,7 +1977,7 @@ void bpcDraw(void)
         panelX = centerX - textWidth / 2.0f;
         /* The text row is a float that retail converts at run time (lui 0x4426, cvt.w.s): not a folded literal. */
         textY = 41.5f;
-        FUN_003b0d70(work->descriptionLine, (s32)(16.0f * panelX), (s32)(16.0f * textY));
+        frFontSetLinePosition(work->descriptionLine, (s32)(16.0f * panelX), (s32)(16.0f * textY));
         thunk_FUN_003b0e54(work->descriptionLine, 0xffffffffu);
         iconFrame = func_0021cca0(statusAtlas, 0x42);
         corners[0].x = panelX - 28.0f;

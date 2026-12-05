@@ -1002,7 +1002,7 @@ void func_001bab60(DungeonPattern* pattern, s32 rotationMask)
 
 // Residual MWCC register allocation and loop scheduling differ from retail; accepted floor.
 // Candidate bounds now follow the pattern dimensions; remaining mismatch is compiler codegen.
-/* W377: stacking opt_loop_invariants on and opt_propagation off improves func_001bc630 (nd756 -> nd667; object 996/1168). */
+/* W377: stacking opt_loop_invariants on and opt_propagation off improves K_FldDungeon_FindPatternPlacement (nd756 -> nd667; object 996/1168). */
 
 /* W377: stacking opt_common_subs off and opt_lifetimes on improves func_001bcac0 (nd1569 -> nd1551; object 2384/2448). */
 

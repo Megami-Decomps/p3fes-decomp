@@ -78,7 +78,7 @@ void datSetHeroNameParts(const char* first, const char* second);
 const char* datPersonaGetRow(u16 personaId);
 const char* func_001775a0(s16 pcId);
 const char* func_001778b0(s16 pcId);
-u8 FUN_00173280(s32 personaId);
+u8 datPersonaGetArcana(s32 personaId);
 s32 FUN_00173460(u16 pcId, s32 skillIdx);
 s32 FUN_00176d10(DatPersonaWork* persona, DatPersonaWork* source);
 void datBuildPersonaDisplayName(void);

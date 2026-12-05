@@ -16,9 +16,9 @@
 
 /* Retail helpers used by the opening/ending result state. */
 
-extern void *FUN_001749a0(u16 id);
+extern void *datPersonaGetHeroPersonaById(u16 id);
 extern void func_003c9ba0(struct KwlnTask *task, void *paramA);
-extern void func_003c9d80(struct KwlnTask *task, u32 flags);
+extern void psStatusSetStateOFF(struct KwlnTask *task, u32 flags);
 extern void brLvpnlDisableDrawing(void);
 extern void brLvpnlEnableDrawing(void);
 #define opTexW(resource, frame) \
@@ -73,8 +73,8 @@ void func_002769c0(struct KwlnTask *arg0, u16 arg1)
 
     OP_MATCH_ASSERT(gBrpPersonaWork != NULL, 0x25);
     work = gBrpPersonaWork;
-    func_003c9ba0(arg0, FUN_001749a0(arg1));
-    FUN_003c9d00(arg0, 8);
+    func_003c9ba0(arg0, datPersonaGetHeroPersonaById(arg1));
+    psStatusSetStateON(arg0, 8);
     fclMesWindowSetUserData(arg0, -1);
     work->personaId = (s16)arg1;
     work->handle = arg0;
@@ -89,7 +89,7 @@ void func_00276a80(void)
     OP_MATCH_ASSERT(gBrpPersonaWork != NULL, 0x25);
     work = gBrpPersonaWork;
     OP_MATCH_ASSERT(work->flags & 1, 0x59);
-    FUN_003c9d00(work->handle, 0x10);
+    psStatusSetStateON(work->handle, 0x10);
     work->flags |= 4;
 }
 
@@ -100,7 +100,7 @@ void func_00276b10(void)
     OP_MATCH_ASSERT(gBrpPersonaWork != NULL, 0x25);
     work = gBrpPersonaWork;
     OP_MATCH_ASSERT(work->flags & 1, 0x62);
-    FUN_003c9d00(work->handle, 8);
+    psStatusSetStateON(work->handle, 8);
     work->flags &= ~4u;
 }
 
@@ -111,7 +111,7 @@ void func_00276ba0(void)
     OP_MATCH_ASSERT(gBrpPersonaWork != NULL, 0x25);
     work = gBrpPersonaWork;
     OP_MATCH_ASSERT(work->flags & 1, 0x6b);
-    FUN_003c9d00(work->handle, 2);
+    psStatusSetStateON(work->handle, 2);
     work->flags |= 2;
 }
 
@@ -122,7 +122,7 @@ void func_00276c30(void)
     OP_MATCH_ASSERT(gBrpPersonaWork != NULL, 0x25);
     work = gBrpPersonaWork;
     OP_MATCH_ASSERT(work->flags & 1, 0x74);
-    func_003c9d80(work->handle, 2);
+    psStatusSetStateOFF(work->handle, 2);
     work->flags &= ~2u;
 }
 

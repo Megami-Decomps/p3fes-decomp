@@ -16,9 +16,9 @@ void FUN_003c9000(int x, int y, f32 depth, u8 alpha, int slot, u32 frame, f32 sc
 void FUN_003cf440(void);
 
 /* Font list setters used on the lists built for window text. */
-void FUN_003b0bb0(FrFontLineLayout* list, u8 flags);
+void frFontSetListMode(FrFontLineLayout* list, u8 flags);
 void FUN_003b0c20(FrFontLineLayout* list, s16 nodeId);
-void FUN_003b0ce0(FrFontLineLayout* list, s32 slot);
+void frFontSetListSlot(FrFontLineLayout* list, s32 slot);
 s32 FUN_003b1710(FrFontLineLayout* list);
 void thunk_FUN_003b0e04(FrFontLineLayout* list, u8 aux);
 const char* func_00171110(s16 id, s16 field);

@@ -84,7 +84,7 @@ extern u32 gp0xffffb930;
 /* Region 0x390000-0x3CFFFF recovered prototypes */
 s32 itfMesMngInitialize(BmdHeader* bmdHeader);
 u32 itfMesMngCheckBmdMagic(BmdHeader* bmdHeader);
-u32 FUN_003a30c0(s32,s32,u16);
+u32 itfMesMngRequestMessage(s32,s32,u16);
 void FUN_003a37c0(s32 handle, u32 choiceIndex);
 u32 FUN_003a4360(u32,int);
 void itfMesApplyRelocs(int output, int source, int end, u32 length);
@@ -94,8 +94,8 @@ s32 FUN_003a7d60(ItfMesSelection* selection);
 void FUN_003a8350(ItfMes* object);
 void itfMesListEnableVisible(FrFontLineLayout* line);
 extern u32 frFontMaskFlags(u32 flags);
-extern void FUN_003b1a70(void);
-extern void FUN_003b1a80(s32 pending);
+extern void frFontResetLineSpacing(void);
+extern void frFontSetLineSpacing(s32 pending);
 FrFontLineLayout* thunk_FUN_003a628c(FrFontLineLayout* line);
 s32 FUN_003a62e0(FrFontLineLayout* first, FrFontLineLayout* last);
 void FUN_003a5980(ItfMes* object);
@@ -151,7 +151,7 @@ u32 FUN_003a2150(void)
     row = &object->row;
     if (row->state == 0) {
         FUN_003a4360(index, 4);
-        if (FUN_003a30c0(index, handle, 0) == 0) {
+        if (itfMesMngRequestMessage(index, handle, 0) == 0) {
             return 1;
         }
     } else if (row->state < 0) {
@@ -180,7 +180,7 @@ u32 FUN_003a2260(void)
     if (row->state == 0) {
         FUN_003a4360(index, 6);
         itfMesMng003a3e10(index, 0x200000);
-        result = FUN_003a30c0(index, handle, 0);
+        result = itfMesMngRequestMessage(index, handle, 0);
         FUN_003c9570(index);
         FUN_003a5210(index, 0, 0, 0x20, 0);
         if (result == 0) {
@@ -223,7 +223,7 @@ u32 FUN_003a2440(void)
     if (row->state == 0) {
         FUN_003a4360(index, 7);
         itfMesMng003a3e10(index, 0x200000);
-        result = FUN_003a30c0(index, handle, 0);
+        result = itfMesMngRequestMessage(index, handle, 0);
         FUN_003c9570(index);
         FUN_003a5210(index, 1, 5, 0x20, 0);
         if (result == 0) {
@@ -528,11 +528,11 @@ void itfMesMngDestroyHandle(s32 mesHandleIdx)
         }
     }
 }
-/* measured: FUN_003a30c0 nd 384 -> 0 with opt_propagation off, retaining the installed label width. */
+/* measured: itfMesMngRequestMessage nd 384 -> 0 with opt_propagation off, retaining the installed label width. */
 #pragma push
 #pragma opt_propagation off
 // FUN_003A30C0
-u32 FUN_003a30c0(s32 handleIndex, s32 recordIndex, u16 textIndex)
+u32 itfMesMngRequestMessage(s32 handleIndex, s32 recordIndex, u16 textIndex)
 {
     ItfMes* object;
     ItfMesRow* row;
@@ -570,13 +570,13 @@ u32 FUN_003a30c0(s32 handleIndex, s32 recordIndex, u16 textIndex)
     if (label->index != labelIndex) {
         u16 installedLabel = labelIndex;
         if (label->list != 0) {
-            FUN_003b0170(label->list);
+            frFontListReleaseWhenFaded(label->list);
             label->list = 0;
         }
         label->index = installedLabel;
         if (installedLabel != 0xffff) {
             if (object->box.frame[0] != NULL) {
-                FUN_003a8d60(object->box.frame[0]);
+                itfPnlRelease(object->box.frame[0]);
                 object->box.frame[0] = NULL;
             }
             if (installedLabel & 0x8000) {
@@ -588,7 +588,7 @@ u32 FUN_003a30c0(s32 handleIndex, s32 recordIndex, u16 textIndex)
             }
             width = FUN_003b1b00(0, label->list);
             if (width > 0x68) {
-                FUN_003b0d70(label->list, label->x, label->y);
+                frFontSetLinePosition(label->list, label->x, label->y);
             } else {
                 FUN_003b1c90(0x5c0, label->y, label->list);
             }
@@ -644,7 +644,7 @@ void FUN_003a3470(ItfMes* object, s32 clearLabel)
     row = &object->row;
     list = row->list;
     if (list != 0) {
-        FUN_003b0170(list);
+        frFontListReleaseWhenFaded(list);
         row->list = 0;
     }
     FUN_003a6930(row, 0);
@@ -654,7 +654,7 @@ void FUN_003a3470(ItfMes* object, s32 clearLabel)
         label = &object->label;
         list = label->list;
         if (list != 0) {
-            FUN_003b0170(list);
+            frFontListReleaseWhenFaded(list);
             label->list = 0;
         }
         FUN_003a6900(&object->label, 0);
@@ -681,10 +681,10 @@ void FUN_003a3530(ItfMes* object)
             maxWidth = width;
         }
     }
-    box->frame[2] = FUN_003a8b00(9, gItfMesManager.frameBase);
+    box->frame[2] = itfPnlRegist2(9, gItfMesManager.frameBase);
     width = maxWidth / 2;
-    FUN_003a8dc0(box->frame[2], 0xe00 - width, 0x430, width + 0x1200, height + 0x530, object->value);
-    FUN_003a8fb0(box->frame[2], 0, 0, 0, 0);
+    itfPnlSetPosition(box->frame[2], 0xe00 - width, 0x430, width + 0x1200, height + 0x530, object->value);
+    itfPnlSetColor(box->frame[2], 0, 0, 0, 0);
     object->flags &= 0xfffff3ff;
     object->flags |= 0x400;
 }
@@ -708,10 +708,10 @@ void FUN_003a3680(ItfMes* object)
             maxWidth = width;
         }
     }
-    box->frame[2] = FUN_003a8b00(0xb, gItfMesManager.frameBase);
+    box->frame[2] = itfPnlRegist2(0xb, gItfMesManager.frameBase);
     width = maxWidth / 2;
-    FUN_003a8dc0(box->frame[2], 0xef0 - width, 0x788, width + 0xef0, height + 0x788, object->value);
-    FUN_003a8fb0(box->frame[2], 0, 0, 0, 0);
+    itfPnlSetPosition(box->frame[2], 0xef0 - width, 0x788, width + 0xef0, height + 0x788, object->value);
+    itfPnlSetColor(box->frame[2], 0, 0, 0, 0);
     object->flags &= 0xfffff3ff;
     object->flags |= 0x400;
 }
@@ -740,7 +740,7 @@ void FUN_003a37c0(s32 handle, u32 choiceIndex)
     K_ASSERT(entry->kind == 1, 0x8be);
     selection = &object->selection;
     if (selection->list != 0) {
-        FUN_003b0170(selection->list);
+        frFontListReleaseWhenFaded(selection->list);
         selection->list = 0;
     }
     record = (ItfMesChoiceRecord*)entry->data;
@@ -815,7 +815,7 @@ void FUN_003a3b00(ItfMes* object)
     K_ASSERT(object != NULL, 0x932);
     selection = &object->selection;
     if (selection->list != 0) {
-        FUN_003b0170(selection->list);
+        frFontListReleaseWhenFaded(selection->list);
         selection->list = 0;
     }
     selection->state = 0;
@@ -1115,7 +1115,7 @@ void itfMesMngChangeWindowType(s32 mesHandleIdx, s32 type, u32 alpha)
             printf("itfMesMngChangeWindowType() type=%d\n", type);
             FUN_003a6ca0(&mes->box, type, alpha);
             if (box->frame[1] != 0) {
-                FUN_003a8d60(box->frame[1]);
+                itfPnlRelease(box->frame[1]);
                 box->frame[1] = 0;
             }
         }
@@ -1194,7 +1194,7 @@ u32 FUN_003a4b90(s32 index, s32 recordIndex, s32 textIndex)
     }
     list = FUN_003b2900(0, 0, text, 0);
     width = itfMesListWidth(list);
-    FUN_003b0170(list);
+    frFontListReleaseWhenFaded(list);
     return width;
 }
 // FUN_003A4CE0
@@ -1254,7 +1254,7 @@ void FUN_003a4ef0(ItfMes* object)
     if (object != NULL) {
         row = &object->row;
         if (row->list != 0) {
-            FUN_003b0170(row->list);
+            frFontListReleaseWhenFaded(row->list);
             row->list = 0;
         }
         FUN_003a6930(row, 0);
@@ -1262,14 +1262,14 @@ void FUN_003a4ef0(ItfMes* object)
         object->flags &= 0xfffdffff;
         label = &object->label;
         if (label->list != 0) {
-            FUN_003b0170(label->list);
+            frFontListReleaseWhenFaded(label->list);
             label->list = 0;
         }
         FUN_003a6900(&object->label, 0);
         K_ASSERT(object != NULL, 0x932);
         selection = &object->selection;
         if (selection->list != 0) {
-            FUN_003b0170(selection->list);
+            frFontListReleaseWhenFaded(selection->list);
             selection->list = 0;
         }
         selection->state = 0;
@@ -1351,9 +1351,9 @@ u32 FUN_003a51a0(s32 index)
     K_ASSERT(object != NULL, 0xf47);
     return object->bmd->entryCount;
 }
-#undef FUN_003b0bb0
+#undef frFontSetListMode
 #undef FUN_003b0c20
-#undef FUN_003b0ce0
+#undef frFontSetListSlot
 #undef thunk_FUN_003b0e04
 // FUN_003A5210
 void FUN_003a5210(s32 index, s32 slot, u8 effect, u8 flags, s32 nodeId)
@@ -1361,9 +1361,9 @@ void FUN_003a5210(s32 index, s32 slot, u8 effect, u8 flags, s32 nodeId)
     FrFontLineLayout* list;
 
     list = gItfMesManager.entries[index].object->row.list;
-    FUN_003b0bb0(list, flags & 0xff);
+    frFontSetListMode(list, flags & 0xff);
     FUN_003b0c20(list, nodeId);
-    FUN_003b0ce0(list, slot);
+    frFontSetListSlot(list, slot);
     thunk_FUN_003b0e04(list, effect & 0xff);
 }
 // FUN_003A52C0
@@ -1373,7 +1373,7 @@ FrFontLineLayout* FUN_003a52c0(s32 x, s32 y, f32 scale, u32 color, s32 style, s3
 
     itfMesApplySlotTable(&gItfMesManager.entries[handle].object->slots);
     list = FUN_003a53b0(x, y, scale, color, style, effect, 0, handle, recordIndex);
-    FUN_003b0ce0(list, style);
+    frFontSetListSlot(list, style);
     return list;
 }
 
@@ -1428,9 +1428,9 @@ FrFontLineLayout* FUN_003a5570(s32 x, s32 y, f32 scale, u32 color, s32 style, s3
     }
     itfMesApplySlotTable(&object->slots);
     list = FUN_003a53b0(x, y, scale, color, style, effect, flags, handle, recordIndex);
-    FUN_003b0ce0(list, style);
+    frFontSetListSlot(list, style);
     frFontDrawListMode(list, 1);
-    FUN_003b0170(list);
+    frFontListReleaseWhenFaded(list);
     return 0;
 }
 // FUN_003A56F0
@@ -1457,9 +1457,9 @@ FrFontLineLayout* FUN_003a56f0(s32 x, s32 y, f32 scale, u32 color, s32 style, s3
         }
         list = frFontAppendList(list, second, 0);
     }
-    FUN_003b0ce0(list, style);
+    frFontSetListSlot(list, style);
     frFontDrawListMode(list, 1);
-    FUN_003b0170(list);
+    frFontListReleaseWhenFaded(list);
     return 0;
 }
 /* Retail calls this out of line at 003a4c64 and 003a5488, before the definition;
@@ -1490,21 +1490,21 @@ void FUN_003a5980(ItfMes* object)
 
     row = &object->row;
     if (row->list != 0) {
-        FUN_003b0170(row->list);
+        frFontListReleaseWhenFaded(row->list);
         row->list = 0;
     }
     index = row->index;
     text = itfMesRecordTextAt((ItfMesTextRecord*)row->record, index);
     K_ASSERT(text != 0, 0x1036);
     if (object->type == 4 && (object->flags & 0x200000) != 0) {
-        FUN_003b1a80(0x14);
+        frFontSetLineSpacing(0x14);
         gFrFontHeightScale = 0x74;
     } else {
-        FUN_003b1a70();
+        frFontResetLineSpacing();
     }
     list = frFontBuildTextSimple(row->x, row->y, row->style, row->palette, row->effect, row->intensity, text, 0);
     if (gFrFontHeightScale > 0) {
-        FUN_003b1a70();
+        frFontResetLineSpacing();
         gFrFontHeightScale = 0;
     }
     if (object->type == 3) {
@@ -1614,7 +1614,7 @@ void itfMesApplySlotTable(ItfMesAllocationSlots* slots)
     s32 i;
 
     for (i = 0; i < 0x20; i++) {
-        FUN_003b2a10(i, slots->objects[i]);
+        frFontSetTextSlot(i, slots->objects[i]);
     }
 }
 // FUN_003A6030
@@ -1639,7 +1639,7 @@ void FUN_003a6060(ItfMes* object, const void* text)
     K_ASSERT(object != NULL, 0x1136);
     label = &object->label;
     if (label->list != 0) {
-        FUN_003b0170(label->list);
+        frFontListReleaseWhenFaded(label->list);
     }
     label->list = frFontBuildTextSimple(label->x, label->y, 0, 1, 0, 0xff, (u8*)text, 0);
     label->index = 0xffff;
@@ -1812,7 +1812,7 @@ void itfMesListEnableVisible(FrFontLineLayout* line)
 {
     for (; line != NULL; line = line->prev) {
         if (line->glyphs->effect == 0) {
-            FUN_003b0c70(line);
+            frFontEnableList(line);
         }
     }
 }
@@ -1837,35 +1837,35 @@ void FUN_003a6520(ItfMes* object)
         case 2:
         case 3:
         default:
-            box->frame[1] = FUN_003a8b00(6, gItfMesManager.frameBase);
+            box->frame[1] = itfPnlRegist2(6, gItfMesManager.frameBase);
             if (box->frame[0] != NULL) {
                 width = FUN_003b1b00(0, object->label.list);
                 box->frame[1]->textX = object->label.list->x + width;
             }
             break;
         case 4:
-            box->frame[1] = FUN_003a8b00(10, gItfMesManager.frameBase);
+            box->frame[1] = itfPnlRegist2(10, gItfMesManager.frameBase);
             if (box->frame[0] != NULL) {
                 width = FUN_003b1b00(0, object->label.list);
                 box->frame[1]->textX = object->label.list->x + width;
             }
             break;
         case 5:
-            box->frame[1] = FUN_003a8b00(12, gItfMesManager.frameBase);
+            box->frame[1] = itfPnlRegist2(12, gItfMesManager.frameBase);
             if (box->frame[0] != NULL) {
                 width = FUN_003b1b00(0, object->label.list);
                 box->frame[1]->textX = object->label.list->x + width;
             }
             break;
         case 6:
-            box->frame[1] = FUN_003a8b00(13, gItfMesManager.frameBase);
+            box->frame[1] = itfPnlRegist2(13, gItfMesManager.frameBase);
             if (box->frame[0] != NULL) {
                 width = FUN_003b1b00(0, object->label.list);
                 box->frame[1]->textX = object->label.list->x + width;
             }
             break;
         case 7:
-            box->frame[1] = FUN_003a8b00(14, gItfMesManager.frameBase);
+            box->frame[1] = itfPnlRegist2(14, gItfMesManager.frameBase);
             if (box->frame[0] != NULL) {
                 width = FUN_003b1b00(0, object->label.list);
                 box->frame[1]->textX = object->label.list->x + width;
@@ -1890,9 +1890,9 @@ void FUN_003a6520(ItfMes* object)
         x1 = 600;
         y1 = 100;
     }
-    FUN_003a8dc0(box->frame[1], x0, y0, x1, y1, object->value);
+    itfPnlSetPosition(box->frame[1], x0, y0, x1, y1, object->value);
     box->frame[1]->textY = y0;
-    FUN_003a8fb0(box->frame[1], box->red, box->green, box->blue, 0);
+    itfPnlSetColor(box->frame[1], box->red, box->green, box->blue, 0);
     object->flags &= 0xfffffcff;
     object->flags |= 0x100;
 }
@@ -1909,12 +1909,12 @@ void FUN_003a67e0(ItfMes* object)
   if ((label->list != 0) && ((object->flags & 0x10000) == 0)) {
     if (box->frame[0] == NULL) {
       lineWidth = (label->list)->width;
-      task = FUN_003a8b00(7, gItfMesManager.frameBase);
+      task = itfPnlRegist2(7, gItfMesManager.frameBase);
       box->frame[0] = task;
-      FUN_003a8dc0(task, label->x - 0x2d0, label->y - 0x68,
+      itfPnlSetPosition(task, label->x - 0x2d0, label->y - 0x68,
                    label->x + lineWidth * 0x10 + 0x2d0,
                    label->y + 0x110, object->value);
-      FUN_003a8fb0(box->frame[0], 0x7f, 0x7f, 0x7f, 0);
+      itfPnlSetColor(box->frame[0], 0x7f, 0x7f, 0x7f, 0);
     }
     object->flags &= 0xffffcfff;
     object->flags |= 0x1000;
@@ -2017,17 +2017,17 @@ void FUN_003a6b00(ItfMes* object)
     box = &object->box;
     handle = (u32)box->frame[0];
     if (handle != 0) {
-        FUN_003a8d60((ItfMesFrameTask*)handle);
+        itfPnlRelease((ItfMesFrameTask*)handle);
         box->frame[0] = 0;
     }
     handle = (u32)box->frame[1];
     if (handle != 0) {
-        FUN_003a8d60((ItfMesFrameTask*)handle);
+        itfPnlRelease((ItfMesFrameTask*)handle);
         box->frame[1] = 0;
     }
     handle = (u32)box->frame[2];
     if (handle != 0) {
-        FUN_003a8d60((ItfMesFrameTask*)handle);
+        itfPnlRelease((ItfMesFrameTask*)handle);
         box->frame[2] = 0;
     }
     object->flags &= 0xfffff0ff;
@@ -2213,7 +2213,7 @@ void FUN_003a6e30(ItfMes* object)
     if (alpha < 1) {
       primary->inner[3] = 0;
       object->flags = object->flags & 0xffffcfff;
-      FUN_003a8d60(primary);
+      itfPnlRelease(primary);
       box->frame[0] = NULL;
     }
     break;
@@ -2234,7 +2234,7 @@ void FUN_003a6e30(ItfMes* object)
     done = FUN_003a9670(frameTask);
     if (done != 0) {
       object->flags = object->flags & 0xfffff3ff;
-      FUN_003a8d60(frameTask);
+      itfPnlRelease(frameTask);
       box->frame[2] = NULL;
     }
     break;
@@ -2287,7 +2287,7 @@ void FUN_003a7120(ItfMes* object)
             }
             for (i = 0; i < ITF_MES_SLOT_COUNT; i++) {
                 slot = &object->slots.objects[i];
-                FUN_003b2a10(i, *slot);
+                frFontSetTextSlot(i, *slot);
             }
             if (object->font != 0) {
                 frFontLoadSystemSlot(object->font);
@@ -2295,9 +2295,9 @@ void FUN_003a7120(ItfMes* object)
             FUN_003a5980(object);
             if (object->type == 6) {
                 list = object->row.list;
-                FUN_003b0bb0(list, 0x20);
+                frFontSetListMode(list, 0x20);
                 FUN_003b0c20(list, 0);
-                FUN_003b0ce0(list, 0);
+                frFontSetListSlot(list, 0);
                 thunk_FUN_003b0e04(list, 0);
                 object->placement.x = saved.x;
                 object->placement.y = saved.y;
@@ -2313,10 +2313,10 @@ void FUN_003a7120(ItfMes* object)
              (HPAD_CHKBTN_PRESSED(HPAD_PORT_1, HPAD_BTN_TRIANGLE) && !(gp0xffffb930 & 1))) &&
             !(object->flags & 0x400000) && !(object->flags & 0x1000000)) {
             for (line = row->list; line != NULL; line = line->prev) {
-                FUN_003b0c70(line);
+                frFontEnableList(line);
             }
             if (object->label.list != 0) {
-                FUN_003b0c70(object->label.list);
+                frFontEnableList(object->label.list);
             }
         }
         object->flags &= 0xfeffffff;
@@ -2352,11 +2352,11 @@ void FUN_003a7490(ItfMes* object)
                 if (object->label.list != 0) {
                     thunk_FUN_003b0e54(object->label.list, -0x80);
                     thunk_FUN_003b0e04(object->label.list, 0);
-                    FUN_003b0bb0(object->label.list->line, 0);
+                    frFontSetListMode(object->label.list->line, 0);
                 }
                 if (object->row.list != 0) {
                     thunk_FUN_003b0e54(object->row.list, -0x80);
-                    FUN_003b0bb0(object->row.list, 0);
+                    frFontSetListMode(object->row.list, 0);
                 }
             }
             break;
@@ -2401,7 +2401,7 @@ void FUN_003a7490(ItfMes* object)
     case 2:
         if ((flags & 0x38) == 0x20 && FUN_003a7a40(object) == 1) {
             if (selection->list != 0) {
-                FUN_003affd0(selection->list);
+                frFontListReleaseWhenFadedAlt(selection->list);
                 selection->list = 0;
             }
             record = (ItfMesChoiceRecord*)object->bmd->entries[selection->recordIndex].data;
@@ -2469,10 +2469,10 @@ void FUN_003a7940(ItfMes* object, s32 dy)
         line->y += dy;
     }
     if (box->frame[1] != NULL) {
-        FUN_003a8ea0(box->frame[1], 0, dy, 0, 0, 0);
+        itfPnlSetPositionOffset(box->frame[1], 0, dy, 0, 0, 0);
     }
     if (box->frame[0] != NULL) {
-        FUN_003a8ea0(box->frame[0], 0, dy, 0, dy, 0);
+        itfPnlSetPositionOffset(box->frame[0], 0, dy, 0, dy, 0);
     }
     if (label->list != 0) {
         label->y += dy;
@@ -2649,11 +2649,11 @@ void FUN_003a7e90(ItfMes* object)
     labelList = object->label.list;
     if ((flags & 0x20000) == 0 && (flags & 7) >= 3 &&
         (flags & 0x10000) == 0 && labelList != NULL) {
-        FUN_003b1300(labelList);
+        frFontDrawList(labelList);
     }
     rowList = object->row.list;
     if ((flags & 0x20000) == 0 && (flags & 7) >= 3 &&
-        FUN_003b1300(rowList) > 0 && (object->flags & 7) != 4) {
+        frFontDrawList(rowList) > 0 && (object->flags & 7) != 4) {
         object->flags &= ~7;
         object->flags |= 4;
         object->placement.unk_08 = 0;
@@ -2855,7 +2855,7 @@ void FUN_003a8650(s32 index, s32 x0, s32 y0, u32 color, s32 x1, s32 y1)
 
     object = gItfMesManager.entries[index].object;
     K_ASSERT(object != NULL, 0x1d35);
-    FUN_003a8dc0(object->box.frame[1], x0, y0, x1, y1, color);
+    itfPnlSetPosition(object->box.frame[1], x0, y0, x1, y1, color);
 }
 // FUN_003A8710
 u32 FUN_003a8710(int x, int y, float depth, u8 alpha, int frame)
@@ -2954,7 +2954,7 @@ void FUN_003a87d0(int x, int y, float depth, ItfMesVec2 *points, u32 count, u32 
 #pragma opt_loop_invariants off
 
 // FUN_003A8B00
-ItfMesFrameTask* FUN_003a8b00(s32 kind, u32 param)
+ItfMesFrameTask* itfPnlRegist2(s32 kind, u32 param)
 {
     static s32 bodySize[0xf] = {0x60, 0x1c0, 0x160, 0x60, 0x30, 0x50, 4, 4, 0x64, 4, 0x10, 0x10, 0x10, 0x10, 0x10};
     ItfMesFrameTask* frame;
@@ -3021,7 +3021,7 @@ ItfMesFrameTask* FUN_003a8b00(s32 kind, u32 param)
 }
 
 // FUN_003A8D60
-void FUN_003a8d60(ItfMesFrameTask* frame)
+void itfPnlRelease(ItfMesFrameTask* frame)
 {
     printf("itfPnlRelease()\n");
     if (frame != NULL) {
@@ -3033,7 +3033,7 @@ void FUN_003a8d60(ItfMesFrameTask* frame)
 }
 
 // FUN_003A8DC0
-void FUN_003a8dc0(ItfMesFrameTask* frame, s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
+void itfPnlSetPosition(ItfMesFrameTask* frame, s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
 {
     if (frame == NULL) {
         K_Assert("itfPanel.c", 0x24e);
@@ -3050,7 +3050,7 @@ void FUN_003a8dc0(ItfMesFrameTask* frame, s32 x0, s32 y0, s32 x1, s32 y1, u32 co
 }
 
 // FUN_003A8EA0
-void FUN_003a8ea0(ItfMesFrameTask* frame, s32 dx0, s32 dy0, s32 dx1, s32 dy1, s32 dColor)
+void itfPnlSetPositionOffset(ItfMesFrameTask* frame, s32 dx0, s32 dy0, s32 dx1, s32 dy1, s32 dColor)
 {
     if (frame == NULL) {
         K_Assert("itfPanel.c", 0x270);
@@ -3067,7 +3067,7 @@ void FUN_003a8ea0(ItfMesFrameTask* frame, s32 dx0, s32 dy0, s32 dx1, s32 dy1, s3
 }
 
 // FUN_003A8FB0
-void FUN_003a8fb0(ItfMesFrameTask* frame, s32 x0, s32 y0, s32 x1, s32 y1)
+void itfPnlSetColor(ItfMesFrameTask* frame, s32 x0, s32 y0, s32 x1, s32 y1)
 {
     if (frame == NULL) {
         K_Assert("itfPanel.c", 0x294);

@@ -38,10 +38,10 @@ void brPanel00234960(void)
 
     K_ASSERT(gBrPanelWork != NULL, 0x99);
     work = gBrPanelWork;
-    FUN_003b0170(work->panelHandle);
+    frFontListReleaseWhenFaded(work->panelHandle);
     for (i = 0; i < work->entryCount; i++) {
         BrPanelResultEntry* entry = &work->entries[i];
-        FUN_003b0170(entry->fontHandle);
+        frFontListReleaseWhenFaded(entry->fontHandle);
     }
     gBrPanelWork = NULL;
 }
@@ -689,9 +689,9 @@ void brPanel00236390(void)
         break;
     }
     if (datGetScenarioMode() != 0) {
-        FUN_003b0d70(work->panelHandle, (s32)(477 + offset) * 0x10, 0xc28);
+        frFontSetLinePosition(work->panelHandle, (s32)(477 + offset) * 0x10, 0xc28);
     } else {
-        FUN_003b0d70(work->panelHandle, (s32)(427 + offset) * 0x10, 0xc28);
+        frFontSetLinePosition(work->panelHandle, (s32)(427 + offset) * 0x10, 0xc28);
     }
     thunk_FUN_003b0e54(work->panelHandle, (u8)(255.0f * alpha) | ~0xff);
 
@@ -826,7 +826,7 @@ void brPanel00236390(void)
             break;
         }
         row = i * 0x1e;
-        FUN_003b0d70(entry->fontHandle, (s32)(offset + (f32)(0xae - row)) * 0x10, (row + 0xd2) * 8);
+        frFontSetLinePosition(entry->fontHandle, (s32)(offset + (f32)(0xae - row)) * 0x10, (row + 0xd2) * 8);
         thunk_FUN_003b0e54(entry->fontHandle, (u8)(255.0f * alpha) | ~0xff);
         frame = func_0021cca0(texture, 4);
         rect[0] = 0.0f;

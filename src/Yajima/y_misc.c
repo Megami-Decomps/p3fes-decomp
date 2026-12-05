@@ -67,11 +67,11 @@ extern f32 sinf(f32 value);
 extern f32 cosf(f32 value);
 
 /* FUSION_EXACT_PROTOS */
-KwlnTask *FUN_00421de0(s8, s8, s8, s8, s8);
+KwlnTask *Y_Misc_CreateLmapProcTask(s8, s8, s8, s8, s8);
 void *Y_Misc_UpdateLmapModelProcTask(KwlnTask *task);
 void Y_Misc_DestroyLmapModelProcTask(KwlnTask *task);
-void *FUN_004260a0(KwlnTask *task);
-void FUN_004264a0(KwlnTask *task);
+void *Y_Misc_UpdateLmapModelMoveTask(KwlnTask *task);
+void Y_Misc_DestroyLmapModelMoveTask(KwlnTask *task);
 KwlnTask *FUN_004264d0(KwlnTask *parent, s8 target);
 void* FUN_00426590(KwlnTask* task);
 void FUN_00427640(KwlnTask *task);
@@ -116,7 +116,7 @@ extern s16 DAT_007ce6f4;
 KwlnTask* gYTimerTask;
 extern Model* gLmapModelsA[];
 extern Model* gLmapModelsB[];
-/* Path buffers of the floor map sections: the texture file FUN_0042aa40 requests (0x0095bee0) and the texture name
+/* Path buffers of the floor map sections: the texture file Y_Misc_RequestSmapFloorFiles requests (0x0095bee0) and the texture name
    FUN_0042ac60 reads (0x0095bfe0). */
 extern char sSmapFloorFilePath[0x100];
 extern char sSmapFloorTexturePath[0x100];
@@ -131,7 +131,7 @@ u32 FUN_0041aff0(FclCmbEffWork *work, FclCmbEffCmdNode *node);
 u32 FUN_0041add0(FclCmbEffWork *work, FclCmbEffCmdNode *node);
 /* Prototypes for the callees of the script bindings and the combine-effect player. */
 KwlnTask **FUN_00421760(void);
-HCdvd *FUN_00421f10(KwlnTask *task);
+HCdvd *Y_Misc_GetLmapProcDataRequest(KwlnTask *task);
 RwV3d FUN_004311f0(u32 x, u32 y);
 void K_View_SetFov(RwCamera *camera, f32 fov);
 f32 K_View_GetFov(RwCamera *camera);
@@ -140,7 +140,7 @@ void *FUN_004f1ed0(FclCmbEffVertex *vertices, u32 count, RwMatrix *ltm, u32 flag
    definition (fclShopMisc.c) has six, so this is an unprototyped call. */
 void FUN_0040e3c0();
 void FUN_00456410();
-s8 FUN_0042aa40(KwlnTask *task, s32 major, s32 minor);
+s8 Y_Misc_RequestSmapFloorFiles(KwlnTask *task, s32 major, s32 minor);
 void FUN_0042b050(KwlnTask *task);
 void FUN_0042b540(KwlnTask *task);
 void FUN_0042ba50(KwlnTask *task);
@@ -158,7 +158,7 @@ s32 FUN_00530da0(f32 value);
 #include "h_snd.h"
 #include "Main/Social/sfl_result.h"
 
-/* FldEvent_HasLineOfSight, func_001afa20 and func_001b0020 take a `const RwV3d*` (k_event.h, k_fldFrame.h); every call here passes the address of
+/* FldEvent_HasLineOfSight, K_FldFrame_AddMovePoint and func_001b0020 take a `const RwV3d*` (k_event.h, k_fldFrame.h); every call here passes the address of
  * the position (a by-value view of the position, which this unit once carried, compiles to the same bytes: no block-scope
  * declarations are needed). */
 
@@ -486,7 +486,7 @@ extern void func_0020cc80(void *panel, const f32 *value);
 extern void func_0020d630(void *panel, const RwV3d *scale);
 extern void func_0020c7a0(void *panel, RwFrame *frame);
 extern u32 func_0021a120(void);
-extern void func_0021ab80(u16 id);
+extern void gcResRequestPersonaCardTexture(u16 id);
 extern void func_003cdba0(u32 object, u32 value);
 extern u32 func_003cdc80(u32 object);
 /* measured: FUN_004178C0 nd ~2 -> 0 with opt_loop_invariants on (the index-first addu of the panel id loops flips to base-first). */
@@ -537,7 +537,7 @@ u32 FUN_004178c0(FclCmbEffWork *work)
             break;
         case 6:
             for (i = 0; i < work->init.spread + 2; i++) {
-                func_0021ab80(work->init.ids[i]);
+                gcResRequestPersonaCardTexture(work->init.ids[i]);
             }
             break;
         }
@@ -2286,17 +2286,17 @@ u32 Y_Misc_GetT0Count()
 
 
 // FUN_004241E0
-void FUN_004241e0(s32 isRestored, void* seqData)
+void Y_Misc_SeqCallMap(s32 isRestored, void* seqData)
 {
     s8* args;
 
     // HARVESTED 3D-42FF
     args = (s8*)seqData;
-    *FUN_00421760() = FUN_00421de0(args[0], args[1], args[2], args[3], args[4]);
+    *FUN_00421760() = Y_Misc_CreateLmapProcTask(args[0], args[1], args[2], args[3], args[4]);
 }
 
 // FUN_00424230
-s32 FUN_00424230(void)
+s32 Y_Misc_SeqExitMap(void)
 {
     if (*FUN_00421760() != 0) {
         if (FUN_00421ef0(*FUN_00421760()) == 1) {
@@ -2309,7 +2309,7 @@ s32 FUN_00424230(void)
 }
 
 // FUN_004242B0
-u8 FUN_004242b0(void)
+u8 Y_Misc_SeqCheckMap(void)
 {
     if (kwlnTaskExists(*FUN_00421760()) == 1) {
         return 0;
@@ -2382,7 +2382,7 @@ u32 FUN_004244e0(void)
     if (0 < pcId && pcId < 0xc) {
         count = func_0016f490(pcId + 0x100);
         for (i = 0; i < 0x14; i++) {
-            if (0 < func_00170ab0(pcId, i)) {
+            if (0 < datGetEquipPairValue(pcId, i)) {
                 count++;
             }
         }
@@ -2412,7 +2412,7 @@ u32 FUN_004245c0(void)
             return 1;
         } else {
             for (i = 0; i < 0x14; i++) {
-                if (0 < func_00170ab0(pcId, i)) {
+                if (0 < datGetEquipPairValue(pcId, i)) {
                     if (index == count) {
                         result = func_00170a40(pcId, i);
                     }
@@ -2445,9 +2445,9 @@ u32 FUN_00424730(void)
       return 1;
     } else {
       for (i = 0; i < 20; i++) {
-        if (func_00170ab0((s16)type, (s16)i) > 0) {
+        if (datGetEquipPairValue((s16)type, (s16)i) > 0) {
           if (index == count) {
-            result = func_00170ab0((s16)type, (s16)i);
+            result = datGetEquipPairValue((s16)type, (s16)i);
           }
           count++;
         }
@@ -2480,7 +2480,7 @@ u32 FUN_00424880(void)
             return 1;
         }
         for (slot = 0; slot < 20; slot++) {
-            if (func_00170ab0((s16)type, (s16)slot) > 0) {
+            if (datGetEquipPairValue((s16)type, (s16)slot) > 0) {
                 result = 0;
             }
         }
@@ -2504,8 +2504,8 @@ u32 FUN_004249b0(void)
     pcId = scrGetIntPara(0);
     if (0 < pcId && pcId < 0xc) {
         for (i = 0; i < 0x14; i++) {
-            func_00170b20(pcId, i, 0);
-            func_00170b90(pcId, i, 0);
+            datSetEquipPairId(pcId, i, 0);
+            datSetEquipPairValue(pcId, i, 0);
             func_0016fea0((s16)(pcId + 0x100), i, 0);
         }
         active = (0 != gFldUnitsPc[1].genusBase);
@@ -2653,7 +2653,7 @@ void FUN_00424f80(void)
         }
         active = active > 0;
         if (active == 1) {
-            func_001b00c0(((YUnitWork *)row->unk_16c->workData)->body->unk_170);
+            K_FldFrame_ClearMovePoints(((YUnitWork *)row->unk_16c->workData)->body->unk_170);
         }
     }
 }
@@ -2813,7 +2813,7 @@ u32 FUN_00425530(void)
     if (gYTimerTask == NULL) {
         scrSetIntReturnVal(-1);
     }
-    FUN_0045a3e0();
+    Y_StParts_RequestTimerStop();
     scrSetIntReturnVal(0);
     return 1;
 }
@@ -2896,7 +2896,7 @@ void *Y_Misc_UpdateLmapModelProcTask(KwlnTask *task)
     if (RwCameraBeginUpdate(kwlnGetMainCamera()) != NULL) {
         switch (work->state) {
         case 0:
-            archive = FUN_00421f10(*FUN_00421760());
+            archive = Y_Misc_GetLmapProcDataRequest(*FUN_00421760());
             for (i = 1; i < 7; i++) {
                 gLmapModelsA[i - 1] = mdlCreateFromRmdMemory(0, 0, H_Cdvd_ArchiveGetFile(archive, i - 1, &fileSize), fileSize, 0);
             }
@@ -3174,7 +3174,7 @@ KwlnTask ** FUN_00426090(void)
 }
 
 // FUN_004260A0
-void *FUN_004260a0(KwlnTask *task)
+void *Y_Misc_UpdateLmapModelMoveTask(KwlnTask *task)
 {
     YLmapModelWork *work;
     ResrcLightChar *lighting;
@@ -3231,7 +3231,7 @@ void *FUN_004260a0(KwlnTask *task)
 }
 
 // FUN_004264A0
-void FUN_004264a0(KwlnTask *task)
+void Y_Misc_DestroyLmapModelMoveTask(KwlnTask *task)
 {
     RwFree(task->workData);
 }
@@ -3247,7 +3247,7 @@ KwlnTask *FUN_004264d0(KwlnTask *parent, s8 target)
     if (work == NULL) {
         task = NULL;
     } else {
-        task = kwlnTaskCreate(parent, "lmap_model_move", 0x831, FUN_004260a0, FUN_004264a0, work);
+        task = kwlnTaskCreate(parent, "lmap_model_move", 0x831, Y_Misc_UpdateLmapModelMoveTask, Y_Misc_DestroyLmapModelMoveTask, work);
         work->state = 0;
         work->target = target;
         gLmapMoveTask = task;
@@ -3821,7 +3821,7 @@ void FUN_00427e70(float depth, u32 color, float x, float y, int width, int heigh
 
 /* measured: opt_loop_invariants on + opt_lifetimes on take it from 894 to 323 edits before the typing pass; sweeps over
  * common_subs / dead_assignments / strength_reduction add nothing. Dropping the `scale` local (use work->scale throughout) took 103 -> 82;
- * a sprite local per colour branch 82 -> 58; tile[row][column] 58 -> 50; FUN_004561d0 as (task, x, y) 50 -> 48 (the callee's real
+ * a sprite local per colour branch 82 -> 58; tile[row][column] 58 -> 50; Y_StParts_SetIconPosition as (task, x, y) 50 -> 48 (the callee's real
  * parameter order); the start position as a block-scoped `there = FUN_0042fd80(task)` (call temporary, then lwc1 copy, as retail) and a
  * random local-order search 48 -> 36.
  * The frame layout (36 -> 17) follows the declaration order of the *blocks*: block locals are allocated in order of appearance and the
@@ -4005,11 +4005,11 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
         if (work->fillTask != NULL) {
             work->fillTask = NULL;
         }
-        sprite = FUN_004229d0(task, work->scroll, 2);
+        sprite = Y_Misc_CreateBoxfillProcTask(task, work->scroll, 2);
         work->fillTask = sprite;
-        FUN_00422c30(sprite, work->scroll, rect);
-        FUN_00422c10(work->fillTask, 0xA);
-        FUN_00422cd0(work->fillTask, 1);
+        Y_Misc_SetBoxfillRect(sprite, work->scroll, rect);
+        Y_Misc_SetBoxfillDepth(work->fillTask, 0xA);
+        Y_Misc_SetBoxfillShown(work->fillTask, 1);
         work->markerTask = Y_Misc_CreateSmapMaskDrawTask(task, work->scroll, work->unk_b28, 0);
         work->state = 0xD;
         break;
@@ -4084,7 +4084,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
             offset = func_00423fe0(0, 0x7E, 0x7E, 4, 4);
             work->cursorPos.x = work->scroll.x + offset.x;
             work->cursorPos.y = work->scroll.y + offset.y;
-            FUN_004561d0(work->cursorTask, work->cursorPos.x, work->cursorPos.y);
+            Y_StParts_SetIconPosition(work->cursorTask, work->cursorPos.x, work->cursorPos.y);
             FUN_00456400(work->cursorTask, 1);
             FUN_0042a550(task, 0, K_FldFrame_CtlGetXGrid(gFldUnitsPc[0].resrc->collisCtlTask), K_FldFrame_CtlGetZGrid(gFldUnitsPc[0].resrc->collisCtlTask));
             if (DAT_007ce6c4 == 0) {
@@ -4181,7 +4181,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
         break;
     }
     case 15:
-        work->count = FUN_0042aa40(task, gMtScene->fldMajorId, gMtScene->fldMinorId);
+        work->count = Y_Misc_RequestSmapFloorFiles(task, gMtScene->fldMajorId, gMtScene->fldMinorId);
         work->state = 0x10;
         break;
     case 16: {
@@ -4203,11 +4203,11 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
             if (work->fillTask != NULL) {
                 work->fillTask = NULL;
             }
-            sprite = FUN_004229d0(task, work->scroll, 2);
+            sprite = Y_Misc_CreateBoxfillProcTask(task, work->scroll, 2);
             work->fillTask = sprite;
-            FUN_00422c30(sprite, work->scroll, rect2);
-            FUN_00422c10(work->fillTask, 0xA);
-            FUN_00422cd0(work->fillTask, 1);
+            Y_Misc_SetBoxfillRect(sprite, work->scroll, rect2);
+            Y_Misc_SetBoxfillDepth(work->fillTask, 0xA);
+            Y_Misc_SetBoxfillShown(work->fillTask, 1);
             for (i = 0; i < work->count; i++) {
                 HCdvd **request = &work->cdvd[i];
 
@@ -4229,7 +4229,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
         work->state = 0x12;
         break;
     case 18:
-        FUN_00422cd0(work->fillTask, 1);
+        Y_Misc_SetBoxfillShown(work->fillTask, 1);
         active = K_FldUnit_HasResources(&gFldUnitsPc[0]);
         if (active) {
             FUN_00456400(work->cursorTask, 1);
@@ -4525,17 +4525,17 @@ void FUN_0042a550(KwlnTask *task, s32 slot, s8 column, s8 row)
     }
 }
 
-/* FUN_0042aa40 picks the map section of a floor (major id 31.., minor id) and requests the texture of every
+/* Y_Misc_RequestSmapFloorFiles picks the map section of a floor (major id 31.., minor id) and requests the texture of every
    section of the same category; returns how many were requested. */
 #pragma push
-/* measured: FUN_0042aa40 39 edit instructions -> 0.  opt_loop_invariants on with the plain `sSmapFloors[mapIndex]`
+/* measured: Y_Misc_RequestSmapFloorFiles 39 edit instructions -> 0.  opt_loop_invariants on with the plain `sSmapFloors[mapIndex]`
    at every use (122 edit instructions without it: the scaled index is formed once in the first loop's preheader, after
    `j = 0`, 0x0042aaac, and added index first); opt_lifetimes on with one counter for both section loops (24 without
    it: the second loop's counter is coloured ahead of the hoisted index, $s1/$s2). */
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 // FUN_0042AA40
-s8 FUN_0042aa40(KwlnTask* task, s32 id, s32 minorId)
+s8 Y_Misc_RequestSmapFloorFiles(KwlnTask* task, s32 id, s32 minorId)
 {
     YSmapDrawWork* work;
     s8 mapIndex;
@@ -4577,10 +4577,10 @@ s8 FUN_0042aa40(KwlnTask* task, s32 id, s32 minorId)
 #pragma opt_loop_invariants reset
 #pragma opt_lifetimes reset
 #pragma pop
-/* FUN_0042ac60 reads the textures FUN_0042aa40 requested: the sections of the selected one's category, in order. */
+/* FUN_0042ac60 reads the textures Y_Misc_RequestSmapFloorFiles requested: the sections of the selected one's category, in order. */
 #pragma push
 /* measured: FUN_0042ac60 31 edit instructions without opt_loop_invariants, 0 with (the scaled floor index is formed in
-   the loop's preheader).  Written like FUN_0042aa40, with the plain `sSmapFloors[mapIndex]` at every use; the earlier
+   the loop's preheader).  Written like Y_Misc_RequestSmapFloorFiles, with the plain `sSmapFloors[mapIndex]` at every use; the earlier
    body reached the same bytes through three integer pointer sums. */
 #pragma opt_loop_invariants on
 // FUN_0042AC60
@@ -4859,7 +4859,7 @@ void FUN_0042bc10(KwlnTask *task)
         work->cursorTask = Y_StParts_CreateSmapSymbolDirpTask(task, work->cursorPos.x, work->cursorPos.y, 0x20, 0x20, 1.0f);
         FUN_004563c0(work->cursorTask, work->selected);
         FUN_004563d0(work->cursorTask, work->scroll);
-        FUN_004563b0(work->cursorTask, sSmapFloors[gMtScene->fldMajorId - 31].entry[work->selected].cursorRotation);
+        Y_StParts_SetIconRotation(work->cursorTask, sSmapFloors[gMtScene->fldMajorId - 31].entry[work->selected].cursorRotation);
         work->unk_ba4.x = 0.0f;
         work->unk_ba4.z = 0.0f;
         FUN_0042adb0(task);
@@ -5514,7 +5514,7 @@ void FUN_004302a0(KwlnTask *task)
 }
 
 // FUN_004302B0
-void FUN_004302b0(void)
+void Y_Misc_LoadSmapTextures(void)
 {
     HCdvd* file;
 
@@ -5666,71 +5666,71 @@ void* Y_Misc_UpdateSmapMaskDrawTask(KwlnTask* task)
     switch (work->state) {
     case 0:
         if (work->wide == 0) {
-            work->sprite[0] = FUN_004229d0(task, work->origin, 3);
+            work->sprite[0] = Y_Misc_CreateBoxfillProcTask(task, work->origin, 3);
             work->position[0].x = work->origin.x;
             work->position[0].y = work->origin.y - 76.0f;
             work->rect[0].width = 0xd3;
             work->rect[0].height = 0x4c;
-            FUN_00422c30(work->sprite[0], work->position[0], work->rect[0]);
-            FUN_00422c90(work->sprite[0], 0, 0, 0, 0);
-            FUN_00422c10(work->sprite[0], 1);
-            work->sprite[1] = FUN_004229d0(task, work->origin, 3);
+            Y_Misc_SetBoxfillRect(work->sprite[0], work->position[0], work->rect[0]);
+            Y_Misc_SetBoxfillColor(work->sprite[0], 0, 0, 0, 0);
+            Y_Misc_SetBoxfillDepth(work->sprite[0], 1);
+            work->sprite[1] = Y_Misc_CreateBoxfillProcTask(task, work->origin, 3);
             work->position[1].x = work->origin.x - 76.0f;
             work->position[1].y = work->origin.y - 76.0f;
             work->rect[1].width = 0x4c;
             work->rect[1].height = 0xca;
-            FUN_00422c30(work->sprite[1], work->position[1], work->rect[1]);
-            FUN_00422c90(work->sprite[1], 0, 0, 0, 0);
-            FUN_00422c10(work->sprite[1], 1);
-            work->sprite[2] = FUN_004229d0(task, work->origin, 3);
+            Y_Misc_SetBoxfillRect(work->sprite[1], work->position[1], work->rect[1]);
+            Y_Misc_SetBoxfillColor(work->sprite[1], 0, 0, 0, 0);
+            Y_Misc_SetBoxfillDepth(work->sprite[1], 1);
+            work->sprite[2] = Y_Misc_CreateBoxfillProcTask(task, work->origin, 3);
             work->position[2].x = work->origin.x - 76.0f;
             work->position[2].y = work->origin.y + 126.0f;
             work->rect[2].width = 0xca;
             work->rect[2].height = 0x4c;
-            FUN_00422c30(work->sprite[2], work->position[2], work->rect[2]);
-            FUN_00422c90(work->sprite[2], 0, 0, 0, 0);
-            FUN_00422c10(work->sprite[2], 1);
-            work->sprite[3] = FUN_004229d0(task, work->origin, 3);
+            Y_Misc_SetBoxfillRect(work->sprite[2], work->position[2], work->rect[2]);
+            Y_Misc_SetBoxfillColor(work->sprite[2], 0, 0, 0, 0);
+            Y_Misc_SetBoxfillDepth(work->sprite[2], 1);
+            work->sprite[3] = Y_Misc_CreateBoxfillProcTask(task, work->origin, 3);
             work->position[3].x = work->origin.x + 126.0f;
             work->position[3].y = work->origin.y;
             work->rect[3].width = 0x55;
             work->rect[3].height = 0xca;
-            FUN_00422c30(work->sprite[3], work->position[3], work->rect[3]);
-            FUN_00422c90(work->sprite[3], 0, 0, 0, 0);
-            FUN_00422c10(work->sprite[3], 1);
+            Y_Misc_SetBoxfillRect(work->sprite[3], work->position[3], work->rect[3]);
+            Y_Misc_SetBoxfillColor(work->sprite[3], 0, 0, 0, 0);
+            Y_Misc_SetBoxfillDepth(work->sprite[3], 1);
         } else {
-            work->sprite[0] = FUN_004229d0(task, work->origin, 3);
+            work->sprite[0] = Y_Misc_CreateBoxfillProcTask(task, work->origin, 3);
             work->position[0].x = work->origin.x;
             work->position[0].y = 0.0f;
             work->rect[0].width = 0x140;
             work->rect[0].height = (s32)work->origin.y;
-            FUN_00422c30(work->sprite[0], work->position[0], work->rect[0]);
-            FUN_00422c90(work->sprite[0], 0, 0, 0, 0);
-            FUN_00422c10(work->sprite[0], 1);
-            work->sprite[1] = FUN_004229d0(task, work->origin, 3);
+            Y_Misc_SetBoxfillRect(work->sprite[0], work->position[0], work->rect[0]);
+            Y_Misc_SetBoxfillColor(work->sprite[0], 0, 0, 0, 0);
+            Y_Misc_SetBoxfillDepth(work->sprite[0], 1);
+            work->sprite[1] = Y_Misc_CreateBoxfillProcTask(task, work->origin, 3);
             work->position[1].x = work->origin.x - 76.0f;
             work->position[1].y = 0.0f;
             work->rect[1].width = 0x4c;
             work->rect[1].height = (s32)(work->origin.y + 126.0f);
-            FUN_00422c30(work->sprite[1], work->position[1], work->rect[1]);
-            FUN_00422c90(work->sprite[1], 0, 0, 0, 0);
-            FUN_00422c10(work->sprite[1], 1);
-            work->sprite[2] = FUN_004229d0(task, work->origin, 3);
+            Y_Misc_SetBoxfillRect(work->sprite[1], work->position[1], work->rect[1]);
+            Y_Misc_SetBoxfillColor(work->sprite[1], 0, 0, 0, 0);
+            Y_Misc_SetBoxfillDepth(work->sprite[1], 1);
+            work->sprite[2] = Y_Misc_CreateBoxfillProcTask(task, work->origin, 3);
             work->position[2].x = work->origin.x - 76.0f;
             work->position[2].y = work->origin.y + 126.0f;
             work->rect[2].width = 0xca;
             work->rect[2].height = 0x4c;
-            FUN_00422c30(work->sprite[2], work->position[2], work->rect[2]);
-            FUN_00422c90(work->sprite[2], 0, 0, 0, 0);
-            FUN_00422c10(work->sprite[2], 1);
-            work->sprite[3] = FUN_004229d0(task, work->origin, 3);
+            Y_Misc_SetBoxfillRect(work->sprite[2], work->position[2], work->rect[2]);
+            Y_Misc_SetBoxfillColor(work->sprite[2], 0, 0, 0, 0);
+            Y_Misc_SetBoxfillDepth(work->sprite[2], 1);
+            work->sprite[3] = Y_Misc_CreateBoxfillProcTask(task, work->origin, 3);
             work->position[3].x = work->origin.x + 126.0f;
             work->position[3].y = work->origin.y;
             work->rect[3].width = 0x140;
             work->rect[3].height = 0xca;
-            FUN_00422c30(work->sprite[3], work->position[3], work->rect[3]);
-            FUN_00422c90(work->sprite[3], 0, 0, 0, 0);
-            FUN_00422c10(work->sprite[3], 1);
+            Y_Misc_SetBoxfillRect(work->sprite[3], work->position[3], work->rect[3]);
+            Y_Misc_SetBoxfillColor(work->sprite[3], 0, 0, 0, 0);
+            Y_Misc_SetBoxfillDepth(work->sprite[3], 1);
         }
         work->state = 1;
         break;
@@ -6829,7 +6829,7 @@ u32 FUN_00434770(KwlnTask* task, f32 reach, f32 threshold, const YVec3f* target)
     if (!(length < threshold)) {
         FUN_004344f0(&result, task, &work->goal, &position, reach);
         duration = K_VPad_GetMoveSpeed();
-        func_001afa20(work->body->unk_170, &result, duration);
+        K_FldFrame_AddMovePoint(work->body->unk_170, &result, duration);
         work->goal = result;
     } else {
         delta.x = position.x - mdlGetMatrix(work->mainModel->mdl)->pos.x;
@@ -6922,7 +6922,7 @@ u32 FUN_00434920(KwlnTask *task, const YVec3f *target, f32 limit, f32 reach)
                 break;
             }
             duration = K_VPad_GetMoveSpeed();
-            func_001afa20(work->body->unk_170, &result, duration);
+            K_FldFrame_AddMovePoint(work->body->unk_170, &result, duration);
             work->goal = result;
         } else if (length < limit) {
             reached = 1;
@@ -7328,7 +7328,7 @@ s32 FUN_004359f0(KwlnTask *task, s32 startX, s32 startY, YVec3f *position, s8 go
     work->savedY = startY;
     work->position.x = pos.x;
     work->position.z = pos.z;
-    func_001b00c0(work->body->unk_170);
+    K_FldFrame_ClearMovePoints(work->body->unk_170);
     K_FldFrame_SetMovePathMode(work->body->unk_170, 0);
     for (i = 0; i < 0x100; i++) {
         node = &work->path[i];
@@ -7441,7 +7441,7 @@ void FUN_00435c00(KwlnTask *task)
     switch (work->unk_1223) {
     case 0:
         K_FldFrame_SetMovePathMode(work->body->unk_170, 1);
-        func_001b00c0(work->body->unk_170);
+        K_FldFrame_ClearMovePoints(work->body->unk_170);
         if (K_FldEvent_IsUnitWithinDistOfHero(work->body, 800.0f) == 0) {
             if (K_Scene_001a0250() == 1 || func_001a02c0() == 1) {
                 work->unk_1223 = 1;
@@ -7507,7 +7507,7 @@ void FUN_00435c00(KwlnTask *task)
         if (withinHero == 1) {
             K_FldFrame_SetMovePathMode(work->body->unk_170, 0);
             gUnitSlotFlag[work->unitIndex] = work->unitIndex;
-            func_001b00c0(work->body->unk_170);
+            K_FldFrame_ClearMovePoints(work->body->unk_170);
             work->goal = mdlGetMatrix(work->mainModel->mdl)->pos;
             work->unk_1223 = 8;
             break;
@@ -7544,7 +7544,7 @@ void FUN_00435c00(KwlnTask *task)
             work->unk_1223 = 9;
             break;
         }
-        func_001b00c0(work->body->unk_170);
+        K_FldFrame_ClearMovePoints(work->body->unk_170);
         break;
     }
     case 9:
@@ -7591,7 +7591,7 @@ void FUN_00435c00(KwlnTask *task)
         withinHero = K_FldEvent_IsUnitWithinDistOfHero(body, 800.0f) != 0;
         if (withinHero == 1) {
             FUN_00434c90(work->unitIndex);
-            func_001b00c0(work->body->unk_170);
+            K_FldFrame_ClearMovePoints(work->body->unk_170);
             work->unk_1223 = 0xB;
         } else if (K_Scene_001a0250() == 1 || func_001a02c0() == 1) {
             work->unk_1223 = 1;
@@ -7621,7 +7621,7 @@ void FUN_00435c00(KwlnTask *task)
                 work->unk_1223 = 0xC;
                 break;
             }
-            func_001b00c0(work->body->unk_170);
+            K_FldFrame_ClearMovePoints(work->body->unk_170);
             break;
         }
         case 2: {
@@ -7834,7 +7834,7 @@ void FUN_00435c00(KwlnTask *task)
         break;
     }
     case 4:
-        if (func_001afa20(work->body->unk_170, &work->target, 25.6f) == 0) {
+        if (K_FldFrame_AddMovePoint(work->body->unk_170, &work->target, 25.6f) == 0) {
             if (K_FldFrame_CtlGetXGrid(gFldUnitsPc[0].resrc->collisCtlTask) == K_FldFrame_CtlGetXGrid(work->body->resrc->collisCtlTask)) {
                 if (K_FldFrame_CtlGetZGrid(gFldUnitsPc[0].resrc->collisCtlTask) == K_FldFrame_CtlGetZGrid(work->body->resrc->collisCtlTask)) {
                     work->unk_1223 = 0;
@@ -7859,7 +7859,7 @@ void FUN_00435c00(KwlnTask *task)
                 work->unk_1223 = 1;
             } else {
                 K_FldFrame_SetMovePathMode(work->body->unk_170, 0);
-                if (func_001afa20(work->body->unk_170, &mdlGetMatrix(work->heroModel->mdl)->pos, 25.6f) != 0) {
+                if (K_FldFrame_AddMovePoint(work->body->unk_170, &mdlGetMatrix(work->heroModel->mdl)->pos, 25.6f) != 0) {
                     work->unk_1223 = 6;
                 }
                 break;
@@ -7878,7 +7878,7 @@ void FUN_00435c00(KwlnTask *task)
     case 13: {
         ResrcVecParam *res;
 
-        func_001b00c0(work->body->unk_170);
+        K_FldFrame_ClearMovePoints(work->body->unk_170);
         res = (ResrcVecParam *)MT_Scene_GetResListHead(0x12);
         nearest = 8000.0f;
         for (; res != NULL; res = (ResrcVecParam *)res->base.next) {
@@ -7891,7 +7891,7 @@ void FUN_00435c00(KwlnTask *task)
                 work->unk_1228 = res->vec100;
             }
         }
-        if (func_001afa20(work->body->unk_170, &work->unk_1228, 25.6f) != 0) {
+        if (K_FldFrame_AddMovePoint(work->body->unk_170, &work->unk_1228, 25.6f) != 0) {
             work->unk_1223 = 0xE;
             break;
         }
@@ -7943,12 +7943,12 @@ void FUN_00435c00(KwlnTask *task)
             break;
         }
         if (K_FldFrame_GetMovePointCount(work->body->unk_170) == 0) {
-            if (func_001afa20(work->body->unk_170, &mdlGetMatrix(work->heroModel->mdl)->pos, 25.6f) != 0) {
+            if (K_FldFrame_AddMovePoint(work->body->unk_170, &mdlGetMatrix(work->heroModel->mdl)->pos, 25.6f) != 0) {
                 work->unk_1223 = 0xF;
                 break;
             }
         } else if (improved != 0) {
-            func_001afa20(work->body->unk_170, &best, 25.6f);
+            K_FldFrame_AddMovePoint(work->body->unk_170, &best, 25.6f);
             break;
         }
         break;
@@ -8091,7 +8091,7 @@ void FUN_00438010(KwlnTask *task)
         work->savedY = work->mapY;
         work->position.x = work->mapX * 800.0f;
         work->position.z = work->mapY * 800.0f;
-        func_001b00c0(work->body->unk_170);
+        K_FldFrame_ClearMovePoints(work->body->unk_170);
         switch (work->unitIndex) {
         case 1:
             work->phase = 0;
@@ -8138,9 +8138,9 @@ void FUN_00438010(KwlnTask *task)
             }
             if (work->unk_100 == 0) {
                 K_FldFrame_SetMovePathMode(work->body->unk_170, 0);
-                func_001b00c0(work->body->unk_170);
+                K_FldFrame_ClearMovePoints(work->body->unk_170);
                 FUN_00437e80(&spot, work->unitIndex);
-                if (func_001afa20(work->body->unk_170, &spot, 25.6f) != 0) {
+                if (K_FldFrame_AddMovePoint(work->body->unk_170, &spot, 25.6f) != 0) {
                     work->unk_1220 = 5;
                     goto waitDone; /* shared exit: case 5 tail, measured nd 16 when duplicated inline */
                 }
@@ -8174,7 +8174,7 @@ void FUN_00438010(KwlnTask *task)
         work->unk_1220 = 3;
         return;
     case 3:
-        if (func_001afa20(work->body->unk_170, &work->target, 25.6f) != 0 &&
+        if (K_FldFrame_AddMovePoint(work->body->unk_170, &work->target, 25.6f) != 0 &&
             ((s16)(RpRandom() % 100) >= 10 || func_001aff70(work->body->unk_170, 0x3C) != 0)) {
             work->position = work->target;
             work->unk_1220 = 1;
@@ -8209,7 +8209,7 @@ waitDone:
             work->unk_1222 = 0;
             return;
         }
-        func_001b00c0(work->body->unk_170);
+        K_FldFrame_ClearMovePoints(work->body->unk_170);
         K_FldFrame_SetMovePathMode(work->body->unk_170, 0);
         here = mdlGetMatrix(work->body->mdl)->pos;
         there = work->collision->spawn.vec100;
@@ -8223,7 +8223,7 @@ waitDone:
         aim.x = aim.x + there.x;
         aim.y = aim.y + there.y;
         aim.z = aim.z + there.z;
-        func_001afa20(work->body->unk_170, &aim, 25.6f);
+        K_FldFrame_AddMovePoint(work->body->unk_170, &aim, 25.6f);
         work->unk_1220 = 7;
     case 7:
         if (K_FldFrame_GetMovePointCount(work->body->unk_170) == 0) {
@@ -8289,13 +8289,13 @@ waitDone:
                     while (i < 0x14) {
                         itemId = work->collision->work->type;
                         if (itemId == func_00170a40(gFldUnitsPc[work->unitIndex].charId, i)) {
-                            func_00170b20(gFldUnitsPc[work->unitIndex].charId, i, itemId);
-                            amount = func_00170ab0(gFldUnitsPc[work->unitIndex].charId, i);
+                            datSetEquipPairId(gFldUnitsPc[work->unitIndex].charId, i, itemId);
+                            amount = datGetEquipPairValue(gFldUnitsPc[work->unitIndex].charId, i);
                             amount += work->collision->work->count;
                             if (amount > 0x63) {
                                 amount = 0x63;
                             }
-                            func_00170b90(gFldUnitsPc[work->unitIndex].charId, i, amount);
+                            datSetEquipPairValue(gFldUnitsPc[work->unitIndex].charId, i, amount);
                             found = 1;
                             break;
                         }
@@ -8304,9 +8304,9 @@ waitDone:
                     if (found == 0) {
                         j = 0;
                         while (j < 0x14) {
-                            if (func_00170ab0(gFldUnitsPc[work->unitIndex].charId, j) <= 0) {
-                                func_00170b20(gFldUnitsPc[work->unitIndex].charId, j, work->collision->work->type);
-                                func_00170b90(gFldUnitsPc[work->unitIndex].charId, j, work->collision->work->count);
+                            if (datGetEquipPairValue(gFldUnitsPc[work->unitIndex].charId, j) <= 0) {
+                                datSetEquipPairId(gFldUnitsPc[work->unitIndex].charId, j, work->collision->work->type);
+                                datSetEquipPairValue(gFldUnitsPc[work->unitIndex].charId, j, work->collision->work->count);
                                 break;
                             }
                             j++;
@@ -8386,7 +8386,7 @@ void FUN_00439520(KwlnTask *task)
             return;
         }
         K_FldFrame_SetMovePathMode(work->body->unk_170, 0);
-        func_001b00c0(work->body->unk_170);
+        K_FldFrame_ClearMovePoints(work->body->unk_170);
         if (gYFollowerDash == 0) {
             target = func_001c6720(&gFldUnitsPc[0], radius->unk_14);
             if (K_FldEvent_IsUnitWithinDistOfHero(work->body, 800.0f) == 0) {
@@ -8416,7 +8416,7 @@ void FUN_00439520(KwlnTask *task)
             point.y = point.y + targetPos.y;
             point.z = point.z + targetPos.z;
             resultA = point;
-            func_001afa20(work->body->unk_170, &resultA, 25.6f);
+            K_FldFrame_AddMovePoint(work->body->unk_170, &resultA, 25.6f);
             work->unk_1218 = 1;
             return;
         }
@@ -8466,7 +8466,7 @@ void FUN_00439520(KwlnTask *task)
             point.y = point.y + targetPos.y;
             point.z = point.z + targetPos.z;
             resultB = point;
-            func_001afa20(work->body->unk_170, &resultB, 25.6f);
+            K_FldFrame_AddMovePoint(work->body->unk_170, &resultB, 25.6f);
             work->unk_1218 = 1;
             return;
         }
@@ -9184,7 +9184,7 @@ void FUN_0043bf50(KwlnTask *task)
 
     switch (work->unk_1255) {
     case 0:
-        func_001b00c0(work->body->unk_170);
+        K_FldFrame_ClearMovePoints(work->body->unk_170);
         K_FldFrame_SetMovePathMode(work->body->unk_170, 0);
         {
             RwV3d from = mdlGetMatrix(work->body->mdl)->pos;
@@ -9202,7 +9202,7 @@ void FUN_0043bf50(KwlnTask *task)
             aim.x = aim.x + hero.x;
             aim.y = aim.y + hero.y;
             aim.z = aim.z + hero.z;
-            func_001afa20(work->body->unk_170, &aim, 25.6f);
+            K_FldFrame_AddMovePoint(work->body->unk_170, &aim, 25.6f);
         }
         work->unk_1255 = 1;
     case 1:

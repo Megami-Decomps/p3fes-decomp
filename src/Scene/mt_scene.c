@@ -342,7 +342,7 @@ u16 FUN_003b5e90(u16 resId)
     return resTypeId;
 }
 // FUN_003B5F70
-u16 FUN_003b5f70(u16 resId)
+u16 MT_Scene_CreateResType07(u16 resId)
 {
     u16 resTypeId;
     ResrcManager* resManager;
@@ -403,7 +403,7 @@ u16 MT_Scene_CreateResModelChar(u16 resId, u16 shadowParam, Model* mdl)
     return resTypeId;
 }
 // FUN_003B6180
-u16 FUN_003b6180(u16 resId, Model* mdl)
+u16 MT_Scene_CreateResModelUnk(u16 resId, Model* mdl)
 {
     u16 resTypeId;
     Resrc* res;
@@ -511,7 +511,7 @@ u16 MT_Scene_CreateResLightNpc(u16 resId)
 extern const char D_006A2C00_abs[];
 
 // FUN_003B64C0
-u16 FUN_003b64c0(u32 resId, const void* effectSrc, u8 mode)
+u16 MT_Scene_CreateResType06(u32 resId, const void* effectSrc, u8 mode)
 {
     u16 resTypeId;
     ResrcEffect* res;
@@ -583,7 +583,7 @@ u16 MT_Scene_CreateResModelFld(u16 resId, Model* mdl)
     return resTypeId;
 }
 // FUN_003B66B0
-u16 FUN_003b66b0(u16 resId, void* handle)
+u16 MT_Scene_CreateResType11(u16 resId, void* handle)
 {
     u16 resTypeId;
     ResrcEffect* res;
@@ -616,7 +616,7 @@ u16 FUN_003b66b0(u16 resId, void* handle)
     return resTypeId;
 }
 // FUN_003B6790
-u16 FUN_003b6790(u16 resId, void* data)
+u16 MT_Scene_CreateResFld(u16 resId, void* data)
 {
     u16 resTypeId;
     ResrcFld* res;
@@ -649,7 +649,7 @@ u16 FUN_003b6790(u16 resId, void* data)
     return resTypeId;
 }
 // FUN_003B6870
-u16 FUN_003b6870(u16 resId, RwV3d* center, f32 extentX, f32 extentY, f32 extentZ, RwRGBA color)
+u16 MT_Scene_CreateResFldHit(u16 resId, RwV3d* center, f32 extentX, f32 extentY, f32 extentZ, RwRGBA color)
 {
     u16 resTypeId;
     ResrcFldHit* res;
@@ -681,7 +681,7 @@ u16 FUN_003b6870(u16 resId, RwV3d* center, f32 extentX, f32 extentY, f32 extentZ
     return resTypeId;
 }
 // FUN_003B69A0
-u16 FUN_003b69a0(u16 resId, RwV3d* center, f32 extentX, f32 extentY, f32 extentZ, RwRGBA color)
+u16 MT_Scene_CreateResType21(u16 resId, RwV3d* center, f32 extentX, f32 extentY, f32 extentZ, RwRGBA color)
 {
     u16 resTypeId;
     ResrcFldHit* res;
@@ -713,7 +713,7 @@ u16 FUN_003b69a0(u16 resId, RwV3d* center, f32 extentX, f32 extentY, f32 extentZ
     return resTypeId;
 }
 // FUN_003B6AD0
-u16 FUN_003b6ad0(u32 resId, RwV3d* vec, f32 value)
+u16 MT_Scene_CreateResType14(u32 resId, RwV3d* vec, f32 value)
 {
     Resrc* res;
     u16 resTypeId;
@@ -733,7 +733,7 @@ u16 FUN_003b6ad0(u32 resId, RwV3d* vec, f32 value)
     return resTypeId;
 }
 // FUN_003B6B90
-u16 FUN_003b6b90(u16 resId, RwV3d* vec, f32 value)
+u16 MT_Scene_CreateResType15(u16 resId, RwV3d* vec, f32 value)
 {
     Resrc* res;
     u16 resTypeId;
@@ -756,7 +756,7 @@ u16 FUN_003b6b90(u16 resId, RwV3d* vec, f32 value)
  
  
 // FUN_003B6C50
-u16 FUN_003b6c50(u16 resId, RwV3d* vec, f32 value)
+u16 MT_Scene_CreateResType16(u16 resId, RwV3d* vec, f32 value)
 {
     Resrc* res;
     u16 resTypeId;
@@ -776,7 +776,7 @@ u16 FUN_003b6c50(u16 resId, RwV3d* vec, f32 value)
     return resTypeId;
 }
 // FUN_003B6D10
-u16 FUN_003b6d10(u16 resId, RwV3d* vec, f32 value)
+u16 MT_Scene_CreateResType17(u16 resId, RwV3d* vec, f32 value)
 {
     Resrc* res;
     u16 resTypeId;
@@ -796,7 +796,7 @@ u16 FUN_003b6d10(u16 resId, RwV3d* vec, f32 value)
     return resTypeId;
 }
 // FUN_003B6DD0
-u16 FUN_003b6dd0(u32 resId, RwV3d* vec, f32 value)
+u16 MT_Scene_CreateResType18(u32 resId, RwV3d* vec, f32 value)
 {
     Resrc* res;
     u16 resTypeId;
@@ -816,7 +816,7 @@ u16 FUN_003b6dd0(u32 resId, RwV3d* vec, f32 value)
     return resTypeId;
 }
 // FUN_003B6E90
-u16 FUN_003b6e90(u32 resId, RwV3d* vec, f32 value)
+u16 MT_Scene_CreateResType19(u32 resId, RwV3d* vec, f32 value)
 {
     Resrc* res;
     u16 resTypeId;
@@ -836,7 +836,7 @@ u16 FUN_003b6e90(u32 resId, RwV3d* vec, f32 value)
     return resTypeId;
 }
 // FUN_003B6F50
-u16 FUN_003b6f50(u32 resId, u32 state, f32 value, RwMatrix* matrix, RwV3d* vec, f32 value118, f32 value11c)
+u16 MT_Scene_CreateResType20(u32 resId, u32 state, f32 value, RwMatrix* matrix, RwV3d* vec, f32 value118, f32 value11c)
 {
     u16 resTypeId;
     ResrcType20* res;

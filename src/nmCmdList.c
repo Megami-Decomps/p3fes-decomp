@@ -798,7 +798,7 @@ void FUN_003c73e0(u32 flags)
         return;
     FUN_003a3e90(win->handle, flags);
 }
-extern u32 FUN_003a30c0(s32 handleIndex, s32 recordIndex, u16 textIndex);
+extern u32 itfMesMngRequestMessage(s32 handleIndex, s32 recordIndex, u16 textIndex);
 
 // FUN_003C7430
 u32 FUN_003c7430(s32 recordIndex)
@@ -815,7 +815,7 @@ u32 FUN_003c7430(s32 recordIndex)
         } else {
             FUN_003a4360(win->handle, 4);
             FUN_003a3e10(win->handle, 0x200000);
-            FUN_003a30c0(win->handle, recordIndex, 0);
+            itfMesMngRequestMessage(win->handle, recordIndex, 0);
             FUN_003a27c0(win->handle, -1);
             result = 1;
             win->openState = 1;

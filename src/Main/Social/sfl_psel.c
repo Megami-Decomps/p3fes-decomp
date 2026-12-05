@@ -72,7 +72,7 @@ void func_00215aa0(void)
     sSflPsel = NULL;
 }
 
-extern DatPersonaWork* FUN_001749a0(u16 personaId);
+extern DatPersonaWork* datPersonaGetHeroPersonaById(u16 personaId);
 
 /* Opens the persona selection list: collects the hero's personas except the one equipped, fills each entry's level and arcana,
  * sets up the header/footer/count/scroll-bar sprites and the cursor, and builds the panels. */
@@ -127,9 +127,9 @@ void func_00215b00(void)
             const DatPersonaTableEntry* row = &gPersonaTable[entry->id];
             entry->level = row->baseLevel;
         } else {
-            entry->level = FUN_001749a0(entry->id)->level;
+            entry->level = datPersonaGetHeroPersonaById(entry->id)->level;
         }
-        entry->arcana = FUN_00173280(entry->id);
+        entry->arcana = datPersonaGetArcana(entry->id);
     }
     func_0021d3b0(&work->header[0], func_0021cca0(sprite, 0x31));
     func_0021eac0(&work->header[0], func_0021ea00(0x28));
@@ -567,7 +567,7 @@ void func_002170c0(void)
     for (i = 0; i < work->visibleCount; i++)
     {
         SflPselPanel* panel = &work->panels[i];
-        FUN_003b0d70(panel->fontHandle, 0x1220,
+        frFontSetLinePosition(panel->fontHandle, 0x1220,
                       (s32)(i * 0x21 + 0x5d) * 8);
         func_003b0e20(
             panel->fontHandle,
@@ -588,7 +588,7 @@ void func_002172c0(void)
     {
         /* Lever E.5: materialize panel pointer first for base-first addu. */
         SflPselPanel* panel = &work->panels[i];
-        FUN_003b0170(panel->fontHandle);
+        frFontListReleaseWhenFaded(panel->fontHandle);
     }
 }
 
@@ -605,7 +605,7 @@ void func_00217350(void)
     {
         /* Lever E.5: materialize panel pointer first for base-first addu. */
         SflPselPanel* panel = &work->panels[i];
-        FUN_003b0170(panel->fontHandle);
+        frFontListReleaseWhenFaded(panel->fontHandle);
     }
     func_002170c0();
 }
@@ -1194,7 +1194,7 @@ void func_00218b20(void* panel, const SflPselEntry* entry, s32 selected,
     }
     rect[0] = x + 290.0f;
     rect[1] = y + 93.0f;
-    FUN_003b0d70(destination->fontHandle,
+    frFontSetLinePosition(destination->fontHandle,
                   (s32)rect[0] << 4, (s32)rect[1] << 3);
     if (selected != 0)
     {
@@ -1349,7 +1349,7 @@ void func_00219b00(void)
     K_ASSERT(sSflPsel != NULL, 0xcb);
     work = sSflPsel;
     K_ASSERT((work->flags & 8) != 0, 0x81b);
-    FUN_003b0170(work->previewPanel.fontHandle);
+    frFontListReleaseWhenFaded(work->previewPanel.fontHandle);
     work->flags &= ~8u;
 }
 

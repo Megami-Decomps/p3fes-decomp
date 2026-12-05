@@ -47,7 +47,7 @@
 #include "h_permixefc.h"
 #include "Event/mt_misc.h"
 extern u32 func_001a02c0(void);
-extern void* func_001a91b0(void* task, const RwV3d* pos);
+extern void* K_FldFrame_StartEplSlot(void* task, const RwV3d* pos);
 extern void K_FldFrame_SetEplSlotStatus(void* task, void* handle, u32 value);
 extern KwlnTask* K_FldUnit_CreateBadstatCtlTask(KwlnTask* parent, FldUnit* unit);
 typedef struct FldUnitNode
@@ -1101,11 +1101,11 @@ static inline s32 K_Event_WorldToCell(f32 value)
 
 /* Places the field unit of every extra party unit that a battle start leaves disabled on the first of five spots around the hero's cell that
  * no field unit, object or placed teleport marker is within 70 units of. */
-/* measured: func_001c8120 nd 753 -> 0 needs opt_loop_invariants on (retail hoists the unit table base and the spot address out of the scans). */
+/* measured: K_FldEvent_PlaceExtraPartyInHeroCell nd 753 -> 0 needs opt_loop_invariants on (retail hoists the unit table base and the spot address out of the scans). */
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_001c8120
-void func_001c8120(BtlStartInfo* startInfo)
+void K_FldEvent_PlaceExtraPartyInHeroCell(BtlStartInfo* startInfo)
 {
     RwV3d partyDelta;
     RwV3d enemyDelta;
@@ -1291,7 +1291,7 @@ extern void K_FldCamera_SetPlayerResrcByTypeid(KwlnTask* cameraTask, u16 resType
 extern void K_Encount_SetPaused(u32 paused);
 extern void func_001d5c10(KwlnTask* cameraTask, u32 type);
 extern void func_003b5ab0(void);
-extern void func_001c8120(BtlStartInfo* startInfo);
+extern void K_FldEvent_PlaceExtraPartyInHeroCell(BtlStartInfo* startInfo);
 extern void func_001dd530(KwlnTask* task, const RwV3d* position);
 /* Whether the hero stands within 200 units of the field model of scene resource 0x2bff. Retail allocates its delta vector
  * like an inline function's local (after the caller's block locals, before the expanded func_001c7270's), and keeps one result
@@ -1437,7 +1437,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
     K_FldEvent_001cd650(K_Field_Get()->eventTask, gFldEventInputLocked);
     if (work->eventType > 0 && work->battleTask == NULL && FUN_0045af40() == 0 && work->unk_10 == 0) {
         func_00109f60(3, 0);
-        FUN_003952d0(0, 0x87, 3);
+        mtMiscPlayEventAdx(0, 0x87, 3);
         H_Fade_FadeOut();
         H_Fade_SetDuration(0x5a);
         H_Fade_SetType(6);
@@ -2046,7 +2046,7 @@ swing:
         if (mdlAnimGetCurrentFrame(work->target->mdl, 0) >= 13.0f) {
             hitEffectPos = mdlGetMatrix(gFldUnitsPc[FUN_00453480()].mdl)->pos;
             hitEffectPos.y += 100.0f;
-            effectHandle = func_001a91b0(K_Field_Get()->battleEffectTasks[0], &hitEffectPos);
+            effectHandle = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[0], &hitEffectPos);
             K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[0], effectHandle, 3);
             H_Pad_StartRumblePattern(3, 0xff, 3, 0);
             sdkSndStartStream(0, 7, 3, 0);
@@ -2074,7 +2074,7 @@ swing:
         battleEffectPos.y += 50.0f;
         if (datGetScenarioMode() == 1) {
             swingAxis = sFldEventSwingAxis;
-            effectHandle = func_001a91b0(K_Field_Get()->battleEffectTasks[8], &battleEffectPos);
+            effectHandle = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[8], &battleEffectPos);
             effectMatrix = *mdlGetMatrix(gFldUnitsPc[0].mdl);
             effectMatrix.pos.z = 0.0f;
             effectMatrix.pos.y = 0.0f;
@@ -2084,7 +2084,7 @@ swing:
             func_001a9330(K_Field_Get()->battleEffectTasks[8], effectHandle, &effectMatrix);
             K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[8], effectHandle, 3);
         } else {
-            effectHandle = func_001a91b0(K_Field_Get()->battleEffectTasks[0], &battleEffectPos);
+            effectHandle = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[0], &battleEffectPos);
             K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[0], effectHandle, 3);
         }
         sdkSndStartStream(0, 7, 3, 0);
@@ -2133,7 +2133,7 @@ swing:
                 sdkSndStartStream(1, 9, 2, 0xc);
                 work->unk_e8 = 1;
                 if (mdlGetHelperMatrix(gFldUnitsPc[0].mdl->attachedWpns[0].wpnMdl, 0x12c, &weaponMatrix) != 0) {
-                    hitHandle = func_001a91b0(K_Field_Get()->battleEffectTasks[7], &weaponMatrix.pos);
+                    hitHandle = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[7], &weaponMatrix.pos);
                     func_001a9330(K_Field_Get()->battleEffectTasks[7], hitHandle, &weaponMatrix);
                 }
             }
@@ -2149,7 +2149,7 @@ swing:
                 if (K_FldFrame_Raycast(hitLine, &hitGround) == 1) {
                     hitPos.y = hitGround.y;
                 }
-                hitHandle = func_001a91b0(K_Field_Get()->battleEffectTasks[9], &hitPos);
+                hitHandle = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[9], &hitPos);
                 K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[9], hitHandle, 3);
             }
         }
@@ -2193,7 +2193,7 @@ swing:
                     killEffectPos = mdlGetMatrix(unit->mdl)->pos;
                     killEffectPos.y += 50.0f;
                     sdkSndStartStream(1, 8, 2, 8);
-                    func_001a91b0(K_Field_Get()->battleEffectTasks[4], &killEffectPos);
+                    K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[4], &killEffectPos);
                     K_FldUnit_Destroy(work->target);
                     if (work->weaponType == 6) {
                         blend = 0;
@@ -2356,7 +2356,7 @@ swing:
                 K_Fldrc_DestroyFldPac();
                 K_Fldrc_DestroyFldFpc();
                 func_00109f60(3, 0);
-                FUN_003952d0(0, 0x87, 3);
+                mtMiscPlayEventAdx(0, 0x87, 3);
                 D_007CE27C = 0;
                 if (work->objScrTask != NULL) {
                     kwlnTaskDestroyWithHierarchy(work->objScrTask);
@@ -2437,7 +2437,7 @@ swing:
     case 18:
         if (func_001dd600() != 1 || func_0018c0a0(K_Field_Get()->unk_28) != 0) {
             FUN_00453470(-1);
-            func_001c8120(&work->startInfo);
+            K_FldEvent_PlaceExtraPartyInHeroCell(&work->startInfo);
             K_FldUnit_RestorePcUnits(1);
             if (func_001dd600() == 1) {
                 func_001dd8e0();
@@ -2493,9 +2493,9 @@ swing:
             func_001a9850();
             if (gMtScene->fldMajorId == 0x1f) {
                 if (datGetFlag(0xe39) != 0) {
-                    FUN_003952d0(0, 0x2cf, 3);
+                    mtMiscPlayEventAdx(0, 0x2cf, 3);
                 } else {
-                    FUN_003952d0(0, 0x2d0, 3);
+                    mtMiscPlayEventAdx(0, 0x2d0, 3);
                 }
             }
             K_FldDungeon_StartEffectEpl();

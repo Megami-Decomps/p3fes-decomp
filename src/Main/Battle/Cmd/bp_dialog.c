@@ -25,7 +25,7 @@ void bpDialog0025be00(void)
 {
     K_ASSERT(gBpDialogWork != NULL, 0x3c);
     if (gBpDialogWork->flags & 1) {
-        FUN_003b0170(gBpDialogWork->titleNode);
+        frFontListReleaseWhenFaded(gBpDialogWork->titleNode);
     }
     gBpDialogWork = NULL;
 }
@@ -361,9 +361,9 @@ void FUN_0025cd30(void)
 
     K_ASSERT(gBpDialogWork != NULL, 0x3c);
     dialog = gBpDialogWork;
-    FUN_003b0170(dialog->titleNode);
-    FUN_003b0170(dialog->yesNode);
-    FUN_003b0170(dialog->noNode);
+    frFontListReleaseWhenFaded(dialog->titleNode);
+    frFontListReleaseWhenFaded(dialog->yesNode);
+    frFontListReleaseWhenFaded(dialog->noNode);
     dialog->flags &= ~4u;
 }
 

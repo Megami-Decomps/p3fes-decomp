@@ -14,9 +14,9 @@ typedef struct Model Model;
 void fclMisc003c9b00(KwlnTask* task, void* paramA, void* block);
 u32 fclMisc003c9c10(KwlnTask* task, void* paramA, void* paramB);
 void fclMesWindowSetUserData(KwlnTask* window, u32 userData);
-KwlnTask *FUN_003c9850(KwlnTask *parent, s32 facility, u16 width, u16 height);
+KwlnTask *psStatusStart(KwlnTask *parent, s32 facility, u16 width, u16 height);
 u32 fclMisc003c9ab0(KwlnTask* task);
-void FUN_003c9d00(KwlnTask* task, u32 flags);
+void psStatusSetStateON(KwlnTask* task, u32 flags);
 void FUN_003c9e00(KwlnTask* task, u16 value);
 void FUN_003c9e30(KwlnTask* task, s8 count, s8 index);
 void FUN_003c9e70(KwlnTask* task, s8 value);
@@ -190,7 +190,7 @@ void fclMiscOrStateFlags(u32 flags);
 
 u32 FUN_003c8de0(s32 slotIndex, s32 argA, s32 argB, u16 mode);
 
-void* FUN_003cfe50(KwlnTask* task);
+void* fclBankManagerUpdateTask(KwlnTask* task);
 
 struct FclBankTable;
 struct FclBankTable* fclCombine003cf120(void);
@@ -199,11 +199,11 @@ void fclMesWindowSetUserData(KwlnTask* window, u32 userData);
 
 u32 fclMisc003c9ab0(KwlnTask* task);
 
-KwlnTask *FUN_003c9850(KwlnTask *parent, s32 facility, u16 width, u16 height);
+KwlnTask *psStatusStart(KwlnTask *parent, s32 facility, u16 width, u16 height);
 
 void fclMisc003c9b00(KwlnTask* task, void* paramA, void* block);
 
-void FUN_003c9d00(KwlnTask* task, u32 flags);
+void psStatusSetStateON(KwlnTask* task, u32 flags);
 
 void FUN_003c9e00(KwlnTask* task, u16 value);
 

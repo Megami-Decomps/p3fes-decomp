@@ -58,7 +58,7 @@ typedef struct
 } SeqField2;
 
 // FUN_001b77b0
-void FUN_001b77b0(s32 isRestored, void* seqData)
+void K_Seq_CallField(s32 isRestored, void* seqData)
 {
     const s16* params;
     u32* field;
