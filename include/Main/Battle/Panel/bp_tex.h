@@ -87,11 +87,11 @@ void bpTexCollectLeafPos(struct SflCardNode* node, struct SflResultPanel** panel
 void bpTexCollectLeaves(void* node, void* values, s32* count);
 void bpTexBuildPosition(f32* output, u32 index, void* source, u32 count);
 void bpTexBuildFixedPosition(f32* output, void* source);
-void func_0021f0c0(void* work);
-void func_0021f140(void);
+void bcmPanelInit(void* work);
+void bcmPanelDestroy(void);
 void func_0021f150(u32 selection);
 void func_0021f3c0(void);
-void func_0021f410(void);
+void bcmPanelDraw(void);
 void func_00221b60(void);
 #endif
 

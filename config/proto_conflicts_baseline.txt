@@ -43,6 +43,7 @@ bpDialog0025bdf0 | 1
 bpRoot001fe9b0 | 1
 btlActionFindByUnit | 2
 btlCameraAdvanceKeyframes | 1
+btlCameraSetCurveDuration | 2
 btlCameraSetState | 1
 btlCameraUpdateStateAttackDownP | 1
 btlEffectAllocEntry | 1
@@ -107,7 +108,6 @@ func_0024da00 | 1
 func_0027b5b0 | 1
 func_00283fe0 | 1
 func_002a1e00 | 1
-func_002a3110 | 2
 func_002ba3a0 | 1
 func_002ba900 | 1
 func_002bfc50 | 1

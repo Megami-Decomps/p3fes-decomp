@@ -860,7 +860,7 @@ void btlPacketResetUnit(BtlUnit* unit)
 
 
 
-/* Removing this loses func_0027fc80 (MATCH nd0 -> MISMATCH nd18) - measured W161. */
+/* Removing this loses btlUnitGetPersonaAlphaColor (MATCH nd0 -> MISMATCH nd18) - measured W161. */
 
 
 

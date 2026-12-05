@@ -31,7 +31,7 @@ u32 FUN_0029a470(BtlAction* action);
 void FUN_0029a690(u16 genus);
 void FUN_0029a750(void);
 void FUN_0029abe0(BtlAction* action);
-u32 FUN_0029a320(BtlAction* action);
+u32 btlOrderRemoveActionAll(BtlAction* action);
 u32 FUN_0029a3e0(BtlAction* action);
 void FUN_0029ac70(BtlAction* action);
 

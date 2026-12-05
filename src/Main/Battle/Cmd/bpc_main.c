@@ -98,10 +98,10 @@ void bpcUpdate(void)
         K_Assert(sBpcMainSourceFile, 0x97);
     }
     work = gBpcWork;
-    func_0021c3f0(2);
-    func_0021c3f0(1);
-    func_0021c3f0(5);
-    func_0021c3f0(3);
+    bpResGetTexture(2);
+    bpResGetTexture(1);
+    bpResGetTexture(5);
+    bpResGetTexture(3);
     if (((~work->flags & 1) == 0) || ((~work->flags & 0x20) == 0))
     {
         if (work->blinkTimer < 0x3b)
@@ -252,10 +252,10 @@ void func_00243150(void)
 
     K_ASSERT(gBpcWork != NULL, 0x97);
     work = gBpcWork;
-    orderAtlas = func_0021c3f0(2);
-    statusAtlas = func_0021c3f0(1);
-    cursorAtlas = func_0021c3f0(5);
-    affinityAtlas = func_0021c3f0(3);
+    orderAtlas = bpResGetTexture(2);
+    statusAtlas = bpResGetTexture(1);
+    cursorAtlas = bpResGetTexture(5);
+    affinityAtlas = bpResGetTexture(3);
     if ((~work->flags & 1) == 0 || (~work->flags & 0x20) == 0) {
         if ((~work->flags & 0x100) != 0) {
             bpcDraw();
@@ -526,9 +526,9 @@ void func_002441b0(u32 mode)
 
     K_ASSERT(gBpcWork != NULL, 0x97);
     work = gBpcWork;
-    func_0021c3f0(2);
-    statusAtlas = func_0021c3f0(1);
-    func_0021c3f0(5);
+    bpResGetTexture(2);
+    statusAtlas = bpResGetTexture(1);
+    bpResGetTexture(5);
     K_ASSERT((~work->flags & 2) != 0, 0x269);
     K_ASSERT((s32)work->selectedCount > 0, 0x26a);
     printf("%d\n", mode);
@@ -899,8 +899,8 @@ void bpcUpdateAffinitySprites(void)
         K_Assert(sBpcMainSourceFile, 0x97);
     }
     work = gBpcWork;
-    tex1 = func_0021c3f0(1);
-    tex3 = func_0021c3f0(3);
+    tex1 = bpResGetTexture(1);
+    tex3 = bpResGetTexture(3);
     unit = func_001ff430(work->selectedIds[0]);
     if ((work->flags & 2) == 0)
     {
@@ -1050,9 +1050,9 @@ void bpcInitEntry(BpcUnitEntry* entry, u32 unitId)
         K_Assert(sBpcMainSourceFile, 0x97);
     }
     work = gBpcWork;
-    texOrder = func_0021c3f0(2);
-    texStatus = func_0021c3f0(1);
-    texCursor = func_0021c3f0(5);
+    texOrder = bpResGetTexture(2);
+    texStatus = bpResGetTexture(1);
+    texCursor = bpResGetTexture(5);
     entry->flags = 0;
     entry->pad_0x004 = 0;
     entry->unitId = unitId;
@@ -1280,8 +1280,8 @@ void bpcClassifyEntries(void)
         K_Assert(sBpcMainSourceFile, 0x97);
     }
     work = gBpcWork;
-    func_0021c3f0(2);
-    func_0021c3f0(1);
+    bpResGetTexture(2);
+    bpResGetTexture(1);
     selectedUnit = func_001ff430(work->selectedIds[0]);
     charId = selectedUnit->datUnit->id;
     for (i = 0; i < (s32)work->entryCount; i++)
@@ -1475,10 +1475,10 @@ void bpcDraw(void)
 
     K_ASSERT(gBpcWork != NULL, 0x97);
     work = gBpcWork;
-    orderAtlas = func_0021c3f0(2);
-    statusAtlas = func_0021c3f0(1);
-    cursorAtlas = func_0021c3f0(5);
-    affinityAtlas = func_0021c3f0(3);
+    orderAtlas = bpResGetTexture(2);
+    statusAtlas = bpResGetTexture(1);
+    cursorAtlas = bpResGetTexture(5);
+    affinityAtlas = bpResGetTexture(3);
     if ((~work->flags & 0x100) != 0) {
         work->flags |= 0x100;
     }

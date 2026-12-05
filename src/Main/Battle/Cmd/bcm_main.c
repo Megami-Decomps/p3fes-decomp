@@ -50,7 +50,7 @@ void bcmDestroyCommandResources(void);
 u32 bcmIsItemUsable(u32 id);
 void datSetAiTactic(s16, s16);
 int printf(const char*, ...);
-void func_0021f140(void);
+void bcmPanelDestroy(void);
 void func_0021f150(u32);
 void bcmStoreOwnedResource(FrFontLineLayout*);
 void func_00208570(void*);
@@ -99,12 +99,12 @@ BcmWork* gBcmWork; // 007ce2e8
 void FUN_00201A50(void);
 u32 FUN_00201AF0(void);
 void FUN_00201EF0(void);
-void FUN_00202010(void);
-void FUN_00202830(void);
+void bcmCreateSkillList(void);
+void bcmConfirmSkill(void);
 void itfMesMngDestroyHandle(s32);
 void func_0021f3c0(void);
 void FUN_00201880(void);
-void FUN_002024B0(void);
+void bcmCreateSkillRowTexts(void);
 void FUN_002025E0(void);
 void FUN_00202A10(void);
 void FUN_00203030(void);
@@ -124,10 +124,10 @@ void FUN_00206F70(void);
 void FUN_00207010(void);
 void FUN_002078A0(void);
 u32 FUN_00207960(u32 id);
-void FUN_00202BC0(void);
+void bcmDestroySkillList(void);
 void FUN_00202C90(void);
 void FUN_00202D70(void);
-void FUN_00203630(void);
+void bcmConfirmItem(void);
 void FUN_00203760(void);
 void FUN_00203850(void);
 void FUN_00203B70(void);
@@ -151,9 +151,9 @@ void FUN_002065A0(void);
 // resulting switch differently from the retail object.
 
 /* W420 verified: direct work indexing, sBcmTacticNames-relative strings, and corrected flag masks nd619/976B -> nd0/964B, window976B; rate 63.42% -> 0%. */
-// W419 negative probe: FUN_001FF890 direct gBcmWork flag pointer nd521/988B, window976B (over window), rate52.73%; reverted.
+// W419 negative probe: bcmBeginCommandInput direct gBcmWork flag pointer nd521/988B, window976B (over window), rate52.73%; reverted.
 // FUN_001FF890
-void FUN_001ff890(void)
+void bcmBeginCommandInput(void)
 {
     BcmWork* work;
     BmdHeader* message;
@@ -245,7 +245,7 @@ void FUN_001ff890(void)
 }
 
 // FUN_001FFC60
-void FUN_001FFC60(void)
+void bcmEndCommandInput(void)
 {
     BcmWork* work;
     BcmActionEntry* action;
@@ -299,7 +299,7 @@ void FUN_001FFC60(void)
     if (work->flags & 0x800000) bcmDestroyOwnedResourceImpl();
     if (work->flags & 0x2000) FUN_00206EB0();
     if (work->flags & 0x1000) FUN_00206310();
-    if (work->flags & 2) FUN_00202BC0();
+    if (work->flags & 2) bcmDestroySkillList();
     if (work->flags & 4) bcmDestroyCommandResources();
     if (work->flags & 8) FUN_00203B70();
     if (work->flags & 0x10) FUN_00204BE0();
@@ -328,7 +328,7 @@ u32 bseWasSelectionCancelled(void);
 u32 bseGetSelectionResult(void);
 
 // FUN_001FFF40
-void FUN_001FFF40(void)
+void bcmUpdate(void)
 {
     BcmWork* work;
     Battle* battle;
@@ -368,7 +368,7 @@ void FUN_001FFF40(void)
     work->panel.weight = (f32)work->panelFadeFrame / 16.0f;
     refresh = 0;
     if ((work->unk_0004 & 1) && (bcmPanel0022b4e0() == 0)) {
-        FUN_00202BC0();
+        bcmDestroySkillList();
         work->unk_0004 &= ~1;
     }
     if ((work->unk_0004 & 2) && (bcmPanel0022b4e0() == 0)) {
@@ -451,7 +451,7 @@ void FUN_001FFF40(void)
                                 }
                             } else {
                                 bcmDestroyOwnedResourceCallback();
-                                FUN_00202010();
+                                bcmCreateSkillList();
                                 refresh |= 3;
                             }
                             break;
@@ -572,7 +572,7 @@ void FUN_001FFF40(void)
                 refresh |= 1;
             } else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) {
                 if (!(work->rows[work->rowList.selected].flags & 1)) {
-                    FUN_00202830();
+                    bcmConfirmSkill();
                 }
             } else {
                 work->rowList.flags &= ~1u;
@@ -589,7 +589,7 @@ void FUN_001FFF40(void)
                 bcmFinishPanelTransition();
                 refresh |= 1;
             } else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) {
-                FUN_00203630();
+                bcmConfirmItem();
             } else {
                 work->itemList.flags &= ~1u;
                 func_0024a260(&work->itemList);
@@ -984,7 +984,7 @@ void FUN_001FFF40(void)
 #pragma opt_loop_invariants reset
 
 // FUN_002016B0
-void FUN_002016B0(void)
+void bcmDraw(void)
 {
     u32 state;
 
@@ -1002,12 +1002,12 @@ void FUN_002016B0(void)
     {
         return;
     }
-    func_0021f410();
+    bcmPanelDraw();
     func_00221b60();
 }
 
 // FUN_00201730
-void FUN_00201730(void* work)
+void bcmInit(void* work)
 {
     BcmWork* p;
 
@@ -1016,7 +1016,7 @@ void FUN_00201730(void* work)
     p->panelFlags = 0;
     p->unk_0008 = 0;
     p->unk_0020 = bpMisc001ff740();
-    func_0021f0c0(&p->panel);
+    bcmPanelInit(&p->panel);
     gBcmWork = p;
 }
 
@@ -1024,7 +1024,7 @@ void FUN_00201730(void* work)
 
 
 // FUN_00201780
-void FUN_00201780(void)
+void bcmDestroy(void)
 {
     BcmWork* work;
 
@@ -1044,7 +1044,7 @@ void FUN_00201780(void)
     }
     if (work->flags & 2)
     {
-        FUN_00202BC0();
+        bcmDestroySkillList();
     }
     if (work->flags & 4)
     {
@@ -1058,7 +1058,7 @@ void FUN_00201780(void)
     {
         FUN_00204BE0();
     }
-    func_0021f140();
+    bcmPanelDestroy();
     gBcmWork = NULL;
 }
 
@@ -1392,7 +1392,7 @@ void FUN_00201EF0(void)
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_00202010
-void FUN_00202010(void)
+void bcmCreateSkillList(void)
 {
     BcmWork* p;
     DatPersonaWork* persona;
@@ -1509,7 +1509,7 @@ void FUN_00202010(void)
         p->rowList.selected = 0;
         p->rowList.scroll = 0;
     }
-    FUN_002024B0();
+    bcmCreateSkillRowTexts();
     visible = p->unk_0074;
     if (visible > 4)
     {
@@ -1573,7 +1573,7 @@ static inline BcmRow* bcmListRow(BcmWork* work, s32 index)
 
 // Element addresses are held as pointer values: b210 adds base + scaled index before the member displacement (docs/matching-levers.md E.5).
 // FUN_002024B0
-void FUN_002024B0(void)
+void bcmCreateSkillRowTexts(void)
 {
     BcmWork* p;
     s32 i;
@@ -1660,7 +1660,7 @@ void FUN_002025E0(void)
 }
 
 // FUN_00202830
-void FUN_00202830(void)
+void bcmConfirmSkill(void)
 {
     BcmWork* work;
     BcmPanelRecordA* output;
@@ -1752,7 +1752,7 @@ void FUN_00202A10(void)
 
 // Element addresses are held as pointer values: b210 adds base + scaled index before the member displacement (docs/matching-levers.md E.5).
 // FUN_00202BC0
-void FUN_00202BC0(void)
+void bcmDestroySkillList(void)
 {
     s32 i;
     BcmWork* work;
@@ -2076,7 +2076,7 @@ void FUN_00203410(void)
     frFontSetFlagBits(2);
 }
 // FUN_00203630
-void FUN_00203630(void)
+void bcmConfirmItem(void)
 {
     BcmWork* work;
     BcmPanelRecordB* output;
@@ -2976,7 +2976,7 @@ void FUN_00205000(void)
 }
 #pragma pop
 // FUN_002053C0
-u32 FUN_002053C0(void)
+u32 bcmIsCommandDecided(void)
 {
     K_ASSERT(gBcmWork != NULL, 0x164);
     return gBcmWork->flags & 0x20;
@@ -3007,14 +3007,14 @@ void FUN_00205410(void)
 }
 
 // FUN_002054C0
-u32 FUN_002054C0(void)
+u32 bcmGetSelectedCommand(void)
 {
     K_ASSERT(gBcmWork != NULL, 0x164);
     return gBcmWork->commandMessageIndex;
 }
 
 // FUN_00205500
-u16 FUN_00205500(void)
+u16 bcmGetSelectedSkillId(void)
 {
     BcmWork* work;
 
@@ -3024,7 +3024,7 @@ u16 FUN_00205500(void)
 }
 
 // FUN_00205550
-u16 FUN_00205550(void)
+u16 bcmGetSelectedItemId(void)
 {
     BcmWork* work;
 
@@ -3034,7 +3034,7 @@ u16 FUN_00205550(void)
 }
 
 // FUN_002055A0
-u16 FUN_002055A0(void)
+u16 bcmGetSelectedPersonaId(void)
 {
     BcmWork* work;
 

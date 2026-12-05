@@ -26460,7 +26460,7 @@ void btlEplStepColorValueTargetFade(u8 *effect)
     if (total < count && total != 0) {
         return;
     }
-    mul = FUN_0029ea20();
+    mul = btlMainGetFieldLightSet();
     mode = 0;
     if (total != 0) {
         if (count <= param->fadeIn) {
@@ -26815,7 +26815,7 @@ void btlEplStepLightFadeInOut(u8 *effect)
     if (total < count && total != 0) {
         return;
     }
-    src = FUN_0029ea20();
+    src = btlMainGetFieldLightSet();
     mode = 0;
     if (total != 0) {
         if (count <= param->fadeIn) {

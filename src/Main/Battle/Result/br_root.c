@@ -877,7 +877,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
 }
 
 // FUN_001F07A0. Apply field render channels and update runtime subsystems.
-void* func_001f07a0(KwlnTask* task)
+void* brRootUpdateBattleResultDraw0Task(KwlnTask* task)
 {
     BrRootWork* work;
     RwIm2DRenderTriangleFunction* drawQuad;
@@ -904,7 +904,7 @@ void* func_001f07a0(KwlnTask* task)
 }
 
 // FUN_001f08c0
-void* func_001f08c0(KwlnTask* task)
+void* brRootUpdateBattleResultDraw1Task(KwlnTask* task)
 {
     BrRootWork* work = (BrRootWork*)task->workData;
 
@@ -915,7 +915,7 @@ void* func_001f08c0(KwlnTask* task)
 }
 
 // FUN_001f0900
-void* func_001f0900(KwlnTask* task)
+void* brRootUpdateBattleResultDraw2Task(KwlnTask* task)
 {
     BrRootWork* work = (BrRootWork*)task->workData;
     u32 flags = ~work->flags;
@@ -927,7 +927,7 @@ void* func_001f0900(KwlnTask* task)
 }
 
 // FUN_001f0940
-void *func_001f0940(KwlnTask *task)
+void *brRootUpdateBattleResultDraw3Task(KwlnTask *task)
 {
     (void)task;
     func_00278550();

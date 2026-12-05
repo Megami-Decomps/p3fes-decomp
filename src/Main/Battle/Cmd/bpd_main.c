@@ -103,7 +103,7 @@ void FUN_00252f30(void)
 
     K_ASSERT(gBpdMainWork != NULL, 0x25);
     work = gBpdMainWork;
-    texture = func_0021c3f0(1);
+    texture = bpResGetTexture(1);
     battle = (Battle*)gBtl;
     if (((~work->flags & 2) == 0) && ((~work->flags & 1) == 0))
     {
@@ -170,7 +170,7 @@ void FUN_002532b0(void)
 
     K_ASSERT(gBpdMainWork != NULL, 0x25);
     work = gBpdMainWork;
-    texture = func_0021c3f0(1);
+    texture = bpResGetTexture(1);
     if (((~work->flags & 2) == 0) && ((~work->flags & 1) == 0))
     {
         frame = func_0021cca0(texture, 0x4c);
@@ -196,7 +196,7 @@ void bpd00253410(void)
 
     K_ASSERT(gBpdMainWork != NULL, 0x25);
     work = gBpdMainWork;
-    frame = func_0021cca0(func_0021c3f0(1), 0x4c);
+    frame = func_0021cca0(bpResGetTexture(1), 0x4c);
     for (i = 0; i < 10; i++)
     {
         func_0021d3b0(&work->entries[i].slot, frame);

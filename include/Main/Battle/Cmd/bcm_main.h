@@ -116,7 +116,7 @@ void bcmStartTacticsTutorial(void);
 void bcmStartBasicTutorial(void);
 void bcmDestroyOwnedResourceImpl(void);
 void bcmPlayRandomPartyVoice(void);
-void FUN_00201780(void);
+void bcmDestroy(void);
 void FUN_00201C30(void);
 void FUN_00201D10(void);
 void FUN_00201E00(void);
@@ -142,6 +142,6 @@ void func_00208630(void);
 void func_00208680(void);
 void func_002086d0(void);
 u32 bcmIsCommandInputReady(void);
-void FUN_002016B0(void);
+void bcmDraw(void);
 
 #endif

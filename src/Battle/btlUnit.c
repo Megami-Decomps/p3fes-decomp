@@ -432,7 +432,7 @@ void btlUnitComputePlacement(unit, source, target, tableIndex, position, rotatio
 // FUN_0027FC80
 #pragma optimization_level 1
 #pragma tailcall on
-u32 func_0027fc80(BtlUnit* unit)
+u32 btlUnitGetPersonaAlphaColor(BtlUnit* unit)
 {
     BtlUnit* source;
     u32 charId;

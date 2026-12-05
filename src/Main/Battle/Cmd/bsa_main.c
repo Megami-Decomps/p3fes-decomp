@@ -70,9 +70,9 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
     u32 flags;
     s32 slotId;
 
-    skillAtlas = func_0021c3f0(6);
-    labelAtlas = func_0021c3f0(1);
-    analyzeAtlas = func_0021c3f0(2);
+    skillAtlas = bpResGetTexture(6);
+    labelAtlas = bpResGetTexture(1);
+    analyzeAtlas = bpResGetTexture(2);
     if ((~work->voice.flags & BSA_FLAG_ACTIVE) == 0)
         K_ASSERT(0, 0x91);
     work->voice.flags = 0;
@@ -418,9 +418,9 @@ void bsaMain00210d90(BsaWork* work)
     u32 nameColor;
     u32 panelFlags;
 
-    skillAtlas = func_0021c3f0(6);
-    labelAtlas = func_0021c3f0(1);
-    analyzeAtlas = func_0021c3f0(2);
+    skillAtlas = bpResGetTexture(6);
+    labelAtlas = bpResGetTexture(1);
+    analyzeAtlas = bpResGetTexture(2);
     panelFlags = work->voice.flags;
     if ((~panelFlags & BSA_FLAG_ACTIVE) == 0) {
         /* Fade the panel and portrait independently. */
@@ -1265,9 +1265,9 @@ void bsaMain00213e80(BsaWork* work)
     RwRaster* raster;
     void* frame;
 
-    skillAtlas = func_0021c3f0(6);
-    labelAtlas = func_0021c3f0(1);
-    analyzeAtlas = func_0021c3f0(2);
+    skillAtlas = bpResGetTexture(6);
+    labelAtlas = bpResGetTexture(1);
+    analyzeAtlas = bpResGetTexture(2);
     if ((~work->voice.flags & BSA_FLAG_ACTIVE) != 0)
         return;
     /* Untextured backing panels use the setup-state callback again later. */
@@ -1592,7 +1592,7 @@ BpTexFrameData* bsaMain00215830(u32 type)
     void* table;
     u32 frame;
 
-    table = func_0021c3f0(2);
+    table = bpResGetTexture(2);
     switch (type) {
     case 1: case 2: case 3: case 4: case 5: case 6: case 7:
     case 8: case 9: case 10: case 0xb: case 0xc: case 0xd: case 0xe:

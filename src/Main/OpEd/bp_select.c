@@ -128,7 +128,7 @@ void func_0027b6c0(void)
 
     K_ASSERT(gBpSelectWork != NULL, 0x27);
     work = gBpSelectWork;
-    texture = func_0021c3f0(2);
+    texture = bpResGetTexture(2);
     descriptor = func_0021cca0(texture, 0x3a);
     values[0] = work->position.x;
     values[1] = work->position.y;
@@ -162,7 +162,7 @@ void func_0027b880(void)
 
     K_ASSERT(gBpSelectWork != NULL, 0x27);
     work = gBpSelectWork;
-    texture = func_0021c3f0(2);
+    texture = bpResGetTexture(2);
     if ((~work->flags & 1) == 0) {
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
         RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
@@ -185,7 +185,7 @@ void func_0027b9f0(void)
 
     K_ASSERT(gBpSelectWork != NULL, 0x27);
     work = gBpSelectWork;
-    texture = func_0021cca0(func_0021c3f0(2), 0x3a);
+    texture = func_0021cca0(bpResGetTexture(2), 0x3a);
     func_0021d3b0(&work->quad, texture);
     work->timer = 0;
     work->flags &= ~2u;

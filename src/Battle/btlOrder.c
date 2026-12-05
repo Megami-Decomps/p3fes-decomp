@@ -73,7 +73,7 @@ u32 btlOrderAddAction(BtlAction* action)
     return true;
 }
 // FUN_0029a320
-u32 FUN_0029a320(BtlAction* action)
+u32 btlOrderRemoveActionAll(BtlAction* action)
 {
     BtlAction** actions;
     u32 removed;

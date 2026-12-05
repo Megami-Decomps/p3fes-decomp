@@ -313,7 +313,7 @@ u32 func_002c1360(BtlAction* action, u32 percent);
 u32 btlCond_SUMMON(void);
 u32 btlCond_MYGROUP(BtlAction* action, u32 selector);
 u8* btlFormationCreateDefaultPacket(void);
-KwlnTask* FUN_002bf3f0(BtlAction *action);
+KwlnTask* btlEffectCreateBattleCommandCalcTask(BtlAction *action);
 BtlAction* btlFormationCurrentEntry(BtlTargetSelection* selection);
 // Bit per unit genus among the selection's candidate actions
 u32 btlEffectCollectGenusMask(BtlTargetSelection* selection);

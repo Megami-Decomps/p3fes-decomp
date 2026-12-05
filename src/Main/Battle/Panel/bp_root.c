@@ -62,16 +62,16 @@ void func_0027bae0();
 
 
 
-u32 FUN_002054C0(void);
-u16 FUN_00205500(void);
-u16 FUN_00205550(void);
-u16 FUN_002055A0(void);
+u32 bcmGetSelectedCommand(void);
+u16 bcmGetSelectedSkillId(void);
+u16 bcmGetSelectedItemId(void);
+u16 bcmGetSelectedPersonaId(void);
 
 void datSetAiTactic(s16, s16);
 const char* func_00171110(s16, s16);
 
-void FUN_001ff890(void);
-void FUN_001FFC60(void);
+void bcmBeginCommandInput(void);
+void bcmEndCommandInput(void);
 u32 bpRes0021bab0(void);
 void func_0021bcb0(void);
 void func_0021c7e0(void);
@@ -79,7 +79,7 @@ void func_0024c110(void);
 void bpd00253410(void);
 void func_002510d0(void);
 void bpTutaUpdate(void);
-u32 FUN_002053C0(void);
+u32 bcmIsCommandDecided(void);
 void FUN_00201B50(void);
 void bpo00252060(void);
 void func_002492b0(void);
@@ -88,13 +88,13 @@ void func_00248620(void);
 void func_0025c220(void);
 void bpPersonaUpdate(void);
 u32 func_00249130(void);
-void FUN_001FFF40(void);
+void bcmUpdate(void);
 
 static KwlnTask* sBtlPanelTask; // 007ce2e4
 
 void* bpRootUpdateBattlePanelTask(KwlnTask*);
 void* bpRootUpdateBattlePanelDrawTask(KwlnTask*);
-void FUN_00201730(void*);
+void bcmInit(void*);
 void func_0023f480(void*);
 void FUN_00248490(void*);
 void FUN_0025bdf0(void*);
@@ -122,7 +122,7 @@ KwlnTask* bpRootCreateTasks(KwlnTask* parent)
     kwlnTaskAddChild(task, drawTask);
     sBtlPanelTask = task;
     func_00208ad0(workData->autoSupport);
-    FUN_00201730(workData->command);
+    bcmInit(workData->command);
     bppMain0020ed50(&workData->personaMenu);
     bsaMain0020fe20(&workData->analyze);
     bseInit(&workData->selection);
@@ -172,8 +172,8 @@ void* bpRootUpdateBattlePanelTask(KwlnTask* task)
     func_002510d0();
     bpTutaUpdate();
     if (work->flags & 4) {
-        FUN_001FFF40();
-        if ((FUN_002053C0() != 0) && (~work->flags & 8)) {
+        bcmUpdate();
+        if ((bcmIsCommandDecided() != 0) && (~work->flags & 8)) {
             FUN_00201B50();
             work->flags |= 8;
         }
@@ -224,7 +224,7 @@ void* bpRootUpdateBattlePanelDrawTask(KwlnTask* task)
     flags = work->flags;
     if ((flags & 4) && ((~flags & 0x20) != 0))
     {
-        FUN_002016B0();
+        bcmDraw();
     }
     bppMain0020f260();
     if ((~work->flags & 0x40000) != 0)
@@ -266,7 +266,7 @@ void bpRootDestroy(KwlnTask* btlPanelTask)
     FUN_00242c60();
     func_0023f500();
     func_00208b20();
-    FUN_00201780();
+    bcmDestroy();
     bppMain0020edc0();
     FUN_00215770(workData + 0x466c);
     FUN_0021bb60(workData + 0x7023);
@@ -296,7 +296,7 @@ void bpRoot001fdd60(void)
     u32* flags;
 
     flags = sBtlPanelTask->workData;
-    FUN_001ff890();
+    bcmBeginCommandInput();
     *flags |= 4;
 }
 
@@ -307,7 +307,7 @@ void FUN_001FDDA0(void)
     BpRootWork* work;
 
     work = (BpRootWork*)sBtlPanelTask->workData;
-    FUN_001FFC60();
+    bcmEndCommandInput();
     work->flags &= ~4u;
     work->flags &= ~8u;
 }
@@ -350,7 +350,7 @@ void bpRoot001fdec0(void)
 }
 
 // FUN_001FDF10
-void FUN_001FDF10(void* out)
+void bpRootGetCommandResult(void* out)
 {
     BpRootCommandResult* result;
     BpRootWork* work;
@@ -397,7 +397,7 @@ void FUN_001FDF10(void* out)
         result->state = 7;
         return;
     }
-    mode = FUN_002054C0();
+    mode = bcmGetSelectedCommand();
     switch (mode)
     {
     case 0:
@@ -405,17 +405,17 @@ void FUN_001FDF10(void* out)
         break;
     case 1:
         result->state = 2;
-        value = FUN_00205500();
+        value = bcmGetSelectedSkillId();
         result->value1 = value;
         break;
     case 2:
         result->state = 3;
-        value = FUN_00205550();
+        value = bcmGetSelectedItemId();
         result->value0 = value;
         break;
     case 4:
         result->state = 5;
-        value = FUN_002055A0();
+        value = bcmGetSelectedPersonaId();
         result->value2 = value;
         break;
     case 5:

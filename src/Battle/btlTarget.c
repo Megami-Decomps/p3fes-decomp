@@ -517,7 +517,7 @@ void btlTargetReset(BtlTarget* target)
 
 
 // FUN_002d15e0
-void FUN_002d15e0(BtlTarget* target)
+void btlTargetSavePair(BtlTarget* target)
 {
     target->oldCommandId = target->commandId;
     target->oldSpecificId = target->specificId;

@@ -905,12 +905,12 @@ void btlMainInitStateRevival(BtlStateWork* work)
     sound->parentUID = packet->uid;
     sound->actionUID = action->uid;
     btlPacketRegister(sound, BTLPACKET_TYPE_1);
-    FUN_0029ea60(0x1b7, &ambientColor, &fogColor);
+    btlMainGetCommandFieldColors(0x1b7, &ambientColor, &fogColor);
     packet = btlMainCreateColorLerpPacket(ambientColor, fogColor, 16);
     packet->actionUID = action->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
     lightColor = FUN_0029ec00(0x1b7);
-    FUN_0029ec80(0x1b7, &ambientColor, &fogColor);
+    btlMainGetCommandCharColors(0x1b7, &ambientColor, &fogColor);
     packet = btlMainCreateColorWorkPacket(lightColor, ambientColor, fogColor, 16, 0);
     packet->actionUID = action->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -1708,7 +1708,7 @@ void btlMainDrawColorOverlay(void)
     RwIm2DRenderPrimitive(4, vertices, 4);
 }
 // FUN_0029ea20
-BtlLightSet* FUN_0029ea20(void)
+BtlLightSet* btlMainGetFieldLightSet(void)
 {
     return &gBtl->lightSets[0];
 }
@@ -1732,7 +1732,7 @@ RwRGBAReal* FUN_0029ea50(void)
 }
 
 // FUN_0029EA60
-void FUN_0029ea60(u16 index, u32* colorA, u32* colorB)
+void btlMainGetCommandFieldColors(u16 index, u32* colorA, u32* colorB)
 {
     PackedRgba color;
 
@@ -1788,7 +1788,7 @@ u32 FUN_0029ec50(u16 index)
 }
 
 // FUN_0029EC80
-void FUN_0029ec80(u16 index, u32* colorA, u32* colorB)
+void btlMainGetCommandCharColors(u16 index, u32* colorA, u32* colorB)
 {
     PackedRgba color;
 
@@ -3341,7 +3341,7 @@ u32 btlCameraAdvanceKeyframes(BtlCameraCurve* curve, f32 deltaTime)
 
 
 // FUN_002A3110
-void FUN_002a3110(BtlCamera* camera, float duration)
+void btlCameraSetCurveDuration(BtlCamera* camera, float duration)
 {
     camera->curve.speed = (duration * 2.0f * 60.0f) / 2.0f;
     camera->curve.easeT = 0.5f;

@@ -42,7 +42,7 @@ void FUN_0025be60(u32 titleId, u32 yesId, u32 noId)
     K_ASSERT(gBpDialogWork != NULL, 0x3c);
     dialog = gBpDialogWork;
     btl = gBtl;
-    tex0 = func_0021c3f0(0);
+    tex0 = bpResGetTexture(0);
     if ((dialog->flags & 4) != 0)
     {
         FUN_0025cd30();
@@ -147,7 +147,7 @@ void func_0025c220(void)
 
     K_ASSERT(gBpDialogWork != NULL, 0x3c);
     dialog = gBpDialogWork;
-    tex0 = func_0021c3f0(0);
+    tex0 = bpResGetTexture(0);
     inverseFlags = ~dialog->flags;
     if ((inverseFlags & 1) == 0)
     {
@@ -311,7 +311,7 @@ void FUN_0025c9c0(void)
 
     K_ASSERT(gBpDialogWork != NULL, 0x3c);
     dialog = gBpDialogWork;
-    tex0 = func_0021c3f0(0);
+    tex0 = bpResGetTexture(0);
     if ((~dialog->flags & 1) == 0)
     {
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);

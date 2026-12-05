@@ -335,7 +335,7 @@ struct BtlAction* FUN_00289650(u16 mode, u16 charId, void* data);
 s16 btlUnitGetAnimFrame(BtlUnit* unit);
 s16 func_002fb860(BtlUnit* unit, u16 id);
 s16 func_002835e0(BtlUnit* unit, u16 id, f32 scale);
-u32 func_0027fc80(BtlUnit* unit);
+u32 btlUnitGetPersonaAlphaColor(BtlUnit* unit);
 s16 func_00283a70(BtlUnit* unit, u16 id);
 s16 func_00283750(BtlUnit* unit, u16 id, f32 scale);
 s16 func_002838d0(BtlUnit* unit, u16 id, f32 scale);

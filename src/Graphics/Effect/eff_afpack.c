@@ -980,19 +980,19 @@ KwlnTask* func_001ef500(const struct BtlResult* params)
     task = kwlnTaskCreateWithAutoPriority(NULL, 10, "battle result", brRootUpdateBattleResultTask,
                         brRootDestroyBattleResultTask, work);
     child = kwlnTaskInitEx("battle result draw", 0x106f, 1, 2,
-                          func_001f07a0, NULL, work);
+                          brRootUpdateBattleResultDraw0Task, NULL, work);
     work->childTasks[0] = child;
     kwlnTaskAddChild(task, child);
     child = kwlnTaskInitEx("battle result draw", 0x1488, 1, 2,
-                          func_001f08c0, NULL, work);
+                          brRootUpdateBattleResultDraw1Task, NULL, work);
     work->childTasks[1] = child;
     kwlnTaskAddChild(task, child);
     child = kwlnTaskInitEx("battle result draw", 0x18bf, 1, 2,
-                          func_001f0900, NULL, work);
+                          brRootUpdateBattleResultDraw2Task, NULL, work);
     work->childTasks[2] = child;
     kwlnTaskAddChild(task, child);
     child = kwlnTaskInitEx("battle result draw", 0x18ab, 1, 2,
-                          func_001f0940, NULL, work);
+                          brRootUpdateBattleResultDraw3Task, NULL, work);
     work->childTasks[3] = child;
     kwlnTaskAddChild(task, child);
     work->cardTask = NULL;

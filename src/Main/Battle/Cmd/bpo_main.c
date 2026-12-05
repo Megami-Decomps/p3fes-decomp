@@ -40,7 +40,7 @@ void FUN_00251f40(s32 mode)
 
     K_ASSERT(gBpoMainWork != NULL, 0x36);
     work = gBpoMainWork;
-    texture = func_0021c3f0(1);
+    texture = bpResGetTexture(1);
     work->flags = 0;
     work->mode = mode;
     switch (mode) {
@@ -93,7 +93,7 @@ void FUN_002520f0(void)
 
     K_ASSERT(gBpoMainWork != NULL, 0x36);
     work = gBpoMainWork;
-    texture = func_0021c3f0(1);
+    texture = bpResGetTexture(1);
     flags = work->flags;
     if ((~flags & 1) == 0) {
         if ((flags & 2) != 0) {
@@ -156,7 +156,7 @@ void func_00252340(void)
 
     K_ASSERT(gBpoMainWork != NULL, 0x36);
     work = gBpoMainWork;
-    texture = func_0021c3f0(1);
+    texture = bpResGetTexture(1);
     switch (work->mode) {
     case 0:
         frame = func_0021cca0(texture, 0x39);

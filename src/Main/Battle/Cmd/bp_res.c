@@ -327,7 +327,7 @@ void func_0021bcb0(void)
 #pragma opt_loop_invariants off
 
 // FUN_0021c3f0
-void* func_0021c3f0(s32 index)
+void* bpResGetTexture(s32 index)
 {
     BpResWork* work;
 

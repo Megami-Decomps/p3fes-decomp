@@ -34,7 +34,7 @@ void bpRes0021bb00(u32 value);
 u32 func_0021bb50(void);
 void bpRes0021bb60(void);
 void func_0021bcb0(void);
-void* func_0021c3f0(s32 index);
+void* bpResGetTexture(s32 index);
 void* func_0021c450(u32 partyId);
 void* func_0021c550(s32 index);
 void* func_0021c5d0(void);

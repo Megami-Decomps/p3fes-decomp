@@ -186,7 +186,7 @@ void func_0023f540(void)
 
     K_ASSERT(sBiMain != NULL, 0x8a);
     work = sBiMain;
-    atlas = func_0021c3f0(1);
+    atlas = bpResGetTexture(1);
     for (i = 0; i < 16; i++) {
         slot = &work->slots[i];
         if ((~slot->flags & BI_SLOT_ACTIVE) == 0) {
@@ -873,7 +873,7 @@ void func_00241910(void)
 
     K_ASSERT(sBiMain != NULL, 0x8a);
     work = sBiMain;
-    atlas = func_0021c3f0(1);
+    atlas = bpResGetTexture(1);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
     RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
@@ -1059,7 +1059,7 @@ void func_00242320(void* work, s32 mode)
     void* renderContext;
 
     slot = work;
-    renderContext = (void*)func_0021c3f0(1);
+    renderContext = (void*)bpResGetTexture(1);
     kwlnGetMainCamera();
     switch (mode) {
     case 0: {
@@ -1229,7 +1229,7 @@ void func_00242840(void* glyphs, s32 capacity, s32 value)
 // FUN_002428F0
 void func_002428f0(void* glyph, s32 digit)
 {
-    func_0021d3b0(glyph, func_0021cca0(func_0021c3f0(1), digit + 0x2e));
+    func_0021d3b0(glyph, func_0021cca0(bpResGetTexture(1), digit + 0x2e));
 }
 
 // FUN_00242950
@@ -1240,7 +1240,7 @@ f32 func_00242950(s32 value)
     void* renderContext;
     BiFrame* glyphResource;
 
-    renderContext = (void*)func_0021c3f0(1);
+    renderContext = (void*)bpResGetTexture(1);
     sprintf(digits, "%d", value);
     length = strlen(digits);
     glyphResource = func_0021cca0(renderContext, 0x2e);

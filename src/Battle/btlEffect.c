@@ -1050,12 +1050,12 @@ void func_002bce10(BtlUnit* unit, f32 offsetX, f32 offsetY, u32 color, BtlUnitGa
             ratio = gauge->current;
             top = screen.y + offsetY;
             left = screen.x + offsetX;
-            frame = func_0021cca0(func_0021c3f0(1), 1);
+            frame = func_0021cca0(bpResGetTexture(1), 1);
             texture = func_0021cce0(frame);
             left -= (f32)(frame->width >> 1);
             func_002bc9c0(left, top, (f32)frame->width, (f32)frame->height, (f32)frame->x, (f32)frame->y,
                           0xffffffff, texture);
-            frame = func_0021cca0(func_0021c3f0(5), 4);
+            frame = func_0021cca0(bpResGetTexture(5), 4);
             texture = func_0021cce0(frame);
             func_002bc9c0(left + 8.0f, top + 4.0f, (f32)(s32)((f32)frame->width * ratio), (f32)frame->height,
                           (f32)(s32)((f32)frame->x * ratio), (f32)frame->y, 0xffffffff, texture);
@@ -2060,7 +2060,7 @@ void* btlEffectUpdateBattleCommandCalcTask(KwlnTask* task)
         datSetFlag(0x1409, 0);
         action = work->action;
         if (FUN_001FDDF0() != 0) {
-            FUN_001FDF10(&result);
+            bpRootGetCommandResult(&result);
             action->target.commandId = result.state;
             switch (result.state) {
             case 1:
@@ -2151,7 +2151,7 @@ void btlEffectDestroyBattleCommandCalcTask(KwlnTask* task)
 }
 
 // FUN_002bf3f0
-KwlnTask *FUN_002bf3f0(BtlAction *action)
+KwlnTask *btlEffectCreateBattleCommandCalcTask(BtlAction *action)
 {
     BtlMenuTask *work;
     u32 status;

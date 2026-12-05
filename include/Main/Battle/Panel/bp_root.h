@@ -147,7 +147,7 @@ void bpRoot001fedc0(void);
 void bpRoot001fee00(void);
 void bpRoot001fee40(void);
 void bpRoot001fee80(void);
-void FUN_001FDF10(void* out);
+void bpRootGetCommandResult(void* out);
 void FUN_001FF370(void);
 u32 bpRoot001fec30(void);
 void FUN_001FF390(void);

@@ -676,8 +676,8 @@ void func_00208b30(void)
     K_ASSERT(gBattlePanelWork != NULL, 0x47);
     work = gBattlePanelWork;
     battle = gBtl;
-    turnAtlas = func_0021c3f0(1);
-    hpAtlas = func_0021c3f0(5);
+    turnAtlas = bpResGetTexture(1);
+    hpAtlas = bpResGetTexture(5);
     turnCount = 0;
     for (;;) {
         unit = btlOrderGetUnitByIdx(turnCount);
@@ -771,8 +771,8 @@ void func_00208f60(void)
 
     K_ASSERT(gBattlePanelWork != NULL, 0x47);
     work = gBattlePanelWork;
-    turnAtlas = func_0021c3f0(1);
-    hpAtlas = func_0021c3f0(5);
+    turnAtlas = bpResGetTexture(1);
+    hpAtlas = bpResGetTexture(5);
     for (i = 0; i < work->rowCount; i++) {
         row = &work->rows[i];
         row->flags &= ~1u;
@@ -895,8 +895,8 @@ void func_002095a0(void)
 
     K_ASSERT(gBattlePanelWork != NULL, 0x47);
     work = gBattlePanelWork;
-    texture1 = func_0021c3f0(1);
-    texture5 = func_0021c3f0(5);
+    texture1 = bpResGetTexture(1);
+    texture5 = bpResGetTexture(5);
     if ((~work->flags & 1) == 0) {
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
         RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
@@ -1010,7 +1010,7 @@ void func_00209a00(void* destination, s32 capacity, s32 value, const f32* origin
     s32 i;
     s32 length;
 
-    texture = func_0021c3f0(1);
+    texture = bpResGetTexture(1);
     sprintf(digits, "%d", value);
     length = strlen(digits);
     K_ASSERT(capacity >= length, 0x1de);
@@ -1037,7 +1037,7 @@ void func_00209ba0(void* destination, s32 digit)
     void* texture;
     void* frame;
 
-    texture = func_0021c3f0(1);
+    texture = bpResGetTexture(1);
     frame = func_0021cca0(texture, digit + 0x2e);
     func_0021d3b0(destination, frame);
 }
@@ -1050,7 +1050,7 @@ void func_00209ba0(void* destination, s32 digit)
 // FUN_00209c00
 RwRaster* func_00209c00(void)
 {
-    return func_0021cce0(func_0021cca0(func_0021c3f0(1), 0x2e));
+    return func_0021cce0(func_0021cca0(bpResGetTexture(1), 0x2e));
 }
 
 // FUN_00209c40

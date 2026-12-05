@@ -148,7 +148,7 @@ void btlActionInitStateBad(BtlAction* action);
 void btlActionUpdateStateBad(BtlAction* action);
 void btlActionInitStateReady(BtlAction* action);
 void btlActionUpdateStateReady(BtlAction* action);
-extern void FUN_002d15e0(BtlTarget* target);
+extern void btlTargetSavePair(BtlTarget* target);
 extern void func_002d6620(BtlAction* action);
 void btlActionInitStateMoveTarget(BtlAction* action);
 void btlActionUpdateStateMoveTarget(BtlAction* action);
@@ -944,12 +944,12 @@ void btlActionInitStateStart(BtlAction* action)
             soundPacket->parentUID = formPacket->uid;
             soundPacket->actionUID = action->uid;
             btlPacketRegister(soundPacket, BTLPACKET_TYPE_1);
-            FUN_0029ea60(0x156, &seValue, &seCount);
+            btlMainGetCommandFieldColors(0x156, &seValue, &seCount);
             packet = btlMainCreateColorLerpPacket(seValue, seCount, 0x10);
             packet->actionUID = action->uid;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
             seId = FUN_0029ec00(0x156);
-            FUN_0029ec80(0x156, &seValue, &seCount);
+            btlMainGetCommandCharColors(0x156, &seValue, &seCount);
             packet = btlMainCreateColorWorkPacket(seId, seValue, seCount, 0x10, 0);
             packet->actionUID = action->uid;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -1416,7 +1416,7 @@ void btlActionInitStateCommand(BtlAction* action)
     packet->actionUID = action->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_0);
     btlTargetReset(&action->target);
-    FUN_002bf3f0(action);
+    btlEffectCreateBattleCommandCalcTask(action);
     FUN_002899e0(action);
     action->commandTimer = 0;
     action->unk_488 = 0;
@@ -2267,7 +2267,7 @@ void btlActionUpdateStateReady(BtlAction* action)
         return;
     }
     if ((action->flags & 4) == 0) {
-        FUN_002d15e0(&action->target);
+        btlTargetSavePair(&action->target);
     }
     action->flags &= ~2;
     checkTargetResults = 0;
@@ -3905,7 +3905,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
             leadPacket->preUpdateDelay = 0xf;
             leadPacket->actionUID = actionUID;
             btlPacketRegister(leadPacket, BTLPACKET_TYPE_1);
-            packet = btlUnit00285d30(personaUnit, func_0027fc80(personaUnit), 8, 0, 3, 1);
+            packet = btlUnit00285d30(personaUnit, btlUnitGetPersonaAlphaColor(personaUnit), 8, 0, 3, 1);
             packet->unk_00 = 4;
             packet->parentUID = leadPacket->uid;
             packet->actionUID = actionUID;
@@ -4238,7 +4238,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
             btlPacketRegister(packet, BTLPACKET_TYPE_0);
         }
     }
-    FUN_0029ea60(skillId, &seValue, &seCount);
+    btlMainGetCommandFieldColors(skillId, &seValue, &seCount);
     packet = btlMainCreateColorLerpPacket(seValue, seCount, 0x10);
     packet->unk_00 = 4;
     packet->parentUID = hitUID;
@@ -4247,7 +4247,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
     /* The colour reuses the scratch local: retail homes it at 0x1fc, below every other spilled local, the slot of a later live
      * range of an already used variable (slots follow the live-range numbering). */
     work = FUN_0029ec00(skillId);
-    FUN_0029ec80(skillId, &seValue, &seCount);
+    btlMainGetCommandCharColors(skillId, &seValue, &seCount);
     packet = btlMainCreateColorWorkPacket(work, seValue, seCount, 0x10, (gBtlCommandRecords[skillId].flags & 2) ? 1 : 0);
     packet->unk_00 = 4;
     packet->parentUID = hitUID;
@@ -5145,14 +5145,14 @@ void btlActionUpdateStateSummon(BtlAction* action)
     btlPacketRegister(packet, BTLPACKET_TYPE_0);
     animUid = animPacket->uid;
     animTime = func_002835e0(action->unit, 7, 1.0f);
-    FUN_0029ea60(skillId, &seValue, &seCount);
+    btlMainGetCommandFieldColors(skillId, &seValue, &seCount);
     packet = btlMainCreateColorLerpPacket(seValue, seCount, 0x10);
     packet->unk_00 = 4;
     packet->parentUID = animUid;
     packet->actionUID = actionUID;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
     seId = FUN_0029ec00(skillId);
-    FUN_0029ec80(skillId, &seValue, &seCount);
+    btlMainGetCommandCharColors(skillId, &seValue, &seCount);
     packet = btlMainCreateColorWorkPacket(seId, seValue, seCount, 0x10, 0);
     packet->unk_00 = 4;
     packet->parentUID = animUid;
@@ -6651,14 +6651,14 @@ void btlActionUpdateStateRoundUp(BtlAction* action)
     btlPacketRegister(linkPacket, BTLPACKET_TYPE_1);
     parentUID = waitPacket->uid;
     skillId = specific;
-    FUN_0029ea60(skillId, &seValue, &seCount);
+    btlMainGetCommandFieldColors(skillId, &seValue, &seCount);
     packet = btlMainCreateColorLerpPacket(seValue, seCount, 0x10);
     packet->unk_00 = 4;
     packet->parentUID = parentUID;
     packet->actionUID = actionUID;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
     effectId = FUN_0029ec00(skillId);
-    FUN_0029ec80(skillId, &seValue, &seCount);
+    btlMainGetCommandCharColors(skillId, &seValue, &seCount);
     packet = btlMainCreateColorWorkPacket(effectId, seValue, seCount, 0x10, (gBtlCommandRecords[specific].flags & 2) ? 1 : 0);
     packet->unk_00 = 4;
     packet->parentUID = parentUID;
@@ -6956,7 +6956,7 @@ void btlActionUpdateStateEnd(BtlAction* action)
             }
             else
             {
-                FUN_0029a320(action);
+                btlOrderRemoveActionAll(action);
                 if (action->unit->genus == UNIT_GENUS_EC)
                 {
                     datCalcSetBadStatus(action->unit->datUnit, 0x80000);
@@ -7074,7 +7074,7 @@ void btlActionInitStateDead(BtlAction* action)
     u32 flags;
 
     unit = action->unit;
-    FUN_0029a320(action);
+    btlOrderRemoveActionAll(action);
     switch (unit->genus)
     {
     case UNIT_GENUS_PC:

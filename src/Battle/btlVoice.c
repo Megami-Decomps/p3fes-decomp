@@ -149,9 +149,9 @@ extern s16 DAT_007cc9e8[3];
 extern BtlBossScript* gBtlBossScripts;
 extern f32 fBtlVoiceCameraTableDuration;
 extern BtlAction* FUN_0029a1d0();
-extern u32 FUN_0029a320(BtlAction* action);
+extern u32 btlOrderRemoveActionAll(BtlAction* action);
 extern BtlPacket* btlMainCreateFadePacket(s32 param, u16 mode);
-extern void FUN_002a3110(void *param_1, float param_2);
+extern void btlCameraSetCurveDuration(void *param_1, float param_2);
 
 extern f32 tanf(f32 angle);
 extern BtlBossCameraKey gBtlEncounter1b4CameraKey;
@@ -221,7 +221,7 @@ extern void func_0018f0e0(KwlnTask* task);
 extern void FUN_001FF410();
 extern u32 FUN_00289f40(BtlAction* action);
 extern BtlAction* FUN_0029a1d0();
-extern u32 FUN_0029a320(BtlAction* action);
+extern u32 btlOrderRemoveActionAll(BtlAction* action);
 extern s32 btlCameraUnitAnimFinished(BtlCamera* camera, BtlUnit* unit);
 extern void FUN_002a54f0(BtlCamera* camera, u32 closeView,
                          s32 nearScale, s32 farScale);
@@ -324,7 +324,7 @@ static inline void btlVoicePlayCameraVoice(BtlBossCameraKey *key,
   duration = (f32)key->duration / 30.0f;
   btlMainCurveSetPoses(&gBtl->camera.curve,
                (BtlCameraKeyFrame *)startPosition, (BtlCameraKeyFrame *)endPosition, 1);
-  FUN_002a3110(&gBtl->camera, duration);
+  btlCameraSetCurveDuration(&gBtl->camera, duration);
 }
 
 // FUN_002e2be0
@@ -1562,7 +1562,7 @@ void func_002e4a40(BtlCamera* camera)
         frames[1].pos.y = 25.0f;
     }
     btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
-    FUN_002a3110(camera, canClose != 0 ? 2.5f : 1.25f);
+    btlCameraSetCurveDuration(camera, canClose != 0 ? 2.5f : 1.25f);
 }
 
 /* 2E battle voice/runtime slice recovered from next_2e00_2eff_dump.c. */
@@ -1735,7 +1735,7 @@ void func_002e5060(BtlCamera* camera)
             frames[1].pos.y = 25.0f;
         }
         btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
-        FUN_002a3110(camera, 3.0f);
+        btlCameraSetCurveDuration(camera, 3.0f);
         return;
     }
     center.y = 0.0f + center.y - 0.1f * (unit->unk_8c * unit->scale);
@@ -1785,7 +1785,7 @@ void func_002e5060(BtlCamera* camera)
         FUN_00351bb0(8);
     }
     btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
-    FUN_002a3110(camera, 2.0f);
+    btlCameraSetCurveDuration(camera, 2.0f);
 }
 
 /* Frames the party/enemy pair for the camera (side-on framing); same-genus pairs use the boss presets. */
@@ -1874,7 +1874,7 @@ void func_002e58a0(BtlCamera *camera)
             fixedPoses.second.pos = key->endPos;
             duration = (f32)key->duration / 30.0f;
             btlMainCurveSetPoses(&gBtl->camera.curve, &fixedPoses.first, &fixedPoses.second, 1);
-            FUN_002a3110(&gBtl->camera, duration);
+            btlCameraSetCurveDuration(&gBtl->camera, duration);
             return;
         }
         break;
@@ -1981,7 +1981,7 @@ void func_002e58a0(BtlCamera *camera)
         }
     }
     btlMainCurveSetPoses(&camera->curve, &geometry.poses.first, &geometry.poses.second, 1);
-    FUN_002a3110(camera, 1.5f);
+    btlCameraSetCurveDuration(camera, 1.5f);
 }
 
 // FUN_002e6130
@@ -2354,10 +2354,10 @@ void func_002e6a20(BtlCamera *camera, f32 duration)
             poses.second.pos.y = 22.5f;
         }
         btlMainCurveSetPoses(&camera->curve, &poses.first, &poses.second, 1);
-        FUN_002a3110(camera, 2.0f);
+        btlCameraSetCurveDuration(camera, 2.0f);
     } else {
         btlMainCurveSetPoses(&camera->curve, &poses.first, &poses.second, 1);
-        FUN_002a3110(camera, duration);
+        btlCameraSetCurveDuration(camera, duration);
     }
 }
 
@@ -2682,7 +2682,7 @@ void func_002e7890(BtlCamera *camera)
         selected.second.pos = key->endPos;
         duration = (f32)key->duration / 30.0f;
         btlMainCurveSetPoses(&gBtl->camera.curve, &selected.first, &selected.second, 1);
-        FUN_002a3110(&gBtl->camera, duration);
+        btlCameraSetCurveDuration(&gBtl->camera, duration);
         btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 0x40);
         break;
     case 6:
@@ -2698,7 +2698,7 @@ void func_002e7890(BtlCamera *camera)
             player.second.pos = key->endPos;
             duration = (f32)key->duration / 30.0f;
             btlMainCurveSetPoses(&gBtl->camera.curve, &player.first, &player.second, 1);
-            FUN_002a3110(&gBtl->camera, duration);
+            btlCameraSetCurveDuration(&gBtl->camera, duration);
         } else {
             variant = datCalcRand(2);
             key = &gBtl->bossScriptData->cameraKeysB[variant];
@@ -2708,7 +2708,7 @@ void func_002e7890(BtlCamera *camera)
             other.second.pos = key->endPos;
             duration = (f32)key->duration / 30.0f;
             btlMainCurveSetPoses(&gBtl->camera.curve, &other.first, &other.second, 1);
-            FUN_002a3110(&gBtl->camera, duration);
+            btlCameraSetCurveDuration(&gBtl->camera, duration);
         }
         btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 0x40);
         break;
@@ -2842,7 +2842,7 @@ void func_002e7db0(BtlCamera *camera)
     }
     btlCameraSetupActionGeometry(camera->action, &actor->pos, &target->pos, 50.0f, 3);
     btlMainCurveSetPoses(&camera->curve, &poses.first, &poses.second, 1);
-    FUN_002a3110(camera, 2.0f);
+    btlCameraSetCurveDuration(camera, 2.0f);
 }
 #pragma pop
 
@@ -3024,7 +3024,7 @@ void func_002e8820(BtlCamera *camera)
         btlMainCurveReset(&camera->curve, &work.pose);
     } else {
         btlMainCurveSetPoses(&camera->curve, &work.start, &work.pose, 1);
-        FUN_002a3110(camera, 1.25f);
+        btlCameraSetCurveDuration(camera, 1.25f);
     }
 }
 
@@ -3076,7 +3076,7 @@ void func_002e8a40(BtlCamera* camera)
         btlMainCurveReset(&camera->curve, &work.pose);
     } else {
         btlMainCurveSetPoses(&camera->curve, &work.start, &work.pose, 1);
-        FUN_002a3110(camera, 1.0f);
+        btlCameraSetCurveDuration(camera, 1.0f);
     }
 }
 
@@ -3127,7 +3127,7 @@ void func_002e8d70(BtlCamera* camera)
   btlCameraLookAtQuat(work.end, &pose->position, &pose->lookAt, &gBtlAxisY);
   work.position = pose->position;
   btlMainCurveSetPoses(&camera->curve, &work.start, (BtlCameraKeyFrame *)&work.position, 1);
-  FUN_002a3110(camera, 0.75f);
+  btlCameraSetCurveDuration(camera, 0.75f);
 }
 
 // FUN_002e8e20
@@ -3152,7 +3152,7 @@ void func_002e8e20(BtlCamera* camera)
   duration = (float)key->duration / 30.0f;
   btlMainCurveSetPoses(&gBtl->camera.curve, (BtlCameraKeyFrame *)&work.startPosition,
                (BtlCameraKeyFrame *)&work.endPosition, 1);
-  FUN_002a3110(&gBtl->camera, duration);
+  btlCameraSetCurveDuration(&gBtl->camera, duration);
 }
 
 // FUN_002e8f40
@@ -3177,7 +3177,7 @@ void func_002e8f40(BtlCamera* camera)
   duration = (float)key->duration / 30.0f;
   btlMainCurveSetPoses(&gBtl->camera.curve, (BtlCameraKeyFrame *)&work.startPosition,
                (BtlCameraKeyFrame *)&work.endPosition, 1);
-  FUN_002a3110(&gBtl->camera, duration);
+  btlCameraSetCurveDuration(&gBtl->camera, duration);
 }
 
 // FUN_002e9060
@@ -3197,7 +3197,7 @@ void func_002e9060(void)
   work.endPosition = *(VoiceVector *)DAT_0069925c;
   duration = (float)DAT_00699240[0] / 30.0f;
   btlMainCurveSetPoses(&gBtl->camera.curve, (BtlCameraKeyFrame *)&work.startPosition, (BtlCameraKeyFrame *)&work.endPosition, 1);
-  FUN_002a3110(&gBtl->camera, duration);
+  btlCameraSetCurveDuration(&gBtl->camera, duration);
 }
 
 // FUN_002e9170
@@ -3620,7 +3620,7 @@ u32 func_002e9f10(BtlAction* action)
     {
         gBtl->flags &= ~0x80000;
         FUN_002d7890(action, 0);
-        FUN_0029a320(action);
+        btlOrderRemoveActionAll(action);
         gBtl->flags |= 0x2000000;
 
         packet = btlCreateTimingPacket(0x10);
@@ -3842,7 +3842,7 @@ void func_002ea780(BtlAction* action)
                 unit->flags3 |= 0x40;
                 unit->flags3 &= ~8;
                 action->unk_1a &= ~8;
-                FUN_0029a320(action);
+                btlOrderRemoveActionAll(action);
                 break;
             default:
                 return;
@@ -3992,7 +3992,7 @@ void func_002eabf0(BtlAction* unused)
                     if (action->unk_1a & 8) {
                         unit->flags3 &= ~8;
                         action->unk_1a &= ~8;
-                        FUN_0029a320(action);
+                        btlOrderRemoveActionAll(action);
                         func_002d3fe0(unit);
                         datCalcClearBadStatus(unit->datUnit, 0xffffff);
                         func_002831c0(unit, 6);
@@ -4176,7 +4176,7 @@ void func_002eb2c0(BtlAction* unused)
                     if (action->unk_1a & 8) {
                         unit->flags3 &= ~8;
                         action->unk_1a &= ~8;
-                        FUN_0029a320(action);
+                        btlOrderRemoveActionAll(action);
                         func_002d3fe0(unit);
                         datCalcClearBadStatus(unit->datUnit, 0xffffff);
                         func_002831c0(unit, 6);
@@ -5217,14 +5217,14 @@ u32 func_002ed360(BtlAction* action)
         btlPacketRegister(packet, BTLPACKET_TYPE_0);
         animFrames = func_002838d0(action->unit, 0x18, 1.0f);
         animUid = animPacket->uid;
-        FUN_0029ea60(skillId, &seValue, &seCount);
+        btlMainGetCommandFieldColors(skillId, &seValue, &seCount);
         packet = btlMainCreateColorLerpPacket(seValue, seCount, 0x10);
         packet->unk_00 = 4;
         packet->parentUID = animUid;
         packet->actionUID = actionUID;
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
         seId = FUN_0029ec00(skillId);
-        FUN_0029ec80(skillId, &seValue, &seCount);
+        btlMainGetCommandCharColors(skillId, &seValue, &seCount);
         packet = btlMainCreateColorWorkPacket(seId, seValue, seCount, 0x10, 0);
         packet->unk_00 = 4;
         packet->parentUID = animUid;
@@ -5618,7 +5618,7 @@ u32 func_002eea10(BtlAction* action)
     {
         gBtl->flags &= ~0x80000;
         FUN_002d7890(action, 0);
-        FUN_0029a320(action);
+        btlOrderRemoveActionAll(action);
         action->unit->packetCount--;
         gBtl->flags |= 0x2000000;
 
@@ -5839,7 +5839,7 @@ u32 func_002ef250(BtlAction* action)
     {
         gBtl->flags &= ~0x80000;
         FUN_002d7890(action, 0);
-        FUN_0029a320(action);
+        btlOrderRemoveActionAll(action);
         gBtl->flags |= 0x2000000;
 
         packet = btlCreateTimingPacket(0x10);
@@ -6274,14 +6274,14 @@ void func_002efe50(BtlAction* action)
         }
     }
     skillId = specific;
-    FUN_0029ea60(skillId, &colorFirst, &colorSecond);
+    btlMainGetCommandFieldColors(skillId, &colorFirst, &colorSecond);
     packet = btlMainCreateColorLerpPacket(colorFirst, colorSecond, 0x10);
     packet->unk_00 = 4;
     packet->parentUID = animUid;
     packet->actionUID = actionUID;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
     colorId = FUN_0029ec00(skillId);
-    FUN_0029ec80(skillId, &colorFirst, &colorSecond);
+    btlMainGetCommandCharColors(skillId, &colorFirst, &colorSecond);
     packet = btlMainCreateColorWorkPacket(colorId, colorFirst, colorSecond, 0x10, 4);
     packet->unk_00 = 4;
     packet->parentUID = animUid;
@@ -6454,14 +6454,14 @@ void func_002f05f0(BtlAction* action)
         }
     }
     skillId = specific;
-    FUN_0029ea60(skillId, &colorFirst, &colorSecond);
+    btlMainGetCommandFieldColors(skillId, &colorFirst, &colorSecond);
     packet = btlMainCreateColorLerpPacket(colorFirst, colorSecond, 0x10);
     packet->unk_00 = 4;
     packet->parentUID = animUid;
     packet->actionUID = actionUID;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
     colorId = FUN_0029ec00(skillId);
-    FUN_0029ec80(skillId, &colorFirst, &colorSecond);
+    btlMainGetCommandCharColors(skillId, &colorFirst, &colorSecond);
     packet = btlMainCreateColorWorkPacket(colorId, colorFirst, colorSecond, 0x10, 0);
     packet->unk_00 = 4;
     packet->parentUID = animUid;
@@ -6768,7 +6768,7 @@ u32 func_002f14a0(BtlAction* action)
         {
             cleanupAction = (BtlAction*)gBtl->bossSlots[cleanupIndex].object;
             FUN_002d7890(cleanupAction, 0);
-            FUN_0029a320(cleanupAction);
+            btlOrderRemoveActionAll(cleanupAction);
         }
         gBtl->bossSlots[3].count = 0;
         gBtl->flags |= 0x2000000;
@@ -7445,14 +7445,14 @@ void func_002f2b90(BtlAction* action)
     packet->parentUID = parentPacket->uid;
     packet->actionUID = actionUID;
     btlPacketRegister(packet, BTLPACKET_TYPE_2D);
-    FUN_0029ea60(skillId, &colorFirst, &colorSecond);
+    btlMainGetCommandFieldColors(skillId, &colorFirst, &colorSecond);
     packet = btlMainCreateColorLerpPacket(colorFirst, colorSecond, 0x10);
     packet->unk_00 = 4;
     packet->parentUID = camPacket->uid;
     packet->actionUID = actionUID;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
     colorId = FUN_0029ec00(skillId);
-    FUN_0029ec80(skillId, &colorFirst, &colorSecond);
+    btlMainGetCommandCharColors(skillId, &colorFirst, &colorSecond);
     packet = btlMainCreateColorWorkPacket(colorId, colorFirst, colorSecond, 0x10, 4);
     packet->unk_00 = 4;
     packet->parentUID = camPacket->uid;
@@ -7626,7 +7626,7 @@ u32 func_002f3520(BtlAction* action)
     {
         gBtl->flags &= ~0x80000;
         FUN_002d7890(action, 0);
-        FUN_0029a320(action);
+        btlOrderRemoveActionAll(action);
         gBtl->flags |= 0x2000000;
 
         packet = btlCreateTimingPacket(0x10);
@@ -7873,14 +7873,14 @@ void func_002f3a80(BtlAction* action)
         btlPacketRegister(chain, BTLPACKET_TYPE_0);
         parentUID = chain->uid;
     }
-    FUN_0029ea60(skillId, &colorFirst, &colorSecond);
+    btlMainGetCommandFieldColors(skillId, &colorFirst, &colorSecond);
     packet = btlMainCreateColorLerpPacket(colorFirst, colorSecond, 0x10);
     packet->unk_00 = 4;
     packet->parentUID = chain->uid;
     packet->actionUID = actionUID;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
     colorId = FUN_0029ec00(skillId);
-    FUN_0029ec80(skillId, &colorFirst, &colorSecond);
+    btlMainGetCommandCharColors(skillId, &colorFirst, &colorSecond);
     packet = btlMainCreateColorWorkPacket(colorId, colorFirst, colorSecond, 0x10, 4);
     packet->unk_00 = 4;
     packet->parentUID = chain->uid;
@@ -8651,7 +8651,7 @@ u32 func_002f5870(BtlAction* action)
     {
         gBtl->flags &= ~0x80000;
         FUN_002d7890(action, 0);
-        FUN_0029a320(action);
+        btlOrderRemoveActionAll(action);
         gBtl->flags |= 0x2000000;
 
         packet = btlCreateTimingPacket(0x10);
@@ -8689,7 +8689,7 @@ void func_002f5980(BtlAction* action)
                 action->unk_1a &= ~8;
                 unit->flags3 |= 0x400;
                 unit->flags3 |= 0x2000;
-                FUN_0029a320(action);
+                btlOrderRemoveActionAll(action);
                 gBtl->bossSlots[3].value = 0;
                 break;
             }
@@ -8937,7 +8937,7 @@ u32 func_002f6330(BtlCamera *camera)
   }
   btlMainCurveSetPoses(&camera->curve, &work.first,
                 &work.second, 1);
-  FUN_002a3110(camera, 5.0f);
+  btlCameraSetCurveDuration(camera, 5.0f);
   btlCameraSetupActionGeometry(camera->action, NULL, NULL,
                 0.0f, 8);
   gBtl->unk_b80 = 1;
@@ -9010,7 +9010,7 @@ u32 func_002f6510(BtlCamera *camera)
   if (result) {
     btlMainCurveSetPoses(&gBtl->camera.curve,
                  &work.first, &work.second, 1);
-    FUN_002a3110(&gBtl->camera, distance);
+    btlCameraSetCurveDuration(&gBtl->camera, distance);
     if (special) {
       btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 0x40);
     } else {

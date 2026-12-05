@@ -92,7 +92,7 @@ void func_00248620(void)
 
     K_ASSERT(sBpc324 != NULL, 0x3d);
     work = sBpc324;
-    atlas = func_0021c3f0(1);
+    atlas = bpResGetTexture(1);
     if (work->flags & 1) {
         timer = work->state;
         if (timer < 45) {
@@ -231,7 +231,7 @@ void FUN_00248bb0(void)
 
     K_ASSERT(sBpc324 != NULL, 0x3d);
     work = sBpc324;
-    texture = func_0021c3f0(1);
+    texture = bpResGetTexture(1);
     flags = ~work->flags;
     if ((flags & 1u) == 0) {
         if ((flags & 2u) != 0) {
@@ -292,7 +292,7 @@ void FUN_00248fc0(void* destination)
 
     K_ASSERT(sBpc324 != NULL, 0x3d);
     work = sBpc324;
-    texture = func_0021c3f0(1);
+    texture = bpResGetTexture(1);
     FUN_003b0d70(destination, 0x640, 0x320);
     frFontSetTextScale(destination, 0.0f);
     thunk_FUN_003b0e54(destination, (u32)-1);

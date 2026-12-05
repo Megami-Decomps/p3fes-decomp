@@ -78,8 +78,8 @@ void func_0022c8a0(BppPanelWork* work)
     s32 colorIndex;
 
     K_ASSERT((work->flags & 1) != 0, 0x1cd);
-    table3 = func_0021c3f0(3);
-    table5 = func_0021c3f0(5);
+    table3 = bpResGetTexture(3);
+    table5 = bpResGetTexture(5);
     party = func_0021c450(work->partyId);
     if ((work->flags & BPP_PANEL_FLAG_SECONDARY_LAYOUT) != 0)
     {
@@ -510,8 +510,8 @@ void func_0022df10(BppPanelWork* work)
     void* frame;
 
     K_ASSERT((work->flags & 1) != 0, 0x390);
-    table3 = func_0021c3f0(3);
-    table5 = func_0021c3f0(5);
+    table3 = bpResGetTexture(3);
+    table5 = bpResGetTexture(5);
     party = func_0021c450(work->partyId);
     RwRenderStateSet(rwRENDERSTATECULLMODE, 2);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
@@ -608,7 +608,7 @@ void func_0022e780(BppPanelWork* panel, u32 command)
 
     style = command;
     panel->commandId = style;
-    table = func_0021c3f0(3);
+    table = bpResGetTexture(3);
     switch (style) {
     case 0:
         panel->flags &= ~2u;
@@ -653,7 +653,7 @@ void func_0022e900(BppPanelWork* work, s32 value)
     f32 denominator;
     f32 scale;
 
-    resource = (BppFrame*)func_0021cca0(func_0021c3f0(5), 2);
+    resource = (BppFrame*)func_0021cca0(bpResGetTexture(5), 2);
     work->firstValue = value;
     FUN_0022ea40(work->firstDigits, value);
     denominator = (f32)work->firstMax;
@@ -668,7 +668,7 @@ void func_0022e9a0(BppPanelWork* work, s32 value)
     f32 denominator;
     f32 scale;
 
-    resource = (BppFrame*)func_0021cca0(func_0021c3f0(5), 3);
+    resource = (BppFrame*)func_0021cca0(bpResGetTexture(5), 3);
     work->secondValue = value;
     FUN_0022ea40(work->secondDigits, value);
     denominator = (f32)work->secondMax;
@@ -684,7 +684,7 @@ void FUN_0022ea40(BppDigit* digits, u32 value)
     s32 i;
     s32 length;
 
-    table = func_0021c3f0(3);
+    table = bpResGetTexture(3);
     sprintf(text, "%d", value);
     length = strlen(text);
     if (length > 3) {
@@ -707,7 +707,7 @@ void FUN_0022eb30(BppDigit* digits, u32 value, const f32* origin)
     s32 i;
     s32 length;
 
-    table = func_0021c3f0(3);
+    table = bpResGetTexture(3);
     sprintf(text, "%d", value);
     length = strlen(text);
     if (length > 3) {
@@ -847,7 +847,7 @@ void FUN_0022f3b0(BppPanelWork* work)
     s32 i;
     f32 uv[4];
 
-    table = func_0021c3f0(4);
+    table = bpResGetTexture(4);
     switch (work->layout)
     {
     case 0:
@@ -1166,7 +1166,7 @@ void FUN_0022fa80(BppPanelWork* work)
 
     posX = work->growX + (work->originX + work->slideX);
     posY = work->growY + (work->originY + work->slideY);
-    table = func_0021c3f0(4);
+    table = bpResGetTexture(4);
     switch (work->layout)
     {
     case 0:
@@ -2087,7 +2087,7 @@ void bppPanelDrawParameterLayout(BppPanelWork* work)
     void* table;
     s32 i;
 
-    table = func_0021c3f0(4);
+    table = bpResGetTexture(4);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, 2);
     switch (work->layout)
     {

@@ -51,7 +51,7 @@ extern f32 sqrtf(f32 value);
  * format-specific row-major pixel copies. */
 // Element addresses are held as pointer values: b210 adds base + scaled index before the member displacement (docs/matching-levers.md E.5).
 // FUN_0021F0C0
-void func_0021f0c0(void* work)
+void bcmPanelInit(void* work)
 {
     BcmPanel* panel;
     s32 i;
@@ -70,7 +70,7 @@ void func_0021f0c0(void* work)
 }
 
 // FUN_0021F140
-void func_0021f140(void)
+void bcmPanelDestroy(void)
 {
     sBcmPanel = NULL;
 }
@@ -89,7 +89,7 @@ void func_0021f150(u32 selection)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     panel = (BcmPanel*)sBcmPanel;
-    texture = func_0021c3f0(0);
+    texture = bpResGetTexture(0);
     K_ASSERT((~panel->flags) & 1, 0x103);
     panel->flags &= ~0x10;
     if (FUN_002d1a70() == 0)
@@ -156,7 +156,7 @@ extern void func_0022c2d0(void);
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 // FUN_0021f410
-void func_0021f410(void)
+void bcmPanelDraw(void)
 {
     BcmPanel *panel;
     void *atlas;
@@ -194,7 +194,7 @@ void func_0021f410(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     panel = sBcmPanel;
-    atlas = func_0021c3f0(0);
+    atlas = bpResGetTexture(0);
     K_ASSERT((panel->flags & 1) != 0, 0x151);
     opacity = panel->weight;
     FUN_0022B630();
@@ -954,7 +954,7 @@ void func_00221b60(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     work = (BcmPanel*)sBcmPanel;
-    texture = func_0021c3f0(0);
+    texture = bpResGetTexture(0);
     K_ASSERT((work->flags & 1) != 0, 0x47b);
 
     mask = 0;
@@ -1224,7 +1224,7 @@ void bcmPanel002226f0(u32 sel)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     panel = sBcmPanel;
-    table = func_0021c3f0(0);
+    table = bpResGetTexture(0);
     panel->mode = 1;
     panel->prevSel = panel->curSel;
     panel->curSel = sel;
@@ -1262,7 +1262,7 @@ void bcmPanel002227b0(u32 sel)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     panel = sBcmPanel;
-    table = func_0021c3f0(0);
+    table = bpResGetTexture(0);
     panel->mode = 2;
     panel->prevSel = panel->curSel;
     panel->curSel = sel;
@@ -1282,7 +1282,7 @@ void bcmPanel00222870(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     panel = sBcmPanel;
-    table = func_0021c3f0(0);
+    table = bpResGetTexture(0);
     panel->mode = 8;
     panel->prevSel = panel->curSel;
     panel->curSel = 0;
@@ -1302,7 +1302,7 @@ void bcmPanel00222930(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     panel = sBcmPanel;
-    table = func_0021c3f0(0);
+    table = bpResGetTexture(0);
     panel->flags |= 2;
     panel->flags2 = 0;
     panel->flags2 |= 1;
@@ -1331,7 +1331,7 @@ void bcmPanel00222a60(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     panel = sBcmPanel;
-    table = func_0021c3f0(0);
+    table = bpResGetTexture(0);
     panel->flags |= 2;
     panel->flags2 = 0;
     panel->flags2 |= 2;
@@ -1379,9 +1379,9 @@ void bcmPanel00222b90(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     work = sBcmPanel;
-    table0 = func_0021c3f0(0);
+    table0 = bpResGetTexture(0);
     records = work->records.a;
-    table6 = func_0021c3f0(6);
+    table6 = bpResGetTexture(6);
     K_ASSERT((work->flags2 & 2) != 0, 0x60d);
     i = 0;
     while (i < work->recordCount) {
@@ -1428,8 +1428,8 @@ void FUN_00222d60(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     work = sBcmPanel;
-    table0 = func_0021c3f0(0);
-    table6 = func_0021c3f0(6);
+    table0 = bpResGetTexture(0);
+    table6 = bpResGetTexture(6);
     records = work->records.b;
     K_ASSERT((work->flags2 & 1) != 0, 0x63c);
     i = 0;
@@ -1460,7 +1460,7 @@ void bcmPanel00222ed0(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     panel = sBcmPanel;
-    table = func_0021c3f0(0);
+    table = bpResGetTexture(0);
     panel->flags |= 2;
     panel->mode = 3;
     panel->prevTab = panel->curTab;
@@ -1482,7 +1482,7 @@ void bcmPanel00222fa0(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     panel = sBcmPanel;
-    table = func_0021c3f0(0);
+    table = bpResGetTexture(0);
     panel->flags |= 2;
     panel->flags2 = 0;
     panel->flags2 |= 4;
@@ -1532,7 +1532,7 @@ void FUN_002230e0(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     work = sBcmPanel;
-    table0 = func_0021c3f0(0);
+    table0 = bpResGetTexture(0);
     records = work->records.c;
     K_ASSERT((work->flags2 & 4) != 0, 0x699);
     i = 0;
@@ -1593,7 +1593,7 @@ void func_00223290(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     work = sBcmPanel;
-    atlas = func_0021c3f0(0);
+    atlas = bpResGetTexture(0);
     records = &work->records;
     weight = work->weight;
     switch (work->curTab) {
@@ -1878,7 +1878,7 @@ void func_00224150(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     work = sBcmPanel;
-    commandTextures = func_0021c3f0(0);
+    commandTextures = bpResGetTexture(0);
     records = &work->records;
     overlay = &work->overlay;
 
@@ -1982,9 +1982,9 @@ void bcmPanel00224660(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     work = sBcmPanel;
-    table0 = func_0021c3f0(0);
-    table1 = func_0021c3f0(1);
-    table3 = func_0021c3f0(3);
+    table0 = bpResGetTexture(0);
+    table1 = bpResGetTexture(1);
+    table3 = bpResGetTexture(3);
     records = work->records.d;
     work->flags |= 2;
     work->flags2 = 0;
@@ -2031,7 +2031,7 @@ void FUN_00224860(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     base = sBcmPanel;
-    func_0021c3f0(0);
+    bpResGetTexture(0);
     records = base->records.d;
     K_ASSERT((base->flags2 & 8) != 0, 0x88e);
     for (i = 0; i < base->recordCount; ++i) {
@@ -2062,9 +2062,9 @@ void func_00224940(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     work = sBcmPanel;
-    atlas = func_0021c3f0(0);
-    numberAtlas = func_0021c3f0(1);
-    badgeAtlas = func_0021c3f0(3);
+    atlas = bpResGetTexture(0);
+    numberAtlas = bpResGetTexture(1);
+    badgeAtlas = bpResGetTexture(3);
     records = work->records.d;
     weight = work->weight;
     switch (work->curTab) {
@@ -2211,9 +2211,9 @@ void FUN_00225040(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     work = sBcmPanel;
-    table0 = func_0021c3f0(0);
-    table1 = func_0021c3f0(1);
-    table3 = func_0021c3f0(3);
+    table0 = bpResGetTexture(0);
+    table1 = bpResGetTexture(1);
+    table3 = bpResGetTexture(3);
     records = work->records.d;
 
     RpSkyRenderStateSet(3, (void*)0x717fb);
@@ -2290,7 +2290,7 @@ void FUN_002254A0(void)
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     work = sBcmPanel;
     records = &work->records;
-    table0 = func_0021c3f0(0);
+    table0 = bpResGetTexture(0);
     K_ASSERT((work->flags2 & 4) != 0, 0x973);
     current = work->unk_6068 - work->unk_606c;
     records->tail.current = current;
@@ -2326,7 +2326,7 @@ void FUN_002255F0(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     panel = sBcmPanel;
-    table = func_0021c3f0(0);
+    table = bpResGetTexture(0);
     panel->mode = 5;
     panel->unk_4658 = 0;
     panel->flags |= 8;
@@ -2351,7 +2351,7 @@ void FUN_00225670(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     work = sBcmPanel;
-    table0 = func_0021c3f0(0);
+    table0 = bpResGetTexture(0);
     overlay0 = &work->overlay;
     for (i = 0; i < overlay0->count; ++i) {
         resource = func_0021cca0(table0, 0x29);
@@ -2410,7 +2410,7 @@ void FUN_002257F0(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     work = sBcmPanel;
-    atlas = func_0021c3f0(0);
+    atlas = bpResGetTexture(0);
     overlay = &work->overlay;
     weight = work->weight;
     rowOrigin = &work->rowOrigin;
@@ -2581,7 +2581,7 @@ void FUN_00226040(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     work = sBcmPanel;
-    table0 = func_0021c3f0(0);
+    table0 = bpResGetTexture(0);
     overlay0 = &work->overlay;
 
     resource = func_0021cca0(table0, 0x23);
@@ -2632,7 +2632,7 @@ void FUN_00226320(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     base = sBcmPanel;
-    table = func_0021c3f0(0);
+    table = bpResGetTexture(0);
     state = base->unk_7210;
     switch (state) {
     case 0:
@@ -2701,7 +2701,7 @@ void func_002265d0(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     panel = sBcmPanel;
-    atlas = func_0021c3f0(0);
+    atlas = bpResGetTexture(0);
     weight = panel->weight;
     shiftUp = -26.0f * (f32)(s32)panel->unk_7210;
     shiftDown = 26.0f * (f32)(s32)panel->unk_7210;
@@ -3009,7 +3009,7 @@ void FUN_00227800(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     work = sBcmPanel;
-    table0 = func_0021c3f0(0);
+    table0 = bpResGetTexture(0);
     RpSkyRenderStateSet(3, (void*)0x717fb);
     RpSkyRenderStateSet(2, (void*)0x44);
 
@@ -3098,7 +3098,7 @@ void FUN_00227D10(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     base = (u8*)sBcmPanel;
-    table = func_0021c3f0(0);
+    table = bpResGetTexture(0);
     func_0021d3b0(base + 0x2e30, func_0021cca0(table, 0x1e));
     func_0021d3b0(base + 0x2f30, func_0021cca0(table, 0x1f));
     func_0021d3b0(base + 0x3030, func_0021cca0(table, 0x20));
@@ -3179,7 +3179,7 @@ void func_00227f30(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     panel = sBcmPanel;
-    atlas = func_0021c3f0(0);
+    atlas = bpResGetTexture(0);
     weight = panel->weight;
     origin.x = 38.0f;
     origin.y = 237.0f;
@@ -3393,7 +3393,7 @@ void FUN_002289B0(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     work = (u8*)sBcmPanel;
-    table0 = func_0021c3f0(0);
+    table0 = bpResGetTexture(0);
 
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (2));
     RpSkyRenderStateSet(3, (void*)0x717fb);
@@ -3498,8 +3498,8 @@ void func_00228e40(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     work = sBcmPanel;
-    panelAtlas = func_0021c3f0(0);
-    badgeAtlas = func_0021c3f0(6);
+    panelAtlas = bpResGetTexture(0);
+    badgeAtlas = bpResGetTexture(6);
     records = work->records.a;
     origin = &work->detailOrigin;
     weight = work->weight;
@@ -3733,8 +3733,8 @@ void func_00229b40(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     work = sBcmPanel;
-    commandAtlas = func_0021c3f0(0);
-    skillAtlas = func_0021c3f0(6);
+    commandAtlas = bpResGetTexture(0);
+    skillAtlas = bpResGetTexture(6);
     records = work->records.a;
     frame = func_0021cca0(commandAtlas, 0x23);
     setBackdrop = &rwGlobals.device.setRenderState;
@@ -3867,8 +3867,8 @@ void func_0022a2b0(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     work = sBcmPanel;
-    panelAtlas = func_0021c3f0(0);
-    badgeAtlas = func_0021c3f0(6);
+    panelAtlas = bpResGetTexture(0);
+    badgeAtlas = bpResGetTexture(6);
     records = work->records.b;
     origin = &work->detailOrigin;
     weight = work->weight;
@@ -4088,8 +4088,8 @@ void func_0022ae80(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     work = sBcmPanel;
-    commandTextures = func_0021c3f0(0);
-    badgeTextures = func_0021c3f0(6);
+    commandTextures = bpResGetTexture(0);
+    badgeTextures = bpResGetTexture(6);
     records = work->records.b;
     frame = func_0021cca0(commandTextures, 0x23);
     setBackdropTexture = &rwGlobals.device.setRenderState;
@@ -4197,7 +4197,7 @@ void bcmPanel0022b580(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     panel = sBcmPanel;
-    table = func_0021c3f0(0);
+    table = bpResGetTexture(0);
     for (i = 0; i < 3; i++) {
         frame = func_0021cca0(table, i + 0x3e);
         func_0021d3b0(&panel->slotsE[i], frame);
@@ -4229,8 +4229,8 @@ void FUN_0022B630(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     work = sBcmPanel;
-    commandAtlas = func_0021c3f0(0);
-    skillAtlas = func_0021c3f0(6);
+    commandAtlas = bpResGetTexture(0);
+    skillAtlas = bpResGetTexture(6);
     weight = work->weight;
     for (iconIndex = 0; iconIndex < 3; iconIndex++) {
         icon = func_0021cca0(commandAtlas, iconIndex + 0x3e);
@@ -4386,8 +4386,8 @@ void FUN_0022BCF0(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     work = sBcmPanel;
-    func_0021c3f0(0);
-    table6 = func_0021c3f0(6);
+    bpResGetTexture(0);
+    table6 = bpResGetTexture(6);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (0));
     RpSkyRenderStateSet(3, (void*)0x717fb);
     RpSkyRenderStateSet(2, (void*)0x44);
@@ -4445,8 +4445,8 @@ void FUN_0022BF60(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     base = sBcmPanel;
-    table0 = func_0021c3f0(0);
-    table6 = func_0021c3f0(6);
+    table0 = bpResGetTexture(0);
+    table6 = bpResGetTexture(6);
     FUN_0022C210();
     slot = &base->single.a;
     switch (slot->state) {
@@ -4551,8 +4551,8 @@ void FUN_0022C0E0(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     base = sBcmPanel;
-    table0 = func_0021c3f0(0);
-    table6 = func_0021c3f0(6);
+    table0 = bpResGetTexture(0);
+    table6 = bpResGetTexture(6);
     FUN_0022C210();
     slot = &base->single.b;
     func_0021d3b0(&slot->icon,
@@ -4584,7 +4584,7 @@ void FUN_0022C210(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     base = (u8*)sBcmPanel;
-    table = func_0021c3f0(0);
+    table = bpResGetTexture(0);
     resource = func_0021cca0(table, 0x42);
     func_0021d3b0(base + 0x6a00, resource);
     func_0021e380(base + 0x6b00, resource, 1);
@@ -4604,7 +4604,7 @@ void func_0022c2d0(void)
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     work = sBcmPanel;
-    table0 = func_0021c3f0(0);
+    table0 = bpResGetTexture(0);
     weight = work->weight;
 
     frame = (BpTexFrameData*)func_0021cca0(table0, 0x42);
@@ -4659,7 +4659,7 @@ void FUN_0022C5A0(void)
     void*resource;
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     base = (u8*)sBcmPanel;
-    resource = func_0021cca0(func_0021c3f0(0), 0x42);
+    resource = func_0021cca0(bpResGetTexture(0), 0x42);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(resource));
     RpSkyRenderStateSet(3, (void*)0x717fb);
     RpSkyRenderStateSet(2, (void*)0x44);
@@ -4680,7 +4680,7 @@ void func_0022c720(BppPanelWork* object, u32 style)
     void*resource;
 
     object->flags = 0;
-    table = func_0021c3f0(3);
+    table = bpResGetTexture(3);
     object->originX = 100.0f;
     object->originY = 100.0f;
     object->partyId = (u16)style;
