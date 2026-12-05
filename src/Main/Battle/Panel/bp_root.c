@@ -821,7 +821,7 @@ void bpRoot001fec50(void)
 // FUN_001fecc0
 u32 bpRoot001fecc0(void)
 {
-    baiMainIsActive();
+    return baiMainIsActive();
 }
 
 

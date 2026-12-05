@@ -136,11 +136,11 @@ u16* datPersonaGetSkillsByPcId(u16 pcId)
 /* measured: FUN_001733b0 nd 37 -> 0 */
 #pragma optimization_level 1
 // FUN_001733B0
-void FUN_001733b0(DatPersonaWork* persona, s32 skillIdx)
+s32 FUN_001733b0(DatPersonaWork* persona, s32 skillIdx)
 {
     K_ASSERT(persona->id < 0x100, 0x115);
     K_ASSERT((u16)skillIdx < 0x10, 0x116);
-    func_00306d90(0, gDatPersonaSkillRows[persona->id].skills[(u16)skillIdx]);
+    return func_00306d90(0, gDatPersonaSkillRows[persona->id].skills[(u16)skillIdx]);
 }
 
 #pragma optimization_level 2

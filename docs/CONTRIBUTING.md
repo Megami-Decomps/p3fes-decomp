@@ -350,7 +350,7 @@ Rules for a change:
 
 ## Merge gates
 
-Every change must pass all eight. Run them before you report a function as matched.
+Every change must pass all of these. Run them before you report a function as matched.
 Run verification while that checkout is stable: `verify.py` rejects a report if its
 source, configuration or header inputs change during the scan. Other worktrees can
 verify concurrently; each run uses separate temporary object files.
@@ -365,6 +365,7 @@ verify concurrently; each run uses separate temporary object files.
 | Data tables | `ninja data` (`python tools/data_audit.py --gate`, after the objects are built) | every initialised `static` table with a retail address in its comment, as the compiler laid it out, equals retail's bytes: relocated words resolve to the retail address of their targets, pooled strings are compared by text, the extent is retail's; this reaches tables only another table points to, which the literal audit cannot |
 | Call shapes | `ninja defuse` | every call site passes the argument count its matched definition takes and only uses a value the definition returns (a K&R `f();` declaration is the truthful form when retail leaves the extra registers unset; a narrower local prototype is not; calls and definitions are compared by retail address, so spelling `FUN_` against `func_` does not dodge it; reviewed exceptions: `config/defuse_allowlist.txt`, which may only shrink) |
 | Prototypes | `ninja protos` (`python tools/proto_conflicts.py --gate --lint`) | no call has no prototype (`protos_lint.py`), and every declaration and definition of a function, read from the preprocessed text of every first-party unit, has one signature (baseline `config/proto_conflicts_baseline.txt`, `function \| disagreeing sites`, may only shrink) |
+| Results | `ninja returns` (`python tools/return_audit.py --gate`) | no result is passed through by accident: no non-void definition has a path to its closing brace (mwcc's own flow analysis, `-w on`), and no `void` definition has a result a retail caller reads (the retail executable decoded for readers of `$v0`/`$f0` after each call, through chains of pass-throughs and callback tables); reviewed exceptions `config/return_audit_allowlist.txt` (with a reason, frozen seed `config/return_audit_seed.txt`) and the third-party baseline `config/return_audit_vendor.txt`, which may only shrink |
 | Image | `python configure.py && ninja` | the spliced `build/SLUS_216.21` matches the retail SHA-1 |
 
 The reloc gate exists because `verify.py` masks relocation fields: a function can be
@@ -433,7 +434,22 @@ declaration sites for it and no header of the unit mentions it.
 Both `ninja reloc` and `ninja literals` read a current `build/verify.json`
 (`python tools/verify.py --json build/verify.json`).
 
-`ninja verify`, `ninja plausibility`, `ninja reloc`, `ninja literals`, `ninja defuse`, `ninja lint`, `ninja protos` and
+**Results the C never returns.** MWCC leaves `$v0` (`$f0`) as the last call left it, so a matching function can end a path without a `return`, or be declared `void`
+although its last statement is a call whose value retail hands on to a caller that reads it; the bytes match because nothing touches the register. As C that is
+undefined behaviour, and a port that compiles the same source returns whatever the register holds (the calendar task's successor task was lost that way,
+`docs/notes/recovery-inventory-31.md`). `python tools/return_audit.py` (`ninja returns`) has two sources: mwcc's own flow analysis (`-w on` says "return value expected" at a
+non-void function's closing brace or bare `return;`; every unit the default compiler builds is compiled once with its own flags, cached per unit under `build/`)
+and the retail executable decoded with rabbitizer (for every function: the callers that read `$v0`/`$f0` after the call, those that return it on, and whether a table or a
+`lui`/`addiu` pair makes it a callback). `FALL-OFF` (a non-void definition with a path off its end: `-CB` a callback, `-PASSIVE` nobody reads it) and `VOID` (a `void`
+definition a retail caller reads) fail the gate. The fix is the plausible source: `return callee(...)` and the callee's true type in the one header that declares it
+(`func_0017fe10` returns `KwlnTask*`, its caller returns it; a call result held across a store is a real local, `task = f(); work->x = 0; return task;`), or `void` where nothing
+reads the result. A function whose retail code itself relies on the accident (the original source has no `return`, and `return x;` measurably costs bytes) is listed in
+`config/return_audit_allowlist.txt` with the measurement; a line must also be in the frozen `config/return_audit_seed.txt` and a line whose finding is gone fails, so the list only
+shrinks. Third-party units (RenderWare, CRI ADX, SCE, the C runtime) hold Ghidra-typed stubs whose results retail's callers read: their findings are a baseline
+(`config/return_audit_vendor.txt`, `python tools/return_audit.py --update` ratchets it down and never adds). `--all` lists the soft classes (`VOID-CHAIN`, `VOID-CB`,
+`VOID-N`: a result read only behind a pass-through, by indirect callers, or a reader that sees the caller's own `$v0` across a same-unit callee that never writes it).
+
+`ninja verify`, `ninja plausibility`, `ninja reloc`, `ninja literals`, `ninja defuse`, `ninja lint`, `ninja protos`, `ninja returns` and
 `ninja test` run the same checks; see [building.md](building.md) for every target and for checksum
 troubleshooting.
 

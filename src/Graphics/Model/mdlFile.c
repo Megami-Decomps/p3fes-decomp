@@ -1115,9 +1115,7 @@ u32 mdlFileResolvePackPath(u16 type, u16 id, char* dst)
 
     if (isPac == 0)
     {
-        func_0031c820(type, id, dst);
-        /* Retail preserves the resolver's v0 on this early exit. */
-        return;
+        return func_0031c820(type, id, dst);
     }
     func_0031c820(type, id, path);
     len = strlen(path);

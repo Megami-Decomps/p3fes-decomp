@@ -482,7 +482,7 @@ static inline u16 btlFormationFindEntryIndex(const u16* vals)
 #pragma opt_loop_invariants on
 s16 func_002b7060(void)
 {
-    u16 vals[3];
+    u16 vals[4];
     char buf[264];
 
     if (func_002fa240() == 1) {
@@ -516,7 +516,7 @@ void FUN_002b71e0(void)
     BtlUnit* looker;
     f32 scale;
     u16 nextSlot;
-    u16 vals[3];
+    u16 vals[4];
     f32 radiusX;
     const BtlFormationEntry* entry;
     s16 entryIndex;

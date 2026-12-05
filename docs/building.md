@@ -93,6 +93,7 @@ directory like `C:/some dir/Persona 3 Decomp`.
 | `ninja literals` | `python tools/literal_audit.py --report build/verify.json --gate` |
 | `ninja data` | `python tools/data_audit.py --gate` (after the objects of the image are built) |
 | `ninja protos` | `python tools/proto_conflicts.py --gate --lint` (that is `protos_lint.py --gate` and the conflict gate): no call without a prototype, and every declaration of a function agrees (baseline `config/proto_conflicts_baseline.txt`, may only shrink) |
+| `ninja returns` | `python tools/return_audit.py --gate`: no non-void definition has a path to its closing brace and no `void` definition has a result that a retail caller reads (reviewed exceptions `config/return_audit_allowlist.txt`, third-party baseline `config/return_audit_vendor.txt`; both may only shrink) ([CONTRIBUTING](CONTRIBUTING.md#merge-gates)) |
 | `ninja lint` | `python tools/decomp_lint.py --severity error`; the source-honesty gate, any error-tier finding fails it |
 | `ninja test` | `python -m unittest discover -s tests` |
 
@@ -150,7 +151,7 @@ that read its report would compile every unit, so they treat a unit whose compil
 - `ninja reloc` and `ninja literals` read `build/verify.json` (they do not regenerate it, so write it first:
   `python tools/verify.py --json build/verify.json`). The literal audit leaves out the units whose compiler is
   not configured and prints how many it left out; it audits the rest.
-- `ninja lint`, `ninja plausibility`, `ninja names`, `ninja defuse`, `ninja data`, `ninja protos`, `ninja test` and `ninja` itself
+- `ninja lint`, `ninja plausibility`, `ninja names`, `ninja defuse`, `ninja data`, `ninja protos`, `ninja returns`, `ninja test` and `ninja` itself
   need no other compiler (all of them passed on a clean clone with only b210 configured).
 - `tools/progress.py` counts the skipped rows as rows and never as matches, and warns when a report has any:
   the published figures come from a machine that has every compiler.

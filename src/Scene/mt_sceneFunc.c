@@ -2680,9 +2680,7 @@ KwlnTask* func_003bdd60(u32 handle,u32 value)
 
 {
 
-  scrCreateTaskFromHeader(handle, gComuTable.scriptHeader, value);
-
-  return;
+  return scrCreateTaskFromHeader(handle, gComuTable.scriptHeader, value);
 
 }
 

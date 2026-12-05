@@ -249,6 +249,8 @@ def write_ninja(args, build, units: list[Path], picked: list[Path]) -> bool:
                    "prototype gates (no call without a prototype; one signature per function across the units)", []),
         "defuse": (f"{py} tools/defuse_check.py --gate",
                    "call sites agree with matched definitions (arity, void used)", []),
+        "returns": (f"{py} tools/return_audit.py --gate",
+                    "result gate (no non-void function falls off its end, no void function whose result retail's callers read)", []),
         "lint": (f"{py} tools/decomp_lint.py --severity error", "decomp lint gate (error tier)", []),
         "test": (f"{py} -m unittest discover -s tests", "unit tests", []),
     }

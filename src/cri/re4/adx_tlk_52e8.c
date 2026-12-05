@@ -44,7 +44,7 @@ void *func_00549088(ADXT adxt);
 void *func_00549110(ADXT adxt);
 void *ADXT_GetOutBalance(ADXT adxt);
 void *func_00549568(ADXT adxt);
-void *func_005495d0(ADXT adxt);
+Sint32 func_005495d0(ADXT adxt);
 void *func_00549690(ADXT adxt);
 void *func_005496e0(ADXT adxt);
 void *func_00549b08(ADXT adxt);
@@ -417,9 +417,9 @@ void *func_00549530(ADXT adxt)
 }
 
 // FUN_00549598
-void *func_00549598(ADXT adxt)
+Sint32 func_00549598(ADXT adxt)
 {
-	void *result;
+	Sint32 result;
 
 	func_00539848();
 	result = func_005495d0(adxt);

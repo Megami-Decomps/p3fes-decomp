@@ -21115,7 +21115,7 @@ void func_00543250(int param_1);
 
 
 
-u64 ADXSJD_GetDefOutVol(int sjd);
+s32 ADXSJD_GetDefOutVol(int sjd);
 
 
 
@@ -28253,15 +28253,13 @@ u64 func_00549598(u64 param_1);
 
 
 #pragma schedule on
-void func_005495d0(int param_1)
+s32 func_005495d0(int param_1)
 
 
 
 {
 
-  ADXSJD_GetDefOutVol(*(u32 *)(param_1 + 4));
-
-  return;
+  return ADXSJD_GetDefOutVol(*(u32 *)(param_1 + 4));
 
 }
 #pragma schedule off
@@ -63521,7 +63519,7 @@ void FUN_00566778(void)
 
 
 
-void func_005667a8(u64 param_1);
+s32 func_005667a8(u64 param_1);
 
 
 

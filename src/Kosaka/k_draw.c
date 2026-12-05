@@ -386,7 +386,7 @@ void K_Draw_RotatePosition(KwlnTask* positionTask, const RwV3d* axis, f32 angle)
     RwMatrixTranslate(&work->mat, &originalPos, rwCOMBINEPOSTCONCAT);
 }
 // FUN_001A5000
-void* func_001a5000(KwlnTask* task)
+void func_001a5000(KwlnTask* task)
 {
     RwLine line;
     RwV3d hitPoint;

@@ -1,0 +1,11 @@
+# The frozen set of tools/return_audit.py's reasoned allowlist (config/return_audit_allowlist.txt): `function | class`. A line of the allowlist that is not here fails the gate,
+# so the allowlist can lose lines and never gain one. Delete a line here when you delete it there.
+FUN_0038a920 | FALL-OFF
+K_FldEnemy_RequestTable | FALL-OFF
+main | FALL-OFF
+fclCombineMisc003d9c90 | FALL-OFF-CB
+FUN_00405a90 | FALL-OFF-CB
+FUN_00409f20 | FALL-OFF-CB
+scrCommand_SQRT | FALL-OFF-CB
+mdlEffectResolveChildOffset | FALL-OFF-PASSIVE
+mdlEffectResolveChildOrientation | FALL-OFF-PASSIVE

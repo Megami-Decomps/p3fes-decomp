@@ -1455,7 +1455,7 @@ u32 func_0017fd30(void)
 #pragma opt_loop_invariants on
 #pragma opt_propagation off
 // FUN_0017FE10
-void func_0017fe10(KwlnTask* clndTask)
+KwlnTask* func_0017fe10(KwlnTask* clndTask)
 {
     CalendarFlagTable* table;
     CalendarFlagRecord* record;
@@ -1515,7 +1515,7 @@ void func_0017fe10(KwlnTask* clndTask)
             datSetFlag(flag, false);
         }
     }
-    K_Fldrc_CreateEverydayScriptTask(clndTask);
+    return K_Fldrc_CreateEverydayScriptTask(clndTask);
 }
 #pragma pop
 
@@ -1917,6 +1917,7 @@ KwlnTask* func_00180a20(KwlnTask* clndTask)
 KwlnTask* func_00180c40(KwlnTask* clndTask)
 {
     CalendarTaskWork* work;
+    KwlnTask* everydayTask;
     s32 eventIndex;
 
     work = clndTask->workData;
@@ -1935,8 +1936,9 @@ KwlnTask* func_00180c40(KwlnTask* clndTask)
         datSetFlag(0xbd2, false);
         func_0027d8d0();
         func_001fa450();
-        func_0017fe10(clndTask);
+        everydayTask = func_0017fe10(clndTask);
         work->validateSkipTarget = false;
+        return everydayTask;
     }
     else
     {

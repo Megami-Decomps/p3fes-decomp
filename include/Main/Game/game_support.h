@@ -33,7 +33,7 @@ void func_0018a9c0(KwlnTask* task);
 void* h_permixefcUpdatePerEfcMixraidDrawTask(KwlnTask* task);
 void h_permixefcDestroyPerEfcMixraidDrawTask(KwlnTask* task);
 s32 func_0018b360(KwlnTask* task);
-void* func_0018b380(KwlnTask* task);
+void func_0018b380(KwlnTask* task);
 s32 func_0018b5f0(KwlnTask* task);
 KwlnTask* h_permixefcCreatePerEfcMixraidDrawTask(KwlnTask* parent, s32 mode, const u32 personaIds[2]);
 void* func_0018b6d0(s32 count);

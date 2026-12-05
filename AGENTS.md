@@ -4,7 +4,7 @@ Matching decompilation of Persona 3 FES (USA), PlayStation 2, retail executable
 `SLUS_216.21` (SHA-1 `3929cd7c02be944f25ec6b924e5f1eab9bc5e9cb`, 9,096,860 bytes).
 
 **Read [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) first.** It is the single contributor
-guide: setup, matching rules, the plausibility gate and grandfathered policy, the eight merge
+guide: setup, matching rules, the plausibility gate and grandfathered policy, the merge
 gates, the recovery workflow, linking and translation units. This file does not repeat it; it
 holds the working rules that only matter when an agent is driving the repository.
 
@@ -15,9 +15,9 @@ holds the working rules that only matter when an agent is driving the repository
   particular function's C produced those bytes.
 - Only claim `MATCH` when `tools/verify.py` reports `MATCH` for that function. Cite
   `tools/verify.py`, never `ninja`, as the evidence for a match.
-- After every merge or batch of edits, run all nine gates: `python tools/verify.py`,
+- After every merge or batch of edits, run all ten gates: `python tools/verify.py`,
   `python tools/plausibility_audit.py --gate --callcast --unions --unions2 --puns --launder --argcast --pragmas --rwslots`, `python tools/decomp_lint.py --severity error` (`ninja lint`), `ninja reloc`, `ninja literals`, `ninja defuse`, `ninja protos` (`python tools/proto_conflicts.py --gate --lint`: no call without a prototype, and one signature per function across the units, baseline may only shrink), `ninja data` (`python tools/data_audit.py --gate`: the
-  tables the C defines equal retail's bytes, after the objects are built; it also fails a file `static`, an `extern` or a `static` function nothing in its unit reads or calls, unless it names a retail address or carries a retail marker), and
+  tables the C defines equal retail's bytes, after the objects are built; it also fails a file `static`, an `extern` or a `static` function nothing in its unit reads or calls, unless it names a retail address or carries a retail marker), `ninja returns` (`python tools/return_audit.py --gate`: no non-void function with a path off the end of its body, no `void` function whose result a retail caller reads; `return` the value and type the callee, reviewed exceptions in `config/return_audit_allowlist.txt` and third-party debt in `config/return_audit_vendor.txt`, both may only shrink), and
   `python configure.py && ninja` for the checksum. `python tools/name_audit.py --gate` (`ninja names`) includes
   `name_dupes --gate`, which also fails on one retail object declared as a file-local `static` in two files, and on a static of one name, type and size declared in two translation units that both use it (reviewed twin units: `config/static_twins_allowlist.txt`), on an extern object declared twice in one translation unit, on a named extern declared in the `.c` files of two units (declare it once in the owner's header; reviewed exceptions: `config/extern_owner_allowlist.txt`), and on a global defined in two units. `verify.py` compiles with
   `-DNON_MATCHING`; only the full `ninja` build proves the link compile, so run it after any

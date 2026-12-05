@@ -127,7 +127,7 @@ still produces a byte-identical executable.
 
 A change is merged only when every gate is green: `python tools/verify.py` (no status
 changes elsewhere), `ninja plausibility`, `ninja lint`, `ninja reloc`, `ninja literals`,
-`ninja defuse`, `ninja data`, and `python configure.py && ninja` for the checksum
+`ninja defuse`, `ninja data`, `ninja returns`, and `python configure.py && ninja` for the checksum
 ([Building](docs/building.md#gates-on-a-clone-without-the-extra-compilers) says what they do without ee-gcc).
 
 The [documentation index](docs/README.md) lists every reference, including

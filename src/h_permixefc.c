@@ -714,7 +714,7 @@ s32 func_0018b360(KwlnTask* task)
 }
 
 // FUN_0018B380
-void* func_0018b380(KwlnTask* task)
+void func_0018b380(KwlnTask* task)
 {
     GsB380Work* work = (GsB380Work*)task->workData;
 

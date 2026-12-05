@@ -10,7 +10,7 @@ extern void func_00565bc0(ADXSTM stm);
 
 extern void func_00566180(ADXSTM stm);
 
-extern void func_00565fe8(ADXSTM stm);
+extern Sint32 func_00565fe8(ADXSTM stm);
 
 extern void func_005465a0(ADXSTM stm);
 
@@ -39,10 +39,10 @@ void func_00566750(ADXSTM stm)
 }
 
 // FUN_005667A8
-void func_005667a8(ADXSTM stm)
+Sint32 func_005667a8(ADXSTM stm)
 {
 	func_00569810(stm);
-	func_00565fe8(stm);
+	return func_00565fe8(stm);
 }
 
 // FUN_005865C0

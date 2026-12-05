@@ -32,7 +32,7 @@ void func_004ca520(u64 param_1,u64 param_2,u64 param_3,u64 param_4);
 #pragma alias FUN_004c61b0_raw func_004c61b0
 #pragma alias FUN_004c5140_u32_raw FUN_004c5140
 extern u32 FUN_004c5140_u32_raw(u32,u32,u32,u32,u32);
-extern void FUN_004c61b0_raw();
+extern s32 FUN_004c61b0_raw();
 u32 func_004c3c30(int param_1);
 long FUN_004c1d10(RwInt32 param_1,...);
 u32 FUN_004bfde0(u64 param_1);

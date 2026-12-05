@@ -71,7 +71,7 @@ extern u64 FUN_004b1500(u64 param_1,u64 param_2,int param_3);
 extern int FUN_004b05c0(int, int);
 extern long FUN_004b0df0(int *param_1);
 extern void FUN_004b26a0(u32 *param_1);
-extern void FUN_004b2bc0(void);
+extern int FUN_004b2bc0(void);
 extern u64 FUN_004b2bf0(u64 param_1,long param_2,u64 param_3);
 extern long FUN_004b2c80(int param_1,long param_2,u64 param_3);
 extern u32 * FUN_004b30a0(u32 *param_1);
@@ -1687,9 +1687,9 @@ u32 FUN_004b2ba0(int param_1,int param_2)
 #pragma schedule off
 #pragma optimization_level 3
 // FUN_004B2BC0
-void FUN_004b2bc0(void)
+int FUN_004b2bc0(void)
 {
-  func_004c1d50(1,0x301a9);
+  return func_004c1d50(1,0x301a9);
 }
 #pragma optimization_level 2
 #pragma schedule on
@@ -2729,7 +2729,7 @@ u64 FUN_004b4230(u64 param_1)
   FUN_004b3440(param_1);
   FUN_004b3730(param_1);
   FUN_004b40f0(param_1);
-  uVar1 = ((code)FUN_004b2bc0)();
+  uVar1 = FUN_004b2bc0();
   puVar2[7] = uVar1;
   puVar2[10] = (u32)(FUN_004b5b50);
   puVar2[0xb] = 0x4f800000;

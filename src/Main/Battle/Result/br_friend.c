@@ -642,7 +642,7 @@ s32 func_001fb1b0(u32 source, u32 amount)
     DatPersonaWork* persona;
 
     persona = datPersonaGetByPcId();
-    func_001770d0(persona->id, amount);
+    return func_001770d0(persona->id, amount);
 }
 
 // W389 residual nd2: the sole differing instruction is commutative mul.s operand order (retail f0*f1 vs. ours f1*f0); this is a documented compiler floor.

@@ -2781,9 +2781,6 @@ void func_001599f0(CampMenuDrawItem* item, MaestroBlobNode** resources, s32 mode
 #define CAMP_MENU_ENTRY_COUNT 100
 
 /* Item-list work used by FUN_0015C520/FUN_0015C840/FUN_0015CE50. */
-static inline uintptr_t camp_list_base_address(u32 base)
-{
-}
 #define CAMP_LIST_CONST_PTR(address) ((const char *)(uintptr_t)(address))
 
 /* Camp draw/animation work used by FUN_0015E150..h_campSystemUpdateNewCampSkillDrawTask. */

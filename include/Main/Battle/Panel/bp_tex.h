@@ -69,7 +69,7 @@ void func_0021eb80(void* destination, const f32* rect);
 
 void bpTexSortVisibleNodes(void);
 void bpTexBeginRender(void);
-void bpTexResetNodes(void);
+s32 bpTexResetNodes(void);
 void bpTexSetTransitionPending(u32* work);
 void bpTexQueueNodePair(u32 first, u32 second);
 struct SflCardNode* bpTexFindFreeNode(void);

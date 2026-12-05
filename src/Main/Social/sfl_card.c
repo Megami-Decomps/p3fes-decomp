@@ -784,10 +784,10 @@ void bpTexEndRender(void)
 }
 
 // FUN_00255130 bpTexResetNodes
-void bpTexResetNodes(void)
+s32 bpTexResetNodes(void)
 {
     K_ASSERT(BP_TEX_GLOBAL != NULL, 0xbc);
-    (void)bpTexGetNodeCount();
+    return bpTexGetNodeCount();
 }
 
 // FUN_00255170
@@ -2390,7 +2390,7 @@ void sflCardShuffleCards(void)
     f32 scaleArg;
     SflCardNode *nodes[6];
     s32 indices[8];
-    struct { f32 x; f32 y; } transformed;
+    struct { f32 x; f32 y; f32 z; } transformed;
     struct { f32 x; f32 y; } origin;
     s32 leafCount;
 

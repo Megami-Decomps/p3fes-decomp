@@ -700,7 +700,7 @@ void func_002d8310(void* arg)
 
 // FUN_002d8330
 
-void btlTargetCreateHitPacket(BtlAction* action)
+BtlPacket* btlTargetCreateHitPacket(BtlAction* action)
 {
     BtlPacket* packet = btlPacketCreate(0x702, sizeof(BtlTargetActionPacketWork));
     BtlTargetActionPacketWork* work;
@@ -710,6 +710,7 @@ void btlTargetCreateHitPacket(BtlAction* action)
     packet->destroyFunc = func_002d8310;
     work = (BtlTargetActionPacketWork*)packet->workData;
     work->action = action;
+    return packet;
 }
 
 /* measured: default nd 17 -> nd 0 with opt_propagation off. */

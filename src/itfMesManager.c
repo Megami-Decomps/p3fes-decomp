@@ -101,7 +101,7 @@ s32 FUN_003a62e0(FrFontLineLayout* first, FrFontLineLayout* last);
 void FUN_003a5980(ItfMes* object);
 u8* FUN_003a6030(ItfMes* object);
 void FUN_003a62b0(FrFontLineLayout* line, ItfMesRow* row);
-static int FUN_003a6380();
+static void FUN_003a6380();
 void FUN_003a6e30(ItfMes* object);
 void FUN_003a7120(ItfMes* object);
 void FUN_003a7dd0(ItfMes* object);
@@ -1737,7 +1737,7 @@ void thunk_FUN_003a6360(FrFontLineLayout* line, u32 color)
 }
 
 // FUN_003A6380
-static int FUN_003a6380(list,firstLine,lastLine,palette)
+static void FUN_003a6380(list,firstLine,lastLine,palette)
 FrFontLineLayout *list;
 int firstLine;
 int lastLine;
