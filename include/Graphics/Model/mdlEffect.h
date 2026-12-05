@@ -21,8 +21,8 @@ void mdlSetFileStateTriple(struct BtlUnit* first, struct BtlUnit* second, struct
 
 /* Texture pack loaded during model-effect initialization. */
 extern RwTexture *gEffectTextures[22];
-RwTexture *FUN_003210a0(u32 index);
-RwTexture *FUN_003210c0(const TmxHeader *image);
+RwTexture *mdlEffectGetTexture(u32 index);
+RwTexture *mdlFileCreateTmxTexture(const TmxHeader *image);
 
 void mdlEffectSetEulerRotation(struct MdlEffectNode* effect, f32 angleX, f32 angleY, f32 angleZ);
 void mdlEffectSetMatrixPose(struct MdlEffectNode* effect, const RwMatrix* matrix);
@@ -48,7 +48,7 @@ void mdlFileEmitMaskedFrame1Packet(void);
 void mdlFileRestoreFrame1Packet(void);
 struct EffMultipartBlock;
 void mdlEffectDestroyMultipartGeometry(struct EffMultipartBlock* block);
-u32 FUN_00351bb0(u16 slot);
+u32 mdlEffectStartCrossfade(u16 slot);
 void FUN_00321320(RwMatrix *matrix);
 void FUN_003252a0(u8 *effect);
 void FUN_00325c10(void *effect, f32 *position);

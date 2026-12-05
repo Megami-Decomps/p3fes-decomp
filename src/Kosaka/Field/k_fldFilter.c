@@ -30,9 +30,9 @@ typedef struct SFilterRecord
 extern SFilterRecord* sFilterFile;
 extern s32 sFilterCurrent;
 extern s32 sFilterBrightness;
-extern f32 sFilterPrevious;
+extern f32 sFilterDuration;
 extern f32 sFilterBlend;
-extern s32 sFilterBlendDuration;
+extern s32 sFilterPreviousIndex;
 
 /* This word belongs to the neighbouring field-resource work block. */
 extern s32 gp0xffff95d8;
@@ -165,14 +165,14 @@ void K_FldFilter_Main(void)
     blend = sFilterBlend;
     if (blend < 1.0f)
     {
-        sFilterBlend = blend + 1.0f / sFilterPrevious;
+        sFilterBlend = blend + 1.0f / sFilterDuration;
         if (sFilterBlend > 1.0f)
         {
             sFilterBlend = 1.0f;
-            sFilterBlendDuration = currentIndex;
+            sFilterPreviousIndex = currentIndex;
         }
     }
-    previousIndex = sFilterBlendDuration;
+    previousIndex = sFilterPreviousIndex;
     blend = sFilterBlend;
     inverse = 1.0f - blend;
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
@@ -391,14 +391,14 @@ void fldFilterBeginTransition(s32 index, u32 type, s32 duration)
     if (duration == 0)
     {
         sFilterBlend = 1.0f;
-        sFilterBlendDuration = index;
-        sFilterPrevious = 1.0f;
+        sFilterPreviousIndex = index;
+        sFilterDuration = 1.0f;
     }
     else
     {
         sFilterBlend = 0.0f;
-        sFilterBlendDuration = sFilterCurrent;
-        sFilterPrevious = (f32)duration;
+        sFilterPreviousIndex = sFilterCurrent;
+        sFilterDuration = (f32)duration;
     }
     sFilterCurrent = index;
     sFilterFile[index].type = type;

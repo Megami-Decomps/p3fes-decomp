@@ -53,18 +53,18 @@ extern void Y_TimeLimit_Stop(void);
 extern void H_Snd_StopBgmFade(s16 fadeDuration);
 extern u8 func_00109f60(s16 channelIndex, s16 mappedChannelIndex);
 extern void clnd00187ea0(KwlnTask* task);
-extern void func_001c07f0(void);
+extern void K_FldDungeon_DestroyBattleEffectTasks(void);
 extern void FUN_003c8f70(void);
 extern void func_003c8f40(void);
 
 extern u32 func_001b7d60(void);
-extern void* func_001e7200(u16 majorId);
-extern s32 func_001e7290(void* request, u16 majorId);
-extern u32 func_001c7e70(u16 majorId, u16 minorId);
-extern u32 func_001c7f20(void* request);
+extern void* K_VPad_RequestFieldScript(u16 majorId);
+extern s32 K_VPad_InstallFieldScript(void* request, u16 majorId);
+extern u32 K_FldEvent_RequestTableData(u16 majorId, u16 minorId);
+extern u32 K_FldEvent_InstallTableData(void* request);
 extern KwlnTask* func_00187e20(void);
 extern KwlnTask* K_FldCamera_CreateFieldCameraControlerTask(KwlnTask* parent);
-extern s32 func_001ce960(void);
+extern s32 K_FldUnit_SetupPcUnits(void);
 extern void func_001aa1b0(void);
 extern KwlnTask* K_FldDungeon_CreateTransWallCtlTask(KwlnTask* parent, KwlnTask* collisCtlTask);
 extern KwlnTask* K_Support_CreateSupporterProcTask(KwlnTask* parent);
@@ -212,11 +212,11 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             {
                 break;
             }
-            work->scriptRequest = func_001e7200(work->majorId);
+            work->scriptRequest = K_VPad_RequestFieldScript(work->majorId);
             work->state++;
             // fall through
         case 3:
-            if (func_001e7290(work->scriptRequest, work->majorId) == 0)
+            if (K_VPad_InstallFieldScript(work->scriptRequest, work->majorId) == 0)
             {
                 break;
             }
@@ -244,7 +244,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             {
                 break;
             }
-            work->tableRequest = func_001c7e70(work->majorId, work->minorId);
+            work->tableRequest = K_FldEvent_RequestTableData(work->majorId, work->minorId);
             MT_Scene_Load(work->majorId, work->minorId);
             FUN_003b58c0(work->unk_18);
             if (work->unk_1a != 0)
@@ -260,7 +260,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             work->state++;
             // fall through
         case 5:
-            if (func_001c7f20((void*)work->tableRequest) == 0)
+            if (K_FldEvent_InstallTableData((void*)work->tableRequest) == 0)
             {
                 break;
             }
@@ -296,12 +296,12 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             func_001d70a0();
             if (work->sceneResource == 0)
             {
-                func_001d03f0(work->archiveId);
+                K_FldUnit_CreatePcUnits(work->archiveId);
             }
             work->state++;
             // fall through
         case 7:
-            if (func_001ce960() == 0)
+            if (K_FldUnit_SetupPcUnits() == 0)
             {
                 break;
             }
@@ -395,9 +395,9 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             {
                 break;
             }
-            func_001d37f0(sField.reaperTask, 1);
+            K_FldUnit_SetEnemyPopPaused(sField.reaperTask, 1);
             FUN_004532d0(1);
-            if (func_001c03b0(work->blockScriptRequest) == 0)
+            if (K_FldDungeon_IsRequestLoaded(work->blockScriptRequest) == 0)
             {
                 break;
             }
@@ -405,7 +405,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             {
                 break;
             }
-            func_001da000(sField.unk_20, 1);
+            K_Support_SetPeriodicDisabled(sField.unk_20, 1);
             if (func_001dd600() == 1)
             {
                 if (func_0018c0a0(sField.unk_28) == 0)
@@ -496,8 +496,8 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             sField.playerPadTask =
                 K_VPad_CreateTask(fldRootTask, gFldUnitsPc[0].resrc->collisCtlTask, gFldUnitsPc[0].mdl);
             sField.eventTask = K_FldEvent_CreateTasks(fldRootTask);
-            func_001d37f0(sField.reaperTask, 0);
-            func_001da000(sField.unk_20, 0);
+            K_FldUnit_SetEnemyPopPaused(sField.reaperTask, 0);
+            K_Support_SetPeriodicDisabled(sField.unk_20, 0);
             FUN_004532d0(0);
             FUN_004350e0(0, 0);
             if (sField.mapTask != 0 && sField.mapObjectsEnabled == 0)
@@ -540,7 +540,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                 func_0017f8d0();
                 scrAllReleaseScript();
                 work->archiveId = func_0036f4c0();
-                func_001d03f0(work->archiveId);
+                K_FldUnit_CreatePcUnits(work->archiveId);
                 func_001d70a0();
                 if (work->majorId < 200)
                 {
@@ -552,7 +552,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             break;
 
         case 15:
-            if (func_001ce960() == 0)
+            if (K_FldUnit_SetupPcUnits() == 0)
             {
                 break;
             }
@@ -614,7 +614,7 @@ void K_Field_DestroyRootTask(KwlnTask* fldRootTask)
     if ((work->majorId == 4 && work->minorId == 10) ||
         gDungeonSequenceFlag != 0)
     {
-        func_001cd8e0();
+        K_FldUnit_ResetPcModelSlots();
     }
     K_FldUnit_DestroyAllPc();
     K_FldUnit_DestroyAllEc();
@@ -623,7 +623,7 @@ void K_Field_DestroyRootTask(KwlnTask* fldRootTask)
     {
         kwlnTaskDestroyWithHierarchy(work->sceneResource);
     }
-    func_001e7410();
+    K_VPad_ReleaseFieldBuffer();
     K_Fldrc_DestroyFldPac();
     printf("next seq--------------------->%d\n", adminiGetNextSeqId());
     if (adminiGetNextSeqId() != 2 &&
@@ -643,7 +643,7 @@ void K_Field_DestroyRootTask(KwlnTask* fldRootTask)
         if (work->majorId < 0x28 &&
             K_FldDungeon_GetCurrentFloor() == 0)
         {
-            func_001c07f0();
+            K_FldDungeon_DestroyBattleEffectTasks();
         }
     }
     FUN_00350080(0);
@@ -723,7 +723,7 @@ KwlnTask* func_001ba5f0(KwlnTask* parentTask, u16 majorId, u16 minorId,
     camera = kwlnGetMainCamera();
     RwFrameUpdateObjects(camera->object.object.parent);
     func_001d8cb0();
-    sField.effectSoundTask = func_001a96c0(fldRootTask);
+    sField.effectSoundTask = K_FldFrame_CreateEplDelayTask(fldRootTask);
     return fldRootTask;
 }
 
@@ -752,7 +752,7 @@ void func_001ba8d0(void)
     resource = (ResrcModelNpc*)MT_Scene_GetResListHead(3);
     other = MT_Scene_GetResListHead(0x0b);
     Y_TimeLimit_Stop();
-    func_001a0040(0, 1);
+    K_Scene_SetFieldResVisible(0, 1);
     while (resource != NULL)
     {
         resource->base.flags &= ~2u;
@@ -768,7 +768,7 @@ void func_001ba8d0(void)
         other->flags &= otherFlags;
         other = other->next;
     }
-    func_0019fec0(0);
+    K_Scene_SetFilterAlpha(0);
     kwlnSetClearColor(0, 0, 0, 0);
     func_001985e0(0, 0, 0, 0);
     if (gDungeonTask != NULL)
@@ -782,7 +782,7 @@ void func_001ba8d0(void)
         printf("shutdown field proc\n");
         workData->shouldShutdown = 1;
     }
-    func_001cd8e0();
+    K_FldUnit_ResetPcModelSlots();
     H_Snd_StopBgmFade(10);
     func_00109f60(3, 0);
     func_00109f60(4, 0);

@@ -957,7 +957,7 @@ void func_001ef340(void* owner)
 
 
 // FUN_001EF500. Allocate and initialize the battle result root (BrRootWork) and its task hierarchy.
-KwlnTask* func_001ef500(const struct BtlResult* params)
+KwlnTask* brRootCreateBattleResultTask(const struct BtlResult* params)
 {
     KwlnTask* task;
     BrRootWork* work;

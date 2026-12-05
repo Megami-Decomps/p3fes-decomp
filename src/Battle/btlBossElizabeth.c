@@ -36,7 +36,7 @@ s32 FUN_00301750(DatUnit* unit, u32 buffIndex);
    argument to double, emitting fptodp calls retail does not make. */
 
 /* Absolute vtable aliases preserve the retail address materialization. */
-/* W442: FUN_002fd2e0 indexes the battle work block through its own extern
+/* W442: btlBossStartScriptProcedure indexes the battle work block through its own extern
  * declaration of the same object; that separate declaration is what reproduces
  * retail's relocation there. Measured nd 200 -> 62 at 448/448B. */
 extern void* FUN_004e3630(void);
@@ -69,14 +69,14 @@ static inline u32 btlBossCreateModePacket(u16 archiveIndex)
     u32 fileSize;
     BtlUnit* unit;
 
-    object = func_002b8f90(0);
+    object = btlFormationAllocState(0);
     file = H_Cdvd_ArchiveGetFile(gBtl->bossPakCdvd, archiveIndex, &fileSize);
     btlFormationCopyRecord(object, file);
     work = gBtl->actionList.head;
     unit = ((BtlAction*)work)->unit;
     generated = btlFormationCreatePacket(object, unit, unit, 0, 0x200);
     btlPacketRegister(generated, 2);
-    btlFormationSetPlacement(object);
+    btlFormationReleaseState(object);
     return 1;
 }
 static inline BtlActorGeometry* btlBossGetSpecialAnim1A8(BtlUnit* unit)
@@ -118,7 +118,7 @@ static inline BtlActorGeometry* btlBossGetSpecialAnim1B4(BtlUnit* unit)
 }
 
 /* Defeat checks for encounters 0x1a4 and 0x1b4: 0 once one of the listed boss units is down (FUN_0030b5a0 == 0).
- * Encounters 0x1a0 and 0x1a8 call the out-of-line counterparts func_002e97e0 / func_002ef9d0; these two are inlined
+ * Encounters 0x1a0 and 0x1a8 call the out-of-line counterparts btlBossCheck1A0 / func_002ef9d0; these two are inlined
  * into FUN_002fd660, whose early "return 0" jumps to the shared copy-to-result block (docs/matching-levers.md C.5). */
 static inline u32 btlBossCheck1A4(void)
 {
@@ -843,12 +843,12 @@ u32 func_002f9c10(BtlAction* action)
 }
 
 // FUN_002fa240
-u32 func_002fa240(void)
+u32 btlBossPlaceUnits(void)
 {
     switch (btlBossGetEncounterId())
     {
-        case 0x1c8: func_002e9170(); return 1;
-        case 0x1a0: func_002e92c0(); return 1;
+        case 0x1c8: btlBossPlaceUnits1C8(); return 1;
+        case 0x1a0: btlBossPlaceUnits1A0(); return 1;
         case 0x1a1: func_002e9950(); return 1;
         case 0x1a2: func_002ea060(); return 1;
         case 0x1a3: func_002ea400(); return 1;
@@ -1072,7 +1072,7 @@ void func_002faa50(BtlAction* source, BtlAction* target, BtlTargetResult* result
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_002FAAB0
-void func_002faab0(void)
+void btlBossOnUnitLoad(void)
 {
     switch (btlBossGetEncounterId())
     {
@@ -1149,8 +1149,8 @@ void func_002faab0(void)
 // FUN_002fac80
 void func_002fac80(void)
 {
-    FUN_0029a690(0);
-    FUN_0029a470(gBtl->actionList.head);
+    btlOrderMoveGenusFirst(0);
+    btlOrderMoveActionToFront(gBtl->actionList.head);
 }
 
 /* Starts the opening of a boss encounter: most encounters play a formation record of the boss archive (three of them
@@ -1163,7 +1163,7 @@ u32 btl002facc0()
         case 0x1c8:
             return btlBossCreateModePacket(0);
         case 0x1a0:
-            func_002e9450();
+            btlBossStart1A0();
             return 1;
         case 0x1a1:
             func_002e9ac0();
@@ -1214,12 +1214,12 @@ u32 btl002facc0()
 }
 
 // FUN_002FB690
-u32 func_002fb690(void)
+u32 btlBossRunEnemyDeadHook(void)
 {
     switch (btlBossGetEncounterId())
     {
         case 0x1a0:
-            func_002e95f0();
+            btlBossEnemyDead1A0();
             return 1;
         case 0x1a2:
             func_002ea210();
@@ -2256,7 +2256,7 @@ u32 FUN_002fd220(BtlAction* action, BtlAction* target, u16 skillId, u16 outcome,
 }
 
 // FUN_002FD2E0
-s32 FUN_002fd2e0(BtlAction* action, u16 kind)
+s32 btlBossStartScriptProcedure(BtlAction* action, u16 kind)
 {
     // The prcdIdx of an unlisted kind is retail's untouched third argument register ($a2): the original local was never set on that path.
     u32 prcdIdx;
@@ -2323,7 +2323,7 @@ u32 FUN_002fd4a0(void)
 }
 
 // FUN_002FD500
-u32 FUN_002fd500(void)
+u32 btlBossHasPakTask(void)
 {
   return gBtl->bossPakTask != NULL;
 }
@@ -2395,7 +2395,7 @@ u32 FUN_002fd660(void)
     switch (encounterId)
     {
     case 0x1a0:
-        result = func_002e97e0();
+        result = btlBossCheck1A0();
         break;
     case 0x1a4:
         result = btlBossCheck1A4();

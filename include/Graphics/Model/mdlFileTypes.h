@@ -26,7 +26,7 @@ typedef struct MdlFileReference {
     u16 references; /* +0x8 */
 } MdlFileReference;
 
-/* Block allocated by FUN_0031dff0: 0x10 header bytes followed by the copied payload. */
+/* Block allocated by mdlCreateSharedWrapper: 0x10 header bytes followed by the copied payload. */
 typedef struct MdlFileSharedResource {
     u8 *payload; /* +0x0, points just past the header */
     s32 references; /* +0x4 */

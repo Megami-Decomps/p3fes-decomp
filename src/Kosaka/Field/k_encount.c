@@ -84,7 +84,7 @@ EncounterGroupEntry* K_Encount_001d78c0(u32 mapId, u16 flag, u32 areaId)
         return NULL;
     }
     multiplier = 1;
-    if (func_001c0040() == 2)
+    if (K_FldDungeon_GetEncounterResult() == 2)
     {
         multiplier = 2;
     }
@@ -226,8 +226,8 @@ extern void sdkSndStartStream(s32 bank, s32 stream, s32 variant, s32 pan);
 extern u32 func_001fc720(DatUnit* unit);
 extern u32 func_001fc590(DatUnit* unit, DatUnit* target);
 extern void* func_001a91b0(KwlnTask* task, const RwV3d* position);
-extern void func_001a9390(KwlnTask* task, void* handle, u32 value);
-extern void func_001a9400(KwlnTask* task, void* handle);
+extern void K_FldFrame_SetEplSlotStatus(KwlnTask* task, void* handle, u32 value);
+extern void K_FldFrame_StopEplSlot(KwlnTask* task, void* handle);
 
 /* The address of an enemy slot as a value (retail forms it base first at every use, and again after the calls of the removal loop). */
 static inline FldUnit** encounterEnemySlot(EncounterWork* work, u32 index)
@@ -283,7 +283,7 @@ void* func_001d7d40(KwlnTask* task)
             center.y = center.y + 3.0f;
             center.z = center.z / 2.0f;
             work->effectHandle = func_001a91b0(K_Field_Get()->battleEffectTasks[3], &center);
-            func_001a9390(K_Field_Get()->battleEffectTasks[3], work->effectHandle, 3);
+            K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[3], work->effectHandle, 3);
             matrix = RwMatrixCreate();
             direction.x = mdlGetMatrix(work->ec[0]->mdl)->pos.x - mdlGetMatrix(work->pc[0]->mdl)->pos.x;
             direction.y = mdlGetMatrix(work->ec[0]->mdl)->pos.y - mdlGetMatrix(work->pc[0]->mdl)->pos.y;
@@ -455,7 +455,7 @@ void* func_001d7d40(KwlnTask* task)
                             mdlAnimSet((*slotB)->mdl, 0, 0, 2, 1);
                         }
                     }
-                    func_001a9400(K_Field_Get()->battleEffectTasks[3], work->effectHandle);
+                    K_FldFrame_StopEplSlot(K_Field_Get()->battleEffectTasks[3], work->effectHandle);
                     work->state = 2;
                 }
                 else
@@ -506,7 +506,7 @@ void* func_001d7d40(KwlnTask* task)
                                 mdlAnimSet((*pcSlotD)->mdl, 0, 0, 2, 1);
                             }
                         }
-                        func_001a9400(K_Field_Get()->battleEffectTasks[3], work->effectHandle);
+                        K_FldFrame_StopEplSlot(K_Field_Get()->battleEffectTasks[3], work->effectHandle);
                         work->state = 2;
                     }
                     else

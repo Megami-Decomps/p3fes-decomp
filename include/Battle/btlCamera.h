@@ -256,7 +256,7 @@ void FUN_002b4db0(BtlCamera* camera, f32 scaleFactor);
 void btlCameraSetupActionGeometry(BtlAction* action, const RwV3d* first, const RwV3d* second, f32 radius, u16 mode);
 u32 btlCameraSelectMode(BtlCamera* camera);
 void btlCameraInitStateSkillExecPc(BtlCamera* camera);
-void btlCameraFrameAllUnits(BtlCamera* camera);
+void btlCameraInitStateAll(BtlCamera* camera);
 
 BtlPacket* btlCameraCreateSetStatePacket(BtlAction* action, u16 state);
 /* One point on a camera curve: a world position and the orientation that looks
@@ -273,7 +273,7 @@ typedef char BtlCameraCurveFrameSizeCheck[(sizeof(BtlCameraCurveFrame) == 0x1c) 
 BtlPacket* btlCameraCreateMoveToPacket(BtlAction* action, const RwV3d* startPos, const RwV3d* startTarget, const RwV3d* endPos, const RwV3d* endTarget, f32 duration);
 void btlCamera002a4a70(void);
 
-void FUN_002a3a90(BtlAction* action);
+void btlCameraClearActionRefs(BtlAction* action);
 u16 btlCameraGetState(void);
 void FUN_002a4c20(void);
 void btlCameraLookAtQuat(void* out, const void* first, const void* second, const void* config);

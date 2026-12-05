@@ -129,9 +129,9 @@ BtlPacket* btlFormationCreateNamedPacket(struct BtlFormationState* formation, co
 extern struct BtlFormationState* gBtlShadowFormations[1];
 struct BtlAction;
 struct BtlEffectHandle;
-struct BtlEffectHandle* func_002bbc00(BtlUnit* owner);
-struct BtlFormationState* func_002b8f90(u16 kind);
-void btlFormationSetPlacement(struct BtlFormationState* state);
+struct BtlEffectHandle* btlEffectCreateHandle(BtlUnit* owner);
+struct BtlFormationState* btlFormationAllocState(u16 kind);
+void btlFormationReleaseState(struct BtlFormationState* state);
 void btlFormationCopyDefault(struct BtlFormationState* state);
 void btlFormationCopyRecord(struct BtlFormationState* state, const void* source);
 void btlFormationSetSlot(struct BtlFormationState* state, void* resource);
@@ -152,10 +152,10 @@ BtlPacket* btlFormation002b8f40(s32 param_1);
 
 void FUN_002b6de0(u16* counts);
 u16 FUN_002b6f70(u16* counts);
-void FUN_002b7000(BtlUnit* unit, u16 slot, s32 value);
+void btlFormationSetSlotOccupancy(BtlUnit* unit, u16 slot, s32 value);
 void FUN_002b71e0(void);
 void btlFormationVuTransform(f32 distance, f32 height, const RwV3d* center, const RtQuat* rotation, const BtlFormationAnchor* anchor, RwV4d* position);
-void func_002b9600(RwMatrix* matrix);
+void btlFormationSetDrawMatrix(RwMatrix* matrix);
 void func_002b99d0(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out);
 void func_002b9b00(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out);
 void func_002b9c00(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out);

@@ -334,7 +334,7 @@ void func_002496e0(void* work)
     icon->object = (BpeIconObject*)RpPTankAtomicCreate(0x80, 0x20080003, 0);
     func_00492d10(icon->object, func_004caf10());
 
-    texture = FUN_003210a0(1);
+    texture = mdlEffectGetTexture(1);
     raster = texture->raster;
     local.uv[0] = 1.0f / (f32)raster->width;
     local.uv[1] = 1.0f / (f32)raster->height;

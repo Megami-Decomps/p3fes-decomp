@@ -87,7 +87,7 @@ typedef char FldFrameAtomicQuerySizeCheck[(sizeof(FldFrameAtomicQuery) == 0x34) 
 extern s32 FldFrame_SphereSweepWorld(void* collisionWorld, const RwV3d* origin, RwV3d* vector, f32 radius);
 extern s32 func_001abd20(void* collisionWorld, const RwV3d* pos, RwV3d* translation,
                           f32 sphereCollisRadius, u16 resTypeId);
-extern s32 func_001b0220(KwlnTask* task);
+extern s32 K_FldFrame_GetMovePointCount(KwlnTask* task);
 extern void* FldFrame_RaycastSector(const RwV3d* line, void* unused,
                            const void* triangle, FldFrameRaycast* raycast);
 extern void* func_001acb20(void* collisionWorld, FldFrameRaycast* raycast);
@@ -276,10 +276,10 @@ extern void* func_004916d0(void* object, KClumpCallback callback, void* data);
 extern void* func_0034fd70(void* data, u16 value);
 extern u32 FUN_0017e480(u32 a, u32 b, u32 c, u32 d);
 extern void func_001a7910(void* object, f32* scale);
-extern void* func_001a8db0(KwlnTask* task);
+extern void* K_FldFrame_UpdateEplTask(KwlnTask* task);
 extern s32 func_001a91b0(KwlnTask* task, void* data);
 // FUN_001a8920
-void func_001a8920(KClumpNodeList* entries, const KClumpMaterialNode* source)
+void K_Clump_AddMaterialNode(KClumpNodeList* entries, const KClumpMaterialNode* source)
 {
     if (entries->count >= 0x80)
     {
@@ -290,7 +290,7 @@ void func_001a8920(KClumpNodeList* entries, const KClumpMaterialNode* source)
 }
 
 // FUN_001a89c0
-int func_001a89c0(const void* leftArg, const void* rightArg)
+int K_FldFrame_CompareNodeCameraDistance(const void* leftArg, const void* rightArg)
 {
     const KClumpMaterialNode* left = leftArg;
     const KClumpMaterialNode* right = rightArg;
@@ -324,7 +324,7 @@ void func_001a8b10(KClumpNodeList* list)
     RwSphere* sphere;
 
     qsort(list->items, list->count, sizeof(KClumpMaterialNode),
-          func_001a89c0);
+          K_FldFrame_CompareNodeCameraDistance);
     for (i = list->count - 1; i >= 0; i--)
     {
         item = &list->items[i];
@@ -386,7 +386,7 @@ void func_001a8b10(KClumpNodeList* list)
  * nd143/560. The single-index helper was 576/560 nd193. Retain the nd2/552
  * indexed form. */
 // FUN_001a8db0
-void* func_001a8db0(KwlnTask* task)
+void* K_FldFrame_UpdateEplTask(KwlnTask* task)
 {
     KClumpStreamWork* work;
     s32 i;
@@ -508,7 +508,7 @@ KwlnTask* func_001a9080(KwlnTask* parent, const char* path, u32 state, HCdvd* cd
         return NULL;
     }
     task = kwlnTaskCreate(parent, "epl(kosaka)", 0x14,
-                          func_001a8db0,
+                          K_FldFrame_UpdateEplTask,
                           func_001a8fe0, work);
     if (cdvd == NULL)
     {
@@ -616,7 +616,7 @@ void func_001a9330(KwlnTask* task, s32 index, void* data)
 }
 
 // FUN_001a9390
-void func_001a9390(KwlnTask* task, s32 index, u16 value)
+void K_FldFrame_SetEplSlotStatus(KwlnTask* task, s32 index, u16 value)
 {
     KClumpStreamWork* work = (KClumpStreamWork*)task->workData;
 
@@ -645,7 +645,7 @@ s32 func_001a93d0(const KwlnTask* task, s32 index)
 }
 
 // FUN_001a9400
-void func_001a9400(KwlnTask* task, s32 index)
+void K_FldFrame_StopEplSlot(KwlnTask* task, s32 index)
 {
     KClumpStreamWork* work = (KClumpStreamWork*)task->workData;
     if (index >= 0)
@@ -664,7 +664,7 @@ void func_001a9400(KwlnTask* task, s32 index)
 }
 
 // FUN_001a9470
-void func_001a9470(KwlnTask* task)
+void K_FldFrame_StopAllEplSlots(KwlnTask* task)
 {
     KClumpStreamWork* work;
     s32 i;
@@ -691,11 +691,11 @@ void func_001a9470(KwlnTask* task)
     }
 }
 
-/* measured: func_001a9500 2 -> 0 edit instructions with opt_loop_invariants on (the work base is formed once ahead of the shift loop, so the four array sums are base-first as retail; before it the member arrays at a nonzero offset gave the swapped `addu`, matching-levers E.5). */
+/* measured: K_FldFrame_UpdateEplDelayTask 2 -> 0 edit instructions with opt_loop_invariants on (the work base is formed once ahead of the shift loop, so the four array sums are base-first as retail; before it the member arrays at a nonzero offset gave the swapped `addu`, matching-levers E.5). */
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_001a9500
-void* func_001a9500(KwlnTask* task)
+void* K_FldFrame_UpdateEplDelayTask(KwlnTask* task)
 {
     KClumpSoundWork* work;
     s32 i;
@@ -744,13 +744,13 @@ void* func_001a9500(KwlnTask* task)
 #pragma pop
 
 // FUN_001a9690
-void func_001a9690(KwlnTask* task)
+void K_FldFrame_DestroyEplDelayTask(KwlnTask* task)
 {
     (rwGlobals.memFuncs.RwFree)(task->workData);
 }
 
 // FUN_001a96c0
-KwlnTask* func_001a96c0(KwlnTask* parent)
+KwlnTask* K_FldFrame_CreateEplDelayTask(KwlnTask* parent)
 {
     KClumpSoundWork* work;
     KwlnTask* task;
@@ -761,8 +761,8 @@ KwlnTask* func_001a96c0(KwlnTask* parent)
         return NULL;
     }
     task = kwlnTaskCreateWithAutoPriority(parent, 10, "epl delay(kosaka)",
-                                          func_001a9500,
-                                          func_001a9690, work);
+                                          K_FldFrame_UpdateEplDelayTask,
+                                          K_FldFrame_DestroyEplDelayTask, work);
     work->delay = 0x14;
     return task;
 }
@@ -1414,7 +1414,7 @@ RwV3d* FldFrame_ClosestPointOnSegment(RwV3d* dst, const RwV3d* point,
 // (pathMode==0 branch) fldFrameMoveAppend/fldFrameMoveCreateDebugPoint -
 // none are called via jal. K_FldFrame_Raycast is duplicated per branch,
 // not shared. Dispatch uses work->pathMode (0x18), not work->mode (0x8,
-// a different field - see func_001b0260/func_001b0240). Residual: a
+// a different field - see K_FldFrame_SetMoverUpdateMode/K_FldFrame_SetMovePathMode). Residual: a
 // register-bank floor (764B vs 800B window); logic verified vs retail.
 /* Find an exactly equal normal in the collected world-space planes. */
 static inline s32 fldFrameFindPlane(FldFrameCollisionCollector* collector, const RwV3d* normal)
@@ -1949,7 +1949,7 @@ s32 func_001abd20(void* collisionWorld, const RwV3d* pos, RwV3d* translation,
                     dir.z = unitPos.z - heroPos.z;
                     if (RwV3dNormalize(&dir, &dir) < 97.0f)
                     {
-                        if (func_001b0220(gFldUnitsPc[i].unk_170) == 0 && func_002ff790(gFldUnitsPc[i].genusBase) == 0 &&
+                        if (K_FldFrame_GetMovePointCount(gFldUnitsPc[i].unk_170) == 0 && func_002ff790(gFldUnitsPc[i].genusBase) == 0 &&
                             FUN_004353f0(&gFldUnitsPc[i]) != 5)
                         {
                             dir.x *= 50.0f;
@@ -2756,7 +2756,7 @@ void K_FldFrame_CtlUpdateMdlMat(KwlnTask* collisCtlTask, const RwMatrix* mat)
 }
 
 // FUN_001adc20
-void func_001adc20(KwlnTask* collisCtlTask, const RwV3d* position)
+void K_FldFrame_CtlSetPosition(KwlnTask* collisCtlTask, const RwV3d* position)
 {
     CollisCtl* ctl;
     RwMatrixTolerance tolerance;
@@ -2775,7 +2775,7 @@ void func_001adc20(KwlnTask* collisCtlTask, const RwV3d* position)
     ctl->zGrid = (mdlGetMatrix(ctl->mdl)->pos.z + 400.0f) / 800.0f;
 }
 // FUN_001add40
-void func_001add40(KwlnTask* collisCtlTask)
+void K_FldFrame_UpdateCollisGrid(KwlnTask* collisCtlTask)
 {
     CollisCtl* ctl;
 
@@ -3663,7 +3663,7 @@ void func_001b01d0(KwlnTask* task, s32 index, const FldFrameMovePoint* point)
 }
 
 // FUN_001b0220
-s32 func_001b0220(KwlnTask* task)
+s32 K_FldFrame_GetMovePointCount(KwlnTask* task)
 {
     return ((FldFrameMoveWork*)task->workData)->pointCount;
 }
@@ -3676,19 +3676,19 @@ void func_001b0230(KwlnTask* task, s32 pointCount)
 }
 
 // FUN_001b0240
-void func_001b0240(KwlnTask* task, s32 mode)
+void K_FldFrame_SetMovePathMode(KwlnTask* task, s32 mode)
 {
     ((FldFrameMoveWork*)task->workData)->pathMode = mode;
 }
 
 // FUN_001b0250
-void func_001b0250(KwlnTask* task, s32 turnMode)
+void K_FldFrame_SetMoveTurnMode(KwlnTask* task, s32 turnMode)
 {
     ((FldFrameMoveWork*)task->workData)->turnMode = turnMode;
 }
 
 // FUN_001b0260
-void func_001b0260(KwlnTask* task, s32 mode)
+void K_FldFrame_SetMoverUpdateMode(KwlnTask* task, s32 mode)
 {
     FldFrameMoveWork* work;
     CollisCtl* ctl;

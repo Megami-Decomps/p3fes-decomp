@@ -1382,7 +1382,7 @@ void func_001f1aa0(KwlnTask *task)
 // FUN_001f1ae0
 KwlnTask *func_001f1ae0(const BtlResult *params)
 {
-    return func_001ef500(params);
+    return brRootCreateBattleResultTask(params);
 }
 
 // FUN_001f1b00

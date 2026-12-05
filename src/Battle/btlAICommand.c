@@ -92,7 +92,7 @@ extern u16 func_002bff60(BtlAction* action, BtlTargetSelection* selection, u16 s
 // Typed alias for callers that consume the helper's full 16-bit result.
 extern u32 btlCond_MYHP(BtlAction* action, u32 percent);
 extern s32 func_002c2ed0(BtlAction* action, s16 skillCategory, s32 flag);
-extern u32 func_002c3400(BtlAction* action, u32 selector);
+extern u32 btlCond_MYHOJO(BtlAction* action, u32 selector);
 extern s32 func_002c5fc0(u32 param_1, u32 param_2, short param_3, int param_4);
 
 
@@ -175,7 +175,7 @@ typedef struct FormationLoadWork {
 #pragma pop
 
 /* BtlCore2 W419 negative: DAT_00960088 array-alias spelling was byte-identical (nd508, 784B); cached DAT_00960090/a4 absolute pointers worsened nd508->511 and grew 784->804B over the 784B window. */
-/* W357 measured func_002bce10: opt_lifetimes on nd332/592B -> nd130/584B; window 592B. */
+/* W357 measured btlEffectDrawUnitHpGauge: opt_lifetimes on nd332/592B -> nd130/584B; window 592B. */
 #pragma opt_lifetimes on
 static inline f32 btlEffectAddFloatFirst(f32 left, f32 right)
 {
@@ -219,7 +219,7 @@ static inline f32 btlEffectAddFloatFirst(f32 left, f32 right)
 #pragma opt_lifetimes off
 #pragma opt_loop_invariants off
 
-/* Removing this loses func_002c0970 (MATCH nd0 -> MISMATCH nd12) - measured W161. */
+/* Removing this loses btlTargetSelectionSelectByUid (MATCH nd0 -> MISMATCH nd12) - measured W161. */
 /* Removing this loses FUN_002c09f0 (MATCH nd0 -> MISMATCH nd50) - measured W161. */
 #pragma opt_common_subs on
 
@@ -726,9 +726,9 @@ void btlAICommandSetUnitAction(BtlAction *action, BtlTarget *target)
         entry = btlAISelectWeightedEntry(action, actionId);
         func_002c6a00(action, target, entry->command);
         actionWord = entry->targetCondition;
-        result = gFormationActionTable[(actionWord & 0xff000000) >> 24].callback(action, actionWord & 0xffffff);
+        result = gBtlAiPickTable[(actionWord & 0xff000000) >> 24].callback(action, actionWord & 0xffffff);
         if (result == 0) {
-            gFormationActionTable[0].callback(action, 0);
+            gBtlAiPickTable[0].callback(action, 0);
         }
     }
 }
@@ -851,9 +851,9 @@ u32 func_002c7540(void)
     action->target.commandId = 9;
     action->target.specificId = 0x155;
     action->target.unk_3e[0] = scrGetIntPara(0);
-    result = gFormationActionTable[8].callback(action, 0);
+    result = gBtlAiPickTable[8].callback(action, 0);
     if (result == 0) {
-        gFormationActionTable[0].callback(action, 0);
+        gBtlAiPickTable[0].callback(action, 0);
     }
     return 1;
 }
@@ -869,9 +869,9 @@ u32 func_002c75d0(void)
     action->target.specificId = 0x155;
     action->target.unk_3e[0] = scrGetIntPara(0);
     action->target.unk_3e[1] = scrGetIntPara(1);
-    result = gFormationActionTable[8].callback(action, 0);
+    result = gBtlAiPickTable[8].callback(action, 0);
     if (result == 0) {
-        gFormationActionTable[0].callback(action, 0);
+        gBtlAiPickTable[0].callback(action, 0);
     }
     return 1;
 }
@@ -888,7 +888,7 @@ u32 btlAICommandScriptSetAction8007(void)
 
 // FUN_002c76b0
 
-u32 func_002c76b0(void)
+u32 btlAICommandScriptQueryMyHp(void)
 {
   u32 selector;
   u32 dispatchType;
@@ -912,7 +912,7 @@ u32 func_002c76b0(void)
 
 // FUN_002c7760
 
-u32 func_002c7760(void) {
+u32 btlAICommandScriptQueryMyMp(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1027,7 +1027,7 @@ u32 func_002c7a20(void) {
 
 // FUN_002c7ad0
 
-u32 func_002c7ad0(void) {
+u32 btlAICommandScriptQueryFrLvO(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1073,7 +1073,7 @@ u32 func_002c7b80(void) {
 
 // FUN_002c7c30
 
-u32 func_002c7c30(void) {
+u32 btlAICommandScriptQueryFrCnt(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1096,7 +1096,7 @@ u32 func_002c7c30(void) {
 
 // FUN_002c7ce0
 
-u32 func_002c7ce0(void) {
+u32 btlAICommandScriptQueryEnCnt(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1165,7 +1165,7 @@ u32 func_002c7e40(void) {
 
 // FUN_002c7ef0
 
-u32 func_002c7ef0(void) {
+u32 btlAICommandScriptQueryEnBad(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1211,7 +1211,7 @@ u32 func_002c7fa0(void) {
 
 // FUN_002c8050
 
-u32 func_002c8050(void) {
+u32 btlAICommandScriptQueryFrId(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1257,7 +1257,7 @@ u32 func_002c8100(void) {
 
 // FUN_002c81b0
 
-u32 func_002c81b0(void) {
+u32 btlAICommandScriptQueryFrHojo(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1436,7 +1436,7 @@ u32 func_002c86c0(void) {
 
 // FUN_002c8770
 
-u32 func_002c8770(void) {
+u32 btlAICommandScriptQueryEnHansya(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1666,7 +1666,7 @@ u32 func_002c8da0(void) {
 
 // FUN_002c8e50
 
-u32 func_002c8e50(void) {
+u32 btlAICommandScriptQueryMyUseSkil(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -2007,7 +2007,7 @@ u32 btlAICommandSideIdQueryMyHp(void)
 
     unit = scrGetUnkF0();
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = func_002c0e30(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | 0x01000000;
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2039,7 +2039,7 @@ u32 func_002c99c0(void)
 
     unit = scrGetUnkF0();
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = func_002c0e30(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | 0x02000000;
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2058,7 +2058,7 @@ u32 func_002c99c0(void)
 }
 
 // FUN_002C9AB0
-u32 func_002c9ab0(void)
+u32 btlAICommandSideIdQueryMyLvO(void)
 {
     BtlAction *unit;
     u16 id;
@@ -2071,7 +2071,7 @@ u32 func_002c9ab0(void)
 
     unit = scrGetUnkF0();
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = func_002c0e30(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | 0x06000000;
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2107,10 +2107,10 @@ u32 btlAICommandSideIdQueryMyBad(void)
     sideMask = 1 << unit->unit->genus & 0xffff;
     if ((argument & 0x80000) != 0) {
         id = (u32)scrGetIntPara(0);
-        context = func_002c0e30(id, sideMask, 0);
+        context = btlActionFindByCharIdAndStatus(id, sideMask, 0);
     } else {
         id = (u32)scrGetIntPara(0);
-        context = func_002c0e30(id, sideMask, 0x80000);
+        context = btlActionFindByCharIdAndStatus(id, sideMask, 0x80000);
     }
     if (context != 0) {
         dispatchType = (((argument & 0xffffff) | 0x0b000000) & 0xff000000) >> 24;
@@ -2138,7 +2138,7 @@ u32 func_002c9ce0(void)
 
     action = scrGetUnkF0();
     id = scrGetIntPara(0);
-    context = func_002c0e30(id, 1 << action->unit->genus & 0xffff, 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, 1 << action->unit->genus & 0xffff, 0x80000);
     if (context != 0) {
         argument = scrGetIntPara(1);
         result = FUN_00301ca0(context->unit->datUnit, argument);
@@ -2168,7 +2168,7 @@ u32 func_002c9da0(void)
 
     unit = scrGetUnkF0();
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = func_002c0e30(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | 0x16000000;
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2200,7 +2200,7 @@ u32 func_002c9e90(void)
 
     unit = scrGetUnkF0();
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = func_002c0e30(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | 0x17000000;
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2232,7 +2232,7 @@ u32 func_002c9f80(void)
 
     unit = scrGetUnkF0();
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = func_002c0e30(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | 0x18000000;
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2264,7 +2264,7 @@ u32 func_002ca070(void)
 
     unit = scrGetUnkF0();
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = func_002c0e30(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | 0x19000000;
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2296,7 +2296,7 @@ u32 func_002ca160(void)
 
     unit = scrGetUnkF0();
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = func_002c0e30(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | 0x22000000;
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2315,7 +2315,7 @@ u32 func_002ca160(void)
 }
 
 // FUN_002CA250
-u32 func_002ca250(void)
+u32 btlAICommandSideIdQueryMyUseSkil(void)
 {
     BtlAction *unit;
     u16 id;
@@ -2328,7 +2328,7 @@ u32 func_002ca250(void)
 
     unit = scrGetUnkF0();
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = func_002c0e30(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | 0x25000000;
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2349,7 +2349,7 @@ u32 func_002ca250(void)
 // FUN_002CA340
 s32 btlAICommandSideIdQueryMyGroup(void) {
     BtlAction *action = scrGetUnkF0();
-    BtlAction *targetAction = func_002c0e30((u16)((u32)scrGetIntPara(0) & 0xFFFF), (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x80000);
+    BtlAction *targetAction = btlActionFindByCharIdAndStatus((u16)((u32)scrGetIntPara(0) & 0xFFFF), (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x80000);
     s32 queryResult;
     if (targetAction != 0)
         queryResult = gBtlAiConditionTable[40].test(targetAction, 0);
@@ -2362,7 +2362,7 @@ s32 btlAICommandSideIdQueryMyGroup(void) {
 // FUN_002CA3E0
 s32 func_002ca3e0(void) {
     BtlAction *action = scrGetUnkF0();
-    BtlAction *targetAction = func_002c0e30((u16)((u32)scrGetIntPara(0) & 0xFFFF), (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x80000);
+    BtlAction *targetAction = btlActionFindByCharIdAndStatus((u16)((u32)scrGetIntPara(0) & 0xFFFF), (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x80000);
     s32 queryResult;
     if (targetAction != 0)
         queryResult = gBtlAiConditionTable[45].test(targetAction, 0);
@@ -2395,7 +2395,7 @@ u32 btlAICommandOppSideIdQueryMyHp(void)
         shift = 0;
     }
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = func_002c0e30(id, (u32)(1 << shift & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << shift & 0xffff), 0x80000);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | 0x01000000;
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2437,7 +2437,7 @@ u32 func_002ca590(void)
         shift = 0;
     }
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = func_002c0e30(id, (u32)(1 << shift & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << shift & 0xffff), 0x80000);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | 0x02000000;
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2479,7 +2479,7 @@ u32 func_002ca6a0(void)
         shift = 0;
     }
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = func_002c0e30(id, (u32)(1 << shift & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << shift & 0xffff), 0x80000);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | 0x06000000;
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2525,10 +2525,10 @@ u32 btlAICommandOppSideIdQueryMyBad(void)
     sideMask = 1 << shift & 0xffff;
     if ((argument & 0x80000) != 0) {
         id = (u32)scrGetIntPara(0);
-        context = func_002c0e30(id, sideMask, 0);
+        context = btlActionFindByCharIdAndStatus(id, sideMask, 0);
     } else {
         id = (u32)scrGetIntPara(0);
-        context = func_002c0e30(id, sideMask, 0x80000);
+        context = btlActionFindByCharIdAndStatus(id, sideMask, 0x80000);
     }
     if (context != 0) {
         dispatchType = (((argument & 0xffffff) | 0x0b000000) & 0xff000000) >> 24;
@@ -2566,7 +2566,7 @@ u32 func_002ca900(void)
         shift = 0;
     }
     id = scrGetIntPara(0);
-    target = func_002c0e30(id, 1 << shift & 0xffff, 0x80000);
+    target = btlActionFindByCharIdAndStatus(id, 1 << shift & 0xffff, 0x80000);
     if (target != NULL) {
         selector = scrGetIntPara(1);
         if (FUN_00301ca0(target->unit->datUnit, selector) != 0) {
@@ -2605,7 +2605,7 @@ u32 func_002ca9d0(void)
         shift = 0;
     }
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = func_002c0e30(id, (u32)(1 << shift & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << shift & 0xffff), 0x80000);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | 0x16000000;
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2647,7 +2647,7 @@ u32 func_002caae0(void)
         shift = 0;
     }
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = func_002c0e30(id, (u32)(1 << shift & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << shift & 0xffff), 0x80000);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | 0x17000000;
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2689,7 +2689,7 @@ u32 func_002cabf0(void)
         shift = 0;
     }
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = func_002c0e30(id, (u32)(1 << shift & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << shift & 0xffff), 0x80000);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | 0x18000000;
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2731,7 +2731,7 @@ u32 func_002cad00(void)
         shift = 0;
     }
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = func_002c0e30(id, (u32)(1 << shift & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << shift & 0xffff), 0x80000);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | 0x19000000;
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2773,7 +2773,7 @@ u32 func_002cae10(void)
         shift = 0;
     }
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = func_002c0e30(id, (u32)(1 << shift & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << shift & 0xffff), 0x80000);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | 0x22000000;
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2815,7 +2815,7 @@ u32 func_002caf20(void)
         shift = 0;
     }
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = func_002c0e30(id, (u32)(1 << shift & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << shift & 0xffff), 0x80000);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | 0x25000000;
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2849,7 +2849,7 @@ s32 btlAICommandOppSideIdQueryMyGroup(void) {
     } else {
         shift = 0;
     }
-    targetAction = func_002c0e30((u16)((u32)scrGetIntPara(0) & 0xFFFF), (u32)((1 << shift) & 0xffff), 0x80000);
+    targetAction = btlActionFindByCharIdAndStatus((u16)((u32)scrGetIntPara(0) & 0xFFFF), (u32)((1 << shift) & 0xffff), 0x80000);
     if (targetAction != 0)
         queryResult = gBtlAiConditionTable[40].test(targetAction, 0);
     else
@@ -2874,7 +2874,7 @@ s32 func_002cb0e0(void) {
     } else {
         shift = 0;
     }
-    targetAction = func_002c0e30((u16)((u32)scrGetIntPara(0) & 0xFFFF), (u32)((1 << shift) & 0xffff), 0x80000);
+    targetAction = btlActionFindByCharIdAndStatus((u16)((u32)scrGetIntPara(0) & 0xFFFF), (u32)((1 << shift) & 0xffff), 0x80000);
     if (targetAction != 0)
         queryResult = gBtlAiConditionTable[45].test(targetAction, 0);
     else
@@ -2956,7 +2956,7 @@ u32 func_002cb320(void) {
 
 // FUN_002cb3d0
 
-u32 func_002cb3d0(void) {
+u32 btlAICommandScriptQueryMyAbleSkil(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -2979,7 +2979,7 @@ u32 func_002cb3d0(void) {
 
 // FUN_002cb480
 
-u32 func_002cb480(void) {
+u32 btlAICommandScriptQueryEnWeakPai(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -3048,7 +3048,7 @@ u32 func_002cb5e0(void) {
 
 // FUN_002cb690
 
-u32 func_002cb690(void) {
+u32 btlAICommandScriptQueryMyAttrSkil(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -3181,7 +3181,7 @@ s32 func_002cbaa0(void) {
 
 // FUN_002cbaf0
 
-u32 func_002cbaf0(void) {
+u32 btlAICommandScriptQueryEnOverlv(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -3220,10 +3220,10 @@ u32 btlAICommandSideSwitchIdQueryMyWeak(void)
   context = 0;
   switch (side) {
   case 0:
-    context = func_002c0e30(id,1,0x80000);
+    context = btlActionFindByCharIdAndStatus(id,1,0x80000);
     break;
   case 1:
-    context = func_002c0e30(id,2,0x80000);
+    context = btlActionFindByCharIdAndStatus(id,2,0x80000);
     break;
   }
   if (context != 0) {
@@ -3258,10 +3258,10 @@ u32 btlScriptIsSideUnitHitFlagged(void)
     target = NULL;
     switch (side) {
     case 0:
-        target = func_002c0e30(id, 1, 0x80000);
+        target = btlActionFindByCharIdAndStatus(id, 1, 0x80000);
         break;
     case 1:
-        target = func_002c0e30(id, 2, 0x80000);
+        target = btlActionFindByCharIdAndStatus(id, 2, 0x80000);
         break;
     }
     if (target != NULL) {
@@ -3286,10 +3286,10 @@ u32 btlScriptIsSideUnitLandedFlagged(void)
     target = NULL;
     switch (side) {
     case 0:
-        target = func_002c0e30(id, 1, 0x80000);
+        target = btlActionFindByCharIdAndStatus(id, 1, 0x80000);
         break;
     case 1:
-        target = func_002c0e30(id, 2, 0x80000);
+        target = btlActionFindByCharIdAndStatus(id, 2, 0x80000);
         break;
     }
     if (target != NULL) {
@@ -3314,10 +3314,10 @@ u32 btlScriptIsSideUnitCriticalFlagged(void)
     target = NULL;
     switch (side) {
     case 0:
-        target = func_002c0e30(id, 1, 0x80000);
+        target = btlActionFindByCharIdAndStatus(id, 1, 0x80000);
         break;
     case 1:
-        target = func_002c0e30(id, 2, 0x80000);
+        target = btlActionFindByCharIdAndStatus(id, 2, 0x80000);
         break;
     }
     if (target != NULL) {
@@ -3342,10 +3342,10 @@ u32 btlScriptIsSideUnitDownFlagged(void)
     target = NULL;
     switch (side) {
     case 0:
-        target = func_002c0e30(id, 1, 0x80000);
+        target = btlActionFindByCharIdAndStatus(id, 1, 0x80000);
         break;
     case 1:
-        target = func_002c0e30(id, 2, 0x80000);
+        target = btlActionFindByCharIdAndStatus(id, 2, 0x80000);
         break;
     }
     if (target != NULL) {
@@ -3371,10 +3371,10 @@ u32 btlAICommandSideSwitchQueryAnalyze(void)
   context = 0;
   switch (side) {
   case 0:
-    context = func_002c0e30(id,1,0x80000);
+    context = btlActionFindByCharIdAndStatus(id,1,0x80000);
     break;
   case 1:
-    context = func_002c0e30(id,2,0x80000);
+    context = btlActionFindByCharIdAndStatus(id,2,0x80000);
     break;
   }
   if (context != 0) {
@@ -3401,7 +3401,7 @@ u32 func_002cc0a0(void)
 
     unit = scrGetUnkF0();
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = func_002c0e30(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | 0x3A000000;
         dispatchType = (selector & 0xff000000) >> 24;
@@ -3421,7 +3421,7 @@ u32 func_002cc0a0(void)
 
 // FUN_002cc190
 
-u32 func_002cc190(void) {
+u32 btlAICommandScriptQueryMyHojo(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -3443,7 +3443,7 @@ u32 func_002cc190(void) {
 }
 
 // FUN_002CC240
-u32 func_002cc240(void)
+u32 btlAICommandSideIdQueryMyAttrSkil(void)
 {
     BtlAction *unit;
     u16 id;
@@ -3456,7 +3456,7 @@ u32 func_002cc240(void)
 
     unit = scrGetUnkF0();
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = func_002c0e30(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | 0x3E000000;
         dispatchType = (selector & 0xff000000) >> 24;
@@ -3503,32 +3503,32 @@ u32 func_002cc330(void)
 // FUN_002CC3E0
 s32 btlAICommandScriptRunAi(void) {
     BtlAction* action = scrGetUnkF0();
-    if (!gFormationActionTable[0].callback(action, 0))
-        gFormationActionTable[0].callback(action, 0);
+    if (!gBtlAiPickTable[0].callback(action, 0))
+        gBtlAiPickTable[0].callback(action, 0);
     return 1;
 }
 
 // FUN_002CC450
 s32 btlAICommandAiUnlessHpMin(void) {
     BtlAction* action = scrGetUnkF0();
-    if (!gFormationActionTable[1].callback(action, 0))
-        gFormationActionTable[0].callback(action, 0);
+    if (!gBtlAiPickTable[1].callback(action, 0))
+        gBtlAiPickTable[0].callback(action, 0);
     return 1;
 }
 
 // FUN_002CC4C0
 s32 func_002cc4c0(void) {
     BtlAction* action = scrGetUnkF0();
-    if (!gFormationActionTable[2].callback(action, 0))
-        gFormationActionTable[0].callback(action, 0);
+    if (!gBtlAiPickTable[2].callback(action, 0))
+        gBtlAiPickTable[0].callback(action, 0);
     return 1;
 }
 
 // FUN_002CC530
 s32 func_002cc530(void) {
     BtlAction* action = scrGetUnkF0();
-    if (!gFormationActionTable[3].callback(action, 0))
-        gFormationActionTable[0].callback(action, 0);
+    if (!gBtlAiPickTable[3].callback(action, 0))
+        gBtlAiPickTable[0].callback(action, 0);
     return 1;
 }
 
@@ -3546,9 +3546,9 @@ u32 func_002cc5a0(void)
   actor = scrGetUnkF0();
   payload = selector & 0xffffff;
   dispatchType = (selector & 0xff000000) >> 24;
-  result = gFormationActionTable[dispatchType].callback(actor,payload);
+  result = gBtlAiPickTable[dispatchType].callback(actor,payload);
   if (result == 0) {
-    gFormationActionTable[0].callback(actor,0);
+    gBtlAiPickTable[0].callback(actor,0);
   }
   return 1;
 }
@@ -3566,9 +3566,9 @@ u32 func_002cc650(void) {
   actor = scrGetUnkF0();
   payload = selector & 0xffffff;
   dispatchType = (selector & 0xff000000) >> 24;
-  result = gFormationActionTable[dispatchType].callback(actor,payload);
+  result = gBtlAiPickTable[dispatchType].callback(actor,payload);
   if (result == 0) {
-    gFormationActionTable[0].callback(actor,0);
+    gBtlAiPickTable[0].callback(actor,0);
   }
   return 1;
 }
@@ -3586,9 +3586,9 @@ u32 func_002cc700(void) {
   actor = scrGetUnkF0();
   payload = selector & 0xffffff;
   dispatchType = (selector & 0xff000000) >> 24;
-  result = gFormationActionTable[dispatchType].callback(actor,payload);
+  result = gBtlAiPickTable[dispatchType].callback(actor,payload);
   if (result == 0) {
-    gFormationActionTable[0].callback(actor,0);
+    gBtlAiPickTable[0].callback(actor,0);
   }
   return 1;
 }
@@ -3596,16 +3596,16 @@ u32 func_002cc700(void) {
 // FUN_002CC7B0
 s32 func_002cc7b0(void) {
     BtlAction* action = scrGetUnkF0();
-    if (!gFormationActionTable[7].callback(action, 0))
-        gFormationActionTable[0].callback(action, 0);
+    if (!gBtlAiPickTable[7].callback(action, 0))
+        gBtlAiPickTable[0].callback(action, 0);
     return 1;
 }
 
 // FUN_002CC820
 s32 func_002cc820(void) {
     BtlAction* action = scrGetUnkF0();
-    if (!gFormationActionTable[8].callback(action, 0))
-        gFormationActionTable[0].callback(action, 0);
+    if (!gBtlAiPickTable[8].callback(action, 0))
+        gBtlAiPickTable[0].callback(action, 0);
     return 1;
 }
 
@@ -3622,9 +3622,9 @@ u32 func_002cc890(void) {
   actor = scrGetUnkF0();
   payload = selector & 0xffffff;
   dispatchType = (selector & 0xff000000) >> 24;
-  result = gFormationActionTable[dispatchType].callback(actor,payload);
+  result = gBtlAiPickTable[dispatchType].callback(actor,payload);
   if (result == 0) {
-    gFormationActionTable[0].callback(actor,0);
+    gBtlAiPickTable[0].callback(actor,0);
   }
   return 1;
 }
@@ -3642,9 +3642,9 @@ u32 func_002cc940(void) {
   actor = scrGetUnkF0();
   payload = selector & 0xffffff;
   dispatchType = (selector & 0xff000000) >> 24;
-  result = gFormationActionTable[dispatchType].callback(actor,payload);
+  result = gBtlAiPickTable[dispatchType].callback(actor,payload);
   if (result == 0) {
-    gFormationActionTable[0].callback(actor,0);
+    gBtlAiPickTable[0].callback(actor,0);
   }
   return 1;
 }
@@ -3662,9 +3662,9 @@ u32 func_002cc9f0(void) {
   actor = scrGetUnkF0();
   payload = selector & 0xffffff;
   dispatchType = (selector & 0xff000000) >> 24;
-  result = gFormationActionTable[dispatchType].callback(actor,payload);
+  result = gBtlAiPickTable[dispatchType].callback(actor,payload);
   if (result == 0) {
-    gFormationActionTable[0].callback(actor,0);
+    gBtlAiPickTable[0].callback(actor,0);
   }
   return 1;
 }
@@ -3682,9 +3682,9 @@ u32 func_002ccaa0(void) {
   actor = scrGetUnkF0();
   payload = selector & 0xffffff;
   dispatchType = (selector & 0xff000000) >> 24;
-  result = gFormationActionTable[dispatchType].callback(actor,payload);
+  result = gBtlAiPickTable[dispatchType].callback(actor,payload);
   if (result == 0) {
-    gFormationActionTable[0].callback(actor,0);
+    gBtlAiPickTable[0].callback(actor,0);
   }
   return 1;
 }
@@ -3702,9 +3702,9 @@ u32 func_002ccb50(void) {
   actor = scrGetUnkF0();
   payload = selector & 0xffffff;
   dispatchType = (selector & 0xff000000) >> 24;
-  result = gFormationActionTable[dispatchType].callback(actor,payload);
+  result = gBtlAiPickTable[dispatchType].callback(actor,payload);
   if (result == 0) {
-    gFormationActionTable[0].callback(actor,0);
+    gBtlAiPickTable[0].callback(actor,0);
   }
   return 1;
 }
@@ -3722,9 +3722,9 @@ u32 func_002ccc00(void) {
   actor = scrGetUnkF0();
   payload = selector & 0xffffff;
   dispatchType = (selector & 0xff000000) >> 24;
-  result = gFormationActionTable[dispatchType].callback(actor,payload);
+  result = gBtlAiPickTable[dispatchType].callback(actor,payload);
   if (result == 0) {
-    gFormationActionTable[0].callback(actor,0);
+    gBtlAiPickTable[0].callback(actor,0);
   }
   return 1;
 }
@@ -3742,9 +3742,9 @@ u32 func_002cccb0(void) {
   actor = scrGetUnkF0();
   payload = selector & 0xffffff;
   dispatchType = (selector & 0xff000000) >> 24;
-  result = gFormationActionTable[dispatchType].callback(actor,payload);
+  result = gBtlAiPickTable[dispatchType].callback(actor,payload);
   if (result == 0) {
-    gFormationActionTable[0].callback(actor,0);
+    gBtlAiPickTable[0].callback(actor,0);
   }
   return 1;
 }
@@ -3762,9 +3762,9 @@ u32 func_002ccd60(void) {
   actor = scrGetUnkF0();
   payload = selector & 0xffffff;
   dispatchType = (selector & 0xff000000) >> 24;
-  result = gFormationActionTable[dispatchType].callback(actor,payload);
+  result = gBtlAiPickTable[dispatchType].callback(actor,payload);
   if (result == 0) {
-    gFormationActionTable[0].callback(actor,0);
+    gBtlAiPickTable[0].callback(actor,0);
   }
   return 1;
 }
@@ -3772,24 +3772,24 @@ u32 func_002ccd60(void) {
 // FUN_002CCE10
 s32 func_002cce10(void) {
     BtlAction* action = scrGetUnkF0();
-    if (!gFormationActionTable[18].callback(action, 0))
-        gFormationActionTable[0].callback(action, 0);
+    if (!gBtlAiPickTable[18].callback(action, 0))
+        gBtlAiPickTable[0].callback(action, 0);
     return 1;
 }
 
 // FUN_002CCE80
 s32 func_002cce80(void) {
     BtlAction* action = scrGetUnkF0();
-    if (!gFormationActionTable[19].callback(action, 0))
-        gFormationActionTable[0].callback(action, 0);
+    if (!gBtlAiPickTable[19].callback(action, 0))
+        gBtlAiPickTable[0].callback(action, 0);
     return 1;
 }
 
 // FUN_002CCEF0
 s32 func_002ccef0(void) {
     BtlAction* action = scrGetUnkF0();
-    if (!gFormationActionTable[20].callback(action, 0))
-        gFormationActionTable[0].callback(action, 0);
+    if (!gBtlAiPickTable[20].callback(action, 0))
+        gBtlAiPickTable[0].callback(action, 0);
     return 1;
 }
 
@@ -3806,9 +3806,9 @@ u32 func_002ccf60(void) {
   actor = scrGetUnkF0();
   payload = selector & 0xffffff;
   dispatchType = (selector & 0xff000000) >> 24;
-  result = gFormationActionTable[dispatchType].callback(actor,payload);
+  result = gBtlAiPickTable[dispatchType].callback(actor,payload);
   if (result == 0) {
-    gFormationActionTable[0].callback(actor,0);
+    gBtlAiPickTable[0].callback(actor,0);
   }
   return 1;
 }
@@ -3826,9 +3826,9 @@ u32 func_002cd010(void) {
   actor = scrGetUnkF0();
   payload = selector & 0xffffff;
   dispatchType = (selector & 0xff000000) >> 24;
-  result = gFormationActionTable[dispatchType].callback(actor,payload);
+  result = gBtlAiPickTable[dispatchType].callback(actor,payload);
   if (result == 0) {
-    gFormationActionTable[0].callback(actor,0);
+    gBtlAiPickTable[0].callback(actor,0);
   }
   return 1;
 }
@@ -3846,9 +3846,9 @@ u32 func_002cd0c0(void) {
   actor = scrGetUnkF0();
   payload = selector & 0xffffff;
   dispatchType = (selector & 0xff000000) >> 24;
-  result = gFormationActionTable[dispatchType].callback(actor,payload);
+  result = gBtlAiPickTable[dispatchType].callback(actor,payload);
   if (result == 0) {
-    gFormationActionTable[0].callback(actor,0);
+    gBtlAiPickTable[0].callback(actor,0);
   }
   return 1;
 }
@@ -3866,9 +3866,9 @@ u32 func_002cd170(void) {
   actor = scrGetUnkF0();
   payload = selector & 0xffffff;
   dispatchType = (selector & 0xff000000) >> 24;
-  result = gFormationActionTable[dispatchType].callback(actor,payload);
+  result = gBtlAiPickTable[dispatchType].callback(actor,payload);
   if (result == 0) {
-    gFormationActionTable[0].callback(actor,0);
+    gBtlAiPickTable[0].callback(actor,0);
   }
   return 1;
 }
@@ -3886,9 +3886,9 @@ u32 func_002cd220(void) {
   actor = scrGetUnkF0();
   payload = selector & 0xffffff;
   dispatchType = (selector & 0xff000000) >> 24;
-  result = gFormationActionTable[dispatchType].callback(actor,payload);
+  result = gBtlAiPickTable[dispatchType].callback(actor,payload);
   if (result == 0) {
-    gFormationActionTable[0].callback(actor,0);
+    gBtlAiPickTable[0].callback(actor,0);
   }
   return 1;
 }
@@ -3906,9 +3906,9 @@ u32 func_002cd2d0(void) {
   actor = scrGetUnkF0();
   payload = selector & 0xffffff;
   dispatchType = (selector & 0xff000000) >> 24;
-  result = gFormationActionTable[dispatchType].callback(actor,payload);
+  result = gBtlAiPickTable[dispatchType].callback(actor,payload);
   if (result == 0) {
-    gFormationActionTable[0].callback(actor,0);
+    gBtlAiPickTable[0].callback(actor,0);
   }
   return 1;
 }
@@ -3926,9 +3926,9 @@ u32 func_002cd380(void) {
   actor = scrGetUnkF0();
   payload = selector & 0xffffff;
   dispatchType = (selector & 0xff000000) >> 24;
-  result = gFormationActionTable[dispatchType].callback(actor,payload);
+  result = gBtlAiPickTable[dispatchType].callback(actor,payload);
   if (result == 0) {
-    gFormationActionTable[0].callback(actor,0);
+    gBtlAiPickTable[0].callback(actor,0);
   }
   return 1;
 }
@@ -3946,9 +3946,9 @@ u32 func_002cd430(void) {
   actor = scrGetUnkF0();
   payload = selector & 0xffffff;
   dispatchType = (selector & 0xff000000) >> 24;
-  result = gFormationActionTable[dispatchType].callback(actor,payload);
+  result = gBtlAiPickTable[dispatchType].callback(actor,payload);
   if (result == 0) {
-    gFormationActionTable[0].callback(actor,0);
+    gBtlAiPickTable[0].callback(actor,0);
   }
   return 1;
 }
@@ -3966,9 +3966,9 @@ u32 func_002cd4e0(void)
         destination = btlActionSelection(actor);
         source = btlActionSelection(gBtl->actionList.head);
         btlFormationEntryCopySelected((int)destination, (int)source);
-        result = gFormationActionTable[18].callback(actor, 0);
+        result = gBtlAiPickTable[18].callback(actor, 0);
         if (result == 0) {
-            gFormationActionTable[0].callback(actor, 0);
+            gBtlAiPickTable[0].callback(actor, 0);
         }
     }
     return 1;
@@ -3987,9 +3987,9 @@ u32 func_002cd570(void) {
   actor = scrGetUnkF0();
   payload = selector & 0xffffff;
   dispatchType = (selector & 0xff000000) >> 24;
-  result = gFormationActionTable[dispatchType].callback(actor,payload);
+  result = gBtlAiPickTable[dispatchType].callback(actor,payload);
   if (result == 0) {
-    gFormationActionTable[0].callback(actor,0);
+    gBtlAiPickTable[0].callback(actor,0);
   }
   return 1;
 }
@@ -3997,8 +3997,8 @@ u32 func_002cd570(void) {
 // FUN_002CD620
 s32 func_002cd620(void) {
     BtlAction* action = scrGetUnkF0();
-    if (!gFormationActionTable[34].callback(action, 0))
-        gFormationActionTable[0].callback(action, 0);
+    if (!gBtlAiPickTable[34].callback(action, 0))
+        gBtlAiPickTable[0].callback(action, 0);
     return 1;
 }
 
@@ -4015,9 +4015,9 @@ u32 func_002cd690(void) {
   actor = scrGetUnkF0();
   payload = selector & 0xffffff;
   dispatchType = (selector & 0xff000000) >> 24;
-  result = gFormationActionTable[dispatchType].callback(actor,payload);
+  result = gBtlAiPickTable[dispatchType].callback(actor,payload);
   if (result == 0) {
-    gFormationActionTable[0].callback(actor,0);
+    gBtlAiPickTable[0].callback(actor,0);
   }
   return 1;
 }
@@ -4035,9 +4035,9 @@ u32 func_002cd740(void) {
   actor = scrGetUnkF0();
   payload = selector & 0xffffff;
   dispatchType = (selector & 0xff000000) >> 24;
-  result = gFormationActionTable[dispatchType].callback(actor,payload);
+  result = gBtlAiPickTable[dispatchType].callback(actor,payload);
   if (result == 0) {
-    gFormationActionTable[0].callback(actor,0);
+    gBtlAiPickTable[0].callback(actor,0);
   }
   return 1;
 }
@@ -4123,7 +4123,7 @@ u32 func_002cda10(void)
 // FUN_002CDA50
 s32 btlScriptGetSameSideUnitValue(void) {
     BtlAction *action = scrGetUnkF0();
-    u32 *r = (u32 *)func_002c0e30((u16)((u32)scrGetIntPara(0) & 0xFFFF), (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x80000);
+    u32 *r = (u32 *)btlActionFindByCharIdAndStatus((u16)((u32)scrGetIntPara(0) & 0xFFFF), (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x80000);
     scrSetIntReturnVal((s32)(r != 0 ? ((BtlAction *)r)->unk_20 : 0));
     return 1;
 }
@@ -4142,20 +4142,20 @@ s32 btlScriptGetOppositeSideUnitValue(void) {
     } else {
         shift = 0;
     }
-    r = (u32 *)func_002c0e30((u16)((u32)scrGetIntPara(0) & 0xFFFF), (u32)((1 << shift) & 0xffff), 0x80000);
+    r = (u32 *)btlActionFindByCharIdAndStatus((u16)((u32)scrGetIntPara(0) & 0xFFFF), (u32)((1 << shift) & 0xffff), 0x80000);
     scrSetIntReturnVal((s32)(r != 0 ? ((BtlAction *)r)->unk_20 : 0));
     return 1;
 }
 #pragma pop
 
 // FUN_002CDB70
-u32 func_002cdb70(void)
+u32 btlAICommandScriptCountOwnHojo(void)
 {
     BtlAction *action;
     u16 count;
 
     action = scrGetUnkF0();
-    count = func_002c0f40(action, scrGetIntPara(0), 0x80000, 1, 0, func_002c3400, 0);
+    count = func_002c0f40(action, scrGetIntPara(0), 0x80000, 1, 0, btlCond_MYHOJO, 0);
     scrSetIntReturnVal(count);
     return 1;
 }
@@ -4167,7 +4167,7 @@ u32 btlAICommandScriptCountOwnNotHojo(void)
     u16 count;
 
     action = scrGetUnkF0();
-    count = func_002c0f40(action, scrGetIntPara(0), 0x80000, 1, 1, func_002c3400, 0);
+    count = func_002c0f40(action, scrGetIntPara(0), 0x80000, 1, 1, btlCond_MYHOJO, 0);
     scrSetIntReturnVal(count);
     return 1;
 }
@@ -4185,13 +4185,13 @@ u32 func_002cdc50(void)
 }
 
 // FUN_002CDCC0
-u32 func_002cdcc0(void)
+u32 btlAICommandScriptCountOppHojo(void)
 {
     BtlAction *action;
     u16 count;
 
     action = scrGetUnkF0();
-    count = func_002c0f40(action, scrGetIntPara(0), 0x80000, 2, 0, func_002c3400, 0);
+    count = func_002c0f40(action, scrGetIntPara(0), 0x80000, 2, 0, btlCond_MYHOJO, 0);
     scrSetIntReturnVal(count);
     return 1;
 }
@@ -4203,13 +4203,13 @@ u32 btlAICommandScriptCountOppNotHojo(void)
     u16 count;
 
     action = scrGetUnkF0();
-    count = func_002c0f40(action, scrGetIntPara(0), 0x80000, 2, 1, func_002c3400, 0);
+    count = func_002c0f40(action, scrGetIntPara(0), 0x80000, 2, 1, btlCond_MYHOJO, 0);
     scrSetIntReturnVal(count);
     return 1;
 }
 
 // FUN_002CDDA0
-u32 func_002cdda0(void)
+u32 btlAICommandScriptCountOwnHp(void)
 {
     BtlAction *action;
     u16 count;
@@ -4225,7 +4225,7 @@ s32 btlAICommandScriptAverageOwnLevel(void) {
     BtlAction *action;
 
     action = scrGetUnkF0();
-    scrSetIntReturnVal((s32)(FUN_002d4cf0((1 << (action->unit->genus)) & 0xFFFF, 0x80000) & 0xFFFF));
+    scrSetIntReturnVal((s32)(btlTargetGetAverageLevel((1 << (action->unit->genus)) & 0xFFFF, 0x80000) & 0xFFFF));
     return -1;
 }
 
@@ -4242,7 +4242,7 @@ s32 btlAICommandScriptAverageOppLevel(void) {
     } else {
         shift = 0;
     }
-    scrSetIntReturnVal((s32)(FUN_002d4cf0((1 << (shift & 0xffff)) & 0xffff, 0x80000) & 0xFFFF));
+    scrSetIntReturnVal((s32)(btlTargetGetAverageLevel((1 << (shift & 0xffff)) & 0xffff, 0x80000) & 0xFFFF));
     return -1;
 }
 #pragma pop
@@ -4263,7 +4263,7 @@ u32 func_002cded0(void)
 
 // FUN_002cdf40
 
-u32 func_002cdf40(void)
+u32 btlAICommandActorQueryMyHp(void)
 {
   u32 actorId;
   u32 rawPayload;
@@ -4361,7 +4361,7 @@ s32 btlAICommandScriptHasCommandOfType(void) {
 
 // FUN_002ce2b0
 
-u32 func_002ce2b0(void)
+u32 btlAICommandActorQueryMyNomal(void)
 {
   u32 actorId;
   u32 rawPayload;
@@ -4401,8 +4401,8 @@ u32 btlAICommandSetTarget(void)
         index = scrGetIntPara(0);
         action->target.targetedActions[0] = btlActionFindById(index & 0xfffffff);
         action->target.targetedCount = 1;
-    } else if (gFormationActionTable[0].callback(action, 0) == 0) {
-        gFormationActionTable[0].callback(action, 0);
+    } else if (gBtlAiPickTable[0].callback(action, 0) == 0) {
+        gBtlAiPickTable[0].callback(action, 0);
     }
     return 1;
 }
@@ -4419,10 +4419,10 @@ u32 func_002ce440(void)
     context = NULL;
     switch (side) {
     case 0:
-        context = func_002c0e30(id, 1, 0x80000);
+        context = btlActionFindByCharIdAndStatus(id, 1, 0x80000);
         break;
     case 1:
-        context = func_002c0e30(id, 2, 0x80000);
+        context = btlActionFindByCharIdAndStatus(id, 2, 0x80000);
         break;
     }
     scrSetIntReturnVal(context->id | 0x80000000);
@@ -4430,7 +4430,7 @@ u32 func_002ce440(void)
 }
 
 // FUN_002CE4E0
-u32 func_002ce4e0(void)
+u32 btlAICommandScriptPickLowestHpEc(void)
 {
     BtlAction* entry;
     BtlAction* selected;
@@ -4605,7 +4605,7 @@ u32 func_002ceb20(void)
 
     action = scrGetUnkF0();
     selector = scrGetIntPara(0);
-    count = func_002c0f40(action, selector, 0x80000, 1, 1, func_002c3400, candidates);
+    count = func_002c0f40(action, selector, 0x80000, 1, 1, btlCond_MYHOJO, candidates);
     if (count > 0) {
         index = 0;
         formation = gBtl;
@@ -4640,7 +4640,7 @@ u32 func_002cec30(void)
 
     action = scrGetUnkF0();
     selector = scrGetIntPara(0);
-    count = func_002c0f40(action, selector, 0x80000, 2, 1, func_002c3400, candidates);
+    count = func_002c0f40(action, selector, 0x80000, 2, 1, btlCond_MYHOJO, candidates);
     if (count > 0) {
         selected = NULL;
         for (index = 0; index < count; index++) {
@@ -5056,7 +5056,7 @@ u32 func_002cf9f0(void)
 }
 
 // FUN_002CFA40
-u32 func_002cfa40(void)
+u32 btlAICommandScriptPickLowestHpPc(void)
 {
     BtlAction* entry;
     BtlAction* selected;
@@ -5412,9 +5412,9 @@ u32 func_002d05c0(void)
     action->target.unk_3e[0] = scrGetIntPara(1);
     action->target.unk_3e[1] = scrGetIntPara(2);
     action->target.unk_3e[2] = scrGetIntPara(3);
-    result = gFormationActionTable[8].callback(action, 0);
+    result = gBtlAiPickTable[8].callback(action, 0);
     if (result == 0) {
-        gFormationActionTable[0].callback(action, 0);
+        gBtlAiPickTable[0].callback(action, 0);
     }
     return 1;
 }
@@ -5462,9 +5462,9 @@ u32 func_002d0760(void)
         func_002f6bf0(selector);
         break;
     }
-    result = gFormationActionTable[8].callback(action, 0);
+    result = gBtlAiPickTable[8].callback(action, 0);
     if (result == 0) {
-        gFormationActionTable[0].callback(action, 0);
+        gBtlAiPickTable[0].callback(action, 0);
     }
     return 1;
 }

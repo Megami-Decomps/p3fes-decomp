@@ -90,7 +90,7 @@ extern u16 func_002bff60(BtlAction* action, BtlTargetSelection* selection, u16 s
 // Typed alias for callers that consume the helper's full 16-bit result.
 u32 btlCond_MYID(BtlAction* action, u32 conditionValue);
 extern u32 func_002c2ed0(BtlAction* action, s32 element, int flag);
-extern u32 func_002c3400(BtlAction* action, u32 selector);
+extern u32 btlCond_MYHOJO(BtlAction* action, u32 selector);
 typedef struct BtlTargetRank
 {
     BtlAction* action;
@@ -179,7 +179,7 @@ typedef struct FormationLoadWork {
 #pragma pop
 
 /* BtlCore2 W419 negative: DAT_00960088 array-alias spelling was byte-identical (nd508, 784B); cached DAT_00960090/a4 absolute pointers worsened nd508->511 and grew 784->804B over the 784B window. */
-/* W357 measured func_002bce10: opt_lifetimes on nd332/592B -> nd130/584B; window 592B. */
+/* W357 measured btlEffectDrawUnitHpGauge (002bce10): opt_lifetimes on nd332/592B -> nd130/584B; window 592B. */
 #pragma opt_lifetimes on
 static inline f32 btlEffectAddFloatFirst(f32 left, f32 right)
 {
@@ -223,7 +223,7 @@ static inline f32 btlEffectAddFloatFirst(f32 left, f32 right)
 #pragma opt_lifetimes off
 #pragma opt_loop_invariants off
 
-/* Removing this loses func_002c0970 (MATCH nd0 -> MISMATCH nd12) - measured W161. */
+/* Removing this loses btlTargetSelectionSelectByUid (MATCH nd0 -> MISMATCH nd12) - measured W161. */
 /* Removing this loses FUN_002c09f0 (MATCH nd0 -> MISMATCH nd50) - measured W161. */
 #pragma opt_common_subs on
 
@@ -623,7 +623,7 @@ u32 btlCond_ENOVERLV(BtlAction *action, u32 levelGap)
 
 // FUN_002c3400
 
-u32 func_002c3400(BtlAction* action, u32 selector)
+u32 btlCond_MYHOJO(BtlAction* action, u32 selector)
 {
   return func_00301ca0(action->unit->datUnit) != 0;
 }
@@ -689,7 +689,7 @@ u32 btlAICommandSelectCandidates(BtlAction *action, u32 selector, u32 excludedFl
         if ((flags & 8) != 0) {
             return 0;
         }
-        return func_002c3770(action, selector);
+        return btlAICommandPickAi(action, selector);
     }
 
     if ((flags & 4) == 0) {
@@ -716,10 +716,10 @@ u32 btlAICommandSelectCandidates(BtlAction *action, u32 selector, u32 excludedFl
 
 #pragma push
 #pragma opt_loop_invariants on
-/* measured: func_002c3770 nd 58 -> 19 with loop invariants on, 19 -> 0 with the spelling `(s32)sortCount - 1` and lifetimes on (the sort cursor keeps its own register). */
+/* measured: btlAICommandPickAi nd 58 -> 19 with loop invariants on, 19 -> 0 with the spelling `(s32)sortCount - 1` and lifetimes on (the sort cursor keeps its own register). */
 #pragma opt_lifetimes on
 // FUN_002C3770
-u32 func_002c3770(BtlAction* action, u32 selector)
+u32 btlAICommandPickAi(BtlAction* action, u32 selector)
 {
     u16 classification;
     u16 copyIndex;
@@ -1055,8 +1055,8 @@ u32 btlAICommandPickAppoint(BtlAction* action,u32 selector)
     action->target.targetedCount = action->selection.count;
     return 1;
   }
-  if (func_002c0970(&action->selection) == 0) {
-    return func_002c3770(action, selector);
+  if (btlTargetSelectionSelectByUid(&action->selection) == 0) {
+    return btlAICommandPickAi(action, selector);
   }
   action->target.targetedActions[0] = btlFormationCurrentEntry(&action->selection);
   action->target.targetedCount = 1;
@@ -1167,13 +1167,13 @@ u32 btlAICommandPickRnd(BtlAction* action)
 
 // FUN_002C4820
 s32 btlAICommandPickHojo(BtlAction *formation, u32 flags) {
-    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 0, func_002c3400);
+    return (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 0, btlCond_MYHOJO);
 }
 
 // FUN_002C4860
 u32 btlAICommandPickNotHojo(BtlAction *action, u32 selector)
 {
-    return btlAICommandSelectCandidates(action, selector, 0, 0, 1, func_002c3400);
+    return btlAICommandSelectCandidates(action, selector, 0, 0, 1, btlCond_MYHOJO);
 }
 
 /* W322 probe: func_002c48a0 with opt_loop_invariants on improved normalized_diff 206 -> 48 (object 484/496). */
@@ -1906,9 +1906,9 @@ u32 func_002d0af0(void)
   result = func_002ecb30(unit,selector);
   if (result != 0) {
     unit->target.commandId = 8;
-    result = gFormationActionTable[8].callback(unit, 0);
+    result = gBtlAiPickTable[8].callback(unit, 0);
     if (result == 0) {
-      gFormationActionTable[0].callback(unit, 0);
+      gBtlAiPickTable[0].callback(unit, 0);
     }
   }
   return 1;

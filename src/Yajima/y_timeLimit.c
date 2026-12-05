@@ -402,7 +402,7 @@ typedef struct {
 
 
 
-// W295: retail reloads row+0x54/row+0x168 for the func_001adc20 call (no CSE from the
+// W295: retail reloads row+0x54/row+0x168 for the K_FldFrame_CtlSetPosition call (no CSE from the
 // previous call) - three volatile-ordered loads reproduce it; not a scheduling floor.
 
 #pragma opt_dead_assignments reset

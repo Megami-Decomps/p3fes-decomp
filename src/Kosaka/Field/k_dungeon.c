@@ -46,7 +46,7 @@ u32 K_FldDungeon_CreateScrMemory(HCdvd* scrCdvd);
 s32 func_001bf340(FldDungeonFloorData* floorData);
 u32 func_001c0440(void);
 u32 func_001c0740(void);
-void func_001c07f0(void);
+void K_FldDungeon_DestroyBattleEffectTasks(void);
 s32 func_001a91b0(KwlnTask* eplTask, void* data);
 KwlnTask* func_001ba5f0(KwlnTask* parentTask, u16 majorId, u16 minorId, u16 param_4,
                          u16 param_5, u16 param_6, u32 flags, u8 param_8, u8 param_9,
@@ -54,7 +54,7 @@ KwlnTask* func_001ba5f0(KwlnTask* parentTask, u16 majorId, u16 minorId, u16 para
                          s32 param_14);
 void func_001baa50(KwlnTask* fldRootTask, u32 enabled);
 
-extern void func_001d4180(void);
+extern void K_FldUnit_DestroyPcBadstatTasks(void);
 extern s32 DAT_007ce250;
 extern s32 DAT_007ce254;
 extern f32 func_001a5aa0(const void* matrix);
@@ -78,7 +78,7 @@ typedef struct DungeonModelFadeWork
     u32 reserved;               // 0x10. Allocation is 0x14 bytes
 } DungeonModelFadeWork;
 typedef char DungeonModelFadeWorkSizeCheck[(sizeof(DungeonModelFadeWork) == 0x14) ? 1 : -1];
-extern void func_001c1e20(KwlnTask* transWallTask);
+extern void K_FldDungeon_DestroyTransWallCtlTask(KwlnTask* transWallTask);
 extern void func_001d0270(void);
 typedef struct
 {
@@ -118,7 +118,7 @@ extern void func_001d2610(void);
 extern void func_001d2a10(void);
 void func_001bb300(u16 patternId, u16 x, u16 y);
 
-void* func_001c0880(KwlnTask* task);
+void* K_FldDungeon_UpdateAtomicFadeCtlTask(KwlnTask* task);
 void func_001c0920(KwlnTask* task);
 
 #pragma push
@@ -1063,7 +1063,7 @@ void func_001bd450(u32 patternId, u32 mode)
 #pragma pop
 
 // FUN_001bd8c0
-void func_001bd8c0(void)
+void K_FldDungeon_InitCells(void)
 {
     s32 y;
     s32 x;
@@ -1373,7 +1373,7 @@ void func_001bd950(void)
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_001bf220
-void func_001bf220(RwV3d* dst, u32 x, u32 y)
+void K_FldDungeon_GetCellMarkerPos(RwV3d* dst, u32 x, u32 y)
 {
     ResrcVecParam* resource;
     u32 id;
@@ -1700,7 +1700,7 @@ void K_FldDungeon_DestroyTask(KwlnTask* dungeonTask)
 {
     s32 i;
 
-    func_001c07f0();
+    K_FldDungeon_DestroyBattleEffectTasks();
     K_FldDungeon_DestroyScrMemory();
     gDungeonTask = NULL;
     gMtScene->fldMajorId = 0;
@@ -1774,8 +1774,8 @@ void func_001bfcc0(void)
 
     dungeon = DUNGEON_GET_WORK();
     dungeon->unk_08 = 0;
-    func_001a9470(K_Field_Get()->battleEffectTasks[3]);
-    func_001d4180();
+    K_FldFrame_StopAllEplSlots(K_Field_Get()->battleEffectTasks[3]);
+    K_FldUnit_DestroyPcBadstatTasks();
 
     if (dungeon->floorsData[dungeon->currFloor].effectId !=
         dungeon->floorsData[dungeon->currFloor + 1].effectId)
@@ -1798,7 +1798,7 @@ void func_001bfcc0(void)
     }
     else if (dungeon->effectEplTask != NULL)
     {
-        func_001a9400(dungeon->effectEplTask, dungeon->effectEplSlot);
+        K_FldFrame_StopEplSlot(dungeon->effectEplTask, dungeon->effectEplSlot);
     }
 
     if (dungeon->currFloor + 1 > 1)
@@ -1913,7 +1913,7 @@ u32 K_FldDungeon_GetScrSize(void)
 }
 
 // FUN_001c0040
-u32 func_001c0040(void)
+u32 K_FldDungeon_GetEncounterResult(void)
 {
     if (gDungeonTask == NULL)
     {
@@ -1950,17 +1950,17 @@ f32 func_001c0070(void)
 }
 
 // FUN_001c00d0
-void func_001c00d0(void)
+void K_FldDungeon_StopEffectEpl(void)
 {
     if (gDungeonTask != NULL && DUNGEON_GET_WORK()->effectEplTask != NULL)
     {
-        func_001a9400(DUNGEON_GET_WORK()->effectEplTask,
+        K_FldFrame_StopEplSlot(DUNGEON_GET_WORK()->effectEplTask,
                       DUNGEON_GET_WORK()->effectEplSlot);
     }
 }
 
 // FUN_001c0110
-void func_001c0110(void)
+void K_FldDungeon_StartEffectEpl(void)
 {
     FldDungeon* dungeon;
     u8 data[12];
@@ -2097,7 +2097,7 @@ HCdvd* K_FldDungeon_RequestBlockScript(u32 blockId)
 // changes during traversal; caching cameraPosition would probe stale locations.
 // This intentional semantic correction currently has a larger normalized diff.
 // FUN_001c03b0
-u32 func_001c03b0(HCdvd* cdvd)
+u32 K_FldDungeon_IsRequestLoaded(HCdvd* cdvd)
 {
     if (cdvd == NULL)
     {
@@ -2228,7 +2228,7 @@ u32 func_001c0740(void)
 }
 
 // FUN_001c07f0
-void func_001c07f0(void)
+void K_FldDungeon_DestroyBattleEffectTasks(void)
 {
     s32 i;
 
@@ -2243,7 +2243,7 @@ void func_001c07f0(void)
 }
 
 // FUN_001C0880
-void* func_001c0880(KwlnTask* task)
+void* K_FldDungeon_UpdateAtomicFadeCtlTask(KwlnTask* task)
 {
     DungeonNodeFadeWork* work;
     s32 state;
@@ -2288,7 +2288,7 @@ void func_001c0920(KwlnTask* task)
 }
 
 // FUN_001c0960
-void* func_001c0960(KwlnTask* task)
+void* K_FldDungeon_UpdateRmdFadeCtlTask(KwlnTask* task)
 {
     DungeonModelFadeWork* work;
     DungeonMdlData* modelData;
@@ -2386,7 +2386,7 @@ void* func_001c0960(KwlnTask* task)
     return KWLNTASK_CONTINUE;
 }
 // FUN_001c0d30
-void func_001c0d30(KwlnTask* task)
+void K_FldDungeon_DestroyRmdFadeCtlTask(KwlnTask* task)
 {
     DungeonModelFadeWork* work;
 
@@ -2486,8 +2486,8 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                 }
                                 else
                                 {
-                                    child = kwlnTaskCreateWithAutoPriority(task, 10, "RMD fade CTL", func_001c0960,
-                                                                           func_001c0d30, modelWork);
+                                    child = kwlnTaskCreateWithAutoPriority(task, 10, "RMD fade CTL", K_FldDungeon_UpdateRmdFadeCtlTask,
+                                                                           K_FldDungeon_DestroyRmdFadeCtlTask, modelWork);
                                     modelWork->modelFld = modelFld;
                                     modelWork->frames = 5;
                                     modelWork->goal = 0.0f;
@@ -2503,7 +2503,7 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                 modelWork = RwCalloc(1, 0x14, rwMEMHINTDUR_GLOBAL);
                                 if (modelWork != NULL)
                                 {
-                                    kwlnTaskCreateWithAutoPriority(task, 10, "RMD fade CTL", func_001c0960, func_001c0d30,
+                                    kwlnTaskCreateWithAutoPriority(task, 10, "RMD fade CTL", K_FldDungeon_UpdateRmdFadeCtlTask, K_FldDungeon_DestroyRmdFadeCtlTask,
                                                                    modelWork);
                                     modelWork->modelFld = modelFld;
                                     modelWork->frames = 10;
@@ -2597,7 +2597,7 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                                 }
                                                 else
                                                 {
-                                                    child = kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", func_001c0880, func_001c0920, nodeWorkA);
+                                                    child = kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, func_001c0920, nodeWorkA);
                                                     nodeWorkA->node = node;
                                                     nodeWorkA->frames = 5;
                                                     nodeWorkA->goal = 0.0f;
@@ -2613,7 +2613,7 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                                 nodeWorkA = RwCalloc(1, 0x14, rwMEMHINTDUR_GLOBAL);
                                                 if (nodeWorkA != NULL)
                                                 {
-                                                    kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", func_001c0880, func_001c0920, nodeWorkA);
+                                                    kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, func_001c0920, nodeWorkA);
                                                     nodeWorkA->node = node;
                                                     nodeWorkA->frames = 10;
                                                     nodeWorkA->goal = 1.0f;
@@ -2670,7 +2670,7 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                                 }
                                                 else
                                                 {
-                                                    child = kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", func_001c0880, func_001c0920, nodeWorkB);
+                                                    child = kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, func_001c0920, nodeWorkB);
                                                     nodeWorkB->node = node;
                                                     nodeWorkB->frames = 5;
                                                     nodeWorkB->goal = 0.0f;
@@ -2686,7 +2686,7 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                                 nodeWorkB = RwCalloc(1, 0x14, rwMEMHINTDUR_GLOBAL);
                                                 if (nodeWorkB != NULL)
                                                 {
-                                                    kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", func_001c0880, func_001c0920, nodeWorkB);
+                                                    kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, func_001c0920, nodeWorkB);
                                                     nodeWorkB->node = node;
                                                     nodeWorkB->frames = 10;
                                                     nodeWorkB->goal = 1.0f;
@@ -2743,7 +2743,7 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                                 }
                                                 else
                                                 {
-                                                    child = kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", func_001c0880, func_001c0920, nodeWorkC);
+                                                    child = kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, func_001c0920, nodeWorkC);
                                                     nodeWorkC->node = node;
                                                     nodeWorkC->frames = 5;
                                                     nodeWorkC->goal = 0.0f;
@@ -2759,7 +2759,7 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                                 nodeWorkC = RwCalloc(1, 0x14, rwMEMHINTDUR_GLOBAL);
                                                 if (nodeWorkC != NULL)
                                                 {
-                                                    kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", func_001c0880, func_001c0920, nodeWorkC);
+                                                    kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, func_001c0920, nodeWorkC);
                                                     nodeWorkC->node = node;
                                                     nodeWorkC->frames = 10;
                                                     nodeWorkC->goal = 1.0f;
@@ -2829,7 +2829,7 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
 
 
 // FUN_001c1e20
-void func_001c1e20(KwlnTask* transWallTask)
+void K_FldDungeon_DestroyTransWallCtlTask(KwlnTask* transWallTask)
 {
     ResrcModelFld* modelFld;
     DungeonModelFadeWork* fadeWork;
@@ -2851,8 +2851,8 @@ void func_001c1e20(KwlnTask* transWallTask)
                 kwlnTaskCreateWithAutoPriority(transWallTask,
                                                10,
                                                "RMD fade CTL",
-                                               func_001c0960,
-                                               func_001c0d30,
+                                               K_FldDungeon_UpdateRmdFadeCtlTask,
+                                               K_FldDungeon_DestroyRmdFadeCtlTask,
                                                fadeWork);
                 fadeWork->modelFld = modelFld;
                 fadeWork->frames = 1;
@@ -2883,7 +2883,7 @@ KwlnTask* K_FldDungeon_CreateTransWallCtlTask(KwlnTask* parentTask, KwlnTask* co
                                           0x83d,
                                           "trans wall CTL",
                                           K_FldDungeon_UpdateTransWallCtlTask,
-                                          func_001c1e20,
+                                          K_FldDungeon_DestroyTransWallCtlTask,
                                           work);
     work->collisionTask = collisionTask;
 
@@ -2898,7 +2898,7 @@ KwlnTask* K_FldDungeon_CreateTransWallCtlTask(KwlnTask* parentTask, KwlnTask* co
 // Candidate bounds now follow the pattern dimensions; remaining mismatch is compiler codegen.
 /* W377: stacking opt_loop_invariants on and opt_propagation off improves func_001bc630 (nd756 -> nd667; object 996/1168). */
 // FUN_001C2000
-void func_001c2000(KwlnTask* transWallTask, KwlnTask* collisionTask)
+void K_FldDungeon_SetTransWallCollisionTask(KwlnTask* transWallTask, KwlnTask* collisionTask)
 {
     TransWallCtlWork* work;
 

@@ -160,7 +160,7 @@ static inline void fclApplyLoadedSceneCamera(RwMatrix *transform)
     RwFrameTransform(kwlnGetMainCamera()->object.object.parent, transform, rwCOMBINEREPLACE);
     camera = kwlnGetMainCamera();
     K_View_SetFov(camera, func_001a1190());
-    func_001a0040(1, 1);
+    K_Scene_SetFieldResVisible(1, 1);
 }
 
 // FUN_003D2740
@@ -804,7 +804,7 @@ s32 fclCombine003d3cd0(NmContext* ctx, NmNode* node)
 
 static inline void fclCombineSetFieldVisible(u32 visible)
 {
-    func_001a0040(visible, 1);
+    K_Scene_SetFieldResVisible(visible, 1);
     SceneDraw_SetResVisible(0xc00, visible);
     SceneDraw_SetResVisible(0xc01, visible);
     SceneDraw_SetResVisible(0xc02, visible);

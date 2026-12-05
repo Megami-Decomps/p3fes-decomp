@@ -29,7 +29,7 @@ void fclMiscSetStatusCode(BmdHeader* code);
 
 s32 fclCombine003cf630(void);
 
-s32 fclCombine003cf240(s32 id, s32 mask);
+s32 fclBankManagerSetState(s32 id, s32 mask);
 
 s32 fclCombine003cf3a0(s32 wantAlt);
 

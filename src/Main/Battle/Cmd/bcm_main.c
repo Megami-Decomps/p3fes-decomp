@@ -4543,28 +4543,28 @@ void func_00208860(u32 unitId)
     case 1:
         break;
     case 2:
-        if (func_002ddc10(unitId) == 0) {
+        if (btlSupportIsCharEventFlagSet(unitId) == 0) {
             func_002ddba0(0xa2);
         } else {
             func_002ddba0(0xa3);
         }
         break;
     case 3:
-        if (func_002ddc10(unitId) == 0) {
+        if (btlSupportIsCharEventFlagSet(unitId) == 0) {
             func_002ddba0(0xf3);
         } else {
             func_002ddba0(0xf4);
         }
         break;
     case 4:
-        if (func_002ddc10(unitId) == 0) {
+        if (btlSupportIsCharEventFlagSet(unitId) == 0) {
             func_002ddba0(0x158);
         } else {
             func_002ddba0(0x159);
         }
         break;
     case 5:
-        if (func_002ddc10(unitId) == 0) {
+        if (btlSupportIsCharEventFlagSet(unitId) == 0) {
             func_002ddba0(0x1a1);
         } else {
             func_002ddba0(0x1a2);
@@ -4574,14 +4574,14 @@ void func_00208860(u32 unitId)
         K_ASSERT(0, 0x149a);
         break;
     case 7:
-        if (func_002ddc10(unitId) == 0) {
+        if (btlSupportIsCharEventFlagSet(unitId) == 0) {
             func_002ddba0(0x1ea);
         } else {
             func_002ddba0(0x1eb);
         }
         break;
     case 8:
-        if (func_002ddc10(unitId) == 0) {
+        if (btlSupportIsCharEventFlagSet(unitId) == 0) {
             func_002ddba0(0x233);
         } else {
             func_002ddba0(0x234);
@@ -4595,7 +4595,7 @@ void func_00208860(u32 unitId)
         }
         break;
     case 10:
-        if (func_002ddc10(unitId) == 0) {
+        if (btlSupportIsCharEventFlagSet(unitId) == 0) {
             func_002ddba0(0x2bd);
         } else {
             func_002ddba0(0x2be);

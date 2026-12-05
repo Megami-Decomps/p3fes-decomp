@@ -75,7 +75,7 @@ extern s32 strcmp(const char* path, const char* name);
 static void* hmallocTaskUpdateC(KwlnTask* task)
 {
     HFileSetupStepWork* work = (HFileSetupStepWork*)task->workData;
-    HmallocStepCallback callbacks[4] = {hmallocCreateTaskA, func_0027e270, func_001b8030, NULL};
+    HmallocStepCallback callbacks[4] = {hmallocCreateTaskA, btlCreateTableReloadTask, K_Data_CreateReadStartupDataTask, NULL};
 
     switch (work->state)
     {

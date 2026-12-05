@@ -47,7 +47,7 @@ typedef char ResrcNpcTalkBSizeCheck[(sizeof(ResrcNpcTalkB) == 0x80) ? 1 : -1];
 
 static ResrcNpcTalkB* sComuTable;
 static u32 sComuTableRecords;
-/* Number of record groups (the 0xffff records that end them). Read by func_001e2e50 (k_fldFBN.c) too, so not a
+/* Number of record groups (the 0xffff records that end them). Read by K_FldFBN_StartNpcModels (k_fldFBN.c) too, so not a
  * static. */
 u32 sComuTableEmptyRecords;
 static void* sNpcComuScript;
@@ -86,7 +86,7 @@ void K_Data_LoadFldMainScript()
 }
 
 // FUN_001b7bb0
-void func_001b7bb0(void)
+void K_Data_LoadFukaScript(void)
 {
     HCdvd* request;
     u32 fileSize;
@@ -176,11 +176,11 @@ u32 K_Data_ChkFldBaseMdlStream(void)
     return mdlStreamRead(gFldBaseMdl) != false;
 }
 
-// measured: func_001b7e60 nd 10 -> 0 with propagation disabled.
+// measured: K_Data_UpdateReadStartupDataTask nd 10 -> 0 with propagation disabled.
 #pragma push
 #pragma opt_propagation off
 // FUN_001b7e60
-void* func_001b7e60(KwlnTask* task)
+void* K_Data_UpdateReadStartupDataTask(KwlnTask* task)
 {
     FieldLoadWork* work = task->workData;
     HCdvd* request;
@@ -244,13 +244,13 @@ void* func_001b7e60(KwlnTask* task)
 #pragma pop
 
 // FUN_001b8000
-void func_001b8000(KwlnTask* task)
+void K_Data_DestroyReadStartupDataTask(KwlnTask* task)
 {
     RwFree(task->workData);
 }
 
 // FUN_001b8030
-KwlnTask* func_001b8030(KwlnTask* parent)
+KwlnTask* K_Data_CreateReadStartupDataTask(KwlnTask* parent)
 {
     FieldLoadWork* work;
     KwlnTask* task;
@@ -262,7 +262,7 @@ KwlnTask* func_001b8030(KwlnTask* parent)
         return NULL;
     }
     task = kwlnTaskCreateWithAutoPriority(parent, 10, "read startup data",
-                                          func_001b7e60, func_001b8000, work);
+                                          K_Data_UpdateReadStartupDataTask, K_Data_DestroyReadStartupDataTask, work);
     work->scenarioMode = 0;
     return task;
 }
@@ -280,13 +280,13 @@ KwlnTask* func_001b80c0(KwlnTask* parent)
         return NULL;
     }
     task = kwlnTaskCreateWithAutoPriority(parent, 10, "read startup data",
-                                          func_001b7e60, func_001b8000, work);
+                                          K_Data_UpdateReadStartupDataTask, K_Data_DestroyReadStartupDataTask, work);
     work->scenarioMode = 1;
     return task;
 }
 
 // FUN_001b8160
-HCdvd* func_001b8160(void)
+HCdvd* K_Data_RequestPackData(void)
 {
     char path[128];
     void* result;
@@ -312,7 +312,7 @@ HCdvd* func_001b8160(void)
 }
 
 // FUN_001b81f0
-u32 func_001b81f0(HCdvd* request)
+u32 K_Data_InstallPackData(HCdvd* request)
 {
     char path[76];
     void* source;
@@ -439,7 +439,7 @@ void* func_001b85a0(u32 index)
 #pragma pop
 
 // FUN_001b8600
-void func_001b8600(void)
+void K_Data_ReleasePackData(void)
 {
     if (K_Field_Get()->packData != NULL)
     {
@@ -452,7 +452,7 @@ void func_001b8600(void)
 }
 
 // FUN_001b8680
-HCdvd* func_001b8680(void)
+HCdvd* K_Data_RequestNmScript(void)
 {
     char path[128];
     void* result;
@@ -478,7 +478,7 @@ HCdvd* func_001b8680(void)
 }
 
 // FUN_001b8710
-u32 func_001b8710(HCdvd* request)
+u32 K_Data_InstallNmScript(HCdvd* request)
 {
     char path[76];
     void* source;
@@ -518,7 +518,7 @@ u32 func_001b8710(HCdvd* request)
 }
 
 // FUN_001b8870
-void func_001b8870(void)
+void K_Data_ReleaseNmScript(void)
 {
     if (K_Field_Get()->nmScript != NULL)
     {
@@ -528,7 +528,7 @@ void func_001b8870(void)
 }
 
 // FUN_001b88d0
-HCdvd* func_001b88d0(void)
+HCdvd* K_Data_RequestNsScript(void)
 {
     char path[128];
     void* result;
@@ -554,7 +554,7 @@ HCdvd* func_001b88d0(void)
 }
 
 // FUN_001b8960
-u32 func_001b8960(HCdvd* request)
+u32 K_Data_InstallNsScript(HCdvd* request)
 {
     char path[76];
     void* source;
@@ -597,7 +597,7 @@ u32 func_001b8960(HCdvd* request)
  
 
 // FUN_001b8ae0
-void func_001b8ae0(void)
+void K_Data_ReleaseNsScript(void)
 {
     if (K_Field_Get()->nsScript != NULL)
     {
@@ -607,10 +607,10 @@ void func_001b8ae0(void)
 }
 
 #pragma push
-/* Removing this loses FUN_001b8b40 (MATCH nd0 -> MISMATCH nd14) - measured W161. */
+/* Removing this loses K_Data_LoadComuTable (MATCH nd0 -> MISMATCH nd14) - measured W161. */
 #pragma opt_loop_invariants on
 // FUN_001b8b40
-void func_001b8b40(void)
+void K_Data_LoadComuTable(void)
 {
     char path[128];
     HCdvd* request;
@@ -649,7 +649,7 @@ void func_001b8b40(void)
 #pragma pop
 
 // FUN_001b8c40
-void func_001b8c40(void)
+void K_Data_LoadNpcComuScript(void)
 {
     char path[128];
     HCdvd* request;
@@ -687,10 +687,10 @@ void func_001b8cf0(FldModelDescriptor* descriptor)
 }
 
 #pragma push
-/* Removing this loses FUN_001b8d60 (MATCH nd0 -> MISMATCH nd20) - measured W161. */
+/* Removing this loses K_Data_GetEmptyComuRecord (MATCH nd0 -> MISMATCH nd20) - measured W161. */
 #pragma opt_loop_invariants on
 // FUN_001b8d60
-ResrcNpcTalkB* func_001b8d60(u32 index)
+ResrcNpcTalkB* K_Data_GetEmptyComuRecord(u32 index)
 {
     ResrcNpcTalkB* record;
     u32 i;
@@ -830,4 +830,4 @@ u32 func_001b8fd0(const FldNpcDef* npc, const FldNpcCondition* conditions, u32 b
     return result;
 }
 // W419 rejected probes (verify.py; nd/object/window and nd/object rate):
-// func_001b7e60 removing the not-loaded request assignment: 96/408/416 (0.2353) -> 128/396/416 (0.3232).
+// K_Data_UpdateReadStartupDataTask removing the not-loaded request assignment: 96/408/416 (0.2353) -> 128/396/416 (0.3232).

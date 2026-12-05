@@ -57,7 +57,7 @@ extern void H_Pad_StartRumblePattern(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
 extern KwlnTask* func_001d6630(KwlnTask* parentTask, s32 duration, s32 heading);
 extern void FUN_003c8f70(void);
 extern void fclMiscSetDoneFlag(void);
-extern u32 func_001d00b0(void);
+extern u32 K_FldUnit_SetupAllEcUnits(void);
 extern u32 func_001d1a90(void);
 extern u32 func_001d1ce0(void);
 extern void func_004c43b0(void);
@@ -1818,7 +1818,7 @@ u32 func_001c5600()
 // FUN_001c5670
 u32 K_Cmd_001c5670()
 {
-    scrSetIntReturnVal(func_001c0040());
+    scrSetIntReturnVal(K_FldDungeon_GetEncounterResult());
 
     return true;
 }
@@ -1930,11 +1930,11 @@ u32 func_001c5900()
     func_001d1860(1);
     func_001d1910();
     func_001d1b60();
-    func_001d4180();
+    K_FldUnit_DestroyPcBadstatTasks();
 
     if (K_Field_Get()->battleEffectTasks[3] != NULL)
     {
-        func_001a9470(K_Field_Get()->battleEffectTasks[3]);
+        K_FldFrame_StopAllEplSlots(K_Field_Get()->battleEffectTasks[3]);
     }
     sCmdPartySwapState = 0;
     return true;
@@ -1972,7 +1972,7 @@ u32 func_001c5980()
         {
             return false;
         }
-        if (func_001d00b0() == false)
+        if (K_FldUnit_SetupAllEcUnits() == false)
         {
             return false;
         }
@@ -1986,13 +1986,13 @@ u32 func_001c5980()
             }
         }
 
-        func_001d1780(0);
-        func_001d17f0(0);
+        K_FldUnit_ReleasePcSceneRes(0);
+        K_FldUnit_ReleaseEcSceneRes(0);
         if (slot < 4)
         {
             K_FldUnit_DestroyPcMdl(slot);
             func_004c43b0();
-            gFldUnitsPc[slot].mdl = (Model*)func_001cd9a0(requestedId);
+            gFldUnitsPc[slot].mdl = (Model*)K_FldUnit_LoadPcModel(requestedId);
         }
         sCmdPartySwapState++;
         return false;
@@ -2030,9 +2030,9 @@ u32 func_001c5980()
         }
 
         gFldUnitsPc[0].unk_180 = K_FldUnit_CreateBadstatCtlTask(NULL, &gFldUnitsPc[0]);
-        func_001d0e50(0);
+        K_FldUnit_RestorePcUnits(0);
         func_001d19d0();
-        func_001d1360();
+        K_FldUnit_RestoreEcUnits();
         func_001d1c20();
         func_001d1860(0);
         sCmdPartySwapState++;
@@ -2049,7 +2049,7 @@ u32 func_001c5980()
         {
             return false;
         }
-        func_001d8c60(1);
+        K_Encount_SetPaused(1);
         break;
     }
     }

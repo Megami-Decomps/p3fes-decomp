@@ -47,10 +47,10 @@ typedef struct FldrcLightParam
 typedef struct FldrcFilterWork
 {
     u32 unk_00;   // 0x00
-    s32 red;      // 0x04
-    u32 green;    // 0x08
-    u32 alpha;    // 0x0c
-    s32 blue;     // 0x10
+    s32 filterIndex; // 0x04, fldFilterBeginTransition's index
+    u32 filterType;  // 0x08, its type
+    u32 alpha;       // 0x0c
+    s32 duration;    // 0x10, its duration in frames
 } FldrcFilterWork;
 // 12 bytes. Task data of the field script loader task
 typedef struct FldrcScriptLoadWork
@@ -63,7 +63,7 @@ typedef struct FldrcScriptLoadWork
 /* Unrecovered engine entry points are kept typed at the ABI boundary. */
 typedef u32 (*KFldTaskUpdateFunc)(u32 task);
 typedef void (*KFldTaskDestroyFunc)(u32 task);
-extern u32 func_001a6350();
+extern u32 K_Misc_FindMaterialUserDataByName();
 extern u32 FUN_001a64f0();
 extern void FUN_001d5130(u32 alpha);
 extern u32 FUN_0048da30();
@@ -85,10 +85,10 @@ static HCdvd* sFldPacCdvd; // 007ce15c. "field/pack/f%03d_%03d.pac"
 extern char sFieldEnvFEnvPathFmt[];
 extern char sEverydayScriptTaskName[];
 extern char sFieldScriptEverydayBfPath[];
-extern u32 func_001d6bc0(HCdvd* request, RwMatrix* matrix, f32* fov,
+extern u32 K_FldCamera_ReadCmr(HCdvd* request, RwMatrix* matrix, f32* fov,
                          u32* type, RwV3d* posOffset, f32* xzDeadZone,
                          f32* yDeadZone);
-u32 func_001b09b0(void);
+u32 K_Fldrc_IsFpcLoaded(void);
 FldrcRes* FldRc_CreateResourceFromPath(const char* path);
 void* FldRc_CreateResource(s16 majorId, s16 minorId);
 void FUN_001b5e30(RpClump* clump, const void* scale);
@@ -123,7 +123,7 @@ static inline void fldrc_apply_field_config(void* file)
     func_0019fdd0(config->field08[0]);
     func_0019fe20(config->field08[1]);
     func_0019fe70(config->field08[2]);
-    func_0019fec0(config->field08[3]);
+    K_Scene_SetFilterAlpha(config->field08[3]);
     if (config->field08[7] == 1)
     {
         gFogEnabled = 1;
@@ -167,9 +167,9 @@ static inline void fldrc_apply_field_config(void* file)
 
     colorDst = (RwRGBAReal*)K_Scene_GetFldAmbLightColor();
     *colorDst = config->color1c;
-    colorDst = func_0019fd70();
+    colorDst = K_Scene_GetFldDirLightColor();
     *colorDst = config->color2c;
-    matrixDst = func_0019fda0();
+    matrixDst = K_Scene_GetFldDirLightMat();
     *matrixDst = config->matrix40;
 
     if (listB != NULL)
@@ -263,7 +263,7 @@ u32 func_001b07d0(void)
         {
             loaded = false;
         }
-        if (!func_001b09b0())
+        if (!K_Fldrc_IsFpcLoaded())
         {
             loaded = false;
         }
@@ -331,7 +331,7 @@ void K_Fldrc_RequestFldFpc(s16 majorId, s16 minorId)
 }
 
 // FUN_001b09b0
-u32 func_001b09b0(void)
+u32 K_Fldrc_IsFpcLoaded(void)
 {
     if (sFldFpcCdvd == NULL)
     {
@@ -376,7 +376,7 @@ void K_Fldrc_001b0a20(s16 majorId, s16 minorId)
         {
             base = majorId - 0x1E;
             K_Field_Get()->flags38 |= 0x80000000;
-            K_Field_Get()->dungeonDataRequest = func_001e7470(majorId, minorId);
+            K_Field_Get()->dungeonDataRequest = K_VPad_RequestMap(majorId, minorId);
             if (gDungeonTpMdl == NULL)
             {
                 gDungeonTpMdl = mdlCreateFromPath(MODEL_TYPE_FLD, 0xFFFF, "field/grmd/fobj000.RMD", 0);
@@ -572,31 +572,31 @@ u32 K_Fldrc_Init(void)
         if (gMtScene->fldMajorId < 200) {
             sFldrcLoadedBytes += 0x32000;
         }
-        sFldrcLoadRequests[0] = func_001b8160();
-        sFldrcLoadRequests[1] = func_001b8680();
-        sFldrcLoadRequests[2] = func_001b88d0();
+        sFldrcLoadRequests[0] = K_Data_RequestPackData();
+        sFldrcLoadRequests[1] = K_Data_RequestNmScript();
+        sFldrcLoadRequests[2] = K_Data_RequestNsScript();
         K_Field_Get()->rcLoadState = 5;
         /* fall through */
     case 5:
-        if (!func_001b81f0(sFldrcLoadRequests[0])) {
+        if (!K_Data_InstallPackData(sFldrcLoadRequests[0])) {
             return false;
         }
         sFldrcLoadRequests[0] = NULL;
-        if (!func_001b8710(sFldrcLoadRequests[1])) {
+        if (!K_Data_InstallNmScript(sFldrcLoadRequests[1])) {
             return false;
         }
         sFldrcLoadRequests[1] = NULL;
-        if (!func_001b8960(sFldrcLoadRequests[2])) {
+        if (!K_Data_InstallNsScript(sFldrcLoadRequests[2])) {
             return false;
         }
         sFldrcLoadRequests[2] = NULL;
         if (func_001a02c0() == 1) {
             K_Field_Get()->rcRes[0]->fbnRequest =
-                func_001e2da0(gMtScene->fldMajorId, gMtScene->fldMinorId, gMtScene->unk_14);
+                K_FldFBN_RequestFbn(gMtScene->fldMajorId, gMtScene->fldMinorId, gMtScene->unk_14);
         } else {
             s32 i;
             for (i = 0; i < K_Field_Get()->rcResCount; i++) {
-                K_Field_Get()->rcRes[i]->fbnRequest = func_001e2da0(
+                K_Field_Get()->rcRes[i]->fbnRequest = K_FldFBN_RequestFbn(
                     K_Field_Get()->rcRes[i]->majorId, K_Field_Get()->rcRes[i]->minorId, gMtScene->unk_14);
             }
         }
@@ -607,13 +607,13 @@ u32 K_Fldrc_Init(void)
         s32 errors = 0;
         if (func_001a02c0() == 1) {
             MtScene* scene = gMtScene;
-            if (!func_001e2e50(K_Field_Get()->rcRes[0]->fbnRequest, &K_Field_Get()->rcRes[0]->fbnBuffer,
+            if (!K_FldFBN_StartNpcModels(K_Field_Get()->rcRes[0]->fbnRequest, &K_Field_Get()->rcRes[0]->fbnBuffer,
                               scene->fldMajorId, scene->fldMinorId, scene->unk_14)) {
                 errors++;
             }
         } else {
             for (i = 0; i < K_Field_Get()->rcResCount; i++) {
-                if (!func_001e2e50(K_Field_Get()->rcRes[i]->fbnRequest, &K_Field_Get()->rcRes[i]->fbnBuffer,
+                if (!K_FldFBN_StartNpcModels(K_Field_Get()->rcRes[i]->fbnRequest, &K_Field_Get()->rcRes[i]->fbnBuffer,
                                   K_Field_Get()->rcRes[i]->majorId, K_Field_Get()->rcRes[i]->minorId,
                                   gMtScene->unk_14)) {
                     errors++;
@@ -634,7 +634,7 @@ u32 K_Fldrc_Init(void)
             !mdlStreamRead(gDungeonTpMdl)) {
             errors++;
         }
-        if (!func_001e74e0(K_Field_Get()->dungeonDataRequest)) {
+        if (!K_VPad_IsRequestLoaded(K_Field_Get()->dungeonDataRequest)) {
             errors++;
         }
         for (i = 0; i < K_Field_Get()->rcResCount; i++) {
@@ -650,15 +650,15 @@ u32 K_Fldrc_Init(void)
         for (i = 0; i < K_Field_Get()->rcResCount; i++) {
             if (K_Field_Get()->rcRes[i]->hbnBuffer == NULL) {
                 K_Field_Get()->rcRes[i]->hbnRequest =
-                    func_001e6cb0(K_Field_Get()->rcRes[i]->majorId, K_Field_Get()->rcRes[i]->minorId);
+                    K_VPad_RequestHbn(K_Field_Get()->rcRes[i]->majorId, K_Field_Get()->rcRes[i]->minorId);
             }
         }
         majorId = gMtScene->fldMajorId;
         if ((majorId >= 0x33 && majorId <= 0x3a) || (majorId >= 0x47 && majorId <= 0x4e)) {
             FldrcDungeonMap* map = K_Field_Get()->dungeonDataRequest->fileMemory;
             memcpy(K_Field_Get()->dungeonCells, map->cells, sizeof(map->cells));
-            func_001e7520(K_Field_Get()->dungeonDataRequest);
-            K_Field_Get()->dungeonDataRequest = func_001e6cb0(gMtScene->fldMajorId, gMtScene->fldMinorId);
+            K_VPad_DestroyRequest(K_Field_Get()->dungeonDataRequest);
+            K_Field_Get()->dungeonDataRequest = K_VPad_RequestHbn(gMtScene->fldMajorId, gMtScene->fldMinorId);
         }
         K_Field_Get()->rcLoadState = 8;
     }
@@ -669,14 +669,14 @@ u32 K_Fldrc_Init(void)
             s32 i;
             MtScene* scene;
             for (i = 0; i < K_Field_Get()->rcResCount; i++) {
-                if (!func_001e6d50(K_Field_Get()->rcRes[i]->hbnRequest, &K_Field_Get()->rcRes[i]->hbnBuffer,
+                if (!K_VPad_ReadHbn(K_Field_Get()->rcRes[i]->hbnRequest, &K_Field_Get()->rcRes[i]->hbnBuffer,
                                    K_Field_Get()->rcRes[i]->majorId, K_Field_Get()->rcRes[i]->minorId)) {
                     return false;
                 }
                 K_Field_Get()->rcRes[i]->hbnRequest = NULL;
             }
             scene = gMtScene;
-            if (!func_001e6d50(K_Field_Get()->dungeonDataRequest, &dungeonHbn, scene->fldMajorId, scene->fldMinorId)) {
+            if (!K_VPad_ReadHbn(K_Field_Get()->dungeonDataRequest, &dungeonHbn, scene->fldMajorId, scene->fldMinorId)) {
                 return false;
             }
             if (dungeonHbn != NULL) {
@@ -687,7 +687,7 @@ u32 K_Fldrc_Init(void)
         } else {
             s32 i;
             for (i = 0; i < K_Field_Get()->rcResCount; i++) {
-                if (!func_001e6d50(K_Field_Get()->rcRes[i]->hbnRequest, &K_Field_Get()->rcRes[i]->hbnBuffer,
+                if (!K_VPad_ReadHbn(K_Field_Get()->rcRes[i]->hbnRequest, &K_Field_Get()->rcRes[i]->hbnBuffer,
                                    K_Field_Get()->rcRes[i]->majorId, K_Field_Get()->rcRes[i]->minorId)) {
                     return false;
                 }
@@ -708,7 +708,7 @@ u32 K_Fldrc_Init(void)
             } else {
                 func_001bd450(gMtScene->fldMajorId - 0x28, 1);
             }
-            func_001bd8c0();
+            K_FldDungeon_InitCells();
         } else {
             s32 majorId = gMtScene->fldMajorId;
             if ((majorId >= 0x33 && majorId <= 0x3a) || (majorId >= 0x47 && majorId <= 0x4e)) {
@@ -716,7 +716,7 @@ u32 K_Fldrc_Init(void)
                 for (i = 0; i < FIELD_RC_RES_MAX; i++) {
                     gFldDungeonRcRes[i] = K_Field_Get()->rcRes[i];
                 }
-                func_001bd8c0();
+                K_FldDungeon_InitCells();
             } else {
                 u16 handle;
                 RwMatrix* matrix;
@@ -755,7 +755,7 @@ u32 K_Fldrc_Init(void)
                 }
                 K_Field_Get()->rcRes[0]->modelCount = 0;
                 func_0019ff10();
-                func_001a0040(1, 1);
+                K_Scene_SetFieldResVisible(1, 1);
             }
         }
         gMtScene->cmrCdvd = FUN_001b6100(gMtScene->unk_16);
@@ -766,7 +766,7 @@ u32 K_Fldrc_Init(void)
             RwCameraSetNearClipPlane(kwlnGetMainCamera(), 100.0f);
         }
         if (gMtScene->cmrCdvd == NULL) {
-            gMtScene->cmrCdvd = func_001d6b10();
+            gMtScene->cmrCdvd = K_FldCamera_RequestCmr();
             if (gMtScene->cmrCdvd != NULL) {
                 K_Field_Get()->rcLoadState = 10;
             } else {
@@ -779,7 +779,7 @@ u32 K_Fldrc_Init(void)
         /* fall through */
     case 9:
         if (K_Fldrc_ApplyEnv(gMtScene->cmrCdvd, gMtScene->unk_16)) {
-            gMtScene->cmrCdvd = func_001d6b10();
+            gMtScene->cmrCdvd = K_FldCamera_RequestCmr();
             if (gMtScene->cmrCdvd != NULL) {
                 K_Field_Get()->rcLoadState = 10;
             } else {
@@ -791,7 +791,7 @@ u32 K_Fldrc_Init(void)
         }
         /* fall through */
     case 10:
-        if (func_001d6bc0(gMtScene->cmrCdvd, &cameraMatrix, &cameraFov, &cameraType,
+        if (K_FldCamera_ReadCmr(gMtScene->cmrCdvd, &cameraMatrix, &cameraFov, &cameraType,
                           &cameraOffset, &xzDeadZone, &yDeadZone)) {
             FUN_003b6f50(0, cameraType, cameraFov, &cameraMatrix, &cameraOffset, xzDeadZone, yDeadZone);
             K_Field_Get()->rcLoadState = 999;
@@ -813,11 +813,11 @@ u32 K_Fldrc_Init(void)
         }
         if (func_001a02c0() == 1) {
             K_Field_Get()->rcRes[0]->fbnRequest =
-                func_001e2da0(gMtScene->fldMajorId, gMtScene->fldMinorId, gMtScene->unk_14);
+                K_FldFBN_RequestFbn(gMtScene->fldMajorId, gMtScene->fldMinorId, gMtScene->unk_14);
         } else {
             s32 i;
             for (i = 0; i < K_Field_Get()->rcResCount; i++) {
-                K_Field_Get()->rcRes[i]->fbnRequest = func_001e2da0(
+                K_Field_Get()->rcRes[i]->fbnRequest = K_FldFBN_RequestFbn(
                     K_Field_Get()->rcRes[i]->majorId, K_Field_Get()->rcRes[i]->minorId, gMtScene->unk_14);
             }
         }
@@ -829,13 +829,13 @@ u32 K_Fldrc_Init(void)
         s32 errors = 0;
         if (func_001a02c0() == 1) {
             MtScene* scene = gMtScene;
-            if (!func_001e2e50(K_Field_Get()->rcRes[0]->fbnRequest, &K_Field_Get()->rcRes[0]->fbnBuffer,
+            if (!K_FldFBN_StartNpcModels(K_Field_Get()->rcRes[0]->fbnRequest, &K_Field_Get()->rcRes[0]->fbnBuffer,
                               scene->fldMajorId, scene->fldMinorId, scene->unk_14)) {
                 errors++;
             }
         } else {
             for (i = 0; i < K_Field_Get()->rcResCount; i++) {
-                if (!func_001e2e50(K_Field_Get()->rcRes[i]->fbnRequest, &K_Field_Get()->rcRes[i]->fbnBuffer,
+                if (!K_FldFBN_StartNpcModels(K_Field_Get()->rcRes[i]->fbnRequest, &K_Field_Get()->rcRes[i]->fbnBuffer,
                                   K_Field_Get()->rcRes[i]->majorId, K_Field_Get()->rcRes[i]->minorId,
                                   gMtScene->unk_14)) {
                     errors++;
@@ -1090,12 +1090,12 @@ void FUN_001b2b90(FldrcRes* resource)
                     break;
                 case 0x23:
                     dictionary = RtPITexDictionaryStreamRead(stream);
-                    RwTexDictionaryForAllTextures(dictionary, func_001a13b0, &resource->payload->sceneList);
+                    RwTexDictionaryForAllTextures(dictionary, K_Scene_AppendTextureToList, &resource->payload->sceneList);
                     RwTexDictionaryDestroy(dictionary);
                     break;
                 case 0x16:
                     dictionary = RwTexDictionaryStreamRead(stream);
-                    RwTexDictionaryForAllTextures(dictionary, func_001a13b0, &resource->payload->sceneList);
+                    RwTexDictionaryForAllTextures(dictionary, K_Scene_AppendTextureToList, &resource->payload->sceneList);
                     RwTexDictionaryDestroy(dictionary);
                     break;
                 case 0x0c:
@@ -1152,7 +1152,7 @@ u32 FUN_001b2f00(FldrcRes* res)
         }
         dictionary = func_0010c3a0((HSfdAsyncEntry*)res->payload, &ready, &sourceStream); /* retail bug: passes the payload itself, not payload->textureReader (+0x84), at 001B2F68; P4 passes the reader; no P3 chunk ever enqueues a texture reader */
         if (ready == 1) {
-            RwTexDictionaryForAllTextures(dictionary, func_001a13b0, &res->payload->sceneList);
+            RwTexDictionaryForAllTextures(dictionary, K_Scene_AppendTextureToList, &res->payload->sceneList);
             RwTexDictionaryDestroy(dictionary);
             res->payload->textureReader = NULL;
             if (sourceStream != NULL) {
@@ -1537,8 +1537,8 @@ void K_Fldrc_DrawOpaque(RwCamera* camera, FldrcRes* resource)
     directionalColor = kwlnGetDirectionalLight()->color;
     directionalMatrix = ((RwFrame*)kwlnGetDirectionalLight()->object.object.parent)->modelling;
     RpLightSetColor(kwlnGetAmbientLight(), K_Scene_GetFldAmbLightColor());
-    RpLightSetColor(kwlnGetDirectionalLight(), func_0019fd70());
-    RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent, func_0019fda0(), rwCOMBINEREPLACE);
+    RpLightSetColor(kwlnGetDirectionalLight(), K_Scene_GetFldDirLightColor());
+    RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent, K_Scene_GetFldDirLightMat(), rwCOMBINEREPLACE);
     RpLightSetFlags(kwlnGetDirectionalLight(), 3);
     if (resource->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD)
     {
@@ -1635,12 +1635,12 @@ void K_Fldrc_DrawOpaque(RwCamera* camera, FldrcRes* resource)
             }
             else
             {
-                func_001a88e0(resource->collisionWorld);
+                K_Clump_RenderVisibleAtomics(resource->collisionWorld);
             }
         }
         else if (resource->flags & COLLISCTL_FLAG_GROUNDSNAP)
         {
-            func_001a88e0(resource->unk_10);
+            K_Clump_RenderVisibleAtomics(resource->unk_10);
         }
     }
     else
@@ -1659,7 +1659,7 @@ void K_Fldrc_DrawOpaque(RwCamera* camera, FldrcRes* resource)
             }
             else
             {
-                func_001a88e0(resource->entries[i]);
+                K_Clump_RenderVisibleAtomics(resource->entries[i]);
             }
         }
     }
@@ -1732,9 +1732,9 @@ void func_001b4720(RwCamera* camera, FldrcRes* field)
     light = kwlnGetAmbientLight();
     RpLightSetColor(light, K_Scene_GetFldAmbLightColor());
     light = kwlnGetDirectionalLight();
-    RpLightSetColor(light, func_0019fd70());
+    RpLightSetColor(light, K_Scene_GetFldDirLightColor());
     light = kwlnGetDirectionalLight();
-    RwFrameTransform(light->object.object.parent, func_0019fda0(), rwCOMBINEREPLACE);
+    RwFrameTransform(light->object.object.parent, K_Scene_GetFldDirLightMat(), rwCOMBINEREPLACE);
     kwlnGetDirectionalLight()->object.object.flags = 3;
     kwlnGetDirectionalLight();
 
@@ -1782,7 +1782,7 @@ void func_001b4720(RwCamera* camera, FldrcRes* field)
         } else if (field->flags & 0x40000000) {
             void* fieldRender = field->unk_10;
             if (fieldRender != NULL) {
-                func_001a88e0(fieldRender);
+                K_Clump_RenderVisibleAtomics(fieldRender);
             }
         }
     } else {
@@ -2124,8 +2124,8 @@ void func_001b5950(KwlnTask* task, s32 value)
     FldrcFilterWork* work;
 
     work = (FldrcFilterWork*)task->workData;
-    work->red = value;
-    fldFilterBeginTransition(value, work->green, work->blue);
+    work->filterIndex = value;
+    fldFilterBeginTransition(value, work->filterType, work->duration);
 }
 
 // FUN_001b5990
@@ -2134,8 +2134,8 @@ void func_001b5990(KwlnTask* task, u32 value)
     FldrcFilterWork* work;
 
     work = (FldrcFilterWork*)task->workData;
-    work->green = value;
-    fldFilterBeginTransition(work->red, value, work->blue);
+    work->filterType = value;
+    fldFilterBeginTransition(work->filterIndex, value, work->duration);
 }
 
 // FUN_001b59c0
@@ -2144,12 +2144,12 @@ void func_001b59c0(KwlnTask* task, s32 value)
     FldrcFilterWork* work;
 
     work = (FldrcFilterWork*)task->workData;
-    work->blue = value;
-    fldFilterBeginTransition(work->red, work->green, value);
+    work->duration = value;
+    fldFilterBeginTransition(work->filterIndex, work->filterType, value);
 }
 
 // FUN_001b5a00
-void func_001b5a00(KwlnTask* task, u32 value)
+void K_Fldrc_SetFilterAlpha(KwlnTask* task, u32 value)
 {
     FldrcFilterWork* work;
 
@@ -2178,13 +2178,13 @@ void FUN_001b5a30(u8* color)
 
 
 // FUN_001b5ae0
-void FUN_001b5ae0(u32 value, const u8* rgba)
+void K_Fldrc_SetMaterialColorUserData(u32 value, const u8* rgba)
 {
     u32 target;
     u32 color;
     u32 packed;
 
-    target = func_001a6350(value, "per3modelMatColor");
+    target = K_Misc_FindMaterialUserDataByName(value, "per3modelMatColor");
     color = (u32)rgba[3] << 24;
     color |= (u32)rgba[0] << 16;
     packed = ((u32)rgba[1] << 8) | color;
@@ -2274,7 +2274,7 @@ void* FUN_001b5e90(FldrcLightParam* value, const f32* scale)
         FUN_0048efc0(created, 1, base->y);
         FUN_0048efc0(created, 2, base->z);
     }
-    target = func_001a6350(value, "per3modelMatProp");
+    target = K_Misc_FindMaterialUserDataByName(value, "per3modelMatProp");
     if (target != 0)
     {
         out.x = FUN_0048ef60(target, 0);

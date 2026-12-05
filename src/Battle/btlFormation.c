@@ -96,7 +96,7 @@ extern char* strcpy(char* destination, const char* source);
 extern u32 strlen(const char* string);
 extern RwMatrix gBtlFormationDrawMatrix;
 extern void btlFormationSetState(BtlFormationState* state);
-extern u32 btlFormationGetCount(BtlFormationState* state);
+extern u32 btlFormationIsLoaded(BtlFormationState* state);
 extern u32 btlFormationGetIndex(BtlFormationState* state, u16 side);
 u32 btlFormationGetEntry(BtlFormationState* formation, u32 index);
 void func_002baa20(void* workData);
@@ -361,9 +361,9 @@ typedef struct BtlCameraFramingWork {
 } BtlCameraFramingWork;
 
 
-/* FUN_002b6de0, FUN_002b6f70 and FUN_002b7000 (0x2b6de0..0x2b7060) are standalone functions of this unit: MWCC inlines only definitions of its
-   own translation unit, and retail expands FUN_002b7000 into FUN_002b71e0 (twice) and func_002b77c0, FUN_002b6f70 into func_002b7060, while
-   btlUnit.c still calls FUN_002b7000 and FUN_002b71e0 calls FUN_002b6f70 (tu_pools shows no boundary between 0x2b6de0 and 0x2b7060). */
+/* FUN_002b6de0, FUN_002b6f70 and btlFormationSetSlotOccupancy (0x2b6de0..0x2b7060) are standalone functions of this unit: MWCC inlines only definitions of its
+   own translation unit, and retail expands btlFormationSetSlotOccupancy into FUN_002b71e0 (twice) and func_002b77c0, FUN_002b6f70 into func_002b7060, while
+   btlUnit.c still calls btlFormationSetSlotOccupancy and FUN_002b71e0 calls FUN_002b6f70 (tu_pools shows no boundary between 0x2b6de0 and 0x2b7060). */
 // FUN_002B6DE0
 void FUN_002b6de0(u16* counts)
 {
@@ -443,7 +443,7 @@ u16 FUN_002b6f70(u16* counts)
 #pragma push
 #pragma auto_inline on
 // FUN_002B7000
-void FUN_002b7000(BtlUnit* unit, u16 slot, s32 value)
+void btlFormationSetSlotOccupancy(BtlUnit* unit, u16 slot, s32 value)
 {
     switch (unit->genus)
     {
@@ -485,7 +485,7 @@ s16 func_002b7060(void)
     u16 vals[4];
     char buf[264];
 
-    if (func_002fa240() == 1) {
+    if (btlBossPlaceUnits() == 1) {
         return -1;
     }
     FUN_002b6de0(vals);
@@ -533,7 +533,7 @@ void FUN_002b71e0(void)
 
     position.y = 0.0f;
     gBtl->formSelected = -1;
-    if (func_002fa240() == 1) {
+    if (btlBossPlaceUnits() == 1) {
         entryIndex = -1;
     } else {
         FUN_002b6de0(vals);
@@ -569,7 +569,7 @@ void FUN_002b71e0(void)
         position.x = unit->unk_94 * 25 - 0x6d6;
         position.z = unit->unk_96 * 25 - 0x6d6;
         btlUnitSetPos(unit, &position);
-        FUN_002b7000(unit, chosen, 1);
+        btlFormationSetSlotOccupancy(unit, chosen, 1);
         unit->unk_9f0 = slotId;
     }
     enemy = gBtl->unitLists[UNIT_GENUS_EC].head;
@@ -602,7 +602,7 @@ void FUN_002b71e0(void)
             position.x = enemy->unk_94 * 25 - 0x6d6;
             position.z = enemy->unk_96 * 25 - 0x6d6;
             btlUnitSetPos(enemy, &position);
-            FUN_002b7000(enemy, chosen, 1);
+            btlFormationSetSlotOccupancy(enemy, chosen, 1);
             enemy->unk_9f0 = chosen;
         }
     }
@@ -686,7 +686,7 @@ void func_002b77c0(BtlUnit* unit)
             position.z = D_00694F10[entryIndex].slots[slot].z;
             btlTargetPositionToCell(&unit->unk_94, &unit->unk_96, &position);
             btlUnitSetPos(unit, &position);
-            FUN_002b7000(unit, slot, 1);
+            btlFormationSetSlotOccupancy(unit, slot, 1);
             unit->unk_9f0 = slot;
             func_00280870(UNIT_GENUS_PS, 1, &target, NULL, NULL, 1);
             btlUnitGetSphereWorldCenter(unit, &position);
@@ -778,7 +778,7 @@ typedef struct BtlFormationStepWork
     u32 rotateTargets;   // 0x08
 } BtlFormationStepWork;
 
-extern u16 btlTargetGetUnitIndex(BtlTarget* target);
+extern u16 btlTargetGetGenusMask(BtlTarget* target);
 
 /* measured: btlFormationUpdateStepPacket edit instructions 19 -> 11 with opt_propagation off (the 300.0f minimum distance of the
  * group-side placement stays in a float register across the normalise call, as in retail). */
@@ -1071,7 +1071,7 @@ u32 btlFormationUpdateStepPacket(void* workData)
         case 1:
             if (action->target.targetedCount != 1 && (gBtl->flags & 0x200000) == 0)
             {
-                unitIndex = btlTargetGetUnitIndex(&action->target);
+                unitIndex = btlTargetGetGenusMask(&action->target);
                 if (unitIndex == 1)
                 {
                     moved = 0;
@@ -1375,7 +1375,7 @@ BtlPacket* btlFormation002b8f40(s32 flags)
 }
 
 // FUN_002b8f90
-BtlFormationState* func_002b8f90(u16 kind)
+BtlFormationState* btlFormationAllocState(u16 kind)
 {
   BtlFormationState *state;
 
@@ -1397,7 +1397,7 @@ BtlFormationState* func_002b8f90(u16 kind)
 }
 
 // FUN_002b9030
-void btlFormationSetPlacement(BtlFormationState* state)
+void btlFormationReleaseState(BtlFormationState* state)
 {
   state->counter--;
   if (((state->flags & 8) != 0) && (state->counter == 1)) {
@@ -1481,7 +1481,7 @@ void btlFormationCopyDefault(BtlFormationState* state)
 }
 
 // FUN_002b9350
-u32 btlFormationGetCount(BtlFormationState* state)
+u32 btlFormationIsLoaded(BtlFormationState* state)
 {
   return (state->flags & 2) != 0;
 }
@@ -1575,7 +1575,7 @@ f32 btlFormationGetScale(BtlUnit* unit)
 }
 
 // FUN_002b9600
-void func_002b9600(RwMatrix* matrix)
+void btlFormationSetDrawMatrix(RwMatrix* matrix)
 {
   gBtlFormationDrawMatrix = *matrix;
 }
@@ -1772,7 +1772,7 @@ void func_002b9b00(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormation
   }
   else {
     index = anchor->value;
-    result = func_00318ed0(unit->mdl, index, &position);
+    result = mdlGetHelperPosition(unit->mdl, index, &position);
     if (result == 0) {
       scaled.x = placement->offset.x * placement->scale;
       scaled.y = placement->offset.y * placement->scale;
@@ -1810,7 +1810,7 @@ void func_002b9c00(BtlFormationPlacement* placement,BtlUnit* unit,BtlFormationAn
     mdlUpdateModelMatrix(variant);
     func_00318b90(variant);
     index = anchor->value;
-    result = func_00318ed0(variant, index, &position);
+    result = mdlGetHelperPosition(variant, index, &position);
     if (result == 0) {
       scaled.x = placement->offset.x * placement->scale;
       scaled.y = placement->offset.y * placement->scale;
@@ -1848,7 +1848,7 @@ void func_002b9d40(BtlFormationPlacement* placement,BtlUnit* unit,BtlFormationAn
     mdlUpdateModelMatrix(variant);
     func_00318b90(variant);
     index = anchor->value;
-    result = func_00318ed0(variant, index, &position);
+    result = mdlGetHelperPosition(variant, index, &position);
     if (result == 0) {
       scaled.x = placement->offset.x * placement->scale;
       scaled.y = placement->offset.y * placement->scale;
@@ -1979,7 +1979,7 @@ void func_002ba0f0(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffe
         break;
     case 1:
         if (unit->flags2 & 2) {
-            if (func_00318d10(unit->mdl, params->jointIndex, &matrix) != 0) {
+            if (mdlGetHelperMatrix(unit->mdl, params->jointIndex, &matrix) != 0) {
                 rows[0].lane[0] = matrix.right.x;
                 rows[0].lane[1] = matrix.right.y;
                 rows[0].lane[2] = matrix.right.z;
@@ -2009,7 +2009,7 @@ void func_002ba0f0(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffe
     case 9:
         if (unit->flags2 & 2) {
             if (unit->mdl->attachedWpns[params->type == 8].wpnMdl != NULL) {
-                if (func_00318d10(unit->mdl->attachedWpns[params->type == 8].wpnMdl,
+                if (mdlGetHelperMatrix(unit->mdl->attachedWpns[params->type == 8].wpnMdl,
                                   params->jointIndex, &matrix) != 0) {
                     rows[0].lane[0] = matrix.right.x;
                     rows[0].lane[1] = matrix.right.y;
@@ -2158,7 +2158,7 @@ void func_002ba0f0(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffe
 
 
 
-/* Removing this loses func_002c0970 (MATCH nd0 -> MISMATCH nd12) - measured W161. */
+/* Removing this loses btlTargetSelectionSelectByUid (MATCH nd0 -> MISMATCH nd12) - measured W161. */
 /* Removing this loses FUN_002c09f0 (MATCH nd0 -> MISMATCH nd50) - measured W161. */
 
 
@@ -2245,7 +2245,7 @@ void func_002ba0f0(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffe
 
 
 
-/* W322 probe: func_002c3770 with opt_loop_invariants on improved normalized_diff 817 -> 808 (object 1056/1136). */
+/* W322 probe: btlAICommandPickAi with opt_loop_invariants on improved normalized_diff 817 -> 808 (object 1056/1136). */
 
 
 
@@ -2973,7 +2973,7 @@ u32 btlFormationIsReady(void* workData)
   BtlUnit* sourceUnit;
   BtlUnit* targetUnit;
 
-  if (btlFormationGetCount(work->formation) == 0)
+  if (btlFormationIsLoaded(work->formation) == 0)
     return 0;
   effect = work->effect;
   if ((effect->color & 0xff000000) == 0) {
@@ -3018,7 +3018,7 @@ u32 btlFormationHasEntry(void* workData)
     BtlFormationEffectWork* work = workData;
   s32 duration;
 
-  if (!btlFormationGetCount(work->formation)) {
+  if (!btlFormationIsLoaded(work->formation)) {
     return false;
   }
   duration = btlFormationGetEntry(work->formation, work->side);
@@ -3034,7 +3034,7 @@ void btlFormationRelease(void* workData)
 {
   BtlFormationEffectWork* work = workData;
   btlEffectFreeEntry(work->resource, work->effect);
-  btlFormationSetPlacement(work->formation);
+  btlFormationReleaseState(work->formation);
   work->source->packetCount = work->source->packetCount + -1;
   work->target->packetCount = work->target->packetCount + -1;
 }
@@ -3080,7 +3080,7 @@ u32 func_002bb0b0(void* workData)
   s32 timeout;
   BtlPacket* waitResult;
 
-  if (btlFormationGetCount(work->formation) == 0) {
+  if (btlFormationIsLoaded(work->formation) == 0) {
     return 0;
   }
   node = work->effect;
@@ -3097,7 +3097,7 @@ u32 func_002bb0b0(void* workData)
     }
     if (((work->duration != 0 && (s32)work->elapsed >= work->duration * 2 - 13) ||
          (work->waitUID != 0 &&
-          ((waitResult = func_0027e310(work->waitUID, 0x3fffffffffffffff)) == 0))) ||
+          ((waitResult = btlPacketFindWaitingByUid(work->waitUID, 0x3fffffffffffffff)) == 0))) ||
         (timeout != 0 && (s32)work->elapsed >= timeout)) {
       if ((work->flags & 0x2000) != 0) {
         work->effect->fadeStep = 4;
@@ -3122,7 +3122,7 @@ void func_002bb290(void* workData)
 {
     BtlFormationHoldWork* work = workData;
   btlEffectFreeEntry((u32)work->unit->unk_9fc,work->effect);
-  btlFormationSetPlacement(work->formation);
+  btlFormationReleaseState(work->formation);
   work->unit->packetCount = work->unit->packetCount + -1;
   return;
 }

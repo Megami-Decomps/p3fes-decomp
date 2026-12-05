@@ -2787,9 +2787,9 @@ u32 FUN_0039e880(EvtEventWork* work, Model* mdl, s32 slot, s32 index, u32 text)
     started = 1;
   }
   if (started == 1) {
-    func_003196f0(mdl, slot);
+    mdlDestroyAttachedWpn(mdl, slot);
   }
-  if (func_00318d10(mdl, text, &matrix) == 0) {
+  if (mdlGetHelperMatrix(mdl, text, &matrix) == 0) {
     return 0;
   }
   if (mdlSearch(5, work->list1.ids[index], 0) == NULL) {
@@ -2813,7 +2813,7 @@ void FUN_0039ea20(Model* mdl, int wpnIdx)
             attached = 1;
         }
         if (attached == 1) {
-            func_003196f0(mdl, wpnIdx);
+            mdlDestroyAttachedWpn(mdl, wpnIdx);
         }
     }
 }

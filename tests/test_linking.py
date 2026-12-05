@@ -417,7 +417,7 @@ class SymbolNameTests(unittest.TestCase):
         self.assertEqual(symnames.name_address("_DAT_007ce4f4"), 0x7CE4F4)
 
     def test_a_marked_function_of_another_unit_resolves_by_its_marker(self) -> None:
-        self.assertEqual(symnames.name_address("btlFormationSetPlacement"), 0x2B9030)
+        self.assertEqual(symnames.name_address("btlFormationReleaseState"), 0x2B9030)
 
     def test_a_global_with_its_address_in_a_comment_resolves(self) -> None:
         self.assertEqual(symnames.name_address("gPI"), 0x7CAE58)

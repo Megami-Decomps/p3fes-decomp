@@ -1986,7 +1986,7 @@ s16 fclCombine003cf160(s32 id, s32 mask)
 #pragma push
 #pragma opt_propagation off
 // FUN_003cf240
-s32 fclCombine003cf240(s32 id, s32 mask)
+s32 fclBankManagerSetState(s32 id, s32 mask)
 {
     FclBankTable* table;
     s16 index;

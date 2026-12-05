@@ -31,7 +31,7 @@ BtlPacket* btlMainCreateTintPacket(u32 color, u32 duration);
 
 s8 FUN_00301750(DatUnit* unit, u32 buffIndex);
 
-u32 FUN_0029a380(BtlAction* action);
+u32 btlOrderAppendAction2(BtlAction* action);
 u32 FUN_0029adf0(BtlAction* action);
 
 BtlPacket* btlTargetCreateEmptyPacket(void);

@@ -74,21 +74,21 @@ extern f32 func_002d1f30(const RtQuat *first, const RtQuat *second);
 
 extern void btlCameraInitStateOwn(BtlCamera* camera);
 extern void btlCameraUpdateStateOwn(BtlCamera* camera);
-extern void btlCameraFrameActionDefault(BtlCamera* camera);
+extern void btlCameraInitStateSkillReciteP(BtlCamera* camera);
 extern void btlCameraFrameActionClose(BtlCamera* camera);
-extern void btlCameraFrameActionPair(BtlCamera* camera);
+extern void btlCameraInitStateSkillReciteE(BtlCamera* camera);
 extern void btlCameraFrameActionQuarter(BtlCamera* camera);
-extern void btlCameraFrameActionDuel(BtlCamera* camera);
+extern void btlCameraInitStateMoveTarget(BtlCamera* camera);
 extern void btlCameraUpdateStateMoveTarget(void);
-extern void btlCameraFrameActionSide(BtlCamera* camera);
+extern void btlCameraInitStateMoveTargetA(BtlCamera* camera);
 extern void btlCameraUpdateStateMoveTargetA(void);
-extern void btlCameraFrameActionTarget(BtlCamera* camera);
+extern void btlCameraInitStateMoveHome(BtlCamera* camera);
 extern void btlCameraUpdateStateMoveHome(void);
 void btlCameraInitStateSkillExecPc(BtlCamera* camera);
 extern void btlCameraUpdateStateSkillExecPc(BtlCamera* camera);
-extern void btlCameraDispatchFrameMode(BtlCamera* camera);
+extern void btlCameraInitStateSkillExecEc(BtlCamera* camera);
 void btlCameraUpdateStateSkillExecEc(BtlCamera* camera);
-extern void btlCameraFrameOrbitTight(BtlCamera* camera);
+extern void btlCameraInitStateSkillExecOne(BtlCamera* camera);
 extern void btlCameraNoop002adc70(void);
 extern void btlCameraInitStateSkillExecRec(BtlCamera* camera);
 extern void btlCameraNoop002adcc0(void);
@@ -96,13 +96,13 @@ extern void btlCameraInitStateSkillExecPs(BtlCamera* camera);
 extern void btlCameraUpdateStateSkillExecPs(void);
 extern void btlCameraInitStateCommand(BtlCamera* camera);
 extern void btlCameraUpdateStateCommand(void);
-extern void btlCameraFrameActionUnitPose(BtlCamera* camera);
+extern void btlCameraInitStatePersona(BtlCamera* camera);
 extern void btlCameraUpdateStatePersona(void);
-extern void btlCameraFrameActionUnitPoseMirror(BtlCamera* camera);
+extern void btlCameraInitStateOverlimit(BtlCamera* camera);
 extern void btlCameraUpdateStateOverlimit(void);
 void btlCameraInitStateTarget(BtlCamera* camera);
 void btlCameraUpdateStateTarget(BtlCamera* camera);
-extern void btlCameraSetDefaultLimit(BtlCamera* camera);
+extern void btlCameraInitStateAttackLong(BtlCamera* camera);
 extern void btlCameraNoOp(void);
 void btlCameraInitStateAttackComb(int cameraAddress);
 extern void btlCameraUpdateStateAttackComb(BtlCamera* camera);
@@ -117,10 +117,10 @@ extern void btlCameraInitStateEncount(BtlCamera* camera);
 extern void btlCameraInitStateWin(BtlCamera* camera);
 extern void btlCameraInitStateCondition(BtlCamera* camera);
 extern void btlCameraInitStateOrder(BtlCamera* camera);
-extern void btlCameraFrameActionFocus(BtlCamera* camera);
+extern void btlCameraInitStateReinforce(BtlCamera* camera);
 void btlCameraUpdateStateReinforce(int cameraAddress);
 extern void btlCameraInitStateAnalyze(BtlCamera* camera);
-extern void btlCameraSetVisibility(BtlCamera* camera);
+extern void btlCameraInitStateAssist(BtlCamera* camera);
 extern void btlCameraUpdateStateAssist(int param_1);
 extern void btlCameraUpdateStateRoundup(int cameraAddress);
 void btlCameraInitStateEscape(int cameraAddress);
@@ -138,30 +138,30 @@ static const BtlCameraStateEntry sCameraStateEntries[] =
     {NULL, NULL, 1, 0, "NOP"}, // NOP
     {btlCameraInitStateEncount, NULL, 1, 1, "ENCOUNT"}, // ENCOUNT
     {btlCameraInitStateAnalyze, NULL, 1, 1, "ANALYZE"}, // ANALYZE
-    {(void(*)(BtlCamera*))btlCameraSetVisibility, (void(*)(BtlCamera*))btlCameraUpdateStateAssist, 1, 1, "ASSIST"}, // ASSIST
-    {btlCameraFrameActionFocus, (void(*)(BtlCamera*))btlCameraUpdateStateReinforce, 1, 1, "REINFORCE"}, // REINFORCE
+    {(void(*)(BtlCamera*))btlCameraInitStateAssist, (void(*)(BtlCamera*))btlCameraUpdateStateAssist, 1, 1, "ASSIST"}, // ASSIST
+    {btlCameraInitStateReinforce, (void(*)(BtlCamera*))btlCameraUpdateStateReinforce, 1, 1, "REINFORCE"}, // REINFORCE
     {(void(*)(BtlCamera*))btlCameraInitStateRoundup, (void(*)(BtlCamera*))btlCameraUpdateStateRoundup, 1, 1, "ROUNDUP"}, // ROUNDUP
     {(void(*)(BtlCamera*))btlCameraInitStateEscape, NULL, 1, 1, "ESCAPE"}, // ESCAPE
     {btlCameraInitStateEscapeMes, NULL, 1, 1, "ESCAPE_MES"}, // ESCAPE_MES
     {btlCameraInitStateOwn, btlCameraUpdateStateOwn, 1, 1, "OWN"}, // OWN
     {btlCameraInitStateAttackShort, (void(*)(BtlCamera*))btlCameraUpdateStateAttackShort, 1, 1, "ATTACK_SHORT"}, // ATTACK_SHORT
-    {(void(*)(BtlCamera*))btlCameraSetDefaultLimit, (void(*)(BtlCamera*))btlCameraNoOp, 1, 1, "ATTACK_LONG"}, // ATTACK_LONG
+    {(void(*)(BtlCamera*))btlCameraInitStateAttackLong, (void(*)(BtlCamera*))btlCameraNoOp, 1, 1, "ATTACK_LONG"}, // ATTACK_LONG
     {(void(*)(BtlCamera*))btlCameraInitStateAttackDownP, (void(*)(BtlCamera*))btlCameraUpdateStateAttackDownP, 1, 1, "ATTACK_DOWN_P"}, // ATTACK_DOWN_P
     {btlCameraInitStateAttackDownE, (void(*)(BtlCamera*))btlCameraSelectPreset, 1, 1, "ATTACK_DOWN_E"}, // ATTACK_DOWN_E
     {(void(*)(BtlCamera*))btlCameraInitStateAttackSlip, (void(*)(BtlCamera*))btlCameraUpdateStateAttackSlip, 1, 1, "ATTACK_SLIP"}, // ATTACK_SLIP
     {(void(*)(BtlCamera*))btlCameraInitStateAttackComb, (void(*)(BtlCamera*))btlCameraUpdateStateAttackComb, 1, 1, "ATTACK_COMB"}, // ATTACK_COMB
-    {btlCameraFrameActionDefault, btlCameraFrameActionClose, 1, 1, "SKILL_RECITE_P"}, // SKILL_RECITE_P
-    {btlCameraFrameActionPair, btlCameraFrameActionQuarter, 1, 1, "SKILL_RECITE_E"}, // SKILL_RECITE_E
-    {btlCameraFrameActionDuel, (void(*)(BtlCamera*))btlCameraUpdateStateMoveTarget, 1, 1, "MOVE_TARGET"}, // MOVE_TARGET
-    {btlCameraFrameActionSide, (void(*)(BtlCamera*))btlCameraUpdateStateMoveTargetA, 1, 1, "MOVE_TARGET_A"}, // MOVE_TARGET_A
-    {btlCameraFrameActionTarget, (void(*)(BtlCamera*))btlCameraUpdateStateMoveHome, 1, 1, "MOVE_HOME"}, // MOVE_HOME
+    {btlCameraInitStateSkillReciteP, btlCameraFrameActionClose, 1, 1, "SKILL_RECITE_P"}, // SKILL_RECITE_P
+    {btlCameraInitStateSkillReciteE, btlCameraFrameActionQuarter, 1, 1, "SKILL_RECITE_E"}, // SKILL_RECITE_E
+    {btlCameraInitStateMoveTarget, (void(*)(BtlCamera*))btlCameraUpdateStateMoveTarget, 1, 1, "MOVE_TARGET"}, // MOVE_TARGET
+    {btlCameraInitStateMoveTargetA, (void(*)(BtlCamera*))btlCameraUpdateStateMoveTargetA, 1, 1, "MOVE_TARGET_A"}, // MOVE_TARGET_A
+    {btlCameraInitStateMoveHome, (void(*)(BtlCamera*))btlCameraUpdateStateMoveHome, 1, 1, "MOVE_HOME"}, // MOVE_HOME
     {btlCameraInitStateSkillExecPc, btlCameraUpdateStateSkillExecPc, 1, 1, "SKILL_EXEC_PC"}, // SKILL_EXEC_PC
-    {btlCameraDispatchFrameMode, btlCameraUpdateStateSkillExecEc, 1, 1, "SKILL_EXEC_EC"}, // SKILL_EXEC_EC
-    {btlCameraFrameOrbitTight, (void(*)(BtlCamera*))btlCameraNoop002adc70, 1, 0, "SKILL_EXEC_ONE"}, // SKILL_EXEC_ONE
+    {btlCameraInitStateSkillExecEc, btlCameraUpdateStateSkillExecEc, 1, 1, "SKILL_EXEC_EC"}, // SKILL_EXEC_EC
+    {btlCameraInitStateSkillExecOne, (void(*)(BtlCamera*))btlCameraNoop002adc70, 1, 0, "SKILL_EXEC_ONE"}, // SKILL_EXEC_ONE
     {btlCameraInitStateSkillExecRec, (void(*)(BtlCamera*))btlCameraNoop002adcc0, 1, 0, "SKILL_EXEC_REC"}, // SKILL_EXEC_REC
     {btlCameraInitStateSkillExecPs, (void(*)(BtlCamera*))btlCameraUpdateStateSkillExecPs, 1, 1, "SKILL_EXEC_PS"}, // SKILL_EXEC_PS
-    {btlCameraFrameActionUnitPose, (void(*)(BtlCamera*))btlCameraUpdateStatePersona, 1, 1, "PERSONA"}, // PERSONA
-    {btlCameraFrameActionUnitPoseMirror, (void(*)(BtlCamera*))btlCameraUpdateStateOverlimit, 1, 1, "OVERLIMIT"}, // OVERLIMIT
+    {btlCameraInitStatePersona, (void(*)(BtlCamera*))btlCameraUpdateStatePersona, 1, 1, "PERSONA"}, // PERSONA
+    {btlCameraInitStateOverlimit, (void(*)(BtlCamera*))btlCameraUpdateStateOverlimit, 1, 1, "OVERLIMIT"}, // OVERLIMIT
     {btlCameraInitStateCommand, (void(*)(BtlCamera*))btlCameraUpdateStateCommand, 0, 1, "COMMAND"}, // COMMAND
     {btlCameraInitStateTarget, btlCameraUpdateStateTarget, 0, 1, "TARGET"}, // TARGET
     {(void(*)(BtlCamera*))btlCameraInitStateFree, (void(*)(BtlCamera*))btlCameraUpdateStateFree, 0, 1, "FREE"}, // FREE
@@ -171,7 +171,7 @@ static const BtlCameraStateEntry sCameraStateEntries[] =
     {btlCameraInitStateOrder, NULL, 1, 1, "ORDER"}, // ORDER
     {(void(*)(BtlCamera*))btlCameraInitStateChangeForm, (void(*)(BtlCamera*))btlCameraUpdateStateChangeForm, 0, 1, "CHANGE FORM"}, // CHANGE FORM
     {(void(*)(BtlCamera*))btlCameraInitStateNyxFeather, (void(*)(BtlCamera*))btlCameraUpdateStateNyxFeather, 0, 1, "NYX FEATHER"}, // NYX FEATHER
-    {btlCameraFrameAllUnits, NULL, 1, 0, "ALL"}, // ALL
+    {btlCameraInitStateAll, NULL, 1, 0, "ALL"}, // ALL
     {btlCameraInitStateEnemyAll, NULL, 1, 0, "ENEMY_ALL"}, // ENEMY_ALL
     {btlCameraInitStateTargetOnly, NULL, 1, 0, "TARGET_ONLY"}, // TARGET_ONLY
 };
@@ -494,7 +494,7 @@ u16 btlCameraGetState(void)
 }
 
 // FUN_002A3A90
-void FUN_002a3a90(BtlAction* action)
+void btlCameraClearActionRefs(BtlAction* action)
 {
   if (gBtl->camera.action != NULL) {
     if (gBtl->camera.action->id == action->id) {
@@ -1042,7 +1042,7 @@ typedef struct BtlCameraQuatBlend
     s32 flag;
 } BtlCameraQuatBlend;
 
-extern u32 btlTargetGetUnitIndex(BtlTarget* target);
+extern u32 btlTargetGetGenusMask(BtlTarget* target);
 
 /* Frames the unit of the camera's action: the end position backs away from the unit along its facing, the end rotation is the look-at from there,
  * and when that rotation is farther than TURNDEGREES from the current one it is slerped back (a turn beyond ABORTDEGREES cancels the move in states
@@ -1136,7 +1136,7 @@ void FUN_002a4c70(BtlCamera* camera, f32 turnDegrees, f32 abortDegrees)
                 camera->stateHistory[0] != 0x1c)
             {
                 btlCameraInitStateTargetOnly(camera);
-                FUN_00351bb0(8);
+                mdlEffectStartCrossfade(8);
                 return;
             }
         }
@@ -1471,7 +1471,7 @@ void btlCameraFrameAction(BtlCamera* camera, u32 closeView, s32 nearScale, s32 f
         }
         else
         {
-            func_00280870((s32)btlTargetGetUnitIndex(&camera->action->target) & 0xffff,
+            func_00280870((s32)btlTargetGetGenusMask(&camera->action->target) & 0xffff,
                          1, &targetCenter, 0, 0, 1);
         }
         btlTargetBlendVectors(&quaternion, &candidate, &targetCenter);
@@ -1544,7 +1544,7 @@ void btlCameraFrameAction(BtlCamera* camera, u32 closeView, s32 nearScale, s32 f
 }
 
 // FUN_002a5ee0
-void btlCameraFrameActionDefault(BtlCamera* camera)
+void btlCameraInitStateSkillReciteP(BtlCamera* camera)
 {
     u32 closeView;
 
@@ -1575,7 +1575,7 @@ void btlCameraFrameActionClose(BtlCamera* camera)
 }
 
 // FUN_002a5fd0
-void btlCameraFrameActionPair(BtlCamera* camera)
+void btlCameraInitStateSkillReciteE(BtlCamera* camera)
 {
     RwV3d secondPos;
     RwV3d dir;
@@ -1734,7 +1734,7 @@ void btlCameraFrameActionQuarter(BtlCamera* camera)
 }
 
 // FUN_002a65f0
-void btlCameraFrameActionDuel(BtlCamera* camera)
+void btlCameraInitStateMoveTarget(BtlCamera* camera)
 {
     RwV2d horiz;
     RwV3d candidate;
@@ -1948,7 +1948,7 @@ void btlCameraUpdateStateMoveTarget(void)
 }
 
 // FUN_002a6ee0
-void btlCameraFrameActionSide(BtlCamera* camera)
+void btlCameraInitStateMoveTargetA(BtlCamera* camera)
 {
     RwV3d center1;
     RwV3d center2;
@@ -2087,7 +2087,7 @@ void btlCameraUpdateStateMoveTargetA(void)
 }
 
 // FUN_002a7390
-void btlCameraFrameActionTarget(BtlCamera* camera)
+void btlCameraInitStateMoveHome(BtlCamera* camera)
 {
     RwV2d horiz;
     RwV3d eyeAdj;
@@ -2229,7 +2229,7 @@ u32 btlCameraSelectMode(BtlCamera* camera)
         return 4;
     }
 
-    targetMask = btlTargetGetUnitIndex(&camera->action->target);
+    targetMask = btlTargetGetGenusMask(&camera->action->target);
     if ((targetMask & 3) == 3)
     {
         return 6;
@@ -2421,7 +2421,7 @@ void btlCameraFrameActionTargeting(BtlCamera* camera, s32 unused)
     frames[0].pos.y = focus.y + y;
     frames[0].pos.z = focus.z + z;
     btlCameraLookAtQuat(&frames[0].rot, &frames[0], &focus, &gBtlAxisY);
-    FUN_00351bb0(0xc);
+    mdlEffectStartCrossfade(0xc);
     btlCameraClampOffsetToLimit(&frames[0], &frames[0].pos);
     btlCameraClampOffsetToLimit(&frames[1], &frames[1].pos);
     if (frames[0].pos.y < 25.0f) frames[0].pos.y = 25.0f;
@@ -2697,7 +2697,7 @@ void btlCameraFrameActionPersona(BtlCamera* camera, int notify, int distinctPose
     btlCameraSetCurveDuration(camera, 2.5f);
     if (notify != 0)
     {
-        FUN_00351bb0(0xc);
+        mdlEffectStartCrossfade(0xc);
     }
 }
 #pragma pop
@@ -2870,7 +2870,7 @@ void btlCameraFrameActionAll(BtlCamera* camera, u32 suppressEffects)
     btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 1);
     btlMainCurveSetPoses(&camera->curve, (BtlCameraKeyFrame *)work, (BtlCameraKeyFrame *)(work + 7), 1);
     btlCameraSetCurveDuration(camera, 2.0f);
-    if (suppressEffects != 0) FUN_00351bb0(0xc);
+    if (suppressEffects != 0) mdlEffectStartCrossfade(0xc);
 }
 
 // FUN_002A95D0
@@ -3143,7 +3143,7 @@ void btlCameraFrameActionResult(BtlCamera* camera, int notify, int distinctPoses
     btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
     btlCameraSetCurveDuration(camera, extentScale);
     if (notify != 0) {
-        FUN_00351bb0(0xc);
+        mdlEffectStartCrossfade(0xc);
     }
 }
 
@@ -3556,7 +3556,7 @@ void func_002aa2b0(BtlCamera* camera, int notify, int distinctPoses)
         FUN_002a3160(camera, distance);
     }
     if (notify != 0) {
-        FUN_00351bb0(0xc);
+        mdlEffectStartCrossfade(0xc);
     }
 }
 
@@ -3956,7 +3956,7 @@ void func_002ab330(BtlCamera* camera, int notify, int distinctPoses)
     btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
     btlCameraSetCurveDuration(camera, duration);
     if (notify != 0) {
-        FUN_00351bb0(0xc);
+        mdlEffectStartCrossfade(0xc);
     }
 }
 
@@ -4267,7 +4267,7 @@ void func_002ac920(BtlCamera* camera, s32 unused)
         poses.second.pos.y += direction.y;
         poses.second.pos.z += direction.z;
         command = 3;
-        FUN_00351bb0(0xc);
+        mdlEffectStartCrossfade(0xc);
         duration = 1.5f;
     } else {
         command = 0x33;
@@ -4326,7 +4326,7 @@ void func_002acf90(BtlCamera* camera, s32 unused)
     FUN_002a4470(&frames[0], &camera->pose);
     work = camera->action;
     if (work->target.targetedCount > 1) {
-        group = btlTargetGetUnitIndex(&work->target);
+        group = btlTargetGetGenusMask(&work->target);
     } else {
         group = 3;
     }
@@ -4416,7 +4416,7 @@ void func_002acf90(BtlCamera* camera, s32 unused)
         frames[0].pos.y = focus.y + direction.y;
         frames[0].pos.z = focus.z + direction.z;
         btlCameraLookAtQuat(&frames[0].rot, &frames[0].pos, &focus, &gBtlAxisY);
-        FUN_00351bb0(0xc);
+        mdlEffectStartCrossfade(0xc);
         duration = 8.0f;
     } else {
         frames[0].pos = frames[1].pos;
@@ -4448,7 +4448,7 @@ void func_002acf90(BtlCamera* camera, s32 unused)
             break;
         }
         btlCameraLookAtQuat(&frames[0].rot, &frames[0].pos, &focus, &gBtlAxisY);
-        FUN_00351bb0(0xc);
+        mdlEffectStartCrossfade(0xc);
     }
     btlCameraClampOffsetToLimit(&frames[0], &frames[0].pos);
     btlCameraClampOffsetToLimit(&frames[1], &frames[1].pos);
@@ -4460,7 +4460,7 @@ void func_002acf90(BtlCamera* camera, s32 unused)
 
 // FUN_002AD680
 
-void btlCameraDispatchFrameMode(BtlCamera* camera)
+void btlCameraInitStateSkillExecEc(BtlCamera* camera)
 {
   u16 mode;
 
@@ -4591,7 +4591,7 @@ void btlCameraFrameOrbit(BtlCamera *camera, float angle, float distanceScale, fl
 
 // FUN_002ADC30
 
-void btlCameraFrameOrbitTight(BtlCamera* camera)
+void btlCameraInitStateSkillExecOne(BtlCamera* camera)
 {
   btlCameraFrameOrbit(camera,10.0f,2.0f,0.0f,250.0f);
   return;
@@ -4747,7 +4747,7 @@ void btlCameraInitStateCommand(BtlCamera* camera)
     break;
   }
   if (func_002add10(camera, flag, &poses[0], &poses[1]) != 0) {
-    FUN_00351bb0(8);
+    mdlEffectStartCrossfade(8);
     btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 0x40);
     btlMainCurveReset(&camera->curve, &poses[1]);
   }
@@ -4764,7 +4764,7 @@ void btlCameraUpdateStateCommand(void)
 
 // FUN_002AE260
 
-void btlCameraFrameActionUnitPose(BtlCamera* camera)
+void btlCameraInitStatePersona(BtlCamera* camera)
 {
   /* local scratch: three points, two rotations and the rotated unit direction */
   struct {
@@ -4835,7 +4835,7 @@ void btlCameraUpdateStatePersona(void)
 }
 // FUN_002AE4D0
 
-void btlCameraFrameActionUnitPoseMirror(BtlCamera* camera)
+void btlCameraInitStateOverlimit(BtlCamera* camera)
 {
   /* same scratch as the non-mirrored pose frame, with the eye and target swapped */
   struct {
@@ -5191,7 +5191,7 @@ void func_002aef80(BtlCamera* camera, int snapToTarget)
     eye.z = look2.z + dir.z;
     eye.y = 1.6f * top;
     btlCameraLookAtQuat(&frames[0].rot, &eye, &center, &gBtlAxisY);
-    distance = FUN_002d1e70(&eye, &center);
+    distance = btlTargetGetPointDistance(&eye, &center);
     minDistance = (1.15f * extent) / tanf(1.2f * (0.5f * camera->fovRad));
     RtQuatTransformVectors(&dir, &gBtlAxisNegZ, 1, &frames[0].rot);
     distance = (distance > minDistance) ? distance : minDistance;
@@ -5227,7 +5227,7 @@ void func_002aef80(BtlCamera* camera, int snapToTarget)
     eye.z = look3.z + dir.z;
     eye.y = 1.6f * top;
     btlCameraLookAtQuat(&frames[1].rot, &eye, &foundPos, &gBtlAxisY);
-    distance = FUN_002d1e70(&eye, &foundPos);
+    distance = btlTargetGetPointDistance(&eye, &foundPos);
     minDistance = (1.1f * extent) / tanf(1.2f * (0.5f * camera->fovRad));
     RtQuatTransformVectors(&dir, &gBtlAxisNegZ, 1, &frames[1].rot);
     distance = (distance > minDistance) ? distance : minDistance;
@@ -5863,7 +5863,7 @@ void FUN_002b0280(BtlCamera* camera, float angleLimit, s32 reverse, s32 preserve
 
 // FUN_002b1020
 
-void btlCameraSetDefaultLimit(BtlCamera* camera)
+void btlCameraInitStateAttackLong(BtlCamera* camera)
 {
   FUN_002b0280(camera, 50.0f, 0, 0);
   return;
@@ -7178,7 +7178,7 @@ void btlCameraInitStateOrder(BtlCamera* camera)
 }
 
 // FUN_002b41e0
-void btlCameraFrameActionFocus(BtlCamera* camera)
+void btlCameraInitStateReinforce(BtlCamera* camera)
 {
     struct B41Work
     {
@@ -7458,7 +7458,7 @@ void btlCameraInitStateAnalyze(BtlCamera* camera)
 
 // FUN_002b4bc0
 
-void btlCameraSetVisibility(BtlCamera* camera)
+void btlCameraInitStateAssist(BtlCamera* camera)
 {
   btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 0);
 }
@@ -7679,7 +7679,7 @@ void btlCameraInitStateEscapeMes(BtlCamera* camera)
 void btlCameraInitStateChangeForm(void)
 
 {
-  FUN_00351bb0(8);
+  mdlEffectStartCrossfade(8);
   return;
 }
 
@@ -7746,7 +7746,7 @@ void btlCameraUpdateStateNyxFeather(u8* cameraBytes)
 }
 
 // FUN_002b58f0
-void btlCameraFrameAllUnits(BtlCamera* camera)
+void btlCameraInitStateAll(BtlCamera* camera)
 {
     BtlUnit* unit;
     f32 radius;

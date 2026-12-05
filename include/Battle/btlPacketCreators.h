@@ -5,9 +5,9 @@
 
 struct BtlFormationState;
 
-BtlPacket* btlEffectCreateSpriteFramePacket(BtlUnit* unit, u16 id);
-BtlPacket* btlPacketCreateSpriteStep(BtlUnit* unit, u16 id);
-BtlPacket* btlPacketCreateSpriteTable(BtlUnit* unit, u16 id);
+BtlPacket* btlEffectCreateSkillNameMessagePacket(BtlUnit* unit, u16 id);
+BtlPacket* btlEffectCreateTextMessagePacket(BtlUnit* unit, u16 id);
+BtlPacket* btlEffectCreateCommandNameMessagePacket(BtlUnit* unit, u16 id);
 BtlPacket* func_002bb2f0(struct BtlFormationState* formation, BtlUnit* unit, u32 duration, u64 waitUID, u16 flags);
 BtlPacket* btlEffectCreateLoadPacket(void);
 BtlPacket* func_002bfc00(void);

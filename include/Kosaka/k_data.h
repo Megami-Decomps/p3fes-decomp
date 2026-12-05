@@ -69,29 +69,29 @@ void K_Data_LoadDngFloorsData(u32 scenarioMode);
 void K_Data_CreateFldBaseMdl();
 u32 K_Data_ChkFldBaseMdlStream(void);
 
-/* Field resource loads: each requests one archive (func_001b8160/8680/88d0) and polls or consumes it (func_001b81f0/8710/8960). */
-HCdvd* func_001b8160(void);
-u32 func_001b81f0(HCdvd* request);
-HCdvd* func_001b8680(void);
-u32 func_001b8710(HCdvd* request);
-HCdvd* func_001b88d0(void);
-u32 func_001b8960(HCdvd* request);
+/* Field resource loads: each requests one archive (K_Data_RequestPackData/8680/88d0) and polls or consumes it (K_Data_InstallPackData/8710/8960). */
+HCdvd* K_Data_RequestPackData(void);
+u32 K_Data_InstallPackData(HCdvd* request);
+HCdvd* K_Data_RequestNmScript(void);
+u32 K_Data_InstallNmScript(HCdvd* request);
+HCdvd* K_Data_RequestNsScript(void);
+u32 K_Data_InstallNsScript(HCdvd* request);
 FldPackRecord* func_001b83f0(void);
 /* The first NPC talk record (ResrcNpcTalkA) of a group; those records follow the pack records. */
 void* func_001b85a0(u32 index);
-void func_001b8870(void);
-void func_001b8ae0(void);
-void func_001b8b40(void);
-void func_001b8c40(void);
-void func_001b8600(void);
+void K_Data_ReleaseNmScript(void);
+void K_Data_ReleaseNsScript(void);
+void K_Data_LoadComuTable(void);
+void K_Data_LoadNpcComuScript(void);
+void K_Data_ReleasePackData(void);
 /* Releases what a model descriptor owns. */
 void func_001b8cf0(FldModelDescriptor* descriptor);
 /* The first record of a group of the NPC community table, and the record of a group that applies today. */
-ResrcNpcTalkB* func_001b8d60(u32 index);
+ResrcNpcTalkB* K_Data_GetEmptyComuRecord(u32 index);
 ResrcNpcTalkB* func_001b8db0(ResrcNpcTalkB* table);
 extern u32 sComuTableEmptyRecords;
 /* The two startup-data load tasks (scenario mode 0 and 1); h_fileSetup's step tables start them. */
-KwlnTask* func_001b8030(KwlnTask* parent);
+KwlnTask* K_Data_CreateReadStartupDataTask(KwlnTask* parent);
 KwlnTask* func_001b80c0(KwlnTask* parent);
 
 #endif

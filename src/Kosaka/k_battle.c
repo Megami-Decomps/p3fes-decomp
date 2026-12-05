@@ -96,7 +96,7 @@ KwlnTask* func_001d8b00(KwlnTask* parent, FldUnit* pc, FldUnit* ec)
 }
 
 // FUN_001d8c60
-void func_001d8c60(u32 paused)
+void K_Encount_SetPaused(u32 paused)
 {
     s32 i = 0;
     KwlnTask** tasks = gFldEncounterTasks;
@@ -118,7 +118,7 @@ void func_001d8cb0(void)
 }
 
 // FUN_001d8cf0
-void func_001d8cf0(void)
+void K_Encount_DestroyTasks(void)
 {
     s32 i;
     for (i = 0; i < 3; ++i)
@@ -336,10 +336,10 @@ extern u32 datGetMaxHp();
 extern u32 datGetBadStatusNoDown();
 
 #pragma push
-#pragma opt_loop_invariants on /* measured: func_001d9310 0 edits with opt_loop_invariants on, 18 without (the element address is formed first and the member offset added to it) */
+#pragma opt_loop_invariants on /* measured: K_Encount_ListPartyBelow30PercentHp 0 edits with opt_loop_invariants on, 18 without (the element address is formed first and the member offset added to it) */
 // FUN_001d9310
 /* Lists the active party members that are not down (func_002ff790) and below 30% of their hit points. */
-s32 func_001d9310(EncounterRecord* record)
+s32 K_Encount_ListPartyBelow30PercentHp(EncounterRecord* record)
 {
     s32 i;
     s32 found;
@@ -398,10 +398,10 @@ s32 func_001d94d0(EncounterRecord* record)
 #pragma pop
 
 #pragma push
-#pragma opt_loop_invariants on /* measured: func_001d96a0 0 edits with opt_loop_invariants on, 20 without (the element address is formed first and the member offset added to it) */
+#pragma opt_loop_invariants on /* measured: K_Encount_ListPartyBetween30And60PercentHp 0 edits with opt_loop_invariants on, 20 without (the element address is formed first and the member offset added to it) */
 // FUN_001d96a0
 /* Lists the active party members between 30% and 60% of their hit points. */
-s32 func_001d96a0(EncounterRecord* record)
+s32 K_Encount_ListPartyBetween30And60PercentHp(EncounterRecord* record)
 {
     s32 i;
     s32 found;

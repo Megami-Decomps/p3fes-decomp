@@ -28,11 +28,11 @@ void FUN_003c7b90(void);
 /* Engine routines called by y_misc.c, y_timeLimit.c (prototypes recovered from call sites). */
 RwV3d FUN_0042fd80(KwlnTask *task);
 f32 func_001a5aa0(const void *matrix);
-void func_001a9390(void *task, s32 index, u16 value);
+void K_FldFrame_SetEplSlotStatus(void *task, s32 index, u16 value);
 KwlnTask* K_FldFrame_CreateCollisMoverTask(KwlnTask* parent, ResrcModelChar* resource);
 void func_001b01d0(void *task, s32 index, const void *point);
-void func_001b0260(KwlnTask* task, s32 mode);
-s32 func_001b0220(KwlnTask* task);
+void K_FldFrame_SetMoverUpdateMode(KwlnTask* task, s32 mode);
+s32 K_FldFrame_GetMovePointCount(KwlnTask* task);
 
 KwlnTask* func_001d8d80(struct FldUnit* unit);
 f32 func_00269c80(f32 value);

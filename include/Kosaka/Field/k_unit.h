@@ -163,7 +163,7 @@ static inline s32 K_FldUnit_IsEcActive(s32 slot)
 
 void K_FldUnit_DestroyPcMdl(s32 unitId);
 FldUnit* K_FldUnit_FindFreePc();
-void* func_001cd9a0(s32 charId);
+void* K_FldUnit_LoadPcModel(s32 charId);
 KwlnTask* Y_Misc_CreateNpcThinkProcTask(KwlnTask* parent, s8 slot, FldUnit* fieldUnit);
 FldUnit* K_FldUnit_CreateReaper(u32 unused, const RwV3d* spawnPos);
 void K_FldUnit_Destroy(FldUnit* unit);
@@ -171,18 +171,18 @@ void K_FldUnit_DestroyAllPc(void);
 void K_FldUnit_DestroyAllEc(void);
 
 void func_001d0270(void);
-void func_001d03f0(u16 charId);
+void K_FldUnit_CreatePcUnits(u16 charId);
 s32 func_001d0720(s32 targetCount);
 FldUnitData* func_001d0880(s32 ordinal, s32 targetCount);
 void func_001d0bc0(ResrcVecParam* output, u32 count);
 s32 func_001d0e40(void);
-void func_001d0e50(s32 isDungeon);
-void func_001d11b0(void);
-u32 func_001d12d0(void);
-void func_001d1360(void);
-void func_001d1640(FldUnit* unit, s32 destroyModel);
-void func_001d1780(s32 includeHero);
-void func_001d17f0(s32 destroyModel);
+void K_FldUnit_RestorePcUnits(s32 isDungeon);
+void K_FldUnit_CreateEcModels(void);
+u32 K_FldUnit_AreAllEcModelsStreamed(void);
+void K_FldUnit_RestoreEcUnits(void);
+void K_FldUnit_ReleaseSceneRes(FldUnit* unit, s32 destroyModel);
+void K_FldUnit_ReleasePcSceneRes(s32 includeHero);
+void K_FldUnit_ReleaseEcSceneRes(s32 destroyModel);
 void func_001d1860(u32 value);
 void func_001d1910(void);
 void func_001d19d0(void);
@@ -201,9 +201,9 @@ void* K_FldUnit_UpdateEnemyPopSchedulerTask(KwlnTask* task);
 void K_FldUnit_DestroyEnemyPopSchedulerTask(KwlnTask* task);
 KwlnTask* K_FldUnit_CreateEnemyPopSchedulerTask(KwlnTask* parent);
 u32 func_001d3790(KwlnTask* task);
-void func_001d37f0(KwlnTask* task, u32 value);
+void K_FldUnit_SetEnemyPopPaused(KwlnTask* task, u32 value);
 void func_001d3810(KwlnTask* task, u32 value);
-s32 func_001d3830(KwlnTask* task);
+s32 K_FldUnit_GetReaperCountdownStage(KwlnTask* task);
 s32 func_001d38a0(KwlnTask* task);
 void func_001d38d0(KwlnTask* task, s32 multiplier);
 void func_001d39c0(KwlnTask* task);
@@ -213,23 +213,15 @@ KwlnTask* K_FldUnit_CreateEnemyMaterialAnimTask(KwlnTask* parent, Model* model);
 void* K_FldUnit_UpdateBadstatCtlTask(KwlnTask* task);
 void K_FldUnit_DestroyBadstatCtlTask(KwlnTask* task);
 KwlnTask* K_FldUnit_CreateBadstatCtlTask(KwlnTask* parent, FldUnit* unit);
-void func_001d4180(void);
-void func_001d4290(void);
+void K_FldUnit_DestroyPcBadstatTasks(void);
+void K_FldUnit_LoadEnemyTable(void);
 
 /* Existing callers use the auto-generated uppercase spellings. */
 #define func_001d0270 func_001d0270
-#define func_001d03f0 func_001d03f0
 #define func_001d0720 func_001d0720
 #define func_001d0880 func_001d0880
 #define func_001d0bc0 func_001d0bc0
 #define func_001d0e40 func_001d0e40
-#define func_001d0e50 func_001d0e50
-#define func_001d11b0 func_001d11b0
-#define func_001d12d0 func_001d12d0
-#define func_001d1360 func_001d1360
-#define func_001d1640 func_001d1640
-#define func_001d1780 func_001d1780
-#define func_001d17f0 func_001d17f0
 #define func_001d1860 func_001d1860
 #define func_001d1910 func_001d1910
 #define func_001d19d0 func_001d19d0
@@ -248,9 +240,7 @@ void func_001d4290(void);
 #define func_001d36c0 func_001d36c0
 #define func_001d36f0 func_001d36f0
 #define func_001d3790 func_001d3790
-#define func_001d37f0 func_001d37f0
 #define func_001d3810 func_001d3810
-#define func_001d3830 func_001d3830
 #define func_001d38a0 func_001d38a0
 #define func_001d38d0 func_001d38d0
 #define func_001d39c0 func_001d39c0
@@ -260,9 +250,7 @@ void func_001d4290(void);
 #define func_001d3ce0 func_001d3ce0
 #define func_001d40b0 func_001d40b0
 #define func_001d40e0 func_001d40e0
-#define func_001d4180 func_001d4180
-#define func_001d4290 func_001d4290
 #define func_001d43e0 func_001d43e0
-void func_001cd8e0(void);
+void K_FldUnit_ResetPcModelSlots(void);
 
 #endif

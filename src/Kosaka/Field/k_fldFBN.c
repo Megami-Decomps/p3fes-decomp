@@ -1,7 +1,7 @@
 /* The NPC and position-marker record file of a field (.FBN): request, model creation, placement
  * (0x001e2da0..0x001e3940). The file name is P4's (src/Kosaka/Field/k_fldFBN.c holds the twins FldFbnOpenData,
  * FldFbnReadTable and FldFbnApplyTable); the functions were in k_vpad.c here. They are a unit of their own: retail has
- * a copy of "field/editor.RMD" for func_001e2e50 (0x00684040) and another for the NPC editor K_VPad_UpdateCreateNpcTask
+ * a copy of "field/editor.RMD" for K_FldFBN_StartNpcModels (0x00684040) and another for the NPC editor K_VPad_UpdateCreateNpcTask
  * (0x00684290), and a compiler emits one copy of a string literal per translation unit (docs/tu_split.md). */
 #include "rw/rwplcore.h"
 #include "rw/rwcore.h"
@@ -47,11 +47,11 @@ typedef struct FieldNpcFileHeader
     u8 records[1];   // 0x18
 } FieldNpcFileHeader;
 /* 1: the virtual NPC records get the editor's placeholder model; 0 (the game): the talk tables supply their models.
- * Nothing in the game writes it (0x007ce200, read by func_001e2e50 only). */
+ * Nothing in the game writes it (0x007ce200, read by K_FldFBN_StartNpcModels only). */
 static u32 sFbnEditorMode;
 
 // FUN_001E2DA0. Request the selected field archive when no request is active.
-HCdvd* func_001e2da0(u16 majorId, u16 minorId, s16 variant)
+HCdvd* K_FldFBN_RequestFbn(u16 majorId, u16 minorId, s16 variant)
 {
     char path[128];
     HCdvd* result;
@@ -76,13 +76,13 @@ HCdvd* func_001e2da0(u16 majorId, u16 minorId, s16 variant)
 }
 
 #pragma push
-#pragma opt_loop_invariants on /* measured: func_001e2e50 0 edits with opt_loop_invariants on, 105 without (record count, 4 and 0xffff are hoisted out of the match loops) */
-#pragma opt_lifetimes on /* measured: func_001e2e50 0 edits with opt_lifetimes on, 210 without (the helper's counters are coloured per loop) */
-#pragma opt_dead_assignments off /* measured: func_001e2e50 0 edits with opt_dead_assignments off, 24 with it on (retail keeps the talk-record counter nothing reads: $s6 at 0x001e3080 / 0x001e31bc) */
+#pragma opt_loop_invariants on /* measured: K_FldFBN_StartNpcModels 0 edits with opt_loop_invariants on, 105 without (record count, 4 and 0xffff are hoisted out of the match loops) */
+#pragma opt_lifetimes on /* measured: K_FldFBN_StartNpcModels 0 edits with opt_lifetimes on, 210 without (the helper's counters are coloured per loop) */
+#pragma opt_dead_assignments off /* measured: K_FldFBN_StartNpcModels 0 edits with opt_dead_assignments off, 24 with it on (retail keeps the talk-record counter nothing reads: $s6 at 0x001e3080 / 0x001e31bc) */
 /* Creates the models of a field's NPC records and fills K_Field_Get()->models / modelMeta, then places the position
  * markers that follow the records. Virtual records (area 4, room 0xffff) take the editor placeholder in editor
  * mode; in the game the talk tables supply a model for each one they name. Retail has the body twice in
- * func_001e2e50, with its own locals each time (the rotation is at sp+0xE0 and sp+0xD0). */
+ * K_FldFBN_StartNpcModels, with its own locals each time (the rotation is at sp+0xE0 and sp+0xD0). */
 static inline void FbnCreateModels(void* file)
 {
     FieldNpcFileHeader* header = file;
@@ -160,7 +160,7 @@ static inline void FbnCreateModels(void* file)
         }
         for (i = 0; i < sComuTableEmptyRecords; i++)
         {
-            talkB = func_001b8db0(func_001b8d60(i));
+            talkB = func_001b8db0(K_Data_GetEmptyComuRecord(i));
             if (talkB != NULL)
             {
                 match = (FieldRuntimeResourceNode*)header->records;
@@ -201,7 +201,7 @@ static inline void FbnCreateModels(void* file)
 /* Starts the NPC models of a field from its record file (.FBN): the request's own buffer when there is no field
  * pack, else the pack's cached "field/pack/fAAA_BBB_CCC.FBN" (handed back through outFile for func_001e3940).
  * Returns 0 while the request is still loading. */
-u32 func_001e2e50(HCdvd* request, void** outFile, u16 majorId, u16 minorId, s16 variant)
+u32 K_FldFBN_StartNpcModels(HCdvd* request, void** outFile, u16 majorId, u16 minorId, s16 variant)
 {
     char path[0x40];
     u32 fileSize;

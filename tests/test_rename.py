@@ -70,5 +70,56 @@ class ScanTests(unittest.TestCase):
         self.assertEqual(rename.read_exclude(handle.name), ["src/Event/Fcl/", "h_dbprt.c"])
 
 
+class OldNameTests(unittest.TestCase):
+    """A plan entry with `old` renames an existing real name (swaps and chains included)."""
+
+    PLAN = [
+        {"addr": "001a0a10", "old": "getAmb", "new": "getDir", "source": "inferred", "reason": "inferred: x"},
+        {"addr": "001a09d0", "new": "getAmb", "source": "inferred", "reason": "inferred: y"},
+    ]
+
+    def test_old_must_be_a_new_identifier(self):
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as handle:
+            json.dump([{"addr": "00100000", "old": "same", "new": "same", "reason": "x"}], handle)
+        with self.assertRaises(rename.PlanError):
+            rename.load_plan(handle.name)
+
+    def test_a_chain_is_one_pass_and_the_old_name_of_an_entry_is_no_collision(self):
+        texts = {
+            "src/a.c": "// FUN_001A09D0\nint func_001a09d0(void);\n// FUN_001A0A10\nint getAmb(void) {}\nint x = getAmb() + func_001a09d0();\n",
+        }
+        kept, mapping, skipped, collisions = rename.scan(self.PLAN, texts, [])
+        self.assertEqual(mapping, {"getAmb": "getDir", "func_001a09d0": "getAmb"})
+        self.assertEqual((len(kept), skipped, collisions), (2, [], []))
+        changed, _counts = rename.rewrite(texts, mapping)
+        self.assertIn("int getAmb(void);", changed["src/a.c"])
+        self.assertIn("int getDir(void) {}", changed["src/a.c"])
+        self.assertIn("int x = getDir() + getAmb();", changed["src/a.c"])
+
+    def test_config_follows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "config").mkdir()
+            (root / "config" / "symbols_recovered.txt").write_bytes(
+                b"getAmb = 0x001a0a10; // type:func\r\nfunc_001a09d0 = 0x001a09d0; // type:func\r\nother = 0x00100000; // type:func\r\n")
+            (root / "config" / "symbol_addrs.txt").write_bytes(
+                b"func_001a09d0 = 0x001A09D0; // type:func\r\ngetAmb = 0x001A0A10; // type:func\r\n")
+            (root / "config" / "name_sources.txt").write_bytes(
+                b"getAmb 001a0a10 inferred inferred: x\nother 00100000 inferred inferred: calls func_001a09d0 and getAmb\n")
+            (root / "config" / "name_twins_allowlist.txt").write_bytes(
+                b"# note\n001a09d0 | FUN_001a09d0 (1), func_001a09d0* (2)\n00100000 | FUN_00100000 (1), func_00100000* (2)\n")
+            (root / "config" / "proto_conflicts_baseline.txt").write_bytes(b"getAmb | 2\nkeep | 1\n")
+            mapping = {"getAmb": "getDir", "func_001a09d0": "getAmb"}
+            out = rename.retarget_config(self.PLAN, mapping, root)
+        self.assertEqual(out["config/symbols_recovered.txt"].replace("\r", ""),
+                         "getDir = 0x001a0a10; // type:func\nother = 0x00100000; // type:func\n")
+        self.assertIn("getDir = 0x001A0A10; // type:func", out["config/symbol_addrs.txt"])
+        self.assertIn("func_001a09d0 = 0x001A09D0", out["config/symbol_addrs.txt"])
+        self.assertEqual(out["config/name_twins_allowlist.txt"], "# note\n00100000 | FUN_00100000 (1), func_00100000* (2)\n")
+        self.assertEqual(out["config/proto_conflicts_baseline.txt"], "getDir | 2\nkeep | 1\n")
+        self.assertIn("getAmb 001a0a10 inferred inferred: x", out["config/name_sources.txt"])
+        self.assertIn("calls getAmb and getDir", out["config/name_sources.txt"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1420,7 +1420,7 @@ to that order and re-ordering all 47 call sites (registers unchanged) was tried:
 | --- | --- | --- |
 | `002b1cf0` | 4 edits, demoted | **MATCH** |
 | `002b2060` | MATCH | MISMATCH — still `andi`, its `u32 uVarMode` meets a `u16` parameter |
-| `002b4bc0` (`btlCameraSetVisibility`) | MATCH | MISMATCH, 1 instruction: retail issues `lw $a0,0xE0($a0)` *after* the constant-float argument, the float-4th form issues it before |
+| `002b4bc0` (`btlCameraInitStateAssist`) | MATCH | MISMATCH, 1 instruction: retail issues `lw $a0,0xE0($a0)` *after* the constant-float argument, the float-4th form issues it before |
 
 Net −1 (`105` vs `106` MATCH for the file), so the change was reverted. The order fix is real and
 closes `002b1cf0`, but the width and the constant-float scheduling are separate floors; the family

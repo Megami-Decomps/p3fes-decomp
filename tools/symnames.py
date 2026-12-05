@@ -9,7 +9,7 @@ one is.  `name_address(name)` answers from, in order:
    that already has one (a K&R prototype that gives one function another return type), so the
    address is registered once;
 2. the marked functions of src/**: a function defined in one unit but called from another
-   (`btlFormationSetPlacement`, `nmMesWindowOpenCurrent`) is where its `// FUN_xxxxxxxx`
+   (`btlFormationReleaseState`, `nmMesWindowOpenCurrent`) is where its `// FUN_xxxxxxxx`
    marker says it is;
 3. `#pragma alias nickname real` lines in src/**: mwcc ignores the pragma, so the object
    references `nickname`; it stands for `real`, whatever `real` resolves to (the tools read

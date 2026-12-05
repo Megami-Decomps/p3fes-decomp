@@ -14,7 +14,7 @@ BtlPacket* btlSoundCreateCueQueuePacket(u16 state);
 BtlPacket* btlSoundCreateCuePacket(u16 channel, u16 cue, u16 variant);
 BtlPacket* func_002dd760(u16 channel, void* streamData, u32 parameter);
 BtlPacket* func_002dd830(BtlUnit* unit, u16 a, u16 b, u16 c);
-u32 func_002ddc10(u32 unitId);
+u32 btlSupportIsCharEventFlagSet(u32 unitId);
 
 
 

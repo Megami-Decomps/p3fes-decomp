@@ -394,7 +394,7 @@ extern u32 FUN_0029a1d0(u32 value);
 extern u64 FUN_002a38f0();
 
 extern u64 FUN_00318b10();
-extern u32 func_00318fc0(Model *mdl);
+extern u32 mdlGetHelperCount(Model *mdl);
 extern u64 FUN_00357e30();
 extern void FUN_00357ea0(float angleX,float angleY,float angleZ);
 // Typed aliases preserve the floating-point ABI used by the particle update routine.
@@ -1805,7 +1805,7 @@ static inline void mdlEffectSetLightTint(MdlEffectLightState *light, const RwRGB
 }
 
 // FUN_00322010
-void func_00322010(void)
+void mdlEffectInit(void)
 {
     RwMatrix basis;
     RwRGBAReal color __attribute__((aligned(16))) = {0.6f, 0.6f, 0.6f, 1.0f};
@@ -2018,7 +2018,7 @@ MdlEffectTrackResource* FUN_00322880(const u8* source)
     }
     for (i = 0; i < streamCount; i++) {
         const u8* packedStream = source + *streamOffset;
-        RwTexture *texture = FUN_003210c0((const TmxHeader *)packedStream);
+        RwTexture *texture = mdlFileCreateTmxTexture((const TmxHeader *)packedStream);
         resource->streams[i] = texture;
         streamOffset++;
     }
@@ -2206,7 +2206,7 @@ MdlEffectFrameAnim *FUN_00322dc0(u32 *source)
     data = (const u8 *)(entry + count);
     for (index = 0; index < count; index = index + 1) {
         memcpy(&anim->durations[index], entry, sizeof(MdlEffectFrameDuration));
-        texture = FUN_003210c0((const TmxHeader *)data);
+        texture = mdlFileCreateTmxTexture((const TmxHeader *)data);
         anim->frames[index] = texture;
         data = data + entry->size;
         entry = entry + 1;
@@ -2633,7 +2633,7 @@ void GeometryMatrixBuildCombined(RwMatrix *matrix, void *translation, const f32 
 // FUN_00323B90
 void GeometryBlockSetTextureFromHandle(EffGeometryBlock *block, const void *handle)
 {
-    RwTexture *texture = FUN_003210c0(handle);
+    RwTexture *texture = mdlFileCreateTmxTexture(handle);
 
     RpMaterialSetTexture(block->material, texture);
     RwTextureDestroy(texture);
@@ -2932,7 +2932,7 @@ void mdlEffectUploadGeometryTexture(EffMultipartBlock *block, const void *source
     u16 index;
     RwTexture *texture;
 
-    texture = FUN_003210c0(source);
+    texture = mdlFileCreateTmxTexture(source);
     for (index = 0; index < block->partCount; index++) {
         RpMaterialSetTexture(block->materials[index], texture);
     }
@@ -4446,7 +4446,7 @@ void ParticleSetMaterialSlot(void *particle, u32 source, u32 options)
 // FUN_00326DB0
 void ParticleSetTextureById(void *particle, s32 source)
 {
-    RwTexture *texture = FUN_003210a0((u16)source);
+    RwTexture *texture = mdlEffectGetTexture((u16)source);
     RwRaster *raster = texture->raster;
     f32 rasterHeight = (f32)raster->height;
     f32 rasterWidth = (f32)raster->width;
@@ -4460,7 +4460,7 @@ void ParticleSetTextureById(void *particle, s32 source)
 // FUN_00326E50
 void ParticleSetTextureFromHandle(void *particle, s32 source)
 {
-    RwTexture *texture = FUN_003210c0((const TmxHeader *)source);
+    RwTexture *texture = mdlFileCreateTmxTexture((const TmxHeader *)source);
     RwRaster *raster = texture->raster;
     f32 rasterHeight = (f32)raster->height;
     f32 rasterWidth = (f32)raster->width;
@@ -15181,7 +15181,7 @@ FlashDirectionalState *FUN_0033bfa0(u32 *object, const void *texture)
     geometry = FUN_003233a0((u16)params->count, 2, 4, kEffectQuadIndicesZOrder, 0x4c);
     block->geometry = geometry;
     if (texture == 0) {
-        defaultTexture = FUN_003210a0(0x12);
+        defaultTexture = mdlEffectGetTexture(0x12);
         RpMaterialSetTexture(block->geometry->material, defaultTexture);
     } else {
         GeometryBlockSetTextureFromHandle(block->geometry, texture);
@@ -15600,7 +15600,7 @@ FlashTexturedDirectionalState *FUN_0033cd20(const FlashParameters *config, const
     geometry = FUN_003233a0((u16)config->vertexCount, 2, 4, kEffectQuadIndicesZOrder, 0x4c);
     state->geometry = geometry;
     if (texture == 0) {
-        defaultTexture = FUN_003210a0(0x13);
+        defaultTexture = mdlEffectGetTexture(0x13);
         RpMaterialSetTexture(state->geometry->material, defaultTexture);
     } else {
         GeometryBlockSetTextureFromHandle(state->geometry, texture);
@@ -16016,7 +16016,7 @@ FlashCenteredStripState *FUN_0033da90(const FlashParameters *config, const void 
     geometry = FUN_003233a0((u16)config->vertexCount, 2, 4, kEffectQuadIndicesZOrder, 0x4c);
     state->geometry = geometry;
     if (texture == 0) {
-        defaultTexture = FUN_003210a0(0x12);
+        defaultTexture = mdlEffectGetTexture(0x12);
         RpMaterialSetTexture(state->geometry->material, defaultTexture);
     } else {
         GeometryBlockSetTextureFromHandle(state->geometry, texture);
@@ -16825,7 +16825,7 @@ FlashAgedBoxState *FUN_0033f6a0(const FlashParameters *config, const void *textu
     geometry = FUN_003233a0((u16)config->vertexCount, 2, 4, kEffectQuadIndicesZOrder, 0x4c);
     state->geometry = geometry;
     if (texture == 0) {
-        defaultTexture = FUN_003210a0(0x13);
+        defaultTexture = mdlEffectGetTexture(0x13);
         RpMaterialSetTexture(state->geometry->material, defaultTexture);
     } else {
         GeometryBlockSetTextureFromHandle(state->geometry, texture);
@@ -17334,7 +17334,7 @@ FlashCenteredStripState *FUN_00340600(const FlashParameters *config, const void 
     geometry = FUN_003233a0((u16)config->vertexCount, 6, 8, kEffectRibbonIndices8, 0x4c);
     state->geometry = geometry;
     if (texture == 0) {
-        defaultTexture = FUN_003210a0(0x12);
+        defaultTexture = mdlEffectGetTexture(0x12);
         RpMaterialSetTexture(state->geometry->material, defaultTexture);
     } else {
         GeometryBlockSetTextureFromHandle(state->geometry, texture);
@@ -18323,7 +18323,7 @@ u32 FUN_00342890(u32 *object, const void *texture)
     }
     block->geometry = mdlEffectCreateMultipartStripGeometry(((u16 *)object)[0x1c], ((u16 *)object)[0x46], kEffectGridIndices4x2, 4, 0x4c);
     if (texture == 0) {
-        defaultTexture = FUN_003210a0(0x14);
+        defaultTexture = mdlEffectGetTexture(0x14);
         mdlEffectSetGeometryTexture(block->geometry, defaultTexture);
     } else {
         mdlEffectUploadGeometryTexture(block->geometry, texture);
@@ -18827,7 +18827,7 @@ u32 FUN_00343b60(u32 *object, const void *texture)
     }
     block->geometry = mdlEffectCreateMultipartStripGeometry(((u16 *)object)[0x1c], ((u16 *)object)[0x46], kEffectGridIndices4x2, 4, 0x4c);
     if (texture == 0) {
-        defaultTexture = FUN_003210a0(0x14);
+        defaultTexture = mdlEffectGetTexture(0x14);
         mdlEffectSetGeometryTexture(block->geometry, defaultTexture);
     } else {
         mdlEffectUploadGeometryTexture(block->geometry, texture);
@@ -19323,7 +19323,7 @@ u32 FUN_00344eb0(u32 *object, const void *texture)
     }
     block->geometry = mdlEffectCreateMultipartStripGeometry(((u16 *)object)[0x1c], ((u16 *)object)[0x46], kEffectGridIndices4x2, 4, 0x4c);
     if (texture == 0) {
-        defaultTexture = FUN_003210a0(0x14);
+        defaultTexture = mdlEffectGetTexture(0x14);
         mdlEffectSetGeometryTexture(block->geometry, defaultTexture);
     } else {
         mdlEffectUploadGeometryTexture(block->geometry, texture);
@@ -19849,7 +19849,7 @@ MdlEffectSpriteWork *FUN_003461a0(MdlEffectSpawnSource *object)
             work->tracks = FUN_00322530(value);
             break;
         case 4:
-            RpMaterialSetTexture(work->geometry->material, FUN_003210a0(*(u16 *)value));
+            RpMaterialSetTexture(work->geometry->material, mdlEffectGetTexture(*(u16 *)value));
             break;
         case 7:
             work->tlp = FUN_00322dc0(value);
@@ -20347,7 +20347,7 @@ void mdlEffectRenderFlares(MdlEffectFlareInstance *instance)
             f32 top;
             f32 span;
 
-            texture = FUN_003210a0(entry->texture);
+            texture = mdlEffectGetTexture(entry->texture);
             RpMaterialSetTexture(geometry->materials[outer & 0xffff], texture);
             fx = dx * entry->positionFactor;
             fy = dy * entry->positionFactor;
@@ -22136,7 +22136,7 @@ u_long128 FUN_0034b680(u_long128 *dst,const u_long128 *src)
 
 
 // FUN_0034B690
-void effBlurFilterCopiedSetCount(void *object, s32 value) {
+void effBlurFilterCopiedSetColor(void *object, s32 value) {
     ((BlurFilterNode *)object)->color = value;
 }
 
@@ -22328,11 +22328,11 @@ u32 FUN_0034bbc0(const void *object, u16 kind)
     ref->references = 1;
     switch (kind) {
     case 1:
-        texture = FUN_003210c0(object);
+        texture = mdlFileCreateTmxTexture(object);
         ref->texture = texture;
         break;
     case 4:
-        texture = FUN_003210a0(*(const u16 *)object);
+        texture = mdlEffectGetTexture(*(const u16 *)object);
         ref->texture = texture;
         break;
     }
@@ -22695,7 +22695,7 @@ EffHlpWork *EffHelperCreate(MdlEffectSource *source)
             mdlAnimSet(work->model, 0, 0, 0, 1);
         }
     }
-    count = func_00318fc0(work->model);
+    count = mdlGetHelperCount(work->model);
     work->count = count;
     if (count == 0) {
         return work;
@@ -22770,7 +22770,7 @@ void FUN_0034c9b0(int object, int source)
             mdlAnimSet(dst->model, 0, 0, 0, 1);
         }
     }
-    frameCount = func_00318fc0(dst->model);
+    frameCount = mdlGetHelperCount(dst->model);
     dst->frameCount = frameCount;
     if (src->entryBuffer != 0) {
         if (dst->entryBuffer != 0) {
@@ -22868,7 +22868,7 @@ void mdlEffectCommitTreeFrame(MdlEffectSpriteInstance *instance)
             index = 0;
             zero = 0.0f;
             while (index < childCount) {
-                if (func_00318d10(instance->model, index, &matrix) != 0) {
+                if (mdlGetHelperMatrix(instance->model, index, &matrix) != 0) {
                     position[0] = matrix.pos.x;
                     position[1] = matrix.pos.y;
                     position[2] = matrix.pos.z;
@@ -22926,7 +22926,7 @@ void FUN_0034cf30(int instance)
         frame.color.b = 0;
         frame.color.a = 0xFF;
         for (matrixIndex = 0; matrixIndex < effect->childCount; matrixIndex++) {
-            if (func_00318d10(effect->model, matrixIndex, &frame.matrix) != 0) {
+            if (mdlGetHelperMatrix(effect->model, matrixIndex, &frame.matrix) != 0) {
                 FUN_00358a30(4.0f, &frame.matrix.pos, &frame.color, 1);
                 FUN_00359380(30.0f, &frame, 1);
             }
@@ -23292,7 +23292,7 @@ void FUN_0034d990(u8 *particle, void *resourceData, int resourceInput)
         case 0x16:
             if (dictionary == NULL) {
                 dictionary = RwTexDictionaryStreamRead(handle);
-                RwTexDictionaryForAllTextures(dictionary, func_001a13b0, &textureNames);
+                RwTexDictionaryForAllTextures(dictionary, K_Scene_AppendTextureToList, &textureNames);
                 RwTexDictionaryDestroy(dictionary);
             }
             break;
@@ -23736,7 +23736,7 @@ u32 FUN_0034e690(int object)
 
 // FUN_0034E7C0
 void DistortParticleUploadTexture(u8 *particle, const void *handle) {
-    ((DistortParticleInstance *)particle)->texture = FUN_003210c0(handle);
+    ((DistortParticleInstance *)particle)->texture = mdlFileCreateTmxTexture(handle);
 }
 
 
@@ -23987,7 +23987,7 @@ void DistortParticleDrawSky(DistortParticleInstance *instance, DistortParticleRe
         f32 scrollX;
         f32 scrollY;
 
-        texture = FUN_003210a0(0x15);
+        texture = mdlEffectGetTexture(0x15);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texture->raster);
         mdlFileEmitMaskedFrame1Packet();
         RpSkyRenderStateSet(2, (void *)0x44);
@@ -24096,7 +24096,7 @@ void FUN_0034f910(DistortParticleInstance *data, u32 mode)
     if ((count != 0) && (data->list->ticks != 0)) {
         vertices = data->list->particles;
         record = (DistortParticleRecord *)data->field_0x64;
-        texture = FUN_003210a0(0x15);
+        texture = mdlEffectGetTexture(0x15);
         state = texture->raster;
         if ((mode & 0xff) == 1) {
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, state);
@@ -24520,7 +24520,7 @@ MdlEffectGlowWork *FUN_00350230(MdlEffectSpawnSource *object)
             work->tracks = FUN_00322530(value);
             break;
         case 4:
-            RpMaterialSetTexture(work->geometry->material, FUN_003210a0(*(u16 *)value));
+            RpMaterialSetTexture(work->geometry->material, mdlEffectGetTexture(*(u16 *)value));
             break;
         case 7:
             work->tlp = FUN_00322dc0(value);
@@ -25133,7 +25133,7 @@ void* mdlEffectUpdateCrossfadeTask(KwlnTask *task)
 
 
 // FUN_00351BB0
-u32 FUN_00351bb0(u16 slot)
+u32 mdlEffectStartCrossfade(u16 slot)
 {
     MdlEffectCameraTexture *state;
     u32 started;
@@ -25948,7 +25948,7 @@ void FUN_00352f70(BtlEplEffect *effect)
         mdlTranslate(*model, &vec, rwCOMBINEPOSTCONCAT);
         mdlAnimSetSpeed(*model, 0, param->animationSpeed);
         mdl00317730(*model);
-        if (func_00318ed0(*model, 0, &pos) != 0) {
+        if (mdlGetHelperPosition(*model, 0, &pos) != 0) {
             hasPos = 1;
         }
     }
@@ -26497,12 +26497,12 @@ void btlEplStepColorValueTargetFade(u8 *effect)
         color.g = color.g * mul->directional.g;
         color.b = color.b * mul->directional.b;
         color.a = color.a * mul->directional.a;
-        *func_0019fd70() = color;
+        *K_Scene_GetFldDirLightColor() = color;
         break;
     case 1:
         if (count == 0) {
             target[0] = *K_Scene_GetFldAmbLightColor();
-            target[1] = *func_0019fd70();
+            target[1] = *K_Scene_GetFldDirLightColor();
         }
         {
             f32 inv;
@@ -26548,13 +26548,13 @@ void btlEplStepColorValueTargetFade(u8 *effect)
             color.g = a1 + b1;
             color.b = a2 + b2;
             color.a = a3 + b3 * scale;
-            *func_0019fd70() = color;
+            *K_Scene_GetFldDirLightColor() = color;
         }
         break;
     case 2:
         if (count == total - param->fadeOut) {
             target[0] = *K_Scene_GetFldAmbLightColor();
-            target[1] = *func_0019fd70();
+            target[1] = *K_Scene_GetFldDirLightColor();
         }
         {
             f32 inv;
@@ -26587,7 +26587,7 @@ void btlEplStepColorValueTargetFade(u8 *effect)
             color.g = a1 + b1;
             color.b = a2 + b2;
             color.a = a3 + b3 * scale;
-            *func_0019fd70() = color;
+            *K_Scene_GetFldDirLightColor() = color;
         }
         break;
     }
@@ -26846,7 +26846,7 @@ void btlEplStepLightFadeInOut(u8 *effect)
         mdlTranslate(target->model, (const RwV3d *)vec, rwCOMBINEPOSTCONCAT);
         mdlAnimSetSpeed(target->model, 0, param->rotate);
         mdl00317730(target->model);
-        if (func_00318d10(target->model, 0, &matrix) != 0) {
+        if (mdlGetHelperMatrix(target->model, 0, &matrix) != 0) {
             hasMatrix = 1;
         }
     }
@@ -27112,7 +27112,7 @@ void FUN_00356c70(BtlEplEffect *effect)
             mdlTranslate(*modelSlot, &transform, rwCOMBINEPOSTCONCAT);
             mdlAnimSetSpeed(*modelSlot, 0, params->animationSpeed);
             mdl00317730(*modelSlot);
-            if (func_00318d10(*modelSlot, 0, &joint) != 0) {
+            if (mdlGetHelperMatrix(*modelSlot, 0, &joint) != 0) {
                 if (btlEplDebugDrawEnabled(gBtl)) {
                     u8 opaque = 255;
                     yellow.r = opaque;
@@ -27162,7 +27162,7 @@ u32 FUN_00356fd0(float ignored, u32 matrixAddress, u16 mode, void *source, u32 a
     if ((source != 0) && (mode == 3)) {
         model = FUN_0034bdf0(source, arg);
         block->model = model;
-        frameCount = func_00318fc0(model);
+        frameCount = mdlGetHelperCount(model);
         if ((frameCount >> 1) != 0) {
             seed = effMiscRand(0);
             block->frame = (short)(seed % (frameCount / 2) << 1);
@@ -27190,7 +27190,7 @@ MdlEffectRandomBlock *FUN_003570b0(int object)
     if (*params != 0) {
         model = FUN_0034bf10(*params);
         block->model = model;
-        frameCount = func_00318fc0(model);
+        frameCount = mdlGetHelperCount(model);
         if (frameCount >> 1 != 0) {
             seed = effMiscRand(0);
             block->frame = (short)(seed % (frameCount / 2) << 1);
@@ -27266,8 +27266,8 @@ void FUN_003571c0(BtlEplEffect* effect)
             mdlTranslate(work->model, &translation, rwCOMBINEPOSTCONCAT);
             mdlAnimSetSpeed(work->model, 0, params->speed);
             mdl00317730(work->model);
-            func_00318d10(work->model, work->joint, &camera);
-            func_00318d10(work->model, work->joint + 1, &target);
+            mdlGetHelperMatrix(work->model, work->joint, &camera);
+            mdlGetHelperMatrix(work->model, work->joint + 1, &target);
             {
                 Battle* battle = gBtl;
                 /* Retail materializes the debug enable before checking the battle flags (00357354). */

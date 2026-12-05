@@ -15,7 +15,11 @@ PLAN.json is a list; every entry names one function by its marker address:
      "source": "inferred", "reason": "inferred: creates the \\"RevMailSeq\\" task with kwlnTaskCreate"}
 
 `file` is the file that defines the function; one run handles the entries of one file (`FILE.c`), so a commit is
-one file. `source` is a docs/naming.md class (default `inferred`) and `reason` is the evidence column of the new
+one file. An entry may carry `"old": "<identifier>"`: the name the function, object or type has NOW (a real name, not a
+placeholder). Every spelling of it (code, `#define` bodies, comments of src/ and include/) becomes `new` together with the
+placeholder spellings of the address, its registration in config/symbols_recovered.txt and config/symbol_addrs.txt
+moves to the new name, its config/name_sources.txt line is replaced by the new one, and a swap or a chain is fine
+(`old` of one entry may be `new` of another one of the same run: the rewrite is one pass over the tokens). `source` is a docs/naming.md class (default `inferred`) and `reason` is the evidence column of the new
 config/name_sources.txt line; a name that already has a line there (a registered name the definition did not use
 yet) gets none. A reason names no placeholder function: it would go stale at the next rename.
 
@@ -25,7 +29,7 @@ What a run does, in order, and where it stops (restoring only the files it touch
     new name in code, `#define` bodies and comments of src/ and include/; `// FUN_XXXXXXXX` markers and strings
     never change (tools/name_dupes.py's identifier scanner);
  2. the new name must not be in use already unless the registry (config/symbol_addrs.txt,
-    config/symbols_recovered.txt) registers it at this very address;
+    config/symbols_recovered.txt) registers it at this very address, or it is the `old` name of an entry of the run;
  3. an entry whose placeholder is referenced from a file listed in config/rename_exclude.txt (a lane that is
     editing it right now) is skipped, not renamed: the skip report names the entry and the files, and is written
     to build/rename_skipped.json;
@@ -33,8 +37,12 @@ What a run does, in order, and where it stops (restoring only the files it touch
     report: a MATCH row must stay MATCH at the same normalized_diff. A rename that joins two spellings can expose
     a prototype conflict (the old spellings had two declarations): that shows up here or in the defuse gate, and
     is a prototype job, not a naming one;
- 5. the name_sources lines are appended, then `name_audit.py --gate`, `name_dupes.py --gate` and
-    `defuse_check.py --gate` must pass;
+ 5. the name_sources lines are appended (the line of an `old` name goes), the registry follows (the lines of
+    config/symbols_recovered.txt that register a placeholder of a renamed address go, an `old` registration takes the
+    new name in both registry files), the other config lists that spell a renamed identifier (allowlists keyed by
+    function name, proto_conflicts_baseline.txt, the reasons of other name_sources lines) are rewritten, and the
+    twin-group line of a renamed address leaves config/name_twins_allowlist.txt; then `name_audit.py --gate`,
+    `name_dupes.py --gate` and `defuse_check.py --gate` must pass;
  6. with --commit the touched files and name_sources.txt are committed; `{n}` and `{stem}` in the message become
     the number of names and the file's stem.
 
@@ -74,7 +82,7 @@ class PlanError(ValueError):
 
 def load_plan(path):
     plan = json.loads(Path(path).read_text(encoding="utf-8"))
-    news, addrs = {}, {}
+    news, addrs, olds = {}, {}, set()
     for entry in plan:
         entry["addr"] = entry["addr"].lower().removeprefix("0x").zfill(8)
         entry.setdefault("source", "inferred")
@@ -84,6 +92,13 @@ def load_plan(path):
             raise PlanError(f"duplicate new name {entry['new']}: {news[entry['new']]} and {entry['addr']}")
         if entry["addr"] in addrs:
             raise PlanError(f"duplicate address {entry['addr']}")
+        old = entry.get("old")
+        if old is not None:
+            if not IDENT.match(old) or old in C_KEYWORDS or old == entry["new"]:
+                raise PlanError(f"bad old identifier {old!r} for {entry['new']}")
+            if old in olds:
+                raise PlanError(f"duplicate old name {old}")
+            olds.add(old)
         news[entry["new"]] = entry["addr"]
         addrs[entry["addr"]] = entry["new"]
     return plan
@@ -107,20 +122,27 @@ def is_excluded(rel, exclude):
 def scan(plan, texts, exclude, registered=frozenset()):
     """Decide what the plan renames.
 
-    texts: {relative path: file text}. registered: {(name, address)} of the registry. Returns
+    texts: {relative path: file text}. registered: {(name, address)} of the registry. A plan entry with an `old`
+    name renames that identifier too (a new name that is the `old` of another entry is no collision). Returns
     (plan kept, mapping {placeholder spelling: new name}, skipped [{addr, new, files}], collisions [(file, name)])."""
     import name_dupes as D
 
     want = {p["addr"]: p["new"] for p in plan}
     news = {p["new"]: int(p["addr"], 16) for p in plan}
+    olds = {p["old"]: p["new"] for p in plan if p.get("old")}
     spellings, users = {}, {}
     collisions = []
     for rel, text in texts.items():
         for _start, _end, name, region in D.iter_identifiers(text):
             if region == "marker":
                 continue
-            if region == "code" and name in news and (name, news[name]) not in registered:
+            if region == "code" and name in news and name not in olds and (name, news[name]) not in registered:
                 collisions.append((rel, name))
+            if name in olds:
+                spellings[name] = olds[name]
+                if is_excluded(rel, exclude):
+                    users.setdefault(olds[name], set()).add(rel)
+                continue
             m = PLACEHOLDER.match(name)
             if m and m.group(1).lower() in want:
                 spellings[name] = want[m.group(1).lower()]
@@ -205,15 +227,92 @@ def check_units(files, baseline_path=BASELINE):
 
 
 def register(applied):
-    """Append the name_sources lines of the names that have none yet. -> the lines."""
+    """Append the name_sources lines of the names that have none yet; the line of an `old` name goes. -> the lines."""
     raw = SOURCES.read_bytes().decode("latin-1")
     eol = "\r\n" if "\r\n" in raw else "\n"
     if not raw.endswith("\n"):
         raw += eol
+    gone = {p["old"] for p in applied if p.get("old")}
+    if gone:
+        keep = [ln for ln in raw.splitlines(True) if ln.startswith("#") or ln.split(" ", 1)[0] not in gone]
+        raw = "".join(keep)
     have = {line.split(" ", 1)[0] for line in raw.splitlines() if line and not line.startswith("#")}
     lines = [f"{p['new']} {p['addr']} {p['source']} {p['reason']}" for p in applied if p["new"] not in have]
     SOURCES.write_bytes((raw + "".join(line + eol for line in lines)).encode("latin-1"))
     return lines
+
+
+# config files that spell identifiers, with their own rules
+REGISTRY_FILES = ("config/symbols_recovered.txt", "config/symbol_addrs.txt")
+TWINS_FILE = "config/name_twins_allowlist.txt"
+SKIP_PROSE = {"symbol_addrs.txt", "symbols_recovered.txt", "name_sources.txt", "name_twins_allowlist.txt"}
+REG_LINE = re.compile(r"^(?P<name>[A-Za-z_]\w*)(?P<rest> = 0x(?P<addr>[0-9A-Fa-f]{1,8});.*)$")
+
+
+def retarget_config(kept, mapping, root=REPO):
+    """-> {relative path: new text} for the config files a rename touches (nothing is written here).
+
+    registry: an `old` registration takes the new name (both files), a placeholder registration of a renamed address
+    leaves config/symbols_recovered.txt (the name resolves through the `// FUN_` marker; the splat map keeps its
+    `func_` lines); name_twins_allowlist: the twin-group line of a renamed address goes (both spellings are one name
+    now); every other config list, and the reasons of the other name_sources lines, spell the new name instead of the
+    renamed identifier (an allowlist keyed by function name, proto_conflicts_baseline.txt)."""
+    import name_dupes as D
+
+    addrs = {int(p["addr"], 16): p for p in kept}
+    olds = {p["old"]: p["new"] for p in kept if p.get("old")}
+    out = {}
+    for rel in REGISTRY_FILES:
+        path = Path(root) / rel
+        if not path.is_file():
+            continue
+        raw = path.read_bytes().decode("latin-1")
+        lines, changed = [], False
+        for line in raw.splitlines(True):
+            body = line.rstrip("\r\n")
+            tail = line[len(body):]
+            m = REG_LINE.match(body)
+            if m and m.group("name") in olds:
+                line = olds[m.group("name")] + m.group("rest") + tail
+                changed = True
+            elif (m and rel.endswith("symbols_recovered.txt") and PLACEHOLDER.match(m.group("name"))
+                  and int(m.group("addr"), 16) in addrs and m.group("name").lower().endswith(m.group("addr").lower())):
+                changed = True
+                continue
+            lines.append(line)
+        if changed:
+            out[rel] = "".join(lines)
+    twins = Path(root) / TWINS_FILE
+    if twins.is_file():
+        raw = twins.read_bytes().decode("latin-1")
+        keep = [ln for ln in raw.splitlines(True) if ln.startswith("#") or not ln.strip()
+                or int(ln.split("|", 1)[0].strip(), 16) not in addrs]
+        if len(keep) != len(raw.splitlines(True)):
+            out[TWINS_FILE] = "".join(keep)
+    spell = dict(mapping)
+    word = re.compile(r"(?<![A-Za-z0-9_])(" + "|".join(sorted(map(re.escape, spell), key=len, reverse=True)) + r")(?![A-Za-z0-9_])")
+    if spell:
+        for path in sorted((Path(root) / "config").glob("*.txt")):
+            if path.name in SKIP_PROSE:
+                continue
+            raw = path.read_bytes().decode("latin-1")
+            new = word.sub(lambda m: spell[m.group(1)], raw)
+            if new != raw:
+                out[path.relative_to(root).as_posix()] = new
+        src = Path(root) / "config" / "name_sources.txt"
+        raw = src.read_bytes().decode("latin-1")
+        gone = set(olds)
+        lines = []
+        for ln in raw.splitlines(True):
+            if ln.startswith("#") or ln.split(" ", 1)[0] in gone or " " not in ln:
+                lines.append(ln)
+                continue
+            head, rest = ln.split(" ", 1)
+            lines.append(head + " " + word.sub(lambda m: spell[m.group(1)], rest))
+        new = "".join(lines)
+        if new != raw:
+            out["config/name_sources.txt"] = new
+    return out
 
 
 GATES = (
@@ -225,7 +324,8 @@ GATES = (
 
 def restore(files):
     if files:
-        run(["git", "checkout", "-q", "--", *files, "config/name_sources.txt"])
+        run(["git", "checkout", "-q", "--", *files, "config/name_sources.txt", *REGISTRY_FILES, TWINS_FILE])
+        run(["git", "checkout", "-q", "--", "config"])
 
 
 def main(argv=None):
@@ -268,7 +368,7 @@ def main(argv=None):
     SKIP_REPORT.write_text(json.dumps(skipped, indent=1), encoding="utf-8")
     for entry in kept:
         if not any(n == entry["new"] for n in mapping.values()):
-            print(f"no placeholder spelling of {entry['addr']} in src/ or include/ ({entry['new']})")
+            print(f"no placeholder or old spelling of {entry['addr']} in src/ or include/ ({entry['new']})")
     if not kept:
         print("everything skipped")
         return 0
@@ -293,6 +393,10 @@ def main(argv=None):
         restore(touched)
         return 1
     print("rows unchanged in", len([p for p in touched if p.endswith('.c')]), "units")
+    config_changed = retarget_config(kept, mapping)
+    for rel_cfg, text in config_changed.items():
+        (REPO / rel_cfg).write_bytes(text.encode("latin-1"))
+        print("  config", rel_cfg)
     lines = register(kept)
     print(f"name_sources: +{len(lines)}")
     for gate in GATES:
@@ -304,7 +408,7 @@ def main(argv=None):
             return 1
     if args.commit:
         message = args.commit.replace("{n}", str(len(kept))).replace("{stem}", Path(rel).stem)
-        run(["git", "add", "-A", *touched, "config/name_sources.txt"])
+        run(["git", "add", "-A", *touched, "config/name_sources.txt", *config_changed])
         body = "\n".join(f"{p['addr']} {p['new']}" for p in kept[:80])
         result = run(["git", "commit", "-q", "-m", message, "-m", body])
         print(result.stdout.strip(), result.stderr.strip())

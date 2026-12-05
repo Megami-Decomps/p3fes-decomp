@@ -40,7 +40,7 @@ typedef struct BrCardSetupParams
     u32 enemyLevel;                  // 0x10
 } BrCardSetupParams;
 
-// 0xa7a0 bytes (42912 bytes; allocated in func_001ef500)
+// 0xa7a0 bytes (42912 bytes; allocated in brRootCreateBattleResultTask)
 typedef struct BrRootWork
 {
     u32 flags;                    // 0x0000
@@ -102,7 +102,7 @@ typedef struct BrRootWork
 
 typedef char BrRootWork_size_must_be_0xa7a0[sizeof(BrRootWork) == 0xa7a0 ? 1 : -1];
 
-/* The battle result root work: func_001ef500 (eff_afpack.c) allocates and publishes it; br_root, br_friend and sfl_result read it */
+/* The battle result root work: brRootCreateBattleResultTask (eff_afpack.c) allocates and publishes it; br_root, br_friend and sfl_result read it */
 extern BrRootWork* gBrRoot; // 007ce2d8
 void brRootDestroyShuffleRootTask(KwlnTask *task);
 void* brRootUpdateShuffleRootTask(KwlnTask* task);

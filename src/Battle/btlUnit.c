@@ -719,7 +719,7 @@ void func_00280580(BtlUnit* unit, RwV3d* out)
         out->z = inactiveTransformed.z + unit->pos.z;
         return;
     }
-    if (func_00318ed0(unit->mdl, 0, out) != 0)
+    if (mdlGetHelperPosition(unit->mdl, 0, out) != 0)
     {
         return;
     }
@@ -1498,7 +1498,7 @@ u32 func_00281f20(void* workData)
 }
 
 // FUN_00282130
-BtlPacket* func_00282130(BtlUnit* unit, u16 blendFrameCount)
+BtlPacket* btlUnitCreateBackstepPacket(BtlUnit* unit, u16 blendFrameCount)
 {
     BtlPacket* packet;
     BtlUnitPacketBackstep* work;
@@ -4015,7 +4015,7 @@ void btlUnit00286540(void)
                     if (unit->datUnit != NULL)
                     {
                         mask = unit->datUnit->bad & 0xfffff;
-                        slot = func_002bbfa0(mask);
+                        slot = btlEffectGetSlotIdFromMask(mask);
                         if (slot != btlPacketGetValue(unit->effectHandle))
                         {
                             func_002bc0e0(mask, &unit->fadeStart);
@@ -4130,8 +4130,8 @@ BtlUnit* btlUnitCreate(u8 genus)
     unit->turnDivisor = 0.5f * moveScale;
     unit->unk_9d4 = 1.0f;
     unit->unk_9f0 = -1;
-    unit->effectHandle = func_002bbc00(unit);
-    unit->unk_9fc = func_002bb7d0();
+    unit->effectHandle = btlEffectCreateHandle(unit);
+    unit->unk_9fc = btlEffectAllocPool();
 
     unit->prev = NULL;
     if (gBtl->unitLists[genus].head != NULL)
@@ -4194,12 +4194,12 @@ void func_00287860(BtlUnit* unit)
     }
     if (unit->effectHandle != NULL)
     {
-        func_002bbd00(unit->effectHandle);
+        btlEffectDestroyHandle(unit->effectHandle);
         unit->effectHandle = NULL;
     }
     if (unit->unk_9fc != NULL)
     {
-        func_002bb8f0(unit->unk_9fc);
+        btlEffectFreePool(unit->unk_9fc);
         unit->unk_9fc = NULL;
     }
 }
@@ -4217,18 +4217,18 @@ void FUN_002878d0(BtlUnit* unit)
     }
     if (unit->effectHandle != NULL)
     {
-        func_002bbd00(unit->effectHandle);
+        btlEffectDestroyHandle(unit->effectHandle);
         unit->effectHandle = NULL;
     }
     if (unit->unk_9fc != NULL)
     {
-        func_002bb8f0(unit->unk_9fc);
+        btlEffectFreePool(unit->unk_9fc);
         unit->unk_9fc = NULL;
     }
     func_002d3fe0(unit);
     if (unit->unk_9f0 >= 0)
     {
-        FUN_002b7000(unit, unit->unk_9f0, 0);
+        btlFormationSetSlotOccupancy(unit, unit->unk_9f0, 0);
     }
     if (unit->next != NULL)
     {
@@ -4269,7 +4269,7 @@ void func_002879f0(void)
             func_002d3fe0(unit);
             if (unit->unk_9f0 >= 0)
             {
-                FUN_002b7000(unit, unit->unk_9f0, 0);
+                btlFormationSetSlotOccupancy(unit, unit->unk_9f0, 0);
             }
             if (unit->next != NULL)
             {
@@ -5031,7 +5031,7 @@ void btlUnitInitFromCharId(BtlUnit* unit, u32 id)
     unit->sphereCenter.z = geometry->center[2];
     unit->unk_8c = geometry->radius;
     unit->sphereRadius = geometry->radius2;
-    func_002bcde0(unit, &unit->hpGauge);
+    btlEffectInitUnitGauges(unit, &unit->hpGauge);
 }
 
 // FUN_00288DA0
@@ -5116,7 +5116,7 @@ void btlUnitInitPersona(BtlUnit* unit, u32 personaId)
 // FUN_00288FE0
 
 
-BtlUnit* FUN_00288fe0(u16 genus, u16 charId)
+BtlUnit* btlUnitFindByGenusAndCharId(u16 genus, u16 charId)
 {
     BtlUnit* unit;
     u32 targetCharId;
@@ -5167,7 +5167,7 @@ BtlUnit* btlUnitFindFromId(u16 id)
 }
 
 // FUN_002890A0
-int FUN_002890a0(const void* entryA, const void* entryB)
+int btlUnitCompareCameraDistance(const void* entryA, const void* entryB)
 {
     RwV3d firstDelta;
     RwV3d secondDelta;
@@ -5239,7 +5239,7 @@ void btlAction002891e0(void)
         savedExtraColor = func_00198580()->color;
         savedExtraMat = ((RwFrame*)func_00198580()->object.object.parent)->modelling;
 
-        qsort(resources, count, 4, FUN_002890a0);
+        qsort(resources, count, 4, btlUnitCompareCameraDistance);
         lightRes = (ResrcLightChar*)MT_Scene_GetResListHead(RESRC_TYPE_LIGHTCHAR);
         RpLightSetColor(kwlnGetAmbientLight(), &lightRes->ambientColor);
         RpLightSetColor(func_00198580(), &lightRes->directionalColor);

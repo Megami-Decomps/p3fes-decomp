@@ -27,7 +27,7 @@ typedef struct BtlSoundPacketSkillSE
 void btlSoundPlayBgm();
 
 BtlPacket* btlSoundCreateStreamPacket(u16 channel, const char* streamName);
-BtlPacket* btlSoundCreateUnitFlagClearPacket(BtlUnit* unit);
-BtlPacket* btlSoundCreateUnitFlagSetPacket(BtlUnit* unit);
+BtlPacket* btlSoundCreateSetCueFlag20Packet(BtlUnit* unit);
+BtlPacket* btlSoundCreateClearCueFlag20Packet(BtlUnit* unit);
 
 #endif

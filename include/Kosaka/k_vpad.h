@@ -64,20 +64,20 @@ void Vpad_Activate(RuntimeWork* work);
 /* Project a screen-space quad into the camera and convert a depth-buffer value. */
 void func_001e7b10(RwV3d* vertices, f32 scale);
 f32 func_001e7c20(u32 depth);
-f32 func_001e13c0(void);
+f32 K_VPad_GetMoveSpeed(void);
 
 /* Field camera/environment (CMR/ENV) archive requests: request, poll, consume, release. */
-HCdvd* func_001e2da0(u16 majorId, u16 minorId, s16 variant);
-u32 func_001e2e50(HCdvd* request, void** outFile, u16 majorId, u16 minorId, s16 variant);
+HCdvd* K_FldFBN_RequestFbn(u16 majorId, u16 minorId, s16 variant);
+u32 K_FldFBN_StartNpcModels(HCdvd* request, void** outFile, u16 majorId, u16 minorId, s16 variant);
 s32 func_001e3940(HCdvd* request, void* file);
-HCdvd* func_001e6cb0(u16 majorId, u16 minorId);
-HCdvd* func_001e7470(u16 majorId, u16 minorId);
-u32 func_001e6d50(HCdvd* request, void** outFile, u16 majorId, u16 minorId);
+HCdvd* K_VPad_RequestHbn(u16 majorId, u16 minorId);
+HCdvd* K_VPad_RequestMap(u16 majorId, u16 minorId);
+u32 K_VPad_ReadHbn(HCdvd* request, void** outFile, u16 majorId, u16 minorId);
 void func_001e6ea0(void* fileMemory);
-s32 func_001e74e0(void* request);
-void func_001e7520(void* request);
+s32 K_VPad_IsRequestLoaded(void* request);
+void K_VPad_DestroyRequest(void* request);
 void Vpad_BuildRotatedQuad(RwV3d* vertices, const RwV3d* translation, f32 width, f32 depth, f32 angle);
-void func_001e7410(void);
+void K_VPad_ReleaseFieldBuffer(void);
 void func_001e2430(void);
 void func_001e2930(s32 enabled);
 void func_001e2b10(s32 enabled);

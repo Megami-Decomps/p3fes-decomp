@@ -27,7 +27,7 @@ typedef struct FieldDungeonCell
     u8 roomId;         // 0x09
     s8 elevation;      // 0x0a
     u8 connections;    // 0x0b
-    u32 markerId;      // 0x0c. Id of the type-18 marker resource of this corner cell (-1: none); func_001bf220 looks it up
+    u32 markerId;      // 0x0c. Id of the type-18 marker resource of this corner cell (-1: none); K_FldDungeon_GetCellMarkerPos looks it up
 } FieldDungeonCell;
 
 // 4 bytes. Map (major/minor id) waiting to be loaded by k_fldrc
@@ -149,8 +149,8 @@ typedef struct FldRootWork
     s16 unk_18;                   // 0x18
     s16 unk_1a;                   // 0x1a
     u8 unk_1c[8];
-    u32 tableRequest;             // 0x24. "field/table/hXXX_XXX.bin" request (func_001c7e70), 1 when it is not needed
-    void* scriptRequest;          // 0x28. "field/script/fXXX.bf" request (func_001e7200), 1 when it is not needed
+    u32 tableRequest;             // 0x24. "field/table/hXXX_XXX.bin" request (K_FldEvent_RequestTableData), 1 when it is not needed
+    void* scriptRequest;          // 0x28. "field/script/fXXX.bf" request (K_VPad_RequestFieldScript), 1 when it is not needed
     HCdvd* blockScriptRequest;    // 0x2c. Dungeon block script (K_FldDungeon_RequestBlockScript)
     u8 unk_30[8];
     KwlnTask* sceneResource;      // 0x38. Event reader task (FUN_00397ec0); 0 for a plain field

@@ -215,7 +215,7 @@ KwlnTask* K_SPipe_Create3DDrwEndTask(KwlnTask* draw3DTask)
 void* K_SPipe_UpdateShadowNodeTask(KwlnTask* shadowNodeTask)
 {
     RwCameraClear(kwlnGetMainCamera(), kwlnGetClearColor(), rwCAMERACLEAR1 | rwCAMERACLEARZ);
-    func_001a8910(&gUnk_008668f0);
+    K_Clump_ClearNodeList(&gUnk_008668f0);
 
     return KWLNTASK_CONTINUE;
 }

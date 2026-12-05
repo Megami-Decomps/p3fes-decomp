@@ -492,7 +492,7 @@ u32 FUN_002dc180(BtlAction* action)
 
 #pragma opt_loop_invariants on
 // FUN_002dc550
-void FUN_002dc550(BtlAction* action, u32 flags)
+void btlSupportClearBadStatusTurns(BtlAction* action, u32 flags)
 {
     if (flags != 0)
     {
@@ -514,10 +514,10 @@ void FUN_002dc550(BtlAction* action, u32 flags)
 
 #pragma opt_loop_invariants off
 
-/* Removing this loses FUN_002dc5e0 (MATCH nd0 -> MISMATCH nd14) - measured W161. */
+/* Removing this loses btlSupportBumpBadStatusTurns (MATCH nd0 -> MISMATCH nd14) - measured W161. */
 #pragma opt_loop_invariants on
 // FUN_002dc5e0
-void FUN_002dc5e0(BtlAction* action)
+void btlSupportBumpBadStatusTurns(BtlAction* action)
 {
     u32 badStatus = datCalcGetBadStatus(action->unit->datUnit);
     u32 i;
@@ -1163,7 +1163,7 @@ u32 func_002dd8b0(void* workData)
 }
 
 // FUN_002DD8E0
-BtlPacket* btlSoundCreateUnitFlagClearPacket(BtlUnit* unit)
+BtlPacket* btlSoundCreateSetCueFlag20Packet(BtlUnit* unit)
 {
   BtlPacket* packet;
 
@@ -1193,7 +1193,7 @@ u32 func_002dd930(void* workData)
 }
 
 // FUN_002DD960
-BtlPacket* btlSoundCreateUnitFlagSetPacket(BtlUnit* unit)
+BtlPacket* btlSoundCreateClearCueFlag20Packet(BtlUnit* unit)
 {
   BtlPacket* packet;
 
@@ -1257,7 +1257,7 @@ void func_002ddbe0(void)
 }
 
 // FUN_002ddc10
-u32 func_002ddc10(u32 unitId)
+u32 btlSupportIsCharEventFlagSet(u32 unitId)
 {
     u16 id;
     s32 flag;
@@ -3182,7 +3182,7 @@ u32 FUN_002e1500(BtlAction* action, u32 value)
 
 
 
-/* Removing this loses FUN_002d1600 (MATCH nd0 -> MISMATCH nd28) - measured W161. */
+/* Removing this loses btlTargetGetGenusMask (MATCH nd0 -> MISMATCH nd28) - measured W161. */
 
 
 
@@ -3635,17 +3635,17 @@ u32 FUN_002e2110(BtlAction* action)
  *   btlUnitFindFromId. If the TU keeps raw retail aliases instead, map these
  *   to FUN_002FFBC0, FUN_00300580, FUN_0030B5A0, FUN_0016F190,
  *   FUN_0017D800, and FUN_00289030 respectively.
- * - Unresolved retail helpers required by these bodies are FUN_002d1600,
+ * - Unresolved retail helpers required by these bodies are btlTargetGetGenusMask,
  *   FUN_00308860, FUN_002db9f0, FUN_002dba80, btlGetPreloadTarget, FUN_002db650,
  *   FUN_002ff790, btlGetEncountId, FUN_003a3010, FUN_003c8dd0,
- *   FUN_003c8de0, FUN_003c8ea0, FUN_0029adf0, FUN_0029a380,
+ *   FUN_003c8de0, FUN_003c8ea0, FUN_0029adf0, btlOrderAppendAction2,
  *   FUN_00289650, FUN_001fdd40, and the recursive FUN_002daa20/FUN_002db2a0.
  * - FUN_002db2a0 intentionally leaves threshold unchanged when both 0x140
  *   and 0x141 are clear, matching retail's uninitialized saved-register path;
  *   normal retail call paths select one of those flags.
  */
 
-/* Removing this loses FUN_002dc550 (MATCH nd0 -> MISMATCH nd52) - measured W161. */
+/* Removing this loses btlSupportClearBadStatusTurns (MATCH nd0 -> MISMATCH nd52) - measured W161. */
 // FUN_002E22A0
 
 
@@ -4126,7 +4126,7 @@ u32 FUN_002e2a60(BtlVoiceRequest* request)
 
 
 
-/* Removing this loses func_002c0970 (MATCH nd0 -> MISMATCH nd12) - measured W161. */
+/* Removing this loses btlTargetSelectionSelectByUid (MATCH nd0 -> MISMATCH nd12) - measured W161. */
 /* Removing this loses FUN_002c09f0 (MATCH nd0 -> MISMATCH nd50) - measured W161. */
 
 
@@ -4213,7 +4213,7 @@ u32 FUN_002e2a60(BtlVoiceRequest* request)
 
 
 
-/* W322 probe: func_002c3770 with opt_loop_invariants on improved normalized_diff 817 -> 808 (object 1056/1136). */
+/* W322 probe: btlAICommandPickAi with opt_loop_invariants on improved normalized_diff 817 -> 808 (object 1056/1136). */
 
 
 

@@ -273,6 +273,13 @@ placeholder is spelled in a file listed in `config/rename_exclude.txt` (a lane i
 reported in `build/rename_skipped.json`. A rename that joins two spellings can expose a prototype conflict
 between their two declarations; that is a prototype job (the defuse gate and the unit check find it).
 
+A plan entry may also carry `"old"`, the real name the function, object or type has now: the same run renames every spelling of it
+(a name whose body or table says otherwise, `K_Scene_GetCharAmbLightColor` -> `K_Scene_GetCharDirLightColor` with the ambient getter taking the
+old name in the same run: the rewrite is one pass, so a swap or a chain is fine), moves its registration in `config/symbols_recovered.txt` and
+`config/symbol_addrs.txt`, replaces its `config/name_sources.txt` line, and rewrites the allowlists and baselines that spell it
+(`config/proto_conflicts_baseline.txt`, `config/retail_view_allowlist.txt`, ...). The registrations of a renamed address that are placeholders
+leave `config/symbols_recovered.txt` (CONTRIBUTING: drop the placeholder line), and its twin-group line leaves `config/name_twins_allowlist.txt`.
+
 `tools/rename_tasks.py` plans the names the task-name strings give: `kwlnTaskCreate(parent, "name", priority,
 update, destroy, work)` names its task in the binary (a literal, or a `D_` string read from `image.bin`), the
 argument position gives the callback its role, and a callback used by one task, or a creator that makes one task,

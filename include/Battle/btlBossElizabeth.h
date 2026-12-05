@@ -24,14 +24,14 @@ u32 btlBossFlagPairOk(BtlUnit* first, BtlUnit* second);
 void FUN_002fe0b0(float scale, const RwRGBA* color, s32 blendMode, s32 testMode, RwTextureFilterMode textureFilter);
 void FUN_002fe780(f32 scale, const RwRGBA* centerColor, const RwRGBA* edgeColor, s32 blendMode, s32 testMode);
 BtlPacketUpdateFunc FUN_002fded0(s16 param);
-u32 func_002fa240(void);
+u32 btlBossPlaceUnits(void);
 
-u32 func_002fb690(void);
+u32 btlBossRunEnemyDeadHook(void);
 
-u32 FUN_002fd500(void);
+u32 btlBossHasPakTask(void);
 
 u32 func_002fcaa0(BtlAction* action, struct BtlFormationState** outSlots);
 
-s32 FUN_002fd2e0(BtlAction* action, u16 kind);
+s32 btlBossStartScriptProcedure(BtlAction* action, u16 kind);
 
 #endif

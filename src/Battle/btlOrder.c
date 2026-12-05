@@ -88,7 +88,7 @@ u32 btlOrderRemoveActionAll(BtlAction* action)
 }
 
 // FUN_0029a380
-u32 FUN_0029a380(BtlAction* action)
+u32 btlOrderAppendAction2(BtlAction* action)
 {
     BtlAction** actions;
     u32 i;
@@ -137,7 +137,7 @@ u32 FUN_0029a3e0(BtlAction* action)
 }
 
 // FUN_0029a470
-u32 FUN_0029a470(BtlAction* action)
+u32 btlOrderMoveActionToFront(BtlAction* action)
 {
     BtlAction** actions;
     u32 i;
@@ -209,7 +209,7 @@ u32 FUN_0029a4f0(BtlAction* action)
 }
 
 // FUN_0029a570
-void FUN_0029a570(void)
+void btlOrderSortByAgility(void)
 {
     u32 count;
     BtlAction** scan;
@@ -260,7 +260,7 @@ void FUN_0029a570(void)
     } while (swapped != 0);
 }
 
-/* measured: FUN_0029a690 is 32 edits against retail without opt_loop_invariants on and 23 without opt_lifetimes on, 0
+/* measured: btlOrderMoveGenusFirst is 32 edits against retail without opt_loop_invariants on and 23 without opt_lifetimes on, 0
  * with both. The list cursor and the counter serve both loops: opt_lifetimes gives their second live range a register
  * of its own, numbered after the hoisted `(u16)genus` (retail: counter $t1, cursor $t2, genus $t3, flag $t4), which
  * a second pair of locals cannot reproduce (5 edits at best: declared locals are all numbered before the hoisted
@@ -271,7 +271,7 @@ void FUN_0029a570(void)
 // FUN_0029a690
 /* Bubbles the action order so that actions of units of the given genus come before a neighbour of another genus
  * (one adjacent exchange per pair and pass, until a pass exchanges nothing). */
-void FUN_0029a690(u16 genus)
+void btlOrderMoveGenusFirst(u16 genus)
 {
     u32 count;
     BtlAction** actions;
@@ -349,7 +349,7 @@ static inline u16 btlOrderPlayerChance(u16 turn)
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 // FUN_0029a750
-/* Rebuilds the turn order: sorts the list (FUN_0029a570), splits the waiting actions into party and enemy lots
+/* Rebuilds the turn order: sorts the list (btlOrderSortByAgility), splits the waiting actions into party and enemy lots
  * (party weights from the table, enemies 10 each), draws each side into a random order by weight and merges the two
  * orders slot by slot behind the action in progress. */
 void FUN_0029a750(void)
@@ -372,7 +372,7 @@ void FUN_0029a750(void)
     BtlAction* action;
     u16 outputCount;
 
-    FUN_0029a570();
+    btlOrderSortByAgility();
     actions = gBtl->order.actions;
     playerCount = 0;
     enemyCount = 0;

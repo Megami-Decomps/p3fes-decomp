@@ -91,20 +91,20 @@ void K_FldFrame_CtlRotate(KwlnTask* collisCtlTask, const RwV3d* axis, f32 angle)
 KwlnTask* K_FldFrame_CreateDeathSeTask(KwlnTask* parent, FldUnit* unit);
 u32 func_001a9180(const KwlnTask* task);
 void func_001b00c0(KwlnTask* task);
-void func_001a9470(KwlnTask* task);
+void K_FldFrame_StopAllEplSlots(KwlnTask* task);
 KwlnTask* func_001a9080(KwlnTask* parent, const char* path, u32 state, HCdvd* cdvd);
-KwlnTask* func_001a96c0(KwlnTask* parent);
+KwlnTask* K_FldFrame_CreateEplDelayTask(KwlnTask* parent);
 void func_001a9850(void);
-void func_001add40(KwlnTask* collisCtlTask);
+void K_FldFrame_UpdateCollisGrid(KwlnTask* collisCtlTask);
 void func_001ae0d0(KwlnTask* collisCtlTask);
-void func_001b0240(KwlnTask* task, s32 mode);
-void func_001b0250(KwlnTask* task, s32 turnMode);
+void K_FldFrame_SetMovePathMode(KwlnTask* task, s32 mode);
+void K_FldFrame_SetMoveTurnMode(KwlnTask* task, s32 turnMode);
 u32* func_001b01b0(KwlnTask* task, s32 index);
 
 s32 func_001a93d0(const KwlnTask* task, s32 index);
 void func_001a9760(KwlnTask* task, u32 value, const RwV3d* position, u32 sound, u32 flags);
 void func_001aaac0(KwlnTask* task, u32 value);
-void func_001adc20(KwlnTask* collisCtlTask, const RwV3d* position);
+void K_FldFrame_CtlSetPosition(KwlnTask* collisCtlTask, const RwV3d* position);
 u32 func_001aff70(KwlnTask* task, s32 duration);
 void func_001b0230(KwlnTask* task, s32 pointCount);
 

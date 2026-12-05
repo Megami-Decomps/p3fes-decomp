@@ -66,7 +66,7 @@ extern const char D_00679A4A[];
 #include "Script/scrScriptProcess.h"
 #include "libm.h"
 extern s32 func_001a91b0(KwlnTask* task, void* data);
-extern void func_001a9390(KwlnTask* task, s32 index, u16 value);
+extern void K_FldFrame_SetEplSlotStatus(KwlnTask* task, s32 index, u16 value);
 extern RwMatrix* func_004c2fb0(RwMatrix* matrixOut, RwMatrix* matrixIn);
 extern u16 func_002ffb00(DatUnitGenusBase* genus);
 
@@ -133,10 +133,10 @@ static inline s32 PeriodicFindFreeSlot(PeriodicWork* work)
  * and 0x001d9b84) before it branches on it. */
 static inline s32 PeriodicReaperIs(s32 state)
 {
-    return (func_001d3830(K_Field_Get()->reaperTask) == state) ? 1 : 0;
+    return (K_FldUnit_GetReaperCountdownStage(K_Field_Get()->reaperTask) == state) ? 1 : 0;
 }
 
-/* Lists the active party members that are down: the scan of the func_001d9310 family that has no out-of-line copy.
+/* Lists the active party members that are down: the scan of the K_Encount_ListPartyBelow30PercentHp family that has no out-of-line copy.
  * It is a helper with locals of its own: retail colours its counter before the slot search that precedes it, which
  * a local of K_Support_UpdateSupporterProcTask cannot be (those are numbered ahead of every expanded helper's). */
 static inline s32 PeriodicListDown(EncounterRecord* record)
@@ -212,7 +212,7 @@ void* K_Support_UpdateSupporterProcTask(KwlnTask* task)
             /* A check that compiles to nothing: only its slot search (with the assert) is left at 0x001d9bd8. */
             slot = PeriodicFindFreeSlot(work);
             slot = PeriodicFindFreeSlot(work);
-            if (func_001d9310(&work->records[slot]) != 0)
+            if (K_Encount_ListPartyBelow30PercentHp(&work->records[slot]) != 0)
             {
                 work->scriptTask[slot] = scrCreateTaskFromHeader(10, gFldFukaScript, 4);
                 func_0035c1a0(work->scriptTask[slot], &work->records[slot]);
@@ -226,7 +226,7 @@ void* K_Support_UpdateSupporterProcTask(KwlnTask* task)
                 work->state = 3;
             }
             slot = PeriodicFindFreeSlot(work);
-            if (func_001d96a0(&work->records[slot]) != 0)
+            if (K_Encount_ListPartyBetween30And60PercentHp(&work->records[slot]) != 0)
             {
                 work->scriptTask[slot] = scrCreateTaskFromHeader(10, gFldFukaScript, 6);
                 func_0035c1a0(work->scriptTask[slot], &work->records[slot]);
@@ -296,7 +296,7 @@ u32 func_001d9fd0(KwlnTask* task)
 }
 
 // FUN_001da000
-void func_001da000(KwlnTask* task, u32 disabled)
+void K_Support_SetPeriodicDisabled(KwlnTask* task, u32 disabled)
 {
     PeriodicWork* work;
 
@@ -585,7 +585,7 @@ void* K_Support_UpdateTraestProcTask(KwlnTask* task);
 #pragma push
 #pragma opt_loop_invariants on /* measured: K_Support_UpdateTraestProcTask 0 edits with opt_loop_invariants on, 39 without (the table address and the constants 1 and ~2 are hoisted out of the party loop) */
 // FUN_001dc6f0
-/* Field effect task: starts effect 5 at a point 240 above the hero; from count 41 on it calls func_001d4180 and
+/* Field effect task: starts effect 5 at a point 240 above the hero; from count 41 on it calls K_FldUnit_DestroyPcBadstatTasks and
  * clears flag 2 of every active party member's resource (in mode 1 it then fades out and ends); it ends at count 84. */
 void* K_Support_UpdateTraestProcTask(KwlnTask* task)
 {
@@ -600,7 +600,7 @@ void* K_Support_UpdateTraestProcTask(KwlnTask* task)
             RwV3d pos;
             pos = mdlGetMatrix(gFldUnitsPc[0].mdl)->pos;
             pos.y += 240.0f;
-            func_001a9390(work->eplTask, func_001a91b0(work->eplTask, &pos), 5);
+            K_FldFrame_SetEplSlotStatus(work->eplTask, func_001a91b0(work->eplTask, &pos), 5);
             work->timer = 0;
             work->state++;
         }
@@ -613,7 +613,7 @@ void* K_Support_UpdateTraestProcTask(KwlnTask* task)
                 /* A signed counter against the array's size: retail's test is unsigned (`sltiu` at 0x001dc84c). */
                 s32 i;
 
-                func_001d4180();
+                K_FldUnit_DestroyPcBadstatTasks();
                 for (i = 0; i < ARRAY_SIZE(gFldUnitsPc); i++)
                 {
                     if (K_FldUnit_IsPcActive(i))
@@ -675,7 +675,7 @@ KwlnTask* K_Support_CreateTraestProcTask(KwlnTask* parent, u32 mode)
 }
 
 // FUN_001dca10
-void func_001dca10(void)
+void K_Support_LoadFieldIconTextures(void)
 {
     HCdvd* cdvd;
 
@@ -733,7 +733,7 @@ void* K_Support_UpdateFieldIconDrawTask(KwlnTask* task)
         f32 nearPlane;
 
         /* The icon follows the model's attach point 2 (30 above it), or floats 120 above its origin. */
-        if (func_00318ed0(work->model, 2, &pos) == 0)
+        if (mdlGetHelperPosition(work->model, 2, &pos) == 0)
         {
             pos = mdlGetMatrix(work->model)->pos;
             pos.y += 120.0f;

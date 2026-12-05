@@ -30,7 +30,7 @@
 #include "Script/scrTraceCode.h"
 #include "Battle/btlSupport.h"
 
-void FUN_002dc550(BtlAction* action, u32 flags);
+void btlSupportClearBadStatusTurns(BtlAction* action, u32 flags);
 typedef s32 (*BtlTargetEffectFn)(BtlAction*, s32, s32, s32);
 extern BtlTargetEffectFn D_006978F0[];
 extern void fclMiscSetDoneFlag(void);
@@ -163,7 +163,7 @@ typedef struct BtlTargetActionPacketWork
     BtlAction* action;
 } BtlTargetActionPacketWork;
 
-/* Removing this loses FUN_002d1600 (MATCH nd0 -> MISMATCH nd28) - measured W161. */
+/* Removing this loses btlTargetGetGenusMask (MATCH nd0 -> MISMATCH nd28) - measured W161. */
 /* Declaration notes: these raw FUN/LAB/DAT symbols are retained where no canonical
  * target-module API has been established.  btlPacketCreate is btlPacketCreate;
  * FUN_00300580/FUN_0030b5a0/FUN_0030b5e0/FUN_003005e0 are datCalc status/dead,
@@ -255,7 +255,7 @@ typedef struct BtlTargetNeighborWorld {
 #pragma opt_loop_invariants on
 #pragma opt_loop_invariants off
 
-/* Removing this loses FUN_002d5eb0 (MATCH nd0 -> MISMATCH nd66) - measured W161. */
+/* Removing this loses btlActionAnyTargetResultHasDownStatus (MATCH nd0 -> MISMATCH nd66) - measured W161. */
 #pragma opt_loop_invariants on
 #pragma opt_loop_invariants off
 
@@ -277,7 +277,7 @@ typedef struct BtlTargetNeighborWorld {
 #pragma opt_loop_invariants off
 
 /* Removing this loses FUN_002d5e10 (MATCH nd0 -> MISMATCH nd1) - measured W161. */
-u16 btlTargetGetUnitIndex(BtlTarget* target);
+u16 btlTargetGetGenusMask(BtlTarget* target);
 
 /* measured: FUN_002d7560 nd 308 -> 0 with opt_loop_invariants on (gBtl is hoisted out of the reward-slot loops). */
 #pragma push
@@ -426,7 +426,7 @@ u32 FUN_002d79a0(void *arg)
     }
     if ((gBtl->flags & 0x20) != 0)
     {
-        FUN_002dc550(action, work->result.statusFlags);
+        btlSupportClearBadStatusTurns(action, work->result.statusFlags);
         datCalcSetBadStatus(unit->datUnit, work->result.statusFlags);
         datCalcClearBadStatus(unit->datUnit, work->result.otherStatusFlags);
     }
@@ -583,7 +583,7 @@ u32 FUN_002d8040(void* arg)
 }
 
 // FUN_002d8070
-void FUN_002d8070(void* arg)
+void btlTargetRecordPacketReleaseUnitRef(void* arg)
 {
     BtlTargetActionPacketWork* work = (BtlTargetActionPacketWork*)arg;
     work->action->unit->packetCount--;
@@ -605,14 +605,14 @@ BtlPacket* btlTargetCreateRecordPacket(BtlAction* action)
 
     packet->initFunc = func_002d8020;
     packet->updateFunc = FUN_002d8040;
-    packet->destroyFunc = FUN_002d8070;
+    packet->destroyFunc = btlTargetRecordPacketReleaseUnitRef;
     work = (BtlTargetActionPacketWork*)packet->workData;
     work->action = action;
     return packet;
 }
 
 // FUN_002d80f0
-void func_002d80f0(void* arg)
+void btlTargetHitPacketAddUnitRef(void* arg)
 {
     BtlTargetActionPacketWork* work = (BtlTargetActionPacketWork*)arg;
     work->action->unit->packetCount++;
@@ -692,7 +692,7 @@ u32 FUN_002d8110(void* workData)
 }
 
 // FUN_002d8310
-void func_002d8310(void* arg)
+void btlTargetHitPacketReleaseUnitRef(void* arg)
 {
     BtlTargetActionPacketWork* work = (BtlTargetActionPacketWork*)arg;
     work->action->unit->packetCount--;
@@ -705,9 +705,9 @@ BtlPacket* btlTargetCreateHitPacket(BtlAction* action)
     BtlPacket* packet = btlPacketCreate(0x702, sizeof(BtlTargetActionPacketWork));
     BtlTargetActionPacketWork* work;
 
-    packet->initFunc = func_002d80f0;
+    packet->initFunc = btlTargetHitPacketAddUnitRef;
     packet->updateFunc = FUN_002d8110;
-    packet->destroyFunc = func_002d8310;
+    packet->destroyFunc = btlTargetHitPacketReleaseUnitRef;
     work = (BtlTargetActionPacketWork*)packet->workData;
     work->action = action;
     return packet;
@@ -735,7 +735,7 @@ int FUN_002d8390(void)
   if (selector > 5) {
     return -1;
   }
-  comparison = FUN_002d4cf0(2, 0x80000);
+  comparison = btlTargetGetAverageLevel(2, 0x80000);
   level = datCalcGetLevel(gBtl->actionList.head->unit->datUnit);
   difference = (s32)(comparison - (level & 0xff)) >= 4;
   hasStatus = 0;
@@ -1051,7 +1051,7 @@ s32 FUN_002d8b40(BtlAction* action)
     {
         if ((s32)gBtl->actionList.head->unk_20 < 3)
         {
-            if (func_002ddc10(6) == 0)
+            if (btlSupportIsCharEventFlagSet(6) == 0)
             {
                 return 0xce;
             }
@@ -1060,13 +1060,13 @@ s32 FUN_002d8b40(BtlAction* action)
     }
     if (hpPercent > 0x1e)
     {
-        if (func_002ddc10(6) == 0)
+        if (btlSupportIsCharEventFlagSet(6) == 0)
         {
             return 0xcf;
         }
         return 0xd2;
     }
-    if (func_002ddc10(6) == 0)
+    if (btlSupportIsCharEventFlagSet(6) == 0)
     {
         return 0xd0;
     }
@@ -1163,7 +1163,7 @@ s32 FUN_002d8e80(BtlAction* action, s32 mode)
     }
     else
     {
-        if (func_002ddc10(6) == 0)
+        if (btlSupportIsCharEventFlagSet(6) == 0)
         {
             result = 0xe6;
         }
@@ -1189,17 +1189,17 @@ s32 FUN_002d8e80(BtlAction* action, s32 mode)
  *   btlUnitFindFromId. If the TU keeps raw retail aliases instead, map these
  *   to FUN_002FFBC0, FUN_00300580, FUN_0030B5A0, FUN_0016F190,
  *   FUN_0017D800, and FUN_00289030 respectively.
- * - Unresolved retail helpers required by these bodies are FUN_002d1600,
+ * - Unresolved retail helpers required by these bodies are btlTargetGetGenusMask,
  *   FUN_00308860, FUN_002db9f0, FUN_002dba80, btlGetPreloadTarget, FUN_002db650,
  *   FUN_002ff790, btlGetEncountId, FUN_003a3010, FUN_003c8dd0,
- *   FUN_003c8de0, FUN_003c8ea0, FUN_0029adf0, FUN_0029a380,
+ *   FUN_003c8de0, FUN_003c8ea0, FUN_0029adf0, btlOrderAppendAction2,
  *   FUN_00289650, bpRoot001fdd40, and the recursive FUN_002daa20/FUN_002db2a0.
  * - FUN_002db2a0 intentionally leaves threshold unchanged when both 0x140
  *   and 0x141 are clear, matching retail's uninitialized saved-register path;
  *   normal retail call paths select one of those flags.
  */
 
-/* Removing this loses FUN_002dc550 (MATCH nd0 -> MISMATCH nd52) - measured W161. */
+/* Removing this loses btlSupportClearBadStatusTurns (MATCH nd0 -> MISMATCH nd52) - measured W161. */
 
 
 /* Removing this loses FUN_002dcbc0 (MATCH nd0 -> MISMATCH nd64) - measured W161. */
@@ -1755,7 +1755,7 @@ s32 FUN_002d9aa0(BtlAction* action, u32 flags)
 
 
 
-/* Removing this loses func_002c0970 (MATCH nd0 -> MISMATCH nd12) - measured W161. */
+/* Removing this loses btlTargetSelectionSelectByUid (MATCH nd0 -> MISMATCH nd12) - measured W161. */
 /* Removing this loses FUN_002c09f0 (MATCH nd0 -> MISMATCH nd50) - measured W161. */
 
 
@@ -1842,7 +1842,7 @@ s32 FUN_002d9aa0(BtlAction* action, u32 flags)
 
 
 
-/* W322 probe: func_002c3770 with opt_loop_invariants on improved normalized_diff 817 -> 808 (object 1056/1136). */
+/* W322 probe: btlAICommandPickAi with opt_loop_invariants on improved normalized_diff 817 -> 808 (object 1056/1136). */
 
 
 
@@ -2342,7 +2342,7 @@ s32 FUN_002d9d70(BtlAction* action)
     }
     for (i = 0; i < 4; i++) {
         pcId = datGetPartyId(i);
-        if (pcId > 0 && pcId < 0xb && FUN_00288fe0(0, pcId) == 0) {
+        if (pcId > 0 && pcId < 0xb && btlUnitFindByGenusAndCharId(0, pcId) == 0) {
             for (slot = 0; slot < 4U; slot++) {
                 DatUnitPc* member = gBtl->startInfo.partyUnits[slot];
 
@@ -2500,13 +2500,13 @@ s32 FUN_002da810(BtlAction* action)
     switch (action->target.commandId)
     {
         case 1:
-            if (btlTargetGetUnitIndex(&action->target) == 1)
+            if (btlTargetGetGenusMask(&action->target) == 1)
             {
                 return 0x18f;
             }
             break;
         case 2:
-            if (btlTargetGetUnitIndex(&action->target) == 2 &&
+            if (btlTargetGetGenusMask(&action->target) == 2 &&
                 datCalcIsSpecialItem(action->target.specificId) != 0)
             {
                 return 0x190;
@@ -2832,7 +2832,7 @@ void FUN_002dae30(u32 advance)
                                 selected->unk_0a |= 1;
                                 bpRoot001fdd40();
                                 action->unk_16 = 0x11;
-                                FUN_0029a380(action);
+                                btlOrderAppendAction2(action);
                                 gBtl->unk_a06 |= 1;
                                 queuedAction = 1;
                                 FUN_002db2a0(0);
@@ -2843,7 +2843,7 @@ void FUN_002dae30(u32 advance)
                         if (FUN_0029adf0(gBtl->actionList.head) == 0)
                         {
                             gBtl->actionList.head->unk_16 = 0x13;
-                            FUN_0029a380(gBtl->actionList.head);
+                            btlOrderAppendAction2(gBtl->actionList.head);
                             queuedAction = 1;
                             gBtl->unk_a04 &= (u16)~2;
                         }
@@ -2852,7 +2852,7 @@ void FUN_002dae30(u32 advance)
                         if (FUN_0029adf0(gBtl->actionList.head) == 0)
                         {
                             gBtl->actionList.head->unk_16 = 7;
-                            FUN_0029a380(gBtl->actionList.head);
+                            btlOrderAppendAction2(gBtl->actionList.head);
                             queuedAction = 1;
                             gBtl->unk_a04 &= (u16)~4;
                         }
@@ -3057,7 +3057,7 @@ u32 btlTargetSimpleCommand(void* data)
 }
 
 // FUN_002db800
-BtlPacket* FUN_002db800(u16 command, u32 param)
+BtlPacket* btlTargetCreateSimplePacket(u16 command, u32 param)
 {
     BtlPacket* packet = btlPacketCreate(0x801, 8);
     BtlTargetSimpleWork* work;
@@ -3111,7 +3111,7 @@ void btlMsg002db960(void)
 }
 
 // FUN_002db980
-void FUN_002db980(void)
+void btlReleaseSoundBank(void)
 {
     HCdvd* cdvd = gBtl->soundBankCdvd;
     if (cdvd != NULL)

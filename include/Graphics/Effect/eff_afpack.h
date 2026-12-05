@@ -6,7 +6,7 @@
 
 void* AfPackUpdateAfterEffectRenderTask(KwlnTask* task);
 struct BtlResult;
-KwlnTask* func_001ef500(const struct BtlResult* params);
+KwlnTask* brRootCreateBattleResultTask(const struct BtlResult* params);
 
 void func_001ef340(void* owner);
 

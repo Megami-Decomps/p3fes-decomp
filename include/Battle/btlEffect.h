@@ -1,7 +1,7 @@
 #ifndef BTLEFFECT_H
 #define BTLEFFECT_H
 
-#include "Battle/btlFormationActions.h"
+#include "Battle/btlAIPickTable.h"
 #include "Utils.h"
 #include "Battle/btlFormation.h"
 #include "Battle/btlUnit.h"
@@ -42,7 +42,7 @@ typedef struct BtlMenuTask
     KwlnTask* task;             // 0x10
 } BtlMenuTask;
 
-/* Fixed pool of effect nodes (0x30 of them) handed out by func_002bb7d0. */
+/* Fixed pool of effect nodes (0x30 of them) handed out by btlEffectAllocPool. */
 typedef struct BtlEffectPool
 {
     BtlEffectNode* node[0x30]; // 0x00
@@ -138,27 +138,27 @@ BtlPacket* btlEffectCreateReleasePacket(u16 mode);
 BtlPacket* btlFormationDispatchPacketNew(BtlUnit* arg0, BtlUnit* arg1, BtlUnit* arg2);
 void func_002bb770(void);
 void func_002bc2f0(void);
-BtlEffectPool* func_002bb7d0(void);
-void func_002bb8f0(BtlEffectPool* pool);
-void func_002bbd00(BtlEffectHandle* handle);
+BtlEffectPool* btlEffectAllocPool(void);
+void btlEffectFreePool(BtlEffectPool* pool);
+void btlEffectDestroyHandle(BtlEffectHandle* handle);
 void func_002bbe00(BtlEffectHandle* handle);
-u32 func_002bbfa0(s32 mask);
+u32 btlEffectGetSlotIdFromMask(s32 mask);
 void func_002bc0e0(s32 mask, RwRGBA* color);
 void func_002bc420(void* workData);
 u32 func_002bc480(void* workData);
-void func_002bc6d0(void);
+void btlEffectLoadShadowFormations(void);
 u32 func_002bc830(void* arg);
 const char* func_00173220(u16 id);
 void func_001fe9b0(const char* text);
-void func_002bccd0(BtlUnit* unit, u32 skill);
-void func_002bcde0(BtlUnit* unit, BtlUnitGauge* gauges);
+void btlEffectShowSkillCastMessage(BtlUnit* unit, u32 skill);
+void btlEffectInitUnitGauges(BtlUnit* unit, BtlUnitGauge* gauges);
 u32 func_002bd080(void* workData);
 u32 func_002bd2e0(void* workData);
-u32 func_002bd4f0(void* workData);
+u32 btlEffectUpdateSkillNameMessagePacket(void* workData);
 u32 func_002bd5f0(void* workData);
-u32 func_002bd6f0(void* workData);
-u32 func_002bd7e0(void* workData);
-BtlPacket* func_002bdbd0(BtlUnit* attacker, BtlUnit* target, s32 skillId, u16 attackFlags, u16 reactionFlags, u16 hitCount, u16 hitIndex, const void* payload);
+u32 btlEffectUpdateCommandNameMessagePacket(void* workData);
+u32 btlEffectUpdateCastMessagePacket(void* workData);
+BtlPacket* btlFormationCreate050aPacket(BtlUnit* attacker, BtlUnit* target, s32 skillId, u16 attackFlags, u16 reactionFlags, u16 hitCount, u16 hitIndex, const void* payload);
 u32 func_002bdcd0(void* workData);
 BtlPacket* func_002bddd0(void);
 u16 func_002bde10(BtlAction* actor, u16* output);
@@ -168,7 +168,7 @@ u32 func_002BE5F0(u32 unused, BtlAction* action);
 void func_002BE610(FormationMenuState* menu);
 u32 func_002be620(FormationMenuState* menu, BtlAction* action);
 u32 func_002be9e0(FormationMenuState* menu, BtlAction* action);
-u16 func_002becc0(void);
+u16 btlEffectGetBattleCommandCalcState(void);
 u32 func_002be2f0(FormationMenuState* menu);
 void func_002bed10(void);
 void* btlEffectUpdateBattleCommandDrawTask(KwlnTask* task);
@@ -183,7 +183,7 @@ u32 btlCond_ENID(BtlAction* action, u32 charId);
 u32 btlCond_FRHOJO(BtlAction* action, u32 status);
 u32 btlCond_ENHOJO(BtlAction* action, u32 status);
 u32 btlCond_ESCAPE(BtlAction* action, s32 unused);
-void func_002bf9b0(void);
+void btlEffectDrawAllUnitHpGauges(void);
 BtlPacket* func_002bfae0(void);
 u32 func_002bfb90(void* workData);
 void func_002f5030(BtlAction* action);
@@ -201,8 +201,8 @@ u32 func_002cded0(void);
 u32 func_002ce010(void);
 u32 func_002ce090(void);
 u32 func_002ce440(void);
-u32 func_002ce4e0(void);
-u32 func_002cfa40(void);
+u32 btlAICommandScriptPickLowestHpEc(void);
+u32 btlAICommandScriptPickLowestHpPc(void);
 u32 func_002d0760(void);
 u32 func_002d0860(void);
 u32 func_002c7540(void);
@@ -223,7 +223,7 @@ u32 func_002d0270(void);
 void func_002c0070(BtlAction* action, BtlTargetSelection* selection);
 void btlFormationEntrySetSelected(BtlTargetSelection* selection, const BtlAction* target);
 BtlAction* func_002c08c0(BtlTargetSelection* selection);
-u32 func_002c0970(BtlTargetSelection* selection);
+u32 btlTargetSelectionSelectByUid(BtlTargetSelection* selection);
 #include "Battle/btlEffectTarget.h"
 u32 func_002cfeb0(void);
 u32 func_002d0150(void);
@@ -255,7 +255,7 @@ s16 btlPacketGetValue(BtlEffectHandle* handle);
 void btlPacketSetTag();
 BtlPacket* btlEffectCreateMessagePacket(const RwRGBA* color, u16 fadeMode);
 void func_002bc9c0(f32 x, f32 y, f32 width, f32 height, f32 textureX, f32 textureY, u32 color, const RwRaster* raster);
-void func_002bce10(BtlUnit* unit, f32 offsetX, f32 offsetY, u32 color, BtlUnitGauge* gauge);
+void btlEffectDrawUnitHpGauge(BtlUnit* unit, f32 offsetX, f32 offsetY, u32 color, BtlUnitGauge* gauge);
 void func_002c0ac0(BtlAction* action, BtlTargetSelection* selection);
 void btlEffectResetEntry(u16 *node);
 u32 func_002bc7b0(void* workData);

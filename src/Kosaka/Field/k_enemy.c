@@ -46,7 +46,7 @@ HCdvd* K_FldEnemy_RequestTable(void)
 
 
 
-/* Removing this loses FUN_001cd8e0 (MATCH nd0 -> MISMATCH nd82) - measured W161. */
+/* Removing this loses K_FldUnit_ResetPcModelSlots (MATCH nd0 -> MISMATCH nd82) - measured W161. */
 
 
 
@@ -60,7 +60,7 @@ HCdvd* K_FldEnemy_RequestTable(void)
 
 
 
-/* Removing this worsens func_001ce960 (nd2894 -> nd3129) - measured W161. */
+/* Removing this worsens K_FldUnit_SetupPcUnits (nd2894 -> nd3129) - measured W161. */
 
 
 
@@ -94,7 +94,7 @@ typedef struct FldMarkerListNode
 // Measured opt_loop_invariants on: nd491 -> 418, object 804/864; retained (under window).
 
 
-/* Removing this worsens func_001d1360 (nd448 -> nd516) - measured W161. */
+/* Removing this worsens K_FldUnit_RestoreEcUnits (nd448 -> nd516) - measured W161. */
 
 
 

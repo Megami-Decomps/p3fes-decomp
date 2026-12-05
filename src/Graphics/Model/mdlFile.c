@@ -174,7 +174,7 @@ typedef struct MdlNpcModelRemap {
 extern MdlNpcModelRemap DAT_0069aee0[4];
 /* Ascending ids of the NPC models that have seasonal variants. */
 extern u16 DAT_0069af00[0xbe];
-void func_0031b4a0(char* param_1,u16 param_2);
+void mdlFileFormatNpcModelPath(char* param_1,u16 param_2);
 u32 func_0031b680(int param_1,int param_2,int *param_3,int *param_4);
 void func_0031c000(char* param_1,u16 param_2);
 u32 func_0031c820(u16 param_1,u16 param_2,char* param_3);
@@ -195,11 +195,11 @@ u32 FUN_0031d900(MdlEffectListNode **list, MdlEffectListNode *source, u16 matrix
 void FUN_0031f6d0(MdlCueOwner *owner, u16 a, u16 b, u16 c);
 
 
-/* measured: func_0031b4a0 nd 299 -> 0 with opt_loop_invariants on (the remap and table loops keep their bases in registers). */
+/* measured: mdlFileFormatNpcModelPath nd 299 -> 0 with opt_loop_invariants on (the remap and table loops keep their bases in registers). */
 #pragma push
 #pragma opt_loop_invariants on
 /* Seasonal NPC model remap: the first table entry whose flag is set and whose source id matches. Retail inlines it
- * into func_0031b4a0 (the loop exit and the early return merge in one register). */
+ * into mdlFileFormatNpcModelPath (the loop exit and the early return merge in one register). */
 static inline u16 mdlNpcRemapModel(u32 id)
 {
     s32 i;
@@ -213,7 +213,7 @@ static inline u16 mdlNpcRemapModel(u32 id)
 }
 
 // FUN_0031B4A0
-void func_0031b4a0(char* dst, u16 id)
+void mdlFileFormatNpcModelPath(char* dst, u16 id)
 {
     s32 seasonal;
     u32 index;
@@ -559,7 +559,7 @@ void func_0031c000(char *dst, u16 id)
             modelId = DAT_0069b0d0[category];
         }
     }
-    func_0031b4a0(dst, modelId);
+    mdlFileFormatNpcModelPath(dst, modelId);
 }
 /* measured: func_0031c1d0 nd 34 -> 0 with opt_common_subs off (retail widens the weapon id for each use in the pair cases; the explicit `rightId`
  * is the one widened copy retail shares in category 1). */
@@ -1148,7 +1148,7 @@ u32 mdlFileResolvePackPath(u16 type, u16 id, char* dst)
 
 
 // FUN_0031D6B0
-u32 func_0031d6b0(void)
+u32 mdlEffectListCreate(void)
 {
     u32 list;
 
@@ -1161,7 +1161,7 @@ u32 func_0031d6b0(void)
 
 
 // FUN_0031D700
-u32 func_0031d700(MdlEffectListNode **source)
+u32 mdlEffectListCopy(MdlEffectListNode **source)
 {
     u32 copy;
     MdlEffectListNode *node;
@@ -1267,7 +1267,7 @@ void func_0031d9c0(MdlEffectListNode** list, Model* model)
         if (node->handle == NULL) {
             break;
         }
-        if (func_00318d10(model, node->matrixIndex, &matrix) == 0) {
+        if (mdlGetHelperMatrix(model, node->matrixIndex, &matrix) == 0) {
             matrix = model->mat;
         }
         if (model->id == 0xf1 && model->type == 2 &&
@@ -1328,7 +1328,7 @@ void mdlEffectListCallFlagged(u32 *list, s16 unusedIndex)
 }
 
 // FUN_0031DD40
-void func_0031dd40(u8 **list, const RwRGBA *color)
+void mdlEffectListSetColor(u8 **list, const RwRGBA *color)
 {
     void *payload;
     MdlEffectListNode *node;
@@ -1427,7 +1427,7 @@ void mdlEffectListReleaseHandles(u32 *list)
 
 
 // FUN_0031DFF0
-u32 FUN_0031dff0(const void *source, s32 size)
+u32 mdlCreateSharedWrapper(const void *source, s32 size)
 {
     MdlFileSharedResource *block;
     MdlRefWrapper *wrapper;
@@ -1446,7 +1446,7 @@ u32 FUN_0031dff0(const void *source, s32 size)
 
 
 // FUN_0031E0B0
-u32 func_0031e0b0(MdlRefWrapper *source)
+u32 mdlCloneSharedWrapper(MdlRefWrapper *source)
 {
     MdlRefWrapper *wrapper;
 
@@ -1898,7 +1898,7 @@ u32 func_0031ebe0(MdlCueOwner *owner)
 
 
 // FUN_0031EE80
-void func_0031ee80(MdlCue **dst, MdlCue **src)
+void mdlCueRetain(MdlCue **dst, MdlCue **src)
 {
     MdlCue *cue;
 
@@ -1913,7 +1913,7 @@ void func_0031ee80(MdlCue **dst, MdlCue **src)
 
 
 // FUN_0031EEB0
-void func_0031eeb0(MdlCueOwner *owner)
+void mdlCueOwnerInit(MdlCueOwner *owner)
 {
     owner->cue = 0;
     owner->startDelay = -1;
@@ -1926,7 +1926,7 @@ void func_0031eeb0(MdlCueOwner *owner)
 
 
 // FUN_0031EEE0
-void func_0031eee0(MdlCue **slot)
+void mdlCueRelease(MdlCue **slot)
 {
     MdlCue *cue;
 
@@ -2316,7 +2316,7 @@ void mdlApplyMaterialColorRow(void *row,void *material)
   rgba[0] = (u8)((u32)packedColor >> 0x10);
   rgba[3] = (u8)alpha;
 
-  FUN_001b5ae0((u32)material,rgba);
+  K_Fldrc_SetMaterialColorUserData((u32)material,rgba);
   return;
 }
 
@@ -3015,7 +3015,7 @@ void mdlAppendU32Entry(MdlU32List *list, u32 value)
 
 
 // FUN_003210A0
-RwTexture *FUN_003210a0(u32 index)
+RwTexture *mdlEffectGetTexture(u32 index)
 {
     return gEffectTextures[(u16)index];
 }
@@ -3024,7 +3024,7 @@ RwTexture *FUN_003210a0(u32 index)
 
 
 // FUN_003210C0
-RwTexture *FUN_003210c0(const TmxHeader *image)
+RwTexture *mdlFileCreateTmxTexture(const TmxHeader *image)
 {
     RwTexture *texture;
     u32 status;

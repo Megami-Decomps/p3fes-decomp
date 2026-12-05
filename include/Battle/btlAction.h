@@ -79,7 +79,7 @@ struct KwlnTask;
 
 // First action in the list (newest first) of the unit with this character id on one of `sideMask`'s sides whose status
 // `statusMask` leaves usable; bit 0x80000 of `statusMask` also requires the unit alive.
-BtlAction* func_002c0e30(u16 charId, u32 sideMask, u32 statusMask);
+BtlAction* btlActionFindByCharIdAndStatus(u16 charId, u32 sideMask, u32 statusMask);
 
 // 64 bytes. Candidate actions a target selection gathered (lives at BtlAction+0x88)
 typedef struct BtlTargetSelection

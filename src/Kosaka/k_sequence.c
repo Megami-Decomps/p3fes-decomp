@@ -31,7 +31,7 @@ extern u32 FUN_001ba5f0(u32 parentTask, u16 majorId, u16 minorId,
                         u8 param8, u8 param9, s16 param10,
                         s32 param11, s32 param12, s32 param13, s32 param14);
 extern u32 func_001a02c0(void);
-extern u32 func_001d6bc0(HCdvd* request, RwMatrix* matrix, f32* fov,
+extern u32 K_FldCamera_ReadCmr(HCdvd* request, RwMatrix* matrix, f32* fov,
                          u32* type, RwV3d* posOffset, f32* xzDeadZone,
                          f32* yDeadZone);
 typedef struct FldrcCloneRecord

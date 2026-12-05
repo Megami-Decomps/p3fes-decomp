@@ -29,7 +29,7 @@ void FUN_002fddb0(BtlUnit* unit, RwV3d* position);
 BtlActorGeometry* func_002fc410(BtlUnit* unit);
 BtlActorGeometry* func_002fc520(BtlUnit* unit);
 void* func_002f8810();
-void* func_002f87e0(u16 index);
+void* btlBossGetPakFile(u16 index);
 void btlBossInitEncounterResources();
 
 #endif

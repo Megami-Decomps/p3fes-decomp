@@ -86,7 +86,7 @@ typedef struct FormationUpdateResult {
   u16 value3;
   u32 value4;
 } FormationUpdateResult;
-extern BtlPacket* func_0027e310(u64 uid, u64 mask);
+extern BtlPacket* btlPacketFindWaitingByUid(u64 uid, u64 mask);
 extern s32 FUN_002d1a70(void);
 extern void FUN_00317a20(Model* param_1);
 /* Old-style on purpose (measured): retail calls these two without narrowing or, for func_0045a430, without an argument; the prototypes in
@@ -340,7 +340,7 @@ void func_002bb770(void)
 }
 
 // FUN_002BB7D0
-BtlEffectPool* func_002bb7d0(void)
+BtlEffectPool* btlEffectAllocPool(void)
 {
     BtlEffectPool* pool;
     u32 index;
@@ -369,7 +369,7 @@ BtlEffectPool* func_002bb7d0(void)
 }
 
 // FUN_002BB8F0 MATCHING
-void func_002bb8f0(BtlEffectPool* pool)
+void btlEffectFreePool(BtlEffectPool* pool)
 {
     u32 index;
     BtlEffectNode* node;
@@ -478,7 +478,7 @@ void btlUnitResourceClearFlag(void** units)
 }
 
 // FUN_002BBC00
-BtlEffectHandle* func_002bbc00(BtlUnit* owner)
+BtlEffectHandle* btlEffectCreateHandle(BtlUnit* owner)
 {
     BtlEffectHandle* handle;
     BtlEffectNode* node;
@@ -508,7 +508,7 @@ BtlEffectHandle* func_002bbc00(BtlUnit* owner)
 }
 
 // FUN_002BBD00 MATCHING
-void func_002bbd00(BtlEffectHandle* handle)
+void btlEffectDestroyHandle(BtlEffectHandle* handle)
 {
     BtlEffectNode* node;
 
@@ -524,7 +524,7 @@ void func_002bbd00(BtlEffectHandle* handle)
     }
     RwFree(node);
     if (handle->placement != 0) {
-        btlFormationSetPlacement(handle->placement);
+        btlFormationReleaseState(handle->placement);
         handle->placement = 0;
     }
     RwFree(handle);
@@ -573,7 +573,7 @@ void func_002bbe00(BtlEffectHandle* handle)
             node->counter = 0;
             node->flags = 0x200;
             if (handle->placement != 0) {
-                btlFormationSetPlacement(handle->placement);
+                btlFormationReleaseState(handle->placement);
                 handle->placement = 0;
             }
             if (handle->formationId != -1) {
@@ -600,7 +600,7 @@ void btlPacketSetTag(BtlEffectHandle* handle, u32 value)
 }
 
 // FUN_002BBFA0
-u32 func_002bbfa0(s32 mask)
+u32 btlEffectGetSlotIdFromMask(s32 mask)
 {
     if (mask == 0) {
         return 0xffffffff;
@@ -721,7 +721,7 @@ void func_002bc2f0(void)
     if ((gBtl->flags2 & 0x4000000) == 0) {
         for (formationIndex = 0; formationIndex < 0x3c; formationIndex++) {
             if (*btlEffectFormationSlot(gBtl, formationIndex) != 0) {
-                btlFormationSetPlacement(*btlEffectFormationSlot(gBtl, formationIndex));
+                btlFormationReleaseState(*btlEffectFormationSlot(gBtl, formationIndex));
                 *btlEffectFormationSlot(gBtl, formationIndex) = 0;
             }
         }
@@ -733,7 +733,7 @@ void func_002bc2f0(void)
         for (releaseIndex = 0; releaseIndex < 0x3c; releaseIndex++) {
             if (*btlEffectFormationSlot(gBtl, releaseIndex) != 0) {
                 RwFree((*btlEffectFormationSlot(gBtl, releaseIndex))->value);
-                btlFormationSetPlacement(*btlEffectFormationSlot(gBtl, releaseIndex));
+                btlFormationReleaseState(*btlEffectFormationSlot(gBtl, releaseIndex));
                 *btlEffectFormationSlot(gBtl, releaseIndex) = 0;
             }
         }
@@ -780,7 +780,7 @@ u32 func_002bc480(void* workData)
             if (loaded != 0) {
                 for (firstIndex = 0; firstIndex < 0x3c; firstIndex = firstIndex + 1) {
                     resource = H_Cdvd_ArchiveGetFile(gBtl->effectResource, firstIndex, &fileSize);
-                    gBtl->effectFormations[firstIndex] = func_002b8f90(2);
+                    gBtl->effectFormations[firstIndex] = btlFormationAllocState(2);
                     btlFormationSetSlot(gBtl->effectFormations[firstIndex], resource);
                 }
                 gBtl->flags = gBtl->flags | 0x40000;
@@ -792,7 +792,7 @@ u32 func_002bc480(void* workData)
         for (secondIndex = 0; secondIndex < 0x3c; secondIndex = secondIndex + 1) {
             bank = H_Cdvd_Request(PTR_s_battle_effect_ATC_D_BED_00696c80[secondIndex], 0);
             H_Cdvd_ReadSync(bank);
-            gBtl->effectFormations[secondIndex] = func_002b8f90(2);
+            gBtl->effectFormations[secondIndex] = btlFormationAllocState(2);
             data = RwMalloc(bank->fileSize, rwMEMHINTDUR_GLOBAL);
             size = bank->fileSize;
             memcpy(data, bank->fileMemory, size);
@@ -823,7 +823,7 @@ BtlPacket *btlEffectCreateLoadPacket(void)
 #pragma push
 #pragma opt_propagation off
 // FUN_002BC6D0
-void func_002bc6d0(void)
+void btlEffectLoadShadowFormations(void)
 {
     u32 index;
     HCdvd* bank;
@@ -833,7 +833,7 @@ void func_002bc6d0(void)
     for (index = 0; index < 1; index = index + 1) {
         bank = H_Cdvd_Request(PTR_s_battle_effect_SHADOW_S_BED_007cc6f0[index], 0);
         H_Cdvd_ReadSync(bank);
-        gBtlShadowFormations[index] = func_002b8f90(2);
+        gBtlShadowFormations[index] = btlFormationAllocState(2);
         data = RwMalloc(bank->fileSize, rwMEMHINTDUR_GLOBAL);
         size = bank->fileSize;
         memcpy(data, bank->fileMemory, size);
@@ -847,7 +847,7 @@ void func_002bc6d0(void)
 u32 func_002bc7b0(void* workData)
 {
     u16 * mode = workData;
-    FUN_00351bb0(*mode);
+    mdlEffectStartCrossfade(*mode);
     return 1;
 }
 
@@ -985,7 +985,7 @@ void func_002bc9c0(f32 x, f32 y, f32 width, f32 height, f32 textureX, f32 textur
 #pragma pop
 
 // FUN_002BCCD0
-void func_002bccd0(BtlUnit* unit, u32 skill)
+void btlEffectShowSkillCastMessage(BtlUnit* unit, u32 skill)
 {
     u16 id;
     u8 type;
@@ -1014,7 +1014,7 @@ void func_002bccd0(BtlUnit* unit, u32 skill)
 }
 
 // FUN_002BCDE0
-void func_002bcde0(BtlUnit* unit, BtlUnitGauge* gauges)
+void btlEffectInitUnitGauges(BtlUnit* unit, BtlUnitGauge* gauges)
 {
     gauges[0].pending = -1.0f;
     gauges[0].current = 1.0f;
@@ -1025,7 +1025,7 @@ void func_002bcde0(BtlUnit* unit, BtlUnitGauge* gauges)
 }
 
 // FUN_002bce10
-void func_002bce10(BtlUnit* unit, f32 offsetX, f32 offsetY, u32 color, BtlUnitGauge* gauge)
+void btlEffectDrawUnitHpGauge(BtlUnit* unit, f32 offsetX, f32 offsetY, u32 color, BtlUnitGauge* gauge)
 {
     RwV2d screen;
     BpTexFrameData* frame;
@@ -1192,7 +1192,7 @@ BtlPacket* btlPacketCreateHpRatio(BtlUnit* unit)
 
 
 // FUN_002BD4F0
-u32 func_002bd4f0(void* workData)
+u32 btlEffectUpdateSkillNameMessagePacket(void* workData)
 {
     BtlMessageWork* work = workData;
     u32 done;
@@ -1216,13 +1216,13 @@ u32 func_002bd4f0(void* workData)
 }
 
 // FUN_002BD590
-BtlPacket* btlEffectCreateSpriteFramePacket(BtlUnit* unit, u16 id)
+BtlPacket* btlEffectCreateSkillNameMessagePacket(BtlUnit* unit, u16 id)
 {
     BtlPacket *packet;
     BtlMessageWork *work;
 
     packet = btlPacketCreate(0x504, 0xc);
-    packet->updateFunc = func_002bd4f0;
+    packet->updateFunc = btlEffectUpdateSkillNameMessagePacket;
     work = packet->workData;
     work->unit = unit;
     work->id = id;
@@ -1258,7 +1258,7 @@ u32 func_002bd5f0(void* workData)
 }
 
 // FUN_002BD690
-BtlPacket* btlPacketCreateSpriteStep(BtlUnit* unit, u16 id)
+BtlPacket* btlEffectCreateTextMessagePacket(BtlUnit* unit, u16 id)
 {
     BtlPacket *packet;
     BtlMessageWork *work;
@@ -1273,7 +1273,7 @@ BtlPacket* btlPacketCreateSpriteStep(BtlUnit* unit, u16 id)
 }
 
 // FUN_002BD6F0
-u32 func_002bd6f0(void* workData)
+u32 btlEffectUpdateCommandNameMessagePacket(void* workData)
 {
     BtlMessageWork* work = workData;
     u32 result;
@@ -1299,13 +1299,13 @@ u32 func_002bd6f0(void* workData)
 }
 
 // FUN_002BD780
-BtlPacket* btlPacketCreateSpriteTable(BtlUnit* unit, u16 id)
+BtlPacket* btlEffectCreateCommandNameMessagePacket(BtlUnit* unit, u16 id)
 {
     BtlPacket *packet;
     BtlMessageWork *work;
 
     packet = btlPacketCreate(0x507, 0xc);
-    packet->updateFunc = func_002bd6f0;
+    packet->updateFunc = btlEffectUpdateCommandNameMessagePacket;
     work = packet->workData;
     work->unit = unit;
     work->id = id;
@@ -1314,13 +1314,13 @@ BtlPacket* btlPacketCreateSpriteTable(BtlUnit* unit, u16 id)
 }
 
 // FUN_002BD7E0
-u32 func_002bd7e0(void* workData)
+u32 btlEffectUpdateCastMessagePacket(void* workData)
 {
     BtlCastMessageWork* work = workData;
     u32 frame;
 
     if (work->frame == 0) {
-        func_002bccd0(work->unit, work->skill);
+        btlEffectShowSkillCastMessage(work->unit, work->skill);
     }
     frame = work->frame + 1;
     work->frame = frame;
@@ -1337,7 +1337,7 @@ BtlPacket* btlPacketCreateCastMessage(BtlUnit* unit, s32 messageId)
     BtlCastMessageWork* work;
 
     packet = btlPacketCreate(0x506, sizeof(*work));
-    packet->updateFunc = func_002bd7e0;
+    packet->updateFunc = btlEffectUpdateCastMessagePacket;
     work = packet->workData;
     work->unit = unit;
     work->skill = messageId;
@@ -1455,7 +1455,7 @@ void btlFormationDestroy050aPacket(void* work)
 }
 
 // FUN_002BDBD0
-BtlPacket* func_002bdbd0(BtlUnit* attacker, BtlUnit* target, s32 skillId, u16 attackFlags, u16 reactionFlags, u16 hitCount, u16 hitIndex, const void* payload)
+BtlPacket* btlFormationCreate050aPacket(BtlUnit* attacker, BtlUnit* target, s32 skillId, u16 attackFlags, u16 reactionFlags, u16 hitCount, u16 hitIndex, const void* payload)
 {
     BtlPacket* packet;
     BtlFormation050aWork* work;
@@ -1912,7 +1912,7 @@ void func_002bea80(FormationMenuState* menu, s16 offsetX, s16 offsetY)
 
 #pragma pop
 // FUN_002BECC0
-u16 func_002becc0(void)
+u16 btlEffectGetBattleCommandCalcState(void)
 {
     KwlnTask* task;
     u16* state;
@@ -2362,7 +2362,7 @@ void btlFormation002bf9a0(void)
 }
 
 // FUN_002BF9B0
-void func_002bf9b0(void)
+void btlEffectDrawAllUnitHpGauges(void)
 {
     BtlUnit* unit;
     BtlUnitList* list;
@@ -2387,7 +2387,7 @@ void func_002bf9b0(void)
                     }
                     firstZero = zero;
                     callColor = alpha | 0xb4736400;
-                    func_002bce10(unit, firstZero, zero, callColor, &unit->hpGauge);
+                    btlEffectDrawUnitHpGauge(unit, firstZero, zero, callColor, &unit->hpGauge);
                 }
             }
         }
@@ -2871,11 +2871,11 @@ BtlAction* func_002c08c0(BtlTargetSelection* selection)
     return NULL;
 }
 
-/* Removing this loses func_002c0970 (MATCH nd0 -> MISMATCH nd12) - measured W161. */
+/* Removing this loses btlTargetSelectionSelectByUid (MATCH nd0 -> MISMATCH nd12) - measured W161. */
 /* Removing this loses FUN_002c09f0 (MATCH nd0 -> MISMATCH nd50) - measured W161. */
 // FUN_002C0970
 #pragma opt_common_subs off
-u32 func_002c0970(BtlTargetSelection* selection)
+u32 btlTargetSelectionSelectByUid(BtlTargetSelection* selection)
 {
     s32 count;
     s32 index;
@@ -3039,7 +3039,7 @@ void func_002c0ac0(BtlAction* action, BtlTargetSelection* selection)
 #pragma opt_lifetimes off
 
 // FUN_002C0E30
-BtlAction *func_002c0e30(u16 charId, u32 sideMask, u32 statusMask)
+BtlAction *btlActionFindByCharIdAndStatus(u16 charId, u32 sideMask, u32 statusMask)
 {
     u32 status;
     BtlAction *action;
@@ -3245,7 +3245,7 @@ bool btlCond_FRLV_O(BtlAction* action, u32 conditionValue)
 {
   u32 averageLevel = 0;
 
-  averageLevel = FUN_002d4cf0(1 << (action)->unit->genus & 0xffff, 0x80000);
+  averageLevel = btlTargetGetAverageLevel(1 << (action)->unit->genus & 0xffff, 0x80000);
   return conditionValue <= (averageLevel & 0xffff);
 }
 
@@ -3264,7 +3264,7 @@ bool btlCond_ENLV_O(BtlAction* action, u32 conditionValue)
       shift = 0;
   }
   genus = shift;
-  averageLevel = FUN_002d4cf0(1 << genus & 0xffff, 0x80000);
+  averageLevel = btlTargetGetAverageLevel(1 << genus & 0xffff, 0x80000);
   return conditionValue <= (averageLevel & 0xffff);
 }
 #pragma pop
@@ -4012,9 +4012,9 @@ bool btlCond_ENALLHP(BtlAction *action, s32 percent)
 #pragma opt_rebuildconditionals off
 #pragma pop
 
-/* W322 probe: func_002c3770 with opt_loop_invariants on improved normalized_diff 817 -> 808 (object 1056/1136). */
+/* W322 probe: btlAICommandPickAi with opt_loop_invariants on improved normalized_diff 817 -> 808 (object 1056/1136). */
 #pragma opt_loop_invariants on
-/* W357 measured func_002c3770: opt_dead_assignments off stacked with existing opt_loop_invariants on, nd808/1056B -> nd773/1056B; window 1136B. */
+/* W357 measured btlAICommandPickAi: opt_dead_assignments off stacked with existing opt_loop_invariants on, nd808/1056B -> nd773/1056B; window 1136B. */
 #pragma opt_dead_assignments off
 #pragma opt_dead_assignments on
 #pragma opt_loop_invariants off

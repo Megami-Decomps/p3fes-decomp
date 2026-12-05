@@ -77,8 +77,8 @@ u32 btlMainFieldColorFadePacketUpdate(void *workData);
 u32 FUN_0029f760(void* param_1);
 u32 FUN_0029faa0(void* workData);
 u32 FUN_002a0440(void* workData);
-u32 FUN_002a10e0(void* workData);
-u32 FUN_002a1400(void* workData);
+u32 btlMainUpdateTintPacket(void* workData);
+u32 btlMainUpdateColorFadePacket(void* workData);
 u32 FUN_002a1710(void* workData);
 u32 FUN_002a1b70(void* param_1);
 void FUN_002a1e00(BtlCameraKeyFrame* out, BtlCameraKeyFrame* first, BtlCameraKeyFrame* second, f32 weight);
@@ -138,7 +138,7 @@ extern RwRGBAReal gBtlUnitLightColorB;
 /* The battle-effect light state (0x00957270, MdlEffectLightState in mdlEffect.c): the published matrix, the two scene light colours and the update
  * flag. The flag is declared unsized: a sized word would be gp-relative, retail stores it with lui/sw. */
 
-RwRGBAReal* func_001a09d0(void);
+RwRGBAReal* K_Scene_GetCharAmbLightColor(void);
 void* func_001a0700(u16 resTypeId);
 void* func_001a08e0(u16 resTypeId);
 void func_0019f8f0(const RwRGBAReal* color);
@@ -152,7 +152,7 @@ void bpRoot001fec50();
 
 void FUN_0029dfc0(void);
 extern s32 btlFadeIsActive(void);
-void func_002faab0();
+void btlBossOnUnitLoad();
 void FUN_0029b070();
 u32 FUN_002d4ed0();
 u32 func_0027d560();
@@ -380,7 +380,7 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
         u32 flags = encounter->flags;
         if (flags & 0x20) {
             if (flags & 0x10) {
-                FUN_0029a690(UNIT_GENUS_EC);
+                btlOrderMoveGenusFirst(UNIT_GENUS_EC);
             } else {
                 func_002fac80();
                 gBtl->unk_1a = 0;
@@ -399,8 +399,8 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
                 }
                 break;
             case 1:
-                FUN_0029a690(UNIT_GENUS_PC);
-                FUN_0029a470(gBtl->actionList.head);
+                btlOrderMoveGenusFirst(UNIT_GENUS_PC);
+                btlOrderMoveActionToFront(gBtl->actionList.head);
                 gBtl->order.flags |= 2;
                 if (!(encounter->flags & 0x200)) {
                     bpRoot001febf0(0);
@@ -409,7 +409,7 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
                 applyDistress = 1;
                 break;
             case 2:
-                FUN_0029a690(UNIT_GENUS_EC);
+                btlOrderMoveGenusFirst(UNIT_GENUS_EC);
                 gBtl->order.flags |= 4;
                 if (!(encounter->flags & 0x200)) {
                     bpRoot001febf0(1);
@@ -422,7 +422,7 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
             applyDistress = 1;
         }
         if (applyDistress && !(encounter->flags & 0x100)) {
-            u16 partyLevel = FUN_002d4cf0(1, 0);
+            u16 partyLevel = btlTargetGetAverageLevel(1, 0);
             s16 element = FUN_00308120(-1, 2);
             for (unit = gBtl->unitLists[UNIT_GENUS_EC].head; unit != NULL; unit = unit->next) {
                 if (unit->datUnit != NULL && !(FUN_00306e80(unit->datUnit, element) & 0x27000000) &&
@@ -492,10 +492,10 @@ u32 btlMainUpdateStateUnitCreate(BtlStateWork* work)
                 datCalcSetHp(unit->datUnit, 0);
                 unit->flags3 |= 1;
                 func_002831c0(unit, 0);
-                btlPacketRegister(btlSoundCreateUnitFlagSetPacket(unit), BTLPACKET_TYPE_1);
+                btlPacketRegister(btlSoundCreateClearCueFlag20Packet(unit), BTLPACKET_TYPE_1);
                 btlPacketRegister(btlUnitCreateAnimPacket(unit, 0x12, 0, 1.0f, 2), BTLPACKET_TYPE_1);
                 btlPacketRegister(btlUnit00284d80(unit, func_002838d0(unit, 0x12, 1.0f)), BTLPACKET_TYPE_1);
-                btlPacketRegister(btlSoundCreateUnitFlagClearPacket(unit), BTLPACKET_TYPE_1);
+                btlPacketRegister(btlSoundCreateSetCueFlag20Packet(unit), BTLPACKET_TYPE_1);
             } else if (gBtl->unk_ba4 > 1 && (gBtl->scriptFlags & 1) == 0) {
                 btlUnit0027f7c0(unit, &gridPos, NULL, &targetPos);
                 center.y = gridPos.y;
@@ -698,7 +698,7 @@ u32 btlMainUpdateStateUnitLoad(BtlStateWork* work)
                 FUN_00287510(unit);
             }
         }
-        func_002faab0();
+        btlBossOnUnitLoad();
         state = BTL_STATE_START;
     }
     else
@@ -895,7 +895,7 @@ void btlMainInitStateRevival(BtlStateWork* work)
 
     action = gBtl->actionList.head;
     lastUid = 0;
-    formation = func_002b8f90(0);
+    formation = btlFormationAllocState(0);
     btlFormationFormatName(0x1b7, formationName);
     packet = btlFormationCreateNamedPacket(formation, formationName, 0);
     packet->actionUID = action->uid;
@@ -929,7 +929,7 @@ void btlMainInitStateRevival(BtlStateWork* work)
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
     for (unit = gBtl->unitLists[UNIT_GENUS_PC].head; unit != NULL; unit = unit->next) {
         unitAction = btlActionFindByUnit(unit);
-        FUN_002d5dc0(&result);
+        btlActionResolutionReset(&result);
         maxHp = datCalcGetMaxHp(unit->datUnit);
         maxSp = datCalcGetMaxSp(unit->datUnit);
         result.hpDelta = maxHp - datCalcGetHp(unit->datUnit);
@@ -979,7 +979,7 @@ void btlMainInitStateRevival(BtlStateWork* work)
             packet->unk_47 &= ~BTLPACKET_FLAG_WAIT_TARGET;
             btlPacketRegister(packet, BTLPACKET_TYPE_2D);
         }
-        packet = func_002bdbd0(unit, unit, -1, 0, 0, 0, 1, &result);
+        packet = btlFormationCreate050aPacket(unit, unit, -1, 0, 0, 0, 1, &result);
         packet->unk_00 = BTLPACKET_WAIT_PACKET_UID_ABSENT;
         packet->parentUID = impact->uid;
         packet->unk_47 &= ~BTLPACKET_FLAG_WAIT_TARGET;
@@ -1000,7 +1000,7 @@ void btlMainInitStateRevival(BtlStateWork* work)
     packet->parentUID = lastUid;
     packet->actionUID = action->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
-    btlFormationSetPlacement(formation);
+    btlFormationReleaseState(formation);
 }
 #pragma pop
 // FUN_0029ccd0
@@ -1028,7 +1028,7 @@ u32 btlMainUpdateStateRevival(BtlStateWork* work)
 // FUN_0029cde0
 void btlMainInitStateEnemyDead(BtlStateWork* work)
 {
-    func_002fb690();
+    btlBossRunEnemyDeadHook();
     gBtl->flags |= 0x80000;
 }
 // FUN_0029ce20
@@ -1589,9 +1589,9 @@ void FUN_0029dfc0(void)
 
     color = K_Scene_GetFldAmbLightColor();
     gBtl->lightSets[0].ambient = *color;
-    color = func_0019fd70();
+    color = K_Scene_GetFldDirLightColor();
     gBtl->lightSets[0].directional = *color;
-    matrix = func_0019fda0();
+    matrix = K_Scene_GetFldDirLightMat();
     RtQuatConvertFromMatrix(&gBtl->lightSets[0].direction, matrix);
 
     gBtl->tints[0].r = 0.003921569f * (f32)gBtlWhite.r;
@@ -1599,9 +1599,9 @@ void FUN_0029dfc0(void)
     gBtl->tints[0].b = 0.003921569f * (f32)gBtlWhite.b;
     gBtl->tints[0].a = 0.003921569f * (f32)gBtlWhite.a;
 
-    color = func_001a09d0();
-    gBtl->lightSets[1].ambient = *color;
     color = K_Scene_GetCharAmbLightColor();
+    gBtl->lightSets[1].ambient = *color;
+    color = K_Scene_GetCharDirLightColor();
     gBtl->lightSets[1].directional = *color;
     matrix = func_001a0a50();
     RtQuatConvertFromMatrix(&gBtl->lightSets[1].direction, matrix);
@@ -1647,10 +1647,10 @@ void btlMain0029e420(void)
     battle = gBtl;
     if ((battle->flags & 2) != 0)
     {
-        color = func_001a09d0();
+        color = K_Scene_GetCharAmbLightColor();
         *color = battle->lightSets[1].ambient;
         battle = gBtl;
-        color = K_Scene_GetCharAmbLightColor();
+        color = K_Scene_GetCharDirLightColor();
         *color = battle->lightSets[1].directional;
     }
 }
@@ -1954,7 +1954,7 @@ u32 btlMainFieldColorFadePacketUpdate(void* workData)
   if (work->currentFrame == 0) {
     tmp = (RwRGBAReal*)K_Scene_GetFldAmbLightColor();
     work->snapA = *tmp;
-    tmp = func_0019fd70();
+    tmp = K_Scene_GetFldDirLightColor();
     work->snapB = *tmp;
     work->prodA.r = work->snapA.r * work->colorA.r;
     work->prodA.g = work->snapA.g * work->colorA.g;
@@ -1997,11 +1997,11 @@ u32 btlMainFieldColorFadePacketUpdate(void* workData)
     result.g = firstY + secondY;
     result.b = firstZ + secondZ;
     result.a = firstW + secondW;
-    *func_0019fd70() = result;
+    *K_Scene_GetFldDirLightColor() = result;
   } else {
     tmp = (RwRGBAReal*)K_Scene_GetFldAmbLightColor();
     *tmp = work->prodA;
-    tmp = func_0019fd70();
+    tmp = K_Scene_GetFldDirLightColor();
     *tmp = work->prodB;
     return 1;
   }
@@ -2072,7 +2072,7 @@ u32 FUN_0029f760(void* work)
     if (lerpWork->currentFrame == 0)
     {
         lerpWork->value = *K_Scene_GetFldAmbLightColor();
-        lerpWork->target = *func_0019fd70();
+        lerpWork->target = *K_Scene_GetFldDirLightColor();
     }
 
     totalFrames = lerpWork->totalFrames;
@@ -2102,12 +2102,12 @@ u32 FUN_0029f760(void* work)
         result.g = lerpWork->target.g * inverse + gBtl->lightSets[0].directional.g * ratio;
         result.b = lerpWork->target.b * inverse + gBtl->lightSets[0].directional.b * ratio;
         result.a = lerpWork->target.a * inverse + gBtl->lightSets[0].directional.a * ratio;
-        *func_0019fd70() = result;
+        *K_Scene_GetFldDirLightColor() = result;
     }
     else
     {
         *K_Scene_GetFldAmbLightColor() = gBtl->lightSets[0].ambient;
-        *func_0019fd70() = gBtl->lightSets[0].directional;
+        *K_Scene_GetFldDirLightColor() = gBtl->lightSets[0].directional;
         return 1;
     }
 
@@ -2354,7 +2354,7 @@ u32 FUN_002a0440(void* workData)
         work->start[3] = gBtl->lightSets[1].ambient;
         work->start[4] = gBtl->lightSets[1].directional;
         work->start[1] = *K_Scene_GetFldAmbLightColor();
-        work->start[2] = *func_0019fd70();
+        work->start[2] = *K_Scene_GetFldDirLightColor();
         for (genus = 0; genus < 4; genus++)
         {
             for (unit = gBtl->unitLists[genus].head; unit != NULL; unit = unit->next)
@@ -2427,7 +2427,7 @@ u32 FUN_002a0440(void* workData)
         color.g = firstG + secondG;
         color.b = firstB + secondB;
         color.a = firstA + secondA * ratio;
-        *func_0019fd70() = color;
+        *K_Scene_GetFldDirLightColor() = color;
 
         firstR = work->start[3].r * inverse;
         firstG = work->start[3].g * inverse;
@@ -2490,7 +2490,7 @@ u32 FUN_002a0440(void* workData)
         func_0019f8f0(&target);
         gBtl->tints[0] = target;
         *K_Scene_GetFldAmbLightColor() = gBtl->lightSets[0].ambient;
-        *func_0019fd70() = gBtl->lightSets[0].directional;
+        *K_Scene_GetFldDirLightColor() = gBtl->lightSets[0].directional;
         gBtl->lightSets[1].ambient = gBtl->lightSets[2].ambient;
         gBtl->lightSets[1].directional = gBtl->lightSets[2].directional;
         if ((work->flags & 2) == 0)
@@ -2556,7 +2556,7 @@ BtlPacket* btlMainCreateFadePacket(s32 duration, u16 flags)
 
 /* W389 measured: opt_common_subs off with existing opt_loop_invariants on nd356->309, object 544/576 -> 556/576. */
 // FUN_002A10E0
-u32 FUN_002a10e0(void* workData)
+u32 btlMainUpdateTintPacket(void* workData)
 {
     BtlMainLerpWork* work = workData;
     f32 currentFloat;
@@ -2603,7 +2603,7 @@ BtlPacket* btlMainCreateTintPacket(u32 color, u32 duration)
     PackedRgba packed;
 
     packet = btlPacketCreate(0x604, 0x28);
-    packet->updateFunc = FUN_002a10e0;
+    packet->updateFunc = btlMainUpdateTintPacket;
     work = packet->workData;
     packed.word = color;
     work->value.r = 0.003921569f * (float)packed.rgba.r;
@@ -2614,10 +2614,10 @@ BtlPacket* btlMainCreateTintPacket(u32 color, u32 duration)
     return packet;
 }
 
-/* Removing this loses FUN_002A1400 (MATCH nd0 -> MISMATCH nd432) - measured. */
+/* Removing this loses btlMainUpdateColorFadePacket (MATCH nd0 -> MISMATCH nd432) - measured. */
 #pragma opt_common_subs off
 // FUN_002A1400
-u32 FUN_002a1400(void* workData)
+u32 btlMainUpdateColorFadePacket(void* workData)
 {
     BtlMainTintFadeWork* work = workData;
     f32 ratio;
@@ -2662,7 +2662,7 @@ BtlPacket* btlMainCreateColorFadePacket(s32 duration)
     BtlPacket* packet;
 
     packet = btlPacketCreate(0x605, 0x18);
-    packet->updateFunc = FUN_002a1400;
+    packet->updateFunc = btlMainUpdateColorFadePacket;
     ((BtlMainTintFadeWork*)packet->workData)->duration = duration;
     return packet;
 }

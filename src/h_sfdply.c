@@ -258,7 +258,7 @@ extern void func_004b6500(void);
 extern void func_004aa5c0(void);
 extern s32 func_004c2120(void* value);
 extern void func_004b7690(void* value);
-extern void func_001cd8e0(void);
+extern void K_FldUnit_ResetPcModelSlots(void);
 extern void func_003b5ab0(void);
 extern void func_00191d70(void* raster, void* pixels, s32 columns, s32 rows);
 extern void* func_004fa8f0(s32 channel);
@@ -368,7 +368,7 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
             func_004b6500();
             func_004aa5c0();
             work->ownsCamera = 1;
-            func_001cd8e0();
+            K_FldUnit_ResetPcModelSlots();
             adminiForcePassedCheck();
         }
         if (work->stateTimer == 3)

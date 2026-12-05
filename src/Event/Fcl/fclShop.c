@@ -2767,7 +2767,7 @@ u32 FUN_003e9200(NmContext* ctx, NmNode* node)
         {
             FUN_003c6ea0(resource);
             sdkSndStartStream(0, 0, 0, 1);
-            func_001a0040(0, 1);
+            K_Scene_SetFieldResVisible(0, 1);
             SceneDraw_SetResVisible(0xc00, 0);
             SceneDraw_SetResVisible(0xc01, 0);
             SceneDraw_SetResVisible(0xc02, 0);
@@ -2833,7 +2833,7 @@ u32 FUN_003e94f0(NmContext* ctx, NmNode* node)
         default:
             if (next == 4)
             {
-                func_001a0040(1, 1);
+                K_Scene_SetFieldResVisible(1, 1);
                 SceneDraw_SetResVisible(0xc00, 1);
                 SceneDraw_SetResVisible(0xc01, 1);
                 SceneDraw_SetResVisible(0xc02, 1);

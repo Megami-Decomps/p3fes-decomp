@@ -1106,7 +1106,7 @@ void func_001a8140(void* stateData, u32 mode)
             {
                 if (sKClumpList8DrawEnabled == 1)
                 {
-                    func_001a8920(&gUnk_008668f0, item);
+                    K_Clump_AddMaterialNode(&gUnk_008668f0, item);
                 }
             }
             else if (sKClumpList8DrawEnabled == 1)
@@ -1137,7 +1137,7 @@ void func_001a8140(void* stateData, u32 mode)
             {
                 if (sKClumpList7DrawEnabled == 1)
                 {
-                    func_001a8920(&gUnk_008668f0, item);
+                    K_Clump_AddMaterialNode(&gUnk_008668f0, item);
                 }
             }
             else if (sKClumpList7DrawEnabled == 1)
@@ -1160,7 +1160,7 @@ void func_001a8140(void* stateData, u32 mode)
             alpha = item->colorScale[3];
             if (alpha < 1.0f && !(alpha <= 0.0f))
             {
-                func_001a8920(&gUnk_008668f0, item);
+                K_Clump_AddMaterialNode(&gUnk_008668f0, item);
             }
         }
         item = item->next;
@@ -1195,13 +1195,13 @@ void* K_Clump_RenderAtomicIfVisibleCb(void* item, void* data)
 }
 
 // FUN_001a88e0
-void func_001a88e0(void* object)
+void K_Clump_RenderVisibleAtomics(void* object)
 {
     func_004916d0(object, K_Clump_RenderAtomicIfVisibleCb, NULL);
 }
 
 // FUN_001a8910
-void func_001a8910(KClumpNodeList* list)
+void K_Clump_ClearNodeList(KClumpNodeList* list)
 {
     list->count = 0;
 }

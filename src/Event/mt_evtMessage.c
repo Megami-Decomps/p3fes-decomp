@@ -758,13 +758,13 @@ void evtMessageAttachSceneEffect(EvtMessageWork *work, s32 slot, u16 actorId)
                 case RESRC_TYPE_MODELCHAR:
                     /* The character path looks up the model matrix before checking the attachment. */
                     mdlGetMatrix(((ResrcModelChar *)actor)->mdl);
-                    if (!func_00318ed0(((ResrcModelChar *)actor)->mdl, 2, &position)) {
+                    if (!mdlGetHelperPosition(((ResrcModelChar *)actor)->mdl, 2, &position)) {
                         position = mdlGetMatrix(((ResrcModelChar *)actor)->mdl)->pos;
                         position.y += 175.0f;
                     }
                     break;
                 case RESRC_TYPE_MODELNPC:
-                    if (!func_00318ed0(((ResrcModelNpc *)actor)->mdl, 2, &position)) {
+                    if (!mdlGetHelperPosition(((ResrcModelNpc *)actor)->mdl, 2, &position)) {
                         position = mdlGetMatrix(((ResrcModelNpc *)actor)->mdl)->pos;
                         position.y += 175.0f;
                     }

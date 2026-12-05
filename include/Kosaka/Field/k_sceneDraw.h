@@ -13,22 +13,22 @@ typedef struct KWindowEntryDescriptor KWindowEntryDescriptor;
 KwlnTask* K_SceneDraw_CreateTasks(KwlnTask* rootProcTask);
 
 RwRGBAReal* K_Scene_GetFldAmbLightColor(void);
-RwRGBAReal* func_0019fd70(void);
-RwMatrix* func_0019fda0(void);
-RwRGBAReal* K_Scene_GetCharAmbLightColor();
+RwRGBAReal* K_Scene_GetFldDirLightColor(void);
+RwMatrix* K_Scene_GetFldDirLightMat(void);
+RwRGBAReal* K_Scene_GetCharDirLightColor();
 u32 K_Scene_001a0250(void);
 u32 func_001a02c0(void);
 void K_Scene_SetShouldSortChars(u32 shouldSortChars);
 void K_Scene_SetShouldSortNpcs(u32 shouldSortNpcs);
 void K_Scene_InitCharLight();
 void K_Scene_InitNpcLight();
-RwTexture* func_001a13b0(RwTexture* texture, void* data);
+RwTexture* K_Scene_AppendTextureToList(RwTexture* texture, void* data);
 void func_001a14c0(KSceneListNode* list);
 void SceneDraw_SetResVisible(u16 resTypeId, u32 visible);
 void SceneDraw_SetResPersona(u16 resTypeId, u32 persona);
 void SceneDraw_SetResVisibleChecked(u16 resTypeId, u32 visible);
 void SceneDraw_SetDirectionalOnly(u16 resTypeId, u32 directionalOnly);
-void func_001a0040(u32 visible, u32 updateField);
+void K_Scene_SetFieldResVisible(u32 visible, u32 updateField);
 u32 func_001a01c0();
 u32 func_001a0310();
 RwMatrix* func_001a0a50();
@@ -52,7 +52,7 @@ void sdkLboxAddDescriptors(KwlnTask* task, const KWindowEntryDescriptor* descrip
 void func_0019fdd0(s32 value);
 void func_0019fe20(u32 value);
 void func_0019fe70(s32 value);
-void func_0019fec0(u32 value);
+void K_Scene_SetFilterAlpha(u32 value);
 
 RwRGBAReal* func_001a0d00(void);
 

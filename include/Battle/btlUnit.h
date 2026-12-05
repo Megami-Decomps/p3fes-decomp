@@ -342,7 +342,7 @@ s16 func_002838d0(BtlUnit* unit, u16 id, f32 scale);
 BtlPacket* btlUnit00284d80(BtlUnit* unit, s16 frame);
 void btlUnitInitFromCharId(BtlUnit* unit, u32 id);
 void btlUnitInitPersona(BtlUnit* unit, u32 personaId);
-BtlUnit* FUN_00288fe0(u16 genus, u16 charId);
+BtlUnit* btlUnitFindByGenusAndCharId(u16 genus, u16 charId);
 BtlUnit* btlUnitFindFromId(u16 id);
 
 BtlPacket* btlUnitCreateAnimPacket(BtlUnit* unit, s16 id, u16 blendFrameCount, f32 speed, u16 mode);
@@ -373,7 +373,7 @@ void btlUnitGetSphereCenterTowardTarget(BtlUnit* unit, BtlUnit* target, RwV3d* o
 void btlUnitGetGridSphereCenterTowardTarget(BtlUnit* unit, BtlUnit* target, RwV3d* outPosition);
 f32 func_002812d0(BtlUnit* unit, BtlUnit* target, u16 id);
 void func_00280200(BtlUnit* unit, const s16* offset, RwV3d* out);
-BtlPacket* func_00282130(BtlUnit* unit, u16 blendFrameCount);
+BtlPacket* btlUnitCreateBackstepPacket(BtlUnit* unit, u16 blendFrameCount);
 void FUN_00287cf0(BtlUnit* unit, u16 mode);
 const BtlActorGeometry* FUN_00288da0(BtlUnit* unit, u16 mode);
 u32 btlUnit00287580(BtlUnit* unit);

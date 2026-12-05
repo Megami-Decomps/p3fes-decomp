@@ -61,22 +61,22 @@ extern const char sFieldTableEnemyBinPath[];
 extern const char sFieldTableEnemyAegisBinPath[];
 
 extern FldUnit* func_001cf940(u32 encounter, FldUnitData* spawn);
-extern u32 func_001cfdd0(u32 index);
+extern u32 K_FldUnit_SetupEcUnit(u32 index);
 extern u32 FUN_0017e480(u32 a, u32 b, u32 c, u32 d);
 extern void FUN_003b7090(u16 resourceId);
 extern RwV3d func_00452010(void);
 extern void func_004cb420(RwFrame* parent, RwFrame* child);
 extern f32 sinf(f32 value);
-extern KwlnTask* func_001a60d0(KwlnTask* parentTask, Model* mdl,
+extern KwlnTask* K_Misc_CreateRmdFadeTask(KwlnTask* parentTask, Model* mdl,
                                u32 targetAlpha, s32 frames);
 extern void* func_001a91b0(void* task, const RwV3d* pos);
 extern void func_001a92d0(void* task, void* handle, const RwV3d* pos);
-extern void func_001a9390(void* task, void* handle, u32 value);
-extern void func_001a9400(void* task, void* handle);
+extern void K_FldFrame_SetEplSlotStatus(void* task, void* handle, u32 value);
+extern void K_FldFrame_StopEplSlot(void* task, void* handle);
 extern void* K_FldFrame_CreateCollisMoverTask(u32 parent, void* resource);
 extern u32 func_001828d0(s16 id, DatEquipment* out);
 extern KwlnTask* func_001d40e0(KwlnTask* parent, FldUnit* unit);
-extern void func_001adc20(KwlnTask* collisCtlTask, const RwV3d* position);
+extern void K_FldFrame_CtlSetPosition(KwlnTask* collisCtlTask, const RwV3d* position);
 extern void K_Abort(const char* message, const char* file, s32 line);
 
 FldUnitMdl gFldUnitsPcMdl[FLDUNIT_PC_MAX]; // 00871ea0
@@ -85,7 +85,7 @@ FldUnit gFldUnitsPc[FLDUNIT_PC_MAX];       // 008717a0
 FldUnit gFldUnitsEc[FLDUNIT_EC_MAX];  // 0086eda0. Enemies
 
 
-/* Removing this loses FUN_001cd8e0 (MATCH nd0 -> MISMATCH nd82) - measured W161. */
+/* Removing this loses K_FldUnit_ResetPcModelSlots (MATCH nd0 -> MISMATCH nd82) - measured W161. */
 
 typedef struct FldUnitNode
 {
@@ -95,7 +95,7 @@ typedef struct FldUnitNode
 
 /* Cached PC model load: reuse the model cached in `entry` when its type and id match, otherwise load it,
  * drop the previous one and cache the new one. Retail expands this block at each character case of
- * func_001cd9a0 with `model` the function's own result variable; an inline function's return temporary
+ * K_FldUnit_LoadPcModel with `model` the function's own result variable; an inline function's return temporary
  * adds a copy at every join (measured: nd 6, one register off, no jump threading). */
 #define FLDUNIT_LOAD_PC_MODEL(model, entry, wantType, wantId) \
     if (gFldUnitsPcMdl[entry].type == (wantType) && gFldUnitsPcMdl[entry].id == (wantId)) \
@@ -144,7 +144,7 @@ void K_FldUnit_DestroyPcMdl(s32 unitId)
 #pragma opt_loop_invariants on
 
 // FUN_001CD8E0
-void func_001cd8e0(void)
+void K_FldUnit_ResetPcModelSlots(void)
 {
     s32 i;
 
@@ -187,7 +187,7 @@ FldUnit* K_FldUnit_FindFreePc()
  * cached load of FLDUNIT_LOAD_PC_MODEL. The result variable is the model itself and the u16 type/id are assigned in
  * every arm (measured: an inline helper with a return value, or initialised type/id, left 6 to 300+ edit instructions). */
 // FUN_001cd9a0
-void* func_001cd9a0(s32 charId)
+void* K_FldUnit_LoadPcModel(s32 charId)
 {
     s32 i;
     u16 type;
@@ -406,7 +406,7 @@ void* func_001cd9a0(s32 charId)
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_001CE880
-void func_001ce880(void)
+void K_FldUnit_ApplyPcWeaponAnims(void)
 {
     // measured: opt_loop_invariants on nd 1 -> 0.
 
@@ -445,13 +445,13 @@ void func_001ce880(void)
 
 
 /* Party model load tick: finishes the model streams and the script copies, then creates the resources, collision controllers and start positions of the four party units. Returns 0 until every stream is done.
- * measured: func_001ce960 opt_loop_invariants on (578 -> 223 edit instructions: the unit address is formed once, member offsets follow) plus opt_lifetimes on (223 -> 5: the loop counters and
+ * measured: K_FldUnit_SetupPcUnits opt_loop_invariants on (578 -> 223 edit instructions: the unit address is formed once, member offsets follow) plus opt_lifetimes on (223 -> 5: the loop counters and
  * the unit pointer are recoloured per loop); the rest is source shape: struct copies for the RwV3d/RwMatrix moves, `adult` is a u16 like the shadow parameter, the sizes of RwCalloc and memcpy carry (s32) like k_dungeon.c's twin. */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 // FUN_001CE960
-s32 func_001ce960(void)
+s32 K_FldUnit_SetupPcUnits(void)
 {
     RwV3d axis = sFldUnitAxis;
     RwV3d dir;
@@ -542,12 +542,12 @@ s32 func_001ce960(void)
                 dungeonPos.z = 800.0f * K_Field_Get()->dungeonStartY;
                 *camera = *mdlGetMatrix(gFldUnitsPc[0].resrc->mdl);
                 K_FldFrame_CtlRotate(gFldUnitsPc[i].resrc->collisCtlTask, &axis, 90.0f * (f32)((K_Field_Get()->dungeonCells[K_Field_Get()->dungeonStartY][K_Field_Get()->dungeonStartX].direction + 2) % 4));
-                if (func_001c0040() != 4)
+                if (K_FldDungeon_GetEncounterResult() != 4)
                 {
                     switch (i)
                     {
                     case 0:
-                        func_001adc20(gFldUnitsPc[i].resrc->collisCtlTask, &dungeonPos);
+                        K_FldFrame_CtlSetPosition(gFldUnitsPc[i].resrc->collisCtlTask, &dungeonPos);
                         break;
                     case 1:
                         dir = camera->right;
@@ -558,7 +558,7 @@ s32 func_001ce960(void)
                         camera->pos.x = camera->pos.x + dir.x;
                         camera->pos.y = camera->pos.y + dir.y;
                         camera->pos.z = camera->pos.z + dir.z;
-                        func_001adc20(gFldUnitsPc[i].resrc->collisCtlTask, &camera->pos);
+                        K_FldFrame_CtlSetPosition(gFldUnitsPc[i].resrc->collisCtlTask, &camera->pos);
                         break;
                     case 2:
                         dir = camera->right;
@@ -572,7 +572,7 @@ s32 func_001ce960(void)
                         camera->pos.x = camera->pos.x + dir.x;
                         camera->pos.y = camera->pos.y + dir.y;
                         camera->pos.z = camera->pos.z + dir.z;
-                        func_001adc20(gFldUnitsPc[i].resrc->collisCtlTask, &camera->pos);
+                        K_FldFrame_CtlSetPosition(gFldUnitsPc[i].resrc->collisCtlTask, &camera->pos);
                         break;
                     case 3:
                         dir = camera->at;
@@ -586,13 +586,13 @@ s32 func_001ce960(void)
                         camera->pos.x = camera->pos.x + dir.x;
                         camera->pos.y = camera->pos.y + dir.y;
                         camera->pos.z = camera->pos.z + dir.z;
-                        func_001adc20(gFldUnitsPc[i].resrc->collisCtlTask, &camera->pos);
+                        K_FldFrame_CtlSetPosition(gFldUnitsPc[i].resrc->collisCtlTask, &camera->pos);
                         break;
                     }
                 }
                 else if (i == 0)
                 {
-                    func_001adc20(gFldUnitsPc[i].resrc->collisCtlTask, &dungeonPos);
+                    K_FldFrame_CtlSetPosition(gFldUnitsPc[i].resrc->collisCtlTask, &dungeonPos);
                 }
                 else
                 {
@@ -605,14 +605,14 @@ s32 func_001ce960(void)
                         }
                     }
                     func_001d0bc0(formation, partyCount);
-                    func_001adc20(gFldUnitsPc[i].resrc->collisCtlTask, &formation[i - 1].vec100);
+                    K_FldFrame_CtlSetPosition(gFldUnitsPc[i].resrc->collisCtlTask, &formation[i - 1].vec100);
                 }
             }
             else
             {
                 if (gFldUnitsPc[i].unk_168 == NULL)
                 {
-                    func_001adc20(gFldUnitsPc[i].resrc->collisCtlTask, &spawnPos);
+                    K_FldFrame_CtlSetPosition(gFldUnitsPc[i].resrc->collisCtlTask, &spawnPos);
                     RwMatrixUpdate(mdlGetMatrix(gFldUnitsPc[i].mdl));
                     mdlAnimSet(gFldUnitsPc[i].mdl, 0, (s16)func_001dde00(gFldUnitsPc[i].charId), 0, 1);
                 }
@@ -632,7 +632,7 @@ s32 func_001ce960(void)
                     {
                     case 0:
                         K_FldFrame_CtlRotate(gFldUnitsPc[i].resrc->collisCtlTask, &axis, ((FldUnitData*)gFldUnitsPc[i].unk_168)->facing);
-                        func_001adc20(gFldUnitsPc[i].resrc->collisCtlTask, &((FldUnitData*)gFldUnitsPc[i].unk_168)->spawnPos);
+                        K_FldFrame_CtlSetPosition(gFldUnitsPc[i].resrc->collisCtlTask, &((FldUnitData*)gFldUnitsPc[i].unk_168)->spawnPos);
                         break;
                     case 1:
                         dir = camera->right;
@@ -655,7 +655,7 @@ s32 func_001ce960(void)
                         camera->pos.y = camera->pos.y + dir.y;
                         camera->pos.z = camera->pos.z + dir.z;
                         K_FldFrame_CtlRotate(gFldUnitsPc[i].resrc->collisCtlTask, &axis, ((FldUnitData*)gFldUnitsPc[i].unk_168)->facing);
-                        func_001adc20(gFldUnitsPc[i].resrc->collisCtlTask, &camera->pos);
+                        K_FldFrame_CtlSetPosition(gFldUnitsPc[i].resrc->collisCtlTask, &camera->pos);
                         break;
                     case 2:
                         dir = camera->right;
@@ -681,7 +681,7 @@ s32 func_001ce960(void)
                         camera->pos.y = camera->pos.y + dir.y;
                         camera->pos.z = camera->pos.z + dir.z;
                         K_FldFrame_CtlRotate(gFldUnitsPc[i].resrc->collisCtlTask, &axis, ((FldUnitData*)gFldUnitsPc[i].unk_168)->facing);
-                        func_001adc20(gFldUnitsPc[i].resrc->collisCtlTask, &camera->pos);
+                        K_FldFrame_CtlSetPosition(gFldUnitsPc[i].resrc->collisCtlTask, &camera->pos);
                         break;
                     case 3:
                         dir = camera->at;
@@ -696,7 +696,7 @@ s32 func_001ce960(void)
                         camera->pos.y = camera->pos.y + dir.y;
                         camera->pos.z = camera->pos.z + dir.z;
                         K_FldFrame_CtlRotate(gFldUnitsPc[i].resrc->collisCtlTask, &axis, ((FldUnitData*)gFldUnitsPc[i].unk_168)->facing);
-                        func_001adc20(gFldUnitsPc[i].resrc->collisCtlTask, &camera->pos);
+                        K_FldFrame_CtlSetPosition(gFldUnitsPc[i].resrc->collisCtlTask, &camera->pos);
                         break;
                     }
                 }
@@ -721,7 +721,7 @@ s32 func_001ce960(void)
     {
         func_00434f60(1);
     }
-    if (func_001c0040() == 4)
+    if (K_FldDungeon_GetEncounterResult() == 4)
     {
         FUN_004350e0(0, 1);
     }
@@ -872,7 +872,7 @@ FldUnit* K_FldUnit_CreateReaper(u32 unused, const RwV3d* spawnPos)
 }
 
 // FUN_001CFDD0
-u32 func_001cfdd0(u32 index)
+u32 K_FldUnit_SetupEcUnit(u32 index)
 {
     RwV3d axis = {0.0f, 1.0f, 0.0f};
     FldUnit* unit;
@@ -900,7 +900,7 @@ u32 func_001cfdd0(u32 index)
     mdlScale(unit->mdl, &gFldUnitScales[unit->scaleIdx], rwCOMBINEPOSTCONCAT);
     RwMatrixUpdate(mdlGetMatrix(unit->mdl));
     K_FldFrame_CtlRotate(unit->resrc->collisCtlTask, &axis, ((FldUnitData*)unit->unk_168)->facing);
-    func_001adc20(unit->resrc->collisCtlTask, &((FldUnitData*)unit->unk_168)->spawnPos);
+    K_FldFrame_CtlSetPosition(unit->resrc->collisCtlTask, &((FldUnitData*)unit->unk_168)->spawnPos);
     SceneDraw_SetResVisibleChecked(unit->resrc->base.resTypeId, 1);
     K_FldFrame_CtlSetFlags(unit->resrc->collisCtlTask, 0x40000000);
     K_FldFrame_CtlSetSphereCollisRadius(unit->resrc->collisCtlTask, 35.0f);
@@ -928,13 +928,13 @@ u32 func_001cfdd0(u32 index)
 }
 
 // FUN_001D00B0
-u32 func_001d00b0(void)
+u32 K_FldUnit_SetupAllEcUnits(void)
 {
     s32 i;
 
     for (i = 0; i < FLDUNIT_EC_MAX; i++)
     {
-        if (func_001cfdd0((u32)i) == false)
+        if (K_FldUnit_SetupEcUnit((u32)i) == false)
         {
             return false;
         }
@@ -1058,11 +1058,11 @@ void K_FldUnit_DestroyAllEc(void)
 
 /* Places the field party: the hero, then each party member (field script loaded for all but the hero), every unit
  * holding the spawn marker `charId` names (resource type 14); an empty party slot drops its cached model.
- * measured: func_001d03f0 96 -> 0 edit instructions with opt_loop_invariants on. */
+ * measured: K_FldUnit_CreatePcUnits 96 -> 0 edit instructions with opt_loop_invariants on. */
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_001d03f0
-void func_001d03f0(u16 charId)
+void K_FldUnit_CreatePcUnits(u16 charId)
 {
     ResrcVecParam* marker;
     s32 i;
@@ -1088,7 +1088,7 @@ void func_001d03f0(u16 charId)
     if (unit != NULL)
     {
         unit->genusBase = &datUnitCreatePc(1)->base;
-        unit->mdl = func_001cd9a0(1);
+        unit->mdl = K_FldUnit_LoadPcModel(1);
         unit->charId = 1;
         unit->unk_44 = 0;
         unit->unk_184 = datPersonaGetLevelByPcId(1);
@@ -1127,7 +1127,7 @@ void func_001d03f0(u16 charId)
             {
                 id = pcId;
                 unit->genusBase = &datUnitCreatePc(id)->base;
-                unit->mdl = func_001cd9a0(id);
+                unit->mdl = K_FldUnit_LoadPcModel(id);
                 unit->charId = id;
                 unit->unk_44 = 0;
                 unit->unk_184 = datPersonaGetLevelByPcId(id);
@@ -1228,7 +1228,7 @@ FldUnitData* func_001d0880(s32 ordinal, s32 targetCount)
     best = NULL;
     K_FldDungeon_GetCurrentFloor();
     range = 2000.0f;
-    mode = func_001c0040();
+    mode = K_FldDungeon_GetEncounterResult();
     switch (mode)
     {
     case 1:
@@ -1381,10 +1381,10 @@ s32 func_001d0e40(void)
 /* Recreates the party units' field models, resources and collision after a battle or a floor load (slot 0 only in a
  * dungeon). Every access is a direct gFldUnitsPc[i] subscript: retail forms each address afresh per group (a record-pointer
  * local folds the charId read onto it). The else call passes 1, the compare constant already in $a0.
- * measured: opt_loop_invariants on, func_001d0e50 70 -> 0 edit instructions. */
+ * measured: opt_loop_invariants on, K_FldUnit_RestorePcUnits 70 -> 0 edit instructions. */
 #pragma opt_loop_invariants on
 // FUN_001d0e50
-void func_001d0e50(s32 isDungeon)
+void K_FldUnit_RestorePcUnits(s32 isDungeon)
 {
     u16 resourceId;
     RwV3d light;
@@ -1400,7 +1400,7 @@ void func_001d0e50(s32 isDungeon)
             RwMatrixUpdate(mdlGetMatrix(gFldUnitsPc[i].mdl));
             SceneDraw_SetResVisibleChecked(gFldUnitsPc[i].resrc->base.resTypeId, 1);
             K_FldFrame_CtlSetFlags(gFldUnitsPc[i].resrc->collisCtlTask, 0x40000000);
-            func_001add40(gFldUnitsPc[i].resrc->collisCtlTask);
+            K_FldFrame_UpdateCollisGrid(gFldUnitsPc[i].resrc->collisCtlTask);
             if (i == 0)
             {
                 K_FldFrame_CtlSetSphereCollisRadius(gFldUnitsPc[i].resrc->collisCtlTask, 60.0f);
@@ -1444,7 +1444,7 @@ void func_001d0e50(s32 isDungeon)
 #pragma opt_loop_invariants off
 
 // FUN_001d11b0
-void func_001d11b0(void)
+void K_FldUnit_CreateEcModels(void)
 {
     s32 i;
     s32 kind;
@@ -1479,7 +1479,7 @@ void func_001d11b0(void)
 }
 
 // FUN_001d12d0
-u32 func_001d12d0(void)
+u32 K_FldUnit_AreAllEcModelsStreamed(void)
 {
     s32 i;
     FldUnit* unit;
@@ -1495,10 +1495,10 @@ u32 func_001d12d0(void)
     return 1;
 }
 
-/* Removing this worsens func_001d1360 (nd448 -> nd516) - measured W161. */
+/* Removing this worsens K_FldUnit_RestoreEcUnits (nd448 -> nd516) - measured W161. */
 #pragma opt_loop_invariants on
 // FUN_001d1360
-void func_001d1360(void)
+void K_FldUnit_RestoreEcUnits(void)
 {
     s32 i;
     u16 resourceId;
@@ -1522,7 +1522,7 @@ void func_001d1360(void)
             RwMatrixUpdate(mdlGetMatrix(*model));
             SceneDraw_SetResVisibleChecked((*resource)->base.resTypeId, 1);
             K_FldFrame_CtlSetFlags((*resource)->collisCtlTask, 0x40000000);
-            func_001add40((*resource)->collisCtlTask);
+            K_FldFrame_UpdateCollisGrid((*resource)->collisCtlTask);
             K_FldFrame_CtlSetSphereCollisRadius((*resource)->collisCtlTask, 35.0f);
             (*resource)->baseMdl = (Model*)mdlClone(gFldBaseMdl);
             light.z = K_FldFrame_CtlGetSphereCollisRadius((*resource)->collisCtlTask);
@@ -1556,7 +1556,7 @@ void func_001d1360(void)
 }
 #pragma opt_loop_invariants off
 // FUN_001d1640
-void func_001d1640(FldUnit* unit, s32 destroyModel)
+void K_FldUnit_ReleaseSceneRes(FldUnit* unit, s32 destroyModel)
 {
     u32 valid;
 
@@ -1584,24 +1584,24 @@ void func_001d1640(FldUnit* unit, s32 destroyModel)
     }
 
 // FUN_001d1780
-void func_001d1780(s32 includeHero)
+void K_FldUnit_ReleasePcSceneRes(s32 includeHero)
 {
     s32 i;
 
     for (i = includeHero ? 0 : 1; i < FLDUNIT_PC_MAX; i++)
     {
-        func_001d1640(&gFldUnitsPc[i], 0);
+        K_FldUnit_ReleaseSceneRes(&gFldUnitsPc[i], 0);
     }
 }
 
 // FUN_001d17f0
-void func_001d17f0(s32 destroyModel)
+void K_FldUnit_ReleaseEcSceneRes(s32 destroyModel)
 {
     s32 i;
 
     for (i = 0; i < FLDUNIT_EC_MAX; i++)
     {
-        func_001d1640(&gFldUnitsEc[i], destroyModel);
+        K_FldUnit_ReleaseSceneRes(&gFldUnitsEc[i], destroyModel);
     }
 }
 
@@ -1637,7 +1637,7 @@ void func_001d1910(void)
     {
         if (K_FldUnit_IsPcActive(i) == 1)
         {
-            func_001a60d0(0, gFldUnitsPc[i].mdl, 0, 1);
+            K_Misc_CreateRmdFadeTask(0, gFldUnitsPc[i].mdl, 0, 1);
             gFldUnitsPc[i].unk_17c = 0;
         }
     }
@@ -1657,7 +1657,7 @@ void func_001d19d0(void)
         if (K_FldUnit_IsPcActive(i) == 1)
         {
             gFldUnitsPc[i].unk_17c = 0;
-            func_001a60d0(0, gFldUnitsPc[i].mdl, 0xff, 1);
+            K_Misc_CreateRmdFadeTask(0, gFldUnitsPc[i].mdl, 0xff, 1);
         }
     }
 }
@@ -1713,7 +1713,7 @@ void func_001d1b60(void)
         if (K_FldUnit_IsEcActive(i) == 1)
         {
             gFldUnitsEc[i].unk_17c = 0;
-            func_001a60d0(0, gFldUnitsEc[i].mdl, 0, 1);
+            K_Misc_CreateRmdFadeTask(0, gFldUnitsEc[i].mdl, 0, 1);
         }
     }
 }
@@ -1733,7 +1733,7 @@ void func_001d1c20(void)
         if (K_FldUnit_IsEcActive(i) == 1)
         {
             gFldUnitsEc[i].unk_17c = 0;
-            func_001a60d0(0, gFldUnitsEc[i].mdl, 0xff, 1);
+            K_Misc_CreateRmdFadeTask(0, gFldUnitsEc[i].mdl, 0xff, 1);
         }
     }
 }
@@ -1832,7 +1832,7 @@ void func_001d1fa0(void)
     /* Retail reads these two fields mostly as words (lw 00177DE4, 00177DF0) and in a few functions as halfwords (lhu 001B16B8, 001B16BC):
      * the u16 casts are those halfword reads, not a steer. */
     count = K_Encount_001d77d0((u16)gMtScene->fldMajorId, (u16)gMtScene->fldMinorId, area);
-    switch (func_001c0040())
+    switch (K_FldDungeon_GetEncounterResult())
     {
         case 0:
         case 1:
@@ -2126,7 +2126,7 @@ void func_001d2610(void)
  * (0x001D2CE8 -> 0x001D2D1C, 0x001D2ED4 -> 0x001D2F14), a two-level continue; b210 does not thread jumps, and a flag in
  * the loop conditions (49 edit instructions) or a break plus a re-test of the column counter (27 / 38) adds code.
  * Each pass has its own counters (retail colours them per pass); the Reaper pass zeroes i before count, as the
- * while loop of func_001d11b0.
+ * while loop of K_FldUnit_CreateEcModels.
  * measured: func_001d2a10 246 -> 36 edit instructions with opt_loop_invariants on, 355 -> 36 with opt_lifetimes on. */
 #pragma push
 #pragma opt_loop_invariants on
@@ -2324,7 +2324,7 @@ void func_001d2a10(void)
 }
 #pragma pop
 
-/* Advances the model load of every encounter unit (func_001cfdd0); 1 once all are in place. K_FldUnit_UpdateEnemyPopSchedulerTask expands it:
+/* Advances the model load of every encounter unit (K_FldUnit_SetupEcUnit); 1 once all are in place. K_FldUnit_UpdateEnemyPopSchedulerTask expands it:
  * retail materialises the 0/1 result in $v0 and tests it after the loop. */
 static inline s32 K_FldUnit_LoadEcModels(void)
 {
@@ -2332,7 +2332,7 @@ static inline s32 K_FldUnit_LoadEcModels(void)
 
     for (i = 0; i < FLDUNIT_EC_MAX; i++)
     {
-        if (func_001cfdd0(i) == 0)
+        if (K_FldUnit_SetupEcUnit(i) == 0)
         {
             return 0;
         }
@@ -2387,7 +2387,7 @@ void* K_FldUnit_UpdateEnemyPopSchedulerTask(KwlnTask* task)
         }
         gFldUnitsEcCount = 0;
         available = K_Encount_001d75f0(gMtScene->fldMajorId, gMtScene->fldMinorId, K_FldDungeon_GetCurrentFloor());
-        switch (func_001c0040())
+        switch (K_FldDungeon_GetEncounterResult())
         {
         case 0:
             break;
@@ -2426,7 +2426,7 @@ void* K_FldUnit_UpdateEnemyPopSchedulerTask(KwlnTask* task)
         break;
     case 2:
         available = K_Encount_001d76e0(gMtScene->fldMajorId, gMtScene->fldMinorId, K_FldDungeon_GetCurrentFloor());
-        switch (func_001c0040())
+        switch (K_FldDungeon_GetEncounterResult())
         {
         case 0:
             break;
@@ -2507,7 +2507,7 @@ u32 func_001d3790(KwlnTask* task)
 }
 
 // FUN_001d37f0
-void func_001d37f0(KwlnTask* task, u32 value)
+void K_FldUnit_SetEnemyPopPaused(KwlnTask* task, u32 value)
 {
     if (task != NULL)
     {
@@ -2526,7 +2526,7 @@ void func_001d3810(KwlnTask* task, u32 value)
 
 #pragma push
 // FUN_001d3830
-s32 func_001d3830(KwlnTask* task)
+s32 K_FldUnit_GetReaperCountdownStage(KwlnTask* task)
 {
     s32 remaining;
     s32 result;
@@ -2694,13 +2694,13 @@ void* K_FldUnit_UpdateBadstatCtlTask(KwlnTask* task)
     {
         if (work->effectShown == 0)
         {
-            if (func_00318ed0(work->unit->mdl, 2, &pos) == 0)
+            if (mdlGetHelperPosition(work->unit->mdl, 2, &pos) == 0)
             {
                 pos = mdlGetMatrix(work->unit->mdl)->pos;
                 pos.y += 200.0f;
             }
             work->effect = func_001a91b0(K_Field_Get()->battleEffectTasks[1], &pos);
-            func_001a9390(K_Field_Get()->battleEffectTasks[1], work->effect, 3);
+            K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[1], work->effect, 3);
             work->lastDamage = K_FldFrame_CtlGetTotalDist(work->unit->resrc->collisCtlTask);
             work->effectShown = 1;
         }
@@ -2708,7 +2708,7 @@ void* K_FldUnit_UpdateBadstatCtlTask(KwlnTask* task)
         {
             RwRGBA current;
 
-            if (func_00318ed0(work->unit->mdl, 2, &pos) == 0)
+            if (mdlGetHelperPosition(work->unit->mdl, 2, &pos) == 0)
             {
                 pos = mdlGetMatrix(work->unit->mdl)->pos;
                 pos.y += 200.0f;
@@ -2749,7 +2749,7 @@ void* K_FldUnit_UpdateBadstatCtlTask(KwlnTask* task)
         if (work->effectShown == 1)
         {
             work->effectShown = 0;
-            func_001a9400(K_Field_Get()->battleEffectTasks[1], work->effect);
+            K_FldFrame_StopEplSlot(K_Field_Get()->battleEffectTasks[1], work->effect);
         }
     }
     return NULL;
@@ -2779,10 +2779,10 @@ KwlnTask* K_FldUnit_CreateBadstatCtlTask(KwlnTask* parent, FldUnit* unit)
 }
 
 #pragma push
-/* measured: func_001d4180 0 edit instructions with opt_loop_invariants on, 25 without (the same unit scan as func_001d1910) */
+/* measured: K_FldUnit_DestroyPcBadstatTasks 0 edit instructions with opt_loop_invariants on, 25 without (the same unit scan as func_001d1910) */
 #pragma opt_loop_invariants on
 // FUN_001d4180
-void func_001d4180(void)
+void K_FldUnit_DestroyPcBadstatTasks(void)
 {
     s32 i;
     FldUnitStatusWork* work;
@@ -2797,7 +2797,7 @@ void func_001d4180(void)
                 if (work->effectShown == 1)
                 {
                     work->effectShown = 0;
-                    func_001a9400(K_Field_Get()->battleEffectTasks[1], work->effect);
+                    K_FldFrame_StopEplSlot(K_Field_Get()->battleEffectTasks[1], work->effect);
                 }
                 if (gFldUnitsPc[i].unk_180 != NULL)
                 {
@@ -2812,7 +2812,7 @@ void func_001d4180(void)
 #pragma pop
 
 // FUN_001d4290
-void func_001d4290(void)
+void K_FldUnit_LoadEnemyTable(void)
 {
     char path[128];
     HCdvd* object;

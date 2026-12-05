@@ -23,7 +23,7 @@ u32 FUN_002fdfe0(int cameraAddress);
 /* Retail keeps each animation-byte table as a distinct external DATA object. */
 
 /* Absolute vtable aliases preserve the retail address materialization. */
-/* W442: FUN_002fd2e0 indexes the battle work block through its own extern
+/* W442: btlBossStartScriptProcedure indexes the battle work block through its own extern
  * declaration of the same object; that separate declaration is what reproduces
  * retail's relocation there. Measured nd 200 -> 62 at 448/448B. */
 
@@ -43,71 +43,29 @@ const BtlCameraStateEntry gBtlBossCameraStateEntries[3][BTLCAMERA_STATE_MAX] =
         {(void(*)(BtlCamera*))func_002e8d20, func_002e8d40, 1, 1, NULL},
         {NULL, NULL, 1, 1, NULL},
         {NULL, NULL, 1, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e4a40, NULL, 1, 0, NULL},
-        {func_002e70b0, (void(*)(BtlCamera*))func_002e71c0, 1, 1, NULL},
-        {func_002e7210, (void(*)(BtlCamera*))func_002e7320, 1, 1, NULL},
+        {(void(*)(BtlCamera*))btlBossCameraInitStateOwn, NULL, 1, 0, NULL},
+        {btlBossCameraInitStateAttackShort, (void(*)(BtlCamera*))btlBossCameraUpdateStateAttackShort, 1, 1, NULL},
+        {btlBossCameraInitStateAttackLong, (void(*)(BtlCamera*))btlBossCameraUpdateStateAttackLong, 1, 1, NULL},
         {(void(*)(BtlCamera*))func_002e7330, (void(*)(BtlCamera*))func_002e7680, 1, 1, NULL},
-        {func_002e76a0, func_002e7710, 1, 1, NULL},
+        {btlBossCameraInitStateAttackDownE, btlBossCameraUpdateStateAttackDownE, 1, 1, NULL},
         {func_002e77c0, (void(*)(BtlCamera*))func_002e7810, 1, 1, NULL},
         {NULL, NULL, 1, 1, NULL},
-        {func_002e4f50, (void(*)(BtlCamera*))func_002e5040, 1, 0, NULL},
-        {(void(*)(BtlCamera*))func_002e5060, NULL, 1, 0, NULL},
-        {(void(*)(BtlCamera*))func_002e58a0, NULL, 1, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e58a0, NULL, 1, 1, NULL},
+        {btlBossCameraInitStateSkillReciteP, (void(*)(BtlCamera*))btlBossCameraUpdateStateSkillReciteP, 1, 0, NULL},
+        {(void(*)(BtlCamera*))btlBossCameraInitStateSkillReciteE, NULL, 1, 0, NULL},
+        {(void(*)(BtlCamera*))btlBossCameraInitStateMoveTarget, NULL, 1, 1, NULL},
+        {(void(*)(BtlCamera*))btlBossCameraInitStateMoveTarget, NULL, 1, 1, NULL},
         {(void(*)(BtlCamera*))func_002e7880, NULL, 1, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e7890, NULL, 1, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e82b0, func_002e87b0, 1, 1, NULL},
+        {(void(*)(BtlCamera*))btlBossCameraInitStateSkillExecPc, NULL, 1, 1, NULL},
+        {(void(*)(BtlCamera*))btlBossCameraInitStateSkillExecEc, btlBossCameraUpdateStateSkillExecEc, 1, 1, NULL},
         {NULL, NULL, 1, 0, NULL},
         {NULL, NULL, 1, 0, NULL},
         {NULL, NULL, 1, 1, NULL},
         {NULL, NULL, 1, 1, NULL},
         {NULL, NULL, 1, 1, NULL},
-        {func_002e8820, NULL, 0, 1, NULL},
-        {func_002e8a40, (void(*)(BtlCamera*))func_002e8c80, 0, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e8c90, NULL, 0, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e8c90, NULL, 0, 1, NULL},
-        {NULL, NULL, 1, 0, NULL},
-        {NULL, NULL, 1, 0, NULL},
-        {(void(*)(BtlCamera*))func_002e8d70, NULL, 1, 1, NULL},
-        {NULL, NULL, 0, 1, NULL},
-        {NULL, NULL, 0, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e8e20, NULL, 1, 0, NULL},
-        {(void(*)(BtlCamera*))func_002e8f40, NULL, 1, 0, NULL},
-        {NULL, NULL, 1, 0, NULL},
-    },
-    {
-        {NULL, NULL, 0, 0, NULL},
-        {NULL, NULL, 1, 0, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 0, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e5060, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e7890, NULL, 1, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e82b0, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 0, NULL},
-        {NULL, NULL, 1, 0, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {NULL, NULL, 1, 1, NULL},
-        {func_002e8820, NULL, 0, 1, NULL},
-        {func_002e8a40, (void(*)(BtlCamera*))func_002e8c80, 0, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e8c90, NULL, 0, 1, NULL},
-        {(void(*)(BtlCamera*))func_002e8c90, NULL, 0, 1, NULL},
+        {btlBossCameraInitStateCommand, NULL, 0, 1, NULL},
+        {btlBossCameraInitStateTarget, (void(*)(BtlCamera*))btlBossCameraUpdateStateTarget, 0, 1, NULL},
+        {(void(*)(BtlCamera*))btlBossCameraInitStateFree, NULL, 0, 1, NULL},
+        {(void(*)(BtlCamera*))btlBossCameraInitStateFree, NULL, 0, 1, NULL},
         {NULL, NULL, 1, 0, NULL},
         {NULL, NULL, 1, 0, NULL},
         {(void(*)(BtlCamera*))func_002e8d70, NULL, 1, 1, NULL},
@@ -124,10 +82,52 @@ const BtlCameraStateEntry gBtlBossCameraStateEntries[3][BTLCAMERA_STATE_MAX] =
         {NULL, NULL, 1, 1, NULL},
         {NULL, NULL, 1, 1, NULL},
         {NULL, NULL, 1, 1, NULL},
-        {func_002e8820, NULL, 1, 1, NULL},
         {NULL, NULL, 1, 1, NULL},
         {NULL, NULL, 1, 1, NULL},
-        {func_002e8820, NULL, 1, 1, NULL},
+        {NULL, NULL, 1, 1, NULL},
+        {NULL, NULL, 1, 1, NULL},
+        {NULL, NULL, 1, 1, NULL},
+        {NULL, NULL, 1, 1, NULL},
+        {NULL, NULL, 1, 0, NULL},
+        {NULL, NULL, 1, 1, NULL},
+        {NULL, NULL, 1, 1, NULL},
+        {NULL, NULL, 1, 1, NULL},
+        {NULL, NULL, 1, 1, NULL},
+        {(void(*)(BtlCamera*))btlBossCameraInitStateSkillReciteE, NULL, 1, 1, NULL},
+        {NULL, NULL, 1, 1, NULL},
+        {NULL, NULL, 1, 1, NULL},
+        {NULL, NULL, 1, 1, NULL},
+        {(void(*)(BtlCamera*))btlBossCameraInitStateSkillExecPc, NULL, 1, 1, NULL},
+        {(void(*)(BtlCamera*))btlBossCameraInitStateSkillExecEc, NULL, 1, 1, NULL},
+        {NULL, NULL, 1, 0, NULL},
+        {NULL, NULL, 1, 0, NULL},
+        {NULL, NULL, 1, 1, NULL},
+        {NULL, NULL, 1, 1, NULL},
+        {NULL, NULL, 1, 1, NULL},
+        {btlBossCameraInitStateCommand, NULL, 0, 1, NULL},
+        {btlBossCameraInitStateTarget, (void(*)(BtlCamera*))btlBossCameraUpdateStateTarget, 0, 1, NULL},
+        {(void(*)(BtlCamera*))btlBossCameraInitStateFree, NULL, 0, 1, NULL},
+        {(void(*)(BtlCamera*))btlBossCameraInitStateFree, NULL, 0, 1, NULL},
+        {NULL, NULL, 1, 0, NULL},
+        {NULL, NULL, 1, 0, NULL},
+        {(void(*)(BtlCamera*))func_002e8d70, NULL, 1, 1, NULL},
+        {NULL, NULL, 0, 1, NULL},
+        {NULL, NULL, 0, 1, NULL},
+        {(void(*)(BtlCamera*))func_002e8e20, NULL, 1, 0, NULL},
+        {(void(*)(BtlCamera*))func_002e8f40, NULL, 1, 0, NULL},
+        {NULL, NULL, 1, 0, NULL},
+    },
+    {
+        {NULL, NULL, 0, 0, NULL},
+        {NULL, NULL, 1, 0, NULL},
+        {NULL, NULL, 1, 1, NULL},
+        {NULL, NULL, 1, 1, NULL},
+        {NULL, NULL, 1, 1, NULL},
+        {NULL, NULL, 1, 1, NULL},
+        {btlBossCameraInitStateCommand, NULL, 1, 1, NULL},
+        {NULL, NULL, 1, 1, NULL},
+        {NULL, NULL, 1, 1, NULL},
+        {btlBossCameraInitStateCommand, NULL, 1, 1, NULL},
         {(void(*)(BtlCamera*))func_002e9060, NULL, 1, 1, NULL},
         {(void(*)(BtlCamera*))func_002e9060, NULL, 1, 1, NULL},
         {(void(*)(BtlCamera*))func_002e9060, NULL, 1, 0, NULL},
@@ -135,28 +135,28 @@ const BtlCameraStateEntry gBtlBossCameraStateEntries[3][BTLCAMERA_STATE_MAX] =
         {(void(*)(BtlCamera*))func_002e9060, NULL, 1, 1, NULL},
         {(void(*)(BtlCamera*))func_002e9060, NULL, 1, 1, NULL},
         {NULL, NULL, 1, 1, NULL},
-        {func_002e8820, NULL, 1, 1, NULL},
+        {btlBossCameraInitStateCommand, NULL, 1, 1, NULL},
         {(void(*)(BtlCamera*))func_002e4a30, NULL, 1, 1, NULL},
         {(void(*)(BtlCamera*))func_002e4a30, NULL, 1, 1, NULL},
         {(void(*)(BtlCamera*))func_002e4a30, NULL, 1, 1, NULL},
-        {func_002e8820, NULL, 1, 1, NULL},
-        {func_002e8820, NULL, 1, 1, NULL},
+        {btlBossCameraInitStateCommand, NULL, 1, 1, NULL},
+        {btlBossCameraInitStateCommand, NULL, 1, 1, NULL},
         {NULL, NULL, 1, 0, NULL},
         {NULL, NULL, 1, 0, NULL},
         {NULL, NULL, 1, 1, NULL},
         {NULL, NULL, 1, 1, NULL},
         {NULL, NULL, 1, 1, NULL},
-        {func_002e8820, NULL, 0, 1, NULL},
-        {func_002e8a40, (void(*)(BtlCamera*))func_002e8c80, 0, 1, NULL},
-        {func_002e8820, NULL, 0, 1, NULL},
-        {func_002e8820, NULL, 0, 1, NULL},
+        {btlBossCameraInitStateCommand, NULL, 0, 1, NULL},
+        {btlBossCameraInitStateTarget, (void(*)(BtlCamera*))btlBossCameraUpdateStateTarget, 0, 1, NULL},
+        {btlBossCameraInitStateCommand, NULL, 0, 1, NULL},
+        {btlBossCameraInitStateCommand, NULL, 0, 1, NULL},
         {NULL, NULL, 1, 0, NULL},
         {NULL, NULL, 1, 0, NULL},
         {(void(*)(BtlCamera*))func_002e8d70, NULL, 1, 1, NULL},
         {NULL, NULL, 0, 1, NULL},
         {NULL, NULL, 0, 1, NULL},
-        {func_002e8820, NULL, 1, 0, NULL},
-        {func_002e8820, NULL, 1, 0, NULL},
+        {btlBossCameraInitStateCommand, NULL, 1, 0, NULL},
+        {btlBossCameraInitStateCommand, NULL, 1, 0, NULL},
         {NULL, NULL, 1, 0, NULL},
     },
 };
@@ -167,7 +167,7 @@ static inline u16 btlBossGetEncounterId()
 }
 
 /* Defeat checks for encounters 0x1a4 and 0x1b4: 0 once one of the listed boss units is down (FUN_0030b5a0 == 0).
- * Encounters 0x1a0 and 0x1a8 call the out-of-line counterparts func_002e97e0 / func_002ef9d0; these two are inlined
+ * Encounters 0x1a0 and 0x1a8 call the out-of-line counterparts btlBossCheck1A0 / func_002ef9d0; these two are inlined
  * into FUN_002fd660, whose early "return 0" jumps to the shared copy-to-result block (docs/matching-levers.md C.5). */
 
 
@@ -177,12 +177,12 @@ void btlBossInitEncounterResources()
     switch (gBtl->startInfo.enmUnits->encountId)
     {
         case 0x1a7:
-            gBtl->bossSlots[0].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[0].object, func_002f87e0(4));
-            gBtl->bossSlots[1].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[1].object, func_002f87e0(5));
-            gBtl->bossSlots[2].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[2].object, func_002f87e0(6));
+            gBtl->bossSlots[0].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(4));
+            gBtl->bossSlots[1].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[1].object, btlBossGetPakFile(5));
+            gBtl->bossSlots[2].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[2].object, btlBossGetPakFile(6));
             break;
 
         case 0x1a8:
@@ -191,87 +191,87 @@ void btlBossInitEncounterResources()
             break;
 
         case 0x1a9:
-            gBtl->bossSlots[0].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[0].object, func_002f87e0(3));
-            gBtl->bossSlots[1].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[1].object, func_002f87e0(4));
-            gBtl->bossSlots[2].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[2].object, func_002f87e0(5));
+            gBtl->bossSlots[0].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(3));
+            gBtl->bossSlots[1].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[1].object, btlBossGetPakFile(4));
+            gBtl->bossSlots[2].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[2].object, btlBossGetPakFile(5));
             break;
 
         case 0x1aa:
-            gBtl->bossSlots[0].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[0].object, func_002f87e0(3));
-            gBtl->bossSlots[1].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[1].object, func_002f87e0(4));
-            gBtl->bossSlots[2].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[2].object, func_002f87e0(5));
+            gBtl->bossSlots[0].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(3));
+            gBtl->bossSlots[1].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[1].object, btlBossGetPakFile(4));
+            gBtl->bossSlots[2].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[2].object, btlBossGetPakFile(5));
             break;
 
         case 0x1ab:
-            gBtl->bossSlots[0].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[0].object, func_002f87e0(3));
-            gBtl->bossSlots[1].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[1].object, func_002f87e0(4));
-            gBtl->bossSlots[2].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[2].object, func_002f87e0(5));
+            gBtl->bossSlots[0].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(3));
+            gBtl->bossSlots[1].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[1].object, btlBossGetPakFile(4));
+            gBtl->bossSlots[2].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[2].object, btlBossGetPakFile(5));
             break;
 
         case 0x1ac:
-            gBtl->bossSlots[0].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[0].object, func_002f87e0(2));
+            gBtl->bossSlots[0].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(2));
             break;
 
         case 0x1ad:
-            gBtl->bossSlots[0].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[0].object, func_002f87e0(2));
+            gBtl->bossSlots[0].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(2));
             break;
 
         case 0x1ae:
-            gBtl->bossSlots[0].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[0].object, func_002f87e0(3));
-            gBtl->bossSlots[1].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[1].object, func_002f87e0(4));
-            gBtl->bossSlots[2].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[2].object, func_002f87e0(5));
-            gBtl->bossSlots[3].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[3].object, func_002f87e0(6));
+            gBtl->bossSlots[0].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(3));
+            gBtl->bossSlots[1].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[1].object, btlBossGetPakFile(4));
+            gBtl->bossSlots[2].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[2].object, btlBossGetPakFile(5));
+            gBtl->bossSlots[3].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[3].object, btlBossGetPakFile(6));
             break;
 
         case 0x1af:
-            gBtl->bossSlots[0].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[0].object, func_002f87e0(3));
-            gBtl->bossSlots[1].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[1].object, func_002f87e0(4));
-            gBtl->bossSlots[2].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[2].object, func_002f87e0(5));
+            gBtl->bossSlots[0].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(3));
+            gBtl->bossSlots[1].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[1].object, btlBossGetPakFile(4));
+            gBtl->bossSlots[2].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[2].object, btlBossGetPakFile(5));
             break;
 
         case 0x1b0:
-            gBtl->bossSlots[0].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[0].object, func_002f87e0(3));
-            gBtl->bossSlots[1].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[1].object, func_002f87e0(4));
-            gBtl->bossSlots[2].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[2].object, func_002f87e0(5));
-            gBtl->bossSlots[3].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[3].object, func_002f87e0(6));
+            gBtl->bossSlots[0].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(3));
+            gBtl->bossSlots[1].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[1].object, btlBossGetPakFile(4));
+            gBtl->bossSlots[2].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[2].object, btlBossGetPakFile(5));
+            gBtl->bossSlots[3].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[3].object, btlBossGetPakFile(6));
             break;
 
         case 0x1b1:
         case 0x1b2:
         case 0x1b3:
-            gBtl->bossSlots[0].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[0].object, func_002f87e0(4));
-            gBtl->bossSlots[1].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[1].object, func_002f87e0(5));
-            gBtl->bossSlots[2].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[2].object, func_002f87e0(6));
+            gBtl->bossSlots[0].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(4));
+            gBtl->bossSlots[1].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[1].object, btlBossGetPakFile(5));
+            gBtl->bossSlots[2].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[2].object, btlBossGetPakFile(6));
             break;
 
         case 0x1b4:
-            gBtl->bossSlots[0].object = func_002b8f90(2);
-            btlFormationSetSlot(gBtl->bossSlots[0].object, func_002f87e0(5));
+            gBtl->bossSlots[0].object = btlFormationAllocState(2);
+            btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(5));
             break;
 
         default:
@@ -288,85 +288,85 @@ void func_002f8460()
     switch (encounterId)
     {
         case 0x1a7:
-            btlFormationSetPlacement(gBtl->bossSlots[0].object);
+            btlFormationReleaseState(gBtl->bossSlots[0].object);
             gBtl->bossSlots[0].object = NULL;
-            btlFormationSetPlacement(gBtl->bossSlots[1].object);
+            btlFormationReleaseState(gBtl->bossSlots[1].object);
             gBtl->bossSlots[1].object = NULL;
-            btlFormationSetPlacement(gBtl->bossSlots[2].object);
+            btlFormationReleaseState(gBtl->bossSlots[2].object);
             gBtl->bossSlots[2].object = NULL;
             break;
         case 0x1a9:
-            btlFormationSetPlacement(gBtl->bossSlots[0].object);
+            btlFormationReleaseState(gBtl->bossSlots[0].object);
             gBtl->bossSlots[0].object = NULL;
-            btlFormationSetPlacement(gBtl->bossSlots[1].object);
+            btlFormationReleaseState(gBtl->bossSlots[1].object);
             gBtl->bossSlots[1].object = NULL;
-            btlFormationSetPlacement(gBtl->bossSlots[2].object);
+            btlFormationReleaseState(gBtl->bossSlots[2].object);
             gBtl->bossSlots[2].object = NULL;
             break;
         case 0x1aa:
-            btlFormationSetPlacement(gBtl->bossSlots[0].object);
+            btlFormationReleaseState(gBtl->bossSlots[0].object);
             gBtl->bossSlots[0].object = NULL;
-            btlFormationSetPlacement(gBtl->bossSlots[1].object);
+            btlFormationReleaseState(gBtl->bossSlots[1].object);
             gBtl->bossSlots[1].object = NULL;
-            btlFormationSetPlacement(gBtl->bossSlots[2].object);
+            btlFormationReleaseState(gBtl->bossSlots[2].object);
             gBtl->bossSlots[2].object = NULL;
             break;
         case 0x1ab:
-            btlFormationSetPlacement(gBtl->bossSlots[0].object);
+            btlFormationReleaseState(gBtl->bossSlots[0].object);
             gBtl->bossSlots[0].object = NULL;
-            btlFormationSetPlacement(gBtl->bossSlots[1].object);
+            btlFormationReleaseState(gBtl->bossSlots[1].object);
             gBtl->bossSlots[1].object = NULL;
-            btlFormationSetPlacement(gBtl->bossSlots[2].object);
+            btlFormationReleaseState(gBtl->bossSlots[2].object);
             gBtl->bossSlots[2].object = NULL;
             break;
         case 0x1ac:
-            btlFormationSetPlacement(gBtl->bossSlots[0].object);
+            btlFormationReleaseState(gBtl->bossSlots[0].object);
             gBtl->bossSlots[0].object = NULL;
             break;
         case 0x1ad:
-            btlFormationSetPlacement(gBtl->bossSlots[0].object);
+            btlFormationReleaseState(gBtl->bossSlots[0].object);
             gBtl->bossSlots[0].object = NULL;
             break;
         case 0x1ae:
-            btlFormationSetPlacement(gBtl->bossSlots[0].object);
+            btlFormationReleaseState(gBtl->bossSlots[0].object);
             gBtl->bossSlots[0].object = NULL;
-            btlFormationSetPlacement(gBtl->bossSlots[1].object);
+            btlFormationReleaseState(gBtl->bossSlots[1].object);
             gBtl->bossSlots[1].object = NULL;
-            btlFormationSetPlacement(gBtl->bossSlots[2].object);
+            btlFormationReleaseState(gBtl->bossSlots[2].object);
             gBtl->bossSlots[2].object = NULL;
-            btlFormationSetPlacement(gBtl->bossSlots[3].object);
+            btlFormationReleaseState(gBtl->bossSlots[3].object);
             gBtl->bossSlots[3].object = NULL;
             break;
         case 0x1af:
-            btlFormationSetPlacement(gBtl->bossSlots[0].object);
+            btlFormationReleaseState(gBtl->bossSlots[0].object);
             gBtl->bossSlots[0].object = NULL;
-            btlFormationSetPlacement(gBtl->bossSlots[1].object);
+            btlFormationReleaseState(gBtl->bossSlots[1].object);
             gBtl->bossSlots[1].object = NULL;
-            btlFormationSetPlacement(gBtl->bossSlots[2].object);
+            btlFormationReleaseState(gBtl->bossSlots[2].object);
             gBtl->bossSlots[2].object = NULL;
             break;
         case 0x1b0:
-            btlFormationSetPlacement(gBtl->bossSlots[0].object);
+            btlFormationReleaseState(gBtl->bossSlots[0].object);
             gBtl->bossSlots[0].object = NULL;
-            btlFormationSetPlacement(gBtl->bossSlots[1].object);
+            btlFormationReleaseState(gBtl->bossSlots[1].object);
             gBtl->bossSlots[1].object = NULL;
-            btlFormationSetPlacement(gBtl->bossSlots[2].object);
+            btlFormationReleaseState(gBtl->bossSlots[2].object);
             gBtl->bossSlots[2].object = NULL;
-            btlFormationSetPlacement(gBtl->bossSlots[3].object);
+            btlFormationReleaseState(gBtl->bossSlots[3].object);
             gBtl->bossSlots[3].object = NULL;
             break;
         case 0x1b1:
         case 0x1b2:
         case 0x1b3:
-            btlFormationSetPlacement(gBtl->bossSlots[0].object);
+            btlFormationReleaseState(gBtl->bossSlots[0].object);
             gBtl->bossSlots[0].object = NULL;
-            btlFormationSetPlacement(gBtl->bossSlots[1].object);
+            btlFormationReleaseState(gBtl->bossSlots[1].object);
             gBtl->bossSlots[1].object = NULL;
-            btlFormationSetPlacement(gBtl->bossSlots[2].object);
+            btlFormationReleaseState(gBtl->bossSlots[2].object);
             gBtl->bossSlots[2].object = NULL;
             break;
         case 0x1b4:
-            btlFormationSetPlacement(gBtl->bossSlots[0].object);
+            btlFormationReleaseState(gBtl->bossSlots[0].object);
             gBtl->bossSlots[0].object = NULL;
             break;
         default:
@@ -377,7 +377,7 @@ void func_002f8460()
 
 
 // FUN_002f8790
-void func_002f8790(void)
+void btlBossReleasePak(void)
 {
     if (gBtl->bossPakCdvd != NULL)
     {
@@ -388,7 +388,7 @@ void func_002f8790(void)
 }
 
 // FUN_002f87e0
-void* func_002f87e0(u16 index)
+void* btlBossGetPakFile(u16 index)
 {
     u32 fileSize;
 

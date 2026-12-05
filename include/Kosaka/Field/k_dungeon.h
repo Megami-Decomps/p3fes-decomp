@@ -124,11 +124,11 @@ FldDungeonFloorData* K_FldDungeon_GetCurrentFloorData(void);
 void* K_FldDungeon_GetScrMemory(void);
 u32 K_FldDungeon_GetScrSize(void);
 HCdvd* K_FldDungeon_RequestBlockScript(u32 blockId);
-u32 func_001c0040(void);
-u32 func_001c03b0(HCdvd* cdvd);
+u32 K_FldDungeon_GetEncounterResult(void);
+u32 K_FldDungeon_IsRequestLoaded(HCdvd* cdvd);
 u32 func_001c0440(void);
 u32 func_001c0740(void);
-void func_001bd8c0(void);
+void K_FldDungeon_InitCells(void);
 void func_001bd950(void);
 void K_FldDungeon_FUN_001c03f0(void);
 

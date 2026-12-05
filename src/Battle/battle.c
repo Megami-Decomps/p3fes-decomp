@@ -54,9 +54,9 @@ void btlMain0029dfb0(void);
 void btlMain0029e370(void);
 void func_002879f0(void);
 void func_002bb770(void);
-void func_002db980(void);
+void btlReleaseSoundBank(void);
 void func_002dcd20(void);
-void func_002f8790(void);
+void btlBossReleasePak(void);
 void itfMesMngDestroyHandle(s32 mesHandleIdx);
 extern u8 gBtlResPool[];
 /* One battle resource-pack description: the retail and scenario file names,
@@ -84,11 +84,11 @@ typedef struct BtlFatigueRange
     u16 upper;
 } BtlFatigueRange;
 extern BtlFatigueRange* DAT_007ce490;
-extern u32 func_0027dcd0(const BtlResDesc* descriptor, u32 synchronous);
+extern u32 btlLoadResourceDesc(const BtlResDesc* descriptor, u32 synchronous);
 extern void func_0027df20(void);
-extern void* func_0027e1d0(KwlnTask* task);
+extern void* btlUpdateTableReloadTask(KwlnTask* task);
 extern void func_002b6490(void);
-extern void func_002bc6d0(void);
+extern void btlEffectLoadShadowFormations(void);
 extern void func_002dd9b0(void);
 extern void func_00177270(void);
 
@@ -266,12 +266,12 @@ u32 btlDestroy()
     btlMain0029e370();
     btlMain0029dfb0();
     func_002bb770();
-    func_002e2f80();
+    btlVoiceFreePlaybackBuffers();
     func_002dcd20();
     FUN_002a4c20();
-    func_002db980();
+    btlReleaseSoundBank();
     func_002bf980();
-    func_002f8790();
+    btlBossReleasePak();
     btlPacketDestroyAll();
     itfMesMngDestroyHandle(gBtl->mesHandleIdx);
     datSetFlag(0x1407, false);
@@ -729,7 +729,7 @@ BtlPacket* btlCreateRemoveFlagsPacket(u32 flags)
     return packet;
 }
 // FUN_0027DCD0
-u32 func_0027dcd0(const BtlResDesc* descriptor, u32 synchronous)
+u32 btlLoadResourceDesc(const BtlResDesc* descriptor, u32 synchronous)
 {
     u8* source;
     u32 i;
@@ -780,13 +780,13 @@ u32 func_0027de40(u32 all)
         i = 0;
         while (i < 8)
         {
-            func_0027dcd0(&gBtlResDescs[i], 1);
+            btlLoadResourceDesc(&gBtlResDescs[i], 1);
             i++;
         }
         return true;
     }
 
-    if (func_0027dcd0(&gBtlResDescs[gBtlResLoadIndex], 0) != 0)
+    if (btlLoadResourceDesc(&gBtlResDescs[gBtlResLoadIndex], 0) != 0)
     {
         temp_3 = gBtlResLoadIndex + 1;
         gBtlResLoadIndex = temp_3;
@@ -846,16 +846,16 @@ void func_0027e180(void)
     gBtlResLoadIndex = 0;
     func_0027de40(1);
     func_0027df20();
-    func_002bc6d0();
+    btlEffectLoadShadowFormations();
     func_002dd9b0();
 }
 
 // FUN_0027E1D0
-void* func_0027e1d0(KwlnTask* task)
+void* btlUpdateTableReloadTask(KwlnTask* task)
 {
     s32 var_2;
 
-    if ((func_0027dcd0(&gBtlResDescs[gBtlResLoadIndex], 0) != 0) && (++gBtlResLoadIndex == 8))
+    if ((btlLoadResourceDesc(&gBtlResDescs[gBtlResLoadIndex], 0) != 0) && (++gBtlResLoadIndex == 8))
     {
         var_2 = 1;
     }
@@ -874,12 +874,12 @@ void* func_0027e1d0(KwlnTask* task)
 }
 
 // FUN_0027E270
-KwlnTask* func_0027e270(KwlnTask* parent)
+KwlnTask* btlCreateTableReloadTask(KwlnTask* parent)
 {
     gBtlResPoolUsed = 0;
     gBtlResCdvd = NULL;
     gBtlResLoadIndex = 0;
-    return kwlnTaskCreate(parent, "btlTableReload", 10, func_0027e1d0, NULL, NULL);
+    return kwlnTaskCreate(parent, "btlTableReload", 10, btlUpdateTableReloadTask, NULL, NULL);
 }
 
 // FUN_0027E2C0
@@ -888,11 +888,11 @@ KwlnTask* func_0027e2c0(KwlnTask* parent)
     gBtlResPoolUsed = 0;
     gBtlResCdvd = NULL;
     gBtlResLoadIndex = 0;
-    return kwlnTaskCreate(parent, "btlTableReload", 10, func_0027e1d0, NULL, NULL);
+    return kwlnTaskCreate(parent, "btlTableReload", 10, btlUpdateTableReloadTask, NULL, NULL);
 }
 
 // FUN_0027E310
-BtlPacket* func_0027e310(u64 uid, u64 mask)
+BtlPacket* btlPacketFindWaitingByUid(u64 uid, u64 mask)
 {
     BtlPacket* packet;
     Battle* btl;

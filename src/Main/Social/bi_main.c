@@ -978,7 +978,7 @@ void func_00241910(void)
         }
     }
 
-    func_002bf9b0();
+    btlEffectDrawAllUnitHpGauges();
 
     /* The numeric pass reloads each display flag after preceding draws. */
     {

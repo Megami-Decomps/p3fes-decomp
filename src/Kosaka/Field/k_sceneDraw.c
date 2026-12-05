@@ -97,7 +97,7 @@ extern int printf(const char* format, ...);
 extern void func_0034fd70(Model* mdl, s32 param);
 s32 func_0019db10(KwlnTask* task);
 s32 func_0019de80(KwlnTask* task);
-s32 func_0019e1f0(const void* charPtr1, const void* charPtr2);
+s32 K_SceneDraw_CompareCharCameraDistance(const void* charPtr1, const void* charPtr2);
 
 
 
@@ -174,9 +174,9 @@ void* K_SceneDraw_UpdateDrwTrnsFldSrtTask(KwlnTask* drwTrnsFldSrtTask)
     directionalMatrix = ((RwFrame*)kwlnGetDirectionalLight()->object.object.parent)->modelling;
 
     RpLightSetColor(kwlnGetAmbientLight(), K_Scene_GetFldAmbLightColor());
-    RpLightSetColor(kwlnGetDirectionalLight(), func_0019fd70());
+    RpLightSetColor(kwlnGetDirectionalLight(), K_Scene_GetFldDirLightColor());
     RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent,
-                     func_0019fda0(),
+                     K_Scene_GetFldDirLightMat(),
                      rwCOMBINEREPLACE);
     kwlnGetDirectionalLight()->object.object.flags = 3;
     kwlnGetDirectionalLight();
@@ -225,9 +225,9 @@ void* K_SceneDraw_UpdateDrwOpcFldObjTask(KwlnTask* drwOpcFldObjTask)
 
     RpWorldRemoveLight(kwlnGetWorld(gCurrWorldIdx), func_00198580());
     RpLightSetColor(kwlnGetAmbientLight(), K_Scene_GetFldAmbLightColor());
-    RpLightSetColor(kwlnGetDirectionalLight(), func_0019fd70());
+    RpLightSetColor(kwlnGetDirectionalLight(), K_Scene_GetFldDirLightColor());
     RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent,
-                     func_0019fda0(),
+                     K_Scene_GetFldDirLightMat(),
                      rwCOMBINEREPLACE);
 
     if (RwCameraBeginUpdate(kwlnGetMainCamera()) != NULL)
@@ -317,9 +317,9 @@ s32 func_0019db10(KwlnTask* task)
     
         RpWorldRemoveLight(kwlnGetWorld(gCurrWorldIdx), func_00198580());
         RpLightSetColor(kwlnGetAmbientLight(), K_Scene_GetFldAmbLightColor());
-        RpLightSetColor(kwlnGetDirectionalLight(), func_0019fd70());
+        RpLightSetColor(kwlnGetDirectionalLight(), K_Scene_GetFldDirLightColor());
         RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent,
-                         func_0019fda0(),
+                         K_Scene_GetFldDirLightMat(),
                          rwCOMBINEREPLACE);
 
         if (RwCameraBeginUpdate(kwlnGetMainCamera()) != NULL)
@@ -397,9 +397,9 @@ s32 func_0019de80(KwlnTask* task)
     }
         RpWorldRemoveLight(kwlnGetWorld(gCurrWorldIdx), func_00198580());
         RpLightSetColor(kwlnGetAmbientLight(), K_Scene_GetFldAmbLightColor());
-        RpLightSetColor(kwlnGetDirectionalLight(), func_0019fd70());
+        RpLightSetColor(kwlnGetDirectionalLight(), K_Scene_GetFldDirLightColor());
         RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent,
-                         func_0019fda0(),
+                         K_Scene_GetFldDirLightMat(),
                          rwCOMBINEREPLACE);
 
         if (RwCameraBeginUpdate(kwlnGetMainCamera()) != NULL)
@@ -458,7 +458,7 @@ void* K_SceneDraw_UpdateDrwTrnsFldObjPCTask(KwlnTask* drwTrnsFldObjPCTask)
 }
 
 // FUN_0019e1f0
-s32 func_0019e1f0(const void* charPtr1, const void* charPtr2)
+s32 K_SceneDraw_CompareCharCameraDistance(const void* charPtr1, const void* charPtr2)
 {
     RwFrame* cameraFrame;
     const ResrcModelChar* char1;
@@ -534,7 +534,7 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
 
     if (gMtScene->shouldSortChars == true)
     {
-        qsort(charList, charCount, sizeof(charList[0]), func_0019e1f0);
+        qsort(charList, charCount, sizeof(charList[0]), K_SceneDraw_CompareCharCameraDistance);
     }
 
     for (index = charCount - 1; index >= 0; index--)
@@ -589,7 +589,7 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
                 {
                     if (charList[index]->effects[slot] != NULL)
                     {
-                        if (func_00318ed0(charList[index]->mdl, 2, &position) == 0)
+                        if (mdlGetHelperPosition(charList[index]->mdl, 2, &position) == 0)
                         {
                             position = mdlGetMatrix(charList[index]->mdl)->pos;
                             position.y += 175.0f;
@@ -646,7 +646,7 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
                     {
                         if (npcRes->effects[slot] != NULL)
                         {
-                            if (func_00318ed0(npcRes->mdl, 2, &position) == 0)
+                            if (mdlGetHelperPosition(npcRes->mdl, 2, &position) == 0)
                             {
                                 position = mdlGetMatrix(npcRes->mdl)->pos;
                                 position.y += 175.0f;
@@ -705,7 +705,7 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
                 {
                     if (customNpcRes->effects[slot] != NULL)
                     {
-                        if (func_00318ed0(customNpcRes->mdl, 2, &position) == 0)
+                        if (mdlGetHelperPosition(customNpcRes->mdl, 2, &position) == 0)
                         {
                             position = mdlGetMatrix(customNpcRes->mdl)->pos;
                             position.y += 175.0f;
@@ -880,7 +880,7 @@ void* K_SceneDraw_UpdateDrwTrnsNpcSrtTask(KwlnTask* drwTrnsNpcSrtTask)
                 {
                     if (npcList[npcCount]->effects[slot] != NULL)
                     {
-                        if (func_00318ed0(npcList[npcCount]->mdl, 2, &position) == 0)
+                        if (mdlGetHelperPosition(npcList[npcCount]->mdl, 2, &position) == 0)
                         {
                             position = mdlGetMatrix(npcList[npcCount]->mdl)->pos;
                             position.y += 175.0f;
@@ -1021,11 +1021,11 @@ void func_0019f8f0(const RwRGBAReal* color)
 
     if ((color->r <= 0.0f && color->g <= 0.0f && color->b <= 0.0f) || color->a <= 0.0f)
     {
-        func_001a0040(0, 1);
+        K_Scene_SetFieldResVisible(0, 1);
     }
     else
     {
-        func_001a0040(1, 1);
+        K_Scene_SetFieldResVisible(1, 1);
     }
 
     clearColor = *func_001985d0();
@@ -1070,7 +1070,7 @@ RwRGBAReal* K_Scene_GetFldAmbLightColor(void)
 }
 
 // FUN_0019fd70
-RwRGBAReal* func_0019fd70(void)
+RwRGBAReal* K_Scene_GetFldDirLightColor(void)
 {
     ResrcFld* res;
 
@@ -1079,7 +1079,7 @@ RwRGBAReal* func_0019fd70(void)
 }
 
 // FUN_0019fda0
-RwMatrix* func_0019fda0(void)
+RwMatrix* K_Scene_GetFldDirLightMat(void)
 {
     ResrcFld* res;
 
@@ -1108,10 +1108,10 @@ void func_0019fe70(s32 value)
 }
 
 // FUN_0019fec0
-void func_0019fec0(u32 value)
+void K_Scene_SetFilterAlpha(u32 value)
 {
     MT_Scene_GetResListHead(RESRC_TYPE_FLD);
-    func_001b5a00(gMtScene->fldFilterTask, value);
+    K_Fldrc_SetFilterAlpha(gMtScene->fldFilterTask, value);
 }
 
 // FUN_0019ff10
@@ -1153,11 +1153,11 @@ void func_0019ff10(void)
     RwMatrixRotate(directionalMatrix, &axis, -45.0f, rwCOMBINEPOSTCONCAT);
 }
 
-/* measured: func_001a0040 nd 61 -> 0 with opt_loop_invariants on (retail hoists the -3 mask and the 1 compare ahead of the model loop). */
+/* measured: K_Scene_SetFieldResVisible nd 61 -> 0 with opt_loop_invariants on (retail hoists the -3 mask and the 1 compare ahead of the model loop). */
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_001a0040
-void func_001a0040(u32 visible, u32 updateField)
+void K_Scene_SetFieldResVisible(u32 visible, u32 updateField)
 {
     ResrcFld* fld;
     ResrcModelFld* modelFld;
@@ -1460,7 +1460,7 @@ void* func_001a08e0(u16 resTypeId)
 }
 
 // FUN_001a09d0
-RwRGBAReal* func_001a09d0(void)
+RwRGBAReal* K_Scene_GetCharAmbLightColor(void)
 {
     ResrcLightChar* res;
 
@@ -1473,7 +1473,7 @@ RwRGBAReal* func_001a09d0(void)
 }
 
 // FUN_001a0a10
-RwRGBAReal* K_Scene_GetCharAmbLightColor()
+RwRGBAReal* K_Scene_GetCharDirLightColor()
 {
     ResrcLightChar* res;
 
@@ -1862,7 +1862,7 @@ void K_ClumpLookAtBasis(RwCamera* camera, const RwV3d* position, const RwV3d* ta
 #pragma opt_propagation reset
 
 // FUN_001a13b0
-RwTexture* func_001a13b0(RwTexture* texture, void* data)
+RwTexture* K_Scene_AppendTextureToList(RwTexture* texture, void* data)
 {
     KSceneListNode** listHead = data;
     KSceneListNode* allocation;

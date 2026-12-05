@@ -362,8 +362,8 @@ void mdlScale(Model* mdl, const RwV3d* scale, RwOpCombineType combineOp);
 void mdlSetColor(Model* mdl, const RwRGBA* color);
 RwRGBA* mdlGetColor(Model* mdl);
 RwMatrix* mdlGetMatrix(Model* mdl);
-u32 func_00318d10(Model* mdl, u32 key, RwMatrix* outMatrix);
-s32 func_00318ed0(Model* mdl, u32 attachId, RwV3d* out);
+u32 mdlGetHelperMatrix(Model* mdl, u32 key, RwMatrix* outMatrix);
+s32 mdlGetHelperPosition(Model* mdl, u32 attachId, RwV3d* out);
 RwFrame* mdlGetClumpFrame(Model* mdl);
 RpClump* mdlGetClump(Model* mdl);
 void mdlEnableFullShadow(Model* mdl);
@@ -389,13 +389,13 @@ void func_003192a0(Model* parent, u16 slotIdx, u16 type, u16 id, const char* pat
 void func_00319490(Model* mdl, u16 wpnIdx, u16 type, u16 id, u32 readMode);
 void mdl003196d0(Model* mdl, u16 wpnIdx, s32 value);
 void func_003195f0(Model* mdl, u16 wpnIdx, Model* src);
-void func_003196f0(Model* mdl, u16 wpnIdx);
+void mdlDestroyAttachedWpn(Model* mdl, u16 wpnIdx);
 void mdlUpdateModelMatrix(Model* model);
 u32 func_003186e0(Model* mdl, u16 slotIdx, s16 id);
 void FUN_00317a20(Model* mdl);
 
 u32 func_00318b90(Model* mdl);
 
-u32 func_00318fc0(Model* mdl);
+u32 mdlGetHelperCount(Model* mdl);
 
 #endif

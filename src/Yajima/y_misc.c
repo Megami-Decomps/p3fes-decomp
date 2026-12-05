@@ -235,7 +235,7 @@ extern void sdkSndStartStream(int, int, int, int);
 
 extern u8 FUN_0016c470(s16 id);
 
-extern void func_001bf220(void *, u16, u16);
+extern void K_FldDungeon_GetCellMarkerPos(void *, u16, u16);
 
 
 
@@ -1647,7 +1647,7 @@ u32 FUN_0041ae20(FclCmbEffWork *work)
 
     if (work->pool->frame == 0) {
         func_0010a370(3, "SOUND2/EVENT/EVE_177.ADX");
-        func_001a0040(1, 1);
+        K_Scene_SetFieldResVisible(1, 1);
         SceneDraw_SetResVisible(0xc00, 1);
         SceneDraw_SetResVisible(0xc01, 1);
         SceneDraw_SetResVisible(0xc02, 1);
@@ -5405,19 +5405,19 @@ RwV3d FUN_0042fd80(KwlnTask *task)
         for (y = startRow; y < startRow + 2; y++) {
             if ((K_Field_Get()->dungeonCells[y][x].connections & 1) != 0 &&
                 K_Field_Get()->dungeonCells[y - 1][x].patternId != 8) {
-                func_001bf220(&position.x, x, y - 1);
+                K_FldDungeon_GetCellMarkerPos(&position.x, x, y - 1);
             }
             if ((K_Field_Get()->dungeonCells[y][x].connections & 2) != 0 &&
                 K_Field_Get()->dungeonCells[y][x - 1].patternId != 8) {
-                func_001bf220(&position.x, x - 1, y);
+                K_FldDungeon_GetCellMarkerPos(&position.x, x - 1, y);
             }
             if ((K_Field_Get()->dungeonCells[y][x].connections & 4) != 0 &&
                 K_Field_Get()->dungeonCells[y + 1][x].patternId != 8) {
-                func_001bf220(&position.x, x, y + 1);
+                K_FldDungeon_GetCellMarkerPos(&position.x, x, y + 1);
             }
             if ((K_Field_Get()->dungeonCells[y][x].connections & 8) != 0 &&
                 K_Field_Get()->dungeonCells[y][x + 1].patternId != 8) {
-                func_001bf220(&position.x, x + 1, y);
+                K_FldDungeon_GetCellMarkerPos(&position.x, x + 1, y);
             }
         }
     }
@@ -6828,7 +6828,7 @@ u32 FUN_00434770(KwlnTask* task, f32 reach, f32 threshold, const YVec3f* target)
     delta.y = 0.0f;
     if (!(length < threshold)) {
         FUN_004344f0(&result, task, &work->goal, &position, reach);
-        duration = func_001e13c0();
+        duration = K_VPad_GetMoveSpeed();
         func_001afa20(work->body->unk_170, &result, duration);
         work->goal = result;
     } else {
@@ -6921,7 +6921,7 @@ u32 FUN_00434920(KwlnTask *task, const YVec3f *target, f32 limit, f32 reach)
                 result.z = position.z + radial.z;
                 break;
             }
-            duration = func_001e13c0();
+            duration = K_VPad_GetMoveSpeed();
             func_001afa20(work->body->unk_170, &result, duration);
             work->goal = result;
         } else if (length < limit) {
@@ -7110,12 +7110,12 @@ void FUN_004350e0(char exclude, s32 value)
             work = gFldUnitsPc[i].unk_16c->workData;
             work->unk_1215 = value;
             if ((s8)value == 1) {
-                func_001b0260(work->body->unk_170, 1);
+                K_FldFrame_SetMoverUpdateMode(work->body->unk_170, 1);
                 if ((s16)mdlAnimGetId(work->mainModel->mdl, 0) == func_001ded40(gFldUnitsPc[i].charId)) {
                     mdlAnimSet(work->mainModel->mdl, 0, (s16)func_001dde00(gFldUnitsPc[i].charId), 8, 1);
                 }
             } else {
-                func_001b0260(work->body->unk_170, 0);
+                K_FldFrame_SetMoverUpdateMode(work->body->unk_170, 0);
             }
         }
     }
@@ -7329,7 +7329,7 @@ s32 FUN_004359f0(KwlnTask *task, s32 startX, s32 startY, YVec3f *position, s8 go
     work->position.x = pos.x;
     work->position.z = pos.z;
     func_001b00c0(work->body->unk_170);
-    func_001b0240(work->body->unk_170, 0);
+    K_FldFrame_SetMovePathMode(work->body->unk_170, 0);
     for (i = 0; i < 0x100; i++) {
         node = &work->path[i];
         node->prevX = 0;
@@ -7440,7 +7440,7 @@ void FUN_00435c00(KwlnTask *task)
     }
     switch (work->unk_1223) {
     case 0:
-        func_001b0240(work->body->unk_170, 1);
+        K_FldFrame_SetMovePathMode(work->body->unk_170, 1);
         func_001b00c0(work->body->unk_170);
         if (K_FldEvent_IsUnitWithinDistOfHero(work->body, 800.0f) == 0) {
             if (K_Scene_001a0250() == 1 || func_001a02c0() == 1) {
@@ -7505,7 +7505,7 @@ void FUN_00435c00(KwlnTask *task)
         RwV3dNormalize(&delta, &delta);
         withinHero = K_FldEvent_IsUnitWithinDistOfHero(body, 800.0f) != 0;
         if (withinHero == 1) {
-            func_001b0240(work->body->unk_170, 0);
+            K_FldFrame_SetMovePathMode(work->body->unk_170, 0);
             gUnitSlotFlag[work->unitIndex] = work->unitIndex;
             func_001b00c0(work->body->unk_170);
             work->goal = mdlGetMatrix(work->mainModel->mdl)->pos;
@@ -7598,7 +7598,7 @@ void FUN_00435c00(KwlnTask *task)
         } else {
             work->unk_1223 = 0xD;
         }
-        func_001b0240(work->body->unk_170, 0);
+        K_FldFrame_SetMovePathMode(work->body->unk_170, 0);
         break;
     }
     case 11:
@@ -7825,7 +7825,7 @@ void FUN_00435c00(KwlnTask *task)
             work->stepCount = work->stepCount - 1;
             work->target.x = 800.0f * work->route[work->stepCount].x;
             work->target.z = 800.0f * work->route[work->stepCount].y;
-            func_001bf220(&cell3, (u16)smapWorldToColumn(work->target), (u16)smapWorldToRow(work->target));
+            K_FldDungeon_GetCellMarkerPos(&cell3, (u16)smapWorldToColumn(work->target), (u16)smapWorldToRow(work->target));
             work->target = cell3;
             work->unk_1223 = 4;
             break;
@@ -7858,19 +7858,19 @@ void FUN_00435c00(KwlnTask *task)
             if (work->unk_1235 == 0) {
                 work->unk_1223 = 1;
             } else {
-                func_001b0240(work->body->unk_170, 0);
+                K_FldFrame_SetMovePathMode(work->body->unk_170, 0);
                 if (func_001afa20(work->body->unk_170, &mdlGetMatrix(work->heroModel->mdl)->pos, 25.6f) != 0) {
                     work->unk_1223 = 6;
                 }
                 break;
             }
         }
-        if (func_001b0220(work->body->unk_170) == 0) {
+        if (K_FldFrame_GetMovePointCount(work->body->unk_170) == 0) {
             work->unk_1223 = 1;
         }
         break;
     case 6:
-        if (func_001b0220(work->body->unk_170) == 0) {
+        if (K_FldFrame_GetMovePointCount(work->body->unk_170) == 0) {
             work->unk_1223 = 1;
             break;
         }
@@ -7942,7 +7942,7 @@ void FUN_00435c00(KwlnTask *task)
             work->unk_1223 = 0xA;
             break;
         }
-        if (func_001b0220(work->body->unk_170) == 0) {
+        if (K_FldFrame_GetMovePointCount(work->body->unk_170) == 0) {
             if (func_001afa20(work->body->unk_170, &mdlGetMatrix(work->heroModel->mdl)->pos, 25.6f) != 0) {
                 work->unk_1223 = 0xF;
                 break;
@@ -7958,7 +7958,7 @@ void FUN_00435c00(KwlnTask *task)
             work->unk_1223 = 0xA;
             break;
         }
-        if (func_001b0220(work->body->unk_170) == 0) {
+        if (K_FldFrame_GetMovePointCount(work->body->unk_170) == 0) {
             work->unk_1223 = 0xE;
         }
         break;
@@ -8007,7 +8007,7 @@ void FUN_00437e80(YVec3f *output, char slot)
     for (; x < 0x10; x++) {
         for (y = 0; y < 0x10; y++) {
             if (K_Field_Get()->dungeonCells[y][x].patternId == 8) {
-                func_001bf220(&position.x, x, y);
+                K_FldDungeon_GetCellMarkerPos(&position.x, x, y);
                 delta.x = position.x - mdlGetMatrix(row->mdl)->pos.x;
                 delta.y = position.y - mdlGetMatrix(row->mdl)->pos.y;
                 delta.z = position.z - mdlGetMatrix(row->mdl)->pos.z;
@@ -8084,7 +8084,7 @@ void FUN_00438010(KwlnTask *task)
     }
     switch (work->unk_1220) {
     case 0:
-        func_001b0240(work->body->unk_170, 1);
+        K_FldFrame_SetMovePathMode(work->body->unk_170, 1);
         work->mapX = K_FldFrame_CtlGetXGrid(work->body->resrc->collisCtlTask);
         work->savedX = work->mapX;
         work->mapY = K_FldFrame_CtlGetZGrid(work->body->resrc->collisCtlTask);
@@ -8137,7 +8137,7 @@ void FUN_00438010(KwlnTask *task)
                 }
             }
             if (work->unk_100 == 0) {
-                func_001b0240(work->body->unk_170, 0);
+                K_FldFrame_SetMovePathMode(work->body->unk_170, 0);
                 func_001b00c0(work->body->unk_170);
                 FUN_00437e80(&spot, work->unitIndex);
                 if (func_001afa20(work->body->unk_170, &spot, 25.6f) != 0) {
@@ -8149,7 +8149,7 @@ void FUN_00438010(KwlnTask *task)
         } while (work->unk_100 == 0);
         work->unk_1220 = 2;
     case 2:
-        func_001bf220(&cell, smapWorldToColumn(work->position), smapWorldToRow(work->position));
+        K_FldDungeon_GetCellMarkerPos(&cell, smapWorldToColumn(work->position), smapWorldToRow(work->position));
         work->goal = cell;
         switch (work->unk_100) {
         case 1:
@@ -8169,7 +8169,7 @@ void FUN_00438010(KwlnTask *task)
             work->target.z = work->position.z;
             break;
         }
-        func_001bf220(&cell2, smapWorldToColumn(work->target), smapWorldToRow(work->target));
+        K_FldDungeon_GetCellMarkerPos(&cell2, smapWorldToColumn(work->target), smapWorldToRow(work->target));
         work->target = cell2;
         work->unk_1220 = 3;
         return;
@@ -8192,7 +8192,7 @@ void FUN_00438010(KwlnTask *task)
         return;
     case 5:
 waitDone:
-        if (func_001b0220(work->body->unk_170) == 0) {
+        if (K_FldFrame_GetMovePointCount(work->body->unk_170) == 0) {
             work->unk_1220 = 0;
         }
         break;
@@ -8210,7 +8210,7 @@ waitDone:
             return;
         }
         func_001b00c0(work->body->unk_170);
-        func_001b0240(work->body->unk_170, 0);
+        K_FldFrame_SetMovePathMode(work->body->unk_170, 0);
         here = mdlGetMatrix(work->body->mdl)->pos;
         there = work->collision->spawn.vec100;
         delta.x = here.x - there.x;
@@ -8226,7 +8226,7 @@ waitDone:
         func_001afa20(work->body->unk_170, &aim, 25.6f);
         work->unk_1220 = 7;
     case 7:
-        if (func_001b0220(work->body->unk_170) == 0) {
+        if (K_FldFrame_GetMovePointCount(work->body->unk_170) == 0) {
             if (work->collision == NULL) {
                 if (gYFollowerDash == 0) {
                     FUN_0043c7a0(work->unitIndex, 1);
@@ -8385,7 +8385,7 @@ void FUN_00439520(KwlnTask *task)
             work->unk_1218 = 2;
             return;
         }
-        func_001b0240(work->body->unk_170, 0);
+        K_FldFrame_SetMovePathMode(work->body->unk_170, 0);
         func_001b00c0(work->body->unk_170);
         if (gYFollowerDash == 0) {
             target = func_001c6720(&gFldUnitsPc[0], radius->unk_14);
@@ -8430,7 +8430,7 @@ void FUN_00439520(KwlnTask *task)
         }
         break;
     case 1:
-        if (func_001b0220(work->body->unk_170) == 0) {
+        if (K_FldFrame_GetMovePointCount(work->body->unk_170) == 0) {
             if (work->battleTask != 0) {
                 work->battleTask = 0;
             }
@@ -8439,7 +8439,7 @@ void FUN_00439520(KwlnTask *task)
         }
         break;
     case 2:
-        func_001b0240(work->body->unk_170, 0);
+        K_FldFrame_SetMovePathMode(work->body->unk_170, 0);
         near = func_001c6720(work->body, radius->unk_14);
         if (near == NULL) {
             work->unk_1218 = 4;
@@ -8703,7 +8703,7 @@ void FUN_0043a2f0(KwlnTask *task)
                     }
                     work->scriptTask = scrCreateTaskFromHeader(0xA, gFldUnitsPc[work->unitIndex].unk_1b4, work->unk_1260);
                     func_0035c1a0(work->scriptTask, &gFldUnitsPc[work->unitIndex]);
-                    func_001b0260(work->body->unk_170, 1);
+                    K_FldFrame_SetMoverUpdateMode(work->body->unk_170, 1);
                     if ((s16)mdlAnimGetId(work->mainModel->mdl, 0) == func_001ded40(gFldUnitsPc[work->unitIndex].charId)) {
                         mdlAnimSet(work->mainModel->mdl, 0, (s16)func_001dde00(gFldUnitsPc[work->unitIndex].charId), 8, 1);
                     }
@@ -8712,7 +8712,7 @@ void FUN_0043a2f0(KwlnTask *task)
                         if (Y_UnitRow_IsActive(&gFldUnitsPc[i]) == 1 && skip != i) {
                             other = gFldUnitsPc[i].unk_16c->workData;
                             other->unk_1215 = 1;
-                            func_001b0260(other->body->unk_170, 1);
+                            K_FldFrame_SetMoverUpdateMode(other->body->unk_170, 1);
                             if ((s16)mdlAnimGetId(other->mainModel->mdl, 0) == func_001ded40(gFldUnitsPc[i].charId)) {
                                 mdlAnimSet(other->mainModel->mdl, 0, (s16)func_001dde00(gFldUnitsPc[i].charId), 8, 1);
                             }
@@ -8722,7 +8722,7 @@ void FUN_0043a2f0(KwlnTask *task)
                     func_001e1360(K_Field_Get()->playerPadTask, 1);
                     func_001d3810(K_Field_Get()->reaperTask, 1);
                     K_FldEvent_001cd670(K_Field_Get()->eventTask, 1);
-                    func_001d8c60(1);
+                    K_Encount_SetPaused(1);
                     if (K_Field_Get()->mapTask != 0) {
                         FUN_00429e80(K_Field_Get()->mapTask, 0);
                     }
@@ -8768,15 +8768,15 @@ void FUN_0043a2f0(KwlnTask *task)
                         if (Y_UnitRow_IsActive(&gFldUnitsPc[i]) == 1 && skip != i) {
                             other = gFldUnitsPc[i].unk_16c->workData;
                             other->unk_1215 = 0;
-                            func_001b0260(other->body->unk_170, 0);
+                            K_FldFrame_SetMoverUpdateMode(other->body->unk_170, 0);
                         }
                     }
-                    func_001b0260(work->body->unk_170, 0);
+                    K_FldFrame_SetMoverUpdateMode(work->body->unk_170, 0);
                     FUN_004532d0(0);
                     func_001e1360(K_Field_Get()->playerPadTask, 0);
                     func_001d3810(K_Field_Get()->reaperTask, 0);
                     K_FldEvent_001cd670(K_Field_Get()->eventTask, 0);
-                    func_001d8c60(0);
+                    K_Encount_SetPaused(0);
                     if (K_Field_Get()->mapTask != 0) {
                         FUN_00429e80(K_Field_Get()->mapTask, 1);
                     }
@@ -9185,7 +9185,7 @@ void FUN_0043bf50(KwlnTask *task)
     switch (work->unk_1255) {
     case 0:
         func_001b00c0(work->body->unk_170);
-        func_001b0240(work->body->unk_170, 0);
+        K_FldFrame_SetMovePathMode(work->body->unk_170, 0);
         {
             RwV3d from = mdlGetMatrix(work->body->mdl)->pos;
             RwV3d hero = K_FldFrame_CtlGetPos(gFldUnitsPc[work->unk_1226].resrc->collisCtlTask);
@@ -9206,7 +9206,7 @@ void FUN_0043bf50(KwlnTask *task)
         }
         work->unk_1255 = 1;
     case 1:
-        if (func_001b0220(work->body->unk_170) != 0) {
+        if (K_FldFrame_GetMovePointCount(work->body->unk_170) != 0) {
             return;
         }
         FUN_00456ea0(task, work->unitIndex, (s8)work->unk_1226);

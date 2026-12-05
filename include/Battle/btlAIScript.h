@@ -3,7 +3,7 @@
 
 #include "Utils.h"
 #include "Battle/battle.h"
-u32 func_002c3770(BtlAction* action, u32 selector);
+u32 btlAICommandPickAi(BtlAction* action, u32 selector);
 s32 func_002c5030(BtlAction* action, BtlAction* target, s32 mode, s32 flag);
 s32 func_002c5380(BtlAction* action, BtlAction* target, s32 element, s32 flag);
 s32 btlCond_ENWEAK_PAI(BtlAction *action, u32 value);

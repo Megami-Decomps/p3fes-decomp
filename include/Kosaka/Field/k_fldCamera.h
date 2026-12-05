@@ -36,7 +36,7 @@ typedef struct CmrFile
     u8 unkData2[0x08];
 } CmrFile;
 
-// 96 bytes. The camera record func_001d68e0 saves and func_001d69e0 restores: the live camera (fov, frame matrix,
+// 96 bytes. The camera record K_FldCamera_SaveCmr saves and K_FldCamera_RestoreCmr restores: the live camera (fov, frame matrix,
 // type, offsets), kept by the field event while a battle runs. The 16-byte aligned matrix makes the struct copies
 // quadword moves, as in retail.
 typedef struct FldCameraRuntimeCmr
@@ -91,16 +91,16 @@ void K_FldCamera_SetPlayerResrcByTypeid(KwlnTask* fldCameraTask, u16 resTypeId);
 
 void func_001d5c10(KwlnTask* fldCameraTask, u32 type);
 void func_001d5e30(KwlnTask* fldCameraTask, f32 amount);
-void* func_001d5f90(KwlnTask* cameraRotationTask);
-void func_001d6240(KwlnTask* cameraRotationTask);
+void* K_FldCamera_UpdateFieldCameraRotationTask(KwlnTask* cameraRotationTask);
+void K_FldCamera_DestroyFieldCameraRotationTask(KwlnTask* cameraRotationTask);
 KwlnTask* func_001d6270(KwlnTask* parentTask, s32 duration, s32 heading);
 KwlnTask* func_001d6630(KwlnTask* parentTask, s32 duration, s32 heading);
-void func_001d68e0(FldCameraRuntimeCmr* cmr, KwlnTask* fldCameraTask);
-void func_001d69e0(KwlnTask* fldCameraTask, const FldCameraRuntimeCmr* cmr);
-HCdvd* func_001d6b10(void);
-u32 func_001d6bc0(HCdvd* cmrRequest, RwMatrix* matrix, f32* fov, u32* type,
+void K_FldCamera_SaveCmr(FldCameraRuntimeCmr* cmr, KwlnTask* fldCameraTask);
+void K_FldCamera_RestoreCmr(KwlnTask* fldCameraTask, const FldCameraRuntimeCmr* cmr);
+HCdvd* K_FldCamera_RequestCmr(void);
+u32 K_FldCamera_ReadCmr(HCdvd* cmrRequest, RwMatrix* matrix, f32* fov, u32* type,
                   RwV3d* posOffset, f32* xzDeadZone, f32* yDeadZone);
 void func_001d70a0(void);
-void func_001d7260(void);
+void K_FldCamera_LoadOpmap(void);
 
 #endif

@@ -14,7 +14,6 @@
 002bfcb0 | FUN_002bfcb0 (2), func_002bfcb0* (15)
 002bff60 | FUN_002bff60 (2), func_002bff60* (24)
 002c6f50 | FUN_002C6F50 (1), func_002c6f50* (8)
-002db980 | FUN_002db980 (1), func_002db980* (2)
 002fa510 | FUN_002fa510 (1), func_002fa510* (2)
 002fded0 | FUN_002fded0 (2), func_002fded0* (2)
 00301ca0 | FUN_00301ca0 (12), func_00301ca0* (23)

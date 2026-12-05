@@ -778,7 +778,7 @@ void FUN_003954e0(int channel)
         flags |= 0x100;
     }
     if (object != 0) {
-        fclCombine003cf240(object,flags);
+        fclBankManagerSetState(object,flags);
     }
     return;
 }

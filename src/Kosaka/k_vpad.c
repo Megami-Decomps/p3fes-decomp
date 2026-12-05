@@ -318,7 +318,7 @@ extern void func_001ed0f0(const RuntimeWork* work, s32 channel, f32 amount,
 extern void func_001d5e30(KwlnTask* cameraTask, f32 amount);
 extern KwlnTask* func_001d6270(KwlnTask* parent, s32 mode, s32 duration);
 extern KwlnTask* func_001d6630(KwlnTask* parent, s32 mode, s32 heading);
-extern void func_001e1300(KwlnTask* task, s32 arg);
+extern void K_VPad_SetControlMode(KwlnTask* task, s32 arg);
 extern s32 func_001e1590(KwlnTask* rotateTask, f32 playerHeading, f32 inputHeading, const RwMatrix* matrix);
 /* The two list heads are one object: the reset clears both with one memset. */
 static FieldRuntimeLists sFieldRuntimeNodes; // 007ce2b8
@@ -617,7 +617,7 @@ void* K_VPad_UpdateTask(KwlnTask* task)
     case 2:
         if (kwlnTaskExists(work->eventTask) != 1)
         {
-            func_001e1300(K_Field_Get()->playerPadTask, 0);
+            K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 0);
             K_FldEvent_001cd650(K_Field_Get()->eventTask, 0);
             work->state = 1;
         }
@@ -660,7 +660,7 @@ KwlnTask* K_VPad_CreateTask(KwlnTask* parent, KwlnTask* collisCtlTask, Model* md
 }
 
 // FUN_001e1300
-void func_001e1300(KwlnTask* task, s32 controlMode)
+void K_VPad_SetControlMode(KwlnTask* task, s32 controlMode)
 {
     VPadWork* work;
     s16 animation;
@@ -692,7 +692,7 @@ void func_001e1360(KwlnTask* task, s32 controlFlags)
 }
 
 // FUN_001e13c0
-f32 func_001e13c0(void)
+f32 K_VPad_GetMoveSpeed(void)
 {
     f32 speed = sVPadMoveSpeed;
     if (speed <= 0.0f)
@@ -1553,7 +1553,7 @@ s32 func_001e2bd0(void)
  * pointer in the list editors; each use says which. */
 extern void func_001a4380(KwlnTask* task, s32 id);
 extern void func_001a0dc0(u16 resourceId, s32 value);
-extern void func_001adc20(KwlnTask* collisCtlTask, const RwV3d* position);
+extern void K_FldFrame_CtlSetPosition(KwlnTask* collisCtlTask, const RwV3d* position);
 extern void func_0019c320(KwlnTask* renderTexTask, f32 radius);
 /* Cross-unit split: the owner (src/Scene/mt_scene.c) defines the second parameter as u8, the callers here see an int.
  * K_VPad_UpdateCreateNpcTask loads the byte field and then the id (`lbu $a1,0x20($s2); daddu $a0,$s0,$zero` at 0x001e438c); with
@@ -1737,7 +1737,7 @@ void* K_VPad_UpdateCreateNpcTask(KwlnTask* task)
             position.x += ahead.x;
             position.y += ahead.y;
             position.z += ahead.z;
-            func_001adc20(work->collisCtlTask, &position);
+            K_FldFrame_CtlSetPosition(work->collisCtlTask, &position);
             work->state++;
         }
         break;
@@ -1810,14 +1810,14 @@ void* K_VPad_UpdateCreateNpcTask(KwlnTask* task)
             RwV3d lowered = K_FldFrame_CtlGetPos(work->collisCtlTask);
 
             lowered.y -= 10.0f;
-            func_001adc20(work->collisCtlTask, &lowered);
+            K_FldFrame_CtlSetPosition(work->collisCtlTask, &lowered);
         }
         else if (gPads[HPAD_PORT_1].btn[0].pressed & (HPAD_BTN_L2 | HPAD_BTN_R1))
         {
             RwV3d raised = K_FldFrame_CtlGetPos(work->collisCtlTask);
 
             raised.y += 10.0f;
-            func_001adc20(work->collisCtlTask, &raised);
+            K_FldFrame_CtlSetPosition(work->collisCtlTask, &raised);
         }
         else if (gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_SQUARE)
         {
@@ -2134,14 +2134,14 @@ void* K_VPad_UpdateCreateNpcListTask(KwlnTask* task)
             RwV3d lowered = K_FldFrame_CtlGetPos(work->collisCtlTask);
 
             lowered.y -= 10.0f;
-            func_001adc20(work->collisCtlTask, &lowered);
+            K_FldFrame_CtlSetPosition(work->collisCtlTask, &lowered);
         }
         else if (gPads[HPAD_PORT_1].btn[0].pressed & (HPAD_BTN_L2 | HPAD_BTN_R1))
         {
             RwV3d raised = K_FldFrame_CtlGetPos(work->collisCtlTask);
 
             raised.y += 10.0f;
-            func_001adc20(work->collisCtlTask, &raised);
+            K_FldFrame_CtlSetPosition(work->collisCtlTask, &raised);
         }
         else if (gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_SQUARE)
         {
@@ -2248,7 +2248,7 @@ void Vpad_BuildRotatedQuad(RwV3d* vertices, const RwV3d* translation,
 }
 
 // FUN_001E6CB0. Request the field-specific resource archive.
-HCdvd* func_001e6cb0(u16 majorId, u16 minorId)
+HCdvd* K_VPad_RequestHbn(u16 majorId, u16 minorId)
 {
     char path[128];
     HCdvd* result;
@@ -2274,7 +2274,7 @@ HCdvd* func_001e6cb0(u16 majorId, u16 minorId)
 
 // Load a field runtime archive from disc or the cache.
 // FUN_001E6D50
-u32 func_001e6d50(HCdvd* request, void** outFile, u16 majorId, u16 minorId)
+u32 K_VPad_ReadHbn(HCdvd* request, void** outFile, u16 majorId, u16 minorId)
 {
     char path[76];
     void* cached;
@@ -2422,7 +2422,7 @@ void func_001e6ea0(void* fileMemory)
 #pragma pop
 
 // FUN_001E7200. Request the field event archive.
-void* func_001e7200(u16 majorId)
+void* K_VPad_RequestFieldScript(u16 majorId)
 {
     char path[128];
     void* result;
@@ -2448,7 +2448,7 @@ void* func_001e7200(u16 majorId)
 
 // Load the current field archive into the global field buffer.
 // FUN_001E7290
-s32 func_001e7290(HCdvd* request, u16 majorId)
+s32 K_VPad_InstallFieldScript(HCdvd* request, u16 majorId)
 {
     char path[76];
     u32 size;
@@ -2488,7 +2488,7 @@ s32 func_001e7290(HCdvd* request, u16 majorId)
 }
 
 // FUN_001E7410. Release the field-global loaded buffer.
-void func_001e7410(void)
+void K_VPad_ReleaseFieldBuffer(void)
 {
     if (K_Field_Get()->fieldBuffer != NULL)
     {
@@ -2498,7 +2498,7 @@ void func_001e7410(void)
 }
 
 // FUN_001E7470
-HCdvd* func_001e7470(u16 majorId, u16 minorId)
+HCdvd* K_VPad_RequestMap(u16 majorId, u16 minorId)
 {
     char path[128];
 
@@ -2511,7 +2511,7 @@ HCdvd* func_001e7470(u16 majorId, u16 minorId)
 }
 
 // FUN_001E74E0
-s32 func_001e74e0(void* request)
+s32 K_VPad_IsRequestLoaded(void* request)
 {
     if (request == NULL)
     {
@@ -2521,7 +2521,7 @@ s32 func_001e74e0(void* request)
 }
 
 // FUN_001E7520. Release a loaded field resource.
-void func_001e7520(void* request)
+void K_VPad_DestroyRequest(void* request)
 {
     H_Cdvd_Destroy(request);
 }
@@ -5354,9 +5354,9 @@ void Vpad_RefreshSelection(RuntimeWork* work)
     i = 0;
     while (i < ((RuntimeSelectionList*)work->requestFlags)->count)
     {
-        func_00318d10(((RuntimeSelectionList*)work->requestFlags)->owner,
+        mdlGetHelperMatrix(((RuntimeSelectionList*)work->requestFlags)->owner,
                      ((RuntimeSelectionList*)work->requestFlags)->entries[i].first, firstMatrix);
-        func_00318d10(((RuntimeSelectionList*)work->requestFlags)->owner,
+        mdlGetHelperMatrix(((RuntimeSelectionList*)work->requestFlags)->owner,
                      ((RuntimeSelectionList*)work->requestFlags)->entries[i].second, secondMatrix);
         ((RuntimeSelectedPair*)work->selection)[i].first =
             firstMatrix->pos;

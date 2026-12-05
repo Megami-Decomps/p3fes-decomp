@@ -30,7 +30,7 @@ typedef u32 int3;
 #define CONCAT44_F32(hi,lo) ((((u64)(*(u32 *)&(hi))) << 32) | *(u32 *)&(lo))
 extern RwV3d DAT_006a2dc8;
 
-extern void func_001c80c0(void);
+extern void K_FldEvent_ReleaseTableData(void);
 extern void FUN_003b7090(u16 resTypeId);
 extern void func_004c43b0(void);
 
@@ -233,10 +233,10 @@ void MT_Scene_Destroy(void)
         K_Field_Get()->dungeonModels[1] = NULL;
     }
 
-    func_001b8600();
-    func_001b8870();
-    func_001b8ae0();
-    func_001c80c0();
+    K_Data_ReleasePackData();
+    K_Data_ReleaseNmScript();
+    K_Data_ReleaseNsScript();
+    K_FldEvent_ReleaseTableData();
     gMtScene->fldMajorId = -1;
     gMtScene->fldMinorId = -1;
     gMtScene->unk_14 = 0;

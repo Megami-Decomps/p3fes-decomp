@@ -253,7 +253,7 @@ void K_FldCamera_SetPlayerResrcByTypeid(KwlnTask* fldCameraTask, u16 resTypeId)
 }
 
 // FUN_001d5f90. Retail repeats the body of func_001d5e30 inline for both rotation steps.
-void* func_001d5f90(KwlnTask* cameraRotationTask)
+void* K_FldCamera_UpdateFieldCameraRotationTask(KwlnTask* cameraRotationTask)
 {
     FldCameraRotationWork* work;
     f32 initialRotation;
@@ -327,7 +327,7 @@ void* func_001d5f90(KwlnTask* cameraRotationTask)
 }
 
 // FUN_001d6240
-void func_001d6240(KwlnTask* cameraRotationTask)
+void K_FldCamera_DestroyFieldCameraRotationTask(KwlnTask* cameraRotationTask)
 {
     RwFree(cameraRotationTask->workData);
 }
@@ -355,7 +355,7 @@ KwlnTask* func_001d6270(KwlnTask* parentTask, s32 duration, s32 heading)
             return NULL;
         }
         task = kwlnTaskCreateWithAutoPriority(parentTask, 10, "field camera rotation",
-                                             func_001d5f90, func_001d6240, work);
+                                             K_FldCamera_UpdateFieldCameraRotationTask, K_FldCamera_DestroyFieldCameraRotationTask, work);
         work->duration = duration;
         desiredHeading = KDraw_MatrixYawDeg(mdlGetMatrix(gFldUnitsPc[0].mdl));
         if (desiredHeading < 0.0f) {
@@ -430,8 +430,8 @@ KwlnTask* func_001d6630(KwlnTask* parentTask, s32 duration, s32 heading)
         }
         task = kwlnTaskCreateWithAutoPriority(parentTask, 10,
                                               "field camera rotation",
-                                              func_001d5f90,
-                                              func_001d6240,
+                                              K_FldCamera_UpdateFieldCameraRotationTask,
+                                              K_FldCamera_DestroyFieldCameraRotationTask,
                                               work);
         work->duration = duration;
 
@@ -486,7 +486,7 @@ KwlnTask* func_001d6630(KwlnTask* parentTask, s32 duration, s32 heading)
 #pragma pop
 
 // FUN_001d68e0
-void func_001d68e0(FldCameraRuntimeCmr* cmr, KwlnTask* fldCameraTask)
+void K_FldCamera_SaveCmr(FldCameraRuntimeCmr* cmr, KwlnTask* fldCameraTask)
 {
     u8 data[0x60] __attribute__((aligned(16)));
     FldCamera* fldCamera;
@@ -508,7 +508,7 @@ void func_001d68e0(FldCameraRuntimeCmr* cmr, KwlnTask* fldCameraTask)
 }
 
 // FUN_001d69e0
-void func_001d69e0(KwlnTask* fldCameraTask, const FldCameraRuntimeCmr* cmr)
+void K_FldCamera_RestoreCmr(KwlnTask* fldCameraTask, const FldCameraRuntimeCmr* cmr)
 {
     KwlnTask* task;
     const FldCameraRuntimeCmr* runtime;
@@ -547,7 +547,7 @@ void func_001d69e0(KwlnTask* fldCameraTask, const FldCameraRuntimeCmr* cmr)
     }
 }
 // FUN_001d6b10
-HCdvd* func_001d6b10(void)
+HCdvd* K_FldCamera_RequestCmr(void)
 {
     char path[128];
     HCdvd* result;
@@ -573,7 +573,7 @@ HCdvd* func_001d6b10(void)
     return result;
 }
 
-// CMR apply step shared by the request and the cache lookups of func_001d6bc0.
+// CMR apply step shared by the request and the cache lookups of K_FldCamera_ReadCmr.
 static inline void FldCamera_ApplyCmr(CmrFile* cmr)
 {
     RwFrame* cameraFrame;
@@ -606,11 +606,11 @@ static inline void FldCamera_ApplyCmr(CmrFile* cmr)
     }
 }
 
-/* measured: func_001d6bc0 nd 446 -> 0 with opt_propagation off (keeps the look-at focus address across the second camera call). */
+/* measured: K_FldCamera_ReadCmr nd 446 -> 0 with opt_propagation off (keeps the look-at focus address across the second camera call). */
 #pragma push
 #pragma opt_propagation off
 // FUN_001d6bc0
-u32 func_001d6bc0(HCdvd* cmrRequest, RwMatrix* matrix, f32* fov, u32* type,
+u32 K_FldCamera_ReadCmr(HCdvd* cmrRequest, RwMatrix* matrix, f32* fov, u32* type,
                   RwV3d* posOffset, f32* xzDeadZone, f32* yDeadZone)
 {
     CmrFile* cmr;
@@ -734,7 +734,7 @@ void func_001d70a0(void)
 
 
 // FUN_001d7260
-void func_001d7260(void)
+void K_FldCamera_LoadOpmap(void)
 {
     char path[128];
     u32 fileSize;
@@ -813,7 +813,7 @@ u32 K_Encount_001d7300(u32 mapId, u16 flag, u32 areaId)
         first = 25;
         last = 30;
     }
-    if (func_001c0040() == 3)
+    if (K_FldDungeon_GetEncounterResult() == 3)
     {
         kind = 4;
         first = 25;

@@ -412,9 +412,9 @@ extern RwV3d gBtlAxisZ;
 extern RwV3d gBtlAxisNegZ;
 u32 func_0027d380(void);
 /* The two battle-table reload tasks (scenario mode 0 and 1); h_fileSetup's step tables start them. */
-KwlnTask* func_0027e270(KwlnTask* parent);
+KwlnTask* btlCreateTableReloadTask(KwlnTask* parent);
 KwlnTask* func_0027e2c0(KwlnTask* parent);
-BtlPacket* func_0027e310(u64 uid, u64 mask);
+BtlPacket* btlPacketFindWaitingByUid(u64 uid, u64 mask);
 void func_0027ce50(void);
 
 extern RwRGBA gBtlWhite;

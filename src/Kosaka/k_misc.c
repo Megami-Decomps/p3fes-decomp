@@ -142,7 +142,7 @@ KwlnTask* K_Misc_CreateDelayMdlFreeTask(Model* mdlToDestroy)
 
 
 // FUN_001A5F30
-void* func_001a5f30(KwlnTask* rmdFadeTask)
+void* K_Misc_UpdateRmdFadeTask(KwlnTask* rmdFadeTask)
 {
     RmdFadeWork* work;
 
@@ -168,14 +168,14 @@ void* func_001a5f30(KwlnTask* rmdFadeTask)
 }
 
 // FUN_001A60A0
-void func_001a60a0(KwlnTask* rmdFadeTask)
+void K_Misc_DestroyRmdFadeTask(KwlnTask* rmdFadeTask)
 {
     RwFree(rmdFadeTask->workData);
 }
 
 
 // FUN_001A60D0
-KwlnTask* func_001a60d0(KwlnTask* parentTask, Model* mdl, u32 targetAlpha, s32 frames)
+KwlnTask* K_Misc_CreateRmdFadeTask(KwlnTask* parentTask, Model* mdl, u32 targetAlpha, s32 frames)
 {
     KwlnTask* task;
     RmdFadeWork* work;
@@ -195,8 +195,8 @@ KwlnTask* func_001a60d0(KwlnTask* parentTask, Model* mdl, u32 targetAlpha, s32 f
     task = kwlnTaskCreateWithAutoPriority(parentTask,
                                           0x106f,
                                           "rmd fade(kosaka)",
-                                          func_001a5f30,
-                                          func_001a60a0,
+                                          K_Misc_UpdateRmdFadeTask,
+                                          K_Misc_DestroyRmdFadeTask,
                                           work);
 
     work->mdl = mdl;
@@ -256,7 +256,7 @@ KwlnTask* K_Misc_CreateScrShutdownTask(KwlnTask* scrTask)
 }
 
 // FUN_001a6350
-RpUserDataArray* func_001a6350(const RpMaterial* material, const char* name)
+RpUserDataArray* K_Misc_FindMaterialUserDataByName(const RpMaterial* material, const char* name)
 {
     s32 i;
     RpUserDataArray* userData;
