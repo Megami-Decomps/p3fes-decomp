@@ -30,7 +30,7 @@ typedef struct
     ResrcManager* resManager; // 0x08
     u32 flags;                // 0x0c
     HCdvd* cmrCdvd;           // 0x10. Cdvd of "field/env/f*.CMR". Path doesn't exist, so never used
-    s16 unk_14;               // 0x14
+    s16 unk_14;               // 0x14. Set by FUN_003b58c0 (a change while loaded sets flags bit 1 and rcLoadState 30, i.e. a reload); runtime: selects the field pack variant (retail: 0 after a load from the title)
     s16 altMinorId;           // 0x16. Alternate minor id: starts as fldMinorId in MT_Scene_Load, FUN_003b5980 overwrites it with FldRootWork.altMinorId; the key K_Fldrc_Init gives FUN_001b6100 for the environment file
     u32 shouldSortChars;      // 0x18
     u32 shouldSortNpcs;       // 0x1c

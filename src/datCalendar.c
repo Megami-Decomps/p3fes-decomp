@@ -2325,7 +2325,9 @@ typedef struct
     u16 majorId; // 0x00. Field major id (gGlobalWork.savedFldMajorId)
     u16 minorId; // 0x02. Field minor id (gGlobalWork.savedFldMinorId)
     u16 unk_04;
-    u16 unk_06;
+    u16 unk_06; // 0x06. Never written by either writer (func_00181b70, the calendar task): K_Seq_CallField passes it on as params[3]
+                // (FUN_001ba5f0, then FUN_003b58c0 -> MtScene.unk_14). Measured on retail (5/11 lounge load): 0, and the lounge's NPC models load;
+                // a nonzero value names a field pack that doesn't exist and they don't. A port must zero this local (stack garbage otherwise).
     u16 altMinorId; // 0x08. Alternate minor id, 0: the field root derives it with K_Fldrc_GetAltMinorId
     u8 reserved[0x12];
 } CalendarFieldSequenceData;
