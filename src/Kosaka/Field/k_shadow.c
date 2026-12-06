@@ -44,7 +44,7 @@ typedef struct FldShadowRenderTex
     u16 mode;               // 0x0a
     Resrc* res;             // 0x0c
     Model* model;           // 0x10
-    void* unk_14;           // 0x14
+    void* largestAtomic;    // 0x14. Largest atomic of the shadow model (FldShadowBoundsAccum.largestAtomic from FldShadow_AccumulateAtomicBounds, stored in K_SPipe_UpdateRenderTexForShadowTask next to boundsCenter/boundsRadius); never read. FldShadowRenderTex is declared in both k_shadow.c and k_spipe.c with different splits of 0x1c-0x3b
     f32 projectionDistance; // 0x18
     u8 unk_1c[0x20];
     RwTexture* texture;     // 0x3c

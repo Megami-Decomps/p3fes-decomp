@@ -2319,13 +2319,14 @@ typedef struct
     u32 reserved1c;
     s32 active;
 } CalendarXWork;
+// 28 bytes. Payload of adminiChangeSeq(ADMINI_SEQ_FIELD): enter the saved field map (same layout as FieldSequenceData in k_dungeon.c)
 typedef struct
 {
-    u16 unk_00;
-    u16 unk_02;
+    u16 majorId; // 0x00. Field major id (gGlobalWork.savedFldMajorId)
+    u16 minorId; // 0x02. Field minor id (gGlobalWork.savedFldMinorId)
     u16 unk_04;
     u16 unk_06;
-    u16 unk_08;
+    u16 altMinorId; // 0x08. Alternate minor id, 0: the field root derives it with K_Fldrc_GetAltMinorId
     u8 reserved[0x12];
 } CalendarFieldSequenceData;
 
@@ -2352,10 +2353,10 @@ void func_00181b70(void)
     if (gGlobalWork.savedDungeonFloor == 0)
     {
         func_0017f8d0();
-        fieldData.unk_00 = (u16)gGlobalWork.savedFldMajorId;
-        fieldData.unk_02 = (u16)gGlobalWork.savedFldMinorId;
+        fieldData.majorId = (u16)gGlobalWork.savedFldMajorId;
+        fieldData.minorId = (u16)gGlobalWork.savedFldMinorId;
         fieldData.unk_04 = 0xff;
-        fieldData.unk_08 = 0;
+        fieldData.altMinorId = 0;
         adminiChangeSeq(ADMINI_SEQ_FIELD, &fieldData, 0x1c, false);
     }
     else
@@ -2437,10 +2438,10 @@ void* func_00181cc0(KwlnTask* task)
                 if (gGlobalWork.savedDungeonFloor == 0)
                 {
                     func_0017f8d0();
-                    fieldData.unk_00 = (u16)gGlobalWork.savedFldMajorId;
-                    fieldData.unk_02 = (u16)gGlobalWork.savedFldMinorId;
+                    fieldData.majorId = (u16)gGlobalWork.savedFldMajorId;
+                    fieldData.minorId = (u16)gGlobalWork.savedFldMinorId;
                     fieldData.unk_04 = 0xff;
-                    fieldData.unk_08 = 0;
+                    fieldData.altMinorId = 0;
                     adminiChangeSeq(ADMINI_SEQ_FIELD, &fieldData, 0x1c, false);
                 }
                 else

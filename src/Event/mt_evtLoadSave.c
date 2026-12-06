@@ -616,7 +616,7 @@ void FUN_0038e660(void* file, s32 mode, EvtEventWork* work)
             record.type = node->kind;
             record.id = child->start;
             record.duration = child->unk_02;
-            record.value = child->unk_04;
+            record.value = child->value;
             record.key = node->flags;
             record.blockIndex = child->pathIndex;
             record.area = child->area;
@@ -963,7 +963,7 @@ void FUN_0038f440(EvtSceneSource* source, EvtChildNode* child, s32 index)
         }
         child->payload.init.word24 = payload->init.word24;
     }
-    child->unk_04 = -1;
+    child->value = -1;
     switch (child->payload.choices.operation) {
     case 1:
         switch (child->payload.choices.arg04) {
@@ -2179,7 +2179,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
                     } else {
                         value = source->records[i].value;
                     }
-                    child->unk_04 = value;
+                    child->value = value;
                     format = source->header->format;
                     if (format < 7) {
                         if (format == 4) {

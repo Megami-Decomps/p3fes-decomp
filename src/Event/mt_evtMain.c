@@ -331,7 +331,7 @@ EvtChildNode* FUN_00361350(EvtNode* record, s32 start, EvtEventWork* table)
   }
   memset(child, 0, 0x54);
   child->start = (u16)start;
-  child->unk_04 = 0xffffffff;
+  child->value = 0xffffffff;
   child->ownedBlock40 = NULL;
   child->kind = record->kind;
   FUN_00361140(record, child);
@@ -339,10 +339,10 @@ EvtChildNode* FUN_00361350(EvtNode* record, s32 start, EvtEventWork* table)
   switch (record->kind) {
   case 2:
     child->payload.kindCamera.float00Camera = 0.5235988f;
-    child->unk_04 = FUN_00361fe0(table->shortNames[record->word08], table);
+    child->value = FUN_00361fe0(table->shortNames[record->word08], table);
     break;
   case 1:
-    child->unk_04 = FUN_00361fe0(table->shortNames[record->word08], table);
+    child->value = FUN_00361fe0(table->shortNames[record->word08], table);
     child->payload.kindUnit.mode = 0;
     child->payload.kindUnit.byte06Unit = 0;
     child->payload.kindUnit.byte07Unit = 0x14;
@@ -352,7 +352,7 @@ EvtChildNode* FUN_00361350(EvtNode* record, s32 start, EvtEventWork* table)
     child->payload.kindPackUnit.byte20 = record->param04;
     break;
   case 3:
-    child->unk_04 = FUN_00361fe0(table->shortNames[record->word08], table);
+    child->value = FUN_00361fe0(table->shortNames[record->word08], table);
     child->payload.kindD3p.byte00 = 0xff;
     child->payload.kindD3p.half02 = 0;
     child->payload.kindD3p.byte04D3p = 0;
@@ -393,14 +393,14 @@ EvtChildNode* FUN_00361350(EvtNode* record, s32 start, EvtEventWork* table)
   case 0x32:
     break;
   case 0x12:
-    child->unk_04 = FUN_00361fe0(table->shortNames[record->word08], table);
+    child->value = FUN_00361fe0(table->shortNames[record->word08], table);
     child->payload.kindBed.half00Bed = 0;
     child->payload.kindBed.half02 = 0xffff;
     child->payload.kindBed.byte00Bed = 0;
     break;
   case 0x14:
   case 0x15:
-    child->unk_04 = FUN_00361fe0(table->shortNames[record->word08], table);
+    child->value = FUN_00361fe0(table->shortNames[record->word08], table);
     child->payload.kindMg2.byte00 = 0xff;
     child->payload.kindMg2.byte01 = 0;
     child->payload.kindMg2.half02 = 0;
@@ -411,7 +411,7 @@ EvtChildNode* FUN_00361350(EvtNode* record, s32 start, EvtEventWork* table)
     child->payload.kindMg2.half08 = 0;
     break;
   case 0x1a:
-    child->unk_04 = FUN_00361fe0(table->shortNames[record->word08], table);
+    child->value = FUN_00361fe0(table->shortNames[record->word08], table);
     child->payload.kindEpl.byte00 = 0xff;
     child->payload.kindEpl.half02 = 0;
     child->payload.kindEpl.byte04 = 0;
@@ -420,7 +420,7 @@ EvtChildNode* FUN_00361350(EvtNode* record, s32 start, EvtEventWork* table)
     child->payload.kindEpl.half08 = 0;
     break;
   case 9:
-    child->unk_04 = FUN_00361fe0(table->shortNames[record->word08], table);
+    child->value = FUN_00361fe0(table->shortNames[record->word08], table);
     child->payload.kindLight.half00 = 0xffff;
     child->payload.kindLight.half02 = 1;
     break;
@@ -437,14 +437,14 @@ EvtChildNode* FUN_00361350(EvtNode* record, s32 start, EvtEventWork* table)
     child->payload.kindSlight.float00 = first;
     child->payload.kindSlight.float04 = second;
     child->payload.kindSlight.half08 = record->param04;
-    child->unk_04 = 0;
+    child->value = 0;
     break;
   case 6:
     child->payload.kindFade.half00 = 0;
     child->payload.kindFade.half02 = 0xffff;
     break;
   case 0x18:
-    child->unk_04 = FUN_00361fe0(table->shortNames[record->word08], table);
+    child->value = FUN_00361fe0(table->shortNames[record->word08], table);
     memset(&scratch, 0, 0x20);
     child->payload.kindTmx.byte00Tmx = scratch.word14;
     child->payload.kindTmx.byte01Tmx = scratch.word18;
@@ -1684,7 +1684,7 @@ void FUN_003638e0(EvtNode* node, EvtChildNode* next, EvtChildNode* active, s32 f
 
         if (active != NULL) {
             fromBlock = active->ownedBlock48;
-            enabled = active->unk_04;
+            enabled = active->value;
         } else {
             fromBlock = NULL;
         }
@@ -4926,7 +4926,7 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                     menu->cursor118 = child->payload.kindBlur.half04;
                     break;
                 case 10:
-                    menu->cursor118 = child->unk_04;
+                    menu->cursor118 = child->value;
                     break;
                 case 11:
                 case 13:
@@ -5875,7 +5875,7 @@ s32 FUN_0036be60(s32 mode, s32 key, EvtEventWork* menu)
                 child->payload.kindBlur.half04 = menu->cursor118;
                 break;
             case 10:
-                child->unk_04 = menu->cursor118;
+                child->value = menu->cursor118;
                 break;
             case 11:
             case 13:

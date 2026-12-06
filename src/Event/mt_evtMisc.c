@@ -2046,7 +2046,7 @@ void FUN_0038c540(EvtEventWork* work, EvtNode* node, s32 frame, EvtMotionMatrix*
     from = current->ownedBlock48;
     currentPrimary = current->payload.motion.primary;
     currentSecondary = current->payload.motion.secondary;
-    interpolate = current->unk_04;
+    interpolate = current->value;
   }
   else {
     empty = 0.7f;

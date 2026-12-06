@@ -489,9 +489,9 @@ s32 K_FldUnit_SetupPcUnits(void)
                     return 0;
                 }
                 /* retail converts the size as a signed value here and in the K_Copy below (the size is evaluated first); HCdvd.fileSize stays u32, three unsigned users (k_data 001b7dc0, 001b7e60, k_unit 001d4290) flip with s32 */
-                gFldUnitsPc[i].unk_1b4 = RwCalloc(1, (s32)gFldUnitsPc[i].scrCdvd->fileSize, 0x40000);
+                gFldUnitsPc[i].scrMemory = RwCalloc(1, (s32)gFldUnitsPc[i].scrCdvd->fileSize, 0x40000);
                 gFldUnitsPc[i].scrSize = gFldUnitsPc[i].scrCdvd->fileSize;
-                memcpy(gFldUnitsPc[i].unk_1b4, gFldUnitsPc[i].scrCdvd->fileMemory, gFldUnitsPc[i].scrCdvd->fileSize);
+                memcpy(gFldUnitsPc[i].scrMemory, gFldUnitsPc[i].scrCdvd->fileMemory, gFldUnitsPc[i].scrCdvd->fileSize);
                 H_Cdvd_Destroy(gFldUnitsPc[i].scrCdvd);
                 gFldUnitsPc[i].scrCdvd = NULL;
                 for (j = 0; j < 5; j++)
@@ -610,7 +610,7 @@ s32 K_FldUnit_SetupPcUnits(void)
             }
             else
             {
-                if (gFldUnitsPc[i].unk_168 == NULL)
+                if (gFldUnitsPc[i].placement == NULL)
                 {
                     K_FldFrame_CtlSetPosition(gFldUnitsPc[i].resrc->collisCtlTask, &spawnPos);
                     RwMatrixUpdate(mdlGetMatrix(gFldUnitsPc[i].mdl));
@@ -631,8 +631,8 @@ s32 K_FldUnit_SetupPcUnits(void)
                     switch (i)
                     {
                     case 0:
-                        K_FldFrame_CtlRotate(gFldUnitsPc[i].resrc->collisCtlTask, &axis, ((FldUnitData*)gFldUnitsPc[i].unk_168)->facing);
-                        K_FldFrame_CtlSetPosition(gFldUnitsPc[i].resrc->collisCtlTask, &((FldUnitData*)gFldUnitsPc[i].unk_168)->spawnPos);
+                        K_FldFrame_CtlRotate(gFldUnitsPc[i].resrc->collisCtlTask, &axis, ((FldUnitData*)gFldUnitsPc[i].placement)->facing);
+                        K_FldFrame_CtlSetPosition(gFldUnitsPc[i].resrc->collisCtlTask, &((FldUnitData*)gFldUnitsPc[i].placement)->spawnPos);
                         break;
                     case 1:
                         dir = camera->right;
@@ -654,7 +654,7 @@ s32 K_FldUnit_SetupPcUnits(void)
                         camera->pos.x = camera->pos.x + dir.x;
                         camera->pos.y = camera->pos.y + dir.y;
                         camera->pos.z = camera->pos.z + dir.z;
-                        K_FldFrame_CtlRotate(gFldUnitsPc[i].resrc->collisCtlTask, &axis, ((FldUnitData*)gFldUnitsPc[i].unk_168)->facing);
+                        K_FldFrame_CtlRotate(gFldUnitsPc[i].resrc->collisCtlTask, &axis, ((FldUnitData*)gFldUnitsPc[i].placement)->facing);
                         K_FldFrame_CtlSetPosition(gFldUnitsPc[i].resrc->collisCtlTask, &camera->pos);
                         break;
                     case 2:
@@ -680,7 +680,7 @@ s32 K_FldUnit_SetupPcUnits(void)
                         camera->pos.x = camera->pos.x + dir.x;
                         camera->pos.y = camera->pos.y + dir.y;
                         camera->pos.z = camera->pos.z + dir.z;
-                        K_FldFrame_CtlRotate(gFldUnitsPc[i].resrc->collisCtlTask, &axis, ((FldUnitData*)gFldUnitsPc[i].unk_168)->facing);
+                        K_FldFrame_CtlRotate(gFldUnitsPc[i].resrc->collisCtlTask, &axis, ((FldUnitData*)gFldUnitsPc[i].placement)->facing);
                         K_FldFrame_CtlSetPosition(gFldUnitsPc[i].resrc->collisCtlTask, &camera->pos);
                         break;
                     case 3:
@@ -695,7 +695,7 @@ s32 K_FldUnit_SetupPcUnits(void)
                         camera->pos.x = camera->pos.x + dir.x;
                         camera->pos.y = camera->pos.y + dir.y;
                         camera->pos.z = camera->pos.z + dir.z;
-                        K_FldFrame_CtlRotate(gFldUnitsPc[i].resrc->collisCtlTask, &axis, ((FldUnitData*)gFldUnitsPc[i].unk_168)->facing);
+                        K_FldFrame_CtlRotate(gFldUnitsPc[i].resrc->collisCtlTask, &axis, ((FldUnitData*)gFldUnitsPc[i].placement)->facing);
                         K_FldFrame_CtlSetPosition(gFldUnitsPc[i].resrc->collisCtlTask, &camera->pos);
                         break;
                     }
@@ -704,10 +704,10 @@ s32 K_FldUnit_SetupPcUnits(void)
             }
             if (i != 0)
             {
-                gFldUnitsPc[i].unk_170 = (KwlnTask*)K_FldFrame_CreateCollisMoverTask(0, gFldUnitsPc[i].resrc);
-                gFldUnitsPc[i].unk_16c = Y_Misc_CreateNpcThinkProcTask(NULL, (s8)i, &gFldUnitsPc[i]);
+                gFldUnitsPc[i].moverTask = (KwlnTask*)K_FldFrame_CreateCollisMoverTask(0, gFldUnitsPc[i].resrc);
+                gFldUnitsPc[i].thinkTask = Y_Misc_CreateNpcThinkProcTask(NULL, (s8)i, &gFldUnitsPc[i]);
             }
-            gFldUnitsPc[i].unk_180 = K_FldUnit_CreateBadstatCtlTask(NULL, &gFldUnitsPc[i]);
+            gFldUnitsPc[i].badstatTask = K_FldUnit_CreateBadstatCtlTask(NULL, &gFldUnitsPc[i]);
             RwMatrixUpdate(mdlGetMatrix(gFldUnitsPc[i].mdl));
             SceneDraw_SetResVisibleChecked(gFldUnitsPc[i].resrc->base.resTypeId, 1);
             K_FldFrame_CtlSetFlags(gFldUnitsPc[i].resrc->collisCtlTask, 0x40000000);
@@ -784,18 +784,18 @@ FldUnit* func_001cf940(u32 encounter, FldUnitData* spawn)
     case 1:
         if (gMtScene->fldMajorId == 0x33 && gMtScene->fldMinorId == 1)
         {
-            unit->unk_18c = 5;
+            unit->enemyKind = 5;
         }
         else
         {
-            unit->unk_18c = 1;
+            unit->enemyKind = 1;
         }
         break;
     case 2:
-        unit->unk_18c = 2;
+        unit->enemyKind = 2;
         break;
     case 4:
-        unit->unk_18c = 3;
+        unit->enemyKind = 3;
         break;
     default:
         sprintf(message, "encount(0x%X)", encounter);
@@ -804,7 +804,7 @@ FldUnit* func_001cf940(u32 encounter, FldUnitData* spawn)
     }
     unit->mdl = mdlCreateAndResolvePath(MODEL_TYPE_ENEMYSYMBOL, mode, MDL_READASYNC);
     unit->data = *spawn;
-    unit->unk_168 = &unit->data;
+    unit->placement = &unit->data;
     unit->xGrid = (400.0f + spawn->spawnPos.x) / 800.0f;
     unit->zGrid = (400.0f + spawn->spawnPos.z) / 800.0f;
     index = 0;
@@ -816,7 +816,7 @@ FldUnit* func_001cf940(u32 encounter, FldUnitData* spawn)
         total += member->level;
     }
     unit->unk_184 = total / (u16)count;
-    if (unit->unk_18c == 3)
+    if (unit->enemyKind == 3)
     {
         unit->unk_184 = 1000;
     }
@@ -856,12 +856,12 @@ FldUnit* K_FldUnit_CreateReaper(u32 unused, const RwV3d* spawnPos)
 
     unit->genusBase = (DatUnitGenusBase*)datUnitCreateEc(BTLENCOUNT_REAPER);
     unit->encount = &gEncountTbl[BTLENCOUNT_REAPER];
-    unit->unk_18c = 4;
+    unit->enemyKind = 4;
     unit->scaleIdx = 0;
     unit->charId = 0;
     unit->mdl = mdlCreateAndResolvePath(MODEL_TYPE_ENEMYSYMBOL, 3, MDL_READASYNC);
     unit->data.spawnPos = *spawnPos;
-    unit->unk_168 = &unit->data;
+    unit->placement = &unit->data;
     unit->xGrid = (spawnPos->x + 400.0f) / 800.0f;
     unit->zGrid = (spawnPos->z + 400.0f) / 800.0f;
     unit->unk_184 = 1000;
@@ -899,8 +899,8 @@ u32 K_FldUnit_SetupEcUnit(u32 index)
     mdlAnimSet(unit->mdl, 0, 0, 0x10, 1);
     mdlScale(unit->mdl, &gFldUnitScales[unit->scaleIdx], rwCOMBINEPOSTCONCAT);
     RwMatrixUpdate(mdlGetMatrix(unit->mdl));
-    K_FldFrame_CtlRotate(unit->resrc->collisCtlTask, &axis, ((FldUnitData*)unit->unk_168)->facing);
-    K_FldFrame_CtlSetPosition(unit->resrc->collisCtlTask, &((FldUnitData*)unit->unk_168)->spawnPos);
+    K_FldFrame_CtlRotate(unit->resrc->collisCtlTask, &axis, ((FldUnitData*)unit->placement)->facing);
+    K_FldFrame_CtlSetPosition(unit->resrc->collisCtlTask, &((FldUnitData*)unit->placement)->spawnPos);
     SceneDraw_SetResVisibleChecked(unit->resrc->base.resTypeId, 1);
     K_FldFrame_CtlSetFlags(unit->resrc->collisCtlTask, 0x40000000);
     K_FldFrame_CtlSetSphereCollisRadius(unit->resrc->collisCtlTask, 35.0f);
@@ -912,17 +912,17 @@ u32 K_FldUnit_SetupEcUnit(u32 index)
     frame = mdlGetClumpFrame(unit->mdl);
     func_004cb420(frame, mdlGetClumpFrame(unit->resrc->baseMdl));
     mdl00317730(unit->resrc->baseMdl);
-    unit->unk_170 = (KwlnTask*)K_FldFrame_CreateCollisMoverTask(0, unit->resrc);
-    unit->unk_16c = (KwlnTask*)Y_StParts_CreateEneThinkProcTask(0, (s32)(s8)index);
-    if (unit->unk_18c == 2)
+    unit->moverTask = (KwlnTask*)K_FldFrame_CreateCollisMoverTask(0, unit->resrc);
+    unit->thinkTask = (KwlnTask*)Y_StParts_CreateEneThinkProcTask(0, (s32)(s8)index);
+    if (unit->enemyKind == 2)
     {
-        unit->unk_178 = (KwlnTask*)K_FldUnit_CreateEnemyMaterialAnimTask(NULL, unit->resrc->mdl);
+        unit->materialAnimTask = (KwlnTask*)K_FldUnit_CreateEnemyMaterialAnimTask(NULL, unit->resrc->mdl);
     }
     if (func_001c65e0(unit) == 0)
     {
-        unit->unk_174 = (KwlnTask*)K_Support_CreateFieldIconDrawTask(0, 5, 0x1058);
-        func_001dd5f0(unit->unk_174, unit->mdl);
-        func_001dd5e0(unit->unk_174, 1);
+        unit->iconTask = (KwlnTask*)K_Support_CreateFieldIconDrawTask(0, 5, 0x1058);
+        func_001dd5f0(unit->iconTask, unit->mdl);
+        func_001dd5e0(unit->iconTask, 1);
     }
     return 1;
 }
@@ -965,42 +965,42 @@ void K_FldUnit_Destroy(FldUnit* unit)
         }
     }
 
-    if (unit->unk_16c != NULL)
+    if (unit->thinkTask != NULL)
     {
-        kwlnTaskDestroyWithHierarchy(unit->unk_16c);
+        kwlnTaskDestroyWithHierarchy(unit->thinkTask);
     }
-    if (unit->unk_170 != NULL)
+    if (unit->moverTask != NULL)
     {
-        kwlnTaskDestroyWithHierarchy(unit->unk_170);
+        kwlnTaskDestroyWithHierarchy(unit->moverTask);
     }
-    if (unit->unk_1b4 != NULL)
+    if (unit->scrMemory != NULL)
     {
-        RwFree(unit->unk_1b4);
+        RwFree(unit->scrMemory);
     }
-    if (unit->unk_174 != NULL)
+    if (unit->iconTask != NULL)
     {
-        kwlnTaskDestroyWithHierarchy(unit->unk_174);
+        kwlnTaskDestroyWithHierarchy(unit->iconTask);
     }
-    if (unit->unk_178 != NULL)
+    if (unit->materialAnimTask != NULL)
     {
-        kwlnTaskDestroyWithHierarchy(unit->unk_178);
+        kwlnTaskDestroyWithHierarchy(unit->materialAnimTask);
     }
-    if (unit->unk_180 != NULL)
+    if (unit->badstatTask != NULL)
     {
-        kwlnTaskDestroyWithHierarchy(unit->unk_180);
+        kwlnTaskDestroyWithHierarchy(unit->badstatTask);
     }
 
     unit->genusBase = NULL;
     unit->mdl = NULL;
     unit->resrc = NULL;
-    unit->unk_16c = NULL;
-    unit->unk_170 = NULL;
-    unit->unk_1b4 = NULL;
-    unit->unk_174 = NULL;
-    unit->unk_178 = NULL;
-    unit->unk_180 = NULL;
+    unit->thinkTask = NULL;
+    unit->moverTask = NULL;
+    unit->scrMemory = NULL;
+    unit->iconTask = NULL;
+    unit->materialAnimTask = NULL;
+    unit->badstatTask = NULL;
 
-    if (unit->unk_18c != 0)
+    if (unit->enemyKind != 0)
     {
         gFldUnitsEcCount--;
     }
@@ -1018,18 +1018,18 @@ void func_001d0270(void)
     {
         FldUnit* unit = &gFldUnitsPc[i];
 
-        if (unit->unk_16c != NULL)
+        if (unit->thinkTask != NULL)
         {
-            kwlnTaskEnableFlags(unit->unk_16c, 0x20, 0);
+            kwlnTaskEnableFlags(unit->thinkTask, 0x20, 0);
         }
     }
     for (i = 0; i < FLDUNIT_EC_MAX; i++)
     {
         FldUnit* unit = &gFldUnitsEc[i];
 
-        if (unit->unk_16c != NULL)
+        if (unit->thinkTask != NULL)
         {
-            kwlnTaskEnableFlags(unit->unk_16c, 0x20, 0);
+            kwlnTaskEnableFlags(unit->thinkTask, 0x20, 0);
         }
     }
 }
@@ -1093,8 +1093,8 @@ void K_FldUnit_CreatePcUnits(u16 charId)
         unit->unk_44 = 0;
         unit->unk_184 = datPersonaGetLevelByPcId(1);
         unit->unk_188 = datGetLevel(1);
-        unit->unk_174 = (KwlnTask*)K_Support_CreateFieldIconDrawTask(0, 0, 0x106F);
-        unit->unk_168 = marker;
+        unit->iconTask = (KwlnTask*)K_Support_CreateFieldIconDrawTask(0, 0, 0x106F);
+        unit->placement = marker;
     }
 
     if (func_001a0310() == 1 || (gMtScene->fldMajorId == 8 && gMtScene->fldMinorId == 3))
@@ -1134,13 +1134,13 @@ void K_FldUnit_CreatePcUnits(u16 charId)
                 if (id == 1)
                 {
                     unit->unk_188 = datGetLevel(id);
-                    unit->unk_174 = (KwlnTask*)K_Support_CreateFieldIconDrawTask(0, 0, 0x106F);
+                    unit->iconTask = (KwlnTask*)K_Support_CreateFieldIconDrawTask(0, 0, 0x106F);
                 }
                 else
                 {
                     unit->scrCdvd = H_Cdvd_Request(sFldPartyScriptPaths[id], HCDVD_FILENORMAL);
                 }
-                unit->unk_168 = marker;
+                unit->placement = marker;
             }
         }
         else
@@ -1274,9 +1274,9 @@ FldUnitData* func_001d0880(s32 ordinal, s32 targetCount)
                 {
                     if (gFldUnitsEc[i].genusBase != NULL)
                     {
-                        diff.x = pos.x - ((FldUnitData*)gFldUnitsEc[i].unk_168)->spawnPos.x;
-                        diff.y = pos.y - ((FldUnitData*)gFldUnitsEc[i].unk_168)->spawnPos.y;
-                        diff.z = pos.z - ((FldUnitData*)gFldUnitsEc[i].unk_168)->spawnPos.z;
+                        diff.x = pos.x - ((FldUnitData*)gFldUnitsEc[i].placement)->spawnPos.x;
+                        diff.y = pos.y - ((FldUnitData*)gFldUnitsEc[i].placement)->spawnPos.y;
+                        diff.z = pos.z - ((FldUnitData*)gFldUnitsEc[i].placement)->spawnPos.z;
                         dist = RwV3dLength(&diff);
                         if (dist > bestDist)
                         {
@@ -1422,13 +1422,13 @@ void K_FldUnit_RestorePcUnits(s32 isDungeon)
             }
             if (i != 0)
             {
-                gFldUnitsPc[i].unk_170 = (KwlnTask*)K_FldFrame_CreateCollisMoverTask(0, gFldUnitsPc[i].resrc);
-                gFldUnitsPc[i].unk_16c = Y_Misc_CreateNpcThinkProcTask(NULL, i, &gFldUnitsPc[i]);
+                gFldUnitsPc[i].moverTask = (KwlnTask*)K_FldFrame_CreateCollisMoverTask(0, gFldUnitsPc[i].resrc);
+                gFldUnitsPc[i].thinkTask = Y_Misc_CreateNpcThinkProcTask(NULL, i, &gFldUnitsPc[i]);
             }
-            gFldUnitsPc[i].unk_180 = (KwlnTask*)K_FldUnit_CreateBadstatCtlTask(0, &gFldUnitsPc[i]);
+            gFldUnitsPc[i].badstatTask = (KwlnTask*)K_FldUnit_CreateBadstatCtlTask(0, &gFldUnitsPc[i]);
             if (i == 0)
             {
-                gFldUnitsPc[i].unk_174 = (KwlnTask*)K_Support_CreateFieldIconDrawTask(0, 0, 0x106f);
+                gFldUnitsPc[i].iconTask = (KwlnTask*)K_Support_CreateFieldIconDrawTask(0, 0, 0x106f);
             }
         }
     }
@@ -1456,7 +1456,7 @@ void K_FldUnit_CreateEcModels(void)
         unit = &gFldUnitsEc[i];
         if (unit->genusBase != NULL)
         {
-            kind = unit->unk_18c;
+            kind = unit->enemyKind;
             switch (kind)
             {
                 case 5:
@@ -1532,12 +1532,12 @@ void K_FldUnit_RestoreEcUnits(void)
             func_004cb420(mdlGetClumpFrame(*model),
                           mdlGetClumpFrame((*resource)->baseMdl));
             mdl00317730((*resource)->baseMdl);
-            unit->unk_170 = (KwlnTask*)K_FldFrame_CreateCollisMoverTask(0, *resource);
-            unit->unk_16c = (KwlnTask*)Y_StParts_CreateEneThinkProcTask(0, (s32)(s8)i);
-            if (unit->unk_18c == 2)
+            unit->moverTask = (KwlnTask*)K_FldFrame_CreateCollisMoverTask(0, *resource);
+            unit->thinkTask = (KwlnTask*)Y_StParts_CreateEneThinkProcTask(0, (s32)(s8)i);
+            if (unit->enemyKind == 2)
             {
-                taskSlot = &unit->unk_178;
-                if (unit->unk_178 == NULL)
+                taskSlot = &unit->materialAnimTask;
+                if (unit->materialAnimTask == NULL)
                 {
                     *taskSlot = (KwlnTask*)K_FldUnit_CreateEnemyMaterialAnimTask(
                         NULL, (*resource)->mdl);
@@ -1545,10 +1545,10 @@ void K_FldUnit_RestoreEcUnits(void)
             }
             if (func_001c65e0(unit) == 0)
             {
-                gFldUnitsEc[i].unk_174 =
+                gFldUnitsEc[i].iconTask =
                     (KwlnTask*)K_Support_CreateFieldIconDrawTask(0, 5, 0x1058);
-                func_001dd5f0(gFldUnitsEc[i].unk_174, *model);
-                func_001dd5e0(gFldUnitsEc[i].unk_174, 1);
+                func_001dd5f0(gFldUnitsEc[i].iconTask, *model);
+                func_001dd5e0(gFldUnitsEc[i].iconTask, 1);
             }
         }
     }
@@ -1575,11 +1575,11 @@ void K_FldUnit_ReleaseSceneRes(FldUnit* unit, s32 destroyModel)
             mdlDestroy(unit->mdl);
             unit->mdl = NULL;
         }
-        if (unit->unk_16c != NULL) { kwlnTaskDestroyWithHierarchy(unit->unk_16c); unit->unk_16c = NULL; }
-        if (unit->unk_170 != NULL) { kwlnTaskDestroyWithHierarchy(unit->unk_170); unit->unk_170 = NULL; }
-        if (unit->unk_178 != NULL) { kwlnTaskDestroyWithHierarchy(unit->unk_178); unit->unk_178 = NULL; }
-        if (unit->unk_180 != NULL) { kwlnTaskDestroyWithHierarchy(unit->unk_180); unit->unk_180 = NULL; }
-        if (unit->unk_174 != NULL) { kwlnTaskDestroyWithHierarchy(unit->unk_174); unit->unk_174 = NULL; }
+        if (unit->thinkTask != NULL) { kwlnTaskDestroyWithHierarchy(unit->thinkTask); unit->thinkTask = NULL; }
+        if (unit->moverTask != NULL) { kwlnTaskDestroyWithHierarchy(unit->moverTask); unit->moverTask = NULL; }
+        if (unit->materialAnimTask != NULL) { kwlnTaskDestroyWithHierarchy(unit->materialAnimTask); unit->materialAnimTask = NULL; }
+        if (unit->badstatTask != NULL) { kwlnTaskDestroyWithHierarchy(unit->badstatTask); unit->badstatTask = NULL; }
+        if (unit->iconTask != NULL) { kwlnTaskDestroyWithHierarchy(unit->iconTask); unit->iconTask = NULL; }
     }
     }
 
@@ -2163,10 +2163,10 @@ void func_001d2a10(void)
                     s32 cz;
 
                     unit = &gFldUnitsEc[i];
-                    if (unit->genusBase != NULL && unit->unk_18c != 4)
+                    if (unit->genusBase != NULL && unit->enemyKind != 4)
                     {
-                        step = gUnitRadiusTable[unit->unk_18c].radius;
-                        if (unit->unk_18c == 3)
+                        step = gUnitRadiusTable[unit->enemyKind].radius;
+                        if (unit->enemyKind == 3)
                         {
                             step *= 3.0f;
                         }
@@ -2262,7 +2262,7 @@ void func_001d2a10(void)
                 while (i < FLDUNIT_EC_MAX)
                 {
                     unit = &gFldUnitsEc[i];
-                    if (unit->genusBase != NULL && unit->unk_18c == 4)
+                    if (unit->genusBase != NULL && unit->enemyKind == 4)
                     {
                         while (gFldEventUnitGrid.cells[z][x].units[count] != NULL)
                         {
@@ -2358,7 +2358,7 @@ void* K_FldUnit_UpdateEnemyPopSchedulerTask(KwlnTask* task)
     {
         return NULL;
     }
-    if (work->unk_04 == 1)
+    if (work->paused == 1)
     {
         return NULL;
     }
@@ -2511,7 +2511,7 @@ void K_FldUnit_SetEnemyPopPaused(KwlnTask* task, u32 value)
 {
     if (task != NULL)
     {
-        ((FldReaperWork*)task->workData)->unk_04 = value;
+        ((FldReaperWork*)task->workData)->paused = value;
     }
 }
 
@@ -2791,18 +2791,18 @@ void K_FldUnit_DestroyPcBadstatTasks(void)
     {
         if (K_FldUnit_IsPcActive(i))
         {
-            if (gFldUnitsPc[i].unk_180 != NULL)
+            if (gFldUnitsPc[i].badstatTask != NULL)
             {
-                work = (FldUnitStatusWork*)gFldUnitsPc[i].unk_180->workData;
+                work = (FldUnitStatusWork*)gFldUnitsPc[i].badstatTask->workData;
                 if (work->effectShown == 1)
                 {
                     work->effectShown = 0;
                     K_FldFrame_StopEplSlot(K_Field_Get()->battleEffectTasks[1], work->effect);
                 }
-                if (gFldUnitsPc[i].unk_180 != NULL)
+                if (gFldUnitsPc[i].badstatTask != NULL)
                 {
-                    kwlnTaskDestroyWithHierarchy(gFldUnitsPc[i].unk_180);
-                    gFldUnitsPc[i].unk_180 = NULL;
+                    kwlnTaskDestroyWithHierarchy(gFldUnitsPc[i].badstatTask);
+                    gFldUnitsPc[i].badstatTask = NULL;
                 }
             }
         }

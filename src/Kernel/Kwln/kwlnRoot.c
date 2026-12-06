@@ -95,7 +95,7 @@ void* kwlnRootUpdateTask(KwlnTask* rootTask)
             work->state++;
             break;
         case 2:
-            if (work->unk_04 == 0)
+            if (work->hmallocTask == NULL)
             {
                 kwlnSetFlags(0x80000000, 0);
                 DAT_007ce114 = 1;
@@ -104,9 +104,9 @@ void* kwlnRootUpdateTask(KwlnTask* rootTask)
             work->state = 3;
             break;
         case 3:
-            if (work->unk_04 != 0 && kwlnTaskExists((KwlnTask*)work->unk_04) == 0)
+            if (work->hmallocTask != NULL && kwlnTaskExists(work->hmallocTask) == 0)
             {
-                work->unk_04 = 0;
+                work->hmallocTask = NULL;
                 work->state = 2;
             }
             break;
@@ -114,14 +114,14 @@ void* kwlnRootUpdateTask(KwlnTask* rootTask)
             return KWLNTASK_STOP;
         case 5:
             kwlnSetFlags(0x80000000, 0);
-            work->unk_04 = (u32)hmallocCreateTaskE();
+            work->hmallocTask = hmallocCreateTaskE();
             work->state = 6;
             break;
         case 6:
-            if (kwlnTaskExists((KwlnTask*)work->unk_04) == 0)
+            if (kwlnTaskExists(work->hmallocTask) == 0)
             {
                 kwlnInitGameData();
-                work->unk_04 = 0;
+                work->hmallocTask = NULL;
                 work->state = 2;
             }
             break;

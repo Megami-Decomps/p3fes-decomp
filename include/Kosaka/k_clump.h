@@ -94,8 +94,8 @@ u32 K_Clump_MatUsrDataHasData(const RpMaterial* material, const char* name);
 
 void* K_Clump_FindIntUsrDataFrame(void* object, const char* name, s32 value);
 
-u32 func_001a7660(const u32* state);
+u32 func_001a7660(const KClumpFreeState* state);
 void func_001a7710(KClumpFreeState* work);
-u32 K_Clump_StateFlagIsSet(const u32* state);
+u32 K_Clump_StateFlagIsSet(const KClumpFreeState* state);
 
 #endif

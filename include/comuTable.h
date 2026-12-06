@@ -161,8 +161,8 @@ typedef struct ComuTable
     ComuSasoiLevelBlock* copy1[COMU_TABLE_COPY_SIZE];  // 0x4f8. data[0x20..0x3d]: per-link level prompts
     void* copy2[COMU_TABLE_COPY_SIZE];         // 0x570. data[0x40..0x5d]
     SiteibiEventTable siteibi;                 // 0x5e8. data[0x60]: dated events (0x18 bytes each)
-    ComuTableRef unk_5f0;                      // 0x5f0. data[0x6a], size / 4 (func_003bd890)
-    ComuTableRef unk_5f8;                      // 0x5f8. data[0x6b], size / 6 (func_003bd8a0)
+    ComuTableRef physicalConditions;           // 0x5f0. data[0x6a], size / 4 (func_003bd890): CalendarDateRecord {month, day, event, condition} rows; func_00180030 calls datSetPhysicalCondition(event, condition) on the matching date, clndPcHasEventToday tests event == pcId
+    ComuTableRef flagChanges;                  // 0x5f8. data[0x6b], size / 6 (func_003bd8a0): CalendarFlagRecord {month, day, setFlag, clearFlag} rows, the flag changes that apply on a calendar date
     ComuCommandRow* commands;                  // 0x600. data[0x70]
     s32 commandCount;                          // 0x604
     ComuOutingAgenda outings;                  // 0x608. data[0x63..0x66]
@@ -185,7 +185,7 @@ typedef struct ComuTable
     s32 ruleCount;                             // 0x678
     u16 (*gifts)[4];                           // 0x67c. data[0x84]: four rows of four gift item ids
     const u8* giftThresholds;                  // 0x680. data[0x86]: point limits that decide the gift outcome
-    f32* unk_684;                              // 0x684. data[0x85]
+    f32* arcanaBonus;                          // 0x684. data[0x85]: one f32, the social link point multiplier FUN_003bdb80 returns; g_data.c applies it when the hero owns a persona of the link's arcana (func_0016dbc0)
     ComuSasoiPrompt* promptsKind3;             // 0x688. data[0x77]: one prompt per link
     void* unk_68c;                             // 0x68c. data[0x7f]
     u8* linkFlags;                             // 0x690. data[0x7e]: one byte per social link

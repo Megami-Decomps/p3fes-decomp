@@ -91,7 +91,7 @@ typedef struct BtlUnitMotionWork BtlUnitMotionWork;
 
 struct BtlUnitSpeedWork {
     BtlUnit* unit;
-    u16 value;
+    u16 blendFrameCount; // 0x04. Blend frame count handed to btlUnitAnimate by btlUnitUpdate00284f50Packet (the packet's own view is BtlUnitPacket00284f50)
     u8 padding_06[2];
     f32 speed;
     u16 mode;

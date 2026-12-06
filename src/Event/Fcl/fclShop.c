@@ -4131,10 +4131,10 @@ NmCallback FUN_003ebcb0(NmContext* ctx, NmNode* node)
             {
                 item = (FclShopListRow*)nmNodeObject(work->selection)->params[1];
                 FUN_003f1720(item->id, 1);
-                amount = -item->unk_16;
-                FUN_003f1720(item->unk_14, amount);
-                amount = -item->unk_1a;
-                FUN_003f1720(item->unk_18, amount);
+                amount = -item->costAmount1;
+                FUN_003f1720(item->costItem1, amount);
+                amount = -item->costAmount2;
+                FUN_003f1720(item->costItem2, amount);
                 FUN_003fee40(resource);
                 sdkSndStartStream(0, 0, 0, 6);
             }

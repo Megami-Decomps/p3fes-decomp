@@ -92,9 +92,9 @@ typedef struct BtlUnitPacket00284d80
 typedef struct BtlUnitPacket00284f50
 {
     BtlUnit* unit; // 0x00
-    u16 unk_4;     // 0x04
-    f32 unk_8;     // 0x08
-    u16 unk_c;     // 0x0c
+    u16 blendFrameCount; // 0x04. Blend frame count handed to btlUnitAnimate (same slot as BtlUnitSpeedWork.blendFrameCount)
+    f32 speed;     // 0x08. Playback speed handed to btlUnitAnimate
+    u16 mode;      // 0x0c. Animation mode handed to btlUnitAnimate (BtlUnit.animMode)
 } BtlUnitPacket00284f50;
 
 

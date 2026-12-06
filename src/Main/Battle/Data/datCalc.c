@@ -3960,9 +3960,9 @@ u32 FUN_00309080(DatUnit* unit, u8 which)
         K_ASSERT((gBtlSkillTable[gBtlEnemyDataTable[id].skillId].flags & 2) != 0, 0x1108);
         switch (which) {
         case 0:
-            return gBtlEnemyDataTable[id].unk_3a;
+            return gBtlEnemyDataTable[id].attackPower;
         case 1:
-            return gBtlEnemyDataTable[id].unk_38;
+            return gBtlEnemyDataTable[id].attackHitRate;
         default:
             K_ASSERT(false, 0x1112);
         }
@@ -4152,7 +4152,7 @@ s32 FUN_00309490(DatUnit* source, DatUnit* target, u16 skillId, s32 options)
             return 0x100;
         }
     }
-    if (gBtlSkillTable[skillId].unk_0e[0] == 0)
+    if (gBtlSkillTable[skillId].hitRate == 0)
     {
         return 4;
     }
@@ -4160,7 +4160,7 @@ s32 FUN_00309490(DatUnit* source, DatUnit* target, u16 skillId, s32 options)
     {
         return 1;
     }
-    if (gBtlSkillTable[skillId].unk_0e[0] >= 100)
+    if (gBtlSkillTable[skillId].hitRate >= 100)
     {
         return 1;
     }
@@ -4527,7 +4527,7 @@ s32 FUN_0030a740(DatUnit* source, DatUnit* target, u16 skillId, u16 outcome, u32
         }
         return 1;
     }
-    if (gBtlSkillTable[skillId].unk_25[0] == 0)
+    if (gBtlSkillTable[skillId].critRate == 0)
     {
         return (affinity & 0x8000000) ? 4 : 1;
     }
@@ -4542,7 +4542,7 @@ s32 FUN_0030a740(DatUnit* source, DatUnit* target, u16 skillId, u16 outcome, u32
     bonus = 0;
     threshold = 0;
     multiplier = 1.0f;
-    if (gBtlSkillTable[skillId].unk_25[0] == 100)
+    if (gBtlSkillTable[skillId].critRate == 100)
     {
         bonus = 100;
         threshold = 100;
@@ -4980,8 +4980,8 @@ u8 FUN_0030b9a0(DatUnit* unit, u16 skillId, u16 effect)
         }
         return 1;
     }
-    minHits = gBtlSkillTable[skillId].unk_0e[1];
-    maxHits = gBtlSkillTable[skillId].unk_0e[2];
+    minHits = gBtlSkillTable[skillId].minHits;
+    maxHits = gBtlSkillTable[skillId].maxHits;
     K_ASSERT(minHits > 0 && maxHits > 0, 0x1619);
     if (minHits >= maxHits) {
         return minHits;
@@ -5081,12 +5081,12 @@ u16 FUN_0030bde0(DatUnit* unit, s32* outFlag)
     {
         *outFlag = 0;
     }
-    if (record->unk_34 != 0 && record->unk_32 != 0 && datGetFlag(record->unk_32) != 0)
+    if (record->specialSpoilId != 0 && record->specialSpoilFlag != 0 && datGetFlag(record->specialSpoilFlag) != 0)
     {
         roll = datCalcRand(100);
-        if (roll < record->unk_36)
+        if (roll < record->specialSpoilChance)
         {
-            result = record->unk_34;
+            result = record->specialSpoilId;
             if (outFlag != NULL)
             {
                 *outFlag = 1;

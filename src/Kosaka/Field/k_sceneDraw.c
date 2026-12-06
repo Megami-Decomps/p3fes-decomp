@@ -126,7 +126,7 @@ void* K_SceneDraw_UpdateDrwOpcFldTask(KwlnTask* drwOpcFldTask)
     {
         if (fld->base.flags & SCENEDRAW_RESRC_FLAG_VISIBLE)
         {
-            K_Fldrc_DrawOpaque(kwlnGetMainCamera(), fld->unk_160);
+            K_Fldrc_DrawOpaque(kwlnGetMainCamera(), fld->fieldData);
         }
 
         fld = (ResrcFld*)fld->base.next;
@@ -147,7 +147,7 @@ void* K_SceneDraw_UpdateDrwTrnsFldTask(KwlnTask* drwTrnsFldTask)
         {
             if (fld->base.flags & SCENEDRAW_RESRC_FLAG_VISIBLE)
             {
-                func_001b4720(kwlnGetMainCamera(), fld->unk_160);
+                func_001b4720(kwlnGetMainCamera(), fld->fieldData);
             }
 
             fld = (ResrcFld*)fld->base.next;
@@ -236,7 +236,7 @@ void* K_SceneDraw_UpdateDrwOpcFldObjTask(KwlnTask* drwOpcFldObjTask)
         {
             if (modelFld->base.flags & SCENEDRAW_RESRC_FLAG_VISIBLE)
             {
-                if (func_001a7660(modelFld->mdl->unk_e0) == 0)
+                if (func_001a7660(modelFld->mdl->clumpState) == 0)
                 {
                     func_00317a20(modelFld->mdl);
                     if (modelFld->shadowMdl != NULL &&
@@ -282,7 +282,7 @@ void* K_SceneDraw_UpdateDrwOpcFldObjTask(KwlnTask* drwOpcFldObjTask)
         {
             if (fld->base.flags & SCENEDRAW_RESRC_FLAG_VISIBLE)
             {
-                func_001b4720(kwlnGetMainCamera(), fld->unk_160);
+                func_001b4720(kwlnGetMainCamera(), fld->fieldData);
             }
 
             fld = (ResrcFld*)fld->base.next;
@@ -336,7 +336,7 @@ s32 func_0019db10(KwlnTask* task)
             {
                 if (modelFld->base.flags & SCENEDRAW_RESRC_FLAG_VISIBLE)
                 {
-                    if (func_001a7660(modelFld->mdl->unk_e0) == 1)
+                    if (func_001a7660(modelFld->mdl->clumpState) == 1)
                     {
                         func_00317a20(modelFld->mdl);
                         if (modelFld->shadowMdl != NULL &&
@@ -416,7 +416,7 @@ s32 func_0019de80(KwlnTask* task)
             {
                 if (modelFld->base.flags & SCENEDRAW_RESRC_FLAG_VISIBLE)
                 {
-                    if (K_Clump_StateFlagIsSet(modelFld->mdl->unk_e0) == 1)
+                    if (K_Clump_StateFlagIsSet(modelFld->mdl->clumpState) == 1)
                     {
                         func_00317a20(modelFld->mdl);
                         if (modelFld->shadowMdl != NULL &&
@@ -1015,7 +1015,7 @@ void func_0019f8f0(const RwRGBAReal* color)
     fld = (ResrcFld*)MT_Scene_GetResListHead(RESRC_TYPE_FLD);
     while (fld != NULL)
     {
-        func_001b56f0(fld->unk_160, color);
+        func_001b56f0(fld->fieldData, color);
         fld = (ResrcFld*)fld->base.next;
     }
 

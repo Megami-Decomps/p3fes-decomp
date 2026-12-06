@@ -148,10 +148,10 @@ typedef struct FclShopListRow
     u8 unk_0c[2];    // 0x0c
     s16 count;       // 0x0e. Number owned
     u8 unk_10[4];    // 0x10
-    s16 unk_14;      // 0x14
-    s16 unk_16;      // 0x16
-    s16 unk_18;      // 0x18
-    s16 unk_1a;      // 0x1a
+    s16 costItem1;   // 0x14. First item the trade takes from the player (FUN_003ebcb0 calls FUN_003f1720(costItem1, -costAmount1) after giving the row's item id once)
+    s16 costAmount1; // 0x16. Amount of costItem1 taken
+    s16 costItem2;   // 0x18. Second item the trade takes (FUN_003f1720(costItem2, -costAmount2))
+    s16 costAmount2; // 0x1a. Amount of costItem2 taken
 } FclShopListRow;
 
 // Work area of the shop kinds that run a list and a trade (kinds 6, 8 and 9)

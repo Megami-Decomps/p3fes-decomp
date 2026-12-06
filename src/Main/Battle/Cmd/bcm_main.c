@@ -197,7 +197,7 @@ void bcmBeginCommandInput(void)
     work->flags &= ~0x100u;
     work->flags &= ~0x200u;
     work->flags &= ~0x400u;
-    work->unk_0004 = 0;
+    work->pendingDestroy = 0;
     work->unk_000C = 0;
     if (datGetFlag(0x186))
     {
@@ -221,19 +221,19 @@ void bcmBeginCommandInput(void)
     FUN_00203760();
     FUN_00205700();
     FUN_00205760();
-    work->unk_0008 = 0;
-    if (bcmIsCurrentUnitTutorialPending()) work->unk_0008 |= 1;
-    if (bcmIsTacticsTutorialPending()) work->unk_0008 |= 2;
-    if (bcmCanStartBasicTutorial()) work->unk_0008 |= 4;
-    if (work->unk_0008 & 2)
+    work->tutorialFlags = 0;
+    if (bcmIsCurrentUnitTutorialPending()) work->tutorialFlags |= 1;
+    if (bcmIsTacticsTutorialPending()) work->tutorialFlags |= 2;
+    if (bcmCanStartBasicTutorial()) work->tutorialFlags |= 4;
+    if (work->tutorialFlags & 2)
     {
         bcmStartTacticsTutorial();
     }
-    else if (work->unk_0008 & 4)
+    else if (work->tutorialFlags & 4)
     {
         bcmStartBasicTutorial();
     }
-    else if (work->unk_0008 & 1)
+    else if (work->tutorialFlags & 1)
     {
         FUN_002078A0();
     }
@@ -268,7 +268,7 @@ void bcmEndCommandInput(void)
                     {
                         BtlUnit* target;
                         target = func_001ff430(action->icon);
-                        func_002c0a50(target, action->unk_14);
+                        func_002c0a50(target, action->selection);
                     }
                     break;
             }
@@ -367,23 +367,23 @@ void bcmUpdate(void)
     }
     work->panel.weight = (f32)work->panelFadeFrame / 16.0f;
     refresh = 0;
-    if ((work->unk_0004 & 1) && (bcmPanel0022b4e0() == 0)) {
+    if ((work->pendingDestroy & 1) && (bcmPanel0022b4e0() == 0)) {
         bcmDestroySkillList();
-        work->unk_0004 &= ~1;
+        work->pendingDestroy &= ~1;
     }
-    if ((work->unk_0004 & 2) && (bcmPanel0022b4e0() == 0)) {
+    if ((work->pendingDestroy & 2) && (bcmPanel0022b4e0() == 0)) {
         bcmDestroyCommandResources();
-        work->unk_0004 &= ~2;
+        work->pendingDestroy &= ~2;
     }
-    if ((work->unk_0004 & 4) && (bcmPanel0022b4e0() == 0)) {
+    if ((work->pendingDestroy & 4) && (bcmPanel0022b4e0() == 0)) {
         FUN_00204BE0();
-        work->unk_0004 &= ~4;
+        work->pendingDestroy &= ~4;
     }
     switch (work->state) {
     case 10:
         if (FUN_002519d0() == 0) {
             bppMain0020fc90();
-            tutorialFlags = work->unk_0008;
+            tutorialFlags = work->tutorialFlags;
             if (tutorialFlags & 4) {
                 bcmStartBasicTutorial();
             } else if (tutorialFlags & 1) {
@@ -396,7 +396,7 @@ void bcmUpdate(void)
     case 11:
         if (bpTutaIsActive() == 0) {
             bppMain0020fc90();
-            if (work->unk_0008 & 1) {
+            if (work->tutorialFlags & 1) {
                 FUN_002078A0();
             } else {
                 FUN_00201A50();
@@ -411,7 +411,7 @@ void bcmUpdate(void)
     case 0:
         if (FUN_00201AF0() == 0) {
             flags = work->flags;
-            if (!(flags & 0x40) && (work->unk_0004 == 0)) {
+            if (!(flags & 0x40) && (work->pendingDestroy == 0)) {
                 K_ASSERT((~flags & 2) != 0, 0x2b5);
                 if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_L1) {
                     if ((work->unk_000C & 4) && (bpMisc001ff740() != 2)) {
@@ -685,7 +685,7 @@ void bcmUpdate(void)
         }
         break;
     case 4:
-        if ((FUN_00201AF0() == 0) && !(work->flags & 0x40) && (work->unk_0004 == 0)) {
+        if ((FUN_00201AF0() == 0) && !(work->flags & 0x40) && (work->pendingDestroy == 0)) {
             if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) {
                 selected = work->actionList.selected;
                 action = &work->actions[selected];
@@ -756,7 +756,7 @@ void bcmUpdate(void)
                 if (bseWasSelectionCancelled() != 0) {
                     work->unk_001C = 0;
                 } else {
-                    work->unk_0428 = bseGetSelectionResult();
+                    work->selectionResult = bseGetSelectionResult();
                     FUN_002065A0();
                     refresh |= 0x10;
                     FUN_00205D60();
@@ -1014,7 +1014,7 @@ void bcmInit(void* work)
     p = (BcmWork*)work;
     p->flags = 0;
     p->panelFlags = 0;
-    p->unk_0008 = 0;
+    p->tutorialFlags = 0;
     p->unk_0020 = bpMisc001ff740();
     bcmPanelInit(&p->panel);
     gBcmWork = p;
@@ -1446,16 +1446,16 @@ void bcmCreateSkillList(void)
     }
     K_ASSERT(out != 0, 0x7e3);
     K_ASSERT(out <= 9, 0x7e4);
-    p->unk_0074 = out;
-    p->rowCount = out;
+    p->rowTotal = out;
+    p->rowShown = out;
     if (out > 4)
     {
-        p->rowCount = 4;
+        p->rowShown = 4;
     }
     misc2 = bpMisc001ff500(1);
     p->rowList.flags = 0;
-    p->rowList.shown = p->rowCount;
-    p->rowList.total = p->unk_0074;
+    p->rowList.shown = p->rowShown;
+    p->rowList.total = p->rowTotal;
     func_00208570(&p->rowList);
     if (datGetFlag(0x186))
     {
@@ -1472,7 +1472,7 @@ void bcmCreateSkillList(void)
             s32 skillCount;
             selectedId = (u16)selectedSkill;
             selectedIndex = 0;
-            skillCount = p->unk_0074;
+            skillCount = p->rowTotal;
             for (; selectedIndex < skillCount; selectedIndex++)
             {
                 if (p->rows[selectedIndex].id == selectedId)
@@ -1488,13 +1488,13 @@ void bcmCreateSkillList(void)
             else if (selectedIndex == skillCount - 1)
             {
                 p->rowList.scroll =
-                    selectedIndex - (p->rowCount - 1);
+                    selectedIndex - (p->rowShown - 1);
                 p->rowList.selected = selectedIndex;
             }
-            else if (p->rowCount - 2 < selectedIndex)
+            else if (p->rowShown - 2 < selectedIndex)
             {
                 p->rowList.scroll =
-                    selectedIndex - (p->rowCount - 2);
+                    selectedIndex - (p->rowShown - 2);
                 p->rowList.selected = selectedIndex;
             }
             else
@@ -1510,7 +1510,7 @@ void bcmCreateSkillList(void)
         p->rowList.scroll = 0;
     }
     bcmCreateSkillRowTexts();
-    visible = p->unk_0074;
+    visible = p->rowTotal;
     if (visible > 4)
     {
         visible = 4;
@@ -1544,9 +1544,9 @@ void bcmCreateSkillList(void)
     }
     p->panel.unk_7210 = 0;
     p->panel.recordCount = visible;
-    p->panel.unk_6068 = p->rowList.selected;
-    p->panel.unk_606c = p->rowList.scroll;
-    p->panel.unk_6074 = p->unk_0074;
+    p->panel.listSelected = p->rowList.selected;
+    p->panel.listScroll = p->rowList.scroll;
+    p->panel.listTotal = p->rowTotal;
     p->panel.unk_68f4 = 0;
     p->panel.unk_68f8 = 1;
     bcmPanel00222a60();
@@ -1584,7 +1584,7 @@ void bcmCreateSkillRowTexts(void)
     p = gBcmWork;
     frFontSetFlagBits(1);
     frFontClearFlagBits(2);
-    for (i = 0; i < p->rowCount; i++)
+    for (i = 0; i < p->rowShown; i++)
     {
         handle = FUN_003b0970(
             bcmSkillText(bcmListRow(p, i)->id),
@@ -1617,7 +1617,7 @@ void FUN_002025E0(void)
     K_ASSERT((work->flags & 2) != 0, 0x87c);
     unit = (BtlUnit*)bpMisc001ff500(1);
     FUN_00202A10();
-    for (i = 0; i < work->rowCount; i++)
+    for (i = 0; i < work->rowShown; i++)
     {
         row = rowBase + i;
         row->unk_00 = 0;
@@ -1646,10 +1646,10 @@ void FUN_002025E0(void)
             bcmListRow(work, i + work->rowList.scroll)->id);
     }
     work->panel.unk_7210 = 0;
-    work->panel.recordCount = work->rowCount;
-    work->panel.unk_6068 = work->rowList.selected;
-    work->panel.unk_606c = work->rowList.scroll;
-    work->panel.unk_6074 = work->unk_0074;
+    work->panel.recordCount = work->rowShown;
+    work->panel.listSelected = work->rowList.selected;
+    work->panel.listScroll = work->rowList.scroll;
+    work->panel.listTotal = work->rowTotal;
     work->panel.unk_68f8 = 0;
     if (bcmIsItemUsable(work->rows[work->rowList.selected].id))
     {
@@ -1714,7 +1714,7 @@ void FUN_00202A10(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    for (destroyIndex = 0; destroyIndex < work->rowCount;
+    for (destroyIndex = 0; destroyIndex < work->rowShown;
          destroyIndex++)
     {
         FrFontLineLayout** slot = &work->rowHandles[destroyIndex];
@@ -1731,7 +1731,7 @@ void FUN_00202A10(void)
     bcmStoreOwnedResource(description);
     frFontSetFlagBits(1);
     frFontClearFlagBits(2);
-    for (rowIndex = 0; rowIndex < work->rowCount; rowIndex++)
+    for (rowIndex = 0; rowIndex < work->rowShown; rowIndex++)
     {
         BcmRow* entry;
         FrFontLineLayout** slot;
@@ -1760,7 +1760,7 @@ void bcmDestroySkillList(void)
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
     K_ASSERT((work->flags & 2) != 0, 0x910);
-    for (i = 0; i < work->rowCount; i++)
+    for (i = 0; i < work->rowShown; i++)
     {
         FrFontLineLayout** handle = &work->rowHandles[i];
 
@@ -1832,11 +1832,11 @@ void FUN_00202D70(void)
             out++;
         }
     }
-    work->unk_0260 = out;
+    work->itemTotal = out;
     FUN_00203030();
     work->itemList.flags = 0;
-    work->itemList.shown = work->itemCount;
-    work->itemList.total = work->unk_0260;
+    work->itemList.shown = work->itemShown;
+    work->itemList.total = work->itemTotal;
     func_00208570(&work->itemList);
 
     if (datGetFlag(0x186))
@@ -1849,24 +1849,24 @@ void FUN_00202D70(void)
         }
         else
         {
-            for (selected = 0; selected < work->unk_0260; selected++)
+            for (selected = 0; selected < work->itemTotal; selected++)
             {
                 if ((u16)work->itemIds[selected] == selectedValue)
                     break;
             }
-            if (selected == work->unk_0260)
+            if (selected == work->itemTotal)
             {
                 work->itemList.selected = 0;
                 work->itemList.scroll = 0;
             }
-            else if (selected == work->unk_0260 - 1)
+            else if (selected == work->itemTotal - 1)
             {
-                work->itemList.scroll = selected - (work->itemCount - 1);
+                work->itemList.scroll = selected - (work->itemShown - 1);
                 work->itemList.selected = selected;
             }
-            else if (work->itemCount - 2 < selected)
+            else if (work->itemShown - 2 < selected)
             {
-                work->itemList.scroll = selected - (work->itemCount - 2);
+                work->itemList.scroll = selected - (work->itemShown - 2);
                 work->itemList.selected = selected;
             }
             else
@@ -1882,7 +1882,7 @@ void FUN_00202D70(void)
         work->itemList.scroll = 0;
     }
 
-    visible = work->unk_0260;
+    visible = work->itemTotal;
     if (visible > 4)
         visible = 4;
     for (i = 0; i < visible; i++)
@@ -1895,9 +1895,9 @@ void FUN_00202D70(void)
     }
     work->panel.unk_7210 = 0;
     work->panel.recordCount = visible;
-    work->panel.unk_6068 = work->itemList.selected;
-    work->panel.unk_606c = work->itemList.scroll;
-    work->panel.unk_6074 = work->unk_0260;
+    work->panel.listSelected = work->itemList.selected;
+    work->panel.listScroll = work->itemList.scroll;
+    work->panel.listTotal = work->itemTotal;
     work->panel.unk_68f8 = 0;
     bcmPanel00222930();
     sdkSndStartStream(0, 0, 0, 3);
@@ -1920,7 +1920,7 @@ void FUN_00203030(void)
     frFontClearFlagBits(2);
     for (i = 0; i < 4; i++)
     {
-        if (i >= work->unk_0260)
+        if (i >= work->itemTotal)
             break;
         if (i == 0)
         {
@@ -1944,7 +1944,7 @@ void FUN_00203030(void)
         slot = &work->listHandles[i];
         *slot = handle;
     }
-    work->itemCount = i;
+    work->itemShown = i;
     frFontClearFlagBits(1);
     frFontSetFlagBits(2);
     work->flags |= 4;
@@ -1967,7 +1967,7 @@ void FUN_002031C0(void)
     rows = work->panel.records.b;
     K_ASSERT((work->flags & 4) != 0, 0x9e0);
     FUN_00203410();
-    visible = work->unk_0260;
+    visible = work->itemTotal;
     if (visible > 4)
     {
         visible = 4;
@@ -1983,9 +1983,9 @@ void FUN_002031C0(void)
     }
     work->panel.unk_7210 = 0;
     work->panel.recordCount = visible;
-    work->panel.unk_6068 = work->itemList.selected;
-    work->panel.unk_606c = work->itemList.scroll;
-    work->panel.unk_6074 = work->unk_0260;
+    work->panel.listSelected = work->itemList.selected;
+    work->panel.listScroll = work->itemList.scroll;
+    work->panel.listTotal = work->itemTotal;
     work->panel.unk_68f8 = 0;
     if (bcmIsItemUsable(datCalcGetSkillCardSkillId(work->itemIds[work->itemList.selected])))
     {
@@ -2005,7 +2005,7 @@ void bcmDestroyCommandResources(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    for (i = 0; i < work->itemCount; i++) {
+    for (i = 0; i < work->itemShown; i++) {
         FrFontLineLayout **handle = &work->listHandles[i];
 
         frFontListReleaseWhenFaded(*handle);
@@ -2030,7 +2030,7 @@ void FUN_00203410(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    for (destroyIndex = 0; destroyIndex < work->itemCount;
+    for (destroyIndex = 0; destroyIndex < work->itemShown;
          destroyIndex++)
     {
         slot = &work->listHandles[destroyIndex];
@@ -2046,7 +2046,7 @@ void FUN_00203410(void)
     bcmStoreOwnedResource(descriptionHandle);
     frFontSetFlagBits(1);
     frFontClearFlagBits(2);
-    for (rowIndex = 0; rowIndex < work->itemCount; rowIndex++)
+    for (rowIndex = 0; rowIndex < work->itemShown; rowIndex++)
     {
         targetIndex = rowIndex + work->itemList.scroll;
         if (work->itemList.selected == targetIndex)
@@ -2163,9 +2163,9 @@ void FUN_00203850(void)
     }
     work->panel.unk_7210 = 0;
     work->panel.recordCount = count;
-    work->panel.unk_6068 = work->personaList.selected;
-    work->panel.unk_606c = work->personaList.scroll;
-    work->panel.unk_6074 = work->personaCount;
+    work->panel.listSelected = work->personaList.selected;
+    work->panel.listScroll = work->personaList.scroll;
+    work->panel.listTotal = work->personaCount;
     bcmPanel00224660();
     sdkSndStartStream(0, 0, 0, 3);
     work->unk_0014 = 0;
@@ -2290,9 +2290,9 @@ void FUN_00203C30(void)
     }
     work->panel.unk_7210 = 0;
     work->panel.recordCount = work->personaShown;
-    work->panel.unk_6068 = work->personaList.selected;
-    work->panel.unk_606c = work->personaList.scroll;
-    work->panel.unk_6074 = work->personaCount;
+    work->panel.listSelected = work->personaList.selected;
+    work->panel.listScroll = work->personaList.scroll;
+    work->panel.listTotal = work->personaCount;
     FUN_00224860();
 }
 
@@ -2599,9 +2599,9 @@ void FUN_00204480(void)
     else
         work->panel.unk_7210 = count - 4;
     work->panel.recordCount = work->handlePairCount;
-    work->panel.unk_6068 = work->actionList.selected;
-    work->panel.unk_606c = work->actionList.scroll;
-    work->panel.unk_6074 = work->actionCount;
+    work->panel.listSelected = work->actionList.selected;
+    work->panel.listScroll = work->actionList.scroll;
+    work->panel.listTotal = work->actionCount;
     bcmPanel00222fa0();
     sdkSndStartStream(0, 0, 0, 3);
     work->state = 4;
@@ -2737,14 +2737,14 @@ void FUN_00204AF0(void)
             {
                 func_002c0a50(
                     func_001ff430(entry->icon),
-                    entry->unk_14);
+                    entry->selection);
             }
             break;
         default:
             break;
         }
     }
-    work->unk_0004 |= 4;
+    work->pendingDestroy |= 4;
 }
 
 /* measured: opt_loop_invariants on shares the indexed pair base across the calls
@@ -2849,9 +2849,9 @@ void FUN_00204CC0(void)
             row->selected = 1;
     }
     work->panel.recordCount = work->handlePairCount;
-    work->panel.unk_6068 = work->actionList.selected;
-    work->panel.unk_606c = work->actionList.scroll;
-    work->panel.unk_6074 = work->actionCount;
+    work->panel.listSelected = work->actionList.selected;
+    work->panel.listScroll = work->actionList.scroll;
+    work->panel.listTotal = work->actionCount;
     FUN_002230e0();
 }
 #pragma pop
@@ -3168,13 +3168,13 @@ void FUN_002057C0(void)
         work->ids3b0[count] = id;
         count++;
     }
-    work->unk_0404 = count;
-    work->unk_0400 = count;
+    work->tacticsTotal = count;
+    work->tacticsShown = count;
     if (count > 4)
-        work->unk_0400 = 4;
+        work->tacticsShown = 4;
     frFontSetFlagBits(1);
     frFontClearFlagBits(2);
-    for (i = 0; i < work->unk_0400; i++)
+    for (i = 0; i < work->tacticsShown; i++)
     {
         label = FUN_003b0970(sBcmTacticNames[work->ids3b0[i] - 1], 2, 0, 0, NULL);
         frFontSetLinePosition(label, 0x1450, (i * 0x12 + 0x118) * 8);
@@ -3182,15 +3182,15 @@ void FUN_002057C0(void)
         thunk_FUN_003b0e54(label, -1);
         work->overlayItemLabels[i] = label;
     }
-    work->unk_77AC = 0;
+    work->detailDescription = 0;
     switch (work->actions[work->actionList.selected].type)
     {
     case 1:
-        work->unk_77A8 = FUN_003b0970(func_001775a0(work->actions[work->actionList.selected].id), 2, 6, 0, NULL);
-        work->unk_77AC = FUN_003b0970(sBcmTacticNames[work->actions[work->actionList.selected].value - 1], 2, 6, 0, NULL);
+        work->detailLabel = FUN_003b0970(func_001775a0(work->actions[work->actionList.selected].id), 2, 6, 0, NULL);
+        work->detailDescription = FUN_003b0970(sBcmTacticNames[work->actions[work->actionList.selected].value - 1], 2, 6, 0, NULL);
         break;
     case 0:
-        work->unk_77A8 = FUN_003b0970(sBcmLabelAllMembers, 2, 6, 0, NULL);
+        work->detailLabel = FUN_003b0970(sBcmLabelAllMembers, 2, 6, 0, NULL);
         break;
     }
     frFontClearFlagBits(1);
@@ -3198,19 +3198,19 @@ void FUN_002057C0(void)
     work->tacticsList.flags = 0;
     work->tacticsList.selected = 0;
     work->tacticsList.scroll = 0;
-    work->tacticsList.shown = work->unk_0400;
-    work->tacticsList.total = work->unk_0404;
+    work->tacticsList.shown = work->tacticsShown;
+    work->tacticsList.total = work->tacticsTotal;
     func_00208570(&work->tacticsList);
     switch (work->actions[work->actionList.selected].type)
     {
     case 1:
         tactic = work->actions[work->actionList.selected].value;
-        for (j = 0; j < work->unk_0404; j++)
+        for (j = 0; j < work->tacticsTotal; j++)
         {
             if (work->ids3b0[j] == tactic)
                 break;
         }
-        K_ASSERT(j < work->unk_0404, 0xf21);
+        K_ASSERT(j < work->tacticsTotal, 0xf21);
         work->tacticsList.selected = j;
         break;
     case 0:
@@ -3220,11 +3220,11 @@ void FUN_002057C0(void)
         K_ASSERT(0, 0xf2a);
         break;
     }
-    if (work->tacticsList.selected == work->unk_0404 - 1)
-        work->tacticsList.scroll = work->unk_0404 - work->unk_0400;
-    else if (work->unk_0400 - 2 < work->tacticsList.selected)
-        work->tacticsList.scroll = work->tacticsList.selected - (work->unk_0400 - 2);
-    for (k = 0; k < work->unk_0400; k++)
+    if (work->tacticsList.selected == work->tacticsTotal - 1)
+        work->tacticsList.scroll = work->tacticsTotal - work->tacticsShown;
+    else if (work->tacticsShown - 2 < work->tacticsList.selected)
+        work->tacticsList.scroll = work->tacticsList.selected - (work->tacticsShown - 2);
+    for (k = 0; k < work->tacticsShown; k++)
     {
         BcmPanelOverlayEntry* entry = &work->panel.overlay.entries[k];
         FrFontLineLayout** slot = &work->overlayItemLabels[k];
@@ -3232,12 +3232,12 @@ void FUN_002057C0(void)
         entry->kind = 0;
         entry->label = *slot;
     }
-    work->panel.overlay.progress = work->unk_0404;
+    work->panel.overlay.progress = work->tacticsTotal;
     work->panel.overlay.selected = work->tacticsList.selected;
     work->panel.overlay.offset = work->tacticsList.scroll;
-    work->panel.overlay.count = work->unk_0400;
-    work->panel.overlay.detailLabel = work->unk_77A8;
-    work->panel.overlay.detailDescription = work->unk_77AC;
+    work->panel.overlay.count = work->tacticsShown;
+    work->panel.overlay.detailLabel = work->detailLabel;
+    work->panel.overlay.detailDescription = work->detailDescription;
     work->panel.unk_68f8 = 0;
     FUN_002254A0();
     sdkSndStartStream(0, 0, 0, 3);
@@ -3330,9 +3330,9 @@ void FUN_00205D60(void)
             row->selected = 1;
     }
     work->panel.recordCount = work->handlePairCount;
-    work->panel.unk_6068 = work->actionList.selected;
-    work->panel.unk_606c = work->actionList.scroll;
-    work->panel.unk_6074 = work->actionCount;
+    work->panel.listSelected = work->actionList.selected;
+    work->panel.listScroll = work->actionList.scroll;
+    work->panel.listTotal = work->actionCount;
     FUN_002230e0();
     FUN_002255F0();
     sdkSndStartStream(0, 0, 0, 4);
@@ -3350,7 +3350,7 @@ void FUN_002060B0(void)
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
     FUN_00206170();
-    for (i = 0; i < work->unk_0400; i++)
+    for (i = 0; i < work->tacticsShown; i++)
     {
         BcmPanelOverlayEntry* entry = &work->panel.overlay.entries[i];
         FrFontLineLayout** label = &work->overlayItemLabels[i];
@@ -3358,10 +3358,10 @@ void FUN_002060B0(void)
         entry->kind = 0;
         entry->label = *label;
     }
-    work->panel.overlay.progress = work->unk_0404;
+    work->panel.overlay.progress = work->tacticsTotal;
     work->panel.overlay.selected = work->tacticsList.selected;
     work->panel.overlay.offset = work->tacticsList.scroll;
-    work->panel.overlay.count = work->unk_0400;
+    work->panel.overlay.count = work->tacticsShown;
     work->panel.unk_68f8 = 0;
     FUN_00225670();
 }
@@ -3379,7 +3379,7 @@ void FUN_00206170(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    for (destroyIndex = 0; destroyIndex < work->unk_0400;
+    for (destroyIndex = 0; destroyIndex < work->tacticsShown;
          destroyIndex++)
     {
         slot = &work->overlayItemLabels[destroyIndex];
@@ -3395,7 +3395,7 @@ void FUN_00206170(void)
     bcmStoreOwnedResource(label);
     frFontSetFlagBits(1);
     frFontClearFlagBits(2);
-    for (rowIndex = 0; rowIndex < work->unk_0400; rowIndex++)
+    for (rowIndex = 0; rowIndex < work->tacticsShown; rowIndex++)
     {
         const char *const *resourceEntry;
         u32* idEntry;
@@ -3423,10 +3423,10 @@ void FUN_00206310(void)
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
     K_ASSERT((work->flags & 0x1000) != 0, 0x1000);
-    frFontListReleaseWhenFaded(work->unk_77A8);
-    if (work->unk_77AC != 0)
-        frFontListReleaseWhenFaded(work->unk_77AC);
-    for (i = 0; i < work->unk_0400; i++)
+    frFontListReleaseWhenFaded(work->detailLabel);
+    if (work->detailDescription != 0)
+        frFontListReleaseWhenFaded(work->detailDescription);
+    for (i = 0; i < work->tacticsShown; i++)
     {
         FrFontLineLayout** label = &work->overlayItemLabels[i];
 
@@ -3526,7 +3526,7 @@ void FUN_002065A0(void)
                 {
                 case 1:
                     row->value = work->ids3b0[work->tacticsList.selected];
-                    row->unk_14 = work->unk_0428;
+                    row->selection = work->selectionResult;
                     row->flags |= 1;
                     break;
                 }
@@ -3536,7 +3536,7 @@ void FUN_002065A0(void)
         break;
     case 1:
         dispatchRow->value = work->ids3b0[work->tacticsList.selected];
-        dispatchRow->unk_14 = work->unk_0428;
+        dispatchRow->selection = work->selectionResult;
         dispatchRow->flags |= 1;
         func_00208860(dispatchRow->id);
         break;
@@ -3613,13 +3613,13 @@ void FUN_00206740(void)
             break;
         }
     }
-    work->unk_0420 = count;
-    work->unk_0424 = count;
+    work->targetTotal = count;
+    work->targetShown = count;
     if (count > 4)
-        work->unk_0424 = 4;
+        work->targetShown = 4;
     work->targetList.flags = 0;
-    work->targetList.total = work->unk_0420;
-    work->targetList.shown = work->unk_0424;
+    work->targetList.total = work->targetTotal;
+    work->targetList.shown = work->targetShown;
     func_00208570(&work->targetList);
     if (datGetFlag(0x186) != 0)
     {
@@ -3631,12 +3631,12 @@ void FUN_00206740(void)
         }
         else
         {
-            for (auxIndex = 0; auxIndex < work->unk_0420; auxIndex++)
+            for (auxIndex = 0; auxIndex < work->targetTotal; auxIndex++)
             {
                 if (aux == work->types408[auxIndex])
                     break;
             }
-            if (auxIndex == work->unk_0420)
+            if (auxIndex == work->targetTotal)
             {
                 work->targetList.selected = 0;
                 work->targetList.scroll = 0;
@@ -3655,7 +3655,7 @@ void FUN_00206740(void)
     }
     frFontSetFlagBits(1);
     frFontClearFlagBits(2);
-    for (labelIndex = 0; labelIndex < work->unk_0424; labelIndex++)
+    for (labelIndex = 0; labelIndex < work->targetShown; labelIndex++)
     {
         targetIndex = labelIndex + work->targetList.scroll;
         typeEntry = work->types408 + targetIndex;
@@ -3695,12 +3695,12 @@ void FUN_00206740(void)
         K_ASSERT(0, 0x113d);
         break;
     }
-    work->unk_77A8 = label;
+    work->detailLabel = label;
     frFontClearFlagBits(1);
     frFontSetFlagBits(2);
     work->flags |= 0x2000;
-    work->panel.overlay.progress = work->unk_0420;
-    work->panel.overlay.count = work->unk_0424;
+    work->panel.overlay.progress = work->targetTotal;
+    work->panel.overlay.count = work->targetShown;
     for (entryIndex = 0; entryIndex < work->panel.overlay.count; entryIndex++)
     {
         switch (work->types408[entryIndex])
@@ -3732,7 +3732,7 @@ void FUN_00206740(void)
     }
     work->panel.overlay.selected = work->targetList.selected;
     work->panel.overlay.offset = work->targetList.scroll;
-    work->panel.overlay.detailLabel = work->unk_77A8;
+    work->panel.overlay.detailLabel = work->detailLabel;
     work->panel.overlay.detailDescription = NULL;
     FUN_002254A0();
     sdkSndStartStream(0, 0, 0, 3);
@@ -3763,8 +3763,8 @@ void FUN_00206EB0(void)
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
     K_ASSERT((work->flags & 0x2000) != 0, 0x1192);
-    frFontListReleaseWhenFaded(work->unk_77A8);
-    for (i = 0; i < work->unk_0424; i++)
+    frFontListReleaseWhenFaded(work->detailLabel);
+    for (i = 0; i < work->targetShown; i++)
     {
         FrFontLineLayout** label = &work->overlayActionLabels[i];
 
@@ -3810,7 +3810,7 @@ void FUN_00207010(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    for (rowIndex = 0; rowIndex < work->unk_0424; rowIndex++)
+    for (rowIndex = 0; rowIndex < work->targetShown; rowIndex++)
     {
         slot = &work->overlayActionLabels[rowIndex];
         frFontListReleaseWhenFaded(*slot);
@@ -3846,7 +3846,7 @@ void FUN_00207010(void)
     bcmStoreOwnedResource(label);
     frFontSetFlagBits(1);
     frFontClearFlagBits(2);
-    for (rowIndex = 0; rowIndex < work->unk_0424; rowIndex++)
+    for (rowIndex = 0; rowIndex < work->targetShown; rowIndex++)
     {
         targetIndex = rowIndex + work->targetList.scroll;
         typeEntry = work->types408 + targetIndex;
@@ -4384,11 +4384,11 @@ void bcmFinishPanelTransition(void)
     state = work->state;
     switch (state) {
     case 1:
-        work->unk_0004 |= 1;
+        work->pendingDestroy |= 1;
         bcmPanel00222ed0();
         break;
     case 2:
-        work->unk_0004 |= 2;
+        work->pendingDestroy |= 2;
         bcmPanel00222ed0();
         break;
     case 3:

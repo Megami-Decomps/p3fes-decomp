@@ -89,7 +89,7 @@ typedef struct ComuSasoiState
 typedef struct ComuSasoiCandidate
 {
     u8 comuId;                  // 0x00
-    u8 unk_01;                  // 0x01. Social link of the spot FUN_003be020 picked (kind 0)
+    u8 socialLink;              // 0x01. Social link of the spot FUN_003be020 picked (kind 0): FUN_003c33c0 passes it to datSetActiveSocialLink / datSocialLinkLevelIsNotZero
     u8 kind;                    // 0x02. Kind of the record (0..5 rank of the link, 7 pending request)
     u8 unk_03;
     s32 promptCount;            // 0x04: valid entries of prompts

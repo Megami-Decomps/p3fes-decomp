@@ -90,7 +90,7 @@ typedef struct YSmapCfgEntry {
 
 typedef struct YSmapCfgSlot {
     s16 value;                  /* 0x00 */
-    s16 unk_02;                 /* 0x02 */
+    s16 frame;                  /* 0x02 Frame counter of the slot's animation: the time argument of the ease functions FUN_00421fe0 / FUN_004222d0 (value is the duration), counted up by the stratum task and cleared by FUN_004250e0; negative values are tested apart (slot not running yet) */
     u16 unk_04;                 /* 0x04 */
 } YSmapCfgSlot;
 
@@ -137,7 +137,7 @@ typedef struct YPathPoint {
     s16 y;                      /* 0x02 */
 } YPathPoint;
 
-/* Work of a unit control task (FldUnit.unk_16c is its KwlnTask). */
+/* Work of a unit control task (FldUnit.thinkTask is its KwlnTask). */
 /* The work of the unit control tasks. The party NPC think task keeps a model pointer in the word at 0x08, the enemy task a byte:
  * two task types, so two structs from one field list (WORD08 is that word). */
 #define Y_UNIT_WORK_FIELDS(WORD08) \
@@ -162,9 +162,9 @@ typedef struct YPathPoint {
     u8 pad_0019[0xb]; \
     struct FldUnit *body;            /* 0x0024 */ \
     struct FldObject *collision; /* 0x0028 object found by func_001c7270 */ \
-    struct KwlnTask *unk_2c;    /* 0x002c pickup effect task */ \
+    struct KwlnTask *treasureFreeTask; /* 0x002c pickup effect task: Y_Misc_CreateTreasureFreeProcTask, stored and cleared by FUN_00438010 */ \
     u8 pad_0030[0x10]; \
-    u8 unk_40;                  /* 0x0040 */ \
+    u8 enemyPaused;             /* 0x0040 enemy think task paused: FUN_004532d0 writes it through the YUnitWork alias of the enemy task (YUnitCtlWork.paused is the same byte); no use in the party task */ \
     u8 unk_41;                  /* 0x0041 */ \
     u8 pad_0042[0x8e]; \
     RwV3d position;             /* 0x00d0 */ \
@@ -193,10 +193,10 @@ typedef struct YPathPoint {
     u32 queue[0x100];           /* 0x0a10 */ \
     YPathPoint route[0x100];    /* 0x0e10 */ \
     u8 pad_1210[4]; \
-    s8 unk_1214;                /* 0x1214 */ \
-    s8 unk_1215;                /* 0x1215 */ \
+    s8 dash;                    /* 0x1214 follower dash: 1 runs (the think task, FUN_00434d30 with gYFollowerDash), 0 walks (FUN_00434e60) */ \
+    s8 paused;                  /* 0x1215 1 while the unit is stopped (FUN_00435060 / FUN_004350e0, K_FldFrame_SetMoverUpdateMode): the think task returns before its AI; saved as FldUnitSavedState.paused */ \
     s8 unk_1216;                /* 0x1216 */ \
-    s8 unk_1217;                /* 0x1217 */ \
+    s8 scriptRequested;         /* 0x1217 1 when a script procedure was requested (FUN_00456410..FUN_00456620 set it with scriptProcIndex), FUN_0043a2f0 starts it and clears it */ \
     s8 unk_1218;                /* 0x1218 */ \
     s8 unk_1219;                /* 0x1219 */ \
     u8 unk_121a;                /* 0x121a */ \
@@ -224,9 +224,9 @@ typedef struct YPathPoint {
     u8 pad_1256[2]; \
     KwlnTask *battleTask;       /* 0x1258 battle started by the unit */ \
     KwlnTask *scriptTask;       /* 0x125c script task started for the event */ \
-    s8 unk_1260;                /* 0x1260 */
+    s8 scriptProcIndex;         /* 0x1260 procedure index FUN_0043a2f0 passes to scrCreateTaskFromHeader / scrCreateTaskFromScriptMemory (0 to 7 set by the request functions) */
 
-/* Work of a unit control task (FldUnit.unk_16c is its KwlnTask): the enemy task. */
+/* Work of a unit control task (FldUnit.thinkTask is its KwlnTask): the enemy task. */
 typedef struct YUnitWork {
     Y_UNIT_WORK_FIELDS(u8 unk_08;                  /* 0x0008 byte state in the enemy task */ u8 pad_0009[3];)
 } YUnitWork;
@@ -456,8 +456,8 @@ typedef struct YSmapFloorEntry {
     s32 category;               /* 0x00 */
     u16 primary;                /* 0x04 */
     u16 secondary;              /* 0x06 */
-    f32 unk_08;                 /* 0x08 */
-    f32 unk_0c;                 /* 0x0c */
+    f32 width;                  /* 0x08 Width of the section's tile: FUN_0042ba50 passes it as FUN_00427bf0's width (YSpriteWork.width) and divides it by the texture width for u1 */
+    f32 height;                 /* 0x0c Height of the section's tile: passed as FUN_00427bf0's height (YSpriteWork.height) and divided by the texture height for v1 */
     f32 textureX;               /* 0x10 */
     f32 textureY;               /* 0x14 */
     f32 cursorRotation;         /* 0x18 */
@@ -739,7 +739,7 @@ typedef struct YFxSpawnWork {
     YVec3f position;            /* 0x04 */
 } YFxSpawnWork;
 
-/* Unit data pointed to by FldUnit.unk_168. */
+/* Unit data pointed to by FldUnit.placement. */
 typedef struct YUnitData {
     u8 pad_000[0x100];
     RwV3d position;             /* 0x100 */
@@ -750,11 +750,11 @@ typedef struct YUnitData {
 /* Entry of DAT_006b4ab0 (0x1c bytes per party slot): effect ranges and the cue the party NPC task starts. */
 typedef struct YUnitFxConfig {
     f32 unk_00;                 /* 0x00 */
-    f32 unk_04;                 /* 0x04 trigger radius around the unit */
-    f32 unk_08;                 /* 0x08 sight distance */
+    f32 sightDist;              /* 0x04 Sight distance: maxDist of FldEvent_HasLineOfSight and the radius of the sight cone func_001a57a0 draws (rows hold 300 and 750) */
+    f32 sightFov;               /* 0x08 Sight field of view in degrees: fov of FldEvent_HasLineOfSight and the angle of the cone func_001a57a0 draws (rows hold 30 and 40) */
     f32 unk_0c;                 /* 0x0c close radius */
-    s16 cueId;                  /* 0x10 */
-    s16 unk_12;                 /* 0x12 */
+    s16 cueDelayFrames;         /* 0x10 Frames to wait before the cue starts: the delay of Y_StParts_CreateWaitTask(task, cueDelayFrames, cue), the cue (script procedure) is its third argument (rows hold 30) */
+    s16 noticeWaitFrames;       /* 0x12 Frames to wait after the hero entered the notice zone: Y_StParts_CreateWaitTask(task, noticeWaitFrames, 0) in FUN_00458cb0 (rows hold 60) */
     s16 unk_14;                 /* 0x14 */
     s16 unk_16;                 /* 0x16 */
     s16 unk_18;                 /* 0x18 */
@@ -767,11 +767,11 @@ typedef struct YUnitRadius {
     f32 unk_04;                 /* 0x04 */
     f32 unk_08;                 /* 0x08 */
     f32 unk_0c;                 /* 0x0c */
-    f32 unk_10;                 /* 0x10 */
-    f32 unk_14;                 /* 0x14 */
-    s32 unk_18;                 /* 0x18 */
-    s32 unk_1c;                 /* 0x1c */
-    u32 unk_20;                 /* 0x20 */
+    f32 sightFov;               /* 0x10 Sight field of view: the fov argument of FldEvent_HasLineOfSight (it goes to K_FldEvent_IsPosWithinFov) */
+    f32 sightDist;              /* 0x14 Sight distance: the maxDist argument of FldEvent_HasLineOfSight and of the nearby-unit searches (func_001c6720 / func_001c7270) */
+    s32 waitMin;                /* 0x18 Shortest wait in frames between wander steps (waitMin + RpRandom() % (waitMax - waitMin), FUN_0044af60 / FUN_0044b7d0) */
+    s32 waitMax;                /* 0x1c Longest wait in frames between wander steps */
+    u32 turnMode;               /* 0x20 Turn mode of the wander steps: K_FldFrame_SetMoveTurnMode(mover, turnMode), 0 turns at once, otherwise the frames the turn takes (k_fldFrame.c) */
     s32 unk_24;                 /* 0x24 */
     s32 unk_28;                 /* 0x28 */
     u8 pad_2c[0x14];
@@ -783,7 +783,7 @@ extern YUnitRadius* gUnitRadiusTable; // 007ce290
 typedef struct YUnitCtlWork {
     char state;             /* 0x00 */
     char unitIndex;         /* 0x01 */
-    char kind;              /* 0x02 */
+    char mode;              /* 0x02 Mode of the enemy think task: 3 pursuit (FUN_0044beb0), 4 wander (FUN_0044af60), 5 FUN_0044dfc0, 6 none; Y_StParts_UpdateEneThinkProcTask switches on it, FUN_004543c0 writes it, saved as FldUnitSavedState.mode (the enemy kind is FldUnit.enemyKind) */
     char unk_03;            /* 0x03 */
     char unk_04;            /* 0x04 */
     char unk_05;            /* 0x05 */
@@ -793,13 +793,13 @@ typedef struct YUnitCtlWork {
     u8 pad_09[3];
     KwlnTask *battleTask;       /* 0x0c encounter task started for this unit */
     KwlnTask *ctlTask;          /* 0x10 */
-    KwlnTask *unk_14;           /* 0x14 */
-    char unk_18;            /* 0x18 */
+    KwlnTask *waitTask;         /* 0x14 Wait task of the pursuit step (Y_StParts_CreateWaitTask in FUN_0044beb0), tested with kwlnTaskExists */
+    char targetPc;          /* 0x18 Party slot the enemy follows (index into gFldUnitsPc, set by the detectors and FUN_0044beb0; saved as FldUnitSavedState.targetPc) */
     u8 pad_19[3];
     YVec3f trackedPosition;     /* 0x1c last known position of the followed unit */
     YVec3f position;            /* 0x28 */
     YVec3f unk_34;              /* 0x34 */
-    char unk_40;            /* 0x40 */
+    char paused;            /* 0x40 Enemy think task paused: Y_StParts_UpdateEneThinkProcTask returns before any AI while 1 (set at the end of the create, FUN_004532d0 through the YUnitWork alias; saved as FldUnitSavedState.paused) */
     char unk_41;            /* 0x41 */
     u8 pad_42[2];
     f32 unk_44;             /* 0x44 */
@@ -814,13 +814,13 @@ typedef struct YUnitCtlWork {
     u8 searchX;                 /* 0x78 path search: column of the cell being expanded */
     u8 searchY;                 /* 0x79 path search: its row */
     u8 pad_7a[0x10];
-    char unk_8a;            /* 0x8a */
+    char wanderDir;         /* 0x8a Wander direction FUN_0044e560 picked: 0 to 3 move along -z, -x, +z, +x, higher values half steps on both axes (FUN_0044af60 switches on it) */
     u8 startX;                  /* 0x8b path search start column */
     u8 startY;                  /* 0x8c path search start row */
     u8 goalX;                   /* 0x8d */
     u8 goalY;                   /* 0x8e */
     u8 pad_8f[3];
-    u16 unk_92;             /* 0x92 */
+    u16 wanderDistance;     /* 0x92 Free run length found in the wander direction (FUN_0044e560), added to or subtracted from the x/z of the wander target */
     s32 queueHead;              /* 0x94 */
     YPathNode path[0x100];      /* 0x98 index y * 16 + x */
     s32 open[0x100];            /* 0x898 node indices of the open list */
@@ -851,7 +851,7 @@ typedef struct YUnitFxWork {
     s8 unk_08;                  /* 0x008 */
     u8 pad_009[3];
     KwlnTask* scriptTask;       /* 0x00c */
-    KwlnTask* unk_10;           /* 0x010 */
+    KwlnTask* waitTask;         /* 0x010 Wait task: written only with Y_StParts_CreateWaitTask or NULL; kwlnTaskExists on it gates each step of Y_StParts_UpdateKyotoNpcThinkProcTask */
     s8 unk_14;                  /* 0x014 */
     u8 pad_015;
     s16 unk_16;                 /* 0x016 */
@@ -874,7 +874,7 @@ typedef struct YParticleArg {
 
 /* Work of the effect-cue task created by Y_StParts_CreateWaitTask (0xc bytes). */
 typedef struct YCueWork {
-    s16 id;                     /* 0x00 frames to wait before the cue starts */
+    s16 delayFrames;            /* 0x00 Frames to wait before the cue starts: Y_StParts_UpdateWaitTask counts timer up to it, then starts script procedure arg */
     s16 timer;                  /* 0x02 */
     s16 arg;                    /* 0x04 */
     u8 pad_06[2];
@@ -901,12 +901,12 @@ typedef struct YSpriteWork {
     s8 unk_150;                 /* 0x150 */
     u8 pad_151[3];
     YajimaVec2 vertexOffset[4]; /* 0x154 */
-    f32 unk_174;                /* 0x174 */
-    f32 unk_178;                /* 0x178 */
-    f32 unk_17c;                /* 0x17c */
-    f32 unk_180;                /* 0x180 */
-    f32 unk_184;                /* 0x184 */
-    f32 unk_188;                /* 0x188 */
+    f32 u1;                     /* 0x174 Right texture coordinate u of the quad (vertices 1 and 3, lane[4]); the sheet cell or FUN_00427bf0's u1 argument */
+    f32 v1;                     /* 0x178 Bottom texture coordinate v (vertices 2 and 3, lane[5]); FUN_00427bf0's v1 argument */
+    f32 u0;                     /* 0x17c Left texture coordinate u (vertices 0 and 2, lane[4]); the creators set 1/64 or 1/32 */
+    f32 v0;                     /* 0x180 Top texture coordinate v (vertices 0 and 1, lane[5]) */
+    f32 width;                  /* 0x184 Quad width in pixels of the explicit-size path (vertex x = position.x + width; FUN_00427bf0's width); rect.width is the other path */
+    f32 height;                 /* 0x188 Quad height in pixels of the explicit-size path (vertex y = position.y + height) */
     s8 unk_18c;                 /* 0x18c */
     u8 pad_18d[3];
 } YSpriteWork;

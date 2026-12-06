@@ -222,7 +222,7 @@ u32 func_001d8e60(KwlnTask* owner, FldUnit* pc, FldUnit* ec)
         work->pc[work->pcCount] = pc;
         work->pcCount += 1;
         mdlAnimSet(pc->mdl, 0, 4, 0, 1);
-        K_FldFrame_ClearMovePoints(pc->unk_170);
+        K_FldFrame_ClearMovePoints(pc->moverTask);
 
         delta.x = mdlGetMatrix(work->ec[0]->mdl)->pos.x -
                   mdlGetMatrix(pc->mdl)->pos.x;
@@ -255,10 +255,10 @@ u32 func_001d8e60(KwlnTask* owner, FldUnit* pc, FldUnit* ec)
         matrix->flags |= 0x20003;
         RwMatrixRotate(matrix, &axis, angle, rwCOMBINEPRECONCAT);
         K_FldFrame_CtlUpdateMdlMat(pc->resrc->collisCtlTask, matrix);
-        if (K_Field_Get()->unk_28 != NULL)
+        if (K_Field_Get()->partyPanelTask != NULL)
         {
             func_0018bee0(
-                K_Field_Get()->unk_28, pc->charId, 1);
+                K_Field_Get()->partyPanelTask, pc->charId, 1);
         }
         changed = 1;
     }
@@ -267,7 +267,7 @@ u32 func_001d8e60(KwlnTask* owner, FldUnit* pc, FldUnit* ec)
         work->ec[work->ecCount] = ec;
         work->ecCount += 1;
         mdlAnimSet(ec->mdl, 0, 3, 0, 1);
-        K_FldFrame_ClearMovePoints(ec->unk_170);
+        K_FldFrame_ClearMovePoints(ec->moverTask);
 
         delta.x = mdlGetMatrix(work->pc[0]->mdl)->pos.x -
                   mdlGetMatrix(ec->mdl)->pos.x;

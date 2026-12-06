@@ -168,8 +168,8 @@ typedef struct BcmPanel
     u32 prevTab;           // 0x4640
     u32 unk_4644;          // 0x4644
     u32 unk_4648;          // 0x4648
-    u32 unk_464c;          // 0x464c
-    u32 unk_4650;          // 0x4650
+    u32 cursorFrame;       // 0x464c. Frame of the selection cursor move (modes 1, 2 and 8): bcmPanelDraw counts it up to 4, the cursor moves (bcmPanel002226f0 / 002227b0 / 00222870) reset it to 0; motion = frame / 4
+    u32 transitionFrame;   // 0x4650. Frame of a tab/panel transition (mode 3): bcmPanelDraw counts it up to 3, every transition start (bcmPanel00222930 / 00222a60 / 00222ed0 / 00222fa0 / 00224660) resets it to 0; fade = frame / 3
     u32 unk_4654;          // 0x4654
     u32 unk_4658;          // 0x4658
     u8 unk_465c[4];        // 0x465c
@@ -177,10 +177,10 @@ typedef struct BcmPanel
     RwV2d detailOrigin;    // 0x6050
     RwV2d rowOrigin;       // 0x6058
     u8 unk_6060[8];        // 0x6060
-    s32 unk_6068;          // 0x6068
-    s32 unk_606c;          // 0x606c
+    s32 listSelected;      // 0x6068. Selected row of the active list (copy of BpListWork.selected of the row, item, persona, action, tactics or target list); the visible row is listSelected - listScroll
+    s32 listScroll;        // 0x606c. Scroll of the active list (copy of BpListWork.scroll)
     s32 recordCount;       // 0x6070
-    s32 unk_6074;          // 0x6074
+    s32 listTotal;         // 0x6074. Total rows of the active list (copy of BpListWork.total: rowTotal, itemTotal, personaCount, actionCount ...); the draw code shows the scroll bar above 4
     u8 unk_6078[8];        // 0x6078
     BcmPanelOverlay overlay; // 0x6080
     BcmPanelSlot slotsE[3]; // 0x65f0

@@ -184,7 +184,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                     work->majorId = eventMajorId;
                     work->minorId = eventMinorId;
                     work->unk_18 = eventSetupId;
-                    work->unk_1a = eventAltMinorId;
+                    work->altMinorId = eventAltMinorId;
                     K_Fldrc_RequestFldPac(work->majorId, work->minorId);
                     for (i = 0; i < 4; i++)
                     {
@@ -247,14 +247,14 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             work->tableRequest = K_FldEvent_RequestTableData(work->majorId, work->minorId);
             MT_Scene_Load(work->majorId, work->minorId);
             FUN_003b58c0(work->unk_18);
-            if (work->unk_1a != 0)
+            if (work->altMinorId != 0)
             {
-                FUN_003b5980(work->unk_1a);
+                FUN_003b5980(work->altMinorId);
             }
             else
             {
-                work->unk_1a = K_Fldrc_GetAltMinorId(work->majorId, work->minorId);
-                FUN_003b5980(work->unk_1a);
+                work->altMinorId = K_Fldrc_GetAltMinorId(work->majorId, work->minorId);
+                FUN_003b5980(work->altMinorId);
             }
             work->calendarTask = func_00187e20();
             work->state++;
@@ -356,7 +356,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                                                                           K_FldDungeon_GetScrSize(), 2);
                     }
                     work->blockScriptRequest =
-                        K_FldDungeon_RequestBlockScript(K_FldDungeon_GetCurrentFloorData()->unk_0c);
+                        K_FldDungeon_RequestBlockScript(K_FldDungeon_GetCurrentFloorData()->blockId);
                 }
             }
             work->state++;
@@ -366,16 +366,16 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             {
                 break;
             }
-            sField.unk_1c = K_FldDungeon_CreateTransWallCtlTask(fldRootTask, gFldUnitsPc[0].resrc->collisCtlTask);
+            sField.transWallTask = K_FldDungeon_CreateTransWallCtlTask(fldRootTask, gFldUnitsPc[0].resrc->collisCtlTask);
             datSetFlag(0x1411, 0);
             sField.reaperTask = K_FldUnit_CreateEnemyPopSchedulerTask(fldRootTask);
             func_001d2610();
             func_001d1fa0();
-            sField.unk_20 = K_Support_CreateSupporterProcTask(fldRootTask);
+            sField.supporterTask = K_Support_CreateSupporterProcTask(fldRootTask);
             if (func_001dd600() == 1)
             {
-                sField.unk_28 = h_permixefcCreatePartyPanelDrawProcTask(fldRootTask);
-                func_0018c0c0(sField.unk_28, 0);
+                sField.partyPanelTask = h_permixefcCreatePartyPanelDrawProcTask(fldRootTask);
+                func_0018c0c0(sField.partyPanelTask, 0);
             }
             if (work->majorId < 200)
             {
@@ -401,14 +401,14 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             {
                 break;
             }
-            if (func_001d9fd0(sField.unk_20) == 0)
+            if (func_001d9fd0(sField.supporterTask) == 0)
             {
                 break;
             }
-            K_Support_SetPeriodicDisabled(sField.unk_20, 1);
+            K_Support_SetPeriodicDisabled(sField.supporterTask, 1);
             if (func_001dd600() == 1)
             {
-                if (func_0018c0a0(sField.unk_28) == 0)
+                if (func_0018c0a0(sField.partyPanelTask) == 0)
                 {
                     break;
                 }
@@ -497,16 +497,16 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                 K_VPad_CreateTask(fldRootTask, gFldUnitsPc[0].resrc->collisCtlTask, gFldUnitsPc[0].mdl);
             sField.eventTask = K_FldEvent_CreateTasks(fldRootTask);
             K_FldUnit_SetEnemyPopPaused(sField.reaperTask, 0);
-            K_Support_SetPeriodicDisabled(sField.unk_20, 0);
+            K_Support_SetPeriodicDisabled(sField.supporterTask, 0);
             FUN_004532d0(0);
             FUN_004350e0(0, 0);
             if (sField.mapTask != 0 && sField.mapObjectsEnabled == 0)
             {
                 FUN_00429e80(sField.mapTask, 1);
             }
-            if (sField.unk_28 != 0)
+            if (sField.partyPanelTask != 0)
             {
-                func_0018c0c0(sField.unk_28, 1);
+                func_0018c0c0(sField.partyPanelTask, 1);
             }
             if (sField.footstepOwner != 0)
             {
@@ -572,7 +572,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             {
                 break;
             }
-            sField.unk_1c = K_FldDungeon_CreateTransWallCtlTask(fldRootTask, gFldUnitsPc[0].resrc->collisCtlTask);
+            sField.transWallTask = K_FldDungeon_CreateTransWallCtlTask(fldRootTask, gFldUnitsPc[0].resrc->collisCtlTask);
             func_001b9140(work->majorId, work->minorId);
             H_Fade_FadeIn();
             work->state = 0xb;
@@ -658,8 +658,8 @@ void K_Field_DestroyRootTask(KwlnTask* fldRootTask)
 // FUN_001ba5f0 MATCHING
 KwlnTask* func_001ba5f0(KwlnTask* parentTask, u16 majorId, u16 minorId,
                         u16 param4, u16 param5, u16 param6, u32 flags,
-                        u8 param8, u8 param9, s16 param10, s32 param11,
-                        s32 param12, s32 param13, s32 param14)
+                        u8 param8, u8 param9, s16 param10, s32 eventId,
+                        s32 variantId, s32 field14, s32 useAllocatedTables)
 {
     KwlnTask* fldRootTask;
     FldRootWork* workData;
@@ -680,11 +680,11 @@ KwlnTask* func_001ba5f0(KwlnTask* parentTask, u16 majorId, u16 minorId,
         parentTask, 10, "field root", K_Field_UpdateRootTask, K_Field_DestroyRootTask,
         workData);
     sField.rootTask = fldRootTask;
-    if (param11 >= 1)
+    if (eventId >= 1)
     {
-        workData->sceneResource = FUN_00397ec0(param11, param12, param13, param14);
+        workData->sceneResource = FUN_00397ec0(eventId, variantId, field14, useAllocatedTables);
         workData->state = 0;
-        workData->unk_0c = param11;
+        workData->eventId = eventId;
     }
     else
     {
@@ -693,7 +693,7 @@ KwlnTask* func_001ba5f0(KwlnTask* parentTask, u16 majorId, u16 minorId,
         workData->majorId = majorId;
         workData->minorId = minorId;
         workData->unk_18 = param5;
-        workData->unk_1a = param6;
+        workData->altMinorId = param6;
         workData->archiveId = param4;
         sField.flags38 = flags;
         sField.dungeonMinRooms = param8;
@@ -843,7 +843,7 @@ u16 func_001bab40(KwlnTask* task)
 // FUN_001bab50
 u16 func_001bab50(KwlnTask* task)
 {
-    return ((FldRootWork*)task->workData)->unk_1a;
+    return ((FldRootWork*)task->workData)->altMinorId;
 }
 
 static inline u32 rotateNibble(u32 nibble, s32 steps)

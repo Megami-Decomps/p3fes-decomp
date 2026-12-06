@@ -202,17 +202,17 @@ void bcmPanelDraw(void)
     case 1:
     case 2:
     case 8:
-        timer = panel->unk_464c;
+        timer = panel->cursorFrame;
         if ((s32) timer < 4) {
-            panel->unk_464c = timer + 1;
+            panel->cursorFrame = timer + 1;
         }
         break;
     case 3:
-        timer = panel->unk_4650;
+        timer = panel->transitionFrame;
         if ((s32) timer < 3) {
-            panel->unk_4650 = timer + 1;
+            panel->transitionFrame = timer + 1;
         }
-        if (panel->unk_4650 == 3) {
+        if (panel->transitionFrame == 3) {
             panel->flags &= ~2;
         }
         break;
@@ -232,7 +232,7 @@ void bcmPanelDraw(void)
     case 3:
         switch (panel->curTab) {
         case 0:
-            timer = panel->unk_4650;
+            timer = panel->transitionFrame;
             centerX = 61.5f + ((41.5f * (f32)timer) / 3.0f);
             centerY = 388.5f + ((-27.5f * (f32)timer) / 3.0f);
             break;
@@ -240,7 +240,7 @@ void bcmPanelDraw(void)
         case 2:
         case 3:
         case 4:
-            timer = panel->unk_4650;
+            timer = panel->transitionFrame;
             centerX = 103.0f + ((-41.5f * (f32)timer) / 3.0f);
             centerY = 361.0f + ((27.5f * (f32)timer) / 3.0f);
             break;
@@ -287,7 +287,7 @@ void bcmPanelDraw(void)
     case 3:
         switch (panel->curTab) {
         case 0:
-            timer = panel->unk_4650;
+            timer = panel->transitionFrame;
             commandX = 82.0f + ((-68.0f * (f32)timer) / 3.0f);
             commandY = 369.0f + ((-23.0f * (f32)timer) / 3.0f);
             break;
@@ -295,7 +295,7 @@ void bcmPanelDraw(void)
         case 2:
         case 3:
         case 4:
-            timer = panel->unk_4650;
+            timer = panel->transitionFrame;
             commandX = 14.0f + ((68.0f * (f32)timer) / 3.0f);
             commandY = 346.0f + ((23.0f * (f32)timer) / 3.0f);
             break;
@@ -327,7 +327,7 @@ void bcmPanelDraw(void)
     case 1:
     case 2:
     case 8:
-        if (panel->unk_464c != 4) {
+        if (panel->cursorFrame != 4) {
             frame = func_0021cca0(atlas, panel->prevSel);
             rect[0] = commandX;
             rect[1] = commandY;
@@ -354,22 +354,22 @@ void bcmPanelDraw(void)
     case 8:
         commandY = 4.0f;
         if (panel->itemFlags[panel->curSel] & 1) {
-            fade = (f32)(s32)panel->unk_464c / commandY;
+            fade = (f32)(s32)panel->cursorFrame / commandY;
         } else {
-            fade = (0.5f * (f32)(s32)panel->unk_464c) / commandY;
+            fade = (0.5f * (f32)(s32)panel->cursorFrame) / commandY;
         }
         color[3] = (u8)(255.0f * fade * opacity);
         func_0021d950(&panel->slotA, color);
-        fade = (f32)(4 - (s32)panel->unk_464c) / commandY;
+        fade = (f32)(4 - (s32)panel->cursorFrame) / commandY;
         color[3] = (u8)(255.0f * fade * opacity);
         func_0021d950(&panel->slotB, color);
         break;
     case 3:
         switch (panel->curTab) {
         case 0:
-            color[3] = (u8)(255.0f * ((f32)(s32)panel->unk_4650 / 3.0f) * opacity);
+            color[3] = (u8)(255.0f * ((f32)(s32)panel->transitionFrame / 3.0f) * opacity);
             func_0021d950(&panel->slotA, color);
-            fade = (f32)(3 - (s32)panel->unk_4650) / 3.0f;
+            fade = (f32)(3 - (s32)panel->transitionFrame) / 3.0f;
             color[3] = (u8)(255.0f * fade * opacity);
             func_0021d950(&panel->slotB, color);
             break;
@@ -377,9 +377,9 @@ void bcmPanelDraw(void)
         case 2:
         case 3:
         case 4:
-            color[3] = (u8)(255.0f * ((f32)(3 - (s32)panel->unk_4650) / 3.0f) * opacity);
+            color[3] = (u8)(255.0f * ((f32)(3 - (s32)panel->transitionFrame) / 3.0f) * opacity);
             func_0021d950(&panel->slotA, color);
-            fade = (f32)(s32)panel->unk_4650 / 3.0f;
+            fade = (f32)(s32)panel->transitionFrame / 3.0f;
             color[3] = (u8)(255.0f * fade * opacity);
             func_0021d950(&panel->slotB, color);
             break;
@@ -414,13 +414,13 @@ void bcmPanelDraw(void)
     case 3:
         switch (panel->curTab) {
         case 0:
-            angle = (0.7853982f * (f32)(3 - (s32)panel->unk_4650)) / 3.0f;
+            angle = (0.7853982f * (f32)(3 - (s32)panel->transitionFrame)) / 3.0f;
             break;
         case 1:
         case 2:
         case 3:
         case 4:
-            angle = (0.7853982f * (f32)(s32)panel->unk_4650) / 3.0f;
+            angle = (0.7853982f * (f32)(s32)panel->transitionFrame) / 3.0f;
             break;
         }
         break;
@@ -540,13 +540,13 @@ void bcmPanelDraw(void)
     case 3:
         switch (panel->curTab) {
         case 0:
-            fade = (f32)(s32)panel->unk_4650 / 3.0f;
+            fade = (f32)(s32)panel->transitionFrame / 3.0f;
             break;
         case 1:
         case 2:
         case 3:
         case 4:
-            fade = (f32)(3 - (s32)panel->unk_4650) / 3.0f;
+            fade = (f32)(3 - (s32)panel->transitionFrame) / 3.0f;
             break;
         }
         break;
@@ -574,13 +574,13 @@ void bcmPanelDraw(void)
     case 3:
         switch (panel->curTab) {
         case 0:
-            angle = (-0.12566371f) + (((-1.5707964f) * (f32)(s32)panel->unk_4650) / 3.0f);
+            angle = (-0.12566371f) + (((-1.5707964f) * (f32)(s32)panel->transitionFrame) / 3.0f);
             break;
         case 1:
         case 2:
         case 3:
         case 4:
-            angle = (-0.12566371f) + (((-1.5707964f) * (f32)(3 - (s32)panel->unk_4650)) / 3.0f);
+            angle = (-0.12566371f) + (((-1.5707964f) * (f32)(3 - (s32)panel->transitionFrame)) / 3.0f);
             break;
         }
         break;
@@ -638,13 +638,13 @@ void bcmPanelDraw(void)
     case 3:
         switch (panel->curTab) {
         case 0:
-            fade = (f32)(3 - (s32)panel->unk_4650) / 3.0f;
+            fade = (f32)(3 - (s32)panel->transitionFrame) / 3.0f;
             break;
         case 1:
         case 2:
         case 3:
         case 4:
-            fade = (f32)(s32)panel->unk_4650 / 3.0f;
+            fade = (f32)(s32)panel->transitionFrame / 3.0f;
             break;
         }
         break;
@@ -677,11 +677,11 @@ void bcmPanelDraw(void)
         BpTexFrameData *label;
         switch (panel->mode) {
         case 1:
-            motion = (f32)(s32)panel->unk_464c / 4.0f;
+            motion = (f32)(s32)panel->cursorFrame / 4.0f;
             phase = ((1.0f + ((f32) iconIndex - (f32)(s32)panel->curSel)) - motion) / 7.0f;
             break;
         case 2:
-            motion = (f32)(s32)panel->unk_464c / 4.0f;
+            motion = (f32)(s32)panel->cursorFrame / 4.0f;
             phase = (motion + (((f32) iconIndex - (f32)(s32)panel->curSel) - 1.0f)) / 7.0f;
             break;
         default:
@@ -731,7 +731,7 @@ void bcmPanelDraw(void)
         if (tab == 3) {
         leavingTab:
             {
-                timer = panel->unk_4650;
+                timer = panel->transitionFrame;
                 if (timer != 3) {
                     fade = (f32)timer / 3.0f;
                     break;
@@ -744,7 +744,7 @@ void bcmPanelDraw(void)
     case 2:
     case 3:
     case 4:
-        fade = (f32)(3 - (s32)panel->unk_4650) / 3.0f;
+        fade = (f32)(3 - (s32)panel->transitionFrame) / 3.0f;
         break;
     }
     frame = func_0021cca0(atlas, 0xE);
@@ -764,11 +764,11 @@ void bcmPanelDraw(void)
         f32 coefficient;
         switch (panel->mode) {
         case 1:
-            centerY = (f32)(s32)panel->unk_464c / 4.0f;
+            centerY = (f32)(s32)panel->cursorFrame / 4.0f;
             phase = ((1.0f + ((f32) i - (f32) panel->curSel)) - centerY) / 7.0f;
             break;
         case 2:
-            centerY = (f32)(s32)panel->unk_464c / 4.0f;
+            centerY = (f32)(s32)panel->cursorFrame / 4.0f;
             phase = (centerY + (((f32) i - (f32) panel->curSel) - 1.0f)) / 7.0f;
             break;
         default:
@@ -868,7 +868,7 @@ void bcmPanelDraw(void)
         case 4:
         case 1:
         case 2:
-            if (panel->unk_4650 != 3) {
+            if (panel->transitionFrame != 3) {
                 func_002265d0();
             }
             break;
@@ -902,13 +902,13 @@ void bcmPanelDraw(void)
         break;
     }
     tab = panel->curTab;
-    if ((tab == 2) || ((tab == 0) && (panel->prevTab == 2) && ((s32) panel->unk_4650 < 3))) {
+    if ((tab == 2) || ((tab == 0) && (panel->prevTab == 2) && ((s32) panel->transitionFrame < 3))) {
         func_00228e40();
-    } else if ((tab == 1) || ((tab == 0) && (panel->prevTab == 1) && ((s32) panel->unk_4650 < 3))) {
+    } else if ((tab == 1) || ((tab == 0) && (panel->prevTab == 1) && ((s32) panel->transitionFrame < 3))) {
         func_0022a2b0();
-    } else if ((tab == 4) || ((tab == 0) && (panel->prevTab == 4) && ((s32) panel->unk_4650 < 3))) {
+    } else if ((tab == 4) || ((tab == 0) && (panel->prevTab == 4) && ((s32) panel->transitionFrame < 3))) {
         func_00224940();
-    } else if ((tab == 3) || ((tab == 0) && (panel->prevTab == 3) && ((s32) panel->unk_4650 < 3))) {
+    } else if ((tab == 3) || ((tab == 0) && (panel->prevTab == 3) && ((s32) panel->transitionFrame < 3))) {
         func_00223290();
     }
     switch (panel->curTab) {
@@ -1005,7 +1005,7 @@ void func_00221b60(void)
         currentFrame = func_0021cca0(frame, work->curSel);
         previousFrame = func_0021cca0(texture, work->prevSel);
         mask |= 1;
-        if (work->unk_464c != 4)
+        if (work->cursorFrame != 4)
         {
             mask |= 2;
         }
@@ -1018,7 +1018,7 @@ void func_00221b60(void)
         {
         case 0:
             mask |= 1;
-            if (work->unk_4650 != 3)
+            if (work->transitionFrame != 3)
             {
                 mask |= 2;
             }
@@ -1028,7 +1028,7 @@ void func_00221b60(void)
         case 3:
         case 4:
             mask |= 2;
-            if (work->unk_4650 != 3)
+            if (work->transitionFrame != 3)
             {
                 mask |= 1;
             }
@@ -1127,7 +1127,7 @@ void func_00221b60(void)
         FUN_00227800();
         break;
     case 0:
-        if ((work->prevTab == 4 || work->prevTab == 3) && work->unk_4650 != 3)
+        if ((work->prevTab == 4 || work->prevTab == 3) && work->transitionFrame != 3)
         {
             FUN_00227800();
         }
@@ -1136,7 +1136,7 @@ void func_00221b60(void)
     sub = work->curTab;
     if (sub == 2 ||
         (sub == 0 && work->prevTab == 2 &&
-         (s32)work->unk_4650 < 3))
+         (s32)work->transitionFrame < 3))
     {
         switch (work->unk_4644)
         {
@@ -1151,7 +1151,7 @@ void func_00221b60(void)
     }
     else if (sub == 1 ||
              (sub == 0 && work->prevTab == 1 &&
-              (s32)work->unk_4650 < 3))
+              (s32)work->transitionFrame < 3))
     {
         switch (work->unk_4644)
         {
@@ -1166,13 +1166,13 @@ void func_00221b60(void)
     }
     else if (sub == 4 ||
              (sub == 0 && work->prevTab == 4 &&
-              (s32)work->unk_4650 < 3))
+              (s32)work->transitionFrame < 3))
     {
         FUN_00225040();
     }
     sub = work->curTab;
     if (sub == 3 ||
-        (sub == 0 && work->prevTab == 3 && (s32)work->unk_4650 < 3))
+        (sub == 0 && work->prevTab == 3 && (s32)work->transitionFrame < 3))
     {
         func_00224150();
     }
@@ -1228,7 +1228,7 @@ void bcmPanel002226f0(u32 sel)
     panel->mode = 1;
     panel->prevSel = panel->curSel;
     panel->curSel = sel;
-    panel->unk_464c = 0;
+    panel->cursorFrame = 0;
     frame = func_0021cca0(table, panel->curSel);
     func_0021d3b0(&panel->slotA, frame);
     frame = func_0021cca0(table, panel->prevSel);
@@ -1266,7 +1266,7 @@ void bcmPanel002227b0(u32 sel)
     panel->mode = 2;
     panel->prevSel = panel->curSel;
     panel->curSel = sel;
-    panel->unk_464c = 0;
+    panel->cursorFrame = 0;
     frame = func_0021cca0(table, panel->curSel);
     func_0021d3b0(&panel->slotA, frame);
     frame = func_0021cca0(table, panel->prevSel);
@@ -1286,7 +1286,7 @@ void bcmPanel00222870(void)
     panel->mode = 8;
     panel->prevSel = panel->curSel;
     panel->curSel = 0;
-    panel->unk_464c = 0;
+    panel->cursorFrame = 0;
     frame = func_0021cca0(table, panel->curSel);
     func_0021d3b0(&panel->slotA, frame);
     frame = func_0021cca0(table, panel->prevSel);
@@ -1309,7 +1309,7 @@ void bcmPanel00222930(void)
     panel->mode = 3;
     panel->prevTab = panel->curTab;
     panel->curTab = 1;
-    panel->unk_4650 = 0;
+    panel->transitionFrame = 0;
     panel->unk_4644 = 0;
     frame = func_0021cca0(table, panel->curSel);
     func_0021d3b0(&panel->slotA, frame);
@@ -1338,7 +1338,7 @@ void bcmPanel00222a60(void)
     panel->mode = 3;
     panel->prevTab = panel->curTab;
     panel->curTab = 2;
-    panel->unk_4650 = 0;
+    panel->transitionFrame = 0;
     panel->unk_4644 = 0;
     frame = func_0021cca0(table, panel->curSel);
     func_0021d3b0(&panel->slotA, frame);
@@ -1465,7 +1465,7 @@ void bcmPanel00222ed0(void)
     panel->mode = 3;
     panel->prevTab = panel->curTab;
     panel->curTab = 0;
-    panel->unk_4650 = 0;
+    panel->transitionFrame = 0;
     frame = func_0021cca0(table, panel->curSel);
     func_0021d3b0(&panel->slotA, frame);
     frame = func_0021cca0(table, panel->curSel + 7);
@@ -1491,7 +1491,7 @@ void bcmPanel00222fa0(void)
     panel->curTab = 3;
     panel->unk_4644 = 0;
     panel->unk_4648 = 0xffffffff;
-    panel->unk_4650 = 0;
+    panel->transitionFrame = 0;
     panel->unk_4658 = 0;
     frame = func_0021cca0(table, panel->curSel);
     func_0021d3b0(&panel->slotA, frame);
@@ -1603,7 +1603,7 @@ void func_00223290(void)
             if ((work->unk_4648 == 1 || work->unk_4648 == 2) && (s32)work->unk_4658 < 6) {
                 fade = (f32)(s32)work->unk_4658 / 6.0f;
             } else {
-                fade = (f32)(s32)work->unk_4650 / 3.0f;
+                fade = (f32)(s32)work->transitionFrame / 3.0f;
             }
             break;
         case 1:
@@ -1613,7 +1613,7 @@ void func_00223290(void)
         }
         break;
     case 0:
-        fade = (f32)((3 - (s32)work->unk_4650) / 3);
+        fade = (f32)((3 - (s32)work->transitionFrame) / 3);
         break;
     default:
         K_ASSERT(0, 0x6e5);
@@ -1626,14 +1626,14 @@ void func_00223290(void)
 
     frame = func_0021cca0(atlas, 0x24);
     rect[0] = 47.0f + origin->x;
-    rect[1] = 19.0f + origin->y + (f32)((work->unk_6068 - work->unk_606c) * 26);
+    rect[1] = 19.0f + origin->y + (f32)((work->listSelected - work->listScroll) * 26);
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
     func_0021d8e0(&work->slotC, rect);
 
     frame = func_0021cca0(atlas, 0x24);
     rect[0] = 47.0f + origin->x + (f32)frame->width;
-    rect[1] = 19.0f + origin->y + (f32)((work->unk_6068 - work->unk_606c) * 26);
+    rect[1] = 19.0f + origin->y + (f32)((work->listSelected - work->listScroll) * 26);
     rect[2] = 312.0f;
     rect[3] = (f32)frame->height;
     func_0021d8e0(&work->slotD, rect);
@@ -1749,7 +1749,7 @@ void func_00223290(void)
             rect[0] = 51.0f + origin->x;
             textY = rowIndex * 26;
             rect[1] = 19.0f + origin->y + (f32)textY;
-            if (rowIndex == work->unk_6068 - work->unk_606c) {
+            if (rowIndex == work->listSelected - work->listScroll) {
                 if (!row->selected) {
                     switch (row->type) {
                     case 0:
@@ -1809,7 +1809,7 @@ void func_00223290(void)
             rect[0] = (70.5f + (112.0f + origin->x)) - (f32)(frFontNodeWidth(label) / 2);
             textY = rowIndex * 26;
             rect[1] = 19.0f + origin->y + (f32)textY;
-            if (rowIndex == work->unk_6068 - work->unk_606c) {
+            if (rowIndex == work->listSelected - work->listScroll) {
                 textColor = white;
             } else {
                 textColor = unselected;
@@ -1922,7 +1922,7 @@ void func_00224150(void)
         switch (state) {
         case 0:
         case 2:
-            current = work->unk_6068 - work->unk_606c;
+            current = work->listSelected - work->listScroll;
             if (i == current) {
                 RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
                 RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
@@ -1992,7 +1992,7 @@ void bcmPanel00224660(void)
     work->mode = 3;
     work->prevTab = work->curTab;
     work->curTab = 4;
-    work->unk_4650 = 0;
+    work->transitionFrame = 0;
     FUN_00226320();
     func_0021d3b0(&work->slotA,
                  func_0021cca0(table0, work->curSel));
@@ -2069,10 +2069,10 @@ void func_00224940(void)
     weight = work->weight;
     switch (work->curTab) {
     case 4:
-        fade = (f32)(s32)work->unk_4650 / 3.0f;
+        fade = (f32)(s32)work->transitionFrame / 3.0f;
         break;
     case 0:
-        fade = (f32)(3 - (s32)work->unk_4650) / 3.0f;
+        fade = (f32)(3 - (s32)work->transitionFrame) / 3.0f;
         break;
     default:
         K_ASSERT(0, 0x8b3);
@@ -2085,14 +2085,14 @@ void func_00224940(void)
     origin = &work->detailOrigin;
     frame = func_0021cca0(atlas, 0x24);
     rect[0] = 47.0f + origin->x;
-    rect[1] = 19.0f + origin->y + (f32)((work->unk_6068 - work->unk_606c) * 26);
+    rect[1] = 19.0f + origin->y + (f32)((work->listSelected - work->listScroll) * 26);
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
     func_0021d8e0(&work->slotC, rect);
 
     frame = func_0021cca0(atlas, 0x24);
     rect[0] = 47.0f + origin->x + (f32)frame->width;
-    rect[1] = 19.0f + origin->y + (f32)((work->unk_6068 - work->unk_606c) * 26);
+    rect[1] = 19.0f + origin->y + (f32)((work->listSelected - work->listScroll) * 26);
     rect[2] = 312.0f;
     rect[3] = (f32)frame->height;
     func_0021d8e0(&work->slotD, rect);
@@ -2134,7 +2134,7 @@ void func_00224940(void)
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
         func_0021d8e0(&row->icon, rect);
-        if (rowIndex == work->unk_6068 - work->unk_606c) {
+        if (rowIndex == work->listSelected - work->listScroll) {
             color[0] = 245;
             color[1] = 245;
             color[2] = 255;
@@ -2149,7 +2149,7 @@ void func_00224940(void)
         rect[0] = 95.0f + origin->x;
         rect[1] = 30.0f + origin->y + (f32)rowY;
         bpIFont00238dc0(&row->text, 2, row->level, 1, rect);
-        if (rowIndex == work->unk_6068 - work->unk_606c) {
+        if (rowIndex == work->listSelected - work->listScroll) {
             color[0] = 255;
             color[1] = 255;
             color[2] = 255;
@@ -2292,7 +2292,7 @@ void FUN_002254A0(void)
     records = &work->records;
     table0 = bpResGetTexture(0);
     K_ASSERT((work->flags2 & 4) != 0, 0x973);
-    current = work->unk_6068 - work->unk_606c;
+    current = work->listSelected - work->listScroll;
     records->tail.current = current;
     row = records->c + current;
     records->tail.description = row->description;
@@ -2709,12 +2709,12 @@ void func_002265d0(void)
     case 2:
     case 1:
     case 4:
-        origin.x = (38.0f * (f32)(s32)panel->unk_4650) / 3.0f;
-        origin.y = (f32)277 + ((-40.0f * (f32)(s32)panel->unk_4650) / 3.0f);
+        origin.x = (38.0f * (f32)(s32)panel->transitionFrame) / 3.0f;
+        origin.y = (f32)277 + ((-40.0f * (f32)(s32)panel->transitionFrame) / 3.0f);
         break;
     case 0:
-        origin.x = 38.0f + ((-38.0f * (f32)(s32)panel->unk_4650) / 3.0f);
-        origin.y = 237.0f + ((40.0f * (f32)(s32)panel->unk_4650) / 3.0f);
+        origin.x = 38.0f + ((-38.0f * (f32)(s32)panel->transitionFrame) / 3.0f);
+        origin.y = 237.0f + ((40.0f * (f32)(s32)panel->transitionFrame) / 3.0f);
         break;
     case 3:
         switch (panel->unk_4644) {
@@ -2730,8 +2730,8 @@ void func_002265d0(void)
                 origin.x = -153.0f + (191.0f * slide);
                 origin.y = 171.0f + (66.0f * slide);
             } else {
-                origin.x = (38.0f * (f32)(s32)panel->unk_4650) / 3.0f;
-                origin.y = (f32)277 + ((-40.0f * (f32)(s32)panel->unk_4650) / 3.0f);
+                origin.x = (38.0f * (f32)(s32)panel->transitionFrame) / 3.0f;
+                origin.y = (f32)277 + ((-40.0f * (f32)(s32)panel->transitionFrame) / 3.0f);
             }
             break;
         }
@@ -2741,17 +2741,17 @@ void func_002265d0(void)
     case 2:
     case 1:
     case 4:
-        fade = (f32)(s32)panel->unk_4650 / 3.0f;
+        fade = (f32)(s32)panel->transitionFrame / 3.0f;
         break;
     case 0:
-        fade = (f32)((3 - (s32)panel->unk_4650) / 3);
+        fade = (f32)((3 - (s32)panel->transitionFrame) / 3);
         break;
     case 3:
-        fade = (f32)(s32)panel->unk_4650 / 3.0f;
+        fade = (f32)(s32)panel->transitionFrame / 3.0f;
         /* Retail keeps this state test at 002269A4 (`beqz; beq 2; addiu 1` falling into the next statement). b210 deletes the store
          * because fade already holds the value, and the compares stay. */
         if (panel->unk_4644 == 0 || panel->unk_4644 == 2 || panel->unk_4644 == 1) {
-            fade = (f32)(s32)panel->unk_4650 / 3.0f;
+            fade = (f32)(s32)panel->transitionFrame / 3.0f;
         }
         break;
     }
@@ -2917,8 +2917,8 @@ void func_002265d0(void)
     thumbTop = (36.0f + origin.y + shiftUp) - 3.0f;
     thumbBottom = 91.0f + origin.y + shiftUp;
     rect[0] = 22.0f + origin.x;
-    if (panel->unk_6074 > 4) {
-        rect[1] = thumbTop + ((f32)panel->unk_606c * (thumbBottom - thumbTop)) / (f32)(panel->unk_6074 - 4);
+    if (panel->listTotal > 4) {
+        rect[1] = thumbTop + ((f32)panel->listScroll * (thumbBottom - thumbTop)) / (f32)(panel->listTotal - 4);
     } else {
         rect[1] = thumbTop;
     }
@@ -3053,7 +3053,7 @@ void FUN_00227800(void)
     RwIm2DRenderTriangle(work->slots1e30[2].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->slots1e30[2].vertices, 4, 0, 2, 3);
 
-    if (work->curTab != 3 && work->unk_6074 > 4) {
+    if (work->curTab != 3 && work->listTotal > 4) {
         resource = func_0021cca0(table0, 0x1d);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(resource));
         RwIm2DRenderTriangle(work->slot2130.vertices, 4, 0, 1, 2);
@@ -3249,10 +3249,10 @@ void func_00227f30(void)
     switch (panel->curTab) {
     case 2:
     case 1:
-        fade = (f32)(s32)panel->unk_4650 / 3.0f;
+        fade = (f32)(s32)panel->transitionFrame / 3.0f;
         break;
     case 0:
-        fade = (f32)(3 - (s32)panel->unk_4650) / 3.0f;
+        fade = (f32)(3 - (s32)panel->transitionFrame) / 3.0f;
         break;
     case 3:
         switch (panel->unk_4644) {
@@ -3315,8 +3315,8 @@ void func_00227f30(void)
     thumbTop = (36.0f + origin.y) - 3.0f;
     thumbBottom = (91.0f + origin.y) - 3.0f;
     rect[0] = 22.0f + origin.x;
-    if (panel->unk_6074 > 4) {
-        rect[1] = thumbTop + ((f32)panel->unk_606c * (thumbBottom - thumbTop)) / (f32)(panel->unk_6074 - 4);
+    if (panel->listTotal > 4) {
+        rect[1] = thumbTop + ((f32)panel->listScroll * (thumbBottom - thumbTop)) / (f32)(panel->listTotal - 4);
     } else {
         rect[1] = thumbTop;
     }
@@ -3329,10 +3329,10 @@ void func_00227f30(void)
     case 2:
     case 1:
     case 3:
-        fade = (f32)(s32)panel->unk_4650 / 3.0f;
+        fade = (f32)(s32)panel->transitionFrame / 3.0f;
         break;
     case 0:
-        fade = (f32)(3 - (s32)panel->unk_4650) / 3.0f;
+        fade = (f32)(3 - (s32)panel->transitionFrame) / 3.0f;
         break;
     }
     color[3] = (u8)(255.0f * fade * weight);
@@ -3364,10 +3364,10 @@ void func_00227f30(void)
         case 2:
         case 1:
         case 3:
-            fade = (f32)(s32)panel->unk_4650 / 3.0f;
+            fade = (f32)(s32)panel->transitionFrame / 3.0f;
             break;
         case 0:
-            fade = (f32)(3 - (s32)panel->unk_4650) / 3.0f;
+            fade = (f32)(3 - (s32)panel->transitionFrame) / 3.0f;
             break;
         }
         color[3] = (u8)(255.0f * fade * weight);
@@ -3506,10 +3506,10 @@ void func_00228e40(void)
 
     switch (work->curTab) {
     case 2:
-        tabFade = (f32)(s32)work->unk_4650 / 3.0f;
+        tabFade = (f32)(s32)work->transitionFrame / 3.0f;
         break;
     case 0:
-        tabFade = (f32)(3 - (s32)work->unk_4650) / 3.0f;
+        tabFade = (f32)(3 - (s32)work->transitionFrame) / 3.0f;
         break;
     default:
         K_ASSERT(0, 0xe59);
@@ -3534,7 +3534,7 @@ void func_00228e40(void)
     frame = func_0021cca0(panelAtlas, 0x23);
     rect[0] = 47.0f + origin->x;
     rect[1] = 19.0f + origin->y +
-              (f32)((work->unk_6068 - work->unk_606c) * 26);
+              (f32)((work->listSelected - work->listScroll) * 26);
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
     func_0021d8e0(&work->slotC, rect);
@@ -3542,7 +3542,7 @@ void func_00228e40(void)
     frame = func_0021cca0(panelAtlas, 0x23);
     rect[0] = 47.0f + origin->x + (f32)frame->width;
     rect[1] = 19.0f + origin->y +
-              (f32)((work->unk_6068 - work->unk_606c) * 26);
+              (f32)((work->listSelected - work->listScroll) * 26);
     rect[2] = 312.0f;
     rect[3] = (f32)frame->height;
     func_0021d8e0(&work->slotD, rect);
@@ -3571,7 +3571,7 @@ void func_00228e40(void)
 
         if (record->unk_00 & 1) {
             textColor = dimmedColor;
-        } else if (rowIndex == work->unk_6068 - work->unk_606c) {
+        } else if (rowIndex == work->listSelected - work->listScroll) {
             textColor = selectedColor;
         } else {
             textColor = unselectedColor;
@@ -3604,7 +3604,7 @@ void func_00228e40(void)
         rect[1] = 30.0f + origin->y + (f32)iconY;
         bpIFont00238bf0(&record->cost[0], 3, record->costValue, 1, rect);
 
-        current = work->unk_6068 - work->unk_606c;
+        current = work->listSelected - work->listScroll;
         if (rowIndex == current) {
             color[0] = 0xff;
             color[1] = 0xff;
@@ -3626,7 +3626,7 @@ void func_00228e40(void)
         rect[3] = (f32)frame->height;
         func_0021d8e0(&record->badge, rect);
 
-        current = work->unk_6068 - work->unk_606c;
+        current = work->listSelected - work->listScroll;
         if (rowIndex == current) {
             color[0] = 0xc7;
             color[1] = 0xd3;
@@ -3759,7 +3759,7 @@ void func_00229b40(void)
             break;
         }
         (*setBackdrop)(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
-        if (rowIndex == work->unk_6068 - work->unk_606c) {
+        if (rowIndex == work->listSelected - work->listScroll) {
             RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
             RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
         } else {
@@ -3875,10 +3875,10 @@ void func_0022a2b0(void)
 
     switch (work->curTab) {
     case 1:
-        tabFade = (f32)(s32)work->unk_4650 / 3.0f;
+        tabFade = (f32)(s32)work->transitionFrame / 3.0f;
         break;
     case 0:
-        tabFade = (f32)(3 - (s32)work->unk_4650) / 3.0f;
+        tabFade = (f32)(3 - (s32)work->transitionFrame) / 3.0f;
         break;
     default:
         K_ASSERT(0, 0xfb4);
@@ -3903,7 +3903,7 @@ void func_0022a2b0(void)
     frame = func_0021cca0(panelAtlas, 0x23);
     rect[0] = 47.0f + origin->x;
     rect[1] = 19.0f + origin->y +
-              (f32)((work->unk_6068 - work->unk_606c) * 26);
+              (f32)((work->listSelected - work->listScroll) * 26);
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
     func_0021d8e0(&work->slotC, rect);
@@ -3911,7 +3911,7 @@ void func_0022a2b0(void)
     frame = func_0021cca0(panelAtlas, 0x23);
     rect[0] = 47.0f + origin->x + (f32)frame->width;
     rect[1] = 19.0f + origin->y +
-              (f32)((work->unk_6068 - work->unk_606c) * 26);
+              (f32)((work->listSelected - work->listScroll) * 26);
     rect[2] = 312.0f;
     rect[3] = (f32)frame->height;
     func_0021d8e0(&work->slotD, rect);
@@ -3934,7 +3934,7 @@ void func_0022a2b0(void)
         rect[0] = 65.0f + origin->x + (f32)frame->width;
         labelY = rowIndex * 26;
         rect[1] = 19.0f + origin->y + (f32)labelY;
-        if (rowIndex == work->unk_6068 - work->unk_606c) {
+        if (rowIndex == work->listSelected - work->listScroll) {
             textColor = selectedColor;
         } else {
             textColor = unselectedColor;
@@ -3961,7 +3961,7 @@ void func_0022a2b0(void)
         rect[1] = 29.0f + origin->y + (f32)iconY;
         bpIFont00238bf0(&record->text, 2, record->itemCount, 1, rect);
 
-        current = work->unk_6068 - work->unk_606c;
+        current = work->listSelected - work->listScroll;
         if (rowIndex == current) {
             color[0] = 0xff;
             color[1] = 0xff;
@@ -3983,7 +3983,7 @@ void func_0022a2b0(void)
         rect[3] = (f32)frame->height;
         func_0021d8e0(&record->badge, rect);
 
-        current = work->unk_6068 - work->unk_606c;
+        current = work->listSelected - work->listScroll;
         if (rowIndex == current) {
             color[0] = 0xc7;
             color[1] = 0xd3;

@@ -44,9 +44,9 @@ typedef struct OpRootWork
     s32 mode;              // 0x0004
     KwlnTask* task;        // 0x0008
     KwlnTask* drawTask;    // 0x000c
-    KwlnTask* unk_0010;    // 0x0010. The memory-card process task (FUN_00420340)
+    KwlnTask* memcardTask; // 0x0010. The memory-card process task (FUN_00420340, started by opRoot00265b30); opRoot00265030 waits on it with kwlnTaskExists while flags & 2
     KwlnTask* unk_0014;    // 0x0014
-    KwlnTask* unk_0018;    // 0x0018. The config menu draw task
+    KwlnTask* configMenuTask; // 0x0018. The config menu draw task (h_campSystemCreateConfigMenuDrawTask, started by opRoot00265bb0); waited on with kwlnTaskExists while flags & 4
     KwlnTask* unk_001c;    // 0x001c
     u8  resWork[0x60];     // 0x0020
     u8  logoWork[0x120];   // 0x0080
@@ -54,8 +54,8 @@ typedef struct OpRootWork
     u8  waitWork[0x1180];  // 0x11f0
     u8  menuWork[0x2090];  // 0x2370
     u8  fadeWork[0x120];   // 0x4400
-    s32 unk_4520;          // 0x4520. Selected menu item
-    s32 unk_4524;          // 0x4524. Frames since a button was last used
+    s32 selectedItem;      // 0x4520. Selected menu item: the pad moves it, opRoot00265030 switches on it (cases 0-3), func_0026da90 / func_0026db30 take it as their index
+    s32 idleFrames;        // 0x4524. Idle frames: counted up every frame, reset by every button use, compared with 0x1c2 (450) in three places
     u32 stage;             // 0x4528. 8 title, 9 and 0x11 menu
     KwlnTask* unk_452c;    // 0x452c
 } OpRootWork;              // 0x4530
@@ -134,11 +134,11 @@ void opRoot00265030(void)
     work = sOpRoot;
     if ((~work->flags & 1) == 0)
     {
-        if ((work->flags & 2) && kwlnTaskExists(work->unk_0010) == 0)
+        if ((work->flags & 2) && kwlnTaskExists(work->memcardTask) == 0)
         {
             work->flags &= ~2;
         }
-        if ((work->flags & 4) && kwlnTaskExists(work->unk_0018) == 0)
+        if ((work->flags & 4) && kwlnTaskExists(work->configMenuTask) == 0)
         {
             work->flags &= ~4;
         }
@@ -206,7 +206,7 @@ void opRoot00265030(void)
                 func_002692d0();
                 func_0026e780();
                 H_Snd_PlayBgm(0x73, 1);
-                work->unk_4524 = 0;
+                work->idleFrames = 0;
                 work->mode = 8;
             }
             break;
@@ -221,9 +221,9 @@ void opRoot00265030(void)
             }
             else
             {
-                if (work->unk_4524 < 0x1c2)
+                if (work->idleFrames < 0x1c2)
                 {
-                    work->unk_4524++;
+                    work->idleFrames++;
                 }
                 else
                 {
@@ -242,7 +242,7 @@ void opRoot00265030(void)
                     func_0026d430();
                     func_0026edb0();
                     opTitle00269550();
-                    work->unk_4520 = 0;
+                    work->selectedItem = 0;
                     sdkSndStartStream(0, 0, 0, 1);
                     opRoot002660d0();
                 }
@@ -256,9 +256,9 @@ void opRoot00265030(void)
             {
                 break;
             }
-            if (work->unk_4524 < 0x1c2)
+            if (work->idleFrames < 0x1c2)
             {
-                work->unk_4524++;
+                work->idleFrames++;
             }
             else
             {
@@ -276,7 +276,7 @@ void opRoot00265030(void)
             if (HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, HPAD_BTN_CROSS))
             {
                 sdkSndStartStream(0, 0, 0, 1);
-                switch (work->unk_4520)
+                switch (work->selectedItem)
                 {
                 case 1:
                     gmRootSetResult(0);
@@ -296,7 +296,7 @@ void opRoot00265030(void)
                     work->mode = 0xf;
                     break;
                 case 3:
-                    work->unk_4520 = 0;
+                    work->selectedItem = 0;
                     func_0026dc20();
                     func_0026db30(0);
                     work->mode = 0x11;
@@ -306,7 +306,7 @@ void opRoot00265030(void)
             }
             if ((gPads[HPAD_PORT_1].btn[0].pressed & OPROOT_ANY_BUTTON) || (gPads[HPAD_PORT_1].btn[1].justPressed & OPROOT_ANY_BUTTON))
             {
-                work->unk_4524 = 0;
+                work->idleFrames = 0;
             }
             if (!(work->flags & 8) ||
                 (!(gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_UP) && !(gPads[HPAD_PORT_1].btn[1].justPressed & HPAD_BTN_UP) &&
@@ -317,37 +317,37 @@ void opRoot00265030(void)
                 {
                     if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_UP) || (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_UP))
                     {
-                        if (work->unk_4520 > 0)
+                        if (work->selectedItem > 0)
                         {
-                            work->unk_4520--;
-                            if (work->unk_4520 == 0)
+                            work->selectedItem--;
+                            if (work->selectedItem == 0)
                             {
                                 work->flags |= 8;
                             }
                         }
                         else
                         {
-                            work->unk_4520 = 3;
+                            work->selectedItem = 3;
                         }
                         sdkSndStartStream(0, 0, 0, 0);
-                        func_0026da90(work->unk_4520);
+                        func_0026da90(work->selectedItem);
                     }
                     else if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_DOWN) || (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_DOWN))
                     {
-                        if (work->unk_4520 < 3)
+                        if (work->selectedItem < 3)
                         {
-                            work->unk_4520++;
-                            if (work->unk_4520 == 3)
+                            work->selectedItem++;
+                            if (work->selectedItem == 3)
                             {
                                 work->flags |= 8;
                             }
                         }
                         else
                         {
-                            work->unk_4520 = 0;
+                            work->selectedItem = 0;
                         }
                         sdkSndStartStream(0, 0, 0, 0);
-                        func_0026da90(work->unk_4520);
+                        func_0026da90(work->selectedItem);
                     }
                 }
             }
@@ -414,9 +414,9 @@ void opRoot00265030(void)
             {
                 break;
             }
-            if (work->unk_4524 < 0x1c2)
+            if (work->idleFrames < 0x1c2)
             {
-                work->unk_4524++;
+                work->idleFrames++;
             }
             else
             {
@@ -435,7 +435,7 @@ void opRoot00265030(void)
             {
                 sdkSndStartStream(0, 0, 0, 1);
                 handled = 1;
-                switch (work->unk_4520)
+                switch (work->selectedItem)
                 {
                 case 0:
                     work->unk_001c = func_001928d0();
@@ -448,7 +448,7 @@ void opRoot00265030(void)
             }
             if ((gPads[HPAD_PORT_1].btn[0].pressed & OPROOT_ANY_BUTTON) || (gPads[HPAD_PORT_1].btn[1].justPressed & OPROOT_ANY_BUTTON))
             {
-                work->unk_4524 = 0;
+                work->idleFrames = 0;
             }
             if (!(work->flags & 8) ||
                 (!(gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_UP) && !(gPads[HPAD_PORT_1].btn[1].justPressed & HPAD_BTN_UP) &&
@@ -459,37 +459,37 @@ void opRoot00265030(void)
                 {
                     if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_UP) || (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_UP))
                     {
-                        if (work->unk_4520 > 0)
+                        if (work->selectedItem > 0)
                         {
-                            work->unk_4520--;
-                            if (work->unk_4520 == 0)
+                            work->selectedItem--;
+                            if (work->selectedItem == 0)
                             {
                                 work->flags |= 8;
                             }
                         }
                         else
                         {
-                            work->unk_4520 = 1;
+                            work->selectedItem = 1;
                         }
                         sdkSndStartStream(0, 0, 0, 0);
-                        func_0026db30(work->unk_4520);
+                        func_0026db30(work->selectedItem);
                     }
                     else if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_DOWN) || (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_DOWN))
                     {
-                        if (work->unk_4520 <= 0)
+                        if (work->selectedItem <= 0)
                         {
-                            work->unk_4520++;
-                            if (work->unk_4520 == 1)
+                            work->selectedItem++;
+                            if (work->selectedItem == 1)
                             {
                                 work->flags |= 8;
                             }
                         }
                         else
                         {
-                            work->unk_4520 = 0;
+                            work->selectedItem = 0;
                         }
                         sdkSndStartStream(0, 0, 0, 0);
-                        func_0026db30(work->unk_4520);
+                        func_0026db30(work->selectedItem);
                     }
                 }
             }
@@ -499,7 +499,7 @@ void opRoot00265030(void)
             if (kwlnTaskGetState(work->unk_001c) == 3)
             {
                 kwlnInitGameData();
-                work->unk_4520 = 0;
+                work->selectedItem = 0;
                 work->unk_001c = NULL;
                 opMenu0026dbd0();
                 func_0026da90(0);
@@ -525,7 +525,7 @@ void opRoot00265b30(void)
     work = sOpRoot;
     gMcSaveLoaded = 0;
     gMcOtherGameSaveMode = 0;
-    work->unk_0010 = FUN_00420340(work->task, 0);
+    work->memcardTask = FUN_00420340(work->task, 0);
     work->flags |= 2;
     work->mode = 0xb;
 }
@@ -537,7 +537,7 @@ void opRoot00265bb0(void)
 
     K_ASSERT(sOpRoot != NULL, 0x9a);
     work = sOpRoot;
-    work->unk_0018 = h_campSystemCreateConfigMenuDrawTask(work->task);
+    work->configMenuTask = h_campSystemCreateConfigMenuDrawTask(work->task);
     work->flags |= 4;
     work->mode = 0xe;
 }
@@ -570,7 +570,7 @@ KwlnTask* opRootCreateTask(KwlnTask* parent)
     sOpRoot = work;
     K_ASSERT(work != NULL, 0x9a);
     root = sOpRoot;
-    root->unk_4520 = 0;
+    root->selectedItem = 0;
     color[0] = 0;
     color[1] = 0;
     color[2] = 0;
@@ -678,7 +678,7 @@ void opRoot00266060(void)
     if (H_Snd_GetCurrentBgmId() != 0x36) {
         H_Snd_PlayBgm(0x36, 1);
     }
-    work->unk_4524 = 0;
+    work->idleFrames = 0;
     work->mode = 9;
 }
 
@@ -707,6 +707,6 @@ void opRoot002660d0(void)
     if (H_Snd_GetCurrentBgmId() != 0x36) {
         H_Snd_PlayBgm(0x36, 1);
     }
-    work->unk_4524 = 0;
+    work->idleFrames = 0;
     work->mode = 0x11;
 }

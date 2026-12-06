@@ -322,7 +322,7 @@ void* FUN_00177db0(u32 saveType, s32* outSize)
     SAVE_CHUNK(0x21, gGlobalWork.personaSlotBits, 0x1a8);
     SAVE_CHUNK(0x22, &gGlobalWork.calendarWork.time, 1);
     SAVE_CHUNK(0x23, D_0083aa98, 4);
-    SAVE_CHUNK(0x24, &gGlobalWork.unk_44f8, 4);
+    SAVE_CHUNK(0x24, &gGlobalWork.scenarioIndex, 4);
     for (i = 0; i < 10; i++) {
         SAVE_CHUNK(0x100 + (i << 8), &gPartyPcs[i].unk_00, 4);
         SAVE_CHUNK(0x100 + (i << 8) + 0x1, &gPartyPcs[i].unit, 0x50);
@@ -554,7 +554,7 @@ void FUN_00179360(u32 saveType, u32 id, u32 size, const void* data)
             if (size == 4) memcpy(D_0083aa98, data, size);
             break;
         case 36:
-            if (size == 4) memcpy(&gGlobalWork.unk_44f8, data, size);
+            if (size == 4) memcpy(&gGlobalWork.scenarioIndex, data, size);
             break;
 
         /* Group bodies: retail 0x17a044..0x17a3b8. */
@@ -2173,13 +2173,13 @@ u32 datGetScenarioMode(void)
 // FUN_0017d810
 u32 FUN_0017d810(void)
 {
-    return gGlobalWork.unk_44f8;
+    return gGlobalWork.scenarioIndex;
 }
 
 // FUN_0017d820
 void func_0017d820(u32 value)
 {
-    gGlobalWork.unk_44f8 = value;
+    gGlobalWork.scenarioIndex = value;
 }
 
 

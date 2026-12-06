@@ -364,7 +364,7 @@ void func_001f3270(KwlnTask* task)
             matches = 0;
             for (i = 0; i < 5; i++) {
                 range = &cardRanges[i];
-                if (work->unk_54 >= range->min && work->unk_54 <= range->max) {
+                if (work->enemyLevel >= range->min && work->enemyLevel <= range->max) {
                     matches++;
                 }
             }
@@ -373,7 +373,7 @@ void func_001f3270(KwlnTask* task)
                 picked = 0;
                 for (i = 0; i < 5; i++) {
                     range = &cardRanges[i];
-                    if (work->unk_54 >= range->min && work->unk_54 <= range->max) {
+                    if (work->enemyLevel >= range->min && work->enemyLevel <= range->max) {
                         if (roll == picked) {
                             break;
                         }
@@ -659,7 +659,7 @@ void func_001f4650(KwlnTask *task, const BrCardSetupParams *params)
 
     work = task->workData;
     work->level = params->level;
-    work->unk_54 = params->enemyLevel;
+    work->enemyLevel = params->enemyLevel;
     work->requestCode = params->requestCode;
     code = params->requestCode;
     switch (code) {

@@ -223,7 +223,7 @@ MdlAnimEntryTable* mdlCreateAnimEntryTable(u16 animCount)
         table->entries[i].identityMat.flags |= matrixFlags;
     }
 
-    table->unk_06 = 1;
+    table->refCount = 1;
 
     return table;
 }
@@ -1132,8 +1132,8 @@ void func_003132c0(MdlAnimSlot* slot)
         allocation = anim->table;
         table = allocation;
         if (table != NULL) {
-            table->unk_06--;
-            if (table->unk_06 == 0) {
+            table->refCount--;
+            if (table->refCount == 0) {
                 u16 index;
                 for (index = 0; index < table->count; index++) {
                     MdlAnimEntry* entries = table->entries;
@@ -1280,8 +1280,8 @@ void mdlReleaseAnimEntryTable(MdlAnimEntryTable* table)
 {
     u16 i;
 
-    table->unk_06--;
-    if (table->unk_06 == 0) {
+    table->refCount--;
+    if (table->refCount == 0) {
         for (i = 0; i < table->count; i++) {
             MdlAnimResourceEntry* entry;
 
@@ -2002,25 +2002,25 @@ void func_003151d0(Model* mdl)
     RtQuat blended;
     RtQuat target;
 
-    if (mdl->unk_3a8 < mdl->unk_3a9) {
-        if (mdl->unk_3a9 < mdl->unk_3a8 + mdl->unk_3aa) {
-            mdl->unk_3a8 = mdl->unk_3a9;
+    if (mdl->shadowAlpha < mdl->shadowAlphaTarget) {
+        if (mdl->shadowAlphaTarget < mdl->shadowAlpha + mdl->shadowAlphaStep) {
+            mdl->shadowAlpha = mdl->shadowAlphaTarget;
         } else {
-            mdl->unk_3a8 = mdl->unk_3a8 + mdl->unk_3aa;
+            mdl->shadowAlpha = mdl->shadowAlpha + mdl->shadowAlphaStep;
         }
-    } else if (mdl->unk_3a9 < mdl->unk_3a8) {
-        if (mdl->unk_3a8 - mdl->unk_3aa < mdl->unk_3a9) {
-            mdl->unk_3a8 = mdl->unk_3a9;
+    } else if (mdl->shadowAlphaTarget < mdl->shadowAlpha) {
+        if (mdl->shadowAlpha - mdl->shadowAlphaStep < mdl->shadowAlphaTarget) {
+            mdl->shadowAlpha = mdl->shadowAlphaTarget;
         } else {
-            mdl->unk_3a8 = mdl->unk_3a8 - mdl->unk_3aa;
+            mdl->shadowAlpha = mdl->shadowAlpha - mdl->shadowAlphaStep;
         }
     } else {
-        mdl->unk_3a8 = mdl->unk_3a9;
+        mdl->shadowAlpha = mdl->shadowAlphaTarget;
     }
     color.r = 0;
     color.g = 0;
     color.b = 0;
-    color.a = 255.0f * ((f32)(mdl->unk_3a8 * mdl->color.a) / 65025.0f);
+    color.a = 255.0f * ((f32)(mdl->shadowAlpha * mdl->color.a) / 65025.0f);
 
     flags = mdl->unk_388;
     if ((flags & 1) && !(flags & 0x20)) {
@@ -2155,7 +2155,7 @@ void func_003151d0(Model* mdl)
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, NULL);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)SCE_GS_SET_ALPHA(0, 1, 0, 1, 0));
         mdlClumpApplyMatColorScale(mdl->clump, &color, (mdl->unk_388 & 8) ? 1 : 0);
-        state = mdl->unk_e0;
+        state = mdl->clumpState;
         if (state == NULL) {
             RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)SCE_GS_SET_TEST(1, 5, 1, 0, 1, 1, 1, 3));
         } else if ((state->lists[2] != NULL || state->lists[5] != NULL) && !(mdl->unk_388 & 0x80)) {
@@ -2192,7 +2192,7 @@ void func_003151d0(Model* mdl)
                         func_00466ef0(wpnMdl->animSlots[0].anim.hierarchy);
                     }
                     mdlClumpApplyMatColorScale(clump, &color, (wpnMdl->unk_388 & 8) ? 1 : 0);
-                    state = mdl->unk_e0;
+                    state = mdl->clumpState;
                     if (state == NULL) {
                         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)SCE_GS_SET_TEST(1, 5, 1, 0, 1, 1, 1, 3));
                     } else if (state->lists[2] != NULL || state->lists[5] != NULL) {
@@ -2236,7 +2236,7 @@ void func_00315c20(Model* mdl)
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
     RwRenderStateGet(rwRENDERSTATEFOGENABLE, &fog);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, NULL);
-    state = mdl->unk_e0;
+    state = mdl->clumpState;
     if (state == NULL || (mdl->flags & 0x200)) {
         K_Clump_RenderVisibleAtomics(mdl->clump);
     } else {
@@ -2254,7 +2254,7 @@ void func_00315c20(Model* mdl)
     }
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, fog);
 
-    if (mdl->unk_e0 == NULL || (mdl->flags & 0x800)) {
+    if (mdl->clumpState == NULL || (mdl->flags & 0x800)) {
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)mdl->gsAlpha1Reg);
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)mdl->gsTest1Reg);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
@@ -2263,7 +2263,7 @@ void func_00315c20(Model* mdl)
     } else {
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
-        state = mdl->unk_e0;
+        state = mdl->clumpState;
         func_001a7b50(state, 0);
         func_001a7fc0(state, 0);
         func_001a8140(state, 0);
@@ -2512,9 +2512,9 @@ Model* mdlInit(u16 type, u16 id)
     mdl->unk_39c = 0;
     mdl->unk_3a0 = 0;
     mdl->unk_3a4 = 0;
-    mdl->unk_3a8 = 0xa0;
-    mdl->unk_3a9 = 0xa0;
-    mdl->unk_3aa = 0;
+    mdl->shadowAlpha = 0xa0;
+    mdl->shadowAlphaTarget = 0xa0;
+    mdl->shadowAlphaStep = 0;
     mdlCueOwnerInit(&mdl->runtimeData.cueState.owner);
     for (i = 0; i < 5; i++)
     {
@@ -2608,7 +2608,7 @@ void func_00316970(Model* mdl)
             }
         }
     }
-    mdl->unk_e0 = func_001a7570(mdl->clump);
+    mdl->clumpState = func_001a7570(mdl->clump);
     RpClumpForAllAtomics(mdl->clump, mdlEnsureAtomicMatColors, NULL);
     if (mdl->runtimeData.motionData != NULL)
     {
@@ -2917,12 +2917,12 @@ void mdlCopy(const Model* src, Model* dst)
 
     if (src->clump != NULL) {
         dst->clump = FUN_00491cc0(src->clump);
-        dst->unk_e0 = func_001a7570(dst->clump);
+        dst->clumpState = func_001a7570(dst->clump);
     }
     for (i = 0; i < 4; i++) {
         if (mdlAnim003185b0(src, i) != 0) {
             table = mdlAnimSlotAtConst(src, i)->anim.table;
-            table->unk_06++;
+            table->refCount++;
             mdlAnimSlotAt(dst, i)->anim.table = table;
             if ((mdlAnimSlotAtConst(src, i)->anim.flags & 2) == 0) {
                 clump = dst->clump;
@@ -3043,9 +3043,9 @@ void mdlDestroy(Model* mdl)
             RwFree(block->memory);
         }
     }
-    if (mdl->unk_e0 != NULL)
+    if (mdl->clumpState != NULL)
     {
-        func_001a7710(mdl->unk_e0);
+        func_001a7710(mdl->clumpState);
     }
     for (i = 0; i < 5; i++)
     {
@@ -3210,7 +3210,7 @@ void FUN_00317a20(Model* mdl)
             scale.flags = 0;
             RpClumpForAllAtomics(clump, mdlMatColorScaleCallback, &scale);
             if (!(mdl->flags & 0x20) || mdl->color.a == 0xFF) {
-                state = mdl->unk_e0;
+                state = mdl->clumpState;
                 if (state == NULL) {
                     RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)mdl->gsAlpha1Reg);
                     RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)mdl->gsTest1Reg);

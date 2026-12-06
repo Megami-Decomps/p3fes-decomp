@@ -1021,7 +1021,7 @@ u32 func_001dd600(void)
  * retail narrows the one caller that passes a wider variable (`andi $a1,$s0,0xFFFF` at 0x001ddae0). */
 static inline void SupportSetPcPanel(u16 charId, s32 mode)
 {
-    func_0018bee0(K_Field_Get()->unk_28, charId, mode);
+    func_0018bee0(K_Field_Get()->partyPanelTask, charId, mode);
 }
 
 #pragma push
@@ -1037,7 +1037,7 @@ void func_001dd8e0(void)
     s32 id;
     s32 i;
 
-    if (K_Field_Get()->unk_28 != NULL)
+    if (K_Field_Get()->partyPanelTask != NULL)
     {
         for (i = 0; i < FLDUNIT_PC_MAX; i++)
         {
@@ -1071,7 +1071,7 @@ void func_001dd8e0(void)
                         {
                             gFldUnitsPc[i].unk_184 = newPersonaLevel;
                             SupportSetPcPanel(gFldUnitsPc[i].charId, 3);
-                            scrCreateTaskFromScriptMemory(10, gFldUnitsPc[i].unk_1b4, gFldUnitsPc[i].scrSize, 8);
+                            scrCreateTaskFromScriptMemory(10, gFldUnitsPc[i].scrMemory, gFldUnitsPc[i].scrSize, 8);
                         }
                         else
                         {

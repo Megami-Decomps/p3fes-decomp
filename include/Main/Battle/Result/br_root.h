@@ -35,7 +35,7 @@ typedef struct BrCardSetupParams
 {
     u32 flags;                       // 0x00. Bit 0 set when the setup asked for the editor flow
     u32 requestCode;                 // 0x04. 0x1d4 or 0x1d5, selects the card variant
-    u32 unk_08;                      // 0x08
+    u32 killCount;                   // 0x08. Enemies defeated in the battle: func_001f0ad0 copies the setup block's killCount (BtlResult.killCount); never read in the decomp
     u32 level;                       // 0x0c
     u32 enemyLevel;                  // 0x10
 } BrCardSetupParams;

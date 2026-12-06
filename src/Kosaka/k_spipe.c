@@ -35,7 +35,7 @@ typedef struct FldShadowRenderTex
     u16 mode;               // 0x0a
     Resrc* res;             // 0x0c
     Model* model;           // 0x10
-    void* unk_14;           // 0x14
+    void* largestAtomic;    // 0x14. Largest atomic of the shadow model (FldShadowBoundsAccum.largestAtomic from FldShadow_AccumulateAtomicBounds, stored in K_SPipe_UpdateRenderTexForShadowTask next to boundsCenter/boundsRadius); never read. FldShadowRenderTex is declared in both k_shadow.c and k_spipe.c with different splits of 0x1c-0x3b
     f32 projectionDistance; // 0x18
     u8 unk_1c[0x10];
     RwV3d boundsCenter;     // 0x2c. Centre of the model's largest atomic (x and z are cleared)
@@ -778,7 +778,7 @@ s32 func_0019ab80(RwCamera* camera, RwRaster* raster, s32 collisionKind, void* i
     projection->vertexCount = 0;
     if (collisionKind == 0)
     {
-        field = (FldShadowField*)sceneResource->unk_160;
+        field = (FldShadowField*)sceneResource->fieldData;
         if (field->alternateWorld != NULL)
         {
             collisionWorld = field->alternateWorld;
@@ -880,7 +880,7 @@ s32 func_0019ab80(RwCamera* camera, RwRaster* raster, s32 collisionKind, void* i
         {
             ResrcFld* resource = resources[index];
 
-            field = (FldShadowField*)resource->unk_160;
+            field = (FldShadowField*)resource->fieldData;
             if (field->alternateWorld != NULL)
             {
                 func_004916d0(field->alternateWorld, FldShadow_ProjectAtomic, &context);
@@ -889,9 +889,9 @@ s32 func_0019ab80(RwCamera* camera, RwRaster* raster, s32 collisionKind, void* i
             {
                 u32 k;
 
-                for (k = 0; k < ((FldShadowField*)resource->unk_160)->clumpCount; k++)
+                for (k = 0; k < ((FldShadowField*)resource->fieldData)->clumpCount; k++)
                 {
-                    func_004916d0(((FldShadowField*)resources[index]->unk_160)->clumps[k], FldShadow_ProjectAtomic, &context);
+                    func_004916d0(((FldShadowField*)resources[index]->fieldData)->clumps[k], FldShadow_ProjectAtomic, &context);
                 }
             }
         }
@@ -953,7 +953,7 @@ void* K_SPipe_UpdateRenderTexForShadowTask(KwlnTask* renderTexTask)
             {
                 memset(&bounds, 0, sizeof(FldShadowBoundsAccum));
                 func_004916d0(mdlGetClump(shadow->model), FldShadow_AccumulateAtomicBounds, &bounds);
-                shadow->unk_14 = bounds.largestAtomic;
+                shadow->largestAtomic = bounds.largestAtomic;
                 shadow->projectionDistance = 90.0f;
                 shadow->boundsCenter = bounds.center;
                 shadow->boundsCenter.x = 0.0f;
@@ -1062,7 +1062,7 @@ void* K_SPipe_UpdateRenderTexForShadowTask(KwlnTask* renderTexTask)
                 RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
                 if (fieldRes != NULL)
                 {
-                    if ((*(u32*)fieldRes->unk_160) & 1)
+                    if ((*(u32*)fieldRes->fieldData) & 1)
                     {
                         func_0019ab80(shadow->camera, shadow->raster, 0, &intersection, 1.0f,
                                       shadow->projectionDistance / 2.0f, 0, shadow->unk_48);

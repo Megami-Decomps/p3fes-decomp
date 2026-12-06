@@ -42,7 +42,7 @@ Typed NONMATCHING drafts are unchanged from the an earlier batch notes (FUN_0042
 
 | Address | Reconstruction |
 |---|---|
-| `0042B050`, `0042B540` | Hero-centred arrows for party slots 1..3 / the 24 enemy rows. Rotation about the drawer's own axis copy (`006B44D0` / `006B44E0`; adb0 uses `006B44C0`: three statics), floor entry fields typed (`YSmapFloorEntry.unk_08/unk_0c` added), the offset is scaled twice (`2.25 * v / 100` twice) through one `YajimaVec2 offset`, `opt_loop_invariants on` (106 -> 0), locals `i` before `matrix`. |
+| `0042B050`, `0042B540` | Hero-centred arrows for party slots 1..3 / the 24 enemy rows. Rotation about the drawer's own axis copy (`006B44D0` / `006B44E0`; adb0 uses `006B44C0`: three statics), floor entry fields typed (`YSmapFloorEntry.width/unk_0c` added), the offset is scaled twice (`2.25 * v / 100` twice) through one `YajimaVec2 offset`, `opt_loop_invariants on` (106 -> 0), locals `i` before `matrix`. |
 | `00424B60` | Row test through `Y_UnitRow_IsActive(&gFldUnitsPc[j])` with the row pointer assigned right before the distance call; block-scoped `RwV3d point = K_FldFrame_CtlGetPos(...)` (call temporary, then lwc1 copy) after `count++` (33 -> 0). |
 
 ### Levers (batch 2)

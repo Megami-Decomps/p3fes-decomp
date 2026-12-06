@@ -345,7 +345,7 @@ typedef struct ResrcFld
     RwRGBAReal ambLightColor; // 0x100
     RwRGBAReal dirLightColor; // 0x110
     RwMatrix dirLightMat;     // 0x120
-    void* unk_160;            // 0x160
+    void* fieldData;          // 0x160. The field data MT_Scene_CreateResFld was given: read through views by its users (FldrcRes in K_Fldrc_DrawOpaque / func_001b4720, FldFrameResourceCollision in k_fldFrame.c, FldShadowField), passed as func_001b56f0's fieldData
     u8 unkData[0x0c];
 } __attribute__((aligned(16))) ResrcFld;
 

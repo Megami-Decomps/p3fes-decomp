@@ -175,9 +175,9 @@ void btlUnitDestroyModelAnimPacket(void* work);
 typedef struct BtlUnitPacket00284f50
 {
     BtlUnit* unit; // 0x00
-    u16 unk_4;     // 0x04
-    f32 unk_8;     // 0x08
-    u16 unk_c;     // 0x0c
+    u16 blendFrameCount; // 0x04. Blend frame count handed to btlUnitAnimate (same slot as BtlUnitSpeedWork.blendFrameCount)
+    f32 speed;     // 0x08. Playback speed handed to btlUnitAnimate
+    u16 mode;      // 0x0c. Animation mode handed to btlUnitAnimate (BtlUnit.animMode)
 } BtlUnitPacket00284f50;
 
 void btlUnitInitAnimBlendPacket(void* work);
@@ -2974,9 +2974,9 @@ u32 btlUnitUpdate00284f50Packet(void* work)
 
     packet = (BtlUnitPacket00284f50*)work;
 
-    mode = packet->unk_c;
-    speed = packet->unk_8;
-    blendFrameCount = packet->unk_4;
+    mode = packet->mode;
+    speed = packet->speed;
+    blendFrameCount = packet->blendFrameCount;
     unit = packet->unit;
 
     if (unit->flags2 & BTLUNIT_FLAG2_UPDATE)
@@ -3017,7 +3017,7 @@ void btlUnitDestroyAnimBlendPacket(void* work)
 }
 
 // FUN_00284F50
-BtlPacket* btlUnit00284f50(BtlUnit* unit, u16 value, f32 speed, u16 mode)
+BtlPacket* btlUnit00284f50(BtlUnit* unit, u16 blendFrameCount, f32 speed, u16 mode)
 {
     BtlPacket* packet;
     BtlUnitSpeedWork* work;
@@ -3028,7 +3028,7 @@ BtlPacket* btlUnit00284f50(BtlUnit* unit, u16 value, f32 speed, u16 mode)
     packet->destroyFunc = btlUnitDestroyAnimBlendPacket;
     work = (BtlUnitSpeedWork*)packet->workData;
     work->unit = unit;
-    work->value = value;
+    work->blendFrameCount = blendFrameCount;
     work->speed = speed;
     work->mode = mode;
 
@@ -3183,9 +3183,9 @@ u32 btlUnitUpdateModelPacket(void* work)
             FUN_00287b20(unit, 1);
         }
         if (packet->flags & 0x100) {
-            unit->mdl->unk_3a8 = 0;
-            unit->mdl->unk_3a9 = 0;
-            unit->mdl->unk_3aa = 0;
+            unit->mdl->shadowAlpha = 0;
+            unit->mdl->shadowAlphaTarget = 0;
+            unit->mdl->shadowAlphaStep = 0;
         }
         if (packet->flags & 0x40) {
             FUN_002d3e00(unit, NULL);

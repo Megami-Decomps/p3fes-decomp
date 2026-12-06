@@ -1949,7 +1949,7 @@ s32 func_001abd20(void* collisionWorld, const RwV3d* pos, RwV3d* translation,
                     dir.z = unitPos.z - heroPos.z;
                     if (RwV3dNormalize(&dir, &dir) < 97.0f)
                     {
-                        if (K_FldFrame_GetMovePointCount(gFldUnitsPc[i].unk_170) == 0 && func_002ff790(gFldUnitsPc[i].genusBase) == 0 &&
+                        if (K_FldFrame_GetMovePointCount(gFldUnitsPc[i].moverTask) == 0 && func_002ff790(gFldUnitsPc[i].genusBase) == 0 &&
                             FUN_004353f0(&gFldUnitsPc[i]) != 5)
                         {
                             dir.x *= 50.0f;
@@ -1958,7 +1958,7 @@ s32 func_001abd20(void* collisionWorld, const RwV3d* pos, RwV3d* translation,
                             dir.x += unitPos.x;
                             dir.y += unitPos.y;
                             dir.z += unitPos.z;
-                            func_001afd40(gFldUnitsPc[i].unk_170, &dir, gFldPadDefaultMoveSpeed);
+                            func_001afd40(gFldUnitsPc[i].moverTask, &dir, gFldPadDefaultMoveSpeed);
                         }
                     }
                 }
@@ -2114,7 +2114,7 @@ void K_FldFrame_HandleCollis(const RwV3d* pos, RwV3d* translation, f32 sphereCol
         {
             if (fldRes->resTypeId == gridResTypeId)
             {
-                collisionWorld = ((FldFrameResourceCollision*)((ResrcFld*)fldRes)->unk_160)->collisionWorld;
+                collisionWorld = ((FldFrameResourceCollision*)((ResrcFld*)fldRes)->fieldData)->collisionWorld;
                 break;
             }
             fldRes = fldRes->next;
@@ -2282,7 +2282,7 @@ u32 K_FldFrame_Raycast(RwLine line, RwV3d* hitPointDst)
         {
             if (fldRes->resTypeId == gridResTypeId)
             {
-                collisionWorld = ((FldFrameResourceCollision*)((ResrcFld*)fldRes)->unk_160)->collisionWorld;
+                collisionWorld = ((FldFrameResourceCollision*)((ResrcFld*)fldRes)->fieldData)->collisionWorld;
                 break;
             }
             fldRes = fldRes->next;

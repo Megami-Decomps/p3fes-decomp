@@ -1458,8 +1458,8 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
     } else if (work->unk_f8 > 0) {
         work->unk_f8 = work->unk_f8 - 1;
     }
-    if (work->unk_fc > 0) {
-        work->unk_fc = work->unk_fc - 1;
+    if (work->talkCooldown > 0) {
+        work->talkCooldown = work->talkCooldown - 1;
     }
     switch (work->eventType) {
     case 0:
@@ -1488,7 +1488,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                     K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 1);
                     FUN_004532d0(1);
                     FUN_004350e0(0, 1);
-                    K_Support_SetPeriodicDisabled(K_Field_Get()->unk_20, 1);
+                    K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                     mdlAnimSet(work->target->mdl, 0, 3, 0, 0);
                     work->eventType = 4;
                 }
@@ -1498,15 +1498,15 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                 func_0035c1a0(work->objScrTask, 0);
                 K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                 K_Encount_SetPaused(1);
-                K_Support_SetPeriodicDisabled(K_Field_Get()->unk_20, 1);
+                K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                 K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 1);
                 FUN_004532d0(1);
                 FUN_004350e0(0, 1);
                 if (K_Field_Get()->mapTask != NULL) {
                     FUN_00429e80(K_Field_Get()->mapTask, 0);
                 }
-                if (K_Field_Get()->unk_28 != NULL) {
-                    func_0018c0c0(K_Field_Get()->unk_28, 0);
+                if (K_Field_Get()->partyPanelTask != NULL) {
+                    func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
                 }
                 if (K_Field_Get()->footstepOwner != NULL) {
                     func_0018eb30(K_Field_Get()->footstepOwner, 0);
@@ -1521,9 +1521,9 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                     kwlnTaskDestroyWithHierarchy(K_Field_Get()->mapTask);
                     K_Field_Get()->mapTask = NULL;
                 }
-                if (K_Field_Get()->unk_28 != NULL) {
-                    kwlnTaskDestroyWithHierarchy(K_Field_Get()->unk_28);
-                    K_Field_Get()->unk_28 = NULL;
+                if (K_Field_Get()->partyPanelTask != NULL) {
+                    kwlnTaskDestroyWithHierarchy(K_Field_Get()->partyPanelTask);
+                    K_Field_Get()->partyPanelTask = NULL;
                 }
                 if (K_Field_Get()->footstepOwner != NULL) {
                     func_0018eb30(K_Field_Get()->footstepOwner, 0);
@@ -1534,7 +1534,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                 K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 1);
                 FUN_004532d0(1);
                 FUN_004350e0(0, 1);
-                K_Support_SetPeriodicDisabled(K_Field_Get()->unk_20, 1);
+                K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                 FUN_0045a430(1);
                 FUN_0045af70(1);
                 K_FldUnit_DestroyPcBadstatTasks();
@@ -1577,15 +1577,15 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                         work->objScrTask = scrCreateTaskFromScriptMemory(0xa, K_FldDungeon_GetScrMemory(), K_FldDungeon_GetScrSize(), 0);
                         K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                         K_Encount_SetPaused(1);
-                        K_Support_SetPeriodicDisabled(K_Field_Get()->unk_20, 1);
+                        K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                         K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 1);
                         FUN_004532d0(1);
                         FUN_004350e0(0, 1);
                         if (K_Field_Get()->mapTask != NULL) {
                             FUN_00429e80(K_Field_Get()->mapTask, 0);
                         }
-                        if (K_Field_Get()->unk_28 != NULL) {
-                            func_0018c0c0(K_Field_Get()->unk_28, 0);
+                        if (K_Field_Get()->partyPanelTask != NULL) {
+                            func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
                         }
                         if (K_Field_Get()->footstepOwner != NULL) {
                             func_0018eb30(K_Field_Get()->footstepOwner, 0);
@@ -1603,15 +1603,15 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                         work->objScrTask = scrCreateTaskFromScriptMemory(0xa, K_FldDungeon_GetScrMemory(), K_FldDungeon_GetScrSize(), 1);
                         K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                         K_Encount_SetPaused(1);
-                        K_Support_SetPeriodicDisabled(K_Field_Get()->unk_20, 1);
+                        K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                         K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 1);
                         FUN_004532d0(1);
                         FUN_004350e0(0, 1);
                         if (K_Field_Get()->mapTask != NULL) {
                             FUN_00429e80(K_Field_Get()->mapTask, 0);
                         }
-                        if (K_Field_Get()->unk_28 != NULL) {
-                            func_0018c0c0(K_Field_Get()->unk_28, 0);
+                        if (K_Field_Get()->partyPanelTask != NULL) {
+                            func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
                         }
                         if (K_Field_Get()->footstepOwner != NULL) {
                             func_0018eb30(K_Field_Get()->footstepOwner, 0);
@@ -1633,15 +1633,15 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                             work->objScrTask = scrCreateTaskFromScriptMemory(0xa, gFldScrMemory, gFldScrSize, 0);
                             K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                             K_Encount_SetPaused(1);
-                            K_Support_SetPeriodicDisabled(K_Field_Get()->unk_20, 1);
+                            K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                             K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 1);
                             FUN_004532d0(1);
                             FUN_004350e0(0, 1);
                             if (K_Field_Get()->mapTask != NULL) {
                                 FUN_00429e80(K_Field_Get()->mapTask, 0);
                             }
-                            if (K_Field_Get()->unk_28 != NULL) {
-                                func_0018c0c0(K_Field_Get()->unk_28, 0);
+                            if (K_Field_Get()->partyPanelTask != NULL) {
+                                func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
                             }
                             if (K_Field_Get()->footstepOwner != NULL) {
                                 func_0018eb30(K_Field_Get()->footstepOwner, 0);
@@ -1656,7 +1656,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                 work->interactableNpc = npc;
                 if (npc != NULL && npc->talkKind != 0) {
                     work->promptShown = 1;
-                    if ((gPads[HPAD_PORT_1].btn[0].justPressed & 0x40) && work->unk_fc == 0) {
+                    if ((gPads[HPAD_PORT_1].btn[0].justPressed & 0x40) && work->talkCooldown == 0) {
                         work->promptShown = 0;
                         talkKind = work->interactableNpc->talkKind;
                         if (talkKind == 1) {
@@ -1665,7 +1665,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                 func_003c72d0(K_Field_Get()->nmScript);
                                 FUN_003c7430(work->interactableNpc->talkA->msgId);
                                 K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
-                                K_Support_SetPeriodicDisabled(K_Field_Get()->unk_20, 1);
+                                K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                                 work->npcAnimId = mdlAnimGetId(work->interactableNpc->mdl, 0);
                                 mapMajor = gMtScene->fldMajorId;
                                 if ((mapMajor != 7 && mapMajor != 4) || (mapMajor == 7 && work->npcAnimId < 4) ||
@@ -1685,8 +1685,8 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                 if (K_Field_Get()->mapTask != NULL) {
                                     FUN_00429e80(K_Field_Get()->mapTask, 0);
                                 }
-                                if (K_Field_Get()->unk_28 != NULL) {
-                                    func_0018c0c0(K_Field_Get()->unk_28, 0);
+                                if (K_Field_Get()->partyPanelTask != NULL) {
+                                    func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
                                 }
                                 if (K_Field_Get()->footstepOwner != NULL) {
                                     func_0018eb30(K_Field_Get()->footstepOwner, 0);
@@ -1697,7 +1697,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                 if (scriptIndex != -1) {
                                     work->objScrTask = scrCreateTaskFromScriptMemory(0xa, K_Field_Get()->nsScript, K_Field_Get()->nsScriptSize, scriptIndex);
                                     K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
-                                    K_Support_SetPeriodicDisabled(K_Field_Get()->unk_20, 1);
+                                    K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                                     work->npcAnimId = mdlAnimGetId(work->interactableNpc->mdl, 0);
                                     mapMajor = gMtScene->fldMajorId;
                                     if ((mapMajor != 7 && mapMajor != 4) || (mapMajor == 7 && work->npcAnimId < 4) ||
@@ -1717,8 +1717,8 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                     if (K_Field_Get()->mapTask != NULL) {
                                         FUN_00429e80(K_Field_Get()->mapTask, 0);
                                     }
-                                    if (K_Field_Get()->unk_28 != NULL) {
-                                        func_0018c0c0(K_Field_Get()->unk_28, 0);
+                                    if (K_Field_Get()->partyPanelTask != NULL) {
+                                        func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
                                     }
                                     if (K_Field_Get()->footstepOwner != NULL) {
                                         func_0018eb30(K_Field_Get()->footstepOwner, 0);
@@ -1733,7 +1733,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                 npc = work->interactableNpc;
                                 FUN_003c7430(func_001b8fd0(npc->talkB, npc->heap200, npc->heap200Size));
                                 K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
-                                K_Support_SetPeriodicDisabled(K_Field_Get()->unk_20, 1);
+                                K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                                 anim = mdlAnimGetId(work->interactableNpc->mdl, 0);
                                 work->npcAnimId = anim;
                                 mapMajor = gMtScene->fldMajorId;
@@ -1751,8 +1751,8 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                 if (K_Field_Get()->mapTask != NULL) {
                                     FUN_00429e80(K_Field_Get()->mapTask, 0);
                                 }
-                                if (K_Field_Get()->unk_28 != NULL) {
-                                    func_0018c0c0(K_Field_Get()->unk_28, 0);
+                                if (K_Field_Get()->partyPanelTask != NULL) {
+                                    func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
                                 }
                                 if (K_Field_Get()->footstepOwner != NULL) {
                                     func_0018eb30(K_Field_Get()->footstepOwner, 0);
@@ -1763,7 +1763,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                 if (scriptIndex != -1) {
                                     work->objScrTask = scrCreateTaskFromScriptMemory(0xa, D_007CE23C, D_007CE238, scriptIndex);
                                     K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
-                                    K_Support_SetPeriodicDisabled(K_Field_Get()->unk_20, 1);
+                                    K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                                     anim = mdlAnimGetId(work->interactableNpc->mdl, 0);
                                     work->npcAnimId = anim;
                                     mapMajor = gMtScene->fldMajorId;
@@ -1781,8 +1781,8 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                     if (K_Field_Get()->mapTask != NULL) {
                                         FUN_00429e80(K_Field_Get()->mapTask, 0);
                                     }
-                                    if (K_Field_Get()->unk_28 != NULL) {
-                                        func_0018c0c0(K_Field_Get()->unk_28, 0);
+                                    if (K_Field_Get()->partyPanelTask != NULL) {
+                                        func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
                                     }
                                     if (K_Field_Get()->footstepOwner != NULL) {
                                         func_0018eb30(K_Field_Get()->footstepOwner, 0);
@@ -1895,7 +1895,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                     } else if (K_Field_Get()->tableData[hitIndex].showPrompt == 0 || (gPads[HPAD_PORT_1].btn[0].justPressed & 0x40)) {
                         work->objScrTask = scrCreateTaskFromScriptMemory(0xa, K_Field_Get()->fieldBuffer, K_Field_Get()->fieldBufferSize, K_Field_Get()->tableData[hitIndex].scriptIndex);
                         K_Encount_SetPaused(1);
-                        K_Support_SetPeriodicDisabled(K_Field_Get()->unk_20, 1);
+                        K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                         K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                         K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 1);
                         FUN_004532d0(1);
@@ -1903,8 +1903,8 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                         if (K_Field_Get()->mapTask != NULL) {
                             FUN_00429e80(K_Field_Get()->mapTask, 0);
                         }
-                        if (K_Field_Get()->unk_28 != NULL) {
-                            func_0018c0c0(K_Field_Get()->unk_28, 0);
+                        if (K_Field_Get()->partyPanelTask != NULL) {
+                            func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
                         }
                         if (K_Field_Get()->footstepOwner != NULL) {
                             func_0018eb30(K_Field_Get()->footstepOwner, 0);
@@ -1925,18 +1925,18 @@ noFldHit:
                         work->promptShown = 1;
                     }
                     if (gPads[HPAD_PORT_1].btn[0].justPressed & 0x40) {
-                        work->objScrTask = scrCreateTaskFromHeader(0xa, partyUnit->unk_1b4, 9);
+                        work->objScrTask = scrCreateTaskFromHeader(0xa, partyUnit->scrMemory, 9);
                         K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                         K_Encount_SetPaused(1);
-                        K_Support_SetPeriodicDisabled(K_Field_Get()->unk_20, 1);
+                        K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                         K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 1);
                         FUN_004532d0(1);
                         FUN_004350e0(0, 1);
                         if (K_Field_Get()->mapTask != NULL) {
                             FUN_00429e80(K_Field_Get()->mapTask, 0);
                         }
-                        if (K_Field_Get()->unk_28 != NULL) {
-                            func_0018c0c0(K_Field_Get()->unk_28, 0);
+                        if (K_Field_Get()->partyPanelTask != NULL) {
+                            func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
                         }
                         if (K_Field_Get()->footstepOwner != NULL) {
                             func_0018eb30(K_Field_Get()->footstepOwner, 0);
@@ -2018,15 +2018,15 @@ swing:
         if (kwlnTaskExists(work->objScrTask) != 1) {
             K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 0);
             K_Encount_SetPaused(0);
-            K_Support_SetPeriodicDisabled(K_Field_Get()->unk_20, 0);
+            K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 0);
             K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 0);
             FUN_004532d0(0);
             FUN_004350e0(0, 0);
             if (K_Field_Get()->mapTask != NULL) {
                 FUN_00429e80(K_Field_Get()->mapTask, 1);
             }
-            if (K_Field_Get()->unk_28 != NULL) {
-                func_0018c0c0(K_Field_Get()->unk_28, 1);
+            if (K_Field_Get()->partyPanelTask != NULL) {
+                func_0018c0c0(K_Field_Get()->partyPanelTask, 1);
             }
             if (K_Field_Get()->footstepOwner != NULL) {
                 func_0018eb30(K_Field_Get()->footstepOwner, 1);
@@ -2068,7 +2068,7 @@ swing:
         K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 1);
         FUN_004532d0(1);
         FUN_004350e0(0, 1);
-        K_Support_SetPeriodicDisabled(K_Field_Get()->unk_20, 1);
+        K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
         mdlAnimSetSpeed(gFldUnitsPc[0].mdl, 0, 0.0f);
         battleEffectPos = mdlGetMatrix(work->target->mdl)->pos;
         battleEffectPos.y += 50.0f;
@@ -2164,7 +2164,7 @@ swing:
                     K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 1);
                     FUN_004532d0(1);
                     FUN_004350e0(0, 1);
-                    K_Support_SetPeriodicDisabled(K_Field_Get()->unk_20, 1);
+                    K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                     func_001c7830(&work->startInfo, work->target);
                     kind = FUN_004353f0(work->target);
                     if (kind == 3 || kind == 5) {
@@ -2231,7 +2231,7 @@ swing:
                 K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 1);
                 FUN_004532d0(1);
                 FUN_004350e0(0, 1);
-                K_Support_SetPeriodicDisabled(K_Field_Get()->unk_20, 1);
+                K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                 mdlAnimSet(work->target->mdl, 0, 3, 0, 0);
                 func_001d5c10(K_Field_Get()->cameraCtlTask, work->cameraType);
                 if (datGetScenarioMode() == 1) {
@@ -2261,17 +2261,17 @@ swing:
         if (btlFadeAllowsBattleTransition() != 0 && K_FldUnit_SetupAllEcUnits() != 0) {
             K_FldDungeon_StopEffectEpl();
             func_001cd790(work->drawCmdTask, 0);
-            if (K_Field_Get()->unk_1c != NULL) {
-                kwlnTaskDestroyWithHierarchy(K_Field_Get()->unk_1c);
-                K_Field_Get()->unk_1c = NULL;
+            if (K_Field_Get()->transWallTask != NULL) {
+                kwlnTaskDestroyWithHierarchy(K_Field_Get()->transWallTask);
+                K_Field_Get()->transWallTask = NULL;
             }
             if (K_Field_Get()->mapTask != NULL) {
                 kwlnTaskDestroyWithHierarchy(K_Field_Get()->mapTask);
                 K_Field_Get()->mapTask = NULL;
             }
-            if (K_Field_Get()->unk_28 != NULL) {
-                kwlnTaskDestroyWithHierarchy(K_Field_Get()->unk_28);
-                K_Field_Get()->unk_28 = NULL;
+            if (K_Field_Get()->partyPanelTask != NULL) {
+                kwlnTaskDestroyWithHierarchy(K_Field_Get()->partyPanelTask);
+                K_Field_Get()->partyPanelTask = NULL;
             }
             if (K_Field_Get()->playerPadTask != NULL) {
                 kwlnTaskDestroyWithHierarchy(K_Field_Get()->playerPadTask);
@@ -2412,7 +2412,7 @@ swing:
                 cdvd = (HCdvd*)1;
             }
             work->sceneCdvd = cdvd;
-            work->unk_70 = K_VPad_RequestFieldScript(K_Field_GetMajorId(K_Field_Get()->rootTask));
+            work->scriptRequest = K_VPad_RequestFieldScript(K_Field_GetMajorId(K_Field_Get()->rootTask));
             K_Field_Get()->flags38 |= 0x80000000;
             MT_Scene_Load(K_Field_GetMajorId(K_Field_Get()->rootTask), K_Field_GetMinorId(K_Field_Get()->rootTask));
             FUN_003b58c0(func_001bab40(K_Field_Get()->rootTask));
@@ -2423,11 +2423,11 @@ swing:
     case 17:
         if (K_FldEvent_InstallTableData(work->sceneCdvd) != 0) {
             work->sceneCdvd = NULL;
-            if (K_VPad_InstallFieldScript(work->unk_70, K_Field_GetMajorId(K_Field_Get()->rootTask)) != 0) {
-                work->unk_70 = 0;
+            if (K_VPad_InstallFieldScript(work->scriptRequest, K_Field_GetMajorId(K_Field_Get()->rootTask)) != 0) {
+                work->scriptRequest = 0;
                 if (func_001c0440() != 0 && func_001c0740() != 0 && K_FldUnit_AreAllEcModelsStreamed() != 0 && MT_Scene_TryLoadFinish() != 0) {
                     if (func_001dd600() == 1) {
-                        K_Field_Get()->unk_28 = h_permixefcCreatePartyPanelDrawProcTask(fldEventTask);
+                        K_Field_Get()->partyPanelTask = h_permixefcCreatePartyPanelDrawProcTask(fldEventTask);
                     }
                     work->eventType = 0x12;
                 }
@@ -2435,7 +2435,7 @@ swing:
         }
         break;
     case 18:
-        if (func_001dd600() != 1 || func_0018c0a0(K_Field_Get()->unk_28) != 0) {
+        if (func_001dd600() != 1 || func_0018c0a0(K_Field_Get()->partyPanelTask) != 0) {
             FUN_00453470(-1);
             K_FldEvent_PlaceExtraPartyInHeroCell(&work->startInfo);
             K_FldUnit_RestorePcUnits(1);
@@ -2456,7 +2456,7 @@ swing:
             K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 0);
             FUN_004532d0(0);
             FUN_004350e0(0, 0);
-            K_Support_SetPeriodicDisabled(K_Field_Get()->unk_20, 0);
+            K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 0);
             func_001d2610();
             func_001d2210();
             func_001d2a10();
@@ -2488,7 +2488,7 @@ swing:
                 FUN_00429e80(K_Field_Get()->mapTask, 1);
             }
             K_Field_Get()->playerPadTask = K_VPad_CreateTask(K_Field_Get()->rootTask, gFldUnitsPc[0].resrc->collisCtlTask, gFldUnitsPc[0].mdl);
-            K_Field_Get()->unk_1c = K_FldDungeon_CreateTransWallCtlTask(K_Field_Get()->rootTask, gFldUnitsPc[0].resrc->collisCtlTask);
+            K_Field_Get()->transWallTask = K_FldDungeon_CreateTransWallCtlTask(K_Field_Get()->rootTask, gFldUnitsPc[0].resrc->collisCtlTask);
             work->heroRes = (ResrcModelChar*)MT_Scene_GetRes(0x400);
             func_001a9850();
             if (gMtScene->fldMajorId == 0x1f) {
@@ -2536,18 +2536,18 @@ swing:
             if (work->interactableNpc->unkTask != NULL) {
                 func_001dd5e0(work->interactableNpc->unkTask, 1);
             }
-            K_Support_SetPeriodicDisabled(K_Field_Get()->unk_20, 0);
+            K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 0);
             K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 0);
             if (K_Field_Get()->mapTask != NULL) {
                 FUN_00429e80(K_Field_Get()->mapTask, 1);
             }
-            if (K_Field_Get()->unk_28 != NULL) {
-                func_0018c0c0(K_Field_Get()->unk_28, 1);
+            if (K_Field_Get()->partyPanelTask != NULL) {
+                func_0018c0c0(K_Field_Get()->partyPanelTask, 1);
             }
             if (K_Field_Get()->footstepOwner != NULL) {
                 func_0018eb30(K_Field_Get()->footstepOwner, 1);
             }
-            work->unk_fc = 0xa;
+            work->talkCooldown = 0xa;
             work->eventType = 1;
         }
         break;
@@ -2573,25 +2573,25 @@ swing:
             if (work->interactableNpc->unkTask != NULL) {
                 func_001dd5e0(work->interactableNpc->unkTask, 1);
             }
-            K_Support_SetPeriodicDisabled(K_Field_Get()->unk_20, 0);
+            K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 0);
             K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 0);
             work->objScrTask = NULL;
             if (K_Field_Get()->mapTask != NULL) {
                 FUN_00429e80(K_Field_Get()->mapTask, 1);
             }
-            if (K_Field_Get()->unk_28 != NULL) {
-                func_0018c0c0(K_Field_Get()->unk_28, 1);
+            if (K_Field_Get()->partyPanelTask != NULL) {
+                func_0018c0c0(K_Field_Get()->partyPanelTask, 1);
             }
             if (K_Field_Get()->footstepOwner != NULL) {
                 func_0018eb30(K_Field_Get()->footstepOwner, 1);
             }
-            work->unk_fc = 0xa;
+            work->talkCooldown = 0xa;
             work->eventType = 1;
         }
         break;
     case 23:
         if (func_001d1a90() != 0 && func_001d1ce0() != 0 && K_FldUnit_SetupAllEcUnits() != 0) {
-            kwlnTaskEnableFlags(K_Field_Get()->unk_1c, 0x20, 2);
+            kwlnTaskEnableFlags(K_Field_Get()->transWallTask, 0x20, 2);
             kwlnTaskEnableFlags(K_Field_Get()->cameraCtlTask, 0x20, 2);
             FUN_00455b50();
             K_FldUnit_ReleasePcSceneRes(1);
@@ -2644,7 +2644,7 @@ swing:
             }
             if (modelReady != 0) {
                 if (func_001dd600() == 1) {
-                    K_Field_Get()->unk_28 = h_permixefcCreatePartyPanelDrawProcTask(fldEventTask);
+                    K_Field_Get()->partyPanelTask = h_permixefcCreatePartyPanelDrawProcTask(fldEventTask);
                 }
                 if (K_Field_Get()->footstepOwner != NULL) {
                     func_0018eb30(K_Field_Get()->footstepOwner, 1);
@@ -2659,7 +2659,7 @@ swing:
         }
         break;
     case 26:
-        if (func_001dd600() != 1 || func_0018c0a0(K_Field_Get()->unk_28) != 0) {
+        if (func_001dd600() != 1 || func_0018c0a0(K_Field_Get()->partyPanelTask) != 0) {
             K_FldUnit_RestorePcUnits(1);
             func_001d19d0();
             if (func_001dd600() == 1) {
@@ -2680,8 +2680,8 @@ swing:
         if (K_FldUnit_SetupPcUnits() != 0 && K_FldUnit_SetupAllEcUnits() != 0 && func_001d1a90() != 0 && func_001d1ce0() != 0 &&
             (K_Field_Get()->mapTask == NULL || FUN_0042ba30() != 0)) {
             work->heroRes = (ResrcModelChar*)MT_Scene_GetRes(0x400);
-            K_FldDungeon_SetTransWallCollisionTask(K_Field_Get()->unk_1c, gFldUnitsPc[0].resrc->collisCtlTask);
-            func_00195710(K_Field_Get()->unk_1c, 0x20, 2);
+            K_FldDungeon_SetTransWallCollisionTask(K_Field_Get()->transWallTask, gFldUnitsPc[0].resrc->collisCtlTask);
+            func_00195710(K_Field_Get()->transWallTask, 0x20, 2);
             K_FldCamera_SetPlayerResrcByTypeid(K_Field_Get()->cameraCtlTask, gFldUnitsPc[0].resrc->base.resTypeId);
             func_00195710(K_Field_Get()->cameraCtlTask, 0x20, 2);
             func_001d1860(0);
@@ -2694,7 +2694,7 @@ swing:
             K_FldEvent_001cd650(K_Field_Get()->eventTask, 0);
             FUN_004532d0(0);
             FUN_004350e0(0, 0);
-            K_Support_SetPeriodicDisabled(K_Field_Get()->unk_20, 0);
+            K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 0);
             work->eventType = 1;
         }
         break;
@@ -2723,12 +2723,12 @@ swing:
     if (work->promptShown == 1) {
         RwV3d promptPos = mdlGetMatrix(gFldUnitsPc[0].mdl)->pos;
         promptPos.y += 200.0f;
-        if (gFldUnitsPc[0].unk_174 != NULL) {
-            func_001dd530(gFldUnitsPc[0].unk_174, &promptPos);
-            func_001dd5e0(gFldUnitsPc[0].unk_174, 1);
+        if (gFldUnitsPc[0].iconTask != NULL) {
+            func_001dd530(gFldUnitsPc[0].iconTask, &promptPos);
+            func_001dd5e0(gFldUnitsPc[0].iconTask, 1);
         }
-    } else if (gFldUnitsPc[0].unk_174 != NULL) {
-        func_001dd5e0(gFldUnitsPc[0].unk_174, 0);
+    } else if (gFldUnitsPc[0].iconTask != NULL) {
+        func_001dd5e0(gFldUnitsPc[0].iconTask, 0);
     }
     return KWLNTASK_CONTINUE;
 }

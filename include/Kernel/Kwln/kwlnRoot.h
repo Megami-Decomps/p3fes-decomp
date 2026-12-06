@@ -11,7 +11,7 @@ typedef struct RwRGBA RwRGBA;
 typedef struct KwlnRootWork
 {
     u32 state;
-    u32 unk_04;
+    KwlnTask* hmallocTask; // 0x04. Task of hmallocCreateTaskE (state 5), waited on with kwlnTaskExists in states 3 and 6
 } KwlnRootWork;
 
 KwlnTask* kwlnRootCreateTask();

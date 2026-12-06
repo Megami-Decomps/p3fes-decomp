@@ -62,7 +62,6 @@ EncounterGroupEntry* K_Encount_001d78c0(u32 mapId, u16 flag, u32 areaId)
     EncounterGroupEntry* candidate;
     u32 total;
     s32 multiplier;
-    EncounterAreaData (*rows)[20];
 
     chosen = NULL;
     map = mapId & 0xffff;
@@ -72,12 +71,11 @@ EncounterGroupEntry* K_Encount_001d78c0(u32 mapId, u16 flag, u32 areaId)
         (0x47 <= map && map < 0x4f))
     {
         areas = gFldEncountAreas;
-        group = gFldEncountGroups + areas[areaId & 0xffff].unk_06;
+        group = gFldEncountGroups + areas[areaId & 0xffff].objectGroupId;
     }
     else if (0x1f <= map && map < 0x28)
     {
-        rows = (EncounterAreaData (*)[20])gFldEncountMaps;
-        group = gFldEncountGroups + rows[map - 31][(flag & 0xffff) - 1].unk_06;
+        group = gFldEncountGroups + gFldEncountMaps[map - 31].areas[(flag & 0xffff) - 1].objectGroupId;
     }
     else
     {
@@ -339,8 +337,8 @@ void* func_001d7d40(KwlnTask* task)
             mdlAnimSetSpeed(work->pc[0]->mdl, 0, 1.0f);
             mdlAnimSet(work->ec[0]->mdl, 0, 3, 0, 1);
             mdlAnimSetSpeed(work->ec[0]->mdl, 0, 1.0f);
-            K_FldFrame_ClearMovePoints(work->pc[0]->unk_170);
-            K_FldFrame_ClearMovePoints(work->ec[0]->unk_170);
+            K_FldFrame_ClearMovePoints(work->pc[0]->moverTask);
+            K_FldFrame_ClearMovePoints(work->ec[0]->moverTask);
             encounter = (EncounterWork*)task->workData;
             encounter->pcTotal = encounter->pcCount;
             encounter->ecTotal = 0;
@@ -363,9 +361,9 @@ void* func_001d7d40(KwlnTask* task)
                     work->selectedFlatIndex = 0;
                 }
             }
-            if (K_Field_Get()->unk_28 != NULL)
+            if (K_Field_Get()->partyPanelTask != NULL)
             {
-                func_0018bee0(K_Field_Get()->unk_28, work->pc[0]->charId, 1);
+                func_0018bee0(K_Field_Get()->partyPanelTask, work->pc[0]->charId, 1);
             }
             work->state++;
             break;
@@ -403,10 +401,10 @@ void* func_001d7d40(KwlnTask* task)
                             if ((u32)unit->unk_184 < level)
                             {
                                 unit->unk_184 = level;
-                                if (K_Field_Get()->unk_28 != NULL)
+                                if (K_Field_Get()->partyPanelTask != NULL)
                                 {
-                                    func_0018bee0(K_Field_Get()->unk_28, unit->charId, 3);
-                                    scrCreateTaskFromScriptMemory(10, unit->unk_1b4, unit->scrSize, 8);
+                                    func_0018bee0(K_Field_Get()->partyPanelTask, unit->charId, 3);
+                                    scrCreateTaskFromScriptMemory(10, unit->scrMemory, unit->scrSize, 8);
                                 }
                             }
                         }
@@ -435,9 +433,9 @@ void* func_001d7d40(KwlnTask* task)
                     }
                     else
                     {
-                        if (K_Field_Get()->unk_28 != NULL)
+                        if (K_Field_Get()->partyPanelTask != NULL)
                         {
-                            func_0018bee0(K_Field_Get()->unk_28, (*pcSlot)->charId, 2);
+                            func_0018bee0(K_Field_Get()->partyPanelTask, (*pcSlot)->charId, 2);
                         }
                         if (mdlAnimGetId((*pcSlot)->mdl, 0) != 0x15)
                         {
@@ -592,9 +590,9 @@ void func_001d89b0(KwlnTask* task)
             }
             if (func_002ff790((*slot)->genusBase) == 0)
             {
-                if (K_Field_Get()->unk_28 != NULL)
+                if (K_Field_Get()->partyPanelTask != NULL)
                 {
-                    func_0018bee0(K_Field_Get()->unk_28, (*slot)->charId, 0);
+                    func_0018bee0(K_Field_Get()->partyPanelTask, (*slot)->charId, 0);
                 }
             }
         }

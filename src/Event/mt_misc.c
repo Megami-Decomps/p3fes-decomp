@@ -889,7 +889,7 @@ void FUN_00395810(EvtEventWork* work)
 void FUN_00395910(EvtEventWork* work)
 {
     if (work != NULL) {
-        work->unk_67c = 1;
+        work->resAxisRequest = 1;
     }
 }
 
@@ -1129,9 +1129,9 @@ void* mtMiscUpdateEventDraw3DTask(KwlnTask* task)
   if (RwCameraBeginUpdate(frame) != 0) {
     FUN_00395570(work);
     FUN_00395810(work);
-    if (work->unk_67c == 1) {
+    if (work->resAxisRequest == 1) {
       FUN_00386e50();
-      work->unk_67c = 0;
+      work->resAxisRequest = 0;
     }
     if (work->effectPending == 1) {
       color.r = 0x14;

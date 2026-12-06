@@ -85,10 +85,10 @@ typedef struct Field
     KwlnTask* effectSoundTask; // 0x10. Queues field effect sounds
     u32 mapObjectsEnabled; // 0x14. Passed as the enable argument for mapTask
     KwlnTask* mapTask;     // 0x18. Task whose work data is read by the smap/lmap code
-    KwlnTask* unk_1c;       // 0x1c
-    KwlnTask* unk_20;       // 0x20
+    KwlnTask* transWallTask; // 0x1c. Dungeon transparent-wall control task (K_FldDungeon_CreateTransWallCtlTask); the task argument of K_FldDungeon_SetTransWallCollisionTask
+    KwlnTask* supporterTask; // 0x20. Supporter process task (K_Support_CreateSupporterProcTask); the task argument of K_Support_SetPeriodicDisabled
     KwlnTask* reaperTask;   // 0x24. Task of the Reaper countdown (K_FldUnit_CreateEnemyPopSchedulerTask)
-    KwlnTask* unk_28;       // 0x28
+    KwlnTask* partyPanelTask; // 0x28. Party panel draw process task (h_permixefcCreatePartyPanelDrawProcTask); shown/hidden per character by func_0018c0c0 / func_0018bee0, destroyed in K_FldEvent_UpdateFldEventTask
     KwlnTask* footstepOwner; // 0x2c. Task updated by the location-label setter (func_0018e5c0)
     u8 unk_30[0x04];
     s32 unk_34;             // 0x34
@@ -141,13 +141,13 @@ typedef struct FldRootWork
     u32 state;                    // 0x00
     u32 unk_04;                   // 0x04
     u32 shouldShutdown;           // 0x08
-    s32 unk_0c;                   // 0x0c
+    s32 eventId;                  // 0x0c. Event id handed to the event reader FUN_00397ec0(eventId, variantId, field14, useAllocatedTables) by func_001ba5f0 (its param11); stored only, never read back
     u16 majorId;                  // 0x10
     u16 minorId;                  // 0x12
     u16 archiveId;                // 0x14
     u8 reserved16[2];
     s16 unk_18;                   // 0x18
-    s16 unk_1a;                   // 0x1a
+    s16 altMinorId;               // 0x1a. Alternate minor id of the field (MINORID, or MINORID + 100..700 for time of day and season): the event reader's out value, func_001ba5f0's last field parameter or K_Fldrc_GetAltMinorId; handed to FUN_003b5980 (MtScene.altMinorId), returned by func_001bab50
     u8 unk_1c[8];
     u32 tableRequest;             // 0x24. "field/table/hXXX_XXX.bin" request (K_FldEvent_RequestTableData), 1 when it is not needed
     void* scriptRequest;          // 0x28. "field/script/fXXX.bf" request (K_VPad_RequestFieldScript), 1 when it is not needed

@@ -241,7 +241,7 @@ typedef struct DatGlobal
     u32 savedFldMajorId;            // 0083a6ec
     u32 savedFldMinorId;            // 0083a6f0
     u32 savedDungeonFloor;          // 0083a6f4
-    u32 unk_44f8;                   // 0083a6f8
+    u32 scenarioIndex;              // 0083a6f8. Index into gCalendarScenarioTable (read by FUN_0017d810, set by func_0017d820; datCalendar.c adds one when a scenario action finishes and the debug pad steps it by one); saved as memory card chunk 0x24 (4 bytes)
     u8 unk_44fc[0x1c];              // 0083a6fc
     DatCalendarSlot calendarSlots[4]; // 0083a718
     u8 unk_4528[8];                 // 0083a728

@@ -24,7 +24,7 @@ typedef struct BcmActionEntry
     u16 id;        // 0x0c
     u16 unk_0e;    // 0x0e
     s32 value;     // 0x10. The AI tactic id (type 1)
-    u32 unk_14;    // 0x14
+    u32 selection; // 0x14. Selection result of the action (BcmWork.selectionResult, copied by FUN_002065A0 into the tactics row); passed as the second argument of func_002c0a50 with the unit at the end of the input
 } BcmActionEntry;
 
 typedef struct BcmHandlePair
@@ -45,8 +45,8 @@ typedef struct BcmPersonaRow
 typedef struct BcmWork
 {
     u32 flags;                     // 0x0000
-    u32 unk_0004;                  // 0x0004
-    u32 unk_0008;                  // 0x0008
+    u32 pendingDestroy;            // 0x0004. Teardowns waiting for the panel transition to end: bit 1 skill list (bcmDestroySkillList), 2 command resources (bcmDestroyCommandResources), 4 FUN_00204BE0; set by bcmFinishPanelTransition / FUN_00204AF0, bcmUpdate acts on each bit and clears it once bcmPanel0022b4e0() is 0; the input state waits for 0
+    u32 tutorialFlags;             // 0x0008. Tutorials pending when the command input begins (bcmBeginCommandInput): 1 current unit (bcmIsCurrentUnitTutorialPending), 2 tactics (bcmIsTacticsTutorialPending), 4 basic (bcmCanStartBasicTutorial); bcmUpdate reads it again when a tutorial ends
     u32 unk_000C;                  // 0x000C
     u32 state;                     // 0x0010
     u32 unk_0014;                  // 0x0014
@@ -56,13 +56,13 @@ typedef struct BcmWork
     s32 commandMessageIndex;                  // 0x0024
     BcmRow rows[8];                // 0x0028
     u8 unk_0068[8];                // 0x0068
-    s32 rowCount;                  // 0x0070
-    u32 unk_0074;                  // 0x0074
+    s32 rowShown;                  // 0x0070. Rows of the skill list that are shown, min(rowTotal, 4) (rowList.shown)
+    u32 rowTotal;                  // 0x0074. Rows of the skill list in total (bcmCreateSkillList; rowList.total, BcmPanel.listTotal)
     struct FrFontLineLayout* rowHandles[5];             // 0x0078
     struct FrFontLineLayout *listHandles[4]; // 0x008C
     s16 itemIds[0xE0];             // 0x009C
-    s32 itemCount;                 // 0x025C
-    s32 unk_0260;                  // 0x0260
+    s32 itemShown;                 // 0x025C. Item rows shown, up to 4 (FUN_00203030 sets it to the labels it created; itemList.shown)
+    s32 itemTotal;                 // 0x0260. Usable items in total (FUN_00202D70 counts them; itemList.total, BcmPanel.listTotal)
     struct FrFontLineLayout *handle264;     // 0x0264
     BcmPersonaRow personaRows[12]; // 0x0268
     struct FrFontLineLayout* personaHandles[4]; // 0x02C8
@@ -75,13 +75,13 @@ typedef struct BcmWork
     s32 handlePairCount;           // 0x03AC
     u32 ids3b0[10];                // 0x03B0
     struct FrFontLineLayout* overlayItemLabels[10]; // 0x03D8
-    s32 unk_0400;                  // 0x0400
-    s32 unk_0404;                  // 0x0404
+    s32 tacticsShown;              // 0x0400. Tactics rows shown, min(tacticsTotal, 4) (FUN_002057C0; tacticsList.shown)
+    s32 tacticsTotal;              // 0x0404. Tactics in total (FUN_002057C0; tacticsList.total)
     s32 types408[3];               // 0x0408
     struct FrFontLineLayout* overlayActionLabels[3];  // 0x0414
-    s32 unk_0420;                  // 0x0420
-    s32 unk_0424;                  // 0x0424
-    u32 unk_0428;                  // 0x0428
+    s32 targetTotal;               // 0x0420. Targets in total (FUN_00206740; targetList.total)
+    s32 targetShown;               // 0x0424. Target rows shown, min(targetTotal, 4) (targetList.shown)
+    u32 selectionResult;           // 0x0428. Result of the selection (bseGetSelectionResult once bseIsSelectionPending() is 0); FUN_002065A0 copies it into BcmActionEntry.selection
     u8 unk_042C[4];                // 0x042C
     BcmPanel panel;                // 0x0430
     u8 unk_7648[0xC];              // 0x7648
@@ -98,8 +98,8 @@ typedef struct BcmWork
     struct FrFontLineLayout* ownedLayout;                  // 0x779C
     u32 panelFlags;                // 0x77A0. Bits 1-6: one per command panel button
     s32 panelFadeFrame;                  // 0x77A4
-    FrFontLineLayout* unk_77A8;    // 0x77A8
-    FrFontLineLayout* unk_77AC;    // 0x77AC
+    FrFontLineLayout* detailLabel; // 0x77A8. Detail label of the open tactics/target list (FUN_003b0970 layout, copied to panel.overlay.detailLabel); released with frFontListReleaseWhenFaded
+    FrFontLineLayout* detailDescription; // 0x77AC. Detail description of the open tactics list (from sBcmTacticNames, copied to panel.overlay.detailDescription); released with frFontListReleaseWhenFaded when set
     u32 unk_77B0;                  // 0x77B0
 } BcmWork;
 

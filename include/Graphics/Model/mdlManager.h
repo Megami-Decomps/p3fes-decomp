@@ -69,7 +69,7 @@ typedef struct MdlAnimEntryTable
 {
     MdlAnimEntry* entries; // 0x00
     u16 count;             // 0x04
-    u16 unk_06;            // 0x06
+    u16 refCount;          // 0x06. Reference count: mdlCreateAnimEntryTable sets 1, mdlCopy adds one, func_003132c0 / mdlReleaseAnimEntryTable subtract one and release the table at 0
     u8 unkData[0x08];
 } MdlAnimEntryTable;
 
@@ -277,7 +277,7 @@ struct Model
     u16 id;                         // 0xd6. Usually, ids are linear. For 'MODEL_TYPE_FLDCHAR', id is composite (see 'MDL_FLDCHAR_*' macros)
     u16 flags;                      // 0xd8. See 'MDL_FLAG_*'
     RpClump* clump;                 // 0xdc
-    void* unk_e0;                   // 0xe0
+    struct KClumpFreeState* clumpState; // 0xe0. Clump render state (func_001a7570(clump), NULL when the clump has nothing to track; freed in mdlDestroy): func_003151d0 (planar shadow) and func_00315c20 pick the alpha test from its material lists, k_sceneDraw tests it with func_001a7660 / K_Clump_StateFlagIsSet
     u32 gsAlpha1Reg;                // 0xe4. ALPHA_1 GS register value to set
     u32 gsTest1Reg;                 // 0xe8. TEST_1 GS register value to set
     MdlAnimSlot animSlots[4];       // 0xec
@@ -294,9 +294,9 @@ struct Model
     f32 unk_39c;                    // 0x39c
     f32 unk_3a0;                    // 0x3a0
     f32 unk_3a4;                    // 0x3a4
-    u8 unk_3a8;                     // 0x3a8
-    u8 unk_3a9;                     // 0x3a9
-    u8 unk_3aa;                     // 0x3aa
+    u8 shadowAlpha;                 // 0x3a8. Current alpha of the planar black shadow (func_003151d0 steps it toward shadowAlphaTarget by shadowAlphaStep each frame and scales the shadow colour alpha by it / 255); mdlInit sets 0xa0
+    u8 shadowAlphaTarget;           // 0x3a9. Alpha the shadow fades to (mdlInit 0xa0; the battle colour and fade packets in btlMain.c set 0, 0x50 or 0xa0)
+    u8 shadowAlphaStep;             // 0x3aa. Alpha change per frame of the shadow fade, never stepping past the target (btlMainUpdateFadePacket sets alpha / totalFrames)
     u8 pad3ab;                      // 0x3ab
     f32 lookAtParamA;               // 0x3ac. Set by the battle effect look-at pass
     f32 lookAtParamB;               // 0x3b0

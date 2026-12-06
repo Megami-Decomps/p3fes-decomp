@@ -28,7 +28,7 @@ typedef struct BrCardWork
     s32 unk_14;                      // 0x0014
     u32 unk_18;                      // 0x0018
     u8 unk_1c[0x38];                 // 0x001c
-    s32 unk_54;                      // 0x0054
+    s32 enemyLevel;                  // 0x0054. Enemy level of the battle (func_001f4650 stores BrCardSetupParams.enemyLevel): func_001f3270 keeps the card ranges whose min..max contain it
     u32 level;                       // 0x0058
     u8 unk_5c[0x04];                 // 0x005c
     SflResourceManager resources;    // 0x0060

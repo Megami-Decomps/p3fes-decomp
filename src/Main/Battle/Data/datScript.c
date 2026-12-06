@@ -202,7 +202,7 @@ f32 FUN_0030fdf0(u32 term, s32 parameter)
             K_ASSERT(gDatScriptCtx.source != NULL, 0x122);
             result = (f32)(u32)FUN_00309080(gDatScriptCtx.source, 1);
         } else {
-            result = (f32)(u32)skill->unk_0e[0];
+            result = (f32)(u32)skill->hitRate;
         }
         break;
     case 18:
@@ -225,11 +225,11 @@ f32 FUN_0030fdf0(u32 term, s32 parameter)
         break;
     case 20:
         K_ASSERT(gDatScriptCtx.skillId < 0x1D0, 0x141);
-        result = (f32)(u32)gBtlSkillTable[gDatScriptCtx.skillId].unk_25[0];
+        result = (f32)(u32)gBtlSkillTable[gDatScriptCtx.skillId].critRate;
         break;
     case 21:
         K_ASSERT(gDatScriptCtx.skillId < 0x1D0, 0x145);
-        result = (f32)(u32)gBtlSkillTable[gDatScriptCtx.skillId].unk_25[1];
+        result = (f32)(u32)gBtlSkillTable[gDatScriptCtx.skillId].unk_26[0];
         break;
     case 22:
         result = 31000.0f;

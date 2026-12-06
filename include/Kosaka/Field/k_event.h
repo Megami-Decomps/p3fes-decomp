@@ -83,7 +83,7 @@ typedef struct FldEvent
     KwlnTask* battleTask;           // 0x64
     KwlnTask* campTask;             // 0x68
     HCdvd* sceneCdvd;               // 0x6c. Script file of the next field, loading
-    s32 unk_70;                     // 0x70
+    s32 scriptRequest;              // 0x70. Pending field script request: K_VPad_RequestFieldScript(majorId) result, handed to K_VPad_InstallFieldScript and cleared once that returns nonzero (like FldRootWork.scriptRequest)
     u8 unk_74[0x0c];
     FldCameraRuntimeCmr camera;     // 0x80. Saved while a battle runs
     s32 promptShown;                // 0xe0. 1 while an interaction prompt is shown
@@ -93,7 +93,7 @@ typedef struct FldEvent
     s32 equipmentId;                // 0xf0
     u32 cameraType;                 // 0xf4
     s32 unk_f8;                     // 0xf8
-    s32 unk_fc;                     // 0xfc
+    s32 talkCooldown;               // 0xfc. Talk cooldown in ticks: set to 10 when the event state returns to eventType 1, counted down every tick; the 0x40 button press only talks to an interactable NPC when it is 0
     const FldEventWeaponTiming* weaponTiming; // 0x100
     s32 retreatFrames;              // 0x104
     s32 lungeFrames;                // 0x108

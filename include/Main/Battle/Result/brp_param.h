@@ -19,8 +19,8 @@ typedef struct BrpParamEntry
     u32 drawHandle;             // 0x000
     u8 pad_004[0x0c];           // 0x004
     RwIm2DVertex draw[2][4];    // 0x010
-    s32 unk_210;                // 0x210
-    s32 unk_214;                // 0x214
+    s32 statValue;              // 0x210. Stat value 0..99 of the bar (func_00279580, datPersonaGetTotalStat): width 2 + 225 * value / 98 px, 0 empty, 99 full
+    s32 statGain;               // 0x214. Stat gain of the bar tip (func_002795f0, the initial bonus stat): tip width 3 + 224 * gain / 98 px, 0 none, 1 four px
     u8 pad_218[0x08];           // 0x218
     RwIm2DVertex panel18[4];    // 0x220
     RwIm2DVertex panel1b[4];    // 0x320

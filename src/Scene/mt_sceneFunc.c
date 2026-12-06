@@ -2397,12 +2397,12 @@ void func_003bd280(void)
         gComuTable.siteibi.total = gComuTable.size[0x60] / 24;
     }
     if (gComuTable.data[0x6a] != NULL) {
-        gComuTable.unk_5f0.data = gComuTable.data[0x6a];
-        gComuTable.unk_5f0.count = gComuTable.size[0x6a] / 4;
+        gComuTable.physicalConditions.data = gComuTable.data[0x6a];
+        gComuTable.physicalConditions.count = gComuTable.size[0x6a] / 4;
     }
     if (gComuTable.data[0x6b] != NULL) {
-        gComuTable.unk_5f8.data = gComuTable.data[0x6b];
-        gComuTable.unk_5f8.count = gComuTable.size[0x6b] / 6;
+        gComuTable.flagChanges.data = gComuTable.data[0x6b];
+        gComuTable.flagChanges.count = gComuTable.size[0x6b] / 6;
     }
     gComuTable.commands = (ComuCommandRow*)gComuTable.data[0x70];
     gComuTable.commandCount = gComuTable.size[0x70] / 10;
@@ -2445,7 +2445,7 @@ void func_003bd280(void)
     gComuTable.rules = (ComuSasoiRule*)gComuTable.data[0x83];
     gComuTable.ruleCount = gComuTable.size[0x83] / 12;
     gComuTable.gifts = (u16 (*)[4])gComuTable.data[0x84];
-    gComuTable.unk_684 = (f32*)gComuTable.data[0x85];
+    gComuTable.arcanaBonus = (f32*)gComuTable.data[0x85];
     gComuTable.giftThresholds = gComuTable.data[0x86];
     gComuTable.lookups = (ComuLookupRow*)gComuTable.data[0x87];
     gComuTable.lookupCount = gComuTable.size[0x87] / 6;
@@ -2473,14 +2473,14 @@ SiteibiEventTable* Comu_GetSiteibiEvtTable(void)
 
 ComuTableRef* func_003bd890(void)
 {
-  return &gComuTable.unk_5f0;
+  return &gComuTable.physicalConditions;
 }
 // FUN_003BD8A0
 
 
 ComuTableRef* func_003bd8a0(void)
 {
-  return &gComuTable.unk_5f8;
+  return &gComuTable.flagChanges;
 }
 #pragma push
 /* opt_loop_invariants on: measured off nd 43, object 236/240; on nd 0, object 236/240 (MATCH); retain on. */
@@ -2593,7 +2593,7 @@ float FUN_003bdb80(void)
 
 {
 
-  return *gComuTable.unk_684;
+  return *gComuTable.arcanaBonus;
 
 }
 // FUN_003BDBA0

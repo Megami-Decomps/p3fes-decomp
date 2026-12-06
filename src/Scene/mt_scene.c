@@ -83,7 +83,7 @@ void MT_Scene_Load(s32 fldMajorId, s32 fldMinorId)
     gMtScene->fldMajorId = fldMajorId;
     gMtScene->fldMinorId = fldMinorId;
     gMtScene->unk_14 = 0;
-    gMtScene->unk_16 = gMtScene->fldMinorId;
+    gMtScene->altMinorId = gMtScene->fldMinorId;
     gMtScene->resManager = resrcMngCreate();
 
     MT_Scene_CreateResLightChar(0);
@@ -123,11 +123,11 @@ void FUN_003b5980(short minorId)
     int timer;
 
     if ((gMtScene->flags & 1) != 0) {
-        if (gMtScene->unk_16 == minorId) {
+        if (gMtScene->altMinorId == minorId) {
             return;
         }
         gMtScene->flags |= 4;
-        gMtScene->unk_16 = minorId;
+        gMtScene->altMinorId = minorId;
         if ((gMtScene->flags & 2) != 0) {
             return;
         }
@@ -135,7 +135,7 @@ void FUN_003b5980(short minorId)
         K_Field_Get()->rcLoadState = timer;
         return;
     }
-    gMtScene->unk_16 = minorId;
+    gMtScene->altMinorId = minorId;
 }
 
 // FUN_003b5a10
@@ -240,7 +240,7 @@ void MT_Scene_Destroy(void)
     gMtScene->fldMajorId = -1;
     gMtScene->fldMinorId = -1;
     gMtScene->unk_14 = 0;
-    gMtScene->unk_16 = 0;
+    gMtScene->altMinorId = 0;
     gMtScene->shouldSortChars = false;
 
     func_004c43b0();
@@ -641,7 +641,7 @@ u16 MT_Scene_CreateResFld(u16 resId, void* data)
         }
         else
         {
-            res->unk_160 = data;
+            res->fieldData = data;
             res->base.flags |= 8;
         }
     }
@@ -997,9 +997,9 @@ void FUN_003b7090(u16 resTypeId)
             case RESRC_TYPE_FLD: {
                 ResrcFld* fld = (ResrcFld*)res;
 
-                if (fld->unk_160 != NULL) {
-                    func_001b3c90(fld->unk_160);
-                    fld->unk_160 = NULL;
+                if (fld->fieldData != NULL) {
+                    func_001b3c90(fld->fieldData);
+                    fld->fieldData = NULL;
                     printf("delete field res =0x%x\n", res);
                 }
                 break;

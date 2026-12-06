@@ -759,7 +759,6 @@ void K_FldCamera_LoadOpmap(void)
 u32 K_Encount_001d7300(u32 mapId, u16 flag, u32 areaId)
 {
     EncounterAreaData* areas;
-    EncounterAreaData (*rows)[20];
     EncountTable* table;
     s32 map;
     u16 groupId;
@@ -785,8 +784,7 @@ u32 K_Encount_001d7300(u32 mapId, u16 flag, u32 areaId)
     }
     else if (0x1f <= map && map < 0x28)
     {
-        rows = (EncounterAreaData (*)[20])gFldEncountMaps;
-        groupId = rows[map - 31][(flag & 0xffff) - 1].groupId;
+        groupId = gFldEncountMaps[map - 31].areas[(flag & 0xffff) - 1].groupId;
     }
     else
     {
@@ -863,7 +861,7 @@ u32 K_Encount_001d75f0(u16 mapId, u16 flag, u16 areaId)
     }
     else if (0x1e <= map && map < 0x28)
     {
-        result = gFldEncountMaps[map - 30].unk_00[3];
+        result = gFldEncountMaps[map - 30].areas[0].unk_03;
     }
     return result;
 }
@@ -885,7 +883,7 @@ u32 K_Encount_001d76e0(u16 mapId, u16 flag, u16 areaId)
     }
     else if (0x1e <= map && map < 0x28)
     {
-        result = gFldEncountMaps[map - 30].unk_00[2];
+        result = gFldEncountMaps[map - 30].areas[0].unk_02;
     }
     return result;
 }
@@ -911,7 +909,7 @@ u8 K_Encount_001d77d0(u32 mapId, u16 flag, u32 areaId)
     {
         EncounterMapData* table = gFldEncountMaps;
 
-        result = table[map - 30].unk_04;
+        result = table[map - 30].areas[0].unk_04;
     }
     return result;
 }

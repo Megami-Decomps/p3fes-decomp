@@ -1019,7 +1019,7 @@ void func_001f0ad0(KwlnTask *task, const BtlResult *params)
     work->cardParams.level = params->maxLevel;
     work->cardParams.enemyLevel = params->levelSum;
     work->cardParams.requestCode = params->encountId;
-    work->cardParams.unk_08 = params->killCount;
+    work->cardParams.killCount = params->killCount;
     work->cardParams.flags = 0;
     if ((params->flags & 2) != 0) {
         work->cardParams.flags |= 1;

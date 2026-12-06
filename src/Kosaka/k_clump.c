@@ -632,15 +632,15 @@ void* func_001a7570(void* clump)
 }
 
 // FUN_001a7660
-u32 func_001a7660(const u32* state)
+u32 func_001a7660(const KClumpFreeState* state)
 {
     if (state == NULL)
     {
         return 0;
     }
-    if (state[0] == 0 ||
-        (state[4] == 0 && state[3] == 0 && state[5] == 0 &&
-         state[9] == 0 && state[10] == 0))
+    if (state->active == 0 ||
+        (state->lists[2] == NULL && state->lists[1] == NULL && state->lists[3] == NULL &&
+         state->lists[7] == NULL && state->lists[8] == NULL))
     {
         return 0;
     }
@@ -648,13 +648,13 @@ u32 func_001a7660(const u32* state)
 }
 
 // FUN_001a76e0
-u32 K_Clump_StateFlagIsSet(const u32* state)
+u32 K_Clump_StateFlagIsSet(const KClumpFreeState* state)
 {
     if (state == NULL)
     {
         return 0;
     }
-    return state[8] != 0;
+    return state->lists[6] != NULL;
 }
 
 #pragma push

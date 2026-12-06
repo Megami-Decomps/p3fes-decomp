@@ -29,15 +29,15 @@ typedef struct FldUnitMdl
 /* Unit-control bytes saved by the party/enemy tasks and cleared on unit reset. */
 typedef struct FldUnitSavedState
 {
-    s8 spawnType;               // 0x198 in FldUnit (retail loads it signed)
+    s8 targetPc;                // 0x198 in FldUnit (retail loads it signed). Party slot the enemy was following: FUN_00455b50 saves YUnitCtlWork.targetPc here and Y_StParts_CreateEneThinkProcTask restores it
     u8 packedSpawnParams;       // 0x199. Two four-bit spawn parameters
     s8 mode;                    // 0x19a
     s8 wasPcMode5;              // 0x19b. Set when saving a PC in mode 5
-    s8 flag;                    // 0x19c
+    s8 paused;                  // 0x19c. Paused when saved: YUnitWork.paused (party) or YUnitCtlWork.paused (enemy) was 1 (FUN_00455b50); restored by Y_Misc_CreateNpcThinkProcTask / Y_StParts_CreateEneThinkProcTask
 } FldUnitSavedState;
 typedef char FldUnitSavedStateSizeCheck[(sizeof(FldUnitSavedState) == 5) ? 1 : -1];
 
-// 272 bytes. Placement record of a unit: copied from the spawn table entry by the unit creators, FldUnit.unk_168 points at it.
+// 272 bytes. Placement record of a unit: copied from the spawn table entry by the unit creators, FldUnit.placement points at it.
 typedef struct FldUnitData
 {
     u8 unk_00[0x100];
@@ -57,16 +57,16 @@ typedef struct FldUnit
     Model* mdl;                  // 0x50
     ResrcModelChar* resrc;       // 0x54
     FldUnitData data;            // 0x58
-    void* unk_168;               // 0x168
-    KwlnTask* unk_16c;            // 0x16c
-    KwlnTask* unk_170;            // 0x170
-    KwlnTask* unk_174;            // 0x174
-    KwlnTask* unk_178;            // 0x178
+    void* placement;             // 0x168. Placement record: the unit's own 'data' (enemies, reapers), the scene spawn marker (party units) or a scene resource (Kyoto NPCs). Readers cast it to FldUnitData* (spawnPos, facing; k_unit.c) or YUnitData* (y_stparts.c), two views of one 0x110 record
+    KwlnTask* thinkTask;          // 0x16c. Think-proc task of the unit: Y_Misc_CreateNpcThinkProcTask (party), Y_StParts_CreateEneThinkProcTask (enemy), Y_StParts_CreateKyotoNpcThinkProcTask (Kyoto NPC); destroyed with the unit. Its workData is a YUnitWork/YNpcThinkWork, a YUnitCtlWork or a YUnitFxWork, by creator
+    KwlnTask* moverTask;          // 0x170. Collision mover task (K_FldFrame_CreateCollisMoverTask on resrc); the task argument of K_FldFrame_ClearMovePoints / AddMovePoint / SetMoverUpdateMode
+    KwlnTask* iconTask;           // 0x174. Field icon draw task (K_Support_CreateFieldIconDrawTask), attached to the model and shown/positioned by func_001dd5f0 / func_001dd5e0 / func_001dd530
+    KwlnTask* materialAnimTask;   // 0x178. Enemy material animation task (K_FldUnit_CreateEnemyMaterialAnimTask, enemy kind 2 only)
     struct KwlnTask* unk_17c;    // 0x17c. Sprite/effect task marker
-    KwlnTask* unk_180;            // 0x180
+    KwlnTask* badstatTask;        // 0x180. Bad status control task of a party unit (K_FldUnit_CreateBadstatCtlTask); its workData is a FldUnitStatusWork
     s32 unk_184;                  // 0x184
     s32 unk_188;                  // 0x188
-    s32 unk_18c;                  // 0x18c
+    s32 enemyKind;                // 0x18c. Enemy kind: 0 for party units, 1/2/3/5 written by the enemy creator from the encounter mode, 4 by K_FldUnit_CreateReaper; the row of gUnitRadiusTable that the enemy think code reads
     u32 scaleIdx;                // 0x190. Index for an array of different scale (RwV3d)
     s16 xGrid;                   // 0x194
     s16 zGrid;                   // 0x196
@@ -78,7 +78,7 @@ typedef struct FldUnit
     u16 heldItemAmount;          // 0x1ac
     u8 unkData5[0x02];
     HCdvd* scrCdvd;              // 0x1b0
-    void* unk_1b4;               // 0x1b4
+    void* scrMemory;             // 0x1b4. Copy of the unit's script file (RwCalloc(fileSize) + memcpy of scrCdvd's file memory, freed with the unit); the script memory handed to scrCreateTaskFromScriptMemory / scrCreateTaskFromHeader
     u32 scrSize;                 // 0x1b8
     u32 unk_1bc;                 // 0x1bc
 } FldUnit;
@@ -95,7 +95,7 @@ static inline DatUnit* fldGetMember(const FldUnit* unit, u32 index)
 typedef struct FldReaperWork
 {
     s32 state;     // 0x00
-    s32 unk_04;    // 0x04
+    s32 paused;    // 0x04. Countdown paused (1): written only by K_FldUnit_SetEnemyPopPaused, K_FldUnit_UpdateEnemyPopSchedulerTask returns early while it is 1
     s32 unk_08;    // 0x08
     s32 limit;     // 0x0c. Time limit in seconds (0: no limit)
     u32 elapsed;   // 0x10. Frames elapsed

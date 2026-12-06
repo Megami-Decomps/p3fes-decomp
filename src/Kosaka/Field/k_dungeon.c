@@ -50,8 +50,8 @@ void K_FldDungeon_DestroyBattleEffectTasks(void);
 s32 K_FldFrame_StartEplSlot(KwlnTask* eplTask, void* data);
 KwlnTask* func_001ba5f0(KwlnTask* parentTask, u16 majorId, u16 minorId, u16 param_4,
                          u16 param_5, u16 param_6, u32 flags, u8 param_8, u8 param_9,
-                         s16 param_10, s32 param_11, s32 param_12, s32 param_13,
-                         s32 param_14);
+                         s16 param_10, s32 eventId, s32 variantId, s32 field14,
+                         s32 useAllocatedTables);
 void func_001baa50(KwlnTask* fldRootTask, u32 enabled);
 
 extern void K_FldUnit_DestroyPcBadstatTasks(void);
@@ -80,20 +80,21 @@ typedef struct DungeonModelFadeWork
 typedef char DungeonModelFadeWorkSizeCheck[(sizeof(DungeonModelFadeWork) == 0x14) ? 1 : -1];
 extern void K_FldDungeon_DestroyTransWallCtlTask(KwlnTask* transWallTask);
 extern void func_001d0270(void);
+// 28 bytes. Payload of adminiChangeSeq(ADMINI_SEQ_FIELD): the field map to enter (K_Seq_CallField); same layout as CalendarFieldSequenceData (datCalendar.c) and ComuFieldSeqReq (comuTimerSequence.h)
 typedef struct
 {
-    u16 unk_00;
-    u16 unk_02;
+    u16 majorId; // 0x00. Field major id (K_Seq_CallField reads it as func_001ba5f0's majorId)
+    u16 minorId; // 0x02. Field minor id
     u16 unk_04;
     u16 unk_06;
-    u16 unk_08;
+    u16 altMinorId; // 0x08. Alternate minor id (script parameter 3; the field root derives it when 0)
     u8 unkData[0x12];
 } FieldSequenceData;
 typedef struct
 {
     u8 unkData[0x0c];
-    u32 unk_0c;
-    u32 unk_10;
+    u32 eventId; // 0x0c. Event id: the event reader's eventId (SeqField2.eventId in k_sequence.c)
+    u32 variantId; // 0x10. Variant id: the event reader's variantId
     u32 unk_14;
     u32 unk_18;
 } SocialLinkSequenceData;
@@ -1556,9 +1557,9 @@ void* K_FldDungeon_UpdateTask(KwlnTask* dungeonTask)
                                                   0,
                                                   0,
                                                   dungeon->fieldFlags,
-                                                  dungeon->floorsData[dungeon->currFloor].unk_06,
-                                                  dungeon->floorsData[dungeon->currFloor].unk_07,
-                                                  dungeon->floorsData[dungeon->currFloor].unk_04,
+                                                  dungeon->floorsData[dungeon->currFloor].minRooms,
+                                                  dungeon->floorsData[dungeon->currFloor].maxRooms,
+                                                  dungeon->floorsData[dungeon->currFloor].teleportChance,
                                                   -1,
                                                   -1,
                                                   -1,
@@ -1646,9 +1647,9 @@ void* K_FldDungeon_UpdateTask(KwlnTask* dungeonTask)
                                                   0,
                                                   0,
                                                   dungeon->fieldFlags,
-                                                  dungeon->floorsData[dungeon->currFloor].unk_06,
-                                                  dungeon->floorsData[dungeon->currFloor].unk_07,
-                                                  dungeon->floorsData[dungeon->currFloor].unk_04,
+                                                  dungeon->floorsData[dungeon->currFloor].minRooms,
+                                                  dungeon->floorsData[dungeon->currFloor].maxRooms,
+                                                  dungeon->floorsData[dungeon->currFloor].teleportChance,
                                                   -1,
                                                   -1,
                                                   -1,
@@ -2321,7 +2322,7 @@ void* K_FldDungeon_UpdateRmdFadeCtlTask(KwlnTask* task)
         }
 
         normalizedAlpha = (f32)color.a / 255.0f;
-        modelData = (DungeonMdlData*)work->modelFld->mdl->unk_e0;
+        modelData = (DungeonMdlData*)work->modelFld->mdl->clumpState;
 
         node = modelData->list08;
         while (node != NULL)
@@ -2526,9 +2527,9 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                             continue;
                         }
                         i = 0;
-                        while (i < ((FldrcRes*)fld->unk_160)->entryCount)
+                        while (i < ((FldrcRes*)fld->fieldData)->entryCount)
                         {
-                            entry = ((FldrcRes*)fld->unk_160)->entryRender[i];
+                            entry = ((FldrcRes*)fld->fieldData)->entryRender[i];
                             if (entry != NULL)
                             {
                                 node = entry->list14;
@@ -2913,10 +2914,10 @@ u32 FUN_001c2010(void)
 
     func_0017f8d0();
     memset(&data, 0, sizeof(data));
-    data.unk_00 = (u16)scrGetIntPara(0);
-    data.unk_02 = (u16)scrGetIntPara(1);
+    data.majorId = (u16)scrGetIntPara(0);
+    data.minorId = (u16)scrGetIntPara(1);
     data.unk_04 = (u16)scrGetIntPara(2);
-    data.unk_08 = (u16)scrGetIntPara(3);
+    data.altMinorId = (u16)scrGetIntPara(3);
     adminiChangeSeq(ADMINI_SEQ_FIELD, &data, 0x1c, false);
     func_001d0270();
 
@@ -2932,10 +2933,10 @@ u32 FUN_001c20b0(void)
     gMtScene->unk_14 = -1;
     func_0017f8d0();
     memset(&data, 0, sizeof(data));
-    data.unk_00 = (u16)scrGetIntPara(0);
-    data.unk_02 = (u16)scrGetIntPara(1);
+    data.majorId = (u16)scrGetIntPara(0);
+    data.minorId = (u16)scrGetIntPara(1);
     data.unk_04 = (u16)scrGetIntPara(2);
-    data.unk_08 = (u16)scrGetIntPara(3);
+    data.altMinorId = (u16)scrGetIntPara(3);
     adminiChangeSeq(ADMINI_SEQ_FIELD, &data, 0x1c, false);
     func_001d0270();
 
@@ -2949,8 +2950,8 @@ u32 FUN_001c2160(void)
     s32 cmdTimer;
 
     datSetActiveSocialLink(0xff);
-    data.unk_0c = (u32)scrGetIntPara(0);
-    data.unk_10 = (u32)scrGetIntPara(1);
+    data.eventId = (u32)scrGetIntPara(0);
+    data.variantId = (u32)scrGetIntPara(1);
     data.unk_14 = (u32)scrGetIntPara(2);
 
     cmdTimer = scrGetCmdTimer();
@@ -2979,8 +2980,8 @@ u32 FUN_001c2240(void)
 
     socialLink = scrGetIntPara(3);
     datSetActiveSocialLink((s16)socialLink);
-    data.unk_0c = (u32)scrGetIntPara(0);
-    data.unk_10 = (u32)scrGetIntPara(1);
+    data.eventId = (u32)scrGetIntPara(0);
+    data.variantId = (u32)scrGetIntPara(1);
     data.unk_14 = (u32)scrGetIntPara(2);
 
     cmdTimer = scrGetCmdTimer();
@@ -3038,7 +3039,7 @@ u32 FUN_001c23b0(void)
     {
         FldUnit* unit = &gFldUnitsPc[i];
 
-        task = unit->unk_16c;
+        task = unit->thinkTask;
         if (task != NULL)
         {
             kwlnTaskEnableFlags(task, KWLNTASK_FLAG_SUSPENDED, 0);

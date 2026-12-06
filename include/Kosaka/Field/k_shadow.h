@@ -21,7 +21,7 @@ typedef struct FldShadowMap
 } FldShadowMap;
 
 
-// The collision data a field resource points at (ResrcFld::unk_160).
+// The collision data a field resource points at (ResrcFld::fieldData).
 typedef struct FldShadowField
 {
     u8 unk_00[0x08];

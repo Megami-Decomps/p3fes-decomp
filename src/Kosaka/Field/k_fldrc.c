@@ -758,7 +758,7 @@ u32 K_Fldrc_Init(void)
                 K_Scene_SetFieldResVisible(1, 1);
             }
         }
-        gMtScene->cmrCdvd = FUN_001b6100(gMtScene->unk_16);
+        gMtScene->cmrCdvd = FUN_001b6100(gMtScene->altMinorId);
         if (gMtScene->fldMajorId >= 200) {
             RwCameraSetNearClipPlane(kwlnGetMainCamera(), 35.0f);
         }
@@ -778,7 +778,7 @@ u32 K_Fldrc_Init(void)
     }
         /* fall through */
     case 9:
-        if (K_Fldrc_ApplyEnv(gMtScene->cmrCdvd, gMtScene->unk_16)) {
+        if (K_Fldrc_ApplyEnv(gMtScene->cmrCdvd, gMtScene->altMinorId)) {
             gMtScene->cmrCdvd = K_FldCamera_RequestCmr();
             if (gMtScene->cmrCdvd != NULL) {
                 K_Field_Get()->rcLoadState = 10;
@@ -878,11 +878,11 @@ u32 K_Fldrc_Init(void)
     }
         /* fall through */
     case 40:
-        gMtScene->cmrCdvd = FUN_001b6100(gMtScene->unk_16);
+        gMtScene->cmrCdvd = FUN_001b6100(gMtScene->altMinorId);
         K_Field_Get()->rcLoadState = 41;
         /* fall through */
     case 41:
-        if (K_Fldrc_ApplyEnv(gMtScene->cmrCdvd, gMtScene->unk_16)) {
+        if (K_Fldrc_ApplyEnv(gMtScene->cmrCdvd, gMtScene->altMinorId)) {
             K_Field_Get()->rcLoadState = 999;
             break;
         }

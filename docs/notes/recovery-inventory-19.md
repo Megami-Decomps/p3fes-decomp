@@ -78,7 +78,7 @@ ladders in the caller, which is a steering spelling of the helper. What closed 1
   (retail computes both grid coordinates before either store); `(f32)411`-style int constants stay run-time `cvt.s.w`; `(s32)` of a float *local*
   keeps the `cvt.w.s` where a literal argument folds to an integer; scoped `opt_lifetimes on` (82 -> 0); the four-channel label blend is an inline
   helper `from + (to - from) * t` because retail's alpha channel keeps an unfolded `t * 0.0f` delta (`adda.s`/`madd.s` with a zero multiplicand) that a
-  literal expression folds away; `BrpParamEntry.unk_210/unk_214` and `BrpParamWork.cursorCol/cursorRow` are `s32`.
+  literal expression folds away; `BrpParamEntry.statValue/statGain` and `BrpParamWork.cursorCol/cursorRow` are `s32`.
 - Tooling: `build/s24_perm.py FILE FUNC MARKER --vars a,b,c [--random K]` tries every (or K random) declaration orders of the listed locals on the fnalign edit count.
   It found nothing for `func_00278550` (133 in all 300 orders) or `FUN_00227F30` (66).
 

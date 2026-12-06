@@ -2029,7 +2029,7 @@ u32 func_001c5980()
             }
         }
 
-        gFldUnitsPc[0].unk_180 = K_FldUnit_CreateBadstatCtlTask(NULL, &gFldUnitsPc[0]);
+        gFldUnitsPc[0].badstatTask = K_FldUnit_CreateBadstatCtlTask(NULL, &gFldUnitsPc[0]);
         K_FldUnit_RestorePcUnits(0);
         func_001d19d0();
         K_FldUnit_RestoreEcUnits();

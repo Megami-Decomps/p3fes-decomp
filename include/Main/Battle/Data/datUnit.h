@@ -72,14 +72,14 @@ typedef struct BtlEnemyData
     u16 skills[8];     // 0x0e
     u16 analyzeFlags;  // 0x1e
     u16 exp;           // 0x20
-    DatCalcSlotEntry entries[4]; // 0x22. Spoils: id, weight
-    u16 unk_32;        // 0x32. Flag the special spoil needs
-    u16 unk_34;        // 0x34. The special spoil id
-    u8 unk_36;         // 0x36. Its chance
+    DatCalcSlotEntry entries[4]; // 0x22. Spoils: reward persona/card id, weight (FUN_0030bde0 picks one by weight)
+    u16 specialSpoilFlag; // 0x32. Flag the special spoil needs: FUN_0030bde0 only rolls it when this flag is set (datGetFlag)
+    u16 specialSpoilId; // 0x34. The special spoil: a reward persona/card id (FUN_0030bde0 returns it, btlEfficacy stores it as result.rewards[].personaId), 0 for none
+    u8 specialSpoilChance; // 0x36. Percent chance of the special spoil (datCalcRand(100) < this)
     u8 unk_37;         // 0x37
-    u8 unk_38;         // 0x38. Second value returned by FUN_00309080
+    u8 attackHitRate;  // 0x38. Hit rate percent of the enemy's physical attack: FUN_00309080(unit, 1) returns it, damage term 17 uses it instead of the skill's hitRate
     u8 unk_39;         // 0x39
-    u16 unk_3a;        // 0x3a. First value returned by FUN_00309080
+    u16 attackPower;   // 0x3a. Power of the enemy's physical attack: FUN_00309080(unit, 0) returns it, damage term 19 uses it instead of the skill's power
     u16 skillId;       // 0x3c. Skill/weapon record the enemy attacks with
 } BtlEnemyData;
 

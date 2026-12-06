@@ -3112,7 +3112,7 @@ void FUN_003760a0(s32 column, s32 row, s32 style, EvtChildNode* entry, EvtEventW
         value = entry->payload.kindBlur.half04;
         break;
       case 10:
-        value = entry->unk_04;
+        value = entry->value;
         break;
       case 11:
       case 13:

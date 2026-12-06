@@ -55,26 +55,16 @@ typedef struct EncounterAreaData
     u8 unk_03;           // 0x03
     u8 unk_04;           // 0x04
     u8 unk_05;           // 0x05
-    u16 unk_06;          // 0x06
+    u16 objectGroupId;   // 0x06. Index of the object group (gFldEncountGroups) of the area: K_Encount_001d78c0 picks a weighted entry whose only caller (func_001d1fa0) uses it as a FldObjectWork pickup (type/variant); the enemy group is groupId
     u8 unk_08;           // 0x08
     u8 unk_09;           // 0x09
 } EncounterAreaData;
 typedef char EncounterAreaDataSizeCheck[(sizeof(EncounterAreaData) == 10) ? 1 : -1];
 
-// 200 bytes. Per-map encounter table record.
+// 200 bytes. Per-map encounter table record: twenty area records, the rows K_Encount_001d78c0 and K_FldCamera index with the flag.
 typedef struct EncounterMapData
 {
-    u8 unk_00[4];
-    u8 unk_04;           // 0x04
-    u8 unk_05;           // 0x05
-    u8 unk_06;           // 0x06
-    u8 unk_07;           // 0x07
-    u8 unk_08[0x0c];
-    u8 unk_14;           // 0x14
-    u8 unk_15;           // 0x15
-    u8 unk_16;           // 0x16
-    u8 unk_17;           // 0x17
-    u8 unk_18[0xc8 - 0x18];
+    EncounterAreaData areas[20];
 } EncounterMapData;
 typedef char EncounterMapDataSizeCheck[(sizeof(EncounterMapData) == 0xc8) ? 1 : -1];
 

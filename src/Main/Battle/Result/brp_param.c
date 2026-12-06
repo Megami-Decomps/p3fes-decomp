@@ -386,7 +386,7 @@ void func_002771f0(void)
         for (j = 0; j < 2; j++) {
             func_0021d950(entry->draw[j], color);
         }
-        switch (entry->unk_210) {
+        switch (entry->statValue) {
         case 0:
             barWidth = 0.0f;
             break;
@@ -394,7 +394,7 @@ void func_002771f0(void)
             barWidth = 229.0f;
             break;
         default:
-            barWidth = 2.0f + ((225.0f * (f32)entry->unk_210) / 98.0f);
+            barWidth = 2.0f + ((225.0f * (f32)entry->statValue) / 98.0f);
             break;
         }
         rect[0] = 108.0f;
@@ -419,7 +419,7 @@ void func_002771f0(void)
             alpha = 1.0f;
         }
         wobble = 0.8f + 0.2f * sinf(3.1415927f * (2.0f * ((f32)work->frame / 10.0f)));
-        switch (entry->unk_210) {
+        switch (entry->statValue) {
         case 0:
             barWidth = 0.0f;
             break;
@@ -427,10 +427,10 @@ void func_002771f0(void)
             barWidth = 229.0f;
             break;
         default:
-            barWidth = 2.0f + ((225.0f * (f32)entry->unk_210) / 98.0f);
+            barWidth = 2.0f + ((225.0f * (f32)entry->statValue) / 98.0f);
             break;
         }
-        switch (entry->unk_214) {
+        switch (entry->statGain) {
         case 0:
             tipWidth = 0.0f;
             break;
@@ -438,7 +438,7 @@ void func_002771f0(void)
             tipWidth = 4.0f;
             break;
         default:
-            tipWidth = 3.0f + ((224.0f * (f32)entry->unk_214) / 98.0f);
+            tipWidth = 3.0f + ((224.0f * (f32)entry->statGain) / 98.0f);
             break;
         }
         rect[0] = (108.0f + barWidth) - tipWidth;
@@ -731,7 +731,7 @@ void func_00279580(s32 index, u32 value)
 
     K_ASSERT(gBrpParamWork != NULL, 0x61);
     work = (BrpParamWork*)gBrpParamWork;
-    work->entries[index].unk_210 = value;
+    work->entries[index].statValue = value;
 }
 
 // FUN_002795f0
@@ -741,7 +741,7 @@ void func_002795f0(s32 index, u32 value)
 
     K_ASSERT(gBrpParamWork != NULL, 0x61);
     work = (BrpParamWork*)gBrpParamWork;
-    work->entries[index].unk_214 = value;
+    work->entries[index].statGain = value;
 }
 
 // FUN_00279660

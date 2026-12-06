@@ -133,7 +133,7 @@ void* FUN_003bf720(KwlnTask* task)
             invitingLink = gComuTimerInvitingLinkId;
             memset(&req, 0, sizeof(req));
             req.eventId = 0x329;
-            req.unk_10 = 1;
+            req.variantId = 1;
             req.unk_14 = invitingLink;
             adminiChangeSeq(3, &req, sizeof(req), 0);
             work->state = 2;
@@ -186,7 +186,7 @@ void* FUN_003bf950(KwlnTask* task)
         if (ComuTimerWork_Tick(work) == 1) {
             memset(&req, 0, sizeof(req));
             req.eventId = 0x32b;
-            req.unk_10 = 1;
+            req.variantId = 1;
             req.unk_14 = 0;
             adminiChangeSeq(3, &req, 0x1c, 0);
             work->state = 2;
@@ -221,7 +221,7 @@ void* FUN_003bfae0(KwlnTask* task)
         if (ComuTimerWork_Tick(work)) {
             memset(&req, 0, sizeof(req));
             req.eventId = 0x328;
-            req.unk_10 = 1;
+            req.variantId = 1;
             req.unk_14 = 0;
             adminiChangeSeq(3, &req, 0x1c, 0);
             work->state = 2;
@@ -255,7 +255,7 @@ void* FUN_003bfc50(KwlnTask* task)
         linkId = DAT_007ce674;
         memset(&req, 0, sizeof(req));
         req.eventId = 0x32a;
-        req.unk_10 = 1;
+        req.variantId = 1;
         req.unk_14 = linkId;
         adminiChangeSeq(3, &req, 0x1c, 0);
         work->state = 2;
@@ -466,7 +466,7 @@ void* FUN_003c03f0(KwlnTask* task)
         if (ComuTimerWork_Tick(work)) {
             memset(&req, 0, sizeof(req));
             req.eventId = 0x8c;
-            req.unk_10 = 4;
+            req.variantId = 4;
             req.unk_14 = 0;
             adminiChangeSeq(3, &req, 0x1c, 0);
             work->state = 2;
@@ -507,7 +507,7 @@ void* FUN_003c0570(KwlnTask* task)
                 DAT_007ce670 = 0;
                 memset(&reqApr21, 0, sizeof(reqApr21));
                 reqApr21.eventId = 0x8d;
-                reqApr21.unk_10 = 1;
+                reqApr21.variantId = 1;
                 reqApr21.unk_14 = 0;
                 adminiChangeSeq(3, &reqApr21, 0x1c, 0);
                 work->state = 2;
@@ -516,7 +516,7 @@ void* FUN_003c0570(KwlnTask* task)
                 DAT_007ce670 = 0;
                 memset(&reqApr27, 0, sizeof(reqApr27));
                 reqApr27.eventId = 0x6f;
-                reqApr27.unk_10 = 2;
+                reqApr27.variantId = 2;
                 reqApr27.unk_14 = 0;
                 adminiChangeSeq(3, &reqApr27, 0x1c, 0);
                 work->state = 2;
@@ -569,7 +569,7 @@ void* FUN_003c07c0(KwlnTask* task)
                 reqEventId = eventId;
                 memset(&req, 0, sizeof(req));
                 req.eventId = reqEventId;
-                req.unk_10 = reqParam1;
+                req.variantId = reqParam1;
                 req.unk_14 = reqParam2;
                 adminiChangeSeq(3, &req, 0x1c, 0);
                 work->state = 2;
@@ -605,7 +605,7 @@ void* FUN_003c09a0(KwlnTask* task)
             uGpffffb980 = 0;
             memset(&req, 0, sizeof(req));
             req.eventId = 0x321;
-            req.unk_10 = 1;
+            req.variantId = 1;
             req.unk_14 = 0;
             adminiChangeSeq(3, &req, 0x1c, 0);
             work->state = 2;
@@ -664,7 +664,7 @@ void* FUN_003c0c30(KwlnTask* task)
         req.majorId = 7;
         req.minorId = 1;
         req.unk_04 = 0;
-        req.unk_08 = 0;
+        req.altMinorId = 0;
         adminiChangeSeq(2, &req, 0x1c, 0);
         work->state = 1;
         break;
@@ -778,7 +778,7 @@ void* FUN_003c0f20(KwlnTask* task)
                 reqEventId = eventId;
                 memset(&req, 0, sizeof(req));
                 req.eventId = reqEventId;
-                req.unk_10 = reqParam1;
+                req.variantId = reqParam1;
                 req.unk_14 = reqParam2;
                 adminiChangeSeq(3, &req, 0x1c, 0);
                 work->state = 2;
@@ -826,7 +826,7 @@ void* FUN_003c1150(KwlnTask* task)
     case 2:
         memset(&req, 0, sizeof(req));
         req.eventId = 0x32c;
-        req.unk_10 = 2;
+        req.variantId = 2;
         req.unk_14 = 0;
         adminiChangeSeq(3, &req, 0x1c, 0);
         work->state = 3;
@@ -863,7 +863,7 @@ void* FUN_003c1340(KwlnTask* task)
         req.majorId = 6;
         req.minorId = 3;
         req.unk_04 = 2;
-        req.unk_08 = 0;
+        req.altMinorId = 0;
         adminiChangeSeq(2, &req, 0x1c, 0);
         work->state = 1;
         break;
@@ -946,14 +946,14 @@ void* FUN_003c15d0(KwlnTask* task)
             case 2:
                 memset(&reqA, 0, sizeof(reqA));
                 reqA.eventId = 0x334;
-                reqA.unk_10 = 1;
+                reqA.variantId = 1;
                 reqA.unk_14 = linkId;
                 adminiChangeSeq(3, &reqA, 0x1c, 0);
                 break;
             case 1:
                 memset(&reqB, 0, sizeof(reqB));
                 reqB.eventId = 0x335;
-                reqB.unk_10 = 1;
+                reqB.variantId = 1;
                 reqB.unk_14 = linkId;
                 adminiChangeSeq(3, &reqB, 0x1c, 0);
                 break;
@@ -1016,14 +1016,14 @@ void* FUN_003c18c0(KwlnTask* task)
                 reqA.majorId = 7;
                 reqA.minorId = 1;
                 reqA.unk_04 = 5;
-                reqA.unk_08 = 0;
+                reqA.altMinorId = 0;
                 adminiChangeSeq(2, &reqA, 0x1c, 0);
             } else {
                 memset(&reqB, 0, sizeof(reqB));
                 reqB.majorId = 7;
                 reqB.minorId = 2;
                 reqB.unk_04 = 0;
-                reqB.unk_08 = 0;
+                reqB.altMinorId = 0;
                 adminiChangeSeq(2, &reqB, 0x1c, 0);
             }
             work->state = 2;

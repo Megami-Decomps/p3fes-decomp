@@ -107,7 +107,7 @@ u32 FUN_00454d00(RwV3d position);
 void Y_StParts_SetIconPosition(KwlnTask *task, f32 x, f32 y);
 void FUN_004563c0(KwlnTask *task, s8 selected);
 void FUN_004563d0(KwlnTask *task, RwV2d value);
-KwlnTask* Y_StParts_CreateWaitTask(KwlnTask *parent, s16 id, char arg);
+KwlnTask* Y_StParts_CreateWaitTask(KwlnTask *parent, s16 delayFrames, char arg);
 void FUN_0044d600(KwlnTask *task);
 u32 FUN_00458cb0(KwlnTask *task, char slot, char mode);
 void* Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task);

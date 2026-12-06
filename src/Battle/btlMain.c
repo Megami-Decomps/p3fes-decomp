@@ -2188,13 +2188,13 @@ u32 FUN_0029faa0(void* workData)
                         unit->mdl->unk_388 |= 0x10;
                         if ((work->flags & 1) != 0)
                         {
-                            unit->mdl->unk_3a9 = 0;
-                            unit->mdl->unk_3aa = 6;
+                            unit->mdl->shadowAlphaTarget = 0;
+                            unit->mdl->shadowAlphaStep = 6;
                         }
                         else
                         {
-                            unit->mdl->unk_3a9 = 0x50;
-                            unit->mdl->unk_3aa = 4;
+                            unit->mdl->shadowAlphaTarget = 0x50;
+                            unit->mdl->shadowAlphaStep = 4;
                         }
                         unit->mdl->lookAtParamA = 0.025f;
                         unit->mdl->lookAtParamB = 6.2831855f;
@@ -2365,11 +2365,11 @@ u32 FUN_002a0440(void* workData)
                 {
                     unit->mdl->unk_388 |= 2;
                     unit->mdl->unk_388 &= 0xeb;
-                    unit->mdl->unk_3a9 = 0;
-                    unit->mdl->unk_3aa = unit->mdl->unk_3a8;
+                    unit->mdl->shadowAlphaTarget = 0;
+                    unit->mdl->shadowAlphaStep = unit->mdl->shadowAlpha;
                     if (work->totalFrames != 0)
                     {
-                        unit->mdl->unk_3aa = unit->mdl->unk_3aa / work->totalFrames;
+                        unit->mdl->shadowAlphaStep = unit->mdl->shadowAlphaStep / work->totalFrames;
                     }
                 }
             }
@@ -2520,9 +2520,9 @@ u32 FUN_002a0440(void* workData)
                         unit->mdl->unk_388 |= 2;
                         unit->mdl->unk_39c = 1.25f * unit->mdl->unk_3a0;
                         unit->mdl->unk_3a4 = 0.1f;
-                        unit->mdl->unk_3a8 = 0;
-                        unit->mdl->unk_3a9 = 0xa0;
-                        unit->mdl->unk_3aa = 6;
+                        unit->mdl->shadowAlpha = 0;
+                        unit->mdl->shadowAlphaTarget = 0xa0;
+                        unit->mdl->shadowAlphaStep = 6;
                         unit->mdl->lookAtParamA = 1.0f;
                         unit->mdl->lookAtParamB = 6.2831855f;
                         if (unit->mdl->unk_39c > 1.0f)

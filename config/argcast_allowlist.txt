@@ -330,7 +330,6 @@ src/Graphics/Model/mdlManager.c | 00318d10 | (RwFrame*)sourceBytes | removing th
 src/Graphics/Model/mdlManager.c | inline:src/Graphics/Model/mdlManager.c:mdlMatrixFromTable | (RwFrame*)temp | removing the cast: illegal implicit conversion from 'unsigned char *' to 'struct RwFrame *'
 src/Graphics/primitive.c | 0035a290 | (f32*)&matrix | removing the cast: illegal implicit conversion from 'struct *' to 'int'
 src/Graphics/primitive.c | 0035a290 | (int)instance | removing the cast: illegal implicit conversion from 'struct *' to 'int'
-src/Kernel/Kwln/kwlnRoot.c | 00198650 | (KwlnTask*)work->unk_04 | removing the cast: illegal implicit conversion from 'unsigned int' to 'struct KwlnTask *'
 src/Kernel/h_fileSetup.c | 001934f0 | (const char*)entryB | removing the cast: illegal implicit conversion from 'unsigned char[272]' to 'const char *'
 src/Kernel/h_malloc.c | 00191af0 | return (void*)finish | removing the cast: illegal implicit conversion from 'unsigned int' to 'void *'
 src/Kernel/h_malloc.c | 00191ec0 | (u32*)(packet+0x10) | removing the cast: illegal implicit conversion from 'unsigned char *' to 'unsigned int *'

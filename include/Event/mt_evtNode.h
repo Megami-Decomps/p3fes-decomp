@@ -1534,7 +1534,7 @@ struct EvtChildNode
 {
     u16 start;                 // 0x00: start frame, the list sort key
     u16 unk_02;                // 0x02
-    s32 unk_04;                // 0x04: -1 on create
+    s32 value;                 // 0x04: kind-dependent value, -1 on create; saved as EvtSceneRecord.value by FUN_0038e660 and restored by FUN_003912f0 (the editor also copies menu->cursor118 into it); duration (0x02) is a different slot
     EvtShortQuad area;         // 0x08
     EvtChildPayload payload;   // 0x10
     s32 kind;                  // 0x38: parent node kind
@@ -2114,7 +2114,7 @@ typedef struct EvtEventWork
     u32 quadRequest;                // 0x670: one-shot request, set to 1 by FUN_00395550; FUN_00395570 draws the 0x200 square outline at (quadX, quadY) and clears it
     u32 quadX;                      // 0x674: x of the square's top-left corner (FUN_00395550 arg 0)
     u32 quadY;                      // 0x678: y of the square's top-left corner (FUN_00395550 arg 1)
-    u32 unk_67c;                    // 0x67c: set to 1 by FUN_00395910
+    u32 resAxisRequest;             // 0x67c: one-shot request, set to 1 by FUN_00395910; mtMiscUpdateEventDraw3DTask then calls FUN_00386e50 (axes at every resource of list 8, mt_evtMisc.c) and clears it
     u32 effectPending;              // 0x680: a polygon-movie effect start is waiting (FUN_00396270)
     RwV3d effectOffset;             // 0x684: offset the effect is placed at
     f32 effectScale;                // 0x690: effect scale (FUN_00396270)

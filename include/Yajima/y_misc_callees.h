@@ -99,8 +99,8 @@ KwlnTask *FUN_00427830(KwlnTask *parent, RwTexture *texture, YajimaVec2 position
                        YSpriteRect *size, YSpriteRect *rect, s32 blend);
 KwlnTask *FUN_00427a10(KwlnTask *parent, RwTexture *texture, YajimaVec2 position, RwRGBA color, f32 depth,
                        YSpriteRect *size, YSpriteRect *rect, s32 blend);
-KwlnTask *FUN_00427bf0(KwlnTask *parent, RwTexture *texture, YajimaVec2 position, RwRGBA color, f32 depth, f32 unk184,
-                       f32 unk188, f32 unk174, f32 unk178, YSpriteRect *rect);
+KwlnTask *FUN_00427bf0(KwlnTask *parent, RwTexture *texture, YajimaVec2 position, RwRGBA color, f32 depth, f32 width,
+                       f32 height, f32 u1, f32 v1, YSpriteRect *rect);
 void FUN_00427db0(KwlnTask *task, YajimaVec2 position);
 void FUN_00427de0(KwlnTask *task, u8 r, u8 g, u8 b, u8 a);
 void FUN_00427e20(f32 width, f32 height, KwlnTask *task);

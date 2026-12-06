@@ -46,14 +46,14 @@ typedef struct FldrcCloneRecord
 KwlnTask* func_001ba5f0(KwlnTask* parentTask, u16 majorId, u16 minorId,
                         u16 fieldParam4, u16 fieldParam5, u16 fieldParam6, u32 flags,
                         u8 fieldParam8, u8 fieldParam9, s16 fieldParam10,
-                        s32 eventParam0, s32 eventParam1, s32 eventParam2, s32 eventParam3);
+                        s32 eventId, s32 variantId, s32 field14, s32 useAllocatedTables);
 
 // 28-byte ADMINI_SEQ_FIELD2 payload.  The first 12 bytes are not read by this callback.
 typedef struct
 {
     u8 unused[0x0c];
-    s32 eventParam0; // 0x0c
-    s32 eventParam1; // 0x10
+    s32 eventId;     // 0x0c. Event id: func_001ba5f0's param eventId, FUN_00397ec0's eventId
+    s32 variantId;   // 0x10. Variant id: FUN_00397ec0's variantId
     s32 eventParam2; // 0x14
 } SeqField2;
 
@@ -109,13 +109,13 @@ void K_Seq_CallField2(s32 isRestored, void* seqData)
     SeqField2* fieldData;
 
     fieldData = (SeqField2*)seqData;
-    K_ASSERT(fieldData->eventParam0 != 0, 0x91);
+    K_ASSERT(fieldData->eventId != 0, 0x91);
 
     K_Field_Get()->rootTask = func_001ba5f0(NULL,
                                             0, 0, 0, 0, 0,
                                             0, 0, 0, 0,
-                                            fieldData->eventParam0,
-                                            fieldData->eventParam1,
+                                            fieldData->eventId,
+                                            fieldData->variantId,
                                             fieldData->eventParam2,
                                             0);
 }

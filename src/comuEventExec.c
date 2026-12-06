@@ -197,7 +197,7 @@ u32 FUN_003c33c0(ComuSasoiCandidate* record, s32* answerCount, s32 allowAnswers)
                         }
                         else if (FUN_003be1a0(record) == 1)
                         {
-                            datSetActiveSocialLink(record->unk_01);
+                            datSetActiveSocialLink(record->socialLink);
                             record->step = 2;
                         }
                         else
@@ -207,7 +207,7 @@ u32 FUN_003c33c0(ComuSasoiCandidate* record, s32* answerCount, s32 allowAnswers)
                     }
                     else if (FUN_003be1a0(record) == 1)
                     {
-                        datSetActiveSocialLink(record->unk_01);
+                        datSetActiveSocialLink(record->socialLink);
                         record->step = 2;
                     }
                     else
@@ -219,7 +219,7 @@ u32 FUN_003c33c0(ComuSasoiCandidate* record, s32* answerCount, s32 allowAnswers)
                     datSetFlagOn(0x989);
                     if (FUN_003be1a0(record) == 1)
                     {
-                        socialLink = record->unk_01;
+                        socialLink = record->socialLink;
                         datSetActiveSocialLink(socialLink);
                         if (func_0016e850(socialLink) > gComuNeglectDays[socialLink])
                         {
@@ -237,9 +237,9 @@ u32 FUN_003c33c0(ComuSasoiCandidate* record, s32* answerCount, s32 allowAnswers)
                     }
                     break;
                 case 2:
-                    if (datSocialLinkLevelIsNotZero(record->unk_01) == 1)
+                    if (datSocialLinkLevelIsNotZero(record->socialLink) == 1)
                     {
-                        func_0016e7a0(record->unk_01, datGetDaysSinceApr5());
+                        func_0016e7a0(record->socialLink, datGetDaysSinceApr5());
                     }
                     record->step = 4;
                     break;

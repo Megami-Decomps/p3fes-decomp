@@ -41,24 +41,24 @@ typedef struct RevMailSeqWork
 } RevMailSeqWork;
 typedef char RevMailSeqWorkSizeCheck[(sizeof(RevMailSeqWork) == 0xb8) ? 1 : -1];
 
-// 28 bytes. Payload of adminiChangeSeq(ADMINI_SEQ_FIELD): starts a social link event
+// 28 bytes. Payload of adminiChangeSeq(ADMINI_SEQ_FIELD2): starts a social link event (K_Seq_CallField2 reads 0x0c/0x10/0x14 as the event reader's arguments)
 typedef struct ComuTimerSeqReq
 {
     u8 unk_00[0x0c]; // 0x00
     u32 eventId;     // 0x0c
-    u32 unk_10;      // 0x10
+    u32 variantId;   // 0x10. Variant id: the event reader's variantId (writers store 1, 2, 4 or a prompt argument)
     u32 unk_14;      // 0x14
     u32 unk_18;      // 0x18
 } ComuTimerSeqReq;
 
-// 28 bytes. Payload of adminiChangeSeq(ADMINI_SEQ_FIELD2): changes the field map
+// 28 bytes. Payload of adminiChangeSeq(ADMINI_SEQ_FIELD): changes the field map (K_Seq_CallField reads the five u16 as func_001ba5f0's majorId, minorId, slot 0x04, slot 0x06, altMinorId)
 typedef struct ComuFieldSeqReq
 {
     u16 majorId;     // 0x00
     u16 minorId;     // 0x02
     u16 unk_04;      // 0x04
     u16 unk_06;      // 0x06
-    u16 unk_08;      // 0x08
+    u16 altMinorId;  // 0x08. Alternate minor id, always 0 here (the field root then derives it with K_Fldrc_GetAltMinorId)
     u8 unk_0a[0x12]; // 0x0a
 } ComuFieldSeqReq;
 
