@@ -108,7 +108,7 @@ extern char* PTR_s_battle_effect_SHADOW_S_BED_007cc6f0[1];
 extern void btlFormationResetState(BtlFormationWork* work);
 extern void func_002ba3a0(void* formation);
 extern void func_002ba900(void* formation);
-/* Work of the formation dispatch packet: the three arguments handed on to mdlSetFileStateTriple. */
+/* Work of the formation dispatch packet: the three arguments handed on to mdlEffectSetSelectedUnitsTriple. */
 typedef struct BtlFormationDispatchWork {
     BtlUnit* arg0;
     BtlUnit* arg1;
@@ -531,7 +531,7 @@ void btlEffectDestroyHandle(BtlEffectHandle* handle)
 }
 
 // FUN_002BBDC0
-void btlPacketSetValue(BtlEffectHandle* handle, s16 value)
+void btlEffectHandleSetFormationId(BtlEffectHandle* handle, s16 value)
 {
     if (handle->formationId != value)
     {
@@ -541,7 +541,7 @@ void btlPacketSetValue(BtlEffectHandle* handle, s16 value)
 }
 
 // FUN_002BBDF0
-s16 btlPacketGetValue(BtlEffectHandle* handle)
+s16 btlEffectHandleGetFormationId(BtlEffectHandle* handle)
 {
     return handle->formationId;
 }
@@ -594,7 +594,7 @@ void func_002bbe00(BtlEffectHandle* handle)
 }
 
 // FUN_002BBF80
-void btlPacketSetTag(BtlEffectHandle* handle, u32 value)
+void btlEffectHandleSetAlphaColor(BtlEffectHandle* handle, u32 value)
 {
     handle->color = (value & 0xFF000000) | 0xFFFFFF;
 }
@@ -892,7 +892,7 @@ BtlPacket* btlEffectCreateMessagePacket(const RwRGBA* color,u16 fadeMode)
 u32 btlFormationDispatchArgs(void* workData)
 {
     BtlFormationDispatchWork * work = workData;
-    mdlSetFileStateTriple(work->arg0, work->arg1, work->arg2);
+    mdlEffectSetSelectedUnitsTriple(work->arg0, work->arg1, work->arg2);
     return 1;
 }
 

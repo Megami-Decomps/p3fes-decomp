@@ -58,13 +58,6 @@ H_Pad_UpdateRumble 00103b10 upstream-map upstream:config/symbol_addrs.txt:0x0010
 H_Pad_StartRumblePattern 00103c30 upstream-map upstream:config/symbol_addrs.txt:0x00103C30
 H_Pad_StopRumble 00103cb0 upstream-map upstream:config/symbol_addrs.txt:0x00103CB0
 H_Pad_IgnoreRumbleCallback 00103cf0 upstream-map upstream:config/symbol_addrs.txt:0x00103CF0
-H_Pad_RwFreeRaw 00103d00 upstream-map upstream:config/symbol_addrs.txt:0x00103D00
-H_Pad_RwAllocateRaw 00103da0 upstream-map upstream:config/symbol_addrs.txt:0x00103DA0
-H_Pad_RwRealloc 00103f50 upstream-map upstream:config/symbol_addrs.txt:0x00103F50
-H_Pad_RwCalloc 00104040 upstream-map upstream:config/symbol_addrs.txt:0x00104040
-H_Pad_GetRwMemoryFunctions 001040f0 upstream-map upstream:config/symbol_addrs.txt:0x001040F0
-H_Pad_RwMalloc 00104140 upstream-map upstream:config/symbol_addrs.txt:0x00104140
-H_Pad_RwFree 00104280 upstream-map upstream:config/symbol_addrs.txt:0x00104280
 H_Dbprt_Init 001042e0 upstream-map upstream:config/symbol_addrs.txt:0x001042E0
 H_Dbprt_Flush 001043b0 upstream-map upstream:config/symbol_addrs.txt:0x001043B0
 H_Dbprt_Main 00104420 upstream-map upstream:config/symbol_addrs.txt:0x00104420
@@ -105,7 +98,7 @@ H_Snd_FUN_00109ae0 00109ae0 upstream-map upstream:config/symbol_addrs.txt:0x0010
 H_Snd_FUN_00109ca0 00109ca0 upstream-map upstream:config/symbol_addrs.txt:0x00109CA0; unit witnessed: assert h_snd.c (retail 0x007cb548)
 H_Snd_FUN_00109df0 00109df0 upstream-map upstream:config/symbol_addrs.txt:0x00109DF0
 H_Snd_FUN_0010a0e0 0010a0e0 upstream-map upstream:config/symbol_addrs.txt:0x0010A0E0
-sdkSndStartStream 0010a4e0 p4-twin P4's sdkSndStartStream: starts a stream on a sound bank with (bank, stream, variant, pan) and forwards the four words to func_0010db60; FUN_003b9610 calls it for footsteps (it was named scrClearTextBox from a stale guess)
+sdkSndStartStream 0010a4e0 inferred inferred: forwards its four words (bank, stream, variant, pan by the P4 reading) to func_0010db60, the h_sndcom cue start; 475 callers use it as the sound start (script SPU SE events, menus, battle); no twin entry and no retail string for the name; P4 names its counterpart (0x0045af60) the same
 H_Snd_StreamTaskUpdate 0010a5a0 upstream-map upstream:config/symbol_addrs.txt:0x0010A5A0
 H_Snd_StreamTaskDestroy 0010a6d0 upstream-map upstream:config/symbol_addrs.txt:0x0010A6D0
 H_Snd_StreamTaskIsFinished 0010a720 upstream-map upstream:config/symbol_addrs.txt:0x0010A720
@@ -417,29 +410,9 @@ hmallocWriteImage 00192230 inferred inferred: writes the two-word image descript
 hmallocWriteTile 001922a0 inferred inferred: writes the two-word tile descriptor from the tile and its field
 hmallocWriteScale 00192310 inferred inferred: writes the two-word scale descriptor and its 0x52 tag
 hmallocWriteSolid 00192370 inferred inferred: writes the two-word solid descriptor and its 0x53 tag
-hmallocTaskUpdateA 001923b0 inferred inferred: loads the named file (0x5e4c60) through the CDVD loader, stepping its state machine
-hmallocTaskDestroyA 00192480 inferred inferred: destroys the loader's CDVD resource
-hmallocCreateTaskA 001924d0 inferred inferred: creates the loader task with its work block
-hmallocTaskUpdateB 00192570 inferred inferred: loads the second file into memory and steps its state machine
-hmallocTaskDestroyB 001926a0 inferred inferred: destroys the second loader's CDVD resource
-hmallocCreateTaskB 00192710 inferred inferred: creates the second loader task with its work block
-hmallocTaskUpdateC 001927b0 inferred inferred: runs the heap-allocation step task driven by the callback table at 0x5e4d00, creating the step's child task and waiting for it
-hmallocTaskDestroyC 001928a0 inferred inferred: forwards to HMALLOC_ENGINE_FREE
-hmallocCreateTaskC 001928d0 inferred inferred: creates the step-C task with its work block
-hmallocTaskUpdateD 00192980 inferred inferred: runs the step task driven by the callback table at 0x5e4d20
-hmallocTaskDestroyD 00192a70 inferred inferred: forwards to HMALLOC_ENGINE_FREE
-hmallocCreateTaskD 00192aa0 inferred inferred: creates the step-D task with its work block
-hmallocTaskUpdateE 00192b50 inferred inferred: runs the step task that reads the float pair at 0x7cc0d8 and the 0x7e094e flag word, creating the per-step child task
-hmallocTaskDestroyE 00192db0 inferred inferred: forwards to HMALLOC_ENGINE_FREE
-hmallocCreateTaskE 00192de0 inferred inferred: creates the step-E task with its work block
 hmallocApplyInputTable 00192e70 inferred inferred: copies the 0x14-word input table at 0x5e4d80 and applies each entry's recorded value to its record and bit word
-hmallocTaskUpdateF 00193020 inferred inferred: runs the controller task: frees the two heap resources and creates the next allocation through the RwCalloc hook
-hmallocTaskDestroyF 00193320 inferred inferred: destroys the controller task and frees the two heap resources it holds
 hmallocStartController 001933d0 inferred inferred: creates the controller task (id 0x106f, name at 0x5e4e20) and records its handle
 hmallocPollController 00193460 inferred inferred: polls the controller task and clears the handle once the task has ended
-hmallocTaskUpdateG 001934f0 inferred inferred: runs the save step task: opens the handle, issues the file operation and waits for it to finish
-hmallocTaskDestroyG 001938b0 inferred inferred: forwards to HMALLOC_ENGINE_FREE
-hmallocCreateTaskG 001938e0 inferred inferred: creates the save step task under the parent's controller task
 main 00193980 upstream-map upstream:config/symbol_addrs.txt:0x00193980
 initAndLoop 001939b0 upstream-map upstream:config/symbol_addrs.txt:0x001939B0
 kwlnTaskRemoveFromList 001939d0 upstream-map upstream:config/symbol_addrs.txt:0x001939D0; unit witnessed: assert kwlnTask.c (retail 0x005e4e98)
@@ -468,8 +441,8 @@ kwlnTaskGetWorkData 00195540 upstream-map upstream:config/symbol_addrs.txt:0x001
 kwlnTaskAddChild 00195550 upstream-map upstream:config/symbol_addrs.txt:0x00195550
 kwlnTaskDetachParent 001955f0 upstream-map upstream:config/symbol_addrs.txt:0x001955F0; unit witnessed: assert kwlnTask.c (retail 0x005e4e98)
 kwlnTaskDetachAllChildren 00195690 upstream-map upstream:config/symbol_addrs.txt:0x00195690
-kwlnTaskEnableFlags 001956d0 inferred inferred: forwards to kwlnTaskSetFlags
-kwlnTaskDisableFlags 00195710 inferred inferred: forwards to kwlnTaskSetFlags
+kwlnTaskEnableFlags 001956d0 inferred inferred: kwlnTaskSetFlags(enabled=1, ...): sets the flag bits on the task (scope 0 one task, 2/3 hierarchies or lists)
+kwlnTaskDisableFlags 00195710 inferred inferred: kwlnTaskSetFlags(enabled=0, ...): clears the flag bits on the task
 kwlnTaskIsPriorityGateAOpen 00195750 inferred inferred: returns sTaskPriorityGateA != 1
 kwlnTaskSetPriorityGateB 00195770 inferred inferred: assigns sTaskPriorityGateB = enabled != 1
 kwlnTaskIsPriorityGateBOpen 00195790 inferred inferred: returns sTaskPriorityGateB != 1
@@ -812,11 +785,6 @@ Vpad_GetSegmentLength 001e7e30 p4-twin P4 0x004B7300 vpadGetSegmentLength
 effAfterHistoryIndex 001e8330 inferred inferred: returns the wrapped history index for the state's completed flags
 effAfterResetCommand 001eba50 inferred inferred: resets the command work's value and flags and restarts the effect
 effAfterRunCommands 001eba80 inferred inferred: runs the command list's entries and advances the cursor past each one's duration
-Vpad_HasEntries 001ed9e0 inferred inferred: returns whether the work block's request-flag halfword is non-zero
-Vpad_RefreshSelection 001eda90 p4-twin P4 0x004B5800 vpadRefreshEndpoints
-Vpad_MarkDirty 001eded0 inferred inferred: marks the vpad work dirty (flag 4) when its animation pack is active
-Vpad_Activate 001ee1d0 inferred inferred: activates the vpad work (flag 8) and links it through the request list when the pack is active
-Vpad_SetColor 001ee230 inferred inferred: stores a red/green/blue/alpha quad colour into the vpad work
 AfPackListAppend 001eefc0 p4-twin P4 0x004B6DA0 effAfPackListAppend
 AfPackIsActive 001ef000 p4-twin P4 0x004B6DE0 effAfPackIsActive
 brRoot001f1b60 001f1b60 upstream-map upstream:config/symbol_addrs.txt:0x001F1B60; unit witnessed: assert br_root.c (retail 0x00684578)
@@ -928,16 +896,15 @@ sflDataSetupFramePanel 0020a800 inferred inferred: sets up the frame panel's out
 sflDataSetupQuadPanel 0020ab30 inferred inferred: sets up the quad panel's corner vertices
 pscModelScreenPos 0020c320 inferred inferred: projects the model's position to screen space
 pscModelPanelScale 0020c500 inferred inferred: returns the panel scale for the model at the given size
-kwlnTaskSetValue38 0020c7a0 inferred inferred: installs the given value as the task's destroy callback (the task word at offset 0x38)
 pscBuildModelMatrix 0020ca90 inferred inferred: builds the model matrix from its position, rotation and scale
 pscPanelSetColor 0020cc80 inferred inferred: sets the panel's vertex colour
 pscPanelWriteVertexColors 0020ccc0 inferred inferred: writes the panel's per-vertex colours from its colour block
 pscModelBuildTileVertices 0020cf20 inferred inferred: builds the model panel's tiled vertex strip
 sflResDrawIndexedMesh 0020d500 inferred inferred: draws an indexed mesh through the render state and the primitive callbacks
-sflResSetSpriteScale 0020d630 p4-twin P4 0x0036B5A0 sflResSetSecondaryVector
-sflResSetSpritePosition 0020d650 p4-twin P4 0x0036B5C0 sflResSetPrimaryVector
-sflResGetSpritePosition 0020d670 inferred inferred: empty body (installed as a no-op hook)
-sflResSetSpriteRotation 0020d690 p4-twin P4 0x0036B600 sflResSetVector
+sflResSetSpriteScale 0020d630 inferred inferred: stores a Vec3 at +0x2C of the sfl resource; the callers (sfl_result.c) pass {10,10,10} = a scale (the byte-identical P4 function is named sflResSetSecondaryVector, which says nothing of scale)
+sflResSetSpritePosition 0020d650 inferred inferred: stores a Vec3 at +0x20; callers pass the computed panel / item position (the byte-identical P4 function is named sflResSetPrimaryVector)
+sflResGetSpritePosition 0020d670 inferred inferred: copies the sprite's position vector out through `value`; caller y_misc FUN_00418c70 reads an item's position with it
+sflResSetSpriteRotation 0020d690 inferred inferred: stores a Vec4 at +0x10; callers pass the xyz-w of an RtQuat built by RtQuatRotate (the byte-identical P4 function is named sflResSetVector)
 sflRes0020d6c0 0020d6c0 inferred inferred: returns the sprite data's frame count for the loader
 sflRes0020d710 0020d710 inferred inferred: sets up the sprite block's animation data
 sflRes0020d770 0020d770 inferred inferred: starts the sprite block's animation from the resource
@@ -966,7 +933,7 @@ sflResIsPersonaChangeSpritePending 0020ec00 inferred inferred: reports whether t
 sflResGetPersonaChangeSprite 0020ec50 inferred inferred: returns the persona-change sprite
 sflResDestroyPersonaChangeSprite 0020ecc0 inferred inferred: destroys the persona-change sprite and clears its loaded flag
 bppMain0020ed50 0020ed50 inferred inferred: registers the party panel's work block and clears its state words
-bppMain0020ed70 0020ed70 inferred inferred: forwards to K_ASSERT
+bppMain0020ed70 0020ed70 inferred inferred: asserts gBppMainWork (K_ASSERT line 0x43) and sets bit 0x80 of gBppMainWork->flags
 bppMain0020edc0 0020edc0 inferred inferred: shuts the party panel down and drops the work pointer
 bppMain0020edf0 0020edf0 inferred inferred: updates the party panel: walks the action's targets and refreshes each entry's status
 bppMain0020f260 0020f260 inferred inferred: advances the party panel's per-entry fade and transition timers
@@ -981,9 +948,9 @@ bppMain0020fa80 0020fa80 inferred inferred: enables the action overlay on a char
 bppMain0020fb60 0020fb60 inferred inferred: disables the action overlay on a character's party panel entry
 bppMain0020fc40 0020fc40 upstream-map upstream:config/symbol_addrs.txt:0x0020FC40; unit witnessed: assert bpp_main.c (retail 0x0068e208)
 bppMain0020fc90 0020fc90 upstream-map upstream:config/symbol_addrs.txt:0x0020FC90; unit witnessed: assert bpp_main.c (retail 0x0068e208)
-bppMain0020fce0 0020fce0 inferred inferred: forwards to K_ASSERT
-bppMain0020fd30 0020fd30 inferred inferred: forwards to K_ASSERT
-bppMain0020fd80 0020fd80 inferred inferred: forwards to K_ASSERT
+bppMain0020fce0 0020fce0 inferred inferred: asserts gBppMainWork (K_ASSERT line 0x43) and sets bit 0x20 of gBppMainWork->flags
+bppMain0020fd30 0020fd30 inferred inferred: asserts gBppMainWork (K_ASSERT line 0x43) and clears bit 0x20 of gBppMainWork->flags
+bppMain0020fd80 0020fd80 inferred inferred: asserts gBppMainWork (K_ASSERT line 0x43) and sets bit 0x40 of gBppMainWork->flags
 bppMain0020fdd0 0020fdd0 inferred inferred: clears the party panel's bit 0x40
 bsaMain0020fe20 0020fe20 inferred inferred: clears the status-effect work's second word
 bsaMainBeginAnalyze 0020fe30 inferred inferred: begins the analyze screen for a unit: sets the flags, copies the enemy data and fills the nine slots
@@ -1184,7 +1151,7 @@ bpTexEndRender 002550b0 inferred inferred: ends the card draw and releases the f
 bpTexResetNodes 00255130 inferred inferred: resets every card node to its initial pose and refreshes the node count
 sflCard00255170 00255170 upstream-map upstream:config/symbol_addrs.txt:0x00255170
 sflCard00255190 00255190 upstream-map upstream:config/symbol_addrs.txt:0x00255190
-bpTexSetTransitionPending 002551b0 inferred inferred: empty body (installed as a no-op hook)
+bpTexSetTransitionPending 002551b0 inferred inferred: ORs 0x400 into the flag word passed by the caller (sfl_root.c:619 passes &node->flags); the name's 'transition pending' reading of bit 0x400 is not evidenced here
 bpTexQueueNodePair 002551d0 inferred inferred: finds two nodes by index and queues the pair as a matching pair
 bpTexFindFreeNode 00255390 inferred inferred: returns the first node that is not in use, or NULL when every node is busy
 bpTexFindNodeByIndex 00255440 inferred inferred: walks the node list and returns the node with the given index
@@ -1377,7 +1344,7 @@ opMenu0026da10 0026da10 upstream-map upstream:config/symbol_addrs.txt:0x0026DA10
 opMenuSelectItem 0026da90 inferred inferred: moves the menu selection to the index and resets both items' states
 opMenuSelectSecondItem 0026db30 inferred inferred: moves the second menu list's selection to the index and resets both items' states
 opMenu0026dbd0 0026dbd0 upstream-map upstream:config/symbol_addrs.txt:0x0026DBD0; unit witnessed: assert op_menu.c (retail 0x0068ed20)
-opMenu0026dc20 0026dc20 inferred inferred: forwards to K_ASSERT
+opMenu0026dc20 0026dc20 inferred inferred: asserts sOpMenu (K_ASSERT line 0x87) and clears bit 0x20 of sOpMenu->flags
 opMenu0026dc70 0026dc70 upstream-map upstream:config/symbol_addrs.txt:0x0026DC70; unit witnessed: assert op_menu.c (retail 0x0068ed20)
 opMenu0026dcc0 0026dcc0 upstream-map upstream:config/symbol_addrs.txt:0x0026DCC0; unit witnessed: assert op_menu.c (retail 0x0068ed20)
 opWait0026dd60 0026dd60 upstream-map upstream:config/symbol_addrs.txt:0x0026DD60; unit witnessed: assert op_wait.c (retail 0x0068ed30)
@@ -1388,7 +1355,7 @@ opWait0026ebf0 0026ebf0 upstream-map upstream:config/symbol_addrs.txt:0x0026EBF0
 opWait0026ec50 0026ec50 upstream-map upstream:config/symbol_addrs.txt:0x0026EC50; unit witnessed: assert op_wait.c (retail 0x0068ed30)
 opWait0026eca0 0026eca0 upstream-map upstream:config/symbol_addrs.txt:0x0026ECA0; unit witnessed: assert op_wait.c (retail 0x0068ed30)
 opWaitReleaseMeshes 0026ed40 inferred inferred: frees the wait screen's two mesh resources
-opWait0026edb0 0026edb0 inferred inferred: forwards to opWait0026edd0
+opWait0026edb0 0026edb0 inferred inferred: wrapper that calls opWait0026edd0(); single retail caller is opRoot00265030 (00265390)
 opWait0026edd0 0026edd0 upstream-map upstream:config/symbol_addrs.txt:0x0026EDD0; unit witnessed: assert op_wait.c (retail 0x0068ed30)
 opWait0026ee30 0026ee30 upstream-map upstream:config/symbol_addrs.txt:0x0026EE30; unit witnessed: assert op_wait.c (retail 0x0068ed30)
 opWait0026ee80 0026ee80 upstream-map upstream:config/symbol_addrs.txt:0x0026EE80; unit witnessed: assert op_wait.c (retail 0x0068ed30)
@@ -1438,7 +1405,7 @@ adminiSeqCheckTest 0027ca40 upstream-map upstream:config/symbol_addrs.txt:0x0027
 adminiSeqCallBtl 0027ca70 upstream-map upstream:config/symbol_addrs.txt:0x0027CA70
 adminiSeqExitBtl 0027caa0 upstream-map upstream:config/symbol_addrs.txt:0x0027CAA0
 adminiSeqCheckBtl 0027cae0 upstream-map upstream:config/symbol_addrs.txt:0x0027CAE0
-adminiSeqCallFacility 0027cb10 inferred inferred: forwards to FUN_003e0780
+adminiSeqCallFacility 0027cb10 inferred inferred: the 'call' handler of row 7 (ADMINI_SEQ_FACILITY) of the retail admini sequence table at 0x0068f020 (word at 0x0068f074); passes the sequence data word to FUN_003e0780
 adminiSeqExitFacility 0027cb40 inferred inferred: returns 0
 adminiSeqCheckFacility 0027cb50 inferred inferred: returns FUN_003e0920() == 0
 btlGetUID 0027cb80 upstream-map upstream:config/symbol_addrs.txt:0x0027CB80
@@ -1787,8 +1754,6 @@ btlCameraDebugDraw 002a48f0 upstream-map upstream:config/symbol_addrs.txt:0x002A
 btlCamera002a4a70 002a4a70 inferred inferred: resets the battle camera's curve/key-frame state, history slot and work block for a new battle
 btlCameraFreeze 002a4c50 upstream-map upstream:config/symbol_addrs.txt:0x002A4C50
 btlCameraFrameAction 002a54f0 inferred inferred: frames the action: computes the unit and target sphere centres, blends the camera quaternion toward the action and writes the camera pose
-btlCameraFrameActionClose 002a5f40 inferred inferred: frames the action unit closed in, with the eye on the unit sphere centre
-btlCameraFrameActionQuarter 002a6560 inferred inferred: frames the action unit at the quarter-distance variant (kind 0x33)
 btlCameraSelectMode 002a7830 inferred inferred: chooses the camera mode for the current action from the command's target class, movement flag and unit genus
 btlCameraFrameActionTargeting 002a79f0 inferred inferred: frames a targeting action: computes the field of view from the range and the two units' distance
 btlCameraFrameActionPersona 002a8150 inferred inferred: frames a persona action: builds the pose from the persona's sphere centre and its direction
@@ -1801,7 +1766,6 @@ btlCameraNoop002adcc0 002adcc0 inferred inferred: empty body (installed as a no-
 btlCameraNoOp 002b1050 inferred inferred: empty camera hook (no work in this build)
 btlCameraFrameSweep 002b1060 inferred inferred: sweeps the camera around the action over a duration: rotates the eye about the unit and sets the two key poses
 btlCameraFrameFourPoseCurve 002b17a0 inferred inferred: builds the four-pose camera curve for a sweep, one key frame per quadrant
-btlCameraSelectPreset 002b2880 inferred inferred: selects the camera's phase speed from the action's target count, phase timer and the global speed constants
 btlCameraFrameSlerpTarget 002b2eb0 inferred inferred: slerps the camera quaternion toward the target frame and writes the camera pose
 btlCameraInitStateFree 002b32c0 inferred inferred: camera state table entry "FREE" (the {init, update, unk, unk, name} table at 0x00693a04 lists this function as its init callback); it was named btlAct_TARGET after a Persona 4 twin, which the table contradicts
 btlCameraInitStateCondition 002b3c60 inferred inferred: camera state table entry "CONDITION" (the {init, update, unk, unk, name} table at 0x00693a04 lists this function as its init callback); it was named btlAct_WIN_P after a Persona 4 twin, which the table contradicts
@@ -1841,9 +1805,6 @@ btlFormation002bb760 002bb760 inferred inferred: empty formation hook (no work i
 btlEffectAllocEntry 002bb9c0 inferred inferred: scans a 0x30-entry pool for a free bit, initialises the entry and returns it
 btlEffectFreeEntry 002bbac0 inferred inferred: finds an entry's pool index by pointer, releases its references and clears the used bit
 btlUnitResourceClearFlag 002bbbc0 inferred inferred: clears bit 0x200 in the flags of all 0x30 unit resources
-btlPacketSetValue 002bbdc0 inferred inferred: stores the placement slot index and marks the placement dirty when it changed
-btlPacketGetValue 002bbdf0 inferred inferred: returns ((BtlEffectPlacement *)placement)->slotIndex
-btlPacketSetTag 002bbf80 inferred inferred: stores a placement colour, keeping the low 0xffffff opaque
 btlEffectCreateLoadPacket 002bc680 inferred inferred: creates a 0x306 effect-load packet and installs its init and update callbacks
 btlEffectCreateReleasePacket 002bc7e0 inferred inferred: creates a 0x308 effect-release packet carrying the mode word
 btlEffectCreateMessagePacket 002bc890 inferred inferred: creates a 0x30a message packet: copies the colour bytes and stores the fade mode
@@ -1867,37 +1828,36 @@ btlFormationCurrentEntry 002c0880 inferred inferred: returns (u32)((BtlTargetSel
 btlFormationEntrySetSelected 002c08a0 inferred inferred: stores the key's target uid into the selection
 btlFormationEntryCopySelected 002c08b0 inferred inferred: copies the source selection's target uid into the destination
 btlEffectCollectGenusMask 002c09f0 inferred inferred: builds a zero-mask of the genera of the units in a target selection
-btlCond_ENHP 002c1490 p4-twin P4 0x001D98E0 btlCond_ENHP
-btlCond_FRLV_O 002c1590 p4-twin P4 0x001D99E0 btlCond_FRLV_O
-btlCond_ENLV_O 002c15e0 p4-twin P4 0x001D9A30 btlCond_ENLV_O
-btlCond_FRCNT 002c1650 p4-twin P4 0x001D9AA0 btlCond_FRCNT
-btlCond_ENCNT 002c16a0 p4-twin P4 0x001D9AF0 btlCond_ENCNT
+btlCond_ENHP 002c1490 p4-twin P4 0x001D98E0 btlCond_ENHP; suffix = retail AI-condition table 0x006971bc row 3 keyword 'ENHP'
+btlCond_FRLV_O 002c1590 p4-twin P4 0x001D99E0 btlCond_FRLV_O; suffix = retail AI-condition table 0x006971bc row 6 keyword 'FRLV_O'
+btlCond_ENLV_O 002c15e0 p4-twin P4 0x001D9A30 btlCond_ENLV_O; suffix = retail AI-condition table 0x006971bc row 7 keyword 'ENLV_O'
+btlCond_FRCNT 002c1650 p4-twin P4 0x001D9AA0 btlCond_FRCNT; suffix = retail AI-condition table 0x006971bc row 8 keyword 'FRCNT'
+btlCond_ENCNT 002c16a0 p4-twin P4 0x001D9AF0 btlCond_ENCNT; suffix = retail AI-condition table 0x006971bc row 9 keyword 'ENCNT'
 btlCond_MYBAD 002c1710 inferred inferred: runs the bad-status check for the action's unit
-btlCond_FRBAD 002c1740 p4-twin P4 0x001D9B90 btlCond_FRBAD
-btlCond_ENBAD 002c17b0 p4-twin P4 0x001D9C00 btlCond_ENBAD
-btlCond_SENSEI 002c1d90 p4-twin P4 0x001DA1B0 btlCond_SENSEI
+btlCond_FRBAD 002c1740 p4-twin P4 0x001D9B90 btlCond_FRBAD; suffix = retail AI-condition table 0x006971bc row 11 keyword 'FRBAD'
+btlCond_ENBAD 002c17b0 p4-twin P4 0x001D9C00 btlCond_ENBAD; suffix = retail AI-condition table 0x006971bc row 12 keyword 'ENBAD'
+btlCond_SENSEI 002c1d90 p4-twin P4 0x001DA1B0 btlCond_SENSEI; suffix = retail AI-condition table 0x006971bc row 20 keyword 'SENSEI'
 btlCond_MYHANSYA 002c1e10 inferred inferred: reports whether the unit's flag bit 0x2000000 (reflection) is set
 btlCond_MYKYUSYU 002c1e50 inferred inferred: reports whether the unit's flag bit 0x4000000 (absorption) is set
 btlCond_MYMUKOU 002c1e90 inferred inferred: reports whether the unit's flag bit 0x1000000 (null) is set
 btlCond_MYWEAK 002c1ed0 inferred inferred: reports whether the unit's flag bit 0x8000000 (weak) is set
-btlCond_MYUSESKIL 002c22d0 p4-twin P4 0x001DA6F0 btlCond_MYUSESKIL
-btlCond_MYGROUP 002c23c0 p4-twin P4 0x001DA7E0 btlCond_MYGROUP
-btlCond_TURN 002c24d0 p4-twin P4 0x001DA8F0 btlCond_TURN
-btlCond_TURN_O 002c24f0 p4-twin P4 0x001DA910 btlCond_TURN_O
-btlCond_MORE 002c25d0 p4-twin P4 0x001DA9F0 btlCond_MORE
+btlCond_MYUSESKIL 002c22d0 p4-twin P4 0x001DA6F0 btlCond_MYUSESKIL; suffix = retail AI-condition table 0x006971bc row 36 keyword 'MYUSESKIL'
+btlCond_MYGROUP 002c23c0 p4-twin P4 0x001DA7E0 btlCond_MYGROUP; suffix = retail AI-condition table 0x006971bc row 39 keyword 'MYGROUP'
+btlCond_TURN 002c24d0 p4-twin P4 0x001DA8F0 btlCond_TURN; suffix = retail AI-condition table 0x006971bc row 42 keyword 'TURN'
+btlCond_TURN_O 002c24f0 p4-twin P4 0x001DA910 btlCond_TURN_O; suffix = retail AI-condition table 0x006971bc row 43 keyword 'TURN_O'
+btlCond_MORE 002c25d0 p4-twin P4 0x001DA9F0 btlCond_MORE; suffix = retail AI-condition table 0x006971bc row 45 keyword 'MORE'
 btlCond_FRHANSYA_ST 002c25e0 inferred inferred: battle AI condition table name "FRHANSYA_ST" (the {function, name, flag} table at 0x006971bc pairs this function with it); the body tests the friendly side for a reflecting unit with the 0x180000 status mask, as btlCond_ENHANSYA_ST does for the enemy side
-btlCond_MYID 002c28a0 p4-twin P4 0x001DACC0 btlCond_MYID
-btlCond_ENWEAK_PAI 002c2be0 p4-twin P4 0x001DB040 btlCond_ENWEAK_PAI
-btlCond_ENWEAK_DW_PAI 002c2ca0 p4-twin P4 0x001DB100 btlCond_ENWEAK_DW_PAI
-btlCond_MYNOMAL 002c30f0 p4-twin P4 0x001DB580 btlCond_MYNOMAL
+btlCond_MYID 002c28a0 p4-twin P4 0x001DACC0 btlCond_MYID; suffix = retail AI-condition table 0x006971bc row 54 keyword 'MYID'
+btlCond_ENWEAK_PAI 002c2be0 p4-twin P4 0x001DB040 btlCond_ENWEAK_PAI; suffix = retail AI-condition table 0x006971bc row 58 keyword 'ENWEAK_PAI'
+btlCond_ENWEAK_DW_PAI 002c2ca0 p4-twin P4 0x001DB100 btlCond_ENWEAK_DW_PAI; suffix = retail AI-condition table 0x006971bc row 60 keyword 'ENWEAK_DW_PAI'
+btlCond_MYNOMAL 002c30f0 p4-twin P4 0x001DB580 btlCond_MYNOMAL; suffix = retail AI-condition table 0x006971bc row 62 keyword 'MYNOMAL'
 btlAICommandNomalCheckNoGate 002c3120 inferred inferred: runs the normal-action check with the gate disabled
-btlCond_ENNOMAL 002c3150 p4-twin P4 0x001DB620 btlCond_ENNOMAL
-btlCond_ENNOMAL_DW 002c3210 p4-twin P4 0x001DB6E0 btlCond_ENNOMAL_DW
-btlCond_ANALYZE 002c3270 p4-twin P4 0x001DB740 btlCond_ANALYZE
+btlCond_ENNOMAL 002c3150 p4-twin P4 0x001DB620 btlCond_ENNOMAL; suffix = retail AI-condition table 0x006971bc row 63 keyword 'ENNOMAL'
+btlCond_ENNOMAL_DW 002c3210 p4-twin P4 0x001DB6E0 btlCond_ENNOMAL_DW; suffix = retail AI-condition table 0x006971bc row 65 keyword 'ENNOMAL_DW'
+btlCond_ANALYZE 002c3270 p4-twin P4 0x001DB740 btlCond_ANALYZE; suffix = retail AI-condition table 0x006971bc row 66 keyword 'ANALYZE'
 btlAICommandSelectCandidates 002c3430 inferred inferred: walks the candidate actions, filters them by flag/status/order and fills the caller's candidate array
 btlAICommandPickMyBad 002c3e20 inferred inferred: returns (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 0, (FormationPredicate
 btlAICommandPickNotMyBad 002c3e60 inferred inferred: returns (s32)btlAICommandSelectCandidates(formation, flags, 0, 0, 1, (FormationPredicate
-btlEffectSelectSelfTarget 002c3ee0 p4-twin P4 0x001DC680 btlEffectSelectSelfTarget
 btlAICommandPickMyDown 002c43a0 inferred inferred: returns btlAICommandSelectCandidates(action, UNIT_BADSTATUS_DOWN, 0, 0, 0, (FormationPre
 btlAICommandPickNotMyDown 002c43e0 inferred inferred: returns btlAICommandSelectCandidates(action, UNIT_BADSTATUS_DOWN, 0, 0, 1, (FormationPre
 btlAICommandPickMyHansyaExcludingDown 002c4420 inferred inferred: returns (s32)btlAICommandSelectCandidates(formation, flags, 1048576, 0, 0, (FormationPre
@@ -1985,9 +1945,9 @@ btlSound002dcc40 002dcc40 inferred inferred: ages the battle sound block: counts
 btlSoundPlayBgm 002dcd30 upstream-map upstream:config/symbol_addrs.txt:0x002DCD30
 btlSoundStopBgmIfEnabled 002dce90 inferred inferred: stops the BGM when the battle's BGM flag is set
 btlSound002dced0 002dced0 inferred inferred: fades the BGM out over the given duration when the battle's BGM flag is set
-btlSound002dcf80 002dcf80 inferred inferred: forwards to func_0010a100
+btlSound002dcf80 002dcf80 inferred inferred: calls func_0010a100(channel, 0, fadeFrames), the h_snd channel stop with fade-out (mtMiscStopSoundChannel is the event-side caller of the same function); battle init stops channels 3 and 4 with it
 btlSoundCreateChannelCuePacket 002dd100 inferred inferred: creates a 0x902 channel-cue packet carrying the channel, cue and variant
-btlSoundStopChannel 002dd180 inferred inferred: forwards to H_Snd_FUN_0010a0e0
+btlSoundStopChannel 002dd180 inferred inferred: assigned to packet->initFunc by btlSoundCreateCuePacket; calls H_Snd_FUN_0010a0e0(0, work->channel) (stop the cue in the h_sndcom cue table)
 btlSoundPlayCue 002dd1b0 inferred inferred: plays the packet's cue on its channel with the stored variant
 btlSoundCreateCuePacket 002dd1f0 inferred inferred: creates a 0x901 cue packet whose init stops the channel and whose update plays the cue
 btlSoundInitSkillSEPacket 002dd270 upstream-map upstream:config/symbol_addrs.txt:0x002DD270
@@ -2138,7 +2098,7 @@ mdlStreamDestroy 00319910 upstream-map upstream:config/symbol_addrs.txt:0x003199
 mdlFileIsTypePac 0031d4f0 upstream-map upstream:config/symbol_addrs.txt:0x0031D4F0
 mdlFileResolvePackPath 0031d530 upstream-map upstream:config/symbol_addrs.txt:0x0031D530
 mdlEffectListDestroy 0031d790 inferred inferred: releases the effect list's nodes and frees the list block
-mdlFileEffectListClear 0031d7d0 inferred inferred: empty body (installed as a no-op hook)
+mdlFileEffectListClear 0031d7d0 inferred inferred: stores 0 at the list head pointer (*list = 0): clears the list
 mdlEffectListCallFlagged 0031dce0 inferred inferred: walks the list and calls back every node whose entry is flagged
 mdlEffectListSetUniformScale 0031dda0 inferred inferred: averages a scale triple and applies the uniform scale to every list node
 mdlEffectListReleaseNodes 0031de30 inferred inferred: frees the list's nodes after releasing their handles
@@ -2172,12 +2132,10 @@ mdlRetainU16Ref 00321050 inferred inferred: computes ((MdlFileReference *)wrappe
 mdlAppendU32Entry 00321070 inferred inferred: appends a value to a u32 list, growing the array when full
 kwlnSetDrawLayer 00321120 inferred inferred: stores the requested row into the draw-layer global
 kwlnGetDrawLayer 00321130 inferred inferred: returns the draw-layer global that kwlnSetDrawLayer (00321120) stores
-TnTaskUpdate 00321a60 p4-twin P4 0x00481980 tnTaskUpdate
-mdlEffectEvalSubPose 00322d10 inferred inferred: forwards to FUN_00322ab0
+mdlEffectEvalSubPose 00322d10 inferred inferred: evaluates the track player's current frame: mdlEffectAdvanceTrackQuad(instance, instance->tracks, output); 4 callers read the output pose (particle update, sprite, screen sprite)
 mdlEffectWrapTrackFrames 00322d40 inferred inferred: wraps every track's frame counter at its duration
 GeometryCloneBlock 00323640 inferred inferred: allocates and copies a geometry block so the clone owns its data
 GeometryBlockDestroy 003237c0 inferred inferred: releases the block's geometry resource and frees the block
-FldBootChain_Start 00323860 inferred inferred: forwards to initBootChainStart
 GeometryBlockSetFrameMatrix 00323880 inferred inferred: builds the block's frame matrix from a translation, basis and scale
 GeometryMatrixBuild 00323920 inferred inferred: composes a rotation-matrix basis with a translation and scale into an RwMatrix
 GeometryMatrixBuildCombined 00323a30 inferred inferred: composes two basis and scale pairs into one matrix
@@ -2188,7 +2146,7 @@ mdlEffectResolveRelPtrB 003245f0 inferred inferred: resolves the secondary relat
 mdlEffectGetPositionVec 00326160 inferred inferred: computes u_long128 value = ((MdlEffectObject*)object)->posi and returns value
 mdlEffectGetOrientationVec 00326170 inferred inferred: computes u_long128 value = ((MdlEffectObject*)object)->orie and returns value
 mdlEffectGetPackedColorWord 00326180 inferred inferred: returns ((MdlEffectObject*)object)->packedColor
-mdlEffectCopyRecord 00326190 inferred inferred: forwards to memcpy
+mdlEffectCopyRecord 00326190 inferred inferred: memcpy of one 0x90-byte effect root record (MdlEffectRoot); callers copy tree nodes in FUN_00324bd0/FUN_00325920
 mdlEffectFindNodeById 003261c0 inferred inferred: walks the node tree and returns the node with the given identifier
 ParticleAllocRecords 00326c70 p4-twin P4 0x004875D0 effParticleAllocRecords
 ParticleSetMaterialSlot 00326cf0 p4-twin P4 0x00487650 effParticleSetMaterialSlot
@@ -2198,18 +2156,14 @@ ParticleSetLinkedGroup 00326f00 p4-twin P4 0x00487860 effParticleSetLinkedGroup
 ParticleSetAuxResource 003271c0 p4-twin P4 0x00487BA0 effParticleSetAuxResource
 ParticleReleaseRecords 00327220 p4-twin P4 0x00487C00 effParticleReleaseRecords
 ParticleUpdateScaled 00327250 inferred inferred: advances one particle by a scaled time step
-ParticleReleaseEmitterAndUpdate 00329350 inferred inferred: releases the particle's emitter and updates the instance
 mdlEffectSetUnitWeight 003293a0 inferred inferred: forwards to FUN_003275d0
-ParticleReleaseEmitterAndProject 003293d0 inferred inferred: releases the emitter and projects the particle
-ParticleSetEmitterPosition 00329430 inferred inferred: forwards to mdlEffectStoreQuadA
+ParticleSetEmitterPosition 00329430 inferred inferred: mdlEffectStoreQuadA(the particle's emitter, position): stores the 16-byte position quad into the first parameter quad of the particle's emitter
 mdlEffectSetScaleAndNotify 003294a0 inferred inferred: sets the instance scale and notifies its listeners
 mdlFileEmitMaskedFrame1Packet 003294d0 inferred inferred: emits the masked frame-1 packet to the VU
 mdlFileRestoreFrame1Packet 00329550 inferred inferred: restores the frame-1 packet after the VU pass
 mdlFileEmitClamp1Packet 003295c0 inferred inferred: emits the clamp-1 packet with the given value
 mdlFileRestoreClamp1Packet 00329630 inferred inferred: restores the clamp-1 packet after the VU pass
 mdlEffectBuildBasisRows 003296a0 inferred inferred: builds the three basis rows of the effect matrix from an orientation
-mdlEffectCopyCameraOrigin 00329740 inferred inferred: copies the active camera's origin into the output
-mdlEffectCopyCameraAim 003297a0 inferred inferred: copies the active camera's aim point into the output
 mdlEffectAimDirection 00329800 inferred inferred: computes the direction from a position to the camera aim
 mdlFileBuildAxisRotation 00329890 inferred inferred: builds a rotation about the effect axis for an angle
 mdlEffectProjectAnchorDepth 003299b0 inferred inferred: projects the effect anchor and returns its depth
@@ -2247,7 +2201,7 @@ TrackReleaseSubobject 00332b30 p4-twin P4 0x004938B0 effTrackReleaseSubobject
 TrackUpdateSlots 00332b60 inferred inferred: advances every track slot of an instance
 TrackApplyWidth 00332e10 p4-twin P4 0x00493B90 effTrackApplyWidth
 TrackRefresh 00332f10 p4-twin P4 0x00493C90 effTrackRefresh
-TrackSetPosition 00333020 inferred inferred: forwards to mdlEffectStoreQuadA
+TrackSetPosition 00333020 inferred inferred: mdlEffectStoreQuadA(the track's path, position): stores the 16-byte position quad into the first parameter quad of the track's path
 TrackSetColor 00333080 inferred inferred: stores a packed colour into a track instance
 TrackSetScale 003330b0 inferred inferred: stores a scale into a track instance
 mdlEffectSlotSetZero 00333900 inferred inferred: zeroes one effect slot of an instance
@@ -2283,7 +2237,6 @@ RingCreateInstanceForRecord 003395a0 inferred inferred: returns FUN_003393d0(((M
 RingInstanceStop 003395d0 inferred inferred: stops a ring instance
 RingInstanceAdvance 00339620 inferred inferred: advances a ring instance
 RingInstanceUpdateIfActive 00339680 inferred inferred: updates a ring instance when it is active
-mdlAdvanceStateCallback 003396d0 inferred inferred: advances the model's state and calls its callback
 RingSetPackedColor 00339780 inferred inferred: stores a packed colour into a ring instance
 RingSetUniformScale 00339790 inferred inferred: stores a uniform scale into a ring instance
 RingSetVec3 003397b0 inferred inferred: stores a three-component vector into a ring instance
@@ -2314,8 +2267,8 @@ mdlEffectResetEmitterTicks 00347380 inferred inferred: resets the instance's emi
 mdlEffectIncrementCounter 00347390 inferred inferred: increments the instance's counter
 mdlEffectIncrementAndRender 00347cb0 inferred inferred: increments the counter and renders the instance
 mdlEffectSetWord5 00347cf0 inferred inferred: assigns instance[5] = value
-mdlEffectListClear 00348100 inferred inferred: empty body (installed as a no-op hook)
-mdlEffectAdvanceSequenceCallback 003482b0 inferred inferred: forwards to mdlEffectApplyShakeEnvelope
+mdlEffectListClear 00348100 inferred inferred: stores 0 at the list head pointer (*list = 0): clears the list; installed as a table hook
+mdlEffectAdvanceSequenceCallback 003482b0 inferred inferred: one frame of the shake sequence: applies the record's envelope at instance->frame then increments it (7979 flips)
 mdlEffectProjectBillboardQuad 00348340 inferred inferred: projects the billboard quad's vertices from the parameters
 effBlurFilterSpawnSlot 00349260 inferred inferred: spawns the blur filter's slot for an object
 effBlurFilterAdvanceSlots 00349620 inferred inferred: advances the blur filter's slots by one frame
@@ -2332,7 +2285,6 @@ effBlurFilterCopiedSetScale 0034b6a0 inferred inferred: blur filter: stores the 
 EffModelFree 0034c160 p4-twin P4 0x004AC0B0 effModelFree
 EffModelResetLayerTime 0034c320 p4-twin P4 0x004AC290 effModelResetLayerTime
 EffModelRollCycle 0034c350 inferred inferred: effect model: when the duration has elapsed it clamps the layer weight and advances the elapsed counter
-EffModelSetLookupIndex 0034c650 inferred inferred: effect model: stores the packed colour into the instance's tint word
 EffHelperFree 0034c890 inferred inferred: releases the helper's resource, each list entry and the list block, then frees the helper
 EffHelperClone 0034c940 inferred inferred: allocates a helper, copies 0x68 bytes of its data and re-links its references
 EffModelDrawableReset 0034cb60 inferred inferred: effect model: resets every child drawable, rewinds the model animation and clears the age
@@ -2341,20 +2293,18 @@ mdlEffectSetAllColors 0034d0d0 inferred inferred: writes the given RGBA into eve
 mdlEffectSetFlag40 0034d130 inferred inferred: sets bit 0x40 in the geometry's flag word
 ObjectParticleFree 0034d670 p4-twin P4 0x004AE650 effObjectParticleFree
 ObjectParticleReleaseSource 0034db00 inferred inferred: releases the object particle's source list
-ObjectParticleStorePosition 0034e420 inferred inferred: forwards to mdlEffectStoreQuadA
+ObjectParticleStorePosition 0034e420 inferred inferred: mdlEffectStoreQuadA(the object particle's list, position): stores the 16-byte position quad into the first parameter quad of the object particle's list
 ObjectParticleSetScale 0034e490 inferred inferred: stores the scale and applies it to the particle's emitter list
 DistortParticleFree 0034e610 inferred inferred: frees the distortion particle's texture, source list and table, then the particle
 DistortParticleUploadTexture 0034e7c0 inferred inferred: resolves the texture handle into the distortion particle's texture
 DistortParticleReleaseSource 0034e910 inferred inferred: releases the distortion particle's source list
 DistortParticleSeedRecord 0034e940 inferred inferred: seeds one distortion record with random phase, step, amplitude and size variation taken from the particle header
 DistortParticleUpdateRecords 0034f6b0 inferred inferred: advances the distortion emitter and updates each record's scroll, scale and amplitude from its source record
-frFontDrawListDefault 0034fb40 inferred inferred: forwards to FUN_0034f910
-btlCameraResetToDefault 0034fb70 inferred inferred: resets the effect node at the pointer by calling FUN_0034f910 with argument 1 (its callers' name; the body is an effect-node reset)
-DistortParticleStorePosition 0034fc30 inferred inferred: forwards to mdlEffectStoreQuadA
+DistortParticleStorePosition 0034fc30 inferred inferred: mdlEffectStoreQuadA(the distort particle's list, position): stores the 16-byte position quad into the first parameter quad of the distort particle's list
 DistortParticleSetScale 0034fca0 inferred inferred: stores the scale and applies it to the distortion particle's emitter list
 mdlEffectSetChildPositionVec 0034fdf0 inferred inferred: writes an xyz position with w = 0 and forwards it as the child's position
 mdlEffectSetEulerRotation 0034fe30 inferred inferred: builds a rotation matrix from the three scaled Euler angles and applies it
-mdlEffectSetPackedColor 0034ff90 inferred inferred: forwards to FUN_00326030
+mdlEffectSetPackedColor 0034ff90 inferred inferred: stores the packed RGBA word of the colour into an effect node through FUN_00326030; 15 callers set effect colours (event, menu, h_fade, sfl_card)
 mdlEffectBuildObjectMatrix 0034ffc0 inferred inferred: builds the object matrix: orientation basis rows plus the projected position
 mdlEffectGetPackedColor 00350040 inferred inferred: empty body (installed as a no-op hook)
 mdlEffectGetWord84 00350070 inferred inferred: returns ((MdlEffectObject *)instance)->unk84
@@ -2362,14 +2312,12 @@ mdlEffectSeqStart 003500a0 inferred inferred: stores the global effect sequence 
 mdlEffectSeqStep 00350110 inferred inferred: advances the global effect sequence by one frame and finishes it at the duration
 mdlEffectResetHelperAge 003505a0 inferred inferred: resets the helper instance's age
 mdlEffectIncrementHelperAge 003505b0 inferred inferred: increments the helper instance's age
-mdlEffectStoreWord 00351280 inferred inferred: empty body (installed as a no-op hook)
+mdlEffectStoreWord 00351280 inferred inferred: stores the value into the first word of the instance
 LineNovaInstanceStop 00352a80 inferred inferred: calls the kind's stop callback through the line-nova table and resets the age
 LineNovaInstanceAdvance 00352ad0 inferred inferred: calls the kind's advance callback through the line-nova table and increments the age
 LineNovaInstanceUpdateIfActive 00352b30 inferred inferred: calls the kind's update callback when the instance age is positive
 LineNovaInstanceAdvanceAndUpdate 00352b80 inferred inferred: advances the instance through the kind table, increments the age and calls the update callback when active
 ThunderSetFirstQuad 00352c10 inferred inferred: copies one 16-byte quad from source into destination and returns it
-mdlSetFileStatePair 00352c30 inferred inferred: stores the first two battle-effect units into the file-state table
-mdlSetFileStateTriple 00352c50 inferred inferred: stores three battle-effect units into the file-state table
 btlEplUnitIsSelected 00352c70 inferred inferred: reports whether a unit is in the effect selection table, matching the mask bits and the two reference slots
 btlEplStepColorPairFade 003539c0 inferred inferred: steps an effect colour towards the pair target: the fade-in/out scale from the params is applied to the source and destination colours
 btlEplStepColorValueTargetFade 00354b80 inferred inferred: steps an effect colour with the value target's multiplier applied
@@ -2490,7 +2438,7 @@ scrGetCmdTimer 0035f130 upstream-map upstream:config/symbol_addrs.txt:0x0035F130
 scrGetMesHandleIdx 0035f140 inferred inferred: returns sCurrScript->mesHandleIdx
 scrGetCurrent 0035f150 upstream-map upstream:config/symbol_addrs.txt:0x0035F150
 scrGetUnkF0 0035f160 inferred inferred: returns the current script's word at 0xf0
-scrComu0035f170 0035f170 inferred inferred: returns 1 (a script command that does nothing)
+scrComu0035f170 0035f170 inferred inferred: script command: reads integer parameter 0, passes it to func_0016dfb0 and returns 1 (it is not a no-op)
 scrComuIsSocialLinkOpen 0035f1b0 inferred inferred: returns whether the social link named by parameter 0 is open (its level is not zero)
 scrComuFindBestReverseLink 0035f210 inferred inferred: picks the highest-level open link among the six reverse link ids and returns its 1-based slot, or 0 when none qualifies
 scrComuFindBestForwardLink 0035f360 inferred inferred: picks the highest-level open link among the four forward link ids (0x7cca60-0x7cca66) and returns its 1-based slot
@@ -2583,8 +2531,8 @@ frTagTableGetArgument2 003af380 inferred inferred: returns *(u32 *)0x0095abe8
 frTagTableGetArgument3 003af390 inferred inferred: returns *(u32 *)0x0095abec
 frTagTableReadArguments01 003af3a0 inferred inferred: reads the two-byte argument pair at index 0 and 1 from the tag stream
 frTagTableReadArguments23 003af460 inferred inferred: reads the two-byte argument pair at index 2 and 3 from the tag stream
-frFontSlotFree 003afc30 inferred inferred: no function-level reason recorded (unit witnessed: assert frFont.c)
-frFontListRelease 003b0030 inferred inferred: no function-level reason recorded (unit witnessed: assert frFont.c)
+frFontSlotFree 003afc30 inferred inferred: RwFree(gFrFontManager.slots[slot & 0xff].resource); callers ed_res frees slots 6 and 7; retail unit frFont.c; unit witnessed: assert frFont.c
+frFontListRelease 003b0030 inferred inferred: walks a line list and its glyph chain dropping glyph->raster refCount, clearing the raster entry flag 1/references at 0 and freeing the cache node; callers frFont draw functions free the line after drawing (12 refs); retail unit frFont.c; unit witnessed: assert frFont.c
 thunk_FUN_003b0e04 003b0dd0 inferred inferred: sets the palette of every glyph of the line and of the lines before it
 thunk_FUN_003b0e54 003b0e20 inferred inferred: sets the colour of every glyph of the line and of the lines before it
 frFontSetFlagBits 003b0e70 inferred inferred: sets the font flag bits and returns the previous flags
@@ -2596,12 +2544,12 @@ frFontLoadSystemSlot 003b19a0 inferred inferred: loads the font data into the sy
 frFontNodeWidth 003b19d0 inferred inferred: returns the node's total width from its glyph advances and line height
 frFontBuildTextSimple 003b2940 inferred inferred: builds a text list from the string with the default vertical mode
 frFontMaskFlags 003b2a00 inferred inferred: masks a value with the font's flag mask
-frFontSetTextScale 003b2c60 inferred inferred: no function-level reason recorded (unit witnessed: assert frFont.c)
+frFontSetTextScale 003b2c60 inferred inferred: K_Assert("frFontEx.c", 0x13) on NULL then line->scale = scale: the unit literal frFontEx.c is inside the body; 31 callers pass 0.0f to hide or set a scale
 frFontGetHeight 003b35c0 inferred inferred: returns the font's line height for a font id from the table at 0x7cd4f8
-frFontRasterEvictExpired 003b3770 inferred inferred: no function-level reason recorded (unit witnessed: assert frFontRaster.c)
+frFontRasterEvictExpired 003b3770 inferred inferred: ages every raster cache entry (age-- unless in use) and moves entries with age<0 to the free list (source comment 'LRU eviction'); called once per frame by frFontUpdateFontManTask (156553 flips); retail unit frFontRaster.c; unit witnessed: assert frFontRaster.c
 frFontFindOrLoadEntry 003b3d60 inferred inferred: finds the font entry for the key and palette, loading it when missing
-frFontRasterLookup 003b3dd0 inferred inferred: no function-level reason recorded (unit witnessed: assert frFontRaster.c)
-frFontRasterFindEntry 003b3e00 inferred inferred: no function-level reason recorded (unit witnessed: assert frFontRaster.c)
+frFontRasterLookup 003b3dd0 inferred inferred: returns frFontRasterFindEntry(key, palette) or 0; sole caller FUN_003b0430 uses it for glyph raster lookup; unit witnessed: assert frFontRaster.c
+frFontRasterFindEntry 003b3e00 inferred inferred: linear search of the active raster cache for (key, palette); a hit refreshes age=1 and flags|=1; unit witnessed: assert frFontRaster.c
 fmGslContPopNode 003b46b0 inferred inferred: pops a node from the pool's free list
 fmGslContPushNode 003b46f0 inferred inferred: pushes the payload's node onto the pool
 fmGslContFreeNode 003b4740 inferred inferred: frees the node allocation stored one word before the payload
@@ -2625,7 +2573,7 @@ MT_Scene_GetScene 003b5cf0 upstream-map upstream:config/symbol_addrs.txt:0x003B5
 MT_Scene_GetResManager 003b5d00 p4-twin P4 0x00145260 mtSceneGetResourceManager
 MT_Scene_GetRes 003b5d10 upstream-map upstream:config/symbol_addrs.txt:0x003B5D10; unit witnessed: assert mt_scene.c
 MT_Scene_GetResListHead 003b5d50 upstream-map upstream:config/symbol_addrs.txt:0x003B5D50; unit witnessed: assert mt_scene.c
-MT_Scene_GetResTail 003b5da0 p4-twin P4 0x001452B0 mtSceneGetResourceListHead
+MT_Scene_GetResTail 003b5da0 inferred inferred: returns resrcMngGetListTail(gMtScene->resManager, resType), the last node of the list (the byte-identical P4 function is named ...ListHead by P4's namer; the body contradicts that name)
 MT_Scene_GetTotalResInList 003b5df0 upstream-map upstream:config/symbol_addrs.txt:0x003B5DF0; unit witnessed: assert mt_scene.c
 MT_Scene_003b6000 003b6000 upstream-map upstream:config/symbol_addrs.txt:0x003B6000
 MT_Scene_CreateResModelChar 003b6030 upstream-map upstream:config/symbol_addrs.txt:0x003B6030
@@ -2634,7 +2582,6 @@ MT_Scene_CreateResLightChar 003b63c0 upstream-map upstream:config/symbol_addrs.t
 MT_Scene_CreateResLightNpc 003b6440 upstream-map upstream:config/symbol_addrs.txt:0x003B6440
 MT_Scene_CreateResModelFld 003b65d0 upstream-map upstream:config/symbol_addrs.txt:0x003B65D0
 MT_Scene_SetResPlacement 003b78b0 p4-twin P4 0x00146E60 mtSceneSetResourcePlacement; unit witnessed: assert mt_scene.c
-MT_Scene_SetResAngles 003b7930 p4-twin P4 0x00146EE0 mtSceneSetResourceScale; unit witnessed: assert mt_scene.c
 MT_Scene_BuildResMatrix 003b79a0 p4-twin P4 0x00146F50 mtSceneBuildResourceMatrix; unit witnessed: assert mt_scene.c
 MT_Scene_SetResEnabled 003b82c0 p4-twin P4 0x00268BD0 mtSceneSetResourcePaused
 MT_Scene_SetResEnabledById 003b8310 p4-twin P4 0x00268C20 mtSceneSetResourcePausedById
@@ -2644,7 +2591,7 @@ MT_Scene_GetSegmentHeadingAngle 003b8690 inferred inferred: returns the segment'
 MT_Scene_BeginResPathAnimById 003b89f0 inferred inferred: starts the resource's path animation: binds the path block and the speed to the resource, returning the handle
 MT_Scene_SetResColorParamById 003b8e10 inferred inferred: sets a colour parameter of the resource named by its type id over the given duration
 MT_Scene_SetResMotionSlot 003b93c0 inferred inferred: binds an animation to one of the resource's motion slots
-MT_Scene_SetResActive 003b9500 inferred inferred: enables or disables the resource and reports the previous state
+MT_Scene_SetResActive 003b9500 inferred inferred: sets (enabled==1) or clears bit 2 of the resource flags and returns 1; returns 0 for a NULL resource (it does not report the previous state)
 MT_Scene_OffsetPointByRotation 003bb450 inferred inferred: rotates the input point by the yaw and pitch and offsets it by the given scale
 MT_Scene_WrapAngles 003bb9b0 inferred inferred: wraps a three-element angle vector into (-180, 180]
 MT_Scene_WrapObjectAngles 003bba70 inferred inferred: wraps the angle vector of the object at its 0x10 offset
@@ -2666,13 +2613,13 @@ MT_SceneFunc_UpdateSceneMngTask 003bccb0 upstream-map upstream:config/symbol_add
 MT_SceneFunc_DestroySceneMngTask 003bcd80 upstream-map upstream:config/symbol_addrs.txt:0x003BCD80
 MT_SceneFunc_UpdateSceneMngDrawTask 003bd010 upstream-map upstream:config/symbol_addrs.txt:0x003BD010
 MT_SceneFunc_CreateTasks 003bd0b0 upstream-map upstream:config/symbol_addrs.txt:0x003BD0B0
-comuDataGetLinkPairEntry 003c4040 inferred inferred: no function-level reason recorded (unit witnessed: assert comuData.c)
-comuDataGetLinkType 003c40f0 inferred inferred: no function-level reason recorded (unit witnessed: assert comuData.c)
-comuDataGetLinkResourceId 003c4110 inferred inferred: no function-level reason recorded (unit witnessed: assert comuData.c)
+comuDataGetLinkPairEntry 003c4040 inferred inferred: asserts both links with FUN_00172a50 (K_Assert 'comuData.c' 0x30/0x32 in the body) and returns the entry of the 6-column table PTR_DAT_006a38e8 [first*6+second]; unit witnessed: assert comuData.c
+comuDataGetLinkType 003c40f0 inferred inferred: returns gComuLinkTypeTable[socialLink].type (a 4-byte row per link: type byte, resource id); used by comuTimerSequence/comuSasoi/HiruSasoi to branch by link type; unit witnessed: assert comuData.c
+comuDataGetLinkResourceId 003c4110 inferred inferred: returns gComuLinkTypeTable[socialLink].resourceId, passed to mdlCreateAndResolvePath(5, id, 0) by the event code; unit witnessed: assert comuData.c
 Day_GetCurrentDayString 003c4130 upstream-map upstream:config/symbol_addrs.txt:0x003C4130
 ComuData_FUN_003c4210 003c4210 upstream-map upstream:config/symbol_addrs.txt:0x003C4210; unit witnessed: assert comuData.c
-comuDataGetNextMeetingDayString 003c4270 inferred inferred: no function-level reason recorded (unit witnessed: assert comuData.c)
-comuDataGetUltimatePersonaName 003c4390 inferred inferred: no function-level reason recorded (unit witnessed: assert comuData.c)
+comuDataGetNextMeetingDayString 003c4270 inferred inferred: compares the target day with today: 'tomorrow' pointer, else switch(weekday) to the retail strings 'next Sunday'..'next Saturday' (PTR_s_next_*): picks the next-meeting day text; unit witnessed: assert comuData.c
+comuDataGetUltimatePersonaName 003c4390 inferred inferred: K_Assert 'comuData.c' 0xc6 on index outside 0..0x15, returns PTR_s_Susano_o_006a3ca0[link-1] (first entry 'Susano-o': the 22 ultimate persona names in link order); unit witnessed: assert comuData.c
 nmMesWindowInitRecord 003c72a0 inferred inferred: initialises a message-window record: the state, pause and pending fields and the cursor/result pair
 nmMesWindowOpenCurrent 003c72d0 inferred inferred: opens the current message window for the handle: installs it and starts the command stream, or reports that one is already open
 nmMesWindowSetCurrentFlag 003c7560 inferred inferred: stores the flag byte in the current message window
@@ -2689,8 +2636,6 @@ nmMesWindowReleaseHandle 003c7dd0 inferred inferred: releases the message window
 fclMiscPruneLists 003c8810 inferred inferred: walks both assist lists and retires nodes whose request handle is 0, then re-links the manager lists
 fclMiscPendingIsEmpty 003c8d80 inferred inferred: returns whether the global assist manager's pending list has a head
 fclMiscOrStateFlags 003c8da0 inferred inferred: ORs the given bits into the global assist manager's stateFlags
-fclMiscSetWord14 003c8dc0 p4-twin P4 0x0014A2E0 fclMiscSetExternalWord
-fclMiscSetStatusCode 003c8dd0 inferred inferred: stores a status/source code into the global assist manager
 fclMiscGetRecordCount 003c8ea0 inferred inferred: returns the halfword record count at +0x10 of the assist manager's current record
 fclMiscHasEntry 003c8ec0 inferred inferred: scans the manager's entry list for a request with the same slot index and argument
 fclMiscSetDoneFlag 003c8f20 inferred inferred: sets bit 1 of the global assist manager's flags
@@ -2706,7 +2651,6 @@ fclMisc003c9c10 003c9c10 upstream-map upstream:config/symbol_addrs.txt:0x003C9C1
 fclMesWindowSetUserData 003c9cd0 inferred inferred: stores a user-data word into the message-window task's work block
 fclCombine003cf080 003cf080 upstream-map upstream:config/symbol_addrs.txt:0x003CF080
 fclCombine003cf120 003cf120 upstream-map upstream:config/symbol_addrs.txt:0x003CF120
-fclCombine003cf160 003cf160 upstream-map upstream:config/symbol_addrs.txt:0x003CF160
 fclCombine003cf3a0 003cf3a0 upstream-map upstream:config/symbol_addrs.txt:0x003CF3A0
 fclCombine003cf440 003cf440 upstream-map upstream:config/symbol_addrs.txt:0x003CF440
 fclCombine003cf520 003cf520 upstream-map upstream:config/symbol_addrs.txt:0x003CF520
@@ -2832,7 +2776,7 @@ _rpMatFXPipelineWorldSectorSetup 00469d00 sdk vendor symbol (P4 vendor tables)
 _rpMatFXPipelineAtomicSetup 00469d60 sdk vendor symbol (P4 vendor tables)
 thunk_FUN_004687e0 00469dc0 inferred inferred: forwards to FUN_004687e0 (the thunk retail keeps for a far branch)
 _rpTeamDictionaryAtomicRights 0046a6f0 sdk vendor symbol (P4 vendor tables)
-thunk_FUN_00491a80 00474630 inferred inferred: forwards to FUN_00491a80
+thunk_FUN_00491a80 00474630 inferred inferred: thunk; retail bytes are a single `j 0x00491a80` (+nop)
 RpRandomSeedMT 00488c70 upstream-map upstream:config/symbol_addrs.txt:0x00488C70; SDK-named, binding from the map
 RpRandomSeed 00488dd0 upstream-map upstream:config/symbol_addrs.txt:0x00488DD0; SDK-named, binding from the map
 RpRandom 00488f30 upstream-map upstream:config/symbol_addrs.txt:0x00488F30; SDK-named, binding from the map
@@ -2870,9 +2814,9 @@ RpGeometryUnlock 004933d0 sdk src/rw/b119/world/bageomet.c; rebuilds the geometr
 _rpWorldPipelineClose 0049c680 sdk vendor symbol (P4 vendor tables)
 RpMeshPS2AllInstanceCallBack 004a0dc0 sdk vendor symbol (P4 vendor tables)
 RwIm3DPS2AllResEntryAllocCallBack 004a2560 sdk vendor symbol (P4 vendor tables)
-thunk_FUN_004accc0 004ace60 inferred inferred: forwards to FUN_004accc0
-thunk_FUN_0046bab0 004ace70 inferred inferred: forwards to FUN_0046bab0
-thunk_FUN_004c21b0 004b2c70 inferred inferred: forwards to FUN_004c21b0
+thunk_FUN_004accc0 004ace60 inferred inferred: thunk; retail bytes are a single `j 0x004accc0` (+nop)
+thunk_FUN_0046bab0 004ace70 inferred inferred: thunk; retail bytes are a single `j 0x0046bab0` (+nop)
+thunk_FUN_004c21b0 004b2c70 inferred inferred: thunk; retail bytes are a single `j 0x004c21b0` (+nop)
 Rt2dMaestroDestroy 004b4410 sdk vendor symbol (family prefix)
 AnimClose 004b6600 sdk vendor symbol (P4 vendor tables)
 RpUVAnimLinearKeyFrameApply 004b7f80 sdk vendor symbol (family prefix)
@@ -2890,13 +2834,13 @@ RwEngineGetMatrixTolerances 004c2cc0 upstream-map upstream:config/symbol_addrs.t
 RwEngineSetMatrixTolerances 004c2cf0 upstream-map upstream:config/symbol_addrs.txt:0x004C2CF0; SDK-named, binding from the map
 RwMatrixOptimize 004c2d20 upstream-map upstream:config/symbol_addrs.txt:0x004C2D20; SDK-named, binding from the map
 RwMatrixUpdate 004c2f10 upstream-map upstream:config/symbol_addrs.txt:0x004C2F10; SDK-named, binding from the map
-thunk_FUN_004c2330 004c2fb0 inferred inferred: forwards to FUN_004c2330
+thunk_FUN_004c2330 004c2fb0 inferred inferred: thunk; retail bytes are a single `j 0x004c2330` (+nop)
 RwMatrixRotate 004c31b0 upstream-map upstream:config/symbol_addrs.txt:0x004C31B0; SDK-named, binding from the map
 RwMatrixScale 004c33d0 upstream-map upstream:config/symbol_addrs.txt:0x004C33D0; SDK-named, binding from the map
 RwMatrixTranslate 004c35d0 upstream-map upstream:config/symbol_addrs.txt:0x004C35D0; SDK-named, binding from the map
 RwMatrixTransform 004c3760 sdk src/rw/b119/plcore/bamatrix.c; concatenates a matrix onto another with the given combine mode
 RwFreeListCreate 004c3b50 sdk vendor symbol (P4 vendor tables)
-thunk_FUN_004c3970 004c3b60 inferred inferred: forwards to FUN_004c3970
+thunk_FUN_004c3970 004c3b60 inferred inferred: thunk; retail bytes are a single `j 0x004c3970` (+nop)
 RwV3dNormalize 004c69f0 upstream-map upstream:config/symbol_addrs.txt:0x004C69F0; SDK-named, binding from the map
 RwV3dTransformVector 004c6c60 sdk RenderWare bavector.h; retail dispatches the vector transform and returns its destination
 sBtlIdleMoveSpeedJunpei 007cb080 inferred inferred: idle-step speed loaded by the PC_JUNPEI branch of 00289b50
@@ -2958,7 +2902,7 @@ sceSifRebootIop 0050ca18 sdk vendor symbol (family prefix)
 RFU091 0050cc58 sdk vendor symbol (family prefix)
 RFU116_SetSyscall 0050cc68 sdk vendor symbol (family prefix)
 RFU086_WaitEvnetFlag 0050cd60 sdk vendor symbol (family prefix)
-thunk_FUN_0050ce00 0050d998 inferred inferred: forwards to FUN_0050ce00
+thunk_FUN_0050ce00 0050d998 inferred inferred: thunk; retail bytes are a single `j 0x0050ce00` (+nop)
 sceCdInit 00510460 upstream-map upstream:config/symbol_addrs.txt:0x00510460; SDK-named, binding from the map
 sceCdDiskReady 00510960 upstream-map upstream:config/symbol_addrs.txt:0x00510960; SDK-named, binding from the map
 sceCdRead 00510b80 upstream-map upstream:config/symbol_addrs.txt:0x00510B80; SDK-named, binding from the map
@@ -3533,8 +3477,6 @@ sFilterGrid 00872240 inferred inferred: the field filter's grid of quads (height
 gFclMiscHandles 0095be80 inferred inferred: the two message-window records of the fcl assist menu, indexed as one array in retail ([0] the sound handle its cue list plays through, FUN_003c88d0; [1] the message window created and updated through it, FUN_003c9790 and the nm message window code of nmCmdList.c)
 brPersona00264f90 00264f90 upstream-map upstream:config/symbol_addrs.txt:0x00264F90; unit witnessed: assert br_persona.c (retail 0x0068ec38)
 mdlEffectApplyShakeEnvelope 00348110 p4-twin P4 0x004A7C00 mdlEffectApplyShakeEnvelope
-mdlEffectCommitTreeFrame 0034cc00 inferred inferred: commits the effect tree's frame for the instance (declared and called, defined in the effect unit)
-mdlEffectFlushTreeFrame 0034cf30 p4-twin P4 0x004ADE80 mdlEffectDrawModelChildren
 frFontDrawTextEffect 003b32d0 inferred inferred: builds one text line with the text-effect id set (uGpffffb948), aligns it by the flag bits (8 centre, 2 right, 4/0x10 vertical), places it at x<<4 / y<<3 with the scale, colours its glyphs, draws and releases it; sibling of 003b2cb0 and 003b2f90
 _rpAtomicResyncInterpolatedSphere 00491100 sdk vendor symbol (family prefix)
 _rpSectorDefaultRenderCallBack 00499b90 sdk vendor symbol (family prefix)
@@ -3887,8 +3829,8 @@ sBtlVoiceElizabethCamA 0069a5c8 inferred inferred: position or aim vector for on
 sBtlVoiceElizabethCamB 0069a5d8 inferred inferred: position or aim vector for one of the two fixed poses of the 0xf1 unit in func_002f6330
 sBtlVoiceElizabethCamAimA 0069a5e8 inferred inferred: position or aim vector for one of the two fixed poses of the 0xf1 unit in func_002f6330
 sBtlVoiceElizabethCamAimB 0069a5f8 inferred inferred: position or aim vector for one of the two fixed poses of the 0xf1 unit in func_002f6330
-btlCameraSetupActionGeometry 002a3e80 p4-twin P4 0x001BCD40 btlCameraSetupActionGeometry (argument order confirmed by P3 prologue at 0x002a3eb0)
-mdlEffectAdvanceTrackQuad 00322ab0 p4-twin P4 0x004824A0 mdlEffectAdvanceTrackQuad
+btlCameraSetupActionGeometry 002a3e80 inferred inferred: hides or reveals battle units for the camera: units whose centre is within `radius` of the xz segment first->second get flag 2 and alpha 0, the actor/targets/leader/same-genus units named by the mode bits are revealed; hand-edited counterpart of P4 0x001BCD40, not a byte-identical twin (no grandfathered_twins.json entry); argument order confirmed by the P3 prologue at 0x002a3eb0
+mdlEffectAdvanceTrackQuad 00322ab0 inferred inferred: steps a track's frame counter (delay/active, wrap or stop at the entry count) and fills the output quad (origin, size, texture uvs) from the current frame; same function as P4 mdlEffectAdvanceTrackQuad 0x004824A0 but NOT a byte-identical twin (no grandfathered_twins.json entry; the P4 donor body lacks the delay decrement)
 mdlEffectCreateStripGeometry 00323240 inferred inferred: fills the triangles of a strip geometry by repeating one row of indices
 mdlEffectCreateMultipartStripGeometry 00323fb0 inferred inferred: creates a strip per part, with a separate material for each part
 btlFormationUpdate050aPacket 002bd8e0 inferred inferred: builds the battle panel result descriptor for packet 0x50a, then waits for its target slot to clear
@@ -4300,7 +4242,6 @@ mdlEffectReleaseSecondarySource 00324820 p4-twin P4 0x004847E0 mdlEffectReleaseS
 mdlEffectInitParticleState 00324b50 p4-twin P4 0x00484B30 mdlEffectInitParticleState
 mdlEffectFreeEmitterAllocation 003321d0 p4-twin P4 0x00492CD0 mdlEffectFreeEmitterAllocation
 mdlEffectDestroyGeometryPair 003338b0 p4-twin P4 0x00494680 mdlEffectDestroyGeometryPair
-mdlEffectSetGeometryPairResource 003342c0 p4-twin P4 0x00495090 mdlEffectSetGeometryPairResource
 mdlEffectReleaseSequenceFrame 00348030 p4-twin P4 0x004A7B10 mdlEffectReleaseSequenceFrame
 mdlEffectBuildRectQuad 00348760 p4-twin P4 0x004A8250 mdlEffectBuildRectQuad
 mdlEffectBuildDirectRectQuad 00348bd0 p4-twin P4 0x004A86C0 mdlEffectBuildDirectRectQuad
@@ -4826,7 +4767,6 @@ gBtlCharTint 007ce4f8 inferred inferred: the colour btlMain scales into the char
 gBtlUnitLightColorA 00693850 inferred inferred: colour (0.5, 0.5, 0.65, 0.5) btlMain stores into the first colour of a kind-2 unit light (FUN_001a0700)
 gBtlUnitLightColorB 00693860 inferred inferred: colour (1, 1, 1, 0.5) btlMain stores into the second colour of a kind-2 unit light (FUN_001a07f0)
 gEffectPoolModels 00957320 inferred inferred: pool 0 of the seven per-kind effect pools (kind k at 0x957320 + 0x100 * k): the model effects' list heads by draw row and slot (modelRow in the draw walk);size=0x100
-gEffectPoolFonts 00957420 inferred inferred: pool 1: the font effects (fontRow);size=0x100
 gEffectPoolParticles 00957520 inferred inferred: pool 2: the particle effects (particleRow);size=0x100
 gEffectPoolObjects 00957620 inferred inferred: pool 3: the object effects (objectRow);size=0x100
 gEffectPoolSecondaryFilters 00957720 inferred inferred: pool 4: the secondary filter effects (secondaryFilterRow);size=0x100
@@ -4834,7 +4774,7 @@ gEffectPoolFilters 00957820 inferred inferred: pool 5: the filter effects (filte
 gEffectPoolCallbacks 00957920 inferred inferred: pool 6: the callback effects (callbackRow);size=0x100
 gEffectZeroPosition 00957a90 inferred inferred: an all-zero RwV3d (BSS) mdlEffect hands to RwFrameTranslate to reset the shake frame, to FUN_00333970 as the ribbon sample position and copies into the four vertices of a hidden flare
 gEffectScreenCapture 00957ba8 inferred inferred: the screen capture the billboard builders divide their coordinates by: the cached display raster and its width and height (MdlEffectScreenCapture, 12 bytes)
-gEffectSelectedUnits 00957bd0 inferred inferred: the up to five units the file-state effects (mdlSetFileStatePair / Triple) selected: slots 0-1 for the pair, 2-4 for the triple; btlEplUnitIsSelected tests membership
+gEffectSelectedUnits 00957bd0 inferred inferred: the up to five units the file-state effects (mdlEffectSetSelectedUnitsPair / Triple) selected: slots 0-1 for the pair, 2-4 for the triple; btlEplUnitIsSelected tests membership
 gBtlResDescs 00692d40 inferred inferred: the eight battle resource descriptors (two paths, then up to 20 output slots): func_0027de40 loads them one per call, btlLoadResourceDesc reads each file into the pool
 gBtlResPoolUsed 007ce4d4 inferred inferred: bytes of gBtlResPool handed out so far: btlLoadResourceDesc places each resource at the pool plus this and advances it by the 16-byte-rounded size, func_0027e180 resets it
 gBtlResCdvd 007ce4d8 inferred inferred: the pending read of the descriptor being loaded (btlLoadResourceDesc requests it once, reads it, destroys it and clears it)
@@ -4891,10 +4831,10 @@ sfh_GetStmType 0059e760 sdk vendor source tree (src/cri/re4/sfh_main.c)
 gSflResultScript 00684850 inferred an embedded flow script: FLW0 header with scrSize 0xa4, 5 content entries; sfl_result's setup starts it with scrStartScriptFirstPrcd and keeps the handle in SflResultWork.script
 gDatItemTblRecords28 007cdfd0 inferred itemtbl.bin section pointer: FUN_0016c2f0 stores the start of the section of 28-byte records ((n*7)<<2 bytes after a 0x10 header) and nothing in the executable reads it back
 gDatItemTblRecords16 007cdfe0 inferred itemtbl.bin section pointer: FUN_0016c2f0 stores the start of the section of 16-byte records (n<<4 bytes after a 0x10 header) and nothing in the executable reads it back
-gRwAllocatedBytes 007cdeac inferred the RenderWare allocator's live byte count: H_Pad_RwAllocateRaw adds the request size, H_Pad_RwFreeRaw subtracts the size recorded in the block header, the allocation error report prints it; the field resource load and the event debug memory display read it to measure bytes taken between two points
+gRwAllocatedBytes 007cdeac inferred the RenderWare allocator's live byte count: H_ChkMem_RwAllocateRaw adds the request size, H_ChkMem_RwFreeRaw subtracts the size recorded in the block header, the allocation error report prints it; the field resource load and the event debug memory display read it to measure bytes taken between two points
 gMcSaveLoaded 007cdffc inferred set to 1 by the memory-card process (mcProc, mc.c FUN_0041db20) once a save file it read passes its check and is applied; cleared before a new mcProc is opened (h_fileSetup, op_root, kwln reset) and tested after it finishes (h_fileSetup keeps the loaded state or fails, op_root sets the game result, the calendar task continues)
 gMcOtherGameSaveMode 007ce00c inferred selects the other game's save folder: while set, h_memcard builds its paths from /BASLUS-21569Save%d instead of this game's BASLUS-21621 ones and g_data_2's save extraction takes FUN_0017a430 instead of FUN_00179360; h_fileSetup raises it around the mcProc it opens for the import flow, op_root and the calendar reset clear it
-gMcSlotScanDone 007ce018 inferred the memory-card slot scan has already run: h_memcard's scan state machine (func_00191260) sets it at the start of a scan and when the scan completes and returns 100 straight away when it is set; op_root sets it once the save step task (func_001938e0) has finished and its opening skips that step afterwards
+gMcSlotScanDone 007ce018 inferred the memory-card slot scan has already run: h_memcard's scan state machine (func_00191260) sets it at the start of a scan and when the scan completes and returns 100 straight away when it is set; op_root sets it once the save step task (hmallocCreateTstDvdChkDrawTask) has finished and its opening skips that step afterwards
 gFldUnitsEcCount 007ce28c inferred the number of live enemy field units: k_unit counts it up in the two enemy creation paths and down when one is destroyed, k_event clears it on a field reset
 gBpDialogWork 007ce368 inferred the battle panel dialog's work: func_0025bdf0 (sfl_count.c) clears its flags and stores it, every dialog function of bp_dialog.c asserts it and works on it, the dialog's destroy clears it
 gOpFadeWork 007ce3bc inferred the opening fade's work: op_wait.c's init stores the freshly built OpFadeWork (state OPFADE_STATE_START, black) into it, the 20 fade functions of op_fade.c assert it and read or advance it, the destroy clears it
@@ -5134,7 +5074,7 @@ btlVoiceCreatePerEfect2EndPacket 002e3c80 inferred inferred: runtime: Orpheus fn
 btlVoiceUpdatePerEfect2EndPacket 002e3be0 inferred inferred: runtime: Orpheus fntrace (2 routes, 156,553 flips traced): ran in 116 flips (116 calls), first flip 2942, situation:task=H_sMark2SprDraw; timing run logs of 16 routes: PASS: only task=H_PerEfect2Draw: 232 of 232 flips of its runs are under the atom (4 logs); code: updateFunc of packet 0xc07: the function at 001193a0(gBtl->voiceMovie2), waits for the function at 001193c0 <= frame + 0xc, then clears gBtl->voiceMovie2
 btlBossCameraInitStateOwn 002e4a40 inferred inferred: runtime: Orpheus fntrace (1 routes, 156,553 flips traced): ran in 1 flips (1 calls), first flip 29121, situation:bact=11:BAD; timing run logs of 16 routes: PASS: only cam=9:OWN: 1 of 1 flips of its runs are under the atom (4 logs); code: retail table gBtlBossCameraStateEntries (0x699280, 3 sets x 40 states x 20 bytes {init, update, flags}): set 0 state OWN (init only); the state names are the retail camera state table at 0x693a18; boss sets are chosen by gBtl->bossCameraSet in btlBossGetCameraStateEntry
 btlBossCameraInitStateSkillReciteP 002e4f50 inferred inferred: runtime: Orpheus fntrace (1 routes, 156,553 flips traced): ran in 15 flips (15 calls), first flip 27043, situation:scene=f231_002; timing run logs of 16 routes: PASS: only cam=16:SKILL_RECITE_P: 15 of 15 flips of its runs are under the atom (5 logs); code: retail table gBtlBossCameraStateEntries (0x699280, 3 sets x 40 states x 20 bytes {init, update, flags}): set 0 state SKILL_RECITE_P init; the state names are the retail camera state table at 0x693a18; boss sets are chosen by gBtl->bossCameraSet in btlBossGetCameraStateEntry
-btlBossCameraUpdateStateSkillReciteP 002e5040 inferred inferred: runtime: Orpheus fntrace (1 routes, 156,553 flips traced): ran in 545 flips (545 calls), first flip 27043, situation:scene=f231_002; timing run logs of 16 routes: PASS: only cam=16:SKILL_RECITE_P: 545 of 545 flips of its runs are under the atom (5 logs); code: retail table gBtlBossCameraStateEntries (0x699280, 3 sets x 40 states x 20 bytes {init, update, flags}): set 0 state SKILL_RECITE_P update; its whole body is btlCameraFrameActionClose(); the state names are the retail camera state table at 0x693a18; boss sets are chosen by gBtl->bossCameraSet in btlBossGetCameraStateEntry
+btlBossCameraUpdateStateSkillReciteP 002e5040 inferred inferred: runtime: Orpheus fntrace (1 routes, 156,553 flips traced): ran in 545 flips (545 calls), first flip 27043, situation:scene=f231_002; timing run logs of 16 routes: PASS: only cam=16:SKILL_RECITE_P: 545 of 545 flips of its runs are under the atom (5 logs); code: retail table gBtlBossCameraStateEntries (0x699280, 3 sets x 40 states x 20 bytes {init, update, flags}): set 0 state SKILL_RECITE_P update; its whole body is btlCameraUpdateStateSkillReciteP(); the state names are the retail camera state table at 0x693a18; boss sets are chosen by gBtl->bossCameraSet in btlBossGetCameraStateEntry
 btlBossCameraInitStateSkillReciteE 002e5060 inferred inferred: runtime: Orpheus fntrace (1 routes, 156,553 flips traced): ran in 10 flips (10 calls), first flip 27535, situation:scene=f231_002; timing run logs of 16 routes: PASS: only cam=17:SKILL_RECITE_E: 10 of 10 flips of its runs are under the atom (6 logs); code: retail table gBtlBossCameraStateEntries (0x699280, 3 sets x 40 states x 20 bytes {init, update, flags}): sets 0 and 1 state SKILL_RECITE_E init; the state names are the retail camera state table at 0x693a18; boss sets are chosen by gBtl->bossCameraSet in btlBossGetCameraStateEntry
 btlBossCameraInitStateMoveTarget 002e58a0 inferred inferred: runtime: Orpheus fntrace (1 routes, 156,553 flips traced): ran in 5 flips (5 calls), first flip 30113, situation:bact=13:MOVETARGET; timing run logs of 16 routes: PASS: only cam=18:MOVE_TARGET: 5 of 5 flips of its runs are under the atom (6 logs); code: retail table gBtlBossCameraStateEntries (0x699280, 3 sets x 40 states x 20 bytes {init, update, flags}): set 0 states MOVE_TARGET and MOVE_TARGET_A init; the state names are the retail camera state table at 0x693a18; boss sets are chosen by gBtl->bossCameraSet in btlBossGetCameraStateEntry
 btlBossCameraInitStateAttackShort 002e70b0 inferred inferred: runtime: Orpheus fntrace (1 routes, 156,553 flips traced): ran in 4 flips (4 calls), first flip 30121, situation:scene=f231_002; timing run logs of 16 routes: PASS: only cam=10:ATTACK_SHORT: 4 of 4 flips of its runs are under the atom (6 logs); code: retail table gBtlBossCameraStateEntries (0x699280, 3 sets x 40 states x 20 bytes {init, update, flags}): set 0 state ATTACK_SHORT init (it calls btlCameraInitStateAttackShort); the state names are the retail camera state table at 0x693a18; boss sets are chosen by gBtl->bossCameraSet in btlBossGetCameraStateEntry
@@ -5425,7 +5365,7 @@ psStatusUpdateTask 003ca230 inferred inferred: runtime: Orpheus fntrace (2 route
 psStatusUpdateDrawLowTask 003ca610 inferred inferred: runtime: Orpheus fntrace (2 routes, 156,553 flips traced): ran in 644 flips (644 calls), first flip 10875, situation:task=CampPersonaDispCtlDraw; timing run logs of 10 routes: PASS: only task=psStatusDrawLow: 644 of 644 flips of its runs are under the atom (2 logs); code: the update callback of the task "psStatusDrawLow" created in psStatusStart (priority 0x1070)
 psStatusUpdateDrawHighTask 003ca660 inferred inferred: runtime: Orpheus fntrace (2 routes, 156,553 flips traced): ran in 644 flips (644 calls), first flip 10875, situation:task=CampPersonaDispCtlDraw; timing run logs of 10 routes: PASS: only task=psStatusDrawHigh: 644 of 644 flips of its runs are under the atom (2 logs); code: the update callback of the task "psStatusDrawHigh" created in psStatusStart (priority 0x18aa)
 psStatusDestroyTask 003ca6b0 inferred inferred: runtime: Orpheus fntrace (2 routes, 156,553 flips traced): ran in 4 flips (4 calls), first flip 11023, situation:task=battle result; timing run logs of 10 routes: PASS: endexact: 4 of 4 runs begin within 3 flips of the end of task=psStatus, and 4 of 4 ends are followed by a run (2 logs); code: the destroy callback (5th argument) of the task "psStatus" created in psStatusStart
-fclBankManagerRequest 003cf960 debug-string string:"fclBankManagerRequest:Bank Hit[%d]!!!\n"; finds the slot of `id` with fclBankFindSlot: when it exists it ORs mask & 0xff00 into the slot flags and prints (printf and H_Dbprt_FmtLog) "fclBankManagerRequest:Bank Hit[%d]!!!\n" with the unit literal "fclBankManager.c" (0x1b6), else allocates a FclBankSlot node (the function at 003c4910) with info = id, flags = mask | 3 and returns it; the debug string is the retail function name; caller fclCombine003cf160
+fclBankManagerRequest 003cf960 debug-string string:"fclBankManagerRequest:Bank Hit[%d]!!!\n"; finds the slot of `id` with fclBankFindSlot: when it exists it ORs mask & 0xff00 into the slot flags and prints (printf and H_Dbprt_FmtLog) "fclBankManagerRequest:Bank Hit[%d]!!!\n" with the unit literal "fclBankManager.c" (0x1b6), else allocates a FclBankSlot node (the function at 003c4910) with info = id, flags = mask | 3 and returns it; the debug string is the retail function name; caller fclBankManager003cf160
 fclBankManagerUpdateTask 003cfe50 inferred inferred: the update callback of the task kwlnTaskInitEx("fclBank", 0x18b0, ..., fclBankManagerUpdateTask, ...) created in the function at 003b4ee0: assigns queued requests to slots (the function at 003cf6c0, prints "No Bank!!!" when none is free), then drives each slot's OPEN/CLOSE handling (prints "OPEN" / "CLOSE" with the unit literal fclBankManager.c) and the slot animations; runs every flip while the task exists (240,000+ flips) (unit witnessed: assert fclBankManager.c)
 fclCombineRootListStart 003d2f00 debug-string string:"fclCombineRootListStart\n"; prints "fclCombineRootListStart\n" (the retail function name) among its setup of FusionU128 locals; only caller fclCombine003d2d80; not run in the traces
 mcUpdateProcTask 0041e830 inferred inferred: runtime: Orpheus fntrace (9 routes, 156,553 flips traced): ran in 2156 flips (2156 calls), first flip 505, situation:task=mcProc; timing run logs of 10 routes: PASS: only task=mcProc: 2156 of 2156 flips of its runs are under the atom (9 logs); code: the update callback (4th argument) of the kwlnTask call that creates "mcProc" in the function at 00420340
@@ -5455,3 +5395,63 @@ Y_StParts_SetIconPosition 004561d0 inferred inferred: runtime: Orpheus fntrace (
 Y_StParts_SetIconRotation 004563b0 inferred inferred: runtime: Orpheus fntrace (1 routes, 156,553 flips traced): ran in 13 flips (13 calls), first flip 8775, situation:task=y_boxfill proc; code: ((YIconWork*)task->workData)->rotation = rotation; caller the function at 0042bc10
 Y_StParts_RequestTimerStop 0045a3e0 inferred inferred: runtime: Orpheus fntrace (1 routes, 156,553 flips traced): ran in 1 flips (1 calls), first flip 17803, situation:task=battle_encount_fade; code: sets ((YTimerWork*)gYTimerTask->workData)->stopRequested = 1 when gYTimerTask exists; caller the function at 00425530
 Y_TimeLimit_UpdateMNameEntryTask 0045e8c0 inferred inferred: runtime: Orpheus fntrace (1 routes, 156,553 flips traced): ran in 331 flips (331 calls), first flip 9676, situation:task=M_Name_KeyProc; timing run logs of 10 routes: PASS: only task=M_NameEntry: 331 of 331 flips of its runs are under the atom (1 logs); code: the update callback of the task "M_NameEntry" created by the named Y_TimeLimit_CreateMNameEntryTask (y_timeLimit.c); the name-entry screen
+mdlEffectUpdateModelChildTransforms 0034cc00 inferred inferred: same function as P4 mdlEffectUpdateModelChildTransforms 0x004ADB50 (P4's own inferred name, no twin pair): animates the model, propagates the indexed helper transforms, scale and colour to the child effect trees; called with mdlEffectDrawModelChildren by mdlEffectAdvanceAndDrawChildren
+mdlEffectDrawModelChildren 0034cf30 p4-twin P4 0x004ADE80 mdlEffectDrawModelChildren (byte-identical twin); body draws debug axes per helper matrix or FUN_00325500(child) per child while age<duration
+mdlEffectUpdateProgramTask 00321a60 inferred inferred: update callback (arg 3 of kwlnTaskCreate, retail mdlEffectInit 00322010) of the 'effect_program' task; steps mdlEffectSeqStep, the shake frame and the effect light colours
+mdlEffectQueueGeometryBlock 00323860 inferred inferred: 32-byte wrapper (j to FUN_00321140) that pushes the geometry block onto the current draw layer's pool list gEffectPoolCallbacks.heads[layer][slot]; 22 callers are the effect geometry updaters
+ParticleAdvanceEmitterAndUpdate 00329350 inferred inferred: advances the emitter one tick (mdlEffectAdvanceEmitter) and runs ParticleUpdateScaled(instance, 1.0); slot 0x0069be5c of the particle class table, runs every frame
+ParticleAdvanceEmitterAndProject 003293d0 inferred inferred: advances the emitter, runs ParticleUpdateScaled(instance, 1.0) and then FUN_003275d0(instance, 1.0); slot 0x0069be58 of the particle class table
+mdlEffectCopyCameraAt 00329740 inferred inferred: byte-identical twin of P4 0x0048A1F0 (named ...CopyCameraOrigin there; the P4 source comment says 'camera frame's at vector'); copies RwFrameGetLTM(camera frame)->at into the output quad; strip updaters use it as the view/up axis
+mdlEffectCopyCameraPosition 003297a0 inferred inferred: byte-identical twin of P4 0x0048A250 (named ...CopyCameraAim there; the P4 source comment says 'camera frame's position'); copies RwFrameGetLTM(camera frame)->pos into the output quad; used by btlFormationVuTransform to place effects toward the camera
+mdlEffectQueueGeometryPair 003342c0 inferred inferred: queues the ribbon and cap geometry blocks on the current draw layer's pool list (FUN_003243d0 -> FUN_00321140, slot = value); called by TrackRefresh/TrackApplyWidth
+RingInstanceAdvanceAndUpdate 003396d0 inferred inferred: advance + age++ + update-if-age>0 through the gEffRingKinds table: the combined form of RingInstanceAdvance and RingInstanceUpdateIfActive (ring twin of LineNovaInstanceAdvanceAndUpdate)
+EffModelSetTint 0034c650 inferred inferred: stores the packed colour in the instance's tint word (MdlEffectInstance.tint)
+DistortParticleDrawPass0 0034fb40 inferred inferred: FUN_0034f910(distort particle, 0): first draw pass over the distort particle pool list in FUN_00321360
+DistortParticleDrawPass1 0034fb70 inferred inferred: FUN_0034f910(distort particle, 1): second draw pass over the distort particle pool list in FUN_00321360
+mdlEffectSetSelectedUnitsPair 00352c30 inferred inferred: stores the two anchor BtlUnit pointers into gEffectSelectedUnits[0..1], read by btlEplUnitIsSelected
+mdlEffectSetSelectedUnitsTriple 00352c50 inferred inferred: stores three BtlUnit pointers into gEffectSelectedUnits[2..4] (the masked explicit slots of btlEplUnitIsSelected); caller btlFormationDispatchArgs
+gEffectPoolDistortParticles 00957420 inferred inferred: the pool of distort particle instances: filled by FUN_003212a0 from the distort particle updaters, drawn by FUN_0034f910 in the FUN_00321360 loop;size=0x100
+AfPackHasEntries 001ed9e0 inferred inferred: returns whether the node's selection list has a non-zero count; AfPackUpdateAfterEffectRenderTask frees a node when no section has entries
+AfPackRefreshEndpoints 001eda90 p4-twin P4 0x004B5800 vpadRefreshEndpoints (tail kept); refreshes the pair endpoints of an active AfPack node from two helper matrices each and sets flag 2
+AfPackMarkDirty 001eded0 inferred inferred: sets flag 4 on an active AfPack node: the render task draws a flagged node once and clears it
+AfPackRelease 001ee1d0 inferred inferred: releases an AfPack handle: sets flag 8 (AfPackIsActive then returns 0) and unlinks/frees every pack owned by the model (func_001ef340, also run by mdlDestroy); callers mdlReleaseSharedWrapper/mdlClearWrapperHandle
+AfPackSetColor 001ee230 inferred inferred: stores the RGBA into an active AfPack node and sets flag 0x10 when it changed
+H_ChkMem_RwFreeRaw 00103d00 inferred inferred: retail assert literal h_chkmem.c (line 671) in H_ChkMem_RwAllocateRaw; the family shares the allocation header and gRwAllocatedBytes
+H_ChkMem_RwAllocateRaw 00103da0 inferred inferred: retail assert literal h_chkmem.c (line 671) in H_ChkMem_RwAllocateRaw; the family shares the allocation header and gRwAllocatedBytes
+H_ChkMem_RwRealloc 00103f50 inferred inferred: retail assert literal h_chkmem.c (line 671) in H_ChkMem_RwAllocateRaw; the family shares the allocation header and gRwAllocatedBytes
+H_ChkMem_RwCalloc 00104040 inferred inferred: retail assert literal h_chkmem.c (line 671) in H_ChkMem_RwAllocateRaw; the family shares the allocation header and gRwAllocatedBytes
+H_ChkMem_GetRwMemoryFunctions 001040f0 inferred inferred: retail assert literal h_chkmem.c (line 671) in H_ChkMem_RwAllocateRaw; the family shares the allocation header and gRwAllocatedBytes
+H_ChkMem_RwMalloc 00104140 inferred inferred: retail assert literal h_chkmem.c (line 671) in H_ChkMem_RwAllocateRaw; the family shares the allocation header and gRwAllocatedBytes
+H_ChkMem_RwFree 00104280 inferred inferred: retail assert literal h_chkmem.c (line 671) in H_ChkMem_RwAllocateRaw; the family shares the allocation header and gRwAllocatedBytes
+btlCameraUpdateStateSkillReciteP 002a5f40 inferred inferred: update handler (+4) of the 'SKILL_RECITE_P' row of the retail camera state table 0x006939f0; runtime flips agree
+btlCameraUpdateStateSkillReciteE 002a6560 inferred inferred: update handler (+4) of the 'SKILL_RECITE_E' row of the retail camera state table 0x006939f0; runtime flips agree
+btlCameraUpdateStateAttackDownE 002b2880 inferred inferred: update handler (+4) of the 'ATTACK_DOWN_E' row of the retail camera state table 0x006939f0; runtime flips agree
+btlAICommandPickMine 002c3ee0 inferred inferred: retail target-pick table row 0x00697618 {002c3ee0,'MINE'}; sibling rows are btlAICommandPick<keyword>; body targets the acting action itself
+MT_Scene_SetResScale 003b7930 p4-twin P4 0x00146EE0 mtSceneSetResourceScale; unit witnessed: assert mt_scene.c; body passes only the scale argument of FUN_003b7460 (res->scale = *scaleInput), caller passes retail constant (1,1,1) at 0x0069d6e8
+hmallocUpdateHonpenItemTblDataReadTask 001923b0 inferred inferred: update callback (arg 3) of the 'HonpenItemTblDataRead' task (retail string; kwlnTaskCreateWithAutoPriority arg 3)
+hmallocDestroyHonpenItemTblDataReadTask 00192480 inferred inferred: destroy callback (arg 4) of the 'HonpenItemTblDataRead' task (retail string; kwlnTaskCreateWithAutoPriority arg 4)
+hmallocCreateHonpenItemTblDataReadTask 001924d0 inferred inferred: creator of the 'HonpenItemTblDataRead' task (the retail string it passes to kwlnTaskCreateWithAutoPriority)
+hmallocUpdateGojitudanItemTblDataReadTask 00192570 inferred inferred: update callback (arg 3) of the 'GojitudanItemTblDataRead' task (retail string; kwlnTaskCreateWithAutoPriority arg 3)
+hmallocDestroyGojitudanItemTblDataReadTask 001926a0 inferred inferred: destroy callback (arg 4) of the 'GojitudanItemTblDataRead' task (retail string; kwlnTaskCreateWithAutoPriority arg 4)
+hmallocCreateGojitudanItemTblDataReadTask 00192710 inferred inferred: creator of the 'GojitudanItemTblDataRead' task (the retail string it passes to kwlnTaskCreateWithAutoPriority)
+hmallocUpdateHonpenFileSetupTask 001927b0 inferred inferred: update callback (arg 3) of the 'HonpenFileSetup' task (retail string; kwlnTaskCreateWithAutoPriority arg 3)
+hmallocDestroyHonpenFileSetupTask 001928a0 inferred inferred: destroy callback (arg 4) of the 'HonpenFileSetup' task (retail string; kwlnTaskCreateWithAutoPriority arg 4)
+hmallocCreateHonpenFileSetupTask 001928d0 inferred inferred: creator of the 'HonpenFileSetup' task (the retail string it passes to kwlnTaskCreateWithAutoPriority)
+hmallocUpdateGojitudanFileSetupTask 00192980 inferred inferred: update callback (arg 3) of the 'GojitudanFileSetup' task (retail string; kwlnTaskCreateWithAutoPriority arg 3)
+hmallocDestroyGojitudanFileSetupTask 00192a70 inferred inferred: destroy callback (arg 4) of the 'GojitudanFileSetup' task (retail string; kwlnTaskCreateWithAutoPriority arg 4)
+hmallocCreateGojitudanFileSetupTask 00192aa0 inferred inferred: creator of the 'GojitudanFileSetup' task (the retail string it passes to kwlnTaskCreateWithAutoPriority)
+hmallocUpdateChoiceDataFileSetupTask 00192b50 inferred inferred: update callback (arg 3) of the 'ChoiceDataFileSetup' task (retail string; kwlnTaskCreateWithAutoPriority arg 3)
+hmallocDestroyChoiceDataFileSetupTask 00192db0 inferred inferred: destroy callback (arg 4) of the 'ChoiceDataFileSetup' task (retail string; kwlnTaskCreateWithAutoPriority arg 4)
+hmallocCreateChoiceDataFileSetupTask 00192de0 inferred inferred: creator of the 'ChoiceDataFileSetup' task (the retail string it passes to kwlnTaskCreateWithAutoPriority)
+hmallocUpdateHikitugiDataProcTask 00193020 inferred inferred: update callback (arg 3) of the 'HikitugiDataProc' task (retail string; kwlnTaskCreateWithAutoPriority arg 3)
+hmallocDestroyHikitugiDataProcTask 00193320 inferred inferred: destroy callback (arg 4) of the 'HikitugiDataProc' task (retail string; kwlnTaskCreateWithAutoPriority arg 4)
+hmallocUpdateTstDvdChkDrawTask 001934f0 inferred inferred: update callback (arg 3) of the 'H_TstDvdChkDraw' task (retail string; kwlnTaskCreateWithAutoPriority arg 3)
+hmallocDestroyTstDvdChkDrawTask 001938b0 inferred inferred: destroy callback (arg 4) of the 'H_TstDvdChkDraw' task (retail string; kwlnTaskCreateWithAutoPriority arg 4)
+hmallocCreateTstDvdChkDrawTask 001938e0 inferred inferred: creator of the 'H_TstDvdChkDraw' task (the retail string it passes to kwlnTaskCreateWithAutoPriority)
+fclMiscSetStateFlags 003c8dc0 inferred inferred: assigns the assist manager's stateFlags word (FclAssistManager +0x14, the word fclMiscOrStateFlags ORs); FUN_003c89a0 clears it with 0 once the pending list is empty; byte-identical twin of P4 0x0014A2E0 (fclMiscSetExternalWord there, via a SceneContext view)
+fclMiscSetBmdSource 003c8dd0 inferred inferred: stores the BmdHeader* message source in FclAssistManager.source; the next request (FUN_003c8de0) copies it into request->resource for itfMesMngInitialize; callers pass the script's msgContentHeader or a BMD record
+fclBankManager003cf160 003cf160 inferred inferred: unit witnessed: body prints assert-style 'fclBankManager.c' line 0x66; requests a bank by id/mask via fclBankManagerRequest
+btlEffectHandleSetFormationId 002bbdc0 inferred inferred: sets BtlEffectHandle.formationId (the index into gBtl->effectFormations that btlEffect.c uses for handle->placement) and flags a rebuild when it changes
+btlEffectHandleGetFormationId 002bbdf0 inferred inferred: returns BtlEffectHandle.formationId, the index into gBtl->effectFormations
+btlEffectHandleSetAlphaColor 002bbf80 inferred inferred: stores (value & 0xFF000000) | 0xFFFFFF into BtlEffectHandle.color: the unit's draw alpha with white RGB
+sflResSetCameraFrame 0020c7a0 inferred inferred: stores the RwFrame* camera frame at +0x38 of the sfl resource object (the word after its scale); only caller y_misc FUN_004178c0 passes work->cameraFrame right after sflResSetSpriteScale; lies in the retail gc_model.c unit

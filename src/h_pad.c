@@ -477,7 +477,7 @@ void H_Pad_IgnoreRumbleCallback(s32 a, s32 b, s32 c, s32 d)
 }
 
 // FUN_00103D00
-void H_Pad_RwFreeRaw(void* memory)
+void H_ChkMem_RwFreeRaw(void* memory)
 {
     HPadRwAllocation* allocation;
     u32 size;
@@ -511,7 +511,7 @@ void H_Pad_RwFreeRaw(void* memory)
 
 // Previous body omitted retail's debug-name checks (two kwlnTaskGetUpdating
 // + strcmp guards bracketing the allocation) and the interrupt-disable
-// pair around H_Pad_RwAllocateRaw. That callee was also missing its real
+// pair around H_ChkMem_RwAllocateRaw. That callee was also missing its real
 // second parameter (hint) - added as an unused param (its body never
 // reads it) since the caller passes it in $a1 per retail. obj 88B->312B/
 // 320B; residual is a small OR-condition register-choice floor.

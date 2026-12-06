@@ -9,7 +9,7 @@
  "src/Event/mt_evtMenu.c": 7,
  "src/Event/mt_evtMessage.c": 13,
  "src/Event/mt_misc.c": 14,
- "src/Graphics/Model/mdlEffect.c": 2,
+ "src/Graphics/Model/mdlEffect.c": 1,
  "src/Graphics/Model/mdlFile.c": 4,
  "src/Graphics/Model/mdlManager.c": 18,
  "src/Kosaka/Field/k_dungeon.c": 1,

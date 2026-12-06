@@ -303,7 +303,7 @@ static inline void H_Dbprt_AppendText3D(HDbText3D* text)
 }
 
 // FUN_00103DA0
-void* H_Pad_RwAllocateRaw(size_t size, RwUInt32 hint)
+void* H_ChkMem_RwAllocateRaw(size_t size, RwUInt32 hint)
 {
     HPadRwAllocation* allocation;
     s32 intrState;
@@ -354,7 +354,7 @@ void* H_Pad_RwAllocateRaw(size_t size, RwUInt32 hint)
 
 /* Select the copy bound as one value; this keeps the retail saved-register lifetimes (nd 6 -> 0). */
 // FUN_00103F50
-void* H_Pad_RwRealloc(void* memory, RwUInt32 newSize, RwUInt32 hint)
+void* H_ChkMem_RwRealloc(void* memory, RwUInt32 newSize, RwUInt32 hint)
 {
     void* reallocated;
     size_t copySize;
@@ -365,7 +365,7 @@ void* H_Pad_RwRealloc(void* memory, RwUInt32 newSize, RwUInt32 hint)
     intrState = func_0050d3a0();
     if (memory == NULL)
     {
-        reallocated = H_Pad_RwMalloc(newSize, mallocHint);
+        reallocated = H_ChkMem_RwMalloc(newSize, mallocHint);
     }
     else
     {
@@ -373,9 +373,9 @@ void* H_Pad_RwRealloc(void* memory, RwUInt32 newSize, RwUInt32 hint)
         /* Retail bounds the copy using the saved allocation address, not the raw header size. */
         copySize = (size_t)(uintptr_t)prefix->allocation;
         copySize = newSize < copySize ? newSize : copySize;
-        reallocated = H_Pad_RwMalloc(newSize, mallocHint);
+        reallocated = H_ChkMem_RwMalloc(newSize, mallocHint);
         memcpy(reallocated, memory, copySize);
-        H_Pad_RwFree(memory);
+        H_ChkMem_RwFree(memory);
         sRwReallocCount++;
     }
 
@@ -388,7 +388,7 @@ void* H_Pad_RwRealloc(void* memory, RwUInt32 newSize, RwUInt32 hint)
 
 #pragma optimization_level 2
 // FUN_00104040 MATCHING
-void* H_Pad_RwCalloc(RwUInt32 elementCount, RwUInt32 elementSize, RwUInt32 hint)
+void* H_ChkMem_RwCalloc(RwUInt32 elementCount, RwUInt32 elementSize, RwUInt32 hint)
 {
     void* memory;
     RwUInt32 size;
@@ -396,7 +396,7 @@ void* H_Pad_RwCalloc(RwUInt32 elementCount, RwUInt32 elementSize, RwUInt32 hint)
 
     intrState = func_0050d3a0();
     size = elementSize * elementCount;
-    if ((memory = H_Pad_RwMalloc(size, hint)) != NULL)
+    if ((memory = H_ChkMem_RwMalloc(size, hint)) != NULL)
     {
         memset(memory, 0, size);
         sRwCallocCount++;
@@ -412,18 +412,18 @@ void* H_Pad_RwCalloc(RwUInt32 elementCount, RwUInt32 elementSize, RwUInt32 hint)
 
 /* W389 pragma: opt_propagation off; without nd=1000/object=1500, with nd=966/object=1468; window=1536. */
 // FUN_001040F0
-RwMemoryFunctions* H_Pad_GetRwMemoryFunctions(void)
+RwMemoryFunctions* H_ChkMem_GetRwMemoryFunctions(void)
 {
-    sRwMemoryFunctions.RwMalloc = H_Pad_RwMalloc;
-    sRwMemoryFunctions.RwFree = H_Pad_RwFree;
-    sRwMemoryFunctions.RwRealloc = H_Pad_RwRealloc;
-    sRwMemoryFunctions.RwCalloc = H_Pad_RwCalloc;
+    sRwMemoryFunctions.RwMalloc = H_ChkMem_RwMalloc;
+    sRwMemoryFunctions.RwFree = H_ChkMem_RwFree;
+    sRwMemoryFunctions.RwRealloc = H_ChkMem_RwRealloc;
+    sRwMemoryFunctions.RwCalloc = H_ChkMem_RwCalloc;
     return &sRwMemoryFunctions;
 }
 
 /* W389 residual: stack-address scheduling (candidate materializes sp+0x60 then adds character; retail adds character to sp then applies +0x60). Baseline nd=7/object=416 at the window; loop-invariants/common-subs exceeded the window (nd=314/424 and 261/428), other singles and all pairs were neutral. Volatile-cast and integer-address spellings stayed nd=7; array indexing regressed to nd=125/object=412 and was reverted. */
 // FUN_00104140
-void* H_Pad_RwMalloc(RwUInt32 size, RwUInt32 hint)
+void* H_ChkMem_RwMalloc(RwUInt32 size, RwUInt32 hint)
 {
     HPadRwAllocation* allocation;
     u8* alignmentBase;
@@ -441,7 +441,7 @@ void* H_Pad_RwMalloc(RwUInt32 size, RwUInt32 hint)
     }
 
     intrState = func_0050d3a0();
-    allocation = (HPadRwAllocation*)H_Pad_RwAllocateRaw(size + 0x14, hint);
+    allocation = (HPadRwAllocation*)H_ChkMem_RwAllocateRaw(size + 0x14, hint);
     if (allocation == NULL) {
         if (intrState != 0) {
             func_0050d3f0();
@@ -469,7 +469,7 @@ void* H_Pad_RwMalloc(RwUInt32 size, RwUInt32 hint)
 
 
 // FUN_00104280
-void H_Pad_RwFree(void* memory)
+void H_ChkMem_RwFree(void* memory)
 {
     s32 intrState;
     HPadRwAlignedPrefix* prefix;
@@ -478,7 +478,7 @@ void H_Pad_RwFree(void* memory)
     {
         intrState = func_0050d3a0();
         prefix = (HPadRwAlignedPrefix*)memory - 1;
-        H_Pad_RwFreeRaw(prefix->allocation);
+        H_ChkMem_RwFreeRaw(prefix->allocation);
         if (intrState != 0)
         {
             func_0050d3f0();
@@ -1758,7 +1758,7 @@ void func_00106f60(s16 index, s16 value)
 
 // Previous body omitted retail's debug-name checks (two kwlnTaskGetUpdating
 // + strcmp guards bracketing the allocation) and the interrupt-disable
-// pair around H_Pad_RwAllocateRaw. That callee was also missing its real
+// pair around H_ChkMem_RwAllocateRaw. That callee was also missing its real
 // second parameter (hint) - added as an unused param (its body never
 // reads it) since the caller passes it in $a1 per retail. obj 88B->312B/
 // 320B; residual is a small OR-condition register-choice floor.

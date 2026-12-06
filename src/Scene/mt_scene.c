@@ -1139,7 +1139,7 @@ void MT_Scene_SetResPlacement(u16 resId, RwV3d* position, RwV3d* rotation)
 // FUN_003B7930
 
 
-void MT_Scene_SetResAngles(u16 resId, RwV3d* scale)
+void MT_Scene_SetResScale(u16 resId, RwV3d* scale)
 {
     Resrc* res;
 

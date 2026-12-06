@@ -5,6 +5,7 @@
 #include "tmx.h"
 
 struct MdlEffectNode;
+struct MdlEffectSpriteInstance;
 struct MdlEffectRoot;
 struct EffectVuVector;
 struct BtlUnit;
@@ -16,8 +17,8 @@ struct MdlEffectCameraTexture;
 struct MdlEffectRoot* FUN_00324bd0(void* data);
 struct MdlEffectRoot* FUN_00325920(const struct MdlEffectRoot* source);
 void FUN_00325d60(void* effect, const struct EffectVuVector* rotation);
-void mdlSetFileStatePair(struct BtlUnit* first, struct BtlUnit* second);
-void mdlSetFileStateTriple(struct BtlUnit* first, struct BtlUnit* second, struct BtlUnit* third);
+void mdlEffectSetSelectedUnitsPair(struct BtlUnit* first, struct BtlUnit* second);
+void mdlEffectSetSelectedUnitsTriple(struct BtlUnit* first, struct BtlUnit* second, struct BtlUnit* third);
 
 /* Texture pack loaded during model-effect initialization. */
 extern RwTexture *gEffectTextures[22];
@@ -43,7 +44,7 @@ void kwlnSetDrawLayer(u16 layer);
 u16 kwlnGetDrawLayer(void);
 
 /* Copy the camera origin to a 16-byte VU vector. */
-void mdlEffectCopyCameraAim(struct EffectVuVector* output);
+void mdlEffectCopyCameraPosition(struct EffectVuVector* output);
 void mdlFileEmitMaskedFrame1Packet(void);
 void mdlFileRestoreFrame1Packet(void);
 struct EffMultipartBlock;
@@ -57,8 +58,8 @@ void FUN_0034fdb0(u8 *effect, u16 row);
 void FUN_003257e0(void *effect);
 
 
-void FUN_0034cf30(int instance);
+void mdlEffectDrawModelChildren(struct MdlEffectSpriteInstance *instance);
 
-void FldBootChain_Start(void *block, u32 slot);
+void mdlEffectQueueGeometryBlock(void *block, u32 slot);
 
 #endif

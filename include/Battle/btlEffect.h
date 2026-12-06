@@ -247,12 +247,12 @@ void btlFormation002bb760(void);
 void btlFormation002bf970(void);
 void btlFormation002bf990(void);
 void btlFormation002bf9a0(void);
-void btlPacketSetValue(BtlEffectHandle* handle, s16 value);
-s16 btlPacketGetValue(BtlEffectHandle* handle);
+void btlEffectHandleSetFormationId(BtlEffectHandle* handle, s16 value);
+s16 btlEffectHandleGetFormationId(BtlEffectHandle* handle);
 /* Old-style on purpose, split between its two sides: btlUnit00286540 passes the unit's RwRGBA draw colour by value (an unaligned word
  * load, lwr/lwl at 0x0028739c), while the definition at 0x002bbf80 masks register $a1 as a u32 (it matches only with a u32 parameter;
  * an RwRGBA parameter is spilled and measures 3 to 5 instructions off). No prototype contradicts either side. */
-void btlPacketSetTag();
+void btlEffectHandleSetAlphaColor();
 BtlPacket* btlEffectCreateMessagePacket(const RwRGBA* color, u16 fadeMode);
 void func_002bc9c0(f32 x, f32 y, f32 width, f32 height, f32 textureX, f32 textureY, u32 color, const RwRaster* raster);
 void btlEffectDrawUnitHpGauge(BtlUnit* unit, f32 offsetX, f32 offsetY, u32 color, BtlUnitGauge* gauge);

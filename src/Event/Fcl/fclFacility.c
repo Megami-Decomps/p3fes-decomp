@@ -829,7 +829,7 @@ s32 fclMiscHandleState(NmMesWindow *window);
 s32 fclMiscPendingIsEmpty(void);
 u32 fclMiscPruneLists(FclAssistManager* manager);
 void fclMiscReleaseHandle(NmMesWindow *window);
-void fclMiscSetWord14(u32 value);
+void fclMiscSetStateFlags(u32 flags);
 void fclMiscUpdateHandle(NmMesWindow* handle);
 static inline s32 fclShopFindSkillFlag(u32 id);
 static inline FclShopEntry * fclShopGetEntry(s32 shopIndex);

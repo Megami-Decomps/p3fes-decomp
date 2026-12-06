@@ -3637,7 +3637,7 @@ u32 FUN_002e2110(BtlAction* action)
  *   FUN_0017D800, and FUN_00289030 respectively.
  * - Unresolved retail helpers required by these bodies are btlTargetGetGenusMask,
  *   FUN_00308860, FUN_002db9f0, FUN_002dba80, btlGetPreloadTarget, FUN_002db650,
- *   FUN_002ff790, btlGetEncountId, FUN_003a3010, FUN_003c8dd0,
+ *   FUN_002ff790, btlGetEncountId, FUN_003a3010, fclMiscSetBmdSource,
  *   FUN_003c8de0, FUN_003c8ea0, FUN_0029adf0, btlOrderAppendAction2,
  *   FUN_00289650, FUN_001fdd40, and the recursive FUN_002daa20/FUN_002db2a0.
  * - FUN_002db2a0 intentionally leaves threshold unchanged when both 0x140

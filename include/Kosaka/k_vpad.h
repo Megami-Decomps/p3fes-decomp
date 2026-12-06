@@ -58,8 +58,8 @@ KwlnTask* K_VPad_CreateRotateTask(KwlnTask* parent, KwlnTask* collisCtlTask, Mod
 u32 K_VPad_IsRotating(KwlnTask* rotatePcTask);
 void func_001e9920(void* outputData, const void* configData);
 void func_001ed8a0(void* work, void* renderData);
-void Vpad_RefreshSelection(RuntimeWork* work);
-void Vpad_Activate(RuntimeWork* work);
+void AfPackRefreshEndpoints(RuntimeWork* work);
+void AfPackRelease(RuntimeWork* work);
 
 /* Project a screen-space quad into the camera and convert a depth-buffer value. */
 void func_001e7b10(RwV3d* vertices, f32 scale);
@@ -95,7 +95,7 @@ f32 func_001ecd90(void* data, s32 index, s32 vectorSet);
 f32 func_001ecec0(void* data, s32 index);
 void func_001ed080(f32 value, RuntimeWork* work);
 void func_001ed0b0(RuntimeWork* work);
-s32 Vpad_HasEntries(void* workData);
+s32 AfPackHasEntries(void* workData);
 extern f32 gFldPadDefaultMoveSpeed; // 007ce230
 extern f32 gFldPadRunSpeedScale; // 007ce234
 extern f32 gFldPadCameraTurnStep; // 007ce22c

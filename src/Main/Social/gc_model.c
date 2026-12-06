@@ -480,9 +480,9 @@ f32 func_0020c660(s32 value, s32 mode)
 }
 
 // FUN_0020c7a0
-void kwlnTaskSetValue38(void *task, u32 value)
+void sflResSetCameraFrame(void *work, RwFrame *frame)
 {
-    ((KwlnTask*)task)->destroy = (KwlnTaskDestroyFunc)value;
+    ((SflResource*)work)->cameraFrame = frame;
 }
 
 

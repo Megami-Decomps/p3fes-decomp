@@ -72,10 +72,10 @@ extern s32 strcmp(const char* path, const char* name);
 
 
 // FUN_001927B0
-static void* hmallocTaskUpdateC(KwlnTask* task)
+static void* hmallocUpdateHonpenFileSetupTask(KwlnTask* task)
 {
     HFileSetupStepWork* work = (HFileSetupStepWork*)task->workData;
-    HmallocStepCallback callbacks[4] = {hmallocCreateTaskA, btlCreateTableReloadTask, K_Data_CreateReadStartupDataTask, NULL};
+    HmallocStepCallback callbacks[4] = {hmallocCreateHonpenItemTblDataReadTask, btlCreateTableReloadTask, K_Data_CreateReadStartupDataTask, NULL};
 
     switch (work->state)
     {
@@ -99,13 +99,13 @@ static void* hmallocTaskUpdateC(KwlnTask* task)
 }
 
 // FUN_001928A0
-static void hmallocTaskDestroyC(KwlnTask* task)
+static void hmallocDestroyHonpenFileSetupTask(KwlnTask* task)
 {
     HMALLOC_ENGINE_FREE(task->workData);
 }
 
 // FUN_001928D0
-static void* hmallocCreateTaskC(void)
+static void* hmallocCreateHonpenFileSetupTask(void)
 {
     void* work;
     void* task;
@@ -115,7 +115,7 @@ static void* hmallocCreateTaskC(void)
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(NULL, 0x106f, "HonpenFileSetup", hmallocTaskUpdateC, hmallocTaskDestroyC, work);
+    task = kwlnTaskCreateWithAutoPriority(NULL, 0x106f, "HonpenFileSetup", hmallocUpdateHonpenFileSetupTask, hmallocDestroyHonpenFileSetupTask, work);
     if (task == NULL)
     {
         return NULL;
@@ -125,10 +125,10 @@ static void* hmallocCreateTaskC(void)
 }
 
 // FUN_00192980
-static void* hmallocTaskUpdateD(KwlnTask* task)
+static void* hmallocUpdateGojitudanFileSetupTask(KwlnTask* task)
 {
     HFileSetupStepWork* work = (HFileSetupStepWork*)task->workData;
-    HmallocStepCallback callbacks[4] = {hmallocCreateTaskB, func_0027e2c0, func_001b80c0, NULL};
+    HmallocStepCallback callbacks[4] = {hmallocCreateGojitudanItemTblDataReadTask, func_0027e2c0, func_001b80c0, NULL};
 
     switch (work->state)
     {
@@ -152,13 +152,13 @@ static void* hmallocTaskUpdateD(KwlnTask* task)
 }
 
 // FUN_00192A70
-static void hmallocTaskDestroyD(KwlnTask* task)
+static void hmallocDestroyGojitudanFileSetupTask(KwlnTask* task)
 {
     HMALLOC_ENGINE_FREE(task->workData);
 }
 
 // FUN_00192AA0
-static void* hmallocCreateTaskD(void)
+static void* hmallocCreateGojitudanFileSetupTask(void)
 {
     void* work;
     void* task;
@@ -168,7 +168,7 @@ static void* hmallocCreateTaskD(void)
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(NULL, 0x106f, "GojitudanFileSetup", hmallocTaskUpdateD, hmallocTaskDestroyD, work);
+    task = kwlnTaskCreateWithAutoPriority(NULL, 0x106f, "GojitudanFileSetup", hmallocUpdateGojitudanFileSetupTask, hmallocDestroyGojitudanFileSetupTask, work);
     if (task == NULL)
     {
         return NULL;
@@ -178,7 +178,7 @@ static void* hmallocCreateTaskD(void)
 }
 
 // FUN_00192B50
-static void* hmallocTaskUpdateE(KwlnTask* task)
+static void* hmallocUpdateChoiceDataFileSetupTask(KwlnTask* task)
 {
     HFileSetupStepWork* work;
     u32 state;
@@ -209,8 +209,8 @@ static void* hmallocTaskUpdateE(KwlnTask* task)
                         {
                             created = kwlnTaskCreateWithAutoPriority(
                                 NULL, 0x106f, "HonpenFileSetup",
-                                hmallocTaskUpdateC,
-                                hmallocTaskDestroyC, workMemory);
+                                hmallocUpdateHonpenFileSetupTask,
+                                hmallocDestroyHonpenFileSetupTask, workMemory);
                             if (created == NULL)
                             {
                                 created = NULL;
@@ -232,8 +232,8 @@ static void* hmallocTaskUpdateE(KwlnTask* task)
                         {
                             created = kwlnTaskCreateWithAutoPriority(
                                 NULL, 0x106f, "GojitudanFileSetup",
-                                hmallocTaskUpdateD,
-                                hmallocTaskDestroyD, workMemory);
+                                hmallocUpdateGojitudanFileSetupTask,
+                                hmallocDestroyGojitudanFileSetupTask, workMemory);
                             if (created == NULL)
                             {
                                 created = NULL;
@@ -278,13 +278,13 @@ static void* hmallocTaskUpdateE(KwlnTask* task)
 }
 
 // FUN_00192DB0
-static void hmallocTaskDestroyE(KwlnTask* task)
+static void hmallocDestroyChoiceDataFileSetupTask(KwlnTask* task)
 {
     HMALLOC_ENGINE_FREE(task->workData);
 }
 
 // FUN_00192DE0
-void* hmallocCreateTaskE(void)
+void* hmallocCreateChoiceDataFileSetupTask(void)
 {
     void* work;
     void* task;
@@ -294,7 +294,7 @@ void* hmallocCreateTaskE(void)
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(NULL, 0x106f, "ChoiceDataFileSetup", hmallocTaskUpdateE, hmallocTaskDestroyE, work);
+    task = kwlnTaskCreateWithAutoPriority(NULL, 0x106f, "ChoiceDataFileSetup", hmallocUpdateChoiceDataFileSetupTask, hmallocDestroyChoiceDataFileSetupTask, work);
     if (task == NULL)
     {
         return NULL;
@@ -378,7 +378,7 @@ static inline void hmallocReleaseImportResources(void)
 }
 
 // FUN_00193020
-static void* hmallocTaskUpdateF(KwlnTask* task)
+static void* hmallocUpdateHikitugiDataProcTask(KwlnTask* task)
 {
     HFileSetupControllerWork* work = task->workData;
 
@@ -419,7 +419,7 @@ static void* hmallocTaskUpdateF(KwlnTask* task)
 }
 
 // FUN_00193320
-static void hmallocTaskDestroyF(KwlnTask* task)
+static void hmallocDestroyHikitugiDataProcTask(KwlnTask* task)
 {
     void* work;
 
@@ -458,8 +458,8 @@ static s32 hmallocStartController(void)
     {
         task = kwlnTaskCreateWithAutoPriority(
             NULL, 0x106f, "HikitugiDataProc",
-            hmallocTaskUpdateF,
-            hmallocTaskDestroyF, work);
+            hmallocUpdateHikitugiDataProcTask,
+            hmallocDestroyHikitugiDataProcTask, work);
         if (task == NULL)
         {
             task = NULL;
@@ -494,7 +494,7 @@ static s32 hmallocPollController(void)
 }
 
 // FUN_001934F0
-static void* hmallocTaskUpdateG(KwlnTask* task)
+static void* hmallocUpdateTstDvdChkDrawTask(KwlnTask* task)
 {
     HFileSetupSaveWork* work;
     s32 status;
@@ -638,13 +638,13 @@ static void* hmallocTaskUpdateG(KwlnTask* task)
 }
 
 // FUN_001938B0
-static void hmallocTaskDestroyG(KwlnTask* task)
+static void hmallocDestroyTstDvdChkDrawTask(KwlnTask* task)
 {
     HMALLOC_ENGINE_FREE(task->workData);
 }
 
 // FUN_001938E0
-static void* hmallocCreateTaskG(void* parent)
+static void* hmallocCreateTstDvdChkDrawTask(void* parent)
 {
     void* work;
     void* task;
@@ -654,7 +654,7 @@ static void* hmallocCreateTaskG(void* parent)
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "H_TstDvdChkDraw", hmallocTaskUpdateG, hmallocTaskDestroyG, work);
+    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "H_TstDvdChkDraw", hmallocUpdateTstDvdChkDrawTask, hmallocDestroyTstDvdChkDrawTask, work);
     if (task == NULL)
     {
         return NULL;

@@ -151,7 +151,7 @@ void FUN_00321260(EffParticleInstance *instance, u32 slot);
 void FUN_003212a0(int param_1,u32 param_2);
 void FUN_003212e0(int param_1,u32 param_2);
 void FUN_00321360(u32 param_1);
-void *TnTaskUpdate(KwlnTask *task);
+void *mdlEffectUpdateProgramTask(KwlnTask *task);
 void *mdlEffectUpdateBackTask(KwlnTask *task);
 void *mdlEffectUpdateAttachTask(KwlnTask *task);
 void *mdlEffectUpdate3dTask(KwlnTask *task);
@@ -267,8 +267,8 @@ void FUN_003275d0(void *particle, float scale);
 void FUN_003295c0(u64 param_1);
 void FUN_00329630(void);
 void mdlEffectBuildBasisRows(RwMatrix* matrix, const f32 orientation[4]);
-void mdlEffectCopyCameraOrigin(EffectVuVector *output);
-void mdlEffectCopyCameraAim(EffectVuVector *output);
+void mdlEffectCopyCameraAt(EffectVuVector *output);
+void mdlEffectCopyCameraPosition(EffectVuVector *output);
 void mdlEffectAimDirection(const void *position, void *output);
 f32 mdlEffectProjectAnchorDepth(void);
 s32 mdlEffectAnchorOnScreen(void);
@@ -309,7 +309,7 @@ void mdlEffectSlotRelease(EffTrackRibbons *ribbons,u16 slotIndex);
 s32 mdlEffectSlotIsFree(EffTrackRibbons *ribbons,u16 slotIndex);
 void mdlEffectCopyOriginAndLockGeometry(EffTrackRibbons *ribbons);
 void mdlEffectUnlockGeometryPair(EffTrackRibbons *ribbons);
-void mdlEffectSetGeometryPairResource(EffTrackRibbons *ribbons, int value);
+void mdlEffectQueueGeometryPair(EffTrackRibbons *ribbons, int value);
 EffThunderInstance *FUN_00337a60(u32 kind, EffThunderParameters *source);
 MdlEffectVectorInstance *FUN_003393d0(u32 kind, const void* parameters);
 void RingInstanceDestroy(MdlEffectVectorInstance *instance);
@@ -367,8 +367,8 @@ void DistortParticleSeedRecord(int particle, float *record);
 void DistortParticleDrawSky(DistortParticleInstance *instance, DistortParticleRecord *entry, SpawnParticle *source,
                   const EffectVuVector *position, const EffectVuVector *colorScale, const f32 *textureSize, u32 drawMode);
 void DistortParticleUpdateRecords(int particle);
-void frFontDrawListDefault(DistortParticleInstance *particle);
-void btlCameraResetToDefault(DistortParticleInstance *particle);
+void DistortParticleDrawPass0(DistortParticleInstance *particle);
+void DistortParticleDrawPass1(DistortParticleInstance *particle);
 
 void mdlEffectSeqStart(s32 duration, s16 sequenceId);
 void FUN_003500e0(void);
@@ -382,8 +382,8 @@ void* mdlEffectUpdateCrossfadeTask(KwlnTask *task);
 void mdlEffectCreateCrossfadeTask(void);
 struct FlashRandomStateBlock;
 struct MdlEffectGradientParams;
-void mdlSetFileStatePair(BtlUnit *first, BtlUnit *second);
-void mdlSetFileStateTriple(BtlUnit *first, BtlUnit *second, BtlUnit *third);
+void mdlEffectSetSelectedUnitsPair(BtlUnit *first, BtlUnit *second);
+void mdlEffectSetSelectedUnitsTriple(BtlUnit *first, BtlUnit *second, BtlUnit *third);
 /* The five battle-effect reference units: two anchors, then the three selectable slots. */
 extern BtlUnit * gEffectSelectedUnits[5];
 struct BtlEplSelect;
@@ -519,7 +519,7 @@ typedef struct MdlEffectPool {
     u8 pad00FC[4];
 } MdlEffectPool;
 extern MdlEffectPool gEffectPoolModels;
-extern MdlEffectPool gEffectPoolFonts;
+extern MdlEffectPool gEffectPoolDistortParticles;
 extern MdlEffectPool gEffectPoolParticles;
 extern MdlEffectPool gEffectPoolObjects;
 extern MdlEffectPool gEffectPoolSecondaryFilters;
@@ -1333,8 +1333,8 @@ void FUN_003212a0(int instance, u32 slot)
 
     node = (MdlPoolKind1 *)instance;
     column = slot & 0xffff;
-    node->next = gEffectPoolFonts.heads[gEffectDrawLayer][column];
-    gEffectPoolFonts.heads[gEffectDrawLayer][column] = node;
+    node->next = gEffectPoolDistortParticles.heads[gEffectDrawLayer][column];
+    gEffectPoolDistortParticles.heads[gEffectDrawLayer][column] = node;
 }
 
 // FUN_003212E0
@@ -1383,7 +1383,7 @@ void FUN_00321360(u32 layer)
     void **callbackRow;
     void **objectRow;
     void **particleRow;
-    void **fontRow;
+    void **distortRow;
     void **filterRow;
     void **secondaryFilterRow;
     u32 i;
@@ -1396,7 +1396,7 @@ void FUN_00321360(u32 layer)
     MdlPoolKind6 *callbackItem;
     MdlPoolKind3 *objectItem;
     EffParticleInstance *particleItem;
-    MdlPoolKind1 *fontItem;
+    MdlPoolKind1 *distortItem;
     MdlPoolSprite *filterItem;
     MdlPoolSprite *secondaryItem;
     u32 settingIndex;
@@ -1416,7 +1416,7 @@ void FUN_00321360(u32 layer)
     callbackRow = gEffectPoolCallbacks.heads[row];
     objectRow = gEffectPoolObjects.heads[row];
     particleRow = gEffectPoolParticles.heads[row];
-    fontRow = gEffectPoolFonts.heads[row];
+    distortRow = gEffectPoolDistortParticles.heads[row];
     filterRow = gEffectPoolFilters.heads[row];
     secondaryFilterRow = gEffectPoolSecondaryFilters.heads[row];
     for (; index < 7; index++) {
@@ -1505,30 +1505,30 @@ void FUN_00321360(u32 layer)
             }
         }
         {
-            void **head = &fontRow[bucket];
-            fontItem = *head;
-            if (fontItem != NULL) {
+            void **head = &distortRow[bucket];
+            distortItem = *head;
+            if (distortItem != NULL) {
                 RpSkyRenderStateSet(2, (void *)test);
                 RpSkyRenderStateSet(3, (void *)alpha);
                 do {
-                    if (fontItem->drawFlags & 1) {
+                    if (distortItem->drawFlags & 1) {
                         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
                     } else {
                         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
                     }
-                    frFontDrawListDefault((DistortParticleInstance *)fontItem);
-                    fontItem = fontItem->next;
-                } while (fontItem != NULL);
-                fontItem = *head;
+                    DistortParticleDrawPass0((DistortParticleInstance *)distortItem);
+                    distortItem = distortItem->next;
+                } while (distortItem != NULL);
+                distortItem = *head;
                 do {
-                    if (fontItem->drawFlags & 1) {
+                    if (distortItem->drawFlags & 1) {
                         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
                     } else {
                         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
                     }
-                    btlCameraResetToDefault((DistortParticleInstance *)fontItem);
-                    fontItem = fontItem->next;
-                } while (fontItem != NULL);
+                    DistortParticleDrawPass1((DistortParticleInstance *)distortItem);
+                    distortItem = distortItem->next;
+                } while (distortItem != NULL);
                 *head = NULL;
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
             }
@@ -1571,7 +1571,7 @@ void FUN_00321360(u32 layer)
 
 
 // FUN_00321A60
-void *TnTaskUpdate(KwlnTask *task) {
+void *mdlEffectUpdateProgramTask(KwlnTask *task) {
     mdlEffectSeqStep();
     mdlEffectUpdateShakeFrame();
     if (gEffectLightState.updated != 0) {
@@ -1754,7 +1754,7 @@ void FUN_00321f10(u32 row)
     row0 = gEffectPoolModels.heads[row & 0xffff];
     row3 = gEffectPoolObjects.heads[row & 0xffff];
     row2 = gEffectPoolParticles.heads[row & 0xffff];
-    row1 = gEffectPoolFonts.heads[row & 0xffff];
+    row1 = gEffectPoolDistortParticles.heads[row & 0xffff];
     row5 = gEffectPoolFilters.heads[row & 0xffff];
     row4 = gEffectPoolSecondaryFilters.heads[row & 0xffff];
     while (index < 7) {
@@ -1821,7 +1821,7 @@ void mdlEffectInit(void)
     memset(gEffectPoolModels.heads, 0, sizeof(gEffectPoolModels.heads));
     memset(gEffectPoolObjects.heads, 0, sizeof(gEffectPoolObjects.heads));
     memset(gEffectPoolParticles.heads, 0, sizeof(gEffectPoolParticles.heads));
-    memset(gEffectPoolFonts.heads, 0, sizeof(gEffectPoolFonts.heads));
+    memset(gEffectPoolDistortParticles.heads, 0, sizeof(gEffectPoolDistortParticles.heads));
     archive = H_Cdvd_Request("effect/effpack.bin", 1);
     H_Cdvd_ReadSync(archive);
     for (index = 0; index < 22; index++) {
@@ -1846,7 +1846,7 @@ void mdlEffectInit(void)
     mdlEffectCacheDisplayRaster();
     FUN_00347d00();
     mdlEffectCreateCrossfadeTask();
-    parent = kwlnTaskCreate(NULL, "effect_program", 0x40A, TnTaskUpdate, NULL, NULL);
+    parent = kwlnTaskCreate(NULL, "effect_program", 0x40A, mdlEffectUpdateProgramTask, NULL, NULL);
     kwlnTaskCreate(parent, "effect_back", 0x823, mdlEffectUpdateBackTask, NULL, NULL);
     kwlnTaskCreate(parent, "effect_attach", 0x82F, mdlEffectUpdateAttachTask, NULL, NULL);
     kwlnTaskCreate(parent, "effect_3d", 0xC3D, mdlEffectUpdate3dTask, NULL, NULL);
@@ -4981,7 +4981,7 @@ void FUN_003275d0(void *particle, float scale)
             material->color = materialColor;
             EFFECT_PTANK(atomic)->instanceFlags |= 0x800000;
             EFFECT_PTANK(atomic)->activeCount = activeCount;
-            FldBootChain_Start(instance->geometry, parameters->resourceId);
+            mdlEffectQueueGeometryBlock(instance->geometry, parameters->resourceId);
         }
         break;
     }
@@ -5131,7 +5131,7 @@ void FUN_003275d0(void *particle, float scale)
             material->color = materialColor;
             EFFECT_PTANK(atomic)->instanceFlags |= 0x800000;
             EFFECT_PTANK(atomic)->activeCount = animatedActiveCount;
-            FldBootChain_Start(instance->geometry, parameters->resourceId);
+            mdlEffectQueueGeometryBlock(instance->geometry, parameters->resourceId);
         }
         break;
     }
@@ -5489,7 +5489,7 @@ void FUN_003282e0(EffParticleInstance *instance)
 
 
 // FUN_00329350
-void ParticleReleaseEmitterAndUpdate(u8 *instance)
+void ParticleAdvanceEmitterAndUpdate(u8 *instance)
 {
     u8 *emitter;
 
@@ -5509,7 +5509,7 @@ void mdlEffectSetUnitWeight(void *particle)
 
 
 // FUN_003293D0
-void ParticleReleaseEmitterAndProject(void *instance)
+void ParticleAdvanceEmitterAndProject(void *instance)
 {
     u8 *emitter;
 
@@ -5688,7 +5688,7 @@ void mdlEffectBuildBasisRows(RwMatrix* matrix, const f32 orientation[4])
 }
 
 // FUN_00329740
-void mdlEffectCopyCameraOrigin(EffectVuVector *output)
+void mdlEffectCopyCameraAt(EffectVuVector *output)
 {
     u8 *obj;
 
@@ -5701,7 +5701,7 @@ void mdlEffectCopyCameraOrigin(EffectVuVector *output)
 
 
 // FUN_003297A0
-void mdlEffectCopyCameraAim(EffectVuVector *output)
+void mdlEffectCopyCameraPosition(EffectVuVector *output)
 {
     u8 *obj;
 
@@ -10650,7 +10650,7 @@ void TrackApplyWidth(int *instance)
             if (track->particle != 0) {
                 FUN_003275d0(track->particle, track->record.width / 10.0f);
             }
-            mdlEffectSetGeometryPairResource(ribbons, parameters->unk54);
+            mdlEffectQueueGeometryPair(ribbons, parameters->unk54);
         }
     }
 }
@@ -10686,7 +10686,7 @@ void TrackRefresh(int *instance)
             if (track->particle != 0) {
                 FUN_003275d0(track->particle, track->record.width / 10.0f);
             }
-            mdlEffectSetGeometryPairResource(ribbons, parameters->unk54);
+            mdlEffectQueueGeometryPair(ribbons, parameters->unk54);
         }
     }
 }
@@ -11290,7 +11290,7 @@ void FUN_00333970(EffTrackRibbons *ribbons, u16 index, const RwV3d *point, f32 w
 
 void mdlEffectCopyOriginAndLockGeometry(EffTrackRibbons *ribbons)
 {
-    mdlEffectCopyCameraOrigin(&ribbons->origin);
+    mdlEffectCopyCameraAt(&ribbons->origin);
     RpGeometryLock(ribbons->ribbon->atomic->geometry, 0xA);
     RpGeometryLock(ribbons->cap->atomic->geometry, 0xA);
 }
@@ -11319,7 +11319,7 @@ void mdlEffectUnlockGeometryPair(EffTrackRibbons *ribbons) {
 
 
 // FUN_003342C0
-void mdlEffectSetGeometryPairResource(EffTrackRibbons *ribbons, int value)
+void mdlEffectQueueGeometryPair(EffTrackRibbons *ribbons, int value)
 {
     FUN_003243d0(ribbons->ribbon);
     FUN_003243d0(ribbons->cap, value);
@@ -11534,7 +11534,7 @@ void ThunderBoltUpdateStrip(u8 *effect)
     if (segmentLength <= 0.0f) {
         return;
     }
-    mdlEffectCopyCameraOrigin(&up);
+    mdlEffectCopyCameraAt(&up);
     effectVuLoad10(&((EffThunderInstance *)effect)->rotation);
     FUN_00357e30();
     effectVuLoad10(&gEffectVuAxisY);
@@ -11790,7 +11790,7 @@ void ThunderBoltWriteRows(EffThunderInstance *effect)
                 } else {
                     geometry->kind &= ~1;
                 }
-                FldBootChain_Start(geometry, params->tint.opacity.resourceId.half[0]);
+                mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
             }
             copyIndex++;
             bolt++;
@@ -12025,7 +12025,7 @@ void ThunderOrbitBoltUpdateStrip(u8 *effect)
     if (segmentLength <= 0.0f) {
         return;
     }
-    mdlEffectCopyCameraOrigin(&up);
+    mdlEffectCopyCameraAt(&up);
     jitter = 0.34906584f;
     dropScale = -(0.08726646f * (segmentLength / 10.0f));
     zero = 0.0f;
@@ -12359,7 +12359,7 @@ void ThunderOrbitBoltWriteRows(EffThunderInstance *effect)
                 } else {
                     geometry->kind &= ~1;
                 }
-                FldBootChain_Start(geometry, params->tint.opacity.resourceId.half[0]);
+                mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
             }
             copyIndex++;
             bolt++;
@@ -12553,7 +12553,7 @@ void ThunderPairedUpdateStrip(u8 *effect)
     }
     copyCount = parameters->copies;
     respawnRange = parameters->respawnRange;
-    mdlEffectCopyCameraOrigin(&up);
+    mdlEffectCopyCameraAt(&up);
     effectVuLoad10(&gEffectVuOnes);
     __asm__ volatile("vmove.xyzw $vf12, $vf10" : : : "$vf12");
     {
@@ -12922,7 +12922,7 @@ void ThunderPairedWriteRows(EffThunderInstance *effect)
                 } else {
                     geometry->kind &= ~1;
                 }
-                FldBootChain_Start(geometry, params->tint.opacity.resourceId.half[0]);
+                mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
             }
             copyIndex++;
             bolt++;
@@ -13271,7 +13271,7 @@ void FUN_00338360(MdlEffectVectorInstance *ring)
             } else {
                 geometry->kind &= ~1;
             }
-            FldBootChain_Start(geometry, params->tint.opacity.resourceId.half[0]);
+            mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
         }
     }
 }
@@ -13555,7 +13555,7 @@ void RingUpdateLineSegment(MdlEffectVectorInstance *ring)
             } else {
                 geometry->kind &= ~1;
             }
-            FldBootChain_Start(geometry, params->tint.opacity.resourceId.half[0]);
+            mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
         }
     }
 }
@@ -13778,7 +13778,7 @@ void FUN_00339200(MdlEffectVectorInstance *ring)
             } else {
                 geometry->kind &= ~1;
             }
-            FldBootChain_Start(geometry, params->tint.opacity.resourceId.half[0]);
+            mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
         }
     }
 }
@@ -13860,7 +13860,7 @@ void RingInstanceUpdateIfActive(MdlEffectVectorInstance *instance)
 
 
 // FUN_003396D0
-void mdlAdvanceStateCallback(int object)
+void RingInstanceAdvanceAndUpdate(int object)
 {
     int count;
     int address;
@@ -14265,7 +14265,7 @@ void FUN_0033a220(FlashEffect *effect)
         } else {
             geometry->kind &= ~1;
         }
-        FldBootChain_Start(geometry, params->tint.opacity.resourceId.half[0]);
+        mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
     }
 }
 
@@ -14660,7 +14660,7 @@ void FUN_0033af10(FlashEffect *effect)
         } else {
             geometry->kind &= ~1;
         }
-        FldBootChain_Start(geometry, params->tint.opacity.resourceId.half[0]);
+        mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
     }
 }
 
@@ -15051,7 +15051,7 @@ void FUN_0033bbe0(FlashEffect *effect)
         } else {
             geometry->kind &= ~1;
         }
-        FldBootChain_Start(geometry, params->tint.opacity.resourceId.half[0]);
+        mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
     }
 }
 
@@ -15495,7 +15495,7 @@ void FUN_0033c960(FlashEffect *effect)
         } else {
             geometry->kind &= ~1;
         }
-        FldBootChain_Start(geometry, params->tint.opacity.resourceId.half[0]);
+        mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
     }
 }
 
@@ -15912,7 +15912,7 @@ void FUN_0033d6d0(FlashEffect *effect)
         } else {
             geometry->kind &= ~1;
         }
-        FldBootChain_Start(geometry, params->tint.opacity.resourceId.half[0]);
+        mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
     }
 }
 
@@ -16346,7 +16346,7 @@ void FUN_0033e540(FlashEffect *effect)
         } else {
             geometry->kind &= ~1;
         }
-        FldBootChain_Start(geometry, params->tint.opacity.resourceId.half[0]);
+        mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
     }
 }
 
@@ -16721,7 +16721,7 @@ void FUN_0033f2e0(FlashEffect *effect)
         } else {
             geometry->kind &= ~1;
         }
-        FldBootChain_Start(geometry, params->tint.opacity.resourceId.half[0]);
+        mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
     }
 }
 
@@ -17176,7 +17176,7 @@ void FUN_00340100(FlashEffect *effect)
         } else {
             geometry->kind &= ~1;
         }
-        FldBootChain_Start(geometry, params->tint.opacity.resourceId.half[0]);
+        mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
     }
 }
 
@@ -18011,7 +18011,7 @@ void FUN_00341ba0(FlashEffect *effect)
         } else {
             geometry->kind &= ~1;
         }
-        FldBootChain_Start(geometry, params->tint.opacity.resourceId.half[0]);
+        mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
         if (iGpffff9d4c == 0) {
             cursor = vGpffff9d50;
             column = vGpffff9d50;
@@ -20140,7 +20140,7 @@ void EffSpriteUpdate(u8 *instance)
     } else {
         model->kind &= ~1;
     }
-    FldBootChain_Start(model, sprite->params.tint.opacity.resourceId.half[0]);
+    mdlEffectQueueGeometryBlock(model, sprite->params.tint.opacity.resourceId.half[0]);
 }
 
 
@@ -22644,7 +22644,7 @@ u_long128 FUN_0034c640(u_long128 *dst, const u_long128 *src)
 
 
 // FUN_0034C650
-void EffModelSetLookupIndex(int effect, int packedColor)
+void EffModelSetTint(int effect, int packedColor)
 {
   ((MdlEffectInstance *)effect)->tint = packedColor;
 }
@@ -22815,7 +22815,7 @@ void EffModelDrawableReset(u8 *instance)
 /* Residual: same as ThunderOrbitBoltWriteRows; retail copies the sampled colour into $v1 after the
  * call (daddu) and stores it later, which the donor gets only from a pinned $2 in the asm. */
 // FUN_0034CC00
-void mdlEffectCommitTreeFrame(MdlEffectSpriteInstance *instance)
+void mdlEffectUpdateModelChildTransforms(MdlEffectSpriteInstance *instance)
 {
     s32 baseColor;
     s32 sampleColor;
@@ -22906,9 +22906,8 @@ void mdlEffectCommitTreeFrame(MdlEffectSpriteInstance *instance)
 }
 
 // FUN_0034CF30
-void FUN_0034cf30(int instance)
+void mdlEffectDrawModelChildren(MdlEffectSpriteInstance *effect)
 {
-    MdlEffectSpriteInstance *effect = (MdlEffectSpriteInstance *)instance;
     struct {
         RwMatrix matrix;
         u8 pad40[0x0c];
@@ -22947,8 +22946,8 @@ void FUN_0034cf30(int instance)
 // FUN_0034D050
 void mdlEffectAdvanceAndDrawChildren(MdlEffectSpriteInstance *instance)
 {
-    mdlEffectCommitTreeFrame(instance);
-    mdlEffectFlushTreeFrame(instance);
+    mdlEffectUpdateModelChildTransforms(instance);
+    mdlEffectDrawModelChildren(instance);
 }
 
 // FUN_0034D090
@@ -24171,14 +24170,14 @@ void FUN_0034f910(DistortParticleInstance *data, u32 mode)
 
 
 // FUN_0034FB40
-void frFontDrawListDefault(DistortParticleInstance *particle)
+void DistortParticleDrawPass0(DistortParticleInstance *particle)
 {
     FUN_0034f910(particle, 0);
 }
 
 
 // FUN_0034FB70
-void btlCameraResetToDefault(DistortParticleInstance *particle)
+void DistortParticleDrawPass1(DistortParticleInstance *particle)
 {
     FUN_0034f910(particle, 1);
 }
@@ -24842,7 +24841,7 @@ void mdlEffectUpdateScreenSprite(u8 *instance)
         model->kind &= ~1;
         layer = kwlnGetDrawLayer();
         kwlnSetDrawLayer(5);
-        FldBootChain_Start(model, glow->params.tint.opacity.resourceId.half[0]);
+        mdlEffectQueueGeometryBlock(model, glow->params.tint.opacity.resourceId.half[0]);
         kwlnSetDrawLayer(layer);
     }
 }
@@ -25546,7 +25545,7 @@ void FUN_003520a0(FlashRandomState *state)
                 kwlnSetDrawLayer(2);
                 break;
             }
-            FldBootChain_Start(geometryBlock, params->tint.opacity.resourceId.half[0]);
+            mdlEffectQueueGeometryBlock(geometryBlock, params->tint.opacity.resourceId.half[0]);
             kwlnSetDrawLayer(layer);
         }
     }
@@ -25671,7 +25670,7 @@ void FUN_00352c20(void *object, s32 value) {
 
 
 // FUN_00352C30
-void mdlSetFileStatePair(BtlUnit *first, BtlUnit *second)
+void mdlEffectSetSelectedUnitsPair(BtlUnit *first, BtlUnit *second)
 {
     gEffectSelectedUnits[0] = first;
     gEffectSelectedUnits[1] = second;
@@ -25679,7 +25678,7 @@ void mdlSetFileStatePair(BtlUnit *first, BtlUnit *second)
 
 
 // FUN_00352C50
-void mdlSetFileStateTriple(BtlUnit *first, BtlUnit *second, BtlUnit *third)
+void mdlEffectSetSelectedUnitsTriple(BtlUnit *first, BtlUnit *second, BtlUnit *third)
 {
     gEffectSelectedUnits[2] = first;
     gEffectSelectedUnits[3] = second;
@@ -27616,7 +27615,7 @@ void FUN_00357dc0(u8 *instance, f32 scale) {
  * are called with zero, one or two arguments (the K&R declarations above), so
  * their definitions sit after the last caller. */
 // FUN_00323860
-void FldBootChain_Start(void *block, u32 slot) {
+void mdlEffectQueueGeometryBlock(void *block, u32 slot) {
     FUN_00321140(block, slot);
 }
 

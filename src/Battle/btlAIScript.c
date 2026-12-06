@@ -78,7 +78,7 @@ typedef s32 (*BtlAiConditionTest)(BtlAction* action, u32 conditionValue);
 
 
 /* Target forward declarations. */
-/* Work of the formation dispatch packet: the three arguments handed on to func_00352c50. */
+/* Work of the formation dispatch packet: the three arguments handed on to mdlEffectSetSelectedUnitsTriple. */
 typedef struct BtlFormationDispatchWork {
     u32 arg0;
     u32 arg1;
@@ -939,7 +939,7 @@ s32 btlAICommandPickId(BtlAction *formation, u32 flags) {
 }
 
 // FUN_002C3EE0
-u32 btlEffectSelectSelfTarget(BtlAction *action)
+u32 btlAICommandPickMine(BtlAction *action)
 {
     action->target.targetedActions[0] = action;
     action->target.targetedCount = 1;

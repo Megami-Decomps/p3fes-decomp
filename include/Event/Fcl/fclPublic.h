@@ -25,7 +25,7 @@ u8 func_003c9790(u32 resource);
 
 void FUN_003c88d0(void);
 
-void fclMiscSetStatusCode(BmdHeader* code);
+void fclMiscSetBmdSource(BmdHeader* source);
 
 s32 fclCombine003cf630(void);
 
@@ -41,7 +41,7 @@ void FUN_003ce060(KwlnTask* task, RwRGBAReal* value, s32 mode);
 
 void FUN_003ce180(KwlnTask* task, RwRGBAReal* value, s32 mode);
 
-s16 fclCombine003cf160(s32 id, s32 mask);
+s16 fclBankManager003cf160(s32 id, s32 mask);
 
 void fclCombine003cf520(void);
 

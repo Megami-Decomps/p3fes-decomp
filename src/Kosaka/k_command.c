@@ -65,7 +65,7 @@ extern void func_0030c440(void);
 extern void func_0027d8d0(void);
 extern void func_003b78b0(u16 resourceId, void* data, void* values);
 extern void func_0019c320(KwlnTask* task, f32 value);
-extern void fclMiscSetStatusCode(BmdHeader* header);
+extern void fclMiscSetBmdSource(BmdHeader* header);
 extern u32 fclMiscHasEntry(s32 arg0, s32 arg1);
 static const RwV3d sKCommandAxis = { 0.0f, 1.0f, 0.0f }; // 00683670
 static const char sFldEnvSoundFiles[14][0x40] = // 0067f040
@@ -947,7 +947,7 @@ u32 FUN_001C3CD0()
     value = scrGetIntPara(1);
     fclMiscOrStateFlags(1);
     script = scrGetCurrent();
-    fclMiscSetStatusCode(script->msgContentHeader);
+    fclMiscSetBmdSource(script->msgContentHeader);
     FUN_003c8de0(resourceId, value, 0, 0);
 
     return true;

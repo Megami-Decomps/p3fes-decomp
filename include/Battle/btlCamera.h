@@ -285,7 +285,7 @@ void btlCameraUpdateStateAttackShort(int cameraAddress);
 void btlCameraInitStateAttackDownP(BtlCamera* camera);
 void FUN_002b0280(BtlCamera* camera, float angleLimit, s32 reverse, s32 preserveSide);
 void btlCameraInitStateAttackDownE(BtlCamera *camera);
-void btlCameraSelectPreset(BtlCamera* camera);
+void btlCameraUpdateStateAttackDownE(BtlCamera* camera);
 void btlCameraInitStateRoundup(int cameraAddress);
 void btlCameraInitStateTargetOnly(BtlCamera* camera);
 u8* FUN_002b6cd0(B64CameraWork* work);

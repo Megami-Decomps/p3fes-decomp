@@ -841,7 +841,7 @@ void kwlnInitRenderer(void)
     RpWorld* world;
     RwCamera* camera;
     func_004ac860(0x20, 0x20);
-    RwEngineInit(H_Pad_GetRwMemoryFunctions(), 0, 0x800000);
+    RwEngineInit(H_ChkMem_GetRwMemoryFunctions(), 0, 0x800000);
     func_0046a750(7);
 
     KWLN_REGISTER(registration0, kKwlnPluginData00, 0,       0x1001, 1);

@@ -5309,7 +5309,7 @@ void func_001ed8a0(void* work, void* renderData)
 }
 
 // FUN_001ED9E0. Check whether the field resource contains any entries.
-s32 Vpad_HasEntries(void* workData)
+s32 AfPackHasEntries(void* workData)
 {
     RuntimeWork* work;
 
@@ -5336,9 +5336,9 @@ void* func_001eda00(void* work, void* value)
 }
 
 #pragma push
-#pragma opt_loop_invariants on /* measured: Vpad_RefreshSelection nd 8 -> 0 (the scaled entry index is formed once per iteration) */
+#pragma opt_loop_invariants on /* measured: AfPackRefreshEndpoints nd 8 -> 0 (the scaled entry index is formed once per iteration) */
 // FUN_001EDA90
-void Vpad_RefreshSelection(RuntimeWork* work)
+void AfPackRefreshEndpoints(RuntimeWork* work)
 {
     s32 i;
     RwMatrix* firstMatrix;
@@ -5452,7 +5452,7 @@ void func_001edbe0(RuntimeListNode* node)
 }
 
 // FUN_001EDED0. Mark an active field runtime node for processing.
-void Vpad_MarkDirty(RuntimeWork* work)
+void AfPackMarkDirty(RuntimeWork* work)
 {
     if (AfPackIsActive((RuntimeListNode*)work) != 0)
     {
@@ -5524,8 +5524,8 @@ void func_001edf10(RuntimeListNode* node)
 }
 #pragma pop
 
-// FUN_001EE1D0. Activate a field runtime node and its owner.
-void Vpad_Activate(RuntimeWork* work)
+// FUN_001EE1D0. Release an active field runtime node: it turns inactive (flag 8) and every pack of its model is unlinked and freed.
+void AfPackRelease(RuntimeWork* work)
 {
     RuntimeWork* linked;
 
@@ -5543,7 +5543,7 @@ void func_001ee220(void)
 }
 
 // FUN_001EE230. Update the render color and mark it dirty.
-void Vpad_SetColor(RuntimeWork* work, const u8* color)
+void AfPackSetColor(RuntimeWork* work, const u8* color)
 {
     typedef struct RuntimeColor
     {

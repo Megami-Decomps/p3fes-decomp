@@ -26,7 +26,7 @@ MT_Scene_GetRes | 2
 MT_Scene_GetScene | 1
 MT_Scene_GetSegmentHeadingAngle | 1
 MT_Scene_SetResActive | 1
-MT_Scene_SetResAngles | 1
+MT_Scene_SetResScale | 1
 RpClumpForAllAtomics | 4
 RpClumpStreamRead | 2
 RpMaterialAddUserDataArray | 1

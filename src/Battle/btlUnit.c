@@ -4016,15 +4016,15 @@ void btlUnit00286540(void)
                     {
                         mask = unit->datUnit->bad & 0xfffff;
                         slot = btlEffectGetSlotIdFromMask(mask);
-                        if (slot != btlPacketGetValue(unit->effectHandle))
+                        if (slot != btlEffectHandleGetFormationId(unit->effectHandle))
                         {
                             func_002bc0e0(mask, &unit->fadeStart);
                             unit->fadeTarget = unit->cols[4];
                             unit->fadeFrames = 8;
-                            btlPacketSetValue(unit->effectHandle, slot);
+                            btlEffectHandleSetFormationId(unit->effectHandle, slot);
                         }
                     }
-                    btlPacketSetTag(unit->effectHandle, unit->drawColor);
+                    btlEffectHandleSetAlphaColor(unit->effectHandle, unit->drawColor);
                     func_002bbe00(unit->effectHandle);
                 }
             }

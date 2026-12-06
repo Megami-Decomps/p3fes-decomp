@@ -1676,7 +1676,7 @@ void btlFormationVuTransform(f32 distance, f32 height, const RwV3d* center,
         break;
     case 9:
     case 10:
-        mdlEffectCopyCameraAim(&origin);
+        mdlEffectCopyCameraPosition(&origin);
         effectVuLoadAddress10(&origin);
         height = distance < height ? height : distance;
         towardCamera = -height;
@@ -2694,7 +2694,7 @@ void func_002ba0f0(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffe
 /* Removing this loses func_002b7060 (MATCH nd0 -> MISMATCH nd81) - measured W161. */
 typedef void (*BtlFormationPlaceFunc)(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffectParams* params, EffectVuVector* out);
 extern BtlFormationPlaceFunc D_00696490[];
-void func_00352c30(BtlUnit* source, BtlUnit* target);
+void mdlEffectSetSelectedUnitsPair(BtlUnit* source, BtlUnit* target);
 void func_00325c10(u32 effect, const EffectVuVector* placement);
 void func_00325d60(u32 effect, const EffectVuVector* direction);
 void func_00325e40(u32 effect, u8 mode, f32 scale);
@@ -2771,7 +2771,7 @@ void func_002ba3a0(BtlFormationWork* work)
             }
             work->scale = source->scale;
         }
-        func_00352c30(work->source, work->target);
+        mdlEffectSetSelectedUnitsPair(work->source, work->target);
         now = counter;
         effect = work->items;
         count = work->count;

@@ -756,9 +756,9 @@ void FUN_00395430(EvtEventWork* work, s32 mode, s32 high, s32 mid, s32 low)
     }
     low = (high << 0x10 | mid << 8) | low;
     if (mode == 0) {
-        fclCombine003cf160(low, 0x200);
+        fclBankManager003cf160(low, 0x200);
     } else {
-        fclCombine003cf160(low, 0x300);
+        fclBankManager003cf160(low, 0x300);
     }
     work->flags |= 0x1000;
 }

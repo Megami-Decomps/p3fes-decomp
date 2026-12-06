@@ -344,7 +344,7 @@ u32 FUN_003c89a0(void)
             result = fclMiscPendingIsEmpty();
             if (result != 0) {
                 work->flags &= ~2;
-                fclMiscSetWord14(0);
+                fclMiscSetStateFlags(0);
                 comuDataClearList(work->entries, &work->entries->list);
                 for (i = 0; i < 0xb; i++) {
                     FUN_003c8770(work, i);
@@ -430,14 +430,14 @@ void fclMiscOrStateFlags(u32 flags)
   iGpffffb98c->stateFlags |= flags;
 }
 // FUN_003C8DC0
-void fclMiscSetWord14(u32 value)
+void fclMiscSetStateFlags(u32 flags)
 {
-    ((SceneContext *)iGpffffb98c)->sortCharacters = value;
+    iGpffffb98c->stateFlags = flags;
 }
 // FUN_003C8DD0
-void fclMiscSetStatusCode(BmdHeader* code)
+void fclMiscSetBmdSource(BmdHeader* source)
 {
-  iGpffffb98c->source = code;
+  iGpffffb98c->source = source;
 }
 // FUN_003C8DE0
 
@@ -1966,7 +1966,7 @@ FclBankTable* fclCombine003cf120(void)
 #pragma push
 #pragma peephole off
 // FUN_003CF160
-s16 fclCombine003cf160(s32 id, s32 mask)
+s16 fclBankManager003cf160(s32 id, s32 mask)
 {
     u32 lo;
     u32 mid;

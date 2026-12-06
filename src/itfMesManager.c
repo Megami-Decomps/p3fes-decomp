@@ -2885,7 +2885,7 @@ void FUN_003a87d0(int,int,float,ItfMesVec2 *,u32,u32,
                   s32);
 void FUN_003ac590(s32 mode);
 extern const s32 sItfMesBorderInsetY[3];
-extern s16 fclCombine003cf160(s32 id, s32 mask);
+extern s16 fclBankManager003cf160(s32 id, s32 mask);
 extern u8 func_0010a370(s16 channelIndex, const char* name);
 
 /* Region call-cast macros */
@@ -5006,7 +5006,7 @@ u32 FUN_003adb80(u32 unused, ItfMesCmdCtx* ctx)
         if (mode == 0) {
             flags |= 0x100;
         }
-        fclCombine003cf160(effectId, flags | 0x200);
+        fclBankManager003cf160(effectId, flags | 0x200);
     }
     return 0;
 }
@@ -5040,7 +5040,7 @@ u32 FUN_003add40(u32 unused, ItfMesCmdCtx* ctx)
     type = itfMesReadBiasedArg(itfMesCmdData(ctx), 0);
     entry = itfMesReadBiasedArg(ctx->stream + ctx->pos, 2);
     effectId = layer | ((type << 16) | (entry << 8));
-    fclCombine003cf160(effectId, 0);
+    fclBankManager003cf160(effectId, 0);
     return 0;
 }
 #pragma pop

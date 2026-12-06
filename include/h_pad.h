@@ -107,15 +107,15 @@ typedef struct HPadRwAlignedPrefix
 
 typedef char HPadRwAlignedPrefix_size_must_be_0x04[sizeof(HPadRwAlignedPrefix) == 0x04 ? 1 : -1];
 
-/* The RenderWare allocator's live byte count (H_Pad_RwAllocateRaw adds, H_Pad_RwFreeRaw subtracts). */
+/* The RenderWare allocator's live byte count (H_ChkMem_RwAllocateRaw adds, H_ChkMem_RwFreeRaw subtracts). */
 extern s32 gRwAllocatedBytes;               // 007cdeac
 
-void H_Pad_RwFreeRaw(void* memory);
-void* H_Pad_RwAllocateRaw(size_t size, RwUInt32 hint);
-void* H_Pad_RwRealloc(void* memory, RwUInt32 newSize, RwUInt32 hint);
-void* H_Pad_RwCalloc(RwUInt32 elementCount, RwUInt32 elementSize, RwUInt32 hint);
-RwMemoryFunctions* H_Pad_GetRwMemoryFunctions(void);
-void* H_Pad_RwMalloc(RwUInt32 size, RwUInt32 hint);
-void H_Pad_RwFree(void* memory);
+void H_ChkMem_RwFreeRaw(void* memory);
+void* H_ChkMem_RwAllocateRaw(size_t size, RwUInt32 hint);
+void* H_ChkMem_RwRealloc(void* memory, RwUInt32 newSize, RwUInt32 hint);
+void* H_ChkMem_RwCalloc(RwUInt32 elementCount, RwUInt32 elementSize, RwUInt32 hint);
+RwMemoryFunctions* H_ChkMem_GetRwMemoryFunctions(void);
+void* H_ChkMem_RwMalloc(RwUInt32 size, RwUInt32 hint);
+void H_ChkMem_RwFree(void* memory);
 
 #endif

@@ -129,7 +129,7 @@ src/Graphics/Effect/eff_afpack.c | 001eeb90 | return (RuntimeWork*)node | removi
 src/Graphics/Effect/eff_afpack.c | 001eee40 | (RuntimeCommandWork*)entry | removing the cast: illegal implicit conversion from 'struct RuntimeResetEntry *' to 'struct RuntimeCommandWork *'
 src/Graphics/Effect/eff_afpack.c | 001eee40 | (RuntimeResetWork*)entry | removing the cast: illegal implicit conversion from 'struct RuntimeResetEntry *' to 'struct RuntimeResetWork *'
 src/Graphics/Effect/eff_afpack.c | 001ef060 | (RuntimeRenderCollection*)node | removing the cast: illegal implicit conversion from 'struct RuntimeListNode *' to 'struct RuntimeRenderCollection *'
-src/Graphics/Model/mdlEffect.c | 00321360 | (DistortParticleInstance*)fontItem | removing the cast: illegal implicit conversion from 'struct MdlPoolKind1 *' to 'struct DistortParticleInstance *'
+src/Graphics/Model/mdlEffect.c | 00321360 | (DistortParticleInstance*)distortItem | removing the cast: illegal implicit conversion from 'struct MdlPoolKind1 *' to 'struct DistortParticleInstance *'
 src/Graphics/Model/mdlEffect.c | 00321360 | (u8*)objectItem | removing the cast: illegal implicit conversion from 'struct MdlPoolKind3 *' to 'unsigned char *'
 src/Graphics/Model/mdlEffect.c | 00322880 | (const TmxHeader*)packedStream | removing the cast: illegal implicit conversion from 'const unsigned char *' to 'const struct TmxHeader *'
 src/Graphics/Model/mdlEffect.c | 00322dc0 | (const TmxHeader*)data | removing the cast: illegal implicit conversion from 'const unsigned char *' to 'const struct TmxHeader *'

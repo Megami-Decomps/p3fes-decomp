@@ -1191,7 +1191,7 @@ s32 FUN_002d8e80(BtlAction* action, s32 mode)
  *   FUN_0017D800, and FUN_00289030 respectively.
  * - Unresolved retail helpers required by these bodies are btlTargetGetGenusMask,
  *   FUN_00308860, FUN_002db9f0, FUN_002dba80, btlGetPreloadTarget, FUN_002db650,
- *   FUN_002ff790, btlGetEncountId, FUN_003a3010, FUN_003c8dd0,
+ *   FUN_002ff790, btlGetEncountId, FUN_003a3010, fclMiscSetBmdSource,
  *   FUN_003c8de0, FUN_003c8ea0, FUN_0029adf0, btlOrderAppendAction2,
  *   FUN_00289650, bpRoot001fdd40, and the recursive FUN_002daa20/FUN_002db2a0.
  * - FUN_002db2a0 intentionally leaves threshold unchanged when both 0x140
@@ -2700,7 +2700,7 @@ void FUN_002dad00(void)
         entries = (BtlPreloadEntry*)stream;
         offset = entries[(u16)gBtl->preloadSlots[1].id].offset;
         record = (BmdHeader*)(stream + offset);
-        fclMiscSetStatusCode(record);
+        fclMiscSetBmdSource(record);
         randomValue = datCalcRand((u32)FUN_003a3010(record));
         FUN_003c8de0(gBtl->soundBank, randomValue, 0, 0);
         gBtl->preloadSlots[0].id = gBtl->preloadSlots[1].id;

@@ -75,9 +75,9 @@ extern f32 func_002d1f30(const RtQuat *first, const RtQuat *second);
 extern void btlCameraInitStateOwn(BtlCamera* camera);
 extern void btlCameraUpdateStateOwn(BtlCamera* camera);
 extern void btlCameraInitStateSkillReciteP(BtlCamera* camera);
-extern void btlCameraFrameActionClose(BtlCamera* camera);
+extern void btlCameraUpdateStateSkillReciteP(BtlCamera* camera);
 extern void btlCameraInitStateSkillReciteE(BtlCamera* camera);
-extern void btlCameraFrameActionQuarter(BtlCamera* camera);
+extern void btlCameraUpdateStateSkillReciteE(BtlCamera* camera);
 extern void btlCameraInitStateMoveTarget(BtlCamera* camera);
 extern void btlCameraUpdateStateMoveTarget(void);
 extern void btlCameraInitStateMoveTargetA(BtlCamera* camera);
@@ -147,11 +147,11 @@ static const BtlCameraStateEntry sCameraStateEntries[] =
     {btlCameraInitStateAttackShort, (void(*)(BtlCamera*))btlCameraUpdateStateAttackShort, 1, 1, "ATTACK_SHORT"}, // ATTACK_SHORT
     {(void(*)(BtlCamera*))btlCameraInitStateAttackLong, (void(*)(BtlCamera*))btlCameraNoOp, 1, 1, "ATTACK_LONG"}, // ATTACK_LONG
     {(void(*)(BtlCamera*))btlCameraInitStateAttackDownP, (void(*)(BtlCamera*))btlCameraUpdateStateAttackDownP, 1, 1, "ATTACK_DOWN_P"}, // ATTACK_DOWN_P
-    {btlCameraInitStateAttackDownE, (void(*)(BtlCamera*))btlCameraSelectPreset, 1, 1, "ATTACK_DOWN_E"}, // ATTACK_DOWN_E
+    {btlCameraInitStateAttackDownE, (void(*)(BtlCamera*))btlCameraUpdateStateAttackDownE, 1, 1, "ATTACK_DOWN_E"}, // ATTACK_DOWN_E
     {(void(*)(BtlCamera*))btlCameraInitStateAttackSlip, (void(*)(BtlCamera*))btlCameraUpdateStateAttackSlip, 1, 1, "ATTACK_SLIP"}, // ATTACK_SLIP
     {(void(*)(BtlCamera*))btlCameraInitStateAttackComb, (void(*)(BtlCamera*))btlCameraUpdateStateAttackComb, 1, 1, "ATTACK_COMB"}, // ATTACK_COMB
-    {btlCameraInitStateSkillReciteP, btlCameraFrameActionClose, 1, 1, "SKILL_RECITE_P"}, // SKILL_RECITE_P
-    {btlCameraInitStateSkillReciteE, btlCameraFrameActionQuarter, 1, 1, "SKILL_RECITE_E"}, // SKILL_RECITE_E
+    {btlCameraInitStateSkillReciteP, btlCameraUpdateStateSkillReciteP, 1, 1, "SKILL_RECITE_P"}, // SKILL_RECITE_P
+    {btlCameraInitStateSkillReciteE, btlCameraUpdateStateSkillReciteE, 1, 1, "SKILL_RECITE_E"}, // SKILL_RECITE_E
     {btlCameraInitStateMoveTarget, (void(*)(BtlCamera*))btlCameraUpdateStateMoveTarget, 1, 1, "MOVE_TARGET"}, // MOVE_TARGET
     {btlCameraInitStateMoveTargetA, (void(*)(BtlCamera*))btlCameraUpdateStateMoveTargetA, 1, 1, "MOVE_TARGET_A"}, // MOVE_TARGET_A
     {btlCameraInitStateMoveHome, (void(*)(BtlCamera*))btlCameraUpdateStateMoveHome, 1, 1, "MOVE_HOME"}, // MOVE_HOME
@@ -1561,7 +1561,7 @@ void btlCameraInitStateSkillReciteP(BtlCamera* camera)
 }
 
 // FUN_002a5f40
-void btlCameraFrameActionClose(BtlCamera* camera)
+void btlCameraUpdateStateSkillReciteP(BtlCamera* camera)
 {
     BtlUnit* unit;
     RwV3d center;
@@ -1720,7 +1720,7 @@ void btlCameraInitStateSkillReciteE(BtlCamera* camera)
 }
 
 // FUN_002a6560
-void btlCameraFrameActionQuarter(BtlCamera* camera)
+void btlCameraUpdateStateSkillReciteE(BtlCamera* camera)
 {
     BtlUnit* unit;
     RwV3d center;
@@ -6479,7 +6479,7 @@ void btlCameraInitStateAttackDownE(BtlCamera *camera)
   return;
 }
 // FUN_002b2880
-void btlCameraSelectPreset(BtlCamera* camera)
+void btlCameraUpdateStateAttackDownE(BtlCamera* camera)
 {
   BtlAction* action;
   f32 speed;

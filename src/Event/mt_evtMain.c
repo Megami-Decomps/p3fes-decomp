@@ -2621,7 +2621,7 @@ void FUN_00365430(s32 frame, EvtEventWork* work)
                 z = DAT_0069d6f0[0];
                 position.xy = xy;
                 position.z = z;
-                MT_Scene_SetResAngles(node->flags, positionPtr);
+                MT_Scene_SetResScale(node->flags, positionPtr);
                 FUN_003b8f30(node->flags);
                 MT_Scene_SetResColorParamById(node->flags, node->colorParam, 0, 0);
                 node->word64 = 0;

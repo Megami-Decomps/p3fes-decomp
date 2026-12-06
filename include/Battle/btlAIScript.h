@@ -47,7 +47,7 @@ s32 btlAICommandPickMyWeakRequireDown(BtlAction *formation, u32 flags);
 s32 btlAICommandPickNotId(BtlAction *formation, u32 flags);
 s32 btlAICommandPickHojo(BtlAction *formation, u32 flags);
 u32 btlAICommandPickMpMax(void);
-u32 btlEffectSelectSelfTarget(BtlAction *action);
+u32 btlAICommandPickMine(BtlAction *action);
 u32 btlAICommandPickAiRev(BtlAction* action);
 u32 btlAICommandPickAppoint(BtlAction* action, u32 selector);
 u32 btlAICommandPickMyDown(BtlAction *action);

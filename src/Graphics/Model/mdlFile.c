@@ -148,9 +148,9 @@ extern MdlScalarSample gMdlScalarSample1; /* 0x007ce538: time, value */
 #include "Kosaka/k_assert.h"
 #include "rw/rwResourceStream.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
-extern void Vpad_MarkDirty();
+extern void AfPackMarkDirty();
 extern void func_001ee220();
-extern void Vpad_SetColor();
+extern void AfPackSetColor();
 typedef struct MdlShortVec8 {
     short values[8];
 } MdlShortVec8;
@@ -1464,7 +1464,7 @@ u32 mdlCloneSharedWrapper(MdlRefWrapper *source)
 void mdlReleaseSharedWrapper(MdlRefWrapper *wrapper)
 {
     if (wrapper->handle != 0) {
-        Vpad_Activate(wrapper->handle);
+        AfPackRelease(wrapper->handle);
     }
     wrapper->resource->references = wrapper->resource->references - 1;
     if (wrapper->resource->references == 0) {
@@ -1484,7 +1484,7 @@ void mdlRefreshSecondaryEffect(u8 *attachment, void *model)
 
     effect = (u8 *)((MdlFileAttachment *)attachment)->handle;
     if (effect != NULL) {
-        Vpad_RefreshSelection(effect);
+        AfPackRefreshEndpoints(effect);
     }
 }
 
@@ -1499,7 +1499,7 @@ void func_0031e1e0(u8 *attachment, void *model)
 
     effect = (u8 *)((MdlFileAttachment *)attachment)->handle;
     if (effect != NULL) {
-        Vpad_MarkDirty(effect);
+        AfPackMarkDirty(effect);
     }
 }
 
@@ -1529,7 +1529,7 @@ void func_0031e240(u8 *attachment, void *model)
 
     effect = (u8 *)((MdlFileAttachment *)attachment)->handle;
     if (effect != NULL) {
-        Vpad_SetColor(effect);
+        AfPackSetColor(effect);
     }
 }
 
@@ -1560,7 +1560,7 @@ void mdlSetWrapperValue(int wrapper,u32 value)
 void mdlClearWrapperHandle(MdlFileAttachment *wrapper)
 {
     if (wrapper->handle != 0) {
-        Vpad_Activate(wrapper->handle);
+        AfPackRelease(wrapper->handle);
         wrapper->handle = 0;
     }
 }

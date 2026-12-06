@@ -484,7 +484,7 @@ extern void func_00209f00(void *panel);
 extern void func_0020c590(void *panel, s32 id);
 extern void func_0020cc80(void *panel, const f32 *value);
 extern void func_0020d630(void *panel, const RwV3d *scale);
-extern void func_0020c7a0(void *panel, RwFrame *frame);
+extern void sflResSetCameraFrame(void *panel, RwFrame *frame);
 extern u32 func_0021a120(void);
 extern void gcResRequestPersonaCardTexture(u16 id);
 extern void func_003cdba0(u32 object, u32 value);
@@ -646,7 +646,7 @@ u32 FUN_004178c0(FclCmbEffWork *work)
                     func_0020c590(panel->object, work->init.ids[i]);
                     func_0020cc80(panel->object, &depth);
                     func_0020d630(panel->object, &scale);
-                    func_0020c7a0(panel->object, work->cameraFrame);
+                    sflResSetCameraFrame(panel->object, work->cameraFrame);
                 }
                 finished = 1;
             }

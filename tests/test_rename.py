@@ -120,6 +120,21 @@ class OldNameTests(unittest.TestCase):
         self.assertIn("getAmb 001a0a10 inferred inferred: x", out["config/name_sources.txt"])
         self.assertIn("calls getAmb and getDir", out["config/name_sources.txt"])
 
+    def test_config_lists_follow_every_spelling_of_the_address_and_the_baseline_stays_sorted(self):
+        # the code spelled FUN_ for the address, the baseline and an allowlist key it `func_` / in upper-case hex
+        plan = [{"addr": "001749a0", "new": "zetaSorted", "source": "inferred", "reason": "inferred: x"}]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "config").mkdir()
+            (root / "config" / "name_sources.txt").write_bytes(b"other 00100000 inferred inferred: calls FUN_001749A0\n")
+            (root / "config" / "proto_conflicts_baseline.txt").write_bytes(
+                b"# head\nalpha | 1\nfunc_001749a0 | 5\nzeta | 2\n")
+            (root / "config" / "retail_view_allowlist.txt").write_bytes(b"FUN_001749A0 | view text\n")
+            out = rename.retarget_config(plan, {"FUN_001749a0": "zetaSorted"}, root)
+        self.assertEqual(out["config/proto_conflicts_baseline.txt"], "# head\nalpha | 1\nzeta | 2\nzetaSorted | 5\n")
+        self.assertEqual(out["config/retail_view_allowlist.txt"], "zetaSorted | view text\n")
+        self.assertIn("calls zetaSorted", out["config/name_sources.txt"])
+
 
 if __name__ == "__main__":
     unittest.main()

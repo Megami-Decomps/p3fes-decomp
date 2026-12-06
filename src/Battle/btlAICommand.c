@@ -80,7 +80,7 @@ extern u8* DAT_007ce41c;
 
 
 /* Target forward declarations. */
-/* Work of the formation dispatch packet: the three arguments handed on to func_00352c50. */
+/* Work of the formation dispatch packet: the three arguments handed on to mdlEffectSetSelectedUnitsTriple. */
 typedef struct BtlFormationDispatchWork {
     u32 arg0;
     u32 arg1;

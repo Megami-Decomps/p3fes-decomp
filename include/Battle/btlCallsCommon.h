@@ -36,6 +36,6 @@ u32 FUN_0029adf0(BtlAction* action);
 
 BtlPacket* btlTargetCreateEmptyPacket(void);
 
-void func_00352c50(BtlUnit* first, BtlUnit* second, BtlUnit* third);
+void mdlEffectSetSelectedUnitsTriple(BtlUnit* first, BtlUnit* second, BtlUnit* third);
 
 #endif

@@ -373,7 +373,7 @@ static void hmallocWriteSolid(u32* out, u32 value)
 #pragma push
 #pragma opt_propagation off
 // FUN_001923B0
-static void* hmallocTaskUpdateA(KwlnTask* task)
+static void* hmallocUpdateHonpenItemTblDataReadTask(KwlnTask* task)
 {
     // Measured: keep the file-size load before the copy arguments (nd 10 -> 0).
     HmallocLoadWork* work;
@@ -402,7 +402,7 @@ static void* hmallocTaskUpdateA(KwlnTask* task)
 #pragma pop
 
 // FUN_00192480
-static void hmallocTaskDestroyA(KwlnTask* task)
+static void hmallocDestroyHonpenItemTblDataReadTask(KwlnTask* task)
 {
     HmallocLoadWork* work;
 
@@ -416,7 +416,7 @@ static void hmallocTaskDestroyA(KwlnTask* task)
 }
 
 // FUN_001924D0
-KwlnTask* hmallocCreateTaskA(KwlnTask* parent)
+KwlnTask* hmallocCreateHonpenItemTblDataReadTask(KwlnTask* parent)
 {
     void* work;
     KwlnTask* task;
@@ -426,7 +426,7 @@ KwlnTask* hmallocCreateTaskA(KwlnTask* parent)
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "HonpenItemTblDataRead", hmallocTaskUpdateA, hmallocTaskDestroyA, work);
+    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "HonpenItemTblDataRead", hmallocUpdateHonpenItemTblDataReadTask, hmallocDestroyHonpenItemTblDataReadTask, work);
     if (task == NULL)
     {
         return NULL;
@@ -437,7 +437,7 @@ KwlnTask* hmallocCreateTaskA(KwlnTask* parent)
 #pragma push
 #pragma opt_propagation off
 // FUN_00192570
-static void* hmallocTaskUpdateB(KwlnTask* task)
+static void* hmallocUpdateGojitudanItemTblDataReadTask(KwlnTask* task)
 {
     // measured: opt_propagation off nd 4 -> 0.
     HmallocLoadWork* work;
@@ -479,7 +479,7 @@ static void* hmallocTaskUpdateB(KwlnTask* task)
 #pragma pop
 
 // FUN_001926A0
-static void hmallocTaskDestroyB(KwlnTask* task)
+static void hmallocDestroyGojitudanItemTblDataReadTask(KwlnTask* task)
 {
     HmallocLoadWork* work;
 
@@ -498,7 +498,7 @@ static void hmallocTaskDestroyB(KwlnTask* task)
 }
 
 // FUN_00192710
-KwlnTask* hmallocCreateTaskB(KwlnTask* parent)
+KwlnTask* hmallocCreateGojitudanItemTblDataReadTask(KwlnTask* parent)
 {
     void* work;
     KwlnTask* task;
@@ -508,7 +508,7 @@ KwlnTask* hmallocCreateTaskB(KwlnTask* parent)
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "GojitudanItemTblDataRead", hmallocTaskUpdateB, hmallocTaskDestroyB, work);
+    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "GojitudanItemTblDataRead", hmallocUpdateGojitudanItemTblDataReadTask, hmallocDestroyGojitudanItemTblDataReadTask, work);
     if (task == NULL)
     {
         return NULL;

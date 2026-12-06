@@ -26,8 +26,8 @@ typedef char HmallocLoadWork_size_must_be_0x0c[sizeof(HmallocLoadWork) == 0x0c ?
 
 
 /* The two deferred-load tasks (CDVD requests for the setup screens): h_fileSetup's step tables hold their addresses. */
-struct KwlnTask* hmallocCreateTaskA(struct KwlnTask* parent);
-struct KwlnTask* hmallocCreateTaskB(struct KwlnTask* parent);
+struct KwlnTask* hmallocCreateHonpenItemTblDataReadTask(struct KwlnTask* parent);
+struct KwlnTask* hmallocCreateGojitudanItemTblDataReadTask(struct KwlnTask* parent);
 
 void H_Free(void* memory);
 void* H_Malloc(size_t size);

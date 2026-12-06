@@ -227,8 +227,8 @@ extern void FUN_002a54f0(BtlCamera* camera, u32 closeView,
                          s32 nearScale, s32 farScale);
 /* Old-style on purpose (measured, btlBossCameraInitStateCommand/btlBossCameraInitStateTarget nd 1 each): retail masks func_002f88c0's result to 16 bits where the u8 prototype of btlBoss.c masks to 8. */
 extern u32 func_002f88c0();
-/* Old-style on purpose: retail calls btlCameraFrameActionClose without the camera argument (the btlCamera.h prototype rejects that call). */
-extern void btlCameraFrameActionClose();
+/* Old-style on purpose: retail calls btlCameraUpdateStateSkillReciteP without the camera argument (the btlCamera.h prototype rejects that call). */
+extern void btlCameraUpdateStateSkillReciteP();
 extern void btlCameraUpdateStateAttackDownP(int param_1);
 extern void FUN_002bfcb0(BtlAction* action, void* target, u8 arg2,
                          u8 arg3, u16 value);
@@ -1588,7 +1588,7 @@ void btlBossCameraInitStateSkillReciteP(BtlCamera* camera)
 void btlBossCameraUpdateStateSkillReciteP(void)
 
 {
-  btlCameraFrameActionClose();
+  btlCameraUpdateStateSkillReciteP();
   return;
 }
 
@@ -2570,7 +2570,7 @@ void btlBossCameraUpdateStateAttackDownE(BtlCamera* camera)
       }
     }
     else {
-      btlCameraSelectPreset(camera);
+      btlCameraUpdateStateAttackDownE(camera);
     }
   }
 }
@@ -5181,7 +5181,7 @@ u32 func_002ed360(BtlAction* action)
         btlUnitSetScale(gBtl->bossSlots[2].unit, (f32)gBtlEnemyActorRecordTable[0xe8].scale / 100.0f);
         gBtl->bossSlots[0].unit->animSpeed = 0.0f;
         gBtl->bossSlots[1].unit->animSpeed = 0.0f;
-        func_00352c50(gBtl->bossSlots[1].unit, gBtl->bossSlots[0].unit, gBtl->bossSlots[2].unit);
+        mdlEffectSetSelectedUnitsTriple(gBtl->bossSlots[1].unit, gBtl->bossSlots[0].unit, gBtl->bossSlots[2].unit);
         for (i = 0; i < 3; i++) {
             formations[i] = btlFormationAllocState(0);
             btlFormationCopyRecord(formations[i], btlBossGetPakFile(i + 2));
@@ -5386,7 +5386,7 @@ u32 func_002ed360(BtlAction* action)
         gBtl->voiceFadeElapsed = 2;
         break;
     case 2:
-        func_00352c50(gBtl->bossSlots[1].unit, gBtl->bossSlots[0].unit, gBtl->bossSlots[2].unit);
+        mdlEffectSetSelectedUnitsTriple(gBtl->bossSlots[1].unit, gBtl->bossSlots[0].unit, gBtl->bossSlots[2].unit);
         if (btlPacketFindFirstByActionUID(action->uid, BTL_UIDMAX) == NULL) {
             action->target.commandId = 2;
             action->target.specificId = gBtl->unk_b60;
@@ -5492,7 +5492,7 @@ u32 func_002ed360(BtlAction* action)
         }
         break;
     case 3:
-        func_00352c50(gBtl->bossSlots[1].unit, gBtl->bossSlots[0].unit, gBtl->bossSlots[2].unit);
+        mdlEffectSetSelectedUnitsTriple(gBtl->bossSlots[1].unit, gBtl->bossSlots[0].unit, gBtl->bossSlots[2].unit);
         if (btlPacketFindFirstByActionUID(action->uid, BTL_UIDMAX) == NULL) {
             gBtl->flags &= ~0x80000;
             FUN_002878d0(gBtl->bossSlots[0].unit);
@@ -5501,7 +5501,7 @@ u32 func_002ed360(BtlAction* action)
             gBtl->bossSlots[0].unit = NULL;
             gBtl->bossSlots[1].unit = NULL;
             gBtl->bossSlots[2].unit = NULL;
-            func_00352c50(0, 0, 0);
+            mdlEffectSetSelectedUnitsTriple(0, 0, 0);
             return 0;
         }
         break;
@@ -6306,7 +6306,7 @@ void func_002efe50(BtlAction* action)
     position.y = -1000.0f;
     position.z = 0.0f;
     btlUnitSetPos(summonUnit, &position);
-    func_00352c50(summonUnit, NULL, NULL);
+    mdlEffectSetSelectedUnitsTriple(summonUnit, NULL, NULL);
     modelPacket = btlUnitCreateModelPacket(summonUnit, charId, 0x7e);
     modelPacket->waitType = 4;
     modelPacket->parentUID = animUid;
@@ -6373,7 +6373,7 @@ u32 func_002f0580(BtlAction* action)
 {
     if (btlPacketFindFirstByActionUID(action->uid, BTL_UIDMAX) == NULL)
     {
-        func_00352c50(0, 0, 0);
+        mdlEffectSetSelectedUnitsTriple(0, 0, 0);
         return 0;
     }
 
@@ -6497,7 +6497,7 @@ void func_002f05f0(BtlAction* action)
         packet->actionUID = actionUID;
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
     }
-    func_00352c50(summonUnits[0], summonUnits[1], summonUnits[2]);
+    mdlEffectSetSelectedUnitsTriple(summonUnits[0], summonUnits[1], summonUnits[2]);
     FUN_002b71e0();
     position.x = 0.0f;
     position.y = -1000.0f;
@@ -6578,7 +6578,7 @@ u32 func_002f0e30(BtlAction* action)
 {
     if (btlPacketFindFirstByActionUID(action->uid, BTL_UIDMAX) == NULL)
     {
-        func_00352c50(0, 0, 0);
+        mdlEffectSetSelectedUnitsTriple(0, 0, 0);
         return 0;
     }
 

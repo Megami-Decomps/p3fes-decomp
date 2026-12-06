@@ -40,6 +40,6 @@ typedef struct HFileSetupSaveWork
 
 typedef char HFileSetupSaveWork_size_must_be_0x1420[sizeof(HFileSetupSaveWork) == 0x1420 ? 1 : -1];
 
-void* hmallocCreateTaskE(void);
+void* hmallocCreateChoiceDataFileSetupTask(void);
 
 #endif

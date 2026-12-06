@@ -114,7 +114,7 @@ void* kwlnRootUpdateTask(KwlnTask* rootTask)
             return KWLNTASK_STOP;
         case 5:
             kwlnSetFlags(0x80000000, 0);
-            work->hmallocTask = hmallocCreateTaskE();
+            work->hmallocTask = hmallocCreateChoiceDataFileSetupTask();
             work->state = 6;
             break;
         case 6:

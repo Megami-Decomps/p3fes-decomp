@@ -34,14 +34,18 @@ What a run does, in order, and where it stops (restoring only the files it touch
     editing it right now) is skipped, not renamed: the skip report names the entry and the files, and is written
     to build/rename_skipped.json;
  4. every touched .c file is verified through its including unit (tools/verify.py) and compared with the baseline
-    report: a MATCH row must stay MATCH at the same normalized_diff. A rename that joins two spellings can expose
+    report (`--no-unit-check` skips this step: the caller verifies the units on a build host, as the names-batch4 lane
+    did on the Linux box): a MATCH row must stay MATCH at the same normalized_diff. A rename that joins two spellings can expose
     a prototype conflict (the old spellings had two declarations): that shows up here or in the defuse gate, and
     is a prototype job, not a naming one;
  5. the name_sources lines are appended (the line of an `old` name goes), the registry follows (the lines of
     config/symbols_recovered.txt that register a placeholder of a renamed address go, an `old` registration takes the
     new name in both registry files), the other config lists that spell a renamed identifier (allowlists keyed by
     function name, proto_conflicts_baseline.txt, the reasons of other name_sources lines) are rewritten, and the
-    twin-group line of a renamed address leaves config/name_twins_allowlist.txt; then `name_audit.py --gate`,
+    twin-group line of a renamed address leaves config/name_twins_allowlist.txt (the other config lists follow every
+    spelling of the address, `FUN_`/`func_` in any hex case, not only the spellings the code used: a baseline keyed
+    `func_001749a0` follows a rename of a unit that spelled `FUN_001749a0`; config/proto_conflicts_baseline.txt keeps
+    its sort order); then `name_audit.py --gate`,
     `name_dupes.py --gate` and `defuse_check.py --gate` must pass;
  6. with --commit the touched files and name_sources.txt are committed; `{n}` and `{stem}` in the message become
     the number of names and the file's stem.
@@ -249,6 +253,15 @@ SKIP_PROSE = {"symbol_addrs.txt", "symbols_recovered.txt", "name_sources.txt", "
 REG_LINE = re.compile(r"^(?P<name>[A-Za-z_]\w*)(?P<rest> = 0x(?P<addr>[0-9A-Fa-f]{1,8});.*)$")
 
 
+def sort_baseline(text):
+    """config/proto_conflicts_baseline.txt is `function | count` in sort order (tools/proto_conflicts.py write_baseline):
+    comment lines stay first, the entries are sorted again after a rename re-keyed some of them."""
+    lines = text.splitlines(True)
+    head = [ln for ln in lines if ln.startswith("#") or not ln.strip()]
+    body = [ln for ln in lines if not (ln.startswith("#") or not ln.strip())]
+    return "".join(head) + "".join(sorted(body, key=lambda ln: ln.partition("|")[0].strip()))
+
+
 def retarget_config(kept, mapping, root=REPO):
     """-> {relative path: new text} for the config files a rename touches (nothing is written here).
 
@@ -290,13 +303,27 @@ def retarget_config(kept, mapping, root=REPO):
         if len(keep) != len(raw.splitlines(True)):
             out[TWINS_FILE] = "".join(keep)
     spell = dict(mapping)
-    word = re.compile(r"(?<![A-Za-z0-9_])(" + "|".join(sorted(map(re.escape, spell), key=len, reverse=True)) + r")(?![A-Za-z0-9_])")
-    if spell:
+    by_addr = {p["addr"].lower(): p["new"] for p in kept}
+    alts = sorted(map(re.escape, spell), key=len, reverse=True)
+    if by_addr:
+        # every spelling of a renamed address (FUN_/func_, any hex case): a list keyed by a spelling the code did not use
+        alts.append("(?:FUN|func)_(?i:" + "|".join(sorted(by_addr)) + ")")
+    word = re.compile(r"(?<![A-Za-z0-9_])(" + "|".join(alts) + r")(?![A-Za-z0-9_])")
+
+    def respell(m):
+        name = m.group(1)
+        if name in spell:
+            return spell[name]
+        return by_addr.get(name.split("_", 1)[1].lower(), name)
+
+    if spell or by_addr:
         for path in sorted((Path(root) / "config").glob("*.txt")):
             if path.name in SKIP_PROSE:
                 continue
             raw = path.read_bytes().decode("latin-1")
-            new = word.sub(lambda m: spell[m.group(1)], raw)
+            new = word.sub(respell, raw)
+            if new != raw and path.name == "proto_conflicts_baseline.txt":
+                new = sort_baseline(new)
             if new != raw:
                 out[path.relative_to(root).as_posix()] = new
         src = Path(root) / "config" / "name_sources.txt"
@@ -308,7 +335,7 @@ def retarget_config(kept, mapping, root=REPO):
                 lines.append(ln)
                 continue
             head, rest = ln.split(" ", 1)
-            lines.append(head + " " + word.sub(lambda m: spell[m.group(1)], rest))
+            lines.append(head + " " + word.sub(respell, rest))
         new = "".join(lines)
         if new != raw:
             out["config/name_sources.txt"] = new
@@ -336,6 +363,8 @@ def main(argv=None):
     ap.add_argument("--commit", metavar="MESSAGE", help="commit the result; {n} and {stem} are filled in")
     ap.add_argument("--baseline", default=str(BASELINE), help="verify.py JSON report the rows are compared with")
     ap.add_argument("--exclude-file", default=str(EXCLUDE_FILE))
+    ap.add_argument("--no-unit-check", action="store_true",
+                    help="skip step 4 (the caller verifies the touched units on a build host)")
     args = ap.parse_args(argv)
 
     rel = Path(args.file).as_posix()
@@ -382,7 +411,7 @@ def main(argv=None):
         (REPO / path).write_bytes(text.encode("latin-1"))
     touched = sorted(changed)
     try:
-        problems = check_units([p for p in touched if p.endswith(".c")], args.baseline)
+        problems = [] if args.no_unit_check else check_units([p for p in touched if p.endswith(".c")], args.baseline)
     except Exception as exc:  # a crashed check must not leave a half-renamed tree
         restore(touched)
         print(f"rename: the unit check crashed ({exc!r}); files restored", file=sys.stderr)
@@ -392,7 +421,10 @@ def main(argv=None):
             print("CHECK FAILED:", line)
         restore(touched)
         return 1
-    print("rows unchanged in", len([p for p in touched if p.endswith('.c')]), "units")
+    if args.no_unit_check:
+        print("unit check skipped (--no-unit-check)")
+    else:
+        print("rows unchanged in", len([p for p in touched if p.endswith('.c')]), "units")
     config_changed = retarget_config(kept, mapping)
     for rel_cfg, text in config_changed.items():
         (REPO / rel_cfg).write_bytes(text.encode("latin-1"))

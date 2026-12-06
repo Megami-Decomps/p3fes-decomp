@@ -827,7 +827,7 @@ void* AfPackUpdateAfterEffectRenderTask(KwlnTask* task)
         active = 0;
         for (index = 0; index < node->work->sectionCount; index++)
         {
-            active |= Vpad_HasEntries(&node->entries[index]);
+            active |= AfPackHasEntries(&node->entries[index]);
         }
 
         if (active == 0)
