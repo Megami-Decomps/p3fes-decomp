@@ -10,9 +10,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import name_audit as N  # noqa: E402
 
 
-def ctx(retail=None, upstream=None, p4=None, twins=None, sdk=()):
-    return {"retail": retail or {}, "upstream": upstream or {}, "p4": p4 or {},
-            "twins": twins or {}, "sdk": set(sdk)}
+def ctx(map=None, upstream=None, p4=None, twins=None, sdk=(), strings=None):
+    return {"map": map or {}, "upstream": upstream or {}, "p4": p4 or {},
+            "twins": twins or {}, "sdk": set(sdk), "strings": strings or {}}
 
 
 class PlaceholderTests(unittest.TestCase):
@@ -40,17 +40,61 @@ class ClassifyTests(unittest.TestCase):
         self.assertEqual(source, "debug-string")
         self.assertIn("scrScriptProcess", evidence)
 
-    def test_retail_symbol_records_the_upstream_map(self):
-        c = ctx(retail={0x100570: "H_Cursor_GetShouldDraw"},
+    def test_upstream_map_records_the_upstream_map(self):
+        c = ctx(map={0x100570: "H_Cursor_GetShouldDraw"},
                 upstream={0x100570: "H_Cursor_GetShouldDraw"})
         self.assertEqual(N.classify("H_Cursor_GetShouldDraw", "", 0x100570, c),
-                         ("retail-symbol", "upstream:config/symbol_addrs.txt:0x00100570"))
+                         ("upstream-map", "upstream:config/symbol_addrs.txt:0x00100570"))
 
-    def test_retail_symbol_without_upstream_agreement(self):
-        c = ctx(retail={0x100570: "H_Cursor_GetShouldDraw"})
+    def test_upstream_map_without_upstream_agreement(self):
+        c = ctx(map={0x100570: "H_Cursor_GetShouldDraw"})
         source, evidence = N.classify("H_Cursor_GetShouldDraw", "", 0x100570, c)
-        self.assertEqual(source, "retail-symbol")
+        self.assertEqual(source, "upstream-map")
         self.assertFalse(evidence.startswith("upstream:"))
+
+    def test_the_old_label_is_gone_from_the_classes_but_still_read(self):
+        self.assertNotIn("retail-symbol", N.CLASSES)
+        self.assertEqual(N.LEGACY_CLASSES["retail-symbol"], "upstream-map")
+
+    def test_only_a_witness_of_the_whole_identifier_beats_the_map(self):
+        # the assert literal IS the name: file-literal; a retail text containing the whole name: debug-string
+        c = ctx(map={0x191AF0: "H_Malloc", 0x3A2D80: "itfMesMngInitialize"},
+                strings={0x191AF0: [(0x6A0000, "h_malloc.c")],
+                         0x3A2D80: [(0x6A0100, "itfMesMngInitialize() type=%d\n")]})
+        self.assertEqual(N.classify("H_Malloc", "", 0x191AF0, c), ("file-literal", "file:h_malloc.c (retail 0x006a0000)"))
+        self.assertEqual(N.classify("itfMesMngInitialize", "", 0x3A2D80, c)[0], "debug-string")
+
+    def test_a_unit_prefix_witness_is_a_note_not_a_class(self):
+        # `brRes00233970` is in the map and its code asserts br_res.c: the unit is witnessed, the name is the map's
+        c = ctx(map={0x233970: "brRes00233970"}, upstream={0x233970: "brRes00233970"},
+                strings={0x233970: [(0x6A0000, "br_res.c")]})
+        source, evidence = N.classify("brRes00233970", "", 0x233970, c)
+        self.assertEqual(source, "upstream-map")
+        self.assertEqual(evidence, "upstream:config/symbol_addrs.txt:0x00233970; "
+                                   "unit witnessed: assert br_res.c (retail 0x006a0000)")
+        # and without the map the same literal gives the name no class at all
+        self.assertEqual(N.classify("brRes00233970", "", 0x233970, ctx(strings={0x233970: [(0x6A0000, "br_res.c")]})),
+                         ("inferred", ""))
+
+    def test_an_sdk_spelled_map_name_keeps_the_map_class(self):
+        # the SDK has the name; that this address is that function is the map's claim, not a witness
+        c = ctx(map={0x488C70: "RpRandomSeedMT"}, upstream={0x488C70: "RpRandomSeedMT"})
+        self.assertEqual(N.classify("RpRandomSeedMT", "", 0x488C70, c),
+                         ("upstream-map", "upstream:config/symbol_addrs.txt:0x00488C70; SDK-named, binding from the map"))
+        self.assertEqual(N.classify("RpRandomSeedMT", "", 0x488C70, ctx())[0], "sdk")
+
+    def test_retail_string_witness_needs_the_name_inside_the_text(self):
+        c = ctx(map={0x3CF960: "fclBankManagerRequest"},
+                strings={0x3CF960: [(0x6A4270, "fclBankManager.c"),
+                                    (0x6A42F0, "fclBankManagerRequest:Bank Hit[%d]!!!\n")]})
+        # the file literal's stem is only the unit prefix of the name: the string is the whole-name witness
+        self.assertEqual(N.classify("fclBankManagerRequest", "", 0x3CF960, c)[0], "debug-string")
+        # a string that merely sits in the function without naming it is nothing; the unit prefix is a note
+        c = ctx(map={0x3CF960: "fclBankManagerRequest"},
+                strings={0x3CF960: [(0x6A4270, "fclBankManager.c"), (0x6A4318, "No Bank!!!\n")]})
+        source, evidence = N.classify("fclBankManagerRequest", "", 0x3CF960, c)
+        self.assertEqual(source, "upstream-map")
+        self.assertIn("unit witnessed: assert fclBankManager.c", evidence)
 
     def test_sdk_family_and_table(self):
         self.assertEqual(N.classify("RpHAnimFrameGetHierarchy", "", 0x466710, ctx())[0], "sdk")
@@ -155,6 +199,56 @@ class RefreshClassTests(unittest.TestCase):
             self.assertIn("adxb_DefAddWr 00537838 sdk vendor symbol", text)
             self.assertIn("StillInferred 00100010 inferred inferred: real behaviour", text)
             self.assertIn("KeptName 00100000 sdk", text)
+
+
+class RefreshUpstreamMapTests(unittest.TestCase):
+    def run_refresh(self, text, found, **kw):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "name_sources.txt"
+            path.write_text(text)
+            existing = {l.split()[0]: tuple(l.split(None, 3)[1:]) + ("",) * (3 - len(l.split(None, 3)[1:]))
+                        for l in text.splitlines() if l.strip()}
+            original = N.SOURCES
+            N.SOURCES = path
+            try:
+                moved = N.refresh_classes(found, existing, **kw)
+                out = path.read_text()
+            finally:
+                N.SOURCES = original
+        return moved, out
+
+    def test_legacy_label_is_relabelled_and_gains_the_unit_note(self):
+        found = {"brRes00233970": (0x233970, "upstream-map",
+                                    "upstream:config/symbol_addrs.txt:0x00233970; unit witnessed: assert br_res.c", "func")}
+        moved, out = self.run_refresh(
+            "brRes00233970 00233970 retail-symbol upstream:config/symbol_addrs.txt:0x00233970\n", found)
+        self.assertEqual(moved, [("brRes00233970", "retail-symbol", "upstream-map")])
+        self.assertEqual(out, "brRes00233970 00233970 upstream-map upstream:config/symbol_addrs.txt:0x00233970; "
+                              "unit witnessed: assert br_res.c\n")
+
+    def test_a_whole_identifier_witness_upgrades_a_map_line(self):
+        found = {"scrTraceCode": (0x35EBF0, "file-literal", "file:scrTraceCode.c (retail 0x0069d1e8)", "func")}
+        moved, out = self.run_refresh(
+            "scrTraceCode 0035ebf0 retail-symbol upstream:config/symbol_addrs.txt:0x0035EBF0\n", found)
+        self.assertEqual(moved, [("scrTraceCode", "retail-symbol", "file-literal")])
+        self.assertIn("scrTraceCode 0035ebf0 file-literal file:scrTraceCode.c", out)
+
+    def test_demote_prefix_only_keeps_the_commentary(self):
+        found = {"frFontSetListSlot": (0x3B0CE0, "inferred", "", "func"),
+                 "H_Chrdsp_Init": (0x105800, "upstream-map", "upstream:config/symbol_addrs.txt:0x00105800", "func"),
+                 "H_Malloc": (0x191AF0, "file-literal", "file:h_malloc.c", "func")}
+        text = ("frFontSetListSlot 003b0ce0 file-literal file:frFont.c; K_Assert on a NULL line, then sets the slot\n"
+                "H_Chrdsp_Init 00105800 file-literal file:h_chrdsp.c\n"
+                "H_Malloc 00191af0 file-literal file:h_malloc.c\n")
+        moved, out = self.run_refresh(text, found, only={"file-literal"}, demote_prefix=True)
+        self.assertEqual([m[0] for m in moved], ["frFontSetListSlot", "H_Chrdsp_Init"])
+        lines = out.splitlines()
+        self.assertEqual(lines[0], "frFontSetListSlot 003b0ce0 inferred inferred: K_Assert on a NULL line, then sets "
+                                   "the slot (unit witnessed: assert frFont.c)")
+        self.assertEqual(lines[1], "H_Chrdsp_Init 00105800 upstream-map upstream:config/symbol_addrs.txt:0x00105800; "
+                                   "unit witnessed: assert h_chrdsp.c")
+        self.assertEqual(lines[2], "H_Malloc 00191af0 file-literal file:h_malloc.c")     # whole identifier: stays
 
 
 class RenderTests(unittest.TestCase):

@@ -8,7 +8,9 @@ name addr source evidence
 ```
 
 `source` is one of six classes, strongest first. The evidence note is short and
-mechanical: an address, a string, a file name or a vendor table.
+mechanical: an address, a string, a file name or a vendor table. Read the class as a
+statement about the *witness*, not about the name: only `debug-string` and `file-literal`
+are text the retail binary itself contains, and they must name the whole identifier.
 
 ```sh
 python tools/name_audit.py                 # counts per class, unsourced names, stale lines
@@ -27,28 +29,39 @@ anything.
 
 | source | what it means | evidence it records |
 | --- | --- | --- |
-| `debug-string` | the binary names the entity in text the function itself references, e.g. a panic message with its own name | `string:"scrScriptProcess(..) error script!\n"` |
-| `file-literal` | the translation unit's own `__FILE__` assert literal fixes the module prefix of the name | `file:h_chrdsp.c` |
-| `retail-symbol` | the name is in the retail-analysis symbol map `config/symbol_addrs.txt`, which is a copy of the Persona 3 decomp checkout's map (Ghidra export plus curated names) | `upstream:config/symbol_addrs.txt:0x00100570` |
+| `debug-string` | a string the function itself references contains the **whole** identifier, e.g. a panic message with its own name | `string:"scrScriptProcess(..) error script!\n"` |
+| `file-literal` | the function's own `__FILE__` assert literal **is** the identifier (`H_Malloc` / `h_malloc.c`), or the data object is that literal. An assert file that is only the unit prefix of a longer name (`br_res.c` on `brRes00233970`) is not this class: it is a *unit witnessed* note on the name's real class | `file:h_malloc.c` |
+| `upstream-map` | the name is in `config/symbol_addrs.txt`, which is a copy of the upstream Persona 3 decomp's map (a Ghidra export plus its authors' own names). **Persona 3 retail has no symbols**: this is somebody else's naming of this address, not a retail witness. It was called `retail-symbol` until the honesty pass, which misled | `upstream:config/symbol_addrs.txt:0x00100570` |
 | `sdk` | a RenderWare, CRI, Sony or C-runtime symbol (vendor libraries linked beside the game) | `vendor symbol (P4 vendor tables)` / `family prefix` |
-| `p4-twin` | the Persona 4 twin at the paired address carries the name; P3 and P4 share the engine and the build flags, so the twin's name is the original one | `P4 0x0015F720 vpadBuildRotatedQuad` |
+| `p4-twin` | the Persona 4 twin at the paired address carries the name; P3 and P4 share the engine and the build flags, so the twin's name is the original one (identical bytes prove the *code* is shared, not that P4's name is right) | `P4 0x0015F720 vpadBuildRotatedQuad` |
 | `inferred` | our own description, chosen from the body, callers and callees | **must say why**: `inferred: <behaviour>` |
 
 Strength order matters because only one class is recorded per name: a function whose
-assert string names it is `debug-string` even if a P4 twin exists. The order in
-`tools/name_audit.py` is the same as the table.
+own string contains its name is `debug-string` even if a P4 twin exists. The order in
+`tools/name_audit.py` is the same as the table. `upstream-map` ranks above `sdk` and
+`p4-twin` only because the map was the first source; it is a claim by someone else, and
+it is the class the truth check (below) and the error-rate audit are most about.
 
 ### Where each class comes from
 
-* **debug-string / file-literal** — scan the function's own text for string literals
-  (`verify.scan_markers` gives the definition, the literal scan runs over its body).
-  A `*.c` literal whose stem is inside the name is `file-literal`; any other literal
-  containing the name is `debug-string`. A `*.c` literal is never a debug message, so
-  it is classified first.
-* **retail-symbol** — `config/symbol_addrs.txt`. That file is byte-identical in names
+* **debug-string / file-literal** — scan the function's own string literals, in the C body
+  (`verify.scan_markers` gives the definition) **and** in the retail binary: `tools/retail_evidence.py`
+  reads the retail ELF and lists, per function window, the strings whose address the code forms
+  (`lui`/`addiu`; 1 s for all 14,050 functions; needs `P3_RETAIL_ELF`). A `*.c` literal whose stem
+  equals the name is `file-literal`; any other literal containing the whole name is `debug-string`.
+  A `*.c` literal is never a debug message, so it is classified first. A literal that only starts
+  the name (`sfl_card.c` for `sflCardFindFreeNode`) fixes which translation unit the code is in and
+  nothing about the rest of the name: it is recorded as `unit witnessed: assert sfl_card.c (retail
+  0x006a...)` in the evidence of the name's own class and the truth check compares it with the name.
+* **upstream-map** — `config/symbol_addrs.txt`. That file is byte-identical in names
   and addresses to the upstream Persona 3 decomp's map, so the evidence points at
   `upstream:` when the two agree; a name that only our map has is recorded without the
-  prefix.
+  prefix. The map's names are not retail symbols: Persona 3's retail executable has none. They
+  come from the upstream authors' Ghidra work and their own inference, so a name here can be as
+  wrong as an `inferred` one (the error-rate audit below measures how often). The evidence may
+  carry two notes: `unit witnessed: assert <file>` (the function's own assert literal starts the
+  name: the unit is right, the rest is the map's) and `SDK-named, binding from the map` (the
+  name is spelled like a vendor symbol; that this address is that function is the map's claim).
 * **sdk** — a name whose every reference lies in a vendor tree (`src/rw/`, `src/sce/`,
   `src/cri/`, `src/lib/`) is a vendor symbol whatever its spelling, with the file as
   evidence (`vendor source tree (rw/b119/core/batextur.c)`); and the CRI ADX/Sofdec
@@ -115,7 +128,7 @@ What the census found and what was done (`python tools/name_dupes.py`):
 | several real names | 10 |
 
 The canonical name of an address is the real name with the strongest provenance class (debug string, assert
-file name, retail symbol, SDK, twin, inferred), then the one splat's map names, then the one a definition in
+file name, upstream map, SDK, twin, inferred), then the one splat's map names, then the one a definition in
 `src/` uses, then the most used; among placeholders the one a definition uses. The ten addresses with several
 real names were decided by hand: `datGetSocialLinkLevel`, `clndGetCurrentWeekDay`, `kwlnTaskCreate`,
 `kwlnTaskCreateWithAutoPriority`, `kwlnTaskInitEx`, `kwlnTaskAddChild`, `MT_Scene_GetResListHead`, `vsprintf`,
@@ -132,7 +145,7 @@ Facts the work relied on:
 * A splat-map extra may go. With the 360 splat-map extras of the first census deleted, splat re-split to the same
   line counts in `asm/code1.s` and `asm/code2.s`, the only differences being label spellings (`func_001b7900` ->
   `K_Seq_CallField2` at the 15 `allow_duplicated` alias addresses, and the hex-digit case of auto-named labels). The
-  `retail-symbol` provenance class reads `symbol_addrs.txt`, so a first-party name is never added there.
+  `upstream-map` provenance class reads `symbol_addrs.txt`, so a first-party name is never added there.
 * `name_audit.py` collected only the first name per address from `symbols_recovered.txt`, so a second real name never
   had a provenance line. With one name per address every real name is collected; the names a placeholder used to hide
   got their `name_sources.txt` lines.
@@ -328,19 +341,55 @@ member is 0x5a7 bytes) and why the honest form cannot reach it; the raw spelling
 A negative addend (`gPcs[pcId - 0x100]` folds to base - 0x36280) made the data-base vote of `tools/build.py` and
 `tools/link_report.py` read a second base for the section: the vote wraps modulo 2**32 now.
 
+## Truth check: names the retail binary contradicts
+
+`python tools/name_truth.py` (also run by `python tools/name_audit.py --gate`, so by `ninja names` and every gate)
+asks the question the provenance classes do not: does anything in the retail executable say the name is wrong? It
+reads the retail ELF (`P3_RETAIL_ELF`, the file `verify.py` compares against) through `tools/retail_evidence.py`,
+which lists for each of the 14,050 function windows the strings it takes the address of, the functions it calls and
+the function addresses it passes as arguments (a task's update/destroy callback is the 4th/5th argument of
+`kwlnTaskCreate`). Nothing is renamed; findings are listed per check:
+
+| check | finds | count |
+| --- | --- | ---: |
+| `unit` | the name starts with the stem of one retail assert-file literal (`bpTex...` = `bp_tex.c`) but the function sits in the code of another unit (its own `__FILE__` literal, or the range between two functions of the same literal): `bpTexIsReady` inside the `sfl_card.c` code, `fclCombine003cf160` inside `fclBankManager.c` | 52 |
+| `outlier` | the name claims the module of another source file and is one of at most three such names in a file of an unrelated module (`frFontDrawListDefault`, `btlCameraResetToDefault` inside `mdlEffect.c`); our source files are our own split, so this is a pointer to look at | 30 |
+| `role` | a `...Create/Update/Destroy...Task` name the way retail registers it contradicts (an Update registered as the destroy callback, a `Create...Task` that creates no task) | 1 |
+| `p4-body` | a name equal to a Persona 4 map name whose P3 body is below 60% instruction-skeleton similarity to the P4 function | 2 |
+| `p4-weak` | a `p4-twin` line whose twin is 24 bytes of code or less | 1 |
+| `reason` | an `inferred` line with no reason, a `forwards to X` / `calls X` reason, or the explicit "no function-level reason recorded" | 45 |
+| `witness` | a `debug-string` / `file-literal` function line whose cited text the function does not reference | 1 |
+
+The findings that existed when the check was added are in `config/name_truth_baseline.txt` (`check name addr`). It is
+a debt list, not an approval: a finding that is not on it fails the gate (so a new bad name, or a rename that keeps the
+contradiction, cannot land), and a line whose finding is gone is reported and removed with `name_truth.py --prune-stale`.
+The Persona 4 checks (`p4-*`) need the P4 checkout and are skipped, with a note, when it is absent. Measured against
+the 62 names of namerev1's wrong-name list that still exist, the checks flag 31 (30 of them the one `bpTex` cluster):
+they find prefix-versus-unit contradictions, not wrong verbs or inverted flags (`Vpad_*`, `H_Pad_Rw*`, the camera
+state names, `btlFormationGetIndex` are not caught).
+
 ## What is not evidence
 
 * A *look-alike* name ("the body looks like the P4 function") is not `p4-twin`;
   the twin pair must exist in `build/grandfathered_twins.json`.
-* A P4 twin whose own name is a placeholder names nothing.
-* A shared file name is not a name: `file-literal` only applies when the literal's
-  stem appears in the name itself.
+* A P4 twin whose own name is a placeholder names nothing. A twin is identical *code*; it does not prove that the P4
+  name is right, nor that P3 calls it the same (`mtSceneSetResourcePaused` is our `MT_Scene_SetResEnabled`, and the
+  P3 callers read like the P4 name).
+* A shared file name is not a name: `file-literal` only applies when the literal's stem **is** the identifier
+  (`H_Malloc` in `h_malloc.c`). The assert literal that starts a longer name (`sfl_card.c` for `sflCardFindFreeNode`)
+  is a `unit witnessed` note, not a class: it fixes the unit the code is in, and says nothing about the rest of the
+  name (the unit check above is the reverse test of it).
+* A name's *spelling* is not a witness: `RwMatrixTranslate` is a RenderWare name, but that this address is that
+  function is the upstream map's claim (recorded `SDK-named, binding from the map`), unless a retail string or the
+  vendor source tree says it.
 * The `FUN_<addr>` / `func_<addr>` / `DAT_<addr>` / `PTR_…_<addr>` shapes and their
   derived spellings (`_abs`, `_f32`, `_y3`, `_reordered`, `_typed`) are placeholders;
   they are not listed, and renaming one to a placeholder is not a name.
+* A module-plus-address name (`brRes00233970`) claims a module and nothing else.
 * `inferred` does not mean "unknown": the name is real C, it just has no external
   witness. Each one needs a one-line reason (`inferred: <behaviour>`) before it is
-  treated as settled; a blank reason is a review item, not a claim.
+  treated as settled; a blank reason is a review item, not a claim. "Forwards to X" and
+  "no function-level reason recorded" are not reasons.
 
 ## Review tools
 
@@ -384,19 +433,37 @@ Write one file's reasons per commit so a reviewer can diff the module.
 
 ## Current state
 
-At the commit that added this file: 3453 non-placeholder names, 1844 externally
-sourced and 1609 `inferred` (all with a blank reason to review).
+At gate-541 (5,431 lines of `config/name_sources.txt`, after the honesty pass; the first version of this file
+had 3,453 names, 1,844 externally sourced):
 
-| class | names |
-| --- | ---: |
-| retail-symbol | 1511 |
-| inferred | 1609 (blank reasons to review) |
-| sdk | 187 |
-| p4-twin | 69 |
-| file-literal | 48 |
-| debug-string | 29 |
+| class | names | what the witness is |
+| --- | ---: | --- |
+| `inferred` | 2908 | our description; 45 reasons are not evidence (truth check `reason`) |
+| `upstream-map` | 1536 | the upstream decomp's map; 361 carry `unit witnessed: assert <file>`, 74 `SDK-named, binding from the map` |
+| `sdk` | 729 | vendor symbol (family prefix, vendor tables, the vendor source tree) |
+| `p4-twin` | 93 | the P4 twin with identical masked bytes carries the name |
+| `debug-string` | 110 | a retail string holds the whole name (data objects that are such a string included) |
+| `file-literal` | 55 | the assert file is the name (2 functions) or the object is the literal (53 data lines) |
 
-The `inferred` block is concentrated in the modules whose names this project minted
-itself (`H_Cdvd_*`, `H_Cursor_*`, `mt_evt*`, `fcl*`, `Vpad_*`): the upstream map has
-someone else's name at the same address, or no name at all, and no P4 twin carries
-one either. Reviewing them is the next naming step, one module at a time.
+Only `debug-string` and `file-literal` (165 lines, 3% of the names) are retail witnesses of the whole identifier.
+The upstream map was called `retail-symbol` before; 1,506 lines moved: 1,503 stay `upstream-map`, 2 became
+`debug-string` (`itfMesMngInitialize`, `itfMesMngChangeWindowType`) and 1 `file-literal` (`scrTraceCode`), and 55
+`file-literal` function lines whose assert file only started the name moved to the class they really have.
+
+### How often a recorded name is wrong
+
+A stratified random sample of the function names that carry a function-level claim (module-plus-address names,
+placeholders, data and aliases are outside the frame: 2058 `inferred`, 1050 `upstream-map`, 92 `p4-twin`), 60 / 60 / 20
+names, seed 20261206, each judged against the C body, callers and callees, the retail strings, the runtime profile and
+the P4 twin (<worktree>, the lane notes `docs/notes/recovery-inventory-37.md`):
+
+| class | sample | right | partly | wrong | unverifiable | wrong rate (95% Wilson) | wrong or partly |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| `inferred` | 60 | 55 | 3 | 1 | 1 | 1/59 = 1.7% (0.3-9.0%) | 4/59 = 6.8% (2.7-16.2%) |
+| `upstream-map` | 60 | 60 | 0 | 0 | 0 | 0/60 = 0% (0-6.0%) | 0/60 (0-6.0%) |
+| `p4-twin` | 20 | 16 | 2 | 1 | 1 | 1/19 = 5.3% (0.9-24.6%) | 3/19 = 15.8% (5.5-37.6%) |
+
+Weighted by the three populations: about 1.2% of the claim-bearing function names are wrong and about 4.8% wrong or
+partly wrong. "Right" means no evidence contradicts it, not that it is proven (see the audit's confidence column).
+These are floors for the unreviewed regions: namerev1's targeted review found 92 wrong rows (9 from the upstream map,
+50 `inferred`, 5 P4 twins, 28 unclassified camera names) in the modules it read, 62 of them still unfixed.

@@ -45,7 +45,7 @@ canonical name of an address is, in order:
 
   1. the lowest tier present (a real name beats `btlFade002ff310`, which beats `FUN_002ff310`);
   2. among several of one tier, the strongest provenance class in config/name_sources.txt (debug-string,
-     file-literal, retail-symbol, sdk, p4-twin, inferred), then the one splat's map names, then the one a
+     file-literal, sdk, upstream-map, p4-twin, inferred), then the one splat's map names, then the one a
      definition in src/ uses, then the most used, then the name sorted first.  Several real names at one
      address are listed `review`: the choice is a naming decision, not a mechanical one;
   3. among placeholders, the one a definition in src/ uses, then the one splat's map names, then the most

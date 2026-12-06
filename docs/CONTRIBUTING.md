@@ -334,8 +334,8 @@ Rules for a change:
   through their own digits (`tools/symnames.py`), so a deleted `FUN_`/`func_`/`DAT_` line needs no replacement.
 - A splat-map line (`symbol_addrs.txt`) of a second name may go: with the first-party name registered, splat carves the
   same function boundaries (measured: 403 such lines deleted, same asm line counts, only label spellings differ).
-  Never add a first-party name to `symbol_addrs.txt`; that file is the retail map and `name_audit.py` reads it as
-  `retail-symbol` provenance.
+  Never add a first-party name to `symbol_addrs.txt`; that file is the upstream decomp's map (Persona 3 retail has no
+  symbols) and `name_audit.py` reads it as `upstream-map` provenance.
 - `python tools/name_dupes.py` prints the census (canonical name per address and why), `--plan` the renames,
   `--apply ADDR...` does them in `src/` and `include/` with the line endings kept, `--spellings` lists address-spelled
   names still used at an address registered under another name. The canonical name is the real name with the

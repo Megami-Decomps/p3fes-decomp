@@ -128,7 +128,7 @@ def info(tier, uses=0, in_splat=False, defined=False):
 
 
 class CanonicalTests(unittest.TestCase):
-    ctx = {"sources": {"kwlnTaskCreate": ("00194b20", "retail-symbol", "x"),
+    ctx = {"sources": {"kwlnTaskCreate": ("00194b20", "upstream-map", "x"),
                        "gEffectTint": ("007ce544", "inferred", "y")}}
 
     def test_real_name_beats_placeholders(self):
