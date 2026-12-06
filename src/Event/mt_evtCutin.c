@@ -99,7 +99,7 @@ u32 FUN_003971a0(void)
 }
 
 // FUN_003973E0
-u8 FUN_003973e0(void)
+u32 FUN_003973e0(void)
 {
     s32 slotIdx;
 

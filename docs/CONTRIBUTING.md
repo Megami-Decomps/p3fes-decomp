@@ -441,7 +441,9 @@ undefined behaviour, and a port that compiles the same source returns whatever t
 non-void function's closing brace or bare `return;`; every unit the default compiler builds is compiled once with its own flags, cached per unit under `build/`)
 and the retail executable decoded with rabbitizer (for every function: the callers that read `$v0`/`$f0` after the call, those that return it on, and whether a table or a
 `lui`/`addiu` pair makes it a callback). `FALL-OFF` (a non-void definition with a path off its end: `-CB` a callback, `-PASSIVE` nobody reads it) and `VOID` (a `void`
-definition a retail caller reads) fail the gate. The fix is the plausible source: `return callee(...)` and the callee's true type in the one header that declares it
+definition a retail caller reads) and `NARROW-CB` (a definition returning `u8`/`s8`/`u16`/`s16`/`char`/`short`, or `bool` where the unit's typedef makes it a byte, whose
+address a retail data word or `lui`/`addiu` pair takes: a function-pointer table slot or a callback is read through the whole register, so the definition returns `s32`/`u32` and
+the slot type agrees; the third-party ones are listed with `--all` and never fail) fail the gate. The fix is the plausible source: `return callee(...)` and the callee's true type in the one header that declares it
 (`func_0017fe10` returns `KwlnTask*`, its caller returns it; a call result held across a store is a real local, `task = f(); work->x = 0; return task;`), or `void` where nothing
 reads the result. A function whose retail code itself relies on the accident (the original source has no `return`, and `return x;` measurably costs bytes) is listed in
 `config/return_audit_allowlist.txt` with the measurement; a line must also be in the frozen `config/return_audit_seed.txt` and a line whose finding is gone fails, so the list only

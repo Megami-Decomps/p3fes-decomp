@@ -12,18 +12,18 @@ typedef struct
 {
     void (*adminiCallFunc)(s32 isRestored, void* seqData);
     s32 (*adminiExitFunc)();
-    u8 (*adminiCheckFunc)();
+    s32 (*adminiCheckFunc)();
 } AdminiSeqEntry;
 
 void adminiSeqCallTest(s32 isRestored, void* seqData);
 s32 adminiSeqExitTest();
-u8 adminiSeqCheckTest();
+s32 adminiSeqCheckTest();
 void adminiSeqCallBtl(s32 isRestored, void* seqData);
 s32 adminiSeqExitBtl();
-u8 adminiSeqCheckBtl();
+s32 adminiSeqCheckBtl();
 void adminiSeqCallFacility(s32 isRestored, void* seqData);
 s32 adminiSeqExitFacility(void);
-u8 adminiSeqCheckFacility(void);
+s32 adminiSeqCheckFacility(void);
 extern void FUN_003e0780(u32 value);
 extern u32 FUN_003e0920(void);
 int printf(const char* fmt, ...);
@@ -246,7 +246,7 @@ void* adminiUpdateTask_Exit(KwlnTask* adminiTask)
 void* adminiUpdateTask_Check(KwlnTask* adminiTask)
 {
     AdminiWork* admini;
-    u8 (*checkFunc)();
+    s32 (*checkFunc)();
     u32 flags;
     s32 oldSeqIdx;
 
@@ -381,7 +381,7 @@ s32 adminiSeqExitTest()
 }
 
 // FUN_0027ca40
-u8 adminiSeqCheckTest()
+s32 adminiSeqCheckTest()
 {
     printf("+++ check\n");
 
@@ -410,7 +410,7 @@ s32 adminiSeqExitBtl()
 }
 
 // FUN_0027cae0
-u8 adminiSeqCheckBtl()
+s32 adminiSeqCheckBtl()
 {
     return btlGetTask() == NULL;
 }
@@ -426,7 +426,7 @@ s32 adminiSeqExitFacility(void)
 }
 
 // FUN_0027CB50
-u8 adminiSeqCheckFacility(void)
+s32 adminiSeqCheckFacility(void)
 {
     return FUN_003e0920() == 0;
 }

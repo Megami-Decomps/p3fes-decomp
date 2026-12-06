@@ -2309,7 +2309,7 @@ s32 Y_Misc_SeqExitMap(void)
 }
 
 // FUN_004242B0
-u8 Y_Misc_SeqCheckMap(void)
+s32 Y_Misc_SeqCheckMap(void)
 {
     if (kwlnTaskExists(*FUN_00421760()) == 1) {
         return 0;

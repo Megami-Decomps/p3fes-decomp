@@ -93,7 +93,7 @@ directory like `C:/some dir/Persona 3 Decomp`.
 | `ninja literals` | `python tools/literal_audit.py --report build/verify.json --gate` |
 | `ninja data` | `python tools/data_audit.py --gate` (after the objects of the image are built) |
 | `ninja protos` | `python tools/proto_conflicts.py --gate --lint` (that is `protos_lint.py --gate` and the conflict gate): no call without a prototype, and every declaration of a function agrees (baseline `config/proto_conflicts_baseline.txt`, may only shrink) |
-| `ninja returns` | `python tools/return_audit.py --gate`: no non-void definition has a path to its closing brace and no `void` definition has a result that a retail caller reads (reviewed exceptions `config/return_audit_allowlist.txt`, third-party baseline `config/return_audit_vendor.txt`; both may only shrink) ([CONTRIBUTING](CONTRIBUTING.md#merge-gates)) |
+| `ninja returns` | `python tools/return_audit.py --gate`: no non-void definition has a path to its closing brace and no `void` definition has a result that a retail caller reads, and no `u8`/`s8`/`u16`/`s16`/`bool` definition is a retail function-pointer-table entry or callback (reviewed exceptions `config/return_audit_allowlist.txt`, third-party baseline `config/return_audit_vendor.txt`; both may only shrink) ([CONTRIBUTING](CONTRIBUTING.md#merge-gates)) |
 | `ninja lint` | `python tools/decomp_lint.py --severity error`; the source-honesty gate, any error-tier finding fails it |
 | `ninja test` | `python -m unittest discover -s tests` |
 

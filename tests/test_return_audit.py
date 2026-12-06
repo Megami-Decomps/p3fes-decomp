@@ -297,6 +297,91 @@ class FallOffFindingTests(unittest.TestCase):
         self.assertEqual(self.kinds({}, [d("h", None, "s32", start=1, end=2)], [("src/a.c", 50)]), [("FALL-OFF", "?", True)])
 
 
+class NarrowCallbackTests(unittest.TestCase):
+    """NARROW-CB: a narrow result type on a function whose address retail takes (a function-pointer table or a callback)."""
+
+    def kinds(self, retail, *defs, root=Path("."), file="src/a.c"):
+        return [(x.cls, x.name, x.hard) for x in R.narrow_findings({file: list(defs)}, retail, root)]
+
+    def test_a_narrow_callback_is_hard(self):
+        for ret in ("u8", "s8", "u16", "s16", "char", "short", "unsigned char"):
+            self.assertEqual(self.kinds({0x10: row(fp=1)}, d("f", 0x10, ret)), [("NARROW-CB", "f", True)], ret)
+
+    def test_a_wide_or_void_or_pointer_callback_is_fine(self):
+        for ret in ("s32", "u32", "int", "void", "void *", "f32", "KwlnTask *", "u64"):
+            self.assertEqual(self.kinds({0x10: row(fp=1)}, d("f", 0x10, ret)), [], ret)
+
+    def test_a_narrow_function_nobody_takes_the_address_of_is_fine(self):
+        self.assertEqual(self.kinds({0x10: row(fpt=1)}, d("f", 0x10, "u8")), [])
+        self.assertEqual(self.kinds({0x10: row()}, d("f", 0x10, "u8")), [])
+
+    def test_no_address_no_finding(self):
+        self.assertEqual(self.kinds({0x10: row(fp=1)}, d("f", None, "u8")), [])
+        self.assertEqual(self.kinds({}, d("f", 0x10, "u8")), [])
+
+    def test_headers_are_not_scanned(self):
+        self.assertEqual(self.kinds({0x10: row(fp=1)}, d("f", 0x10, "u8", file="include/a.h"), file="include/a.h"), [])
+
+    def test_third_party_is_soft(self):
+        self.assertEqual(self.kinds({0x10: row(fp=1)}, d("f", 0x10, "u8", file="src/cri/a.c"), file="src/cri/a.c"),
+                         [("NARROW-CB", "f", False)])
+
+    def test_bool_is_what_the_units_typedef_says(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            write(root, "src/byte.c", "typedef u8 bool;\nbool f(void) { return 1; }\n")
+            write(root, "src/word.c", "typedef int bool;\nbool f(void) { return 1; }\n")
+            write(root, "src/none.c", "bool f(void) { return 1; }\n")
+            self.assertEqual(self.kinds({0x10: row(fp=1)}, d("f", 0x10, "bool", "src/byte.c"), root=root, file="src/byte.c"), [("NARROW-CB", "f", True)])
+            self.assertEqual(self.kinds({0x10: row(fp=1)}, d("f", 0x10, "bool", "src/word.c"), root=root, file="src/word.c"), [])
+            # mw_harvest_compat.h makes bool a byte where a unit says nothing
+            self.assertEqual(self.kinds({0x10: row(fp=1)}, d("f", 0x10, "bool", "src/none.c"), root=root, file="src/none.c"), [("NARROW-CB", "f", True)])
+
+    def test_the_class_is_judged_like_the_others(self):
+        problems, new = R.judge([F("NARROW-CB", "f")], [], [])
+        self.assertEqual((problems, [x.name for x in new]), ([], ["f"]))
+        row_ = ("f", "NARROW-CB", "the slot is a halfword too and the callers extend it (measured)", 3)
+        problems, new = R.judge([F("NARROW-CB", "f")], [row_], [("f", "NARROW-CB", "", 3)])
+        self.assertEqual((problems, new), ([], []))
+
+
+class NarrowSlotTests(unittest.TestCase):
+    """NARROW-SLOT: a function-pointer type with a narrow result."""
+
+    def scan(self, files):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            for rel, text in files.items():
+                write(root, rel, text)
+            paths = sorted(root.rglob("*.c")) + sorted(root.rglob("*.h"))
+            return [(x.name, x.file, x.line, x.hard) for x in R.slot_findings(root, paths)]
+
+    def test_field_typedef_parameter_and_local_slots(self):
+        self.assertEqual(self.scan({"src/a.c": "typedef struct { u8 (*check)(); } T;\n"}), [("check", "src/a.c", 1, True)])
+        got = self.scan({"src/a.c": "typedef u16 (*Fn)(void *);\nvoid f(s8 (*cb)(int), char (*)(void));\n"})
+        self.assertEqual([(x[0], x[2]) for x in got], [("Fn", 1), ("cb", 2), ("(unnamed)", 2)])
+
+    def test_headers_are_scanned(self):
+        self.assertEqual(self.scan({"include/a.h": "struct S { u16 (*onInput)(int); };\n"}), [("onInput", "include/a.h", 1, True)])
+
+    def test_wide_void_and_pointer_slots_are_fine(self):
+        self.assertEqual(self.scan({"src/a.c": "s32 (*a)();\nu32 (*b)();\nvoid (*c)();\nvoid *(*d)();\nint (*e)();\n"}), [])
+
+    def test_comments_and_strings_are_blanked(self):
+        self.assertEqual(self.scan({"src/a.c": "/* u8 (*x)() */\n// u8 (*y)()\nconst char *s = \"u8 (*z)()\";\n"}), [])
+
+    def test_third_party_is_not_scanned(self):
+        self.assertEqual(self.scan({"src/rw/a.c": "u8 (*x)();\n"}), [])
+
+    def test_bool_follows_the_units_typedef(self):
+        self.assertEqual(self.scan({"src/a.c": "typedef int bool;\nbool (*x)();\n"}), [])
+        self.assertEqual([x[0] for x in self.scan({"src/a.c": "typedef u8 bool;\nbool (*x)();\n"})], ["x"])
+
+    def test_the_class_is_judged_like_the_others(self):
+        problems, new = R.judge([F("NARROW-SLOT", "check")], [], [])
+        self.assertEqual((problems, [x.name for x in new]), ([], ["check"]))
+
+
 def F(cls, name, file="src/a.c", hard=True):
     return R.Finding(cls, name, 0x10, file, 1, "x", hard)
 

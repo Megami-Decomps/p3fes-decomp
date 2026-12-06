@@ -83,7 +83,7 @@ typedef int (*code)(...);
 /* FUSION_EXACT_PROTOS */
 u16 datGetEquipmentId(s16 pcId, s32 equipmentIdx);
 s32 Y_Misc_SeqExitMap(void);
-u8 Y_Misc_SeqCheckMap(void);
+s32 Y_Misc_SeqCheckMap(void);
 void FUN_00429e90(KwlnTask *task, u8 value);
 
 /* FUSION_GLOBALS */

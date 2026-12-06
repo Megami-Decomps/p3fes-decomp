@@ -66,7 +66,7 @@ void FUN_00429e80(KwlnTask *task, u8 value);
 s32 FUN_0042ba30(void);
 void Y_Misc_SeqCallMap(s32 isRestored, void* seqData);
 s32 Y_Misc_SeqExitMap(void);
-u8 Y_Misc_SeqCheckMap(void);
+s32 Y_Misc_SeqCheckMap(void);
 void FUN_00429e90(KwlnTask *task, u8 value);
 u32 FUN_00433810(s8 x, s8 y);
 void FUN_00435060(s8 value);

@@ -12,14 +12,14 @@ typedef struct DungeonSeq
 
 void K_Seq_CallField(s32 isRestored, void* seqData);
 s32 K_Seq_ExitField(void);
-u8 K_Seq_CheckField(void);
+s32 K_Seq_CheckField(void);
 
 void K_Seq_CallField2(s32 isRestored, void* seqData);
 s32 K_Seq_ExitField2(void);
-u8 K_Seq_CheckField2(void);
+s32 K_Seq_CheckField2(void);
 
 void K_Seq_CallDungeon(s32 isRestored, void* seqData);
 s32 K_Seq_ExitDungeon(void);
-u8 K_Seq_CheckDungeon(void);
+s32 K_Seq_CheckDungeon(void);
 
 #endif

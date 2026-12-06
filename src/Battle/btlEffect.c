@@ -2001,6 +2001,7 @@ void* btlEffectUpdateBattleCommandCalcTask(KwlnTask* task)
     FormationMenuState* parent;
     BtlAction* action;
     FormationUpdateResult result;
+    u16 inputResult;
 
     if (btlFadeSuppressesFormationUpdates() != 0) {
         return KWLNTASK_CONTINUE;
@@ -2025,7 +2026,8 @@ void* btlEffectUpdateBattleCommandCalcTask(KwlnTask* task)
         }
         menu = work->current;
         if (menu != NULL && menu->onInput != NULL) {
-            switch (menu->onInput(menu, work->action)) {
+            inputResult = menu->onInput(menu, work->action);
+            switch (inputResult) {
             case 0:
             case 5:
                 break;
@@ -3186,7 +3188,7 @@ u32 func_002c1360(BtlAction* action, u32 percent)
 }
 
 // FUN_002C13D0
-u8 btlCond_MYMP(BtlAction* action, s32 percent)
+s32 btlCond_MYMP(BtlAction* action, s32 percent)
 {
     u32 max;
     u32 sp;
@@ -3232,7 +3234,7 @@ s32 btlCond_ENHP_O(BtlAction *action, u32 conditionValue) {
 #pragma pop
 
 // FUN_002C1550
-u8 btlCond_MYLV_O(BtlAction* action, u32 level)
+s32 btlCond_MYLV_O(BtlAction* action, u32 level)
 {
     u8 current;
 
@@ -3241,7 +3243,7 @@ u8 btlCond_MYLV_O(BtlAction* action, u32 level)
 }
 
 // FUN_002C1590
-bool btlCond_FRLV_O(BtlAction* action, u32 conditionValue)
+s32 btlCond_FRLV_O(BtlAction* action, u32 conditionValue)
 {
   u32 averageLevel = 0;
 
@@ -3253,7 +3255,7 @@ bool btlCond_FRLV_O(BtlAction* action, u32 conditionValue)
 /* Removing this loses FUN_002c15e0 (MATCH nd0 -> MISMATCH nd49) - measured W161. */
 #pragma opt_rebuildconditionals off
 // FUN_002C15E0
-bool btlCond_ENLV_O(BtlAction* action, u32 conditionValue)
+s32 btlCond_ENLV_O(BtlAction* action, u32 conditionValue)
 {
   u32 averageLevel = 0;
   u16 genus;
@@ -3271,7 +3273,7 @@ bool btlCond_ENLV_O(BtlAction* action, u32 conditionValue)
 
 
 // FUN_002C1650
-u8 btlCond_FRCNT(BtlAction* action, u32 conditionValue)
+s32 btlCond_FRCNT(BtlAction* action, u32 conditionValue)
 {
   u32 unitCount = 0;
 
@@ -3283,7 +3285,7 @@ u8 btlCond_FRCNT(BtlAction* action, u32 conditionValue)
 /* Removing this loses FUN_002c16a0 (MATCH nd0 -> MISMATCH nd49) - measured W161. */
 #pragma opt_rebuildconditionals off
 // FUN_002C16A0
-bool btlCond_ENCNT(BtlAction* action, u32 conditionValue)
+s32 btlCond_ENCNT(BtlAction* action, u32 conditionValue)
 {
   u32 unitCount = 0;
   u16 genus;
@@ -3349,7 +3351,7 @@ s32 btlCond_ENBAD(BtlAction *action, u32 conditionValue)
 /* Removing this loses btlCond_ENBAD_ALL (MATCH nd0 -> MISMATCH nd153) - measured W161. */
 #pragma opt_rebuildconditionals off
 // FUN_002C1850
-u8 btlCond_ENBAD_ALL(BtlAction* action, u32 status)
+s32 btlCond_ENBAD_ALL(BtlAction* action, u32 status)
 {
     u32 side;
     u16 shift;
@@ -3785,13 +3787,13 @@ s32 btlCond_ENGROUP(BtlAction *action, u32 conditionValue) {
 #pragma pop
 
 // FUN_002C24D0
-bool btlCond_TURN(BtlAction* action, u32 conditionValue)
+s32 btlCond_TURN(BtlAction* action, u32 conditionValue)
 {
     return conditionValue >= (action)->turnCount;
 }
 
 // FUN_002C24F0
-bool btlCond_TURN_O(BtlAction* action, u32 conditionValue)
+s32 btlCond_TURN_O(BtlAction* action, u32 conditionValue)
 {
     return conditionValue <= (action)->turnCount;
 }
@@ -3911,7 +3913,7 @@ u32 btlCond_MYID(BtlAction* action, u32 conditionValue)
 }
 
 // FUN_002C28C0
-u8 btlCond_FRALLHP(BtlAction* action, s32 percent)
+s32 btlCond_FRALLHP(BtlAction* action, s32 percent)
 {
     u32 sideMask;
     BtlAction* entry;
@@ -3940,7 +3942,7 @@ u8 btlCond_FRALLHP(BtlAction* action, s32 percent)
 /* Removing this loses btlCond_ENALLHP (MATCH nd0 -> MISMATCH nd175) - measured W161. */
 #pragma opt_rebuildconditionals off
 // FUN_002C29E0
-bool btlCond_ENALLHP(BtlAction *action, s32 percent)
+s32 btlCond_ENALLHP(BtlAction *action, s32 percent)
 {
     u32 shift;
     u32 sideMask;

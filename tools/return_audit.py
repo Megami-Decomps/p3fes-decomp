@@ -19,6 +19,16 @@ Two sources, nothing else: the compiler's own flow analysis and retail's instruc
             before overwriting it. A `void` function has no result to read, so the C is typed wrongly or ends in a call whose value it hands on:
             `return callee(...)` and the callee's true type are the fix.
 
+  NARROW-CB a function whose retail address is held in a data word (a function-pointer table) or formed by a `lui`/`addiu` pair (a callback) but whose C return type is
+            narrow (`u8`, `s8`, `u16`, `s16`, `char`, `short`, `bool` as a byte). Retail's callers of a table slot read a whole register (the slot is typed `int` in the
+            original source, or the indirect call site would extend the result), so the definition, the slot type and the callers must agree on a full-width result:
+            a narrow definition behind a wide slot is a wrong declaration (a port that reads the register through the slot gets the stale upper bits). The fix is the
+            definition returning `s32`/`u32` (when retail's return is a full 0/1 or full-width value and the function still matches) or a narrow slot with a narrow
+            result the callers extend; a line in the allowlist is for a function that measurably cannot be widened.
+  NARROW-SLOT a function-pointer type (a struct field, a typedef, a parameter, a local) whose result is narrow: `u8 (*check)()`. The functions behind such a slot are held
+            by retail tables and return a whole register, so the slot is wide unless every caller measurably extends the result (`andi $v0,$v0,0xFFFF` after the `jalr`),
+            which is a line in the allowlist with that instruction.
+
 The soft classes are listed with `--all` and never fail: VOID-CHAIN (a result read only behind a chain of pass-throughs: `jal f; ...; jr ra` with `$v0` untouched, or a
 tail `j f`; the chain ends at a FALL-OFF or VOID root, and `return callee(...)` against a void callee does not compile, so fixing the roots types the chain), VOID-CB
 (a callback: the readers are indirect) and VOID-N (retail never writes `$v0` in the function, so a "reader" sees the caller's own value, which the compiler kept in
@@ -53,7 +63,7 @@ sys.path.insert(0, str(REPO / "tools"))
 ALLOWLIST = REPO / "config" / "return_audit_allowlist.txt"
 SEED = REPO / "config" / "return_audit_seed.txt"
 VENDOR = REPO / "config" / "return_audit_vendor.txt"
-VENDOR_DIRS = ("src/rw/", "src/cri/", "src/sce/", "src/lib/")
+VENDOR_DIRS = ("src/rw/", "src/cri/", "src/sce/", "src/lib/", "include/cri/", "include/rw/", "include/sce/", "include/lib/")
 VENDOR_FILES = ("src/crt0.c", "src/libc_core.c", "src/libcdvd.c", "src/_divdi3.c", "src/_moddi3.c")
 CACHE = REPO / "build" / "return_audit_retail.json"
 WARN_CACHE = REPO / "build" / "return_audit_warnings.json"
@@ -644,10 +654,82 @@ def falloff_findings(warnings, defs_by_file, retail):
     return out
 
 
+# ---- NARROW-CB: a narrow-returning function whose address retail takes
+
+NARROW_TYPES = {"u8", "s8", "u16", "s16", "char", "short", "unsigned char", "signed char", "unsigned short", "signed short", "short int", "unsigned short int",
+                "uint8_t", "int8_t", "uint16_t", "int16_t", "Uint8", "Sint8", "Uint16", "Sint16"}
+BOOL_NAMES = {"bool", "_Bool"}
+_BOOL_TYPEDEF = re.compile(r"typedef\s+([A-Za-z_][\w ]*?)\s+bool\s*;")
+
+
+def file_bool_type(path: Path) -> str:
+    """The type a unit's own `typedef <type> bool;` gives bool: the file's, else its unit's (a part is textually included into the unit file, as h_camp.c's
+    `typedef int bool;` for _h_camp_*.c); mw_harvest_compat.h makes it `u8` where there is none."""
+    import srcunits
+    for p in (path, srcunits.unit_of(path)):
+        m = _BOOL_TYPEDEF.search(p.read_bytes().decode("latin-1"))
+        if m:
+            return m.group(1).strip()
+    return "u8"
+
+
+def narrow_findings(defs_by_file, retail, root: Path = REPO):
+    """NARROW-CB: a non-void definition with a narrow result type (a byte or halfword, `bool` as the unit's typedef says) whose retail address is a callback."""
+    out = []
+    for f, defs in sorted(defs_by_file.items()):
+        if not f.endswith(".c"):
+            continue
+        boolt = None
+        for d in defs:
+            if d.addr is None or d.ret is None:
+                continue
+            ret = d.ret
+            if ret in BOOL_NAMES:
+                if boolt is None:
+                    boolt = file_bool_type(root / f)
+                ret = boolt
+            if ret not in NARROW_TYPES:
+                continue
+            r = retail.get(d.addr)
+            if not r or not r["fp"]:
+                continue
+            out.append(Finding("NARROW-CB", d.name, d.addr, f, d.start, "returns %s but retail takes its address (a function-pointer table or a callback): %s" % (d.ret, readers_text(r)),
+                               not is_vendor(f)))
+    return out
+
+
+_SLOT_TYPES = (r"unsigned\s+char|signed\s+char|unsigned\s+short|short|char|u8|s8|u16|s16|bool|_Bool|Uint8|Sint8|Uint16|Sint16|uint8_t|int8_t|uint16_t|int16_t")
+_SLOT = re.compile(r"(?<![\w$])(?P<ret>" + _SLOT_TYPES + r")\s*\(\s*\*\s*(?P<name>\w*)\s*\)\s*\(")
+
+
+def slot_findings(root: Path = REPO, paths=None):
+    """NARROW-SLOT: a function-pointer type with a narrow result in first-party code (`u8 (*adminiCheckFunc)();`, `u16 (*onInput)(...)`)."""
+    if paths is None:
+        import srcunits
+        paths = [*srcunits.all_sources(), *sorted((root / "include").rglob("*.h"))]
+    out = []
+    for path in paths:
+        rel = Path(path).resolve().relative_to(Path(root).resolve()).as_posix()
+        if is_vendor(rel):
+            continue
+        text = _blank(path.read_bytes().decode("latin-1").replace("\r\n", "\n"))
+        boolt = None
+        for m in _SLOT.finditer(text):
+            ret = m.group("ret")
+            if ret in BOOL_NAMES:
+                boolt = boolt or file_bool_type(path)
+                if boolt not in NARROW_TYPES:
+                    continue
+            line = text.count("\n", 0, m.start()) + 1
+            out.append(Finding("NARROW-SLOT", m.group("name") or "(unnamed)", None, rel, line,
+                               "a function-pointer type returning %s: the functions behind a slot return a whole register" % ret, True))
+    return out
+
+
 # ============================================================ the allowlist and the vendor baseline
 
 SOFT = ("VOID-CHAIN", "VOID-CB", "VOID-N")
-ALL_CLASSES = ("FALL-OFF", "VOID", "FALL-OFF-CB", "FALL-OFF-PASSIVE") + SOFT
+ALL_CLASSES = ("FALL-OFF", "VOID", "NARROW-CB", "NARROW-SLOT", "FALL-OFF-CB", "FALL-OFF-PASSIVE") + SOFT
 
 
 def base_class(c):
@@ -746,7 +828,7 @@ def main():
             print(x, retail.get(int(x, 16)))
         return 0
     defs = definitions()
-    findings = void_findings(defs, retail)
+    findings = void_findings(defs, retail) + narrow_findings(defs, retail) + slot_findings()
     nfail = 0
     if not a.no_compile:
         import srcunits

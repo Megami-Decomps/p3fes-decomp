@@ -337,7 +337,7 @@ static inline f32 btlEffectAddFloatFirst(f32 left, f32 right)
 
 
 // FUN_002C2B20
-u8 btlCond_MYABLESKIL(BtlAction* action, u16 skill)
+s32 btlCond_MYABLESKIL(BtlAction* action, u16 skill)
 {
     BtlUnit* unit;
 
@@ -565,7 +565,7 @@ s32 btlCond_ENNOMAL_DW(BtlAction* action, u32 value)
 #pragma pop
 
 // FUN_002C3270
-u8 btlCond_ANALYZE(BtlAction* action)
+s32 btlCond_ANALYZE(BtlAction* action)
 {
   u32 analysisFlag = 0;
   if (action->unit->genus != 1) {

@@ -6323,7 +6323,7 @@ u8 FUN_005351b0(int param_1)
 // FUN_005351C0 NONMATCHING
 
 
-u8 FUN_005351c0(long param_1)
+s32 FUN_005351c0(long param_1)
 
 
 
@@ -48933,7 +48933,7 @@ LAB_0055a6f8:
 // FUN_0055A720 NONMATCHING
 
 
-u8 FUN_0055a720(long param_1)
+s32 FUN_0055a720(long param_1)
 
 
 
@@ -51190,7 +51190,7 @@ LAB_0055c310:
 // FUN_0055C338 NONMATCHING
 
 
-u8 FUN_0055c338(long param_1)
+s32 FUN_0055c338(long param_1)
 
 
 
@@ -80112,7 +80112,7 @@ char *FUN_00574e50(void)
 // FUN_00574E60 NONMATCHING
 
 
-u8 FUN_00574e60(u64 param_1,u64 param_2)
+s32 FUN_00574e60(u64 param_1,u64 param_2)
 
 
 
@@ -132833,7 +132833,7 @@ u8 FUN_0059d848(int param_1,u32 *param_2)
 // FUN_0059D898 NONMATCHING
 
 
-u8 FUN_0059d898(int param_1,u32 *param_2)
+s32 FUN_0059d898(int param_1,u32 *param_2)
 
 
 
@@ -132868,7 +132868,7 @@ u8 FUN_0059d898(int param_1,u32 *param_2)
 // FUN_0059D8E8 NONMATCHING
 
 
-u8 FUN_0059d8e8(int param_1,int *param_2)
+s32 FUN_0059d8e8(int param_1,int *param_2)
 
 
 
@@ -132903,7 +132903,7 @@ u8 FUN_0059d8e8(int param_1,int *param_2)
 // FUN_0059D938 NONMATCHING
 
 
-u8 FUN_0059d938(int param_1,u32 *param_2)
+s32 FUN_0059d938(int param_1,u32 *param_2)
 
 
 
@@ -133052,7 +133052,7 @@ u8 FUN_0059da70(int param_1,u32 *param_2)
 // FUN_0059DAC0 NONMATCHING
 
 
-u8 func_0059dac0(int param_1,u32 *param_2)
+s32 func_0059dac0(int param_1,u32 *param_2)
 
 
 
@@ -133087,7 +133087,7 @@ u8 func_0059dac0(int param_1,u32 *param_2)
 // FUN_0059DB10 NONMATCHING
 
 
-u8 func_0059db10(int param_1,u32 *param_2)
+s32 func_0059db10(int param_1,u32 *param_2)
 
 
 
@@ -133122,7 +133122,7 @@ u8 func_0059db10(int param_1,u32 *param_2)
 // FUN_0059DB60 NONMATCHING
 
 
-u8 FUN_0059db60(int param_1,u32 *param_2)
+s32 FUN_0059db60(int param_1,u32 *param_2)
 
 
 
@@ -133206,7 +133206,7 @@ u8 FUN_0059dbb0(int param_1,u32 *param_2)
 // FUN_0059DC18 NONMATCHING
 
 
-u8 FUN_0059dc18(int param_1,u32 *param_2)
+s32 FUN_0059dc18(int param_1,u32 *param_2)
 
 
 
@@ -133241,7 +133241,7 @@ u8 FUN_0059dc18(int param_1,u32 *param_2)
 // FUN_0059DC68 NONMATCHING
 
 
-u8 FUN_0059dc68(int param_1,u32 *param_2)
+s32 FUN_0059dc68(int param_1,u32 *param_2)
 
 
 
@@ -133276,7 +133276,7 @@ u8 FUN_0059dc68(int param_1,u32 *param_2)
 // FUN_0059DCB8 NONMATCHING
 
 
-u8 func_0059dcb8(int param_1,u32 *param_2)
+s32 func_0059dcb8(int param_1,u32 *param_2)
 
 
 

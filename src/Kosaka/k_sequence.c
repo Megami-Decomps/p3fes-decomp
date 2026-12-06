@@ -91,7 +91,7 @@ s32 K_Seq_ExitField(void)
 }
 
 // FUN_001b78a0
-u8 K_Seq_CheckField(void)
+s32 K_Seq_CheckField(void)
 {
     if (kwlnTaskExists(K_Field_Get()->rootTask) == true)
     {
@@ -133,7 +133,7 @@ s32 K_Seq_ExitField2(void)
 }
 
 // FUN_001b79f0
-u8 K_Seq_CheckField2(void)
+s32 K_Seq_CheckField2(void)
 {
     if (kwlnTaskExists(K_Field_Get()->rootTask) == true)
     {
@@ -200,7 +200,7 @@ s32 K_Seq_ExitDungeon(void)
 
 
 // FUN_001b7ac0
-u8 K_Seq_CheckDungeon(void)
+s32 K_Seq_CheckDungeon(void)
 {
     if (kwlnTaskExists(gDungeonTask) == true)
     {

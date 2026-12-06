@@ -24,7 +24,7 @@ struct FormationMenuState {
   s16 entryCount;
   u8 pad_0e[2];
   void (*onOpen)(FormationMenuState* menu);   // 0x10
-  u16 (*onInput)(FormationMenuState* menu, BtlAction* action); // 0x14
+  u32 (*onInput)(FormationMenuState* menu, BtlAction* action); // 0x14
   void (*onDraw)(FormationMenuState* menu, u32 a, u32 b, BtlAction* action); // 0x18
   u8 pad_1c[4];
   FormationMenuState* parent;                 // 0x20
@@ -175,9 +175,9 @@ void* btlEffectUpdateBattleCommandDrawTask(KwlnTask* task);
 void btlEffectDestroyBattleCommandCalcTask(KwlnTask* task);
 void func_002bedd0(BtlAction* action);
 void func_002bf690(u16 id);
-u8 btlCond_MYMP(BtlAction* action, s32 percent);
-u8 btlCond_MYLV_O(BtlAction* action, u32 level);
-u8 btlCond_ENBAD_ALL(BtlAction* action, u32 status);
+s32 btlCond_MYMP(BtlAction* action, s32 percent);
+s32 btlCond_MYLV_O(BtlAction* action, u32 level);
+s32 btlCond_ENBAD_ALL(BtlAction* action, u32 status);
 u32 btlCond_FRID(BtlAction* action, u32 charId);
 u32 btlCond_ENID(BtlAction* action, u32 charId);
 u32 btlCond_FRHOJO(BtlAction* action, u32 status);
@@ -238,9 +238,9 @@ u32 func_002cec30(void);
 u32 func_002c9ce0(void);
 u32 func_002cc330(void);
 u32 func_002cffc0(void);
-u8 btlCond_FRALLHP(BtlAction* action, s32 percent);
+s32 btlCond_FRALLHP(BtlAction* action, s32 percent);
 u32 btlCond_MYHREC(BtlAction* action, u32 unused);
-u8 btlCond_FRCNT(BtlAction* action, u32 conditionValue);
+s32 btlCond_FRCNT(BtlAction* action, u32 conditionValue);
 u32 func_002ced60(void);
 u32 func_002cd4e0(void);
 void btlFormation002bb760(void);

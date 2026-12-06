@@ -11397,7 +11397,7 @@ undefined4 FUN_004df7c0(int *param_1,int *param_2)
 }
 
 // FUN_004DF870 NONMATCHING
-bool FUN_004df870(undefined8 param_1,int *param_2)
+s32 FUN_004df870(undefined8 param_1,int *param_2)
 
 {
   int iVar1;
@@ -26148,7 +26148,7 @@ undefined8 FUN_004f8560(undefined8 param_1,undefined8 param_2)
 }
 
 // FUN_004F8690 NONMATCHING
-bool FUN_004f8690(int param_1,undefined8 param_2)
+s32 FUN_004f8690(int param_1,undefined8 param_2)
 
 {
   int *piVar1;
