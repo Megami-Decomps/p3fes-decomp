@@ -26048,11 +26048,11 @@ void FUN_00352f70(BtlEplEffect *effect)
                 break;
             }
             if (hasPos) {
-                node->unk_54 = pos;
+                node->lightPos = pos;
             } else {
-                node->unk_54.x = effect->position[0];
-                node->unk_54.y = effect->position[1];
-                node->unk_54.z = effect->position[2];
+                node->lightPos.x = effect->position[0];
+                node->lightPos.y = effect->position[1];
+                node->lightPos.z = effect->position[2];
             }
         }
     }
@@ -26985,7 +26985,7 @@ void FUN_003569e0(const MdlEffectMotionRequest* request)
         for (; unit != NULL; unit = unit->next) {
             if (btlEplUnitIsSelected(unit, &command->selection) &&
                 (unit->datUnit == NULL || !datCalcIsDead(unit->datUnit, 0))) {
-                unit->unk_9cc |= 8;
+                unit->animFlags |= 8;
                 if (!suppress) {
                     if (!command->skipReset)
                         FUN_00287cf0(unit, 4);
@@ -27090,7 +27090,7 @@ void FUN_00356c70(BtlEplEffect *effect)
                         btlUnitSetPos(unit, &position);
                         btlUnitSetRot(unit, &rotation);
                         func_002831c0(unit, 0);
-                        btlUnitAnimate(unit, unit->unk_9e0, 0, unit->unk_9e4, unit->unk_9e8);
+                        btlUnitAnimate(unit, unit->idleAnimId, 0, unit->idleAnimSpeed, unit->idleAnimMode);
                     }
                 }
             }
@@ -27369,7 +27369,7 @@ void FUN_00357550(MdlEffectDarkEffect *effect)
             btlUnitSetPos(node, &position);
             btlUnitSetRot(node, &rotation);
             func_002831c0(node, 0);
-            btlUnitAnimate(node, node->unk_9e0, 0, node->unk_9e4, node->unk_9e8);
+            btlUnitAnimate(node, node->idleAnimId, 0, node->idleAnimSpeed, node->idleAnimMode);
           }
         }
       }

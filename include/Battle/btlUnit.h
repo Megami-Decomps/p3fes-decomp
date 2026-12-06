@@ -92,7 +92,7 @@ struct BtlUnit
     u16 fadeFrames;               // 0x4c. Frames left, counted down from 8
     RwRGBA drawColor;             // 0x4e. Colour the unit was last drawn with
     u8 pad52[0x02];
-    RwV3d unk_54;
+    RwV3d lightPos;               // 0x54. Position of the battle effect light on this unit: FUN_00352f70 stores the helper-bone or effect position, btlPacketResetUnit clears it, func_0029ee20 aims the light from it
     RwRGBAReal startLightColor;   // 0x60. Light colour a battle effect fade started from
     union
     {
@@ -100,10 +100,10 @@ struct BtlUnit
         RwRGBAReal lightColor;   // 0x70. Light color used by the battle lighting packets
     };
     RwV3d sphereCenter;           // 0x80
-    f32 unk_8c;                   // 0x8c
+    f32 height;                   // 0x8c. Height of the unit in model units, before 'scale' (150 by default, else the actor record's geometry height): sphereCenter.y starts at half of it, and the camera, ground and target offsets are fractions of it above the centre
     f32 sphereRadius;             // 0x90
-    s16 unk_94;                   // 0x94
-    s16 unk_96;                   // 0x96
+    s16 cellX;                    // 0x94. Grid cell x of the unit (out parameter of btlTargetPositionToCell); world x = cellX * 25 - 1750
+    s16 cellZ;                    // 0x96. Grid cell z of the unit; world z = cellZ * 25 - 1750
     u32 flags2;                   // 0x98. Temp name. See 'BTLUNIT_FLAG2_*'
     u32 flags3;                   // 0x9c. Temp name. See 'BTLUNIT_FLAG3_*'
     u16 packetCount;              // 0xa0
@@ -123,7 +123,7 @@ struct BtlUnit
     u8 unkData2[0x02];
     f32 movementStep;             // 0xcc. Distance to traverse per update
     RwV3d targetRot;              // 0xd0
-    RwV3d unk_dc;                 // 0xdc
+    RwV3d moveTargetPos;          // 0xdc. Where the current move packet ends the unit: the target, or the target pulled back by stoppingDistance along the last route segment (btlUnitUpdateMovePacket); the battle camera frames the actor from it
     union
     {
         s32 unk_e8;               // 0xe8
@@ -133,26 +133,26 @@ struct BtlUnit
     f32 turnDivisor;              // 0x4f4. Fractional rotation step divisor
     s32 unk_4f8;                  // 0x4f8
     BtlTargetObstacle obstacle;   // 0x4fc. Footprint used by the party path search
-    u16 unk_9cc;                  // 0x9cc
+    u16 animFlags;                // 0x9cc. Animation flags: 1 set while the resistance-nullified animation packet runs, 2 freeze (speed 0), 4 hold at the end frame btlUnitAnimate sets up for animations 7 and 15 (unk_9da/unk_9dc), 8 skip the automatic move animation this frame
     u16 currentAnimId;            // 0x9ce. Logical animation ID, before model-slot mapping
-    u16 unk_9d0;                  // 0x9d0
-    f32 unk_9d4;                  // 0x9d4
-    u16 unk_9d8;                  // 0x9d8
+    u16 animMode;                 // 0x9d0. Mode of the last btlUnitAnimate call; func_002826d0 switches on it: 0 back to idleAnimId when the animation ends, 3 hold the last frame, 4 to 7 chain to animation 13, 15, 24 or 25
+    f32 animSpeed;                // 0x9d4. Playback speed of the current animation (btlUnitAnimate: speed * the table entry's speedPercent / 100)
+    u16 animCount;                // 0x9d8. Entries of the animations table, the bound of every animations[] access (0x1a party leader, 0x17 party, 0x13 enemy, 6 persona; btlUnitInitFromCharId)
     s16 unk_9da;                  // 0x9da
     s16 unk_9dc;                  // 0x9dc
     u8 unkData6b[0x02];
-    s16 unk_9e0;                  // 0x9e0
+    s16 idleAnimId;               // 0x9e0. Animation the unit returns to when a one-shot animation ends; func_002831c0 picks it from the unit's state (0 normal, 3 bad status, 9 down, 0x11 low HP, 0x12 dead)
     s16 unk_9e2;                  // 0x9e2
-    f32 unk_9e4;                  // 0x9e4
-    s8 unk_9e8;                   // 0x9e8
+    f32 idleAnimSpeed;            // 0x9e4. Speed idleAnimId is replayed at (the speed argument of btlUnitAnimate)
+    s8 idleAnimMode;              // 0x9e8. Mode idleAnimId is replayed with (the mode argument of btlUnitAnimate)
     u8 unkData6c[0x03];
     const BtlUnitAnimInfo* animations; // 0x9ec
-    s8 unk_9f0;                   // 0x9f0
+    s8 formationSlot;             // 0x9f0. Slot of the unit in gBtl->formationOccupancy, -1 when it has none (btlFormationSetSlotOccupancy); the boss camera scenes index cameraKeysParty with it
     u8 unk_9f1;
     u16 resTypeId;                // 0x9f2
     Model* mdl;                   // 0x9f4
     struct BtlEffectHandle* effectHandle; // 0x9f8
-    void* unk_9fc;                // 0x9fc
+    struct BtlEffectPool* effectPool; // 0x9fc. Pool of 0x30 battle effect nodes owned by the unit (btlEffectAllocPool in btlUnitCreate, freed with the unit)
     BtlUnit* personaUnit;         // 0xa00
     union
     {
@@ -218,7 +218,7 @@ typedef struct BtlUnitPacketMove
     u16 state;        // 0x14
     u8 unkData[0x02];
     u32 timer;        // 0x18
-    f32 unk_1c;       // 0x1c
+    f32 stoppingDistance; // 0x1c. Distance to stop short of the target: copied to BtlUnit.stoppingDistance and used as the approach offset
     f32 speed;        // 0x20
 } BtlUnitPacketMove;
 
@@ -280,12 +280,12 @@ typedef struct BtlUnitPacketPosRotCol
     u16 flags;     // 0x24. See 'BTLUNIT_POSROTCOL_FLAG_*'
 } BtlUnitPacketPosRotCol;
 
-// 10 bytes. Bounding sphere that opens every per-actor battle record (centre in model units, then two radii)
+// 10 bytes. Bounding sphere that opens every per-actor battle record (centre in model units, then height and sphere radius)
 typedef struct BtlActorGeometry
 {
     s16 center[3]; // 0x00
-    u16 radius;    // 0x06
-    u16 radius2;   // 0x08
+    u16 height;    // 0x06. Height of the actor (copied to BtlUnit.height)
+    u16 radius;    // 0x08. Radius of the bounding sphere (copied to BtlUnit.sphereRadius)
 } BtlActorGeometry;
 
 // 88 bytes. Per-character battle table entry

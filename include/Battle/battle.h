@@ -74,13 +74,13 @@ typedef struct BtlResult
     u32 flags;                  // 0x00
     BtlResultReward rewards[3]; // 0x04
     u32 rewardCount;            // 0x1c
-    u32 unk_20;                 // 0x20
+    u32 baseExperience;         // 0x20. Base experience of the enemies defeated so far (FUN_002d7560 adds the enemy's experience times the experience scale); br_root copies it into BrRootWork.baseExperience
     u16 aliveIds[4];            // 0x24
     u32 aliveCount;             // 0x2c
     u32 unitCount;              // 0x30
     u32 maxLevel;               // 0x34. Highest defeated enemy level
     u32 levelSum;               // 0x38. Divided by the kill count at the end
-    u32 unk_3c;                 // 0x3c
+    u32 encountId;              // 0x3c. Encounter id of the battle (btlMainUpdateStateAction stores btlGetEncountId()); the result screen uses it as reward category and card request code
     u32 killCount;              // 0x40
 } BtlResult;
 
@@ -97,12 +97,12 @@ typedef union BtlBossSlot /* tagged: startInfo */
     struct BtlFormationState* formation; // Slots 0-2 of the Elizabeth/Margaret encounters: the boss formations (func_002fcaa0 copies all three out)
 } BtlBossSlot;
 
-// 8 bytes
+// 8 bytes. Slots 0 and 1 of Battle.preloadSlots hold a sound-bank record request (the names fit those two; slot 2 is reused, see there)
 typedef struct BtlPreloadSlot
 {
-    u32 id;     // 0x00
-    s16 slot;   // 0x04
-    s16 unk_06; // 0x06
+    u32 id;     // 0x00. Record index in the sound bank's entry table (FUN_002dad00)
+    s16 slot;   // 0x04. Effect id the record was requested for (FUN_002daa20 compares it with its effectId)
+    s16 unk_06; // 0x06. Delay frames, used by preloadSlots[2] only: FUN_002daa20 sets 2 or 0, FUN_002dad00 counts it down
 } BtlPreloadSlot;
 
 // 4 bytes. Elapsed/limit pair of one of the three timer slots
@@ -194,8 +194,8 @@ typedef struct Battle
     u32 flags;                                     // 0x0c
     u32 scriptFlags;                               // 0x10. Voice/boss script state bits
     u32 flags2;                                    // 0x14
-    u16 unk_18;                                    // 0x18. Resets btlAction0028a780 still has to queue: 1 per-unit packet, 2 formation, 4 camera, 8 and 0x10 screen colour, 0x20 look-at
-    u16 unk_1a;                                    // 0x1a
+    u16 pendingResetFlags;                         // 0x18. Resets still to be queued at the start of the next action state (btlAction0028a780 turns each bit into one packet, then clears the word): 1 unit idle pose, 2 formation, 4 camera reset, 8 and 0x10 screen colour, 0x20 look-at off
+    u16 openingSide;                               // 0x1a. Side that takes the first turn (btlMainInitStateUnitCreate, from FUN_002d50c0): 0 plain order, 1 party, 2 enemies
     u16 endMode;                                   // 0x1c. 1 won, 2 lost, 3 escaped
     u8 unkData2b[0x02];
     BtlCamera camera;                              // 0x20
@@ -215,19 +215,19 @@ typedef struct Battle
     BtlTargetNode routeGoal;                       // 0x8c0
     BtlTargetNode* openList;                       // 0x9f0. Search list, linked through openNext
     BtlTargetNode* closedList;                     // 0x9f4. Linked through closedNext
-    BtlTimerSlot unk_9f8[3];                       // 0x9f8
-    u16 unk_a04;                                   // 0xa04. Bit per timer slot that is running
-    u16 unk_a06;                                   // 0xa06
+    BtlTimerSlot turnTimers[3];                    // 0x9f8. Elapsed/threshold counters of the three battle timers (FUN_002dae30, in finished unit turns): slot 0 queues the reinforce action, slot 1 the assist action, slot 2 the analyze action
+    u16 turnTimerMask;                             // 0xa04. Bit per timer slot that is running (bit 0 reinforce, 1 assist, 2 analyze)
+    u16 unk_a06;                                   // 0xa06. Only bit 0 is used: a reinforce action queued by timer slot 0 has not started yet (set when FUN_002dae30 queues it, cleared by btlActionInitStateReinforce)
     u32 preloadTarget;                             // 0xa08
     u16 preloadCharId;                             // 0xa0c
     u16 unk_a0e;                                   // 0xa0e
-    DatUnitPc* unk_a10;                            // 0xa10. Extra unit picked by FUN_002dae30, NULL when none
+    DatUnitPc* reinforceUnit;                      // 0xa10. Extra unit the reinforce timer (slot 0) picked from startInfo.extraUnits, NULL when none
     u16 soundBank;                                 // 0xa14. Sound bank slot of the loaded battle resource; 6 when idle
-    u16 preloadFlags;                              // 0xa16. Bit 0: a load is running
-    u16 preloadResult;                             // 0xa18
+    u16 preloadFlags;                              // 0xa16. Bit 0: a record of the loaded sound bank is playing (FUN_002dad00 sets it when it starts one and clears it once fclMiscGetRecordCount() is 0). Not a preload: see preloadSlots
+    u16 preloadResult;                             // 0xa18. Request state of FUN_002dad00: 0 idle, 1 counting preloadSlots[2].unk_06 down, 2 start the record in preloadSlots[1] now
     u8 unkData5c[0x02];
     HCdvd* soundBankCdvd;                          // 0xa1c
-    BtlPreloadSlot preloadSlots[3];                // 0xa20
+    BtlPreloadSlot preloadSlots[3];                // 0xa20. Slots 0 and 1: {record index in the sound bank, effect id} of the playing and the pending record. Slot 2 is reused by btlEfficacy: .slot = last enemy-count selector, .id = last voice picked by the analyze voice picker, .unk_06 = delay counter of FUN_002dad00, so one array name cannot describe all three
     s16 formSelected;                              // 0xa38
     s16 formResult;                                // 0xa3a
     s32 formationOccupancy[9];                     // 0xa3c. Side windows start at 0 and 4.
@@ -302,15 +302,15 @@ typedef struct Battle
     u8 unkData6c[0x02];
     u32 unk_b7c;                                   // 0xb7c
     u32 unk_b80;                                   // 0xb80
-    s16 unk_b84;                                   // 0xb84
+    s16 bossCameraSet;                             // 0xb84. Row of gBtlBossCameraStateEntries in use (btlBossGetCameraStateEntry): 0 by default, 1 for encounter 0x1c8, 2 for encounter 0x1ad
     u8 unkData6d[0x02];
     BtlAction* roundUpActions[4];                  // 0xb88. Party actions that can join the all-out attack, filled by FUN_0028a200
     u16 roundUpCount;                              // 0xb98. Entries used in roundUpActions
     u16 killCount;                                 // 0xb9a. Enemies defeated
     u16 weaknessKillCount;                         // 0xb9c. Enemies defeated through a weakness
-    u16 unk_b9e;                                   // 0xb9e. Bumped when the leader escapes
+    u16 escapeAttempts;                            // 0xb9e. Escape attempts of the party leader, counted before the escape is decided (btlActionUpdateStateEscape); damage-formula term 34
     s32 mesHandleIdx;                              // 0xba0
-    u8 unk_ba4;
+    u8 partyCount;                                 // 0xba4. Party units created by btlMainInitStateUnitCreate (counted up to the first empty startInfo.partyUnits slot)
     u8 hasNoStartInfo;                             // 0xba5
     BtlStartInfo startInfo;                        // 0xba8
     BtlResult result;                              // 0xbdc

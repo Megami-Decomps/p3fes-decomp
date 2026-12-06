@@ -66,8 +66,8 @@ typedef struct BtlFormationWork {
   BtlUnit* source;
   BtlUnit* target;
   RwV3d offset;            // 0x20. Anchor sphere centre
-  f32 offsetRadius;        // 0x2c
-  f32 offsetExtent;        // 0x30
+  f32 height;              // 0x2c. Height of the effect's source unit (or of its actor geometry), copied by func_002ba3a0
+  f32 radius;              // 0x30. Sphere radius of the source unit (or of its actor geometry)
   RwV3d position;          // 0x34
   RtQuat rotation;         // 0x40
   f32 scale;               // 0x50
@@ -379,7 +379,7 @@ void FUN_002b6de0(u16* counts)
             continue;
         }
         radius = unit->sphereRadius * unit->scale;
-        height = unit->unk_8c * unit->scale;
+        height = unit->height * unit->scale;
         if (height <= 200.0f)
         {
             if (radius <= 75.0f)
@@ -565,12 +565,12 @@ void FUN_002b71e0(void)
         target = &entry->slots[chosen];
         position.x = target->x;
         position.z = target->z;
-        btlTargetPositionToCell(&unit->unk_94, &unit->unk_96, &position);
-        position.x = unit->unk_94 * 25 - 0x6d6;
-        position.z = unit->unk_96 * 25 - 0x6d6;
+        btlTargetPositionToCell(&unit->cellX, &unit->cellZ, &position);
+        position.x = unit->cellX * 25 - 0x6d6;
+        position.z = unit->cellZ * 25 - 0x6d6;
         btlUnitSetPos(unit, &position);
         btlFormationSetSlotOccupancy(unit, chosen, 1);
-        unit->unk_9f0 = slotId;
+        unit->formationSlot = slotId;
     }
     enemy = gBtl->unitLists[UNIT_GENUS_EC].head;
     memset(taken, 0, sizeof(taken));
@@ -581,7 +581,7 @@ void FUN_002b71e0(void)
             bestZ = bestX;
             scale = enemy->scale;
             radiusX = enemy->sphereRadius * scale;
-            radiusZ = enemy->unk_8c * scale;
+            radiusZ = enemy->height * scale;
             for (slot = 0; slot < 5; slot++) {
                 if (taken[slot] != 1) {
                     if ((entry->slots + 4)[slot].present != 0) {
@@ -598,12 +598,12 @@ void FUN_002b71e0(void)
             taken[chosen] = 1;
             position.x = (entry->slots + 4)[chosen].x;
             position.z = (entry->slots + 4)[chosen].z;
-            btlTargetPositionToCell(&enemy->unk_94, &enemy->unk_96, &position);
-            position.x = enemy->unk_94 * 25 - 0x6d6;
-            position.z = enemy->unk_96 * 25 - 0x6d6;
+            btlTargetPositionToCell(&enemy->cellX, &enemy->cellZ, &position);
+            position.x = enemy->cellX * 25 - 0x6d6;
+            position.z = enemy->cellZ * 25 - 0x6d6;
             btlUnitSetPos(enemy, &position);
             btlFormationSetSlotOccupancy(enemy, chosen, 1);
-            enemy->unk_9f0 = chosen;
+            enemy->formationSlot = chosen;
         }
     }
     func_00280870(UNIT_GENUS_PS, 1, &cameraCenter, NULL, NULL, 1);
@@ -665,7 +665,7 @@ static inline s32 btlFormationGetOccupancy(const Battle* battle, u8 genus, u16 s
 // FUN_002B77C0
 void func_002b77c0(BtlUnit* unit)
 {
-    if (unit->unk_9f0 < 0) {
+    if (unit->formationSlot < 0) {
         Battle* battle = gBtl;
         u16 entryIndex = battle->formSelected;
         u8 genus = unit->genus;
@@ -684,10 +684,10 @@ void func_002b77c0(BtlUnit* unit)
             // uninitialized when btlUnitSetPos reads the vector at 002b7918.
             position.x = D_00694F10[entryIndex].slots[slot].x;
             position.z = D_00694F10[entryIndex].slots[slot].z;
-            btlTargetPositionToCell(&unit->unk_94, &unit->unk_96, &position);
+            btlTargetPositionToCell(&unit->cellX, &unit->cellZ, &position);
             btlUnitSetPos(unit, &position);
             btlFormationSetSlotOccupancy(unit, slot, 1);
-            unit->unk_9f0 = slot;
+            unit->formationSlot = slot;
             func_00280870(UNIT_GENUS_PS, 1, &target, NULL, NULL, 1);
             btlUnitGetSphereWorldCenter(unit, &position);
             btlTargetBlendVectors(&facing, &position, &target);
@@ -849,7 +849,7 @@ u32 btlFormationUpdateStepPacket(void* workData)
                 if (btlBossUnitsSameGenus(unit, targetUnit) != 0)
                 {
                     gBtl->flags |= 0x400000;
-                    gBtl->unk_18 |= 0xe;
+                    gBtl->pendingResetFlags |= 0xe;
                 }
                 btlUnitGetSphereWorldCenter(unit, &unitCenter);
                 btlUnitGetSphereCenterTowardTarget(targetUnit, unit, &facingCenter);
@@ -1064,7 +1064,7 @@ u32 btlFormationUpdateStepPacket(void* workData)
                     }
                 }
                 gBtl->flags |= 0x400000;
-                gBtl->unk_18 |= 6;
+                gBtl->pendingResetFlags |= 6;
             }
             break;
 
@@ -1134,7 +1134,7 @@ u32 btlFormationUpdateStepPacket(void* workData)
                     if (moved != 0)
                     {
                         gBtl->flags |= 0x400000;
-                        gBtl->unk_18 |= 0x1e;
+                        gBtl->pendingResetFlags |= 0x1e;
                     }
                 }
             }
@@ -1564,7 +1564,7 @@ f32 btlFormationGetScale(BtlUnit* unit)
     f32 scale = 0;
 
     scale = 0.0125f * ((unit->sphereRadius * unit->scale +
-            unit->unk_8c * unit->scale * 0.5f) * 0.5f);
+            unit->height * unit->scale * 0.5f) * 0.5f);
     if (scale > 2.5f) {
         scale = 2.5f;
     }
@@ -1741,12 +1741,12 @@ void func_002b99d0(BtlFormationPlacement* placement,BtlUnit* unit,BtlFormationAn
 
   value = anchor->value;
   if (value == 0) {
-    radius = placement->unk_30 * unit->scale;
+    radius = placement->radius * unit->scale;
   }
   else {
     radius = (f32)value;
   }
-  halfExtent = placement->unk_2c * unit->scale * 0.5f;
+  halfExtent = placement->height * unit->scale * 0.5f;
   scaled.x = placement->offset.x * placement->scale;
   scaled.y = placement->offset.y * placement->scale;
   scaled.z = placement->offset.z * placement->scale;
@@ -2708,7 +2708,7 @@ static inline f32 btlFormationEffectScale(const BtlUnit* unit)
 {
   f32 scale;
 
-  scale = 0.0125f * (0.5f * (unit->sphereRadius * unit->scale + 0.5f * (unit->unk_8c * unit->scale)));
+  scale = 0.0125f * (0.5f * (unit->sphereRadius * unit->scale + 0.5f * (unit->height * unit->scale)));
   if (scale > 2.5f) {
     scale = 2.5f;
   } else if (scale < 0.8f) {
@@ -2752,12 +2752,12 @@ void func_002ba3a0(BtlFormationWork* work)
                 work->offset.x = geometry->center[0];
                 work->offset.y = geometry->center[1];
                 work->offset.z = geometry->center[2];
-                work->offsetRadius = geometry->radius;
-                work->offsetExtent = geometry->radius2;
+                work->height = geometry->height;
+                work->radius = geometry->radius;
             } else {
                 work->offset = source->sphereCenter;
-                work->offsetRadius = source->unk_8c;
-                work->offsetExtent = source->sphereRadius;
+                work->height = source->height;
+                work->radius = source->sphereRadius;
             }
             work->position = source->pos;
             if (source == work->target) {
@@ -2928,7 +2928,7 @@ BtlPacket* btlFormationCreateNamedPacket(BtlFormationState* formation, const cha
   FormationLoadWork *work;
 
   packet = btlPacketCreate(0x400, strlen(path) + sizeof(FormationLoadWork));
-  packet->unk_47 &= 0xfe;
+  packet->flags &= 0xfe;
   packet->initFunc = func_002baa20;
   packet->updateFunc = func_002baad0;
   work = packet->workData;
@@ -2949,10 +2949,10 @@ void func_002bacb0(void* workData)
   work->target->packetCount = work->target->packetCount + 1;
   switch ((s16)work->side) {
   case 0:
-    work->resource = (u32)work->source->unk_9fc;
+    work->resource = (u32)work->source->effectPool;
     break;
   case 1:
-    work->resource = (u32)work->target->unk_9fc;
+    work->resource = (u32)work->target->effectPool;
     break;
   }
   work->effect = btlEffectAllocEntry(work->resource);
@@ -3046,10 +3046,10 @@ BtlPacket* btlFormationCreatePacket(BtlFormationState* formation, BtlUnit* sourc
   BtlPacket* packet;
 
   packet = btlPacketCreate(0x301, 0x20);
-  packet->unk_47 = packet->unk_47 & 0xef;
+  packet->flags = packet->flags & 0xef;
   packet->initFunc = func_002bacb0;
   packet->updateFunc = btlFormationIsReady;
-  packet->unk_74 = btlFormationHasEntry;
+  packet->conditionFunc = btlFormationHasEntry;
   packet->destroyFunc = btlFormationRelease;
   work = packet->workData;
   work->formation = formation;
@@ -3068,7 +3068,7 @@ void func_002bb050(void* workData)
   work->elapsed = 0;
   btlFormationCopyDefault(work->formation);
   work->unit->packetCount = work->unit->packetCount + 1;
-  work->effect = btlEffectAllocEntry((u32)work->unit->unk_9fc);
+  work->effect = btlEffectAllocEntry((u32)work->unit->effectPool);
   return;
 }
 
@@ -3121,7 +3121,7 @@ u32 func_002bb0b0(void* workData)
 void func_002bb290(void* workData)
 {
     BtlFormationHoldWork* work = workData;
-  btlEffectFreeEntry((u32)work->unit->unk_9fc,work->effect);
+  btlEffectFreeEntry((u32)work->unit->effectPool,work->effect);
   btlFormationReleaseState(work->formation);
   work->unit->packetCount = work->unit->packetCount + -1;
   return;
@@ -3133,7 +3133,7 @@ BtlPacket* func_002bb2f0(BtlFormationState* formation, BtlUnit* unit, u32 durati
   BtlFormationHoldWork *work;
   BtlPacket* packet;
   packet = btlPacketCreate(0x302,0x28);
-  packet->unk_47 = packet->unk_47 & 0xef;
+  packet->flags = packet->flags & 0xef;
   packet->initFunc = func_002bb050;
   packet->updateFunc = func_002bb0b0;
   packet->destroyFunc = func_002bb290;

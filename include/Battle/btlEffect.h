@@ -318,7 +318,7 @@ BtlAction* btlFormationCurrentEntry(BtlTargetSelection* selection);
 // Bit per unit genus among the selection's candidate actions
 u32 btlEffectCollectGenusMask(BtlTargetSelection* selection);
 
-void btlUnitResourceClearFlag(void** units);
+void btlUnitResourceClearFlag(BtlEffectPool* pool);
 
 u32 btlCond_MYHANSYA(BtlAction* action, u32 slot);
 

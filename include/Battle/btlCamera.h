@@ -204,8 +204,8 @@ typedef struct BtlCamera
         };
     };
     s32 unk_114;                    // 0x114
-    BtlAction* unk_118;             // 0x118
-    BtlAction* unk_11c;             // 0x11c
+    BtlAction* attackShortTarget;   // 0x118. Target action btlCameraInitStateAttackShort framed (targetedActions[0]); the update state only re-frames while it is still the single target
+    BtlAction* attackCombTarget;    // 0x11c. Target action btlCameraInitStateAttackComb framed (targetedActions[0]); the update state only re-frames while it is still the first target
     BtlUnit* animUnit;              // 0x120. Unit whose animation the camera waits on
     u16 animId;                     // 0x124
     u8 unkData6[0x02];
@@ -219,7 +219,7 @@ typedef struct BtlCameraStateEntry
 {
     void (*init)(BtlCamera* camera);   // 0x00
     void (*update)(BtlCamera* camera); // 0x04
-    u32 unk_08;                        // 0x08
+    u32 reenter;                       // 0x08. Nonzero: asking for this state while it is already current enters it again (btlCameraSetState); 0 in the NULL, COMMAND, TARGET, FREE, RESET, CHANGE FORM and NYX FEATHER rows
     u32 unk_0c;                        // 0x0c
     const char* name;                  // 0x10
 } BtlCameraStateEntry;

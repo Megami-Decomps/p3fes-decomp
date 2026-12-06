@@ -439,7 +439,7 @@ void btlCameraSetState(u16 state, BtlAction* action, u32 resetPose)
         entry = &sCameraStateEntries[state];
     }
     stateId = (u16)state;
-    if (gBtl->camera.state != stateId || entry->unk_08 != 0)
+    if (gBtl->camera.state != stateId || entry->reenter != 0)
     {
         /* Retail keeps this history shift behind a loop test that is false on entry (dead code). */
         for (i = 2; i == 0; i--)
@@ -1082,13 +1082,13 @@ void FUN_002a4c70(BtlCamera* camera, f32 turnDegrees, f32 abortDegrees)
     btlUnitGetSphereWorldCenter(unit, &center);
     if (extent < 180.0f)
     {
-        center.y = 0.0f + center.y + 0.15f * (unit->unk_8c * unit->scale);
+        center.y = 0.0f + center.y + 0.15f * (unit->height * unit->scale);
         half = 0.5f;
         distance = (1.5f * extent) / tanf(half * camera->fovRad);
     }
     else
     {
-        center.y = 0.0f + center.y + 0.25f * (unit->unk_8c * unit->scale);
+        center.y = 0.0f + center.y + 0.25f * (unit->height * unit->scale);
         half = 0.5f;
         distance = (2.5f * extent) / tanf(half * camera->fovRad);
     }
@@ -1114,7 +1114,7 @@ void FUN_002a4c70(BtlCamera* camera, f32 turnDegrees, f32 abortDegrees)
     candidate.x = candidate.x + center.x;
     candidate.y = candidate.y + center.y;
     candidate.z = candidate.z + center.z;
-    candidate.y = 0.0f + candidate.y + 0.35f * (unit->unk_8c * unit->scale);
+    candidate.y = 0.0f + candidate.y + 0.35f * (unit->height * unit->scale);
     dir.x = candidate.x - center.x;
     dir.y = candidate.y - center.y;
     dir.z = candidate.z - center.z;
@@ -1321,7 +1321,7 @@ void btlCameraFrameAction(BtlCamera* camera, u32 closeView, s32 nearScale, s32 f
         candidate.x = sphereCenter.x + scaled.x;
         candidate.y = sphereCenter.y + scaled.y;
         candidate.z = sphereCenter.z + scaled.z;
-        candidate.y += 0.25f * (unit->unk_8c * unit->scale);
+        candidate.y += 0.25f * (unit->height * unit->scale);
         func_00280870(3, 0, 0, &maxY, 0, 1);
         scaled = frames[0].pos;
         if (maxY < scaled.y)
@@ -1331,7 +1331,7 @@ void btlCameraFrameAction(BtlCamera* camera, u32 closeView, s32 nearScale, s32 f
         else
         {
             const f32 scale = unit->scale;
-            half = unit->unk_8c * scale;
+            half = unit->height * scale;
             if (half > scaled.y)
             {
                 scaled.y = half;
@@ -1455,7 +1455,7 @@ void btlCameraFrameAction(BtlCamera* camera, u32 closeView, s32 nearScale, s32 f
     } while (0);
     hasNoTargetClass = btlActionHasNoTargetClass(camera->action);
     btlUnitGetSphereWorldCenter(unit, &candidate);
-    candidate.y += 0.25f * (unit->unk_8c * unit->scale);
+    candidate.y += 0.25f * (unit->height * unit->scale);
     if (camera->action->target.targetedCount == 1 &&
         unit == camera->action->target.targetedActions[0]->unit)
     {
@@ -1605,7 +1605,7 @@ void btlCameraInitStateSkillReciteE(BtlCamera* camera)
     FUN_002a4470(&frames[0], &camera->pose);
     btlUnitGetSphereWorldCenter(unit, &center1);
     btlUnitGetSphereWorldCenter(unit2, &center2);
-    center1.y = 0.0f + center1.y + 0.15f * (unit->unk_8c * unit->scale);
+    center1.y = 0.0f + center1.y + 0.15f * (unit->height * unit->scale);
     if (center1.y < 100.0f)
     {
         center1.y = 100.0f;
@@ -1644,7 +1644,7 @@ void btlCameraInitStateSkillReciteE(BtlCamera* camera)
     secondPos.x = center1.x + dir.x;
     secondPos.y = center1.y + dir.y;
     secondPos.z = center1.z + dir.z;
-    secondPos.y = 0.0f + center2.y + 0.5f * (unit2->unk_8c * unit2->scale);
+    secondPos.y = 0.0f + center2.y + 0.5f * (unit2->height * unit2->scale);
     dir.x = secondPos.x - center1.x;
     dir.y = secondPos.y - center1.y;
     dir.z = secondPos.z - center1.z;
@@ -1768,15 +1768,15 @@ void btlCameraInitStateMoveTarget(BtlCamera* camera)
     unit = camera->action->unit;
     target = camera->action->target.targetedActions[0]->unit;
     FUN_002a4470(&frames[0], &camera->pose);
-    unitPoint.x = unit->unk_dc.x;
+    unitPoint.x = unit->moveTargetPos.x;
     unitPoint.y = unit->sphereCenter.y * unit->scale;
-    unitPoint.z = unit->unk_dc.z;
+    unitPoint.z = unit->moveTargetPos.z;
     btlUnitGetSphereWorldCenter(target, &targetCenter);
     {
         f32 targetHeight;
-    height = unit->unk_8c * unit->scale;
+    height = unit->height * unit->scale;
     height = unitPoint.y + 0.15f * height;
-    ratio = target->unk_8c * target->scale;
+    ratio = target->height * target->scale;
     targetHeight = targetCenter.y + 0.15f * ratio;
     height = height + targetHeight;
     radius = unit->stoppingDistance;
@@ -1784,9 +1784,9 @@ void btlCameraInitStateMoveTarget(BtlCamera* camera)
     radius += target->sphereRadius * target->scale;
     targetCenter.y = 0.0f;
     unitPoint.y = 0.0f;
-    direction.x = unit->unk_dc.x - targetCenter.x;
-    direction.y = unit->unk_dc.y - unitPoint.y;
-    direction.z = unit->unk_dc.z - targetCenter.z;
+    direction.x = unit->moveTargetPos.x - targetCenter.x;
+    direction.y = unit->moveTargetPos.y - unitPoint.y;
+    direction.z = unit->moveTargetPos.z - targetCenter.z;
     RwV3dNormalize(&direction, &direction);
     targetHeight = 0.25f * radius;
     center.x = direction.x * targetHeight;
@@ -2026,7 +2026,7 @@ void btlCameraInitStateMoveTargetA(BtlCamera* camera)
     horizontal[0].x = dir.z;
     horizontal[0].y = -dir.x;
     eyeY = eyeBase.y;
-    pos.y = 0.0f + eyeY + 0.1f * (unit->unk_8c * unit->scale);
+    pos.y = 0.0f + eyeY + 0.1f * (unit->height * unit->scale);
     dot2 = horizontal[0].x * horizontal[1].x + horizontal[0].y * horizontal[1].y;
     if (dot2 >= 0.0f)
     {
@@ -2111,7 +2111,7 @@ void btlCameraInitStateMoveHome(BtlCamera* camera)
     FUN_002a4470(&frames[0], &camera->pose);
     btlUnit0027f7c0(unit, &center, 0, 0);
     height = unit->sphereCenter.y * unit->scale;
-    height += 0.15f * (unit->unk_8c * unit->scale);
+    height += 0.15f * (unit->height * unit->scale);
     center.y = height;
     eyeAdj = frames[0].pos;
     eyeAdj.y = height;
@@ -2485,8 +2485,8 @@ void btlCameraFrameActionPersona(BtlCamera* camera, int notify, int distinctPose
     persona = unit->personaUnit;
     btlUnitGetSphereWorldCenter(unit, &center1);
     btlUnitGetSphereWorldCenter(persona, &center2);
-    top1 = center1.y + 0.5f * (unit->unk_8c * unit->scale);
-    top2 = center2.y + 0.5f * (persona->unk_8c * persona->scale);
+    top1 = center1.y + 0.5f * (unit->height * unit->scale);
+    top2 = center2.y + 0.5f * (persona->height * persona->scale);
     radius1 = unit->sphereRadius * unit->scale;
     radius2 = persona->sphereRadius * persona->scale;
     if (fixedView != 0 || (gBtlCharRecords[persona->charId].flags & 1) == 0)
@@ -2729,9 +2729,9 @@ void btlCameraFrameActionAll(BtlCamera* camera, u32 suppressEffects)
     persona = unit->personaUnit;
     btlUnitGetSphereWorldCenter(unit, &center1);
     btlUnitGetSphereWorldCenter(persona, &center2);
-    height1 = unit->unk_8c * unit->scale;
+    height1 = unit->height * unit->scale;
     height1 = center1.y + 0.5f * height1;
-    height2 = persona->unk_8c * persona->scale;
+    height2 = persona->height * persona->scale;
     height2 = center2.y + 0.5f * height2;
     radius1 = unit->sphereRadius * unit->scale;
     radius2 = persona->sphereRadius * persona->scale;
@@ -2924,8 +2924,8 @@ void btlCameraFrameActionResult(BtlCamera* camera, int notify, int distinctPoses
     }
     btlUnitGetSphereWorldCenter(unit, &unitCenter);
     btlUnitGetSphereWorldCenter(resource, &resourceCenter);
-    actorTop = unitCenter.y + 0.5f * (unit->unk_8c * unit->scale);
-    resourceTop = resourceCenter.y + 0.5f * (resource->unk_8c * resource->scale);
+    actorTop = unitCenter.y + 0.5f * (unit->height * unit->scale);
+    resourceTop = resourceCenter.y + 0.5f * (resource->height * resource->scale);
     if ((resourceMode == 0) && (actorTop < resourceTop) && (alternateMode == 0)) {
         unitCenter.y = 0.25f * (actorTop + resourceTop);
         actorTop = resourceTop;
@@ -2940,9 +2940,9 @@ void btlCameraFrameActionResult(BtlCamera* camera, int notify, int distinctPoses
     if (frameRadius < 50.0f) frameRadius = 50.0f;
     btlUnitGetSphereWorldCenter(target, &targetCenter);
     {
-        targetTop = targetCenter.y + 0.5f * (target->unk_8c * target->scale);
+        targetTop = targetCenter.y + 0.5f * (target->height * target->scale);
         if (!(targetTop < 450.0f)) {
-            targetCenter.y = targetCenter.y - 0.3f * (target->unk_8c * target->scale);
+            targetCenter.y = targetCenter.y - 0.3f * (target->height * target->scale);
             targetTop = 450.0f;
         }
     }
@@ -3006,7 +3006,7 @@ void btlCameraFrameActionResult(BtlCamera* camera, int notify, int distinctPoses
                 focus.z = focus.z + targetCenter.z;
             }
         }
-        targetHeightProduct = target->unk_8c * target->scale;
+        targetHeightProduct = target->height * target->scale;
         focus.y = focus.y + 0.1f * targetHeightProduct;
         btlCameraLookAtQuat(&frames[0].rot, &eye, &focus, &gBtlAxisY);
         RtQuatTransformVectors(&direction, &gBtlAxisNegZ, 1, &frames[0].rot);
@@ -3116,7 +3116,7 @@ void btlCameraFrameActionResult(BtlCamera* camera, int notify, int distinctPoses
         direction.z = unitCenter.z - frames[1].pos.z;
         centerDistance = RwV3dNormalize(&direction, &direction);
         btlUnitGetSphereWorldCenter(unit, &snapshotCenter);
-        snapshotCenter.y = snapshotCenter.y + 0.25f * (unit->unk_8c * unit->scale);
+        snapshotCenter.y = snapshotCenter.y + 0.25f * (unit->height * unit->scale);
         btlCameraLookAtQuat(&frames[0].rot, &frames[1].pos, &snapshotCenter, &gBtlAxisY);
         {
             f32 approachScale = 0.4f * centerDistance;
@@ -3276,8 +3276,8 @@ void func_002aa2b0(BtlCamera* camera, int notify, int distinctPoses)
     directTiming = 0;
     btlUnitGetSphereWorldCenter(actor, &actorCenter);
     btlUnitGetSphereWorldCenter(target, &resourceCenter);
-    distance = actorCenter.y + 0.5f * (actor->unk_8c * actor->scale);
-    radius = resourceCenter.y + 0.5f * (target->unk_8c * target->scale);
+    distance = actorCenter.y + 0.5f * (actor->height * actor->scale);
+    radius = resourceCenter.y + 0.5f * (target->height * target->scale);
     if ((distance < radius) && (alternateMode == 0)) {
         actorCenter.y = (distance + radius) * 0.25f;
         distance = radius;
@@ -3364,7 +3364,7 @@ void func_002aa2b0(BtlCamera* camera, int notify, int distinctPoses)
         frames[1].pos.z = focus.z + pz;
         btlCameraLookAtQuat(&frames[1].rot, &frames[1].pos, &focus, &gBtlAxisY);
         btlUnitGetSphereWorldCenter(actor, &actorCenter);
-        actorCenter.y = actorCenter.y + 0.15f * (actor->unk_8c * actor->scale);
+        actorCenter.y = actorCenter.y + 0.15f * (actor->height * actor->scale);
         distance = 2.5f * (actor->sphereRadius * actor->scale);
         RtQuatTransformVectors(&direction, &gBtlAxisX, 1, &actor->rot);
         if (!(sideDot < 0.0f)) {
@@ -3623,9 +3623,9 @@ void func_002ab330(BtlCamera* camera, int notify, int distinctPoses)
     btlUnitGetSphereWorldCenter(selectedUnit, &actorCenter);
     btlUnitGetSphereWorldCenter(targetUnit, &targetCenter);
     btlUnitGetSphereWorldCenter(resourceUnit, &resourceCenter);
-    actorTop = 0.0f + actorCenter.y + 0.5f * (selectedUnit->unk_8c * selectedUnit->scale);
-    targetTop = 0.0f + targetCenter.y + 0.5f * (targetUnit->unk_8c * targetUnit->scale);
-    resourceTop = 0.0f + resourceCenter.y + 0.5f * (resourceUnit->unk_8c * resourceUnit->scale);
+    actorTop = 0.0f + actorCenter.y + 0.5f * (selectedUnit->height * selectedUnit->scale);
+    targetTop = 0.0f + targetCenter.y + 0.5f * (targetUnit->height * targetUnit->scale);
+    resourceTop = 0.0f + resourceCenter.y + 0.5f * (resourceUnit->height * resourceUnit->scale);
     actorRadius = selectedUnit->sphereRadius * selectedUnit->scale;
     resourceRadius = resourceUnit->sphereRadius * resourceUnit->scale;
     camera->splitCenter = targetCenter;
@@ -3726,18 +3726,18 @@ void func_002ab330(BtlCamera* camera, int notify, int distinctPoses)
             }
         }
         if (!(resourceTop < targetTop)) {
-            focus.y = 0.0f + focus.y + 0.15f * (targetUnit->unk_8c * targetUnit->scale);
+            focus.y = 0.0f + focus.y + 0.15f * (targetUnit->height * targetUnit->scale);
             if (!(resourceTop <= focus.y)) {
-                eye.y = 0.0f + focus.y + 0.1f * (resourceUnit->unk_8c * resourceUnit->scale);
+                eye.y = 0.0f + focus.y + 0.1f * (resourceUnit->height * resourceUnit->scale);
             } else {
                 eye.y = snapshotCenter.y;
             }
         } else {
             if (((gBtl->flags & 0x200000) != 0) && !(targetTop < 500.0f)) {
-                focus.y = 0.0f + focus.y + 0.1f * (targetUnit->unk_8c * targetUnit->scale);
+                focus.y = 0.0f + focus.y + 0.1f * (targetUnit->height * targetUnit->scale);
                 eye.y = 0.0f + snapshotCenter.y + 0.25f * resourceTop;
             } else {
-                focus.y = (0.0f + focus.y) - 0.01f * (targetUnit->unk_8c * targetUnit->scale);
+                focus.y = (0.0f + focus.y) - 0.01f * (targetUnit->height * targetUnit->scale);
                 eye.y = 0.0f + snapshotCenter.y + 0.25f * resourceTop;
             }
         }
@@ -3757,9 +3757,9 @@ void func_002ab330(BtlCamera* camera, int notify, int distinctPoses)
         eye.x = projection.x;
         if (!(resourceTop < targetTop)) {
             if (!(resourceTop <= focus.y)) {
-                eye.y = 0.0f + focus.y + 0.2f * (resourceUnit->unk_8c * resourceUnit->scale);
+                eye.y = 0.0f + focus.y + 0.2f * (resourceUnit->height * resourceUnit->scale);
             } else {
-                eye.y = 0.0f + snapshotCenter.y + 0.25f * (resourceUnit->unk_8c * resourceUnit->scale);
+                eye.y = 0.0f + snapshotCenter.y + 0.25f * (resourceUnit->height * resourceUnit->scale);
             }
         } else {
             eye.y = 0.0f + snapshotCenter.y + 0.25f * resourceTop;
@@ -3821,7 +3821,7 @@ void func_002ab330(BtlCamera* camera, int notify, int distinctPoses)
                 focus.z = focus.z + targetCenter.z;
             }
         }
-        focus.y = 0.0f + focus.y + 0.1f * (targetUnit->unk_8c * targetUnit->scale);
+        focus.y = 0.0f + focus.y + 0.1f * (targetUnit->height * targetUnit->scale);
         btlCameraLookAtQuat(&frames[0].rot, &eye, &focus, &gBtlAxisY);
         RtQuatTransformVectors(&direction, &gBtlAxisNegZ, 1, &frames[0].rot);
         plane.focus.x = focus.x;
@@ -3887,9 +3887,9 @@ void func_002ab330(BtlCamera* camera, int notify, int distinctPoses)
             eye.z = 0.0f + snapshotCenter.z + direction.x * side;
         }
         if (!(resourceTop < targetTop)) {
-            focus.y = 0.0f + focus.y + 0.1f * (resourceUnit->unk_8c * resourceUnit->scale);
+            focus.y = 0.0f + focus.y + 0.1f * (resourceUnit->height * resourceUnit->scale);
         } else {
-            focus.y = 0.0f + focus.y + 0.03f * (resourceUnit->unk_8c * resourceUnit->scale);
+            focus.y = 0.0f + focus.y + 0.03f * (resourceUnit->height * resourceUnit->scale);
         }
         btlCameraLookAtQuat(&frames[0].rot, &eye, &focus, &gBtlAxisY);
         RtQuatTransformVectors(&direction, &gBtlAxisNegZ, 1, &frames[0].rot);
@@ -3929,7 +3929,7 @@ void func_002ab330(BtlCamera* camera, int notify, int distinctPoses)
         direction.z = actorCenter.z - frames[1].pos.z;
         cameraDistance = RwV3dNormalize(&direction, &direction);
         btlUnitGetSphereWorldCenter(selectedUnit, &snapshotCenter);
-        snapshotCenter.y = 0.0f + snapshotCenter.y + 0.1f * (selectedUnit->unk_8c * selectedUnit->scale);
+        snapshotCenter.y = 0.0f + snapshotCenter.y + 0.1f * (selectedUnit->height * selectedUnit->scale);
         btlCameraLookAtQuat(&frames[0].rot, &frames[1].pos, &snapshotCenter, &gBtlAxisY);
         {
             f32 focusScale = gBtlCameraFocusRatio * cameraDistance;
@@ -4202,7 +4202,7 @@ void func_002ac920(BtlCamera* camera, s32 unused)
     geometry.perpendicular.y = -direction.x;
     crossProduct = geometry.perpendicular.x * geometry.horizontal.x + geometry.perpendicular.y * geometry.horizontal.y;
     unitY = basePosition.y;
-    eye.y = unitY + offsetFactor * (primaryUnit->unk_8c * primaryUnit->scale);
+    eye.y = unitY + offsetFactor * (primaryUnit->height * primaryUnit->scale);
 
     if (!(crossProduct < 0.0f)) {
         eye.x = basePosition.x + direction.z * radius;
@@ -4251,7 +4251,7 @@ void func_002ac920(BtlCamera* camera, s32 unused)
         }
     }
 
-    eye.y = unitY + heightFactor * (primaryUnit->unk_8c * primaryUnit->scale);
+    eye.y = unitY + heightFactor * (primaryUnit->height * primaryUnit->scale);
     poses.second.pos.x = eye.x + direction.x;
     poses.second.pos.y = eye.y + direction.y;
     poses.second.pos.z = eye.z + direction.z;
@@ -4538,7 +4538,7 @@ void btlCameraFrameOrbit(BtlCamera *camera, float angle, float distanceScale, fl
   unit = camera->action->unit;
   btlUnitGetSphereWorldCenter(unit, &sphereCenter);
   radius = unit->sphereRadius * unit->scale;
-  halfHeight = unit->unk_8c * unit->scale * 0.5f;
+  halfHeight = unit->height * unit->scale * 0.5f;
   center = sphereCenter;
   center.y = halfHeight * heightScale + center.y;
   if (radius > halfHeight) {
@@ -4667,7 +4667,7 @@ u32 func_002add10(BtlCamera* camera, u32 mode, BtlCameraKeyFrame* first, BtlCame
     scaledRadius = scaledRadius * 1.65f;
     btlUnitGetSphereWorldCenter(unit, &unitPosition);
     func_002d1de0(&position, &unitPosition, &target);
-    unitPosition.y = unitPosition.y + 0.45f * (unit->unk_8c * unit->scale);
+    unitPosition.y = unitPosition.y + 0.45f * (unit->height * unit->scale);
     RtQuatTransformVectors(&direction, &gBtlAxisX, 1, &position);
     direction.x = direction.x * scaledRadius;
     direction.y = direction.y * scaledRadius;
@@ -4692,7 +4692,7 @@ u32 func_002add10(BtlCamera* camera, u32 mode, BtlCameraKeyFrame* first, BtlCame
         mode = 1;
     }
     halfFov = 0.5f * camera->fovRad;
-    unitHeight = unit->unk_8c * unit->scale;
+    unitHeight = unit->height * unit->scale;
     reach = unitHeight / tanf(halfFov);
     finalDistance = reach + normal;
     minRequired = (0.875f * groupRadius) / tanf(0.5f * camera->fovRad);
@@ -4795,7 +4795,7 @@ void btlCameraInitStatePersona(BtlCamera* camera)
   unit = camera->action->unit;
   btlUnitGetSphereWorldCenter(unit, &work.center);
   radius = unit->sphereRadius * unit->scale;
-  height = unit->unk_8c * unit->scale * 0.5f;
+  height = unit->height * unit->scale * 0.5f;
   work.center.y = height * 0.25f + work.center.y;
   if (radius > height) {
     distance = (1.25f * radius) /
@@ -4866,7 +4866,7 @@ void btlCameraInitStateOverlimit(BtlCamera* camera)
   unit = camera->action->unit;
   btlUnitGetSphereWorldCenter(unit, &work.center);
   radius = unit->sphereRadius * unit->scale;
-  height = unit->unk_8c * unit->scale * 0.5f;
+  height = unit->height * unit->scale * 0.5f;
   work.center.y = height * 0.25f + work.center.y;
   if (radius > height) {
     distance = (1.5f * radius) /
@@ -5150,7 +5150,7 @@ void func_002aef80(BtlCamera* camera, int snapToTarget)
     groupMask = 1 << found->unit->genus;
     extent = func_00280870(groupMask, 1, &center, &top, &bottom, 1);
     btlUnitGetGridSphereCenter(unit, &unitPos);
-    unitHeight = unit->unk_8c * unit->scale;
+    unitHeight = unit->height * unit->scale;
     radius = unit->sphereRadius * unit->scale;
     btlUnitGetGridSphereCenter(found->unit, &foundPos);
     scale = 0.5f * unitHeight;
@@ -5400,17 +5400,17 @@ void btlCameraInitStateAttackShort(BtlCamera* camera)
     f32 sideLength;
     unit = camera->action->unit;
     target = camera->action->target.targetedActions[0]->unit;
-    camera->unk_118 = camera->action->target.targetedActions[0];
+    camera->attackShortTarget = camera->action->target.targetedActions[0];
     FUN_002a4470(&frames[0], &camera->pose);
-    unitPoint.x = unit->unk_dc.x;
+    unitPoint.x = unit->moveTargetPos.x;
     unitPoint.y = unit->sphereCenter.y * unit->scale;
-    unitPoint.z = unit->unk_dc.z;
+    unitPoint.z = unit->moveTargetPos.z;
     btlUnitGetSphereCenterTowardTarget(target, unit, &targetCenter);
     {
         f32 targetHeight;
-    height = unit->unk_8c * unit->scale;
+    height = unit->height * unit->scale;
     height = unitPoint.y + 0.15f * height;
-    ratio = target->unk_8c * target->scale;
+    ratio = target->height * target->scale;
     targetHeight = targetCenter.y + 0.15f * ratio;
     height = height + targetHeight;
     radius = unit->stoppingDistance;
@@ -5418,9 +5418,9 @@ void btlCameraInitStateAttackShort(BtlCamera* camera)
     radius += target->sphereRadius * target->scale;
     targetCenter.y = 0.0f;
     unitPoint.y = 0.0f;
-    direction.x = unit->unk_dc.x - targetCenter.x;
-    direction.y = unit->unk_dc.y - unitPoint.y;
-    direction.z = unit->unk_dc.z - targetCenter.z;
+    direction.x = unit->moveTargetPos.x - targetCenter.x;
+    direction.y = unit->moveTargetPos.y - unitPoint.y;
+    direction.z = unit->moveTargetPos.z - targetCenter.z;
     RwV3dNormalize(&direction, &direction);
     targetHeight = 0.25f * radius;
     center.x = direction.x * targetHeight;
@@ -5584,7 +5584,7 @@ void btlCameraUpdateStateAttackShort(int cameraAddress)
   camera = (BtlCamera*)cameraAddress;
   action = camera->action;
   if (((action != NULL) && (action->target.targetedCount == 1)) &&
-      (camera->unk_118 == action->target.targetedActions[0]) &&
+      (camera->attackShortTarget == action->target.targetedActions[0]) &&
       ((action->unk_1a & 1) != 0)) {
     btlCameraSetupActionGeometry(action, &camera->pose.pos, &camera->focus.position,
         camera->focus.radius, 0x33);
@@ -5648,7 +5648,7 @@ void FUN_002b0280(BtlCamera* camera, float angleLimit, s32 reverse, s32 preserve
     target = action->target.targetedActions[0]->unit;
     btlUnitGetSphereWorldCenter(actor, &actorCenter);
     btlUnitGetSphereWorldCenter(target, &targetCenter);
-    targetTop = targetCenter.y + 0.5f * (target->unk_8c * target->scale);
+    targetTop = targetCenter.y + 0.5f * (target->height * target->scale);
     if (targetCenter.y < 125.0f) targetCenter.y = 125.0f;
     actorRadius = actor->sphereRadius * actor->scale;
     targetRadius = target->sphereRadius * target->scale;
@@ -5681,16 +5681,16 @@ void FUN_002b0280(BtlCamera* camera, float angleLimit, s32 reverse, s32 preserve
             heightBonus = 0.0f;
         }
         if (targetTop <= 400.0f) {
-            focus.y = focus.y + 0.3f * (target->unk_8c * target->scale);
+            focus.y = focus.y + 0.3f * (target->height * target->scale);
         } else {
-            focus.y = focus.y + 0.05f * (target->unk_8c * target->scale);
+            focus.y = focus.y + 0.05f * (target->height * target->scale);
         }
         plane.horizontal.x = direction.z;
         plane.horizontal.y = -direction.x;
         geometry = plane.horizontal.x * plane.camera.x + plane.horizontal.y * plane.camera.y;
         baseY = center.y;
         liftedY = heightBonus + baseY;
-        eye.y = liftedY + 0.5f * (actor->unk_8c * actor->scale);
+        eye.y = liftedY + 0.5f * (actor->height * actor->scale);
         if (!(geometry < 0.0f)) {
             eye.x = center.x + direction.z * side;
             baseZ = center.z;
@@ -5712,7 +5712,7 @@ void FUN_002b0280(BtlCamera* camera, float angleLimit, s32 reverse, s32 preserve
         reach = btlTargetAngleBetween(&plane.focus, &plane.eye, &projectedCenter, &projection);
         reach = reach + 2.0f * (actor->sphereRadius * actor->scale);
         eye.x = projection.x;
-        eye.y = liftedY + 0.25f * (actor->unk_8c * actor->scale);
+        eye.y = liftedY + 0.25f * (actor->height * actor->scale);
         eye.z = projection.y;
         angleScale = 1.2f;
         scale = reach / tanf(angleScale * (0.5f * camera->fovRad));
@@ -5806,7 +5806,7 @@ void FUN_002b0280(BtlCamera* camera, float angleLimit, s32 reverse, s32 preserve
             direction.y = actorCenter.y - targetCenter.y;
             direction.z = actorCenter.z - targetCenter.z;
             RwV3dNormalize(&direction, &direction);
-            eye.y = baseY + 0.6f * (viewUnit->unk_8c * viewUnit->scale);
+            eye.y = baseY + 0.6f * (viewUnit->height * viewUnit->scale);
             if (!(geometry < 0.0f)) {
                 eye.x = center.x - direction.z * viewRadius;
                 eye.z = baseZ + direction.x * viewRadius;
@@ -5824,7 +5824,7 @@ void FUN_002b0280(BtlCamera* camera, float angleLimit, s32 reverse, s32 preserve
             projectedCenter.y = baseZ;
             btlTargetAngleBetween(&plane.focus, &plane.eye, &projectedCenter, &projection);
             eye.x = projection.x;
-            eye.y = baseY + 0.6f * (viewUnit->unk_8c * viewUnit->scale);
+            eye.y = baseY + 0.6f * (viewUnit->height * viewUnit->scale);
             eye.z = projection.y;
             tangent = tanf(angleScale * (0.5f * camera->fovRad));
             scale = (4.0f * (viewUnit->sphereRadius * viewUnit->scale)) / tangent;
@@ -5917,22 +5917,22 @@ void btlCameraFrameSweep(BtlCamera* camera, f32 sweepAngle, f32 duration)
     actor = camera->action->unit;
     target = camera->action->target.targetedActions[0]->unit;
     FUN_002a4470(&frames[0], &camera->pose);
-    actorPosition.x = actor->unk_dc.x;
+    actorPosition.x = actor->moveTargetPos.x;
     actorPosition.y = actor->sphereCenter.y * actor->scale;
-    actorPosition.z = actor->unk_dc.z;
+    actorPosition.z = actor->moveTargetPos.z;
     btlUnitGetSphereWorldCenter(target, &targetPosition);
-    srcProd = actor->unk_8c * actor->scale;
+    srcProd = actor->height * actor->scale;
     height = 0.0f + actorPosition.y + 0.15f * srcProd;
-    srcProd = target->unk_8c * target->scale;
+    srcProd = target->height * target->scale;
     height += 0.0f + targetPosition.y + 0.15f * srcProd;
     extent = 0.0f + actor->stoppingDistance;
     extent += actor->sphereRadius * actor->scale;
     extent += target->sphereRadius * target->scale;
     targetPosition.y = 0.0f;
     actorPosition.y = 0.0f;
-    direction.x = actor->unk_dc.x - targetPosition.x;
-    direction.y = actor->unk_dc.y - targetPosition.y;
-    direction.z = actor->unk_dc.z - targetPosition.z;
+    direction.x = actor->moveTargetPos.x - targetPosition.x;
+    direction.y = actor->moveTargetPos.y - targetPosition.y;
+    direction.z = actor->moveTargetPos.z - targetPosition.z;
     RwV3dNormalize(&direction, &direction);
     focus.x = direction.x * (0.25f * extent);
     focus.y = direction.y * (0.25f * extent);
@@ -6063,14 +6063,14 @@ void btlCameraFrameFourPoseCurve(BtlCamera* camera, f32 sweepAngle, f32 duration
     FUN_002a4470(&work.frames[0], &camera->pose);
     prod = actor->sphereCenter.y * actor->scale;
     btlUnitGetSphereWorldCenter(targetUnit, &work.center);
-    srcProd = actor->unk_8c * actor->scale;
+    srcProd = actor->height * actor->scale;
     height = 0.0f + prod + 0.15f * srcProd;
-    srcProd = targetUnit->unk_8c * targetUnit->scale;
+    srcProd = targetUnit->height * targetUnit->scale;
     height += 0.0f + work.center.y + 0.15f * srcProd;
     work.center.y = 0.0f;
-    work.normalized.x = actor->unk_dc.x - work.center.x;
-    work.normalized.y = actor->unk_dc.y - work.center.y;
-    work.normalized.z = actor->unk_dc.z - work.center.z;
+    work.normalized.x = actor->moveTargetPos.x - work.center.x;
+    work.normalized.y = actor->moveTargetPos.y - work.center.y;
+    work.normalized.z = actor->moveTargetPos.z - work.center.z;
     len = RwV3dNormalize(&work.normalized, &work.normalized);
     work.scaled.x = work.normalized.x * (0.5f * len);
     work.scaled.y = work.normalized.y * (0.5f * len);
@@ -6139,7 +6139,7 @@ void btlCameraInitStateAttackComb(int cameraAddress)
     work = gBtl;
     fl = work->flags;
     if ((fl & 0x200000) == 0 || work->startInfo.enmUnits->encountId != 0x1b4) {
-      camera->unk_11c = camera->action->target.targetedActions[0];
+      camera->attackCombTarget = camera->action->target.targetedActions[0];
       work = gBtl;
       fl = work->flags;
       if ((fl & 0x200000) == 0) {
@@ -6175,7 +6175,7 @@ void btlCameraUpdateStateAttackComb(BtlCamera* camera)
 
   action = camera->action;
   if (((action != NULL) && (action->target.targetedCount == 1)) &&
-      (camera->unk_11c == action->target.targetedActions[0])) {
+      (camera->attackCombTarget == action->target.targetedActions[0])) {
     flags = action->unk_1a;
     if (((flags & 1) != 0) && (action->unit->genus == 0)) {
       if (((gBtl->flags & 0x200000) == 0) ||
@@ -6390,7 +6390,7 @@ void FUN_002b21f0(BtlCamera *camera, f32 duration, int initialize)
         basePosition = targetPosition;
         sideRadius = gBtlCameraFocusRatio * (target->sphereRadius * target->scale);
         radiusFactor = 2.5f;
-        actorPosition.y = (actorPosition.y + 0.0f) - 0.25f * (target->unk_8c * target->scale);
+        actorPosition.y = (actorPosition.y + 0.0f) - 0.25f * (target->height * target->scale);
         if (actorPosition.y < 100.0f) actorPosition.y = 100.0f;
         direction.x = actorPosition.x - targetPosition.x;
         direction.y = actorPosition.y - targetPosition.y;
@@ -6552,21 +6552,21 @@ void btlCameraInitStateAttackSlip(void *arg0)
     btlUnitGetSphereWorldCenter(unit, &scratch.sourceCenter);
     if (!(scratch.targetCenter.y <= scratch.sourceCenter.y))
     {
-        targetHeight = target->unk_8c * target->scale;
+        targetHeight = target->height * target->scale;
         scratch.targetCenter.y =
             scratch.targetCenter.y - 0.15f * targetHeight;
         scratch.sourceCenter.y =
             (scratch.sourceCenter.y) +
-            0.05f * (unit->unk_8c * unit->scale);
+            0.05f * (unit->height * unit->scale);
     }
     else
     {
-        targetHeight = target->unk_8c * target->scale;
+        targetHeight = target->height * target->scale;
         scratch.targetCenter.y =
             scratch.targetCenter.y + 0.15f * targetHeight;
         scratch.sourceCenter.y =
             (scratch.sourceCenter.y) -
-            0.15f * (unit->unk_8c * unit->scale);
+            0.15f * (unit->height * unit->scale);
     }
     if (scratch.targetCenter.y < 65.0f)
     {
@@ -6846,7 +6846,7 @@ void btlCameraInitStateReset(BtlCamera* camera)
     scratch.pos.y = scratch.target.y + scratch.diff.y;
     scratch.pos.z = scratch.target.z + scratch.diff.z;
     minDistance = 0.75f *
-                  (unit->unk_8c *
+                  (unit->height *
                    unit->scale);
     norm = 0.6f * height;
     norm = (!(norm > minDistance)) ? minDistance : norm;
@@ -6917,11 +6917,11 @@ void btlCameraInitStateEncount(BtlCamera* camera)
     func_00280870(2, 0, &work.base, 0, 0, 1);
     work.base.y = 0.5f * work.scalar;
     btlUnitGetGridSphereCenter(unit, &work.center);
-    work.center.y = work.center.y + 0.75f * (unit->unk_8c * unit->scale);
+    work.center.y = work.center.y + 0.75f * (unit->height * unit->scale);
     btlCameraLookAtQuat(&work.firstRot, &work.center, &work.base, &gBtlAxisY);
     work.secondRot = work.firstRot;
     secondScale = 250.0f / tanf(0.5f * camera->fovRad);
-    if (gBtl->unk_ba4 > 1)
+    if (gBtl->partyCount > 1)
     {
         RtQuatRotate(&work.firstRot, &gBtlAxisY,
                      30.0f, rwCOMBINEPOSTCONCAT);
@@ -6936,10 +6936,10 @@ void btlCameraInitStateEncount(BtlCamera* camera)
     work.firstPos.z = work.base.z + work.direction.z;
     firstScale = (0.875f * firstScale) /
                  tanf(gBtlCameraFovDefault * (0.5f * camera->fovRad));
-    if (gBtl->unk_ba4 == 1)
+    if (gBtl->partyCount == 1)
     {
         firstScale +=
-            (0.5f * (unit->unk_8c * unit->scale)) /
+            (0.5f * (unit->height * unit->scale)) /
             tanf(0.5f * camera->fovRad);
     }
     RtQuatTransformVectors(&work.direction, &gBtlAxisNegZ, 1,
@@ -6987,7 +6987,7 @@ void btlCameraInitStateWin(BtlCamera* camera)
     btlUnitGetSphereWorldCenter(temp_16, &scratch.center);
     temp_f1 = temp_16->scale;
     temp_f20 = temp_16->sphereRadius * temp_f1;
-    temp_f21 = 0.5f * (temp_16->unk_8c * temp_f1);
+    temp_f21 = 0.5f * (temp_16->height * temp_f1);
     scratch.center.y = 0.2f * temp_f21 + scratch.center.y;
     if (!(temp_f20 <= temp_f21)) {
         var_f25 = (1.25f * temp_f20) /
@@ -7055,7 +7055,7 @@ void btlCameraInitStateCondition(BtlCamera* camera)
   unit = camera->action->unit;
   btlUnitGetSphereWorldCenter(unit, &center);
   radius = unit->sphereRadius * unit->scale;
-  halfHeight = 0.5f * (unit->unk_8c * unit->scale);
+  halfHeight = 0.5f * (unit->height * unit->scale);
   center.y = 0.0f + center.y + 0.2f * halfHeight;
   RtQuatTransformVectors(&transformed, &gBtlAxisZ, 1, &unit->rot);
   scratch.directionX = 350.0f * transformed.x;
@@ -7240,7 +7240,7 @@ void btlCameraInitStateReinforce(BtlCamera* camera)
     work.candidate.y = work.candidate.y + work.pointNear.y;
     work.candidate.z = work.candidate.z + work.pointNear.z;
     work.candidate.y = work.candidate.y +
-        0.8f * (unit->unk_8c * unit->scale);
+        0.8f * (unit->height * unit->scale);
 
     btlCameraLookAtQuat(&work.targetRot, &work.candidate,
                  &work.pointNear, &gBtlAxisY);
@@ -7401,7 +7401,7 @@ void btlCameraInitStateAnalyze(BtlCamera* camera)
     return;
   }
 
-  state = unit->unk_9e0;
+  state = unit->idleAnimId;
   switch (state) {
   case 3:
     *(RwV3d*)scratch.sourceFirst = gBtlPartyRecords[unit->charId].unk_1c;
@@ -7566,7 +7566,7 @@ void btlCameraInitStateEscape(int cameraAddress)
   scale = func_00280870(3,1,&mat,0,0,1);
   mat.y = 0.0f;
   btlUnitGetGridSphereCenter(unit,&pos);
-  pos.y = pos.y + 0.8f * (unit->unk_8c * unit->scale);
+  pos.y = pos.y + 0.8f * (unit->height * unit->scale);
   btlCameraLookAtQuat(&pkt.unk,&pos,&mat,&gBtlAxisY);
   tanHalf = FUN_0052e930(1.2f * (0.5f * camera->fovRad));
   scale = scale / tanHalf;
@@ -7643,7 +7643,7 @@ void btlCameraInitStateEscapeMes(BtlCamera* camera)
     offset = 1.5f * radius;
     eye.x -= levelDirection.z * offset;
     eye.z += levelDirection.x * offset;
-    eye.y = actorCenter.y + 0.15f * (actor->unk_8c * actor->scale);
+    eye.y = actorCenter.y + 0.15f * (actor->height * actor->scale);
     btlCameraLookAtQuat(&pose.rot, &eye, &focus, &gBtlAxisY);
 
     range = 5.0f * radius / tanf(gBtlCameraFovDefault * (0.5f * camera->fovRad));
@@ -7997,9 +7997,9 @@ void FUN_002b6070(BtlCamera* camera, f32 firstScale, f32 secondScale)
     down = datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_DOWN);
     btlUnitGetAnimBoundsWorldCenter(unit, &center);
     if (down == 0) {
-        center.y += 0.05f * (unit->unk_8c * unit->scale);
+        center.y += 0.05f * (unit->height * unit->scale);
     } else {
-        center.y -= 0.05f * (unit->unk_8c * unit->scale);
+        center.y -= 0.05f * (unit->height * unit->scale);
     }
 
     RtQuatTransformVectors(&heading, &gBtlAxisZ, 1, &unit->rot);
@@ -8199,7 +8199,7 @@ u32 FUN_002b64d0(BtlCamera* camera, B64CameraWork* work)
                     func_00280200(unit, (s16*)geometry, &position);
                     RtQuatTransformVectors(&dir, &gBtlAxisNegZ, 1, &rotation);
                     unitScale = unit->scale;
-                    length = (f32)geometry->radius2 * unitScale;
+                    length = (f32)geometry->radius * unitScale;
                     scaled.x = dir.x * length;
                     scaled.y = dir.y * length;
                     scaled.z = dir.z * length;

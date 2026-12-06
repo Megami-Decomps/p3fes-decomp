@@ -2500,7 +2500,7 @@ u32 FUN_00305970(u16 skillId, DatUnit* source, DatUnit* target)
     K_ASSERT(skillId < 0x270, 0xac9);
     multiplier = 1.0f;
     success = 0;
-    statuses = gBtlSkillTable[skillId].unk_1c & 0xffffff;
+    statuses = gBtlSkillTable[skillId].badStatusMask & 0xffffff;
     if (gBtlSkillTable[skillId].type == 3)
     {
         count = 0;
@@ -2635,7 +2635,7 @@ u32 FUN_00305970(u16 skillId, DatUnit* source, DatUnit* target)
     {
         return 0;
     }
-    if (gBtlSkillTable[skillId].unk_19 >= 100)
+    if (gBtlSkillTable[skillId].statusRate >= 100)
     {
         success = 1;
     }
@@ -2779,7 +2779,7 @@ u32 FUN_00306510(u16 skillId, DatUnit* attacker, DatUnit* target, u16 mode, u16 
         if (gBtlSkillTable[skillId].type != 2) {
             result = 0;
         } else {
-            K_ASSERT(gBtlSkillTable[skillId].unk_19 >= 100, 0xc05);
+            K_ASSERT(gBtlSkillTable[skillId].statusRate >= 100, 0xc05);
             result = FUN_00305970(skillId, attacker, target);
         }
     }
@@ -4680,7 +4680,7 @@ u32 FUN_0030af00(DatUnit* attacker, DatUnit* target, u16 skillId, u16 flags, u16
         return 0;
     }
     if (gBtlSkillTable[skillId].effectKind == 0 &&
-        !(gBtlSkillTable[skillId].type == 1 && (gBtlSkillTable[skillId].unk_1c & 0x80000) != 0))
+        !(gBtlSkillTable[skillId].type == 1 && (gBtlSkillTable[skillId].badStatusMask & 0x80000) != 0))
     {
         return 0;
     }

@@ -787,9 +787,9 @@ void FUN_003954e0(int channel)
 void FUN_00395550(EvtEventWork* work, u32 arg0, u32 arg1)
 {
     if (work != NULL) {
-        work->unk_670 = 1;
-        work->unk_674 = arg0;
-        work->unk_678 = arg1;
+        work->quadRequest = 1;
+        work->quadX = arg0;
+        work->quadY = arg1;
     }
 }
 
@@ -801,9 +801,9 @@ void FUN_00395570(EvtEventWork* work)
   RwCamera* camera;
   f32 recip;
 
-  if (work->unk_670 != 0) {
-    x = work->unk_674;
-    y = work->unk_678;
+  if (work->quadRequest != 0) {
+    x = work->quadX;
+    y = work->quadY;
     camera = kwlnGetMainCamera();
     recip = 1.0f / camera->nearPlane;
     gEvtDebugQuad[0].u.els.scrVertex.x = (f32)x;
@@ -852,16 +852,16 @@ void FUN_00395570(EvtEventWork* work)
     RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEGOURAUD);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
     RwIm2DRenderPrimitive(rwPRIMTYPEPOLYLINE, gEvtDebugQuad, 5);
-    work->unk_670 = 0;
+    work->quadRequest = 0;
   }
 }
 
 // FUN_003957D0
 void FUN_003957d0(f32 scale, EvtEventWork* work, const RwMatrix* matrix)
 {
-    work->unk_694 = 1;
+    work->axisRequest = 1;
     work->matrix6a0 = *matrix;
-    work->unk_6e0 = scale;
+    work->axisLength = scale;
 }
 
 // FUN_00395810
@@ -869,19 +869,19 @@ void FUN_00395810(EvtEventWork* work)
 {
   RwRGBA color;
 
-  if (work->unk_694 != 0) {
+  if (work->axisRequest != 0) {
     RwRenderStateSet(1, 0);
     RwRenderStateSet(7, 2);
     RwRenderStateSet(0xc, 1);
     RwRenderStateSet(10, 3);
     RwRenderStateSet(0xb, 6);
-    primAxisLine3D(&work->matrix6a0, work->unk_6e0, 1);
+    primAxisLine3D(&work->matrix6a0, work->axisLength, 1);
     color.r = 0x14;
     color.g = 0x14;
     color.b = 0xff;
     color.a = 0xff;
-    primSphereLine3D(&work->matrix6a0.pos, work->unk_6e0 / 6.0f, &color, 1);
-    work->unk_694 = 0;
+    primSphereLine3D(&work->matrix6a0.pos, work->axisLength / 6.0f, &color, 1);
+    work->axisRequest = 0;
   }
 }
 
@@ -897,9 +897,9 @@ void FUN_00395910(EvtEventWork* work)
 void FUN_00395930(EvtEventWork* work, const EvtBezierPath* path, s32 selected)
 {
     if (work != NULL) {
-        work->unk_6ec = 1;
+        work->pathRequest = 1;
         work->debugPath = path;
-        work->unk_6fc = selected;
+        work->pathSelected = selected;
     }
 }
 
@@ -926,7 +926,7 @@ void FUN_00395950(EvtEventWork* work)
 
     if (work != NULL) {
         path = work->debugPath;
-        if (work->unk_6ec == 1) {
+        if (work->pathRequest == 1) {
             RwIm3DVertex vertices[42];
             f32 x[4] = { 0.0f, 3.0f, 6.0f, 9.0f };
             f32 y[4] = { 10.0f, 10.0f, 10.0f, 10.0f };
@@ -947,7 +947,7 @@ void FUN_00395950(EvtEventWork* work)
             }
             for (i = 0; i < pointCount; i++) {
                 point = path->points[i];
-                if (work->unk_6fc == i) {
+                if (work->pathSelected == i) {
                     primSphereLine3D(&point, 15.0f, &colors[1], 1);
                 }
                 if (i == 0 || i % 3 == 0) {
@@ -988,7 +988,7 @@ void FUN_00395950(EvtEventWork* work)
                     func_004f1f80();
                 }
             }
-            work->unk_6ec = 0;
+            work->pathRequest = 0;
         }
     }
 }
@@ -1035,7 +1035,7 @@ void FUN_00395e20(EvtEventWork* work)
 
   curve = work->activeFunctionCurve;
 
-  if (work->unk_6e4 != 0) {
+  if (work->curveRequest != 0) {
     curveA.y = curve->x;
     curveB.y = curve->z;
     curveA.z = curve->y;
@@ -1089,14 +1089,14 @@ void FUN_00395e20(EvtEventWork* work)
       t = t + 0.025f;
     }
 
-    work->unk_6e4 = 0;
+    work->curveRequest = 0;
   }
 }
 
 // FUN_00396250
 void FUN_00396250(EvtEventWork* work, const RwV4d* preview)
 {
-    work->unk_6e4 = 1;
+    work->curveRequest = 1;
     work->activeFunctionCurve = preview;
 }
 

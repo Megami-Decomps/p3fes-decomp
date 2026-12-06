@@ -629,7 +629,7 @@ void btlOrder0029ae40(void)
         {
             actions[BTLORDER_CURRENT]->flags |= 4;
             btlActionSetState(actions[BTLORDER_CURRENT],
-                              actions[BTLORDER_CURRENT]->unk_16);
+                              actions[BTLORDER_CURRENT]->queuedState);
             gBtl->order.turnNo++;
             gBtl->order.flags &= ~8;
         }

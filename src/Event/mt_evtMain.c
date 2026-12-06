@@ -3537,9 +3537,9 @@ s32 FUN_00366f90(s32 action, s16 previousPage, EvtEventWork* menu)
     s32 selection;
     s32 index;
     Resrc* resource;
-    s32 offset = menu->unk_110;
+    s32 offset = menu->cursorRow;
 
-    selection = menu->unk_108 + offset;
+    selection = menu->listTop + offset;
     if (selection == 0) {
         menu->node->byte22 = 0;
     } else if (selection == 1) {
@@ -3549,7 +3549,7 @@ s32 FUN_00366f90(s32 action, s16 previousPage, EvtEventWork* menu)
     } else {
         menu->node->byte22 = 3;
         index = 0;
-        selection = menu->unk_108 + menu->unk_110 - 3;
+        selection = menu->listTop + menu->cursorRow - 3;
         menu->node->targetResourceId = 0;
         for (resource = MT_Scene_GetResListHead(RESRC_TYPE_MODELNPC); resource != NULL; resource = resource->next) {
             if (index == selection) {
@@ -4097,9 +4097,9 @@ s32 FUN_003680e0(s32 mode, s16 arg, EvtEventWork* menu)
             case 5:
             case 4:
             case 3:
-                menu->unk_108 = 0;
-                menu->unk_110 = 0;
-                menu->unk_660 = 3;
+                menu->listTop = 0;
+                menu->cursorRow = 0;
+                menu->listResType = 3;
                 FUN_0036f5f0(10, 0x26, 0xd, menu);
                 break;
             }
@@ -4164,9 +4164,9 @@ s32 FUN_003684d0(s32 mode, s16 arg, EvtEventWork* menu)
 
     child = evtMenuSelectedChild(menu);
     if (menu->selectedField == 6) {
-        menu->unk_108 = 0;
-        menu->unk_110 = 0;
-        menu->unk_660 = 3;
+        menu->listTop = 0;
+        menu->cursorRow = 0;
+        menu->listResType = 3;
         FUN_0036f5f0(10, 0x26, 0xd, menu);
     } else {
         child->payload.h003684d0.byte04 = menu->fields.i[0];
@@ -4269,9 +4269,9 @@ s32 FUN_003688d0(s32 mode, s16 arg, EvtEventWork* menu)
 
     child = evtMenuSelectedChild(menu);
     if (menu->selectedField == 4) {
-        menu->unk_108 = 0;
-        menu->unk_110 = 0;
-        menu->unk_660 = 3;
+        menu->listTop = 0;
+        menu->cursorRow = 0;
+        menu->listResType = 3;
         FUN_0036f5f0(10, 0x26, 0xd, menu);
     } else {
         child->payload.h003688d0.half04 = menu->fields.i[0];
@@ -4303,9 +4303,9 @@ s32 FUN_00368a30(s32 mode, s16 arg, EvtEventWork* menu)
 
     child = evtMenuSelectedChild(menu);
     if (menu->selectedField == 1) {
-        menu->unk_108 = 0;
-        menu->unk_110 = 0;
-        menu->unk_660 = 3;
+        menu->listTop = 0;
+        menu->cursorRow = 0;
+        menu->listResType = 3;
         FUN_0036f5f0(10, 0xd, 7, menu);
     } else {
         child->payload.h00368a30.byte04 = menu->fields.i[0];
@@ -4459,17 +4459,17 @@ s32 FUN_00368f20(s32 mode, s32 key, EvtEventWork* menu)
     if (manager == NULL) {
         return 0;
     }
-    if (menu->unk_108 + menu->unk_110 == 0) {
+    if (menu->listTop + menu->cursorRow == 0) {
         resource = NULL;
     } else {
         resource = NULL;
         count = 0;
         for (type = 0; type < 0x16; type++) {
-            if (menu->unk_660 == type) {
+            if (menu->listResType == type) {
                 resource = resrcMngGetListHead(manager, type);
                 while (resource != NULL) {
                     count++;
-                    if (count == menu->unk_108 + menu->unk_110) {
+                    if (count == menu->listTop + menu->cursorRow) {
                         type = 0x16;
                         break;
                     }
@@ -5367,9 +5367,9 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                 FUN_0036f5f0(7, 0xf, 0xa, menu);
                 break;
             case 10:
-                menu->unk_108 = 0;
-                menu->unk_110 = 0;
-                menu->unk_660 = 8;
+                menu->listTop = 0;
+                menu->cursorRow = 0;
+                menu->listResType = 8;
                 FUN_0036f5f0(0xa, 0xd, 7, menu);
                 break;
             case 28:
@@ -5548,17 +5548,17 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
             case 29:
                 switch (node->kind) {
                 case 47:
-                    menu->unk_108 = 0;
-                    menu->unk_110 = 0;
+                    menu->listTop = 0;
+                    menu->cursorRow = 0;
                     menu->colorHandle = NULL;
-                    menu->unk_660 = 0xa;
+                    menu->listResType = 0xa;
                     FUN_0036f5f0(0xa, 0xd, 7, menu);
                     break;
                 case 49:
-                    menu->unk_108 = 0;
-                    menu->unk_110 = 0;
+                    menu->listTop = 0;
+                    menu->cursorRow = 0;
                     menu->packedHandle = NULL;
-                    menu->unk_660 = 0xb;
+                    menu->listResType = 0xb;
                     FUN_0036f5f0(0xa, 0xd, 7, menu);
                     break;
                 }
@@ -5734,8 +5734,8 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                 }
                 break;
             case 20:
-                menu->unk_108 = 0;
-                menu->unk_110 = 0;
+                menu->listTop = 0;
+                menu->cursorRow = 0;
                 FUN_0036f5f0(0x15, 0xf, 0xa, menu);
                 break;
             }

@@ -24,9 +24,9 @@ typedef struct BtlSkillData
     u8 unk_15;
     s16 spPower;    // 0x16. SP power of FUN_00303130
     u8 type;        // 0x18
-    u8 unk_19;      // 0x19
+    u8 statusRate;  // 0x19. Base chance in percent of the bad status the skill inflicts: 100 or more always lands, otherwise FUN_0030fc40's formula decides (FUN_00305970; damage-formula term 18)
     u8 unk_1a[2];
-    u32 unk_1c;     // 0x1c
+    u32 badStatusMask; // 0x1c. Bad-status set as UNIT_BADSTATUS_* bits (low 24 bits): inflicted by type 1 skills (type 3 picks one bit at random), cured by type 2 skills; a type 1 skill with the DEAD bit is an instant-death skill (func_002d6620, FUN_0030af00)
     u32 conditions; // 0x20 bitmask checked against each target's resist flags
     u8 unk_24;      // 0x24
     u8 unk_25[3];

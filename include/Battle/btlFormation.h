@@ -61,8 +61,8 @@ typedef struct BtlFormationPlacement
 {
     u8 unk_00[0x20];
     RwV3d offset;      // 0x20
-    f32 unk_2c;        // 0x2c
-    f32 unk_30;        // 0x30
+    f32 height;        // 0x2c. Height of the unit the placement follows (func_002b99d0 uses half of it, scaled, as the vertical half extent); same retail layout as BtlFormationWork
+    f32 radius;        // 0x30. Sphere radius of that unit (scaled by the unit's scale in func_002b99d0)
     RwV3d position;    // 0x34
     RtQuat rotation;   // 0x40
     f32 scale;         // 0x50

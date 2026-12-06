@@ -908,7 +908,7 @@ BtlPacket* btlPacketFindWaitingByUid(u64 uid, u64 mask)
         while (packet != NULL)
         {
             if (uid == (packet->uid & mask) &&
-                (packet->unk_47 & BTLPACKET_FLAG_WAIT_TARGET))
+                (packet->flags & BTLPACKET_FLAG_WAIT_TARGET))
             {
                 return packet;
             }

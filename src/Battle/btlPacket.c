@@ -177,7 +177,7 @@ BtlPacket* btlPacketFindFirstByActionUID(u64 actionUID, u64 mask)
         while (curr != NULL)
         {
             if (actionUID == (curr->actionUID & mask) &&
-                curr->unk_47 & (1 << 5))
+                curr->flags & (1 << 5))
             {
                 return curr;
             }
@@ -265,10 +265,10 @@ void btlPacket0027e4d0()
 
         while (curr != NULL)
         {
-            flags = curr->unk_47;
+            flags = curr->flags;
             if (flags & (1 << 0))
             {
-                curr->unk_47 = flags | (1 << 2);
+                curr->flags = flags | (1 << 2);
             }
 
             curr = curr->prev;
@@ -289,7 +289,7 @@ static inline BtlPacket* btlPacketFindWaitTarget(u64 value, u32 useActionUid)
         {
             uid = useActionUid ? packet->actionUID : packet->uid;
             if (value == (uid & 0x3fffffffffffffffULL) &&
-                (packet->unk_47 & BTLPACKET_FLAG_WAIT_TARGET))
+                (packet->flags & BTLPACKET_FLAG_WAIT_TARGET))
             {
                 return packet;
             }
@@ -308,7 +308,7 @@ static inline BtlPacket* btlPacketFindWaitTargetById(u16 id)
         for (packet = gBtl->packetLists[i].head; packet != NULL; packet = packet->next)
         {
             if ((u16)packet->id == id &&
-                (packet->unk_47 & BTLPACKET_FLAG_WAIT_TARGET))
+                (packet->flags & BTLPACKET_FLAG_WAIT_TARGET))
             {
                 return packet;
             }
@@ -368,7 +368,7 @@ u32 btlPacketCheckWaitCondition(BtlPacketWaitCondition* condition, s32 frameCoun
         {
             break;
         }
-        if (packet->unk_45 == BTLPACKET_STATE_UPDATE)
+        if (packet->state == BTLPACKET_STATE_UPDATE)
         {
             break;
         }
@@ -400,7 +400,7 @@ u32 btlPacketCheckWaitCondition(BtlPacketWaitCondition* condition, s32 frameCoun
         {
             break;
         }
-        if (packet->unk_45 == BTLPACKET_STATE_UPDATE)
+        if (packet->state == BTLPACKET_STATE_UPDATE)
         {
             break;
         }
@@ -435,7 +435,7 @@ u32 btlPacketCheckWaitCondition(BtlPacketWaitCondition* condition, s32 frameCoun
         {
             break;
         }
-        callback = packet->unk_74;
+        callback = packet->conditionFunc;
         if (callback != NULL)
         {
             result = callback(packet->workData);
@@ -455,7 +455,7 @@ u32 btlPacketCheckWaitCondition(BtlPacketWaitCondition* condition, s32 frameCoun
         {
             break;
         }
-        callback = packet->unk_74;
+        callback = packet->conditionFunc;
         if (callback != NULL)
         {
             result = callback(packet->workData);
@@ -495,7 +495,7 @@ BtlPacket* btlPacketCreate(u32 id, s32 workDataSize)
         packet->workData = &packet[1];
     }
 
-    packet->unk_47 |= BTLPACKET_FLAG_AUTO_DESTROY |
+    packet->flags |= BTLPACKET_FLAG_AUTO_DESTROY |
                       BTLPACKET_FLAG_10 |
                       BTLPACKET_FLAG_WAIT_TARGET;
 
@@ -507,11 +507,11 @@ BtlPacket* btlPacketCreate(u32 id, s32 workDataSize)
 u64 btlPacketRegister(BtlPacket* packet, u8 type)
 {
     packet->uid = btlGetUID();
-    packet->unk_4c = 0;
+    packet->frameCount = 0;
     packet->unk_50 = 0;
-    packet->unk_45 = BTLPACKET_STATE_PRE_UPDATE_CONDITIONS;
+    packet->state = BTLPACKET_STATE_PRE_UPDATE_CONDITIONS;
     packet->type = type;
-    packet->unk_47 = packet->unk_47 | BTLPACKET_FLAG_REGISTERED;
+    packet->flags = packet->flags | BTLPACKET_FLAG_REGISTERED;
 
     if (packet->initFunc != NULL)
     {
@@ -560,7 +560,7 @@ static inline void btlPacketTeardown(BtlPacket* packet)
     {
         packet->destroyFunc(packet->workData);
     }
-    if (packet->unk_47 & BTLPACKET_FLAG_REGISTERED)
+    if (packet->flags & BTLPACKET_FLAG_REGISTERED)
     {
         u8 type;
 
@@ -595,7 +595,7 @@ void btlPacketUpdate(BtlPacket* packet)
     {
         return;
     }
-    flags = packet->unk_47;
+    flags = packet->flags;
     if ((flags & BTLPACKET_FLAG_REGISTERED) == 0)
     {
         return;
@@ -605,21 +605,21 @@ void btlPacketUpdate(BtlPacket* packet)
         btlPacketTeardown(packet);
         return;
     }
-    frameCount = packet->unk_4c;
-    packet->unk_4c = frameCount + 1;
-    switch (packet->unk_45)
+    frameCount = packet->frameCount;
+    packet->frameCount = frameCount + 1;
+    switch (packet->state)
     {
     case BTLPACKET_STATE_PRE_UPDATE_CONDITIONS:
         if (btlPacketWaitsMet((BtlPacketWaitCondition*)packet, frameCount) == 0)
         {
             return;
         }
-        packet->unk_45 = BTLPACKET_STATE_PRE_UPDATE_DELAY;
+        packet->state = BTLPACKET_STATE_PRE_UPDATE_DELAY;
         /* fall through */
     case BTLPACKET_STATE_PRE_UPDATE_DELAY:
         if (packet->preUpdateDelay <= 0)
         {
-            packet->unk_45 = BTLPACKET_STATE_UPDATE;
+            packet->state = BTLPACKET_STATE_UPDATE;
         }
         else
         {
@@ -630,7 +630,7 @@ void btlPacketUpdate(BtlPacket* packet)
     case BTLPACKET_STATE_UPDATE:
         if (packet->updateFunc(packet->workData) != 0)
         {
-            packet->unk_45 = BTLPACKET_STATE_POST_UPDATE_CONDITIONS;
+            packet->state = BTLPACKET_STATE_POST_UPDATE_CONDITIONS;
         }
         else
         {
@@ -643,7 +643,7 @@ void btlPacketUpdate(BtlPacket* packet)
         {
             return;
         }
-        packet->unk_45 = BTLPACKET_STATE_POST_UPDATE_DELAY;
+        packet->state = BTLPACKET_STATE_POST_UPDATE_DELAY;
         /* fall through */
     case BTLPACKET_STATE_POST_UPDATE_DELAY:
         if (packet->postUpdateDelay <= 0)
@@ -699,7 +699,7 @@ void btlPacketDestroyAll()
             {
                 packet->destroyFunc(packet->workData);
             }
-            if (packet->unk_47 & BTLPACKET_FLAG_REGISTERED)
+            if (packet->flags & BTLPACKET_FLAG_REGISTERED)
             {
                 type = packet->type;
                 if (packet->prev != NULL)
@@ -757,7 +757,7 @@ BtlPacket* btlPacketCreatePostUpdatePacket(void)
             wait[j].type = BTLPACKET_WAIT_ALWAYS;
         }
     }
-    packet->unk_47 |= BTLPACKET_FLAG_AUTO_DESTROY |
+    packet->flags |= BTLPACKET_FLAG_AUTO_DESTROY |
                       BTLPACKET_FLAG_10 |
                       BTLPACKET_FLAG_WAIT_TARGET;
     packet->updateFunc = btlPacket0027f2e0;
@@ -811,7 +811,7 @@ BtlPacket* btlPacketCreateCallbackPacket(BtlPacketUpdateFunc callback, void* dat
         }
     }
     packet->workData = &packet[1];
-    packet->unk_47 |= BTLPACKET_FLAG_AUTO_DESTROY |
+    packet->flags |= BTLPACKET_FLAG_AUTO_DESTROY |
                       BTLPACKET_FLAG_10 |
                       BTLPACKET_FLAG_WAIT_TARGET;
     packet->updateFunc = btlPacketInvokeCallback;
@@ -844,7 +844,7 @@ void btlPacketResetUnit(BtlUnit* unit)
     unit->cols[4] = unit->cols[0];
 
     unit->fadeFrames = 0;
-    unit->unk_54 = gZeroVector3;
+    unit->lightPos = gZeroVector3;
     unit->unk_70.imag.x = 0.0f;
     unit->unk_70.imag.y = 0.0f;
     unit->unk_70.imag.z = 0.0f;

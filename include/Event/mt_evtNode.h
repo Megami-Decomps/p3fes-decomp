@@ -2021,7 +2021,7 @@ typedef struct EvtEventWork
     s32 state;                      // 0xd4: current menu id
     s32 menuId;                     // 0xd8
     s32 editMode;                   // 0xdc
-    u32 menuArg;                    // 0xe0: layer index, FUN_0038a220(menuArg) is the text depth
+    u32 layer;                      // 0xe0: draw layer of the menu page, the index in the menu stack that FUN_00385860 is called with; FUN_0038a220(layer) = 100 - layer * 10 is the text depth
     s32 wordE4;                     // 0xe4
     u32 editWindow;                 // 0xe8: window opened by the last edit page
     u32 wordEC;                     // 0xec: cleared by the per-frame node update
@@ -2031,9 +2031,9 @@ typedef struct EvtEventWork
     u32 wordFC;                     // 0xfc
     u32 word100;                    // 0x100
     s32 cursor104;                  // 0x104
-    s32 unk_108;                    // 0x108
+    s32 listTop;                    // 0x108: index of the first visible row of the list page (selection = listTop + cursorRow, FUN_00366f90); FUN_0036f680 scrolls it only at the page edges (its listTop parameter)
     u8 unk_10c[0x4];                // 0x10c
-    s32 unk_110;                    // 0x110
+    s32 cursorRow;                  // 0x110: cursor row inside the visible page, 0 to pageSize - 1 (FUN_0036f680 moves it first and calls it pageTop)
     s32 word114;                    // 0x114
     s32 cursor118;                  // 0x118
     s32 itemCount;                  // 0x11c
@@ -2109,25 +2109,25 @@ typedef struct EvtEventWork
     };
     s32 resourceSel;                // 0x658: requested resource mode (FUN_0038a730 applies it)
     u32 unk_65c;                    // 0x65c: resource mode (0 -> 0x1e58, 1 -> 0x1e59)
-    s32 unk_660;                    // 0x660
+    s32 listResType;                // 0x660: resource type of the list the page shows, set when a page opens (3 RESRC_TYPE_MODELNPC, 8, 0xa RESRC_TYPE_MODELFLD, 0xb RESRC_TYPE_11); MT_Scene_GetTotalResInList(listResType) counts the rows
     u8 unk_664[0xc];                // 0x664
-    u32 unk_670;                    // 0x670: set to 1 by FUN_00395550
-    u32 unk_674;                    // 0x674
-    u32 unk_678;                    // 0x678
+    u32 quadRequest;                // 0x670: one-shot request, set to 1 by FUN_00395550; FUN_00395570 draws the 0x200 square outline at (quadX, quadY) and clears it
+    u32 quadX;                      // 0x674: x of the square's top-left corner (FUN_00395550 arg 0)
+    u32 quadY;                      // 0x678: y of the square's top-left corner (FUN_00395550 arg 1)
     u32 unk_67c;                    // 0x67c: set to 1 by FUN_00395910
     u32 effectPending;              // 0x680: a polygon-movie effect start is waiting (FUN_00396270)
     RwV3d effectOffset;             // 0x684: offset the effect is placed at
     f32 effectScale;                // 0x690: effect scale (FUN_00396270)
-    u32 unk_694;                    // 0x694: set to 1 by FUN_003957d0
+    u32 axisRequest;                // 0x694: one-shot request, set to 1 by FUN_003957d0; FUN_00395810 draws the axes of matrix6a0 and a marker sphere, then clears it
     u8 unk_698[0x8];                // 0x698
     RwMatrix matrix6a0;             // 0x6a0
-    f32 unk_6e0;                    // 0x6e0
-    u32 unk_6e4;                    // 0x6e4: set to 1 by FUN_00396250
+    f32 axisLength;                 // 0x6e0: axis length (the length argument of primAxisLine3D; the marker sphere radius is a sixth of it)
+    u32 curveRequest;               // 0x6e4: one-shot request, set to 1 by FUN_00396250; FUN_00395e20 draws the curve preview of activeFunctionCurve and clears it
     const RwV4d* activeFunctionCurve; // 0x6e8: control point pairs used by the curve drawer
-    u32 unk_6ec;                    // 0x6ec: set to 1 by FUN_00395930
+    u32 pathRequest;                // 0x6ec: one-shot request, set to 1 by FUN_00395930; FUN_00395950 draws debugPath and clears it
     const EvtBezierPath* debugPath;  // 0x6f0: path FUN_00395950 draws, set by FUN_00395930
     u8 unk_6f4[0x8];                // 0x6f4
-    u32 unk_6fc;                    // 0x6fc
+    u32 pathSelected;               // 0x6fc: index of the selected path point (FUN_00395930 selected argument); FUN_00395950 draws it with a larger sphere
     u8 unk_700[0x10];               // 0x700
     void* effectTable;              // 0x710: effect slot table (FUN_00365cd0)
     u8 unk_714[0x68];               // 0x714

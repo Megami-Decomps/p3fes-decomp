@@ -310,7 +310,7 @@ BtlPacket* FUN_002dbfe0(u16 resource)
 {
     BtlPacket* packet = btlPacketCreate(0x803, 8);
     BtlTargetCdWork* work;
-    packet->unk_47 &= (u8)~BTLPACKET_FLAG_AUTO_DESTROY;
+    packet->flags &= (u8)~BTLPACKET_FLAG_AUTO_DESTROY;
     packet->updateFunc = FUN_002dbeb0;
     work = (BtlTargetCdWork*)packet->workData;
     work->resource = (datGetScenarioMode() != 0) ? 2 : resource;
@@ -1022,7 +1022,7 @@ BtlPacket* btlSoundCreateSkillSEPacket(u16 skillId, u16 flags)
     BtlSoundPacketSkillSE* work;
 
     packet = btlPacketCreate(BTLSOUND_PACKET_SKILLSE, sizeof(BtlSoundPacketSkillSE));
-    packet->unk_47 &= ~(1 << 0);
+    packet->flags &= ~(1 << 0);
     packet->initFunc = btlSoundInitSkillSEPacket;
     packet->updateFunc = btlSoundUpdateSkillSEPacket;
     work = (BtlSoundPacketSkillSE*)packet->workData;
@@ -1648,7 +1648,7 @@ u32 FUN_002de4e0(BtlAction* action)
     hp = datCalcGetHp(datUnit);
     maxHp = datCalcGetMaxHp(datUnit);
     hpPercent = hp * 100 / maxHp;
-    if (hpPercent > 0x46 && (s32)action->unk_20 < 3)
+    if (hpPercent > 0x46 && (s32)action->turnCount < 3)
     {
         switch (action->unit->charId)
         {
@@ -3895,7 +3895,7 @@ BtlPacket* btlSoundCreateWaitPacket(void)
     BtlSoundWaitWork* work;
 
     packet = btlPacketCreate(0xa00, 8);
-    packet->unk_47 &= 0xfe;
+    packet->flags &= 0xfe;
     packet->updateFunc = FUN_002e2920;
     work = (BtlSoundWaitWork*)packet->workData;
     work->result = 0;

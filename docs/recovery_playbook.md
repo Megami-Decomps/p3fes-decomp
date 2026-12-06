@@ -417,7 +417,7 @@ The caller evidence settles the ABI: the retail image contains 19 direct `jal` w
 | `00356c70` | `00356d80`: same +`9e0` resume sequence | an earlier batch's typed draft nd 8 → 0 (860 B). |
 | `00357550` | `003576cc`: same +`9e0` resume sequence | Legacy alias exact. Canonical `s32` nd 11; canonical `s16` stays exact without the alias. |
 
-The reduced resume probe calls `func_002831c0(unit, 0)` and then `btlUnitAnimate(unit, unit->unk_9e0, 0, unit->unk_9e4, unit->unk_9e8)`.
+The reduced resume probe calls `func_002831c0(unit, 0)` and then `btlUnitAnimate(unit, unit->idleAnimId, 0, unit->idleAnimSpeed, unit->idleAnimMode)`.
 It produces `lb a3, 9e8; move a0, unit; lh a1, 9e0; move a2, zero; lwc1 f12, 9e4` with `s16`; `s32` loads the ID first. Old-style declarations instead promote the `f32` speed to double (tested on the resume probe and motion command), unlike the approved old-style cases with only integer arguments. No split declaration, wrapper, or per-call alias is needed.
 
 ## Caller disagreement: `datGetEquipmentId` (`0016F630`)

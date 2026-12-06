@@ -102,11 +102,11 @@ struct BtlAction
     u16 oldState;            // 0x10
     u16 pendingStateTimer;   // 0x12
     u16 state;              // 0x14
-    s16 unk_16;              // 0x16
+    s16 queuedState;         // 0x16. State the action is switched to when the order reaches it in STANDBY (btlOrder0029ae40): REINFORCE, ASSIST or ANALYZE queued by the battle timers (FUN_002dae30), ROUNDUP queued by btlActionUpdateStateRoundUpMes
     u16 flags;              // 0x18
     u16 unk_1a;              // 0x1a
     u32 stateTimer;          // 0x1c
-    u32 unk_20;              // 0x20
+    u32 turnCount;           // 0x20. Turns the unit has finished (btlActionUpdateStateEnd increments it); the AI conditions TURN and TURN_O compare it, SENSEI needs 0
     s32 idleWeaponAnimTimer; // 0x24
     u8 unk_28;               // 0x28
     u8 unk_29;               // 0x29
@@ -120,10 +120,10 @@ struct BtlAction
     u8 unk_c9;               // 0xc9
     u8 unk_ca;               // 0xca
     u8 unkData3b[0x01];
-    u16 unk_cc;              // 0xcc
-    u16 unk_ce;              // 0xce
+    u16 hitOutcome;          // 0xcc. Outcome of the hit test (FUN_00309490), stored by func_002d6620: 1 hit, 4 miss, 0x100 block, 0x200 repel, 0x400 absorb (func_002d6620 also tests 2, which FUN_00309490 does not return)
+    u16 hitKind;             // 0xce. Kind of the hit (FUN_0030a740), stored by func_002d6620: 1 plain, 2 critical, 4 hit on the target's affinity bit 0x8000000, 8 weapon double strike, 0x10 on the repel branch; 2 and 4 knock the target down (FUN_0030b130)
     u32 unk_d0;              // 0xd0. Nonzero while the action still has a live target
-    s32 unk_d4;              // 0xd4
+    s32 repelled;            // 0xd4. 1 on the TARGET's action when it repelled the hit (outcome 0x200): func_002d6620 then rerolls the hit against the attacker
     u32 unk_d8;              // 0xd8
     s16 messageId;           // 0xdc. Cast message id; low 12 bits of a 0x2000-class action command
     s16 unk_de;              // 0xde

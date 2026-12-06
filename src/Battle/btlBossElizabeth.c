@@ -579,7 +579,7 @@ BtlPacket* btlBossCreateLoadPakPacket(void)
 
     packet = btlPacketCreate(BTLBOSS_PACKET_LOADPAK, 0);
 
-    packet->unk_47 &= ~(1 << 0);
+    packet->flags &= ~(1 << 0);
     packet->initFunc = btlBossInitLoadPakPacket;
     packet->updateFunc = btlBossUpdateLoadPakPacket;
 
@@ -1127,8 +1127,8 @@ void btlBossOnUnitLoad(void)
             case 0xf2:
                 func_002d3fe0(unit);
                 func_002831c0(unit, 0);
-                resumeMode = unit->unk_9e8;
-                btlUnitAnimate(unit, unit->unk_9e0, 0, unit->unk_9e4, resumeMode);
+                resumeMode = unit->idleAnimMode;
+                btlUnitAnimate(unit, unit->idleAnimId, 0, unit->idleAnimSpeed, resumeMode);
                 FUN_00287510(unit);
                 btlUnitSetPos(unit, &gZeroVector3);
                 break;
@@ -2263,7 +2263,7 @@ s32 btlBossStartScriptProcedure(BtlAction* action, u16 kind)
     KwlnTask* task;
     ScrData* scr;
 
-    if (gBtl->bossVoiceActionId[kind] == action->id && gBtl->bossVoiceActionTarget[kind] == action->unk_20)
+    if (gBtl->bossVoiceActionId[kind] == action->id && gBtl->bossVoiceActionTarget[kind] == action->turnCount)
     {
         return 0;
     }
@@ -2301,7 +2301,7 @@ s32 btlBossStartScriptProcedure(BtlAction* action, u16 kind)
     kwlnTaskAddChild(gBtl->btlTask, task);
     gBtl->bossPakTask = task;
     gBtl->bossVoiceActionId[kind] = action->id;
-    gBtl->bossVoiceActionTarget[kind] = action->unk_20;
+    gBtl->bossVoiceActionTarget[kind] = action->turnCount;
     return 1;
 }
 
@@ -2714,9 +2714,9 @@ u32 btlBossUnitsSameGenus(BtlUnit* first, BtlUnit* second)
 
 void FUN_002fddb0(BtlUnit* unit, RwV3d* position)
 {
-    position->x = (f32)(unit->unk_94 * 25 - 0x6d6);
+    position->x = (f32)(unit->cellX * 25 - 0x6d6);
     position->y = unit->pos.y;
-    position->z = (f32)(unit->unk_96 * 25 - 0x6d6);
+    position->z = (f32)(unit->cellZ * 25 - 0x6d6);
     position->z = unit->sphereRadius * unit->scale + 200.0f + position->z;
 }
 

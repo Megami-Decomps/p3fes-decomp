@@ -467,13 +467,13 @@ u32 btlEffectFreeEntry(int pool, u16 *entry)
 }
 
 // FUN_002BBBC0
-void btlUnitResourceClearFlag(void** units)
+void btlUnitResourceClearFlag(BtlEffectPool* pool)
 {
     u32 index;
 
     for (index = 0; index < 0x30; index++)
     {
-        *(u16*)units[index] &= ~0x200;
+        pool->node[index]->flags &= ~0x200;
     }
 }
 
@@ -814,7 +814,7 @@ BtlPacket *btlEffectCreateLoadPacket(void)
   BtlPacket *packet;
 
   packet = btlPacketCreate(0x306, 0);
-  packet->unk_47 = packet->unk_47 & 0xfe;
+  packet->flags = packet->flags & 0xfe;
   packet->initFunc = func_002bc420;
   packet->updateFunc = func_002bc480;
   return packet;
@@ -1128,7 +1128,7 @@ BtlPacket* btlPacketCreateUnitCounter(BtlUnit* unit, u8 mode, s16 value)
     BtlGaugeWork* work;
 
     packet = btlPacketCreate(0x500, sizeof(BtlGaugeWork));
-    packet->unk_47 &= ~0x10;
+    packet->flags &= ~0x10;
     packet->initFunc = LAB_002bd060;
     packet->updateFunc = func_002bd080;
     packet->destroyFunc = LAB_002bd210;
@@ -1181,7 +1181,7 @@ BtlPacket* btlPacketCreateHpRatio(BtlUnit* unit)
     BtlUnit** work;
 
     packet = btlPacketCreate(0x501, sizeof(*work));
-    packet->unk_47 &= ~0x10;
+    packet->flags &= ~0x10;
     packet->initFunc = btlFormationInit0501Packet;
     packet->updateFunc = func_002bd2e0;
     packet->destroyFunc = btlFormationDestroy0501Packet;
@@ -1860,8 +1860,8 @@ u32 func_002be9e0(FormationMenuState* menu, BtlAction* action)
         break;
     case 2:
         action->target.commandId = 3;
-        action->target.unk_38 = menu->selectedEntry + 0xfa1;
-        skill = datCalcGetSkillCardSkillId(action->target.unk_38);
+        action->target.itemId = menu->selectedEntry + 0xfa1;
+        skill = datCalcGetSkillCardSkillId(action->target.itemId);
         action->target.specificId = skill;
         result = 3;
         break;
@@ -2072,7 +2072,7 @@ void* btlEffectUpdateBattleCommandCalcTask(KwlnTask* task)
                 work->state = 3;
                 break;
             case 3:
-                action->target.unk_38 = result.value0;
+                action->target.itemId = result.value0;
                 action->target.specificId = datCalcGetSkillCardSkillId(result.value0);
                 work->state = 3;
                 break;
@@ -2085,7 +2085,7 @@ void* btlEffectUpdateBattleCommandCalcTask(KwlnTask* task)
                 }
                 break;
             case 5:
-                action->target.unk_3c = result.value2;
+                action->target.personaId = result.value2;
                 work->state = 5;
                 break;
             case 10:
@@ -2455,7 +2455,7 @@ BtlPacket* btlEffectCreateBattlePanelLoadPacket(void)
     BtlPacket* packet;
 
     packet = btlPacketCreate(0x508, 4);
-    packet->unk_47 = packet->unk_47 & 0xfe;
+    packet->flags = packet->flags & 0xfe;
     packet->updateFunc = func_002bfb90;
     *(s32*)packet->workData = 0;
     return packet;
@@ -2963,8 +2963,8 @@ void func_002c0ac0(BtlAction* action, BtlTargetSelection* selection)
             skillId = action->target.specificId;
             if (gBtlSkillTable[skillId].kind == 0) {
                 if (gBtlSkillTable[skillId].type == 2) {
-                    if (gBtlSkillTable[skillId].unk_1c != 0) {
-                        status = gBtlSkillTable[skillId].unk_1c;
+                    if (gBtlSkillTable[skillId].badStatusMask != 0) {
+                        status = gBtlSkillTable[skillId].badStatusMask;
                         for (i = 0; i < selection->count; i++) {
                             if (datCalcChkBadStatus(selection->entries[i]->unit->datUnit, status) != 0) {
                                 selection->selected = i;
@@ -3550,7 +3550,7 @@ s32 btlCond_SENSEI(BtlAction* action)
 {
     u8 genus;
 
-    if ((s32)(action)->unk_20 > 0)
+    if ((s32)(action)->turnCount > 0)
         return 0;
     genus = (u8)(action)->unit->genus;
     switch (genus) {
@@ -3787,13 +3787,13 @@ s32 btlCond_ENGROUP(BtlAction *action, u32 conditionValue) {
 // FUN_002C24D0
 bool btlCond_TURN(BtlAction* action, u32 conditionValue)
 {
-    return conditionValue >= (action)->unk_20;
+    return conditionValue >= (action)->turnCount;
 }
 
 // FUN_002C24F0
 bool btlCond_TURN_O(BtlAction* action, u32 conditionValue)
 {
-    return conditionValue <= (action)->unk_20;
+    return conditionValue <= (action)->turnCount;
 }
 
 // FUN_002C2510

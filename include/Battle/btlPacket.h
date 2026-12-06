@@ -82,9 +82,9 @@ typedef struct BtlPacket BtlPacket;
 // parentUID is used directly by packet producers.
 struct BtlPacket
 {
-    u8 unk_00;                                // 0x00. First pre-update wait type.
+    u8 waitType;                              // 0x00. Type of the first pre-update wait condition (BtlPacketWaitType), flattened next to parentUID like BtlPacketWaitCondition.type
     u8 unk_01[7];
-    union /* tagged: unk_00 */
+    union /* tagged: waitType */
     {
         u64 parentUID;                        // 0x08. UID for the UID wait types.
         u16 waitPacketId;                     // 0x08. ID for the packet-ID wait types.
@@ -93,12 +93,12 @@ struct BtlPacket
     BtlPacketWaitCondition postUpdateWaits[2]; // 0x20
     u32 id;                                   // 0x40. See BTLPACKET_MAKE_ID.
     u8 type;                                  // 0x44. See BtlPacketType.
-    u8 unk_45;                                // 0x45. See BtlPacketState.
+    u8 state;                                 // 0x45. Update phase (BtlPacketState): btlPacketUpdate switches on it, btlPacketRegister resets it
     u8 unk_46;                                // 0x46. Nonzero prevents updates.
-    u8 unk_47;                                // 0x47. See BTLPACKET_FLAG_*.
+    u8 flags;                                 // 0x47. Bit mask of BTLPACKET_FLAG_*
     s16 preUpdateDelay;                       // 0x48
     s16 postUpdateDelay;                      // 0x4a
-    s32 unk_4c;                               // 0x4c. Frame count.
+    s32 frameCount;                           // 0x4c. Updates since btlPacketRegister: btlPacketUpdate adds 1 per tick and hands the old value to the wait checks (BTLPACKET_WAIT_FRAME_REACHED)
     s32 unk_50;                               // 0x50. Failed update count.
     s32 unk_54;                               // 0x54
     u64 uid;                                  // 0x58
@@ -106,7 +106,7 @@ struct BtlPacket
     BtlPacketInitFunc initFunc;               // 0x68
     BtlPacketUpdateFunc updateFunc;           // 0x6c
     BtlPacketDestroyFunc destroyFunc;         // 0x70
-    BtlPacketConditionFunc unk_74;            // 0x74
+    BtlPacketConditionFunc conditionFunc;     // 0x74. Predicate other packets call through BTLPACKET_WAIT_PACKET_UID_CALLBACK / BTLPACKET_WAIT_ACTION_UID_CALLBACK (set by btlFormationCreatePacket)
     void* workData;                           // 0x78. Owned within this allocation.
     BtlPacket* next;                          // 0x7c. Toward the list tail.
     BtlPacket* prev;                          // 0x80. Toward the list head.

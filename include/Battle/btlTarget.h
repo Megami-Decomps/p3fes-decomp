@@ -15,11 +15,11 @@ typedef struct BtlTarget
     u8 unk_31;
     u16 targetedCount;              // 0x32
     u16 commandId;                  // 0x34. Current command in target mode (attack, skills, ...)
-    u16 specificId;                 // 0x36. Id depending of the current command. Ex: if the cmd is item, then it will be the item id
-    u16 unk_38;
+    u16 specificId;                 // 0x36. Id depending on the current command: the skill id for the attack, skill and item commands (for the item command it is the skill of the item card, datCalcGetSkillCardSkillId(itemId); the item itself is in itemId)
+    u16 itemId;                     // 0x38. Item id of the item command (the menu stores selectedEntry + 0xfa1, the AI script its parameter); specificId then holds the item's skill. The action's record packet (FUN_002d8110) takes one of this item from the inventory
     u16 originalSpecificId;          // 0x3a
-    u16 unk_3c;                     // 0x3c. Persona id for the persona command
-    u16 unk_3e[3];                  // 0x3e
+    u16 personaId;                  // 0x3c. Persona id for the persona command (the command result's value2; passed to btlUnitInitPersona)
+    u16 summonIds[3];               // 0x3e. Unit ids the summon action creates, up to three, 0 ends the list (btlActionUpdateStateSummon)
     u16 oldCommandId;               // 0x44
     u16 oldSpecificId;              // 0x46
     u16 rewardPersonaId;            // 0x48
@@ -35,8 +35,8 @@ typedef struct BtlTargetResult
     u32 statusFlags;
     u32 otherStatusFlags;
     u32 baseValue;
-    s16 unk_14;            /* 0x14. HP the user drains with this hit (abs(hpDelta) for effect kinds 0xc/0xd). s16: retail reads it with lh (0x00293dac, 0x00293e00) */
-    s16 unk_16;            /* 0x16. SP the user drains (0x00293dbc, 0x00293e08) */
+    s16 drainHp;           /* 0x14. HP the user drains with this hit (abs(hpDelta) for effect kinds 0xc/0xd), healed to the user by the Skill state after the hit. s16: retail reads it with lh (0x00293dac, 0x00293e00) */
+    s16 drainSp;           /* 0x16. SP the user drains with this hit (abs(spDelta) for SP effect kinds 0xc/0xd), healed like drainHp (0x00293dbc, 0x00293e08) */
     s8 callbackResult;
     s8 damageType;
     u16 flags;

@@ -530,7 +530,7 @@ void func_002c6a00(BtlAction *action, BtlTarget *target, u16 command)
     case 0x1000:
         target->commandId = 9;
         target->specificId = 0x155;
-        target->unk_3e[0] = command & ~0xf000;
+        target->summonIds[0] = command & ~0xf000;
         break;
     case 0x2000:
         action->messageId = command & ~0xf000;
@@ -800,7 +800,7 @@ u32 btlAICommandScriptSetSkillAction(void)
     skillId = scrGetIntPara(0);
     if (skillId >= 0) {
         action->target.commandId = 3;
-        action->target.unk_38 = skillId;
+        action->target.itemId = skillId;
         action->target.specificId = datCalcGetSkillCardSkillId((u16)skillId);
     } else {
         func_002c6a00(action, &action->target, 0x8002);
@@ -850,7 +850,7 @@ u32 func_002c7540(void)
     action = scrGetUnkF0();
     action->target.commandId = 9;
     action->target.specificId = 0x155;
-    action->target.unk_3e[0] = scrGetIntPara(0);
+    action->target.summonIds[0] = scrGetIntPara(0);
     result = gBtlAiPickTable[8].callback(action, 0);
     if (result == 0) {
         gBtlAiPickTable[0].callback(action, 0);
@@ -867,8 +867,8 @@ u32 func_002c75d0(void)
     action = scrGetUnkF0();
     action->target.commandId = 9;
     action->target.specificId = 0x155;
-    action->target.unk_3e[0] = scrGetIntPara(0);
-    action->target.unk_3e[1] = scrGetIntPara(1);
+    action->target.summonIds[0] = scrGetIntPara(0);
+    action->target.summonIds[1] = scrGetIntPara(1);
     result = gBtlAiPickTable[8].callback(action, 0);
     if (result == 0) {
         gBtlAiPickTable[0].callback(action, 0);
@@ -4124,7 +4124,7 @@ u32 func_002cda10(void)
 s32 btlScriptGetSameSideUnitValue(void) {
     BtlAction *action = scrGetUnkF0();
     u32 *r = (u32 *)btlActionFindByCharIdAndStatus((u16)((u32)scrGetIntPara(0) & 0xFFFF), (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x80000);
-    scrSetIntReturnVal((s32)(r != 0 ? ((BtlAction *)r)->unk_20 : 0));
+    scrSetIntReturnVal((s32)(r != 0 ? ((BtlAction *)r)->turnCount : 0));
     return 1;
 }
 
@@ -4143,7 +4143,7 @@ s32 btlScriptGetOppositeSideUnitValue(void) {
         shift = 0;
     }
     r = (u32 *)btlActionFindByCharIdAndStatus((u16)((u32)scrGetIntPara(0) & 0xFFFF), (u32)((1 << shift) & 0xffff), 0x80000);
-    scrSetIntReturnVal((s32)(r != 0 ? ((BtlAction *)r)->unk_20 : 0));
+    scrSetIntReturnVal((s32)(r != 0 ? ((BtlAction *)r)->turnCount : 0));
     return 1;
 }
 #pragma pop
@@ -5409,9 +5409,9 @@ u32 func_002d05c0(void)
         action->target.commandId = 9;
         break;
     }
-    action->target.unk_3e[0] = scrGetIntPara(1);
-    action->target.unk_3e[1] = scrGetIntPara(2);
-    action->target.unk_3e[2] = scrGetIntPara(3);
+    action->target.summonIds[0] = scrGetIntPara(1);
+    action->target.summonIds[1] = scrGetIntPara(2);
+    action->target.summonIds[2] = scrGetIntPara(3);
     result = gBtlAiPickTable[8].callback(action, 0);
     if (result == 0) {
         gBtlAiPickTable[0].callback(action, 0);

@@ -303,7 +303,7 @@ u32 btlMainUpdateStateSceneSet(BtlStateWork* work)
         scenePacket = btlVoiceCreateIdPacket(loadSound);
         btlPacketRegister(scenePacket, BTLPACKET_TYPE_1);
         soundPacket = btlSoundCreateWaitPacket();
-        soundPacket->unk_00 = 4;
+        soundPacket->waitType = 4;
         soundPacket->parentUID = scenePacket->uid;
         btlPacketRegister(soundPacket, BTLPACKET_TYPE_1);
         btlPacketRegister(btlBossCreateLoadPakPacket(), BTLPACKET_TYPE_1);
@@ -342,7 +342,7 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
         unit->mdl = mdlSearch(unit->genus + 1, id, 0);
         if (unit->mdl == NULL) {
             BtlPacket* packet = btlUnitCreateModelPacket(unit, id, 0x36);
-            packet->unk_00 = BTLPACKET_WAIT_PACKET_UID_ABSENT;
+            packet->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
             packet->parentUID = parentUid;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
             parentUid = packet->uid;
@@ -354,7 +354,7 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
             SceneDraw_SetDirectionalOnly(unit->resTypeId, 1);
             FUN_00287b20(unit, 1);
             func_002831c0(unit, 0);
-            btlUnitAnimate(unit, unit->unk_9e0, 0, unit->unk_9e4, unit->unk_9e8);
+            btlUnitAnimate(unit, unit->idleAnimId, 0, unit->idleAnimSpeed, unit->idleAnimMode);
             btlUnitSetRandomAnimFrame(unit);
             if (unit->mdl->runtimeData.cueState.owner.cue == NULL) {
                 func_0031c7e0(unit->mdl);
@@ -363,7 +363,7 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
             FUN_00287490(unit);
         }
     }
-    gBtl->unk_ba4 = partyCount;
+    gBtl->partyCount = partyCount;
     enemy = gBtl->startInfo.enmUnits->base.unit;
     for (slot = 0; slot < 6; slot++, enemy++) {
         if (enemy->id != 0 && !datCalcIsDead(enemy, 0)) {
@@ -383,11 +383,11 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
                 btlOrderMoveGenusFirst(UNIT_GENUS_EC);
             } else {
                 func_002fac80();
-                gBtl->unk_1a = 0;
+                gBtl->openingSide = 0;
             }
         } else {
-            gBtl->unk_1a = FUN_002d50c0();
-            switch (gBtl->unk_1a) {
+            gBtl->openingSide = FUN_002d50c0();
+            switch (gBtl->openingSide) {
             case 0:
                 FUN_0029a750();
                 if (gBtl->startInfo.openingFlags & 4) {
@@ -496,7 +496,7 @@ u32 btlMainUpdateStateUnitCreate(BtlStateWork* work)
                 btlPacketRegister(btlUnitCreateAnimPacket(unit, 0x12, 0, 1.0f, 2), BTLPACKET_TYPE_1);
                 btlPacketRegister(btlUnit00284d80(unit, func_002838d0(unit, 0x12, 1.0f)), BTLPACKET_TYPE_1);
                 btlPacketRegister(btlSoundCreateSetCueFlag20Packet(unit), BTLPACKET_TYPE_1);
-            } else if (gBtl->unk_ba4 > 1 && (gBtl->scriptFlags & 1) == 0) {
+            } else if (gBtl->partyCount > 1 && (gBtl->scriptFlags & 1) == 0) {
                 btlUnit0027f7c0(unit, &gridPos, NULL, &targetPos);
                 center.y = gridPos.y;
                 start.x = gridPos.x - center.x;
@@ -513,12 +513,12 @@ u32 btlMainUpdateStateUnitCreate(BtlStateWork* work)
                 move = btlUnitCreateMovePacket(unit, &gridPos, 0.4f, 8);
                 btlPacketRegister(move, BTLPACKET_TYPE_1);
                 packet = btlUnitCreateRotatePacket(unit, &targetPos, 0);
-                packet->unk_00 = BTLPACKET_WAIT_PACKET_UID_ABSENT;
+                packet->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
                 packet->parentUID = move->uid;
                 btlPacketRegister(packet, BTLPACKET_TYPE_1);
                 if (datCalcChkBadStatus(unit->datUnit, 0xfffff) == 0 && datCalcIsLowHp(unit->datUnit) == 0) {
                     packet = btlUnitCreateAnimPacket(unit, 0x10, 4, 1.0f, 0);
-                    packet->unk_00 = BTLPACKET_WAIT_PACKET_UID_ABSENT;
+                    packet->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
                     packet->parentUID = move->uid;
                     packet->preUpdateDelay = 4;
                     btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -609,7 +609,7 @@ void btlMainInitStateUnitLoad(BtlStateWork* work)
     staggerMode = (unitCount < 4) + 1;
     for (; unit != NULL; unit = unit->next) {
         modelPacket = btlUnitCreateModelPacket(unit, unit->charId, 0x3e);
-        modelPacket->unk_00 = BTLPACKET_WAIT_PACKET_UID_ABSENT;
+        modelPacket->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
         modelPacket->parentUID = modelUID;
         btlPacketRegister(modelPacket, BTLPACKET_TYPE_1);
         modelUID = modelPacket->uid;
@@ -618,7 +618,7 @@ void btlMainInitStateUnitLoad(BtlStateWork* work)
             BtlPacket* tintPacket;
 
             formationPacket = func_002bb2f0(gBtlShadowFormations[0], unit, 0, 0, 0);
-            formationPacket->unk_00 = BTLPACKET_WAIT_PACKET_UID_ABSENT;
+            formationPacket->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
             formationPacket->parentUID = modelPacket->uid;
             if (firstUnit == 1) {
                 formationPacket->preUpdateDelay = 1;
@@ -631,7 +631,7 @@ void btlMainInitStateUnitLoad(BtlStateWork* work)
             formationUID = formationPacket->uid;
 
             tintPacket = btlUnit00285d30(unit, -1, 8, 0, 3, 1);
-            tintPacket->unk_00 = BTLPACKET_WAIT_PACKET_UID_ABSENT;
+            tintPacket->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
             tintPacket->parentUID = modelPacket->uid;
             tintPacket->preUpdateWait.type = BTLPACKET_WAIT_PACKET_UID_UPDATING;
             tintPacket->preUpdateWait.value = formationUID;
@@ -639,7 +639,7 @@ void btlMainInitStateUnitLoad(BtlStateWork* work)
             btlPacketRegister(tintPacket, BTLPACKET_TYPE_1);
         } else {
             BtlPacket* tintPacket = btlUnit00285d30(unit, -1, 0, 0, 3, 1);
-            tintPacket->unk_00 = BTLPACKET_WAIT_PACKET_UID_ABSENT;
+            tintPacket->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
             tintPacket->parentUID = modelPacket->uid;
             tintPacket->preUpdateDelay = 2;
             btlPacketRegister(tintPacket, BTLPACKET_TYPE_1);
@@ -649,12 +649,12 @@ void btlMainInitStateUnitLoad(BtlStateWork* work)
     }
 
     effectPacket = btlEffectCreateLoadPacket();
-    effectPacket->unk_00 = BTLPACKET_WAIT_PACKET_UID_ABSENT;
+    effectPacket->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
     effectPacket->parentUID = modelUID;
     btlPacketRegister(effectPacket, BTLPACKET_TYPE_1);
 
     initPacket = btlEffectCreateBattlePanelLoadPacket();
-    initPacket->unk_00 = BTLPACKET_WAIT_PACKET_UID_ABSENT;
+    initPacket->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
     initPacket->parentUID = effectPacket->uid;
     btlPacketRegister(initPacket, BTLPACKET_TYPE_1);
 
@@ -667,7 +667,7 @@ void btlMainInitStateUnitLoad(BtlStateWork* work)
         break;
     }
     supportPacket = FUN_002dbfe0(loadSupport);
-    supportPacket->unk_00 = BTLPACKET_WAIT_PACKET_UID_ABSENT;
+    supportPacket->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
     supportPacket->parentUID = initPacket->uid;
     btlPacketRegister(supportPacket, BTLPACKET_TYPE_1);
 }
@@ -801,7 +801,7 @@ u32 btlMainUpdateStateAction(BtlStateWork* work)
                 {
                     gBtl->result.levelSum = (u32)((s32)gBtl->result.levelSum / (s32)gBtl->killCount);
                 }
-                gBtl->result.unk_3c = btlGetEncountId();
+                gBtl->result.encountId = btlGetEncountId();
                 for (unit2 = gBtl->unitLists[0].tail; unit2 != NULL; unit2 = unit2->prev)
                 {
                     if (unit2->datUnit != NULL)
@@ -901,7 +901,7 @@ void btlMainInitStateRevival(BtlStateWork* work)
     packet->actionUID = action->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
     sound = btlSoundCreateSkillSEPacket(0x1b7, 0);
-    sound->unk_00 = BTLPACKET_WAIT_PACKET_UID_ABSENT;
+    sound->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
     sound->parentUID = packet->uid;
     sound->actionUID = action->uid;
     btlPacketRegister(sound, BTLPACKET_TYPE_1);
@@ -919,12 +919,12 @@ void btlMainInitStateRevival(BtlStateWork* work)
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
     leader = action->unit;
     move = btlFormationCreatePacket(formation, leader, leader, 0, 0);
-    move->unk_00 = BTLPACKET_WAIT_PACKET_UID_ABSENT;
+    move->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
     move->parentUID = sound->uid;
     move->actionUID = action->uid;
     btlPacketRegister(move, BTLPACKET_TYPE_3D);
     packet = btlSoundCreateCueQueuePacket(0);
-    packet->unk_00 = BTLPACKET_WAIT_PACKET_UID_UPDATING;
+    packet->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING;
     packet->parentUID = move->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
     for (unit = gBtl->unitLists[UNIT_GENUS_PC].head; unit != NULL; unit = unit->next) {
@@ -941,18 +941,18 @@ void btlMainInitStateRevival(BtlStateWork* work)
         packet->actionUID = action->uid;
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
         move = btlFormationCreatePacket(formation, unit, unit, 1, 0);
-        move->unk_00 = BTLPACKET_WAIT_PACKET_UID_ABSENT;
+        move->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
         move->parentUID = sound->uid;
         move->preUpdateWait.type = BTLPACKET_WAIT_PACKET_UID_ABSENT;
         move->preUpdateWait.value = lastUid;
         move->actionUID = action->uid;
         btlPacketRegister(move, BTLPACKET_TYPE_3D);
         packet = btlSoundCreateCueQueuePacket(1);
-        packet->unk_00 = BTLPACKET_WAIT_PACKET_UID_UPDATING;
+        packet->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING;
         packet->parentUID = move->uid;
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
         packet = btlCameraCreateSetStatePacket(unitAction, 0x17);
-        packet->unk_00 = BTLPACKET_WAIT_PACKET_UID_UPDATING;
+        packet->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING;
         packet->parentUID = move->uid;
         packet->postUpdateWaits[0].type = BTLPACKET_WAIT_PACKET_UID_CALLBACK;
         packet->postUpdateWaits[0].value = move->uid;
@@ -962,41 +962,41 @@ void btlMainInitStateRevival(BtlStateWork* work)
         lastUid = packet->uid;
         if ((result.otherStatusFlags & 0x80000) && (unit->flags3 & 0x200)) {
             packet = btlUnitCreateAnimPacket(unit, 0x13, 0, 1.0f, 0);
-            packet->unk_00 = BTLPACKET_WAIT_PACKET_UID_CALLBACK;
+            packet->waitType = BTLPACKET_WAIT_PACKET_UID_CALLBACK;
             packet->parentUID = move->uid;
             packet->actionUID = action->uid;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
         }
         impact = FUN_002d7e20(unitAction, unitAction, &result, 1, 1);
-        impact->unk_00 = BTLPACKET_WAIT_PACKET_UID_CALLBACK;
+        impact->waitType = BTLPACKET_WAIT_PACKET_UID_CALLBACK;
         impact->parentUID = move->uid;
         impact->actionUID = action->uid;
         btlPacketRegister(impact, BTLPACKET_TYPE_1);
         if (result.hpDelta != 0) {
             packet = btlPacketCreateUnitCounter(unit, 0, 0);
-            packet->unk_00 = BTLPACKET_WAIT_PACKET_UID_ABSENT;
+            packet->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
             packet->parentUID = impact->uid;
-            packet->unk_47 &= ~BTLPACKET_FLAG_WAIT_TARGET;
+            packet->flags &= ~BTLPACKET_FLAG_WAIT_TARGET;
             btlPacketRegister(packet, BTLPACKET_TYPE_2D);
         }
         packet = btlFormationCreate050aPacket(unit, unit, -1, 0, 0, 0, 1, &result);
-        packet->unk_00 = BTLPACKET_WAIT_PACKET_UID_ABSENT;
+        packet->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
         packet->parentUID = impact->uid;
-        packet->unk_47 &= ~BTLPACKET_FLAG_WAIT_TARGET;
+        packet->flags &= ~BTLPACKET_FLAG_WAIT_TARGET;
         btlPacketRegister(packet, BTLPACKET_TYPE_2D);
     }
     packet = btlCreateTimingPacket(16);
-    packet->unk_00 = BTLPACKET_WAIT_PACKET_UID_ABSENT;
+    packet->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
     packet->parentUID = lastUid;
     packet->actionUID = action->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
     packet = btlMainCreateFadePacket(16, 0);
-    packet->unk_00 = BTLPACKET_WAIT_PACKET_UID_ABSENT;
+    packet->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
     packet->parentUID = lastUid;
     packet->actionUID = action->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
     packet = btlMainCreateColorFadePacket(16);
-    packet->unk_00 = BTLPACKET_WAIT_PACKET_UID_ABSENT;
+    packet->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
     packet->parentUID = lastUid;
     packet->actionUID = action->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -1243,15 +1243,15 @@ void btlMainInitStateCondition(BtlStateWork* work)
             camera->preUpdateDelay = 8;
             btlPacketRegister(camera, BTLPACKET_TYPE_0);
             packet = btlEffectCreateReleasePacket(8);
-            packet->unk_00 = BTLPACKET_WAIT_PACKET_UID_UPDATING;
+            packet->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING;
             packet->parentUID = camera->uid;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
             packet = btlUnitCreateAnimPacket(changed, 3, 0, 1.0f, 1);
-            packet->unk_00 = BTLPACKET_WAIT_PACKET_UID_UPDATING;
+            packet->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING;
             packet->parentUID = camera->uid;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
             packet = btlSoundCreateChannelCuePacket(14, 2, 9);
-            packet->unk_00 = BTLPACKET_WAIT_PACKET_UID_UPDATING;
+            packet->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING;
             packet->parentUID = camera->uid;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
             switch (next) {
@@ -1273,11 +1273,11 @@ void btlMainInitStateCondition(BtlStateWork* work)
                 break;
             }
             voice = btlVoice002e2be0(action, (u16)cue, 0, 0, 0);
-            voice->unk_00 = BTLPACKET_WAIT_PACKET_UID_UPDATING;
+            voice->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING;
             voice->parentUID = camera->uid;
             btlPacketRegister(voice, BTLPACKET_TYPE_1);
             packet = btlTargetCreateTargetPacket(action, (u16)message, 0, 0, 1);
-            packet->unk_00 = BTLPACKET_WAIT_PACKET_UID_ABSENT;
+            packet->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
             packet->parentUID = voice->uid;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
         }
@@ -1845,7 +1845,7 @@ void func_0029ee20(BtlUnit* unit)
         case 1:
         {
             f32* dstf;
-            position = unit->unk_54;
+            position = unit->lightPos;
             btlUnitGetSphereWorldCenter(unit, &center);
             adjusted = center.y + 5.0f;
             if (!(adjusted < position.y))
@@ -2790,7 +2790,7 @@ u32 FUN_002a1b70(void* work)
 
     fadeWork = (u32*)work;
     if (((gBtl->flags & 0x400000) != 0) &&
-        ((gBtl->unk_18 & 0x10) != 0))
+        ((gBtl->pendingResetFlags & 0x10) != 0))
     {
         return 1;
     }

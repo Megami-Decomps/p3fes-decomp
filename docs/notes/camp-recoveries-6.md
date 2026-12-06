@@ -507,7 +507,7 @@ Batch an earlier batch so far: 5 functions, 9,088 B. Left: 35 functions. What I 
 
 - Settled: `opt_lifetimes on` (the unit cursor and the side counter take a register per loop; 70 edits without it);
   `list = &gBtl->unitLists[genus];` before each per-side walk gives retail's base-first sum (`sll; lw gBtl; addu` in
-  that order needs the index scaled before the base is read); `gBtl->unk_ba4 > 1` gives `slti $at` where `>= 2` gives
+  that order needs the index scaled before the base is read); `gBtl->partyCount > 1` gives `slti $at` where `>= 2` gives
   `slti $v0`; `hasAttack` declared before `hasGuard`.
 - **Not settled, by ruling:** retail does not mask the result of `datCalcCountEquipmentWithEffect` at its three calls
   here (`jal; bnez v0` at `0029bc58`, `0029bca8`, `0029bcf8`) although the definition returns u16 (measured: a u32

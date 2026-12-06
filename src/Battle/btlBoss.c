@@ -417,7 +417,7 @@ const BtlCameraStateEntry* btlBossGetCameraStateEntry(u16 cameraState)
         return NULL;
     }
 
-    bossCameraSet = gBtl->unk_b84;
+    bossCameraSet = gBtl->bossCameraSet;
     entry = &gBtlBossCameraStateEntries[bossCameraSet][cameraState];
 
     if (entry->init == NULL && entry->update == NULL)

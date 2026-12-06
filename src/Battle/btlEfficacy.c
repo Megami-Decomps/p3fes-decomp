@@ -308,7 +308,7 @@ void FUN_002d7560(BtlAction *action)
                 timeScale = FUN_001c0070();
                 value = (f32)rawValue;
                 amount = (u32)(value * timeScale);
-                gBtl->result.unk_20 += amount;
+                gBtl->result.baseExperience += amount;
 
                 personaId = FUN_0030bde0(unit->datUnit, &outFlag);
                 if ((outFlag != 1) && (action->target.rewardPersonaId != 0))
@@ -654,7 +654,7 @@ u32 FUN_002d8110(void* workData)
     case 3:
         if (unit->genus == 0)
         {
-            u16 state = action->target.unk_38;
+            u16 state = action->target.itemId;
             if (unit->datUnit->id == 1)
             {
                 u16 value = func_00170760((s16)unit->datUnit->id,
@@ -754,7 +754,7 @@ int FUN_002d8390(void)
       hasFlag80 = 1;
     }
   }
-  state = gBtl->unk_1a;
+  state = gBtl->openingSide;
   switch (state) {
   case 0:
     if (hasFlag80) {
@@ -1049,7 +1049,7 @@ s32 FUN_002d8b40(BtlAction* action)
     hpPercent = hp * 100 / maxHp;
     if (hpPercent > 0x46)
     {
-        if ((s32)gBtl->actionList.head->unk_20 < 3)
+        if ((s32)gBtl->actionList.head->turnCount < 3)
         {
             if (btlSupportIsCharEventFlagSet(6) == 0)
             {
@@ -2732,11 +2732,11 @@ void FUN_002dae30(u32 advance)
     for (slotIndex = 0; slotIndex < 3 && queuedAction == 0; slotIndex++)
     {
         u16 timerMask = 1 << slotIndex;
-        if ((gBtl->unk_a04 & timerMask) != 0)
+        if ((gBtl->turnTimerMask & timerMask) != 0)
         {
             if (advance != 0)
             {
-                BtlTimerSlot* timer = &gBtl->unk_9f8[slotIndex];
+                BtlTimerSlot* timer = &gBtl->turnTimers[slotIndex];
                 timer->elapsed++;
             }
 
@@ -2744,7 +2744,7 @@ void FUN_002dae30(u32 advance)
             {
             case 1:
                 /* Select an unused extra unit for the assist. */
-                if (gBtl->unk_a10 == NULL &&
+                if (gBtl->reinforceUnit == NULL &&
                     FUN_0029adf0(gBtl->actionList.head) == 0)
                 {
                     DatUnitPc* candidates[3];
@@ -2764,13 +2764,13 @@ void FUN_002dae30(u32 advance)
                     }
                     if (candidateCount == 0)
                     {
-                        gBtl->unk_a04 &= (u16)~1;
+                        gBtl->turnTimerMask &= (u16)~1;
                     }
                     else
                     {
                         u16 id;
-                        gBtl->unk_a10 = candidates[datCalcRand(candidateCount)];
-                        id = gBtl->unk_a10->base.unit->id;
+                        gBtl->reinforceUnit = candidates[datCalcRand(candidateCount)];
+                        id = gBtl->reinforceUnit->base.unit->id;
                         FUN_002daa20(NULL, 7, id, 0, 4);
                     }
                 }
@@ -2801,7 +2801,7 @@ void FUN_002dae30(u32 advance)
                     else
                     {
                         Battle* battle = gBtl;
-                        BtlTimerSlot* timer = &battle->unk_9f8[slotIndex];
+                        BtlTimerSlot* timer = &battle->turnTimers[slotIndex];
                         timer->elapsed = timer->threshold;
                     }
                 }
@@ -2811,7 +2811,7 @@ void FUN_002dae30(u32 advance)
 
             {
                 Battle* battle = gBtl;
-                BtlTimerSlot* timer = &battle->unk_9f8[slotIndex];
+                BtlTimerSlot* timer = &battle->turnTimers[slotIndex];
                 if (timer->elapsed >= timer->threshold)
                 {
                     switch (timerMask)
@@ -2821,9 +2821,9 @@ void FUN_002dae30(u32 advance)
                             FUN_0029adf0(gBtl->actionList.head) == 0)
                         {
                             DatUnitPc* selected;
-                            if ((u16)FUN_002db480() != 0 || (selected = gBtl->unk_a10) == NULL)
+                            if ((u16)FUN_002db480() != 0 || (selected = gBtl->reinforceUnit) == NULL)
                             {
-                                gBtl->unk_a04 &= (u16)~1;
+                                gBtl->turnTimerMask &= (u16)~1;
                             }
                             else
                             {
@@ -2831,7 +2831,7 @@ void FUN_002dae30(u32 advance)
                                 BtlAction* action = FUN_00289650(0, data->id, data);
                                 selected->unk_0a |= 1;
                                 bpRoot001fdd40();
-                                action->unk_16 = 0x11;
+                                action->queuedState = 0x11;
                                 btlOrderAppendAction2(action);
                                 gBtl->unk_a06 |= 1;
                                 queuedAction = 1;
@@ -2842,19 +2842,19 @@ void FUN_002dae30(u32 advance)
                     case 2:
                         if (FUN_0029adf0(gBtl->actionList.head) == 0)
                         {
-                            gBtl->actionList.head->unk_16 = 0x13;
+                            gBtl->actionList.head->queuedState = 0x13;
                             btlOrderAppendAction2(gBtl->actionList.head);
                             queuedAction = 1;
-                            gBtl->unk_a04 &= (u16)~2;
+                            gBtl->turnTimerMask &= (u16)~2;
                         }
                         break;
                     case 4:
                         if (FUN_0029adf0(gBtl->actionList.head) == 0)
                         {
-                            gBtl->actionList.head->unk_16 = 7;
+                            gBtl->actionList.head->queuedState = 7;
                             btlOrderAppendAction2(gBtl->actionList.head);
                             queuedAction = 1;
-                            gBtl->unk_a04 &= (u16)~4;
+                            gBtl->turnTimerMask &= (u16)~4;
                         }
                         break;
                     default:
@@ -2874,20 +2874,20 @@ void FUN_002db2a0(u16 slot)
 
     u16 slotMask = 1u << slot;
 
-    gBtl->unk_a04 |= slotMask;
+    gBtl->turnTimerMask |= slotMask;
     switch (slot) {
     case 0:
         threshold = 2;
         threshold += (u16)datCalcRand(2);
-        gBtl->unk_9f8[slot].elapsed = 0;
-        gBtl->unk_9f8[slot].threshold = threshold;
-        gBtl->unk_a10 = NULL;
+        gBtl->turnTimers[slot].elapsed = 0;
+        gBtl->turnTimers[slot].threshold = threshold;
+        gBtl->reinforceUnit = NULL;
         break;
     case 1:
         threshold = 2;
         threshold += (u16)datCalcRand(1);
-        gBtl->unk_9f8[slot].elapsed = 0;
-        gBtl->unk_9f8[slot].threshold = threshold;
+        gBtl->turnTimers[slot].elapsed = 0;
+        gBtl->turnTimers[slot].threshold = threshold;
         break;
     case 2:
         if (datGetFlag(0x140) != 0) {
@@ -2897,10 +2897,10 @@ void FUN_002db2a0(u16 slot)
             threshold = 3;
             threshold += (u16)datCalcRand(2);
         }
-        gBtl->unk_9f8[slot].elapsed = 0;
+        gBtl->turnTimers[slot].elapsed = 0;
         /* If neither flag is set, retail branches from 002db3c0 to 002db3e4 and
          * stores the uninitialized threshold from $s0 at 002db400. */
-        gBtl->unk_9f8[slot].threshold = threshold;
+        gBtl->turnTimers[slot].threshold = threshold;
         break;
     }
 }
@@ -2908,13 +2908,13 @@ void FUN_002db2a0(u16 slot)
 // FUN_002db420
 void FUN_002db420(u32 first)
 {
-    gBtl->unk_a04 &= (u16)~(1u << (first & 0xffff));
+    gBtl->turnTimerMask &= (u16)~(1u << (first & 0xffff));
 }
 
 // FUN_002db450
 u32 FUN_002db450(u32 first)
 {
-    return ((u32)gBtl->unk_a04 &
+    return ((u32)gBtl->turnTimerMask &
             (1u << (first & 0xffff))) != 0;
 }
 
@@ -3089,7 +3089,7 @@ void btlMsg002db8d0(void)
 {
     s32 empty;
 
-    memset(&gBtl->unk_9f8, 0, 0x40);
+    memset(&gBtl->turnTimers, 0, 0x40);
     gBtl->soundBankCdvd = 0;
     empty = -1;
     gBtl->preloadSlots[0].id = empty;

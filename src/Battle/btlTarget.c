@@ -509,10 +509,10 @@ void btlTargetReset(BtlTarget* target)
 {
     target->targetedCount = 0;
     target->specificId = 0;
-    target->unk_38 = 0;
+    target->itemId = 0;
     target->commandId = 0;
 
-    memset(target->unk_3e, 0, sizeof(target->unk_3e));
+    memset(target->summonIds, 0, sizeof(target->summonIds));
 }
 
 
@@ -563,9 +563,9 @@ void FUN_002d1660(BtlAction* action, BtlTarget* target, u32 statusMask)
 
     target->targetedCount = 0;
     target->specificId = 0;
-    target->unk_38 = 0;
+    target->itemId = 0;
     target->commandId = 0;
-    memset(target->unk_3e, 0, sizeof(target->unk_3e));
+    memset(target->summonIds, 0, sizeof(target->summonIds));
     table = NULL;
     selected = NULL;
     switch (statusMask & 0xfffff) {
@@ -786,7 +786,7 @@ BtlPacket* FUN_002d1d00(BtlAction* action, u16 mode,
     BtlPacket* packet = btlPacketCreate(0xd00, 0x10);
     BtlTargetScriptWork* work;
 
-    packet->unk_47 &= 0xee;
+    packet->flags &= 0xee;
     packet->updateFunc = btlTargetSpawnActionProc;
     work = (BtlTargetScriptWork*)packet->workData;
     switch (mode)
@@ -2733,7 +2733,7 @@ u32 FUN_002d5f50(BtlAction* action)
     while ((u16)targetIndex < targetCount)
     {
         BtlAction* target = action->target.targetedActions[(u16)targetIndex];
-        if (target->unk_d4 != 0)
+        if (target->repelled != 0)
         {
             return 1;
         }
@@ -2840,11 +2840,11 @@ s32 FUN_002d6130(BtlAction* action)
          targetIndex = (u16)(targetIndex + 1))
     {
         target = action->target.targetedActions[(u16)targetIndex];
-        if (target->unk_d4 != 0)
+        if (target->repelled != 0)
         {
             return 0;
         }
-        if ((target->unk_cc & 0x500) != 0)
+        if ((target->hitOutcome & 0x500) != 0)
         {
             return 0;
         }
@@ -2883,11 +2883,11 @@ u32 FUN_002d6210(BtlAction* action)
     {
         BtlAction** slot = &action->target.targetedActions[(u16)targetIndex]; /* element address as a value: base-first addu, matching-levers E.5 */
         target = *slot;
-        if (target->unk_d4 != 0)
+        if (target->repelled != 0)
         {
             return 1;
         }
-        if ((target->unk_cc & 0x500) != 0)
+        if ((target->hitOutcome & 0x500) != 0)
         {
             return 1;
         }
@@ -3074,15 +3074,15 @@ void func_002d6620(BtlAction* action)
     isKind16 = gBtlSkillTable[skillId].effectKind == 0x10;
     user = action->unit->datUnit;
     user->passiveTrigger = 0;
-    if (action->target.commandId == 3 && action->target.unk_38 > 0)
+    if (action->target.commandId == 3 && action->target.itemId > 0)
     {
         flags |= 1;
     }
     element = func_003082f0(user, skillId);
     action->resultCount = 0;
-    action->unk_cc = 0;
+    action->hitOutcome = 0;
     action->unk_d0 = 0;
-    action->unk_d4 = 0;
+    action->repelled = 0;
     action->unk_ca = 0;
     action->unk_c9 = 0;
     action->unk_d8 = 0;
@@ -3144,9 +3144,9 @@ void func_002d6620(BtlAction* action)
         spRate = 1.0f;
         targetUnit->passiveTrigger = 0;
         target->resultCount = 0;
-        target->unk_cc = 0;
+        target->hitOutcome = 0;
         target->unk_d0 = 0;
-        target->unk_d4 = 0;
+        target->repelled = 0;
         target->unk_ca = 0;
         target->unk_c9 = 0;
         target->unk_d8 = 0;
@@ -3168,13 +3168,13 @@ void func_002d6620(BtlAction* action)
                 outcome = 1;
                 break;
             }
-            target->unk_d4 = 1;
+            target->repelled = 1;
         }
         else
         {
             recipient = targetUnit;
         }
-        if (target->unk_d4 == 0)
+        if (target->repelled == 0)
         {
             hitKind = FUN_0030a740(user, recipient, skillId, outcome, flags);
         }
@@ -3198,7 +3198,7 @@ void func_002d6620(BtlAction* action)
             hitCount = FUN_0030b9a0(user, skillId, hitKind);
             hitClass = 1;
         }
-        if (target->unk_d4 != 0)
+        if (target->repelled != 0)
         {
             hitCount = 1;
             hitClass = hitCount;
@@ -3217,7 +3217,7 @@ void func_002d6620(BtlAction* action)
                 break;
             }
         }
-        if (target->unk_d4 == 0)
+        if (target->repelled == 0)
         {
             nullified = FUN_0030b130(user, recipient, skillId, outcome, hitKind, flags);
             counter = FUN_0030b210(user, targetUnit, skillId, outcome, hitKind, flags);
@@ -3233,12 +3233,12 @@ void func_002d6620(BtlAction* action)
         }
         statusFlags = FUN_00306020(skillId, user, recipient, outcome, hitKind, flags);
         otherStatusFlags = FUN_00306510(skillId, user, recipient, outcome, hitKind, flags);
-        if (gBtlSkillTable[skillId].type == 1 && (gBtlSkillTable[skillId].unk_1c & 0x80000) != 0 &&
+        if (gBtlSkillTable[skillId].type == 1 && (gBtlSkillTable[skillId].badStatusMask & 0x80000) != 0 &&
             (statusFlags & 0x80000) == 0)
         {
             nullified = 0;
         }
-        if (target->unk_d4 != 0 || (user->flags & UNIT_FLAG_ENEMY) == (recipient->flags & UNIT_FLAG_ENEMY))
+        if (target->repelled != 0 || (user->flags & UNIT_FLAG_ENEMY) == (recipient->flags & UNIT_FLAG_ENEMY))
         {
             statusFlags &= ~0x60;
         }
@@ -3246,7 +3246,7 @@ void func_002d6620(BtlAction* action)
         {
             target->unk_d0 = 1;
         }
-        if (outcome == 1 && target->unk_d4 == 0 && (u16)func_002e4910(target, skillId, flags) == 0)
+        if (outcome == 1 && target->repelled == 0 && (u16)func_002e4910(target, skillId, flags) == 0)
         {
             baseValue = gBtlSkillTable[skillId].conditions;
         }
@@ -3254,17 +3254,17 @@ void func_002d6620(BtlAction* action)
         {
             baseValue = 0;
         }
-        target->unk_cc = outcome;
-        target->unk_ce = hitKind;
-        if (target->unk_d4 == 1 || (outcome & 0x500) != 0)
+        target->hitOutcome = outcome;
+        target->hitKind = hitKind;
+        if (target->repelled == 1 || (outcome & 0x500) != 0)
         {
             func_002e32a0(action, target, skillId);
         }
         for (hitIndex = 0; hitIndex < hitCount; hitIndex++)
         {
             target->results[hitIndex].flags = 0;
-            target->results[hitIndex].unk_14 = 0;
-            target->results[hitIndex].unk_16 = 0;
+            target->results[hitIndex].drainHp = 0;
+            target->results[hitIndex].drainSp = 0;
             hpDelta = FUN_00303130(skillId, user, recipient, 1, outcome, hitKind, flags, 1);
             spDelta = FUN_00303130(skillId, user, recipient, 1, outcome, hitKind, flags, 2);
             hpDelta = (s32)((f32)hpDelta * rate);
@@ -3275,14 +3275,14 @@ void func_002d6620(BtlAction* action)
             {
             case 0xc:
             case 0xd:
-                target->results[hitIndex].unk_14 = abs(hpDelta);
+                target->results[hitIndex].drainHp = abs(hpDelta);
                 break;
             }
             switch (gBtlSkillTable[skillId].spEffectKind)
             {
             case 0xc:
             case 0xd:
-                target->results[hitIndex].unk_16 = abs(spDelta);
+                target->results[hitIndex].drainSp = abs(spDelta);
                 break;
             }
             target->results[hitIndex].baseValue = baseValue;
@@ -3328,10 +3328,10 @@ void func_002d6620(BtlAction* action)
                 }
                 else if (((totalDamage < 0 || outcome == 0x100 || outcome == 0x400) &&
                           datCalcChkBadStatus(recipient, 0x100000) != 0) ||
-                         (target->unk_d4 == 1 && datCalcChkBadStatus(targetUnit, 0x100000) != 0))
+                         (target->repelled == 1 && datCalcChkBadStatus(targetUnit, 0x100000) != 0))
                 {
                     target->results[hitIndex].flags |= 1;
-                    if (target->unk_d4 == 1 || outcome == 0x100 || outcome == 0x400)
+                    if (target->repelled == 1 || outcome == 0x100 || outcome == 0x400)
                     {
                         target->results[hitIndex].flags |= 2;
                     }
@@ -3340,7 +3340,7 @@ void func_002d6620(BtlAction* action)
                 {
                     target->results[hitIndex].flags |= 4;
                 }
-                if (outcome != 1 || target->unk_d4 == 1 || counter == 1)
+                if (outcome != 1 || target->repelled == 1 || counter == 1)
                 {
                     resultFlags |= 2;
                 }
@@ -3364,7 +3364,7 @@ void func_002d6620(BtlAction* action)
                     target->unk_d0 = 1;
                     if (action == recipientAction)
                     {
-                        target->results[hitIndex].unk_14 = 0;
+                        target->results[hitIndex].drainHp = 0;
                     }
                 }
                 hitCount = hitIndex + 1;

@@ -207,7 +207,7 @@ f32 FUN_0030fdf0(u32 term, s32 parameter)
         break;
     case 18:
         K_ASSERT(gDatScriptCtx.skillId < 0x1D0, 0x129);
-        result = (f32)(u32)gBtlSkillTable[gDatScriptCtx.skillId].unk_19;
+        result = (f32)(u32)gBtlSkillTable[gDatScriptCtx.skillId].statusRate;
         break;
     case 19:
         K_ASSERT(gDatScriptCtx.skillId < 0x1D0, 0x12D);
@@ -337,7 +337,7 @@ f32 FUN_0030fdf0(u32 term, s32 parameter)
         break;
     }
     case 34:
-        result = (f32)(u32)gBtl->unk_b9e;
+        result = (f32)(u32)gBtl->escapeAttempts;
         break;
     default:
         K_ASSERT(0, 0x1CB);

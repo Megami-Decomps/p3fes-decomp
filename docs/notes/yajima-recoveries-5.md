@@ -185,7 +185,7 @@ values its inlined callers pass are unrecoverable and written `0, 0`), `func_001
   `usesWeapon == 1 || FUN_002d6370(skillId) != 0` (a second call), the down test on `results[resultCount - 1]`,
   `results[resultIndex].callbackResult != -1`, `guardFlag` from the party record, one `leadPacket` for the lead and hit
   packets, `modelPacket` assigned by if/else, `btlMainCreateFadePacket(0x10, hitFlag20 != 0 ? 2 : 0)` with `u16 flags`.
-- Struct facts: `BtlEnemyRecord.flags18` is s16, `BtlPartyRecord.flags` is u8, `BtlTargetResult.unk_14/unk_16` are s16
+- Struct facts: `BtlEnemyRecord.flags18` is s16, `BtlPartyRecord.flags` is u8, `BtlTargetResult.drainHp/drainSp` (then unk_14/unk_16) are s16
   (`lh` at `0x00293dac`, `0x00293e00`, `0x00293dbc`, `0x00293e08`), `FUN_002fdcb0` returns an int-width value.
 
 ### Lever: the frame-slot order is the vreg order (`tools/ra_slots.py`)

@@ -309,9 +309,9 @@ void btlUnit0027f7c0(BtlUnit* unit, RwV3d* outGridPos, RtQuat* outFacing, RwV3d*
 {
     RwV3d base;
     RwV3d target;
-    base.x = unit->unk_94 * 25 - 0x6d6;
+    base.x = unit->cellX * 25 - 0x6d6;
     base.y = unit->pos.y;
-    base.z = unit->unk_96 * 25 - 0x6d6;
+    base.z = unit->cellZ * 25 - 0x6d6;
     if (outGridPos != NULL)
     {
         *outGridPos = base;
@@ -384,7 +384,7 @@ void btlUnitComputePlacement(unit, source, target, tableIndex, position, rotatio
         if (position != NULL)
         {
             btlUnitGetSphereWorldCenter(source, &center);
-            center.y -= source->unk_8c * source->scale * 0.5f;
+            center.y -= source->height * source->scale * 0.5f;
             point.x = (f32)gBtlCharRecords[charId].placement[mode][0];
             point.y = (f32)gBtlCharRecords[charId].placement[mode][1];
             point.z = (f32)gBtlCharRecords[charId].placement[mode][2];
@@ -595,9 +595,9 @@ void btlUnitGetGridSphereCenter(BtlUnit* unit, RwV3d* dst)
 
     RtQuatTransformVectors(&rotatedCenter, &scaledCenter, 1, &unit->rot);
 
-    dst->x = rotatedCenter.x + (unit->unk_94 * 25 - 0x6d6);
+    dst->x = rotatedCenter.x + (unit->cellX * 25 - 0x6d6);
     dst->y = rotatedCenter.y + unit->pos.y;
-    dst->z = rotatedCenter.z + (unit->unk_96 * 25 - 0x6d6);
+    dst->z = rotatedCenter.z + (unit->cellZ * 25 - 0x6d6);
 }
 
 // FUN_00280130
@@ -696,9 +696,9 @@ void btlUnitGetGridSphereCenterTowardTarget(BtlUnit* unit, BtlUnit* target, RwV3
     scaled.y = unit->sphereCenter.y * unit->scale;
     scaled.z = unit->sphereCenter.z * unit->scale;
     RtQuatTransformVectors(&transformed, &scaled, 1, &rotation);
-    outPosition->x = transformed.x + (unit->unk_94 * 25 - 0x6d6);
+    outPosition->x = transformed.x + (unit->cellX * 25 - 0x6d6);
     outPosition->y = transformed.y + unit->pos.y;
-    outPosition->z = transformed.z + (unit->unk_96 * 25 - 0x6d6);
+    outPosition->z = transformed.z + (unit->cellZ * 25 - 0x6d6);
 }
 
 // FUN_00280580
@@ -745,7 +745,7 @@ void btlUnitGetHudAnchor(BtlUnit* unit, RwV3d* outPosition)
     outPosition->x = transformed.x + unit->pos.x;
     outPosition->y = transformed.y + unit->pos.y;
     outPosition->z = transformed.z + unit->pos.z;
-    outPosition->y += unit->unk_8c * unit->scale * 0.1f;
+    outPosition->y += unit->height * unit->scale * 0.1f;
 }
 
 // FUN_002807A0
@@ -761,7 +761,7 @@ void btlUnitGetStatusMarkerPoint(BtlUnit* unit, RwV3d* outPosition)
     outPosition->x = transformed.x + unit->pos.x;
     outPosition->y = transformed.y + unit->pos.y;
     outPosition->z = transformed.z + unit->pos.z;
-    outPosition->y += unit->unk_8c * unit->scale * 0.25f;
+    outPosition->y += unit->height * unit->scale * 0.25f;
 }
 /* Loop-invariant hoisting preserves the group masks and projected center (nd 897 -> 0). */
 #pragma push
@@ -813,14 +813,14 @@ f32 func_00280870(u32 groupFlags, u32 excludedFlags, RwV3d* outCenter, f32* outT
                         y = firstRotated.y + unit->pos.y;
                         z = firstRotated.z + unit->pos.z;
                     } else {
-                        x = (f32)(unit->unk_94 * 25 - 1750);
+                        x = (f32)(unit->cellX * 25 - 1750);
                         y = unit->sphereCenter.y * unit->scale + unit->pos.y;
-                        z = (f32)(unit->unk_96 * 25 - 1750);
+                        z = (f32)(unit->cellZ * 25 - 1750);
                     }
                     sum.x += x;
                     sum.y += y;
                     sum.z += z;
-                    extent = 0.5f * (unit->unk_8c * unit->scale) + y;
+                    extent = 0.5f * (unit->height * unit->scale) + y;
                     if (top < extent) {
                         top = extent;
                     }
@@ -839,7 +839,7 @@ f32 func_00280870(u32 groupFlags, u32 excludedFlags, RwV3d* outCenter, f32* outT
     if (count == 1) {
         center = sum;
         radius = singleUnit->sphereRadius * singleUnit->scale;
-        extent = 0.5f * (singleUnit->unk_8c * singleUnit->scale);
+        extent = 0.5f * (singleUnit->height * singleUnit->scale);
         if (!(extent <= radius)) {
             radius = extent;
         }
@@ -871,8 +871,8 @@ f32 func_00280870(u32 groupFlags, u32 excludedFlags, RwV3d* outCenter, f32* outT
                             x = secondRotated.x + candidate->pos.x;
                             z = secondRotated.z + candidate->pos.z;
                         } else {
-                            x = (f32)(candidate->unk_94 * 25 - 1750);
-                            z = (f32)(candidate->unk_96 * 25 - 1750);
+                            x = (f32)(candidate->cellX * 25 - 1750);
+                            z = (f32)(candidate->cellZ * 25 - 1750);
                         }
                         y = center.y;
                         delta.x = x - center.x;
@@ -1059,7 +1059,7 @@ f32 func_002812d0(BtlUnit* unit, BtlUnit* target, u16 id)
     f32 targetOffset;
 
     animId = func_00283510(unit, id);
-    if (animId < unit->unk_9d8)
+    if (animId < unit->animCount)
     {
         animInfo = unit->animations;
         offset = unit->scale * animInfo[animId].unk_6;
@@ -1128,7 +1128,7 @@ u32 btlUnitUpdateMovePacket(void* work)
             /* fall through */
         case 1:
             btlTargetResetWork(&unit->route);
-            unit->stoppingDistance = packet->unk_1c;
+            unit->stoppingDistance = packet->stoppingDistance;
             unit->stateFlags = packet->flags;
             unit->movementStep = 2.0f * (13.5f * packet->speed);
             if (!(unit->stateFlags & MOVE_PACKET_TELEPORT)) {
@@ -1141,16 +1141,16 @@ u32 btlUnitUpdateMovePacket(void* work)
                 unit->movementFlags |= BTLUNIT_MOVEMENTFLAGS_MOVE;
                 unit->movementFlags |= BTLUNIT_MOVEMENTFLAGS_PATH;
             } else {
-                if (packet->unk_1c != 0.0f) {
+                if (packet->stoppingDistance != 0.0f) {
                     /* Compute the offset, then project it into the ground plane. */
                     direction.x = unit->pos.x - packet->targetPos.x;
                     direction.y = unit->pos.y - packet->targetPos.y;
                     direction.z = unit->pos.z - packet->targetPos.z;
                     direction.y = 0.0f;
                     RwV3dNormalize(&direction, &direction);
-                    direction.x *= packet->unk_1c;
-                    direction.y *= packet->unk_1c;
-                    direction.z *= packet->unk_1c;
+                    direction.x *= packet->stoppingDistance;
+                    direction.y *= packet->stoppingDistance;
+                    direction.z *= packet->stoppingDistance;
                     position.x = packet->targetPos.x + direction.x;
                     position.y = packet->targetPos.y + direction.y;
                     position.z = packet->targetPos.z + direction.z;
@@ -1164,7 +1164,7 @@ u32 btlUnitUpdateMovePacket(void* work)
                 unit->movementFlags &= ~BTLUNIT_MOVEMENTFLAGS_MOVE;
                 unit->movementFlags &= ~BTLUNIT_MOVEMENTFLAGS_PATH;
             }
-            unit->unk_dc = packet->targetPos;
+            unit->moveTargetPos = packet->targetPos;
             packet->state++;
             break;
         case 2:
@@ -1191,7 +1191,7 @@ u32 btlUnitUpdateMovePacket(void* work)
             /* fall through */
         case 1:
             btlTargetResetWork(&unit->route);
-            unit->stoppingDistance = packet->unk_1c;
+            unit->stoppingDistance = packet->stoppingDistance;
             unit->stateFlags = packet->flags;
             unit->movementStep = 2.0f * (13.5f * packet->speed);
             start.x = unit->pos.x;
@@ -1201,7 +1201,7 @@ u32 btlUnitUpdateMovePacket(void* work)
             FUN_002d48c0(&unit->route, &start, &end, 50.0f);
             pointCount = unit->route.count;
             if (pointCount == 0) {
-                unit->unk_dc = packet->targetPos;
+                unit->moveTargetPos = packet->targetPos;
             } else {
                 /* The penultimate waypoint gives the approach direction.
                  * Project both endpoints onto the ground before subtracting. */
@@ -1214,13 +1214,13 @@ u32 btlUnitUpdateMovePacket(void* work)
                 direction.y -= flatTarget.y;
                 direction.z -= flatTarget.z;
                 RwV3dNormalize(&direction, &direction);
-                direction.x *= packet->unk_1c;
-                direction.y *= packet->unk_1c;
-                direction.z *= packet->unk_1c;
+                direction.x *= packet->stoppingDistance;
+                direction.y *= packet->stoppingDistance;
+                direction.z *= packet->stoppingDistance;
                 flatTarget.x += direction.x;
                 flatTarget.y += direction.y;
                 flatTarget.z += direction.z;
-                unit->unk_dc = flatTarget;
+                unit->moveTargetPos = flatTarget;
             }
             packet->state++;
             /* fall through */
@@ -1399,14 +1399,14 @@ u32 btlUnitUpdateMoveToUnitPacket(void* work)
             }
 
             RtQuatTransformVectors(&offset, &gBtlAxisZ, 1, &packet->targetUnit->rot);
-            offset.x *= packet->move.unk_1c;
-            offset.y *= packet->move.unk_1c;
-            offset.z *= packet->move.unk_1c;
+            offset.x *= packet->move.stoppingDistance;
+            offset.y *= packet->move.stoppingDistance;
+            offset.z *= packet->move.stoppingDistance;
             targetPos.x += offset.x;
             targetPos.y += offset.y;
             targetPos.z += offset.z;
             packet->move.targetPos = targetPos;
-            packet->move.unk_1c = 0.0f;
+            packet->move.stoppingDistance = 0.0f;
         }
     }
 
@@ -1438,7 +1438,7 @@ BtlPacket* btlUnitCreateMoveToUnitPacket(BtlUnit* unit, BtlUnit* targetUnit, f32
     work = (BtlUnitPacketMoveToUnit*)packet->workData;
 
     work->move.unit = unit;
-    work->move.unk_1c = distance;
+    work->move.stoppingDistance = distance;
     work->move.speed = speed;
     work->move.flags = flags;
     work->targetUnit = targetUnit;
@@ -1641,8 +1641,8 @@ u32 btlUnitUpdateRotateTowardUnitPacket(void* work)
                 scaledCenter.y = targetUnit->sphereCenter.y * targetUnit->scale;
                 scaledCenter.z = targetUnit->sphereCenter.z * targetUnit->scale;
                 RtQuatTransformVectors(&rotatedCenter, &scaledCenter, 1, &targetUnit->rot);
-                x = rotatedCenter.x + (targetUnit->unk_94 * 25 - 0x6d6) - unit->pos.x;
-                z = rotatedCenter.z + (targetUnit->unk_96 * 25 - 0x6d6) - unit->pos.z;
+                x = rotatedCenter.x + (targetUnit->cellX * 25 - 0x6d6) - unit->pos.x;
+                z = rotatedCenter.z + (targetUnit->cellZ * 25 - 0x6d6) - unit->pos.z;
             }
             else
             {
@@ -1731,7 +1731,7 @@ void func_002826d0(BtlUnit* unit)
         return;
     }
     model = unit->mdl;
-    animationFlags = unit->unk_9cc;
+    animationFlags = unit->animFlags;
     if (animationFlags & 2) {
         mdlAnimSetSpeed(model, 0, 0.0f);
         return;
@@ -1743,9 +1743,9 @@ void func_002826d0(BtlUnit* unit)
         return;
     }
 
-    mdlAnimSetSpeed(unit->mdl, 0, unit->unk_9d4);
+    mdlAnimSetSpeed(unit->mdl, 0, unit->animSpeed);
 
-    if (!(unit->unk_9cc & 8)) {
+    if (!(unit->animFlags & 8)) {
         u16 movement = unit->movementFlags;
         if ((movement & BTLUNIT_MOVEMENTFLAGS_MOVE) && !(movement & 4)) {
             if (btlUnit00282cd0(unit) == 0) {
@@ -1753,16 +1753,16 @@ void func_002826d0(BtlUnit* unit)
                 btlUnitAnimate(unit, 1, 4, speed, 1);
             }
         } else if (btlUnit00282cd0(unit) != 0 && btlUnit00282c60(unit) == 0) {
-            btlUnitAnimate(unit, unit->unk_9e0, 6, unit->unk_9e4, unit->unk_9e8);
+            btlUnitAnimate(unit, unit->idleAnimId, 6, unit->idleAnimSpeed, unit->idleAnimMode);
         }
     }
 
-    switch (unit->unk_9d0) {
+    switch (unit->animMode) {
     case 0:
         if (model->animSlots[0].anim.isAnimEnd == 1) {
-            s16 next = unit->unk_9e0;
+            s16 next = unit->idleAnimId;
             if (next != btlUnit00282c30(unit)) {
-                s16 override = func_002f9560(unit, &unit->unk_9cc);
+                s16 override = func_002f9560(unit, &unit->animFlags);
                 u16 blend;
                 if (override != -1) {
                     blend = override;
@@ -1771,14 +1771,14 @@ void func_002826d0(BtlUnit* unit)
                     if (pendingBlend > 0) {
                         blend = pendingBlend;
                     } else {
-                        s16 id = unit->unk_9e0;
+                        s16 id = unit->idleAnimId;
                         switch (id) {
                         case 3:
                         case 13:
                         case 17: {
                             u16 logicalId = id;
                             u16 index = func_00283510(unit, logicalId);
-                            if (index < unit->unk_9d8) {
+                            if (index < unit->animCount) {
                                 blend = unit->animations[index].blendFrames;
                             } else {
                                 blend = 6;
@@ -1791,7 +1791,7 @@ void func_002826d0(BtlUnit* unit)
                         }
                     }
                 }
-                btlUnitAnimate(unit, unit->unk_9e0, blend, unit->unk_9e4, unit->unk_9e8);
+                btlUnitAnimate(unit, unit->idleAnimId, blend, unit->idleAnimSpeed, unit->idleAnimMode);
             }
         }
         break;
@@ -1826,7 +1826,7 @@ void func_002826d0(BtlUnit* unit)
         break;
     }
 
-    unit->unk_9cc &= ~8;
+    unit->animFlags &= ~8;
 }
 
 // FUN_00282BC0
@@ -1871,7 +1871,7 @@ u32 btlUnit00282c60(BtlUnit* unit)
         {
             val = 0;
         }
-        return unit->unk_9e0 == val;
+        return unit->idleAnimId == val;
     }
 
     return 0;
@@ -1911,18 +1911,18 @@ void btlUnitAnimate(BtlUnit* unit, s16 id, u16 blendFrameCount, f32 speed, u16 m
     const BtlActorGeometry* bounds;
     const BtlUnitAnimInfo* info;
 
-    unit->unk_9d0 = mode;
+    unit->animMode = mode;
     if ((unit->flags2 & BTLUNIT_FLAG2_UPDATE) == 0) {
         return;
     }
     logicalId = id;
     unit->currentAnimId = id;
     animationId = (u16)func_00283510(unit, logicalId);
-    if (animationId < unit->unk_9d8) {
+    if (animationId < unit->animCount) {
         info = unit->animations;
-        unit->unk_9d4 = speed * (info[animationId].speedPercent / 100.0f);
+        unit->animSpeed = speed * (info[animationId].speedPercent / 100.0f);
     } else {
-        unit->unk_9d4 = 1.0f;
+        unit->animSpeed = 1.0f;
     }
     switch (mode) {
     case 0:
@@ -1950,22 +1950,22 @@ void btlUnitAnimate(BtlUnit* unit, s16 id, u16 blendFrameCount, f32 speed, u16 m
         }
     }
     mdlAnimSet(unit->mdl, 0, animationId, blendFrameCount, playbackFlags);
-    mdlAnimSetSpeed(unit->mdl, 0, unit->unk_9d4);
+    mdlAnimSetSpeed(unit->mdl, 0, unit->animSpeed);
     bounds = FUN_00288da0(unit, logicalId);
     unit->sphereCenter.x = bounds->center[0];
     unit->sphereCenter.y = bounds->center[1];
     unit->sphereCenter.z = bounds->center[2];
-    unit->unk_8c = bounds->radius;
-    unit->sphereRadius = bounds->radius2;
+    unit->height = bounds->height;
+    unit->sphereRadius = bounds->radius;
     {
         switch (id) {
         case 7:
         case 15: {
-            if (animationId < unit->unk_9d8) {
+            if (animationId < unit->animCount) {
                 u16 index = animationId;
                 info = &unit->animations[index];
                 if (info->unk_0 >= 0 && info->unk_4 > 0) {
-                    unit->unk_9cc |= 4;
+                    unit->animFlags |= 4;
                     unit->unk_9da = unit->animations[index].unk_0;
                     unit->unk_9dc = unit->animations[index].unk_4;
                 }
@@ -1973,7 +1973,7 @@ void btlUnitAnimate(BtlUnit* unit, s16 id, u16 blendFrameCount, f32 speed, u16 m
             break;
         }
         default:
-            unit->unk_9cc &= ~4;
+            unit->animFlags &= ~4;
             break;
         }
         if (mode == 0) {
@@ -2004,7 +2004,7 @@ void btlUnitAnimate(BtlUnit* unit, s16 id, u16 blendFrameCount, f32 speed, u16 m
                 unit->unk_9e2 = unit->genus == UNIT_GENUS_PC ? 5 : 0;
                 return;
             default:
-                if (animationId < unit->unk_9d8) {
+                if (animationId < unit->animCount) {
                     const BtlUnitAnimInfo* table = unit->animations;
                     u16 index = animationId;
                     unit->unk_9e2 = table[index].blendFrames;
@@ -2090,14 +2090,14 @@ void func_002831c0(BtlUnit* unit, u16 blendFrameCount)
         break;
     }
 
-    if (btlUnit00282c60(unit) && unit->unk_9e0 != nextAnimation)
+    if (btlUnit00282c60(unit) && unit->idleAnimId != nextAnimation)
     {
         btlUnitAnimate(unit, nextAnimation, blendFrameCount, speed, mode);
     }
-    unit->unk_9e0 = nextAnimation;
+    unit->idleAnimId = nextAnimation;
     unit->unk_9e2 = blend;
-    unit->unk_9e4 = speed;
-    unit->unk_9e8 = (s8)mode;
+    unit->idleAnimSpeed = speed;
+    unit->idleAnimMode = (s8)mode;
 }
 
 /* measured: the four animation helpers below inline this resolver while its standalone copy stays. The id is a u16 all
@@ -2131,7 +2131,7 @@ s16 func_002835e0(BtlUnit* unit, u16 id, f32 scale)
 {
     s16 animId;
     animId = func_00283510(unit, id);
-    if (animId < unit->unk_9d8)
+    if (animId < unit->animCount)
     {
         return (s16)((f32)unit->animations[animId].unk_0 /
                      (scale * ((f32)unit->animations[animId].speedPercent / 100.0f)));
@@ -2145,7 +2145,7 @@ s16 func_00283750(BtlUnit* unit, u16 id, f32 scale)
     s16 animId;
     s16 frames;
     animId = func_00283510(unit, id);
-    if (animId < unit->unk_9d8)
+    if (animId < unit->animCount)
     {
         frames = unit->animations[animId].unk_4;
         if (frames < 0)
@@ -2169,7 +2169,7 @@ s16 func_002838d0(BtlUnit* unit, u16 id, f32 scale)
     }
     animId = func_00283510(unit, id);
     duration = mdlAnimGetDurationInFrameById(unit->mdl, 0, animId);
-    if (animId < unit->unk_9d8)
+    if (animId < unit->animCount)
     {
         duration /= scale * ((f32)unit->animations[animId].speedPercent / 100.0f);
         return (s16)duration;
@@ -2186,7 +2186,7 @@ s16 func_00283a70(BtlUnit* unit, u16 id)
         return 6;
     }
     animId = func_00283510(unit, id);
-    if (animId < unit->unk_9d8)
+    if (animId < unit->animCount)
     {
         return unit->animations[animId].blendFrames;
     }
@@ -2221,7 +2221,7 @@ void func_00283c50(f32 speed, BtlUnit* unit)
 {
     if (unit->flags2 & BTLUNIT_FLAG2_UPDATE)
     {
-        unit->unk_9d4 = speed;
+        unit->animSpeed = speed;
     }
 }
 
@@ -2482,11 +2482,11 @@ u32 btlUnitUpdate002843e0Packet(void* work)
         activeAnimation = 0;
     }
 
-    if (unit->unk_9e0 != activeAnimation)
+    if (unit->idleAnimId != activeAnimation)
     {
         frame = packet->frame;
-        btlUnitAnimate(unit, unit->unk_9e0, frame,
-                       unit->unk_9e4, unit->unk_9e8);
+        btlUnitAnimate(unit, unit->idleAnimId, frame,
+                       unit->idleAnimSpeed, unit->idleAnimMode);
     }
 
     return 1;
@@ -2562,14 +2562,14 @@ u32 btlUnitUpdateResNullifiedAnimPacket(void* work)
         unit->posOffset.y = direction.y * magnitude;
         unit->posOffset.z = direction.z * magnitude;
         packet->unk_4 *= sBtlUnitNullifyScale;
-        unit->unk_9cc |= 1;
+        unit->animFlags |= 1;
     }
     else
     {
         unit->posOffset.x = 0.0f;
         unit->posOffset.y = 0.0f;
         unit->posOffset.z = 0.0f;
-        unit->unk_9cc &= ~1;
+        unit->animFlags &= ~1;
         return 1;
     }
 
@@ -2857,7 +2857,7 @@ u32 btlUnitUpdate00284c90Packet(void* work)
                 current = 0;
             }
 
-            return unit->unk_9e0 == current;
+            return unit->idleAnimId == current;
     }
 
     return 0;
@@ -3197,7 +3197,7 @@ u32 btlUnitUpdateModelPacket(void* work)
             s16 frame;
 
             func_002831c0(unit, 0);
-            btlUnitAnimate(unit, unit->unk_9e0, 0, unit->unk_9e4, unit->unk_9e8);
+            btlUnitAnimate(unit, unit->idleAnimId, 0, unit->idleAnimSpeed, unit->idleAnimMode);
             updating = unit->flags2 & BTLUNIT_FLAG2_UPDATE;
             /* Interpret the current ID as signed, then pass its halfword as a word index. */
             logicalId = (u16)(updating ? (s16)unit->currentAnimId : 0);
@@ -3207,7 +3207,7 @@ u32 btlUnitUpdateModelPacket(void* work)
                 f32 speed = 1.0f;
                 s16 slot = func_00283510(unit, logicalId);
                 f32 currentDuration = mdlAnimGetDurationInFrameById(unit->mdl, 0, slot);
-                if (slot < unit->unk_9d8) {
+                if (slot < unit->animCount) {
                     const BtlUnitAnimInfo* records = unit->animations;
                     duration = (s32)(currentDuration / (speed * ((f32)records[slot].speedPercent / 100.0f)));
                 } else {
@@ -3247,7 +3247,7 @@ BtlPacket* btlUnitCreateModelPacket(BtlUnit* unit, u16 id, u16 flags)
 
     packet = btlPacketCreate(0x10f, sizeof(BtlUnitPacketModel));
 
-    packet->unk_47 &= ~(1 << 0);
+    packet->flags &= ~(1 << 0);
 
     packet->initFunc = btlUnitInitModelPacket;
     packet->updateFunc = btlUnitUpdateModelPacket;
@@ -3320,7 +3320,7 @@ BtlPacket* btlUnit002857f0(BtlUnit* unit)
 
     packet = btlPacketCreate(0x110, sizeof(BtlUnitPacket002857f0));
 
-    packet->unk_47 &= ~(1 << 0);
+    packet->flags &= ~(1 << 0);
 
     packet->initFunc = btlUnitInitResReleasePacket;
     packet->updateFunc = btlUnitUpdate002857f0Packet;
@@ -3754,9 +3754,9 @@ u32 btlUnit002862c0(void* work)
 
     unit = *(BtlUnit**)work;
 
-    if (unit->unk_9fc != NULL)
+    if (unit->effectPool != NULL)
     {
-        btlUnitResourceClearFlag(unit->unk_9fc);
+        btlUnitResourceClearFlag(unit->effectPool);
     }
 
     return 1;
@@ -3848,7 +3848,7 @@ BtlPacket* btlUnitCreateResourceLoadPacket(BtlUnit* unit, u16 id, u16 flags)
     BtlUnitPacketResource* work;
 
     packet = btlPacketCreate(0x111, sizeof(BtlUnitPacketResource));
-    packet->unk_47 &= ~(1 << 0);
+    packet->flags &= ~(1 << 0);
     packet->initFunc = func_00286380;
     packet->updateFunc = func_002863f0;
     packet->destroyFunc = btlUnitDestroyResourcePacket;
@@ -4112,10 +4112,10 @@ BtlUnit* btlUnitCreate(u8 genus)
 
     btlPacketResetUnit(unit);
 
-    unit->unk_8c = 150.0f;
+    unit->height = 150.0f;
     unit->sphereRadius = 50.0f;
     unit->sphereCenter.x = 0.0f;
-    unit->sphereCenter.y = unit->unk_8c * 0.5f;
+    unit->sphereCenter.y = unit->height * 0.5f;
     unit->sphereCenter.z = 0.0f;
     unit->movementFlags = 0;
     unit->movementStep = 27.0f;
@@ -4128,10 +4128,10 @@ BtlUnit* btlUnitCreate(u8 genus)
         moveScale = 14.0f;
     }
     unit->turnDivisor = 0.5f * moveScale;
-    unit->unk_9d4 = 1.0f;
-    unit->unk_9f0 = -1;
+    unit->animSpeed = 1.0f;
+    unit->formationSlot = -1;
     unit->effectHandle = btlEffectCreateHandle(unit);
-    unit->unk_9fc = btlEffectAllocPool();
+    unit->effectPool = btlEffectAllocPool();
 
     unit->prev = NULL;
     if (gBtl->unitLists[genus].head != NULL)
@@ -4197,10 +4197,10 @@ void func_00287860(BtlUnit* unit)
         btlEffectDestroyHandle(unit->effectHandle);
         unit->effectHandle = NULL;
     }
-    if (unit->unk_9fc != NULL)
+    if (unit->effectPool != NULL)
     {
-        btlEffectFreePool(unit->unk_9fc);
-        unit->unk_9fc = NULL;
+        btlEffectFreePool(unit->effectPool);
+        unit->effectPool = NULL;
     }
 }
 
@@ -4220,15 +4220,15 @@ void FUN_002878d0(BtlUnit* unit)
         btlEffectDestroyHandle(unit->effectHandle);
         unit->effectHandle = NULL;
     }
-    if (unit->unk_9fc != NULL)
+    if (unit->effectPool != NULL)
     {
-        btlEffectFreePool(unit->unk_9fc);
-        unit->unk_9fc = NULL;
+        btlEffectFreePool(unit->effectPool);
+        unit->effectPool = NULL;
     }
     func_002d3fe0(unit);
-    if (unit->unk_9f0 >= 0)
+    if (unit->formationSlot >= 0)
     {
-        btlFormationSetSlotOccupancy(unit, unit->unk_9f0, 0);
+        btlFormationSetSlotOccupancy(unit, unit->formationSlot, 0);
     }
     if (unit->next != NULL)
     {
@@ -4267,9 +4267,9 @@ void func_002879f0(void)
             unitGenus = unit->genus;
             func_00287860(unit);
             func_002d3fe0(unit);
-            if (unit->unk_9f0 >= 0)
+            if (unit->formationSlot >= 0)
             {
-                btlFormationSetSlotOccupancy(unit, unit->unk_9f0, 0);
+                btlFormationSetSlotOccupancy(unit, unit->formationSlot, 0);
             }
             if (unit->next != NULL)
             {
@@ -4463,7 +4463,7 @@ void FUN_00287ea0(BtlUnit* unit)
                         targetPos.x = transformedCenter.x + target->pos.x;
                         targetPos.y = transformedCenter.y + target->pos.y;
                         targetPos.z = transformedCenter.z + target->pos.z;
-                        targetPos.y = 0.1f * (target->unk_8c * target->scale) +
+                        targetPos.y = 0.1f * (target->height * target->scale) +
                                       targetPos.y + 0.0f;
                         mdlLookAtSetTargetPosXYZ(unit->mdl, &targetPos);
                     }
@@ -4979,7 +4979,7 @@ void btlUnitInitFromCharId(BtlUnit* unit, u32 id)
             unit->flags2 |= BTLUNIT_FLAG2_DIRTY;
             record = &gBtlPlayerActorRecords[weaponType];
             unit->animations = record->table;
-            unit->unk_9d8 = 0x1a;
+            unit->animCount = 0x1a;
             geometry = &record->geometry;
         }
         else
@@ -4990,7 +4990,7 @@ void btlUnitInitFromCharId(BtlUnit* unit, u32 id)
             unit->flags2 |= BTLUNIT_FLAG2_DIRTY;
             record = &gBtlPartyActorRecords[id];
             unit->animations = record->table;
-            unit->unk_9d8 = 0x17;
+            unit->animCount = 0x17;
             geometry = &record->geometry;
         }
         break;
@@ -5004,7 +5004,7 @@ void btlUnitInitFromCharId(BtlUnit* unit, u32 id)
         unit->flags2 |= BTLUNIT_FLAG2_DIRTY;
         record = &gBtlEnemyActorRecordTable[id];
         unit->animations = record->table;
-        unit->unk_9d8 = 0x13;
+        unit->animCount = 0x13;
         geometry = &record->geometry;
         break;
     }
@@ -5018,7 +5018,7 @@ void btlUnitInitFromCharId(BtlUnit* unit, u32 id)
         record = &gBtlCharRecords[id];
         geometry = &record->geometry;
         unit->animations = record->table;
-        unit->unk_9d8 = 6;
+        unit->animCount = 6;
         break;
     }
 
@@ -5029,8 +5029,8 @@ void btlUnitInitFromCharId(BtlUnit* unit, u32 id)
     unit->sphereCenter.x = geometry->center[0];
     unit->sphereCenter.y = geometry->center[1];
     unit->sphereCenter.z = geometry->center[2];
-    unit->unk_8c = geometry->radius;
-    unit->sphereRadius = geometry->radius2;
+    unit->height = geometry->height;
+    unit->sphereRadius = geometry->radius;
     btlEffectInitUnitGauges(unit, &unit->hpGauge);
 }
 

@@ -82,7 +82,7 @@ u32 FUN_003844b0(s32 column, s32 row, EvtEventWork* menu);
 u32 FUN_003849e0(s32 column, s32 row, EvtEventWork* menu);
 void FUN_00384a50(s32 column, s32 row, s32 index, EvtEventWork* menu);
 u32 FUN_003851f0(s32 column, s32 row, EvtEventWork* menu);
-u32 FUN_00385860(s32 menuId, u32 menuArg, u32 column, u32 row, EvtEventWork* menu);
+u32 FUN_00385860(s32 menuId, u32 layer, u32 column, u32 row, EvtEventWork* menu);
 void FUN_00385b20(EvtEventWork* menu);
 u32 FUN_00385bd0(EvtEventWork* menu, KwlnTask* parentWindow);
 u32 FUN_00385cd0(EvtEventWork* menu);

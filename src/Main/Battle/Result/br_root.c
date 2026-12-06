@@ -1001,7 +1001,7 @@ void func_001f0ad0(KwlnTask *task, const BtlResult *params)
         work->entries[i].id = params->rewards[i].personaId;
         work->entries[i].value = params->rewards[i].count;
     }
-    work->baseExperience = params->unk_20;
+    work->baseExperience = params->baseExperience;
     work->partyCount = params->aliveCount;
     work->expScaleMode = params->unitCount;
     printf("num_unit %d\n", work->partyCount);
@@ -1015,10 +1015,10 @@ void func_001f0ad0(KwlnTask *task, const BtlResult *params)
         work->partyIds[work->partyIdCount] = id;
         work->partyIdCount = work->partyIdCount + 1;
     }
-    work->rewardCategory = params->unk_3c;
+    work->rewardCategory = params->encountId;
     work->cardParams.level = params->maxLevel;
     work->cardParams.enemyLevel = params->levelSum;
-    work->cardParams.requestCode = params->unk_3c;
+    work->cardParams.requestCode = params->encountId;
     work->cardParams.unk_08 = params->killCount;
     work->cardParams.flags = 0;
     if ((params->flags & 2) != 0) {
