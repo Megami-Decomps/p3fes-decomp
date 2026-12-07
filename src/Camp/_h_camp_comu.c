@@ -6614,10 +6614,11 @@ void h_campDrawSocialEntry(CampMenuDrawItem* item, s32 type, CampEquipmentPanelW
                         (u8)item->alpha, item->scale);
         break;
     case 0x1f:
-        func_001159f0(parent, gCampScreenSprites[0x55], 3,
+        /* gCampResources[13] is 0x00833ba4, retail's base of both sprite loads (the old spelling gCampScreenSprites[0x55] indexed the 12-entry table far outside it) */
+        func_001159f0(parent, gCampResources[13], 3,
                         item->x, item->y,
                         (u8)item->alpha, item->scale);
-        func_001159f0(parent, gCampScreenSprites[0x55], 5,
+        func_001159f0(parent, gCampResources[13], 5,
                         (item->x - 561.0f) + 459.0f,
                         item->y,
                         (u8)item->alpha, item->scale);

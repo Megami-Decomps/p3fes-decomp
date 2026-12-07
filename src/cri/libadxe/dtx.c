@@ -6,7 +6,9 @@
 #include <eetypes.h>
 #include <eekernel.h>
 #include <sifrpc.h>
-extern DTX_OBJ dtx_clnt[8];
+/* 16 clients of 0x44 bytes from 0x007A1160: the retail loops of DTX_Finish, func_0053d730 and func_00559d18 count down from 15 (addiu $17, $0, 0xF), and the
+ * client lookup at 0x005596d4 tests an index below 0x10 (sltiu 0x10) */
+extern DTX_OBJ dtx_clnt[16];
 extern sceSifClientData dtx_cd;
 static Uint32 dtx_sbuf[64] __attribute__((aligned(64))); 
 static Uint32 dtx_rbuf[64] __attribute__((aligned(64)));

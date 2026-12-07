@@ -463,7 +463,10 @@ u32 category;
 
 /* The weapon category of a type 5 model that the model tables do not list: its place in the ten listed ids
  * (46, 96, 146, 196, 246, 346, 396, 446, 497, 998; 0x0069b190), 9 for the last. Retail expands this into func_0031be80 and walks
- * twenty entries of the ten. */
+ * twenty entries of the ten: it copies the ten ids to its frame (sp+0x20, five word copies from 0x0069b190) and the loop reads sp+0x20+2*i for i < 20,
+ * so entries 10..19 are the frame words behind the array (0x34 unused, variant at 0x38, category at 0x3c, the caller's frame from 0x40). An id the list does not
+ * hold finds nothing unless such a word happens to equal it. The ten-entry array is the shape that matches, so it stays; a port must give the walk real
+ * words to read (an optimiser treats the access past the tenth entry as unreachable and "finds" a category for every type 5 model). */
 static inline u32 mdlFileFindListedCategory(Model* mdl, s32* category)
 {
     s32 modelId = mdl->id;

@@ -146,7 +146,9 @@ typedef struct HSfdCueEntry
     s16 reserved6;
     s32 param;
 } HSfdCueEntry;
-static HSfdCueEntry sSfdCueTable[8];
+/* 16 cues of 12 bytes at 0x00833650 (D_00833650; sSfdDecodeSlots starts 0xC0 later at 0x00833710): func_0010da70 / func_0010db60 take the
+ * cue from sdkSndStartStream's stream argument, which reaches 15. */
+static HSfdCueEntry sSfdCueTable[16];
 static const char* const sSfdDecodePaths[] = // 005d53a0
 {
     "sound/BSE.hd", "sound/BSE.bd", "sound/BSE.sq",
