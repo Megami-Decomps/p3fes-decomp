@@ -391,6 +391,14 @@ state names, `btlFormationGetIndex` are not caught).
   treated as settled; a blank reason is a review item, not a claim. "Forwards to X" and
   "no function-level reason recorded" are not reasons.
 
+## Reviewed names: `config/name_reviewed.txt`
+
+`config/name_reviewed.txt` (`name addr verdict confidence lane`) is the ledger of names a reviewer judged against the code, the callers and
+the retail evidence (verdict `right` / `partly` / `wrong` / `unverifiable`). `tools/readability.py` counts an `upstream-map` name as
+unreviewed until the ledger says `right`, and counts a name the ledger calls `wrong` or `partly` until it is renamed (`prov_known_wrong`);
+[readability.md](readability.md) has the totals. The honesty-1 audit seeded it (140 sampled names) with namerev1's contradicted names
+that are still in the tree (39); a review lane appends its verdicts.
+
 ## Review tools
 
 Two helpers exist for the `inferred` block, because a reason has to come from the

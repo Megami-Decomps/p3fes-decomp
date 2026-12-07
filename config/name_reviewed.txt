@@ -1,0 +1,185 @@
+# Names a reviewer has judged against the code, callers and retail evidence: `name addr verdict confidence lane`.
+# tools/readability.py counts an `upstream-map` name as unreviewed (prov_upstream_unreviewed) until a line here says `right`;
+# a name judged `partly`/`wrong`/`unverifiable` stays counted (it is a known problem or still unproven). A review lane appends
+# its verdicts here (the honesty-1 audit seeded it: <worktree>, random sample of each class, seed 20261206).
+# Verdict scale: right | partly | wrong | unverifiable. Confidence: high | medium | low.
+# namerev1 (wrong-existing-names.tsv, 09:30 on 12/7): names still in the tree that the review found contradicted by retail evidence; the line ends with the proposed name.
+H_Cursor_CreateTask 001005b0 right high honesty-1
+H_Cursor_SetZOffset 00100770 right high honesty-1
+H_Cdvd_Read 00100980 right medium honesty-1
+H_Cdvd_StreamComplete 001018a0 right high honesty-1
+H_Cdvd_ReadSync 001023a0 right high honesty-1
+H_Cdvd_CacheAdd 00102650 right high honesty-1
+H_Maestro_SetShouldLoop 00111f00 right high honesty-1
+h_campDestroyRootDrawTask 0011baa0 right high honesty-1
+h_campUpdateRootMenuSelectionEffect 0011dfe0 right medium honesty-1
+h_campUpdateStatusDetailAnimation 0011f5c0 right medium honesty-1
+h_campUpdateItemThirdAnimation 00120150 right medium honesty-1
+h_campStatusRenderMode 00128140 right low honesty-1
+h_campComuUpdateDrawTask 001355c0 right high honesty-1
+h_campComuCreateDrawTask 00136750 right high honesty-1
+h_campDrawItemFrame 0014ef60 partly medium honesty-1
+h_campFrStatusCreatePersonaDrawTask 00167f40 right high honesty-1
+datGetOldFatigueCounter 0016ca40 right high honesty-1
+datGetTime 0016ef30 right high honesty-1
+datClearFlagAll 0016f2e0 right high honesty-1
+datPersonaGetLevel 001732f0 right high honesty-1
+datPersonaGetByPcId 00174800 right high honesty-1
+datPersonaMoveValidSkillsOnTop 00176510 right high honesty-1
+hmallocTaskDestroyF 00193320 right high honesty-1
+main 00193980 right high honesty-1
+kwlnTaskRemoveFromList 001939d0 right high honesty-1
+kwlnTaskUpdateAll 00194100 right high honesty-1
+kwlnTaskSetPriorityGateB 00195770 right high honesty-1
+kwlnInitRenderer 00197350 right medium honesty-1
+kwlnRootUpdateEtcDrawEndTask 00198fd0 right high honesty-1
+K_SceneDraw_DestroyKskListBoxTask 001a3a60 right high honesty-1
+K_Draw_UpdateCylinderTask 001a47e0 right high honesty-1
+K_Draw_UpdateColorBoxTask 001a4940 right high honesty-1
+K_Misc_CreateScrShutdownTask 001a62c0 right high honesty-1
+K_Clump_FindIntUsrDataFrameCb 001a6860 right high honesty-1
+K_Clump_ClearNodeList 001a8910 right high honesty-1
+K_Fldrc_DestroyFldFpc 001b09f0 right high honesty-1
+K_Fldrc_CreateFilterTask 001b58b0 right high honesty-1
+K_Seq_CheckField2 001b79f0 right low honesty-1
+K_Data_ReleaseNsScript 001b8ae0 right high honesty-1
+K_Cmd_SKIP_TO_DARK_HOUR 001c2480 right high honesty-1
+K_Cmd_GET_FIELD_OBJECT_ID 001c3880 right medium honesty-1
+K_FldEvent_FindFldHitAt 001c5ee0 right high honesty-1
+K_FldEvent_IsUnitWithinDistOfHero 001c7130 right high honesty-1
+K_FldEvent_FindInteractableNpc 001c74c0 right high honesty-1
+K_FldUnit_ResetPcModelSlots 001cd8e0 right high honesty-1
+K_Support_CreateSupporterProcTask 001d9f10 right high honesty-1
+K_VPad_UpdateFieldEditorTask 001e1850 right high honesty-1
+K_VPad_UpdateCreateNpcListTask 001e4bc0 right medium honesty-1
+Vpad_BuildRotatedQuad 001e6af0 wrong low namerev1 -> BuildRotatedQuad (module unknown; not Vpad)
+Vpad_GetSegmentLength 001e7e30 wrong medium namerev1 -> effAfterGetSegmentLength
+AfPackListAppend 001eefc0 right high honesty-1
+bcmIsCurrentUnitTutorialPending 00208010 unverifiable low honesty-1
+sflResSetSpriteScale 0020d630 partly medium honesty-1
+bcmPanelDraw 0021f410 right high honesty-1
+bpTexSortVisibleNodes 00254b90 wrong medium namerev1 -> sflCardSortVisibleNodes
+bpTexFinishNodeStreams 00254e10 wrong medium namerev1 -> sflCardFinishNodeStreams
+bpTexIsReady 00254f20 wrong medium namerev1 -> sflCardIsReady
+bpTexBeginRender 00254f70 wrong medium namerev1 -> sflCardBeginRender
+bpTexEndRender 002550b0 wrong medium namerev1 -> sflCardEndRender
+bpTexResetNodes 00255130 wrong medium namerev1 -> sflCardResetNodes
+bpTexSetTransitionPending 002551b0 wrong medium namerev1 -> sflCardSetTransitionPending
+bpTexQueueNodePair 002551d0 wrong medium namerev1 -> sflCardQueueNodePair
+bpTexFindFreeNode 00255390 wrong medium namerev1 -> sflCardFindFreeNode
+bpTexFindNodeByIndex 00255440 wrong medium namerev1 -> sflCardFindNodeByIndex
+bpTexGetNodeCount 002554f0 wrong medium namerev1 -> sflCardGetNodeCount
+bpTexQueueNodeRange 00255570 wrong medium namerev1 -> sflCardQueueNodeRange
+bpTexRemoveNodeAt 00255810 wrong medium namerev1 -> sflCardRemoveNodeAt
+bpTexShuffleNodes 00255b20 wrong medium namerev1 -> sflCardShuffleNodes
+bpTexIsShuffleActive 00255f30 wrong medium namerev1 -> sflCardIsShuffleActive
+bpTexStartShuffle 00255f80 wrong medium namerev1 -> sflCardStartShuffle
+bpTexStopShuffle 00255fe0 wrong medium namerev1 -> sflCardStopShuffle
+bpTexGetCurrentNode 00256030 wrong medium namerev1 -> sflCardGetCurrentNode
+bpTexFindNodeById 00256110 wrong medium namerev1 -> sflCardFindNodeById
+bpTexApplyGlobalAlpha 002561e0 wrong medium namerev1 -> sflCardApplyGlobalAlpha
+bpTexHasPendingNode 00256430 wrong medium namerev1 -> sflCardHasPendingNode
+bpTexUpdateNode 002564c0 wrong medium namerev1 -> sflCardUpdateNode
+bpTexCollectLeafPos 00256f20 wrong medium namerev1 -> sflCardCollectLeafPos
+bpTexCollectLeaves 00256fa0 wrong medium namerev1 -> sflCardCollectLeaves
+bpTexApplyActions 00257130 wrong medium namerev1 -> sflCardApplyActions
+bpTexBuildPosition 00257d00 partly high honesty-1
+bpTexBuildPosition 00257d00 wrong medium namerev1 -> sflCardBuildPosition
+bpTexBuildFixedPosition 00257d90 wrong medium namerev1 -> sflCardBuildFixedPosition
+bpTexDumpNodes 00257e20 wrong medium namerev1 -> sflCardDumpNodes
+bpTexPrepareNodes 00257f10 wrong medium namerev1 -> sflCardPrepareNodes
+sflScriptHandleOpenCommand 00259fc0 right high honesty-1
+brpSeqInit 00272330 right high honesty-1
+btlUnitSetRotFromMat 0027f6d0 right high honesty-1
+btlUnitGetHudAnchor 002806d0 right high honesty-1
+btlUnitDestroyAnimPacket 002841e0 right high honesty-1
+btlUnitInitAnimBlendPacket 00284df0 right high honesty-1
+btlUnitInitColorFadePacket 00285860 right high honesty-1
+btlUnitUpdate00285f20Packet 00285ed0 right medium honesty-1
+btlActionUpdateStateTarget 0028c590 right high honesty-1
+btlActionUpdateStateSkill 00290be0 right high honesty-1
+btlOrderGetUnitByIdx 0029ada0 right high honesty-1
+btlMainUpdateStateFadeOut 0029d800 right high honesty-1
+btlMainInitStateResult 0029dbf0 right high honesty-1
+btlMainSetState 0029de20 right high honesty-1
+btlCameraCreateMoveToPacket 002a3d70 right high honesty-1
+btlCameraSetupActionGeometry 002a3e80 right medium honesty-1
+btlCameraNoop002adc70 002adc70 wrong low namerev1 -> btlCameraUpdateStateSkillExecOne
+btlCameraInitStateSkillExecRec 002adc80 right high honesty-1
+btlCameraNoop002adcc0 002adcc0 wrong low namerev1 -> btlCameraUpdateStateSkillExecRec
+btlCameraNoOp 002b1050 wrong low namerev1 -> btlCameraUpdateStateAttackLong
+btlFormationIsLoaded 002b9350 right high honesty-1
+btlFormationGetIndex 002b9370 wrong medium namerev1 -> btlFormationGetSideDuration
+btlFormationGetEntry 002b93c0 wrong medium namerev1 -> btlFormationGetBlockDuration
+btlFormationIsReady 002bad60 wrong medium namerev1 -> btlFormationUpdatePacket
+btlCond_FRLV_O 002c1590 right high honesty-1
+btlCond_FRCNT 002c1650 right high honesty-1
+btlCond_ENCNT 002c16a0 right high honesty-1
+btlCond_SENSEI 002c1d90 right high honesty-1
+btlCond_ENMUKOU 002c20c0 right high honesty-1
+btlCond_ENWEAK 002c2170 right high honesty-1
+btlCond_MYUSESKIL 002c22d0 right high honesty-1
+btlCond_MORE 002c25d0 right medium honesty-1
+btlCond_FRMUKOU_ST 002c2740 right high honesty-1
+btlCond_ENNOMAL_DW 002c3210 right high honesty-1
+btlAICommandPickLvMin 002c3ce0 right high honesty-1
+btlAICommandAiUnlessHpMin 002cc450 right medium honesty-1
+btlAICommandScriptPickLowestHpEc 002ce4e0 right medium honesty-1
+btlTargetInit 002d1570 right high honesty-1
+btlTargetVectorDistance 002d1ed0 wrong low namerev1 -> btlTargetGetHorizontalDistance
+btlTargetHitPacketAddUnitRef 002d80f0 right high honesty-1
+btlReleaseSoundBank 002db980 right medium honesty-1
+btlSoundPlayBgm 002dcd30 right high honesty-1
+btlSoundCreateWaitPacket 002e2a10 wrong medium namerev1 -> btlSoundCreateVoiceLoadPacket
+btlVoiceUpdatePerEfect2Packet 002e3b20 partly low honesty-1
+btlBossCameraUpdateStateAttackShort 002e71c0 right medium honesty-1
+btlBossCameraInitStateEnemyAll 002e8f40 right medium honesty-1
+btlFadeIsActive 002ff320 right high honesty-1
+datCalcClearBadStatus 00300560 right high honesty-1
+mdlGetMatrix 00318b60 right high honesty-1
+mdlLookAtGetFlags 00319200 right high honesty-1
+mdlFindTrackKeyIndex 0031f740 right high honesty-1
+mdlAppendU32Entry 00321070 right high honesty-1
+TnTaskUpdate 00321a60 partly medium honesty-1
+mdlEffectUpdateFadeTask 00321eb0 right medium honesty-1
+mdlEffectReleaseSecondarySource 00324820 right high honesty-1
+ParticleSetMaterialSlot 00326cf0 unverifiable low honesty-1
+ParticleSetTextureById 00326db0 right high honesty-1
+mdlEffectFreeEmitterAllocation 003321d0 right high honesty-1
+ThunderInstanceDestroy 00337bb0 right high honesty-1
+mdlEffectCloneInstance 003463c0 right high honesty-1
+EffSpriteClearFrameCount 00346500 right medium honesty-1
+mdlEffectReleaseSequenceFrame 00348030 right medium honesty-1
+mdlEffectSetAllColors 0034d0d0 right high honesty-1
+frFontDrawListDefault 0034fb40 wrong high honesty-1
+mdlEffectBuildObjectMatrix 0034ffc0 right high honesty-1
+mdlEffectScreenSpriteRelease 003503e0 right medium honesty-1
+mdlEffectScreenSpriteCopyResource 00350500 right medium honesty-1
+mdlEffectCaptureCrossfadeDisplay 00351290 right high honesty-1
+effMiscNormalizeVU 00357e00 right high honesty-1
+effMiscRand 00357fd0 right high honesty-1
+effMiscRandInit 003580f0 right high honesty-1
+scrStartScriptFirstPrcd 0035bd20 right medium honesty-1
+CodeFunc_PushS 0035c3b0 right high honesty-1
+CodeFunc_PushLFX 0035c710 right medium honesty-1
+CodeFunc_Comm 0035cf20 right high honesty-1
+scrGetCurrent 0035f150 right high honesty-1
+evtCustomEventUpdateParamUdTask 00399c40 right high honesty-1
+itfMesCmdInsertCurrentMonth 003ae870 right high honesty-1
+resrcMngGetRes 003b54c0 right high honesty-1
+MT_Scene_CreateResType21 003b69a0 right medium honesty-1
+MT_Scene_SetResEnabled 003b82c0 wrong medium honesty-1
+nmMesWindowCloseCurrent 003c7650 right high honesty-1
+fclMiscPendingIsEmpty 003c8d80 right high honesty-1
+psStatusUpdateDrawHighTask 003ca660 right medium honesty-1
+sdkSpritePackDestroy 0040e580 right high honesty-1
+mcUpdateWndProcDrawTask 00421460 right high honesty-1
+Y_Misc_SeqExitMap 00424230 right medium honesty-1
+RpUserDataArrayGetInt 0048ef40 right medium honesty-1
+RwEngineSetMatrixTolerances 004c2cf0 right medium honesty-1
+RwMatrixTranslate 004c35d0 right medium honesty-1
+QueryIntrContext 00503c30 right high honesty-1
+memset 00521408 right high honesty-1
+__dtoa_mult 00521a00 right high honesty-1
+copysignf 00523980 right high honesty-1
+strcasecmp 00523dc8 right high honesty-1

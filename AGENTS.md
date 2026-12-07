@@ -22,6 +22,10 @@ holds the working rules that only matter when an agent is driving the repository
   `name_dupes --gate`, which also fails on one retail object declared as a file-local `static` in two files, and on a static of one name, type and size declared in two translation units that both use it (reviewed twin units: `config/static_twins_allowlist.txt`), on an extern object declared twice in one translation unit, on a named extern declared in the `.c` files of two units (declare it once in the owner's header; reviewed exceptions: `config/extern_owner_allowlist.txt`), and on a global defined in two units. `verify.py` compiles with
   `-DNON_MATCHING`; only the full `ninja` build proves the link compile, so run it after any
   prototype change.
+- `ninja readability` (`python tools/readability.py --gate`) is part of the gates: no readability count may rise (placeholder `FUN_`/`func_`/`D_`
+  names, `unk_` fields, untyped pointers, magic numbers, raw offsets, long functions with no comment, weak name provenance; baseline
+  `config/readability_baseline.json`, may only shrink). New code is named, typed and commented as it is written (docs/CONTRIBUTING.md,
+  "The readability ratchet").
 
 ## Source edits
 

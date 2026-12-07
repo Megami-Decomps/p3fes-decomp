@@ -8,5 +8,9 @@ pyelftools>=0.29
 # (tools/fndiff.py, tools/lever_lib.py, tools/gap_census.py, tools/imm_census.py).
 capstone>=5.0
 
+# libclang reads the C of the first-party units for the readability census and ratchet (tools/readability.py, `ninja readability`);
+# the pin is the version config/readability_baseline.json was measured with.
+libclang==18.1.1
+
 # Optional: m2c drafts (see docs/CONTRIBUTING.md).
 # m2c @ git+https://github.com/matt-kempster/m2c.git

@@ -1,0 +1,1876 @@
+#!/usr/bin/env python3
+"""Readability census and ratchet for the Persona 3 FES decompilation (docs/readability.md).
+
+The goal behind it: the decomp must be COMPLETELY READABLE before anything (a mod API, the Orpheus port) is built on
+its source. "Matches the bytes" is the other half of the project's goal; this tool measures how much of the
+matching source still reads like decompiler output, per category, per source unit and per module, with exact
+definitions (below), and keeps the counts from rising (`config/readability_baseline.json`).
+
+Scope. First-party code only: every compiled unit under `src/` (a `.c` and the `.c` parts it includes) except the
+vendor trees (`src/rw`, `src/sce`, `src/cri`, `src/lib`, `src/libc_core.c`, `src/libcdvd.c`, `src/crt0.c`,
+`src/_divdi3.c`, `src/_moddi3.c`: tools/progress.py's list), plus the first-party headers of `include/`. Vendor code is
+counted nowhere in the goal; `--write-docs` reports their placeholder-name counts apart (`--no-vendor` skips that).
+
+Method. The AST of every unit is read with libclang (`pip install libclang==18.1.1`; `--target=mipsel-unknown-elf
+-mabi=32 -std=gnu89`, the unit parsed with and without `-DNON_MATCHING`, as the fields lanes did, so both arms of every
+`#ifdef NON_MATCHING` are seen). A site is attributed to the file where it is WRITTEN (the use site of a macro, not the
+macro body); sites seen in several translation units (a header, an inline helper) count once. The text of the name
+registry (`config/name_sources.txt`) and the baselines of the other gates are read as they are.
+
+Categories (the key is what `--gate` ratchets; every one is a count of sites unless it says "objects"):
+
+  names
+   fn_placeholder    function DEFINITIONS named FUN_xxxxxxxx / func_xxxxxxxx (or a derived spelling of one: `_typed`, `_abs`)
+   fn_addr_named     function definitions named <module words><own 8 hex digit address> (`bpRoot001ff350`): a module claim, no meaning
+   fn_ph_refs        references (calls, address-of) to a placeholder function
+   data_placeholder  data objects named D_/DAT_/gp-based (`iGpffffb668`)/PTR_, per declaration site
+   data_ph_refs      references to those objects
+   data_addr_named   data objects named <words><address> (`s_evtMenu_0069ea10`)
+   type_addr_named   struct/union/enum/typedef names with an address suffix (`BtlUnitPacket00284f50`)
+  structs
+   field_unk_touched   `unk_xx` fields (also unk, unknown, gap, dummy, reserved, spare) that some first-party code reads or writes
+   field_unk_untouched the same, never touched by code (a layout gap)
+   field_pad_touched   `pad_xx`/`pad`/`_pad`/`padding` fields that code touches (padding is only padding while nothing reads it)
+   field_pad_untouched padding fields never touched (legitimate padding: reported, not ratcheted)
+  parameters and locals
+   param_ph_def     placeholder parameters (param_N, arg0, a0..a3, var1, iVar..) of function definitions
+   local_ph_def     placeholder locals of function definitions (local_10, iVar1, uStack, var1, tmp1)
+   param_ph_proto   placeholder parameter names in prototypes (header or source declarations)
+   param_unnamed_proto  unnamed parameters of prototypes of defined functions (`int f(int, void *)`)
+  untyped data
+   untyped_decl     DISTINCT declarations (field, parameter, local, global) of type `void *` / an integer that some use site views
+                    as a struct pointer: `(T *)x` with x a void*/integer entity, `T *p = voidExpr`, or (void* PARAMETERS) every
+                    caller passes the same struct pointer. The payload parameter of a function whose address is taken (a task
+                    callback, a table slot) is `untyped_callback_param` instead: its signature is the callback type's (reported,
+                    not ratcheted). `untyped_views` counts the use sites.
+  magic numbers
+   magic_site       integer literals (|value| > 1; masks include 1, `0xFF..` truncation masks excluded) written where a name belongs:
+                    `expr == K`, `switch (expr) case K`, `expr & K`, `expr < K` (not of a local: a loop bound), `f(.., K, ..)` for an
+                    integer parameter (not the line/size arguments of K_Assert, memcpy and the like), when the same expression key
+                    (a field `BtlUnit.charId`, a global, a callee argument position, a function's local) has >= 3 such literal sites
+                    tree-wide. A literal that comes from a macro or an enumerator is a name, counted in `named_sites` (what is already
+                    good). `magic_with_name_peer` = the same key also has named sites (an enumerator/macro exists: renaming is
+                    mechanical).
+   magic_key        the keys themselves: the number of constant sets to write
+  raw offsets
+   raw_byte_offset  pointer arithmetic with a literal offset on a byte-sized pointee (u8/char/void): `(u8 *)p + 0x18`, `p += 8`
+   raw_cast_offset  pointer arithmetic with a literal on a cast result: `((T *)x) + 4`
+   raw_int_sum_cast `(T *)(intExpr + 0x18)`: an integer sum with a literal turned into an address
+   raw_byte_index   `((u8 *)typed)[0x17]`: a literal subscript over a byte cast of a typed object
+   raw_literal_ptr  `(T *)0x0083aa98`: an image address written as a literal
+  functions and units
+   fn_nocomment     function definitions of >= N lines (default 25) with no comment inside, none in the comment block above
+                    (the `// FUN_xxxxxxxx` marker is not a comment)
+   unit_findings    `unit` + `outlier` lines of config/name_truth_baseline.txt: names whose retail unit disagrees with the file
+   grandfathered    lines of config/plausibility_grandfathered.txt
+  provenance (of config/name_sources.txt)
+   prov_inferred_weak   `inferred` names with no reason, a forwarding reason (`forwards to X`), or "no function-level reason recorded"
+   prov_upstream_unreviewed `upstream-map` names (somebody else's naming) with no `right` verdict in config/name_reviewed.txt
+   prov_known_wrong     names that ledger judges `wrong` or `partly` and that are still in the tree
+
+Informational, not ratcheted: the tables the C defines for a retail address (`data_table`: `static T x[] = {..}; // 006a99d0`), the bytes
+of `unk_`/`pad` fields, the inferred names by evidence kind, the retail source files no file of ours carries (needs P3_RETAIL_ELF).
+
+Usage:
+    python tools/readability.py                      # census, per-category totals and the worst units
+    python tools/readability.py --write-docs         # regenerate docs/readability.md
+    python tools/readability.py --gate               # exit 1 when a count rose above config/readability_baseline.json
+    python tools/readability.py --update             # ratchet the baseline DOWN (never raises a count)
+    python tools/readability.py --init               # (re)write the baseline from the current counts (first time only)
+    python tools/readability.py --unit src/Battle/btlMain.c   # one unit's counts and sites
+    python tools/readability.py --list CATEGORY      # the sites of one category
+
+Needs python `clang` (libclang 18). `--gate` without it fails with the install line: a ratchet that silently skips is no gate.
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import json
+import multiprocessing as mp
+import os
+import re
+import sys
+import time
+from pathlib import Path
+
+TOOLS = Path(__file__).resolve().parent
+REPO = TOOLS.parent
+sys.path.insert(0, str(TOOLS))
+import srcunits as SU  # noqa: E402
+
+BASELINE = REPO / "config" / "readability_baseline.json"
+REVIEWED = REPO / "config" / "name_reviewed.txt"
+SOURCES = REPO / "config" / "name_sources.txt"
+TRUTH_BASELINE = REPO / "config" / "name_truth_baseline.txt"
+GRANDFATHERED = REPO / "config" / "plausibility_grandfathered.txt"
+DOC = REPO / "docs" / "readability.md"
+CLANG_PIN = "18.1.1"
+MIN_FN_LINES = 25
+
+# vendor = tools/progress.py VENDOR_PREFIXES; headers: tools/name_dupes.py VENDOR_INCLUDE + the compat headers
+VENDOR_SRC = ("src/cri", "src/rw", "src/sce", "src/lib/", "src/libc_core", "src/libcdvd", "src/_moddi3", "src/_divdi3", "src/crt0")
+VENDOR_INC = ("include/rw/", "include/sce/", "include/cri/", "include/cri_", "include/libm.h", "include/mw_harvest_compat.h",
+              "include/rw", "include/libc.h")
+
+BASE_ARGS = ["--target=mipsel-unknown-elf", "-mabi=32", "-std=gnu89", "-fms-extensions", "-fno-builtin", "-w", "-ferror-limit=0"]
+
+# ---------------------------------------------------------------------------------------------- name shapes
+# kept in step with tools/name_audit.py PLACEHOLDER (tests/test_readability.py compares the two on every name of the registry)
+PLACEHOLDER = [
+    re.compile(r"^(?:FUN|func)_[0-9A-Fa-f]{8}(?:_\w+)?$"),
+    re.compile(r"^(?:DAT|D|d)_[0-9A-Fa-f]{8}(?:_\w+)?$"),
+    re.compile(r"^PTR_(?:\w+_)?[0-9A-Fa-f]{8}(?:_\w+)?$"),
+    re.compile(r"^(?:gp0x|iGp|uGp|fGp|sGp)[0-9A-Fa-f]+(?:_\w+)?$"),
+    re.compile(r"^(?:sub|loc|unk|byte|word|dword|qword|flt|off|instr|j)_[0-9A-Fa-f]{4,8}(?:_\w+)?$"),
+    re.compile(r"^[a-z]_[\w]*[0-9A-Fa-f]{6,8}(?:_\w+)?$"),
+    re.compile(r"^_(?:gp|sp|ra|s\d|f\d+|a\d|v\d|t\d)$"),
+    re.compile(r"^(?:uVar|iVar|fVar|sVar|lVar|pVar|cVar|bVar|uStack|iStack|sStack|fStack|"
+               r"auStack|asStack|aiStack|afStack|aGp|uGp|iGp)\w*$"),
+]
+ADDR_SUFFIX = re.compile(r"^[A-Za-z_]\w*?(?:00|01)[0-9A-Fa-f]{6}(?:_\w+)?$")
+#: Ghidra / m2c variable spellings (parameters and locals)
+PH_VAR = re.compile(r"^(?:param_?\d+|arg_?\d+|var_?\d+|local_?[0-9a-fA-F]+|[iufscpbl]Var\d+|[a-z]{1,2}Stack_?\w*|"
+                    r"a[0-3]|temp\d+|tmp\d+|unk\d+)$")
+FIELD_UNK = re.compile(r"^(?:unk|unknown|gap|dummy|reserved|spare|undefined)(?:_?[0-9a-fA-F]+)?$|^unk_\w+$", re.I)
+FIELD_PAD = re.compile(r"^(?:_?pad|padding)(?:_?[0-9a-fA-F]+)?$|^_?pad_\w+$", re.I)
+FORWARD_REASON = re.compile(
+    r"^(?:inferred:\s*)?(?:(?:just |simply |only )?(?:forwards?|calls|delegates|jumps|tail-calls|wraps)\b(?: to)?\s+"
+    r"[\w:+.\-]+|(?:thin |trivial )?wrapper (?:for|of|around)\s+[\w:+.\-]+)\s*\.?\s*$", re.I)
+MARKER = re.compile(r"^\s*//\s*FUN_[0-9A-Fa-f]{8}\b")
+
+
+def is_placeholder(name: str) -> bool:
+    if not name:
+        return True
+    return any(rx.match(name) for rx in PLACEHOLDER)
+
+
+def is_addr_named(name: str) -> bool:
+    return bool(ADDR_SUFFIX.match(name)) and not is_placeholder(name)
+
+
+def is_vendor_src(rel: str) -> bool:
+    return rel.startswith(VENDOR_SRC)
+
+
+def is_vendor_inc(rel: str) -> bool:
+    return rel.startswith(VENDOR_INC)
+
+
+# ---------------------------------------------------------------------------------------------- extraction (libclang)
+CATS_SITE = (
+    "fn_def", "fn_decl", "fn_ph_ref", "data_decl", "data_ph_ref", "type_name", "field", "field_touch",
+    "param_ph_def", "local_ph_def", "param_ph_proto", "param_unnamed_proto", "untyped_view", "voidparam_pass",
+    "fn_addr", "data_table", "magic", "named", "raw_byte_offset", "raw_cast_offset", "raw_int_sum_cast", "raw_byte_index", "raw_literal_ptr",
+)
+
+
+def _need_clang():
+    try:
+        import clang.cindex as ci  # noqa: F401
+    except ImportError:
+        sys.exit("readability: python `clang` is missing: pip install libclang==%s" % CLANG_PIN)
+
+
+class Walker:
+    """One translation-unit walk. Results are sets of tuples keyed by category (merged across units later)."""
+
+    def __init__(self, path: str, arm: bool, lines_cache: dict, vendor: bool = False):
+        import clang.cindex as ci
+        import ctypes
+        self.ci = ci
+        self.K = ci.CursorKind
+        self.T = ci.TypeKind
+        self.ctypes = ctypes
+        self.path = path
+        self.arm = arm
+        self.vendor = vendor          # walk the vendor trees instead (light: names, fields, locals only)
+        self.lines = lines_cache
+        self.rec = {c: set() for c in CATS_SITE}
+        self._rel = {}
+        self._tok = {}
+        lib = ci.conf.lib
+        self._spell = lib.clang_getSpellingLocation
+        self._spell.argtypes = [ci.SourceLocation, ctypes.POINTER(ci.c_object_p), ctypes.POINTER(ctypes.c_uint),
+                                ctypes.POINTER(ctypes.c_uint), ctypes.POINTER(ctypes.c_uint)]
+        self._spell.restype = None
+        self._fnames = {}
+        self._callees = set()
+
+    # -- files
+    def relfile(self, name):
+        r = self._rel.get(name, 0)
+        if r != 0:
+            return r
+        p = os.path.abspath(name).replace("\\", "/")
+        root = str(REPO).replace("\\", "/")
+        r = p[len(root) + 1:] if p.startswith(root + "/") else None
+        if r is not None:
+            if r.startswith("src/"):
+                if is_vendor_src(r) != self.vendor:
+                    r = None
+            elif r.startswith("include/"):
+                if is_vendor_inc(r) != self.vendor:
+                    r = None
+            else:
+                r = None
+        self._rel[name] = r
+        return r
+
+    def pos(self, c):
+        loc = c.location
+        f = loc.file
+        if f is None:
+            return None
+        r = self.relfile(f.name)
+        if r is None:
+            return None
+        return (r, loc.line, loc.column)
+
+    def in_define(self, c, text=None):
+        """True when the literal `c` is NOT written at its own location: it comes from a macro body (a name, not a literal written
+        here). libclang places an expression inside a macro expansion at the use site of the macro, so the source text there is the
+        macro's name and not the literal's spelling."""
+        loc = c.location
+        f = loc.file
+        if f is None:
+            return False
+        lines = self.lines.get(f.name)
+        if lines is None:
+            try:
+                lines = open(f.name, "r", encoding="latin-1", newline="").read().splitlines()
+            except OSError:
+                lines = []
+            self.lines[f.name] = lines
+        if text is None:
+            text = self.tok0(c)
+        if not text or loc.line < 1 or loc.line > len(lines):
+            return False
+        return not lines[loc.line - 1].startswith(text, loc.column - 1)
+
+    # -- expressions
+    def kids(self, c):
+        return list(c.get_children())
+
+    def strip(self, c, casts=False):
+        K = self.K
+        while True:
+            k = c.kind
+            if k in (K.UNEXPOSED_EXPR, K.PAREN_EXPR) or (casts and k == K.CSTYLE_CAST_EXPR):
+                ch = self.kids(c)
+                if not ch:
+                    return c
+                c = ch[-1]
+                continue
+            return c
+
+    def tok0(self, c):
+        for t in c.get_tokens():
+            return t.spelling
+        return ""
+
+    def int_value(self, c):
+        """(value, from_macro_body) of an INTEGER_LITERAL (or a negated one), else None."""
+        K = self.K
+        neg = False
+        e = self.strip(c)
+        if e.kind == K.UNARY_OPERATOR:
+            ch = self.kids(e)
+            if len(ch) == 1:
+                inner = self.strip(ch[0])
+                if inner.kind == K.INTEGER_LITERAL and self.tok0(e) == "-":
+                    neg, e = True, inner
+        if e.kind != K.INTEGER_LITERAL:
+            return None
+        spelling = self.tok0(e)
+        s = spelling.rstrip("uUlL")
+        try:
+            if re.fullmatch(r"0[0-7]+", s):
+                v = int(s, 8)
+            else:
+                v = int(s, 0)
+        except ValueError:
+            return None
+        return (-v if neg else v), self.in_define(e, spelling)
+
+    def tkind(self, t):
+        return t.get_canonical().kind
+
+    def is_int(self, t):
+        T = self.T
+        return self.tkind(t) in (T.INT, T.UINT, T.LONG, T.ULONG, T.SHORT, T.USHORT, T.CHAR_S, T.CHAR_U, T.SCHAR, T.UCHAR,
+                                 T.LONGLONG, T.ULONGLONG, T.ENUM, T.BOOL)
+
+    def is_ptr(self, t):
+        return self.tkind(t) == self.T.POINTER
+
+    def pointee_kind(self, t):
+        c = t.get_canonical()
+        if c.kind != self.T.POINTER:
+            return None
+        return c.get_pointee().get_canonical().kind
+
+    def byteish_ptr(self, t):
+        T = self.T
+        k = self.pointee_kind(t)
+        return k in (T.CHAR_S, T.CHAR_U, T.SCHAR, T.UCHAR, T.VOID)
+
+    def record_ptr_name(self, t):
+        c = t.get_canonical()
+        if c.kind != self.T.POINTER:
+            return None
+        p = c.get_pointee().get_canonical()
+        if p.kind == self.T.RECORD:
+            return p.spelling.replace("struct ", "").replace("union ", "")
+        return None
+
+    def inner_type(self, c):
+        """The type of an expression BEFORE implicit conversions (the unexposed wrappers hold the converted type)."""
+        K = self.K
+        while c.kind in (K.UNEXPOSED_EXPR, K.PAREN_EXPR):
+            ch = self.kids(c)
+            if len(ch) != 1:
+                break
+            c = ch[0]
+        return c.type, c
+
+    def ekey(self, c, fn):
+        """A stable identity for the expression a literal is compared with, or None."""
+        K = self.K
+        e = self.strip(c, casts=True)
+        k = e.kind
+        if k == K.MEMBER_REF_EXPR:
+            ref = e.referenced
+            if ref is None:
+                return None
+            own = ref.semantic_parent
+            oname = own.type.spelling if own is not None else "?"
+            for pre in ("struct ", "union "):
+                if oname.startswith(pre):
+                    oname = oname[len(pre):]
+            return "F:%s.%s" % (oname, ref.spelling)
+        if k == K.DECL_REF_EXPR:
+            ref = e.referenced
+            if ref is None:
+                return None
+            if ref.kind == K.VAR_DECL:
+                sp = ref.semantic_parent
+                if sp is not None and sp.kind == K.TRANSLATION_UNIT:
+                    return "G:%s" % ref.spelling
+                return "L:%s:%s" % (fn or "?", ref.spelling)
+            if ref.kind == K.PARM_DECL:
+                return "L:%s:%s" % (fn or "?", ref.spelling)
+            return None
+        if k == K.CALL_EXPR:
+            ref = e.referenced
+            return "C:%s" % ref.spelling if ref is not None else None
+        if k == K.ARRAY_SUBSCRIPT_EXPR:
+            ch = self.kids(e)
+            base = self.ekey(ch[0], fn) if ch else None
+            return base + "[]" if base else None
+        return None
+
+    def named_const(self, c):
+        """True when the expression is a name for an integer: an enumerator, or a literal that comes from a macro body."""
+        K = self.K
+        e = self.strip(c)
+        if e.kind == K.DECL_REF_EXPR:
+            ref = e.referenced
+            return ref is not None and ref.kind == K.ENUM_CONSTANT_DECL
+        if e.kind == K.INTEGER_LITERAL:
+            return self.in_define(e)
+        return False
+
+    # -- the walk
+    def run(self, owned_headers):
+        ci, K = self.ci, self.K
+        idx = ci.Index.create()
+        args = BASE_ARGS + ["-I" + str(REPO / "include"), "-I" + str(REPO / "src")] + (["-DNON_MATCHING"] if self.arm else [])
+        try:
+            tu = idx.parse(self.path, args=args)
+        except ci.TranslationUnitLoadError as exc:
+            return {"error": str(exc)}
+        stack = []
+        for c in tu.cursor.get_children():
+            f = c.location.file
+            if f is None:
+                continue
+            r = self.relfile(f.name)
+            if r is None:
+                continue
+            if r.startswith("include/") and r not in owned_headers:
+                continue
+            stack.append((c, None))
+        while stack:
+            c, fn = stack.pop()
+            k = c.kind
+            if k == K.FUNCTION_DECL:
+                self.function(c, stack)
+            elif k == K.VAR_DECL:
+                self.variable(c, fn, stack)
+            elif k in (K.STRUCT_DECL, K.UNION_DECL):
+                self.record(c, stack)
+            elif k == K.FIELD_DECL:
+                self.field(c)
+            elif k in (K.ENUM_DECL, K.TYPEDEF_DECL):
+                self.type_name(c)
+                if k == K.ENUM_DECL:
+                    continue
+            elif k == K.MEMBER_REF_EXPR:
+                self.member_ref(c)
+                stack.extend((x, fn) for x in self.kids(c))
+            elif k == K.DECL_REF_EXPR:
+                self.decl_ref(c)
+            elif self.vendor and k in (K.CALL_EXPR, K.BINARY_OPERATOR, K.COMPOUND_ASSIGNMENT_OPERATOR, K.SWITCH_STMT,
+                                       K.CSTYLE_CAST_EXPR, K.ARRAY_SUBSCRIPT_EXPR):
+                stack.extend((x, fn) for x in self.kids(c))
+            elif k == K.CALL_EXPR:
+                self.call(c, fn)
+                stack.extend((x, fn) for x in self.kids(c))
+            elif k == K.BINARY_OPERATOR:
+                self.binary(c, fn)
+                stack.extend((x, fn) for x in self.kids(c))
+            elif k == K.COMPOUND_ASSIGNMENT_OPERATOR:
+                self.compound(c, fn)
+                stack.extend((x, fn) for x in self.kids(c))
+            elif k == K.SWITCH_STMT:
+                self.switch(c, fn)
+                stack.extend((x, fn) for x in self.kids(c))
+            elif k == K.CSTYLE_CAST_EXPR:
+                self.cast(c, fn)
+                stack.extend((x, fn) for x in self.kids(c))
+            elif k == K.ARRAY_SUBSCRIPT_EXPR:
+                self.subscript(c, fn)
+                stack.extend((x, fn) for x in self.kids(c))
+            else:
+                stack.extend((x, fn) for x in self.kids(c))
+        return {k: sorted(v) for k, v in self.rec.items() if v}
+
+    # handlers ---------------------------------------------------------------------------------------------
+    def function(self, c, stack):
+        K = self.K
+        p = self.pos(c)
+        if p is None:
+            return
+        name = c.spelling
+        kids = self.kids(c)
+        params = [x for x in kids if x.kind == K.PARM_DECL]
+        if c.is_definition():
+            e = c.extent
+            a, b = e.start.line, e.end.line
+            sp = self.pos(c)
+            self.rec["fn_def"].add((p[0], p[1], p[2], name, a, b, _documented(self.lines, p[0], a, b)))
+            for q in params:
+                nm = q.spelling
+                if nm and PH_VAR.match(nm):
+                    qp = self.pos(q)
+                    if qp:
+                        self.rec["param_ph_def"].add((qp[0], qp[1], qp[2], nm))
+            for ch in kids:
+                if ch.kind == K.COMPOUND_STMT:
+                    stack.append((ch, name))
+        else:
+            self.rec["fn_decl"].add((p[0], p[1], p[2], name))
+            for q in params:
+                nm = q.spelling
+                qp = self.pos(q)
+                if qp is None:
+                    continue
+                if not nm:
+                    if SDK_NAME.match(c.spelling):
+                        continue
+                    self.rec["param_unnamed_proto"].add((qp[0], qp[1], qp[2], c.spelling))
+                elif PH_VAR.match(nm):
+                    self.rec["param_ph_proto"].add((qp[0], qp[1], qp[2], nm))
+
+    def variable(self, c, fn, stack):
+        K = self.K
+        p = self.pos(c)
+        if p is None:
+            return
+        sp = c.semantic_parent
+        name = c.spelling
+        if sp is not None and sp.kind == K.TRANSLATION_UNIT:
+            is_extern = c.storage_class == self.ci.StorageClass.EXTERN
+            self.rec["data_decl"].add((p[0], p[1], p[2], name, "extern" if is_extern else "def"))
+            if not is_extern and c.is_definition():
+                self.data_table(c, p, name)
+        elif name and PH_VAR.match(name) and fn is not None:
+            self.rec["local_ph_def"].add((p[0], p[1], p[2], name))
+        # an initialiser can hold casts and implicit void* conversions
+        ch = self.kids(c)
+        if ch:
+            self.var_init(c, ch, fn)
+            stack.extend((x, fn) for x in ch)
+
+    def data_table(self, c, p, name):
+        """A table the C defines for a retail address (`static T x[] = {...}; // 006a99d0`): its address and size."""
+        f = c.location.file
+        lines = self.lines.get(f.name) if f is not None else None
+        if lines is None and f is not None:
+            try:
+                lines = open(f.name, "r", encoding="latin-1", newline="").read().splitlines()
+            except OSError:
+                lines = []
+            self.lines[f.name] = lines
+        if not lines or not (1 <= p[1] <= len(lines)):
+            return
+        m = re.search(r"//\s*(?:0x)?([0-9A-Fa-f]{6,8})\b", lines[p[1] - 1])
+        if not m:
+            return
+        addr = int(m.group(1), 16)
+        try:
+            size = c.type.get_size()
+        except Exception:
+            size = 0
+        if 0x100000 <= addr < 0x1000000 and size > 0:
+            self.rec["data_table"].add((p[0], p[1], p[2], name, addr, size))
+
+    def var_init(self, c, kids, fn):
+        K = self.K
+        if not kids:
+            return
+        tgt = self.record_ptr_name(c.type)
+        if tgt is None:
+            return
+        init = kids[-1]
+        if init.kind in (K.TYPE_REF, K.INIT_LIST_EXPR):
+            return
+        it, ie = self.inner_type(init)
+        if self.pointee_kind(it) == self.T.VOID and self.record_ptr_name(it) is None:
+            self.note_untyped(ie, tgt, fn, "init")
+
+    def record(self, c, stack):
+        K = self.K
+        nm = c.spelling
+        if nm and "unnamed" not in nm and "anonymous" not in nm:
+            self.type_name(c)
+        stack.extend((x, None) for x in self.kids(c) if x.kind in (K.FIELD_DECL, K.STRUCT_DECL, K.UNION_DECL))
+
+    def type_name(self, c):
+        p = self.pos(c)
+        nm = c.spelling
+        if p is None or not nm or "unnamed" in nm or "anonymous" in nm:
+            return
+        self.rec["type_name"].add((p[0], p[1], p[2], nm))
+
+    def owner_name(self, f):
+        K = self.K
+        cur = f.semantic_parent
+        while cur is not None and cur.kind in (K.STRUCT_DECL, K.UNION_DECL):
+            nm = cur.type.spelling
+            for pre in ("struct ", "union "):
+                if nm.startswith(pre):
+                    nm = nm[len(pre):]
+            if nm and "unnamed" not in nm and "anonymous" not in nm:
+                return nm
+            cur = cur.semantic_parent
+        return "?"
+
+    def field(self, c):
+        p = self.pos(c)
+        if p is None:
+            return
+        nm = c.spelling
+        try:
+            size = c.type.get_size()
+        except Exception:
+            size = 0
+        if size < 0:
+            size = 0
+        self.rec["field"].add((p[0], p[1], p[2], self.owner_name(c), nm, size))
+
+    def member_ref(self, c):
+        ref = c.referenced
+        if ref is None or ref.kind != self.K.FIELD_DECL:
+            return
+        nm = ref.spelling
+        if not (FIELD_UNK.match(nm) or FIELD_PAD.match(nm)):
+            return
+        p = self.pos(ref)
+        if p is None:
+            return
+        self.rec["field_touch"].add((p[0], p[1], p[2], self.owner_name(ref), nm))
+
+    def decl_ref(self, c):
+        K = self.K
+        nm = c.spelling
+        if not nm:
+            return
+        ph = is_placeholder(nm)
+        p = self.pos(c)
+        if p is None:
+            return
+        if not ph:
+            ref = c.referenced
+            if ref is not None and ref.kind == K.FUNCTION_DECL and p not in self._callees:
+                self.rec["fn_addr"].add((nm,))      # a function used as a value: a callback, a table slot
+            return
+        ref = c.referenced
+        if ref is None:
+            return
+        if ref.kind == K.FUNCTION_DECL:
+            if p not in self._callees:
+                self.rec["fn_addr"].add((nm,))
+            self.rec["fn_ph_ref"].add((p[0], p[1], p[2], nm))
+        elif ref.kind == K.VAR_DECL:
+            sp = ref.semantic_parent
+            if sp is not None and sp.kind == K.TRANSLATION_UNIT:       # a data object, not a local that is named like one
+                self.rec["data_ph_ref"].add((p[0], p[1], p[2], nm))
+
+    # -- untyped views
+    def note_untyped(self, e, target, fn, how):
+        """`e` (stripped, no implicit casts) is a void*/integer entity viewed as a pointer to struct `target`."""
+        K = self.K
+        e = self.strip(e)
+        pp = self.pos(e) or self.pos(e)
+        if pp is None:
+            return
+        ref = e.referenced if e.kind in (K.DECL_REF_EXPR, K.MEMBER_REF_EXPR) else None
+        if ref is None or ref.kind not in (K.VAR_DECL, K.PARM_DECL, K.FIELD_DECL):
+            self.rec["untyped_view"].add((pp[0], pp[1], pp[2], "expr:" + e.kind.name, "", "", target, how))
+            return
+        dp = self.pos(ref)
+        if dp is None:
+            return
+        if ref.kind == K.FIELD_DECL:
+            key = "F:%s.%s" % (self.owner_name(ref), ref.spelling)
+        elif ref.kind == K.PARM_DECL:
+            key = "P:%s:%s:%d" % (fn, ref.spelling, dp[1])
+        else:
+            sp = ref.semantic_parent
+            if sp is not None and sp.kind == K.TRANSLATION_UNIT:
+                key = "G:%s" % ref.spelling
+            else:
+                key = "L:%s:%s:%d" % (fn, ref.spelling, dp[1])
+        self.rec["untyped_view"].add((pp[0], pp[1], pp[2], key, "%s:%d" % (dp[0], dp[1]), ref.type.spelling, target, how))
+
+    def cast(self, c, fn):
+        K, T = self.K, self.T
+        ch = self.kids(c)
+        if not ch:
+            return
+        operand = ch[-1]
+        tt = c.type
+        if not self.is_ptr(tt):
+            return
+        p = self.pos(c)
+        if p is None:
+            return
+        o = self.strip(operand)
+        ot = o.type
+        tgt = self.record_ptr_name(tt)
+        # (a) a struct view of a void* / integer entity
+        if tgt is not None:
+            if self.pointee_kind(ot) == T.VOID and self.record_ptr_name(ot) is None:
+                self.note_untyped(o, tgt, fn, "cast")
+            elif self.is_int(ot) and o.kind in (K.DECL_REF_EXPR, K.MEMBER_REF_EXPR):
+                self.note_untyped(o, tgt, fn, "cast-int")
+        # (b) (T *)(int + literal)
+        if self.is_int(ot) and o.kind == K.BINARY_OPERATOR:
+            oc = self.kids(o)
+            if len(oc) == 2 and self.tok_op(o, oc[0], oc[1]) in ("+", "-"):
+                lits = [self.int_value(x) for x in oc]
+                if any(v is not None and not v[1] and v[0] not in (0,) for v in lits) and not all(v is not None for v in lits):
+                    self.rec["raw_int_sum_cast"].add((p[0], p[1], p[2]))
+        # (d) (T *)0x0083aa98
+        v = self.int_value(o) if o.kind in (K.INTEGER_LITERAL, K.UNARY_OPERATOR) else None
+        if v is not None and not v[1] and (v[0] >> 28) in (0, 2, 3) and 0x100000 <= (v[0] & 0x0FFFFFFF) < 0x02000000:
+            self.rec["raw_literal_ptr"].add((p[0], p[1], p[2]))    # an image address (RAM and its aliases), not a register or a small number
+
+    def tok_op(self, node, lhs, rhs):
+        """The operator spelling of a binary/compound-assignment node: the first punctuation between its operands
+        (only that gap is tokenised: a node with a thousand-term chain would be quadratic otherwise)."""
+        ci = self.ci
+        try:
+            rng = ci.SourceRange.from_locations(lhs.extent.end, rhs.extent.start)
+            for t in node.translation_unit.get_tokens(extent=rng):
+                if t.kind.name == "PUNCTUATION" and t.spelling not in (")", "("):
+                    return t.spelling
+        except Exception:
+            return ""
+        return ""
+
+    def literal_site(self, ctx, e, other, fn, enum_hint=False, extra=""):
+        """Record `other` (the compared/switched/called expression) against the literal expression `e`."""
+        v = self.int_value(e)
+        p = self.pos(e)
+        if p is None:
+            return
+        key = self.ekey(other, fn) if not isinstance(other, str) else other
+        if key is None or (ctx == "ord" and key.startswith("L:")):
+            return          # an ordering test of a local is a loop bound or a range, not a state/id
+        if v is not None:
+            val, from_macro = v
+            if ctx == "mask" and val > 3 and (val & (val + 1)) == 0:
+                return          # 0xFF / 0xFFFF / 0x7FFFFFFF: a truncation or field-width mask, not a flag
+            if from_macro:
+                self.rec["named"].add((p[0], p[1], p[2], key, ctx, "macro"))
+            elif abs(val) > 1 or ctx == "mask" and val not in (0,):
+                self.rec["magic"].add((p[0], p[1], p[2], key, ctx, val, 1 if enum_hint else 0))
+        elif self.named_const(e):
+            self.rec["named"].add((p[0], p[1], p[2], key, ctx, "enum"))
+
+    def binary(self, c, fn):
+        K, T = self.K, self.T
+        ch = self.kids(c)
+        if len(ch) != 2:
+            return
+        lhs, rhs = ch
+        ls, rs = self.strip(lhs), self.strip(rhs)
+        lit_l = ls.kind in (K.INTEGER_LITERAL, K.UNARY_OPERATOR) and self.int_value(lhs) is not None
+        lit_r = rs.kind in (K.INTEGER_LITERAL, K.UNARY_OPERATOR) and self.int_value(rhs) is not None
+        nam_l = self.named_const(lhs)
+        nam_r = self.named_const(rhs)
+        rt = c.type
+        # pointer arithmetic with a literal offset
+        if self.is_ptr(rt):
+            for ptr, off in ((ls, rs), (rs, ls)):
+                if self.is_ptr(ptr.type) and self.is_int(off.type):
+                    ov = self.int_value(off)
+                    stride = off.kind == K.BINARY_OPERATOR and any(
+                        self.int_value(x) is not None for x in self.kids(off))
+                    # +-1 on a byte pointer is the next byte of a stream, not an offset into a structure
+                    if (ov is not None and not ov[1] and abs(ov[0]) > 1) or (stride and self.tok_op(off, self.kids(off)[0], self.kids(off)[1]) == "*"):
+                        p = self.pos(c)
+                        if p is not None:
+                            if self.byteish_ptr(ptr.type):
+                                self.rec["raw_byte_offset"].add((p[0], p[1], p[2]))
+                            elif self.strip(ptr, casts=False).kind == K.CSTYLE_CAST_EXPR:
+                                self.rec["raw_cast_offset"].add((p[0], p[1], p[2]))
+                    break
+            # T *p = voidExpr / p = voidExpr: result is the left pointer; an implicit void* conversion on the right
+            if self.record_ptr_name(ls.type) and self.pointee_kind(self.inner_type(rhs)[0]) == T.VOID \
+                    and self.record_ptr_name(self.inner_type(rhs)[0]) is None and not self.is_int(rs.type):
+                self.note_untyped(self.inner_type(rhs)[1], self.record_ptr_name(ls.type), fn, "assign")
+            return
+        if not (lit_l or lit_r or nam_l or nam_r):
+            return
+        if (lit_l and lit_r) or (nam_l and nam_r):
+            return
+        lit, other = (lhs, rhs) if (lit_l or nam_l) else (rhs, lhs)
+        op = self.tok_op(c, lhs, rhs)
+        if op in ("==", "!="):
+            ctx = "cmp"
+        elif op in ("<", ">", "<=", ">="):
+            ctx = "ord"
+        elif op in ("&", "|", "^"):
+            ctx = "mask"
+        else:
+            return
+        self.literal_site(ctx, lit, other, fn, enum_hint=self.tkind(self.strip(other).type) == T.ENUM)
+
+    def compound(self, c, fn):
+        K = self.K
+        ch = self.kids(c)
+        if len(ch) != 2:
+            return
+        lhs, rhs = ch
+        op = self.tok_op(c, lhs, rhs)
+        if op in ("|=", "&=", "^="):
+            self.literal_site("mask", rhs, lhs, fn)
+        elif op in ("+=", "-=") and self.is_ptr(lhs.type) and self.byteish_ptr(lhs.type):
+            v = self.int_value(rhs)
+            if v is not None and not v[1] and abs(v[0]) > 1:
+                p = self.pos(c)
+                if p is not None:
+                    self.rec["raw_byte_offset"].add((p[0], p[1], p[2]))
+
+    def subscript(self, c, fn):
+        K = self.K
+        ch = self.kids(c)
+        if len(ch) != 2:
+            return
+        base, idx = self.strip(ch[0]), ch[1]
+        v = self.int_value(idx)
+        if v is None or v[1] or v[0] == 0:
+            return
+        if base.kind == K.CSTYLE_CAST_EXPR and self.byteish_ptr(base.type):
+            inner = self.strip(self.kids(base)[-1]) if self.kids(base) else None
+            if inner is not None and self.is_ptr(inner.type) and not self.byteish_ptr(inner.type):
+                p = self.pos(c)
+                if p is not None:
+                    self.rec["raw_byte_index"].add((p[0], p[1], p[2]))
+
+    def switch(self, c, fn):
+        K, T = self.K, self.T
+        ch = self.kids(c)
+        if len(ch) < 2:
+            return
+        cond = ch[0]
+        key = self.ekey(cond, fn)
+        if key is None:
+            return
+        enum = self.tkind(self.strip(cond).type) == T.ENUM
+        stack = [ch[1]]
+        while stack:
+            n = stack.pop()
+            for x in self.kids(n):
+                if x.kind == K.SWITCH_STMT:
+                    continue
+                if x.kind == K.CASE_STMT:
+                    cc = self.kids(x)
+                    if cc:
+                        self.literal_site("case", cc[0], key, fn, enum_hint=enum)
+                stack.append(x)
+
+    def call(self, c, fn):
+        K, T = self.K, self.T
+        ref = c.referenced
+        if ref is None or ref.kind != K.FUNCTION_DECL:
+            return
+        ch0 = self.kids(c)
+        if ch0:
+            cp = self.pos(self.strip(ch0[0]))
+            if cp is not None:
+                self._callees.add(cp)
+        args = list(c.get_arguments())
+        params = [x for x in self.kids(ref) if x.kind == K.PARM_DECL]
+        cname = ref.spelling
+        no_magic = cname in NO_MAGIC_CALLEES
+        for i, a in enumerate(args):
+            pt = params[i].type if i < len(params) else None
+            if pt is None:
+                continue
+            if self.is_int(pt) and not no_magic:
+                self.literal_site("arg", a, "A:%s:%d" % (cname, i), fn, enum_hint=self.tkind(pt) == T.ENUM)
+            elif self.pointee_kind(pt) == T.VOID and self.record_ptr_name(pt) is None:
+                it, ie = self.inner_type(a)
+                if ie.kind != K.CSTYLE_CAST_EXPR:
+                    rn = self.record_ptr_name(it)
+                    p = self.pos(a)
+                    if rn and p is not None:
+                        self.rec["voidparam_pass"].add((p[0], p[1], p[2], cname, i, rn))
+
+
+_LINES_CACHE = {}
+#: callees whose integer arguments are sizes, line numbers or counts, not ids/states/flags
+NO_MAGIC_CALLEES = frozenset(("K_Assert", "memcpy", "memset", "memcmp", "memmove", "strncpy", "strncmp", "strncat", "calloc",
+                              "malloc", "RwMalloc", "RwCalloc", "printf", "sprintf", "snprintf", "H_Printf", "H_Assert"))
+SDK_NAME = re.compile(r"^(?:Rw|Rp|Rt|sce|Sif|ADXT|ADX|MWSF|SFD|sfadxt|sjd_|Cri|CRI|ACSSND_|adxb_|adxf_|adxpd|AIXP_|cvFs|SJMEM_|SJRBF_|"
+                      r"SJRMT_|SJ_|SVM_|MPV_|SFHDS_|SFMPS_|SFNM_|SFTIM_|SFTST_|sfply_|ps2rna|DTR_|UVAnim|SF[A-Z]+_|ACSS|adxs|"
+                      r"SJUNI_|SJX_|MPVLIB_|LSC_|lsc_|MWSST_|mwsst_|sf[a-z]+_|dvCi|dtx_|DTX_|adxt_|htCi|MPS_|MPSLIB_|mpvhdec_|"
+                      r"UTY_|MWSTM_|mwsfd_|mwPly|pl2enc_|svm_|SUD_|sif_|RFU|iop_|IOP|__|_[a-z])|"
+                      r"^(?:str\w+|mem\w+|printf|sprintf|sqrt\w*|sinf?|cosf?|tanf?|atan2?f?|acosf?|asinf?|powf?|expf?|logf?|fabsf?|"
+                      r"floorf?|ceilf?|fmodf?|malloc|calloc|realloc|free|abs|labs|rand|srand|qsort|bsearch|atoi|atof)$")
+
+
+_TEXT = {}
+
+
+def _file_lines(rel):
+    got = _TEXT.get(rel)
+    if got is None:
+        try:
+            got = (REPO / rel).read_text(encoding="latin-1").splitlines()
+        except OSError:
+            got = []
+        _TEXT[rel] = got
+    return got
+
+
+def _strip_strings(s):
+    return re.sub(r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'', '""', s)
+
+
+def _has_comment(line):
+    return "//" in _strip_strings(line) or "/*" in _strip_strings(line)
+
+
+def _documented(_cache, rel, a, b):
+    """1 when the function (lines a..b) has a comment inside it or in the comment block directly above its marker."""
+    lines = _file_lines(rel)
+    for n in range(a, min(b, len(lines)) + 1):
+        ln = lines[n - 1]
+        if MARKER.match(ln):
+            continue
+        if _has_comment(ln):
+            return 1
+    n = a - 1
+    while n >= 1:
+        ln = lines[n - 1].strip()
+        if not ln:
+            break
+        if MARKER.match(ln):
+            n -= 1
+            continue
+        if ln.startswith(("//", "/*", "*", "*/")) or ln.endswith("*/"):
+            return 1
+        break
+    return 0
+
+
+def worker(job):
+    path, arm, owned, vendor = job
+    w = Walker(path, arm, _LINES_CACHE, vendor)
+    t = time.time()
+    res = w.run(set(owned))
+    res["_time"] = round(time.time() - t, 2)
+    return path, arm, res
+
+
+def first_party_units():
+    out = []
+    for u in SU.unit_sources():
+        r = SU.rel(u)
+        if not is_vendor_src(r):
+            out.append(u)
+    return out
+
+
+def header_includes(path, vendor=False):
+    """First-party (or, for the vendor census, vendor) headers a unit includes (cheap: libclang's inclusion list)."""
+    import clang.cindex as ci
+    idx = ci.Index.create()
+    args = BASE_ARGS + ["-I" + str(REPO / "include"), "-I" + str(REPO / "src")]
+    tu = idx.parse(path, args=args, options=ci.TranslationUnit.PARSE_SKIP_FUNCTION_BODIES)
+    out = set()
+    root = str(REPO).replace("\\", "/")
+    for inc in tu.get_includes():
+        p = os.path.abspath(inc.include.name).replace("\\", "/")
+        if p.startswith(root + "/include/"):
+            r = p[len(root) + 1:]
+            if is_vendor_inc(r) == vendor:
+                out.add(r)
+    return sorted(out)
+
+
+def _inc_job(job):
+    path, vendor = job
+    return str(path), header_includes(str(path), vendor)
+
+
+def vendor_units():
+    return [u for u in SU.unit_sources() if is_vendor_src(SU.rel(u))]
+
+
+def extract(jobs_n=4, only="", progress=True, vendor=False):
+    """-> merged raw {category: set(tuples)} over every first-party unit (both arms), or over the vendor units (one arm)."""
+    _need_clang()
+    units = [u for u in (vendor_units() if vendor else first_party_units()) if only in SU.rel(u)]
+    t0 = time.time()
+    with mp.Pool(jobs_n) as pool:
+        incs = dict(pool.imap_unordered(_inc_job, [(u, vendor) for u in units], chunksize=4))
+        owner = {}
+        for u in sorted(incs, key=lambda p: SU.rel(Path(p))):
+            for h in incs[u]:
+                owner.setdefault(h, u)
+        jobs = []
+        for u in sorted(incs):
+            owned = sorted(h for h, o in owner.items() if o == u)
+            for arm in ((False,) if vendor else (False, True)):
+                jobs.append((u, arm, owned, vendor))
+        merged = {c: set() for c in CATS_SITE}
+        errors = []
+        n = 0
+        for path, arm, res in pool.imap_unordered(worker, jobs, chunksize=2):
+            n += 1
+            if "error" in res:
+                errors.append((path, res["error"]))
+                continue
+            for k, v in res.items():
+                if k in merged:
+                    merged[k].update(tuple(x) for x in v)
+            if progress and n % 50 == 0:
+                print("  walked %d/%d (%.0fs)" % (n, len(jobs), time.time() - t0), file=sys.stderr, flush=True)
+    return merged, errors, len(units)
+
+
+# ---------------------------------------------------------------------------------------------- aggregation
+CATEGORIES = [
+    # key, group, label, ratcheted?, effort weight class (see PLAN)
+    ("fn_placeholder", "names", "function definitions named FUN_/func_", True),
+    ("fn_addr_named", "names", "functions named <module><address>", True),
+    ("fn_ph_refs", "names", "references to placeholder functions", True),
+    ("data_placeholder", "names", "placeholder data objects (declaration sites)", True),
+    ("data_ph_refs", "names", "references to placeholder data", True),
+    ("data_addr_named", "names", "data named <words><address>", True),
+    ("type_addr_named", "names", "type names with an address suffix", True),
+    ("field_unk_touched", "structs", "unk_ fields code touches", True),
+    ("field_unk_untouched", "structs", "unk_ fields never touched", True),
+    ("field_pad_touched", "structs", "pad fields code touches", True),
+    ("field_pad_untouched", "structs", "pad fields never touched (legitimate)", False),
+    ("param_ph_def", "locals", "placeholder parameters (definitions)", True),
+    ("local_ph_def", "locals", "placeholder locals (definitions)", True),
+    ("param_ph_proto", "locals", "placeholder parameters (prototypes)", True),
+    ("param_unnamed_proto", "locals", "unnamed prototype parameters", True),
+    ("untyped_decl", "types", "void*/integer declarations viewed as struct pointers", True),
+    ("untyped_callback_param", "types", "void* payload parameters of callbacks (idiomatic C: informational)", False),
+    ("magic_key", "numbers", "magic number keys (expression/parameter with >= 3 literal sites)", True),
+    ("magic_site", "numbers", "magic number sites", True),
+    ("raw_byte_offset", "offsets", "byte-pointer literal offsets", True),
+    ("raw_cast_offset", "offsets", "cast-result literal offsets", True),
+    ("raw_int_sum_cast", "offsets", "(T *)(int + literal)", True),
+    ("raw_byte_index", "offsets", "byte-cast literal subscripts", True),
+    ("raw_literal_ptr", "offsets", "literal addresses cast to pointers", True),
+    ("fn_nocomment", "docs", "functions >= %d lines with no comment" % MIN_FN_LINES, True),
+    ("unit_findings", "units", "name_truth unit/outlier findings", True),
+    ("grandfathered", "units", "plausibility grandfathered functions", True),
+    ("prov_inferred_weak", "provenance", "inferred names with a non-evidence reason", True),
+    ("prov_upstream_unreviewed", "provenance", "upstream-map names not reviewed", True),
+    ("prov_known_wrong", "provenance", "names a review judged wrong or partly wrong (config/name_reviewed.txt)", True),
+]
+CAT_KEYS = [c[0] for c in CATEGORIES]
+#: the read-only and initialised data of the retail image (tools/retail_evidence.py ROSTR): where the game's tables live
+RODATA = (0x005A0000, 0x008AC000)
+CAT_INFO = {c[0]: c for c in CATEGORIES}
+GOOD_KEYS = ("fn_total", "fn_named", "fn_documented", "fields_total", "fields_named", "named_sites", "data_named",
+             "switch_enum_sites")
+
+#: effort domains (first match wins), in the order a modder needs them
+DOMAINS = [
+    ("battle", re.compile(r"^(?:src/Battle/|include/Battle/|src/Main/Battle/(?:Cmd|Panel|Result)/|include/Main/Battle/(?:Cmd|Panel|Result)/|src/Kosaka/k_battle)")),
+    ("persona-skill-item-data", re.compile(r"^(?:src/Main/Battle/Data/|include/Main/Battle/Data/|src/Main/g_data|include/Main/g_data|src/Event/Fcl/|include/Event/Fcl/)")),
+    ("calendar-social", re.compile(r"^(?:src/datCalendar|include/datCalendar|src/comu|include/comu|src/Main/Social/|include/Main/Social/|src/Script/scrComu|src/Main/admini|include/Main/admini)")),
+    ("field-event-script", re.compile(r"^(?:src/Event/|include/Event/|src/Script/|include/Script/|src/Kosaka/|include/Kosaka/|src/Scene/|include/Scene/|src/Yajima/|include/Yajima/|src/Main/Game/)")),
+    ("ui-menu", re.compile(r"^(?:src/Camp/|include/Camp/|src/Main/OpEd/|include/Main/OpEd/|src/itf|include/itf|src/fr|include/fr|src/_fr|src/h_cursor|src/h_cutin|src/h_dbprt|src/h_fade|include/h_cursor|include/h_cutin|include/h_dbprt|include/h_fade|src/nm|include/nm)")),
+    ("engine", re.compile(r"^")),
+]
+
+
+def domain_of(entity: str) -> str:
+    for name, rx in DOMAINS:
+        if rx.match(entity):
+            return name
+    return "engine"
+
+
+def area_of(entity: str) -> str:
+    parts = entity.split("/")
+    d = parts[1:-1]
+    if not d:
+        return "(top)"
+    return "/".join(d[:3])
+
+
+def entity_of(rel: str) -> str:
+    """The row a site belongs to: the unit (a part rolls into its unit) or the header itself."""
+    if rel.startswith("src/"):
+        return SU.rel(SU.unit_of(REPO / rel))
+    return rel
+
+
+def read_sources():
+    out = []
+    if not SOURCES.is_file():
+        return out
+    for line in SOURCES.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        p = line.split(None, 3)
+        p += [""] * (4 - len(p))
+        name, addr, source, ev = p
+        out.append((name, addr, "upstream-map" if source == "retail-symbol" else source, ev))
+    return out
+
+
+def read_reviewed():
+    """config/name_reviewed.txt -> {name: verdict}; only a `right` verdict takes a name off the unreviewed count."""
+    out = {}
+    if REVIEWED.is_file():
+        for line in REVIEWED.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line and not line.startswith("#"):
+                p = line.split()
+                if len(p) >= 3:
+                    out[p[0]] = p[2]
+    return out
+
+
+def weak_reason(evidence: str) -> bool:
+    text = re.sub(r"^inferred:\s*", "", (evidence or "").strip(), flags=re.I).strip()
+    return (not text) or len(text) < 8 or bool(FORWARD_REASON.match((evidence or "").strip())) or "no function-level reason" in text
+
+
+def aggregate(raw, units_n):
+    """raw -> {"rows": {entity: {cat: n}}, "totals": {cat: n}, "tree": {...stats...}}."""
+    rows = collections.defaultdict(lambda: collections.Counter())
+    sites = collections.defaultdict(list)          # cat -> [(file, line, text)]
+    tree = collections.Counter()
+    entity_cache = {}
+
+    def ent(rel):
+        e = entity_cache.get(rel)
+        if e is None:
+            e = entity_cache[rel] = entity_of(rel)
+        return e
+
+    def add(cat, rel, n=1, detail=""):
+        rows[ent(rel)][cat] += n
+        if detail != "":
+            sites[cat].append((rel, detail))
+
+    # functions
+    fn_names = {}
+    for rel, line, col, name, a, b, doc in sorted(raw["fn_def"]):
+        fn_names.setdefault(name, (rel, line))
+        rows[ent(rel)]["fn_total"] += 1
+        if is_placeholder(name):
+            add("fn_placeholder", rel, 1, "%d %s" % (line, name))
+        elif is_addr_named(name):
+            add("fn_addr_named", rel, 1, "%d %s" % (line, name))
+        else:
+            rows[ent(rel)]["fn_named"] += 1
+        if doc:
+            rows[ent(rel)]["fn_documented"] += 1
+        if b - a + 1 >= MIN_FN_LINES and not doc:
+            add("fn_nocomment", rel, 1, "%d %s (%d lines)" % (line, name, b - a + 1))
+        if b - a + 1 >= MIN_FN_LINES:
+            rows[ent(rel)]["fn_long"] += 1
+    for n in (10, 25, 50, 100):
+        tree["long_%d" % n] = sum(1 for r in raw["fn_def"] if r[5] - r[4] + 1 >= n)
+        tree["nocomment_%d" % n] = sum(1 for r in raw["fn_def"] if r[5] - r[4] + 1 >= n and not r[6])
+    for rel, line, col, name in sorted(raw["fn_ph_ref"]):
+        add("fn_ph_refs", rel, 1)
+    # placeholder functions that are declared, never defined in first-party code (retail asm, INCLUDE_ASM): the same debt
+    tree["fn_ph_distinct_decl"] = len({n for _r, _l, _c, n in raw["fn_decl"] if is_placeholder(n)})
+    # data
+    seen_data = set()
+    data_names = collections.Counter()
+    for rel, line, col, name, how in sorted(raw["data_decl"]):
+        if is_placeholder(name):
+            add("data_placeholder", rel, 1, "%d %s" % (line, name))
+            seen_data.add(name)
+        elif is_addr_named(name):
+            add("data_addr_named", rel, 1, "%d %s" % (line, name))
+        else:
+            rows[ent(rel)]["data_named"] += 1
+    tree["data_ph_distinct"] = len(seen_data)
+    for rel, line, col, name in sorted(raw["data_ph_ref"]):
+        add("data_ph_refs", rel, 1)
+    tab = {}
+    for rel, line, col, name, addr, size in sorted(raw["data_table"]):
+        tab.setdefault(addr, (rel, name, size))
+        rows[ent(rel)]["tables"] += 1
+        rows[ent(rel)]["table_bytes"] += size
+    tree["tables"] = len(tab)
+    tree["table_bytes"] = sum(v[2] for v in tab.values())
+    tree["table_bytes_rodata"] = sum(v[2] for a, v in tab.items() if RODATA[0] <= a < RODATA[1])
+    # types
+    seen_t = {}
+    for rel, line, col, name in sorted(raw["type_name"]):
+        if is_addr_named(name) or is_placeholder(name):
+            if name not in seen_t:
+                seen_t[name] = rel
+                add("type_addr_named", rel, 1, "%d %s" % (line, name))
+    # fields
+    touched = {(r, l, c, o, n) for r, l, c, o, n in raw["field_touch"]}
+    unk_bytes = collections.Counter()
+    for rel, line, col, owner, name, size in sorted(raw["field"]):
+        rows[ent(rel)]["fields_total"] += 1
+        if FIELD_UNK.match(name):
+            kind = "field_unk_touched" if (rel, line, col, owner, name) in touched else "field_unk_untouched"
+            add(kind, rel, 1, "%d %s.%s (%d bytes)" % (line, owner, name, size))
+            unk_bytes[kind] += size
+            rows[ent(rel)]["bytes_" + kind] += size
+        elif FIELD_PAD.match(name):
+            kind = "field_pad_touched" if (rel, line, col, owner, name) in touched else "field_pad_untouched"
+            add(kind, rel, 1, "%d %s.%s (%d bytes)" % (line, owner, name, size))
+            rows[ent(rel)]["bytes_" + kind] += size
+        else:
+            rows[ent(rel)]["fields_named"] += 1
+    for k, v in unk_bytes.items():
+        tree["bytes_" + k] = v
+    per_struct = collections.defaultdict(lambda: [0, 0, 0, 0, ""])   # owner -> touched, untouched, fields, untouched bytes, file
+    for rel, line, col, owner, name, size in sorted(raw["field"]):
+        e = per_struct[owner]
+        e[2] += 1
+        e[4] = e[4] or rel
+        if FIELD_UNK.match(name):
+            if (rel, line, col, owner, name) in touched:
+                e[0] += 1
+            else:
+                e[1] += 1
+                e[3] += size
+    tree["structs"] = sorted(([o] + v for o, v in per_struct.items() if v[0] or v[1]),
+                             key=lambda r: (-r[1], -r[2], r[0]))[:40]
+    # parameters / locals
+    for cat, key in (("param_ph_def", "param_ph_def"), ("local_ph_def", "local_ph_def"), ("param_ph_proto", "param_ph_proto"),
+                     ("param_unnamed_proto", "param_unnamed_proto")):
+        for rec in sorted(raw[key]):
+            add(cat, rec[0], 1, "%d %s" % (rec[1], rec[3]))
+    # untyped declarations: distinct declaration -> use sites
+    decls = collections.defaultdict(lambda: {"views": set(), "targets": collections.Counter(), "decl": "", "type": ""})
+    for rel, line, col, key, decl, dtype, target, how in sorted(raw["untyped_view"]):
+        if key.startswith("expr:"):
+            continue
+        d = decls[key]
+        d["views"].add((rel, line))
+        d["targets"][target] += 1
+        d["decl"] = d["decl"] or decl
+        d["type"] = d["type"] or dtype
+    # void* PARAMETERS every caller passes one struct to
+    passes = collections.defaultdict(lambda: collections.Counter())
+    for rel, line, col, cname, i, rn in sorted(raw["voidparam_pass"]):
+        passes[(cname, i)][rn] += 1
+    fn_param_decl = {}
+    for (cname, i), cnt in passes.items():
+        if len(cnt) == 1 and sum(cnt.values()) >= 2 and cname in fn_names:
+            rel, line = fn_names[cname]
+            fn_param_decl["P*:%s:%d" % (cname, i)] = (rel, line, next(iter(cnt)), sum(cnt.values()))
+    views = 0
+    addr_taken = {r[0] for r in raw["fn_addr"]}
+    for key, d in sorted(decls.items()):
+        if not d["decl"]:
+            continue
+        drel = d["decl"].rsplit(":", 1)[0]
+        text = "%s %s viewed as %s (%d sites)" % (key, d["type"], "/".join(sorted(d["targets"])), len(d["views"]))
+        if key.startswith("P:") and key.split(":")[1] in addr_taken:
+            # the payload parameter of a function used as a callback / table slot: its signature is the callback type's
+            add("untyped_callback_param", drel, 1, text)
+        else:
+            add("untyped_decl", drel, 1, text)
+        views += len(d["views"])
+    for key, (rel, line, rn, n) in sorted(fn_param_decl.items()):
+        add("untyped_decl", rel, 1, "%d %s: void* parameter, every caller passes %s* (%d calls)" % (line, key, rn, n))
+    tree["untyped_views"] = views
+    # magic numbers
+    by_key = collections.defaultdict(lambda: {"magic": [], "named": 0, "enum": False})
+    for rel, line, col, key, ctx, val, enum in sorted(raw["magic"]):
+        g = by_key[key]
+        g["magic"].append((rel, line, ctx, val))
+        g["enum"] = g["enum"] or bool(enum)
+    named_total = 0
+    for rel, line, col, key, ctx, how in sorted(raw["named"]):
+        by_key[key]["named"] += 1
+        named_total += 1
+        rows[ent(rel)]["named_sites"] += 1
+    keys_flagged = 0
+    peer = 0
+    first_site = {}
+    for key, g in sorted(by_key.items()):
+        loc_key = key.startswith("L:")
+        if len(g["magic"]) < 3:
+            continue
+        keys_flagged += 1
+        for rel, line, ctx, val in g["magic"]:
+            add("magic_site", rel, 1, "%d %s %s %s" % (line, key, ctx, val))
+            first_site.setdefault(key, rel)
+            if g["named"] or g["enum"]:
+                rows[ent(rel)]["magic_with_name_peer"] += 1
+                peer += 1
+    for key, rel in sorted(first_site.items()):
+        add("magic_key", rel, 1, key)       # a key is attributed to the first file that writes it
+    tree["magic_keys"] = keys_flagged
+    tree["magic_with_name_peer"] = peer
+    tree["named_sites"] = named_total
+    # raw offsets
+    for cat in ("raw_byte_offset", "raw_cast_offset", "raw_int_sum_cast", "raw_byte_index", "raw_literal_ptr"):
+        for rel, line, col in sorted(raw[cat]):
+            add(cat, rel, 1, "%d:%d" % (line, col))
+    # names registry (provenance)
+    src_rel = {}
+    for name, (rel, line) in fn_names.items():
+        src_rel[name] = rel
+    data_rel = {}
+    for rel, line, col, name, how in raw["data_decl"]:
+        if how == "def" or name not in data_rel:
+            data_rel[name] = rel
+    reviewed = read_reviewed()
+    classes = collections.Counter()
+    weak_n = unrev_n = 0
+    for name, addr, source, ev in read_sources():
+        classes[source] += 1
+        rel = src_rel.get(name) or data_rel.get(name)
+        if source == "inferred" and weak_reason(ev):
+            weak_n += 1
+            if rel:
+                add("prov_inferred_weak", rel, 1, "%s %s" % (name, addr))
+            else:
+                rows["(unattributed)"]["prov_inferred_weak"] += 1
+        if reviewed.get(name) in ("wrong", "partly"):
+            if rel:
+                add("prov_known_wrong", rel, 1, "%s %s %s" % (name, addr, reviewed[name]))
+            else:
+                rows["(unattributed)"]["prov_known_wrong"] += 1
+        if source == "upstream-map" and reviewed.get(name) != "right":
+            unrev_n += 1
+            if rel:
+                add("prov_upstream_unreviewed", rel, 1, "%s %s" % (name, addr))
+            else:
+                rows["(unattributed)"]["prov_upstream_unreviewed"] += 1
+    tree["name_classes"] = dict(classes)
+    rec_file = REPO / "config" / "symbols_recovered.txt"
+    if rec_file.is_file():
+        tree["recovered_data_symbols"] = sum(1 for ln in rec_file.read_text(encoding="utf-8", errors="replace").splitlines()
+                                             if "type:data" in ln)
+    tiers = collections.Counter()
+    for name, addr, source, ev in read_sources():
+        if source == "inferred":
+            text = re.sub(r"^inferred:\s*", "", ev.strip(), flags=re.I)
+            tiers["runtime-traced" if "runtime:" in text else "described from the code" if not weak_reason(ev) else "no real reason"] += 1
+    tree["inferred_tiers"] = dict(tiers)
+    # unit findings (name_truth baseline) and the plausibility grandfather list
+    if TRUTH_BASELINE.is_file():
+        for line in TRUTH_BASELINE.read_text(encoding="utf-8").splitlines():
+            p = line.split()
+            if len(p) >= 3 and p[0] in ("unit", "outlier") and not line.startswith("#"):
+                rel = src_rel.get(p[1])
+                if rel:
+                    add("unit_findings", rel, 1, "%s %s %s" % (p[0], p[1], p[2]))
+                else:
+                    rows["(unattributed)"]["unit_findings"] += 1
+    if GRANDFATHERED.is_file():
+        for line in GRANDFATHERED.read_text(encoding="utf-8").splitlines():
+            p = line.split()
+            if len(p) >= 2 and not line.startswith("#") and re.fullmatch(r"[0-9A-Fa-f]{8}", p[0]):
+                add("grandfathered", p[1].replace("\\", "/"), 1, "%s %s" % (p[0], p[1]))
+    # lines of code per entity (non-blank), for densities
+    for e in list(rows):
+        if e.startswith("("):
+            continue
+        n = 0
+        for f in (SU.unit_files(REPO / e) if e.startswith("src/") else [REPO / e]):
+            try:
+                n += sum(1 for ln in Path(f).read_text(encoding="latin-1").splitlines() if ln.strip())
+            except OSError:
+                pass
+        rows[e]["lines"] = n
+    totals = collections.Counter()
+    for e, c in rows.items():
+        for k, v in c.items():
+            totals[k] += v
+    # the ratcheted "distinct" figures the tree has beside the per-site ones
+    return {"rows": {e: dict(c) for e, c in rows.items()}, "totals": dict(totals), "tree": dict(tree),
+            "sites": {k: v for k, v in sites.items()}, "units": units_n}
+
+
+# ---------------------------------------------------------------------------------------------- effort model
+#: Estimated worker-MINUTES per site for each category (docs/readability.md "Effort model": every figure is derived from a rate
+#: the lanes measured, docs/notes/recovery-inventory-40.md). Debt hours = sum(count * minutes) / 60; it is a ranking and planning
+#: figure, not a gate.
+WEIGHT_MIN = {
+    "fn_placeholder": 5.0, "fn_addr_named": 3.5, "fn_ph_refs": 0.05,
+    "data_placeholder": 4.0, "data_ph_refs": 0.05, "data_addr_named": 2.5, "type_addr_named": 4.0,
+    "field_unk_touched": 4.0, "field_unk_untouched": 1.5, "field_pad_touched": 2.0, "field_pad_untouched": 0.0,
+    "param_ph_def": 0.5, "local_ph_def": 0.5, "param_ph_proto": 0.3, "param_unnamed_proto": 0.3,
+    "untyped_decl": 5.0, "untyped_callback_param": 0.0, "magic_key": 8.0, "magic_site": 0.15,
+    "raw_byte_offset": 6.0, "raw_cast_offset": 6.0, "raw_int_sum_cast": 6.0, "raw_byte_index": 6.0, "raw_literal_ptr": 6.0,
+    "fn_nocomment": 3.0, "unit_findings": 20.0, "grandfathered": 30.0,
+    "prov_inferred_weak": 2.2, "prov_upstream_unreviewed": 2.2, "prov_known_wrong": 6.0,
+}
+
+
+def hours(counts: dict) -> float:
+    return sum(counts.get(k, 0) * w for k, w in WEIGHT_MIN.items()) / 60.0
+
+
+# ---------------------------------------------------------------------------------------------- baseline / gate
+def snapshot(res):
+    """The part of an aggregate the baseline stores: ratcheted categories per total / area / unit (non-zero entries)."""
+    ratcheted = [k for k, _g, _l, r in CATEGORIES if r]
+    totals = {k: res["totals"].get(k, 0) for k in ratcheted}
+    areas = collections.defaultdict(lambda: collections.Counter())
+    units = {}
+    for e, c in res["rows"].items():
+        if e.startswith("("):
+            continue
+        row = {k: c[k] for k in ratcheted if c.get(k)}
+        if row:
+            units[e] = row
+        for k, v in row.items():
+            areas[area_of(e)][k] += v
+    return {"totals": totals, "areas": {a: dict(c) for a, c in sorted(areas.items())}, "units": dict(sorted(units.items()))}
+
+
+def write_baseline(snap):
+    meta = {"version": 1, "clang": CLANG_PIN, "min_fn_lines": MIN_FN_LINES,
+            "note": "Readability ratchet (tools/readability.py --gate): a count may only fall. `--update` lowers it, never raises it."}
+    lines = ["{"]
+    lines.append('  "version": %d,' % meta["version"])
+    lines.append('  "clang": "%s",' % meta["clang"])
+    lines.append('  "min_fn_lines": %d,' % meta["min_fn_lines"])
+    lines.append('  "note": %s,' % json.dumps(meta["note"]))
+    lines.append('  "totals": {')       # one key per line: lanes lowering different categories merge without a conflict
+    items = sorted(snap["totals"].items())
+    for i, (k, v) in enumerate(items):
+        lines.append("    %s: %d%s" % (json.dumps(k), v, "," if i + 1 < len(items) else ""))
+    lines.append("  },")
+    lines.append('  "areas": {')
+    items = list(snap["areas"].items())
+    for i, (a, c) in enumerate(items):
+        lines.append("    %s: %s%s" % (json.dumps(a), json.dumps(c, sort_keys=True), "," if i + 1 < len(items) else ""))
+    lines.append("  },")
+    lines.append('  "units": {')
+    items = list(snap["units"].items())
+    for i, (u, c) in enumerate(items):
+        lines.append("    %s: %s%s" % (json.dumps(u), json.dumps(c, sort_keys=True), "," if i + 1 < len(items) else ""))
+    lines.append("  }")
+    lines.append("}")
+    BASELINE.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="")
+
+
+def read_baseline():
+    if not BASELINE.is_file():
+        return None
+    return json.loads(BASELINE.read_text(encoding="utf-8"))
+
+
+def compare(snap, base):
+    """-> (failures, warnings, improvements): lists of text lines."""
+    fails, warns, better = [], [], []
+    for k, v in sorted(snap["totals"].items()):
+        b = base["totals"].get(k, 0)
+        if v > b:
+            fails.append("total %s: %d > baseline %d" % (k, v, b))
+        elif v < b:
+            better.append("total %s: %d < baseline %d (run --update)" % (k, v, b))
+    for a, c in sorted(snap["areas"].items()):
+        ba = base["areas"].get(a, {})
+        for k, v in sorted(c.items()):
+            if v > ba.get(k, 0):
+                fails.append("area %s %s: %d > baseline %d" % (a, k, v, ba.get(k, 0)))
+    for u, c in sorted(snap["units"].items()):
+        bu = base["units"].get(u, {})
+        for k, v in sorted(c.items()):
+            if v > bu.get(k, 0):
+                warns.append("unit %s %s: %d > baseline %d" % (u, k, v, bu.get(k, 0)))
+    return fails, warns, better
+
+
+def lowered(snap, base):
+    """The baseline with every entry lowered to the current count (never raised, never extended)."""
+    out = {"totals": dict(base["totals"]), "areas": {a: dict(c) for a, c in base["areas"].items()},
+           "units": {u: dict(c) for u, c in base["units"].items()}}
+    for k, v in snap["totals"].items():
+        if k in out["totals"]:
+            out["totals"][k] = min(out["totals"][k], v)
+    for a, c in list(out["areas"].items()):
+        for k in list(c):
+            c[k] = min(c[k], snap["areas"].get(a, {}).get(k, 0))
+            if c[k] == 0:
+                del c[k]
+        if not c:
+            del out["areas"][a]
+    for u, c in list(out["units"].items()):
+        for k in list(c):
+            c[k] = min(c[k], snap["units"].get(u, {}).get(k, 0))
+            if c[k] == 0:
+                del c[k]
+        if not c:
+            del out["units"][u]
+    return out
+
+
+# ---------------------------------------------------------------------------------------------- rendering
+def pct(a, b):
+    return "%.1f%%" % (100.0 * a / b) if b else "n/a"
+
+
+def fmt(n):
+    return "{:,}".format(int(n))
+
+
+SHORT = [  # compact columns for the per-unit tables
+    ("fn_placeholder", "FUN_"), ("fn_addr_named", "fn+addr"), ("data_placeholder", "D_"), ("field_unk_touched", "unk(t)"),
+    ("field_unk_untouched", "unk(u)"), ("param_ph_def", "param"), ("local_ph_def", "local"), ("untyped_decl", "void*"),
+    ("magic_site", "magic"), ("raw_byte_offset", "raw+"), ("fn_nocomment", "nocmt"), ("prov_inferred_weak", "weak"),
+    ("prov_upstream_unreviewed", "upmap"),
+]
+
+
+def raw_total(c):
+    return sum(c.get(k, 0) for k in ("raw_byte_offset", "raw_cast_offset", "raw_int_sum_cast", "raw_byte_index", "raw_literal_ptr"))
+
+
+def render(res, base, vendor=None, retail=None):
+    rows = {e: c for e, c in res["rows"].items() if not e.startswith("(")}
+    tot = res["totals"]
+    tree = res["tree"]
+    out = []
+    w = out.append
+    w("# Readability census")
+    w("")
+    w("*Generated by `python tools/readability.py --write-docs`: do not edit by hand. The counts are the ones `python tools/readability.py --gate`")
+    w("ratchets (`config/readability_baseline.json`, `ninja readability`): a count may only fall.*")
+    w("")
+    w("The decomp must be completely readable before a mod API is built on it: matching bytes is half of the goal, and this is the other half,")
+    w("measured. Scope: %d first-party source units (%s non-blank lines of C in `src/` plus %d first-party headers); the vendor trees (RenderWare, CRI, SCE, libc) are not part of the goal and are reported apart (last section)." % (
+        len([e for e in rows if e.startswith('src/')]), fmt(sum(c.get('lines', 0) for e, c in rows.items() if e.startswith('src/'))),
+        len([e for e in rows if e.startswith('include/')])))
+    w("Every category's exact definition is in the docstring of `tools/readability.py` (`python tools/readability.py --help`); the method is libclang over both arms of each unit's `#ifdef NON_MATCHING`.")
+    w("")
+    hrs = hours(tot)
+    w("**Estimated remaining effort: %s worker-hours** (the effort model below; the plan built on it is in `docs/notes/recovery-inventory-40.md`)." % fmt(round(hrs)))
+    w("")
+    # totals
+    w("## Totals")
+    w("")
+    w("| group | category | count | baseline | est. hours |")
+    w("| --- | --- | ---: | ---: | ---: |")
+    for key, group, label, ratch in CATEGORIES:
+        b = (base or {}).get("totals", {}).get(key) if ratch else None
+        w("| %s | `%s` %s | %s | %s | %s |" % (group, key, label, fmt(tot.get(key, 0)), "-" if b is None else fmt(b),
+                                               "%.0f" % (tot.get(key, 0) * WEIGHT_MIN.get(key, 0) / 60.0)))
+    w("")
+    w("Not ratcheted (informational): `field_pad_untouched` is padding nothing reads. Distinct objects: %s placeholder data objects, %s distinct placeholder function names declared in first-party code (defined or not), %s magic-number keys, %s void*/int use-site views." % (
+        fmt(tree.get("data_ph_distinct", 0)), fmt(tree.get("fn_ph_distinct_decl", 0)), fmt(tree.get("magic_keys", 0)), fmt(tree.get("untyped_views", 0))))
+    w("Unknown bytes in structs: %s bytes in `unk_` fields that code touches, %s bytes in `unk_` fields nothing touches." % (
+        fmt(tree.get("bytes_field_unk_touched", 0)), fmt(tree.get("bytes_field_unk_untouched", 0))))
+    w("")
+    st = tree.get("structs", [])
+    if st:
+        w("## Structs with the most unnamed fields")
+        w("")
+        w("`unk_` fields in the structs a reader meets most (touched = some code reads or writes it, so it can be named from the C; untouched bytes are layout gaps that only retail data, a P4 twin or a trace can name).")
+        w("")
+        w("| struct | header/unit | fields | `unk_` touched | `unk_` untouched | untouched bytes |")
+        w("| --- | --- | ---: | ---: | ---: | ---: |")
+        for owner, touched_n, untouched_n, fields_n, ubytes, rel in st[:30]:
+            w("| `%s` | `%s` | %d | %d | %d | %s |" % (owner, rel, fields_n, touched_n, untouched_n, fmt(ubytes)))
+        w("")
+    w("## Data tables in C")
+    w("")
+    w("The census above reads C; the tables a mod API edits (personas, skills, items, enemies, shops, the calendar) are retail DATA, and the linked image still takes data from retail's bytes. This counts how much of it the C defines as a typed table (`static T x[] = {...}; // <retail address>`, the `data_define.py` form `ninja data` audits against retail) and is informational (not ratcheted):")
+    w("")
+    w("| measure | value |")
+    w("| --- | ---: |")
+    w("| first-party tables defined in C with a retail address | %s, %s bytes |" % (fmt(tree.get("tables", 0)), fmt(tree.get("table_bytes", 0))))
+    w("| ... of them in the retail read-only/initialised data region (0x%08x-0x%08x, %s bytes; a lower bound of the share: the region also holds strings, vendor tables and padding) | %s bytes (%s) |" % (
+        RODATA[0], RODATA[1], fmt(RODATA[1] - RODATA[0]), fmt(tree.get("table_bytes_rodata", 0)), pct(tree.get("table_bytes_rodata", 0), RODATA[1] - RODATA[0])))
+    w("| registered data symbols (`config/symbols_recovered.txt` `type:data`) | %s |" % fmt(tree.get("recovered_data_symbols", 0)))
+    w("")
+    # inverse: what is good
+    w("## What is already good")
+    w("")
+    ft, fn_ = tot.get("fn_total", 0), tot.get("fn_named", 0)
+    w("| measure | value |")
+    w("| --- | ---: |")
+    w("| first-party function definitions | %s |" % fmt(ft))
+    w("| ... with a real name (not FUN_/func_, no address suffix) | %s (%s) |" % (fmt(fn_), pct(fn_, ft)))
+    w("| ... with a comment (inside, or in the block above the marker) | %s (%s) |" % (fmt(tot.get("fn_documented", 0)), pct(tot.get("fn_documented", 0), ft)))
+    w("| ... of >= %d lines | %s, of which %s carry no comment |" % (MIN_FN_LINES, fmt(tot.get("fn_long", 0)), fmt(tot.get("fn_nocomment", 0))))
+    w("| functions with no comment, by length (>= 10 / 25 / 50 / 100 lines) | %s of %s / %s of %s / %s of %s / %s of %s |" % tuple(
+        fmt(tree.get(k % n, 0)) for n in (10, 25, 50, 100) for k in ("nocomment_%d", "long_%d")))
+    w("| struct fields | %s, %s named (%s) |" % (fmt(tot.get("fields_total", 0)), fmt(tot.get("fields_named", 0)), pct(tot.get("fields_named", 0), tot.get("fields_total", 0))))
+    w("| named data objects declared | %s |" % fmt(tot.get("data_named", 0)))
+    w("| integer sites that already use an enumerator or a macro (`named_sites`) | %s |" % fmt(tot.get("named_sites", 0)))
+    lit_all = tot.get("magic_site", 0)
+    w("| magic-number sites whose key already has named constants (`magic_with_name_peer`: renaming is mechanical) | %s of %s |" % (fmt(tot.get("magic_with_name_peer", 0)), fmt(lit_all)))
+    tiers = tree.get("inferred_tiers", {})
+    w("| `inferred` names by evidence | %s |" % ", ".join("%s %s" % (k, fmt(v)) for k, v in sorted(tiers.items(), key=lambda kv: -kv[1])))
+    wit = tree.get("name_classes", {})
+    reg = sum(wit.values())
+    w("| registry names (`config/name_sources.txt`) | %s: %s |" % (fmt(reg), ", ".join("%s %s" % (k, fmt(v)) for k, v in sorted(wit.items(), key=lambda kv: -kv[1]))))
+    clean = [e for e, c in rows.items() if e.startswith("src/") and c.get("fn_total", 0) and hours(c) < 0.5]
+    w("| source units whose estimated debt is under half an hour | %d of %d |" % (len(clean), len([e for e in rows if e.startswith("src/")])))
+    w("")
+    # domains
+    dom = collections.defaultdict(lambda: collections.Counter())
+    for e, c in rows.items():
+        for k, v in c.items():
+            dom[domain_of(e)][k] += v
+    w("## By domain (the order a modder needs them)")
+    w("")
+    order = [d for d, _rx in DOMAINS]
+    w("| domain | units | lines | functions | FUN_/func_ + fn+addr | unk_ touched | untyped | magic keys | raw offsets | no comment | weak/unreviewed names | est. hours: names | fields | constants | types | docs | provenance+units | **total** |")
+    w("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
+    nunits = collections.Counter(domain_of(e) for e in rows if e.startswith("src/"))
+
+    def hrs_of(c, keys):
+        return sum(c.get(k, 0) * WEIGHT_MIN[k] for k in keys) / 60.0
+
+    for d in order:
+        c = dom[d]
+        w("| %s | %d | %s | %s | %s | %s | %s | %s | %s | %s | %s | %.0f | %.0f | %.0f | %.0f | %.0f | %.0f | **%.0f** |" % (
+            d, nunits[d], fmt(c.get("lines", 0)), fmt(c.get("fn_total", 0)), fmt(c.get("fn_placeholder", 0) + c.get("fn_addr_named", 0)),
+            fmt(c.get("field_unk_touched", 0)), fmt(c.get("untyped_decl", 0)), fmt(c.get("magic_key", 0)), fmt(raw_total(c)),
+            fmt(c.get("fn_nocomment", 0)), fmt(c.get("prov_inferred_weak", 0) + c.get("prov_upstream_unreviewed", 0) + c.get("prov_known_wrong", 0)),
+            hrs_of(c, ("fn_placeholder", "fn_addr_named", "fn_ph_refs", "data_placeholder", "data_ph_refs", "data_addr_named", "type_addr_named")),
+            hrs_of(c, ("field_unk_touched", "field_unk_untouched", "field_pad_touched")),
+            hrs_of(c, ("magic_key", "magic_site")),
+            hrs_of(c, ("untyped_decl", "raw_byte_offset", "raw_cast_offset", "raw_int_sum_cast", "raw_byte_index", "raw_literal_ptr",
+                       "param_ph_def", "local_ph_def", "param_ph_proto", "param_unnamed_proto")),
+            hrs_of(c, ("fn_nocomment",)),
+            hrs_of(c, ("prov_inferred_weak", "prov_upstream_unreviewed", "prov_known_wrong", "unit_findings", "grandfathered")),
+            hours(c)))
+    w("")
+    # areas
+    ar = collections.defaultdict(lambda: collections.Counter())
+    for e, c in rows.items():
+        for k, v in c.items():
+            ar[area_of(e)][k] += v
+    w("## By module directory")
+    w("")
+    w("| module | lines | functions | FUN_/func_ | fn+addr | D_ | unk_ touched / untouched | param+local | untyped | magic | raw | no comment | weak names | upstream unreviewed | est. hours |")
+    w("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
+    for a, c in sorted(ar.items(), key=lambda kv: -hours(kv[1])):
+        w("| `%s` | %s | %s | %s | %s | %s | %s / %s | %s | %s | %s | %s | %s | %s | %s | %.0f |" % (
+            a, fmt(c.get("lines", 0)), fmt(c.get("fn_total", 0)), fmt(c.get("fn_placeholder", 0)), fmt(c.get("fn_addr_named", 0)),
+            fmt(c.get("data_placeholder", 0)), fmt(c.get("field_unk_touched", 0)), fmt(c.get("field_unk_untouched", 0)),
+            fmt(c.get("param_ph_def", 0) + c.get("local_ph_def", 0)), fmt(c.get("untyped_decl", 0)), fmt(c.get("magic_site", 0)),
+            fmt(raw_total(c)), fmt(c.get("fn_nocomment", 0)), fmt(c.get("prov_inferred_weak", 0)),
+            fmt(c.get("prov_upstream_unreviewed", 0)), hours(c)))
+    w("")
+    # worst units
+    units = [(e, c) for e, c in rows.items() if e.startswith("src/")]
+    units.sort(key=lambda kv: -hours(kv[1]))
+    w("## Top 50 worst modules (source units, by estimated hours)")
+    w("")
+    w("A module here is one compiled source unit (a `.c` with the parts it includes), the retail translation unit. Header-only rows are in the full table.")
+    w("")
+    head = "| # | unit | domain | lines | hours | " + " | ".join(s for _k, s in SHORT) + " |"
+    w(head)
+    w("| ---: | --- | --- | ---: | ---: | " + " | ".join("---:" for _ in SHORT) + " |")
+    for i, (e, c) in enumerate(units[:50], 1):
+        w("| %d | `%s` | %s | %s | %.0f | %s |" % (i, e, domain_of(e), fmt(c.get("lines", 0)), hours(c),
+                                                    " | ".join(fmt(c.get(k, 0)) for k, _s in SHORT)))
+    w("")
+    w("## All units")
+    w("")
+    w(head)
+    w("| ---: | --- | --- | ---: | ---: | " + " | ".join("---:" for _ in SHORT) + " |")
+    allrows = sorted(rows.items(), key=lambda kv: (area_of(kv[0]), kv[0]))
+    for i, (e, c) in enumerate(allrows, 1):
+        w("| %d | `%s` | %s | %s | %.0f | %s |" % (i, e, domain_of(e), fmt(c.get("lines", 0)), hours(c), " | ".join(fmt(c.get(k, 0)) for k, _s in SHORT)))
+    w("")
+    w("`FUN_` = placeholder function definitions; `fn+addr` = module+address names; `D_` = placeholder data declarations; `unk(t)`/`unk(u)` = `unk_` fields touched/untouched; `void*` = untyped declarations; `raw+` = byte-pointer literal offsets (all five raw kinds are in the totals); `nocmt` = long functions with no comment; `weak` = inferred names with a non-evidence reason; `upmap` = unreviewed upstream-map names.")
+    w("")
+    w("## Reading the numbers")
+    w("")
+    w("- **Commands.** `python tools/readability.py` (census), `--list CATEGORY [--unit FILE]` (the sites), `--gate` / `ninja readability` (the ratchet), `--update` (lower the baseline after a lane), `--write-docs` (this file).")
+    w("- **A site is counted where it is written**, a header's declarations and inline helpers once however many units include them, both arms of every `#ifdef NON_MATCHING` once. A literal that comes from a macro body or is an enumerator is a name and not counted.")
+    w("- **Precision** (sites read by hand, 12/7): `magic_site` 22 of 22 are a literal written where a named constant, enumerator or flag would go, about a third of them layout and drawing constants (sprite sizes, colours) rather than ids; `untyped_decl` 13 of 16 are a `void *`/integer that is really one struct pointer (the rest are callback payloads the registering code types by cast); `raw_byte_offset` about half are structure offsets (`base + 0x3430`) and half the byte-stream parsers of runtime data (`cursor + 4`, `p += 0x10`), which CONTRIBUTING allows when the lengths come from the data. The name, field, parameter and provenance counts are exact (a name shape or a registry line).")
+    w("- **Magic numbers are counted per KEY.** A key is a field (`BtlUnit.charId`), a global, a callee argument position (`datGetFlag` argument 0) or a local of one function; a literal site counts only when its key has at least 3 literal sites (a lone `if (x == 5)` is not flagged). `magic_key` is the number of constants tables to write, `magic_site` the number of replacements; the hours weight the first (8 min a key) and the second (0.15 min a site).")
+    w("- **`unk_` fields** the code never touches are layout gaps (nothing to name from the C); `field_unk_touched` is the list that matters for a reader, and their bytes are in the totals paragraph.")
+    w("- **Unattributed** provenance counts are registry names no unit defines (asm-only retail functions, data the C does not declare); they are in the totals and not in any unit row.")
+    w("")
+    w("## Effort model")
+    w("")
+    w("Worker-minutes per site (`WEIGHT_MIN` in the tool; derived from the measured pipeline rates in the plan, an estimate and not a gate):")
+    w("")
+    w("| category | min/site |")
+    w("| --- | ---: |")
+    for k, v in WEIGHT_MIN.items():
+        w("| `%s` | %s |" % (k, ("%g" % v)))
+    w("")
+    if retail:
+        w("## Unit boundaries against retail")
+        w("")
+        miss = retail["missing"]
+        w("The retail executable names %d source files (the `__FILE__` assert literals); %d of them have no file or part of the same name in `src/` (headers and the SCE/CRI libraries' own paths left out; the retail unit, its first function address, the number of address ranges, the bytes it covers, and where our tree puts that code). The rest of `unit_findings` (name_truth `unit`/`outlier` baseline lines) is in the totals." % (retail["retail_units"], len(miss)))
+        w("")
+        w("| retail source file | first address | ranges | bytes | lives in (our files, functions) |")
+        w("| --- | --- | ---: | ---: | --- |")
+        for lit, first, nranges, nbytes, homes in miss[:80]:
+            w("| `%s` | `0x%08x` | %d | %s | %s |" % (lit, first, nranges, fmt(nbytes), homes or "-"))
+        if len(miss) > 80:
+            w("| ... %d more | | | | |" % (len(miss) - 80))
+        w("")
+    if vendor:
+        w("## Vendor trees (reported apart, out of the goal)")
+        w("")
+        w("| tree | units | lines | function definitions | FUN_/func_ | D_ data | unk_ fields (touched / untouched) | param+local placeholders |")
+        w("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
+        for tree_name, c in sorted(vendor.items()):
+            w("| `%s` | %d | %s | %s | %s | %s | %s / %s | %s |" % (tree_name, c.get("units", 0), fmt(c.get("lines", 0)), fmt(c.get("fn_total", 0)),
+                                                                   fmt(c.get("fn_placeholder", 0)), fmt(c.get("data_placeholder", 0)),
+                                                                   fmt(c.get("field_unk_touched", 0)), fmt(c.get("field_unk_untouched", 0)),
+                                                                   fmt(c.get("param_ph_def", 0) + c.get("local_ph_def", 0))))
+        w("")
+    return "\n".join(out) + "\n"
+
+
+# ---------------------------------------------------------------------------------------------- vendor census
+def vendor_summary(raw):
+    """{tree: counters} of the vendor census: names, fields and locals only (no ratchet, out of the goal)."""
+    out = collections.defaultdict(collections.Counter)
+
+    def tree_of(rel):
+        parts = rel.split("/")
+        if rel.startswith("src/") and len(parts) > 2:
+            return "src/" + parts[1]
+        return "src/(top-level: libc, crt0, libcdvd, libgcc)" if rel.startswith("src/") else "include (vendor headers)"
+
+    for rel, line, col, name, a, b, doc in raw["fn_def"]:
+        t = tree_of(rel)
+        out[t]["fn_total"] += 1
+        if is_placeholder(name):
+            out[t]["fn_placeholder"] += 1
+    for rel, line, col, name, how in raw["data_decl"]:
+        if is_placeholder(name):
+            out[tree_of(rel)]["data_placeholder"] += 1
+    touched = set(raw["field_touch"])
+    for rel, line, col, owner, name, size in raw["field"]:
+        if FIELD_UNK.match(name):
+            out[tree_of(rel)]["field_unk_touched" if (rel, line, col, owner, name) in touched else "field_unk_untouched"] += 1
+    for cat in ("param_ph_def", "local_ph_def"):
+        for rec in raw[cat]:
+            out[tree_of(rec[0])][cat] += 1
+    return out
+
+
+def vendor_lines():
+    out = collections.Counter()
+    units = collections.Counter()
+    for u in vendor_units():
+        t = "src/" + SU.rel(u).split("/")[1] if SU.rel(u).count("/") > 1 else "src/(top-level: libc, crt0, libcdvd, libgcc)"
+        units[t] += 1
+        for f in SU.unit_files(u):
+            try:
+                out[t] += sum(1 for ln in Path(f).read_text(encoding="latin-1").splitlines() if ln.strip())
+            except OSError:
+                pass
+    return out, units
+
+
+def retail_units_info(report=None):
+    """Informational (needs P3_RETAIL_ELF): the retail translation units (assert-file literals) and the ones no source file of
+    the same stem carries, with the source files their address range lives in when a verify report is given. {} when the retail
+    ELF is not configured."""
+    try:
+        import retail_evidence as RE
+        rt = RE.Retail()
+    except (FileNotFoundError, ImportError, OSError):
+        return {}
+    ev = RE.scan_all(rt)
+    where = {}
+    if report and Path(report).is_file():
+        for row in json.loads(Path(report).read_text(encoding="utf-8")).get("results", []):
+            f = str(row.get("source") or row.get("file") or "").replace("\\", "/")
+            if f.startswith("src/"):
+                where[int(row["addr"], 16)] = f
+    lits = collections.OrderedDict()
+    for first, last, lit in RE.units(rt, ev):
+        if lit.endswith(".h") or lit.startswith("../"):
+            continue                       # a header literal, or the SCE/CRI libraries' own paths
+        lits.setdefault(lit, []).append((first, last))
+    ours = set()
+    for p in SU.all_sources():
+        ours.add(re.sub(r"[^a-z0-9]", "", p.stem.lower().lstrip("_")))
+    missing = []
+    for lit, spans in lits.items():
+        st = re.sub(r"[^a-z0-9]", "", re.sub(r"\.(?:c|cpp)$", "", lit.replace("\\", "/").split("/")[-1]).lower().lstrip("_"))
+        if st and st not in ours:
+            nbytes = 0
+            homes = collections.Counter()
+            for first, last in spans:
+                end = last + (rt.windows.get(last) or 0)
+                nbytes += end - first
+                for a, f in where.items():
+                    if first <= a < end:
+                        homes[f] += 1
+            missing.append((lit, spans[0][0], len(spans), nbytes, ", ".join("%s (%d)" % (f, n) for f, n in homes.most_common(3))))
+    return {"retail_units": len(lits), "missing": sorted(missing, key=lambda m: m[1])}
+
+
+# ---------------------------------------------------------------------------------------------- cli
+RAW_CACHE = REPO / "build" / "readability_raw.json"
+
+
+def load_raw(path):
+    d = json.loads(Path(path).read_text(encoding="utf-8"))
+    return {k: {tuple(x) for x in v} for k, v in d["raw"].items()}, d.get("units", 0)
+
+
+def save_raw(path, raw, units_n):
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    Path(path).write_text(json.dumps({"units": units_n, "raw": {k: sorted(v) for k, v in raw.items()}}), encoding="utf-8")
+
+
+def census(args):
+    if args.from_raw:
+        raw, units_n = load_raw(args.from_raw)
+        errors = []
+    else:
+        raw, errors, units_n = extract(args.jobs, args.only)
+        if args.raw:
+            save_raw(args.raw, raw, units_n)
+    if errors:
+        for p, e in errors:
+            print("readability: parse failed: %s: %s" % (p, e), file=sys.stderr)
+    return aggregate(raw, units_n), errors
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--gate", action="store_true", help="exit 1 when a count rose above config/readability_baseline.json")
+    ap.add_argument("--update", action="store_true", help="lower the baseline to the current counts (never raises)")
+    ap.add_argument("--init", action="store_true", help="write the baseline from the current counts")
+    ap.add_argument("--write-docs", action="store_true", help="regenerate docs/readability.md")
+    ap.add_argument("--list", metavar="CATEGORY", help="print the sites of one category")
+    ap.add_argument("--unit", help="restrict --list / the table to one unit (repo-relative path)")
+    ap.add_argument("--json", metavar="FILE", help="write the aggregate as JSON")
+    ap.add_argument("--raw", metavar="FILE", help="save the merged raw AST records (re-aggregate with --from-raw)")
+    ap.add_argument("--from-raw", metavar="FILE", help="aggregate saved raw records instead of parsing")
+    ap.add_argument("-j", "--jobs", type=int, default=4)
+    ap.add_argument("--only", default="", help="parse only units whose path contains this text")
+    ap.add_argument("--no-vendor", action="store_true", help="skip the vendor appendix of --write-docs")
+    ap.add_argument("--report", metavar="VERIFY_JSON", help="a tools/verify.py report: --write-docs then says where our tree keeps each missing retail unit")
+    args = ap.parse_args(argv)
+
+    t0 = time.time()
+    res, errors = census(args)
+    snap = snapshot(res)
+    base = read_baseline()
+
+    if args.list:
+        for rel, text in sorted(res["sites"].get(args.list, [])):
+            if args.unit and entity_of(rel) != args.unit:
+                continue
+            print("%s:%s" % (rel, text))
+        return 0
+    if args.json:
+        Path(args.json).write_text(json.dumps(res, indent=1, sort_keys=True), encoding="utf-8")
+    if args.init:
+        write_baseline(snap)
+        print("readability: wrote %s" % BASELINE.relative_to(REPO))
+        return 0
+    if args.write_docs:
+        vendor = None
+        if not args.no_vendor and not args.from_raw:
+            vraw, verr, _n = extract(args.jobs, args.only, vendor=True)
+            vendor = {t: dict(c) for t, c in vendor_summary(vraw).items()}
+            vl, vu = vendor_lines()
+            for t in vendor:
+                vendor[t]["lines"] = vl.get(t, 0)
+                vendor[t]["units"] = vu.get(t, 0)
+        DOC.write_text(render(res, base, vendor, retail_units_info(args.report)), encoding="utf-8", newline="")
+        print("readability: wrote %s" % DOC.relative_to(REPO))
+    print("readability: %d units, %s debt hours (%.0fs)" % (res["units"], fmt(round(hours(res["totals"]))), time.time() - t0))
+    for key, group, label, ratch in CATEGORIES:
+        print("  %-26s %9s  %s" % (key, fmt(res["totals"].get(key, 0)), label))
+    if args.unit:
+        c = res["rows"].get(args.unit, {})
+        print(json.dumps(c, indent=1, sort_keys=True))
+    if args.update:
+        if base is None:
+            print("readability: no baseline yet: --init first")
+            return 1
+        fails, warns, better = compare(snap, base)
+        if fails:
+            print("readability: refusing to update, counts rose:")
+            for f in fails[:40]:
+                print("  " + f)
+            return 1
+        write_baseline(lowered(snap, base))
+        print("readability: baseline lowered (%d totals fell)" % len(better))
+        return 0
+    if args.gate:
+        if base is None:
+            print("readability gate: no config/readability_baseline.json (run --init)")
+            return 1
+        if errors:
+            print("readability gate: %d unit(s) did not parse" % len(errors))
+            return 1
+        fails, warns, better = compare(snap, base)
+        for b in better:
+            print("  better: " + b)
+        for wn in warns[:15]:
+            print("  warn:   " + wn)
+        if len(warns) > 15:
+            print("  warn:   ... %d more unit-level rises (the area/total check decides)" % (len(warns) - 15))
+        if fails:
+            print("\nreadability gate: %d count(s) rose above config/readability_baseline.json" % len(fails))
+            for f in fails[:40]:
+                print("  " + f)
+            print("(`python tools/readability.py --list <category> --unit <path>` lists the sites)")
+            return 1
+        print("\nreadability gate: no count above the baseline")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

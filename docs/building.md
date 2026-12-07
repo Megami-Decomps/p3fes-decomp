@@ -95,6 +95,7 @@ directory like `C:/some dir/Persona 3 Decomp`.
 | `ninja protos` | `python tools/proto_conflicts.py --gate --lint` (that is `protos_lint.py --gate` and the conflict gate): no call without a prototype, and every declaration of a function agrees (baseline `config/proto_conflicts_baseline.txt`, may only shrink) |
 | `ninja returns` | `python tools/return_audit.py --gate`: no non-void definition has a path to its closing brace and no `void` definition has a result that a retail caller reads, and no `u8`/`s8`/`u16`/`s16`/`bool` definition is a retail function-pointer-table entry or callback (reviewed exceptions `config/return_audit_allowlist.txt`, third-party baseline `config/return_audit_vendor.txt`; both may only shrink) ([CONTRIBUTING](CONTRIBUTING.md#merge-gates)) |
 | `ninja lint` | `python tools/decomp_lint.py --severity error`; the source-honesty gate, any error-tier finding fails it |
+| `ninja readability` | `python tools/readability.py --gate`: no readability count (placeholder names, untouched or unnamed fields, untyped pointers, magic numbers, raw offsets, uncommented long functions, weak name provenance) above `config/readability_baseline.json`, in total or in one module directory; needs `libclang==18.1.1` (`requirements.txt`) ([readability](readability.md)) |
 | `ninja test` | `python -m unittest discover -s tests` |
 
 The `--gate` flags are the acceptance checks, and each covers something the byte
