@@ -815,7 +815,7 @@ void sflRootCreateShuffleCommand(void)
     speed = func_00209e90();
     work->flags |= 0x20;
     persona = datPersonaGetByPcId(PC_HERO);
-    FUN_00173660(persona, 4);
+    datPersonaGetStatWithEquipment(persona, 4);
     datPersonaGetLevel(persona);
     sflScriptConfigureCommandBuffer((u32)work->card.scriptBuffer, 0x400);
     printf("sfl_root: start create shuffle command\n");
@@ -1028,7 +1028,7 @@ void func_001f5510(void)
     }
     sflResult001f9770(ids, &count);
     for (i = 0; i < count; i++) {
-        FUN_00174b40(ids[i]);
+        datPersonaRemoveHeroPersonaById(ids[i]);
     }
     work->state = 0;
     work->flags &= ~1u;

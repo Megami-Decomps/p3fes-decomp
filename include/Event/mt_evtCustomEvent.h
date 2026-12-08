@@ -240,7 +240,7 @@ typedef struct EvtCustomMessageTaskWork
     s32 characterId;         // 0x0c: s16 character id in the low half
     HCdvd* textHandle;       // 0x10
     EvtMessageWindow window; // 0x14
-    s32 row;                 // 0x34
+    u32 row;                 // 0x34: the persona id datFindHeroPersonaForSocialLink returns
 } EvtCustomMessageTaskWork;
 
 // The item record a give task hands out; its item id is the halfword at 0x14.

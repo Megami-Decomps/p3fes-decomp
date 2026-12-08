@@ -40,7 +40,7 @@ s32 FUN_0040eb50(s32 x, s32 y, f32 depth, u8 color, s32 font, const void* text, 
 void* FUN_001120a0(s32 font);
 
 // Persona skill-slot lookup.
-s32 FUN_001733b0(DatPersonaWork* persona, s32 skillIdx);
+s32 datPersonaGetAffinity(DatPersonaWork* persona, s32 elementIdx);
 
 u32 func_001712d0(s16 id);
 

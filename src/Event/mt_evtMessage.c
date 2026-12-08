@@ -162,7 +162,7 @@ void FUN_0039efd0(EvtMessageWindow* window, s32 channel, s32 id)
     s8 index;
     const char* value;
 
-    index = func_0016df30(id);
+    index = datGetSocialLinkArcana(id);
     value = datCalcGetArcanaName(index);
     if (evtMessageWindowOpenTest(window)) {
         FUN_003a4220(window->handle, channel, value);
@@ -204,7 +204,7 @@ void FUN_0039f190(EvtMessageWindow* window, s32 channel, s32 id)
     s8 index;
     u8* data;
 
-    index = func_0016df30(id);
+    index = datGetSocialLinkArcana(id);
     data = comuDataGetUltimatePersonaName(index);
     if (evtMessageWindowOpenTest(window)) {
         FUN_003a4220(window->handle, channel, data);

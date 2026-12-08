@@ -126,7 +126,7 @@ s32 fclCombine003d3c20(FclBankWork *owner);
 NmNode *FUN_003d4de0(FclBankWork *owner);
 s32 fclCombine003d4e90(FclBankWork *owner);
 s32 FUN_003d5cd0(FclCombineSlot *slots);
-s16 func_0016deb0(s16 arcana);
+s16 datFindSocialLinkByArcana(s16 arcana);
 s8 FUN_0016dba0(s16 index);
 s32 FUN_003d58c0(s32 socialLink, s32 level);
 u8* fclCombineMisc003d58a0(s32 socialLink);

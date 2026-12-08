@@ -11,7 +11,7 @@
 
 
 extern u8 datGetLevel(s16 pcId);
-extern const char* func_00171110(s16 id, s16 field);
+extern const char* datGetItemName(s16 id, s16 rank);
 extern void bpIFontSetNumber(void* glyphs, s32 capacity, s32 value, s32 style);
 extern void bpIFont00238a50(void* glyphs, s32 capacity, s32 value, s32 font, const float* origin);
 extern void* func_00239140(s32 font);
@@ -111,7 +111,7 @@ void brPanel00234a00(u32* params)
          entryIndex++) {
         entry = &work->entries[entryIndex];
         handle = FUN_003b0970(
-            func_00171110((s16)entry->id, 0),
+            datGetItemName((s16)entry->id, 0),
             1, 6, 0, 0);
         frFontSetTextScale(handle,
                       RwIm2DGetNearScreenZ() - func_0021ea00(0x28));

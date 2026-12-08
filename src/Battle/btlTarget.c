@@ -2683,7 +2683,7 @@ void btlTargetClearWork(void* work)
 
 #pragma opt_loop_invariants on
 // FUN_002d5e10
-u32 btlActionAnyTargetCountered(BtlAction* action)
+u32 btlActionAnyTargetResultHasStumble(BtlAction* action)
 {
     BtlAction* target;
     s32 targetCount;
@@ -2953,7 +2953,7 @@ u32 FUN_002d62d0(BtlAction* action)
     return 1;
 }
 
-/* Removing this loses btlActionAnyTargetCountered (MATCH nd0 -> MISMATCH nd1) - measured W161. */
+/* Removing this loses btlActionAnyTargetResultHasStumble (MATCH nd0 -> MISMATCH nd1) - measured W161. */
 // FUN_002d6370
 u32 btlSkillIsPhysical(s16 skillId)
 {
@@ -3060,7 +3060,7 @@ void btlTargetCalcActionResults(BtlAction* action)
     u8 hitClass;
     u8 resultFlags;
     s32 knockedDown;
-    s32 counter;
+    s32 stumbles;
     s32 hpDelta;
     s32 spDelta;
     u32 otherStatusFlags;
@@ -3246,8 +3246,8 @@ void btlTargetCalcActionResults(BtlAction* action)
         if (target->repelled == 0)
         {
             knockedDown = datCalcCheckKnockDown(user, recipient, skillId, outcome, hitKind, flags);
-            counter = FUN_0030b210(user, targetUnit, skillId, outcome, hitKind, flags);
-            if (knockedDown != 1 && counter != 1)
+            stumbles = datCalcRollStumbleOnMiss(user, targetUnit, skillId, outcome, hitKind, flags);
+            if (knockedDown != 1 && stumbles != 1)
             {
                 knockedDown = FUN_002fd220(action, target, skillId, outcome, hitKind, flags);
             }
@@ -3255,7 +3255,7 @@ void btlTargetCalcActionResults(BtlAction* action)
         else
         {
             knockedDown = 0;
-            counter = 0;
+            stumbles = 0;
         }
         statusFlags = FUN_00306020(skillId, user, recipient, outcome, hitKind, flags);
         otherStatusFlags = FUN_00306510(skillId, user, recipient, outcome, hitKind, flags);
@@ -3362,11 +3362,11 @@ void btlTargetCalcActionResults(BtlAction* action)
                         target->results[hitIndex].flags |= 2;
                     }
                 }
-                if (counter != 0)
+                if (stumbles != 0)
                 {
                     target->results[hitIndex].flags |= 4;
                 }
-                if (outcome != BTL_HIT_OUTCOME_HIT || target->repelled == 1 || counter == 1)
+                if (outcome != BTL_HIT_OUTCOME_HIT || target->repelled == 1 || stumbles == 1)
                 {
                     resultFlags |= 2;
                 }
@@ -3465,7 +3465,7 @@ void btlTargetCalcActionResults(BtlAction* action)
  *   FUN_0017D800, and FUN_00289030 respectively.
  * - Unresolved retail helpers required by these bodies are btlTargetGetGenusMask,
  *   FUN_00308860, FUN_002db9f0, btlSoundStopRecord, btlGetPreloadTarget, FUN_002db650,
- *   FUN_002ff790, btlGetEncountId, FUN_003a3010, fclMiscSetBmdSource,
+ *   datUnitIsGenusDefeated, btlGetEncountId, FUN_003a3010, fclMiscSetBmdSource,
  *   FUN_003c8de0, FUN_003c8ea0, FUN_0029adf0, btlOrderAppendAction2,
  *   btlActionCreateWithUnit, FUN_001fdd40, and the recursive btlSoundRequestRecord/btlActionArmTurnTimer.
  * - btlActionArmTurnTimer intentionally leaves threshold unchanged when both 0x140

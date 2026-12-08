@@ -123,8 +123,8 @@ extern u8 datPersonaSetSkill(DatPersonaWork* persona, u16 skillId);
 
 
 
-extern DatPersonaWork* FUN_00174e20(u16 personaId);
-extern s32 FUN_00174b40(u16 personaId);
+extern DatPersonaWork* datPersonaAddHeroPersona(u16 personaId);
+extern s32 datPersonaRemoveHeroPersonaById(u16 personaId);
 extern void datPersonaEquipHeroPersonaById(u16 personaId);
 
 u16 datPersonaGetEquippedHeroPersonaId(void);
@@ -810,8 +810,8 @@ s32 FUN_003d5dc0(u32 personaId)
     s32 level = 0;
     s32 index = (u16)personaId;
 
-    if (datSocialLinkLevelIsNotZero(func_0016deb0(gPersonaTable[index].arcana)) != 0) {
-        level = datGetSocialLinkLevel(func_0016deb0(gPersonaTable[index].arcana));
+    if (datSocialLinkLevelIsNotZero(datFindSocialLinkByArcana(gPersonaTable[index].arcana)) != 0) {
+        level = datGetSocialLinkLevel(datFindSocialLinkByArcana(gPersonaTable[index].arcana));
     }
     return rankGlyphs[level];
 }
@@ -1297,7 +1297,7 @@ u32 FUN_003d72f0(DatPersonaWork *persona)
     s16 multiplier;
     s32 rate;
 
-    datGetSocialLinkLevel(func_0016deb0(gPersonaTable[persona->id].arcana));
+    datGetSocialLinkLevel(datFindSocialLinkByArcana(gPersonaTable[persona->id].arcana));
     level = datGetLevel(PC_HERO);
     if (level < 10) {
         return 0;
@@ -1502,7 +1502,7 @@ s32 fclCombineMisc003d7a30(FclCombineEntry* persona, FclCombineEntry** record, s
     DatPersonaTableEntry* table;
 
     table = gPersonaTable;
-    FUN_0016dba0(func_0016deb0(table[persona->id].arcana));
+    FUN_0016dba0(datFindSocialLinkByArcana(table[persona->id].arcana));
     FUN_003d74f0(persona, record, mode);
     return 0;
 }
@@ -1636,14 +1636,14 @@ u32 FUN_003d8080(FclCombineResult* result, DatPersonaWork** inputs, s32 count)
     }
     for (j = 0; j < count; j++) {
         if (target != ids[j]) {
-            if (FUN_00174b40(ids[j]) == 0) {
+            if (datPersonaRemoveHeroPersonaById(ids[j]) == 0) {
                 K_Assert("fclCombineMisc.c", 0x494);
             }
         } else {
             containsTarget = 1;
         }
     }
-    if ((owned = FUN_00174e20(result->persona.id)) == 0) {
+    if ((owned = datPersonaAddHeroPersona(result->persona.id)) == 0) {
         return 0;
     }
     flags = owned->flags | result->persona.flags;
@@ -1651,7 +1651,7 @@ u32 FUN_003d8080(FclCombineResult* result, DatPersonaWork** inputs, s32 count)
     owned->flags = flags;
     if (containsTarget) {
         datPersonaEquipHeroPersonaById(result->persona.id);
-        FUN_00174b40(target);
+        datPersonaRemoveHeroPersonaById(target);
     } else {
         datPersonaEquipHeroPersonaById(target);
     }

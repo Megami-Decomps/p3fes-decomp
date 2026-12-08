@@ -1605,10 +1605,10 @@ reports "expression syntax error". Fixing the prototypes is the whole job; the f
 The four `g_data` prototype conflicts are **reconciled and committed** with zero status change:
 `FUN_00173280` is `u8(s32)`, `func_001754a0` is `void(u16)`, `FUN_00523ac8` is `sprintf`
 (`0x00523ac8`, defined in `src/libc_core.c`) and now named as such at both call sites, and
-`FUN_00300af0` is declared **without a prototype** — not a shortcut: retail's `dat0017b4e0` at
+`datCalcIsSkillUsableInCamp` is declared **without a prototype** — not a shortcut: retail's `datIsSkillUsableInCamp` at
 `0x0017b4e0` is `addiu sp,-16 / sw ra / jal 0x300af0 / nop` with `a0` untouched, so the original
-called an unprototyped `FUN_00300af0()`. The definition in `src/Main/Battle/Data/datCalc.c` keeps its
-real `s32 FUN_00300af0(s32 skillId)`.
+called an unprototyped `datCalcIsSkillUsableInCamp()`. The definition in `src/Main/Battle/Data/datCalc.c` keeps its
+real `s32 datCalcIsSkillUsableInCamp(s32 skillId)`.
 
 `DateRecord` is answered: the two copies are **not** rivals. `g_data_2.c` declares
 `ResourceEntry` / `PairCounter` / `DateRecord` verbatim, and so does **`src/Main/datCalendarPrelude.c`**
@@ -1638,7 +1638,7 @@ the parts (the unit's copies win), the unit still does not compile on **five** s
 |---|---|---|
 | `FUN_00173280` | `extern u32(u16)` | defined `u8 FUN_00173280(s32 personaId)` |
 | `func_001754a0` | `extern void(u32 value)` | defined `void func_001754a0(u16 mode)` |
-| `FUN_00300af0` | `s32 FUN_00300af0(s32)` | `extern s32 FUN_00300af0(void)` (g_data_2) |
+| `datCalcIsSkillUsableInCamp` | `s32 datCalcIsSkillUsableInCamp(s32)` | `extern s32 datCalcIsSkillUsableInCamp(void)` (g_data_2) |
 | `FUN_00523ac8` | declared in the unit | `extern void FUN_00523ac8(void* dst, const void* format, ...)` (g_data_2) |
 | `DateRecord` | — | `typedef struct DateRecord {u8 month; u8 day; s16 year; s32 serial;} DateRecord;` in g_data_2's statics — "illegal name overloading", so a same-named type already reaches the unit through a header |
 

@@ -2994,7 +2994,7 @@ u32 FUN_001c2240(void)
     {
         if (adminiGetNowSeqId() == ADMINI_SEQ_NULL && adminiGetNextSeqId() == ADMINI_SEQ_INVALID)
         {
-            func_00171b50(socialLink);
+            datResetSocialLinkDaysToReverse(socialLink);
             return true;
         }
         return false;

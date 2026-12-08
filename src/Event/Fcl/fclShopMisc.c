@@ -60,8 +60,8 @@ static inline void FclShopSpawnMarker(FclShopHandles* handles, FclShopListLink* 
 
 void* FUN_003c5460();
 
-FclShopPersonaRef *FUN_0017c610(s16 slot);
-s16* FUN_0017c670(s32 index);
+FclShopPersonaRef *datFindRequestSlot(s16 slot);
+s16* datGetRequestSlotValue(s32 index);
 u32 RpRandom(void);
 
 
@@ -181,7 +181,7 @@ u32 RpRandom(void);
   { s32 extraSize = (OUT).extraSize; fclCombineList003df100(FUN_003dffc0((RESULT), (ID), extraSize), &(OUT)); } \
 } while (0)
 u32 datSocialLinkLevelIsNotZero(s16 socialLink);
-void func_0016e2b0(s16 socialLink, s32 amount);
+void datAddSocialLinkExp(s16 socialLink, s32 amount);
 void func_0016dfb0(s16 socialLink);
 s32 FUN_00172660(s32 socialLink);
 
@@ -206,7 +206,7 @@ void FUN_003c45f0(NmContext* ctx);
 u32 datGetScenarioMode(void);
 u16 datPersonaGetEquippedHeroPersonaId(void);
 f32 func_00171510(s16 row, s16 column);
-u8 func_0016f810(s16 pcId, s32 equipmentIdx);
+u8 datGetEquipmentRank(s16 pcId, s32 equipmentIdx);
 
 
 
@@ -222,7 +222,7 @@ u8 func_0016f810(s16 pcId, s32 equipmentIdx);
 
 
 
-void FUN_0017c220(void* destination);
+void datGetShopDelivery(void* destination);
 
 
 
@@ -402,7 +402,7 @@ s32 FUN_0017c4e0();
 
 
 void FUN_001725a0(u64 socialLink);
-extern const char* func_00171110(s16 id, s16 field);
+extern const char* datGetItemName(s16 id, s16 rank);
 void FUN_003a4220(s32 index, s32 slot, const void *text);
 void FUN_003a4010(s32 index, s32 slot, s32 value, u32 format);
 DatPersonaWork *datGetPersonaByCompendium(s32 idx);
@@ -2467,7 +2467,7 @@ static inline s32 fclShopTradePrice(s32 id)
 {
     s32 category;
     s32 amount;
-    const void *item = func_00170ed0(id, &category);
+    const void *item = datGetItemRecord(id, &category);
 
     switch (category) {
     case 0:
@@ -2514,7 +2514,7 @@ s32 FUN_003f0d60(int type, u32 id)
   if (datSocialLinkLevelIsNotZero(socialLink) == 0) {
     return 0;
   }
-  func_0016e2b0(socialLink,amount);
+  datAddSocialLinkExp(socialLink,amount);
   return amount;
 }
 
@@ -2523,7 +2523,7 @@ u32 FUN_003f0ec0(s32 itemId)
 {
     u32 tier = 0;
     s32 category;
-    const void *item = func_00170ed0(itemId, &category);
+    const void *item = datGetItemRecord(itemId, &category);
     switch (category) {
     case 0: {
         u16 flags = ((const FclShopWeaponDef *)item)->tierFlags;
@@ -2736,7 +2736,7 @@ u32 FUN_003f1720(u32 itemId, s32 amount)
     s32 category = -1;
     DatPairKey key;
 
-    func_00170ed0(itemId, &category);
+    datGetItemRecord(itemId, &category);
     switch (category) {
     case 0:
     case 1:
@@ -2747,7 +2747,7 @@ u32 FUN_003f1720(u32 itemId, s32 amount)
         break;
     case 4: {
         s16 count = amount;
-        func_00170c00(PC_HERO, itemId, count);
+        datAddItemCount(PC_HERO, itemId, count);
         result = (s16)itemId;
         break;
     }
@@ -2767,16 +2767,16 @@ u32 FUN_003f1830(FclShopItem *item, s32 amount)
     s32 category = -1;
     s16 itemId = item->id;
 
-    func_00170ed0(itemId, &category);
+    datGetItemRecord(itemId, &category);
     switch (category) {
     case 0:
     case 1:
     case 2:
     case 3:
-        func_0016fea0(PC_HERO, item->slot, 0);
+        datSetEquipmentId(PC_HERO, item->slot, 0);
         break;
     case 4:
-        func_00170c00(PC_HERO, itemId, (s16)(-amount));
+        datAddItemCount(PC_HERO, itemId, (s16)(-amount));
         break;
     }
     return 1;
@@ -2788,7 +2788,7 @@ static inline u32 fclShopCountStockByKind(s32 itemId, s32 *kind)
     u32 count = 0;
     s32 slot;
 
-    func_00170ed0(itemId, kind);
+    datGetItemRecord(itemId, kind);
     switch (*kind) {
     case 0:
     case 1:
@@ -2803,7 +2803,7 @@ static inline u32 fclShopCountStockByKind(s32 itemId, s32 *kind)
         }
         break;
     case 4:
-        return (u16)func_00170760(PC_HERO, itemId);
+        return (u16)datGetItemCount(PC_HERO, itemId);
     }
     return count;
 }
@@ -2819,7 +2819,7 @@ u32 FUN_003f1910(s32 itemId)
     u32 count = 0;
     s32 slot;
 
-    func_00170ed0(itemId, &category);
+    datGetItemRecord(itemId, &category);
     switch (category) {
     case 0:
     case 1:
@@ -2834,7 +2834,7 @@ u32 FUN_003f1910(s32 itemId)
         }
         break;
     case 4:
-        return func_00170760(PC_HERO, itemId) & 0xffff;
+        return datGetItemCount(PC_HERO, itemId) & 0xffff;
     }
     return count;
 }
@@ -2903,12 +2903,12 @@ void FUN_003f1ba0(FclShopItem *item,u32 itemId)
   memset(item,0,0x1c);
   item->id = (short)itemId;
   item->count = 0;
-  special = dat00171360(itemId & 0xffff);
+  special = datIsKeyItemId(itemId & 0xffff);
   if (special != 0) {
     item->attrs = FUN_003f1a10(0x100000);
   }
   else {
-    record = (FclShopDbRecord *)func_00170ed0(itemId,&category);
+    record = (FclShopDbRecord *)datGetItemRecord(itemId,&category);
     switch (category) {
     case 0:
       item->attrs = FUN_003f1a10(record->word[1]);
@@ -3012,7 +3012,7 @@ u32 FUN_003f1dc0(s32 pcId, FclShopItem *item, s32 slot)
     item->count = 1;
     item->slot = slot;
     category = 0;
-    record = func_00170ed0(id, &category);
+    record = datGetItemRecord(id, &category);
     switch (category) {
     case 0: {
         const FclShopWeaponPricing *def = record;
@@ -3022,14 +3022,14 @@ u32 FUN_003f1dc0(s32 pcId, FclShopItem *item, s32 slot)
         s8 rank;
         item->effect = datGetEquipmentEffect(pcId, slot);
         effect = (const FclShopEffectPricing *)func_001714f0(item->effect);
-        item->kind = func_0016f810(pcId, slot);
+        item->kind = datGetEquipmentRank(pcId, slot);
         item->attrs = FUN_003f1a10(def->categoryMask);
         rankTable = def->rankTable;
         rank = (s8)item->kind;
         rankScale = func_00171510(rankTable, rank);
         item->price = fclShopApplyEquipmentPrice(def->price, effect, rankScale);
-        item->stat[0] = func_0016f9f0(pcId, slot);
-        item->stat[1] = func_0016fae0(pcId, slot);
+        item->stat[0] = datGetEquipmentAttack(pcId, slot);
+        item->stat[1] = datGetEquipmentAccuracy(pcId, slot);
         break;
     }
     case 1: {
@@ -3040,13 +3040,13 @@ u32 FUN_003f1dc0(s32 pcId, FclShopItem *item, s32 slot)
         s8 rank;
         item->effect = datGetEquipmentEffect(pcId, slot);
         effect = (const FclShopEffectPricing *)func_001714f0(item->effect);
-        item->kind = func_0016f810(pcId, slot);
+        item->kind = datGetEquipmentRank(pcId, slot);
         item->attrs = FUN_003f1a10(def->categoryMask);
         rankTable = def->rankTable;
         rank = (s8)item->kind;
         rankScale = func_00171510(rankTable, rank);
         item->price = fclShopApplyEquipmentPrice(def->price, effect, rankScale);
-        item->stat[2] = func_0016fbd0(pcId, slot);
+        item->stat[2] = datGetEquipmentDefense(pcId, slot);
         break;
     }
     case 2: {
@@ -3057,13 +3057,13 @@ u32 FUN_003f1dc0(s32 pcId, FclShopItem *item, s32 slot)
         s8 rank;
         item->effect = datGetEquipmentEffect(pcId, slot);
         effect = (const FclShopEffectPricing *)func_001714f0(item->effect);
-        item->kind = func_0016f810(pcId, slot);
+        item->kind = datGetEquipmentRank(pcId, slot);
         item->attrs = FUN_003f1a10(def->categoryMask);
         rankTable = def->rankTable;
         rank = (s8)item->kind;
         rankScale = func_00171510(rankTable, rank);
         item->price = fclShopApplyEquipmentPrice(def->price, effect, rankScale);
-        item->stat[3] = func_0016fcc0(pcId, slot);
+        item->stat[3] = datGetEquipmentEvasion(pcId, slot);
         break;
     }
     case 3: {
@@ -3102,11 +3102,11 @@ s32 FUN_003f2240(FclShopItem *item, s32 itemId)
 
     K_ASSERT(item != 0, 0x450);
     memset(item, 0, 0x1c);
-    count = func_00170760(PC_HERO, (short)itemId);
+    count = datGetItemCount(PC_HERO, (short)itemId);
     if (count == 0) {
         return 0;
     }
-    def = (FclShopConsumableDef *)func_00170e90((long)(short)itemId);
+    def = (FclShopConsumableDef *)datGetSkillCardRecord((long)(short)itemId);
     item->id = itemId;
     item->attrs = FUN_003f1a10(def->categoryMask);
     item->price = def->price;
@@ -3271,7 +3271,7 @@ u32 FUN_003f25e0(NmContext *owner, const FclShopStockRow *stock, u32 flags)
         if (id != 0) {
             const FclShopWeaponPricing *def;
             allow = 1;
-            def = func_00170ed0(id, &kind);
+            def = datGetItemRecord(id, &kind);
             if (weapons != 0 && kind != 0) {
                 allow = 0;
             }
@@ -3366,7 +3366,7 @@ u32 FUN_003f2940(NmContext *owner, const FclShopListEntry *stockEntries, s32 cou
         if (id != 0) {
             const FclShopWeaponPricing *def;
             allow = 1;
-            def = func_00170ed0(id, &kind);
+            def = datGetItemRecord(id, &kind);
             if (weapons != 0 && kind != 0) {
                 allow = 0;
             }
@@ -4418,7 +4418,7 @@ void FUN_003f55b0(s32 x, s32 y, s32 alpha, FclShopListOwner *owner, FclShopListL
     }
     FUN_0040e3c0(x, y, 0.0f, alpha, 0, ((u8)entry->item.attrs << 1) + selected);
     kind = (s8)entry->item.kind;
-    name = func_00171110(entry->item.id, kind);
+    name = datGetItemName(entry->item.id, kind);
     FUN_003b2cb0(x + 0x20, y + 1, 0.0f, alpha | 0xffffff00U, font, 1, name, 0, 0);
     if ((mode & 2) == 0) {
         if ((entry->flags & 0x20) != 0) {
@@ -4474,7 +4474,7 @@ void FUN_003f5830(s32 x, s32 y, s32 alpha, FclShopListOwner *owner, FclShopListL
     FUN_0040eb50(x2 + 0x14e, y2 + 10, 0.0f, alpha & 0xff, costCharacters[row], text, 1);
     if (node->amount != 0) {
         FUN_0040e3c0(x2 + 0x15e, y2 - 1, 0.0f, alpha, 4, (node->element << 1) + row);
-        name = func_00171110(node->amount, 2);
+        name = datGetItemName(node->amount, 2);
         {
             s32 nameX = x2 + 0x184;
             s32 nameY = y2 + 1;
@@ -4623,9 +4623,9 @@ void FUN_003f61d0(s32 x, s32 y, s32 alpha, NmContext *unused, NmNode *selected)
     FUN_0040e3c0(x, y + 0x1b, 0.0f, alpha, 0x37, 0);
     if (statIds[category][0] != -1) {
         if (dim[category] == 0) {
-            value = func_0016f9f0(PC_HERO, (s16)datGetEquipmentIdx(PC_HERO, (s16)category)) & 0xffff;
+            value = datGetEquipmentAttack(PC_HERO, (s16)datGetEquipmentIdx(PC_HERO, (s16)category)) & 0xffff;
         } else {
-            value = func_0016fbd0(PC_HERO, (s16)datGetEquipmentIdx(PC_HERO, (s16)category)) & 0xffff;
+            value = datGetEquipmentDefense(PC_HERO, (s16)datGetEquipmentIdx(PC_HERO, (s16)category)) & 0xffff;
         }
         sprintf(text, sFclStockCountFormat, value);
         FUN_0040eb50(x + origin[0], y + 0x1b + origin[1], 0.0f, alpha, 1, text, 2);
@@ -4641,9 +4641,9 @@ void FUN_003f61d0(s32 x, s32 y, s32 alpha, NmContext *unused, NmNode *selected)
     FUN_0040e3c0(x, y + 0x36, 0.0f, alpha, 0x37, 0);
     if (statIds[category][1] != -1) {
         if (dim[category] == 0) {
-            value = func_0016fae0(PC_HERO, (s16)datGetEquipmentIdx(PC_HERO, (s16)category)) & 0xffff;
+            value = datGetEquipmentAccuracy(PC_HERO, (s16)datGetEquipmentIdx(PC_HERO, (s16)category)) & 0xffff;
         } else {
-            value = func_0016fcc0(PC_HERO, (s16)datGetEquipmentIdx(PC_HERO, (s16)category)) & 0xffff;
+            value = datGetEquipmentEvasion(PC_HERO, (s16)datGetEquipmentIdx(PC_HERO, (s16)category)) & 0xffff;
         }
         sprintf(text, sFclStockCountFormat, value);
         FUN_0040eb50(x + origin[0], y + 0x36 + origin[1], 0.0f, alpha, 1, text, 2);
@@ -4718,9 +4718,9 @@ void FUN_003f67e0(s32 x, s32 y, s32 alpha, s32 style, NmContext *owner, NmNode *
     FUN_0040e3c0(x, y + 0x1c, 0.0f, alpha, 0xb5, 0);
     if (statIds[category][0] != -1) {
         if (dim[category] == 0) {
-            value = func_0016f9f0(PC_HERO, (s16)datGetEquipmentIdx(PC_HERO, (s16)category)) & 0xffff;
+            value = datGetEquipmentAttack(PC_HERO, (s16)datGetEquipmentIdx(PC_HERO, (s16)category)) & 0xffff;
         } else {
-            value = func_0016fbd0(PC_HERO, (s16)datGetEquipmentIdx(PC_HERO, (s16)category)) & 0xffff;
+            value = datGetEquipmentDefense(PC_HERO, (s16)datGetEquipmentIdx(PC_HERO, (s16)category)) & 0xffff;
         }
         sprintf(text, sFclStockCountFormat, value);
         FUN_0040eb50(x + origin[0], y + 0x1c + origin[1], 0.0f, alpha, 1, text, 2);
@@ -4737,9 +4737,9 @@ void FUN_003f67e0(s32 x, s32 y, s32 alpha, s32 style, NmContext *owner, NmNode *
     FUN_0040e3c0(x, y + 0x38, 0.0f, alpha, 0xb5, 0);
     if (statIds[category][1] != -1) {
         if (dim[category] == 0) {
-            value = func_0016fae0(PC_HERO, (s16)datGetEquipmentIdx(PC_HERO, (s16)category)) & 0xffff;
+            value = datGetEquipmentAccuracy(PC_HERO, (s16)datGetEquipmentIdx(PC_HERO, (s16)category)) & 0xffff;
         } else {
-            value = func_0016fcc0(PC_HERO, (s16)datGetEquipmentIdx(PC_HERO, (s16)category)) & 0xffff;
+            value = datGetEquipmentEvasion(PC_HERO, (s16)datGetEquipmentIdx(PC_HERO, (s16)category)) & 0xffff;
         }
         sprintf(text, sFclStockCountFormat, value);
         FUN_0040eb50(x + origin[0], y + 0x38 + origin[1], 0.0f, alpha, 1, text, 2);
@@ -4844,7 +4844,7 @@ void FUN_003f7390(s32 x, s32 y, u32 alpha, NmContext *owner, NmNode *node)
             left = x + 0x1c;
             top = y + 0x10 + i * 0x1a;
             FUN_0040e3c0(left + 0x13, top + 0x21, 0.0f, alpha, 0, 0x1b);
-            FUN_003b2cb0(left + 0x33, top + 0x23, 0.0f, color, 6, 1, func_00171110(row->material[i].id, 2), 0, 0);
+            FUN_003b2cb0(left + 0x33, top + 0x23, 0.0f, color, 6, 1, datGetItemName(row->material[i].id, 2), 0, 0);
             FUN_0040e3c0(left, top, 0.0f, alpha, 0xe3, 0);
             sprintf(text, sFclStockCountFormat, row->material[i].count);
             FUN_0040eb50(left + 0x13e, top + 0x2c, 0.0f, alpha, 1, text, 1);
@@ -5515,7 +5515,7 @@ u32 FUN_003f99d0(FclShopListOwner *owner,u32 mask)
   FclShopItem item;
 
   for (slot = 0; slot < 300; slot = (u32)((int)slot + 1)) {
-    bits = func_0016f720(PC_HERO,slot);
+    bits = datGetEquipmentType(PC_HERO,slot);
     if ((((mask & bits) != 0) && ((ok = FUN_003f1dc0(PC_HERO,&item,slot)) != 0)) &&
        ((ok = FUN_003f98f0(slot & 0xffff)) != 0)) {
       link = (FclShopListLink *)FUN_003c5a40(owner,owner->list.count + 1,0x20,0);
@@ -6459,7 +6459,7 @@ u32 FUN_003fbc00(FclShopQuantityPanel *panel)
     FUN_0040e3c0(x, y, 0.0f, alpha, sprites[style][0], 0);
     FUN_0040e3c0(x + 0x2a, y + 0x69, 0.0f, alpha, 0, (u8)panel->quantity.item.attrs * 2 + 1);
     FUN_003b2cb0(x + 0x4a, y + 0x73, 0.0f, alpha | 0xffffff00, 6, 1,
-                 func_00171110(panel->quantity.item.id, (s8)panel->quantity.item.kind), 0x10, 0);
+                 datGetItemName(panel->quantity.item.id, (s8)panel->quantity.item.kind), 0x10, 0);
     sprintf(text, sFclStockCountFormat, panel->quantity.item.price);
     FUN_0040eb50(x + 0x196, y + 0x75, 0.0f, alpha, 1, text, 9);
     FUN_0040e3c0(x, y, 0.0f, alpha, sprites[style][1], 0);
@@ -6558,7 +6558,7 @@ u32 FUN_003fc060(FclShopComparison *comparison)
         FUN_0040e3c0(x, y, 0.0f, alpha, 0, (u8)item->attrs * 2);
         color = alpha | 0xffffff00;
         itemKind = (s8)item->kind;
-        name = func_00171110(item->id, itemKind);
+        name = datGetItemName(item->id, itemKind);
         FUN_003b2cb0(232, y + 2, 0.0f, color, 5, 1, name, 0, 0);
         for (statIndex = 0; statIndex < 4; statIndex++) {
             const s16 *stat = &item->stat[statIndex];
@@ -6589,7 +6589,7 @@ u32 FUN_003fc060(FclShopComparison *comparison)
         x = 200;
         FUN_0040e3c0(x, y, 0.0f, alpha, 0, (u8)item->attrs * 2);
         itemKind = (s8)item->kind;
-        name = func_00171110(item->id, itemKind);
+        name = datGetItemName(item->id, itemKind);
         FUN_003b2cb0(232, y + 2, 0.0f, color, 5, 1, name, 0, 0);
         for (statIndex = 0; statIndex < 4; statIndex++) {
             const s16 *stat = &item->stat[statIndex];
@@ -6640,7 +6640,7 @@ u32 FUN_003fc540(FclShopComparison *comparison)
     x = 0x4e;
     FUN_0040e3c0(x, 0x44, 0.0f, alpha, 0, (u8)comparison->equipped.attrs << 1);
     textColor = alpha | 0xffffff00;
-    name = func_00171110(item->id, (s8)item->kind);
+    name = datGetItemName(item->id, (s8)item->kind);
     FUN_003b2cb0(0x6e, 0x46, 0.0f, textColor, 5, 1, name, 0, 0);
     for (statIndex = 0; statIndex < 5; statIndex++) {
         const s16 *stat = &item->stat[statIndex];
@@ -6660,7 +6660,7 @@ u32 FUN_003fc540(FclShopComparison *comparison)
     item = &comparison->bought;
     x = 0x4e;
     FUN_0040e3c0(x, 0xd8, 0.0f, alpha, 0, (u8)comparison->bought.attrs << 1);
-    name = func_00171110(item->id, (s8)item->kind);
+    name = datGetItemName(item->id, (s8)item->kind);
     FUN_003b2cb0(0x6e, 0xda, 0.0f, textColor, 5, 1, name, 0, 0);
     for (statIndex = 0; statIndex < 5; statIndex++) {
         const s16 *stat = &item->stat[statIndex];
@@ -6779,7 +6779,7 @@ static inline void fclShopDrawEquipmentStats(s32 x, s32 y, u32 alpha, FclShopLis
         }
         FUN_0040e3c0(x + 0x71, y - 3, 0.0f, alpha, 0, ((u8)entry->item.attrs << 1) + selected);
         kind = (s8)entry->item.kind;
-        name = func_00171110(entry->item.id, kind);
+        name = datGetItemName(entry->item.id, kind);
         FUN_003b2cb0(x + 0x91, y - 1, 0.0f, alpha | 0xffffff00U, font, 1, name, 0, 0);
         switch ((s32)(entry->item.attrs & 0xf00) >> 8) {
         case 0: {
@@ -7232,7 +7232,7 @@ static inline u32 fclShopOwnsLandmark(void)
     u16 id;
 
     for (index = 0; (id = fclShopLandmarkId(index)) != 0; index++) {
-        if (func_00170760(PC_HERO, (s16)id) != 0) {
+        if (datGetItemCount(PC_HERO, (s16)id) != 0) {
             return 1;
         }
     }
@@ -7252,7 +7252,7 @@ u32 FUN_003fe2b0(void)
     return 1;
   }
   for (counter = 0; counter < 300; counter++) {
-    mask = func_0016f720(PC_HERO,counter);
+    mask = datGetEquipmentType(PC_HERO,counter);
     if ((mask & 0xff00) != 0) {
       return 1;
     }
@@ -7337,7 +7337,7 @@ u32 FUN_003fe690(NmContext* task, FclShopItem *item, s32 unused)
             memcpy(&((FclShopListNode *)node)->item, item, 0x1c);
             node->persona = persona;
             if (FUN_00401a00(item->id, persona, &skillId) != 0) {
-                record = (FclShopDbRecord *)func_00170ed0(skillId, &category);
+                record = (FclShopDbRecord *)datGetItemRecord(skillId, &category);
                 node->elementBits = FUN_003f1a10(record->word[1]);
                 node->amount = skillId;
             } else {
@@ -7765,7 +7765,7 @@ void FUN_003ffbb0(FclShopListOwner *owner, FclShopListLink *firstLink)
             }
             break;
         case 0xb:
-            result = FUN_0017c700();
+            result = datCountRequests();
             if (result == 0) {
                 node->flags |= 1;
             } else {
@@ -8782,17 +8782,17 @@ u32 FUN_00401de0(FclShopItemSource *source, FclShopItem *item, DatPersonaWork *p
         }
         K_ASSERT(rule != NULL, 0x1b37);
         skillId = rule->skill;
-        weapon = func_00170d60((s16)skillId); /* sign extension at 00402134 */
+        weapon = datGetWeaponRecord((s16)skillId); /* sign extension at 00402134 */
         source->equipment.id = skillId;
         source->equipment.type = weapon->categoryMask;
         FUN_003f1a10(source->equipment.type);
         /* Retail reloads source->equipment.id with lh at 00402158 after the call at 00402150. */
         skillId = source->equipment.id;
-        func_00170d60((s16)skillId);
+        datGetWeaponRecord((s16)skillId);
         range = FUN_00401c90(&rule->ranges, persona);
         K_ASSERT(range != NULL, 0x1afa);
-        source->equipment.firstStat = range->stat0;
-        source->equipment.secondStat = range->stat1;
+        source->equipment.attack = range->stat0;
+        source->equipment.accuracy = range->stat1;
         stage = FUN_00401cf0(persona);
         K_ASSERT(stage != NULL, 0x1b05);
         source->equipment.effect = stage->effect[gPersonaTable[persona->id].arcana - 1];
@@ -8800,8 +8800,8 @@ u32 FUN_00401de0(FclShopItemSource *source, FclShopItem *item, DatPersonaWork *p
             slotRow = FUN_00401d90(persona);
             K_ASSERT(slotRow != NULL, 0x1b51);
             K_ASSERT(&source->equipment.id != NULL, 0x1b52);
-            source->equipment.firstStat = slotRow->stat0;
-            source->equipment.secondStat = slotRow->stat1;
+            source->equipment.attack = slotRow->stat0;
+            source->equipment.accuracy = slotRow->stat1;
             source->equipment.effect = slotRow->effect;
         }
     }
@@ -8833,12 +8833,12 @@ void FUN_00402400(FclShopItemSource *source, FclShopItem *item)
     item->id = source->equipment.id;
     item->count = 1;
     item->effect = source->equipment.effect;
-    item->kind = source->equipment.unk_08;
+    item->kind = source->equipment.rank;
     attrs = FUN_003f1a10(source->equipment.type);
     item->attrs = attrs;
     item->price = 1;
-    item->stat[0] = source->equipment.firstStat;
-    item->stat[1] = source->equipment.secondStat;
+    item->stat[0] = source->equipment.attack;
+    item->stat[1] = source->equipment.accuracy;
 }
 
 // FUN_00402480
@@ -8849,7 +8849,7 @@ u32 FUN_00402480(FclShopCalendar *calendar)
     if (calendar == NULL) {
         calendar = &local;
     }
-    FUN_0017c220(calendar);
+    datGetShopDelivery(calendar);
     if ((calendar->flags & 1) == 0) {
         return 0;
     }
@@ -8864,7 +8864,7 @@ u32 FUN_00402480(FclShopCalendar *calendar)
 u32 FUN_00402510(s32 packedItem, s32 equipType, u32 flags, s32 slot)
 {
     if (equipType == -1) {
-        equipType = func_00171250((s16)(u16)packedItem);
+        equipType = datGetItemCategory((s16)(u16)packedItem);
     }
     if ((u16)packedItem == (u16)datGetEquipmentId(PC_HERO, slot)) {
         if ((flags & 8) == 0 && slot == (s16)datGetEquipmentIdx(PC_HERO, (s16)equipType)) {
@@ -8872,7 +8872,7 @@ u32 FUN_00402510(s32 packedItem, s32 equipType, u32 flags, s32 slot)
         }
         if ((flags & 2) == 0) {
             s32 rank = (packedItem >> 24) & 0xf;
-            if (rank != (u8)func_0016f810(PC_HERO, slot)) {
+            if (rank != (u8)datGetEquipmentRank(PC_HERO, slot)) {
                 return 0;
             }
         }
@@ -8883,7 +8883,7 @@ u32 FUN_00402510(s32 packedItem, s32 equipType, u32 flags, s32 slot)
             }
         }
         if ((flags & 1) != 0) {
-            s32 equippedRank = func_0016f810(PC_HERO, slot);
+            s32 equippedRank = datGetEquipmentRank(PC_HERO, slot);
             s32 rank = (packedItem >> 24) & 0xf;
             if (rank < equippedRank) {
                 return 0;
@@ -8909,8 +8909,8 @@ u32 FUN_004026b0(int item,int quantity,u32 mode)
   u32 randomize;
   DatEquipment scratch;
 
-  if (func_00171250((s16)(item & 0xffff)) != 4) {
-    available = func_0016f490(PC_HERO);
+  if (datGetItemCategory((s16)(item & 0xffff)) != 4) {
+    available = datCountEquipments(PC_HERO);
     if (300 - available < quantity) {
       return 0;
     }
@@ -8946,7 +8946,7 @@ static inline void fclShopFormatSlotName(char *text, s32 kind, const FclShopSlot
     switch (kind) {
     case 0: {
         s16 category = value->item.category;
-        sprintf(text, sFclSlotNameFormat, func_00171110(value->item.id, category));
+        sprintf(text, sFclSlotNameFormat, datGetItemName(value->item.id, category));
         break;
     }
     case 1:
@@ -9101,7 +9101,7 @@ s32 FUN_004032f0(u32 slot)
 // FUN_00403340
 void FUN_00403340(s32 slot)
 {
-    FUN_0017c590(slot);
+    datRemoveRequest(slot);
     FUN_00404470((s16)slot, 0);
 }
 
@@ -9112,7 +9112,7 @@ s32 FUN_00403380(s16 slot)
         return 3;
     }
     if (FUN_003f04f0(FUN_004037e0(slot), 0) != 0) {
-        return FUN_0017c610(slot) != 0;
+        return datFindRequestSlot(slot) != 0;
     }
     return 2;
 }
@@ -9159,7 +9159,7 @@ static inline s32 FclShopSlotState(s16 slot)
         return 3;
     }
     if (FUN_003f04f0(FUN_004037e0(slot), 0) != 0) {
-        if (FUN_0017c610(slot) != 0) {
+        if (datFindRequestSlot(slot) != 0) {
             return 1;
         }
     } else {
@@ -9175,7 +9175,7 @@ u32 FUN_00403520(void)
     FclShopPersonaRef *ref;
 
     for (i = 0; i < 3; i++) {
-        ref = (FclShopPersonaRef *)FUN_0017c670(i);
+        ref = (FclShopPersonaRef *)datGetRequestSlotValue(i);
         if (ref != 0) {
             if (FclShopSlotState(ref->id) == 2) {
                 return 1;
@@ -9198,11 +9198,11 @@ s32 FUN_00403610(void)
     i = 0;
     count = 0;
     while (i < 3) {
-        ref = (FclShopPersonaRef *)FUN_0017c670(i);
+        ref = (FclShopPersonaRef *)datGetRequestSlotValue(i);
         if (ref != 0) {
             if (FclShopSlotState(ref->id) == 2) {
                 slot = ref->id;
-                FUN_0017c590(slot);
+                datRemoveRequest(slot);
                 FUN_00404470(slot, 0);
                 count++;
                 i = 0;
@@ -9365,9 +9365,9 @@ static inline s32 fclShopOwnsEnoughItems(s32 packed, u32 flags, s16 count)
     s32 found;
     s32 type;
 
-    switch (type = func_00171250((s16)id)) {
+    switch (type = datGetItemCategory((s16)id)) {
     case 4:
-        if ((func_00170760(PC_HERO, (s16)id) & 0xffff) >= count) {
+        if ((datGetItemCount(PC_HERO, (s16)id) & 0xffff) >= count) {
             return 1;
         }
         break;
@@ -9436,7 +9436,7 @@ u32 FUN_00403970(s16 slot)
         break;
     }
     case 1: {
-        FclShopPersonaRef *ref = FUN_0017c610(slot);
+        FclShopPersonaRef *ref = datFindRequestSlot(slot);
 
         if (ref == NULL) {
             return 0;
@@ -9509,7 +9509,7 @@ u32 FUN_00403e40(s16* ids, s32 count)
     s32 slot;
 
     for (slot = 0; slot < 3; slot++) {
-        const s16* personaId = FUN_0017c670(slot);
+        const s16* personaId = datGetRequestSlotValue(slot);
         if (personaId != NULL) {
             if (fclShopContainsPersona(ids, count, *personaId) == 0 && FUN_00403970(*personaId) != 0) {
                 return 1;
@@ -9530,22 +9530,22 @@ u32 FUN_00403f20(s16 slot, s32 claim)
 
     switch (reward->kind) {
     case 0:
-        switch (func_00171250((s16)reward->value.item.id)) {
+        switch (datGetItemCategory((s16)reward->value.item.id)) {
         case 4:
             if (claim != 0) {
-                if (dat00171360(reward->value.item.id) != 0) {
-                    func_00171390(reward->value.item.id);
+                if (datIsKeyItemId(reward->value.item.id) != 0) {
+                    datAddKeyItem(reward->value.item.id);
                 } else {
                     u8 quantity = reward->count;
                     s32 pc = 1;
                     s16 itemId = reward->value.item.id;
-                    func_00170c00(pc, itemId, quantity);
+                    datAddItemCount(pc, itemId, quantity);
                 }
             }
             break;
         default:
             if (claim == 0) {
-                if (300 - func_0016f490(PC_HERO) < reward->count) {
+                if (300 - datCountEquipments(PC_HERO) < reward->count) {
                     return 1;
                 }
             } else {
@@ -9609,7 +9609,7 @@ u32 FUN_00404120(s16 slot, s32 consume)
     }
     switch (requirement->kind) {
     case 0: {
-        switch (type = func_00171250((s16)requirement->value.item.id)) {
+        switch (type = datGetItemCategory((s16)requirement->value.item.id)) {
         case 4: {
             s16 itemId = (s16)requirement->value.item.id;
             if (consume == 0) {
@@ -9618,7 +9618,7 @@ u32 FUN_00404120(s16 slot, s32 consume)
             {
                 s16 signedId = itemId;
                 s16 quantity = -requirement->count;
-                func_00170c00(PC_HERO, signedId, quantity);
+                datAddItemCount(PC_HERO, signedId, quantity);
             }
             break;
         }
@@ -9653,7 +9653,7 @@ u32 FUN_00404120(s16 slot, s32 consume)
                     if (consume == 0) {
                         return 1;
                     }
-                    func_0016fea0(PC_HERO, index, 0);
+                    datSetEquipmentId(PC_HERO, index, 0);
                     if (++consumed >= requirement->count) {
                         return 1;
                     }
@@ -9675,7 +9675,7 @@ u32 FUN_00404120(s16 slot, s32 consume)
         if (consume == 0) {
             return 1;
         }
-        FUN_00174b40(requirement->value.item.id);
+        datPersonaRemoveHeroPersonaById(requirement->value.item.id);
         break;
     }
     case 3:
@@ -9717,7 +9717,7 @@ void FUN_004044c0(s32 slot)
     s16 stat;
     u32 mode;
 
-    persona = FUN_0017c610(slot);
+    persona = datFindRequestSlot(slot);
     if (persona == 0) {
         K_ASSERT(0, 0x1e90);
     }
@@ -9731,7 +9731,7 @@ void FUN_004044c0(s32 slot)
     if (req->flagIdB != (u16)-1) {
         datSetFlag(req->flagIdB, 1);
     }
-    FUN_0017c590(persona->id);
+    datRemoveRequest(persona->id);
     stat = gFclShopSlots[persona->id].reward.stat[4];
     mode = FUN_003e6dc0();
     FUN_003f0d60(mode, stat);
@@ -9951,9 +9951,9 @@ NmContext *FUN_00405ac0(s32 shopMode, s32 mode)
     if (mode == 0) {
         FUN_004045d0(owner);
     } else {
-        count = FUN_0017c700();
+        count = datCountRequests();
         for (slot = 0; slot < count; slot++) {
-            ref = (FclShopPersonaRef *)FUN_0017c670(slot);
+            ref = (FclShopPersonaRef *)datGetRequestSlotValue(slot);
             link = (FclShopListLink*)FUN_003c5a40(owner, owner->list.count + 1, 0xc, 0);
             item = ((FclShopListMeta *)link->obj)->data;
             item->slot = ref->id;
@@ -10680,7 +10680,7 @@ NmContext *FUN_00409f50(s32 shopMode, s32 mode)
     }
   }
   FUN_003c5d40(list,list->list.head,0);
-  work->unk_24 = FUN_0017cf00();
+  work->unk_24 = datGetCompendiumCompletionPercent();
   work->spriteList = FUN_003dfeb0(0);
   if (mode == 0) {
     work->selectList = FUN_003dfeb0(0);
@@ -10727,7 +10727,7 @@ void FUN_0040a260(FclShopListOwner *owner)
     for (link = owner->list.head; link != NULL; link = link->next) {
         FclShopPersonaNode *node = ((FclShopListMeta *)link->obj)->data;
 
-        FUN_0017c960(node->persona);
+        datSetCompendiumPersona(node->persona);
     }
 }
 
@@ -11017,7 +11017,7 @@ void FUN_0040a7f0(FclResultStream* unused, void* payload, void* context)
         FUN_0040e3c0(x, y, 0.0f, alpha, 0x75, 0);
         FUN_0040e3c0(x, y, 0.0f, alpha, 0x76, 0);
         FUN_0040e3c0(x, y, 0.0f, alpha, 0x77, 0);
-        sprintf(countText, sFclCompendiumNumberFormat, FUN_0017cf00());
+        sprintf(countText, sFclCompendiumNumberFormat, datGetCompendiumCompletionPercent());
         FUN_0040ec20(x, y, 0.0f, (u8)alpha, 0, countText, 1, 0x26, FUN_0040a7c0);
         break;
     }
@@ -11295,7 +11295,7 @@ u32 FUN_0040b910(NmContext *ctx)
             if (nmMesWindowCurrentAnimFlag() == 0) {
                 entry = (FclShopPersonaNode *)nmNodeObject(owner->list.cursor)->params[1];
                 datAddMoney(-entry->price);
-                FUN_00174fb0(entry->persona);
+                datPersonaAddHeroPersonaCopy(entry->persona);
                 work->panelState = 8;
                 FUN_003e0c20(FUN_003c5460(FUN_003e0940()), 3, 1);
             } else {
@@ -11509,7 +11509,7 @@ void FUN_0040c310(FclShopResultTask *work)
       break;
     case 0xb:
       flags = (u32 *)((FclShopListMeta *)link->obj)->data;
-      if (FUN_0017c700() == 0) {
+      if (datCountRequests() == 0) {
         *flags |= 1;
       }
       else {

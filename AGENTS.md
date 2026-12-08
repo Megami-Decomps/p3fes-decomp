@@ -91,7 +91,7 @@ available:
 - copies into a second local (ruling, user-approved): a copy of a value into another NAMED local that has a role of its own is ordinary
   source and allowed even when it is a plain copy read once: a per-loop bound (`cleanupCount = count;` in btlVoice `func_002f14a0`), a
   "previous" value, a working copy of a parameter or global (`modelId = id;`, `work = gWork;`), an out-parameter copied into a working
-  local, a value kept for a later phase (`scaled = amount; amount = scaled * f();` in g_data `FUN_0016e2b0`). Still banned: self-assignments,
+  local, a value kept for a later phase (`scaled = amount; amount = scaled * f();` in g_data `datAddSocialLinkExp`). Still banned: self-assignments,
   stores never read, a temporary with no role of its own (`t = x; f(t);` named like `tmp`/`v`/`copy`), and one local reused for two unrelated
   roles purely to order code;
 - `volatile` added to pin codegen, dummy variables, self-cancelling statements, masks like

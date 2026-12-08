@@ -9,7 +9,7 @@ The names are derived from the retail name tables, so the headers carry identifi
     gDatArcanaNames (include/Main/Battle/Data/datCalc.h, datPersonaTypes.h) point into at run time.
   * AI conditions: the 72-record condition table of the retail executable (SLUS_216.21 at 0x006971b0; name pointer at +4).
   * items: the six name tables of src/Main/g_data.c (weapons 0.., armor 1000.., footwear 2000.., accessories 3000..,
-    consumables 4000.., key items 5000..: func_00171110 picks the table by id range).
+    consumables 4000.., key items 5000..: datGetItemName picks the table by id range).
   * battle command ids: gBtlCommandNames (SLUS_216.21 at 0x00696dcc), the table btlEffectUpdateCommandNameMessagePacket
     indexes with BtlTarget::commandId.
   * AI pick ids: the 37-row pick table of the executable (0x006975e0: {callback, name}), gBtlAiPickTable.
@@ -482,9 +482,9 @@ def build(tbl, g_data_path, elf=None, encount=None, script_funcs=None, add_effec
         extra.append((prefix + "_END", base + len(texts), "one past the last id of the %s range" % what))
     unique([e[0] for e in entries + extra])
     files["itemIds.h"] = emit_enum(
-        "ItemId", "item name tables of src/Main/g_data.c (func_00171110)",
+        "ItemId", "item name tables of src/Main/g_data.c (datGetItemName)",
         ["Item id (s16): 0.. weapons, 1000.. armor, 2000.. footwear, 3000.. accessories, 4000.. consumables, 5000.. key items.",
-         "func_00171110 picks the name table by these ranges; the *_COUNT members are the rows of each table."],
+         "datGetItemName picks the name table by these ranges; the *_COUNT members are the rows of each table."],
         entries, extra)
     if elf is not None:
         names = ai_condition_names(elf)

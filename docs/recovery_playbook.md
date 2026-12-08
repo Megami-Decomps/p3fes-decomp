@@ -625,7 +625,7 @@ listed.
 
 - `00174800` `datPersonaGetByPcId`: the callee narrows its own argument (`andi $s0, $a0, 0xffff`), and
   it is exactly `DatPersonaWork* datPersonaGetByPcId(s32 id) { u16 pcId = id; ... }` or
-  `(u16 pcId)`. The callers split: `g_data.c` (`datGetNextExp`, `datGetExpUntilNextLevel`,
+  `(u16 pcId)`. The callers split: `g_data.c` (`datGetExp`, `datGetExpUntilNextLevel`,
   `datPersonaGetLevelByPcId`, ...) and `btlUnit.c` `btlActionCreateWithUnit` carry the call-site `andi $a0, $a0, 0xffff`
   of a `u16` prototype, so with an `s32` prototype nine `g_data.c` functions and `btlActionCreateWithUnit`
   stop matching (nd 19..416); `br_friend.c` `func_001fb130` / `func_001fb1b0` / `FUN_001f9e90` pass the
@@ -745,11 +745,11 @@ copy instead of a reinterpretation.
 `gPcs` is declared `DatPc gPcs[PC_MAX]` at `0x00833948` (`DatPc` is `0x364` bytes), but the data around it is not a uniform array of
 `DatPc`. Evidence for the data-layout pass that owns this range; `gPcs` itself was left unchanged:
 
-- The pcId -1 equipment accessors (`datGetEquipmentId` and its siblings in `g_data.c`, `func_0016f490`, `FUN_00173040`, the save reader that
+- The pcId -1 equipment accessors (`datGetEquipmentId` and its siblings in `g_data.c`, `datCountEquipments`, `FUN_00173040`, the save reader that
   loads a 400-byte chunk) all address one table of 20 `DatEquipment` (`0x14` bytes each) at `0x00833E80`, now `gEquipmentStock`.
   `0x00833E80 + 20 * 0x14 = 0x00834010`, which is `&gPcs[2]`, the first real party member (the `0x6c8` base every `pcs = &gPcs[2]` form materialises).
 - `0x00833E80 = gPcs[1] + 0x1d4`, and `gPcs[1] + 0x364 = 0x00834010`: the bag fills exactly the tail of the `gPcs[1]` record. The typed
-  `DatPc` view of that tail is `unk_1d0[0x190]` plus `unk_360` (`dat00177ce0` / `dat00177d10`, MATCH), so `DatPc.unk_360` aliases the last
+  `DatPc` view of that tail is `unk_1d0[0x190]` plus `equipPresetLevel` (`datSetEquipPresetLevel` / `datGetEquipPresetLevel`, MATCH), so `DatPc.equipPresetLevel` aliases the last
   two bytes of bag slot 19 (`unk_10`/`unk_12`). PC slot 1 is the hero (`IS_HERO(pcId)` reads `gGlobalWork.heroEquip` instead), so
   `gPcs[1]` is unused as a party member and its storage is reused by a separate object.
 - The nominal `gPcs[0]` span (`0x00833948..0x00833CAC`) contains the separate `gCampResources[14]` array at `0x00833B70..0x00833BA8`.
@@ -757,7 +757,7 @@ copy instead of a reinterpretation.
   The social-stat atlas at `0x00833B94` is slot 9, not a `DatPc` member. `D_00833A78`, `D_00833C58`, `D_00833C5A` and `D_008339F4..`
   are other symbols inside this nominal record; the surrounding ownership remains open.
 - The same tail-of-record trick appears for the party: `DatPc + 0x310` holds 20 `{u16 id; u16 value}` pairs (`0x7FD858 + pcId * 0x364` in
-  retail's address arithmetic, `func_00170760` / `func_00170860` / `func_00170c00`), and `slotFlags` at `DatPc + 0x110` is addressed through a
+  retail's address arithmetic, `datGetItemCount` / `datSetItemCount` / `datAddItemCount`), and `slotFlags` at `DatPc + 0x110` is addressed through a
   folded base `0x00834120 = &gPcs[2] + 0x110` that no typed `gPcs[i].slotFlags[k]` spelling reproduces (`func_00177c10/c50/ca0`, nd 2-4).
 
 Either `DatPc` is not `0x364` bytes / `gPcs` has fewer or different elements over this range, or the party records are separate

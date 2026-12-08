@@ -62,16 +62,16 @@ typedef char DatPersonaNormalLearnTable_size_must_be_0x46[sizeof(DatPersonaNorma
 // 007ce428. One record per compendium persona id
 extern DatPersonaNormalLearnTable* gDatPersonaLearnTable;
 
-// 0x28 bytes (40 bytes): result buffer filled by func_00175ce0
-typedef struct DatPersonaInitBonus
+// 0x28 bytes (40 bytes): what a persona's stored experience would give it: filled by datPersonaRollLevelUps (the roll), applied to the persona by datPersonaApplyLevelUps
+typedef struct DatPersonaLevelUpResult
 {
-    u8 bonusLevel;                          // 0x00
+    u8 levelsGained;                        // 0x00. Levels the experience reaches above the persona's level
     u8 unk_01[0x21];                        // 0x01
-    u8 bonusNaturalStats[PERSONA_STAT_MAX]; // 0x22
+    u8 statGains[PERSONA_STAT_MAX];         // 0x22. Natural stat points gained over those levels
     u8 unk_27;                              // 0x27
-} DatPersonaInitBonus;
+} DatPersonaLevelUpResult;
 
-typedef char DatPersonaInitBonus_size_must_be_0x28[sizeof(DatPersonaInitBonus) == 0x28 ? 1 : -1];
+typedef char DatPersonaLevelUpResult_size_must_be_0x28[sizeof(DatPersonaLevelUpResult) == 0x28 ? 1 : -1];
 
 // 0x15 bytes. The name of one arcana
 typedef struct DatArcanaName
@@ -102,7 +102,7 @@ typedef struct DatPersonaWork
     u16 id;                            // 0x02
     u8 level;                          // 0x04
     u8 unk_05;                         // 0x05
-    u32 nextExp;                       // 0x08 For characters other than HERO, their exp is linked to their persona
+    u32 exp;                       // 0x08 For characters other than HERO, their exp is linked to their persona
     u16 skills[PERSONA_MAX_SKILLS];    // 0x0c See enum 'SkillId'
     u8 naturalStats[PERSONA_STAT_MAX]; // 0x1c stats gained naturally. See enum PersonaStats
     u8 bonusStats[PERSONA_STAT_MAX];   // 0x21 stats gained through incense cards. See enum PersonaStats

@@ -81,7 +81,7 @@ typedef struct BtlFormationWork {
 #ifndef CONCAT44
 #define CONCAT44(hi, lo) ((((u64)(hi)) << 32) | (u32)(lo))
 #endif
-extern const char* func_00171110(s16 id, s16 field);
+extern const char* datGetItemName(s16 id, s16 rank);
 typedef struct FormationUpdateResult {
   u32 flags;
   s32 state;
@@ -1018,7 +1018,7 @@ void btlEffectShowSkillCastMessage(BtlUnit* unit, u32 skill)
         type = unit->genus;
         switch (type) {
         case 0:
-            name = func_001778b0((s16)id);
+            name = datPersonaGetBattleName((s16)id);
             break;
         case 1:
             name = gDatCharNames[id].text;
@@ -1269,7 +1269,7 @@ u32 func_002bd5f0(void* workData)
         done = 1;
     } else {
         if (work->frame == 0) {
-            text = func_00171110(work->id, 0);
+            text = datGetItemName(work->id, 0);
             func_001fe9b0(text);
         }
         frame = work->frame + 1;
@@ -1904,7 +1904,7 @@ u32 func_002be9e0(FormationMenuState* menu, BtlAction* action)
     return result;
 }
 
-/* measured: func_002bea80 nd 102 -> 0 with propagation off (width and height are evaluated before the position arguments). FUN_003b2cb0 takes the text slot as u32, so the func_00171110 text pointer is cast at the call. */
+/* measured: func_002bea80 nd 102 -> 0 with propagation off (width and height are evaluated before the position arguments). FUN_003b2cb0 takes the text slot as u32, so the datGetItemName text pointer is cast at the call. */
 #pragma push
 #pragma opt_propagation off
 /* Draw the Item entry of the battle list menu. */
@@ -1935,9 +1935,9 @@ void func_002bea80(FormationMenuState* menu, s16 offsetX, s16 offsetY)
     for (; row < count; row++) {
         labelId = labelBase + row;
         if (menu->selectedEntry == first + row) {
-            FUN_003b2cb0(x, y, 0.0f, -1, 1, 2, func_00171110(labelId, 0), 0, 0);
+            FUN_003b2cb0(x, y, 0.0f, -1, 1, 2, datGetItemName(labelId, 0), 0, 0);
         } else {
-            FUN_003b2cb0(x, y, 0.0f, -1, 0, 2, func_00171110(labelId, 0), 0, 0);
+            FUN_003b2cb0(x, y, 0.0f, -1, 0, 2, datGetItemName(labelId, 0), 0, 0);
         }
         y += 0x12;
     }

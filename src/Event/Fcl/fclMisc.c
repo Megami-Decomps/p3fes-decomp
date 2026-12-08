@@ -144,8 +144,8 @@ extern void FUN_004c31b0(f32, void *, void *, s32);
 
 
 
-extern void FUN_0016bc80(s32, u16, void *);
-extern void FUN_0016bdb0(s32, u16, void *);
+extern void datPsModelGetAmbientColor(s32, u16, void *);
+extern void datPsModelGetDirectionalColor(s32, u16, void *);
 
 extern s32 FUN_003a2580(s32); /* lint: allow H011 -- fclMiscUpdateHandle's "< 0" test uses the full s32 return register. */
 
@@ -1374,7 +1374,7 @@ static inline void fclMiscDrawSocialLinkBonus(FclMiscScreenWork *work)
     char text[8];
     u16 personaId = work->preview.persona.id;
     if (personaId != 0 && work->preview.bonusExperience != 0) {
-        s16 rank = datGetSocialLinkLevel(func_0016deb0(gPersonaTable[personaId].arcana));
+        s16 rank = datGetSocialLinkLevel(datFindSocialLinkByArcana(gPersonaTable[personaId].arcana));
         FUN_003ca780(0x169, 0xc9, 0.0f, work->drawColor | -0x100, 0, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteC);
         sprintf(text, sFclStatusRankFormat, rank);
         FUN_0040ec50(0x20e, 0xc7, 0.0f, work->drawColor | -0x100, 0, text, 0, 0x17, FUN_003cb050, work);
@@ -1581,8 +1581,8 @@ KwlnTask* FUN_003cda60(KwlnTask* parent, s32 unused)
   FUN_004c31b0(180.0f,&work->matrix40,&translation,0);
   RwMatrixTranslate(&work->matrix40,&rotation,2);
   work->color = color;
-  FUN_0016bc80(0,work->effectId,&work->ambientColor);
-  FUN_0016bdb0(0,work->effectId,&work->directionalColor);
+  datPsModelGetAmbientColor(0,work->effectId,&work->ambientColor);
+  datPsModelGetDirectionalColor(0,work->effectId,&work->directionalColor);
   return FUN_00194b20(parent,"psModel",0x147c,
                 FUN_003ce2a0,fclCombine003cf080,work);
 }
@@ -1821,8 +1821,8 @@ s32 FUN_003ce2a0(KwlnTask *task)
                     case 8:
                         break;
                     }
-                    FUN_0016bc80(0, (u16)work->effectId, &work->ambientColor);
-                    FUN_0016bdb0(0, (u16)work->effectId, &work->directionalColor);
+                    datPsModelGetAmbientColor(0, (u16)work->effectId, &work->ambientColor);
+                    datPsModelGetDirectionalColor(0, (u16)work->effectId, &work->directionalColor);
                 }
             }
         }
@@ -1860,7 +1860,7 @@ s32 FUN_003ce2a0(KwlnTask *task)
     return 0;
 }
 extern RwCamera* RwCameraSetViewOffset(RwCamera* camera, const RwV2d* offset);
-#include "Main/campDataBridge.h"
+#include "Main/datPsModel.h"
 #include "libc.h"
 // FUN_003CEA50
 s32 FUN_003cea50(FclMiscEffectWork *work)
@@ -1894,14 +1894,14 @@ s32 FUN_003cea50(FclMiscEffectWork *work)
         K_View_SetFov(kwlnGetMainCamera(), 40.0f);
         RpLightSetColor(kwlnGetAmbientLight(), &work->ambientColor);
         RpLightSetColor(kwlnGetDirectionalLight(), &work->directionalColor);
-        FUN_0016bee0(0, work->effectId, &quat);
+        datPsModelGetLightRotation(0, work->effectId, &quat);
         RtQuatConvertToMatrix(&quat, &lightMatrix);
         RwMatrixMultiply(&lightMatrix, &lightMatrix, frameMatrix);
         RwFrameTransform((RwFrame *)kwlnGetDirectionalLight()->object.object.parent, &lightMatrix, rwCOMBINEREPLACE);
         kwlnGetDirectionalLight()->object.object.flags = 3;
         kwlnGetDirectionalLight();
         RpWorldRemoveLight(kwlnGetWorld(gCurrWorldIdx), func_00198580());
-        FUN_0016bf80(work->group, work->effectId, &record);
+        datPsModelGetRecord(work->group, work->effectId, &record);
         viewOffset.x = (f32)record.viewWidth / 640.0f;
         viewOffset.y = (f32)record.viewHeight / 448.0f;
         offset.x = (f32)(work->offset[0] + record.offset[0]);

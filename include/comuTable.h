@@ -67,7 +67,7 @@ typedef struct ComuDayEvent
 {
     u8 month;       // 0x00
     u8 day;         // 0x01
-    u8 dueMonth;    // 0x02. With dueDay: the date FUN_00172f70 compares with today to find the started slot that is due
+    u8 dueMonth;    // 0x02. With dueDay: the date datFindDueDayEvent compares with today to find the started slot that is due
     u8 dueDay;      // 0x03
     s16 entryIds[4]; // 0x04. Up to four (id, value) entries; both readers walk the first progress + 2 of them. The script reads
                      // the ids as social link ids; FUN_00173040 hands out what they name (4000 and up are items, below are equipment)
@@ -185,7 +185,7 @@ typedef struct ComuTable
     s32 ruleCount;                             // 0x678
     u16 (*gifts)[4];                           // 0x67c. data[0x84]: four rows of four gift item ids
     const u8* giftThresholds;                  // 0x680. data[0x86]: point limits that decide the gift outcome
-    f32* arcanaBonus;                          // 0x684. data[0x85]: one f32, the social link point multiplier FUN_003bdb80 returns; g_data.c applies it when the hero owns a persona of the link's arcana (func_0016dbc0)
+    f32* arcanaBonus;                          // 0x684. data[0x85]: one f32, the social link point multiplier FUN_003bdb80 returns; g_data.c applies it when the hero owns a persona of the link's arcana (datFindHeroPersonaForSocialLink)
     ComuSasoiPrompt* promptsKind3;             // 0x688. data[0x77]: one prompt per link
     void* unk_68c;                             // 0x68c. data[0x7f]
     u8* linkFlags;                             // 0x690. data[0x7e]: one byte per social link

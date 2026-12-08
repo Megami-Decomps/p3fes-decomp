@@ -77,7 +77,7 @@ typedef struct BrRootWork
     u16 sixthPersonaSkills[8];    // 0x0140
     s32 sixthPersonaSkillCount;   // 0x0150
     s32 sixthPersonaSkillIdx;     // 0x0154
-    DatPersonaInitBonus sixthPersonaBonus; // 0x0158
+    DatPersonaLevelUpResult sixthPersonaBonus; // 0x0158
     BrpSeqWork seq;               // 0x0180 (brpSeqInit)
     u8 pad_038c[4];               // 0x038c
     BrRes res;                    // 0x0390 (brResInit)

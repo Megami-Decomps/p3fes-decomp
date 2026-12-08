@@ -1150,18 +1150,18 @@ u32 FUN_003c7e50(s32 x, s32 y, f32 scale, u32 color, s32 style, s32 effect, u32 
         if (item >= 5000) {
             tableIndex = 5;
         } else {
-            tableIndex = func_00171250(item);
+            tableIndex = datGetItemCategory(item);
         }
         tableIndex = itemTables[tableIndex];
-        item = func_00171060(item);
+        item = datGetItemIndexInCategory(item);
         break;
     case 1: {
         s32 itemId = (u16)item;
         /* The upper half holds the effect index in this format. */
-        s32 itemClass = func_00171250(itemId);
+        s32 itemClass = datGetItemCategory(itemId);
         s32 index = itemTables[itemClass];
         handle = sNmItemMessageHandles[index];
-        record = func_00171060(itemId);
+        record = datGetItemIndexInCategory(itemId);
         if (FUN_003a51a0(handle) < (u32)record) {
             return 0;
         }
@@ -1174,10 +1174,10 @@ u32 FUN_003c7e50(s32 x, s32 y, f32 scale, u32 color, s32 style, s32 effect, u32 
     }
     case 2: {
         s32 itemId = (u16)datGetEquipmentId(PC_HERO, item);
-        s32 itemClass = func_00171250(itemId);
+        s32 itemClass = datGetItemCategory(itemId);
         s32 index = itemTables[itemClass];
         handle = sNmItemMessageHandles[index];
-        record = func_00171060(itemId);
+        record = datGetItemIndexInCategory(itemId);
         if (FUN_003a51a0(handle) < (u32)record) {
             return 0;
         }

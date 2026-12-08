@@ -21,7 +21,7 @@ void FUN_003b0c20(FrFontLineLayout* list, s16 nodeId);
 void frFontSetListSlot(FrFontLineLayout* list, s32 slot);
 s32 FUN_003b1710(FrFontLineLayout* list);
 void thunk_FUN_003b0e04(FrFontLineLayout* list, u8 aux);
-const char* func_00171110(s16 id, s16 field);
+const char* datGetItemName(s16 id, s16 rank);
 
 /* Font list builders and drawers. Floats travel in FPRs, the integers in a0..t3. */
 

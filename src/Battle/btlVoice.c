@@ -602,7 +602,7 @@ void btlAnalyzeMarkElementKnown(BtlAction* action, BtlAction* target, u16 skillI
     entry = (BtlVoiceUnitEntry*)func_002e3120(target);
     index = datCalcGetSkillAttribute(action->unit->datUnit, skillId);
     if ((index != -1) && (index < 10)) {
-      FUN_0017b2e0(entry->charId, index, 1);
+      datSetAffinityKnown(entry->charId, index, 1);
     }
   }
 }
@@ -627,7 +627,7 @@ u32 btlAnalyzeIsElementKnown(BtlAction* action,s16 element)
       result = 1;
     }
     else {
-      result = FUN_0017b3d0(entry->id,element);
+      result = datIsAffinityKnown(entry->id,element);
     }
   }
   return result;
@@ -1330,7 +1330,7 @@ u32 func_002e4520(BtlAction* action, u32 skillId, u32 value)
     }
     flags = 0;
     while (flags < action->target.targetedCount) {
-        ok = FUN_003068d0(skillId, action->unit->datUnit,
+        ok = datCalcWouldSkillHaveEffect(skillId, action->unit->datUnit,
                           (*(BtlAction**)(action->target.targetedActions + flags))->unit->datUnit, value);
         if (ok == 0 || ok == 0xffff) break;
         flags++;
@@ -2385,7 +2385,7 @@ void btlBossCameraInitStateAttackShort(BtlCamera* camera)
   targetMask = btlTargetGetGenusMask(&camera->action->target);
   if (unit->genus == UNIT_GENUS_PC) {
     if ((targetMask & 1) == 0) {
-      if (btlActionAnyTargetCountered(camera->action) == 0) {
+      if (btlActionAnyTargetResultHasStumble(camera->action) == 0) {
         func_002e6a20(camera,1.0f);
       }
     }
@@ -5817,7 +5817,7 @@ u32 func_002eee20(BtlAction* action, f32* position)
             direction.z = sourcePosition.z - targetPosition.z;
             direction.y = 0.0f;
             RwV3dNormalize(&direction, &direction);
-            if (btlActionAnyTargetCountered(action) != 0) {
+            if (btlActionAnyTargetResultHasStumble(action) != 0) {
               moveId = 0xb;
             }
             else {
@@ -7030,7 +7030,7 @@ u32 func_002f1b60(BtlAction* action, f32* position)
             direction.z = sourcePosition.z - targetPosition.z;
             direction.y = 0.0f;
             RwV3dNormalize(&direction, &direction);
-            if (btlActionAnyTargetCountered(action) != 0) {
+            if (btlActionAnyTargetResultHasStumble(action) != 0) {
               moveId = 0xb;
             }
             else {
@@ -7627,7 +7627,7 @@ u32 func_002f3190(BtlAction* action)
     datCalcSetHp(value,value3);
     datCalcSetSp(value, datCalcGetMaxSp(value));
     datCalcClearBadStatus(value,UNIT_BADSTATUS_ALL);
-    FUN_0017b220(value2);
+    datClearCharIdBit(value2);
     func_0027ce50();
     datCalcClearBuff(value,0xd);
     datCalcClearBuff(value,0xe);
@@ -7731,7 +7731,7 @@ void btlBossOnActionCreate1AD(BtlAction* action)
             switch (unit->charId) {
             case PC_HERO:
                 datPersonaClearHeroPersonas();
-                FUN_00174e20(PERSONA_UNIVERSE);
+                datPersonaAddHeroPersona(PERSONA_UNIVERSE);
                 datPersonaEquipHeroPersonaById(PERSONA_UNIVERSE);
                 btlUnitInitPersona(unit, 0xbf);
                 datCalcClearBadStatus(unit->datUnit, UNIT_BADSTATUS_ALL);
@@ -8518,7 +8518,7 @@ void func_002f5030(BtlAction* action)
             chosen = pool[datCalcRand(poolCount)];
             if (gBtl->voiceUses[chosen->charId] == 0) {
                 action->flags &= ~0x40;
-                FUN_0017b220(action->unit->charId);
+                datClearCharIdBit(action->unit->charId);
             }
             gBtl->bossFlag = chosen->charId;
             gBtl->voiceUses[chosen->charId]++;

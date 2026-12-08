@@ -77,7 +77,7 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
   case 3: {
     char path[0x40];
 
-    sprintf(path, "event/sys/arc_c%03d.tmx", func_0016df30(work->eventNo));
+    sprintf(path, "event/sys/arc_c%03d.tmx", datGetSocialLinkArcana(work->eventNo));
     work->textureArchives[1] = H_Cdvd_Request(path, 0);
     card->phase = 4;
     break;
@@ -86,7 +86,7 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
     char path[0x40];
 
     if (H_Cdvd_IsFileLoaded(work->textureArchives[1]) == 1) {
-      sprintf(path, "event/sys/arc_c%03d.tmx", func_0016df30(work->eventNo));
+      sprintf(path, "event/sys/arc_c%03d.tmx", datGetSocialLinkArcana(work->eventNo));
       work->textureRequests[1] = func_0010c1a0(0, path, 0, 0, 0, 0, 0, 0, 0, 0, __FILE__, 0x353);
       work->loadCount = 2;
       card->phase = 5;

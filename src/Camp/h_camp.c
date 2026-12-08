@@ -70,15 +70,15 @@ extern int sprintf(char* buffer, const char* format, ...);
 #include "Main/g_data.h"
 #include "Main/datSkill.h"
 /* Skill functions of g_data_2.c (Main/datSkill.h has the definitions' forms, which this unit does not include: a skill id is a u16 parameter).
- * FUN_0017b860 / FUN_0017bc20 take the u16 id of their definitions. _h_camp_comu.c's FUN_0013BE50 passes `card->skillId`, a u32 word of the skill card
+ * datApplyPcSkill / datCanPcSkillTakeEffect take the u16 id of their definitions. _h_camp_comu.c's FUN_0013BE50 passes `card->skillId`, a u32 word of the skill card
  * (DatCalcSkillCard, 0x08): the narrowing to the u16 parameter is a conversion node, so retail loads it ahead of the constant arguments
  * (`lhu $a2, 8($s0)` at 0x13bec0), and FUN_0015C520 narrows its u32 id at every call (`andi $a2, $s0, 0xFFFF`). With a u16 card field neither gets
  * a conversion and the first needed the wide parameter instead (F.30). */
 s16 FUN_0017b480(u16 skillId);
-s32 dat0017b4e0(u16 skillId);
-s32 FUN_0017b660(s16 player, u16 id);
-s32 FUN_0017b860(s16 player, s16 sourcePlayer, u16 skillId, u32 extra);
-s32 FUN_0017bc20(s16 player, s16 sourcePlayer, u16 skillId, u32 extra);
+s32 datIsSkillUsableInCamp(u16 skillId);
+s32 datGetPcSkillUsability(s16 player, u16 id);
+s32 datApplyPcSkill(s16 player, s16 sourcePlayer, u16 skillId, u32 extra);
+s32 datCanPcSkillTakeEffect(s16 player, s16 sourcePlayer, u16 skillId, u32 extra);
 #include "Main/Battle/Data/datUnit.h"
 #include "Main/Battle/Data/datPersona.h"
 #include "h_cdvd.h"
@@ -91,7 +91,7 @@ s32 FUN_0017bc20(s16 player, s16 sourcePlayer, u16 skillId, u32 extra);
 #include "h_snd.h"
 typedef int bool;
 extern void FUN_0012e170(void* atlas, s32 baseTile, CampVec2 position, s32 scale, u8 red, u8 green, u8 blue, s32 alpha, s32 value, s32 digits);
-extern void* func_00170e90(s16 id);
+extern void* datGetSkillCardRecord(s16 itemId);
 extern u8 datPersonaSetEquippedHeroPersona(s16 heroPersonaIdx);
 extern KwlnTask* h_campFrStatusCreateFrStatusFlashDrawTask(KwlnTask*, u32);
 extern s32 FUN_001685b0(KwlnTask* task);
@@ -4177,7 +4177,7 @@ extern void FUN_00124fd0(CampVec2 position, f32 alpha, void* persona,
                          s32 fade);
 extern void* FUN_00125d70(KwlnTask* task);
 void h_campStatusDrawPanelFrame(s16 pcId, CampVec2 position, s32 alpha);
-extern u32 FUN_00174c10(s16 heroPersonaIdx);
+extern u32 datPersonaRemoveHeroPersona(s16 heroPersonaIdx);
 
 typedef struct CampStatusWork
 {

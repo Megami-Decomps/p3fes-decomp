@@ -258,7 +258,7 @@ void bppMainCreateEntries(void)
         entry->panel.maxHp =
             datGetMaxHp(entry->pcId) & 0xffff;
         entry->panel.maxSp =
-            func_0016c670(entry->pcId) & 0xffff;
+            datGetMaxSp(entry->pcId) & 0xffff;
     }
     work->flags |= 2;
 }

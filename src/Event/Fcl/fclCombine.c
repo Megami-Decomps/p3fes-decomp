@@ -34,8 +34,8 @@ extern f32 cosf(f32);
 extern f32 sinf(f32);
 
 
-extern u32 datPersonaGetNextExp(DatPersonaWork *persona);
-extern u32 datPersona00173340(DatPersonaWork *persona);
+extern u32 datPersonaGetExp(DatPersonaWork *persona);
+extern u32 datPersonaGetExpForNextLevel(DatPersonaWork *persona);
 extern void datPersonaAddExp(DatPersonaWork *persona, s32 exp);
 extern u32 datPersonaCanLevelUp(DatPersonaWork *persona);
 extern u32 FUN_00417330(KwlnTask *task, u32 scriptId);
@@ -995,7 +995,7 @@ NmCallback FUN_003d3d20(NmContext *context, NmNode *node)
     /* Prepare the new Persona and social-link bonus message. */
     case 16:
         work->state = 0x11U;
-        nmMesWindowSetCurrentString(0, fclCombineMisc003d58a0(func_0016deb0(gPersonaTable[work->persona.id].arcana)));
+        nmMesWindowSetCurrentString(0, fclCombineMisc003d58a0(datFindSocialLinkByArcana(gPersonaTable[work->persona.id].arcana)));
         nmMesWindowSetCurrentString(1, gDatPersonaNames[work->persona.id].text);
         FUN_003c7430(fclCombineMisc003d74b0(work->persona.id));
         /* fall through */
@@ -1006,7 +1006,7 @@ NmCallback FUN_003d3d20(NmContext *context, NmNode *node)
         }
         break;
     case 18: {
-        s32 link = func_0016deb0(gPersonaTable[work->persona.id].arcana);
+        s32 link = datFindSocialLinkByArcana(gPersonaTable[work->persona.id].arcana);
         if (FUN_0016dba0(link) != 0) {
             work->bonusExp = FUN_003d58c0(link, work->persona.level);
             work->state = 0x13U;
@@ -1016,7 +1016,7 @@ NmCallback FUN_003d3d20(NmContext *context, NmNode *node)
         break;
     }
     case 19:
-        nmMesWindowSetCurrentString(0, fclCombineMisc003d58a0(func_0016deb0(gPersonaTable[work->persona.id].arcana)));
+        nmMesWindowSetCurrentString(0, fclCombineMisc003d58a0(datFindSocialLinkByArcana(gPersonaTable[work->persona.id].arcana)));
         nmMesWindowSetCurrentString(1, gDatPersonaNames[work->persona.id].text);
         sprintf(text, sFclFusionExpFormat, work->bonusExp);
         nmMesWindowSetCurrentString(2, text);
@@ -1039,7 +1039,7 @@ NmCallback FUN_003d3d20(NmContext *context, NmNode *node)
         }
         break;
     case 23:
-        nmMesWindowSetCurrentString(0, fclCombineMisc003d58a0(func_0016deb0(gPersonaTable[work->persona.id].arcana)));
+        nmMesWindowSetCurrentString(0, fclCombineMisc003d58a0(datFindSocialLinkByArcana(gPersonaTable[work->persona.id].arcana)));
         nmMesWindowSetCurrentString(1, gDatPersonaNames[work->persona.id].text);
         sprintf(text, sFclFusionExpFormat, work->bonusExp);
         nmMesWindowSetCurrentString(2, text);
@@ -1050,8 +1050,8 @@ NmCallback FUN_003d3d20(NmContext *context, NmNode *node)
         u32 newExp;
         if (nmMesWindowCurrentOpenState() == 0) {
             nmMesWindowReleaseCurrent();
-            newExp = work->bonusExp + datPersonaGetNextExp(&work->persona);
-            if (newExp >= datPersona00173340(&work->persona)) {
+            newExp = work->bonusExp + datPersonaGetExp(&work->persona);
+            if (newExp >= datPersonaGetExpForNextLevel(&work->persona)) {
                 work->state = 0x1BU;
             } else {
                 work->state = 0x20U;
@@ -1102,8 +1102,8 @@ NmCallback FUN_003d3d20(NmContext *context, NmNode *node)
         s32 expStep;
         work->state = 0x1EU;
         persona = datPersonaGetHeroPersonaById(work->persona.id);
-        previousExp = datPersonaGetNextExp(persona);
-        nextLevelExp = datPersona00173340(persona);
+        previousExp = datPersonaGetExp(persona);
+        nextLevelExp = datPersonaGetExpForNextLevel(persona);
         work->initialExp = previousExp;
         targetExp = previousExp + work->bonusExp;
         if ((s32)nextLevelExp < targetExp) {
@@ -1131,7 +1131,7 @@ NmCallback FUN_003d3d20(NmContext *context, NmNode *node)
         }
         bank->flags |= 1;
         persona = datPersonaGetHeroPersonaById(work->persona.id);
-        remaining = work->targetExp - datPersonaGetNextExp(persona);
+        remaining = work->targetExp - datPersonaGetExp(persona);
         step = work->expStep;
         if (step >= remaining || work->expFrame == 45) {
             gain = remaining;

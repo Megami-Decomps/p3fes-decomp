@@ -51,10 +51,10 @@ s32 datGetEquipmentId();
 #include "rw/rwplcore.h"
 
 extern u8 datGetEquipmentEffect(s16 pcId, s32 slot);
-extern u16 func_0016f9f0(s16 pcId, s32 slot);
-extern u16 func_0016fae0(s16 pcId, s32 slot);
-extern u16 func_0016fbd0(s16 pcId, s32 slot);
-extern u16 func_0016fcc0(s16 pcId, s32 slot);
+extern u16 datGetEquipmentAttack(s16 pcId, s32 slot);
+extern u16 datGetEquipmentAccuracy(s16 pcId, s32 slot);
+extern u16 datGetEquipmentDefense(s16 pcId, s32 slot);
+extern u16 datGetEquipmentEvasion(s16 pcId, s32 slot);
 
 /* Shared declarations for the retail facility translation unit. */
 typedef int (*code)(...);
@@ -458,9 +458,9 @@ s32 FUN_003f0830(s32 shopIndex);
 
 s32 FUN_003f0d60(int type, u32 id);
 /* Fcl passes the full ID at 003F0D60, 003F1720, 003F1830, 003F1910 and 003F1BA0; 00170ED0 narrows it. */
-void *func_00170ed0();
-void *func_00170d60(s16 itemId);
-u32 func_00171250(s16 id);
+void *datGetItemRecord();
+void *datGetWeaponRecord(s16 itemId);
+u32 datGetItemCategory(s16 itemId);
 u32 FUN_003f0ec0(s32 itemId);
 s32 FUN_003f10b0(s32 shopIndex, s16 itemId);
 s32 FUN_003f12a0(s32 shopIndex, s32 index);
@@ -583,7 +583,7 @@ u32 FUN_004016d0(void *persona);
 int FUN_00401800(u16 id);
 NmNode *FUN_003c5af0(NmContext *ctx);
 NmNode *FUN_003c5bb0(NmContext *ctx);
-u8 FUN_00174fb0(DatPersonaWork *source);
+u8 datPersonaAddHeroPersonaCopy(DatPersonaWork *source);
 /* 003E7A90 loads an unsigned halfword and 003EB748 loads a signed one. */
 u32 FUN_00401890(s32 id);
 u32 FUN_00401950(u16 id);
@@ -593,8 +593,8 @@ FclShopStageRow * FUN_00401cf0(DatPersonaWork *persona);
 FclShopSlotRow * FUN_00401d90(DatPersonaWork *persona);
 
 void FUN_00402400(FclShopItemSource *source, FclShopItem *item);
-void FUN_0017c1c0(const void *source);
-s32 FUN_00174b40(u16 personaId);
+void datSetShopDelivery(const void *source);
+s32 datPersonaRemoveHeroPersonaById(u16 personaId);
 
 u32 FUN_00402510(s32 packedItem, s32 equipType, u32 flags, s32 slot);
 u32 FUN_004026b0(int item,int quantity,u32 mode);
@@ -618,8 +618,8 @@ u32 FUN_004038e0(s16 slot);
 u32 FUN_00403e40(s16 *ids, s32 count);
 u32 FUN_00403f20(s16 slot, s32 claim);
 DatPersonaWork *FUN_00174e70(u16 personaId);
-u32 dat00171360(u16 id);
-void func_00171390(u32 flag);
+u32 datIsKeyItemId(u16 itemId);
+void datAddKeyItem(u32 itemId);
 s32 func_0016ea40(s32 amount);
 u32 FUN_00404120(s16 slot, s32 consume);
 void FUN_00404470(s16 slot, u32 enabled);
@@ -649,7 +649,7 @@ void FUN_0040a260(FclShopListOwner *owner);
 s32 FUN_0040a5b0(const void *leftEntry, const void *rightEntry);
 s32 FUN_0040a640(const void *leftEntry, const void *rightEntry);
 
-s32 FUN_0017cf00(void);
+s32 datGetCompendiumCompletionPercent(void);
 void FUN_0040a7c0(s32 x, s32 y, f32 depth, u32 color, s32 palette,
                   s32 glyph, s32 index, s32 length, void *userData);
 void FUN_0040a7f0(FclResultStream* unused, void* payload, void* context);

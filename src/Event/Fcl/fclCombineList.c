@@ -1494,7 +1494,7 @@ void fclCombineList003ddb90(FclList* list, FclSelection* selection)
     FUN_003c9e30(selection->ui, (s8)(selection->result_choice_index + 1),
                   (s8)selection->current_choice_index);
     fclMisc003c9b00(selection->ui, &selection->result_detail, &selection->fusion);
-    social_link_index = func_0016deb0(gPersonaTable[selection->result_detail.id].arcana);
+    social_link_index = datFindSocialLinkByArcana(gPersonaTable[selection->result_detail.id].arcana);
     if (FUN_0016dba0(social_link_index) != 0) {
         bonus_experience = FUN_003d58c0(social_link_index, selection->result_detail.level);
         selection->bonus_experience = bonus_experience;

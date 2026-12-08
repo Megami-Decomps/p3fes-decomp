@@ -42,12 +42,12 @@ extern u32 datIsSocialLinkIdValid(s16 socialLink);
 
 extern s8 datGetSocialLinkLevel(s16 socialLink);
 extern u32 datSocialLinkLevelIsNotZero(s16 socialLink);
-extern void func_0016e410(s16 socialLink,s8 level);
+extern void datSetSocialLinkLevel(s16 socialLink,s8 level);
 extern s8 func_0016dd20(s16 socialLink);
 extern s32 clndGetCurrentMonth(void);
 extern s32 clndGetCurrentDay(void);
 extern u32 func_003c2c50(u32 comuId);
-extern u32 datGetNextExp(s16 pcId);
+extern u32 datGetExp(s16 pcId);
 extern u32 func_003c3e80(ComuSasoiCandidate* event);
 extern const char* sComuPackPath;     // "event/comuPack.pak"
 extern const char* sComuTablePath;    // "event/comuTable.bin"
@@ -2651,7 +2651,7 @@ void FUN_003bdbd0(s32 socialLink)
                 if (ready) {
                     u16 points = *(const u16*)gComuTable.data[0x8a];
                     /* Retail reads these stored bits as signed at 003bdd00; a signed storage model was nd 41. */
-                    FUN_00171960(i + 6, (s16)points);
+                    datSubtractSocialLinkDaysToReverse(i + 6, (s16)points);
                 }
             }
         }
@@ -2736,8 +2736,8 @@ void FUN_003bdde0(void)
   /* This caller uses the s32 ABI; the settled callers above intentionally materialize long arguments. */
   extern s32 FUN_001717c0(s32 socialLink);
   extern s8 FUN_0016dba0(s16 socialLink);
-  extern s16 FUN_00171ac0(s32 socialLink);
-  extern void FUN_00171c40(s32 socialLink,s32 value);
+  extern s16 datGetSocialLinkDaysToReverse(s32 socialLink);
+  extern void datSetSocialLinkReversedFlag(s32 socialLink,s32 value);
 
   char kind;
 
@@ -2760,13 +2760,13 @@ void FUN_003bdde0(void)
 
         ((kind = FUN_0016dba0((short)linkId)) != '\n')) {
 
-      FUN_00171960(linkId,1);
+      datSubtractSocialLinkDaysToReverse(linkId,1);
 
-      rank = FUN_00171ac0(linkId);
+      rank = datGetSocialLinkDaysToReverse(linkId);
 
       if (rank < 1) {
 
-        FUN_00171c40(linkId,1);
+        datSetSocialLinkReversedFlag(linkId,1);
 
       }
 
@@ -2995,7 +2995,7 @@ u32 FUN_003be2a0(s32 advance, s32* choice, u32 comuId, u32 kind, void* record)
         candidate->prompts[3] = levelPrompts[3];
         count = 3;
         if (advance == 1) {
-            func_0016e410((s16)comuId, (s8)(level + 1));
+            datSetSocialLinkLevel((s16)comuId, (s8)(level + 1));
         }
         break;
     case 2:
@@ -3306,9 +3306,9 @@ s16* FUN_003bee80(s32 socialLink, s32* count)
     u16 swapB;
     u16 flags;
 
-    arcana = func_0016df30(socialLink);
+    arcana = datGetSocialLinkArcana(socialLink);
     n = 0;
-    level = datLevelFromExp(datGetNextExp(PC_HERO)) & 0xff;
+    level = datLevelFromExp(datGetExp(PC_HERO)) & 0xff;
     nextIndex = -1;
     nextLevel = 9999;
     for (i = 1; i < 0x100; i++) {

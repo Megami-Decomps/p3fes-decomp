@@ -8,7 +8,7 @@ void sdkSndStartStream(s32 bank, s32 cue, s32 variant, s32 pan);
 /* At 003F17CC the shop passes a word item ID; at 00403FD4 it passes a
  * signed halfword ID and a byte count. The callee narrows the ID itself
  * at 00170C28-00170C2C (and again on the alternate path at 00170C50). */
-u32 func_00170c00();
+u32 datAddItemCount();
 u16 datPersonaGetHeroStockCapacity(void);
 /* Some retail Fcl callers forward a word return value without a width conversion. */
 u32 FUN_003c7430();

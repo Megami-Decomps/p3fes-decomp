@@ -333,7 +333,7 @@ static const DatNameRow sDatWeaponNames[257] = // 005dddc0
     { "Reserved", "Reserved", "Reserved", "Reserved", "Reserved" },
 };
 
-void FUN_00171c40(s32 socialLink, s32 enabled);
+void datSetSocialLinkReversedFlag(s32 socialLink, s32 enabled);
 void FUN_00171e90(s32 socialLink, u16 value);
 void FUN_00172200(s32 socialLink, s32 enabled);
 void FUN_001723a0(s32 socialLink, s32 rank, s32 enabled);
@@ -365,8 +365,8 @@ typedef struct CampFloatPair
 extern s32* gDatItemTblRecords28;
 extern u8* gDatItemTblRecords16;
 static HCdvd* sItemTblRequest; // 007cdfe8
-void FUN_0016bf80(u16, u16, void*) __attribute__((aligned(16)));
-void FUN_0016c010(void) __attribute__((aligned(16)));
+void datPsModelGetRecord(u16, u16, void*) __attribute__((aligned(16)));
+void datPsModelLoadTable(void) __attribute__((aligned(16)));
 typedef struct CampBridgeScreenWork
 {
     u32 state;          /* 0x00 */
@@ -449,18 +449,18 @@ static inline u8 datGetLevel_impl(s16 pcId)
     pc = &gPcs[2];
     return datCalcGetLevel(&pc[pcId - 2].unit);
 }
-static inline u32 datGetNextExp_impl(s16 pcId)
+static inline u32 datGetExp_impl(s16 pcId)
 {
     DatPersonaWork* persona;
 
     if (IS_HERO(pcId))
     {
-        return gGlobalWork.heroStatus.nextExp;
+        return gGlobalWork.heroStatus.exp;
     }
 
     persona = datPersonaGetByPcId(pcId);
     K_ASSERT(persona != NULL, 622);
-    return datPersonaGetNextExp(persona);
+    return datPersonaGetExp(persona);
 }
 static inline u8 datGetLevelFromExp_impl(s32 exp)
 {
@@ -484,7 +484,7 @@ static inline u8 datGetLevelFromExp_impl(s32 exp)
 }
 /* Count of item `index` held by `pcId`: the hero's consumable stock (ids from 4000), the shared stock (pc id -1), or the id/value pairs of a
  * pc in the 0x100.. range (record pcId - 0x100 of gPcs, written as gPartyPcs[pcId - 0x102]: gPartyPcs is gPcs biased by two). */
-static inline u16 datGetEquipmentField_impl(s16 pcId, s16 index)
+static inline u16 datGetItemCount_impl(s16 pcId, s16 index)
 {
     s32 i;
 
@@ -513,7 +513,7 @@ static inline void* datGetResource0_impl(s16 id)
 {
     if (id < 1000)
     {
-        return &gDatResource0Table[id];
+        return &gDatWeaponRecords[id];
     }
     return NULL;
 }
@@ -521,7 +521,7 @@ static inline void* datGetResource1_impl(s16 id)
 {
     if (id >= ARMOR_FIRST && id < BOOTS_FIRST)
     {
-        return &gDatResource1Table[id - 1000];
+        return &gDatArmorRecords[id - 1000];
     }
     return NULL;
 }
@@ -529,7 +529,7 @@ static inline void* datGetResource2_impl(s16 id)
 {
     if (id >= BOOTS_FIRST && id < ACCESSORY_FIRST)
     {
-        return &gDatResource2Table[id - 2000];
+        return &gDatFootwearRecords[id - 2000];
     }
     return NULL;
 }
@@ -537,7 +537,7 @@ static inline void* datGetResource3_impl(s16 id)
 {
     if (id >= ACCESSORY_FIRST && id < ITEM_FIRST)
     {
-        return &gDatResource3Table[id - 3000];
+        return &gDatAccessoryRecords[id - 3000];
     }
     return NULL;
 }
@@ -582,143 +582,149 @@ typedef struct CampHelpPaths
 } CampHelpPaths;
 
 // FUN_0016BA00
-f32 FUN_0016ba00(u32 groupIdx, u32 recordIdx)
+f32 datPsModelGetScale(u32 group, u32 personaId)
 {
-    if (gCampDataBridge == NULL) {
+    if (gDatPsModelTable == NULL) {
         K_Assert("g_data.c", 0x86);
     }
-    return gCampDataBridge->groups[groupIdx & 0xffff]
-        .records[recordIdx & 0xffff].value;
+    return gDatPsModelTable->groups[group & 0xffff]
+        .records[personaId & 0xffff].scale;
 }
 
 // FUN_0016BA80
-f32 FUN_0016ba80(u32 groupIdx, u32 recordIdx)
+f32 datPsModelGetOffsetX(u32 group, u32 personaId)
 {
-    if (gCampDataBridge == NULL) {
+    if (gDatPsModelTable == NULL) {
         K_Assert("g_data.c", 0x8b);
     }
-    return (f32)(s32)gCampDataBridge->groups[groupIdx & 0xffff].records[recordIdx & 0xffff].axis0;
+    return (f32)(s32)gDatPsModelTable->groups[group & 0xffff].records[personaId & 0xffff].offsetX;
 }
 
 // FUN_0016BB00
-f32 FUN_0016bb00(u32 groupIdx, u32 recordIdx)
+f32 datPsModelGetOffsetY(u32 group, u32 personaId)
 {
-    if (gCampDataBridge == NULL) {
+    if (gDatPsModelTable == NULL) {
         K_Assert("g_data.c", 0x90);
     }
-    return (f32)(s32)gCampDataBridge->groups[groupIdx & 0xffff].records[recordIdx & 0xffff].axis1;
+    return (f32)(s32)gDatPsModelTable->groups[group & 0xffff].records[personaId & 0xffff].offsetY;
 }
 
 // FUN_0016BB80
-f32 FUN_0016bb80(u32 groupIdx, u32 recordIdx)
+f32 datPsModelGetOffsetZ(u32 group, u32 personaId)
 {
-    if (gCampDataBridge == NULL) {
+    if (gDatPsModelTable == NULL) {
         K_Assert("g_data.c", 0x95);
     }
-    return (f32)(s32)gCampDataBridge->groups[groupIdx & 0xffff].records[recordIdx & 0xffff].axis2;
+    return (f32)(s32)gDatPsModelTable->groups[group & 0xffff].records[personaId & 0xffff].offsetZ;
 }
 
 // FUN_0016BC00
-f32 FUN_0016bc00(u32 groupIdx, u32 recordIdx)
+f32 datPsModelGetStartAnimation(u32 group, u32 personaId)
 {
-    if (gCampDataBridge == NULL) {
+    if (gDatPsModelTable == NULL) {
         K_Assert("g_data.c", 0x9a);
     }
-    return (f32)(s32)gCampDataBridge->groups[groupIdx & 0xffff].records[recordIdx & 0xffff].axis3;
+    return (f32)(s32)gDatPsModelTable->groups[group & 0xffff].records[personaId & 0xffff].startAnimationId;
 }
 
 
 // FUN_0016BC80
-void FUN_0016bc80(u32 groupIdx, u32 recordIdx, f32* rgba)
+void datPsModelGetAmbientColor(u32 group, u32 personaId, f32* outColor)
 {
-    if (gCampDataBridge == NULL) {
+    if (gDatPsModelTable == NULL) {
         K_Assert("g_data.c", 0xa5);
     }
-    rgba[0] = (f32)(s32)(((s32)gCampDataBridge->groups[groupIdx & 0xffff]
-        .records[recordIdx & 0xffff].color0 >> 24) & 0xff) / 255.0f;
-    rgba[1] = (f32)(s32)(((s32)gCampDataBridge->groups[groupIdx & 0xffff]
-        .records[recordIdx & 0xffff].color0 >> 16) & 0xff) / 255.0f;
-    rgba[2] = (f32)(s32)(((s32)gCampDataBridge->groups[groupIdx & 0xffff]
-        .records[recordIdx & 0xffff].color0 >> 8) & 0xff) / 255.0f;
-    rgba[3] = (f32)(s32)(gCampDataBridge->groups[groupIdx & 0xffff]
-        .records[recordIdx & 0xffff].color0 & 0xff) / 255.0f;
+    outColor[0] = (f32)(s32)(((s32)gDatPsModelTable->groups[group & 0xffff]
+        .records[personaId & 0xffff].ambientColor >> 24) & 0xff) / 255.0f;
+    outColor[1] = (f32)(s32)(((s32)gDatPsModelTable->groups[group & 0xffff]
+        .records[personaId & 0xffff].ambientColor >> 16) & 0xff) / 255.0f;
+    outColor[2] = (f32)(s32)(((s32)gDatPsModelTable->groups[group & 0xffff]
+        .records[personaId & 0xffff].ambientColor >> 8) & 0xff) / 255.0f;
+    outColor[3] = (f32)(s32)(gDatPsModelTable->groups[group & 0xffff]
+        .records[personaId & 0xffff].ambientColor & 0xff) / 255.0f;
 }
 
 // FUN_0016BDB0
-void FUN_0016bdb0(u32 groupIdx, u32 recordIdx, f32* rgba)
+void datPsModelGetDirectionalColor(u32 group, u32 personaId, f32* outColor)
 {
-    if (gCampDataBridge == NULL) {
+    if (gDatPsModelTable == NULL) {
         K_Assert("g_data.c", 0xaf);
     }
-    rgba[0] = (f32)(s32)(((s32)gCampDataBridge->groups[groupIdx & 0xffff]
-        .records[recordIdx & 0xffff].color1 >> 24) & 0xff) / 255.0f;
-    rgba[1] = (f32)(s32)(((s32)gCampDataBridge->groups[groupIdx & 0xffff]
-        .records[recordIdx & 0xffff].color1 >> 16) & 0xff) / 255.0f;
-    rgba[2] = (f32)(s32)(((s32)gCampDataBridge->groups[groupIdx & 0xffff]
-        .records[recordIdx & 0xffff].color1 >> 8) & 0xff) / 255.0f;
-    rgba[3] = (f32)(s32)(gCampDataBridge->groups[groupIdx & 0xffff]
-        .records[recordIdx & 0xffff].color1 & 0xff) / 255.0f;
+    outColor[0] = (f32)(s32)(((s32)gDatPsModelTable->groups[group & 0xffff]
+        .records[personaId & 0xffff].directionalColor >> 24) & 0xff) / 255.0f;
+    outColor[1] = (f32)(s32)(((s32)gDatPsModelTable->groups[group & 0xffff]
+        .records[personaId & 0xffff].directionalColor >> 16) & 0xff) / 255.0f;
+    outColor[2] = (f32)(s32)(((s32)gDatPsModelTable->groups[group & 0xffff]
+        .records[personaId & 0xffff].directionalColor >> 8) & 0xff) / 255.0f;
+    outColor[3] = (f32)(s32)(gDatPsModelTable->groups[group & 0xffff]
+        .records[personaId & 0xffff].directionalColor & 0xff) / 255.0f;
 }
 
 // FUN_0016BEE0
-void FUN_0016bee0(u16 groupIdx, u16 recordIdx, void* out)
+void datPsModelGetLightRotation(u16 group, u16 personaId, void* outQuat)
 {
-    if (gCampDataBridge == NULL) {
+    if (gDatPsModelTable == NULL) {
         K_Assert("g_data.c", 0xb8);
     }
-    memcpy(out, gCampDataBridge->groups[groupIdx].auxiliaryData +
-                    gCampDataBridge->groups[groupIdx].records[recordIdx].helpIndex * 0x10, 0x10);
+    memcpy(outQuat, gDatPsModelTable->groups[group].lightRotations +
+                    gDatPsModelTable->groups[group].records[personaId].lightRotationIdx * 0x10, 0x10);
 }
 
 // FUN_0016BF80
-void FUN_0016bf80(u16 groupIdx, u16 recordIdx, void* out)
+void datPsModelGetRecord(u16 group, u16 personaId, void* outRecord)
 {
-    if (out == NULL) {
+    if (outRecord == NULL) {
         K_Assert("g_data.c", 0xc3);
     }
-    memcpy(out, &gCampDataBridge->groups[groupIdx].records[recordIdx], 0x20);
+    memcpy(outRecord, &gDatPsModelTable->groups[group].records[personaId], 0x20);
 }
 
+/* Loads facility/ps_model.bin: two groups of 0x20-byte persona model records plus 16-byte light quaternions.
+ * Copies them into one RwMalloc block (gDatPsModelTable) so datPsModel* can read them by (group, persona id). */
 // FUN_0016C010
-void FUN_0016c010(void)
+void datPsModelLoadTable(void)
 {
     HCdvd* cdvd;
-    CampDataBridgeRoot* file;
+    DatPsModelTable* file;
     u8* payload;
 
     cdvd = H_Cdvd_Request("facility/ps_model.bin", 0);
     H_Cdvd_ReadSync(cdvd);
     file = cdvd->fileMemory;
-    gCampDataBridge = RwMalloc(
+    gDatPsModelTable = RwMalloc(
         (((file->groups[0].recordCount + file->groups[1].recordCount) << 5) + 0x20) +
-        ((file->groups[0].auxiliaryCount + file->groups[1].auxiliaryCount) << 4), rwMEMHINTDUR_GLOBAL);
-    gCampDataBridge->groups[0].recordCount = file->groups[0].recordCount;
-    gCampDataBridge->groups[0].auxiliaryCount = file->groups[0].auxiliaryCount;
-    gCampDataBridge->groups[0].records = (CampDataBridgeRecord*)(gCampDataBridge + 1);
-    gCampDataBridge->groups[0].auxiliaryData = (u8*)(gCampDataBridge->groups[0].records +
-                                                 gCampDataBridge->groups[0].recordCount);
+        ((file->groups[0].lightRotationCount + file->groups[1].lightRotationCount) << 4), rwMEMHINTDUR_GLOBAL);
+    gDatPsModelTable->groups[0].recordCount = file->groups[0].recordCount;
+    gDatPsModelTable->groups[0].lightRotationCount = file->groups[0].lightRotationCount;
+    gDatPsModelTable->groups[0].records = (DatPsModelRecord*)(gDatPsModelTable + 1);
+    gDatPsModelTable->groups[0].lightRotations = (u8*)(gDatPsModelTable->groups[0].records +
+                                                 gDatPsModelTable->groups[0].recordCount);
     payload = (u8*)(file + 1);
-    memcpy(gCampDataBridge->groups[0].records,
-                 payload, gCampDataBridge->groups[0].recordCount * sizeof(CampDataBridgeRecord));
-    payload += gCampDataBridge->groups[0].recordCount * sizeof(CampDataBridgeRecord);
-    memcpy(gCampDataBridge->groups[0].auxiliaryData,
-                 payload, gCampDataBridge->groups[0].auxiliaryCount << 4);
-    gCampDataBridge->groups[1].recordCount = file->groups[1].recordCount;
-    gCampDataBridge->groups[1].auxiliaryCount = file->groups[1].auxiliaryCount;
-    gCampDataBridge->groups[1].records =
-        (CampDataBridgeRecord*)(gCampDataBridge->groups[0].auxiliaryData +
-            (gCampDataBridge->groups[0].auxiliaryCount << 4));
-    gCampDataBridge->groups[1].auxiliaryData = (u8*)(gCampDataBridge->groups[1].records +
-                                                 gCampDataBridge->groups[1].recordCount);
-    payload += gCampDataBridge->groups[0].auxiliaryCount << 4;
-    memcpy(gCampDataBridge->groups[1].records,
-                 payload, gCampDataBridge->groups[1].recordCount * sizeof(CampDataBridgeRecord));
-    payload += gCampDataBridge->groups[1].recordCount * sizeof(CampDataBridgeRecord);
-    memcpy(gCampDataBridge->groups[1].auxiliaryData,
-                 payload, gCampDataBridge->groups[1].auxiliaryCount << 4);
+    memcpy(gDatPsModelTable->groups[0].records,
+                 payload, gDatPsModelTable->groups[0].recordCount * sizeof(DatPsModelRecord));
+    payload += gDatPsModelTable->groups[0].recordCount * sizeof(DatPsModelRecord);
+    memcpy(gDatPsModelTable->groups[0].lightRotations,
+                 payload, gDatPsModelTable->groups[0].lightRotationCount << 4);
+    gDatPsModelTable->groups[1].recordCount = file->groups[1].recordCount;
+    gDatPsModelTable->groups[1].lightRotationCount = file->groups[1].lightRotationCount;
+    gDatPsModelTable->groups[1].records =
+        (DatPsModelRecord*)(gDatPsModelTable->groups[0].lightRotations +
+            (gDatPsModelTable->groups[0].lightRotationCount << 4));
+    gDatPsModelTable->groups[1].lightRotations = (u8*)(gDatPsModelTable->groups[1].records +
+                                                 gDatPsModelTable->groups[1].recordCount);
+    payload += gDatPsModelTable->groups[0].lightRotationCount << 4;
+    memcpy(gDatPsModelTable->groups[1].records,
+                 payload, gDatPsModelTable->groups[1].recordCount * sizeof(DatPsModelRecord));
+    payload += gDatPsModelTable->groups[1].recordCount * sizeof(DatPsModelRecord);
+    memcpy(gDatPsModelTable->groups[1].lightRotations,
+                 payload, gDatPsModelTable->groups[1].lightRotationCount << 4);
     H_Cdvd_Destroy(cdvd);
 }
 
+/* Boot loader of the item and help data: reads help/datMsg.pak and installs the eight help message handles (weapon,
+ * armor, boots, accessory, add-effect, item, event item, skill).
+ * Then loads the ps_model table (datPsModelLoadTable), copies event/itemtbl.bin into gItemTblFile and parses it
+ * (datParseItemTblFile). */
 // FUN_0016C1D0
 void datLoadHelpAndItemTables(void)
 {
@@ -739,7 +745,7 @@ void datLoadHelpAndItemTables(void)
         resource = H_Cdvd_CacheFindFile(helpPaths[i], &resourceSize);
         nmMesWindowInstallHandle(i, resource);
     }
-    FUN_0016c010();
+    datPsModelLoadTable();
     sItemTblRequest = H_Cdvd_Request("event/itemtbl.bin", 0);
     H_Cdvd_ReadSync(sItemTblRequest);
     cdvd = sItemTblRequest;
@@ -747,11 +753,14 @@ void datLoadHelpAndItemTables(void)
     memcpy(gItemTblFile, cdvd->fileMemory, copySize);
 
     H_Cdvd_Destroy(sItemTblRequest);
-    FUN_0016c2f0();
+    datParseItemTblFile();
 }
 
+/* Parses gItemTblFile in place: each section is a count word followed by its rows (16-byte header, then the rows).
+ * Publishes the section pointers (weapon, armor, footwear, accessory rows, rank weights, stat ranges, rank scales, rank
+ * rolls, effect pricing, social link availability) and the 0x23 calendar event names. */
 // FUN_0016C2F0
-void FUN_0016c2f0(void)
+void datParseItemTblFile(void)
 {
     u8* data;
     u32 count;
@@ -762,7 +771,7 @@ void FUN_0016c2f0(void)
     data = (u8*)gItemTblFile;
     count = *(u32*)data;
     p = data + 0x10;
-    gDatResource0Table = (DatResource0*)p;
+    gDatWeaponRecords = (DatWeaponRecord*)p;
     p += count * 0x28;
     n = *(s32*)p;
     p += 0x10;
@@ -770,15 +779,15 @@ void FUN_0016c2f0(void)
     p += n << 4;
     n = *(s32*)p;
     p += 0x10;
-    gDatResource1Table = (DatResource1*)p;
+    gDatArmorRecords = (DatArmorRecord*)p;
     p += n << 5;
     n = *(s32*)p;
     p += 0x10;
-    gDatResource2Table = (DatResource2*)p;
+    gDatFootwearRecords = (DatFootwearRecord*)p;
     p += n << 5;
     n = *(s32*)p;
     p += 0x10;
-    gDatResource3Table = (DatResource3*)p;
+    gDatAccessoryRecords = (DatAccessoryRecord*)p;
     scaled = n << 3;
     p += (scaled + n) << 2;
     n = *(s32*)p;
@@ -894,7 +903,7 @@ u16 datGetMaxHp(s16 pcId)
 }
 
 // FUN_0016c670
-u16 func_0016c670(s16 pcId)
+u16 datGetMaxSp(s16 pcId)
 {
     DatPc* pc;
 
@@ -942,19 +951,19 @@ s16 datGetCouragePoint(s16 pcId)
 }
 
 // FUN_0016c7e0
-u32 datGetNextExp(s16 pcId)
+u32 datGetExp(s16 pcId)
 {
     DatPersonaWork* persona; // per
 
     if (IS_HERO(pcId))
     {
-        return gGlobalWork.heroStatus.nextExp;
+        return gGlobalWork.heroStatus.exp;
     }
 
     persona = datPersonaGetByPcId(pcId);
     K_ASSERT(persona != NULL, 622);
 
-    return datPersonaGetNextExp(persona);
+    return datPersonaGetExp(persona);
 }
 
 // FUN_0016c860
@@ -1031,8 +1040,10 @@ u16 datGetOldFatigueCounter(s16 pcId)
     return gPcs[pcId].physicalState.oldFatigueCounter;
 }
 
+/* Adds a signed amount to a party member's fatigue counter (hero or gPcs) and clamps it to 0..oldFatigueCounter before
+ * storing it with datSetFatigueCounter. */
 // FUN_0016ca90
-void FUN_0016ca90(s16 pcId, s16 fatigueChange)
+void datAddFatigueCounter(s16 pcId, s16 delta)
 {
     extern void datSetFatigueCounter(s16, s16);
     u16 rawFatigueCounter;
@@ -1060,7 +1071,7 @@ void FUN_0016ca90(s16 pcId, s16 fatigueChange)
     }
     oldFatigueCounter = rawFatigueCounter;
 
-    newFatigueCounter = fatigueCounter + fatigueChange;
+    newFatigueCounter = fatigueCounter + delta;
     if (newFatigueCounter < 0)
     {
         newFatigueCounter = 0;
@@ -1093,7 +1104,7 @@ s16 datGetEquipmentIdx(s16 pcId, s16 equipmentType)
 #pragma pop
 
 // FUN_0016cc00
-u16 func_0016cc00(s16 pcId)
+u16 datGetBaseMaxHp(s16 pcId)
 {
     u8 level;
 
@@ -1111,7 +1122,7 @@ u16 func_0016cc00(s16 pcId)
 }
 
 // FUN_0016ccb0
-u16 func_0016ccb0(s16 pcId)
+u16 datGetBaseMaxSp(s16 pcId)
 {
     u8 level;
 
@@ -1256,11 +1267,11 @@ void datSetCouragePoint(s16 pcId, s16 couragePoint)
 }
 
 // FUN_0016d230
-void datSetNextExp(s16 pcId, u32 nextExp)
+void datSetExp(s16 pcId, u32 exp)
 {
     if (IS_HERO(pcId))
     {
-        gGlobalWork.heroStatus.nextExp = nextExp;
+        gGlobalWork.heroStatus.exp = exp;
     }
     else
     {
@@ -1296,16 +1307,16 @@ u32 datGetExpUntilNextLevel(s16 pcId)
     u8 level;
     u32 nextThreshold;
 
-    if (datGetLevelFromExp_impl(datGetNextExp_impl(pcId)) == MAX_CHARACTER_LEVEL)
+    if (datGetLevelFromExp_impl(datGetExp_impl(pcId)) == MAX_CHARACTER_LEVEL)
     {
         return 0;
     }
 
-    level = datGetLevelFromExp_impl(datGetNextExp_impl(pcId)) + 1;
+    level = datGetLevelFromExp_impl(datGetExp_impl(pcId)) + 1;
     K_ASSERT(level > 0 && level <= MAX_CHARACTER_LEVEL, 876);
 
     nextThreshold = sPlayerExpThreshold[level - 1];
-    return nextThreshold - datGetNextExp_impl(pcId);
+    return nextThreshold - datGetExp_impl(pcId);
 }
 
 // FUN_0016D560
@@ -1316,8 +1327,8 @@ u8 datDidCharacterLevelUp(s16 pcId, u32 expGain)
 
     if (IS_HERO(pcId))
     {
-        gGlobalWork.heroStatus.nextExp += expGain;
-        savedCount = datGetLevelFromExp_impl(gGlobalWork.heroStatus.nextExp);
+        gGlobalWork.heroStatus.exp += expGain;
+        savedCount = datGetLevelFromExp_impl(gGlobalWork.heroStatus.exp);
     }
     else
     {
@@ -1332,6 +1343,9 @@ u8 datDidCharacterLevelUp(s16 pcId, u32 expGain)
     return false;
 }
 
+/* Sets a party member's physical condition (GOOD 0, GREAT 2, TIRED 3, SICK 5).
+ * When it changes, writes a per-condition value (0 for GOOD, 1 for GREAT with slot pcId + 25 cleared, 50 for TIRED, 60
+ * for SICK) into the member's aux data slot pcId + 15; leaving TIRED restores the fatigue counter to oldFatigueCounter. */
 // FUN_0016d6b0
 void datSetPhysicalCondition(s16 pcId, u16 physicalCondition)
 {
@@ -1487,10 +1501,12 @@ s8 datGetSocialLinkLevel(s16 socialLink)
 }
 
 
-/* Removing this loses FUN_0016dbc0 (MATCH nd0 -> MISMATCH nd108) - measured W161. */
+/* Removing this loses datFindHeroPersonaForSocialLink (MATCH nd0 -> MISMATCH nd108) - measured W161. */
 #pragma opt_loop_invariants on
+/* Finds the hero's highest-level persona whose arcana equals the arcana of a social link.
+ * Returns 1 and its id in *personaId, 0 when the stock has none. */
 // FUN_0016dbc0
-s32 func_0016dbc0(s16 socialLink, u32* personaId)
+s32 datFindHeroPersonaForSocialLink(s16 socialLink, u32* personaId)
 {
     s8 arcana;
     u32 found = false;
@@ -1498,7 +1514,7 @@ s32 func_0016dbc0(s16 socialLink, u32* personaId)
     s32 bestPersonaId = -1;
     u16 i;
 
-    arcana = (s8)func_0016df30(socialLink);
+    arcana = (s8)datGetSocialLinkArcana(socialLink);
     for (i = 0; i < 12; i++)
     {
         DatPersonaWork* persona;
@@ -1605,7 +1621,7 @@ u8 func_0016de50(s32 index)
 
 // FUN_0016deb0
 #pragma opt_loop_invariants on
-s16 func_0016deb0(s16 arcana)
+s16 datFindSocialLinkByArcana(s16 arcana)
 {
     s32 socialLink;
     s32 bestLevel;
@@ -1629,7 +1645,7 @@ s16 func_0016deb0(s16 arcana)
 #pragma opt_loop_invariants off
 
 // FUN_0016df30
-s8 func_0016df30(s16 socialLink)
+s8 datGetSocialLinkArcana(s16 socialLink)
 {
     u32 valid;
 
@@ -1656,6 +1672,9 @@ s8 func_0016df30(s16 socialLink)
  * hoisted and shared with the three calls before the loop. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Starts a social link that has no rank yet: sets rank 1, clears the link's flag banks and the ten per-rank flag pairs,
+ * then marks rank 1 ready and done.
+ * Does nothing when the link already has a rank. */
 // FUN_0016dfb0
 void func_0016dfb0(s16 socialLink)
 {
@@ -1673,8 +1692,8 @@ void func_0016dfb0(s16 socialLink)
     K_ASSERT(valid, 1370);
     if (datSocialLinkLevelIsNotZero(socialLink) != true)
     {
-        func_0016e410(socialLink, 1);
-        FUN_00171c40(socialLink, 0);
+        datSetSocialLinkLevel(socialLink, 1);
+        datSetSocialLinkReversedFlag(socialLink, 0);
         FUN_00172200(socialLink, 0);
         FUN_00171e90(socialLink, 0);
         for (rank = 1; rank <= 10; rank++)
@@ -1714,6 +1733,8 @@ u32 datSocialLinkLevelIsNotZero(s16 socialLink)
 }
 
 
+/* Two groups of three {social link, value} pairs (the Kazushi and the Keisuke club links): returns the value of the
+ * first link of the selected group whose rank is above 0, else 0. */
 // FUN_0016e190
 s16 func_0016e190(s32 socialLink)
 {
@@ -1757,11 +1778,14 @@ s16 func_0016e190(s32 socialLink)
     return 0;
 }
 
-/* measured: func_0016e2b0 nd 187 -> 0 with propagation off: the float `scaled` survives and is converted ahead of the multiplier call; the
-   s16 `socialLinkValue` is the one ext retail does before the final store. The pragma region continues into func_0016e410. */
+/* measured: datAddSocialLinkExp nd 187 -> 0 with propagation off: the float `scaled` survives and is converted ahead of the multiplier call; the
+   s16 `socialLinkValue` is the one ext retail does before the final store. The pragma region continues into datSetSocialLinkLevel. */
 #pragma opt_propagation off
+/* Adds experience to a social link of rank 1..9: the amount is scaled when the hero has a persona of the link's arcana,
+ * and capped at the next rank's threshold.
+ * Reaching the threshold sets the 'ready' flag of the next rank. */
 // FUN_0016e2b0
-void func_0016e2b0(s16 socialLink, s32 amount)
+void datAddSocialLinkExp(s16 socialLink, s32 amount)
 {
     f32 scaled;
     u32 valid;
@@ -1782,7 +1806,7 @@ void func_0016e2b0(s16 socialLink, s32 amount)
     }
     if (valid && level < 10 && level > 0)
     {
-        if (func_0016dbc0(socialLink, &personaId) == 1)
+        if (datFindHeroPersonaForSocialLink(socialLink, &personaId) == 1)
         {
             scaled = amount;
             amount = scaled * FUN_003bdb80();
@@ -1800,8 +1824,10 @@ void func_0016e2b0(s16 socialLink, s32 amount)
     }
 }
 
+/* Sets a social link's rank (asserts <= 10): stores it, resets the exp to 0 or to the previous rank threshold, sets the
+ * per-rank ready/done flags for ranks <= rank, and resets the progress to 0. */
 // FUN_0016E410
-void func_0016e410(s16 socialLink, s8 level)
+void datSetSocialLinkLevel(s16 socialLink, s8 level)
 {
     s32 socialLinkValue;
     s32 levelValue;
@@ -1815,7 +1841,7 @@ void func_0016e410(s16 socialLink, s8 level)
     K_ASSERT(levelValue <= 10, 1516);
     socialLinkValue = socialLink;
     gGlobalWork.heroStatus.socialLink.socialLinkStat[socialLinkValue] = level;
-    func_00171b50(socialLinkValue);
+    datResetSocialLinkDaysToReverse(socialLinkValue);
 
     if (levelValue < 2)
     {
@@ -1870,6 +1896,7 @@ void func_0016e410(s16 socialLink, s8 level)
 #pragma push
 /* Removing this loses FUN_0016E5F0 (MATCH nd0 -> MISMATCH nd56) - measured. */
 #pragma opt_common_subs off
+/* Stores a social link's progress clamped to 0..9; ignores an invalid link id. */
 // FUN_0016e5f0
 void func_0016e5f0(s16 socialLink, s8 progress)
 {
@@ -1908,6 +1935,8 @@ void func_0016e5f0(s16 socialLink, s8 progress)
 #pragma pop
 #pragma opt_common_subs reset
 
+/* Advances a social link's progress by one (clamped 0..9); prints 'no exist comu %s %d' and returns when the link has
+ * no rank. */
 // FUN_0016e670
 void func_0016e670(s16 socialLink)
 {
@@ -1959,6 +1988,7 @@ void func_0016e670(s16 socialLink)
     }
 }
 
+/* Stores the day (days since Apr 5) a social link was last met, clamped to 0..360. */
 // FUN_0016E7A0
 void func_0016e7a0(s16 socialLink, s16 day)
 {
@@ -1992,6 +2022,8 @@ void func_0016e7a0(s16 socialLink, s16 day)
     gGlobalWork.heroStatus.socialLink.lastMetDay[socialLink] = day;
 }
 
+/* Days since a social link was last met: 0 when never, else the current day count minus the stored day (asserts it is
+ * not negative). */
 // FUN_0016e850
 s32 func_0016e850(s16 socialLink)
 {
@@ -2010,7 +2042,7 @@ s32 func_0016e850(s16 socialLink)
     }
 
     K_ASSERT(isValidSocialLink, 1612);
-    dates = ((DatSocialLinkGlobalView*)&gGlobalWork)->dates;
+    dates = ((DatSocialLinkGlobalView*)&gGlobalWork)->lastMetDay;
     dayPtr = &dates[socialLink];
     if (*dayPtr == 0)
     {
@@ -2078,6 +2110,8 @@ s32 func_0016ea40(s32 amount)
 
 /* measured: func_0016ea80 MATCH only with opt_loop_invariants on (MISMATCH nd 18 without); datScrCmd_SAVE_PARTY MATCH only with opt_loop_invariants on (MISMATCH nd 39 without); datScrCmd_RESTORE_PARTY MATCH only with opt_loop_invariants on (MISMATCH nd 42 without). */
 #pragma opt_loop_invariants on
+/* Script command (gScrCmdTable row 133, 2 parameters): when the pc id of the second parameter is not already one of the
+ * first three party slots, puts it into the first free of them; replaces slot 2 when all three are used. */
 // FUN_0016ea80
 u32 func_0016ea80(void)
 {
@@ -2163,6 +2197,8 @@ u32 datScrCmd_GET_PARTY_ID()
 /* Removing this loses FUN_0016ecd0 (MATCH nd0 -> MISMATCH nd105) - measured W161. */
 /* measured: func_0016ecd0 MATCH only with opt_loop_invariants on (MISMATCH nd 105 without). */
 #pragma opt_loop_invariants on
+/* Script command (gScrCmdTable row 213): removes the pc id of parameter 0 from the four party slots and shifts the
+ * later ones down. */
 // FUN_0016ecd0
 u32 func_0016ecd0(void)
 {
@@ -2356,7 +2392,7 @@ u32 datGetFlag(s32 bit)
     return (gGlobalWork.flags[idx] & (1 << mask)) != 0;
 }
 
-/* Removing this loses func_0016deb0 (MATCH nd0 -> MISMATCH nd47) - measured W161. */
+/* Removing this loses datFindSocialLinkByArcana (MATCH nd0 -> MISMATCH nd47) - measured W161. */
 // FUN_0016f1f0. See 'g_flags.h' !!!
 void datSetFlag(s32 bit, u32 enabled)
 {
@@ -2399,7 +2435,7 @@ void datClearFlagAll()
 }
 
 // FUN_0016f320
-void func_0016f320(void)
+void datInitDefaultOptions(void)
 {
     gGlobalWork.flags[12] |= 0x8;
     gGlobalWork.flags[12] |= 0x10;
@@ -2427,7 +2463,7 @@ void datSetAuxData(s32 idx, s32 value)
     gGlobalWork.auxData[idx] = value;
 }
 // FUN_0016f450
-void dat0016f450(void)
+void datClearAuxData(void)
 {
     s32 i;
     DatGlobal* work;
@@ -2443,7 +2479,7 @@ void dat0016f450(void)
 }
 
 // FUN_0016f490
-s32 func_0016f490(s16 pcId)
+s32 datCountEquipments(s16 pcId)
 {
     s32 count;
     s32 pcValue;
@@ -2550,7 +2586,7 @@ u16 datGetEquipmentId(s16 pcId, s32 equipmentIdx)
 #pragma pop
 
 // FUN_0016f720
-u32 func_0016f720(s16 pcId, s32 equipmentIdx)
+u32 datGetEquipmentType(s16 pcId, s32 equipmentIdx)
 {
     DatEquipment* base;
 
@@ -2572,24 +2608,24 @@ u32 func_0016f720(s16 pcId, s32 equipmentIdx)
 }
 
 // FUN_0016f810
-u8 func_0016f810(s16 pcId, s32 equipmentIdx)
+u8 datGetEquipmentRank(s16 pcId, s32 equipmentIdx)
 {
     u8* base;
 
     if (pcId == -1)
     {
-        return gEquipmentStock[equipmentIdx].unk_08;
+        return gEquipmentStock[equipmentIdx].rank;
     }
     else if (IS_HERO(pcId))
     {
-        return gGlobalWork.heroEquip.equipments[equipmentIdx].unk_08;
+        return gGlobalWork.heroEquip.equipments[equipmentIdx].rank;
     }
     else if (pcId >= 0x100)
     {
-        return gPcs[pcId - 0x100].altEquipments[equipmentIdx].unk_08;
+        return gPcs[pcId - 0x100].altEquipments[equipmentIdx].rank;
     }
 
-    return gPcs[pcId].equipments[equipmentIdx].unk_08;
+    return gPcs[pcId].equipments[equipmentIdx].rank;
 }
 
 // FUN_0016f900
@@ -2615,90 +2651,90 @@ u8 datGetEquipmentEffect(s16 pcId, s32 equipmentIdx)
 
 /* Removing this loses FUN_0016ea80 (MATCH nd0 -> MISMATCH nd18) - measured W161. */
 // FUN_0016f9f0
-u16 func_0016f9f0(s16 pcId, s32 equipmentIdx)
+u16 datGetEquipmentAttack(s16 pcId, s32 equipmentIdx)
 {
     DatEquipment* base;
 
     if (pcId == -1)
     {
-        return gEquipmentStock[equipmentIdx].firstStat;
+        return gEquipmentStock[equipmentIdx].attack;
     }
     else if (IS_HERO(pcId))
     {
         base = gGlobalWork.heroEquip.equipments;
-        return base[equipmentIdx].firstStat;
+        return base[equipmentIdx].attack;
     }
     else if (pcId >= 0x100)
     {
-        return gPcs[pcId - 0x100].altEquipments[equipmentIdx].firstStat;
+        return gPcs[pcId - 0x100].altEquipments[equipmentIdx].attack;
     }
 
-    return gPcs[pcId].equipments[equipmentIdx].firstStat;
+    return gPcs[pcId].equipments[equipmentIdx].attack;
 }
 
 // FUN_0016fae0
-u16 func_0016fae0(s16 pcId, s32 equipmentIdx)
+u16 datGetEquipmentAccuracy(s16 pcId, s32 equipmentIdx)
 {
     DatEquipment* base;
 
     if (pcId == -1)
     {
-        return gEquipmentStock[equipmentIdx].secondStat;
+        return gEquipmentStock[equipmentIdx].accuracy;
     }
     else if (IS_HERO(pcId))
     {
         base = gGlobalWork.heroEquip.equipments;
-        return base[equipmentIdx].secondStat;
+        return base[equipmentIdx].accuracy;
     }
     else if (pcId >= 0x100)
     {
-        return gPcs[pcId - 0x100].altEquipments[equipmentIdx].secondStat;
+        return gPcs[pcId - 0x100].altEquipments[equipmentIdx].accuracy;
     }
 
-    return gPcs[pcId].equipments[equipmentIdx].secondStat;
+    return gPcs[pcId].equipments[equipmentIdx].accuracy;
 }
 // FUN_0016fbd0
-u16 func_0016fbd0(s16 pcId, s32 equipmentIdx)
+u16 datGetEquipmentDefense(s16 pcId, s32 equipmentIdx)
 {
     DatEquipment* base;
 
     if (pcId == -1)
     {
-        return gEquipmentStock[equipmentIdx].unk_0e;
+        return gEquipmentStock[equipmentIdx].defense;
     }
     else if (IS_HERO(pcId))
     {
         base = gGlobalWork.heroEquip.equipments;
-        return base[equipmentIdx].unk_0e;
+        return base[equipmentIdx].defense;
     }
     else if (pcId >= 0x100)
     {
-        return gPcs[pcId - 0x100].altEquipments[equipmentIdx].unk_0e;
+        return gPcs[pcId - 0x100].altEquipments[equipmentIdx].defense;
     }
 
-    return gPcs[pcId].equipments[equipmentIdx].unk_0e;
+    return gPcs[pcId].equipments[equipmentIdx].defense;
 }
 
 // FUN_0016fcc0
-u16 func_0016fcc0(s16 pcId, s32 equipmentIdx)
+u16 datGetEquipmentEvasion(s16 pcId, s32 equipmentIdx)
 {
     DatEquipment* base;
 
     if (pcId == -1)
     {
-        return gEquipmentStock[equipmentIdx].unk_10;
+        return gEquipmentStock[equipmentIdx].evasion;
     }
     else if (IS_HERO(pcId))
     {
         base = gGlobalWork.heroEquip.equipments;
-        return base[equipmentIdx].unk_10;
+        return base[equipmentIdx].evasion;
     }
     else if (pcId >= 0x100)
     {
-        return gPcs[pcId - 0x100].altEquipments[equipmentIdx].unk_10;
+        return gPcs[pcId - 0x100].altEquipments[equipmentIdx].evasion;
     }
 
-    return gPcs[pcId].equipments[equipmentIdx].unk_10;
+    return gPcs[pcId].equipments[equipmentIdx].evasion;
 }
 
 // FUN_0016FDB0
@@ -2730,7 +2766,7 @@ DatEquipment* func_0016fdb0(s16 pcId, s32 equipmentIdx)
 }
 
 // FUN_0016fea0
-void func_0016fea0(s16 pcId, s32 equipmentIdx, u16 id)
+void datSetEquipmentId(s16 pcId, s32 equipmentIdx, u16 id)
 {
     if (pcId == -1)
     {
@@ -2752,7 +2788,7 @@ void func_0016fea0(s16 pcId, s32 equipmentIdx, u16 id)
 
 
 // FUN_0016ff90
-void func_0016ff90(s16 pcId, s32 equipmentIdx, u32 type)
+void datSetEquipmentType(s16 pcId, s32 equipmentIdx, u32 type)
 {
     DatEquipment* base;
 
@@ -2777,28 +2813,28 @@ void func_0016ff90(s16 pcId, s32 equipmentIdx, u32 type)
 
 
 // FUN_00170080
-void func_00170080(s16 pcId, s32 equipmentIdx, u8 value)
+void datSetEquipmentRank(s16 pcId, s32 equipmentIdx, u8 rank)
 {
     if (pcId == -1)
     {
-        gEquipmentStock[equipmentIdx].unk_08 = value;
+        gEquipmentStock[equipmentIdx].rank = rank;
     }
     else if (IS_HERO(pcId))
     {
-        gGlobalWork.heroEquip.equipments[equipmentIdx].unk_08 = value;
+        gGlobalWork.heroEquip.equipments[equipmentIdx].rank = rank;
     }
     else if (pcId >= 0x100)
     {
-        gPcs[pcId - 0x100].altEquipments[equipmentIdx].unk_08 = value;
+        gPcs[pcId - 0x100].altEquipments[equipmentIdx].rank = rank;
     }
     else
     {
-        gPcs[pcId].equipments[equipmentIdx].unk_08 = value;
+        gPcs[pcId].equipments[equipmentIdx].rank = rank;
     }
 }
 
 // FUN_00170170
-void func_00170170(s16 pcId, s32 equipmentIdx, u8 effect)
+void datSetEquipmentEffect(s16 pcId, s32 equipmentIdx, u8 effect)
 {
     if (pcId == -1)
     {
@@ -2819,98 +2855,98 @@ void func_00170170(s16 pcId, s32 equipmentIdx, u8 effect)
 }
 
 // FUN_00170260
-void func_00170260(s16 pcId, s32 equipmentIdx, u16 value)
+void datSetEquipmentAttack(s16 pcId, s32 equipmentIdx, u16 attack)
 {
     DatEquipment* base;
 
     if (pcId == -1)
     {
-        gEquipmentStock[equipmentIdx].firstStat = value;
+        gEquipmentStock[equipmentIdx].attack = attack;
     }
     else if (IS_HERO(pcId))
     {
         base = gGlobalWork.heroEquip.equipments;
-        base[equipmentIdx].firstStat = value;
+        base[equipmentIdx].attack = attack;
     }
     else if (pcId >= 0x100)
     {
-        gPcs[pcId - 0x100].altEquipments[equipmentIdx].firstStat = value;
+        gPcs[pcId - 0x100].altEquipments[equipmentIdx].attack = attack;
     }
     else
     {
-        gPcs[pcId].equipments[equipmentIdx].firstStat = value;
+        gPcs[pcId].equipments[equipmentIdx].attack = attack;
     }
 }
 
 // FUN_00170350
-void func_00170350(s16 pcId, s32 equipmentIdx, u16 value)
+void datSetEquipmentAccuracy(s16 pcId, s32 equipmentIdx, u16 accuracy)
 {
     DatEquipment* base;
 
     if (pcId == -1)
     {
-        gEquipmentStock[equipmentIdx].secondStat = value;
+        gEquipmentStock[equipmentIdx].accuracy = accuracy;
     }
     else if (IS_HERO(pcId))
     {
         base = gGlobalWork.heroEquip.equipments;
-        base[equipmentIdx].secondStat = value;
+        base[equipmentIdx].accuracy = accuracy;
     }
     else if (pcId >= 0x100)
     {
-        gPcs[pcId - 0x100].altEquipments[equipmentIdx].secondStat = value;
+        gPcs[pcId - 0x100].altEquipments[equipmentIdx].accuracy = accuracy;
     }
     else
     {
-        gPcs[pcId].equipments[equipmentIdx].secondStat = value;
+        gPcs[pcId].equipments[equipmentIdx].accuracy = accuracy;
     }
 }
 
 // FUN_00170440
-void func_00170440(s16 pcId, s32 equipmentIdx, u16 value)
+void datSetEquipmentDefense(s16 pcId, s32 equipmentIdx, u16 defense)
 {
     DatEquipment* base;
 
     if (pcId == -1)
     {
-        gEquipmentStock[equipmentIdx].unk_0e = value;
+        gEquipmentStock[equipmentIdx].defense = defense;
     }
     else if (IS_HERO(pcId))
     {
         base = gGlobalWork.heroEquip.equipments;
-        base[equipmentIdx].unk_0e = value;
+        base[equipmentIdx].defense = defense;
     }
     else if (pcId >= 0x100)
     {
-        gPcs[pcId - 0x100].altEquipments[equipmentIdx].unk_0e = value;
+        gPcs[pcId - 0x100].altEquipments[equipmentIdx].defense = defense;
     }
     else
     {
-        gPcs[pcId].equipments[equipmentIdx].unk_0e = value;
+        gPcs[pcId].equipments[equipmentIdx].defense = defense;
     }
 }
 
 // FUN_00170530
-void func_00170530(s16 pcId, s32 equipmentIdx, u16 value)
+void datSetEquipmentEvasion(s16 pcId, s32 equipmentIdx, u16 evasion)
 {
     DatEquipment* base;
 
     if (pcId == -1)
     {
-        gEquipmentStock[equipmentIdx].unk_10 = value;
+        gEquipmentStock[equipmentIdx].evasion = evasion;
     }
     else if (IS_HERO(pcId))
     {
         base = gGlobalWork.heroEquip.equipments;
-        base[equipmentIdx].unk_10 = value;
+        base[equipmentIdx].evasion = evasion;
     }
     else if (pcId >= 0x100)
     {
-        gPcs[pcId - 0x100].altEquipments[equipmentIdx].unk_10 = value;
+        gPcs[pcId - 0x100].altEquipments[equipmentIdx].evasion = evasion;
     }
     else
     {
-        gPcs[pcId].equipments[equipmentIdx].unk_10 = value;
+        gPcs[pcId].equipments[equipmentIdx].evasion = evasion;
     }
 }
 
@@ -2922,7 +2958,7 @@ void func_00170530(s16 pcId, s32 equipmentIdx, u16 value)
 
 
 // FUN_00170620
-DatPcEquipPair* func_00170620(s16 pcId, s16 index)
+DatPcEquipPair* datGetItemSlotPtr(s16 pcId, s16 index)
 {
     DatPc* pc = &gPcs[2];
 
@@ -2950,30 +2986,34 @@ void datSetItemSlotValue(s16 pcId, s16 index, s16 value)
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_00170760
-u16 func_00170760(s16 pcId, s16 index)
+u16 datGetItemCount(s16 pcId, s16 itemId)
 {
-    return datGetEquipmentField_impl(pcId, index);
+    return datGetItemCount_impl(pcId, itemId);
 }
 #pragma opt_loop_invariants reset
 #pragma pop
 
 #pragma push
 #pragma opt_loop_invariants on
+/* Sets the count of consumable item `itemId` for a holder: the hero's itemCounts, the shared stock (pcId -1) or the
+ * {id, value} pairs of a pc id >= 0x100 (the matching pair, else the first free one, gets the count; its id is cleared
+ * when the count is 0).
+ * Asserts the count <= 99. */
 // FUN_00170860
-void func_00170860(s16 pcId, s16 index, u16 value)
+void datSetItemCount(s16 pcId, s16 itemId, u16 count)
 {
     s32 i;
     s32 j;
 
-    K_ASSERT(value <= 99, 0x925);
+    K_ASSERT(count <= 99, 0x925);
     if (pcId == PC_HERO)
     {
-        gGlobalWork.heroEquip.itemCounts[index - 4000] = value;
+        gGlobalWork.heroEquip.itemCounts[itemId - 4000] = count;
         return;
     }
     if (pcId == -1)
     {
-        D_00831CE0[index] = value;
+        D_00831CE0[itemId] = count;
         return;
     }
     if (pcId >= 0x100)
@@ -2982,8 +3022,8 @@ void func_00170860(s16 pcId, s16 index, u16 value)
         {
             if (pcId == gPartyPcs[pcId - 0x102].equipPairs[i].id)
             {
-                gPartyPcs[pcId - 0x102].equipPairs[i].value = value;
-                if (value == 0)
+                gPartyPcs[pcId - 0x102].equipPairs[i].value = count;
+                if (count == 0)
                 {
                     gPartyPcs[pcId - 0x102].equipPairs[i].id = 0;
                 }
@@ -2994,8 +3034,8 @@ void func_00170860(s16 pcId, s16 index, u16 value)
         {
             if (gPartyPcs[pcId - 0x102].equipPairs[j].id == 0)
             {
-                gPartyPcs[pcId - 0x102].equipPairs[j].value = value;
-                if (value == 0)
+                gPartyPcs[pcId - 0x102].equipPairs[j].value = count;
+                if (count == 0)
                 {
                     gPartyPcs[pcId - 0x102].equipPairs[j].id = 0;
                 }
@@ -3050,9 +3090,9 @@ void datSetEquipPairValue(s16 pcId, s16 index, s16 value)
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_00170c00
-u32 func_00170c00(s16 pcId, s16 index, s16 delta)
+u32 datAddItemCount(s16 pcId, s16 itemId, s16 delta)
 {
-    s32 value = datGetEquipmentField_impl(pcId, index) + delta;
+    s32 value = datGetItemCount_impl(pcId, itemId) + delta;
 
     if (value >= 99)
     {
@@ -3062,93 +3102,95 @@ u32 func_00170c00(s16 pcId, s16 index, s16 delta)
     {
         value = 0;
     }
-    func_00170860(pcId, index, value);
+    datSetItemCount(pcId, itemId, value);
     return value;
 }
 #pragma opt_loop_invariants reset
 #pragma pop
 
 // FUN_00170d60
-void* func_00170d60(s16 id)
+void* datGetWeaponRecord(s16 weaponId)
 {
-    if (id < 1000)
+    if (weaponId < 1000)
     {
-        return &gDatResource0Table[id];
+        return &gDatWeaponRecords[weaponId];
     }
     return NULL;
 }
 
 // FUN_00170da0
-void* func_00170da0(s16 id)
+void* datGetArmorRecord(s16 armorId)
 {
-    if (id >= ARMOR_FIRST && id < BOOTS_FIRST)
+    if (armorId >= ARMOR_FIRST && armorId < BOOTS_FIRST)
     {
-        return &gDatResource1Table[id - 1000];
+        return &gDatArmorRecords[armorId - 1000];
     }
     return NULL;
 }
 
 // FUN_00170df0
-void* func_00170df0(s16 id)
+void* datGetFootwearRecord(s16 bootsId)
 {
-    if (id >= BOOTS_FIRST && id < ACCESSORY_FIRST)
+    if (bootsId >= BOOTS_FIRST && bootsId < ACCESSORY_FIRST)
     {
-        return &gDatResource2Table[id - 2000];
+        return &gDatFootwearRecords[bootsId - 2000];
     }
     return NULL;
 }
 
 // FUN_00170e40
-void* func_00170e40(s16 id)
+void* datGetAccessoryRecord(s16 accessoryId)
 {
-    if (id >= ACCESSORY_FIRST && id < ITEM_FIRST)
+    if (accessoryId >= ACCESSORY_FIRST && accessoryId < ITEM_FIRST)
     {
-        return &gDatResource3Table[id - 3000];
+        return &gDatAccessoryRecords[accessoryId - 3000];
     }
     return NULL;
 }
 
 // FUN_00170e90
-void* func_00170e90(s16 id)
+void* datGetSkillCardRecord(s16 itemId)
 {
-    if (id >= 3000)
+    if (itemId >= 3000)
     {
-        return &gDatSkillCardTable[id - 4000];
+        return &gDatSkillCardTable[itemId - 4000];
     }
     return NULL;
 }
 
 // FUN_00170ed0
-void* func_00170ed0(s16 id, s32* category)
+void* datGetItemRecord(s16 itemId, s32* category)
 {
-    return datGetResource_impl(id, category);
+    return datGetResource_impl(itemId, category);
 }
 
+/* Index of an item id inside its category: subtracts the start of the weapon / armor / footwear / accessory /
+ * consumable / key item range. */
 // FUN_00171060
-s16 func_00171060(s16 id)
+s16 datGetItemIndexInCategory(s16 itemId)
 {
-    id = (s16)id;
-    if (id < ARMOR_FIRST)
+    itemId = (s16)itemId;
+    if (itemId < ARMOR_FIRST)
     {
-        return id;
+        return itemId;
     }
-    if (id < BOOTS_FIRST)
+    if (itemId < BOOTS_FIRST)
     {
-        return id - 1000;
+        return itemId - 1000;
     }
-    if (id < ACCESSORY_FIRST)
+    if (itemId < ACCESSORY_FIRST)
     {
-        return id - 2000;
+        return itemId - 2000;
     }
-    if (id < ITEM_FIRST)
+    if (itemId < ITEM_FIRST)
     {
-        return id - 3000;
+        return itemId - 3000;
     }
-    if (id < KEYITEM_FIRST)
+    if (itemId < KEYITEM_FIRST)
     {
-        return id - 4000;
+        return itemId - 4000;
     }
-    return id - 5000;
+    return itemId - 5000;
 }
 
 static const DatNameRow sDatArmorNames[129] = // 005dfa10
@@ -3904,21 +3946,23 @@ static const char *const sDatKeyItemNames[130] = // 005e2e60
     0,
 };
 
+/* Name string of an item id: weapon, armor and footwear ids index tables of 5 name columns by `rank`, accessories,
+ * consumables and key items one name each. */
 // FUN_00171110
-const char* func_00171110(s16 id, s16 field)
+const char* datGetItemName(s16 id, s16 rank)
 {
     s32 idValue = id;
     if (idValue < ARMOR_FIRST)
     {
-        return sDatWeaponNames[idValue][field];
+        return sDatWeaponNames[idValue][rank];
     }
     if (idValue < BOOTS_FIRST)
     {
-        return sDatArmorNames[idValue - 1000][field];
+        return sDatArmorNames[idValue - 1000][rank];
     }
     if (idValue < ACCESSORY_FIRST)
     {
-        return sDatFootwearNames[idValue - 2000][field];
+        return sDatFootwearNames[idValue - 2000][rank];
     }
     if (idValue < ITEM_FIRST)
     {
@@ -3932,21 +3976,21 @@ const char* func_00171110(s16 id, s16 field)
 }
 
 // FUN_00171250
-u32 func_00171250(s16 id)
+u32 datGetItemCategory(s16 itemId)
 {
-    if (id < ARMOR_FIRST)
+    if (itemId < ARMOR_FIRST)
     {
         return 0;
     }
-    if (id < BOOTS_FIRST)
+    if (itemId < BOOTS_FIRST)
     {
         return 1;
     }
-    if (id < ACCESSORY_FIRST)
+    if (itemId < ACCESSORY_FIRST)
     {
         return 2;
     }
-    if (id < ITEM_FIRST)
+    if (itemId < ITEM_FIRST)
     {
         return 3;
     }
@@ -3957,42 +4001,44 @@ u32 func_00171250(s16 id)
 u16 func_001712d0(s16 id)
 {
     s32 category;
-    void* resource = func_00170ed0(id, &category);
+    void* resource = datGetItemRecord(id, &category);
 
     switch (category)
     {
     case 0:
-        return ((DatResource0*)resource)->value;
+        return ((DatWeaponRecord*)resource)->value;
     case 1:
-        return ((DatResource1*)resource)->value;
+        return ((DatArmorRecord*)resource)->value;
     case 2:
-        return ((DatResource2*)resource)->value;
+        return ((DatFootwearRecord*)resource)->value;
     case 3:
-        return ((DatResource3*)resource)->value;
+        return ((DatAccessoryRecord*)resource)->value;
     default:
         return 0;
     }
 }
 
 // FUN_00171360
-u32 dat00171360(u16 id)
+u32 datIsKeyItemId(u16 itemId)
 {
-    if (id < 5000)
+    if (itemId < 5000)
     {
         return 0;
     }
 
-    return id < 0x1408;
+    return itemId < 0x1408;
 }
 
+/* Marks a key item (id 5000..5127) as owned by setting its bit in gGlobalWork.flags (flag number id - 0x1188); asserts
+ * the id range. */
 // FUN_00171390
-void func_00171390(u32 flag)
+void datAddKeyItem(u32 itemId)
 {
     s32 index;
     u16 eventFlag;
     u32 valid;
 
-    eventFlag = flag;
+    eventFlag = itemId;
     if (eventFlag < 5000)
     {
         valid = false;
@@ -4019,8 +4065,8 @@ void func_00171390(u32 flag)
     {
         printf((char*)&gSpecialStatusMessage);
     }
-    gGlobalWork.flags[((u16)flag - 0x1188) / 32] |=
-        1u << (((u16)flag - 0x1188) % 32);
+    gGlobalWork.flags[((u16)itemId - 0x1188) / 32] |=
+        1u << (((u16)itemId - 0x1188) % 32);
 }
 
 // FUN_001714b0
@@ -4048,7 +4094,7 @@ f32 func_00171510(s16 row, s16 column)
 }
 
 // FUN_00171550
-u8 func_00171550(u8 unused1, u32 unused2, u16 index)
+u8 datRollRank(u8 unused1, u32 unused2, u16 rollTableIndex)
 {
     u32 random = RpRandom() % 100;
     s32 i;
@@ -4057,18 +4103,20 @@ u8 func_00171550(u8 unused1, u32 unused2, u16 index)
 
     i = 0;
     table = gDatRankRollRows;
-    table += index;
+    table += rollTableIndex;
     for (; i < 16; i++)
     {
         threshold += table->entries[i].chance;
         if (random <= threshold)
         {
-            return gDatRankRollRows[index].entries[i].rank;
+            return gDatRankRollRows[rollTableIndex].entries[i].rank;
         }
     }
-    return gDatRankRollRows[index].entries[15].rank;
+    return gDatRankRollRows[rollTableIndex].entries[15].rank;
 }
 
+/* For weapons, armor and footwear: reads the row's rank roll table index and returns that table's single rank when its
+ * first entry is a certain (100%) roll, else 0xff; consumables and accessories give 0. */
 // FUN_001715f0
 u32 func_001715f0(s16 id)
 {
@@ -4108,15 +4156,15 @@ u32 func_001715f0(s16 id)
     {
     case 0:
         resource = datGetResource0_impl(id);
-        tableIndex = ((DatResource0*)resource)->tableIndex;
+        tableIndex = ((DatWeaponRecord*)resource)->tableIndex;
         break;
     case 1:
         resource = datGetResource1_impl(id);
-        tableIndex = ((DatResource1*)resource)->tableIndex;
+        tableIndex = ((DatArmorRecord*)resource)->tableIndex;
         break;
     case 2:
         resource = datGetResource2_impl(id);
-        tableIndex = ((DatResource2*)resource)->tableIndex;
+        tableIndex = ((DatFootwearRecord*)resource)->tableIndex;
         break;
     case 3:
         return 0;
@@ -4166,6 +4214,7 @@ s32 FUN_001717c0(s32 socialLink)
     return false;
 }
 
+/* Counts one more into a social link's counter (DatSocialLinkBlock.counters), capped at 0x20. */
 // FUN_001718B0
 void FUN_001718b0(s32 socialLink)
 {
@@ -4195,8 +4244,11 @@ void FUN_001718b0(s32 socialLink)
     }
 }
 
+/* Lowers a social link's days-to-reverse countdown by `amount` unless it is >= 1000 (that link never reverses): only
+ * for ranks 1..9, forced to 1 when the link is the one selected by FUN_00172c50, clamped at 0.
+ * The morning loop calls it with 1 per day; the romance links also lose 15 when another romance link is advanced. */
 // FUN_00171960
-void FUN_00171960(s32 socialLink, s32 points)
+void datSubtractSocialLinkDaysToReverse(s32 socialLink, s32 amount)
 {
     DatSocialLinkBlock* pointOwner;
     s16 selectedSocialLink = 0;
@@ -4208,7 +4260,7 @@ void FUN_00171960(s32 socialLink, s32 points)
 
     pointOwner = SOCIAL_LINK_BLOCK;
     pointOwner = (DatSocialLinkBlock*)((socialLink << 1) + (u32)pointOwner);
-    point = pointOwner->points;
+    point = pointOwner->daysToReverse;
     if (*point >= 1000)
     {
         return;
@@ -4235,7 +4287,7 @@ void FUN_00171960(s32 socialLink, s32 points)
     socialLevel = levels[(s16)socialLink];
     if (socialLevel > 0 && socialLevel != 10)
     {
-        *point = *point - points;
+        *point = *point - amount;
         if (FUN_00172c50(&selectedSocialLink) != NULL && selectedSocialLink == socialLink)
         {
             *point = 1;
@@ -4248,7 +4300,7 @@ void FUN_00171960(s32 socialLink, s32 points)
 }
 
 // FUN_00171AC0
-s16 FUN_00171ac0(s32 socialLink)
+s16 datGetSocialLinkDaysToReverse(s32 socialLink)
 {
     DatSocialLinkBlock* block = SOCIAL_LINK_BLOCK;
     s32 valid;
@@ -4262,11 +4314,13 @@ s16 FUN_00171ac0(s32 socialLink)
         valid = true;
     }
     K_ASSERT(valid, 0xB20);
-    return block->points[socialLink];
+    return block->daysToReverse[socialLink];
 }
 
+/* Restores a social link's days-to-reverse countdown to its default from the comu table (60 days for the romance links,
+ * 90 for the other reversible links, 1000 for the ones that never reverse). */
 // FUN_00171B50
-void func_00171b50(s32 socialLink)
+void datResetSocialLinkDaysToReverse(s32 socialLink)
 {
     DatSocialLinkBlock* block;
     s32 valid;
@@ -4295,13 +4349,17 @@ void func_00171b50(s32 socialLink)
         secondValid = true;
     }
     K_ASSERT(secondValid, 0xAF0);
-    block->points[socialLink] = defaultPoints;
+    block->daysToReverse[socialLink] = defaultPoints;
 }
 
 /* W357 measured optimization_level 0: without nd10/object24 (MISMATCH), with nd0/object44 (MATCH); window 48; retained. */
 
+/* Sets or clears the link's reversed flag (flag 0x900 + link): the morning loop sets it when the countdown reaches 0,
+ * the soured-relationship mail and scripts set or clear it.
+ * Setting (when clear): counter + 1, countdown 0, flag set; always raises flag 0x987. Clearing: flag cleared, countdown
+ * back to the table default. The camp S.Link screen draws a reversed link's portrait flipped. */
 // FUN_00171C40
-void FUN_00171c40(s32 socialLink, s32 enabled)
+void datSetSocialLinkReversedFlag(s32 socialLink, s32 enabled)
 {
     DatSocialLinkBlock* block;
     s32 valid;
@@ -4355,7 +4413,7 @@ void FUN_00171c40(s32 socialLink, s32 enabled)
                 valid = true;
             }
             K_ASSERT(valid, 0xAF0);
-            block->points[socialLink] = 0;
+            block->daysToReverse[socialLink] = 0;
             datSetFlagOn(socialLink + 0x900);
         }
         datSetFlagOn(0x987);
@@ -4384,7 +4442,7 @@ void FUN_00171c40(s32 socialLink, s32 enabled)
             secondValid = true;
         }
         K_ASSERT(secondValid, 0xAF0);
-        block->points[socialLink] = defaultPoints;
+        block->daysToReverse[socialLink] = defaultPoints;
     }
 }
 
@@ -4413,6 +4471,8 @@ void FUN_00171e90(s32 socialLink, u16 value)
     }
 }
 
+/* Sets or clears the link's flag in bank 0x920: setting adds one to the link's counter, stamps today's day into
+ * dates[link] and sets the flag. */
 // FUN_00171F50
 void FUN_00171f50(s32 socialLink, s32 enabled)
 {
@@ -4505,6 +4565,8 @@ s32 FUN_00172160(s32 socialLink)
     return false;
 }
 
+/* Sets or clears the link's flag in bank 0x940 (and 0x988); clearing also drops the reversed flag (0x900) and restores
+ * the default days-to-reverse countdown. */
 // FUN_00172200
 void FUN_00172200(s32 socialLink, s32 enabled)
 {
@@ -4554,9 +4616,10 @@ void FUN_00172200(s32 socialLink, s32 enabled)
     defaultPoints = defaults[socialLink];
     block = SOCIAL_LINK_BLOCK;
     K_ASSERT(datIsSocialLinkIdValid((s16)socialLink) != 0, 0xAF0);
-    block->points[socialLink] = defaultPoints;
+    block->daysToReverse[socialLink] = defaultPoints;
 }
 
+/* Sets or clears flag A of rank 1..10 of a social link (flag 0x400 + link * 0x20 + rank - 1). */
 // FUN_001723A0
 void FUN_001723a0(s32 socialLink, s32 rank, s32 enabled)
 {
@@ -4588,6 +4651,7 @@ void FUN_001723a0(s32 socialLink, s32 rank, s32 enabled)
     datClearFlag(resourceId);
 }
 
+/* Sets or clears flag B of rank 1..10 of a social link (flag 0x410 + link * 0x20 + rank - 1). */
 // FUN_001724A0
 void FUN_001724a0(s32 socialLink, s32 rank, s32 enabled)
 {
@@ -4638,10 +4702,11 @@ void FUN_001725a0(s32 socialLink)
     K_ASSERT(valid, 0xC2E);
     if (FUN_00172660(socialLink) == 1)
     {
-        func_0016e410((s16)socialLink, socialLevel + 1);
+        datSetSocialLinkLevel((s16)socialLink, socialLevel + 1);
     }
 }
 
+/* True when a rank of the link has flag A set and flag B clear (ranks 1..10). */
 // FUN_00172660
 s32 FUN_00172660(s32 socialLink)
 {
@@ -4751,6 +4816,8 @@ void FUN_00172890(void)
     memset(&SOCIAL_LINK_BLOCK->event_1e4, 0, 0x38);
 }
 
+/* Stores a social link event record (0x38 bytes) as the pending event: clears the old one, copies it, sets
+ * FLG_COMU_EVENT_SET and the mode 0; asserts at most 4 prompts. */
 // FUN_001728D0
 void FUN_001728d0(const ComuSasoiCandidate* values)
 {
@@ -4807,7 +4874,7 @@ ComuSasoiCandidate* FUN_00172990(void)
 
 
 // FUN_001729A0
-s32 FUN_001729a0(void)
+s32 datHasPendingComuEvent(void)
 {
     return datIsFlagSet(FLG_COMU_EVENT_SET) == 1;
 }
@@ -4908,7 +4975,7 @@ s32 FUN_00172a50(s16 value)
 /* Retail globals shared by the Camp bridge state machines. */
 /* Retail accesses these flag words by absolute address. */
 
-/* Data bridge globals initialized by FUN_0016C010/FUN_0016C2F0. */
+/* Data bridge globals initialized by datPsModelLoadTable/datParseItemTblFile. */
 
 /* Unresolved retail helpers. Old-style declarations preserve the mixed-width
  * call ABI recovered from the stripped executable. */
@@ -5139,7 +5206,7 @@ void FUN_00172e50(s32 slot, s32 owner, s32 amount)
 }
 
 // FUN_00172F70
-s32 FUN_00172f70(s32* outSlot)
+s32 datFindDueDayEvent(s32* outSlot)
 {
     s32* records = SOCIAL_LINK_BLOCK->eventFlags;
     s32 currentDay = gGlobalWork.calendarWork.daysSinceApr5;
@@ -5164,6 +5231,9 @@ s32 FUN_00172f70(s32* outSlot)
 /* Retail forms the entry id and count addresses with base-first addu at 0x001730f4 and 0x001730fc.
  * As traced in matching-levers E.5, taking each element's address as a value gives this order;
  * direct member subscripts add the scaled index first at both sites. */
+/* Hands out the rewards of a registered day event slot: marks it claimed and gives entryIds[0 .. progress + 1] of its
+ * ComuDayEvent record.
+ * Consumables go to the shared stock (pc id -1), equipment into free gEquipmentStock slots. */
 // FUN_00173040
 void FUN_00173040(s32 slot)
 {
@@ -5194,7 +5264,7 @@ void FUN_00173040(s32 slot)
         count = *entryCountSlot;
         if (itemId >= ITEM_FIRST)
         {
-            func_00170860(-1, itemId, count);
+            datSetItemCount(-1, itemId, count);
         }
         else
         {

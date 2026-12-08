@@ -1268,7 +1268,7 @@ void func_0018c150(GsResourceWork* work)
     func_001159f0(inheritedGauge, work->resources[1], 1,
                  50.0f + gauge->position.valueF[0], 46.0f + gauge->position.valueF[1],
                  gauge->alpha, gauge->depth);
-    filled = datGetSp(pcId) * 32 / func_0016c670(pcId);
+    filled = datGetSp(pcId) * 32 / datGetMaxSp(pcId);
     if (filled != 32) {
         func_00113a30(gauge->depth - 3.0f, 0xffffff00,
                       50.0f + (gauge->position.valueF[0] + (f32)filled),
@@ -1334,7 +1334,7 @@ void func_0018c780(GsResourceWork* work)
     func_001159f0(inheritedGauge, work->resources[1], 1,
                  50.0f + gauge->position.valueF[0], 46.0f + gauge->position.valueF[1],
                  gauge->alpha, gauge->depth);
-    filled = datGetSp(pcId) * 32 / func_0016c670(pcId);
+    filled = datGetSp(pcId) * 32 / datGetMaxSp(pcId);
     if (filled != 32) {
         func_00113a30(gauge->depth - 3.0f, 0xffffff00,
                       50.0f + (gauge->position.valueF[0] + (f32)filled),
@@ -1436,7 +1436,7 @@ void func_0018ce50(GsResourceWork* work)
     func_001159f0(inheritedGauge, work->resources[1], 1,
                  50.0f + gauge->position.valueF[0], 46.0f + gauge->position.valueF[1],
                  gauge->alpha, gauge->depth);
-    filled = datGetSp(pcId) * 32 / func_0016c670(pcId);
+    filled = datGetSp(pcId) * 32 / datGetMaxSp(pcId);
     if (filled != 32) {
         func_00113a30(gauge->depth - 3.0f, 0xffffff00,
                       50.0f + (gauge->position.valueF[0] + (f32)filled),
@@ -1515,7 +1515,7 @@ void func_0018d320(GsResourceWork* work)
     func_001159f0(inheritedGauge, work->resources[1], 1,
                  50.0f + gauge->position.valueF[0], 46.0f + gauge->position.valueF[1],
                  gauge->alpha, gauge->depth);
-    filled = datGetSp(pcId) * 32 / func_0016c670(pcId);
+    filled = datGetSp(pcId) * 32 / datGetMaxSp(pcId);
     if (filled != 32) {
         func_00113a30(gauge->depth - 3.0f, 0xffffff00,
                       50.0f + (gauge->position.valueF[0] + (f32)filled),

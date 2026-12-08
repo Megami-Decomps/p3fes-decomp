@@ -23,10 +23,10 @@
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 
 
-void func_00171110(short, short);
+void datGetItemName(short, short);
 
 void FUN_003a4220(int param_1, ...);
-void FUN_00171c40(s32 socialLink, s32 enabled);
+void datSetSocialLinkReversedFlag(s32 socialLink, s32 enabled);
 void FUN_00172200(s32 socialLink, s32 enabled);
 u32 FUN_003c3f40(u32 param_1);
 extern ComuSasoiCandidate DAT_00958400;
@@ -53,7 +53,7 @@ u32 FUN_003c3f80(s32 socialLink);
 int FUN_003beca0(void* param_1);
 u16* FUN_003bee80(int param_1, int *param_2);
 void mtMiscStopSoundChannel(int channel, int fadeFrames);
-void func_0016e2b0(short, int);
+void datAddSocialLinkExp(short, int);
 /* Old-style on purpose: the retail call in scrComuSetDayEventValue evaluates its arguments in K&R order (the two gp loads, then the
  * values[slot] load before the slot move); the prototype in datSocialLink.h reorders them (nd 17). */
 void FUN_00172e50();
@@ -464,7 +464,7 @@ u32 scrComuStartDayEventForLink(void)
         for (i = 0; i < 4; i++) {
             linkSlot = &event->entryIds[i];
             linkId = (u16)*linkSlot;
-            func_00171110((s16)linkId, 2);
+            datGetItemName((s16)linkId, 2);
             FUN_003a4270(handle, i, linkId);
             FUN_003a4270(handle, i + 0xd, 2);
         }
@@ -525,7 +525,7 @@ u32 scrComu00360090(void)
 
     result = scrGetMesHandleIdx();
     K_ASSERT(result >= 0, 0x23d);
-    result = FUN_00172f70(&slot);
+    result = datFindDueDayEvent(&slot);
     if (result == 1) {
         sDat007ce5d4 = slot;
         scrSetIntReturnVal(1);
@@ -567,7 +567,7 @@ u32 scrComuGetLinkProgressCount(void)
         rankSlot = &event->entryValues[i];
         rank = *rankSlot;
 
-        func_00171110(linkId, 2);
+        datGetItemName(linkId, 2);
         FUN_003a4270(handle, i * 2, (short)linkId);
         FUN_003a4010(handle, i * 2 + 1, rank, 0);
         FUN_003a4270(handle, i + 0xd, 2);
@@ -661,7 +661,7 @@ u32 scrComu003604a0(void)
     if (isOpen == 0) {
         return 1;
     }
-    func_0016e2b0(socialLink, value);
+    datAddSocialLinkExp(socialLink, value);
     return 1;
 }
 
@@ -681,7 +681,7 @@ u32 scrComu00360570(void)
     }
     level = datGetSocialLinkLevel(socialLink);
     if (level > 0 && level < 10) {
-        func_0016e410(socialLink, level + 1);
+        datSetSocialLinkLevel(socialLink, level + 1);
     }
     return 1;
 }
@@ -702,7 +702,7 @@ u32 scrComu00360640(void)
     if (result == 0) {
         return 1;
     }
-    FUN_00171c40(socialLink, enabled != 0);
+    datSetSocialLinkReversedFlag(socialLink, enabled != 0);
     return 1;
 }
 
@@ -743,7 +743,7 @@ u32 scrComuGetLinkArcana(void)
         level = datGetSocialLinkLevel(socialLink);
     }
     FUN_003a4220(handle, 0, FUN_003c3f80(socialLink));
-    arcana = func_0016df30(socialLink);
+    arcana = datGetSocialLinkArcana(socialLink);
     FUN_003a4220(handle, 1, datCalcGetArcanaName(arcana));
     FUN_003a4010(handle, 2, level, 0);
     return 1;
@@ -838,7 +838,7 @@ u32 scrComu00360b70(void)
     handle = datIsSocialLinkIdValid(socialLink);
     K_ASSERT(handle != 0, 0x3d9);
     handle = scrGetMesHandleIdx();
-    found = func_0016dbc0(socialLink, &personaId);
+    found = datFindHeroPersonaForSocialLink(socialLink, &personaId);
     if (found == 1) {
         if (handle >= 0) {
             FUN_003a4220(handle, 0, datPersonaGetRow(personaId));

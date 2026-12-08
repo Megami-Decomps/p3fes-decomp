@@ -18,11 +18,11 @@
 #include "GameIds/arcanaIds.h"
 
 extern f32 sqrtf(f32);
-extern void* func_00170e90(s16 itemId);
+extern void* datGetSkillCardRecord(s16 itemId);
 /* W419 scenario prototype probe: datGetScenarioMode(void) changed datCalcGetUnitAffinity
  * nd2428/object4584 to nd2780/object4584; retained old-style declaration. */
 extern void datScriptSetCalculationResult(s32 value);
-s32 FUN_00300750(u16 pcId, u16 effect);
+s32 datCalcPcHasEquipmentEffect(u16 pcId, u16 equipEffectId);
 u8 FUN_00300b60(DatUnit* unit, u32 statId);
 s8 FUN_00300f60(DatUnit* unit, u8 index);
 void FUN_00301030(DatUnit* unit, u8 index, s8 level);
@@ -144,6 +144,8 @@ void datCalcSetSp(DatUnit* unit, u16 sp)
     unit->sp = sp;
 }
 
+/* Maximum HP of a unit: the base HP (enemy table row or the party level table) plus the HP Up skills' percentages of
+ * it, plus the flat HP of worn HP Up equipment (10..100 per piece); party members are capped at 999. */
 // FUN_002ffdf0
 u16 datCalcGetMaxHp(DatUnit* unit)
 {
@@ -163,7 +165,7 @@ u16 datCalcGetMaxHp(DatUnit* unit)
     else
     {
         K_ASSERT(pcId < PC_MAX, 172);
-        rawBaseHp = func_0016cc00((s16)pcId);
+        rawBaseHp = datGetBaseMaxHp((s16)pcId);
     }
     baseHp = rawBaseHp;
 
@@ -211,6 +213,8 @@ u16 datCalcGetMaxHp(DatUnit* unit)
     return (u16)result;
 }
 
+/* Maximum SP of a unit: the base SP (enemy table row or the party level table) plus the SP Up skills' percentages of
+ * it, plus the flat SP of worn SP Up equipment (10..100 per piece); party members are capped at 999. */
 // FUN_00300100
 u16 datCalcGetMaxSp(DatUnit* unit)
 {
@@ -235,7 +239,7 @@ u16 datCalcGetMaxSp(DatUnit* unit)
         {
             K_ASSERT(false, 0xc6);
         }
-        tableSp = (u16)func_0016ccb0((s16)baseSp);
+        tableSp = (u16)datGetBaseMaxSp((s16)baseSp);
     }
     baseSp = tableSp & 0xFFFF;
     if (datCalcHasSkill(unit, SKILL_SP_UP_1) != 0)
@@ -361,7 +365,7 @@ u32 datCalcClearBadStatus(DatUnit* unit, u32 badStatus)
 }
 #pragma pop
 
-/* Retail expands this into FUN_003068d0 (no caller before 0x3068d0 in this unit calls it); callee-scoped auto_inline. */
+/* Retail expands this into datCalcWouldSkillHaveEffect (no caller before 0x3068d0 in this unit calls it); callee-scoped auto_inline. */
 #pragma push
 #pragma auto_inline on
 // FUN_00300580
@@ -388,6 +392,7 @@ u32 datCalcGetUnitPhysicalCondition(DatUnit* unit)
 // W415 census recheck: datCalcHasSkill direct call sequence matches retail; no call-census defect.
 /* measured: datCalcHasSkill MATCH only with opt_loop_invariants on (MISMATCH nd 102 without). */
 #pragma opt_loop_invariants on
+/* True when the unit knows the skill: it is among its skills, or (party) the worn accessory's effect stands in for it. */
 // FUN_003005e0
 u32 datCalcHasSkill(DatUnit* unit, u16 skillId)
 {
@@ -417,7 +422,7 @@ u32 datCalcHasSkill(DatUnit* unit, u16 skillId)
         if (equipmentIdx >= 0)
         {
             equipmentId = datGetEquipmentId(pcId, equipmentIdx);
-            accessoryEffect = func_00170e40((s16)equipmentId);
+            accessoryEffect = datGetAccessoryRecord((s16)equipmentId);
 
             if (accessoryEffect != NULL && accessoryEffect->skillId == skillId)
             {
@@ -431,21 +436,21 @@ u32 datCalcHasSkill(DatUnit* unit, u16 skillId)
 #pragma opt_loop_invariants reset
 
 // FUN_00300700
-u32 func_00300700(DatUnit* unit, s16 skillId)
+u32 datCalcUnitHasItem(DatUnit* unit, s16 itemId)
 {
     s32 found;
     /* Retail's view in this function (config/retail_view_allowlist.txt): the u16 count is tested as the returned word, with the (u16) cast below as the only narrowing. */
-    extern u32 func_00170760();
+    extern u32 datGetItemCount();
 
     if ((unit->flags & UNIT_FLAG_ENEMY) != 0) {
         return 0;
     }
-    found = (u16)func_00170760((s16)unit->id, skillId);
+    found = (u16)datGetItemCount((s16)unit->id, itemId);
     return found > 0;
 }
 
 // FUN_00300750
-s32 FUN_00300750(u16 pcId, u16 effect)
+s32 datCalcPcHasEquipmentEffect(u16 pcId, u16 equipEffectId)
 {
     s32 pc;
     s16 equipmentIdx;
@@ -458,7 +463,7 @@ s32 FUN_00300750(u16 pcId, u16 effect)
 
     K_ASSERT(pcId < PC_MAX, 0x259);
     pc = (s16)pcId;
-    target = effect & 0xffff;
+    target = equipEffectId & 0xffff;
     equipmentIdx = datGetEquipmentIdx(pc, EQUIPMENT_TYPE_WEAPON);
     equipmentEffect = datGetEquipmentEffect(pc, equipmentIdx);
     if (target == (equipmentEffect & 0xff)) {
@@ -475,6 +480,8 @@ s32 FUN_00300750(u16 pcId, u16 effect)
 }
 
 
+/* Counts how many of a pc's worn weapon, armor and boots carry the equipment effect id (pc id version of
+ * datCalcCountEquipmentWithEffect). */
 // FUN_00300870
 u16 datCalcCountEquipmentWithEffectById(u16 pcId, u16 effect)
 {
@@ -514,6 +521,7 @@ u16 datCalcCountEquipmentWithEffectById(u16 pcId, u16 effect)
     return count;
 }
 
+/* Counts how many of a unit's worn weapon, armor and boots carry the equipment effect id; 0 for enemies. */
 // FUN_003009a0
 u16 datCalcCountEquipmentWithEffect(DatUnit* unit, u16 effect)
 {
@@ -565,7 +573,7 @@ u16 datCalcCountEquipmentWithEffect(DatUnit* unit, u16 effect)
 
 
 // FUN_00300af0
-s32 FUN_00300af0(u16 skillId)
+s32 datCalcIsSkillUsableInCamp(u16 skillId)
 {
     s32 index;
     BtlSkillData* skill;
@@ -644,6 +652,8 @@ u8 datCalcGetTotalStat(DatUnit* unit, u32 statId)
 
 
 
+/* Builds the PASSIVESKILL_FLAG_* mask of the recovery passives the unit has (Regenerate 1-3, Invigorate 1-3, Spring of
+ * Life 1-2), through datCalcHasSkill. */
 // FUN_00300d80
 u32 datCalcGetPassiveSkillFlags(DatUnit* unit)
 {
@@ -1588,7 +1598,7 @@ s8 datCalcFindExpiredBuff(DatUnit* unit)
 #pragma opt_lifetimes on
 extern u16* iGpffffb7a4;
 extern u16* iGpffffb7a8;
-extern s32 FUN_00300750(u16 pcId, u16 effect);
+extern s32 datCalcPcHasEquipmentEffect(u16 pcId, u16 equipEffectId);
 
 /* Equipment effect test with the enemy short-circuit, expanded in place by several functions of this unit. */
 static inline s32 datCalcUnitHasEquipmentEffect(DatUnit* unit, u16 effect)
@@ -1597,7 +1607,7 @@ static inline s32 datCalcUnitHasEquipmentEffect(DatUnit* unit, u16 effect)
     {
         return 0;
     }
-    return FUN_00300750(unit->id, effect);
+    return datCalcPcHasEquipmentEffect(unit->id, effect);
 }
 
 /* Equipment effect count with the enemy short-circuit, expanded in place by datCalcCalcDamage. */
@@ -2886,7 +2896,7 @@ u32 FUN_00306610(u16 skillId, DatUnit* user, DatUnit* target, u32 extra)
  * Runs the same calculations with the target's HP/SP and max values and returns whether the skill would change
  * anything (full HP/SP -> no effect). */
 // FUN_003068d0
-u32 FUN_003068d0(u16 skillId, DatUnit* user, DatUnit* target, u32 extra)
+u32 datCalcWouldSkillHaveEffect(u16 skillId, DatUnit* user, DatUnit* target, u32 extra)
 {
     DatUnit* userUnit;
     DatUnit* targetUnit;
@@ -3014,15 +3024,18 @@ FUN_00306bc0(u16 skillId, DatUnit* attacker, DatUnit* target, u32 mode, u32* out
   return result;
 }
 
+/* Unpacks an affinity table word: the high byte becomes AFFINITY_* flags and the low byte times 5 the rate; a missing
+ * rate defaults to 125 for weak (150 on the hard setting when `applyHardMode` is set), 100 for null / repel / absorb,
+ * 50 for resist. */
 // FUN_00306d90
-u32 func_00306d90(u16 flag, u16 skillId)
+u32 datCalcUnpackAffinity(u16 applyHardMode, u16 packedWord)
 {
   u32 highBits;
   s32 enabled;
   u32 lowScaled;
   u32 result;
 
-  lowScaled = skillId;
+  lowScaled = packedWord;
   highBits = (lowScaled & 0xff00) << 0x10;
   lowScaled = (lowScaled & 0xffff00ff) * 5;
   result = highBits | lowScaled;
@@ -3032,7 +3045,7 @@ u32 func_00306d90(u16 flag, u16 skillId)
       if (enabled == 0) {
         result = result | 0x7d;
       } else {
-        if (flag == 0) {
+        if (applyHardMode == 0) {
           highBits = 0x7d;
         } else {
           highBits = 0x96;
@@ -3090,7 +3103,7 @@ u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex)
     K_ASSERT(element < ELEMENT_COUNT && element >= 0, 0xd2c);
     if (!(unit->flags & 4))
     {
-        affinity = FUN_00173460(unit->id, (u16)elementIndex);
+        affinity = datPersonaGetAffinityByPcId(unit->id, (u16)elementIndex);
     }
     else
     {
@@ -3540,7 +3553,7 @@ short FUN_00308120(short kind, int elementMask)
 #pragma auto_inline on
 /* Attribute (element) of a skill; weapon skills use the unit's weapon or attack skill.
  * Attribute (element/damage kind) of a skill: for weapon skills (flags & 2) of a party member the equipped weapon's
- * attr (func_00170d60), of an enemy its attack skill's, else gDatSkillAttrTable[skillId].attr. */
+ * attr (datGetWeaponRecord), of an enemy its attack skill's, else gDatSkillAttrTable[skillId].attr. */
 // FUN_003082f0
 s16 datCalcGetSkillAttribute(DatUnit* unit, u16 skillId)
 {
@@ -3556,7 +3569,7 @@ s16 datCalcGetSkillAttribute(DatUnit* unit, u16 skillId)
       DatCalcWeapon* weapon;
       equipIdx = datGetEquipmentIdx((s16)unit->id, EQUIPMENT_TYPE_WEAPON);
       weaponId = datGetEquipmentId((s16)unit->id, equipIdx);
-      weapon = func_00170d60((s16)weaponId);
+      weapon = datGetWeaponRecord((s16)weaponId);
       return weapon->attr;
     }
   }
@@ -3753,7 +3766,7 @@ u16 datCalcGetAttackSkillId(DatUnit* unit)
   }
   equipIdx = datGetEquipmentIdx((s16)unit->id, EQUIPMENT_TYPE_WEAPON);
   weaponId = datGetEquipmentId((s16)unit->id, equipIdx);
-  weapon = func_00170d60((s16)weaponId);
+  weapon = datGetWeaponRecord((s16)weaponId);
   switch (weapon->attr) {
   case 0:
     return 0;
@@ -3877,7 +3890,7 @@ u32 datCalcGetHeldWeaponType(DatUnit* unit)
         case PC_HERO:
             weaponIdx = datGetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_WEAPON);
             weaponId = datGetEquipmentId(PC_HERO, weaponIdx);
-            weapon = func_00170d60((s16)weaponId);
+            weapon = datGetWeaponRecord((s16)weaponId);
             category = weapon->category;
 
             switch (category)
@@ -4021,8 +4034,8 @@ u32 FUN_00309080(DatUnit* unit, u8 which)
     u16 id;
     s32 equipmentIdx;
     /* Retail's views in this function (config/retail_view_allowlist.txt): the returned halfword is handed on as the full word, with no andi 0xFFFF. */
-    extern u32 func_0016f9f0(s16 pcId, s32 equipmentIdx);
-    extern u32 func_0016fae0(s16 pcId, s32 equipmentIdx);
+    extern u32 datGetEquipmentAttack(s16 pcId, s32 equipmentIdx);
+    extern u32 datGetEquipmentAccuracy(s16 pcId, s32 equipmentIdx);
 
     if ((unit->flags & UNIT_FLAG_ENEMY) != 0) {
         id = unit->id;
@@ -4042,9 +4055,9 @@ u32 FUN_00309080(DatUnit* unit, u8 which)
         equipmentIdx = datGetEquipmentIdx((s16)id, EQUIPMENT_TYPE_WEAPON);
         switch (which) {
         case 0:
-            return func_0016f9f0((s16)id, equipmentIdx);
+            return datGetEquipmentAttack((s16)id, equipmentIdx);
         case 1:
-            return func_0016fae0((s16)id, equipmentIdx);
+            return datGetEquipmentAccuracy((s16)id, equipmentIdx);
         default:
             K_ASSERT(false, 0x111f);
         }
@@ -4062,8 +4075,8 @@ u32 FUN_00309250(DatUnit* unit, u8 which)
     u16 id;
     s16 equipmentIdx;
     /* Retail's views in this function (config/retail_view_allowlist.txt): the returned halfword is handed on as the full word, with no andi 0xFFFF. */
-    extern u32 func_0016fcc0(s16 pcId, s32 equipmentIdx);
-    extern u32 func_0016fbd0(s16 pcId, s32 equipmentIdx);
+    extern u32 datGetEquipmentEvasion(s16 pcId, s32 equipmentIdx);
+    extern u32 datGetEquipmentDefense(s16 pcId, s32 equipmentIdx);
     /* Retail's view in this function (config/retail_view_allowlist.txt): the s16 index is taken from the returned word, with no sll/sra. */
     extern u32 datGetEquipmentIdx();
 
@@ -4082,10 +4095,10 @@ u32 FUN_00309250(DatUnit* unit, u8 which)
         switch (which) {
         case 0:
             equipmentIdx = datGetEquipmentIdx((s16)id, EQUIPMENT_TYPE_BOOTS);
-            return func_0016fcc0((s16)id, equipmentIdx);
+            return datGetEquipmentEvasion((s16)id, equipmentIdx);
         case 1:
             equipmentIdx = datGetEquipmentIdx((s16)id, EQUIPMENT_TYPE_ARMOR);
-            return func_0016fbd0((s16)id, equipmentIdx);
+            return datGetEquipmentDefense((s16)id, equipmentIdx);
         default:
             K_ASSERT(false, 0x114b);
         }
@@ -4797,8 +4810,12 @@ datCalcCheckKnockDown(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outco
 
 /* `hitKind` and `options` are never read: the call at 002d6c34 (btlTargetCalcActionResults) sets $a4 and $a5 as well, and the
  * outcome is an unsigned halfword there (an s16 view re-extends it with dsll32/dsra32). */
+/* Rolls whether the attacker stumbles (slips) after a physical skill missed a target: 70% for party members, 100% for
+ * enemies, 80 / 50 / 0 with the stumble-reduce (low / high) and stumble-prevent equipment effects.
+ * Not for downed targets, the hero's ranged weapons or Yukari and Aigis. The result becomes flag 4 of the target
+ * result: the attacker plays a recover animation under the ATTACK_SLIP camera state. */
 // FUN_0030b210
-u32 FUN_0030b210(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outcome, u16 hitKind, u32 options)
+u32 datCalcRollStumbleOnMiss(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outcome, u16 hitKind, u32 options)
 {
     u16 chance;
     s32 roll;
@@ -4870,6 +4887,8 @@ u32 FUN_0030b210(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outcome, u
 
 
 
+/* Affinity flags of a unit for a skill's element: 0 for element -1, 100 for the non-damage elements, else
+ * datCalcGetUnitAffinity. */
 // FUN_0030b4b0
 u32 FUN_0030b4b0(DatUnit* attacker, s16 element)
 {
@@ -4961,7 +4980,7 @@ s16 FUN_0030b640(DatUnit* unit, u16 skillId)
         }
         else
         {
-            hasItem = func_00170760(unit->id, 0xfc7) > 0;
+            hasItem = datGetItemCount(unit->id, 0xfc7) > 0;
         }
         if (hasItem != 0)
         {
@@ -4996,7 +5015,7 @@ s16 FUN_0030b640(DatUnit* unit, u16 skillId)
         }
         else
         {
-            hasItem = func_00170760(unit->id, 0xfc7) > 0;
+            hasItem = datGetItemCount(unit->id, 0xfc7) > 0;
         }
         if (hasItem != 0)
         {
@@ -5099,7 +5118,7 @@ u16 datCalcGetSkillCardSkillId(u16 itemId)
 {
   DatCalcSkillCard* card;
 
-  card = (DatCalcSkillCard*)func_00170e90(itemId);
+  card = (DatCalcSkillCard*)datGetSkillCardRecord(itemId);
   return card->skillId;
 }
 
@@ -5372,7 +5391,7 @@ void datCalcInitializeCharacter(u16 characterId)
     id = (s16)characterId;
     value = (s16)datGetMaxHp(id);
     datSetHp(id, value);
-    value = (s16)func_0016c670(id);
+    value = (s16)datGetMaxSp(id);
     datSetSp(id, value);
     datClearBadStatus(id, -1);
 }

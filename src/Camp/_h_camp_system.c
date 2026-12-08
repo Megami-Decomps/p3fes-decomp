@@ -1977,7 +1977,7 @@ u32 FUN_00156E80(CampMenuDrawItem* items, MaestroBlobNode** resources, s32 scrol
 #include "Event/Fcl/fclPublic.h"
 #include "Event/Fcl/fclShopTypes.h"
 
-extern s16* FUN_0017c670(s32 index);
+extern s16* datGetRequestSlotValue(s32 index);
 extern int sprintf(char* dest, const char* format, ...);
 
 /* Keep the three quest rows and the two reward-icon paths in retail order.
@@ -2066,7 +2066,7 @@ void FUN_00156F80(CampMenuDrawItem* item, MaestroBlobNode** resources, s32 mode,
         for (; row < 3; row++) {
             f32 textX = (120.0f + item->x) - 60.0f;
             f32 textY = ((102.0f + item->y) - 108.0f) + (f32)row * 35.0f - 3.0f;
-            slot = FUN_0017c670(row);
+            slot = datGetRequestSlotValue(row);
             if (slot != NULL) {
                 if (selected == row) {
                     if (FUN_00403380(*slot) == 2) {
@@ -2225,7 +2225,7 @@ void FUN_00156F80(CampMenuDrawItem* item, MaestroBlobNode** resources, s32 mode,
         break;
     case 10:
         textShade = 0xffU - item->alpha;
-        slot = FUN_0017c670(selected);
+        slot = datGetRequestSlotValue(selected);
         if (slot != NULL) {
             s32 slotId = *slot;
             dat0017c6e0((s32)item->x, (s32)(item->y - 2.0f - 3.0f), (s32)item->scale,
@@ -2247,7 +2247,7 @@ void FUN_00156F80(CampMenuDrawItem* item, MaestroBlobNode** resources, s32 mode,
         s16 rewardCategory;
 
         textShade = 255 - item->alpha;
-        slot = FUN_0017c670(selected);
+        slot = datGetRequestSlotValue(selected);
         if (slot == NULL) {
             progress = 0;
             for (row = 0; row < 5; row++) {
@@ -2266,14 +2266,14 @@ void FUN_00156F80(CampMenuDrawItem* item, MaestroBlobNode** resources, s32 mode,
             reward = FUN_00403880(*slot);
             switch (reward->kind) {
             case 0: {
-                switch (func_00171250(reward->value.item.id)) {
+                switch (datGetItemCategory(reward->value.item.id)) {
                 case 4:
                     spriteFrame = 0x1b;
                     func_001159f0(inheritedParent, gCampResources[0], spriteFrame, item->x, item->y,
                                   item->alpha, item->scale);
                     rewardCategory = reward->value.item.category;
                     rewardId = (s16)reward->value.item.id;
-                    sprintf(text, sCampHpNameFormat, func_00171110(rewardId, rewardCategory));
+                    sprintf(text, sCampHpNameFormat, datGetItemName(rewardId, rewardCategory));
                     width = FUN_003b2cb0((s32)(154.0f + item->x - 119.0f), (s32)(2.0f + (9.0f + item->y)),
                                          item->scale, textShade | 0xffffff00u, 6, 1, text,
                                          0x11, 0);
@@ -2299,20 +2299,20 @@ void FUN_00156F80(CampMenuDrawItem* item, MaestroBlobNode** resources, s32 mode,
                     break;
                 default: {
                     s32 itemCategory;
-                    const void* data = func_00170ed0(reward->value.item.id, &itemCategory);
+                    const void* data = datGetItemRecord(reward->value.item.id, &itemCategory);
                     u32 itemType = 0;
                     switch (itemCategory) {
                     case 0:
-                        itemType = ((const DatResource0*)data)->type;
+                        itemType = ((const DatWeaponRecord*)data)->type;
                         break;
                     case 1:
-                        itemType = ((const DatResource1*)data)->type;
+                        itemType = ((const DatArmorRecord*)data)->type;
                         break;
                     case 2:
-                        itemType = ((const DatResource2*)data)->type;
+                        itemType = ((const DatFootwearRecord*)data)->type;
                         break;
                     case 3:
-                        itemType = ((const DatResource3*)data)->type;
+                        itemType = ((const DatAccessoryRecord*)data)->type;
                         break;
                     }
                     spriteFrame = FUN_0012df50(itemType) * 2 + 1;
@@ -2320,7 +2320,7 @@ void FUN_00156F80(CampMenuDrawItem* item, MaestroBlobNode** resources, s32 mode,
                                   item->alpha, item->scale);
                     rewardCategory = reward->value.item.category;
                     rewardId = (s16)reward->value.item.id;
-                    sprintf(text, sCampHpNameFormat, func_00171110(rewardId, rewardCategory));
+                    sprintf(text, sCampHpNameFormat, datGetItemName(rewardId, rewardCategory));
                     width = FUN_003b2cb0((s32)(154.0f + item->x - 119.0f), (s32)(2.0f + (9.0f + item->y)),
                                          item->scale, textShade | 0xffffff00u, 6, 1, text,
                                          0x11, 0);
@@ -3234,18 +3234,18 @@ void FUN_0015C520(CampSkillEntryPool* pool, s32 target)
     skillId = pool->items[index].skillId;
     priorPersona = gGlobalWork.heroPersona.equippedPersona;
     datPersonaSetEquippedHeroPersona((s16)pool->items[index].personaIndex);
-    if (FUN_0017b660(1, skillId) == 0) {
+    if (datGetPcSkillUsability(1, skillId) == 0) {
         if (target == -2) {
-            FUN_0017b860(1, 1, skillId, 0);
+            datApplyPcSkill(1, 1, skillId, 0);
             for (slot = 0; slot < 3; slot++) {
                 if (datGetPartyId(slot) != 0 && K_FldEvent_IsCharNearHeroBeforeBtl(datGetPartyId(slot)) != 0 &&
-                    FUN_0017bc20(1, datGetPartyId(slot), skillId, 0) == 0) {
-                    FUN_0017b860(1, datGetPartyId(slot), skillId, 0);
+                    datCanPcSkillTakeEffect(1, datGetPartyId(slot), skillId, 0) == 0) {
+                    datApplyPcSkill(1, datGetPartyId(slot), skillId, 0);
                 }
             }
         } else if (target == 0) {
-            if (K_FldEvent_IsCharNearHeroBeforeBtl(1) != 0 && FUN_0017bc20(1, 1, skillId, 0) == 0) {
-                FUN_0017b860(1, 1, skillId, 0);
+            if (K_FldEvent_IsCharNearHeroBeforeBtl(1) != 0 && datCanPcSkillTakeEffect(1, 1, skillId, 0) == 0) {
+                datApplyPcSkill(1, 1, skillId, 0);
             }
         } else {
             counted = 0;
@@ -3254,8 +3254,8 @@ void FUN_0015C520(CampSkillEntryPool* pool, s32 target)
                     counted++;
                     if (target == counted) {
                         if (K_FldEvent_IsCharNearHeroBeforeBtl(datGetPartyId(slot)) != 0 &&
-                            FUN_0017bc20(1, datGetPartyId(slot), skillId, 0) == 0) {
-                            FUN_0017b860(1, datGetPartyId(slot), skillId, 0);
+                            datCanPcSkillTakeEffect(1, datGetPartyId(slot), skillId, 0) == 0) {
+                            datApplyPcSkill(1, datGetPartyId(slot), skillId, 0);
                         }
                         break;
                     }
@@ -3297,18 +3297,18 @@ void FUN_0015C840(CampSkillEntryPool* pool)
                     for (index = 0; index < count; index++) {
                         if (pool->items[index].skillId == persona->skills[slot]) {
                             other = datPersonaGetHeroPersona(pool->items[index].personaIndex);
-                            if ((FUN_00173660(persona, 1) & 0xff) > (FUN_00173660(other, 1) & 0xff)) {
+                            if ((datPersonaGetStatWithEquipment(persona, 1) & 0xff) > (datPersonaGetStatWithEquipment(other, 1) & 0xff)) {
                                 pool->items[index].skillId = persona->skills[slot];
                                 pool->items[index].personaIndex = personaIndex;
                                 pool->items[index].personaId = persona->id;
                                 if (FUN_0017b480(persona->skills[slot]) != 2) {
-                                    switch (FUN_0017b500(1, persona->skills[slot]) & 0xffff) {
+                                    switch (datGetPcSkillCostType(1, persona->skills[slot]) & 0xffff) {
                                     case 1:
                                         pool->items[index].spCost = 0;
-                                        pool->items[index].hpCost = FUN_0017b5b0(1, persona->skills[slot]);
+                                        pool->items[index].hpCost = datGetPcSkillCost(1, persona->skills[slot]);
                                         break;
                                     case 2:
-                                        pool->items[index].spCost = FUN_0017b5b0(1, persona->skills[slot]);
+                                        pool->items[index].spCost = datGetPcSkillCost(1, persona->skills[slot]);
                                         pool->items[index].hpCost = 0;
                                         break;
                                     }
@@ -3326,13 +3326,13 @@ void FUN_0015C840(CampSkillEntryPool* pool)
                         pool->items[count].personaIndex = personaIndex;
                         pool->items[count].personaId = persona->id;
                         if (FUN_0017b480(persona->skills[slot]) != 2) {
-                            switch (FUN_0017b500(1, persona->skills[slot]) & 0xffff) {
+                            switch (datGetPcSkillCostType(1, persona->skills[slot]) & 0xffff) {
                             case 1:
                                 pool->items[index].spCost = 0;
-                                pool->items[index].hpCost = FUN_0017b5b0(1, persona->skills[slot]);
+                                pool->items[index].hpCost = datGetPcSkillCost(1, persona->skills[slot]);
                                 break;
                             case 2:
-                                pool->items[index].spCost = FUN_0017b5b0(1, persona->skills[slot]);
+                                pool->items[index].spCost = datGetPcSkillCost(1, persona->skills[slot]);
                                 pool->items[index].hpCost = 0;
                                 break;
                             }
@@ -3413,7 +3413,7 @@ void FUN_0015CE50(CampSystemPosition position, f32 depth, CampSkillEntryPool* po
         if (row == pool->selectedItem) {
             atlas = gCampResources[0];
             rowY = row * 26;
-            func_001159f0(inheritedParent, atlas, FUN_0017d2e0((u16)pool->items[item].skillId) + 0x20,
+            func_001159f0(inheritedParent, atlas, datGetSkillIconIndex((u16)pool->items[item].skillId) + 0x20,
                           15.0f + position.x, 2.0f + position.y + (f32)rowY, alpha, depth);
             sprintf(text, sCampHpNameFormat, datCalcGetSkillName(pool->items[pool->firstVisibleItem + row].skillId));
             frFontDrawTextEffect((s32)(55.0f + (s32)position.x), (s32)(14.0f + (1.0f + (s32)position.y + rowY)), depth,
@@ -3451,7 +3451,7 @@ void FUN_0015CE50(CampSystemPosition position, f32 depth, CampSkillEntryPool* po
         } else {
             atlas = gCampResources[0];
             rowY = row * 26;
-            func_00115bc0(inheritedParent, atlas, FUN_0017d2e0((u16)pool->items[item].skillId) + 0x2f,
+            func_00115bc0(inheritedParent, atlas, datGetSkillIconIndex((u16)pool->items[item].skillId) + 0x2f,
                           15.0f + position.x, 2.0f + position.y + (f32)rowY, alpha, 0x20, 0x43, 0x78, depth);
             sprintf(text, sCampHpNameFormat, datCalcGetSkillName(pool->items[pool->firstVisibleItem + row].skillId));
             frFontDrawTextEffect((s32)(55.0f + (s32)position.x), (s32)(14.0f + (1.0f + (s32)position.y + rowY)), depth,
@@ -4170,7 +4170,7 @@ void FUN_0015FA90(CampDrawRecord* record, s32 index, CampSystemDrawWork* work)
         func_00115ad0(inheritedParent, H_Maestro_001120a0(2), remaining % 10 + 11, 32.0f + record->position.x, record->position.y, 0x27,
                       record->alpha, record->depth);
         pcId = work->partyIds[slot];
-        fill = 76 - datGetSp(pcId) * 76 / func_0016c670(pcId);
+        fill = 76 - datGetSp(pcId) * 76 / datGetMaxSp(pcId);
         func_001159f0(inheritedParent, gCampScreenSprites[1], 0xd, 50.0f + record->position.x, 2.0f + record->position.y, record->alpha,
                       record->depth);
         func_001159f0(inheritedParent, gCampScreenSprites[1], 0xc, 55.0f + record->position.x, (2.0f + record->position.y) - 1.0f,
@@ -4486,10 +4486,10 @@ void* h_campSystemUpdateNewCampSkillDrawTask(KwlnTask* task)
                     u32 skillId = pool->items[index].skillId;
                     s16 priorPersona = gGlobalWork.heroPersona.equippedPersona;
                     datPersonaSetEquippedHeroPersona((s16)pool->items[index].personaIndex);
-                    if (FUN_0017b480(skillId) != 2 && FUN_0017b660(1, skillId) == 0 &&
-                        dat0017b4e0(skillId) == 1) {
+                    if (FUN_0017b480(skillId) != 2 && datGetPcSkillUsability(1, skillId) == 0 &&
+                        datIsSkillUsableInCamp(skillId) == 1) {
                         sdkSndStartStream(0, 0, 0, 1);
-                        work->selectedKind = FUN_0017bb40(skillId);
+                        work->selectedKind = datGetSkillKind(skillId);
                         if (work->selectedKind != 3) {
                             if (work->selectedKind == 0) {
                                 work->cursor = 0;
@@ -4574,7 +4574,7 @@ void* h_campSystemUpdateNewCampSkillDrawTask(KwlnTask* task)
                 if (work->selectedKind == 0) {
                     s32 member = work->partyIds[oldCursor];
                     if (K_FldEvent_IsCharNearHeroBeforeBtl(member) != 0 &&
-                        FUN_0017bc20(1, member, skillId, 0) == 0) {
+                        datCanPcSkillTakeEffect(1, member, skillId, 0) == 0) {
                         sdkSndStartStream(1, 0, 3, 1);
                         FUN_0015C520(work->entryPool, work->cursor);
                         work->state = 10;
@@ -4589,7 +4589,7 @@ void* h_campSystemUpdateNewCampSkillDrawTask(KwlnTask* task)
                         s32* idSlot = &work->partyIds[memberIndex];
                         s32 member = *idSlot;
                         if (K_FldEvent_IsCharNearHeroBeforeBtl(member) != 0 &&
-                            FUN_0017bc20(1, member, skillId, 0) == 0) {
+                            datCanPcSkillTakeEffect(1, member, skillId, 0) == 0) {
                             available = 1;
                         }
                     }
@@ -4677,7 +4677,7 @@ typedef struct CampHelpPaths
 /* Retail globals shared by the Camp bridge state machines. */
 /* Retail accesses these flag words by absolute address. */
 
-/* Data bridge globals initialized by FUN_0016C010/FUN_0016C2F0. */
+/* Data bridge globals initialized by datPsModelLoadTable/datParseItemTblFile. */
 
 /* Unresolved retail helpers. Old-style declarations preserve the mixed-width
  * call ABI recovered from the stripped executable. */
@@ -5091,8 +5091,8 @@ void FUN_00161d90(GsTransition* record, s32 index, CampSkillInnerWork* work)
 
     switch (index) {
     case 2: {
-        s32 attack = func_0016f9f0(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_WEAPON));
-        s32 accuracy = func_0016fae0(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_WEAPON));
+        s32 attack = datGetEquipmentAttack(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_WEAPON));
+        s32 accuracy = datGetEquipmentAccuracy(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_WEAPON));
         func_001159f0(inheritedParent, gCampResources[9], 0x24, record->position.valueF[0] - 15.0f,
                       4.0f + record->position.valueF[1], record->alpha, record->depth);
         if (work->category == 0 && work->commandFlags == 0) {
@@ -5102,12 +5102,12 @@ void FUN_00161d90(GsTransition* record, s32 index, CampSkillInnerWork* work)
             func_001159f0(inheritedParent, gCampResources[9], 0x2a, record->position.valueF[0] - 15.0f,
                           record->position.valueF[1] - 3.0f, record->alpha, record->depth);
             equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_WEAPON);
-            func_00115bc0(inheritedParent, gCampResources[0], FUN_0012df50(func_0016f720(work->pcId, equipment)) * 2,
+            func_00115bc0(inheritedParent, gCampResources[0], FUN_0012df50(datGetEquipmentType(work->pcId, equipment)) * 2,
                           record->position.valueF[0], record->position.valueF[1], record->alpha, 0x20, 0x43, 0x78, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
             {
-                s32 effect = func_0016f810(work->pcId, equipment);
-                const char* name = func_00171110(id, effect);
+                s32 effect = datGetEquipmentRank(work->pcId, equipment);
+                const char* name = datGetItemName(id, effect);
                 sprintf(text, sCampHpNameFormat, name);
             }
             {
@@ -5136,12 +5136,12 @@ void FUN_00161d90(GsTransition* record, s32 index, CampSkillInnerWork* work)
             s16 id;
 
             equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_WEAPON);
-            func_001159f0(inheritedParent, gCampResources[0], FUN_0012df50(func_0016f720(work->pcId, equipment)) * 2 + 1,
+            func_001159f0(inheritedParent, gCampResources[0], FUN_0012df50(datGetEquipmentType(work->pcId, equipment)) * 2 + 1,
                           record->position.valueF[0], record->position.valueF[1], record->alpha, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
             {
-                s32 effect = func_0016f810(work->pcId, equipment);
-                const char* name = func_00171110(id, effect);
+                s32 effect = datGetEquipmentRank(work->pcId, equipment);
+                const char* name = datGetItemName(id, effect);
                 sprintf(text, sCampHpNameFormat, name);
             }
             {
@@ -5167,7 +5167,7 @@ void FUN_00161d90(GsTransition* record, s32 index, CampSkillInnerWork* work)
         return;
     }
     case 3: {
-        s32 defense = func_0016fbd0(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_ARMOR));
+        s32 defense = datGetEquipmentDefense(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_ARMOR));
         func_001159f0(inheritedParent, gCampResources[9], 0x24, record->position.valueF[0] - 15.0f,
                       4.0f + record->position.valueF[1], record->alpha, record->depth);
         if (work->category == 1 && work->commandFlags == 0) {
@@ -5177,12 +5177,12 @@ void FUN_00161d90(GsTransition* record, s32 index, CampSkillInnerWork* work)
             func_001159f0(inheritedParent, gCampResources[9], 0x2a, record->position.valueF[0] - 15.0f,
                           record->position.valueF[1] - 3.0f, record->alpha, record->depth);
             equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_ARMOR);
-            func_00115bc0(inheritedParent, gCampResources[0], FUN_0012df50(func_0016f720(work->pcId, equipment)) * 2,
+            func_00115bc0(inheritedParent, gCampResources[0], FUN_0012df50(datGetEquipmentType(work->pcId, equipment)) * 2,
                           record->position.valueF[0], record->position.valueF[1], record->alpha, 0x20, 0x43, 0x78, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
             {
-                s32 effect = func_0016f810(work->pcId, equipment);
-                const char* name = func_00171110(id, effect);
+                s32 effect = datGetEquipmentRank(work->pcId, equipment);
+                const char* name = datGetItemName(id, effect);
                 sprintf(text, sCampHpNameFormat, name);
             }
             {
@@ -5205,12 +5205,12 @@ void FUN_00161d90(GsTransition* record, s32 index, CampSkillInnerWork* work)
             s16 id;
 
             equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_ARMOR);
-            func_001159f0(inheritedParent, gCampResources[0], FUN_0012df50(func_0016f720(work->pcId, equipment)) * 2 + 1,
+            func_001159f0(inheritedParent, gCampResources[0], FUN_0012df50(datGetEquipmentType(work->pcId, equipment)) * 2 + 1,
                           record->position.valueF[0], record->position.valueF[1], record->alpha, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
             {
-                s32 effect = func_0016f810(work->pcId, equipment);
-                const char* name = func_00171110(id, effect);
+                s32 effect = datGetEquipmentRank(work->pcId, equipment);
+                const char* name = datGetItemName(id, effect);
                 sprintf(text, sCampHpNameFormat, name);
             }
             {
@@ -5230,7 +5230,7 @@ void FUN_00161d90(GsTransition* record, s32 index, CampSkillInnerWork* work)
         return;
     }
     case 4: {
-        s32 evasion = func_0016fcc0(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_BOOTS));
+        s32 evasion = datGetEquipmentEvasion(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_BOOTS));
         func_001159f0(inheritedParent, gCampResources[9], 0x24, record->position.valueF[0] - 15.0f,
                       4.0f + record->position.valueF[1], record->alpha, record->depth);
         if (work->category == 2 && work->commandFlags == 0) {
@@ -5240,12 +5240,12 @@ void FUN_00161d90(GsTransition* record, s32 index, CampSkillInnerWork* work)
             func_001159f0(inheritedParent, gCampResources[9], 0x2a, record->position.valueF[0] - 15.0f,
                           record->position.valueF[1] - 3.0f, record->alpha, record->depth);
             equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_BOOTS);
-            func_00115bc0(inheritedParent, gCampResources[0], FUN_0012df50(func_0016f720(work->pcId, equipment)) * 2,
+            func_00115bc0(inheritedParent, gCampResources[0], FUN_0012df50(datGetEquipmentType(work->pcId, equipment)) * 2,
                           record->position.valueF[0], record->position.valueF[1], record->alpha, 0x20, 0x43, 0x78, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
             {
-                s32 effect = func_0016f810(work->pcId, equipment);
-                const char* name = func_00171110(id, effect);
+                s32 effect = datGetEquipmentRank(work->pcId, equipment);
+                const char* name = datGetItemName(id, effect);
                 sprintf(text, sCampHpNameFormat, name);
             }
             {
@@ -5268,12 +5268,12 @@ void FUN_00161d90(GsTransition* record, s32 index, CampSkillInnerWork* work)
             s16 id;
 
             equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_BOOTS);
-            func_001159f0(inheritedParent, gCampResources[0], FUN_0012df50(func_0016f720(work->pcId, equipment)) * 2 + 1,
+            func_001159f0(inheritedParent, gCampResources[0], FUN_0012df50(datGetEquipmentType(work->pcId, equipment)) * 2 + 1,
                           record->position.valueF[0], record->position.valueF[1], record->alpha, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
             {
-                s32 effect = func_0016f810(work->pcId, equipment);
-                const char* name = func_00171110(id, effect);
+                s32 effect = datGetEquipmentRank(work->pcId, equipment);
+                const char* name = datGetItemName(id, effect);
                 sprintf(text, sCampHpNameFormat, name);
             }
             {
@@ -5302,12 +5302,12 @@ void FUN_00161d90(GsTransition* record, s32 index, CampSkillInnerWork* work)
             func_001159f0(inheritedParent, gCampResources[9], 0x2a, record->position.valueF[0] - 15.0f,
                           record->position.valueF[1] - 3.0f, record->alpha, record->depth);
             equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_ACCESSORY);
-            func_00115bc0(inheritedParent, gCampResources[0], FUN_0012df50(func_0016f720(work->pcId, equipment)) * 2,
+            func_00115bc0(inheritedParent, gCampResources[0], FUN_0012df50(datGetEquipmentType(work->pcId, equipment)) * 2,
                           record->position.valueF[0], record->position.valueF[1], record->alpha, 0x20, 0x43, 0x78, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
             {
-                s32 effect = func_0016f810(work->pcId, equipment);
-                const char* name = func_00171110(id, effect);
+                s32 effect = datGetEquipmentRank(work->pcId, equipment);
+                const char* name = datGetItemName(id, effect);
                 sprintf(text, sCampHpNameFormat, name);
             }
             {
@@ -5324,12 +5324,12 @@ void FUN_00161d90(GsTransition* record, s32 index, CampSkillInnerWork* work)
             s16 id;
 
             equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_ACCESSORY);
-            func_001159f0(inheritedParent, gCampResources[0], FUN_0012df50(func_0016f720(work->pcId, equipment)) * 2 + 1,
+            func_001159f0(inheritedParent, gCampResources[0], FUN_0012df50(datGetEquipmentType(work->pcId, equipment)) * 2 + 1,
                           record->position.valueF[0], record->position.valueF[1], record->alpha, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
             {
-                s32 effect = func_0016f810(work->pcId, equipment);
-                const char* name = func_00171110(id, effect);
+                s32 effect = datGetEquipmentRank(work->pcId, equipment);
+                const char* name = datGetItemName(id, effect);
                 sprintf(text, sCampHpNameFormat, name);
             }
             {
@@ -5422,11 +5422,11 @@ void FUN_00163330(GsTransition* record, s32 index, CampSkillInnerWork* work)
         break;
     case 2: {
         s32 equipment = datGetEquipmentIdx(work->pcId, work->category);
-        s32 icon = FUN_0012df50(func_0016f720(work->pcId, equipment));
+        s32 icon = FUN_0012df50(datGetEquipmentType(work->pcId, equipment));
         s16 id = datGetEquipmentId(work->pcId, equipment);
         {
-            s32 effect = func_0016f810(work->pcId, equipment);
-            const char* name = func_00171110(id, effect);
+            s32 effect = datGetEquipmentRank(work->pcId, equipment);
+            const char* name = datGetItemName(id, effect);
             sprintf(text, sCampHpNameFormat, name);
         }
 
@@ -5447,11 +5447,11 @@ void FUN_00163330(GsTransition* record, s32 index, CampSkillInnerWork* work)
             digits.x = 434.0f + record->position.valueF[0];
             digits.y = 15.0f + record->position.valueF[1];
             FUN_0012e170(H_Maestro_001120a0(1), 0xb, digits, (s32)record->depth,
-                         0xff, 0xff, 0xff, record->alpha, func_0016f9f0(work->pcId, equipment), 3);
+                         0xff, 0xff, 0xff, record->alpha, datGetEquipmentAttack(work->pcId, equipment), 3);
             digits.x = 525.0f + record->position.valueF[0];
             digits.y = 15.0f + record->position.valueF[1];
             FUN_0012e170(H_Maestro_001120a0(1), 0xb, digits, (s32)record->depth,
-                         0xff, 0xff, 0xff, record->alpha, func_0016fae0(work->pcId, equipment), 3);
+                         0xff, 0xff, 0xff, record->alpha, datGetEquipmentAccuracy(work->pcId, equipment), 3);
             break;
         case 1:
             func_001159f0(inheritedParent, work->resource1, 0x18, record->position.valueF[0], record->position.valueF[1],
@@ -5469,7 +5469,7 @@ void FUN_00163330(GsTransition* record, s32 index, CampSkillInnerWork* work)
             digits.x = 434.0f + record->position.valueF[0];
             digits.y = 15.0f + record->position.valueF[1];
             FUN_0012e170(H_Maestro_001120a0(1), 0xb, digits, (s32)record->depth,
-                         0xff, 0xff, 0xff, record->alpha, func_0016fbd0(work->pcId, equipment), 3);
+                         0xff, 0xff, 0xff, record->alpha, datGetEquipmentDefense(work->pcId, equipment), 3);
             break;
         case 2:
             func_001159f0(inheritedParent, work->resource1, 0x18, record->position.valueF[0], record->position.valueF[1],
@@ -5487,7 +5487,7 @@ void FUN_00163330(GsTransition* record, s32 index, CampSkillInnerWork* work)
             digits.x = 434.0f + record->position.valueF[0];
             digits.y = 15.0f + record->position.valueF[1];
             FUN_0012e170(H_Maestro_001120a0(1), 0xb, digits, (s32)record->depth,
-                         0xff, 0xff, 0xff, record->alpha, func_0016fcc0(work->pcId, equipment), 3);
+                         0xff, 0xff, 0xff, record->alpha, datGetEquipmentEvasion(work->pcId, equipment), 3);
             break;
         case 3:
             func_001159f0(inheritedParent, work->resource1, 0x18, record->position.valueF[0], record->position.valueF[1],
@@ -5532,14 +5532,14 @@ void FUN_00163330(GsTransition* record, s32 index, CampSkillInnerWork* work)
         equipment = datGetEquipmentIdx(work->pcId, work->category);
         switch (work->category) {
         case 0:
-            oldAttack = func_0016f9f0(work->pcId, equipment);
-            oldAccuracy = func_0016fae0(work->pcId, equipment);
+            oldAttack = datGetEquipmentAttack(work->pcId, equipment);
+            oldAccuracy = datGetEquipmentAccuracy(work->pcId, equipment);
             break;
         case 1:
-            oldDefense = func_0016fbd0(work->pcId, equipment);
+            oldDefense = datGetEquipmentDefense(work->pcId, equipment);
             break;
         case 2:
-            oldEvasion = func_0016fcc0(work->pcId, equipment);
+            oldEvasion = datGetEquipmentEvasion(work->pcId, equipment);
             break;
         }
         for (row = 0; row < 5; row++) {
@@ -5562,7 +5562,7 @@ void FUN_00163330(GsTransition* record, s32 index, CampSkillInnerWork* work)
                     u16 itemId;
                     itemId = entry->itemId;
                     slotType = entry->slotType;
-                    sprintf(text, sCampHpNameFormat, func_00171110(itemId, slotType));
+                    sprintf(text, sCampHpNameFormat, datGetItemName(itemId, slotType));
                 }
                 selected = work->detailData->selectedEntry;
                 if (selected == row) {

@@ -625,7 +625,7 @@ s32 K_FldUnit_SetupPcUnits(void)
                 else
                 {
                     *camera = *mdlGetMatrix(gFldUnitsPc[0].resrc->mdl);
-                    if (func_002ff790(gFldUnitsPc[i].genusBase) == 0)
+                    if (datUnitIsGenusDefeated(gFldUnitsPc[i].genusBase) == 0)
                     {
                         mdlAnimSet(gFldUnitsPc[i].mdl, 0, (s16)func_001dde00(gFldUnitsPc[i].charId), 0, 1);
                     }
@@ -1422,7 +1422,7 @@ void K_FldUnit_RestorePcUnits(s32 isDungeon)
             mdlScale(gFldUnitsPc[i].resrc->baseMdl, &light, rwCOMBINEPOSTCONCAT);
             func_004cb420(mdlGetClumpFrame(gFldUnitsPc[i].mdl), mdlGetClumpFrame(gFldUnitsPc[i].resrc->baseMdl));
             mdl00317730(gFldUnitsPc[i].resrc->baseMdl);
-            if (func_002ff790(gFldUnitsPc[i].genusBase) == 0)
+            if (datUnitIsGenusDefeated(gFldUnitsPc[i].genusBase) == 0)
             {
                 mdlAnimSet(gFldUnitsPc[i].mdl, 0, (s16)func_001dde00(gFldUnitsPc[i].charId), 0, 1);
             }

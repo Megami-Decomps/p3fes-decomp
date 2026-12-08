@@ -223,7 +223,7 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
             *skillFrame = 0x2b;
         } else {
             skillFrame = &work->skillFrame[skillIndex];
-            *skillFrame = FUN_0017d2e0(skillId) + 0x20;
+            *skillFrame = datGetSkillIconIndex(skillId) + 0x20;
         }
         bpTexSetQuadFrame(
             &work->skillIcons[skillIndex],

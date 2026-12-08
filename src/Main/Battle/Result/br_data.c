@@ -278,7 +278,7 @@ u16 func_001fb560(s16 entryId)
 
     personaId = entryId;
     printf("get shift id:%x\n", personaId);
-    playerLevel = datLevelFromExp(datGetNextExp(PC_HERO));
+    playerLevel = datLevelFromExp(datGetExp(PC_HERO));
     baseLevel = datPersonaGetHeroPersonaById(entryId)->level;
     ownedCount = datPersonaCountHeroPersonas();
     for (i = 0; i < ownedCount; ++i) {

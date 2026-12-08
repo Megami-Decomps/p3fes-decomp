@@ -23,7 +23,7 @@ static BrRes* sBrRes; // puGpffffb61c
 #include "rwEngineCalls.h"
 
 extern u8 datGetLevel(s16 pcId);
-extern const char* func_00171110(s16 id, s16 field);
+extern const char* datGetItemName(s16 id, s16 rank);
 extern void bpTexSetQuadFrame(void* panel, void* source);
 extern void bpTexSetQuadRect(void* panel, const float* rect);
 extern void bpTexSetQuadColor(void* panel, const u8* color);

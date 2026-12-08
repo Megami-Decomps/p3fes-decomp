@@ -106,7 +106,7 @@ void brfAddFriendExperience(s32 pcId, s32 exp)
     u16 partyMember;
     DatPersonaWork* persona;
     s32 previousLevel;
-    DatPersonaInitBonus result;
+    DatPersonaLevelUpResult result;
     s32 firstSkill;
     s32 skillCount;
     s32 i;
@@ -137,13 +137,13 @@ void brfAddFriendExperience(s32 pcId, s32 exp)
     K_ASSERT(persona != NULL, 0x75);
     datPersonaAddExp(persona, exp);
     if (datPersonaCanLevelUp(persona) != 0) {
-        func_00175ce0(persona, &result);
+        datPersonaRollLevelUps(persona, &result);
         partyLearn = gDatPersonaPartyLearnTable;
         row = &partyLearn[persona->id - 0xc0];
-        func_001fb4b0(row->skills, 0x20, persona->level, result.bonusLevel,
+        func_001fb4b0(row->skills, 0x20, persona->level, result.levelsGained,
                        &firstSkill, &skillCount);
         skills = &row->skills[firstSkill];
-        func_00176100(persona, &result);
+        datPersonaApplyLevelUps(persona, &result);
         for (i = 0; i < skillCount; i++, skills++) {
             switch (skills->type) {
             case 1:
@@ -312,7 +312,7 @@ void func_001fa4f0(u32 pcId)
     }
     member = pcId;
     level = datGetLevel(member);
-    previousLevel = dat00177d10(partyIndex);
+    previousLevel = datGetEquipPresetLevel(partyIndex);
     if (previousLevel < level) {
         switch (partyIndex) {
         case PC_YUKARI:
@@ -352,7 +352,7 @@ void func_001fa4f0(u32 pcId)
             s16 equippedSlot = datGetEquipmentIdx(member, EQUIPMENT_TYPE_WEAPON);
             if (equippedSlot != -1) {
                 weapon = datGetEquipmentId(member, equippedSlot);
-                weaponRating = ((const DatResource0*)func_00170d60(weapon))->upgradeRating;
+                weaponRating = ((const DatWeaponRecord*)datGetWeaponRecord(weapon))->upgradeRating;
                 originalSlots |= (1 << EQUIPMENT_TYPE_WEAPON);
             }
         }
@@ -360,7 +360,7 @@ void func_001fa4f0(u32 pcId)
             s16 equippedSlot = datGetEquipmentIdx(member, EQUIPMENT_TYPE_ARMOR);
             if (equippedSlot != -1) {
                 armor = datGetEquipmentId(member, equippedSlot);
-                armorRating = ((const DatResource1*)func_00170da0(armor))->upgradeRating;
+                armorRating = ((const DatArmorRecord*)datGetArmorRecord(armor))->upgradeRating;
                 originalSlots |= (1 << EQUIPMENT_TYPE_ARMOR);
             }
         }
@@ -368,7 +368,7 @@ void func_001fa4f0(u32 pcId)
             s16 equippedSlot = datGetEquipmentIdx(member, EQUIPMENT_TYPE_BOOTS);
             if (equippedSlot != -1) {
                 boots = datGetEquipmentId(member, equippedSlot);
-                bootsRating = ((const DatResource2*)func_00170df0(boots))->upgradeRating;
+                bootsRating = ((const DatFootwearRecord*)datGetFootwearRecord(boots))->upgradeRating;
                 originalSlots |= (1 << EQUIPMENT_TYPE_BOOTS);
             }
         }
@@ -376,7 +376,7 @@ void func_001fa4f0(u32 pcId)
             s16 equippedSlot = datGetEquipmentIdx(member, EQUIPMENT_TYPE_ACCESSORY);
             if (equippedSlot != -1) {
                 accessory = datGetEquipmentId(member, equippedSlot);
-                accessoryRating = ((const DatResource3*)func_00170e40(accessory))->upgradeRating;
+                accessoryRating = ((const DatAccessoryRecord*)datGetAccessoryRecord(accessory))->upgradeRating;
                 originalSlots |= (1 << EQUIPMENT_TYPE_ACCESSORY);
             }
         }
@@ -384,7 +384,7 @@ void func_001fa4f0(u32 pcId)
         occupiedSlots = originalSlots;
         for (i = 0; i < indexCount; i++, preset++) {
             if (preset->equipmentIds[EQUIPMENT_TYPE_WEAPON] > 0) {
-                s32 rating = ((const DatResource0*)func_00170d60(preset->equipmentIds[EQUIPMENT_TYPE_WEAPON]))->upgradeRating;
+                s32 rating = ((const DatWeaponRecord*)datGetWeaponRecord(preset->equipmentIds[EQUIPMENT_TYPE_WEAPON]))->upgradeRating;
                 if (occupiedSlots & (1 << EQUIPMENT_TYPE_WEAPON)) {
                     if (weaponRating < rating) {
                         weapon = preset->equipmentIds[EQUIPMENT_TYPE_WEAPON];
@@ -399,7 +399,7 @@ void func_001fa4f0(u32 pcId)
                 }
             }
             if (preset->equipmentIds[EQUIPMENT_TYPE_ARMOR] > 0) {
-                s32 rating = ((const DatResource1*)func_00170da0(preset->equipmentIds[EQUIPMENT_TYPE_ARMOR]))->upgradeRating;
+                s32 rating = ((const DatArmorRecord*)datGetArmorRecord(preset->equipmentIds[EQUIPMENT_TYPE_ARMOR]))->upgradeRating;
                 if (occupiedSlots & (1 << EQUIPMENT_TYPE_ARMOR)) {
                     if (armorRating < rating) {
                         armor = preset->equipmentIds[EQUIPMENT_TYPE_ARMOR];
@@ -414,7 +414,7 @@ void func_001fa4f0(u32 pcId)
                 }
             }
             if (preset->equipmentIds[EQUIPMENT_TYPE_BOOTS] > 0) {
-                s32 rating = ((const DatResource2*)func_00170df0(preset->equipmentIds[EQUIPMENT_TYPE_BOOTS]))->upgradeRating;
+                s32 rating = ((const DatFootwearRecord*)datGetFootwearRecord(preset->equipmentIds[EQUIPMENT_TYPE_BOOTS]))->upgradeRating;
                 if (occupiedSlots & (1 << EQUIPMENT_TYPE_BOOTS)) {
                     if (bootsRating < rating) {
                         boots = preset->equipmentIds[EQUIPMENT_TYPE_BOOTS];
@@ -429,7 +429,7 @@ void func_001fa4f0(u32 pcId)
                 }
             }
             if (preset->equipmentIds[EQUIPMENT_TYPE_ACCESSORY] > 0) {
-                s32 rating = ((const DatResource3*)func_00170e40(preset->equipmentIds[EQUIPMENT_TYPE_ACCESSORY]))->upgradeRating;
+                s32 rating = ((const DatAccessoryRecord*)datGetAccessoryRecord(preset->equipmentIds[EQUIPMENT_TYPE_ACCESSORY]))->upgradeRating;
                 if (occupiedSlots & (1 << EQUIPMENT_TYPE_ACCESSORY)) {
                     if (accessoryRating < rating) {
                         accessory = preset->equipmentIds[EQUIPMENT_TYPE_ACCESSORY];
@@ -540,7 +540,7 @@ void func_001fa4f0(u32 pcId)
         if (changedSlots != 0) {
             sflResult001f9d70(pcId);
         }
-        dat00177ce0(partyIndex, level);
+        datSetEquipPresetLevel(partyIndex, level);
     }
 }
 #pragma pop
@@ -565,9 +565,9 @@ u32 brfEvolvePartyPersonaCommand(void)
     switch ((u16)pcId) {
     case PC_HERO:
         if (datGetScenarioMode() != 0 && original->id == PERSONA_ATHENA) {
-            FUN_00174e20(PERSONA_ORPHEUS);
+            datPersonaAddHeroPersona(PERSONA_ORPHEUS);
             datPersonaEquipHeroPersonaById(PERSONA_ORPHEUS);
-            FUN_00174b40(original->id);
+            datPersonaRemoveHeroPersonaById(original->id);
         }
         break;
     case PC_YUKARI:

@@ -110,7 +110,7 @@ void func_00272380(void)
 
 /* measured: func_00272400 6 edit instructions (nd 15) -> 0 with opt_loop_invariants on: retail computes work + i (base first, `addu $v1, $s1, $a1`) and loads the
  * row field at a displacement from it (lhu 0x60 for the initial skills, lbu 0x5a for the stat gains, sh 0x1c4 + 8 * i for the unlocked skill rows), which is the
- * loop-invariant base of the plain `work->initialSkills[i]`, `work->initialBonus.bonusNaturalStats[i]` and `work->unlockedSkills[i]` subscripts. The same
+ * loop-invariant base of the plain `work->initialSkills[i]`, `work->initialBonus.statGains[i]` and `work->unlockedSkills[i]` subscripts. The same
  * pragma gives 0 on func_00273e90. opt_lifetimes alone, opt_propagation off, opt_common_subs off and opt_strength_reduction off: 6 or more. */
 #pragma push
 #pragma opt_loop_invariants on
@@ -150,7 +150,7 @@ void func_00272400(const BrpSeqParam *param)
     work->persona = datPersonaGetHeroPersonaById(work->personaId);
     K_ASSERT(datPersonaCanLevelUp(work->persona) != 0, 0xe8);
     persona = work->persona;
-    func_00175ce0(persona, &work->initialBonus);
+    datPersonaRollLevelUps(persona, &work->initialBonus);
     work->growthTable = &gDatPersonaLearnTable[work->personaId];
 
     skillCount = (s32)datPersonaCountValidSkills(work->persona);
@@ -162,7 +162,7 @@ void func_00272400(const BrpSeqParam *param)
     persona = work->persona;
     difference = (s32)persona->level -
                  (s32)gPersonaTable[persona->id].baseLevel;
-    levelDiff = work->initialBonus.bonusLevel;
+    levelDiff = work->initialBonus.levelsGained;
     func_001fb4b0((u8 *)work->growthTable->skills, 0x10, difference,
                  levelDiff, (u8 *)&work->nextGrowthIndex,
                  (u8 *)&work->growthCount);
@@ -170,21 +170,21 @@ void func_00272400(const BrpSeqParam *param)
     work->unlockedSkillCursor = 0;
     work->pendingSkillCount = func_00274f00();
     persona = work->persona;
-    func_00176100(persona, &work->initialBonus);
+    datPersonaApplyLevelUps(persona, &work->initialBonus);
     if (func_002741f0() != 0)
         work->flags |= 0x10;
 
     work->firstStatIndex = 0;
     for (i = 0; i < 5; i++)
     {
-        if (work->initialBonus.bonusNaturalStats[i] != 0)
+        if (work->initialBonus.statGains[i] != 0)
             break;
     }
     work->firstStatIndex = i;
     work->lastStatIndex = 0;
     for (i = 0; i < 5; i++)
     {
-        if (work->initialBonus.bonusNaturalStats[i] != 0)
+        if (work->initialBonus.statGains[i] != 0)
             work->lastStatIndex = i;
     }
 
@@ -270,14 +270,14 @@ void func_00272810(void)
                     if (slot < work->lastStatIndex) {
                         slot++;
                         while (slot < 5) {
-                            u8* gain = &work->initialBonus.bonusNaturalStats[slot];
+                            u8* gain = &work->initialBonus.statGains[slot];
                             if (*gain != 0) {
                                 break;
                             }
                             slot++;
                         }
                         work->firstStatIndex = slot;
-                        sprintf(text, "%d", work->initialBonus.bonusNaturalStats[slot]);
+                        sprintf(text, "%d", work->initialBonus.statGains[slot]);
                         nmMesWindowSetCurrentString(0, PTR_s_Strength_0068ed70[work->firstStatIndex]);
                         nmMesWindowSetCurrentString(1, text);
                         FUN_003c7430(1);
@@ -522,16 +522,16 @@ void func_00272810(void)
                         FUN_003c7430(0xb);
                         break;
                     case 1:
-                        switch (func_00171250(work->giftItemId)) {
+                        switch (datGetItemCategory(work->giftItemId)) {
                         case 0:
                         case 1:
                         case 2:
                         case 3:
                             func_001828d0(work->giftItemId, &work->giftWork);
-                            nmMesWindowSetCurrentString(1, func_00171110(work->giftItemId, work->giftWork.unk_08));
+                            nmMesWindowSetCurrentString(1, datGetItemName(work->giftItemId, work->giftWork.rank));
                             break;
                         case 4:
-                            nmMesWindowSetCurrentString(1, func_00171110(work->giftItemId, 0));
+                            nmMesWindowSetCurrentString(1, datGetItemName(work->giftItemId, 0));
                             break;
                         }
                         nmMesWindowSetCurrentString(0, datPersonaGetRow(work->personaId));
@@ -713,7 +713,7 @@ void func_00273a10(void)
     work = gBrpSeqWork;
     if ((work->flags & 8) != 0)
     {
-        switch (func_00171250(work->giftItemId))
+        switch (datGetItemCategory(work->giftItemId))
         {
         case 0:
         case 1:
@@ -722,10 +722,10 @@ void func_00273a10(void)
             func_001830c0(&work->giftWork);
             break;
         case 4:
-            exp = func_00170760(PC_HERO, (s16)work->giftItemId) + 1;
+            exp = datGetItemCount(PC_HERO, (s16)work->giftItemId) + 1;
             if (exp > 99)
                 exp = 99;
-            func_00170860(PC_HERO, (s16)work->giftItemId, (u16)exp);
+            datSetItemCount(PC_HERO, (s16)work->giftItemId, (u16)exp);
             break;
         }
         work->flags &= ~8u;
@@ -742,7 +742,7 @@ void func_00273b30(void)
 
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
-    sprintf(text, "%d", work->initialBonus.bonusNaturalStats[work->firstStatIndex]);
+    sprintf(text, "%d", work->initialBonus.statGains[work->firstStatIndex]);
     nmMesWindowSetCurrentString(0, PTR_s_Strength_0068ed70[work->firstStatIndex]);
     nmMesWindowSetCurrentString(1, text);
     FUN_003c7430(1);
@@ -880,7 +880,7 @@ void func_00274030(void)
     work = gBrpSeqWork;
     current = (u16)datPersonaCountHeroPersonas();
     K_ASSERT(current < (u16)datPersonaGetHeroStockCapacity(), 0x447);
-    FUN_00174e20(work->evolvePersonaId);
+    datPersonaAddHeroPersona(work->evolvePersonaId);
     currentPersona = datPersonaGetHeroPersonaById(work->personaId);
     FUN_00176d10(datPersonaGetHeroPersonaById(work->evolvePersonaId), currentPersona);
     work->flags &= ~4u;
@@ -941,7 +941,7 @@ u32 func_002741f0(void)
         if (currentLevel == (u16)datPersonaGetHeroStockCapacity())
             return 0;
     }
-    else if (func_0016f490(PC_HERO) == 300)
+    else if (datCountEquipments(PC_HERO) == 300)
         return 0;
     persona = work->persona;
     levelDiff = persona->level -
@@ -1282,7 +1282,7 @@ void func_00274c00(void)
         value = (u8)datPersonaGetTotalStat(persona, stat);
         brpParamSetStatNumber(i, value);
         brpParamSetStatValue(i, value);
-        gain = &work->initialBonus.bonusNaturalStats[i];
+        gain = &work->initialBonus.statGains[i];
         brpParamSetStatGain(i, *gain);
     }
 }
@@ -1469,7 +1469,7 @@ s32 func_002751e0(void)
     persona = work->persona;
     remaining = persona->level -
                 gPersonaTable[persona->id].baseLevel -
-                work->initialBonus.bonusLevel;
+                work->initialBonus.levelsGained;
 
     for (;;)
     {

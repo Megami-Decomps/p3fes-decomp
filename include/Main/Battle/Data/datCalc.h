@@ -17,7 +17,7 @@
 
 typedef struct DatUnit DatUnit;
 
-// Weapon table entry returned by FUN_00170d60 (0x28 bytes).
+// Weapon table entry returned by datGetWeaponRecord (0x28 bytes).
 typedef struct DatCalcWeapon
 {
     u8 unk_00[4];   // 0x00
@@ -29,7 +29,7 @@ typedef struct DatCalcWeapon
 
 typedef char DatCalcWeaponSizeCheck[(sizeof(DatCalcWeapon) == 0x28) ? 1 : -1];
 
-// Skill card/item table entry returned by func_00170e90 (0x1c bytes).
+// Skill card/item table entry returned by datGetSkillCardRecord (0x1c bytes).
 typedef struct DatCalcSkillCard
 {
     u8 unk_00[3];   // 0x00
@@ -41,7 +41,7 @@ typedef struct DatCalcSkillCard
 
 typedef char DatCalcSkillCardSizeCheck[(sizeof(DatCalcSkillCard) == 0x1c) ? 1 : -1];
 
-// 007cdfcc. The table for ids 4000 and up that FUN_0016c2f0 points into the loaded table blob
+// 007cdfcc. The table for ids 4000 and up that datParseItemTblFile points into the loaded table blob
 extern DatCalcSkillCard* gDatSkillCardTable;
 
 // Skill attribute table entry at gDatSkillAttrTable (2 bytes).
@@ -80,7 +80,7 @@ s32 datCalcIsDead(const DatUnit* unit, s32 hpDelta);
 u32 datCalcIsLowHp(DatUnit* unit);
 u32 datCalcIsWeaponSkill(u16 skillId);
 u32 FUN_00300e90(DatUnit* unit, u16 skillId);
-u32 func_00306d90(u16 flag, u16 skillId);
+u32 datCalcUnpackAffinity(u16 applyHardMode, u16 packedWord);
 s16 datCalcGetSkillAttribute(DatUnit* unit, u16 skillId);
 u16* datCalcGetUnitSkills(DatUnit* unit);
 const char* datCalcGetSkillName(u16 skillId);
@@ -99,7 +99,7 @@ const DatCalcRecipeRow* FUN_0030c220(u16 skillId);
 u32 FUN_0030af00(DatUnit* attacker, DatUnit* target, u16 skillId, u16 flags, u16 mode);
 u32 datCalcCheckKnockDown(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outcome, u16 hitKind, u32 options);
 /* Skill result pipeline of the battle target code (btlTargetCalcActionResults). Retail's caller sets one argument register more than the
- * definitions of datCalcRollHitKind, datCalcCheckKnockDown and FUN_0030b210 read (the extra ones are named `options` / `hitKind`). */
+ * definitions of datCalcRollHitKind, datCalcCheckKnockDown and datCalcRollStumbleOnMiss read (the extra ones are named `options` / `hitKind`). */
 u32 datCalcGetSkillCost(DatUnit* unit, u16 skillId);
 u16 datCalcGetSkillCostType(DatUnit* unit, u16 skillId);
 u32 datCalcGetSkillUsability(DatUnit* unit, u16 skillId);
@@ -107,15 +107,15 @@ u32 FUN_00306bc0(u16 skillId, DatUnit* attacker, DatUnit* target, u32 mode, u32*
 u8 FUN_00308fd0(DatUnit* unit, u16 effect);
 s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 options);
 s32 datCalcRollHitKind(DatUnit* source, DatUnit* target, u16 skillId, u16 outcome, u32 options);
-u32 FUN_0030b210(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outcome, u16 hitKind, u32 options);
+u32 datCalcRollStumbleOnMiss(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outcome, u16 hitKind, u32 options);
 u32 FUN_00306020(u16 skillId, DatUnit* attackerUnit, DatUnit* targetUnit, u16 outcome, u16 hitKind, u32 options);
 s16 FUN_0030b640(DatUnit* unit, u16 skillId);
 u8 datCalcRollHitCount(DatUnit* unit, u16 skillId, u16 effect);
 u32 FUN_00306510(u16 skillId, DatUnit* attacker, DatUnit* target, u16 mode, u16 hitKind, u32 options);
 u32 FUN_00306610(u16 skillId, DatUnit* user, DatUnit* target, u32 extra);
-u32 FUN_003068d0(u16 skillId, DatUnit* user, DatUnit* target, u32 extra);
+u32 datCalcWouldSkillHaveEffect(u16 skillId, DatUnit* user, DatUnit* target, u32 extra);
 
-s32 FUN_00300af0(u16 skillId);
+s32 datCalcIsSkillUsableInCamp(u16 skillId);
 s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u16 outcome, u16 hitKind, s32 options, u8 channel);
 void datCalcClearBuffQueue(DatUnit* unit);
 s32 datCalcGetElementBit(s16 badStatus);
@@ -138,7 +138,7 @@ void datCalcClearBuff(DatUnit* unit, u32 buffIndex);
 u16 datCalcGetSkillCardSkillId(u16 itemId);
 u32 FUN_00301ca0(DatUnit* unit, u32 flags);
 
-u32 func_00300700(DatUnit* unit, s16 skillId);
+u32 datCalcUnitHasItem(DatUnit* unit, s16 itemId);
 
 void* datCalcGetAvailableFusionSpell(void);
 

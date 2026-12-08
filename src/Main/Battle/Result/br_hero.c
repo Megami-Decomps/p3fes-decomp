@@ -65,14 +65,14 @@ void brHero00262790(void)
     text0 = brRes00233d70(0);
     text1 = brRes00233d70(1);
     level = datGetLevel(PC_HERO) & 0xff;
-    datGetNextExp(PC_HERO);
+    datGetExp(PC_HERO);
     status = datGetBadStatusNoDown(PC_HERO);
     work->level = level;
     work->experience = datGetExpUntilNextLevel(PC_HERO);
     work->hp = datGetHp(PC_HERO) & 0xffff;
     work->sp = datGetSp(PC_HERO) & 0xffff;
     work->maxHp = datGetMaxHp(PC_HERO) & 0xffff;
-    work->maxSp = func_0016c670(PC_HERO) & 0xffff;
+    work->maxSp = datGetMaxSp(PC_HERO) & 0xffff;
     work->rank[0] = (s16)datGetAcademicLevel(datGetAcademicPoint(PC_HERO)) - 1;
     work->rank[1] = (s16)datGetCharmLevel(datGetCharmPoint(PC_HERO)) - 1;
     work->rank[2] = (s16)datGetCourageLevel(datGetCouragePoint(PC_HERO)) - 1;

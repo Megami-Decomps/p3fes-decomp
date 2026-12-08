@@ -133,7 +133,7 @@ void datUnitDestroyGenus(DatUnitGenusBase* genusBase)
  * For the enemy genus (UNIT_GENUS_EC) returns 0 as soon as one of the 6 units has an id and is alive (datCalcIsDead),
  * then the genus-specific rest. */
 // FUN_002ff790
-u32 func_002ff790(DatUnitGenusBase* genusBase)
+u32 datUnitIsGenusDefeated(DatUnitGenusBase* genusBase)
 {
     u16 i;
 
@@ -166,6 +166,8 @@ u32 func_002ff790(DatUnitGenusBase* genusBase)
 
 /* Removing this loses FUN_002ff890 (MATCH nd0 -> MISMATCH nd56) - measured W161. */
 #pragma opt_loop_invariants on
+/* Initialises a DatUnit for a genus: party units just clear the enemy flags, enemy units copy level, HP and SP from
+ * gBtlEnemyDataTable[id] and take their flag bits from its flags and (the counter flag) its skills. */
 // FUN_002ff890
 u32 datUnitInit(DatUnit* unit, u8 genus, u16 id)
 {
@@ -228,7 +230,7 @@ u16 func_002ffb00(DatUnitGenusBase* genusBase)
     if (genusBase->genus == UNIT_GENUS_PC)
     {
         pcId = genusBase->unit->id;
-        FUN_0016ca90(pcId, -1);
+        datAddFatigueCounter(pcId, -1);
 
         if (datGetFatigueCounter(pcId) == 0)
         {

@@ -260,7 +260,7 @@ void FUN_0041cc70(McWindowWork* work, s32 operation)
             break;
         case 2:
             slot = work->list->list.cursor->id - 1;
-            image = FUN_00177db0(3, &size);
+            image = datBuildSaveImage(3, &size);
             imageSize = size;
             buffer = RwCalloc(1, sizeof(McSaveBuffer), rwMEMHINTDUR_GLOBAL);
             buffer->data = buffer->storage;
@@ -632,16 +632,16 @@ s32 FUN_0041db20(McWindowWork* work)
                 case 100:
                     buffer = work->saveBuffer;
                     type = 3;
-                    image = FUN_00177db0(3, &unused);
+                    image = datBuildSaveImage(3, &unused);
                     RwFree(image);
                     memcpy(&type, buffer->data, 4);
-                    if (FUN_001791d0(type, buffer->data + 4, buffer->size - 4) == 0)
+                    if (datVerifySaveImage(type, buffer->data + 4, buffer->size - 4) == 0)
                     {
                         loaded = 0;
                     }
                     else
                     {
-                        FUN_00179030(type, buffer->data + 4, buffer->size - 4);
+                        datApplySaveImage(type, buffer->data + 4, buffer->size - 4);
                         loaded = 1;
                         gMcSaveLoaded = 1;
                     }

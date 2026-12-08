@@ -24,21 +24,21 @@ extern void* gDatPersonaPartyLearnTable;
 typedef u32 DatPersonaExpCurve[98];
 extern DatPersonaExpCurve* gDatPartyExpCurves;
 
-/* 0x20 bytes: the skill ids of one persona kind (gDatPersonaSkillRows is indexed by DatPersonaWork.id). */
-typedef struct DatPersonaSkillRow
+/* 0x20 bytes: the packed affinity words of one persona kind, one per element (gDatPersonaAffinityRows is indexed by DatPersonaWork.id; datCalcUnpackAffinity unpacks a word). */
+typedef struct DatPersonaAffinityRow
 {
-    u16 skills[0x10];
-} DatPersonaSkillRow;
+    u16 elements[0x10];
+} DatPersonaAffinityRow;
 
-extern DatPersonaSkillRow* gDatPersonaSkillRows;
+extern DatPersonaAffinityRow* gDatPersonaAffinityRows;
 
 u8 datPersonaGetLevel(DatPersonaWork* persona);
 u8 datPersonaGetLevelByPcId(u16 pcId);
-u32 datPersonaGetNextExp(DatPersonaWork* persona);
-u32 datPersona00173340(DatPersonaWork* persona);
+u32 datPersonaGetExp(DatPersonaWork* persona);
+u32 datPersonaGetExpForNextLevel(DatPersonaWork* persona);
 u32 datPersonaCanLevelUp(DatPersonaWork* persona);
-void func_00175ce0(DatPersonaWork* persona, DatPersonaInitBonus* result);
-void func_00176100(DatPersonaWork* persona, DatPersonaInitBonus* result);
+void datPersonaRollLevelUps(DatPersonaWork* persona, DatPersonaLevelUpResult* levelUps);
+void datPersonaApplyLevelUps(DatPersonaWork* persona, DatPersonaLevelUpResult* levelUps);
 u16* datPersonaGetSkills(DatPersonaWork* persona);
 u16* datPersonaGetSkillsByPcId(u16 pcId);
 u8 func_00173510(u16 pcId, u16 statId);
@@ -46,7 +46,7 @@ u8 FUN_00173780(u16 heroPersonaIdx, u16 statId);
 u8 datPersonaGetStatWithEquipmentByPcId(u16 pcId, u16 statId);
 u8 datPersonaGetTotalStat(DatPersonaWork* persona, u16 statId);
 u16 datPersonaGetEquippedHeroPersonaId(void);
-u8 FUN_00173660(DatPersonaWork* persona, u16 statId);
+u8 datPersonaGetStatWithEquipment(DatPersonaWork* persona, u16 statId);
 u8 datPersonaGetNaturalStat(DatPersonaWork* persona, u16 statId);
 s8 datPersonaGetBonusStat(DatPersonaWork* persona, u16 statId);
 void datPersonaSetBonusStatByPcId(u16 pcId, u16 statId, u8 amount);
@@ -59,7 +59,7 @@ u32 datPersonaSetPcPersona(u16 mode, u16 personaId);
 s32 datPersonaHeroPersonaValid(s16 heroPersonaIdx);
 DatPersonaWork* datPersonaGetHeroPersona(s16 heroPersonaIdx);
 void datPersonaClearHeroPersonas(void);
-DatPersonaWork* FUN_00174e20(u16 personaId);
+DatPersonaWork* datPersonaAddHeroPersona(u16 personaId);
 void datPersonaEquipHeroPersonaById(u16 personaId);
 
 void datPersonaAddExp(DatPersonaWork* persona, s32 exp);
@@ -71,15 +71,15 @@ u32 datPersonaCountValidSkills(DatPersonaWork* persona);
 u16 datPersonaCountHeroPersonas(void);
 u16 datPersonaGetHeroStockCapacity(void);
 s32 datPersonaIsPartyPersona(DatPersonaWork* persona);
-s32 FUN_00174b40(u16 personaId);
+s32 datPersonaRemoveHeroPersonaById(u16 personaId);
 const char* datPersonaGetFamilyName(s16 pcId);
 const char* datPersonaGetGivenName(s16 pcId);
 void datSetHeroNameParts(const char* first, const char* second);
 const char* datPersonaGetRow(u16 personaId);
 const char* datPersonaGetFullName(s16 pcId);
-const char* func_001778b0(s16 pcId);
+const char* datPersonaGetBattleName(s16 pcId);
 u8 datPersonaGetArcana(s32 personaId);
-s32 FUN_00173460(u16 pcId, s32 skillIdx);
+s32 datPersonaGetAffinityByPcId(u16 pcId, s32 elementIdx);
 s32 FUN_00176d10(DatPersonaWork* persona, DatPersonaWork* source);
 void datBuildPersonaDisplayName(void);
 void datPersonaInit(DatPersonaWork* persona, u16 personaId);

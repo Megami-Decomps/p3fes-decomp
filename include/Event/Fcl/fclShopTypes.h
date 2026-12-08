@@ -338,7 +338,7 @@ typedef struct FclShopMaterialNode {
     FclShopMaterial material[2]; /* 0x14 */
 } FclShopMaterialNode;
 
-/* Calendar record filled by FUN_0017c220 (0x20 bytes). */
+/* Calendar record filled by datGetShopDelivery (0x20 bytes). */
 typedef struct FclShopCalendar {
     s16 flags;          /* 0x00. 1: a date range is set */
     s8 month;           /* 0x02 */
@@ -368,7 +368,7 @@ typedef char FclShopItemSourceSizeCheck[(sizeof(FclShopItemSource) == 0x1c) ? 1 
 
 u32 FUN_00401de0(FclShopItemSource *source, FclShopItem *item, DatPersonaWork *persona);
 
-/* Entry of the persona list that FUN_0017c610 returns. */
+/* Entry of the persona list that datFindRequestSlot returns. */
 typedef struct FclShopPersonaRef {
     s16 id;     /* 0x00 */
     s16 level;  /* 0x02 */
@@ -627,7 +627,7 @@ typedef struct FclShopGatedNode {
     FclResultStream *result; /* 0x08 */
 } FclShopGatedNode;
 
-/* Record of the equipment database; the layout depends on the category FUN_00170ed0 reports. */
+/* Record of the equipment database; the layout depends on the category datGetItemRecord reports. */
 typedef union FclShopDbRecord {
     u32 word[8];
     u16 half[16];

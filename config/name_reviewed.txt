@@ -183,3 +183,5 @@ memset 00521408 right high honesty-1
 __dtoa_mult 00521a00 right high honesty-1
 copysignf 00523980 right high honesty-1
 strcasecmp 00523dc8 right high honesty-1
+btlActionAnyTargetResultHasStumble 002d5e10 right high w2rev-data
+btlActionHasKnockdownOrStumble 0028a3e0 right high w2rev-data

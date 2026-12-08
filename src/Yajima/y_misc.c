@@ -1181,10 +1181,10 @@ u32 FUN_00419790(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     position = sFusionModelPosition;
     axis = sFusionModelAxis;
     cameraMatrix = &((RwFrame *)kwlnGetMainCamera()->object.object.parent)->modelling;
-    scale.x = scale.y = scale.z = FUN_0016ba00(0, fusionId);
-    position.x += FUN_0016ba80(0, fusionId);
-    position.y += FUN_0016bb00(0, fusionId);
-    position.z += FUN_0016bb80(0, fusionId);
+    scale.x = scale.y = scale.z = datPsModelGetScale(0, fusionId);
+    position.x += datPsModelGetOffsetX(0, fusionId);
+    position.y += datPsModelGetOffsetY(0, fusionId);
+    position.z += datPsModelGetOffsetZ(0, fusionId);
     RwMatrixRotate(&matrix, &axis, 180.0f, 0);
     RwMatrixTranslate(&matrix, &position, 2);
     RwMatrixMultiply(&matrix, &matrix, cameraMatrix);
@@ -1202,7 +1202,7 @@ u32 FUN_004198f0(FclCmbEffWork* work, FclCmbEffCmdNode* node)
     u32 fusionId = work->init.fusionId;
 
     if (node->frame == 0) {
-        f32 start = FUN_0016bc00(0, fusionId);
+        f32 start = datPsModelGetStartAnimation(0, fusionId);
         FUN_003cdcd0((KwlnTask*)work->sceneHandle, (s16)(s32)start, 0, 0);
     }
 
@@ -2383,7 +2383,7 @@ u32 FUN_004244e0(void)
 
     pcId = scrGetIntPara(0);
     if (0 < pcId && pcId < 0xc) {
-        count = func_0016f490(pcId + 0x100);
+        count = datCountEquipments(pcId + 0x100);
         for (i = 0; i < 0x14; i++) {
             if (0 < datGetEquipPairValue(pcId, i)) {
                 count++;
@@ -2409,7 +2409,7 @@ u32 FUN_004245c0(void)
     pcId = scrGetIntPara(0);
     index = scrGetIntPara(1);
     if (0 < pcId && pcId < 0xc) {
-        count = func_0016f490(pcId + 0x100);
+        count = datCountEquipments(pcId + 0x100);
         if (index < count && 0 < count) {
             scrSetIntReturnVal(datGetEquipmentId(pcId + 0x100, index));
             return 1;
@@ -2442,7 +2442,7 @@ u32 FUN_00424730(void)
   s32 i;
 
   if ((type > 0) && (type < 12)) {
-    count = func_0016f490((s16)(type + 0x100));
+    count = datCountEquipments((s16)(type + 0x100));
     if ((index < count) && (count > 0)) {
       scrSetIntReturnVal(1);
       return 1;
@@ -2476,9 +2476,9 @@ u32 FUN_00424880(void)
     s32 slot;
 
     if (type > 0 && type < 12) {
-        count = func_0016f490((s16)(type + 0x100));
+        count = datCountEquipments((s16)(type + 0x100));
         if (index < count && count > 0) {
-            result = func_0016f810((s16)(type + 0x100), index);
+            result = datGetEquipmentRank((s16)(type + 0x100), index);
             scrSetIntReturnVal((u8)result);
             return 1;
         }
@@ -2509,7 +2509,7 @@ u32 FUN_004249b0(void)
         for (i = 0; i < 0x14; i++) {
             datSetEquipPairId(pcId, i, 0);
             datSetEquipPairValue(pcId, i, 0);
-            func_0016fea0((s16)(pcId + 0x100), i, 0);
+            datSetEquipmentId((s16)(pcId + 0x100), i, 0);
         }
         active = (0 != gFldUnitsPc[1].genusBase);
         if (active) {
@@ -5832,7 +5832,7 @@ void* Y_Misc_UpdateNpcThinkProcTask(KwlnTask* task)
             FUN_0043c7a0(work->unk_04, 1);
             work->dash = 0;
         }
-        if (func_002ff790(gFldUnitsPc[work->unitIndex].genusBase) == 1) {
+        if (datUnitIsGenusDefeated(gFldUnitsPc[work->unitIndex].genusBase) == 1) {
             FUN_0043c7a0(work->unk_04, 6);
         }
         break;
@@ -5848,7 +5848,7 @@ void* Y_Misc_UpdateNpcThinkProcTask(KwlnTask* task)
         FUN_00439520(task);
         break;
     case 6:
-        if (func_002ff790(gFldUnitsPc[work->unitIndex].genusBase) == 0) {
+        if (datUnitIsGenusDefeated(gFldUnitsPc[work->unitIndex].genusBase) == 0) {
             if (gYFollowerDash == 0) {
                 FUN_0043c7a0(work->unk_04, 1);
             } else {
@@ -8278,7 +8278,7 @@ waitDone:
                     } else if (work->unitIndex == 3) {
                         DAT_007ce6d4 = 1;
                     }
-                    func_001831e0(gFldUnitsPc[work->unitIndex].charId + 0x100, func_0016f490(gFldUnitsPc[work->unitIndex].charId + 0x100), &work->collision->equipment);
+                    func_001831e0(gFldUnitsPc[work->unitIndex].charId + 0x100, datCountEquipments(gFldUnitsPc[work->unitIndex].charId + 0x100), &work->collision->equipment);
                 } else {
                     if (work->unitIndex == 1) {
                         DAT_007ce6cc = 1;
@@ -8506,7 +8506,7 @@ void FUN_00439520(KwlnTask *task)
             if (work->unk_1222 == 1) {
                 work->unk_1222 = 0;
             }
-            if (func_002ff790(gFldUnitsPc[work->unitIndex].genusBase) == 1) {
+            if (datUnitIsGenusDefeated(gFldUnitsPc[work->unitIndex].genusBase) == 1) {
                 work->unk_1218 = 4;
                 work->unk_01 = 6;
                 work->unk_1223 = 0;
@@ -8514,7 +8514,7 @@ void FUN_00439520(KwlnTask *task)
                 work->unk_1218 = 0;
             }
         }
-        if (func_002ff790(gFldUnitsPc[work->unitIndex].genusBase) == 1) {
+        if (datUnitIsGenusDefeated(gFldUnitsPc[work->unitIndex].genusBase) == 1) {
             gFldUnitsPc[work->unitIndex].savedState.wasPcMode5 = 0;
             work->unk_1218 = 4;
             work->unk_01 = 6;
@@ -8576,7 +8576,7 @@ void FUN_00439520(KwlnTask *task)
             if (work->unk_1222 == 1) {
                 work->unk_1222 = 0;
             }
-            if (func_002ff790(gFldUnitsPc[work->unitIndex].genusBase) == 1) {
+            if (datUnitIsGenusDefeated(gFldUnitsPc[work->unitIndex].genusBase) == 1) {
                 work->unk_1218 = 4;
                 work->unk_01 = 6;
                 work->unk_1223 = 0;
@@ -8584,7 +8584,7 @@ void FUN_00439520(KwlnTask *task)
                 work->unk_1218 = 0;
             }
         }
-        if (func_002ff790(gFldUnitsPc[work->unitIndex].genusBase) == 1) {
+        if (datUnitIsGenusDefeated(gFldUnitsPc[work->unitIndex].genusBase) == 1) {
             gFldUnitsPc[work->unitIndex].savedState.wasPcMode5 = 0;
             work->unk_1218 = 4;
             work->unk_01 = 6;
@@ -8826,14 +8826,14 @@ void FUN_0043a960(KwlnTask *task)
 
 #define Y_HEAL_CASE(INDEX, HEAL, DIVISOR) \
     do { \
-        if (FUN_0017b660((s16)unit->charId, id) == 0) { \
+        if (datGetPcSkillUsability((s16)unit->charId, id) == 0) { \
             f32 bonus; \
             f32 amount; \
             f32 ratio; \
             f32 score; \
             FUN_0017be10(1, 1, skills[i], 0, &out0, &out1, &out2); \
             heal[INDEX] = (f32)(HEAL); \
-            amount = (f32)(FUN_0017b5b0(1, skills[i]) DIVISOR); \
+            amount = (f32)(datGetPcSkillCost(1, skills[i]) DIVISOR); \
             ratio = (f32)need / heal[INDEX]; \
             bonus = 0.0f; \
             if (ratio < 1.0f) { \
@@ -8857,7 +8857,7 @@ void FUN_0043a960(KwlnTask *task)
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
-/* The party member's target check, an ordinary small predicate with early returns that retail inlines: the `func_002ff790 == 1` exit is its own copy (`move v1,zero; b` at 0x43ab74), every
+/* The party member's target check, an ordinary small predicate with early returns that retail inlines: the `datUnitIsGenusDefeated == 1` exit is its own copy (`move v1,zero; b` at 0x43ab74), every
  * other failing condition (active test 0x43aba4, wounded and within-distance tests of the two slot arms 0x43ac10 / 0x43ac38 and 0x43acac / 0x43acd8) branches to one shared tail (`move v1,zero` at 0x43ace8) and the
  * successes fall into the join at 0x43acec. Measured alternatives (if/else assignments, a ternary, an `&&` chain) all cost 14 more words; only returns in an inlined function give 0 edits. */
 static inline s32 Y_CanHealTarget(FldUnit *unit, s16 slot, char target)
@@ -8866,7 +8866,7 @@ static inline s32 Y_CanHealTarget(FldUnit *unit, s16 slot, char target)
     s32 wounded;
     s32 active;
 
-    if (func_002ff790(gFldUnitsPc[slot].genusBase) == 1) {
+    if (datUnitIsGenusDefeated(gFldUnitsPc[slot].genusBase) == 1) {
         return 0;
     }
     active = gFldUnitsPc[slot].genusBase != NULL;
@@ -8942,7 +8942,7 @@ s16 FUN_0043a9d0(char user, char target, char mode)
             case 0xc3:
             case 0xc4:
             case 0xc5:
-                if (FUN_0017b660((s16)unit->charId, id) == 0) {
+                if (datGetPcSkillUsability((s16)unit->charId, id) == 0) {
                     usable = 1;
                 }
                 found = 1;
@@ -9014,12 +9014,12 @@ s16 FUN_0043a9d0(char user, char target, char mode)
         }
         hp = (f32)hp + heal[bestIndex];
         skillId = bestSkill;
-        FUN_0017b860((s16)unit->charId, pcId, skillId, 0);
-        kind = FUN_0017b500((s16)unit->charId, skillId);
+        datApplyPcSkill((s16)unit->charId, pcId, skillId, 0);
+        kind = datGetPcSkillCostType((s16)unit->charId, skillId);
         if (kind == 1) {
-            datSetHp((s16)unit->charId, datGetHp((s16)unit->charId) - FUN_0017b5b0((s16)unit->charId, skillId));
+            datSetHp((s16)unit->charId, datGetHp((s16)unit->charId) - datGetPcSkillCost((s16)unit->charId, skillId));
         } else if (kind == 2) {
-            datSetSp((s16)unit->charId, datGetSp((s16)unit->charId) - FUN_0017b5b0((s16)unit->charId, skillId));
+            datSetSp((s16)unit->charId, datGetSp((s16)unit->charId) - datGetPcSkillCost((s16)unit->charId, skillId));
         }
         switch (bestIndex) {
         case 3:
@@ -9030,7 +9030,7 @@ s16 FUN_0043a9d0(char user, char target, char mode)
                     if (Y_UnitRow_IsActive(&gFldUnitsPc[j]) == 1) {
                         row = &gFldUnitsPc[j];
                         if (K_FldEvent_AreUnitsWithinDist(unit, row, 500.0f) == 1) {
-                            FUN_0017b860((s16)unit->charId, (s16)row->charId, bestSkill, 0);
+                            datApplyPcSkill((s16)unit->charId, (s16)row->charId, bestSkill, 0);
                         }
                     }
                 }
@@ -9079,17 +9079,17 @@ short FUN_0043b980(char slotA, char slotB)
             continue;
         }
         if (id == 0xca) {
-            if (datGetBadStatusNoDown(pcIdB) == 0x80 && FUN_0017b660((s16)rowA->charId, *entry) == 0) {
+            if (datGetBadStatusNoDown(pcIdB) == 0x80 && datGetPcSkillUsability((s16)rowA->charId, *entry) == 0) {
                 FUN_0017be10((s16)gFldUnitsPc[slotA].charId, pcIdB, skills[i], 0, &out0, &out1, &out2);
                 return skills[i];
             }
             if (FUN_0043bc20(slotB) > 0 && (datGetBadStatusNoDown(pcIdB) & UNIT_BADSTATUS_POISON) != 0 &&
-                FUN_0017b660((s16)rowA->charId, *entry) == 0) {
+                datGetPcSkillUsability((s16)rowA->charId, *entry) == 0) {
                 FUN_0017be10((s16)rowA->charId, pcIdB, skills[i], 0, &out0, &out1, &out2);
                 best = skills[i];
             }
         } else if (id == 0xcb) {
-            if (datGetBadStatusNoDown(pcIdB) != 0 && FUN_0017b660((s16)rowA->charId, *entry) == 0) {
+            if (datGetBadStatusNoDown(pcIdB) != 0 && datGetPcSkillUsability((s16)rowA->charId, *entry) == 0) {
                 FUN_0017be10((s16)rowA->charId, pcIdB, *entry, 0, &out0, &out1, &out2);
                 if (FUN_0043bc20(slotB) > 1) {
                     return *entry;
@@ -9163,14 +9163,14 @@ short FUN_0043bda0(char slotA, char slotB)
             continue;
         }
         if (id == 0xcc) {
-            if (FUN_0017b660((s16)rowA->charId, id) == 0) {
+            if (datGetPcSkillUsability((s16)rowA->charId, id) == 0) {
                 FUN_0017be10((s16)rowA->charId, (s16)rowB->charId, *entry, 0, &out0, &out1, &out2);
                 if (best != 0xcd) {
                     best = *entry;
                 }
             }
         } else if (id == 0xcd) {
-            if (FUN_0017b660((s16)rowA->charId, id) == 0) {
+            if (datGetPcSkillUsability((s16)rowA->charId, id) == 0) {
                 FUN_0017be10((s16)gFldUnitsPc[slotA].charId, (s16)gFldUnitsPc[slotB].charId, skills[i], 0, &out0, &out1, &out2);
                 return skills[i];
             }
@@ -9256,7 +9256,7 @@ short FUN_0043c180(char slotIndex)
                     skills = datPersonaGetSkillsByPcId(gFldUnitsPc[slot].charId);
                     for (i = 0; i < 8; i++) {
                         skillId = skills[i];
-                        if (skillId != 0 && skillId == SKILL_SAMARECARM && FUN_0017b660((s16)gFldUnitsPc[slot].charId, skillId) == 0) {
+                        if (skillId != 0 && skillId == SKILL_SAMARECARM && datGetPcSkillUsability((s16)gFldUnitsPc[slot].charId, skillId) == 0) {
                             score = datGetSp((s16)gFldUnitsPc[slot].charId);
                             if (bestScore < score) {
                                 best = slot;
@@ -9299,7 +9299,7 @@ short FUN_0043c340(char slotIndex)
                     skills = datPersonaGetSkillsByPcId(gFldUnitsPc[slot].charId);
                     for (i = 0; i < 8; i++) {
                         skillId = skills[i];
-                        if (skillId != 0 && skillId == SKILL_RECARM && FUN_0017b660((s16)gFldUnitsPc[slot].charId, skillId) == 0) {
+                        if (skillId != 0 && skillId == SKILL_RECARM && datGetPcSkillUsability((s16)gFldUnitsPc[slot].charId, skillId) == 0) {
                             score = datGetSp((s16)gFldUnitsPc[slot].charId);
                             if (bestScore < score) {
                                 best = slot;

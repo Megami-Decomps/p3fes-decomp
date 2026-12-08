@@ -521,39 +521,39 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
                         equipment = list->entries[list->firstVisibleEntry + list->selectedEntry].sourceIndex;
 
                         oldId = datGetEquipmentId(work->pcId, oldEquipment);
-                        oldType = func_0016f720(work->pcId, oldEquipment);
-                        oldColor = func_0016f810(work->pcId, oldEquipment);
+                        oldType = datGetEquipmentType(work->pcId, oldEquipment);
+                        oldColor = datGetEquipmentRank(work->pcId, oldEquipment);
                         oldEffect = datGetEquipmentEffect(work->pcId, oldEquipment);
-                        oldFirst = func_0016f9f0(work->pcId, oldEquipment);
-                        oldSecond = func_0016fae0(work->pcId, oldEquipment);
-                        oldThird = func_0016fbd0(work->pcId, oldEquipment);
-                        oldFourth = func_0016fcc0(work->pcId, oldEquipment);
+                        oldFirst = datGetEquipmentAttack(work->pcId, oldEquipment);
+                        oldSecond = datGetEquipmentAccuracy(work->pcId, oldEquipment);
+                        oldThird = datGetEquipmentDefense(work->pcId, oldEquipment);
+                        oldFourth = datGetEquipmentEvasion(work->pcId, oldEquipment);
 
-                        func_0016fea0(work->pcId, oldEquipment,
+                        datSetEquipmentId(work->pcId, oldEquipment,
                                       datGetEquipmentId(PC_HERO, equipment));
-                        func_0016ff90(work->pcId, oldEquipment,
-                                      func_0016f720(PC_HERO, equipment));
-                        func_00170080(work->pcId, oldEquipment,
-                                      func_0016f810(PC_HERO, equipment));
-                        func_00170170(work->pcId, oldEquipment,
+                        datSetEquipmentType(work->pcId, oldEquipment,
+                                      datGetEquipmentType(PC_HERO, equipment));
+                        datSetEquipmentRank(work->pcId, oldEquipment,
+                                      datGetEquipmentRank(PC_HERO, equipment));
+                        datSetEquipmentEffect(work->pcId, oldEquipment,
                                       datGetEquipmentEffect(PC_HERO, equipment));
-                        func_00170350(work->pcId, oldEquipment,
-                                      func_0016fae0(PC_HERO, equipment));
-                        func_00170440(work->pcId, oldEquipment,
-                                      func_0016fbd0(PC_HERO, equipment));
-                        func_00170530(work->pcId, oldEquipment,
-                                      func_0016fcc0(PC_HERO, equipment));
-                        func_00170260(work->pcId, oldEquipment,
-                                      func_0016f9f0(PC_HERO, equipment));
+                        datSetEquipmentAccuracy(work->pcId, oldEquipment,
+                                      datGetEquipmentAccuracy(PC_HERO, equipment));
+                        datSetEquipmentDefense(work->pcId, oldEquipment,
+                                      datGetEquipmentDefense(PC_HERO, equipment));
+                        datSetEquipmentEvasion(work->pcId, oldEquipment,
+                                      datGetEquipmentEvasion(PC_HERO, equipment));
+                        datSetEquipmentAttack(work->pcId, oldEquipment,
+                                      datGetEquipmentAttack(PC_HERO, equipment));
 
-                        func_0016fea0(PC_HERO, equipment, oldId);
-                        func_0016ff90(PC_HERO, equipment, oldType);
-                        func_00170080(PC_HERO, equipment, oldColor);
-                        func_00170170(PC_HERO, equipment, oldEffect);
-                        func_00170350(PC_HERO, equipment, oldSecond);
-                        func_00170440(PC_HERO, equipment, oldThird);
-                        func_00170530(PC_HERO, equipment, oldFourth);
-                        func_00170260(PC_HERO, equipment, oldFirst);
+                        datSetEquipmentId(PC_HERO, equipment, oldId);
+                        datSetEquipmentType(PC_HERO, equipment, oldType);
+                        datSetEquipmentRank(PC_HERO, equipment, oldColor);
+                        datSetEquipmentEffect(PC_HERO, equipment, oldEffect);
+                        datSetEquipmentAccuracy(PC_HERO, equipment, oldSecond);
+                        datSetEquipmentDefense(PC_HERO, equipment, oldThird);
+                        datSetEquipmentEvasion(PC_HERO, equipment, oldFourth);
+                        datSetEquipmentAttack(PC_HERO, equipment, oldFirst);
                         func_00177c10(work->pcId, oldEquipment);
                     }
                 }
@@ -946,7 +946,7 @@ void h_campFrStatusDestroyFrStatusFlashDrawTask(KwlnTask*);
 void* FUN_00168810(KwlnTask* task);
 void FUN_00169040(KwlnTask* task);
 void FUN_00169AE0(KwlnTask* task);
-void FUN_0016c010(void) __attribute__((aligned(16)));
+void datPsModelLoadTable(void) __attribute__((aligned(16)));
 // FUN_001675b0
 void h_campFrStatusDestroyPartyStatusRootTask(KwlnTask* task)
 {
@@ -1653,29 +1653,29 @@ void* FUN_00168810(KwlnTask* task)
             memberIdx = work->listA->entries[work->listA->selectedEntry].sourceIndex;
             heroIdx = work->listB->entries[work->listB->firstVisibleEntry + work->listB->selectedEntry].sourceIndex;
             itemId = datGetEquipmentId(work->drawIdWord, memberIdx);
-            value720 = func_0016f720(work->drawIdWord, memberIdx);
-            value810 = func_0016f810(work->drawIdWord, memberIdx);
+            value720 = datGetEquipmentType(work->drawIdWord, memberIdx);
+            value810 = datGetEquipmentRank(work->drawIdWord, memberIdx);
             effect = datGetEquipmentEffect(work->drawIdWord, memberIdx);
-            value9f0 = func_0016f9f0(work->drawIdWord, memberIdx);
-            valueae0 = func_0016fae0(work->drawIdWord, memberIdx);
-            valuebd0 = func_0016fbd0(work->drawIdWord, memberIdx);
-            valuecc0 = func_0016fcc0(work->drawIdWord, memberIdx);
-            func_0016fea0(work->drawIdWord, memberIdx, datGetEquipmentId(PC_HERO, heroIdx));
-            func_0016ff90(work->drawIdWord, memberIdx, func_0016f720(PC_HERO, heroIdx));
-            func_00170080(work->drawIdWord, memberIdx, func_0016f810(PC_HERO, heroIdx));
-            func_00170170(work->drawIdWord, memberIdx, datGetEquipmentEffect(PC_HERO, heroIdx));
-            func_00170350(work->drawIdWord, memberIdx, func_0016fae0(PC_HERO, heroIdx));
-            func_00170440(work->drawIdWord, memberIdx, func_0016fbd0(PC_HERO, heroIdx));
-            func_00170530(work->drawIdWord, memberIdx, func_0016fcc0(PC_HERO, heroIdx));
-            func_00170260(work->drawIdWord, memberIdx, func_0016f9f0(PC_HERO, heroIdx));
-            func_0016fea0(PC_HERO, heroIdx, itemId);
-            func_0016ff90(PC_HERO, heroIdx, value720);
-            func_00170080(PC_HERO, heroIdx, value810);
-            func_00170170(PC_HERO, heroIdx, effect);
-            func_00170350(PC_HERO, heroIdx, valueae0);
-            func_00170440(PC_HERO, heroIdx, valuebd0);
-            func_00170530(PC_HERO, heroIdx, valuecc0);
-            func_00170260(PC_HERO, heroIdx, value9f0);
+            value9f0 = datGetEquipmentAttack(work->drawIdWord, memberIdx);
+            valueae0 = datGetEquipmentAccuracy(work->drawIdWord, memberIdx);
+            valuebd0 = datGetEquipmentDefense(work->drawIdWord, memberIdx);
+            valuecc0 = datGetEquipmentEvasion(work->drawIdWord, memberIdx);
+            datSetEquipmentId(work->drawIdWord, memberIdx, datGetEquipmentId(PC_HERO, heroIdx));
+            datSetEquipmentType(work->drawIdWord, memberIdx, datGetEquipmentType(PC_HERO, heroIdx));
+            datSetEquipmentRank(work->drawIdWord, memberIdx, datGetEquipmentRank(PC_HERO, heroIdx));
+            datSetEquipmentEffect(work->drawIdWord, memberIdx, datGetEquipmentEffect(PC_HERO, heroIdx));
+            datSetEquipmentAccuracy(work->drawIdWord, memberIdx, datGetEquipmentAccuracy(PC_HERO, heroIdx));
+            datSetEquipmentDefense(work->drawIdWord, memberIdx, datGetEquipmentDefense(PC_HERO, heroIdx));
+            datSetEquipmentEvasion(work->drawIdWord, memberIdx, datGetEquipmentEvasion(PC_HERO, heroIdx));
+            datSetEquipmentAttack(work->drawIdWord, memberIdx, datGetEquipmentAttack(PC_HERO, heroIdx));
+            datSetEquipmentId(PC_HERO, heroIdx, itemId);
+            datSetEquipmentType(PC_HERO, heroIdx, value720);
+            datSetEquipmentRank(PC_HERO, heroIdx, value810);
+            datSetEquipmentEffect(PC_HERO, heroIdx, effect);
+            datSetEquipmentAccuracy(PC_HERO, heroIdx, valueae0);
+            datSetEquipmentDefense(PC_HERO, heroIdx, valuebd0);
+            datSetEquipmentEvasion(PC_HERO, heroIdx, valuecc0);
+            datSetEquipmentAttack(PC_HERO, heroIdx, value9f0);
             func_00177c10(work->drawIdWord, memberIdx);
             FUN_0013cf80(work->drawIdWord, work->listA);
             work->state = 3;
@@ -1920,9 +1920,9 @@ void* FUN_00169470(KwlnTask* task)
                 s32 oldFirst;
                 s32 oldSelected;
                 if (index >= 0x1000) {
-                    func_0016fea0(-1, index - 0x1000, 0);
+                    datSetEquipmentId(-1, index - 0x1000, 0);
                 } else {
-                    func_0016fea0(PC_HERO, index, 0);
+                    datSetEquipmentId(PC_HERO, index, 0);
                 }
                 oldFirst = work->list->firstVisibleEntry;
                 oldSelected = work->list->selectedEntry;
@@ -1948,14 +1948,14 @@ void* FUN_00169470(KwlnTask* task)
                 for (i = 0; i < 20; i++) {
                     if (datGetEquipmentId(-1, i) != 0) {
                         record.id = datGetEquipmentId(-1, i);
-                        record.type = func_0016f720(-1, i);
-                        record.unk_08 = func_0016f810(-1, i);
+                        record.type = datGetEquipmentType(-1, i);
+                        record.rank = datGetEquipmentRank(-1, i);
                         record.effect = datGetEquipmentEffect(-1, i);
-                        record.firstStat = func_0016f9f0(-1, i);
-                        record.secondStat = func_0016fae0(-1, i);
-                        record.unk_0e = func_0016fbd0(-1, i);
-                        record.unk_10 = func_0016fcc0(-1, i);
-                        func_0016fea0(-1, i, 0);
+                        record.attack = datGetEquipmentAttack(-1, i);
+                        record.accuracy = datGetEquipmentAccuracy(-1, i);
+                        record.defense = datGetEquipmentDefense(-1, i);
+                        record.evasion = datGetEquipmentEvasion(-1, i);
+                        datSetEquipmentId(-1, i, 0);
                         func_001830c0(&record);
                     }
                 }
@@ -2111,24 +2111,24 @@ u32 FUN_0016A030(void)
     }
     if (pcId == PC_HERO) {
         for (i = 0; i < 300; i++) {
-            if (func_00170760(owner, i + 4000) != 0) {
-                count = func_00170760(owner, i + 4000) + func_00170760(PC_HERO, i + 4000);
+            if (datGetItemCount(owner, i + 4000) != 0) {
+                count = datGetItemCount(owner, i + 4000) + datGetItemCount(PC_HERO, i + 4000);
                 if (count > 99) {
                     count = 99;
                 }
-                func_00170860(PC_HERO, i + 4000, count);
-                func_00170860(owner, i + 4000, 0);
+                datSetItemCount(PC_HERO, i + 4000, count);
+                datSetItemCount(owner, i + 4000, 0);
             }
         }
     } else {
         for (i = 0; i < 20; i++) {
             if (func_00170a40(pcId, i) != 0 && datGetEquipPairValue(pcId, i) != 0) {
                 s32 item = func_00170a40(pcId, i);
-                count = datGetEquipPairValue(pcId, i) + func_00170760(PC_HERO, item);
+                count = datGetEquipPairValue(pcId, i) + datGetItemCount(PC_HERO, item);
                 if (count > 99) {
                     count = 99;
                 }
-                func_00170860(PC_HERO, item, count);
+                datSetItemCount(PC_HERO, item, count);
                 datSetEquipPairId(pcId, i, 0);
                 datSetEquipPairValue(pcId, i, 0);
             }
@@ -2150,15 +2150,15 @@ u32 FUN_0016A030(void)
         if (owner != -1) {
             for (i = 0; i < 20; i++) {
                 if (datGetEquipmentId(owner, i) != 0) {
-                    func_0016fea0(-1, i, datGetEquipmentId(owner, i));
-                    func_0016ff90(-1, i, func_0016f720(owner, i));
-                    func_00170080(-1, i, func_0016f810(owner, i));
-                    func_00170170(-1, i, datGetEquipmentEffect(owner, i));
-                    func_00170260(-1, i, func_0016f9f0(owner, i));
-                    func_00170350(-1, i, func_0016fae0(owner, i));
-                    func_00170440(-1, i, func_0016fbd0(owner, i));
-                    func_00170530(-1, i, func_0016fcc0(owner, i));
-                    func_0016fea0(owner, i, 0);
+                    datSetEquipmentId(-1, i, datGetEquipmentId(owner, i));
+                    datSetEquipmentType(-1, i, datGetEquipmentType(owner, i));
+                    datSetEquipmentRank(-1, i, datGetEquipmentRank(owner, i));
+                    datSetEquipmentEffect(-1, i, datGetEquipmentEffect(owner, i));
+                    datSetEquipmentAttack(-1, i, datGetEquipmentAttack(owner, i));
+                    datSetEquipmentAccuracy(-1, i, datGetEquipmentAccuracy(owner, i));
+                    datSetEquipmentDefense(-1, i, datGetEquipmentDefense(owner, i));
+                    datSetEquipmentEvasion(-1, i, datGetEquipmentEvasion(owner, i));
+                    datSetEquipmentId(owner, i, 0);
                 }
             }
         }
@@ -2167,14 +2167,14 @@ u32 FUN_0016A030(void)
         for (i = 0; i < 20; i++) {
             if (datGetEquipmentId(owner, i) != 0) {
                 record.id = datGetEquipmentId(owner, i);
-                record.type = func_0016f720(owner, i);
-                record.unk_08 = func_0016f810(owner, i);
+                record.type = datGetEquipmentType(owner, i);
+                record.rank = datGetEquipmentRank(owner, i);
                 record.effect = datGetEquipmentEffect(owner, i);
-                record.firstStat = func_0016f9f0(owner, i);
-                record.secondStat = func_0016fae0(owner, i);
-                record.unk_0e = func_0016fbd0(owner, i);
-                record.unk_10 = func_0016fcc0(owner, i);
-                func_0016fea0(owner, i, 0);
+                record.attack = datGetEquipmentAttack(owner, i);
+                record.accuracy = datGetEquipmentAccuracy(owner, i);
+                record.defense = datGetEquipmentDefense(owner, i);
+                record.evasion = datGetEquipmentEvasion(owner, i);
+                datSetEquipmentId(owner, i, 0);
                 func_001830c0(&record);
             }
         }
@@ -2202,7 +2202,7 @@ u32 FUN_0016A6A0(void)
  * byte at each call, the parameter conversions of this helper). */
 static inline const char* campItemName(u16 itemId, s32 kind)
 {
-    return func_00171110(itemId, kind);
+    return datGetItemName(itemId, kind);
 }
 
 /* measured: opt_loop_invariants off 248 edits, opt_lifetimes off 143, both on 0 (the row positions are hoisted per loop). */

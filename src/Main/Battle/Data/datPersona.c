@@ -9,9 +9,9 @@
 
 extern u32 datPersonaGetExpForLevel(DatPersonaWork* persona, u16 level);
 u32 datGetScenarioMode(void);
-void FUN_00176da0(DatPersonaWork* persona);
+void datPersonaInitSkills(DatPersonaWork* persona);
 s16 FUN_001748c0(void);
-u32 FUN_00174c10(s16 heroPersonaIdx);
+u32 datPersonaRemoveHeroPersona(s16 heroPersonaIdx);
 DatPersonaWork* FUN_00174e70(u16 personaId);
 u8 datPersonaSetEquippedHeroPersona(s16 heroPersonaIdx);
 u16 datPersonaGetEquippedHeroPersonaId(void);
@@ -95,13 +95,13 @@ u8 datPersonaGetLevelByPcId(u16 pcId)
 }
 
 // FUN_00173330
-u32 datPersonaGetNextExp(DatPersonaWork* persona)
+u32 datPersonaGetExp(DatPersonaWork* persona)
 {
-    return persona->nextExp;
+    return persona->exp;
 }
 
 // FUN_00173340
-u32 datPersona00173340(DatPersonaWork* persona)
+u32 datPersonaGetExpForNextLevel(DatPersonaWork* persona)
 {
     return datPersonaGetExpForLevel(persona, (u16)(persona->level + 1));
 }
@@ -135,26 +135,26 @@ u16* datPersonaGetSkillsByPcId(u16 pcId)
     return persona->skills;
 }
 
-/* measured: FUN_001733b0 nd 37 -> 0 */
+/* measured: datPersonaGetAffinity nd 37 -> 0 */
 #pragma optimization_level 1
 // FUN_001733B0
-s32 FUN_001733b0(DatPersonaWork* persona, s32 skillIdx)
+s32 datPersonaGetAffinity(DatPersonaWork* persona, s32 elementIdx)
 {
     K_ASSERT(persona->id < PERSONA_COUNT, 0x115);
-    K_ASSERT((u16)skillIdx < 0x10, 0x116);
-    return func_00306d90(0, gDatPersonaSkillRows[persona->id].skills[(u16)skillIdx]);
+    K_ASSERT((u16)elementIdx < 0x10, 0x116);
+    return datCalcUnpackAffinity(0, gDatPersonaAffinityRows[persona->id].elements[(u16)elementIdx]);
 }
 
 #pragma optimization_level 2
 #pragma optimization_level 2
 // FUN_00173460
-s32 FUN_00173460(u16 pcId, s32 skillIdx)
+s32 datPersonaGetAffinityByPcId(u16 pcId, s32 elementIdx)
 {
     DatPersonaWork* persona = datPersonaGetByPcId(pcId);
 
     K_ASSERT(persona->id < PERSONA_COUNT, 0x115);
-    K_ASSERT((u16)skillIdx < 0x10, 0x116);
-    return func_00306d90(0, gDatPersonaSkillRows[persona->id].skills[(u16)skillIdx]);
+    K_ASSERT((u16)elementIdx < 0x10, 0x116);
+    return datCalcUnpackAffinity(0, gDatPersonaAffinityRows[persona->id].elements[(u16)elementIdx]);
 }
 
 // FUN_00173510
@@ -193,7 +193,7 @@ u8 datPersonaGetTotalStat(DatPersonaWork* persona, u16 statId)
  * Natural + bonus (datPersonaGetBonusStat) + third (datPersonaGetStat3) + equipment (datPersonaGetEquipmentStatBonus)
  * of a persona record, clamped. */
 // FUN_00173660
-u8 FUN_00173660(DatPersonaWork* persona, u16 statId)
+u8 datPersonaGetStatWithEquipment(DatPersonaWork* persona, u16 statId)
 {
     s16 natural;
     s16 bonus;
@@ -353,7 +353,7 @@ s8 datPersonaGetEquipmentStatBonus(DatPersonaWork* persona, u16 statId)
     u16 owner;
     s16 equipmentIdx;
     u16 itemId;
-    DatResource3* item;
+    DatAccessoryRecord* item;
     DatPersonaPartyLearnTable* partyLearn;
 
     K_ASSERT(statId < PERSONA_STAT_MAX, 0x22d);
@@ -660,9 +660,9 @@ DatPersonaWork* datPersonaGetHeroPersona(s16 heroPersonaIdx)
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_00174b40
-s32 FUN_00174b40(u16 personaId)
+s32 datPersonaRemoveHeroPersonaById(u16 personaId)
 {
-    return FUN_00174c10(datFindHeroPersonaById(personaId));
+    return datPersonaRemoveHeroPersona(datFindHeroPersonaById(personaId));
 }
 
 #pragma pop
@@ -673,7 +673,7 @@ s32 FUN_00174b40(u16 personaId)
  * Asserts the index < stock capacity, returns 0 for an invalid slot, shifts the later records down with memcpy,
  * clears slot 11 with memset and re-equips the previously equipped persona by id. */
 // FUN_00174c10
-u32 FUN_00174c10(s16 heroPersonaIdx)
+u32 datPersonaRemoveHeroPersona(s16 heroPersonaIdx)
 {
     s16 selectedPersonaId;
     s16 foundPersonaIdx;
@@ -709,7 +709,7 @@ u32 FUN_00174c10(s16 heroPersonaIdx)
 
 /* Removing this loses datPersonaCountHeroPersonas (MATCH nd0 -> MISMATCH nd37) - measured W161. */
 // FUN_00174e20
-DatPersonaWork* FUN_00174e20(u16 personaId)
+DatPersonaWork* datPersonaAddHeroPersona(u16 personaId)
 {
     DatPersonaWork* persona;
 
@@ -743,7 +743,7 @@ DatPersonaWork* FUN_00174e70(u16 personaId)
 /* Add a copy of a persona record to the hero's stock.
  * Asserts the source record (id 1..0xff), takes a free slot and memcpy's the whole DatPersonaWork. */
 // FUN_00174fb0
-u8 FUN_00174fb0(DatPersonaWork* source)
+u8 datPersonaAddHeroPersonaCopy(DatPersonaWork* source)
 {
     s16 foundPersonaIdx;
     DatPersonaWork* persona;
@@ -914,6 +914,8 @@ void func_001754a0(u32 mode)
             break;
     }
 }
+/* Reads the persona stock capacity bits of flags[0x90] (12, 10, 9, 8, 6 or the base 4 slots) and returns the capacity
+ * tier 5..0. */
 // FUN_001755c0
 u32 func_001755c0(void)
 {
@@ -1119,7 +1121,7 @@ void datCompendiumInit()
 }
 
 
-/* measured: func_00175ce0 inlines the party test as retail does (auto_inline on; call kept: nd 580 words 264/266 -> 0). */
+/* measured: datPersonaRollLevelUps inlines the party test as retail does (auto_inline on; call kept: nd 580 words 264/266 -> 0). */
 #pragma push
 #pragma auto_inline on
 // FUN_00175ca0
@@ -1140,16 +1142,16 @@ s32 datPersonaIsPartyPersona(DatPersonaWork* persona)
 }
 #pragma pop
 
-/* measured: func_00175ce0 nd 713 -> 0 (hoists the persona row offset and the table row address). */
+/* measured: datPersonaRollLevelUps nd 713 -> 0 (hoists the persona row offset and the table row address). */
 #pragma push
 #pragma opt_loop_invariants on
 
 /* Roll the stat growth a persona gains from its stored experience.
  * Starting at level + 1 it loops while the experience curve (datPersonaGetExpForLevel) is reached, up to level 99:
  * each gained level adds 3 weighted-random natural-stat points (persona) or the party growth row (party persona) to
- * result->bonusNaturalStats, capped at 99, and counts result->bonusLevel. */
+ * result->statGains, capped at 99, and counts result->levelsGained. */
 // FUN_00175CE0
-void func_00175ce0(DatPersonaWork* persona, DatPersonaInitBonus* result)
+void datPersonaRollLevelUps(DatPersonaWork* persona, DatPersonaLevelUpResult* levelUps)
 {
     u16 stats[PERSONA_STAT_MAX];
     DatPersonaPartyLearnTable* partyLearn;
@@ -1173,7 +1175,7 @@ void func_00175ce0(DatPersonaWork* persona, DatPersonaInitBonus* result)
     {
         K_ASSERT(false, 0x4c1);
     }
-    memset(result, 0, sizeof(DatPersonaInitBonus));
+    memset(levelUps, 0, sizeof(DatPersonaLevelUpResult));
     for (statIdx = 0; statIdx < PERSONA_STAT_MAX; statIdx++)
     {
         stats[statIdx] = datPersonaGetNaturalStat(persona, statIdx);
@@ -1181,7 +1183,7 @@ void func_00175ce0(DatPersonaWork* persona, DatPersonaInitBonus* result)
         stats[statIdx] += datPersonaGetStat3(persona, statIdx);
     }
     level = persona->level + 1;
-    exp = persona->nextExp;
+    exp = persona->exp;
     while (datPersonaGetExpForLevel(persona, level) <= exp && level <= 99)
     {
         if (datPersonaIsPartyPersona(persona) == 0)
@@ -1191,7 +1193,7 @@ void func_00175ce0(DatPersonaWork* persona, DatPersonaInitBonus* result)
                 total = 0;
                 for (weightIdx = 0; weightIdx < PERSONA_STAT_MAX; weightIdx++)
                 {
-                    if (result->bonusNaturalStats[weightIdx] + stats[weightIdx] < 99)
+                    if (levelUps->statGains[weightIdx] + stats[weightIdx] < 99)
                     {
                         total += gDatPersonaLearnTable[id].statWeight[weightIdx];
                     }
@@ -1202,12 +1204,12 @@ void func_00175ce0(DatPersonaWork* persona, DatPersonaInitBonus* result)
                     sum = 0;
                     for (pickIdx = 0; pickIdx < PERSONA_STAT_MAX; pickIdx++)
                     {
-                        if (result->bonusNaturalStats[pickIdx] + stats[pickIdx] < 99)
+                        if (levelUps->statGains[pickIdx] + stats[pickIdx] < 99)
                         {
                             sum += gDatPersonaLearnTable[id].statWeight[pickIdx];
                             if (roll <= sum)
                             {
-                                result->bonusNaturalStats[pickIdx]++;
+                                levelUps->statGains[pickIdx]++;
                                 break;
                             }
                         }
@@ -1226,25 +1228,25 @@ void func_00175ce0(DatPersonaWork* persona, DatPersonaInitBonus* result)
             {
                 for (growIdx = 0; growIdx < PERSONA_STAT_MAX; growIdx++)
                 {
-                    if (result->bonusNaturalStats[growIdx] + stats[growIdx] < 99)
+                    if (levelUps->statGains[growIdx] + stats[growIdx] < 99)
                     {
-                        result->bonusNaturalStats[growIdx] += partyLearn->statGrowth[level - 2][growIdx];
-                        if (result->bonusNaturalStats[growIdx] + stats[growIdx] > 99)
+                        levelUps->statGains[growIdx] += partyLearn->statGrowth[level - 2][growIdx];
+                        if (levelUps->statGains[growIdx] + stats[growIdx] > 99)
                         {
-                            result->bonusNaturalStats[growIdx] = 99 - stats[growIdx];
+                            levelUps->statGains[growIdx] = 99 - stats[growIdx];
                         }
                     }
                 }
             }
         }
         level++;
-        result->bonusLevel++;
+        levelUps->levelsGained++;
     }
 }
 #pragma pop
 
 // FUN_00176100
-void func_00176100(DatPersonaWork* persona, DatPersonaInitBonus* result)
+void datPersonaApplyLevelUps(DatPersonaWork* persona, DatPersonaLevelUpResult* levelUps)
 {
     u16 statIdx;
     u8* growthStat;
@@ -1257,10 +1259,10 @@ void func_00176100(DatPersonaWork* persona, DatPersonaInitBonus* result)
     {
         K_ASSERT(false, 0x552);
     }
-    persona->level += result->bonusLevel;
+    persona->level += levelUps->levelsGained;
     for (statIdx = 0; statIdx < PERSONA_STAT_MAX; statIdx++)
     {
-        growthStat = &result->bonusNaturalStats[statIdx];
+        growthStat = &levelUps->statGains[statIdx];
         naturalStat = &persona->naturalStats[statIdx];
         *naturalStat += *growthStat;
     }
@@ -1275,7 +1277,7 @@ u32 datPersonaCanLevelUp(DatPersonaWork* persona)
     {
         return false;
     }
-    return datPersonaGetExpForLevel(persona, (u16)(persona->level + 1)) <= persona->nextExp;
+    return datPersonaGetExpForLevel(persona, (u16)(persona->level + 1)) <= persona->exp;
 }
 
 /* W414 full fndiff/JAL review: retail and candidate call K_ASSERT x3 then datGetScenarioMode once in order; global-first expression and cached-base probes stayed nd24/668B (window 672B), reverted. Remaining rows are commutative products plus address/scheduling differences. */
@@ -1329,11 +1331,13 @@ void datPersonaAddExp(DatPersonaWork* persona, s32 exp)
 {
     K_ASSERT(exp >= 0, 1458);
 
-    persona->nextExp += exp;
+    persona->exp += exp;
 }
 #pragma opt_loop_invariants reset
 /* measured: datPersonaMoveValidSkillsOnTop MATCH only with opt_loop_invariants on (MISMATCH nd 76 without). */
 #pragma opt_loop_invariants on
+/* Compacts a persona's eight skill slots: the slots that hold SKILL_SLASH_ATTACK (the empty marker) are moved behind
+ * the filled ones. */
 // FUN_00176510
 void datPersonaMoveValidSkillsOnTop(DatPersonaWork* persona)
 {
@@ -1407,12 +1411,12 @@ u32 FUN_00176600(DatPersonaWork* persona)
 /* measured: datPersonaInit MATCH only with opt_loop_invariants on (MISMATCH nd 6 without). */
 #pragma opt_loop_invariants on
 /* Initialise a persona record from a persona id (level, exp, stats, skills).
- * Asserts persona and id (assert file datPersona.c), id = personaId, level = table baseLevel, nextExp =
- * datPersonaGetExpForLevel, stats from the table with func_00175CE0, skills with FUN_00176DA0. */
+ * Asserts persona and id (assert file datPersona.c), id = personaId, level = table baseLevel, exp =
+ * datPersonaGetExpForLevel, stats from the table with datPersonaRollLevelUps, skills with datPersonaInitSkills. */
 // FUN_00176680
 void datPersonaInit(DatPersonaWork* persona, u16 personaId)
 {
-    DatPersonaInitBonus bonus;
+    DatPersonaLevelUpResult bonus;
     DatPersonaTableEntry* info;
     u32 statIdx;
 
@@ -1424,7 +1428,7 @@ void datPersonaInit(DatPersonaWork* persona, u16 personaId)
     persona->level = info->baseLevel;
     persona->unk_05 = info->unk_09;
     persona->unk_30 = 0;
-    persona->nextExp = datPersonaGetExpForLevel(persona, info->baseLevel);
+    persona->exp = datPersonaGetExpForLevel(persona, info->baseLevel);
     persona->unk_2c = 0;
     memcpy(persona->naturalStats,
            gPersonaTable[(u16)personaId].naturalStats,
@@ -1433,18 +1437,18 @@ void datPersonaInit(DatPersonaWork* persona, u16 personaId)
     memset(persona->stats3, 0, PERSONA_STAT_MAX);
     memset(persona->skills, 0, sizeof(persona->skills));
 
-    func_00175ce0(persona, &bonus);
+    datPersonaRollLevelUps(persona, &bonus);
 
     K_ASSERT(persona->id != 0 && persona->id < PERSONA_COUNT, 1362);
-    persona->level = persona->level + bonus.bonusLevel;
+    persona->level = persona->level + bonus.levelsGained;
     statIdx = 0;
     while ((s32)(statIdx & 0xffff) < PERSONA_STAT_MAX)
     {
-        persona->naturalStats[(u16)statIdx] += bonus.bonusNaturalStats[(u16)statIdx];
+        persona->naturalStats[(u16)statIdx] += bonus.statGains[(u16)statIdx];
         statIdx = (statIdx + 1) & 0xffff;
     }
 
-    FUN_00176da0(persona);
+    datPersonaInitSkills(persona);
 }
 #pragma opt_loop_invariants reset
 
@@ -1470,7 +1474,7 @@ u8 datPersonaSetSkill(DatPersonaWork* persona, u16 skillId)
     return false;
 }
 
-/* Removing this loses FUN_001733b0 (MATCH nd0 -> MISMATCH nd37) - measured W161. */
+/* Removing this loses datPersonaGetAffinity (MATCH nd0 -> MISMATCH nd37) - measured W161. */
 #pragma opt_loop_invariants on
 // FUN_001768e0
 u8 datPersonaResetSkill(DatPersonaWork* persona, u16 skillId)
@@ -1536,8 +1540,10 @@ u32 datPersonaCountValidSkills(DatPersonaWork* persona)
     return validSkills;
 }
 
-/* measured: FUN_00176ac0 MATCH only with opt_loop_invariants on (MISMATCH nd 2 without); FUN_00176c80 MATCH only with opt_loop_invariants on (MISMATCH nd 8 without); FUN_00176d10 MATCH only with opt_loop_invariants on (MISMATCH nd 4 without); FUN_00176da0 MATCH only with opt_loop_invariants on (MISMATCH nd 4 without); func_00176fb0 MATCH only with opt_loop_invariants on (MISMATCH nd 62 without). */
+/* measured: FUN_00176ac0 MATCH only with opt_loop_invariants on (MISMATCH nd 2 without); FUN_00176c80 MATCH only with opt_loop_invariants on (MISMATCH nd 8 without); FUN_00176d10 MATCH only with opt_loop_invariants on (MISMATCH nd 4 without); datPersonaInitSkills MATCH only with opt_loop_invariants on (MISMATCH nd 4 without); func_00176fb0 MATCH only with opt_loop_invariants on (MISMATCH nd 62 without). */
 #pragma opt_loop_invariants on
+/* Fusion stat inheritance: sums bonusStats and stats3 over the ingredient personas and adds the bonus total plus the
+ * averaged stats3 to the new persona's stats3, capped at 99. */
 // FUN_00176ac0
 s32 FUN_00176ac0(DatPersonaWork* persona, DatPersonaWork* const* personas, s32 personaCount)
 {
@@ -1617,7 +1623,7 @@ s32 FUN_00176d10(DatPersonaWork* persona, DatPersonaWork* source)
 /* Fill a new persona's skill slots from its learn table.
  * Fills persona skill slots from the learn table for its id and level (party personas use the party table). */
 // FUN_00176da0
-void FUN_00176da0(DatPersonaWork* persona)
+void datPersonaInitSkills(DatPersonaWork* persona)
 {
     u16 personaId;
     DatPersonaLearnEntry* skillData;
@@ -1707,6 +1713,8 @@ void func_00176fb0(u16 personaId, u16* skills, s32* skillCount)
 
 /* Removing this loses func_001770d0 (MATCH nd0 -> MISMATCH nd84) - measured W161. */
 #pragma opt_loop_invariants on
+/* Position of a skill among the level-learned (type 1) entries of a persona's learn table (party table for ids 0xc0..,
+ * else gDatPersonaLearnTable); asserts it is found. */
 // FUN_001770D0
 s32 FUN_001770D0(u16 personaId, u16 skillId)
 {
@@ -1814,7 +1822,7 @@ s16 datGetCourageLevel(s16 couragePoint)
 #pragma opt_loop_invariants off
 
 // FUN_001773D0
-void func_001773d0(void)
+void datPersonaClearHeroName(void)
 {
     DAT_00830000_a[0x3bb0] = 0;
     DAT_00830000_b[0x3bd0] = 0;
@@ -1823,6 +1831,8 @@ void func_001773d0(void)
 }
 /* Removing this loses func_00177410 (MATCH nd0 -> MISMATCH nd89) - measured W161. */
 #pragma opt_loop_invariants on
+/* Stores the hero's two name parts (first, second; up to 0x12 characters each) into gGlobalWork.heroName and rebuilds
+ * the display names. */
 // FUN_00177410
 void datSetHeroNameParts(const char* first, const char* second)
 {
@@ -2163,7 +2173,7 @@ const char* datPersonaGetGivenName(s16 pcId)
  * Per party id returns the given name (datPersonaGetGivenName) or the family name (datPersonaGetFamilyName): the form
  * of address used in battle messages. */
 // FUN_001778B0
-const char* func_001778b0(s16 pcId)
+const char* datPersonaGetBattleName(s16 pcId)
 {
     const char* result;
 
@@ -2260,7 +2270,7 @@ u8 func_00177a40(u32 pcId, s32 slot)
 /* Retail globals shared by the Camp bridge state machines. */
 /* Retail accesses these flag words by absolute address. */
 
-/* Data bridge globals initialized by FUN_0016C010/FUN_0016C2F0. */
+/* Data bridge globals initialized by datPsModelLoadTable/datParseItemTblFile. */
 
 /* Unresolved retail helpers. Old-style declarations preserve the mixed-width
  * call ABI recovered from the stripped executable. */

@@ -38,7 +38,7 @@ extern s32 FUN_00172750(const ComuSasoiPrompt* prompt);
 extern u32 FUN_0038d6f0(s32 index);
 extern void FUN_001727e0(void);
 extern void FUN_001725a0(s32 socialLink);
-extern void FUN_00171c40(s32 socialLink, s32 enabled);
+extern void datSetSocialLinkReversedFlag(s32 socialLink, s32 enabled);
 extern void FUN_00172200(s32 socialLink, s32 enabled);
 extern void FUN_00172ab0(s16 personaId);
 extern void FUN_00172ae0(void);
@@ -354,11 +354,11 @@ u32 FUN_003c33c0(ComuSasoiCandidate* record, s32* answerCount, s32 allowAnswers)
             record->state = 1;
             if (datIsFlagSet(0xa14) == 1)
             {
-                FUN_00171c40(datGetActiveSocialLink(), 1);
+                datSetSocialLinkReversedFlag(datGetActiveSocialLink(), 1);
             }
             if (datIsFlagSet(0xa15) == 1)
             {
-                FUN_00171c40(datGetActiveSocialLink(), 0);
+                datSetSocialLinkReversedFlag(datGetActiveSocialLink(), 0);
             }
             if (datIsFlagSet(0xa16) == 1)
             {
@@ -391,26 +391,26 @@ u32 FUN_003c33c0(ComuSasoiCandidate* record, s32* answerCount, s32 allowAnswers)
         {
         case 0:
             func_0016e670(record->comuId);
-            func_00171b50(record->comuId);
+            datResetSocialLinkDaysToReverse(record->comuId);
             break;
         case 1:
             datClearFlag(record->comuId + 0x960);
             datClearFlag(record->comuId + 0x990);
-            func_00171b50(record->comuId);
+            datResetSocialLinkDaysToReverse(record->comuId);
             break;
         case 2:
-            func_00171b50(record->comuId);
+            datResetSocialLinkDaysToReverse(record->comuId);
             break;
         case 3:
         case 4:
         case 6:
             break;
         case 5:
-            func_00171b50(record->comuId);
+            datResetSocialLinkDaysToReverse(record->comuId);
             break;
         case 7:
             datSetFlagOn(record->comuId + 0x960);
-            func_00171b50(record->comuId);
+            datResetSocialLinkDaysToReverse(record->comuId);
             break;
         default:
             K_Assert(__FILE__, 0x1f6);

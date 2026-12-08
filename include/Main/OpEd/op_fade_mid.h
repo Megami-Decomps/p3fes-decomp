@@ -48,7 +48,7 @@ typedef struct BrpSeqWork
     s32 lastStatIndex;          // 0x02c
     DatPersonaWork *persona;    // 0x030
     DatPersonaNormalLearnTable *growthTable;// 0x034
-    DatPersonaInitBonus initialBonus; // 0x038. Level difference and natural stat gains, filled by func_00175ce0
+    DatPersonaLevelUpResult initialBonus; // 0x038. Level difference and natural stat gains, filled by datPersonaRollLevelUps
     u16 initialSkills[8];       // 0x060
     u32 pad_0x70;               // 0x070
     s32 initialSkillCount;      // 0x074

@@ -5,7 +5,7 @@
 
 #include "Main/Battle/Data/datUnit.h"
 #include "Main/datAuxData.h"
-#include "Main/campDataBridge.h"
+#include "Main/datPsModel.h"
 #include "Main/Battle/Data/datEquipment.h"
 #include "Main/Battle/Data/datPersona.h"
 #include "datCalendar.h"
@@ -78,7 +78,7 @@ typedef struct DatHeroPersona
 typedef struct DatHeroStatus
 {
     DatSocial socialStats;       // 0x00
-    u32 nextExp;                 // 0x08
+    u32 exp;                 // 0x08
     DatPhysical physicalState;   // 0x0c
     u8 unk_12[2];
     DatSocialLinkBlock socialLink; // 0x14. 0x508 bytes
@@ -110,18 +110,18 @@ typedef struct DatPc
     DatEquipment altEquipments[4];   // 0x180
     u8 unk_1d0[0x140];
     DatPcEquipPair equipPairs[20];   // 0x310. Item counts of the pc id in the 0x100.. range, searched by id, a zero id is a free slot
-    u32 unk_360;
+    u32 equipPresetLevel;            // 0x360. Level at which the member's preset equipment was last applied (set at game init, raised by the friend equipment update)
 } DatPc;
 
-// 4 bytes. Calendar slot record in DatGlobal (+0x4518)
-typedef struct DatCalendarSlot
+// 4 bytes. An accepted Elizabeth request in DatGlobal.requestSlots (+0x4518)
+typedef struct DatRequestSlot
 {
-    s16 value;   // 0x00
-    s16 counter; // 0x02
-} DatCalendarSlot;
+    s16 requestId; // 0x00. -1 = empty
+    s16 progress;  // 0x02. Defeats counted for the request: +1 per matching kill, capped at 0x7d00 (datRequestCountEnemyDefeat)
+} DatRequestSlot;
 
 DatSocialLinkDate* FUN_0017ae30(s32 index);
-s32 FUN_0017d2e0(u16 id);
+s32 datGetSkillIconIndex(u16 skillId);
 
 typedef struct DatCalendarEventName
 {
@@ -148,13 +148,13 @@ typedef struct DatGlobal
     u32 savedFldMinorId;            // 0083a6f0
     u32 savedDungeonFloor;          // 0083a6f4
     u32 scenarioIndex;              // 0083a6f8. Index into gCalendarScenarioTable (read by FUN_0017d810, set by func_0017d820; datCalendar.c adds one when a scenario action finishes and the debug pad steps it by one); saved as memory card chunk 0x24 (4 bytes)
-    u8 unk_44fc[0x1c];              // 0083a6fc
-    DatCalendarSlot calendarSlots[4]; // 0083a718
+    u8 shopDelivery[0x1c];          // 0083a6fc. The antique delivery waiting for pick-up (FclShopDelivery)
+    DatRequestSlot requestSlots[4]; // 0083a718. The accepted Elizabeth requests
     u8 unk_4528[8];                 // 0083a728
     u32 pairCounterSeq;             // 0083a730
     DatPairCounter pairCounters[0x20]; // 0083a734
     FclShopStockResult shopStockHistory[18]; // 0083a834. Nine current/previous pairs
-    u32 charIdBits[11];             // 0083a8c4. One bit per character id (0..351): FUN_0017b1e0 sets it, FUN_0017b220 clears it
+    u32 charIdBits[11];             // 0083a8c4. One bit per character id (0..351): FUN_0017b1e0 sets it, datClearCharIdBit clears it
     u32 personaSlotBits[0x6a];      // 0083a8f0. One bit per persona (0x150) and slot (10): index persona * 10 + slot
 } DatGlobal;
 
@@ -163,15 +163,15 @@ typedef char DatGlobal_shopStockHistory_at_0x4634[
 typedef char DatGlobal_charIdBits_at_0x46c4[offsetof(DatGlobal, charIdBits) == 0x46c4 ? 1 : -1];
 typedef char DatGlobal_size_must_be_0x4898[sizeof(DatGlobal) == 0x4898 ? 1 : -1];
 
-// 0x28 bytes. Resource table entry for ids 0 to 999
-typedef struct DatResource0
+// 0x28 bytes. Weapon row of the item table (ids 0 to 999). attack/accuracy are the base stats a rolled DatEquipment scales by its rank band
+typedef struct DatWeaponRecord
 {
     u16 rankTable;    // 0x00. Index of the rank weights for the random roll
     u8 unk_02[0x02];  // 0x02
     u32 type;         // 0x04
-    u16 firstStat;    // 0x08
+    u16 attack;       // 0x08
     u16 statTable;    // 0x0a. Index of the stat roll range table
-    u16 secondStat;   // 0x0c
+    u16 accuracy;     // 0x0c
     u16 secondStatTable; // 0x0e
     u8 unk_10[0x04];  // 0x10
     u16 tableIndex;   // 0x14
@@ -179,40 +179,40 @@ typedef struct DatResource0
     u16 upgradeRating; // 0x20
     u16 value;        // 0x22
     u8 unk_24[4];     // 0x24
-} DatResource0;
+} DatWeaponRecord;
 
-// 0x20 bytes. Resource table entry for ids 1000 to 1999
-typedef struct DatResource1
+// 0x20 bytes. Armor row of the item table (ids 1000 to 1999)
+typedef struct DatArmorRecord
 {
     u16 rankTable;    // 0x00. Index of the rank weights for the random roll
     u8 unk_02[0x02];  // 0x02
     u32 type;         // 0x04
-    u16 stat;         // 0x08
+    u16 defense;      // 0x08
     u16 statTable;    // 0x0a. Index of the stat roll range table
     u16 tableIndex;   // 0x0c
     u8 unk_0e[0x08];  // 0x0e
     u16 upgradeRating; // 0x16
     u16 value;        // 0x18
     u8 unk_1a[6];     // 0x1a
-} DatResource1;
+} DatArmorRecord;
 
-// 0x20 bytes. Resource table entry for ids 2000 to 2999
-typedef struct DatResource2
+// 0x20 bytes. Footwear (boots) row of the item table (ids 2000 to 2999)
+typedef struct DatFootwearRecord
 {
     u16 rankTable;    // 0x00. Index of the rank weights for the random roll
     u8 unk_02[0x02];  // 0x02
     u32 type;         // 0x04
-    u16 stat;         // 0x08
+    u16 evasion;      // 0x08
     u16 statTable;    // 0x0a. Index of the stat roll range table
     u16 tableIndex;   // 0x0c
     u8 unk_0e[0x08];  // 0x0e
     u16 upgradeRating; // 0x16
     u16 value;        // 0x18
     u8 unk_1a[6];     // 0x1a
-} DatResource2;
+} DatFootwearRecord;
 
-// 0x24 bytes. Resource table entry for ids 3000 to 3999
-typedef struct DatResource3
+// 0x24 bytes. Accessory row of the item table (ids 3000 to 3999)
+typedef struct DatAccessoryRecord
 {
     u32 type;         // 0x00
     s16 strength;     // 0x04. Stat bonus of the equipment
@@ -224,12 +224,12 @@ typedef struct DatResource3
     u16 upgradeRating; // 0x14
     u16 value;        // 0x16
     u8 unk_18[0x0c];  // 0x18
-} DatResource3;
+} DatAccessoryRecord;
 
-typedef char DatResource0_size_must_be_0x28[sizeof(DatResource0) == 0x28 ? 1 : -1];
-typedef char DatResource1_size_must_be_0x20[sizeof(DatResource1) == 0x20 ? 1 : -1];
-typedef char DatResource2_size_must_be_0x20[sizeof(DatResource2) == 0x20 ? 1 : -1];
-typedef char DatResource3_size_must_be_0x24[sizeof(DatResource3) == 0x24 ? 1 : -1];
+typedef char DatWeaponRecord_size_must_be_0x28[sizeof(DatWeaponRecord) == 0x28 ? 1 : -1];
+typedef char DatArmorRecord_size_must_be_0x20[sizeof(DatArmorRecord) == 0x20 ? 1 : -1];
+typedef char DatFootwearRecord_size_must_be_0x20[sizeof(DatFootwearRecord) == 0x20 ? 1 : -1];
+typedef char DatAccessoryRecord_size_must_be_0x24[sizeof(DatAccessoryRecord) == 0x24 ? 1 : -1];
 
 // 6 bytes. Record of the social event data (kind 0 or 0xff with all other fields zero means empty)
 typedef struct DatSocialEventRecord
@@ -267,7 +267,7 @@ typedef struct DatStatRangeRow
     } ranges[8];
 } DatStatRangeRow;
 
-// 0x20 bytes. Sixteen {chance, rank} pairs: func_00171550 adds the chances up until the roll is reached and returns that rank
+// 0x20 bytes. Sixteen {chance, rank} pairs: datRollRank adds the chances up until the roll is reached and returns that rank
 typedef struct DatRankRollRow
 {
     struct
@@ -287,19 +287,19 @@ typedef struct DatEffectPricingRow
 // 5 rank scale factors of one rank table (the price scale func_00171510 returns for a rank)
 typedef f32 DatRankScaleRow[5];
 
-// 007cdfbc. Points into the table blob FUN_0016c2f0 parses: one row per rank table index
+// 007cdfbc. Points into the table blob datParseItemTblFile parses: one row per rank table index
 extern DatRankScaleRow* gDatRankScaleTable;
 
-// 0083bb30. The item table file as loaded (event/itemtbl.bin; event/AEGIS_itemtbl.bin on the AEGIS path); FUN_0016c2f0 parses it in place.
-// A word array, measured: the buffer is 16-byte aligned, FUN_0016c2f0 reads its count with `lw` (0016c2f8) and keeps its address in a
+// 0083bb30. The item table file as loaded (event/itemtbl.bin; event/AEGIS_itemtbl.bin on the AEGIS path); datParseItemTblFile parses it in place.
+// A word array, measured: the buffer is 16-byte aligned, datParseItemTblFile reads its count with `lw` (0016c2f8) and keeps its address in a
 // register; declared `u8[]` the address folds into the field offsets (5 edit words).
 extern u32 gItemTblFile[];
 
-// The tables FUN_0016c2f0 points into the loaded table blob (one pointer each; every row is sized as the struct says)
-extern DatResource0* gDatResource0Table;      // 007cdfe4. Ids 0 to 999
-extern DatResource1* gDatResource1Table;      // 007cdfdc. Ids 1000 to 1999
-extern DatResource2* gDatResource2Table;      // 007cdfd8. Ids 2000 to 2999
-extern DatResource3* gDatResource3Table;      // 007cdfd4. Ids 3000 to 3999
+// The tables datParseItemTblFile points into the loaded table blob (one pointer each; every row is sized as the struct says)
+extern DatWeaponRecord* gDatWeaponRecords;      // 007cdfe4. Ids 0 to 999
+extern DatArmorRecord* gDatArmorRecords;      // 007cdfdc. Ids 1000 to 1999
+extern DatFootwearRecord* gDatFootwearRecords;      // 007cdfd8. Ids 2000 to 2999
+extern DatAccessoryRecord* gDatAccessoryRecords;      // 007cdfd4. Ids 3000 to 3999
 extern DatRankWeightRow* gDatRankWeightRows;  // 007cdfc4
 extern DatStatRangeRow* gDatStatRangeRows;    // 007cdfc0
 extern DatEffectPricingRow* gDatEffectPricingRows; // 007cdfc8
@@ -326,28 +326,28 @@ extern DatPc gPartyPcs[10]; // 00834010. The ten party records (pcId 2..11); gPc
 #define DAT_EQUIPMENT_STOCK_SIZE 20
 extern DatEquipment gEquipmentStock[DAT_EQUIPMENT_STOCK_SIZE];
 
-s32 dat0017d790(u32 personaId);
+s32 datGetPersonaArrivalMessage(u32 personaId);
 void datSetScenarioMode(u32 scenario);
 u32 datGetScenarioMode(void);
 /* Builds the memory-card save image of the game (header, persistent block, party records, checksum chunk); *outSize receives the used size. */
-void* FUN_00177db0(u32 saveType, s32* outSize);
+void* datBuildSaveImage(u32 saveType, s32* outSize);
 /* Applies a loaded save image to the game state / checks its chunks and checksum. */
-void FUN_00179030(u32 saveType, void* stream, s32 streamSize);
-s32 FUN_001791d0(u32 saveType, const void* stream, s32 streamSize);
+void datApplySaveImage(u32 saveType, void* stream, s32 streamSize);
+s32 datVerifySaveImage(u32 saveType, const void* stream, s32 streamSize);
 u32 FUN_0017c0e0(u32 id);
 
-u16 func_0016c670(s16 pcId);
-u16 func_00170760(s16 pcId, s16 index);
-void func_00170860(s16 pcId, s16 index, u16 value);
-void* func_00170e90(s16 id);
-void* func_00170ed0(s16 id, s32* category);
+u16 datGetMaxSp(s16 pcId);
+u16 datGetItemCount(s16 pcId, s16 itemId);
+void datSetItemCount(s16 pcId, s16 itemId, u16 count);
+void* datGetSkillCardRecord(s16 itemId);
+void* datGetItemRecord(s16 itemId, s32* category);
 /* Facility text forwarded without changing its seven integer arguments. */
 void dat0017c6c0(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 effect, s32 slot);
 void dat0017c6e0(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 effect, s32 slot);
-const char* func_00171110(s16 id, s16 field);
-void func_0016f320(void);
-void dat0016f450(void);
-s32 func_0016f490(s16 pcId);
+const char* datGetItemName(s16 id, s16 rank);
+void datInitDefaultOptions(void);
+void datClearAuxData(void);
+s32 datCountEquipments(s16 pcId);
 
 DatUnit* datGetUnit(s16 pcId);
 void datInitUnit(s16 pcId);
@@ -372,11 +372,11 @@ void datSetPartyId(s32 idx, s16 pcId);
 s32 datGetAiTactic(s16 pcId);
 void datSetPhysicalCondition(s16 pcId, u16 physicalCondition);
 void datSetFatigueCounter(s16 pcId, u16 fatigueCounter);
-void FUN_0016ca90(s16 pcId, s16 fatigueChange);
+void datAddFatigueCounter(s16 pcId, s16 delta);
 void datSetHp(s16 pcId, s16 hp);
 void datSetSp(s16 pcId, s16 sp);
 void datSetLevel(s16 pcId, u8 level);
-void datSetNextExp(s16 pcId, u32 nextExp);
+void datSetExp(s16 pcId, u32 exp);
 u16 datGetFatigueCounter(s16 pcId);
 u16 datGetOldFatigueCounter(s16 pcId);
 s16 datGetDaysSinceApr5(void);
@@ -395,7 +395,7 @@ s16 datGetCouragePoint(s16 pcId);
 s16 datGetAcademicLevel(s16 academicPoint);
 s16 datGetCharmLevel(s16 charmPoint);
 s16 datGetCourageLevel(s16 couragePoint);
-u32 datGetNextExp(s16 pcId);
+u32 datGetExp(s16 pcId);
 void func_0017c7f0(s32 index, u8 value);
 u16 datGetPhysicalCondition(s16 pcId);
 s16 datGetEquipmentIdx(s16 pcId, s16 equipmentType);
@@ -407,34 +407,34 @@ void datSetTimeSkipTarget(u8 time);
 void datSetSkipToTarget(u32 val);
 void datClearFlagAll();
 u16 datGetEquipmentId(s16 pcId, s32 equipmentIdx);
-void* func_00170d60(s16 itemId);
-void* func_00170da0(s16 itemId);
-void* func_00170df0(s16 itemId);
-void* func_00170e40(s16 itemId);
-s16 func_00171060(s16 itemId);
-u32 func_00171250(s16 itemId);
+void* datGetWeaponRecord(s16 itemId);
+void* datGetArmorRecord(s16 itemId);
+void* datGetFootwearRecord(s16 itemId);
+void* datGetAccessoryRecord(s16 itemId);
+s16 datGetItemIndexInCategory(s16 itemId);
+u32 datGetItemCategory(s16 itemId);
 void func_00177b90(u32 pcId, s32 dstSlot, s32 srcSlot);
 void func_00177c10(s32 pcId, s32 slot);
 void func_00177c50(s32 pcId, s32 slot);
 u32 func_00177ca0(s32 pcId, s32 slot);
-void dat00177ce0(s32 pcId, u32 level);
-u32 dat00177d10(s32 pcId);
-u32 func_0016f720(s16 pcId, s32 equipmentIdx);
-u8 func_0016f810(s16 pcId, s32 equipmentIdx);
+void datSetEquipPresetLevel(s32 pcId, u32 level);
+u32 datGetEquipPresetLevel(s32 pcId);
+u32 datGetEquipmentType(s16 pcId, s32 equipmentIdx);
+u8 datGetEquipmentRank(s16 pcId, s32 equipmentIdx);
 u8 datGetEquipmentEffect(s16 pcId, s32 equipmentIdx);
-u16 func_0016f9f0(s16 pcId, s32 equipmentIdx);
-u16 func_0016fae0(s16 pcId, s32 equipmentIdx);
-u16 func_0016fbd0(s16 pcId, s32 equipmentIdx);
-u16 func_0016fcc0(s16 pcId, s32 equipmentIdx);
+u16 datGetEquipmentAttack(s16 pcId, s32 equipmentIdx);
+u16 datGetEquipmentAccuracy(s16 pcId, s32 equipmentIdx);
+u16 datGetEquipmentDefense(s16 pcId, s32 equipmentIdx);
+u16 datGetEquipmentEvasion(s16 pcId, s32 equipmentIdx);
 DatEquipment* func_0016fdb0(s16 pcId, s32 equipmentIdx);
-void func_0016fea0(s16 pcId, s32 equipmentIdx, u16 id);
-void func_0016ff90(s16 pcId, s32 equipmentIdx, u32 type);
-void func_00170080(s16 pcId, s32 equipmentIdx, u8 value);
-void func_00170170(s16 pcId, s32 equipmentIdx, u8 effect);
-void func_00170260(s16 pcId, s32 equipmentIdx, u16 value);
-void func_00170350(s16 pcId, s32 equipmentIdx, u16 value);
-void func_00170440(s16 pcId, s32 equipmentIdx, u16 value);
-void func_00170530(s16 pcId, s32 equipmentIdx, u16 value);
+void datSetEquipmentId(s16 pcId, s32 equipmentIdx, u16 id);
+void datSetEquipmentType(s16 pcId, s32 equipmentIdx, u32 type);
+void datSetEquipmentRank(s16 pcId, s32 equipmentIdx, u8 rank);
+void datSetEquipmentEffect(s16 pcId, s32 equipmentIdx, u8 effect);
+void datSetEquipmentAttack(s16 pcId, s32 equipmentIdx, u16 attack);
+void datSetEquipmentAccuracy(s16 pcId, s32 equipmentIdx, u16 accuracy);
+void datSetEquipmentDefense(s16 pcId, s32 equipmentIdx, u16 defense);
+void datSetEquipmentEvasion(s16 pcId, s32 equipmentIdx, u16 evasion);
 void datInitPersona(s16 pcId);
 void datCompendiumInit();
 void datInitSocialLink();
@@ -453,34 +453,34 @@ s16 datGetEquipPairValue(s16 pcId, s16 index);
 void datSetEquipPairId(s16 pcId, s16 index, u16 value);
 void datSetEquipPairValue(s16 pcId, s16 index, s16 value);
 void FUN_00172b20(void);
-void FUN_0016c010(void);
-u16 func_0016ccb0(s16 pcId);
+void datPsModelLoadTable(void);
+u16 datGetBaseMaxSp(s16 pcId);
 u8 FUN_00172a10(void);
 void FUN_00172a20(u32 value);
 void datResetTotalBtl();
 u32 datIsCharIdBitSet(u16 charId);
-void FUN_0017c750(s16 value);
+void datRequestCountEnemyDefeat(s16 charId);
 u32 FUN_0017d810(void);
-void FUN_0016c2f0(void);
+void datParseItemTblFile(void);
 s16 datGetItemSlotValue(s16 pcId, s16 index);
 u16 datGetItemSlotId(s16 pcId, s16 index);
-DatPcEquipPair* func_00170620(s16 pcId, s16 index); /* &gPcs[pcId].itemSlots[index], with the table rebased at pc id 2 */
+DatPcEquipPair* datGetItemSlotPtr(s16 pcId, s16 index); /* &gPcs[pcId].itemSlots[index], with the table rebased at pc id 2 */
 void datSetItemSlotValue(s16 pcId, s16 index, s16 value); /* both callers sign-extend the count (0x001FCDE4, 0x002D82D4) */
-void func_00171390(u32 flag);
-u16 func_0016cc00(s16 pcId);
-u32 dat00171360(u16 id);
+void datAddKeyItem(u32 itemId);
+u16 datGetBaseMaxHp(s16 pcId);
+u32 datIsKeyItemId(u16 itemId);
 s8 func_0016dd20(s16 socialLink);
 u8* datGetRankWeightRow(s32 index);
 DatStatRangeRow* datGetStatRangeRow(s32 index);
-f32 FUN_0016ba00(u32 groupIdx, u32 recordIdx);
-f32 FUN_0016ba80(u32 groupIdx, u32 recordIdx);
-f32 FUN_0016bb00(u32 groupIdx, u32 recordIdx);
-f32 FUN_0016bb80(u32 groupIdx, u32 recordIdx);
-f32 FUN_0016bc00(u32 groupIdx, u32 recordIdx);
+f32 datPsModelGetScale(u32 group, u32 personaId);
+f32 datPsModelGetOffsetX(u32 group, u32 personaId);
+f32 datPsModelGetOffsetY(u32 group, u32 personaId);
+f32 datPsModelGetOffsetZ(u32 group, u32 personaId);
+f32 datPsModelGetStartAnimation(u32 group, u32 personaId);
 u8 func_0016de50(s32 index);
 void datLoadHelpAndItemTables(void);
 void func_0016ddd0(s32 index);
-s16 func_0016deb0(s16 arcana);
+s16 datFindSocialLinkByArcana(s16 arcana);
 void func_0016e5f0(s16 socialLink, s8 progress);
 void func_0016e670(s16 socialLink);
 void func_0016e7a0(s16 socialLink, s16 day);
@@ -495,20 +495,20 @@ void FUN_001723a0(s32 socialLink, s32 rank, s32 enabled);
 void FUN_00172e10(void);
 void* FUN_0017cd30(void* record);
 void FUN_0017ad90(void);
-const char* FUN_0017b100(u16 id);
+const char* datGetBagItemName(u16 id);
 u32 dat0017bf70(u16 id);
 u8 FUN_0017bfa0(s32 id, s32 field);
 void FUN_0017d700(s32 index, s32 slot, void* date);
-void FUN_0017b220(u32 id);
+void datClearCharIdBit(u32 charId);
 
 /* Arcana id (1..22) of each of the 30 social links. */
 extern const s8 gDatSocialLinkArcana[30];
 
 u8 datLevelFromExp(s32 exp);
 
-void func_00171b50(s32 socialLink);
+void datResetSocialLinkDaysToReverse(s32 socialLink);
 
-u8 func_00171550(u8 unused1, u32 unused2, u16 index);
+u8 datRollRank(u8 unused1, u32 unused2, u16 rollTableIndex);
 
 void FUN_00172820(s32 pcId);
 
@@ -518,9 +518,9 @@ void FUN_0017b070(u16 id);
 
 u32 datAddBattleCount(s32 amount);
 
-void FUN_0017b2e0(u16 personaId, u16 slot, s32 enabled);
+void datSetAffinityKnown(u16 charId, u16 element, s32 known);
 
-int FUN_0017b3d0(u16 personaId, u16 slot);
+int datIsAffinityKnown(u16 charId, u16 element);
 
 u32 FUN_0017c070(u16 id);
 
@@ -530,11 +530,11 @@ void FUN_00172200(s32 socialLink, s32 enabled);
 
 void func_0017d820(u32 value);
 
-void FUN_0017c590(s16 value);
+void datRemoveRequest(s16 requestId);
 
-s32 FUN_0017c700(void);
+s32 datCountRequests(void);
 
-void FUN_0017c960(const DatPersonaWork* record);
+void datSetCompendiumPersona(const DatPersonaWork* record);
 
 s32 FUN_0017ca10(DatPersonaWork* persona);
 

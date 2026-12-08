@@ -76,7 +76,7 @@ typedef struct BtlFormationWork {
   u32* items;
 } BtlFormationWork;
 #define CONCAT44(hi, lo) ((((u64)(hi)) << 32) | (u32)(lo))
-extern const char* func_00171110(s16 id, s16 field);
+extern const char* datGetItemName(s16 id, s16 rank);
 typedef struct FormationUpdateResult {
   u32 flags;
   s32 state;

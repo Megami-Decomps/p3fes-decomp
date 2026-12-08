@@ -364,7 +364,7 @@ void func_0024adf0(void)
             if (brpRes0024c040() == 0) {
                 nmMesWindowOpenCurrent(brpRes0024c090());
                 nmMesWindowSetCurrentString(1, datPersonaGetRow(work->date));
-                FUN_003c7430(dat0017d790(work->date));
+                FUN_003c7430(datGetPersonaArrivalMessage(work->date));
                 work->state = 11;
             }
             break;

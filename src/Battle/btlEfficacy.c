@@ -104,7 +104,7 @@ typedef struct BtlFormationWork {
 #ifndef CONCAT44
 #define CONCAT44(hi, lo) ((((u64)(hi)) << 32) | (u32)(lo))
 #endif
-extern const char* func_00171110(s16 id, s16 field);
+extern const char* datGetItemName(s16 id, s16 rank);
 typedef struct FormationUpdateResult {
   u32 flags;
   s32 state;
@@ -282,7 +282,7 @@ typedef struct BtlTargetNeighborWorld {
 #pragma opt_loop_invariants on
 #pragma opt_loop_invariants off
 
-/* Removing this loses btlActionAnyTargetCountered (MATCH nd0 -> MISMATCH nd1) - measured W161. */
+/* Removing this loses btlActionAnyTargetResultHasStumble (MATCH nd0 -> MISMATCH nd1) - measured W161. */
 u16 btlTargetGetGenusMask(BtlTarget* target);
 
 /* measured: btlTargetAddEnemyRewards nd 308 -> 0 with opt_loop_invariants on (gBtl is hoisted out of the reward-slot loops). */
@@ -667,9 +667,9 @@ u32 FUN_002d8110(void* workData)
             u16 state = action->target.itemId;
             if (unit->datUnit->id == 1)
             {
-                u16 value = func_00170760((s16)unit->datUnit->id,
+                u16 value = datGetItemCount((s16)unit->datUnit->id,
                                              (s16)state);
-                func_00170860((s16)unit->datUnit->id, (s16)state,
+                datSetItemCount((s16)unit->datUnit->id, (s16)state,
                                   (u16)(value - 1));
             }
             else
@@ -1207,7 +1207,7 @@ s32 btlEfficacyGetResultIndexOnLeaderDown(BtlAction* action, s32 mode)
  *   FUN_0017D800, and FUN_00289030 respectively.
  * - Unresolved retail helpers required by these bodies are btlTargetGetGenusMask,
  *   FUN_00308860, FUN_002db9f0, btlSoundStopRecord, btlGetPreloadTarget, FUN_002db650,
- *   FUN_002ff790, btlGetEncountId, FUN_003a3010, fclMiscSetBmdSource,
+ *   datUnitIsGenusDefeated, btlGetEncountId, FUN_003a3010, fclMiscSetBmdSource,
  *   FUN_003c8de0, FUN_003c8ea0, FUN_0029adf0, btlOrderAppendAction2,
  *   btlActionCreateWithUnit, bpRoot001fdd40, and the recursive btlSoundRequestRecord/btlActionArmTurnTimer.
  * - btlActionArmTurnTimer intentionally leaves threshold unchanged when both 0x140
@@ -2776,7 +2776,7 @@ void btlActionUpdateTurnTimers(u32 advance)
                         BtlStartInfoExtraUnit* extra = &battle->startInfo.extraUnits[extraIndex];
                         DatUnitPc* candidate = (DatUnitPc*)extra->genus;
                         if (candidate != NULL && (candidate->unk_0a & 1) == 0 &&
-                            func_002ff790(&candidate->base) == 0)
+                            datUnitIsGenusDefeated(&candidate->base) == 0)
                         {
                             extra = &gBtl->startInfo.extraUnits[extraIndex];
                             candidates[candidateCount] = (DatUnitPc*)extra->genus;
@@ -2962,7 +2962,7 @@ u32 FUN_002db480(void)
         BtlStartInfoExtraUnit* extra = &battle->startInfo.extraUnits[slotIndex];
 
         if (extra->genus != NULL &&
-            func_002ff790(battle->startInfo.extraUnits[slotIndex].genus) == 0)
+            datUnitIsGenusDefeated(battle->startInfo.extraUnits[slotIndex].genus) == 0)
         {
             activeCount++;
             extra = &gBtl->startInfo.extraUnits[slotIndex];

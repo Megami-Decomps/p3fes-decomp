@@ -318,7 +318,7 @@ void h_campStatusDrawSp(CampVec2 position, f32 depth, s32 pcId, s32 barOffset, s
     func_001159f0(inheritedParent, font, remainingSp % 10 + 11,
                  30.0f + (79.0f + position.x), digitsY, (u8)fade, depth);
     {
-        s32 remainingMaxSp = func_0016c670((s16)pcId);
+        s32 remainingMaxSp = datGetMaxSp((s16)pcId);
         s32 drewMaxHundreds = 0;
         if (remainingMaxSp >= 100) {
             drewMaxHundreds = 1;
@@ -524,7 +524,7 @@ void h_campStatusDrawStatusTransition(CampVec2 position, f32 alpha, s16 pcId, s3
         if (phase < 19) {
             fade = 255 - (phase - 15) * 255 / 4;
             scaled = datGetSp(pcId) * 76;
-            spRatio = scaled / func_0016c670(pcId);
+            spRatio = scaled / datGetMaxSp(pcId);
             spOffset = spRatio * (phase - 15) / 4;
             if (spRatio < spOffset) {
                 spOffset = spRatio;
@@ -533,7 +533,7 @@ void h_campStatusDrawStatusTransition(CampVec2 position, f32 alpha, s16 pcId, s3
         } else {
             fade = 0;
             scaled = datGetSp(pcId) * 76;
-            barOffset = 76 - scaled / func_0016c670(pcId);
+            barOffset = 76 - scaled / datGetMaxSp(pcId);
         }
         h_campStatusDrawSp(position, alpha, pcId, barOffset, fade);
     }
@@ -593,7 +593,7 @@ void h_campStatusDrawStatus(CampVec2 position, CampVec2 unused,
     hpBarOffset = 0x4c - (datGetHp(pcId) * 0x4c) / datGetMaxHp(pcId);
     /* retail sign-extends pcId once into $s0 (0x00124d24) for both bar draws, so they take an s32 pcId */
     h_campStatusDrawHp(position, alpha, pcId, hpBarOffset, fade);
-    spBarOffset = 0x4c - (datGetSp(pcId) * 0x4c) / func_0016c670(pcId);
+    spBarOffset = 0x4c - (datGetSp(pcId) * 0x4c) / datGetMaxSp(pcId);
     h_campStatusDrawSp(position, alpha, pcId, spBarOffset, fade);
     h_campStatusDrawPhysicalCondition(position, alpha, pcId, fade);
     h_campStatusDrawBadStatus(position, alpha, pcId, fade);
@@ -1760,31 +1760,31 @@ void h_campStatusDrawStatLabels(CampVec2 position, f32 scale, void* persona,
     for (i = 0; i < 9; i++) {
         switch (i) {
         case 0:
-            value = FUN_001733b0(persona, 0);
+            value = datPersonaGetAffinity(persona, 0);
             break;
         case 1:
-            value = FUN_001733b0(persona, 1);
+            value = datPersonaGetAffinity(persona, 1);
             break;
         case 2:
-            value = FUN_001733b0(persona, 2);
+            value = datPersonaGetAffinity(persona, 2);
             break;
         case 3:
-            value = FUN_001733b0(persona, 3);
+            value = datPersonaGetAffinity(persona, 3);
             break;
         case 4:
-            value = FUN_001733b0(persona, 4);
+            value = datPersonaGetAffinity(persona, 4);
             break;
         case 5:
-            value = FUN_001733b0(persona, 5);
+            value = datPersonaGetAffinity(persona, 5);
             break;
         case 6:
-            value = FUN_001733b0(persona, 6);
+            value = datPersonaGetAffinity(persona, 6);
             break;
         case 7:
-            value = FUN_001733b0(persona, 8);
+            value = datPersonaGetAffinity(persona, 8);
             break;
         case 8:
-            value = FUN_001733b0(persona, 9);
+            value = datPersonaGetAffinity(persona, 9);
             break;
         }
         frame = 15;
@@ -1827,7 +1827,7 @@ void h_campStatusDrawStatValues(CampVec2 position, f32 depth,
     f32 baseY;
     f32 onesX;
     {
-        u32 value = FUN_00173660(persona, PERSONA_STAT_STRENGTH);
+        u32 value = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_STRENGTH);
         MaestroBlobNode* font;
         if (preview != NULL) {
             value += preview->bonuses[PERSONA_STAT_STRENGTH];
@@ -1848,7 +1848,7 @@ void h_campStatusDrawStatValues(CampVec2 position, f32 depth,
                      onesX, baseY - 25.0f, (u8)fade, depth);
     }
     {
-        u32 value = FUN_00173660(persona, PERSONA_STAT_MAGIC);
+        u32 value = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_MAGIC);
         MaestroBlobNode* font;
         if (preview != NULL) {
             value += preview->bonuses[PERSONA_STAT_MAGIC];
@@ -1863,7 +1863,7 @@ void h_campStatusDrawStatValues(CampVec2 position, f32 depth,
                      onesX, (19.0f + baseY) - 25.0f, (u8)fade, depth);
     }
     {
-        u32 value = FUN_00173660(persona, PERSONA_STAT_ENDURANCE);
+        u32 value = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_ENDURANCE);
         MaestroBlobNode* font;
         if (preview != NULL) {
             value += preview->bonuses[PERSONA_STAT_ENDURANCE];
@@ -1878,7 +1878,7 @@ void h_campStatusDrawStatValues(CampVec2 position, f32 depth,
                      onesX, (38.0f + baseY) - 25.0f, (u8)fade, depth);
     }
     {
-        u32 value = FUN_00173660(persona, PERSONA_STAT_AGILITY);
+        u32 value = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_AGILITY);
         MaestroBlobNode* font;
         if (preview != NULL) {
             value += preview->bonuses[PERSONA_STAT_AGILITY];
@@ -1893,7 +1893,7 @@ void h_campStatusDrawStatValues(CampVec2 position, f32 depth,
                      onesX, (57.0f + baseY) - 25.0f, (u8)fade, depth);
     }
     {
-        u32 value = FUN_00173660(persona, PERSONA_STAT_LUCK);
+        u32 value = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_LUCK);
         MaestroBlobNode* font;
         if (preview != NULL) {
             value += preview->bonuses[PERSONA_STAT_LUCK];
@@ -2262,19 +2262,19 @@ void h_campStatusDrawTransition(CampVec2 position, f32 scale, DatPersonaWork* pe
             fade = frame - 3;
             switch (row) {
             case PERSONA_STAT_STRENGTH:
-                value = FUN_00173660(persona, PERSONA_STAT_STRENGTH) & 0xff;
+                value = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_STRENGTH) & 0xff;
                 break;
             case PERSONA_STAT_MAGIC:
-                value = FUN_00173660(persona, PERSONA_STAT_MAGIC) & 0xff;
+                value = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_MAGIC) & 0xff;
                 break;
             case PERSONA_STAT_ENDURANCE:
-                value = FUN_00173660(persona, PERSONA_STAT_ENDURANCE) & 0xff;
+                value = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_ENDURANCE) & 0xff;
                 break;
             case PERSONA_STAT_AGILITY:
-                value = FUN_00173660(persona, PERSONA_STAT_AGILITY) & 0xff;
+                value = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_AGILITY) & 0xff;
                 break;
             case PERSONA_STAT_LUCK:
-                value = FUN_00173660(persona, PERSONA_STAT_LUCK) & 0xff;
+                value = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_LUCK) & 0xff;
                 break;
             }
             if (fade < 5) {
@@ -2317,8 +2317,8 @@ void h_campStatusDrawTransition(CampVec2 position, f32 scale, DatPersonaWork* pe
     if (persona->level == 99) {
         sprintf(text, "0");
     } else {
-        fade = datPersona00173340(persona);
-        current = datPersonaGetNextExp(persona);
+        fade = datPersonaGetExpForNextLevel(persona);
+        current = datPersonaGetExp(persona);
         sprintf(text, "%d", fade - current);
     }
     FUN_0040eb50((s32)textX, (s32)textY, scale, (u8)inverseAlpha, 4, text, 1);
@@ -2394,19 +2394,19 @@ void h_campStatusDrawEntering(CampVec2 position, f32 scale, void* personaData, s
         f32 edgeY;
         switch (row) {
         case PERSONA_STAT_STRENGTH:
-            value = FUN_00173660(persona, PERSONA_STAT_STRENGTH);
+            value = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_STRENGTH);
             break;
         case PERSONA_STAT_MAGIC:
-            value = FUN_00173660(persona, PERSONA_STAT_MAGIC);
+            value = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_MAGIC);
             break;
         case PERSONA_STAT_ENDURANCE:
-            value = FUN_00173660(persona, PERSONA_STAT_ENDURANCE);
+            value = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_ENDURANCE);
             break;
         case PERSONA_STAT_AGILITY:
-            value = FUN_00173660(persona, PERSONA_STAT_AGILITY);
+            value = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_AGILITY);
             break;
         case PERSONA_STAT_LUCK:
-            value = FUN_00173660(persona, PERSONA_STAT_LUCK);
+            value = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_LUCK);
             break;
         }
         rowOffset = (s32)row * 19;
@@ -2437,8 +2437,8 @@ void h_campStatusDrawEntering(CampVec2 position, f32 scale, void* personaData, s
     if (persona->level == 99) {
         sprintf(text, "0");
     } else {
-        value = datPersona00173340(persona);
-        current = datPersonaGetNextExp(persona);
+        value = datPersonaGetExpForNextLevel(persona);
+        current = datPersonaGetExp(persona);
         sprintf(text, "%d", value - current);
     }
     FUN_0040eb50((s32)textX, (s32)textY, scale, (u8)inverseAlpha, 4, text, 1);
@@ -2505,19 +2505,19 @@ void h_campStatusDrawSteady(CampVec2 position, f32 scale, void* personaData, s32
         f32 edgeY;
         switch (row) {
         case PERSONA_STAT_STRENGTH:
-            value = FUN_00173660(persona, PERSONA_STAT_STRENGTH);
+            value = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_STRENGTH);
             break;
         case PERSONA_STAT_MAGIC:
-            value = FUN_00173660(persona, PERSONA_STAT_MAGIC);
+            value = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_MAGIC);
             break;
         case PERSONA_STAT_ENDURANCE:
-            value = FUN_00173660(persona, PERSONA_STAT_ENDURANCE);
+            value = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_ENDURANCE);
             break;
         case PERSONA_STAT_AGILITY:
-            value = FUN_00173660(persona, PERSONA_STAT_AGILITY);
+            value = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_AGILITY);
             break;
         case PERSONA_STAT_LUCK:
-            value = FUN_00173660(persona, PERSONA_STAT_LUCK);
+            value = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_LUCK);
             break;
         }
         rowOffset = (s32)row * 19;
@@ -2548,8 +2548,8 @@ void h_campStatusDrawSteady(CampVec2 position, f32 scale, void* personaData, s32
     if (persona->level == 99) {
         sprintf(text, "0");
     } else {
-        value = datPersona00173340(persona);
-        current = datPersonaGetNextExp(persona);
+        value = datPersonaGetExpForNextLevel(persona);
+        current = datPersonaGetExp(persona);
         sprintf(text, "%d", value - current);
     }
     FUN_0040eb50((s32)textX, (s32)textY, scale, (u8)inverseAlpha, 4, text, 1);
@@ -2610,19 +2610,19 @@ void FUN_0012b300(CampVec2 position, f32 scale, DatPersonaWork* persona, s32 alp
         f32 edgeY;
         switch (row) {
         case PERSONA_STAT_STRENGTH:
-            value = FUN_00173660(persona, PERSONA_STAT_STRENGTH);
+            value = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_STRENGTH);
             break;
         case PERSONA_STAT_MAGIC:
-            value = FUN_00173660(persona, PERSONA_STAT_MAGIC);
+            value = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_MAGIC);
             break;
         case PERSONA_STAT_ENDURANCE:
-            value = FUN_00173660(persona, PERSONA_STAT_ENDURANCE);
+            value = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_ENDURANCE);
             break;
         case PERSONA_STAT_AGILITY:
-            value = FUN_00173660(persona, PERSONA_STAT_AGILITY);
+            value = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_AGILITY);
             break;
         case PERSONA_STAT_LUCK:
-            value = FUN_00173660(persona, PERSONA_STAT_LUCK);
+            value = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_LUCK);
             break;
         }
         rowOffset = (s32)row * 19;
@@ -2653,8 +2653,8 @@ void FUN_0012b300(CampVec2 position, f32 scale, DatPersonaWork* persona, s32 alp
     if (persona->level == 99) {
         sprintf(text, "0");
     } else {
-        value = datPersona00173340(persona);
-        current = datPersonaGetNextExp(persona);
+        value = datPersonaGetExpForNextLevel(persona);
+        current = datPersonaGetExp(persona);
         sprintf(text, "%d", value - current);
     }
     FUN_0040eb50((s32)textX, (s32)textY, scale, (u8)inverseAlpha, 4, text, 1);
@@ -2691,19 +2691,19 @@ void FUN_0012b860(CampVec2 position, f32 scale, const CampStatPreview* preview,
     for (row = 0; row < PERSONA_STAT_MAX; row++) {
         switch (row) {
         case PERSONA_STAT_STRENGTH:
-            baseStat = FUN_00173660(persona, PERSONA_STAT_STRENGTH);
+            baseStat = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_STRENGTH);
             break;
         case PERSONA_STAT_MAGIC:
-            baseStat = FUN_00173660(persona, PERSONA_STAT_MAGIC);
+            baseStat = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_MAGIC);
             break;
         case PERSONA_STAT_ENDURANCE:
-            baseStat = FUN_00173660(persona, PERSONA_STAT_ENDURANCE);
+            baseStat = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_ENDURANCE);
             break;
         case PERSONA_STAT_AGILITY:
-            baseStat = FUN_00173660(persona, PERSONA_STAT_AGILITY);
+            baseStat = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_AGILITY);
             break;
         case PERSONA_STAT_LUCK:
-            baseStat = FUN_00173660(persona, PERSONA_STAT_LUCK);
+            baseStat = datPersonaGetStatWithEquipment(persona, PERSONA_STAT_LUCK);
             break;
         }
         bonus = 0;
@@ -2743,8 +2743,8 @@ void FUN_0012b860(CampVec2 position, f32 scale, const CampStatPreview* preview,
     if (persona->level == 99) {
         sprintf(text, "0");
     } else {
-        s32 threshold = datPersona00173340(persona);
-        s32 currentExp = datPersonaGetNextExp(persona);
+        s32 threshold = datPersonaGetExpForNextLevel(persona);
+        s32 currentExp = datPersonaGetExp(persona);
         sprintf(text, "%d", threshold - currentExp);
     }
     FUN_0040eb50((s32)textX, (s32)textY, scale, (u8)inverseAlpha, 4, text, 1);
@@ -2793,8 +2793,8 @@ void FUN_0012bce0(CampVec2 position, f32 scale, void* unused,
     if (persona->level == 99) {
         sprintf(text, "0");
     } else {
-        value = datPersona00173340(persona);
-        current = datPersonaGetNextExp(persona);
+        value = datPersonaGetExpForNextLevel(persona);
+        current = datPersonaGetExp(persona);
         sprintf(text, "%d", value - current);
     }
     FUN_0040eb50((s32)textX, (s32)textY, scale, (u8)inverseAlpha, 4, text, 1);
@@ -2883,8 +2883,8 @@ void FUN_0012bfb0(CampVec2 position, f32 scale, const CampStatPreview* preview,
     if (persona->level == 99) {
         sprintf(text, "0");
     } else {
-        s32 threshold = datPersona00173340(persona);
-        s32 currentExp = datPersonaGetNextExp(persona);
+        s32 threshold = datPersonaGetExpForNextLevel(persona);
+        s32 currentExp = datPersonaGetExp(persona);
         sprintf(text, "%d", threshold - currentExp);
     }
     FUN_0040eb50((s32)textX, (s32)textY, scale, (u8)inverseAlpha, 4, text, 1);
@@ -3254,15 +3254,15 @@ void* h_campStatusUpdateSoubi1DrawTask(KwlnTask* task)
             sdkSndStartStream(0, 0, 0, 7);
             oldMaxHp = datGetMaxHp(work->pcId);
             oldHp = datGetHp(work->pcId);
-            oldMaxSp = func_0016c670(work->pcId);
+            oldMaxSp = datGetMaxSp(work->pcId);
             oldSp = datGetSp(work->pcId);
             datSetEquipmentIdx(work->pcId, work->selectedCategory,
                                work->inventorySlots[work->firstVisibleEntry + work->selectedEntry]);
             if (oldMaxHp != datGetMaxHp(work->pcId)) {
                 datSetHp(work->pcId, (s16)((oldHp * datGetMaxHp(work->pcId)) / oldMaxHp));
             }
-            if (oldMaxSp != func_0016c670(work->pcId)) {
-                datSetSp(work->pcId, (s16)((oldSp * func_0016c670(work->pcId)) / oldMaxSp));
+            if (oldMaxSp != datGetMaxSp(work->pcId)) {
+                datSetSp(work->pcId, (s16)((oldSp * datGetMaxSp(work->pcId)) / oldMaxSp));
             }
         } else if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) {
             sdkSndStartStream(0, 0, 0, 2);
@@ -3537,18 +3537,18 @@ void func_0012e3b0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
         s32 slot = datGetEquipmentIdx(work->pcId, category);
         s16 id;
 
-        icons[category] = FUN_0012df50(func_0016f720(PC_HERO, slot));
+        icons[category] = FUN_0012df50(datGetEquipmentType(PC_HERO, slot));
         id = datGetEquipmentId(work->pcId, slot);
         {
-            s32 effect = func_0016f810(work->pcId, slot);
-            sprintf(text[category], "%s", func_00171110(id, effect));
+            s32 effect = datGetEquipmentRank(work->pcId, slot);
+            sprintf(text[category], "%s", datGetItemName(id, effect));
         }
     }
 
     switch ((u32)index) {
     case 0: {
-        s32 attack = func_0016f9f0(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_WEAPON));
-        s32 accuracy = func_0016fae0(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_WEAPON));
+        s32 attack = datGetEquipmentAttack(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_WEAPON));
+        s32 accuracy = datGetEquipmentAccuracy(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_WEAPON));
 
         if (work->selectedCategory == 0) {
             func_001159f0(sprite, work->equipmentAtlas, 0x18, record->x, record->y,
@@ -3602,7 +3602,7 @@ void func_0012e3b0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
         break;
     }
     case 1: {
-        s32 defense = func_0016fbd0(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_ARMOR));
+        s32 defense = datGetEquipmentDefense(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_ARMOR));
 
         if (work->selectedCategory == 1) {
             func_001159f0(sprite, work->equipmentAtlas, 0x18, record->x, record->y,
@@ -3644,7 +3644,7 @@ void func_0012e3b0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
         break;
     }
     case 2: {
-        s32 evasion = func_0016fcc0(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_BOOTS));
+        s32 evasion = datGetEquipmentEvasion(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_BOOTS));
 
         if (work->selectedCategory == 2) {
             func_001159f0(sprite, work->equipmentAtlas, 0x18, record->x, record->y,
@@ -3785,11 +3785,11 @@ void func_0012f6d0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
         break;
     case 2: {
         s32 equipment = datGetEquipmentIdx(work->pcId, work->selectedCategory);
-        s32 icon = FUN_0012df50(func_0016f720(PC_HERO, equipment));
+        s32 icon = FUN_0012df50(datGetEquipmentType(PC_HERO, equipment));
         s16 id = datGetEquipmentId(work->pcId, equipment);
         {
-            s32 effect = func_0016f810(work->pcId, equipment);
-            const char* name = func_00171110(id, effect);
+            s32 effect = datGetEquipmentRank(work->pcId, equipment);
+            const char* name = datGetItemName(id, effect);
             sprintf(text, "%s", name);
         }
 
@@ -3810,11 +3810,11 @@ void func_0012f6d0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
             digits.x = 434.0f + record->x;
             digits.y = 15.0f + record->y;
             FUN_0012e170(H_Maestro_001120a0(1), 0xb, digits, (s32)record->scale,
-                         0xff, 0xff, 0xff, record->alpha, func_0016f9f0(work->pcId, equipment), 3);
+                         0xff, 0xff, 0xff, record->alpha, datGetEquipmentAttack(work->pcId, equipment), 3);
             digits.x = 525.0f + record->x;
             digits.y = 15.0f + record->y;
             FUN_0012e170(H_Maestro_001120a0(1), 0xb, digits, (s32)record->scale,
-                         0xff, 0xff, 0xff, record->alpha, func_0016fae0(work->pcId, equipment), 3);
+                         0xff, 0xff, 0xff, record->alpha, datGetEquipmentAccuracy(work->pcId, equipment), 3);
             break;
         case 1:
             func_001159f0(sprite, work->equipmentAtlas, 0x18, record->x, record->y,
@@ -3832,7 +3832,7 @@ void func_0012f6d0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
             digits.x = 434.0f + record->x;
             digits.y = 15.0f + record->y;
             FUN_0012e170(H_Maestro_001120a0(1), 0xb, digits, (s32)record->scale,
-                         0xff, 0xff, 0xff, record->alpha, func_0016fbd0(work->pcId, equipment), 3);
+                         0xff, 0xff, 0xff, record->alpha, datGetEquipmentDefense(work->pcId, equipment), 3);
             break;
         case 2:
             func_001159f0(sprite, work->equipmentAtlas, 0x18, record->x, record->y,
@@ -3850,7 +3850,7 @@ void func_0012f6d0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
             digits.x = 434.0f + record->x;
             digits.y = 15.0f + record->y;
             FUN_0012e170(H_Maestro_001120a0(1), 0xb, digits, (s32)record->scale,
-                         0xff, 0xff, 0xff, record->alpha, func_0016fcc0(work->pcId, equipment), 3);
+                         0xff, 0xff, 0xff, record->alpha, datGetEquipmentEvasion(work->pcId, equipment), 3);
             break;
         case 3:
             func_001159f0(sprite, work->equipmentAtlas, 0x18, record->x, record->y,
@@ -3895,14 +3895,14 @@ void func_0012f6d0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
         equipment = datGetEquipmentIdx(work->pcId, work->selectedCategory);
         switch (work->selectedCategory) {
         case 0:
-            oldAttack = func_0016f9f0(work->pcId, equipment);
-            oldAccuracy = func_0016fae0(work->pcId, equipment);
+            oldAttack = datGetEquipmentAttack(work->pcId, equipment);
+            oldAccuracy = datGetEquipmentAccuracy(work->pcId, equipment);
             break;
         case 1:
-            oldDefense = func_0016fbd0(work->pcId, equipment);
+            oldDefense = datGetEquipmentDefense(work->pcId, equipment);
             break;
         case 2:
-            oldEvasion = func_0016fcc0(work->pcId, equipment);
+            oldEvasion = datGetEquipmentEvasion(work->pcId, equipment);
             break;
         }
         for (row = 0; row < 5; row++) {
@@ -3919,13 +3919,13 @@ void func_0012f6d0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
                 u8 betterGreen;
                 u8 betterRed;
 
-                icon = FUN_0012df50(func_0016f720(work->pcId,
+                icon = FUN_0012df50(datGetEquipmentType(work->pcId,
                                                 work->inventorySlots[work->firstVisibleEntry + row]));
                 id = datGetEquipmentId(work->pcId, work->inventorySlots[work->firstVisibleEntry + row]);
                 {
-                    s32 effect = func_0016f810(work->pcId,
+                    s32 effect = datGetEquipmentRank(work->pcId,
                                               work->inventorySlots[work->firstVisibleEntry + row]);
-                    const char* name = func_00171110(id, effect);
+                    const char* name = datGetItemName(id, effect);
                     sprintf(text, "%s", name);
                 }
                 selected = work->selectedEntry;
@@ -3975,7 +3975,7 @@ void func_0012f6d0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
                 }
                 switch (work->selectedCategory) {
                 case 0: {
-                    u16 value = func_0016f9f0(work->pcId, work->inventorySlots[work->firstVisibleEntry + row]);
+                    u16 value = datGetEquipmentAttack(work->pcId, work->inventorySlots[work->firstVisibleEntry + row]);
                     digits.x = 317.0f + record->x;
                     digits.y = 9.0f + record->y + (f32)rowY;
                     if (oldAttack == value) {
@@ -3998,7 +3998,7 @@ void func_0012f6d0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
                     FUN_0012e170(H_Maestro_001120a0(font), 0xb, digits, (s32)record->scale,
                                  red, green, blue, record->alpha, value, 3);
                     {
-                        u16 value = func_0016fae0(work->pcId, work->inventorySlots[work->firstVisibleEntry + row]);
+                        u16 value = datGetEquipmentAccuracy(work->pcId, work->inventorySlots[work->firstVisibleEntry + row]);
                         u8 red, green, blue;
                         digits.x += 91.0f;
                         if (oldAccuracy == value) {
@@ -4024,7 +4024,7 @@ void func_0012f6d0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
                     break;
                 }
                 case 1: {
-                    u16 value = func_0016fbd0(work->pcId, work->inventorySlots[work->firstVisibleEntry + row]);
+                    u16 value = datGetEquipmentDefense(work->pcId, work->inventorySlots[work->firstVisibleEntry + row]);
                     u8 red, green, blue;
                     digits.x = 317.0f + record->x;
                     digits.y = 9.0f + record->y + (f32)rowY;
@@ -4050,7 +4050,7 @@ void func_0012f6d0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
                     break;
                 }
                 case 2: {
-                    u16 value = func_0016fcc0(work->pcId, work->inventorySlots[work->firstVisibleEntry + row]);
+                    u16 value = datGetEquipmentEvasion(work->pcId, work->inventorySlots[work->firstVisibleEntry + row]);
                     u8 red, green, blue;
                     digits.x = 317.0f + record->x;
                     digits.y = 9.0f + record->y + (f32)rowY;
@@ -4209,7 +4209,7 @@ s32 FUN_00131090(u16* output, void* unused, u16 pcId, s32 category)
         if ((func_001712d0((s16)equipmentId) & 0x20) == 0) {
             continue;
         }
-        if (func_00171250((s16)equipmentId) != categoryValue) {
+        if (datGetItemCategory((s16)equipmentId) != categoryValue) {
             continue;
         }
         indexes[count++] = (u16)index;
@@ -4715,7 +4715,7 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
             case 0: {
                 s32 count;
                 s32 slot;
-                FUN_00174c10(work->heroPersonaIdx[work->selected]);
+                datPersonaRemoveHeroPersona(work->heroPersonaIdx[work->selected]);
                 count = 0;
                 for (slot = 0; slot < 12; slot++) {
                     work->personaIds[count] = 0;

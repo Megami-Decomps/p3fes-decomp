@@ -392,7 +392,7 @@ static void* hmallocUpdateHonpenItemTblDataReadTask(KwlnTask* task)
                 memcpy(gItemTblFile, resource->fileMemory, fileSize);
                 H_Cdvd_Destroy((HCdvd*)work->resourceA);
                 work->resourceA = NULL;
-                FUN_0016c2f0();
+                datParseItemTblFile();
                 return KWLNTASK_STOP;
             }
             break;
@@ -469,7 +469,7 @@ static void* hmallocUpdateGojitudanItemTblDataReadTask(KwlnTask* task)
                 work->resourceA = NULL;
                 H_Cdvd_Destroy((HCdvd*)work->resourceB);
                 work->resourceB = NULL;
-                FUN_0016c2f0();
+                datParseItemTblFile();
                 return KWLNTASK_STOP;
             }
             break;

@@ -1022,8 +1022,8 @@ u32 btlMainUpdateStateRevival(BtlStateWork* work)
     action = gBtl->actionList.head;
     if (btlPacketFindFirstByActionUID(action->uid, 0x3FFFFFFFFFFFFFFF) == ((void*)0))
     {
-        revivalCount = func_00170760((s16)action->unit->datUnit->id, 0xfc8);
-        func_00170860((s16)action->unit->datUnit->id, 0xfc8, revivalCount - 1);
+        revivalCount = datGetItemCount((s16)action->unit->datUnit->id, 0xfc8);
+        datSetItemCount((s16)action->unit->datUnit->id, 0xfc8, revivalCount - 1);
         func_002bfc50(0);
         FUN_0029b040();
         if (FUN_002fd7c0() == 1)
@@ -1182,7 +1182,7 @@ void btlMainInitStateCondition(BtlStateWork* work)
             if (datGetScenarioMode() == 0) {
                 if (partyCondition != PHYSICAL_CONDITION_SICK && partyCondition != PHYSICAL_CONDITION_UNK2 &&
                     partyCondition != PHYSICAL_CONDITION_TIRED) {
-                    FUN_0016ca90(pcId, -1);
+                    datAddFatigueCounter(pcId, -1);
                 }
             }
             if (datCalcIsDead(unit->datUnit, 0) == 0 && partyCondition == PHYSICAL_CONDITION_SICK) {

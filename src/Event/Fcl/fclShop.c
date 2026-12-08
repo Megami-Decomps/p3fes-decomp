@@ -4,9 +4,9 @@
 
 
 
-s16* FUN_0017c670(s32 index);
-void FUN_0017c220(void* destination);
-void func_0017c190(void);
+s16* datGetRequestSlotValue(s32 index);
+void datGetShopDelivery(void* destination);
+void datClearShopDelivery(void);
 void FUN_0017d040(void);
 u32 FUN_0017d610(u32 index);
 u32 datGetScenarioMode(void);
@@ -215,7 +215,7 @@ NmContext *FUN_003f39a0(s32 title, s32 alt, u32 options);
 
 
 void FUN_001725a0(u64 socialLink);
-extern const char* func_00171110(s16 id, s16 field);
+extern const char* datGetItemName(s16 id, s16 rank);
 DatPersonaWork *datGetPersonaByCompendium(s32 idx);
 
 
@@ -1701,7 +1701,7 @@ u32 FUN_003e6e80(void* contextArg)
                 return 0;
             }
             for (index = 0; index < 3; index++) {
-                candidate = FUN_0017c670(index);
+                candidate = datGetRequestSlotValue(index);
                 if (candidate != NULL) {
                     s16 candidateId = *candidate;
                     if (!fclShopHasLink(shop, candidateId) && FUN_00403970(candidateId) != 0) {
@@ -1927,7 +1927,7 @@ u32 FUN_003e6e80(void* contextArg)
         }
         break;
     case 0x23:
-        index = func_0016f490(PC_HERO);
+        index = datCountEquipments(PC_HERO);
         if (300 - index <= 0) {
             shop->state = 0x24;
         } else {
@@ -1945,11 +1945,11 @@ u32 FUN_003e6e80(void* contextArg)
         break;
     case 0x25:
         shop->state = 0x26;
-        FUN_0017c220(&scratch.delivery);
+        datGetShopDelivery(&scratch.delivery);
         func_001830c0(&scratch.delivery.equipment);
-        func_0017c190();
+        datClearShopDelivery();
         FUN_003f0d60(shop->mode, scratch.delivery.bonus);
-        FUN_003c7c20(0, scratch.delivery.equipment.unk_08, 0x11);
+        FUN_003c7c20(0, scratch.delivery.equipment.rank, 0x11);
         FUN_003c7c20(1, scratch.delivery.equipment.id, 0x11);
         result = FUN_00401890(scratch.delivery.equipment.id);
         if (result != 0) {
@@ -3075,7 +3075,7 @@ NmCallback FUN_003e9af0(NmContext *ctx, NmNode *node)
             } else {
                 s32 full = 0;
                 if ((row->item.attrs & 0x1000) != 0) {
-                    if (func_0016f490(PC_HERO) == 300) {
+                    if (datCountEquipments(PC_HERO) == 300) {
                         work->phase = 5;
                         full = 1;
                         sdkSndStartStream(0, 0, 0, 8);
@@ -3892,7 +3892,7 @@ NmCallback FUN_003eaf90(NmContext *ctx, NmNode *node)
             work->phase = 17;
             work->flags &= ~4U;
             work->flags |= 8;
-            FUN_0017c1c0(&work->source);
+            datSetShopDelivery(&work->source);
             FUN_003efde0(0, 16);
             FUN_003e0c20(FUN_003c5460(gFclShopContext), 4, 0);
             FUN_003e0c20(FUN_003c5460(gFclShopContext), 11, 1);
@@ -3903,7 +3903,7 @@ NmCallback FUN_003eaf90(NmContext *ctx, NmNode *node)
         FclShopListNode *itemRow;
         work->phase = 0;
         candidate = (FclShopSkillNode *)nmNodeObject(work->extra->list.cursor)->params[1];
-        FUN_00174b40(candidate->persona->id);
+        datPersonaRemoveHeroPersonaById(candidate->persona->id);
         itemRow = (FclShopListNode *)nmNodeObject(work->seq->list.cursor)->params[1];
         FUN_003f1830(&itemRow->item, 1);
         FUN_003c6f50(work->seq);
@@ -4118,7 +4118,7 @@ NmCallback FUN_003ebcb0(NmContext* ctx, NmNode* node)
 
     case 5:
         work->phase = 6;
-        price = (u32)func_00171110(
+        price = (u32)datGetItemName(
             ((FclShopListRow*)nmNodeObject(work->selection)->params[1])->id, 2);
         sprintf(text, sShopLoadFileFormat, price);
         nmMesWindowSetCurrentString(0, text);
@@ -4295,7 +4295,7 @@ NmCallback FUN_003ec2c0(NmContext* ctx, NmNode* node)
             work->selection = object;
             if ((*itemFlags & 0x10) == 0)
             {
-                available = FUN_0017c700() < 3;
+                available = datCountRequests() < 3;
                 if (available == 0)
                 {
                     sdkSndStartStream(0, 0, 0, 1);
@@ -4595,7 +4595,7 @@ NmCallback FUN_003ec920(NmContext* ctx, NmNode* node)
         break;
 
     case 9:
-        if (FUN_0017c700() == 0)
+        if (datCountRequests() == 0)
         {
             work->phase = 0;
             FUN_003c6f50(resource);
@@ -5136,7 +5136,7 @@ NmCallback FUN_003ed5e0(u32 contextHandle, NmNode* nodeHandle)
 
         if (event == 0) {
           node = ((NmItem*)work->event->obj)->work;
-          FUN_0017c960(node->persona);
+          datSetCompendiumPersona(node->persona);
 
           FUN_003c5fa0(owner, work->event);
 

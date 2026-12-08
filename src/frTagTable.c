@@ -61,9 +61,9 @@ extern const char* PTR_s_Go_home_006a25c0[];
 /* Region 0x390000-0x3CFFFF recovered prototypes */
 void MT_Scene_SetResMotionSlot(u32 resId, s16 slot, s16 animId, s16 motion, s16 loop);
 s16 datGetActiveSocialLink(void);
-void FUN_00171c40(s32 socialLink, s32 enabled);
-void func_0016e2b0(s16 socialLink, s32 value);
-u32 func_00170c00(s16 pcId, s16 index, s16 delta);
+void datSetSocialLinkReversedFlag(s32 socialLink, s32 enabled);
+void datAddSocialLinkExp(s16 socialLink, s32 value);
+u32 datAddItemCount(s16 pcId, s16 itemId, s16 delta);
 
 /* Region call-cast macros */
 
@@ -244,7 +244,7 @@ u32 FUN_003ae750(u32 arg, ItfMesCmdCtx* ctx)
     }
     delta = high << 8 | low;
 
-    func_00170c00(PC_HERO, (s16)equipmentIndex, (s16)delta);
+    datAddItemCount(PC_HERO, (s16)equipmentIndex, (s16)delta);
     return 0;
 }
 #pragma pop
@@ -303,7 +303,7 @@ u32 FUN_003ae930(void)
     s16 id;
 
     id = FUN_0016dd40();
-    FUN_00171c40(id, 1);
+    datSetSocialLinkReversedFlag(id, 1);
     return 0;
 }
 
@@ -313,7 +313,7 @@ u32 FUN_003ae970(void)
     s16 id;
 
     id = FUN_0016dd40();
-    FUN_00171c40(id, 0);
+    datSetSocialLinkReversedFlag(id, 0);
     return 0;
 }
 
@@ -649,12 +649,12 @@ u32 FUN_003af110(u32 arg, ItfMesCmdCtx* ctx)
         break;
     }
     case 1:
-        FUN_00171c40(datGetActiveSocialLink(), link);
+        datSetSocialLinkReversedFlag(datGetActiveSocialLink(), link);
         break;
     case 2:
     case 3:
         clndGetCurrentWeekDay();
-        func_0016e2b0(datGetActiveSocialLink(), link);
+        datAddSocialLinkExp(datGetActiveSocialLink(), link);
         break;
     case 6:
         break;

@@ -21,7 +21,7 @@ Addresses are the retail functions whose body calls the symbol with that prototy
 - `u16 @(s16 pcId);` : 00435440, 0043a9d0
 - `u32 @(s16 pcId);` : 0043c910
 
-## FUN_0017b660
+## datGetPcSkillUsability
 - `long @(u16);` : 0043a9d0, 0043bda0
 - `long @(u16, u16);` : 0043b980
 - `long @(u16, int);` : no body call (declaration only)

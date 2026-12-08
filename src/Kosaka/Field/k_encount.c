@@ -427,7 +427,7 @@ void* func_001d7d40(KwlnTask* task)
                 for (pcIndex = 0; pcIndex < work->pcCount; pcIndex++)
                 {
                     pcSlot = &work->pc[pcIndex];
-                    if (func_002ff790((*pcSlot)->genusBase) == 0)
+                    if (datUnitIsGenusDefeated((*pcSlot)->genusBase) == 0)
                     {
                         dead++;
                     }
@@ -464,7 +464,7 @@ void* func_001d7d40(KwlnTask* task)
                         ecSlot = encounterEnemySlot(work, ecIndex);
                         if (*ecSlot != NULL)
                         {
-                            if (func_002ff790((*ecSlot)->genusBase) == 0)
+                            if (datUnitIsGenusDefeated((*ecSlot)->genusBase) == 0)
                             {
                                 dead++;
                             }
@@ -499,7 +499,7 @@ void* func_001d7d40(KwlnTask* task)
                         {
                             pcSlotD = &work->pc[pcIndexD];
                             if (*pcSlotD != NULL && (*pcSlotD)->genusBase != NULL &&
-                                func_002ff790((*pcSlotD)->genusBase) != 1)
+                                datUnitIsGenusDefeated((*pcSlotD)->genusBase) != 1)
                             {
                                 mdlAnimSet((*pcSlotD)->mdl, 0, 0, 2, 1);
                             }
@@ -588,7 +588,7 @@ void func_001d89b0(KwlnTask* task)
             {
                 func_002ffb00((*slot)->genusBase);
             }
-            if (func_002ff790((*slot)->genusBase) == 0)
+            if (datUnitIsGenusDefeated((*slot)->genusBase) == 0)
             {
                 if (K_Field_Get()->partyPanelTask != NULL)
                 {

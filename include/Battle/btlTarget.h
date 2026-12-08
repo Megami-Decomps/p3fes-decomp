@@ -40,7 +40,7 @@ typedef struct BtlTargetResult
     s16 drainSp;           /* 0x16. SP the user drains with this hit (abs(spDelta) for SP effect kinds 0xc/0xd), healed like drainHp (0x00293dbc, 0x00293e08) */
     s8 reactionAnimId;     /* 0x18. Hit-reaction animation id of the struck unit (btlTargetGetHitReactionAnimId): passed to btlUnitCreateAnimPacket; -1 = none */
     s8 damageType;
-    u16 flags;
+    u16 flags;             /* 0x1a. Bit 2 (value 4): the attacker stumbles after missing this target (datCalcRollStumbleOnMiss); camera state ATTACK_SLIP */
 } BtlTargetResult;
 
 /* Pathfinding node. Obstacle corners, the four fixed party nodes and the route start/goal all share
@@ -143,7 +143,7 @@ u32 func_002d14d0(void);
 u32 func_002d1510(void);
 void btlActionResolutionReset(void* first);
 s32 btlTargetNearSegment(const f32* a, const f32* b, const f32* point, f32 tolerance);
-u32 btlActionAnyTargetCountered(BtlAction* action);
+u32 btlActionAnyTargetResultHasStumble(BtlAction* action);
 u32 FUN_002d62d0(BtlAction* action);
 f32 btlTargetSmoothStep(f32 value, f32* motion);
 u32 btlGetEncountId(void);

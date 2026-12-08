@@ -62,7 +62,7 @@ void func_00208570(void*);
 static const char *sBcmLabelRequestHelp = "Request Help"; // 007cc418
 static const char *sBcmLabelAllMembers = "All Members"; // 007cc414
 static const char *sBcmLabelSupport = "Support"; // 007cc410
-const char* func_00171110(s16, s16);
+const char* datGetItemName(s16, s16);
 void FUN_001FEF90(u32);
 void bppMainEnable(void);
 void bpcAddSelectedUnit(u32 param_1);
@@ -1795,7 +1795,7 @@ void bcmDestroySkillList(void)
 
 
 /* Decide whether the Item command is selectable this turn.
- * Scans item ids 4000..4222 (0xfa0+i): FUN_00205650 (item record state 0/1) and func_00170760(PC_HERO, id) (owned
+ * Scans item ids 4000..4222 (0xfa0+i): FUN_00205650 (item record state 0/1) and datGetItemCount(PC_HERO, id) (owned
  * count) for one usable; none -> flags |= 0x100 else if panelFlags & 4 (Item disabled) is clear availableCommands |=
  * 2: the Item twin of ... */
 // FUN_00202C90
@@ -1809,7 +1809,7 @@ void FUN_00202C90(void)
     for (i = 0; i < 0xdf; i++)
     {
         if (FUN_00205650((u16)(0xfa0 + i)) &&
-            func_00170760(PC_HERO, (s16)(0xfa0 + i)))
+            datGetItemCount(PC_HERO, (s16)(0xfa0 + i)))
         {
             break;
         }
@@ -1829,7 +1829,7 @@ void FUN_00202C90(void)
 #pragma push
 #pragma opt_loop_invariants on
 /* Open the Item list: gather usable items, restore the last selection and build the panel.
- * Collects the owned usable items 0xfa0+i into itemIds (FUN_00205650 + func_00170760(PC_HERO,id)), builds the row
+ * Collects the owned usable items 0xfa0+i into itemIds (FUN_00205650 + datGetItemCount(PC_HERO,id)), builds the row
  * texts (bcmCreateItemRowTexts), initialises itemList (shown/total, func_00208570), restores the last chosen item
  * with datGetAuxData(0x32) when ... */
 // FUN_00202D70
@@ -1854,7 +1854,7 @@ void bcmCreateItemList(void)
     for (scan = 0; scan < 0xdf; scan++)
     {
         if (FUN_00205650((u16)(scan + 0xfa0)) &&
-            func_00170760(PC_HERO, (s16)(scan + 0xfa0)) != 0)
+            datGetItemCount(PC_HERO, (s16)(scan + 0xfa0)) != 0)
         {
             work->itemIds[out] = scan + 0xfa0;
             out++;
@@ -1919,7 +1919,7 @@ void bcmCreateItemList(void)
         row->label = work->listHandles[i];
         item = &work->itemIds[work->itemList.scroll + i];
         id = *item;
-        row->itemCount = func_00170760(PC_HERO, id);
+        row->itemCount = datGetItemCount(PC_HERO, id);
     }
     work->panel.unk_7210 = 0;
     work->panel.recordCount = visible;
@@ -1955,7 +1955,7 @@ void bcmCreateItemRowTexts(void)
             s16* itemId = &work->itemIds[i];
 
             handle = FUN_003b0970(
-                func_00171110(*itemId, 0),
+                datGetItemName(*itemId, 0),
                 2, 6, 0, NULL);
         }
         else
@@ -1963,7 +1963,7 @@ void bcmCreateItemRowTexts(void)
             s16* itemId = &work->itemIds[i];
 
             handle = FUN_003b0970(
-                func_00171110(*itemId, 0),
+                datGetItemName(*itemId, 0),
                 2, 0, 0, NULL);
         }
         frFontSetLinePosition(handle, 0x730, (i * 9 * 2 + 0x118) * 8);
@@ -1979,7 +1979,7 @@ void bcmCreateItemRowTexts(void)
 }
 
 /* Refresh the on-screen Item list panel from the item rows.
- * Asserts flags & 4, FUN_00203410 (rebuild texts), copies label + owned count (func_00170760(PC_HERO,id)) of up to 4
+ * Asserts flags & 4, FUN_00203410 (rebuild texts), copies label + owned count (datGetItemCount(PC_HERO,id)) of up to 4
  * rows into panel.records.b and listSelected/listScroll/listTotal, then bcmPanelRefreshItemRows (panel refresh): the
  * twin of FUN_002025E0 for items. */
 // FUN_002031C0
@@ -2011,7 +2011,7 @@ void FUN_002031C0(void)
         row->label = *handle;
         item = &work->itemIds[work->itemList.scroll + i];
         id = *item;
-        row->itemCount = func_00170760(PC_HERO, id);
+        row->itemCount = datGetItemCount(PC_HERO, id);
     }
     work->panel.unk_7210 = 0;
     work->panel.recordCount = visible;
@@ -2086,7 +2086,7 @@ void FUN_00203410(void)
             s16* itemId = &work->itemIds[targetIndex];
 
             handle = FUN_003b0970(
-                func_00171110(*itemId, 0),
+                datGetItemName(*itemId, 0),
                 2, 6, 0, NULL);
         }
         else
@@ -2094,7 +2094,7 @@ void FUN_00203410(void)
             s16* itemId = &work->itemIds[targetIndex];
 
             handle = FUN_003b0970(
-                func_00171110(*itemId, 0),
+                datGetItemName(*itemId, 0),
                 2, 0, 0, NULL);
         }
         frFontSetLinePosition(handle, 0x730,
@@ -2121,14 +2121,14 @@ void bcmConfirmItem(void)
     frFontSetFlagBits(1);
     frFontClearFlagBits(2);
     work->handle264 = FUN_003b0970(
-        func_00171110(work->itemIds[work->itemList.selected], 0),
+        datGetItemName(work->itemIds[work->itemList.selected], 0),
         2, 6, 0, NULL);
     frFontClearFlagBits(1);
     frFontSetFlagBits(2);
     output = &work->panel.single.b;
     output->label = work->handle264;
     selectedId = work->itemIds[work->itemList.selected];
-    output->itemCount = func_00170760(PC_HERO, selectedId);
+    output->itemCount = datGetItemCount(PC_HERO, selectedId);
     FUN_0022C0E0();
     printf("");
     datSetAuxData(0x32, (u16)work->itemIds[work->itemList.selected]);
@@ -3107,7 +3107,7 @@ u32 FUN_002055F0(u32 id)
     return !(~record[(u16)id].flags2 & 2);
 }
 
-/* Head of a skill/action record (func_00170e90 result). */
+/* Head of a skill/action record (datGetSkillCardRecord result). */
 typedef struct BcmSkillRecord
 {
     u32 unk_00; // 0x00
@@ -3120,7 +3120,7 @@ u32 FUN_00205650(s32 id)
     BcmSkillRecord* record;
     u32 state;
 
-    record = (BcmSkillRecord*)func_00170e90((s16)id);
+    record = (BcmSkillRecord*)datGetSkillCardRecord((s16)id);
     state = record->state;
     if (state != 0 && state != 1)
     {
@@ -4108,7 +4108,7 @@ void FUN_002078A0(void)
 // FUN_00207930
 u32 bcmIsItemUsable(u32 id)
 {
-    return FUN_0017d2e0((u32)id) != 0xc;
+    return datGetSkillIconIndex((u32)id) != 0xc;
 }
 
 #pragma push
@@ -4121,10 +4121,10 @@ u32 FUN_00207960(u32 id)
     u32 status;
     u32 valid;
 
-    status = FUN_0017d2e0(id);
+    status = datGetSkillIconIndex(id);
     valid = (status ^ 0xc) != 0;
     K_ASSERT(valid, 0x12f2);
-    return FUN_0017d2e0(id);
+    return datGetSkillIconIndex(id);
 }
 #pragma pop
 

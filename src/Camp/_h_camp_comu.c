@@ -387,7 +387,7 @@ void FUN_00135460(KwlnTask* task)
         }
     }
     selected = (s16)work->linkIds[work->selected + work->firstVisible];
-    cardType = (s8)func_0016df30(selected);
+    cardType = (s8)datGetSocialLinkArcana(selected);
     work->cardArchives[1] = H_Cdvd_Request(gCampBigCardPaths[(s32)cardType], 0);
 }
 
@@ -616,7 +616,7 @@ void* h_campComuUpdateDrawTask(KwlnTask* task)
         if (work->cardArchives[1] != NULL) {
             if (work->streamRequests[1] == NULL) {
                 if (H_Cdvd_IsFileLoaded(work->cardArchives[1])) {
-                    cardType = func_0016df30(work->linkIds[work->selected + work->firstVisible]);
+                    cardType = datGetSocialLinkArcana(work->linkIds[work->selected + work->firstVisible]);
                     work->streamRequests[1] =
                         func_0010c1a0(0, gCampBigCardPaths[cardType], 0, 0, 0, 0, 0, 0, 0, 0, "_h_camp_comu.c", 0x2ea);
                 }
@@ -2087,27 +2087,27 @@ u32 FUN_0013BE50(CampEquipmentDetailWork* work, s32 targetMode)
 
     selectedIndex = work->selectedEntry + work->firstVisibleEntry;
     itemIndex = work->entries[selectedIndex].itemId;
-    card = func_00170e90(itemIndex);
+    card = datGetSkillCardRecord(itemIndex);
     if (targetMode == -2) {
         applied = 0;
-        if (FUN_0017bc20(1, 1, card->skillId, 1) == 0) {
+        if (datCanPcSkillTakeEffect(1, 1, card->skillId, 1) == 0) {
             applied = 1;
-            FUN_0017b860(1, 1, card->skillId, 1);
+            datApplyPcSkill(1, 1, card->skillId, 1);
         }
         for (slot = 0; slot < 3; slot++) {
             if (datGetPartyId(slot) != 0 &&
                 K_FldEvent_IsCharNearHeroBeforeBtl(datGetPartyId(slot)) != 0 &&
-                FUN_0017bc20(1, datGetPartyId(slot), card->skillId, 1) == 0) {
+                datCanPcSkillTakeEffect(1, datGetPartyId(slot), card->skillId, 1) == 0) {
                 applied = 1;
-                FUN_0017b860(1, datGetPartyId(slot), card->skillId, 1);
+                datApplyPcSkill(1, datGetPartyId(slot), card->skillId, 1);
             }
         }
     } else {
         applied = 0;
         if (targetMode == 0) {
-            if (FUN_0017bc20(1, 1, card->skillId, 1) == 0) {
+            if (datCanPcSkillTakeEffect(1, 1, card->skillId, 1) == 0) {
                 applied = 1;
-                FUN_0017b860(1, 1, card->skillId, 1);
+                datApplyPcSkill(1, 1, card->skillId, 1);
             }
         } else {
             member = 0;
@@ -2116,9 +2116,9 @@ u32 FUN_0013BE50(CampEquipmentDetailWork* work, s32 targetMode)
                     member++;
                     if (targetMode == member) {
                         if (K_FldEvent_IsCharNearHeroBeforeBtl(datGetPartyId(targetSlot)) != 0 &&
-                            FUN_0017bc20(1, datGetPartyId(targetSlot), card->skillId, 1) == 0) {
+                            datCanPcSkillTakeEffect(1, datGetPartyId(targetSlot), card->skillId, 1) == 0) {
                             applied = 1;
-                            FUN_0017b860(1, datGetPartyId(targetSlot), card->skillId, 1);
+                            datApplyPcSkill(1, datGetPartyId(targetSlot), card->skillId, 1);
                         }
                         break;
                     }
@@ -2129,7 +2129,7 @@ u32 FUN_0013BE50(CampEquipmentDetailWork* work, s32 targetMode)
     if (applied != 0) {
         if (work->entries[selectedIndex].value == 1) {
             s32 count;
-            func_00170860(PC_HERO, itemIndex, 0);
+            datSetItemCount(PC_HERO, itemIndex, 0);
             for (; selectedIndex < work->entryCount - 1; selectedIndex++) {
                 CampEquipmentDetailEntry* entry = &work->entries[selectedIndex];
                 *entry = entry[1];
@@ -2151,7 +2151,7 @@ u32 FUN_0013BE50(CampEquipmentDetailWork* work, s32 targetMode)
             }
         } else {
             work->entries[selectedIndex].value--;
-            func_00170860(PC_HERO, itemIndex, work->entries[selectedIndex].value);
+            datSetItemCount(PC_HERO, itemIndex, work->entries[selectedIndex].value);
         }
     }
     return applied;
@@ -2223,8 +2223,8 @@ static inline CampEquipmentEntry* campEquipmentEntry(CampEquipmentWork* work, s3
 
 
 /* Canonical APIs recovered in Main/g_data.c and datPersona.c. */
-extern void* func_00170ed0(s16 id, s32* category);
-extern const char* func_00171110(s16 id, s16 field);
+extern void* datGetItemRecord(s16 itemId, s32* category);
+extern const char* datGetItemName(s16 id, s16 rank);
 
 extern s32 FUN_0012df50(u32 mask);
 extern void FUN_001406d0(CampPair position, f32 texture,
@@ -2264,22 +2264,22 @@ void FUN_0013c240(CampEquipmentWork* work, s16 pcId, s16 equipmentType)
     categoryBit = 0x20u << (pcId - 1);
     selected = datGetEquipmentIdx(pcId, equipmentType);
     work->entries[0].itemId = datGetEquipmentId(pcId, selected);
-    work->entries[0].categoryMask = func_0016f720(pcId, selected);
+    work->entries[0].categoryMask = datGetEquipmentType(pcId, selected);
     work->entries[0].equipmentClass =
-        (u8)func_00171250((s16)work->entries[0].itemId);
+        (u8)datGetItemCategory((s16)work->entries[0].itemId);
     work->entries[0].effect = datGetEquipmentEffect(pcId, selected);
-    work->entries[0].slotType = func_0016f810(pcId, selected);
+    work->entries[0].slotType = datGetEquipmentRank(pcId, selected);
     work->entries[0].sourceIndex = selected;
     switch (work->entries[0].equipmentClass) {
     case 0:
-        work->entries[0].valueA = func_0016f9f0(pcId, selected);
-        work->entries[0].valueB = func_0016fae0(pcId, selected);
+        work->entries[0].valueA = datGetEquipmentAttack(pcId, selected);
+        work->entries[0].valueB = datGetEquipmentAccuracy(pcId, selected);
         break;
     case 1:
-        work->entries[0].valueC = func_0016fbd0(pcId, selected);
+        work->entries[0].valueC = datGetEquipmentDefense(pcId, selected);
         break;
     case 2:
-        work->entries[0].valueD = func_0016fcc0(pcId, selected);
+        work->entries[0].valueD = datGetEquipmentEvasion(pcId, selected);
         break;
     case 3:
         break;
@@ -2294,24 +2294,24 @@ void FUN_0013c240(CampEquipmentWork* work, s16 pcId, s16 equipmentType)
         if (datGetEquipmentId(PC_HERO, indices[index]) != 0) {
             categoryMask = func_001712d0((s16)datGetEquipmentId(PC_HERO, indices[index]));
             if ((categoryBit & categoryMask) != 0 &&
-                func_00171250((s16)datGetEquipmentId(PC_HERO, indices[index])) == expectedType &&
+                datGetItemCategory((s16)datGetEquipmentId(PC_HERO, indices[index])) == expectedType &&
                 indices[index] != datGetEquipmentIdx(PC_HERO, equipmentType)) {
                 work->entries[outCount].itemId = datGetEquipmentId(PC_HERO, indices[index]);
-                work->entries[outCount].categoryMask = func_0016f720(PC_HERO, indices[index]);
-                work->entries[outCount].equipmentClass = (u8)func_00171250((s16)work->entries[outCount].itemId);
+                work->entries[outCount].categoryMask = datGetEquipmentType(PC_HERO, indices[index]);
+                work->entries[outCount].equipmentClass = (u8)datGetItemCategory((s16)work->entries[outCount].itemId);
                 work->entries[outCount].effect = datGetEquipmentEffect(PC_HERO, indices[index]);
-                work->entries[outCount].slotType = func_0016f810(PC_HERO, indices[index]);
+                work->entries[outCount].slotType = datGetEquipmentRank(PC_HERO, indices[index]);
                 work->entries[outCount].sourceIndex = indices[index];
                 switch (work->entries[outCount].equipmentClass) {
                 case 0:
-                    work->entries[outCount].valueA = func_0016f9f0(PC_HERO, indices[index]);
-                    work->entries[outCount].valueB = func_0016fae0(PC_HERO, indices[index]);
+                    work->entries[outCount].valueA = datGetEquipmentAttack(PC_HERO, indices[index]);
+                    work->entries[outCount].valueB = datGetEquipmentAccuracy(PC_HERO, indices[index]);
                     break;
                 case 1:
-                    work->entries[outCount].valueC = func_0016fbd0(PC_HERO, indices[index]);
+                    work->entries[outCount].valueC = datGetEquipmentDefense(PC_HERO, indices[index]);
                     break;
                 case 2:
-                    work->entries[outCount].valueD = func_0016fcc0(PC_HERO, indices[index]);
+                    work->entries[outCount].valueD = datGetEquipmentEvasion(PC_HERO, indices[index]);
                     break;
                 case 3:
                     break;
@@ -2341,19 +2341,19 @@ u32 FUN_0013c6a0(s16 equipmentId)
     u32 mask;
     s32 bit;
 
-    resource = func_00170ed0(equipmentId, &category);
+    resource = datGetItemRecord(equipmentId, &category);
     switch (category) {
     case 0:
-        mask = ((DatResource0*)resource)->type;
+        mask = ((DatWeaponRecord*)resource)->type;
         break;
     case 1:
-        mask = ((DatResource1*)resource)->type;
+        mask = ((DatArmorRecord*)resource)->type;
         break;
     case 2:
-        mask = ((DatResource2*)resource)->type;
+        mask = ((DatFootwearRecord*)resource)->type;
         break;
     case 3:
-        mask = ((DatResource3*)resource)->type;
+        mask = ((DatAccessoryRecord*)resource)->type;
         break;
     default:
         return 0;
@@ -2395,22 +2395,22 @@ void FUN_0013c780(CampEquipmentWork* work)
         if (datGetEquipmentId(STORAGE_OWNER, equipmentIndex) != 0) {
             work->entries[recordCount].itemId = datGetEquipmentId(STORAGE_OWNER, equipmentIndex);
             work->entries[recordCount].categoryMask = FUN_0013c6a0((s16)work->entries[recordCount].itemId);
-            work->entries[recordCount].equipmentClass = func_00171250((s16)work->entries[recordCount].itemId);
+            work->entries[recordCount].equipmentClass = datGetItemCategory((s16)work->entries[recordCount].itemId);
             work->entries[recordCount].effect = datGetEquipmentEffect(STORAGE_OWNER, equipmentIndex);
-            work->entries[recordCount].slotType = func_0016f810(STORAGE_OWNER, equipmentIndex);
+            work->entries[recordCount].slotType = datGetEquipmentRank(STORAGE_OWNER, equipmentIndex);
             work->entries[recordCount].sourceIndex = equipmentIndex + STORAGE_INDEX_FLAG;
             work->entries[recordCount].ownedFlag = 1;
             work->entries[recordCount].availableFlag = 1;
             switch (work->entries[recordCount].equipmentClass) {
             case 0:
-                work->entries[recordCount].valueA = func_0016f9f0(STORAGE_OWNER, equipmentIndex);
-                work->entries[recordCount].valueB = func_0016fae0(STORAGE_OWNER, equipmentIndex);
+                work->entries[recordCount].valueA = datGetEquipmentAttack(STORAGE_OWNER, equipmentIndex);
+                work->entries[recordCount].valueB = datGetEquipmentAccuracy(STORAGE_OWNER, equipmentIndex);
                 break;
             case 1:
-                work->entries[recordCount].valueC = func_0016fbd0(STORAGE_OWNER, equipmentIndex);
+                work->entries[recordCount].valueC = datGetEquipmentDefense(STORAGE_OWNER, equipmentIndex);
                 break;
             case 2:
-                work->entries[recordCount].valueD = func_0016fcc0(STORAGE_OWNER, equipmentIndex);
+                work->entries[recordCount].valueD = datGetEquipmentEvasion(STORAGE_OWNER, equipmentIndex);
                 break;
             case 3:
                 break;
@@ -2423,14 +2423,14 @@ void FUN_0013c780(CampEquipmentWork* work)
         if (datGetEquipmentId(PC_HERO, ownedIndices[sortedIndex]) != 0) {
             work->entries[recordCount].itemId = datGetEquipmentId(PC_HERO, ownedIndices[sortedIndex]);
             for (category = 0; category < 21; category++) {
-                if ((func_0016f720(PC_HERO, ownedIndices[sortedIndex]) & (1u << category)) != 0) {
+                if ((datGetEquipmentType(PC_HERO, ownedIndices[sortedIndex]) & (1u << category)) != 0) {
                     work->entries[recordCount].categoryMask = category;
                     break;
                 }
             }
-            work->entries[recordCount].equipmentClass = func_00171250((s16)work->entries[recordCount].itemId);
+            work->entries[recordCount].equipmentClass = datGetItemCategory((s16)work->entries[recordCount].itemId);
             work->entries[recordCount].effect = datGetEquipmentEffect(PC_HERO, ownedIndices[sortedIndex]);
-            work->entries[recordCount].slotType = func_0016f810(PC_HERO, ownedIndices[sortedIndex]);
+            work->entries[recordCount].slotType = datGetEquipmentRank(PC_HERO, ownedIndices[sortedIndex]);
             work->entries[recordCount].sourceIndex = ownedIndices[sortedIndex];
             work->entries[recordCount].ownedFlag = 0;
             if (ownedIndices[sortedIndex] == datGetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_WEAPON) ||
@@ -2443,14 +2443,14 @@ void FUN_0013c780(CampEquipmentWork* work)
             }
             switch (work->entries[recordCount].equipmentClass) {
             case 0:
-                work->entries[recordCount].valueA = func_0016f9f0(PC_HERO, ownedIndices[sortedIndex]);
-                work->entries[recordCount].valueB = func_0016fae0(PC_HERO, ownedIndices[sortedIndex]);
+                work->entries[recordCount].valueA = datGetEquipmentAttack(PC_HERO, ownedIndices[sortedIndex]);
+                work->entries[recordCount].valueB = datGetEquipmentAccuracy(PC_HERO, ownedIndices[sortedIndex]);
                 break;
             case 1:
-                work->entries[recordCount].valueC = func_0016fbd0(PC_HERO, ownedIndices[sortedIndex]);
+                work->entries[recordCount].valueC = datGetEquipmentDefense(PC_HERO, ownedIndices[sortedIndex]);
                 break;
             case 2:
-                work->entries[recordCount].valueD = func_0016fcc0(PC_HERO, ownedIndices[sortedIndex]);
+                work->entries[recordCount].valueD = datGetEquipmentEvasion(PC_HERO, ownedIndices[sortedIndex]);
                 break;
             case 3:
                 break;
@@ -2493,25 +2493,25 @@ void FUN_0013cc90(CampEquipmentWork* work)
         if (datGetEquipmentId(PC_HERO, ownedIndices[sortedIndex]) != 0) {
             work->entries[recordCount].itemId = datGetEquipmentId(PC_HERO, ownedIndices[sortedIndex]);
             for (category = 0; category < 21; category++) {
-                if ((func_0016f720(PC_HERO, ownedIndices[sortedIndex]) & (1u << category)) != 0) {
+                if ((datGetEquipmentType(PC_HERO, ownedIndices[sortedIndex]) & (1u << category)) != 0) {
                     work->entries[recordCount].categoryMask = category;
                     break;
                 }
             }
-            work->entries[recordCount].equipmentClass = func_00171250((s16)work->entries[recordCount].itemId);
+            work->entries[recordCount].equipmentClass = datGetItemCategory((s16)work->entries[recordCount].itemId);
             work->entries[recordCount].effect = datGetEquipmentEffect(PC_HERO, ownedIndices[sortedIndex]);
-            work->entries[recordCount].slotType = func_0016f810(PC_HERO, ownedIndices[sortedIndex]);
+            work->entries[recordCount].slotType = datGetEquipmentRank(PC_HERO, ownedIndices[sortedIndex]);
             work->entries[recordCount].sourceIndex = ownedIndices[sortedIndex];
             switch (work->entries[recordCount].equipmentClass) {
             case 0:
-                work->entries[recordCount].valueA = func_0016f9f0(PC_HERO, ownedIndices[sortedIndex]);
-                work->entries[recordCount].valueB = func_0016fae0(PC_HERO, ownedIndices[sortedIndex]);
+                work->entries[recordCount].valueA = datGetEquipmentAttack(PC_HERO, ownedIndices[sortedIndex]);
+                work->entries[recordCount].valueB = datGetEquipmentAccuracy(PC_HERO, ownedIndices[sortedIndex]);
                 break;
             case 1:
-                work->entries[recordCount].valueC = func_0016fbd0(PC_HERO, ownedIndices[sortedIndex]);
+                work->entries[recordCount].valueC = datGetEquipmentDefense(PC_HERO, ownedIndices[sortedIndex]);
                 break;
             case 2:
-                work->entries[recordCount].valueD = func_0016fcc0(PC_HERO, ownedIndices[sortedIndex]);
+                work->entries[recordCount].valueD = datGetEquipmentEvasion(PC_HERO, ownedIndices[sortedIndex]);
                 break;
             case 3:
                 break;
@@ -2541,24 +2541,24 @@ void FUN_0013cf80(u32 pcId, CampEquipmentWork* work)
         work->categoryCounts[category] = recordCount;
         categoryBit = 1u << category;
         for (equipmentType = 0; equipmentType < 4; equipmentType++) {
-            if ((func_0016f720(pcId, equipmentType) & categoryBit) != 0) {
+            if ((datGetEquipmentType(pcId, equipmentType) & categoryBit) != 0) {
                 work->entries[recordCount].itemId = datGetEquipmentId(pcId, equipmentType);
                 work->entries[recordCount].categoryMask = category;
                 work->entries[recordCount].equipmentClass =
-                    (u8)func_00171250((s16)work->entries[recordCount].itemId);
+                    (u8)datGetItemCategory((s16)work->entries[recordCount].itemId);
                 work->entries[recordCount].effect = datGetEquipmentEffect(pcId, equipmentType);
-                work->entries[recordCount].slotType = func_0016f810(pcId, equipmentType);
+                work->entries[recordCount].slotType = datGetEquipmentRank(pcId, equipmentType);
                 work->entries[recordCount].sourceIndex = equipmentType;
                 switch (work->entries[recordCount].equipmentClass) {
                 case 0:
-                    work->entries[recordCount].valueA = func_0016f9f0(pcId, equipmentType);
-                    work->entries[recordCount].valueB = func_0016fae0(pcId, equipmentType);
+                    work->entries[recordCount].valueA = datGetEquipmentAttack(pcId, equipmentType);
+                    work->entries[recordCount].valueB = datGetEquipmentAccuracy(pcId, equipmentType);
                     break;
                 case 1:
-                    work->entries[recordCount].valueC = func_0016fbd0(pcId, equipmentType);
+                    work->entries[recordCount].valueC = datGetEquipmentDefense(pcId, equipmentType);
                     break;
                 case 2:
-                    work->entries[recordCount].valueD = func_0016fcc0(pcId, equipmentType);
+                    work->entries[recordCount].valueD = datGetEquipmentEvasion(pcId, equipmentType);
                     break;
                 case 3:
                     break;
@@ -2722,7 +2722,7 @@ void FUN_0013d1a0(CampPair position, f32 depth, CampEquipmentWork* work, s32 alp
             item = campEquipmentEntry(work, work->firstVisibleEntry + row);
             itemId = item->itemId;
             slotType = item->slotType;
-            sprintf(text, "%s", func_00171110(itemId, slotType));
+            sprintf(text, "%s", datGetItemName(itemId, slotType));
             FUN_003b2cb0(textX, 1.0f + (1.0f + (textY + (f32)(row * 26))), depth,
                                  color, 6, 1, text, 0x10, 0);
             switch (campEquipmentEntry(work, work->firstVisibleEntry + row)->equipmentClass) {
@@ -2894,7 +2894,7 @@ void FUN_0013d1a0(CampPair position, f32 depth, CampEquipmentWork* work, s32 alp
             item = campEquipmentEntry(work, work->firstVisibleEntry + row);
             itemId = item->itemId;
             slotType = item->slotType;
-            sprintf(text, "%s", func_00171110(itemId, slotType));
+            sprintf(text, "%s", datGetItemName(itemId, slotType));
             FUN_003b2cb0(textX, 1.0f + (textY + (f32)(row * 26)), depth,
                                  color, 10, 1, text, 0x10, 0);
             switch (campEquipmentEntry(work, work->firstVisibleEntry + row)->equipmentClass) {
@@ -3134,7 +3134,7 @@ void FUN_0013e710(CampPair position, f32 depth, CampEquipmentWork* work, s32 alp
             item = campEquipmentEntry(work, work->firstVisibleEntry + row);
             itemId = item->itemId;
             slotType = item->slotType;
-            sprintf(text, "%s", func_00171110(itemId, slotType));
+            sprintf(text, "%s", datGetItemName(itemId, slotType));
             frFontDrawTextEffect(textX, 1.0f + (1.0f + (textY + (f32)(row * 26))), depth,
                                  color, 6, 1, text, 0x10, 0x78);
             switch (campEquipmentEntry(work, work->firstVisibleEntry + row)->equipmentClass) {
@@ -3306,7 +3306,7 @@ void FUN_0013e710(CampPair position, f32 depth, CampEquipmentWork* work, s32 alp
             item = campEquipmentEntry(work, work->firstVisibleEntry + row);
             itemId = item->itemId;
             slotType = item->slotType;
-            sprintf(text, "%s", func_00171110(itemId, slotType));
+            sprintf(text, "%s", datGetItemName(itemId, slotType));
             frFontDrawTextEffect(textX, 1.0f + (textY + (f32)(row * 26)), depth,
                                  color, 10, 1, text, 0x10, 0x78);
             switch (campEquipmentEntry(work, work->firstVisibleEntry + row)->equipmentClass) {
@@ -3488,7 +3488,7 @@ void FUN_0013fca0(CampPair position, f32 depth, CampEquipmentWork* work, s32 alp
                   (2.0f + position.y) - 1.0f, alpha, depth);
     itemId = work->entries[work->firstVisibleEntry + cursor].itemId;
     slotType = work->entries[work->firstVisibleEntry + cursor].slotType;
-    sprintf(text, "%s", func_00171110(itemId, slotType));
+    sprintf(text, "%s", datGetItemName(itemId, slotType));
     FUN_003b2cb0(55.0f + (f32)(s32)position.x, 1.0f + (11.0f + (f32)(s32)position.y), depth,
                  inverseAlpha | 0xffffff00u, 10, 1, text, 0x10, 0);
     switch (work->entries[work->firstVisibleEntry + cursor].equipmentClass) {
@@ -3653,7 +3653,7 @@ void FUN_001406d0(CampPair position, f32 texture,
       func_001159f0(parent, gCampResources[0], 0x1b, panelBase,
                      (rowBaseY + (float)variant) - 1.0f, (u8)alpha,
                      texture);
-      textValue = FUN_0017b100(
+      textValue = datGetBagItemName(
           (u16)campDetailEntry(detail,
                                detail->firstVisibleEntry + entryIndex)->itemId);
       sprintf(textBuffer, "%s", textValue);
@@ -3689,7 +3689,7 @@ void FUN_001406d0(CampPair position, f32 texture,
           parent, gCampResources[0], 0x1a, panelBase,
           (rowBaseY + (float)variant) - 1.0f, (u8)alpha, 0x20, 0x43,
           0x78, texture);
-      textValue = FUN_0017b100(
+      textValue = datGetBagItemName(
           (u16)campDetailEntry(detail,
                                detail->firstVisibleEntry + entryIndex)->itemId);
       sprintf(textBuffer, "%s", textValue);
@@ -3792,7 +3792,7 @@ void FUN_00140e30(CampPair position, f32 texture,
       func_001159f0(parent, gCampResources[0], 0x1d, panelBase,
                      (rowBaseY + (float)variant) - 1.0f, (u8)alpha,
                      texture);
-      textValue = FUN_0017b100(
+      textValue = datGetBagItemName(
           (u16)campDetailEntry(detail,
                                detail->firstVisibleEntry + entryIndex)->itemId);
       sprintf(textBuffer, "%s", textValue);
@@ -3828,7 +3828,7 @@ void FUN_00140e30(CampPair position, f32 texture,
           parent, gCampResources[0], 0x1c, panelBase,
           (rowBaseY + (float)variant) - 1.0f, (u8)alpha, 0x20, 0x43,
           0x78, texture);
-      textValue = FUN_0017b100(
+      textValue = datGetBagItemName(
           (u16)campDetailEntry(detail,
                                detail->firstVisibleEntry + entryIndex)->itemId);
       sprintf(textBuffer, "%s", textValue);
@@ -3869,7 +3869,7 @@ void FUN_00141590(CampEquipmentWork* work)
 
     firstVisibleEntry = work->firstVisibleEntry;
     selectedEntry = work->selectedEntry;
-    func_0016fea0(PC_HERO, work->entries[firstVisibleEntry + selectedEntry].sourceIndex, 0);
+    datSetEquipmentId(PC_HERO, work->entries[firstVisibleEntry + selectedEntry].sourceIndex, 0);
     FUN_0013cc90(work);
     if (work->entryCount < 5) {
         work->firstVisibleEntry = 0;
@@ -5014,7 +5014,7 @@ void func_00145520(CampMenuDrawItem* entry, s32 row, CampEquipmentPanelWork* wor
                       (u8)entry->alpha, entry->scale);
         pcId = work->partyIds[(row - 32) / 10];
         scaled = datGetSp((s16)pcId) * 76;
-        barOffset = 76 - scaled / func_0016c670((s16)pcId);
+        barOffset = 76 - scaled / datGetMaxSp((s16)pcId);
         func_001159f0(inheritedParent, gCampScreenSprites[1], 0xd, 50.0f + entry->x, 2.0f + entry->y, (u8)entry->alpha,
                       entry->scale);
         func_001159f0(inheritedParent, gCampScreenSprites[1], 0xc, 55.0f + entry->x, (2.0f + entry->y) - 1.0f,
@@ -5106,10 +5106,10 @@ void func_00145520(CampMenuDrawItem* entry, s32 row, CampEquipmentPanelWork* wor
                           (u8)entry->alpha, entry->scale);
         }
         upgradable = 0;
-        consumable = func_00170e90(sCampSelectedConsumable);
+        consumable = datGetSkillCardRecord(sCampSelectedConsumable);
         if (dat0017bf70((u16)consumable->effectId) != 0) {
             for (stat = 0; stat < 5; stat++) {
-                consumable = func_00170e90(sCampSelectedConsumable);
+                consumable = datGetSkillCardRecord(sCampSelectedConsumable);
                 if (FUN_0017bfa0((u16)consumable->effectId, (u8)stat) != 0 &&
                     (u8)datPersonaGetTotalStat(persona, (u16)stat) != 99) {
                     upgradable = 1;
@@ -6835,10 +6835,10 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 s32 inventoryId;
                 s32 inventoryCount = 0;
                 for (inventoryId = 4000; inventoryId < 0x1080; inventoryId++) {
-                    stock = func_00170760(PC_HERO, (s16)inventoryId);
+                    stock = datGetItemCount(PC_HERO, (s16)inventoryId);
                     if (stock != 0) {
                         itemList->entries[inventoryCount].itemId = inventoryId;
-                        stock = func_00170760(PC_HERO, (s16)inventoryId);
+                        stock = datGetItemCount(PC_HERO, (s16)inventoryId);
                         itemList->entries[inventoryCount].value = stock;
                         inventoryCount++;
                     }
@@ -6911,14 +6911,14 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 if (itemList->selectedEntry < itemList->entryCount) {
                     s16 selected = itemList->entries[itemList->selectedEntry + itemList->firstVisibleEntry].itemId;
                     sCampSelectedConsumable = selected;
-                    consumable = func_00170e90(selected);
+                    consumable = datGetSkillCardRecord(selected);
                     if ((consumable->targetType == 0) || (consumable->targetType == 2)) {
-                        u16 effectFlags = FUN_0017bbb0((u16)consumable->effectId);
+                        u16 effectFlags = datGetSkillTargetKind((u16)consumable->effectId);
                         if ((effectFlags & 4) != 0) {
                             work->highlightedSlot = 0;
                             work->state = CAMP_ITEM_OPEN_PERSONA_TARGETS;
                         } else {
-                            work->effectKind = FUN_0017bb40((u16)consumable->effectId);
+                            work->effectKind = datGetSkillKind((u16)consumable->effectId);
                             if (work->effectKind != 3) {
                                 if (work->effectKind == 0) {
                                     work->selectedSlot = 0;
@@ -7024,15 +7024,15 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             index = work->selectedSlot;
             if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) != 0) {
                 itemList = work->itemList;
-                consumable = func_00170e90(
+                consumable = datGetSkillCardRecord(
                     itemList->entries[itemList->selectedEntry + itemList->firstVisibleEntry].itemId);
                 if (consumable->effectId == 0xe9) {
                     result = K_FldDungeon_IsCurrentFloorExplorable();
                     if (result != 0) {
                         itemList = work->itemList;
                         portalItem = itemList->entries[itemList->selectedEntry + itemList->firstVisibleEntry].itemId;
-                        partyId = func_00170760(PC_HERO, portalItem);
-                        func_00170860(PC_HERO, portalItem, (s16)(partyId - 1));
+                        partyId = datGetItemCount(PC_HERO, portalItem);
+                        datSetItemCount(PC_HERO, portalItem, (s16)(partyId - 1));
                         datSetFlag(FLG_CAMP_PORTAL_ITEM_USED, 1);
                         sdkSndStartStream(0, 0, 0, 1);
                         return KWLNTASK_STOP;
@@ -7149,7 +7149,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
         if (complete) {
             s32 previousSlot = work->highlightedSlot;
             if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) != 0) {
-                consumable = func_00170e90(sCampSelectedConsumable);
+                consumable = datGetSkillCardRecord(sCampSelectedConsumable);
                 persona = datPersonaGetHeroPersona(work->highlightedSlot);
                 appliedAny = false;
                 result = dat0017bf70((u16)consumable->effectId);
@@ -7179,7 +7179,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                         valueSlot = &entries[nextEntry].value;
                         itemId = *valueSlot;
                         if (itemId == 1) {
-                            func_00170860(PC_HERO, sCampSelectedConsumable, 0);
+                            datSetItemCount(PC_HERO, sCampSelectedConsumable, 0);
                             for (; nextEntry < itemList->entryCount - 1; nextEntry++) {
                                 itemList->entries[nextEntry] = itemList->entries[nextEntry + 1];
                             }
@@ -7201,7 +7201,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                             }
                         } else {
                             *valueSlot = itemId - 1;
-                            func_00170860(PC_HERO, sCampSelectedConsumable, (u16)*valueSlot);
+                            datSetItemCount(PC_HERO, sCampSelectedConsumable, (u16)*valueSlot);
                         }
                     }
                 }

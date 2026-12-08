@@ -544,7 +544,7 @@ s32 func_001c6dd0(const FldUnit* unit, f32 maxDist)
             candidateZ = mdlGetMatrix(*candidateModel)->pos.z;
             delta.z = candidateZ - mdlGetMatrix(unit->mdl)->pos.z;
         }
-        if (func_002ff790(*genusBase) == true)
+        if (datUnitIsGenusDefeated(*genusBase) == true)
         {
             continue;
         }
@@ -594,7 +594,7 @@ FldUnit* func_001c6f50(const FldUnit* unit, f32 fov, f32 maxDist)
         {
             continue;
         }
-        if (func_002ff790(genusBase) == true)
+        if (datUnitIsGenusDefeated(genusBase) == true)
         {
             continue;
         }
@@ -1475,7 +1475,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
             work->promptShown = 0;
             if (FUN_00453460() > -1) {
                 work->target = &gFldUnitsEc[FUN_00453460()];
-                if (func_002ff790(work->target->genusBase) != 1) {
+                if (datUnitIsGenusDefeated(work->target->genusBase) != 1) {
                     func_001c7830(&work->startInfo, work->target);
                     work->startInfo.openingFlags |= 1;
                     work->startInfo.openingFlags |= 2;
@@ -2158,7 +2158,7 @@ swing:
         }
         if (frame >= work->weaponTiming->hitFrame && frame < work->weaponTiming->hitFrame + 5 && FUN_004352e0() == 0) {
             unit = func_001c6a20(&gFldUnitsPc[0], work->weaponTiming->hitRange, work->weaponTiming->hitFov);
-            if (unit != NULL && func_002ff790(unit->genusBase) == 1) {
+            if (unit != NULL && datUnitIsGenusDefeated(unit->genusBase) == 1) {
                 unit = NULL;
             }
             work->target = unit;
@@ -2218,7 +2218,7 @@ swing:
         }
         if (FUN_00453460() > -1) {
             work->target = &gFldUnitsEc[FUN_00453460()];
-            if (func_002ff790(work->target->genusBase) != 1) {
+            if (datUnitIsGenusDefeated(work->target->genusBase) != 1) {
                 func_001c7830(&work->startInfo, work->target);
                 work->startInfo.openingFlags |= 1;
                 work->startInfo.openingFlags |= 2;
@@ -2375,7 +2375,7 @@ swing:
                     K_FldUnit_Destroy(work->target);
                     work->target = NULL;
                 }
-                if (func_002ff790(gFldUnitsPc[0].genusBase) == 1) {
+                if (datUnitIsGenusDefeated(gFldUnitsPc[0].genusBase) == 1) {
                     Y_TimeLimit_Stop();
                     K_Fldrc_DestroyFldPac();
                     K_Fldrc_DestroyFldFpc();
@@ -2385,7 +2385,7 @@ swing:
                 } else {
                     for (k = 1; k < 4; k++) {
                         genus = gFldUnitsPc[k].genusBase;
-                        if (genus != NULL && func_002ff790(genus) == 1 && datGetFlag(FLG_FIELD_REVIVE_DEAD_PC) == 1) {
+                        if (genus != NULL && datUnitIsGenusDefeated(genus) == 1 && datGetFlag(FLG_FIELD_REVIVE_DEAD_PC) == 1) {
                             datSetHp(gFldUnitsPc[k].charId, 1);
                             datClearBadStatus(gFldUnitsPc[k].charId, 0x80000);
                         }
@@ -2451,7 +2451,7 @@ swing:
                 datSetFlag(0x1411, 0);
             }
             if (work->target != NULL) {
-                if (func_002ff790(&work->startInfo.enmUnits->base) == 0) {
+                if (datUnitIsGenusDefeated(&work->startInfo.enmUnits->base) == 0) {
                     func_001d39c0(K_Field_Get()->reaperTask);
                 }
                 K_FldUnit_Destroy(work->target);

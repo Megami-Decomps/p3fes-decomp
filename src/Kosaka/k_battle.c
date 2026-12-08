@@ -339,7 +339,7 @@ extern u32 datGetBadStatusNoDown();
 #pragma push
 #pragma opt_loop_invariants on /* measured: K_Encount_ListPartyBelow30PercentHp 0 edits with opt_loop_invariants on, 18 without (the element address is formed first and the member offset added to it) */
 // FUN_001d9310
-/* Lists the active party members that are not down (func_002ff790) and below 30% of their hit points. */
+/* Lists the active party members that are not down (datUnitIsGenusDefeated) and below 30% of their hit points. */
 s32 K_Encount_ListPartyBelow30PercentHp(EncounterRecord* record)
 {
     s32 i;
@@ -351,7 +351,7 @@ s32 K_Encount_ListPartyBelow30PercentHp(EncounterRecord* record)
     memset(record, 0, sizeof(EncounterRecord));
     for (i = 1; i < FLDUNIT_PC_MAX; i++)
     {
-        if (K_FldUnit_IsPcActive(i) && func_002ff790(gFldUnitsPc[i].genusBase) != 1)
+        if (K_FldUnit_IsPcActive(i) && datUnitIsGenusDefeated(gFldUnitsPc[i].genusBase) != 1)
         {
             maxHp = datGetMaxHp((s16)gFldUnitsPc[i].charId);
             hp = datGetHp((s16)gFldUnitsPc[i].charId);

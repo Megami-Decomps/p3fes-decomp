@@ -56,7 +56,6 @@ extern u32 FUN_003b5d10();
 u32 FUN_003bda60(u32 fieldNo, u32 areaNo, u32 resourceNo, u32 unitNo);
 s16 FUN_0016dd40(void);
 u32 datIsSocialLinkIdValid(s16);
-int FUN_0016dbc0();
 u32 FUN_0017ae50(s32 id);
 void FUN_0017af20(u16 id);
 u32 FUN_0017afd0(u16 id);
@@ -631,7 +630,7 @@ void* evtCustomEventUpdateBasho2SasoiTask(KwlnTask* task)
   switch (work->phase) {
   case 0:
     if ((work->config[1] & 8) != 0) {
-      if (FUN_001729a0() == 0) {
+      if (datHasPendingComuEvent() == 0) {
         return KWLNTASK_STOP;
       }
       if ((u8)FUN_00172a10() != 0) {
@@ -1107,7 +1106,7 @@ void* FUN_0039a8a0(KwlnTask* task)
       FUN_0039f050(window, 2, work->socialLink);
       FUN_0039ef30(window, 3, comuDataGetNextMeetingDayString(request->month, request->day));
       FUN_0039f0c0(window, 4, (u8)request->entry.prompts[0].messageId);
-      if (FUN_0016dbc0((s16)work->socialLink, &personaId) == 1) {
+      if (datFindHeroPersonaForSocialLink((s16)work->socialLink, &personaId) == 1) {
         FUN_0039ef30(window, 5, datPersonaGetRow((u16)personaId));
       }
       func_003bb010(work->resourceId, 0x11);
@@ -1133,7 +1132,7 @@ void* FUN_0039a8a0(KwlnTask* task)
       work->choice = FUN_0039f800(window);
       if (work->choice == 1) {
         work->phase = 6;
-      } else if (FUN_0016dbc0((s16)work->socialLink, &personaId) == 1) {
+      } else if (datFindHeroPersonaForSocialLink((s16)work->socialLink, &personaId) == 1) {
         work->phase = 10;
       } else {
         work->phase = 8;
@@ -1211,7 +1210,7 @@ void* FUN_0039a8a0(KwlnTask* task)
     s8 level;
 
     FUN_0039ef30(window, 0, FUN_003c3f80(work->socialLink));
-    arcana = func_0016df30((s16)work->socialLink);
+    arcana = datGetSocialLinkArcana((s16)work->socialLink);
     FUN_0039ef30(window, 1, datCalcGetArcanaName((u8)arcana));
     level = datGetSocialLinkLevel((s16)work->socialLink);
     FUN_0039eef0(window, 2, level);
@@ -1229,7 +1228,7 @@ void* FUN_0039a8a0(KwlnTask* task)
   case 17: {
     s8 arcana;
 
-    arcana = func_0016df30((s16)work->socialLink);
+    arcana = datGetSocialLinkArcana((s16)work->socialLink);
     FUN_0039ef30(window, 0, datCalcGetArcanaName((u8)arcana));
     FUN_0039f210(window, 6, 7, -1);
     work->phase = 0x12;
@@ -1307,7 +1306,7 @@ void* FUN_0039a8a0(KwlnTask* task)
       case 0:
         FUN_00172cc0(work->activeLink);
         FUN_00172b20();
-        FUN_00171960(work->activeLink, FUN_003bdbb0());
+        datSubtractSocialLinkDaysToReverse(work->activeLink, FUN_003bdbb0());
         work->phase = 0x1f;
         break;
       case 2:
@@ -1326,7 +1325,7 @@ void* FUN_0039a8a0(KwlnTask* task)
 
     link = work->activeLink;
     FUN_0039ef30(window, 0, FUN_003c3f80(link));
-    arcana = func_0016df30((s16)link);
+    arcana = datGetSocialLinkArcana((s16)link);
     FUN_0039ef30(window, 1, datCalcGetArcanaName((u8)arcana));
     level = datGetSocialLinkLevel(link);
     FUN_0039eef0(window, 2, level);
@@ -1693,7 +1692,7 @@ void* evtCustomEventUpdateMorauPresentTask(KwlnTask* task)
         break;
     case 3: {
         s32 row;
-        const char* name = FUN_0017b100(work->itemId);
+        const char* name = datGetBagItemName(work->itemId);
 
         FUN_0039ef30(window, 0, name);
         row = work->page * 5 + 3;
@@ -1843,7 +1842,7 @@ void* evtCustomEventUpdateAgeruPresentTask(KwlnTask* task)
             }
             itfMesMng003a3ba0(window->handle, mask | 0x10);
             for (i = 0; i < work->count; i++) {
-                FUN_0039ef30(window, i, FUN_0017b100(work->items[i]));
+                FUN_0039ef30(window, i, datGetBagItemName(work->items[i]));
             }
             FUN_003a4a70(window->handle, 5, 4);
         }
@@ -2321,7 +2320,7 @@ void* evtCustomEventUpdateHavePeruTask(KwlnTask* task)
       if (datIsSocialLinkIdValid(characterId) == 0) {
         K_Assert("mt_evtCustomEvent.c",0xf23);
       }
-      if (FUN_0016dbc0((s16)work->characterId,&work->row) == 0) {
+      if (datFindHeroPersonaForSocialLink((s16)work->characterId,&work->row) == 0) {
         return KWLNTASK_STOP;
       }
     }
@@ -2341,7 +2340,7 @@ void* evtCustomEventUpdateHavePeruTask(KwlnTask* task)
     }
     break;
   case 2:
-    arcana = func_0016df30((s16)work->characterId);
+    arcana = datGetSocialLinkArcana((s16)work->characterId);
     arcanaName = datCalcGetArcanaName((u8)arcana);
     FUN_0039ef30(window, 0, arcanaName);
     personaName = datPersonaGetRow((u16)work->row);

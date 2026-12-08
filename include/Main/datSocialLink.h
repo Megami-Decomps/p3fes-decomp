@@ -5,11 +5,11 @@
 #include "rw/std/stddef.h"
 #include "GameIds/socialLinkIds.h"
 
-void FUN_00171960(s32 socialLink, s32 points);
+void datSubtractSocialLinkDaysToReverse(s32 socialLink, s32 amount);
 #include "comuSasoiData.h"
 
 
-/* 12-byte records of the table the blob parser (FUN_0016c2f0) stores in gDatSocialLinkAvailability; zero `first` ends it. */
+/* 12-byte records of the table the blob parser (datParseItemTblFile) stores in gDatSocialLinkAvailability; zero `first` ends it. */
 typedef struct DatSocialLinkAvailability
 {
     s16 first;         // 0x00
@@ -38,7 +38,7 @@ typedef struct DatSocialLinkBlock
     u32 socialLinkExp[SOCIAL_LINK_COUNT];         // 0x020. Current experience towards the next rank
     s8 progress[SOCIAL_LINK_COUNT];               // 0x098. Clamped to 0..9
     s16 lastMetDay[SOCIAL_LINK_COUNT];            // 0x0b6. Day count since Apr 5 when last met, 0 if never
-    s16 points[SOCIAL_LINK_COUNT];                // 0x0f2. Per social link
+    s16 daysToReverse[SOCIAL_LINK_COUNT];         // 0x0f2. Days until the link reverses: 60 (romance links) / 90 / 1000 (never); -1 each morning, -15 for another romance link; flag 0x900 when it reaches 0
     s16 dates[SOCIAL_LINK_COUNT];                 // 0x12e
     u16 counters[SOCIAL_LINK_COUNT];              // 0x16a. Capped at 0x20
     u16 status[SOCIAL_LINK_COUNT];                // 0x1a6
@@ -69,11 +69,11 @@ typedef char DatSocialLinkBlock_eventProgress_at_0x480[(offsetof(DatSocialLinkBl
 typedef char DatSocialLinkBlock_meetMonth_at_0x4c0[(offsetof(DatSocialLinkBlock, meetMonth) == 0x4c0) ? 1 : -1];
 typedef char DatSocialLinkBlock_extraCounters_at_0x4ff[(offsetof(DatSocialLinkBlock, extraCounters) == 0x4ff) ? 1 : -1];
 
-// Absolute view of the social-link dates stored in DatGlobal.
+// Absolute view of the social-link dates stored in DatGlobal (the lastMetDay array of the block, at DatGlobal + 0x74 + 0xb6).
 typedef struct DatSocialLinkGlobalView
 {
     u8 reserved00[0x12a]; // 0x000
-    s16 dates[SOCIAL_LINK_COUNT];        // 0x12a. Day count since Apr 5, 0 if never met
+    s16 lastMetDay[SOCIAL_LINK_COUNT];        // 0x12a. Day count since Apr 5, 0 if never met
 } DatSocialLinkGlobalView;
 
 s32 FUN_00172160(s32 socialLink);
@@ -82,11 +82,11 @@ s32 FUN_00172160(s32 socialLink);
 DatSocialLinkBlock* datGetActiveSocialLinkPtr(void);
 ComuSasoiCandidate* FUN_00172990(void);
 s8 datGetSocialLinkLevel(s16 socialLink);
-s8 func_0016df30(s16 socialLink);
-s32 func_0016dbc0(s16 socialLink, u32* personaId);
+s8 datGetSocialLinkArcana(s16 socialLink);
+s32 datFindHeroPersonaForSocialLink(s16 socialLink, u32* personaId);
 u32 datIsSocialLinkIdValid(s16 socialLink);
-void func_0016e410(s16 socialLink, s8 level);
-s32 FUN_00172f70(s32* outSlot);
+void datSetSocialLinkLevel(s16 socialLink, s8 level);
+s32 datFindDueDayEvent(s32* outSlot);
 void FUN_00172e50(s32 slot, s32 owner, s32 amount);
 void func_0016dfb0(s16 socialLink);
 s32 func_0016e850(s16 socialLink);
@@ -97,7 +97,7 @@ s16 datGetActiveSocialLink(void);
 u32 datSocialLinkLevelIsNotZero(s16 socialLink);
 void FUN_001728d0(const ComuSasoiCandidate* values);
 s32 FUN_00172a30(void);
-s32 FUN_001729a0(void);
+s32 datHasPendingComuEvent(void);
 s32 FUN_00172660(s32 socialLink);
 void FUN_00172cc0(s32 socialLink);
 s32 FUN_00172a50(s16 value);

@@ -68,7 +68,7 @@ u16 bcmGetSelectedItemId(void);
 u16 bcmGetSelectedPersonaId(void);
 
 void datSetAiTactic(s16, s16);
-const char* func_00171110(s16, s16);
+const char* datGetItemName(s16, s16);
 
 void bcmBeginCommandInput(void);
 void bcmEndCommandInput(void);

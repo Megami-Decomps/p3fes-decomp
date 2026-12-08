@@ -27,7 +27,7 @@ void H_Maestro_SetAlphaMult(KwlnTask* hmaestroTask, f32 alphaMult);
 
 
 void* FUN_003c5470(NmNode* node);
-const char *func_00171110(s16 id, s16 field);
+const char *datGetItemName(s16 id, s16 rank);
 
 
 
@@ -1512,7 +1512,7 @@ void FUN_00414770(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s
     FUN_0040e3c0(x + 0x139, y + 0x27, depth, alpha, 0x8b, 0);
     FUN_0040e3c0(x + 0x139, y + 0x27, depth, alpha, 0x8c, 0);
     FUN_0040e3c0(x + 0x16a, y + 0x2a, 0.0f, alpha, 0, (u8)work->item.attrs * 2 + 1);
-    name = func_00171110(work->item.id, 2);
+    name = datGetItemName(work->item.id, 2);
     FUN_003b2cb0(x + 0x18a, y + 0x2c, 0.0f, alpha | 0xffffff00, 6, 1, name, 0, 0);
 }
 
@@ -2035,7 +2035,7 @@ void FUN_00416240(FclShopTitleWork* title, FclShopTitleRow* row, s32 x, s32 y, s
     FUN_0040e3c0(left, top, depth, alpha, 0xa4, 0);
     FUN_0040e3c0(left, top, depth, alpha, 0xa5, 0);
     FUN_0040e3c0(left + 0xb, top + 0x12, 0.0f, alpha, 0, (u8)bought->attrs * 2);
-    name = func_00171110(bought->id, (s8)bought->kind);
+    name = datGetItemName(bought->id, (s8)bought->kind);
     FUN_003b2cb0(left + 0x2b, top + 0x14, 0.0f, alpha | 0xffffff00U, 5, 1, name, 0, 0);
     {
         s32 borderX = x - 0x15;
@@ -2092,7 +2092,7 @@ void FUN_004166d0(FclShopTitleWork* title, FclShopTitleRow* row, s32 x, s32 y, s
     FUN_0040e3c0(x + 0x7b, y + 100, 0.0f, alpha, 0xaf, 0);
     FUN_0040e3c0(x + 0x7b, y + 100, 0.0f, alpha, 0xb0, 0);
     FUN_0040e3c0(x + 0xcb, y + 0x76, 0.0f, alpha, 4, (u8)equipped->attrs * 2 + 1);
-    name = func_00171110(equipped->id, 2);
+    name = datGetItemName(equipped->id, 2);
     FUN_003b2cb0(x + 0xed, y + 0x79, 0.0f, alpha | 0xffffff00, 6, 1, name, 0, 0);
 }
 

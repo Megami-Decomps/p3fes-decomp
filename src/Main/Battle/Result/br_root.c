@@ -261,7 +261,7 @@ extern void func_00217590(u16);
 extern void func_00215b00(void);
 extern void sflResRequestBaseArchive(void);
 extern void *sflResGetBaseDataFile(s32);
-extern u16 func_00170760(s16, s16);
+extern u16 datGetItemCount(s16, s16);
 extern void datSetMoney(u32);
 extern void sflResSetSpritePosition(void *, const float *);
 extern void sflResRequestTutorialArchive(void);
@@ -1037,8 +1037,8 @@ void brRootInitFromBattleResult(KwlnTask *task, const BtlResult *params)
 #pragma push
 #pragma opt_loop_invariants on
 /* Hand the battle's reward items and persona cards to the inventory (counts capped at 99) and finish the result.
- * For each reward entry: dat00171360(id) -> func_00171390 (add), else the held count (func_00170760(PC_HERO,id)) +
- * value capped at 99 stored with func_00170860; then FUN_00174E20 for each shuffle result id; flags &= ~1 and state =
+ * For each reward entry: datIsKeyItemId(id) -> datAddKeyItem (add), else the held count (datGetItemCount(PC_HERO,id)) +
+ * value capped at 99 stored with datSetItemCount; then datPersonaAddHeroPersona for each shuffle result id; flags &= ~1 and state =
  * 13 (finished). */
 // FUN_001f0c40
 void brRootAddRewardItems(KwlnTask *task)
@@ -1050,19 +1050,19 @@ void brRootAddRewardItems(KwlnTask *task)
 
     work = (BrRootWork *)task->workData;
     for (i = 0; i < (s32)work->entryCount; i++) {
-        if (dat00171360(work->entries[i].id) != 0) {
-            func_00171390(work->entries[i].id);
+        if (datIsKeyItemId(work->entries[i].id) != 0) {
+            datAddKeyItem(work->entries[i].id);
         } else {
-            level = func_00170760(PC_HERO, work->entries[i].id) & 0xffff;
+            level = datGetItemCount(PC_HERO, work->entries[i].id) & 0xffff;
             level += work->entries[i].value;
             if (level > 99) {
                 level = 99;
             }
-            func_00170860(PC_HERO, work->entries[i].id, (u16)level);
+            datSetItemCount(PC_HERO, work->entries[i].id, (u16)level);
         }
     }
     for (j = 0; j < (s32)work->resultCount; j++) {
-        FUN_00174e20(work->resultIds[j]);
+        datPersonaAddHeroPersona(work->resultIds[j]);
     }
     work->flags &= ~1u;
     work->state = 13;
@@ -1262,7 +1262,7 @@ static inline s32 brRootFindSkill(const u16* skills, s32 count, u16 skillId)
 #pragma opt_loop_invariants on
 /* Apply the battle's experience to the hero, detect the level-up and collect learned skills.
  * oldLevel = datGetLevel(PC_HERO), datDidCharacterLevelUp(PC_HERO, adjustedExperience),
- * datSetLevel(datLevelFromExp(datGetNextExp)), sets flag 8 on a level change, then collects learned skills of the
+ * datSetLevel(datLevelFromExp(datGetExp)), sets flag 8 on a level change, then collects learned skills of the
  * hero persona and Fuuka's (flags 0x40000 / sixthPersonaSkills). */
 // FUN_001f13b0
 void brRootApplyHeroExperience(KwlnTask* task)
@@ -1287,7 +1287,7 @@ void brRootApplyHeroExperience(KwlnTask* task)
 
     work->oldLevel = datGetLevel(PC_HERO);
     datDidCharacterLevelUp(PC_HERO, work->adjustedExperience);
-    datSetLevel(PC_HERO, datLevelFromExp(datGetNextExp(PC_HERO)));
+    datSetLevel(PC_HERO, datLevelFromExp(datGetExp(PC_HERO)));
     work->newLevel = datGetLevel(PC_HERO);
     printf("player lv %d -> %d\n", work->oldLevel, work->newLevel);
     if (work->oldLevel != work->newLevel) {
@@ -1361,9 +1361,9 @@ void brRootApplyHeroExperience(KwlnTask* task)
         datPersonaAddExp(sixthPersona, brDataAdjustExperience(datGetLevel(PC_FUUKA), work->rewardEnemyLevel, work->expAmount,
                                                 work->rewardCategory, work->expScaleMode));
         if (datPersonaCanLevelUp(sixthPersona) != 0) {
-            func_00175ce0(sixthPersona, &work->sixthPersonaBonus);
+            datPersonaRollLevelUps(sixthPersona, &work->sixthPersonaBonus);
             entries = ((BrDataPartyLearnTable*)gDatPersonaPartyLearnTable)[sixthPersona->id - 0xc0].skills;
-            func_001fb4b0(entries, 0x20, sixthPersona->level, work->sixthPersonaBonus.bonusLevel, &firstSkill, &skillTotal);
+            func_001fb4b0(entries, 0x20, sixthPersona->level, work->sixthPersonaBonus.levelsGained, &firstSkill, &skillTotal);
             work->sixthPersonaSkillCount = 0;
             skill = &entries[firstSkill];
             for (n = 0; n < skillTotal; n++, skill++) {
@@ -1374,7 +1374,7 @@ void brRootApplyHeroExperience(KwlnTask* task)
                     break;
                 }
             }
-            func_00176100(sixthPersona, &work->sixthPersonaBonus);
+            datPersonaApplyLevelUps(sixthPersona, &work->sixthPersonaBonus);
             if (work->sixthPersonaSkillCount != 0) {
                 work->flags |= 4;
             }
@@ -1489,7 +1489,7 @@ void func_001f1c90(KwlnTask* task)
     for (i = 0; i < (s32)rootWork->entryCount; i++) {
         BrRootEntry* entry = &rootWork->entries[i];
         u32* out;
-        if (dat00171360(entry->id) == 0) {
+        if (datIsKeyItemId(entry->id) == 0) {
             out = &params[3 * i];
             out[1] = 0;
         } else {

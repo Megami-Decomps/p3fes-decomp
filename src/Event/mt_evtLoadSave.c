@@ -2225,7 +2225,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
     }
     if (evtMessageWindowIsOpen(&work->messageWindow) == 1 &&
         evtMessageWindowRecordCount(&work->messageWindow) > 0) {
-        if (FUN_001729a0() == 1) {
+        if (datHasPendingComuEvent() == 1) {
             comuState = FUN_00172990();
             eventIndex = (u8)comuState->prompts[0].messageId;
             name = FUN_003c3fe0(comuState->comuId);
@@ -2250,7 +2250,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
                     K_Assert("mt_evtLoadSave.c", 0xcd3);
                 }
                 FUN_0039ef30(&work->messageWindow, 0, FUN_003c3f80(socialLink));
-                arcana = func_0016df30(socialLink);
+                arcana = datGetSocialLinkArcana(socialLink);
                 FUN_0039ef30(&work->messageWindow, 1, datCalcGetArcanaName(arcana));
                 FUN_0039eef0(&work->messageWindow, 2, datGetSocialLinkLevel(socialLink));
                 FUN_0039ef30(&work->messageWindow, 3, FUN_003c3f40(request->entry.prompts[0].messageId));
@@ -2263,7 +2263,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
                     K_Assert("mt_evtLoadSave.c", 0xcf5);
                 }
                 FUN_0039ef30(&work->messageWindow, 0, FUN_003c3f80(socialLink));
-                arcana = func_0016df30(socialLink);
+                arcana = datGetSocialLinkArcana(socialLink);
                 FUN_0039ef30(&work->messageWindow, 1, datCalcGetArcanaName(arcana));
                 FUN_0039eef0(&work->messageWindow, 2, datGetSocialLinkLevel(socialLink));
                 FUN_0039ef30(&work->messageWindow, 3, FUN_003c3f40(timerState->prompts[0].messageId));
@@ -2274,7 +2274,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
                 K_Assert("mt_evtLoadSave.c", 0xd14);
             }
             FUN_0039ef30(&work->messageWindow, 0, FUN_003c3f80(socialLink));
-            arcana = func_0016df30(socialLink);
+            arcana = datGetSocialLinkArcana(socialLink);
             FUN_0039ef30(&work->messageWindow, 1, datCalcGetArcanaName(arcana));
             FUN_0039eef0(&work->messageWindow, 2, datGetSocialLinkLevel(socialLink));
         }

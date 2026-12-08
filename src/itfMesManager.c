@@ -986,7 +986,7 @@ void FUN_003a4010(s32 index, s32 slot, s32 value, u32 format)
         FUN_003a4220(index, slot, gDatArcanaNames[value].text);
         break;
     case 3:
-        FUN_003a4220(index, slot, func_00171110((s16)(value & 0xffff), 2));
+        FUN_003a4220(index, slot, datGetItemName((s16)(value & 0xffff), 2));
         break;
     case 17:
         FUN_003a4270(index, slot, value);
@@ -4797,14 +4797,14 @@ u32 FUN_003ad400(u32 nameId, u32 variant, u32 unused, ItfMesCmdCtx* ctx)
     s32 icon = 0;
     s32 shift = 0;
     u8 saved = ctx->slot[1];
-    const DatResource0* weapon;
+    const DatWeaponRecord* weapon;
     u32 flags;
     char prefix[8];  // Glyph prefix buffer, as in FUN_003ad640.
 
     ctx->slot[1] = 3;
-    switch (func_00171250(nameId)) {
+    switch (datGetItemCategory(nameId)) {
     case 0:
-        weapon = func_00170d60(nameId);
+        weapon = datGetWeaponRecord(nameId);
         flags = weapon->type;
         if (flags & 0xFF00) {
             shift = 8;
@@ -4847,7 +4847,7 @@ u32 FUN_003ad400(u32 nameId, u32 variant, u32 unused, ItfMesCmdCtx* ctx)
     FUN_003b22a0(ctx);
     FUN_003b2020(prefix, ctx);
     FUN_003b22a0(ctx);
-    FUN_003b2020(func_00171110(nameId, variant), ctx);
+    FUN_003b2020(datGetItemName(nameId, variant), ctx);
     ctx->slot[1] = saved;
     return 0;
 }
@@ -4970,7 +4970,7 @@ u32 FUN_003ada00(u32 unused, ItfMesCmdCtx* ctx)
     FUN_003b2020(control, ctx);
     FUN_003b22a0(ctx);
     nameId = high << 8 | low;
-    message = func_00171110(nameId, 0);
+    message = datGetItemName(nameId, 0);
     FUN_003b2020(message, ctx);
     ctx->slot[1] = savedMode;
     return 0;
@@ -5098,7 +5098,7 @@ s32 FUN_003adf70(u32 arg, ItfMesCmdCtx* ctx)
     value = itfMesCmdArg(itfMesCmdData(ctx));
     clndGetCurrentWeekDay();
     id = FUN_0016dd40();
-    func_0016e2b0(id, value);
+    datAddSocialLinkExp(id, value);
     return 0;
 }
 
@@ -5115,7 +5115,7 @@ u32 itfPanelSelectThresholdTableValue(u32 unused, ItfMesCmdCtx *ctx)
 
   clndGetCurrentWeekDay();
   id = FUN_0016dd40();
-  func_0016e2b0(id, packedValue);
+  datAddSocialLinkExp(id, packedValue);
 
   if (packedValue == 0) {
     return 0;

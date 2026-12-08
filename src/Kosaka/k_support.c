@@ -152,7 +152,7 @@ static inline s32 PeriodicListDown(EncounterRecord* record)
     memset(record, 0, sizeof(EncounterRecord));
     for (i = 1; i < FLDUNIT_PC_MAX; i++)
     {
-        if (K_FldUnit_IsPcActive(i) && func_002ff790(gFldUnitsPc[i].genusBase) == 1)
+        if (K_FldUnit_IsPcActive(i) && datUnitIsGenusDefeated(gFldUnitsPc[i].genusBase) == 1)
         {
             record->ids[record->count] = gFldUnitsPc[i].charId;
             record->count++;
@@ -1031,7 +1031,7 @@ static inline void SupportSetPcPanel(u16 charId, s32 mode)
 #pragma push
 #pragma opt_loop_invariants on /* measured: func_001dd8e0 0 edits with opt_loop_invariants on, 60 without (the element address is formed first and the member offset added to it) */
 // FUN_001DD8E0
-/* Refreshes the party entries of the field status panel: mode 2 for a member func_002ff790 reports, mode 3 when the
+/* Refreshes the party entries of the field status panel: mode 2 for a member datUnitIsGenusDefeated reports, mode 3 when the
  * recorded level rose (the hero by own level, the others by persona level, which also starts procedure 8 of their
  * script), else mode 0. */
 void func_001dd8e0(void)
@@ -1047,7 +1047,7 @@ void func_001dd8e0(void)
         {
             if (K_FldUnit_IsPcActive(i))
             {
-                if (func_002ff790(gFldUnitsPc[i].genusBase) == 1)
+                if (datUnitIsGenusDefeated(gFldUnitsPc[i].genusBase) == 1)
                 {
                     SupportSetPcPanel(gFldUnitsPc[i].charId, 2);
                 }

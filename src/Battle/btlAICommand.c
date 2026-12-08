@@ -690,7 +690,7 @@ u32 btlAICommandStartScriptProcedure(BtlAction* action, BtlTarget* target, ScrHe
         switch (unit->genus)
         {
         case UNIT_GENUS_PC:
-            name = func_001778b0(unit->charId);
+            name = datPersonaGetBattleName(unit->charId);
             break;
         case UNIT_GENUS_EC:
             name = gDatCharNames[unit->charId].text;
@@ -4096,7 +4096,7 @@ u32 func_002cd7f0(void)
     action = scrGetUnkF0();
     value = scrGetIntPara(0);
     if (gBtl->startInfo.enmUnits->encountId != BTLENCOUNT_EREBUS) {
-        FUN_0017b220(action->unit->charId);
+        datClearCharIdBit(action->unit->charId);
     }
     datCalcClearBuff(action->unit->datUnit, 0xd);
     datCalcClearBuff(action->unit->datUnit, 0xe);

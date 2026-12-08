@@ -271,11 +271,11 @@ def rule(name, kind, family, evidence, **kw):
 SKILL_CALLS = [
     ("datCalcHasSkill", 1), ("datCalcGetSkillCost", 1), ("datCalcGetSkillCostType", 1), ("datCalcGetSkillName", 0),
     ("datPersonaFindSkillIdx", 1), ("datPersonaSetSkill", 1), ("datPersonaResetSkill", 1),
-    ("FUN_00305970", 0), ("FUN_0017b860", 2), ("FUN_0017b500", 1), ("FUN_0017b5b0", 1), ("FUN_0017b660", 1),
-    ("FUN_0017bc20", 2), ("FUN_00300e90", 1), ("FUN_003088b0", 0), ("func_00306d90", 1), ("func_003082f0", 1),
+    ("FUN_00305970", 0), ("datApplyPcSkill", 2), ("datGetPcSkillCostType", 1), ("datGetPcSkillCost", 1), ("datGetPcSkillUsability", 1),
+    ("datCanPcSkillTakeEffect", 2), ("FUN_00300e90", 1), ("FUN_003088b0", 0), ("datCalcUnpackAffinity", 1), ("func_003082f0", 1),
     ("FUN_0030b640", 1), ("FUN_0030b9a0", 1), ("FUN_003086f0", 1), ("btlFormationFormatName", 0),
     ("btlSoundCreateSkillSEPacket", 0), ("pbUseHealSkill", 1), ("bpcSetSkillId", 0), ("FUN_0017b480", 0),
-    ("dat0017b4e0", 0), ("FUN_0030c220", 0), ("FUN_00308a50", 0), ("FUN_00300af0", 0),
+    ("datIsSkillUsableInCamp", 0), ("FUN_0030c220", 0), ("FUN_00308a50", 0), ("datCalcIsSkillUsableInCamp", 0),
     ("btlEffectCreateSkillNameMessagePacket", 1), ("bcmSkillText", 0),
 ]
 rule("skill-call", "call", "skill",
@@ -377,7 +377,7 @@ rule("element-result", "assign", "element",
 
 rule("item-ladder", "ladder", "item",
      "a variable compared against two or more of 1000/2000/3000/4000/5000 in one function: the item id range ladder "
-     "(func_00171110 picks the name table by exactly these ranges)", marks=[1000, 2000, 3000, 4000, 5000])
+     "(datGetItemName picks the name table by exactly these ranges)", marks=[1000, 2000, 3000, 4000, 5000])
 rule("item-bound", "bound", "item", "variables named itemId / equipmentId: consumables start at 4000 and end at 0x1080",
      names=["itemId", "equipmentId"])
 rule("item-cmp", "cmp", "item", "variables named itemId / equipmentId compared with an item id of 1000 or more",
@@ -385,9 +385,9 @@ rule("item-cmp", "cmp", "item", "variables named itemId / equipmentId compared w
 rule("persona-id-cmp", "cmp", "persona", "DatPersonaWork::id of a `persona` (u16 id, the index of gPersonaTable)",
      names=["id"], recv=r"(persona|original)(->|\.)$", min_value=1)
 rule("persona-call", "call", "persona",
-     "personaId (u16) parameter of the persona-compendium functions FUN_00174b40 / FUN_00174e20 / FUN_00174e70 / FUN_00175130 / "
+     "personaId (u16) parameter of the persona-compendium functions datPersonaRemoveHeroPersonaById / datPersonaAddHeroPersona / FUN_00174e70 / FUN_00175130 / "
      "FUN_00172ab0: a PersonaId (their callers pass DatPersonaWork::id)",
-     calls=[("FUN_00174b40", 0), ("FUN_00174e20", 0), ("FUN_00174e70", 0), ("FUN_00175130", 0), ("FUN_00172ab0", 0)])
+     calls=[("datPersonaRemoveHeroPersonaById", 0), ("datPersonaAddHeroPersona", 0), ("FUN_00174e70", 0), ("FUN_00175130", 0), ("FUN_00172ab0", 0)])
 rule("persona-party-sub", "sub", "persona", "gDatPersonaPartyLearnTable[persona->id - 0xc0]: one row per party persona id",
      names=["id"], recv=r"persona(->|\.)$", files=r"datPersona\.c$")
 rule("persona-party-bound", "bound", "persona", "K_ASSERT(persona->id >= 0xc0 && persona->id <= 0xdf) in datPersona.c",
@@ -519,7 +519,7 @@ rule("char-pc-guard", "cmp", "pc",
                   r"genus\s*==\s*(?:UNIT_GENUS_PC|0)\s*\)\s*\{[^{}]*$")
 rule("char-bound", "bound", "char", "K_Assert(unit->id2 < 0x150): the enemy data table has 0x150 rows", names=["id2"])
 
-AFFINITY_GETTERS = ["FUN_00306e80", "FUN_0030b4b0", "FUN_00173460", "FUN_001733b0"]
+AFFINITY_GETTERS = ["FUN_00306e80", "FUN_0030b4b0", "datPersonaGetAffinityByPcId", "datPersonaGetAffinity"]
 SKILLROW = r"(gBtlSkillTable\[|skill->|record->)"
 rule("skillcost-cmp", "cmp", "skillcost", "BtlSkillData::costType of a row of gBtlSkillTable (1 = costs HP, 2 = costs SP in the retail table)",
      names=["costType"], recv=SKILLROW)
@@ -544,7 +544,7 @@ rule("elementmask-and", "affinity", "elementmask",
      "0xe (Slash|Strike|Pierce), 0xe0001 (none|heal|support|other: the hit test's `mask & 0xe0001`), 0x1fe (Slash..Almighty) or 0x100 (Almighty)",
      getters=["FUN_003080c0"])
 rule("affinity-and", "affinity", "affinity",
-     "the word returned by FUN_00306e80 / FUN_0030b4b0 / FUN_00173460 / FUN_001733b0 (damage rate in the low 16 bits, class "
+     "the word returned by FUN_00306e80 / FUN_0030b4b0 / datPersonaGetAffinityByPcId / datPersonaGetAffinity (damage rate in the low 16 bits, class "
      "flags in the top byte, include/GameIds/elementIds.h) tested with & against a literal: directly or through the local "
      "it was assigned to in the same function", getters=AFFINITY_GETTERS)
 
@@ -1067,7 +1067,7 @@ TABLE_EVIDENCE = {
     "fusion-persona-list": "sFclCombinePersonaIds[...] is indexed by DatPersonaTableEntry::unk_0d and its value is the persona "
                            "the fusion result row stands for (fclCombineMisc003d74b0)",
     "fusion-story-rule": "FclCombineRule::id is documented `Persona the rule applies to` (flagId / id / bits)",
-    "shop-stock-item": "FclShopListEntry::id is handed to func_00170ed0 / FclShopFindRowNode as the item id of the stock row",
+    "shop-stock-item": "FclShopListEntry::id is handed to datGetItemRecord / FclShopFindRowNode as the item id of the stock row",
 }
 
 

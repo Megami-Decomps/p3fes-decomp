@@ -7,14 +7,14 @@
  * (andi) only where they compare or index with it and hand it on unmasked to the next u16 parameter, and callers narrow at the
  * call. The Camp unit (h_camp.c and its parts) still declares these itself and can include this header instead. */
 s16 FUN_0017b480(u16 skillId);
-s32 dat0017b4e0(u16 skillId);
-u16 FUN_0017b500(s16 player, u16 skillId);
-u32 FUN_0017b5b0(s16 player, u16 skillId);
-s32 FUN_0017b660(s16 player, u16 id);
-s32 FUN_0017b860(s16 player, s16 sourcePlayer, u16 skillId, u32 extra);
-u16 FUN_0017bb40(u16 id);
-u16 FUN_0017bbb0(u16 id);
-s32 FUN_0017bc20(s16 player, s16 sourcePlayer, u16 skillId, u32 extra);
+s32 datIsSkillUsableInCamp(u16 skillId);
+u16 datGetPcSkillCostType(s16 player, u16 skillId);
+u32 datGetPcSkillCost(s16 player, u16 skillId);
+s32 datGetPcSkillUsability(s16 player, u16 id);
+s32 datApplyPcSkill(s16 player, s16 sourcePlayer, u16 skillId, u32 extra);
+u16 datGetSkillKind(u16 id);
+u16 datGetSkillTargetKind(u16 id);
+s32 datCanPcSkillTakeEffect(s16 player, s16 sourcePlayer, u16 skillId, u32 extra);
 void FUN_0017be10(s16 player, s16 sourcePlayer, u16 skillId, int mode, void* outPhys, void* outMagic, void* outSpecial);
 
 #endif

@@ -56,7 +56,7 @@ extern int sprintf(char* dst, const char* fmt, ...);
 extern s16 FUN_00403740(s16 id);
 extern u32 FUN_00403920(s16 id, s16 value);
 extern void FUN_003eff00(s32 index, void* out);
-void FUN_00179360(u32 saveType, u32 id, u32 size, const void* data);
+void datApplySaveChunk(u32 saveType, u32 id, u32 size, const void* data);
 void FUN_0017a430(u32 saveType, u32 id, u32 size, const void* data);
 u32 func_0017d7b0(void);
 int FUN_0017c2f0(const void* leftArg, const void* rightArg);
@@ -131,7 +131,7 @@ void* func_00177a90(u16 pcId, s32 index)
     return &pc[adjustedPcId].savedEquipments[index];
 }
 
-/* W357 pragma sweep: FUN_00177db0 default nd3325/object4636; loop_invariants on nd3322/object4636; lifetimes on nd3321/object4636; common_subs off nd3176/object4704; common+loop nd3177/object4704; common+lifetimes nd3175/object4704 retained; loop+lifetimes nd3320/object4636; all three nd3176/object4704; window 4736. */
+/* W357 pragma sweep: datBuildSaveImage default nd3325/object4636; loop_invariants on nd3322/object4636; lifetimes on nd3321/object4636; common_subs off nd3176/object4704; common+loop nd3177/object4704; common+lifetimes nd3175/object4704 retained; loop+lifetimes nd3320/object4636; all three nd3176/object4704; window 4736. */
 // FUN_00177B50
 void func_00177b50(int pcId, int index)
 {
@@ -173,20 +173,20 @@ u32 func_00177ca0(int pcId, int slot)
 
 /* W357 pragma sweep: func_0017ac60 default nd121/object296; loop_invariants on nd55/object296; lifetimes on nd118/object296; loop+lifetimes nd0/object296 retained; window 304. */
 // FUN_00177ce0
-void dat00177ce0(s32 pcId, u32 value)
+void datSetEquipPresetLevel(s32 pcId, u32 level)
 {
-    gPcs[pcId].unk_360 = value;
+    gPcs[pcId].equipPresetLevel = level;
 }
 
 /* W357 measured optimization_level 1: without nd5/object96 (MISMATCH), with nd0/object96 (MATCH); retained. */
 // FUN_00177d10
-u32 dat00177d10(s32 pcId)
+u32 datGetEquipPresetLevel(s32 pcId)
 {
-    return gPcs[pcId].unk_360;
+    return gPcs[pcId].equipPresetLevel;
 }
 
 // FUN_00177d40
-void func_00177d40(void)
+void datAllocHeroEquipmentBag(void)
 {
     gGlobalWork.heroEquip.equipments = (DatEquipment*)RwCalloc(300, 0x14, 0x40000);
     gGlobalWork.heroEquip.itemCounts = (u16*)RwCalloc(300, 2, 0x40000);
@@ -232,7 +232,7 @@ typedef char DatSaveHeaderSizeCheck[(sizeof(DatSaveHeader) == 0x34) ? 1 : -1];
  * hoists the base of the name copies; the offsets before the party loop fold into constants because cursor and offset advance together by
  * literal sizes (a chunk size read back from its stack slot did not fold); the party records are gPartyPcs[i] (gPcs[i + 2] adds the bias first). */
 // FUN_00177db0
-void* FUN_00177db0(u32 saveType, s32* outSize)
+void* datBuildSaveImage(u32 saveType, s32* outSize)
 {
     DatSaveHeader header;
     u8* buffer;
@@ -270,7 +270,7 @@ void* FUN_00177db0(u32 saveType, s32* outSize)
     }
     header.fldMajor = gMtScene->fldMajorId;
     header.fldMinor = gMtScene->fldMinorId;
-    header.level = datGetLevelFromExp_impl(gGlobalWork.heroStatus.nextExp);
+    header.level = datGetLevelFromExp_impl(gGlobalWork.heroStatus.exp);
     header.persona = func_0017d7b0();
     if (gGlobalWork.flags[152] & 0x02000000) {
         header.mode = 2;
@@ -314,8 +314,8 @@ void* FUN_00177db0(u32 saveType, s32* outSize)
     SAVE_CHUNK(0x17, &gGlobalWork.savedDungeonFloor, 4);
     SAVE_CHUNK(0x18, gGlobalWork.charIdBits, 0x2c);
     SAVE_CHUNK(0x19, gGlobalWork.auxData, 0x200);
-    SAVE_CHUNK(0x1A, gGlobalWork.unk_44fc, 0x1c);
-    SAVE_CHUNK(0x1B, gGlobalWork.calendarSlots, 0x10);
+    SAVE_CHUNK(0x1A, gGlobalWork.shopDelivery, 0x1c);
+    SAVE_CHUNK(0x1B, gGlobalWork.requestSlots, 0x10);
     SAVE_CHUNK(0x1C, gGlobalWork.unk_4528, 8);
     SAVE_CHUNK(0x1D, &gGlobalWork.pairCounterSeq, 4);
     SAVE_CHUNK(0x1E, gGlobalWork.pairCounters, 0x100);
@@ -336,7 +336,7 @@ void* FUN_00177db0(u32 saveType, s32* outSize)
         SAVE_CHUNK(0x100 + (i << 8) + 0x8, gPartyPcs[i].savedEquipments, 0x50);
         SAVE_CHUNK(0x100 + (i << 8) + 0x9, gPartyPcs[i].altEquipments, 0x190);
         SAVE_CHUNK(0x100 + (i << 8) + 0xA, gPartyPcs[i].equipPairs, 0x50);
-        SAVE_CHUNK(0x100 + (i << 8) + 0xB, &gPartyPcs[i].unk_360, 4);
+        SAVE_CHUNK(0x100 + (i << 8) + 0xB, &gPartyPcs[i].equipPresetLevel, 4);
     }
     SAVE_CHUNK(0x1000, gEquipmentStock, 0x190);
     SAVE_CHUNK(0x1001, gDatNameWork.saveBlock, 0x258);
@@ -354,8 +354,10 @@ void* FUN_00177db0(u32 saveType, s32* outSize)
 }
 #pragma pop
 
+/* Applies a loaded save image: walks its chunks (id, size, data) up to the end marker and hands each to
+ * datApplySaveChunk (or FUN_0017a430 in the other-game mode), then rebuilds gDatNameWork from the hero name. */
 // FUN_00179030
-void FUN_00179030(u32 saveType, void* stream, s32 streamSize)
+void datApplySaveImage(u32 saveType, void* stream, s32 streamSize)
 {
     u8* cursor = (u8*)stream;
     u32 id;
@@ -372,7 +374,7 @@ void FUN_00179030(u32 saveType, void* stream, s32 streamSize)
         if (gMcOtherGameSaveMode != 0)
             FUN_0017a430(saveType, id, size, cursor);
         else
-            FUN_00179360(saveType, id, size, cursor);
+            datApplySaveChunk(saveType, id, size, cursor);
         cursor += size;
     }
     if (gMcOtherGameSaveMode == 0)
@@ -386,8 +388,9 @@ void FUN_00179030(u32 saveType, void* stream, s32 streamSize)
     }
 }
 
+/* Checks a loaded save image: walks the chunk stream and verifies the chunk sizes and the checksum chunk. */
 // FUN_001791d0
-bool FUN_001791d0(u32 saveType, const void* stream, s32 streamSize)
+bool datVerifySaveImage(u32 saveType, const void* stream, s32 streamSize)
 {
     u32 consumed;
     const u8* start;
@@ -442,7 +445,7 @@ bool FUN_001791d0(u32 saveType, const void* stream, s32 streamSize)
 }
 
 // FUN_00179360
-void FUN_00179360(u32 saveType, u32 id, u32 size, const void* data)
+void datApplySaveChunk(u32 saveType, u32 id, u32 size, const void* data)
 {
     u32 group;
     (void)saveType;
@@ -526,10 +529,10 @@ void FUN_00179360(u32 saveType, u32 id, u32 size, const void* data)
             if (size == 0x200) memcpy(gGlobalWork.auxData, data, size);
             break;
         case 26:
-            if (size == 0x1c) memcpy(gGlobalWork.unk_44fc, data, size);
+            if (size == 0x1c) memcpy(gGlobalWork.shopDelivery, data, size);
             break;
         case 27:
-            if (size == 0x10) memcpy(gGlobalWork.calendarSlots, data, size);
+            if (size == 0x10) memcpy(gGlobalWork.requestSlots, data, size);
             break;
         case 28:
             if (size == 8) memcpy(gGlobalWork.unk_4528, data, size);
@@ -725,7 +728,7 @@ void FUN_00179360(u32 saveType, u32 id, u32 size, const void* data)
         case 0xa0b:
             group = id >> 8;
             if (size == 4)
-                memcpy(&gPartyPcs[group - 1].unk_360, data, size);
+                memcpy(&gPartyPcs[group - 1].equipPresetLevel, data, size);
             break;
 
         case 0x1000:
@@ -739,6 +742,8 @@ void FUN_00179360(u32 saveType, u32 id, u32 size, const void* data)
     }
 }
 
+/* Chunk handler used when loading another game's save (gMcOtherGameSaveMode): only the chunks the carry-over needs are
+ * copied into the gDatChunkDest* buffers. */
 // FUN_0017a430
 void FUN_0017a430(u32 saveType, u32 id, u32 size, const void* data)
 {
@@ -922,8 +927,9 @@ void FUN_0017a430(u32 saveType, u32 id, u32 size, const void* data)
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 /* Retail walks the dates as gGlobalWork + i * 4 with 0x5a7 as the load displacement: that is the walk through a pointer to the whole DatGlobal
- * (`global = &gGlobalWork; global->calendarWork.dates[i]`, as func_0017adf0 does), not through a pointer to the dates (which folds 0x5a7 into the base:
+ * (`global = &gGlobalWork; global->calendarWork.dates[i]`, as datClearSocialLinkDates does), not through a pointer to the dates (which folds 0x5a7 into the base:
  * 22 edits). The final erase of the last date reads gGlobalWork directly, as the member form of the same object. */
+/* Appends a scheduled social link date {month, day, link id, byte} to the first free entry of calendarWork.dates. */
 // FUN_0017ac60
 void func_0017ac60(DatSocialLinkDate code)
 {
@@ -995,7 +1001,7 @@ void FUN_0017ad90(void)
 #pragma pop
 
 // FUN_0017adf0
-void func_0017adf0(void)
+void datClearSocialLinkDates(void)
 {
     DatGlobal* global;
     s32 i;
@@ -1015,6 +1021,8 @@ DatSocialLinkDate* FUN_0017ae30(s32 index)
 {
     return &gGlobalWork.calendarWork.dates[index];
 }
+/* True when the hero holds the item: id bit 15 means 'bag index'; consumables are tested by count, equipment by an
+ * entry with that id in the 300-slot bag. */
 // FUN_0017ae50
 u32 FUN_0017ae50(s32 id)
 {
@@ -1053,7 +1061,7 @@ void FUN_0017af20(u16 id)
     if (id >= 4000)
     {
         levels = gGlobalWork.heroEquip.itemCounts;
-        func_00170860(PC_HERO, (s16)id, levels[(s16)id - 4000] + 1);
+        datSetItemCount(PC_HERO, (s16)id, levels[(s16)id - 4000] + 1);
     }
     else
     {
@@ -1098,16 +1106,16 @@ void FUN_0017b070(u16 id)
         level = (u16*)levelAddress;
         if (*level != 0)
         {
-            func_00170860(PC_HERO, signedId, *level - 1);
+            datSetItemCount(PC_HERO, signedId, *level - 1);
         }
     }
 }
 
 // FUN_0017b100
-const char* FUN_0017b100(u16 id)
+const char* datGetBagItemName(u16 id)
 {
     if (id & 0x8000) id = gGlobalWork.heroEquip.equipments[id].id;
-    return func_00171110(id, 2);
+    return datGetItemName(id, 2);
 }
 
 // FUN_0017b160
@@ -1155,9 +1163,9 @@ void FUN_0017b1e0(u32 id)
 }
 
 // FUN_0017b220
-void FUN_0017b220(u32 id)
+void datClearCharIdBit(u32 charId)
 {
-    s32 key = id & 0xffff;
+    s32 key = charId & 0xffff;
     u32 mask = 1u << (key & 31);
     s32 index = key >> 5;
     u32* bits = gGlobalWork.charIdBits;
@@ -1188,37 +1196,37 @@ void datClearPersonaSlotBits(void)
 #pragma pop
 
 // FUN_0017b2e0
-void FUN_0017b2e0(u16 personaId, u16 slot, s32 enabled)
+void datSetAffinityKnown(u16 charId, u16 element, s32 known)
 {
-    u32 persona = personaId & 0xffff;
+    u32 persona = charId & 0xffff;
     u32 slotValue;
     u32 index;
     u32 wordIndex;
     u32 mask;
 
     if ((s32)persona >= 0x150) K_Assert("g_data.c", 0x1631);
-    slotValue = slot & 0xffff;
+    slotValue = element & 0xffff;
     if ((s32)slotValue >= 10) K_Assert("g_data.c", 0x1632);
     index = slotValue + persona * 10;
     wordIndex = index >> 5;
     mask = 1u << (index & 31);
-    if (enabled != 0)
+    if (known != 0)
         gGlobalWork.personaSlotBits[wordIndex] |= mask;
     else
         gGlobalWork.personaSlotBits[wordIndex] &= ~mask;
 }
 
 // FUN_0017b3d0
-bool FUN_0017b3d0(u16 personaId, u16 slot)
+bool datIsAffinityKnown(u16 charId, u16 element)
 {
     u32 index;
     s32 wordIndex;
     u32* bits;
     u32 mask;
     u32 result;
-    if ((s32)(personaId & 0xffff) >= 0x150) K_Assert("g_data.c", 0x1644);
-    if ((s32)(slot & 0xffff) >= 10) K_Assert("g_data.c", 0x1645);
-    index = (slot & 0xffff) + (personaId & 0xffff) * 10;
+    if ((s32)(charId & 0xffff) >= 0x150) K_Assert("g_data.c", 0x1644);
+    if ((s32)(element & 0xffff) >= 10) K_Assert("g_data.c", 0x1645);
+    index = (element & 0xffff) + (charId & 0xffff) * 10;
     wordIndex = index >> 5;
     bits = gGlobalWork.personaSlotBits;
     mask = 1u << (index & 31);
@@ -1234,12 +1242,12 @@ s16 FUN_0017b480(u16 id)
 }
 
 // FUN_0017B4E0
-s32 dat0017b4e0(u16 skillId) {
-    return FUN_00300af0(skillId);
+s32 datIsSkillUsableInCamp(u16 skillId) {
+    return datCalcIsSkillUsableInCamp(skillId);
 }
 
 // FUN_0017b500
-u16 FUN_0017b500(s16 player, u16 skillId)
+u16 datGetPcSkillCostType(s16 player, u16 skillId)
 {
     DatUnit* record;
     if (player == 1) record = &gGlobalWork.heroUnit;
@@ -1251,7 +1259,7 @@ u16 FUN_0017b500(s16 player, u16 skillId)
     return datCalcGetSkillCostType(record, skillId);
 }
 // FUN_0017b5b0
-u32 FUN_0017b5b0(s16 player, u16 skillId)
+u32 datGetPcSkillCost(s16 player, u16 skillId)
 {
     DatUnit* record;
     if (player == 1) record = &gGlobalWork.heroUnit;
@@ -1263,8 +1271,10 @@ u32 FUN_0017b5b0(s16 player, u16 skillId)
     return datCalcGetSkillCost(record, skillId);
 }
 
+/* Usability code of a skill for a party member (1 = hero): ids 0x19f and 0x1a9 depend on a per-member flag, everything
+ * else goes to datCalcGetSkillUsability. */
 // FUN_0017b660
-s32 FUN_0017b660(s16 player, u16 id)
+s32 datGetPcSkillUsability(s16 player, u16 id)
 {
     DatPc* pcsNoReserved;
     DatUnit* record;
@@ -1296,8 +1306,10 @@ s32 FUN_0017b660(s16 player, u16 id)
     }
 }
 
+/* Uses a skill from the camp menu: applies it from `sourcePlayer` to `player` through FUN_00306610; ids 0x19f / 0x1a9
+ * are decided by per-member flags first. */
 // FUN_0017b860
-s32 FUN_0017b860(s16 player, s16 sourcePlayer, u16 id, u32 value)
+s32 datApplyPcSkill(s16 player, s16 sourcePlayer, u16 id, u32 extra)
 {
     s32 index;
     DatUnit* left;
@@ -1341,10 +1353,10 @@ s32 FUN_0017b860(s16 player, s16 sourcePlayer, u16 id, u32 value)
         right = &pcs[sourcePlayer - 2].unit;
     }
 
-    return FUN_00306610(id, left, right, value);
+    return FUN_00306610(id, left, right, extra);
 }
 // FUN_0017bb40
-u16 FUN_0017bb40(u16 id)
+u16 datGetSkillKind(u16 id)
 {
     if (id >= 0x1d0)
         K_Assert("g_data.c", 0x16dd);
@@ -1353,7 +1365,7 @@ u16 FUN_0017bb40(u16 id)
 
 /* W357 measured opt_loop_invariants on: without nd23/object400, with nd0/object400; window 400 (exact MATCH). */
 // FUN_0017bbb0
-u16 FUN_0017bbb0(u16 id)
+u16 datGetSkillTargetKind(u16 id)
 {
     if (id >= 0x1d0)
         K_Assert("g_data.c", 0x16ec);
@@ -1361,8 +1373,10 @@ u16 FUN_0017bbb0(u16 id)
 }
 
 /* W357 measured optimization_level 1: without nd22/object176 (MISMATCH), with nd0/object176 (MATCH); retained. */
+/* True when using a skill on a party member would change anything: ids 0x19f / 0x1a9 test the source member's physical
+ * condition, the others use datCalcWouldSkillHaveEffect. */
 // FUN_0017bc20
-s32 FUN_0017bc20(s16 player, s16 sourcePlayer, u16 id, u32 value)
+s32 datCanPcSkillTakeEffect(s16 player, s16 sourcePlayer, u16 id, u32 extra)
 {
     DatUnit* left;
     DatUnit* right;
@@ -1398,7 +1412,7 @@ s32 FUN_0017bc20(s16 player, s16 sourcePlayer, u16 id, u32 value)
         right = &pcs[sourcePlayer - 2].unit;
     }
 
-    return FUN_003068d0(id, left, right, value);
+    return datCalcWouldSkillHaveEffect(id, left, right, extra);
 }
 // FUN_0017be10
 void FUN_0017be10(s16 player, s16 sourcePlayer, u16 skillId, int mode, void* outPhys, void* outMagic, void* outSpecial)
@@ -1423,6 +1437,8 @@ u32 dat0017bf70(u16 id)
     return id < 0x1d0;
 }
 
+/* Amount that stat-boost skill 0x1bf..0x1cf adds to persona stat `field` (gDatEffectStatBonusRows); 0 for other ids;
+ * asserts field < 5. */
 // FUN_0017bfa0
 u8 FUN_0017bfa0(s32 id, s32 field)
 {
@@ -1452,7 +1468,7 @@ u8 FUN_0017bfa0(s32 id, s32 field)
     return gDatEffectStatBonusRows[maskedId - 0x1bf][field & 0xff];
 }
 
-/* Removing this loses FUN_0017c700 (MATCH nd0 -> MISMATCH nd21) - measured W161. */
+/* Removing this loses datCountRequests (MATCH nd0 -> MISMATCH nd21) - measured W161. */
 // FUN_0017c070
 u32 FUN_0017c070(u16 id)
 {
@@ -1484,47 +1500,47 @@ u32 FUN_0017c0e0(u32 id)
 // FUN_0017C190
 
 
-void func_0017c190(void)
+void datClearShopDelivery(void)
 
 
 
 {
 
-  memset(gGlobalWork.unk_44fc,0,0x1c);
+  memset(gGlobalWork.shopDelivery,0,0x1c);
 
   return;
 
 }
 
 // FUN_0017c1c0
-void FUN_0017c1c0(const void* source)
+void datSetShopDelivery(const void* source)
 {
     if (source == NULL) K_Assert("g_data.c", 0x176d);
-    memcpy(gGlobalWork.unk_44fc, source, 0x1c);
+    memcpy(gGlobalWork.shopDelivery, source, 0x1c);
 }
 
 // FUN_0017c220
-void FUN_0017c220(void* destination)
+void datGetShopDelivery(void* destination)
 {
     if (destination == NULL) K_Assert("g_data.c", 0x1775);
-    memcpy(destination, gGlobalWork.unk_44fc, 0x1c);
+    memcpy(destination, gGlobalWork.shopDelivery, 0x1c);
 }
 
 /* W357 measured opt_lifetimes on: without nd42/object796, with nd15/object796; window 800 (under). */
-/* measured: func_0017c280 nd 46 -> 0 with invariant motion on the typed loop.
+/* measured: datClearRequestSlots nd 46 -> 0 with invariant motion on the typed loop.
  * Retail shares the indexed base but applies the member offset separately
  * for the clear and the sentinel store. */
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_0017C280
-void func_0017c280(void)
+void datClearRequestSlots(void)
 {
     s32 i;
 
-    for (i = 0; i < (s32)(ARRAY_SIZE(gGlobalWork.calendarSlots)); i++)
+    for (i = 0; i < (s32)(ARRAY_SIZE(gGlobalWork.requestSlots)); i++)
     {
-        memset(&gGlobalWork.calendarSlots[i], 0, sizeof(DatCalendarSlot));
-        gGlobalWork.calendarSlots[i].value = -1;
+        memset(&gGlobalWork.requestSlots[i], 0, sizeof(DatRequestSlot));
+        gGlobalWork.requestSlots[i].requestId = -1;
     }
 }
 
@@ -1541,23 +1557,25 @@ int FUN_0017c2f0(const void* leftArg, const void* rightArg)
 }
 
 #pragma opt_loop_invariants on
+/* Compacts and sorts the four request slots: copies them, collects the non-empty ones, sorts them with FUN_0017c2f0 and
+ * writes them back. */
 // FUN_0017c350
 void FUN_0017c350(void)
 {
-    DatCalendarSlot* source;
-    DatCalendarSlot** sorted;
+    DatRequestSlot* source;
+    DatRequestSlot** sorted;
     s32 count;
     s32 i;
     s16 empty = -1;
 
     count = 0;
-    source = (DatCalendarSlot*)RwMalloc(0x10, 0x40000);
-    memcpy(source, gGlobalWork.calendarSlots, 0x10);
-    sorted = (DatCalendarSlot**)RwMalloc(0x10, 0x40000);
+    source = (DatRequestSlot*)RwMalloc(0x10, 0x40000);
+    memcpy(source, gGlobalWork.requestSlots, 0x10);
+    sorted = (DatRequestSlot**)RwMalloc(0x10, 0x40000);
     memset(sorted, 0, 0x10);
     for (i = 0; i < 4; i++)
     {
-        if (source[i].value != empty)
+        if (source[i].requestId != empty)
             sorted[count++] = &source[i];
     }
     if (count != 0)
@@ -1567,9 +1585,9 @@ void FUN_0017c350(void)
         while (count < 4)
         {
             if (sorted[count] != NULL)
-                memcpy(&gGlobalWork.calendarSlots[count], sorted[count], 4);
+                memcpy(&gGlobalWork.requestSlots[count], sorted[count], 4);
             else
-                gGlobalWork.calendarSlots[count].value = -1;
+                gGlobalWork.requestSlots[count].requestId = -1;
             count++;
         }
     }
@@ -1581,7 +1599,7 @@ void FUN_0017c350(void)
 /* measured: FUN_0017c4e0 nd 97 -> 0 with opt_loop_invariants on at the default optimisation level: the work base is hoisted and the
    slot address is shared between the test and the found path. */
 #pragma opt_loop_invariants on
-static inline DatCalendarSlot* datFindFreeCalendarSlot(void)
+static inline DatRequestSlot* datFindFreeRequestSlot(void)
 {
     s32 i = 0;
     DatGlobal* work = &gGlobalWork;
@@ -1589,10 +1607,10 @@ static inline DatCalendarSlot* datFindFreeCalendarSlot(void)
 
     while (i < 3)
     {
-        if (work->calendarSlots[i].value == empty)
+        if (work->requestSlots[i].requestId == empty)
         {
-            DatCalendarSlot* slot = &work->calendarSlots[i];
-            memset(slot, 0, sizeof(DatCalendarSlot));
+            DatRequestSlot* slot = &work->requestSlots[i];
+            memset(slot, 0, sizeof(DatRequestSlot));
             return slot;
         }
         i++;
@@ -1603,27 +1621,27 @@ static inline DatCalendarSlot* datFindFreeCalendarSlot(void)
 // FUN_0017c4e0
 bool FUN_0017c4e0(s16 value)
 {
-    DatCalendarSlot* slot = datFindFreeCalendarSlot();
+    DatRequestSlot* slot = datFindFreeRequestSlot();
     if (slot == NULL) return false;
-    slot->value = value;
+    slot->requestId = value;
     FUN_0017c350();
     return true;
 }
 #pragma opt_loop_invariants reset
 
 // FUN_0017c590
-void FUN_0017c590(s16 value)
+void datRemoveRequest(s16 requestId)
 {
     s32 i = 0;
-    s32 target = value;
+    s32 target = requestId;
     DatGlobal* data = &gGlobalWork;
 
     while (i < 3)
     {
-        DatCalendarSlot* slot = &data->calendarSlots[i];
-        if (slot->value == target)
+        DatRequestSlot* slot = &data->requestSlots[i];
+        if (slot->requestId == target)
         {
-            slot->value = -1;
+            slot->requestId = -1;
             break;
         }
         i++;
@@ -1632,30 +1650,30 @@ void FUN_0017c590(s16 value)
 }
 
 
-/* W389 pragma: opt_loop_invariants on matches retail base-first addu in FUN_0017c610 (nd 1 -> 0 MATCH). */
+/* W389 pragma: opt_loop_invariants on matches retail base-first addu in datFindRequestSlot (nd 1 -> 0 MATCH). */
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_0017c610
-s16* FUN_0017c610(s16 value)
+s16* datFindRequestSlot(s16 requestId)
 {
     s32 i = 0;
-    s32 target = value;
+    s32 target = requestId;
     DatGlobal* data = &gGlobalWork;
 
     for (; i < 3; i++)
     {
-        if (data->calendarSlots[i].value == target)
-            return &data->calendarSlots[i].value;
+        if (data->requestSlots[i].requestId == target)
+            return &data->requestSlots[i].requestId;
     }
     return NULL;
 }
 #pragma pop
 
 // FUN_0017c670
-s16* FUN_0017c670(s32 index)
+s16* datGetRequestSlotValue(s32 index)
 {
-    if (gGlobalWork.calendarSlots[index].value != -1)
-        return &gGlobalWork.calendarSlots[index].value;
+    if (gGlobalWork.requestSlots[index].requestId != -1)
+        return &gGlobalWork.requestSlots[index].requestId;
     return NULL;
 }
 
@@ -1673,7 +1691,7 @@ void dat0017c6e0(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 effect, s32 
 
 #pragma opt_loop_invariants on
 // FUN_0017c700
-s32 FUN_0017c700(void)
+s32 datCountRequests(void)
 {
     s32 count = 0;
     s32 sentinel = -1;
@@ -1681,7 +1699,7 @@ s32 FUN_0017c700(void)
     DatGlobal* data = &gGlobalWork;
     for (; i < 3; i++)
     {
-        s32 value = data->calendarSlots[i].value;
+        s32 value = data->requestSlots[i].requestId;
         if (value != sentinel) count++;
     }
     return count;
@@ -1696,16 +1714,16 @@ s32 FUN_0017c700(void)
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_0017c750
-void FUN_0017c750(s16 value)
+void datRequestCountEnemyDefeat(s16 charId)
 {
     s32 i;
     for (i = 0; i < 3; i++)
     {
-        s16 slotValue = gGlobalWork.calendarSlots[i].value;
+        s16 slotValue = gGlobalWork.requestSlots[i].requestId;
         if (slotValue != -1 &&
-            FUN_00403920(slotValue, value) != 0)
+            FUN_00403920(slotValue, charId) != 0)
         {
-            s16* counter = &gGlobalWork.calendarSlots[i].counter;
+            s16* counter = &gGlobalWork.requestSlots[i].progress;
             s16 current = *counter;
             if (current < 0x7d01) *counter = current + 1;
         }
@@ -1742,7 +1760,7 @@ DatPersonaWork* datGetPersonaByCompendium(s32 idx)
 
 /* W357 measured optimization_level 1: without nd12/object36 (MISMATCH), with nd0/object40 (MATCH); window 48; retained. */
 // FUN_0017C960
-void FUN_0017c960(const DatPersonaWork* record)
+void datSetCompendiumPersona(const DatPersonaWork* record)
 {
     s32 id;
 
@@ -1753,6 +1771,8 @@ void FUN_0017c960(const DatPersonaWork* record)
 }
 #pragma opt_lifetimes on
 #pragma opt_loop_invariants on
+/* Compares a persona record with the compendium entry of its id: -1 when the entry is not registered, 1 as soon as
+ * flags, level, exp, a stat or a skill differs, else 0. */
 // FUN_0017ca10
 s32 FUN_0017ca10(DatPersonaWork* persona)
 {
@@ -1778,7 +1798,7 @@ s32 FUN_0017ca10(DatPersonaWork* persona)
     {
         return 1;
     }
-    if (stored->nextExp != persona->nextExp)
+    if (stored->exp != persona->exp)
     {
         return 1;
     }
@@ -1817,6 +1837,8 @@ s32 FUN_0017ca10(DatPersonaWork* persona)
 #pragma opt_lifetimes reset
 #pragma opt_loop_invariants reset
 
+/* Registers a persona in the compendium when its id has no record yet (ids excluded by gPersonaTable flags bits 3 / 5
+ * are skipped); returns the existing record when there is one. */
 // FUN_0017cd30
 void* FUN_0017cd30(void* record)
 {
@@ -1856,8 +1878,9 @@ void* FUN_0017cd30(void* record)
 #pragma push
 #pragma opt_propagation off
 #pragma opt_loop_invariants on
+/* Compendium completion percentage: registered personas * 100 / the personas gPersonaTable does not exclude. */
 // FUN_0017CF00
-s32 FUN_0017cf00(void)
+s32 datGetCompendiumCompletionPercent(void)
 {
     s32 id;
     s32 valid;
@@ -1989,11 +2012,11 @@ u32 FUN_0017d250(DatPairKey key, u16 id)
 }
 #pragma pop
 // FUN_0017d2e0
-s32 FUN_0017d2e0(u16 id)
+s32 datGetSkillIconIndex(u16 skillId)
 {
     s32 index;
 
-    index = datCalcGetSkillAttribute(NULL, id);
+    index = datCalcGetSkillAttribute(NULL, skillId);
     {
         s8 values[0x13] = {
             0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
@@ -2001,9 +2024,9 @@ s32 FUN_0017d2e0(u16 id)
         };
         if (index == -1)
         {
-            if (id >= 0x270)
+            if (skillId >= 0x270)
                 K_Assert("g_data.c", 0x166b);
-            if (gDatSkillAttrTable[id].unk_01 == 2)
+            if (gDatSkillAttrTable[skillId].unk_01 == 2)
                 return 0xc;
         }
         return values[index];
@@ -2011,7 +2034,7 @@ s32 FUN_0017d2e0(u16 id)
 }
 
 // FUN_0017D3C0
-void func_0017d3c0(void)
+void datInitShopStockHistory(void)
 {
     FclShopStockResult initial[2] = { { 1, 0, 5, 0 }, { 1, 0, 5, 0 } };
     s32 i;
@@ -2089,6 +2112,8 @@ u32 FUN_0017d450(s32 index, const FclShopStockResult* fresh)
 }
 #pragma pop
 
+/* Refreshes the stock history of shop `index` (0..4): builds today's stock result and, when it differs from the stored
+ * one, shifts current -> previous and stores the new one. */
 // FUN_0017D610
 u32 FUN_0017d610(u32 index)
 {
@@ -2136,7 +2161,7 @@ void FUN_0017d700(s32 index, s32 slot, void* date)
 
 
 // FUN_0017d790
-s32 dat0017d790(u32 personaId)
+s32 datGetPersonaArrivalMessage(u32 personaId)
 {
     return fclCombineMisc003d74b0(personaId);
 }
@@ -2190,7 +2215,7 @@ void func_0017d820(u32 value)
 /* Retail globals shared by the Camp bridge state machines. */
 /* Retail accesses these flag words by absolute address. */
 
-/* Data bridge globals initialized by FUN_0016C010/FUN_0016C2F0. */
+/* Data bridge globals initialized by datPsModelLoadTable/datParseItemTblFile. */
 
 /* Unresolved retail helpers. Old-style declarations preserve the mixed-width
  * call ABI recovered from the stripped executable. */

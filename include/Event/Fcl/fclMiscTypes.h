@@ -97,7 +97,7 @@ typedef struct FclMiscEffect
 } FclMiscEffect;
 
 // Work block of the fclMisc effect task (0x100 bytes).
-// 0x20-byte record of the effect table (FUN_0016bf80).
+// 0x20-byte record of the effect table (datPsModelGetRecord).
 typedef struct FclMiscEffectRecord
 {
     s16 offset[3];             // 0x00

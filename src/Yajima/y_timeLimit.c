@@ -257,7 +257,7 @@ typedef struct {
 // six-element vector: the later selector indexes every case, including c4/c5.
 // Keeping the last two values as separate scalar locals changes the generated
 // stack layout and can eliminate their writes under MWCC alias analysis.
-// The signed result from FUN_0017b5b0 also preserves the retail sign path.
+// The signed result from datGetPcSkillCost also preserves the retail sign path.
 
 
 

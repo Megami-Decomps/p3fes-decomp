@@ -483,7 +483,7 @@ u32 btlCanReviveOnDefeat(void)
     {
         return false;
     }
-    return func_00300700(gBtl->actionList.head->unit->datUnit, 0xfc8);
+    return datCalcUnitHasItem(gBtl->actionList.head->unit->datUnit, 0xfc8);
 }
 
 /* Script command CALL_BATTLE: reads the encounter id, builds the start info (party and enemy units from the encounter

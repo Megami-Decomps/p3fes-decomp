@@ -50,7 +50,7 @@ typedef enum ElementId
 #define ELEMENT_MASK_DAMAGE    (ELEMENT_MASK_PHYSICAL | ELEMENT_BIT(ELEMENT_FIRE) | ELEMENT_BIT(ELEMENT_ICE) | ELEMENT_BIT(ELEMENT_ELEC) | \
                                 ELEMENT_BIT(ELEMENT_WIND) | ELEMENT_BIT(ELEMENT_ALMIGHTY)) /* 0x1fe: Slash .. Almighty (Light and Dark are the instant-kill skills) */
 
-/* Affinity word returned by datCalcGetUnitAffinity / FUN_00173460 / FUN_0030b4b0: the damage rate in percent in the low 16 bits and
+/* Affinity word returned by datCalcGetUnitAffinity / datPersonaGetAffinityByPcId / FUN_0030b4b0: the damage rate in percent in the low 16 bits and
  * the class flags in the top byte. The enemy table stores the class byte at +1 of each column and the rate/5 at +0. The
  * names are the AI condition names of the retail condition table: MYMUKOU (null), MYHANSYA (repel), MYKYUSYU (absorb),
  * MYWEAK (weak) read exactly these bits (btlEffect.c btlCond_MY*), and the camp status screen picks its icon frame in the

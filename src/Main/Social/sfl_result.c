@@ -1057,7 +1057,7 @@ void func_001f7210(void)
                 break;
             }
             case 2: {
-                if (datGetSp(PC_HERO) < func_0016c670(PC_HERO)) {
+                if (datGetSp(PC_HERO) < datGetMaxSp(PC_HERO)) {
                     *weight = options[option].weight;
                     total += *weight;
                 }
@@ -1066,7 +1066,7 @@ void func_001f7210(void)
             case 3: {
                 brRootGetPartyIds(members, &memberCount);
                 for (spMember = 0; spMember < memberCount; spMember++) {
-                    if (datGetSp(members[spMember]) < func_0016c670(members[spMember]))
+                    if (datGetSp(members[spMember]) < datGetMaxSp(members[spMember]))
                         break;
                 }
                 if (spMember < memberCount) {
@@ -1230,7 +1230,7 @@ void func_001f7210(void)
         printf("item id : 0x%03x\n", selectedItem);
         if (equipmentRank == -1) {
             func_001828d0((s16)selectedItem, &equipment);
-            equipmentRank = equipment.unk_08;
+            equipmentRank = equipment.rank;
         } else {
             func_00182d90((s16)selectedItem, equipmentRank, equipmentEffect, &equipment);
         }
@@ -1243,13 +1243,13 @@ void func_001f7210(void)
         printf("[work : get item 1]\n");
         printf("item id : 0x%03x\n", selectedItem);
         printf("add num : %d\n", itemCount);
-        quantity = func_00170760(PC_HERO, (s16)selectedItem);
+        quantity = datGetItemCount(PC_HERO, (s16)selectedItem);
         printf("item num : %d -> ", quantity);
         quantity += itemCount;
         if (quantity > 99)
             quantity = 99;
         printf("%d\n", quantity);
-        func_00170860(PC_HERO, (s16)selectedItem, quantity);
+        datSetItemCount(PC_HERO, (s16)selectedItem, quantity);
         break;
     }
     case 3: {
@@ -1371,7 +1371,7 @@ void func_001f7210(void)
     }
     case 16: {
         s32 current = datGetSp(PC_HERO);
-        s32 maximum = func_0016c670(PC_HERO);
+        s32 maximum = datGetMaxSp(PC_HERO);
         s32 restored = current + maximum * amount / 100;
         if (restored > maximum)
             restored = maximum;
@@ -1382,7 +1382,7 @@ void func_001f7210(void)
         s32 member;
         for (member = 0; member < memberCount; member++) {
             s32 current = datGetSp(members[member]);
-            s32 maximum = func_0016c670(members[member]);
+            s32 maximum = datGetMaxSp(members[member]);
             s32 restored = current + maximum * amount / 100;
             if (restored > maximum)
                 restored = maximum;
@@ -1451,11 +1451,11 @@ void func_001f7210(void)
     printf("work:%d\n", selectedKind);
     switch (selectedKind) {
     case 1:
-        nmMesWindowSetCurrentString(0, func_00171110((s16)selectedItem, (s16)equipmentRank));
+        nmMesWindowSetCurrentString(0, datGetItemName((s16)selectedItem, (s16)equipmentRank));
         FUN_003c7430(0xa);
         break;
     case 2:
-        nmMesWindowSetCurrentString(0, func_00171110((s16)selectedItem, 0));
+        nmMesWindowSetCurrentString(0, datGetItemName((s16)selectedItem, 0));
         FUN_003c7c20(1, itemCount, 0);
         FUN_003c7430(0xb);
         break;
@@ -1652,14 +1652,14 @@ u32 sflResult001f9170(u32 player)
             }
             break;
         case 2:
-            if (datGetSp(PC_HERO) < func_0016c670(PC_HERO)) {
+            if (datGetSp(PC_HERO) < datGetMaxSp(PC_HERO)) {
                 return 1;
             }
             break;
         case 3:
             brRootGetPartyIds((u16*)members, &memberCount);
             for (j = 0; j < memberCount; j++) {
-                if (datGetSp(members[j]) < func_0016c670(members[j])) {
+                if (datGetSp(members[j]) < datGetMaxSp(members[j])) {
                     break;
                 }
             }

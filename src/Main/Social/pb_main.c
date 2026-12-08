@@ -164,9 +164,9 @@ void func_001fc980(PbPersonaEvent* event, u16* result, s32* count)
     for (i = 0; i < skillCount; i++)
     {
         skill = skills[i];
-        if (FUN_00300af0(skill) == 0)
+        if (datCalcIsSkillUsableInCamp(skill) == 0)
             continue;
-        if (FUN_0017b660(event->pcId, skill) != 0)
+        if (datGetPcSkillUsability(event->pcId, skill) != 0)
             continue;
         switch (skill)
         {
@@ -176,7 +176,7 @@ void func_001fc980(PbPersonaEvent* event, u16* result, s32* count)
             FUN_0017be10(event->pcId, event->pcId, skill, 0,
                          &hp, &sp, &status);
             printf("hp:%d, sp:%d, bad:%x \n", hp, sp, status);
-            if (hp > 0 && FUN_0017bb40(skill) == 0)
+            if (hp > 0 && datGetSkillKind(skill) == 0)
             {
                 result[resultCount] = skill;
                 resultCount++;
@@ -209,8 +209,8 @@ void func_001fcb30(u8* event, u32* result, s32* count)
         if (datGetItemSlotValue(ev->pcId, i) == 0)
             continue;
         skill = datGetItemSlotId(ev->pcId, i);
-        entry = (DatCalcSkillCard*)func_00170e90((s16)skill);
-        if (dat0017b4e0(entry->skillId) == 0)
+        entry = (DatCalcSkillCard*)datGetSkillCardRecord((s16)skill);
+        if (datIsSkillUsableInCamp(entry->skillId) == 0)
             continue;
         /* Copied to an int local as func_001fd350 does: retail loads it (0x001fcbdc) before it copies the second argument. */
         cardSkill = entry->skillId;
@@ -245,12 +245,12 @@ void func_001fccc0(u8* src, u8* dst, u32 skillId)
 
     srcEvent = (PbPersonaEvent*)src;
     dstEvent = (PbPersonaEvent*)dst;
-    entry = (DatCalcSkillCard*)func_00170e90((s16)skillId);
+    entry = (DatCalcSkillCard*)datGetSkillCardRecord((s16)skillId);
     skill = entry->skillId;
-    if (dat0017b4e0(skill) == 0)
+    if (datIsSkillUsableInCamp(skill) == 0)
         K_Assert("pb_main.c", 0x23a);
 
-    FUN_0017b860(dstEvent->pcId, srcEvent->pcId, skill, 1);
+    datApplyPcSkill(dstEvent->pcId, srcEvent->pcId, skill, 1);
     for (i = 0; i < 0xc; i++) {
         currentSkill = datGetItemSlotValue(srcEvent->pcId, (s16)i);
         if (currentSkill != 0) {
@@ -264,7 +264,7 @@ void func_001fccc0(u8* src, u8* dst, u32 skillId)
     datSetItemSlotValue(srcEvent->pcId, i, currentSkill - 1);
 }
 
-/* Uses a skill on the persona's own unit and pays its cost out of HP or SP (the type from FUN_0017b500). */
+/* Uses a skill on the persona's own unit and pays its cost out of HP or SP (the type from datGetPcSkillCostType). */
 static inline void pbUseHealSkill(u8* persona, u16 skillId)
 {
     PbPersonaEvent* ev;
@@ -272,11 +272,11 @@ static inline void pbUseHealSkill(u8* persona, u16 skillId)
     s32 value;
 
     ev = (PbPersonaEvent*)persona;
-    if (FUN_0017b660(ev->pcId, skillId) != 0)
+    if (datGetPcSkillUsability(ev->pcId, skillId) != 0)
         K_Assert("pb_main.c", 0x215);
-    cost = FUN_0017b5b0(ev->pcId, skillId);
-    FUN_0017b860(ev->pcId, ev->pcId, skillId, 0);
-    switch (FUN_0017b500(ev->pcId, skillId))
+    cost = datGetPcSkillCost(ev->pcId, skillId);
+    datApplyPcSkill(ev->pcId, ev->pcId, skillId, 0);
+    switch (datGetPcSkillCostType(ev->pcId, skillId))
     {
     case 1:
         value = datGetHp(ev->pcId) - cost;
@@ -409,7 +409,7 @@ void func_001fd350(u8* persona, u32* skills, s32 count)
     for (i = 0; i < count; i++)
     {
         skill = skills[i];
-        card = (DatCalcSkillCard*)func_00170e90((s16)skill);
+        card = (DatCalcSkillCard*)datGetSkillCardRecord((s16)skill);
         if (FUN_0017c070(card->skillId) != 0)
         {
             healing[healingCount] = skill;
@@ -423,7 +423,7 @@ void func_001fd350(u8* persona, u32* skills, s32 count)
     }
     for (i = 0; i < otherCount; i++)
     {
-        card = (DatCalcSkillCard*)func_00170e90((s16)skills[i]);
+        card = (DatCalcSkillCard*)datGetSkillCardRecord((s16)skills[i]);
         cardSkill = card->skillId;
         FUN_0017be10(ev->pcId, ev->pcId, cardSkill, 1, &heal, &sp, &status);
         gap[i] = hp + heal - maxHp;
@@ -440,7 +440,7 @@ void func_001fd350(u8* persona, u32* skills, s32 count)
             bestGap = abs(gapValue);
         }
     }
-    card = (DatCalcSkillCard*)func_00170e90((s16)skills[best]);
+    card = (DatCalcSkillCard*)datGetSkillCardRecord((s16)skills[best]);
     cardSkill = card->skillId;
     FUN_0017be10(ev->pcId, ev->pcId, cardSkill, 1, &heal, &sp, &status);
     heal += hp;

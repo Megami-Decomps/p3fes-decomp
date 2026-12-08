@@ -64,8 +64,8 @@ void comuTimerDestroyRevMailSeqTask(KwlnTask* task);
 s32 FUN_00172d70(s32* outSocialLinks);
 u32 FUN_003b91c0(u16 resId, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed);
 u8* FUN_003c3fe0(s32 socialLink);
-s16 FUN_00171ac0(s32 socialLink);
-void FUN_00171c40(s32 socialLink, s32 enabled);
+s16 datGetSocialLinkDaysToReverse(s32 socialLink);
+void datSetSocialLinkReversedFlag(s32 socialLink, s32 enabled);
 
 /* Step helpers shared by the comu timer sequence functions */
 
@@ -982,7 +982,7 @@ void* FUN_003c1810(KwlnTask* task)
     work = kwlnTaskGetWorkData(task);
     switch (work->state) {
     case 0:
-        if (FUN_001729a0() == 1) {
+        if (datHasPendingComuEvent() == 1) {
             ComuTimerWork_Reset(work);
             next = (void*)FUN_003c15d0;
         } else {
@@ -1196,7 +1196,7 @@ void* comuTimerUpdateRevMailSeqTask(KwlnTask* task)
 
         name = FUN_003c3fe0(work->socialLinks[work->mailIdx]);
         FUN_0039ef30(window, 0, name);
-        arcana = func_0016df30(work->socialLinks[work->mailIdx]);
+        arcana = datGetSocialLinkArcana(work->socialLinks[work->mailIdx]);
         personaName = datCalcGetArcanaName(arcana);
         FUN_0039ef30(window, 1, personaName);
         FUN_0039f210(window, 0, -1, -1);
@@ -1217,7 +1217,7 @@ void* comuTimerUpdateRevMailSeqTask(KwlnTask* task)
     case 12:
         if (evtMessageWindowIsDone(window) == 1) {
             s32 socialLink = work->socialLinks[work->mailIdx];
-            if (FUN_00171ac0(socialLink) > 0) {
+            if (datGetSocialLinkDaysToReverse(socialLink) > 0) {
                 work->state = 19;
             } else if (FUN_001717c0(socialLink) == 1 || FUN_00172160(socialLink) == 1) {
                 work->state = 19;
@@ -1241,7 +1241,7 @@ void* comuTimerUpdateRevMailSeqTask(KwlnTask* task)
         break;
     case 16:
         if (!kwlnTaskExists(work->taskHandle)) {
-            FUN_00171c40(work->socialLinks[work->mailIdx], 1);
+            datSetSocialLinkReversedFlag(work->socialLinks[work->mailIdx], 1);
             work->state = 19;
         }
         break;

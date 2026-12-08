@@ -108,12 +108,12 @@ void FUN_0043c7a0(char slot, u8 value);
  * below, because one unit cannot carry both under one name. */
 
 
-extern f32 FUN_0016bc00(u32,u32);
+extern f32 datPsModelGetStartAnimation(u32,u32);
 extern void pscModelScreenPos(s32 unused,const f32 *source,f32 scale,void *viewport);
-f32 FUN_0016ba00(u32, u32);
-f32 FUN_0016ba80(u32, u32);
-f32 FUN_0016bb00(u32, u32);
-f32 FUN_0016bb80(u32, u32);
+f32 datPsModelGetScale(u32, u32);
+f32 datPsModelGetOffsetX(u32, u32);
+f32 datPsModelGetOffsetY(u32, u32);
+f32 datPsModelGetOffsetZ(u32, u32);
 u32 LAB_00417fb0[];
 u32 LAB_0041b798[];
 
@@ -4518,7 +4518,7 @@ void FUN_0044dfc0(KwlnTask *task)
                 FUN_00435060(1);
             }
         } else if (func_001d8d80(&gFldUnitsPc[work->targetPc]) == 0) {
-            if (func_002ff790(gFldUnitsPc[work->targetPc].genusBase) == 1) {
+            if (datUnitIsGenusDefeated(gFldUnitsPc[work->targetPc].genusBase) == 1) {
                 FUN_004543c0(work->unitIndex, 4);
                 gUnitCtlState[work->unitIndex] = 0;
             } else {
@@ -4985,7 +4985,7 @@ s8 FUN_0044fab0(KwlnTask *task)
     }
     for (i = 0; i < 4; i++) {
         if (Y_UnitRow_IsActive(&gFldUnitsPc[i]) == 1) {
-            if (func_002ff790(gFldUnitsPc[i].genusBase) != 1) {
+            if (datUnitIsGenusDefeated(gFldUnitsPc[i].genusBase) != 1) {
                 if (func_001c6d70(&gFldUnitsEc[work->unitIndex], radius->sightDist) != 0) {
                     resrc = &gFldUnitsPc[i].resrc;
                     if (FldEvent_HasLineOfSight(mdlGetMatrix(gFldUnitsEc[work->unitIndex].resrc->mdl),
@@ -5067,7 +5067,7 @@ s32 FUN_0044ffb0(KwlnTask *task)
     if (work->unk_41 == 1) {
         return 0;
     }
-    if (Y_UnitRow_IsActive(&gFldUnitsPc[0]) == 1 && func_002ff790(gFldUnitsPc[0].genusBase) != 1 &&
+    if (Y_UnitRow_IsActive(&gFldUnitsPc[0]) == 1 && datUnitIsGenusDefeated(gFldUnitsPc[0].genusBase) != 1 &&
         func_001c6d70(&gFldUnitsEc[work->unitIndex], radius->sightDist) != 0) {
         matrix = mdlGetMatrix(gFldUnitsEc[work->unitIndex].resrc->mdl);
         position = K_FldFrame_CtlGetPos(gFldUnitsPc[0].resrc->collisCtlTask);
@@ -6785,15 +6785,15 @@ void FUN_00456670(void *unused, char slot)
         func_001a9760(K_Field_Get()->effectSoundTask, 6, &effectPos, sound, flags);
         skill = FUN_0043b980(slot, slot);
         if (skill == SKILL_POSUMUDI) {
-            FUN_0017b860(gFldUnitsPc[slot].charId, gFldUnitsPc[slot].charId, SKILL_POSUMUDI, 0);
+            datApplyPcSkill(gFldUnitsPc[slot].charId, gFldUnitsPc[slot].charId, SKILL_POSUMUDI, 0);
         } else if (skill == SKILL_AMRITA) {
-            FUN_0017b860(gFldUnitsPc[slot].charId, gFldUnitsPc[slot].charId, SKILL_AMRITA, 0);
+            datApplyPcSkill(gFldUnitsPc[slot].charId, gFldUnitsPc[slot].charId, SKILL_AMRITA, 0);
         }
-        affinity = FUN_0017b500(gFldUnitsPc[slot].charId, skill);
+        affinity = datGetPcSkillCostType(gFldUnitsPc[slot].charId, skill);
         if (affinity == 1) {
-            datSetHp(gFldUnitsPc[slot].charId, datGetHp(gFldUnitsPc[slot].charId) - FUN_0017b5b0(gFldUnitsPc[slot].charId, skill));
+            datSetHp(gFldUnitsPc[slot].charId, datGetHp(gFldUnitsPc[slot].charId) - datGetPcSkillCost(gFldUnitsPc[slot].charId, skill));
         } else if (affinity == 2) {
-            datSetSp(gFldUnitsPc[slot].charId, datGetSp(gFldUnitsPc[slot].charId) - FUN_0017b5b0(gFldUnitsPc[slot].charId, skill));
+            datSetSp(gFldUnitsPc[slot].charId, datGetSp(gFldUnitsPc[slot].charId) - datGetPcSkillCost(gFldUnitsPc[slot].charId, skill));
         }
         FUN_00457340(slot, 2, slot);
     }
@@ -6842,12 +6842,12 @@ void FUN_00456a90(void *unused, char slot, char target)
         }
         func_001a9760(K_Field_Get()->effectSoundTask, 6, &effectPos, sound, flags);
         skill = FUN_0043b980(slot, target);
-        FUN_0017b860(gFldUnitsPc[slot].charId, gFldUnitsPc[target].charId, skill, 0);
-        affinity = FUN_0017b500(gFldUnitsPc[slot].charId, skill);
+        datApplyPcSkill(gFldUnitsPc[slot].charId, gFldUnitsPc[target].charId, skill, 0);
+        affinity = datGetPcSkillCostType(gFldUnitsPc[slot].charId, skill);
         if (affinity == 1) {
-            datSetHp(gFldUnitsPc[slot].charId, datGetHp(gFldUnitsPc[slot].charId) - FUN_0017b5b0(gFldUnitsPc[slot].charId, skill));
+            datSetHp(gFldUnitsPc[slot].charId, datGetHp(gFldUnitsPc[slot].charId) - datGetPcSkillCost(gFldUnitsPc[slot].charId, skill));
         } else if (affinity == 2) {
-            datSetSp(gFldUnitsPc[slot].charId, datGetSp(gFldUnitsPc[slot].charId) - FUN_0017b5b0(gFldUnitsPc[slot].charId, skill));
+            datSetSp(gFldUnitsPc[slot].charId, datGetSp(gFldUnitsPc[slot].charId) - datGetPcSkillCost(gFldUnitsPc[slot].charId, skill));
         }
         FUN_00457340(slot, 3, target);
     }
@@ -6902,15 +6902,15 @@ void FUN_00456ea0(void *unused, char slot, char target)
             func_0018bee0(K_Field_Get()->partyPanelTask, gFldUnitsPc[target].charId, 0);
         }
         skill = FUN_0043bda0(slot, work->unk_1226);
-        FUN_0017b860(gFldUnitsPc[slot].charId, gFldUnitsPc[target].charId, skill, 0);
-        if (func_002ff790(gFldUnitsPc[target].genusBase) == 0) {
+        datApplyPcSkill(gFldUnitsPc[slot].charId, gFldUnitsPc[target].charId, skill, 0);
+        if (datUnitIsGenusDefeated(gFldUnitsPc[target].genusBase) == 0) {
             mdlAnimSet(gFldUnitsPc[target].mdl, 0, (s16)func_001dde00(gFldUnitsPc[target].charId), 0, 1);
         }
-        affinity = FUN_0017b500(gFldUnitsPc[slot].charId, skill);
+        affinity = datGetPcSkillCostType(gFldUnitsPc[slot].charId, skill);
         if (affinity == 1) {
-            datSetHp(gFldUnitsPc[slot].charId, datGetHp(gFldUnitsPc[slot].charId) - FUN_0017b5b0(gFldUnitsPc[slot].charId, skill));
+            datSetHp(gFldUnitsPc[slot].charId, datGetHp(gFldUnitsPc[slot].charId) - datGetPcSkillCost(gFldUnitsPc[slot].charId, skill));
         } else if (affinity == 2) {
-            datSetSp(gFldUnitsPc[slot].charId, datGetSp(gFldUnitsPc[slot].charId) - FUN_0017b5b0(gFldUnitsPc[slot].charId, skill));
+            datSetSp(gFldUnitsPc[slot].charId, datGetSp(gFldUnitsPc[slot].charId) - datGetPcSkillCost(gFldUnitsPc[slot].charId, skill));
         }
         FUN_00457340(slot, 4, target);
     }

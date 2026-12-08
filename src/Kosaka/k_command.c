@@ -538,7 +538,7 @@ u32 K_Cmd_GET_MAX_SP()
     s16 pcId;
 
     pcId = (s16)scrGetIntPara(0);
-    scrSetIntReturnVal(func_0016c670(pcId));
+    scrSetIntReturnVal(datGetMaxSp(pcId));
     return true;
 }
 
@@ -623,7 +623,7 @@ u32 K_Cmd_001c33c0()
 // FUN_001c3410
 u32 K_Cmd_001c3410()
 {
-    scrSetIntReturnVal(datGetNextExp(scrGetIntPara(0)));
+    scrSetIntReturnVal(datGetExp(scrGetIntPara(0)));
 
     return true;
 }
@@ -666,7 +666,7 @@ u32 K_Cmd_GET_FIELD_VALUE()
 
     pcId = scrGetIntPara(0);
     index = scrGetIntPara(1);
-    value = func_00170760((s16)pcId, (s16)index);
+    value = datGetItemCount((s16)pcId, (s16)index);
     scrSetIntReturnVal(value);
     return true;
 }
@@ -689,7 +689,7 @@ u32 K_Cmd_SET_FIELD_VALUE()
     {
         value = 99;
     }
-    func_00170860(callPcId, callIndex, (u16)value);
+    datSetItemCount(callPcId, callIndex, (u16)value);
     return true;
 }
 
@@ -829,7 +829,7 @@ u32 K_Cmd_GET_FIELD_OBJECT_VARIANT()
     type = work->type;
     if (type < 4000)
     {
-        scrSetIntReturnVal(object->equipment.unk_08);
+        scrSetIntReturnVal(object->equipment.rank);
     }
     else
     {
@@ -909,7 +909,7 @@ u32 K_Cmd_ADD_FIELD_OBJECT()
         s16 pcId;
         u16 callValue;
 
-        value = func_00170760(-1, (s16)type);
+        value = datGetItemCount(-1, (s16)type);
         work = object->work;
         value = (u16)(value + work->count);
         if (value > 99)
@@ -919,7 +919,7 @@ u32 K_Cmd_ADD_FIELD_OBJECT()
         callValue = (u16)value;
         fieldType = work->type;
         pcId = -1;
-        func_00170860(pcId, fieldType, callValue);
+        datSetItemCount(pcId, fieldType, callValue);
         scrSetIntReturnVal(1);
     }
     return true;
@@ -1498,7 +1498,7 @@ u32 func_001c4d90()
     DatEquipment* item;
 
     item = func_00177a90((u16)scrGetIntPara(0), scrGetIntPara(1));
-    scrSetIntReturnVal(item->unk_08);
+    scrSetIntReturnVal(item->rank);
     return true;
 }
 

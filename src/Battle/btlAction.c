@@ -124,7 +124,7 @@ void FUN_00289b50(BtlAction* action);
 u32 btlActionShouldMoveToTarget(BtlAction* action);
 u32 btlActionUsesRangedAttack(BtlAction* action);
 u32 btlActionCanRoundUp(BtlAction* action);
-u32 btlActionHasKnockdownOrCounter(BtlAction* action);
+u32 btlActionHasKnockdownOrStumble(BtlAction* action);
 void btlActionGetAttackEffectFormations(BtlAction* action, u16 id, s16* outHitForm, s16* outCriticalForm, s16* outFinishForm, s16* outCriticalFinishForm);
 
 
@@ -627,12 +627,12 @@ u32 btlActionCanRoundUp(BtlAction* action)
     return gBtl->roundUpCount >= 1;
 }
 
-/* W306: opt_loop_invariants on is required for btlActionHasKnockdownOrCounter (with nd66, without nd66 -> nd0); measured against the fresh W306 baseline. */
+/* W306: opt_loop_invariants on is required for btlActionHasKnockdownOrStumble (with nd66, without nd66 -> nd0); measured against the fresh W306 baseline. */
 #pragma opt_loop_invariants on
-/* Did the action knock a target down (party) or provoke a counter (enemy): sets action flag 8, which leads to the
+/* Did the action knock a target down (party) or make the attacker stumble after a miss (enemy): sets action flag 8, which leads to the
  * all-out attack check. */
 // FUN_0028a3e0
-u32 btlActionHasKnockdownOrCounter(BtlAction* action)
+u32 btlActionHasKnockdownOrStumble(BtlAction* action)
 {
     switch (action->unit->genus)
     {
@@ -2348,7 +2348,7 @@ void btlActionUpdateStateReady(BtlAction* action)
         K_ASSERT(false, 0xaec);
         break;
     }
-    if (checkTargetResults && btlActionHasKnockdownOrCounter(action) != 0) {
+    if (checkTargetResults && btlActionHasKnockdownOrStumble(action) != 0) {
         action->flags |= 8;
     } else {
         action->flags &= ~8;
@@ -2446,7 +2446,7 @@ void btlActionInitStateMoveTarget(BtlAction* action)
             }
             else
             {
-                reachKind = btlActionAnyTargetCountered(action) != 0 ? 0xb : 4;
+                reachKind = btlActionAnyTargetResultHasStumble(action) != 0 ? 0xb : 4;
                 targetAction = action->target.targetedActions[0];
                 reach = btlUnitGetAnimReach(action->unit, targetAction->unit, reachKind);
             }
@@ -2506,7 +2506,7 @@ void btlActionInitStateMoveTarget(BtlAction* action)
             }
             break;
         case UNIT_GENUS_EC:
-            reachKind = btlActionAnyTargetCountered(action) != 0 ? 0xb : 4;
+            reachKind = btlActionAnyTargetResultHasStumble(action) != 0 ? 0xb : 4;
             targetAction = action->target.targetedActions[0];
             reach = btlUnitGetAnimReach(action->unit, targetAction->unit, reachKind);
             break;
@@ -5587,10 +5587,10 @@ void btlActionUpdateStateEndure(BtlAction* action)
     animUID = animPacket->uid;
     if (action->skillId == SKILL_HOMUNCULUS)
     {
-        count = func_00170760((s16)unit->datUnit->id, 0xfc7);
+        count = datGetItemCount((s16)unit->datUnit->id, 0xfc7);
         if (count > 0)
         {
-            func_00170860((s16)unit->datUnit->id, 0xfc7, count - 1);
+            datSetItemCount((s16)unit->datUnit->id, 0xfc7, count - 1);
         }
     }
     if (action->skillId == SKILL_ENDURING_SOUL)
@@ -7152,7 +7152,7 @@ void btlActionInitStateDead(BtlAction* action)
         }
         break;
     case UNIT_GENUS_EC:
-        FUN_0017c750((s16)unit->charId);
+        datRequestCountEnemyDefeat((s16)unit->charId);
         btlTargetAddEnemyRewards(action);
         flags = unit->flags3;
         if ((flags & 0x20) == 0)

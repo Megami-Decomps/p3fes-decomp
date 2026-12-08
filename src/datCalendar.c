@@ -1441,10 +1441,10 @@ u32 func_0017fd30(void)
         for (index = 0; index < 0xc; index++)
         {
             value = gPcDefaultItemSlots[pcId - 2][index].id;
-            destination = func_00170620(pcId, index);
+            destination = datGetItemSlotPtr(pcId, index);
             destination->id = value;
             value = gPcDefaultItemSlots[pcId - 2][index].value;
-            destination = func_00170620(pcId, index);
+            destination = datGetItemSlotPtr(pcId, index);
             destination->value = value;
         }
     }
@@ -1485,10 +1485,10 @@ KwlnTask* func_0017fe10(KwlnTask* clndTask)
         for (day = 0; day < 0xc; day++)
         {
             value = gPcDefaultItemSlots[month - 2][day].id;
-            destination = func_00170620(month, day);
+            destination = datGetItemSlotPtr(month, day);
             destination->id = value;
             value = gPcDefaultItemSlots[month - 2][day].value;
-            destination = func_00170620(month, day);
+            destination = datGetItemSlotPtr(month, day);
             destination->value = value;
         }
     }
@@ -1854,7 +1854,7 @@ void func_00180220(void)
     for (pcId = 1; pcId < PC_MAX; pcId++)
     {
         datSetHp(pcId, datGetMaxHp(pcId));
-        datSetSp(pcId, func_0016c670(pcId));
+        datSetSp(pcId, datGetMaxSp(pcId));
         datClearBadStatus(pcId, 0x80000);
     }
 }
@@ -2714,41 +2714,41 @@ u32 func_001828d0(s16 id, DatEquipment* out)
     }
     if (id >= ACCESSORY_FIRST)
     {
-        DatResource3* resource = (DatResource3*)func_00170e40(id);
+        DatAccessoryRecord* resource = (DatAccessoryRecord*)datGetAccessoryRecord(id);
         out->id = id;
         out->type = resource->type;
-        out->unk_08 = 2;
+        out->rank = 2;
         out->effect = 0;
         return 1;
     }
     if (id >= BOOTS_FIRST)
     {
-        DatResource2* resource = (DatResource2*)func_00170df0(id);
+        DatFootwearRecord* resource = (DatFootwearRecord*)datGetFootwearRecord(id);
         out->id = id;
         out->type = resource->type;
-        out->unk_08 = func_00182810(resource->rankTable);
-        out->unk_10 = resource->stat * datRollStatPercent(resource->statTable, out->unk_08) / 100;
-        out->effect = func_00171550(out->unk_08, out->type, resource->tableIndex);
+        out->rank = func_00182810(resource->rankTable);
+        out->evasion = resource->evasion * datRollStatPercent(resource->statTable, out->rank) / 100;
+        out->effect = datRollRank(out->rank, out->type, resource->tableIndex);
         return 1;
     }
     if (id >= ARMOR_FIRST)
     {
-        DatResource1* resource = (DatResource1*)func_00170da0(id);
+        DatArmorRecord* resource = (DatArmorRecord*)datGetArmorRecord(id);
         out->id = id;
         out->type = resource->type;
-        out->unk_08 = func_00182810(resource->rankTable);
-        out->unk_0e = resource->stat * datRollStatPercent(resource->statTable, out->unk_08) / 100;
-        out->effect = func_00171550(out->unk_08, out->type, resource->tableIndex);
+        out->rank = func_00182810(resource->rankTable);
+        out->defense = resource->defense * datRollStatPercent(resource->statTable, out->rank) / 100;
+        out->effect = datRollRank(out->rank, out->type, resource->tableIndex);
         return 1;
     }
     {
-        DatResource0* resource = (DatResource0*)func_00170d60(id);
+        DatWeaponRecord* resource = (DatWeaponRecord*)datGetWeaponRecord(id);
         out->id = id;
         out->type = resource->type;
-        out->unk_08 = func_00182810(resource->rankTable);
-        out->firstStat = resource->firstStat * datRollStatPercent(resource->statTable, out->unk_08) / 100;
-        out->secondStat = resource->secondStat * datRollStatPercent(resource->secondStatTable, out->unk_08) / 100;
-        out->effect = func_00171550(out->unk_08, out->type, resource->tableIndex);
+        out->rank = func_00182810(resource->rankTable);
+        out->attack = resource->attack * datRollStatPercent(resource->statTable, out->rank) / 100;
+        out->accuracy = resource->accuracy * datRollStatPercent(resource->secondStatTable, out->rank) / 100;
+        out->effect = datRollRank(out->rank, out->type, resource->tableIndex);
     }
     return 1;
 }
@@ -2762,40 +2762,40 @@ u32 func_00182c50(s16 id, DatEquipment* out)
     }
     if (id >= ACCESSORY_FIRST)
     {
-        DatResource3* resource = (DatResource3*)func_00170e40(id);
+        DatAccessoryRecord* resource = (DatAccessoryRecord*)datGetAccessoryRecord(id);
         out->id = id;
         out->type = resource->type;
-        out->unk_08 = 2;
+        out->rank = 2;
         out->effect = 0;
         return 1;
     }
     if (id >= BOOTS_FIRST)
     {
-        DatResource2* resource = (DatResource2*)func_00170df0(id);
+        DatFootwearRecord* resource = (DatFootwearRecord*)datGetFootwearRecord(id);
         out->id = id;
         out->type = resource->type;
-        out->unk_08 = 2;
-        out->unk_10 = resource->stat;
+        out->rank = 2;
+        out->evasion = resource->evasion;
         out->effect = 0;
         return 1;
     }
     if (id >= ARMOR_FIRST)
     {
-        DatResource1* resource = (DatResource1*)func_00170da0(id);
+        DatArmorRecord* resource = (DatArmorRecord*)datGetArmorRecord(id);
         out->id = id;
         out->type = resource->type;
-        out->unk_08 = 2;
-        out->unk_0e = resource->stat;
+        out->rank = 2;
+        out->defense = resource->defense;
         out->effect = 0;
         return 1;
     }
     {
-        DatResource0* resource = (DatResource0*)func_00170d60(id);
+        DatWeaponRecord* resource = (DatWeaponRecord*)datGetWeaponRecord(id);
         out->id = id;
         out->type = resource->type;
-        out->unk_08 = 2;
-        out->firstStat = resource->firstStat;
-        out->secondStat = resource->secondStat;
+        out->rank = 2;
+        out->attack = resource->attack;
+        out->accuracy = resource->accuracy;
         out->effect = 0;
     }
     return 1;
@@ -2810,40 +2810,40 @@ u32 func_00182d90(s16 id, u8 rank, u8 effect, DatEquipment* out)
     }
     if (id >= ACCESSORY_FIRST)
     {
-        DatResource3* resource = (DatResource3*)func_00170e40(id);
+        DatAccessoryRecord* resource = (DatAccessoryRecord*)datGetAccessoryRecord(id);
         out->id = id;
         out->type = resource->type;
-        out->unk_08 = 2;
+        out->rank = 2;
         out->effect = 0;
         return 1;
     }
     if (id >= BOOTS_FIRST)
     {
-        DatResource2* resource = (DatResource2*)func_00170df0(id);
+        DatFootwearRecord* resource = (DatFootwearRecord*)datGetFootwearRecord(id);
         out->id = id;
         out->type = resource->type;
-        out->unk_08 = rank;
-        out->unk_10 = resource->stat * datRollStatPercent(resource->statTable, out->unk_08) / 100;
+        out->rank = rank;
+        out->evasion = resource->evasion * datRollStatPercent(resource->statTable, out->rank) / 100;
         out->effect = effect;
         return 1;
     }
     if (id >= ARMOR_FIRST)
     {
-        DatResource1* resource = (DatResource1*)func_00170da0(id);
+        DatArmorRecord* resource = (DatArmorRecord*)datGetArmorRecord(id);
         out->id = id;
         out->type = resource->type;
-        out->unk_08 = rank;
-        out->unk_0e = resource->stat * datRollStatPercent(resource->statTable, out->unk_08) / 100;
+        out->rank = rank;
+        out->defense = resource->defense * datRollStatPercent(resource->statTable, out->rank) / 100;
         out->effect = effect;
         return 1;
     }
     {
-        DatResource0* resource = (DatResource0*)func_00170d60(id);
+        DatWeaponRecord* resource = (DatWeaponRecord*)datGetWeaponRecord(id);
         out->id = id;
         out->type = resource->type;
-        out->unk_08 = rank;
-        out->firstStat = resource->firstStat * datRollStatPercent(resource->statTable, out->unk_08) / 100;
-        out->secondStat = resource->secondStat * datRollStatPercent(resource->secondStatTable, out->unk_08) / 100;
+        out->rank = rank;
+        out->attack = resource->attack * datRollStatPercent(resource->statTable, out->rank) / 100;
+        out->accuracy = resource->accuracy * datRollStatPercent(resource->secondStatTable, out->rank) / 100;
         out->effect = effect;
     }
     return 1;
@@ -2858,14 +2858,14 @@ u32 func_001830c0(const DatEquipment* record)
     {
         if (datGetEquipmentId(PC_HERO, slot) == 0)
         {
-            func_0016fea0(PC_HERO, slot, record->id);
-            func_0016ff90(PC_HERO, slot, record->type);
-            func_00170080(PC_HERO, slot, record->unk_08);
-            func_00170170(PC_HERO, slot, record->effect);
-            func_00170260(PC_HERO, slot, record->firstStat);
-            func_00170350(PC_HERO, slot, record->secondStat);
-            func_00170440(PC_HERO, slot, record->unk_0e);
-            func_00170530(PC_HERO, slot, record->unk_10);
+            datSetEquipmentId(PC_HERO, slot, record->id);
+            datSetEquipmentType(PC_HERO, slot, record->type);
+            datSetEquipmentRank(PC_HERO, slot, record->rank);
+            datSetEquipmentEffect(PC_HERO, slot, record->effect);
+            datSetEquipmentAttack(PC_HERO, slot, record->attack);
+            datSetEquipmentAccuracy(PC_HERO, slot, record->accuracy);
+            datSetEquipmentDefense(PC_HERO, slot, record->defense);
+            datSetEquipmentEvasion(PC_HERO, slot, record->evasion);
             return 1;
         }
     }
@@ -2875,14 +2875,14 @@ u32 func_001830c0(const DatEquipment* record)
 // FUN_001831E0
 u32 func_001831e0(s16 pcId, s16 slot, const DatEquipment* record)
 {
-    func_0016fea0(pcId, slot, record->id);
-    func_0016ff90(pcId, slot, record->type);
-    func_00170080(pcId, slot, record->unk_08);
-    func_00170170(pcId, slot, record->effect);
-    func_00170260(pcId, slot, record->firstStat);
-    func_00170350(pcId, slot, record->secondStat);
-    func_00170440(pcId, slot, record->unk_0e);
-    func_00170530(pcId, slot, record->unk_10);
+    datSetEquipmentId(pcId, slot, record->id);
+    datSetEquipmentType(pcId, slot, record->type);
+    datSetEquipmentRank(pcId, slot, record->rank);
+    datSetEquipmentEffect(pcId, slot, record->effect);
+    datSetEquipmentAttack(pcId, slot, record->attack);
+    datSetEquipmentAccuracy(pcId, slot, record->accuracy);
+    datSetEquipmentDefense(pcId, slot, record->defense);
+    datSetEquipmentEvasion(pcId, slot, record->evasion);
     return 1;
 }
 
