@@ -243,7 +243,7 @@ u32 FUN_003c2b40(s32* outMonth, s32* outDay)
     day = 0;
     clndGetCurrentMonth();
     clndGetCurrentDay();
-    if (func_0017ddf0(&month, &day) == 0) {
+    if (clndFindNextHolidayOrSunday(&month, &day) == 0) {
         return 0;
     }
     if (ComuSasoiIsPairTaken(month, day) == 1) {
@@ -335,7 +335,7 @@ ComuSasoiRequest* FUN_003c2ee0(s32 comuId)
     day = 0;
     clndGetCurrentMonth();
     clndGetCurrentDay();
-    if (func_0017ddf0(&month, &day) == 0) {
+    if (clndFindNextHolidayOrSunday(&month, &day) == 0) {
         dayFree = 0;
     } else if (FUN_003c2ab0(month, day) == 1) {
         dayFree = 0;

@@ -15,21 +15,21 @@ void func_00188650(void);
 u32 func_00188660(void);
 void func_00188670(s32 arg); /* empty stub; gmRootUpdate passes 0 */
 void func_00188680(void);
-void* func_00188690(KwlnTask* task);
-void func_00188830(KwlnTask* task);
-KwlnTask* func_00188860(KwlnTask* parent);
+void* bootupCheckMemcardUpdateTask(KwlnTask* task);
+void bootupCheckMemcardDestroyTask(KwlnTask* task);
+KwlnTask* bootupCheckMemcardCreateTask(KwlnTask* parent);
 void* func_00188900(KwlnTask* task);
 void func_00188b20(KwlnTask* task);
 u32 func_00188b50(void);
 u32 func_00188be0(void);
 
 /* Game-support animation workers and transition helpers. */
-void* func_00188c30(KwlnTask* task);
-void* func_00189230(KwlnTask* task);
-void* func_00189810(KwlnTask* task);
-void* func_00189df0(KwlnTask* task);
-void* func_0018a3f0(KwlnTask* task);
-void func_0018a9c0(KwlnTask* task);
+void* h_permixefcUpdateMixWord1DrawTask(KwlnTask* task);
+void* h_permixefcUpdateMixWord2DrawTask(KwlnTask* task);
+void* h_permixefcUpdateMixWord3DrawTask(KwlnTask* task);
+void* h_permixefcUpdateMixWord4DrawTask(KwlnTask* task);
+void* h_permixefcUpdateMixWord5DrawTask(KwlnTask* task);
+void h_permixefcDestroyMixWordDrawTask(KwlnTask* task);
 void* h_permixefcUpdatePerEfcMixraidDrawTask(KwlnTask* task);
 void h_permixefcDestroyPerEfcMixraidDrawTask(KwlnTask* task);
 s32 func_0018b360(KwlnTask* task);

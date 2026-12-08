@@ -30,7 +30,7 @@
 #define SOCIAL_DATA_COUNTER_OFFSET 0xD6
 extern s16* func_003bddd0(void);
 extern void func_0017ac60(DatSocialLinkDate date);
-extern u32 func_001828d0(s16 itemId, DatEquipment* itemData);
+extern u32 datCreateEquipmentRolled(s16 itemId, DatEquipment* itemData);
 
 
 // 005dc050
@@ -813,7 +813,7 @@ void datParseItemTblFile(void)
     p += (scaled + n) << 2;
     n = *(s32*)p;
     p += 0x10;
-    gDatRankRollRows = (DatRankRollRow*)p;
+    gDatEffectRollRows = (DatEffectRollRow*)p;
     p += n << 5;
     n = *(s32*)p;
     p += 0x10;
@@ -4094,35 +4094,35 @@ f32 func_00171510(s16 row, s16 column)
 }
 
 // FUN_00171550
-u8 datRollRank(u8 unused1, u32 unused2, u16 rollTableIndex)
+u8 datRollEquipmentEffect(u8 unused1, u32 unused2, u16 rollTableIndex)
 {
     u32 random = RpRandom() % 100;
     s32 i;
     u32 threshold = 0;
-    DatRankRollRow* table;
+    DatEffectRollRow* table;
 
     i = 0;
-    table = gDatRankRollRows;
+    table = gDatEffectRollRows;
     table += rollTableIndex;
     for (; i < 16; i++)
     {
         threshold += table->entries[i].chance;
         if (random <= threshold)
         {
-            return gDatRankRollRows[rollTableIndex].entries[i].rank;
+            return gDatEffectRollRows[rollTableIndex].entries[i].effect;
         }
     }
-    return gDatRankRollRows[rollTableIndex].entries[15].rank;
+    return gDatEffectRollRows[rollTableIndex].entries[15].effect;
 }
 
-/* For weapons, armor and footwear: reads the row's rank roll table index and returns that table's single rank when its
+/* For weapons, armor and footwear: reads the row's effect roll table index and returns that table's single effect when its
  * first entry is a certain (100%) roll, else 0xff; consumables and accessories give 0. */
 // FUN_001715f0
 u32 func_001715f0(s16 id)
 {
     s32 category;
     u8* resource;
-    DatRankRollRow* row;
+    DatEffectRollRow* row;
     s32 tableIndex = 0;
 
     id = (s16)id;
@@ -4170,8 +4170,8 @@ u32 func_001715f0(s16 id)
         return 0;
     }
 
-    row = &gDatRankRollRows[tableIndex];
-    return row->entries[0].chance == 'd' ? row->entries[0].rank : 0xff;
+    row = &gDatEffectRollRows[tableIndex];
+    return row->entries[0].chance == 'd' ? row->entries[0].effect : 0xff;
 }
 
 // FUN_001717b0
@@ -5268,7 +5268,7 @@ void FUN_00173040(s32 slot)
         }
         else
         {
-            func_001828d0(itemId, &itemData);
+            datCreateEquipmentRolled(itemId, &itemData);
             amount = 0;
             normalizedCount = count & 0xFFFF;
             while (amount < normalizedCount)
@@ -5281,7 +5281,7 @@ void FUN_00173040(s32 slot)
                     {
                         if (itemSlots[itemSlot].id == 0)
                         {
-                            func_001831e0(-1, (s16)itemSlot, &itemData);
+                            datSetEquipmentRecord(-1, (s16)itemSlot, &itemData);
                             found = 1;
                             break;
                         }

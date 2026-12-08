@@ -39,7 +39,7 @@ typedef struct CalendarDateRecord
 {
     u8 month;
     u8 day;
-    u8 event;
+    u8 pcId;
     u8 condition;
 } CalendarDateRecord;
 typedef char CalendarDateRecordSizeCheck[(sizeof(CalendarDateRecord) == 4) ? 1 : -1];
@@ -161,14 +161,14 @@ typedef struct CalendarTaskWork
 {
     u32 state;                    // 0x00. See CalendarTaskState.
     KwlnTask* debugCursor;        // 0x04. Red cursor for the debug menu.
-    KwlnTask* debugCursorBg;      // 0x08. Blue background for the debug menu.
+    KwlnTask* debugCursorBg;      // 0x08. Blue background for the debug menu. The Answer's stop request stores its 60-frame count-down here
     KwlnTask* actionTask;         // 0x0c. Current time-of-day action task.
-    KwlnTask* confirmationTask;   // 0x10. Date-change confirmation task.
+    KwlnTask* dayPartsTask;       // 0x10. The date / time HUD task (H_DayPartsDraw).
     u32 reserved14;               // 0x14
     u32 reserved18;               // 0x18
     u32 reserved1c;               // 0x1c
     u32 stopDelay;                // 0x20. Frames remaining before task termination.
-    u32 validateSkipTarget;       // 0x24. Verify the selected date/time pair before advancing.
+    u32 advanceTime;              // 0x24. Whether the SKIP state advances the clock after the current action.
     u32 reserved28;               // 0x28
 } CalendarTaskWork;
 
@@ -187,8 +187,8 @@ u32 clndIsDateInRangeFromDate(u32 monthToTest, u32 dayToTest, u32 startMonth, u3
 int clndIsDateInRangeFromStart(u32 month, u32 day, u32 range);
 void clndReqSkip();
 KwlnTask* clndCreateTask(void);
-KwlnTask* func_0017fad0(void);
-KwlnTask* func_00182750(KwlnTask* parent);
+KwlnTask* clndCreateNewGameTask(void);
+KwlnTask* clndCreateAigesCalendarTask(KwlnTask* parent);
 u8 clndGetCurrentMoonPhase(void);
 u8 clndGetMoonPhase(u32 daysSinceApr5);
 
@@ -209,7 +209,7 @@ extern CalendarScenarioEntry gCalendarScenarioTable[]; // 0083ab30
 
 u32 clndScrCmd_SET_DATE();
 void func_0017f8d0(void);
-u32 func_00182d90(s16 id, u8 rank, u8 effect, DatEquipment* out);
-s32 func_0017ddf0(s16 *month, s16 *day);
+u32 datCreateEquipmentWithRank(s16 id, u8 rank, u8 effect, DatEquipment* out);
+s32 clndFindNextHolidayOrSunday(s16 *month, s16 *day);
 
 #endif

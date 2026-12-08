@@ -84,7 +84,7 @@ extern s32 clndGetDayOfMonthFromDaysSinceApr5(s32 daysSinceApr5);
 /* With the date fields staged, measured nd 1 -> 0 at the same 492 bytes:
  * retail reloads the record base before scaling the index. */
 
-// Residual: retail keeps both calls of the func_0017db40 test as separate tails; mwcc merges them.
+// Residual: retail keeps both calls of the clndIsHolidayOrSundayAt test as separate tails; mwcc merges them.
 /* W416 width audit: retail candidate offsets 0x40/0x74/0x78 all use 0x10 extension shifts; ours' corresponding date-value pairs also use 0x10 at different layout offsets. No width edit was justified. */
 
 
@@ -101,14 +101,14 @@ extern void* func_00112370(const char* path);
 /* W357 measured opt_common_subs off: without nd707/object1052, with nd633/object1068; window 1072; retained. */
 /* W363 callback-address probe: direct D_00960090/D_00960094 calls 1068/1072 nd633;
  * cached absolute aliases improve this to 1088/1072 nd608, but exceed the window, so
- * this sibling remains on the GP form.  The same family is fixed in func_001842C0/func_001875F0. */
+ * this sibling remains on the GP form.  The same family is fixed in clndDrawDayParts/nowLoadingDrawIcon. */
 /* W357 measured opt_propagation off: without nd709/object920, with nd591/object916; window 928; retained. */
 /* W414: y57-only hoist reached nd597/object924 but did not grow the frame; y67-only reached nd681. */
 /* W357 measured opt_propagation off: without nd462/object892, with nd420/object888; window 896; retained. */
 /* W414 negative: pre-call y15 hoist worsened nd420->588; assigning after the second draw reached nd418/object888. */
 /* W212: first divergence is the prologue (ours 0xa0-byte frame, retail 0x90);
  * this is an excess live-range/frame defect before the displaced draw tail, not
- * a tail defect.  func_00187ec0 does not share this draw/phase loop structure. */
+ * a tail defect.  clndDrawGojituDayParts does not share this draw/phase loop structure. */
 /* W357 measured opt_loop_invariants on: without nd947/object1440, with nd945/object1440; window 1488; retained. */
 
 /* W363 callback-address probe: cached D_00960090 setState before each branch
@@ -392,7 +392,7 @@ extern f32 cosf(f32 angle);
 
 /* W414 negative: clnd global-store and union probes stayed nd29/object324; no retained change. */
 /* W357 measured opt_dead_assignments off: without nd1505/object2260, with nd1344/object2352; window 2352; retained. */
-/* Removing this pragma worsens func_00185980 (fndiff nd3 -> nd75, object 352B -> 344B) - measured W305. */
+/* Removing this pragma worsens clndDrawDayChgYearAndMonth (fndiff nd3 -> nd75, object 352B -> 344B) - measured W305. */
 
 /* Removing this worsens func_00186050 (nd29 -> nd37) - measured W161. */
 /* W357 measured opt_propagation off: without nd24/object172, with nd0/object172; window 176; retained. */
@@ -734,7 +734,7 @@ void func_0018b380(KwlnTask* task)
             if (allocation != NULL)
             {
                 if (kwlnTaskCreate(NULL, "h_mix_word1_draw", 0x18c0,
-                                   func_00188c30, func_0018a9c0, allocation) != NULL)
+                                   h_permixefcUpdateMixWord1DrawTask, h_permixefcDestroyMixWordDrawTask, allocation) != NULL)
                 {
                     allocation->payload = payload;
                 }
@@ -748,7 +748,7 @@ void func_0018b380(KwlnTask* task)
             if (allocation != NULL)
             {
                 if (kwlnTaskCreate(NULL, "h_mix_word2_draw", 0x18c0,
-                                   func_00189230, func_0018a9c0, allocation) != NULL)
+                                   h_permixefcUpdateMixWord2DrawTask, h_permixefcDestroyMixWordDrawTask, allocation) != NULL)
                 {
                     allocation->payload = payload;
                 }
@@ -762,7 +762,7 @@ void func_0018b380(KwlnTask* task)
             if (allocation != NULL)
             {
                 if (kwlnTaskCreate(NULL, "h_mix_word3_draw", 0x18c0,
-                                   func_00189810, func_0018a9c0, allocation) != NULL)
+                                   h_permixefcUpdateMixWord3DrawTask, h_permixefcDestroyMixWordDrawTask, allocation) != NULL)
                 {
                     allocation->payload = payload;
                 }
@@ -776,7 +776,7 @@ void func_0018b380(KwlnTask* task)
             if (allocation != NULL)
             {
                 if (kwlnTaskCreate(NULL, "h_mix_word4_draw", 0x18c0,
-                                   func_00189df0, func_0018a9c0, allocation) != NULL)
+                                   h_permixefcUpdateMixWord4DrawTask, h_permixefcDestroyMixWordDrawTask, allocation) != NULL)
                 {
                     allocation->payload = payload;
                 }
@@ -790,7 +790,7 @@ void func_0018b380(KwlnTask* task)
             if (allocation != NULL)
             {
                 if (kwlnTaskCreate(NULL, "h_mix_word5_draw", 0x18c0,
-                                   func_0018a3f0, func_0018a9c0, allocation) != NULL)
+                                   h_permixefcUpdateMixWord5DrawTask, h_permixefcDestroyMixWordDrawTask, allocation) != NULL)
                 {
                     allocation->payload = payload;
                 }

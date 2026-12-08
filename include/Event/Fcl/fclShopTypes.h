@@ -363,7 +363,7 @@ typedef struct FclShopItemSource {
     s16 tradeFlags;    /* 0x00 */
     s8 month;          /* 0x02 */
     s8 day;            /* 0x03 */
-    DatEquipment equipment; /* 0x04. The item database record func_001828d0 fills */
+    DatEquipment equipment; /* 0x04. The item database record datCreateEquipmentRolled fills */
     s32 price;          /* 0x18 */
 } FclShopItemSource;
 typedef char FclShopItemSourceSizeCheck[(sizeof(FclShopItemSource) == 0x1c) ? 1 : -1];

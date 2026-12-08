@@ -54,7 +54,7 @@ u32 h_campIsSocialLinkAvailable(s32 first, s32 second)
 }
 
 extern void func_001ba8d0(void);
-extern u32 func_0017f990(void);
+extern u32 clndReqStop(void);
 /* nmCmdList.h also retypes 003c7e20, which changes the equipment-panel callers. */
 extern u32 FUN_003c74e0(s32 string);
 u32 FUN_00154F70(GsTransition* transitions, MaestroBlobNode** resources, RwTexture* texture,
@@ -303,7 +303,7 @@ void* h_campUpdateSystemMenuTask_148(KwlnTask* task)
         }
         if (++work->fadeStep >= 10) {
             work->fadeStep = 10;
-            func_0017f990();
+            clndReqStop();
             func_001ba8d0();
         }
         break;
@@ -2410,7 +2410,7 @@ u32 FUN_00159900(CampMenuDrawItem* items, MaestroBlobNode** resources, s32 count
 
 
 extern u8* FUN_003c3fe0(s32 socialLink);
-extern u32 func_0017db40(s16 daysSinceApr5);
+extern u32 clndIsHolidayOrSundayAt(s16 daysSinceApr5);
 extern char* strcpy(char* dest, const char* source);
 extern char* strcat(char* dest, const char* source);
 static const char* sCampCalendarMeetPrefix = "Go out w/";
@@ -2691,7 +2691,7 @@ void func_001599f0(CampMenuDrawItem* item, MaestroBlobNode** resources, s32 mode
                     green += 100;
                     blue += 100;
                 }
-            } else if (func_0017db40(clndGetDaysSinceStartFromDate(month, i)) != 0) {
+            } else if (clndIsHolidayOrSundayAt(clndGetDaysSinceStartFromDate(month, i)) != 0) {
                 red = 148;
                 green = 69;
                 blue = 93;

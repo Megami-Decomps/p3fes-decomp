@@ -57,11 +57,11 @@ extern u8* iGpffffb7ac;
 
 
 /* W389 measured brfAddFriendExperience opt_propagation off: nd 318 -> 317; object 572/576 -> 572/576. */
-#define func_00182c50 func_00182c50
-#define func_001831e0 func_001831e0
+#define datCreateEquipmentPlain datCreateEquipmentPlain
+#define datSetEquipmentRecord datSetEquipmentRecord
 #define FUN_0016da50 datSetEquipmentIdx
-#undef func_00182c50
-#undef func_001831e0
+#undef datCreateEquipmentPlain
+#undef datSetEquipmentRecord
 #undef FUN_0016da50
 
 

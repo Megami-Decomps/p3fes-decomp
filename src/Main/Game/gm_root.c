@@ -21,7 +21,7 @@ u32 datGetScenarioMode(void);
 void func_0017d820(u32 arg);
 u32 func_00188660(void);
 void func_00188680(void);
-KwlnTask* func_00188860(KwlnTask* parent);
+KwlnTask* bootupCheckMemcardCreateTask(KwlnTask* parent);
 
 void* gmRootUpdateTask(KwlnTask* gmRootTask);
 void gmRootDestroyTask(KwlnTask* gmRootTask);
@@ -69,18 +69,18 @@ void gmRootUpdate()
                             if (datGetScenarioMode() != 0)
                             {
                                 func_0017d820(0);
-                                work->calendarTask = func_00182750(NULL);
+                                work->calendarTask = clndCreateAigesCalendarTask(NULL);
                             }
                             else
                             {
                                 func_00188670(0);
-                                work->calendarTask = func_0017fad0();
+                                work->calendarTask = clndCreateNewGameTask();
                             }
                             break;
                         case 1:
                             if (datGetScenarioMode() != 0)
                             {
-                                work->calendarTask = func_00182750(NULL);
+                                work->calendarTask = clndCreateAigesCalendarTask(NULL);
                             }
                             else
                             {
@@ -179,7 +179,7 @@ KwlnTask* gmRootCreateTask(KwlnTask* parent)
     K_ASSERT(sWork != NULL, 90);
 
     work = sWork;
-    work->chkMemcardTask = func_00188860(work->task);
+    work->chkMemcardTask = bootupCheckMemcardCreateTask(work->task);
     work->unk_04 = 0;
     work->flags |= GMROOT_FLAG_ACTIVE;
 

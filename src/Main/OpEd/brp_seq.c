@@ -41,7 +41,7 @@ extern s32 func_00274f00(void);
 extern u32 func_002741f0(void);
 extern const char* PTR_s_Strength_0068ed70[];
 extern void sprintf(void*, ...);
-extern u32 func_001828d0(s16 id, DatEquipment* out);
+extern u32 datCreateEquipmentRolled(s16 id, DatEquipment* out);
 /* Unprototyped: retail passes the halfword persona id zero-extended (lhu) to these two, while their definitions take an s16. */
 extern u32 func_001fba70();
 void brpSeq00273980(void);
@@ -527,7 +527,7 @@ void func_00272810(void)
                         case 1:
                         case 2:
                         case 3:
-                            func_001828d0(work->giftItemId, &work->giftWork);
+                            datCreateEquipmentRolled(work->giftItemId, &work->giftWork);
                             nmMesWindowSetCurrentString(1, datGetItemName(work->giftItemId, work->giftWork.rank));
                             break;
                         case 4:
@@ -719,7 +719,7 @@ void func_00273a10(void)
         case 1:
         case 2:
         case 3:
-            func_001830c0(&work->giftWork);
+            datAddHeroEquipment(&work->giftWork);
             break;
         case 4:
             exp = datGetItemCount(PC_HERO, (s16)work->giftItemId) + 1;

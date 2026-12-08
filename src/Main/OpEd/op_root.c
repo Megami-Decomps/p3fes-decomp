@@ -21,7 +21,7 @@ void opRoot00265bb0(void);
 void opRoot00266060(void);
 u32 func_00188660(void);
 void func_00188680(void);
-KwlnTask* func_00188860(KwlnTask* parent);
+KwlnTask* bootupCheckMemcardCreateTask(KwlnTask* parent);
 void* opRoot00265dc0(KwlnTask* task);
 void* opRoot00265e30(KwlnTask* task);
 void opRoot00265ef0(KwlnTask* task);

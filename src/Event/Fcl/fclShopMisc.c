@@ -2748,7 +2748,7 @@ s32 FUN_003f1690(void *record)
     for (slot = 0; slot < 300; slot++) {
         equipmentId = datGetEquipmentId(PC_HERO, slot);
         if (equipmentId == 0) {
-            func_001831e0(PC_HERO, (s16)slot, record);
+            datSetEquipmentRecord(PC_HERO, (s16)slot, record);
             return slot;
         }
     }
@@ -2756,7 +2756,7 @@ s32 FUN_003f1690(void *record)
 }
 
 /* Give (positive amount) or take (negative amount) an item and log it in the shop's stock history.
- * By the item category (datGetItemRecord): equipment (0..3) is looked up (func_001828d0) and stored with FUN_003f1690, a
+ * By the item category (datGetItemRecord): equipment (0..3) is looked up (datCreateEquipmentRolled) and stored with FUN_003f1690, a
  * consumable (4) changes the count by `amount` (datAddItemCount(PC_HERO, itemId, count)). */
 // FUN_003F1720
 u32 fclShopAddItem(u32 itemId, s32 amount)
@@ -2772,7 +2772,7 @@ u32 fclShopAddItem(u32 itemId, s32 amount)
     case 1:
     case 2:
     case 3:
-        func_001828d0(itemId, &record);
+        datCreateEquipmentRolled(itemId, &record);
         result = FUN_003f1690(&record);
         break;
     case 4: {
@@ -8912,7 +8912,7 @@ u32 FUN_00401de0(FclShopItemSource *source, FclShopItem *item, DatPersonaWork *p
     if (rawSkill != 0) {
         source->tradeFlags |= 2;
         K_ASSERT(&source->equipment.id != NULL, 0x1b2f);
-        func_001828d0(skill, &source->equipment);
+        datCreateEquipmentRolled(skill, &source->equipment);
     } else {
         itemId = item->id;
         if (fclShopIsOpenCard(itemId) != 0) {
@@ -9089,11 +9089,11 @@ u32 FUN_004026b0(int item,int quantity,u32 mode)
       if ((iterationCategory != 0) && (randomize != 0)) {
         RpRandom();
       }
-      func_001828d0((short)item,&scratch);
+      datCreateEquipmentRolled((short)item,&scratch);
       if (preserveEffect == 0) {
         scratch.effect = effect;
       }
-      func_001830c0(&scratch);
+      datAddHeroEquipment(&scratch);
     }
   }
   return 1;

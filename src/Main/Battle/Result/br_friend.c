@@ -209,39 +209,39 @@ void func_001fa0d0(void)
             }
             K_ASSERT(preset->level == 0, 0xc8);
             if (preset->equipmentIds[EQUIPMENT_TYPE_WEAPON] != 0) {
-                func_00182c50(preset->equipmentIds[EQUIPMENT_TYPE_WEAPON], &equipment);
-                func_001831e0(pcId, EQUIPMENT_TYPE_WEAPON, &equipment);
+                datCreateEquipmentPlain(preset->equipmentIds[EQUIPMENT_TYPE_WEAPON], &equipment);
+                datSetEquipmentRecord(pcId, EQUIPMENT_TYPE_WEAPON, &equipment);
                 datSetEquipmentIdx(pcId, EQUIPMENT_TYPE_WEAPON, EQUIPMENT_TYPE_WEAPON);
             }
             if (preset->equipmentIds[EQUIPMENT_TYPE_ARMOR] != 0) {
-                func_00182c50(preset->equipmentIds[EQUIPMENT_TYPE_ARMOR], &equipment);
-                func_001831e0(pcId, EQUIPMENT_TYPE_ARMOR, &equipment);
+                datCreateEquipmentPlain(preset->equipmentIds[EQUIPMENT_TYPE_ARMOR], &equipment);
+                datSetEquipmentRecord(pcId, EQUIPMENT_TYPE_ARMOR, &equipment);
                 datSetEquipmentIdx(pcId, EQUIPMENT_TYPE_ARMOR, EQUIPMENT_TYPE_ARMOR);
             }
             if (preset->equipmentIds[EQUIPMENT_TYPE_BOOTS] != 0) {
-                func_00182c50(preset->equipmentIds[EQUIPMENT_TYPE_BOOTS], &equipment);
-                func_001831e0(pcId, EQUIPMENT_TYPE_BOOTS, &equipment);
+                datCreateEquipmentPlain(preset->equipmentIds[EQUIPMENT_TYPE_BOOTS], &equipment);
+                datSetEquipmentRecord(pcId, EQUIPMENT_TYPE_BOOTS, &equipment);
                 datSetEquipmentIdx(pcId, EQUIPMENT_TYPE_BOOTS, EQUIPMENT_TYPE_BOOTS);
             }
             if (preset->equipmentIds[EQUIPMENT_TYPE_ACCESSORY] != 0) {
-                func_00182c50(preset->equipmentIds[EQUIPMENT_TYPE_ACCESSORY], &equipment);
-                func_001831e0(pcId, EQUIPMENT_TYPE_ACCESSORY, &equipment);
+                datCreateEquipmentPlain(preset->equipmentIds[EQUIPMENT_TYPE_ACCESSORY], &equipment);
+                datSetEquipmentRecord(pcId, EQUIPMENT_TYPE_ACCESSORY, &equipment);
                 datSetEquipmentIdx(pcId, EQUIPMENT_TYPE_ACCESSORY, EQUIPMENT_TYPE_ACCESSORY);
             }
             break;
         case PC_FUUKA:
             // Fuuka uses fixed equipment IDs instead of a level-based preset.
-            func_00182c50(0xfe, &equipment);
-            func_001831e0(pcId, EQUIPMENT_TYPE_WEAPON, &equipment);
+            datCreateEquipmentPlain(0xfe, &equipment);
+            datSetEquipmentRecord(pcId, EQUIPMENT_TYPE_WEAPON, &equipment);
             datSetEquipmentIdx(pcId, EQUIPMENT_TYPE_WEAPON, EQUIPMENT_TYPE_WEAPON);
-            func_00182c50(0x43f, &equipment);
-            func_001831e0(pcId, EQUIPMENT_TYPE_ARMOR, &equipment);
+            datCreateEquipmentPlain(0x43f, &equipment);
+            datSetEquipmentRecord(pcId, EQUIPMENT_TYPE_ARMOR, &equipment);
             datSetEquipmentIdx(pcId, EQUIPMENT_TYPE_ARMOR, EQUIPMENT_TYPE_ARMOR);
-            func_00182c50(0x821, &equipment);
-            func_001831e0(pcId, EQUIPMENT_TYPE_BOOTS, &equipment);
+            datCreateEquipmentPlain(0x821, &equipment);
+            datSetEquipmentRecord(pcId, EQUIPMENT_TYPE_BOOTS, &equipment);
             datSetEquipmentIdx(pcId, EQUIPMENT_TYPE_BOOTS, EQUIPMENT_TYPE_BOOTS);
-            func_00182c50(0xc47, &equipment);
-            func_001831e0(pcId, EQUIPMENT_TYPE_ACCESSORY, &equipment);
+            datCreateEquipmentPlain(0xc47, &equipment);
+            datSetEquipmentRecord(pcId, EQUIPMENT_TYPE_ACCESSORY, &equipment);
             datSetEquipmentIdx(pcId, EQUIPMENT_TYPE_ACCESSORY, EQUIPMENT_TYPE_ACCESSORY);
         }
     }
@@ -447,14 +447,14 @@ void func_001fa4f0(u32 pcId)
         // Replace equipment already in a slot, or use the first empty inventory slot.
         if (changedSlots & (1 << EQUIPMENT_TYPE_WEAPON)) {
             s32 destination;
-            func_00182c50(weapon, &record);
+            datCreateEquipmentPlain(weapon, &record);
             if (originalSlots & (1 << EQUIPMENT_TYPE_WEAPON)) {
                 destination = datGetEquipmentIdx(member, EQUIPMENT_TYPE_WEAPON);
                 if (func_00177ca0(partyIndex, EQUIPMENT_TYPE_WEAPON)) {
                     func_00177b90(pcId, EQUIPMENT_TYPE_WEAPON, destination);
                     func_00177c50(partyIndex, destination);
                 }
-                func_001831e0(member, destination, &record);
+                datSetEquipmentRecord(member, destination, &record);
             } else {
                 s16 slotOwner;
                 K_ASSERT(datGetEquipmentIdx(member, EQUIPMENT_TYPE_WEAPON) == -1, 0x1df);
@@ -465,19 +465,19 @@ void func_001fa4f0(u32 pcId)
                         break;
                     }
                 }
-                func_001831e0(member, destination, &record);
+                datSetEquipmentRecord(member, destination, &record);
             }
         }
         if (changedSlots & (1 << EQUIPMENT_TYPE_ARMOR)) {
             s32 destination;
-            func_00182c50(armor, &record);
+            datCreateEquipmentPlain(armor, &record);
             if (originalSlots & (1 << EQUIPMENT_TYPE_ARMOR)) {
                 destination = datGetEquipmentIdx(member, EQUIPMENT_TYPE_ARMOR);
                 if (func_00177ca0(partyIndex, EQUIPMENT_TYPE_ARMOR)) {
                     func_00177b90(pcId, EQUIPMENT_TYPE_ARMOR, destination);
                     func_00177c50(partyIndex, destination);
                 }
-                func_001831e0(member, destination, &record);
+                datSetEquipmentRecord(member, destination, &record);
             } else {
                 s16 slotOwner;
                 K_ASSERT(datGetEquipmentIdx(member, EQUIPMENT_TYPE_ARMOR) == -1, 0x1f7);
@@ -488,19 +488,19 @@ void func_001fa4f0(u32 pcId)
                         break;
                     }
                 }
-                func_001831e0(member, destination, &record);
+                datSetEquipmentRecord(member, destination, &record);
             }
         }
         if (changedSlots & (1 << EQUIPMENT_TYPE_BOOTS)) {
             s32 destination;
-            func_00182c50(boots, &record);
+            datCreateEquipmentPlain(boots, &record);
             if (originalSlots & (1 << EQUIPMENT_TYPE_BOOTS)) {
                 destination = datGetEquipmentIdx(member, EQUIPMENT_TYPE_BOOTS);
                 if (func_00177ca0(partyIndex, EQUIPMENT_TYPE_BOOTS)) {
                     func_00177b90(pcId, EQUIPMENT_TYPE_BOOTS, destination);
                     func_00177c50(partyIndex, destination);
                 }
-                func_001831e0(member, destination, &record);
+                datSetEquipmentRecord(member, destination, &record);
             } else {
                 s16 slotOwner;
                 K_ASSERT(datGetEquipmentIdx(member, EQUIPMENT_TYPE_BOOTS) == -1, 0x210);
@@ -511,20 +511,20 @@ void func_001fa4f0(u32 pcId)
                         break;
                     }
                 }
-                func_001831e0(member, destination, &record);
+                datSetEquipmentRecord(member, destination, &record);
             }
         }
         if (changedSlots & (1 << EQUIPMENT_TYPE_ACCESSORY)) {
             s16 slotOwner;
             s32 destination;
-            func_00182c50(accessory, &record);
+            datCreateEquipmentPlain(accessory, &record);
             if (originalSlots & (1 << EQUIPMENT_TYPE_ACCESSORY)) {
                 destination = datGetEquipmentIdx(member, EQUIPMENT_TYPE_ACCESSORY);
                 if (func_00177ca0(partyIndex, EQUIPMENT_TYPE_ACCESSORY)) {
                     func_00177b90(pcId, EQUIPMENT_TYPE_ACCESSORY, destination);
                     func_00177c50(partyIndex, destination);
                 }
-                func_001831e0(member, destination, &record);
+                datSetEquipmentRecord(member, destination, &record);
             } else {
                 K_ASSERT(datGetEquipmentIdx(member, EQUIPMENT_TYPE_ACCESSORY) == -1, 0x229);
                 destination = 0;
@@ -534,7 +534,7 @@ void func_001fa4f0(u32 pcId)
                         break;
                     }
                 }
-                func_001831e0(member, destination, &record);
+                datSetEquipmentRecord(member, destination, &record);
             }
         }
         if (changedSlots != 0) {

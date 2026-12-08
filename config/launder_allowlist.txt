@@ -13,7 +13,7 @@ src/Main/OpEd/ed_scroll.c | 00279d60 | (uintptr_t)text | the text address is the
 src/Main/OpEd/ed_scroll.c | 0027aaa0 | (uintptr_t)(base | base is the command-stream address stored in the stream header word (brpParamReadWord4)
 src/Main/OpEd/ed_scroll.c | 0027ab10 | (uintptr_t)(work->streamOffset | base is the command-stream address stored in the stream header word (brpParamReadWord4)
 src/Main/OpEd/ed_scroll.c | 0027ab80 | (uintptr_t)(base | base is the command-stream address stored in the stream header word (brpParamReadWord4)
-src/datCalendar.c | 0017f990 | (uintptr_t)0x3c | retail stores the integer 0x3c (a frame counter) in the debug cursor slot that holds a task pointer in other states
+src/datCalendar.c | 0017f990 | (uintptr_t)0x3c | retail stores the integer 0x3c (a frame counter) in the debug cursor slot that holds a task pointer in other states: in the Answer branch the work is the Aiges task's own layout, whose count-down sits at offset 8 and whose state 8 is its stop
 src/Battle/btlSupport.c | 002dd9b0 | (uintptr_t)3 | the stream-open API's source argument is a handle word (void* modeArg slot): retail passes the voice bank id 3 in it
 src/Battle/btlSupport.c | 002dd9b0 | (uintptr_t)4 | same handle word: the voice bank id 4
 src/Battle/btlSupport.c | 002dd9b0 | (uintptr_t)5 | same handle word: the voice bank id 5

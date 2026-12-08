@@ -447,14 +447,14 @@ void kwlnInitGameData()
     datClearPartySavedEquipments();
     if (datGetScenarioMode() == 0)
     {
-        func_00182c50(0x20, &standardRecord);
-        func_001830c0(&standardRecord);
-        func_00182c50(0x3e9, &standardRecord);
-        func_001830c0(&standardRecord);
-        func_00182c50(0x7d1, &standardRecord);
-        func_001830c0(&standardRecord);
-        func_00182c50(0xc38, &standardRecord);
-        func_001830c0(&standardRecord);
+        datCreateEquipmentPlain(0x20, &standardRecord);
+        datAddHeroEquipment(&standardRecord);
+        datCreateEquipmentPlain(0x3e9, &standardRecord);
+        datAddHeroEquipment(&standardRecord);
+        datCreateEquipmentPlain(0x7d1, &standardRecord);
+        datAddHeroEquipment(&standardRecord);
+        datCreateEquipmentPlain(0xc38, &standardRecord);
+        datAddHeroEquipment(&standardRecord);
         datSetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_WEAPON, 0);
         datSetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_ARMOR, 1);
         datSetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_BOOTS, 2);
@@ -462,14 +462,14 @@ void kwlnInitGameData()
     }
     else
     {
-        func_00182c50(0xcb, &alternateRecord);
-        func_001830c0(&alternateRecord);
-        func_00182c50(0x431, &alternateRecord);
-        func_001830c0(&alternateRecord);
-        func_00182c50(0x819, &alternateRecord);
-        func_001830c0(&alternateRecord);
-        func_00182c50(0xc3c, &alternateRecord);
-        func_001830c0(&alternateRecord);
+        datCreateEquipmentPlain(0xcb, &alternateRecord);
+        datAddHeroEquipment(&alternateRecord);
+        datCreateEquipmentPlain(0x431, &alternateRecord);
+        datAddHeroEquipment(&alternateRecord);
+        datCreateEquipmentPlain(0x819, &alternateRecord);
+        datAddHeroEquipment(&alternateRecord);
+        datCreateEquipmentPlain(0xc3c, &alternateRecord);
+        datAddHeroEquipment(&alternateRecord);
         datSetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_WEAPON, 0);
         datSetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_ARMOR, 1);
         datSetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_BOOTS, 2);

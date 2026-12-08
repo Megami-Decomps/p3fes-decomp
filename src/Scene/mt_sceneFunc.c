@@ -2440,8 +2440,8 @@ void func_003bd280(void)
     gComuTable.recordCount = gComuTable.size[0x7b] / 26;
     gComuTable.schedule = (ComuScheduleRow*)gComuTable.data[0x80];
     gComuTable.scheduleCount = gComuTable.size[0x80] / 5;
-    gComuTable.timeEvents = (ComuSasoiTimeEvent*)gComuTable.data[0x7d];
-    gComuTable.timeEventCount = gComuTable.size[0x7d] / 12;
+    gComuTable.classEvents = (ComuClassEvent*)gComuTable.data[0x7d];
+    gComuTable.classEventCount = gComuTable.size[0x7d] / 12;
     gComuTable.dayEvents = (ComuDayEvent*)gComuTable.data[0x7c];
     gComuTable.unk_670 = gComuTable.data[0x81];
     gComuTable.rules = (ComuSasoiRule*)gComuTable.data[0x83];
@@ -3432,7 +3432,7 @@ u32 FUN_003bf200(s32 majorNo, s32 minorNo, s32 targetMajor, s32 targetMinor)
 
   if (targetMajor == 0xff) {
 
-    result = func_0017e050(targetMinor,majorNo,minorNo);
+    result = clndIsDateConditionMet(targetMinor,majorNo,minorNo);
 
     match = result == 1;
 

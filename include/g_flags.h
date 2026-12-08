@@ -113,17 +113,17 @@
 #define FLG_BTL_FIRST_VOICE_KEN                 4956 // idx 154 (1 << 28). Ken's first battle voice line of FUN_002e0620 was played
 #define FLG_BTL_FIRST_VOICE_SHINJIRO_OR_METIS   4957 // idx 154 (1 << 29). Shinjiro/Metis's first battle voice line of FUN_002e0620 was played
 #define FLG_BTL_FIRST_VOICE_KOROMARU            4958 // idx 154 (1 << 30). Koromaru's first battle voice line of FUN_002e0620 was played
-#define FLG_CLND_MORNING_ROLL_DONE              5122 // idx 160 (1 << 2). the morning sequence's fatigue roll was done today (cleared by func_00180e60 at the day change)
+#define FLG_CLND_MORNING_ROLL_DONE              5122 // idx 160 (1 << 2). the morning sequence's fatigue roll was done today (cleared by clndResetDailyGuards at the day change)
 #define FLG_CLND_SKIP_TARGET_SET                5123 // idx 160 (1 << 3). today's skip-to-time target was recorded
-#define FLG_CLND_SCHEDULED_CONDITION_DONE       5125 // idx 160 (1 << 5). the calendar's scheduled condition changes of today were applied (func_00180030)
-#define FLG_CLND_CONDITION_UPDATE_DONE          5126 // idx 160 (1 << 6). the daily physical condition update ran today (func_00180220)
+#define FLG_CLND_SCHEDULED_CONDITION_DONE       5125 // idx 160 (1 << 5). the calendar's scheduled condition changes of today were applied (clndApplyScheduledConditions)
+#define FLG_CLND_CONDITION_UPDATE_DONE          5126 // idx 160 (1 << 6). the daily physical condition update ran today (clndUpdatePartyConditions)
 #define FLG_HIDE_DATE_HUD                       5127 // idx 160 (1 << 7)
 #define FLG_CLND_ACTION_RUNNING                 5136 // idx 160 (1 << 16). a calendar time action runs (the field root update waits)
 #define FLG_FIELD_ENEMY_SPAWN_OFF               5141 // idx 160 (1 << 21). no random field enemies and no Reaper while set
 #define FLG_CAMP_PORTAL_ITEM_USED               5143 // idx 160 (1 << 23). a portal item (consumable effect 0xe9) was used from the camp: the camp closes and the field runs a script
 #define FLG_SFD_ALLOC_MAY_FAIL                  5146 // idx 160 (1 << 26). set around the SFD movie's buffer allocations: H_ChkMem_RwAllocateRaw returns NULL instead of asserting
 #define FLG_BATTLE_MC                           5147 // idx 160 (1 << 27)
-#define FLG_CLND_CONDITION_UPDATED              5148 // idx 160 (1 << 28). func_00180220 finished the night's condition update (clndUpdateDayChgDrawTask consumes it)
+#define FLG_CLND_CONDITION_UPDATED              5148 // idx 160 (1 << 28). clndUpdatePartyConditions finished the night's condition update (clndUpdateDayChgDrawTask consumes it)
 #define FLG_HERO_DIED                           5149 // idx 160 (1 << 29)
 #define FLG_MC_ALT_SAVE_ID                      5154 // idx 161 (1 << 2). memory card paths use the BASLUS-99998 / 99999 save ids instead of BASLUS-21621
 #define FLG_REAPER_SPAWNED                      5155 // idx 161 (1 << 3). the Reaper has been created on this floor (cleared when the enemy pop scheduler starts)

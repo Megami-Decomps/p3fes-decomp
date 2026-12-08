@@ -1123,8 +1123,9 @@ void func_0010e630(void* destination, const void* source, u32 size)
  * Corrected declarations/call sites across all touched files:
  *   src/h_maestro.c: func_001140d0 and func_00114af0 definitions.
  *   src/datCalendar.c: func_001140d0 extern plus six calls each in
- *       func_00188c30, func_00189230, func_00189810, func_00189df0, and
- *       func_0018a3f0; func_00114af0 extern plus two calls in h_permixefcUpdatePerEfcMixraidDrawTask.
+ *       h_permixefcUpdateMixWord1DrawTask, h_permixefcUpdateMixWord2DrawTask, h_permixefcUpdateMixWord3DrawTask,
+ *       h_permixefcUpdateMixWord4DrawTask, and h_permixefcUpdateMixWord5DrawTask; func_00114af0 extern plus two calls
+ *       in h_permixefcUpdatePerEfcMixraidDrawTask.
  *   src/h_fade.c: func_001140d0 extern plus the H_Fade_Day call.
  *   src/Camp/h_camp.c: hCampMainDrawQuad7/6 alias declarations, one
  *       hCampMainDrawQuad7 call in FUN_00137300, and four hCampMainDrawQuad6
@@ -1147,8 +1148,9 @@ void func_0010e630(void* destination, const void* source, u32 size)
  * Corrected declarations/call sites across all touched files:
  *   src/h_maestro.c: func_001140d0 and func_00114af0 definitions.
  *   src/datCalendar.c: func_001140d0 extern plus six calls each in
- *       func_00188c30, func_00189230, func_00189810, func_00189df0, and
- *       func_0018a3f0; func_00114af0 extern plus two calls in h_permixefcUpdatePerEfcMixraidDrawTask.
+ *       h_permixefcUpdateMixWord1DrawTask, h_permixefcUpdateMixWord2DrawTask, h_permixefcUpdateMixWord3DrawTask,
+ *       h_permixefcUpdateMixWord4DrawTask, and h_permixefcUpdateMixWord5DrawTask; func_00114af0 extern plus two calls
+ *       in h_permixefcUpdatePerEfcMixraidDrawTask.
  *   src/h_fade.c: func_001140d0 extern plus the H_Fade_Day call.
  *   src/Camp/h_camp.c: hCampMainDrawQuad7/6 alias declarations, one
  *       hCampMainDrawQuad7 call in FUN_00137300, and four hCampMainDrawQuad6

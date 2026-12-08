@@ -49,11 +49,11 @@ static const f32 sPbLevelDiffRates[21] = // 00684d70
 
 
 
-#define func_00182c50 func_00182c50
-#define func_001831e0 func_001831e0
+#define datCreateEquipmentPlain datCreateEquipmentPlain
+#define datSetEquipmentRecord datSetEquipmentRecord
 #define FUN_0016da50 datSetEquipmentIdx
-#undef func_00182c50
-#undef func_001831e0
+#undef datCreateEquipmentPlain
+#undef datSetEquipmentRecord
 #undef FUN_0016da50
 
 

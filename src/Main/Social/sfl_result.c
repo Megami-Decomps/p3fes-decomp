@@ -37,11 +37,11 @@ static const char *const sSflStatNames[6] = // 00684a10
 extern void func_0034fe30(float, void*, float, float);
 extern void func_0034fd30(void*);
 extern void func_0034fd70(void*, u32);
-#define func_00182c50 func_00182c50
-#define func_001831e0 func_001831e0
+#define datCreateEquipmentPlain datCreateEquipmentPlain
+#define datSetEquipmentRecord datSetEquipmentRecord
 #define FUN_0016da50 datSetEquipmentIdx
-#undef func_00182c50
-#undef func_001831e0
+#undef datCreateEquipmentPlain
+#undef datSetEquipmentRecord
 #undef FUN_0016da50
 #include "Main/Battle/Result/br_panel.h"
 #include "Main/Battle/Result/br_res.h"
@@ -80,7 +80,7 @@ extern ScrHeader gSflResultScript[];
 extern void sflResRequestBaseArchive(void);
 extern void *sflResGetBaseDataFile(s32);
 extern void datSetMoney(u32);
-extern u32 func_001828d0(s16 itemId, DatEquipment* equipment);
+extern u32 datCreateEquipmentRolled(s16 itemId, DatEquipment* equipment);
 extern void nmMesWindowSetCurrentString(s32 slot, const void* text);
 extern void sflResRequestTutorialArchive(void);
 extern int printf(const char* format, ...);
@@ -592,7 +592,7 @@ void brRewardAdvanceState(void)
         case 7:
             FUN_003c77a0();
             for (i = 0; i < work->rewardEquipmentCount; i++) {
-                func_001831e0(-1, i, &work->rewardEquipment[i]);
+                datSetEquipmentRecord(-1, i, &work->rewardEquipment[i]);
             }
             switch (scrForceTraceCode(work->script)) {
             case 0:
@@ -1229,10 +1229,10 @@ void func_001f7210(void)
         printf("[work : get item 0]\n");
         printf("item id : 0x%03x\n", selectedItem);
         if (equipmentRank == -1) {
-            func_001828d0((s16)selectedItem, &equipment);
+            datCreateEquipmentRolled((s16)selectedItem, &equipment);
             equipmentRank = equipment.rank;
         } else {
-            func_00182d90((s16)selectedItem, equipmentRank, equipmentEffect, &equipment);
+            datCreateEquipmentWithRank((s16)selectedItem, equipmentRank, equipmentEffect, &equipment);
         }
         K_ASSERT(work->rewardEquipmentCount < 8, 0x5b9);
         memcpy(&work->rewardEquipment[work->rewardEquipmentCount], &equipment, sizeof(equipment));

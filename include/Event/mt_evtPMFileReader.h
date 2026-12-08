@@ -15,7 +15,7 @@ typedef struct EvtPMReaderWork
     s32 loadDirectory;          // 0x08
     u32 eventId;                // 0x0c
     u32 variantId;              // 0x10
-    s32 field14;                // 0x14
+    s32 subVariantId;           // 0x14. Third key of the FUN_003bd8b0 lookup (ComuLookupRow.subVariant); the cutin events read it as their sequence index
     u16 completionFlag;         // 0x18
     u8 pad_1a[2];               // 0x1a
     HCdvd* dirA;                // 0x1c
@@ -45,7 +45,7 @@ void FUN_00398390(EvtPMCounter* counter, u32 limit);
 u32 FUN_003983a0(EvtPMCounter* counter);
 
 typedef struct KwlnTask KwlnTask;
-KwlnTask* FUN_00397ec0(u32 eventId, u32 variantId, u32 field14, u32 useAllocatedTables);
+KwlnTask* FUN_00397ec0(u32 eventId, u32 variantId, u32 subVariantId, u32 useAllocatedTables);
 
 // The reader's work block, which the event task reads back once the files are in (FUN_003980e0).
 EvtPMReaderWork* FUN_003980e0(KwlnTask* task);

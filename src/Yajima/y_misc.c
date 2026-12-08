@@ -8278,7 +8278,7 @@ waitDone:
                     } else if (work->unitIndex == 3) {
                         DAT_007ce6d4 = 1;
                     }
-                    func_001831e0(gFldUnitsPc[work->unitIndex].charId + 0x100, datCountEquipments(gFldUnitsPc[work->unitIndex].charId + 0x100), &work->collision->equipment);
+                    datSetEquipmentRecord(gFldUnitsPc[work->unitIndex].charId + 0x100, datCountEquipments(gFldUnitsPc[work->unitIndex].charId + 0x100), &work->collision->equipment);
                 } else {
                     if (work->unitIndex == 1) {
                         DAT_007ce6cc = 1;

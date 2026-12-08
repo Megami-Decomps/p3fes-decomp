@@ -1946,7 +1946,7 @@ u32 fclShopUpdateSequence(void* contextArg)
     case 0x25:
         shop->state = 0x26;
         datGetShopDelivery(&scratch.delivery);
-        func_001830c0(&scratch.delivery.equipment);
+        datAddHeroEquipment(&scratch.delivery.equipment);
         datClearShopDelivery();
         FUN_003f0d60(shop->mode, scratch.delivery.bonus);
         FUN_003c7c20(0, scratch.delivery.equipment.rank, 0x11);

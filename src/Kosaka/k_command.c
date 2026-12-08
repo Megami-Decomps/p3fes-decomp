@@ -899,7 +899,7 @@ u32 K_Cmd_ADD_FIELD_OBJECT()
         {
             K_ASSERT(false, 1061);
         }
-        func_001831e0(-1, (s16)slot, &object->equipment);
+        datSetEquipmentRecord(-1, (s16)slot, &object->equipment);
         scrSetIntReturnVal(1);
     }
     else
@@ -1541,7 +1541,7 @@ u32 func_001c4e50()
         {
             K_ASSERT(false, 1682);
         }
-        func_001831e0(-1, (s16)freeSlot, item);
+        datSetEquipmentRecord(-1, (s16)freeSlot, item);
         value = scrGetIntPara(0);
         func_00177b50(value, itemIndex);
     }
@@ -1666,7 +1666,7 @@ u32 func_001c5180()
             {
                 K_ASSERT(false, 1779);
             }
-            func_001831e0(-1, (s16)freeSlot, item);
+            datSetEquipmentRecord(-1, (s16)freeSlot, item);
         }
     }
     {
@@ -1698,7 +1698,7 @@ u32 func_001c5180()
                 {
                     K_ASSERT(false, 1799);
                 }
-                func_001831e0(-1, (s16)freeSlot, item);
+                datSetEquipmentRecord(-1, (s16)freeSlot, item);
             }
         }
     }

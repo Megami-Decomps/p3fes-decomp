@@ -222,7 +222,7 @@ void FUN_00397d60(KwlnTask* task)
 }
 
 // FUN_00397EC0
-KwlnTask* FUN_00397ec0(u32 eventId, u32 variantId, u32 field14, u32 useAllocatedTables)
+KwlnTask* FUN_00397ec0(u32 eventId, u32 variantId, u32 subVariantId, u32 useAllocatedTables)
 {
     EvtPMReaderWork* reader;
 
@@ -230,14 +230,14 @@ KwlnTask* FUN_00397ec0(u32 eventId, u32 variantId, u32 field14, u32 useAllocated
     memset(reader, 0, 0x40);
     reader->eventId = eventId;
     reader->variantId = variantId;
-    reader->field14 = field14;
+    reader->subVariantId = subVariantId;
     reader->useAllocatedTables = useAllocatedTables;
     reader->loadDirectory = 0;
     return kwlnTaskInitEx("evtPMFileReader", 0xf, 1, 1, FUN_00397950, FUN_00397d60, reader);
 }
 
 // FUN_00397F80
-KwlnTask* FUN_00397f80(u32 eventId, u32 variantId, u32 field14, u32 useAllocatedTables)
+KwlnTask* FUN_00397f80(u32 eventId, u32 variantId, u32 subVariantId, u32 useAllocatedTables)
 {
     EvtPMReaderWork* reader;
     KwlnTask* task;
@@ -246,7 +246,7 @@ KwlnTask* FUN_00397f80(u32 eventId, u32 variantId, u32 field14, u32 useAllocated
     memset(reader, 0, 0x40);
     reader->eventId = eventId;
     reader->variantId = variantId;
-    reader->field14 = field14;
+    reader->subVariantId = subVariantId;
     reader->useAllocatedTables = useAllocatedTables;
     reader->loadDirectory = 0;
     task = kwlnTaskInitEx("evtPMFileReader", 0xf, 1, 1, FUN_00397950, FUN_00397d60, reader);
@@ -370,7 +370,7 @@ u32 func_003982d0(KwlnTask* task)
     }
 
     reader = (EvtPMReaderWork*)kwlnTaskGetWorkData(task);
-    found = FUN_003bd8b0(reader->eventId, reader->variantId, reader->field14);
+    found = FUN_003bd8b0(reader->eventId, reader->variantId, reader->subVariantId);
     if (found != -1)
     {
         return 1;

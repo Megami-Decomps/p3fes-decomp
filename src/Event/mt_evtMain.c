@@ -108,7 +108,7 @@ void FUN_0038b960(EvtEventWork* work, s32 frame, s32 delta);
 void FUN_0038bc70(EvtEventWork* work, s32 from, s32 delta);
 void FUN_00393f30(EvtEventWork* work, void* (*update)(KwlnTask* task));
 void FUN_0038b140(struct EvtLightBurst* burst);
-KwlnTask* FUN_00397f80(u32 eventId, u32 variantId, u32 field14, u32 useAllocatedTables);
+KwlnTask* FUN_00397f80(u32 eventId, u32 variantId, u32 subVariantId, u32 useAllocatedTables);
 u32 evtCutinGetSequenceIndex(EvtEventWork* work);
 void FUN_00361070(EvtEventWork* work);
 extern EvtMotionMatrix D_00958440;
@@ -6854,8 +6854,8 @@ void* FUN_0036db20(KwlnTask* task)
             FUN_003890e0(work);
         }
         if (FUN_00397520(work, &count) == 1) {
-            if (record->field14 < count && record->field14 >= 0) {
-                evtCutinSetSequenceIndex(work, record->field14);
+            if (record->subVariantId < count && record->subVariantId >= 0) {
+                evtCutinSetSequenceIndex(work, record->subVariantId);
                 FUN_00393f30(work, FUN_0036e690);
             }
         }
@@ -7246,7 +7246,7 @@ void* FUN_0036ee30(KwlnTask* task)
         record = FUN_003980e0(work->slots.eventTask);
         FUN_00386e20(work, record->eventId);
         FUN_00386e40(work, record->variantId);
-        evtCutinSetSequenceIndex(work, record->field14);
+        evtCutinSetSequenceIndex(work, record->subVariantId);
     }
     major = FUN_00386e10(work);
     FUN_00523ac8(work->eventName, "E%3d_%03d", major, FUN_00386e30(work));

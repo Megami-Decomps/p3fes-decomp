@@ -18,8 +18,8 @@ typedef struct DatEquipment
     u8 unk_12[2];    // 0x12
 } DatEquipment;
 
-u32 func_00182c50(s16 id, DatEquipment* out);
-u32 func_001830c0(const DatEquipment* record);
-u32 func_001831e0(s16 pcId, s16 slot, const DatEquipment* record);
+u32 datCreateEquipmentPlain(s16 id, DatEquipment* out);
+u32 datAddHeroEquipment(const DatEquipment* record);
+u32 datSetEquipmentRecord(s16 pcId, s16 slot, const DatEquipment* record);
 
 #endif

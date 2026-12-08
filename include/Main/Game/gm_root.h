@@ -16,7 +16,7 @@ typedef struct GmRootWork
     s32 unk_04;               // 0x04
     KwlnTask* task;           // 0x08
     KwlnTask* openingTask;    // 0x0c, opRootCreateTask
-    KwlnTask* calendarTask;   // 0x10, clndCreateTask / func_00182750 / func_0017fad0
+    KwlnTask* calendarTask;   // 0x10, clndCreateTask / clndCreateAigesCalendarTask / clndCreateNewGameTask
     u32 unk_14;               // 0x14, opaque task result
     u8 unkData[0x10];         // 0x18
     KwlnTask* chkMemcardTask; // 0x28

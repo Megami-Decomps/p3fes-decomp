@@ -36,17 +36,17 @@ typedef struct ComuSasoiBlackout
     u8 endDay;     // 0x04
 } ComuSasoiBlackout;
 
-// A scheduled social-link event for a calendar day and time.
-typedef struct ComuSasoiTimeEvent
+// A class scene scheduled for a calendar day and period (event 0x325 / 0x326 / 0x327).
+typedef struct ComuClassEvent
 {
     u8 month;
     u8 day;
     u8 unk02[2];
-    s32 evening;  // 0 for phase 2, nonzero for phase 4
+    s32 afternoon;  // 0 = the morning period (time 2), nonzero = the afternoon (time 4)
     u16 eventId;
     u8 arg1;
     u8 arg2;
-} ComuSasoiTimeEvent;
+} ComuClassEvent;
 
 // Three halfwords copied together by the invitation builder (003BE410, 003BE4B8, FUN_003be2a0). Retail copies them as halfwords
 // and, for one source table, clears the byte at 0x05 afterwards.

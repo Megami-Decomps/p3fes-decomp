@@ -1834,7 +1834,7 @@ void FUN_00169B90(MaestroBlobNode** resources, CampPair position, CampEquipmentW
 #pragma opt_lifetimes on
 /* Item discard screen task (scrComu): loads the sprite archives, lists the hero's items, and on Cross asks for confirmation;
  * a confirmed discard clears the item, rebuilds the list and keeps the cursor in range, then hands every carried equipment
- * record back to the shared inventory (func_001830c0) before closing. */
+ * record back to the shared inventory (datAddHeroEquipment) before closing. */
 // FUN_00169470
 void* FUN_00169470(KwlnTask* task)
 {
@@ -1956,7 +1956,7 @@ void* FUN_00169470(KwlnTask* task)
                         record.defense = datGetEquipmentDefense(-1, i);
                         record.evasion = datGetEquipmentEvasion(-1, i);
                         datSetEquipmentId(-1, i, 0);
-                        func_001830c0(&record);
+                        datAddHeroEquipment(&record);
                     }
                 }
                 brItem0025f570();
@@ -2175,7 +2175,7 @@ u32 FUN_0016A030(void)
                 record.defense = datGetEquipmentDefense(owner, i);
                 record.evasion = datGetEquipmentEvasion(owner, i);
                 datSetEquipmentId(owner, i, 0);
-                func_001830c0(&record);
+                datAddHeroEquipment(&record);
             }
         }
         sCampItemDiscardTask = NULL;

@@ -51,7 +51,7 @@ void K_FldDungeon_DestroyBattleEffectTasks(void);
 s32 K_FldFrame_StartEplSlot(KwlnTask* eplTask, void* data);
 KwlnTask* func_001ba5f0(KwlnTask* parentTask, u16 majorId, u16 minorId, u16 param_4,
                          u16 param_5, u16 param_6, u32 flags, u8 param_8, u8 param_9,
-                         s16 param_10, s32 eventId, s32 variantId, s32 field14,
+                         s16 param_10, s32 eventId, s32 variantId, s32 subVariantId,
                          s32 useAllocatedTables);
 void func_001baa50(KwlnTask* fldRootTask, u32 enabled);
 
@@ -96,7 +96,7 @@ typedef struct
     u8 unkData[0x0c];
     u32 eventId; // 0x0c. Event id: the event reader's eventId (SeqField2.eventId in k_sequence.c)
     u32 variantId; // 0x10. Variant id: the event reader's variantId
-    u32 unk_14;
+    u32 subVariantId; // 0x14. The event reader's sub-variant id
     u32 unk_18;
 } SocialLinkSequenceData;
 #include "Kosaka/Field/k_event.h"
@@ -2953,7 +2953,7 @@ u32 FUN_001c2160(void)
     datSetActiveSocialLink(0xff);
     data.eventId = (u32)scrGetIntPara(0);
     data.variantId = (u32)scrGetIntPara(1);
-    data.unk_14 = (u32)scrGetIntPara(2);
+    data.subVariantId = (u32)scrGetIntPara(2);
 
     cmdTimer = scrGetCmdTimer();
     if (cmdTimer == 0)
@@ -2983,7 +2983,7 @@ u32 FUN_001c2240(void)
     datSetActiveSocialLink((s16)socialLink);
     data.eventId = (u32)scrGetIntPara(0);
     data.variantId = (u32)scrGetIntPara(1);
-    data.unk_14 = (u32)scrGetIntPara(2);
+    data.subVariantId = (u32)scrGetIntPara(2);
 
     cmdTimer = scrGetCmdTimer();
     if (cmdTimer == 0)

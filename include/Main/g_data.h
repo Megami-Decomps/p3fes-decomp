@@ -251,7 +251,7 @@ typedef struct DatPcLevelStat
 // 005dc1e0. One row per level 1..99, one record per pcId
 extern const DatPcLevelStat gPcLevelStats[MAX_CHARACTER_LEVEL][PC_MAX];
 
-// 0x10 bytes. Percent weights of the ranks of one roll table (func_00182810 reads weights[1] to weights[4])
+// 0x10 bytes. Percent weights of the ranks of one roll table (datRollEquipmentRank reads weights[1] to weights[4])
 typedef struct DatRankWeightRow
 {
     u8 weights[0x10];
@@ -267,15 +267,15 @@ typedef struct DatStatRangeRow
     } ranges[8];
 } DatStatRangeRow;
 
-// 0x20 bytes. Sixteen {chance, rank} pairs: datRollRank adds the chances up until the roll is reached and returns that rank
-typedef struct DatRankRollRow
+// 0x20 bytes. Sixteen {chance, effect} pairs: datRollEquipmentEffect adds the chances up until the roll is reached and returns that effect (stored in DatEquipment.effect)
+typedef struct DatEffectRollRow
 {
     struct
     {
         u8 chance;
-        u8 rank;
+        u8 effect;
     } entries[16];
-} DatRankRollRow;
+} DatEffectRollRow;
 
 // 8 bytes. Price multiplier of an equipment effect
 typedef struct DatEffectPricingRow
@@ -303,7 +303,7 @@ extern DatAccessoryRecord* gDatAccessoryRecords;      // 007cdfd4. Ids 3000 to 3
 extern DatRankWeightRow* gDatRankWeightRows;  // 007cdfc4
 extern DatStatRangeRow* gDatStatRangeRows;    // 007cdfc0
 extern DatEffectPricingRow* gDatEffectPricingRows; // 007cdfc8
-extern DatRankRollRow* gDatRankRollRows;      // 007cdfb4
+extern DatEffectRollRow* gDatEffectRollRows;      // 007cdfb4
 
 // 0x2c8 bytes at 00833bb0, right before gEquipmentStock: the copies of the two hero names with the full name built from them,
 // and the 0x258-byte block that save chunk 0x1001 stores
@@ -508,7 +508,7 @@ u8 datLevelFromExp(s32 exp);
 
 void datResetSocialLinkDaysToReverse(s32 socialLink);
 
-u8 datRollRank(u8 unused1, u32 unused2, u16 rollTableIndex);
+u8 datRollEquipmentEffect(u8 unused1, u32 unused2, u16 rollTableIndex);
 
 void FUN_00172820(s32 pcId);
 

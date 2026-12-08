@@ -211,7 +211,7 @@ u32 scrComuStartEventSequence(int* startedFlag)
             entry = &state->prompts[idx - 1];
             req.eventId = entry->eventId;
             req.variantId = entry->arg;
-            req.unk_14 = entry->flag;
+            req.subVariantId = entry->flag;
             *startedFlag = 1;
             adminiChangeSeq(3, &req, 0x1c, 0);
         }
@@ -297,7 +297,7 @@ u32 scrComuEndActiveLink(void)
             datSetActiveSocialLink(0xff);
             req.eventId = c;
             req.variantId = b;
-            req.unk_14 = a;
+            req.subVariantId = a;
             adminiChangeSeq(3, &req, 0x1c, 0);
         }
     } else {

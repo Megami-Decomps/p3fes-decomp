@@ -1097,7 +1097,7 @@ typedef struct
     u8 unkData[12]; // 0x00
     u32 eventId;    // 0x0c
     u32 variantId;  // 0x10. Variant id: the event reader's variantId (the prompt entry's arg / the output of FUN_003bffa0)
-    u32 unk_14;     // 0x14
+    u32 subVariantId; // 0x14. The event reader's sub-variant id
 } ScrComuEventReq;
 
 

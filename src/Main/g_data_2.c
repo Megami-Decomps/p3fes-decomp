@@ -1065,8 +1065,8 @@ void FUN_0017af20(u16 id)
     }
     else
     {
-        func_001828d0((s16)id, &record);
-        func_001830c0(&record);
+        datCreateEquipmentRolled((s16)id, &record);
+        datAddHeroEquipment(&record);
     }
 }
 

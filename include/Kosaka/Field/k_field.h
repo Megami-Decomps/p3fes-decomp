@@ -141,7 +141,7 @@ typedef struct FldRootWork
     u32 state;                    // 0x00
     u32 unk_04;                   // 0x04
     u32 shouldShutdown;           // 0x08
-    s32 eventId;                  // 0x0c. Event id handed to the event reader FUN_00397ec0(eventId, variantId, field14, useAllocatedTables) by func_001ba5f0 (its param11); stored only, never read back
+    s32 eventId;                  // 0x0c. Event id handed to the event reader FUN_00397ec0(eventId, variantId, subVariantId, useAllocatedTables) by func_001ba5f0 (its param11); stored only, never read back
     u16 majorId;                  // 0x10
     u16 minorId;                  // 0x12
     u16 archiveId;                // 0x14
@@ -156,7 +156,7 @@ typedef struct FldRootWork
     KwlnTask* sceneResource;      // 0x38. Event reader task (FUN_00397ec0); 0 for a plain field
     KwlnTask* transitionTask;     // 0x3c
     KwlnTask* loadRequest;        // 0x40. Script task of the field scripts being loaded
-    KwlnTask* calendarTask;       // 0x44
+    KwlnTask* nowLoadingTask;     // 0x44. The NOW LOADING icon task (nowLoadingCreateTask)
     KwlnTask* spawnTask;          // 0x48
     u16 transitionMajorId;        // 0x4c
     u16 transitionMinorId;        // 0x4e

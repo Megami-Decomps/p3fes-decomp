@@ -161,7 +161,7 @@ typedef struct ComuTable
     ComuSasoiLevelBlock* copy1[COMU_TABLE_COPY_SIZE];  // 0x4f8. data[0x20..0x3d]: per-link level prompts
     void* copy2[COMU_TABLE_COPY_SIZE];         // 0x570. data[0x40..0x5d]
     SiteibiEventTable siteibi;                 // 0x5e8. data[0x60]: dated events (0x18 bytes each)
-    ComuTableRef physicalConditions;           // 0x5f0. data[0x6a], size / 4 (func_003bd890): CalendarDateRecord {month, day, event, condition} rows; func_00180030 calls datSetPhysicalCondition(event, condition) on the matching date, clndPcHasEventToday tests event == pcId
+    ComuTableRef physicalConditions;           // 0x5f0. data[0x6a], size / 4 (func_003bd890): CalendarDateRecord {month, day, pcId, condition} rows; clndApplyScheduledConditions calls datSetPhysicalCondition(pcId, condition) on the matching date, clndPcHasEventToday tests the pcId
     ComuTableRef flagChanges;                  // 0x5f8. data[0x6b], size / 6 (func_003bd8a0): CalendarFlagRecord {month, day, setFlag, clearFlag} rows, the flag changes that apply on a calendar date
     ComuCommandRow* commands;                  // 0x600. data[0x70]
     s32 commandCount;                          // 0x604
@@ -176,8 +176,8 @@ typedef struct ComuTable
     s32 slotCount;                             // 0x654
     ComuRequirementRow* requirements;          // 0x658. data[0x75]
     s32 requirementCount;                      // 0x65c. size / 2
-    ComuSasoiTimeEvent* timeEvents;            // 0x660. data[0x7d]
-    s32 timeEventCount;                        // 0x664
+    ComuClassEvent* classEvents;               // 0x660. data[0x7d]: the class scenes of the calendar
+    s32 classEventCount;                       // 0x664
     ComuScheduleRow* schedule;                 // 0x668. data[0x80]
     s32 scheduleCount;                         // 0x66c
     void* unk_670;                             // 0x670. data[0x81]

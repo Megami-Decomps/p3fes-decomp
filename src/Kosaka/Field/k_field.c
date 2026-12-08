@@ -54,7 +54,7 @@ extern s32 K_FldFrame_CtlGetZGrid(KwlnTask* collisCtlTask);
 extern void Y_TimeLimit_Stop(void);
 extern void H_Snd_StopBgmFade(s16 fadeDuration);
 extern u8 func_00109f60(s16 channelIndex, s16 mappedChannelIndex);
-extern void clnd00187ea0(KwlnTask* task);
+extern void nowLoadingRequestFadeOut(KwlnTask* task);
 extern void K_FldDungeon_DestroyBattleEffectTasks(void);
 extern void FUN_003c8f70(void);
 extern void func_003c8f40(void);
@@ -64,7 +64,7 @@ extern void* K_VPad_RequestFieldScript(u16 majorId);
 extern s32 K_VPad_InstallFieldScript(void* request, u16 majorId);
 extern u32 K_FldEvent_RequestTableData(u16 majorId, u16 minorId);
 extern u32 K_FldEvent_InstallTableData(void* request);
-extern KwlnTask* func_00187e20(void);
+extern KwlnTask* nowLoadingCreateTask(void);
 extern KwlnTask* K_FldCamera_CreateFieldCameraControlerTask(KwlnTask* parent);
 extern s32 K_FldUnit_SetupPcUnits(void);
 extern void func_001aa1b0(void);
@@ -258,7 +258,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                 work->altMinorId = K_Fldrc_GetAltMinorId(work->majorId, work->minorId);
                 FUN_003b5980(work->altMinorId);
             }
-            work->calendarTask = func_00187e20();
+            work->nowLoadingTask = nowLoadingCreateTask();
             work->state++;
             // fall through
         case 5:
@@ -323,8 +323,8 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                     func_001a9850();
                 }
                 func_001aa1b0();
-                clnd00187ea0(work->calendarTask);
-                work->calendarTask = 0;
+                nowLoadingRequestFadeOut(work->nowLoadingTask);
+                work->nowLoadingTask = 0;
                 work->transitionTask = func_0036f3b0(fldRootTask, work->sceneResource);
                 work->state = 14;
             }
@@ -440,8 +440,8 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                 func_00188650();
             }
             func_001b9140(work->majorId, work->minorId);
-            clnd00187ea0(work->calendarTask);
-            work->calendarTask = 0;
+            nowLoadingRequestFadeOut(work->nowLoadingTask);
+            work->nowLoadingTask = 0;
             H_Fade_FadeIn();
             if (work->majorId == FLD_MAJOR_DUNGEON && work->minorId == FLD_MINOR_DUNGEON_FIRST_FLOOR)
             {
@@ -603,9 +603,9 @@ void K_Field_DestroyRootTask(KwlnTask* fldRootTask)
     FldRootWork* work;
 
     work = (FldRootWork*)fldRootTask->workData;
-    if (work->calendarTask != 0)
+    if (work->nowLoadingTask != 0)
     {
-        clnd00187ea0(work->calendarTask);
+        nowLoadingRequestFadeOut(work->nowLoadingTask);
     }
     FUN_0045a430(1);
     FUN_0045af70(1);
@@ -661,7 +661,7 @@ void K_Field_DestroyRootTask(KwlnTask* fldRootTask)
 KwlnTask* func_001ba5f0(KwlnTask* parentTask, u16 majorId, u16 minorId,
                         u16 param4, u16 param5, u16 param6, u32 flags,
                         u8 param8, u8 param9, s16 param10, s32 eventId,
-                        s32 variantId, s32 field14, s32 useAllocatedTables)
+                        s32 variantId, s32 subVariantId, s32 useAllocatedTables)
 {
     KwlnTask* fldRootTask;
     FldRootWork* workData;
@@ -684,7 +684,7 @@ KwlnTask* func_001ba5f0(KwlnTask* parentTask, u16 majorId, u16 minorId,
     sField.rootTask = fldRootTask;
     if (eventId >= 1)
     {
-        workData->sceneResource = FUN_00397ec0(eventId, variantId, field14, useAllocatedTables);
+        workData->sceneResource = FUN_00397ec0(eventId, variantId, subVariantId, useAllocatedTables);
         workData->state = 0;
         workData->eventId = eventId;
     }

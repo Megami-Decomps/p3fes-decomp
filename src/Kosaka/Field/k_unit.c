@@ -80,7 +80,7 @@ extern void func_001a92d0(void* task, void* handle, const RwV3d* pos);
 extern void K_FldFrame_SetEplSlotStatus(void* task, void* handle, u32 value);
 extern void K_FldFrame_StopEplSlot(void* task, void* handle);
 extern void* K_FldFrame_CreateCollisMoverTask(u32 parent, void* resource);
-extern u32 func_001828d0(s16 id, DatEquipment* out);
+extern u32 datCreateEquipmentRolled(s16 id, DatEquipment* out);
 extern KwlnTask* func_001d40e0(KwlnTask* parent, FldUnit* unit);
 extern void K_FldFrame_CtlSetPosition(KwlnTask* collisCtlTask, const RwV3d* position);
 extern void K_Abort(const char* message, const char* file, s32 line);
@@ -1884,17 +1884,17 @@ void func_001d1fa0(void)
         {
             if (spawnId >= ITEM_FIRST)
             {
-                func_001828d0(spawnId, &object->equipment);
+                datCreateEquipmentRolled(spawnId, &object->equipment);
             }
             else
             {
                 if (work->variant == 0)
                 {
-                    func_001828d0(spawnId, &object->equipment);
+                    datCreateEquipmentRolled(spawnId, &object->equipment);
                 }
                 else
                 {
-                    func_00182d90(spawnId, 2, work->variant, &object->equipment);
+                    datCreateEquipmentWithRank(spawnId, 2, work->variant, &object->equipment);
                 }
             }
         }

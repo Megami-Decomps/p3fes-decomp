@@ -48,7 +48,7 @@ typedef struct ComuTimerSeqReq
     u8 unk_00[0x0c]; // 0x00
     u32 eventId;     // 0x0c
     u32 variantId;   // 0x10. Variant id: the event reader's variantId (writers store 1, 2, 4 or a prompt argument)
-    u32 unk_14;      // 0x14
+    u32 subVariantId; // 0x14. The event reader's sub-variant (ComuLookupRow.subVariant): a social link id or a scene argument
     u32 unk_18;      // 0x18
 } ComuTimerSeqReq;
 
