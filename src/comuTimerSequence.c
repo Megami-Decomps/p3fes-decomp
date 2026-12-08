@@ -18,6 +18,7 @@
 #include "Main/admini.h"
 #include "Main/Battle/Data/datCalc.h"
 #include "Event/Fcl/fclCombineTypes.h"
+#include "pcId.h"
 typedef u32 undefined3;
 typedef u32 int3;
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
@@ -502,7 +503,7 @@ void* FUN_003c0570(KwlnTask* task)
         if (ComuTimerWork_Tick(work)) {
             month = clndGetCurrentMonth();
             day = clndGetCurrentDay();
-            if (month == 4 && day == 0x15) {
+            if (month == CALENDAR_MONTH_APRIL && day == 0x15) {
                 datSetFlagOn(0x24);
                 DAT_007ce670 = 0;
                 memset(&reqApr21, 0, sizeof(reqApr21));
@@ -511,7 +512,7 @@ void* FUN_003c0570(KwlnTask* task)
                 reqApr21.unk_14 = 0;
                 adminiChangeSeq(3, &reqApr21, 0x1c, 0);
                 work->state = 2;
-            } else if (month == 4 && day == 0x1b) {
+            } else if (month == CALENDAR_MONTH_APRIL && day == 0x1b) {
                 datSetFlagOn(0x10a);
                 DAT_007ce670 = 0;
                 memset(&reqApr27, 0, sizeof(reqApr27));
@@ -630,7 +631,7 @@ void* FUN_003c0b30(KwlnTask* task)
     void* next;
 
     work = kwlnTaskGetWorkData(task);
-    datGetPhysicalCondition(1);
+    datGetPhysicalCondition(PC_HERO);
     if (datIsFlagSet(0xbde) == 1) {
         ComuTimerWork_Reset(work);
         next = (void*)FUN_003c09a0;
@@ -718,7 +719,7 @@ u32 FUN_003c0db0(u32* eventId, u32* eventArg1, u32* eventArg2)
         row = &events[index];
         if (month == row->month && day == row->day) {
             if (row->evening == 0) {
-                if (phase == 2) {
+                if (phase == CALENDAR_TIME_MORNING) {
                     // Output writes can alias the schedule pointer; retail reloads it.
                     *eventId = row->eventId;
                     events = data->timeEvents;
@@ -727,7 +728,7 @@ u32 FUN_003c0db0(u32* eventId, u32* eventArg1, u32* eventArg2)
                     *eventArg2 = events[index].arg2;
                     return 1;
                 }
-            } else if (phase == 4) {
+            } else if (phase == CALENDAR_TIME_AFTERNOON) {
                 *eventId = row->eventId;
                 events = data->timeEvents;
                 *eventArg1 = events[index].arg1;
@@ -763,7 +764,7 @@ void* FUN_003c0f20(KwlnTask* task)
     switch (work->state) {
     case 0:
         kind = datGetTime();
-        if (kind == 4 && datIsFlagSet(0x98c) == 1) {
+        if (kind == CALENDAR_TIME_AFTERNOON && datIsFlagSet(0x98c) == 1) {
             return KWLNTASK_STOP;
         }
         work->timer = 0;
@@ -794,7 +795,7 @@ void* FUN_003c0f20(KwlnTask* task)
         break;
     case 3:
         kind = datGetTime();
-        if (kind == 2) {
+        if (kind == CALENDAR_TIME_MORNING) {
             datSetFlagOn(0x98c);
         }
         return KWLNTASK_STOP;
@@ -1083,7 +1084,7 @@ u32 comuTimerCreateProcessTask(KwlnTask* parent, u32 kind)
         if (func_0017e050(100, month, day) == 1) {
             FUN_003bec50();
             step = FUN_003c0d20;
-        } else if (clndGetCurrentWeekDay() != 6 && func_0017e050(100, month, day) == 0) {
+        } else if (clndGetCurrentWeekDay() != CALENDAR_DAY_SATURDAY && func_0017e050(100, month, day) == 0) {
             step = FUN_003c0f20;
         }
         break;

@@ -19,6 +19,7 @@
 #include "Event/mt_evtLoadSave.h"
 #include "Event/mt_evtCutin.h"
 #include "nmCmdList.h"
+#include "pcId.h"
 
 // Selected child of the node being edited. Retail evidence: FUN_00361830 (0x361830,
 // above) is the out-of-line copy that mt_evtMenu.c calls with jal, while the commit
@@ -1460,7 +1461,7 @@ void FUN_00363030(EvtNode* node, EvtChildNode* child, s32 frame, EvtEventWork* w
             u32 condition;
             s32 value;
 
-            condition = datGetPhysicalCondition(1) & 0xffff;
+            condition = datGetPhysicalCondition(PC_HERO) & 0xffff;
             value = -1;
             switch (condition) {
             case 0:
@@ -1952,7 +1953,7 @@ void FUN_003638e0(EvtNode* node, EvtChildNode* next, EvtChildNode* active, s32 f
     case 43:
         if (active == NULL) {
             if ((flags & 8) == 0 && frame == work->startFrame) {
-                datSetPhysicalCondition(1, work->physicalCondition);
+                datSetPhysicalCondition(PC_HERO, work->physicalCondition);
             }
         } else if (frame == active->start) {
             s32 pcId;

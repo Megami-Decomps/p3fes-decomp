@@ -6,6 +6,8 @@
 
 u32 datGetScenarioMode(void);
 #include "rw/rprandom.h"
+#include "pcId.h"
+#include "GameIds/personaIds.h"
 
 void FUN_003c45f0(NmContext* ctx);
 
@@ -13,73 +15,73 @@ void FUN_003c45f0(NmContext* ctx);
 
 static const FclCombineRule sFclCombineRules[67] = // 006a5410
 {
-    { 0x12e0, 2, 2 },
-    { 0x204, 48, 2 },
-    { 0x20a, 8, 2 },
-    { 0x20b, 62, 2 },
-    { 0x207, 28, 2 },
-    { 0x208, 34, 2 },
-    { 0x209, 21, 2 },
-    { 0x20e, 77, 2 },
-    { 0x20d, 55, 2 },
-    { 0x210, 63, 2 },
-    { 0x211, 69, 2 },
-    { 0x20c, 57, 2 },
-    { 0x213, 84, 2 },
-    { 0x12e1, 90, 2 },
-    { 0x215, 160, 2 },
-    { 0x216, 104, 2 },
-    { 0x217, 111, 2 },
-    { 0x218, 117, 2 },
-    { 0x219, 118, 2 },
-    { 0x21a, 139, 2 },
-    { 0x12e2, 138, 2 },
-    { 0x212, 140, 2 },
-    { 0x221, 97, 2 },
-    { 0x222, 29, 2 },
-    { 0x223, 10, 2 },
-    { 0x224, 64, 2 },
-    { 0x225, 107, 2 },
-    { 0x226, 113, 2 },
-    { 0x230, 147, 2 },
-    { 0x231, 151, 2 },
-    { 0x232, 155, 2 },
-    { 0x233, 163, 2 },
-    { 0x234, 158, 2 },
-    { 0x236, 169, 1 },
-    { 0x1005, 2, 2 },
-    { 0x1005, 48, 2 },
-    { 0x1005, 8, 2 },
-    { 0x1005, 62, 2 },
-    { 0x1005, 28, 2 },
-    { 0x1005, 34, 2 },
-    { 0x1005, 21, 2 },
-    { 0x1005, 77, 2 },
-    { 0x1005, 55, 2 },
-    { 0x1005, 63, 2 },
-    { 0x1005, 69, 2 },
-    { 0x1005, 57, 2 },
-    { 0x1005, 84, 2 },
-    { 0x1005, 90, 2 },
-    { 0x1005, 160, 2 },
-    { 0x1005, 104, 2 },
-    { 0x1005, 111, 2 },
-    { 0x1005, 117, 2 },
-    { 0x1005, 118, 2 },
-    { 0x1005, 139, 2 },
-    { 0x1005, 138, 2 },
-    { 0x1005, 140, 2 },
-    { 0x1005, 97, 2 },
-    { 0x1005, 29, 2 },
-    { 0x1005, 10, 2 },
-    { 0x1005, 64, 2 },
-    { 0x1005, 107, 2 },
-    { 0x1005, 113, 2 },
-    { 0x1005, 147, 2 },
-    { 0x1005, 151, 2 },
-    { 0x1005, 155, 2 },
-    { 0x1005, 163, 2 },
-    { 0x1005, 158, 2 },
+    { 0x12e0, PERSONA_SUSANO_O, 2 },
+    { 0x204, PERSONA_SURT, 2 },
+    { 0x20a, PERSONA_SCATHACH, 2 },
+    { 0x20b, PERSONA_ALILAT, 2 },
+    { 0x207, PERSONA_ODIN, 2 },
+    { 0x208, PERSONA_KOHRYU, 2 },
+    { 0x209, PERSONA_CYBELE, 2 },
+    { 0x20e, PERSONA_THOR, 2 },
+    { 0x20d, PERSONA_MELCHIZEDEK, 2 },
+    { 0x210, PERSONA_ARAHABAKI, 2 },
+    { 0x211, PERSONA_NORN, 2 },
+    { 0x20c, PERSONA_SIEGFRIED, 2 },
+    { 0x213, PERSONA_ATTIS, 2 },
+    { 0x12e1, PERSONA_THANATOS, 2 },
+    { 0x215, PERSONA_YURLUNGUR, 2 },
+    { 0x216, PERSONA_BEELZEBUB, 2 },
+    { 0x217, PERSONA_CHI_YOU, 2 },
+    { 0x218, PERSONA_HELEL, 2 },
+    { 0x219, PERSONA_SANDALPHON, 2 },
+    { 0x21a, PERSONA_ASURA, 2 },
+    { 0x12e2, PERSONA_MESSIAH, 2 },
+    { 0x212, PERSONA_METATRON, 2 },
+    { 0x221, PERSONA_PALE_RIDER, 2 },
+    { 0x222, PERSONA_KING_FROST, 2 },
+    { 0x223, PERSONA_NATA_TAISHI, 2 },
+    { 0x224, PERSONA_NEBIROS, 2 },
+    { 0x225, PERSONA_LILITH, 2 },
+    { 0x226, PERSONA_MASAKADO, 2 },
+    { 0x230, PERSONA_HUA_PO, 2 },
+    { 0x231, PERSONA_THOTH, 2 },
+    { 0x232, PERSONA_EMPUSA, 2 },
+    { 0x233, PERSONA_KARTIKEYA, 2 },
+    { 0x234, PERSONA_HELL_BIKER, 2 },
+    { 0x236, PERSONA_ORPHEUS_TELOS, 1 },
+    { 0x1005, PERSONA_SUSANO_O, 2 },
+    { 0x1005, PERSONA_SURT, 2 },
+    { 0x1005, PERSONA_SCATHACH, 2 },
+    { 0x1005, PERSONA_ALILAT, 2 },
+    { 0x1005, PERSONA_ODIN, 2 },
+    { 0x1005, PERSONA_KOHRYU, 2 },
+    { 0x1005, PERSONA_CYBELE, 2 },
+    { 0x1005, PERSONA_THOR, 2 },
+    { 0x1005, PERSONA_MELCHIZEDEK, 2 },
+    { 0x1005, PERSONA_ARAHABAKI, 2 },
+    { 0x1005, PERSONA_NORN, 2 },
+    { 0x1005, PERSONA_SIEGFRIED, 2 },
+    { 0x1005, PERSONA_ATTIS, 2 },
+    { 0x1005, PERSONA_THANATOS, 2 },
+    { 0x1005, PERSONA_YURLUNGUR, 2 },
+    { 0x1005, PERSONA_BEELZEBUB, 2 },
+    { 0x1005, PERSONA_CHI_YOU, 2 },
+    { 0x1005, PERSONA_HELEL, 2 },
+    { 0x1005, PERSONA_SANDALPHON, 2 },
+    { 0x1005, PERSONA_ASURA, 2 },
+    { 0x1005, PERSONA_MESSIAH, 2 },
+    { 0x1005, PERSONA_METATRON, 2 },
+    { 0x1005, PERSONA_PALE_RIDER, 2 },
+    { 0x1005, PERSONA_KING_FROST, 2 },
+    { 0x1005, PERSONA_NATA_TAISHI, 2 },
+    { 0x1005, PERSONA_NEBIROS, 2 },
+    { 0x1005, PERSONA_LILITH, 2 },
+    { 0x1005, PERSONA_MASAKADO, 2 },
+    { 0x1005, PERSONA_HUA_PO, 2 },
+    { 0x1005, PERSONA_THOTH, 2 },
+    { 0x1005, PERSONA_EMPUSA, 2 },
+    { 0x1005, PERSONA_KARTIKEYA, 2 },
+    { 0x1005, PERSONA_HELL_BIKER, 2 },
 };
 static const s16 sFclCombineMoonAccidentScale[30] = // 006a53d0
 {
@@ -232,33 +234,33 @@ static char sFclSkillRankMapAnswer[624] = // 006a4e10
 };
 static const s32 sFclCombinePersonaIds[38] = // 006a5630
 {
-    21, 22, 23, 24, 25, 26, 27, 28,
-    29, 30, 31, 32, 33, 34, 35, 36,
-    37, 38, 39, 40, 41, 42, 43, 44,
-    45, 46, 47, 48, 49, 50, 51, 52,
-    53, 54, 55, 56, 57, 58,
+    PERSONA_CYBELE, PERSONA_SKADI, PERSONA_HARITI, PERSONA_KALI, PERSONA_GANGA, PERSONA_TARAKA, PERSONA_LAMIA, PERSONA_ODIN,
+    PERSONA_KING_FROST, PERSONA_OKUNINUSHI, PERSONA_KINGU, PERSONA_RAJA_NAGA, PERSONA_FORNEUS, PERSONA_KOHRYU, PERSONA_MITHRA, PERSONA_DAISOUJOU,
+    PERSONA_ANANTA, PERSONA_OMOIKANE, PERSONA_PRINCIPALITY, PERSONA_RAPHAEL, PERSONA_TITANIA, PERSONA_OBERON, PERSONA_NARCISSUS, PERSONA_QUEEN_MAB,
+    PERSONA_LEANAN_SIDHE, PERSONA_PIXIE, PERSONA_URIEL, PERSONA_SURT, PERSONA_THRONE, PERSONA_ARES, PERSONA_TITAN, PERSONA_CHIMERA,
+    PERSONA_ARA_MITAMA, PERSONA_VALKYRIE, PERSONA_MELCHIZEDEK, PERSONA_DOMINION, PERSONA_SIEGFRIED, PERSONA_VIRTUE,
 };
 static FclCombineRecipe sFclRecipes2Way[2] = // 006a58c0
 {
     {
-        112,
+        PERSONA_SHIVA,
         { 0, 0 },
         {
             { 0, 0, 0, 0 },
             {
-                { 9, 0, 0, 0 }, { 133, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
+                { PERSONA_RANGDA, 0, 0, 0 }, { PERSONA_BARONG, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
                 { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
             },
         },
         { 0, 0, 0, 0 },
     },
     {
-        138,
+        PERSONA_MESSIAH,
         { 0, 0 },
         {
             { 0, 0, 0, 0 },
             {
-                { 1, 0, 0, 0 }, { 90, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
+                { PERSONA_ORPHEUS, 0, 0, 0 }, { PERSONA_THANATOS, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
                 { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
             },
         },
@@ -268,12 +270,12 @@ static FclCombineRecipe sFclRecipes2Way[2] = // 006a58c0
 static FclCombineRecipe sFclRecipes3Way[1] = // 006a5ce0
 {
     {
-        69,
+        PERSONA_NORN,
         { 0, 0 },
         {
             { 0, 0, 0, 0 },
             {
-                { 75, 0, 0, 0 }, { 72, 0, 0, 0 }, { 70, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
+                { PERSONA_CLOTHO, 0, 0, 0 }, { PERSONA_LACHESIS, 0, 0, 0 }, { PERSONA_ATROPOS, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
                 { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
             },
         },
@@ -283,96 +285,96 @@ static FclCombineRecipe sFclRecipes3Way[1] = // 006a5ce0
 static FclCombineRecipe sFclRecipesCross[8] = // 006a5d00
 {
     {
-        34,
+        PERSONA_KOHRYU,
         { 0, 0 },
         {
             { 0, 0, 0, 0 },
             {
-                { 103, 0, 0, 0 }, { 101, 0, 0, 0 }, { 100, 0, 0, 0 }, { 99, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
+                { PERSONA_GENBU, 0, 0, 0 }, { PERSONA_SEIRYU, 0, 0, 0 }, { PERSONA_SUZAKU, 0, 0, 0 }, { PERSONA_BYAKKO, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
                 { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
             },
         },
         { 0, 0, 0, 0 },
     },
     {
-        113,
+        PERSONA_MASAKADO,
         { 0, 0 },
         {
             { 0, 0, 0, 0 },
             {
-                { 78, 0, 0, 0 }, { 80, 0, 0, 0 }, { 82, 0, 0, 0 }, { 83, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
+                { PERSONA_BISHAMONTEN, 0, 0, 0 }, { PERSONA_JIKOKUTEN, 0, 0, 0 }, { PERSONA_KOUMOKUTEN, 0, 0, 0 }, { PERSONA_ZOUCHOUTEN, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
                 { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
             },
         },
         { 0, 0, 0, 0 },
     },
     {
-        140,
+        PERSONA_METATRON,
         { 0, 0 },
         {
             { 0, 0, 0, 0 },
             {
-                { 98, 0, 0, 0 }, { 47, 0, 0, 0 }, { 40, 0, 0, 0 }, { 142, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
+                { PERSONA_MICHAEL, 0, 0, 0 }, { PERSONA_URIEL, 0, 0, 0 }, { PERSONA_RAPHAEL, 0, 0, 0 }, { PERSONA_GABRIEL, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
                 { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
             },
         },
         { 0, 0, 0, 0 },
     },
     {
-        91,
+        PERSONA_ALICE,
         { 0, 0 },
         {
             { 0, 0, 0, 0 },
             {
-                { 110, 0, 0, 0 }, { 46, 0, 0, 0 }, { 10, 0, 0, 0 }, { 43, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
+                { PERSONA_LILIM, 0, 0, 0 }, { PERSONA_PIXIE, 0, 0, 0 }, { PERSONA_NATA_TAISHI, 0, 0, 0 }, { PERSONA_NARCISSUS, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
                 { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
             },
         },
         { 0, 0, 0, 0 },
     },
     {
-        127,
+        PERSONA_GIRIMEHKALA,
         { 0, 0 },
         {
             { 0, 0, 0, 0 },
             {
-                { 128, 0, 0, 0 }, { 9, 0, 0, 0 }, { 95, 0, 0, 0 }, { 26, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
+                { PERSONA_GURR, 0, 0, 0 }, { PERSONA_RANGDA, 0, 0, 0 }, { PERSONA_VETALA, 0, 0, 0 }, { PERSONA_TARAKA, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
                 { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
             },
         },
         { 0, 0, 0, 0 },
     },
     {
-        107,
+        PERSONA_LILITH,
         { 0, 0 },
         {
             { 0, 0, 0, 0 },
             {
-                { 110, 0, 0, 0 }, { 95, 0, 0, 0 }, { 108, 0, 0, 0 }, { 109, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
+                { PERSONA_LILIM, 0, 0, 0 }, { PERSONA_VETALA, 0, 0, 0 }, { PERSONA_INCUBUS, 0, 0, 0 }, { PERSONA_SUCCUBUS, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
                 { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
             },
         },
         { 0, 0, 0, 0 },
     },
     {
-        119,
+        PERSONA_BLACK_FROST,
         { 0, 0 },
         {
             { 0, 0, 0, 0 },
             {
-                { 29, 0, 0, 0 }, { 7, 0, 0, 0 }, { 6, 0, 0, 0 }, { 44, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
+                { PERSONA_KING_FROST, 0, 0, 0 }, { PERSONA_JACK_FROST, 0, 0, 0 }, { PERSONA_PYRO_JACK, 0, 0, 0 }, { PERSONA_QUEEN_MAB, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
                 { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
             },
         },
         { 0, 0, 0, 0 },
     },
     {
-        63,
+        PERSONA_ARAHABAKI,
         { 0, 0 },
         {
             { 0, 0, 0, 0 },
             {
-                { 38, 0, 0, 0 }, { 87, 0, 0, 0 }, { 30, 0, 0, 0 }, { 17, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
+                { PERSONA_OMOIKANE, 0, 0, 0 }, { PERSONA_TAKE_MINAKATA, 0, 0, 0 }, { PERSONA_OKUNINUSHI, 0, 0, 0 }, { PERSONA_KIKURI_HIME, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
                 { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
             },
         },
@@ -382,60 +384,60 @@ static FclCombineRecipe sFclRecipesCross[8] = // 006a5d00
 static FclCombineRecipe sFclRecipesPentagon[5] = // 006a5e00
 {
     {
-        36,
+        PERSONA_DAISOUJOU,
         { 0, 0 },
         {
             { 0, 0, 0, 0 },
             {
-                { 35, 0, 0, 0 }, { 53, 0, 0, 0 }, { 13, 0, 0, 0 }, { 73, 0, 0, 0 }, { 102, 0, 0, 0 }, { 0, 0, 0, 0 },
+                { PERSONA_MITHRA, 0, 0, 0 }, { PERSONA_ARA_MITAMA, 0, 0, 0 }, { PERSONA_KUSI_MITAMA, 0, 0, 0 }, { PERSONA_SAKI_MITAMA, 0, 0, 0 }, { PERSONA_NIGI_MITAMA, 0, 0, 0 }, { 0, 0, 0, 0 },
                 { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
             },
         },
         { 0, 0, 0, 0 },
     },
     {
-        84,
+        PERSONA_ATTIS,
         { 0, 0 },
         {
             { 0, 0, 0, 0 },
             {
-                { 89, 0, 0, 0 }, { 87, 0, 0, 0 }, { 86, 0, 0, 0 }, { 85, 0, 0, 0 }, { 88, 0, 0, 0 }, { 0, 0, 0, 0 },
+                { PERSONA_INUGAMI, 0, 0, 0 }, { PERSONA_TAKE_MINAKATA, 0, 0, 0 }, { PERSONA_ORTHRUS, 0, 0, 0 }, { PERSONA_VASUKI, 0, 0, 0 }, { PERSONA_UBELLURIS, 0, 0, 0 }, { 0, 0, 0, 0 },
                 { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
             },
         },
         { 0, 0, 0, 0 },
     },
     {
-        118,
+        PERSONA_SANDALPHON,
         { 0, 0 },
         {
             { 0, 0, 0, 0 },
             {
-                { 120, 0, 0, 0 }, { 100, 0, 0, 0 }, { 137, 0, 0, 0 }, { 128, 0, 0, 0 }, { 135, 0, 0, 0 },
+                { PERSONA_GARUDA, 0, 0, 0 }, { PERSONA_SUZAKU, 0, 0, 0 }, { PERSONA_YATAGARASU, 0, 0, 0 }, { PERSONA_GURR, 0, 0, 0 }, { PERSONA_HORUS, 0, 0, 0 },
                 { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
             },
         },
         { 0, 0, 0, 0 },
     },
     {
-        166,
+        PERSONA_LUCIFER,
         { 0, 0 },
         {
             { 0, 0, 0, 0 },
             {
-                { 117, 0, 0, 0 }, { 141, 0, 0, 0 }, { 104, 0, 0, 0 }, { 106, 0, 0, 0 }, { 94, 0, 0, 0 },
+                { PERSONA_HELEL, 0, 0, 0 }, { PERSONA_SATAN, 0, 0, 0 }, { PERSONA_BEELZEBUB, 0, 0, 0 }, { PERSONA_ABADDON, 0, 0, 0 }, { PERSONA_SAMAEL, 0, 0, 0 },
                 { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
             },
         },
         { 0, 0, 0, 0 },
     },
     {
-        162,
+        PERSONA_MARA,
         { 0, 0 },
         {
             { 0, 0, 0, 0 },
             {
-                { 108, 0, 0, 0 }, { 93, 0, 0, 0 }, { 161, 0, 0, 0 }, { 154, 0, 0, 0 }, { 84, 0, 0, 0 },
+                { PERSONA_INCUBUS, 0, 0, 0 }, { PERSONA_MOT, 0, 0, 0 }, { PERSONA_PAZUZU, 0, 0, 0 }, { PERSONA_KUMBHANDA, 0, 0, 0 }, { PERSONA_ATTIS, 0, 0, 0 },
                 { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
             },
         },
@@ -445,61 +447,61 @@ static FclCombineRecipe sFclRecipesPentagon[5] = // 006a5e00
 static FclCombineRecipe sFclRecipesHexagon[5] = // 006a5ea0
 {
     {
-        2,
+        PERSONA_SUSANO_O,
         { 0, 0 },
         {
             { 0, 0, 0, 0 },
             {
-                { 1, 0, 0, 0 }, { 129, 0, 0, 0 }, { 12, 0, 0, 0 }, { 119, 0, 0, 0 }, { 65, 0, 0, 0 }, { 4, 0, 0, 0 },
+                { PERSONA_ORPHEUS, 0, 0, 0 }, { PERSONA_LEGION, 0, 0, 0 }, { PERSONA_OSE, 0, 0, 0 }, { PERSONA_BLACK_FROST, 0, 0, 0 }, { PERSONA_DECARABIA, 0, 0, 0 }, { PERSONA_LOKI, 0, 0, 0 },
                 { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
             },
         },
         { 0, 0, 0, 0 },
     },
     {
-        139,
+        PERSONA_ASURA,
         { 0, 0 },
         {
             { 0, 0, 0, 0 },
             {
-                { 137, 0, 0, 0 }, { 136, 0, 0, 0 }, { 134, 0, 0, 0 }, { 135, 0, 0, 0 }, { 165, 0, 0, 0 },
-                { 132, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
+                { PERSONA_YATAGARASU, 0, 0, 0 }, { PERSONA_QUETZALCOATL, 0, 0, 0 }, { PERSONA_JATAYU, 0, 0, 0 }, { PERSONA_HORUS, 0, 0, 0 }, { PERSONA_SUPARNA, 0, 0, 0 },
+                { PERSONA_VISHNU, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
             },
         },
         { 0, 0, 0, 0 },
     },
     {
-        104,
+        PERSONA_BEELZEBUB,
         { 0, 0 },
         {
             { 0, 0, 0, 0 },
             {
-                { 164, 0, 0, 0 }, { 108, 0, 0, 0 }, { 109, 0, 0, 0 }, { 161, 0, 0, 0 }, { 107, 0, 0, 0 },
-                { 106, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
+                { PERSONA_BAAL_ZEBUL, 0, 0, 0 }, { PERSONA_INCUBUS, 0, 0, 0 }, { PERSONA_SUCCUBUS, 0, 0, 0 }, { PERSONA_PAZUZU, 0, 0, 0 }, { PERSONA_LILITH, 0, 0, 0 },
+                { PERSONA_ABADDON, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
             },
         },
         { 0, 0, 0, 0 },
     },
     {
-        90,
+        PERSONA_THANATOS,
         { 0, 0 },
         {
             { 0, 0, 0, 0 },
             {
-                { 159, 0, 0, 0 }, { 97, 0, 0, 0 }, { 96, 0, 0, 0 }, { 94, 0, 0, 0 }, { 93, 0, 0, 0 }, { 91, 0, 0, 0 },
+                { PERSONA_GHOUL, 0, 0, 0 }, { PERSONA_PALE_RIDER, 0, 0, 0 }, { PERSONA_LOA, 0, 0, 0 }, { PERSONA_SAMAEL, 0, 0, 0 }, { PERSONA_MOT, 0, 0, 0 }, { PERSONA_ALICE, 0, 0, 0 },
                 { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
             },
         },
         { 0, 0, 0, 0 },
     },
     {
-        169,
+        PERSONA_ORPHEUS_TELOS,
         { 0, 0 },
         {
             { 0, 0, 0, 0 },
             {
-                { 90, 0, 0, 0 }, { 139, 0, 0, 0 }, { 111, 0, 0, 0 }, { 140, 0, 0, 0 }, { 117, 0, 0, 0 },
-                { 138, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
+                { PERSONA_THANATOS, 0, 0, 0 }, { PERSONA_ASURA, 0, 0, 0 }, { PERSONA_CHI_YOU, 0, 0, 0 }, { PERSONA_METATRON, 0, 0, 0 }, { PERSONA_HELEL, 0, 0, 0 },
+                { PERSONA_MESSIAH, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
             },
         },
         { 0, 0, 0, 0 },
@@ -1068,7 +1070,7 @@ u8 FUN_003d6ae0(FclCombineResult* result, s32 kind, FclCombineEntry** inputs)
     /* The fusion entry is the common persona header. */
     fclCombineMisc003d7a30(&result->persona, inputs, counts[kind]);
     level = result->persona.level;
-    if (datGetLevel(1) < level) {
+    if (datGetLevel(PC_HERO) < level) {
         result->flags |= 2;
     }
     for (i = 0; i < PERSONA_STAT_MAX; i++) {
@@ -1219,7 +1221,7 @@ u32 FUN_003d6f80(FclCombineResult *output, FclCombineResult *base, void *party)
     do {
         do {
             arcana = fclCombineRollBounded(0x13) + 2;
-            target = (u8)datGetLevel(1) + fclCombineRollBounded(0xc) - 10;
+            target = (u8)datGetLevel(PC_HERO) + fclCombineRollBounded(0xc) - 10;
             if (target <= 0) {
                 target = 1;
             } else if (target > 99) {
@@ -1233,7 +1235,7 @@ u32 FUN_003d6f80(FclCombineResult *output, FclCombineResult *base, void *party)
     }
     func_00176680(&output->persona, personaId);
     personaLevel = output->persona.level;
-    level = datGetLevel(1);
+    level = datGetLevel(PC_HERO);
     if (fclCombineLevelWithinWindow(personaLevel, level) == 0) {
         return 0;
     }
@@ -1258,7 +1260,7 @@ u32 FUN_003d71d0(FclCombineResult* result, FclCombineResult* base, u16* partyIds
         K_Assert("fclCombineMisc.c", 0x2e5);
     }
     memset(result, 0, sizeof(FclCombineResult));
-    level = datGetLevel(1);
+    level = datGetLevel(PC_HERO);
     personaId = FUN_003d7da0(1, level + 3, partyIds);
     if (personaId == 0) {
         return 0;
@@ -1296,7 +1298,7 @@ u32 FUN_003d72f0(DatPersonaWork *persona)
     s32 rate;
 
     datGetSocialLinkLevel(func_0016deb0(gPersonaTable[persona->id].arcana));
-    level = datGetLevel(1);
+    level = datGetLevel(PC_HERO);
     if (level < 10) {
         return 0;
     }

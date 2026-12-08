@@ -11,6 +11,7 @@
 #include "Kosaka/k_assert.h"
 #include "fr_font_internal.h"
 #include "itfMesCallees.h"
+#include "pcId.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 void nmMesWindowReleaseHandle(int index);
 typedef u32 undefined3;
@@ -1172,7 +1173,7 @@ u32 FUN_003c7e50(s32 x, s32 y, f32 scale, u32 color, s32 style, s32 effect, u32 
         return 0;
     }
     case 2: {
-        s32 itemId = (u16)datGetEquipmentId(1, item);
+        s32 itemId = (u16)datGetEquipmentId(PC_HERO, item);
         s32 itemClass = func_00171250(itemId);
         s32 index = itemTables[itemClass];
         handle = sNmItemMessageHandles[index];
@@ -1181,10 +1182,10 @@ u32 FUN_003c7e50(s32 x, s32 y, f32 scale, u32 color, s32 style, s32 effect, u32 
             return 0;
         }
         effectCount = FUN_003a51a0(sNmItemMessageHandles[4]);
-        if (effectCount < datGetEquipmentEffect(1, item)) {
+        if (effectCount < datGetEquipmentEffect(PC_HERO, item)) {
             return 0;
         }
-        FUN_003a56f0(x, y, scale, color, style, effect, 1, handle, record, sNmItemMessageHandles[4], datGetEquipmentEffect(1, item));
+        FUN_003a56f0(x, y, scale, color, style, effect, 1, handle, record, sNmItemMessageHandles[4], datGetEquipmentEffect(PC_HERO, item));
         return 0;
     }
     default:

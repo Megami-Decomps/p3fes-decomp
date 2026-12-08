@@ -28,6 +28,9 @@
 #include "Main/Battle/Cmd/bp_res.h"
 #include "Battle/btlSupport.h"
 #include "Main/Battle/Cmd/bpe_main.h"
+#include "Main/Battle/Data/datUnit.h"
+#include "pcId.h"
+#include "GameIds/skillIds.h"
 
 void basRequestAnalyze(u32 unitId);
 u32 basIsAnalyzePending(void);
@@ -614,7 +617,7 @@ void bcmUpdate(void)
                     work->unk_0014 = 1;
                     sdkSndStartStream(0, 0, 0, 1);
                 } else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) {
-                    DatPersonaWork* current = datPersonaGetByPcId(1);
+                    DatPersonaWork* current = datPersonaGetByPcId(PC_HERO);
                     if (work->personaRows[work->personaList.selected].id != current->id) {
                         func_00208630();
                         bppMain0020fc90();
@@ -649,7 +652,7 @@ void bcmUpdate(void)
                     refresh |= 8;
                     work->unk_0014 = 0;
                 } else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) {
-                    DatPersonaWork* current = datPersonaGetByPcId(1);
+                    DatPersonaWork* current = datPersonaGetByPcId(PC_HERO);
                     if (work->personaRows[work->personaList.selected].id != current->id) {
                         bpPersonaDestroy();
                         func_00208630();
@@ -1367,7 +1370,7 @@ void FUN_00201EF0(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    persona = datPersonaGetByPcId(1);
+    persona = datPersonaGetByPcId(PC_HERO);
     count = datPersonaCountValidSkills(persona);
     special = FUN_0030c0c0();
     skills = datPersonaGetSkills(persona);
@@ -1413,7 +1416,7 @@ void bcmCreateSkillList(void)
     rowBase = p->panel.records.a;
     misc = bpMisc001ff500(1);
     K_ASSERT((~p->flags & 2) != 0, 0x7c0);
-    persona = datPersonaGetByPcId(1);
+    persona = datPersonaGetByPcId(PC_HERO);
     count = datPersonaCountValidSkills(persona);
     skills = datPersonaGetSkills(persona);
     out = 0;
@@ -1532,10 +1535,10 @@ void bcmCreateSkillList(void)
         skill = &p->rows[i].id;
         switch (gBtlSkillTable[*skill].costType)
         {
-        case 1:
+        case BTL_SKILL_COST_HP:
             row->state = 0;
             break;
-        case 2:
+        case BTL_SKILL_COST_SP:
             row->state = 1;
             break;
         }
@@ -1634,10 +1637,10 @@ void FUN_002025E0(void)
         record = &gBtlSkillTable[(u16)bcmListRow(work, i + work->rowList.scroll)->id];
         switch (record->costType)
         {
-        case 1:
+        case BTL_SKILL_COST_HP:
             row->state = 0;
             break;
-        case 2:
+        case BTL_SKILL_COST_SP:
             row->state = 1;
             break;
         }
@@ -1785,7 +1788,7 @@ void FUN_00202C90(void)
     for (i = 0; i < 0xdf; i++)
     {
         if (FUN_00205650((u16)(0xfa0 + i)) &&
-            func_00170760(1, (s16)(0xfa0 + i)))
+            func_00170760(PC_HERO, (s16)(0xfa0 + i)))
         {
             break;
         }
@@ -1826,7 +1829,7 @@ void FUN_00202D70(void)
     for (scan = 0; scan < 0xdf; scan++)
     {
         if (FUN_00205650((u16)(scan + 0xfa0)) &&
-            func_00170760(1, (s16)(scan + 0xfa0)) != 0)
+            func_00170760(PC_HERO, (s16)(scan + 0xfa0)) != 0)
         {
             work->itemIds[out] = scan + 0xfa0;
             out++;
@@ -1891,7 +1894,7 @@ void FUN_00202D70(void)
         row->label = work->listHandles[i];
         item = &work->itemIds[work->itemList.scroll + i];
         id = *item;
-        row->itemCount = func_00170760(1, id);
+        row->itemCount = func_00170760(PC_HERO, id);
     }
     work->panel.unk_7210 = 0;
     work->panel.recordCount = visible;
@@ -1979,7 +1982,7 @@ void FUN_002031C0(void)
         row->label = *handle;
         item = &work->itemIds[work->itemList.scroll + i];
         id = *item;
-        row->itemCount = func_00170760(1, id);
+        row->itemCount = func_00170760(PC_HERO, id);
     }
     work->panel.unk_7210 = 0;
     work->panel.recordCount = visible;
@@ -2095,7 +2098,7 @@ void bcmConfirmItem(void)
     output = &work->panel.single.b;
     output->label = work->handle264;
     selectedId = work->itemIds[work->itemList.selected];
-    output->itemCount = func_00170760(1, selectedId);
+    output->itemCount = func_00170760(PC_HERO, selectedId);
     FUN_0022C0E0();
     printf("");
     datSetAuxData(0x32, (u16)work->itemIds[work->itemList.selected]);
@@ -2112,7 +2115,7 @@ void FUN_00203760(void)
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
     count = (u16)FUN_001756f0();
-    heroId = datPersonaGetByPcId(1)->id;
+    heroId = datPersonaGetByPcId(PC_HERO)->id;
     for (i = 0; i < count; i++)
     {
         persona = datPersonaGetHeroPersona((s16)i);
@@ -2191,7 +2194,7 @@ void FUN_00203990(void)
     work = gBcmWork;
     personaCount = (u16)FUN_001756f0();
     count = 0;
-    persona = datPersonaGetByPcId(1);
+    persona = datPersonaGetByPcId(PC_HERO);
     heroId = persona->id;
     work->personaRows[0].id = heroId;
     work->personaRows[0].level = persona->level;
@@ -2311,7 +2314,7 @@ void FUN_00203DE0(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    heroId = datPersonaGetByPcId(1)->id;
+    heroId = datPersonaGetByPcId(PC_HERO)->id;
     for (i = 0; i < work->personaShown; i++)
     {
         slot = &work->personaHandles[i];
@@ -2684,12 +2687,12 @@ void FUN_00204760(void)
             switch (work->unk_0020)
             {
                 case 0:
-                    name = func_00177790(4);
+                    name = func_00177790(PC_MITSURU);
                     fontPalette = palette;
                     handle = FUN_003b0970(name, 2, fontPalette, 0, NULL);
                     break;
                 case 1:
-                    name = func_00177790(6);
+                    name = func_00177790(PC_FUUKA);
                     fontPalette = palette;
                     handle = FUN_003b0970(name, 2, fontPalette, 0, NULL);
                     break;
@@ -2944,12 +2947,12 @@ void FUN_00205000(void)
                 switch (work->unk_0020)
                 {
                     case 0:
-                        name = func_00177790(4);
+                        name = func_00177790(PC_MITSURU);
                         fontPalette = palette;
                         handle = FUN_003b0970(name, 2, fontPalette, 0, NULL);
                         break;
                     case 1:
-                        name = func_00177790(6);
+                        name = func_00177790(PC_FUUKA);
                         fontPalette = palette;
                         handle = FUN_003b0970(name, 2, fontPalette, 0, NULL);
                         break;
@@ -3595,12 +3598,12 @@ void FUN_00206740(void)
             case 0:
                 break;
             case 1:
-                persona = datPersonaGetByPcId(6);
+                persona = datPersonaGetByPcId(PC_FUUKA);
                 skills = datPersonaGetSkills(persona);
                 skillCount = datPersonaCountValidSkills(persona);
                 for (skillIndex = 0; skillIndex < skillCount; skillIndex++)
                 {
-                    if (skills[skillIndex] == 0x145)
+                    if (skills[skillIndex] == SKILL_ORACLE)
                         break;
                 }
                 if (skillIndex != skillCount)
@@ -3666,10 +3669,10 @@ void FUN_00206740(void)
             switch (work->unk_0020)
             {
             case 0:
-                label = FUN_003b0970(bcmSkillText(0x144), 2, (s8)alpha, 0, NULL);
+                label = FUN_003b0970(bcmSkillText(SKILL_ANALYZE), 2, (s8)alpha, 0, NULL);
                 break;
             case 1:
-                label = FUN_003b0970(bcmSkillText(0x146), 2, (s8)alpha, 0, NULL);
+                label = FUN_003b0970(bcmSkillText(SKILL_FULL_ANALYSIS), 2, (s8)alpha, 0, NULL);
                 break;
             }
             break;
@@ -3678,7 +3681,7 @@ void FUN_00206740(void)
             break;
         case 2:
             K_ASSERT(work->unk_0020 == 1, 0x1124);
-            label = FUN_003b0970(bcmSkillText(0x145), 2, (s8)alpha, 0, NULL);
+            label = FUN_003b0970(bcmSkillText(SKILL_ORACLE), 2, (s8)alpha, 0, NULL);
             break;
         }
         work->overlayActionLabels[labelIndex] = label;
@@ -3686,10 +3689,10 @@ void FUN_00206740(void)
     switch (work->unk_0020)
     {
     case 0:
-        label = FUN_003b0970(func_001775a0(4), 2, 6, 0, NULL);
+        label = FUN_003b0970(func_001775a0(PC_MITSURU), 2, 6, 0, NULL);
         break;
     case 1:
-        label = FUN_003b0970(func_001775a0(6), 2, 6, 0, NULL);
+        label = FUN_003b0970(func_001775a0(PC_FUUKA), 2, 6, 0, NULL);
         break;
     default:
         K_ASSERT(0, 0x113d);
@@ -3858,11 +3861,11 @@ void FUN_00207010(void)
             switch (work->unk_0020)
             {
             case 0:
-                label = FUN_003b0970(bcmSkillText(0x144),
+                label = FUN_003b0970(bcmSkillText(SKILL_ANALYZE),
                                         2, (s8)alpha, 0, NULL);
                 break;
             case 1:
-                label = FUN_003b0970(bcmSkillText(0x146),
+                label = FUN_003b0970(bcmSkillText(SKILL_FULL_ANALYSIS),
                                         2, (s8)alpha, 0, NULL);
                 break;
             }
@@ -3873,7 +3876,7 @@ void FUN_00207010(void)
             break;
         case 2:
             K_ASSERT(work->unk_0020 == 1, 0x1209);
-            label = FUN_003b0970(bcmSkillText(0x145),
+            label = FUN_003b0970(bcmSkillText(SKILL_ORACLE),
                                     2, (s8)alpha, 0, NULL);
             break;
         }
@@ -4325,9 +4328,9 @@ u32 bcmCanStartBasicTutorial(void)
         return 0;
     }
     if (datGetScenarioMode() != 0) {
-        status = (u64)(datGetBadStatusNoDown(9) & 0xfffff);
+        status = (u64)(datGetBadStatusNoDown(PC_SHINJIRO_OR_METIS) & UNIT_BADSTATUS_STATUS_MASK);
     } else {
-        status = (u64)(datGetBadStatusNoDown(3) & 0xfffff);
+        status = (u64)(datGetBadStatusNoDown(PC_AIGIS) & UNIT_BADSTATUS_STATUS_MASK);
     }
     if (status == 1 || status == 2 || status == 4 || status == 8 ||
         status == 0x10 || status == 0x20 || status == 0x40 ||

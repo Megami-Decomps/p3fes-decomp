@@ -36,6 +36,12 @@
 #include "Event/Fcl/fclMiscTypes.h"
 #include "Event/mt_misc.h"
 #include "h_pad.h"
+#include "Main/Battle/Data/datUnit.h"
+#include "GameIds/itemIds.h"
+#include "pcId.h"
+#include "Kosaka/Field/k_majorIds.h"
+#include "g_flags.h"
+#include "Kosaka/Field/k_minorIds.h"
 
 void FUN_003c8f70();
 void fclMiscSetDoneFlag();
@@ -467,7 +473,7 @@ u32 K_Cmd_REVIVE_FROM_DOWN()
     s32 pcId;
 
     pcId = scrGetIntPara(0);
-    if ((datGetBadStatusNoDown((s16)pcId) & 0x80000) != 0)
+    if ((datGetBadStatusNoDown((s16)pcId) & UNIT_BADSTATUS_DEAD) != 0)
     {
         datSetHp((s16)pcId, 1);
         datClearBadStatus((s16)pcId, 0x80000);
@@ -762,11 +768,11 @@ u32 K_Cmd_GET_FIELD_OBJECT_KIND()
     {
         scrSetIntReturnVal(3);
     }
-    if (object->work->type >= 5000)
+    if (object->work->type >= KEYITEM_FIRST)
     {
         scrSetIntReturnVal(0);
     }
-    else if (object->work->type >= 4000)
+    else if (object->work->type >= ITEM_FIRST)
     {
         scrSetIntReturnVal(1);
     }
@@ -1553,15 +1559,15 @@ u32 func_001c4f70()
     count = 0;
     for (slot = 0; slot < 4; slot++)
     {
-        if (func_00177a40(9, slot) != NULL)
+        if (func_00177a40(PC_SHINJIRO_OR_METIS, slot) != NULL)
         {
             count++;
         }
     }
     for (slot = 0; slot < 4; slot++)
     {
-        equipmentIndex = datGetEquipmentIdx(9, (s16)slot);
-        if (func_00177ca0(9, equipmentIndex) != 0)
+        equipmentIndex = datGetEquipmentIdx(PC_SHINJIRO_OR_METIS, (s16)slot);
+        if (func_00177ca0(PC_SHINJIRO_OR_METIS, equipmentIndex) != 0)
         {
             count++;
         }
@@ -1593,11 +1599,11 @@ u32 func_001c5040()
         slot = 0;
         while (slot < 4)
         {
-            if (func_00177a40(9, slot) != NULL)
+            if (func_00177a40(PC_SHINJIRO_OR_METIS, slot) != NULL)
             {
                 if (count == requested)
                 {
-                    foundItem = (u16*)func_00177a90(9, slot);
+                    foundItem = (u16*)func_00177a90(PC_SHINJIRO_OR_METIS, slot);
                 }
                 count++;
             }
@@ -1615,12 +1621,12 @@ u32 func_001c5040()
         slot = 0;
         while (slot < 4)
         {
-            equipmentIndex = datGetEquipmentIdx(9, (s16)slot);
-            if (func_00177ca0(9, equipmentIndex) != 0)
+            equipmentIndex = datGetEquipmentIdx(PC_SHINJIRO_OR_METIS, (s16)slot);
+            if (func_00177ca0(PC_SHINJIRO_OR_METIS, equipmentIndex) != 0)
             {
                 if (count == requested)
                 {
-                    result = (u16)datGetEquipmentId(9, equipmentIndex);
+                    result = (u16)datGetEquipmentId(PC_SHINJIRO_OR_METIS, equipmentIndex);
                 }
                 count++;
             }
@@ -1642,11 +1648,11 @@ u32 func_001c5180()
 
         for (slot = 0; slot < 4; slot++)
         {
-            if (func_00177a40(9, slot) == NULL)
+            if (func_00177a40(PC_SHINJIRO_OR_METIS, slot) == NULL)
             {
                 continue;
             }
-            item = func_00177a90(9, slot);
+            item = func_00177a90(PC_SHINJIRO_OR_METIS, slot);
             freeSlot = 0;
             while (freeSlot < 20)
             {
@@ -1670,12 +1676,12 @@ u32 func_001c5180()
 
         for (slot = 0; slot < 4; slot++)
         {
-            equipmentIndex = datGetEquipmentIdx(9, (s16)slot);
-            if (func_00177ca0(9, equipmentIndex) == 0)
+            equipmentIndex = datGetEquipmentIdx(PC_SHINJIRO_OR_METIS, (s16)slot);
+            if (func_00177ca0(PC_SHINJIRO_OR_METIS, equipmentIndex) == 0)
             {
                 continue;
             }
-            item = func_0016fdb0(9, equipmentIndex);
+            item = func_0016fdb0(PC_SHINJIRO_OR_METIS, equipmentIndex);
             {
                 s32 freeSlot;
 
@@ -2054,9 +2060,9 @@ u32 func_001c5980()
     }
     }
 
-    if ((gMtScene->fldMajorId == 0x20 && gMtScene->fldMinorId == 2) ||
-        (gMtScene->fldMajorId == 0x27 && gMtScene->fldMinorId == 1) ||
-        (gMtScene->fldMajorId == 0x27 && gMtScene->fldMinorId == 3))
+    if ((gMtScene->fldMajorId == FLD_MAJOR_DUNGEON && gMtScene->fldMinorId == FLD_MINOR_DUNGEON_FIRST_FLOOR) ||
+        (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 1) ||
+        (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 3))
     {
         func_0030c440();
     }
@@ -2087,7 +2093,7 @@ u32 func_001c5d80()
         if (sCmdTimeLimitFrame < 0x5A)
         {
             Y_TimeLimit_Stop();
-            datSetFlag(0x141D, true);
+            datSetFlag(FLG_HERO_DIED, true);
             sCmdTimeLimitFrame++;
             scrSetIntReturnVal(0);
             return false;

@@ -23,6 +23,9 @@
 #include "Battle/btlBossElizabeth.h"
 #include "Main/Battle/Data/datPersona.h"
 #include "itfMesManager.h"
+#include "Main/Battle/Data/datUnit.h"
+#include "GameIds/charIds.h"
+#include "pcId.h"
 
 
 /* Recovered battle-misc support prelude */
@@ -81,11 +84,11 @@ static inline u32 btlBossCreateModePacket(u16 archiveIndex)
 }
 static inline BtlActorGeometry* btlBossGetSpecialAnim1A8(BtlUnit* unit)
 {
-    if (unit->genus != 1)
+    if (unit->genus != UNIT_GENUS_EC)
     {
         return NULL;
     }
-    if (unit->charId != 0x10d)
+    if (unit->charId != CHAR_HANGED_MAN)
     {
         return NULL;
     }
@@ -99,11 +102,11 @@ static inline BtlActorGeometry* btlBossGetSpecialAnim1B4(BtlUnit* unit)
 {
     u32 resource;
 
-    if (unit->genus != 1)
+    if (unit->genus != UNIT_GENUS_EC)
     {
         return NULL;
     }
-    if (unit->charId != 0xf1)
+    if (unit->charId != CHAR_EREBUS)
     {
         return NULL;
     }
@@ -124,12 +127,12 @@ static inline u32 btlBossCheck1A4(void)
 {
     BtlUnit* unit;
 
-    for (unit = gBtl->unitLists[1].head; unit != NULL; unit = unit->next)
+    for (unit = gBtl->unitLists[UNIT_GENUS_EC].head; unit != NULL; unit = unit->next)
     {
         switch (unit->charId)
         {
-        case 0x105:
-        case 0x106:
+        case CHAR_CHARIOT:
+        case CHAR_JUSTICE:
             if (datCalcIsDead(unit->datUnit, 0) == 0)
             {
                 return 0;
@@ -146,11 +149,11 @@ static inline u32 btlBossCheck1B4(void)
 {
     BtlUnit* unit;
 
-    for (unit = gBtl->unitLists[1].head; unit != NULL; unit = unit->next)
+    for (unit = gBtl->unitLists[UNIT_GENUS_EC].head; unit != NULL; unit = unit->next)
     {
         switch (unit->charId)
         {
-        case 0xf1:
+        case CHAR_EREBUS:
             if (datCalcIsDead(unit->datUnit, 0) == 0)
             {
                 return 0;
@@ -172,11 +175,11 @@ s16 func_002f8eb0(BtlUnit* unit, s16 index)
     switch (btlBossGetEncounterId())
     {
         case 0x1ae:
-            if (unit->genus != 1)
+            if (unit->genus != UNIT_GENUS_EC)
             {
                 result = -1;
             }
-            else if (unit->charId != 0x126)
+            else if (unit->charId != CHAR_ELIZABETH)
             {
                 result = -1;
             }
@@ -231,8 +234,8 @@ s16 func_002f8fd0(BtlUnit* unit, s16 command)
             animation = (u16)-1;
         } else {
             switch (unit->charId) {
-            case 0x101:
-            case 0x102:
+            case CHAR_EMPRESS:
+            case CHAR_EMPEROR:
                 animation = 0x17;
                 break;
             default:
@@ -248,7 +251,7 @@ s16 func_002f8fd0(BtlUnit* unit, s16 command)
             animation = (u16)-1;
         } else {
             switch (unit->charId) {
-            case 0x103:
+            case CHAR_HIEROPHANT:
                 animation = 0x17;
                 break;
             default:
@@ -262,7 +265,7 @@ s16 func_002f8fd0(BtlUnit* unit, s16 command)
             animation = (u16)-1;
         } else {
             switch (unit->charId) {
-            case 0x104:
+            case CHAR_LOVERS:
                 if (FUN_002d6370(command) != 0) {
                     animation = 0x18;
                     break;
@@ -278,7 +281,7 @@ s16 func_002f8fd0(BtlUnit* unit, s16 command)
             animation = (u16)-1;
         } else {
             switch (unit->charId) {
-            case 0x107:
+            case CHAR_HERMIT:
                 if (command == 0x16b) {
                     animation = 0x17;
                     break;
@@ -297,7 +300,7 @@ s16 func_002f8fd0(BtlUnit* unit, s16 command)
         if (unit->genus != UNIT_GENUS_EC) {
             animation = (u16)-1;
         } else {
-            if (unit->charId != 0x10a) {
+            if (unit->charId != CHAR_STRENGTH) {
                 goto invalidSkill; /* shared exit: typed early return nd 12; combined test -2 words, nested switch +4. */
             }
             switch (command) {
@@ -324,7 +327,7 @@ s16 func_002f8fd0(BtlUnit* unit, s16 command)
             animation = (u16)-1;
         } else {
             switch (unit->charId) {
-            case 0x10d:
+            case CHAR_HANGED_MAN:
                 if (command == 0x134) {
                     if (battle->bossFlag == 0) {
                         animation = 7;
@@ -342,7 +345,7 @@ s16 func_002f8fd0(BtlUnit* unit, s16 command)
     case 0x1b4:
         if (unit->genus != UNIT_GENUS_EC) {
             animation = (u16)-1;
-        } else if (unit->charId != 0xf1) {
+        } else if (unit->charId != CHAR_EREBUS) {
             animation = (u16)-1;
         } else {
             switch (command) {
@@ -402,11 +405,11 @@ s16 func_002f9560(BtlUnit* unit, u16* flags)
     switch (encounterId)
     {
         case 0x1a5:
-            if (unit->genus != 1)
+            if (unit->genus != UNIT_GENUS_EC)
             {
                 result = -1;
             }
-            else if (unit->charId != 0x107)
+            else if (unit->charId != CHAR_HERMIT)
             {
                 result = -1;
             }
@@ -430,11 +433,11 @@ s16 func_002f9560(BtlUnit* unit, u16* flags)
             }
             return result;
         case 0x1a8:
-            if (unit->genus != 1)
+            if (unit->genus != UNIT_GENUS_EC)
             {
                 result = -1;
             }
-            else if (unit->charId != 0x10d)
+            else if (unit->charId != CHAR_HANGED_MAN)
             {
                 result = -1;
             }
@@ -464,7 +467,7 @@ s16 func_002f9690(BtlUnit* unit)
         case 0x1b1:
         case 0x1b2:
         case 0x1b3:
-            if (unit->genus == 1)
+            if (unit->genus == UNIT_GENUS_EC)
             {
                 return 0;
             }
@@ -599,11 +602,11 @@ u32 func_002f9c10(BtlAction* action)
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
-                if (unit->genus == 1)
+                if (unit->genus == UNIT_GENUS_EC)
                 {
                     switch (unit->charId)
                     {
-                        case 0x100:
+                        case CHAR_PRIESTESS:
                             unit->flags3 |= 0x100;
                             unit->flags3 |= 0x40;
                             unit->flags3 |= 0x400;
@@ -616,12 +619,12 @@ u32 func_002f9c10(BtlAction* action)
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
-                if (unit->genus == 1)
+                if (unit->genus == UNIT_GENUS_EC)
                 {
                     switch (unit->charId)
                     {
-                        case 0x101:
-                        case 0x102:
+                        case CHAR_EMPRESS:
+                        case CHAR_EMPEROR:
                             *(u16*)unit->datUnit |= 0x40;
                             unit->flags3 |= 0x100;
                             break;
@@ -633,11 +636,11 @@ u32 func_002f9c10(BtlAction* action)
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
-                if (unit->genus == 1)
+                if (unit->genus == UNIT_GENUS_EC)
                 {
                     switch (unit->charId)
                     {
-                        case 0x103:
+                        case CHAR_HIEROPHANT:
                             unit->flags3 |= 0x100;
                             unit->flags3 |= 0x40;
                             unit->flags3 |= 0x400;
@@ -650,11 +653,11 @@ u32 func_002f9c10(BtlAction* action)
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
-                if (unit->genus == 1)
+                if (unit->genus == UNIT_GENUS_EC)
                 {
                     switch (unit->charId)
                     {
-                        case 0x104:
+                        case CHAR_LOVERS:
                             unit->flags3 |= 0x100;
                             unit->flags3 |= 0x40;
                             unit->flags3 |= 0x400;
@@ -670,11 +673,11 @@ u32 func_002f9c10(BtlAction* action)
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
-                if (unit->genus == 1)
+                if (unit->genus == UNIT_GENUS_EC)
                 {
                     switch (unit->charId)
                     {
-                        case 0x107:
+                        case CHAR_HERMIT:
                             unit->flags3 |= 0x100;
                             unit->flags3 |= 0x40;
                             unit->flags3 |= 0x400;
@@ -687,12 +690,12 @@ u32 func_002f9c10(BtlAction* action)
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
-                if (unit->genus == 1)
+                if (unit->genus == UNIT_GENUS_EC)
                 {
                     switch (unit->charId)
                     {
-                        case 0x109:
-                        case 0x10a:
+                        case CHAR_FORTUNE:
+                        case CHAR_STRENGTH:
                             *(u16*)unit->datUnit |= 0x40;
                             unit->flags3 |= 0x100;
                             break;
@@ -707,19 +710,19 @@ u32 func_002f9c10(BtlAction* action)
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
-                if (unit->genus == 1)
+                if (unit->genus == UNIT_GENUS_EC)
                 {
                     switch (unit->charId)
                     {
-                        case 0x10d:
+                        case CHAR_HANGED_MAN:
                             action->unk_1a &= ~8;
                             unit->flags3 |= 0x100;
                             unit->flags3 |= 0x40;
                             unit->flags3 |= 0x400;
                             break;
-                        case 0x116:
-                        case 0x117:
-                        case 0x118:
+                        case CHAR_STATUE:
+                        case CHAR_STATUE_117:
+                        case CHAR_STATUE_118:
                             *(u16*)unit->datUnit |= 0x40;
                             unit->flags3 |= 0x100;
                             break;
@@ -731,11 +734,11 @@ u32 func_002f9c10(BtlAction* action)
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
-                if (unit->genus == 1)
+                if (unit->genus == UNIT_GENUS_EC)
                 {
                     switch (unit->charId)
                     {
-                        case 0x108:
+                        case CHAR_CHIDORI:
                             action->unk_1a |= 0x10;
                             unit->flags3 |= 0x100;
                             unit->flags3 |= 0x40;
@@ -744,7 +747,7 @@ u32 func_002f9c10(BtlAction* action)
                     }
                     switch (unit->charId)
                     {
-                        case 0x108:
+                        case CHAR_CHIDORI:
                             btlUnitInitPersona(unit, 0xd2);
                             break;
                     }
@@ -755,11 +758,11 @@ u32 func_002f9c10(BtlAction* action)
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
-                if (unit->genus == 1)
+                if (unit->genus == UNIT_GENUS_EC)
                 {
                     switch (unit->charId)
                     {
-                        case 0x10f:
+                        case CHAR_JIN_10F:
                             action->unk_1a |= 0x10;
                             unit->flags3 |= 0x100;
                             unit->flags3 |= 0x40;
@@ -768,7 +771,7 @@ u32 func_002f9c10(BtlAction* action)
                     }
                     switch (unit->charId)
                     {
-                        case 0x10f:
+                        case CHAR_JIN_10F:
                             btlUnitInitPersona(unit, 0xd1);
                             break;
                     }
@@ -779,11 +782,11 @@ u32 func_002f9c10(BtlAction* action)
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
-                if (unit->genus == 1)
+                if (unit->genus == UNIT_GENUS_EC)
                 {
                     switch (unit->charId)
                     {
-                        case 0x110:
+                        case CHAR_TAKAYA_110:
                             action->unk_1a |= 0x10;
                             unit->flags3 |= 0x100;
                             unit->flags3 |= 0x40;
@@ -792,7 +795,7 @@ u32 func_002f9c10(BtlAction* action)
                     }
                     switch (unit->charId)
                     {
-                        case 0x110:
+                        case CHAR_TAKAYA_110:
                             btlUnitInitPersona(unit, 0xd0);
                             break;
                     }
@@ -803,11 +806,11 @@ u32 func_002f9c10(BtlAction* action)
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
-                if (unit->genus == 1)
+                if (unit->genus == UNIT_GENUS_EC)
                 {
                     switch (unit->charId)
                     {
-                        case 0x111:
+                        case CHAR_NYX_AVATAR:
                             unit->flags3 |= 0x100;
                             unit->flags3 |= 0x40;
                             *(u16*)unit->datUnit |= 0x40;
@@ -885,12 +888,12 @@ void func_002fa510(BtlAction* action, u32 phase)
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
-                if (unit->genus == 1)
+                if (unit->genus == UNIT_GENUS_EC)
                 {
                     switch (unit->charId)
                     {
-                        case 0x101:
-                        case 0x102:
+                        case CHAR_EMPRESS:
+                        case CHAR_EMPEROR:
                             if (phase == 1)
                             {
                                 func_002e4220(func_002e9c20, func_002e9f10, action);
@@ -904,7 +907,7 @@ void func_002fa510(BtlAction* action, u32 phase)
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
-                if (unit->genus == 1)
+                if (unit->genus == UNIT_GENUS_EC)
                 {
                     switch (unit->charId)
                     {
@@ -914,8 +917,8 @@ void func_002fa510(BtlAction* action, u32 phase)
                                 func_002e4220(func_002eabf0, func_002eb250, action);
                             }
                             break;
-                        case 0x105:
-                        case 0x106:
+                        case CHAR_CHARIOT:
+                        case CHAR_JUSTICE:
                             if (phase == 0)
                             {
                                 if (func_002e4250() != 0)
@@ -933,12 +936,12 @@ void func_002fa510(BtlAction* action, u32 phase)
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
-                if (unit->genus == 1)
+                if (unit->genus == UNIT_GENUS_EC)
                 {
                     switch (unit->charId)
                     {
-                        case 0x109:
-                        case 0x10a:
+                        case CHAR_FORTUNE:
+                        case CHAR_STRENGTH:
                             if (phase == 1 && func_002e4250() == 0)
                             {
                                 func_002e4220(func_002ee640, func_002eea10, action);
@@ -952,12 +955,12 @@ void func_002fa510(BtlAction* action, u32 phase)
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
-                if (unit->genus == 1)
+                if (unit->genus == UNIT_GENUS_EC)
                 {
                     switch (unit->charId)
                     {
-                        case 0x10b:
-                        case 0x10c:
+                        case CHAR_TAKAYA:
+                        case CHAR_JIN:
                             if (phase != 0 && func_002e4250() == 0)
                             {
                                 func_002e4220(func_002ef000, func_002ef250, action);
@@ -971,13 +974,13 @@ void func_002fa510(BtlAction* action, u32 phase)
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
-                if (unit->genus == 1)
+                if (unit->genus == UNIT_GENUS_EC)
                 {
                     switch (unit->charId)
                     {
-                        case 0x116:
-                        case 0x117:
-                        case 0x118:
+                        case CHAR_STATUE:
+                        case CHAR_STATUE_117:
+                        case CHAR_STATUE_118:
                             if (phase == 1)
                             {
                                 u16 count = gBtl->bossSlots[3].count;
@@ -993,7 +996,7 @@ void func_002fa510(BtlAction* action, u32 phase)
         case 0x1ac:
             if ((action->unk_1a & 1) != 0)
             {
-                if (action->unit->genus == 1 && func_002e4250() == 0)
+                if (action->unit->genus == UNIT_GENUS_EC && func_002e4250() == 0)
                 {
                     if (gBtlVoiceBossForms[gBtl->bossSlots[1].count].charId == 0)
                     {
@@ -1012,16 +1015,16 @@ void func_002fa510(BtlAction* action, u32 phase)
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
-                if (unit->genus == 1)
+                if (unit->genus == UNIT_GENUS_EC)
                 {
                     switch (unit->charId)
                     {
-                        case 0xeb:
-                        case 0xec:
-                        case 0xed:
-                        case 0xee:
-                        case 0xef:
-                        case 0xf0:
+                        case CHAR_AKIHIKO:
+                        case CHAR_KEN:
+                        case CHAR_JUNPEI:
+                        case CHAR_KOROMARU:
+                        case CHAR_YUKARI:
+                        case CHAR_MITSURU:
                             if (phase != 0 && func_002e4250() == 0)
                             {
                                 func_002e4220(func_002f5660, func_002f5870, action);
@@ -1035,11 +1038,11 @@ void func_002fa510(BtlAction* action, u32 phase)
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
-                if (unit->genus == 1)
+                if (unit->genus == UNIT_GENUS_EC)
                 {
                     switch (unit->charId)
                     {
-                        case 0xf1:
+                        case CHAR_EREBUS:
                             if (phase != 0 && func_002e4250() == 0)
                             {
                                 gBtl->bossSlots[2].value = 0;
@@ -1086,7 +1089,7 @@ void btlBossOnUnitLoad(void)
         {
             switch (unit->charId)
             {
-            case 0x107:
+            case CHAR_HERMIT:
                 unit->mdl->unk_388 |= 8;
                 gBtl->bossSlots[2].value = 0;
                 unit->mdl->runtimeData.cueState.tint.a = 0;
@@ -1106,7 +1109,7 @@ void btlBossOnUnitLoad(void)
         {
             switch (unit->charId)
             {
-            case 0x111:
+            case CHAR_NYX_AVATAR:
                 unit->mdl->unk_388 |= 8;
                 gBtl->bossSlots[3].value = 0;
                 unit->mdl->runtimeData.cueState.tint.a = 0;
@@ -1319,7 +1322,7 @@ static inline s16 btlBoss1a0GetAnimation(BtlUnit* unit, u16 id)
     }
     switch (unit->charId)
     {
-        case 0x100:
+        case CHAR_PRIESTESS:
             return kBtlBossAnimsChar100[id];
     }
     return -1;
@@ -1333,7 +1336,7 @@ static inline s16 btlBoss1a2GetAnimation(BtlUnit* unit, u16 id)
     }
     switch (unit->charId)
     {
-        case 0x103:
+        case CHAR_HIEROPHANT:
             return kBtlBossAnimsChar103[id];
     }
     return -1;
@@ -1347,9 +1350,9 @@ static inline s16 btlBoss1a1GetAnimation(BtlUnit* unit, u16 id)
     }
     switch (unit->charId)
     {
-        case 0x101:
+        case CHAR_EMPRESS:
             return kBtlBossAnimsChar101[id];
-        case 0x102:
+        case CHAR_EMPEROR:
             return kBtlBossAnimsChar102[id];
     }
     return -1;
@@ -1361,7 +1364,7 @@ static inline s16 btlBoss1a3GetAnimation(BtlUnit* unit, u16 id)
     {
         return -1;
     }
-    if (unit->charId != 0x104)
+    if (unit->charId != CHAR_LOVERS)
     {
         return -1;
     }
@@ -1376,9 +1379,9 @@ static inline s16 btlBoss1a4GetAnimation(BtlUnit* unit, u16 id)
     }
     switch (unit->charId)
     {
-        case 0x105:
+        case CHAR_CHARIOT:
             return kBtlBossAnimsChar105[id];
-        case 0x106:
+        case CHAR_JUSTICE:
             return kBtlBossAnimsChar106[id];
         case 0x115:
             return kBtlBossAnimsChar115[id];
@@ -1392,7 +1395,7 @@ static inline s16 btlBoss1a5GetAnimation(BtlUnit* unit, u16 id)
     {
         return -1;
     }
-    if (unit->charId != 0x107)
+    if (unit->charId != CHAR_HERMIT)
     {
         return -1;
     }
@@ -1423,7 +1426,7 @@ static inline s16 btlBoss1a6GetAnimation(BtlUnit* unit, u16 id)
     }
     switch (unit->charId)
     {
-        case 0x109:
+        case CHAR_FORTUNE:
             switch (id)
             {
                 case 0:
@@ -1437,7 +1440,7 @@ static inline s16 btlBoss1a6GetAnimation(BtlUnit* unit, u16 id)
                     break;
             }
             return kBtlBossAnimsChar109[id];
-        case 0x10a:
+        case CHAR_STRENGTH:
             return kBtlBossAnimsChar10a[id];
         case 0xe2:
         case 0xe3:
@@ -1459,9 +1462,9 @@ static inline s16 btlBoss1a7GetAnimation(BtlUnit* unit, u16 id)
     }
     switch (unit->charId)
     {
-        case 0x10b:
+        case CHAR_TAKAYA:
             return kBtlBossAnimsChar10b[id];
-        case 0x10c:
+        case CHAR_JIN:
             return kBtlBossAnimsChar10c[id];
     }
     return -1;
@@ -1475,19 +1478,19 @@ static inline s16 btlBoss1a8GetAnimation(BtlUnit* unit, u16 id)
     }
     switch (unit->charId)
     {
-        case 0x10d:
+        case CHAR_HANGED_MAN:
             if (gBtl->bossFlag == 0)
             {
                 return kBtlBossAnimsChar10d[id];
             }
             return kBtlBossAnimsChar10dFlagged[id];
-        case 0x116:
-        case 0x117:
-        case 0x118:
+        case CHAR_STATUE:
+        case CHAR_STATUE_117:
+        case CHAR_STATUE_118:
             return kBtlBossAnimsChar116[id];
-        case 0x119:
-        case 0x127:
-            if (id == 3 && datCalcChkBadStatus(unit->datUnit, 0x400) != 0)
+        case CHAR_DEVIOUS_MAYA_119:
+        case CHAR_DEVIOUS_MAYA_127:
+            if (id == 3 && datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_ARMED_READY) != 0)
             {
                 return 0xf;
             }
@@ -1527,7 +1530,7 @@ static inline s16 btlBoss1adGetAnimation(BtlUnit* unit, u16 id)
     {
         return -1;
     }
-    if (unit->charId != 0x112)
+    if (unit->charId != CHAR_NYX)
     {
         return -1;
     }
@@ -1542,7 +1545,7 @@ static inline s16 btlBoss1a9GetAnimation(BtlUnit* unit, u16 id)
     }
     switch (unit->charId)
     {
-        case 0x108:
+        case CHAR_CHIDORI:
             return kBtlBossAnimsChar108[id];
     }
     return -1;
@@ -1556,7 +1559,7 @@ static inline s16 btlBoss1aaGetAnimation(BtlUnit* unit, u16 id)
     }
     switch (unit->charId)
     {
-        case 0x10f:
+        case CHAR_JIN_10F:
             return kBtlBossAnimsChar10f[id];
     }
     return -1;
@@ -1570,7 +1573,7 @@ static inline s16 btlBoss1abGetAnimation(BtlUnit* unit, u16 id)
     }
     switch (unit->charId)
     {
-        case 0x110:
+        case CHAR_TAKAYA_110:
             return kBtlBossAnimsChar110[id];
     }
     return -1;
@@ -1584,7 +1587,7 @@ static inline s16 btlBoss1aeGetAnimation(BtlUnit* unit, u16 id)
     }
     switch (unit->charId)
     {
-        case 0x126:
+        case CHAR_ELIZABETH:
             return kBtlBossAnimsChar126[id];
     }
     return -1;
@@ -1598,7 +1601,7 @@ static inline s16 btlBoss1afGetAnimation(BtlUnit* unit, u16 id)
     }
     switch (unit->charId)
     {
-        case 0xe9:
+        case CHAR_METIS:
             return kBtlBossAnimsChar0e9[id];
     }
     return -1;
@@ -1626,12 +1629,12 @@ static inline s16 btlBoss1b1GetAnimation(BtlUnit* unit, u16 id)
     }
     switch (unit->charId)
     {
-        case 0xeb:
-        case 0xec:
-        case 0xed:
-        case 0xee:
-        case 0xef:
-        case 0xf0:
+        case CHAR_AKIHIKO:
+        case CHAR_KEN:
+        case CHAR_JUNPEI:
+        case CHAR_KOROMARU:
+        case CHAR_YUKARI:
+        case CHAR_MITSURU:
             return kBtlBossAnimsChar0f0[id];
     }
     return -1;
@@ -1645,7 +1648,7 @@ static inline s16 btlBoss1b4GetAnimation(BtlUnit* unit, u16 id)
     }
     switch (unit->charId)
     {
-        case 0xf1:
+        case CHAR_EREBUS:
             if (gBtl->bossSlots[1].value == 0)
             {
                 if (id == 2 && datCalcIsLowHp(unit->datUnit) != 0)
@@ -1732,7 +1735,7 @@ BtlActorGeometry* func_002fc520(BtlUnit* unit)
 {
     s16 animation;
 
-    if (unit->genus != 1)
+    if (unit->genus != UNIT_GENUS_EC)
     {
         return NULL;
     }
@@ -1762,7 +1765,7 @@ f32 func_002fc5d0(const BtlUnit* actor, const BtlUnit* target, u16 mode)
     }
     if (actor->genus == UNIT_GENUS_PS) {
         switch (target->charId) {
-        case 0xf1:
+        case CHAR_EREBUS:
             if (mode != 2 && mode != 0) {
                 return -1.0f;
             }
@@ -1773,57 +1776,57 @@ f32 func_002fc5d0(const BtlUnit* actor, const BtlUnit* target, u16 mode)
         return -1.0f;
     }
     switch (target->charId) {
-    case 0x100:
+    case CHAR_PRIESTESS:
         return target->sphereRadius * target->scale + 150.0f;
-    case 0x101:
-    case 0x102:
+    case CHAR_EMPRESS:
+    case CHAR_EMPEROR:
         return target->sphereRadius * target->scale + 100.0f;
-    case 0x103:
+    case CHAR_HIEROPHANT:
         return target->sphereRadius * target->scale + 100.0f;
-    case 0x104:
+    case CHAR_LOVERS:
         return target->sphereRadius * target->scale + 150.0f;
-    case 0x105:
+    case CHAR_CHARIOT:
         return target->sphereRadius * target->scale + 150.0f;
-    case 0x106:
+    case CHAR_JUSTICE:
         return target->sphereRadius * target->scale + 175.0f;
     case 0x115:
         return target->sphereRadius * target->scale + 50.0f;
-    case 0x107:
+    case CHAR_HERMIT:
         return target->sphereRadius * target->scale + 125.0f;
-    case 0x108:
+    case CHAR_CHIDORI:
         break;
-    case 0x109:
+    case CHAR_FORTUNE:
         return target->sphereRadius * target->scale;
-    case 0x10a:
+    case CHAR_STRENGTH:
         return target->sphereRadius * target->scale + 200.0f;
-    case 0x10b:
-    case 0x10c:
+    case CHAR_TAKAYA:
+    case CHAR_JIN:
         break;
-    case 0x10d:
+    case CHAR_HANGED_MAN:
         return target->sphereRadius * target->scale + 100.0f;
-    case 0x10f:
-    case 0x110:
+    case CHAR_JIN_10F:
+    case CHAR_TAKAYA_110:
         break;
-    case 0x111:
-    case 0x11a:
-    case 0x11b:
-    case 0x11c:
-    case 0x11d:
-    case 0x11e:
-    case 0x11f:
-    case 0x120:
-    case 0x121:
-    case 0x122:
-    case 0x123:
-    case 0x124:
-    case 0x125:
-    case 0x128:
+    case CHAR_NYX_AVATAR:
+    case CHAR_NYX_AVATAR_11A:
+    case CHAR_NYX_AVATAR_11B:
+    case CHAR_NYX_AVATAR_11C:
+    case CHAR_NYX_AVATAR_11D:
+    case CHAR_NYX_AVATAR_11E:
+    case CHAR_NYX_AVATAR_11F:
+    case CHAR_NYX_AVATAR_120:
+    case CHAR_NYX_AVATAR_121:
+    case CHAR_NYX_AVATAR_122:
+    case CHAR_NYX_AVATAR_123:
+    case CHAR_NYX_AVATAR_124:
+    case CHAR_NYX_AVATAR_125:
+    case CHAR_NYX_AVATAR_128:
         return target->sphereRadius * target->scale + 375.0f;
-    case 0x112:
-    case 0x126:
+    case CHAR_NYX:
+    case CHAR_ELIZABETH:
     case 0x1af:
         break;
-    case 0xf1:
+    case CHAR_EREBUS:
         return 100.0f + (target->sphereRadius * target->scale + 450.0f);
     }
     return -1.0f;
@@ -1847,14 +1850,14 @@ u32 func_002fcaa0(BtlAction* action, struct BtlFormationState** outSlots)
             caseResult = 0;
         else
         {
-            if (action->unit->genus != 1)
+            if (action->unit->genus != UNIT_GENUS_EC)
                 caseResult = 0;
             else
             {
                 switch (action->unit->charId)
                 {
-                case 0x10b:
-                case 0x10c:
+                case CHAR_TAKAYA:
+                case CHAR_JIN:
                     *outSlots = gBtl->bossSlots[0].formation;
                     outSlots[1] = gBtl->bossSlots[1].formation;
                     outSlots[2] = gBtl->bossSlots[2].formation;
@@ -1873,13 +1876,13 @@ u32 func_002fcaa0(BtlAction* action, struct BtlFormationState** outSlots)
             caseResult = 0;
         else
         {
-            if (action->unit->genus != 1)
+            if (action->unit->genus != UNIT_GENUS_EC)
                 caseResult = 0;
             else
             {
                 switch (action->unit->charId)
                 {
-                case 0x108:
+                case CHAR_CHIDORI:
                     *outSlots = gBtl->bossSlots[0].formation;
                     outSlots[1] = gBtl->bossSlots[1].formation;
                     outSlots[2] = gBtl->bossSlots[2].formation;
@@ -1898,13 +1901,13 @@ u32 func_002fcaa0(BtlAction* action, struct BtlFormationState** outSlots)
             caseResult = 0;
         else
         {
-            if (action->unit->genus != 1)
+            if (action->unit->genus != UNIT_GENUS_EC)
                 caseResult = 0;
             else
             {
                 switch (action->unit->charId)
                 {
-                case 0x10f:
+                case CHAR_JIN_10F:
                     *outSlots = gBtl->bossSlots[0].formation;
                     outSlots[1] = gBtl->bossSlots[1].formation;
                     outSlots[2] = gBtl->bossSlots[2].formation;
@@ -1923,13 +1926,13 @@ u32 func_002fcaa0(BtlAction* action, struct BtlFormationState** outSlots)
             caseResult = 0;
         else
         {
-            if (action->unit->genus != 1)
+            if (action->unit->genus != UNIT_GENUS_EC)
                 caseResult = 0;
             else
             {
                 switch (action->unit->charId)
                 {
-                case 0x110:
+                case CHAR_TAKAYA_110:
                     *outSlots = gBtl->bossSlots[0].formation;
                     outSlots[1] = gBtl->bossSlots[1].formation;
                     outSlots[2] = gBtl->bossSlots[2].formation;
@@ -1948,13 +1951,13 @@ u32 func_002fcaa0(BtlAction* action, struct BtlFormationState** outSlots)
             caseResult = 0;
         else
         {
-            if (action->unit->genus != 1)
+            if (action->unit->genus != UNIT_GENUS_EC)
                 caseResult = 0;
             else
             {
                 switch (action->unit->charId)
                 {
-                case 0x126:
+                case CHAR_ELIZABETH:
                     *outSlots = gBtl->bossSlots[0].formation;
                     outSlots[1] = gBtl->bossSlots[1].formation;
                     outSlots[2] = gBtl->bossSlots[2].formation;
@@ -1973,13 +1976,13 @@ u32 func_002fcaa0(BtlAction* action, struct BtlFormationState** outSlots)
             caseResult = 0;
         else
         {
-            if (action->unit->genus != 1)
+            if (action->unit->genus != UNIT_GENUS_EC)
                 caseResult = 0;
             else
             {
                 switch (action->unit->charId)
                 {
-                case 0xe9:
+                case CHAR_METIS:
                     *outSlots = gBtl->bossSlots[0].formation;
                     outSlots[1] = gBtl->bossSlots[1].formation;
                     outSlots[2] = gBtl->bossSlots[2].formation;
@@ -1998,7 +2001,7 @@ u32 func_002fcaa0(BtlAction* action, struct BtlFormationState** outSlots)
             caseResult = 0;
         else
         {
-            if (action->unit->genus != 1)
+            if (action->unit->genus != UNIT_GENUS_EC)
                 caseResult = 0;
             else
             {
@@ -2025,18 +2028,18 @@ u32 func_002fcaa0(BtlAction* action, struct BtlFormationState** outSlots)
             caseResult = 0;
         else
         {
-            if (action->unit->genus != 1)
+            if (action->unit->genus != UNIT_GENUS_EC)
                 caseResult = 0;
             else
             {
                 switch (action->unit->charId)
                 {
-                case 0xeb:
-                case 0xec:
-                case 0xed:
-                case 0xee:
-                case 0xef:
-                case 0xf0:
+                case CHAR_AKIHIKO:
+                case CHAR_KEN:
+                case CHAR_JUNPEI:
+                case CHAR_KOROMARU:
+                case CHAR_YUKARI:
+                case CHAR_MITSURU:
                     *outSlots = gBtl->bossSlots[0].formation;
                     outSlots[1] = gBtl->bossSlots[1].formation;
                     outSlots[2] = gBtl->bossSlots[2].formation;
@@ -2074,13 +2077,13 @@ struct BtlFormationState* FUN_002fcf50(BtlAction* action)
             caseResult = 0;
         else
         {
-            if (action->unit->genus != 1)
+            if (action->unit->genus != UNIT_GENUS_EC)
                 caseResult = 0;
             else
             {
                 switch (action->unit->charId)
                 {
-                case 0x126:
+                case CHAR_ELIZABETH:
                     caseResult = gBtl->bossSlots[3].object;
                     break;
                 default:
@@ -2096,7 +2099,7 @@ struct BtlFormationState* FUN_002fcf50(BtlAction* action)
             caseResult = 0;
         else
         {
-            if (action->unit->genus != 1)
+            if (action->unit->genus != UNIT_GENUS_EC)
                 caseResult = 0;
             else
             {
@@ -2140,7 +2143,7 @@ struct BtlFormationState* func_002fd060(BtlAction* action)
                 caseResult = 0;
             else
             {
-                if (action->unit->charId == 0x112)
+                if (action->unit->charId == CHAR_NYX)
                     caseResult = gBtl->bossSlots[0].formation;
                 else
                     caseResult = 0;
@@ -2157,7 +2160,7 @@ struct BtlFormationState* func_002fd060(BtlAction* action)
                 caseResult = 0;
             else
             {
-                if (action->unit->charId == 0xf1)
+                if (action->unit->charId == CHAR_EREBUS)
                     caseResult = gBtl->bossSlots[0].formation;
                 else
                     caseResult = 0;
@@ -2296,7 +2299,7 @@ s32 btlBossStartScriptProcedure(BtlAction* action, u16 kind)
     scr = dds3GetProcessWorkData(task);
     if (scr->mesHandleIdx >= 0)
     {
-        FUN_003a4220(scr->mesHandleIdx, 0, func_001778b0(1));
+        FUN_003a4220(scr->mesHandleIdx, 0, func_001778b0(PC_HERO));
     }
     kwlnTaskAddChild(gBtl->btlTask, task);
     gBtl->bossPakTask = task;
@@ -2347,7 +2350,7 @@ void FUN_002fd520(BtlUnit* unit)
         func_002efb40(unit);
         break;
     case 0x1ac:
-        if (unit->genus == 1 && (unit->flags2 & 2) != 0)
+        if (unit->genus == UNIT_GENUS_EC && (unit->flags2 & 2) != 0)
         {
             if (gBtl->bossSlots[3].value != 0)
             {
@@ -2468,12 +2471,12 @@ void FUN_002fd8a0(BtlAction* action)
         if ((action->unk_1a & 1) != 0)
         {
             data = action->unit;
-            if (data->genus == 1)
+            if (data->genus == UNIT_GENUS_EC)
             {
                 switch (data->charId)
                 {
-                case 0x10b:
-                case 0x10c:
+                case CHAR_TAKAYA:
+                case CHAR_JIN:
                     btlActionIdleWeaponAnim(action);
                     break;
                 default:
@@ -2486,11 +2489,11 @@ void FUN_002fd8a0(BtlAction* action)
         if ((action->unk_1a & 1) != 0)
         {
             data = action->unit;
-            if (data->genus == 1)
+            if (data->genus == UNIT_GENUS_EC)
             {
                 switch (data->charId)
                 {
-                case 0x108:
+                case CHAR_CHIDORI:
                     btlActionIdleWeaponAnim(action);
                     break;
                 default:
@@ -2503,11 +2506,11 @@ void FUN_002fd8a0(BtlAction* action)
         if ((action->unk_1a & 1) != 0)
         {
             data = action->unit;
-            if (data->genus == 1)
+            if (data->genus == UNIT_GENUS_EC)
             {
                 switch (data->charId)
                 {
-                case 0x10f:
+                case CHAR_JIN_10F:
                     btlActionIdleWeaponAnim(action);
                     break;
                 default:
@@ -2520,11 +2523,11 @@ void FUN_002fd8a0(BtlAction* action)
         if ((action->unk_1a & 1) != 0)
         {
             data = action->unit;
-            if (data->genus == 1)
+            if (data->genus == UNIT_GENUS_EC)
             {
                 switch (data->charId)
                 {
-                case 0x110:
+                case CHAR_TAKAYA_110:
                     btlActionIdleWeaponAnim(action);
                     break;
                 default:
@@ -2537,11 +2540,11 @@ void FUN_002fd8a0(BtlAction* action)
         if ((action->unk_1a & 1) != 0)
         {
             data = action->unit;
-            if (data->genus == 1)
+            if (data->genus == UNIT_GENUS_EC)
             {
                 switch (data->charId)
                 {
-                case 0x126:
+                case CHAR_ELIZABETH:
                     btlActionIdleWeaponAnim(action);
                     break;
                 default:
@@ -2554,11 +2557,11 @@ void FUN_002fd8a0(BtlAction* action)
         if ((action->unk_1a & 1) != 0)
         {
             data = action->unit;
-            if (data->genus == 1)
+            if (data->genus == UNIT_GENUS_EC)
             {
                 switch (data->charId)
                 {
-                case 0xe9:
+                case CHAR_METIS:
                     btlActionIdleWeaponAnim(action);
                     break;
                 default:
@@ -2571,7 +2574,7 @@ void FUN_002fd8a0(BtlAction* action)
         if ((action->unk_1a & 1) != 0)
         {
             data = action->unit;
-            if (data->genus == 1)
+            if (data->genus == UNIT_GENUS_EC)
             {
                 switch (data->charId)
                 {
@@ -2590,16 +2593,16 @@ void FUN_002fd8a0(BtlAction* action)
         if ((action->unk_1a & 1) != 0)
         {
             data = action->unit;
-            if (data->genus == 1)
+            if (data->genus == UNIT_GENUS_EC)
             {
                 switch (data->charId)
                 {
-                case 0xeb:
-                case 0xec:
-                case 0xed:
-                case 0xee:
-                case 0xef:
-                case 0xf0:
+                case CHAR_AKIHIKO:
+                case CHAR_KEN:
+                case CHAR_JUNPEI:
+                case CHAR_KOROMARU:
+                case CHAR_YUKARI:
+                case CHAR_MITSURU:
                     btlActionIdleWeaponAnim(action);
                     break;
                 default:
@@ -2667,7 +2670,7 @@ u32 FUN_002fdcb0(BtlUnit* unit)
     result = 0;
   }
   else {
-    result = unit->genus == 1;
+    result = unit->genus == UNIT_GENUS_EC;
   }
   return result;
 }
@@ -2821,7 +2824,7 @@ u32 FUN_002fdfe0(int cameraAddress)
             FUN_002d6370((s16)action->target.specificId) == 1 &&
             FUN_003088b0(camera->action->target.specificId) == 0 &&
             targetAction->unit->genus == UNIT_GENUS_EC &&
-            targetAction->unit->charId == 0xf1)
+            targetAction->unit->charId == CHAR_EREBUS)
             return 1;
         break;
     default:

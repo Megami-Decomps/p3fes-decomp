@@ -496,17 +496,17 @@ u32 FUN_003aee20(u32 arg, void* context)
     passed = 0;
     switch (operation) {
     case 0:
-        if (datGetAcademicPoint(1) < value) {
+        if (datGetAcademicPoint(PC_HERO) < value) {
             passed = 1;
         }
         break;
     case 1:
-        if (datGetCharmPoint(1) < value) {
+        if (datGetCharmPoint(PC_HERO) < value) {
             passed = 1;
         }
         break;
     case 2:
-        if (datGetCouragePoint(1) < value) {
+        if (datGetCouragePoint(PC_HERO) < value) {
             passed = 1;
         }
         break;
@@ -515,17 +515,17 @@ u32 FUN_003aee20(u32 arg, void* context)
     case 5:
     case 6:
     case 7:
-        if (func_001738d0(1, operation - 3) < value) {
+        if (func_001738d0(PC_HERO, operation - 3) < value) {
             passed = 1;
         }
         break;
     case 8:
-        if (value == datGetPhysicalCondition(1)) {
+        if (value == datGetPhysicalCondition(PC_HERO)) {
             passed = 1;
         }
         break;
     case 9:
-        if (value != datGetPhysicalCondition(1)) {
+        if (value != datGetPhysicalCondition(PC_HERO)) {
             passed = 1;
         }
         break;

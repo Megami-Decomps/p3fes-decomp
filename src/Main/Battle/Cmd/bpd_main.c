@@ -11,6 +11,7 @@
 #include "Main/Battle/Cmd/bpd_main.h"
 #include "Main/Battle/Cmd/bp_res.h"
 #include "Battle/btlTargetGeometry.h"
+#include "Main/Battle/Data/datUnit.h"
 
 
 /* 0x1264 bytes. One battle-result card slot; sfl_card.c walks the same array. */
@@ -119,7 +120,7 @@ void FUN_00252f30(void)
                 {
                     btlUnitGetStatusMarkerPoint(unit, &layout.projected);
                     hit = btlTargetFindInRange(&layout.projected, &layout.screen);
-                    if ((hit != 0) && (datCalcChkBadStatus(unit->datUnit, 0x100000) != 0))
+                    if ((hit != 0) && (datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_DOWN) != 0))
                     {
                         BpdPanelEntry* entry;
                         entry = &work->entries[count];

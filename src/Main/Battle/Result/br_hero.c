@@ -9,6 +9,7 @@
 #include "Main/Battle/Result/br_hero.h"
 #include "Main/Battle/Result/br_res.h"
 #include "rw/rwcore.h"
+#include "pcId.h"
 
 
 
@@ -63,19 +64,19 @@ void brHero00262790(void)
     work = sBrHero;
     text0 = brRes00233d70(0);
     text1 = brRes00233d70(1);
-    level = datGetLevel(1) & 0xff;
-    datGetNextExp(1);
-    status = datGetBadStatusNoDown(1);
+    level = datGetLevel(PC_HERO) & 0xff;
+    datGetNextExp(PC_HERO);
+    status = datGetBadStatusNoDown(PC_HERO);
     work->level = level;
-    work->experience = datGetExpUntilNextLevel(1);
-    work->hp = datGetHp(1) & 0xffff;
-    work->sp = datGetSp(1) & 0xffff;
-    work->maxHp = datGetMaxHp(1) & 0xffff;
-    work->maxSp = func_0016c670(1) & 0xffff;
-    work->rank[0] = (s16)datGetAcademicLevel(datGetAcademicPoint(1)) - 1;
-    work->rank[1] = (s16)datGetCharmLevel(datGetCharmPoint(1)) - 1;
-    work->rank[2] = (s16)datGetCourageLevel(datGetCouragePoint(1)) - 1;
-    work->condition = datGetPhysicalCondition(1) & 0xffff;
+    work->experience = datGetExpUntilNextLevel(PC_HERO);
+    work->hp = datGetHp(PC_HERO) & 0xffff;
+    work->sp = datGetSp(PC_HERO) & 0xffff;
+    work->maxHp = datGetMaxHp(PC_HERO) & 0xffff;
+    work->maxSp = func_0016c670(PC_HERO) & 0xffff;
+    work->rank[0] = (s16)datGetAcademicLevel(datGetAcademicPoint(PC_HERO)) - 1;
+    work->rank[1] = (s16)datGetCharmLevel(datGetCharmPoint(PC_HERO)) - 1;
+    work->rank[2] = (s16)datGetCourageLevel(datGetCouragePoint(PC_HERO)) - 1;
+    work->condition = datGetPhysicalCondition(PC_HERO) & 0xffff;
     K_ASSERT((s32)work->rank[0] >= 0, 0x89);
     K_ASSERT((s32)work->rank[1] >= 0, 0x8a);
     K_ASSERT((s32)work->rank[2] >= 0, 0x8b);
@@ -220,7 +221,7 @@ void brHero00262790(void)
     frFontClearFlagBits(2);
     gFrFontWidthScale = 0x78;
     /* The character-name table stores encoded bytes. */
-    task = FUN_003b0970(func_00177790(1), 1, 5, 0, 0);
+    task = FUN_003b0970(func_00177790(PC_HERO), 1, 5, 0, 0);
     gFrFontWidthScale = 0;
     work->name = task;
     frFontClearFlagBits(1);

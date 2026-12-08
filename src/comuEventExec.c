@@ -8,6 +8,7 @@
 #include "Event/Comu/comuFunction.h"
 #include "Main/datSocialLink.h"
 #include "Main/g_data.h"
+#include "pcId.h"
 typedef u32 undefined3;
 typedef u32 int3;
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
@@ -428,7 +429,7 @@ u32 FUN_003c33c0(ComuSasoiCandidate* record, s32* answerCount, s32 allowAnswers)
             break;
         }
         func_0016e7a0(record->comuId, datGetDaysSinceApr5());
-        datGetPhysicalCondition(1);
+        datGetPhysicalCondition(PC_HERO);
         FUN_00172860();
         switch (record->kind)
         {

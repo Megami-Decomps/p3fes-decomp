@@ -4,6 +4,8 @@
 #include "comuSasoi.h"
 #include "Main/Battle/Data/datCalc.h"
 #include "Kosaka/Field/k_event.h"
+#include "Main/Battle/Data/datUnit.h"
+#include "pcId.h"
 /*
  * _h_camp_comu.c: part of the h_camp.c translation unit, included by it (docs/tu_split.md).
  * One compile unit with one pooled-literal set: retail's pool holds one `__FILE__` literal per part,
@@ -2125,7 +2127,7 @@ u32 FUN_0013BE50(CampEquipmentDetailWork* work, s32 targetMode)
     if (applied != 0) {
         if (work->entries[selectedIndex].value == 1) {
             s32 count;
-            func_00170860(1, itemIndex, 0);
+            func_00170860(PC_HERO, itemIndex, 0);
             for (; selectedIndex < work->entryCount - 1; selectedIndex++) {
                 CampEquipmentDetailEntry* entry = &work->entries[selectedIndex];
                 *entry = entry[1];
@@ -2147,7 +2149,7 @@ u32 FUN_0013BE50(CampEquipmentDetailWork* work, s32 targetMode)
             }
         } else {
             work->entries[selectedIndex].value--;
-            func_00170860(1, itemIndex, work->entries[selectedIndex].value);
+            func_00170860(PC_HERO, itemIndex, work->entries[selectedIndex].value);
         }
     }
     return applied;
@@ -2246,7 +2248,7 @@ void FUN_0013c240(CampEquipmentWork* work, s16 pcId, s16 equipmentType)
     s32 category;
 
     while (scan < 300) {
-        if (datGetEquipmentId(1, scan) != 0) {
+        if (datGetEquipmentId(PC_HERO, scan) != 0) {
             indices[count] = (u16)scan;
             count++;
         }
@@ -2287,27 +2289,27 @@ void FUN_0013c240(CampEquipmentWork* work, s16 pcId, s16 equipmentType)
     while (index < count) {
         u32 categoryMask;
 
-        if (datGetEquipmentId(1, indices[index]) != 0) {
-            categoryMask = func_001712d0((s16)datGetEquipmentId(1, indices[index]));
+        if (datGetEquipmentId(PC_HERO, indices[index]) != 0) {
+            categoryMask = func_001712d0((s16)datGetEquipmentId(PC_HERO, indices[index]));
             if ((categoryBit & categoryMask) != 0 &&
-                func_00171250((s16)datGetEquipmentId(1, indices[index])) == expectedType &&
-                indices[index] != datGetEquipmentIdx(1, equipmentType)) {
-                work->entries[outCount].itemId = datGetEquipmentId(1, indices[index]);
-                work->entries[outCount].categoryMask = func_0016f720(1, indices[index]);
+                func_00171250((s16)datGetEquipmentId(PC_HERO, indices[index])) == expectedType &&
+                indices[index] != datGetEquipmentIdx(PC_HERO, equipmentType)) {
+                work->entries[outCount].itemId = datGetEquipmentId(PC_HERO, indices[index]);
+                work->entries[outCount].categoryMask = func_0016f720(PC_HERO, indices[index]);
                 work->entries[outCount].equipmentClass = (u8)func_00171250((s16)work->entries[outCount].itemId);
-                work->entries[outCount].effect = datGetEquipmentEffect(1, indices[index]);
-                work->entries[outCount].slotType = func_0016f810(1, indices[index]);
+                work->entries[outCount].effect = datGetEquipmentEffect(PC_HERO, indices[index]);
+                work->entries[outCount].slotType = func_0016f810(PC_HERO, indices[index]);
                 work->entries[outCount].sourceIndex = indices[index];
                 switch (work->entries[outCount].equipmentClass) {
                 case 0:
-                    work->entries[outCount].valueA = func_0016f9f0(1, indices[index]);
-                    work->entries[outCount].valueB = func_0016fae0(1, indices[index]);
+                    work->entries[outCount].valueA = func_0016f9f0(PC_HERO, indices[index]);
+                    work->entries[outCount].valueB = func_0016fae0(PC_HERO, indices[index]);
                     break;
                 case 1:
-                    work->entries[outCount].valueC = func_0016fbd0(1, indices[index]);
+                    work->entries[outCount].valueC = func_0016fbd0(PC_HERO, indices[index]);
                     break;
                 case 2:
-                    work->entries[outCount].valueD = func_0016fcc0(1, indices[index]);
+                    work->entries[outCount].valueD = func_0016fcc0(PC_HERO, indices[index]);
                     break;
                 case 3:
                     break;
@@ -2429,10 +2431,10 @@ void FUN_0013c780(CampEquipmentWork* work)
             work->entries[recordCount].slotType = func_0016f810(PC_HERO, ownedIndices[sortedIndex]);
             work->entries[recordCount].sourceIndex = ownedIndices[sortedIndex];
             work->entries[recordCount].ownedFlag = 0;
-            if (ownedIndices[sortedIndex] == datGetEquipmentIdx(PC_HERO, 0) ||
-                ownedIndices[sortedIndex] == datGetEquipmentIdx(PC_HERO, 1) ||
-                ownedIndices[sortedIndex] == datGetEquipmentIdx(PC_HERO, 2) ||
-                ownedIndices[sortedIndex] == datGetEquipmentIdx(PC_HERO, 3)) {
+            if (ownedIndices[sortedIndex] == datGetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_WEAPON) ||
+                ownedIndices[sortedIndex] == datGetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_ARMOR) ||
+                ownedIndices[sortedIndex] == datGetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_BOOTS) ||
+                ownedIndices[sortedIndex] == datGetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_ACCESSORY)) {
                 work->entries[recordCount].availableFlag = 0;
             } else {
                 work->entries[recordCount].availableFlag = 1;
@@ -3865,7 +3867,7 @@ void FUN_00141590(CampEquipmentWork* work)
 
     firstVisibleEntry = work->firstVisibleEntry;
     selectedEntry = work->selectedEntry;
-    func_0016fea0(1, work->entries[firstVisibleEntry + selectedEntry].sourceIndex, 0);
+    func_0016fea0(PC_HERO, work->entries[firstVisibleEntry + selectedEntry].sourceIndex, 0);
     FUN_0013cc90(work);
     if (work->entryCount < 5) {
         work->firstVisibleEntry = 0;
@@ -5034,9 +5036,9 @@ void func_00145520(CampMenuDrawItem* entry, s32 row, CampEquipmentPanelWork* wor
         }
         func_00115ad0(inheritedParent, H_Maestro_001120a0(2), level % 10 + 11, 16.0f + entry->x, entry->y, 0x27,
                       (u8)entry->alpha, entry->scale);
-        if ((datGetBadStatusNoDown(work->partyIds[(row - 32) / 10]) & 0x80000) != 0) {
+        if ((datGetBadStatusNoDown(work->partyIds[(row - 32) / 10]) & UNIT_BADSTATUS_DEAD) != 0) {
             icon = 0xe;
-        } else if ((datGetBadStatusNoDown(work->partyIds[(row - 32) / 10]) & 0x80) != 0) {
+        } else if ((datGetBadStatusNoDown(work->partyIds[(row - 32) / 10]) & UNIT_BADSTATUS_POISON) != 0) {
             icon = 0xf;
         } else {
             switch (datGetPhysicalCondition(work->partyIds[(row - 32) / 10])) {
@@ -6831,10 +6833,10 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 s32 inventoryId;
                 s32 inventoryCount = 0;
                 for (inventoryId = 4000; inventoryId < 0x1080; inventoryId++) {
-                    stock = func_00170760(1, (s16)inventoryId);
+                    stock = func_00170760(PC_HERO, (s16)inventoryId);
                     if (stock != 0) {
                         itemList->entries[inventoryCount].itemId = inventoryId;
-                        stock = func_00170760(1, (s16)inventoryId);
+                        stock = func_00170760(PC_HERO, (s16)inventoryId);
                         itemList->entries[inventoryCount].value = stock;
                         inventoryCount++;
                     }
@@ -7027,8 +7029,8 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                     if (result != 0) {
                         itemList = work->itemList;
                         portalItem = itemList->entries[itemList->selectedEntry + itemList->firstVisibleEntry].itemId;
-                        partyId = func_00170760(1, portalItem);
-                        func_00170860(1, portalItem, (s16)(partyId - 1));
+                        partyId = func_00170760(PC_HERO, portalItem);
+                        func_00170860(PC_HERO, portalItem, (s16)(partyId - 1));
                         datSetFlag(0x1417, 1);
                         sdkSndStartStream(0, 0, 0, 1);
                         return KWLNTASK_STOP;
@@ -7175,7 +7177,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                         valueSlot = &entries[nextEntry].value;
                         itemId = *valueSlot;
                         if (itemId == 1) {
-                            func_00170860(1, sCampSelectedConsumable, 0);
+                            func_00170860(PC_HERO, sCampSelectedConsumable, 0);
                             for (; nextEntry < itemList->entryCount - 1; nextEntry++) {
                                 itemList->entries[nextEntry] = itemList->entries[nextEntry + 1];
                             }
@@ -7197,7 +7199,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                             }
                         } else {
                             *valueSlot = itemId - 1;
-                            func_00170860(1, sCampSelectedConsumable, (u16)*valueSlot);
+                            func_00170860(PC_HERO, sCampSelectedConsumable, (u16)*valueSlot);
                         }
                     }
                 }
@@ -7479,9 +7481,9 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
         equipmentList = work->equipmentListAlt;
         result = equipmentList->entries[equipmentList->firstVisibleEntry + equipmentList->selectedEntry]
                      .sourceIndex;
-        partyId = datGetEquipmentIdx(1, 0);
-        if (result == partyId || result == datGetEquipmentIdx(1, 1) ||
-            result == datGetEquipmentIdx(1, 2) || result == datGetEquipmentIdx(1, 3)) {
+        partyId = datGetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_WEAPON);
+        if (result == partyId || result == datGetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_ARMOR) ||
+            result == datGetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_BOOTS) || result == datGetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_ACCESSORY)) {
             FUN_003c7430(6);
             work->state = CAMP_ITEM_WAIT_EQUIP_NOTICE;
         } else {

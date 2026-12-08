@@ -13,6 +13,7 @@
 #include "temporary.h"
 #include "Main/g_data.h"
 #include "Script/scrTraceCode.h"
+#include "pcId.h"
 
 
 
@@ -323,9 +324,9 @@ static void hmallocApplyInputTable(void)
     s32 j;
 
     stats = sHmallocResourceA;
-    datSetAcademicPoint(1, stats->academics);
-    datSetCharmPoint(1, stats->charm);
-    datSetCouragePoint(1, stats->courage);
+    datSetAcademicPoint(PC_HERO, stats->academics);
+    datSetCharmPoint(PC_HERO, stats->charm);
+    datSetCouragePoint(PC_HERO, stats->courage);
 
     for (i = 0; i < 0x100; i++) {
         const s32* entry = &flagIds[i];

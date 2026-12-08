@@ -27,6 +27,8 @@
 #include "h_cdvd.h"
 #include "g_flags.h"
 #include "Yajima/y_timeLimit.h"
+#include "Kosaka/Field/k_majorIds.h"
+#include "Kosaka/Field/k_minorIds.h"
 
 static RwV3d sFldCameraStartPosition = { 0.0f, 6e+01f, -1e+02f }; // 0067f5b8
 
@@ -122,23 +124,23 @@ void func_001b9140(u16 majorId, u16 minorId)
         scale = 0.2f * (distance / 1100.0f);
     }
 
-    if (majorId == 0x0e && minorId == 5)
+    if (majorId == FLD_MAJOR_GODAIGO && minorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
     {
         gFldPadRunSpeedScale = 0.08f;
         gFldPadDefaultMoveSpeed = 10.24f;
         gFldPadCameraTurnStep = 4.0f;
     }
-    else if ((majorId == 6 && minorId == 1) ||
-             (majorId == 6 && minorId == 2) ||
-             (majorId == 6 && minorId == 4) ||
-             (majorId == 6 && minorId == 7) ||
-             (majorId == 6 && minorId == 0x0b) ||
-             (majorId == 6 && minorId == 0x10) ||
-             (majorId == 6 && minorId == 0x14) ||
-             (majorId == 7 && minorId == 2) ||
-             (majorId == 7 && minorId == 3) ||
-             (majorId == 7 && minorId == 4) ||
-             (majorId == 7 && minorId == 5))
+    else if ((majorId == FLD_MAJOR_SCHOOL && minorId == FLD_MINOR_SCHOOL_MAIN_LOBBY) ||
+             (majorId == FLD_MAJOR_SCHOOL && minorId == FLD_MINOR_SCHOOL_ENTRANCEWAY) ||
+             (majorId == FLD_MAJOR_SCHOOL && minorId == FLD_MINOR_SCHOOL_HALLWAY_2F) ||
+             (majorId == FLD_MAJOR_SCHOOL && minorId == FLD_MINOR_SCHOOL_HALLWAY_1F) ||
+             (majorId == FLD_MAJOR_SCHOOL && minorId == FLD_MINOR_SCHOOL_HALLWAY_1F_11) ||
+             (majorId == FLD_MAJOR_SCHOOL && minorId == FLD_MINOR_SCHOOL_CORRIDOR_1F) ||
+             (majorId == FLD_MAJOR_SCHOOL && minorId == FLD_MINOR_SCHOOL_HALLWAY_1F_20) ||
+             (majorId == FLD_MAJOR_DORM && minorId == FLD_MINOR_DORM_LOUNGE) ||
+             (majorId == FLD_MAJOR_DORM && minorId == FLD_MINOR_DORM_HALLWAY_2F) ||
+             (majorId == FLD_MAJOR_DORM && minorId == FLD_MINOR_DORM_HALLWAY_3F) ||
+             (majorId == FLD_MAJOR_DORM && minorId == FLD_MINOR_DORM_HALLWAY_4F))
     {
         gFldPadRunSpeedScale = 0.2f;
         gFldPadDefaultMoveSpeed = 25.6f;
@@ -383,7 +385,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                 func_001ddca0(-1);
                 func_0018eb30(sField.footstepOwner, 0);
             }
-            if (work->majorId == 14 && work->minorId == 5)
+            if (work->majorId == FLD_MAJOR_GODAIGO && work->minorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
             {
                 work->spawnTask = Y_StParts_CreateKyotoNpcModeReadProcTask(fldRootTask);
             }
@@ -414,7 +416,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                 }
                 func_001dd8e0();
             }
-            if (work->majorId == 14 && work->minorId == 5 && kwlnTaskExists(work->spawnTask) == 1)
+            if (work->majorId == FLD_MAJOR_GODAIGO && work->minorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING && kwlnTaskExists(work->spawnTask) == 1)
             {
                 break;
             }
@@ -433,7 +435,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             func_001d2a10();
             func_001a9850();
             func_001aa1b0();
-            if (work->majorId == 0x20 && work->minorId == 2)
+            if (work->majorId == FLD_MAJOR_DUNGEON && work->minorId == FLD_MINOR_DUNGEON_FIRST_FLOOR)
             {
                 func_00188650();
             }
@@ -441,7 +443,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             clnd00187ea0(work->calendarTask);
             work->calendarTask = 0;
             H_Fade_FadeIn();
-            if (work->majorId == 0x20 && work->minorId == 2)
+            if (work->majorId == FLD_MAJOR_DUNGEON && work->minorId == FLD_MINOR_DUNGEON_FIRST_FLOOR)
             {
                 H_Fade_SetDuration(0x28);
             }

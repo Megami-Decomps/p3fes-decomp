@@ -229,7 +229,7 @@ u32 FUN_002a32f0(int cameraAddress)
         return 0;
     if (FUN_002fdfe0(cameraAddress) != 0)
         return 1;
-    if (datCalcChkBadStatus(action->unit->datUnit, 0x80) != 0)
+    if (datCalcChkBadStatus(action->unit->datUnit, UNIT_BADSTATUS_POISON) != 0)
         return 1;
     return FUN_002d5f50(action) != 0;
 }
@@ -501,7 +501,7 @@ void btlCameraClearActionRefs(BtlAction* action)
       gBtl->camera.action = NULL;
     }
     switch (gBtl->camera.state) {
-      case 0xc:
+      case BTLCAMERA_STATE_ATTACKDOWN_P:
         if ((gBtl->camera.track.action != NULL) &&
             (gBtl->camera.track.action->id == action->id)) {
           gBtl->camera.track.action = NULL;
@@ -1132,8 +1132,8 @@ void FUN_002a4c70(BtlCamera* camera, f32 turnDegrees, f32 abortDegrees)
     {
         if (!(angle <= sBtlCameraDegToRadC * abortDegrees))
         {
-            if (camera->stateHistory[0] != 2 && camera->stateHistory[0] != 0x23 && camera->stateHistory[0] != 0x1f && camera->stateHistory[0] != 0x1d &&
-                camera->stateHistory[0] != 0x1c)
+            if (camera->stateHistory[0] != BTLCAMERA_STATE_ENCOUNT && camera->stateHistory[0] != BTLCAMERA_STATE_CHANGEFORM && camera->stateHistory[0] != BTLCAMERA_STATE_RESET && camera->stateHistory[0] != BTLCAMERA_STATE_TARGET &&
+                camera->stateHistory[0] != BTLCAMERA_STATE_COMMAND)
             {
                 btlCameraInitStateTargetOnly(camera);
                 mdlEffectStartCrossfade(8);
@@ -1550,7 +1550,7 @@ void btlCameraInitStateSkillReciteP(BtlCamera* camera)
 
     switch (gBtl->camera.stateHistory[0])
     {
-    case 0x1d:
+    case BTLCAMERA_STATE_TARGET:
         closeView = 1;
         break;
     default:
@@ -2220,7 +2220,7 @@ u32 btlCameraSelectMode(BtlCamera* camera)
         {
             return 2;
         }
-        if (camera->action->unit->genus == 0 &&
+        if (camera->action->unit->genus == UNIT_GENUS_PC &&
             btlCommandIsMovement(camera->action->unit->personaUnit,
                         commandId, 1) == 0)
         {
@@ -2234,7 +2234,7 @@ u32 btlCameraSelectMode(BtlCamera* camera)
     {
         return 6;
     }
-    if (camera->action->unit->genus == 0 && (targetMask & 1) != 0)
+    if (camera->action->unit->genus == UNIT_GENUS_PC && (targetMask & 1) != 0)
     {
         if (FUN_002d62d0(camera->action) != 0)
         {
@@ -3972,7 +3972,7 @@ void btlCameraInitStateSkillExecPc(BtlCamera* camera)
   flag1 = 1;
   flag2 = flag1;
   camera->subState = FUN_002a7830(camera);
-  if (camera->stateHistory[0] == 0x19) {
+  if (camera->stateHistory[0] == BTLCAMERA_STATE_SKILLEXEC_PS) {
     flag1 = 0;
     flag2 = 0;
   }
@@ -4187,7 +4187,7 @@ void func_002ac920(BtlCamera* camera, s32 unused)
         primaryUnit = target;
         secondaryUnit = actor;
         basePosition = targetPosition;
-        if (target->genus == 0) {
+        if (target->genus == UNIT_GENUS_PC) {
             radius = 1.5f * (target->sphereRadius * target->scale);
             radiusScale = 3.5f;
         } else {
@@ -5338,10 +5338,10 @@ void btlCameraUpdateStateTarget(BtlCamera* camera)
   }
   if (current == 0) {
     switch (gBtl->camera.stateHistory[0]) {
-    case 0x1c:
-    case 0x22:
-    case 2:
-    case 0x23:
+    case BTLCAMERA_STATE_COMMAND:
+    case BTLCAMERA_STATE_ORDER:
+    case BTLCAMERA_STATE_ENCOUNT:
+    case BTLCAMERA_STATE_CHANGEFORM:
       armed = 0;
       break;
     default:
@@ -5674,7 +5674,7 @@ void FUN_002b0280(BtlCamera* camera, float angleLimit, s32 reverse, s32 preserve
         otherUnit = target;
         center = actorCenter;
         side = 2.5f * (actor->sphereRadius * actor->scale);
-        if (actor->genus == 0 && (actor->charId == 3 || FUN_002d5bf0(actor) != 0) && FUN_003093a0(actor->datUnit) == 2 &&
+        if (actor->genus == UNIT_GENUS_PC && (actor->charId == 3 || FUN_002d5bf0(actor) != 0) && FUN_003093a0(actor->datUnit) == 2 &&
             FUN_002a32f0((int)camera) == 0) {
             heightBonus = 85.0f;
         } else {
@@ -6135,7 +6135,7 @@ void btlCameraInitStateAttackComb(int cameraAddress)
   u32 fl;
   Battle* work;
   camera = (BtlCamera*)cameraAddress;
-  if (camera->action->unit->genus == 0) {
+  if (camera->action->unit->genus == UNIT_GENUS_PC) {
     work = gBtl;
     fl = work->flags;
     if ((fl & 0x200000) == 0 || work->startInfo.enmUnits->encountId != 0x1b4) {
@@ -6177,7 +6177,7 @@ void btlCameraUpdateStateAttackComb(BtlCamera* camera)
   if (((action != NULL) && (action->target.targetedCount == 1)) &&
       (camera->attackCombTarget == action->target.targetedActions[0])) {
     flags = action->unk_1a;
-    if (((flags & 1) != 0) && (action->unit->genus == 0)) {
+    if (((flags & 1) != 0) && (action->unit->genus == UNIT_GENUS_PC)) {
       if (((gBtl->flags & 0x200000) == 0) ||
           (gBtl->startInfo.enmUnits->encountId != 0x1b4)) {
         switch (gBtl->camera.sameStateCount) {
@@ -6213,7 +6213,7 @@ void btlCameraInitStateAttackDownP(BtlCamera* camera)
 
   camera->phaseTarget = camera->action->target.targetedActions[0];
   unit = camera->action->unit;
-  if (unit->genus == 0) {
+  if (unit->genus == UNIT_GENUS_PC) {
     kind = FUN_002d5bf0(unit) ? 3 : unit->charId;
     switch (kind) {
     case 1:
@@ -6599,7 +6599,7 @@ void btlCameraInitStateAttackSlip(void *arg0)
     facing = scratch.eyeDirection.x * scratch.viewDirection.x +
              scratch.eyeDirection.y * scratch.viewDirection.y;
 
-    if (genus == 0)
+    if (genus == UNIT_GENUS_PC)
     {
         scratch.direction.x = scratch.direction.x * (radius * 0.5f);
         scratch.direction.y = scratch.direction.y * (radius * 0.5f);
@@ -6636,7 +6636,7 @@ void btlCameraInitStateAttackSlip(void *arg0)
     scratch.eye2.x = scratch.targetCenter.x;
     scratch.eye2.y = scratch.targetCenter.z;
     distance = btlTargetAngleBetween(&scratch.from, &scratch.to, &scratch.eye2, NULL);
-    if (genus == 0)
+    if (genus == UNIT_GENUS_PC)
     {
         radius = (radius > 100.0f) ? radius : 100.0f;
         distance = distance + radius;
@@ -7397,7 +7397,7 @@ void btlCameraInitStateAnalyze(BtlCamera* camera)
     return;
   }
   unit = action->unit;
-  if (unit->genus != 1) {
+  if (unit->genus != UNIT_GENUS_EC) {
     return;
   }
 

@@ -2,60 +2,13 @@
 #define DATPERSONATYPES_H
 
 #include "Utils.h"
+#include "GameIds/skillIds.h"
 
 #define PERSONA_FLAG_VALID      (1 << 0) // not sure of this name
 #define PERSONA_FLAG_HEART_ITEM (1 << 2)
 
 #define PERSONA_MAX_SKILLS 8
 
-typedef enum
-{
-    SKILL_SLASH_ATTACK,
-    SKILL_AGI,
-    SKILL_AGILAO,
-    SKILL_AGIDYNE,
-    SKILL_MARAGI,
-    SKILL_MARAGION,
-    SKILL_MARAGIDYNE,
-    SKILL_MARALAGIDYNE,
-    SKILL_008,
-    SKILL_RAGNAROK,
-    SKILL_GARU,
-    SKILL_GARULA,
-    SKILL_GARUDYNE,
-    SKILL_MAGARU,
-    SKILL_MAGARULA,
-    SKILL_MAGARUDYNE,
-    SKILL_010,
-    SKILL_011,
-    SKILL_PANTA_RHEI,
-    SKILL_BUFU,
-    SKILL_BUFULA,
-    SKILL_BUFUDYNE,
-    SKILL_MABUFU,
-    SKILL_MABUFULA,
-    SKILL_MABUFUDYNE,
-    SKILL_019,
-    SKILL_01A,
-    SKILL_NIFLHEIM,
-    SKILL_ZIO,
-    SKILL_ZIONGA,
-    SKILL_ZIODYNE,
-    SKILL_MAZIO,
-    SKILL_MAZIONGA,
-    SKILL_MAZIODYNE,
-    SKILL_022,
-    SKILL_023,
-    SKILL_THUNDER_REIGN,
-    SKILL_REGENERATE1 = 547,
-    SKILL_REGENERATE2,
-    SKILL_REGENERATE3,
-    SKILL_INVIGORATE1,
-    SKILL_INVIGORATE2,
-    SKILL_INVIGORATE3,
-    SKILL_SPRINGOFLIFE1 = 607,
-    SKILL_SPRINGOFLIFE2,
-} Skills;
 
 typedef enum
 {
@@ -150,7 +103,7 @@ typedef struct DatPersonaWork
     u8 level;                          // 0x04
     u8 unk_05;                         // 0x05
     u32 nextExp;                       // 0x08 For characters other than HERO, their exp is linked to their persona
-    u16 skills[PERSONA_MAX_SKILLS];    // 0x0c See enum 'Skills'
+    u16 skills[PERSONA_MAX_SKILLS];    // 0x0c See enum 'SkillId'
     u8 naturalStats[PERSONA_STAT_MAX]; // 0x1c stats gained naturally. See enum PersonaStats
     u8 bonusStats[PERSONA_STAT_MAX];   // 0x21 stats gained through incense cards. See enum PersonaStats
     u8 stats3[PERSONA_STAT_MAX];       // 0x26 temporary stat modifiers. See enum PersonaStats

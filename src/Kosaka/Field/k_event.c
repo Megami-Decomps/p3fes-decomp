@@ -46,6 +46,8 @@
 #include "Graphics/Model/mdlEffect.h"
 #include "h_permixefc.h"
 #include "Event/mt_misc.h"
+#include "GameIds/itemIds.h"
+#include "pcId.h"
 extern u32 func_001a02c0(void);
 extern void* K_FldFrame_StartEplSlot(void* task, const RwV3d* pos);
 extern void K_FldFrame_SetEplSlotStatus(void* task, void* handle, u32 value);
@@ -881,7 +883,7 @@ void func_001c7830(BtlStartInfo* info, FldUnit* leader)
             candidateZ = mdlGetMatrix(*currentModel)->pos.z;
             delta.z = candidateZ - mdlGetMatrix(gFldUnitsPc[0].mdl)->pos.z;
             distance = RwV3dLength(&delta);
-            if (gMtScene->fldMajorId == 0x33 && gMtScene->fldMinorId == 1)
+            if (gMtScene->fldMajorId == FLD_MAJOR_THEBEL_BOSS && gMtScene->fldMinorId == 1)
             {
                 distance = 0.0f;
             }
@@ -1448,7 +1450,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
         if (work->objScrTask != NULL) {
             kwlnTaskDestroyWithHierarchy(work->objScrTask);
         }
-        datSetFlag(0x141d, 1);
+        datSetFlag(FLG_HERO_DIED, 1);
         work->eventType = 0x1d;
         work->unk_10 = 1;
     }
@@ -1952,10 +1954,10 @@ noFldHit:
                 }
 swing:
                 if (func_001a01c0() != 0 &&
-                    (gMtScene->fldMajorId != 0x20 || gMtScene->fldMinorId != 2) &&
+                    (gMtScene->fldMajorId != FLD_MAJOR_DUNGEON || gMtScene->fldMinorId != 2) &&
                     (gMtScene->fldMajorId != 0x23 || gMtScene->fldMinorId != 1) &&
-                    (gMtScene->fldMajorId != 0x25 || gMtScene->fldMinorId != 1) &&
-                    gMtScene->fldMajorId != 0x21) {
+                    (gMtScene->fldMajorId != FLD_MAJOR_MOONLIGHT_BRIDGE || gMtScene->fldMinorId != 1) &&
+                    gMtScene->fldMajorId != FLD_MAJOR_FOREST) {
                     K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                     if (datGetScenarioMode() == 1) {
                         mdlAnimSetSpeed(gFldUnitsPc[0].mdl, 0, 2.0f);
@@ -1966,26 +1968,26 @@ swing:
                     work->weaponTiming = &DAT_007ce294[work->weaponType];
                     mdlAnim00318770(gFldUnitsPc[0].mdl, 0, work->weaponTiming->startFrame);
                     switch (work->weaponType) {
-                    case 0:
+                    case WEAPON_TYPE_1H_SWORD:
                         sdkSndStartStream(1, 8, 1, 0x44);
                         break;
-                    case 1:
+                    case WEAPON_TYPE_2H_SWORD:
                         sdkSndStartStream(1, 8, 1, 0x45);
                         break;
-                    case 2:
+                    case WEAPON_TYPE_AXE:
                         sdkSndStartStream(1, 8, 1, 0x46);
                         break;
-                    case 3:
+                    case WEAPON_TYPE_FIST:
                         sdkSndStartStream(1, 8, 1, 0x47);
                         break;
-                    case 4:
+                    case WEAPON_TYPE_SPEAR:
                         sdkSndStartStream(1, 8, 1, 0x48);
                         break;
-                    case 5:
-                    case 6:
+                    case WEAPON_TYPE_KNIFE:
+                    case WEAPON_TYPE_BOW:
                         sdkSndStartStream(1, 8, 1, 0x49);
                         break;
-                    case 7:
+                    case WEAPON_TYPE_GUN:
                         sdkSndStartStream(1, 8, 4, 0xa);
                         break;
                     }
@@ -2195,7 +2197,7 @@ swing:
                     sdkSndStartStream(1, 8, 2, 8);
                     K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[4], &killEffectPos);
                     K_FldUnit_Destroy(work->target);
-                    if (work->weaponType == 6) {
+                    if (work->weaponType == WEAPON_TYPE_BOW) {
                         blend = 0;
                     }
                     if (datGetScenarioMode() == 1) {
@@ -2240,7 +2242,7 @@ swing:
                 work->eventType = 4;
             }
         } else if (frame >= (u32)work->weaponTiming->endFrame) {
-            if (work->weaponType == 6) {
+            if (work->weaponType == WEAPON_TYPE_BOW) {
                 blend = 0;
             }
             if (datGetScenarioMode() == 1) {
@@ -2361,7 +2363,7 @@ swing:
                 if (work->objScrTask != NULL) {
                     kwlnTaskDestroyWithHierarchy(work->objScrTask);
                 }
-                datSetFlag(0x141d, 1);
+                datSetFlag(FLG_HERO_DIED, 1);
                 work->eventType = 0x1e;
             } else {
                 if (battleResult > 0) {
@@ -2377,7 +2379,7 @@ swing:
                     K_Fldrc_DestroyFldPac();
                     K_Fldrc_DestroyFldFpc();
                     work->objScrTask = scrCreateTaskFromScriptMemory(0xa, gFldScrMemory, gFldScrSize, 1);
-                    datSetFlag(0x141d, 1);
+                    datSetFlag(FLG_HERO_DIED, 1);
                     work->eventType = 0x1f;
                 } else {
                     for (k = 1; k < 4; k++) {
@@ -2491,7 +2493,7 @@ swing:
             K_Field_Get()->transWallTask = K_FldDungeon_CreateTransWallCtlTask(K_Field_Get()->rootTask, gFldUnitsPc[0].resrc->collisCtlTask);
             work->heroRes = (ResrcModelChar*)MT_Scene_GetRes(0x400);
             func_001a9850();
-            if (gMtScene->fldMajorId == 0x1f) {
+            if (gMtScene->fldMajorId == FLD_MAJOR_MONORAIL) {
                 if (datGetFlag(0xe39) != 0) {
                     mtMiscPlayEventAdx(0, 0x2cf, 3);
                 } else {
@@ -2512,8 +2514,8 @@ swing:
         break;
     case 21:
         FUN_003c7b90();
-        if ((gMtScene->fldMajorId != 7 && gMtScene->fldMajorId != 4) ||
-            (gMtScene->fldMajorId == 7 && work->npcAnimId < 4) ||
+        if ((gMtScene->fldMajorId != FLD_MAJOR_DORM && gMtScene->fldMajorId != 4) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_DORM && work->npcAnimId < 4) ||
             (gMtScene->fldMajorId == 4 && work->npcAnimId < 4)) {
             npcMdl = work->interactableNpc->mdl;
             if (npcMdl->animSlots[0].anim.isAnimEnd == 1) {
@@ -2526,8 +2528,8 @@ swing:
         if (func_003c7850() == 0) {
             func_003c7700();
             FUN_003c77a0();
-            if ((gMtScene->fldMajorId != 7 && gMtScene->fldMajorId != 4) ||
-                (gMtScene->fldMajorId == 7 && work->npcAnimId < 4) ||
+            if ((gMtScene->fldMajorId != FLD_MAJOR_DORM && gMtScene->fldMajorId != 4) ||
+                (gMtScene->fldMajorId == FLD_MAJOR_DORM && work->npcAnimId < 4) ||
                 (gMtScene->fldMajorId == 4 && work->npcAnimId < 4)) {
                 if (work->npcAnimId != mdlAnimGetId(work->interactableNpc->mdl, 0)) {
                     mdlAnimSet(work->interactableNpc->mdl, 0, work->npcAnimId, 0x10, 1);
@@ -2552,8 +2554,8 @@ swing:
         }
         break;
     case 22:
-        if ((gMtScene->fldMajorId != 7 && gMtScene->fldMajorId != 4) ||
-            (gMtScene->fldMajorId == 7 && work->npcAnimId < 4) ||
+        if ((gMtScene->fldMajorId != FLD_MAJOR_DORM && gMtScene->fldMajorId != 4) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_DORM && work->npcAnimId < 4) ||
             (gMtScene->fldMajorId == 4 && work->npcAnimId < 4)) {
             npcMdl = work->interactableNpc->mdl;
             if (npcMdl->animSlots[0].anim.isAnimEnd == 1) {
@@ -2563,8 +2565,8 @@ swing:
             }
         }
         if (kwlnTaskExists(work->objScrTask) != 1) {
-            if ((gMtScene->fldMajorId != 7 && gMtScene->fldMajorId != 4) ||
-                (gMtScene->fldMajorId == 7 && work->npcAnimId < 4) ||
+            if ((gMtScene->fldMajorId != FLD_MAJOR_DORM && gMtScene->fldMajorId != 4) ||
+                (gMtScene->fldMajorId == FLD_MAJOR_DORM && work->npcAnimId < 4) ||
                 (gMtScene->fldMajorId == 4 && work->npcAnimId < 4)) {
                 if (work->npcAnimId != mdlAnimGetId(work->interactableNpc->mdl, 0)) {
                     mdlAnimSet(work->interactableNpc->mdl, 0, work->npcAnimId, 0x10, 1);
@@ -2597,7 +2599,7 @@ swing:
             K_FldUnit_ReleasePcSceneRes(1);
             K_FldUnit_ReleaseEcSceneRes(0);
             work->weaponType = datCalcGetHeldWeaponType(gFldUnitsPc[0].genusBase->unit) & 0xff;
-            work->equipmentId = datGetEquipmentId(1, datGetEquipmentIdx(1, 1)) & 0xffff;
+            work->equipmentId = datGetEquipmentId(PC_HERO, datGetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_ARMOR)) & 0xffff;
             work->campTask = h_campCreateTask(fldEventTask);
             work->eventType = 0x18;
         }
@@ -2610,15 +2612,15 @@ swing:
                 work->eventType = 0x1c;
             } else {
                 weaponType = datCalcGetHeldWeaponType(gFldUnitsPc[0].genusBase->unit) & 0xff;
-                equipmentId = datGetEquipmentId(1, datGetEquipmentIdx(1, 1)) & 0xffff;
+                equipmentId = datGetEquipmentId(PC_HERO, datGetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_ARMOR)) & 0xffff;
                 if (work->weaponType != weaponType ||
-                    (equipmentId == 0x439 && work->equipmentId != 0x439) || (equipmentId != 0x439 && work->equipmentId == 0x439) ||
-                    (equipmentId == 0x452 && work->equipmentId != 0x452) || (equipmentId != 0x452 && work->equipmentId == 0x452) ||
-                    (equipmentId == 0x453 && work->equipmentId != 0x453) || (equipmentId != 0x453 && work->equipmentId == 0x453) ||
-                    (equipmentId == 0x40e && work->equipmentId != 0x40e) || (equipmentId != 0x40e && work->equipmentId == 0x40e) ||
-                    (equipmentId == 0x466 && work->equipmentId != 0x466) || (equipmentId != 0x466 && work->equipmentId == 0x466) ||
-                    (equipmentId == 0x43d && work->equipmentId != 0x43d) || (equipmentId != 0x43d && work->equipmentId == 0x43d) ||
-                    (equipmentId == 0x464 && work->equipmentId != 0x464) || (equipmentId != 0x464 && work->equipmentId == 0x464)) {
+                    (equipmentId == ARMOR_BLUE_SHORTS && work->equipmentId != ARMOR_BLUE_SHORTS) || (equipmentId != ARMOR_BLUE_SHORTS && work->equipmentId == ARMOR_BLUE_SHORTS) ||
+                    (equipmentId == ARMOR_S_OUTFIT_MAIN && work->equipmentId != ARMOR_S_OUTFIT_MAIN) || (equipmentId != ARMOR_S_OUTFIT_MAIN && work->equipmentId == ARMOR_S_OUTFIT_MAIN) ||
+                    (equipmentId == ARMOR_W_OUTFIT_MAIN && work->equipmentId != ARMOR_W_OUTFIT_MAIN) || (equipmentId != ARMOR_W_OUTFIT_MAIN && work->equipmentId == ARMOR_W_OUTFIT_MAIN) ||
+                    (equipmentId == ARMOR_SHIRT_OF_CHIVALRY && work->equipmentId != ARMOR_SHIRT_OF_CHIVALRY) || (equipmentId != ARMOR_SHIRT_OF_CHIVALRY && work->equipmentId == ARMOR_SHIRT_OF_CHIVALRY) ||
+                    (equipmentId == ARMOR_MAID_OUTFIT_A && work->equipmentId != ARMOR_MAID_OUTFIT_A) || (equipmentId != ARMOR_MAID_OUTFIT_A && work->equipmentId == ARMOR_MAID_OUTFIT_A) ||
+                    (equipmentId == ARMOR_SKY_SUNDRESS && work->equipmentId != ARMOR_SKY_SUNDRESS) || (equipmentId != ARMOR_SKY_SUNDRESS && work->equipmentId == ARMOR_SKY_SUNDRESS) ||
+                    (equipmentId == ARMOR_W_UNIFORM_AIGIS && work->equipmentId != ARMOR_W_UNIFORM_AIGIS) || (equipmentId != ARMOR_W_UNIFORM_AIGIS && work->equipmentId == ARMOR_W_UNIFORM_AIGIS)) {
                     K_FldUnit_DestroyPcMdl(0);
                     func_004c43b0();
                     gFldUnitsPc[0].mdl = K_FldUnit_LoadPcModel(1);
@@ -2649,9 +2651,9 @@ swing:
                 if (K_Field_Get()->footstepOwner != NULL) {
                     func_0018eb30(K_Field_Get()->footstepOwner, 1);
                 }
-                if ((gMtScene->fldMajorId == 0x20 && gMtScene->fldMinorId == 2) ||
-                    (gMtScene->fldMajorId == 0x27 && gMtScene->fldMinorId == 1) ||
-                    (gMtScene->fldMajorId == 0x27 && gMtScene->fldMinorId == 3)) {
+                if ((gMtScene->fldMajorId == FLD_MAJOR_DUNGEON && gMtScene->fldMinorId == FLD_MINOR_DUNGEON_FIRST_FLOOR) ||
+                    (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 1) ||
+                    (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 3)) {
                     func_0030c440();
                 }
                 work->eventType = 0x1a;

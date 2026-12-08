@@ -35,6 +35,8 @@
 #include "h_cutin.h"
 #include "Yajima/y_timeLimit.h"
 #include "Main/Social/gc_model.h"
+#include "GameIds/skillIds.h"
+#include "pcId.h"
 /* Sprite cell table of the member screen: frame, then screen position (0x38 rows of 6 bytes). */
 typedef struct YMapSpriteCell {
     s8 frame;
@@ -2343,7 +2345,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         Y_Misc_SetBoxfillRect(work->panelSprite, work->panelPos, work->panelRect);
         if (work->unk_258 == 1) {
             if (H_Fade_IsFadeOutDone() != 0) {
-                datSetFlag(0x141d, 0);
+                datSetFlag(FLG_HERO_DIED, 0);
                 return KWLNTASK_STOP;
             }
         } else if (done == 0 && work->unk_251 != 1) {
@@ -2540,7 +2542,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         Y_Misc_SetBoxfillRect(work->panelSprite, work->panelPos, work->panelRect);
         if (work->unk_258 == 1) {
             if (H_Fade_IsFadeOutDone() != 0) {
-                datSetFlag(0x141d, 0);
+                datSetFlag(FLG_HERO_DIED, 0);
                 return KWLNTASK_STOP;
             }
         } else if (done == 0 && work->unk_251 != 1) {
@@ -2839,7 +2841,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
     case 47:
     {
             if (H_Fade_IsFadeOutDone() != 0) {
-                datSetFlag(0x141d, 0);
+                datSetFlag(FLG_HERO_DIED, 0);
                 return KWLNTASK_STOP;
             }
             break;
@@ -2848,7 +2850,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
     {
             work->unk_252++;
             if (work->unk_252 >= 0x14) {
-                datSetFlag(0x141d, 0);
+                datSetFlag(FLG_HERO_DIED, 0);
                 return KWLNTASK_STOP;
             }
             break;
@@ -2982,7 +2984,7 @@ KwlnTask *Y_StParts_CreateStratumPartsProcTask(KwlnTask *parent, u8 mode, u8 fla
     work->pulseDelay[1] = 6;
     work->pulse[1] = 0;
     work->pulse[0] = 0;
-    datSetFlag(0x141d, 1);
+    datSetFlag(FLG_HERO_DIED, 1);
     return task;
 }
 
@@ -6782,10 +6784,10 @@ void FUN_00456670(void *unused, char slot)
         }
         func_001a9760(K_Field_Get()->effectSoundTask, 6, &effectPos, sound, flags);
         skill = FUN_0043b980(slot, slot);
-        if (skill == 0xca) {
-            FUN_0017b860(gFldUnitsPc[slot].charId, gFldUnitsPc[slot].charId, 0xca, 0);
-        } else if (skill == 0xcb) {
-            FUN_0017b860(gFldUnitsPc[slot].charId, gFldUnitsPc[slot].charId, 0xcb, 0);
+        if (skill == SKILL_POSUMUDI) {
+            FUN_0017b860(gFldUnitsPc[slot].charId, gFldUnitsPc[slot].charId, SKILL_POSUMUDI, 0);
+        } else if (skill == SKILL_AMRITA) {
+            FUN_0017b860(gFldUnitsPc[slot].charId, gFldUnitsPc[slot].charId, SKILL_AMRITA, 0);
         }
         affinity = FUN_0017b500(gFldUnitsPc[slot].charId, skill);
         if (affinity == 1) {
@@ -7018,13 +7020,13 @@ void* Y_StParts_UpdateKyotoNpcModeReadProcTask(KwlnTask* task)
         resource = MT_Scene_GetRes(0x3c00);
         row = FUN_00457410();
         if (row != NULL) {
-            pcData = datUnitCreatePc(2);
+            pcData = datUnitCreatePc(PC_YUKARI);
             row->genusBase = &pcData->base;
             model = mdlCreateAndResolvePath(9, 0x201, 0);
             func_0031c1d0(model);
             row->mdl = model;
             row->charId = 2;
-            flags = datPersonaGetLevelByPcId(2);
+            flags = datPersonaGetLevelByPcId(PC_YUKARI);
             row->unk_184 = flags & 0xff;
             row->placement = resource;
         }
@@ -7040,13 +7042,13 @@ void* Y_StParts_UpdateKyotoNpcModeReadProcTask(KwlnTask* task)
         resource = MT_Scene_GetRes(0x4400);
         row = FUN_00457410();
         if (row != NULL) {
-            pcData = datUnitCreatePc(4);
+            pcData = datUnitCreatePc(PC_MITSURU);
             row->genusBase = &pcData->base;
             model = mdlCreateAndResolvePath(9, 0x400, 0);
             func_0031c1d0(model);
             row->mdl = model;
             row->charId = 4;
-            flags = datPersonaGetLevelByPcId(4);
+            flags = datPersonaGetLevelByPcId(PC_MITSURU);
             row->unk_184 = flags & 0xff;
             row->placement = resource;
         }
@@ -7062,13 +7064,13 @@ void* Y_StParts_UpdateKyotoNpcModeReadProcTask(KwlnTask* task)
         resource = MT_Scene_GetRes(0x4000);
         row = FUN_00457410();
         if (row != NULL) {
-            pcData = datUnitCreatePc(6);
+            pcData = datUnitCreatePc(PC_FUUKA);
             row->genusBase = &pcData->base;
             model = mdlCreateAndResolvePath(9, 0x600, 0);
             func_0031c1d0(model);
             row->mdl = model;
             row->charId = 6;
-            flags = datPersonaGetLevelByPcId(6);
+            flags = datPersonaGetLevelByPcId(PC_FUUKA);
             row->unk_184 = flags & 0xff;
             row->placement = resource;
         }
@@ -7084,13 +7086,13 @@ void* Y_StParts_UpdateKyotoNpcModeReadProcTask(KwlnTask* task)
         resource = MT_Scene_GetRes(0x4401);
         row = FUN_00457410();
         if (row != NULL) {
-            pcData = datUnitCreatePc(3);
+            pcData = datUnitCreatePc(PC_AIGIS);
             row->genusBase = &pcData->base;
             model = mdlCreateAndResolvePath(9, 0x300, 0);
             func_0031c1d0(model);
             row->mdl = model;
             row->charId = 3;
-            flags = datPersonaGetLevelByPcId(3);
+            flags = datPersonaGetLevelByPcId(PC_AIGIS);
             row->unk_184 = flags & 0xff;
             row->placement = resource;
         }

@@ -45,7 +45,7 @@ BtlUnit* bpMisc001ff500(u32 id)
 
     base = gBtl;
     K_ASSERT(gBtl != NULL, 0x47);
-    node = base->unitLists[0].head;
+    node = base->unitLists[UNIT_GENUS_PC].head;
     while (node != NULL) {
         if ((~node->flags3 & 8) == 0 && node->charId == id) {
             return node;
@@ -66,7 +66,7 @@ int bpMisc001ff5b0(void)
     base = gBtl;
     K_ASSERT(gBtl != NULL, 0x5d);
     count = 0;
-    for (node = base->unitLists[0].head; node != NULL; node = node->next) {
+    for (node = base->unitLists[UNIT_GENUS_PC].head; node != NULL; node = node->next) {
         if ((~node->flags3 & 8) == 0) {
             count++;
         }
@@ -87,7 +87,7 @@ u32 FUN_001FF630(u32 index)
     scan = gBtl;
     K_ASSERT(scan != NULL, 0x5d);
     count = 0;
-    node = scan->unitLists[0].head;
+    node = scan->unitLists[UNIT_GENUS_PC].head;
     while (node != NULL)
     {
         if ((~node->flags3 & 8) == 0)
@@ -97,7 +97,7 @@ u32 FUN_001FF630(u32 index)
         node = node->next;
     }
     count--;
-    node = base->unitLists[0].head;
+    node = base->unitLists[UNIT_GENUS_PC].head;
     while (node != NULL)
     {
         if ((~node->flags3 & 8) == 0)
@@ -153,7 +153,7 @@ u32 bpMisc001ff7f0(u32 id)
 
     base = gBtl;
     K_ASSERT(gBtl != NULL, 0xf1);
-    node = base->unitLists[0].head;
+    node = base->unitLists[UNIT_GENUS_PC].head;
     while (node != NULL) {
         if ((~node->flags3 & 8) == 0 && node->datUnit->id == id) {
             return 1;

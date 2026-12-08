@@ -28,6 +28,7 @@
 #include "Battle/btlSupport.h"
 #include "Battle/btlBossElizabeth.h"
 #include "Main/Battle/Result/br_root.h"
+#include "GameIds/skillIds.h"
 #undef datGetLevel
 #undef datSetFatigueCounter
 #undef datSetOldFatigueCounter
@@ -246,7 +247,7 @@ void btlCreate()
     btlMainSetStateNon();
     btlMsg002db8d0();
     btlFormation002bf970();
-    datSetFlag(0x1407, true);
+    datSetFlag(FLG_HIDE_DATE_HUD, true);
 
     gBtl->flags |= 0x481077c;
 }
@@ -274,7 +275,7 @@ u32 btlDestroy()
     btlBossReleasePak();
     btlPacketDestroyAll();
     itfMesMngDestroyHandle(gBtl->mesHandleIdx);
-    datSetFlag(0x1407, false);
+    datSetFlag(FLG_HIDE_DATE_HUD, false);
 
     unkTask = gBtl->resultHandle;
     if (unkTask != NULL)
@@ -651,15 +652,15 @@ void func_0027d8d0(void)
 
         unit = datGetUnit((s16)i);
         bonus = 0;
-        if (datCalcHasSkill(unit, 0x20a) != 0)
+        if (datCalcHasSkill(unit, SKILL_STAMINA_UP_1) != 0)
         {
             bonus += ((value & 0xffff) * 0x14) / 100;
         }
-        if (datCalcHasSkill(unit, 0x20b) != 0)
+        if (datCalcHasSkill(unit, SKILL_STAMINA_UP_2) != 0)
         {
             bonus += ((value & 0xffff) * 0x32) / 100;
         }
-        if (datCalcHasSkill(unit, 0x20c) != 0)
+        if (datCalcHasSkill(unit, SKILL_STAMINA_UP_3) != 0)
         {
             bonus += ((value & 0xffff) * 0x64) / 100;
         }

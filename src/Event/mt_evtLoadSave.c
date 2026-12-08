@@ -23,6 +23,7 @@
 #include "Event/mt_evtCutin.h"
 #include "Main/Battle/Data/datCalc.h"
 #include "Scene/mt_sceneFunc.h"
+#include "pcId.h"
 
 
 
@@ -1707,7 +1708,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
     EvtShortQuad quadKind1d;
 
     printf("start SetGameData\n");
-    work->physicalCondition = datGetPhysicalCondition(1);
+    work->physicalCondition = datGetPhysicalCondition(PC_HERO);
     FUN_0038f0f0(work);
     FUN_0039e700(work);
     FUN_0039eaa0(work);

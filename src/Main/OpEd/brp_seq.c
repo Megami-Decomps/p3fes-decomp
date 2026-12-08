@@ -11,6 +11,7 @@
 #include "Main/Battle/Data/datCalc.h"
 #include "h_fade.h"
 #include "Main/Battle/Result/br_item.h"
+#include "pcId.h"
 
 
 
@@ -721,10 +722,10 @@ void func_00273a10(void)
             func_001830c0(&work->giftWork);
             break;
         case 4:
-            exp = func_00170760(1, (s16)work->giftItemId) + 1;
+            exp = func_00170760(PC_HERO, (s16)work->giftItemId) + 1;
             if (exp > 99)
                 exp = 99;
-            func_00170860(1, (s16)work->giftItemId, (u16)exp);
+            func_00170860(PC_HERO, (s16)work->giftItemId, (u16)exp);
             break;
         }
         work->flags &= ~8u;
@@ -940,7 +941,7 @@ u32 func_002741f0(void)
         if (currentLevel == (u16)FUN_00175410())
             return 0;
     }
-    else if (func_0016f490(1) == 300)
+    else if (func_0016f490(PC_HERO) == 300)
         return 0;
     persona = work->persona;
     levelDiff = persona->level -
@@ -1054,7 +1055,7 @@ void func_00274590(void)
     func_002743e0(candidates, &candidateCount);
     printf("skill power up change check\n");
     roll = RpRandom() % 100U;
-    level = datGetLevel(1);
+    level = datGetLevel(PC_HERO);
     printf("player lv : %d\n", level);
     printf("%d > %d\n", level, 10);
     if (level <= 10)

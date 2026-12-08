@@ -31,6 +31,7 @@
 #include "Battle/btlOrder.h"
 #include "Graphics/Effect/effMisc.h"
 #include "libc.h"
+#include "GameIds/charIds.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 
 typedef struct BtlUnitPacket002843e0
@@ -444,7 +445,7 @@ u32 btlUnitGetPersonaAlphaColor(BtlUnit* unit)
         return 0xffffffff;
     }
     charId = source->charId;
-    if (charId == 0xcf)
+    if (charId == CHAR_LOSS_GIANT)
     {
         return 0xffffffff;
     }
@@ -1861,8 +1862,8 @@ u32 btlUnit00282c60(BtlUnit* unit)
 
     switch (unit->genus)
     {
-    case 0:
-    case 1:
+    case UNIT_GENUS_PC:
+    case UNIT_GENUS_EC:
         if ((unit->flags2 & 2) != 0)
         {
             val = unit->currentAnimId;
@@ -1885,8 +1886,8 @@ u32 btlUnit00282cd0(BtlUnit* unit)
 
     switch (unit->genus)
     {
-    case 0:
-    case 1:
+    case UNIT_GENUS_PC:
+    case UNIT_GENUS_EC:
         if ((unit->flags2 & 2) != 0)
         {
             val = unit->currentAnimId;
@@ -1995,7 +1996,7 @@ void btlUnitAnimate(BtlUnit* unit, s16 id, u16 blendFrameCount, f32 speed, u16 m
                     DatUnit* data = unit->datUnit;
                     if (data != NULL) {
                         u8 weaponType = datCalcGetHeldWeaponType(data);
-                        if (weaponType == 6) {
+                        if (weaponType == WEAPON_TYPE_BOW) {
                             unit->unk_9e2 = 0;
                             return;
                         }
@@ -3906,10 +3907,10 @@ void btlUnit00286540(void)
             func_002826d0(unit);
             switch (genus)
             {
-            case 1:
+            case UNIT_GENUS_EC:
                 FUN_002fd520(unit);
                 break;
-            case 2:
+            case UNIT_GENUS_PS:
                 if (unit->flags2 & BTLUNIT_FLAG2_UPDATE)
                 {
                     if (unit->resTypeId != 0)
@@ -3976,7 +3977,7 @@ void btlUnit00286540(void)
                         FUN_00287cf0(unit, 2);
                         FUN_00287cf0(unit, 5);
                     }
-                    else if (genus != 2)
+                    else if (genus != UNIT_GENUS_PS)
                     {
                         gsTest = 0x737fb;
                         FUN_00287b20(unit, 2);
@@ -4014,7 +4015,7 @@ void btlUnit00286540(void)
                 {
                     if (unit->datUnit != NULL)
                     {
-                        mask = unit->datUnit->bad & 0xfffff;
+                        mask = unit->datUnit->bad & UNIT_BADSTATUS_STATUS_MASK;
                         slot = btlEffectGetSlotIdFromMask(mask);
                         if (slot != btlEffectHandleGetFormationId(unit->effectHandle))
                         {
@@ -4969,7 +4970,7 @@ void btlUnitInitFromCharId(BtlUnit* unit, u32 id)
     {
     case UNIT_GENUS_PC:
         unit->datUnit->id = id;
-        datUnitInit(unit->datUnit, 0, id);
+        datUnitInit(unit->datUnit, UNIT_GENUS_PC, id);
         if (unit->charId == 1)
         {
             const BtlPlayerActorRecord* record;
@@ -5298,12 +5299,12 @@ BtlAction* FUN_00289650(u16 mode, u16 charId, void* data)
   action = NULL;
   switch (mode) {
   case 0:
-    unit = btlUnitCreate(0);
+    unit = btlUnitCreate(UNIT_GENUS_PC);
     action = btlActionCreate();
     btlActionSetUnit(action, unit);
     btlOrderAddAction(action);
     btlAction00299e30(action);
-    btlActionSetState(action, 1);
+    btlActionSetState(action, BTLACTION_STATE_STANDBY);
     if (charId == 1) {
       action->state = 5;
       gBtl->actionList.head = action;
@@ -5316,12 +5317,12 @@ BtlAction* FUN_00289650(u16 mode, u16 charId, void* data)
     action->unk_1a |= 0x10;
     break;
   case 1:
-    unit = btlUnitCreate(1);
+    unit = btlUnitCreate(UNIT_GENUS_EC);
     action = btlActionCreate();
     btlActionSetUnit(action, unit);
     btlOrderAddAction(action);
     btlAction00299e30(action);
-    btlActionSetState(action, 1);
+    btlActionSetState(action, BTLACTION_STATE_STANDBY);
     break;
   }
 

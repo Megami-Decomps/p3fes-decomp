@@ -16,6 +16,7 @@
 #include "Main/Battle/Panel/bp_misc.h"
 #include "Main/Battle/Data/datCalcAffinity.h"
 #include "h_snd.h"
+#include "GameIds/elementIds.h"
 
 
 void FUN_0017b1e0(u32 id);
@@ -135,15 +136,15 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
         }
         /* Retail 0x03dc-0x0478: reload calc flags and classify high-bit masks. */
         flags = FUN_00306e80(unit->datUnit, (s16)slotId);
-        if ((flags & 0x1000000) != 0)
+        if ((flags & AFFINITY_NULL) != 0)
             slotId = 1;
-        else if ((flags & 0x2000000) != 0)
+        else if ((flags & AFFINITY_REPEL) != 0)
             slotId = 4;
-        else if ((flags & 0x4000000) != 0)
+        else if ((flags & AFFINITY_ABSORB) != 0)
             slotId = 3;
-        else if ((flags & 0x8000000) != 0)
+        else if ((flags & AFFINITY_WEAK) != 0)
             slotId = 0;
-        else if ((flags & 0x10000000) != 0)
+        else if ((flags & AFFINITY_RESIST) != 0)
             slotId = 2;
         else
             slotId = 5;

@@ -16,6 +16,7 @@
 #include "Main/Social/sfl_persona.h"
 #include "nmCmdList.h"
 #include "libc.h"
+#include "pcId.h"
 
 static SflPselWork* sSflPsel; // 007ce2f8
 extern char D_007cc424[4]; /* "%d"; sized so it is gp-relative small data, as in retail */
@@ -93,7 +94,7 @@ void func_00215b00(void)
     K_ASSERT(sSflPsel != NULL, 0xcb);
     work = sSflPsel;
     sprite = sflResGetPersonaChangeSprite();
-    equipped = datPersonaGetByPcId(1);
+    equipped = datPersonaGetByPcId(PC_HERO);
     personaCount = FUN_001756f0();
     work->totalPersonaCount = FUN_00175410();
     count = work->entryCount;

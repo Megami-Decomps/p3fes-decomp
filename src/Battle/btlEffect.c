@@ -37,6 +37,9 @@
 #include "Battle/btlPacket.h"
 #include "itfMesManager.h"
 #include "Kernel/Kwln/kwln.h"
+#include "GameIds/elementIds.h"
+#include "Main/Battle/Data/datUnit.h"
+#include "GameIds/skillIds.h"
 /* Old-style on purpose: the skill-slot count is the constant 8 (datCalc.c defines it with no parameter) and retail's call sites here still pass the
  * unit's DatUnit*, which a prototype rejects. */
 extern u32 datCalc00308ba0();
@@ -1541,7 +1544,7 @@ u16 func_002bde10(BtlAction* actor, u16* output)
     unitSkills = datCalcGetUnitSkills(actor->unit->datUnit);
     for (index = 0; index < 8; index++) {
         skill = unitSkills[index];
-        if (skill != 0 && skill < 0x1d0 && (gBtlSkillTable[skill].flags2 & 2) != 0) {
+        if (skill != 0 && skill < SKILL_ACTIVE_COUNT && (gBtlSkillTable[skill].flags2 & 2) != 0) {
             if (output != 0) {
                 output[count] = skill;
             }
@@ -2374,7 +2377,7 @@ void btlEffectDrawAllUnitHpGauges(void)
     f32 zero;
     u32 callColor;
 
-    if ((((gBtl->stateWork.currState != 0x12) && (btlFadeSuppressesFormationUpdates() == 0)) &&
+    if ((((gBtl->stateWork.currState != BTL_STATE_TEST) && (btlFadeSuppressesFormationUpdates() == 0)) &&
          ((gBtl->flags2 & 4) == 0)) &&
         ((gBtl->flags & 0x800) != 0)) {
         for (listIndex = 0; listIndex < 4; listIndex = listIndex + 1) {
@@ -2513,11 +2516,11 @@ void func_002bfcb0(BtlAction *action, BtlTargetSelection *selection, u8 sideFlag
     selection->flags |= 1;
     if (action != NULL) {
         switch (action->unit->genus) {
-        case 0:
+        case UNIT_GENUS_PC:
             sideA = 1;
             sideB = 2;
             break;
-        case 1:
+        case UNIT_GENUS_EC:
             sideA = 2;
             sideB = 1;
             break;
@@ -2549,7 +2552,7 @@ void func_002bfcb0(BtlAction *action, BtlTargetSelection *selection, u8 sideFlag
             continue;
         }
         unit = current->unit;
-        if (unit->genus != 2 && (unit->flags3 & 8) == 0) {
+        if (unit->genus != UNIT_GENUS_PS && (unit->flags3 & 8) == 0) {
             continue;
         }
         if ((mask & (1 << unit->genus)) == 0) {
@@ -2563,11 +2566,11 @@ void func_002bfcb0(BtlAction *action, BtlTargetSelection *selection, u8 sideFlag
                 continue;
             }
             if ((filterFlags & 8) != 0) {
-                if (datCalcChkBadStatus(unit->datUnit, 0x100000) == 0) {
+                if (datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_DOWN) == 0) {
                     continue;
                 }
             } else if (statusMask != 0) {
-                if ((unit->datUnit->bad & 0xFFEFFFFF) == 0) {
+                if ((unit->datUnit->bad & ~UNIT_BADSTATUS_DOWN) == 0) {
                     continue;
                 }
                 if (datCalcChkBadStatus(unit->datUnit, statusMask) != 0) {
@@ -2761,9 +2764,9 @@ void func_002c0070(BtlAction* action, BtlTargetSelection* selection)
             entry = selection->entries[i];
             if ((entry->unk_1a & 1) != 0) {
                 unit = entry->unit;
-                if (unit->genus == 0) {
+                if (unit->genus == UNIT_GENUS_PC) {
                     rank = 0;
-                    for (other = gBtl->unitLists[0].tail; other != NULL; other = other->prev) {
+                    for (other = gBtl->unitLists[UNIT_GENUS_PC].tail; other != NULL; other = other->prev) {
                         if (other == unit) {
                             break;
                         }
@@ -2964,7 +2967,7 @@ void func_002c0ac0(BtlAction* action, BtlTargetSelection* selection)
         case 2:
             skillId = action->target.specificId;
             if (gBtlSkillTable[skillId].kind == 0) {
-                if (gBtlSkillTable[skillId].type == 2) {
+                if (gBtlSkillTable[skillId].type == BTL_SKILL_TYPE_CURE) {
                     if (gBtlSkillTable[skillId].badStatusMask != 0) {
                         status = gBtlSkillTable[skillId].badStatusMask;
                         for (i = 0; i < selection->count; i++) {
@@ -2985,11 +2988,11 @@ void func_002c0ac0(BtlAction* action, BtlTargetSelection* selection)
                     }
                 }
                 switch (gBtlSkillTable[skillId].effectKind) {
-                case 2:
-                case 5:
-                case 9:
-                case 0xb:
-                case 0xf:
+                case BTL_SKILL_EFFECT_HEAL_FORMULA:
+                case BTL_SKILL_EFFECT_HEAL_FIXED:
+                case BTL_SKILL_EFFECT_HEAL_PERCENT_CURRENT:
+                case BTL_SKILL_EFFECT_HEAL_PERCENT_MAX:
+                case BTL_SKILL_EFFECT_HEAL_RANDOM:
                     bestValue = 0xffff;
                     bestIndex = -1;
                     for (i = 0; i < selection->count; i++) {
@@ -3006,11 +3009,11 @@ void func_002c0ac0(BtlAction* action, BtlTargetSelection* selection)
                     break;
                 }
                 switch (gBtlSkillTable[skillId].spEffectKind) {
-                case 2:
-                case 5:
-                case 9:
-                case 0xb:
-                case 0xf:
+                case BTL_SKILL_EFFECT_HEAL_FORMULA:
+                case BTL_SKILL_EFFECT_HEAL_FIXED:
+                case BTL_SKILL_EFFECT_HEAL_PERCENT_CURRENT:
+                case BTL_SKILL_EFFECT_HEAL_PERCENT_MAX:
+                case BTL_SKILL_EFFECT_HEAL_RANDOM:
                 {
                     u16 minValueS;
                     u16 valueS;
@@ -3128,18 +3131,18 @@ u32 func_002c1080(BtlAction* action, u32 selector, u32 sideMaskArg, u32 excluded
             continue;
         }
         if (options != 0) {
-            if (requireDown != 0 && datCalcChkBadStatus(unit->datUnit, 0x100000) == 0) {
+            if (requireDown != 0 && datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_DOWN) == 0) {
                 continue;
             }
             if (checkElement != 0) {
                 elementFlags = FUN_003080c0((s16)selector);
-                if ((elementFlags & 0xe0001) == 0) {
-                    if ((elementFlags & 0xe) != 0) {
+                if ((elementFlags & ELEMENT_MASK_NO_DAMAGE) == 0) {
+                    if ((elementFlags & ELEMENT_MASK_PHYSICAL) != 0) {
                         buff = FUN_00301750(unit->datUnit, 0x11);
                         if (buff > 0) {
                             continue;
                         }
-                    } else if ((elementFlags & 0x100) == 0) {
+                    } else if ((elementFlags & ELEMENT_BIT(ELEMENT_ALMIGHTY)) == 0) {
                         buff = FUN_00301750(unit->datUnit, 0x12);
                         if (buff > 0) {
                             continue;
@@ -3147,7 +3150,7 @@ u32 func_002c1080(BtlAction* action, u32 selector, u32 sideMaskArg, u32 excluded
                     }
                 }
             }
-            if (checkKnowledge != 0 && unit->genus == 1 && func_002e3350(entry, (s16)selector) == 0 &&
+            if (checkKnowledge != 0 && unit->genus == UNIT_GENUS_EC && func_002e3350(entry, (s16)selector) == 0 &&
                 datIsCharIdBitSet(unit->charId) == 0) {
                 if (knowledgeKeep != 0) {
                     continue;
@@ -3209,7 +3212,7 @@ s32 btlCond_FRHP(BtlAction* action, u32 conditionValue) {
 // FUN_002C1490
 s32 btlCond_ENHP(BtlAction *action, u32 conditionValue) {
     u32 shift;
-    if (action->unit->genus == 0) {
+    if (action->unit->genus == UNIT_GENUS_PC) {
         shift = 1;
     } else {
         shift = 0;
@@ -3224,7 +3227,7 @@ s32 btlCond_ENHP(BtlAction *action, u32 conditionValue) {
 // FUN_002C14F0
 s32 btlCond_ENHP_O(BtlAction *action, u32 conditionValue) {
     u32 shift;
-    if (action->unit->genus == 0) {
+    if (action->unit->genus == UNIT_GENUS_PC) {
         shift = 1;
     } else {
         shift = 0;
@@ -3260,7 +3263,7 @@ s32 btlCond_ENLV_O(BtlAction* action, u32 conditionValue)
   u32 averageLevel = 0;
   u16 genus;
   u32 shift;
-  if ((action)->unit->genus == 0) {
+  if ((action)->unit->genus == UNIT_GENUS_PC) {
       shift = 1;
   } else {
       shift = 0;
@@ -3277,7 +3280,7 @@ s32 btlCond_FRCNT(BtlAction* action, u32 conditionValue)
 {
   u32 unitCount = 0;
 
-  unitCount = FUN_002d4e10(1 << action->unit->genus & 0xffff, 0x80000);
+  unitCount = FUN_002d4e10(1 << action->unit->genus & 0xffff, UNIT_BADSTATUS_DEAD);
   return (unitCount & 0xffff) <= conditionValue;
 }
 
@@ -3291,14 +3294,14 @@ s32 btlCond_ENCNT(BtlAction* action, u32 conditionValue)
   u16 genus;
   {
     u32 shift;
-    if ((action)->unit->genus == 0) {
+    if ((action)->unit->genus == UNIT_GENUS_PC) {
         shift = 1;
     } else {
         shift = 0;
     }
     genus = shift;
   }
-  unitCount = FUN_002d4e10(1 << genus & 0xffff, 0x80000);
+  unitCount = FUN_002d4e10(1 << genus & 0xffff, UNIT_BADSTATUS_DEAD);
   return (unitCount & 0xffff) <= conditionValue;
 }
 #pragma pop
@@ -3333,7 +3336,7 @@ s32 btlCond_ENBAD(BtlAction *action, u32 conditionValue)
     u32 shift;
     u32 sideIndex;
 
-    if (action->unit->genus == 0) {
+    if (action->unit->genus == UNIT_GENUS_PC) {
         shift = 1;
     } else {
         shift = 0;
@@ -3359,7 +3362,7 @@ s32 btlCond_ENBAD_ALL(BtlAction* action, u32 status)
     BtlAction* entry;
     BtlUnit* unit;
 
-    if (action->unit->genus == 0) {
+    if (action->unit->genus == UNIT_GENUS_PC) {
         side = 1;
     } else {
         side = 0;
@@ -3405,7 +3408,7 @@ u32 btlCond_FRID(BtlAction* action, u32 charId)
         if (action->unit->genus != unit->genus) {
             continue;
         }
-        if (datCalcChkBadStatus(unit->datUnit, 0x80000) != 0) {
+        if (datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_DEAD) != 0) {
             continue;
         }
         if (unit->charId != charId) {
@@ -3427,7 +3430,7 @@ u32 btlCond_ENID(BtlAction* action, u32 charId)
     BtlAction* entry;
     BtlUnit* unit;
 
-    if (action->unit->genus == 0) {
+    if (action->unit->genus == UNIT_GENUS_PC) {
         selectedSide = 1;
     } else {
         selectedSide = 0;
@@ -3444,7 +3447,7 @@ u32 btlCond_ENID(BtlAction* action, u32 charId)
         if (unit->genus != side) {
             continue;
         }
-        if (datCalcChkBadStatus(unit->datUnit, 0x80000) != 0) {
+        if (datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_DEAD) != 0) {
             continue;
         }
         if (unit->charId != charId) {
@@ -3476,7 +3479,7 @@ u32 btlCond_FRHOJO(BtlAction* action, u32 status)
         if (action->unit->genus != unit->genus) {
             continue;
         }
-        if (datCalcChkBadStatus(unit->datUnit, 0x80000) != 0) {
+        if (datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_DEAD) != 0) {
             continue;
         }
         if (FUN_00301ca0(unit->datUnit, status) == 0) {
@@ -3498,7 +3501,7 @@ u32 btlCond_ENHOJO(BtlAction* action, u32 status)
     BtlAction* entry;
     BtlUnit* unit;
 
-    if (action->unit->genus == 0) {
+    if (action->unit->genus == UNIT_GENUS_PC) {
         selectedSide = 1;
     } else {
         selectedSide = 0;
@@ -3515,7 +3518,7 @@ u32 btlCond_ENHOJO(BtlAction* action, u32 status)
         if (unit->genus != side) {
             continue;
         }
-        if (datCalcChkBadStatus(unit->datUnit, 0x80000) != 0) {
+        if (datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_DEAD) != 0) {
             continue;
         }
         if (FUN_00301ca0(unit->datUnit, status) == 0) {
@@ -3556,9 +3559,9 @@ s32 btlCond_SENSEI(BtlAction* action)
         return 0;
     genus = (u8)(action)->unit->genus;
     switch (genus) {
-    case 0:
+    case UNIT_GENUS_PC:
         return ((BtlBattleState *)gBtl)->openingSide == 1;
-    case 1:
+    case UNIT_GENUS_EC:
         return ((BtlBattleState *)gBtl)->openingSide == 2;
     default:
         return 0;
@@ -3572,7 +3575,7 @@ u32 btlCond_MYHANSYA(BtlAction* action, u32 slot)
   u32 flags;
 
   flags = FUN_00306e80(action->unit->datUnit,slot);
-  return (flags & 0x2000000) != 0;
+  return (flags & AFFINITY_REPEL) != 0;
 }
 
 // FUN_002c1e50
@@ -3582,7 +3585,7 @@ u32 btlCond_MYKYUSYU(BtlAction* action, u32 slot)
   u32 flags;
 
   flags = FUN_00306e80(action->unit->datUnit,slot);
-  return (flags & 0x4000000) != 0;
+  return (flags & AFFINITY_ABSORB) != 0;
 }
 
 // FUN_002c1e90
@@ -3592,7 +3595,7 @@ u32 btlCond_MYMUKOU(BtlAction* action, u32 slot)
   u32 flags;
 
   flags = FUN_00306e80(action->unit->datUnit,slot);
-  return (flags & 0x1000000) != 0;
+  return (flags & AFFINITY_NULL) != 0;
 }
 
 // FUN_002c1ed0
@@ -3602,7 +3605,7 @@ u32 btlCond_MYWEAK(BtlAction* action, u32 slot)
   u32 flags;
 
   flags = FUN_00306e80(action->unit->datUnit,slot);
-  return (flags & 0x8000000) != 0;
+  return (flags & AFFINITY_WEAK) != 0;
 }
 
 // FUN_002C1F10
@@ -3616,7 +3619,7 @@ s32 btlCond_FRHANSYA(BtlAction* action, u32 conditionValue) {
 // FUN_002C1F60
 s32 btlCond_ENHANSYA(BtlAction *action, u32 conditionValue) {
     u32 shift;
-    if (action->unit->genus == 0) {
+    if (action->unit->genus == UNIT_GENUS_PC) {
         shift = 1;
     } else {
         shift = 0;
@@ -3636,7 +3639,7 @@ s32 btlCond_FRKYUSYU(BtlAction* action, u32 conditionValue) {
 // FUN_002C2010
 s32 btlCond_ENKYUSYU(BtlAction *action, u32 conditionValue) {
     u32 shift;
-    if (action->unit->genus == 0) {
+    if (action->unit->genus == UNIT_GENUS_PC) {
         shift = 1;
     } else {
         shift = 0;
@@ -3656,7 +3659,7 @@ s32 btlCond_FRMUKOU(BtlAction* action, u32 conditionValue) {
 // FUN_002C20C0
 s32 btlCond_ENMUKOU(BtlAction *action, u32 conditionValue) {
     u32 shift;
-    if (action->unit->genus == 0) {
+    if (action->unit->genus == UNIT_GENUS_PC) {
         shift = 1;
     } else {
         shift = 0;
@@ -3676,7 +3679,7 @@ s32 btlCond_FRWEAK(BtlAction* action, u32 conditionValue) {
 // FUN_002C2170
 s32 btlCond_ENWEAK(BtlAction *action, u32 conditionValue) {
     u32 shift;
-    if (action->unit->genus == 0) {
+    if (action->unit->genus == UNIT_GENUS_PC) {
         shift = 1;
     } else {
         shift = 0;
@@ -3705,7 +3708,7 @@ s32 btlCond_FRUSEATTR(BtlAction* action, u32 conditionValue) {
 // FUN_002C2270
 s32 btlCond_ENUSEATTR(BtlAction *action, u32 conditionValue) {
     u32 shift;
-    if (action->unit->genus == 0) {
+    if (action->unit->genus == UNIT_GENUS_PC) {
         shift = 1;
     } else {
         shift = 0;
@@ -3742,7 +3745,7 @@ s32 btlCond_FRUSESKIL(BtlAction* action, u32 conditionValue) {
 // FUN_002C2360
 s32 btlCond_ENUSESKIL(BtlAction *action, u32 conditionValue) {
     u32 shift;
-    if (action->unit->genus == 0) {
+    if (action->unit->genus == UNIT_GENUS_PC) {
         shift = 1;
     } else {
         shift = 0;
@@ -3777,7 +3780,7 @@ s32 btlCond_FRGROUP(BtlAction* action, u32 conditionValue) {
 // FUN_002C2470
 s32 btlCond_ENGROUP(BtlAction *action, u32 conditionValue) {
     u32 shift;
-    if (action->unit->genus == 0) {
+    if (action->unit->genus == UNIT_GENUS_PC) {
         shift = 1;
     } else {
         shift = 0;
@@ -3813,7 +3816,7 @@ u32 btlCond_MYHREC(BtlAction* action, u32 unused)
     count = (u16)count;
     while (index < count) {
         u16 skillId = skills[index];
-        if (skillId != 0 && skillId < 0x1d0 && datCalcIsSpecialItem(skillId) != 0)
+        if (skillId != 0 && skillId < SKILL_ACTIVE_COUNT && datCalcIsSpecialItem(skillId) != 0)
             return 1;
         index++;
     }
@@ -3837,7 +3840,7 @@ s32 btlCond_FRHANSYA_ST(BtlAction *action, u32 conditionValue) {
 // FUN_002C2630
 s32 btlCond_ENHANSYA_ST(BtlAction *action, u32 conditionValue) {
     u32 shift;
-    if (action->unit->genus == 0) {
+    if (action->unit->genus == UNIT_GENUS_PC) {
         shift = 1;
     } else {
         shift = 0;
@@ -3857,7 +3860,7 @@ s32 btlCond_FRKYUSYU_ST(BtlAction *action, u32 conditionValue) {
 // FUN_002C26E0
 s32 btlCond_ENKYUSYU_ST(BtlAction *action, u32 conditionValue) {
     u32 shift;
-    if (action->unit->genus == 0) {
+    if (action->unit->genus == UNIT_GENUS_PC) {
         shift = 1;
     } else {
         shift = 0;
@@ -3877,7 +3880,7 @@ s32 btlCond_FRMUKOU_ST(BtlAction *action, u32 conditionValue) {
 // FUN_002C2790
 s32 btlCond_ENMUKOU_ST(BtlAction *action, u32 conditionValue) {
     u32 shift;
-    if (action->unit->genus == 0) {
+    if (action->unit->genus == UNIT_GENUS_PC) {
         shift = 1;
     } else {
         shift = 0;
@@ -3897,7 +3900,7 @@ s32 btlCond_FRWEAK_ST(BtlAction *action, u32 conditionValue) {
 // FUN_002C2840
 s32 btlCond_ENWEAK_ST(BtlAction *action, u32 conditionValue) {
     u32 shift;
-    if (action->unit->genus == 0) {
+    if (action->unit->genus == UNIT_GENUS_PC) {
         shift = 1;
     } else {
         shift = 0;
@@ -3951,7 +3954,7 @@ s32 btlCond_ENALLHP(BtlAction *action, s32 percent)
     u32 maximumTotal;
     BtlUnit *data;
 
-    if (action->unit->genus == 0) {
+    if (action->unit->genus == UNIT_GENUS_PC) {
         shift = 1;
     } else {
         shift = 0;

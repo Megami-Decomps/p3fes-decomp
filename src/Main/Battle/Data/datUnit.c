@@ -5,6 +5,7 @@
 #include "rw/rwplcore.h"
 #include "temporary.h"
 #include "Main/Battle/Data/datCalc.h"
+#include "GameIds/skillIds.h"
 
 
 // FUN_002ff340
@@ -192,9 +193,9 @@ u32 datUnitInit(DatUnit* unit, u8 genus, u16 id)
             u16 skill = gBtlEnemyDataTable[id].skills[i];
             switch (skill)
             {
-            case 0x220:
-            case 0x221:
-            case 0x222:
+            case SKILL_COUNTER:
+            case SKILL_COUNTERSTRIKE:
+            case SKILL_HIGH_COUNTER:
                 unit->flags |= 0x200;
                 break;
             }

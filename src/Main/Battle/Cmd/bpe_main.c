@@ -16,6 +16,7 @@
 #include "Main/Battle/Data/datPersona.h"
 #include "libm.h"
 #include "Main/Battle/Data/datCalc.h"
+#include "pcId.h"
 
 extern void func_00474640(void* resource, void** buffer, s32 type, u32 flags);
 extern void func_00492d10(void* resource, void* model);
@@ -227,7 +228,7 @@ void func_00249420(u16 result, u16 actor, u16 target)
     datSetFlag(0x1301, 1);
     if (firstMessage) {
         func_003c94e0(first);
-        nmMesWindowSetCurrentString(0, func_001775a0(1));
+        nmMesWindowSetCurrentString(0, func_001775a0(PC_HERO));
         func_003c9790(0);
         work->mode = 0;
     } else {

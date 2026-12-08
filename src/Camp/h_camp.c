@@ -59,6 +59,8 @@
 #include "fr_font_internal.h"
 #include "nmMesWindow.h"
 #include "nmCmdList.h"
+#include "pcId.h"
+#include "g_flags.h"
 extern int sprintf(char* buffer, const char* format, ...);
 #include "Camp/_h_camp_status.h"
 #include "Camp/_h_camp_imports.h"
@@ -230,10 +232,10 @@ void* h_campUpdateTask(KwlnTask* task)
         if (createStatus == -1) {
             h_perefect2CreateCampSprSetupFileTask(task, 1);
         }
-        h_campCreatePersonaTextureControlTask(task, datGetPersonaId(1));
+        h_campCreatePersonaTextureControlTask(task, datGetPersonaId(PC_HERO));
         work->menuTask = h_campCreateMenuTask(task);
         sCampPanelTransitionTask = h_campCreatePcKaniControlTask(task);
-        sCampKaniControlTask = h_campPersonaCreateKaniControlTask(task, datPersonaGetByPcId(1));
+        sCampKaniControlTask = h_campPersonaCreateKaniControlTask(task, datPersonaGetByPcId(PC_HERO));
         sCampMenuTask = work->menuTask;
         sCampSelectedEntry = 0;
         work->rootStarted = 0;
@@ -251,7 +253,7 @@ void* h_campUpdateTask(KwlnTask* task)
             }
         }
         if (waitStatus == 1) {
-            datSetFlag(0x1407, 1);
+            datSetFlag(FLG_HIDE_DATE_HUD, 1);
             work->state = 2;
         }
         break;
@@ -422,7 +424,7 @@ void h_campDestroyTask(KwlnTask* task)
     sCampKaniControlTask = NULL;
     sCampMenuTask = NULL;
     sCampRootDrawTask = NULL;
-    datSetFlag(0x1407, 0);
+    datSetFlag(FLG_HIDE_DATE_HUD, 0);
     RwFree(work);
 }
 

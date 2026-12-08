@@ -19,6 +19,7 @@
 #include "comuTimerSequence.h"
 #include "Scene/mt_sceneFunc.h"
 #include "Event/mt_evtCustomEvent.h"
+#include "pcId.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 
 
@@ -333,31 +334,31 @@ u32 scrComuAddSocialStatPoints(void)
     points = scrGetIntPara(1);
     switch (statType) {
     case 2:
-        oldLevel = datGetCourageLevel(datGetCouragePoint(1));
-        points += datGetCouragePoint(1);
+        oldLevel = datGetCourageLevel(datGetCouragePoint(PC_HERO));
+        points += datGetCouragePoint(PC_HERO);
         if (points > 999) {
             points = 999;
         }
         newLevel = datGetCourageLevel(points);
-        datSetCouragePoint(1, points);
+        datSetCouragePoint(PC_HERO, points);
         break;
     case 0:
-        oldLevel = datGetAcademicLevel(datGetAcademicPoint(1));
-        points += datGetAcademicPoint(1);
+        oldLevel = datGetAcademicLevel(datGetAcademicPoint(PC_HERO));
+        points += datGetAcademicPoint(PC_HERO);
         if (points > 999) {
             points = 999;
         }
         newLevel = datGetAcademicLevel(points);
-        datSetAcademicPoint(1, points);
+        datSetAcademicPoint(PC_HERO, points);
         break;
     case 1:
-        oldLevel = datGetCharmLevel(datGetCharmPoint(1));
-        points += datGetCharmPoint(1);
+        oldLevel = datGetCharmLevel(datGetCharmPoint(PC_HERO));
+        points += datGetCharmPoint(PC_HERO);
         if (points > 999) {
             points = 999;
         }
         newLevel = datGetCharmLevel(points);
-        datSetCharmPoint(1, points);
+        datSetCharmPoint(PC_HERO, points);
         break;
     }
     if (oldLevel != newLevel) {

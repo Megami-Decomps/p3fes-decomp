@@ -8,6 +8,7 @@
 #include "frFont.h"
 #include "g_flags.h"
 #include "Main/g_data.h"
+#include "pcId.h"
 
 
 
@@ -390,7 +391,7 @@ void brPanel00234820(BrPanelResultWork* work)
     work->entryCount = 0;
     frFontSetFlagBits(1);
     frFontClearFlagBits(2);
-    work->panelHandle = FUN_003b0970(func_00177790(1), 1, 6, 0, NULL);
+    work->panelHandle = FUN_003b0970(func_00177790(PC_HERO), 1, 6, 0, NULL);
     frFontClearFlagBits(1);
     frFontSetFlagBits(2);
     thunk_FUN_003b0e54(work->panelHandle, 0xffffff);
@@ -406,7 +407,7 @@ void brPanel00234820(BrPanelResultWork* work)
     color[2] = 0xff;
     color[3] = 0;
     func_0021d950(&work->wipeSlots[3], color);
-    work->level = datGetLevel(1) & 0xff;
+    work->level = datGetLevel(PC_HERO) & 0xff;
     gBrPanelWork = work;
 }
 

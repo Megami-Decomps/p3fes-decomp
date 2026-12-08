@@ -21,6 +21,7 @@
 #include "Main/Social/pb_main.h"
 #include "Battle/battle.h"
 #include "libc.h"
+#include "pcId.h"
 
 
 
@@ -269,7 +270,7 @@ u16 func_001fb560(s16 entryId)
 
     personaId = entryId;
     printf("get shift id:%x\n", personaId);
-    playerLevel = datLevelFromExp(datGetNextExp(1));
+    playerLevel = datLevelFromExp(datGetNextExp(PC_HERO));
     baseLevel = datPersonaGetHeroPersonaById(entryId)->level;
     ownedCount = FUN_001756f0();
     for (i = 0; i < ownedCount; ++i) {
@@ -640,7 +641,7 @@ void func_001fc1f0(void)
 {
     DatPersonaWork* persona;
 
-    persona = datPersonaGetByPcId(1);
+    persona = datPersonaGetByPcId(PC_HERO);
     datPersonaAddExp(persona, 0x18);
 }
 #pragma optimization_level 2

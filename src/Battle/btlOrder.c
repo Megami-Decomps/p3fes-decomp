@@ -685,7 +685,7 @@ void btlOrder0029ae40(void)
                 actions[0]->state = 8;
             }
 
-            btlActionSetState(actions[0], 2);
+            btlActionSetState(actions[0], BTLACTION_STATE_START);
             gBtl->order.flags &= ~8;
             gBtl->order.turnNo++;
         }

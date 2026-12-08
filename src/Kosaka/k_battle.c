@@ -381,7 +381,7 @@ s32 func_001d94d0(EncounterRecord* record)
     memset(record, 0, sizeof(EncounterRecord));
     for (i = 1; i < FLDUNIT_PC_MAX; i++)
     {
-        if (K_FldUnit_IsPcActive(i) && (datGetBadStatusNoDown((s16)gFldUnitsPc[i].charId) & 0x80) != 0)
+        if (K_FldUnit_IsPcActive(i) && (datGetBadStatusNoDown((s16)gFldUnitsPc[i].charId) & UNIT_BADSTATUS_POISON) != 0)
         {
             maxHp = datGetMaxHp((s16)gFldUnitsPc[i].charId);
             hp = datGetHp((s16)gFldUnitsPc[i].charId);

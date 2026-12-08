@@ -619,7 +619,7 @@ void FUN_002b71e0(void)
         btlUnitSetRot(looker, &rotation);
     }
     gBtl->formSelected = entryIndex;
-    gBtl->formResult = FUN_002d4e10(2, 0x80000);
+    gBtl->formResult = FUN_002d4e10(2, UNIT_BADSTATUS_DEAD);
 }
 #pragma pop
 
@@ -835,7 +835,7 @@ u32 btlFormationUpdateStepPacket(void* workData)
     specificId = action->target.specificId;
     switch (action->unit->genus)
     {
-        case 0:
+        case UNIT_GENUS_PC:
             FUN_002d6370(specificId);
             if (btlActionHasNoTargetClass(action) == 1)
             {
@@ -1012,7 +1012,7 @@ u32 btlFormationUpdateStepPacket(void* workData)
                 segmentStart.y = unitCenter.z;
                 segmentEnd.x = facingCenter.x;
                 segmentEnd.y = facingCenter.z;
-                for (enemyUnit = gBtl->unitLists[1].tail; enemyUnit != NULL; enemyUnit = enemyUnit->prev)
+                for (enemyUnit = gBtl->unitLists[UNIT_GENUS_EC].tail; enemyUnit != NULL; enemyUnit = enemyUnit->prev)
                 {
                     if ((enemyUnit->flags3 & 8) != 0)
                     {
@@ -1054,7 +1054,7 @@ u32 btlFormationUpdateStepPacket(void* workData)
             }
             else if ((gBtl->scriptFlags & 0x80) != 0)
             {
-                for (partyUnit = gBtl->unitLists[0].tail; partyUnit != NULL; partyUnit = partyUnit->prev)
+                for (partyUnit = gBtl->unitLists[UNIT_GENUS_PC].tail; partyUnit != NULL; partyUnit = partyUnit->prev)
                 {
                     if ((partyUnit->flags3 & 8) != 0)
                     {
@@ -1068,7 +1068,7 @@ u32 btlFormationUpdateStepPacket(void* workData)
             }
             break;
 
-        case 1:
+        case UNIT_GENUS_EC:
             if (action->target.targetedCount != 1 && (gBtl->flags & 0x200000) == 0)
             {
                 unitIndex = btlTargetGetGenusMask(&action->target);
@@ -1107,7 +1107,7 @@ u32 btlFormationUpdateStepPacket(void* workData)
                         btlUnitStopRotating(enemyUnit);
                         FUN_00288110(enemyUnit);
                     }
-                    for (sideUnit = gBtl->unitLists[0].tail; sideUnit != NULL; sideUnit = sideUnit->prev)
+                    for (sideUnit = gBtl->unitLists[UNIT_GENUS_PC].tail; sideUnit != NULL; sideUnit = sideUnit->prev)
                     {
                         if ((sideUnit->flags3 & 8) != 0)
                         {
@@ -1330,7 +1330,7 @@ u32 func_002b8dc0(BtlFormationPacket002b8f40* work)
   currentAction = (BtlAction*)btlOrderGetActionPlaying();
   FUN_002b71e0();
   if ((work->flags & 1) != 0) {
-    for (unit = gBtl->unitLists[0].head; unit != NULL; unit = unit->next) {
+    for (unit = gBtl->unitLists[UNIT_GENUS_PC].head; unit != NULL; unit = unit->next) {
       if (datCalcChkBadStatus(unit->datUnit, 0x180271) == 0 &&
           datCalcIsDead(unit->datUnit, 0) == 0) {
         if (currentAction->unit == unit) {
@@ -1897,7 +1897,7 @@ void func_002b9f30(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormation
   u16 genus;
   f32 scale;
 
-  if (unit->genus == 0) {
+  if (unit->genus == UNIT_GENUS_PC) {
     genus = 1;
   }
   else {
@@ -1926,7 +1926,7 @@ void func_002ba000(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormation
   u16 genus;
   f32 scale;
 
-  if (unit->genus == 0) {
+  if (unit->genus == UNIT_GENUS_PC) {
     genus = 2;
   }
   else {
@@ -2762,7 +2762,7 @@ void func_002ba3a0(BtlFormationWork* work)
             work->position = source->pos;
             if (source == work->target) {
                 work->rotation = source->rot;
-            } else if (source->genus == work->target->genus && source->genus == 1) {
+            } else if (source->genus == work->target->genus && source->genus == UNIT_GENUS_EC) {
                 work->rotation = source->rot;
             } else {
                 btlUnitGetSphereWorldCenter(source, &sourceCenter);

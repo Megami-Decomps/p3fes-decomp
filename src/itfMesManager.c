@@ -19,6 +19,7 @@
 #include "libm.h"
 #include "dds3Process.h"
 #include "Event/Fcl/fclPublic.h"
+#include "pcId.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 typedef struct ItfMesFrame
 {
@@ -4504,7 +4505,7 @@ s32 FUN_003ac820(u32 arg, ItfMesCmdCtx* ctx)
     char text[8];
     const char* name;
 
-    name = func_00177670(1);
+    name = func_00177670(PC_HERO);
     sprintf(text, "%s", name);
     FUN_003b22a0(ctx);
     FUN_003b2020(text, ctx);
@@ -4517,7 +4518,7 @@ s32 FUN_003ac890(u32 arg, ItfMesCmdCtx* ctx)
     char text[8];
     const char* name;
 
-    name = func_00177790(1);
+    name = func_00177790(PC_HERO);
     sprintf(text, "%s", name);
     FUN_003b22a0(ctx);
     FUN_003b2020(text, ctx);
@@ -4533,7 +4534,7 @@ s32 FUN_003ac900(u32 arg, ItfMesCmdCtx* ctx)
 
     flag = datGetScenarioMode();
     if (flag == 0) {
-        name = func_00177790(1);
+        name = func_00177790(PC_HERO);
         sprintf(text, "%s", name);
         FUN_003b22a0(ctx);
         FUN_003b2020(text, ctx);
@@ -4542,12 +4543,12 @@ s32 FUN_003ac900(u32 arg, ItfMesCmdCtx* ctx)
         text[2] = 0;
         FUN_003b22a0(ctx);
         FUN_003b2020(text, ctx);
-        name = func_00177670(1);
+        name = func_00177670(PC_HERO);
         sprintf(text, "%s", name);
         FUN_003b22a0(ctx);
         FUN_003b2020(text, ctx);
     } else {
-        name = func_00177670(1);
+        name = func_00177670(PC_HERO);
         sprintf(text, "%s", name);
         FUN_003b22a0(ctx);
         FUN_003b2020(text, ctx);

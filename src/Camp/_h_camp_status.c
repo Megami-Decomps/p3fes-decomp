@@ -3,6 +3,9 @@
 #include "Main/Battle/Result/br_data.h"
 #include "Event/Fcl/fclShopDraw.h"
 #include "Battle/btlEffect.h"
+#include "GameIds/elementIds.h"
+#include "pcId.h"
+#include "GameIds/equipTypes.h"
 /*
  * _h_camp_status.c: part of the h_camp.c translation unit, included by it (docs/tu_split.md).
  * One compile unit with one pooled-literal set: retail's pool holds one `__FILE__` literal per part,
@@ -1251,7 +1254,7 @@ void* h_campStatusUpdatePartsTask(KwlnTask* task)
                 fade = (s16)(255 - (s16)(work->detailFrame * 255 / 8));
                 work->detailFrame++;
             }
-            h_campStatusDrawPanelFrame(1, position, fade);
+            h_campStatusDrawPanelFrame(PC_HERO, position, fade);
         } else {
             if (work->detailFrame == 8) {
                 position.x = 188.0f;
@@ -1266,7 +1269,7 @@ void* h_campStatusUpdatePartsTask(KwlnTask* task)
             }
             position.x = 0.0f;
             position.y = 0.0f;
-            h_campStatusDrawPanelFrame(1, position, (s16)(255 - work->alpha));
+            h_campStatusDrawPanelFrame(PC_HERO, position, (s16)(255 - work->alpha));
             if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) {
                 sdkSndStartStream(0, 0, 0, 2);
                 work->result = -1;
@@ -1293,7 +1296,7 @@ void* h_campStatusUpdatePartsTask(KwlnTask* task)
         }
         position.x = 0.0f;
         position.y = 0.0f;
-        h_campStatusDrawPanelFrame(1, position, 0);
+        h_campStatusDrawPanelFrame(PC_HERO, position, 0);
         break;
     case 6:
         work->alpha -= 25;
@@ -1309,7 +1312,7 @@ void* h_campStatusUpdatePartsTask(KwlnTask* task)
         }
         position.x = 0.0f;
         position.y = 0.0f;
-        h_campStatusDrawPanelFrame(1, position, (s16)(255 - work->alpha));
+        h_campStatusDrawPanelFrame(PC_HERO, position, (s16)(255 - work->alpha));
         break;
     case 7:
         position.x = 188.0f;
@@ -1321,7 +1324,7 @@ void* h_campStatusUpdatePartsTask(KwlnTask* task)
         }
         position.x = 0.0f;
         position.y = 0.0f;
-        h_campStatusDrawPanelFrame(1, position, 0);
+        h_campStatusDrawPanelFrame(PC_HERO, position, 0);
         if (((CampMenuWork*)sCampMenuTask->workData)->transitionComplete != 0) {
             CampPcStatusPartsWork* parts;
 
@@ -1346,7 +1349,7 @@ void* h_campStatusUpdatePartsTask(KwlnTask* task)
         }
         position.x = (f32)-(work->detailFrame * 500 / 8);
         position.y = 0.0f;
-        h_campStatusDrawPanelFrame(1, position, (s16)(work->detailFrame * 255 / 8));
+        h_campStatusDrawPanelFrame(PC_HERO, position, (s16)(work->detailFrame * 255 / 8));
         break;
     }
     return KWLNTASK_CONTINUE;
@@ -1517,7 +1520,7 @@ void* h_campStatusUpdatePanelTask(KwlnTask* task)
     switch (work->state) {
     case 0:
         if (h_campRequestRootMenuTransition(sCampMenuTask, 3) != 0) {
-            work->child = h_campPersonaCreateDispCtlDrawTask(task, 0x18bf, 100.0f, datGetPersonaId(1), -1);
+            work->child = h_campPersonaCreateDispCtlDrawTask(task, 0x18bf, 100.0f, datGetPersonaId(PC_HERO), -1);
             work->state = 1;
         }
         break;
@@ -1540,7 +1543,7 @@ void* h_campStatusUpdatePanelTask(KwlnTask* task)
             }
             position.y = 0.0f;
             position.x = position.y;
-            h_campStatusRenderMode(position, 100.0f, datPersonaGetByPcId(1), 0,
+            h_campStatusRenderMode(position, 100.0f, datPersonaGetByPcId(PC_HERO), 0,
                                    work->animationFrame, 0);
         } else {
             if (work->alpha != 255) {
@@ -1553,7 +1556,7 @@ void* h_campStatusUpdatePanelTask(KwlnTask* task)
             }
             position.y = 0.0f;
             position.x = position.y;
-            h_campStatusRenderMode(position, 100.0f, datPersonaGetByPcId(1), 2, 0,
+            h_campStatusRenderMode(position, 100.0f, datPersonaGetByPcId(PC_HERO), 2, 0,
                                    255 - work->alpha);
         }
         if (acceptsInput) {
@@ -1577,13 +1580,13 @@ void* h_campStatusUpdatePanelTask(KwlnTask* task)
         }
         position.y = 0.0f;
         position.x = position.y;
-        h_campStatusRenderMode(position, 100.0f, datPersonaGetByPcId(1), 2, 0,
+        h_campStatusRenderMode(position, 100.0f, datPersonaGetByPcId(PC_HERO), 2, 0,
                                255 - work->alpha);
         break;
     case 4:
         position.y = 0.0f;
         position.x = position.y;
-        h_campStatusRenderMode(position, 100.0f, datPersonaGetByPcId(1), 2, 0, 0);
+        h_campStatusRenderMode(position, 100.0f, datPersonaGetByPcId(PC_HERO), 2, 0, 0);
         if (((CampMenuWork*)sCampMenuTask->workData)->transitionComplete != 0) {
             work->animationFrame = 0;
             work->state = 5;
@@ -1594,7 +1597,7 @@ void* h_campStatusUpdatePanelTask(KwlnTask* task)
             return KWLNTASK_STOP;
         }
         work->animationFrame++;
-        h_campStatusRenderMode(position, 100.0f, datPersonaGetByPcId(1), 1,
+        h_campStatusRenderMode(position, 100.0f, datPersonaGetByPcId(PC_HERO), 1,
                                work->animationFrame, 0);
         break;
     }
@@ -1785,19 +1788,19 @@ void h_campStatusDrawStatLabels(CampVec2 position, f32 scale, void* persona,
             break;
         }
         frame = 15;
-        if ((value & 0x4000000) != 0) {
+        if ((value & AFFINITY_ABSORB) != 0) {
             frame = 13;
         }
-        else if ((value & 0x2000000) != 0) {
+        else if ((value & AFFINITY_REPEL) != 0) {
             frame = 14;
         }
-        else if ((value & 0x1000000) != 0) {
+        else if ((value & AFFINITY_NULL) != 0) {
             frame = 12;
         }
-        else if ((value & 0x10000000) != 0) {
+        else if ((value & AFFINITY_RESIST) != 0) {
             frame = 11;
         }
-        else if ((value & 0x8000000) != 0) {
+        else if ((value & AFFINITY_WEAK) != 0) {
             frame = 10;
         }
         func_001159f0(parent, gCampResources[10], frame, x,
@@ -3534,7 +3537,7 @@ void func_0012e3b0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
         s32 slot = datGetEquipmentIdx(work->pcId, category);
         s16 id;
 
-        icons[category] = FUN_0012df50(func_0016f720(1, slot));
+        icons[category] = FUN_0012df50(func_0016f720(PC_HERO, slot));
         id = datGetEquipmentId(work->pcId, slot);
         {
             s32 effect = func_0016f810(work->pcId, slot);
@@ -3544,8 +3547,8 @@ void func_0012e3b0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
 
     switch ((u32)index) {
     case 0: {
-        s32 attack = func_0016f9f0(work->pcId, datGetEquipmentIdx(work->pcId, 0));
-        s32 accuracy = func_0016fae0(work->pcId, datGetEquipmentIdx(work->pcId, 0));
+        s32 attack = func_0016f9f0(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_WEAPON));
+        s32 accuracy = func_0016fae0(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_WEAPON));
 
         if (work->selectedCategory == 0) {
             func_001159f0(sprite, work->equipmentAtlas, 0x18, record->x, record->y,
@@ -3599,7 +3602,7 @@ void func_0012e3b0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
         break;
     }
     case 1: {
-        s32 defense = func_0016fbd0(work->pcId, datGetEquipmentIdx(work->pcId, 1));
+        s32 defense = func_0016fbd0(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_ARMOR));
 
         if (work->selectedCategory == 1) {
             func_001159f0(sprite, work->equipmentAtlas, 0x18, record->x, record->y,
@@ -3641,7 +3644,7 @@ void func_0012e3b0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
         break;
     }
     case 2: {
-        s32 evasion = func_0016fcc0(work->pcId, datGetEquipmentIdx(work->pcId, 2));
+        s32 evasion = func_0016fcc0(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_BOOTS));
 
         if (work->selectedCategory == 2) {
             func_001159f0(sprite, work->equipmentAtlas, 0x18, record->x, record->y,
@@ -3782,7 +3785,7 @@ void func_0012f6d0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
         break;
     case 2: {
         s32 equipment = datGetEquipmentIdx(work->pcId, work->selectedCategory);
-        s32 icon = FUN_0012df50(func_0016f720(1, equipment));
+        s32 icon = FUN_0012df50(func_0016f720(PC_HERO, equipment));
         s16 id = datGetEquipmentId(work->pcId, equipment);
         {
             s32 effect = func_0016f810(work->pcId, equipment);
@@ -4170,8 +4173,8 @@ int FUN_00131000(const void* left, const void* right)
     u16 leftId;
     u16 rightId;
 
-    leftId = datGetEquipmentId(1, *(const u16*)left);
-    rightId = datGetEquipmentId(1, *(const u16*)right);
+    leftId = datGetEquipmentId(PC_HERO, *(const u16*)left);
+    rightId = datGetEquipmentId(PC_HERO, *(const u16*)right);
     if (leftId == rightId) {
         return 0;
     }
@@ -4679,7 +4682,7 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
             case 0:
                 sdkSndStartStream(1, 0, 2, 4);
                 FUN_00175200(work->heroPersonaIdx[work->selected]);
-                h_campReplacePersonaTextureControlResource(datGetPersonaId(1));
+                h_campReplacePersonaTextureControlResource(datGetPersonaId(PC_HERO));
                 break;
             case 1:
                 break;

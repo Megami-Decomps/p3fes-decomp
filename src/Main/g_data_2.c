@@ -21,6 +21,7 @@
 #include "datCalendar.h"
 #include "Scene/mt_scene.h"
 #include "Kosaka/Field/k_dungeon.h"
+#include "pcId.h"
 #define SOCIAL_LINK_COUNT 30
 #define SOCIAL_DATA_POINTS_OFFSET 0xD2
 #define SOCIAL_DATA_COUNTER_OFFSET 0xD6
@@ -1052,7 +1053,7 @@ void FUN_0017af20(u16 id)
     if (id >= 4000)
     {
         levels = gGlobalWork.heroEquip.itemCounts;
-        func_00170860(1, (s16)id, levels[(s16)id - 4000] + 1);
+        func_00170860(PC_HERO, (s16)id, levels[(s16)id - 4000] + 1);
     }
     else
     {
@@ -1097,7 +1098,7 @@ void FUN_0017b070(u16 id)
         level = (u16*)levelAddress;
         if (*level != 0)
         {
-            func_00170860(1, signedId, *level - 1);
+            func_00170860(PC_HERO, signedId, *level - 1);
         }
     }
 }
@@ -1458,7 +1459,7 @@ u32 FUN_0017c070(u16 id)
     u32 result;
 
     if ((s32)(id & 0xffff) >= 0x1d0) return 0;
-    if (gBtlSkillTable[id & 0xffff].effectKind == 0xb &&
+    if (gBtlSkillTable[id & 0xffff].effectKind == BTL_SKILL_EFFECT_HEAL_PERCENT_MAX &&
         gBtlSkillTable[id & 0xffff].power == 100)
         result = 1;
     else

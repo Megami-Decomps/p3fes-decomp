@@ -7,6 +7,8 @@
 #include "h_permixefc.h"
 #include "fr_font_internal.h"
 #include "h_cutin.h"
+#include "Main/Battle/Data/datUnit.h"
+#include "pcId.h"
 
 KwlnTask* func_00188640(void);
 #include "Event/Comu/comuFunction.h"
@@ -1090,7 +1092,7 @@ void func_0018bee0(KwlnTask* task, s32 pcId, s32 mode)
     s16 partyId;
     s32 i;
 
-    if (pcId == 1)
+    if (pcId == PC_HERO)
     {
         func_0018dde0(work->tasks[0], mode);
     }
@@ -1183,13 +1185,13 @@ void func_0018c150(GsResourceWork* work)
     pcId = work->pcId;
     displayPcId = work->pcId;
     if (datGetScenarioMode() != 0) {
-        if (displayPcId == 1) {
+        if (displayPcId == PC_HERO) {
             displayPcId = 11;
         }
-        if (displayPcId == 9) {
+        if (displayPcId == PC_SHINJIRO_OR_METIS) {
             displayPcId = 12;
         }
-        if (displayPcId == 3) {
+        if (displayPcId == PC_AIGIS) {
             displayPcId = 11;
         }
     }
@@ -1198,7 +1200,7 @@ void func_0018c150(GsResourceWork* work)
     func_001159f0(sprite, *atlas, 1,
                  20.0f + transition->position.valueF[0], 18.0f + transition->position.valueF[1],
                  transition->alpha, transition->depth);
-    if (!(datGetBadStatusNoDown(pcId) & 0x80)) {
+    if (!(datGetBadStatusNoDown(pcId) & UNIT_BADSTATUS_POISON)) {
         func_001159f0(sprite, *atlas, 0,
                      20.0f + transition->position.valueF[0], 18.0f + transition->position.valueF[1],
                      transition->alpha, transition->depth);
@@ -1210,7 +1212,7 @@ void func_0018c150(GsResourceWork* work)
     func_001159f0(sprite, work->resources[1], 0,
                  44.0f + transition->position.valueF[0], 39.0f + transition->position.valueF[1],
                  transition->alpha, transition->depth);
-    if (datGetBadStatusNoDown(pcId) & 0x80) {
+    if (datGetBadStatusNoDown(pcId) & UNIT_BADSTATUS_POISON) {
         const s32 riseFrames = 50;
         const s32 risePixels = 50;
         s32 i;
@@ -1300,13 +1302,13 @@ void func_0018c780(GsResourceWork* work)
     transition = work->allocation;
     pcId = work->pcId;
     if (datGetScenarioMode() != 0) {
-        if (pcId == 1) {
+        if (pcId == PC_HERO) {
             pcId = 11;
         }
-        if (pcId == 9) {
+        if (pcId == PC_SHINJIRO_OR_METIS) {
             pcId = 12;
         }
-        if (pcId == 3) {
+        if (pcId == PC_AIGIS) {
             pcId = 11;
         }
     }
@@ -1402,13 +1404,13 @@ void func_0018ce50(GsResourceWork* work)
     transition = work->allocation;
     pcId = work->pcId;
     if (datGetScenarioMode() != 0) {
-        if (pcId == 1) {
+        if (pcId == PC_HERO) {
             pcId = 11;
         }
-        if (pcId == 9) {
+        if (pcId == PC_SHINJIRO_OR_METIS) {
             pcId = 12;
         }
-        if (pcId == 3) {
+        if (pcId == PC_AIGIS) {
             pcId = 11;
         }
     }
@@ -1481,13 +1483,13 @@ void func_0018d320(GsResourceWork* work)
     transition = work->allocation;
     pcId = work->pcId;
     if (datGetScenarioMode() != 0) {
-        if (pcId == 1) {
+        if (pcId == PC_HERO) {
             pcId = 11;
         }
-        if (pcId == 9) {
+        if (pcId == PC_SHINJIRO_OR_METIS) {
             pcId = 12;
         }
-        if (pcId == 3) {
+        if (pcId == PC_AIGIS) {
             pcId = 11;
         }
     }
@@ -1632,15 +1634,15 @@ void func_0018db20(GsResourceWork* work)
 
             if (datGetScenarioMode() != 0)
             {
-                if (pcId == 1)
+                if (pcId == PC_HERO)
                 {
                     pcId = 11;
                 }
-                if (pcId == 9)
+                if (pcId == PC_SHINJIRO_OR_METIS)
                 {
                     pcId = 12;
                 }
-                if (pcId == 3)
+                if (pcId == PC_AIGIS)
                 {
                     pcId = 11;
                 }

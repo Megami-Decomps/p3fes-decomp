@@ -48,6 +48,11 @@ static const char sFldPartyScriptPaths[11][0x20] = // 006837b0
 #include "Kernel/Kwln/kwln.h"
 #include "Kosaka/k_data.h"
 #include "Kosaka/Field/k_shadow.h"
+#include "GameIds/itemIds.h"
+#include "pcId.h"
+#include "datCalendar.h"
+#include "Kosaka/Field/k_majorIds.h"
+#include "Kosaka/Field/k_minorIds.h"
  
 
 extern const char sFldPartyScriptPaths[][0x20]; /* the party members' field script paths, by pcId */
@@ -219,34 +224,34 @@ void* K_FldUnit_LoadPcModel(s32 charId)
             type = 9;
             id = 0x104;
         }
-        else if ((gMtScene->fldMajorId == 7 &&
-                  gMtScene->fldMinorId == 6 &&
+        else if ((gMtScene->fldMajorId == FLD_MAJOR_DORM &&
+                  gMtScene->fldMinorId == FLD_MINOR_DORM_MEETING_ROOM &&
                   (datGetTime() & 0xff) == 8) ||
-                 (gMtScene->fldMajorId == 8 &&
-                  gMtScene->fldMinorId == 1 &&
+                 (gMtScene->fldMajorId == FLD_MAJOR_PAULOWNIA_MALL &&
+                  gMtScene->fldMinorId == FLD_MINOR_PAULOWNIA_MALL_MALL &&
                   (datGetTime() & 0xff) == 8) ||
-                 (gMtScene->fldMajorId == 9 &&
-                  gMtScene->fldMinorId == 1 &&
+                 (gMtScene->fldMajorId == FLD_MAJOR_STRIP_MALL &&
+                  gMtScene->fldMinorId == FLD_MINOR_STRIP_MALL_MALL &&
                   (datGetTime() & 0xff) == 8))
         {
             type = 9;
             id = 0x104;
         }
-        else if (gMtScene->fldMajorId == 33)
+        else if (gMtScene->fldMajorId == FLD_MAJOR_FOREST)
         {
             type = 9;
             id = 0x106;
         }
         else if (func_001a01c0() == true ||
-                 (gMtScene->fldMajorId == 21 && gMtScene->fldMinorId == 50) ||
-                 (gMtScene->fldMajorId == 22 && gMtScene->fldMinorId == 50) ||
-                 (gMtScene->fldMajorId == 22 && gMtScene->fldMinorId == 51) ||
-                 (gMtScene->fldMajorId == 23 && gMtScene->fldMinorId == 50) ||
-                 (gMtScene->fldMajorId == 23 && gMtScene->fldMinorId == 51) ||
-                 (gMtScene->fldMajorId == 24 && gMtScene->fldMinorId == 50) ||
-                 (gMtScene->fldMajorId == 24 && gMtScene->fldMinorId == 51) ||
-                 (gMtScene->fldMajorId == 25 && gMtScene->fldMinorId == 50) ||
-                 (gMtScene->fldMajorId == 26 && gMtScene->fldMinorId == 50) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_THEBEL && gMtScene->fldMinorId == 50) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 50) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 51) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == 50) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == 51) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == 50) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == 51) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_HARABAH && gMtScene->fldMinorId == 50) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == 50) ||
                  (gMtScene->fldMajorId == 27 && gMtScene->fldMinorId == 50) ||
                  (gMtScene->fldMajorId == 41 && gMtScene->fldMinorId == 50) ||
                  (gMtScene->fldMajorId == 42 && gMtScene->fldMinorId == 50) ||
@@ -255,32 +260,32 @@ void* K_FldUnit_LoadPcModel(s32 charId)
                  (gMtScene->fldMajorId == 45 && gMtScene->fldMinorId == 50) ||
                  (gMtScene->fldMajorId == 46 && gMtScene->fldMinorId == 50) ||
                  (gMtScene->fldMajorId == 47 && gMtScene->fldMinorId == 50) ||
-                 (gMtScene->fldMajorId == 39 && gMtScene->fldMinorId == 1) ||
-                 (gMtScene->fldMajorId == 39 && gMtScene->fldMinorId == 2) ||
-                 (gMtScene->fldMajorId == 39 && gMtScene->fldMinorId == 3))
+                 (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 1) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 2) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 3))
         {
             type = 1;
             id = (u16)charId;
         }
-        else if (gMtScene->fldMajorId == 7 && datGetFlag(0xe00) == true)
+        else if (gMtScene->fldMajorId == FLD_MAJOR_DORM && datGetFlag(0xe00) == true)
         {
             type = 9;
             id = 0x105;
         }
-        else if (gMtScene->fldMajorId == 6 && datGetFlag(0xe60) == true)
+        else if (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && datGetFlag(0xe60) == true)
         {
             type = 9;
             id = 0x104;
         }
-        else if (gMtScene->fldMajorId == 14 && gMtScene->fldMinorId == 5)
+        else if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             type = 9;
             id = 0x107;
         }
-        else if (gMtScene->fldMajorId == 14 &&
-                 datGetTime() == 6 &&
-                 ((clndGetCurrentMonth() == 11 && clndGetCurrentDay() == 18) ||
-                  (clndGetCurrentMonth() == 11 && clndGetCurrentDay() == 19)))
+        else if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO &&
+                 datGetTime() == CALENDAR_TIME_EVENING &&
+                 ((clndGetCurrentMonth() == CALENDAR_MONTH_NOVEMBER && clndGetCurrentDay() == 18) ||
+                  (clndGetCurrentMonth() == CALENDAR_MONTH_NOVEMBER && clndGetCurrentDay() == 19)))
         {
             type = 9;
             id = 0x108;
@@ -314,7 +319,7 @@ void* K_FldUnit_LoadPcModel(s32 charId)
         FLDUNIT_LOAD_PC_MODEL(result, slot, type, id);
         break;
     case 2:
-        if (gMtScene->fldMajorId == 6 || gMtScene->fldMajorId == 7)
+        if (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL || gMtScene->fldMajorId == FLD_MAJOR_DORM)
         {
             type = 9;
             id = 0x200;
@@ -327,7 +332,7 @@ void* K_FldUnit_LoadPcModel(s32 charId)
         FLDUNIT_LOAD_PC_MODEL(result, slot, type, id);
         break;
     case 5:
-        if (gMtScene->fldMajorId == 14 && gMtScene->fldMinorId == 5)
+        if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             type = 9;
             id = 0x502;
@@ -337,7 +342,7 @@ void* K_FldUnit_LoadPcModel(s32 charId)
             type = 9;
             id = 0x500;
         }
-        else if (gMtScene->fldMajorId == 33)
+        else if (gMtScene->fldMajorId == FLD_MAJOR_FOREST)
         {
             type = 9;
             id = 0x501;
@@ -350,12 +355,12 @@ void* K_FldUnit_LoadPcModel(s32 charId)
         FLDUNIT_LOAD_PC_MODEL(result, slot, type, id);
         break;
     case 7:
-        if (gMtScene->fldMajorId == 14 && gMtScene->fldMinorId == 5)
+        if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             type = 9;
             id = 0x700;
         }
-        else if (gMtScene->fldMajorId == 33)
+        else if (gMtScene->fldMajorId == FLD_MAJOR_FOREST)
         {
             type = 9;
             id = 0x701;
@@ -368,7 +373,7 @@ void* K_FldUnit_LoadPcModel(s32 charId)
         FLDUNIT_LOAD_PC_MODEL(result, slot, type, id);
         break;
     case 10:
-        if (gMtScene->fldMajorId == 14 && gMtScene->fldMinorId == 5)
+        if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             type = 9;
             id = 0xd00;
@@ -381,7 +386,7 @@ void* K_FldUnit_LoadPcModel(s32 charId)
         FLDUNIT_LOAD_PC_MODEL(result, slot, type, id);
         break;
     case 13:
-        if (gMtScene->fldMajorId == 14 && gMtScene->fldMinorId == 5)
+        if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             type = 9;
             id = 0xd00;
@@ -513,7 +518,7 @@ s32 K_FldUnit_SetupPcUnits(void)
         adult = 1;
         if (gFldUnitsPc[i].genusBase != NULL && gFldUnitsPc[i].resrc == NULL)
         {
-            if (gMtScene->fldMajorId == 0xe && gMtScene->fldMinorId == 5)
+            if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
             {
                 adult = 0;
             }
@@ -713,7 +718,7 @@ s32 K_FldUnit_SetupPcUnits(void)
             K_FldFrame_CtlSetFlags(gFldUnitsPc[i].resrc->collisCtlTask, 0x40000000);
         }
     }
-    if ((gMtScene->fldMajorId == 0xe && gMtScene->fldMinorId == 5) || K_Scene_001a0250() == 1)
+    if ((gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING) || K_Scene_001a0250() == 1)
     {
         func_00434f60(0);
     }
@@ -782,7 +787,7 @@ FldUnit* func_001cf940(u32 encounter, FldUnitData* spawn)
     switch (mode)
     {
     case 1:
-        if (gMtScene->fldMajorId == 0x33 && gMtScene->fldMinorId == 1)
+        if (gMtScene->fldMajorId == FLD_MAJOR_THEBEL_BOSS && gMtScene->fldMinorId == 1)
         {
             unit->enemyKind = 5;
         }
@@ -1087,17 +1092,17 @@ void K_FldUnit_CreatePcUnits(u16 charId)
     unit = K_FldUnit_FindFreePc();
     if (unit != NULL)
     {
-        unit->genusBase = &datUnitCreatePc(1)->base;
+        unit->genusBase = &datUnitCreatePc(PC_HERO)->base;
         unit->mdl = K_FldUnit_LoadPcModel(1);
         unit->charId = 1;
         unit->unk_44 = 0;
-        unit->unk_184 = datPersonaGetLevelByPcId(1);
-        unit->unk_188 = datGetLevel(1);
+        unit->unk_184 = datPersonaGetLevelByPcId(PC_HERO);
+        unit->unk_188 = datGetLevel(PC_HERO);
         unit->iconTask = (KwlnTask*)K_Support_CreateFieldIconDrawTask(0, 0, 0x106F);
         unit->placement = marker;
     }
 
-    if (func_001a0310() == 1 || (gMtScene->fldMajorId == 8 && gMtScene->fldMinorId == 3))
+    if (func_001a0310() == 1 || (gMtScene->fldMajorId == FLD_MAJOR_PAULOWNIA_MALL && gMtScene->fldMinorId == FLD_MINOR_PAULOWNIA_MALL_VELVET_ROOM))
     {
         for (i = 0; i < 3; i++)
         {
@@ -1117,7 +1122,7 @@ void K_FldUnit_CreatePcUnits(u16 charId)
         pcId = datGetPartyId(j);
         if (pcId > 0)
         {
-            if ((datGetBadStatusNoDown(pcId) & 0x80000) && datGetFlag(0xC21) == 1)
+            if ((datGetBadStatusNoDown(pcId) & UNIT_BADSTATUS_DEAD) && datGetFlag(0xC21) == 1)
             {
                 datSetHp(pcId, 1);
                 datClearBadStatus(pcId, 0x80000);
@@ -1186,7 +1191,7 @@ s32 func_001d0720(s32 targetCount)
         MtScene* map = gMtScene;
         u16 floor = K_FldDungeon_GetCurrentFloor();
         u32 encounter = K_Encount_001d7300((u16)map->fldMajorId, (u16)map->fldMinorId, floor);
-        if (gMtScene->fldMajorId == 0x33 && gMtScene->fldMinorId == 1)
+        if (gMtScene->fldMajorId == FLD_MAJOR_THEBEL_BOSS && gMtScene->fldMinorId == 1)
         {
             encounter = (spawned + 0x1d2) | 0x10000;
         }
@@ -1874,9 +1879,9 @@ void func_001d1fa0(void)
         object->spawn = *spawn;
         func_001d1db0(object, spawn, 0x3fe - index);
         spawnId = work->type;
-        if (spawnId < 5000)
+        if (spawnId < KEYITEM_FIRST)
         {
-            if (spawnId >= 4000)
+            if (spawnId >= ITEM_FIRST)
             {
                 func_001828d0(spawnId, &object->equipment);
             }
@@ -2354,7 +2359,7 @@ void* K_FldUnit_UpdateEnemyPopSchedulerTask(KwlnTask* task)
     s32 count;
     u32 available;
 
-    if (gMtScene->fldMajorId == 14 && gMtScene->fldMinorId == 5)
+    if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
     {
         return NULL;
     }
@@ -2495,7 +2500,7 @@ u32 func_001d3790(KwlnTask* task)
     FldReaperWork* work;
 
     work = (FldReaperWork*)task->workData;
-    if (gMtScene->fldMajorId == 0xe && gMtScene->fldMinorId == 5)
+    if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
     {
         return 1;
     }
@@ -2689,8 +2694,8 @@ void* K_FldUnit_UpdateBadstatCtlTask(KwlnTask* task)
 
     status = datGetBadStatusNoDown(work->unit->charId);
     if ((status & 0x80) != 0 &&
-        !(gMtScene->fldMajorId == 0x20 && gMtScene->fldMinorId == 2) &&
-        !(gMtScene->fldMajorId == 0x27 && gMtScene->fldMinorId == 3))
+        !(gMtScene->fldMajorId == FLD_MAJOR_DUNGEON && gMtScene->fldMinorId == FLD_MINOR_DUNGEON_FIRST_FLOOR) &&
+        !(gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 3))
     {
         if (work->effectShown == 0)
         {

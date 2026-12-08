@@ -28,6 +28,10 @@
 #include "temporary.h"
 #include "Scene/mt_sceneFunc.h"
 #include "rwEngineCalls.h"
+#include "GameIds/itemIds.h"
+#include "pcId.h"
+#include "datCalendar.h"
+#include "g_flags.h"
 typedef struct
 {
     f32 x;
@@ -857,7 +861,7 @@ void* clndUpdateTask(KwlnTask* clndTask)
             }
             else if (gPads[HPAD_PORT_1].btn[0].justPressed & 0x40)
             {
-                datSetFlag(0x141d, false);
+                datSetFlag(FLG_HERO_DIED, false);
                 work->state = CLNDTASK_STATE_DEBUG_WAIT_OPEN;
             }
 
@@ -1432,7 +1436,7 @@ u32 func_0017fd30(void)
     DatPcEquipPair* destination;
     s16 value;
 
-    for (pcId = 2; pcId < 0xb; pcId++)
+    for (pcId = 2; pcId < PC_MAX; pcId++)
     {
         for (index = 0; index < 0xc; index++)
         {
@@ -1629,7 +1633,7 @@ void func_00180220(void)
     s32 recovery;
     u32 roll;
 
-    for (pcId = 1; pcId < 11; pcId++)
+    for (pcId = 1; pcId < PC_MAX; pcId++)
     {
         if (clndPcHasEventToday(pcId) == 0)
         {
@@ -1649,7 +1653,7 @@ void func_00180220(void)
                 datSetAuxData(pcId + 0x19, tired);
                 roll = RpRandom() % 40;
                 recovery = datGetAuxData(pcId + 0xf) - (roll + 0x14);
-                if (pcId == 1)
+                if (pcId == PC_HERO)
                 {
                     if (datGetFlag(0xa8e) != 0)
                     {
@@ -1680,7 +1684,7 @@ void func_00180220(void)
                 {
                     condition = PHYSICAL_CONDITION_GOOD;
                 }
-                if (pcId == 1 && datGetFlag(0xa9e) != 0)
+                if (pcId == PC_HERO && datGetFlag(0xa9e) != 0)
                 {
                     condition = PHYSICAL_CONDITION_GOOD;
                 }
@@ -1692,7 +1696,7 @@ void func_00180220(void)
                     tired = 0;
                 }
                 datSetAuxData(pcId + 0x19, tired);
-                if (pcId != 3)
+                if (pcId != PC_AIGIS)
                 {
                     if (RpRandom() % 100 < 0x15)
                     {
@@ -1727,7 +1731,7 @@ void func_00180220(void)
                         condition = PHYSICAL_CONDITION_GOOD;
                     }
                 }
-                if (pcId == 1 && datGetFlag(0xa9e) != 0)
+                if (pcId == PC_HERO && datGetFlag(0xa9e) != 0)
                 {
                     condition = PHYSICAL_CONDITION_GOOD;
                 }
@@ -1745,12 +1749,12 @@ void func_00180220(void)
                 }
                 break;
             }
-            if (pcId != 3 && datGetAuxData(pcId + 0x19) >= 100)
+            if (pcId != PC_AIGIS && datGetAuxData(pcId + 0x19) >= 100)
             {
                 condition = PHYSICAL_CONDITION_GREAT;
             }
             datSetPhysicalCondition(pcId, condition);
-            if (pcId == 1)
+            if (pcId == PC_HERO)
             {
                 datSetFlag(0xa95, 0);
                 datSetFlag(0xa96, 0);
@@ -1765,7 +1769,7 @@ void func_00180220(void)
                 datSetFlag(0xace, 0);
                 if (datGetFlag(0xa7a) == 1)
                 {
-                    datSetPhysicalCondition(1, PHYSICAL_CONDITION_GREAT);
+                    datSetPhysicalCondition(PC_HERO, PHYSICAL_CONDITION_GREAT);
                 }
                 else
                 {
@@ -1833,7 +1837,7 @@ void func_00180220(void)
                     }
                 }
             }
-            if (pcId == 1)
+            if (pcId == PC_HERO)
             {
                 datSetFlag(0xa8e, 0);
                 datSetFlag(0xa8f, 0);
@@ -1847,7 +1851,7 @@ void func_00180220(void)
         }
     }
     datSetFlag(0x141c, 1);
-    for (pcId = 1; pcId < 11; pcId++)
+    for (pcId = 1; pcId < PC_MAX; pcId++)
     {
         datSetHp(pcId, datGetMaxHp(pcId));
         datSetSp(pcId, func_0016c670(pcId));
@@ -1866,14 +1870,14 @@ KwlnTask* func_00180a20(KwlnTask* clndTask)
     task = clndTask;
     work = task->workData;
 
-    datSetFlag(0xa80, false);
-    datSetFlag(0xa81, false);
-    datSetFlag(0xa82, false);
-    datSetFlag(0xa83, false);
-    datSetFlag(0xa84, false);
-    datSetFlag(0xa85, false);
-    datSetFlag(0xa86, false);
-    datSetFlag(0xa87, false);
+    datSetFlag(FLG_TIME_IS_EARLY_MORN, false);
+    datSetFlag(FLG_TIME_IS_MORNING, false);
+    datSetFlag(FLG_TIME_IS_LUNCH, false);
+    datSetFlag(FLG_TIME_IS_AFTERNOON, false);
+    datSetFlag(FLG_TIME_IS_AFTER_SCHOOL, false);
+    datSetFlag(FLG_TIME_IS_EVENING, false);
+    datSetFlag(FLG_TIME_IS_LATE_NIGHT, false);
+    datSetFlag(FLG_TIME_IS_DARK_HOUR, false);
 
     if (datGetSkipToTarget() == 0)
     {
@@ -1922,14 +1926,14 @@ KwlnTask* clndAsaSeq(KwlnTask* clndTask)
 
     work = clndTask->workData;
     printf("!!!!!!!asa seq\n");
-    datSetFlag(0xa80, true);
-    datSetFlag(0xa81, false);
-    datSetFlag(0xa82, false);
-    datSetFlag(0xa83, false);
-    datSetFlag(0xa84, false);
-    datSetFlag(0xa85, false);
-    datSetFlag(0xa86, false);
-    datSetFlag(0xa87, false);
+    datSetFlag(FLG_TIME_IS_EARLY_MORN, true);
+    datSetFlag(FLG_TIME_IS_MORNING, false);
+    datSetFlag(FLG_TIME_IS_LUNCH, false);
+    datSetFlag(FLG_TIME_IS_AFTERNOON, false);
+    datSetFlag(FLG_TIME_IS_AFTER_SCHOOL, false);
+    datSetFlag(FLG_TIME_IS_EVENING, false);
+    datSetFlag(FLG_TIME_IS_LATE_NIGHT, false);
+    datSetFlag(FLG_TIME_IS_DARK_HOUR, false);
     if (datGetFlag(0x1402) == 0)
     {
         datSetFlag(0x1402, true);
@@ -1990,14 +1994,14 @@ KwlnTask* clndGozenSeq(KwlnTask* clndTask)
     KwlnTask* actionTask = NULL;
 
     printf("!!!!!!!gozen seq\n");
-    datSetFlag(0xa80, false);
-    datSetFlag(0xa81, true);
-    datSetFlag(0xa82, false);
-    datSetFlag(0xa83, false);
-    datSetFlag(0xa84, false);
-    datSetFlag(0xa85, false);
-    datSetFlag(0xa86, false);
-    datSetFlag(0xa87, false);
+    datSetFlag(FLG_TIME_IS_EARLY_MORN, false);
+    datSetFlag(FLG_TIME_IS_MORNING, true);
+    datSetFlag(FLG_TIME_IS_LUNCH, false);
+    datSetFlag(FLG_TIME_IS_AFTERNOON, false);
+    datSetFlag(FLG_TIME_IS_AFTER_SCHOOL, false);
+    datSetFlag(FLG_TIME_IS_EVENING, false);
+    datSetFlag(FLG_TIME_IS_LATE_NIGHT, false);
+    datSetFlag(FLG_TIME_IS_DARK_HOUR, false);
 
     if (datGetSkipToTarget() == 0)
     {
@@ -2019,14 +2023,14 @@ KwlnTask* clndHiruyasumiSeq(KwlnTask* clndTask)
     KwlnTask* result;
 
     result = NULL;
-    datSetFlag(0xa80, false);
-    datSetFlag(0xa81, false);
-    datSetFlag(0xa82, true);
-    datSetFlag(0xa83, false);
-    datSetFlag(0xa84, false);
-    datSetFlag(0xa85, false);
-    datSetFlag(0xa86, false);
-    datSetFlag(0xa87, false);
+    datSetFlag(FLG_TIME_IS_EARLY_MORN, false);
+    datSetFlag(FLG_TIME_IS_MORNING, false);
+    datSetFlag(FLG_TIME_IS_LUNCH, true);
+    datSetFlag(FLG_TIME_IS_AFTERNOON, false);
+    datSetFlag(FLG_TIME_IS_AFTER_SCHOOL, false);
+    datSetFlag(FLG_TIME_IS_EVENING, false);
+    datSetFlag(FLG_TIME_IS_LATE_NIGHT, false);
+    datSetFlag(FLG_TIME_IS_DARK_HOUR, false);
     if (datGetSkipToTarget() == 0)
     {
         printf("!!!!!!!hiruyasumi seq\n");
@@ -2051,14 +2055,14 @@ KwlnTask* clndGogoSeq(KwlnTask* clndTask)
     s32 eventIndex;
 
     result = NULL;
-    datSetFlag(0xa80, false);
-    datSetFlag(0xa81, false);
-    datSetFlag(0xa82, false);
-    datSetFlag(0xa83, true);
-    datSetFlag(0xa84, false);
-    datSetFlag(0xa85, false);
-    datSetFlag(0xa86, false);
-    datSetFlag(0xa87, false);
+    datSetFlag(FLG_TIME_IS_EARLY_MORN, false);
+    datSetFlag(FLG_TIME_IS_MORNING, false);
+    datSetFlag(FLG_TIME_IS_LUNCH, false);
+    datSetFlag(FLG_TIME_IS_AFTERNOON, true);
+    datSetFlag(FLG_TIME_IS_AFTER_SCHOOL, false);
+    datSetFlag(FLG_TIME_IS_EVENING, false);
+    datSetFlag(FLG_TIME_IS_LATE_NIGHT, false);
+    datSetFlag(FLG_TIME_IS_DARK_HOUR, false);
     if (datGetSkipToTarget() == 0)
     {
         printf("!!!!!!!gogo seq\n");
@@ -2090,14 +2094,14 @@ KwlnTask* clndHoukagoSeq(KwlnTask* clndTask)
     KwlnTask* task = clndTask;
     KwlnTask* actionTask = NULL;
 
-    datSetFlag(0xa80, false);
-    datSetFlag(0xa81, false);
-    datSetFlag(0xa82, false);
-    datSetFlag(0xa83, false);
-    datSetFlag(0xa84, true);
-    datSetFlag(0xa85, false);
-    datSetFlag(0xa86, false);
-    datSetFlag(0xa87, false);
+    datSetFlag(FLG_TIME_IS_EARLY_MORN, false);
+    datSetFlag(FLG_TIME_IS_MORNING, false);
+    datSetFlag(FLG_TIME_IS_LUNCH, false);
+    datSetFlag(FLG_TIME_IS_AFTERNOON, false);
+    datSetFlag(FLG_TIME_IS_AFTER_SCHOOL, true);
+    datSetFlag(FLG_TIME_IS_EVENING, false);
+    datSetFlag(FLG_TIME_IS_LATE_NIGHT, false);
+    datSetFlag(FLG_TIME_IS_DARK_HOUR, false);
 
     if (datGetSkipToTarget() == 0)
     {
@@ -2119,14 +2123,14 @@ KwlnTask* clndYoruSeq(KwlnTask* clndTask)
     s32 eventIndex;
 
     result = NULL;
-    datSetFlag(0xa80, false);
-    datSetFlag(0xa81, false);
-    datSetFlag(0xa82, false);
-    datSetFlag(0xa83, false);
-    datSetFlag(0xa84, false);
-    datSetFlag(0xa85, true);
-    datSetFlag(0xa86, false);
-    datSetFlag(0xa87, false);
+    datSetFlag(FLG_TIME_IS_EARLY_MORN, false);
+    datSetFlag(FLG_TIME_IS_MORNING, false);
+    datSetFlag(FLG_TIME_IS_LUNCH, false);
+    datSetFlag(FLG_TIME_IS_AFTERNOON, false);
+    datSetFlag(FLG_TIME_IS_AFTER_SCHOOL, false);
+    datSetFlag(FLG_TIME_IS_EVENING, true);
+    datSetFlag(FLG_TIME_IS_LATE_NIGHT, false);
+    datSetFlag(FLG_TIME_IS_DARK_HOUR, false);
     printf("!!!!!!!yoru seq\n");
     if (datGetSkipToTarget() == 0)
     {
@@ -2152,23 +2156,23 @@ KwlnTask* func_00181580(KwlnTask* clndTask, u32* specialAction)
     KwlnTask* result;
 
     result = NULL;
-    datSetFlag(0xa80, false);
-    datSetFlag(0xa81, false);
-    datSetFlag(0xa82, false);
-    datSetFlag(0xa83, false);
-    datSetFlag(0xa84, false);
-    datSetFlag(0xa85, false);
-    datSetFlag(0xa86, false);
-    datSetFlag(0xa87, true);
+    datSetFlag(FLG_TIME_IS_EARLY_MORN, false);
+    datSetFlag(FLG_TIME_IS_MORNING, false);
+    datSetFlag(FLG_TIME_IS_LUNCH, false);
+    datSetFlag(FLG_TIME_IS_AFTERNOON, false);
+    datSetFlag(FLG_TIME_IS_AFTER_SCHOOL, false);
+    datSetFlag(FLG_TIME_IS_EVENING, false);
+    datSetFlag(FLG_TIME_IS_LATE_NIGHT, false);
+    datSetFlag(FLG_TIME_IS_DARK_HOUR, true);
     if (datGetSkipToTarget() == 0)
     {
-        if (datGetFlag(0xa05) == 1)
+        if (datGetFlag(FLG_PENDING_DUNGEON) == 1)
         {
             sequenceData[0] = 1;
             sequenceData[1] = 0;
             adminiChangeSeq(ADMINI_SEQ_DUNGEON, sequenceData, 8, false);
             *specialAction = true;
-            datSetFlag(0xa05, false);
+            datSetFlag(FLG_PENDING_DUNGEON, false);
             return NULL;
         }
         if (datGetFlag(0xa03) == 1)
@@ -2704,11 +2708,11 @@ static inline u16 datRollStatPercent(u16 table, u32 rank)
 // FUN_001828D0
 u32 func_001828d0(s16 id, DatEquipment* out)
 {
-    if (id >= 4000)
+    if (id >= ITEM_FIRST)
     {
         return 0;
     }
-    if (id >= 3000)
+    if (id >= ACCESSORY_FIRST)
     {
         DatResource3* resource = (DatResource3*)func_00170e40(id);
         out->id = id;
@@ -2717,7 +2721,7 @@ u32 func_001828d0(s16 id, DatEquipment* out)
         out->effect = 0;
         return 1;
     }
-    if (id >= 2000)
+    if (id >= BOOTS_FIRST)
     {
         DatResource2* resource = (DatResource2*)func_00170df0(id);
         out->id = id;
@@ -2727,7 +2731,7 @@ u32 func_001828d0(s16 id, DatEquipment* out)
         out->effect = func_00171550(out->unk_08, out->type, resource->tableIndex);
         return 1;
     }
-    if (id >= 1000)
+    if (id >= ARMOR_FIRST)
     {
         DatResource1* resource = (DatResource1*)func_00170da0(id);
         out->id = id;
@@ -2752,11 +2756,11 @@ u32 func_001828d0(s16 id, DatEquipment* out)
 // FUN_00182C50
 u32 func_00182c50(s16 id, DatEquipment* out)
 {
-    if (id >= 4000)
+    if (id >= ITEM_FIRST)
     {
         return 0;
     }
-    if (id >= 3000)
+    if (id >= ACCESSORY_FIRST)
     {
         DatResource3* resource = (DatResource3*)func_00170e40(id);
         out->id = id;
@@ -2765,7 +2769,7 @@ u32 func_00182c50(s16 id, DatEquipment* out)
         out->effect = 0;
         return 1;
     }
-    if (id >= 2000)
+    if (id >= BOOTS_FIRST)
     {
         DatResource2* resource = (DatResource2*)func_00170df0(id);
         out->id = id;
@@ -2775,7 +2779,7 @@ u32 func_00182c50(s16 id, DatEquipment* out)
         out->effect = 0;
         return 1;
     }
-    if (id >= 1000)
+    if (id >= ARMOR_FIRST)
     {
         DatResource1* resource = (DatResource1*)func_00170da0(id);
         out->id = id;
@@ -2800,11 +2804,11 @@ u32 func_00182c50(s16 id, DatEquipment* out)
 // FUN_00182D90
 u32 func_00182d90(s16 id, u8 rank, u8 effect, DatEquipment* out)
 {
-    if (id >= 4000)
+    if (id >= ITEM_FIRST)
     {
         return 0;
     }
-    if (id >= 3000)
+    if (id >= ACCESSORY_FIRST)
     {
         DatResource3* resource = (DatResource3*)func_00170e40(id);
         out->id = id;
@@ -2813,7 +2817,7 @@ u32 func_00182d90(s16 id, u8 rank, u8 effect, DatEquipment* out)
         out->effect = 0;
         return 1;
     }
-    if (id >= 2000)
+    if (id >= BOOTS_FIRST)
     {
         DatResource2* resource = (DatResource2*)func_00170df0(id);
         out->id = id;
@@ -2823,7 +2827,7 @@ u32 func_00182d90(s16 id, u8 rank, u8 effect, DatEquipment* out)
         out->effect = effect;
         return 1;
     }
-    if (id >= 1000)
+    if (id >= ARMOR_FIRST)
     {
         DatResource1* resource = (DatResource1*)func_00170da0(id);
         out->id = id;
@@ -2852,16 +2856,16 @@ u32 func_001830c0(const DatEquipment* record)
 
     for (slot = 0; slot < 300; slot++)
     {
-        if (datGetEquipmentId(1, slot) == 0)
+        if (datGetEquipmentId(PC_HERO, slot) == 0)
         {
-            func_0016fea0(1, slot, record->id);
-            func_0016ff90(1, slot, record->type);
-            func_00170080(1, slot, record->unk_08);
-            func_00170170(1, slot, record->effect);
-            func_00170260(1, slot, record->firstStat);
-            func_00170350(1, slot, record->secondStat);
-            func_00170440(1, slot, record->unk_0e);
-            func_00170530(1, slot, record->unk_10);
+            func_0016fea0(PC_HERO, slot, record->id);
+            func_0016ff90(PC_HERO, slot, record->type);
+            func_00170080(PC_HERO, slot, record->unk_08);
+            func_00170170(PC_HERO, slot, record->effect);
+            func_00170260(PC_HERO, slot, record->firstStat);
+            func_00170350(PC_HERO, slot, record->secondStat);
+            func_00170440(PC_HERO, slot, record->unk_0e);
+            func_00170530(PC_HERO, slot, record->unk_10);
             return 1;
         }
     }
@@ -2890,7 +2894,7 @@ void* clndUpdateDayPartsPosTask(KwlnTask* task)
     work = (CalendarXWork*)task->workData;
     if (work->active != 0)
     {
-        if (datGetFlag(0x141d) != 0 || datGetFlag(0x1407) != 0)
+        if (datGetFlag(FLG_HERO_DIED) != 0 || datGetFlag(FLG_HIDE_DATE_HUD) != 0)
         {
             work->active = 0;
             work->start = work->current;
@@ -2900,7 +2904,7 @@ void* clndUpdateDayPartsPosTask(KwlnTask* task)
     }
     else
     {
-        if (datGetFlag(0x141d) == 0 && datGetFlag(0x1407) == 0)
+        if (datGetFlag(FLG_HERO_DIED) == 0 && datGetFlag(FLG_HIDE_DATE_HUD) == 0)
         {
             work->active = 1;
             work->start = work->current;
@@ -3282,7 +3286,7 @@ void func_00183be0(void* resource, f32 baseX, f32 baseY, s32 alpha, s32 month, s
     }
     else
     {
-        if (clndGetWeekDay(days) == 6)
+        if (clndGetWeekDay(days) == CALENDAR_DAY_SATURDAY)
         {
             red = 6;
             green = 0x4e;
@@ -3505,7 +3509,7 @@ void func_001848f0(KwlnTask* task, u32 confirmed)
         }
         if (func_0017db40(currentDays) == 1 &&
             func_0017db40(oldDays) == 1 &&
-            (currentTime == 2 || currentTime == 3 || currentTime == 4 || currentTime == 5) &&
+            (currentTime == CALENDAR_TIME_MORNING || currentTime == CALENDAR_TIME_LUNCH || currentTime == CALENDAR_TIME_AFTERNOON || currentTime == CALENDAR_TIME_AFTER_SCHOOL) &&
             (work->time == 2 || work->time == 3 || work->time == 4 || work->time == 5)) {
             if (work->month != currentMonth || work->day != currentDay) {
                 work->reserved0c = 0x280;
@@ -5225,7 +5229,7 @@ void func_00187ec0(KwlnTask* task, s32 month, s32 day, s32 time)
     void* parent;
 
     work = (CalendarTransitionMessageWork*)task->workData;
-    if (datGetFlag(0x141d) != 0 || datGetFlag(0x1407) != 0)
+    if (datGetFlag(FLG_HERO_DIED) != 0 || datGetFlag(FLG_HIDE_DATE_HUD) != 0)
     {
         return;
     }

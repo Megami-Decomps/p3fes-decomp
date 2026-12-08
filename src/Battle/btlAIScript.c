@@ -17,6 +17,10 @@
 #include "h_pad.h"
 #include "Kosaka/k_assert.h"
 #include "Battle/btlAIScript.h"
+#include "GameIds/elementIds.h"
+#include "Main/Battle/Data/datUnit.h"
+#include "GameIds/skillIds.h"
+#include "GameIds/itemIds.h"
 /* Old-style on purpose: the skill-slot count is the constant 8 (datCalc.c defines it with no parameter) and retail's call sites here still pass the
  * unit's DatUnit*, which a prototype rejects. */
 extern u32 datCalc00308ba0();
@@ -341,11 +345,11 @@ s32 btlCond_MYABLESKIL(BtlAction* action, u16 skill)
 {
     BtlUnit* unit;
 
-    if (skill >= 0x270) {
+    if (skill >= SKILL_COUNT) {
         K_Assert("btlAICommand.c", 0x468);
     }
     unit = action->unit;
-    if (datCalcChkBadStatus(unit->datUnit, 0x80274) != 0) {
+    if (datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_NO_SKILLS) != 0) {
         return 0;
     }
     if (func_003005e0(unit->datUnit, skill) == 0) {
@@ -359,7 +363,7 @@ s32 btlCond_MYABLESKIL(BtlAction* action, u16 skill)
 // FUN_002C2BE0
 s32 btlCond_ENWEAK_PAI(BtlAction *action, u32 value) {
     u32 shift;
-    if (((action))->unit->genus == 0) {
+    if (((action))->unit->genus == UNIT_GENUS_PC) {
         shift = 1;
     } else {
         shift = 0;
@@ -374,7 +378,7 @@ s32 btlCond_ENWEAK_PAI(BtlAction *action, u32 value) {
 // FUN_002C2C40
 s32 btlCond_ENWEAK_ST_PAI(BtlAction *action, u32 value) {
     u32 shift;
-    if (((action))->unit->genus == 0) {
+    if (((action))->unit->genus == UNIT_GENUS_PC) {
         shift = 1;
     } else {
         shift = 0;
@@ -391,7 +395,7 @@ s32 btlCond_ENWEAK_DW_PAI(BtlAction* action, u32 value)
 {
   u32 shift;
 
-  if (action->unit->genus == 0) {
+  if (action->unit->genus == UNIT_GENUS_PC) {
       shift = 1;
   } else {
       shift = 0;
@@ -425,15 +429,15 @@ u32 btlCond_MYATTRSKIL(BtlAction* action, u32 option)
         count = (u16)count;
         while (index < count) {
             entry = &skills[index];
-            if ((*entry != 0) && (*entry < 0x1d0)) {
+            if ((*entry != 0) && (*entry < SKILL_ACTIVE_COUNT)) {
                 current = func_003082f0(unit->datUnit, *entry);
                 if (current == option) {
                     skill = *entry;
-                    if (skill >= 0x270) {
+                    if (skill >= SKILL_COUNT) {
                         K_Assert("btlAICommand.c", 0x468);
                     }
                     other = action->unit;
-                    if (datCalcChkBadStatus(other->datUnit, 0x80274) != 0) {
+                    if (datCalcChkBadStatus(other->datUnit, UNIT_BADSTATUS_NO_SKILLS) != 0) {
                         usable = 0;
                     } else if (func_003005e0(other->datUnit, skill) == 0) {
                         usable = 0;
@@ -468,21 +472,21 @@ u32 func_002c2ed0(BtlAction* action, s32 element, int flag)
     u16 index;
 
     unit = action->unit;
-    if (unit->genus == 1 && func_002e3350(action, (s16)element) == 0 && datIsCharIdBitSet(unit->charId) == 0) {
+    if (unit->genus == UNIT_GENUS_EC && func_002e3350(action, (s16)element) == 0 && datIsCharIdBitSet(unit->charId) == 0) {
         return 1;
     }
     elementFlags = FUN_003080c0(element);
-    if (flag == 1 && (elementFlags & 0xe0001) == 0) {
-        if ((elementFlags & 0xe) != 0) {
+    if (flag == 1 && (elementFlags & ELEMENT_MASK_NO_DAMAGE) == 0) {
+        if ((elementFlags & ELEMENT_MASK_PHYSICAL) != 0) {
             if ((s8)FUN_00301750(unit->datUnit, 0x11) > 0) {
                 return 0;
             }
-        } else if ((elementFlags & 0x100) == 0 && (s8)FUN_00301750(unit->datUnit, 0x12) > 0) {
+        } else if ((elementFlags & ELEMENT_BIT(ELEMENT_ALMIGHTY)) == 0 && (s8)FUN_00301750(unit->datUnit, 0x12) > 0) {
             return 0;
         }
     }
-    if ((elementFlags & 0xe) != 0) {
-        if (unit->genus == 1) {
+    if ((elementFlags & ELEMENT_MASK_PHYSICAL) != 0) {
+        if (unit->genus == UNIT_GENUS_EC) {
             if ((unit->datUnit->flags & 0x200) != 0) {
                 return 0;
             }
@@ -501,7 +505,7 @@ u32 func_002c2ed0(BtlAction* action, s32 element, int flag)
             }
         }
     }
-    return !((FUN_0030b4b0(unit->datUnit, element) & 0x07000000) != 0);
+    return !((FUN_0030b4b0(unit->datUnit, element) & (AFFINITY_NULL | AFFINITY_REPEL | AFFINITY_ABSORB)) != 0);
 }
 #pragma pop
 
@@ -523,7 +527,7 @@ u32 btlAICommandNomalCheckNoGate(BtlAction* action, u32 skillId)
 // FUN_002C3150
 s32 btlCond_ENNOMAL(BtlAction *action, u32 value) {
     u32 shift;
-    if (((action))->unit->genus == 0) {
+    if (((action))->unit->genus == UNIT_GENUS_PC) {
         shift = 1;
     } else {
         shift = 0;
@@ -538,7 +542,7 @@ s32 btlCond_ENNOMAL(BtlAction *action, u32 value) {
 // FUN_002C31B0
 s32 btlCond_ENNOMAL_ST(BtlAction *action, u32 value) {
     u32 shift;
-    if (((action))->unit->genus == 0) {
+    if (((action))->unit->genus == UNIT_GENUS_PC) {
         shift = 1;
     } else {
         shift = 0;
@@ -555,7 +559,7 @@ s32 btlCond_ENNOMAL_DW(BtlAction* action, u32 value)
 {
   u32 shift;
 
-  if (action->unit->genus == 0) {
+  if (action->unit->genus == UNIT_GENUS_PC) {
       shift = 1;
   } else {
       shift = 0;
@@ -568,7 +572,7 @@ s32 btlCond_ENNOMAL_DW(BtlAction* action, u32 value)
 s32 btlCond_ANALYZE(BtlAction* action)
 {
   u32 analysisFlag = 0;
-  if (action->unit->genus != 1) {
+  if (action->unit->genus != UNIT_GENUS_EC) {
     return 0;
   }
   analysisFlag = datIsCharIdBitSet(action->unit->charId);
@@ -599,7 +603,7 @@ u32 btlCond_ENOVERLV(BtlAction *action, u32 levelGap)
     BtlAction *entry;
     u32 candidate;
 
-    if (action->unit->genus == 0) {
+    if (action->unit->genus == UNIT_GENUS_PC) {
         shift = 1;
     } else {
         shift = 0;
@@ -671,8 +675,8 @@ u32 btlAICommandSelectCandidates(BtlAction *action, u32 selector, u32 excludedFl
         if ((candidate->unk_1a & 1) != 0) {
             unit = candidate->unit;
             if ((loopFlags == 0 ||
-                 ((requireFlag == 0 || datCalcChkBadStatus(unit->datUnit, 0x100000) != 0) &&
-                  (requireActive == 0 || unit->genus != 1 ||
+                 ((requireFlag == 0 || datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_DOWN) != 0) &&
+                  (requireActive == 0 || unit->genus != UNIT_GENUS_EC ||
                    func_002e3350(candidate, (s16)selector) != 0 ||
                    datIsCharIdBitSet(unit->charId) != 0) &&
                   (requireOrder == 0 || func_002c5030(action, candidate, 0, 0) >= 0))) &&
@@ -756,9 +760,9 @@ u32 btlAICommandPickAi(BtlAction* action, u32 selector)
         action->target.targetedActions[0] = action->selection.entries[0];
         action->target.targetedCount = 1;
     } else {
-        if (action->unit->genus == 1) {
+        if (action->unit->genus == UNIT_GENUS_EC) {
             for (scanIndex = 0; scanIndex < candidateCount; scanIndex++) {
-                if (action->selection.entries[scanIndex]->unit->genus != 0) {
+                if (action->selection.entries[scanIndex]->unit->genus != UNIT_GENUS_PC) {
                     break;
                 }
             }
@@ -957,7 +961,7 @@ u32 btlAICommandPickMyAi(BtlAction* action)
     for (entry = gBtl->actionList.tail; entry != NULL; entry = entry->prev) {
         if ((((action != entry) && ((entry->unk_1a & 1) != 0)) && ((entry->unk_1a & 8) != 0)) &&
             ((action->unit->genus == entry->unit->genus &&
-              (datCalcChkBadStatus(entry->unit->datUnit, 0x80000) == 0)))) {
+              (datCalcChkBadStatus(entry->unit->datUnit, UNIT_BADSTATUS_DEAD) == 0)))) {
             candidates[count] = entry;
             count++;
         }
@@ -1245,7 +1249,7 @@ u32 func_002c4a90(BtlAction* action, BtlAction* target, u16* skills, u16 count, 
     for (; index < (s32)count; index++) {
         entry = skills + index;
         skill = datCalcGetSkillCardSkillId(*entry);
-        if ((skill != 0) && (skill < 0x1d0)) {
+        if ((skill != 0) && (skill < SKILL_ACTIVE_COUNT)) {
             type = gBtlSkillTable[skill].kind;
             if (((mode != 0) || (type == 1)) && ((mode != 1 || (type == 0)))) {
                 relation = FUN_00303130(skill, action->unit->datUnit, target->unit->datUnit, 1, 1, 1, 1, 1);
@@ -1386,24 +1390,24 @@ s32 func_002c5030(BtlAction* action, BtlAction* target, s32 mode, s32 flag)
     skillCount = (u16)skillCount;
     for (; index < skillCount; index++) {
         entry = &skills[index];
-        if (*entry == 0 || *entry >= 0x1d0) {
+        if (*entry == 0 || *entry >= SKILL_ACTIVE_COUNT) {
             continue;
         }
         element = func_003082f0(unit->datUnit, *entry);
         elementFlags = FUN_003080c0(element);
         if (flag == 0) {
-            if ((elementFlags & 0x1fe) == 0) {
+            if ((elementFlags & ELEMENT_MASK_DAMAGE) == 0) {
                 continue;
             }
-        } else if ((elementFlags & 0x1fe) == 0 || (elementFlags & 0xe) != 0) {
+        } else if ((elementFlags & ELEMENT_MASK_DAMAGE) == 0 || (elementFlags & ELEMENT_MASK_PHYSICAL) != 0) {
             continue;
         }
         skill = *entry;
-        if (skill >= 0x270) {
+        if (skill >= SKILL_COUNT) {
             K_Assert("btlAICommand.c", 0x468);
         }
         other = action->unit;
-        if (datCalcChkBadStatus(other->datUnit, 0x80274) != 0) {
+        if (datCalcChkBadStatus(other->datUnit, UNIT_BADSTATUS_NO_SKILLS) != 0) {
             usable = 0;
         } else if (datCalcHasSkill(other->datUnit, skill) == 0) {
             usable = 0;
@@ -1466,7 +1470,7 @@ s32 func_002c5380(BtlAction* action, BtlAction* target, s32 element, s32 flag)
         maxHp = datCalcGetMaxHp(target->unit->datUnit);
         if (targetHp * 100 <= maxHp * 60) {
             kind = 1;
-        } else if (datCalcChkBadStatus(target->unit->datUnit, 0xe) != 0) {
+        } else if (datCalcChkBadStatus(target->unit->datUnit, UNIT_BADSTATUS_DISTRESS | UNIT_BADSTATUS_DIZZY | UNIT_BADSTATUS_FEAR) != 0) {
             kind = 2;
         } else {
             currentHp = datCalcGetHp(target->unit->datUnit);
@@ -1490,16 +1494,16 @@ s32 func_002c5380(BtlAction* action, BtlAction* target, s32 element, s32 flag)
         while (i < limit) {
             entry = skills + i;
             command = *entry;
-            if (command != 0 && command < 0x1d0) {
+            if (command != 0 && command < SKILL_ACTIVE_COUNT) {
                 switch (command) {
-                case 0xcc:
-                case 0xcd:
+                case SKILL_RECARM:
+                case SKILL_SAMARECARM:
                     skill = command;
-                    if (skill >= 0x270) {
+                    if (skill >= SKILL_COUNT) {
                         K_Assert("btlAICommand.c", 0x468);
                     }
                     other = action->unit;
-                    if (datCalcChkBadStatus(other->datUnit, 0x80274) != 0) {
+                    if (datCalcChkBadStatus(other->datUnit, UNIT_BADSTATUS_NO_SKILLS) != 0) {
                         usable = 0;
                     } else if (datCalcHasSkill(other->datUnit, skill) == 0) {
                         usable = 0;
@@ -1533,21 +1537,21 @@ s32 func_002c5380(BtlAction* action, BtlAction* target, s32 element, s32 flag)
         while (i < limit) {
             entry = skills + i;
             command = *entry;
-            if (command != 0 && command < 0x1d0) {
+            if (command != 0 && command < SKILL_ACTIVE_COUNT) {
                 switch (command) {
-                case 0xc0:
-                case 0xc1:
-                case 0xc2:
-                case 0xc3:
-                case 0xc4:
-                case 0xc5:
-                case 0xc6:
+                case SKILL_DIA:
+                case SKILL_DIARAMA:
+                case SKILL_DIARAHAN:
+                case SKILL_MEDIA:
+                case SKILL_MEDIARAMA:
+                case SKILL_MEDIARAHAN:
+                case SKILL_SALVATION:
                     skill = command;
-                    if (skill >= 0x270) {
+                    if (skill >= SKILL_COUNT) {
                         K_Assert("btlAICommand.c", 0x468);
                     }
                     other = action->unit;
-                    if (datCalcChkBadStatus(other->datUnit, 0x80274) != 0) {
+                    if (datCalcChkBadStatus(other->datUnit, UNIT_BADSTATUS_NO_SKILLS) != 0) {
                         usable = 0;
                     } else if (datCalcHasSkill(other->datUnit, skill) == 0) {
                         usable = 0;
@@ -1601,16 +1605,16 @@ s32 func_002c5380(BtlAction* action, BtlAction* target, s32 element, s32 flag)
         while (i < limit) {
             entry = skills + i;
             command = *entry;
-            if (command != 0 && command < 0x1d0) {
+            if (command != 0 && command < SKILL_ACTIVE_COUNT) {
                 switch (command) {
-                case 0xc7:
-                case 0xc8:
+                case SKILL_PATRA:
+                case SKILL_ME_PATRA:
                     skill = command;
-                    if (skill >= 0x270) {
+                    if (skill >= SKILL_COUNT) {
                         K_Assert("btlAICommand.c", 0x468);
                     }
                     other = action->unit;
-                    if (datCalcChkBadStatus(other->datUnit, 0x80274) != 0) {
+                    if (datCalcChkBadStatus(other->datUnit, UNIT_BADSTATUS_NO_SKILLS) != 0) {
                         usable = 0;
                     } else if (datCalcHasSkill(other->datUnit, skill) == 0) {
                         usable = 0;
@@ -1674,7 +1678,7 @@ s32 func_002c59d0(BtlAction* action, BtlAction* target, s16 category, s32 mode)
         maxHp = datCalcGetMaxHp(datUnit) & 0xffff;
         if (hp * 100 <= maxHp * 60) {
             state = 1;
-        } else if (datCalcChkBadStatus(target->unit->datUnit, 0xfffff) != 0) {
+        } else if (datCalcChkBadStatus(target->unit->datUnit, UNIT_BADSTATUS_STATUS_MASK) != 0) {
             state = 2;
         } else if ((datCalcGetHp(target->unit->datUnit) & 0xffff) < (datCalcGetMaxHp(target->unit->datUnit) & 0xffff)) {
             state = 1;
@@ -1684,10 +1688,10 @@ s32 func_002c59d0(BtlAction* action, BtlAction* target, s16 category, s32 mode)
     case 0:
         for (slot = 0; slot < 12; slot++) {
             itemId = datGetItemSlotId(personaId, slot);
-            if (itemId > 4000 && itemId < 0x1080) {
+            if (itemId > ITEM_FIRST && itemId < ITEM_END) {
                 switch (itemId) {
-                case 0xfa9:
-                case 0xfaa:
+                case ITEM_REVIVAL_BEAD:
+                case ITEM_BALM_OF_LIFE:
                     if (datGetItemSlotValue(personaId, slot) > 0) {
                         candidates[count] = itemId;
                             count++;
@@ -1700,10 +1704,10 @@ s32 func_002c59d0(BtlAction* action, BtlAction* target, s16 category, s32 mode)
     case 1:
         for (slot = 0; slot < 12; slot++) {
             itemId = datGetItemSlotId(personaId, slot);
-            if (itemId > 4000 && itemId < 0x1080) {
+            if (itemId > ITEM_FIRST && itemId < ITEM_END) {
                 switch (itemId) {
-                case 0xfa1:
-                case 0xfa2:
+                case ITEM_MEDICINE:
+                case ITEM_MEDICAL_POWDER:
                 case 0xfa3:
                     if (datGetItemSlotValue(personaId, slot) > 0) {
                         candidates[count] = itemId;
@@ -1737,28 +1741,28 @@ s32 func_002c59d0(BtlAction* action, BtlAction* target, s16 category, s32 mode)
     case 2:
         for (slot = 0; slot < 12; slot++) {
             itemId = datGetItemSlotId(personaId, slot);
-            if (itemId > 4000 && itemId < 0x1080 && datGetItemSlotValue(personaId, slot) > 0) {
+            if (itemId > ITEM_FIRST && itemId < ITEM_END && datGetItemSlotValue(personaId, slot) > 0) {
                 switch (itemId) {
-                case 0xfa8:
-                    if (datCalcChkBadStatus(target->unit->datUnit, 0x80) != 0) {
+                case ITEM_DIS_POISON:
+                    if (datCalcChkBadStatus(target->unit->datUnit, UNIT_BADSTATUS_POISON) != 0) {
                         candidates[count] = itemId;
                         count++;
                     }
                     break;
-                case 0xfb3:
-                    if (datCalcChkBadStatus(target->unit->datUnit, 0x10) != 0) {
+                case ITEM_DIS_RAGE:
+                    if (datCalcChkBadStatus(target->unit->datUnit, UNIT_BADSTATUS_RAGE) != 0) {
                         candidates[count] = itemId;
                         count++;
                     }
                     break;
-                case 0xfb4:
-                    if (datCalcChkBadStatus(target->unit->datUnit, 0x1) != 0) {
+                case ITEM_DIS_CHARM:
+                    if (datCalcChkBadStatus(target->unit->datUnit, UNIT_BADSTATUS_CHARM) != 0) {
                         candidates[count] = itemId;
                         count++;
                     }
                     break;
-                case 0xfab:
-                    if (datCalcChkBadStatus(target->unit->datUnit, 0xe) != 0) {
+                case ITEM_ME_PATRA_GEM:
+                    if (datCalcChkBadStatus(target->unit->datUnit, UNIT_BADSTATUS_DISTRESS | UNIT_BADSTATUS_DIZZY | UNIT_BADSTATUS_FEAR) != 0) {
                         candidates[count] = itemId;
                         count++;
                     }
@@ -1809,7 +1813,7 @@ s32 func_002c5fc0(BtlAction* action, BtlAction* target, s32 element, s32 flag)
     skillCount = (u16)skillCount;
     for (; index < skillCount; index++) {
         entry = &skills[index];
-        if (*entry == 0 || *entry >= 0x1d0) {
+        if (*entry == 0 || *entry >= SKILL_ACTIVE_COUNT) {
             continue;
         }
         current = func_003082f0(unit->datUnit, *entry);
@@ -1817,11 +1821,11 @@ s32 func_002c5fc0(BtlAction* action, BtlAction* target, s32 element, s32 flag)
             continue;
         }
         skill = *entry;
-        if (skill >= 0x270) {
+        if (skill >= SKILL_COUNT) {
             K_Assert("btlAICommand.c", 0x468);
         }
         other = action->unit;
-        if (datCalcChkBadStatus(other->datUnit, 0x80274) != 0) {
+        if (datCalcChkBadStatus(other->datUnit, UNIT_BADSTATUS_NO_SKILLS) != 0) {
             usable = 0;
         } else if (datCalcHasSkill(other->datUnit, skill) == 0) {
             usable = 0;

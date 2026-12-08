@@ -4,6 +4,8 @@
 #include "nmMesWindowRecord.h"
 #include "Main/Battle/Result/br_item.h"
 #include "Main/Battle/Data/datEquipment.h"
+#include "pcId.h"
+#include "g_flags.h"
 /*
  * _h_camp_fr_status.c: part of the h_camp.c translation unit, included by it (docs/tu_split.md).
  * One compile unit with one pooled-literal set: retail's pool holds one `__FILE__` literal per part,
@@ -51,11 +53,11 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
             if (datGetScenarioMode() != 0) {
                 s32 pcId = work->pcId;
                 switch (pcId) {
-                case 1:
-                case 3:
+                case PC_HERO:
+                case PC_AIGIS:
                     sprintf(path, "camp/chara/AGS_i_camp_hum_blue_03.tmx");
                     break;
-                case 9:
+                case PC_SHINJIRO_OR_METIS:
                     sprintf(path, "camp/chara/AGS_i_camp_hum_blue_%02d.tmx", pcId);
                     break;
                 default:
@@ -528,30 +530,30 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
                         oldFourth = func_0016fcc0(work->pcId, oldEquipment);
 
                         func_0016fea0(work->pcId, oldEquipment,
-                                      datGetEquipmentId(1, equipment));
+                                      datGetEquipmentId(PC_HERO, equipment));
                         func_0016ff90(work->pcId, oldEquipment,
-                                      func_0016f720(1, equipment));
+                                      func_0016f720(PC_HERO, equipment));
                         func_00170080(work->pcId, oldEquipment,
-                                      func_0016f810(1, equipment));
+                                      func_0016f810(PC_HERO, equipment));
                         func_00170170(work->pcId, oldEquipment,
-                                      datGetEquipmentEffect(1, equipment));
+                                      datGetEquipmentEffect(PC_HERO, equipment));
                         func_00170350(work->pcId, oldEquipment,
-                                      func_0016fae0(1, equipment));
+                                      func_0016fae0(PC_HERO, equipment));
                         func_00170440(work->pcId, oldEquipment,
-                                      func_0016fbd0(1, equipment));
+                                      func_0016fbd0(PC_HERO, equipment));
                         func_00170530(work->pcId, oldEquipment,
-                                      func_0016fcc0(1, equipment));
+                                      func_0016fcc0(PC_HERO, equipment));
                         func_00170260(work->pcId, oldEquipment,
-                                      func_0016f9f0(1, equipment));
+                                      func_0016f9f0(PC_HERO, equipment));
 
-                        func_0016fea0(1, equipment, oldId);
-                        func_0016ff90(1, equipment, oldType);
-                        func_00170080(1, equipment, oldColor);
-                        func_00170170(1, equipment, oldEffect);
-                        func_00170350(1, equipment, oldSecond);
-                        func_00170440(1, equipment, oldThird);
-                        func_00170530(1, equipment, oldFourth);
-                        func_00170260(1, equipment, oldFirst);
+                        func_0016fea0(PC_HERO, equipment, oldId);
+                        func_0016ff90(PC_HERO, equipment, oldType);
+                        func_00170080(PC_HERO, equipment, oldColor);
+                        func_00170170(PC_HERO, equipment, oldEffect);
+                        func_00170350(PC_HERO, equipment, oldSecond);
+                        func_00170440(PC_HERO, equipment, oldThird);
+                        func_00170530(PC_HERO, equipment, oldFourth);
+                        func_00170260(PC_HERO, equipment, oldFirst);
                         func_00177c10(work->pcId, oldEquipment);
                     }
                 }
@@ -960,7 +962,7 @@ void* FUN_001675e0(KwlnTask* task)
     switch (work->state) {
     case 0: {
         KwlnTask* child;
-        datSetFlag(0x1407, 1);
+        datSetFlag(FLG_HIDE_DATE_HUD, 1);
         if (gCampSpriteSetupTask != 0) {
             child = 0;
         }
@@ -1072,7 +1074,7 @@ void FUN_001678e0(KwlnTask* task)
 
     work = task->workData;
     sCampFrStatusFlashTask = 0;
-    datSetFlag(0x1407, 0);
+    datSetFlag(FLG_HIDE_DATE_HUD, 0);
     RwFree(work);
 }
 
@@ -1658,22 +1660,22 @@ void* FUN_00168810(KwlnTask* task)
             valueae0 = func_0016fae0(work->drawIdWord, memberIdx);
             valuebd0 = func_0016fbd0(work->drawIdWord, memberIdx);
             valuecc0 = func_0016fcc0(work->drawIdWord, memberIdx);
-            func_0016fea0(work->drawIdWord, memberIdx, datGetEquipmentId(1, heroIdx));
-            func_0016ff90(work->drawIdWord, memberIdx, func_0016f720(1, heroIdx));
-            func_00170080(work->drawIdWord, memberIdx, func_0016f810(1, heroIdx));
-            func_00170170(work->drawIdWord, memberIdx, datGetEquipmentEffect(1, heroIdx));
-            func_00170350(work->drawIdWord, memberIdx, func_0016fae0(1, heroIdx));
-            func_00170440(work->drawIdWord, memberIdx, func_0016fbd0(1, heroIdx));
-            func_00170530(work->drawIdWord, memberIdx, func_0016fcc0(1, heroIdx));
-            func_00170260(work->drawIdWord, memberIdx, func_0016f9f0(1, heroIdx));
-            func_0016fea0(1, heroIdx, itemId);
-            func_0016ff90(1, heroIdx, value720);
-            func_00170080(1, heroIdx, value810);
-            func_00170170(1, heroIdx, effect);
-            func_00170350(1, heroIdx, valueae0);
-            func_00170440(1, heroIdx, valuebd0);
-            func_00170530(1, heroIdx, valuecc0);
-            func_00170260(1, heroIdx, value9f0);
+            func_0016fea0(work->drawIdWord, memberIdx, datGetEquipmentId(PC_HERO, heroIdx));
+            func_0016ff90(work->drawIdWord, memberIdx, func_0016f720(PC_HERO, heroIdx));
+            func_00170080(work->drawIdWord, memberIdx, func_0016f810(PC_HERO, heroIdx));
+            func_00170170(work->drawIdWord, memberIdx, datGetEquipmentEffect(PC_HERO, heroIdx));
+            func_00170350(work->drawIdWord, memberIdx, func_0016fae0(PC_HERO, heroIdx));
+            func_00170440(work->drawIdWord, memberIdx, func_0016fbd0(PC_HERO, heroIdx));
+            func_00170530(work->drawIdWord, memberIdx, func_0016fcc0(PC_HERO, heroIdx));
+            func_00170260(work->drawIdWord, memberIdx, func_0016f9f0(PC_HERO, heroIdx));
+            func_0016fea0(PC_HERO, heroIdx, itemId);
+            func_0016ff90(PC_HERO, heroIdx, value720);
+            func_00170080(PC_HERO, heroIdx, value810);
+            func_00170170(PC_HERO, heroIdx, effect);
+            func_00170350(PC_HERO, heroIdx, valueae0);
+            func_00170440(PC_HERO, heroIdx, valuebd0);
+            func_00170530(PC_HERO, heroIdx, valuecc0);
+            func_00170260(PC_HERO, heroIdx, value9f0);
             func_00177c10(work->drawIdWord, memberIdx);
             FUN_0013cf80(work->drawIdWord, work->listA);
             work->state = 3;
@@ -1920,7 +1922,7 @@ void* FUN_00169470(KwlnTask* task)
                 if (index >= 0x1000) {
                     func_0016fea0(-1, index - 0x1000, 0);
                 } else {
-                    func_0016fea0(1, index, 0);
+                    func_0016fea0(PC_HERO, index, 0);
                 }
                 oldFirst = work->list->firstVisibleEntry;
                 oldSelected = work->list->selectedEntry;
@@ -2102,19 +2104,19 @@ u32 FUN_0016A030(void)
     DatEquipment record;
 
     pcId = scrGetIntPara(0);
-    if (pcId == 1) {
+    if (pcId == PC_HERO) {
         owner = -1;
     } else {
         owner = pcId + 0x100;
     }
-    if (pcId == 1) {
+    if (pcId == PC_HERO) {
         for (i = 0; i < 300; i++) {
             if (func_00170760(owner, i + 4000) != 0) {
-                count = func_00170760(owner, i + 4000) + func_00170760(1, i + 4000);
+                count = func_00170760(owner, i + 4000) + func_00170760(PC_HERO, i + 4000);
                 if (count > 99) {
                     count = 99;
                 }
-                func_00170860(1, i + 4000, count);
+                func_00170860(PC_HERO, i + 4000, count);
                 func_00170860(owner, i + 4000, 0);
             }
         }
@@ -2122,11 +2124,11 @@ u32 FUN_0016A030(void)
         for (i = 0; i < 20; i++) {
             if (func_00170a40(pcId, i) != 0 && datGetEquipPairValue(pcId, i) != 0) {
                 s32 item = func_00170a40(pcId, i);
-                count = datGetEquipPairValue(pcId, i) + func_00170760(1, item);
+                count = datGetEquipPairValue(pcId, i) + func_00170760(PC_HERO, item);
                 if (count > 99) {
                     count = 99;
                 }
-                func_00170860(1, item, count);
+                func_00170860(PC_HERO, item, count);
                 datSetEquipPairId(pcId, i, 0);
                 datSetEquipPairValue(pcId, i, 0);
             }
@@ -2140,7 +2142,7 @@ u32 FUN_0016A030(void)
     }
     stock = 0;
     for (i = 0; i < 300; i++) {
-        if (datGetEquipmentId(1, i) != 0) {
+        if (datGetEquipmentId(PC_HERO, i) != 0) {
             stock++;
         }
     }

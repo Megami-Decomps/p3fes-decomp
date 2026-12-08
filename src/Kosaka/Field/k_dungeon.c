@@ -24,6 +24,7 @@
 #include "Kernel/Kwln/kwln.h"
 #include "Yajima/y_stparts.h"
 #include "Kosaka/k_vpad.h"
+#include "Kosaka/Field/k_majorIds.h"
 
 
 
@@ -2454,7 +2455,7 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
             direction.x *= 100.0f;
             direction.y *= 100.0f;
             direction.z *= 100.0f;
-            if (!(gMtScene->fldMajorId == 0x18 && gMtScene->fldMinorId == 0x32))
+            if (!(gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == 0x32))
             {
                 if (!(line.start.x == line.end.x && line.start.y == line.end.y && line.start.z == line.end.z))
                 {

@@ -1,5 +1,7 @@
 #include "Kernel/Kwln/kwln.h"
 #include "libc.h"
+#include "pcId.h"
+#include "g_flags.h"
 
 
 
@@ -763,9 +765,9 @@ void fclCombineList003db650(FclResultStream* stream, void* payload, void* contex
         FUN_0040e3c0(x, y, 0.0f, alpha, 0x11, 0);
         FUN_0040e3c0(x, y, 0.0f, alpha, 0x12, 0);
         frFontDrawTextEffect(x + 0x197, y + 0x33, 0.0f, alpha | 0xffffff00U,
-                             6, 1, func_00177790(1), 0x10, 0x74);
+                             6, 1, func_00177790(PC_HERO), 0x10, 0x74);
         FUN_0040e3c0(x + 3, y, 0.0f, alpha, 0x13, 0);
-        sprintf(heroLevelText, sFclFusionLevelFormat, (s32)datGetLevel(1));
+        sprintf(heroLevelText, sFclFusionLevelFormat, (s32)datGetLevel(PC_HERO));
         FUN_0040eb50(x + 0x26b, y + 0x35, 0.0f, alpha, 3, heroLevelText, 1);
         return;
     }
@@ -2736,7 +2738,7 @@ void FUN_003e0a10(NmContext* ctx)
 
     main = (FclShopMain*)FUN_003c5460(ctx);
     if (datGetFlag(0x121f) == 1) {
-        datSetFlag(0x1407, 0);
+        datSetFlag(FLG_HIDE_DATE_HUD, 0);
     }
     FUN_0040e360();
     switch (main->mode) {

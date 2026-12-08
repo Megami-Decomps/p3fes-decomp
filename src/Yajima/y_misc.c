@@ -43,6 +43,9 @@
 #include "h_permixefc.h"
 #include "Main/Battle/Panel/sfl_data.h"
 #include "Main/admini.h"
+#include "GameIds/skillIds.h"
+#include "GameIds/itemIds.h"
+#include "pcId.h"
 typedef struct YajimaPackedRow {
     u8 pad[0x8c0];
     YajimaVec2 value;
@@ -4970,7 +4973,7 @@ void FUN_0042c0a0(KwlnTask *task, s8 slot, s16 column, s16 row, s32 x, s32 y)
                 if (!(126.0f + work->scroll.x <= 12.0f + work->partyPos[slot - 1].x) &&
                     !(126.0f + work->scroll.y <= 12.0f + work->partyPos[slot - 1].y)) {
                     work->unk_938[slot - 1] = 1;
-                    if (datGetBadStatusNoDown(gFldUnitsPc[slot].charId) & 0x80) {
+                    if (datGetBadStatusNoDown(gFldUnitsPc[slot].charId) & UNIT_BADSTATUS_POISON) {
                         pulse = sinf(sPartyPulseScaleRate * (f32)work->slotTimer[slot - 1]) * -128.0f + 128.0f;
                         work->slotTimer[slot - 1]++;
                         if (work->slotTimer[slot - 1] > 0x28) {
@@ -4990,7 +4993,7 @@ void FUN_0042c0a0(KwlnTask *task, s8 slot, s16 column, s16 row, s32 x, s32 y)
                         sprite->alphaCutoff = 0;
                         campD8SetSprite(sprite, 1);
                         campD8SubmitSprite(sprite);
-                    } else if (datGetBadStatusNoDown(gFldUnitsPc[slot].charId) & 0x80000) {
+                    } else if (datGetBadStatusNoDown(gFldUnitsPc[slot].charId) & UNIT_BADSTATUS_DEAD) {
                         pulse = sinf(sPartyPulseScaleRate * (f32)work->slotTimer[slot - 1]) * -128.0f + 128.0f;
                         work->slotTimer[slot - 1]++;
                         if (work->slotTimer[slot - 1] > 0x28) {
@@ -7176,9 +7179,9 @@ static inline s8 Y_UnitRowMode(FldUnit *row)
     s8 result;
 
     result = 0;
-    if (row->genusBase->genus == 0) {
+    if (row->genusBase->genus == UNIT_GENUS_PC) {
         result = ((YUnitWork *)row->thinkTask->workData)->unk_01;
-    } else if (row->genusBase->genus == 1) {
+    } else if (row->genusBase->genus == UNIT_GENUS_EC) {
         result = ((YUnitWork *)row->thinkTask->workData)->unk_02;
     }
     return result;
@@ -7209,8 +7212,8 @@ char FUN_00435440(char slot)
         if (Y_UnitRow_IsActive(&gFldUnitsPc[i]) == 1) {
             row = &gFldUnitsPc[i];
             if (i == 0) {
-                limit = datGetMaxHp(1) * 100 / 100;
-                wounded = datGetHp(1) < limit;
+                limit = datGetMaxHp(PC_HERO) * 100 / 100;
+                wounded = datGetHp(PC_HERO) < limit;
                 if (wounded == 1 && K_FldEvent_AreUnitsWithinDist(self, row, 500.0f) == 1) {
                     count++;
                 }
@@ -7244,12 +7247,12 @@ short FUN_00435660(char slot)
             if (Y_UnitRow_IsActive(&gFldUnitsPc[i]) == 1) {
                 row = &gFldUnitsPc[i];
                 if (i == 0) {
-                    if ((datGetBadStatusNoDown(1) & 0x80) != 0 && K_FldEvent_AreUnitsWithinDist(self, row, 500.0f) == 1) {
+                    if ((datGetBadStatusNoDown(PC_HERO) & UNIT_BADSTATUS_POISON) != 0 && K_FldEvent_AreUnitsWithinDist(self, row, 500.0f) == 1) {
                         return i;
                     }
                 } else {
                     state = Y_UnitRowMode(&gFldUnitsPc[i]);
-                    if (state == 1 && (datGetBadStatusNoDown(row->charId) & 0x80) != 0 &&
+                    if (state == 1 && (datGetBadStatusNoDown(row->charId) & UNIT_BADSTATUS_POISON) != 0 &&
                         K_FldEvent_AreUnitsWithinDist(self, row, 500.0f) == 1) {
                         return i;
                     }
@@ -7284,13 +7287,13 @@ char FUN_00435810(void)
                 for (i = 0; i < 8; i++) {
                     skillId = skills[i];
                     if (skillId != 0) {
-                        if (skillId == 0xca) {
+                        if (skillId == SKILL_POSUMUDI) {
                             score = datGetSp((s16)gFldUnitsPc[slot].charId);
                             if (bestScore < score) {
                                 best = slot;
                                 bestScore = score;
                             }
-                        } else if (skillId == 0xcb) {
+                        } else if (skillId == SKILL_AMRITA) {
                             score = datGetSp((s16)gFldUnitsPc[slot].charId);
                             if (bestScore < score) {
                                 best = slot;
@@ -8266,8 +8269,8 @@ waitDone:
             }
             work->treasureFreeTask = Y_Misc_CreateTreasureFreeProcTask(work->collision);
             itemId = work->collision->work->type;
-            if (itemId != 0xFB5) {
-                if (itemId < 0xFA0) {
+            if (itemId != ITEM_TREASURE_BOX_CASH) {
+                if (itemId < ITEM_FIRST) {
                     if (work->unitIndex == 1) {
                         DAT_007ce6cc = 1;
                     } else if (work->unitIndex == 2) {
@@ -8872,8 +8875,8 @@ static inline s32 Y_CanHealTarget(FldUnit *unit, s16 slot, char target)
     }
     if (active != 0) {
         if (slot == 0) {
-            limit = datGetMaxHp(1) * 100 / 100;
-            wounded = datGetHp(1) < limit;
+            limit = datGetMaxHp(PC_HERO) * 100 / 100;
+            wounded = datGetHp(PC_HERO) < limit;
             if (wounded == 1 && K_FldEvent_AreUnitsWithinDist(unit, &gFldUnitsPc[0], 500.0f) == 1) {
                 return 1;
             }
@@ -8965,9 +8968,9 @@ s16 FUN_0043a9d0(char user, char target, char mode)
         groupCount = FUN_00435440(user);
     }
     if (slot == 0) {
-        missing = datGetMaxHp(1) - datGetHp(1);
-        hp = datGetHp(1);
-        limit = datGetMaxHp(1) * 100 / 100;
+        missing = datGetMaxHp(PC_HERO) - datGetHp(PC_HERO);
+        hp = datGetHp(PC_HERO);
+        limit = datGetMaxHp(PC_HERO) * 100 / 100;
         pcId = 1;
     } else {
         missing = datGetMaxHp(gFldUnitsPc[target].charId) - (u16)FUN_0043c910(target);
@@ -9080,7 +9083,7 @@ short FUN_0043b980(char slotA, char slotB)
                 FUN_0017be10((s16)gFldUnitsPc[slotA].charId, pcIdB, skills[i], 0, &out0, &out1, &out2);
                 return skills[i];
             }
-            if (FUN_0043bc20(slotB) > 0 && (datGetBadStatusNoDown(pcIdB) & 0x80) != 0 &&
+            if (FUN_0043bc20(slotB) > 0 && (datGetBadStatusNoDown(pcIdB) & UNIT_BADSTATUS_POISON) != 0 &&
                 FUN_0017b660((s16)rowA->charId, *entry) == 0) {
                 FUN_0017be10((s16)rowA->charId, pcIdB, skills[i], 0, &out0, &out1, &out2);
                 best = skills[i];
@@ -9107,26 +9110,26 @@ char FUN_0043bc20(char slot)
 
     count = 0;
     pcId = slot == 0 ? 1 : (s16)gFldUnitsPc[slot].charId;
-    if ((datGetBadStatusNoDown(pcId) & 1) != 0) {
+    if ((datGetBadStatusNoDown(pcId) & UNIT_BADSTATUS_CHARM) != 0) {
         count++;
     }
-    if ((datGetBadStatusNoDown(pcId) & 2) != 0) {
+    if ((datGetBadStatusNoDown(pcId) & UNIT_BADSTATUS_DISTRESS) != 0) {
         count++;
     }
-    if ((datGetBadStatusNoDown(pcId) & 4) != 0) {
+    if ((datGetBadStatusNoDown(pcId) & UNIT_BADSTATUS_DIZZY) != 0) {
         count++;
     }
-    if ((datGetBadStatusNoDown(pcId) & 8) != 0) {
+    if ((datGetBadStatusNoDown(pcId) & UNIT_BADSTATUS_FEAR) != 0) {
         count++;
     }
     datGetBadStatusNoDown(pcId); /* bit 0x10 is queried but never counted */
-    if ((datGetBadStatusNoDown(pcId) & 0x20) != 0) {
+    if ((datGetBadStatusNoDown(pcId) & UNIT_BADSTATUS_FREEZE) != 0) {
         count++;
     }
-    if ((datGetBadStatusNoDown(pcId) & 0x40) != 0) {
+    if ((datGetBadStatusNoDown(pcId) & UNIT_BADSTATUS_SHOCK) != 0) {
         count++;
     }
-    if ((datGetBadStatusNoDown(pcId) & 0x80) != 0) {
+    if ((datGetBadStatusNoDown(pcId) & UNIT_BADSTATUS_POISON) != 0) {
         count++;
     }
     return count;
@@ -9253,7 +9256,7 @@ short FUN_0043c180(char slotIndex)
                     skills = datPersonaGetSkillsByPcId(gFldUnitsPc[slot].charId);
                     for (i = 0; i < 8; i++) {
                         skillId = skills[i];
-                        if (skillId != 0 && skillId == 0xcd && FUN_0017b660((s16)gFldUnitsPc[slot].charId, skillId) == 0) {
+                        if (skillId != 0 && skillId == SKILL_SAMARECARM && FUN_0017b660((s16)gFldUnitsPc[slot].charId, skillId) == 0) {
                             score = datGetSp((s16)gFldUnitsPc[slot].charId);
                             if (bestScore < score) {
                                 best = slot;
@@ -9296,7 +9299,7 @@ short FUN_0043c340(char slotIndex)
                     skills = datPersonaGetSkillsByPcId(gFldUnitsPc[slot].charId);
                     for (i = 0; i < 8; i++) {
                         skillId = skills[i];
-                        if (skillId != 0 && skillId == 0xcc && FUN_0017b660((s16)gFldUnitsPc[slot].charId, skillId) == 0) {
+                        if (skillId != 0 && skillId == SKILL_RECARM && FUN_0017b660((s16)gFldUnitsPc[slot].charId, skillId) == 0) {
                             score = datGetSp((s16)gFldUnitsPc[slot].charId);
                             if (bestScore < score) {
                                 best = slot;
@@ -9444,7 +9447,7 @@ u32 FUN_0043c910(char slot)
     s32 index = slot;
 
     if (slot == 0) {
-        result = datGetMaxHp(1);
+        result = datGetMaxHp(PC_HERO);
     } else if (slot < 4) {
         if (Y_UnitRow_IsActive(&gFldUnitsPc[index]) == 0) {
             result = 0;

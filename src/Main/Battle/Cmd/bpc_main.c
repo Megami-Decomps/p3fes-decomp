@@ -21,6 +21,10 @@
 #include "h_snd.h"
 #include "libm.h"
 #include "Kernel/Kwln/kwln.h"
+#include "GameIds/elementIds.h"
+#include "GameIds/skillIds.h"
+#include "pcId.h"
+#include "Main/Battle/Data/datUnit.h"
 
 
 extern const char sBpcMainSourceFile[];
@@ -540,26 +544,26 @@ void func_002441b0(u32 mode)
     work->flags &= ~0x100u;
     if (work->selectedCount == 1)
         work->flags |= 2;
-    if (work->skillId == 0x14f || work->skillId == 0x144)
+    if (work->skillId == SKILL_SUPPORT_SCAN || work->skillId == SKILL_ANALYZE)
         work->mode = 2;
     else
         work->mode = mode;
     switch (bpMisc001ff740())
     {
     case 1:
-        persona = datPersonaGetByPcId(6);
+        persona = datPersonaGetByPcId(PC_FUUKA);
         skills = datPersonaGetSkills(persona);
         skillCount = datPersonaCountValidSkills(persona);
         for (skillIndex = 0; skillIndex < skillCount; skillIndex++)
         {
-            if (skills[skillIndex] == 0x14f)
+            if (skills[skillIndex] == SKILL_SUPPORT_SCAN)
                 break;
         }
         if (skillIndex < skillCount)
             work->flags |= 4;
         for (skillIndex = 0; skillIndex < skillCount; skillIndex++)
         {
-            if (skills[skillIndex] == 0x150)
+            if (skills[skillIndex] == SKILL_THIRD_EYE)
                 break;
         }
         if (skillIndex < skillCount)
@@ -573,10 +577,10 @@ void func_002441b0(u32 mode)
             bpcUpdateAffinitySprites();
         switch (unit->genus)
         {
-        case 0:
+        case UNIT_GENUS_PC:
             name = func_001775a0(unit->datUnit->id);
             break;
-        case 1:
+        case UNIT_GENUS_EC:
             name = gDatCharNames[unit->datUnit->id].text;
             break;
         }
@@ -599,7 +603,7 @@ void func_002441b0(u32 mode)
         unit = func_001ff430(work->selectedIds[i]);
         switch (unit->genus)
         {
-        case 0:
+        case UNIT_GENUS_PC:
             bppMain0020f7d0(unit->datUnit->id);
             break;
         }
@@ -609,7 +613,7 @@ void func_002441b0(u32 mode)
         unit = func_001ff430(work->selectedIds[0]);
         switch (unit->genus)
         {
-        case 0:
+        case UNIT_GENUS_PC:
             count = bpMisc001ff5b0();
             for (j = 0; j < count; j++)
             {
@@ -673,7 +677,7 @@ void bpcApplySelection(void)
         unit = func_001ff430(work->selectedIds[i]);
         switch (unit->genus)
         {
-        case 0:
+        case UNIT_GENUS_PC:
             bppMain0020f8b0(unit->datUnit->id);
             break;
         }
@@ -683,7 +687,7 @@ void bpcApplySelection(void)
         unit = func_001ff430(work->selectedIds[0]);
         switch (unit->genus)
         {
-        case 0:
+        case UNIT_GENUS_PC:
             count = bpMisc001ff5b0();
             for (j = 0; j < count; j++)
             {
@@ -773,18 +777,18 @@ void bpcSelectUnit(u32 unitId)
     unit = func_001ff430(work->selectedIds[0]);
     switch (unit->genus)
     {
-    case 0:
+    case UNIT_GENUS_PC:
         bppMain0020f8b0(unit->datUnit->id);
         bppMain0020fa80(unit->datUnit->id);
         unit = func_001ff430(unitId);
-        if (unit->genus != 0)
+        if (unit->genus != UNIT_GENUS_PC)
         {
             K_Assert(sBpcMainSourceFile, 0x37b);
         }
         bppMain0020fb60(unit->datUnit->id);
         bppMain0020f7d0(unit->datUnit->id);
         break;
-    case 1:
+    case UNIT_GENUS_EC:
         break;
     }
     mode = work->mode;
@@ -851,10 +855,10 @@ void bpcSelectUnit(u32 unitId)
     unit = func_001ff430(work->selectedIds[0]);
     switch (unit->genus)
     {
-    case 0:
+    case UNIT_GENUS_PC:
         resource = func_001775a0((s16)unit->datUnit->id);
         break;
-    case 1:
+    case UNIT_GENUS_EC:
         charId = unit->datUnit->id;
         resource = gDatCharNames[charId].text;
         break;
@@ -1079,7 +1083,7 @@ void bpcInitEntry(BpcUnitEntry* entry, u32 unitId)
             element = func_003082f0(attacker, work->skillId);
             affinities = FUN_00306e80(unit->datUnit, element);
             if (datIsCharIdBitSet(unit->datUnit->id) != 0 &&
-                ((affinities & 0x1000000) || (affinities & 0x2000000) || (affinities & 0x4000000))) {
+                ((affinities & AFFINITY_NULL) || (affinities & AFFINITY_REPEL) || (affinities & AFFINITY_ABSORB))) {
                 entry->flags |= 2;
             }
         }
@@ -1201,7 +1205,7 @@ void bpcPopulateEntries(void)
     {
     case 0:
     case 1:
-        for (unit = battle->unitLists[0].head; unit != NULL; unit = unit->next)
+        for (unit = battle->unitLists[UNIT_GENUS_PC].head; unit != NULL; unit = unit->next)
         {
             if ((~unit->flags3 & 8) == 0)
             {
@@ -1209,7 +1213,7 @@ void bpcPopulateEntries(void)
                 count++;
             }
         }
-        for (unit2 = battle->unitLists[1].head; unit2 != NULL; unit2 = unit2->next)
+        for (unit2 = battle->unitLists[UNIT_GENUS_EC].head; unit2 != NULL; unit2 = unit2->next)
         {
             if ((~unit2->flags3 & 8) == 0)
             {
@@ -1219,7 +1223,7 @@ void bpcPopulateEntries(void)
         }
         break;
     case 2:
-        for (unit2 = battle->unitLists[1].head; unit2 != NULL; unit2 = unit2->next)
+        for (unit2 = battle->unitLists[UNIT_GENUS_EC].head; unit2 != NULL; unit2 = unit2->next)
         {
             if (((~unit2->flags3 & 8) == 0) &&
                 ((found = (BtlAction *)func_0029a1d0((int)unit2)) != NULL) &&

@@ -29,6 +29,12 @@
 #include "Battle/btlCallsCommon.h"
 #include "rw/std/stdlib.h"
 #include "Battle/btlBossElizabeth.h"
+#include "GameIds/skillIds.h"
+#include "Battle/btlCamera.h"
+#include "GameIds/itemIds.h"
+#include "GameIds/personaIds.h"
+#include "GameIds/aiConditionIds.h"
+#include "GameIds/hitIds.h"
 
 extern u16 FUN_002bff60(BtlAction* action, BtlTarget* target,
                          u16 commandId, u32 flags);
@@ -216,7 +222,7 @@ u32 func_002d0d00(void)
   btlAction0028a780(gBtl->actionList.head);
   value = btlFormation002b8d60(3,0xfff);
   btlPacketRegister(value,0);
-  value = btlCameraCreateSetStatePacket(gBtl->actionList.head,0x1c);
+  value = btlCameraCreateSetStatePacket(gBtl->actionList.head,BTLCAMERA_STATE_COMMAND);
   btlPacketRegister(value,0);
   return 1;
 }
@@ -231,7 +237,7 @@ u32 func_002d0d70(void)
   btlAction0028a780(gBtl->actionList.head);
   value = btlFormation002b8d60(3,0xfff);
   btlPacketRegister(value,0);
-  value = btlCameraCreateSetStatePacket(gBtl->actionList.head,0x25);
+  value = btlCameraCreateSetStatePacket(gBtl->actionList.head,BTLCAMERA_STATE_ALL);
   btlPacketRegister(value,0);
   return 1;
 }
@@ -410,11 +416,11 @@ s32 func_002d12e0(void) {
     u32 matches = 1;
     switch (a & 0xFFFF) {
     case 0:
-        if ((((BtlAction *)action))->unit->genus != 0)
+        if ((((BtlAction *)action))->unit->genus != UNIT_GENUS_PC)
             matches = 0;
         break;
     case 1:
-        if ((((BtlAction *)action))->unit->genus != 1)
+        if ((((BtlAction *)action))->unit->genus != UNIT_GENUS_EC)
             matches = 0;
         break;
     default:
@@ -568,9 +574,9 @@ void FUN_002d1660(BtlAction* action, BtlTarget* target, u32 statusMask)
     memset(target->summonIds, 0, sizeof(target->summonIds));
     table = NULL;
     selected = NULL;
-    switch (statusMask & 0xfffff) {
+    switch (statusMask & UNIT_BADSTATUS_STATUS_MASK) {
     case UNIT_BADSTATUS_CHARM: {
-        s32 canUseCharmAction = gBtlAiConditionTable[45].test(action, 0);
+        s32 canUseCharmAction = gBtlAiConditionTable[BTLAI_COND_MYHREC].test(action, 0);
         s32 hasAnotherAlly = !sBtlFriendlyCountQuery(action, 1);
         if (canUseCharmAction == 1 && hasAnotherAlly == 1) {
             row = 0;
@@ -589,7 +595,7 @@ void FUN_002d1660(BtlAction* action, BtlTarget* target, u32 statusMask)
         if (unit->genus == UNIT_GENUS_PC && unit->charId == 1) {
             row = 1;
         } else {
-            row = gBtlAiConditionTable[19].test(action, 0) != 1;
+            row = gBtlAiConditionTable[BTLAI_COND_ESCAPE].test(action, 0) != 1;
         }
         table = sBtlFearChoices;
         break;
@@ -2290,7 +2296,7 @@ u32 FUN_002d4ed0(BtlAction* action)
             for (i = 0; i < count; i++)
             {
                 DatPersonaWork* persona = datPersonaGetHeroPersona(i);
-                if (persona->id == 0x4c)
+                if (persona->id == PERSONA_FORTUNA)
                 {
                     break;
                 }
@@ -2386,7 +2392,7 @@ u16 FUN_002d50c0(void)
     }
     for (unit = battle->unitLists[UNIT_GENUS_PC].tail; unit != NULL; unit = unit->prev) {
         DatUnit* data = unit->datUnit;
-        if (data != NULL && datCalcHasSkill(data, 0x230) != 0) {
+        if (data != NULL && datCalcHasSkill(data, SKILL_ALERTNESS) != 0) {
             hasOpeningSkill = 1;
             break;
         }
@@ -2567,7 +2573,7 @@ u32 FUN_002d5bf0(BtlUnit* unit)
     {
         return 0;
     }
-    return unit->genus == 0;
+    return unit->genus == UNIT_GENUS_PC;
 }
 
 // FUN_002d5c70
@@ -2585,7 +2591,7 @@ u32 FUN_002d5c70(BtlUnit* unit)
     {
         return 0;
     }
-    return unit->genus == 0;
+    return unit->genus == UNIT_GENUS_PC;
 }
 
 // FUN_002D5CF0
@@ -2594,7 +2600,7 @@ u32 FUN_002d5cf0(BtlUnit* unit)
     s16 equipmentIdx;
     u16 equipmentType;
     s16 equipmentId;
-    if (unit->genus != 0)
+    if (unit->genus != UNIT_GENUS_PC)
     {
         return 0;
     }
@@ -2607,9 +2613,9 @@ u32 FUN_002d5cf0(BtlUnit* unit)
     {
         case 2:
         case 4:
-            equipmentIdx = datGetEquipmentIdx((s16)equipmentType, 1);
+            equipmentIdx = datGetEquipmentIdx((s16)equipmentType, EQUIPMENT_TYPE_ARMOR);
             equipmentId = datGetEquipmentId((s16)unit->datUnit->id, equipmentIdx);
-            if (equipmentId == 0x41e)
+            if (equipmentId == ARMOR_HIGH_CUT_ARMOR)
             {
                 return 1;
             }
@@ -2844,7 +2850,7 @@ s32 FUN_002d6130(BtlAction* action)
         {
             return 0;
         }
-        if ((target->hitOutcome & 0x500) != 0)
+        if ((target->hitOutcome & (BTL_HIT_OUTCOME_NULL | BTL_HIT_OUTCOME_ABSORB)) != 0)
         {
             return 0;
         }
@@ -2887,7 +2893,7 @@ u32 FUN_002d6210(BtlAction* action)
         {
             return 1;
         }
-        if ((target->hitOutcome & 0x500) != 0)
+        if ((target->hitOutcome & (BTL_HIT_OUTCOME_NULL | BTL_HIT_OUTCOME_ABSORB)) != 0)
         {
             return 1;
         }
@@ -2932,7 +2938,7 @@ u32 FUN_002d62d0(BtlAction* action)
 u32 FUN_002d6370(s16 commandId)
 {
     s32 id = commandId;
-    return gBtlSkillTable[id].unk_02 == 1;
+    return gBtlSkillTable[id].unk_02 == BTL_SKILL_DAMAGE_PHYSICAL;
 }
 // FUN_002d63b0
 u32 btlCommandIsMovement(BtlUnit* unit, s16 commandId, s32 third)
@@ -3071,7 +3077,7 @@ void func_002d6620(BtlAction* action)
     {
         flags |= 1;
     }
-    isKind16 = gBtlSkillTable[skillId].effectKind == 0x10;
+    isKind16 = gBtlSkillTable[skillId].effectKind == BTL_SKILL_EFFECT_ALL_OUT;
     user = action->unit->datUnit;
     user->passiveTrigger = 0;
     if (action->target.commandId == 3 && action->target.itemId > 0)
@@ -3094,17 +3100,17 @@ void func_002d6620(BtlAction* action)
         {
         case 1:
             action->unk_d8 = 1;
-            action->messageId = action->unit->genus == 0 ? 0x3a : 0x3b;
+            action->messageId = action->unit->genus == UNIT_GENUS_PC ? 0x3a : 0x3b;
             break;
         case 2:
             action->unk_d8 = 1;
-            action->messageId = action->unit->genus == 0 ? 0x3c : 0x3d;
+            action->messageId = action->unit->genus == UNIT_GENUS_PC ? 0x3c : 0x3d;
             break;
         }
-        if (action->unit->genus == 1 && datCalcChkBadStatus(user, 4) != 0)
+        if (action->unit->genus == UNIT_GENUS_EC && datCalcChkBadStatus(user, UNIT_BADSTATUS_DIZZY) != 0)
         {
             action->unk_d8 = 1;
-            action->messageId = action->unit->genus == 0 ? 0x3e : 0x3f;
+            action->messageId = action->unit->genus == UNIT_GENUS_PC ? 0x3e : 0x3f;
         }
     }
     if (action->unk_d8 == 1)
@@ -3153,19 +3159,19 @@ void func_002d6620(BtlAction* action)
         target->messageId = 0;
         target->unk_de = -1;
         outcome = FUN_00309490(user, targetUnit, skillId, flags);
-        if (outcome == 0x200)
+        if (outcome == BTL_HIT_OUTCOME_REPEL)
         {
             recipientAction = action;
             recipient = user;
             outcome = FUN_00309490(user, user, skillId, flags | 2);
             switch (outcome)
             {
-            case 0x200:
-                outcome = 0x100;
+            case BTL_HIT_OUTCOME_REPEL:
+                outcome = BTL_HIT_OUTCOME_NULL;
                 break;
             case 2:
-            case 4:
-                outcome = 1;
+            case BTL_HIT_OUTCOME_MISS:
+                outcome = BTL_HIT_OUTCOME_HIT;
                 break;
             }
             target->repelled = 1;
@@ -3180,11 +3186,11 @@ void func_002d6620(BtlAction* action)
         }
         else if (FUN_00301750(targetUnit, 0xb) > 0)
         {
-            hitKind = 0x10;
+            hitKind = BTL_HIT_KIND_REPEL;
         }
         else
         {
-            hitKind = 1;
+            hitKind = BTL_HIT_KIND_PLAIN;
         }
         if (FUN_003088b0(skillId) != 0)
         {
@@ -3207,11 +3213,11 @@ void func_002d6620(BtlAction* action)
         {
             switch (outcome)
             {
-            case 0x200:
-            case 0x400:
+            case BTL_HIT_OUTCOME_REPEL:
+            case BTL_HIT_OUTCOME_ABSORB:
             case 2:
-            case 4:
-            case 0x100:
+            case BTL_HIT_OUTCOME_MISS:
+            case BTL_HIT_OUTCOME_NULL:
                 hitCount = 1;
                 hitClass = hitCount;
                 break;
@@ -3233,8 +3239,8 @@ void func_002d6620(BtlAction* action)
         }
         statusFlags = FUN_00306020(skillId, user, recipient, outcome, hitKind, flags);
         otherStatusFlags = FUN_00306510(skillId, user, recipient, outcome, hitKind, flags);
-        if (gBtlSkillTable[skillId].type == 1 && (gBtlSkillTable[skillId].badStatusMask & 0x80000) != 0 &&
-            (statusFlags & 0x80000) == 0)
+        if (gBtlSkillTable[skillId].type == BTL_SKILL_TYPE_INFLICT && (gBtlSkillTable[skillId].badStatusMask & 0x80000) != 0 &&
+            (statusFlags & UNIT_BADSTATUS_DEAD) == 0)
         {
             nullified = 0;
         }
@@ -3242,11 +3248,11 @@ void func_002d6620(BtlAction* action)
         {
             statusFlags &= ~0x60;
         }
-        if (statusFlags == 0x80000)
+        if (statusFlags == UNIT_BADSTATUS_DEAD)
         {
             target->unk_d0 = 1;
         }
-        if (outcome == 1 && target->repelled == 0 && (u16)func_002e4910(target, skillId, flags) == 0)
+        if (outcome == BTL_HIT_OUTCOME_HIT && target->repelled == 0 && (u16)func_002e4910(target, skillId, flags) == 0)
         {
             baseValue = gBtlSkillTable[skillId].conditions;
         }
@@ -3256,7 +3262,7 @@ void func_002d6620(BtlAction* action)
         }
         target->hitOutcome = outcome;
         target->hitKind = hitKind;
-        if (target->repelled == 1 || (outcome & 0x500) != 0)
+        if (target->repelled == 1 || (outcome & (BTL_HIT_OUTCOME_NULL | BTL_HIT_OUTCOME_ABSORB)) != 0)
         {
             func_002e32a0(action, target, skillId);
         }
@@ -3273,15 +3279,15 @@ void func_002d6620(BtlAction* action)
             target->results[hitIndex].otherStatusFlags = otherStatusFlags;
             switch (gBtlSkillTable[skillId].effectKind)
             {
-            case 0xc:
-            case 0xd:
+            case BTL_SKILL_EFFECT_DRAIN_FORMULA:
+            case BTL_SKILL_EFFECT_DRAIN_FIXED:
                 target->results[hitIndex].drainHp = abs(hpDelta);
                 break;
             }
             switch (gBtlSkillTable[skillId].spEffectKind)
             {
-            case 0xc:
-            case 0xd:
+            case BTL_SKILL_EFFECT_DRAIN_FORMULA:
+            case BTL_SKILL_EFFECT_DRAIN_FIXED:
                 target->results[hitIndex].drainSp = abs(spDelta);
                 break;
             }
@@ -3301,12 +3307,12 @@ void func_002d6620(BtlAction* action)
             }
             switch (skillId)
             {
-            case 0x125:
-            case 0x127:
-            case 0x128:
+            case SKILL_PRIMAL_DARKNESS:
+            case SKILL_PRIMAL_DARKNESS_127:
+            case SKILL_PRIMAL_DARKNESS_128:
                 target->results[hitIndex].flags |= 0x100;
                 break;
-            case 0x126:
+            case SKILL_DARK_EMBRACE:
                 target->results[hitIndex].flags |= 0x200;
                 break;
             }
@@ -3319,19 +3325,19 @@ void func_002d6620(BtlAction* action)
                 target->results[hitIndex].flags |= 8;
             }
             dead = datCalcIsDead(recipient, totalDamage) ||
-                   ((statusFlags & 0x80000) && !(otherStatusFlags & 0x80000));
+                   ((statusFlags & UNIT_BADSTATUS_DEAD) && !(otherStatusFlags & UNIT_BADSTATUS_DEAD));
             if (hitIndex + 1 == hitCount || dead)
             {
                 if (nullified != 0)
                 {
-                    target->results[hitIndex].statusFlags |= 0x100000;
+                    target->results[hitIndex].statusFlags |= UNIT_BADSTATUS_DOWN;
                 }
-                else if (((totalDamage < 0 || outcome == 0x100 || outcome == 0x400) &&
-                          datCalcChkBadStatus(recipient, 0x100000) != 0) ||
-                         (target->repelled == 1 && datCalcChkBadStatus(targetUnit, 0x100000) != 0))
+                else if (((totalDamage < 0 || outcome == BTL_HIT_OUTCOME_NULL || outcome == BTL_HIT_OUTCOME_ABSORB) &&
+                          datCalcChkBadStatus(recipient, UNIT_BADSTATUS_DOWN) != 0) ||
+                         (target->repelled == 1 && datCalcChkBadStatus(targetUnit, UNIT_BADSTATUS_DOWN) != 0))
                 {
                     target->results[hitIndex].flags |= 1;
-                    if (target->repelled == 1 || outcome == 0x100 || outcome == 0x400)
+                    if (target->repelled == 1 || outcome == BTL_HIT_OUTCOME_NULL || outcome == BTL_HIT_OUTCOME_ABSORB)
                     {
                         target->results[hitIndex].flags |= 2;
                     }
@@ -3340,7 +3346,7 @@ void func_002d6620(BtlAction* action)
                 {
                     target->results[hitIndex].flags |= 4;
                 }
-                if (outcome != 1 || target->repelled == 1 || counter == 1)
+                if (outcome != BTL_HIT_OUTCOME_HIT || target->repelled == 1 || counter == 1)
                 {
                     resultFlags |= 2;
                 }

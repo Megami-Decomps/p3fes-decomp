@@ -286,6 +286,7 @@ KwlnTask* h_campPersonaCreateDispCtlFreeTask(void* stream, HCdvd* cdvd)
 #include "Utils.h"
 #include "include_asm.h"
 #include "Main/Battle/Data/datPersona.h"
+#include "pcId.h"
 
 /* The draw and settle passes both form the element address base first (E.5). */
 static inline CampMainDrawItem* campMainDrawItemAt(CampMainDrawItem* items, s32 index)
@@ -378,7 +379,7 @@ void func_00133e10(CampMainDrawItem* item, MaestroBlobNode* const* atlas, s32 mo
                               104.0f + item->position.x, 1.0f + (11.0f + item->position.y), item->alpha, item->spriteScale);
             } else {
                 u16 id = persona->id;
-                if (id == datGetPersonaId(1)) {
+                if (id == datGetPersonaId(PC_HERO)) {
                     func_001159f0(parent, atlas[0], 5, 60.0f + item->position.x, 3.0f + item->position.y, item->alpha, item->spriteScale);
                 } else {
                     func_001159f0(parent, atlas[1], 7, 60.0f + item->position.x, 3.0f + item->position.y, item->alpha, item->spriteScale);

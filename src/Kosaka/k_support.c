@@ -26,6 +26,10 @@
 #include "temporary.h"
 #include "h_permixefc.h"
 #include "h_pad.h"
+#include "datCalendar.h"
+#include "Kosaka/Field/k_majorIds.h"
+#include "g_flags.h"
+#include "Kosaka/Field/k_minorIds.h"
 
 typedef struct
 {
@@ -273,7 +277,7 @@ KwlnTask* K_Support_CreateSupporterProcTask(KwlnTask* parent)
     {
         return NULL;
     }
-    if (gMtScene->fldMajorId == 0x21)
+    if (gMtScene->fldMajorId == FLD_MAJOR_FOREST)
     {
         return NULL;
     }
@@ -1182,7 +1186,7 @@ u32 func_001dde00(s32 charId)
     case 1:
         if (datGetScenarioMode() == 1 && (gMtScene->fldMajorId == 4 || gMtScene->fldMajorId == 5))
         {
-            if (datGetFlag(0xC35))
+            if (datGetFlag(FLG_HERO_HANDS_IN_POCKET))
             {
                 result = 0;
             }
@@ -1194,7 +1198,7 @@ u32 func_001dde00(s32 charId)
         }
         if (func_001a0310() == 1)
         {
-            if (datGetFlag(0xC35))
+            if (datGetFlag(FLG_HERO_HANDS_IN_POCKET))
             {
                 result = 0;
             }
@@ -1204,11 +1208,11 @@ u32 func_001dde00(s32 charId)
             }
             break;
         }
-        if ((gMtScene->fldMajorId == 7 && gMtScene->fldMinorId == 6 && datGetTime() == 8) ||
-            (gMtScene->fldMajorId == 8 && gMtScene->fldMinorId == 1 && datGetTime() == 8) ||
-            (gMtScene->fldMajorId == 9 && gMtScene->fldMinorId == 1 && datGetTime() == 8))
+        if ((gMtScene->fldMajorId == FLD_MAJOR_DORM && gMtScene->fldMinorId == FLD_MINOR_DORM_MEETING_ROOM && datGetTime() == CALENDAR_TIME_DARK_HOUR) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_PAULOWNIA_MALL && gMtScene->fldMinorId == FLD_MINOR_PAULOWNIA_MALL_MALL && datGetTime() == CALENDAR_TIME_DARK_HOUR) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_STRIP_MALL && gMtScene->fldMinorId == FLD_MINOR_STRIP_MALL_MALL && datGetTime() == CALENDAR_TIME_DARK_HOUR))
         {
-            if (datGetFlag(0xC35))
+            if (datGetFlag(FLG_HERO_HANDS_IN_POCKET))
             {
                 result = 0;
             }
@@ -1218,14 +1222,14 @@ u32 func_001dde00(s32 charId)
             }
             break;
         }
-        if (gMtScene->fldMajorId == 14 && gMtScene->fldMinorId == 5)
+        if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             result = 0;
             break;
         }
-        if (gMtScene->fldMajorId == 33)
+        if (gMtScene->fldMajorId == FLD_MAJOR_FOREST)
         {
-            if (datGetFlag(0xC35))
+            if (datGetFlag(FLG_HERO_HANDS_IN_POCKET))
             {
                 result = 0;
             }
@@ -1235,14 +1239,14 @@ u32 func_001dde00(s32 charId)
             }
             break;
         }
-        if (gMtScene->fldMajorId == 7 && datGetFlag(0xE00) == 1)
+        if (gMtScene->fldMajorId == FLD_MAJOR_DORM && datGetFlag(0xE00) == 1)
         {
             result = 0;
             break;
         }
-        if (gMtScene->fldMajorId == 6 && datGetFlag(0xE60) == 1)
+        if (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && datGetFlag(0xE60) == 1)
         {
-            if (datGetFlag(0xC35))
+            if (datGetFlag(FLG_HERO_HANDS_IN_POCKET))
             {
                 result = 0;
             }
@@ -1253,15 +1257,15 @@ u32 func_001dde00(s32 charId)
             break;
         }
         if (func_001a01c0() == 1 ||
-            (gMtScene->fldMajorId == 21 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 22 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 22 && gMtScene->fldMinorId == 51) ||
-            (gMtScene->fldMajorId == 23 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 23 && gMtScene->fldMinorId == 51) ||
-            (gMtScene->fldMajorId == 24 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 24 && gMtScene->fldMinorId == 51) ||
-            (gMtScene->fldMajorId == 25 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 26 && gMtScene->fldMinorId == 50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_THEBEL && gMtScene->fldMinorId == 50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 51) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == 50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == 51) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == 50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == 51) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_HARABAH && gMtScene->fldMinorId == 50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == 50) ||
             (gMtScene->fldMajorId == 27 && gMtScene->fldMinorId == 50) ||
             (gMtScene->fldMajorId == 41 && gMtScene->fldMinorId == 50) ||
             (gMtScene->fldMajorId == 42 && gMtScene->fldMinorId == 50) ||
@@ -1270,9 +1274,9 @@ u32 func_001dde00(s32 charId)
             (gMtScene->fldMajorId == 45 && gMtScene->fldMinorId == 50) ||
             (gMtScene->fldMajorId == 46 && gMtScene->fldMinorId == 50) ||
             (gMtScene->fldMajorId == 47 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 39 && gMtScene->fldMinorId == 1) ||
-            (gMtScene->fldMajorId == 39 && gMtScene->fldMinorId == 2) ||
-            (gMtScene->fldMajorId == 39 && gMtScene->fldMinorId == 3))
+            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 1) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 2) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 3))
         {
             if (datGetBadStatusNoDown(charId) == UNIT_BADSTATUS_POISON)
             {
@@ -1284,7 +1288,7 @@ u32 func_001dde00(s32 charId)
             }
             break;
         }
-        if (datGetFlag(0xC35))
+        if (datGetFlag(FLG_HERO_HANDS_IN_POCKET))
         {
             result = 0;
         }
@@ -1294,12 +1298,12 @@ u32 func_001dde00(s32 charId)
         }
         break;
     case 2:
-        if (gMtScene->fldMajorId == 6 || gMtScene->fldMajorId == 7)
+        if (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL || gMtScene->fldMajorId == FLD_MAJOR_DORM)
         {
             result = 0;
             break;
         }
-        if (gMtScene->fldMajorId == 14 && gMtScene->fldMinorId == 5)
+        if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             result = 0;
             break;
@@ -1314,7 +1318,7 @@ u32 func_001dde00(s32 charId)
         }
         break;
     case 5:
-        if (gMtScene->fldMajorId == 14 && gMtScene->fldMinorId == 5)
+        if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             result = 0;
             break;
@@ -1324,7 +1328,7 @@ u32 func_001dde00(s32 charId)
             result = 0;
             break;
         }
-        if (gMtScene->fldMajorId == 33)
+        if (gMtScene->fldMajorId == FLD_MAJOR_FOREST)
         {
             result = 0;
             break;
@@ -1339,12 +1343,12 @@ u32 func_001dde00(s32 charId)
         }
         break;
     case 7:
-        if (gMtScene->fldMajorId == 14 && gMtScene->fldMinorId == 5)
+        if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             result = 0;
             break;
         }
-        if (gMtScene->fldMajorId == 33)
+        if (gMtScene->fldMajorId == FLD_MAJOR_FOREST)
         {
             result = 0;
             break;
@@ -1359,7 +1363,7 @@ u32 func_001dde00(s32 charId)
         }
         break;
     case 10:
-        if (gMtScene->fldMajorId == 14 && gMtScene->fldMinorId == 5)
+        if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             result = 0;
             break;
@@ -1374,7 +1378,7 @@ u32 func_001dde00(s32 charId)
         }
         break;
     case 13:
-        if (gMtScene->fldMajorId == 14 && gMtScene->fldMinorId == 5)
+        if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             result = 0;
             break;
@@ -1416,7 +1420,7 @@ s32 func_001de630(s32 charId)
             if (gMtScene->fldMajorId == 4 || gMtScene->fldMajorId == 5)
             {
                 result = 3;
-                if (datGetFlag(0xC35) != 0)
+                if (datGetFlag(FLG_HERO_HANDS_IN_POCKET) != 0)
                 {
                     result -= 1;
                 }
@@ -1426,61 +1430,61 @@ s32 func_001de630(s32 charId)
         if (func_001a0310() == 1)
         {
             result = 3;
-            if (datGetFlag(0xC35) != 0)
+            if (datGetFlag(FLG_HERO_HANDS_IN_POCKET) != 0)
             {
                 result -= 1;
             }
             break;
         }
-        if ((gMtScene->fldMajorId == 7 && gMtScene->fldMinorId == 6 && datGetTime() == 8) ||
-            (gMtScene->fldMajorId == 8 && gMtScene->fldMinorId == 1 && datGetTime() == 8) ||
-            (gMtScene->fldMajorId == 9 && gMtScene->fldMinorId == 1 && datGetTime() == 8))
+        if ((gMtScene->fldMajorId == FLD_MAJOR_DORM && gMtScene->fldMinorId == FLD_MINOR_DORM_MEETING_ROOM && datGetTime() == CALENDAR_TIME_DARK_HOUR) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_PAULOWNIA_MALL && gMtScene->fldMinorId == FLD_MINOR_PAULOWNIA_MALL_MALL && datGetTime() == CALENDAR_TIME_DARK_HOUR) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_STRIP_MALL && gMtScene->fldMinorId == FLD_MINOR_STRIP_MALL_MALL && datGetTime() == CALENDAR_TIME_DARK_HOUR))
         {
             result = 3;
-            if (datGetFlag(0xC35) != 0)
+            if (datGetFlag(FLG_HERO_HANDS_IN_POCKET) != 0)
             {
                 result -= 1;
             }
             break;
         }
-        if (gMtScene->fldMajorId == 14 && gMtScene->fldMinorId == 5)
+        if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             result = 1;
             break;
         }
-        if (gMtScene->fldMajorId == 0x21)
+        if (gMtScene->fldMajorId == FLD_MAJOR_FOREST)
         {
             result = 3;
-            if (datGetFlag(0xC35) != 0)
+            if (datGetFlag(FLG_HERO_HANDS_IN_POCKET) != 0)
             {
                 result -= 1;
             }
             break;
         }
-        if (gMtScene->fldMajorId == 7 && datGetFlag(0xE00) == 1)
+        if (gMtScene->fldMajorId == FLD_MAJOR_DORM && datGetFlag(0xE00) == 1)
         {
             result = 1;
             break;
         }
-        if (gMtScene->fldMajorId == 6 && datGetFlag(0xE60) == 1)
+        if (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && datGetFlag(0xE60) == 1)
         {
             result = 3;
-            if (datGetFlag(0xC35) != 0)
+            if (datGetFlag(FLG_HERO_HANDS_IN_POCKET) != 0)
             {
                 result -= 1;
             }
             break;
         }
         if (func_001a01c0() == 1 ||
-            (gMtScene->fldMajorId == 0x15 && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == 0x16 && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == 0x16 && gMtScene->fldMinorId == 0x33) ||
-            (gMtScene->fldMajorId == 0x17 && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == 0x17 && gMtScene->fldMinorId == 0x33) ||
-            (gMtScene->fldMajorId == 0x18 && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == 0x18 && gMtScene->fldMinorId == 0x33) ||
-            (gMtScene->fldMajorId == 0x19 && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == 0x1A && gMtScene->fldMinorId == 0x32) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_THEBEL && gMtScene->fldMinorId == 0x32) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 0x32) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 0x33) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == 0x32) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == 0x33) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == 0x32) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == 0x33) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_HARABAH && gMtScene->fldMinorId == 0x32) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == 0x32) ||
             (gMtScene->fldMajorId == 0x1B && gMtScene->fldMinorId == 0x32) ||
             (gMtScene->fldMajorId == 0x29 && gMtScene->fldMinorId == 0x32) ||
             (gMtScene->fldMajorId == 0x2A && gMtScene->fldMinorId == 0x32) ||
@@ -1489,26 +1493,26 @@ s32 func_001de630(s32 charId)
             (gMtScene->fldMajorId == 0x2D && gMtScene->fldMinorId == 0x32) ||
             (gMtScene->fldMajorId == 0x2E && gMtScene->fldMinorId == 0x32) ||
             (gMtScene->fldMajorId == 0x2F && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == 0x27 && gMtScene->fldMinorId == 1) ||
-            (gMtScene->fldMajorId == 0x27 && gMtScene->fldMinorId == 2) ||
-            (gMtScene->fldMajorId == 0x27 && gMtScene->fldMinorId == 3))
+            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 1) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 2) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 3))
         {
             result = 3;
             break;
         }
         result = 3;
-        if (datGetFlag(0xC35) != 0)
+        if (datGetFlag(FLG_HERO_HANDS_IN_POCKET) != 0)
         {
             result -= 1;
         }
         break;
 
     case 2:
-        if (gMtScene->fldMajorId == 6 || gMtScene->fldMajorId == 7)
+        if (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL || gMtScene->fldMajorId == FLD_MAJOR_DORM)
         {
             result = 1;
         }
-        else if (gMtScene->fldMajorId == 14 && gMtScene->fldMinorId == 5)
+        else if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             result = 1;
         }
@@ -1528,7 +1532,7 @@ s32 func_001de630(s32 charId)
         {
             result = 1;
         }
-        else if (gMtScene->fldMajorId == 33)
+        else if (gMtScene->fldMajorId == FLD_MAJOR_FOREST)
         {
             result = 1;
         }
@@ -1579,7 +1583,7 @@ s32 func_001de630(s32 charId)
         break;
 
     case 6:
-        if (gMtScene->fldMajorId == 14 && gMtScene->fldMinorId == 5)
+        if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             result = 1;
         }
@@ -1644,7 +1648,7 @@ s32 func_001ded40(s32 charId)
             if (gMtScene->fldMajorId == 4 || gMtScene->fldMajorId == 5)
             {
                 result = 5;
-                if (datGetFlag(0xc35))
+                if (datGetFlag(FLG_HERO_HANDS_IN_POCKET))
                 {
                     result -= 1;
                 }
@@ -1654,61 +1658,61 @@ s32 func_001ded40(s32 charId)
         if (func_001a0310() == 1)
         {
             result = 5;
-            if (datGetFlag(0xc35))
+            if (datGetFlag(FLG_HERO_HANDS_IN_POCKET))
             {
                 result -= 1;
             }
             break;
         }
-        if ((gMtScene->fldMajorId == 7 && gMtScene->fldMinorId == 6 && datGetTime() == 8) ||
-            (gMtScene->fldMajorId == 8 && gMtScene->fldMinorId == 1 && datGetTime() == 8) ||
-            (gMtScene->fldMajorId == 9 && gMtScene->fldMinorId == 1 && datGetTime() == 8))
+        if ((gMtScene->fldMajorId == FLD_MAJOR_DORM && gMtScene->fldMinorId == FLD_MINOR_DORM_MEETING_ROOM && datGetTime() == CALENDAR_TIME_DARK_HOUR) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_PAULOWNIA_MALL && gMtScene->fldMinorId == FLD_MINOR_PAULOWNIA_MALL_MALL && datGetTime() == CALENDAR_TIME_DARK_HOUR) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_STRIP_MALL && gMtScene->fldMinorId == FLD_MINOR_STRIP_MALL_MALL && datGetTime() == CALENDAR_TIME_DARK_HOUR))
         {
             result = 5;
-            if (datGetFlag(0xc35))
+            if (datGetFlag(FLG_HERO_HANDS_IN_POCKET))
             {
                 result -= 1;
             }
             break;
         }
-        if (gMtScene->fldMajorId == 14 && gMtScene->fldMinorId == 5)
+        if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             result = 1;
             break;
         }
-        if (gMtScene->fldMajorId == 33)
+        if (gMtScene->fldMajorId == FLD_MAJOR_FOREST)
         {
             result = 3;
-            if (datGetFlag(0xc35))
+            if (datGetFlag(FLG_HERO_HANDS_IN_POCKET))
             {
                 result -= 1;
             }
             break;
         }
-        if (gMtScene->fldMajorId == 7 && datGetFlag(0xe00) == 1)
+        if (gMtScene->fldMajorId == FLD_MAJOR_DORM && datGetFlag(0xe00) == 1)
         {
             result = 1;
             break;
         }
-        if (gMtScene->fldMajorId == 6 && datGetFlag(0xe60) == 1)
+        if (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && datGetFlag(0xe60) == 1)
         {
             result = 5;
-            if (datGetFlag(0xc35))
+            if (datGetFlag(FLG_HERO_HANDS_IN_POCKET))
             {
                 result -= 1;
             }
             break;
         }
         if (func_001a01c0() == 1 ||
-            (gMtScene->fldMajorId == 0x15 && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == 0x16 && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == 0x16 && gMtScene->fldMinorId == 0x33) ||
-            (gMtScene->fldMajorId == 0x17 && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == 0x17 && gMtScene->fldMinorId == 0x33) ||
-            (gMtScene->fldMajorId == 0x18 && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == 0x18 && gMtScene->fldMinorId == 0x33) ||
-            (gMtScene->fldMajorId == 0x19 && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == 0x1a && gMtScene->fldMinorId == 0x32) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_THEBEL && gMtScene->fldMinorId == 0x32) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 0x32) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 0x33) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == 0x32) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == 0x33) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == 0x32) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == 0x33) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_HARABAH && gMtScene->fldMinorId == 0x32) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == 0x32) ||
             (gMtScene->fldMajorId == 0x1b && gMtScene->fldMinorId == 0x32) ||
             (gMtScene->fldMajorId == 0x29 && gMtScene->fldMinorId == 0x32) ||
             (gMtScene->fldMajorId == 0x2a && gMtScene->fldMinorId == 0x32) ||
@@ -1717,26 +1721,26 @@ s32 func_001ded40(s32 charId)
             (gMtScene->fldMajorId == 0x2d && gMtScene->fldMinorId == 0x32) ||
             (gMtScene->fldMajorId == 0x2e && gMtScene->fldMinorId == 0x32) ||
             (gMtScene->fldMajorId == 0x2f && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == 0x27 && gMtScene->fldMinorId == 1) ||
-            (gMtScene->fldMajorId == 0x27 && gMtScene->fldMinorId == 2) ||
-            (gMtScene->fldMajorId == 0x27 && gMtScene->fldMinorId == 3))
+            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 1) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 2) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 3))
         {
             result = 3;
             break;
         }
         result = 5;
-        if (datGetFlag(0xc35))
+        if (datGetFlag(FLG_HERO_HANDS_IN_POCKET))
         {
             result -= 1;
         }
         break;
 
     case 2:
-        if (gMtScene->fldMajorId == 6 || gMtScene->fldMajorId == 7)
+        if (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL || gMtScene->fldMajorId == FLD_MAJOR_DORM)
         {
             result = 2;
         }
-        else if (gMtScene->fldMajorId == 14 && gMtScene->fldMinorId == 5)
+        else if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             result = 1;
         }
@@ -1756,7 +1760,7 @@ s32 func_001ded40(s32 charId)
         {
             result = 2;
         }
-        else if (gMtScene->fldMajorId == 33)
+        else if (gMtScene->fldMajorId == FLD_MAJOR_FOREST)
         {
             result = 1;
         }
@@ -1843,47 +1847,47 @@ s32 func_001df450(s32 charId)
             result = RpRandom() % 3 + 6;
             break;
         }
-        if ((gMtScene->fldMajorId == 7 && gMtScene->fldMinorId == 6 && datGetTime() == 8) ||
-            (gMtScene->fldMajorId == 8 && gMtScene->fldMinorId == 1 && datGetTime() == 8) ||
-            (gMtScene->fldMajorId == 9 && gMtScene->fldMinorId == 1 && datGetTime() == 8))
+        if ((gMtScene->fldMajorId == FLD_MAJOR_DORM && gMtScene->fldMinorId == FLD_MINOR_DORM_MEETING_ROOM && datGetTime() == CALENDAR_TIME_DARK_HOUR) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_PAULOWNIA_MALL && gMtScene->fldMinorId == FLD_MINOR_PAULOWNIA_MALL_MALL && datGetTime() == CALENDAR_TIME_DARK_HOUR) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_STRIP_MALL && gMtScene->fldMinorId == FLD_MINOR_STRIP_MALL_MALL && datGetTime() == CALENDAR_TIME_DARK_HOUR))
         {
             result = RpRandom() % 3 + 6;
             break;
         }
-        if (gMtScene->fldMajorId == 14 && gMtScene->fldMinorId == 5)
+        if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             break;
         }
-        if (gMtScene->fldMajorId == 14 && datGetTime() == 6 &&
-            ((clndGetCurrentMonth() == 11 && clndGetCurrentDay() == 18) ||
-             (clndGetCurrentMonth() == 11 && clndGetCurrentDay() == 19)))
+        if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && datGetTime() == CALENDAR_TIME_EVENING &&
+            ((clndGetCurrentMonth() == CALENDAR_MONTH_NOVEMBER && clndGetCurrentDay() == 18) ||
+             (clndGetCurrentMonth() == CALENDAR_MONTH_NOVEMBER && clndGetCurrentDay() == 19)))
         {
             result = RpRandom() % 3 + 6;
             break;
         }
-        if (gMtScene->fldMajorId == 33)
+        if (gMtScene->fldMajorId == FLD_MAJOR_FOREST)
         {
             break;
         }
-        if (gMtScene->fldMajorId == 7 && datGetFlag(0xE00) == 1)
+        if (gMtScene->fldMajorId == FLD_MAJOR_DORM && datGetFlag(0xE00) == 1)
         {
             break;
         }
-        if (gMtScene->fldMajorId == 6 && datGetFlag(0xE60) == 1)
+        if (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && datGetFlag(0xE60) == 1)
         {
             result = RpRandom() % 3 + 6;
             break;
         }
         if (func_001a01c0() == 1 ||
-            (gMtScene->fldMajorId == 21 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 22 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 22 && gMtScene->fldMinorId == 51) ||
-            (gMtScene->fldMajorId == 23 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 23 && gMtScene->fldMinorId == 51) ||
-            (gMtScene->fldMajorId == 24 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 24 && gMtScene->fldMinorId == 51) ||
-            (gMtScene->fldMajorId == 25 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 26 && gMtScene->fldMinorId == 50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_THEBEL && gMtScene->fldMinorId == 50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 51) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == 50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == 51) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == 50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == 51) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_HARABAH && gMtScene->fldMinorId == 50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == 50) ||
             (gMtScene->fldMajorId == 27 && gMtScene->fldMinorId == 50) ||
             (gMtScene->fldMajorId == 41 && gMtScene->fldMinorId == 50) ||
             (gMtScene->fldMajorId == 42 && gMtScene->fldMinorId == 50) ||
@@ -1900,9 +1904,9 @@ s32 func_001df450(s32 charId)
             (gMtScene->fldMajorId == 45 && gMtScene->fldMinorId == 50) ||
             (gMtScene->fldMajorId == 46 && gMtScene->fldMinorId == 50) ||
             (gMtScene->fldMajorId == 47 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 39 && gMtScene->fldMinorId == 1) ||
-            (gMtScene->fldMajorId == 39 && gMtScene->fldMinorId == 2) ||
-            (gMtScene->fldMajorId == 39 && gMtScene->fldMinorId == 3))
+            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 1) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 2) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 3))
         {
             result = 15;
         }

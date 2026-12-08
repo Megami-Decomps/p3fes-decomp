@@ -4,6 +4,7 @@
 #include "Kosaka/Field/k_sceneDraw.h"
 #include "Main/OpEd/op_fade_mid.h"
 #include "libc.h"
+#include "GameIds/arcanaIds.h"
 
 
 
@@ -709,7 +710,7 @@ void FUN_003d38b0(FclResultStream* unused, void* payload, void* context)
         scale = 1.48f + 0.5f * (255 - spriteAlpha) / 255.0f;
         rotation = -(parent->current_z - 90);
         arcana = &parent->source_value;
-        if (*arcana == 6) {
+        if (*arcana == ARCANA_HIEROPHANT) {
             offsetX = 36.0f - 68.0f * scale;
             offsetY = -2.0f - scale;
         } else {

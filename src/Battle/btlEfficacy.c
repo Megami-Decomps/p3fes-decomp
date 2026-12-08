@@ -29,6 +29,9 @@
 #include "temporary.h"
 #include "Script/scrTraceCode.h"
 #include "Battle/btlSupport.h"
+#include "GameIds/skillIds.h"
+#include "pcId.h"
+#include "GameIds/personaIds.h"
 
 void btlSupportClearBadStatusTurns(BtlAction* action, u32 flags);
 typedef s32 (*BtlTargetEffectFn)(BtlAction*, s32, s32, s32);
@@ -291,7 +294,7 @@ void FUN_002d7560(BtlAction *action)
     if ((action->unk_1a & 1) != 0)
     {
         unit = action->unit;
-        if (unit->genus == 1)
+        if (unit->genus == UNIT_GENUS_EC)
         {
             s32 outFlag;
             K_ASSERT(unit->charId < 0x150, 0x37e);
@@ -368,18 +371,18 @@ void FUN_002d7890(BtlAction* action, u32 mode)
     FUN_002fa510(action, mode);
     if (mode == 1)
     {
-        if (action->skillId != 0x1b6)
+        if (action->skillId != SKILL_HOMUNCULUS)
         {
             datCalcSetHp(unit->datUnit, 1);
         }
-        datCalcClearBadStatus(unit->datUnit, 0x80000);
+        datCalcClearBadStatus(unit->datUnit, UNIT_BADSTATUS_DEAD);
         unit->flags3 |= 0x10;
     }
     else
     {
         datCalcSetHp(unit->datUnit, 0);
-        datCalcClearBadStatus(unit->datUnit, 0xffffff);
-        datCalcSetBadStatus(unit->datUnit, 0x80000);
+        datCalcClearBadStatus(unit->datUnit, UNIT_BADSTATUS_ALL);
+        datCalcSetBadStatus(unit->datUnit, UNIT_BADSTATUS_DEAD);
         flags = unit->flags3 | 1;
         unit->flags3 = flags;
         unit->flags3 = flags & 0xffffffef;
@@ -408,20 +411,20 @@ u32 FUN_002d79a0(void *arg)
     unit = action->unit;
     oldDead = datCalcIsDead(unit->datUnit, 0);
     oldLowHp = datCalcIsLowHp(unit->datUnit);
-    oldDown = datCalcChkBadStatus(unit->datUnit, 0x200);
+    oldDown = datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_OVERHEAT);
 
     if ((work->targetFlags & 2) != 0)
         action->flags |= 0x1000;
     if ((work->targetFlags & 4) != 0)
         action->flags |= 0x800;
-    if ((work->result.statusFlags & 0x100000) != 0)
+    if ((work->result.statusFlags & UNIT_BADSTATUS_DOWN) != 0)
         action->flags |= 0x2000;
 
     if ((gBtl->flags & 0x10) != 0)
     {
         datCalcAddHp(unit->datUnit, work->result.hpDelta);
         datCalcAddSp(unit->datUnit, work->result.spDelta);
-        if (((work->result.hpDelta < 0) || (work->result.spDelta < 0)) && (unit->genus == 0))
+        if (((work->result.hpDelta < 0) || (work->result.spDelta < 0)) && (unit->genus == UNIT_GENUS_PC))
             FUN_001feea0(unit->charId);
     }
     if ((gBtl->flags & 0x20) != 0)
@@ -437,7 +440,7 @@ u32 FUN_002d79a0(void *arg)
         u32 currentDead = datCalcIsDead(unit->datUnit, 0);
         if ((currentDead != 0) && (oldDead == 0))
         {
-            if (unit->genus == 1)
+            if (unit->genus == UNIT_GENUS_EC)
             {
                 gBtl->killCount++;
                 if ((work->result.flags & 8) != 0)
@@ -455,7 +458,7 @@ u32 FUN_002d79a0(void *arg)
                 if (gBtl->actionList.head == action)
                 {
                     H_Pad_StartRumblePattern(0x19, 0x96, 0x19, 0);
-                    FUN_002daa20(action, 0x13, ((work->result.statusFlags & 0x80000) != 0), 0, 2);
+                    FUN_002daa20(action, 0x13, ((work->result.statusFlags & UNIT_BADSTATUS_DEAD) != 0), 0, 2);
                 }
                 else
                     FUN_002daa20(action, 0x1b, 0, 0, 0);
@@ -468,7 +471,7 @@ u32 FUN_002d79a0(void *arg)
                 FUN_002daa20(action, 0x1a, 0, 0, 0);
             else
             {
-                u32 currentDown = datCalcChkBadStatus(unit->datUnit, 0x200);
+                u32 currentDown = datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_OVERHEAT);
                 if ((currentDown != 0) && (oldDown == 0))
                     FUN_002daa20(action, 0x1c, 0, 0, 0);
             }
@@ -652,7 +655,7 @@ u32 FUN_002d8110(void* workData)
         break;
     }
     case 3:
-        if (unit->genus == 0)
+        if (unit->genus == UNIT_GENUS_PC)
         {
             u16 state = action->target.itemId;
             if (unit->datUnit->id == 1)
@@ -731,7 +734,7 @@ int FUN_002d8390(void)
   int hasFlag40;
   int hasFlag80;
 
-  selector = FUN_002d4e10(2, 0x80000);
+  selector = FUN_002d4e10(2, UNIT_BADSTATUS_DEAD);
   if (selector > 5) {
     return -1;
   }
@@ -742,7 +745,7 @@ int FUN_002d8390(void)
   hasFlag40 = 0;
   hasFlag80 = 0;
   for (unit = gBtl->unitLists[UNIT_GENUS_EC].head; unit != NULL; unit = unit->next) {
-    if (datCalcChkBadStatus(unit->datUnit, 2) != 0) {
+    if (datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_DISTRESS) != 0) {
       hasStatus = 1;
     }
     enemyTable = gBtlEnemyDataTable;
@@ -807,7 +810,7 @@ u32 FUN_002d8610(void)
     result = 0xffffffff;
   }
   else {
-    count = FUN_002d4e10(1,0x80000);
+    count = FUN_002d4e10(1,UNIT_BADSTATUS_DEAD);
     if (count < 2) {
       result = 0xffffffff;
     }
@@ -843,20 +846,20 @@ int func_002D8680(u32 first, int second)
 int func_002D86C0(BtlAction* action)
 {
     BtlUnit* unit = action->unit;
-    if (unit->genus != 0)
+    if (unit->genus != UNIT_GENUS_PC)
     {
         return -1;
     }
     switch (unit->charId)
     {
-        case 2: return 0x60;
-        case 3: return 0x61;
-        case 4: return 0x62;
-        case 5: return 0x63;
-        case 7: return 0x64;
-        case 8: return 0x65;
-        case 9: return 0x66;
-        case 10: return 0x67;
+        case PC_YUKARI: return 0x60;
+        case PC_AIGIS: return 0x61;
+        case PC_MITSURU: return 0x62;
+        case PC_JUNPEI: return 0x63;
+        case PC_AKIHIKO: return 0x64;
+        case PC_KEN: return 0x65;
+        case PC_SHINJIRO_OR_METIS: return 0x66;
+        case PC_KOROMARU: return 0x67;
         default: return -1;
     }
 }
@@ -900,33 +903,33 @@ int btlEfficacyGetResultIndexForTwoToFiveEnemies(void)
 s32 FUN_002d8850(BtlAction* action)
 {
     bool noRandom;
-    if (action->unit->genus != 0) {
+    if (action->unit->genus != UNIT_GENUS_PC) {
         return -1;
     }
     noRandom = (u16)FUN_002db480() == 0;
     switch (action->unit->charId) {
-    case 2:
+    case PC_YUKARI:
         if (noRandom) return 0x72;
         return 0x71;
-    case 3:
+    case PC_AIGIS:
         if (noRandom) return 0x74;
         return 0x73;
-    case 4:
+    case PC_MITSURU:
         if (noRandom) return 0x76;
         return 0x75;
-    case 5:
+    case PC_JUNPEI:
         if (noRandom) return 0x78;
         return 0x77;
-    case 7:
+    case PC_AKIHIKO:
         if (noRandom) return 0x7a;
         return 0x79;
-    case 8:
+    case PC_KEN:
         if (noRandom) return 0x7c;
         return 0x7b;
-    case 9:
+    case PC_SHINJIRO_OR_METIS:
         if (noRandom) return 0x7e;
         return 0x7d;
-    case 10:
+    case PC_KOROMARU:
         if (noRandom) return 0x80;
         return 0x7f;
     default:
@@ -1078,29 +1081,29 @@ s32 func_002d8cf0(BtlAction* action)
 {
     BtlUnit* unit;
     unit = action->unit;
-    if (unit->genus != 0)
+    if (unit->genus != UNIT_GENUS_PC)
     {
         return -1;
     }
     switch (unit->charId)
     {
-    case 1:
+    case PC_HERO:
         return 0xd4;
-    case 2:
+    case PC_YUKARI:
         return 0xd5;
-    case 3:
+    case PC_AIGIS:
         return 0xd6;
-    case 4:
+    case PC_MITSURU:
         return 0xd7;
-    case 5:
+    case PC_JUNPEI:
         return 0xd8;
-    case 7:
+    case PC_AKIHIKO:
         return 0xd9;
-    case 8:
+    case PC_KEN:
         return 0xda;
-    case 9:
+    case PC_SHINJIRO_OR_METIS:
         return 0xdb;
-    case 10:
+    case PC_KOROMARU:
         return 0xdc;
     default:
         return -1;
@@ -1118,29 +1121,29 @@ s32 func_002d8dc0(BtlAction* action)
 {
     BtlUnit* unit;
     unit = action->unit;
-    if (unit->genus != 0)
+    if (unit->genus != UNIT_GENUS_PC)
     {
         return -1;
     }
     switch (unit->charId)
     {
-    case 1:
+    case PC_HERO:
         return 0xdd;
-    case 2:
+    case PC_YUKARI:
         return 0xde;
-    case 3:
+    case PC_AIGIS:
         return 0xdf;
-    case 4:
+    case PC_MITSURU:
         return 0xe0;
-    case 5:
+    case PC_JUNPEI:
         return 0xe1;
-    case 7:
+    case PC_AKIHIKO:
         return 0xe2;
-    case 8:
+    case PC_KEN:
         return 0xe3;
-    case 9:
+    case PC_SHINJIRO_OR_METIS:
         return 0xe4;
-    case 10:
+    case PC_KOROMARU:
         return 0xe5;
     default:
         return -1;
@@ -1250,14 +1253,14 @@ s32 FUN_002d8f70(BtlAction* action)
     s32 wasSet;
     u8 level;
 
-    if (action->unit->genus != 0) {
+    if (action->unit->genus != UNIT_GENUS_PC) {
         return -1;
     }
-    count = FUN_002d4e10(2, 0x80000) & 0xffff;
+    count = FUN_002d4e10(2, UNIT_BADSTATUS_DEAD) & 0xffff;
     wasSet = (action->unk_1a & 0x40) != 0;
     action->unk_1a |= 0x40;
     switch (action->unit->charId) {
-    case 1:
+    case PC_HERO:
         level = action->unk_28;
         if (level <= 1 || !wasSet) {
             if (count >= 5 || count == 0) {
@@ -1284,7 +1287,7 @@ s32 FUN_002d8f70(BtlAction* action)
             return 0xF6 - count;
         }
         return -1;
-    case 2:
+    case PC_YUKARI:
         level = action->unk_28;
         if (level < 2) {
             if (count >= 5 || count == 0) {
@@ -1317,7 +1320,7 @@ s32 FUN_002d8f70(BtlAction* action)
             return 0x101 - count;
         }
         return -1;
-    case 3:
+    case PC_AIGIS:
         level = action->unk_28;
         if (level < 2) {
             if (count >= 5 || count == 0) {
@@ -1350,7 +1353,7 @@ s32 FUN_002d8f70(BtlAction* action)
             return 0x10C - count;
         }
         return -1;
-    case 4:
+    case PC_MITSURU:
         level = action->unk_28;
         if (level < 2) {
             if (count >= 5 || count == 0) {
@@ -1383,7 +1386,7 @@ s32 FUN_002d8f70(BtlAction* action)
             return 0x117 - count;
         }
         return -1;
-    case 5:
+    case PC_JUNPEI:
         level = action->unk_28;
         if (level < 2) {
             if (count >= 5 || count == 0) {
@@ -1416,7 +1419,7 @@ s32 FUN_002d8f70(BtlAction* action)
             return 0x122 - count;
         }
         return -1;
-    case 7:
+    case PC_AKIHIKO:
         level = action->unk_28;
         if (level < 2) {
             if (count >= 5 || count == 0) {
@@ -1449,7 +1452,7 @@ s32 FUN_002d8f70(BtlAction* action)
             return 0x12D - count;
         }
         return -1;
-    case 8:
+    case PC_KEN:
         level = action->unk_28;
         if (level < 2) {
             if (count >= 5 || count == 0) {
@@ -1482,7 +1485,7 @@ s32 FUN_002d8f70(BtlAction* action)
             return 0x138 - count;
         }
         return -1;
-    case 9:
+    case PC_SHINJIRO_OR_METIS:
         level = action->unk_28;
         if (level < 2) {
             if (count >= 5 || count == 0) {
@@ -1515,7 +1518,7 @@ s32 FUN_002d8f70(BtlAction* action)
             return 0x143 - count;
         }
         return -1;
-    case 10:
+    case PC_KOROMARU:
         level = action->unk_28;
         if (level < 2) {
             if (count >= 5 || count == 0) {
@@ -1557,7 +1560,7 @@ s32 FUN_002d8f70(BtlAction* action)
 // FUN_002d9aa0
 s32 FUN_002d9aa0(BtlAction* action, u32 flags)
 {
-    if (action->unit->genus != 0)
+    if (action->unit->genus != UNIT_GENUS_PC)
     {
         return -1;
     }
@@ -2121,32 +2124,32 @@ s32 FUN_002d9aa0(BtlAction* action, u32 flags)
 // FUN_002d9b20
 s32 FUN_002d9b20(BtlAction* action)
 {
-    if (action->unit->genus != 0)
+    if (action->unit->genus != UNIT_GENUS_PC)
     {
         return -1;
     }
     switch (action->unit->charId)
     {
-    case 1:
+    case PC_HERO:
         return 0x151;
-    case 2:
+    case PC_YUKARI:
         return 0x152;
-    case 3:
+    case PC_AIGIS:
         return 0x153;
-    case 4:
+    case PC_MITSURU:
         return 0x154;
-    case 5:
+    case PC_JUNPEI:
         return 0x155;
-    case 7:
+    case PC_AKIHIKO:
         return 0x156;
-    case 8:
+    case PC_KEN:
         return 0x157;
-    case 9:
+    case PC_SHINJIRO_OR_METIS:
         return 0x158;
-    case 10:
+    case PC_KOROMARU:
         return 0x159;
     case 0:
-    case 6:
+    case PC_FUUKA:
     default:
         return -1;
     }
@@ -2155,32 +2158,32 @@ s32 FUN_002d9b20(BtlAction* action)
 // FUN_002d9be0
 s32 FUN_002d9be0(BtlAction* action)
 {
-    if (action->unit->genus != 0)
+    if (action->unit->genus != UNIT_GENUS_PC)
     {
         return -1;
     }
     switch (action->unit->charId)
     {
-    case 1:
+    case PC_HERO:
         return 0x15a;
-    case 2:
+    case PC_YUKARI:
         return 0x15b;
-    case 3:
+    case PC_AIGIS:
         return 0x15c;
-    case 4:
+    case PC_MITSURU:
         return 0x15d;
-    case 5:
+    case PC_JUNPEI:
         return 0x15e;
-    case 7:
+    case PC_AKIHIKO:
         return 0x15f;
-    case 8:
+    case PC_KEN:
         return 0x160;
-    case 9:
+    case PC_SHINJIRO_OR_METIS:
         return 0x161;
-    case 10:
+    case PC_KOROMARU:
         return 0x162;
     case 0:
-    case 6:
+    case PC_FUUKA:
     default:
         return -1;
     }
@@ -2189,32 +2192,32 @@ s32 FUN_002d9be0(BtlAction* action)
 // FUN_002d9ca0
 s32 FUN_002d9ca0(BtlAction* action)
 {
-    if (action->unit->genus != 0)
+    if (action->unit->genus != UNIT_GENUS_PC)
     {
         return -1;
     }
     switch (action->unit->charId)
     {
-    case 1:
+    case PC_HERO:
         return -1;
-    case 2:
+    case PC_YUKARI:
         return 0x163;
-    case 3:
+    case PC_AIGIS:
         return 0x165;
-    case 4:
+    case PC_MITSURU:
         return 0x167;
-    case 5:
+    case PC_JUNPEI:
         return 0x169;
-    case 7:
+    case PC_AKIHIKO:
         return 0x16b;
-    case 8:
+    case PC_KEN:
         return 0x16d;
-    case 9:
+    case PC_SHINJIRO_OR_METIS:
         return 0x16f;
-    case 10:
+    case PC_KOROMARU:
         return 0x171;
     case 0:
-    case 6:
+    case PC_FUUKA:
     default:
         return -1;
     }
@@ -2260,7 +2263,7 @@ s32 FUN_002d9d70(BtlAction* action)
     BtlUnit* enemy;
     s16 voice;
 
-    if (action->unit->genus != 0) {
+    if (action->unit->genus != UNIT_GENUS_PC) {
         return -1;
     }
     count = 0;
@@ -2275,27 +2278,27 @@ s32 FUN_002d9d70(BtlAction* action)
                     count++;
                     lowHpCount++;
                 }
-                if (datCalcChkBadStatus(unit->datUnit, 0x1) != 0) {
+                if (datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_CHARM) != 0) {
                     list[count].voiceId = 0x18f;
                     list[count].charId = unit->charId;
                     count++;
-                } else if (datCalcChkBadStatus(unit->datUnit, 0x4) != 0) {
+                } else if (datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_DIZZY) != 0) {
                     list[count].voiceId = 0x19a;
                     list[count].charId = unit->charId;
                     count++;
-                } else if (datCalcChkBadStatus(unit->datUnit, 0x8) != 0) {
+                } else if (datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_FEAR) != 0) {
                     list[count].voiceId = 0x1a3;
                     list[count].charId = unit->charId;
                     count++;
-                } else if (datCalcChkBadStatus(unit->datUnit, 0x10) != 0) {
+                } else if (datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_RAGE) != 0) {
                     list[count].voiceId = 0x1ac;
                     list[count].charId = unit->charId;
                     count++;
-                } else if (datCalcChkBadStatus(unit->datUnit, 0x20) != 0) {
+                } else if (datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_FREEZE) != 0) {
                     list[count].voiceId = 0x1bd;
                     list[count].charId = unit->charId;
                     count++;
-                } else if (datCalcChkBadStatus(unit->datUnit, 0x40) != 0) {
+                } else if (datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_SHOCK) != 0) {
                     list[count].voiceId = 0x1c6;
                     list[count].charId = unit->charId;
                     count++;
@@ -2327,7 +2330,7 @@ s32 FUN_002d9d70(BtlAction* action)
                         entry->charId = -1;
                         count++;
                     }
-                } else if (unit->charId == 3 && datCalcChkBadStatus(unit->datUnit, 0x200) != 0) {
+                } else if (unit->charId == 3 && datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_OVERHEAT) != 0) {
                     list[count].voiceId = 0x1b5;
                     list[count].charId = -1;
                     count++;
@@ -2342,7 +2345,7 @@ s32 FUN_002d9d70(BtlAction* action)
     }
     for (i = 0; i < 4; i++) {
         pcId = datGetPartyId(i);
-        if (pcId > 0 && pcId < 0xb && btlUnitFindByGenusAndCharId(0, pcId) == 0) {
+        if (pcId > 0 && pcId < PC_MAX && btlUnitFindByGenusAndCharId(UNIT_GENUS_PC, pcId) == 0) {
             for (slot = 0; slot < 4U; slot++) {
                 DatUnitPc* member = gBtl->startInfo.partyUnits[slot];
 
@@ -2361,30 +2364,30 @@ s32 FUN_002d9d70(BtlAction* action)
                 if (extra == 3) {
                     hp = datGetHp(pcId);
                     badStatus = datGetBadStatusNoDown(pcId);
-                    if (hp != 0 && (badStatus & 0x80000) == 0 && (hp * 100) / datGetMaxHp(pcId) < 0x1f) {
+                    if (hp != 0 && (badStatus & UNIT_BADSTATUS_DEAD) == 0 && (hp * 100) / datGetMaxHp(pcId) < 0x1f) {
                         switch (pcId) {
-                        case 2:
+                        case PC_YUKARI:
                             list[count].voiceId = 0x17e;
                             break;
-                        case 3:
+                        case PC_AIGIS:
                             list[count].voiceId = 0x17f;
                             break;
-                        case 4:
+                        case PC_MITSURU:
                             list[count].voiceId = 0x180;
                             break;
-                        case 5:
+                        case PC_JUNPEI:
                             list[count].voiceId = 0x181;
                             break;
-                        case 7:
+                        case PC_AKIHIKO:
                             list[count].voiceId = 0x182;
                             break;
-                        case 8:
+                        case PC_KEN:
                             list[count].voiceId = 0x183;
                             break;
-                        case 9:
+                        case PC_SHINJIRO_OR_METIS:
                             list[count].voiceId = 0x184;
                             break;
-                        case 10:
+                        case PC_KOROMARU:
                             list[count].voiceId = 0x185;
                             break;
                         }
@@ -2406,7 +2409,7 @@ s32 FUN_002d9d70(BtlAction* action)
         list[count].charId = -1;
         count++;
     }
-    selector = FUN_002d4e10(2, 0x80000);
+    selector = FUN_002d4e10(2, UNIT_BADSTATUS_DEAD);
     if (gBtl->preloadSlots[2].slot == selector) {
         if (selector < 5 && selector > 0) {
             list[count].voiceId = selector + 0x188;
@@ -2433,7 +2436,7 @@ s32 FUN_002d9d70(BtlAction* action)
     }
     persona = datPersonaGetHeroPersona(FUN_00175360());
     if (btlGetEncountId() == 0x1ad ||
-        (persona->id != 0xbf && datCalcHasSkill(gBtl->actionList.head->unit->datUnit, 0x261) == 0)) {
+        (persona->id != PERSONA_UNIVERSE && datCalcHasSkill(gBtl->actionList.head->unit->datUnit, SKILL_FOR_DEBUG) == 0)) {
         FUN_00175ca0(persona);
     }
     if (count <= 0) {
@@ -2492,7 +2495,7 @@ s32 FUN_002da810(BtlAction* action)
     {
         return -1;
     }
-    if (datCalcChkBadStatus(action->unit->datUnit, 1) == 0)
+    if (datCalcChkBadStatus(action->unit->datUnit, UNIT_BADSTATUS_CHARM) == 0)
     {
         return -1;
     }
@@ -2831,7 +2834,7 @@ void FUN_002dae30(u32 advance)
                                 BtlAction* action = FUN_00289650(0, data->id, data);
                                 selected->unk_0a |= 1;
                                 bpRoot001fdd40();
-                                action->queuedState = 0x11;
+                                action->queuedState = BTLACTION_STATE_REINFORCE;
                                 btlOrderAppendAction2(action);
                                 gBtl->unk_a06 |= 1;
                                 queuedAction = 1;
@@ -2842,7 +2845,7 @@ void FUN_002dae30(u32 advance)
                     case 2:
                         if (FUN_0029adf0(gBtl->actionList.head) == 0)
                         {
-                            gBtl->actionList.head->queuedState = 0x13;
+                            gBtl->actionList.head->queuedState = BTLACTION_STATE_ASSIST;
                             btlOrderAppendAction2(gBtl->actionList.head);
                             queuedAction = 1;
                             gBtl->turnTimerMask &= (u16)~2;
@@ -2851,7 +2854,7 @@ void FUN_002dae30(u32 advance)
                     case 4:
                         if (FUN_0029adf0(gBtl->actionList.head) == 0)
                         {
-                            gBtl->actionList.head->queuedState = 7;
+                            gBtl->actionList.head->queuedState = BTLACTION_STATE_ANALYZE;
                             btlOrderAppendAction2(gBtl->actionList.head);
                             queuedAction = 1;
                             gBtl->turnTimerMask &= (u16)~4;

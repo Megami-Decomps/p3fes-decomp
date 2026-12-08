@@ -21,6 +21,7 @@
 #include "h_cutin.h"
 #include "libm.h"
 #include "temporary.h"
+#include "Kosaka/Field/k_majorIds.h"
 
 /* Yajima's lmap (map-of-the-labyrinth) support: the "y_lmap proc" loader task and the setters of the screen-sprite
  * tasks the lmap draws with. The 0x421760..0x423fe0 tail of what used to be src/sce/mc.c; the strings "field/script/lmap.bf",
@@ -175,8 +176,8 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
             }
             break;
         case 4:
-            MT_Scene_Load(1, 1);
-            FUN_003b5980(K_Fldrc_GetAltMinorId(1, 1));
+            MT_Scene_Load(FLD_MAJOR_CITY, 1);
+            FUN_003b5980(K_Fldrc_GetAltMinorId(FLD_MAJOR_CITY, 1));
             work->state = 5;
         case 5:
             if (MT_Scene_TryLoadFinish() == 1)

@@ -35,6 +35,10 @@
 #include "Main/Battle/Result/br_root.h"
 #include "Battle/btlCallsCommon.h"
 #include "Battle/btlMain.h"
+#include "GameIds/elementIds.h"
+#include "Main/Battle/Data/datUnit.h"
+#include "GameIds/skillIds.h"
+#include "GameIds/equipEffectIds.h"
 
 
 /* Result of the quaternion pair preparation FUN_004be310: the two endpoints, the angle between them
@@ -423,9 +427,9 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
         }
         if (applyDistress && !(encounter->flags & 0x100)) {
             u16 partyLevel = btlTargetGetAverageLevel(1, 0);
-            s16 element = FUN_00308120(-1, 2);
+            s16 element = FUN_00308120(-1, UNIT_BADSTATUS_DISTRESS);
             for (unit = gBtl->unitLists[UNIT_GENUS_EC].head; unit != NULL; unit = unit->next) {
-                if (unit->datUnit != NULL && !(FUN_00306e80(unit->datUnit, element) & 0x27000000) &&
+                if (unit->datUnit != NULL && !(FUN_00306e80(unit->datUnit, element) & (AFFINITY_NULL | AFFINITY_REPEL | AFFINITY_ABSORB | AFFINITY_UNK_29)) &&
                     partyLevel >= datCalcGetLevel(unit->datUnit) + 2) {
                     s32 roll = datCalcRand(100);
                     if (roll < 33) {
@@ -488,7 +492,7 @@ u32 btlMainUpdateStateUnitCreate(BtlStateWork* work)
         for (unit = gBtl->unitLists[UNIT_GENUS_PC].head; unit != NULL; unit = unit->next) {
             FUN_00287490(unit);
             if (datCalcIsDead(unit->datUnit, 0) != 0) {
-                datCalcSetBadStatus(unit->datUnit, 0x80000);
+                datCalcSetBadStatus(unit->datUnit, UNIT_BADSTATUS_DEAD);
                 datCalcSetHp(unit->datUnit, 0);
                 unit->flags3 |= 1;
                 func_002831c0(unit, 0);
@@ -516,7 +520,7 @@ u32 btlMainUpdateStateUnitCreate(BtlStateWork* work)
                 packet->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
                 packet->parentUID = move->uid;
                 btlPacketRegister(packet, BTLPACKET_TYPE_1);
-                if (datCalcChkBadStatus(unit->datUnit, 0xfffff) == 0 && datCalcIsLowHp(unit->datUnit) == 0) {
+                if (datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_STATUS_MASK) == 0 && datCalcIsLowHp(unit->datUnit) == 0) {
                     packet = btlUnitCreateAnimPacket(unit, 0x10, 4, 1.0f, 0);
                     packet->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
                     packet->parentUID = move->uid;
@@ -532,13 +536,13 @@ u32 btlMainUpdateStateUnitCreate(BtlStateWork* work)
             list = &gBtl->unitLists[genus];
             for (unit = list->head; unit != NULL; unit = unit->next) {
                 if (unit->datUnit != NULL) {
-                    if (datCalcHasSkill(unit->datUnit, 0x24d) != 0) {
+                    if (datCalcHasSkill(unit->datUnit, SKILL_AUTO_MARAKU) != 0) {
                         hasAttack = 1;
                     }
-                    if (datCalcHasSkill(unit->datUnit, 0x24e) != 0) {
+                    if (datCalcHasSkill(unit->datUnit, SKILL_AUTO_MATARU) != 0) {
                         hasGuard = 1;
                     }
-                    if (datCalcHasSkill(unit->datUnit, 0x24f) != 0) {
+                    if (datCalcHasSkill(unit->datUnit, SKILL_AUTO_MASUKU) != 0) {
                         hasEvasion = 1;
                     }
                 }
@@ -546,15 +550,15 @@ u32 btlMainUpdateStateUnitCreate(BtlStateWork* work)
             list = &gBtl->unitLists[genus];
             for (unit = list->head; unit != NULL; unit = unit->next) {
                 if (unit->datUnit != NULL) {
-                    if (datCalcHasSkill(unit->datUnit, 0x22d) != 0 || datCalcCountEquipmentWithEffect(unit->datUnit, 0xb4) != 0 ||
+                    if (datCalcHasSkill(unit->datUnit, SKILL_AUTO_TARUKAJA) != 0 || datCalcCountEquipmentWithEffect(unit->datUnit, EQUIP_EFFECT_AUTO_TARUKAJA) != 0 ||
                         hasGuard == 1) {
                         FUN_00302380(unit->datUnit, 5, 1);
                     }
-                    if (datCalcHasSkill(unit->datUnit, 0x22e) != 0 || datCalcCountEquipmentWithEffect(unit->datUnit, 0xb5) != 0 ||
+                    if (datCalcHasSkill(unit->datUnit, SKILL_AUTO_RAKUKAJA) != 0 || datCalcCountEquipmentWithEffect(unit->datUnit, EQUIP_EFFECT_AUTO_RAKUKAJA) != 0 ||
                         hasAttack == 1) {
                         FUN_00302380(unit->datUnit, 0x40, 1);
                     }
-                    if (datCalcHasSkill(unit->datUnit, 0x22f) != 0 || datCalcCountEquipmentWithEffect(unit->datUnit, 0xb6) != 0 ||
+                    if (datCalcHasSkill(unit->datUnit, SKILL_AUTO_SUKUKAJA) != 0 || datCalcCountEquipmentWithEffect(unit->datUnit, EQUIP_EFFECT_AUTO_SUKUKAJA) != 0 ||
                         hasEvasion == 1) {
                         FUN_00302380(unit->datUnit, 0x110, 1);
                     }
@@ -568,7 +572,7 @@ u32 btlMainUpdateStateUnitCreate(BtlStateWork* work)
             gBtl->result.rewards[0].count = encounter->rewardCount;
             gBtl->result.rewardCount = 1;
         }
-        btlPacketRegister(btlCameraCreateSetStatePacket(NULL, 2), BTLPACKET_TYPE_0);
+        btlPacketRegister(btlCameraCreateSetStatePacket(NULL, BTLCAMERA_STATE_ENCOUNT), BTLPACKET_TYPE_0);
         if ((gBtl->scriptFlags & 1) == 0) {
             btlFadeStartImmediate();
         }
@@ -601,7 +605,7 @@ void btlMainInitStateUnitLoad(BtlStateWork* work)
     modelUID = 0;
     formationUID = 0;
     unitCount = 0;
-    unit = gBtl->unitLists[1].head;
+    unit = gBtl->unitLists[UNIT_GENUS_EC].head;
     for (next = unit; next != NULL; next = next->next) {
         unitCount++;
     }
@@ -687,7 +691,7 @@ u32 btlMainUpdateStateUnitLoad(BtlStateWork* work)
         {
             btlPacketRegister(btlTargetCreateTargetPacket(gBtl->actionList.head, 0, 0, 0, 0), BTLPACKET_TYPE_1);
         }
-        for (unit = gBtl->unitLists[1].head; unit != ((void*)0); unit = unit->next)
+        for (unit = gBtl->unitLists[UNIT_GENUS_EC].head; unit != ((void*)0); unit = unit->next)
         {
             if ((unit->flags3 & (1 << 3)) != 0)
             {
@@ -780,7 +784,7 @@ u32 btlMainUpdateStateAction(BtlStateWork* work)
                 }
                 unitCount = 0;
                 aliveCount = 0;
-                for (unit = gBtl->unitLists[0].tail; unit != NULL; unit = unit->prev)
+                for (unit = gBtl->unitLists[UNIT_GENUS_PC].tail; unit != NULL; unit = unit->prev)
                 {
                     if (datCalcIsDead(unit->datUnit, 0) != 0)
                     {
@@ -802,11 +806,11 @@ u32 btlMainUpdateStateAction(BtlStateWork* work)
                     gBtl->result.levelSum = (u32)((s32)gBtl->result.levelSum / (s32)gBtl->killCount);
                 }
                 gBtl->result.encountId = btlGetEncountId();
-                for (unit2 = gBtl->unitLists[0].tail; unit2 != NULL; unit2 = unit2->prev)
+                for (unit2 = gBtl->unitLists[UNIT_GENUS_PC].tail; unit2 != NULL; unit2 = unit2->prev)
                 {
                     if (unit2->datUnit != NULL)
                     {
-                        datCalcClearBadStatus(unit2->datUnit, 0xfff7ff7f);
+                        datCalcClearBadStatus(unit2->datUnit, ~(UNIT_BADSTATUS_POISON | UNIT_BADSTATUS_DEAD));
                     }
                 }
                 gBtl->resultHandle = func_001f1ae0(&gBtl->result);
@@ -839,7 +843,7 @@ void btlMainInitStateRevivalMes(BtlStateWork* work)
     packet = btlFormation002b8d60(3, 0xfff);
     packet->actionUID = action->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_0);
-    btlPacketRegister(btlCameraCreateSetStatePacket(((void*)0), 0x24), BTLPACKET_TYPE_0);
+    btlPacketRegister(btlCameraCreateSetStatePacket(((void*)0), BTLCAMERA_STATE_NYXFEATHER), BTLPACKET_TYPE_0);
 }
 // FUN_0029c680
 u32 btlMainUpdateStateRevivalMes(BtlStateWork* work)
@@ -896,11 +900,11 @@ void btlMainInitStateRevival(BtlStateWork* work)
     action = gBtl->actionList.head;
     lastUid = 0;
     formation = btlFormationAllocState(0);
-    btlFormationFormatName(0x1b7, formationName);
+    btlFormationFormatName(SKILL_PLUME_OF_DUSK_1B7, formationName);
     packet = btlFormationCreateNamedPacket(formation, formationName, 0);
     packet->actionUID = action->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
-    sound = btlSoundCreateSkillSEPacket(0x1b7, 0);
+    sound = btlSoundCreateSkillSEPacket(SKILL_PLUME_OF_DUSK_1B7, 0);
     sound->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
     sound->parentUID = packet->uid;
     sound->actionUID = action->uid;
@@ -951,7 +955,7 @@ void btlMainInitStateRevival(BtlStateWork* work)
         packet->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING;
         packet->parentUID = move->uid;
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
-        packet = btlCameraCreateSetStatePacket(unitAction, 0x17);
+        packet = btlCameraCreateSetStatePacket(unitAction, BTLCAMERA_STATE_SKILLEXEC_ONE);
         packet->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING;
         packet->parentUID = move->uid;
         packet->postUpdateWaits[0].type = BTLPACKET_WAIT_PACKET_UID_CALLBACK;
@@ -960,7 +964,7 @@ void btlMainInitStateRevival(BtlStateWork* work)
         packet->actionUID = action->uid;
         btlPacketRegister(packet, BTLPACKET_TYPE_0);
         lastUid = packet->uid;
-        if ((result.otherStatusFlags & 0x80000) && (unit->flags3 & 0x200)) {
+        if ((result.otherStatusFlags & UNIT_BADSTATUS_DEAD) && (unit->flags3 & 0x200)) {
             packet = btlUnitCreateAnimPacket(unit, 0x13, 0, 1.0f, 0);
             packet->waitType = BTLPACKET_WAIT_PACKET_UID_CALLBACK;
             packet->parentUID = move->uid;
@@ -1020,7 +1024,7 @@ u32 btlMainUpdateStateRevival(BtlStateWork* work)
             FUN_001FF370();
         }
         gBtl->flags &= ~0x80;
-        btlPacketRegister(btlCameraCreateSetStatePacket(action, 0x1f), BTLPACKET_TYPE_0);
+        btlPacketRegister(btlCameraCreateSetStatePacket(action, BTLCAMERA_STATE_RESET), BTLPACKET_TYPE_0);
         return BTL_STATE_ACTION;
     }
     return BTL_STATE_NULL;
@@ -1094,7 +1098,7 @@ void btlMainInitStateWin(BtlStateWork* work)
     packet->preUpdateDelay = work->winPacketFrame;
     packet->actionUID = winner->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_0);
-    packet = btlCameraCreateSetStatePacket(winner, 0x20);
+    packet = btlCameraCreateSetStatePacket(winner, BTLCAMERA_STATE_WIN);
     packet->preUpdateDelay = work->winPacketFrame;
     packet->actionUID = winner->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_0);
@@ -1238,7 +1242,7 @@ void btlMainInitStateCondition(BtlStateWork* work)
         }
         if (changed != NULL) {
             action = btlActionFindByUnit(changed);
-            camera = btlCameraCreateSetStatePacket(action, 0x21);
+            camera = btlCameraCreateSetStatePacket(action, BTLCAMERA_STATE_CONDITION);
             camera->actionUID = action->uid;
             camera->preUpdateDelay = 8;
             btlPacketRegister(camera, BTLPACKET_TYPE_0);
@@ -1360,18 +1364,18 @@ void btlMainInitStateEnd(BtlStateWork* work)
 
     if (gBtl->endMode == 1)
     {
-        for (unit = gBtl->unitLists[0].head; unit != NULL; unit = unit->next)
+        for (unit = gBtl->unitLists[UNIT_GENUS_PC].head; unit != NULL; unit = unit->next)
         {
             if (unit->datUnit == NULL)
             {
                 continue;
             }
-            if (datCalcHasSkill(unit->datUnit, 0x25e) != 0)
+            if (datCalcHasSkill(unit->datUnit, SKILL_VICTORY_CRY) != 0)
             {
                 datCalcSetHp(unit->datUnit, datCalcGetMaxHp(unit->datUnit));
                 datCalcSetSp(unit->datUnit, datCalcGetMaxSp(unit->datUnit));
             }
-            else if (datCalcHasSkill(unit->datUnit, 0x25d) != 0)
+            else if (datCalcHasSkill(unit->datUnit, SKILL_COOL_BREEZE) != 0)
             {
                 value = datCalcGetMaxHp(unit->datUnit);
                 datCalcAddHp(unit->datUnit, value * 100 / 0x4e2);
@@ -1408,7 +1412,7 @@ void btlMainInitStateEnd(BtlStateWork* work)
         }
     }
 
-    for (unit = gBtl->unitLists[0].head; unit != NULL; unit = unit->next)
+    for (unit = gBtl->unitLists[UNIT_GENUS_PC].head; unit != NULL; unit = unit->next)
     {
         if (unit->datUnit != NULL)
         {
@@ -1422,14 +1426,14 @@ void btlMainInitStateEnd(BtlStateWork* work)
         data = (DatUnit*)FUN_0016cd60(index);
         switch (data->aiTactic)
         {
-        case 7:
-        case 10:
-            data->aiTactic = 1;
+        case AI_TACTIC_ASSIGN_TARGET:
+        case AI_TACTIC_ORGIA_MODE:
+            data->aiTactic = AI_TACTIC_ACT_FREELY;
             break;
         default:
             if (datGetFlag(0x187) == 0)
             {
-                data->aiTactic = 1;
+                data->aiTactic = AI_TACTIC_ACT_FREELY;
             }
             break;
         }
@@ -2693,7 +2697,7 @@ u32 FUN_002a1710(void* workData)
     if (gBtl->scriptFlags & 8) {
         return result;
     }
-    if (gBtlSkillTable[selector].effectKind == 0x10) {
+    if (gBtlSkillTable[selector].effectKind == BTL_SKILL_EFFECT_ALL_OUT) {
         return result;
     }
     if (action->target.targetedCount < 2 && action->unit->genus != UNIT_GENUS_PC) {

@@ -274,6 +274,9 @@ typedef struct {
 #include "Main/Battle/Data/datEquipment.h"
 #include "Kernel/Kwln/kwln.h"
 #include "libc.h"
+#include "pcId.h"
+#include "GameIds/equipTypes.h"
+#include "g_flags.h"
 
 typedef struct FclShopDelivery {
     u32 unk_00;
@@ -1924,7 +1927,7 @@ u32 FUN_003e6e80(void* contextArg)
         }
         break;
     case 0x23:
-        index = func_0016f490(1);
+        index = func_0016f490(PC_HERO);
         if (300 - index <= 0) {
             shop->state = 0x24;
         } else {
@@ -1968,7 +1971,7 @@ u32 FUN_003e6e80(void* contextArg)
             s32 set = 1;
             result = datGetFlag(0x121f);
             if (result == set) {
-                datSetFlag(0x1407, set);
+                datSetFlag(FLG_HIDE_DATE_HUD, set);
             }
         }
         result = FUN_0017d610(shop->mode);
@@ -3072,7 +3075,7 @@ NmCallback FUN_003e9af0(NmContext *ctx, NmNode *node)
             } else {
                 s32 full = 0;
                 if ((row->item.attrs & 0x1000) != 0) {
-                    if (func_0016f490(1) == 300) {
+                    if (func_0016f490(PC_HERO) == 300) {
                         work->phase = 5;
                         full = 1;
                         sdkSndStartStream(0, 0, 0, 8);
@@ -3232,9 +3235,9 @@ NmCallback FUN_003e9af0(NmContext *ctx, NmNode *node)
                 sdkSndStartStream(0, 0, 0, 7);
                 slot = (s32)(work->picker.quantity.item.attrs & 0xf00) >> 8;
                 equipmentId = work->purchaseId;
-                datSetEquipmentIdx(1, slot, equipmentId);
+                datSetEquipmentIdx(PC_HERO, slot, equipmentId);
                 member = work->party->owner->list.head->obj;
-                FUN_003fd730(1, member);
+                FUN_003fd730(PC_HERO, member);
                 work->phase = 15;
             } else {
                 work->phase = 17;
@@ -3825,7 +3828,7 @@ NmCallback FUN_003eaf90(NmContext *ctx, NmNode *node)
             itemRow = (FclShopListNode *)nmNodeObject(work->seq->list.cursor)->params[1];
             if ((itemRow->flags & 0x40) != 0) {
                 slot = itemRow->item.slot;
-                if (slot == (s16)datGetEquipmentIdx(1, 0)) {
+                if (slot == (s16)datGetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_WEAPON)) {
                     work->phase = 3;
                     break;
                 }

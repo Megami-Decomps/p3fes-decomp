@@ -548,6 +548,13 @@ Use the project types, macros and naming conventions of the surrounding file. Re
 Per-unit compilers and flags belong in `config/compilers.txt` and `config/cflags.txt`, each
 with an evidence comment — never in a stray `#pragma` at file scope without a measurement.
 
+Name the values the game passes around: a skill, persona, item, enemy, element, status bit, battle or camera state, calendar slot,
+field id or AI condition is written with its enumerator (`datCalcHasSkill(unit, SKILL_FIRE_BOOST)`, `unit->genus == UNIT_GENUS_EC`,
+`datCalcChkBadStatus(unit, UNIT_BADSTATUS_DOWN)`), not as a literal. The enums live in `include/GameIds/` (generated from the retail name
+tables by `tools/gen_game_ids.py`; [naming.md](naming.md#game-ids-the-enums-of-includegameids)) and next to the structs that hold them. A
+replacement is by value, so it cannot change a match; `python tools/enum_sites.py` finds and rewrites the literals of a site class, and a
+value with no real name (a placeholder row, `0` meaning "none") stays a number.
+
 ## Permuter and m2c
 
 ```sh

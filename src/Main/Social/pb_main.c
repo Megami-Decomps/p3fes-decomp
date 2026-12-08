@@ -15,6 +15,7 @@
 #include "Main/Social/pb_main.h"
 #include "Battle/battle.h"
 #include "libc.h"
+#include "GameIds/skillIds.h"
 
 
 
@@ -169,9 +170,9 @@ void func_001fc980(PbPersonaEvent* event, u16* result, s32* count)
             continue;
         switch (skill)
         {
-        case 0xc0:
-        case 0xc1:
-        case 0xc2:
+        case SKILL_DIA:
+        case SKILL_DIARAMA:
+        case SKILL_DIARAHAN:
             FUN_0017be10(event->pcId, event->pcId, skill, 0,
                          &hp, &sp, &status);
             printf("hp:%d, sp:%d, bad:%x \n", hp, sp, status);

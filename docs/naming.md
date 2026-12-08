@@ -475,3 +475,33 @@ Weighted by the three populations: about 1.2% of the claim-bearing function name
 partly wrong. "Right" means no evidence contradicts it, not that it is proven (see the audit's confidence column).
 These are floors for the unreviewed regions: namerev1's targeted review found 92 wrong rows (9 from the upstream map,
 50 `inferred`, 5 P4 twins, 28 unclassified camera names) in the modules it read, 62 of them still unfixed.
+
+## Game ids: the enums of `include/GameIds/`
+
+Functions and globals have provenance lines (above); the *values* the game passes around (skill, persona, item, enemy, element,
+status, state, calendar and field ids) are named by enumerators and `#define` sets instead of bare numbers. The names come
+from the retail data, and the generated headers hold identifiers only:
+
+| header | enum / macros | what names it |
+| --- | --- | --- |
+| `skillIds.h` | `SkillId` (`SKILL_AGI`, `SKILL_FIRE_BOOST`, ..., `SKILL_ACTIVE_COUNT` = 0x1d0, `SKILL_COUNT` = 0x270) | 624 rows of the skill name block of `BATTLE/MSG.TBL` (BTL.CVM): the table `gSkillNameTable` points into |
+| `personaIds.h` | `PersonaId` (`PERSONA_ORPHEUS`, ..., `PERSONA_PARTY_FIRST`) | the persona name block (256 rows, `gDatPersonaNames`) |
+| `charIds.h` | `CharId` (`CHAR_ELIZABETH`, `CHAR_CHARIOT`, ...) | the character name block (336 rows, `gDatCharNames`): enemy and boss ids, the index of `gBtlEnemyDataTable` |
+| `arcanaIds.h` | `ArcanaId` | the arcana block (32 rows); replaces a hand enum that skipped Temperance and Devil |
+| `itemIds.h` | `ItemId` (`WEAPON_*` 0.., `ARMOR_*` 1000.., `BOOTS_*` 2000.., `ACCESSORY_*` 3000.., `ITEM_*` 4000.., `KEYITEM_*` 5000..) | the six item name tables of `g_data.c`; `*_FIRST` / `*_END` / `*_COUNT` mark the ranges |
+| `aiConditionIds.h` | `BtlAiConditionId` (`BTLAI_COND_MYHP`, ...) | the 72-record AI condition table of the executable (0x006971b0), the record's own name |
+| `elementIds.h` | `ElementId`, `ELEMENT_MASK_*`, `AFFINITY_*` | read from retail code and data: the passive-skill order (Resist/Null/Repel/Absorb per element), Masakados' exception (Almighty), the skill table's attribute column; the affinity flags take the AI condition names (MYMUKOU, MYHANSYA, MYKYUSYU, MYWEAK) |
+| `hitIds.h` | `BTL_HIT_OUTCOME_*`, `BTL_HIT_KIND_*` | the values `FUN_00309490` / `FUN_0030a740` return (btlAction.h documents them) |
+| `equipEffectIds.h` | `EquipEffectId` | the equipment effects the battle code gives away: HP/SP up (`datCalcGetMaxHp` multiplies the count by the amount) and the skill stand-ins (`datCalcHasSkill(..) || effect`) |
+| `btlSkillData.h` | `BtlSkillCost`, `BtlSkillType`, `BtlSkillDamageClass`, `BtlSkillEffect` | the retail skill table's columns and the switch of `FUN_00303130` (All-Out = effect kind 0x10) |
+
+`python tools/gen_game_ids.py` regenerates the six generated headers (skill, persona, character, arcana, item, AI condition) (`--iso`, `P3_ISO` or `--msg-tbl FILE`; `--check` compares
+with the tree). A row with no text of its own (`0x008`, `0C2`, `blank`, Shift-JIS) is named by its id (`SKILL_008`); the first row of a
+repeated text keeps the plain name and later rows add their id (`SKILL_MARAGIDYNE` = 6, `SKILL_MARAGIDYNE_050`). Names are
+checked against the community tables (Amicitia wiki `Persona_3/Skills`: ids 0x000-0x26F, passives from 0x1D0, Summer Dream 0x115).
+
+`python tools/enum_sites.py` replaces literals by these names. A *site class* is a rule with its evidence (a callee parameter
+named `skillId`, a member documented `See enum 'UnitGenus'`, a ladder of comparisons against 1000/2000/3000/4000/5000, the
+rows of a table whose fields the struct names): the replacement is by value, so the object code cannot change, and
+`tools/verify.py` over every function stays the check. A value with no real name (a placeholder row, `0` as "no id") stays a
+number. What is *not* replaced is listed in the lane notes (`notes/recovery-inventory-41.md`).

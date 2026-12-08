@@ -29,6 +29,7 @@
 #include "datCalendar.h"
 #include "Kosaka/Field/k_shadow.h"
 #include "Main/g_data.h"
+#include "pcId.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 extern u16 sSceneShakeEnabled;
 extern s16 sSceneShakeFrames;
@@ -3306,7 +3307,7 @@ s16* FUN_003bee80(s32 socialLink, s32* count)
 
     arcana = func_0016df30(socialLink);
     n = 0;
-    level = datLevelFromExp(datGetNextExp(1)) & 0xff;
+    level = datLevelFromExp(datGetNextExp(PC_HERO)) & 0xff;
     nextIndex = -1;
     nextLevel = 9999;
     for (i = 1; i < 0x100; i++) {

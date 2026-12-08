@@ -12,6 +12,9 @@
 #include "comuSasoiData.h"
 #include "Main/datSocialLink.h"
 #include "pcId.h"
+#include "GameIds/arcanaIds.h"
+#include "GameIds/aiTactic.h"
+#include "GameIds/equipTypes.h"
 #include "g_flags.h"
 #include "Main/datPairKey.h"
 #include "Main/datShopStockResult.h"
@@ -28,39 +31,6 @@ typedef enum
     SCENARIO_MODE_ANSWER
 } ScenarioMode; 
 
-typedef enum
-{
-    ARCANA_00,
-    ARCANA_FOOL,
-    ARCANA_MAGICIAN,
-    ARCANA_PRIESTESS,
-    ARCANA_EMPRESS,
-    ARCANA_EMPEROR,
-    ARCANA_HIERORPHTANT,
-    ARCANA_LOVERS,
-    ARCANA_CHARIOT,
-    ARCANA_JUSTICE,
-    ARCANA_HERMIT,
-    ARCANA_FORTUNE,
-    ARCANA_STRENGTH,
-    ARCANA_HANGED_MAN,
-    ARCANA_DEATH,
-    ARCANA_TOWER,
-    ARCANA_STAR,
-    ARCANA_MOON,
-    ARCANA_SUN,
-    ARCANA_JUDGMENT,
-    ARCANA_AEON,
-    ARCANA_17,
-    ARCANA_18,
-    ARCANA_19,
-    ARCANA_1A,
-    ARCANA_1B,
-    ARCANA_1C,
-    ARCANA_1D,
-    ARCANA_1E,
-    ARCANA_1F,
-} Arcanas;
 
 typedef enum
 {
@@ -102,41 +72,6 @@ typedef enum
     PHYSICAL_CONDITION_UNK2, // not in final game 
     PHYSICAL_CONDITION_SICK
 } CharacterPhysicalCondition;
-
-typedef enum
-{
-    AI_TACTIC_ACT_FREELY = 1,
-    AI_TACTIC_KNOCK_DOWN,
-    AI_TACTIC_ATTACK_FALLEN,
-    AI_TACTIC_FULL_ASSAULT,
-    AI_TACTIC_HEAL_SUPPORT,
-    AI_TACTIC_CONSERVE_SP,
-    AI_TACTIC_ASSIGN_TARGET,
-    AI_TACTIC_SAME_TARGET,
-    AI_TACTIC_STAND_BY,
-    AI_TACTIC_ORGIA_MODE,
-    AI_TACTIC_MAX
-} AiTactic;
-
-typedef enum
-{
-    EQUIPMENT_TYPE_WEAPON,
-    EQUIPMENT_TYPE_ARMOR,
-    EQUIPMENT_TYPE_BOOTS,
-    EQUIPMENT_TYPE_ACCESSORY
-} EquimentTypes;
-
-typedef enum
-{
-    WEAPON_TYPE_1H_SWORD,
-    WEAPON_TYPE_2H_SWORD,
-    WEAPON_TYPE_AXE,
-    WEAPON_TYPE_FIST,
-    WEAPON_TYPE_SPEAR,
-    WEAPON_TYPE_KNIFE,
-    WEAPON_TYPE_BOW,
-    WEAPON_TYPE_GUN
-} WeaponTypes;
 
 // 6 bytes
 typedef struct DatSocial

@@ -24,6 +24,9 @@
 #include "Main/Social/sfl_panel.h"
 #include "Main/Battle/Panel/bp_tex.h"
 #include "Battle/battle.h"
+#include "pcId.h"
+#include "GameIds/personaIds.h"
+#include "Kosaka/Field/k_majorIds.h"
 
 
 /* Result-resource and data helpers not yet described by public headers. */
@@ -183,7 +186,7 @@ void func_001f3270(KwlnTask* task)
     actionRows = func_00209e70();
     func_00209dd0();
     candidateCount = 0;
-    playerLevel = (s16)(datGetLevel(1) & 0xff);
+    playerLevel = (s16)(datGetLevel(PC_HERO) & 0xff);
     if (datGetScenarioMode() != 0) {
         baseLevel = playerLevel;
         if (baseLevel >= 0x19 && (u32)baseLevel < 0x23) {
@@ -404,7 +407,7 @@ void func_001f3270(KwlnTask* task)
     }
     for (i = 0; i < selectedCount; i++) {
         cardLevel = gPersonaTable[cardIds[i]].baseLevel;
-        if ((datGetLevel(1) & 0xff) < cardLevel) {
+        if ((datGetLevel(PC_HERO) & 0xff) < cardLevel) {
             cardFlags[i] |= 1;
         }
     }
@@ -599,7 +602,7 @@ void func_001f3270(KwlnTask* task)
             case 0:
                 out->data.blank.majorId = 2;
                 break;
-            case 1:
+            case FLD_MAJOR_CITY:
                 out->data.blank.majorId = 0;
                 break;
             case 2:
@@ -670,7 +673,7 @@ void func_001f4650(KwlnTask *task, const BrCardSetupParams *params)
         count = FUN_001756f0() & 0xffff;
         for (i = 0; i < count; i++) {
             persona = datPersonaGetHeroPersona((s16)i);
-            if (persona->id == 0x2e) break;
+            if (persona->id == PERSONA_PIXIE) break;
         }
         if (i == count) {
             work->variant = 1;
@@ -801,7 +804,7 @@ void func_001f4a00(void)
     rates = func_00209e80();
     speed = func_00209e90();
     work->flags |= 0x20;
-    persona = datPersonaGetByPcId(1);
+    persona = datPersonaGetByPcId(PC_HERO);
     FUN_00173660(persona, 4);
     datPersonaGetLevel(persona);
     sflScriptConfigureCommandBuffer((u32)work->card.scriptBuffer, 0x400);

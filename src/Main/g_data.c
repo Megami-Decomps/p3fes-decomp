@@ -16,6 +16,8 @@
 #include "Scene/mt_sceneFunc.h"
 #include "comuTable.h"
 #include "comuSasoi.h"
+#include "GameIds/itemIds.h"
+#include "pcId.h"
 
 
 
@@ -515,7 +517,7 @@ static inline void* datGetResource0_impl(s16 id)
 }
 static inline void* datGetResource1_impl(s16 id)
 {
-    if (id >= 1000 && id < 2000)
+    if (id >= ARMOR_FIRST && id < BOOTS_FIRST)
     {
         return &gDatResource1Table[id - 1000];
     }
@@ -523,7 +525,7 @@ static inline void* datGetResource1_impl(s16 id)
 }
 static inline void* datGetResource2_impl(s16 id)
 {
-    if (id >= 2000 && id < 3000)
+    if (id >= BOOTS_FIRST && id < ACCESSORY_FIRST)
     {
         return &gDatResource2Table[id - 2000];
     }
@@ -531,7 +533,7 @@ static inline void* datGetResource2_impl(s16 id)
 }
 static inline void* datGetResource3_impl(s16 id)
 {
-    if (id >= 3000 && id < 4000)
+    if (id >= ACCESSORY_FIRST && id < ITEM_FIRST)
     {
         return &gDatResource3Table[id - 3000];
     }
@@ -547,22 +549,22 @@ static inline void* datGetResource4_impl(s16 id)
 }
 static inline void* datGetResource_impl(s16 id, s32* category)
 {
-    if (id < 1000)
+    if (id < ARMOR_FIRST)
     {
         *category = 0;
         return datGetResource0_impl(id);
     }
-    if (id < 2000)
+    if (id < BOOTS_FIRST)
     {
         *category = 1;
         return datGetResource1_impl(id);
     }
-    if (id < 3000)
+    if (id < ACCESSORY_FIRST)
     {
         *category = 2;
         return datGetResource2_impl(id);
     }
-    if (id < 4000)
+    if (id < ITEM_FIRST)
     {
         *category = 3;
         return datGetResource3_impl(id);
@@ -3077,7 +3079,7 @@ void* func_00170d60(s16 id)
 // FUN_00170da0
 void* func_00170da0(s16 id)
 {
-    if (id >= 1000 && id < 2000)
+    if (id >= ARMOR_FIRST && id < BOOTS_FIRST)
     {
         return &gDatResource1Table[id - 1000];
     }
@@ -3087,7 +3089,7 @@ void* func_00170da0(s16 id)
 // FUN_00170df0
 void* func_00170df0(s16 id)
 {
-    if (id >= 2000 && id < 3000)
+    if (id >= BOOTS_FIRST && id < ACCESSORY_FIRST)
     {
         return &gDatResource2Table[id - 2000];
     }
@@ -3097,7 +3099,7 @@ void* func_00170df0(s16 id)
 // FUN_00170e40
 void* func_00170e40(s16 id)
 {
-    if (id >= 3000 && id < 4000)
+    if (id >= ACCESSORY_FIRST && id < ITEM_FIRST)
     {
         return &gDatResource3Table[id - 3000];
     }
@@ -3124,23 +3126,23 @@ void* func_00170ed0(s16 id, s32* category)
 s16 func_00171060(s16 id)
 {
     id = (s16)id;
-    if (id < 1000)
+    if (id < ARMOR_FIRST)
     {
         return id;
     }
-    if (id < 2000)
+    if (id < BOOTS_FIRST)
     {
         return id - 1000;
     }
-    if (id < 3000)
+    if (id < ACCESSORY_FIRST)
     {
         return id - 2000;
     }
-    if (id < 4000)
+    if (id < ITEM_FIRST)
     {
         return id - 3000;
     }
-    if (id < 5000)
+    if (id < KEYITEM_FIRST)
     {
         return id - 4000;
     }
@@ -3904,23 +3906,23 @@ static const char *const sDatKeyItemNames[130] = // 005e2e60
 const char* func_00171110(s16 id, s16 field)
 {
     s32 idValue = id;
-    if (idValue < 1000)
+    if (idValue < ARMOR_FIRST)
     {
         return sDatWeaponNames[idValue][field];
     }
-    if (idValue < 2000)
+    if (idValue < BOOTS_FIRST)
     {
         return sDatArmorNames[idValue - 1000][field];
     }
-    if (idValue < 3000)
+    if (idValue < ACCESSORY_FIRST)
     {
         return sDatFootwearNames[idValue - 2000][field];
     }
-    if (idValue < 4000)
+    if (idValue < ITEM_FIRST)
     {
         return sDatAccessoryNames[idValue - 3000];
     }
-    if (idValue < 5000)
+    if (idValue < KEYITEM_FIRST)
     {
         return sDatConsumableNames[idValue - 4000];
     }
@@ -3930,19 +3932,19 @@ const char* func_00171110(s16 id, s16 field)
 // FUN_00171250
 u32 func_00171250(s16 id)
 {
-    if (id < 1000)
+    if (id < ARMOR_FIRST)
     {
         return 0;
     }
-    if (id < 2000)
+    if (id < BOOTS_FIRST)
     {
         return 1;
     }
-    if (id < 3000)
+    if (id < ACCESSORY_FIRST)
     {
         return 2;
     }
-    if (id < 4000)
+    if (id < ITEM_FIRST)
     {
         return 3;
     }
@@ -4074,24 +4076,24 @@ u32 func_001715f0(s16 id)
     s32 tableIndex = 0;
 
     id = (s16)id;
-    if (id >= 4000)
+    if (id >= ITEM_FIRST)
     {
         return 0;
     }
 
-    if (id < 1000)
+    if (id < ARMOR_FIRST)
     {
         category = 0;
     }
-    else if (id < 2000)
+    else if (id < BOOTS_FIRST)
     {
         category = 1;
     }
-    else if (id < 3000)
+    else if (id < ACCESSORY_FIRST)
     {
         category = 2;
     }
-    else if (id < 4000)
+    else if (id < ITEM_FIRST)
     {
         category = 3;
     }
@@ -4704,7 +4706,7 @@ void FUN_001727e0(void)
 void FUN_00172820(s32 pcId)
 {
     gGlobalWork.flags[0x4c] |= 0x400;
-    datSetPhysicalCondition(1, pcId);
+    datSetPhysicalCondition(PC_HERO, pcId);
 }
 
 /* measured: FUN_00172860 nd 10 -> 0 */
@@ -5188,7 +5190,7 @@ void FUN_00173040(s32 slot)
         const u8* entryCountSlot = &record->entryValues[itemIndex];
         itemId = *entryIdSlot;
         count = *entryCountSlot;
-        if (itemId >= 4000)
+        if (itemId >= ITEM_FIRST)
         {
             func_00170860(-1, itemId, count);
         }

@@ -21,6 +21,8 @@
 #include "Kosaka/k_support.h"
 #include "Yajima/y_misc.h"
 #include "rwEngineCalls.h"
+#include "Kosaka/Field/k_majorIds.h"
+#include "Kosaka/Field/k_minorIds.h"
 
 
 /* RenderWare's retail globals place memFuncs at absolute offset 0x178. */
@@ -912,11 +914,11 @@ void func_001a9850(void)
     }
     else
     {
-        if ((gMtScene->fldMajorId == 7 && gMtScene->fldMinorId == 6) ||
-            (gMtScene->fldMajorId == 8 && gMtScene->fldMinorId == 1) ||
-            (gMtScene->fldMajorId == 9 && gMtScene->fldMinorId == 1))
+        if ((gMtScene->fldMajorId == FLD_MAJOR_DORM && gMtScene->fldMinorId == FLD_MINOR_DORM_MEETING_ROOM) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_PAULOWNIA_MALL && gMtScene->fldMinorId == FLD_MINOR_PAULOWNIA_MALL_MALL) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_STRIP_MALL && gMtScene->fldMinorId == FLD_MINOR_STRIP_MALL_MALL))
         {
-            if (datGetTime() == 8)
+            if (datGetTime() == CALENDAR_TIME_DARK_HOUR)
             {
                 H_Snd_PlayBgm(0x47, 1);
                 return;
@@ -932,7 +934,7 @@ void func_001a9850(void)
             H_Snd_StopBgmFade(0x14);
             return;
         }
-        if (gMtScene->fldMajorId == 0x1f)
+        if (gMtScene->fldMajorId == FLD_MAJOR_MONORAIL)
         {
             H_Snd_PlayBgm(0x14, 1);
             return;
@@ -942,7 +944,7 @@ void func_001a9850(void)
             H_Snd_PlayBgm(0x14, 1);
             return;
         }
-        if (gMtScene->fldMajorId == 0x21)
+        if (gMtScene->fldMajorId == FLD_MAJOR_FOREST)
         {
             H_Snd_StopBgmFade(0x14);
             return;
@@ -957,40 +959,40 @@ void func_001a9850(void)
             H_Snd_PlayBgm(0x15, 1);
             return;
         }
-        if (gMtScene->fldMajorId == 0x25)
+        if (gMtScene->fldMajorId == FLD_MAJOR_MOONLIGHT_BRIDGE)
         {
             H_Snd_PlayBgm(0x47, 1);
             return;
         }
-        if (gMtScene->fldMajorId == 0xe && gMtScene->fldMinorId == 5)
+        if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             H_Snd_StopBgmFade(0x14);
             return;
         }
-        if ((gMtScene->fldMajorId == 8 && gMtScene->fldMinorId == 3) ||
+        if ((gMtScene->fldMajorId == FLD_MAJOR_PAULOWNIA_MALL && gMtScene->fldMinorId == FLD_MINOR_PAULOWNIA_MALL_VELVET_ROOM) ||
             (gMtScene->fldMajorId == 5 && gMtScene->fldMinorId == 3))
         {
             H_Snd_PlayBgm(0x36, 1);
             return;
         }
-        if (gMtScene->fldMajorId == 8 && gMtScene->fldMinorId == 9)
+        if (gMtScene->fldMajorId == FLD_MAJOR_PAULOWNIA_MALL && gMtScene->fldMinorId == FLD_MINOR_PAULOWNIA_MALL_BACK_ALLEY)
         {
             H_Snd_StopBgmFade(0x14);
             return;
         }
-        if (gMtScene->fldMajorId == 7 && gMtScene->fldMinorId == 1 && (datGetTime() <= 1 || datGetTime() >= 7))
+        if (gMtScene->fldMajorId == FLD_MAJOR_DORM && gMtScene->fldMinorId == FLD_MINOR_DORM_YOUR_ROOM && (datGetTime() <= 1 || datGetTime() >= 7))
         {
             H_Snd_StopBgmFade(0x14);
             return;
         }
-        if ((gMtScene->fldMajorId == 8 && gMtScene->fldMinorId == 2) ||
+        if ((gMtScene->fldMajorId == FLD_MAJOR_PAULOWNIA_MALL && gMtScene->fldMinorId == FLD_MINOR_PAULOWNIA_MALL_CLUB_ESCAPADE) ||
             (gMtScene->fldMajorId == 5 && gMtScene->fldMinorId == 2))
         {
             H_Snd_PlayBgm(0x57, 1);
             return;
         }
-        if (gMtScene->fldMajorId == 8 || gMtScene->fldMajorId == 9 || gMtScene->fldMajorId == 0xa ||
-            gMtScene->fldMajorId == 0xc || (gMtScene->fldMajorId == 7 && gMtScene->fldMinorId == 9))
+        if (gMtScene->fldMajorId == FLD_MAJOR_PAULOWNIA_MALL || gMtScene->fldMajorId == FLD_MAJOR_STRIP_MALL || gMtScene->fldMajorId == FLD_MAJOR_STATION ||
+            gMtScene->fldMajorId == FLD_MAJOR_SHRINE || (gMtScene->fldMajorId == FLD_MAJOR_DORM && gMtScene->fldMinorId == FLD_MINOR_DORM_ENTRANCE))
         {
             if (clndIsDateInRange(4, 5, 12, 31) == 1 || clndIsDateInRange(3, 1, 3, 5) == 1)
             {
@@ -1008,12 +1010,12 @@ void func_001a9850(void)
             H_Snd_PlayBgm(0x19, 1);
             return;
         }
-        else if (gMtScene->fldMajorId == 0xe)
+        else if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO)
         {
             H_Snd_PlayBgm(0x20, 1);
             return;
         }
-        else if (gMtScene->fldMajorId == 6)
+        else if (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL)
         {
             if (clndIsDateInRange(4, 5, 8, 31) == 1 || clndIsDateInRange(3, 1, 3, 5) == 1)
             {
@@ -1031,7 +1033,7 @@ void func_001a9850(void)
                 return;
             }
         }
-        else if (gMtScene->fldMajorId == 7)
+        else if (gMtScene->fldMajorId == FLD_MAJOR_DORM)
         {
             if (clndIsDateInRange(4, 5, 12, 31) == 1)
             {
@@ -1054,7 +1056,7 @@ void func_001a9850(void)
             H_Snd_PlayBgm(0x4d, 1);
             return;
         }
-        else if (gMtScene->fldMajorId == 0x27 && gMtScene->fldMinorId == 1)
+        else if (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 1)
         {
             H_Snd_PlayBgm(0x65, 1);
         }
@@ -1064,104 +1066,104 @@ void func_001a9850(void)
 // FUN_001aa1b0
 void func_001aa1b0(void)
 {
-    if (((gMtScene->fldMajorId == 6 && gMtScene->fldMinorId == 1) ||
-         (gMtScene->fldMajorId == 6 && gMtScene->fldMinorId == 3) ||
-         (gMtScene->fldMajorId == 6 && gMtScene->fldMinorId == 4) ||
-         (gMtScene->fldMajorId == 6 && gMtScene->fldMinorId == 7) ||
-         (gMtScene->fldMajorId == 6 && gMtScene->fldMinorId == 0xb) ||
-         (gMtScene->fldMajorId == 6 && gMtScene->fldMinorId == 0x14)) &&
-        (datGetTime() == 1 || datGetTime() == 3 || datGetTime() == 5))
+    if (((gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && gMtScene->fldMinorId == FLD_MINOR_SCHOOL_MAIN_LOBBY) ||
+         (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && gMtScene->fldMinorId == FLD_MINOR_SCHOOL_CLASSROOM_2F) ||
+         (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && gMtScene->fldMinorId == FLD_MINOR_SCHOOL_HALLWAY_2F) ||
+         (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && gMtScene->fldMinorId == FLD_MINOR_SCHOOL_HALLWAY_1F) ||
+         (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && gMtScene->fldMinorId == FLD_MINOR_SCHOOL_HALLWAY_1F_11) ||
+         (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && gMtScene->fldMinorId == FLD_MINOR_SCHOOL_HALLWAY_1F_20)) &&
+        (datGetTime() == CALENDAR_TIME_EARLY_MORNING || datGetTime() == CALENDAR_TIME_LUNCH || datGetTime() == CALENDAR_TIME_AFTER_SCHOOL))
     {
         func_0010a410(4, "ENV_001.ADX");
         return;
     }
 
-    if (((gMtScene->fldMajorId == 6 && gMtScene->fldMinorId == 2) ||
-         (gMtScene->fldMajorId == 6 && gMtScene->fldMinorId == 5) ||
-         (gMtScene->fldMajorId == 6 && gMtScene->fldMinorId == 0x10)) &&
-        (datGetTime() == 5 || datGetTime() == 3) &&
+    if (((gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && gMtScene->fldMinorId == FLD_MINOR_SCHOOL_ENTRANCEWAY) ||
+         (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && gMtScene->fldMinorId == FLD_MINOR_SCHOOL_ROOFTOP) ||
+         (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && gMtScene->fldMinorId == FLD_MINOR_SCHOOL_CORRIDOR_1F)) &&
+        (datGetTime() == CALENDAR_TIME_AFTER_SCHOOL || datGetTime() == CALENDAR_TIME_LUNCH) &&
         FUN_0017e480(7, 0x12, 9, 0x14) == 1)
     {
         func_0010a410(4, "ENV_003.ADX");
         return;
     }
 
-    if (gMtScene->fldMajorId == 7 && gMtScene->fldMinorId == 1 &&
-        (datGetTime() == 4 || datGetTime() == 5 || datGetTime() == 6 || datGetTime() == 7) &&
+    if (gMtScene->fldMajorId == FLD_MAJOR_DORM && gMtScene->fldMinorId == FLD_MINOR_DORM_YOUR_ROOM &&
+        (datGetTime() == CALENDAR_TIME_AFTERNOON || datGetTime() == CALENDAR_TIME_AFTER_SCHOOL || datGetTime() == CALENDAR_TIME_EVENING || datGetTime() == CALENDAR_TIME_LATE_NIGHT) &&
         FUN_0017e480(9, 0x12, 9, 0x12) == 1)
     {
         func_0010a410(4, "ENV_007.ADX");
         return;
     }
 
-    if (gMtScene->fldMajorId == 7 && gMtScene->fldMinorId == 1 &&
-        datGetTime() == 4 &&
+    if (gMtScene->fldMajorId == FLD_MAJOR_DORM && gMtScene->fldMinorId == FLD_MINOR_DORM_YOUR_ROOM &&
+        datGetTime() == CALENDAR_TIME_AFTERNOON &&
         FUN_0017e480(7, 0x12, 9, 0x14) == 1)
     {
         func_0010a410(4, "ENV_003.ADX");
         return;
     }
 
-    if (gMtScene->fldMajorId == 7 && gMtScene->fldMinorId == 1 && datGetTime() == 7)
+    if (gMtScene->fldMajorId == FLD_MAJOR_DORM && gMtScene->fldMinorId == FLD_MINOR_DORM_YOUR_ROOM && datGetTime() == CALENDAR_TIME_LATE_NIGHT)
     {
         func_0010a410(4, "ENV_008.ADX");
         return;
     }
 
-    if (gMtScene->fldMajorId == 7 && gMtScene->fldMinorId == 1 && datGetTime() == 1)
+    if (gMtScene->fldMajorId == FLD_MAJOR_DORM && gMtScene->fldMinorId == FLD_MINOR_DORM_YOUR_ROOM && datGetTime() == CALENDAR_TIME_EARLY_MORNING)
     {
         func_0010a410(4, "ENV_005.ADX");
         return;
     }
 
-    if (((gMtScene->fldMajorId == 7 && gMtScene->fldMinorId == 9) ||
-         (gMtScene->fldMajorId == 9 && gMtScene->fldMinorId == 1) ||
-         (gMtScene->fldMajorId == 9 && gMtScene->fldMinorId == 2) ||
-         (gMtScene->fldMajorId == 9 && gMtScene->fldMinorId == 7) ||
-         (gMtScene->fldMajorId == 0xc && gMtScene->fldMinorId == 1)) &&
-        (datGetTime() == 5 || datGetTime() == 4) &&
+    if (((gMtScene->fldMajorId == FLD_MAJOR_DORM && gMtScene->fldMinorId == FLD_MINOR_DORM_ENTRANCE) ||
+         (gMtScene->fldMajorId == FLD_MAJOR_STRIP_MALL && gMtScene->fldMinorId == FLD_MINOR_STRIP_MALL_MALL) ||
+         (gMtScene->fldMajorId == FLD_MAJOR_STRIP_MALL && gMtScene->fldMinorId == FLD_MINOR_STRIP_MALL_STATION) ||
+         (gMtScene->fldMajorId == FLD_MAJOR_STRIP_MALL && gMtScene->fldMinorId == FLD_MINOR_STRIP_MALL_MALL_07) ||
+         (gMtScene->fldMajorId == FLD_MAJOR_SHRINE && gMtScene->fldMinorId == 1)) &&
+        (datGetTime() == CALENDAR_TIME_AFTER_SCHOOL || datGetTime() == CALENDAR_TIME_AFTERNOON) &&
         FUN_0017e480(7, 0x12, 9, 0x14) == 1)
     {
         func_0010a410(4, "ENV_003.ADX");
         return;
     }
 
-    if (((gMtScene->fldMajorId == 6 && gMtScene->fldMinorId == 2) ||
-         (gMtScene->fldMajorId == 6 && gMtScene->fldMinorId == 0x10) ||
-         (gMtScene->fldMajorId == 7 && gMtScene->fldMinorId == 9) ||
-         (gMtScene->fldMajorId == 0xc && gMtScene->fldMinorId == 1)) &&
-        (datGetTime() == 5 || datGetTime() == 4 || datGetTime() == 6 || datGetTime() == 7) &&
+    if (((gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && gMtScene->fldMinorId == FLD_MINOR_SCHOOL_ENTRANCEWAY) ||
+         (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && gMtScene->fldMinorId == FLD_MINOR_SCHOOL_CORRIDOR_1F) ||
+         (gMtScene->fldMajorId == FLD_MAJOR_DORM && gMtScene->fldMinorId == FLD_MINOR_DORM_ENTRANCE) ||
+         (gMtScene->fldMajorId == FLD_MAJOR_SHRINE && gMtScene->fldMinorId == 1)) &&
+        (datGetTime() == CALENDAR_TIME_AFTER_SCHOOL || datGetTime() == CALENDAR_TIME_AFTERNOON || datGetTime() == CALENDAR_TIME_EVENING || datGetTime() == CALENDAR_TIME_LATE_NIGHT) &&
         FUN_0017e480(0xa, 0x10, 0xb, 0x19) == 1)
     {
         func_0010a410(4, "ENV_004.ADX");
         return;
     }
 
-    if (gMtScene->fldMajorId == 6 && datGetFlag(0xe60) == 1)
+    if (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && datGetFlag(0xe60) == 1)
     {
         func_0010a410(4, "ENV_008.ADX");
         return;
     }
 
-    if (gMtScene->fldMajorId == 0x0e && gMtScene->fldMinorId == 1)
+    if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_FISHING_AREA)
     {
         func_0010a410(4, "ENV_050.ADX");
         return;
     }
 
-    if (gMtScene->fldMajorId == 0x0e && gMtScene->fldMinorId == 5)
+    if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
     {
         func_0010a410(4, "ENV_011.ADX");
         return;
     }
 
-    if (gMtScene->fldMajorId == 0x21 && gMtScene->fldMinorId == 1)
+    if (gMtScene->fldMajorId == FLD_MAJOR_FOREST && gMtScene->fldMinorId == 1)
     {
         func_0010a410(4, "ENV_010.ADX");
         return;
     }
 
-    if (gMtScene->fldMajorId == 0x21)
+    if (gMtScene->fldMajorId == FLD_MAJOR_FOREST)
     {
         func_0010a410(4, "ENV_054.ADX");
         return;

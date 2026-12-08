@@ -298,7 +298,7 @@ static inline void H_SfdPlay_Release(HSfd* work)
         work->renderTarget = NULL;
     }
 
-    datSetFlag(0x1407, 0);
+    datSetFlag(FLG_HIDE_DATE_HUD, 0);
     work->stateTimer = 0;
     work->state = HSFD_STATE_IDLE;
 }
@@ -387,7 +387,7 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
         {
             printf("##### MOVIE START #####\n");
             H_Pad_IgnoreRumbleCallback(0, -1, 0, -1);
-            datSetFlag(0x1407, 1);
+            datSetFlag(FLG_HIDE_DATE_HUD, 1);
             work->usesLoopPlayer = gSfdMovieTable[work->id].usesLoopPlayer;
             params = &work->params;
             memset(params, 0, sizeof(*params));
@@ -758,7 +758,7 @@ void H_SfdPlay_DestroyTask(KwlnTask* sfdPlayTask)
         work->renderTarget = NULL;
     }
 
-    datSetFlag(0x1407, 0);
+    datSetFlag(FLG_HIDE_DATE_HUD, 0);
 
     if (work->isStart == 0)
     {

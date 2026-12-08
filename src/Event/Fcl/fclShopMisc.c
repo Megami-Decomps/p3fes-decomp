@@ -6,6 +6,10 @@
 #include "Main/datPairKey.h"
 #include "Kernel/Kwln/kwln.h"
 #include "libc.h"
+#include "GameIds/itemIds.h"
+#include "pcId.h"
+#include "datCalendar.h"
+#include "GameIds/arcanaIds.h"
 
 void H_Maestro_00111c50(KwlnTask* hmaestroTask);
 
@@ -414,7 +418,7 @@ static FclShopListEntry sFclShopWeaponJourneyRegularStockRow0Entries[1] = // 007
 };
 static FclShopListEntry sFclShopWeaponJourneyRegularStockRow2Entries[1] = // 007cd7e8
 {
-    { 1086, 0, 0, 0, -1, 0 },
+    { ARMOR_BASEBALL_JERSEY, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopWeaponJourneyStock1Row0Entries[1] = // 007cd7f0
 {
@@ -434,35 +438,35 @@ static FclShopListEntry sFclShopDrugstoreJourneyRegularStockRow0Entries[1] = // 
 };
 static FclShopListEntry sFclShopAntiqueJourneyRegularStockRow0Entries[1] = // 007cd810
 {
-    { 199, 0, 0, 0, -1, 0 },
+    { WEAPON_ALBIREO, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopAntiqueJourneyCatalogRow1Entries[1] = // 007cd818
 {
-    { 205, 0, 0, 0, -1, 0 },
+    { WEAPON_GRENADE_LAUNCHER, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopAntiqueJourneyCatalogRow2Entries[1] = // 007cd820
 {
-    { 194, 0, 0, 0, -1, 0 },
+    { WEAPON_ORGONE_RIFLE, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopAntiqueJourneyCatalogRow3Entries[1] = // 007cd828
 {
-    { 200, 0, 0, 0, -1, 0 },
+    { WEAPON_MEDUSA, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopAntiqueJourneyCatalogRow4Entries[1] = // 007cd830
 {
-    { 206, 0, 0, 0, -1, 0 },
+    { WEAPON_RAILGUN, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopAntiqueJourneyCatalogRow5Entries[1] = // 007cd838
 {
-    { 196, 0, 0, 0, -1, 0 },
+    { WEAPON_KISS_OF_ATHENA, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopAntiqueJourneyCatalogRow6Entries[1] = // 007cd840
 {
-    { 195, 0, 0, 0, -1, 0 },
+    { WEAPON_MAXIMA_SNIPER, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopAntiqueJourneyCatalogRow7Entries[1] = // 007cd848
 {
-    { 197, 0, 0, 0, -1, 0 },
+    { WEAPON_PANDEMONIUM, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopWeaponAnswerRegularStockRow0Entries[1] = // 007cd850
 {
@@ -486,49 +490,49 @@ static FclShopListEntry sFclShopDrugstoreAnswerRegularStockRow0Entries[1] = // 0
 };
 static FclShopListEntry sFclShopAntiqueAnswerRegularStockRow0Entries[1] = // 007cd878
 {
-    { 199, 0, 0, 0, -1, 0 },
+    { WEAPON_ALBIREO, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopAntiqueAnswerCatalogRow1Entries[1] = // 007cd880
 {
-    { 205, 0, 0, 0, -1, 0 },
+    { WEAPON_GRENADE_LAUNCHER, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopAntiqueAnswerCatalogRow2Entries[1] = // 007cd888
 {
-    { 194, 0, 0, 0, -1, 0 },
+    { WEAPON_ORGONE_RIFLE, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopAntiqueAnswerCatalogRow3Entries[1] = // 007cd890
 {
-    { 200, 0, 0, 0, -1, 0 },
+    { WEAPON_MEDUSA, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopAntiqueAnswerCatalogRow4Entries[1] = // 007cd898
 {
-    { 206, 0, 0, 0, -1, 0 },
+    { WEAPON_RAILGUN, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopAntiqueAnswerCatalogRow5Entries[1] = // 007cd8a0
 {
-    { 196, 0, 0, 0, -1, 0 },
+    { WEAPON_KISS_OF_ATHENA, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopAntiqueAnswerCatalogRow6Entries[1] = // 007cd8a8
 {
-    { 195, 0, 0, 0, -1, 0 },
+    { WEAPON_MAXIMA_SNIPER, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopAntiqueAnswerCatalogRow7Entries[1] = // 007cd8b0
 {
-    { 197, 0, 0, 0, -1, 0 },
+    { WEAPON_PANDEMONIUM, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopLotJourneyRegularStockRow0Entries[1] = // 007cd8b8
 {
-    { 4012, 0, 0, 0, -1, 0 },
+    { ITEM_MUSCLE_DRINK, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopWeaponJourneyRegularStockRow1Entries[7] = // 006a99d0
 {
-    { 1081, 0, 0, 0, -1, 0 },
-    { 1082, 0, 0, 0, -1, 0 },
-    { 1083, 0, 0, 0, -1, 0 },
-    { 1084, 0, 0, 0, -1, 0 },
-    { 1085, 0, 0, 0, -1, 0 },
-    { 1086, 0, 0, 0, -1, 0 },
-    { 1088, 0, 0, 0, -1, 0 },
+    { ARMOR_BLUE_SHORTS, 0, 0, 0, -1, 0 },
+    { ARMOR_PINK_BIKINI, 0, 0, 0, -1, 0 },
+    { ARMOR_BLUE_SWIMWEAR, 0, 0, 0, -1, 0 },
+    { ARMOR_ELEGANT_BIKINI, 0, 0, 0, -1, 0 },
+    { ARMOR_SKY_SUNDRESS, 0, 0, 0, -1, 0 },
+    { ARMOR_BASEBALL_JERSEY, 0, 0, 0, -1, 0 },
+    { ARMOR_RED_SHORTS, 0, 0, 0, -1, 0 },
 };
 static FclShopStockRow sFclShopWeaponJourneyRegularStockRows[3] = // 006a9a10
 {
@@ -560,170 +564,170 @@ static FclShopTier sFclShopWeaponJourneyTiers[11] = // 006a9a90
 };
 static FclShopListEntry sFclShopWeaponJourneyCatalogRow0Entries[7] = // 006a9bf0
 {
-    { 7, 0, 0, 0, -1, 0 },
-    { 46, 0, 0, 0, -1, 0 },
-    { 160, 0, 0, 0, -1, 0 },
-    { 1010, 0, 0, 0, -1, 0 },
-    { 1011, 0, 0, 0, -1, 0 },
-    { 2010, 0, 0, 0, -1, 0 },
-    { 2011, 0, 0, 0, -1, 0 },
+    { WEAPON_KISHIDO_BLADE, 0, 0, 0, -1, 0 },
+    { WEAPON_GLADIUS, 0, 0, 0, -1, 0 },
+    { WEAPON_SHORT_BOW, 0, 0, 0, -1, 0 },
+    { ARMOR_RASH_GUARD, 0, 0, 0, -1, 0 },
+    { ARMOR_CAMO_SHIRT, 0, 0, 0, -1, 0 },
+    { BOOTS_RUBBER_SOLE, 0, 0, 0, -1, 0 },
+    { BOOTS_HIGH_TECH_SANDALS, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopWeaponJourneyCatalogRow1Entries[8] = // 006a9c30
 {
-    { 13, 0, 0, 0, -1, 0 },
-    { 38, 0, 0, 0, -1, 0 },
-    { 73, 0, 0, 0, -1, 0 },
-    { 166, 0, 0, 0, -1, 0 },
-    { 1014, 0, 0, 0, -1, 0 },
-    { 1012, 0, 0, 0, -1, 0 },
-    { 2012, 0, 0, 0, -1, 0 },
-    { 2013, 0, 0, 0, -1, 0 },
+    { WEAPON_BASTARD_SWORD, 0, 0, 0, -1, 0 },
+    { WEAPON_SABER, 0, 0, 0, -1, 0 },
+    { WEAPON_BRASS_KNUCKLES, 0, 0, 0, -1, 0 },
+    { WEAPON_SIRENS_SONG, 0, 0, 0, -1, 0 },
+    { ARMOR_AMENITY_SUIT, 0, 0, 0, -1, 0 },
+    { ARMOR_BULLETPROOF_SHIRT, 0, 0, 0, -1, 0 },
+    { BOOTS_LEATHER_BOOTS, 0, 0, 0, -1, 0 },
+    { BOOTS_INLINE_SKATES, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopWeaponJourneyCatalogRow2Entries[8] = // 006a9c70
 {
-    { 28, 0, 0, 0, -1, 0 },
-    { 33, 0, 0, 0, -1, 0 },
-    { 65, 0, 0, 0, -1, 0 },
-    { 173, 0, 0, 0, -1, 0 },
-    { 1013, 0, 0, 0, -1, 0 },
-    { 1019, 0, 0, 0, -1, 0 },
-    { 2014, 0, 0, 0, -1, 0 },
-    { 2015, 0, 0, 0, -1, 0 },
+    { WEAPON_RAIKOU, 0, 0, 0, -1, 0 },
+    { WEAPON_ELEGANT_FLEURET, 0, 0, 0, -1, 0 },
+    { WEAPON_SONIC_FIST, 0, 0, 0, -1, 0 },
+    { WEAPON_SHIGETOU_YUMI, 0, 0, 0, -1, 0 },
+    { ARMOR_METAL_PROTECTOR, 0, 0, 0, -1, 0 },
+    { ARMOR_MASTERS_GARMENT, 0, 0, 0, -1, 0 },
+    { BOOTS_MECHANICAL_GETA, 0, 0, 0, -1, 0 },
+    { BOOTS_COMBAT_BOOTS, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopWeaponJourneyCatalogRow3Entries[8] = // 006a9cb0
 {
-    { 8, 0, 0, 0, -1, 0 },
-    { 40, 0, 0, 0, -1, 0 },
-    { 77, 0, 0, 0, -1, 0 },
-    { 161, 0, 0, 0, -1, 0 },
-    { 1020, 0, 0, 0, -1, 0 },
-    { 1021, 0, 0, 0, -1, 0 },
-    { 2016, 0, 0, 0, -1, 0 },
-    { 2017, 0, 0, 0, -1, 0 },
+    { WEAPON_TWO_HANDED_SWORD, 0, 0, 0, -1, 0 },
+    { WEAPON_SILVER_SABER, 0, 0, 0, -1, 0 },
+    { WEAPON_BEAST_FANGS, 0, 0, 0, -1, 0 },
+    { WEAPON_UTA, 0, 0, 0, -1, 0 },
+    { ARMOR_AMIGO_PONCHO, 0, 0, 0, -1, 0 },
+    { ARMOR_BULLETPROOF_VEST, 0, 0, 0, -1, 0 },
+    { BOOTS_CRIMSON_GREAVES, 0, 0, 0, -1, 0 },
+    { BOOTS_MAGIC_SANDALS, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopWeaponJourneyCatalogRow4Entries[13] = // 006a9cf0
 {
-    { 16, 0, 0, 0, -1, 0 },
-    { 39, 0, 0, 0, -1, 0 },
-    { 71, 0, 0, 0, -1, 0 },
-    { 105, 0, 0, 0, -1, 0 },
-    { 140, 0, 0, 0, -1, 0 },
-    { 167, 0, 0, 0, -1, 0 },
-    { 205, 0, 0, 0, -1, 0 },
-    { 1022, 0, 0, 0, -1, 0 },
-    { 1023, 0, 0, 0, -1, 0 },
-    { 1074, 0, 0, 0, -1, 0 },
-    { 2018, 0, 0, 0, -1, 0 },
-    { 2019, 0, 0, 0, -1, 0 },
-    { 2074, 0, 0, 0, -1, 0 },
+    { WEAPON_DARK_SLAYER, 0, 0, 0, -1, 0 },
+    { WEAPON_TIZONA, 0, 0, 0, -1, 0 },
+    { WEAPON_KAISER_KNUCKLES, 0, 0, 0, -1, 0 },
+    { WEAPON_HEAVY_AXE, 0, 0, 0, -1, 0 },
+    { WEAPON_CROSS_SPEAR, 0, 0, 0, -1, 0 },
+    { WEAPON_KAMATHA, 0, 0, 0, -1, 0 },
+    { WEAPON_GRENADE_LAUNCHER, 0, 0, 0, -1, 0 },
+    { ARMOR_TETRA_JAMMER, 0, 0, 0, -1, 0 },
+    { ARMOR_ROBE_OF_SALVATION, 0, 0, 0, -1, 0 },
+    { ARMOR_ARAMID_FULL_SHELL, 0, 0, 0, -1, 0 },
+    { BOOTS_CYBER_SHOES, 0, 0, 0, -1, 0 },
+    { BOOTS_SILENT_SANDALS, 0, 0, 0, -1, 0 },
+    { BOOTS_FULLERENE_LEGS, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopWeaponJourneyCatalogRow5Entries[15] = // 006a9d60
 {
-    { 27, 0, 0, 0, -1, 0 },
-    { 34, 0, 0, 0, -1, 0 },
-    { 66, 0, 0, 0, -1, 0 },
-    { 109, 0, 0, 0, -1, 0 },
-    { 136, 0, 0, 0, -1, 0 },
-    { 174, 0, 0, 0, -1, 0 },
-    { 227, 0, 0, 0, -1, 0 },
-    { 194, 0, 0, 0, -1, 0 },
-    { 1024, 0, 0, 0, -1, 0 },
-    { 1025, 0, 0, 0, -1, 0 },
-    { 1065, 0, 0, 0, -1, 0 },
-    { 1075, 0, 0, 0, -1, 0 },
-    { 2020, 0, 0, 0, -1, 0 },
-    { 2021, 0, 0, 0, -1, 0 },
-    { 2075, 0, 0, 0, -1, 0 },
+    { WEAPON_TSUBAKI_MARU, 0, 0, 0, -1, 0 },
+    { WEAPON_SKREP, 0, 0, 0, -1, 0 },
+    { WEAPON_FISTS_OF_FURY, 0, 0, 0, -1, 0 },
+    { WEAPON_OGRE_HAMMER, 0, 0, 0, -1, 0 },
+    { WEAPON_SEXY_LANCE, 0, 0, 0, -1, 0 },
+    { WEAPON_HIGO_YUMI, 0, 0, 0, -1, 0 },
+    { WEAPON_BLITZ_KUNAI, 0, 0, 0, -1, 0 },
+    { WEAPON_ORGONE_RIFLE, 0, 0, 0, -1, 0 },
+    { ARMOR_MANTLE_OF_WIND, 0, 0, 0, -1, 0 },
+    { ARMOR_ROBE_OF_WARDING, 0, 0, 0, -1, 0 },
+    { ARMOR_LEATHER_DOG_SUIT, 0, 0, 0, -1, 0 },
+    { ARMOR_ARAMID_PLATE, 0, 0, 0, -1, 0 },
+    { BOOTS_NEEDLE_SHOES, 0, 0, 0, -1, 0 },
+    { BOOTS_JET_BOOTS, 0, 0, 0, -1, 0 },
+    { BOOTS_CERAMIC_LEGS, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopWeaponJourneyCatalogRow6Entries[15] = // 006a9de0
 {
-    { 9, 0, 0, 0, -1, 0 },
-    { 47, 0, 0, 0, -1, 0 },
-    { 78, 0, 0, 0, -1, 0 },
-    { 98, 0, 0, 0, -1, 0 },
-    { 130, 0, 0, 0, -1, 0 },
-    { 162, 0, 0, 0, -1, 0 },
-    { 237, 0, 0, 0, -1, 0 },
-    { 200, 0, 0, 0, -1, 0 },
-    { 1026, 0, 0, 0, -1, 0 },
-    { 1027, 0, 0, 0, -1, 0 },
-    { 1064, 0, 0, 0, -1, 0 },
-    { 1076, 0, 0, 0, -1, 0 },
-    { 2022, 0, 0, 0, -1, 0 },
-    { 2023, 0, 0, 0, -1, 0 },
-    { 2076, 0, 0, 0, -1, 0 },
+    { WEAPON_CLAYMORE, 0, 0, 0, -1, 0 },
+    { WEAPON_SIN_BLADE, 0, 0, 0, -1, 0 },
+    { WEAPON_WICKED_CESTUS, 0, 0, 0, -1, 0 },
+    { WEAPON_MEGATON_ROD, 0, 0, 0, -1, 0 },
+    { WEAPON_LANCE_OF_DEATH, 0, 0, 0, -1, 0 },
+    { WEAPON_COMPOSITE_BOW, 0, 0, 0, -1, 0 },
+    { WEAPON_SILVER_MOON, 0, 0, 0, -1, 0 },
+    { WEAPON_MEDUSA, 0, 0, 0, -1, 0 },
+    { ARMOR_DEFENDER_CLOAK, 0, 0, 0, -1, 0 },
+    { ARMOR_GIGANTIC_ARMOR, 0, 0, 0, -1, 0 },
+    { ARMOR_LIGHT_DOG_SUIT, 0, 0, 0, -1, 0 },
+    { ARMOR_ARAMID_COMPOUND, 0, 0, 0, -1, 0 },
+    { BOOTS_GREAVES_OF_DAWN, 0, 0, 0, -1, 0 },
+    { BOOTS_ASSASSINS_SHOES, 0, 0, 0, -1, 0 },
+    { BOOTS_COBALT_LEGS, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopWeaponJourneyCatalogRow7Entries[15] = // 006a9e60
 {
-    { 10, 0, 0, 0, -1, 0 },
-    { 36, 0, 0, 0, -1, 0 },
-    { 75, 0, 0, 0, -1, 0 },
-    { 104, 0, 0, 0, -1, 0 },
-    { 129, 0, 0, 0, -1, 0 },
-    { 168, 0, 0, 0, -1, 0 },
-    { 236, 0, 0, 0, -1, 0 },
-    { 206, 0, 0, 0, -1, 0 },
-    { 1028, 0, 0, 0, -1, 0 },
-    { 1029, 0, 0, 0, -1, 0 },
-    { 1063, 0, 0, 0, -1, 0 },
-    { 1077, 0, 0, 0, -1, 0 },
-    { 2040, 0, 0, 0, -1, 0 },
-    { 2042, 0, 0, 0, -1, 0 },
-    { 2077, 0, 0, 0, -1, 0 },
+    { WEAPON_DEATHBRINGER, 0, 0, 0, -1, 0 },
+    { WEAPON_MAIN_GAUCHE, 0, 0, 0, -1, 0 },
+    { WEAPON_TITANIC_KNUCKLES, 0, 0, 0, -1, 0 },
+    { WEAPON_GUILLOTINE_AXE, 0, 0, 0, -1, 0 },
+    { WEAPON_RANSEUR, 0, 0, 0, -1, 0 },
+    { WEAPON_GREAT_BOW, 0, 0, 0, -1, 0 },
+    { WEAPON_SWORD_BREAKER, 0, 0, 0, -1, 0 },
+    { WEAPON_RAILGUN, 0, 0, 0, -1, 0 },
+    { ARMOR_KUKAIS_VESTMENT, 0, 0, 0, -1, 0 },
+    { ARMOR_KAISER_ARMOR, 0, 0, 0, -1, 0 },
+    { ARMOR_TITANIUM_DOG_SUIT, 0, 0, 0, -1, 0 },
+    { ARMOR_ERGO_SCALE, 0, 0, 0, -1, 0 },
+    { BOOTS_KILLER_CLEATS, 0, 0, 0, -1, 0 },
+    { BOOTS_LION_SANDALS, 0, 0, 0, -1, 0 },
+    { BOOTS_TITANIUM_LEGS, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopWeaponJourneyCatalogRow8Entries[15] = // 006a9ee0
 {
-    { 18, 0, 0, 0, -1, 0 },
-    { 43, 0, 0, 0, -1, 0 },
-    { 72, 0, 0, 0, -1, 0 },
-    { 112, 0, 0, 0, -1, 0 },
-    { 142, 0, 0, 0, -1, 0 },
-    { 175, 0, 0, 0, -1, 0 },
-    { 239, 0, 0, 0, -1, 0 },
-    { 196, 0, 0, 0, -1, 0 },
-    { 1037, 0, 0, 0, -1, 0 },
-    { 1051, 0, 0, 0, -1, 0 },
-    { 1062, 0, 0, 0, -1, 0 },
-    { 1078, 0, 0, 0, -1, 0 },
-    { 2024, 0, 0, 0, -1, 0 },
-    { 2028, 0, 0, 0, -1, 0 },
-    { 2078, 0, 0, 0, -1, 0 },
+    { WEAPON_ZWEIHANDER, 0, 0, 0, -1, 0 },
+    { WEAPON_ASCALON, 0, 0, 0, -1, 0 },
+    { WEAPON_CRUSHER_FIST, 0, 0, 0, -1, 0 },
+    { WEAPON_COLOSSUS, 0, 0, 0, -1, 0 },
+    { WEAPON_OUKA_JUMONJI, 0, 0, 0, -1, 0 },
+    { WEAPON_HEROS_BOW, 0, 0, 0, -1, 0 },
+    { WEAPON_PESH_KABZ, 0, 0, 0, -1, 0 },
+    { WEAPON_KISS_OF_ATHENA, 0, 0, 0, -1, 0 },
+    { ARMOR_CARBON_JACKET, 0, 0, 0, -1, 0 },
+    { ARMOR_PHANTOM_ROBE, 0, 0, 0, -1, 0 },
+    { ARMOR_CROSS_DOG_SUIT, 0, 0, 0, -1, 0 },
+    { ARMOR_ERGO_ARMOR, 0, 0, 0, -1, 0 },
+    { BOOTS_MIRAGE_SANDALS, 0, 0, 0, -1, 0 },
+    { BOOTS_SHOES_OF_BANE, 0, 0, 0, -1, 0 },
+    { BOOTS_CERMET_LEGS, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopWeaponJourneyCatalogRow9Entries[15] = // 006a9f60
 {
-    { 29, 0, 0, 0, -1, 0 },
-    { 35, 0, 0, 0, -1, 0 },
-    { 67, 0, 0, 0, -1, 0 },
-    { 110, 0, 0, 0, -1, 0 },
-    { 137, 0, 0, 0, -1, 0 },
-    { 170, 0, 0, 0, -1, 0 },
-    { 232, 0, 0, 0, -1, 0 },
-    { 195, 0, 0, 0, -1, 0 },
-    { 1030, 0, 0, 0, -1, 0 },
-    { 1031, 0, 0, 0, -1, 0 },
-    { 1068, 0, 0, 0, -1, 0 },
-    { 1079, 0, 0, 0, -1, 0 },
-    { 2029, 0, 0, 0, -1, 0 },
-    { 2030, 0, 0, 0, -1, 0 },
-    { 2079, 0, 0, 0, -1, 0 },
+    { WEAPON_TOBI_BOTARU, 0, 0, 0, -1, 0 },
+    { WEAPON_DAMASCUS_RAPIER, 0, 0, 0, -1, 0 },
+    { WEAPON_SUPREME_GLOVES, 0, 0, 0, -1, 0 },
+    { WEAPON_GAEAS_GRACE, 0, 0, 0, -1, 0 },
+    { WEAPON_VOULGE, 0, 0, 0, -1, 0 },
+    { WEAPON_LIGHTNING_BOW, 0, 0, 0, -1, 0 },
+    { WEAPON_SHADOWREND, 0, 0, 0, -1, 0 },
+    { WEAPON_MAXIMA_SNIPER, 0, 0, 0, -1, 0 },
+    { ARMOR_FINAL_ARMOR, 0, 0, 0, -1, 0 },
+    { ARMOR_DEMONS_MAIL, 0, 0, 0, -1, 0 },
+    { ARMOR_POWERED_DOG_SUIT, 0, 0, 0, -1, 0 },
+    { ARMOR_FIFTH_NUMBER, 0, 0, 0, -1, 0 },
+    { BOOTS_IDATENS_SANDALS, 0, 0, 0, -1, 0 },
+    { BOOTS_WAR_GODS_BOOTS, 0, 0, 0, -1, 0 },
+    { BOOTS_ERGO_LEGS, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopWeaponJourneyCatalogRow10Entries[15] = // 006a9fe0
 {
-    { 17, 0, 0, 0, -1, 0 },
-    { 45, 0, 0, 0, -1, 0 },
-    { 76, 0, 0, 0, -1, 0 },
-    { 139, 0, 0, 0, -1, 0 },
-    { 177, 0, 0, 0, -1, 0 },
-    { 240, 0, 0, 0, -1, 0 },
-    { 107, 0, 0, 0, -1, 0 },
-    { 197, 0, 0, 0, -1, 0 },
-    { 1033, 0, 0, 0, -1, 0 },
-    { 1036, 0, 0, 0, -1, 0 },
-    { 1067, 0, 0, 0, -1, 0 },
-    { 1080, 0, 0, 0, -1, 0 },
-    { 2031, 0, 0, 0, -1, 0 },
-    { 2033, 0, 0, 0, -1, 0 },
-    { 2080, 0, 0, 0, -1, 0 },
+    { WEAPON_GALAHADS_SWORD, 0, 0, 0, -1, 0 },
+    { WEAPON_GIMLET, 0, 0, 0, -1, 0 },
+    { WEAPON_WINGS_OF_VANTH, 0, 0, 0, -1, 0 },
+    { WEAPON_YANYUE_DAO, 0, 0, 0, -1, 0 },
+    { WEAPON_YOICHIS_BOW, 0, 0, 0, -1, 0 },
+    { WEAPON_ATHAME, 0, 0, 0, -1, 0 },
+    { WEAPON_CELTIS, 0, 0, 0, -1, 0 },
+    { WEAPON_PANDEMONIUM, 0, 0, 0, -1, 0 },
+    { ARMOR_PAPAL_ROBE, 0, 0, 0, -1, 0 },
+    { ARMOR_SILVER_PLATE, 0, 0, 0, -1, 0 },
+    { ARMOR_DARK_DOG_SUIT, 0, 0, 0, -1, 0 },
+    { ARMOR_PAPILLON_METHOD, 0, 0, 0, -1, 0 },
+    { BOOTS_HOLY_SHOES, 0, 0, 0, -1, 0 },
+    { BOOTS_HANZOS_SANDALS, 0, 0, 0, -1, 0 },
+    { BOOTS_KUGELBEIN, 0, 0, 0, -1, 0 },
 };
 static FclShopCatalogRow sFclShopWeaponJourneyCatalogRows[11] = // 006aa060
 {
@@ -795,57 +799,57 @@ static FclShopTier sFclShopAccessoryJourneyTiers[1] = // 006aa3d0
 };
 static FclShopListEntry sFclShopAccessoryJourneyCatalogRow0Entries[7] = // 006aa3f0
 {
-    { 3001, 0, 0, 0, -1, 0 },
-    { 3005, 0, 0, 0, -1, 0 },
-    { 3009, 0, 0, 0, -1, 0 },
-    { 3013, 0, 0, 0, -1, 0 },
-    { 3017, 0, 0, 0, -1, 0 },
-    { 3144, 0, 0, 0, -1, 0 },
-    { 3147, 0, 0, 0, -1, 0 },
+    { ACCESSORY_POWER_BAND, 0, 0, 0, -1, 0 },
+    { ACCESSORY_MAGIC_BAND, 0, 0, 0, -1, 0 },
+    { ACCESSORY_GUARD_BAND, 0, 0, 0, -1, 0 },
+    { ACCESSORY_SPEED_BAND, 0, 0, 0, -1, 0 },
+    { ACCESSORY_LUCK_BAND, 0, 0, 0, -1, 0 },
+    { ACCESSORY_LIFE_RING, 0, 0, 0, -1, 0 },
+    { ACCESSORY_SPIRIT_RING, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopAccessoryJourneyCatalogRow1Entries[11] = // 006aa430
 {
-    { 3081, 0, 0, 0, -1, 0 },
-    { 3083, 0, 0, 0, -1, 0 },
-    { 3085, 0, 0, 0, -1, 0 },
-    { 3087, 0, 0, 0, -1, 0 },
-    { 3090, 0, 0, 0, -1, 0 },
-    { 3091, 0, 0, 0, -1, 0 },
-    { 3109, 0, 0, 0, -1, 0 },
-    { 3110, 0, 0, 0, -1, 0 },
-    { 3111, 0, 0, 0, -1, 0 },
-    { 3145, 0, 0, 0, -1, 0 },
-    { 3148, 0, 0, 0, -1, 0 },
+    { ACCESSORY_FIRE_BRACERS, 0, 0, 0, -1, 0 },
+    { ACCESSORY_ICE_BRACERS, 0, 0, 0, -1, 0 },
+    { ACCESSORY_THUNDER_BRACERS, 0, 0, 0, -1, 0 },
+    { ACCESSORY_WIND_BRACERS, 0, 0, 0, -1, 0 },
+    { ACCESSORY_ROSARY, 0, 0, 0, -1, 0 },
+    { ACCESSORY_PRAYER_BEADS, 0, 0, 0, -1, 0 },
+    { ACCESSORY_POWER_ENHANCER, 0, 0, 0, -1, 0 },
+    { ACCESSORY_GUARD_ENHANCER, 0, 0, 0, -1, 0 },
+    { ACCESSORY_SPEED_ENHANCER, 0, 0, 0, -1, 0 },
+    { ACCESSORY_ENERGY_RING, 0, 0, 0, -1, 0 },
+    { ACCESSORY_SPELL_RING, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopAccessoryJourneyCatalogRow2Entries[14] = // 006aa490
 {
-    { 3065, 0, 0, 0, -1, 0 },
-    { 3067, 0, 0, 0, -1, 0 },
-    { 3069, 0, 0, 0, -1, 0 },
-    { 3071, 0, 0, 0, -1, 0 },
-    { 3073, 0, 0, 0, -1, 0 },
-    { 3075, 0, 0, 0, -1, 0 },
-    { 3077, 0, 0, 0, -1, 0 },
-    { 3002, 0, 0, 0, -1, 0 },
-    { 3006, 0, 0, 0, -1, 0 },
-    { 3010, 0, 0, 0, -1, 0 },
-    { 3014, 0, 0, 0, -1, 0 },
-    { 3018, 0, 0, 0, -1, 0 },
-    { 3146, 0, 0, 0, -1, 0 },
-    { 3149, 0, 0, 0, -1, 0 },
+    { ACCESSORY_SLASH_WARD, 0, 0, 0, -1, 0 },
+    { ACCESSORY_STRIKE_WARD, 0, 0, 0, -1, 0 },
+    { ACCESSORY_PIERCE_WARD, 0, 0, 0, -1, 0 },
+    { ACCESSORY_FLAME_CHARM, 0, 0, 0, -1, 0 },
+    { ACCESSORY_ICE_CHARM, 0, 0, 0, -1, 0 },
+    { ACCESSORY_WIND_CHARM, 0, 0, 0, -1, 0 },
+    { ACCESSORY_THUNDER_CHARM, 0, 0, 0, -1, 0 },
+    { ACCESSORY_MEGA_POWER_BAND, 0, 0, 0, -1, 0 },
+    { ACCESSORY_MEGA_MAGIC_BAND, 0, 0, 0, -1, 0 },
+    { ACCESSORY_MEGA_GUARD_BAND, 0, 0, 0, -1, 0 },
+    { ACCESSORY_MEGA_SPEED_BAND, 0, 0, 0, -1, 0 },
+    { ACCESSORY_MEGA_LUCK_BAND, 0, 0, 0, -1, 0 },
+    { ACCESSORY_VITALITY_RING, 0, 0, 0, -1, 0 },
+    { ACCESSORY_MAGIC_RING, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopAccessoryJourneyCatalogRow3Entries[10] = // 006aa500
 {
-    { 3082, 0, 0, 0, -1, 0 },
-    { 3084, 0, 0, 0, -1, 0 },
-    { 3086, 0, 0, 0, -1, 0 },
-    { 3088, 0, 0, 0, -1, 0 },
-    { 3003, 0, 0, 0, -1, 0 },
-    { 3007, 0, 0, 0, -1, 0 },
-    { 3011, 0, 0, 0, -1, 0 },
-    { 3015, 0, 0, 0, -1, 0 },
-    { 3019, 0, 0, 0, -1, 0 },
-    { 3139, 0, 0, 0, -1, 0 },
+    { ACCESSORY_AGNI_BRACERS, 0, 0, 0, -1, 0 },
+    { ACCESSORY_VARUNA_BRACERS, 0, 0, 0, -1, 0 },
+    { ACCESSORY_INDRA_BRACERS, 0, 0, 0, -1, 0 },
+    { ACCESSORY_VAYU_BRACERS, 0, 0, 0, -1, 0 },
+    { ACCESSORY_GIGA_POWER_BAND, 0, 0, 0, -1, 0 },
+    { ACCESSORY_GIGA_MAGIC_BAND, 0, 0, 0, -1, 0 },
+    { ACCESSORY_GIGA_GUARD_BAND, 0, 0, 0, -1, 0 },
+    { ACCESSORY_GIGA_SPEED_BAND, 0, 0, 0, -1, 0 },
+    { ACCESSORY_GIGA_LUCK_BAND, 0, 0, 0, -1, 0 },
+    { ACCESSORY_PLATINUM_WATCH, 0, 0, 0, -1, 0 },
 };
 static FclShopCatalogRow sFclShopAccessoryJourneyCatalogRows[4] = // 006aa550
 {
@@ -906,22 +910,22 @@ static FclShopTier sFclShopDrugstoreJourneyTiers[1] = // 006aa770
 };
 static FclShopListEntry sFclShopDrugstoreJourneyCatalogRow0Entries[5] = // 006aa790
 {
-    { 4001, 0, 0, 0, -1, 0 },
-    { 4012, 0, 0, 0, -1, 0 },
-    { 4032, 0, 0, 0, -1, 0 },
-    { 4009, 0, 0, 0, -1, 0 },
-    { 4152, 0, 0, 0, -1, 0 },
+    { ITEM_MEDICINE, 0, 0, 0, -1, 0 },
+    { ITEM_MUSCLE_DRINK, 0, 0, 0, -1, 0 },
+    { ITEM_PATRA_GEM, 0, 0, 0, -1, 0 },
+    { ITEM_REVIVAL_BEAD, 0, 0, 0, -1, 0 },
+    { ITEM_SUPER_CAT_FOOD, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopDrugstoreJourneyCatalogRow1Entries[3] = // 006aa7c0
 {
-    { 4008, 0, 0, 0, -1, 0 },
-    { 4019, 0, 0, 0, -1, 0 },
-    { 4020, 0, 0, 0, -1, 0 },
+    { ITEM_DIS_POISON, 0, 0, 0, -1, 0 },
+    { ITEM_DIS_RAGE, 0, 0, 0, -1, 0 },
+    { ITEM_DIS_CHARM, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopDrugstoreJourneyCatalogRow2Entries[2] = // 006aa7e0
 {
-    { 4002, 0, 0, 0, -1, 0 },
-    { 4011, 0, 0, 0, -1, 0 },
+    { ITEM_MEDICAL_POWDER, 0, 0, 0, -1, 0 },
+    { ITEM_ME_PATRA_GEM, 0, 0, 0, -1, 0 },
 };
 static FclShopCatalogRow sFclShopDrugstoreJourneyCatalogRows[3] = // 006aa7f0
 {
@@ -959,49 +963,49 @@ static FclShopData sFclShopDrugstoreJourneyData[1] = // 006aa960
 };
 static FclShopListEntry sFclShopCompanyJourneyRegularStockRow0Entries[3] = // 006aa980
 {
-    { 4130, 0, 0, 8, 2, 0 },
-    { 4135, 0, 0, 8, 2, 0 },
-    { 4093, 0, 0, 0, -1, 0 },
+    { ITEM_YAKISOBA_BREAD, 0, 0, 8, 2, 0 },
+    { ITEM_FRIED_BREAD, 0, 0, 8, 2, 0 },
+    { ITEM_BOOK_COVER, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopCompanyJourneyRegularStockRow1Entries[3] = // 006aa9a0
 {
-    { 4130, 0, 0, 8, 2, 0 },
-    { 4131, 0, 0, 8, 2, 0 },
-    { 4093, 0, 0, 0, -1, 0 },
+    { ITEM_YAKISOBA_BREAD, 0, 0, 8, 2, 0 },
+    { ITEM_APPLE_STRUDEL, 0, 0, 8, 2, 0 },
+    { ITEM_BOOK_COVER, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopCompanyJourneyRegularStockRow2Entries[3] = // 006aa9c0
 {
-    { 4131, 0, 0, 8, 2, 0 },
-    { 4132, 0, 0, 8, 1, 0 },
-    { 4093, 0, 0, 0, -1, 0 },
+    { ITEM_APPLE_STRUDEL, 0, 0, 8, 2, 0 },
+    { ITEM_CUTLET_SANDWICH, 0, 0, 8, 1, 0 },
+    { ITEM_BOOK_COVER, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopCompanyJourneyRegularStockRow3Entries[3] = // 006aa9e0
 {
-    { 4132, 0, 0, 8, 1, 0 },
-    { 4133, 0, 0, 8, 2, 0 },
-    { 4093, 0, 0, 0, -1, 0 },
+    { ITEM_CUTLET_SANDWICH, 0, 0, 8, 1, 0 },
+    { ITEM_MELON_BREAD, 0, 0, 8, 2, 0 },
+    { ITEM_BOOK_COVER, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopCompanyJourneyRegularStockRow4Entries[3] = // 006aaa00
 {
-    { 4133, 0, 0, 8, 2, 0 },
-    { 4134, 0, 0, 8, 2, 0 },
-    { 4093, 0, 0, 0, -1, 0 },
+    { ITEM_MELON_BREAD, 0, 0, 8, 2, 0 },
+    { ITEM_CRAB_BREAD, 0, 0, 8, 2, 0 },
+    { ITEM_BOOK_COVER, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopCompanyJourneyRegularStockRow5Entries[3] = // 006aaa20
 {
-    { 4134, 0, 0, 8, 2, 0 },
-    { 4135, 0, 0, 8, 2, 0 },
-    { 4093, 0, 0, 0, -1, 0 },
+    { ITEM_CRAB_BREAD, 0, 0, 8, 2, 0 },
+    { ITEM_FRIED_BREAD, 0, 0, 8, 2, 0 },
+    { ITEM_BOOK_COVER, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopCompanyJourneyRegularStockRow6Entries[7] = // 006aaa40
 {
-    { 4130, 0, 0, 8, 2, 0 },
-    { 4131, 0, 0, 8, 2, 0 },
-    { 4132, 0, 0, 8, 1, 0 },
-    { 4133, 0, 0, 8, 2, 0 },
-    { 4134, 0, 0, 8, 2, 0 },
-    { 4135, 0, 0, 8, 2, 0 },
-    { 4093, 0, 0, 0, -1, 0 },
+    { ITEM_YAKISOBA_BREAD, 0, 0, 8, 2, 0 },
+    { ITEM_APPLE_STRUDEL, 0, 0, 8, 2, 0 },
+    { ITEM_CUTLET_SANDWICH, 0, 0, 8, 1, 0 },
+    { ITEM_MELON_BREAD, 0, 0, 8, 2, 0 },
+    { ITEM_CRAB_BREAD, 0, 0, 8, 2, 0 },
+    { ITEM_FRIED_BREAD, 0, 0, 8, 2, 0 },
+    { ITEM_BOOK_COVER, 0, 0, 0, -1, 0 },
 };
 static FclShopStockRow sFclShopCompanyJourneyRegularStockRows[7] = // 006aaa80
 {
@@ -1087,8 +1091,8 @@ static FclShopTier sFclShopAntiqueJourneyTiers[11] = // 006aad40
 };
 static FclShopListEntry sFclShopAntiqueJourneyCatalogRow0Entries[2] = // 006aaea0
 {
-    { 199, 0, 0, 0, -1, 0 },
-    { 4001, 0, 0, 0, -1, 0 },
+    { WEAPON_ALBIREO, 0, 0, 0, -1, 0 },
+    { ITEM_MEDICINE, 0, 0, 0, -1, 0 },
 };
 static FclShopCatalogRow sFclShopAntiqueJourneyCatalogRows[8] = // 006aaeb0
 {
@@ -1157,154 +1161,154 @@ static FclShopTier sFclShopWeaponAnswerTiers[11] = // 006ab100
 };
 static FclShopListEntry sFclShopWeaponAnswerCatalogRow0Entries[33] = // 006ab260
 {
-    { 8, 0, 0, 0, -1, 0 },
-    { 77, 0, 0, 0, -1, 0 },
-    { 120, 0, 0, 0, -1, 0 },
-    { 131, 0, 0, 0, -1, 0 },
-    { 161, 0, 0, 0, -1, 0 },
-    { 199, 0, 0, 0, -1, 0 },
-    { 229, 0, 0, 0, -1, 0 },
-    { 16, 0, 0, 0, -1, 0 },
-    { 39, 0, 0, 0, -1, 0 },
-    { 71, 0, 0, 0, -1, 0 },
-    { 105, 0, 0, 0, -1, 0 },
-    { 140, 0, 0, 0, -1, 0 },
-    { 167, 0, 0, 0, -1, 0 },
-    { 205, 0, 0, 0, -1, 0 },
-    { 238, 0, 0, 0, -1, 0 },
-    { 1020, 0, 0, 0, -1, 0 },
-    { 1021, 0, 0, 0, -1, 0 },
-    { 1074, 0, 0, 0, -1, 0 },
-    { 1093, 0, 0, 0, -1, 0 },
-    { 1127, 0, 0, 0, -1, 0 },
-    { 1022, 0, 0, 0, -1, 0 },
-    { 1023, 0, 0, 0, -1, 0 },
-    { 1075, 0, 0, 0, -1, 0 },
-    { 1094, 0, 0, 0, -1, 0 },
-    { 1061, 0, 0, 0, -1, 0 },
-    { 2016, 0, 0, 0, -1, 0 },
-    { 2017, 0, 0, 0, -1, 0 },
-    { 2074, 0, 0, 0, -1, 0 },
-    { 2086, 0, 0, 0, -1, 0 },
-    { 2018, 0, 0, 0, -1, 0 },
-    { 2019, 0, 0, 0, -1, 0 },
-    { 2075, 0, 0, 0, -1, 0 },
-    { 2087, 0, 0, 0, -1, 0 },
+    { WEAPON_TWO_HANDED_SWORD, 0, 0, 0, -1, 0 },
+    { WEAPON_BEAST_FANGS, 0, 0, 0, -1, 0 },
+    { WEAPON_CRESCENT_ROD, 0, 0, 0, -1, 0 },
+    { WEAPON_FRIULI_SPEAR, 0, 0, 0, -1, 0 },
+    { WEAPON_UTA, 0, 0, 0, -1, 0 },
+    { WEAPON_ALBIREO, 0, 0, 0, -1, 0 },
+    { WEAPON_KUNAI_OF_CARNAGE, 0, 0, 0, -1, 0 },
+    { WEAPON_DARK_SLAYER, 0, 0, 0, -1, 0 },
+    { WEAPON_TIZONA, 0, 0, 0, -1, 0 },
+    { WEAPON_KAISER_KNUCKLES, 0, 0, 0, -1, 0 },
+    { WEAPON_HEAVY_AXE, 0, 0, 0, -1, 0 },
+    { WEAPON_CROSS_SPEAR, 0, 0, 0, -1, 0 },
+    { WEAPON_KAMATHA, 0, 0, 0, -1, 0 },
+    { WEAPON_GRENADE_LAUNCHER, 0, 0, 0, -1, 0 },
+    { WEAPON_SYLPH_BLADE, 0, 0, 0, -1, 0 },
+    { ARMOR_AMIGO_PONCHO, 0, 0, 0, -1, 0 },
+    { ARMOR_BULLETPROOF_VEST, 0, 0, 0, -1, 0 },
+    { ARMOR_ARAMID_FULL_SHELL, 0, 0, 0, -1, 0 },
+    { ARMOR_BISQUE_TORSO, 0, 0, 0, -1, 0 },
+    { ARMOR_ROCK_DOG_SUIT, 0, 0, 0, -1, 0 },
+    { ARMOR_TETRA_JAMMER, 0, 0, 0, -1, 0 },
+    { ARMOR_ROBE_OF_SALVATION, 0, 0, 0, -1, 0 },
+    { ARMOR_ARAMID_PLATE, 0, 0, 0, -1, 0 },
+    { ARMOR_BULLETPROOF_TORSO, 0, 0, 0, -1, 0 },
+    { ARMOR_DOG_SUIT, 0, 0, 0, -1, 0 },
+    { BOOTS_CRIMSON_GREAVES, 0, 0, 0, -1, 0 },
+    { BOOTS_MAGIC_SANDALS, 0, 0, 0, -1, 0 },
+    { BOOTS_FULLERENE_LEGS, 0, 0, 0, -1, 0 },
+    { BOOTS_BISQUE_PIED, 0, 0, 0, -1, 0 },
+    { BOOTS_CYBER_SHOES, 0, 0, 0, -1, 0 },
+    { BOOTS_SILENT_SANDALS, 0, 0, 0, -1, 0 },
+    { BOOTS_CERAMIC_LEGS, 0, 0, 0, -1, 0 },
+    { BOOTS_ALUMINA_PIED, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopWeaponAnswerCatalogRow1Entries[17] = // 006ab370
 {
-    { 27, 0, 0, 0, -1, 0 },
-    { 34, 0, 0, 0, -1, 0 },
-    { 66, 0, 0, 0, -1, 0 },
-    { 109, 0, 0, 0, -1, 0 },
-    { 136, 0, 0, 0, -1, 0 },
-    { 174, 0, 0, 0, -1, 0 },
-    { 194, 0, 0, 0, -1, 0 },
-    { 227, 0, 0, 0, -1, 0 },
-    { 1024, 0, 0, 0, -1, 0 },
-    { 1025, 0, 0, 0, -1, 0 },
-    { 1065, 0, 0, 0, -1, 0 },
-    { 1076, 0, 0, 0, -1, 0 },
-    { 1095, 0, 0, 0, -1, 0 },
-    { 2020, 0, 0, 0, -1, 0 },
-    { 2021, 0, 0, 0, -1, 0 },
-    { 2076, 0, 0, 0, -1, 0 },
-    { 2088, 0, 0, 0, -1, 0 },
+    { WEAPON_TSUBAKI_MARU, 0, 0, 0, -1, 0 },
+    { WEAPON_SKREP, 0, 0, 0, -1, 0 },
+    { WEAPON_FISTS_OF_FURY, 0, 0, 0, -1, 0 },
+    { WEAPON_OGRE_HAMMER, 0, 0, 0, -1, 0 },
+    { WEAPON_SEXY_LANCE, 0, 0, 0, -1, 0 },
+    { WEAPON_HIGO_YUMI, 0, 0, 0, -1, 0 },
+    { WEAPON_ORGONE_RIFLE, 0, 0, 0, -1, 0 },
+    { WEAPON_BLITZ_KUNAI, 0, 0, 0, -1, 0 },
+    { ARMOR_MANTLE_OF_WIND, 0, 0, 0, -1, 0 },
+    { ARMOR_ROBE_OF_WARDING, 0, 0, 0, -1, 0 },
+    { ARMOR_LEATHER_DOG_SUIT, 0, 0, 0, -1, 0 },
+    { ARMOR_ARAMID_COMPOUND, 0, 0, 0, -1, 0 },
+    { ARMOR_CHEVALIER_TORSO, 0, 0, 0, -1, 0 },
+    { BOOTS_NEEDLE_SHOES, 0, 0, 0, -1, 0 },
+    { BOOTS_JET_BOOTS, 0, 0, 0, -1, 0 },
+    { BOOTS_COBALT_LEGS, 0, 0, 0, -1, 0 },
+    { BOOTS_TITANIUM_PIED, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopWeaponAnswerCatalogRow2Entries[16] = // 006ab400
 {
-    { 9, 0, 0, 0, -1, 0 },
-    { 47, 0, 0, 0, -1, 0 },
-    { 78, 0, 0, 0, -1, 0 },
-    { 98, 0, 0, 0, -1, 0 },
-    { 130, 0, 0, 0, -1, 0 },
-    { 162, 0, 0, 0, -1, 0 },
-    { 237, 0, 0, 0, -1, 0 },
-    { 200, 0, 0, 0, -1, 0 },
-    { 1027, 0, 0, 0, -1, 0 },
-    { 1064, 0, 0, 0, -1, 0 },
-    { 1077, 0, 0, 0, -1, 0 },
-    { 1096, 0, 0, 0, -1, 0 },
-    { 2022, 0, 0, 0, -1, 0 },
-    { 2023, 0, 0, 0, -1, 0 },
-    { 2077, 0, 0, 0, -1, 0 },
-    { 2089, 0, 0, 0, -1, 0 },
+    { WEAPON_CLAYMORE, 0, 0, 0, -1, 0 },
+    { WEAPON_SIN_BLADE, 0, 0, 0, -1, 0 },
+    { WEAPON_WICKED_CESTUS, 0, 0, 0, -1, 0 },
+    { WEAPON_MEGATON_ROD, 0, 0, 0, -1, 0 },
+    { WEAPON_LANCE_OF_DEATH, 0, 0, 0, -1, 0 },
+    { WEAPON_COMPOSITE_BOW, 0, 0, 0, -1, 0 },
+    { WEAPON_SILVER_MOON, 0, 0, 0, -1, 0 },
+    { WEAPON_MEDUSA, 0, 0, 0, -1, 0 },
+    { ARMOR_GIGANTIC_ARMOR, 0, 0, 0, -1, 0 },
+    { ARMOR_LIGHT_DOG_SUIT, 0, 0, 0, -1, 0 },
+    { ARMOR_ERGO_SCALE, 0, 0, 0, -1, 0 },
+    { ARMOR_ZIRCON_TORSO, 0, 0, 0, -1, 0 },
+    { BOOTS_GREAVES_OF_DAWN, 0, 0, 0, -1, 0 },
+    { BOOTS_ASSASSINS_SHOES, 0, 0, 0, -1, 0 },
+    { BOOTS_TITANIUM_LEGS, 0, 0, 0, -1, 0 },
+    { BOOTS_ZIRCON_PIED, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopWeaponAnswerCatalogRow3Entries[15] = // 006ab480
 {
-    { 10, 0, 0, 0, -1, 0 },
-    { 36, 0, 0, 0, -1, 0 },
-    { 75, 0, 0, 0, -1, 0 },
-    { 104, 0, 0, 0, -1, 0 },
-    { 129, 0, 0, 0, -1, 0 },
-    { 168, 0, 0, 0, -1, 0 },
-    { 236, 0, 0, 0, -1, 0 },
-    { 206, 0, 0, 0, -1, 0 },
-    { 1029, 0, 0, 0, -1, 0 },
-    { 1063, 0, 0, 0, -1, 0 },
-    { 1078, 0, 0, 0, -1, 0 },
-    { 1097, 0, 0, 0, -1, 0 },
-    { 2040, 0, 0, 0, -1, 0 },
-    { 2078, 0, 0, 0, -1, 0 },
-    { 2090, 0, 0, 0, -1, 0 },
+    { WEAPON_DEATHBRINGER, 0, 0, 0, -1, 0 },
+    { WEAPON_MAIN_GAUCHE, 0, 0, 0, -1, 0 },
+    { WEAPON_TITANIC_KNUCKLES, 0, 0, 0, -1, 0 },
+    { WEAPON_GUILLOTINE_AXE, 0, 0, 0, -1, 0 },
+    { WEAPON_RANSEUR, 0, 0, 0, -1, 0 },
+    { WEAPON_GREAT_BOW, 0, 0, 0, -1, 0 },
+    { WEAPON_SWORD_BREAKER, 0, 0, 0, -1, 0 },
+    { WEAPON_RAILGUN, 0, 0, 0, -1, 0 },
+    { ARMOR_KAISER_ARMOR, 0, 0, 0, -1, 0 },
+    { ARMOR_TITANIUM_DOG_SUIT, 0, 0, 0, -1, 0 },
+    { ARMOR_ERGO_ARMOR, 0, 0, 0, -1, 0 },
+    { ARMOR_JACQUEDROSE, 0, 0, 0, -1, 0 },
+    { BOOTS_KILLER_CLEATS, 0, 0, 0, -1, 0 },
+    { BOOTS_CERMET_LEGS, 0, 0, 0, -1, 0 },
+    { BOOTS_BASKINS, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopWeaponAnswerCatalogRow4Entries[16] = // 006ab500
 {
-    { 18, 0, 0, 0, -1, 0 },
-    { 43, 0, 0, 0, -1, 0 },
-    { 72, 0, 0, 0, -1, 0 },
-    { 112, 0, 0, 0, -1, 0 },
-    { 142, 0, 0, 0, -1, 0 },
-    { 175, 0, 0, 0, -1, 0 },
-    { 239, 0, 0, 0, -1, 0 },
-    { 196, 0, 0, 0, -1, 0 },
-    { 1037, 0, 0, 0, -1, 0 },
-    { 1062, 0, 0, 0, -1, 0 },
-    { 1079, 0, 0, 0, -1, 0 },
-    { 1098, 0, 0, 0, -1, 0 },
-    { 2024, 0, 0, 0, -1, 0 },
-    { 2028, 0, 0, 0, -1, 0 },
-    { 2079, 0, 0, 0, -1, 0 },
-    { 2091, 0, 0, 0, -1, 0 },
+    { WEAPON_ZWEIHANDER, 0, 0, 0, -1, 0 },
+    { WEAPON_ASCALON, 0, 0, 0, -1, 0 },
+    { WEAPON_CRUSHER_FIST, 0, 0, 0, -1, 0 },
+    { WEAPON_COLOSSUS, 0, 0, 0, -1, 0 },
+    { WEAPON_OUKA_JUMONJI, 0, 0, 0, -1, 0 },
+    { WEAPON_HEROS_BOW, 0, 0, 0, -1, 0 },
+    { WEAPON_PESH_KABZ, 0, 0, 0, -1, 0 },
+    { WEAPON_KISS_OF_ATHENA, 0, 0, 0, -1, 0 },
+    { ARMOR_CARBON_JACKET, 0, 0, 0, -1, 0 },
+    { ARMOR_CROSS_DOG_SUIT, 0, 0, 0, -1, 0 },
+    { ARMOR_FIFTH_NUMBER, 0, 0, 0, -1, 0 },
+    { ARMOR_VERMELIES, 0, 0, 0, -1, 0 },
+    { BOOTS_MIRAGE_SANDALS, 0, 0, 0, -1, 0 },
+    { BOOTS_SHOES_OF_BANE, 0, 0, 0, -1, 0 },
+    { BOOTS_ERGO_LEGS, 0, 0, 0, -1, 0 },
+    { BOOTS_LEPRECHAUN_TOE, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopWeaponAnswerCatalogRow5Entries[15] = // 006ab580
 {
-    { 29, 0, 0, 0, -1, 0 },
-    { 35, 0, 0, 0, -1, 0 },
-    { 67, 0, 0, 0, -1, 0 },
-    { 110, 0, 0, 0, -1, 0 },
-    { 137, 0, 0, 0, -1, 0 },
-    { 170, 0, 0, 0, -1, 0 },
-    { 232, 0, 0, 0, -1, 0 },
-    { 195, 0, 0, 0, -1, 0 },
-    { 1030, 0, 0, 0, -1, 0 },
-    { 1068, 0, 0, 0, -1, 0 },
-    { 1080, 0, 0, 0, -1, 0 },
-    { 1099, 0, 0, 0, -1, 0 },
-    { 2029, 0, 0, 0, -1, 0 },
-    { 2080, 0, 0, 0, -1, 0 },
-    { 2092, 0, 0, 0, -1, 0 },
+    { WEAPON_TOBI_BOTARU, 0, 0, 0, -1, 0 },
+    { WEAPON_DAMASCUS_RAPIER, 0, 0, 0, -1, 0 },
+    { WEAPON_SUPREME_GLOVES, 0, 0, 0, -1, 0 },
+    { WEAPON_GAEAS_GRACE, 0, 0, 0, -1, 0 },
+    { WEAPON_VOULGE, 0, 0, 0, -1, 0 },
+    { WEAPON_LIGHTNING_BOW, 0, 0, 0, -1, 0 },
+    { WEAPON_SHADOWREND, 0, 0, 0, -1, 0 },
+    { WEAPON_MAXIMA_SNIPER, 0, 0, 0, -1, 0 },
+    { ARMOR_FINAL_ARMOR, 0, 0, 0, -1, 0 },
+    { ARMOR_POWERED_DOG_SUIT, 0, 0, 0, -1, 0 },
+    { ARMOR_PAPILLON_METHOD, 0, 0, 0, -1, 0 },
+    { ARMOR_OCEANUS_SCALE, 0, 0, 0, -1, 0 },
+    { BOOTS_IDATENS_SANDALS, 0, 0, 0, -1, 0 },
+    { BOOTS_KUGELBEIN, 0, 0, 0, -1, 0 },
+    { BOOTS_BLOOD_ARIES, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopWeaponAnswerCatalogRow6Entries[12] = // 006ab600
 {
-    { 17, 0, 0, 0, -1, 0 },
-    { 45, 0, 0, 0, -1, 0 },
-    { 76, 0, 0, 0, -1, 0 },
-    { 107, 0, 0, 0, -1, 0 },
-    { 139, 0, 0, 0, -1, 0 },
-    { 177, 0, 0, 0, -1, 0 },
-    { 197, 0, 0, 0, -1, 0 },
-    { 240, 0, 0, 0, -1, 0 },
-    { 1036, 0, 0, 0, -1, 0 },
-    { 1067, 0, 0, 0, -1, 0 },
-    { 1100, 0, 0, 0, -1, 0 },
-    { 1101, 0, 0, 0, -1, 0 },
+    { WEAPON_GALAHADS_SWORD, 0, 0, 0, -1, 0 },
+    { WEAPON_GIMLET, 0, 0, 0, -1, 0 },
+    { WEAPON_WINGS_OF_VANTH, 0, 0, 0, -1, 0 },
+    { WEAPON_CELTIS, 0, 0, 0, -1, 0 },
+    { WEAPON_YANYUE_DAO, 0, 0, 0, -1, 0 },
+    { WEAPON_YOICHIS_BOW, 0, 0, 0, -1, 0 },
+    { WEAPON_PANDEMONIUM, 0, 0, 0, -1, 0 },
+    { WEAPON_ATHAME, 0, 0, 0, -1, 0 },
+    { ARMOR_SILVER_PLATE, 0, 0, 0, -1, 0 },
+    { ARMOR_DARK_DOG_SUIT, 0, 0, 0, -1, 0 },
+    { ARMOR_SOUL_OF_ATHENA, 0, 0, 0, -1, 0 },
+    { ARMOR_JORURI_TENGU, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopWeaponAnswerCatalogRow7Entries[3] = // 006ab660
 {
-    { 2033, 0, 0, 0, -1, 0 },
-    { 2093, 0, 0, 0, -1, 0 },
-    { 2094, 0, 0, 0, -1, 0 },
+    { BOOTS_HANZOS_SANDALS, 0, 0, 0, -1, 0 },
+    { BOOTS_SWAN_LEGS, 0, 0, 0, -1, 0 },
+    { BOOTS_ELLAS_SLIPPERS, 0, 0, 0, -1, 0 },
 };
 static FclShopCatalogRow sFclShopWeaponAnswerCatalogRows[8] = // 006ab680
 {
@@ -1363,38 +1367,38 @@ static FclShopTier sFclShopAccessoryAnswerTiers[1] = // 006ab8d0
 };
 static FclShopListEntry sFclShopAccessoryAnswerCatalogRow0Entries[5] = // 006ab8f0
 {
-    { 3001, 0, 0, 0, -1, 0 },
-    { 3005, 0, 0, 0, -1, 0 },
-    { 3009, 0, 0, 0, -1, 0 },
-    { 3013, 0, 0, 0, -1, 0 },
-    { 3017, 0, 0, 0, -1, 0 },
+    { ACCESSORY_POWER_BAND, 0, 0, 0, -1, 0 },
+    { ACCESSORY_MAGIC_BAND, 0, 0, 0, -1, 0 },
+    { ACCESSORY_GUARD_BAND, 0, 0, 0, -1, 0 },
+    { ACCESSORY_SPEED_BAND, 0, 0, 0, -1, 0 },
+    { ACCESSORY_LUCK_BAND, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopAccessoryAnswerCatalogRow1Entries[4] = // 006ab920
 {
-    { 3081, 0, 0, 0, -1, 0 },
-    { 3083, 0, 0, 0, -1, 0 },
-    { 3085, 0, 0, 0, -1, 0 },
-    { 3087, 0, 0, 0, -1, 0 },
+    { ACCESSORY_FIRE_BRACERS, 0, 0, 0, -1, 0 },
+    { ACCESSORY_ICE_BRACERS, 0, 0, 0, -1, 0 },
+    { ACCESSORY_THUNDER_BRACERS, 0, 0, 0, -1, 0 },
+    { ACCESSORY_WIND_BRACERS, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopAccessoryAnswerCatalogRow2Entries[5] = // 006ab940
 {
-    { 3002, 0, 0, 0, -1, 0 },
-    { 3006, 0, 0, 0, -1, 0 },
-    { 3010, 0, 0, 0, -1, 0 },
-    { 3014, 0, 0, 0, -1, 0 },
-    { 3018, 0, 0, 0, -1, 0 },
+    { ACCESSORY_MEGA_POWER_BAND, 0, 0, 0, -1, 0 },
+    { ACCESSORY_MEGA_MAGIC_BAND, 0, 0, 0, -1, 0 },
+    { ACCESSORY_MEGA_GUARD_BAND, 0, 0, 0, -1, 0 },
+    { ACCESSORY_MEGA_SPEED_BAND, 0, 0, 0, -1, 0 },
+    { ACCESSORY_MEGA_LUCK_BAND, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopAccessoryAnswerCatalogRow3Entries[9] = // 006ab970
 {
-    { 3082, 0, 0, 0, -1, 0 },
-    { 3084, 0, 0, 0, -1, 0 },
-    { 3086, 0, 0, 0, -1, 0 },
-    { 3088, 0, 0, 0, -1, 0 },
-    { 3003, 0, 0, 0, -1, 0 },
-    { 3007, 0, 0, 0, -1, 0 },
-    { 3011, 0, 0, 0, -1, 0 },
-    { 3015, 0, 0, 0, -1, 0 },
-    { 3019, 0, 0, 0, -1, 0 },
+    { ACCESSORY_AGNI_BRACERS, 0, 0, 0, -1, 0 },
+    { ACCESSORY_VARUNA_BRACERS, 0, 0, 0, -1, 0 },
+    { ACCESSORY_INDRA_BRACERS, 0, 0, 0, -1, 0 },
+    { ACCESSORY_VAYU_BRACERS, 0, 0, 0, -1, 0 },
+    { ACCESSORY_GIGA_POWER_BAND, 0, 0, 0, -1, 0 },
+    { ACCESSORY_GIGA_MAGIC_BAND, 0, 0, 0, -1, 0 },
+    { ACCESSORY_GIGA_GUARD_BAND, 0, 0, 0, -1, 0 },
+    { ACCESSORY_GIGA_SPEED_BAND, 0, 0, 0, -1, 0 },
+    { ACCESSORY_GIGA_LUCK_BAND, 0, 0, 0, -1, 0 },
 };
 static FclShopCatalogRow sFclShopAccessoryAnswerCatalogRows[4] = // 006ab9c0
 {
@@ -1454,21 +1458,21 @@ static FclShopTier sFclShopDrugstoreAnswerTiers[1] = // 006abbf0
 };
 static FclShopListEntry sFclShopDrugstoreAnswerCatalogRow0Entries[4] = // 006abc10
 {
-    { 4001, 0, 0, 0, -1, 0 },
-    { 4012, 0, 0, 0, -1, 0 },
-    { 4032, 0, 0, 0, -1, 0 },
-    { 4009, 0, 0, 0, -1, 0 },
+    { ITEM_MEDICINE, 0, 0, 0, -1, 0 },
+    { ITEM_MUSCLE_DRINK, 0, 0, 0, -1, 0 },
+    { ITEM_PATRA_GEM, 0, 0, 0, -1, 0 },
+    { ITEM_REVIVAL_BEAD, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopDrugstoreAnswerCatalogRow1Entries[3] = // 006abc30
 {
-    { 4008, 0, 0, 0, -1, 0 },
-    { 4019, 0, 0, 0, -1, 0 },
-    { 4020, 0, 0, 0, -1, 0 },
+    { ITEM_DIS_POISON, 0, 0, 0, -1, 0 },
+    { ITEM_DIS_RAGE, 0, 0, 0, -1, 0 },
+    { ITEM_DIS_CHARM, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopDrugstoreAnswerCatalogRow2Entries[2] = // 006abc50
 {
-    { 4002, 0, 0, 0, -1, 0 },
-    { 4011, 0, 0, 0, -1, 0 },
+    { ITEM_MEDICAL_POWDER, 0, 0, 0, -1, 0 },
+    { ITEM_ME_PATRA_GEM, 0, 0, 0, -1, 0 },
 };
 static FclShopCatalogRow sFclShopDrugstoreAnswerCatalogRows[3] = // 006abc60
 {
@@ -1506,49 +1510,49 @@ static FclShopData sFclShopDrugstoreAnswerData[1] = // 006abe00
 };
 static FclShopListEntry sFclShopCompanyAnswerRegularStockRow0Entries[3] = // 006abe20
 {
-    { 4130, 0, 0, 8, 2, 0 },
-    { 4135, 0, 0, 8, 2, 0 },
-    { 4093, 0, 0, 0, -1, 0 },
+    { ITEM_YAKISOBA_BREAD, 0, 0, 8, 2, 0 },
+    { ITEM_FRIED_BREAD, 0, 0, 8, 2, 0 },
+    { ITEM_BOOK_COVER, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopCompanyAnswerRegularStockRow1Entries[3] = // 006abe40
 {
-    { 4130, 0, 0, 8, 2, 0 },
-    { 4131, 0, 0, 8, 2, 0 },
-    { 4093, 0, 0, 0, -1, 0 },
+    { ITEM_YAKISOBA_BREAD, 0, 0, 8, 2, 0 },
+    { ITEM_APPLE_STRUDEL, 0, 0, 8, 2, 0 },
+    { ITEM_BOOK_COVER, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopCompanyAnswerRegularStockRow2Entries[3] = // 006abe60
 {
-    { 4131, 0, 0, 8, 2, 0 },
-    { 4132, 0, 0, 8, 1, 0 },
-    { 4093, 0, 0, 0, -1, 0 },
+    { ITEM_APPLE_STRUDEL, 0, 0, 8, 2, 0 },
+    { ITEM_CUTLET_SANDWICH, 0, 0, 8, 1, 0 },
+    { ITEM_BOOK_COVER, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopCompanyAnswerRegularStockRow3Entries[3] = // 006abe80
 {
-    { 4132, 0, 0, 8, 1, 0 },
-    { 4133, 0, 0, 8, 2, 0 },
-    { 4093, 0, 0, 0, -1, 0 },
+    { ITEM_CUTLET_SANDWICH, 0, 0, 8, 1, 0 },
+    { ITEM_MELON_BREAD, 0, 0, 8, 2, 0 },
+    { ITEM_BOOK_COVER, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopCompanyAnswerRegularStockRow4Entries[3] = // 006abea0
 {
-    { 4133, 0, 0, 8, 2, 0 },
-    { 4134, 0, 0, 8, 2, 0 },
-    { 4093, 0, 0, 0, -1, 0 },
+    { ITEM_MELON_BREAD, 0, 0, 8, 2, 0 },
+    { ITEM_CRAB_BREAD, 0, 0, 8, 2, 0 },
+    { ITEM_BOOK_COVER, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopCompanyAnswerRegularStockRow5Entries[3] = // 006abec0
 {
-    { 4134, 0, 0, 8, 2, 0 },
-    { 4135, 0, 0, 8, 2, 0 },
-    { 4093, 0, 0, 0, -1, 0 },
+    { ITEM_CRAB_BREAD, 0, 0, 8, 2, 0 },
+    { ITEM_FRIED_BREAD, 0, 0, 8, 2, 0 },
+    { ITEM_BOOK_COVER, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopCompanyAnswerRegularStockRow6Entries[7] = // 006abee0
 {
-    { 4130, 0, 0, 8, 2, 0 },
-    { 4131, 0, 0, 8, 2, 0 },
-    { 4132, 0, 0, 8, 1, 0 },
-    { 4133, 0, 0, 8, 2, 0 },
-    { 4134, 0, 0, 8, 2, 0 },
-    { 4135, 0, 0, 8, 2, 0 },
-    { 4093, 0, 0, 0, -1, 0 },
+    { ITEM_YAKISOBA_BREAD, 0, 0, 8, 2, 0 },
+    { ITEM_APPLE_STRUDEL, 0, 0, 8, 2, 0 },
+    { ITEM_CUTLET_SANDWICH, 0, 0, 8, 1, 0 },
+    { ITEM_MELON_BREAD, 0, 0, 8, 2, 0 },
+    { ITEM_CRAB_BREAD, 0, 0, 8, 2, 0 },
+    { ITEM_FRIED_BREAD, 0, 0, 8, 2, 0 },
+    { ITEM_BOOK_COVER, 0, 0, 0, -1, 0 },
 };
 static FclShopStockRow sFclShopCompanyAnswerRegularStockRows[7] = // 006abf20
 {
@@ -1634,8 +1638,8 @@ static FclShopTier sFclShopAntiqueAnswerTiers[11] = // 006ac1e0
 };
 static FclShopListEntry sFclShopAntiqueAnswerCatalogRow0Entries[2] = // 006ac340
 {
-    { 199, 0, 0, 0, -1, 0 },
-    { 4001, 0, 0, 0, -1, 0 },
+    { WEAPON_ALBIREO, 0, 0, 0, -1, 0 },
+    { ITEM_MEDICINE, 0, 0, 0, -1, 0 },
 };
 static FclShopCatalogRow sFclShopAntiqueAnswerCatalogRows[8] = // 006ac350
 {
@@ -1681,10 +1685,10 @@ static FclShopData sFclShopAntiqueAnswerData[1] = // 006ac560
 };
 static FclShopListEntry sFclShopLotJourneyRegularStockRow1Entries[4] = // 006ac580
 {
-    { 4012, 0, 0, 0, -1, 0 },
-    { 4012, 0, 0, 0, -1, 0 },
-    { 4012, 0, 0, 0, -1, 0 },
-    { 4012, 0, 0, 0, -1, 0 },
+    { ITEM_MUSCLE_DRINK, 0, 0, 0, -1, 0 },
+    { ITEM_MUSCLE_DRINK, 0, 0, 0, -1, 0 },
+    { ITEM_MUSCLE_DRINK, 0, 0, 0, -1, 0 },
+    { ITEM_MUSCLE_DRINK, 0, 0, 0, -1, 0 },
 };
 static FclShopStockRow sFclShopLotJourneyRegularStockRows[3] = // 006ac5a0
 {
@@ -1707,19 +1711,19 @@ static FclShopData sFclShopLotJourneyData[1] = // 006ac630
 };
 static FclShopListEntry sFclShopSouvenirJourneyRegularStockRow0Entries[5] = // 006ac650
 {
-    { 4014, 0, 0, 0, -1, 0 },
-    { 4014, 0, 0, 0, -1, 0 },
-    { 4014, 0, 0, 0, -1, 0 },
-    { 4014, 0, 0, 0, -1, 0 },
-    { 4014, 0, 0, 0, -1, 0 },
+    { ITEM_RANCID_GRAVY, 0, 0, 0, -1, 0 },
+    { ITEM_RANCID_GRAVY, 0, 0, 0, -1, 0 },
+    { ITEM_RANCID_GRAVY, 0, 0, 0, -1, 0 },
+    { ITEM_RANCID_GRAVY, 0, 0, 0, -1, 0 },
+    { ITEM_RANCID_GRAVY, 0, 0, 0, -1, 0 },
 };
 static FclShopListEntry sFclShopSouvenirJourneyRegularStockRow1Entries[5] = // 006ac680
 {
-    { 4014, 0, 0, 0, -1, 0 },
-    { 4014, 0, 0, 0, -1, 0 },
-    { 4014, 0, 0, 0, -1, 0 },
-    { 4014, 0, 0, 0, -1, 0 },
-    { 4014, 0, 0, 0, -1, 0 },
+    { ITEM_RANCID_GRAVY, 0, 0, 0, -1, 0 },
+    { ITEM_RANCID_GRAVY, 0, 0, 0, -1, 0 },
+    { ITEM_RANCID_GRAVY, 0, 0, 0, -1, 0 },
+    { ITEM_RANCID_GRAVY, 0, 0, 0, -1, 0 },
+    { ITEM_RANCID_GRAVY, 0, 0, 0, -1, 0 },
 };
 static FclShopStockRow sFclShopSouvenirJourneyRegularStockRows[3] = // 006ac6b0
 {
@@ -2149,7 +2153,7 @@ FclShopStockRow *FUN_003f00d0(FclShopStockList *list, s32 mode, s32 *cursor)
     for (; index < list->count; index++) {
         s16 requiredLevel = row->minLevel;
         /* At 003F014C the level failure skips the row step, not the index step. */
-        if (requiredLevel != 0 && requiredLevel > (u8)datGetLevel(1)) {
+        if (requiredLevel != 0 && requiredLevel > (u8)datGetLevel(PC_HERO)) {
             continue;
         }
         if (FUN_003f04f0(&row->availability, mode) != 0) {
@@ -2714,9 +2718,9 @@ s32 FUN_003f1690(void *record)
     u16 equipmentId;
 
     for (slot = 0; slot < 300; slot++) {
-        equipmentId = datGetEquipmentId(1, slot);
+        equipmentId = datGetEquipmentId(PC_HERO, slot);
         if (equipmentId == 0) {
-            func_001831e0(1, (s16)slot, record);
+            func_001831e0(PC_HERO, (s16)slot, record);
             return slot;
         }
     }
@@ -2742,7 +2746,7 @@ u32 FUN_003f1720(u32 itemId, s32 amount)
         break;
     case 4: {
         s16 count = amount;
-        func_00170c00(1, itemId, count);
+        func_00170c00(PC_HERO, itemId, count);
         result = (s16)itemId;
         break;
     }
@@ -2768,10 +2772,10 @@ u32 FUN_003f1830(FclShopItem *item, s32 amount)
     case 1:
     case 2:
     case 3:
-        func_0016fea0(1, item->slot, 0);
+        func_0016fea0(PC_HERO, item->slot, 0);
         break;
     case 4:
-        func_00170c00(1, itemId, (s16)(-amount));
+        func_00170c00(PC_HERO, itemId, (s16)(-amount));
         break;
     }
     return 1;
@@ -2792,13 +2796,13 @@ static inline u32 fclShopCountStockByKind(s32 itemId, s32 *kind)
         slot = 0;
         itemId = (s16)itemId;
         for (; slot < 300; slot++) {
-            if (itemId == (u16)datGetEquipmentId(1, slot)) {
+            if (itemId == (u16)datGetEquipmentId(PC_HERO, slot)) {
                 count++;
             }
         }
         break;
     case 4:
-        return (u16)func_00170760(1, itemId);
+        return (u16)func_00170760(PC_HERO, itemId);
     }
     return count;
 }
@@ -2823,13 +2827,13 @@ u32 FUN_003f1910(s32 itemId)
         slot = 0;
         itemId = (s16)itemId;
         for (; slot < 300; slot++) {
-            if (itemId == (u16)datGetEquipmentId(1, slot)) {
+            if (itemId == (u16)datGetEquipmentId(PC_HERO, slot)) {
                 count++;
             }
         }
         break;
     case 4:
-        return func_00170760(1, itemId) & 0xffff;
+        return func_00170760(PC_HERO, itemId) & 0xffff;
     }
     return count;
 }
@@ -3097,7 +3101,7 @@ s32 FUN_003f2240(FclShopItem *item, s32 itemId)
 
     K_ASSERT(item != 0, 0x450);
     memset(item, 0, 0x1c);
-    count = func_00170760(1, (short)itemId);
+    count = func_00170760(PC_HERO, (short)itemId);
     if (count == 0) {
         return 0;
     }
@@ -3545,7 +3549,7 @@ u32 FUN_003f2f70(NmContext *owner, s32 shopIndex, u32 options)
     queryFlags = flags | 0x1000;
     while ((catalog = fclShopNextCatalog(shop, &index)) != NULL) {
         s32 level = catalog->minLevel;
-        if (level > (u8)datGetLevel(1)) {
+        if (level > (u8)datGetLevel(PC_HERO)) {
             break;
         }
         {
@@ -3694,7 +3698,7 @@ NmContext *FUN_003f33d0(s32 mode, u32 options)
     while ((catalog = fclShopNextCatalog(shop, &catalogIndex)) != NULL) {
         s32 level = catalog->minLevel;
 
-        if (level > (u8)datGetLevel(1)) {
+        if (level > (u8)datGetLevel(PC_HERO)) {
             break;
         }
         DAT_007ce698 = (u8)catalogIndex | 0x100;
@@ -4618,9 +4622,9 @@ void FUN_003f61d0(s32 x, s32 y, s32 alpha, NmContext *unused, NmNode *selected)
     FUN_0040e3c0(x, y + 0x1b, 0.0f, alpha, 0x37, 0);
     if (statIds[category][0] != -1) {
         if (dim[category] == 0) {
-            value = func_0016f9f0(1, (s16)datGetEquipmentIdx(1, (s16)category)) & 0xffff;
+            value = func_0016f9f0(PC_HERO, (s16)datGetEquipmentIdx(PC_HERO, (s16)category)) & 0xffff;
         } else {
-            value = func_0016fbd0(1, (s16)datGetEquipmentIdx(1, (s16)category)) & 0xffff;
+            value = func_0016fbd0(PC_HERO, (s16)datGetEquipmentIdx(PC_HERO, (s16)category)) & 0xffff;
         }
         sprintf(text, sFclStockCountFormat, value);
         FUN_0040eb50(x + origin[0], y + 0x1b + origin[1], 0.0f, alpha, 1, text, 2);
@@ -4636,9 +4640,9 @@ void FUN_003f61d0(s32 x, s32 y, s32 alpha, NmContext *unused, NmNode *selected)
     FUN_0040e3c0(x, y + 0x36, 0.0f, alpha, 0x37, 0);
     if (statIds[category][1] != -1) {
         if (dim[category] == 0) {
-            value = func_0016fae0(1, (s16)datGetEquipmentIdx(1, (s16)category)) & 0xffff;
+            value = func_0016fae0(PC_HERO, (s16)datGetEquipmentIdx(PC_HERO, (s16)category)) & 0xffff;
         } else {
-            value = func_0016fcc0(1, (s16)datGetEquipmentIdx(1, (s16)category)) & 0xffff;
+            value = func_0016fcc0(PC_HERO, (s16)datGetEquipmentIdx(PC_HERO, (s16)category)) & 0xffff;
         }
         sprintf(text, sFclStockCountFormat, value);
         FUN_0040eb50(x + origin[0], y + 0x36 + origin[1], 0.0f, alpha, 1, text, 2);
@@ -4713,9 +4717,9 @@ void FUN_003f67e0(s32 x, s32 y, s32 alpha, s32 style, NmContext *owner, NmNode *
     FUN_0040e3c0(x, y + 0x1c, 0.0f, alpha, 0xb5, 0);
     if (statIds[category][0] != -1) {
         if (dim[category] == 0) {
-            value = func_0016f9f0(1, (s16)datGetEquipmentIdx(1, (s16)category)) & 0xffff;
+            value = func_0016f9f0(PC_HERO, (s16)datGetEquipmentIdx(PC_HERO, (s16)category)) & 0xffff;
         } else {
-            value = func_0016fbd0(1, (s16)datGetEquipmentIdx(1, (s16)category)) & 0xffff;
+            value = func_0016fbd0(PC_HERO, (s16)datGetEquipmentIdx(PC_HERO, (s16)category)) & 0xffff;
         }
         sprintf(text, sFclStockCountFormat, value);
         FUN_0040eb50(x + origin[0], y + 0x1c + origin[1], 0.0f, alpha, 1, text, 2);
@@ -4732,9 +4736,9 @@ void FUN_003f67e0(s32 x, s32 y, s32 alpha, s32 style, NmContext *owner, NmNode *
     FUN_0040e3c0(x, y + 0x38, 0.0f, alpha, 0xb5, 0);
     if (statIds[category][1] != -1) {
         if (dim[category] == 0) {
-            value = func_0016fae0(1, (s16)datGetEquipmentIdx(1, (s16)category)) & 0xffff;
+            value = func_0016fae0(PC_HERO, (s16)datGetEquipmentIdx(PC_HERO, (s16)category)) & 0xffff;
         } else {
-            value = func_0016fcc0(1, (s16)datGetEquipmentIdx(1, (s16)category)) & 0xffff;
+            value = func_0016fcc0(PC_HERO, (s16)datGetEquipmentIdx(PC_HERO, (s16)category)) & 0xffff;
         }
         sprintf(text, sFclStockCountFormat, value);
         FUN_0040eb50(x + origin[0], y + 0x38 + origin[1], 0.0f, alpha, 1, text, 2);
@@ -5510,14 +5514,14 @@ u32 FUN_003f99d0(FclShopListOwner *owner,u32 mask)
   FclShopItem item;
 
   for (slot = 0; slot < 300; slot = (u32)((int)slot + 1)) {
-    bits = func_0016f720(1,slot);
-    if ((((mask & bits) != 0) && ((ok = FUN_003f1dc0(1,&item,slot)) != 0)) &&
+    bits = func_0016f720(PC_HERO,slot);
+    if ((((mask & bits) != 0) && ((ok = FUN_003f1dc0(PC_HERO,&item,slot)) != 0)) &&
        ((ok = FUN_003f98f0(slot & 0xffff)) != 0)) {
       link = (FclShopListLink *)FUN_003c5a40(owner,owner->list.count + 1,0x20,0);
       node = (FclShopListNode *)((FclShopListMeta *)link->obj)->data;
       memcpy(&node->item,&item,0x1c);
       if (((item.attrs & 0x1000) != 0) &&
-         ((equipIdx = datGetEquipmentIdx(1,(short)((s32)(item.attrs & 0xf00) >> 8))) ==
+         ((equipIdx = datGetEquipmentIdx(PC_HERO,(short)((s32)(item.attrs & 0xf00) >> 8))) ==
           slot)) {
         node->flags = node->flags | 0x10;
         node->flags = node->flags | 0x40;
@@ -5540,7 +5544,7 @@ u32 FUN_003f9b20(NmContext* ctx, NmNode* selected)
     if ((row->item.attrs & 0x4000) != 0) {
         row->item.count = FUN_003f1910(row->item.id);
     } else {
-        if (datGetEquipmentId(1, row->item.slot) != 0) {
+        if (datGetEquipmentId(PC_HERO, row->item.slot) != 0) {
             row->item.count = 1;
         } else {
             row->item.count = 0;
@@ -5680,7 +5684,7 @@ NmContext *FUN_003f9e30(s32 mode)
     work->unk_04 = mode;
     work->mode = -1;
     FUN_003f99d0(owner, 0x7ffff);
-    for (itemId = 4000; itemId < 0x1080; itemId++) {
+    for (itemId = 4000; itemId < ITEM_END; itemId++) {
         if (itemId - 4000 >= 300) {
             break;
         }
@@ -6471,8 +6475,8 @@ void FUN_003fbe70(FclShopComparison *comparison, FclShopItem *bought)
     s16 slot;
 
     memset(comparison, 0, sizeof(FclShopComparison));
-    slot = datGetEquipmentIdx(1, (s16)((s32)(bought->attrs & 0xf00) >> 8));
-    FUN_003f1dc0(1, &comparison->equipped, slot);
+    slot = datGetEquipmentIdx(PC_HERO, (s16)((s32)(bought->attrs & 0xf00) >> 8));
+    FUN_003f1dc0(PC_HERO, &comparison->equipped, slot);
     memcpy(&comparison->bought, bought, sizeof(FclShopItem));
     comparison->flags |= 1;
     comparison->state = 1;
@@ -6909,10 +6913,10 @@ s32 FUN_003fd570(s32 mode, FclShopPartyList *party)
 
     member = (FclShopPartyMember *)FUN_003c4910(menu, 1, sizeof(*member))->obj;
     member->pcId = 1;
-    member->list = FUN_003fe020(mode, 1);
+    member->list = FUN_003fe020(mode, PC_HERO);
     member->result = FUN_003dfeb0(member);
 
-    for (pcId = 0; pcId < 11; pcId++) {
+    for (pcId = 0; pcId < PC_MAX; pcId++) {
         s32 *memberFlag = &memberFlags[pcId];
         flag = *memberFlag;
         if (flag != 0 && datGetFlag(flag) != 0) {
@@ -7227,7 +7231,7 @@ static inline u32 fclShopOwnsLandmark(void)
     u16 id;
 
     for (index = 0; (id = fclShopLandmarkId(index)) != 0; index++) {
-        if (func_00170760(1, (s16)id) != 0) {
+        if (func_00170760(PC_HERO, (s16)id) != 0) {
             return 1;
         }
     }
@@ -7247,7 +7251,7 @@ u32 FUN_003fe2b0(void)
     return 1;
   }
   for (counter = 0; counter < 300; counter++) {
-    mask = func_0016f720(1,counter);
+    mask = func_0016f720(PC_HERO,counter);
     if ((mask & 0xff00) != 0) {
       return 1;
     }
@@ -8758,14 +8762,14 @@ u32 FUN_00401de0(FclShopItemSource *source, FclShopItem *item, DatPersonaWork *p
         itemId = item->id;
         if (fclShopIsOpenCard(itemId) != 0) {
             key = itemId;
-            if (gPersonaTable[personaId].arcana == 1) {
+            if (gPersonaTable[personaId].arcana == ARCANA_FOOL) {
                 episode = 1;
             } else {
                 episode = 0;
             }
         } else {
             key = (s16)fclShopItemKeyOf(itemId);
-            if (gPersonaTable[personaId].arcana == 1) {
+            if (gPersonaTable[personaId].arcana == ARCANA_FOOL) {
                 episode = 1;
             } else {
                 episode = 0;
@@ -8861,24 +8865,24 @@ u32 FUN_00402510(s32 packedItem, s32 equipType, u32 flags, s32 slot)
     if (equipType == -1) {
         equipType = func_00171250((s16)(u16)packedItem);
     }
-    if ((u16)packedItem == (u16)datGetEquipmentId(1, slot)) {
-        if ((flags & 8) == 0 && slot == (s16)datGetEquipmentIdx(1, (s16)equipType)) {
+    if ((u16)packedItem == (u16)datGetEquipmentId(PC_HERO, slot)) {
+        if ((flags & 8) == 0 && slot == (s16)datGetEquipmentIdx(PC_HERO, (s16)equipType)) {
             return 0;
         }
         if ((flags & 2) == 0) {
             s32 rank = (packedItem >> 24) & 0xf;
-            if (rank != (u8)func_0016f810(1, slot)) {
+            if (rank != (u8)func_0016f810(PC_HERO, slot)) {
                 return 0;
             }
         }
         if ((flags & 4) == 0) {
             s32 effect = (packedItem >> 16) & 0xff;
-            if (effect != (u8)datGetEquipmentEffect(1, slot)) {
+            if (effect != (u8)datGetEquipmentEffect(PC_HERO, slot)) {
                 return 0;
             }
         }
         if ((flags & 1) != 0) {
-            s32 equippedRank = func_0016f810(1, slot);
+            s32 equippedRank = func_0016f810(PC_HERO, slot);
             s32 rank = (packedItem >> 24) & 0xf;
             if (rank < equippedRank) {
                 return 0;
@@ -8905,7 +8909,7 @@ u32 FUN_004026b0(int item,int quantity,u32 mode)
   DatEquipment scratch;
 
   if (func_00171250((s16)(item & 0xffff)) != 4) {
-    available = func_0016f490(1);
+    available = func_0016f490(PC_HERO);
     if (300 - available < quantity) {
       return 0;
     }
@@ -9362,7 +9366,7 @@ static inline s32 fclShopOwnsEnoughItems(s32 packed, u32 flags, s16 count)
 
     switch (type = func_00171250((s16)id)) {
     case 4:
-        if ((func_00170760(1, (s16)id) & 0xffff) >= count) {
+        if ((func_00170760(PC_HERO, (s16)id) & 0xffff) >= count) {
             return 1;
         }
         break;
@@ -9540,7 +9544,7 @@ u32 FUN_00403f20(s16 slot, s32 claim)
             break;
         default:
             if (claim == 0) {
-                if (300 - func_0016f490(1) < reward->count) {
+                if (300 - func_0016f490(PC_HERO) < reward->count) {
                     return 1;
                 }
             } else {
@@ -9613,7 +9617,7 @@ u32 FUN_00404120(s16 slot, s32 consume)
             {
                 s16 signedId = itemId;
                 s16 quantity = -requirement->count;
-                func_00170c00(1, signedId, quantity);
+                func_00170c00(PC_HERO, signedId, quantity);
             }
             break;
         }
@@ -9641,14 +9645,14 @@ u32 FUN_00404120(s16 slot, s32 consume)
             for (; index < 300; index++) {
                 if (FUN_00402510(packedItem, type, matchFlags, index) != 0) {
                     for (equippedType = 0; equippedType < 4; equippedType++) {
-                        if (index == (s16)datGetEquipmentIdx(1, (s16)equippedType)) {
+                        if (index == (s16)datGetEquipmentIdx(PC_HERO, (s16)equippedType)) {
                             return 0;
                         }
                     }
                     if (consume == 0) {
                         return 1;
                     }
-                    func_0016fea0(1, index, 0);
+                    func_0016fea0(PC_HERO, index, 0);
                     if (++consumed >= requirement->count) {
                         return 1;
                     }
@@ -10248,7 +10252,7 @@ void FUN_00406aa0(int x,int y,u32 alpha)
 
   timeSlot = timeSlot & 0xff;
 
-  if (timeSlot == 8) {
+  if (timeSlot == CALENDAR_TIME_DARK_HOUR) {
 
     timeSlot = 9;
 

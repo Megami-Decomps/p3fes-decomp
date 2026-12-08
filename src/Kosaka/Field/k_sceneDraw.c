@@ -10,6 +10,8 @@
 #include "Graphics/Model/mdlEffect.h"
 #include "Kosaka/k_lbox.h"
 #include "Kosaka/Field/k_dungeon.h"
+#include "Kosaka/Field/k_majorIds.h"
+#include "Kosaka/Field/k_minorIds.h"
 extern RwRGBA* func_001985d0(void);
 #include "Graphics/Model/mdlManager.h"
 #include "Scene/mt_scene.h"
@@ -1265,12 +1267,12 @@ u32 func_001a02c0(void)
 // FUN_001a0310
 u32 func_001a0310()
 {
-    if ((gMtScene->fldMajorId == 8 && gMtScene->fldMinorId == 3) ||
-        (gMtScene->fldMajorId == 32 && gMtScene->fldMinorId == 2) ||
-        (gMtScene->fldMajorId == 26 && gMtScene->fldMinorId == 51) ||
-        (gMtScene->fldMajorId == 26 && gMtScene->fldMinorId == 52) ||
-        (gMtScene->fldMajorId == 26 && gMtScene->fldMinorId == 53) ||
-        (gMtScene->fldMajorId == 37 && gMtScene->fldMinorId == 1) ||
+    if ((gMtScene->fldMajorId == FLD_MAJOR_PAULOWNIA_MALL && gMtScene->fldMinorId == FLD_MINOR_PAULOWNIA_MALL_VELVET_ROOM) ||
+        (gMtScene->fldMajorId == FLD_MAJOR_DUNGEON && gMtScene->fldMinorId == FLD_MINOR_DUNGEON_FIRST_FLOOR) ||
+        (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == 51) ||
+        (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == 52) ||
+        (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == 53) ||
+        (gMtScene->fldMajorId == FLD_MAJOR_MOONLIGHT_BRIDGE && gMtScene->fldMinorId == 1) ||
         (gMtScene->fldMajorId == 35 && gMtScene->fldMinorId == 1) ||
         gMtScene->fldMajorId == 4 ||
         gMtScene->fldMajorId == 5)

@@ -12,6 +12,8 @@
 #include "Script/scrScriptProcess.h"
 #include "rw/rwcore.h"
 #include "Battle/btlBossTwinTypes.h"
+#include "GameIds/charIds.h"
+#include "Main/Battle/Data/datUnit.h"
 
 
 /* Recovered battle-misc support prelude */
@@ -443,11 +445,11 @@ static inline u8 btlBossEc1a0HasPartnerUnit()
         switch (unit->charId)
         {
             /* retail compares charId against 0x100 (beq to the loop step, like the default); dropping the label is nd 198 */
-            case 0x100:
+            case CHAR_PRIESTESS:
             default:
                 break;
-            case 0x113:
-            case 0x114:
+            case CHAR_MUTTERING_TIARA_113:
+            case CHAR_MUTTERING_TIARA_114:
                 return 1;
         }
     }
@@ -468,8 +470,8 @@ static inline u8 btlBossEc1a4HasPartnerUnit()
                     return 0;
                 }
                 break;
-            case 0x105:
-            case 0x106:
+            case CHAR_CHARIOT:
+            case CHAR_JUSTICE:
                 if (unit->flags3 & 8)
                 {
                     return 1;
@@ -518,7 +520,7 @@ u32 func_002f8a40(BtlUnit* unit)
             result = 0;
             break;
         case 0x1a0:
-            if (unit->genus != 1)
+            if (unit->genus != UNIT_GENUS_EC)
             {
                 isBoss = 0;
             }
@@ -526,7 +528,7 @@ u32 func_002f8a40(BtlUnit* unit)
             {
                 switch (unit->charId)
                 {
-                    case 0x100:
+                    case CHAR_PRIESTESS:
                         isBoss = 1;
                         break;
                     default:
@@ -537,7 +539,7 @@ u32 func_002f8a40(BtlUnit* unit)
             result = isBoss;
             break;
         case 0x1a1:
-            if (unit->genus != 1)
+            if (unit->genus != UNIT_GENUS_EC)
             {
                 isBoss = 0;
             }
@@ -545,8 +547,8 @@ u32 func_002f8a40(BtlUnit* unit)
             {
                 switch (unit->charId)
                 {
-                    case 0x101:
-                    case 0x102:
+                    case CHAR_EMPRESS:
+                    case CHAR_EMPEROR:
                         isBoss = 1;
                         break;
                     default:
@@ -557,7 +559,7 @@ u32 func_002f8a40(BtlUnit* unit)
             result = isBoss;
             break;
         case 0x1a2:
-            if (unit->genus != 1)
+            if (unit->genus != UNIT_GENUS_EC)
             {
                 isBoss = 0;
             }
@@ -565,7 +567,7 @@ u32 func_002f8a40(BtlUnit* unit)
             {
                 switch (unit->charId)
                 {
-                    case 0x103:
+                    case CHAR_HIEROPHANT:
                         isBoss = 1;
                         break;
                     default:
@@ -576,7 +578,7 @@ u32 func_002f8a40(BtlUnit* unit)
             result = isBoss;
             break;
         case 0x1a3:
-            if (unit->genus != 1)
+            if (unit->genus != UNIT_GENUS_EC)
             {
                 isBoss = 0;
             }
@@ -584,7 +586,7 @@ u32 func_002f8a40(BtlUnit* unit)
             {
                 switch (unit->charId)
                 {
-                    case 0x104:
+                    case CHAR_LOVERS:
                         isBoss = 1;
                         break;
                     default:
@@ -595,7 +597,7 @@ u32 func_002f8a40(BtlUnit* unit)
             result = isBoss;
             break;
         case 0x1a4:
-            if (unit->genus != 1)
+            if (unit->genus != UNIT_GENUS_EC)
             {
                 isBoss = 0;
             }
@@ -604,8 +606,8 @@ u32 func_002f8a40(BtlUnit* unit)
                 switch (unit->charId)
                 {
                     case 0x115:
-                    case 0x105:
-                    case 0x106:
+                    case CHAR_CHARIOT:
+                    case CHAR_JUSTICE:
                         isBoss = 1;
                         break;
                     default:
@@ -616,7 +618,7 @@ u32 func_002f8a40(BtlUnit* unit)
             result = isBoss;
             break;
         case 0x1a5:
-            if (unit->genus != 1)
+            if (unit->genus != UNIT_GENUS_EC)
             {
                 isBoss = 0;
             }
@@ -624,7 +626,7 @@ u32 func_002f8a40(BtlUnit* unit)
             {
                 switch (unit->charId)
                 {
-                    case 0x107:
+                    case CHAR_HERMIT:
                         isBoss = 1;
                         break;
                     default:
@@ -635,7 +637,7 @@ u32 func_002f8a40(BtlUnit* unit)
             result = isBoss;
             break;
         case 0x1a6:
-            if (unit->genus != 1)
+            if (unit->genus != UNIT_GENUS_EC)
             {
                 isBoss = 0;
             }
@@ -643,7 +645,7 @@ u32 func_002f8a40(BtlUnit* unit)
             {
                 switch (unit->charId)
                 {
-                    case 0x10a:
+                    case CHAR_STRENGTH:
                         isBoss = 1;
                         break;
                     default:
@@ -657,7 +659,7 @@ u32 func_002f8a40(BtlUnit* unit)
             result = 0;
             break;
         case 0x1a8:
-            if (unit->genus != 1)
+            if (unit->genus != UNIT_GENUS_EC)
             {
                 isBoss = 0;
             }
@@ -665,7 +667,7 @@ u32 func_002f8a40(BtlUnit* unit)
             {
                 switch (unit->charId)
                 {
-                    case 0x10d:
+                    case CHAR_HANGED_MAN:
                         isBoss = 1;
                         break;
                     default:
@@ -685,10 +687,10 @@ u32 func_002f8a40(BtlUnit* unit)
             result = 0;
             break;
         case 0x1ac:
-            result = unit->genus == 1;
+            result = unit->genus == UNIT_GENUS_EC;
             break;
         case 0x1ad:
-            if (unit->genus != 1)
+            if (unit->genus != UNIT_GENUS_EC)
             {
                 isBoss = 0;
             }
@@ -696,7 +698,7 @@ u32 func_002f8a40(BtlUnit* unit)
             {
                 switch (unit->charId)
                 {
-                    case 0x112:
+                    case CHAR_NYX:
                         isBoss = 1;
                         break;
                     default:
@@ -717,7 +719,7 @@ u32 func_002f8a40(BtlUnit* unit)
             result = 0;
             break;
         case 0x1b4:
-            result = unit->genus == 1;
+            result = unit->genus == UNIT_GENUS_EC;
             break;
         default:
             result = 0;

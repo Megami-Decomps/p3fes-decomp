@@ -3,6 +3,55 @@
 
 #include "Utils.h"
 
+/* BtlSkillData::costType (retail skill table: the physical skills cost HP, the spells SP). */
+typedef enum
+{
+    BTL_SKILL_COST_NONE,
+    BTL_SKILL_COST_HP,
+    BTL_SKILL_COST_SP
+} BtlSkillCost;
+
+/* BtlSkillData::type (the table: 0 for damage and support skills, 1 for the skills that inflict their badStatusMask -- Bufu line: Freeze,
+ * Zio line: Shock, the ailment spells --, 2 for the cures (Patra, Salvation), 3 for the ones that inflict one bit of the mask at random). */
+typedef enum
+{
+    BTL_SKILL_TYPE_NONE,
+    BTL_SKILL_TYPE_INFLICT,
+    BTL_SKILL_TYPE_CURE,
+    BTL_SKILL_TYPE_INFLICT_ONE_OF
+} BtlSkillType;
+
+/* BtlSkillData::unk_02: the damage class. FUN_00303130 reads the attack and defence terms of the user and target from it (1: attack 0,
+ * defence 3, clears the user's 0x80000 buff = Power Charge; 2: attack 1, clears 0x100000 = Mind Charge); in the table the weapon skills are 1
+ * and the spells 2. */
+typedef enum
+{
+    BTL_SKILL_DAMAGE_PHYSICAL = 1,
+    BTL_SKILL_DAMAGE_MAGIC = 2
+} BtlSkillDamageClass;
+
+/* BtlSkillData::effectKind / spEffectKind: how FUN_00303130 turns `power` into the HP (or SP) change, read from its switch. */
+typedef enum
+{
+    BTL_SKILL_EFFECT_NONE,
+    BTL_SKILL_EFFECT_DAMAGE_FORMULA,         /* 1: damage from the attack / defence terms */
+    BTL_SKILL_EFFECT_HEAL_FORMULA,           /* 2: heal from the same terms (Dia line) */
+    BTL_SKILL_EFFECT_REDUCE_TO_POWER,        /* 3: leaves the target at `power` */
+    BTL_SKILL_EFFECT_DAMAGE_FIXED,           /* 4: `power` */
+    BTL_SKILL_EFFECT_HEAL_FIXED,             /* 5: `power` */
+    BTL_SKILL_EFFECT_DAMAGE_50,              /* 6: 50 */
+    BTL_SKILL_EFFECT_HEAL_50,                /* 7: 50 */
+    BTL_SKILL_EFFECT_DAMAGE_PERCENT_CURRENT, /* 8: power % of the current HP */
+    BTL_SKILL_EFFECT_HEAL_PERCENT_CURRENT,   /* 9 */
+    BTL_SKILL_EFFECT_DAMAGE_PERCENT_MAX,     /* 10: power % of the maximum */
+    BTL_SKILL_EFFECT_HEAL_PERCENT_MAX,       /* 11 */
+    BTL_SKILL_EFFECT_DRAIN_FORMULA,          /* 12: formula damage, at most the target's current value (Life / Spirit Drain) */
+    BTL_SKILL_EFFECT_DRAIN_FIXED,            /* 13: `power`, at most the current value */
+    BTL_SKILL_EFFECT_DAMAGE_SPLIT,           /* 14: formula damage divided by the hit count */
+    BTL_SKILL_EFFECT_HEAL_RANDOM,            /* 15: a random amount below `power` */
+    BTL_SKILL_EFFECT_ALL_OUT                 /* 16: the All-Out attacks (retail table: All-Out 2/3/4 and their L versions) */
+} BtlSkillEffect;
+
 // One row of the 0x2c-byte skill/item data table (gBtlSkillTable, indexed by skill id).
 typedef struct BtlSkillData
 {

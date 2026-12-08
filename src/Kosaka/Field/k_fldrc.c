@@ -30,6 +30,8 @@
 #include "Kernel/Kwln/kwln.h"
 #include "Script/scrScriptProcess.h"
 #include "Kosaka/k_draw.h"
+#include "Kosaka/Field/k_majorIds.h"
+#include "Kosaka/Field/k_minorIds.h"
 
 typedef struct HSfdAsyncEntry HSfdAsyncEntry;
 
@@ -2398,15 +2400,15 @@ s32 K_Fldrc_GetAltMinorId(u16 majorId, u16 minorId)
     clndGetCurrentMonth();
     clndGetCurrentDay();
     time = datGetTime();
-    if (majorId == 0xF && minorId == 6)
+    if (majorId == FLD_MAJOR_HOSPITAL && minorId == 6)
     {
         return minorId;
     }
-    if (majorId == 1 && time == 6)
+    if (majorId == FLD_MAJOR_CITY && time == CALENDAR_TIME_EVENING)
     {
         return 0xC9;
     }
-    if (majorId == 1)
+    if (majorId == FLD_MAJOR_CITY)
     {
         return 1;
     }
@@ -2414,7 +2416,7 @@ s32 K_Fldrc_GetAltMinorId(u16 majorId, u16 minorId)
     {
         return minorId;
     }
-    if (majorId == 0x21 && minorId == 1 && time == 6)
+    if (majorId == FLD_MAJOR_FOREST && minorId == 1 && time == CALENDAR_TIME_EVENING)
     {
         return 0xC9;
     }
@@ -2437,7 +2439,7 @@ s32 K_Fldrc_GetAltMinorId(u16 majorId, u16 minorId)
             if (clndIsDateInRange(4, 0x1B, 9, 0x16) == 1)
             {
                 result += 500;
-                if (majorId == 6 && minorId == 0xD)
+                if (majorId == FLD_MAJOR_SCHOOL && minorId == FLD_MINOR_SCHOOL_PHOTOGRAPHY_CLUB)
                 {
                     result = minorId + 100;
                 }
@@ -2451,14 +2453,14 @@ s32 K_Fldrc_GetAltMinorId(u16 majorId, u16 minorId)
                 result += 700;
             }
         }
-        if (((majorId == 6 && minorId == 4) || (majorId == 6 && minorId == 5) || (majorId == 6 && minorId == 7) ||
-             (majorId == 6 && minorId == 8) || (majorId == 6 && minorId == 0x15) || (majorId == 6 && minorId == 0x16) ||
-             (majorId == 7 && minorId == 1) || (majorId == 7 && minorId == 3) || (majorId == 7 && minorId == 4) ||
-             (majorId == 7 && minorId == 5) || (majorId == 7 && minorId == 6) || (majorId == 7 && minorId == 7) ||
-             (majorId == 7 && minorId == 0xE) || (majorId == 7 && minorId == 0xF) || majorId == 8 ||
-             (majorId == 9 && minorId == 3) || (majorId == 9 && minorId == 4) || (majorId == 9 && minorId == 5) ||
-             (majorId == 9 && minorId == 6) || (majorId == 0xA && minorId == 2) || (majorId == 0xE && minorId == 2) ||
-             (majorId == 0xF && minorId == 1) || (majorId == 0x10 && minorId == 4) || (majorId == 0x10 && minorId == 5)) &&
+        if (((majorId == FLD_MAJOR_SCHOOL && minorId == FLD_MINOR_SCHOOL_HALLWAY_2F) || (majorId == FLD_MAJOR_SCHOOL && minorId == FLD_MINOR_SCHOOL_ROOFTOP) || (majorId == FLD_MAJOR_SCHOOL && minorId == FLD_MINOR_SCHOOL_HALLWAY_1F) ||
+             (majorId == FLD_MAJOR_SCHOOL && minorId == FLD_MINOR_SCHOOL_FACULTY_OFFICE) || (majorId == FLD_MAJOR_SCHOOL && minorId == FLD_MINOR_SCHOOL_SPEECH_ROOM) || (majorId == FLD_MAJOR_SCHOOL && minorId == FLD_MINOR_SCHOOL_CLASSROOM_UNUSED) ||
+             (majorId == FLD_MAJOR_DORM && minorId == FLD_MINOR_DORM_YOUR_ROOM) || (majorId == FLD_MAJOR_DORM && minorId == FLD_MINOR_DORM_HALLWAY_2F) || (majorId == FLD_MAJOR_DORM && minorId == FLD_MINOR_DORM_HALLWAY_3F) ||
+             (majorId == FLD_MAJOR_DORM && minorId == FLD_MINOR_DORM_HALLWAY_4F) || (majorId == FLD_MAJOR_DORM && minorId == FLD_MINOR_DORM_MEETING_ROOM) || (majorId == FLD_MAJOR_DORM && minorId == FLD_MINOR_DORM_HALLWAY_5F) ||
+             (majorId == FLD_MAJOR_DORM && minorId == FLD_MINOR_DORM_VACANT_ROOM_14) || (majorId == FLD_MAJOR_DORM && minorId == FLD_MINOR_DORM_VACANT_ROOM_15) || majorId == FLD_MAJOR_PAULOWNIA_MALL ||
+             (majorId == FLD_MAJOR_STRIP_MALL && minorId == FLD_MINOR_STRIP_MALL_FAST_FOOD) || (majorId == FLD_MAJOR_STRIP_MALL && minorId == FLD_MINOR_STRIP_MALL_MALL_04) || (majorId == FLD_MAJOR_STRIP_MALL && minorId == FLD_MINOR_STRIP_MALL_RAMEN) ||
+             (majorId == FLD_MAJOR_STRIP_MALL && minorId == FLD_MINOR_STRIP_MALL_MALL_06) || (majorId == FLD_MAJOR_STATION && minorId == 2) || (majorId == FLD_MAJOR_GODAIGO && minorId == FLD_MINOR_GODAIGO_FLOOR_1) ||
+             (majorId == FLD_MAJOR_HOSPITAL && minorId == 1) || (majorId == 0x10 && minorId == 4) || (majorId == 0x10 && minorId == 5)) &&
             (clndIsDateInRange(4, 0x1B, 0xC, 0x1F) == 1 || clndIsDateInRange(1, 1, 2, 0x1C) == 1))
         {
             result = minorId;
@@ -2466,9 +2468,9 @@ s32 K_Fldrc_GetAltMinorId(u16 majorId, u16 minorId)
         break;
     case 5:
         result += 100;
-        if ((majorId == 7 && minorId == 0xE) || (majorId == 7 && minorId == 0xF) || majorId == 8 ||
-            (majorId == 9 && minorId == 3) || (majorId == 9 && minorId == 4) || (majorId == 9 && minorId == 5) ||
-            (majorId == 9 && minorId == 6))
+        if ((majorId == FLD_MAJOR_DORM && minorId == FLD_MINOR_DORM_VACANT_ROOM_14) || (majorId == FLD_MAJOR_DORM && minorId == FLD_MINOR_DORM_VACANT_ROOM_15) || majorId == FLD_MAJOR_PAULOWNIA_MALL ||
+            (majorId == FLD_MAJOR_STRIP_MALL && minorId == FLD_MINOR_STRIP_MALL_FAST_FOOD) || (majorId == FLD_MAJOR_STRIP_MALL && minorId == FLD_MINOR_STRIP_MALL_MALL_04) || (majorId == FLD_MAJOR_STRIP_MALL && minorId == FLD_MINOR_STRIP_MALL_RAMEN) ||
+            (majorId == FLD_MAJOR_STRIP_MALL && minorId == FLD_MINOR_STRIP_MALL_MALL_06))
         {
             result = minorId;
         }
@@ -2476,7 +2478,7 @@ s32 K_Fldrc_GetAltMinorId(u16 majorId, u16 minorId)
     case 6:
     case 7:
         result += 200;
-        if (majorId == 8)
+        if (majorId == FLD_MAJOR_PAULOWNIA_MALL)
         {
             result = minorId;
         }
@@ -2488,9 +2490,9 @@ s32 K_Fldrc_GetAltMinorId(u16 majorId, u16 minorId)
         result += 300;
         break;
     }
-    if ((majorId == 6 && minorId == 0x16) || (majorId == 7 && minorId == 0xA) || (majorId == 7 && minorId == 0xB) ||
-        (majorId == 7 && minorId == 0xC) || (majorId == 7 && minorId == 0xD) || (majorId == 8 && minorId == 3) ||
-        (majorId == 9 && minorId == 5) || (majorId == 0x10 && minorId == 4) || (majorId == 0x10 && minorId == 5))
+    if ((majorId == FLD_MAJOR_SCHOOL && minorId == FLD_MINOR_SCHOOL_CLASSROOM_UNUSED) || (majorId == FLD_MAJOR_DORM && minorId == FLD_MINOR_DORM_AEGIS_ROOM) || (majorId == FLD_MAJOR_DORM && minorId == FLD_MINOR_DORM_MITSURU_ROOM) ||
+        (majorId == FLD_MAJOR_DORM && minorId == FLD_MINOR_DORM_YUKARI_ROOM) || (majorId == FLD_MAJOR_DORM && minorId == FLD_MINOR_DORM_FUUKA_ROOM) || (majorId == FLD_MAJOR_PAULOWNIA_MALL && minorId == FLD_MINOR_PAULOWNIA_MALL_VELVET_ROOM) ||
+        (majorId == FLD_MAJOR_STRIP_MALL && minorId == FLD_MINOR_STRIP_MALL_RAMEN) || (majorId == 0x10 && minorId == 4) || (majorId == 0x10 && minorId == 5))
     {
         result = minorId;
     }
@@ -2506,7 +2508,7 @@ s32 K_Fldrc_GetAltMinorId(u16 majorId, u16 minorId)
     {
         result = minorId;
     }
-    if (majorId == 0x27)
+    if (majorId == FLD_MAJOR_ABYSS_OF_TIME)
     {
         result = minorId;
     }

@@ -4,6 +4,8 @@
 #include "Main/g_data.h"
 #include "temporary.h"
 #include "Kosaka/k_assert.h"
+#include "pcId.h"
+#include "GameIds/personaIds.h"
 
 extern u32 func_00176210(DatPersonaWork* persona, u16 level);
 u32 datGetScenarioMode(void);
@@ -61,7 +63,7 @@ typedef unsigned long ulong;
 // FUN_00173220
 const char* datPersonaGetRow(u16 personaId)
 {
-    K_ASSERT(personaId < 0x100, 0x18);
+    K_ASSERT(personaId < PERSONA_COUNT, 0x18);
     return gDatPersonaNames[personaId].text;
 }
 
@@ -138,7 +140,7 @@ u16* datPersonaGetSkillsByPcId(u16 pcId)
 // FUN_001733B0
 s32 FUN_001733b0(DatPersonaWork* persona, s32 skillIdx)
 {
-    K_ASSERT(persona->id < 0x100, 0x115);
+    K_ASSERT(persona->id < PERSONA_COUNT, 0x115);
     K_ASSERT((u16)skillIdx < 0x10, 0x116);
     return func_00306d90(0, gDatPersonaSkillRows[persona->id].skills[(u16)skillIdx]);
 }
@@ -150,7 +152,7 @@ s32 FUN_00173460(u16 pcId, s32 skillIdx)
 {
     DatPersonaWork* persona = datPersonaGetByPcId(pcId);
 
-    K_ASSERT(persona->id < 0x100, 0x115);
+    K_ASSERT(persona->id < PERSONA_COUNT, 0x115);
     K_ASSERT((u16)skillIdx < 0x10, 0x116);
     return func_00306d90(0, gDatPersonaSkillRows[persona->id].skills[(u16)skillIdx]);
 }
@@ -348,9 +350,9 @@ s8 FUN_00173c60(DatPersonaWork* persona, u16 statId)
     total = 0;
     if (FUN_00175ca0(persona) != 0)
     {
-        K_ASSERT(persona->id >= 0xc0 && persona->id <= 0xdf, 0x234);
+        K_ASSERT(persona->id >= PERSONA_PARTY_FIRST && persona->id <= PERSONA_PARTY_LAST, 0x234);
         partyLearn = gDatPersonaPartyLearnTable;
-        owner = partyLearn[persona->id - 0xc0].pcId;
+        owner = partyLearn[persona->id - PERSONA_PARTY_FIRST].pcId;
     }
     else
     {
@@ -1102,7 +1104,7 @@ s32 FUN_00175ca0(DatPersonaWork* persona)
 {
     s32 result;
 
-    if (persona->id >= 0xc0 && persona->id <= 0xdf)
+    if (persona->id >= PERSONA_PARTY_FIRST && persona->id <= PERSONA_PARTY_LAST)
     {
         result = 1;
     }
@@ -1188,11 +1190,11 @@ void func_00175ce0(DatPersonaWork* persona, DatPersonaInitBonus* result)
         }
         else
         {
-            if (persona->id < 0xc0 || persona->id > 0xdf)
+            if (persona->id < PERSONA_PARTY_FIRST || persona->id > PERSONA_PARTY_LAST)
             {
                 K_ASSERT(false, 0x4f3);
             }
-            partyLearn = &((DatPersonaPartyLearnTable*)gDatPersonaPartyLearnTable)[persona->id - 0xc0];
+            partyLearn = &((DatPersonaPartyLearnTable*)gDatPersonaPartyLearnTable)[persona->id - PERSONA_PARTY_FIRST];
             if (level >= 2)
             {
                 for (growIdx = 0; growIdx < PERSONA_STAT_MAX; growIdx++)
@@ -1221,7 +1223,7 @@ void func_00176100(DatPersonaWork* persona, DatPersonaInitBonus* result)
     u8* growthStat;
     u8* naturalStat;
 
-    if (persona->id != 0 && persona->id < 0x100)
+    if (persona->id != 0 && persona->id < PERSONA_COUNT)
     {
     }
     else
@@ -1270,7 +1272,7 @@ u32 func_00176210(DatPersonaWork* persona, u16 level)
     }
     if (FUN_00175ca0(persona) == 0)
     {
-        K_ASSERT(persona->id < 0x100, 0x599);
+        K_ASSERT(persona->id < PERSONA_COUNT, 0x599);
         levelF = level;
         baseLevelF = gPersonaTable[persona->id].baseLevel;
         if (datGetScenarioMode() == 0)
@@ -1279,10 +1281,10 @@ u32 func_00176210(DatPersonaWork* persona, u16 level)
         }
         return (s32)((2.5f - 0.015f * baseLevelF) * (levelF * (1.4f * levelF * levelF)) + 10.0f);
     }
-    K_ASSERT(persona->id >= 0xc0 && persona->id <= 0xdf, 0x5a4);
+    K_ASSERT(persona->id >= PERSONA_PARTY_FIRST && persona->id <= PERSONA_PARTY_LAST, 0x5a4);
     partyLearn = gDatPersonaPartyLearnTable;
-    pcId = partyLearn[persona->id - 0xc0].pcId;
-    if (pcId <= 1 || pcId >= 11)
+    pcId = partyLearn[persona->id - PERSONA_PARTY_FIRST].pcId;
+    if (pcId <= 1 || pcId >= PC_MAX)
     {
         K_ASSERT(false, 0x5a6);
     }
@@ -1382,7 +1384,7 @@ void func_00176680(DatPersonaWork* persona, u16 personaId)
     u32 statIdx;
 
     K_ASSERT(persona != NULL, 1515);
-    K_ASSERT(personaId != 0 && personaId < 0x100, 1516);
+    K_ASSERT(personaId != 0 && personaId < PERSONA_COUNT, 1516);
 
     info = &gPersonaTable[(u16)personaId];
     persona->id = personaId;
@@ -1400,7 +1402,7 @@ void func_00176680(DatPersonaWork* persona, u16 personaId)
 
     func_00175ce0(persona, &bonus);
 
-    K_ASSERT(persona->id != 0 && persona->id < 0x100, 1362);
+    K_ASSERT(persona->id != 0 && persona->id < PERSONA_COUNT, 1362);
     persona->level = persona->level + bonus.bonusLevel;
     statIdx = 0;
     while ((s32)(statIdx & 0xffff) < PERSONA_STAT_MAX)
@@ -1590,7 +1592,7 @@ void FUN_00176da0(DatPersonaWork* persona)
     u32 scenarioPersona;
 
     personaId = persona->id;
-    if (personaId >= 0xc0 && personaId <= 0xdf)
+    if (personaId >= PERSONA_PARTY_FIRST && personaId <= PERSONA_PARTY_LAST)
     {
         scenarioPersona = 1;
     }
@@ -1648,7 +1650,7 @@ void func_00176fb0(u16 personaId, u16* skills, s32* skillCount)
     s32 validSkills;
 
     validSkills = 0;
-    if (personaId >= 0xc0 && personaId <= 0xdf)
+    if (personaId >= PERSONA_PARTY_FIRST && personaId <= PERSONA_PARTY_LAST)
     {
         DatPersonaPartyLearnTable* partyLearn = gDatPersonaPartyLearnTable;
         skillData = partyLearn[personaId - 0xc0].skills;
@@ -1675,7 +1677,7 @@ s32 FUN_001770D0(u16 personaId, u16 skillId)
     s32 skillOrder;
 
     skillOrder = 0;
-    if (personaId >= 0xc0 && personaId <= 0xdf)
+    if (personaId >= PERSONA_PARTY_FIRST && personaId <= PERSONA_PARTY_LAST)
     {
         DatPersonaPartyLearnTable* partyLearn = gDatPersonaPartyLearnTable;
         skillData = partyLearn[personaId - 0xc0].skills;
@@ -1957,7 +1959,7 @@ const char* func_001775a0(s16 pcId)
     mode = datGetScenarioMode();
     if (mode == 0)
     {
-        if (pcId == 1)
+        if (pcId == PC_HERO)
         {
             result = gDatNameWork.fullName;
         }
@@ -1969,11 +1971,11 @@ const char* func_001775a0(s16 pcId)
     }
     else
     {
-        if (pcId == 1)
+        if (pcId == PC_HERO)
         {
             result = sDatPcFullNames[3];
         }
-        else if (pcId == 9)
+        else if (pcId == PC_SHINJIRO_OR_METIS)
         {
             result = sDatPcFullNames[0];
         }
@@ -2009,11 +2011,11 @@ const char* func_00177670(s16 pcId)
     mode = datGetScenarioMode();
     if (mode == 0)
     {
-        if (pcId == 1)
+        if (pcId == PC_HERO)
         {
             return gDatNameWork.firstName;
         }
-        else if (pcId < 0xb)
+        else if (pcId < PC_MAX)
         {
             result = sDatPcFamilyNames[pcId];
         }
@@ -2025,13 +2027,13 @@ const char* func_00177670(s16 pcId)
     }
     else
     {
-        if (pcId == 1)
+        if (pcId == PC_HERO)
         {
             result = sDatPcFamilyNames[3];
         }
-        else if (pcId < 0xb)
+        else if (pcId < PC_MAX)
         {
-            if (pcId == 9)
+            if (pcId == PC_SHINJIRO_OR_METIS)
             {
                 result = sDatPcFamilyNames[0];
             }
@@ -2073,11 +2075,11 @@ const char* func_00177790(s16 pcId)
     mode = datGetScenarioMode();
     if (mode == 0)
     {
-        if (pcId == 1)
+        if (pcId == PC_HERO)
         {
             return gDatNameWork.secondName;
         }
-        else if (pcId < 0xb)
+        else if (pcId < PC_MAX)
         {
             result = sDatPcGivenNames[pcId];
         }
@@ -2089,13 +2091,13 @@ const char* func_00177790(s16 pcId)
     }
     else
     {
-        if (pcId == 1)
+        if (pcId == PC_HERO)
         {
             result = sDatPcGivenNames[3];
         }
-        else if (pcId < 0xb)
+        else if (pcId < PC_MAX)
         {
-            if (pcId == 9)
+            if (pcId == PC_SHINJIRO_OR_METIS)
             {
                 result = sDatPcGivenNames[0];
             }
@@ -2119,34 +2121,34 @@ const char* func_001778b0(s16 pcId)
 
     switch (pcId)
     {
-    case 1:
+    case PC_HERO:
         result = func_00177790(pcId);
         break;
-    case 2:
+    case PC_YUKARI:
         result = func_00177790(pcId);
         break;
-    case 3:
+    case PC_AIGIS:
         result = func_00177670(pcId);
         break;
-    case 4:
+    case PC_MITSURU:
         result = func_00177790(pcId);
         break;
-    case 5:
+    case PC_JUNPEI:
         result = func_00177790(pcId);
         break;
-    case 6:
+    case PC_FUUKA:
         result = func_00177790(pcId);
         break;
-    case 7:
+    case PC_AKIHIKO:
         result = func_00177790(pcId);
         break;
-    case 8:
+    case PC_KEN:
         result = func_00177790(pcId);
         break;
-    case 9:
+    case PC_SHINJIRO_OR_METIS:
         result = func_00177790(pcId);
         break;
-    case 10:
+    case PC_KOROMARU:
         result = func_00177670(pcId);
         break;
     default:

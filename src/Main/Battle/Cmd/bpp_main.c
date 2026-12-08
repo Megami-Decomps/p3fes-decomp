@@ -98,7 +98,7 @@ void bppMain0020edf0(void)
             func_0029b0c0(action) == 0) {
             BtlUnit* unit = func_001ff430(work->selectedId);
             switch (unit->genus) {
-            case 0:
+            case UNIT_GENUS_PC:
                 K_ASSERT((work->flags & 4) != 0, 0x93);
                 bppPanelDeactivateDetail(&bppMain0020f720(unit->datUnit->id)->panel);
                 break;
@@ -111,7 +111,7 @@ void bppMain0020edf0(void)
                 BtlUnit* unit = func_001ff430(work->selectedId);
 
                 switch (unit->genus) {
-                case 0:
+                case UNIT_GENUS_PC:
                     K_ASSERT((work->flags & 4) != 0, 0xad);
                     bppPanelDeactivateDetail(&bppMain0020f720(unit->datUnit->id)->panel);
                     break;
@@ -124,7 +124,7 @@ void bppMain0020edf0(void)
 
                 actionUnit = action->unit;
                 switch (actionUnit->genus) {
-                case 0:
+                case UNIT_GENUS_PC:
                     bppPanelActivateDetail(&bppMain0020f720(actionUnit->datUnit->id)->panel);
                     work->selectedDatId = action->unit->datUnit->id;
                     work->flags |= 4;
@@ -139,7 +139,7 @@ void bppMain0020edf0(void)
 
             actionUnit = action->unit;
             switch (actionUnit->genus) {
-            case 0:
+            case UNIT_GENUS_PC:
                 bppPanelActivateDetail(&bppMain0020f720(actionUnit->datUnit->id)->panel);
                 work->selectedDatId = action->unit->datUnit->id;
                 work->flags |= 4;
@@ -163,7 +163,7 @@ void bppMain0020edf0(void)
             func_0022e9a0(&entry->panel, value);
         }
         badStatus = datGetBadStatusNoDown(entry->pcId);
-        masked = badStatus & 0xfffff;
+        masked = badStatus & UNIT_BADSTATUS_STATUS_MASK;
         if (entry->value18 != (u32)masked) {
             entry->value18 = masked;
             func_0022f1c0(&entry->panel, badStatus);

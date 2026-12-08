@@ -20,6 +20,8 @@
 #include "Main/Social/sfl_psel.h"
 #include "Script/scrTraceCode.h"
 #include "Main/Battle/Cmd/gc_pose.h"
+#include "pcId.h"
+#include "GameIds/personaIds.h"
 
 
 
@@ -83,14 +85,14 @@ void *brRootUpdateShuffleRootTask(KwlnTask *);
 void sflResult001f9d70(u32 pcId)
 {
     switch ((u16)pcId) {
-    case 2: datSetFlag(0x1211, 1); break;
-    case 3: datSetFlag(0x1212, 1); break;
-    case 4: datSetFlag(0x1213, 1); break;
-    case 5: datSetFlag(0x1214, 1); break;
-    case 7: datSetFlag(0x1216, 1); break;
-    case 8: datSetFlag(0x1217, 1); break;
-    case 9: datSetFlag(0x1218, 1); break;
-    case 10: datSetFlag(0x1219, 1); break;
+    case PC_YUKARI: datSetFlag(0x1211, 1); break;
+    case PC_AIGIS: datSetFlag(0x1212, 1); break;
+    case PC_MITSURU: datSetFlag(0x1213, 1); break;
+    case PC_JUNPEI: datSetFlag(0x1214, 1); break;
+    case PC_AKIHIKO: datSetFlag(0x1216, 1); break;
+    case PC_KEN: datSetFlag(0x1217, 1); break;
+    case PC_SHINJIRO_OR_METIS: datSetFlag(0x1218, 1); break;
+    case PC_KOROMARU: datSetFlag(0x1219, 1); break;
     default: K_ASSERT(false, 0x49); break;
     }
 }
@@ -251,14 +253,14 @@ void brfUpdateFriendEquip(void)
     busy = datGetScenarioMode();
     if (busy == 0) {
         printf("brfUpdateFriendEquip\n");
-        func_001fa4f0(2);
-        func_001fa4f0(3);
-        func_001fa4f0(4);
-        func_001fa4f0(5);
-        func_001fa4f0(7);
-        func_001fa4f0(8);
-        func_001fa4f0(9);
-        func_001fa4f0(10);
+        func_001fa4f0(PC_YUKARI);
+        func_001fa4f0(PC_AIGIS);
+        func_001fa4f0(PC_MITSURU);
+        func_001fa4f0(PC_JUNPEI);
+        func_001fa4f0(PC_AKIHIKO);
+        func_001fa4f0(PC_KEN);
+        func_001fa4f0(PC_SHINJIRO_OR_METIS);
+        func_001fa4f0(PC_KOROMARU);
     }
 }
 /* measured: func_001fa4f0 nd 746 -> 0 with scoped propagation disabled; preserve
@@ -558,45 +560,45 @@ u32 func_001faea0(void)
         }
     }
     switch ((u16)pcId) {
-    case 1:
-        if (datGetScenarioMode() != 0 && original->id == 0xc3) {
-            FUN_00174e20(1);
-            FUN_00175130(1);
+    case PC_HERO:
+        if (datGetScenarioMode() != 0 && original->id == PERSONA_ATHENA) {
+            FUN_00174e20(PERSONA_ORPHEUS);
+            FUN_00175130(PERSONA_ORPHEUS);
             FUN_00174b40(original->id);
         }
         break;
-    case 2:
-        if (original->id == 0xc0) {
+    case PC_YUKARI:
+        if (original->id == PERSONA_IO) {
             func_001fb130(pcId, 0xc1);
         }
         break;
-    case 3:
-        if (original->id == 0xc2) {
+    case PC_AIGIS:
+        if (original->id == PERSONA_PALLADION) {
             func_001fb130(pcId, 0xc3);
         }
         break;
-    case 4:
-        if (original->id == 0xc4) {
+    case PC_MITSURU:
+        if (original->id == PERSONA_PENTHESILEA) {
             func_001fb130(pcId, 0xc5);
         }
         break;
-    case 5:
-        if (original->id == 0xc6) {
+    case PC_JUNPEI:
+        if (original->id == PERSONA_HERMES) {
             func_001fb130(pcId, 0xc7);
         }
         break;
-    case 6:
-        if (original->id == 0xc8) {
+    case PC_FUUKA:
+        if (original->id == PERSONA_LUCIA) {
             func_001fb130(pcId, 0xc9);
         }
         break;
-    case 7:
-        if (original->id == 0xca) {
+    case PC_AKIHIKO:
+        if (original->id == PERSONA_POLYDEUCES) {
             func_001fb130(pcId, 0xcb);
         }
         break;
-    case 8:
-        if (original->id == 0xcc) {
+    case PC_KEN:
+        if (original->id == PERSONA_NEMESIS) {
             func_001fb130(pcId, 0xcd);
         }
         break;

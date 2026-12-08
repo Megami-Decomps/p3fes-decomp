@@ -38,6 +38,9 @@
 #include "rwEngineCalls.h"
 #include "sceCalls.h"
 #include "Kosaka/Field/k_shadow.h"
+#include "pcId.h"
+#include "datCalendar.h"
+#include "g_flags.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 void kwln00197fb0(void* unused, char* value);
 
@@ -346,10 +349,10 @@ void kwlnInitGameData()
         datSetCouragePoint(i, 0);
         datSetPhysicalCondition(i, 0);
         datSetBadStatus(i, 0);
-        datSetEquipmentIdx(i, 0, -1);
-        datSetEquipmentIdx(i, 1, -1);
-        datSetEquipmentIdx(i, 2, -1);
-        datSetEquipmentIdx(i, 3, -1);
+        datSetEquipmentIdx(i, EQUIPMENT_TYPE_WEAPON, -1);
+        datSetEquipmentIdx(i, EQUIPMENT_TYPE_ARMOR, -1);
+        datSetEquipmentIdx(i, EQUIPMENT_TYPE_BOOTS, -1);
+        datSetEquipmentIdx(i, EQUIPMENT_TYPE_ACCESSORY, -1);
         datInitPersona(i);
         if (datGetScenarioMode() != 0)
         {
@@ -380,17 +383,17 @@ void kwlnInitGameData()
 
     if (datGetScenarioMode() != 0)
     {
-        datSetTime(1);
+        datSetTime(CALENDAR_TIME_EARLY_MORNING);
         datSetDaysSinceApr5(0x168);
-        datSetFlag(0x141d, 0);
+        datSetFlag(FLG_HERO_DIED, 0);
         datSetFlag(0x1005, 1);
         datSetFlag(0x1006, 0);
     }
     else
     {
-        datSetTime(0);
+        datSetTime(CALENDAR_TIME_NULL);
         datSetDaysSinceApr5(2);
-        datSetFlag(0x141d, 1);
+        datSetFlag(FLG_HERO_DIED, 1);
         datSetFlag(0x1005, 0);
         datSetFlag(0x1006, 1);
     }
@@ -399,7 +402,7 @@ void kwlnInitGameData()
 
     for (i = 0; i < 300; i++)
     {
-        func_0016fea0(1, i, 0);
+        func_0016fea0(PC_HERO, i, 0);
     }
 
     for (i = 0; i < 20; i++)
@@ -415,29 +418,29 @@ void kwlnInitGameData()
         func_0016fea0(0x109, i, 0);
         func_0016fea0(0x10a, i, 0);
 
-        datSetEquipPairId(2, 0, 0);
-        datSetEquipPairValue(2, 0, 0);
-        datSetEquipPairId(3, 0, 0);
-        datSetEquipPairValue(3, 0, 0);
-        datSetEquipPairId(4, 0, 0);
-        datSetEquipPairValue(4, 0, 0);
-        datSetEquipPairId(5, 0, 0);
-        datSetEquipPairValue(5, 0, 0);
-        datSetEquipPairId(6, 0, 0);
-        datSetEquipPairValue(6, 0, 0);
-        datSetEquipPairId(7, 0, 0);
-        datSetEquipPairValue(7, 0, 0);
-        datSetEquipPairId(8, 0, 0);
-        datSetEquipPairValue(8, 0, 0);
-        datSetEquipPairId(9, 0, 0);
-        datSetEquipPairValue(9, 0, 0);
-        datSetEquipPairId(10, 0, 0);
-        datSetEquipPairValue(10, 0, 0);
+        datSetEquipPairId(PC_YUKARI, 0, 0);
+        datSetEquipPairValue(PC_YUKARI, 0, 0);
+        datSetEquipPairId(PC_AIGIS, 0, 0);
+        datSetEquipPairValue(PC_AIGIS, 0, 0);
+        datSetEquipPairId(PC_MITSURU, 0, 0);
+        datSetEquipPairValue(PC_MITSURU, 0, 0);
+        datSetEquipPairId(PC_JUNPEI, 0, 0);
+        datSetEquipPairValue(PC_JUNPEI, 0, 0);
+        datSetEquipPairId(PC_FUUKA, 0, 0);
+        datSetEquipPairValue(PC_FUUKA, 0, 0);
+        datSetEquipPairId(PC_AKIHIKO, 0, 0);
+        datSetEquipPairValue(PC_AKIHIKO, 0, 0);
+        datSetEquipPairId(PC_KEN, 0, 0);
+        datSetEquipPairValue(PC_KEN, 0, 0);
+        datSetEquipPairId(PC_SHINJIRO_OR_METIS, 0, 0);
+        datSetEquipPairValue(PC_SHINJIRO_OR_METIS, 0, 0);
+        datSetEquipPairId(PC_KOROMARU, 0, 0);
+        datSetEquipPairValue(PC_KOROMARU, 0, 0);
     }
 
     for (i = 0; i < 300; i++)
     {
-        func_00170860(1, i + 0xfa0, 0);
+        func_00170860(PC_HERO, i + 0xfa0, 0);
         func_00170860(-1, i + 0xfa0, 0);
     }
 
@@ -452,10 +455,10 @@ void kwlnInitGameData()
         func_001830c0(&standardRecord);
         func_00182c50(0xc38, &standardRecord);
         func_001830c0(&standardRecord);
-        datSetEquipmentIdx(1, 0, 0);
-        datSetEquipmentIdx(1, 1, 1);
-        datSetEquipmentIdx(1, 2, 2);
-        datSetEquipmentIdx(1, 3, 3);
+        datSetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_WEAPON, 0);
+        datSetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_ARMOR, 1);
+        datSetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_BOOTS, 2);
+        datSetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_ACCESSORY, 3);
     }
     else
     {
@@ -467,10 +470,10 @@ void kwlnInitGameData()
         func_001830c0(&alternateRecord);
         func_00182c50(0xc3c, &alternateRecord);
         func_001830c0(&alternateRecord);
-        datSetEquipmentIdx(1, 0, 0);
-        datSetEquipmentIdx(1, 1, 1);
-        datSetEquipmentIdx(1, 2, 2);
-        datSetEquipmentIdx(1, 3, 3);
+        datSetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_WEAPON, 0);
+        datSetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_ARMOR, 1);
+        datSetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_BOOTS, 2);
+        datSetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_ACCESSORY, 3);
     }
 
     func_001fa0d0();
@@ -569,14 +572,14 @@ void func_001967d0(void)
     func_0017adf0();
 
     initialPersona = func_001755c0() & 0xffff;
-    datInitPersona(1);
+    datInitPersona(PC_HERO);
     func_00175820(1, D_005E4F20[0]);
-    datSetPhysicalCondition(1, 0);
-    datSetBadStatus(1, 0);
-    datSetHp(1, datGetMaxHp(1));
-    datSetSp(1, func_0016c670(1));
-    datSetFatigueCounter(1, 0x20);
-    datSetOldFatigueCounter(1, 0x20);
+    datSetPhysicalCondition(PC_HERO, 0);
+    datSetBadStatus(PC_HERO, 0);
+    datSetHp(PC_HERO, datGetMaxHp(PC_HERO));
+    datSetSp(PC_HERO, func_0016c670(PC_HERO));
+    datSetFatigueCounter(PC_HERO, 0x20);
+    datSetOldFatigueCounter(PC_HERO, 0x20);
 
     for (i = 2; i < 11; i++)
     {
@@ -596,10 +599,10 @@ void func_001967d0(void)
         datSetCouragePoint(i, 0);
         datSetPhysicalCondition(i, 0);
         datSetBadStatus(i, 0);
-        datSetEquipmentIdx(i, 0, (u16)-1);
-        datSetEquipmentIdx(i, 1, (u16)-1);
-        datSetEquipmentIdx(i, 2, (u16)-1);
-        datSetEquipmentIdx(i, 3, (u16)-1);
+        datSetEquipmentIdx(i, EQUIPMENT_TYPE_WEAPON, (u16)-1);
+        datSetEquipmentIdx(i, EQUIPMENT_TYPE_ARMOR, (u16)-1);
+        datSetEquipmentIdx(i, EQUIPMENT_TYPE_BOOTS, (u16)-1);
+        datSetEquipmentIdx(i, EQUIPMENT_TYPE_ACCESSORY, (u16)-1);
         datInitPersona(i);
         func_00175820(i, ((const u16*)D_005E4F20 + i)[-1]);
         datSetHp(i, datGetMaxHp(i));
@@ -615,7 +618,7 @@ void func_001967d0(void)
     datClearFlagAll();
     dat0016f450();
     func_0016f320();
-    datSetTime(0);
+    datSetTime(CALENDAR_TIME_NULL);
     datSetDaysSinceApr5(2);
     datSetFlag(0xa03, 1);
     datSetSkipToTarget(0);
@@ -633,29 +636,29 @@ void func_001967d0(void)
         func_0016fea0(0x109, i, 0);
         func_0016fea0(0x10a, i, 0);
 
-        datSetEquipPairId(2, 0, 0);
-        datSetEquipPairValue(2, 0, 0);
-        datSetEquipPairId(3, 0, 0);
-        datSetEquipPairValue(3, 0, 0);
-        datSetEquipPairId(4, 0, 0);
-        datSetEquipPairValue(4, 0, 0);
-        datSetEquipPairId(5, 0, 0);
-        datSetEquipPairValue(5, 0, 0);
-        datSetEquipPairId(6, 0, 0);
-        datSetEquipPairValue(6, 0, 0);
-        datSetEquipPairId(7, 0, 0);
-        datSetEquipPairValue(7, 0, 0);
-        datSetEquipPairId(8, 0, 0);
-        datSetEquipPairValue(8, 0, 0);
-        datSetEquipPairId(9, 0, 0);
-        datSetEquipPairValue(9, 0, 0);
-        datSetEquipPairId(10, 0, 0);
-        datSetEquipPairValue(10, 0, 0);
+        datSetEquipPairId(PC_YUKARI, 0, 0);
+        datSetEquipPairValue(PC_YUKARI, 0, 0);
+        datSetEquipPairId(PC_AIGIS, 0, 0);
+        datSetEquipPairValue(PC_AIGIS, 0, 0);
+        datSetEquipPairId(PC_MITSURU, 0, 0);
+        datSetEquipPairValue(PC_MITSURU, 0, 0);
+        datSetEquipPairId(PC_JUNPEI, 0, 0);
+        datSetEquipPairValue(PC_JUNPEI, 0, 0);
+        datSetEquipPairId(PC_FUUKA, 0, 0);
+        datSetEquipPairValue(PC_FUUKA, 0, 0);
+        datSetEquipPairId(PC_AKIHIKO, 0, 0);
+        datSetEquipPairValue(PC_AKIHIKO, 0, 0);
+        datSetEquipPairId(PC_KEN, 0, 0);
+        datSetEquipPairValue(PC_KEN, 0, 0);
+        datSetEquipPairId(PC_SHINJIRO_OR_METIS, 0, 0);
+        datSetEquipPairValue(PC_SHINJIRO_OR_METIS, 0, 0);
+        datSetEquipPairId(PC_KOROMARU, 0, 0);
+        datSetEquipPairValue(PC_KOROMARU, 0, 0);
     }
 
     for (i = 0; i < 300; i++)
     {
-        func_00170860(1, i + 0xfa0, 0);
+        func_00170860(PC_HERO, i + 0xfa0, 0);
         func_00170860(-1, i + 0xfa0, 0);
     }
 
@@ -690,7 +693,7 @@ void func_001967d0(void)
 
     func_001754a0(initialPersona);
     datSetFlag(0x1310, 1);
-    datSetFlag(0x141d, 1);
+    datSetFlag(FLG_HERO_DIED, 1);
     datSetAuxData(0x2f, initialAuxValue);
 }
 

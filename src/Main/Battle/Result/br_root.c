@@ -44,6 +44,8 @@
 #include "Battle/battle.h"
 #include "libc.h"
 #include "Yajima/y_misc_callees.h"
+#include "pcId.h"
+#include "GameIds/skillIds.h"
 typedef struct Model Model;
 #define MDL_READASYNC 0
 #define MODEL_TYPE_FLD 4
@@ -1043,12 +1045,12 @@ void func_001f0c40(KwlnTask *task)
         if (dat00171360(work->entries[i].id) != 0) {
             func_00171390(work->entries[i].id);
         } else {
-            level = func_00170760(1, work->entries[i].id) & 0xffff;
+            level = func_00170760(PC_HERO, work->entries[i].id) & 0xffff;
             level += work->entries[i].value;
             if (level > 99) {
                 level = 99;
             }
-            func_00170860(1, work->entries[i].id, (u16)level);
+            func_00170860(PC_HERO, work->entries[i].id, (u16)level);
         }
     }
     for (j = 0; j < (s32)work->resultCount; j++) {
@@ -1105,7 +1107,7 @@ void func_001f0eb0(KwlnTask *task)
 {
     BrRootWork *work = (BrRootWork *)task->workData;
     s32 i;
-    DatPersonaWork *persona = datPersonaGetByPcId(6);
+    DatPersonaWork *persona = datPersonaGetByPcId(PC_FUUKA);
     for (i = 0; i < work->sixthPersonaSkillCount; i++) {
         u16 *skill = &work->sixthPersonaSkills[i];
         datPersonaSetSkill(persona, *skill);
@@ -1139,7 +1141,7 @@ void func_001f0fd0(KwlnTask *task)
 void func_001f0ff0(void)
 {
     BrRootWork *work = (BrRootWork *)brRoot001f1c50();
-    u32 level = datGetLevel(1);
+    u32 level = datGetLevel(PC_HERO);
     func_003c7c20(0, level, 0);
     FUN_003c7430(2);
     brPanel002362e0();
@@ -1221,7 +1223,7 @@ void func_001f1240(KwlnTask *task)
         work->expAmount = (s32)ratio;
     }
     work->rewardEnemyLevel = work->cardParams.enemyLevel;
-    work->adjustedExperience = func_001fbdf0(datGetLevel(1), work->rewardEnemyLevel,
+    work->adjustedExperience = func_001fbdf0(datGetLevel(PC_HERO), work->rewardEnemyLevel,
                                            work->expAmount, work->rewardCategory,
                                            work->expScaleMode);
     func_001f13b0(task);
@@ -1264,10 +1266,10 @@ void func_001f13b0(KwlnTask* task)
     s32 firstSkill;
     s32 skillTotal;
 
-    work->oldLevel = datGetLevel(1);
-    datDidCharacterLevelUp(1, work->adjustedExperience);
-    datSetLevel(1, datLevelFromExp(datGetNextExp(1)));
-    work->newLevel = datGetLevel(1);
+    work->oldLevel = datGetLevel(PC_HERO);
+    datDidCharacterLevelUp(PC_HERO, work->adjustedExperience);
+    datSetLevel(PC_HERO, datLevelFromExp(datGetNextExp(PC_HERO)));
+    work->newLevel = datGetLevel(PC_HERO);
     printf("player lv %d -> %d\n", work->oldLevel, work->newLevel);
     if (work->oldLevel != work->newLevel) {
         work->flags |= 8;
@@ -1289,7 +1291,7 @@ void func_001f13b0(KwlnTask* task)
         }
     }
     work->learnedPersonaCount = 0;
-    heroPersonaId = datPersonaGetByPcId(1)->id;
+    heroPersonaId = datPersonaGetByPcId(PC_HERO)->id;
     count = FUN_001756f0() & 0xffff;
     for (i = 0; i < count; i++) {
         persona = datPersonaGetHeroPersona((s16)i);
@@ -1300,15 +1302,15 @@ void func_001f13b0(KwlnTask* task)
         } else {
             skills = datPersonaGetSkills(persona);
             skillCount = datPersonaCountValidSkills(persona);
-            if (brRootFindSkill(skills, skillCount, 0x22b) < skillCount) {
+            if (brRootFindSkill(skills, skillCount, SKILL_GROWTH_3) < skillCount) {
                 datPersonaAddExp(persona, func_001fbfa0(persona->level, work->rewardEnemyLevel, work->expAmount, 0x22b,
                                                         work->rewardCategory, work->expScaleMode));
             } else {
-                if (brRootFindSkill(skills, skillCount, 0x22a) < skillCount) {
+                if (brRootFindSkill(skills, skillCount, SKILL_GROWTH_2) < skillCount) {
                     datPersonaAddExp(persona, func_001fbfa0(persona->level, work->rewardEnemyLevel, work->expAmount, 0x22a,
                                                             work->rewardCategory, work->expScaleMode));
                 } else {
-                    if (brRootFindSkill(skills, skillCount, 0x229) < skillCount) {
+                    if (brRootFindSkill(skills, skillCount, SKILL_GROWTH_1) < skillCount) {
                         datPersonaAddExp(persona, func_001fbfa0(persona->level, work->rewardEnemyLevel, work->expAmount,
                                                                 0x229, work->rewardCategory, work->expScaleMode));
                     }
@@ -1335,9 +1337,9 @@ void func_001f13b0(KwlnTask* task)
                                         work->rewardCategory, work->expScaleMode));
     }
     if (datGetFlag(0x140) != 0) {
-        sixthPersona = datPersonaGetByPcId(6);
+        sixthPersona = datPersonaGetByPcId(PC_FUUKA);
         K_ASSERT(sixthPersona != NULL, 0x6c9);
-        datPersonaAddExp(sixthPersona, func_001fbdf0(datGetLevel(6), work->rewardEnemyLevel, work->expAmount,
+        datPersonaAddExp(sixthPersona, func_001fbdf0(datGetLevel(PC_FUUKA), work->rewardEnemyLevel, work->expAmount,
                                                 work->rewardCategory, work->expScaleMode));
         if (datPersonaCanLevelUp(sixthPersona) != 0) {
             func_00175ce0(sixthPersona, &work->sixthPersonaBonus);

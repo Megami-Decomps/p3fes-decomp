@@ -1,4 +1,9 @@
 #include "include_asm.h"
+#include "Main/Battle/Data/datUnit.h"
+#include "pcId.h"
+#include "datCalendar.h"
+#include "GameIds/equipTypes.h"
+#include "g_flags.h"
 /*
  * _h_camp_system.c: part of the h_camp.c translation unit, included by it (docs/tu_split.md).
  * One compile unit with one pooled-literal set: retail's pool holds one `__FILE__` literal per part,
@@ -286,7 +291,7 @@ void* h_campUpdateSystemMenuTask_148(KwlnTask* task)
     case CAMP_SYSTEM_START_FADE:
         FUN_00154F70(work->transitions, work->drawResources, work->texture, work->selectedRow);
         work->fadeStep = 0;
-        datSetFlag(0x141d, 1);
+        datSetFlag(FLG_HERO_DIED, 1);
         work->state = CAMP_SYSTEM_FADE;
         break;
     case CAMP_SYSTEM_FADE:
@@ -405,7 +410,7 @@ void* h_campUpdateSystemMenuTask_148(KwlnTask* task)
                 if (work->selectedPanel == 7) {
                     sdkSndStartStream(0, 0, 0, 1);
                     for (index = 0; index < 7; index = index + 1) {
-                        if (index == 2) {
+                        if (index == CALENDAR_DAY_TUESDAY) {
                             if (work->panelFlags[1] == 0) {
                                 datSetFlag(index + 0x183, 0);
                             } else {
@@ -585,7 +590,7 @@ void* h_campUpdateSystemMenuTask_148(KwlnTask* task)
             } else {
                 if (campDirectionRepeat(HPAD_BTN_UP)) {
                     index = work->unlockedCursor;
-                    if ((index == 0) && (work->unlockedScroll == 0)) {
+                    if ((index == CALENDAR_DAY_SUNDAY) && (work->unlockedScroll == 0)) {
                         if ((campDirectionFirstPress(HPAD_BTN_UP)) &&
                             (work->unlockedCount != 0)) {
                             if (work->unlockedCount < 8) {
@@ -598,10 +603,10 @@ void* h_campUpdateSystemMenuTask_148(KwlnTask* task)
                                 work->unlockedScroll = work->unlockedCount - 8;
                             }
                         }
-                    } else if ((index == 1) && (work->unlockedScroll != 0)) {
+                    } else if ((index == CALENDAR_DAY_MONDAY) && (work->unlockedScroll != 0)) {
                         sdkSndStartStream(0, 0, 0, 0);
                         work->unlockedScroll = work->unlockedScroll - 1;
-                    } else if (index != 0) {
+                    } else if (index != CALENDAR_DAY_SUNDAY) {
                         sdkSndStartStream(0, 0, 0, 0);
                         work->unlockedCursor = work->unlockedCursor - 1;
                     }
@@ -1117,7 +1122,7 @@ void* h_campUpdateSystemMenuTask_148(KwlnTask* task)
                 work->state = CAMP_SYSTEM_LEAVE_CALENDAR;
             } else {
                 if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_R1) != 0) {
-                    if (index != 3) {
+                    if (index != CALENDAR_DAY_WEDNESDAY) {
                         sdkSndStartStream(0, 0, 0, 0);
                         row = work->calendarMonth;
                         work->calendarMonth = row + 1;
@@ -1133,7 +1138,7 @@ void* h_campUpdateSystemMenuTask_148(KwlnTask* task)
                     }
                 } else {
                     if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_L1) != 0) {
-                        if (index != 4) {
+                        if (index != CALENDAR_DAY_THURSDAY) {
                             sdkSndStartStream(0, 0, 0, 0);
                             row = work->calendarMonth;
                             work->calendarMonth = row - 1;
@@ -2677,7 +2682,7 @@ void func_001599f0(CampMenuDrawItem* item, MaestroBlobNode** resources, s32 mode
             s32 red;
             s32 green;
             s32 blue;
-            if (clndGetWeekDay(clndGetDaysSinceStartFromDate(month, i)) == 0) {
+            if (clndGetWeekDay(clndGetDaysSinceStartFromDate(month, i)) == CALENDAR_DAY_SUNDAY) {
                 red = 148;
                 green = 69;
                 blue = 93;
@@ -2695,7 +2700,7 @@ void func_001599f0(CampMenuDrawItem* item, MaestroBlobNode** resources, s32 mode
                     green += 100;
                     blue += 100;
                 }
-            } else if (clndGetWeekDay(clndGetDaysSinceStartFromDate(month, i)) == 6) {
+            } else if (clndGetWeekDay(clndGetDaysSinceStartFromDate(month, i)) == CALENDAR_DAY_SATURDAY) {
                 red = 64;
                 green = 110;
                 blue = 255;
@@ -3257,8 +3262,8 @@ void FUN_0015C520(CampSkillEntryPool* pool, s32 target)
                 }
             }
         }
-        datSetHp(1, datGetHp(1) - pool->items[index].hpCost);
-        datSetSp(1, datGetSp(1) - pool->items[index].spCost);
+        datSetHp(PC_HERO, datGetHp(PC_HERO) - pool->items[index].hpCost);
+        datSetSp(PC_HERO, datGetSp(PC_HERO) - pool->items[index].spCost);
     }
     FUN_00175200(priorPersona);
 }
@@ -4195,9 +4200,9 @@ void FUN_0015FA90(CampDrawRecord* record, s32 index, CampSystemDrawWork* work)
         }
         func_00115ad0(inheritedParent, H_Maestro_001120a0(2), remaining % 10 + 11, 16.0f + record->position.x, record->position.y, 0x27,
                       record->alpha, record->depth);
-        if (datGetBadStatusNoDown(work->partyIds[slot]) & 0x80000) {
+        if (datGetBadStatusNoDown(work->partyIds[slot]) & UNIT_BADSTATUS_DEAD) {
             frame = 0xe;
-        } else if (datGetBadStatusNoDown(work->partyIds[slot]) & 0x80) {
+        } else if (datGetBadStatusNoDown(work->partyIds[slot]) & UNIT_BADSTATUS_POISON) {
             frame = 0xf;
         } else {
             switch (datGetPhysicalCondition(work->partyIds[slot])) {
@@ -5086,8 +5091,8 @@ void FUN_00161d90(GsTransition* record, s32 index, CampSkillInnerWork* work)
 
     switch (index) {
     case 2: {
-        s32 attack = func_0016f9f0(work->pcId, datGetEquipmentIdx(work->pcId, 0));
-        s32 accuracy = func_0016fae0(work->pcId, datGetEquipmentIdx(work->pcId, 0));
+        s32 attack = func_0016f9f0(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_WEAPON));
+        s32 accuracy = func_0016fae0(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_WEAPON));
         func_001159f0(inheritedParent, gCampResources[9], 0x24, record->position.valueF[0] - 15.0f,
                       4.0f + record->position.valueF[1], record->alpha, record->depth);
         if (work->category == 0 && work->commandFlags == 0) {
@@ -5096,7 +5101,7 @@ void FUN_00161d90(GsTransition* record, s32 index, CampSkillInnerWork* work)
 
             func_001159f0(inheritedParent, gCampResources[9], 0x2a, record->position.valueF[0] - 15.0f,
                           record->position.valueF[1] - 3.0f, record->alpha, record->depth);
-            equipment = datGetEquipmentIdx(work->pcId, 0);
+            equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_WEAPON);
             func_00115bc0(inheritedParent, gCampResources[0], FUN_0012df50(func_0016f720(work->pcId, equipment)) * 2,
                           record->position.valueF[0], record->position.valueF[1], record->alpha, 0x20, 0x43, 0x78, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
@@ -5130,7 +5135,7 @@ void FUN_00161d90(GsTransition* record, s32 index, CampSkillInnerWork* work)
             s32 equipment;
             s16 id;
 
-            equipment = datGetEquipmentIdx(work->pcId, 0);
+            equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_WEAPON);
             func_001159f0(inheritedParent, gCampResources[0], FUN_0012df50(func_0016f720(work->pcId, equipment)) * 2 + 1,
                           record->position.valueF[0], record->position.valueF[1], record->alpha, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
@@ -5162,7 +5167,7 @@ void FUN_00161d90(GsTransition* record, s32 index, CampSkillInnerWork* work)
         return;
     }
     case 3: {
-        s32 defense = func_0016fbd0(work->pcId, datGetEquipmentIdx(work->pcId, 1));
+        s32 defense = func_0016fbd0(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_ARMOR));
         func_001159f0(inheritedParent, gCampResources[9], 0x24, record->position.valueF[0] - 15.0f,
                       4.0f + record->position.valueF[1], record->alpha, record->depth);
         if (work->category == 1 && work->commandFlags == 0) {
@@ -5171,7 +5176,7 @@ void FUN_00161d90(GsTransition* record, s32 index, CampSkillInnerWork* work)
 
             func_001159f0(inheritedParent, gCampResources[9], 0x2a, record->position.valueF[0] - 15.0f,
                           record->position.valueF[1] - 3.0f, record->alpha, record->depth);
-            equipment = datGetEquipmentIdx(work->pcId, 1);
+            equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_ARMOR);
             func_00115bc0(inheritedParent, gCampResources[0], FUN_0012df50(func_0016f720(work->pcId, equipment)) * 2,
                           record->position.valueF[0], record->position.valueF[1], record->alpha, 0x20, 0x43, 0x78, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
@@ -5199,7 +5204,7 @@ void FUN_00161d90(GsTransition* record, s32 index, CampSkillInnerWork* work)
             s32 equipment;
             s16 id;
 
-            equipment = datGetEquipmentIdx(work->pcId, 1);
+            equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_ARMOR);
             func_001159f0(inheritedParent, gCampResources[0], FUN_0012df50(func_0016f720(work->pcId, equipment)) * 2 + 1,
                           record->position.valueF[0], record->position.valueF[1], record->alpha, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
@@ -5225,7 +5230,7 @@ void FUN_00161d90(GsTransition* record, s32 index, CampSkillInnerWork* work)
         return;
     }
     case 4: {
-        s32 evasion = func_0016fcc0(work->pcId, datGetEquipmentIdx(work->pcId, 2));
+        s32 evasion = func_0016fcc0(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_BOOTS));
         func_001159f0(inheritedParent, gCampResources[9], 0x24, record->position.valueF[0] - 15.0f,
                       4.0f + record->position.valueF[1], record->alpha, record->depth);
         if (work->category == 2 && work->commandFlags == 0) {
@@ -5234,7 +5239,7 @@ void FUN_00161d90(GsTransition* record, s32 index, CampSkillInnerWork* work)
 
             func_001159f0(inheritedParent, gCampResources[9], 0x2a, record->position.valueF[0] - 15.0f,
                           record->position.valueF[1] - 3.0f, record->alpha, record->depth);
-            equipment = datGetEquipmentIdx(work->pcId, 2);
+            equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_BOOTS);
             func_00115bc0(inheritedParent, gCampResources[0], FUN_0012df50(func_0016f720(work->pcId, equipment)) * 2,
                           record->position.valueF[0], record->position.valueF[1], record->alpha, 0x20, 0x43, 0x78, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
@@ -5262,7 +5267,7 @@ void FUN_00161d90(GsTransition* record, s32 index, CampSkillInnerWork* work)
             s32 equipment;
             s16 id;
 
-            equipment = datGetEquipmentIdx(work->pcId, 2);
+            equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_BOOTS);
             func_001159f0(inheritedParent, gCampResources[0], FUN_0012df50(func_0016f720(work->pcId, equipment)) * 2 + 1,
                           record->position.valueF[0], record->position.valueF[1], record->alpha, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
@@ -5296,7 +5301,7 @@ void FUN_00161d90(GsTransition* record, s32 index, CampSkillInnerWork* work)
 
             func_001159f0(inheritedParent, gCampResources[9], 0x2a, record->position.valueF[0] - 15.0f,
                           record->position.valueF[1] - 3.0f, record->alpha, record->depth);
-            equipment = datGetEquipmentIdx(work->pcId, 3);
+            equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_ACCESSORY);
             func_00115bc0(inheritedParent, gCampResources[0], FUN_0012df50(func_0016f720(work->pcId, equipment)) * 2,
                           record->position.valueF[0], record->position.valueF[1], record->alpha, 0x20, 0x43, 0x78, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
@@ -5318,7 +5323,7 @@ void FUN_00161d90(GsTransition* record, s32 index, CampSkillInnerWork* work)
             s32 equipment;
             s16 id;
 
-            equipment = datGetEquipmentIdx(work->pcId, 3);
+            equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_ACCESSORY);
             func_001159f0(inheritedParent, gCampResources[0], FUN_0012df50(func_0016f720(work->pcId, equipment)) * 2 + 1,
                           record->position.valueF[0], record->position.valueF[1], record->alpha, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);

@@ -2114,7 +2114,7 @@ void Y_TimeLimit_DestroyMNameEntryTask(KwlnTask *task)
     }
     RwFree(work);
     H_Snd_StopBgm();
-    datSetFlag(0x1407, 0);
+    datSetFlag(FLG_HIDE_DATE_HUD, 0);
 }
 
 // FUN_0045EAF0
@@ -2129,7 +2129,7 @@ u32 Y_TimeLimit_CreateMNameEntryTask(void)
     } else {
         memset(work, 0, sizeof(YNameEntryLauncher));
         task = kwlnTaskCreate(NULL, "M_NameEntry", 0x1488, Y_TimeLimit_UpdateMNameEntryTask, Y_TimeLimit_DestroyMNameEntryTask, work);
-        datSetFlag(0x1407, 1);
+        datSetFlag(FLG_HIDE_DATE_HUD, 1);
     }
     sTimeLimitTask = task;
     return 1;

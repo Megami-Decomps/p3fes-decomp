@@ -6,6 +6,7 @@
 #include "Main/Battle/Data/datUnit.h"
 #include "Battle/btlSkillData.h"
 #include "Battle/battle.h"
+#include "GameIds/skillIds.h"
 
 /* The command being evaluated: both units, its skill id and parameter, the result, and the result flag. */
 typedef struct DatScriptContext
@@ -196,7 +197,7 @@ f32 FUN_0030fdf0(u32 term, s32 parameter)
         result = (f32)(u32)FUN_00300c90(gDatScriptCtx.target, parameter & 0xFFFF);
         break;
     case 17:
-        K_ASSERT(gDatScriptCtx.skillId < 0x1D0, 0x11F);
+        K_ASSERT(gDatScriptCtx.skillId < SKILL_ACTIVE_COUNT, 0x11F);
         skill = &gBtlSkillTable[gDatScriptCtx.skillId];
         if (skill->flags & 2) {
             K_ASSERT(gDatScriptCtx.source != NULL, 0x122);
@@ -206,13 +207,13 @@ f32 FUN_0030fdf0(u32 term, s32 parameter)
         }
         break;
     case 18:
-        K_ASSERT(gDatScriptCtx.skillId < 0x1D0, 0x129);
+        K_ASSERT(gDatScriptCtx.skillId < SKILL_ACTIVE_COUNT, 0x129);
         result = (f32)(u32)gBtlSkillTable[gDatScriptCtx.skillId].statusRate;
         break;
     case 19:
-        K_ASSERT(gDatScriptCtx.skillId < 0x1D0, 0x12D);
+        K_ASSERT(gDatScriptCtx.skillId < SKILL_ACTIVE_COUNT, 0x12D);
         skill = &gBtlSkillTable[gDatScriptCtx.skillId];
-        if ((skill->flags & 2) || (skill->effectKind == 0x10)) {
+        if ((skill->flags & 2) || (skill->effectKind == BTL_SKILL_EFFECT_ALL_OUT)) {
             K_ASSERT(gDatScriptCtx.source != NULL, 0x131);
             result = (f32)(u32)FUN_00309080(gDatScriptCtx.source, 0);
         } else if (gDatScriptCtx.parameter == 1) {
@@ -224,11 +225,11 @@ f32 FUN_0030fdf0(u32 term, s32 parameter)
         }
         break;
     case 20:
-        K_ASSERT(gDatScriptCtx.skillId < 0x1D0, 0x141);
+        K_ASSERT(gDatScriptCtx.skillId < SKILL_ACTIVE_COUNT, 0x141);
         result = (f32)(u32)gBtlSkillTable[gDatScriptCtx.skillId].critRate;
         break;
     case 21:
-        K_ASSERT(gDatScriptCtx.skillId < 0x1D0, 0x145);
+        K_ASSERT(gDatScriptCtx.skillId < SKILL_ACTIVE_COUNT, 0x145);
         result = (f32)(u32)gBtlSkillTable[gDatScriptCtx.skillId].unk_26[0];
         break;
     case 22:
@@ -1010,7 +1011,7 @@ u32 datScript003111f0(void)
 // FUN_00311250
 u32 datScript00311250(void)
 {
-    K_ASSERT(gDatScriptCtx.skillId < 0x1d0, 0x222);
+    K_ASSERT(gDatScriptCtx.skillId < SKILL_ACTIVE_COUNT, 0x222);
     return (gBtlSkillTable[gDatScriptCtx.skillId].flags & 2) != 0;
 }
 

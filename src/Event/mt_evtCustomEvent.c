@@ -30,6 +30,7 @@
 #include "Event/mt_evtMenu.h"
 #include "Event/mt_misc.h"
 #include "Main/Game/game_support.h"
+#include "pcId.h"
 typedef u32 undefined3;
 typedef u32 int3;
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
@@ -372,7 +373,7 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
         break;
     case 13:
         FUN_0039f210(window, 0, 1, -1);
-        condition = datGetPhysicalCondition(1);
+        condition = datGetPhysicalCondition(PC_HERO);
         if (condition != 5 && condition != 4) {
             FUN_0039f7c0(window, 4);
         }
@@ -516,7 +517,7 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
         break;
     case 33:
         FUN_0039f210(window, 0, 1, -1);
-        condition = datGetPhysicalCondition(1);
+        condition = datGetPhysicalCondition(PC_HERO);
         if (condition != 5 && condition != 4) {
             FUN_0039f7c0(window, 4);
         }
@@ -779,7 +780,7 @@ void* evtCustomEventUpdateParamUdTask(KwlnTask* task)
             break;
         }
         if (work->mode == 0) {
-            datGetPhysicalCondition(1);
+            datGetPhysicalCondition(PC_HERO);
             work->amount = (f32)work->amount;
             if (work->amount <= 0) {
                 return KWLNTASK_STOP;
@@ -788,21 +789,21 @@ void* evtCustomEventUpdateParamUdTask(KwlnTask* task)
         }
         switch (work->stat) {
         case 0:
-            point = datGetAcademicPoint(1);
+            point = datGetAcademicPoint(PC_HERO);
             work->levelBefore = datGetAcademicLevel(point);
             work->levelAfter = datGetAcademicLevel(point + work->amount);
             work->levelBeforeName = h_camp_getAcademicLevelString(work->levelBefore);
             work->levelAfterName = h_camp_getAcademicLevelString(work->levelAfter);
             break;
         case 1:
-            point = datGetCharmPoint(1);
+            point = datGetCharmPoint(PC_HERO);
             work->levelBefore = datGetCharmLevel(point);
             work->levelAfter = datGetCharmLevel(point + work->amount);
             work->levelBeforeName = h_camp_getCharmLevelString(work->levelBefore);
             work->levelAfterName = h_camp_getCharmLevelString(work->levelAfter);
             break;
         case 2:
-            point = datGetCouragePoint(1);
+            point = datGetCouragePoint(PC_HERO);
             work->levelBefore = datGetCourageLevel(point);
             work->levelAfter = datGetCourageLevel(point + work->amount);
             work->levelBeforeName = h_camp_getCourageLevelString(work->levelBefore);
@@ -817,25 +818,25 @@ void* evtCustomEventUpdateParamUdTask(KwlnTask* task)
             stat = work->stat;
             switch (stat) {
             case 0:
-                newPoint = work->amount + datGetAcademicPoint(1);
+                newPoint = work->amount + datGetAcademicPoint(PC_HERO);
                 if (newPoint > 999) {
                     newPoint = 999;
                 }
-                datSetAcademicPoint(1, newPoint);
+                datSetAcademicPoint(PC_HERO, newPoint);
                 break;
             case 1:
-                newPoint = work->amount + datGetCharmPoint(1);
+                newPoint = work->amount + datGetCharmPoint(PC_HERO);
                 if (newPoint > 999) {
                     newPoint = 999;
                 }
-                datSetCharmPoint(1, newPoint);
+                datSetCharmPoint(PC_HERO, newPoint);
                 break;
             case 2:
-                newPoint = work->amount + datGetCouragePoint(1);
+                newPoint = work->amount + datGetCouragePoint(PC_HERO);
                 if (newPoint > 999) {
                     newPoint = 999;
                 }
-                datSetCouragePoint(1, newPoint);
+                datSetCouragePoint(PC_HERO, newPoint);
                 break;
             case 3:
             case 4:

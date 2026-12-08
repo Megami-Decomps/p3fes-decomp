@@ -33,6 +33,9 @@ typedef struct RuntimeCommandWork RuntimeCommandWork;
 #include "h_cdvd.h"
 #include "Kosaka/Field/k_fieldRuntime.h"
 #include "Main/Battle/Result/br_root.h"
+#include "Main/Battle/Data/datUnit.h"
+#include "pcId.h"
+#include "g_flags.h"
 
 
 /* This unit's retail view of memcpy: an int size (config/retail_view_allowlist.txt) */
@@ -579,18 +582,18 @@ void* K_VPad_UpdateTask(KwlnTask* task)
                 {
                     if (work->moveTimer == 0)
                     {
-                        datSetFlag(0xC35, 0);
+                        datSetFlag(FLG_HERO_HANDS_IN_POCKET, 0);
                         mdlAnimSet(work->mdl, 0, func_001dde00(1), 4, 1);
                     }
                     work->moveTimer++;
                     if (work->moveTimer == 60)
                     {
-                        datSetFlag(0xC35, 1);
+                        datSetFlag(FLG_HERO_HANDS_IN_POCKET, 1);
                         work->animState = 1;
                     }
                     else if (work->moveTimer > 360)
                     {
-                        if (!(datGetBadStatusNoDown(1) & 0x80))
+                        if (!(datGetBadStatusNoDown(PC_HERO) & UNIT_BADSTATUS_POISON))
                         {
                             fidget = 1;
                         }

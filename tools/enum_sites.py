@@ -1,0 +1,1091 @@
+#!/usr/bin/env python3
+"""Replace the game-id literals of src/**/*.c by the enumerators of include/GameIds and the UNIT_BADSTATUS_/AFFINITY_ macros.
+
+The tool is rule based; every rule is a *site class* with the evidence for it (RULES below, one entry per class). A class
+is one of
+  call     a literal passed as argument N of a function whose parameter is that kind of id (the prototype says so);
+  cmp      `x == 0x..` / `x != 0x..` / `case 0x..:` of a switch over x, where x is a variable or member of that kind;
+  bound    a relational compare of such an x with the end of the id space (0x1d0 / 0x270 -> SKILL_ACTIVE_COUNT / SKILL_COUNT);
+  mask     a bit mask literal handed to a status/affinity function or tested against a status/affinity word.
+The replacement is by value (same int constant), so the object code cannot change; the tool refuses a literal whose value
+has no real name (placeholder rows such as SKILL_008 stay numbers) and anything that is not a plain unsigned literal.
+
+    python tools/enum_sites.py                 # inventory: count per rule and per file
+    python tools/enum_sites.py --list RULE     # every site of one rule
+    python tools/enum_sites.py --apply [RULE ...] [--files a.c b.c]   # rewrite (line endings kept), add the #include
+    python tools/enum_sites.py --json out.json # machine-readable inventory
+"""
+import argparse
+import collections
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+LIT = re.compile(r"^(0[xX][0-9a-fA-F]+|[0-9]+)[uU]?$")
+PLACEHOLDER = re.compile(r"^[A-Z]+_(?:[0-9A-F]{2,3}|[0-9]{4})$")
+
+
+# ------------------------------------------------------------------------------------------------ C text helpers
+def read(p):
+    return open(p, "rb").read().decode("latin-1")
+
+
+def mask_text(t):
+    """Blank the bodies of comments, strings and character literals (offsets and newlines kept)."""
+    out = list(t)
+    i, n = 0, len(t)
+    while i < n:
+        c = t[i]
+        if c == "/" and i + 1 < n and t[i + 1] == "*":
+            j = t.find("*/", i + 2)
+            j = n if j < 0 else j + 2
+            for k in range(i, j):
+                if t[k] not in "\r\n":
+                    out[k] = " "
+            i = j
+        elif c == "/" and i + 1 < n and t[i + 1] == "/":
+            j = i
+            while j < n and t[j] not in "\r\n":
+                out[j] = " "
+                j += 1
+            i = j
+        elif c in "\"'":
+            q, j = c, i + 1
+            while j < n and t[j] != q:
+                if t[j] == "\\":
+                    j += 1
+                j += 1
+            for k in range(i + 1, min(j, n)):
+                if t[k] not in "\r\n":
+                    out[k] = " "
+            i = j + 1
+        else:
+            i += 1
+    return "".join(out)
+
+
+def split_args(m, start):
+    depth, i, a, spans = 0, start, start, []
+    n = len(m)
+    while i < n:
+        c = m[i]
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            if depth == 0:
+                if i > a or spans:
+                    spans.append((a, i))
+                return spans, i
+            depth -= 1
+        elif c == "," and depth == 0:
+            spans.append((a, i))
+            a = i + 1
+        i += 1
+    return spans, n
+
+
+SRC_ROOT = os.path.join(ROOT, "src")  # --src scans another copy of src/ (inventory of an older tree) with this tree's headers
+
+
+def relp(path):
+    """`src/...` path of a file under SRC_ROOT, else relative to the repository root."""
+    if os.path.abspath(path).startswith(os.path.abspath(SRC_ROOT) + os.sep):
+        return "src/" + os.path.relpath(path, SRC_ROOT).replace("\\", "/")
+    return relp(path)
+
+
+def c_files():
+    for dp, dn, fn in os.walk(SRC_ROOT):
+        dn.sort()
+        for f in sorted(fn):
+            if f.endswith(".c"):
+                yield os.path.join(dp, f)
+
+
+_PROTO = None
+
+
+def proto_index():
+    """{parameter name: {function: {argument index}}} over every prototype and definition at file scope of include/ and src/."""
+    global _PROTO
+    if _PROTO is not None:
+        return _PROTO
+    _PROTO = collections.defaultdict(lambda: collections.defaultdict(set))
+    sig = re.compile(r"(?<![\w.>])([A-Za-z_]\w*)\s*\(")
+    files = list(c_files())
+    for dp, dn, fn in os.walk(os.path.join(ROOT, "include")):
+        files += [os.path.join(dp, f) for f in fn if f.endswith(".h")]
+    for p in files:
+        if os.sep + "cri" + os.sep in p or os.sep + "rw" + os.sep in p or os.sep + "sce" + os.sep in p:
+            continue
+        t = read(p)
+        m = mask_text(t)
+        depth_at, d = [0] * (len(m) + 1), 0
+        for k, ch in enumerate(m):
+            if ch == "{":
+                d += 1
+            elif ch == "}":
+                d -= 1
+            depth_at[k] = d
+        for mm in sig.finditer(m):
+            if depth_at[mm.start()] != 0 or mm.group(1) in ("if", "while", "for", "switch", "return", "sizeof", "typedef", "defined"):
+                continue
+            spans, end = split_args(m, mm.end())
+            tail = m[end + 1:end + 8].lstrip()
+            if not tail or tail[0] not in ";{" or not spans:
+                continue
+            for k, (a, b) in enumerate(spans):
+                pm = re.match(r"^(.*?)\b(\w+)(\s*\[.*\])?$", t[a:b].strip(), re.S)
+                if pm and pm.group(1).strip() and "(" not in pm.group(1) and "*" not in pm.group(1):
+                    _PROTO[pm.group(2)][mm.group(1)].add(k)
+    return _PROTO
+
+
+# ------------------------------------------------------------------------------------------------ id families
+def parse_enum(header, tag):
+    """{NAME: value} of `typedef enum tag { ... } tag;` (explicit values, implicit increments, `a | b`-free)."""
+    src = mask_text(read(os.path.join(ROOT, header)))
+    m = re.search(r"enum\s+%s\s*\{([^{}]*)\}" % tag, src, re.S) or \
+        re.search(r"enum\s*(?:\w+)?\s*\{([^{}]*)\}\s*%s\s*;" % tag, src, re.S)
+    out, nxt = collections.OrderedDict(), 0
+    for item in m.group(1).split(","):
+        item = item.strip()
+        if not item:
+            continue
+        if "=" in item:
+            name, val = [x.strip() for x in item.split("=", 1)]
+            nxt = int(val, 0)
+        else:
+            name = item
+        out[name] = nxt
+        nxt += 1
+    return out
+
+
+def parse_defines(header, prefix):
+    src = read(os.path.join(ROOT, header))
+    out = collections.OrderedDict()
+    for m in re.finditer(r"^#define\s+(%s\w*)\s+\(?(1\s*<<\s*\d+|0[xX][0-9a-fA-F]+|\d+)\)?" % prefix, src, re.M):
+        v = m.group(2).replace(" ", "")
+        out[m.group(1)] = (1 << int(v.split("<<")[1])) if "<<" in v else int(v, 0)
+    for m in re.finditer(r"^#define\s+(%s\w*)\s+\(((?:%s\w*\s*\|?\s*)+)\)" % (prefix, prefix), src, re.M):
+        out[m.group(1)] = sum(out[n.strip()] for n in m.group(2).split("|"))
+    return out
+
+
+class Family:
+    def __init__(self, name, names, include, bounds=None, skip=(), zero_ok=False):
+        self.name, self.include, self.zero_ok = name, include, zero_ok
+        self.by_value = {}
+        for n, v in names.items():
+            if n.endswith("_COUNT") or n in skip or PLACEHOLDER.match(n) or n.endswith("_UNK_29"):
+                continue
+            self.by_value.setdefault(v, n)
+        self.bounds = bounds or {}
+
+    def name_of(self, v):
+        return self.by_value.get(v)
+
+
+def load_families():
+    f = {}
+    f["skill"] = Family("skill", parse_enum("include/GameIds/skillIds.h", "SkillId"), "GameIds/skillIds.h",
+                        bounds={0x1d0: "SKILL_ACTIVE_COUNT", 0x270: "SKILL_COUNT"})
+    f["persona"] = Family("persona", parse_enum("include/GameIds/personaIds.h", "PersonaId"), "GameIds/personaIds.h",
+                          bounds={0x100: "PERSONA_COUNT", 0xc0: "PERSONA_PARTY_FIRST", 0xdf: "PERSONA_PARTY_LAST"})
+    f["char"] = Family("char", parse_enum("include/GameIds/charIds.h", "CharId"), "GameIds/charIds.h",
+                       bounds={0x150: "CHAR_COUNT"})
+    f["item"] = Family("item", parse_enum("include/GameIds/itemIds.h", "ItemId"), "GameIds/itemIds.h",
+                       bounds={1000: "ARMOR_FIRST", 2000: "BOOTS_FIRST", 3000: "ACCESSORY_FIRST", 4000: "ITEM_FIRST",
+                               5000: "KEYITEM_FIRST", 4224: "ITEM_END"})
+    f["genus"] = Family("genus", parse_enum("include/Main/Battle/Data/datUnit.h", "UnitGenus"), "Main/Battle/Data/datUnit.h",
+                        zero_ok=True, skip=("UNIT_GENUS_MAX",))
+    f["aitactic"] = Family("aitactic", parse_enum("include/GameIds/aiTactic.h", "AiTactic"), "GameIds/aiTactic.h", skip=("AI_TACTIC_MAX",))
+    f["equiptype"] = Family("equiptype", parse_enum("include/GameIds/equipTypes.h", "EquimentTypes"), "GameIds/equipTypes.h", zero_ok=True)
+    f["weapontype"] = Family("weapontype", parse_enum("include/GameIds/equipTypes.h", "WeaponTypes"), "GameIds/equipTypes.h", zero_ok=True)
+    f["caltime"] = Family("caltime", parse_enum("include/datCalendar.h", "CalendarTime"), "datCalendar.h", zero_ok=True)
+    f["calmonth"] = Family("calmonth", parse_enum("include/datCalendar.h", "CalendarMonths"), "datCalendar.h",
+                           skip=("CALENDAR_MONTH_MAX",))
+    f["calday"] = Family("calday", parse_enum("include/datCalendar.h", "CalendarDays"), "datCalendar.h", zero_ok=True,
+                         skip=("CALENDAR_DAY_MAX",))
+    for fname, prefix in (("hitoutcome", "BTL_HIT_OUTCOME_"), ("hitkind", "BTL_HIT_KIND_")):
+        f[fname] = Family(fname, parse_defines("include/GameIds/hitIds.h", prefix), "GameIds/hitIds.h")
+    for fname, tag in (("skillcost", "BtlSkillCost"), ("skilltype", "BtlSkillType"), ("skillclass", "BtlSkillDamageClass"),
+                       ("skilleffect", "BtlSkillEffect")):
+        f[fname] = Family(fname, parse_enum("include/Battle/btlSkillData.h", tag), "Battle/btlSkillData.h", zero_ok=True)
+    f["equipeffect"] = Family("equipeffect", parse_enum("include/GameIds/equipEffectIds.h", "EquipEffectId"),
+                              "GameIds/equipEffectIds.h")
+    f["elementmask"] = Family("elementmask", {"ELEMENT_MASK_PHYSICAL": 0x0e, "ELEMENT_MASK_NO_DAMAGE": 0xe0001,
+                                              "ELEMENT_MASK_DAMAGE": 0x1fe, "ELEMENT_BIT(ELEMENT_ALMIGHTY)": 0x100},
+                                 "GameIds/elementIds.h")
+    f["flag"] = Family("flag", {k: v for k, v in parse_defines("include/g_flags.h", "FLG_").items()
+                                if k not in ("FLG_MAX", "FLG_ARR_SIZE")}, "g_flags.h")
+    f["aicond"] = Family("aicond", parse_enum("include/GameIds/aiConditionIds.h", "BtlAiConditionId"),
+                         "GameIds/aiConditionIds.h", skip=("BTLAI_COND_NONE",))
+    f["fldmajor"] = Family("fldmajor", parse_enum("include/Kosaka/Field/k_majorIds.h", "FldMajorId"),
+                           "Kosaka/Field/k_majorIds.h")
+    for fname, tag in (("minor_school", "FldMinorIdSchool"), ("minor_dorm", "FldMinorIdDorm"),
+                       ("minor_mall", "FldMinorIdPaulowniaMall"), ("minor_strip", "FldMinorIdStripMall"),
+                       ("minor_dungeon", "FldMinorIdDungeon"), ("minor_godaigo", "FldMinorIdGodaigo")):
+        f[fname] = Family(fname, parse_enum("include/Kosaka/Field/k_minorIds.h", tag), "Kosaka/Field/k_minorIds.h")
+    f["pc"] = Family("pc", {k: v for k, v in parse_enum("include/pcId.h", "PcId").items() if k not in ("PC_NONE",)},
+                     "pcId.h", bounds={11: "PC_MAX"})
+    f["arcana"] = Family("arcana", parse_enum("include/GameIds/arcanaIds.h", "ArcanaId"), "GameIds/arcanaIds.h")
+    f["actionstate"] = Family("actionstate", parse_enum("include/Battle/btlAction.h", "BtlActionState"),
+                              "Battle/btlAction.h", zero_ok=True, skip=("BTLACTION_STATE_MAX",))
+    f["btlstate"] = Family("btlstate", parse_enum("include/Battle/btlMain.h", "BtlState"), "Battle/btlMain.h", zero_ok=True)
+    f["camstate"] = Family("camstate", parse_enum("include/Battle/btlCamera.h", "BtlCameraState"), "Battle/btlCamera.h",
+                           zero_ok=True)
+    f["element"] = Family("element", {k: v for k, v in parse_enum("include/GameIds/elementIds.h", "ElementId").items()
+                                      if v >= 0 and not k.startswith("ELEMENT_AFF")}, "GameIds/elementIds.h",
+                               bounds={0x13: "ELEMENT_COUNT"})
+    return f
+
+
+FAMILIES = None
+
+
+# ------------------------------------------------------------------------------------------------ rules
+# Evidence strings are what the lane notes quote. `names` are the identifiers (variable or last member) the class covers.
+RULES = []
+
+
+def rule(name, kind, family, evidence, **kw):
+    RULES.append(dict(name=name, kind=kind, family=family, evidence=evidence, **kw))
+
+
+SKILL_CALLS = [
+    ("datCalcHasSkill", 1), ("datCalcGetSkillCost", 1), ("datCalcGetSkillCostType", 1), ("datCalcGetSkillName", 0),
+    ("datPersonaFindSkillIdx", 1), ("datPersonaSetSkill", 1), ("datPersonaResetSkill", 1),
+    ("FUN_00305970", 0), ("FUN_0017b860", 2), ("FUN_0017b500", 1), ("FUN_0017b5b0", 1), ("FUN_0017b660", 1),
+    ("FUN_0017bc20", 2), ("FUN_00300e90", 1), ("FUN_003088b0", 0), ("func_00306d90", 1), ("func_003082f0", 1),
+    ("FUN_0030b640", 1), ("FUN_0030b9a0", 1), ("FUN_003086f0", 1), ("btlFormationFormatName", 0),
+    ("btlSoundCreateSkillSEPacket", 0), ("pbUseHealSkill", 1), ("bpcSetSkillId", 0), ("FUN_0017b480", 0),
+    ("dat0017b4e0", 0), ("FUN_0030c220", 0), ("FUN_00308a50", 0), ("FUN_00300af0", 0),
+    ("btlEffectCreateSkillNameMessagePacket", 1), ("bcmSkillText", 0),
+]
+rule("skill-call", "call", "skill",
+     "parameter `u16 skillId` of the prototype (include/Main/datSkill.h, datCalc.h and the defining unit); the value is "
+     "an index of gSkillNameTable (K_Assert(skillId < 0x270))", calls=SKILL_CALLS, param="skillId")
+rule("skill-cmp", "cmp", "skill",
+     "variable/member named skillId / skill: u16 skill id read from the action, the unit's skill list or a parameter",
+     names=["skillId", "skill", "selectedSkill", "currentSkill", "personaSkill", "rawSkill", "newSkillId", "oldSkillId"])
+rule("skill-assign", "assign", "skill", "stores to a variable/member named skillId (the u16 skill id of an action)",
+     names=["skillId"])
+rule("skill-list-cmp", "cmp", "skill",
+     "`skills[skillIndex]` is the skill list of a persona (datPersonaGetSkills): the battle menu looks for a navigator skill in it",
+     names=["skills[skillIndex]"], files=r"(bpc_main|bcm_main)\.c$")
+rule("skill-bound-ai", "bound", "skill",
+     "btlAIScript.c / btlAICommand.c: the entries of a unit's skill list (`*entry`, `command`) are checked against the skill "
+     "space by the inlined btlCond_MYABLESKIL / K_Assert(skill < 0x270) code",
+     names=["entry", "command"], files=r"btlAI(Script|Command)\.c$")
+rule("skill-switch-ai", "cmp", "skill", "case labels of `switch (command)` over those skill list entries",
+     names=["command"], files=r"btlAI(Script|Command)\.c$")
+rule("skill-fusion-range", "bound", "skill",
+     "FUN_00308a50(skillId) (is this a fusion spell?) tests 0x110 <= skillId < 0x131, the rows of gDatFusionSpellRecipes "
+     "(datCalc.h: skill IDs 0x110..0x130)",
+     names=["skillId"], files=r"datCalc\.c$", bounds={0x110: "SKILL_FUSION_RECIPE_FIRST", 0x131: "SKILL_FUSION_RECIPE_END"})
+rule("skill-bound", "bound", "skill",
+     "K_Assert(skillId < 0x1d0) guards the 0x2c-byte gBtlSkillTable, < 0x270 the name and attribute tables",
+     names=["skillId", "skill"])
+
+STATUS_CALLS = [("datCalcChkBadStatus", 1), ("datCalcSetBadStatus", 1), ("datCalcClearBadStatus", 1),
+                ("FUN_002d4e10", 1)]
+rule("badstatus-call", "mask", "badstatus",
+     "second argument of datCalc{Chk,Set,Clear}BadStatus / FUN_002d4e10 is a UNIT_BADSTATUS_* word (DatUnit::bad)",
+     calls=STATUS_CALLS)
+rule("badstatus-and", "mask", "badstatus",
+     "`DatUnit::bad`, a `badStatus` / `statusMask` parameter (u32 UNIT_BADSTATUS_* words) or the result of "
+     "datCalcGetBadStatusNoDown masked with a literal", ands=["bad", "badStatus", "statusMask", "statusFlags", "otherStatusFlags"],
+     andcalls=["datGetBadStatusNoDown"])
+
+rule("actionstate-call", "call", "actionstate",
+     "second argument of btlActionSetState / btlActionSetStateWithDelay: `u16 btlState`, a BtlActionState (btlAction.h)",
+     calls=[("btlActionSetState", 1), ("btlActionSetStateWithDelay", 1)])
+rule("actionstate-cmp", "cmp", "actionstate",
+     "BtlAction::currState / pendingState / oldState / queuedState are documented as BtlActionState (btlAction.h)",
+     names=["currState", "pendingState", "oldState", "queuedState"], not_recv=r"stateWork")
+rule("actionstate-assign", "assign", "actionstate", "same fields, stores",
+     names=["currState", "pendingState", "oldState", "queuedState"], not_recv=r"stateWork")
+rule("btlstate-call", "call", "btlstate", "btlMainSetState(u32 state): a BtlState (btlMain.h)",
+     calls=[("btlMainSetState", 0)])
+rule("btlstate-cmp", "cmp", "btlstate", "BtlStateWork::currState / stateToSet are documented as BtlState",
+     names=["currState", "stateToSet"], recv=r"stateWork")
+rule("btlstate-assign", "assign", "btlstate", "same fields, stores", names=["currState", "stateToSet"], recv=r"stateWork")
+rule("camstate-call", "call", "camstate",
+     "btlCameraCreateSetStatePacket(action, u16 state) / btlCameraSetState(u16 state): a BtlCameraState (btlCamera.h)",
+     calls=[("btlCameraCreateSetStatePacket", 1), ("btlCameraSetState", 0)])
+rule("camstate-cmp", "cmp", "camstate",
+     "BtlCamera::state and stateHistory[] hold BtlCameraState (btlCamera.h), btlCameraGetState() returns it",
+     names=["stateHistory[0]", "stateHistory[1]"])
+rule("camstate-cmp2", "cmp", "camstate", "BtlCamera::state", names=["state"], recv=r"camera(->|\.)$")
+
+rule("badstatus-result", "cmp", "badstatus",
+     "BtlActionResult::statusFlags (btlTarget.h) holds UNIT_BADSTATUS bits: the code tests DOWN 0x100000 / DEAD 0x80000 in it and "
+     "ORs DOWN into it for a knocked-down target", names=["statusFlags"])
+rule("badstatus-result-or", "orassign", "badstatus", "`statusFlags |= DOWN` of a knocked-down target",
+     names=["statusFlags"])
+HIT_FILES = r"^src/(Battle/(btlTarget|btlAction|btlEfficacy|btlEffect)|Main/Battle/Data/datCalc)\.c$"
+rule("arcana-cmp", "cmp", "arcana", "DatPersonaTableEntry::arcana / a local `arcana` that holds it (arcana index, gDatArcanaNames)",
+     names=["arcana"], files=r"Event/Fcl/(fclShopMisc|fclCombine)\.c$")
+rule("hitoutcome-cmp", "cmp", "hitoutcome",
+     "BtlAction::hitOutcome (documented in btlAction.h: 1 hit, 4 miss, 0x100 block, 0x200 repel, 0x400 absorb) and the `outcome` "
+     "parameter of FUN_0030a740 / FUN_00303130 / FUN_00306020 that carries it; FUN_00309490 returns exactly these values",
+     names=["hitOutcome", "outcome"], files=HIT_FILES)
+rule("hitoutcome-and", "mask", "hitoutcome", "the same values tested as a mask (`& 0x500`, `& 4`)",
+     ands=["hitOutcome", "outcome"], files=HIT_FILES)
+rule("hitoutcome-assign", "assign", "hitoutcome", "stores of the same values", names=["hitOutcome", "outcome"], files=HIT_FILES)
+rule("hitkind-cmp", "cmp", "hitkind",
+     "BtlAction::hitKind (documented in btlAction.h: 1 plain, 2 critical, 4 on a weakness, 8 weapon double strike, 0x10 repel "
+     "branch) and the `hitKind` parameters of the damage functions", names=["hitKind"], files=HIT_FILES)
+rule("hitkind-and", "mask", "hitkind", "the same values tested as a mask (`& 6`)", ands=["hitKind"], files=HIT_FILES)
+rule("hitkind-assign", "assign", "hitkind", "stores of the same values", names=["hitKind"], files=HIT_FILES)
+rule("badstatus-switch", "bswitch", "badstatus",
+     "case labels of `switch (bad & UNIT_BADSTATUS_STATUS_MASK)`: the low status bits, one at a time")
+rule("badstatus-element", "call", "badstatus",
+     "second argument of FUN_00308120 is the status mask of a skill (its switch maps the UNIT_BADSTATUS bits to element columns)",
+     calls=[("FUN_00308120", 1)])
+rule("element-switch", "cmp", "element",
+     "FUN_00306e80's `s32 element` (the K_Assert bounds it by 0x13): case labels, the bound",
+     names=["element"], func="FUN_00306e80", files=r"datCalc\.c$")
+rule("element-bound", "bound", "element", "K_Assert(element < 0x13 ...) in FUN_00306e80",
+     names=["element"], func="FUN_00306e80", files=r"datCalc\.c$")
+rule("element-result", "assign", "element",
+     "FUN_00308120 returns the element column of a status bit (`short` result, the same ids FUN_00306e80 takes)",
+     names=["result"], func="FUN_00308120", files=r"datCalc\.c$")
+
+rule("item-ladder", "ladder", "item",
+     "a variable compared against two or more of 1000/2000/3000/4000/5000 in one function: the item id range ladder "
+     "(func_00171110 picks the name table by exactly these ranges)", marks=[1000, 2000, 3000, 4000, 5000])
+rule("item-bound", "bound", "item", "variables named itemId / equipmentId: consumables start at 4000 and end at 0x1080",
+     names=["itemId", "equipmentId"])
+rule("item-cmp", "cmp", "item", "variables named itemId / equipmentId compared with an item id of 1000 or more",
+     names=["itemId", "equipmentId"], min_value=1000)
+rule("persona-id-cmp", "cmp", "persona", "DatPersonaWork::id of a `persona` (u16 id, the index of gPersonaTable)",
+     names=["id"], recv=r"(persona|original)(->|\.)$", min_value=1)
+rule("persona-call", "call", "persona",
+     "personaId (u16) parameter of the persona-compendium functions FUN_00174b40 / FUN_00174e20 / FUN_00174e70 / FUN_00175130 / "
+     "FUN_00172ab0: a PersonaId (their callers pass DatPersonaWork::id)",
+     calls=[("FUN_00174b40", 0), ("FUN_00174e20", 0), ("FUN_00174e70", 0), ("FUN_00175130", 0), ("FUN_00172ab0", 0)])
+rule("persona-party-sub", "sub", "persona", "gDatPersonaPartyLearnTable[persona->id - 0xc0]: one row per party persona id",
+     names=["id"], recv=r"persona(->|\.)$", files=r"datPersona\.c$")
+rule("persona-party-bound", "bound", "persona", "K_ASSERT(persona->id >= 0xc0 && persona->id <= 0xdf) in datPersona.c",
+     names=["id"], recv=r"persona(->|\.)$", files=r"datPersona\.c$")
+rule("persona-bound", "bound", "persona", "K_Assert(personaId < 0x100) in datPersona.c: the persona table has 0x100 rows",
+     names=["personaId"], files=r"datPersona\.c$")
+rule("persona-id-bound", "bound", "persona", "K_Assert(persona->id < 0x100)", names=["id"], recv=r"persona(->|\.)$")
+rule("genus-cmp", "cmp", "genus",
+     "BtlUnit::genus / DatUnitGenusBase::genus are documented `See enum 'UnitGenus'` (0 party member, 1 enemy, 2 persona)",
+     names=["genus"])
+rule("genus-call", "call", "genus",
+     "btlUnitCreate(u8 genus), btlUnitFindByGenusAndCharId(u16 genus, ...), datUnitInit(unit, u8 genus, id): a UnitGenus "
+     "(func_00280870's `genus` is a mask of genus bits, so it is not in the list)",
+     calls=[("btlUnitCreate", 0), ("btlUnitFindByGenusAndCharId", 0), ("datUnitInit", 1)])
+rule("genus-index", "index", "genus", "Battle::unitLists is declared `BtlUnitList unitLists[UNIT_GENUS_MAX]`: indexed by genus",
+     names=["unitLists"])
+rule("aitactic-cmp", "cmp", "aitactic", "DatUnit::aiTactic is documented `See enum 'AiTactic'`", names=["aiTactic"])
+rule("aitactic-assign", "assign", "aitactic", "same field, stores", names=["aiTactic"])
+rule("equiptype-call", "call", "equiptype",
+     "datGetEquipmentIdx(s16 pcId, s16 equipmentType) / datSetEquipmentIdx: the type of g_data.h's EquimentTypes",
+     calls=[("datGetEquipmentIdx", 1), ("datSetEquipmentIdx", 1)], param="equipmentType")
+rule("weapontype-cmp", "cmp", "weapontype",
+     "a `weaponType` holding datCalcGetHeldWeaponType's result (the WeaponTypes enumerators it returns)",
+     names=["weaponType"], files=r"(mdlFile|btlAction|btlUnit|k_event)\.c$")
+rule("caltime-getcmp", "getcmp", "caltime", "datGetTime() is the time slot (datSetTime takes u8 CalendarTime)",
+     getters=["datGetTime"])
+rule("caltime-call", "call", "caltime", "datSetTime / datSetTimeSkipTarget take the CalendarTime slot",
+     calls=[("datSetTime", 0), ("datSetTimeSkipTarget", 0)])
+rule("calmonth-getcmp", "getcmp", "calmonth", "clndGetCurrentMonth() returns the month 1..12",
+     getters=["clndGetCurrentMonth", "clndGetMonthFromDaysSinceApr5"])
+rule("calday-getcmp", "getcmp", "calday", "clndGetCurrentWeekDay() / clndGetWeekDay() return CalendarDays",
+     getters=["clndGetCurrentWeekDay", "clndGetWeekDay"])
+
+rule("fldmajor-cmp", "cmp", "fldmajor",
+     "MtScene::fldMajorId / a `majorId` (u16/s16, the field's major id: k_majorIds.h) compared with a named major id",
+     names=["majorId", "fldMajorId"])
+rule("fldmajor-call", "call", "fldmajor", "parameter named `majorId` of the field loaders / request functions",
+     param="majorId")
+
+rule("aicond-index", "index", "aicond",
+     "gBtlAiConditionTable[kind]: the table is indexed by the condition kind, and the retail table names every record "
+     "(include/Battle/btlAICommand.h, 0x006971b0)", names=["gBtlAiConditionTable"])
+
+rule("flag-call", "call", "flag",
+     "argument 0 of the global flag API (datGetFlag / datSetFlag / datSetFlagOn / datClearFlag / datIsFlagSet / datCalcFlagClear) "
+     "equal to a flag include/g_flags.h names (the names and their (index, bit) evidence are that header's)",
+     calls=[("datGetFlag", 0), ("datSetFlag", 0), ("datSetFlagOn", 0), ("datClearFlag", 0), ("datIsFlagSet", 0),
+            ("datCalcFlagClear", 0)])
+
+rule("fldminor-pair", "pairminor", "fldminor",
+     "`majorId == FLD_MAJOR_X && minorId == N` in one condition: N is a minor id of that major's field list (k_minorIds.h; the "
+     "names are the community field table's place names, Amicitia wiki Persona 3/Fields; the dungeon names were there before)")
+
+rule("pc-index", "index", "pc",
+     "gBtlCharEventFlagIds[] is indexed by the party member's id (btlSupportIsCharEventFlagSet(unitId) reads [unitId] for ids >= 2; the "
+     "voice code uses [3] inside `case 3:` of the same unit switch)", names=["gBtlCharEventFlagIds"], min_value=2)
+
+rule("pc-call", "call", "pc",
+     "parameter named `pcId` (s16/u16, a PcId: pcId.h, K_ASSERT(pcId < PC_MAX)) of a dat*/camp/bpp prototype or definition",
+     param="pcId", not_funcs=("datSetPartyId",))
+rule("pc-cmp", "cmp", "pc", "variables named pcId / displayPcId compared with a party member id (1..10)",
+     names=["pcId", "displayPcId"], min_value=1)
+rule("pc-bound", "bound", "pc", "pcId compared against the end of the party id space (PC_MAX = 11)", names=["pcId"])
+
+rule("char-cmp", "cmp", "char",
+     "BtlUnit::charId of a battle unit with a value no party member has (pcIds are below PC_MAX = 11): the enemy/boss id "
+     "that indexes gDatCharNames and gBtlEnemyDataTable", names=["charId"], min_value=11, files=r"^src/(Battle|Main/Battle)/")
+rule("char-pc-guard", "cmp", "pc",
+     "BtlUnit::charId of a unit tested `genus == UNIT_GENUS_PC && ...charId == N` in the same condition: a party member's "
+     "charId is its pcId (btlUnitFindByGenusAndCharId, charId - 2 indexes the party timing rows)",
+     names=["charId"], min_value=1, files=r"^src/(Battle|Main/Battle)/",
+     guard=r"genus\s*==\s*(?:UNIT_GENUS_PC|0)\s*&&[\s(!]*[\w>.\-\[\]]*$",
+     switch_guard=r"genus\s*!=\s*(?:UNIT_GENUS_PC|0)\s*\)\s*\{?\s*return[^;]*;[^{}]*\}?[^{}]*$|"
+                  r"genus\s*==\s*(?:UNIT_GENUS_PC|0)\s*\)\s*\{[^{}]*$")
+rule("char-bound", "bound", "char", "K_Assert(unit->id2 < 0x150): the enemy data table has 0x150 rows", names=["id2"])
+
+AFFINITY_GETTERS = ["FUN_00306e80", "FUN_0030b4b0", "FUN_00173460", "FUN_001733b0"]
+SKILLROW = r"(gBtlSkillTable\[|skill->|record->)"
+rule("skillcost-cmp", "cmp", "skillcost", "BtlSkillData::costType of a row of gBtlSkillTable (1 = costs HP, 2 = costs SP in the retail table)",
+     names=["costType"], recv=SKILLROW)
+rule("skilltype-cmp", "cmp", "skilltype", "BtlSkillData::type of a row of gBtlSkillTable (retail table: 1 for the Bufu/Zio lines and the ailment spells, 2 for Patra/Salvation)",
+     names=["type"], recv=r"gBtlSkillTable\[")
+rule("skilleffect-cmp", "cmp", "skilleffect",
+     "BtlSkillData::effectKind / spEffectKind of a row of gBtlSkillTable, and the `effect` local FUN_00303130 loads from them: the kinds its switch implements",
+     names=["effectKind", "spEffectKind"], recv=SKILLROW)
+rule("skilleffect-local", "cmp", "skilleffect", "FUN_00303130's `effect` (assigned from effectKind / spEffectKind, then switched on)",
+     names=["effect"], func="FUN_00303130", files=r"datCalc\.c$")
+rule("skillclass-cmp", "cmp", "skillclass",
+     "BtlSkillData::unk_02 in FUN_00303130: 1 reads the physical attack/defence terms and clears Power Charge, 2 the magic ones and Mind Charge",
+     names=["unk_02"], recv=r"gBtlSkillTable\[", files=r"(datCalc|btlTarget)\.c$")
+rule("equipeffect-call", "call", "equipeffect",
+     "`effect` argument of datCalcCountEquipmentWithEffect / datCalcUnitCountEquipmentWithEffect / datCalcUnitHasEquipmentEffect: "
+     "the HP/SP pieces carry the amount datCalcGetMaxHp/Sp multiply by, the skill stand-ins sit in `datCalcHasSkill(..) || effect` "
+     "conditions (equipEffectIds.h)",
+     calls=[("datCalcCountEquipmentWithEffect", 1), ("datCalcUnitCountEquipmentWithEffect", 1),
+            ("datCalcUnitHasEquipmentEffect", 1)])
+rule("elementmask-and", "affinity", "elementmask",
+     "FUN_003080c0(element) is `1 << (element + 1)` (datCalc.c): its result, or a local assigned from it, tested with & against "
+     "0xe (Slash|Strike|Pierce), 0xe0001 (none|heal|support|other: the hit test's `mask & 0xe0001`), 0x1fe (Slash..Almighty) or 0x100 (Almighty)",
+     getters=["FUN_003080c0"])
+rule("affinity-and", "affinity", "affinity",
+     "the word returned by FUN_00306e80 / FUN_0030b4b0 / FUN_00173460 / FUN_001733b0 (damage rate in the low 16 bits, class "
+     "flags in the top byte, include/GameIds/elementIds.h) tested with & against a literal: directly or through the local "
+     "it was assigned to in the same function", getters=AFFINITY_GETTERS)
+
+
+# ------------------------------------------------------------------------------------------------ site finders
+class Edit:
+    def __init__(self, rule, path, start, end, old, new, line, family):
+        self.rule, self.path, self.start, self.end = rule, path, start, end
+        self.old, self.new, self.line, self.family = old, new, line, family
+
+
+def is_lit(s):
+    return bool(LIT.match(s.strip()))
+
+
+def lit_value(s):
+    return int(s.strip().rstrip("uU"), 0)
+
+
+BADSTATUS = None
+
+
+def badstatus_expr(v):
+    """The UNIT_BADSTATUS_ names whose bits exactly make v: a whole-word mask macro, an OR of at most four bit names, or
+    the complement of such an OR (`~(A | B)`); None when a bit has no name or there are too many."""
+    global BADSTATUS
+    if BADSTATUS is None:
+        BADSTATUS = parse_defines("include/Main/Battle/Data/datUnit.h", "UNIT_BADSTATUS_")
+    named = {n: b for n, b in BADSTATUS.items() if bin(b).count("1") == 1}
+    for n, b in BADSTATUS.items():
+        if b == v and bin(b).count("1") > 1:
+            return n
+
+    def bits(x):
+        parts, rest = [], x
+        for n, b in sorted(named.items(), key=lambda kv: kv[1]):
+            if rest & b:
+                parts.append(n)
+                rest &= ~b
+        return parts if (not rest and parts and len(parts) <= 4) else None
+
+    p = bits(v)
+    if p:
+        return " | ".join(p)
+    if v >= 0xf0000000 or bin(v).count("1") >= 28:
+        c = (~v) & 0xffffffff
+        for n, b in BADSTATUS.items():
+            if b == c and bin(b).count("1") > 1:
+                return "~" + n
+        p = bits(c)
+        if p:
+            return "~" + p[0] if len(p) == 1 else "~(" + " | ".join(p) + ")"
+    return None
+
+
+AFFINITY = None
+
+
+def affinity_expr(v):
+    global AFFINITY
+    if AFFINITY is None:
+        AFFINITY = parse_defines("include/GameIds/elementIds.h", "AFFINITY_")
+    named = {n: b for n, b in AFFINITY.items() if bin(b).count("1") == 1 and b >= 0x01000000}
+    parts, rest = [], v
+    for n, b in sorted(named.items(), key=lambda kv: kv[1]):
+        if rest & b:
+            parts.append(n)
+            rest &= ~b
+    if rest or not parts:
+        return None
+    return " | ".join(parts)
+
+
+def find_calls(path, t, m, rules):
+    calls = {}
+    for r in rules:
+        for fn, idx in r.get("calls", []):
+            calls.setdefault(fn, []).append((idx, r))
+        if r.get("param"):
+            for fn, idxs in proto_index()[r["param"]].items():
+                if fn in r.get("not_funcs", ()):
+                    continue
+                for idx in idxs:
+                    calls.setdefault(fn, []).append((idx, r))
+    if not calls:
+        return
+    pat = re.compile(r"(?<![\w.>])(%s)\s*\(" % "|".join(map(re.escape, calls)))
+    for mm in pat.finditer(m):
+        spans, end = split_args(m, mm.end())
+        for idx, r in calls[mm.group(1)]:
+            if idx >= len(spans):
+                continue
+            a, b = spans[idx]
+            text = t[a:b]
+            s = text.strip()
+            if not is_lit(s):
+                continue
+            off = a + text.index(s)
+            yield r, off, off + len(s), s
+
+
+def chain_ok(r, chain):
+    if r.get("recv") and not re.search(r["recv"], chain or ""):
+        return False
+    if r.get("not_recv") and re.search(r["not_recv"], chain or ""):
+        return False
+    return True
+
+
+def find_cmp(path, t, m, rules):
+    L = r"(0[xX][0-9a-fA-F]+|\d+)"
+    for r in rules:
+        names = r.get("names")
+        if not names:
+            continue
+        ident = "|".join(map(re.escape, names))
+        kind = r["kind"]
+        if kind in ("cmp", "assign", "orassign"):
+            ops = {"cmp": r"(?:==|!=)", "assign": r"=(?!=)", "orassign": r"\|="}[kind]
+            pat1 = re.compile(r"(?<![\w])((?:\w+(?:\[[^\]]*\])?(?:->|\.))*)(?:%s)\s*%s\s*%s(?![\w.])" % (ident, ops, L))
+            pat2 = re.compile(r"(?<![\w.])%s\s*%s\s*((?:\w+(?:\[[^\]]*\])?(?:->|\.))*)(?:%s)(?![\w])" % (L, ops, ident)) if kind == "cmp" else None
+            for mm in pat1.finditer(m):
+                if chain_ok(r, mm.group(1)) and (not r.get("guard") or
+                                                 re.search(r["guard"], m[max(0, mm.start() - 240):mm.start(2)])):
+                    yield r, mm.start(2), mm.end(2), mm.group(2)
+            if pat2:
+                for mm in pat2.finditer(m):
+                    if chain_ok(r, mm.group(2)):
+                        yield r, mm.start(1), mm.end(1), mm.group(1)
+            if kind == "cmp":
+                yield from find_switch(path, t, m, r, ident)
+        elif kind == "sub":
+            pat1 = re.compile(r"(?<![\w])((?:\w+(?:\[[^\]]*\])?(?:->|\.))*)(?:%s)\s*-\s*%s(?![\w.])" % (ident, L))
+            for mm in pat1.finditer(m):
+                if chain_ok(r, mm.group(1)):
+                    yield r, mm.start(2), mm.end(2), mm.group(2)
+        elif kind == "bound":
+            pat1 = re.compile(r"(?<![\w])((?:\w+(?:\[[^\]]*\])?(?:->|\.))*)(?:%s)\s*(?:<=|>=|<|>)\s*%s(?![\w.])" % (ident, L))
+            for mm in pat1.finditer(m):
+                if chain_ok(r, mm.group(1)):
+                    yield r, mm.start(2), mm.end(2), mm.group(2)
+
+
+def find_getcmp(path, t, m, rules):
+    """Compare of a getter's result with a literal: directly, or through a local assigned from the getter in the same function."""
+    for r in rules:
+        if r["kind"] != "getcmp":
+            continue
+        g = "|".join(map(re.escape, r["getters"]))
+        L = r"(0[xX][0-9a-fA-F]+|\d+)(?![\w.])"
+        for a, b in top_blocks(m):
+            body = m[a:b]
+            if not re.search(g, body):
+                continue
+            for gm in re.finditer(r"(?<![\w.>])(?:%s)\s*\(" % g, body):
+                spans, end = split_args(body, gm.end())
+                am = re.compile(r"\s*(?:==|!=)\s*" + L).match(body, end + 1)
+                if am:
+                    yield r, a + am.start(1), a + am.end(1), am.group(1)
+            vars_ = set(re.findall(r"\b(\w+)\s*=\s*(?:\(\w+\)\s*)?(?:%s)\s*\(" % g, body))
+            for v in vars_:
+                for vm in re.finditer(r"(?<![\w.>])%s\s*(?:==|!=)\s*" % re.escape(v) + L, body):
+                    yield r, a + vm.start(1), a + vm.end(1), vm.group(1)
+                for vm in re.finditer(r"(?<![\w.>])%s\s*(?:==|!=)\s*" % re.escape(v) + L, body):
+                    pass
+                for vm in re.finditer(L.replace("(?![\\w.])", "") + r"\s*(?:==|!=)\s*%s(?![\w])" % re.escape(v), body):
+                    yield r, a + vm.start(1), a + vm.end(1), vm.group(1)
+
+
+def find_switch(path, t, m, r, ident):
+    for sw in re.finditer(r"\bswitch\s*\(\s*(?:\(\w+\)\s*)?((?:\w+(?:\[[^\]]*\])?(?:->|\.))*)(?:%s)\s*\)\s*\{" % ident, m):
+        if not chain_ok(r, sw.group(1)):
+            continue
+        if r.get("guard") and not re.search(r.get("switch_guard", r["guard"]), m[max(0, sw.start() - 500):sw.start()]):
+            continue
+        depth, i, n = 1, sw.end(), len(m)
+        while i < n and depth:
+            c = m[i]
+            if c == "{":
+                depth += 1
+            elif c == "}":
+                depth -= 1
+            elif depth == 1:
+                cm = re.compile(r"\bcase\s+(0[xX][0-9a-fA-F]+|\d+)\s*:").match(m, i)
+                if cm:
+                    yield r, cm.start(1), cm.end(1), cm.group(1)
+                    i = cm.end()
+                    continue
+            i += 1
+
+
+MINOR_OF_MAJOR = {"FLD_MAJOR_SCHOOL": "minor_school", "FLD_MAJOR_DORM": "minor_dorm", "FLD_MAJOR_PAULOWNIA_MALL": "minor_mall",
+                  "FLD_MAJOR_STRIP_MALL": "minor_strip", "FLD_MAJOR_DUNGEON": "minor_dungeon", "FLD_MAJOR_GODAIGO": "minor_godaigo"}
+
+
+def find_pairminor(path, t, m, rules):
+    """`majorId == FLD_MAJOR_X && minorId == N` (either order): N is a minor id of that major's field list."""
+    for r in rules:
+        if r["kind"] != "pairminor":
+            continue
+        L = r"(0[xX][0-9a-fA-F]+|\d+)(?![\w.])"
+        maj = r"(?:\w+(?:\[[^\]]*\])?(?:->|\.))*(?:majorId|fldMajorId)\s*==\s*(FLD_MAJOR_\w+)"
+        mino = r"(?:\w+(?:\[[^\]]*\])?(?:->|\.))*(?:minorId|fldMinorId)\s*==\s*" + L
+        for mm in re.finditer(maj + r"\s*&&\s*" + mino, m):
+            fam = MINOR_OF_MAJOR.get(mm.group(1))
+            if fam:
+                yield dict(r, family=fam), mm.start(2), mm.end(2), mm.group(2)
+        for mm in re.finditer(r"(?:\w+(?:\[[^\]]*\])?(?:->|\.))*(?:minorId|fldMinorId)\s*==\s*" + L + r"\s*&&\s*" + maj, m):
+            fam = MINOR_OF_MAJOR.get(mm.group(2))
+            if fam:
+                yield dict(r, family=fam), mm.start(1), mm.end(1), mm.group(1)
+
+
+def find_ladder(path, t, m, rules):
+    """A variable compared with two or more of the range starts (1000, 2000, ...) in one function: an item id ladder."""
+    for r in rules:
+        if r["kind"] != "ladder":
+            continue
+        marks = set(r["marks"])
+        pat = re.compile(r"(?<![\w.>])((?:\w+(?:\[[^\]]*\])?(?:->|\.))*\w+)\s*(?:<=|>=|<|>|==|!=)\s*(0[xX][0-9a-fA-F]+|\d+)(?![\w.])")
+        for a, b in top_blocks(m):
+            hits = {}
+            for mm in pat.finditer(m, a, b):
+                if lit_value(mm.group(2)) in marks:
+                    hits.setdefault(mm.group(1), []).append(mm)
+            for var, ms in hits.items():
+                if len({lit_value(x.group(2)) for x in ms}) >= 2:
+                    for mm in ms:
+                        yield r, mm.start(2), mm.end(2), mm.group(2)
+
+
+def find_bswitch(path, t, m, rules):
+    for r in rules:
+        if r["kind"] != "bswitch":
+            continue
+        pat = re.compile(r"\bswitch\s*\(\s*(?:\w+(?:\[[^\]]*\])?(?:->|\.))*(?:bad|badStatus|statusMask)\s*&\s*"
+                         r"(?:UNIT_BADSTATUS_STATUS_MASK|0[xX]0*[fF]{5})\s*\)\s*\{")
+        for sw in pat.finditer(m):
+            depth, i, n = 1, sw.end(), len(m)
+            while i < n and depth:
+                c = m[i]
+                if c == "{":
+                    depth += 1
+                elif c == "}":
+                    depth -= 1
+                elif depth == 1:
+                    cm = re.compile(r"\bcase\s+(0[xX][0-9a-fA-F]+|\d+)\s*:").match(m, i)
+                    if cm:
+                        yield r, cm.start(1), cm.end(1), cm.group(1)
+                        i = cm.end()
+                        continue
+                i += 1
+
+
+def func_ranges(m, name_re):
+    out = []
+    for a, b in top_blocks(m):
+        head = m[max(0, a - 400):a]
+        hm = list(re.finditer(r"(?<![\w.>])(%s)\s*\([^;{}]*\)\s*$" % name_re, head))
+        if hm:
+            out.append((a, b))
+    return out
+
+
+def find_index(path, t, m, rules):
+    for r in rules:
+        if r["kind"] != "index":
+            continue
+        for mm in re.finditer(r"(?<![\w])(?:%s)\s*\[\s*(0[xX][0-9a-fA-F]+|\d+)\s*\]" % "|".join(map(re.escape, r["names"])), m):
+            yield r, mm.start(1), mm.end(1), mm.group(1)
+
+
+def find_masks(path, t, m, rules):
+    for r in rules:
+        for ident in (r.get("ands") or []):
+            pat = re.compile(r"(?<![\w])(?:\w+(?:->|\.))*%s\s*&\s*(0[xX][0-9a-fA-F]+|\d+)(?![\w.])" % re.escape(ident))
+            for mm in pat.finditer(m):
+                yield r, mm.start(1), mm.end(1), mm.group(1)
+        for fn in (r.get("andcalls") or []):
+            for mm in re.finditer(r"(?<![\w.>])%s\s*\(" % re.escape(fn), m):
+                spans, end = split_args(m, mm.end())
+                am = re.compile(r"\s*&\s*(0[xX][0-9a-fA-F]+|\d+)(?![\w.])").match(m, end + 1)
+                if am:
+                    yield r, am.start(1), am.end(1), am.group(1)
+
+
+def top_blocks(m):
+    """(start, end) of every top-level {...} block (function bodies, initialisers)."""
+    out, depth, start = [], 0, None
+    for i, c in enumerate(m):
+        if c == "{":
+            if depth == 0:
+                start = i
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0 and start is not None:
+                out.append((start, i))
+    return out
+
+
+def find_affinity(path, t, m, rules):
+    for r in rules:
+        getters = r.get("getters")
+        if not getters:
+            continue
+        g = "|".join(getters)
+        if not re.search(g, m):
+            continue
+        for a, b in top_blocks(m):
+            body = m[a:b]
+            lits = r"(0[xX][0-9a-fA-F]+|\d+)(?![\w.])"
+            for gm in re.finditer(r"(?<![\w.>])(?:%s)\s*\(" % g, body):
+                spans, end = split_args(body, gm.end())
+                am = re.compile(r"\s*&\s*" + lits).match(body, end + 1)
+                if am:
+                    yield r, a + am.start(1), a + am.end(1), am.group(1)
+            vars_ = set(re.findall(r"\b(\w+)\s*=\s*(?:%s)\s*\(" % g, body))
+            for v in vars_:
+                for vm in re.finditer(r"(?<![\w.>])%s\s*&\s*" % re.escape(v) + lits, body):
+                    yield r, a + vm.start(1), a + vm.end(1), vm.group(1)
+
+
+def replacement(rule_, family_name, kind, s):
+    v = lit_value(s)
+    if family_name == "badstatus":
+        return badstatus_expr(v)
+    if family_name == "affinity":
+        return affinity_expr(v)
+    fam = FAMILIES[family_name]
+    if family_name in ("hitoutcome", "hitkind") and rule_["kind"] in ("mask", "and"):
+        defs = {n: b for b, n in fam.by_value.items()}
+        if v in fam.by_value:
+            return fam.by_value[v]
+        parts, rest = [], v
+        for b, n in sorted(fam.by_value.items()):
+            if rest & b and bin(b).count("1") == 1:
+                parts.append(n)
+                rest &= ~b
+        return " | ".join(parts) if not rest and parts else None
+    if rule_.get("min_value") and v < rule_["min_value"]:
+        return None
+    if kind in ("bound", "ladder", "sub"):
+        return rule_.get("bounds", fam.bounds).get(v)
+    if v == 0 and not fam.zero_ok and family_name != "element":
+        return None  # 0 is the empty slot / "no id" at every site, not the first row of the table
+    return fam.name_of(v)
+
+
+def s_in_call(r, t, a):
+    """True when the literal at offset a is a call argument (the rule's calls), where no parentheses are needed."""
+    if not r.get("calls"):
+        return False
+    before = t[max(0, a - 200):a]
+    return bool(re.search(r"(?:%s)\s*\([^;]*$" % "|".join(fn for fn, _ in r["calls"]), before)) and not re.search(r"&\s*$", before)
+
+
+def scan(path, only=None):
+    t = read(path)
+    m = mask_text(t)
+    rel = relp(path)
+    rules = [r for r in RULES if (not only or r["name"] in only) and (not r.get("files") or re.search(r["files"], rel))]
+    found = []
+    for gen in (find_calls(path, t, m, rules), find_cmp(path, t, m, rules), find_masks(path, t, m, rules),
+                find_affinity(path, t, m, rules), find_ladder(path, t, m, rules), find_bswitch(path, t, m, rules), find_pairminor(path, t, m, rules),
+                find_getcmp(path, t, m, rules), find_index(path, t, m, rules)):
+        for r, a, b, s in gen:
+            found.append((r, a, b, s))
+    if only is None or any(k in only for k in TABLE_FAMILY):
+        for tr, node_ in table_sites(path, t, m):
+            if only is not None and tr not in only:
+                continue
+            a, b, tok = node_
+            if LIT.match(tok):
+                found.append(({"name": tr, "kind": "table", "family": TABLE_FAMILY[tr]}, a, b, tok))
+    edits, seen = [], set()
+    franges = {r["name"]: func_ranges(m, r["func"]) for r in rules if r.get("func")}
+    for r, a, b, s in sorted(found, key=lambda x: (x[1], x[0]["name"])):
+        if r.get("func") and not any(x <= a < y for x, y in franges[r["name"]]):
+            continue
+        if (a, b) in seen:
+            continue
+        new = replacement(r, r["family"], r["kind"], s)
+        if new is None:
+            # another rule may name the same literal (a value its own family refuses): let it try before giving up
+            alt = [(r2, s2) for r2, a2, b2, s2 in found if (a2, b2) == (a, b) and r2 is not r
+                   and not (r2.get("func") and not any(x <= a < y for x, y in franges[r2["name"]]))]
+            for r2, s2 in sorted(alt, key=lambda x: x[0]["name"]):
+                cand = replacement(r2, r2["family"], r2["kind"], s2)
+                if cand is not None:
+                    r, new = r2, cand
+                    break
+        seen.add((a, b))
+        if new and " | " in new and (r.get("ands") or r.get("andcalls") or r.get("getters")) and not s_in_call(r, t, a):
+            new = "(" + new + ")"  # `x & A | B` would bind wrong: the OR goes in parentheses
+        line = t.count("\n", 0, a) + 1
+        edits.append(Edit(r["name"], path, a, b, s, new, line, r["family"]))
+    return t, edits
+
+
+# ------------------------------------------------------------------------------------------------ initialiser tables
+class Node:
+    """One `{ ... }` of an initialiser: children are Nodes or (start, end, text) scalars."""
+
+    def __init__(self):
+        self.items = []
+
+
+def parse_init(m, i):
+    """Parse the brace initialiser starting at m[i] == '{' -> (Node, index after the closing brace)."""
+    assert m[i] == "{"
+    node, i, n = Node(), i + 1, len(m)
+    while i < n:
+        c = m[i]
+        if c == "}":
+            return node, i + 1
+        if c == "{":
+            child, i = parse_init(m, i)
+            node.items.append(child)
+        elif c in ", \t\r\n":
+            i += 1
+        else:
+            j = i
+            while j < n and m[j] not in ",}":
+                j += 1
+            tok = m[i:j]
+            node.items.append((i, i + len(tok.rstrip()), tok.strip()))
+            i = j
+    raise ValueError("unterminated initialiser")
+
+
+def table_node(m, name_re):
+    mm = re.search(r"\b(?:%s)\s*\[[^\]]*\]\s*=\s*(?://[^\r\n]*)?\s*\{" % name_re, m)
+    if not mm:
+        return None
+    node, _ = parse_init(m, mm.end() - 1)
+    return node
+
+
+def table_sites(path, t, m):
+    """(rule, start, end, text) for the id fields of the data tables in fclCombineMisc.c and fclShopMisc.c."""
+    rel = relp(path)
+    if rel.endswith("Event/Fcl/fclCombineMisc.c"):
+        for name in ("sFclRecipes2Way", "sFclRecipes3Way", "sFclRecipesCross", "sFclRecipesPentagon", "sFclRecipesHexagon"):
+            tab = table_node(m, name)
+            for rec in (tab.items if tab else []):
+                if not isinstance(rec, Node):
+                    continue
+                yield "fusion-recipe", rec.items[0]  # resultId
+                for ing in rec.items[2].items[1].items:  # requirements.entries[]
+                    if isinstance(ing, Node):
+                        yield "fusion-recipe", ing.items[0]  # FclRecipeIngredient::id (category 0: a persona)
+        tab = table_node(m, "sFclCombinePersonaIds")
+        for tok in (tab.items if tab else []):
+            yield "fusion-persona-list", tok
+        tab = table_node(m, "sFclCombineRules")
+        for rule_ in (tab.items if tab else []):
+            if isinstance(rule_, Node):
+                yield "fusion-story-rule", rule_.items[1]  # FclCombineRule::id: persona the rule applies to
+    if rel.endswith("Event/Fcl/fclShopMisc.c"):
+        for mm in re.finditer(r"static\s+FclShopListEntry\s+(\w+)\s*\[[^\]]*\]\s*=\s*(?://[^\r\n]*)?\s*\{", m):
+            tab, _ = parse_init(m, mm.end() - 1)
+            for ent in tab.items:
+                if isinstance(ent, Node):
+                    yield "shop-stock-item", ent.items[0]  # FclShopListEntry::id: an item id
+
+
+TABLE_FAMILY = {"fusion-recipe": "persona", "fusion-persona-list": "persona", "fusion-story-rule": "persona",
+                "shop-stock-item": "item"}
+TABLE_EVIDENCE = {
+    "fusion-recipe": "FclCombineRecipe::resultId and FclRecipeIngredient::id (category 0) of the special fusion tables: "
+                     "the rows are the known special fusions (Messiah = Orpheus + Thanatos, Shiva = Rangda + Barong, Norn = "
+                     "Clotho + Lachesis + Atropos, Kohryu = the four gods)",
+    "fusion-persona-list": "sFclCombinePersonaIds[...] is indexed by DatPersonaTableEntry::unk_0d and its value is the persona "
+                           "the fusion result row stands for (fclCombineMisc003d74b0)",
+    "fusion-story-rule": "FclCombineRule::id is documented `Persona the rule applies to` (flagId / id / bits)",
+    "shop-stock-item": "FclShopListEntry::id is handed to func_00170ed0 / FclShopFindRowNode as the item id of the stock row",
+}
+
+
+def add_include(text, inc):
+    """Add `#include "inc"` after the last #include of the leading include block (EOL style of the file)."""
+    if re.search(r'#\s*include\s+"%s"' % re.escape(inc), text):
+        return text
+    eol = "\r\n" if "\r\n" in text else "\n"
+    lines = text.splitlines(True)
+    last, pos, started = None, 0, False
+    for ln in lines:
+        st = ln.strip()
+        if re.match(r"#\s*include\b", st):
+            last, started = pos + len(ln.rstrip("\r\n")), True
+        elif started and st and not (st.startswith(("#", "//", "/*", "*")) or st == "extern \"C\" {"):
+            break
+        pos += len(ln)
+    if last is None:
+        return None
+    return text[:last] + eol + '#include "%s"' % inc + text[last:]
+
+
+FAMILY_INCLUDE = {"skillcost": "Battle/btlSkillData.h", "skilltype": "Battle/btlSkillData.h", "skillclass": "Battle/btlSkillData.h", "skilleffect": "Battle/btlSkillData.h", "equipeffect": "GameIds/equipEffectIds.h", "elementmask": "GameIds/elementIds.h", "minor_school": "Kosaka/Field/k_minorIds.h", "minor_dorm": "Kosaka/Field/k_minorIds.h",
+                  "minor_mall": "Kosaka/Field/k_minorIds.h", "minor_strip": "Kosaka/Field/k_minorIds.h",
+                  "minor_dungeon": "Kosaka/Field/k_minorIds.h", "minor_godaigo": "Kosaka/Field/k_minorIds.h", "hitoutcome": "GameIds/hitIds.h", "hitkind": "GameIds/hitIds.h", "flag": "g_flags.h", "aicond": "GameIds/aiConditionIds.h", "fldmajor": "Kosaka/Field/k_majorIds.h", "genus": "Main/Battle/Data/datUnit.h", "aitactic": "GameIds/aiTactic.h", "equiptype": "GameIds/equipTypes.h",
+                  "weapontype": "GameIds/equipTypes.h", "caltime": "datCalendar.h", "calmonth": "datCalendar.h",
+                  "calday": "datCalendar.h", "pc": "pcId.h", "actionstate": "Battle/btlAction.h", "btlstate": "Battle/btlMain.h", "camstate": "Battle/btlCamera.h",
+                  "pc": "pcId.h", "skill": "GameIds/skillIds.h", "persona": "GameIds/personaIds.h", "char": "GameIds/charIds.h",
+                  "item": "GameIds/itemIds.h", "arcana": "GameIds/arcanaIds.h", "element": "GameIds/elementIds.h",
+                  "badstatus": "Main/Battle/Data/datUnit.h", "affinity": "GameIds/elementIds.h"}
+
+
+def report(base):
+    """Net new uses of each name family in src/ since BASE (added minus removed identifier occurrences of `git diff -U0`)."""
+    import subprocess
+    fam_of = {}
+    for fname, fam in FAMILIES.items():
+        for v, n in fam.by_value.items():
+            fam_of[n] = fname
+        for v, n in fam.bounds.items():
+            fam_of[n] = fname
+    for prefix, fname in (("UNIT_BADSTATUS_", "badstatus"), ("AFFINITY_", "affinity")):
+        for n in parse_defines("include/Main/Battle/Data/datUnit.h" if prefix == "UNIT_BADSTATUS_" else "include/GameIds/elementIds.h",
+                               prefix):
+            fam_of[n] = fname
+    out = subprocess.run(["git", "diff", "-U0", base, "--", "src"], cwd=ROOT, capture_output=True).stdout.decode("latin-1")
+    per_fam, per_mod, per_pair = collections.Counter(), collections.Counter(), collections.Counter()
+    cur = None
+    for ln in out.splitlines():
+        if ln.startswith("+++ b/"):
+            cur = ln[6:]
+        elif ln.startswith("---") or ln.startswith("+++") or not ln or ln[0] not in "+-":
+            continue
+        else:
+            sign = 1 if ln[0] == "+" else -1
+            for tok in re.findall(r"\b[A-Z][A-Z0-9_]{2,}\b", ln[1:]):
+                f = fam_of.get(tok)
+                if f:
+                    mod = "/".join(cur.split("/")[:2]) if cur.count("/") >= 2 else cur
+                    per_fam[f] += sign
+                    per_mod[mod] += sign
+                    per_pair[(f, mod)] += sign
+    print("net new name uses per family:")
+    for f, n in per_fam.most_common():
+        print("  %-12s %5d" % (f, n))
+    print("per module (src/<dir>):")
+    for mod, n in per_mod.most_common():
+        print("  %-28s %5d" % (mod, n))
+    print("total", sum(per_fam.values()))
+
+
+def main():
+    global FAMILIES
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--apply", nargs="*", metavar="RULE", help="rewrite the files (all rules, or only the named ones)")
+    ap.add_argument("--list", metavar="RULE")
+    ap.add_argument("--files", nargs="*")
+    ap.add_argument("--json")
+    ap.add_argument("--src", help="scan this copy of src/ instead of the tree's own (counts what the rules would do there)")
+    ap.add_argument("--rules", action="store_true", help="print the rule table (markdown)")
+    ap.add_argument("--report", metavar="BASE", help="count the net new name uses per family and module since git rev BASE")
+    ap.add_argument("--unnamed", action="store_true", help="list the literals that have no real name")
+    args = ap.parse_args()
+    FAMILIES = load_families()
+    if args.src:
+        global SRC_ROOT
+        SRC_ROOT = os.path.abspath(args.src)
+    if args.rules:
+        print("| rule | kind | family | evidence |\n| --- | --- | --- | --- |")
+        for r in RULES:
+            print("| `%s` | %s | %s | %s |" % (r["name"], r["kind"], r["family"], r["evidence"].replace("|", "/")))
+        return
+    if args.report:
+        report(args.report)
+        return
+    only = set(args.apply) if args.apply else ({args.list} if args.list else None)
+    files = [os.path.join(ROOT, f) if not os.path.isabs(f) else f for f in args.files] if args.files else list(c_files())
+    total = collections.Counter()
+    per_file = collections.defaultdict(collections.Counter)
+    skipped = collections.Counter()
+    results = []
+    for p in files:
+        t, edits = scan(p, only)
+        good = []
+        for e in edits:
+            if e.new is None:
+                skipped[e.rule] += 1
+                if args.unnamed:
+                    print("UNNAMED %s %s:%d %s" % (e.rule, relp(p), e.line, e.old))
+                continue
+            good.append(e)
+            total[e.rule] += 1
+            per_file[relp(p)][e.rule] += 1
+            results.append((e.rule, relp(p), e.line, e.old, e.new))
+            if args.list == e.rule:
+                print("%s:%d  %s -> %s" % (relp(p), e.line, e.old, e.new))
+        if args.apply is not None and good:
+            out = t
+            for e in sorted(good, key=lambda e: -e.start):
+                new = e.new
+                out = out[:e.start] + new + out[e.end:]
+            for fam in sorted({e.family for e in good}):
+                inc = FAMILY_INCLUDE[fam]
+                res = add_include(out, inc)
+                if res is None:
+                    print("NO INCLUDE ANCHOR", p, inc)
+                else:
+                    out = res
+            open(p, "wb").write(out.encode("latin-1"))
+    print("sites per rule:", dict(total), "no real name (left as literal):", dict(skipped))
+    if not args.list:
+        for f, c in sorted(per_file.items(), key=lambda kv: -sum(kv[1].values()))[:40]:
+            print("  %-48s %s" % (f, dict(c)))
+    if args.json:
+        json.dump(results, open(args.json, "w"), indent=0)
+
+
+if __name__ == "__main__":
+    main()

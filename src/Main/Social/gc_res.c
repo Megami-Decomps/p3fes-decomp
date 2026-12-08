@@ -6,6 +6,7 @@
 #include "Main/Battle/Panel/bp_tex.h"
 #include "Main/Social/gc_res.h"
 #include "rwEngineCalls.h"
+#include "Kosaka/Field/k_majorIds.h"
 
 
 
@@ -462,7 +463,7 @@ void gcResRequestSuitCardTexture(s32 majorId, s32 minorId)
     case 0:
         strcpy(prefix, "sord");
         break;
-    case 1:
+    case FLD_MAJOR_CITY:
         strcpy(prefix, "coin");
         break;
     case 2:

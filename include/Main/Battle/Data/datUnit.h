@@ -16,8 +16,19 @@
 #define UNIT_BADSTATUS_POISON   (1 << 7)  // 0x80
 #define UNIT_BADSTATUS_ORGIA    (1 << 8)  // 0x100
 #define UNIT_BADSTATUS_OVERHEAT (1 << 9)  // 0x200
+#define UNIT_BADSTATUS_ARMED_READY (1 << 10) // 0x400. "Armed&Ready": the badStatusMask of that skill (0x134) in retail's skill table
 #define UNIT_BADSTATUS_DEAD     (1 << 19) // 0x80000
 #define UNIT_BADSTATUS_DOWN     (1 << 20) // 0x100000
+
+/* Masks of the status word (DatUnit::bad). datCalcSetBadStatus replaces the low 20 bits, so a unit holds one of an ailment, DEAD or the
+ * other low statuses at a time (datCalcGetBadStatusNoDown returns exactly them); the top 12 bits are flags it ORs in (DOWN). A skill's
+ * badStatusMask (BtlSkillData) carries the low 24 bits. */
+#define UNIT_BADSTATUS_STATUS_MASK 0x000fffff
+#define UNIT_BADSTATUS_FLAG_MASK   0xfff00000
+#define UNIT_BADSTATUS_ALL         0x00ffffff
+/* The statuses btlCond_MYABLESKIL (the AI condition "my unit has a usable skill") and its FR/EN siblings refuse: dead, overheated, shocked,
+ * frozen, enraged or panicking (read from retail's condition code, not from a table). */
+#define UNIT_BADSTATUS_NO_SKILLS   (UNIT_BADSTATUS_DEAD | UNIT_BADSTATUS_OVERHEAT | UNIT_BADSTATUS_SHOCK | UNIT_BADSTATUS_FREEZE | UNIT_BADSTATUS_RAGE | UNIT_BADSTATUS_DIZZY)
 
 typedef enum
 {

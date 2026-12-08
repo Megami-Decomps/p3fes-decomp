@@ -7,6 +7,13 @@
 #include "Graphics/Effect/effMisc.h"
 #include "datCalendar.h"
 #include "Main/Battle/Data/datScript.h"
+#include "GameIds/elementIds.h"
+#include "Main/Battle/Data/datUnit.h"
+#include "GameIds/skillIds.h"
+#include "GameIds/charIds.h"
+#include "pcId.h"
+#include "GameIds/hitIds.h"
+#include "GameIds/equipEffectIds.h"
 
 extern f32 sqrtf(f32);
 extern void* func_00170e90(s16 itemId);
@@ -158,37 +165,37 @@ u16 datCalcGetMaxHp(DatUnit* unit)
     }
     baseHp = rawBaseHp;
 
-    if (datCalcHasSkill(unit, 0x219))
+    if (datCalcHasSkill(unit, SKILL_HP_UP_1))
     {
         hp += (baseHp * 10) / 100;
     }
-    if (datCalcHasSkill(unit, 0x21a))
+    if (datCalcHasSkill(unit, SKILL_HP_UP_2))
     {
         hp += (baseHp * 20) / 100;
     }
-    if (datCalcHasSkill(unit, 0x21b))
+    if (datCalcHasSkill(unit, SKILL_HP_UP_3))
     {
         hp += (baseHp * 30) / 100;
     }
-    if (datCalcHasSkill(unit, 0x26c))
+    if (datCalcHasSkill(unit, SKILL_HP_UP_HIGH))
     {
         hp += (baseHp * 50) / 100;
     }
-    if (datCalcHasSkill(unit, 0x237))
+    if (datCalcHasSkill(unit, SKILL_HP_UP))
     {
         hp += baseHp;
     }
-    if (datCalcHasSkill(unit, 0x238))
+    if (datCalcHasSkill(unit, SKILL_SP_UP))
     {
         hp -= (baseHp * 50) / 100;
     }
 
-    hp += datCalcCountEquipmentWithEffect(unit, 0x1a) * 10;
-    hp += datCalcCountEquipmentWithEffect(unit, 0x1b) * 20;
-    hp += datCalcCountEquipmentWithEffect(unit, 0x1c) * 30;
-    hp += datCalcCountEquipmentWithEffect(unit, 0x1d) * 40;
-    hp += datCalcCountEquipmentWithEffect(unit, 0x1e) * 50;
-    hp += datCalcCountEquipmentWithEffect(unit, 0x8e) * 100;
+    hp += datCalcCountEquipmentWithEffect(unit, EQUIP_EFFECT_HP_UP_10) * 10;
+    hp += datCalcCountEquipmentWithEffect(unit, EQUIP_EFFECT_HP_UP_20) * 20;
+    hp += datCalcCountEquipmentWithEffect(unit, EQUIP_EFFECT_HP_UP_30) * 30;
+    hp += datCalcCountEquipmentWithEffect(unit, EQUIP_EFFECT_HP_UP_40) * 40;
+    hp += datCalcCountEquipmentWithEffect(unit, EQUIP_EFFECT_HP_UP_50) * 50;
+    hp += datCalcCountEquipmentWithEffect(unit, EQUIP_EFFECT_HP_UP_100) * 100;
     result = baseHp + hp;
 
     if (!(unit->flags & UNIT_FLAG_ENEMY))
@@ -229,36 +236,36 @@ u16 datCalcGetMaxSp(DatUnit* unit)
         tableSp = (u16)func_0016ccb0((s16)baseSp);
     }
     baseSp = tableSp & 0xFFFF;
-    if (datCalcHasSkill(unit, 0x21c) != 0)
+    if (datCalcHasSkill(unit, SKILL_SP_UP_1) != 0)
     {
         bonusSp += (baseSp * 0xA) / 100;
     }
-    if (datCalcHasSkill(unit, 0x21d) != 0)
+    if (datCalcHasSkill(unit, SKILL_SP_UP_2) != 0)
     {
         bonusSp += (baseSp * 0x14) / 100;
     }
-    if (datCalcHasSkill(unit, 0x21e) != 0)
+    if (datCalcHasSkill(unit, SKILL_SP_UP_3) != 0)
     {
         bonusSp += (baseSp * 0x1E) / 100;
     }
-    if (datCalcHasSkill(unit, 0x26d) != 0)
+    if (datCalcHasSkill(unit, SKILL_SP_UP_HIGH) != 0)
     {
         bonusSp += (baseSp * 0x32) / 100;
     }
-    if (datCalcHasSkill(unit, 0x237) != 0)
+    if (datCalcHasSkill(unit, SKILL_HP_UP) != 0)
     {
         bonusSp -= (baseSp * 0x32) / 100;
     }
-    if (datCalcHasSkill(unit, 0x238) != 0)
+    if (datCalcHasSkill(unit, SKILL_SP_UP) != 0)
     {
         bonusSp += baseSp;
     }
-    bonusSp += datCalcCountEquipmentWithEffect(unit, 0x1f) * 0xA;
-    bonusSp += datCalcCountEquipmentWithEffect(unit, 0x20) * 0x14;
-    bonusSp += datCalcCountEquipmentWithEffect(unit, 0x21) * 0x1E;
-    bonusSp += datCalcCountEquipmentWithEffect(unit, 0x22) * 0x28;
-    bonusSp += datCalcCountEquipmentWithEffect(unit, 0x23) * 0x32;
-    maximumSp = baseSp + (bonusSp + (datCalcCountEquipmentWithEffect(unit, 0x8f) * 0x64));
+    bonusSp += datCalcCountEquipmentWithEffect(unit, EQUIP_EFFECT_SP_UP_10) * 0xA;
+    bonusSp += datCalcCountEquipmentWithEffect(unit, EQUIP_EFFECT_SP_UP_20) * 0x14;
+    bonusSp += datCalcCountEquipmentWithEffect(unit, EQUIP_EFFECT_SP_UP_30) * 0x1E;
+    bonusSp += datCalcCountEquipmentWithEffect(unit, EQUIP_EFFECT_SP_UP_40) * 0x28;
+    bonusSp += datCalcCountEquipmentWithEffect(unit, EQUIP_EFFECT_SP_UP_50) * 0x32;
+    maximumSp = baseSp + (bonusSp + (datCalcCountEquipmentWithEffect(unit, EQUIP_EFFECT_SP_UP_100) * 0x64));
     if ((unit->flags & UNIT_FLAG_ENEMY) == 0)
     {
         if (maximumSp > 0x3E7)
@@ -320,21 +327,21 @@ u32 datCalcSetBadStatus(DatUnit* unit, u32 badStatus)
 {
     u32 low;
 
-    low = badStatus & 0x000FFFFF;
+    low = badStatus & UNIT_BADSTATUS_STATUS_MASK;
 
     if (low != 0)
     {
-        unit->bad = (unit->bad & 0xFFF00000) | low;
+        unit->bad = (unit->bad & UNIT_BADSTATUS_FLAG_MASK) | low;
     }
 
-    return unit->bad |= (badStatus & 0xFFF00000);
+    return unit->bad |= (badStatus & UNIT_BADSTATUS_FLAG_MASK);
 }
 #pragma pop
 
 // FUN_00300530
 u32 datCalcGetBadStatusNoDown(DatUnit* unit)
 {
-    return unit->bad & 0x000FFFFF;
+    return unit->bad & UNIT_BADSTATUS_STATUS_MASK;
 }
 
 /* W323 measured: opt_loop_invariants on nd116 -> 93, object 280/288; reset nd116, object 284/288. */
@@ -447,20 +454,20 @@ s32 FUN_00300750(u16 pcId, u16 effect)
     /* Retail's view in this function (config/retail_view_allowlist.txt): the pc id goes to datGetEquipmentEffect as the full word, with no dsll32/dsra32. */
     extern u8 datGetEquipmentEffect(s32 pcId, s32 equipmentIdx);
 
-    K_ASSERT(pcId < 11, 0x259);
+    K_ASSERT(pcId < PC_MAX, 0x259);
     pc = (s16)pcId;
     target = effect & 0xffff;
-    equipmentIdx = datGetEquipmentIdx(pc, 0);
+    equipmentIdx = datGetEquipmentIdx(pc, EQUIPMENT_TYPE_WEAPON);
     equipmentEffect = datGetEquipmentEffect(pc, equipmentIdx);
     if (target == (equipmentEffect & 0xff)) {
         return true;
     }
-    equipmentIdx = datGetEquipmentIdx(pc, 1);
+    equipmentIdx = datGetEquipmentIdx(pc, EQUIPMENT_TYPE_ARMOR);
     equipmentEffect = datGetEquipmentEffect(pc, equipmentIdx);
     if (target == (equipmentEffect & 0xff)) {
         return true;
     }
-    equipmentIdx = datGetEquipmentIdx((s16)pcId, 2);
+    equipmentIdx = datGetEquipmentIdx((s16)pcId, EQUIPMENT_TYPE_BOOTS);
     equipmentEffect = datGetEquipmentEffect((s16)pcId, equipmentIdx);
     return target == (equipmentEffect & 0xff);
 }
@@ -642,37 +649,37 @@ u32 datCalcGetPassiveSkillFlags(DatUnit* unit)
 
     flags = 0;
 
-    if (datCalcHasSkill(unit, SKILL_REGENERATE1))
+    if (datCalcHasSkill(unit, SKILL_REGENERATE_1))
     {
         flags |= PASSIVESKILL_FLAG_REGENERATE1;
     }
-    if (datCalcHasSkill(unit, SKILL_REGENERATE2))
+    if (datCalcHasSkill(unit, SKILL_REGENERATE_2))
     {
         flags |= PASSIVESKILL_FLAG_REGENERATE2;
     }
-    if (datCalcHasSkill(unit, SKILL_REGENERATE3))
+    if (datCalcHasSkill(unit, SKILL_REGENERATE_3))
     {
         flags |= PASSIVESKILL_FLAG_REGENERATE3;
     }
 
-    if (datCalcHasSkill(unit, SKILL_INVIGORATE1))
+    if (datCalcHasSkill(unit, SKILL_INVIGORATE_1))
     {
         flags |= PASSIVESKILL_FLAG_INVIGORATE1;
     }
-    if (datCalcHasSkill(unit, SKILL_INVIGORATE2))
+    if (datCalcHasSkill(unit, SKILL_INVIGORATE_2))
     {
         flags |= PASSIVESKILL_FLAG_INVIGORATE2;
     }
-    if (datCalcHasSkill(unit, SKILL_INVIGORATE3))
+    if (datCalcHasSkill(unit, SKILL_INVIGORATE_3))
     {
         flags |= PASSIVESKILL_FLAG_INVIGORATE3;
     }
 
-    if (datCalcHasSkill(unit, SKILL_SPRINGOFLIFE1))
+    if (datCalcHasSkill(unit, SKILL_SPRING_OF_LIFE))
     {
         flags |= PASSIVESKILL_FLAG_SPRINGOFLIFE1;
     }
-    if (datCalcHasSkill(unit, SKILL_SPRINGOFLIFE2))
+    if (datCalcHasSkill(unit, SKILL_SPRING_OF_LIFE_260))
     {
         flags |= PASSIVESKILL_FLAG_SPRINGOFLIFE2;
     }
@@ -694,14 +701,14 @@ u32 FUN_00300e90(DatUnit* unit, u16 skillId)
   /* At 00300EA4, a1 carries bpcInitEntry's skill ID through unchanged. */
   weaponKind = func_003082f0(NULL, skillId);
   badStatus = FUN_003080c0(weaponKind);
-  if ((badStatus & 0xe0001) == 0) {
-    if ((badStatus & 0xe) != 0) {
+  if ((badStatus & ELEMENT_MASK_NO_DAMAGE) == 0) {
+    if ((badStatus & (UNIT_BADSTATUS_DISTRESS | UNIT_BADSTATUS_DIZZY | UNIT_BADSTATUS_FEAR)) != 0) {
       buffLevel = FUN_00301750(unit, 0x11);
       if ('\0' < buffLevel) {
         return 1;
       }
     }
-    else if ((badStatus & 0x100) == 0) {
+    else if ((badStatus & UNIT_BADSTATUS_ORGIA) == 0) {
       buffLevel = FUN_00301750(unit, 0x12);
       if ('\0' < buffLevel) {
         return 1;
@@ -1658,35 +1665,35 @@ s32 FUN_00303130(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u1
     }
     switch (effect)
     {
-    case 0:
+    case BTL_SKILL_EFFECT_NONE:
         break;
-    case 5:
+    case BTL_SKILL_EFFECT_HEAL_FIXED:
         healing = power + bonus;
         break;
-    case 15:
+    case BTL_SKILL_EFFECT_HEAL_RANDOM:
         healing = datCalcAddBonus(datCalcRand(power), bonus);
         break;
-    case 9:
+    case BTL_SKILL_EFFECT_HEAL_PERCENT_CURRENT:
         healing = datCalcAddBonus((s32)(current * power) / 100, bonus);
         if (healing <= 0)
         {
             healing = 1;
         }
         break;
-    case 11:
+    case BTL_SKILL_EFFECT_HEAL_PERCENT_MAX:
         healing = datCalcAddBonus((s32)(maximum * power) / 100, bonus);
         if (healing <= 0)
         {
             healing = 1;
         }
         break;
-    case 2:
+    case BTL_SKILL_EFFECT_HEAL_FORMULA:
         switch (gBtlSkillTable[skillId].unk_02)
         {
-        case 1:
+        case BTL_SKILL_DAMAGE_PHYSICAL:
             healing = FUN_0030fc40(1, source, target, skillId, channel);
             break;
-        case 2:
+        case BTL_SKILL_DAMAGE_MAGIC:
             healing = FUN_0030fc40(3, source, target, skillId, channel);
             break;
         default:
@@ -1700,7 +1707,7 @@ s32 FUN_00303130(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u1
         }
         fixed = 0;
         break;
-    case 7:
+    case BTL_SKILL_EFFECT_HEAL_50:
         healing = 50;
         healing += bonus;
         if (healing <= 0)
@@ -1709,10 +1716,10 @@ s32 FUN_00303130(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u1
         }
         fixed = 0;
         break;
-    case 4:
-    case 13:
+    case BTL_SKILL_EFFECT_DAMAGE_FIXED:
+    case BTL_SKILL_EFFECT_DRAIN_FIXED:
         damage = power + bonus;
-        if (effect == 13)
+        if (effect == BTL_SKILL_EFFECT_DRAIN_FIXED)
         {
             if (current < damage)
             {
@@ -1720,29 +1727,29 @@ s32 FUN_00303130(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u1
             }
         }
         break;
-    case 8:
+    case BTL_SKILL_EFFECT_DAMAGE_PERCENT_CURRENT:
         damage = datCalcAddBonus((s32)(current * power) / 100, bonus);
         if (damage <= 0 && power > 0)
         {
             damage = 1;
         }
         break;
-    case 10:
+    case BTL_SKILL_EFFECT_DAMAGE_PERCENT_MAX:
         damage = datCalcAddBonus((s32)(maximum * power) / 100, bonus);
         if (damage <= 0 && power > 0)
         {
             damage = 1;
         }
         break;
-    case 1:
-    case 12:
-    case 14:
+    case BTL_SKILL_EFFECT_DAMAGE_FORMULA:
+    case BTL_SKILL_EFFECT_DRAIN_FORMULA:
+    case BTL_SKILL_EFFECT_DAMAGE_SPLIT:
         switch (gBtlSkillTable[skillId].unk_02)
         {
-        case 1:
+        case BTL_SKILL_DAMAGE_PHYSICAL:
             damage = FUN_0030fc40(1, source, target, skillId, channel);
             break;
-        case 2:
+        case BTL_SKILL_DAMAGE_MAGIC:
             damage = FUN_0030fc40(2, source, target, skillId, channel);
             break;
         default:
@@ -1752,15 +1759,15 @@ s32 FUN_00303130(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u1
         damage += bonus;
         switch (effect)
         {
-        case 12:
-        case 13:
+        case BTL_SKILL_EFFECT_DRAIN_FORMULA:
+        case BTL_SKILL_EFFECT_DRAIN_FIXED:
             if (current < damage)
             {
                 damage = current;
             }
             break;
         }
-        if (effect == 14 && hitCount > 1)
+        if (effect == BTL_SKILL_EFFECT_DAMAGE_SPLIT && hitCount > 1)
         {
             damage = damage / hitCount;
         }
@@ -1770,7 +1777,7 @@ s32 FUN_00303130(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u1
         }
         fixed = 0;
         break;
-    case 6:
+    case BTL_SKILL_EFFECT_DAMAGE_50:
         damage = 50;
         damage += bonus;
         if (damage <= 0)
@@ -1779,13 +1786,13 @@ s32 FUN_00303130(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u1
         }
         fixed = 0;
         break;
-    case 3:
+    case BTL_SKILL_EFFECT_REDUCE_TO_POWER:
         if (power + bonus < current)
         {
             damage = current - (power + bonus);
         }
         break;
-    case 16:
+    case BTL_SKILL_EFFECT_ALL_OUT:
         damage = datCalcAddBonus(FUN_0030fc40(15, source, target, skillId, channel), bonus);
         if (damage <= 0)
         {
@@ -1802,12 +1809,12 @@ s32 FUN_00303130(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u1
         rawElement = func_003082f0(source, skillId);
         switch (gBtlSkillTable[skillId].unk_02)
         {
-        case 1:
+        case BTL_SKILL_DAMAGE_PHYSICAL:
             attack = FUN_00301880(source, 0, skillId);
             defense = FUN_00301880(target, 3, skillId);
             source->buffClearFlags |= 0x80000;
             break;
-        case 2:
+        case BTL_SKILL_DAMAGE_MAGIC:
             attack = FUN_00301880(source, 1, skillId);
             defense = FUN_00301880(target, 3, skillId);
             source->buffClearFlags |= 0x100000;
@@ -1820,47 +1827,47 @@ s32 FUN_00303130(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u1
         switch (element)
         {
         case 3:
-            if (datCalcHasSkill(source, 0x210) || (datCalcUnitCountEquipmentWithEffect(source, 0xad) & 0xffff))
+            if (datCalcHasSkill(source, SKILL_FIRE_BOOST) || (datCalcUnitCountEquipmentWithEffect(source, EQUIP_EFFECT_FIRE_BOOST) & 0xffff))
             {
                 passive *= 1.25f;
             }
-            if (datCalcHasSkill(source, 0x211))
+            if (datCalcHasSkill(source, SKILL_FIRE_AMP))
             {
                 passive *= 1.5f;
             }
             break;
         case 4:
-            if (datCalcHasSkill(source, 0x212) || (datCalcUnitCountEquipmentWithEffect(source, 0xae) & 0xffff))
+            if (datCalcHasSkill(source, SKILL_ICE_BOOST) || (datCalcUnitCountEquipmentWithEffect(source, EQUIP_EFFECT_ICE_BOOST) & 0xffff))
             {
                 passive *= 1.25f;
             }
-            if (datCalcHasSkill(source, 0x213))
+            if (datCalcHasSkill(source, SKILL_ICE_AMP))
             {
                 passive *= 1.5f;
             }
             break;
         case 5:
-            if (datCalcHasSkill(source, 0x214) || (datCalcUnitCountEquipmentWithEffect(source, 0xaf) & 0xffff))
+            if (datCalcHasSkill(source, SKILL_ELEC_BOOST) || (datCalcUnitCountEquipmentWithEffect(source, EQUIP_EFFECT_ELEC_BOOST) & 0xffff))
             {
                 passive *= 1.25f;
             }
-            if (datCalcHasSkill(source, 0x215))
+            if (datCalcHasSkill(source, SKILL_ELEC_AMP))
             {
                 passive *= 1.5f;
             }
             break;
         case 6:
-            if (datCalcHasSkill(source, 0x216) || (datCalcUnitCountEquipmentWithEffect(source, 0xb0) & 0xffff))
+            if (datCalcHasSkill(source, SKILL_WIND_BOOST) || (datCalcUnitCountEquipmentWithEffect(source, EQUIP_EFFECT_WIND_BOOST) & 0xffff))
             {
                 passive *= 1.25f;
             }
-            if (datCalcHasSkill(source, 0x217))
+            if (datCalcHasSkill(source, SKILL_WIND_AMP))
             {
                 passive *= 1.5f;
             }
             break;
         }
-        if (datCalcChkBadStatus(source, 0x10) && datCalcHasSkill(source, 0x21f))
+        if (datCalcChkBadStatus(source, UNIT_BADSTATUS_RAGE) && datCalcHasSkill(source, SKILL_RAGING_TIGER))
         {
             source->passiveTrigger = 0x121f;
             passive *= 2.0f;
@@ -1870,37 +1877,37 @@ s32 FUN_00303130(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u1
             switch (datCalcGetHeldWeaponType(source) & 0xff)
             {
             case 0:
-                if (datCalcHasSkill(source, 0x248))
+                if (datCalcHasSkill(source, SKILL_1HSWD_MASTER))
                 {
                     passive *= 1.25f;
                 }
                 break;
             case 1:
-                if (datCalcHasSkill(source, 0x249))
+                if (datCalcHasSkill(source, SKILL_2HSWD_MASTER))
                 {
                     passive *= 1.25f;
                 }
                 break;
             case 2:
-                if (datCalcHasSkill(source, 0x23d))
+                if (datCalcHasSkill(source, SKILL_HEAVY_MASTER))
                 {
                     passive *= 1.25f;
                 }
                 break;
             case 3:
-                if (datCalcHasSkill(source, 0x24a))
+                if (datCalcHasSkill(source, SKILL_FIST_MASTER))
                 {
                     passive *= 1.25f;
                 }
                 break;
             case 4:
-                if (datCalcHasSkill(source, 0x246))
+                if (datCalcHasSkill(source, SKILL_SPEAR_MASTER))
                 {
                     passive *= 1.25f;
                 }
                 break;
             case 6:
-                if (datCalcHasSkill(source, 0x247))
+                if (datCalcHasSkill(source, SKILL_BOW_MASTER))
                 {
                     passive *= 1.25f;
                 }
@@ -1913,14 +1920,14 @@ s32 FUN_00303130(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u1
         {
             switch (gBtlSkillTable[skillId].unk_02)
             {
-            case 1:
-                if (datCalcHasSkill(source, 0x23f))
+            case BTL_SKILL_DAMAGE_PHYSICAL:
+                if (datCalcHasSkill(source, SKILL_PHYS_SKILL_UP))
                 {
                     passive *= 1.25f;
                 }
                 break;
-            case 2:
-                if (datCalcHasSkill(source, 0x23e))
+            case BTL_SKILL_DAMAGE_MAGIC:
+                if (datCalcHasSkill(source, SKILL_MAGIC_SKILL_UP))
                 {
                     passive *= 1.25f;
                 }
@@ -1930,16 +1937,16 @@ s32 FUN_00303130(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u1
                 break;
             }
         }
-        if (datCalcHasSkill(target, 0x234))
+        if (datCalcHasSkill(target, SKILL_FIRM_STANCE))
         {
             passive *= 0.5f;
         }
-        if (datCalcChkBadStatus(source, 0x100))
+        if (datCalcChkBadStatus(source, UNIT_BADSTATUS_ORGIA))
         {
             datGetScenarioMode();
             status *= 1.5f;
         }
-        if (hitKind == 2)
+        if (hitKind == BTL_HIT_KIND_CRITICAL)
         {
             if (!(source->flags & 4))
             {
@@ -1951,32 +1958,32 @@ s32 FUN_00303130(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u1
                 attack *= datCalcFlagClear(0x1319) ? 1.8f : 2.2f;
             }
         }
-        if (hitKind == 8)
+        if (hitKind == BTL_HIT_KIND_DOUBLE_STRIKE)
         {
             datGetFlag(0x1319);
             attack *= 1.5f;
         }
-        if (datCalcChkBadStatus(source, 0x10))
+        if (datCalcChkBadStatus(source, UNIT_BADSTATUS_RAGE))
         {
             status *= 1.5f;
         }
-        if (datCalcChkBadStatus(target, 0x10))
+        if (datCalcChkBadStatus(target, UNIT_BADSTATUS_RAGE))
         {
             status *= 3.0f;
         }
-        if (datCalcChkBadStatus(target, 2))
+        if (datCalcChkBadStatus(target, UNIT_BADSTATUS_DISTRESS))
         {
             status *= datCalcFlagClear(0x1319) ? 1.2f : 1.5f;
         }
-        if (datCalcChkBadStatus(target, 0x200))
+        if (datCalcChkBadStatus(target, UNIT_BADSTATUS_OVERHEAT))
         {
             status *= 3.0f;
         }
-        if (datCalcChkBadStatus(target, 0x100000))
+        if (datCalcChkBadStatus(target, UNIT_BADSTATUS_DOWN))
         {
             status *= datCalcFlagClear(0x1319) ? 1.2f : 1.4f;
         }
-        if (datCalcChkBadStatus(target, 0x100))
+        if (datCalcChkBadStatus(target, UNIT_BADSTATUS_ORGIA))
         {
             datGetScenarioMode();
             status *= 0.5f;
@@ -2060,13 +2067,13 @@ s32 FUN_00303130(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u1
             break;
         }
         case 7:
-            if (datCalcChkBadStatus(target, 1))
+            if (datCalcChkBadStatus(target, UNIT_BADSTATUS_CHARM))
             {
                 attack *= 2.0f;
             }
             break;
         case 8:
-            if (datCalcChkBadStatus(target, 0x100000))
+            if (datCalcChkBadStatus(target, UNIT_BADSTATUS_DOWN))
             {
                 attack *= 2.0f;
             }
@@ -2405,7 +2412,7 @@ s32 FUN_00303130(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u1
             }
         }
         work = (s32)(passive * (status * (defense * ((f32)damage * attack))));
-        if (hitKind == 16)
+        if (hitKind == BTL_HIT_KIND_REPEL)
         {
             damage = 500;
         }
@@ -2433,7 +2440,7 @@ s32 FUN_00303130(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u1
             datGetFlag(0x1319);
             status *= 0.5f;
         }
-        if (datCalcHasSkill(source, 0x23a))
+        if (datCalcHasSkill(source, SKILL_DIVINE_GRACE))
         {
             passive *= 2.0f;
         }
@@ -2452,16 +2459,16 @@ s32 FUN_00303130(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u1
             healing = 1;
         }
     }
-    if (outcome == 0x400 && damage > 0)
+    if (outcome == BTL_HIT_OUTCOME_ABSORB && damage > 0)
     {
         healing = damage;
         damage = 0;
     }
     switch (outcome)
     {
-    case 0x100:
+    case BTL_HIT_OUTCOME_NULL:
     case 2:
-    case 4:
+    case BTL_HIT_OUTCOME_MISS:
         healing = 0;
         damage = 0;
         break;
@@ -2497,11 +2504,11 @@ u32 FUN_00305970(u16 skillId, DatUnit* source, DatUnit* target)
     f32 percent;
     u32 percentage;
 
-    K_ASSERT(skillId < 0x270, 0xac9);
+    K_ASSERT(skillId < SKILL_COUNT, 0xac9);
     multiplier = 1.0f;
     success = 0;
     statuses = gBtlSkillTable[skillId].badStatusMask & 0xffffff;
-    if (gBtlSkillTable[skillId].type == 3)
+    if (gBtlSkillTable[skillId].type == BTL_SKILL_TYPE_INFLICT_ONE_OF)
     {
         count = 0;
         index = 0;
@@ -2516,12 +2523,12 @@ u32 FUN_00305970(u16 skillId, DatUnit* source, DatUnit* target)
         }
         statuses = 1 << choices[datCalcRand(count)];
     }
-    if (statuses != 0 && (gBtlSkillTable[skillId].type == 1 || gBtlSkillTable[skillId].type == 3))
+    if (statuses != 0 && (gBtlSkillTable[skillId].type == BTL_SKILL_TYPE_INFLICT || gBtlSkillTable[skillId].type == BTL_SKILL_TYPE_INFLICT_ONE_OF))
     {
         switch (gBtlSkillTable[skillId].unk_24)
         {
         case 1:
-            if (datCalcChkBadStatus(target, 8))
+            if (datCalcChkBadStatus(target, UNIT_BADSTATUS_FEAR))
             {
                 return statuses;
             }
@@ -2532,25 +2539,25 @@ u32 FUN_00305970(u16 skillId, DatUnit* source, DatUnit* target)
         switch ((s16)element)
         {
         case 4:
-            if (datCalcHasSkill(target, 0x1f7))
+            if (datCalcHasSkill(target, SKILL_NULL_FREEZE))
             {
                 resistance |= 0x1000000;
             }
             break;
         case 5:
-            if (datCalcHasSkill(target, 0x1f8))
+            if (datCalcHasSkill(target, SKILL_NULL_SHOCK))
             {
                 resistance |= 0x1000000;
             }
             break;
         }
-        if (resistance & 0x27000000)
+        if (resistance & (AFFINITY_NULL | AFFINITY_REPEL | AFFINITY_ABSORB | AFFINITY_UNK_29))
         {
             return 0;
         }
         if (statuses & 0x100000)
         {
-            if (datCalcChkBadStatus(target, 0x100000))
+            if (datCalcChkBadStatus(target, UNIT_BADSTATUS_DOWN))
             {
                 return 0;
             }
@@ -2578,55 +2585,55 @@ u32 FUN_00305970(u16 skillId, DatUnit* source, DatUnit* target)
         switch (element)
         {
         case 10:
-            if (datCalcHasSkill(source, 0x250))
+            if (datCalcHasSkill(source, SKILL_CHARM_BOOST))
             {
                 multiplier *= 1.25f;
             }
             break;
         case 11:
-            if (datCalcHasSkill(source, 0x251))
+            if (datCalcHasSkill(source, SKILL_POISON_BOOST))
             {
                 multiplier *= 1.25f;
             }
             break;
         case 12:
-            if (datCalcHasSkill(source, 0x252))
+            if (datCalcHasSkill(source, SKILL_DISTRESS_BOOST))
             {
                 multiplier *= 1.25f;
             }
             break;
         case 13:
-            if (datCalcHasSkill(source, 0x253))
+            if (datCalcHasSkill(source, SKILL_PANIC_BOOST))
             {
                 multiplier *= 1.25f;
             }
             break;
         case 14:
-            if (datCalcHasSkill(source, 0x254))
+            if (datCalcHasSkill(source, SKILL_FEAR_BOOST))
             {
                 multiplier *= 1.25f;
             }
             break;
         case 15:
-            if (datCalcHasSkill(source, 0x255))
+            if (datCalcHasSkill(source, SKILL_RAGE_BOOST))
             {
                 multiplier *= 1.25f;
             }
             break;
         case 8:
-            if (datCalcHasSkill(source, 0x257))
+            if (datCalcHasSkill(source, SKILL_HAMA_BOOST))
             {
                 multiplier *= 1.25f;
             }
             break;
         case 9:
-            if (datCalcHasSkill(source, 0x258))
+            if (datCalcHasSkill(source, SKILL_MUDO_BOOST))
             {
                 multiplier *= 1.25f;
             }
             break;
         }
-        if (death == 0 && datCalcHasSkill(source, 0x256))
+        if (death == 0 && datCalcHasSkill(source, SKILL_AILMENT_BOOST))
         {
             multiplier *= 1.25f;
         }
@@ -2680,15 +2687,15 @@ u32 FUN_00306020(u16 skillId, DatUnit* attackerUnit, DatUnit* targetUnit, u16 ou
     s16 pcId;
     u8 type;
 
-    K_ASSERT(skillId < 0x1d0, 0xb95);
-    if (outcome != 1)
+    K_ASSERT(skillId < SKILL_ACTIVE_COUNT, 0xb95);
+    if (outcome != BTL_HIT_OUTCOME_HIT)
     {
         return 0;
     }
     type = gBtlSkillTable[skillId].type;
     if (type != 1 && type != 3)
     {
-        if (FUN_003088b0(skillId) != 0 && (targetUnit->bad & 0xfffff) == 0)
+        if (FUN_003088b0(skillId) != 0 && (targetUnit->bad & UNIT_BADSTATUS_STATUS_MASK) == 0)
         {
             if ((attackerUnit->flags & UNIT_FLAG_ENEMY) != 0)
             {
@@ -2698,42 +2705,42 @@ u32 FUN_00306020(u16 skillId, DatUnit* attackerUnit, DatUnit* targetUnit, u16 ou
             {
                 pcId = attackerUnit->id;
                 K_ASSERT(pcId < PC_MAX, 0x2b9);
-                effect = datGetEquipmentEffect(pcId, datGetEquipmentIdx(pcId, 0));
+                effect = datGetEquipmentEffect(pcId, datGetEquipmentIdx(pcId, EQUIPMENT_TYPE_WEAPON));
             }
             switch (effect)
             {
             case 0x31:
-                return FUN_00305970(0xa0, attackerUnit, targetUnit);
+                return FUN_00305970(SKILL_CHARM_LOW, attackerUnit, targetUnit);
             case 0x32:
-                return FUN_00305970(0xa1, attackerUnit, targetUnit);
+                return FUN_00305970(SKILL_CHARM_MED, attackerUnit, targetUnit);
             case 0x33:
-                return FUN_00305970(0xa2, attackerUnit, targetUnit);
+                return FUN_00305970(SKILL_CHARM_HIGH, attackerUnit, targetUnit);
             case 0x34:
-                return FUN_00305970(0xa3, attackerUnit, targetUnit);
+                return FUN_00305970(SKILL_DISTRESS_LOW, attackerUnit, targetUnit);
             case 0x35:
-                return FUN_00305970(0xa4, attackerUnit, targetUnit);
+                return FUN_00305970(SKILL_DISTRESS_MED, attackerUnit, targetUnit);
             case 0x36:
-                return FUN_00305970(0xa5, attackerUnit, targetUnit);
+                return FUN_00305970(SKILL_DISTRESS_HIGH, attackerUnit, targetUnit);
             case 0x37:
-                return FUN_00305970(0xa6, attackerUnit, targetUnit);
+                return FUN_00305970(SKILL_PANIC_LOW, attackerUnit, targetUnit);
             case 0x38:
-                return FUN_00305970(0xa7, attackerUnit, targetUnit);
+                return FUN_00305970(SKILL_PANIC_MED, attackerUnit, targetUnit);
             case 0x39:
-                return FUN_00305970(0xa8, attackerUnit, targetUnit);
+                return FUN_00305970(SKILL_PANIC_HIGH, attackerUnit, targetUnit);
             case 0x3a:
-                return FUN_00305970(0xa9, attackerUnit, targetUnit);
+                return FUN_00305970(SKILL_FEAR_LOW, attackerUnit, targetUnit);
             case 0x3b:
-                return FUN_00305970(0xaa, attackerUnit, targetUnit);
+                return FUN_00305970(SKILL_FEAR_MED, attackerUnit, targetUnit);
             case 0x3c:
-                return FUN_00305970(0xab, attackerUnit, targetUnit);
+                return FUN_00305970(SKILL_FEAR_HIGH, attackerUnit, targetUnit);
             case 0x3d:
-                return FUN_00305970(0xac, attackerUnit, targetUnit);
+                return FUN_00305970(SKILL_RAGE_LOW, attackerUnit, targetUnit);
             case 0x3e:
-                return FUN_00305970(0xad, attackerUnit, targetUnit);
+                return FUN_00305970(SKILL_RAGE_MED, attackerUnit, targetUnit);
             case 0x3f:
-                return FUN_00305970(0xae, attackerUnit, targetUnit);
+                return FUN_00305970(SKILL_RAGE_HIGH, attackerUnit, targetUnit);
             case 0x40:
-                return FUN_00305970(0xaf, attackerUnit, targetUnit);
+                return FUN_00305970(SKILL_POISON_LOW, attackerUnit, targetUnit);
             case 0x41:
                 return FUN_00305970(0xb0, attackerUnit, targetUnit);
             case 0x42:
@@ -2749,7 +2756,7 @@ u32 FUN_00306020(u16 skillId, DatUnit* attackerUnit, DatUnit* targetUnit, u16 ou
         return 0;
     }
     result = FUN_00305970(skillId, attackerUnit, targetUnit);
-    if ((targetUnit->bad & 0xfffff) != 0 && (result & 0x180000) == 0)
+    if ((targetUnit->bad & UNIT_BADSTATUS_STATUS_MASK) != 0 && (result & 0x180000) == 0)
     {
         result = 0;
     }
@@ -2771,12 +2778,12 @@ u32 FUN_00306510(u16 skillId, DatUnit* attacker, DatUnit* target, u16 mode, u16 
     u32 result;
 
 
-    K_ASSERT(skillId < 0x1d0, 0xbfa);
+    K_ASSERT(skillId < SKILL_ACTIVE_COUNT, 0xbfa);
     if (mode != 1) {
         result = 0;
     } else {
 
-        if (gBtlSkillTable[skillId].type != 2) {
+        if (gBtlSkillTable[skillId].type != BTL_SKILL_TYPE_CURE) {
             result = 0;
         } else {
             K_ASSERT(gBtlSkillTable[skillId].statusRate >= 100, 0xc05);
@@ -2800,7 +2807,7 @@ u32 FUN_00306610(u16 skillId, DatUnit* user, DatUnit* target, u32 extra)
     u32 secondHit;
     u32 thirdHit;
 
-    K_ASSERT(skillId < 0x1d0, 0xc22);
+    K_ASSERT(skillId < SKILL_ACTIVE_COUNT, 0xc22);
     if (user != NULL && target != NULL)
     {
         targetUnit = target;
@@ -2850,7 +2857,7 @@ u32 FUN_003068d0(u16 skillId, DatUnit* user, DatUnit* target, u32 extra)
     s32 thirdHit;
     u32 result;
 
-    if (!(skillId < 0x1d0))
+    if (!(skillId < SKILL_ACTIVE_COUNT))
     {
         K_Assert("datCalc.c", 0xc67);
     }
@@ -2867,7 +2874,7 @@ u32 FUN_003068d0(u16 skillId, DatUnit* user, DatUnit* target, u32 extra)
 
         userUnit->buffClearFlags = 0;
         targetUnit->buffClearFlags = 0;
-        locked = datCalcChkBadStatus(targetUnit, 0x80000);
+        locked = datCalcChkBadStatus(targetUnit, UNIT_BADSTATUS_DEAD);
         if (firstHit == 0 && secondHit == 0 && thirdHit == 0 && specialFlags == 0)
         {
             result |= 0xffff;
@@ -2938,7 +2945,7 @@ FUN_00306bc0(u16 skillId, DatUnit* attacker, DatUnit* target, u32 mode, u32* out
   u32 result;
 
 
-  if (!(skillId < 0x1d0)) {
+  if (!(skillId < SKILL_ACTIVE_COUNT)) {
     K_Assert("datCalc.c", 0xcc5);
   }
   if (attacker != NULL && target != NULL) {
@@ -3027,27 +3034,27 @@ u32 FUN_00306e80(DatUnit* unit, s16 elementIndex)
     {
     case -1:
         return 0;
-    case 0x10:
-    case 0x11:
-    case 0x12:
+    case ELEMENT_HEAL:
+    case ELEMENT_SUPPORT:
+    case ELEMENT_OTHER:
         return 100;
     }
     K_ASSERT(unit != NULL, 0xd2b);
-    K_ASSERT(element < 0x13 && element >= 0, 0xd2c);
+    K_ASSERT(element < ELEMENT_COUNT && element >= 0, 0xd2c);
     if (!(unit->flags & 4))
     {
         affinity = FUN_00173460(unit->id, (u16)elementIndex);
     }
     else
     {
-        K_ASSERT(unit->id2 < 0x150, 0xd37);
+        K_ASSERT(unit->id2 < CHAR_COUNT, 0xd37);
         raw = iGpffffb724[unit->id2].element[element];
         high = (u32)(raw & 0xff00) << 16;
         low = (raw & 0xffff00ff) * 5;
         affinity = high | low;
         if ((affinity & 0xffff) == 0)
         {
-            if (affinity & 0x8000000)
+            if (affinity & AFFINITY_WEAK)
             {
                 if (datGetFlag(0x1319) == 0)
                 {
@@ -3058,11 +3065,11 @@ u32 FUN_00306e80(DatUnit* unit, s16 elementIndex)
                     affinity |= 0x96;
                 }
             }
-            else if (affinity & 0x27000000)
+            else if (affinity & (AFFINITY_NULL | AFFINITY_REPEL | AFFINITY_ABSORB | AFFINITY_UNK_29))
             {
                 affinity |= 0x64;
             }
-            else if (affinity & 0x10000000)
+            else if (affinity & AFFINITY_RESIST)
             {
                 affinity |= 0x32;
             }
@@ -3070,9 +3077,9 @@ u32 FUN_00306e80(DatUnit* unit, s16 elementIndex)
     }
     switch (element)
     {
-    case 0:
-    case 1:
-    case 2:
+    case ELEMENT_SLASH:
+    case ELEMENT_STRIKE:
+    case ELEMENT_PIERCE:
         if (datCalcUnitHasEquipmentEffect(unit, 0x52) || datCalcUnitHasEquipmentEffect(unit, 0x53) || datCalcUnitHasEquipmentEffect(unit, 0x54))
         {
             equipFlag = 1;
@@ -3081,10 +3088,10 @@ u32 FUN_00306e80(DatUnit* unit, s16 elementIndex)
     }
     switch (element)
     {
-    case 3:
-    case 4:
-    case 5:
-    case 6:
+    case ELEMENT_FIRE:
+    case ELEMENT_ICE:
+    case ELEMENT_ELEC:
+    case ELEMENT_WIND:
         if (datCalcUnitHasEquipmentEffect(unit, 0x61) || datCalcUnitHasEquipmentEffect(unit, 0x62) || datCalcUnitHasEquipmentEffect(unit, 0x63))
         {
             equipFlag = 1;
@@ -3093,20 +3100,20 @@ u32 FUN_00306e80(DatUnit* unit, s16 elementIndex)
     }
     switch (element)
     {
-        case 0:
-            if (datCalcHasSkill(unit, 0x1d0))
+        case ELEMENT_SLASH:
+            if (datCalcHasSkill(unit, SKILL_RESIST_SLASH))
             {
                 passiveFlags |= 0x10000000;
             }
-            if (datCalcHasSkill(unit, 0x1d1))
+            if (datCalcHasSkill(unit, SKILL_NULL_SLASH))
             {
                 passiveFlags |= 0x1000000;
             }
-            if (datCalcHasSkill(unit, 0x1d2))
+            if (datCalcHasSkill(unit, SKILL_REPEL_SLASH))
             {
                 passiveFlags |= 0x2000000;
             }
-            if (datCalcHasSkill(unit, 0x1d3))
+            if (datCalcHasSkill(unit, SKILL_ABSORB_SLASH))
             {
                 passiveFlags |= 0x4000000;
             }
@@ -3115,20 +3122,20 @@ u32 FUN_00306e80(DatUnit* unit, s16 elementIndex)
                 equipFlag = 1;
             }
             break;
-        case 1:
-            if (datCalcHasSkill(unit, 0x1d4))
+        case ELEMENT_STRIKE:
+            if (datCalcHasSkill(unit, SKILL_RESIST_STRIKE))
             {
                 passiveFlags |= 0x10000000;
             }
-            if (datCalcHasSkill(unit, 0x1d5))
+            if (datCalcHasSkill(unit, SKILL_NULL_STRIKE))
             {
                 passiveFlags |= 0x1000000;
             }
-            if (datCalcHasSkill(unit, 0x1d6))
+            if (datCalcHasSkill(unit, SKILL_REPEL_STRIKE))
             {
                 passiveFlags |= 0x2000000;
             }
-            if (datCalcHasSkill(unit, 0x1d7))
+            if (datCalcHasSkill(unit, SKILL_ABSORB_STRIKE))
             {
                 passiveFlags |= 0x4000000;
             }
@@ -3137,20 +3144,20 @@ u32 FUN_00306e80(DatUnit* unit, s16 elementIndex)
                 equipFlag = 1;
             }
             break;
-        case 2:
-            if (datCalcHasSkill(unit, 0x1d8))
+        case ELEMENT_PIERCE:
+            if (datCalcHasSkill(unit, SKILL_RESIST_PIERCE))
             {
                 passiveFlags |= 0x10000000;
             }
-            if (datCalcHasSkill(unit, 0x1d9))
+            if (datCalcHasSkill(unit, SKILL_NULL_PIERCE))
             {
                 passiveFlags |= 0x1000000;
             }
-            if (datCalcHasSkill(unit, 0x1da))
+            if (datCalcHasSkill(unit, SKILL_REPEL_PIERCE))
             {
                 passiveFlags |= 0x2000000;
             }
-            if (datCalcHasSkill(unit, 0x1db))
+            if (datCalcHasSkill(unit, SKILL_ABSORB_PIERCE))
             {
                 passiveFlags |= 0x4000000;
             }
@@ -3159,20 +3166,20 @@ u32 FUN_00306e80(DatUnit* unit, s16 elementIndex)
                 equipFlag = 1;
             }
             break;
-        case 3:
-            if (datCalcHasSkill(unit, 0x1dc))
+        case ELEMENT_FIRE:
+            if (datCalcHasSkill(unit, SKILL_RESIST_FIRE))
             {
                 passiveFlags |= 0x10000000;
             }
-            if (datCalcHasSkill(unit, 0x1dd))
+            if (datCalcHasSkill(unit, SKILL_NULL_FIRE))
             {
                 passiveFlags |= 0x1000000;
             }
-            if (datCalcHasSkill(unit, 0x1de))
+            if (datCalcHasSkill(unit, SKILL_REPEL_FIRE))
             {
                 passiveFlags |= 0x2000000;
             }
-            if (datCalcHasSkill(unit, 0x1df))
+            if (datCalcHasSkill(unit, SKILL_ABSORB_FIRE))
             {
                 passiveFlags |= 0x4000000;
             }
@@ -3185,20 +3192,20 @@ u32 FUN_00306e80(DatUnit* unit, s16 elementIndex)
                 equipFlag = 1;
             }
             break;
-        case 4:
-            if (datCalcHasSkill(unit, 0x1e0))
+        case ELEMENT_ICE:
+            if (datCalcHasSkill(unit, SKILL_RESIST_ICE))
             {
                 passiveFlags |= 0x10000000;
             }
-            if (datCalcHasSkill(unit, 0x1e1))
+            if (datCalcHasSkill(unit, SKILL_NULL_ICE))
             {
                 passiveFlags |= 0x1000000;
             }
-            if (datCalcHasSkill(unit, 0x1e2))
+            if (datCalcHasSkill(unit, SKILL_REPEL_ICE))
             {
                 passiveFlags |= 0x2000000;
             }
-            if (datCalcHasSkill(unit, 0x1e3))
+            if (datCalcHasSkill(unit, SKILL_ABSORB_ICE))
             {
                 passiveFlags |= 0x4000000;
             }
@@ -3211,20 +3218,20 @@ u32 FUN_00306e80(DatUnit* unit, s16 elementIndex)
                 equipFlag = 1;
             }
             break;
-        case 5:
-            if (datCalcHasSkill(unit, 0x1e4))
+        case ELEMENT_ELEC:
+            if (datCalcHasSkill(unit, SKILL_RESIST_ELEC))
             {
                 passiveFlags |= 0x10000000;
             }
-            if (datCalcHasSkill(unit, 0x1e5))
+            if (datCalcHasSkill(unit, SKILL_NULL_ELEC))
             {
                 passiveFlags |= 0x1000000;
             }
-            if (datCalcHasSkill(unit, 0x1e6))
+            if (datCalcHasSkill(unit, SKILL_REPEL_ELEC))
             {
                 passiveFlags |= 0x2000000;
             }
-            if (datCalcHasSkill(unit, 0x1e7))
+            if (datCalcHasSkill(unit, SKILL_ABSORB_ELEC))
             {
                 passiveFlags |= 0x4000000;
             }
@@ -3237,20 +3244,20 @@ u32 FUN_00306e80(DatUnit* unit, s16 elementIndex)
                 equipFlag = 1;
             }
             break;
-        case 6:
-            if (datCalcHasSkill(unit, 0x1e8))
+        case ELEMENT_WIND:
+            if (datCalcHasSkill(unit, SKILL_RESIST_WIND))
             {
                 passiveFlags |= 0x10000000;
             }
-            if (datCalcHasSkill(unit, 0x1e9))
+            if (datCalcHasSkill(unit, SKILL_NULL_WIND))
             {
                 passiveFlags |= 0x1000000;
             }
-            if (datCalcHasSkill(unit, 0x1ea))
+            if (datCalcHasSkill(unit, SKILL_REPEL_WIND))
             {
                 passiveFlags |= 0x2000000;
             }
-            if (datCalcHasSkill(unit, 0x1eb))
+            if (datCalcHasSkill(unit, SKILL_ABSORB_WIND))
             {
                 passiveFlags |= 0x4000000;
             }
@@ -3263,134 +3270,134 @@ u32 FUN_00306e80(DatUnit* unit, s16 elementIndex)
                 equipFlag = 1;
             }
             break;
-        case 8:
-            if (datCalcHasSkill(unit, 0x1ec))
+        case ELEMENT_LIGHT:
+            if (datCalcHasSkill(unit, SKILL_RESIST_LIGHT))
             {
                 passiveFlags |= 0x10000000;
             }
-            if (datCalcHasSkill(unit, 0x1ed))
+            if (datCalcHasSkill(unit, SKILL_NULL_LIGHT))
             {
                 passiveFlags |= 0x1000000;
             }
-            if (datCalcHasSkill(unit, 0x1ee))
+            if (datCalcHasSkill(unit, SKILL_REPEL_LIGHT))
             {
                 passiveFlags |= 0x2000000;
             }
             break;
-        case 9:
-            if (datCalcHasSkill(unit, 0x1ef))
+        case ELEMENT_DARK:
+            if (datCalcHasSkill(unit, SKILL_RESIST_DARK))
             {
                 passiveFlags |= 0x10000000;
             }
-            if (datCalcHasSkill(unit, 0x1f0))
+            if (datCalcHasSkill(unit, SKILL_NULL_DARK))
             {
                 passiveFlags |= 0x1000000;
             }
-            if (datCalcHasSkill(unit, 0x1f1))
+            if (datCalcHasSkill(unit, SKILL_REPEL_DARK))
             {
                 passiveFlags |= 0x2000000;
             }
             break;
-        case 10:
-            if (datCalcHasSkill(unit, 0x264) || (datCalcUnitCountEquipmentWithEffect(unit, 0xb7) & 0xffff))
+        case ELEMENT_CHARM:
+            if (datCalcHasSkill(unit, SKILL_RESIST_CHARM) || (datCalcUnitCountEquipmentWithEffect(unit, EQUIP_EFFECT_RESIST_CHARM) & 0xffff))
             {
                 passiveFlags |= 0x10000000;
             }
-            if (datCalcHasSkill(unit, 0x1f2))
+            if (datCalcHasSkill(unit, SKILL_NULL_CHARM))
             {
                 passiveFlags |= 0x1000000;
             }
-            if (datCalcHasSkill(unit, 0x1fa))
+            if (datCalcHasSkill(unit, SKILL_UNSHAKEN_WILL))
             {
                 passiveFlags |= 0x1000000;
             }
             break;
-        case 11:
-            if (datCalcHasSkill(unit, 0x26b) || (datCalcUnitCountEquipmentWithEffect(unit, 0xbc) & 0xffff))
+        case ELEMENT_POISON:
+            if (datCalcHasSkill(unit, SKILL_RESIST_POISON) || (datCalcUnitCountEquipmentWithEffect(unit, EQUIP_EFFECT_RESIST_POISON) & 0xffff))
             {
                 passiveFlags |= 0x10000000;
             }
-            if (datCalcHasSkill(unit, 0x1f9))
+            if (datCalcHasSkill(unit, SKILL_NULL_POISON))
             {
                 passiveFlags |= 0x1000000;
             }
             break;
-        case 12:
-            if (datCalcHasSkill(unit, 0x265) || (datCalcUnitCountEquipmentWithEffect(unit, 0xb8) & 0xffff))
+        case ELEMENT_DISTRESS:
+            if (datCalcHasSkill(unit, SKILL_RESIST_DISTRESS) || (datCalcUnitCountEquipmentWithEffect(unit, EQUIP_EFFECT_RESIST_DISTRESS) & 0xffff))
             {
                 passiveFlags |= 0x10000000;
             }
-            if (datCalcHasSkill(unit, 0x1f3))
+            if (datCalcHasSkill(unit, SKILL_NULL_DISTRESS))
             {
                 passiveFlags |= 0x1000000;
             }
-            if (datCalcHasSkill(unit, 0x1fa))
+            if (datCalcHasSkill(unit, SKILL_UNSHAKEN_WILL))
             {
                 passiveFlags |= 0x1000000;
             }
             break;
-        case 13:
-            if (datCalcHasSkill(unit, 0x266) || (datCalcUnitCountEquipmentWithEffect(unit, 0xb9) & 0xffff))
+        case ELEMENT_PANIC:
+            if (datCalcHasSkill(unit, SKILL_RESIST_PANIC) || (datCalcUnitCountEquipmentWithEffect(unit, EQUIP_EFFECT_RESIST_PANIC) & 0xffff))
             {
                 passiveFlags |= 0x10000000;
             }
-            if (datCalcHasSkill(unit, 0x1f4))
+            if (datCalcHasSkill(unit, SKILL_NULL_PANIC))
             {
                 passiveFlags |= 0x1000000;
             }
-            if (datCalcHasSkill(unit, 0x1fa))
+            if (datCalcHasSkill(unit, SKILL_UNSHAKEN_WILL))
             {
                 passiveFlags |= 0x1000000;
             }
             break;
-        case 14:
-            if (datCalcHasSkill(unit, 0x267) || (datCalcUnitCountEquipmentWithEffect(unit, 0xba) & 0xffff))
+        case ELEMENT_FEAR:
+            if (datCalcHasSkill(unit, SKILL_RESIST_FEAR) || (datCalcUnitCountEquipmentWithEffect(unit, EQUIP_EFFECT_RESIST_FEAR) & 0xffff))
             {
                 passiveFlags |= 0x10000000;
             }
-            if (datCalcHasSkill(unit, 0x1f5))
+            if (datCalcHasSkill(unit, SKILL_NULL_FEAR))
             {
                 passiveFlags |= 0x1000000;
             }
-            if (datCalcHasSkill(unit, 0x1fa))
+            if (datCalcHasSkill(unit, SKILL_UNSHAKEN_WILL))
             {
                 passiveFlags |= 0x1000000;
             }
             break;
-        case 15:
-            if (datCalcHasSkill(unit, 0x268) || (datCalcUnitCountEquipmentWithEffect(unit, 0xbb) & 0xffff))
+        case ELEMENT_RAGE:
+            if (datCalcHasSkill(unit, SKILL_RESIST_RAGE) || (datCalcUnitCountEquipmentWithEffect(unit, EQUIP_EFFECT_RESIST_RAGE) & 0xffff))
             {
                 passiveFlags |= 0x10000000;
             }
-            if (datCalcHasSkill(unit, 0x1f6))
+            if (datCalcHasSkill(unit, SKILL_NULL_RAGE))
             {
                 passiveFlags |= 0x1000000;
             }
-            if (datCalcHasSkill(unit, 0x1fa))
+            if (datCalcHasSkill(unit, SKILL_UNSHAKEN_WILL))
             {
                 passiveFlags |= 0x1000000;
             }
             break;
         }
-    if (element != 7 && datCalcHasSkill(unit, 0x1fb))
+    if (element != ELEMENT_ALMIGHTY && datCalcHasSkill(unit, SKILL_MASAKADOS))
     {
         passiveFlags |= 0x1000000;
     }
-    if (equipFlag == 1 && (affinity & 0x8000000))
+    if (equipFlag == 1 && (affinity & AFFINITY_WEAK))
     {
         affinity = (affinity & 0xf7ff0000) | 0x64;
     }
     if (passiveFlags != 0)
     {
-        if ((passiveFlags & 0x10000000) && !(affinity & 0x7000000))
+        if ((passiveFlags & 0x10000000) && !(affinity & (AFFINITY_NULL | AFFINITY_REPEL | AFFINITY_ABSORB)))
         {
             affinity = (((affinity & 0xf7ffffff) | 0x10000000) & 0xffff0000) | 0x32;
         }
-        if ((passiveFlags & 0x1000000) && !(affinity & 0x6000000))
+        if ((passiveFlags & 0x1000000) && !(affinity & (AFFINITY_REPEL | AFFINITY_ABSORB)))
         {
             affinity = (((affinity & 0xe7ffffff) | 0x1000000) & 0xffff0000) | 0x64;
         }
-        if ((passiveFlags & 0x2000000) && !(affinity & 0x4000000))
+        if ((passiveFlags & 0x2000000) && !(affinity & AFFINITY_ABSORB))
         {
             affinity = (((affinity & 0xe6ffffff) | 0x2000000) & 0xffff0000) | 0x64;
         }
@@ -3399,7 +3406,7 @@ u32 FUN_00306e80(DatUnit* unit, s16 elementIndex)
             affinity = (((affinity & 0xe4ffffff) | 0x4000000) & 0xffff0000) | 0x64;
         }
     }
-    if (resist != 0 && (affinity & 0x17000000))
+    if (resist != 0 && (affinity & (AFFINITY_NULL | AFFINITY_REPEL | AFFINITY_ABSORB | AFFINITY_RESIST)))
     {
         affinity = (affinity & 0xe8ff0000) | 0x64;
     }
@@ -3434,43 +3441,43 @@ short FUN_00308120(short kind, int elementMask)
   }
   switch (elementMask) {
   case 1:
-    result = 10;
+    result = ELEMENT_CHARM;
     break;
   case 2:
-    result = 0xc;
+    result = ELEMENT_DISTRESS;
     break;
   case 4:
-    result = 0xd;
+    result = ELEMENT_PANIC;
     break;
   case 8:
-    result = 0xe;
+    result = ELEMENT_FEAR;
     break;
   case 0x10:
-    result = 0xf;
+    result = ELEMENT_RAGE;
     break;
   case 0x20:
-    result = 4;
+    result = ELEMENT_ICE;
     break;
   case 0x40:
-    result = 5;
+    result = ELEMENT_ELEC;
     break;
   case 0x80:
-    result = 0xb;
+    result = ELEMENT_POISON;
     break;
   case 0x100:
-    result = 7;
+    result = ELEMENT_ALMIGHTY;
     break;
   case 0x200:
-    result = 7;
+    result = ELEMENT_ALMIGHTY;
     break;
   case 0x400:
-    result = 7;
+    result = ELEMENT_ALMIGHTY;
     break;
   case 0x80000:
-    result = 9;
+    result = ELEMENT_DARK;
     break;
   case 0x100000:
-    result = 7;
+    result = ELEMENT_ALMIGHTY;
     break;
   default:
     K_Assert("datCalc.c", 0xee9);
@@ -3494,7 +3501,7 @@ s16 func_003082f0(DatUnit* unit, u16 skillId)
       index = gBtlEnemyDataTable[unit->id].skillId;
     } else {
       DatCalcWeapon* weapon;
-      equipIdx = datGetEquipmentIdx((s16)unit->id, 0);
+      equipIdx = datGetEquipmentIdx((s16)unit->id, EQUIPMENT_TYPE_WEAPON);
       weaponId = datGetEquipmentId((s16)unit->id, equipIdx);
       weapon = func_00170d60((s16)weaponId);
       return weapon->attr;
@@ -3525,22 +3532,22 @@ u32 datCalcGetSkillCost(DatUnit* unit, u16 skillId)
 {
     u32 cost;
 
-    K_ASSERT(skillId < 0x1d0, 0xf27);
+    K_ASSERT(skillId < SKILL_ACTIVE_COUNT, 0xf27);
     cost = 0;
-    if (datGetScenarioMode() != 0 && datCalcChkBadStatus(unit, 0x100))
+    if (datGetScenarioMode() != 0 && datCalcChkBadStatus(unit, UNIT_BADSTATUS_ORGIA))
     {
         return 0;
     }
     switch (gBtlSkillTable[skillId].costType)
     {
-    case 1:
+    case BTL_SKILL_COST_HP:
         if (unit->flags & UNIT_FLAG_ENEMY)
         {
             K_ASSERT(unit->id < 0x150, 0xf38);
             return 0;
         }
         cost = datCalcSkillRateCost(datCalcGetMaxHp(unit), skillId);
-        if (datCalcHasSkill(unit, 0x236))
+        if (datCalcHasSkill(unit, SKILL_ARMS_MASTER))
         {
             cost >>= 1;
         }
@@ -3549,7 +3556,7 @@ u32 datCalcGetSkillCost(DatUnit* unit, u16 skillId)
             cost = 1;
         }
         break;
-    case 2:
+    case BTL_SKILL_COST_SP:
         if (unit->flags & UNIT_FLAG_ENEMY)
         {
             K_ASSERT(unit->id < 0x150, 0xf51);
@@ -3568,7 +3575,7 @@ u32 datCalcGetSkillCost(DatUnit* unit, u16 skillId)
         }
         if (cost != 0)
         {
-            if (datCalcHasSkill(unit, 0x235))
+            if (datCalcHasSkill(unit, SKILL_SPELL_MASTER))
             {
                 cost >>= 1;
             }
@@ -3603,10 +3610,10 @@ u32 FUN_003086f0(DatUnit* unit, u16 skillId)
     u32 cost;
 
     result = 0;
-    K_ASSERT(skillId < 0x270, 0xf93);
+    K_ASSERT(skillId < SKILL_COUNT, 0xf93);
     cost = datCalcGetSkillCost(unit, skillId);
     switch (gBtlSkillTable[skillId].costType) {
-    case 1:
+    case BTL_SKILL_COST_HP:
         if (datCalcHasSkill(unit, 0x242) != 0) {
             result = 3;
         } else if ((gBtlSkillTable[skillId].flags & 1) == 0) {
@@ -3617,7 +3624,7 @@ u32 FUN_003086f0(DatUnit* unit, u16 skillId)
             result = 1;
         }
         break;
-    case 2:
+    case BTL_SKILL_COST_SP:
         if (datCalcHasSkill(unit, 0x241) != 0) {
             result = 3;
         } else if (unit->sp < cost) {
@@ -3665,7 +3672,7 @@ u32 datCalcIsSpecialItem(u16 item)
 // FUN_003088b0
 u32 FUN_003088b0(u16 skillId)
 {
-    K_ASSERT(skillId < 0x1d0, 0xfdb);
+    K_ASSERT(skillId < SKILL_ACTIVE_COUNT, 0xfdb);
     return (gBtlSkillTable[skillId].flags & 2) != 0;
 }
 #pragma pop
@@ -3685,7 +3692,7 @@ u16 FUN_00308930(DatUnit* unit)
 
     return gBtlEnemyDataTable[unit->id].skillId;
   }
-  equipIdx = datGetEquipmentIdx((s16)unit->id, 0);
+  equipIdx = datGetEquipmentIdx((s16)unit->id, EQUIPMENT_TYPE_WEAPON);
   weaponId = datGetEquipmentId((s16)unit->id, equipIdx);
   weapon = func_00170d60((s16)weaponId);
   switch (weapon->attr) {
@@ -3718,7 +3725,7 @@ s32 FUN_00308a50(u16 skillId)
     u32 inRange;
 
     inRange = 0;
-    if (skillId >= 0x110 && skillId < 0x131) {
+    if (skillId >= SKILL_FUSION_RECIPE_FIRST && skillId < SKILL_FUSION_RECIPE_END) {
         inRange = 1;
     }
     return inRange != 0;
@@ -3882,7 +3889,7 @@ u16 func_00308ed0(DatUnit* unit)
         return 0;
     }
     K_ASSERT(unit->id < 0xb, 0x10b8);
-    result = datGetEquipmentId((s16)unit->id, datGetEquipmentIdx((s16)unit->id, 0));
+    result = datGetEquipmentId((s16)unit->id, datGetEquipmentIdx((s16)unit->id, EQUIPMENT_TYPE_WEAPON));
     K_ASSERT(result < 0xff, 0x10bd);
     return result;
 }
@@ -3969,7 +3976,7 @@ u32 FUN_00309080(DatUnit* unit, u8 which)
     } else {
         id = unit->id;
         K_ASSERT(id < 11, 0x1116);
-        equipmentIdx = datGetEquipmentIdx((s16)id, 0);
+        equipmentIdx = datGetEquipmentIdx((s16)id, EQUIPMENT_TYPE_WEAPON);
         switch (which) {
         case 0:
             return func_0016f9f0((s16)id, equipmentIdx);
@@ -4011,10 +4018,10 @@ u32 FUN_00309250(DatUnit* unit, u8 which)
         K_ASSERT(id < 0xb, 0x1141);
         switch (which) {
         case 0:
-            equipmentIdx = datGetEquipmentIdx((s16)id, 2);
+            equipmentIdx = datGetEquipmentIdx((s16)id, EQUIPMENT_TYPE_BOOTS);
             return func_0016fcc0((s16)id, equipmentIdx);
         case 1:
-            equipmentIdx = datGetEquipmentIdx((s16)id, 1);
+            equipmentIdx = datGetEquipmentIdx((s16)id, EQUIPMENT_TYPE_ARMOR);
             return func_0016fbd0((s16)id, equipmentIdx);
         default:
             K_ASSERT(false, 0x114b);
@@ -4038,7 +4045,7 @@ u8 FUN_003093a0(DatUnit* unit)
         value = 0;
     } else {
         K_ASSERT(unit->id < 0xb, 0x10b8);
-        equipmentIdx = datGetEquipmentIdx((s16)unit->id, 0);
+        equipmentIdx = datGetEquipmentIdx((s16)unit->id, EQUIPMENT_TYPE_WEAPON);
         result = datGetEquipmentId((s16)unit->id, equipmentIdx);
         K_ASSERT(result < 0xff, 0x10bd);
         value = result;
@@ -4072,11 +4079,11 @@ s32 FUN_00309490(DatUnit* source, DatUnit* target, u16 skillId, s32 options)
     s16 element;
     s32 hit;
 
-    K_ASSERT(skillId < 0x1d0, 0x1175);
+    K_ASSERT(skillId < SKILL_ACTIVE_COUNT, 0x1175);
     switch (gBtlSkillTable[skillId].unk_24)
     {
     case 1:
-        switch (datCalcChkBadStatus(target, 8))
+        switch (datCalcChkBadStatus(target, UNIT_BADSTATUS_FEAR))
         {
         case 0:
             break;
@@ -4087,9 +4094,9 @@ s32 FUN_00309490(DatUnit* source, DatUnit* target, u16 skillId, s32 options)
     }
     element = func_003082f0(source, skillId);
     mask = FUN_003080c0(element);
-    if (!(mask & 0xe0001))
+    if (!(mask & ELEMENT_MASK_NO_DAMAGE))
     {
-        if (mask & 0xe)
+        if (mask & ELEMENT_MASK_PHYSICAL)
         {
             if (datCalcGetBuffLevelOrFlag(target, 0x11) > 0)
             {
@@ -4099,17 +4106,17 @@ s32 FUN_00309490(DatUnit* source, DatUnit* target, u16 skillId, s32 options)
             if (!(options & 2))
             {
                 chance = 0;
-                if (datCalcHasSkill(target, 0x222) || (datCalcUnitCountEquipmentWithEffect(target, 0xb3) & 0xffff))
+                if (datCalcHasSkill(target, SKILL_HIGH_COUNTER) || (datCalcUnitCountEquipmentWithEffect(target, EQUIP_EFFECT_HIGH_COUNTER) & 0xffff))
                 {
                     chance = 0x14;
                     trigger = 0x1222;
                 }
-                else if (datCalcHasSkill(target, 0x221) || (datCalcUnitCountEquipmentWithEffect(target, 0xb2) & 0xffff))
+                else if (datCalcHasSkill(target, SKILL_COUNTERSTRIKE) || (datCalcUnitCountEquipmentWithEffect(target, EQUIP_EFFECT_COUNTERSTRIKE) & 0xffff))
                 {
                     chance = 0xf;
                     trigger = 0x1221;
                 }
-                else if (datCalcHasSkill(target, 0x220) || (datCalcUnitCountEquipmentWithEffect(target, 0xb1) & 0xffff))
+                else if (datCalcHasSkill(target, SKILL_COUNTER) || (datCalcUnitCountEquipmentWithEffect(target, EQUIP_EFFECT_COUNTER) & 0xffff))
                 {
                     chance = 0xa;
                     trigger = 0x1220;
@@ -4121,7 +4128,7 @@ s32 FUN_00309490(DatUnit* source, DatUnit* target, u16 skillId, s32 options)
                 }
             }
         }
-        else if (!(mask & 0x100) && datCalcGetBuffLevelOrFlag(target, 0x12) > 0)
+        else if (!(mask & ELEMENT_BIT(ELEMENT_ALMIGHTY)) && datCalcGetBuffLevelOrFlag(target, 0x12) > 0)
         {
             target->buffClearFlags |= 0x40000;
             return 0x200;
@@ -4139,15 +4146,15 @@ s32 FUN_00309490(DatUnit* source, DatUnit* target, u16 skillId, s32 options)
             return 0x100;
         }
         rate = FUN_0030b4b0(target, element);
-        if (rate & 0x2000000)
+        if (rate & AFFINITY_REPEL)
         {
             return 0x200;
         }
-        if (rate & 0x4000000)
+        if (rate & AFFINITY_ABSORB)
         {
             return 0x400;
         }
-        if (rate & 0x1000000)
+        if (rate & AFFINITY_NULL)
         {
             return 0x100;
         }
@@ -4156,7 +4163,7 @@ s32 FUN_00309490(DatUnit* source, DatUnit* target, u16 skillId, s32 options)
     {
         return 4;
     }
-    if (datCalcChkBadStatus(target, 0x100000))
+    if (datCalcChkBadStatus(target, UNIT_BADSTATUS_DOWN))
     {
         return 1;
     }
@@ -4168,12 +4175,12 @@ s32 FUN_00309490(DatUnit* source, DatUnit* target, u16 skillId, s32 options)
     {
         return 1;
     }
-    switch (target->bad & 0xfffff)
+    switch (target->bad & UNIT_BADSTATUS_STATUS_MASK)
     {
-    case 0x20:
-    case 0x40:
-    case 2:
-    case 0x200:
+    case UNIT_BADSTATUS_FREEZE:
+    case UNIT_BADSTATUS_SHOCK:
+    case UNIT_BADSTATUS_DISTRESS:
+    case UNIT_BADSTATUS_OVERHEAT:
         return 1;
     }
     attackRate = FUN_00301880(source, 4, skillId);
@@ -4202,84 +4209,84 @@ s32 FUN_00309490(DatUnit* source, DatUnit* target, u16 skillId, s32 options)
         switch (element)
         {
         case 0:
-            if (datCalcHasSkill(target, 0x1fd))
+            if (datCalcHasSkill(target, SKILL_EVADE_SLASH))
             {
                 hitMultiplier *= 0.6f;
                 trigger = 0x11fd;
             }
-            else if (datCalcHasSkill(target, 0x1fc))
+            else if (datCalcHasSkill(target, SKILL_DODGE_SLASH))
             {
                 hitMultiplier *= 0.85f;
                 trigger = 0x11fc;
             }
             break;
         case 1:
-            if (datCalcHasSkill(target, 0x1ff))
+            if (datCalcHasSkill(target, SKILL_EVADE_STRIKE))
             {
                 hitMultiplier *= 0.6f;
                 trigger = 0x11ff;
             }
-            else if (datCalcHasSkill(target, 0x1fe))
+            else if (datCalcHasSkill(target, SKILL_DODGE_STRIKE))
             {
                 hitMultiplier *= 0.85f;
                 trigger = 0x11fe;
             }
             break;
         case 2:
-            if (datCalcHasSkill(target, 0x201))
+            if (datCalcHasSkill(target, SKILL_EVADE_PIERCE))
             {
                 hitMultiplier *= 0.6f;
                 trigger = 0x1201;
             }
-            else if (datCalcHasSkill(target, 0x200))
+            else if (datCalcHasSkill(target, SKILL_DODGE_PIERCE))
             {
                 hitMultiplier *= 0.85f;
                 trigger = 0x1200;
             }
             break;
         case 3:
-            if (datCalcHasSkill(target, 0x203))
+            if (datCalcHasSkill(target, SKILL_EVADE_FIRE))
             {
                 hitMultiplier *= 0.6f;
                 trigger = 0x1203;
             }
-            else if (datCalcHasSkill(target, 0x202))
+            else if (datCalcHasSkill(target, SKILL_DODGE_FIRE))
             {
                 hitMultiplier *= 0.85f;
                 trigger = 0x1202;
             }
             break;
         case 4:
-            if (datCalcHasSkill(target, 0x205))
+            if (datCalcHasSkill(target, SKILL_EVADE_ICE))
             {
                 hitMultiplier *= 0.6f;
                 trigger = 0x1205;
             }
-            else if (datCalcHasSkill(target, 0x204))
+            else if (datCalcHasSkill(target, SKILL_DODGE_ICE))
             {
                 hitMultiplier *= 0.85f;
                 trigger = 0x1204;
             }
             break;
         case 6:
-            if (datCalcHasSkill(target, 0x207))
+            if (datCalcHasSkill(target, SKILL_EVADE_WIND))
             {
                 hitMultiplier *= 0.6f;
                 trigger = 0x1207;
             }
-            else if (datCalcHasSkill(target, 0x206))
+            else if (datCalcHasSkill(target, SKILL_DODGE_WIND))
             {
                 hitMultiplier *= 0.85f;
                 trigger = 0x1206;
             }
             break;
         case 5:
-            if (datCalcHasSkill(target, 0x209))
+            if (datCalcHasSkill(target, SKILL_EVADE_ELEC))
             {
                 hitMultiplier *= 0.6f;
                 trigger = 0x1209;
             }
-            else if (datCalcHasSkill(target, 0x208))
+            else if (datCalcHasSkill(target, SKILL_DODGE_ELEC))
             {
                 hitMultiplier *= 0.85f;
                 trigger = 0x1208;
@@ -4288,22 +4295,22 @@ s32 FUN_00309490(DatUnit* source, DatUnit* target, u16 skillId, s32 options)
         }
         if (hitMultiplier == 1.0f)
         {
-            if ((mask & 0xe) && datCalcHasSkill(target, 0x20e))
+            if ((mask & ELEMENT_MASK_PHYSICAL) && datCalcHasSkill(target, SKILL_PREMONITION))
             {
                 hitMultiplier *= 0.85f;
                 trigger = 0x120e;
             }
-            if ((mask & 0x6f0) && datCalcHasSkill(target, 0x20f))
+            if ((mask & 0x6f0) && datCalcHasSkill(target, SKILL_ANGELIC_GRACE))
             {
                 hitMultiplier *= 0.85f;
                 trigger = 0x120f;
             }
         }
-        if (datCalcHasSkill(target, 0x234))
+        if (datCalcHasSkill(target, SKILL_FIRM_STANCE))
         {
             return 1;
         }
-        if (datCalcHasSkill(target, 0x233))
+        if (datCalcHasSkill(target, SKILL_ALI_DANCE))
         {
             hitMultiplier *= 0.5f;
         }
@@ -4311,7 +4318,7 @@ s32 FUN_00309490(DatUnit* source, DatUnit* target, u16 skillId, s32 options)
         {
             hitMultiplier *= 0.7f;
         }
-        if (datCalcChkBadStatus(target, 0x100))
+        if (datCalcChkBadStatus(target, UNIT_BADSTATUS_ORGIA))
         {
             datGetScenarioMode();
             evadeMultiplier *= 0.5f;
@@ -4502,7 +4509,7 @@ s32 FUN_0030a740(DatUnit* source, DatUnit* target, u16 skillId, u16 outcome, u32
     s32 total;
     s32 rate;
 
-    K_ASSERT(skillId < 0x1d0, 0x139b);
+    K_ASSERT(skillId < SKILL_ACTIVE_COUNT, 0x139b);
     switch (outcome & 0xffff)
     {
     case 0x200:
@@ -4514,14 +4521,14 @@ s32 FUN_0030a740(DatUnit* source, DatUnit* target, u16 skillId, u16 outcome, u32
     }
     element = func_003082f0(source, skillId);
     mask = FUN_003080c0(element);
-    if (mask & 0xe0001)
+    if (mask & ELEMENT_MASK_NO_DAMAGE)
     {
         return 1;
     }
     affinity = FUN_0030b4b0(target, element);
-    if (!(mask & 0xe) && (!(mask & 0x100) || gBtlSkillTable[skillId].unk_02 != 1))
+    if (!(mask & ELEMENT_MASK_PHYSICAL) && (!(mask & ELEMENT_BIT(ELEMENT_ALMIGHTY)) || gBtlSkillTable[skillId].unk_02 != BTL_SKILL_DAMAGE_PHYSICAL))
     {
-        if (affinity & 0x8000000)
+        if (affinity & AFFINITY_WEAK)
         {
             return 4;
         }
@@ -4529,13 +4536,13 @@ s32 FUN_0030a740(DatUnit* source, DatUnit* target, u16 skillId, u16 outcome, u32
     }
     if (gBtlSkillTable[skillId].critRate == 0)
     {
-        return (affinity & 0x8000000) ? 4 : 1;
+        return (affinity & AFFINITY_WEAK) ? 4 : 1;
     }
     if (target->flags & 0x100)
     {
-        return (affinity & 0x8000000) ? 4 : 1;
+        return (affinity & AFFINITY_WEAK) ? 4 : 1;
     }
-    if (affinity & 0x8000000)
+    if (affinity & AFFINITY_WEAK)
     {
         return 4;
     }
@@ -4549,33 +4556,33 @@ s32 FUN_0030a740(DatUnit* source, DatUnit* target, u16 skillId, u16 outcome, u32
     }
     switch (gBtlSkillTable[skillId].unk_02)
     {
-    case 1:
+    case BTL_SKILL_DAMAGE_PHYSICAL:
         if (bonus == 0)
         {
             bonus = FUN_0030fc40(5, source, target, skillId, 0);
         }
-        if (datCalcHasSkill(target, 0x231))
+        if (datCalcHasSkill(target, SKILL_SHARP_STUDENT))
         {
             multiplier *= 0.5f;
         }
-        if (datCalcHasSkill(source, 0x232))
+        if (datCalcHasSkill(source, SKILL_APT_PUPIL))
         {
             multiplier *= 2.0f;
         }
         scaled = (s32)((f32)bonus * multiplier);
         base = 0;
-        switch (target->bad & 0xfffff)
+        switch (target->bad & UNIT_BADSTATUS_STATUS_MASK)
         {
-        case 0x2:
+        case UNIT_BADSTATUS_DISTRESS:
             base += 50;
             break;
-        case 0x4:
+        case UNIT_BADSTATUS_DIZZY:
             base += 40;
             break;
-        case 0x8:
+        case UNIT_BADSTATUS_FEAR:
             base += 100;
             break;
-        case 0x40:
+        case UNIT_BADSTATUS_SHOCK:
             base += 100;
             break;
         }
@@ -4650,7 +4657,7 @@ s32 FUN_0030a740(DatUnit* source, DatUnit* target, u16 skillId, u16 outcome, u32
             }
         }
         break;
-    case 2:
+    case BTL_SKILL_DAMAGE_MAGIC:
         break;
     default:
         K_Assert(__FILE__, 0x147e);
@@ -4666,8 +4673,8 @@ s32 FUN_0030a740(DatUnit* source, DatUnit* target, u16 skillId, u16 outcome, u32
 // FUN_0030af00
 u32 FUN_0030af00(DatUnit* attacker, DatUnit* target, u16 skillId, u16 flags, u16 mode)
 {
-    K_ASSERT(skillId < 0x1d0, 0x1494);
-    if (datCalcChkBadStatus(target, 0x100000))
+    K_ASSERT(skillId < SKILL_ACTIVE_COUNT, 0x1494);
+    if (datCalcChkBadStatus(target, UNIT_BADSTATUS_DOWN))
     {
         return 0;
     }
@@ -4679,12 +4686,12 @@ u32 FUN_0030af00(DatUnit* attacker, DatUnit* target, u16 skillId, u16 flags, u16
     {
         return 0;
     }
-    if (gBtlSkillTable[skillId].effectKind == 0 &&
-        !(gBtlSkillTable[skillId].type == 1 && (gBtlSkillTable[skillId].badStatusMask & 0x80000) != 0))
+    if (gBtlSkillTable[skillId].effectKind == BTL_SKILL_EFFECT_NONE &&
+        !(gBtlSkillTable[skillId].type == BTL_SKILL_TYPE_INFLICT && (gBtlSkillTable[skillId].badStatusMask & 0x80000) != 0))
     {
         return 0;
     }
-    if ((FUN_003080c0(func_003082f0(attacker, skillId)) & 0xe0001) != 0)
+    if ((FUN_003080c0(func_003082f0(attacker, skillId)) & ELEMENT_MASK_NO_DAMAGE) != 0)
     {
         return 0;
     }
@@ -4703,7 +4710,7 @@ FUN_0030b130(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outcome, u16 h
   u32 result;
   s32 applied;
 
-  if (skillId >= 0x1d0) {
+  if (skillId >= SKILL_ACTIVE_COUNT) {
     K_Assert("datCalc.c", 0x14c2);
   }
   applied = FUN_0030af00(attacker, target, skillId, outcome, hitKind);
@@ -4731,12 +4738,12 @@ u32 FUN_0030b210(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outcome, u
     s32 roll;
     u8 weapon;
 
-    K_ASSERT(skillId < 0x1d0, 0x14f5);
+    K_ASSERT(skillId < SKILL_ACTIVE_COUNT, 0x14f5);
     if ((gBtlSkillTable[skillId].flags & 2) == 0)
     {
         return 0;
     }
-    if (datCalcChkBadStatus(target, 0x100000))
+    if (datCalcChkBadStatus(target, UNIT_BADSTATUS_DOWN))
     {
         return 0;
     }
@@ -4761,7 +4768,7 @@ u32 FUN_0030b210(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outcome, u
             return 0;
         }
     }
-    if (outcome != 4 && outcome != 2)
+    if (outcome != BTL_HIT_OUTCOME_MISS && outcome != 2)
     {
         return 0;
     }
@@ -4889,7 +4896,7 @@ s16 FUN_0030b640(DatUnit* unit, u16 skillId)
         {
             result = 0x1b6;
         }
-        if (datCalcHasSkill(unit, 0x244) != 0)
+        if (datCalcHasSkill(unit, SKILL_ROSARY) != 0)
         {
             roll = datCalcRand(100);
             if (roll < 10)
@@ -4897,7 +4904,7 @@ s16 FUN_0030b640(DatUnit* unit, u16 skillId)
                 result = 0x244;
             }
         }
-        if (datCalcHasSkill(unit, 0x24b) != 0)
+        if (datCalcHasSkill(unit, SKILL_SURVIVE_LIGHT) != 0)
         {
             roll = datCalcRand(100);
             if (roll < 50)
@@ -4905,7 +4912,7 @@ s16 FUN_0030b640(DatUnit* unit, u16 skillId)
                 result = 0x24b;
             }
         }
-        if (datCalcHasSkill(unit, 0x259) != 0)
+        if (datCalcHasSkill(unit, SKILL_ENDURE_LIGHT) != 0)
         {
             result = 0x259;
         }
@@ -4924,7 +4931,7 @@ s16 FUN_0030b640(DatUnit* unit, u16 skillId)
         {
             result = 0x1b6;
         }
-        if (datCalcHasSkill(unit, 0x245) != 0)
+        if (datCalcHasSkill(unit, SKILL_PRAYER_BEADS) != 0)
         {
             roll = datCalcRand(100);
             if (roll < 10)
@@ -4932,7 +4939,7 @@ s16 FUN_0030b640(DatUnit* unit, u16 skillId)
                 result = 0x245;
             }
         }
-        if (datCalcHasSkill(unit, 0x24c) != 0)
+        if (datCalcHasSkill(unit, SKILL_SURVIVE_DARK) != 0)
         {
             roll = datCalcRand(100);
             if (roll < 50)
@@ -4940,23 +4947,23 @@ s16 FUN_0030b640(DatUnit* unit, u16 skillId)
                 result = 0x24c;
             }
         }
-        if (datCalcHasSkill(unit, 0x25a) != 0)
+        if (datCalcHasSkill(unit, SKILL_ENDURE_DARK) != 0)
         {
             result = 0x25a;
         }
     }
     if (result == -1)
     {
-        if ((unit->flags & 0x400) == 0 && datCalcHasSkill(unit, 0x23c) != 0)
+        if ((unit->flags & 0x400) == 0 && datCalcHasSkill(unit, SKILL_ENDURING_SOUL) != 0)
         {
             result = 0x23c;
         }
-        else if ((unit->flags & 8) == 0 && datCalcHasSkill(unit, 0x23b) != 0)
+        else if ((unit->flags & 8) == 0 && datCalcHasSkill(unit, SKILL_ENDURE) != 0)
         {
             result = 0x23b;
         }
     }
-    if (datCalcHasSkill(unit, 0x261) != 0)
+    if (datCalcHasSkill(unit, SKILL_FOR_DEBUG) != 0)
     {
         result = 0x261;
     }
@@ -4973,7 +4980,7 @@ u8 FUN_0030b9a0(DatUnit* unit, u16 skillId, u16 effect)
     u8 minHits;
     u8 maxHits;
 
-    K_ASSERT(skillId < 0x1d0, 0x160b);
+    K_ASSERT(skillId < SKILL_ACTIVE_COUNT, 0x160b);
     if ((gBtlSkillTable[skillId].flags & 2) != 0) {
         if ((unit->flags & UNIT_FLAG_ENEMY) == 0) {
             return FUN_00308fd0(unit, effect);
@@ -4996,7 +5003,7 @@ u8 FUN_0030b9a0(DatUnit* unit, u16 skillId, u16 effect)
 // FUN_0030bb40
 const char* datCalcGetSkillName(u16 skillId)
 {
-  if (skillId < 0x270) {
+  if (skillId < SKILL_COUNT) {
   } else {
     K_Assert("datCalc.c", 0x162a);
   }
@@ -5210,7 +5217,7 @@ u32 FUN_0030c2a0(DatUnit* unit)
   s32 flag;
 
   chance = FUN_0030fc40(7, unit, unit, 0, 0);
-  flag = datCalcHasSkill(unit, 0x218);
+  flag = datCalcHasSkill(unit, SKILL_FAST_RETREAT);
   if (flag != 0) {
     chance += 10;
   }

@@ -14,6 +14,7 @@ typedef void (*MdlVoidFnU32)(unsigned int);
 #include "Battle/btlMain.h"
 #include "temporary.h"
 #include "rw/rtquat.h"
+#include "pcId.h"
 
 
 
@@ -306,12 +307,12 @@ u32 category;
     u32 weaponType;
 
     hasLeft = 0;
-    weaponModel = datGetEquipmentId(category, datGetEquipmentIdx(category, 0));
+    weaponModel = datGetEquipmentId(category, datGetEquipmentIdx(category, EQUIPMENT_TYPE_WEAPON));
     switch (category)
     {
     case 1:
-        weaponType = (u8)datCalcGetHeldWeaponType(datGetUnit(1));
-        if (weaponType != 3 && weaponType != 7)
+        weaponType = (u8)datCalcGetHeldWeaponType(datGetUnit(PC_HERO));
+        if (weaponType != WEAPON_TYPE_FIST && weaponType != WEAPON_TYPE_GUN)
         {
             func_00319490(mdl, 3, 10, weaponModel, 0);
         }
@@ -319,7 +320,7 @@ u32 category;
         {
             if (mdlSearch(7, weaponModel, 0) == 0)
             {
-                if (weaponType != 7)
+                if (weaponType != WEAPON_TYPE_GUN)
                 {
                     sprintf(path, "%sweapon/wp%03X_R_h.RMD", MODEL_PATH, weaponModel);
                 }
@@ -336,7 +337,7 @@ u32 category;
             leftModel = weaponModel + 0x3e8;
             if (mdlSearch(7, leftModel, 0) == 0)
             {
-                if (weaponType != 7)
+                if (weaponType != WEAPON_TYPE_GUN)
                 {
                     sprintf(path, "%sweapon/wp%03X_L_h.RMD", MODEL_PATH, weaponModel);
                 }
@@ -545,7 +546,7 @@ void func_0031c000(char *dst, u16 id)
         }
         if ((category == 1) && (variant == 2)) {
             s16 weaponModels[8] = { 1201, 1202, 1203, 1204, 1205, 46, 1206, 46 };
-            unit = datGetUnit(1);
+            unit = datGetUnit(PC_HERO);
             weaponType = datCalcGetHeldWeaponType(unit);
             if (weaponType >= 8) {
                 K_Assert("mdlFile.c", 0x1bc);
@@ -581,12 +582,12 @@ u32 func_0031c1d0(Model* mdl)
     {
         return 0;
     }
-    weaponModel = datGetEquipmentId(mdl->id, datGetEquipmentIdx(mdl->id, 0));
+    weaponModel = datGetEquipmentId(mdl->id, datGetEquipmentIdx(mdl->id, EQUIPMENT_TYPE_WEAPON));
     switch (mdl->id)
     {
     case 1:
-        weaponType = (u8)datCalcGetHeldWeaponType(datGetUnit(1));
-        if (weaponType != 3 && weaponType != 7)
+        weaponType = (u8)datCalcGetHeldWeaponType(datGetUnit(PC_HERO));
+        if (weaponType != WEAPON_TYPE_FIST && weaponType != WEAPON_TYPE_GUN)
         {
             func_00319490(mdl, 0, 10, weaponModel, 0);
         }
@@ -594,7 +595,7 @@ u32 func_0031c1d0(Model* mdl)
         {
             if (mdlSearch(10, weaponModel, 0) == 0)
             {
-                if (weaponType != 7)
+                if (weaponType != WEAPON_TYPE_GUN)
                 {
                     sprintf(path, "%sweapon/wp%03X_R_h.RMD", MODEL_PATH, weaponModel);
                 }
@@ -612,7 +613,7 @@ u32 func_0031c1d0(Model* mdl)
             leftModel = rightId + 0x3e8;
             if (mdlSearch(10, leftModel, 0) == 0)
             {
-                if (weaponType != 7)
+                if (weaponType != WEAPON_TYPE_GUN)
                 {
                     sprintf(path, "%sweapon/wp%03X_L_h.RMD", MODEL_PATH, rightId);
                 }
@@ -779,7 +780,7 @@ u32 func_0031c820(u16 type, u16 id, char* dst)
     {
     case MODEL_TYPE_BTLCHAR:
         pcId = id;
-        equipment = datGetEquipmentId(pcId, datGetEquipmentIdx(pcId, 1));
+        equipment = datGetEquipmentId(pcId, datGetEquipmentIdx(pcId, EQUIPMENT_TYPE_ARMOR));
         if (id == 1)
         {
             if (datGetScenarioMode() != 0)
@@ -809,8 +810,8 @@ u32 func_0031c820(u16 type, u16 id, char* dst)
             }
             else
             {
-                weaponType = datCalcGetHeldWeaponType(datGetUnit(1));
-                if (weaponType == 0 && datGetFlag(0x15) == 0 && datGetFlag(0x1310) == 0 && FUN_0031e420(1, 1) == 0)
+                weaponType = datCalcGetHeldWeaponType(datGetUnit(PC_HERO));
+                if (weaponType == WEAPON_TYPE_1H_SWORD && datGetFlag(0x15) == 0 && datGetFlag(0x1310) == 0 && FUN_0031e420(1, 1) == 0)
                 {
                     sprintf(dst, "%splayer/bc001_wp0_c9.RMD", MODEL_PATH);
                 }
@@ -1697,7 +1698,7 @@ void FUN_0031e4d0(MdlCueOwner *owner, u16 type, u16 id)
                     if (datGetScenarioMode() != 0) {
                         sprintf(path, "%splayer/bc%03Xf.acx", DAT_007cca10, 1);
                     } else {
-                        weaponType = datCalcGetHeldWeaponType(datGetUnit(1));
+                        weaponType = datCalcGetHeldWeaponType(datGetUnit(PC_HERO));
                         sprintf(path, "%splayer/bc%03X_wp%X.acx", DAT_007cca10, 1, weaponType);
                     }
                 } else if (datGetScenarioMode() != 0 && id == 9) {
@@ -1978,7 +1979,7 @@ void func_0031ef80(MdlCueOwner* owner, s16 slot, u16 delay)
             {
                 if (cue->id == 1)
                 {
-                    row = &gMdlWeaponCueRows[(u8)datCalcGetHeldWeaponType(datGetUnit(1))][slot];
+                    row = &gMdlWeaponCueRows[(u8)datCalcGetHeldWeaponType(datGetUnit(PC_HERO))][slot];
                 }
                 else
                 {
