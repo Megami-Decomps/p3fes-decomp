@@ -440,9 +440,9 @@ u32 FUN_003aed10(u32 arg, ItfMesCmdCtx* ctx)
     if (key == 0) {
         id = FUN_0016dd40();
         K_ASSERT(id != 0, 0x38c);
-        name = FUN_003c3f80(id);
+        name = comuGetLinkTitle(id);
     } else {
-        name = FUN_003c3f80(key);
+        name = comuGetLinkTitle(key);
     }
     FUN_003b22a0(ctx);
     FUN_003b2020((const char*)name, ctx);

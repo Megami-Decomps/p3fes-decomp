@@ -74,6 +74,9 @@ u32 sflScriptIsRunning(void)
     return gSflScriptWork->flags & 1;
 }
 
+/* Runs the queued shuffle script: for each command at executeCursor calls its handler
+ * (gSflScriptCommands[opcode].handler) with the parameter block, advancing the cursor past the aligned parameters,
+ * until a handler returns 0 (it must wait). */
 // FUN_00259740
 
 
@@ -402,7 +405,7 @@ u32 sflScriptHandleWaitCommand(s16* params)
 
 
 // FUN_0025a110
-void sflCursor0025a110(void* cursor)
+void sflCursorInit(void* cursor)
 {
     SflCursorWork* work = cursor;
 
@@ -417,7 +420,7 @@ void sflCursor0025a110(void* cursor)
 // FUN_0025A120
 
 
-void FUN_0025a120(void)
+void sflCursorShutdown(void)
 
 
 
@@ -433,7 +436,7 @@ void FUN_0025a120(void)
  * The remaining differences are MWCC register allocation and floating-point
  * spill placement; object size now exactly matches the retail function window.
  */
-/* Removing this worsens FUN_0025a130 (nd185 -> nd295) - measured W161. */
+/* Removing this worsens sflCursorUpdate (nd185 -> nd295) - measured W161. */
 
 #pragma opt_loop_invariants reset
 

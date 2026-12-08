@@ -152,7 +152,7 @@ typedef struct FclBankTable {
     FclBankSlot slots[3];     /* 0x04 */
 } FclBankTable;
 
-/* The bank list context (007ce680, FUN_003c44d0(0x40)): its work is the FclBankTable, the nodes of its list carry the loading banks. */
+/* The bank list context (007ce680, nmListAllocContext(0x40)): its work is the FclBankTable, the nodes of its list carry the loading banks. */
 extern NmContext* gFclBankManager;
 static inline FclBankTable* fclBankTable(NmContext* manager)
 {

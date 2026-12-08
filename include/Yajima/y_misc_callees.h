@@ -123,12 +123,12 @@ u32 func_001a02c0(void);
 void FUN_003c7b90(void);
 
 /* nm list library (comuData.c) called through the Yajima NmlistManager view of its context. */
-NmlistManager *FUN_003c44d0(s32 payloadSize, s32 (*onInsert)(), s32 (*onRemove)(), s32 (*onUpdate)());
-NmlistNode *FUN_003c4910(NmlistManager *manager, s32 owner, s32 payloadSize);
-NmlistNode *FUN_003c4b50(NmlistManager *manager, NmlistList *list, s32 owner);
-void FUN_003c45f0(NmlistManager *manager);
-NmlistNode *comuDataRemoveAndReleaseNode(NmlistManager *manager, NmlistList *list, NmlistNode *node);
-void comuDataClearList(NmlistManager *manager, NmlistList *list);
+NmlistManager *nmListAllocContext(s32 payloadSize, s32 (*onInsert)(), s32 (*onRemove)(), s32 (*onUpdate)());
+NmlistNode *nmListAppendNewNode(NmlistManager *manager, s32 owner, s32 payloadSize);
+NmlistNode *nmListFindNodeById(NmlistManager *manager, NmlistList *list, s32 owner);
+void nmListDestroyContext(NmlistManager *manager);
+NmlistNode *nmListRemoveAndFreeNode(NmlistManager *manager, NmlistList *list, NmlistNode *node);
+void nmListClear(NmlistManager *manager, NmlistList *list);
 
 void FUN_00521250(void *destination, const void *source, u32 size);
 

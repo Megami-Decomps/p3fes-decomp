@@ -486,7 +486,7 @@ void kwlnInitGameData()
     K_Field_Init();
     func_001cd7a0();
     datClearCharIdBits();
-    FUN_0025b440();
+    datInitShufflePickCounter();
     datInitShopStockHistory();
     datClearShopDelivery();
     datClearPersonaSlotBits();
@@ -671,7 +671,7 @@ void func_001967d0(void)
     datSetPartyId(3, 0);
     datResetTotalBtl();
     datClearCharIdBits();
-    FUN_0025b440();
+    datInitShufflePickCounter();
     datInitShopStockHistory();
     datClearShopDelivery();
     datClearPersonaSlotBits();

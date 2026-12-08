@@ -266,7 +266,7 @@ live at its top:
   the unlink of `FUN_00361200` into the sort loop of `FUN_00361270` while keeping the out-of-line copy for
   `FUN_00361980`, which needs both in one TU (`evtNodeUnlinkChild` is the shared inline).
 - `FUN_00360ed0` stays in `scrComuCommand.c`: it uses the `0x69d550` literal of that unit's pool and is also
-  called from battle code (`0x28c4fc`). `FUN_00361050` (called at `0x29c228`, `0x29cd00`) is external too.
+  called from battle code (`0x28c4fc`). `evtWorkSetJumpFrame` (called at `0x29c228`, `0x29cd00`) is external too.
   `FUN_00361070` has a single caller (`0x36db80`, which keeps its work in `$s0` and shows no `$t` evidence), so
   it was not moved.
 
@@ -659,11 +659,11 @@ per-file verify and no status change unless noted):
 - `FUN_003c5220` - retail is `addiu sp,-0x10 / sd ra / jal 0x3c45f0` with **a0 untouched**, and the
   MATCH Fcl callers load `DAT_007ce684` into a0 first, so the parameter is real and forwarded.
   `nmList.h` and `comuData.c` now say `void FUN_003c5220(NmContext* ctx)` and the body is
-  `FUN_003c45f0(ctx)`; four Fcl call sites pass the context.
+  `nmListDestroyContext(ctx)`; four Fcl call sites pass the context.
 - `FUN_003c6c50` / `003c6c80` / `003c6f50` - `nmCmdList.h`'s `u32/void(NmContext*)`; the four Fcl
   files' `s32(s32)`/`void(s32)`/`s32()` copies are replaced and the call sites cast the context they
   hold.
-- `FUN_003c49e0` / `003c4de0` / `003c4df0` / `003c4e60` - `nmList.h`'s shapes. `fclCombineList.c`'s
+- `nmListRemoveAndFreeNode` / `003c4de0` / `003c4df0` / `003c4e60` - `nmList.h`'s shapes. `fclCombineList.c`'s
   two-argument `FUN_003c4df0` calls were missing the context: retail is `lw a0,0x14(s0) /
   addiu a1,a0,4 / addiu a2,zero,-1`, so the call passes `(NmContext*)list, (NmList*)&list->links,
   index`.
@@ -735,7 +735,7 @@ figure came from `build/fcl/maperr.py` assuming TU-global line numbers when it c
 that mapper is only correct for the part ranges and must not be trusted for attribution.) All of them are m2c call sites whose
 argument types disagree with the canonical prototypes the block now makes visible - e.g.
 `fclMiscPruneLists((int *)uGpffffb98c)`, `fclMiscCloseHandle(&request->handle)`,
-`memset(param_1,0,0x54)`, `FUN_003c44d0(0,0,0,0)` - because in a single-file build those files see
+`memset(param_1,0,0x54)`, `nmListAllocContext(0,0,0,0)` - because in a single-file build those files see
 m2c declarations instead of the real prototypes.
 
 **`fclDrawPackSprite` is not a contradiction** (confirmed on the EABI): a float parameter travels in
@@ -1018,7 +1018,7 @@ is in [facility-recoveries-4.md](notes/facility-recoveries-4.md).
 dominant remaining class is no longer a callee arity but *redeclarations of globals and helper
 prototypes across the parts*: the compiler's first errors in fclBankManager.c's preamble are
 `uGpffffb994` (`unsigned int` in fclMisc.c vs `NmContext*`), `iGpffffb730` (`int` vs ...),
-`FUN_003c5460` (`s32(...)` vs `void*()`), `FUN_003c44d0`, `FUN_003c5490`, `FUN_003c5240`,
+`FUN_003c5460` (`s32(...)` vs `void*()`), `nmListAllocContext`, `FUN_003c5490`, `FUN_003c5240`,
 `FUN_00521408`, `FUN_003174e0`, and the parse desync that produces the 20 `undefined identifier
 'stack'` lines at FUN_003E6400_y2 is a *consequence* of those redeclaration errors, not of the
 m2c body itself (the `#define uStack_*`/`#undef` pairs around it are balanced - counted). Probed and

@@ -768,7 +768,7 @@ objects that the linker placed back to back. Settle that (symbol sizes from reta
 
 `include/Yajima/y_misc_internal.h` carries its own `NmlistNode` / `NmlistList` / `NmlistManager` for the objects that
 `include/nmList.h` / `nmSequence.h` call `NmNode` / `NmList` / `NmContext` (same layout: node `+0x14` payload against
-`NmNode.obj`, list head/tail/cursor/count, manager callbacks). The comuData.c list calls (`FUN_003c44d0`, `4910`, `4b50`,
+`NmNode.obj`, list head/tail/cursor/count, manager callbacks). The comuData.c list calls (`nmListAllocContext`, `4910`, `4b50`,
 `45f0`, `49e0`, `4a90`) are therefore declared once more in `include/Yajima/y_misc_callees.h` with the Yajima types
 (they were declared separately in `y_misc.c` and `y_stparts.c` before 3293bd59a). Consequences:
 

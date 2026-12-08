@@ -39,11 +39,11 @@ typedef void (*BpEffectRenderQuad)(void* quad, s32 layer, s32 group, s32 pass, s
 static const BrpBirthVec sBrpBirthTranslation = {0.0f, 100.0f, 200.0f};
 static const BrpBirthVec sBrpBirthCameraAxis = {0.0f, 1.0f, 0.0f}; // 0068e908
 static const BrpBirthVec sBrpBirthTiltAxis = {0.0f, 1.0f, 0.0f};   // 0068e918
-extern void func_0023b990(void);
+extern void sflGroundDraw(void);
 extern void sflDataSetupFramePanel(void* frame);
 extern void sflDataSetupLayoutPanel(void* frame);
 extern void func_0020c590(void* frame, u16 value);
-extern void func_0020b250(void* frame);
+extern void pscModelDraw(void* frame);
 extern void gcResRequestPersonaCardTexture(s32 value);
 extern void FUN_0034fcf0(void* resource);
 extern void func_0034fd70(void* resource, s32 layer);
@@ -185,7 +185,7 @@ void func_0024ac90(void)
     K_ASSERT(gBrpBirthWork != NULL, 0x7f);
     work = gBrpBirthWork;
     K_ASSERT((~work->flags & 2) != 0, 0x103);
-    sflGround00239280();
+    sflGroundShutdown();
     sflResShutdown();
     func_0024ba50();
     func_0021a1b0();
@@ -241,7 +241,7 @@ void func_0024adf0(void)
     axis = sBrpBirthTiltAxis;
     func_0024bb30();
     sflResUpdate();
-    func_00219d90();
+    gcResUpdate();
     flags = work->flags;
     if (flags & 2) {
         switch (work->mode) {
@@ -252,14 +252,14 @@ void func_0024adf0(void)
                 FUN_003cdcd0(work->message, 0, 0, 1);
                 work->flags |= 4;
             }
-            if ((~work->flags & 8) && func_0021a120() == 0)
+            if ((~work->flags & 8) && gcResHasPendingRequests() == 0)
                 work->flags |= 8;
             flags = work->flags;
             if ((flags & 4) && (flags & 8) && brpRes0024bed0() == 0)
                 work->flags &= ~2u;
             break;
         case 1:
-            if ((~flags & 8) && func_0021a120() == 0)
+            if ((~flags & 8) && gcResHasPendingRequests() == 0)
                 work->flags |= 8;
             if ((work->flags & 8) && brpRes0024bed0() == 0)
                 work->flags &= ~2u;
@@ -267,7 +267,7 @@ void func_0024adf0(void)
         }
     }
     if (work->state != 0) {
-        func_002392d0();
+        sflGroundUpdate();
         switch (work->state) {
         case 1:
             if (H_Fade_IsFadeOutDone() != 0) {
@@ -477,8 +477,8 @@ void func_0024adf0(void)
 
 
 /* Draw the persona birth scene.
- * When state != 0 draws the sfl ground (func_0023b990) and, with flag 8, the frame models (func_0020ac90
- * func_0020ac90, func_0020b250). */
+ * When state != 0 draws the sfl ground (sflGroundDraw) and, with flag 8, the frame models (func_0020ac90
+ * func_0020ac90, pscModelDraw). */
 // FUN_0024B8A0
 void func_0024b8a0(void)
 {
@@ -488,11 +488,11 @@ void func_0024b8a0(void)
     work = gBrpBirthWork;
     if (work->state != 0)
     {
-        func_0023b990();
+        sflGroundDraw();
         if ((work->flags & 8) != 0)
         {
             func_0020ac90(&work->frame);
-            func_0020b250(&work->frame);
+            pscModelDraw(&work->frame);
         }
         if ((work->flags & 0x10) != 0)
         {

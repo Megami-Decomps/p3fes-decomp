@@ -777,12 +777,9 @@ brRoot001f1e90 001f1e90 upstream-map upstream:config/symbol_addrs.txt:0x001F1E90
 brRewardAdvanceState 001f6a60 inferred inferred: advances the reward sequence's state machine: steps through the flag-gated stages and runs the script step
 brRewardRegisterEntry 001f6d20 inferred inferred: appends an entry to the reward list and to its persona or non-persona index array by entry type
 brRewardAnimateCurrentEntry 001f6e80 inferred inferred: lays the persona panels out around the current cursor and advances the result script to the current card
-sflResult001f9170 001f9170 inferred inferred: checks the player's 13 result flags (HP, SP, condition and the party members') and returns 1 when one applies
 sflResult001f9630 001f9630 upstream-map upstream:config/symbol_addrs.txt:0x001F9630; unit witnessed: assert sfl_result.c (retail 0x00684a28)
-sflResult001f9680 001f9680 inferred inferred: searches the reward entries for the requested card id (or blank major/minor id) and returns 1 when found
 sflResult001f9770 001f9770 upstream-map upstream:config/symbol_addrs.txt:0x001F9770; unit witnessed: assert sfl_result.c (retail 0x00684a28)
 sflResult001f9800 001f9800 upstream-map upstream:config/symbol_addrs.txt:0x001F9800; unit witnessed: assert sfl_result.c (retail 0x00684a28)
-sflResult001f9890 001f9890 upstream-map upstream:config/symbol_addrs.txt:0x001F9890; unit witnessed: assert sfl_result.c (retail 0x00684a28)
 sflResult001f98d0 001f98d0 inferred inferred: applies each entry's card or blank to the party in mode 1 once the 0x80 flag is set, then clears the flag
 sflResult001f9a80 001f9a80 inferred inferred: lays out the persona list's sprites (scale, projection, position, rotation) and enters result state 7
 sflResult001f9c60 001f9c60 inferred inferred: shows the active effect at the current non-persona entry's panel position
@@ -883,7 +880,6 @@ sflResRequestPersonaChangeSprite 0020eb40 inferred inferred: requests the person
 sflResIsPersonaChangeSpritePending 0020ec00 inferred inferred: reports whether the persona-change sprite request is still pending
 sflResGetPersonaChangeSprite 0020ec50 inferred inferred: returns the persona-change sprite
 sflResDestroyPersonaChangeSprite 0020ecc0 inferred inferred: destroys the persona-change sprite and clears its loaded flag
-bppMain0020ed50 0020ed50 inferred inferred: registers the party panel's work block and clears its state words
 bppMain0020f680 0020f680 inferred inferred: destroys the party panel's per-entry panel objects
 bppMain0020fc40 0020fc40 upstream-map upstream:config/symbol_addrs.txt:0x0020FC40; unit witnessed: assert bpp_main.c (retail 0x0068e208)
 bppMain0020fc90 0020fc90 upstream-map upstream:config/symbol_addrs.txt:0x0020FC90; unit witnessed: assert bpp_main.c (retail 0x0068e208)
@@ -946,14 +942,12 @@ bpIFont00238a50 00238a50 upstream-map upstream:config/symbol_addrs.txt:0x00238A5
 bpIFont00238bf0 00238bf0 upstream-map upstream:config/symbol_addrs.txt:0x00238BF0; unit witnessed: assert bp_ifont.c (retail 0x0068e7a0)
 bpIFont00238dc0 00238dc0 upstream-map upstream:config/symbol_addrs.txt:0x00238DC0; unit witnessed: assert bp_ifont.c (retail 0x0068e7a0)
 bpIFont00238fd0 00238fd0 upstream-map upstream:config/symbol_addrs.txt:0x00238FD0
-sflGround00239280 00239280 upstream-map upstream:config/symbol_addrs.txt:0x00239280; unit witnessed: assert sfl_ground.c (retail 0x0068e7b0)
 sflGround0023c350 0023c350 upstream-map upstream:config/symbol_addrs.txt:0x0023C350; unit witnessed: assert sfl_ground.c (retail 0x0068e7b0)
 sflGround0023cd50 0023cd50 upstream-map upstream:config/symbol_addrs.txt:0x0023CD50; unit witnessed: assert sfl_ground.c (retail 0x0068e7b0)
 sflGround0023d0e0 0023d0e0 upstream-map upstream:config/symbol_addrs.txt:0x0023D0E0; unit witnessed: assert sfl_ground.c (retail 0x0068e7b0)
 sflGround0023d1f0 0023d1f0 upstream-map upstream:config/symbol_addrs.txt:0x0023D1F0; unit witnessed: assert sfl_ground.c (retail 0x0068e7b0)
 sflGround0023d240 0023d240 upstream-map upstream:config/symbol_addrs.txt:0x0023D240; unit witnessed: assert sfl_ground.c (retail 0x0068e7b0)
 sflPanel0023d870 0023d870 upstream-map upstream:config/symbol_addrs.txt:0x0023D870; unit witnessed: assert sfl_panel.c (retail 0x0068e860)
-sflPanel0023f390 0023f390 upstream-map upstream:config/symbol_addrs.txt:0x0023F390; unit witnessed: assert sfl_panel.c (retail 0x0068e860)
 sflPanel0023f3e0 0023f3e0 upstream-map upstream:config/symbol_addrs.txt:0x0023F3E0; unit witnessed: assert sfl_panel.c (retail 0x0068e860)
 sflPanel0023f430 0023f430 upstream-map upstream:config/symbol_addrs.txt:0x0023F430; unit witnessed: assert sfl_panel.c (retail 0x0068e860)
 bpcUpdate 00242cc0 inferred inferred: advances the unit-picker: finds the selected entry, steps its animation timers and updates the selection work
@@ -972,7 +966,6 @@ bpcFindEntryByUnitId 00245bf0 inferred inferred: scans the picker's entries and 
 bpcClassifyEntries 00245cd0 inferred inferred: classifies each picker entry against the selected unit (side, affinity, availability)
 bpcClearFlag80 00245e50 inferred inferred: clears bit 0x80 of the picker work's flags
 bpcDraw 00245ea0 inferred inferred: draws the command panel's entries through the sprite and quad helpers
-bpcInit 00248490 inferred inferred: registers the command panel's work block and clears its flags
 bpmUpdate 00249180 inferred inferred: updates the command panel's misc work when its flag is set
 basInit 0024a6c0 upstream-map upstream:config/symbol_addrs.txt:0x0024A6C0
 basShutdown 0024a6d0 upstream-map upstream:config/symbol_addrs.txt:0x0024A6D0
@@ -989,15 +982,8 @@ brpRes0024bf20 0024bf20 upstream-map upstream:config/symbol_addrs.txt:0x0024BF20
 brpRes0024c040 0024c040 upstream-map upstream:config/symbol_addrs.txt:0x0024C040; unit witnessed: assert brp_res.c (retail 0x0068e928)
 brpRes0024c090 0024c090 upstream-map upstream:config/symbol_addrs.txt:0x0024C090; unit witnessed: assert brp_res.c (retail 0x0068e928)
 baiMainIsActive 0024d0c0 upstream-map upstream:config/symbol_addrs.txt:0x0024D0C0; unit witnessed: assert bai_main.c (retail 0x0068e980)
-sflCamera0024d110 0024d110 upstream-map upstream:config/symbol_addrs.txt:0x0024D110; unit witnessed: assert sfl_camera.c (retail 0x0068e990)
-sflCamera0024d160 0024d160 upstream-map upstream:config/symbol_addrs.txt:0x0024D160; unit witnessed: assert sfl_camera.c (retail 0x0068e990)
-sflCamera0024d1c0 0024d1c0 upstream-map upstream:config/symbol_addrs.txt:0x0024D1C0; unit witnessed: assert sfl_camera.c (retail 0x0068e990)
-sflCamera0024d280 0024d280 upstream-map upstream:config/symbol_addrs.txt:0x0024D280; unit witnessed: assert sfl_camera.c (retail 0x0068e990)
-sflCamera0024d2e0 0024d2e0 upstream-map upstream:config/symbol_addrs.txt:0x0024D2E0; unit witnessed: assert sfl_camera.c (retail 0x0068e990)
 sflCamera0024d3b0 0024d3b0 upstream-map upstream:config/symbol_addrs.txt:0x0024D3B0; unit witnessed: assert sfl_camera.c (retail 0x0068e990)
 sflCamera0024d430 0024d430 upstream-map upstream:config/symbol_addrs.txt:0x0024D430; unit witnessed: assert sfl_camera.c (retail 0x0068e990)
-sflCamera0024d940 0024d940 upstream-map upstream:config/symbol_addrs.txt:0x0024D940; unit witnessed: assert sfl_camera.c (retail 0x0068e990)
-sflCamera0024d9a0 0024d9a0 upstream-map upstream:config/symbol_addrs.txt:0x0024D9A0; unit witnessed: assert sfl_camera.c (retail 0x0068e990)
 gcPose0024f090 0024f090 inferred inferred: advances the pose: dispatches on the controller's type and the position mode to the per-mode step
 gcPose0024f210 0024f210 inferred inferred: configures the random position mode: stores the extent, parameter word and offset scale and marks the pose dirty
 gcPose0024f2c0 0024f2c0 inferred inferred: configures the random position mode's scale and marks the pose dirty
@@ -1039,17 +1025,11 @@ bpTutaStart 00251e10 inferred inferred: starts the tutorial window's sequence
 bpTutaIsActive 00251e80 inferred inferred: reports whether the tutorial window is active (flags bit 0)
 bpTutaClose 00251ed0 inferred inferred: closes the tutorial window and releases its panel
 bpd00253410 00253410 upstream-map upstream:config/symbol_addrs.txt:0x00253410
-sflCard00253560 00253560 upstream-map upstream:config/symbol_addrs.txt:0x00253560; unit witnessed: assert sfl_card.c (retail 0x0068ea00)
 sflCardDestroyNode 00253600 inferred inferred: releases a card node's two stream handles (flags 0x100 and 0x80) and clears them
-sflCard002536b0 002536b0 upstream-map upstream:config/symbol_addrs.txt:0x002536B0; unit witnessed: assert sfl_card.c (retail 0x0068ea00)
-sflCard002537f0 002537f0 upstream-map upstream:config/symbol_addrs.txt:0x002537F0; unit witnessed: assert sfl_card.c (retail 0x0068ea00)
-sflCard00253920 00253920 upstream-map upstream:config/symbol_addrs.txt:0x00253920; unit witnessed: assert sfl_card.c (retail 0x0068ea00)
-bpTexSortVisibleNodes 00254b90 inferred inferred: sorts the visible card nodes by the camera's view of their position before drawing
 bpTexFinishNodeStreams 00254e10 inferred inferred: finishes the per-node texture streams and clears each node's stream flag
 bpTexIsReady 00254f20 inferred inferred: reports whether the card texture set has finished loading (global flags & 0x200)
 bpTexBeginRender 00254f70 inferred inferred: starts a card draw: resets the node poses and queues the nodes for this frame
 bpTexEndRender 002550b0 inferred inferred: ends the card draw and releases the frame's node streams
-bpTexResetNodes 00255130 inferred inferred: resets every card node to its initial pose and refreshes the node count
 sflCard00255170 00255170 upstream-map upstream:config/symbol_addrs.txt:0x00255170
 sflCard00255190 00255190 upstream-map upstream:config/symbol_addrs.txt:0x00255190
 bpTexSetTransitionPending 002551b0 inferred inferred: ORs 0x400 into the flag word passed by the caller (sfl_root.c:619 passes &node->flags); the name's 'transition pending' reading of bit 0x400 is not evidenced here
@@ -1061,8 +1041,6 @@ bpTexQueueNodeRange 00255570 inferred inferred: queues a contiguous range of nod
 bpTexRemoveNodeAt 00255810 inferred inferred: removes the root node at a list index: validates it against the node count, flags its leaves, shifts the root list down and queues a type-2 action
 bpTexShuffleNodes 00255b20 inferred inferred: shuffles the card node order for the shuffle animation
 bpTexIsShuffleActive 00255f30 inferred inferred: reports whether the shuffle animation is running (flags & 0x400)
-bpTexStartShuffle 00255f80 inferred inferred: starts the shuffle animation
-bpTexStopShuffle 00255fe0 inferred inferred: stops the shuffle animation
 bpTexGetCurrentNode 00256030 inferred inferred: returns the node the shuffle is currently parked on
 bpTexFindNodeById 00256110 inferred inferred: walks the node list and returns the node with the given id
 sflCard002561c0 002561c0 upstream-map upstream:config/symbol_addrs.txt:0x002561C0
@@ -1080,7 +1058,6 @@ bpTexPrepareNodes 00257f10 inferred inferred: prepares every node for the frame 
 sflCard00258090 00258090 upstream-map upstream:config/symbol_addrs.txt:0x00258090; unit witnessed: assert sfl_card.c (retail 0x0068ea00)
 sflCard002580e0 002580e0 upstream-map upstream:config/symbol_addrs.txt:0x002580E0; unit witnessed: assert sfl_card.c (retail 0x0068ea00)
 sflCardStartReturnAnim 00258140 inferred inferred: starts the return-to-hand animation for the current cards
-sflCard002582b0 002582b0 upstream-map upstream:config/symbol_addrs.txt:0x002582B0; unit witnessed: assert sfl_card.c (retail 0x0068ea00)
 sflCardResetAllNodes 00258300 inferred inferred: resets every card node and its stream state
 sflCard00258490 00258490 upstream-map upstream:config/symbol_addrs.txt:0x00258490; unit witnessed: assert sfl_card.c (retail 0x0068ea00)
 sflCard002584e0 002584e0 upstream-map upstream:config/symbol_addrs.txt:0x002584E0; unit witnessed: assert sfl_card.c (retail 0x0068ea00)
@@ -1123,15 +1100,7 @@ sflScriptHandleShuffleCommand 00259ed0 inferred inferred: the shuffle handler: s
 sflScriptHandleCloseCommand 00259f40 inferred inferred: the close handler: traces and closes the given count of cards from the first index
 sflScriptHandleOpenCommand 00259fc0 inferred inferred: the open handler: traces and opens the card at the index
 sflScriptHandleWaitCommand 0025a030 inferred inferred: the wait handler: counts down the frame parameter and reports done at zero
-sflCursor0025a110 0025a110 upstream-map upstream:config/symbol_addrs.txt:0x0025A110
-sflCursor0025aa70 0025aa70 upstream-map upstream:config/symbol_addrs.txt:0x0025AA70; unit witnessed: assert sfl_cursor.c (retail 0x0068ebb8)
-sflCursor0025b300 0025b300 upstream-map upstream:config/symbol_addrs.txt:0x0025B300; unit witnessed: assert sfl_cursor.c (retail 0x0068ebb8)
 sflCursor0025b3b0 0025b3b0 upstream-map upstream:config/symbol_addrs.txt:0x0025B3B0; unit witnessed: assert sfl_cursor.c (retail 0x0068ebb8)
-sflCount0025b4a0 0025b4a0 upstream-map upstream:config/symbol_addrs.txt:0x0025B4A0
-sflCount0025b4b0 0025b4b0 upstream-map upstream:config/symbol_addrs.txt:0x0025B4B0; unit witnessed: assert sfl_count.c (retail 0x0068ebc8)
-sflCount0025b5f0 0025b5f0 upstream-map upstream:config/symbol_addrs.txt:0x0025B5F0; unit witnessed: assert sfl_count.c (retail 0x0068ebc8)
-sflCount0025b640 0025b640 upstream-map upstream:config/symbol_addrs.txt:0x0025B640; unit witnessed: assert sfl_count.c (retail 0x0068ebc8)
-bpDialog0025bdf0 0025bdf0 upstream-map upstream:config/symbol_addrs.txt:0x0025BDF0
 bpDialog0025c1e0 0025c1e0 upstream-map upstream:config/symbol_addrs.txt:0x0025C1E0; unit witnessed: assert bp_dialog.c (retail 0x0068ebd8)
 bpRushUpdate 0025d020 inferred inferred: advances the rush indicator's spin frame while its visible flag is set
 bpRushUpdateGeometry 0025d130 inferred inferred: rebuilds the rush indicator's quads from the texture, frame and scale
@@ -1149,13 +1118,10 @@ sflPsel00260430 00260430 inferred inferred: builds the sprite record's uv rectan
 sflPsel00260900 00260900 inferred inferred: returns the sprite record's width (right minus left)
 sflPsel00260920 00260920 inferred inferred: returns the sprite record's height (bottom minus top)
 sflPsel00260940 00260940 inferred inferred: returns the sprite's raster for the record's resource index
-sflPsel00260970 00260970 inferred inferred: initialises the overlay work's fade quad, colour and flags
-sflPsel00260a10 00260a10 upstream-map upstream:config/symbol_addrs.txt:0x00260A10
 sflPsel00260a50 00260a50 upstream-map upstream:config/symbol_addrs.txt:0x00260A50
 sflPsel00260bd0 00260bd0 upstream-map upstream:config/symbol_addrs.txt:0x00260BD0
 sflPsel00260c20 00260c20 upstream-map upstream:config/symbol_addrs.txt:0x00260C20
 sflPsel00260c70 00260c70 upstream-map upstream:config/symbol_addrs.txt:0x00260C70
-sflPsel00260cd0 00260cd0 upstream-map upstream:config/symbol_addrs.txt:0x00260CD0
 sflPselAdvanceOpenFrames 00260d20 inferred inferred: advances the persona-select open animation's frame counter and clears the busy flag at ten
 sflPselDrawScreen 00260e00 inferred inferred: draws the persona-select screen's quads and the current mode's pair
 sflPselDrawFrame 00261480 inferred inferred: draws the persona-select frame sliding in by the mode and frame counter
@@ -2262,26 +2228,21 @@ scrComuAddSocialStatPoints 0035f880 inferred inferred: adds points to a social s
 scrComu0035fbd0 0035fbd0 upstream-map upstream:config/symbol_addrs.txt:0x0035FBD0
 scrComu0035fc70 0035fc70 upstream-map upstream:config/symbol_addrs.txt:0x0035FC70
 scrComu0035fd00 0035fd00 upstream-map upstream:config/symbol_addrs.txt:0x0035FD00
-scrComuGetCommunityId 0035fd80 inferred inferred: returns the current community id
 scrComuStartDayEventForLink 0035fdb0 inferred inferred: searches the day's community events for the link in the parameter and starts it
 scrComuGetDayEventValue 0035ff80 inferred inferred: returns one of the three day-event slot values (asserting the slot index)
 scrComuSetDayEventValue 00360020 inferred inferred: stores a value into one of the day-event slots
 scrComu00360090 00360090 upstream-map upstream:config/symbol_addrs.txt:0x00360090
 scrComuGetLinkProgressCount 00360110 inferred inferred: returns the active link's progress count plus two by counting its progress entries
 scrComuRestartLinkEvent 00360250 inferred inferred: restarts the active social link's event
-scrComu00360280 00360280 upstream-map upstream:config/symbol_addrs.txt:0x00360280
 scrComu00360300 00360300 upstream-map upstream:config/symbol_addrs.txt:0x00360300
 scrComu003603d0 003603d0 upstream-map upstream:config/symbol_addrs.txt:0x003603D0
-scrComu003604a0 003604a0 upstream-map upstream:config/symbol_addrs.txt:0x003604A0
 scrComu00360570 00360570 upstream-map upstream:config/symbol_addrs.txt:0x00360570
 scrComu00360640 00360640 upstream-map upstream:config/symbol_addrs.txt:0x00360640
 scrComu003606f0 003606f0 upstream-map upstream:config/symbol_addrs.txt:0x003606F0
 scrComuGetLinkArcana 003607a0 inferred inferred: returns the arcana of the social link's persona after validating the link
 scrComu003608e0 003608e0 upstream-map upstream:config/symbol_addrs.txt:0x003608E0
 scrComuAdvanceRankUpSequence 00360990 inferred inferred: advances the active link's rank-up sequence from the two parameters, waiting on the command timer
-scrComuCreateMessageWindow 00360a40 inferred inferred: creates the community message window and waits for it to end
 scrComuReadNameResult 00360ab0 inferred inferred: reads a name into a buffer and returns it to the script
-scrComuCreateSecondWindow 00360b00 inferred inferred: creates the community's second message window and waits for it to end
 scrComu00360b70 00360b70 upstream-map upstream:config/symbol_addrs.txt:0x00360B70
 scrComuPlayCue 00360c50 inferred inferred: plays a community sound cue on the given channel (parameter 0 selects the operation)
 scrComuStartEntryList 00360cf0 inferred inferred: starts the community entry list and returns its count
@@ -2427,8 +2388,6 @@ MT_SceneFunc_CreateTasks 003bd0b0 upstream-map upstream:config/symbol_addrs.txt:
 comuDataGetLinkPairEntry 003c4040 inferred inferred: asserts both links with FUN_00172a50 (K_Assert 'comuData.c' 0x30/0x32 in the body) and returns the entry of the 6-column table PTR_DAT_006a38e8 [first*6+second]; unit witnessed: assert comuData.c
 comuDataGetLinkType 003c40f0 inferred inferred: returns gComuLinkTypeTable[socialLink].type (a 4-byte row per link: type byte, resource id); used by comuTimerSequence/comuSasoi/HiruSasoi to branch by link type; unit witnessed: assert comuData.c
 comuDataGetLinkResourceId 003c4110 inferred inferred: returns gComuLinkTypeTable[socialLink].resourceId, passed to mdlCreateAndResolvePath(5, id, 0) by the event code; unit witnessed: assert comuData.c
-Day_GetCurrentDayString 003c4130 upstream-map upstream:config/symbol_addrs.txt:0x003C4130
-ComuData_FUN_003c4210 003c4210 upstream-map upstream:config/symbol_addrs.txt:0x003C4210; unit witnessed: assert comuData.c
 comuDataGetNextMeetingDayString 003c4270 inferred inferred: compares the target day with today: 'tomorrow' pointer, else switch(weekday) to the retail strings 'next Sunday'..'next Saturday' (PTR_s_next_*): picks the next-meeting day text; unit witnessed: assert comuData.c
 comuDataGetUltimatePersonaName 003c4390 inferred inferred: K_Assert 'comuData.c' 0xc6 on index outside 0..0x15, returns PTR_s_Susano_o_006a3ca0[link-1] (first entry 'Susano-o': the 22 ultimate persona names in link order); unit witnessed: assert comuData.c
 nmMesWindowInitRecord 003c72a0 inferred inferred: initialises a message-window record: the state, pause and pending fields and the cursor/result pair
@@ -3127,7 +3086,7 @@ sFilterBrightness 007ce29c inferred inferred: `s32 sFilterBrightness;`; alpha bi
 sFilterBlend 007ce2a8 inferred inferred: `f32 sFilterBlend;`; used by K_FldFilter_Main (src/Kosaka/Field/k_fldFilter.c)
 gBrCard 007ce2dc inferred inferred: used by the file scope in src/Main/Battle/Result/br_root.c: // BrCardWork is owned by gBrCard.       /* GP-relative -0x4a14 */
 gBcmWork 007ce2e8 upstream-map upstream:config/symbol_addrs.txt:0x007CE2E8
-sBpc324 007ce324 inferred inferred: `u32* sBpc324; // 007ce324 / GP -0x49CC`; used by bpcInit (src/Main/Battle/Cmd/bpc_main.c)
+sBpc324 007ce324 inferred inferred: `u32* sBpc324; // 007ce324 / GP -0x49CC`; used by bpmInit (src/Main/Battle/Cmd/bpc_main.c)
 gSflCard 007ce354 inferred inferred: used by the file scope in src/Main/Social/sfl_card.c: #define BP_TEX_GLOBAL gSflCard
 gBtl 007ce3ec inferred inferred: used by the file scope in src/Battle/battle.c: Battle* gBtl;                 // 007ce3ec. NULL when not in a battle
 gBtlMessageBmd 007ce4e0 inferred inferred: used by btlCreate in src/Battle/battle.c: gBtl->mesHandleIdx = itfMesMngInitialize(gBtlMessageBmd);
@@ -3490,7 +3449,7 @@ gFldShadowViewScale 007cadb0 inferred inferred: multiplies the field-shadow came
 gFldShadowFarScale 007caf24 inferred inferred: the far-plane / view-window multiplier next to gFldShadowViewScale in the same shadow-camera setup
 gFldShadowClearColor 007ce138 inferred inferred: the colour RwCameraClear is given for the shadow-map camera in K_FldShadow_UpdateShadowMapTask (src/Kosaka/Field/k_shadow.c)
 gFldShadowRingColor 007cc140 inferred inferred: the colour func_0019b2b0 copies into the ring shadow's material (src/Kosaka/k_spipe.c)
-gComuNeglectDays 006a3340 inferred inferred: thirty bytes of 30, indexed by social link; FUN_003c33c0 sets flag 0xa2d when func_0016e850's days since the link was met exceed it (src/comuEventExec.c)
+gComuNeglectDays 006a3340 inferred inferred: thirty bytes of 30, indexed by social link; comuEventExecStep sets flag 0xa2d when func_0016e850's days since the link was met exceed it (src/comuEventExec.c)
 gFldShadowRenderActive 007ce158 inferred inferred: the gp flag K_FldShadow_UpdateShadowMapTask sets around func_00317a20 while a model is drawn into the shadow map
 gFldShadowCharRenderGuard 007cc1ec inferred inferred: the gp flag K_FldShadow_UpdateShadowMapTask clears for the shadow-casting battle character models and sets again afterwards
 btlFormationUpdateStepPacket 002b7c50 inferred inferred: the update function of the formation step packet (0xb01) btlFormationCreateStepPacket creates; it places the action's actor and turns its targets toward it
@@ -4142,8 +4101,6 @@ btlEffectReleaseNode 002bb610 inferred inferred: P4 sibling btlEffectReleaseNode
 yTimeLimitStartRowTransition 0045b830 inferred inferred: P4 sibling yTimeLimitStartRowTransition (similarity 1.0), same row transition by mode (start and end row per mode; the row constants differ between the games)
 yTimeNameConfirm 0045df00 inferred inferred: P4 sibling yTimeNameConfirm (similarity 1.0), same name-confirm message state machine (the nmMesWindow* sequence per step)
 datCalcEnemyHasTableFlag 0030c3a0 inferred inferred: P4 sibling datCalcEnemyHasTableFlag (similarity 1.0), same enemy-table flag test (enemy flag, id bound assert, table entry flag 4)
-comuDataRemoveAndReleaseNode 003c49e0 p4-twin P4 0x002E2240 comuDataRemoveAndReleaseNode
-comuDataClearList 003c4a90 p4-twin P4 0x002E22F0 comuDataClearList
 mdlEffectUpdateScreenSprite 003505d0 inferred inferred: P4 sibling mdlEffectUpdateScreenSprite (similarity 0.947), same screen-sprite update body (texture-info lookups, sin/cos pose); the P4 twin of mdlEffectAdvanceHelper calls it at the same place
 mdlEffectResolveChildOffset 00326280 inferred inferred: P4 sibling mdlEffectResolveChildOffset (similarity 1.0), same child-offset resolution; both call mdlEffectAimDirection
 mdlEffectResolveChildOrientation 003263b0 inferred inferred: P4 sibling mdlEffectResolveChildOrientation (similarity 1.0), same child-orientation resolution; both call mdlEffectAimDirection and effMiscQuatMultiplyVU
@@ -4524,7 +4481,7 @@ gMcSaveLoaded 007cdffc inferred set to 1 by the memory-card process (mcProc, mc.
 gMcOtherGameSaveMode 007ce00c inferred selects the other game's save folder: while set, h_memcard builds its paths from /BASLUS-21569Save%d instead of this game's BASLUS-21621 ones and g_data_2's save extraction takes FUN_0017a430 instead of datApplySaveChunk; h_fileSetup raises it around the mcProc it opens for the import flow, op_root and the calendar reset clear it
 gMcSlotScanDone 007ce018 inferred the memory-card slot scan has already run: h_memcard's scan state machine (func_00191260) sets it at the start of a scan and when the scan completes and returns 100 straight away when it is set; op_root sets it once the save step task (hmallocCreateTstDvdChkDrawTask) has finished and its opening skips that step afterwards
 gFldUnitsEcCount 007ce28c inferred the number of live enemy field units: k_unit counts it up in the two enemy creation paths and down when one is destroyed, k_event clears it on a field reset
-gBpDialogWork 007ce368 inferred the battle panel dialog's work: func_0025bdf0 (sfl_count.c) clears its flags and stores it, every dialog function of bp_dialog.c asserts it and works on it, the dialog's destroy clears it
+gBpDialogWork 007ce368 inferred the battle panel dialog's work: bpDialogInit (sfl_count.c) clears its flags and stores it, every dialog function of bp_dialog.c asserts it and works on it, the dialog's destroy clears it
 gOpFadeWork 007ce3bc inferred the opening fade's work: op_wait.c's init stores the freshly built OpFadeWork (state OPFADE_STATE_START, black) into it, the 20 fade functions of op_fade.c assert it and read or advance it, the destroy clears it
 gMcLocationRows 007cda78 inferred inferred: pointer to the table of field locations (major id, minor id, name; 19 rows, row 0 is the fallback) FUN_0041f370 searches for the location a save slot was made in;size=0x4
 gMcLocationRowCount 007cda7c inferred inferred: the row count of gMcLocationRows that FUN_0041f370's search stops at;size=0x4
@@ -4538,9 +4495,9 @@ gSflCountWork 007ce364 inferred sfl_count.c's functions (12 accesses) work on it
 gSflPsel2Work 007ce378 inferred sfl_psel2.c's functions (18 accesses) work on it, br_item.c's init (one access, same retail object) stores the work
 gSflScriptWork 007ce358 inferred sfl_script.c's functions (27 accesses) work on it, sfl_card.c's init and destroy (2 accesses, same retail object) store and clear it
 gGcPoseManager 007ce340 inferred gc_pose.c's functions (12 accesses) work on it, sfl_camera.c's init (one access, same retail object) stores the manager
-gSflPanelWork 007ce318 inferred sfl_panel.c's functions (24 accesses) work on it, sfl_ground.c's init func_0023d7a0 (one access, same retail object) clears the work's flags and stores it
+gSflPanelWork 007ce318 inferred sfl_panel.c's functions (24 accesses) work on it, sfl_ground.c's init sflPanelInit (one access, same retail object) clears the work's flags and stores it
 gBasMainWork 007ce32c inferred bas_main.c's request functions (6 accesses) work on it, bp_list.c's basInit and basShutdown (2 accesses, same retail object) store and clear it
-gSflCursorWork 007ce360 inferred sfl_cursor.c's functions (14 accesses) work on it, sfl_script.c's init sflCursor0025a110 and its destroy (2 accesses, same retail object) store and clear it
+gSflCursorWork 007ce360 inferred sfl_cursor.c's functions (14 accesses) work on it, sfl_script.c's init sflCursorInit and its destroy (2 accesses, same retail object) store and clear it
 gBrpBirthWork 007ce330 inferred the battle-result birth scene's work: brp_birth.c's functions (19 accesses) work on it, bas_main.c's func_0024a7f0 (one access, same retail object) allocates the 0xc570-byte work, initialises its camera, resource, sfl and render parts and stores it
 gBrpSeqWork 007ce3c0 inferred brp_seq.c's functions (65 accesses) work on it; brp_root.c reads it (opening/ending result flow work pointer)
 gBrpRootWork 007ce3c4 inferred brp_root.c's functions (9 accesses) work on it; brp_seq.c reads it
@@ -4594,7 +4551,7 @@ gShowRasterUpdatePending 007ce0f8 inferred the raster display state (k_spipe's S
 sMdlManagerSinC13A 007cae3c inferred inferred: sine series coefficient 1.589691e-10, mdlManager copy A: the first from/to weight pair of func_00311730 (docs/tu_split.md section 11); declared in src/Graphics/Model/mdlManager.c
 sMdlManagerSinC13B 007cae48 inferred inferred: sine series coefficient 1.589691e-10, mdlManager copy B: the second from/to weight pair of func_00311730 (docs/tu_split.md section 11); declared in src/Graphics/Model/mdlManager.c
 sMdlManagerSinC13C 007caf10 inferred inferred: sine series coefficient 1.589691e-10, mdlManager copy C: func_003151d0 (docs/tu_split.md section 11); declared in src/Graphics/Model/mdlManager.c
-gBpcWork 007ce320 inferred the work area of the battle command target panel (BpcWork: selected units, per-unit entries, description and affinity sprites): FUN_00242c40 stores it, bpcShutdown clears it and bpc_main's functions all work on it
+gBpcWork 007ce320 inferred the work area of the battle command target panel (BpcWork: selected units, per-unit entries, description and affinity sprites): bpcInit stores it, bpcShutdown clears it and bpc_main's functions all work on it
 gBtlPcAiScript 007ce4cc inferred the AI script (ScrHeader*) of the party characters: btlAICommand starts the procedure of a genus-0 (PC) unit from it and btlTarget's FUN_002d1d00 (mode 1) takes it as the script of a spawned action procedure; retail only ever loads it
 gBtlEcAiScript 007ce4d0 inferred the AI script (ScrHeader*) of the enemy characters: btlAICommand starts the procedure of a genus-1 (EC) unit from it, btlTarget's FUN_002d1d00 (mode 2) spawns procedures from it, and btlVoice/btlBossElizabeth look the AI_EVENT_xxx_BTLSTART/ACTSTART/ACTEND procedures of a boss up in it; retail only ever loads it
 gFrFontPauseFrames 007ce634 inferred message pause timer: the itf message command FUN_003ad380 (argument 0) sets it to 0x14 and _frFont's glyph counter (FUN_003b1360) decrements it per call, returning 0 glyphs (nothing shown) while it is above 0
@@ -4940,7 +4897,7 @@ H_Maestro_RequestEndPerEfect0 001167a0 inferred inferred: runtime: Orpheus fntra
 H_Maestro_GetPerEfect1Frame 00116f20 inferred inferred: runtime: Orpheus fntrace (2 routes, 156,553 flips traced): ran in 4 flips (4 calls), first flip 2929, situation:bact=28:ROUNDUPMES; timing run logs of 10 routes: PASS: only task=H_PerEfect1Draw: 4 of 4 flips of its runs are under the atom (2 logs); code: returns ((MaestroPartWork*)task->workData)->frame; caller btlVoiceUpdatePerEfect1EndPacket (the end packet 0xc05)
 datLoadHelpAndItemTables 0016c1d0 inferred inferred: runtime: Orpheus fntrace (10 routes, 156,553 flips traced): ran in 10 flips (10 calls), first flip 0, boot; code: boot function (caller kwln00198010): reads "help/datMsg.pak", installs the 8 help message files (datWeaponHelp, datArmorHelp, datBootsHelp, datAccessoryHelp, datAddEffectHelp, datItemHelp, datEventItemHelp, datSkillHelp .bmd) with nmMesWindowInstallHandle, calls the function at 0016c010 (datLoadCampDataBridge), reads "event/itemtbl.bin" into gItemTblFile and calls the function at 0016c2f0
 datLevelFromExp 0016d280 inferred inferred: runtime: Orpheus fntrace (5 routes, 156,553 flips traced): ran in 12 flips (12 calls), first flip 2872, situation:task=battle result; code: walks sPlayerExpThreshold[0..MAX_CHARACTER_LEVEL) and returns the number of thresholds that exp has reached (MAX_CHARACTER_LEVEL at the end); callers the function at 003bee80, the function at 001fb560, the function at 001f13b0; P4 names the same-shape function datLevelFromExp (namer1 twin check: norm-exact, high)
-datIsSocialLinkIdValid 0016dce0 inferred inferred: runtime: Orpheus fntrace (3 routes, 156,553 flips traced): ran in 10 flips (68 calls), first flip 1617, mixed; code: true when 0 <= socialLink < 30, false otherwise; callers the function at 00172200, scrComu00360280, scrComu00360300, scrComu003603d0 
+datIsSocialLinkIdValid 0016dce0 inferred inferred: runtime: Orpheus fntrace (3 routes, 156,553 flips traced): ran in 10 flips (68 calls), first flip 1617, mixed; code: true when 0 <= socialLink < 30, false otherwise; callers the function at 00172200, scrComuGetSocialLinkLevel, scrComu00360300, scrComu003603d0 
 datGetItemSlotId 00170670 inferred inferred: runtime: Orpheus fntrace (6 routes, 156,553 flips traced): ran in 61 flips (971 calls), first flip 1912, situation:bact=1:STANDBY; code: returns gPcs[pcId].itemSlots[index].id; callers the function at 001fcb30, the function at 001fccc0, the function at 002c59d0, the function at 002c6300, the function at 002d8110
 datGetItemSlotValue 001706c0 inferred inferred: runtime: Orpheus fntrace (6 routes, 156,553 flips traced): ran in 61 flips (248 calls), first flip 1912, situation:bact=1:STANDBY; code: returns gPcs[pcId].itemSlots[index].value; same callers as datGetItemSlotId
 datSetItemSlotValue 00170710 inferred inferred: runtime: Orpheus fntrace (2 routes, 156,553 flips traced): ran in 8 flips (8 calls), first flip 16996, situation:bact=16:SKILL; code: gPcs[pcId].itemSlots[index].value = value; callers the function at 001fccc0, the function at 002d8110
@@ -5496,7 +5453,7 @@ bpResShutdown 0021bb60 inferred inferred: Free the panel resources; code: frees 
 bpResUpdate 0021bcb0 inferred inferred: Per-flip resource loader: unpack the panel archive when it has been read; code: when the archive request is pending and H_Cdvd_IsFileLoaded, unpacks the 13 archive entries (textures through bpTexCreateTmxRaster, message buffers by memcpy) and frees the request; runtime: ran 30088 flips
 bpResGetTacticsMessage 0021c5d0 inferred inferred: returns buffers[1] (itfMesMngInitialize -> BcmWork.tacticsArchive); the only use of that handle is the tactic description text of bcmRefreshTacticsRowTexts (FUN_003a5540 with tacticIds[selected] - 1), while item and skill descriptions come from FUN_003c7d60(5) and (7)
 bpResRequestTutorialArchive 0021c7f0 inferred inferred: Start loading the tutorial panel archive (bp_tutorial.bin); string: retail 'battle/panel/bp_tutorial.bin' passed to H_Cdvd_Request; code: work->subCdvd = request, requestFlags |= 4
-bpcShutdown 00242c60 inferred inferred: Free the target cursor panel and clear gBpcWork; code: asserts gBpcWork, releases descriptionLine when flags & 2, gBpcWork = NULL; pairs with bpcInit (the init that bpRootCreateTasks calls as FUN_00242c40); runtime: ran 12 flips
+bpcShutdown 00242c60 inferred inferred: Free the target cursor panel and clear gBpcWork; code: asserts gBpcWork, releases descriptionLine when flags & 2, gBpcWork = NULL; pairs with bpcInit (the init that bpRootCreateTasks calls); runtime: ran 12 flips
 bpcConfirmSelection 002449d0 inferred inferred: Confirm the current target selection; code: printf("") then bpcApplySelection; runtime: ran 54 flips
 bpmShutdown 002484a0 inferred inferred: Free the action name banner and clear its work pointer; code: asserts sBpc324, releases the banner text when flags & 1 (FUN_002491f0), sBpc324 = NULL; runtime: ran 12 flips
 bpmDraw 00248bb0 inferred inferred: Draw the action name banner; code: draws the banner quads and its text (FUN_003b1360) when flags & 1; runtime: ran 29855 flips
@@ -5508,7 +5465,7 @@ bpeIsActive 00249600 inferred inferred: True while the tutorial message window i
 bpListUpdate 0024a260 inferred inferred: Per-flip d-pad navigation of a scrolling list (selected / scroll / total); code: BpListWork update: reads d-pad up/down (0x1000/0x4000 masks, with hold repeat) and moves selected/scroll within total, plays the list sound (func_0024a630); runtime: ran 1687 flips
 baiMainUpdate 0024c110 inferred inferred: Per-flip animation of the battle intro effect (60 flips); code: asserts gBaiEffectWork, 60-flip timer, animates the effect quads (offsets, scale, band alpha) and plays a stream sound; runtime: ran 30088 flips
 baiMainDraw 0024cca0 inferred inferred: Draw the battle intro effect; code: draws slot0..slot3 quads with untextured and func_0021c790(mode) rasters when flags & 1; runtime: ran 29855 flips
-gcPoseShutdown 0024da20 inferred inferred: Clear the pose manager (gGcPoseManager); code: asserts gGcPoseManager and sets it to NULL; the counterpart of the manager init func_0024da00 (called from brRootCreateShuffleRootTask's setup); runtime: ran 4 flips
+gcPoseShutdown 0024da20 inferred inferred: Clear the pose manager (gGcPoseManager); code: asserts gGcPoseManager and sets it to NULL; the counterpart of the manager init gcPoseInit (called from brRootCreateShuffleRootTask's setup); runtime: ran 4 flips
 gcPoseRegister 0024da60 inferred inferred: Reset a pose controller and add it to the manager's list; code: flags = 0, field 0x10 = 0 and appends the controller to the manager's doubly linked list (head/tail); runtime: ran 4 flips
 gcPoseUnregister 0024daf0 inferred inferred: Remove a pose controller from the manager's list; code: unlinks the controller from the manager's list (fixes next/prev, head and tail); runtime: ran 4 flips
 gcPoseGetPosition 0024f960 inferred inferred: Current position of a pose controller; code: asserts type 0 and mode < 4 and copies state.position.value to the output; runtime: ran 1071 flips; unit witnessed: assert gc_pose.c (retail 0x0068e9a0)
@@ -6144,7 +6101,7 @@ datIsKeyItemId 00171360 inferred inferred: 5000 <= itemId < 0x1408, the key item
 datAddKeyItem 00171390 inferred inferred: asserts a key item id and sets bit (itemId - 0x1188) of gGlobalWork.flags; the reward adders call it; never ran (code plus the callers' branch)
 datSubtractSocialLinkDaysToReverse 00171960 inferred inferred: daysToReverse[link] is a day countdown, not experience: the morning loop FUN_003bdde0 (58 flips) subtracts 1 per day for begun links below rank 10 that are not flagged and raises flag 0x900 (the reversed state, see datSetSocialLinkReversedFlag) when it drops below 1; FUN_003bdbd0 subtracts 15 (comuTable data[0x8a]) from the other romance links; >= 1000 never reverses. Disc comuTable.bin data[0x82] defaults: 60 for the five romance links, 90 for the boys' links, 1000 for the rest
 datGetSocialLinkDaysToReverse 00171ac0 inferred inferred: reads daysToReverse[link] (see datSubtractSocialLinkDaysToReverse); the only readers are the morning loop (< 1 -> reversed flag) and comuTimerUpdateRevMailSeqTask (> 0 -> not yet soured); ran 58 flips
-datResetSocialLinkDaysToReverse 00171b50 inferred inferred: restores daysToReverse[link] to its default from the comu table (comuTable data[0x82]: 60 / 90 / 1000 days) at a rank change and after a meeting (datSetSocialLinkLevel, FUN_003c33c0, FUN_001c2240); ran 3 flips
+datResetSocialLinkDaysToReverse 00171b50 inferred inferred: restores daysToReverse[link] to its default from the comu table (comuTable data[0x82]: 60 / 90 / 1000 days) at a rank change and after a meeting (datSetSocialLinkLevel, comuEventExecStep, FUN_001c2240); ran 3 flips
 datSetSocialLinkReversedFlag 00171c40 inferred inferred: sets or clears flag 0x900 + link, the reversed state: set when the day countdown drops below 1 (FUN_003bdde0) or by comuTimerUpdateRevMailSeqTask after the soured-relationship mail, cleared when the link is repaired; the camp draws a reversed link's portrait flipped; retail texts 'The Social Link has become reversed! Until you reconcile...' (CARDEFF.PAK) and 'Your relationship with %s has soured...' (REVMAIL.PAK); side effects: counters + 1 and countdown 0 on set, default countdown on clear, flag 0x987 always raised
 datHasPendingComuEvent 001729a0 inferred inferred: datIsFlagSet(FLG_COMU_EVENT_SET) == 1 (g_flags.h documents the flag as 'event_1e4 holds a pending event record'); ran 387 flips
 datFindDueDayEvent 00172f70 inferred inferred: finds the first registered, unclaimed day event slot whose ComuDayEvent due date is today or earlier and returns its slot index in *outSlot; ComuDayEvent is the 0x40-record dayEvents data of the comu table; ran 117 flips (polled); the struct, the slot flags and the script caller agree
@@ -6346,6 +6303,115 @@ fclRowMenuStartPanel 003e0330 inferred inferred: 8x2 preset table; callers only 
 fclShopPartyListStartPanel 003e04e0 inferred inferred: 4x2 preset table; ALL 11 call sites are in fclShopMisc.c party-list code (7008-7072): shop party list; module word should follow w2-fclshop's fclShopPartyList*
 fclPanelStreamUpdate 003e0650 inferred inferred: 003c4e70(stream->list): tick
 fclPanelStreamForEach 003e0680 inferred inferred: callback(stream, payload, context) for every node
+brRewardInit 001f58f0 inferred inferred: Initialises the Shuffle Time reward work (SflResultWork).
+brRewardShutdown 001f5950 inferred inferred: Shuts the reward work down (card textures, reward script).
+brRewardStart 001f59b0 inferred inferred: Starts the reward sequence for the picked cards: reward script, textures, mode.
+brRewardUpdate 001f5b20 inferred inferred: Per-frame update of the reward sequence (fades and the reward state machine).
+brRewardDraw 001f64c0 inferred inferred: Draws the reward cards' panels.
+brRewardIsActive 001f65e0 inferred inferred: True while the reward sequence runs.
+brRewardOpenPersonaList 001f7170 inferred inferred: Opens the persona selection list with the incoming persona cards (stock full case).
+brRewardApplySuitCard 001f7210 inferred inferred: Applies the reward of the picked Minor Arcana card (equipment, healing, money, experience).
+brRewardCupCardIsUseful 001f9170 inferred inferred: Tells whether a Cup (recovery) card of a given rank would be useful now (someone is hurt, sick or low on SP).
+brRewardHasEntry 001f9680 inferred inferred: True when the reward already contains a card like the given one (same persona id; for a suit card the same suit or the same rank).
+brRewardGetExpPercent 001f9890 inferred inferred: Experience percentage of the battle reward (100 unless a card raised it).
+pscModelDraw 0020b250 inferred inferred: Draws one card panel model (three modes: persona, suit, blank) with its textures, colour and alpha.
+bppMainInit 0020ed50 inferred inferred: Initialises the battle panel work of bpp_main (BppMainWork); it lives in sfl_res.c only by address.
+sflPselInit 00215a50 inferred inferred: Initialises the persona selection list work (SflPselWork).
+sflPselShutdown 00215aa0 inferred inferred: Shuts the persona selection list down.
+sflPselOpen 00215b00 inferred inferred: Opens the persona selection list used when the persona stock is full.
+sflPselUpdate 00215fc0 inferred inferred: Per-frame update of the persona selection list: fades, browsing, details page, dismiss question.
+sflPselClose 00216800 inferred inferred: Closes the persona selection list and releases its texts.
+sflPselDraw 002168f0 inferred inferred: Draws the persona selection list (overlay, rows, counts, scroll bar).
+sflPselAddIncomingPersona 00217590 inferred inferred: Adds an incoming (new) persona to the list's entries.
+sflPselGetArcanaFrame 002180b0 inferred inferred: Sprite frame of an arcana's icon in the persona change sprite.
+gcResInit 00219c90 inferred inferred: Initialises the card texture resource manager (request, suit-pair and persona slot tables).
+gcResUpdate 00219d90 inferred inferred: Per-frame update of the card texture loader: finishes the finished file requests into rasters.
+gcResHasPendingRequests 0021a120 inferred inferred: True while a card texture file is still being loaded.
+gcResReleaseSuitCardTexture 0021a670 inferred inferred: Drops one reference of a suit card texture and frees it when unused.
+gcResReleasePersonaCardTexture 0021a760 inferred inferred: Drops one reference of a persona card texture and frees it when unused.
+sflGroundInit 00239170 inferred inferred: Initialises the Shuffle Time background ('ground'): work block, grid indices, quads.
+sflGroundShutdown 00239280 inferred inferred: Shuts the background down.
+sflGroundUpdate 002392d0 inferred inferred: Per-frame update of the animated background of the Shuffle Time screen.
+sflGroundDraw 0023b990 inferred inferred: Draws the animated background (grid, banners, particles, ribbons, strips).
+sflGroundInitParticles 0023d2a0 inferred inferred: Initialises the 48 background particles with random lifetimes, kinds and paths.
+sflPanelInit 0023d7a0 inferred inferred: Initialises the Shuffle Time info panel work (SflPanelWork).
+sflPanelShutdown 0023d7b0 inferred inferred: Shuts the info panel down.
+sflPanelUpdate 0023d8f0 inferred inferred: Per-frame update of the info panel animation (mode 0 also dollies the camera).
+sflPanelDraw 0023e970 inferred inferred: Draws the info panel.
+sflPanelIsAnimating 0023f390 inferred inferred: True while a panel animation runs.
+biMainInit 0023f480 inferred inferred: Initialises the battle info panel work (BiMainWork, 16 slots).
+biMainShutdown 0023f500 inferred inferred: Shuts the battle info panel down.
+biMainUpdate 0023f540 inferred inferred: Per-frame update of the battle info slots: ticking, slide-in, sprites and the two digit rows.
+biMainDraw 00241910 inferred inferred: Draws the battle info slots.
+biMainAllocSlot 00242260 inferred inferred: Takes a free battle info slot.
+biSlotSetUnit 00242a50 inferred inferred: Binds a battle info slot to a battle unit.
+bpmInit 00248490 inferred inferred: init of bpm_main.c's work: stores sBpc324 (flags = 0, work pointer); its pair bpmShutdown (002484a0) asserts sBpc324 and carries the retail literal 'bpm_main.c' (retail unit 002484a0-002491f0, this function lies 0x10 bytes before it), and bpmUpdate / bpmDraw / bpmIsActive work on the same pointer and draw the action name banner
+bpcInit 00242c40 inferred inferred: Initialises the battle command panel work (BpcWork).
+sflCameraInit 0024d110 inferred inferred: Initialises the Shuffle Time camera work (empty node list).
+sflCameraShutdown 0024d160 inferred inferred: Shuts the Shuffle Time camera down.
+sflCameraUpdate 0024d1c0 inferred inferred: Per-frame update of the Shuffle Time camera from its active camera node.
+sflCameraSetCamera 0024d280 inferred inferred: Gives the camera system the RwCamera it drives.
+sflCameraRegisterNode 0024d2e0 inferred inferred: Registers a camera node under an id.
+sflCameraActivateNode 0024d4c0 inferred inferred: Makes a registered camera node the active one.
+sflCameraInitNode 0024d8d0 inferred inferred: Initialises a camera node (type 1, position and target driven by poses).
+sflCameraSetPositionPose 0024d940 inferred inferred: Sets the pose controller that drives a camera node's position.
+sflCameraSetTargetPose 0024d9a0 inferred inferred: Sets the pose controller the camera node looks at.
+gcPoseInit 0024da00 inferred inferred: Initialises the gc pose manager (empty controller list).
+sflCardInit 002534d0 inferred inferred: initialises SflCardWork (bpd_main.c's copy BpdCardWork, a second C object for retail 007ce354): clears the list head, tail and counts, sets each of the 16 slots' flags = 0 and index = i and fadeAlpha = 0x100, publishes the work pointer; pair of sflCardShutdown, called from the create list of the Shuffle Time root (ran at flip 1776)
+sflCardShutdown 00253560 inferred inferred: Shuts the Shuffle Time card system down (frees the card nodes, forgets the work).
+sflCardAddSuitNode 002536b0 inferred inferred: Appends a Minor Arcana card node with its suit (0 Sword, 1 Coin, 2 Wand, 3 Cup: retail table sSflSuitNames at 0x684610) and rank to the card list.
+sflCardAddPersonaNode 002537f0 inferred inferred: Appends a Persona card node (persona id) to the card list.
+sflCardAddBlankNode 00253920 inferred inferred: Appends a blank (white) card node to the card list.
+sflCardUpdate 00253a40 inferred inferred: Per-frame update of the Shuffle Time cards: cursor input, shuffle steps, deal / reveal / spin / exit animation state machine and the node updates.
+sflCardDraw 00254b90 inferred inferred: collects every card's leaves, bubble-sorts them far to near by their distance to the main camera and draws each leaf panel with pscModelDraw: the card system's draw; its single caller, the draw task of the Shuffle Time root, runs it with sflCountDraw, sflCursorDraw, brRewardDraw, sflPselDraw and sflPanelDraw (2592 flips)
+sflCardGetRootCount 00255130 inferred inferred: asserts gSflCard and returns bpTexGetNodeCount(), the count of card nodes with flag 2 clear (the top-level cards); its only out-of-line call site (sfl_root.c) prints the value under the retail debug string 'sfl : num_root' and sfl_panel uses it as the card count (asserted 1..6)
+sflCardStartSelection 00255f80 inferred inferred: selectedIndex = 0, flags |= 4, flags &= ~8: bit 4 gates the left/right input of sflCardUpdate and bit 8 is the pick-confirmed bit, so this opens the selection (the shuffle-running bit is 0x10, bpTexIsShuffleActive); sole caller is the start of the pick phase in sfl_root, next to sflCursorStart and sflCountStart
+sflCardStopSelection 00255fe0 inferred inferred: flags &= ~4, the input-enable bit that sflCardStartSelection sets; called from the Shuffle Time root's states 17 and 25 after the pick
+sflCardIsBusy 002582b0 inferred inferred: True while a card animation (deal, shuffle, reveal ...) is running.
+sflCursorUpdate 0025a130 inferred inferred: Per-frame update of the card cursor (move / selection change / show / hide transitions and the per-card alpha).
+sflCursorDraw 0025a440 inferred inferred: Draws the card cursor (frame, highlight and overlay quads).
+sflCursorStart 0025a7d0 inferred inferred: Shows the card cursor on the first card (fade in) when the pick phase starts.
+sflCursorHide 0025aa70 inferred inferred: Starts fading the card cursor out.
+sflCursorLayout 0025aad0 inferred inferred: Recomputes the positions, alpha and pulse of the cursor's quads.
+sflCursorMoveTo 0025b300 inferred inferred: Moves the cursor to a neighbouring card (4-frame slide).
+datInitShufflePickCounter 0025b440 inferred inferred: Start-of-game init of the Shuffle Time pick counter (aux data 0x39 = counter 0, 0x38 = limit 24..28); the function sits in sfl_cursor.c only by address.
+sflCursorInit 0025a110 inferred inferred: Initialises the Shuffle Time card cursor work.
+sflCursorShutdown 0025a120 inferred inferred: Shuts the card cursor down.
+sflCountShutdown 0025b4b0 inferred inferred: Shuts the countdown panel down.
+sflCountStart 0025b4f0 inferred inferred: Starts the countdown panel (three icons that pulse in at frames 90, 120 and 150 and vanish at 180).
+sflCountFadeOut 0025b5f0 inferred inferred: Starts fading the countdown panel out.
+sflCountIsActive 0025b640 inferred inferred: True while the countdown panel is shown.
+sflCountUpdate 0025b690 inferred inferred: Per-frame update of the countdown panel (lifetime, fade-out and the three icon pulses).
+sflCountDraw 0025bbf0 inferred inferred: Draws the countdown panel's icons.
+bpDialogInit 0025bdf0 inferred inferred: Initialises the battle panel's yes / no dialog work (BpDialogWork).
+sflCountInit 0025b4a0 inferred inferred: Initialises the pick countdown panel work.
+sflPselOverlayInit 00260970 inferred inferred: initialises the persona list overlay work (lies in br_item.c by address): flags = 0, fade quad rect (0, 0, 640, 448), depth, colour (255, 255, 255, 0), gSflPsel2Work = work; pair of sflPselOverlayShutdown, run from the create list of the Shuffle Time root (ran at flip 1776)
+sflPselOverlayShutdown 00260a10 inferred inferred: Shuts the persona list overlay (gSflPsel2Work) down.
+sflPselOverlayIsAnimating 00260cd0 inferred inferred: True while an overlay animation runs.
+scrComuGetEquippedPersonaId 0035fd80 inferred inferred: returns datPersonaGetEquippedHeroPersonaId() (the callee's name carries the claim); runs in the Velvet Room routes (vfuse, vcomp, vspec, vreq), so it is a persona query, not a social link one; gScrCmdTable row 0x1F0 (0 params, retail table at 0x7b92b0)
+scrComuGetSocialLinkLevel 00360280 inferred inferred: Script command: returns the rank (0..10) of a social link.
+scrComuAddSocialLinkExp 003604a0 inferred inferred: Script command: adds experience to a social link.
+scrComuStartRevMailSeq 00360a40 inferred inferred: the first call stores the task made by comuTimerCreateRevMailSeqTask(0, 0xc00) (the callee is named from a retail task string), later calls return 1 once kwlnTaskExists says it ended: it creates no window; 12 flips in the tanaka / dsep / djan routes
+scrComuStartHanDenwaTask 00360b00 inferred inferred: creates the task with evtCustomEventCreateHanDenwaTask(0, 0xc00) and waits for it to end (the callee carries the retail task name); 982 calls in the day-loop routes
+evtWorkSetJumpFrame 00361050 inferred inferred: Requests that the event timeline jumps to the given frame on the next tick.
+comuSasoiGetCandidates 003c2770 inferred inferred: Address of the day's lunch invitation candidates.
+comuEventExecStep 003c33c0 inferred inferred: One step of a social link event record's state machine (start, choose step, run step, finish); returns 0 once the record is finished and reports the 1-based index of the prompt to ask in *answerCount.
+comuGetEventPlaceName 003c3f40 inferred inferred: Name of the place where a social link event happens (the low byte of the prompt's messageId indexes the 42-entry place name table at 0x6a3590).
+comuGetLinkTitle 003c3f80 inferred inferred: Display title of a social link ('Classmate', 'Student Council', 'Yukari Takeba' ...) from the table at 0x6a38e0.
+comuGetLinkShortName 003c3fe0 inferred inferred: Short name of the person of a social link (the name shown as the sender of a mail or call) from the table at 0x6a36a0.
+comuDataGetWeekdayName 003c4130 inferred inferred: clndGetDaysSinceStartFromDate(month, day) -> clndGetWeekDay -> the 'Sunday' .. 'Saturday' table: the weekday name of the GIVEN date, not of today (the caller, mt_evtMain, passes request->month / day); inside the comuData.c literal range 003c4040-003c4390
+comuDataGetDayEventPitch 003c4210 inferred inferred: Sales pitch text of a calendar day event (one of five blurbs picked by ComuDayEvent.nameIdx; the TV shopping show's item pages).
+nmListAllocNode 003c4430 inferred inferred: Allocates a zeroed NmNode with a work area of workSize bytes behind it (no id, not linked).
+nmListAllocContext 003c44d0 inferred inferred: Allocates an NmContext (list + three node callbacks + a workSize-byte work area).
+nmListDestroyContext 003c45f0 inferred inferred: Destroys every node of the context's list, then frees the context.
+nmListInsertAfter 003c4710 inferred inferred: Links a node into an NmList after the given node (at the head when after is NULL).
+nmListUnlinkNode 003c4820 inferred inferred: Unlinks a node from an NmList and returns the node that took its place in the walk.
+nmListAppendNewNode 003c4910 inferred inferred: Creates a node with a work area, appends it to the context's list and calls onCreate.
+nmListRemoveAndFreeNode 003c49e0 inferred inferred: next = nmListUnlinkNode(...), fixes list->cursor, calls ctx->onDestroy(ctx, node), then memset + RwFree; the retail unit literal 'nmlist.c' (006a3de8, used in nmListAllocContext) covers 003c4430-003c4bf0; callers mc.c and nmCmdList.c; the name changes the module word (comuData -> nmList)
+nmListClear 003c4a90 inferred inferred: destroys and frees every node of an NmList (onDestroy, memset and RwFree per node) and resets its head, tail, cursor and count; inside the nmlist.c literal range 003c4430-003c4bf0; the name changes the module word (comuData -> nmList)
+nmListFindNodeById 003c4b50 inferred inferred: Finds the node of a list whose id matches (NULL when none).
+nmListRemoveCheckedNodes 003c4e70 inferred inferred: Per-frame sweep: removes (and frees) every node for which the context's onCheck callback returns non-zero.
+nmListSort 003c4fc0 inferred inferred: Sorts the context's list with a comparator over the node pointers.
 clndIsHolidayOrSundayAt 0017db40 inferred inferred: True when the given day (days since 4/5) is a Sunday or a holiday of sHolidays (the retail 'day off' test, FLG_DAY_IS_DAYOFF). Evidence: FAMILY: clndIsHolidayOrSunday (current day), static inline clndIsHolidayAt (the retail-expanded copy inside clndFindNextHolidayOrSunday) | CALLERS: clndUpdateTask SKIP state (Saturday / holiday time skipping), clndAsaSeq / clndGozenSeq / clndGogoSeq
 clndFindNextHolidayOrSunday 0017ddf0 inferred inferred: Finds the next Sunday or holiday after today; writes its month and day through the two pointers, returns 0 when there is none before the end of the game year. Evidence: CALLERS: comuSasoi.c the function at 003c2b40 and the function at 003c2ee0 (`if (clndFindNextHolidayOrSunday(&month, &day) == 0)` = no holiday left to invite on) | CODE: starts at tomorrow (datGetDaysSinceApr5() + 1)
 clndIsDateConditionMet 0017e050 inferred inferred: Tests one calendar condition code (a fixed date, a weekday

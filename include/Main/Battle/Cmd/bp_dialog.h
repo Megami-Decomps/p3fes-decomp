@@ -26,7 +26,7 @@ typedef struct BpDialogWork
 
 typedef char BpDialogWork_size_must_be_0x530[sizeof(BpDialogWork) == 0x530 ? 1 : -1];
 
-/* The battle panel dialog's work: func_0025bdf0 (sfl_count.c) stores it, bp_dialog.c's functions work on it. */
+/* The battle panel dialog's work: bpDialogInit (sfl_count.c) stores it, bp_dialog.c's functions work on it. */
 extern BpDialogWork* gBpDialogWork;         // 007ce368
 
 void bpDialogShutdown(void);

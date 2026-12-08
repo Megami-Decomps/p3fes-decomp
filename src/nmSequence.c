@@ -45,11 +45,11 @@ static inline void nmListInsertSorted(NmList* list, u32 id, NmNode* node)
         }
         cur = cur->next;
         if (cur == NULL) {
-            FUN_003c4710(list, list->tail, node);
+            nmListInsertAfter(list, list->tail, node);
             return;
         }
     }
-    FUN_003c4710(list, cur, node);
+    nmListInsertAfter(list, cur, node);
 }
 
 // FUN_003C53E0
@@ -105,7 +105,7 @@ u32 FUN_003c5490(NmContext* ctx)
     while (node != NULL) {
         obj = node->obj;
         if (obj->argB == 0 || obj->argB-- == 0) {
-            NmNode* following = comuDataRemoveAndReleaseNode(ctx, &work->finished, node);
+            NmNode* following = nmListRemoveAndFreeNode(ctx, &work->finished, node);
 
             node = following;
             if (following == NULL) {
@@ -119,7 +119,7 @@ u32 FUN_003c5490(NmContext* ctx)
     while (delayedNode != NULL) {
         obj = delayedNode->obj;
         if (obj->argA == 0 || obj->argA-- == 0) {
-            next = FUN_003c4820(&delayedWork->delayed, delayedNode);
+            next = nmListUnlinkNode(&delayedWork->delayed, delayedNode);
             id = delayedNode->id;
             FUN_003c53e0(&ctx->list, id, delayedNode);
             obj->flags &= ~4;
@@ -132,9 +132,9 @@ u32 FUN_003c5490(NmContext* ctx)
     }
     if ((work->flags & 1) != 0) {
         work->flags &= ~1;
-        comuDataClearList(ctx, &work->delayed);
-        comuDataClearList(ctx, &work->finished);
-        comuDataClearList(ctx, &ctx->list);
+        nmListClear(ctx, &work->delayed);
+        nmListClear(ctx, &work->finished);
+        nmListClear(ctx, &ctx->list);
         return 1;
     }
     if (work->handler(ctx) != 0) {
@@ -155,7 +155,7 @@ u32 FUN_003c5490(NmContext* ctx)
             obj->flags &= ~4;
             obj->flags |= 8;
             listNext = listNode->next;
-            FUN_003c4820(&ctx->list, listNode);
+            nmListUnlinkNode(&ctx->list, listNode);
             nmListInsertSorted(&work->finished, listNode->id, listNode);
             listNode = listNext;
         } else {
@@ -232,7 +232,7 @@ NmContext* FUN_003c58f0(u32 flags, u32 extraSize, s32 itemCount, s32 itemSpacing
     NmContext* ctx;
     NmManager* mgr;
 
-    ctx = FUN_003c44d0(extraSize + 0x48, FUN_003c60c0, FUN_003c60f0, FUN_003c6120);
+    ctx = nmListAllocContext(extraSize + 0x48, FUN_003c60c0, FUN_003c60f0, FUN_003c6120);
     mgr = ctx->work;
     if (extraSize != 0) {
         mgr->work = mgr + 1;
@@ -258,7 +258,7 @@ NmContext* FUN_003c58f0(u32 flags, u32 extraSize, s32 itemCount, s32 itemSpacing
 // FUN_003C5A20
 void FUN_003c5a20(NmContext* ctx)
 {
-    FUN_003c45f0(ctx);
+    nmListDestroyContext(ctx);
 }
 // FUN_003C5A40
 NmNode* FUN_003c5a40(NmContext* ctx, u32 id, u32 workSize, const char* text)
@@ -271,7 +271,7 @@ NmNode* FUN_003c5a40(NmContext* ctx, u32 id, u32 workSize, const char* text)
     if (text != NULL) {
         size += 0x20;
     }
-    node = FUN_003c4910(ctx, id, size);
+    node = nmListAppendNewNode(ctx, id, size);
     item = node->obj;
     if (workSize != 0) {
         item->work = item + 1;

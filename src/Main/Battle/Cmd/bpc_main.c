@@ -2106,7 +2106,7 @@ void bpcDraw(void)
 
 
 // FUN_00248490
-void bpcInit(BpcPanelWork *work)
+void bpmInit(BpcPanelWork *work)
 {
     work->flags = 0;
     sBpc324 = work;

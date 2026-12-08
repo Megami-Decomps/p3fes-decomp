@@ -34,30 +34,30 @@ typedef struct BrCardWork
     SflResourceManager resources;    // 0x0060
     s32 unk_e4;                      // 0x00e4. Number of reserved (non-random) entries
     u8 unk_e8[0xf0 - 0xe8];           // 0x00e8
-    u32 groundMemory[(0x2a50 - 0xf0) / 4]; // 0x00f0. Ground renderer memory (func_00239170)
+    u32 groundMemory[(0x2a50 - 0xf0) / 4]; // 0x00f0. Ground renderer memory (sflGroundInit)
     u32 field2a50;                  // 0x2a50
     u8 reserved2a54[8];
     s32 field2a5c;                  // 0x2a5c
     u8 unk_2a60[0x8e90 - 0x2a60];     // 0x2a60
-    u32 groundWork[(0x95c0 - 0x8e90) / 4]; // 0x8e90 (func_0023d7a0)
-    u8 unk_95c0[0xbcf0 - 0x95c0];     // 0x95c0 (func_00219c90)
-    u8 cameraWork[0x14];              // 0xbcf0 (sflCamera0024d110: SflCameraWork)
-    u8 poseManager[0x20c];            // 0xbd04 (func_0024da00: GcPoseManager)
+    u32 groundWork[(0x95c0 - 0x8e90) / 4]; // 0x8e90 (sflPanelInit)
+    u8 unk_95c0[0xbcf0 - 0x95c0];     // 0x95c0 (gcResInit)
+    u8 cameraWork[0x14];              // 0xbcf0 (sflCameraInit: SflCameraWork)
+    u8 poseManager[0x20c];            // 0xbd04 (gcPoseInit: GcPoseManager)
     SflScriptWork scriptWork;         // 0xbf10
     u8 cameraState[0x10c];             // 0xbf28
     u8 cameraFrom[0x64];               // 0xc034
     u8 cameraTo[0x64];                 // 0xc098
     u32 requestCode;                 // 0xc0fc
     SflCardWork card;                // 0xc100
-    u32 cursorWork[(0x1fd50 - 0x1ed90) / 4]; // 0x1ed90 (sflCursor0025a110)
+    u32 cursorWork[(0x1fd50 - 0x1ed90) / 4]; // 0x1ed90 (sflCursorInit)
     u32 rewardAction;                // 0x1fd50
     u32 rewardValue;                 // 0x1fd54
     u32 rewardPoints;                // 0x1fd58
     s32 retryCount;                 // 0x1fd5c
     SflResultWork result;            // 0x1fd60
-    SflPselWork pselWork;                    // 0x23280 (func_00215a50)
+    SflPselWork pselWork;                    // 0x23280 (sflPselInit)
     SflPselOverlayWork overlay;       // 0x29320
-    SflCountWork countWork;                 // 0x29bf0 (sflCount0025b4a0)
+    SflCountWork countWork;                 // 0x29bf0 (sflCountInit)
     SflPersonaWork personaWork;              // 0x2a200 (sflPersonaInit)
     u32 groundReady;                  // 0x2a210
     u8 unk_2a214[0x2a220 - 0x2a214]; // 0x2a214

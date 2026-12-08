@@ -25,13 +25,13 @@ void FUN_0039f2a0(void);
 void FUN_0039f350(void);
 void FUN_003a3060(s32 stream);
 
-extern u8 *FUN_003c3f40(u32 param_1);
+extern u8 *comuGetEventPlaceName(u32 param_1);
 extern u8 *comuDataGetUltimatePersonaName(int param_1);
 void FUN_003a25f0(s32 stream, s32 enable);
 void FUN_003a2a30(s32 stream);
 void FUN_003a3420(s32 stream, s32 enable);
 void FUN_003a3e90(s32 stream, u32 mask);
-extern u8 *FUN_003c3f80(int param_1);
+extern u8 *comuGetLinkTitle(int param_1);
 extern u8 *func_0013bcb0(s32 param_1, s32 param_2);
 extern s8 FUN_0016dba0(s16 param_1);
 extern u32 FUN_003a51a0(int param_1);
@@ -151,7 +151,7 @@ void FUN_0039ef70(EvtMessageWindow* window, u32 channel, s32 id)
 {
     u8* data;
 
-    data = FUN_003c3f80(id);
+    data = comuGetLinkTitle(id);
     if (evtMessageWindowOpenTest(window)) {
         FUN_003a4220(window->handle, channel, data);
     }
@@ -183,7 +183,7 @@ void FUN_0039f0c0(EvtMessageWindow* window, u32 channel, u8 id)
 {
     u8* data;
 
-    data = FUN_003c3f40(id);
+    data = comuGetEventPlaceName(id);
     if (evtMessageWindowOpenTest(window)) {
         FUN_003a4220(window->handle, channel, data);
     }

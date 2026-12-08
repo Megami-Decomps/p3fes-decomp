@@ -35,7 +35,7 @@ typedef struct BppMainWork
 } BppMainWork;
 typedef char BppMainWork_size_must_be_0x5a70[sizeof(BppMainWork) == 0x5a70 ? 1 : -1];
 
-void bppMain0020ed50(BppMainWork* work);
+void bppMainInit(BppMainWork* work);
 void bppMainEnable(void);
 void bppMainShutdown(void);
 void bppMainUpdate(void);

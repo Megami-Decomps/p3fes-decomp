@@ -67,9 +67,9 @@ void bpTexSetQuadDepth(void* destination, f32 value);
 void func_0021eae0(void* destination, const f32* rect);
 void func_0021eb80(void* destination, const f32* rect);
 
-void bpTexSortVisibleNodes(void);
+void sflCardDraw(void);
 void bpTexBeginRender(void);
-s32 bpTexResetNodes(void);
+s32 sflCardGetRootCount(void);
 void bpTexSetTransitionPending(u32* work);
 void bpTexQueueNodePair(u32 first, u32 second);
 struct SflCardNode* bpTexFindFreeNode(void);

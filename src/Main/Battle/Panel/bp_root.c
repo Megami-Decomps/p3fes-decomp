@@ -43,7 +43,7 @@ void FUN_00251f40(s32 mode);
 void bppMainUpdate(void);
 u32 baiMainIsActive(void);
 void func_00209540(void);
-void func_0023f540(void);
+void biMainUpdate(void);
 void func_002095a0(void);
 void func_00243150(void);
 void func_00242600(void*, u32);
@@ -95,9 +95,8 @@ static KwlnTask* sBtlPanelTask; // 007ce2e4
 void* bpRootUpdateBattlePanelTask(KwlnTask*);
 void* bpRootUpdateBattlePanelDrawTask(KwlnTask*);
 void bcmInit(void*);
-void func_0023f480(void*);
-void FUN_00248490(void*);
-void FUN_0025bdf0(void*);
+void biMainInit(void*);
+void bpDialogInit(void*);
 void FUN_00266eb0(void*);
 void func_0027b5b0(void*);
 void bppMainEnable(void);
@@ -128,13 +127,13 @@ KwlnTask* bpRootCreateTasks(KwlnTask* parent)
     sBtlPanelTask = task;
     bausInit(workData->autoSupport);
     bcmInit(workData->command);
-    bppMain0020ed50(&workData->partyPanels);
+    bppMainInit(&workData->partyPanels);
     bsaMain0020fe20(&workData->analyze);
     bseInit(&workData->selection);
     bpResInit(&workData->resources);
-    func_0023f480(workData->information);
-    FUN_00242c40(&workData->battleCommand);
-    FUN_00248490(workData->messagePanel);
+    biMainInit(workData->information);
+    bpcInit(&workData->battleCommand);
+    bpmInit(&workData->messagePanel);
     bpeInit(&workData->extraPanel);
     basInit(&workData->basWork);
     FUN_0024c100(&workData->resultResources);
@@ -142,7 +141,7 @@ KwlnTask* bpRootCreateTasks(KwlnTask* parent)
     bpTutaInit(&workData->tutaWork);
     bpoInit(&workData->tutorialAdvance);
     bpdInit(&workData->operation);
-    FUN_0025bdf0(workData->dialog);
+    bpDialogInit(workData->dialog);
     FUN_0025cf00(&workData->rush);
     FUN_00266eb0(workData->persona);
     func_0027b5b0(workData->endScreen);
@@ -230,7 +229,7 @@ void* bpRootUpdateBattlePanelDrawTask(KwlnTask* task)
     bsaMainDraw(&work->analyze);
     bpdUpdate();
     func_00209540();
-    func_0023f540();
+    biMainUpdate();
     baiMainDraw();
     func_002095a0();
     bpdDraw();
@@ -244,7 +243,7 @@ void* bpRootUpdateBattlePanelDrawTask(KwlnTask* task)
     {
         func_00243150();
     }
-    func_00241910();
+    biMainDraw();
     bpmDraw();
     bpoDraw();
     bpDialogDraw();
@@ -280,7 +279,7 @@ void bpRootDestroy(KwlnTask* btlPanelTask)
     basShutdown();
     bpeShutdown();
     bpcShutdown();
-    func_0023f500();
+    biMainShutdown();
     bausShutdown();
     bcmDestroy();
     bppMainShutdown();
@@ -618,7 +617,7 @@ u32 bpRootIsLoadingResources(void)
 
 
 /* Create a popup for a unit from a BpRootEffectDesc (kind, values, level).
- * For the unit of the descriptor (asserts btlUnitFindFromId) creates a popup resource (func_00242260) with the kind
+ * For the unit of the descriptor (asserts btlUnitFindFromId) creates a popup resource (biMainAllocSlot) with the kind
  * from desc->flags 1/2/4/8, the unit id, up to two values (flags 0x10/0x20), a count/level and finishes it
  * (func_00242540): the bi_main ... */
 // FUN_001FE650
@@ -634,12 +633,12 @@ void FUN_001FE650(void* descriptor)
     {
         return;
     }
-    resource = func_00242260();
+    resource = biMainAllocSlot();
     if (desc->flags & 1) func_00242320(resource, 0);
     else if (desc->flags & 2) func_00242320(resource, 1);
     else if (desc->flags & 4) func_00242320(resource, 3);
     else if (desc->flags & 8) func_00242320(resource, 2);
-    func_00242a50(resource, desc->unitId);
+    biSlotSetUnit(resource, desc->unitId);
     if (desc->flags & 0x10) func_00242600(resource, desc->value0);
     if (desc->flags & 0x20) func_00242720(resource, desc->value1);
     if (desc->flags & 0x40) func_00242a30(resource);

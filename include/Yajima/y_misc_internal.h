@@ -40,7 +40,7 @@ typedef RwV3d YVec3f;
  * by their inline payloads. The manager embeds its 0x10-byte list at +4. */
 typedef struct NmlistNode {
     union {
-        s32 owner;              /* 0x00 key searched by FUN_003c4b50 */
+        s32 owner;              /* 0x00 key searched by nmListFindNodeById */
         struct {
             u8 kind;            /* 0x00 resource kind when the key is a FclCmbEffItem id */
             u8 index;           /* 0x01 */
@@ -398,7 +398,7 @@ typedef struct FclCmbEffCmdNode {
 
 /* One file of the fusion effect load list (FUN_004177e0). */
 typedef struct FclCmbEffLoadEntry {
-    s16 id;                     /* 0x00 effect id, the key of FUN_003c4b50 */
+    s16 id;                     /* 0x00 effect id, the key of nmListFindNodeById */
     const char *path;           /* 0x04 NULL for the ids that load nothing */
 } FclCmbEffLoadEntry;
 

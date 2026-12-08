@@ -29,7 +29,7 @@ static inline SflCameraNode* sflCameraFindRequiredNode(SflCameraNode* node, s32 
 }
 
 // FUN_0024d110
-void sflCamera0024d110(SflCameraWork* work)
+void sflCameraInit(SflCameraWork* work)
 {
     K_ASSERT(sSflCamera == NULL, 0x42);
     work->flags = 0;
@@ -38,7 +38,7 @@ void sflCamera0024d110(SflCameraWork* work)
 }
 
 // FUN_0024d160
-void sflCamera0024d160(void)
+void sflCameraShutdown(void)
 {
     K_ASSERT(sSflCamera != NULL, 0x3b);
     K_ASSERT(sSflCamera != NULL, 0x4e);
@@ -46,7 +46,7 @@ void sflCamera0024d160(void)
 }
 
 // FUN_0024d1c0
-void sflCamera0024d1c0(void)
+void sflCameraUpdate(void)
 {
     SflCameraWork* work;
     SflCameraNode* node;
@@ -62,7 +62,7 @@ void sflCamera0024d1c0(void)
 }
 
 // FUN_0024d280
-void sflCamera0024d280(RwCamera* camera)
+void sflCameraSetCamera(RwCamera* camera)
 {
     SflCameraWork* work;
 
@@ -73,7 +73,7 @@ void sflCamera0024d280(RwCamera* camera)
 }
 
 // FUN_0024d2e0
-void sflCamera0024d2e0(s32 id, SflCameraNode* node)
+void sflCameraRegisterNode(s32 id, SflCameraNode* node)
 {
     SflCameraWork* work;
 
@@ -133,7 +133,7 @@ SflCameraNode* sflCamera0024d430(s32 id)
 }
 
 // FUN_0024D4C0
-void func_0024d4c0(s32 id)
+void sflCameraActivateNode(s32 id)
 {
     SflCameraWork* work;
     SflCameraNode* node;
@@ -154,6 +154,7 @@ void func_0024d4c0(s32 id)
     }
 }
 
+/* Updates a camera node: reads its poses and computes the position and look-at rotation. */
 // FUN_0024D5E0
 void func_0024d5e0(SflCameraNode* node)
 {
@@ -211,6 +212,7 @@ void func_0024d5e0(SflCameraNode* node)
 
 
 
+/* Writes a camera node's rotation (quaternion) and position into the RwCamera's frame. */
 // FUN_0024D7D0
 void func_0024d7d0(RwCamera* camera, const SflCameraNode* node)
 {
@@ -275,7 +277,7 @@ void func_0024d7d0(RwCamera* camera, const SflCameraNode* node)
 }
 
 // FUN_0024D8D0
-void func_0024d8d0(SflCameraNode* node)
+void sflCameraInitNode(SflCameraNode* node)
 {
     node->type = 1;
     node->posMode = 1;
@@ -287,21 +289,21 @@ void func_0024d8d0(SflCameraNode* node)
 }
 
 // FUN_0024d940
-void sflCamera0024d940(SflCameraNode* node, GcPoseController* pose)
+void sflCameraSetPositionPose(SflCameraNode* node, GcPoseController* pose)
 {
     K_ASSERT(node->type != 0, 0x124);
     node->posPose = pose;
 }
 
 // FUN_0024d9a0
-void sflCamera0024d9a0(SflCameraNode* node, GcPoseController* pose)
+void sflCameraSetTargetPose(SflCameraNode* node, GcPoseController* pose)
 {
     K_ASSERT(node->type != 0, 0x129);
     node->targetPose = pose;
 }
 
 // FUN_0024DA00
-void func_0024da00(GcPoseManager* work)
+void gcPoseInit(GcPoseManager* work)
 {
     work->head = NULL;
     work->tail = NULL;

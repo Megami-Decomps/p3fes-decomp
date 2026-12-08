@@ -42,7 +42,7 @@ u32 FUN_003c6f80(NmContext* ctx);
 s32 FUN_003c6fb0(NmContext* ctx);
 /* 003C7000 forwards the comparator and reserved argument to 003C4FC0.
  * All observed sort callers pass zero in the reserved slot (e.g. 003F9F7C). */
-void FUN_003c4fc0(NmContext* ctx, NmCompareFunc compare, s32 reserved);
+void nmListSort(NmContext* ctx, NmCompareFunc compare, s32 reserved);
 void FUN_003c7000(NmContext* ctx, NmCompareFunc compare, s32 reserved);
 void FUN_003c7270(void);
 void FUN_003c7390(u32 flags);

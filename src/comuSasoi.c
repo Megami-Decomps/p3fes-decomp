@@ -64,6 +64,7 @@ static inline s32 ComuSasoiHasEntry(ComuSasoiState* state, u32 comuId)
     return 0;
 }
 
+/* Maps a romance link's status word to 0..3, the column of its four kind-6 prompts. */
 // FUN_003C2570
 
 
@@ -145,7 +146,7 @@ u32 FUN_003c2630(u32 mode, const s32* excludedIds, s32 excludedCount)
 }
 
 // FUN_003C2770
-ComuSasoiCandidates* FUN_003c2770(void)
+ComuSasoiCandidates* comuSasoiGetCandidates(void)
 {
     return &gComuSasoiCandidates;
 }
@@ -177,6 +178,7 @@ ComuSasoiRule* FUN_003c2780(u32 comuId)
     return NULL;
 }
 
+/* Collects the ids of the social links that may invite the hero on the given date. */
 // FUN_003C28A0
 u32 FUN_003c28a0(u32 month, u32 day, const s32* excludedIds, s32 excludedCount, s32* outIds, s32* outCount)
 {
@@ -254,6 +256,8 @@ u32 FUN_003c2b40(s32* outMonth, s32* outDay)
     return 1;
 }
 
+/* True when a social link is in a state to invite the hero out (open, rank 2..9, not reversed or broken, has an
+ * invitation row, no invitation pending). */
 // FUN_003C2C50
 u32 func_003c2c50(u32 comuId)
 {
@@ -283,6 +287,7 @@ u32 func_003c2c50(u32 comuId)
     return datIsFlagSet(comuId + 0x960) != 1;
 }
 
+/* True when the date slot table reserves today for this link (or for any link). */
 // FUN_003C2DF0
 #pragma opt_loop_invariants on /* measured W161: without it nd 0 -> 82 */
 u32 FUN_003c2df0(u32 comuId)
@@ -314,6 +319,8 @@ u32 FUN_003c2df0(u32 comuId)
 }
 #pragma opt_loop_invariants off
 
+/* Builds the pending invitation of a link for the next day off (kind 7 record + date) in gComuSasoiRequest; returns
+ * it, or NULL when the link cannot invite. */
 // FUN_003C2EE0
 ComuSasoiRequest* FUN_003c2ee0(s32 comuId)
 {
@@ -388,6 +395,7 @@ u32 FUN_003c3120(void)
     return 1;
 }
 
+/* Picks the link that invites the hero today at random among the links that can invite, and prepares its invitation record. */
 // FUN_003C3190
 u32 FUN_003c3190(s32* outComuId)
 {

@@ -89,7 +89,7 @@ typedef struct SflPselWork
 typedef char SflPselWork_size_must_be_0x60a0[
     sizeof(SflPselWork) == 0x60a0 ? 1 : -1];
 
-// 0x8d0 bytes. Overlay panel work area of the persona-change screen (gSflPsel2Work), initialized by sflPsel00260970.
+// 0x8d0 bytes. Overlay panel work area of the persona-change screen (gSflPsel2Work), initialized by sflPselOverlayInit.
 // quad34..quad3a are named after the frame of the persona-change sprite each one shows (sflPsel00260a50).
 typedef struct SflPselOverlayWork
 {
@@ -110,22 +110,22 @@ typedef struct SflPselOverlayWork
 
 typedef char SflPselOverlayWork_size_must_be_0x8d0[sizeof(SflPselOverlayWork) == 0x8d0 ? 1 : -1];
 
-void func_00215a50(SflPselWork* work);
-void func_00215aa0(void);
-void func_00215b00(void);
-void func_00215fc0(void);
-void func_00216800(void);
+void sflPselInit(SflPselWork* work);
+void sflPselShutdown(void);
+void sflPselOpen(void);
+void sflPselUpdate(void);
+void sflPselClose(void);
 u32 func_002168a0(void);
-void func_002168f0(void);
+void sflPselDraw(void);
 void func_002170c0(void);
 void func_002172c0(void);
 void func_00217350(void);
 void func_00217410(u16* ids, s32* count);
 void func_002174d0(u16* ids, s32* count);
-void func_00217590(u16 id);
+void sflPselAddIncomingPersona(u16 personaId);
 void func_00217610(void);
 void func_00217780(void);
-void* func_002180b0(u32 value);
+void* sflPselGetArcanaFrame(u32 arcana);
 void func_00218250(void* glyphs, s32 capacity, u32 value);
 void func_00218310(void* glyph, s32 digit);
 void func_00218370(void* glyphs, s32 capacity, u32 value, const f32* origin);

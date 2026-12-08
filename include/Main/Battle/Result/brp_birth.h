@@ -38,12 +38,12 @@ typedef struct BrpBirthWork
     f32 cameraPos[3];     // 0x0fb0
     u8  unk_fbc[8];       // 0x0fbc
     void* objects[4];     // 0x0fc4
-    u8  cameraWork[0x2730];          // 0x0fd4: func_00219c90 work
+    u8  cameraWork[0x2730];          // 0x0fd4: gcResInit work
     BrpResWork resourceWork;         // 0x3704
     u8  resourceReserved[4];         // 0x372c
     SflResourceManager sflResources; // 0x3730
     u8  unk_37b4[0xc];               // 0x37b4
-    u8  renderWork[0x8da0];          // 0x37c0: func_00239170 work
+    u8  renderWork[0x8da0];          // 0x37c0: sflGroundInit work
     KwlnTask* message;               // 0xc560
     u8  tail[0xc];                   // 0xc564
 } BrpBirthWork;                      // 0xc570

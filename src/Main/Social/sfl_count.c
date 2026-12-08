@@ -36,16 +36,17 @@ typedef struct SflCountFrame
 } SflCountFrame;
 
 // FUN_0025b4b0
-void sflCount0025b4b0(void)
+void sflCountShutdown(void)
 {
     K_ASSERT(gSflCountWork != NULL, 0x2b);
     gSflCountWork = NULL;
 }
 
+/* Starts the countdown panel (three icons that pulse in at frames 90, 120 and 150 and vanish at 180). */
 // FUN_0025B4F0
 
 
-void FUN_0025b4f0(void)
+void sflCountStart(void)
 {
     SflCountWork* work;
     SflCountFrame* frame;
@@ -74,7 +75,7 @@ void FUN_0025b4f0(void)
 }
 
 // FUN_0025b5f0
-void sflCount0025b5f0(void)
+void sflCountFadeOut(void)
 {
     SflCountWork* work;
 
@@ -86,7 +87,7 @@ void sflCount0025b5f0(void)
 
 /* Recovered battle-misc harvest: 0x0025B4F0-0x0025BBF0 */
 // FUN_0025b640
-u32 sflCount0025b640(void)
+u32 sflCountIsActive(void)
 {
     K_ASSERT(gSflCountWork != NULL, 0x2b);
     return gSflCountWork->flags & 1;
@@ -97,8 +98,9 @@ u32 sflCount0025b640(void)
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_arithtransformation off
+/* Per-frame update of the countdown panel (lifetime, fade-out and the three icon pulses). */
 // FUN_0025B690
-void FUN_0025b690(void)
+void sflCountUpdate(void)
 {
     SflCountWork* work;
     RwRaster* icon;
@@ -220,10 +222,11 @@ void FUN_0025b690(void)
 }
 #pragma pop
 
+/* Draws the countdown panel's icons. */
 // FUN_0025BBF0
 
 
-void FUN_0025bbf0(void)
+void sflCountDraw(void)
 {
     SflCountWork* work;
     void* resource;
@@ -262,7 +265,7 @@ void FUN_0025bbf0(void)
 
 
 // FUN_0025bdf0
-void bpDialog0025bdf0(BpDialogWork* work)
+void bpDialogInit(BpDialogWork* work)
 {
     work->flags = 0;
     gBpDialogWork = work;

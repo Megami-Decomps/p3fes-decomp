@@ -212,10 +212,10 @@ void bpd00253410(void)
     work->flags |= 2;
 }
 
-/* Removing this loses FUN_002534d0 (MATCH nd0 -> MISMATCH nd16) - measured W161. */
+/* Removing this loses sflCardInit (MATCH nd0 -> MISMATCH nd16) - measured W161. */
 #pragma opt_loop_invariants on
 // FUN_002534D0
-void FUN_002534d0(void* memory)
+void sflCardInit(void* memory)
 {
     BpdCardWork* work;
     s32 i;

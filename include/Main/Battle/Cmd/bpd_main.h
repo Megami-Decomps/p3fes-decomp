@@ -31,7 +31,7 @@ typedef struct BpdPanelWork
     u8 unk_0b58[8];            // 0x0b58. Pads the area to 0xb60, the size BpRootWork reserves
 } BpdPanelWork;
 typedef char BpdPanelWork_size_must_be_0xb60[sizeof(BpdPanelWork) == 0xb60 ? 1 : -1];
-void FUN_002534d0(void* memory);
+void sflCardInit(void* memory);
 void bpdInit(BpdPanelWork* work);
 void bpdEnable(void);
 void bpdDisable(void);

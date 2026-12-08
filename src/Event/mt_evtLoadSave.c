@@ -60,9 +60,9 @@ void FUN_00391080(EvtSceneSource* source, EvtEventWork* work);
 void FUN_0039e700(EvtEventWork* work);
 void FUN_0039eaa0(EvtEventWork* work);
 void FUN_0039eef0(EvtMessageWindow* window, s32 channel, s32 value);
-u8* FUN_003c3f40(u8 index);
-u8* FUN_003c3f80(s32 socialLink);
-u8* FUN_003c3fe0(s32 socialLink);
+u8* comuGetEventPlaceName(u8 index);
+u8* comuGetLinkTitle(s32 socialLink);
+u8* comuGetLinkShortName(s32 socialLink);
 
 
 /* Region call-cast macros */
@@ -2228,11 +2228,11 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
         if (datHasPendingComuEvent() == 1) {
             comuState = FUN_00172990();
             eventIndex = (u8)comuState->prompts[0].messageId;
-            name = FUN_003c3fe0(comuState->comuId);
+            name = comuGetLinkShortName(comuState->comuId);
             if (name != NULL) {
                 FUN_0039ef30(&work->messageWindow, 5, name);
             }
-            name = FUN_003c3f40(eventIndex);
+            name = comuGetEventPlaceName(eventIndex);
             if (name != NULL) {
                 FUN_0039ef30(&work->messageWindow, 6, name);
             }
@@ -2240,7 +2240,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
         if (FUN_00386e10(work) == 0x328 && FUN_00386e30(work) == 1) {
             comuId = FUN_00172c50(&comuIdOut);
             if (comuId != NULL) {
-                FUN_0039ef30(&work->messageWindow, 0, FUN_003c3fe0(*comuId));
+                FUN_0039ef30(&work->messageWindow, 0, comuGetLinkShortName(*comuId));
             }
         } else if (FUN_00386e10(work) == 0x329 && FUN_00386e30(work) == 1) {
             request = FUN_003c3390();
@@ -2249,11 +2249,11 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
                 if (datIsSocialLinkIdValid(socialLink) == 0) {
                     K_Assert("mt_evtLoadSave.c", 0xcd3);
                 }
-                FUN_0039ef30(&work->messageWindow, 0, FUN_003c3f80(socialLink));
+                FUN_0039ef30(&work->messageWindow, 0, comuGetLinkTitle(socialLink));
                 arcana = datGetSocialLinkArcana(socialLink);
                 FUN_0039ef30(&work->messageWindow, 1, datCalcGetArcanaName(arcana));
                 FUN_0039eef0(&work->messageWindow, 2, datGetSocialLinkLevel(socialLink));
-                FUN_0039ef30(&work->messageWindow, 3, FUN_003c3f40(request->entry.prompts[0].messageId));
+                FUN_0039ef30(&work->messageWindow, 3, comuGetEventPlaceName(request->entry.prompts[0].messageId));
             }
         } else if (FUN_00386e10(work) == 0x336 && FUN_00386e30(work) == 1) {
             timerState = FUN_003c1430();
@@ -2262,18 +2262,18 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
                 if (datIsSocialLinkIdValid(socialLink) == 0) {
                     K_Assert("mt_evtLoadSave.c", 0xcf5);
                 }
-                FUN_0039ef30(&work->messageWindow, 0, FUN_003c3f80(socialLink));
+                FUN_0039ef30(&work->messageWindow, 0, comuGetLinkTitle(socialLink));
                 arcana = datGetSocialLinkArcana(socialLink);
                 FUN_0039ef30(&work->messageWindow, 1, datCalcGetArcanaName(arcana));
                 FUN_0039eef0(&work->messageWindow, 2, datGetSocialLinkLevel(socialLink));
-                FUN_0039ef30(&work->messageWindow, 3, FUN_003c3f40(timerState->prompts[0].messageId));
+                FUN_0039ef30(&work->messageWindow, 3, comuGetEventPlaceName(timerState->prompts[0].messageId));
             }
         } else if (FUN_00386e10(work) == 0x38e && FUN_00386e30(work) == 1) {
             socialLink = datGetActiveSocialLink();
             if (datIsSocialLinkIdValid(socialLink) == 0) {
                 K_Assert("mt_evtLoadSave.c", 0xd14);
             }
-            FUN_0039ef30(&work->messageWindow, 0, FUN_003c3f80(socialLink));
+            FUN_0039ef30(&work->messageWindow, 0, comuGetLinkTitle(socialLink));
             arcana = datGetSocialLinkArcana(socialLink);
             FUN_0039ef30(&work->messageWindow, 1, datCalcGetArcanaName(arcana));
             FUN_0039eef0(&work->messageWindow, 2, datGetSocialLinkLevel(socialLink));

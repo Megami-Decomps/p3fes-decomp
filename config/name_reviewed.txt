@@ -58,12 +58,12 @@ AfPackListAppend 001eefc0 right high honesty-1
 bcmIsCurrentUnitTutorialPending 00208010 unverifiable low honesty-1
 sflResSetSpriteScale 0020d630 partly medium honesty-1
 bcmPanelDraw 0021f410 right high honesty-1
-bpTexSortVisibleNodes 00254b90 wrong medium namerev1 -> sflCardSortVisibleNodes
+sflCardDraw 00254b90 right high w3rev-social
 bpTexFinishNodeStreams 00254e10 wrong medium namerev1 -> sflCardFinishNodeStreams
 bpTexIsReady 00254f20 wrong medium namerev1 -> sflCardIsReady
 bpTexBeginRender 00254f70 wrong medium namerev1 -> sflCardBeginRender
 bpTexEndRender 002550b0 wrong medium namerev1 -> sflCardEndRender
-bpTexResetNodes 00255130 wrong medium namerev1 -> sflCardResetNodes
+sflCardGetRootCount 00255130 right high w3rev-social
 bpTexSetTransitionPending 002551b0 wrong medium namerev1 -> sflCardSetTransitionPending
 bpTexQueueNodePair 002551d0 wrong medium namerev1 -> sflCardQueueNodePair
 bpTexFindFreeNode 00255390 wrong medium namerev1 -> sflCardFindFreeNode
@@ -73,8 +73,8 @@ bpTexQueueNodeRange 00255570 wrong medium namerev1 -> sflCardQueueNodeRange
 bpTexRemoveNodeAt 00255810 wrong medium namerev1 -> sflCardRemoveNodeAt
 bpTexShuffleNodes 00255b20 wrong medium namerev1 -> sflCardShuffleNodes
 bpTexIsShuffleActive 00255f30 wrong medium namerev1 -> sflCardIsShuffleActive
-bpTexStartShuffle 00255f80 wrong medium namerev1 -> sflCardStartShuffle
-bpTexStopShuffle 00255fe0 wrong medium namerev1 -> sflCardStopShuffle
+sflCardStartSelection 00255f80 right high w3rev-social
+sflCardStopSelection 00255fe0 right high w3rev-social
 bpTexGetCurrentNode 00256030 wrong medium namerev1 -> sflCardGetCurrentNode
 bpTexFindNodeById 00256110 wrong medium namerev1 -> sflCardFindNodeById
 bpTexApplyGlobalAlpha 002561e0 wrong medium namerev1 -> sflCardApplyGlobalAlpha

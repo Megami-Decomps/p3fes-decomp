@@ -309,8 +309,8 @@ function compiled both ways (`tools/verify.py FILE --json`, with and without the
   controls agree: callees defined later (`FUN_003c7d50`, `nmMesWindowCurrentAnim` from `FUN_003c74e0`, `FUN_003c6f80` from `FUN_003c6b70`) and
   large earlier callees (`FUN_003c6b70` from `FUN_003c7000`) stay `jal` in retail and in ours. Inlined early-return callees must be written
   with early `return`s: a `result` variable merges the exits and the object comes out 76 bytes short.
-- **`src/comuData.c`: not adopted.** 38 MATCH default, 37 with `-inline auto`: `FUN_003c4910` is lost (it calls `FUN_003c4430` with a `jal` in
-  retail, ours inlines it). Yet `FUN_003c4650` contains `FUN_003c4430`'s body inline (same `K_Assert` line 0x60), so the retail unit is not
+- **`src/comuData.c`: not adopted.** 38 MATCH default, 37 with `-inline auto`: `nmListAppendNewNode` is lost (it calls `nmListAllocNode` with a `jal` in
+  retail, ours inlines it). Yet `FUN_003c4650` contains `nmListAllocNode`'s body inline (same `K_Assert` line 0x60), so the retail unit is not
   uniform: keep the default flags there and write the body out in `FUN_003c4650`.
 - **`src/Main/Battle/Data/datCalc.c`: not adopted.** 120 MATCH default, 117 with `-inline auto`: `FUN_00301690`, `FUN_00302c50` and `FUN_00302d40` are lost because
   they call `FUN_00301030`/`FUN_00301150` (defined earlier) with a `jal` in retail and ours inlines them. Retail inlines those same two callees into
@@ -2156,7 +2156,7 @@ Measured with `tools/probe_subs.py` and landed on `tools/verify.py` MATCH, plaus
 - **An if/else chain on one field is a `switch` when retail tests `beq X,1; beqz X; b END`.** `FUN_0022BF60` (`resource = ...` for `state == 1`, then `state == 0`, nothing for
   any other value) measured nd 121 with `if (state == 1) ... else if (state == 0) ...` (`bne` chain, the note said only labelled jumps could do it) and nd 0 with
   `switch (slot->state) { case 0: ...; break; case 1: ...; break; }`. The case labels are written in value order; mwcc emits the highest first and `beqz` for 0.
-  A second switch on the same field later in a function (`func_0023e970`: `beq 2; beq 1; b`) is a second `switch`, not a ternary (`bne`).
+  A second switch on the same field later in a function (`sflPanelDraw`: `beq 2; beq 1; b`) is a second `switch`, not a ternary (`bne`).
 - **Device slots held by address are per-group locals, not the RW macro.** `RwRenderStateSet(...)` / `RwIm2DRenderTriangle(...)` expand to `rwGlobals.device.* (...)`, which mwcc
   compiles as `lui; lw off(v0); jalr` at every call (`FUN_00226040` nd 366, `FUN_00225040` nd 578). Retail instead keeps `lui/addiu` of the slot's *address* in a saved register per
   draw group and does `lw 0($s); jalr`. Spell that as `RwRenderStateSetFunc* setState = &rwGlobals.device.setRenderState; (*setState)(...)` /

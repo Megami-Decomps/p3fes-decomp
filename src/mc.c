@@ -25,7 +25,7 @@
  * of the module whose __FILE__ literal is "mc.c" (0x7cdaf0). It was filed as src/sce/mc.c, a vendor path, until its
  * Yajima lmap tail (0x421760..) moved to Yajima/y_lmap.c. */
 
-/* Work of one node of the window's list (FUN_003c4910 with a work size of 0x1c). */
+/* Work of one node of the window's list (nmListAppendNewNode with a work size of 0x1c). */
 typedef struct McNodeWork
 {
     s32 slot;                       /* 0x00 argument of the creator (index into the table at gp-0x145c) */
@@ -114,7 +114,7 @@ typedef struct McPosePayload
     s16 unk_04;                     /* 0x04 */
 } McPosePayload;
 
-/* Work object of the window's list context, created by FUN_003c44d0 with a work size of 0x28. */
+/* Work object of the window's list context, created by nmListAllocContext with a work size of 0x28. */
 typedef struct McListWork
 {
     NmContext* context;             /* 0x00 the context that owns this work */
@@ -1677,7 +1677,7 @@ void mcDestroyWndProcTask(KwlnTask* task)
 
     work = kwlnTaskGetWorkData(task);
     fclPanelStreamDestroy(work->resultStream);
-    FUN_003c45f0(work->context);
+    nmListDestroyContext(work->context);
 }
 
 // FUN_00420FE0
@@ -1781,7 +1781,7 @@ void* mcUpdateWndProcTask(KwlnTask* task)
             {
                 work->current = NULL;
             }
-            comuDataRemoveAndReleaseNode(work->context, &work->context->list, entry->node);
+            nmListRemoveAndFreeNode(work->context, &work->context->list, entry->node);
         }
     }
     entry = mcFindOpenNode(work->context);
@@ -1791,7 +1791,7 @@ void* mcUpdateWndProcTask(KwlnTask* task)
         {
             work->current = NULL;
         }
-        comuDataRemoveAndReleaseNode(work->context, &work->context->list, entry->node);
+        nmListRemoveAndFreeNode(work->context, &work->context->list, entry->node);
     }
     return KWLNTASK_CONTINUE;
 }
@@ -1822,7 +1822,7 @@ KwlnTask* func_004214e0(KwlnTask* parent, s32 mode)
     McListWork* work;
     KwlnTask* drawTask;
 
-    context = FUN_003c44d0(0x28, NULL, FUN_00420f60, NULL);
+    context = nmListAllocContext(0x28, NULL, FUN_00420f60, NULL);
     work = context->work;
     work->context = context;
     work->resultStream = fclPanelStreamCreate(work);
@@ -1845,7 +1845,7 @@ void func_004215b0(KwlnTask* task, s32 slot)
     {
         func_00421650(task);
     }
-    created = FUN_003c4910(work->context, work->context->list.count + 1, 0x1c);
+    created = nmListAppendNewNode(work->context, work->context->list.count + 1, 0x1c);
     node = created->obj;
     node->node = created;
     node->slot = slot;

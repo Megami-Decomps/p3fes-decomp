@@ -43,7 +43,7 @@ static const f32 sPbLevelDiffRates[21] = // 00684d70
 
 
 
-/* Removing this loses FUN_001f9680 (MATCH nd0 -> MISMATCH nd57) - measured W161. */
+/* Removing this loses brRewardHasEntry (MATCH nd0 -> MISMATCH nd57) - measured W161. */
 
 
 
@@ -110,6 +110,8 @@ u32 func_001fc720(u8* event)
 
     return result;
 }
+/* Adds friend experience to a party member from an enemy's experience value (scaled by the level difference,
+ * -10..+10, at least 1). */
 // FUN_001FC870
 
 int func_001fc870(u8* event, void* target)
@@ -142,6 +144,7 @@ int func_001fc870(u8* event, void* target)
     brfAddFriendExperience(ev->pcId, (s32)amount);
     return (s32)amount;
 }
+/* Collects the party member's usable HP-restoring skills (Dia family). */
 // FUN_001FC980
 
 
@@ -189,6 +192,7 @@ void func_001fc980(PbPersonaEvent* event, u16* result, s32* count)
     *count = resultCount;
     printf("num_skill : %d\n", resultCount);
 }
+/* Collects the party member's skill cards that would restore HP. */
 // FUN_001FCB30
 void func_001fcb30(u8* event, u32* result, s32* count)
 {
@@ -233,6 +237,7 @@ void func_001fcb30(u8* event, u32* result, s32* count)
 }
 
 
+/* Uses a skill card on a party member and consumes one copy. */
 // FUN_001FCCC0
 void func_001fccc0(u8* src, u8* dst, u32 skillId)
 {
@@ -295,6 +300,7 @@ static inline void pbUseHealSkill(u8* persona, u16 skillId)
  * its own addiu at 0x001FD0D8 before the load, as its twin func_001fd350 does for &gap[i]). */
 #pragma push
 #pragma opt_propagation off
+/* Chooses and casts the best HP-restoring skill. */
 // FUN_001FCE20
 void func_001fce20(u8* persona, u16* skills, s32 count)
 {
@@ -371,6 +377,7 @@ void func_001fce20(u8* persona, u16* skills, s32 count)
 /* measured: func_001fd350 nd 209 -> 0 with opt_propagation off plus the gapEntry pointer (retail forms &gap[i] with a separate addiu before the load). */
 #pragma push
 #pragma opt_propagation off
+/* Chooses and uses the best HP-restoring skill card. */
 // FUN_001FD350
 void func_001fd350(u8* persona, u32* skills, s32 count)
 {

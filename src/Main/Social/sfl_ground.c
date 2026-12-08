@@ -124,9 +124,10 @@ void func_0024a180();
 void func_00249680(void* work);
 
 
+/* Initialises the Shuffle Time background ('ground'): work block, grid indices, quads. */
 // FUN_00239170 NONMATCHING
 #ifdef NON_MATCHING
-void func_00239170(void* memory)
+void sflGroundInit(void* memory)
 {
     // Residual: nd 16/268 B; retail forms the second store base before the next vertex, not after.
     SflGroundWork* work;
@@ -163,7 +164,7 @@ void func_00239170(void* memory)
     sSflGround = work;
 }
 #else
-INCLUDE_ASM("Main/Social/sfl_ground", func_00239170);
+INCLUDE_ASM("Main/Social/sfl_ground", sflGroundInit);
 #endif
 
 void func_002496e0(void* work);
@@ -183,7 +184,7 @@ void func_0023c850();
 
 
 // FUN_00239280
-void sflGround00239280(void)
+void sflGroundShutdown(void)
 {
     K_ASSERT(sSflGround != NULL, 0x87);
     FUN_00249690(sSflGround + 1);
@@ -203,14 +204,15 @@ extern void func_0024a230(void* work, const SflGroundColor* color);
 extern void func_00249c10(void* work);
 
 
-/* measured: func_002392d0 nd 667 -> 0 (opt_loop_invariants alone 182, opt_lifetimes alone 643): the grid loop's
+/* measured: sflGroundUpdate nd 667 -> 0 (opt_loop_invariants alone 182, opt_lifetimes alone 643): the grid loop's
  * invariants (row * 11, the row's y and dy, the 610304.0f operand, 204.0f * backgroundFade, the frame angles) are
  * written inside the loop and hoisted, as retail has them. */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Per-frame update of the animated background of the Shuffle Time screen. */
 // FUN_002392D0
-void func_002392d0(void)
+void sflGroundUpdate(void)
 {
     SflGroundWork* work;
     SflGroundParticle* particle;
@@ -865,7 +867,7 @@ void func_002392d0(void)
 
 /* Draws the Ground screen: the wave grid, banners, particles, ribbons, flash bars and strips. */
 // FUN_0023B990
-void func_0023b990(void)
+void sflGroundDraw(void)
 {
     s32 j;
     SflGroundWork* work;
@@ -1015,7 +1017,7 @@ void func_0023c280(void)
     for (i = 0; i < 6; i++) {
         func_0023c3a0(&work->banner[i]);
     }
-    func_0023d2a0();
+    sflGroundInitParticles();
     func_0023d650();
     work->mode = 1;
     work->timer = 0;
@@ -1032,6 +1034,7 @@ u32 sflGround0023c350(void)
 
 /* Removing this loses FUN_0023c3a0 (MATCH nd0 -> MISMATCH nd34) - measured W161. */
 #pragma opt_loop_invariants on
+/* Initialises one banner (two quads from ground raster 1). */
 // FUN_0023C3A0
 void func_0023c3a0(void* destination)
 {
@@ -1084,6 +1087,7 @@ extern void bpTexSetQuadCorners(void* destination, const f32* layout);
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Places and rotates a banner at a position along a direction with a scale. */
 // FUN_0023C520
 void func_0023c520(SflGroundBanner* banner, const SflGroundVec2* position,
                    const SflGroundVec2* direction, const SflGroundVec2* scale)
@@ -1184,6 +1188,7 @@ void func_0023c8c0(void* vertices)
 /* Keep the strip base live across each texture-coordinate update (nd 90 -> 0). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Starts ribbon / strip effect A of the background (mode 3). */
 // FUN_0023CA10
 void func_0023ca10(void)
 {
@@ -1259,6 +1264,7 @@ u32 sflGround0023cd50(void)
 /* Keep the strip base live across each texture-coordinate update (nd 90 -> 0). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Starts ribbon / strip effect B of the background (mode 4). */
 // FUN_0023CDA0
 void func_0023cda0(void)
 {
@@ -1369,14 +1375,15 @@ void sflGround0023d240(void)
 
     K_ASSERT(sSflGround != NULL, 0x87);
     work = sSflGround;
-    func_0023d2a0();
+    sflGroundInitParticles();
     func_0023d650();
     work->stage = 0;
     work->mode = 5;
 }
 
+/* Initialises the 48 background particles with random lifetimes, kinds and paths. */
 // FUN_0023D2A0
-void func_0023d2a0(void)
+void sflGroundInitParticles(void)
 {
     SflGroundWork* work;
     SflGroundViewport* viewport;
@@ -1425,6 +1432,7 @@ void func_0023d2a0(void)
 /* Measured: keep the grid row index and device base across the vertex loop (nd 100 -> 0). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Initialises the background quad and the 9 x 11 vertex grid (white). */
 // FUN_0023D650
 void func_0023d650(void)
 {
@@ -1475,7 +1483,7 @@ void func_0023d650(void)
 
 
 // FUN_0023D7A0
-void func_0023d7a0(void* work)
+void sflPanelInit(void* work)
 {
     SflPanelWork* panel = work;
 

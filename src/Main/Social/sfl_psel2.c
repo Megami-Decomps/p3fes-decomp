@@ -28,12 +28,13 @@ extern void bpTexSetQuadColor(void* destination, const u8* color);
 
 
 // FUN_00260a10
-void sflPsel00260a10(void)
+void sflPselOverlayShutdown(void)
 {
     K_ASSERT(gSflPsel2Work != NULL, 0x57);
     gSflPsel2Work = NULL;
 }
 
+/* Opens the overlay panels behind the persona list. */
 // FUN_00260a50
 void sflPsel00260a50(void)
 {
@@ -109,7 +110,7 @@ void sflPsel00260c70(void)
 }
 
 // FUN_00260cd0
-u32 sflPsel00260cd0(void)
+u32 sflPselOverlayIsAnimating(void)
 {
     K_ASSERT(gSflPsel2Work != NULL, 0x57);
     return (gSflPsel2Work)->flags & 2;
@@ -143,6 +144,7 @@ void sflPselAdvanceOpenFrames(void)
     sflPselDrawFrame();
 }
 
+/* Draws the overlay panels of the persona list screen (frames of the persona change sprite) with the 2D render states set. */
 // FUN_00260E00
 void sflPselDrawScreen(void)
 {
@@ -231,6 +233,8 @@ void sflPselDrawScreen(void)
     }
 }
 
+/* Rebuilds the geometry (rectangles, colours, corners, depths) of the overlay quads of the persona list screen from
+ * the overlay's mode and frame. */
 // FUN_00261480
 void sflPselDrawFrame(void)
 {
@@ -567,11 +571,11 @@ void sflPselDrawFrame(void)
 }
 
 
-/* opt_lifetimes on: func_00215b00 nd765 -> nd748, object 1216 -> 1212/1216; measured W328. */
+/* opt_lifetimes on: sflPselOpen nd765 -> nd748, object 1216 -> 1212/1216; measured W328. */
 
 
 
-/* opt_lifetimes on: func_002168f0 nd777 -> nd716, object 1992 -> 1992/2000; measured W328. */
+/* opt_lifetimes on: sflPselDraw nd777 -> nd716, object 1992 -> 1992/2000; measured W328. */
 
 
 

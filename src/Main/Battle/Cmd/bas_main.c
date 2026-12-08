@@ -58,10 +58,10 @@ void func_0024a7f0(void)
     BrpBirthWork* work;
 
     work = (BrpBirthWork*)BRP_BIRTH_ALLOC(0xC570, 0x40000);
-    func_00219c90(work->cameraWork);
+    gcResInit(work->cameraWork);
     sflResInit(&work->sflResources);
     brpRes0024ba30(&work->resourceWork);
-    func_00239170(work->renderWork);
+    sflGroundInit(work->renderWork);
     work->flags = 0;
     work->state = 0;
     gBrpBirthWork = work;

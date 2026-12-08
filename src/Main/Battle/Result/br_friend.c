@@ -37,9 +37,9 @@
 
 
 
-/* W389 measured sflResult001f9170 opt_lifetimes on: nd 471 -> 465; object 1212/1216 -> 1212/1216. */
+/* W389 measured brRewardCupCardIsUseful opt_lifetimes on: nd 471 -> 465; object 1212/1216 -> 1212/1216. */
 
-/* Removing this loses FUN_001f9680 (MATCH nd0 -> MISMATCH nd57) - measured W161. */
+/* Removing this loses brRewardHasEntry (MATCH nd0 -> MISMATCH nd57) - measured W161. */
 
 
 
@@ -51,11 +51,11 @@ extern void func_00275a80(void);
 extern void func_00276920(void);
 extern void brpParamShutdown(void);
 extern void func_00275a90(void);
-extern void func_00215fc0(void);
-extern u32 sflCount0025b640(void);
-extern void sflCount0025b5f0(void);
-extern void func_002168f0(void);
-extern void func_00215aa0(void);
+extern void sflPselUpdate(void);
+extern u32 sflCountIsActive(void);
+extern void sflCountFadeOut(void);
+extern void sflPselDraw(void);
+extern void sflPselShutdown(void);
 extern void sflScriptClearWork(void);
 extern void sflDataSetupLayoutPanel(void *);
 extern void sflDataSetupFramePanel(void *);
@@ -65,10 +65,10 @@ extern void sflResSetSpriteScale(void *, const f32 *);
 extern void sflResSetSpriteRotation(void *, const f32 *);
 extern void func_0020ac90(void *);
 extern void *sflResGetBaseSpriteData(void);
-extern void func_00217590(u16);
-extern void func_00215b00(void);
+extern void sflPselAddIncomingPersona(u16);
+extern void sflPselOpen(void);
 extern void sflResRequestBaseArchive(void);
-extern u32 func_0021a120(void);
+extern u32 gcResHasPendingRequests(void);
 extern void *sflResGetBaseDataFile(s32);
 extern void datSetMoney(u32);
 extern u32 sflCard00259380(void);

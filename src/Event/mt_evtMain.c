@@ -1317,8 +1317,8 @@ extern u32 mtMiscPlayCue(s32 cueId);
 extern u32 mtMiscStopSoundChannel(s16 channel, int fadeFrames);
 extern void FUN_003bcc80(s32 kind);
 extern void FUN_003bcbf0(u16 first, s16 second);
-extern u8* FUN_003c3f40(u32 slot);
-extern u8* FUN_003c3fe0(s32 socialLink);
+extern u8* comuGetEventPlaceName(u32 placeId);
+extern u8* comuGetLinkShortName(s32 socialLink);
 extern void FUN_0039eef0(EvtMessageWindow* window, s32 channel, s32 value);
 // FUN_00363030
 void FUN_00363030(EvtNode* node, EvtChildNode* child, s32 frame, EvtEventWork* work)
@@ -1573,16 +1573,16 @@ void FUN_00363030(EvtNode* node, EvtChildNode* child, s32 frame, EvtEventWork* w
                     const u8* linkText;
 
                     FUN_0039eef0(&work->messageWindow, 7, request->day);
-                    dayName = Day_GetCurrentDayString(request->month, request->day);
+                    dayName = comuDataGetWeekdayName(request->month, request->day);
                     if (dayName != NULL) {
                         FUN_0039ef30(&work->messageWindow, 8, dayName);
                     }
-                    eventText = FUN_003c3f40(FUN_003bea20(0, &request->entry) & 0xff);
+                    eventText = comuGetEventPlaceName(FUN_003bea20(0, &request->entry) & 0xff);
                     if (eventText != NULL) {
                         FUN_0039ef30(&work->messageWindow, 9, eventText);
                     }
                     if (FUN_00172c50(&outLinkId) != 0) {
-                        linkText = FUN_003c3fe0(outLinkId);
+                        linkText = comuGetLinkShortName(outLinkId);
                         if (linkText != NULL) {
                             FUN_0039ef30(&work->messageWindow, 0xa, linkText);
                         }

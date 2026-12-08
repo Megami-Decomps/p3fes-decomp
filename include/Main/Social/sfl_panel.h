@@ -24,16 +24,16 @@ typedef struct SflPanelWork
 } SflPanelWork;
 
 void sflPanel0023f430(void);
-void func_0023d7b0(void);
+void sflPanelShutdown(void);
 void sflPanel0023d870(void);
-void func_0023e970(void);
+void sflPanelDraw(void);
 void sflPanel0023f3e0(void);
 void func_0023d7f0(void);
-void func_0023d8f0(void);
+void sflPanelUpdate(void);
 void func_0023ee50(void);
 void func_0023f010(void);
 void func_0023f1d0(void);
-u32 sflPanel0023f390(void);
+u32 sflPanelIsAnimating(void);
 
 /* sfl_panel's work: sfl_ground.c's init stores it, sfl_panel.c's functions work on it */
 extern SflPanelWork* gSflPanelWork;      // 007ce318

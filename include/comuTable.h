@@ -72,8 +72,8 @@ typedef struct ComuDayEvent
     s16 entryIds[4]; // 0x04. Up to four (id, value) entries; both readers walk the first progress + 2 of them. The script reads
                      // the ids as social link ids; FUN_00173040 hands out what they name (4000 and up are items, below are equipment)
     u8 entryValues[4]; // 0x0c. The rank each link needs (script), or how many of that id to hand out (FUN_00173040)
-    u32 values[3];  // 0x10
-    u16 nameIdx;    // 0x1c
+    u32 prices[3];  // 0x10. Price of each of the three offered items (shown in message variables 5..7; datRegisterDayEvent pays it from the money)
+    u16 pitchIdx;   // 0x1c. Which sales pitch text the TV shopping show reads out (comuDataGetDayEventPitch, 1..5)
     u8 unk_1e[2];   // 0x1e
 } ComuDayEvent;
 typedef char ComuDayEvent_sizeof[(sizeof(ComuDayEvent) == 0x20) ? 1 : -1];

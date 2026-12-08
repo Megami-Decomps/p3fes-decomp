@@ -15,11 +15,11 @@ typedef struct SflCountWork
     BcmPanelSlot fixedSlots[3];    // 0x310: fixed quad beneath each animated slot
 } SflCountWork;
 typedef char SflCountWork_size_must_be_0x610[sizeof(SflCountWork) == 0x610 ? 1 : -1];
-void FUN_0025b4f0(void);
-void FUN_0025bbf0(void);
-void FUN_0025b690(void);
-void sflCount0025b5f0(void);
-u32 sflCount0025b640(void);
+void sflCountStart(void);
+void sflCountDraw(void);
+void sflCountUpdate(void);
+void sflCountFadeOut(void);
+u32 sflCountIsActive(void);
 
 /* sfl_count's work: sfl_cursor.c's init stores it, sfl_count.c's functions work on it */
 extern SflCountWork* gSflCountWork;               // 007ce364

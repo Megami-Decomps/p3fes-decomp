@@ -49,19 +49,19 @@ struct SflCameraNode
 typedef char SflCameraNode_size_must_be_0x10c[
     sizeof(SflCameraNode) == 0x10c ? 1 : -1];
 
-void sflCamera0024d110(SflCameraWork* work);
-void sflCamera0024d160(void);
-void sflCamera0024d1c0(void);
-void sflCamera0024d280(RwCamera* camera);
-void sflCamera0024d2e0(s32 id, SflCameraNode* node);
+void sflCameraInit(SflCameraWork* work);
+void sflCameraShutdown(void);
+void sflCameraUpdate(void);
+void sflCameraSetCamera(RwCamera* camera);
+void sflCameraRegisterNode(s32 id, SflCameraNode* node);
 u32 sflCamera0024d3b0(s32 id);
 SflCameraNode* sflCamera0024d430(s32 id);
-void func_0024d4c0(s32 id);
+void sflCameraActivateNode(s32 id);
 void func_0024d5e0(SflCameraNode* node);
 void func_0024d7d0(RwCamera* camera, const SflCameraNode* node);
-void func_0024d8d0(SflCameraNode* node);
-void sflCamera0024d940(SflCameraNode* node, GcPoseController* pose);
-void sflCamera0024d9a0(SflCameraNode* node, GcPoseController* pose);
-void func_0024da00(GcPoseManager* work);
+void sflCameraInitNode(SflCameraNode* node);
+void sflCameraSetPositionPose(SflCameraNode* node, GcPoseController* pose);
+void sflCameraSetTargetPose(SflCameraNode* node, GcPoseController* pose);
+void gcPoseInit(GcPoseManager* work);
 
 #endif

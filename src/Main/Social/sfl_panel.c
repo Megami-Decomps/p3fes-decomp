@@ -10,14 +10,13 @@
 
 /* This owner begins at 0x0023D7A0; 0x0023F480 switches to bi_main.c/DAT_007CE31C. */
 
-u32 func_00255130();
 float sinf(float);
 float cosf(float);
 void func_0023dac0(void);
 
 
 // FUN_0023D7B0
-void func_0023d7b0(void)
+void sflPanelShutdown(void)
 {
     K_ASSERT(gSflPanelWork != NULL, 0x7f);
     gSflPanelWork = NULL;
@@ -45,8 +44,9 @@ void sflPanel0023d870(void)
     work->flags &= 0xfffffffe;
 }
 
+/* Per-frame update of the info panel animation (mode 0 also dollies the camera). */
 // FUN_0023d8f0
-void func_0023d8f0(void)
+void sflPanelUpdate(void)
 {
     SflPanelWork* work;
     float t;
@@ -117,6 +117,7 @@ extern f32 gSflPanelGlowAngle;
  * retail's f20-f24 assignment: 157 -> 0 together with the `t` locals, which fix the operand evaluation order. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Rebuilds the panel's quads (base, secondary, effect, glow) for the current mode and frame. */
 // FUN_0023DAC0
 void func_0023dac0(void)
 {
@@ -378,16 +379,17 @@ void func_0023dac0(void)
 #pragma pop
  
 
+/* Draws the info panel. */
 // FUN_0023E970
-void func_0023e970(void)
+void sflPanelDraw(void)
 {
-    SflPanelWork* panel;
+    SflPanelWork* work;
     RwRaster* texture;
     s32 i;
 
     K_ASSERT(gSflPanelWork != NULL, 0x7f);
-    panel = gSflPanelWork;
-    K_ASSERT(panel->flags & 1, 0x29b);
+    work = gSflPanelWork;
+    K_ASSERT(work->flags & 1, 0x29b);
 
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
     RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
@@ -396,16 +398,16 @@ void func_0023e970(void)
     RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
     RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
 
-    switch (panel->mode) {
+    switch (work->mode) {
     case 0: {
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflResGetBaseRaster(0));
-        RwIm2DRenderTriangle(panel->base.vertices, 4, 0, 1, 2);
-        RwIm2DRenderTriangle(panel->base.vertices, 4, 0, 2, 3);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflResGetBaseSecondaryRaster(panel->slot - 1));
-        RwIm2DRenderTriangle(panel->secondary.vertices, 4, 0, 1, 2);
-        RwIm2DRenderTriangle(panel->secondary.vertices, 4, 0, 2, 3);
+        RwIm2DRenderTriangle(work->base.vertices, 4, 0, 1, 2);
+        RwIm2DRenderTriangle(work->base.vertices, 4, 0, 2, 3);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflResGetBaseSecondaryRaster(work->slot - 1));
+        RwIm2DRenderTriangle(work->secondary.vertices, 4, 0, 1, 2);
+        RwIm2DRenderTriangle(work->secondary.vertices, 4, 0, 2, 3);
         break;
     }
     case 1:
@@ -415,14 +417,14 @@ void func_0023e970(void)
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflResGetEffectRaster(0));
         for (i = 0; i < 2; i++) {
-            SflPanelQuad* quad = &panel->effect[i];
+            SflPanelQuad* quad = &work->effect[i];
 
             RwIm2DRenderTriangle(quad->vertices, 4, 0, 1, 2);
             RwIm2DRenderTriangle(quad->vertices, 4, 0, 2, 3);
         }
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
 
-        switch (panel->mode) {
+        switch (work->mode) {
         case 1:
             texture = sflResGetEffectRaster(1);
             break;
@@ -433,24 +435,25 @@ void func_0023e970(void)
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texture);
-        RwIm2DRenderTriangle(panel->glow[2].vertices, 4, 0, 1, 2);
-        RwIm2DRenderTriangle(panel->glow[2].vertices, 4, 0, 2, 3);
+        RwIm2DRenderTriangle(work->glow[2].vertices, 4, 0, 1, 2);
+        RwIm2DRenderTriangle(work->glow[2].vertices, 4, 0, 2, 3);
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texture);
-        RwIm2DRenderTriangle(panel->glow[1].vertices, 4, 0, 1, 2);
-        RwIm2DRenderTriangle(panel->glow[1].vertices, 4, 0, 2, 3);
+        RwIm2DRenderTriangle(work->glow[1].vertices, 4, 0, 1, 2);
+        RwIm2DRenderTriangle(work->glow[1].vertices, 4, 0, 2, 3);
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texture);
-        RwIm2DRenderTriangle(panel->glow[0].vertices, 4, 0, 1, 2);
-        RwIm2DRenderTriangle(panel->glow[0].vertices, 4, 0, 2, 3);
+        RwIm2DRenderTriangle(work->glow[0].vertices, 4, 0, 1, 2);
+        RwIm2DRenderTriangle(work->glow[0].vertices, 4, 0, 2, 3);
         break;
     default:
         break;
     }
 }
 
+/* Starts the panel's opening animation (mode 0), labelled with the number of cards. */
 // FUN_0023ee50
 void func_0023ee50(void)
 {
@@ -464,7 +467,7 @@ void func_0023ee50(void)
     float height;
     K_ASSERT(gSflPanelWork != NULL, 0x7f);
     work = gSflPanelWork;
-    selection = func_00255130();
+    selection = sflCardGetRootCount();
     origin.x = 0.0f;
     origin.y = 0.0f;
     origin.z = 0.0f;
@@ -498,6 +501,7 @@ void func_0023ee50(void)
     sdkSndStartStream(1, 0, 6, 0);
 }
 
+/* Starts the panel's glow animation, variant A (mode 1). */
 // FUN_0023f010
 void func_0023f010(void)
 {
@@ -565,6 +569,7 @@ void func_0023f010(void)
     func_0023dac0();
 }
 
+/* Starts the panel's glow animation, variant B (mode 2). */
 // FUN_0023f1d0
 void func_0023f1d0(void)
 {
@@ -623,7 +628,7 @@ void func_0023f1d0(void)
 }
 
 // FUN_0023F390
-u32 sflPanel0023f390(void)
+u32 sflPanelIsAnimating(void)
 {
     K_ASSERT(gSflPanelWork != NULL, 0x7f);
     return gSflPanelWork->flags & 2;

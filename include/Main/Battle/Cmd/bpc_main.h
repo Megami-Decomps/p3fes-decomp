@@ -64,9 +64,9 @@ typedef char BpcPanelWork_size_must_be_0x610[
     sizeof(BpcPanelWork) == 0x610 ? 1 : -1];
 
 extern BpcPanelWork* sBpc324; // 007ce324
-/* The battle command target panel: bi_main.c's FUN_00242c40 stores it, bpcShutdown clears it, bpc_main.c works on it */
+/* The battle command target panel: bi_main.c's bpcInit stores it, bpcShutdown clears it, bpc_main.c works on it */
 extern BpcWork* gBpcWork; // 007ce320
-void FUN_00242c40(BpcWork* work);
+void bpcInit(BpcWork* work);
 
 void bpcSelectUnit(u32 unitId);
 u32 bpcGetSelectedUnitId(void);

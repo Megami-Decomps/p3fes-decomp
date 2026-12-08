@@ -73,6 +73,9 @@ void sflResInit(SflResourceManager* work)
 #pragma opt_lifetimes on
 #pragma opt_loop_invariants on
 #pragma opt_dead_assignments off
+/* Per-frame loader of the Shuffle Time resources: when a CD request finishes it builds the base rasters
+ * (func_0021b4a0), the ground and effect rasters, the tutorial files and the persona change sprite, then destroys the
+ * request. */
 // FUN_0020D820
 void sflResUpdate(void)
 {
@@ -267,6 +270,8 @@ u32 sflResIsBaseArchivePending(void)
     return (sSflRes)->requestFlags & 1;
 }
 
+/* Releases the Shuffle Time resources (tutorial files, base / ground / effect rasters, persona change sprite) and
+ * clears the work. */
 // FUN_0020E030
 void sflResShutdown(void)
 {
@@ -562,7 +567,7 @@ void sflResDestroyPersonaChangeSprite(void)
     work->loadedFlags &= 0xffffffef;
 }
 // FUN_0020ed50
-void bppMain0020ed50(BppMainWork* work)
+void bppMainInit(BppMainWork* work)
 {
     work->flags = 0;
     work->entryCount = 0;

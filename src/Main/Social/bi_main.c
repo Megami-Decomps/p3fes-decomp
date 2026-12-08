@@ -94,7 +94,7 @@ void func_002428f0(void* glyph, s32 digit);
 
 
 
-/* Removing this loses func_0023f480 (MATCH nd0 -> MISMATCH nd15) - measured W161. */
+/* Removing this loses biMainInit (MATCH nd0 -> MISMATCH nd15) - measured W161. */
 #pragma optimization_level 1
 
 
@@ -121,7 +121,7 @@ typedef unsigned int ulong;
 #pragma optimization_level 2
 #pragma opt_loop_invariants on
 // FUN_0023F480
-void func_0023f480(BiMainWork* work)
+void biMainInit(BiMainWork* work)
 {
     s32 i;
 
@@ -135,18 +135,18 @@ void func_0023f480(BiMainWork* work)
 #pragma optimization_level 2
 
 // FUN_0023F500
-void func_0023f500(void)
+void biMainShutdown(void)
 {
     K_ASSERT(sBiMain != NULL, 0x8a);
     sBiMain = NULL;
 }
 
 #pragma push
-/* measured: opt_loop_invariants on, func_0023f540 nd 723 -> 22 (the corner-loop constants are hoisted) */
+/* measured: opt_loop_invariants on, biMainUpdate nd 723 -> 22 (the corner-loop constants are hoisted) */
 #pragma opt_loop_invariants on
 /* Battle-information panel draw: slot ticking, then per-mode sprites (0/1 base + two overlays, 3 single sprite, 2 three-stage sequence) and the two digit rows. */
 // FUN_0023F540
-void func_0023f540(void)
+void biMainUpdate(void)
 {
     // measured: opt_loop_invariants on (file-level push above) 723 -> 22 edit instructions, 22 -> 0 with the in-place slide-in distance (`travel` holds the progress, then the distance: the quotient is the variable's first value, so 50.0f loads before 1.0f as retail has it); the corner loops use `a += c` (variable-first add.s, `a = a + c` emits constant-first); each corner loop has its own block-scoped counter (one shared counter costs 56 edit instructions per loop); declaration order of atlas, holdEnd, j, digit and of the f32 pairs (slideX/travel before digitAlpha/digitDrop, x and y last) is the colouring order, found with tools/ra_want.py.
     u8 color[4];
@@ -861,8 +861,9 @@ void func_0023f540(void)
 }
 #pragma pop
 
+/* Draws the battle info slots. */
 // FUN_00241910
-void func_00241910(void)
+void biMainDraw(void)
 {
     BiMainWork* work;
     void* frame;
@@ -1022,14 +1023,14 @@ void func_00241910(void)
     }
 }
 
-/* Removing this loses func_00242260 (MATCH nd0 -> MISMATCH nd18) - measured W161. */
+/* Removing this loses biMainAllocSlot (MATCH nd0 -> MISMATCH nd18) - measured W161. */
 #pragma optimization_level 1
-/* measured: func_00242260 nd 77 -> 0; hoist the typed slot size and test the inactive bit. */
+/* measured: biMainAllocSlot nd 77 -> 0; hoist the typed slot size and test the inactive bit. */
 #pragma push
 #pragma optimization_level 2
 #pragma opt_loop_invariants on
 // FUN_00242260
-BiSlot* func_00242260(void)
+BiSlot* biMainAllocSlot(void)
 {
     s32 i;
     BiSlot* slot;
@@ -1052,6 +1053,7 @@ BiSlot* func_00242260(void)
 #pragma pop
 #pragma optimization_level 2
 
+/* Chooses the sprite layout (mode 0..3) of a battle info slot. */
 // FUN_00242320
 void func_00242320(void* work, s32 mode)
 {
@@ -1107,6 +1109,7 @@ void func_00242320(void* work, s32 mode)
 
 /* Removing this loses func_00242540 (MATCH nd0 -> MISMATCH nd131), newly over-window 184/192 -> 200/192 - measured W161. */
 #pragma optimization_level 1
+/* Initialises the two effect quads (red) of a battle info slot. */
 // FUN_00242540
 void func_00242540(void* work)
 {
@@ -1138,6 +1141,7 @@ void func_00242540(void* work)
 
 /* Removing this loses func_00242600 (MATCH nd0 -> MISMATCH nd208), newly over-window 284/288 -> 300/288; loses func_00242720 (MATCH nd0 -> MISMATCH nd208), newly over-window 284/288 -> 300/288 - measured W161. */
 #pragma optimization_level 1
+/* Sets the first number shown by a battle info slot (sign, up to 99999). */
 // FUN_00242600
 void func_00242600(void* work, s32 value)
 {
@@ -1174,6 +1178,7 @@ void func_00242600(void* work, s32 value)
     func_00242840(glyphs, capacity, displayValue);
 }
 
+/* Sets the second number shown by a battle info slot. */
 // FUN_00242720
 void func_00242720(void* work, s32 value)
 {
@@ -1256,7 +1261,7 @@ void func_00242a30(BiSlot* slot)
 }
 
 // FUN_00242A50
-void func_00242a50(BiSlot* slot, u32 unitId)
+void biSlotSetUnit(BiSlot* slot, u32 unitId)
 {
     slot->unitId = unitId;
 }
@@ -1342,7 +1347,7 @@ void func_00242c20(void* work, u32 leftValue, u32 rightValue)
     slot->rightValue = rightValue;
 }
 // FUN_00242C40
-void FUN_00242c40(BpcWork* work)
+void bpcInit(BpcWork* work)
 {
     work->flags = 0;
     work->selectedCount = 0;

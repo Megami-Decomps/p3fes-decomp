@@ -2409,7 +2409,7 @@ u32 FUN_00159900(CampMenuDrawItem* items, MaestroBlobNode** resources, s32 count
 
 
 
-extern u8* FUN_003c3fe0(s32 socialLink);
+extern u8* comuGetLinkShortName(s32 socialLink);
 extern u32 clndIsHolidayOrSundayAt(s16 daysSinceApr5);
 extern char* strcpy(char* dest, const char* source);
 extern char* strcat(char* dest, const char* source);
@@ -2536,7 +2536,7 @@ void func_001599f0(CampMenuDrawItem* item, MaestroBlobNode** resources, s32 mode
             if (event->month == month && event->day == day) {
                 const char* linkName;
                 strcpy(text, sCampCalendarMeetPrefix);
-                linkName = (const char*)FUN_003c3fe0(event->linkId);
+                linkName = (const char*)comuGetLinkShortName(event->linkId);
                 strcat(text, linkName);
                 FUN_003b2cb0((s32)item->x, (s32)(2.0f + (item->y + (f32)(row * 28))),
                              0.0f, alpha, 10, 1, text, 0x10, 0);

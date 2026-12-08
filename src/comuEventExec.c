@@ -54,7 +54,7 @@ extern u32 datIsSocialLinkIdValid(s16 socialLink);
  * player to choose between `*answerCount` prompts when `allowAnswers` is set.
  * Retail's state-1 dispatch has eight distinct jump-table targets (the kinds' bodies are identical but for kind 1), so the bodies stay separate. */
 // FUN_003C33C0
-u32 FUN_003c33c0(ComuSasoiCandidate* record, s32* answerCount, s32 allowAnswers)
+u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAnswers)
 {
     s32 state;
     s32 step;
@@ -463,7 +463,7 @@ u32 func_003c3e80(ComuSasoiCandidate *event)
   ComuSasoiPrompt *answer;
 
   answerCount = 0;
-  if (FUN_003c33c0(event, &answerCount,
+  if (comuEventExecStep(event, &answerCount,
                    event->state == 2 && FUN_003bf130() == 1) == 1) {
     if (answerCount != 0) {
       answer = &event->prompts[answerCount - 1];
@@ -478,11 +478,11 @@ u32 func_003c3e80(ComuSasoiCandidate *event)
 // FUN_003C3F40
 
 
-u8 *FUN_003c3f40(u32 slot)
+u8 *comuGetEventPlaceName(u32 placeId)
 {
   int index;
 
-  index = slot & 0xff;
+  index = placeId & 0xff;
   if (index >= 0x2a) {
     return 0;
   }
@@ -493,7 +493,7 @@ u8 *FUN_003c3f40(u32 slot)
 // FUN_003C3F80
 
 
-u8* FUN_003c3f80(s32 socialLink)
+u8* comuGetLinkTitle(s32 socialLink)
 {
   u8* result;
 
@@ -512,7 +512,7 @@ u8* FUN_003c3f80(s32 socialLink)
 // FUN_003C3FE0
 
 
-u8* FUN_003c3fe0(s32 socialLink)
+u8* comuGetLinkShortName(s32 socialLink)
 {
   u8* result;
 

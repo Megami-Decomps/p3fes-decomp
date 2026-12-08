@@ -49,9 +49,9 @@ extern u8* iGpffffb7ac;
 
 
 
-/* W389 measured sflResult001f9170 opt_lifetimes on: nd 471 -> 465; object 1212/1216 -> 1212/1216. */
+/* W389 measured brRewardCupCardIsUseful opt_lifetimes on: nd 471 -> 465; object 1212/1216 -> 1212/1216. */
 
-/* Removing this loses FUN_001f9680 (MATCH nd0 -> MISMATCH nd57) - measured W161. */
+/* Removing this loses brRewardHasEntry (MATCH nd0 -> MISMATCH nd57) - measured W161. */
 
 
 

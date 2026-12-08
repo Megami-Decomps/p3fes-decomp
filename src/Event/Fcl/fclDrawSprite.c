@@ -773,7 +773,7 @@ u32 FUN_004105e0(FclShopBgManager *work, FclShopBgLayer *row, const FclShopBgEve
             break;
         case 5:
         case 6:
-            node = FUN_003c4b50(work->listTask, &work->listTask->list, 4);
+            node = nmListFindNodeById(work->listTask, &work->listTask->list, 4);
             if (node != NULL) {
                 peer = node->obj;
             }

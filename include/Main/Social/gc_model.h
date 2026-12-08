@@ -4,6 +4,28 @@
 #include "Utils.h"
 #include "rw/rwplcore.h"
 
+/* Vertex and mesh of the panel tile builder: nine alternating 8/7-point rows make 68 vertices. */
+typedef struct PanelTileVertex
+{
+    RwV3d position;         // 0x00
+    u8 color[4];            // 0x0c
+    RwV3d normal;           // 0x10
+    f32 u;                  // 0x1c
+    f32 v;                  // 0x20
+} PanelTileVertex;
+
+typedef struct PanelTileMesh
+{
+    s32 flags;                          // 0x000. Bit 0: drawn turned 180 degrees about Y (set by pscModelBuildTileVertices)
+    PanelTileVertex vertices[68];       // 0x004
+    RwV3d lightPosition;                // 0x994. World position of the light the vertices are shaded from
+    f32 specularWeight;                 // 0x9a0
+    f32 diffuseWeight;                  // 0x9a4
+} PanelTileMesh;
+
+typedef char PanelTileMesh_size_must_be_0x9a8[
+    sizeof(PanelTileMesh) == 0x9a8 ? 1 : -1];
+
 f32 func_0020c660(s32 value, s32 mode);
 void pscModelScreenPos(s32 unused, const f32* source, f32 scale, void* viewport);
 void pscPanelWriteVertexColors(void* work, const u8* color);

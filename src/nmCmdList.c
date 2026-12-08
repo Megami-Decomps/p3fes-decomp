@@ -69,7 +69,7 @@ void FUN_003c5f40(NmContext* ctx, NmCallback callback)
     nmContextManager(ctx)->exitCallback = callback;
 }
 /* Removes NODE from the command list, renumbers the nodes behind it and keeps the manager's top node within the visible window.
- * Returns the node that followed NODE: retail leaves comuDataRemoveAndReleaseNode's result in $v0 from the call to the `jr` (no later write), stores
+ * Returns the node that followed NODE: retail leaves nmListRemoveAndFreeNode's result in $v0 from the call to the `jr` (no later write), stores
  * it to mgr->topNode from $v0 (0x003C5FF8) and walks the rest of the list through a copy in $a1 (0x003C5FE8). */
 // FUN_003C5FA0
 NmNode* FUN_003c5fa0(NmContext* ctx, NmNode* node)
@@ -87,7 +87,7 @@ NmNode* FUN_003c5fa0(NmContext* ctx, NmNode* node)
     if (ctx->list.tail == node) {
         moved = 0;
     }
-    next = comuDataRemoveAndReleaseNode(ctx, &ctx->list, node);
+    next = nmListRemoveAndFreeNode(ctx, &ctx->list, node);
     if (moved != 0) {
         cursor = next;
         if (node == mgr->topNode) {
@@ -224,7 +224,7 @@ u32 FUN_003c6380(NmContext* ctx)
     mgr = ctx->work;
     mgr->drawCallback(mgr->drawX, mgr->drawY, mgr->alpha, ctx);
     if ((mgr->flags & 0x40) != 0) {
-        FUN_003c4e70(ctx);
+        nmListRemoveCheckedNodes(ctx);
     }
     return 0;
 }
@@ -652,7 +652,7 @@ void FUN_003c7000(NmContext* ctx, NmCompareFunc compare, s32 reserved)
     NmNode* node;
     s32 index;
 
-    FUN_003c4fc0(ctx, compare, reserved);
+    nmListSort(ctx, compare, reserved);
     index = 1;
     node = ctx->list.head;
     while (node != NULL) {

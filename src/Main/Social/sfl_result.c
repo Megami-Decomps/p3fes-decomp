@@ -4,7 +4,7 @@
 #include "Main/Social/sfl_result.h"
 #include "Main/Battle/Data/datUnit.h"
 #include "pcId.h"
-#include "Kosaka/Field/k_majorIds.h"
+#include "Main/Social/sfl_suit.h"
 #include "g_flags.h"
 extern void func_0020c590(void* panel, u16 id);
 #include "Main/Battle/Result/br_root.h"
@@ -24,7 +24,7 @@ extern void func_0020c590(void* panel, u16 id);
 #include "Main/Social/gc_res.h"
 #include "Main/Social/gc_model.h"
 
-extern void func_0021a760(u16);
+extern void gcResReleasePersonaCardTexture(u16);
 static const char *const sSflStatNames[6] = // 00684a10
 {
     "Strength",
@@ -61,20 +61,20 @@ extern void func_00275a80(void);
 extern void func_00276920(void);
 extern void brpParamShutdown(void);
 extern void func_00275a90(void);
-extern void func_00215fc0(void);
-extern u32 sflCount0025b640(void);
-extern void sflCount0025b5f0(void);
-extern void bpTexSortVisibleNodes(void);
-extern void func_002168f0(void);
-extern void func_00215aa0(void);
+extern void sflPselUpdate(void);
+extern u32 sflCountIsActive(void);
+extern void sflCountFadeOut(void);
+extern void sflCardDraw(void);
+extern void sflPselDraw(void);
+extern void sflPselShutdown(void);
 extern void sflScriptClearWork(void);
-extern void func_0020b250(void *);
+extern void pscModelDraw(void *);
 extern f32 pscModelPanelScale(void *, f32);
 extern void sflResSetSpriteScale(void *, const f32 *);
 extern void sflResSetSpriteRotation(void *, const f32 *);
 extern void *sflResGetBaseSpriteData(void);
-extern void func_00217590(u16);
-extern void func_00215b00(void);
+extern void sflPselAddIncomingPersona(u16);
+extern void sflPselOpen(void);
 extern void gcResRequestPersonaCardTexture(u16 id);
 extern ScrHeader gSflResultScript[];
 extern void sflResRequestBaseArchive(void);
@@ -92,7 +92,7 @@ void *brRootUpdateShuffleRootTask(KwlnTask *);
 static SflResultWork* sSflResult; // iGpffffb5f0 / puGpffffb5f0
 
 // FUN_001f58f0
-void func_001f58f0(SflResultWork* work)
+void brRewardInit(SflResultWork* work)
 {
     K_ASSERT(gBrReward == NULL, 0x92);
     work->flags = 0;
@@ -103,7 +103,7 @@ void func_001f58f0(SflResultWork* work)
 }
 
 // FUN_001f5950
-void func_001f5950(void)
+void brRewardShutdown(void)
 {
     SflResultWork* work;
 
@@ -114,8 +114,9 @@ void func_001f5950(void)
     gBrReward = NULL;
 }
 
+/* Starts the reward sequence for the picked cards: reward script, textures, mode. */
 // FUN_001f59b0
-void func_001f59b0(void)
+void brRewardStart(void)
 {
     SflResultWork *work;
     s32 i;
@@ -126,7 +127,7 @@ void func_001f59b0(void)
     work->flags |= 1;
     work->flags |= 2;
     work->unk_0x10 = 0;
-    work->bonusRate = 100;
+    work->expPercent = 100;
     work->rewardEquipmentCount = 0;
     work->script = scrStartScriptFirstPrcd(gSflResultScript);
     if (work->personaCount + work->nonPersonaCount < 2) {
@@ -158,8 +159,9 @@ void func_001f59b0(void)
     }
 }
 
+/* Per-frame update of the reward sequence (fades and the reward state machine). */
 // FUN_001f5b20
-void func_001f5b20(void)
+void brRewardUpdate(void)
 {
     SflResultWork* work;
     s32 i;
@@ -218,7 +220,7 @@ void func_001f5b20(void)
     }
     switch (work->state) {
     case 0:
-        if (func_0021a120()) {
+        if (gcResHasPendingRequests()) {
             break;
         }
         if (sflCard00259380()) {
@@ -252,7 +254,7 @@ void func_001f5b20(void)
     case 3:
         if (func_001b07d0()) {
             K_Fldrc_DestroyArchives();
-            func_001f7170();
+            brRewardOpenPersonaList();
         }
         break;
     case 4:
@@ -268,8 +270,8 @@ void func_001f5b20(void)
             break;
         }
         nmMesWindowCloseCurrent(0);
-        work->unkCursor1++;
-        if (work->unkCursor1 == work->unkCount1) {
+        work->dismissedCursor++;
+        if (work->dismissedCursor == work->dismissedCount) {
             brRewardAdvanceState();
         } else {
             func_001f7030();
@@ -281,8 +283,8 @@ void func_001f5b20(void)
             break;
         }
         nmMesWindowCloseCurrent(0);
-        work->unkCursor2++;
-        if (work->unkCursor2 == work->unkCount2) {
+        work->obtainedCursor++;
+        if (work->obtainedCursor == work->obtainedCount) {
             brRewardAdvanceState();
         } else {
             func_001f70d0();
@@ -312,7 +314,7 @@ void func_001f5b20(void)
             if (work->nonPersonaCursor == work->nonPersonaCount) {
                 brRewardAdvanceState();
             } else {
-                func_001f7210();
+                brRewardApplySuitCard();
             }
             break;
         case 1:
@@ -331,7 +333,7 @@ void func_001f5b20(void)
                 if (work->nonPersonaCursor == work->nonPersonaCount) {
                     brRewardAdvanceState();
                 } else {
-                    func_001f7210();
+                    brRewardApplySuitCard();
                 }
             }
             break;
@@ -350,7 +352,7 @@ void func_001f5b20(void)
             if (work->nonPersonaCursor == work->nonPersonaCount) {
                 brRewardAdvanceState();
             } else {
-                func_001f7210();
+                brRewardApplySuitCard();
             }
             break;
         }
@@ -408,8 +410,9 @@ static inline SflResultEntry *sflResultEntry(SflResultWork *work, u32 index)
     return &work->entries[index];
 }
 
+/* Draws the reward cards' panels. */
 // FUN_001f64c0
-void func_001f64c0(void)
+void brRewardDraw(void)
 {
     SflResultWork *work;
     s32 flags;
@@ -424,11 +427,11 @@ void func_001f64c0(void)
             if ((flags & 0x400) == 0) {
                 for (i = 0; i < work->personaCount; i++) {
                     u32 *slot = &work->personaIndices[i];
-                    func_0020b250(&sflResultEntry(work, *slot)->panel);
+                    pscModelDraw(&sflResultEntry(work, *slot)->panel);
                 }
                 for (i = 0; i < work->nonPersonaCount; i++) {
                     u32 *slot = &work->nonPersonaIndices[i];
-                    func_0020b250(&sflResultEntry(work, *slot)->panel);
+                    pscModelDraw(&sflResultEntry(work, *slot)->panel);
                 }
             }
             break;
@@ -437,7 +440,7 @@ void func_001f64c0(void)
 }
 
 // FUN_001f65e0
-u32 func_001f65e0(void)
+u32 brRewardIsActive(void)
 {
     K_ASSERT(gBrReward != NULL, 0x8c);
     return gBrReward->flags & 1;
@@ -446,6 +449,7 @@ u32 func_001f65e0(void)
 #pragma push
 #pragma opt_loop_invariants on
 /* measured: func_001f6630 nd 29 -> 0 with loop invariants on (the first loop keeps 0x670 and its counter in temporaries). */
+/* Prepares the reward entries: cursors, the stock-full flag and the layout of the persona cards. */
 // FUN_001f6630
 void func_001f6630(void)
 {
@@ -464,10 +468,10 @@ void func_001f6630(void)
     work = gBrReward;
     work->personaCursor = 0;
     work->nonPersonaCursor = 0;
-    work->unkCursor1 = 0;
-    work->unkCursor2 = 0;
-    work->unkCount2 = 0;
-    work->unkCount1 = 0;
+    work->dismissedCursor = 0;
+    work->obtainedCursor = 0;
+    work->obtainedCount = 0;
+    work->dismissedCount = 0;
     if (work->personaCount != 0) {
         work->flags |= 8;
         owned = datPersonaCountHeroPersonas() & 0xffff;
@@ -479,9 +483,9 @@ void func_001f6630(void)
 
             K_ASSERT(work->personaCount <= 8, 0x272);
             for (slot = 0; slot < work->personaCount; slot++) {
-                work->unkIds2[slot] = work->entries[work->personaIndices[slot]].header.data.card.id;
+                work->obtainedIds[slot] = work->entries[work->personaIndices[slot]].header.data.card.id;
             }
-            work->unkCount2 = work->personaCount;
+            work->obtainedCount = work->personaCount;
         }
     }
     if (work->nonPersonaCount != 0) {
@@ -542,6 +546,10 @@ void func_001f6630(void)
 }
 #pragma pop
 
+/* Falls through the reward states until one needs time: persona entries (flag 8) start their animation
+ * (sflResult001f99f0), a full stock (flag 0x10) moves to state 3, the dismissed / obtained persona messages
+ * (func_001f7030 / func_001f70d0) and the suit entry layout (sflResult001f9a80) follow, and the base message window
+ * is reopened at the end. */
 // FUN_001f6a60
 void brRewardAdvanceState(void)
 {
@@ -569,14 +577,14 @@ void brRewardAdvanceState(void)
             state = 4;
             continue;
         case 4:
-            if ((work->flags & 0x10) != 0 && work->unkCount1 != 0) {
+            if ((work->flags & 0x10) != 0 && work->dismissedCount != 0) {
                 func_001f7030();
                 return;
             }
             state = 5;
             continue;
         case 5:
-            if ((work->flags & 0x10) != 0 && work->unkCount2 != 0) {
+            if ((work->flags & 0x10) != 0 && work->obtainedCount != 0) {
                 func_001f70d0();
                 return;
             }
@@ -621,6 +629,8 @@ void brRewardAdvanceState(void)
     }
 }
 
+/* Stores a picked card (persona or suit) as the next reward entry (at most 8) and appends its index to personaIndices
+ * or nonPersonaIndices. */
 // FUN_001f6d20
 void brRewardRegisterEntry(const SflResultEntryHeader *header)
 {
@@ -654,6 +664,8 @@ void brRewardRegisterEntry(const SflResultEntryHeader *header)
     work->entryCount++;
 }
 
+/* Moves every persona reward entry to its place relative to the current persona cursor (220 px apart at y 184) with a
+ * 20-frame ease-out translation. */
 // FUN_001f6e80
 void brRewardAnimateCurrentEntry(void)
 {
@@ -697,7 +709,7 @@ void func_001f7030(void)
     K_ASSERT(gBrReward != NULL, 0x8c);
     work = gBrReward;
     nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
-    nmMesWindowSetCurrentString(1, datPersonaGetRow(work->unkIds1[work->unkCursor1]));
+    nmMesWindowSetCurrentString(1, datPersonaGetRow(work->dismissedIds[work->dismissedCursor]));
     FUN_003c7430(14);
     work->state = 5;
 }
@@ -812,13 +824,13 @@ void func_001f70d0(void)
     K_ASSERT(gBrReward != NULL, 0x8c);
     work = gBrReward;
     nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
-    nmMesWindowSetCurrentString(1, datPersonaGetRow(work->unkIds2[work->unkCursor2]));
+    nmMesWindowSetCurrentString(1, datPersonaGetRow(work->obtainedIds[work->obtainedCursor]));
     FUN_003c7430(16);
     work->state = 6;
 }
 
 // FUN_001f7170
-void func_001f7170(void)
+void brRewardOpenPersonaList(void)
 {
     SflResultWork* work;
     s32 i;
@@ -830,9 +842,9 @@ void func_001f7170(void)
         /* Retail forms the entry address base first (E.5). */
         u16* id = &work->entries[*indexPtr].header.data.card.id;
 
-        func_00217590(*id);
+        sflPselAddIncomingPersona(*id);
     }
-    func_00215b00();
+    sflPselOpen();
     work->state = 4;
 }
 
@@ -840,8 +852,9 @@ void func_001f7170(void)
 #pragma opt_lifetimes on
 #pragma opt_loop_invariants on
 /* measured: nd 0 with both options, 13 without lifetimes and 30 without loop invariants. */
+/* Applies the reward of the picked Minor Arcana card (equipment, healing, money, experience). */
 // FUN_001f7210
-void func_001f7210(void)
+void brRewardApplySuitCard(void)
 {
     SflResultWork* work;
     const SflResultBlankData* card;
@@ -872,7 +885,7 @@ void func_001f7210(void)
     selectedKind = 0;
     /* Select an award from the table for this card rank. */
     switch (card->majorId) {
-    case 0: {
+    case SFL_SUIT_SWORD: {
         const SflRewardEquipmentRow* table;
         const SflRewardEquipmentOption* options;
         const SflRewardEquipmentOption* selected;
@@ -910,7 +923,7 @@ void func_001f7210(void)
         selectedKind = 1;
         break;
     }
-    case FLD_MAJOR_CITY: {
+    case SFL_SUIT_COIN: {
         const SflRewardPaymentRow* table;
         const SflRewardPaymentOption* options;
         const SflRewardPaymentOption* selected;
@@ -952,7 +965,7 @@ void func_001f7210(void)
         }
         break;
     }
-    case 2: {
+    case SFL_SUIT_WAND: {
         const SflRewardStatRow* table;
         const SflRewardStatOption* options;
         s32 accumulated;
@@ -1018,7 +1031,7 @@ void func_001f7210(void)
         }
         break;
     }
-    case 3: {
+    case SFL_SUIT_CUP: {
         const SflRewardConditionRow* table;
         const SflRewardConditionOption* options;
         s32 weights[13];
@@ -1346,7 +1359,7 @@ void func_001f7210(void)
         break;
     }
     case 13:
-        work->bonusRate = (s32)(work->bonusRate * amount) / 100;
+        work->expPercent = (s32)(work->expPercent * amount) / 100;
         break;
     case 14: {
         s32 current = datGetHp(PC_HERO);
@@ -1614,21 +1627,22 @@ void sflResult001f9100(void)
     p = (u8*)sSflResult;
     func_00217410((u16*)(p + 0x33f0), (s32*)(p + 0x3404));
     func_002174d0((u16*)(p + 0x33e0), (s32*)(p + 0x3400));
-    func_00216800();
+    sflPselClose();
 }
 
 /* W418 rate choice: direct-return rewrites for cases 8+12 improved 465/1212B (0.3837) to 400/1188B (0.3367); case 10 was reverted because its 444/1200B (0.3700) combination was worse. Cases 1/3 direct-return probes regressed to nd632/1168B and nd495/1168B. */
 #pragma push
 #pragma opt_lifetimes on
+/* Tells whether a Cup (recovery) card of a given rank would be useful now (someone is hurt, sick or low on SP). */
 // FUN_001f9170
-u32 sflResult001f9170(u32 player)
+u32 brRewardCupCardIsUseful(u32 rank)
 {
     s32 j;
     const SflRewardConditionOption* options;
     s32 i;
     s16 members[6];
     s32 memberCount;
-    options = func_00209d00()[player].options;
+    options = func_00209d00()[rank].options;
     i = 0;
     for (; i < 0xd; i++) {
         if (options[i].weight == 0) {
@@ -1759,7 +1773,7 @@ void sflResult001f9630(void)
 /* Retail reconstruction spans 0x001f6630-0x001f6a5c: reward reset, card setup, and two indexed animation passes. */
 // FUN_001f9680
 #pragma opt_loop_invariants on
-u32 sflResult001f9680(const SflResultEntryHeader* request)
+u32 brRewardHasEntry(const SflResultEntryHeader* request)
 {
     SflResultWork* work;
     SflResultEntry* entry;
@@ -1806,12 +1820,12 @@ void sflResult001f9770(u16* ids, s32* count)
 
     K_ASSERT(sSflResult != NULL, 0x8c);
     work = (SflResultWork*)sSflResult;
-    for (i = 0; i < work->unkCount1; i++) {
+    for (i = 0; i < work->dismissedCount; i++) {
         /* Lever E.5: materialize element pointer first for base-first addu. */
-        u16* src = &work->unkIds1[i];
+        u16* src = &work->dismissedIds[i];
         ids[i] = *src;
     }
-    *count = work->unkCount1;
+    *count = work->dismissedCount;
 }
 
 // FUN_001f9800
@@ -1822,21 +1836,22 @@ void sflResult001f9800(u16* ids, s32* count)
 
     K_ASSERT(sSflResult != NULL, 0x8c);
     work = (SflResultWork*)sSflResult;
-    for (i = 0; i < work->unkCount2; i++) {
+    for (i = 0; i < work->obtainedCount; i++) {
         /* Lever E.5: materialize element pointer first for base-first addu. */
-        u16* src = &work->unkIds2[i];
+        u16* src = &work->obtainedIds[i];
         ids[i] = *src;
     }
-    *count = work->unkCount2;
+    *count = work->obtainedCount;
 }
 
 // FUN_001f9890
-u32 sflResult001f9890(void)
+u32 brRewardGetExpPercent(void)
 {
     K_ASSERT(sSflResult != NULL, 0x8c);
-    return ((SflResultWork*)sSflResult)->bonusRate;
+    return ((SflResultWork*)sSflResult)->expPercent;
 }
 
+/* Releases the card textures the reward entries hold. */
 // FUN_001f98d0
 void sflResult001f98d0(void)
 {
@@ -1851,10 +1866,10 @@ void sflResult001f98d0(void)
                 SflResultEntry* entry = &work->entries[i];
                 switch (entry->header.type) {
                 case 0:
-                    func_0021a760(entry->header.data.card.id);
+                    gcResReleasePersonaCardTexture(entry->header.data.card.id);
                     break;
                 case 1:
-                    func_0021a670(entry->header.data.blank.majorId,
+                    gcResReleaseSuitCardTexture(entry->header.data.blank.majorId,
                                   entry->header.data.blank.minorId);
                     break;
                 }
@@ -1890,6 +1905,7 @@ void sflResult001f99f0(void)
     work->state = 2;
 }
 
+/* Lays out the suit card entries of the reward (spacing 220 px, turned over). */
 // FUN_001f9a80
 void sflResult001f9a80(void)
 {
@@ -1937,10 +1953,11 @@ void sflResult001f9a80(void)
         }
         break;
     }
-    func_001f7210();
+    brRewardApplySuitCard();
     work->state = 7;
 }
 
+/* Starts the effect on the revealed suit card (white, 1.2 scale, near the camera). */
 // FUN_001f9c60
 void sflResult001f9c60(void)
 {

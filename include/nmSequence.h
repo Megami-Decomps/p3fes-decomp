@@ -128,7 +128,7 @@ struct NmContext
     NmNodeCallback onCheck;   // 0x1c. Called with (context, node), a non-zero result destroys the node
     u32 workSize;         // 0x20. Size of the work area behind the context
     void* work;           // 0x24. Work area behind the context: an NmManager for a command list (nmContextManager), the NmSeqWork of a
-                          // sequence, or the work of a plain list (FUN_003c44d0 points it right behind the context)
+                          // sequence, or the work of a plain list (nmListAllocContext points it right behind the context)
 };
 
 // The command-list view of a context's work area.

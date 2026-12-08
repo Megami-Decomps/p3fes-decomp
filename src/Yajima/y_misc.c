@@ -266,7 +266,7 @@ KwlnTask *FUN_00417160(const FclCombineSummary *init)
     memcpy(&work->init, init, sizeof(FclCombineSummary));
     work->pool = FUN_00418030();
     work->cameraFrame = (RwFrame *)kwlnGetMainCamera()->object.object.parent;
-    work->queue = FUN_003c44d0(0, NULL, NULL, NULL);
+    work->queue = nmListAllocContext(0, NULL, NULL, NULL);
     task = kwlnTaskCreate(NULL, "fclCmbEffCalc", 10, Y_Misc_UpdateFclCmbEffCalcTask, Y_Misc_DestroyFclCmbEffCalcTask, work);
     work->drawTask = kwlnTaskCreate(task, "fclCmbEffDraw", 0x18a6, Y_Misc_UpdateFclCmbEffDrawTask, NULL, work);
     work->draw3DTask = kwlnTaskCreate(task, "fclCmbEffDraw3D", 0x83d, Y_Misc_UpdateFclCmbEffDraw3DTask, NULL, work);
@@ -284,7 +284,7 @@ u32 FUN_00417330(KwlnTask *task, u32 scriptId)
     NmlistNode *node;
 
     work = kwlnTaskGetWorkData(task);
-    node = FUN_003c4910(work->queue, work->queue->list.count + 1, 4);
+    node = nmListAppendNewNode(work->queue, work->queue->list.count + 1, 4);
     *(u32 *)node->data = scriptId;
     return 1;
 }
@@ -407,10 +407,10 @@ void Y_Misc_DestroyFclCmbEffCalcTask(KwlnTask *task)
 
     work = kwlnTaskGetWorkData(task);
     if (work->load != NULL) {
-        FUN_003c45f0(work->load->requests);
+        nmListDestroyContext(work->load->requests);
     }
     FUN_004180a0(work->pool);
-    FUN_003c45f0(work->queue);
+    nmListDestroyContext(work->queue);
     RwFree(work);
 }
 
@@ -430,7 +430,7 @@ NmlistNode *FUN_004176f0(FclCmbEffWork *work, s16 id, const char *path)
         K_Assert("fclCombineEffect.c", 0x2cd);
     }
     requests = work->load->requests;
-    node = FUN_003c4910(requests, requests->list.count + 1, len + 9);
+    node = nmListAppendNewNode(requests, requests->list.count + 1, len + 9);
     request = node->data;
     request->key.id = id;
     if (len != 0) {
@@ -470,7 +470,7 @@ u32 FUN_004177e0(FclCmbEffWork *work)
     FclCmbEffLoad *load;
     u32 i;
 
-    requests = FUN_003c44d0(sizeof(FclCmbEffLoad), NULL, NULL, NULL);
+    requests = nmListAllocContext(sizeof(FclCmbEffLoad), NULL, NULL, NULL);
     load = requests->data;
     load->phase = 0;
     load->requests = requests;
@@ -488,7 +488,7 @@ extern void func_0020c590(void *panel, s32 id);
 extern void func_0020cc80(void *panel, const f32 *value);
 extern void func_0020d630(void *panel, const RwV3d *scale);
 extern void sflResSetCameraFrame(void *panel, RwFrame *frame);
-extern u32 func_0021a120(void);
+extern u32 gcResHasPendingRequests(void);
 extern void gcResRequestPersonaCardTexture(u16 id);
 extern void psModelSetPersona(u32 object, u32 value);
 extern u32 func_003cdc80(u32 object);
@@ -534,7 +534,7 @@ u32 FUN_004178c0(FclCmbEffWork *work)
             }
             break;
         case 5:
-            func_00219c90(FUN_004180e0(work->pool, request->key.id)->object);
+            gcResInit(FUN_004180e0(work->pool, request->key.id)->object);
             load->fileData = H_Cdvd_CacheFindFile("card/gc_basic.bin", &fileSize);
             finished = 1;
             break;
@@ -619,7 +619,7 @@ u32 FUN_004178c0(FclCmbEffWork *work)
             }
             break;
         case 5:
-            func_00219d90();
+            gcResUpdate();
             if (finished != 0 || H_Cdvd_IsFileLoaded(load->file) != 0) {
                 if (load->file != NULL) {
                     load->fileData = load->file->fileMemory;
@@ -633,8 +633,8 @@ u32 FUN_004178c0(FclCmbEffWork *work)
             }
             break;
         case 6:
-            func_00219d90();
-            if (func_0021a120() == 0) {
+            gcResUpdate();
+            if (gcResHasPendingRequests() == 0) {
                 item = FUN_004180e0(work->pool, 4);
                 ((FclCmbEffPanelSet *)item->object)->count = work->init.spread + 2;
                 for (i = 0; i < work->init.spread + 2; i++) {
@@ -656,10 +656,10 @@ u32 FUN_004178c0(FclCmbEffWork *work)
             break;
         }
         if (finished != 0) {
-            if (comuDataRemoveAndReleaseNode(load->requests, &load->requests->list, node) != NULL) {
+            if (nmListRemoveAndFreeNode(load->requests, &load->requests->list, node) != NULL) {
                 load->phase = 0;
             } else {
-                FUN_003c45f0(load->requests);
+                nmListDestroyContext(load->requests);
                 work->load = NULL;
                 return 1;
             }
@@ -678,18 +678,18 @@ FclCmbEffPool *FUN_00418030(void)
     NmlistManager *manager;
     FclCmbEffPool *pool;
 
-    manager = FUN_003c44d0(sizeof(FclCmbEffPool), FUN_00418130, FUN_00418230, NULL);
+    manager = nmListAllocContext(sizeof(FclCmbEffPool), FUN_00418130, FUN_00418230, NULL);
     pool = manager->data;
     pool->self = manager;
-    pool->cmds = FUN_003c44d0(0, NULL, NULL, NULL);
+    pool->cmds = nmListAllocContext(0, NULL, NULL, NULL);
     return pool;
 }
 
 // FUN_004180A0
 void FUN_004180a0(FclCmbEffPool *pool)
 {
-    FUN_003c45f0(pool->self);
-    FUN_003c45f0(pool->cmds);
+    nmListDestroyContext(pool->self);
+    nmListDestroyContext(pool->cmds);
 }
 
 // FUN_004180E0
@@ -698,7 +698,7 @@ FclCmbEffItem *FUN_004180e0(FclCmbEffPool *pool, s16 id)
     NmlistNode *node;
     FclCmbEffItem *item;
 
-    node = FUN_003c4910(pool->self, id, sizeof(FclCmbEffItem));
+    node = nmListAppendNewNode(pool->self, id, sizeof(FclCmbEffItem));
     item = node->data;
     item->key.id = id;
     return item;
@@ -1362,7 +1362,7 @@ u32 FUN_00419f20(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     case 0x40:
         if (cmd->key.sub == 0) {
             sCombineSpinAngle = 35.0f + 20.0f * sinf(gHalfPi * (f32)node->frame / (f32)cmd->duration);
-            effect = FUN_003c4b50(work->pool->self, &work->pool->self->list, 4);
+            effect = nmListFindNodeById(work->pool->self, &work->pool->self->list, 4);
             if (effect != NULL) {
                 item = effect->data;
                 panels = item->object;
@@ -1380,7 +1380,7 @@ u32 FUN_00419f20(FclCmbEffWork *work, FclCmbEffCmdNode *node)
                     sflResSetSpritePosition(sprite, &position.x);
                 }
             }
-            effect = FUN_003c4b50(work->pool->self, &work->pool->self->list, 2);
+            effect = nmListFindNodeById(work->pool->self, &work->pool->self->list, 2);
             if (effect != NULL) {
                 item = effect->data;
                 position.x = 0.0f;
@@ -1572,7 +1572,7 @@ u32 FUN_0041abc0(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     s32 frame;
 
     manager = work->pool->self;
-    effect = FUN_003c4b50(manager, &manager->list, (s16)effectIds[work->init.spread]);
+    effect = nmListFindNodeById(manager, &manager->list, (s16)effectIds[work->init.spread]);
     if (effect != NULL) {
         item = effect->data;
     } else {
@@ -1774,7 +1774,7 @@ void FUN_0041b550(FclCmbEffWork *work)
     work->script = &DAT_006b2aa0[*(u32 *)node->data];
     work->pool->frame = 0;
     work->pool->flags &= ~1;
-    comuDataRemoveAndReleaseNode(work->queue, &work->queue->list, node);
+    nmListRemoveAndFreeNode(work->queue, &work->queue->list, node);
 }
 
 // FUN_0041B5C0
@@ -1808,10 +1808,10 @@ u32 FUN_0041b5c0(FclCmbEffWork *work, const FclCmbEffScript *script)
             if (cmd->key.kind >= 0x40) {
                 key = (u8)cmd->key.kind;
             }
-            effect = FUN_003c4b50(pool->self, &pool->self->list, key);
+            effect = nmListFindNodeById(pool->self, &pool->self->list, key);
             if (effect != NULL) {
                 item = effect->data;
-                created = FUN_003c4910(pool->cmds, pool->cmds->list.count + 1, sizeof(FclCmbEffCmdNode) + sizeof(FclCmbEffCmd));
+                created = nmListAppendNewNode(pool->cmds, pool->cmds->list.count + 1, sizeof(FclCmbEffCmdNode) + sizeof(FclCmbEffCmd));
                 cmdNode = created->data;
                 cmdNode->cmd = (FclCmbEffCmd *)(cmdNode + 1);
                 memcpy(cmdNode->cmd, cmd, sizeof(FclCmbEffCmd));
@@ -1834,10 +1834,10 @@ u32 FUN_0041b5c0(FclCmbEffWork *work, const FclCmbEffScript *script)
         if (cmdNode->update(work, cmdNode) != 0) {
             if ((pool->flags & 2) != 0) {
                 pool->flags &= ~2;
-                comuDataClearList(cmds, &cmds->list);
+                nmListClear(cmds, &cmds->list);
                 break;
             }
-            comuDataRemoveAndReleaseNode(cmds, &cmds->list, entry);
+            nmListRemoveAndFreeNode(cmds, &cmds->list, entry);
         }
     }
     pool->frame++;
@@ -1875,7 +1875,7 @@ u32 FUN_0041b810(FclCmbEffWork *work)
                 break;
             case 6:
                 func_0020ac90(item->object);
-                func_0020b250(item->object);
+                pscModelDraw(item->object);
                 break;
             case 3:
                 FUN_00317a20(item->object);
@@ -1966,7 +1966,7 @@ u32 FUN_0041baf0(FclCmbEffWork *work)
                 break;
             case 6:
                 func_0020ac90(item->object);
-                func_0020b250(item->object);
+                pscModelDraw(item->object);
                 break;
             case 2:
                 FUN_0041bf80(item->object);

@@ -88,19 +88,19 @@ typedef struct SflResultWork
     u32 unk_0x0c;                       // 0x000c
     u32 unk_0x10;                       // 0x0010
     u32 unk_0x14;                       // 0x0014
-    u32 bonusRate;                      // 0x0018
+    u32 expPercent;                     // 0x0018. Experience percentage of the battle reward: 100, times a Minor Arcana card's amount / 100
     u32 nonPersonaIndices[8];           // 0x001c
     u32 personaIndices[8];              // 0x003c
     SflResultEntry entries[8];          // 0x005c
     s32 entryCount;                     // 0x33dc
-    u16 unkIds1[8];                     // 0x33e0
-    u16 unkIds2[8];                     // 0x33f0
-    s32 unkCount1;                      // 0x3400
-    s32 unkCount2;                      // 0x3404
+    u16 dismissedIds[8];                // 0x33e0. Personas the hero gives up from the full stock (removed from it by the caller)
+    u16 obtainedIds[8];                 // 0x33f0. Incoming personas the hero keeps (copied to the battle result)
+    s32 dismissedCount;                 // 0x3400
+    s32 obtainedCount;                  // 0x3404
     s32 nonPersonaCursor;               // 0x3408
     s32 personaCursor;                  // 0x340c
-    s32 unkCursor1;                     // 0x3410
-    s32 unkCursor2;                     // 0x3414
+    s32 dismissedCursor;                // 0x3410. Index into dismissedIds while the messages run
+    s32 obtainedCursor;                 // 0x3414. Index into obtainedIds while the messages run
     s32 nonPersonaCount;                // 0x3418
     s32 personaCount;                   // 0x341c
     DatEquipment rewardEquipment[8];    // 0x3420. Equipment records granted by the reward script
@@ -132,32 +132,32 @@ void sflDataSetupFramePanel(void* panel);
 void func_0020c5f0(void* panel, u32 majorId, u32 minorId);
 void func_0024fd80(void* pose);
 void brRewardAdvanceState(void);
-u32 func_0021a120(void);
+u32 gcResHasPendingRequests(void);
 u32 sflCard00259380(void);
 void func_0020ac90(void* panel);
 void brRewardAnimateCurrentEntry(void);
 void sflResult001f98d0(void);
-u32 sflResult001f9680(const SflResultEntryHeader* request);
+u32 brRewardHasEntry(const SflResultEntryHeader* request);
 void sflResult001f9c60(void);
 void func_001f6630(void);
-void func_001f7210(void);
-void func_001f5950(void);
-void func_001f59b0(void);
-void func_001f64c0(void);
+void brRewardApplySuitCard(void);
+void brRewardShutdown(void);
+void brRewardStart(void);
+void brRewardDraw(void);
 void func_001f7030(void);
 void func_001f70d0(void);
-void func_001f7170(void);
+void brRewardOpenPersonaList(void);
 void sflResult001f9100(void);
 void sflResult001f99f0(void);
 void sflResult001f9a80(void);
-void func_001f58f0(SflResultWork* work);
-void func_001f5b20(void);
-u32 func_001f65e0(void);
+void brRewardInit(SflResultWork* work);
+void brRewardUpdate(void);
+u32 brRewardIsActive(void);
 void brRewardRegisterEntry(const SflResultEntryHeader *entry);
-u32 sflResult001f9170(u32 player);
+u32 brRewardCupCardIsUseful(u32 rank);
 void sflResult001f9630(void);
 void sflResult001f9770(u16* ids, s32* count);
 void sflResult001f9800(u16* ids, s32* count);
-u32 sflResult001f9890(void);
+u32 brRewardGetExpPercent(void);
 
 #endif

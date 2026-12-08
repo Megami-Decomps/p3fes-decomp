@@ -9,25 +9,6 @@
 #include "Main/Social/gc_res.h"
 #include "Main/Social/gc_model.h"
 
-/* Vertex and mesh of the panel tile builder: nine alternating 8/7-point rows make 68 vertices. */
-typedef struct PanelTileVertex
-{
-    RwV3d position;
-    u8 color[4];
-    RwV3d normal;
-    f32 u;
-    f32 v;
-} PanelTileVertex;
-
-typedef struct PanelTileMesh
-{
-    s32 flags;
-    PanelTileVertex vertices[68];
-    RwV3d lightPosition; // 0x994
-    f32 specularWeight;      // 0x9a0
-    f32 diffuseWeight;       // 0x9a4
-} PanelTileMesh;
-
 /* Vertex of the sprite quad (0x24 bytes). */
 typedef struct SflQuadVertex
 {
@@ -124,8 +105,9 @@ void sflResSetSpriteScale(void* work, const f32* value);
 void sflResSetSpriteRotation(void* work, const f32* value);
 
 
+/* Draws one card panel model (three modes: persona, suit, blank) with its textures, colour and alpha. */
 // FUN_0020B250
-void func_0020b250(PscModel* model)
+void pscModelDraw(PscModel* model)
 {
     PscColor tint;
     RwMatrix* matrix;
@@ -600,6 +582,7 @@ void func_0020c7b0(SflQuadVertex* quad)
     quad[3].v = 0.0078125f;
 }
 
+/* Builds the shared triangle index list of the card tile mesh once at start-up (alternating 9 / 8-point rows, 68 vertices). */
 // FUN_0020c8d0
 void func_0020c8d0(void)
 {
@@ -669,6 +652,7 @@ void func_0020c8d0(void)
     K_ASSERT(indices - (u16*)D_00875A90 == 0x138, 0x517);
 }
 
+/* Builds the matrix of a panel model from its transform (scale, rotation, translation), relative to the main camera's frame. */
 // FUN_0020ca90
 void pscBuildModelMatrix(RwMatrix* output, const PanelTransform* transform)
 {
@@ -800,6 +784,7 @@ void func_0020cd50(void* work, void* resource)
  * literal pool at gp-0x7cc8/-0x7ce8), and the row's y is formed once per row before the column loop. */
 /* measured: func_0020cda0 MATCH only with opt_loop_invariants on (MISMATCH nd 262 without). */
 #pragma opt_loop_invariants on
+/* Initialises the vertex grid of a card's tile mesh (9 rows of 8 / 7 points). */
 // FUN_0020cda0
 void func_0020cda0(PanelTileMesh* mesh)
 {
@@ -860,6 +845,9 @@ typedef struct PanelCameraFrame
 
 
 
+/* Computes the shaded vertices of a card's tile mesh: transforms the 68 positions and normals with the model matrix
+ * and lights each from the mesh's light position (specular = pow6 * specularWeight, diffuse = clamped *
+ * diffuseWeight). */
 // FUN_0020cf20
 void pscModelBuildTileVertices(void* destination, PanelTransform* transform)
 {
@@ -1034,6 +1022,8 @@ void pscModelBuildTileVertices(void* destination, PanelTransform* transform)
 }
 #pragma pop
 
+/* Draws the 68-vertex tile mesh with the shared index list D_00875A90 (0x138 indices); when bit 0 of the mesh's flags
+ * is set it draws a copy turned 180 degrees about Y. */
 // FUN_0020d500
 void sflResDrawIndexedMesh(u32* work, const f32* vertices)
 {

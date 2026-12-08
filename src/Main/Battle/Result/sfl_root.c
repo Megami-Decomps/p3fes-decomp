@@ -26,7 +26,7 @@
 #include "Battle/battle.h"
 #include "pcId.h"
 #include "GameIds/personaIds.h"
-#include "Kosaka/Field/k_majorIds.h"
+#include "Main/Social/sfl_suit.h"
 #include "g_flags.h"
 
 
@@ -40,23 +40,23 @@ extern void func_00276920(void);
 extern void brpParamShutdown(void);
 extern void func_00275a90(void);
 
-extern void func_00215fc0(void);
-extern u32 sflCount0025b640(void);
-extern void sflCount0025b5f0(void);
+extern void sflPselUpdate(void);
+extern u32 sflCountIsActive(void);
+extern void sflCountFadeOut(void);
 extern SflCardNode *func_00256030(void);
 extern void func_003c7990(s32);
 extern u32 nmMesWindowCloseCurrent(s32);
 
-extern void bpTexSortVisibleNodes(void);
-extern void func_002168f0(void);
-extern void func_00215aa0(void);
+extern void sflCardDraw(void);
+extern void sflPselDraw(void);
+extern void sflPselShutdown(void);
 extern void sflScriptClearWork(void);
 
 extern void sflResSetSpriteScale(void *, const f32 *);
 extern void sflResSetSpriteRotation(void *, const f32 *);
 extern void *sflResGetBaseSpriteData(void);
-extern void func_00217590(u16);
-extern void func_00215b00(void);
+extern void sflPselAddIncomingPersona(u16);
+extern void sflPselOpen(void);
 extern void sflResRequestBaseArchive(void);
 extern void *sflResGetBaseDataFile(s32);
 extern void datSetMoney(u32);
@@ -70,7 +70,6 @@ static const char *const sSflSuitNames[4] = // 00684610
     "Cup",
 };
 extern void sflResRequestTutorialArchive(void);
-extern u32 func_00255130(void);
 
 
 void *brRootUpdateShuffleRootTask(KwlnTask *);
@@ -357,7 +356,7 @@ void func_001f3270(KwlnTask* task)
                 slot = &slots[k];
                 cardId = slot->id;
                 check.data.card.id = cardId;
-                if (sflResult001f9680(&check) == 0) {
+                if (brRewardHasEntry(&check) == 0) {
                     if (selectedCount >= 5) {
                         K_Assert("sfl_root.c", 0x5ad);
                     }
@@ -393,7 +392,7 @@ void func_001f3270(KwlnTask* task)
                 range = &cardRanges[picked];
                 check.type = 0;
                 check.data.card.id = range->cardId;
-                if (sflResult001f9680(&check) == 0) {
+                if (brRewardHasEntry(&check) == 0) {
                     if (selectedCount >= 5) {
                         K_Assert("sfl_root.c", 0x5e3);
                     }
@@ -511,7 +510,7 @@ void func_001f3270(KwlnTask* task)
             for (j = nextCard; j < selectedCount; j++) {
                 check.type = 0;
                 check.data.card.id = cardIds[j];
-                if (sflResult001f9680(&check) == 0) {
+                if (brRewardHasEntry(&check) == 0) {
                     printf("card type persona\n");
                     out->type = 0;
                     out->data.card.id = cardIds[j];
@@ -574,7 +573,7 @@ void func_001f3270(KwlnTask* task)
                     }
                     request = first + j;
                 }
-                if (type == 3 && sflResult001f9170(request) == 0) {
+                if (type == 3 && brRewardCupCardIsUseful(request) == 0) {
                     type = RpRandom() % 3;
                     type = (type == 3) ? type + 1 : type;
                     continue;
@@ -603,23 +602,23 @@ void func_001f3270(KwlnTask* task)
         if (j == cardCount) {
             out = &entries[RpRandom() % cardCount];
             switch (majorId) {
-            case 0:
-                out->data.blank.majorId = 2;
+            case SFL_SUIT_SWORD:
+                out->data.blank.majorId = SFL_SUIT_WAND;
                 break;
-            case FLD_MAJOR_CITY:
-                out->data.blank.majorId = 0;
+            case SFL_SUIT_COIN:
+                out->data.blank.majorId = SFL_SUIT_SWORD;
                 break;
-            case 2:
-                out->data.blank.majorId = 1;
+            case SFL_SUIT_WAND:
+                out->data.blank.majorId = SFL_SUIT_COIN;
                 break;
-            case 3:
-                out->data.blank.majorId = 1;
+            case SFL_SUIT_CUP:
+                out->data.blank.majorId = SFL_SUIT_COIN;
                 break;
             }
         }
     }
     for (i = 0; i < selectedCount; i++) {
-        node = sflCard002537f0(cardIds[i]);
+        node = sflCardAddPersonaNode(cardIds[i]);
         if (cardFlags[i] & 1) {
             sflCard00255170(node);
         } else if (cardFlags[i] & 2) {
@@ -633,7 +632,7 @@ void func_001f3270(KwlnTask* task)
         out = &entries[i];
         switch (out->type) {
         case 1:
-            node = sflCard002536b0(out->data.blank.majorId, out->data.blank.minorId);
+            node = sflCardAddSuitNode(out->data.blank.majorId, out->data.blank.minorId);
             if (resultFlags & 4) {
                 if (~resultFlags & 8) {
                     sflCard00255190(node);
@@ -646,7 +645,7 @@ void func_001f3270(KwlnTask* task)
         case 0:
             break;
         case 2:
-            sflCard00253920();
+            sflCardAddBlankNode();
             break;
         }
     }
@@ -821,7 +820,7 @@ void sflRootCreateShuffleCommand(void)
     printf("sfl_root: start create shuffle command\n");
     printf("\n");
     sflScriptQueueWaitCommand(10);
-    printf("sfl : num_root\n", count = func_00255130());
+    printf("sfl : num_root\n", count = sflCardGetRootCount());
     printf("\n");
     rates += work->rewardValue;
     speed += work->rewardPoints;
@@ -992,7 +991,7 @@ void func_001f53a0(void)
         case 24:
             K_ASSERT(gBrCard != NULL, 0xfe);
             work = gBrCard;
-            func_001f59b0();
+            brRewardStart();
             work->state = 22;
             return;
         default:
@@ -1040,10 +1039,10 @@ void func_001f55e0(void)
     BrCardWork *work;
     K_ASSERT(gBrCard != NULL, 0xfe);
     work = gBrCard;
-    bpTexStartShuffle();
-    FUN_0025a7d0();
+    sflCardStartSelection();
+    sflCursorStart();
     sflPanel0023f3e0();
-    FUN_0025b4f0();
+    sflCountStart();
     work->state = 11;
 }
 

@@ -49,7 +49,7 @@ static inline void FclShopSpawnMarker(FclShopMenu* handles, FclShopListLink* sel
     x = position->x;
     helper = handles->helper;
     container = helper->work;
-    link = (FclShopListLink*)FUN_003c4910(helper, helper->list.count + 1, 0x14);
+    link = (FclShopListLink*)nmListAppendNewNode(helper, helper->list.count + 1, 0x14);
     marker = (FclShopMarker*)(link->obj);
     marker->x = x;
     marker->y = y;
@@ -203,7 +203,7 @@ u32 uGpffffabf4;
 /* FUSION_EXACT_PROTOS */
 extern float sinf(float);
 extern float cosf(float);
-void FUN_003c45f0(NmContext* ctx);
+void nmListDestroyContext(NmContext* ctx);
 u32 datGetScenarioMode(void);
 u16 datPersonaGetEquippedHeroPersonaId(void);
 f32 func_00171510(s16 row, s16 column);
@@ -3908,7 +3908,7 @@ void FUN_003f3dc0(NmContext *owner, NmContext *nmlist)
     for (link = owner->list.head; link != NULL; link = link->next) {
         node = ((FclShopListMeta *)link->obj)->data;
         if ((found = FUN_003c4bf0(nmlist, &nmlist->list, node->item.id)) != 0) {
-            comuDataRemoveAndReleaseNode(nmlist, &nmlist->list, found);
+            nmListRemoveAndFreeNode(nmlist, &nmlist->list, found);
         } else {
             node->flags |= 0x80;
         }
@@ -3925,7 +3925,7 @@ u32 FUN_003f3e60(NmContext *owner, NmContext *nmlist)
         NmNode *found = FUN_003c4bf0(nmlist, &nmlist->list, node->item.id);
 
         if (found != 0) {
-            comuDataRemoveAndReleaseNode(nmlist, &nmlist->list, found);
+            nmListRemoveAndFreeNode(nmlist, &nmlist->list, found);
         } else {
             return 1;
         }
@@ -7022,7 +7022,7 @@ s32 FUN_003fd570(s32 mode, FclShopPartyList *party)
     NmContext *menu = party->owner;
     s32 available;
 
-    member = (FclShopPartyMember *)FUN_003c4910(menu, 1, sizeof(*member))->obj;
+    member = (FclShopPartyMember *)nmListAppendNewNode(menu, 1, sizeof(*member))->obj;
     member->pcId = 1;
     member->list = fclShopCreateEquipList(mode, PC_HERO);
     member->result = fclPanelStreamCreate(member);
@@ -7047,7 +7047,7 @@ s32 FUN_003fd570(s32 mode, FclShopPartyList *party)
                 available = 1;
             }
             if (available) {
-                FclShopPartyMember *row = (FclShopPartyMember *)FUN_003c4910(menu, pcId, sizeof(*row))->obj;
+                FclShopPartyMember *row = (FclShopPartyMember *)nmListAppendNewNode(menu, pcId, sizeof(*row))->obj;
                 row->pcId = pcId;
                 row->list = fclShopCreateEquipList(mode, pcId);
                 row->result = fclPanelStreamCreate(row);
@@ -7093,7 +7093,7 @@ FclShopPartyList *fclShopPartyListCreate(s32 mode)
     FclShopListOwner *owner;
     FclShopPartyList *handles;
 
-    owner = (FclShopListOwner *)FUN_003c44d0(0xc, 0, FUN_003fd7e0, 0);
+    owner = (FclShopListOwner *)nmListAllocContext(0xc, 0, FUN_003fd7e0, 0);
     handles = owner->work;
     handles->owner = owner;
     handles->mode = mode;
@@ -7106,7 +7106,7 @@ FclShopPartyList *fclShopPartyListCreate(s32 mode)
 void fclShopPartyListDestroy(FclShopPartyList *handles)
 {
     fclPanelStreamDestroy(handles->result);
-    FUN_003c45f0(handles->owner);
+    nmListDestroyContext(handles->owner);
 }
 
 // FUN_003FD8E0
@@ -7750,7 +7750,7 @@ void FUN_003ff460(NmContext* menu, NmContext* filter)
             if (!same) {
                 row->flags |= 0x80;
             }
-            comuDataRemoveAndReleaseNode(filter, &filter->list, found);
+            nmListRemoveAndFreeNode(filter, &filter->list, found);
         } else {
             row->flags |= 0x80;
         }
@@ -8070,7 +8070,7 @@ FclShopMenu *fclShopMenuCreate(s32 mode)
     owner = FUN_003c58f0(0, 0xc, 0xa, id);
     handles = nmContextManager(owner)->work;
     handles->owner = owner;
-    helper = FUN_003c44d0(4, NULL, NULL, NULL);
+    helper = nmListAllocContext(4, NULL, NULL, NULL);
     nmContextManager(helper)->flags = mode;
     handles->helper = helper;
     handles->mode = mode;
@@ -8096,7 +8096,7 @@ void fclShopMenuDestroy(FclShopMenu *handles)
 {
     if (handles != NULL) {
         if (handles->helper != 0) {
-            FUN_003c45f0(handles->helper);
+            nmListDestroyContext(handles->helper);
         }
         FUN_003c5a20(handles->owner);
     }
@@ -8174,7 +8174,7 @@ void fclShopMenuDrawPanelDefault(s32 x, s32 y, u32 alpha, void* context)
     current = link;
     link = link->next;
     if (done != 0) {
-      comuDataRemoveAndReleaseNode(list,&list->list,current);
+      nmListRemoveAndFreeNode(list,&list->list,current);
     }
   }
 }
@@ -8209,7 +8209,7 @@ void fclShopMenuDrawPanelDrugstore(s32 x, s32 y, u32 alpha, void* context)
     current = link;
     link = link->next;
     if (done != 0) {
-      comuDataRemoveAndReleaseNode(list,&list->list,current);
+      nmListRemoveAndFreeNode(list,&list->list,current);
     }
   }
 }
@@ -8246,7 +8246,7 @@ void fclShopMenuDrawPanelAntique(s32 x, s32 y, u32 alpha, void* context)
         NmNode* current = node;
         node = node->next;
         if (done != 0) {
-            comuDataRemoveAndReleaseNode(markers, &markers->list, current);
+            nmListRemoveAndFreeNode(markers, &markers->list, current);
         }
     }
 }
@@ -8340,7 +8340,7 @@ FclShopBgManager *fclShopMiscBgManagerCreate(void)
     FclShopBgManager *work;
     KwlnTask *task;
 
-    owner = (FclShopListOwner *)FUN_003c44d0(0x20, 0, 0, 0);
+    owner = (FclShopListOwner *)nmListAllocContext(0x20, 0, 0, 0);
     work = owner->work;
     work->listTask = owner;
     task = kwlnTaskCreate(0, "fclShopDrawBGLow", 0x18b3, fclShopMiscUpdateDrawBgLowTask, 0, work);
@@ -8358,7 +8358,7 @@ void fclShopMiscBgManagerDestroy(FclShopBgManager *work)
         if (work->task != NULL) {
             kwlnTaskDestroyWithHierarchy(work->task);
         }
-        FUN_003c45f0(work->listTask);
+        nmListDestroyContext(work->listTask);
     }
 }
 
@@ -8383,7 +8383,7 @@ void fclShopMiscBgManagerUpdate(FclShopBgManager* work)
 
                 event = &events[i];
                 if (work->frame == event->frame) {
-                    node = FUN_003c4b50(list, &list->list, event->row + 1);
+                    node = nmListFindNodeById(list, &list->list, event->row + 1);
                     row = node->obj;
                     if ((row->flags & 1) == 0) {
                         row->flags |= 1;
@@ -8558,7 +8558,7 @@ void fclShopMiscBgManagerSetLayout(FclShopBgManager *work, FclShopBgLayout *layo
   work->layout = layout;
   owner = work->listTask;
   for (i = 0; i < layout->count; i = i + 1) {
-    link = (FclShopListLink *)FUN_003c4910(owner,owner->list.count + 1,layout->def[i].extraSize + 0x10);
+    link = (FclShopListLink *)nmListAppendNewNode(owner,owner->list.count + 1,layout->def[i].extraSize + 0x10);
     row = (FclShopBgLayer *)(link->obj);
     row->def = layout->def + i;
     if (layout->def[i].extraSize != 0) {
@@ -10638,7 +10638,7 @@ void FUN_00407180(s32 x, s32 y, u32 alpha, void* context)
     record.link = 0;
     fclPanelStreamForEach(result, (FclResultCallback)FUN_00406ca0, &record);
     work->flags |= 1;
-    FUN_003c4e70(owner);
+    nmListRemoveCheckedNodes(owner);
     work->flags &= 0xfffffffe;
 }
 
@@ -11372,7 +11372,7 @@ void FUN_0040b630(s32 x, s32 y, u32 alpha, void* context)
   flags = work->flags;
   work->flags = flags & 0xfffffffb;
   work->flags = flags & 0xfffffffb | 4;
-  FUN_003c4e70(owner);
+  nmListRemoveCheckedNodes(owner);
   work->flags = work->flags & 0xfffffffb;
   fclPanelStreamForEach(spriteList,FUN_0040a7f0,&data);
   if (selectList != 0) {

@@ -268,7 +268,7 @@ typedef struct RwSky2DVertex
 typedef RwSky2DVertex RwIm2DVertex;
 
 // Square root: one sqrt.s through an asm operand pair, the result stored through a pointer. Retail's game code colours its square roots as this
-// form does (FUN_0025aad0, FUN_0025da30: libm sqrtf exchanges the two float registers), and the P4 twin's sky2 rwplcore.h defines rwSqrtMacro the same way.
+// form does (sflCursorLayout, FUN_0025da30: libm sqrtf exchanges the two float registers), and the P4 twin's sky2 rwplcore.h defines rwSqrtMacro the same way.
 // Use it only where retail's square root is this macro.
 #define rwSqrtMacro(root, input)                                   \
     {                                                              \

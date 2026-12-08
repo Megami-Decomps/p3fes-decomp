@@ -51,7 +51,7 @@ static inline void sflPselSetColor(u8* color, u8 red, u8 green, u8 blue, f32 alp
 
 
 // FUN_00215A50
-void func_00215a50(SflPselWork* work)
+void sflPselInit(SflPselWork* work)
 {
     if (sSflPsel != NULL)
     {
@@ -63,12 +63,12 @@ void func_00215a50(SflPselWork* work)
 }
 
 // FUN_00215AA0
-void func_00215aa0(void)
+void sflPselShutdown(void)
 {
     K_ASSERT(sSflPsel != NULL, 0xcb);
     if ((sSflPsel->flags & 1) != 0)
     {
-        func_00216800();
+        sflPselClose();
     }
     sSflPsel = NULL;
 }
@@ -80,12 +80,13 @@ extern DatPersonaWork* datPersonaGetHeroPersonaById(u16 personaId);
 /* measured: opt_lifetimes off 13 edits -> on 0 (the four loops keep their own counter registers). */
 #pragma push
 #pragma opt_lifetimes on
+/* Opens the persona selection list used when the persona stock is full. */
 // FUN_00215B00
-void func_00215b00(void)
+void sflPselOpen(void)
 {
     SflPselWork* work;
     DatPersonaWork* equipped;
-    s32 personaCount;
+    s32 heroPersonaCount;
     s32 i;
     s32 count;
     void* sprite;
@@ -95,10 +96,10 @@ void func_00215b00(void)
     work = sSflPsel;
     sprite = sflResGetPersonaChangeSprite();
     equipped = datPersonaGetByPcId(PC_HERO);
-    personaCount = datPersonaCountHeroPersonas();
+    heroPersonaCount = datPersonaCountHeroPersonas();
     work->totalPersonaCount = datPersonaGetHeroStockCapacity();
     count = work->entryCount;
-    for (i = 0; i < personaCount; i++) {
+    for (i = 0; i < heroPersonaCount; i++) {
         SflPselEntry* entry = &work->entries[count];
         DatPersonaWork* persona;
 
@@ -184,11 +185,11 @@ void func_00215b00(void)
 
 /* Persona list update: the list and preview fades, then the selection, confirmation and message-window states. */
 // FUN_00215FC0
-void func_00215fc0(void)
+void sflPselUpdate(void)
 {
     SflPselWork* work;
     SflPselEntry* entry;
-    s32 refresh;
+    s32 refreshMask;
     s32 i;
     s32 previous;
 
@@ -233,7 +234,7 @@ void func_00215fc0(void)
                 break;
             }
         }
-        refresh = 0;
+        refreshMask = 0;
         switch (work->state) {
         case 0:
             switch (work->subState) {
@@ -260,7 +261,7 @@ void func_00215fc0(void)
                 work->cursor.flags &= ~1;
                 bpListUpdate(&work->cursor);
                 if ((work->cursor.flags & 1) != 0) {
-                    refresh |= 3;
+                    refreshMask |= 3;
                 }
                 break;
             case 1:
@@ -285,7 +286,7 @@ void func_00215fc0(void)
                             work->cursor.selected = 0;
                             work->cursor.scroll = 0;
                         }
-                        refresh |= 3;
+                        refreshMask |= 3;
                         sdkSndStartStream(0, 0, 0, 0);
                         entry = &work->entries[work->orderIndices[work->cursor.selected]];
                         sflPersonaSetPersona(entry->id);
@@ -300,7 +301,7 @@ void func_00215fc0(void)
                             work->cursor.selected = work->cursor.total - 1;
                             work->cursor.scroll = work->cursor.total - work->cursor.shown;
                         }
-                        refresh |= 3;
+                        refreshMask |= 3;
                         sdkSndStartStream(0, 0, 0, 0);
                         entry = &work->entries[work->orderIndices[work->cursor.selected]];
                         sflPersonaSetPersona(entry->id);
@@ -350,7 +351,7 @@ void func_00215fc0(void)
                     work->cursor.scroll = 0;
                     work->cursor.shown = work->visibleCount;
                     work->cursor.total = work->activeCount;
-                    refresh |= 2;
+                    refreshMask |= 2;
                     entry->flags |= 1;
                     func_002170c0();
                     nmMesWindowSetCurrentString(0, datPersonaGetRow(entry->id));
@@ -392,23 +393,23 @@ void func_00215fc0(void)
             }
             break;
         case 6:
-            if (sflPsel00260cd0() == 0) {
+            if (sflPselOverlayIsAnimating() == 0) {
                 work->state = 5;
                 work->flags &= ~0x20;
             }
             break;
         }
-        if ((refresh & 1) != 0) {
+        if ((refreshMask & 1) != 0) {
             func_00217350();
         }
-        if ((refresh & 2) != 0) {
+        if ((refreshMask & 2) != 0) {
             func_00217610();
         }
         func_00217780();
     }
 }
 // FUN_00216800
-void func_00216800(void)
+void sflPselClose(void)
 {
     SflPselWork* work;
 
@@ -431,9 +432,10 @@ u32 func_002168a0(void)
     return sSflPsel->flags & 0x20;
 }
 
-/* opt_lifetimes on: func_002168f0 nd777 -> nd716, object 1992 -> 1992/2000; measured W328. */
+/* opt_lifetimes on: sflPselDraw nd777 -> nd716, object 1992 -> 1992/2000; measured W328. */
+/* Draws the persona selection list (overlay, rows, counts, scroll bar). */
 // FUN_002168F0
-void func_002168f0(void)
+void sflPselDraw(void)
 {
     SflPselWork* work;
     void* frame;
@@ -531,6 +533,7 @@ void func_002168f0(void)
     }
 }
 
+/* Creates the font text of the visible rows (persona names). */
 // FUN_002170C0
 void func_002170c0(void)
 {
@@ -656,7 +659,7 @@ void func_002174d0(u16* ids, s32* count)
 }
 
 // FUN_00217590
-void func_00217590(u16 id)
+void sflPselAddIncomingPersona(u16 personaId)
 {
     SflPselWork* work;
     SflPselEntry* entry;
@@ -665,11 +668,12 @@ void func_00217590(u16 id)
     work = sSflPsel;
     entry = &work->entries[work->entryCount];
     entry->flags = 0;
-    entry->id = id;
+    entry->id = personaId;
     entry->flags |= 2;
     work->entryCount++;
 }
 
+/* Rebuilds the visible rows' panels and the count digits. */
 // FUN_00217610
 void func_00217610(void)
 {
@@ -825,14 +829,15 @@ void func_00217780(void)
     bpTexSetQuadColor(&work->scrollBarBottom, color);
 }
 
+/* Sprite frame of an arcana's icon in the persona change sprite. */
 // FUN_002180B0
-void* func_002180b0(u32 value)
+void* sflPselGetArcanaFrame(u32 arcana)
 {
     void* texture;
     u32 frame;
 
     texture = sflResGetPersonaChangeSprite();
-    switch (value)
+    switch (arcana)
     {
     case 1: frame = 10; break;
     case 2: frame = 0xb; break;
@@ -889,6 +894,7 @@ void func_00218310(void* glyph, s32 digit)
     bpTexSetQuadFrame(glyph, bpTexGetFrame(sflResGetPersonaChangeSprite(), digit + 0x27));
 }
 
+/* Positions the glyphs of the 'active persona' count. */
 // FUN_00218370
 void func_00218370(void* glyphs, s32 capacity, u32 value, const f32* origin)
 {
@@ -931,6 +937,7 @@ void func_00218370(void* glyphs, s32 capacity, u32 value, const f32* origin)
     }
 }
 
+/* Positions the glyphs of the stock-capacity count. */
 // FUN_00218570
 void func_00218570(void* glyphs, s32 capacity, u32 value, const f32* origin)
 {
@@ -986,6 +993,7 @@ void func_002187b0(void)
     work->flags |= 4;
 }
 
+/* Builds the sprites of one persona row (frame by selected / incoming / normal). */
 // FUN_00218810
 void func_00218810(void* panel, const SflPselEntry* entry, s32 selected)
 {
@@ -1033,7 +1041,7 @@ void func_00218810(void* panel, const SflPselEntry* entry, s32 selected)
     }
     bpTexSetQuadFrame(destination + 0x300, bpTexGetFrame(texture, frameIndex));
     bpTexSetQuadDepth(destination + 0x300, func_0021ea00(0x28));
-    bpTexSetQuadFrame(destination + 0x400, func_002180b0(entry->arcana));
+    bpTexSetQuadFrame(destination + 0x400, sflPselGetArcanaFrame(entry->arcana));
     bpTexSetQuadDepth(destination + 0x400, func_0021ea00(0x28));
     if ((entry->flags & 2) != 0)
     {
@@ -1049,6 +1057,7 @@ void func_00218810(void* panel, const SflPselEntry* entry, s32 selected)
 }
 
 #pragma optimization_level 2
+/* Places and tints the sprites of one persona row at a screen origin with an alpha. */
 // FUN_00218B20
 void func_00218b20(void* panel, const SflPselEntry* entry, s32 selected,
                    const f32* origin, f32 alpha)
@@ -1111,7 +1120,7 @@ void func_00218b20(void* panel, const SflPselEntry* entry, s32 selected,
     color[2] = 0xff;
     color[3] = (u8)(alpha * 255.0f);
     bpTexSetQuadColor(&destination->arcanaBg, color);
-    frame = func_002180b0(item->arcana);
+    frame = sflPselGetArcanaFrame(item->arcana);
     rect[0] = x + 202.0f;
     rect[1] = y + 93.0f;
     rect[2] = (f32)frame->width;
@@ -1268,7 +1277,7 @@ void func_00219370(SflPselPanel* panel, const SflPselEntry* entry, s32 selected)
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
     RwIm2DRenderTriangle(panel->arcanaBg.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(panel->arcanaBg.vertices, 4, 0, 2, 3);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(func_002180b0(entry->arcana)));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(sflPselGetArcanaFrame(entry->arcana)));
     RwIm2DRenderTriangle(panel->arcanaIcon.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(panel->arcanaIcon.vertices, 4, 0, 2, 3);
     if (selected != 0) {
@@ -1298,6 +1307,7 @@ void func_00219370(SflPselPanel* panel, const SflPselEntry* entry, s32 selected)
     FUN_003b1360(panel->fontHandle, 1, 0);
 }
 
+/* Builds the preview panel of the selected persona. */
 // FUN_00219970
 void func_00219970(void)
 {
@@ -1354,6 +1364,8 @@ void func_00219b00(void)
     work->flags &= ~8u;
 }
 
+/* Handles the confirm press on a persona row: refuses with message 0x31 when the entry has bit 4, otherwise asks the
+ * dismiss question (message 0x2e), fades the list out and opens the preview panel. */
 // FUN_00219B90
 void func_00219b90(void)
 {

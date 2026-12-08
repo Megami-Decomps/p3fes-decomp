@@ -90,6 +90,8 @@ void sflPersonaDestroy(void)
     work->flags &= ~1u;
 }
 
+/* Per-frame update of the persona details page: when the psStatus resource has loaded (flag 2) starts a 5-frame entry
+ * transition (flag 4), and counts the 5-frame entry / exit transitions (flags 4 and 8) down. */
 // FUN_0027BE50
 void sflPersonaUpdate(void)
 {

@@ -42,7 +42,7 @@ u8* FUN_00172c50(s16* outComuId); // returns the active link's record, NULL when
 
 // This unit
 u32 FUN_003c2630(u32 mode, const s32* excludedIds, s32 excludedCount);
-ComuSasoiCandidates* FUN_003c2770(void);
+ComuSasoiCandidates* comuSasoiGetCandidates(void);
 ComuSasoiRule* FUN_003c2780(u32 comuId);
 u32 FUN_003c28a0(u32 month, u32 day, const s32* excludedIds, s32 excludedCount, s32* outIds, s32* outCount);
 u32 FUN_003c2ab0(u32 month, u32 day);

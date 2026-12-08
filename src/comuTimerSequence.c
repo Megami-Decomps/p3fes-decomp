@@ -62,7 +62,7 @@ void comuTimerDestroyRevMailSeqTask(KwlnTask* task);
 
 s32 FUN_00172d70(s32* outSocialLinks);
 u32 FUN_003b91c0(u16 resId, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed);
-u8* FUN_003c3fe0(s32 socialLink);
+u8* comuGetLinkShortName(s32 socialLink);
 s16 datGetSocialLinkDaysToReverse(s32 socialLink);
 void datSetSocialLinkReversedFlag(s32 socialLink, s32 enabled);
 
@@ -1230,7 +1230,7 @@ void* comuTimerUpdateRevMailSeqTask(KwlnTask* task)
         s8 arcana;
         const char* personaName;
 
-        name = FUN_003c3fe0(work->socialLinks[work->mailIdx]);
+        name = comuGetLinkShortName(work->socialLinks[work->mailIdx]);
         FUN_0039ef30(window, 0, name);
         arcana = datGetSocialLinkArcana(work->socialLinks[work->mailIdx]);
         personaName = datCalcGetArcanaName(arcana);

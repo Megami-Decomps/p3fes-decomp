@@ -32,7 +32,7 @@ typedef struct {
 
 
 /* Recovered battle-misc support prelude */
-void FUN_0025aad0(void);
+void sflCursorLayout(void);
 
 
 typedef struct {
@@ -57,11 +57,12 @@ enum SflCursorTransition {
 
 
 
-/* measured: FUN_0025a130 nd 149 -> 0 with loop invariants enabled. */
+/* measured: sflCursorUpdate nd 149 -> 0 with loop invariants enabled. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Per-frame update of the card cursor (move / selection change / show / hide transitions and the per-card alpha). */
 // FUN_0025A130
-void FUN_0025a130(void)
+void sflCursorUpdate(void)
 {
     SflCursorWork* work;
     SflCursorEntry* entry;
@@ -138,14 +139,15 @@ void FUN_0025a130(void)
                     entry->overlayAlpha = 0;
             }
         }
-        FUN_0025aad0();
+        sflCursorLayout();
     }
 }
 
 #pragma pop
 
+/* Draws the card cursor (frame, highlight and overlay quads). */
 // FUN_0025A440
-void FUN_0025a440(void)
+void sflCursorDraw(void)
 {
     SflCursorWork* work;
     s32 i;
@@ -200,8 +202,9 @@ void FUN_0025a440(void)
     }
 }
 
+/* Shows the card cursor on the first card (fade in) when the pick phase starts. */
 // FUN_0025A7D0
-void FUN_0025a7d0(void)
+void sflCursorStart(void)
 {
     SflCursorWork* work;
     s32 i;
@@ -264,7 +267,7 @@ void FUN_0025a7d0(void)
             func_0021eb80(entry->overlay, rect);
         }
     }
-    FUN_0025aad0();
+    sflCursorLayout();
     work->active = 0;
     work->frame = 0;
     work->state = SFL_CURSOR_SHOW;
@@ -274,7 +277,7 @@ void FUN_0025a7d0(void)
 
 
 // FUN_0025AA70
-void sflCursor0025aa70(void)
+void sflCursorHide(void)
 {
     SflCursorWork* work;
 
@@ -285,8 +288,9 @@ void sflCursor0025aa70(void)
     work->flags |= SFL_CURSOR_TRANSITIONING;
 }
 
+/* Recomputes the positions, alpha and pulse of the cursor's quads. */
 // FUN_0025AAD0
-void FUN_0025aad0(void)
+void sflCursorLayout(void)
 {
     SflCursorWork* work;
     SflCursorEntry* entry;
@@ -449,21 +453,21 @@ void FUN_0025aad0(void)
 }
 
 // FUN_0025B300
-void sflCursor0025b300(u32 cursorId)
+void sflCursorMoveTo(u32 cardIndex)
 {
     SflCursorWork* work;
 
     K_ASSERT(gSflCursorWork != NULL, 0x47);
     work = gSflCursorWork;
     sflCardSetNodePos(work->active, &work->origin);
-    sflCardSetNodePos(cursorId, &work->destination);
+    sflCardSetNodePos(cardIndex, &work->destination);
     work->location = work->origin;
     work->previous = work->active;
-    work->active = cursorId;
+    work->active = cardIndex;
     work->frame = 0;
     work->state = SFL_CURSOR_MOVE;
     work->flags |= SFL_CURSOR_TRANSITIONING;
-    FUN_0025aad0();
+    sflCursorLayout();
 }
 
 // FUN_0025B3B0
@@ -479,21 +483,21 @@ void sflCursor0025b3b0(u32 cursorId)
     work->frame = 0;
     work->state = SFL_CURSOR_CHANGE_SELECTION;
     work->flags |= SFL_CURSOR_TRANSITIONING;
-    FUN_0025aad0();
+    sflCursorLayout();
 }
 
 /* Recovered battle-misc harvest: 0x0025AAD0-0x0025AAD0 */
 // FUN_0025B440
 
 
-void FUN_0025b440(void)
+void datInitShufflePickCounter(void)
 {
-  u32 voiceId;
+  u32 limit;
 
-  voiceId = 0x18;
-  voiceId += (u32)RpRandom() % 5;
+  limit = 0x18;
+  limit += (u32)RpRandom() % 5;
   datSetAuxData(0x39,0);
-  datSetAuxData(0x38,voiceId);
+  datSetAuxData(0x38,limit);
 }
 
 
@@ -503,7 +507,7 @@ void FUN_0025b440(void)
 
 
 // FUN_0025b4a0
-void sflCount0025b4a0(SflCountWork* work)
+void sflCountInit(SflCountWork* work)
 {
     work->flags = 0;
     gSflCountWork = work;
@@ -514,6 +518,6 @@ void sflCount0025b4a0(SflCountWork* work)
 
 /* Recovered battle-misc harvest: 0x0025B4F0-0x0025BBF0 */
 
-/* Removing this worsens FUN_0025b690 (nd14 -> nd133) - measured W161. */
+/* Removing this worsens sflCountUpdate (nd14 -> nd133) - measured W161. */
 
 #pragma opt_loop_invariants reset

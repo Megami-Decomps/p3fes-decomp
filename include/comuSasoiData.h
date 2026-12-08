@@ -52,7 +52,7 @@ typedef struct ComuClassEvent
 // and, for one source table, clears the byte at 0x05 afterwards.
 typedef struct ComuSasoiPrompt
 {
-    s16 messageId; // 0x00. The event number FUN_003c3f40 maps to a name is its low byte (callers narrow it to u8; DatSocialEventRecord calls that byte kind)
+    s16 messageId; // 0x00. The event number comuGetEventPlaceName maps to a name is its low byte (callers narrow it to u8; DatSocialEventRecord calls that byte kind)
     u16 eventId;   // 0x02. Event started when this prompt is chosen (FUN_003bf180's first argument; retail reads it with lhu)
     u8 arg;        // 0x04
     u8 flag;       // 0x05
@@ -89,13 +89,13 @@ typedef struct ComuSasoiState
 typedef struct ComuSasoiCandidate
 {
     u8 comuId;                  // 0x00
-    u8 socialLink;              // 0x01. Social link of the spot FUN_003be020 picked (kind 0): FUN_003c33c0 passes it to datSetActiveSocialLink / datSocialLinkLevelIsNotZero
+    u8 socialLink;              // 0x01. Social link of the spot FUN_003be020 picked (kind 0): comuEventExecStep passes it to datSetActiveSocialLink / datSocialLinkLevelIsNotZero
     u8 kind;                    // 0x02. Kind of the record (0..5 rank of the link, 7 pending request)
     u8 unk_03;
     s32 promptCount;            // 0x04: valid entries of prompts
-    u8 step;                    // 0x08. Progress through the kind's steps (FUN_003c33c0), 4 when finished
+    u8 step;                    // 0x08. Progress through the kind's steps (comuEventExecStep), 4 when finished
     u8 unk_09[3];               // 0x09
-    s32 state;                  // 0x0c. FUN_003c33c0: 0 start, 1 choose the next step, 2 run it, 3 done
+    s32 state;                  // 0x0c. comuEventExecStep: 0 start, 1 choose the next step, 2 run it, 3 done
     u32 mode;                   // 0x10. FUN_00172a20 sets it on the pending record, FUN_00172a30 tests it for 1
     u16 values[5];              // 0x14
     ComuSasoiPrompt prompts[4]; // 0x1e

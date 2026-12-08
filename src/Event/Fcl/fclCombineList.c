@@ -26,8 +26,8 @@ typedef char FclShopResultPresetsSizeCheck[(sizeof(FclShopResultPresets) == 0x3f
 
 
 
-void FUN_003c4710(NmList *list, NmNode *after, NmNode *node);
-NmNode *FUN_003c4820(NmList *list, NmNode *node);
+void nmListInsertAfter(NmList *list, NmNode *after, NmNode *node);
+NmNode *nmListUnlinkNode(NmList *list, NmNode *node);
 
 
 
@@ -160,7 +160,7 @@ typedef char FclDrawCallbackRecordSizeMustBe1C[
 
 
 
-void FUN_003c45f0(NmContext* ctx);
+void nmListDestroyContext(NmContext* ctx);
 NmNode *FUN_003c4e50(NmContext *ctx, NmList *list);
 void* FUN_003c5460();
 NmNode* FUN_003c6c50(NmContext* ctx);
@@ -926,7 +926,7 @@ void fclCombineListDrawCallback(s32 x, s32 y, u32 alpha, void* context)
 
     fclPanelStreamForEach(work->panels, fclCombineListDrawPanel, owner);
     work->flags |= 0x10000;
-    FUN_003c4e70(owner);
+    nmListRemoveCheckedNodes(owner);
     work->flags &= 0xfffeffff;
     work->flags |= 0x10000;
     fclPanelStreamForEach(work->panels, fclCombineListDrawPanel, owner);
@@ -1865,7 +1865,7 @@ void fclCombineListRecipeDrawCallback(s32 x, s32 y, u32 alpha, void* context)
 
     fclPanelStreamForEach(work->panels, fclCombineListDrawPanel, owner);
     work->flags |= 0x10000;
-    FUN_003c4e70(owner);
+    nmListRemoveCheckedNodes(owner);
     work->flags &= 0xfffeffff;
 }
 
@@ -1899,7 +1899,7 @@ FclCombineArc* fclCombineList003decd0(NmContext *owner)
     FclCombineArc* proxy;
 
     K_ASSERT(owner != 0, 0xa3e);
-    created = FUN_003c44d0(0x14, 0, 0, fclPanelStreamStepNode);
+    created = nmListAllocContext(0x14, 0, 0, fclPanelStreamStepNode);
     proxy = created->work;
     proxy->list = created;
     proxy->owner = owner;
@@ -1909,13 +1909,13 @@ FclCombineArc* fclCombineList003decd0(NmContext *owner)
 // FUN_003ded40
 void fclCombineList003ded40(FclCombineArc* proxy)
 {
-    if (proxy != 0) FUN_003c45f0(proxy->list);
+    if (proxy != 0) nmListDestroyContext(proxy->list);
 }
 
 // FUN_003ded70
 void fclCombineList003ded70(FclCombineArc* proxy)
 {
-    FUN_003c4e70(proxy->list);
+    nmListRemoveCheckedNodes(proxy->list);
 }
 
 /* The list allocator puts each node's work immediately after the NmNode.
@@ -2037,7 +2037,7 @@ FclPanelNode* fclCombineList003df090(FclCombineArc* context,
     NmNode* link;
     FclPanelNode* payload;
 
-    link = FUN_003c4910(context->list, context->list->list.count + 1,
+    link = nmListAppendNewNode(context->list, context->list->list.count + 1,
                          extraSize + 0x38);
     payload = fclAnimationPayload(link);
     payload->link = link;
@@ -2336,7 +2336,7 @@ FclPanelStream* fclPanelStreamCreate(void* owner)
     NmContext* task;
     FclPanelStream* stream;
 
-    task = FUN_003c44d0(8, 0, 0, fclPanelStreamStepNode);
+    task = nmListAllocContext(8, 0, 0, fclPanelStreamStepNode);
     stream = task->work;
     stream->list = task;
     stream->work = owner;
@@ -2347,7 +2347,7 @@ FclPanelStream* fclPanelStreamCreate(void* owner)
 void fclPanelStreamDestroy(FclPanelStream* stream)
 {
     if (stream != 0) {
-        FUN_003c45f0(stream->list);
+        nmListDestroyContext(stream->list);
     }
 }
 
@@ -2393,7 +2393,7 @@ FclPanelNode *fclPanelStreamStartPanel(FclPanelStream *stream, s32 panelId, u32 
     list = stream->list;
     node = fclResultFindNode(list, panelId);
     if (node == 0) {
-        link = FUN_003c4910(list, list->list.count + 1,
+        link = nmListAppendNewNode(list, list->list.count + 1,
                                           extraSize + 0x38);
         node = fclAnimationPayload(link);
         node->link = link;
@@ -2519,7 +2519,7 @@ FclPanelNode* fclCombineListStartPanel(FclPanelStream* stream, s32 panel, s32 ph
     extraSize = result.extraSize;
     node = fclPanelStreamFind(stream, panel);
     if (node == 0) {
-        link = FUN_003c4910(stream->list, stream->list->list.count + 1,
+        link = nmListAppendNewNode(stream->list, stream->list->list.count + 1,
                             extraSize + 0x38);
         node = fclAnimationPayload(link);
         node->link = link;
@@ -2581,7 +2581,7 @@ FclPanelNode* fclRowMenuStartPanel(FclPanelStream* stream, s32 panel, s32 phase,
     extraSize = result.extraSize;
     node = fclPanelStreamFind(stream, panel);
     if (node == 0) {
-        link = FUN_003c4910(stream->list, stream->list->list.count + 1,
+        link = nmListAppendNewNode(stream->list, stream->list->list.count + 1,
                             extraSize + 0x38);
         node = fclAnimationPayload(link);
         node->link = link;
@@ -2627,7 +2627,7 @@ FclPanelNode* fclShopPartyListStartPanel(FclPanelStream* stream, s32 panel, s32 
     extraSize = result.extraSize;
     node = fclPanelStreamFind(stream, panel);
     if (node == 0) {
-        link = FUN_003c4910(stream->list, stream->list->list.count + 1,
+        link = nmListAppendNewNode(stream->list, stream->list->list.count + 1,
                             extraSize + 0x38);
         node = fclAnimationPayload(link);
         node->link = link;
@@ -2645,7 +2645,7 @@ FclPanelNode* fclShopPartyListStartPanel(FclPanelStream* stream, s32 panel, s32 
 // FUN_003E0650
 u32 fclPanelStreamUpdate(FclPanelStream* stream)
 {
-    FUN_003c4e70(stream->list);
+    nmListRemoveCheckedNodes(stream->list);
     return 0;
 }
 
@@ -2927,8 +2927,8 @@ void fclShopPlayScreenPanel(FclShopMain *shop, u32 panel, u32 phase)
             FclPanelNode *node;
             FCL_SHOP_READ_MOTION(0, 0, 0, motion0Start);
             node = fclPanelStreamStartPanel(stream, 0, motion0Start.extraSize);
-            FUN_003c4820(&stream->list->list, node->link);
-            FUN_003c4710(&stream->list->list, NULL, node->link);
+            nmListUnlinkNode(&stream->list->list, node->link);
+            nmListInsertAfter(&stream->list->list, NULL, node->link);
             fclPanelStreamApplyRecord(node, &motion0Start);
             return;
         }
@@ -2936,8 +2936,8 @@ void fclShopPlayScreenPanel(FclShopMain *shop, u32 panel, u32 phase)
             FclPanelNode *node;
             FCL_SHOP_READ_MOTION(0, 1, 0, motion0End);
             node = fclPanelStreamStartPanel(stream, 0, motion0End.extraSize);
-            FUN_003c4820(&stream->list->list, node->link);
-            FUN_003c4710(&stream->list->list, NULL, node->link);
+            nmListUnlinkNode(&stream->list->list, node->link);
+            nmListInsertAfter(&stream->list->list, NULL, node->link);
             fclPanelStreamApplyRecord(node, &motion0End);
             return;
         }

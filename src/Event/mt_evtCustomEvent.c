@@ -60,9 +60,9 @@ u32 FUN_0017ae50(s32 id);
 void FUN_0017af20(u16 id);
 u32 FUN_0017afd0(u16 id);
 void FUN_00172ae0(void);
-void FUN_00361050(EvtEventWork* work, u32 value);
+void evtWorkSetJumpFrame(EvtEventWork* work, u32 frame);
 s32 FUN_00395200(s32 max);
-u8* FUN_003c3fe0(s32 socialLink);
+u8* comuGetLinkShortName(s32 socialLink);
 const u8* Comu_GetGiftThresholds(void);
 
 #ifndef CONCAT44
@@ -93,8 +93,8 @@ void FUN_003beb70(s32 socialLink);
 void FUN_0039ef70(EvtMessageWindow* window, u32 channel, s32 id);
 void FUN_0039efd0(EvtMessageWindow* window, s32 channel, s32 id);
 void FUN_0039f0c0(EvtMessageWindow* window, u32 channel, u8 id);
-u8* FUN_003c3f80(s32 socialLink);
-u8* FUN_003c3f40(u8 index);
+u8* comuGetLinkTitle(s32 socialLink);
+u8* comuGetEventPlaceName(u8 index);
 s16 FUN_003bdbb0(void);
 
 /* Message strings selected through two retail pointer slots at 007cd6f0 and 007cd6f4. */
@@ -245,7 +245,7 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
         for (i = 0; i < 0x1e; i++) {
             datClearFlag(i + 0x9b0);
         }
-        work->candidates = FUN_003c2770();
+        work->candidates = comuSasoiGetCandidates();
         work->heroResourceId = work->command->payload.h00398530.resourceId;
         work->accepted = 0;
         work->index = 0;
@@ -289,7 +289,7 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
         }
         eventNo = (u8)work->candidates->entries[index].prompts[0].messageId;
         if (eventNo < 0x2a) {
-            FUN_0039ef30(window, 0, FUN_003c3f40(eventNo));
+            FUN_0039ef30(window, 0, comuGetEventPlaceName(eventNo));
         }
         work->followUp = 0;
         work->phase = 4;
@@ -649,7 +649,7 @@ void* evtCustomEventUpdateBasho2SasoiTask(KwlnTask* task)
       work->messageData = bmd;
       func_0039ec70(window, bmd);
       if (work->itemIndex < 0x2a) {
-        name = FUN_003c3f40(work->itemIndex & 0xff);
+        name = comuGetEventPlaceName(work->itemIndex & 0xff);
         FUN_0039ef30(window, 0, name);
       }
       work->phase = 2;
@@ -1209,7 +1209,7 @@ void* FUN_0039a8a0(KwlnTask* task)
     s8 arcana;
     s8 level;
 
-    FUN_0039ef30(window, 0, FUN_003c3f80(work->socialLink));
+    FUN_0039ef30(window, 0, comuGetLinkTitle(work->socialLink));
     arcana = datGetSocialLinkArcana((s16)work->socialLink);
     FUN_0039ef30(window, 1, datCalcGetArcanaName((u8)arcana));
     level = datGetSocialLinkLevel((s16)work->socialLink);
@@ -1324,7 +1324,7 @@ void* FUN_0039a8a0(KwlnTask* task)
     s8 level;
 
     link = work->activeLink;
-    FUN_0039ef30(window, 0, FUN_003c3f80(link));
+    FUN_0039ef30(window, 0, comuGetLinkTitle(link));
     arcana = datGetSocialLinkArcana((s16)link);
     FUN_0039ef30(window, 1, datCalcGetArcanaName((u8)arcana));
     level = datGetSocialLinkLevel(link);
@@ -1669,7 +1669,7 @@ void* evtCustomEventUpdateMorauPresentTask(KwlnTask* task)
 
             if (candidateCount == 0) {
                 work->phase = 5;
-                FUN_00361050(event, (s16)work->command->payload.custom.resourceId);
+                evtWorkSetJumpFrame(event, (s16)work->command->payload.custom.resourceId);
                 break;
             }
             choice = FUN_00395200(candidateCount);
@@ -1799,7 +1799,7 @@ void* evtCustomEventUpdateAgeruPresentTask(KwlnTask* task)
         if (H_Cdvd_IsFileLoaded(work->cdvd) == 1) {
             work->messageData = H_Cdvd_CacheFindFile("event/sys/agerupre.bmd", &size);
             func_0039ec70(window, work->messageData);
-            FUN_0039ef30(window, 0, FUN_003c3fe0(work->link));
+            FUN_0039ef30(window, 0, comuGetLinkShortName(work->link));
             work->phase = 2;
         }
         break;
@@ -1939,7 +1939,7 @@ void* evtCustomEventUpdateAgeruPresentTask(KwlnTask* task)
             K_Assert("mt_evtCustomEvent.c", 0xc2f);
             break;
         }
-        FUN_00361050(event, frame);
+        evtWorkSetJumpFrame(event, frame);
         return KWLNTASK_STOP;
     }
     FUN_0039f410(window);

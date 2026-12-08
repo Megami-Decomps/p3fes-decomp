@@ -30,14 +30,14 @@ typedef struct BpRootWork
     u8 unk_14[0xc];             // 0x00014
     u8 command[0x77c0];        // 0x00020
     u8 autoSupport[0x4760];    // 0x077e0
-    BppMainWork partyPanels;    // 0x0bf40. The party status panels (bppMain0020ed50 initialises them)
+    BppMainWork partyPanels;    // 0x0bf40. The party status panels (bppMainInit initialises them)
     BsaWork analyze;            // 0x119b0
     BseSelectionWork selection; // 0x1c080
     BpResWork resources;  // 0x1c08c. The panel resources: textures and message archives (bpResInit)
     u8 pad_1c114[0xc];          // 0x1c114
     u8 information[0xf500];    // 0x1c120
     BpcWork battleCommand;      // 0x2b620
-    u8 messagePanel[0x610];     // 0x32910
+    BpcPanelWork messagePanel;  // 0x32910. The action name banner (bpmInit stores it in sBpc324)
     BpeWork extraPanel;         // 0x32f20
     BasWork basWork;            // 0x32f30. basInit(&basWork) stores it in gBasMainWork
     u8 unk_32f38[8];            // 0x32f38
@@ -47,7 +47,7 @@ typedef struct BpRootWork
     BpTutaWork tutaWork;        // 0x33328
     BpoVoiceWork tutorialAdvance; // 0x33340
     BpdPanelWork operation;     // 0x33650
-    u8 dialog[0x530];          // 0x341b0. Work area of the yes/no dialog (FUN_0025bdf0 stores it in gBpDialogWork; 0x530 bytes = BpDialogWork)
+    u8 dialog[0x530];          // 0x341b0. Work area of the yes/no dialog (bpDialogInit stores it in gBpDialogWork; 0x530 bytes = BpDialogWork)
     BpRushWork rush;          // 0x346e0. Work area of the rush panel (FUN_0025cf00 installs it in gBpRushWork)
     u8 persona[0x10];           // 0x34f00
     u8 endScreen[0x120];        // 0x34f10

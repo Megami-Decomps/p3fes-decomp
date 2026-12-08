@@ -47,7 +47,7 @@ extern u8 *pbGpffffabe8;
 extern u32 uGpffffabec;
 u32 uGpffffabf4;
 /* FUSION_EXACT_PROTOS */
-void FUN_003c45f0(NmContext* ctx);
+void nmListDestroyContext(NmContext* ctx);
 u16 datPersonaGetEquippedHeroPersonaId(void);
 
 f32 func_00171510(s16 row, s16 column);

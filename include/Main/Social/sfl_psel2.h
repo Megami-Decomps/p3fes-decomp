@@ -7,7 +7,7 @@ void sflPsel00260a50(void);
 void sflPsel00260bd0(void);
 void sflPsel00260c20(void);
 void sflPselDrawScreen(void);
-u32 sflPsel00260cd0(void);
+u32 sflPselOverlayIsAnimating(void);
 void sflPsel00260c70(void);
 void sflPselAdvanceOpenFrames(void);
 

@@ -2,6 +2,7 @@
 #define SFL_CARD_H
 
 #include "Main/Battle/Cmd/gc_pose.h"
+#include "Main/Social/gc_model.h"
 #include "Main/Social/sfl_result.h"
 #include "Utils.h"
 
@@ -12,9 +13,7 @@ typedef struct SflCardNode
     u32 index;                          // 0x0010
     u32 slotIndex;                      // 0x0014
     SflResultPanel panel;               // 0x0018
-    u8 unk_0x618[0x994];                // 0x0618
-    RwV3d spreadOffset;                 // 0x0fac. Per-leaf offset the shuffle spin applies to the pose
-    u8 unk_0xfb8[0x08];                 // 0x0fb8
+    PanelTileMesh tileMesh;             // 0x0618. sflCardUpdate sets tileMesh.lightPosition (the orbiting light) of every leaf each frame
     struct SflCardNode *prev;           // 0x0fc0
     struct SflCardNode *next;           // 0x0fc4
     struct SflCardNode *owner;          // 0x0fc8
@@ -87,8 +86,8 @@ typedef char SflCardWork_size_must_be_0x12c90[
     sizeof(SflCardWork) == 0x12c90 ? 1 : -1];
 
 extern SflCardWork *gSflCard; // 0x007ce354
-void bpTexStartShuffle(void);
-void bpTexStopShuffle(void);
+void sflCardStartSelection(void);
+void sflCardStopSelection(void);
 void bpTexPrepareNodes(void);
 void sflCardResetAllNodes(void);
 void sflCardStartShuffleSpin(void);
@@ -98,20 +97,20 @@ void bpTexBeginRender(void);
 SflCardNode *bpTexGetCurrentNode(void);
 void bpTexEndRender(void);
 void sflCardSetNodePos(u32 index, void *outPos);
-void sflCard00253560(void);
+void sflCardShutdown(void);
 u32 sflCard002561c0(const SflCardNode *node);
 u32 sflCard002561d0(const SflCardNode *node);
 void sflCard00259310(void);
 u32 sflCard002595c0(void);
-SflCardNode *sflCard002536b0(u32 majorId, u32 minorId);
-SflCardNode *sflCard002537f0(u16 cardId);
-void sflCard00253920(void);
-void FUN_00253a40(void);
+SflCardNode *sflCardAddSuitNode(u32 suit, u32 rank);
+SflCardNode *sflCardAddPersonaNode(u16 personaId);
+void sflCardAddBlankNode(void);
+void sflCardUpdate(void);
 void sflCard00255170(SflCardNode *node);
 void sflCard00255190(SflCardNode *node);
 void sflCard00258090(void);
 void sflCard002580e0(void);
-u32 sflCard002582b0(void);
+u32 sflCardIsBusy(void);
 void sflCard00258490(void);
 u32 sflCard00258af0(void);
 void sflCard00258a50(void);

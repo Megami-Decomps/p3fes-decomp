@@ -34,7 +34,7 @@ void sflCardDestroyNode(SflCardNode *node);
 void FUN_00258140(void);
 void sflCardShuffleCards(void);
 void sflCardReleaseStreams(void);
-extern void func_0021a760(u16);
+extern void gcResReleasePersonaCardTexture(u16);
 extern void func_0024f410(void *);
 extern void func_0024ff10(void *);
 extern f32 pscModelPanelScale(void *, f32);
@@ -113,7 +113,7 @@ static inline SflCardNode* bpTexNodeNext(SflCardNode* node)
     return node->next;
 }
 // FUN_00253560
-void sflCard00253560(void)
+void sflCardShutdown(void)
 {
     SflCardWork *work;
     s32 i;
@@ -147,8 +147,10 @@ void sflCardDestroyNode(SflCardNode *node)
     node->flags &= ~0x100;
 }
 
+/* Appends a Minor Arcana card node with its suit (0 Sword, 1 Coin, 2 Wand, 3 Cup: retail table sSflSuitNames at
+ * 0x684610) and rank to the card list. */
 // FUN_002536b0
-SflCardNode* sflCard002536b0(u32 majorId, u32 minorId)
+SflCardNode* sflCardAddSuitNode(u32 suit, u32 rank)
 {
     SflCardWork *work;
     SflCardWork *listWork;
@@ -172,15 +174,16 @@ SflCardNode* sflCard002536b0(u32 majorId, u32 minorId)
     }
     node->flags |= 4;
     node->header.type = 1;
-    node->header.data.blank.majorId = majorId;
-    node->header.data.blank.minorId = minorId;
+    node->header.data.blank.majorId = suit;
+    node->header.data.blank.minorId = rank;
     node->index = work->nodeCount;
     work->nodeCount++;
     return node;
 }
 
+/* Appends a Persona card node (persona id) to the card list. */
 // FUN_002537f0
-SflCardNode* sflCard002537f0(u16 cardId)
+SflCardNode* sflCardAddPersonaNode(u16 personaId)
 {
     SflCardWork *work;
     SflCardWork *listWork;
@@ -204,46 +207,49 @@ SflCardNode* sflCard002537f0(u16 cardId)
     }
     node->flags |= 4;
     node->header.type = 0;
-    node->header.data.card.id = cardId;
+    node->header.data.card.id = personaId;
     node->index = work->nodeCount;
     work->nodeCount++;
     return node;
 }
 
+/* Appends a blank (white) card node to the card list. */
 // FUN_00253920
-void sflCard00253920(void)
+void sflCardAddBlankNode(void)
 {
-    SflCardWork* a;
-    SflCardWork* b;
+    SflCardWork* work;
+    SflCardWork* listWork;
     SflCardNode* node;
 
     K_ASSERT(gSflCard != NULL, 0xbc);
-    a = gSflCard;
+    work = gSflCard;
     K_ASSERT(gSflCard != NULL, 0xbc);
-    b = gSflCard;
+    listWork = gSflCard;
     node = bpTexFindFreeNode();
-    if (b->head == NULL) {
+    if (listWork->head == NULL) {
         node->next = NULL;
         node->prev = NULL;
-        b->head = node;
-        b->tail = node;
+        listWork->head = node;
+        listWork->tail = node;
     } else {
         node->next = NULL;
-        node->prev = b->tail;
-        b->tail->next = node;
-        b->tail = node;
+        node->prev = listWork->tail;
+        listWork->tail->next = node;
+        listWork->tail = node;
     }
     node->flags |= 4;
     node->header.type = 2;
-    node->index = a->nodeCount;
-    a->nodeCount++;
+    node->index = work->nodeCount;
+    work->nodeCount++;
 }
 
 #pragma push
 #pragma opt_lifetimes on
 #pragma opt_loop_invariants on
+/* Per-frame update of the Shuffle Time cards: cursor input, shuffle steps, deal / reveal / spin / exit animation
+ * state machine and the node updates. */
 // FUN_00253A40
-void FUN_00253a40(void)
+void sflCardUpdate(void)
 {
     /* bpTexBuildPosition takes the node count as a u32 (the work's own field type): with an s32 parameter the call converts the
      * argument and mwcc loads it ahead of the panel pointer, where retail loads it last. */
@@ -265,7 +271,7 @@ void FUN_00253a40(void)
     {
     RwV3d axis = {0.0f, 1.0f, 0.0f};
 
-    if ((work->flags & 0x200) && func_0021a120() == 0)
+    if ((work->flags & 0x200) && gcResHasPendingRequests() == 0)
     {
         work->flags &= ~0x200;
     }
@@ -285,7 +291,7 @@ void FUN_00253a40(void)
                 if ((s32)work->selectedIndex > 0)
                 {
                     work->selectedIndex--;
-                    sflCursor0025b300(work->selectedIndex);
+                    sflCursorMoveTo(work->selectedIndex);
                     if (work->selectedIndex == 0)
                     {
                         work->flags |= 0x20;
@@ -303,7 +309,7 @@ void FUN_00253a40(void)
                 if ((s32)work->selectedIndex < (s32)work->nodeCount - 1)
                 {
                     work->selectedIndex++;
-                    sflCursor0025b300(work->selectedIndex);
+                    sflCursorMoveTo(work->selectedIndex);
                     if (work->selectedIndex == work->nodeCount - 1)
                     {
                         work->flags |= 0x20;
@@ -608,13 +614,15 @@ void FUN_00253a40(void)
 #pragma opt_lifetimes reset
 #pragma pop
 
-extern void func_0020b250(void* panel);
+extern void pscModelDraw(void* panel);
 #pragma push
-/* measured: bpTexSortVisibleNodes edits 41 -> 32 with opt_loop_invariants on, then 0 with the leaf pointer local */
+/* measured: sflCardDraw edits 41 -> 32 with opt_loop_invariants on, then 0 with the leaf pointer local */
 #pragma opt_lifetimes on
 #pragma opt_loop_invariants on
+/* Draws the card panels back to front: collects the leaves of every top-level card, bubble-sorts them by distance to
+ * the main camera (farthest first) and draws each leaf panel with pscModelDraw. */
 // FUN_00254B90
-void bpTexSortVisibleNodes(void)
+void sflCardDraw(void)
 {
     s32 panelCount;
     s32 leafCount;
@@ -679,7 +687,7 @@ void bpTexSortVisibleNodes(void)
             bpTexCollectLeafPos(ordered[i], panels, &panelCount);
             for (j = 0; j < panelCount; j++)
             {
-                func_0020b250(panels[j]);
+                pscModelDraw(panels[j]);
             }
         }
     }
@@ -687,6 +695,8 @@ void bpTexSortVisibleNodes(void)
 #pragma pop
 #pragma opt_lifetimes reset
 
+/* Requests the card textures (gcRes) of every card node in use: persona cards by id, suit cards by suit and rank;
+ * asserts that none of the nodes had been given streams before. */
 // FUN_00254E10
 void bpTexFinishNodeStreams(void)
 {
@@ -735,6 +745,8 @@ u32 bpTexIsReady(void)
     return BP_TEX_GLOBAL->flags & 0x200;
 }
 
+/* Initialises the pose of every card node (sflCardInitNodePose), resets the frame counter and sets up the global
+ * position and rotation pose controllers; marks the card system active. */
 // FUN_00254F70
 void bpTexBeginRender(void)
 {
@@ -782,8 +794,8 @@ void bpTexEndRender(void)
     work->flags &= ~1;
 }
 
-// FUN_00255130 bpTexResetNodes
-s32 bpTexResetNodes(void)
+// FUN_00255130 sflCardGetRootCount
+s32 sflCardGetRootCount(void)
 {
     K_ASSERT(BP_TEX_GLOBAL != NULL, 0xbc);
     return bpTexGetNodeCount();
@@ -856,7 +868,7 @@ SflCardNode* bpTexFindFreeNode(void)
 
 #pragma optimization_level 2
 
-/* measured: retail inlines this earlier-defined callee into bpTexQueueNodeRange (no jal, the 0xbc and 0x47a asserts sit in the caller) while FUN_00253A40, which
+/* measured: retail inlines this earlier-defined callee into bpTexQueueNodeRange (no jal, the 0xbc and 0x47a asserts sit in the caller) while sflCardUpdate, which
  * precedes the definition, still calls it; `inline` keeps the out-of-line body and leaves callers above this point unchanged. */
 // FUN_00255440 bpTexFindNodeByIndex
 inline SflCardNode* bpTexFindNodeByIndex(u32 index)
@@ -903,6 +915,8 @@ inline s32 bpTexGetNodeCount(void)
 /* measured: opt_pulloutconstants on hoists the 0x1265C head offset and the gSflCard global out of the node loops (66 edits against 0; retail reloads both each time). */
 #pragma push
 #pragma opt_pulloutconstants off
+/* Queues a stack action (type 1): flags `count` card nodes from index `start` as pending (0x20) and records them in
+ * the next SflCardAction with the script's duration; asserts start + count <= the number of cards. */
 // FUN_00255570
 void bpTexQueueNodeRange(s32 start, s32 count)
 {
@@ -963,6 +977,8 @@ void bpTexQueueNodeRange(s32 start, s32 count)
 /* measured: opt_loop_invariants on shares the `work + i * 4` partial sum of the root-list shift between its two element accesses (1 edit -> 0); the loop reloads stay. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Queues an open action (type 2) for the root (stack) node at `index` from the end of rootNodes: flags the node's
+ * children pending (0x20), removes the root from rootNodes and records it in the next SflCardAction. */
 // FUN_00255810
 void bpTexRemoveNodeAt(s32 index)
 {
@@ -1011,7 +1027,7 @@ void bpTexRemoveNodeAt(s32 index)
 
 
 /* Recovered battle-misc harvest: 0x00253A40-0x002594C0 */
-/* W389 measured FUN_00253A40 opt_lifetimes on: nd 2726 -> 2722; object 4408/4432 -> 4408/4432. */
+/* W389 measured sflCardUpdate opt_lifetimes on: nd 2726 -> 2722; object 4408/4432 -> 4408/4432. */
 #pragma opt_common_subs on
 
 /* Shuffles the card order: 256 or 257 swaps of two distinct random slots, then sends the card that got id 0 to the top.
@@ -1024,6 +1040,9 @@ void bpTexRemoveNodeAt(s32 index)
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Starts a shuffle: derives the step delay and duration from scriptDuration, fills shuffleOrder with a random
+ * permutation (0x100 or 0x101 random swaps), moves the card whose order is 0 up by 200 with an ease-in translation,
+ * plays a sound and sets the shuffle-running flag. */
 // FUN_00255B20
 void bpTexShuffleNodes(void)
 {
@@ -1105,7 +1124,7 @@ u32 bpTexIsShuffleActive(void)
 }
 
 // FUN_00255F80
-void bpTexStartShuffle(void)
+void sflCardStartSelection(void)
 {
     SflCardWork* work;
 
@@ -1120,7 +1139,7 @@ void bpTexStartShuffle(void)
 }
 
 // FUN_00255FE0
-void bpTexStopShuffle(void)
+void sflCardStopSelection(void)
 {
     if (BP_TEX_GLOBAL == NULL)
     {
@@ -1130,6 +1149,7 @@ void bpTexStopShuffle(void)
 }
 
 // W389 residual nd13: pure call-argument evaluation scheduling; retail materializes 90.0f before the pointer addiu, while MWCCPS2 does the pointer load/addiu first. No load permutation or source-order lever applies.
+/* Returns the card node whose index equals selectedIndex (asserts when there is none). */
 // FUN_00256030
 SflCardNode* bpTexGetCurrentNode(void)
 {
@@ -1217,6 +1237,7 @@ void bpTexApplyGlobalAlpha(f32 amount, void* node)
     }
 }
 
+/* True when any card node has an action pending (node flag 0x20). */
 // FUN_00256430
 u32 bpTexHasPendingNode(void)
 {
@@ -1455,6 +1476,9 @@ u32 bpTexHasPendingNode(void)
 /* measured: opt_loop_invariants on hoists the spread-loop bound (retail loads the leaf count once before it): 39 -> 35 edits. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Per-frame update of one card node: orbits the light of its leaves, ticks the cursed-card timer and effect, runs the
+ * node's flip / stack animation (animKind, animTimer), steps its pose controllers and applies the queued actions
+ * (bpTexApplyActions). */
 // FUN_002564C0
 void bpTexUpdateNode(SflCardNode* node)
 {
@@ -1500,7 +1524,7 @@ void bpTexUpdateNode(SflCardNode* node)
     for (k = 0; k < leafCount; k++)
     {
         leaf = leaves[k];
-        leaf->spreadOffset = spread;
+        leaf->tileMesh.lightPosition = spread;
     }
     if (node->flags & 0x200)
     {
@@ -1801,6 +1825,9 @@ static inline void bpTexPlayMoveSound(s32 duration)
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Applies the queued card actions: type 0 swaps two cards (directed translations), type 1 stacks the listed cards
+ * under a new root node, type 2 expands a root node into its children (sflCardExpandRootNode); recomputes the slot
+ * positions for the new card count (bpTexBuildPosition). */
 // FUN_00257130
 void bpTexApplyActions(void)
 {
@@ -2000,6 +2027,8 @@ void bpTexBuildFixedPosition(f32* output, void* source)
     output[1] += 100.0f;
 }
 
+/* Debug print: 'dump' then, for every card node in list order, its slot index followed by c (leaf node), n (flag 8)
+ * and a (pending action, flag 0x20) marks separated by commas. */
 // FUN_00257E20
 void bpTexDumpNodes(void)
 {
@@ -2033,6 +2062,8 @@ void bpTexDumpNodes(void)
 
 #pragma push
 #pragma opt_propagation off
+/* Starts the 12-frame half turn of every card (rotation pose from pi to 0 about Y, animKind 2, animation flag 0x200),
+ * then sets the busy bit and state 0. */
 // FUN_00257F10
 void bpTexPrepareNodes(void)
 {
@@ -2104,6 +2135,8 @@ void sflCard002580e0(void)
     FUN_00258140();
 }
 
+/* Starts the turn-over of the selected card (12-frame half turn about Y) and puts the card system in state 1, where
+ * sflCardUpdate then turns the other cards and moves the selected one to the middle of the screen. */
 // FUN_00258140
 void sflCardStartReturnAnim(void)
 {
@@ -2144,12 +2177,14 @@ void sflCardStartReturnAnim(void)
 /* Retail queueing performs its root census and action-record writes inline. */
 /* W310 measured: opt_common_subs off nd434->407, object 668/672; reset nd434. */
 // FUN_002582b0
-u32 sflCard002582b0(void)
+u32 sflCardIsBusy(void)
 {
     K_ASSERT(gSflCard != NULL, 0xbc);
     return gSflCard->flags & 0x40;
 }
 #pragma opt_loop_invariants on
+/* Resets every card node in use: stops the effect of cursed cards (FUN_0034fcf0), unregisters the node's pose
+ * controllers and releases the card textures (sflCardReleaseStreams). */
 // FUN_00258300
 void sflCardResetAllNodes(void)
 {
@@ -2235,6 +2270,10 @@ void sflCardSetNodePos(u32 index, void *outPos)
 
 #pragma push
 #pragma opt_propagation off
+/* Prepares a card node for display: builds its panel for the card type (persona, suit or blank), applies the
+ * level-locked and range-card marks, sets scale 10, the slot position for the current card count and the 180-degree
+ * turn, attaches the tile mesh, creates the position and rotation pose controllers and, for a cursed card, its
+ * effect. */
 // FUN_00258630
 void sflCardInitNodePose(SflCardNode *node)
 {
@@ -2310,7 +2349,7 @@ void sflCardInitNodePose(SflCardNode *node)
         local.rotation[1] = 1.0f;
         local.rotation[2] = 0.0f;
         FUN_004bdde0(180.0f, &node->panel.rotation, local.rotation, 0);
-        func_0020cd50(&node->panel, node->unk_0x618);
+        func_0020cd50(&node->panel, &node->tileMesh);
     }
 
     func_0024fd80(&node->posTarget);
@@ -2368,6 +2407,8 @@ u32 sflCard00258af0(void)
     K_ASSERT(gSflCard != NULL, 0xbc);
     return gSflCard->flags & 0x80;
 }
+/* Skip step of the shuffle: expands any stacked cards, draws a random order with RpRandom and moves each card to its
+ * slot (func_0020c660, y 184) with the pose controllers. */
 // FUN_00258B40
 void sflCardShuffleCards(void)
 {
@@ -2490,6 +2531,8 @@ void sflCardShuffleCards(void)
     }
 }
 
+/* Replaces a stack (root) node by its child nodes: the children take the root's index and position, later cards shift
+ * by childCount - 1, the root is unlinked and destroyed. */
 // FUN_00258F80
 void sflCardExpandRootNode(SflCardNode *node)
 {
@@ -2613,6 +2656,8 @@ u32 sflCard00259380(void)
     return gSflCard->flags & 0x800;
 }
 
+/* Releases the card textures of every node in use whose flag 8 is clear (persona cards by id, suit cards by suit and
+ * rank) and clears the streams-requested bit. */
 // FUN_002593D0
 void sflCardReleaseStreams(void)
 {
@@ -2632,10 +2677,10 @@ void sflCardReleaseStreams(void)
         switch (node->header.type)
         {
         case 0:
-            func_0021a760(node->header.data.card.id);
+            gcResReleasePersonaCardTexture(node->header.data.card.id);
             break;
         case 1:
-            func_0021a670(node->header.data.blank.majorId, node->header.data.blank.minorId);
+            gcResReleaseSuitCardTexture(node->header.data.blank.majorId, node->header.data.blank.minorId);
             break;
         }
     }

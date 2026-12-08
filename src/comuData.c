@@ -53,8 +53,8 @@ static const char* ultSLPersonasStrings[22] =
     "Metatron"
 };
 
-// 006a3b40 (Will see were those strings are used in game later)
-static const char* unkStrings1[6] = 
+// 006a3b40: the five sales pitches of the TV shopping show (ComuDayEvent.pitchIdx 1..5)
+static const char* sDayEventPitches[6] = 
 {
     "\x81\xd1\x81\xf0\x82\x99\x81\x85\x80\xf7", // slot 0: ten bytes that are not text
     "A perfect gift to capture a woman's heart!",
@@ -67,14 +67,14 @@ static const char* unkStrings1[6] =
 
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
-const char* Day_GetCurrentDayString(u32 month, u32 day);
-const char* ComuData_FUN_003c4210(s32 idx);
+const char* comuDataGetWeekdayName(u32 month, u32 day);
+const char* comuDataGetDayEventPitch(s32 pitchIdx);
 
 /* Region call-cast macros */
 typedef u32 undefined3;
 typedef u32 int3;
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
-void FUN_003c45f0();
+void nmListDestroyContext();
 
 const char* ComuData_GetUltSLPersonasString(u32 idx)
 {
@@ -125,8 +125,9 @@ u16 comuDataGetLinkResourceId(int socialLink)
   return gComuLinkTypeTable[socialLink].resourceId;
 
 }
+/* Name ('Sunday' .. 'Saturday') of the weekday of the given calendar date. */
 // FUN_003c4130
-const char* Day_GetCurrentDayString(u32 month, u32 day)
+const char* comuDataGetWeekdayName(u32 month, u32 day)
 {
     const char* dayString;
     u32 currentDay;
@@ -165,12 +166,13 @@ const char* Day_GetCurrentDayString(u32 month, u32 day)
     return dayString;
 }
 // FUN_003c4210
-const char* ComuData_FUN_003c4210(s32 idx)
+const char* comuDataGetDayEventPitch(s32 pitchIdx)
 {
-    K_ASSERT(idx < 6, 147);
+    K_ASSERT(pitchIdx < 6, 147);
 
-    return unkStrings1[idx];
+    return sDayEventPitches[pitchIdx];
 }
+/* Text for the day of a meeting: the 'tomorrow' string when the date is tomorrow, otherwise 'next <weekday>' for that date. */
 // FUN_003C4270
 u8 * comuDataGetNextMeetingDayString(u32 arg0, u32 arg1)
 {
@@ -272,7 +274,7 @@ u32 FUN_003c4420(void* context, void* node)
 /* Region call-cast macros */
 
 // FUN_003C4430
-NmNode* FUN_003c4430(u32 workSize)
+NmNode* nmListAllocNode(u32 workSize)
 {
     u32 size;
     NmNode* node;
@@ -289,8 +291,9 @@ NmNode* FUN_003c4430(u32 workSize)
     node->allocSize = size;
     return node;
 }
+/* Allocates an NmContext (list + three node callbacks + a workSize-byte work area). */
 // FUN_003C44D0
-NmContext* FUN_003c44d0(u32 workSize, NmNodeCallback onCreate, NmNodeCallback onDestroy, NmNodeCallback onCheck)
+NmContext* nmListAllocContext(u32 workSize, NmNodeCallback onCreate, NmNodeCallback onDestroy, NmNodeCallback onCheck)
 {
     u32 size;
     NmContext* ctx;
@@ -323,9 +326,9 @@ NmContext* FUN_003c44d0(u32 workSize, NmNodeCallback onCreate, NmNodeCallback on
     return ctx;
 }
 // FUN_003C45F0
-void FUN_003c45f0(NmContext* ctx)
+void nmListDestroyContext(NmContext* ctx)
 {
-    comuDataClearList(ctx, &ctx->list);
+    nmListClear(ctx, &ctx->list);
     if (ctx == NULL) {
         return;
     }
@@ -355,8 +358,9 @@ NmNode* FUN_003c4650(NmContext* ctx, u32 id, u32 workSize)
     }
     return node;
 }
+/* Links a node into an NmList after the given node (at the head when after is NULL). */
 // FUN_003C4710
-void FUN_003c4710(NmList* list, NmNode* after, NmNode* node)
+void nmListInsertAfter(NmList* list, NmNode* after, NmNode* node)
 {
     if (list == NULL) {
         K_Assert("nmlist.c", 0x115);
@@ -391,8 +395,9 @@ void FUN_003c4710(NmList* list, NmNode* after, NmNode* node)
         }
     }
 }
+/* Unlinks a node from an NmList and returns the node that took its place in the walk. */
 // FUN_003C4820
-NmNode* FUN_003c4820(NmList* list, NmNode* node)
+NmNode* nmListUnlinkNode(NmList* list, NmNode* node)
 {
     NmNode* result;
     NmNode* next;
@@ -433,14 +438,14 @@ NmNode* FUN_003c4820(NmList* list, NmNode* node)
     return result;
 }
 // FUN_003C4910
-NmNode* FUN_003c4910(NmContext* ctx, u32 id, u32 workSize)
+NmNode* nmListAppendNewNode(NmContext* ctx, u32 id, u32 workSize)
 {
     NmNode* node;
 
     if (ctx == NULL) {
         K_Assert("nmlist.c", 0x17d);
     }
-    node = FUN_003c4430(workSize);
+    node = nmListAllocNode(workSize);
     if (id == 0) {
         node->id = (u32)node;
     } else {
@@ -449,16 +454,16 @@ NmNode* FUN_003c4910(NmContext* ctx, u32 id, u32 workSize)
     if (node == NULL) {
         K_Assert("nmlist.c", 0x180);
     }
-    FUN_003c4710(&ctx->list, ctx->list.tail, node);
+    nmListInsertAfter(&ctx->list, ctx->list.tail, node);
     ctx->onCreate(ctx, node);
     return node;
 }
 // FUN_003C49E0
-NmNode* comuDataRemoveAndReleaseNode(NmContext* ctx, NmList* list, NmNode* node)
+NmNode* nmListRemoveAndFreeNode(NmContext* ctx, NmList* list, NmNode* node)
 {
     NmNode* next;
 
-    next = FUN_003c4820(list, node);
+    next = nmListUnlinkNode(list, node);
     if (node == list->cursor) {
         list->cursor = next;
     }
@@ -471,7 +476,7 @@ NmNode* comuDataRemoveAndReleaseNode(NmContext* ctx, NmList* list, NmNode* node)
 }
 
 // FUN_003C4A90
-void comuDataClearList(NmContext* ctx, NmList* list)
+void nmListClear(NmContext* ctx, NmList* list)
 {
     NmNode* node;
     NmNode* next;
@@ -494,7 +499,7 @@ void comuDataClearList(NmContext* ctx, NmList* list)
     }
 }
 // FUN_003C4B50
-NmNode* FUN_003c4b50(NmContext* ctx, NmList* list, u32 id)
+NmNode* nmListFindNodeById(NmContext* ctx, NmList* list, u32 id)
 {
     NmNode* node;
 
@@ -526,6 +531,7 @@ NmNode* FUN_003c4bf0(NmContext* ctx, NmList* list, s32 key)
     }
     return NULL;
 }
+/* Moves the list's cursor one node forward (wraps once from the tail to the head); returns the new cursor node or NULL. */
 // FUN_003C4C80
 NmNode* FUN_003c4c80(NmContext* ctx, NmList* list)
 {
@@ -554,6 +560,7 @@ NmNode* FUN_003c4c80(NmContext* ctx, NmList* list)
     }
     return result;
 }
+/* Moves the list's cursor one node back (wraps once from the head to the tail). */
 // FUN_003C4D20
 NmNode* FUN_003c4d20(NmContext* ctx, NmList* list)
 {
@@ -627,7 +634,7 @@ NmNode* FUN_003c4e60(NmContext* ctx, NmList* list)
     return list->cursor = list->tail;
 }
 // FUN_003C4E70
-u32 FUN_003c4e70(NmContext* ctx)
+u32 nmListRemoveCheckedNodes(NmContext* ctx)
 {
     NmNode* node;
     NmNode* next;
@@ -635,7 +642,7 @@ u32 FUN_003c4e70(NmContext* ctx)
     node = ctx->list.head;
     while (node != NULL) {
         if (ctx->onCheck(ctx, node) != 0) {
-            next = FUN_003c4820(&ctx->list, node);
+            next = nmListUnlinkNode(&ctx->list, node);
             if (node == ctx->list.cursor) {
                 ctx->list.cursor = next;
             }
@@ -669,7 +676,7 @@ s32 FUN_003c4f80(const char* name)
     return sum;
 }
 // FUN_003C4FC0
-void FUN_003c4fc0(NmContext* ctx, NmCompareFunc compare, s32 reserved)
+void nmListSort(NmContext* ctx, NmCompareFunc compare, s32 reserved)
 {
     NmNode* node;
     NmNode** nodes;
@@ -702,7 +709,7 @@ s32 FUN_003c50b0(NmContext* ctx, NmNode** nodes, s32 count)
         memset(&ctx->list, 0, 0x10);
     }
     for (index = 0; index < count; index++) {
-        FUN_003c4710(&ctx->list, ctx->list.tail, nodes[index]);
+        nmListInsertAfter(&ctx->list, ctx->list.tail, nodes[index]);
     }
     return index;
 }
@@ -717,7 +724,7 @@ NmContext* FUN_003c5180(NmHandlerCallback handler, s32 extraSize)
     NmContext* ctx;
     NmSeqWork* work;
 
-    ctx = FUN_003c44d0(extraSize + 0x30, FUN_003c57e0, FUN_003c5810, (NmNodeCallback)FUN_003c5840);
+    ctx = nmListAllocContext(extraSize + 0x30, FUN_003c57e0, FUN_003c5810, (NmNodeCallback)FUN_003c5840);
     work = ctx->work;
     if (handler == NULL) {
         work->handler = FUN_003c5210;
@@ -739,5 +746,5 @@ u32 FUN_003c5210(void* context)
 
 void FUN_003c5220(NmContext* ctx)
 {
-  FUN_003c45f0(ctx);
+  nmListDestroyContext(ctx);
 }

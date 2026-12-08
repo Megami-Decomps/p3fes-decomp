@@ -31,7 +31,7 @@ void func_0025fc50(RwIm2DVertex* vertices, MaestroBlobNode* sprite, s32 frameInd
 s32 sflPsel00260900(MaestroBlobNode* sprite, s32 index);
 s32 sflPsel00260920(MaestroBlobNode* sprite, s32 index);
 RwRaster* sflPsel00260940(MaestroBlobNode* sprite, s32 index);
-void sflPsel00260970(SflPselOverlayWork* work);
+void sflPselOverlayInit(SflPselOverlayWork* work);
 KwlnTask* brItemCreateStockOverBgTask(KwlnTask* parent, void* battle_data);
 void brItem0025f570(void);
 

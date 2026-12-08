@@ -22,7 +22,7 @@ typedef struct SflScriptWork
 typedef char SflScriptWork_size_must_be_0x18[
     sizeof(SflScriptWork) == 0x18 ? 1 : -1];
 
-void sflCursor0025a110(void* cursor);
+void sflCursorInit(void* cursor);
 
 void sflScriptInit(SflScriptWork* work);
 void sflScriptClearWork(void);
@@ -40,7 +40,7 @@ void sflScriptQueueWaitForActionsCommand(void);
 void sflScriptQueueStartActionsCommand(void);
 void sflScriptQueueSetCardValueCommand(s32 value);
 void sflScriptQueueShuffleCommand(void);
-void FUN_0025a120(void);
+void sflCursorShutdown(void);
 
 /* sfl_script's work: sfl_card.c's init/destroy stores and clears it, sfl_script.c's functions work on it */
 extern SflScriptWork* gSflScriptWork;    // 007ce358

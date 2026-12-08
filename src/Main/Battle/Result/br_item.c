@@ -1050,7 +1050,7 @@ RwRaster* sflPsel00260940(MaestroBlobNode* sprite, s32 index)
 /* Initialise the Shuffle Time overlay work (full-screen quad).
  * SflPselOverlayWork flags = 0, a full-screen quad rect, depth func_0021ea00 and colour. */
 // FUN_00260970
-void sflPsel00260970(SflPselOverlayWork* work)
+void sflPselOverlayInit(SflPselOverlayWork* work)
 {
     f32 frame[4];
     u8 color[4];
@@ -1081,8 +1081,8 @@ void sflPsel00260970(SflPselOverlayWork* work)
 
 
 
-/* opt_lifetimes on: func_00215b00 nd765 -> nd748, object 1216 -> 1212/1216; measured W328. */
+/* opt_lifetimes on: sflPselOpen nd765 -> nd748, object 1216 -> 1212/1216; measured W328. */
 
 
 
-/* opt_lifetimes on: func_002168f0 nd777 -> nd716, object 1992 -> 1992/2000; measured W328. */
+/* opt_lifetimes on: sflPselDraw nd777 -> nd716, object 1992 -> 1992/2000; measured W328. */

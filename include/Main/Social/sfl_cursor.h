@@ -33,14 +33,14 @@ typedef struct SflCursorWork {
   RwIm2DVertex tertiary[4];
 } SflCursorWork;
 
-void FUN_0025a440(void);
-void FUN_0025a7d0(void);
-void FUN_0025a130(void);
-void sflCursor0025aa70(void);
-void sflCursor0025b300(u32 cursorId);
+void sflCursorDraw(void);
+void sflCursorStart(void);
+void sflCursorUpdate(void);
+void sflCursorHide(void);
+void sflCursorMoveTo(u32 cardIndex);
 void sflCursor0025b3b0(u32 cursorId);
-void sflCount0025b4a0(SflCountWork* work);
-void FUN_0025b440(void);
+void sflCountInit(SflCountWork* work);
+void datInitShufflePickCounter(void);
 
 /* sfl_cursor's work: sfl_script.c's init/destroy stores and clears it, sfl_cursor.c's functions work on it */
 extern SflCursorWork* gSflCursorWork;    // 007ce360

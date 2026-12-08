@@ -372,6 +372,6 @@ void bpdShutdown(void)
 
 
 
-/* Removing this loses FUN_002534d0 (MATCH nd0 -> MISMATCH nd16) - measured W161. */
+/* Removing this loses sflCardInit (MATCH nd0 -> MISMATCH nd16) - measured W161. */
 #pragma opt_loop_invariants off
 #pragma opt_loop_invariants on

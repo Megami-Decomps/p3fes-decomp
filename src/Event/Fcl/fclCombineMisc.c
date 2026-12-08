@@ -9,7 +9,7 @@ u32 datGetScenarioMode(void);
 #include "pcId.h"
 #include "GameIds/personaIds.h"
 
-void FUN_003c45f0(NmContext* ctx);
+void nmListDestroyContext(NmContext* ctx);
 
 
 
@@ -145,7 +145,7 @@ u16 datPersonaGetEquippedHeroPersonaId(void);
 
 
 
-u8* FUN_003c3f80(s32 socialLink);
+u8* comuGetLinkTitle(s32 socialLink);
 u32 RpRandom();
 static char sFclSkillRankMapJourney[624] = // 006a4ba0
 {
@@ -633,7 +633,7 @@ const char* fclCombineGetSpreadName(s32 spread)
 // FUN_003d58a0
 u8* fclCombineGetSocialLinkName(s32 socialLink)
 {
-    return FUN_003c3f80(socialLink);
+    return comuGetLinkTitle(socialLink);
 }
 
 // FUN_003D58C0
@@ -1430,7 +1430,7 @@ static inline s32 fclCombineInheritCount(s32 total)
 }
 
 /* measured: 003D74F0 edits 43 -> 8 with opt_lifetimes on beside opt_loop_invariants (the loops share i and j), then 8 -> 0 with the candidate insertion
- * written through `node` (`node = FUN_003c4910(...); node->key = skill;`): the pick loops' cursor is then a later web of `node`, numbered after the web of `i`, which is retail's $s2/$s3 order (F.19). */
+ * written through `node` (`node = nmListAppendNewNode(...); node->key = skill;`): the pick loops' cursor is then a later web of `node`, numbered after the web of `i`, which is retail's $s2/$s3 order (F.19). */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
@@ -1456,7 +1456,7 @@ void fclCombineInheritSkills(DatPersonaWork *persona, DatPersonaWork **inputs, s
         K_Assert("fclCombineMisc.c", 0x3a6);
     }
     total = 0;
-    candidates = FUN_003c44d0(0, NULL, NULL, NULL);
+    candidates = nmListAllocContext(0, NULL, NULL, NULL);
     for (i = 0; i < count; i++) {
         for (j = 0; j < 8; j++) {
             skill = inputs[i]->skills[j];
@@ -1465,7 +1465,7 @@ void fclCombineInheritSkills(DatPersonaWork *persona, DatPersonaWork **inputs, s
                 if (datPersonaFindSkillIdx(persona, skill) == -1 &&
                     FUN_003c4bf0(candidates, &candidates->list, skill) == NULL) {
                     if (fclCombineSkillWeight(persona, skill) != 0) {
-                        node = FUN_003c4910(candidates, 0, 0);
+                        node = nmListAppendNewNode(candidates, 0, 0);
                         node->key = skill;
                     }
                 }
@@ -1473,13 +1473,13 @@ void fclCombineInheritSkills(DatPersonaWork *persona, DatPersonaWork **inputs, s
         }
     }
     if (total == 0 || candidates->list.count == 0) {
-        FUN_003c45f0(candidates);
+        nmListDestroyContext(candidates);
         return;
     }
     picks = fclCombineInheritCount(total);
     openSlots = 8 - datPersonaCountValidSkills(persona);
     if (openSlots == 0) {
-        FUN_003c45f0(candidates);
+        nmListDestroyContext(candidates);
         return;
     }
     if (openSlots < picks) {
@@ -1509,7 +1509,7 @@ void fclCombineInheritSkills(DatPersonaWork *persona, DatPersonaWork **inputs, s
                 if (roll < acc) {
                     datPersonaSetSkill(persona, skill);
                     picks--;
-                    comuDataRemoveAndReleaseNode(candidates, &candidates->list, node);
+                    nmListRemoveAndFreeNode(candidates, &candidates->list, node);
                     break;
                 }
                 j++;
@@ -1518,7 +1518,7 @@ void fclCombineInheritSkills(DatPersonaWork *persona, DatPersonaWork **inputs, s
             break;
         }
     }
-    FUN_003c45f0(candidates);
+    nmListDestroyContext(candidates);
     RwFree(weights);
 }
 #pragma pop

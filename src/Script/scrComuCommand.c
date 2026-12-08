@@ -28,7 +28,7 @@ void datGetItemName(short, short);
 void FUN_003a4220(int param_1, ...);
 void datSetSocialLinkReversedFlag(s32 socialLink, s32 enabled);
 void FUN_00172200(s32 socialLink, s32 enabled);
-u32 FUN_003c3f40(u32 param_1);
+u32 comuGetEventPlaceName(u32 param_1);
 extern ComuSasoiCandidate DAT_00958400;
 extern u8 DAT_0095841e[];
 
@@ -49,13 +49,13 @@ void FUN_003a4010(int param_1, ...);
 ComuDayEvent* FUN_003beb10(int eventId);
 void mtMiscPlayEventAdx(int param_1, int param_2, int param_3);
 void func_00176fb0(u16, u16*, int*);
-u32 FUN_003c3f80(s32 socialLink);
+u32 comuGetLinkTitle(s32 socialLink);
 int FUN_003beca0(void* param_1);
 u16* FUN_003bee80(int param_1, int *param_2);
 void mtMiscStopSoundChannel(int channel, int fadeFrames);
 void datAddSocialLinkExp(short, int);
 /* Old-style on purpose: the retail call in scrComuSetDayEventValue evaluates its arguments in K&R order (the two gp loads, then the
- * values[slot] load before the slot move); the prototype in datSocialLink.h reorders them (nd 17). */
+ * prices[slot] load before the slot move); the prototype in datSocialLink.h reorders them (nd 17). */
 void FUN_00172e50();
 
 extern s16 DAT_007cca60;
@@ -113,6 +113,8 @@ u32 scrComuIsSocialLinkOpen(void)
     return 1;
 }
 
+/* Script command: among the six romance links (ids 6..11) that are open and neither reversed / pending nor broken,
+ * finds the one with the highest rank and returns its 1-based position in that list (0 when there is none). */
 // FUN_0035f210
 u32 scrComuFindBestReverseLink(void)
 {
@@ -145,6 +147,8 @@ u32 scrComuFindBestReverseLink(void)
 
 /* measured: scrComuFindBestForwardLink nd 16 -> 0 */
 #pragma optimization_level 1
+/* Script command: same search as scrComuFindBestReverseLink over the four forward link ids stored in the table at
+ * 007cca60; returns the 1-based position of the highest-ranked usable link, or 0. */
 // FUN_0035f360
 u32 scrComuFindBestForwardLink(void)
 {
@@ -188,6 +192,10 @@ u32 scrComuFindBestForwardLink(void)
 #pragma optimization_level 2
 #pragma optimization_level 2
 
+/* Steps the pending social link event record once (comuEventExecStep); when it asks a question builds the event
+ * request from the chosen prompt (event id, argument, flag) and starts it with adminiChangeSeq(ADMINI_SEQ_FIELD2,
+ * req); returns 0 when the record is finished. `startedFlag` marks that a started sequence has ended (admini seq 0,
+ * next -1) so answers are accepted again. */
 // FUN_0035f4a0
 u32 scrComuStartEventSequence(int* startedFlag)
 {
@@ -205,7 +213,7 @@ u32 scrComuStartEventSequence(int* startedFlag)
         force = 1;
         *startedFlag = 0;
     }
-    result = FUN_003c33c0(state, &idx, force);
+    result = comuEventExecStep(state, &idx, force);
     if (result == 1) {
         if (idx != 0) {
             entry = &state->prompts[idx - 1];
@@ -258,7 +266,7 @@ u32 scrComu0035f680(void)
     datSetActiveSocialLink(socialLink);
     result = scrGetMesHandleIdx();
     if (result >= 0) {
-        FUN_003a4220(result, 0, FUN_003c3f40(DAT_0095841e[0]));
+        FUN_003a4220(result, 0, comuGetEventPlaceName(DAT_0095841e[0]));
     }
     return 1;
 }
@@ -277,6 +285,10 @@ u32 scrComuContinueEventSequence(void)
     return 0;
 }
 
+/* Script command: on the first call looks up today's dated scene event (FUN_003bffa0: event id, variant, argument);
+ * when there is one it clears the active social link (0xff) and starts the event with
+ * adminiChangeSeq(ADMINI_SEQ_FIELD2, req) and returns 0; returns 1 at once when there is none; later calls wait until
+ * the sequence has ended. */
 // FUN_0035f7a0
 u32 scrComuEndActiveLink(void)
 {
@@ -310,6 +322,8 @@ u32 scrComuEndActiveLink(void)
     return 0;
 }
 
+/* Script command: adds points (cap 999) to the hero's Academics (0), Charm (1) or Courage (2); sets message variables
+ * 0 and 1 to the old and new level names and returns 1 when the level changed, 0 otherwise. */
 // FUN_0035f880
 u32 scrComuAddSocialStatPoints(void)
 {
@@ -431,7 +445,7 @@ u32 scrComu0035fd00(void)
 }
 
 // FUN_0035FD80
-u32 scrComuGetCommunityId(void)
+u32 scrComuGetEquippedPersonaId(void)
 {
     u16 communityId;
 
@@ -468,9 +482,9 @@ u32 scrComuStartDayEventForLink(void)
             FUN_003a4270(handle, i, linkId);
             FUN_003a4270(handle, i + 0xd, 2);
         }
-        FUN_003a4220(handle, 4, ComuData_FUN_003c4210(event->nameIdx));
+        FUN_003a4220(handle, 4, comuDataGetDayEventPitch(event->pitchIdx));
         for (i = 0; i < 3; i++) {
-            valueSlot = &event->values[i];
+            valueSlot = &event->prices[i];
             FUN_003a4010(handle, i + 5, *valueSlot, 0);
         }
         for (i = 0; i < 3; i++) {
@@ -495,7 +509,7 @@ u32 scrComuGetDayEventValue(void)
     slot = scrGetIntPara(0);
     K_ASSERT(slot >= 0 && slot < 3, 0x215);
     event = sDat007ce5b8;
-    scrSetIntReturnVal(event->values[slot]);
+    scrSetIntReturnVal(event->prices[slot]);
     return 1;
 }
 
@@ -511,7 +525,7 @@ u32 scrComuSetDayEventValue(void)
     K_ASSERT(sDat007ce5b8 != 0, 0x223);
     slot = scrGetIntPara(0);
     event = sDat007ce5b8;
-    FUN_00172e50(sDat007ce5b4, slot, event->values[slot]);
+    FUN_00172e50(sDat007ce5b4, slot, event->prices[slot]);
     return 1;
 }
 #pragma optimization_level 2
@@ -585,7 +599,7 @@ u32 scrComuRestartLinkEvent(void)
 }
 
 // FUN_00360280
-u32 scrComu00360280(void)
+u32 scrComuGetSocialLinkLevel(void)
 {
     char level;
     int socialLink;
@@ -646,7 +660,7 @@ u32 scrComu003603d0(void)
 }
 
 // FUN_003604a0
-u32 scrComu003604a0(void)
+u32 scrComuAddSocialLinkExp(void)
 {
     int socialLink;
     int value;
@@ -742,7 +756,7 @@ u32 scrComuGetLinkArcana(void)
     if (datSocialLinkLevelIsNotZero(socialLink) == 1) {
         level = datGetSocialLinkLevel(socialLink);
     }
-    FUN_003a4220(handle, 0, FUN_003c3f80(socialLink));
+    FUN_003a4220(handle, 0, comuGetLinkTitle(socialLink));
     arcana = datGetSocialLinkArcana(socialLink);
     FUN_003a4220(handle, 1, datCalcGetArcanaName(arcana));
     FUN_003a4010(handle, 2, level, 0);
@@ -784,7 +798,7 @@ u32 scrComuAdvanceRankUpSequence(void)
 }
 
 // FUN_00360a40
-u32 scrComuCreateMessageWindow(void)
+u32 scrComuStartRevMailSeq(void)
 {
     if (scrGetCmdTimer() == 0) {
         sDat007ce5c0 = comuTimerCreateRevMailSeqTask(0, 0xc00);
@@ -813,7 +827,7 @@ u32 scrComuReadNameResult(void)
 }
 
 // FUN_00360b00
-u32 scrComuCreateSecondWindow(void)
+u32 scrComuStartHanDenwaTask(void)
 {
     if (scrGetCmdTimer() == 0) {
         sDat007ce5c4 = evtCustomEventCreateHanDenwaTask(0, 0xc00);
@@ -911,6 +925,7 @@ u32 scrComuGetPersonaSkills(void)
 }
 
 
+/* Tests whether an event child node's activation condition (none / event variable / flag) holds. */
 // FUN_00360ed0
 s32 FUN_00360ed0(EvtChildNode* child)
 {
@@ -964,12 +979,13 @@ s32 FUN_00360ed0(EvtChildNode* child)
 
 
 // FUN_00361050
-void FUN_00361050(EvtEventWork* work, u32 value)
+void evtWorkSetJumpFrame(EvtEventWork* work, u32 frame)
 {
-    work->value28 = value;
+    work->value28 = frame;
     work->flag24 = 1;
 }
 
+/* Resets the event main task's work block (limit 0x21c frames) while keeping the debug menu's window slots. */
 // FUN_00361070
 void FUN_00361070(EvtEventWork* work)
 {

@@ -58,7 +58,7 @@ extern u16 datGetEquipmentEvasion(s16 pcId, s32 slot);
 
 /* Shared declarations for the retail facility translation unit. */
 typedef int (*code)(...);
-NmNode* FUN_003c4b50(NmContext* ctx, NmList* list, u32 id);
+NmNode* nmListFindNodeById(NmContext* ctx, NmList* list, u32 id);
 typedef struct Fcm982Node Fcm982Node;
 typedef struct Fcm982Item Fcm982Item;
 typedef struct Fcm982Thing Fcm982Thing;

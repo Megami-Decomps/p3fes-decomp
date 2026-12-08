@@ -6,7 +6,7 @@
 #include "Main/Battle/Panel/bp_tex.h"
 #include "Main/Social/gc_res.h"
 #include "rwEngineCalls.h"
-#include "Kosaka/Field/k_majorIds.h"
+#include "Main/Social/sfl_suit.h"
 
 
 
@@ -113,8 +113,9 @@ s32 func_0021b150(void);
 void func_0021b1f0(s16 id);
 void* func_0021b2d0(void);
 
+/* Initialises the card texture resource manager (request, suit-pair and persona slot tables). */
 // FUN_00219C90
-void func_00219c90(void* work)
+void gcResInit(void* work)
 {
     GcResWork* typedWork;
     GcResRequest* request;
@@ -148,8 +149,9 @@ void func_00219c90(void* work)
     sGcRes = (u8*)typedWork;
 }
 
+/* Per-frame update of the card texture loader: finishes the finished file requests into rasters. */
 // FUN_00219D90
-void func_00219d90(void)
+void gcResUpdate(void)
 {
     GcResWork* work;
     GcResRequest* request;
@@ -228,7 +230,7 @@ void func_00219d90(void)
 }
 
 // FUN_0021A120
-u32 func_0021a120(void)
+u32 gcResHasPendingRequests(void)
 {
     GcResWork* work;
     s32 i;
@@ -245,6 +247,7 @@ u32 func_0021a120(void)
     return i < 0x20;
 }
 
+/* Shuts the card texture manager down and frees its rasters. */
 // FUN_0021A1B0
 void func_0021a1b0(void)
 {
@@ -373,12 +376,12 @@ void* func_0021a590(u16 id)
 }
 
 // FUN_0021A670
-void func_0021a670(s32 majorId, s32 minorId)
+void gcResReleaseSuitCardTexture(s32 suit, s32 rank)
 {
     GcResPair* pair;
 
     K_ASSERT(sGcRes != NULL, 0x7c);
-    pair = (GcResPair*)func_0021ad40(majorId, minorId);
+    pair = (GcResPair*)func_0021ad40(suit, rank);
     K_ASSERT(pair->refs != 0, 0x177);
     pair->refs--;
     if (pair->refs == 0)
@@ -391,12 +394,12 @@ void func_0021a670(s32 majorId, s32 minorId)
 }
 
 // FUN_0021A760
-void func_0021a760(s16 id)
+void gcResReleasePersonaCardTexture(s16 personaId)
 {
     GcResPersona* persona;
 
     K_ASSERT(sGcRes != NULL, 0x7c);
-    persona = (GcResPersona*)func_0021b080(id);
+    persona = (GcResPersona*)func_0021b080(personaId);
     K_ASSERT(persona->refs != 0, 0x18e);
     persona->refs--;
     if (persona->refs == 0)
@@ -430,6 +433,8 @@ void gcResRequestMiscCardTexture(void)
     }
 }
 
+/* Requests the texture file of a suit card (suit, rank): adds a reference when it is already requested, otherwise
+ * takes a free pair slot and a free request slot and starts H_Cdvd_Request for the file name built with sprintf. */
 // FUN_0021A920
 void gcResRequestSuitCardTexture(s32 majorId, s32 minorId)
 {
@@ -460,16 +465,16 @@ void gcResRequestSuitCardTexture(s32 majorId, s32 minorId)
     request->type = 0;
     request->slot = index;
     switch (majorId) {
-    case 0:
+    case SFL_SUIT_SWORD:
         strcpy(prefix, "sord");
         break;
-    case FLD_MAJOR_CITY:
+    case SFL_SUIT_COIN:
         strcpy(prefix, "coin");
         break;
-    case 2:
+    case SFL_SUIT_WAND:
         strcpy(prefix, "wand");
         break;
-    case 3:
+    case SFL_SUIT_CUP:
         strcpy(prefix, "cup");
         break;
     default:
@@ -501,6 +506,8 @@ void gcResRequestSuitCardTexture(s32 majorId, s32 minorId)
     request->flags |= 1;
 }
 
+/* Requests the texture file of a persona card: adds a reference when already requested, otherwise takes a free
+ * persona slot and request slot and starts H_Cdvd_Request. */
 // FUN_0021ab80
 void gcResRequestPersonaCardTexture(s16 id)
 {
@@ -762,6 +769,7 @@ void* func_0021b420(s32 index)
     return work->miscResources[index];
 }
 
+/* Builds the card textures from a loaded TMX pack (10 entries: 7 card resources, the card raster, 2 misc rasters). */
 // FUN_0021B4A0
 void func_0021b4a0(void* resourceData)
 {

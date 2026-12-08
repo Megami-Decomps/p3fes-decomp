@@ -192,7 +192,7 @@ extern HCdvd* K_Fldrc_GetFldPacCdvd(void);
 #define FIELD_RUNTIME_ALLOCATOR RwCalloc
 #define FIELD_RUNTIME_PRIMARY_ALLOCATOR RwMalloc
 extern void func_003c7990();
-extern void sflCamera0024d1c0(void);
+extern void sflCameraUpdate(void);
 extern void func_003c94e0(void* resource);
 extern void func_003c9790(s32 mode);
 extern void func_003c7c20(s32 group, u32 id, u32 kind);
@@ -233,32 +233,32 @@ extern void func_00276920(void);
 extern void brpParamShutdown(void);
 extern void func_00275a90(void);
 
-extern void FUN_002534d0(void* memory);
-extern void sflCamera0024d110(void*);
-extern void func_0024da00(void*);
+extern void sflCardInit(void* memory);
+extern void sflCameraInit(void*);
+extern void gcPoseInit(void*);
 
-extern void func_0023b990(void);
-extern void bpTexSortVisibleNodes(void);
-extern void func_002168f0(void);
+extern void sflGroundDraw(void);
+extern void sflCardDraw(void);
+extern void sflPselDraw(void);
 extern void sflPersonaShutdown();
-extern void sflCount0025b4b0(void);
-extern void func_00215aa0(void);
-extern void sflPsel00260a10(void);
+extern void sflCountShutdown(void);
+extern void sflPselShutdown(void);
+extern void sflPselOverlayShutdown(void);
 extern void sflScriptClearWork(void);
-extern void sflCamera0024d160(void);
+extern void sflCameraShutdown(void);
 
 extern void func_0024fd10(void *);
-extern void func_0024d8d0(void *);
-extern void sflCamera0024d2e0(s32, void *);
-extern void sflCamera0024d940(void *, void *);
-extern void sflCamera0024d9a0(void *, void *);
-extern void sflCamera0024d280(void *);
-extern void func_0024d4c0(s32);
+extern void sflCameraInitNode(void *);
+extern void sflCameraRegisterNode(s32, void *);
+extern void sflCameraSetPositionPose(void *, void *);
+extern void sflCameraSetTargetPose(void *, void *);
+extern void sflCameraSetCamera(void *);
+extern void sflCameraActivateNode(s32);
 extern void sflResSetSpriteScale(void *, const f32 *);
 extern void sflResSetSpriteRotation(void *, const f32 *);
 extern void *sflResGetBaseSpriteData(void);
-extern void func_00217590(u16);
-extern void func_00215b00(void);
+extern void sflPselAddIncomingPersona(u16);
+extern void sflPselOpen(void);
 extern void sflResRequestBaseArchive(void);
 extern void *sflResGetBaseDataFile(s32);
 extern u16 datGetItemCount(s16, s16);
@@ -1397,7 +1397,7 @@ void func_001f1aa0(KwlnTask *task)
 {
     BrRootWork *work = (BrRootWork *)task->workData;
     sflResult001f9800(work->resultIds, &work->resultCount);
-    work->expRewardPercent = sflResult001f9890();
+    work->expRewardPercent = brRewardGetExpPercent();
 }
 
 // FUN_001f1ae0
@@ -1606,20 +1606,20 @@ KwlnTask* brRootCreateShuffleRootTask(const BrCardSetupParams* params)
     RwCameraSetViewWindow(kwlnGetMainCamera(), &viewWindow);
     work->flags |= 1;
     work->flags |= 2;
-    func_00219c90(work->unk_95c0);
+    gcResInit(work->unk_95c0);
     sflResInit(&work->resources);
-    func_00239170(work->groundMemory);
-    func_0023d7a0(work->groundWork);
+    sflGroundInit(work->groundMemory);
+    sflPanelInit(work->groundWork);
     func_0023d7f0();
-    func_0024da00(work->poseManager);
-    sflCamera0024d110(work->cameraWork);
-    FUN_002534d0(&work->card);
+    gcPoseInit(work->poseManager);
+    sflCameraInit(work->cameraWork);
+    sflCardInit(&work->card);
     sflScriptInit(&work->scriptWork);
-    sflCursor0025a110(work->cursorWork);
-    func_001f58f0(&work->result);
-    func_00215a50(&work->pselWork);
-    sflPsel00260970(&work->overlay);
-    sflCount0025b4a0(&work->countWork);
+    sflCursorInit(work->cursorWork);
+    brRewardInit(&work->result);
+    sflPselInit(&work->pselWork);
+    sflPselOverlayInit(&work->overlay);
+    sflCountInit(&work->countWork);
     sflPersonaInit(&work->personaWork);
     work->unk_e4 = 0;
     func_001f4650(task, params);
@@ -1647,10 +1647,10 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
     {
         work->flags &= ~0x100;
     }
-    func_00219d90();
+    gcResUpdate();
     sflResUpdate();
-    func_00215fc0();
-    func_001f5b20();
+    sflPselUpdate();
+    brRewardUpdate();
     switch (work->state)
     {
         case 1:
@@ -1711,7 +1711,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             break;
 
         case 7:
-            if (sflCard002582b0() != 0)
+            if (sflCardIsBusy() != 0)
             {
                 break;
             }
@@ -1763,13 +1763,13 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             break;
 
         case 11:
-            if (sflCount0025b640() != 0 && !HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, 0x40) &&
+            if (sflCountIsActive() != 0 && !HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, 0x40) &&
                 (gPads[HPAD_PORT_1].btn[0].pressed & 0x10) == 0)
             {
                 break;
             }
-            sflCount0025b5f0();
-            sflCursor0025aa70();
+            sflCountFadeOut();
+            sflCursorHide();
             func_001f56b0();
             sflCard00258490();
             node = bpTexGetCurrentNode();
@@ -1853,7 +1853,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             break;
 
         case 17:
-            if (sflPanel0023f390() != 0)
+            if (sflPanelIsAnimating() != 0)
             {
                 break;
             }
@@ -1915,7 +1915,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
                 work->state = 0x12;
                 break;
             }
-            bpTexStopShuffle();
+            sflCardStopSelection();
             func_001f53a0();
             break;
 
@@ -1934,7 +1934,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             break;
 
         case 19:
-            if (sflPanel0023f390() != 0)
+            if (sflPanelIsAnimating() != 0)
             {
                 break;
             }
@@ -1983,7 +1983,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
                 break;
             }
             work->unk_e4 = work->unk_e4 + 1;
-            bpTexStopShuffle();
+            sflCardStopSelection();
             bpTexEndRender();
             sflCardResetAllNodes();
             func_001f3270(task);
@@ -2026,7 +2026,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             break;
 
         case 22:
-            if (func_001f65e0() != 0)
+            if (brRewardIsActive() != 0)
             {
                 break;
             }
@@ -2088,14 +2088,14 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             func_001f53a0();
             break;
     }
-    FUN_0025b690();
-    FUN_0025a130();
-    func_0023d8f0();
+    sflCountUpdate();
+    sflCursorUpdate();
+    sflPanelUpdate();
     func_0024db90();
     func_0024dc10();
-    sflCamera0024d1c0();
-    FUN_00253a40();
-    func_002392d0();
+    sflCameraUpdate();
+    sflCardUpdate();
+    sflGroundUpdate();
     sflPersonaUpdate();
     work->flags &= ~2;
     return KWLNTASK_CONTINUE;
@@ -2105,19 +2105,19 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
 void *brRootUpdateShuffleRootDraw0Task(KwlnTask *task)
 {
     (void)task;
-    func_0023b990();
+    sflGroundDraw();
     return KWLNTASK_CONTINUE;
 }
 
 // FUN_001f2f80
 void *brRootUpdateShuffleRootDraw1Task(KwlnTask *task)
 {
-    bpTexSortVisibleNodes();
-    FUN_0025bbf0();
-    FUN_0025a440();
-    func_001f64c0();
-    func_002168f0();
-    func_0023e970();
+    sflCardDraw();
+    sflCountDraw();
+    sflCursorDraw();
+    brRewardDraw();
+    sflPselDraw();
+    sflPanelDraw();
     return KWLNTASK_CONTINUE;
 }
 
@@ -2131,18 +2131,18 @@ void brRootDestroyShuffleRootTask(KwlnTask *task)
 void brRootShutdownShuffleSubsystems(KwlnTask *task)
 {
     sflPersonaShutdown(task);
-    sflCount0025b4b0();
-    func_001f5950();
-    func_00215aa0();
-    sflPsel00260a10();
-    FUN_0025a120();
+    sflCountShutdown();
+    brRewardShutdown();
+    sflPselShutdown();
+    sflPselOverlayShutdown();
+    sflCursorShutdown();
     sflScriptClearWork();
-    sflCard00253560();
-    sflCamera0024d160();
+    sflCardShutdown();
+    sflCameraShutdown();
     gcPoseShutdown();
     sflPanel0023d870();
-    func_0023d7b0();
-    sflGround00239280();
+    sflPanelShutdown();
+    sflGroundShutdown();
     func_0021a1b0();
     sflResShutdown();
     FUN_003c77a0();
@@ -2339,11 +2339,11 @@ void func_001f30f0(KwlnTask* task)
     gcPoseSetPosition(work->cameraTo, rect);
     gcPoseRegister(work->cameraTo);
     gcPose0024f090(work->cameraTo);
-    func_0024d8d0(work->cameraState);
-    sflCamera0024d2e0(0, work->cameraState);
-    sflCamera0024d940(work->cameraState, work->cameraFrom);
-    sflCamera0024d9a0(work->cameraState, work->cameraTo);
-    sflCamera0024d280(kwlnGetMainCamera());
-    func_0024d4c0(0);
+    sflCameraInitNode(work->cameraState);
+    sflCameraRegisterNode(0, work->cameraState);
+    sflCameraSetPositionPose(work->cameraState, work->cameraFrom);
+    sflCameraSetTargetPose(work->cameraState, work->cameraTo);
+    sflCameraSetCamera(kwlnGetMainCamera());
+    sflCameraActivateNode(0);
     work->groundReady = 1;
 }
