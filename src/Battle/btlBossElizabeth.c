@@ -395,6 +395,7 @@ s16 func_002f8fd0(BtlUnit* unit, s16 command)
 }
 #pragma pop
 
+/* Boss override: the animation state for the Hermit / Hanged Man. */
 // FUN_002F9560
 s16 func_002f9560(BtlUnit* unit, u16* flags)
 {
@@ -594,7 +595,7 @@ BtlPacket* btlBossCreateLoadPakPacket(void)
  * encounters that summon one, or the encounter's own routine. Each arm reads the unit after the action's flag test and
  * picks the boss with a switch on its id (retail: beq, b at 002f9c7c). The three persona arms test the id twice. */
 // FUN_002f9c10
-u32 func_002f9c10(BtlAction* action)
+u32 btlBossOnActionCreate(BtlAction* action)
 {
     switch (btlBossGetEncounterId())
     {
@@ -667,7 +668,7 @@ u32 func_002f9c10(BtlAction* action)
             }
             return 1;
         case 0x1a4:
-            func_002ea780(action);
+            btlBossOnActionCreate1A4(action);
             return 1;
         case 0x1a5:
             if ((action->unk_1a & 1) != 0)
@@ -704,7 +705,7 @@ u32 func_002f9c10(BtlAction* action)
             }
             return 1;
         case 0x1a7:
-            func_002eeb70(action);
+            btlBossOnActionCreate1A7(action);
             return 1;
         case 0x1a8:
             if ((action->unk_1a & 1) != 0)
@@ -822,24 +823,24 @@ u32 func_002f9c10(BtlAction* action)
             }
             return 1;
         case 0x1ad:
-            func_002f3670(action);
+            btlBossOnActionCreate1AD(action);
             return 1;
         case 0x1ae:
-            func_002f4490(action);
+            btlBossOnActionCreate1AE(action);
             return 1;
         case 0x1af:
-            func_002f4890(action);
+            btlBossOnActionCreate1AF(action);
             break;
         case 0x1b0:
-            func_002f4c00(action);
+            btlBossOnActionCreate1B0(action);
             break;
         case 0x1b1:
         case 0x1b2:
         case 0x1b3:
-            func_002f5330(action);
+            btlBossOnActionCreate1B1To1B3(action);
             break;
         case 0x1b4:
-            func_002f5980(action);
+            btlBossOnActionCreate1B4(action);
             break;
     }
     return 0;
@@ -852,35 +853,35 @@ u32 btlBossPlaceUnits(void)
     {
         case 0x1c8: btlBossPlaceUnits1C8(); return 1;
         case 0x1a0: btlBossPlaceUnits1A0(); return 1;
-        case 0x1a1: func_002e9950(); return 1;
-        case 0x1a2: func_002ea060(); return 1;
-        case 0x1a3: func_002ea400(); return 1;
-        case 0x1a4: func_002ea860(); return 1;
-        case 0x1a5: func_002ec000(); return 1;
-        case 0x1a6: func_002ec5c0(); return 1;
-        case 0x1a7: func_002eec60(); return 1;
-        case 0x1a8: func_002ef360(); return 1;
-        case 0x1a9: func_002f1680(); return 1;
-        case 0x1aa: func_002f19d0(); return 1;
-        case 0x1ab: func_002f1f00(); return 1;
-        case 0x1ac: func_002f2250(); return 1;
-        case 0x1ad: func_002f3760(); return 1;
-        case 0x1ae: func_002f4540(); return 1;
-        case 0x1af: func_002f4950(); return 1;
-        case 0x1b0: func_002f4ce0(); return 1;
+        case 0x1a1: btlBossPlaceUnits1A1(); return 1;
+        case 0x1a2: btlBossPlaceUnits1A2(); return 1;
+        case 0x1a3: btlBossPlaceUnits1A3(); return 1;
+        case 0x1a4: btlBossPlaceUnits1A4(); return 1;
+        case 0x1a5: btlBossPlaceUnits1A5(); return 1;
+        case 0x1a6: btlBossPlaceUnits1A6(); return 1;
+        case 0x1a7: btlBossPlaceUnits1A7(); return 1;
+        case 0x1a8: btlBossPlaceUnits1A8(); return 1;
+        case 0x1a9: btlBossPlaceUnits1A9(); return 1;
+        case 0x1aa: btlBossPlaceUnits1AA(); return 1;
+        case 0x1ab: btlBossPlaceUnits1AB(); return 1;
+        case 0x1ac: btlBossPlaceUnits1AC(); return 1;
+        case 0x1ad: btlBossPlaceUnits1AD(); return 1;
+        case 0x1ae: btlBossPlaceUnits1AE(); return 1;
+        case 0x1af: btlBossPlaceUnits1AF(); return 1;
+        case 0x1b0: btlBossPlaceUnits1B0(); return 1;
         case 0x1b1:
         case 0x1b2:
-        case 0x1b3: func_002f5490(); return 1;
-        case 0x1b4: func_002f5a70(); return 1;
+        case 0x1b3: btlBossPlaceUnits1B1To1B3(); return 1;
+        case 0x1b4: btlBossPlaceUnits1B4(); return 1;
         default: return 0;
     }
 }
 
 /* Registers the voice scene of a boss encounter when one of its bosses acts: `phase` is 0 before the action and 1 after
- * it. Same arm shape as func_002f9c10 (flag test, the unit, a switch on its id). Encounter 0x1a8 also records the
+ * it. Same arm shape as btlBossOnActionCreate (flag test, the unit, a switch on its id). Encounter 0x1a8 also records the
  * acting action in the next free boss slot (the count is read once: lhu at 002fa854, +1 stored at 002fa86c). */
 // FUN_002fa510
-void func_002fa510(BtlAction* action, u32 phase)
+void btlBossRegisterVoiceScene(BtlAction* action, u32 phase)
 {
     switch (btlBossGetEncounterId())
     {
@@ -896,7 +897,7 @@ void func_002fa510(BtlAction* action, u32 phase)
                         case CHAR_EMPEROR:
                             if (phase == 1)
                             {
-                                func_002e4220(func_002e9c20, func_002e9f10, action);
+                                btlVoiceQueueScene(btlBossVoiceScene1A1Init, btlBossVoiceScene1A1Update, action);
                             }
                             break;
                     }
@@ -914,18 +915,18 @@ void func_002fa510(BtlAction* action, u32 phase)
                         case 0x115:
                             if (phase == 1)
                             {
-                                func_002e4220(func_002eabf0, func_002eb250, action);
+                                btlVoiceQueueScene(func_002eabf0, func_002eb250, action);
                             }
                             break;
                         case CHAR_CHARIOT:
                         case CHAR_JUSTICE:
                             if (phase == 0)
                             {
-                                if (func_002e4250() != 0)
+                                if (btlVoiceHasQueuedScene() != 0)
                                 {
                                     action = NULL;
                                 }
-                                func_002e4220(func_002eba50, func_002ebec0, action);
+                                btlVoiceQueueScene(func_002eba50, func_002ebec0, action);
                             }
                             break;
                     }
@@ -942,9 +943,9 @@ void func_002fa510(BtlAction* action, u32 phase)
                     {
                         case CHAR_FORTUNE:
                         case CHAR_STRENGTH:
-                            if (phase == 1 && func_002e4250() == 0)
+                            if (phase == 1 && btlVoiceHasQueuedScene() == 0)
                             {
-                                func_002e4220(func_002ee640, func_002eea10, action);
+                                btlVoiceQueueScene(func_002ee640, func_002eea10, action);
                             }
                             break;
                     }
@@ -961,9 +962,9 @@ void func_002fa510(BtlAction* action, u32 phase)
                     {
                         case CHAR_TAKAYA:
                         case CHAR_JIN:
-                            if (phase != 0 && func_002e4250() == 0)
+                            if (phase != 0 && btlVoiceHasQueuedScene() == 0)
                             {
-                                func_002e4220(func_002ef000, func_002ef250, action);
+                                btlVoiceQueueScene(func_002ef000, func_002ef250, action);
                             }
                             break;
                     }
@@ -986,7 +987,7 @@ void func_002fa510(BtlAction* action, u32 phase)
                                 u16 count = gBtl->bossSlots[3].count;
                                 gBtl->bossSlots[count].object = action;
                                 gBtl->bossSlots[3].count = count + 1;
-                                func_002e4220(func_002f0ea0, func_002f14a0, action);
+                                btlVoiceQueueScene(func_002f0ea0, func_002f14a0, action);
                             }
                             break;
                     }
@@ -996,15 +997,15 @@ void func_002fa510(BtlAction* action, u32 phase)
         case 0x1ac:
             if ((action->unk_1a & 1) != 0)
             {
-                if (action->unit->genus == UNIT_GENUS_EC && func_002e4250() == 0)
+                if (action->unit->genus == UNIT_GENUS_EC && btlVoiceHasQueuedScene() == 0)
                 {
                     if (gBtlVoiceBossForms[gBtl->bossSlots[1].count].charId == 0)
                     {
-                        func_002e4220(func_002f3320, func_002f3520, action);
+                        btlVoiceQueueScene(func_002f3320, func_002f3520, action);
                     }
                     else
                     {
-                        func_002e4220(func_002f2b90, func_002f3190, action);
+                        btlVoiceQueueScene(func_002f2b90, func_002f3190, action);
                     }
                 }
             }
@@ -1025,9 +1026,9 @@ void func_002fa510(BtlAction* action, u32 phase)
                         case CHAR_KOROMARU:
                         case CHAR_YUKARI:
                         case CHAR_MITSURU:
-                            if (phase != 0 && func_002e4250() == 0)
+                            if (phase != 0 && btlVoiceHasQueuedScene() == 0)
                             {
-                                func_002e4220(func_002f5660, func_002f5870, action);
+                                btlVoiceQueueScene(func_002f5660, func_002f5870, action);
                             }
                             break;
                     }
@@ -1043,10 +1044,10 @@ void func_002fa510(BtlAction* action, u32 phase)
                     switch (unit->charId)
                     {
                         case CHAR_EREBUS:
-                            if (phase != 0 && func_002e4250() == 0)
+                            if (phase != 0 && btlVoiceHasQueuedScene() == 0)
                             {
                                 gBtl->bossSlots[2].value = 0;
-                                func_002e4220(func_002f6840, func_002f6ab0, action);
+                                btlVoiceQueueScene(func_002f6840, func_002f6ab0, action);
                             }
                             break;
                     }
@@ -1074,13 +1075,15 @@ void func_002faa50(BtlAction* source, BtlAction* target, BtlTargetResult* result
 /* Measured: invariant motion hoists the character IDs out of the unit loops (nd 40 without). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Adjusts boss units after loading: encounter 0x1a4 / 0x1a8 call their hooks, 0x1a5 hides the Hermit (model flag,
+ * tint alpha 0), 0x1ac hides the Nyx Avatar, 0x1b4 puts the 0xf2 unit at the origin with its idle animation. */
 // FUN_002FAAB0
 void btlBossOnUnitLoad(void)
 {
     switch (btlBossGetEncounterId())
     {
     case 0x1a4:
-        func_002eaa40();
+        btlBossOnUnitLoad1A4();
         break;
     case 0x1a5:
     {
@@ -1100,7 +1103,7 @@ void btlBossOnUnitLoad(void)
         break;
     }
     case 0x1a8:
-        func_002ef5a0();
+        btlBossOnUnitLoad1A8();
         break;
     case 0x1ac:
     {
@@ -1159,7 +1162,7 @@ void func_002fac80(void)
 /* Starts the opening of a boss encounter: most encounters play a formation record of the boss archive (three of them
  * without reporting it, so the caller does not wait), four have their own routines. */
 // FUN_002facc0
-u32 btl002facc0()
+u32 btlBossStart()
 {
     switch (btlBossGetEncounterId())
     {
@@ -1169,7 +1172,7 @@ u32 btl002facc0()
             btlBossStart1A0();
             return 1;
         case 0x1a1:
-            func_002e9ac0();
+            btlBossStart1A1();
             return 1;
         case 0x1a2:
             return btlBossCreateModePacket(1);
@@ -1180,12 +1183,12 @@ u32 btl002facc0()
         case 0x1a5:
             return btlBossCreateModePacket(1);
         case 0x1a6:
-            func_002ec790();
+            btlBossStart1A6();
             return 1;
         case 0x1a7:
             return btlBossCreateModePacket(1);
         case 0x1a8:
-            func_002ef670();
+            btlBossStart1A8();
             return 1;
         case 0x1a9:
             btlBossCreateModePacket(1);
@@ -1225,40 +1228,40 @@ u32 btlBossRunEnemyDeadHook(void)
             btlBossEnemyDead1A0();
             return 1;
         case 0x1a2:
-            func_002ea210();
+            btlBossEnemyDead1A2();
             return 1;
         case 0x1a3:
-            func_002ea590();
+            btlBossEnemyDead1A3();
             return 1;
         case 0x1a5:
-            func_002ec2c0();
+            btlBossEnemyDead1A5();
             return 1;
         case 0x1a8:
-            func_002ef7e0();
+            btlBossEnemyDead1A8();
             return 1;
         case 0x1a9:
-            func_002f1810();
+            btlBossEnemyDead1A9();
             return 1;
         case 0x1aa:
-            func_002f1d40();
+            btlBossEnemyDead1AA();
             return 1;
         case 0x1ab:
-            func_002f2090();
+            btlBossEnemyDead1AB();
             return 1;
         case 0x1ad:
-            func_002f3840();
+            btlBossEnemyDead1AD();
             return 1;
         case 0x1ae:
-            func_002f46d0();
+            btlBossEnemyDead1AE();
             return 1;
         case 0x1af:
-            func_002f4a40();
+            btlBossEnemyDead1AF();
             return 1;
         case 0x1b0:
-            func_002f4e70();
+            btlBossEnemyDead1B0();
             return 1;
         case 0x1b4:
-            func_002f6120();
+            btlBossEnemyDead1B4();
             return 1;
         default:
             return 0;
@@ -1267,7 +1270,7 @@ u32 btlBossRunEnemyDeadHook(void)
 
 /* The animation tables of the boss forms: for each of the 26 unit animation ids (the index of DAT_00693290 in btlUnit.c)
  * the animation that form plays. They lie in the read-only data of the boss scenes, one group per encounter, and only
- * func_002fb860 reads them. */
+ * btlBossGetUnitAnimation reads them. */
 extern const u8 kBtlBossAnimsChar100[26];
 extern const u8 kBtlBossAnimsChar101[26];
 extern const u8 kBtlBossAnimsChar102[26];
@@ -1298,7 +1301,7 @@ extern const u8 kBtlBossAnimsChar0f1[26];
 extern const u8 kBtlBossAnimsChar0f1Alt[26];
 
 
-/* Same body as func_002ec590 (btlVoice.c); retail expands it twice inside func_002fb860 (002fbb90, 002fbbc8). */
+/* Same body as func_002ec590 (btlVoice.c); retail expands it twice inside btlBossGetUnitAnimation (002fbb90, 002fbbc8). */
 static inline u32 btlBoss1a5GetState(void)
 {
     u32 state;
@@ -1665,7 +1668,7 @@ static inline s16 btlBoss1b4GetAnimation(BtlUnit* unit, u16 id)
  * all expanded in place in retail (each arm ends on its own jump to the shared exit). Some resolvers also keep the
  * boss slots up to date while they pick: 0x1a5 and 0x1ac latch slot 2 / slot 3 while the boss state or buff 0xb holds. */
 // FUN_002fb860
-s16 func_002fb860(BtlUnit* unit, u16 id)
+s16 btlBossGetUnitAnimation(BtlUnit* unit, u16 id)
 {
     switch (btlBossGetEncounterId())
     {
@@ -2060,6 +2063,7 @@ u32 func_002fcaa0(BtlAction* action, struct BtlFormationState** outSlots)
     return result;
 }
 
+/* Boss override: the formation record Elizabeth uses for her Persona command. */
 // FUN_002FCF50
 
 
@@ -2122,6 +2126,7 @@ struct BtlFormationState* FUN_002fcf50(BtlAction* action)
     }
     return result;
 }
+/* Boss override: the formation record Nyx uses for a skill. */
 // FUN_002FD060
 
 
@@ -2273,25 +2278,25 @@ s32 btlBossStartScriptProcedure(BtlAction* action, u16 kind)
     switch (kind)
     {
     case 0:
-        if (gBtl->bossFile[0] == -1)
+        if (gBtl->bossEventProcedure[0] == -1)
         {
             return 0;
         }
-        prcdIdx = gBtl->bossFile[0];
+        prcdIdx = gBtl->bossEventProcedure[0];
         break;
     case 1:
-        if (gBtl->bossFile[1] == -1)
+        if (gBtl->bossEventProcedure[1] == -1)
         {
             return 0;
         }
-        prcdIdx = gBtl->bossFile[1];
+        prcdIdx = gBtl->bossEventProcedure[1];
         break;
     case 2:
-        if (gBtl->bossFile[2] == -1)
+        if (gBtl->bossEventProcedure[2] == -1)
         {
             return 0;
         }
-        prcdIdx = gBtl->bossFile[2];
+        prcdIdx = gBtl->bossEventProcedure[2];
         break;
     }
     task = scrCreateTaskFromHeader(gBtl->btlTask->priority - 1, gBtlEcAiScript, prcdIdx);
@@ -2302,33 +2307,33 @@ s32 btlBossStartScriptProcedure(BtlAction* action, u16 kind)
         FUN_003a4220(scr->mesHandleIdx, 0, func_001778b0(PC_HERO));
     }
     kwlnTaskAddChild(gBtl->btlTask, task);
-    gBtl->bossPakTask = task;
+    gBtl->bossEventTask = task;
     gBtl->bossVoiceActionId[kind] = action->id;
     gBtl->bossVoiceActionTarget[kind] = action->turnCount;
     return 1;
 }
 
 // FUN_002FD4A0
-u32 FUN_002fd4a0(void)
+u32 btlBossIsEventTaskRunning(void)
 {
     KwlnTask* task;
-    task = gBtl->bossPakTask;
+    task = gBtl->bossEventTask;
     if (task == NULL)
     {
         return 0;
     }
     if (kwlnTaskExists(task) == 0)
     {
-        gBtl->bossPakTask = NULL;
+        gBtl->bossEventTask = NULL;
         return 0;
     }
     return 1;
 }
 
 // FUN_002FD500
-u32 btlBossHasPakTask(void)
+u32 btlBossHasEventTask(void)
 {
-  return gBtl->bossPakTask != NULL;
+  return gBtl->bossEventTask != NULL;
 }
 
 // FUN_002FD520

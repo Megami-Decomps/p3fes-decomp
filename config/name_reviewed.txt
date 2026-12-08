@@ -104,9 +104,9 @@ btlMainInitStateResult 0029dbf0 right high honesty-1
 btlMainSetState 0029de20 right high honesty-1
 btlCameraCreateMoveToPacket 002a3d70 right high honesty-1
 btlCameraSetupActionGeometry 002a3e80 right medium honesty-1
-btlCameraNoop002adc70 002adc70 wrong low namerev1 -> btlCameraUpdateStateSkillExecOne
+btlCameraUpdateStateSkillExecOne 002adc70 right high w1rev-ai
 btlCameraInitStateSkillExecRec 002adc80 right high honesty-1
-btlCameraNoop002adcc0 002adcc0 wrong low namerev1 -> btlCameraUpdateStateSkillExecRec
+btlCameraUpdateStateSkillExecRec 002adcc0 right high w1rev-ai
 btlCameraNoOp 002b1050 wrong low namerev1 -> btlCameraUpdateStateAttackLong
 btlFormationIsLoaded 002b9350 right high honesty-1
 btlFormationGetIndex 002b9370 wrong medium namerev1 -> btlFormationGetSideDuration
@@ -123,7 +123,7 @@ btlCond_MORE 002c25d0 right medium honesty-1
 btlCond_FRMUKOU_ST 002c2740 right high honesty-1
 btlCond_ENNOMAL_DW 002c3210 right high honesty-1
 btlAICommandPickLvMin 002c3ce0 right high honesty-1
-btlAICommandAiUnlessHpMin 002cc450 right medium honesty-1
+btlAICommandScriptPickHpMin 002cc450 right high w1rev-ai
 btlAICommandScriptPickLowestHpEc 002ce4e0 right medium honesty-1
 btlTargetInit 002d1570 right high honesty-1
 btlTargetVectorDistance 002d1ed0 wrong low namerev1 -> btlTargetGetHorizontalDistance

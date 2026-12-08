@@ -77,10 +77,10 @@ typedef struct FormationUpdateResult {
   u32 value4;
 } FormationUpdateResult;
 #pragma ali08860
-extern s32 DAT_00696fb0[];
+extern s32 gBtlAiInjuryRankWeights[];
 extern BtlAction* func_0029a210(u32);
 extern u8 DAT_007cc740;
-extern u8* DAT_007ce41c;
+extern BtlAiRecord* gBtlAiRecords;
 
 
 /* Target forward declarations. */
@@ -91,13 +91,13 @@ typedef struct BtlFormationDispatchWork {
     u32 arg2;
 } BtlFormationDispatchWork;
 
-extern void func_002bfcb0(BtlAction *action,BtlTargetSelection *selection,u32 sideFlags,u32 filterFlags,u32 statusMask);
-extern u16 func_002bff60(BtlAction* action, BtlTargetSelection* selection, u16 skillId, s32 keepSides);
+extern void btlTargetSelectionCollectUnits(BtlAction *action,BtlTargetSelection *selection,u32 sideFlags,u32 filterFlags,u32 statusMask);
+extern u16 btlTargetSelectionCollectForSkill(BtlAction* action, BtlTargetSelection* selection, u16 skillId, s32 keepSides);
 // Typed alias for callers that consume the helper's full 16-bit result.
 extern u32 btlCond_MYHP(BtlAction* action, u32 percent);
-extern s32 func_002c2ed0(BtlAction* action, s16 skillCategory, s32 flag);
+extern s32 btlAICommandNomalCheck(BtlAction* action, s16 skillCategory, s32 flag);
 extern u32 btlCond_MYHOJO(BtlAction* action, u32 selector);
-extern s32 func_002c5fc0(u32 param_1, u32 param_2, short param_3, int param_4);
+extern s32 func_002c5fc0(u32 action, u32 target, short element, int flag);
 
 
 
@@ -383,7 +383,7 @@ s32 func_002c6300(BtlAction* action, BtlAction* target, s16 category, s32 mode)
                             skillCategory = datCalcGetSkillAttribute(unit->datUnit, skillIndex);
                             if (skillCategory == category && datGetItemSlotValue(personaId, slot) > 0)
                             {
-                                result = func_002c2ed0(target, skillCategory, 1);
+                                result = btlAICommandNomalCheck(target, skillCategory, 1);
                                 if (result != 0)
                                 {
                                     candidates[count++] = skillId;
@@ -431,6 +431,7 @@ s32 func_002c6300(BtlAction* action, BtlAction* target, s16 category, s32 mode)
 #pragma opt_loop_invariants on
 /* W357 measured func_002c65d0: opt_lifetimes on stacked with existing opt_loop_invariants on, nd125/1068B -> nd118/1068B; window 1072B. */
 #pragma opt_lifetimes on
+/* Choose one target from the current selection, weighted toward the most injured / afflicted units. */
 // FUN_002C65D0
 BtlAction *func_002c65d0(BtlAction *action)
 {
@@ -455,7 +456,7 @@ BtlAction *func_002c65d0(BtlAction *action)
     }
     total = 0;
     for (index = 0; index < action->selection.count; index++) {
-        total = total + DAT_00696fb0[index];
+        total = total + gBtlAiInjuryRankWeights[index];
         entry = action->selection.entries[index];
         score = scores + index;
         *score = 0;
@@ -502,7 +503,7 @@ BtlAction *func_002c65d0(BtlAction *action)
     sum = 0;
     pick = datCalcRand(total);
     for (slot = 0; slot < action->selection.count; slot++) {
-        sum = sum + DAT_00696fb0[slot];
+        sum = sum + gBtlAiInjuryRankWeights[slot];
         if (pick < sum) {
             return action->selection.entries[slot];
         }
@@ -579,7 +580,7 @@ u16 btlAICommandPickTableAction(BtlAction* action)
   s32 conditionResult;
   u32 conditionResults[3];
 
-  base = &((BtlAiRecord*)DAT_007ce41c)[action->unit->charId];
+  base = &gBtlAiRecords[action->unit->charId];
   rowIndex = 0;
   while ((u16)rowIndex < 2) {
     row = &base->conditionRows[rowIndex & 0xFFFF];
@@ -623,6 +624,8 @@ u16 btlAICommandPickTableAction(BtlAction* action)
  * loops and keeps the 0x2c table offset in the lbu displacement) */
 #pragma push
 #pragma opt_loop_invariants on
+/* Chooses one of the five weighted commands of the AI record's command group: draws a random number below the summed
+ * weights and returns the entry the running total reaches; returns the default command when every weight is 0. */
 // FUN_002c6e30
 BtlAiWeightedCommand* btlAISelectWeightedEntry(BtlAction* action, u16 group)
 {
@@ -633,7 +636,7 @@ BtlAiWeightedCommand* btlAISelectWeightedEntry(BtlAction* action, u16 group)
   u16 j;
   s32 random;
 
-  record = &((BtlAiRecord*)DAT_007ce41c)[action->unit->charId];
+  record = &gBtlAiRecords[action->unit->charId];
   sum = 0;
   for (i = 0; i < 5; i++) {
     sum += record->commands[group][i].weight;
@@ -654,7 +657,7 @@ BtlAiWeightedCommand* btlAISelectWeightedEntry(BtlAction* action, u16 group)
 #pragma pop
 
 // FUN_002c6f50
-u32 func_002c6f50(BtlAction* action, BtlTarget* target, ScrHeader* script, u32 procedureId)
+u32 btlAICommandStartScriptProcedure(BtlAction* action, BtlTarget* target, ScrHeader* script, s32 procedureId)
 {
     BtlUnit* unit;
     KwlnTask* task;
@@ -696,6 +699,9 @@ u32 func_002c6f50(BtlAction* action, BtlTarget* target, ScrHeader* script, u32 p
     return 1;
 }
 
+/* Chooses the unit's action when its AI turn starts: starts the character's AI script procedure when the AI record
+ * names one (party units look it up by AI tactic), otherwise evaluates the two condition rows, draws a weighted
+ * command and runs its target pick (falling back to the default AI pick). */
 // FUN_002C70D0
 void btlAICommandSetUnitAction(BtlAction *action, BtlTarget *target)
 {
@@ -717,13 +723,13 @@ void btlAICommandSetUnitAction(BtlAction *action, BtlTarget *target)
         data = gBtlPcAiScript;
         break;
     case UNIT_GENUS_EC:
-        records = (BtlAiRecord *)DAT_007ce41c;
+        records = gBtlAiRecords;
         actionId = records[baseActionId].procedure;
         data = gBtlEcAiScript;
         break;
     }
     if (actionId > 0) {
-        func_002c6f50(action, target, data, actionId);
+        btlAICommandStartScriptProcedure(action, target, data, actionId);
         target->procedureActive = 1;
     } else {
         actionId = btlAICommandPickTableAction(action);
@@ -795,7 +801,7 @@ u32 btlAICommandScriptSetActionParam(void)
   return 1;
 }
 // FUN_002C73E0
-u32 btlAICommandScriptSetSkillAction(void)
+u32 btlAICommandScriptSetItemAction(void)
 {
     BtlAction *action;
     s32 skillId;
@@ -939,7 +945,7 @@ u32 btlAICommandScriptQueryMyMp(void) {
 
 // FUN_002c7810
 
-u32 func_002c7810(void) {
+u32 btlAICommandScriptQueryFrHp(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -962,7 +968,7 @@ u32 func_002c7810(void) {
 
 // FUN_002c78c0
 
-u32 func_002c78c0(void) {
+u32 btlAICommandScriptQueryEnHp(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -985,7 +991,7 @@ u32 func_002c78c0(void) {
 
 // FUN_002c7970
 
-u32 func_002c7970(void) {
+u32 btlAICommandScriptQueryEnHpO(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1008,7 +1014,7 @@ u32 func_002c7970(void) {
 
 // FUN_002c7a20
 
-u32 func_002c7a20(void) {
+u32 btlAICommandScriptQueryMyLvO(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1054,7 +1060,7 @@ u32 btlAICommandScriptQueryFrLvO(void) {
 
 // FUN_002c7b80
 
-u32 func_002c7b80(void) {
+u32 btlAICommandScriptQueryEnLvO(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1123,7 +1129,7 @@ u32 btlAICommandScriptQueryEnCnt(void) {
 
 // FUN_002c7d90
 
-u32 func_002c7d90(void) {
+u32 btlAICommandScriptQueryMyBad(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1146,7 +1152,7 @@ u32 func_002c7d90(void) {
 
 // FUN_002c7e40
 
-u32 func_002c7e40(void) {
+u32 btlAICommandScriptQueryFrBad(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1192,7 +1198,7 @@ u32 btlAICommandScriptQueryEnBad(void) {
 
 // FUN_002c7fa0
 
-u32 func_002c7fa0(void) {
+u32 btlAICommandScriptQueryEnBadAll(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1238,7 +1244,7 @@ u32 btlAICommandScriptQueryFrId(void) {
 
 // FUN_002c8100
 
-u32 func_002c8100(void) {
+u32 btlAICommandScriptQueryEnId(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1284,7 +1290,7 @@ u32 btlAICommandScriptQueryFrHojo(void) {
 
 // FUN_002c8260
 
-u32 func_002c8260(void) {
+u32 btlAICommandScriptQueryEnHojo(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1312,20 +1318,20 @@ s32 btlAICommandScriptQueryEscape(void) {
 }
 
 // FUN_002C8360
-s32 func_002c8360(void) {
+s32 btlAICommandScriptQuerySummon(void) {
     scrSetIntReturnVal((s32)(gBtlAiConditionTable[BTLAI_COND_SUMMON].test(scrGetUnkF0(), 0) != 0));
     return 1;
 }
 
 // FUN_002C83B0
-s32 func_002c83b0(void) {
+s32 btlAICommandScriptQuerySensei(void) {
     scrSetIntReturnVal((s32)(gBtlAiConditionTable[BTLAI_COND_SENSEI].test(scrGetUnkF0(), 0) != 0));
     return 1;
 }
 
 // FUN_002c8400
 
-u32 func_002c8400(void) {
+u32 btlAICommandScriptQueryMyHansya(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1348,7 +1354,7 @@ u32 func_002c8400(void) {
 
 // FUN_002c84b0
 
-u32 func_002c84b0(void) {
+u32 btlAICommandScriptQueryMyKyusyu(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1371,7 +1377,7 @@ u32 func_002c84b0(void) {
 
 // FUN_002c8560
 
-u32 func_002c8560(void) {
+u32 btlAICommandScriptQueryMyMukou(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1394,7 +1400,7 @@ u32 func_002c8560(void) {
 
 // FUN_002c8610
 
-u32 func_002c8610(void) {
+u32 btlAICommandScriptQueryMyWeak(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1417,7 +1423,7 @@ u32 func_002c8610(void) {
 
 // FUN_002c86c0
 
-u32 func_002c86c0(void) {
+u32 btlAICommandScriptQueryFrHansya(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1463,7 +1469,7 @@ u32 btlAICommandScriptQueryEnHansya(void) {
 
 // FUN_002c8820
 
-u32 func_002c8820(void) {
+u32 btlAICommandScriptQueryFrKyusyu(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1486,7 +1492,7 @@ u32 func_002c8820(void) {
 
 // FUN_002c88d0
 
-u32 func_002c88d0(void) {
+u32 btlAICommandScriptQueryEnKyusyu(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1509,7 +1515,7 @@ u32 func_002c88d0(void) {
 
 // FUN_002c8980
 
-u32 func_002c8980(void) {
+u32 btlAICommandScriptQueryFrMukou(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1532,7 +1538,7 @@ u32 func_002c8980(void) {
 
 // FUN_002c8a30
 
-u32 func_002c8a30(void) {
+u32 btlAICommandScriptQueryEnMukou(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1555,7 +1561,7 @@ u32 func_002c8a30(void) {
 
 // FUN_002c8ae0
 
-u32 func_002c8ae0(void) {
+u32 btlAICommandScriptQueryFrWeak(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1578,7 +1584,7 @@ u32 func_002c8ae0(void) {
 
 // FUN_002c8b90
 
-u32 func_002c8b90(void) {
+u32 btlAICommandScriptQueryEnWeak(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1601,7 +1607,7 @@ u32 func_002c8b90(void) {
 
 // FUN_002c8c40
 
-u32 func_002c8c40(void) {
+u32 btlAICommandScriptQueryMyUseAttr(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1624,7 +1630,7 @@ u32 func_002c8c40(void) {
 
 // FUN_002c8cf0
 
-u32 func_002c8cf0(void) {
+u32 btlAICommandScriptQueryFrUseAttr(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1647,7 +1653,7 @@ u32 func_002c8cf0(void) {
 
 // FUN_002c8da0
 
-u32 func_002c8da0(void) {
+u32 btlAICommandScriptQueryEnUseAttr(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1693,7 +1699,7 @@ u32 btlAICommandScriptQueryMyUseSkil(void) {
 
 // FUN_002c8f00
 
-u32 func_002c8f00(void) {
+u32 btlAICommandScriptQueryFrUseSkil(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1716,7 +1722,7 @@ u32 func_002c8f00(void) {
 
 // FUN_002c8fb0
 
-u32 func_002c8fb0(void) {
+u32 btlAICommandScriptQueryEnUseSkil(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1738,26 +1744,26 @@ u32 func_002c8fb0(void) {
 }
 
 // FUN_002C9060
-s32 func_002c9060(void) {
+s32 btlAICommandScriptQueryMyGroup(void) {
     scrSetIntReturnVal((s32)(gBtlAiConditionTable[BTLAI_COND_MYGROUP].test(scrGetUnkF0(), 0) != 0));
     return 1;
 }
 
 // FUN_002C90B0
-s32 func_002c90b0(void) {
+s32 btlAICommandScriptQueryFrGroup(void) {
     scrSetIntReturnVal((s32)(gBtlAiConditionTable[BTLAI_COND_FRGROUP].test(scrGetUnkF0(), 0) != 0));
     return 1;
 }
 
 // FUN_002C9100
-s32 func_002c9100(void) {
+s32 btlAICommandScriptQueryEnGroup(void) {
     scrSetIntReturnVal((s32)(gBtlAiConditionTable[BTLAI_COND_ENGROUP].test(scrGetUnkF0(), 0) != 0));
     return 1;
 }
 
 // FUN_002c9150
 
-u32 func_002c9150(void) {
+u32 btlAICommandScriptQueryTurn(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1780,7 +1786,7 @@ u32 func_002c9150(void) {
 
 // FUN_002c9200
 
-u32 func_002c9200(void) {
+u32 btlAICommandScriptQueryTurnO(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1802,20 +1808,20 @@ u32 func_002c9200(void) {
 }
 
 // FUN_002C92B0
-s32 func_002c92b0(void) {
+s32 btlAICommandScriptQueryMyHrec(void) {
     scrSetIntReturnVal((s32)(gBtlAiConditionTable[BTLAI_COND_MYHREC].test(scrGetUnkF0(), 0) != 0));
     return 1;
 }
 
 // FUN_002C9300
-s32 func_002c9300(void) {
+s32 btlAICommandScriptQueryMore(void) {
     scrSetIntReturnVal((s32)(gBtlAiConditionTable[BTLAI_COND_MORE].test(scrGetUnkF0(), 0) != 0));
     return 1;
 }
 
 // FUN_002c9350
 
-u32 func_002c9350(void) {
+u32 btlAICommandScriptQueryFrHansyaSt(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1838,7 +1844,7 @@ u32 func_002c9350(void) {
 
 // FUN_002c9400
 
-u32 func_002c9400(void) {
+u32 btlAICommandScriptQueryEnHansyaSt(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1861,7 +1867,7 @@ u32 func_002c9400(void) {
 
 // FUN_002c94b0
 
-u32 func_002c94b0(void) {
+u32 btlAICommandScriptQueryFrKyusyuSt(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1884,7 +1890,7 @@ u32 func_002c94b0(void) {
 
 // FUN_002c9560
 
-u32 func_002c9560(void) {
+u32 btlAICommandScriptQueryEnKyusyuSt(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1907,7 +1913,7 @@ u32 func_002c9560(void) {
 
 // FUN_002c9610
 
-u32 func_002c9610(void) {
+u32 btlAICommandScriptQueryFrMukouSt(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1930,7 +1936,7 @@ u32 func_002c9610(void) {
 
 // FUN_002c96c0
 
-u32 func_002c96c0(void) {
+u32 btlAICommandScriptQueryEnMukouSt(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1953,7 +1959,7 @@ u32 func_002c96c0(void) {
 
 // FUN_002c9770
 
-u32 func_002c9770(void) {
+u32 btlAICommandScriptQueryFrWeakSt(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1976,7 +1982,7 @@ u32 func_002c9770(void) {
 
 // FUN_002c9820
 
-u32 func_002c9820(void) {
+u32 btlAICommandScriptQueryEnWeakSt(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -1997,6 +2003,8 @@ u32 func_002c9820(void) {
   return 1;
 }
 
+/* AI script command: the MYHP condition (kind 1) of the same-side unit with the given character id; 0 when there is
+ * no such unit. */
 // FUN_002C98D0
 u32 btlAICommandSideIdQueryMyHp(void)
 {
@@ -2029,8 +2037,9 @@ u32 btlAICommandSideIdQueryMyHp(void)
     return 1;
 }
 
+/* AI script command: the MYMP condition (kind 2) of the same-side unit with the given character id. */
 // FUN_002C99C0
-u32 func_002c99c0(void)
+u32 btlAICommandSideIdQueryMyMp(void)
 {
     BtlAction *unit;
     u16 id;
@@ -2061,6 +2070,8 @@ u32 func_002c99c0(void)
     return 1;
 }
 
+/* AI script command: the MYLV_O condition (kind 6) of the same-side unit with the given character id; 0 when there is
+ * no such unit. */
 // FUN_002C9AB0
 u32 btlAICommandSideIdQueryMyLvO(void)
 {
@@ -2093,6 +2104,8 @@ u32 btlAICommandSideIdQueryMyLvO(void)
     return 1;
 }
 
+/* AI script command: the MYBAD condition (kind 11) of the same-side unit with the given character id; 0 when there is
+ * no such unit. */
 // FUN_002C9BA0
 u32 btlAICommandSideIdQueryMyBad(void)
 {
@@ -2131,6 +2144,8 @@ u32 btlAICommandSideIdQueryMyBad(void)
     return 1;
 }
 
+/* AI script command: whether the same-side unit with the given character id has the given buff/debuff (MYHOJO test,
+ * argument = flag mask). */
 // FUN_002C9CE0 MATCHING
 u32 func_002c9ce0(void)
 {
@@ -2158,8 +2173,9 @@ u32 func_002c9ce0(void)
     return 1;
 }
 
+/* AI script command: the MYHANSYA condition (kind 22) of the same-side unit with the given character id. */
 // FUN_002C9DA0
-u32 func_002c9da0(void)
+u32 btlAICommandSideIdQueryMyHansya(void)
 {
     BtlAction *unit;
     u16 id;
@@ -2190,8 +2206,9 @@ u32 func_002c9da0(void)
     return 1;
 }
 
+/* AI script command: the MYKYUSYU condition (kind 23) of the same-side unit with the given character id. */
 // FUN_002C9E90
-u32 func_002c9e90(void)
+u32 btlAICommandSideIdQueryMyKyusyu(void)
 {
     BtlAction *unit;
     u16 id;
@@ -2222,8 +2239,9 @@ u32 func_002c9e90(void)
     return 1;
 }
 
+/* AI script command: the MYMUKOU condition (kind 24) of the same-side unit with the given character id. */
 // FUN_002C9F80
-u32 func_002c9f80(void)
+u32 btlAICommandSideIdQueryMyMukou(void)
 {
     BtlAction *unit;
     u16 id;
@@ -2254,8 +2272,9 @@ u32 func_002c9f80(void)
     return 1;
 }
 
+/* AI script command: the MYWEAK condition (kind 25) of the same-side unit with the given character id. */
 // FUN_002CA070
-u32 func_002ca070(void)
+u32 btlAICommandSideIdQueryMyWeak(void)
 {
     BtlAction *unit;
     u16 id;
@@ -2286,8 +2305,9 @@ u32 func_002ca070(void)
     return 1;
 }
 
+/* AI script command: the MYUSEATTR condition (kind 34) of the same-side unit with the given character id. */
 // FUN_002CA160
-u32 func_002ca160(void)
+u32 btlAICommandSideIdQueryMyUseAttr(void)
 {
     BtlAction *unit;
     u16 id;
@@ -2318,6 +2338,8 @@ u32 func_002ca160(void)
     return 1;
 }
 
+/* AI script command: the MYUSESKIL condition (kind 37) of the same-side unit with the given character id; 0 when
+ * there is no such unit. */
 // FUN_002CA250
 u32 btlAICommandSideIdQueryMyUseSkil(void)
 {
@@ -2364,7 +2386,7 @@ s32 btlAICommandSideIdQueryMyGroup(void) {
 }
 
 // FUN_002CA3E0
-s32 func_002ca3e0(void) {
+s32 btlAICommandSideIdQueryMyHrec(void) {
     BtlAction *action = scrGetUnkF0();
     BtlAction *targetAction = btlActionFindByCharIdAndStatus((u16)((u32)scrGetIntPara(0) & 0xFFFF), (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x80000);
     s32 queryResult;
@@ -2419,10 +2441,10 @@ u32 btlAICommandOppSideIdQueryMyHp(void)
 #pragma pop
 
 #pragma push
-/* Removing this loses FUN_002ca590 (MATCH nd0 -> MISMATCH nd158) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyMp (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 #pragma opt_rebuildconditionals off
 // FUN_002CA590
-u32 func_002ca590(void)
+u32 btlAICommandOppSideIdQueryMyMp(void)
 {
     BtlAction *unit;
     u16 id;
@@ -2461,10 +2483,10 @@ u32 func_002ca590(void)
 #pragma pop
 
 #pragma push
-/* Removing this loses FUN_002ca6a0 (MATCH nd0 -> MISMATCH nd158) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyLvO (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 #pragma opt_rebuildconditionals off
 // FUN_002CA6A0
-u32 func_002ca6a0(void)
+u32 btlAICommandOppSideIdQueryMyLvO(void)
 {
     BtlAction *unit;
     u16 id;
@@ -2587,10 +2609,10 @@ u32 func_002ca900(void)
 #pragma pop
 
 #pragma push
-/* Removing this loses FUN_002ca9d0 (MATCH nd0 -> MISMATCH nd158) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyHansya (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 #pragma opt_rebuildconditionals off
 // FUN_002CA9D0
-u32 func_002ca9d0(void)
+u32 btlAICommandOppSideIdQueryMyHansya(void)
 {
     BtlAction *unit;
     u16 id;
@@ -2629,10 +2651,10 @@ u32 func_002ca9d0(void)
 #pragma pop
 
 #pragma push
-/* Removing this loses FUN_002caae0 (MATCH nd0 -> MISMATCH nd158) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyKyusyu (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 #pragma opt_rebuildconditionals off
 // FUN_002CAAE0
-u32 func_002caae0(void)
+u32 btlAICommandOppSideIdQueryMyKyusyu(void)
 {
     BtlAction *unit;
     u16 id;
@@ -2671,10 +2693,10 @@ u32 func_002caae0(void)
 #pragma pop
 
 #pragma push
-/* Removing this loses FUN_002cabf0 (MATCH nd0 -> MISMATCH nd158) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyMukou (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 #pragma opt_rebuildconditionals off
 // FUN_002CABF0
-u32 func_002cabf0(void)
+u32 btlAICommandOppSideIdQueryMyMukou(void)
 {
     BtlAction *unit;
     u16 id;
@@ -2713,10 +2735,10 @@ u32 func_002cabf0(void)
 #pragma pop
 
 #pragma push
-/* Removing this loses FUN_002cad00 (MATCH nd0 -> MISMATCH nd158) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyWeak (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 #pragma opt_rebuildconditionals off
 // FUN_002CAD00
-u32 func_002cad00(void)
+u32 btlAICommandOppSideIdQueryMyWeak(void)
 {
     BtlAction *unit;
     u16 id;
@@ -2755,10 +2777,10 @@ u32 func_002cad00(void)
 #pragma pop
 
 #pragma push
-/* Removing this loses FUN_002cae10 (MATCH nd0 -> MISMATCH nd158) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyUseAttr (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 #pragma opt_rebuildconditionals off
 // FUN_002CAE10
-u32 func_002cae10(void)
+u32 btlAICommandOppSideIdQueryMyUseAttr(void)
 {
     BtlAction *unit;
     u16 id;
@@ -2797,10 +2819,10 @@ u32 func_002cae10(void)
 #pragma pop
 
 #pragma push
-/* Removing this loses FUN_002caf20 (MATCH nd0 -> MISMATCH nd158) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyUseSkil (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 #pragma opt_rebuildconditionals off
 // FUN_002CAF20
-u32 func_002caf20(void)
+u32 btlAICommandOppSideIdQueryMyUseSkil(void)
 {
     BtlAction *unit;
     u16 id;
@@ -2864,10 +2886,10 @@ s32 btlAICommandOppSideIdQueryMyGroup(void) {
 #pragma pop
 
 #pragma push
-/* Removing this loses FUN_002cb0e0 (MATCH nd0 -> MISMATCH nd89) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyHrec (MATCH nd0 -> MISMATCH nd89) - measured W161. */
 #pragma opt_rebuildconditionals off
 // FUN_002CB0E0
-s32 func_002cb0e0(void) {
+s32 btlAICommandOppSideIdQueryMyHrec(void) {
     u32 shift;
     BtlAction *targetAction;
     s32 queryResult;
@@ -2914,7 +2936,7 @@ s32 btlAICommandScriptUnitIsIdOnSide(void) {
 
 // FUN_002cb270
 
-u32 func_002cb270(void) {
+u32 btlAICommandScriptQueryFrAllHp(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -2937,7 +2959,7 @@ u32 func_002cb270(void) {
 
 // FUN_002cb320
 
-u32 func_002cb320(void) {
+u32 btlAICommandScriptQueryEnAllHp(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -3006,7 +3028,7 @@ u32 btlAICommandScriptQueryEnWeakPai(void) {
 
 // FUN_002cb530
 
-u32 func_002cb530(void) {
+u32 btlAICommandScriptQueryEnWeakStPai(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -3029,7 +3051,7 @@ u32 func_002cb530(void) {
 
 // FUN_002cb5e0
 
-u32 func_002cb5e0(void) {
+u32 btlAICommandScriptQueryEnWeakDwPai(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -3075,7 +3097,7 @@ u32 btlAICommandScriptQueryMyAttrSkil(void) {
 
 // FUN_002cb740
 
-u32 func_002cb740(void) {
+u32 btlAICommandScriptQueryMyNomal(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -3098,7 +3120,7 @@ u32 func_002cb740(void) {
 
 // FUN_002cb7f0
 
-u32 func_002cb7f0(void) {
+u32 btlAICommandScriptQueryEnNomal(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -3121,7 +3143,7 @@ u32 func_002cb7f0(void) {
 
 // FUN_002cb8a0
 
-u32 func_002cb8a0(void) {
+u32 btlAICommandScriptQueryEnNomalSt(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -3144,7 +3166,7 @@ u32 func_002cb8a0(void) {
 
 // FUN_002cb950
 
-u32 func_002cb950(void) {
+u32 btlAICommandScriptQueryEnNomalDw(void) {
   u32 selector;
   u32 dispatchType;
   u32 payload;
@@ -3166,19 +3188,19 @@ u32 func_002cb950(void) {
 }
 
 // FUN_002CBA00
-s32 func_002cba00(void) {
+s32 btlAICommandScriptQueryAnalyze(void) {
     scrSetIntReturnVal((s32)(gBtlAiConditionTable[BTLAI_COND_ANALYZE].test(scrGetUnkF0(), 0) != 0));
     return 1;
 }
 
 // FUN_002CBA50
-s32 func_002cba50(void) {
+s32 btlAICommandScriptQueryDown(void) {
     scrSetIntReturnVal((s32)(gBtlAiConditionTable[BTLAI_COND_DOWN].test(scrGetUnkF0(), 0) != 0));
     return 1;
 }
 
 // FUN_002CBAA0
-s32 func_002cbaa0(void) {
+s32 btlAICommandScriptQuerySlip(void) {
     scrSetIntReturnVal((s32)(gBtlAiConditionTable[BTLAI_COND_SLIP].test(scrGetUnkF0(), 0) != 0));
     return 1;
 }
@@ -3206,6 +3228,8 @@ u32 btlAICommandScriptQueryEnOverlv(void) {
   return 1;
 }
 
+/* AI script command: the MYWEAK condition (kind 25) of the unit with the given character id on side 0 (mask 1) or
+ * side 1 (mask 2), with the script's third argument as value; 0 when there is no such unit. */
 // FUN_002cbba0
 
 u32 btlAICommandSideSwitchIdQueryMyWeak(void)
@@ -3249,6 +3273,8 @@ u32 btlAICommandSideSwitchIdQueryMyWeak(void)
   return 1;
 }
 
+/* AI script command: whether the unit with the given character id on side 0 (mask 1) or side 1 (mask 2) has the
+ * HIT_WEAK or HIT_CRITICAL action flag set. */
 // FUN_002CBCD0
 u32 btlScriptIsSideUnitHitFlagged(void)
 {
@@ -3277,6 +3303,8 @@ u32 btlScriptIsSideUnitHitFlagged(void)
     return 1;
 }
 
+/* AI script command: whether the unit with the given character id on side 0 or side 1 has the 'landed' hit flag of
+ * its action set. */
 // FUN_002CBD90
 u32 btlScriptIsSideUnitLandedFlagged(void)
 {
@@ -3305,6 +3333,8 @@ u32 btlScriptIsSideUnitLandedFlagged(void)
     return 1;
 }
 
+/* AI script command: whether the unit with the given character id on side 0 or side 1 has the critical hit flag of
+ * its action set. */
 // FUN_002CBE50
 u32 btlScriptIsSideUnitCriticalFlagged(void)
 {
@@ -3333,6 +3363,8 @@ u32 btlScriptIsSideUnitCriticalFlagged(void)
     return 1;
 }
 
+/* AI script command: whether the unit with the given character id on side 0 or side 1 has the down hit flag of its
+ * action set. */
 // FUN_002CBF10
 u32 btlScriptIsSideUnitDownFlagged(void)
 {
@@ -3361,6 +3393,8 @@ u32 btlScriptIsSideUnitDownFlagged(void)
     return 1;
 }
 
+/* AI script command: the ANALYZE condition (kind 67) of the unit with the given character id on side 0 (mask 1) or
+ * side 1 (mask 2); 0 when there is no such unit. */
 // FUN_002cbfd0
 
 u32 btlAICommandSideSwitchQueryAnalyze(void)
@@ -3391,8 +3425,9 @@ u32 btlAICommandSideSwitchQueryAnalyze(void)
   return 1;
 }
 
+/* AI script command: the MYABLESKIL condition (kind 58) of the same-side unit with the given character id. */
 // FUN_002CC0A0
-u32 func_002cc0a0(void)
+u32 btlAICommandSideIdQueryMyAbleSkil(void)
 {
     BtlAction *unit;
     u16 id;
@@ -3446,6 +3481,8 @@ u32 btlAICommandScriptQueryMyHojo(void) {
   return 1;
 }
 
+/* AI script command: the MYATTRSKIL condition (kind 62) of the same-side unit with the given character id; 0 when
+ * there is no such unit. */
 // FUN_002CC240
 u32 btlAICommandSideIdQueryMyAttrSkil(void)
 {
@@ -3513,7 +3550,7 @@ s32 btlAICommandScriptRunAi(void) {
 }
 
 // FUN_002CC450
-s32 btlAICommandAiUnlessHpMin(void) {
+s32 btlAICommandScriptPickHpMin(void) {
     BtlAction* action = scrGetUnkF0();
     if (!gBtlAiPickTable[1].callback(action, 0))
         gBtlAiPickTable[0].callback(action, 0);
@@ -3521,7 +3558,7 @@ s32 btlAICommandAiUnlessHpMin(void) {
 }
 
 // FUN_002CC4C0
-s32 func_002cc4c0(void) {
+s32 btlAICommandScriptPickLvMin(void) {
     BtlAction* action = scrGetUnkF0();
     if (!gBtlAiPickTable[2].callback(action, 0))
         gBtlAiPickTable[0].callback(action, 0);
@@ -3529,7 +3566,7 @@ s32 func_002cc4c0(void) {
 }
 
 // FUN_002CC530
-s32 func_002cc530(void) {
+s32 btlAICommandScriptPickMpMax(void) {
     BtlAction* action = scrGetUnkF0();
     if (!gBtlAiPickTable[3].callback(action, 0))
         gBtlAiPickTable[0].callback(action, 0);
@@ -3538,7 +3575,7 @@ s32 func_002cc530(void) {
 
 // FUN_002cc5a0
 
-u32 func_002cc5a0(void)
+u32 btlAICommandScriptPickMyBad(void)
 {
   u32 selector;
   u32 payload;
@@ -3559,7 +3596,7 @@ u32 func_002cc5a0(void)
 
 // FUN_002cc650
 
-u32 func_002cc650(void) {
+u32 btlAICommandScriptPickNotMyBad(void) {
   u32 selector;
   u32 payload;
   u32 dispatchType;
@@ -3579,7 +3616,7 @@ u32 func_002cc650(void) {
 
 // FUN_002cc700
 
-u32 func_002cc700(void) {
+u32 btlAICommandScriptPickId(void) {
   u32 selector;
   u32 payload;
   u32 dispatchType;
@@ -3598,7 +3635,7 @@ u32 func_002cc700(void) {
 }
 
 // FUN_002CC7B0
-s32 func_002cc7b0(void) {
+s32 btlAICommandScriptPickMine(void) {
     BtlAction* action = scrGetUnkF0();
     if (!gBtlAiPickTable[7].callback(action, 0))
         gBtlAiPickTable[0].callback(action, 0);
@@ -3606,7 +3643,7 @@ s32 func_002cc7b0(void) {
 }
 
 // FUN_002CC820
-s32 func_002cc820(void) {
+s32 btlAICommandScriptPickMyAi(void) {
     BtlAction* action = scrGetUnkF0();
     if (!gBtlAiPickTable[8].callback(action, 0))
         gBtlAiPickTable[0].callback(action, 0);
@@ -3615,7 +3652,7 @@ s32 func_002cc820(void) {
 
 // FUN_002cc890
 
-u32 func_002cc890(void) {
+u32 btlAICommandScriptPickMyHansya(void) {
   u32 selector;
   u32 payload;
   u32 dispatchType;
@@ -3635,7 +3672,7 @@ u32 func_002cc890(void) {
 
 // FUN_002cc940
 
-u32 func_002cc940(void) {
+u32 btlAICommandScriptPickMyKyusyu(void) {
   u32 selector;
   u32 payload;
   u32 dispatchType;
@@ -3655,7 +3692,7 @@ u32 func_002cc940(void) {
 
 // FUN_002cc9f0
 
-u32 func_002cc9f0(void) {
+u32 btlAICommandScriptPickMyMukou(void) {
   u32 selector;
   u32 payload;
   u32 dispatchType;
@@ -3675,7 +3712,7 @@ u32 func_002cc9f0(void) {
 
 // FUN_002ccaa0
 
-u32 func_002ccaa0(void) {
+u32 btlAICommandScriptPickMyWeak(void) {
   u32 selector;
   u32 payload;
   u32 dispatchType;
@@ -3695,7 +3732,7 @@ u32 func_002ccaa0(void) {
 
 // FUN_002ccb50
 
-u32 func_002ccb50(void) {
+u32 btlAICommandScriptPickNotMyHansya(void) {
   u32 selector;
   u32 payload;
   u32 dispatchType;
@@ -3715,7 +3752,7 @@ u32 func_002ccb50(void) {
 
 // FUN_002ccc00
 
-u32 func_002ccc00(void) {
+u32 btlAICommandScriptPickNotMyKyusyu(void) {
   u32 selector;
   u32 payload;
   u32 dispatchType;
@@ -3735,7 +3772,7 @@ u32 func_002ccc00(void) {
 
 // FUN_002cccb0
 
-u32 func_002cccb0(void) {
+u32 btlAICommandScriptPickNotMyMukou(void) {
   u32 selector;
   u32 payload;
   u32 dispatchType;
@@ -3755,7 +3792,7 @@ u32 func_002cccb0(void) {
 
 // FUN_002ccd60
 
-u32 func_002ccd60(void) {
+u32 btlAICommandScriptPickNotMyWeak(void) {
   u32 selector;
   u32 payload;
   u32 dispatchType;
@@ -3774,7 +3811,7 @@ u32 func_002ccd60(void) {
 }
 
 // FUN_002CCE10
-s32 func_002cce10(void) {
+s32 btlAICommandScriptPickAppoint(void) {
     BtlAction* action = scrGetUnkF0();
     if (!gBtlAiPickTable[18].callback(action, 0))
         gBtlAiPickTable[0].callback(action, 0);
@@ -3782,7 +3819,7 @@ s32 func_002cce10(void) {
 }
 
 // FUN_002CCE80
-s32 func_002cce80(void) {
+s32 btlAICommandScriptPickMyDown(void) {
     BtlAction* action = scrGetUnkF0();
     if (!gBtlAiPickTable[19].callback(action, 0))
         gBtlAiPickTable[0].callback(action, 0);
@@ -3790,7 +3827,7 @@ s32 func_002cce80(void) {
 }
 
 // FUN_002CCEF0
-s32 func_002ccef0(void) {
+s32 btlAICommandScriptPickNotMyDown(void) {
     BtlAction* action = scrGetUnkF0();
     if (!gBtlAiPickTable[20].callback(action, 0))
         gBtlAiPickTable[0].callback(action, 0);
@@ -3799,7 +3836,7 @@ s32 func_002ccef0(void) {
 
 // FUN_002ccf60
 
-u32 func_002ccf60(void) {
+u32 btlAICommandScriptPickMyHansyaExcludingDown(void) {
   u32 selector;
   u32 payload;
   u32 dispatchType;
@@ -3819,7 +3856,7 @@ u32 func_002ccf60(void) {
 
 // FUN_002cd010
 
-u32 func_002cd010(void) {
+u32 btlAICommandScriptPickMyKyusyuExcludingDown(void) {
   u32 selector;
   u32 payload;
   u32 dispatchType;
@@ -3839,7 +3876,7 @@ u32 func_002cd010(void) {
 
 // FUN_002cd0c0
 
-u32 func_002cd0c0(void) {
+u32 btlAICommandScriptPickMyMukouExcludingDown(void) {
   u32 selector;
   u32 payload;
   u32 dispatchType;
@@ -3859,7 +3896,7 @@ u32 func_002cd0c0(void) {
 
 // FUN_002cd170
 
-u32 func_002cd170(void) {
+u32 btlAICommandScriptPickMyWeakExcludingDown(void) {
   u32 selector;
   u32 payload;
   u32 dispatchType;
@@ -3879,7 +3916,7 @@ u32 func_002cd170(void) {
 
 // FUN_002cd220
 
-u32 func_002cd220(void) {
+u32 btlAICommandScriptPickNotMyHansyaExcludingDown(void) {
   u32 selector;
   u32 payload;
   u32 dispatchType;
@@ -3899,7 +3936,7 @@ u32 func_002cd220(void) {
 
 // FUN_002cd2d0
 
-u32 func_002cd2d0(void) {
+u32 btlAICommandScriptPickNotMyKyusyuExcludingDown(void) {
   u32 selector;
   u32 payload;
   u32 dispatchType;
@@ -3919,7 +3956,7 @@ u32 func_002cd2d0(void) {
 
 // FUN_002cd380
 
-u32 func_002cd380(void) {
+u32 btlAICommandScriptPickNotMyMukouExcludingDown(void) {
   u32 selector;
   u32 payload;
   u32 dispatchType;
@@ -3939,7 +3976,7 @@ u32 func_002cd380(void) {
 
 // FUN_002cd430
 
-u32 func_002cd430(void) {
+u32 btlAICommandScriptPickNotMyWeakExcludingDown(void) {
   u32 selector;
   u32 payload;
   u32 dispatchType;
@@ -3980,7 +4017,7 @@ u32 func_002cd4e0(void)
 
 // FUN_002cd570
 
-u32 func_002cd570(void) {
+u32 btlAICommandScriptPickNotId(void) {
   u32 selector;
   u32 payload;
   u32 dispatchType;
@@ -3999,7 +4036,7 @@ u32 func_002cd570(void) {
 }
 
 // FUN_002CD620
-s32 func_002cd620(void) {
+s32 btlAICommandScriptPickRnd(void) {
     BtlAction* action = scrGetUnkF0();
     if (!gBtlAiPickTable[34].callback(action, 0))
         gBtlAiPickTable[0].callback(action, 0);
@@ -4008,7 +4045,7 @@ s32 func_002cd620(void) {
 
 // FUN_002cd690
 
-u32 func_002cd690(void) {
+u32 btlAICommandScriptPickHojo(void) {
   u32 selector;
   u32 payload;
   u32 dispatchType;
@@ -4028,7 +4065,7 @@ u32 func_002cd690(void) {
 
 // FUN_002cd740
 
-u32 func_002cd740(void) {
+u32 btlAICommandScriptPickNotHojo(void) {
   u32 selector;
   u32 payload;
   u32 dispatchType;
@@ -4177,7 +4214,7 @@ u32 btlAICommandScriptCountOwnNotHojo(void)
 }
 
 // FUN_002CDC50
-u32 func_002cdc50(void)
+u32 btlAICommandScriptCountOwnBad(void)
 {
     BtlAction *action;
     u16 count;
@@ -4265,6 +4302,8 @@ u32 func_002cded0(void)
     return 0xffffffff;
 }
 
+/* AI script command: the MYHP condition (kind 1) of the unit with the given unit id, with the script's second
+ * argument as value. */
 // FUN_002cdf40
 
 u32 btlAICommandActorQueryMyHp(void)
@@ -4363,6 +4402,8 @@ s32 btlAICommandScriptHasCommandOfType(void) {
     return 1;
 }
 
+/* AI script command: the MYNOMAL condition (kind 63) of the unit with the given unit id, with the script's second
+ * argument as value. */
 // FUN_002ce2b0
 
 u32 btlAICommandActorQueryMyNomal(void)
@@ -4400,7 +4441,7 @@ u32 btlAICommandSetTarget(void)
     u32 index;
 
     action = scrGetUnkF0();
-    available = func_002bff60(action, NULL, action->target.specificId, 0);
+    available = btlTargetSelectionCollectForSkill(action, NULL, action->target.specificId, 0);
     if (available == 0) {
         index = scrGetIntPara(0);
         action->target.targetedActions[0] = btlActionFindById(index & 0xfffffff);
@@ -4458,6 +4499,8 @@ u32 btlAICommandScriptPickLowestHpEc(void)
     return 1;
 }
 
+/* AI script command: return the unit id of a unit weak to the given element (weighted toward injured units for
+ * physical elements), -1 if none. */
 // FUN_002CE5C0
 u32 func_002ce5c0(void)
 {
@@ -4596,6 +4639,7 @@ u32 btlAICommandPickNormalCandidateAlt(void)
     return 1;
 }
 
+/* AI script command: return the unit id of a same-side unit that lacks the given buff/debuff. */
 // FUN_002CEB20
 u32 func_002ceb20(void)
 {
@@ -4677,6 +4721,7 @@ static inline u16 btlFormationGetOpposingGenus(BtlAction* action)
     }
     return side;
 }
+/* AI script command: return the unit id of the highest-level living opposing unit (random among ties). */
 // FUN_002CED60
 u32 func_002ced60(void)
 {
@@ -4693,7 +4738,7 @@ u32 func_002ced60(void)
 
     action = scrGetUnkF0();
     desired = btlFormationGetOpposingGenus(action);
-    func_002bfcb0(action, &candidates, 2, 0, 0);
+    btlTargetSelectionCollectUnits(action, &candidates, 2, 0, 0);
     highest = 0;
     selectedCount = 0;
     index = 0;
@@ -4725,6 +4770,7 @@ u32 func_002ced60(void)
 }
 #pragma pop
 
+/* AI script command: return the unit id of the highest-level unit that takes the given element normally. */
 // FUN_002CEF10
 u32 func_002cef10(void)
 {
@@ -4769,6 +4815,7 @@ u32 func_002cef10(void)
     return 0xffffffff;
 }
 
+/* AI script command: return a random unit id among the units that take the element normally and have no bad status. */
 // FUN_002CF070
 u32 func_002cf070(void)
 {
@@ -4804,6 +4851,7 @@ u32 func_002cf070(void)
     return 0xffffffff;
 }
 
+/* AI script command: return the unit id of the highest-level unit that nulls, repels or absorbs the given element. */
 // FUN_002CF1D0
 u32 func_002cf1d0(void)
 {
@@ -4873,6 +4921,7 @@ u32 func_002cf340(void)
     return 0xffffffff;
 }
 
+/* AI script command: return the unit id of the lowest-HP unit weak to the given element (-1 if none). */
 // FUN_002CF450
 u32 func_002cf450(void)
 {
@@ -4910,6 +4959,8 @@ u32 func_002cf450(void)
     return 1;
 }
 
+/* AI script command: as func_002cf450 (the lowest-HP unit weak to the given element) but only standing (not down)
+ * units. */
 // FUN_002CF580
 u32 func_002cf580(void)
 {
@@ -4947,6 +4998,7 @@ u32 func_002cf580(void)
     return 1;
 }
 
+/* AI script command: as func_002cf450 (the lowest-HP unit weak to the given element) but only units that are down. */
 // FUN_002CF6B0
 u32 func_002cf6b0(void)
 {
@@ -4986,7 +5038,7 @@ u32 func_002cf6b0(void)
 
 // FUN_002cf7e0
 
-u32 func_002cf7e0(void)
+u32 btlAICommandScriptFindSkillOfElement(void)
 {
   BtlAction* unit;
   u32 selector;
@@ -5007,7 +5059,7 @@ u32 func_002cf7e0(void)
 
 // FUN_002cf890
 
-u32 func_002cf890(void)
+u32 btlAICommandScriptFindItemOfElement(void)
 {
   BtlAction* unit;
   u32 selector;
@@ -5048,7 +5100,7 @@ u32 btlAICommandScriptCollectSkills(void)
 }
 
 // FUN_002CF9F0
-u32 func_002cf9f0(void)
+u32 btlAICommandScriptGetWeaponElement(void)
 {
     BtlAction* action;
     s16 result;
@@ -5084,6 +5136,7 @@ u32 btlAICommandScriptPickLowestHpPc(void)
     return 1;
 }
 
+/* AI script command: return the unit id of the lowest-HP unit that takes the given element normally (-1 if none). */
 // FUN_002CFB20
 u32 func_002cfb20(void)
 {
@@ -5121,6 +5174,8 @@ u32 func_002cfb20(void)
     return 1;
 }
 
+/* AI script command: as func_002cfb20 (the lowest-HP unit that takes the given element normally) but only standing
+ * units. */
 // FUN_002CFC50
 u32 func_002cfc50(void)
 {
@@ -5158,6 +5213,8 @@ u32 func_002cfc50(void)
     return 1;
 }
 
+/* AI script command: as func_002cfb20 (the lowest-HP unit that takes the given element normally) but only units that
+ * are down. */
 // FUN_002CFD80
 u32 func_002cfd80(void)
 {
@@ -5195,6 +5252,8 @@ u32 func_002cfd80(void)
     return 1;
 }
 
+/* AI script command: return the unit id of the selected target if it is an enemy unit, else a random living enemy
+ * unit. */
 // FUN_002CFEB0
 u32 func_002cfeb0(void)
 {
@@ -5223,6 +5282,8 @@ u32 func_002cfeb0(void)
     return 1;
 }
 
+/* AI script command: return the first element of the acting unit's weapon/skills that the given unit is weak to (-1
+ * if none). */
 // FUN_002CFFC0
 u32 func_002cffc0(void)
 {
@@ -5264,6 +5325,8 @@ u32 func_002cffc0(void)
     return 1;
 }
 
+/* AI script command: as func_002cfeb0 (the selected target if it is an enemy unit, else a random living enemy unit)
+ * for the current head action's selection. */
 // FUN_002D0150
 u32 func_002d0150(void)
 {
@@ -5293,6 +5356,8 @@ u32 func_002d0150(void)
     return 1;
 }
 
+/* AI script command: return the unit id of the lowest-HP enemy unit the acting unit has an attack for (else the
+ * lowest-HP enemy). */
 // FUN_002D0270
 u32 func_002d0270(void)
 {
@@ -5333,6 +5398,8 @@ u32 func_002d0270(void)
     return 1;
 }
 
+/* AI script command: return the unit id of the lowest-HP party unit within an HP range and with the given status (-1
+ * if none). */
 // FUN_002D03E0
 u32 func_002d03e0(void)
 {
@@ -5389,6 +5456,7 @@ u32 func_002d03e0(void)
   return 1;
 }
 
+/* AI script command: use the given summon skill with up to three summon ids. */
 // FUN_002D05C0
 u32 func_002d05c0(void)
 {
@@ -5445,6 +5513,8 @@ u32 func_002d0720(void)
     return 1;
 }
 
+/* AI script command: boss-specific action word (0x16b Hermit / 0x126 Erebus) with the script argument, then MYAI
+ * pick. */
 // FUN_002D0760
 u32 func_002d0760(void)
 {

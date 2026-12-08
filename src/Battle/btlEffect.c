@@ -99,11 +99,11 @@ extern void FUN_00325500();
 extern void FUN_00326030();
 extern void func_0045a430();
 extern void func_0045af70();
-extern FormationMenuState D_00696E10;
+extern FormationMenuState gBtlEffectListMenuRoot;
 typedef s32 (*BtlAiConditionTest)(BtlAction* action, u32 conditionValue);
-extern FormationMenuState* PTR_DAT_00696f30[];
-extern char* PTR_s_N_00646555_0x12_00696dcc[];
-extern char* PTR_s_battle_effect_ATC_D_BED_00696c80[];
+extern FormationMenuState* gBtlEffectListMenuChildren[];
+extern char* gBtlCommandNames[];
+extern char* gBtlEffectBedPaths[];
 extern char* PTR_s_battle_effect_SHADOW_S_BED_007cc6f0[1];
 
 
@@ -120,13 +120,13 @@ typedef struct BtlFormationDispatchWork {
 
 extern u32 btlFormationDispatchArgs(void* workData);
 static u32 func_002bdfb0(FormationMenuState* menu);
-extern void func_002bfcb0(BtlAction *action,BtlTargetSelection *selection,u8 sideFlags,u8 filterFlags,u32 statusMask);
-extern u16 func_002bff60(BtlAction* action, BtlTargetSelection* selection, u16 skillId, s32 keepSides);
+extern void btlTargetSelectionCollectUnits(BtlAction *action,BtlTargetSelection *selection,u8 sideFlags,u8 filterFlags,u32 statusMask);
+extern u16 btlTargetSelectionCollectForSkill(BtlAction* action, BtlTargetSelection* selection, u16 skillId, s32 keepSides);
 extern u32 btlCond_MYHP(BtlAction* action, u32 percent);
 extern u32 btlCond_MYUSESKIL(BtlAction* action, u32 skillId);
 extern u32 btlCond_MYUSEATTR(BtlAction* action, u32 targetId);
 static u16 sBtlEffectQuadIndices[6] = {0, 1, 2, 0, 2, 3};
-extern const char* D_00696D90[]; /* the formation menu labels */
+extern const char* gBtlEffectListMenuLabels[]; /* the formation menu labels */
 // The caller passes two 32-bit resource identifiers.
 
 
@@ -276,6 +276,7 @@ void btlEffectResetEntry(u16 *node)
   return;
 }
 
+/* Frees one effect node: resets its formation, effect and model, unlinks it from gBtl->effectList and RwFrees it. */
 // FUN_002BB610
 void btlEffectReleaseNode(BtlEffectNode* node)
 {
@@ -307,7 +308,7 @@ void btlEffectReleaseNode(BtlEffectNode* node)
 }
 
 // FUN_002BB6F0
-void btlFormationFormatName(u16 value, char *destination)
+void btlEffectFormatSkillBedPath(u16 value, char *destination)
 {
     if ((((BtlBattleState *)gBtl)->resourceFlags & 1) != 0)
     {
@@ -328,7 +329,7 @@ void btlFormation002bb760(void)
 }
 
 // FUN_002BB770
-void func_002bb770(void)
+void btlEffectReleaseAllNodes(void)
 {
     BtlEffectNode* node;
     BtlEffectNode* next;
@@ -339,9 +340,11 @@ void func_002bb770(void)
         btlEffectReleaseNode(node);
         node = next;
     }
-    func_002bc2f0();
+    btlEffectReleaseFormationSlots();
 }
 
+/* Allocates a unit's effect node pool: the pool object plus 0x30 zeroed effect nodes (colour -1, fade step 0x14,
+ * flags 0x200) pushed at the head of gBtl->effectList. */
 // FUN_002BB7D0
 BtlEffectPool* btlEffectAllocPool(void)
 {
@@ -393,6 +396,8 @@ void btlEffectFreePool(BtlEffectPool* pool)
     RwFree(pool);
 }
 
+/* Takes the first entry of the pool whose bit in usedMask is clear: resets its formation, effect and model, restores
+ * the default node fields and marks it used; NULL when all 0x30 are in use. */
 // FUN_002BB9C0
 u16 *btlEffectAllocEntry(int pool)
 {
@@ -433,6 +438,8 @@ u16 *btlEffectAllocEntry(int pool)
   return NULL;
 }
 
+/* Returns an entry to the pool: resets its formation, effect and model, restores the default node fields and clears
+ * its bit in usedMask; 0 when the entry is not in the pool. */
 // FUN_002BBAC0
 u32 btlEffectFreeEntry(int pool, u16 *entry)
 {
@@ -480,6 +487,8 @@ void btlUnitResourceClearFlag(BtlEffectPool* pool)
     }
 }
 
+/* Creates an effect handle for a unit: the handle (formation id -1, colour -1) with one zeroed effect node pushed at
+ * the head of gBtl->effectList. */
 // FUN_002BBC00
 BtlEffectHandle* btlEffectCreateHandle(BtlUnit* owner)
 {
@@ -549,6 +558,7 @@ s16 btlEffectHandleGetFormationId(BtlEffectHandle* handle)
     return handle->formationId;
 }
 
+/* Per-frame refresh of a unit's effect handle: rebuild its node placement from the selected effect formation. */
 // FUN_002BBE00
 void func_002bbe00(BtlEffectHandle* handle)
 {
@@ -602,6 +612,8 @@ void btlEffectHandleSetAlphaColor(BtlEffectHandle* handle, u32 value)
     handle->color = (value & 0xFF000000) | 0xFFFFFF;
 }
 
+/* Maps a single status bit (1 .. 0x200) to an effect slot id (0x24 .. 0x2d); 0xffffffff for 0, 0x400 and every other
+ * value. */
 // FUN_002BBFA0
 u32 btlEffectGetSlotIdFromMask(s32 mask)
 {
@@ -705,7 +717,7 @@ void func_002bc0e0(s32 mask, RwRGBA* color)
     }
 }
 
-/* measured: func_002bc2f0 nd 12 -> 0 with opt_propagation off. */
+/* measured: btlEffectReleaseFormationSlots nd 12 -> 0 with opt_propagation off. */
 #pragma push
 #pragma opt_propagation off
 /* Retail rebuilds the slot address at every use from the reloaded battle state and one scaled index kept in a saved
@@ -715,8 +727,9 @@ static inline BtlFormationState** btlEffectFormationSlot(Battle* state, u32 inde
     return &state->effectFormations[index];
 }
 
+/* Release the 60 battle effect formation slots and the loaded effect archive. */
 // FUN_002BC2F0
-void func_002bc2f0(void)
+void btlEffectReleaseFormationSlots(void)
 {
     u32 formationIndex;
     u32 releaseIndex;
@@ -746,7 +759,7 @@ void func_002bc2f0(void)
 #pragma pop
 
 // FUN_002BC420
-void func_002bc420(void* workData)
+void btlEffectInitLoadPacket(void* workData)
 {
     if ((gBtl->flags2 & 0x4000000) == 0) {
         if (gBtl->effectResource != NULL) {
@@ -762,8 +775,9 @@ void func_002bc420(void* workData)
 #pragma opt_propagation off
 // measured: opt_loop_invariants on restores base-first formation slot addresses, nd 8 -> 0.
 #pragma opt_loop_invariants on
+/* Update of the effect-archive load packet: load the battle effect archive and build the 60 effect formations. */
 // FUN_002BC480
-u32 func_002bc480(void* workData)
+u32 btlEffectUpdateLoadPacket(void* workData)
 {
     u32 result;
     s32 loaded;
@@ -793,7 +807,7 @@ u32 func_002bc480(void* workData)
         result = 0;
     } else {
         for (secondIndex = 0; secondIndex < 0x3c; secondIndex = secondIndex + 1) {
-            bank = H_Cdvd_Request(PTR_s_battle_effect_ATC_D_BED_00696c80[secondIndex], 0);
+            bank = H_Cdvd_Request(gBtlEffectBedPaths[secondIndex], 0);
             H_Cdvd_ReadSync(bank);
             gBtl->effectFormations[secondIndex] = btlFormationAllocState(2);
             data = RwMalloc(bank->fileSize, rwMEMHINTDUR_GLOBAL);
@@ -818,8 +832,8 @@ BtlPacket *btlEffectCreateLoadPacket(void)
 
   packet = btlPacketCreate(0x306, 0);
   packet->flags = packet->flags & 0xfe;
-  packet->initFunc = func_002bc420;
-  packet->updateFunc = func_002bc480;
+  packet->initFunc = btlEffectInitLoadPacket;
+  packet->updateFunc = btlEffectUpdateLoadPacket;
   return packet;
 }
 
@@ -866,7 +880,7 @@ BtlPacket *btlEffectCreateReleasePacket(u16 mode)
 }
 
 // FUN_002BC830
-u32 func_002bc830(void* arg)
+u32 btlEffectUpdateFadeOutPacket(void* arg)
 {
     BtlEffectMessageWork* work = arg;
     H_Fade_FadeOut();
@@ -877,14 +891,14 @@ u32 func_002bc830(void* arg)
 }
 
 // FUN_002BC890
-BtlPacket* btlEffectCreateMessagePacket(const RwRGBA* color,u16 fadeMode)
+BtlPacket* btlEffectCreateFadeOutPacket(const RwRGBA* color,u16 fadeMode)
 
 {
   BtlEffectFadeColor *work;
   int packet = 0;
 
   packet = (int)btlPacketCreate(0x30a, (s32)6);
-  ((BtlPacket *)packet)->updateFunc = func_002bc830;
+  ((BtlPacket *)packet)->updateFunc = btlEffectUpdateFadeOutPacket;
   work = (BtlEffectFadeColor *)((BtlPacket *)packet)->workData;
   work->color = *color;
   work->mode = fadeMode;
@@ -916,10 +930,11 @@ BtlPacket* btlFormationDispatchPacketNew(BtlUnit* arg0, BtlUnit* arg1, BtlUnit* 
 
 /* BtlCore2 W419 negative: DAT_00960088 array-alias spelling was byte-identical (nd508, 784B); cached DAT_00960090/a4 absolute pointers worsened nd508->511 and grew 784->804B over the 784B window. */
 #pragma push
-/* measured: func_002bc9c0 nd 497 -> 0; retain the channel conversion inputs across vertices. */
+/* measured: btlEffectDrawQuad2D nd 497 -> 0; retain the channel conversion inputs across vertices. */
 #pragma opt_loop_invariants on
+/* Draw one flat-coloured or textured 2D quad at (x, y) of the given size. */
 // FUN_002BC9C0
-void func_002bc9c0(f32 x, f32 y, f32 width, f32 height, f32 textureX, f32 textureY,
+void btlEffectDrawQuad2D(f32 x, f32 y, f32 width, f32 height, f32 textureX, f32 textureY,
                   u32 color, const RwRaster* raster)
 {
     RwIm2DVertex vertices[4];
@@ -987,6 +1002,8 @@ void func_002bc9c0(f32 x, f32 y, f32 width, f32 height, f32 textureX, f32 textur
 }
 #pragma pop
 
+/* Shows the cast message: puts the unit's name (party, enemy or persona name by genus) into the message window and
+ * shows the skill, as a message id below 0x1000 or by its name in gSkillNameTable. */
 // FUN_002BCCD0
 void btlEffectShowSkillCastMessage(BtlUnit* unit, u32 skill)
 {
@@ -1027,6 +1044,9 @@ void btlEffectInitUnitGauges(BtlUnit* unit, BtlUnitGauge* gauges)
     gauges[1].frame = -1;
 }
 
+/* Draws a unit's HP gauge: animates the gauge from its previous to its pending ratio over 0x1c frames (the first 16
+ * interpolated), projects the unit to the screen (bpRoot001fef10) and draws the frame and the ratio-scaled bar of the
+ * panel texture with btlEffectDrawQuad2D. */
 // FUN_002bce10
 void btlEffectDrawUnitHpGauge(BtlUnit* unit, f32 offsetX, f32 offsetY, u32 color, BtlUnitGauge* gauge)
 {
@@ -1056,11 +1076,11 @@ void btlEffectDrawUnitHpGauge(BtlUnit* unit, f32 offsetX, f32 offsetY, u32 color
             frame = bpTexGetFrame(bpResGetTexture(1), 1);
             texture = bpTexGetFrameRaster(frame);
             left -= (f32)(frame->width >> 1);
-            func_002bc9c0(left, top, (f32)frame->width, (f32)frame->height, (f32)frame->x, (f32)frame->y,
+            btlEffectDrawQuad2D(left, top, (f32)frame->width, (f32)frame->height, (f32)frame->x, (f32)frame->y,
                           0xffffffff, texture);
             frame = bpTexGetFrame(bpResGetTexture(5), 4);
             texture = bpTexGetFrameRaster(frame);
-            func_002bc9c0(left + 8.0f, top + 4.0f, (f32)(s32)((f32)frame->width * ratio), (f32)frame->height,
+            btlEffectDrawQuad2D(left + 8.0f, top + 4.0f, (f32)(s32)((f32)frame->width * ratio), (f32)frame->height,
                           (f32)(s32)((f32)frame->x * ratio), (f32)frame->y, 0xffffffff, texture);
         }
         gauge->frame++;
@@ -1072,6 +1092,7 @@ void LAB_002bd060(void* context)
     ((BtlUnit *)*(u8 **)context)->packetCount = ((BtlUnit *)*(u8 **)context)->packetCount + 1;
 }
 
+/* Update of the unit counter packet: set the unit's pending HP or SP gauge ratio to the value after the given change. */
 // FUN_002BD080
 u32 func_002bd080(void* workData)
 {
@@ -1143,7 +1164,7 @@ BtlPacket* btlPacketCreateUnitCounter(BtlUnit* unit, u8 mode, s16 value)
 }
 
 // FUN_002bd2c0
-void btlFormationInit0501Packet(void* work)
+void btlPacketInitHpRatio(void* work)
 {
     BtlUnit* unit;
 
@@ -1168,7 +1189,7 @@ u32 func_002bd2e0(void* workData)
 }
 
 // FUN_002bd460
-void btlFormationDestroy0501Packet(void* work)
+void btlPacketDestroyHpRatio(void* work)
 {
     BtlUnit* unit;
 
@@ -1185,9 +1206,9 @@ BtlPacket* btlPacketCreateHpRatio(BtlUnit* unit)
 
     packet = btlPacketCreate(0x501, sizeof(*work));
     packet->flags &= ~0x10;
-    packet->initFunc = btlFormationInit0501Packet;
+    packet->initFunc = btlPacketInitHpRatio;
     packet->updateFunc = func_002bd2e0;
-    packet->destroyFunc = btlFormationDestroy0501Packet;
+    packet->destroyFunc = btlPacketDestroyHpRatio;
     work = packet->workData;
     *work = unit;
     return packet;
@@ -1288,7 +1309,7 @@ u32 btlEffectUpdateCommandNameMessagePacket(void* workData)
                 result = 1;
                 break;
             }
-            func_001fe9b0(PTR_s_N_00646555_0x12_00696dcc[work->id]);
+            func_001fe9b0(gBtlCommandNames[work->id]);
         }
         frame = work->frame + 1;
         work->frame = frame;
@@ -1358,6 +1379,9 @@ void btlFormationInit050aPacket(void* work)
     units[1]->packetCount++;
 }
 
+/* Update of packet 0x50a: assembles the panel effect flags (HP / SP change values, last-hit reactions, element class,
+ * skill kind) from the action's hit results and hands a BpRootEffectDesc to the battle panel (bpRoot001feb50 /
+ * FUN_001FE650); does nothing while the work is disabled. */
 // FUN_002bd8e0
 u32 btlFormationUpdate050aPacket(void *data)
 {
@@ -1480,6 +1504,7 @@ BtlPacket* btlFormationCreate050aPacket(BtlUnit* attacker, BtlUnit* target, s32 
     return packet;
 }
 
+/* Update of the command panel hide/show packet created for the Persona command. */
 // FUN_002BDCD0 MATCHING
 u32 func_002bdcd0(void* workData)
 {
@@ -1683,7 +1708,7 @@ u32 func_002be2f0(FormationMenuState* menu)
         menu->selectedEntry = 0;
         break;
     case 2:
-        child = PTR_DAT_00696f30[menu->selectedEntry];
+        child = gBtlEffectListMenuChildren[menu->selectedEntry];
         menu->child = child;
         child->parent = menu;
         if (child->onOpen != 0) {
@@ -1697,6 +1722,7 @@ u32 func_002be2f0(FormationMenuState* menu)
 /* W416 triage: retail offsets 0xD0/0xD4 and ours 0xC8/0xCC use the same 0x10 extension; s16-parameter probe nd272/object500 exceeded the 496-byte window (single-parameter nd343/object496), reverted. */
 /* W357 measured func_002be390: opt_propagation off nd299/492B -> nd298/492B; window 496B. */
 #pragma opt_propagation off
+/* Draw the battle list menu's root menu (Attack / Skill / Item / Escape / Wait). */
 // FUN_002be390
 void func_002be390(FormationMenuState* menu, s16 offsetX, s16 offsetY)
 {
@@ -1710,13 +1736,13 @@ void func_002be390(FormationMenuState* menu, s16 offsetX, s16 offsetY)
 
     width = menu->unk8 * 19 + 4;
     height = menu->visibleEntries * 18 + 4;
-    func_002bc9c0((f32)(offsetX + menu->x - 2), (f32)(offsetY + menu->y - 2), width, height, 0.0f, 0.0f,
+    btlEffectDrawQuad2D((f32)(offsetX + menu->x - 2), (f32)(offsetY + menu->y - 2), width, height, 0.0f, 0.0f,
                   0xc0c0c0c0, 0);
     x = (s16)(menu->x + offsetX);
     y = menu->y + offsetY - 8;
     first = menu->firstEntry;
     row = 0;
-    labels = &D_00696D90[first];
+    labels = &gBtlEffectListMenuLabels[first];
     for (; row < menu->visibleEntries; row++) {
         if (menu->selectedEntry == first + row) {
             FUN_003b2cb0(x, y, 0.0f, -1, 1, 2, labels[row], 0, 0);
@@ -1798,6 +1824,7 @@ u32 func_002be620(FormationMenuState* menu, BtlAction* action)
 
 /* measured: func_002be720 nd 102 -> 0 with propagation off (width and height are evaluated before the position arguments). */
 #pragma opt_propagation off
+/* Draw the Skill entry of the battle list menu. */
 // FUN_002be720
 void func_002be720(FormationMenuState* menu, s16 offsetX, s16 offsetY, BtlAction* action)
 {
@@ -1814,7 +1841,7 @@ void func_002be720(FormationMenuState* menu, s16 offsetX, s16 offsetY, BtlAction
 
     width = menu->unk8 * 19 + 4;
     height = menu->visibleEntries * 18 + 4;
-    func_002bc9c0((f32)(offsetX + menu->x - 2), (f32)(offsetY + menu->y - 2), width, height, 0.0f, 0.0f,
+    btlEffectDrawQuad2D((f32)(offsetX + menu->x - 2), (f32)(offsetY + menu->y - 2), width, height, 0.0f, 0.0f,
                   0xc0c0c0c0, 0);
     if ((gBtl->flags2 & 0x2000000) != 0) {
         menu->entryCount = 0x26f;
@@ -1878,6 +1905,7 @@ u32 func_002be9e0(FormationMenuState* menu, BtlAction* action)
 /* measured: func_002bea80 nd 102 -> 0 with propagation off (width and height are evaluated before the position arguments). FUN_003b2cb0 takes the text slot as u32, so the func_00171110 text pointer is cast at the call. */
 #pragma push
 #pragma opt_propagation off
+/* Draw the Item entry of the battle list menu. */
 // FUN_002bea80
 void func_002bea80(FormationMenuState* menu, s16 offsetX, s16 offsetY)
 {
@@ -1893,7 +1921,7 @@ void func_002bea80(FormationMenuState* menu, s16 offsetX, s16 offsetY)
 
     width = menu->unk8 * 19 + 4;
     height = menu->visibleEntries * 18 + 4;
-    func_002bc9c0((f32)(offsetX + menu->x - 2), (f32)(offsetY + menu->y - 2), width, height, 0.0f, 0.0f,
+    btlEffectDrawQuad2D((f32)(offsetX + menu->x - 2), (f32)(offsetY + menu->y - 2), width, height, 0.0f, 0.0f,
                   0xc0c0c0c0, 0);
     menu->entryCount = 0xdf;
     count = (u16)(menu->visibleEntries <= menu->entryCount ? menu->visibleEntries : menu->entryCount);
@@ -1928,6 +1956,7 @@ u16 btlEffectGetBattleCommandCalcState(void)
     return *state;
 }
 
+/* Put the battle command task back into command input (after the target or analyze window is cancelled). */
 // FUN_002BED10
 void func_002bed10(void)
 {
@@ -2110,6 +2139,8 @@ void* btlEffectUpdateBattleCommandCalcTask(KwlnTask* task)
     return KWLNTASK_CONTINUE;
 }
 
+/* Draw task of the battle command menu: while a list menu is open (flags2 0x2000000) calls each menu record's onDraw
+ * along the parent / child chain. */
 // FUN_002BF2B0
 void* btlEffectUpdateBattleCommandDrawTask(KwlnTask* task)
 {
@@ -2155,6 +2186,8 @@ void btlEffectDestroyBattleCommandCalcTask(KwlnTask* task)
     gBtl->menuTask = NULL;
 }
 
+/* Creates the 'battle_command_calc' task (and its 'battle_command_draw' child) for an action, sets up the command
+ * panel for the actor's status and resets the list menu root's parent. */
 // FUN_002bf3f0
 KwlnTask *btlEffectCreateBattleCommandCalcTask(BtlAction *action)
 {
@@ -2172,10 +2205,10 @@ KwlnTask *btlEffectCreateBattleCommandCalcTask(BtlAction *action)
     work->task = kwlnTaskCreate(gBtl->btlTask, "battle_command_calc", 10, btlEffectUpdateBattleCommandCalcTask, btlEffectDestroyBattleCommandCalcTask, work);
     kwlnTaskCreate(work->task, "battle_command_draw", 0x106f, btlEffectUpdateBattleCommandDrawTask, NULL, work);
     gBtl->menuTask = work->task;
-    D_00696E10.parent = NULL;
-    D_00696E10.child = NULL;
-    work->menu = &D_00696E10;
-    work->current = &D_00696E10;
+    gBtlEffectListMenuRoot.parent = NULL;
+    gBtlEffectListMenuRoot.child = NULL;
+    work->menu = &gBtlEffectListMenuRoot;
+    work->current = &gBtlEffectListMenuRoot;
     work->action = action;
     work->state = 2;
     status = datCalcGetBadStatus(action->unit->datUnit);
@@ -2212,7 +2245,7 @@ KwlnTask *btlEffectCreateBattleCommandCalcTask(BtlAction *action)
 }
 // FUN_002bf650
 
-void timeLimitTaskDestroy(void)
+void btlEffectDestroyBattleCommandCalcTaskByName(void)
 {
   KwlnTask *task;
 
@@ -2223,6 +2256,7 @@ void timeLimitTaskDestroy(void)
   return;
 }
 
+/* Show the message that explains why the chosen command slot is blocked (rage, fear, ...). */
 // FUN_002BF690
 void func_002bf690(u16 id)
 {
@@ -2366,6 +2400,7 @@ void btlFormation002bf9a0(void)
   return;
 }
 
+/* Draws the HP gauges of every unit with btlEffectDrawUnitHpGauge unless the fade suppresses updates. */
 // FUN_002BF9B0
 void btlEffectDrawAllUnitHpGauges(void)
 {
@@ -2495,11 +2530,11 @@ u32 func_002bfc90(void)
 /* Candidate list of the target selection (P3 layout): entry pointers, then counters. */
 /* NONMATCHING (nd 327): retail reaches one shared store block from two places with fewer live values (frame 0xb0, 172
  * instructions); the selected-flag form needs frame 0xc0 and 180 instructions. */
-/* measured: func_002bfcb0 nd 473 -> 0 with opt_loop_invariants on (hoists the filter bit tests out of the walk). */
+/* measured: btlTargetSelectionCollectUnits nd 473 -> 0 with opt_loop_invariants on (hoists the filter bit tests out of the walk). */
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_002BFCB0
-void func_002bfcb0(BtlAction *action, BtlTargetSelection *selection, u8 sideFlags, u8 filterFlags, u32 statusMask)
+void btlTargetSelectionCollectUnits(BtlAction *action, BtlTargetSelection *selection, u8 sideFlags, u8 filterFlags, u32 statusMask)
 {
     /* Retail leaves both side masks unset when the acting unit's genus is neither 0 nor 1: the switch jumps past
      * the stores. */
@@ -2585,7 +2620,7 @@ void func_002bfcb0(BtlAction *action, BtlTargetSelection *selection, u8 sideFlag
 #pragma pop
 
 // FUN_002bff60
-u16 func_002bff60(BtlAction* action, BtlTargetSelection* selection, u16 skillId, s32 keepSides)
+u16 btlTargetSelectionCollectForSkill(BtlAction* action, BtlTargetSelection* selection, u16 skillId, s32 keepSides)
 {
   u8 filter;
   u8 sides;
@@ -2609,7 +2644,7 @@ u16 func_002bff60(BtlAction* action, BtlTargetSelection* selection, u16 skillId,
         filter |= 2;
       }
     }
-    func_002bfcb0(action, selection, sides, filter, gBtlSkillTable[skillId].effectId);
+    btlTargetSelectionCollectUnits(action, selection, sides, filter, gBtlSkillTable[skillId].effectId);
   }
   return gBtlSkillTable[skillId].kind;
 }
@@ -2633,6 +2668,7 @@ typedef struct BtlTargetCandidate
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Move the target cursor between the candidate units with the d-pad. */
 // FUN_002C0070
 void func_002c0070(BtlAction* action, BtlTargetSelection* selection)
 {
@@ -2950,6 +2986,7 @@ u16 id;
 
 /* measured: opt_lifetimes on gives the two target searches their retail registers (31 -> 0 edits). */
 #pragma opt_lifetimes on
+/* Preselect the most sensible target (a cure target, a heal target with the lowest HP) when a target window opens. */
 // FUN_002C0AC0
 void func_002c0ac0(BtlAction* action, BtlTargetSelection* selection)
 {
@@ -3043,6 +3080,8 @@ void func_002c0ac0(BtlAction* action, BtlTargetSelection* selection)
 }
 #pragma opt_lifetimes off
 
+/* Finds the active action whose unit has the given character id, is on one of the sides in sideMask (bit per genus)
+ * and lacks the given bad status (a dead unit is skipped when the mask contains the dead bit); NULL when none. */
 // FUN_002C0E30
 BtlAction *btlActionFindByCharIdAndStatus(u16 charId, u32 sideMask, u32 statusMask)
 {
@@ -3081,7 +3120,7 @@ u16 func_002c0f40(BtlAction* action, u32 selector, u32 excluded, u8 sideFlags, u
     u16 index;
     u16 result;
 
-    func_002bfcb0(action, &candidates, sideFlags, 0, 0);
+    btlTargetSelectionCollectUnits(action, &candidates, sideFlags, 0, 0);
     result = 0;
     index = 0;
     while (index < candidates.count) {
@@ -3099,8 +3138,9 @@ u16 func_002c0f40(BtlAction* action, u32 selector, u32 excluded, u8 sideFlags, u
     return result;
 }
 
+/* Whether any unit on the given sides satisfies an AI condition predicate (the FR / EN condition helper). */
 // FUN_002C1080
-u32 func_002c1080(BtlAction* action, u32 selector, u32 sideMaskArg, u32 excludedStatus, u16 optionsArg, FormationPredicate predicate)
+u32 btlAICommandAnySideUnitMatches(BtlAction* action, u32 selector, u32 sideMaskArg, u32 excludedStatus, u16 optionsArg, FormationPredicate predicate)
 {
     BtlAction *entry;
     BtlUnit *unit;
@@ -3150,7 +3190,7 @@ u32 func_002c1080(BtlAction* action, u32 selector, u32 sideMaskArg, u32 excluded
                     }
                 }
             }
-            if (checkKnowledge != 0 && unit->genus == UNIT_GENUS_EC && func_002e3350(entry, (s16)selector) == 0 &&
+            if (checkKnowledge != 0 && unit->genus == UNIT_GENUS_EC && btlAnalyzeIsElementKnown(entry, (s16)selector) == 0 &&
                 datIsCharIdBitSet(unit->charId) == 0) {
                 if (knowledgeKeep != 0) {
                     continue;
@@ -3203,7 +3243,7 @@ s32 btlCond_MYMP(BtlAction* action, s32 percent)
 
 // FUN_002C1440
 s32 btlCond_FRHP(BtlAction* action, u32 conditionValue) {
-    return (int)func_002c1080(action, (u32)conditionValue, (u32)((1 << ((u8)(action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYHP);
+    return (int)btlAICommandAnySideUnitMatches(action, (u32)conditionValue, (u32)((1 << ((u8)(action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYHP);
 }
 
 #pragma push
@@ -3217,7 +3257,7 @@ s32 btlCond_ENHP(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYHP);
+    return (int)btlAICommandAnySideUnitMatches(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYHP);
 }
 #pragma pop
 
@@ -3232,7 +3272,7 @@ s32 btlCond_ENHP_O(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, func_002c1360);
+    return (int)btlAICommandAnySideUnitMatches(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, func_002c1360);
 }
 #pragma pop
 
@@ -3321,9 +3361,9 @@ s32 btlCond_FRBAD(BtlAction* action, u32 conditionValue)
 
     mask = (1 << (u8)(action)->unit->genus) & 0xFFFF;
     if ((conditionValue & 0x80000) != 0) {
-        return (int)func_002c1080(action, (u32)conditionValue, (u32)mask, (u32)0, (u16)0, btlCond_MYBAD);
+        return (int)btlAICommandAnySideUnitMatches(action, (u32)conditionValue, (u32)mask, (u32)0, (u16)0, btlCond_MYBAD);
     } else {
-        return (int)func_002c1080(action, (u32)conditionValue, (u32)mask, (u32)0x80000, (u16)0, btlCond_MYBAD);
+        return (int)btlAICommandAnySideUnitMatches(action, (u32)conditionValue, (u32)mask, (u32)0x80000, (u16)0, btlCond_MYBAD);
     }
 }
 
@@ -3343,9 +3383,9 @@ s32 btlCond_ENBAD(BtlAction *action, u32 conditionValue)
     }
     sideIndex = shift & 0xFFFF;
     if ((conditionValue & 0x80000) != 0) {
-        return (int)func_002c1080(action, conditionValue, (u32)((1 << (sideIndex & 0xFFFF)) & 0xFFFF), 0, 0, btlCond_MYBAD);
+        return (int)btlAICommandAnySideUnitMatches(action, conditionValue, (u32)((1 << (sideIndex & 0xFFFF)) & 0xFFFF), 0, 0, btlCond_MYBAD);
     } else {
-        return (int)func_002c1080(action, conditionValue, (u32)((1 << (sideIndex & 0xFFFF)) & 0xFFFF), 0x80000, 0, btlCond_MYBAD);
+        return (int)btlAICommandAnySideUnitMatches(action, conditionValue, (u32)((1 << (sideIndex & 0xFFFF)) & 0xFFFF), 0x80000, 0, btlCond_MYBAD);
     }
 }
 #pragma pop
@@ -3353,6 +3393,8 @@ s32 btlCond_ENBAD(BtlAction *action, u32 conditionValue)
 #pragma push
 /* Removing this loses btlCond_ENBAD_ALL (MATCH nd0 -> MISMATCH nd153) - measured W161. */
 #pragma opt_rebuildconditionals off
+/* AI condition ENBAD_ALL (kind 14): true when no living opposing-side unit lacks the given bad status (every one has
+ * it). */
 // FUN_002C1850
 s32 btlCond_ENBAD_ALL(BtlAction* action, u32 status)
 {
@@ -3422,6 +3464,7 @@ u32 btlCond_FRID(BtlAction* action, u32 charId)
 #pragma push
 /* Removing this loses btlCond_ENID (MATCH nd0 -> MISMATCH nd124) - measured W161. */
 #pragma opt_rebuildconditionals off
+/* AI condition ENID (kind 16): true when a living opposing-side unit with the given character id is present. */
 // FUN_002C1A30
 u32 btlCond_ENID(BtlAction* action, u32 charId)
 {
@@ -3493,6 +3536,8 @@ u32 btlCond_FRHOJO(BtlAction* action, u32 status)
 #pragma push
 /* Removing this loses btlCond_ENHOJO (MATCH nd0 -> MISMATCH nd135) - measured W161. */
 #pragma opt_rebuildconditionals off
+/* AI condition ENHOJO (kind 18): true when a living opposing-side unit has the given buff / debuff (hojo) flags
+ * (FUN_00301ca0). */
 // FUN_002C1BF0
 u32 btlCond_ENHOJO(BtlAction* action, u32 status)
 {
@@ -3610,7 +3655,7 @@ u32 btlCond_MYWEAK(BtlAction* action, u32 slot)
 
 // FUN_002C1F10
 s32 btlCond_FRHANSYA(BtlAction* action, u32 conditionValue) {
-    return (int)func_002c1080(action, (u32)conditionValue, (u32)((1 << ((u8)(action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYHANSYA);
+    return (int)btlAICommandAnySideUnitMatches(action, (u32)conditionValue, (u32)((1 << ((u8)(action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYHANSYA);
 }
 
 #pragma push
@@ -3624,13 +3669,13 @@ s32 btlCond_ENHANSYA(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYHANSYA);
+    return (int)btlAICommandAnySideUnitMatches(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYHANSYA);
 }
 #pragma pop
 
 // FUN_002C1FC0
 s32 btlCond_FRKYUSYU(BtlAction* action, u32 conditionValue) {
-    return (int)func_002c1080(action, (u32)conditionValue, (u32)((1 << ((u8)(action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYKYUSYU);
+    return (int)btlAICommandAnySideUnitMatches(action, (u32)conditionValue, (u32)((1 << ((u8)(action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYKYUSYU);
 }
 
 #pragma push
@@ -3644,13 +3689,13 @@ s32 btlCond_ENKYUSYU(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYKYUSYU);
+    return (int)btlAICommandAnySideUnitMatches(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYKYUSYU);
 }
 #pragma pop
 
 // FUN_002C2070
 s32 btlCond_FRMUKOU(BtlAction* action, u32 conditionValue) {
-    return (int)func_002c1080(action, (u32)conditionValue, (u32)((1 << ((u8)(action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYMUKOU);
+    return (int)btlAICommandAnySideUnitMatches(action, (u32)conditionValue, (u32)((1 << ((u8)(action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYMUKOU);
 }
 
 #pragma push
@@ -3664,13 +3709,13 @@ s32 btlCond_ENMUKOU(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYMUKOU);
+    return (int)btlAICommandAnySideUnitMatches(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYMUKOU);
 }
 #pragma pop
 
 // FUN_002C2120
 s32 btlCond_FRWEAK(BtlAction* action, u32 conditionValue) {
-    return (int)func_002c1080(action, (u32)conditionValue, (u32)((1 << ((u8)(action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYWEAK);
+    return (int)btlAICommandAnySideUnitMatches(action, (u32)conditionValue, (u32)((1 << ((u8)(action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYWEAK);
 }
 
 #pragma push
@@ -3684,7 +3729,7 @@ s32 btlCond_ENWEAK(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYWEAK);
+    return (int)btlAICommandAnySideUnitMatches(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYWEAK);
 }
 #pragma pop
 
@@ -3699,7 +3744,7 @@ u32 btlCond_MYUSEATTR(BtlAction* action, u32 targetId)
 
 // FUN_002C2220
 s32 btlCond_FRUSEATTR(BtlAction* action, u32 conditionValue) {
-    return (int)func_002c1080(action, (u32)conditionValue, (u32)((1 << ((u8)(action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYUSEATTR);
+    return (int)btlAICommandAnySideUnitMatches(action, (u32)conditionValue, (u32)((1 << ((u8)(action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYUSEATTR);
 }
 
 #pragma push
@@ -3713,7 +3758,7 @@ s32 btlCond_ENUSEATTR(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYUSEATTR);
+    return (int)btlAICommandAnySideUnitMatches(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYUSEATTR);
 }
 #pragma pop
 
@@ -3736,7 +3781,7 @@ u32 btlCond_MYUSESKIL(BtlAction* action, u32 skillId)
 
 // FUN_002C2310
 s32 btlCond_FRUSESKIL(BtlAction* action, u32 conditionValue) {
-    return (int)func_002c1080(action, (u32)conditionValue, (u32)((1 << ((u8)(action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYUSESKIL);
+    return (int)btlAICommandAnySideUnitMatches(action, (u32)conditionValue, (u32)((1 << ((u8)(action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYUSESKIL);
 }
 
 #pragma push
@@ -3750,7 +3795,7 @@ s32 btlCond_ENUSESKIL(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYUSESKIL);
+    return (int)btlAICommandAnySideUnitMatches(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYUSESKIL);
 }
 #pragma pop
 
@@ -3759,7 +3804,7 @@ u32 btlCond_MYGROUP(BtlAction* action, u32 selector)
 {
     u16 result;
 
-    result = func_002bff60(action, NULL, action->target.oldSpecificId, 0);
+    result = btlTargetSelectionCollectForSkill(action, NULL, action->target.oldSpecificId, 0);
     switch (result) {
     case 1:
     case 2:
@@ -3771,7 +3816,7 @@ u32 btlCond_MYGROUP(BtlAction* action, u32 selector)
 
 // FUN_002C2420
 s32 btlCond_FRGROUP(BtlAction* action, u32 conditionValue) {
-    return (int)func_002c1080(action, (u32)conditionValue, (u32)((1 << ((u8)(action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYGROUP);
+    return (int)btlAICommandAnySideUnitMatches(action, (u32)conditionValue, (u32)((1 << ((u8)(action)->unit->genus)) & 0xFFFF), (u32)0x80000, (u16)0, btlCond_MYGROUP);
 }
 
 #pragma push
@@ -3785,7 +3830,7 @@ s32 btlCond_ENGROUP(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYGROUP);
+    return (int)btlAICommandAnySideUnitMatches(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0, btlCond_MYGROUP);
 }
 #pragma pop
 
@@ -3831,7 +3876,7 @@ u32 btlCond_MORE(BtlAction* action)
 
 // FUN_002C25E0
 s32 btlCond_FRHANSYA_ST(BtlAction *action, u32 conditionValue) {
-    return (int)func_002c1080(action, conditionValue, (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x180000, 0, btlCond_MYHANSYA);
+    return (int)btlAICommandAnySideUnitMatches(action, conditionValue, (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x180000, 0, btlCond_MYHANSYA);
 }
 
 #pragma push
@@ -3845,13 +3890,13 @@ s32 btlCond_ENHANSYA_ST(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0, btlCond_MYHANSYA);
+    return (int)btlAICommandAnySideUnitMatches(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0, btlCond_MYHANSYA);
 }
 #pragma pop
 
 // FUN_002C2690
 s32 btlCond_FRKYUSYU_ST(BtlAction *action, u32 conditionValue) {
-    return (int)func_002c1080(action, conditionValue, (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x180000, 0, btlCond_MYKYUSYU);
+    return (int)btlAICommandAnySideUnitMatches(action, conditionValue, (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x180000, 0, btlCond_MYKYUSYU);
 }
 
 #pragma push
@@ -3865,13 +3910,13 @@ s32 btlCond_ENKYUSYU_ST(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0, btlCond_MYKYUSYU);
+    return (int)btlAICommandAnySideUnitMatches(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0, btlCond_MYKYUSYU);
 }
 #pragma pop
 
 // FUN_002C2740
 s32 btlCond_FRMUKOU_ST(BtlAction *action, u32 conditionValue) {
-    return (int)func_002c1080(action, conditionValue, (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x180000, 0, btlCond_MYMUKOU);
+    return (int)btlAICommandAnySideUnitMatches(action, conditionValue, (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x180000, 0, btlCond_MYMUKOU);
 }
 
 #pragma push
@@ -3885,13 +3930,13 @@ s32 btlCond_ENMUKOU_ST(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0, btlCond_MYMUKOU);
+    return (int)btlAICommandAnySideUnitMatches(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0, btlCond_MYMUKOU);
 }
 #pragma pop
 
 // FUN_002C27F0
 s32 btlCond_FRWEAK_ST(BtlAction *action, u32 conditionValue) {
-    return (int)func_002c1080(action, conditionValue, (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x180000, 0, btlCond_MYWEAK);
+    return (int)btlAICommandAnySideUnitMatches(action, conditionValue, (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x180000, 0, btlCond_MYWEAK);
 }
 
 #pragma push
@@ -3905,7 +3950,7 @@ s32 btlCond_ENWEAK_ST(BtlAction *action, u32 conditionValue) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0, btlCond_MYWEAK);
+    return (int)btlAICommandAnySideUnitMatches(action, conditionValue, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0, btlCond_MYWEAK);
 }
 #pragma pop
 
@@ -3993,7 +4038,7 @@ s32 btlCond_ENALLHP(BtlAction *action, s32 percent)
 #pragma pop
 
 /* W416 triage: retail offsets 0xF4/0xF8 and ours have the same 0x18 extension pair; layout-only, no width edit retained. */
-/* W322 probe: func_002c2ed0 with opt_loop_invariants on improved normalized_diff 178 -> 158 (object 540/544). */
+/* W322 probe: btlAICommandNomalCheck with opt_loop_invariants on improved normalized_diff 178 -> 158 (object 540/544). */
 #pragma opt_loop_invariants on
 #pragma opt_loop_invariants off
 
@@ -4085,12 +4130,12 @@ s32 btlCond_ENALLHP(BtlAction *action, s32 percent)
 #pragma pop
 
 #pragma push
-/* Removing this loses FUN_002ca590 (MATCH nd0 -> MISMATCH nd158) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyMp (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 #pragma opt_rebuildconditionals off
 #pragma pop
 
 #pragma push
-/* Removing this loses FUN_002ca6a0 (MATCH nd0 -> MISMATCH nd158) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyLvO (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 #pragma opt_rebuildconditionals off
 #pragma pop
 
@@ -4105,32 +4150,32 @@ s32 btlCond_ENALLHP(BtlAction *action, s32 percent)
 #pragma pop
 
 #pragma push
-/* Removing this loses FUN_002ca9d0 (MATCH nd0 -> MISMATCH nd158) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyHansya (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 #pragma opt_rebuildconditionals off
 #pragma pop
 
 #pragma push
-/* Removing this loses FUN_002caae0 (MATCH nd0 -> MISMATCH nd158) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyKyusyu (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 #pragma opt_rebuildconditionals off
 #pragma pop
 
 #pragma push
-/* Removing this loses FUN_002cabf0 (MATCH nd0 -> MISMATCH nd158) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyMukou (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 #pragma opt_rebuildconditionals off
 #pragma pop
 
 #pragma push
-/* Removing this loses FUN_002cad00 (MATCH nd0 -> MISMATCH nd158) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyWeak (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 #pragma opt_rebuildconditionals off
 #pragma pop
 
 #pragma push
-/* Removing this loses FUN_002cae10 (MATCH nd0 -> MISMATCH nd158) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyUseAttr (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 #pragma opt_rebuildconditionals off
 #pragma pop
 
 #pragma push
-/* Removing this loses FUN_002caf20 (MATCH nd0 -> MISMATCH nd158) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyUseSkil (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 #pragma opt_rebuildconditionals off
 #pragma pop
 
@@ -4140,7 +4185,7 @@ s32 btlCond_ENALLHP(BtlAction *action, s32 percent)
 #pragma pop
 
 #pragma push
-/* Removing this loses FUN_002cb0e0 (MATCH nd0 -> MISMATCH nd89) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyHrec (MATCH nd0 -> MISMATCH nd89) - measured W161. */
 #pragma opt_rebuildconditionals off
 #pragma pop
 

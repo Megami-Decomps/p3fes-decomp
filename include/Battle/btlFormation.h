@@ -124,7 +124,7 @@ typedef struct BtlFormationVuWork
 } BtlFormationVuWork;
 
 struct BtlFormationState;
-void btlFormationFormatName(u16 skillId, char* destination);
+void btlEffectFormatSkillBedPath(u16 skillId, char* destination);
 BtlPacket* btlFormationCreateNamedPacket(struct BtlFormationState* formation, const char* path, u16 mode);
 extern struct BtlFormationState* gBtlShadowFormations[1];
 struct BtlAction;

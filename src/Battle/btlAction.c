@@ -204,8 +204,8 @@ void btlActionUpdateStateTest(BtlAction* action);
 
 void btlActionDisableUpdate(BtlAction* action);
 void btlSupportBumpBadStatusTurns(BtlAction* action);
-u16 func_002bff60(BtlAction* action, BtlTargetSelection* selection, u16 skillId, s32 keepSides);
-u32 func_002e4330(BtlAction* action);
+u16 btlTargetSelectionCollectForSkill(BtlAction* action, BtlTargetSelection* selection, u16 skillId, s32 keepSides);
+u32 btlVoiceStartActionEndEvent(BtlAction* action);
 BtlAction* func_002c08c0(BtlTargetSelection* selection);
 u16 datCalcGetAttackSkillId(DatUnit* unit);
 extern void btlVoiceFadeOutStream(void);
@@ -490,7 +490,7 @@ u32 btlActionShouldMoveToTarget(BtlAction* action)
     u8 allowed;
 
     specificId = action->target.specificId;
-    validationResult = func_002bff60(action, NULL, specificId, 0);
+    validationResult = btlTargetSelectionCollectForSkill(action, NULL, specificId, 0);
     unitId = action->unit->datUnit->id;
     if (validationResult == 0)
     {
@@ -859,7 +859,7 @@ void btlActionUpdateStateStandBy(BtlAction* action)
 
 /* W373 pragma sweep nd/obj: base 1392/2044; singles LI=1392/2044 CS=1377/2060 LT=1339/1984 PR=1392/2044 SR=1392/2044 DA=1392/2044. */
 /* Pair nd/obj: LI+CS=1377/2060 LI+LT=1339/1984 LI+PR=1392/2044 LI+SR=1392/2044 LI+DA=1392/2044 CS+LT=1334/2000 CS+PR=1377/2060 CS+SR=1377/2060 CS+DA=1377/2060 LT+PR=1339/1984 LT+SR=1339/1984 LT+DA=1339/1984 PR+SR=1392/2044 PR+DA=1392/2044 SR+DA=1392/2044; retain CS+LT. */
-extern s32 func_002e42e0(BtlAction* action);
+extern s32 btlVoiceStartActionStartEvent(BtlAction* action);
 extern s32 FUN_002d1a70(void);
 /* Init of the START state of an action: ends the action when flagged (0x8000), hands over to the EVENT state when a
  * script event is pending or to CHANGEFORMA when a formation change is queued; otherwise plays the extra-action voice,
@@ -894,7 +894,7 @@ void btlActionInitStateStart(BtlAction* action)
         return;
     }
     btlTargetClearWork(&action->resultCount);
-    if (func_002e42e0(action) != 0)
+    if (btlVoiceStartActionStartEvent(action) != 0)
     {
         action->evtFunc = func_002e4310;
         action->stateAfterEvt = 2;
@@ -925,7 +925,7 @@ void btlActionInitStateStart(BtlAction* action)
         if (!(gBtl->scriptFlags & 0x20))
         {
             bpRoot001fef30(action->unit->genus != UNIT_GENUS_PC);
-            btlPacketRegister(btlVoice002e2be0(action, 9, 0, 0, 0), BTLPACKET_TYPE_1);
+            btlPacketRegister(btlVoiceCreateRequestPacket(action, 9, 0, 0, 0), BTLPACKET_TYPE_1);
         }
     }
     else
@@ -952,7 +952,7 @@ void btlActionInitStateStart(BtlAction* action)
         {
             btlActionFlushPendingResets(action);
             formation = btlFormationAllocState(0);
-            btlFormationFormatName(SKILL_ORGIA_MODE, buffer);
+            btlEffectFormatSkillBedPath(SKILL_ORGIA_MODE, buffer);
             formPacket = btlFormationCreateNamedPacket(formation, buffer, 0);
             formPacket->actionUID = action->uid;
             btlPacketRegister(formPacket, BTLPACKET_TYPE_1);
@@ -990,7 +990,7 @@ void btlActionInitStateStart(BtlAction* action)
             packet->actionUID = action->uid;
             btlPacketRegister(packet, BTLPACKET_TYPE_2D);
             animTime = btlUnitGetModelAnimFrameCount(action->unit, 0xc, 1.0f);
-            packet = btlVoice002e2be0(action, 0x15, 0, 0, 0);
+            packet = btlVoiceCreateRequestPacket(action, 0x15, 0, 0, 0);
             packet->actionUID = action->uid;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
             animPacket = btlUnitCreateAnimPacket(action->unit, 0xc, 6, 1.0f, 4);
@@ -1314,7 +1314,7 @@ void btlActionInitStateChangeFormation(BtlAction* action)
 
     if (!action->unk_28)
     {
-        voicePacket = btlVoice002e2be0(action, 23, 0, 0, 0);
+        voicePacket = btlVoiceCreateRequestPacket(action, 23, 0, 0, 0);
         btlPacketRegister(voicePacket, BTLPACKET_TYPE_1);
     }
 
@@ -1535,7 +1535,7 @@ void btlActionUpdateStateCommand(BtlAction* action)
         action->flags |= 2;
         bpRoot001fef70();
         bpRoot001fea70();
-        timeLimitTaskDestroy();
+        btlEffectDestroyBattleCommandCalcTaskByName();
         /* Retail retains the empty traversals at 0028c238 and 0028c2c0. */
         for (iter = gBtl->actionList.tail; iter != NULL; iter = iter->prev)
         {
@@ -1550,7 +1550,7 @@ void btlActionUpdateStateCommand(BtlAction* action)
         btlTargetStartRush();
         bpRoot001fef70();
         bpRoot001fea70();
-        timeLimitTaskDestroy();
+        btlEffectDestroyBattleCommandCalcTaskByName();
         for (iter = gBtl->actionList.tail; iter != NULL; iter = iter->prev)
         {
         }
@@ -1559,7 +1559,7 @@ void btlActionUpdateStateCommand(BtlAction* action)
     }
 }
 
-void func_002bfcb0(BtlAction* action, BtlTargetSelection* selection, u8 sideFlags, u8 filterFlags, u32 statusMask);
+void btlTargetSelectionCollectUnits(BtlAction* action, BtlTargetSelection* selection, u8 sideFlags, u8 filterFlags, u32 statusMask);
 
 /* Measured: btlActionInitStateTarget nd 2 -> 0 with loop invariants. */
 #pragma push
@@ -1574,7 +1574,7 @@ void btlActionInitStateTarget(BtlAction* action)
 
     switch (action->target.commandId) {
     case 4:
-        func_002bfcb0(action, &action->selection, 2, 0, 0);
+        btlTargetSelectionCollectUnits(action, &action->selection, 2, 0, 0);
         {
             s32 selectedSkill = action->target.specificId;
             if (selectedSkill == 0) {
@@ -1589,10 +1589,10 @@ void btlActionInitStateTarget(BtlAction* action)
         switch (gBtlSkillTable[skillId].kind) {
         case 1:
         case 2:
-            func_002bfcb0(action, &action->selection, gBtlSkillTable[skillId].targetKind, gBtlSkillTable[skillId].targetRange, 0);
+            btlTargetSelectionCollectUnits(action, &action->selection, gBtlSkillTable[skillId].targetKind, gBtlSkillTable[skillId].targetRange, 0);
             break;
         default:
-            func_002bff60(action, &action->selection, (u16)skillId, 0);
+            btlTargetSelectionCollectForSkill(action, &action->selection, (u16)skillId, 0);
             break;
         }
         break;
@@ -1726,7 +1726,7 @@ void btlActionUpdateStateTarget(BtlAction* action)
         bpRoot001fef70();
         bpRoot001fea70();
         bpRootConfirmTargetSelection();
-        timeLimitTaskDestroy();
+        btlEffectDestroyBattleCommandCalcTaskByName();
         /* Retail keeps this list traversal at 0028c990..0028c9b8. */
         for (iter = gBtl->actionList.tail; iter != NULL; iter = iter->prev) {
         }
@@ -1871,7 +1871,7 @@ void btlActionInitStateAI(BtlAction* action)
         func_002c08c0(&action->selection) == NULL)
     {
         action->unit->datUnit->aiTactic = AI_TACTIC_ACT_FREELY;
-        btlPacketRegister(btlVoice002e2be0(action, 0xb, 0, 0, 0), BTLPACKET_TYPE_1);
+        btlPacketRegister(btlVoiceCreateRequestPacket(action, 0xb, 0, 0, 0), BTLPACKET_TYPE_1);
     }
 
     btlTargetReset(&action->target);
@@ -1903,7 +1903,7 @@ void btlActionUpdateStateAI(BtlAction* action)
 void btlActionInitStateAuto(BtlAction* action)
 {
     btlTargetReset(&action->target);
-    func_002bff60(action, &action->selection, 0, 0);
+    btlTargetSelectionCollectForSkill(action, &action->selection, 0, 0);
     btlTargetSelectionSelectByUid(&action->selection);
 }
 // FUN_0028cf80
@@ -2134,7 +2134,7 @@ void btlActionUpdateStateBad(BtlAction* action)
             animPacket->preUpdateDelay = 0x1e;
             animPacket->actionUID = action->uid;
             btlPacketRegister(animPacket, BTLPACKET_TYPE_1);
-            packet = btlVoice002e2be0(action, 8, 0, 0, 0);
+            packet = btlVoiceCreateRequestPacket(action, 8, 0, 0, 0);
             packet->waitType = 4;
             packet->parentUID = animPacket->uid;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -2192,7 +2192,7 @@ void btlActionUpdateStateBad(BtlAction* action)
         if (result & 0x100)
         {
             work.statusFlags = UNIT_BADSTATUS_OVERHEAT;
-            packet = btlVoice002e2be0(action, 0x16, 0, 0, 0);
+            packet = btlVoiceCreateRequestPacket(action, 0x16, 0, 0, 0);
             packet->actionUID = action->uid;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
         }
@@ -3129,7 +3129,7 @@ void btlActionUpdateStateAttack(BtlAction* action)
                 if (combo == 0) {
                     BtlPacket* voicePacket;
 
-                    voicePacket = btlVoice002e2be0(action, 0xa, 0, 0, 0);
+                    voicePacket = btlVoiceCreateRequestPacket(action, 0xa, 0, 0, 0);
                     voicePacket->waitType = 4;
                     voicePacket->parentUID = packet->uid;
                     btlPacketRegister(voicePacket, BTLPACKET_TYPE_1);
@@ -3169,7 +3169,7 @@ void btlActionUpdateStateAttack(BtlAction* action)
                     firstHitUID = hitUID;
                 }
                 if ((targetAction->hitOutcome & BTL_HIT_OUTCOME_MISS) && !(targetAction->results[resultIndex].flags & 4) && combo == 0) {
-                    packet = btlVoice002e2be0(action, 0x18, 0, 0, 0);
+                    packet = btlVoiceCreateRequestPacket(action, 0x18, 0, 0, 0);
                     packet->waitType = 5;
                     packet->parentUID = hitPacket->uid;
                     btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -3430,7 +3430,7 @@ void btlActionUpdateStateAttack(BtlAction* action)
                         packet->actionUID = actionUID;
                         btlPacketRegister(packet, BTLPACKET_TYPE_1);
                     } else {
-                        packet = btlVoice002e2be0(action, 0xd, counter, 0, 0);
+                        packet = btlVoiceCreateRequestPacket(action, 0xd, counter, 0, 0);
                         packet->waitType = 5;
                         packet->parentUID = hitUID;
                         btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -3444,12 +3444,12 @@ void btlActionUpdateStateAttack(BtlAction* action)
                 btlPacketRegister(packet, BTLPACKET_TYPE_1);
             } else if (counter == 0) {
                 if (FUN_002d6130(action) != 0) {
-                    packet = btlVoice002e2be0(action, 0xe, 0, 0, 0);
+                    packet = btlVoiceCreateRequestPacket(action, 0xe, 0, 0, 0);
                     packet->waitType = 5;
                     packet->parentUID = hitUID;
                     btlPacketRegister(packet, BTLPACKET_TYPE_1);
                 } else if (btlActionAnyTargetNullifiedAbsorbedOrRepelled(action) == 1 && btlActionAnyTargetRepelled(action) == 0) {
-                    packet = btlVoice002e2be0(action, 0xf, datCalcGetSkillAttribute(action->unit->datUnit, action->target.specificId), 0, 0);
+                    packet = btlVoiceCreateRequestPacket(action, 0xf, datCalcGetSkillAttribute(action->unit->datUnit, action->target.specificId), 0, 0);
                     packet->waitType = 5;
                     packet->parentUID = hitUID;
                     btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -3773,7 +3773,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
                 gBtl->pendingResetFlags = gBtl->pendingResetFlags | 6;
             }
             if (actorKind == 0 && FUN_002d5fb0(action) != 0) {
-                btlPacketRegister(btlVoice002e2be0(action, 0x10, 0, 0, 0), BTLPACKET_TYPE_1);
+                btlPacketRegister(btlVoiceCreateRequestPacket(action, 0x10, 0, 0, 0), BTLPACKET_TYPE_1);
             } else if (hasCharge != 0) {
                 packet = btlSoundCreateClearCueFlag20Packet(action->unit);
                 packet->actionUID = actionUID;
@@ -3825,7 +3825,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
                 cutInPacket->parentUID = packet->uid;
                 cutInPacket->actionUID = actionUID;
                 btlPacketRegister(cutInPacket, BTLPACKET_TYPE_1);
-                packet = btlVoice002e2be0(action, 0xc, personaUnit->charId, 0, 0);
+                packet = btlVoiceCreateRequestPacket(action, 0xc, personaUnit->charId, 0, 0);
                 packet->waitType = 5;
                 packet->parentUID = cutInPacket->uid;
                 packet->actionUID = actionUID;
@@ -4299,7 +4299,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
     packet->parentUID = hitUID;
     packet->actionUID = actionUID;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
-    btlFormationFormatName(skillId, buffer);
+    btlEffectFormatSkillBedPath(skillId, buffer);
     if (hasCharge != 0) {
         packet = btlPacketCreatePostUpdatePacket();
         packet->waitType = 4;
@@ -4760,7 +4760,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
                 packet->actionUID = actionUID;
                 btlPacketRegister(packet, BTLPACKET_TYPE_1);
             } else {
-                packet = btlVoice002e2be0(action, 0xd, counter, 0, 0);
+                packet = btlVoiceCreateRequestPacket(action, 0xd, counter, 0, 0);
                 packet->waitType = 5;
                 packet->parentUID = chargeUID;
                 packet->preUpdateDelay = maxDelay;
@@ -4775,20 +4775,20 @@ void btlActionUpdateStateSkill(BtlAction* action)
         packet->actionUID = actionUID;
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
     } else if (hasTarget != 0 && action->unit->charId == 1 && actorKind == 0 && FUN_002d5fb0(action) != 0 && FUN_002d6090(action) == 0) {
-        packet = btlVoice002e2be0(action->target.targetedActions[0], 0x11, 0, 0, 0);
+        packet = btlVoiceCreateRequestPacket(action->target.targetedActions[0], 0x11, 0, 0, 0);
         packet->waitType = 5;
         packet->parentUID = chargeUID;
         packet->preUpdateDelay = maxDelay;
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
     } else if (counter == 0) {
         if (FUN_002d6130(action) != 0) {
-            packet = btlVoice002e2be0(action, 0xe, 0, 0, 0);
+            packet = btlVoiceCreateRequestPacket(action, 0xe, 0, 0, 0);
             packet->waitType = 5;
             packet->parentUID = chargeUID;
             packet->preUpdateDelay = maxDelay;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
         } else if (btlActionAnyTargetNullifiedAbsorbedOrRepelled(action) == 1 && btlActionAnyTargetRepelled(action) == 0 && hitFlag40 == 0) {
-            packet = btlVoice002e2be0(action, 0xf, datCalcGetSkillAttribute(action->unit->datUnit, skillId), 0, 0);
+            packet = btlVoiceCreateRequestPacket(action, 0xf, datCalcGetSkillAttribute(action->unit->datUnit, skillId), 0, 0);
             packet->waitType = 5;
             packet->parentUID = chargeUID;
             packet->preUpdateDelay = maxDelay;
@@ -5034,7 +5034,7 @@ void btlActionUpdateStateReinforce(BtlAction* action)
 
     unit = action->unit;
     charId = unit->charId;
-    voice = btlVoice002e2be0(action, 0x14, 0, 0, 0);
+    voice = btlVoiceCreateRequestPacket(action, 0x14, 0, 0, 0);
     btlPacketRegister(voice, BTLPACKET_TYPE_1);
     packet = btlTargetCreateTargetPacket(action, 6, 0, 0, 2);
     packet->waitType = 4;
@@ -5209,7 +5209,7 @@ void btlActionUpdateStateSummon(BtlAction* action)
     packet->parentUID = animUid;
     packet->actionUID = actionUID;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
-    btlFormationFormatName(specific, buffer);
+    btlEffectFormatSkillBedPath(specific, buffer);
     effectPacket = btlFormationCreateNamedPacket(formation, buffer, 0);
     effectPacket->waitType = 4;
     effectPacket->parentUID = 0;
@@ -5664,7 +5664,7 @@ void btlActionUpdateStateWait(BtlAction* action)
                 packet->actionUID = action->uid;
                 btlPacketRegister(packet, BTLPACKET_TYPE_2D);
             }
-            packet = btlVoice002e2be0(action, 0x1a, 0, 0, 0);
+            packet = btlVoiceCreateRequestPacket(action, 0x1a, 0, 0, 0);
             packet->actionUID = action->uid;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
             break;
@@ -5732,7 +5732,7 @@ void btlActionUpdateStateEscapeMes(BtlAction* action)
     if (action->movedAwayFromHome == 0)
     {
         btlPacketRegister(func_002e40d0(), BTLPACKET_TYPE_1);
-        btlPacketRegister(btlVoice002e2be0(action, 1, 0, 0, 0), BTLPACKET_TYPE_1);
+        btlPacketRegister(btlVoiceCreateRequestPacket(action, 1, 0, 0, 0), BTLPACKET_TYPE_1);
         btlPacketRegister(btlSoundCreateChannelCuePacket(10, 6, 0xb), BTLPACKET_TYPE_1);
         action->movedAwayFromHome = 1;
     }
@@ -5776,7 +5776,7 @@ void btlActionUpdateStateEscapeMes(BtlAction* action)
     }
     else
     {
-        btlPacketRegister(btlVoice002e2be0(action, 3, 0, 0, 0), BTLPACKET_TYPE_1);
+        btlPacketRegister(btlVoiceCreateRequestPacket(action, 3, 0, 0, 0), BTLPACKET_TYPE_1);
         action->flags |= 0x80;
         btlActionSetState(action, action->state);
     }
@@ -5925,7 +5925,7 @@ void btlActionUpdateStateEscape(BtlAction* action)
             {
                 if (action->oldState == BTLACTION_STATE_ESCAPEMES)
                 {
-                    voicePacket = btlVoice002e2be0(action, 2, 0, 0, 0);
+                    voicePacket = btlVoiceCreateRequestPacket(action, 2, 0, 0, 0);
                     voicePacket->actionUID = action->uid;
                     btlPacketRegister(voicePacket, BTLPACKET_TYPE_1);
                     packet = btlTargetCreateTargetPacket(action, 3, 0, 0, 0);
@@ -6136,7 +6136,7 @@ void btlActionInitStatePersona(BtlAction* action)
         packet->actionUID = action->uid;
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
     }
-    packet = btlVoice002e2be0(action, 0x19, 0, 0, 0);
+    packet = btlVoiceCreateRequestPacket(action, 0x19, 0, 0, 0);
     packet->actionUID = action->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
     if (action->unit->genus == UNIT_GENUS_PC)
@@ -6492,7 +6492,7 @@ void btlActionUpdateStateRoundUpMes(BtlAction* action)
         packet = btlVoiceCreatePerEfect1PlayPacket();
         packet->actionUID = action->uid;
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
-        btlPacketRegister(btlVoice002e2be0(action->roundUpLead, 4, 0, 0, 0), BTLPACKET_TYPE_1);
+        btlPacketRegister(btlVoiceCreateRequestPacket(action->roundUpLead, 4, 0, 0, 0), BTLPACKET_TYPE_1);
         btlPacketRegister(btlSoundCreateChannelCuePacket(10, 2, 0x12), BTLPACKET_TYPE_1);
         wait = btlPacketCreateCallbackPacket(btlActionIsRoundUpPromptDone, action);
         btlPacketRegister(wait, BTLPACKET_TYPE_1);
@@ -6539,7 +6539,7 @@ void btlActionUpdateStateRoundUpMes(BtlAction* action)
                     btlOrderAppendAction2(gBtl->actionList.head);
                     special = 0;
                 } else {
-                    btlPacketRegister(btlVoice002e2be0(action->roundUpLead, 6, 0, 0, 0), BTLPACKET_TYPE_1);
+                    btlPacketRegister(btlVoiceCreateRequestPacket(action->roundUpLead, 6, 0, 0, 0), BTLPACKET_TYPE_1);
                     packet = func_002e3d10();
                     packet->waitType = BTLPACKET_WAIT_ID_ABSENT;
                     packet->waitPacketId = 0xc06;
@@ -6580,7 +6580,7 @@ void btlActionInitStateRoundUp(BtlAction* action)
     btlTargetReset(&action->target);
     action->target.commandId = 2;
     action->target.specificId = gBtl->roundUpCount + 0x13f;
-    func_002bff60(action, &action->selection, action->target.specificId, 0);
+    btlTargetSelectionCollectForSkill(action, &action->selection, action->target.specificId, 0);
     i = 0;
     while (i < action->selection.count)
     {
@@ -6616,7 +6616,7 @@ void btlActionInitStateRoundUp(BtlAction* action)
     }
 }
 /* Round-up (all-out attack) state: camera/voice/area packet chain, per-target loops, final wait packet. The result entry is read in
- * place (`&targetAction->results[k]`, no `result` pointer local: that fixes the spill slots), and btlFormationFormatName takes a u16 (its
+ * place (`&targetAction->results[k]`, no `result` pointer local: that fixes the spill slots), and btlEffectFormatSkillBedPath takes a u16 (its
  * retail callers pass the command id that the earlier u16 argument already masked in place, so the call re-uses `$s3`). */
 #pragma push
 #pragma opt_loop_invariants on /* measured: FUN_00298610 edits 182 -> 108 (then 8 with the source forms below) */
@@ -6696,7 +6696,7 @@ void btlActionUpdateStateRoundUp(BtlAction* action)
     waitPacket->preUpdateWait.packetId = 0xc05;
     waitPacket->actionUID = actionUID;
     btlPacketRegister(waitPacket, BTLPACKET_TYPE_1);
-    voicePacket = btlVoice002e2be0(action->roundUpTarget, 5, 0, 0, 0);
+    voicePacket = btlVoiceCreateRequestPacket(action->roundUpTarget, 5, 0, 0, 0);
     voicePacket->waitType = 5;
     voicePacket->parentUID = waitPacket->uid;
     voicePacket->actionUID = action->uid;
@@ -6731,7 +6731,7 @@ void btlActionUpdateStateRoundUp(BtlAction* action)
     packet->parentUID = parentUID;
     packet->actionUID = actionUID;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
-    btlFormationFormatName(specific, buffer);
+    btlEffectFormatSkillBedPath(specific, buffer);
     effectPacket = btlFormationCreateNamedPacket(formation, buffer, 0);
     effectPacket->waitType = 4;
     effectPacket->parentUID = parentUID;
@@ -6932,9 +6932,9 @@ void btlActionInitStateEnd(BtlAction* action)
         action->flags &= ~0x200;
     }
 
-    if (func_002e4330(action) != 0)
+    if (btlVoiceStartActionEndEvent(action) != 0)
     {
-        action->evtFunc = func_002e43a0;
+        action->evtFunc = btlVoiceUpdateActionEndEvent;
         action->stateAfterEvt = BTLACTION_STATE_END;
         btlActionSetState(action, BTLACTION_STATE_EVENT);
     }

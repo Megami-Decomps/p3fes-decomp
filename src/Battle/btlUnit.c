@@ -2113,7 +2113,7 @@ void btlUnitUpdateIdleAnimFromStatus(BtlUnit* unit, u16 blendFrameCount)
 }
 
 /* measured: the four animation helpers below inline this resolver while its standalone copy stays. The id is a u16 all
- * the way down (helpers, resolver, func_002fb860): retail hands the incoming register on unextended (jal at 0028362c
+ * the way down (helpers, resolver, btlBossGetUnitAnimation): retail hands the incoming register on unextended (jal at 0028362c
  * with a1 untouched) and masks it where it indexes (andi at 00283674). */
 #pragma auto_inline on
 // FUN_00283510
@@ -2123,7 +2123,7 @@ s16 btlUnitGetAnimIndex(BtlUnit* unit, u16 id)
     switch (unit->genus)
     {
     case UNIT_GENUS_EC:
-        result = func_002fb860(unit, id);
+        result = btlBossGetUnitAnimation(unit, id);
         if (result != -1)
         {
             return result;
@@ -5382,6 +5382,6 @@ BtlAction* btlActionCreateWithUnit(u16 kind, u16 charId, void* datUnit)
   case 1:
     break;
   }
-  func_002f9c10(action);
+  btlBossOnActionCreate(action);
   return action;
 }

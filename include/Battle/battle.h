@@ -234,8 +234,8 @@ typedef struct Battle
     BtlVoiceCharSlot voiceChars[12];               // 0xa60
     BtlSoundState sound;                           // 0xa90
     BtlVoicePlayback voicePlayback;                // 0xaf4
-    void (*voiceInitFunc)(BtlAction* action);      // 0xb08. Pending voice scene, set by func_002e4220: called once by func_002e4330
-    u32 (*voiceUpdateFunc)(BtlAction* action);     // 0xb0c. Called every frame by func_002e43a0 until it returns 0
+    void (*voiceInitFunc)(BtlAction* action);      // 0xb08. Pending voice scene, set by btlVoiceQueueScene: called once by btlVoiceStartActionEndEvent
+    u32 (*voiceUpdateFunc)(BtlAction* action);     // 0xb0c. Called every frame by btlVoiceUpdateActionEndEvent until it returns 0
     BtlAction* voiceAction;                        // 0xb10. The action both are called with
     HCdvd* bossPakCdvd;                            // 0xb14
     union
@@ -243,8 +243,8 @@ typedef struct Battle
         u8* bossScript;                            // 0xb18. Boss voice script data selected by the boss id
         BtlBossScript* bossScriptData;
     };
-    u32 bossFile[3];                               // 0xb1c. Boss file ids, -1 when unused
-    KwlnTask* bossPakTask;                         // 0xb28
+    u32 bossEventProcedure[3];                     // 0xb1c. Script procedure index of AI_EVENT_%03X_BTLSTART / ACTSTART / ACTEND (scrFindPrcdIdxByName, filled by btlBossInitEncounter; -1 when the script has none)
+    KwlnTask* bossEventTask;                       // 0xb28. The AI_EVENT script task started by btlBossStartScriptProcedure (btlBossIsEventTaskRunning polls it); NULL when none runs
     u32 bossVoiceActionId[3];                      // 0xb2c. Id of the action last spoken per boss voice kind
     u32 bossVoiceActionTarget[3];                  // 0xb38. Its unk_20, which together with the id identifies the request
     BtlBossSlot bossSlots[4];                      // 0xb44. The fourth slot's state is the voice fade-in flag: nonzero fades the voice overlay in, zero fades it out
@@ -295,7 +295,7 @@ typedef struct Battle
                 u32 unk_b5cw;
             };
         };
-        u32 bossFadeIn[2];                         // 0xb58. Encounter 0x1a8, one word per boss unit (charId 0x119, then 0x127): func_002ef5a0 clears them, func_002efb40 sets one while the unit has bad status 0x400 and the unit fades in; the voice code of other encounters uses these words as scalars
+        u32 bossFadeIn[2];                         // 0xb58. Encounter 0x1a8, one word per boss unit (charId 0x119, then 0x127): btlBossOnUnitLoad1A8 clears them, func_002efb40 sets one while the unit has bad status 0x400 and the unit fades in; the voice code of other encounters uses these words as scalars
     };
     BtlAction* targetedAction;                     // 0xb74
     u16 unk_b78;                                   // 0xb78

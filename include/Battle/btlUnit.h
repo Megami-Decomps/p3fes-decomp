@@ -333,7 +333,7 @@ void btlUnitRelease(BtlUnit* unit);
 void FUN_00287b20(BtlUnit* unit, u16 event);
 struct BtlAction* btlActionCreateWithUnit(u16 kind, u16 charId, void* datUnit);
 s16 btlUnitGetAnimFrame(BtlUnit* unit);
-s16 func_002fb860(BtlUnit* unit, u16 id);
+s16 btlBossGetUnitAnimation(BtlUnit* unit, u16 id);
 s16 btlUnitGetAnimFrameCount(BtlUnit* unit, u16 id, f32 scale);
 u32 btlUnitGetPersonaAlphaColor(BtlUnit* unit);
 s16 btlUnitGetAnimBlendFrames(BtlUnit* unit, u16 id);

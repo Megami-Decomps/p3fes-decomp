@@ -13,7 +13,6 @@ include/Event/Fcl/fclMiscTypes.h FUN_00194b20 kwlnTaskCreate legacy declaration 
 include/Event/mt_evtMiscTwinTypes.h FUN_00198590 kwlnGetMainCamera legacy declaration kept for the unit(s) that still spell it: mdlEffect.c
 include/Yajima/y_misc_callees.h FUN_00521250 memcpy legacy declaration kept for the unit(s) that still spell it: mt_misc.c, cri_adx.c, frFontRaster.c, frTagTable.c ...
 src/Battle/btlFormation.c func_002b8dc0 btlFormation002b8dc0 the real prototype of btlFormation002b8dc0 rejects the unit's call sites (1990: if ((work->flags & 1) != 0) { | not a struct/union/class)
-src/Battle/btlTarget.c FUN_002bff60 func_002bff60 the real prototype of func_002bff60 rejects the unit's call sites (return func_002bff60(action, NULL, specificId, 0) == 0; | illegal implicit conversion f...)
 src/Event/Fcl/fclBankManager.c FUN_00194b20 kwlnTaskCreate Fcl lane, pure renames only: the real prototype of kwlnTaskCreate rejects the unit's call sites (406: kwlnTaskCreate(0, DAT_006a3f60, 0x18bf, FUN_003c89a0, 0, 0); | illegal implicit co...)
 src/Event/Fcl/fclCombine.c FUN_003db580 fclCombineList003db580 Fcl lane, pure renames only: the unit declares fclCombineList003db580 as `void (int)`, the real prototype is `int (struct FclList *)`
 src/Event/Fcl/fclCombine.c FUN_003def80 fclCombineList003def80 Fcl lane, pure renames only: the unit declares fclCombineList003def80 as `void (int)`, the real prototype is `int (struct FclNodeListContext *)`

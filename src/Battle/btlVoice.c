@@ -54,9 +54,9 @@ typedef struct
 
 typedef struct
 {
-  u16 arg0;
-  u16 arg1;
-  u16 arg2;
+  u16 bank;
+  u16 channel;
+  u16 voiceId;
   u16 flags;
   u32 state;
 } BtlVoicePacketA04Work;
@@ -155,7 +155,7 @@ extern f32 fBtlVoiceCameraTableDuration;
 extern BtlAction* FUN_0029a1d0();
 extern u32 btlOrderRemoveActionAll(BtlAction* action);
 extern BtlPacket* btlMainCreateFadePacket(s32 param, u16 mode);
-extern void btlCameraSetCurveDuration(void *param_1, float param_2);
+extern void btlCameraSetCurveDuration(void *camera, float duration);
 
 extern f32 tanf(f32 angle);
 extern BtlBossCameraKey gBtlEncounter1b4CameraKey;
@@ -168,7 +168,7 @@ void func_002f3a80(BtlAction* action);
 u32 func_002f43a0(BtlAction* action);
 void func_002f4410(BtlAction* unused);
 u32 func_002f4480(BtlAction* action);
-extern u32 func_002f8a40(BtlUnit* unit);
+extern u32 btlBossUnitIsBoss(BtlUnit* unit);
 extern u8 FUN_002fdfa0();
 extern BtlCameraSeqTable gB64CamHeroByWeapon[];
 extern B64CameraScript gB64CamCh2[];
@@ -234,7 +234,7 @@ extern u32 func_002f88c0();
 /* Old-style on purpose: retail calls btlCameraUpdateStateSkillReciteP without the camera argument (the btlCamera.h prototype rejects that call). */
 extern void btlCameraUpdateStateSkillReciteP();
 extern void btlCameraUpdateStateAttackDownP(int param_1);
-extern void FUN_002bfcb0(BtlAction* action, void* target, u8 arg2,
+extern void btlTargetSelectionCollectUnits(BtlAction* action, void* target, u8 arg2,
                          u8 arg3, u16 value);
 extern u16 btlTargetGetGenusMask(BtlTarget* target);
 extern void btlTargetRemoveUnitObstacle(BtlUnit* unit);
@@ -245,7 +245,7 @@ u32 func_002f6510(BtlCamera *camera);
 extern void FUN_004c6be0(float* out, const RwV3d* basis, void* source);
 u32 func_002e2c70(void* workData);
 u32 func_002e2cb0(u16 voiceId);
-u32 func_002e2d70(void* workData);
+u32 btlVoiceUpdateIdPacket(void* workData);
 u32 func_002e3010(void* workData);
 BtlVoiceCharSlot* func_002e3120(BtlAction* action);
 s16 func_002e33f0(BtlAction* action);
@@ -274,8 +274,8 @@ f32 func_002e6130(BtlUnit* from,BtlUnit* to,RwV3d* fromPos,RwV3d* toPos);
 void func_002e6a20(BtlCamera* camera, float duration);
 void func_002e7db0(BtlCamera* param_1);
 int btlBossCheck1A0(void);
-void func_002e9c20(BtlAction* action);
-u32 func_002e9f10(BtlAction* action);
+void btlBossVoiceScene1A1Init(BtlAction* action);
+u32 btlBossVoiceScene1A1Update(BtlAction* action);
 void func_002eabf0(BtlAction* unused);
 u32 func_002eb250(BtlAction* action);
 void func_002eb2c0(BtlAction* unused);
@@ -289,11 +289,11 @@ void btlVoiceResetFadeElapsed(BtlAction* unused);
 u32 func_002ed360(BtlAction* action);
 void func_002ee640(BtlAction* action);
 u32 func_002eea10(BtlAction* action);
-void func_002eeb70(BtlAction* action);
+void btlBossOnActionCreate1A7(BtlAction* action);
 u32 func_002eee20(BtlAction* param_1,float *param_2);
 void func_002ef000(BtlAction* action);
 u32 func_002ef250(BtlAction* action);
-void func_002ef5a0(void);
+void btlBossOnUnitLoad1A8(void);
 int func_002ef9d0(void);
 void func_002efb40(BtlUnit* unit);
 u32 btlGetBossFlag(void);
@@ -308,7 +308,7 @@ typedef struct
   u16 mode;
   u8 pad_112[0xe];
   BtlUnit *unit;
-  u16 unk_124;
+  u16 animId;
 } BtlVoiceCameraWork;
 
 static inline void btlVoicePlayCameraVoice(BtlBossCameraKey *key,
@@ -332,23 +332,23 @@ static inline void btlVoicePlayCameraVoice(BtlBossCameraKey *key,
 }
 
 // FUN_002e2be0
-BtlPacket* btlVoice002e2be0(BtlAction* action, s32 value, s32 value2, s32 value3, s32 value4)
+BtlPacket* btlVoiceCreateRequestPacket(BtlAction* action, s32 index, s32 arg0, s32 arg1, s32 unused)
 {
     BtlPacket* packet;
-    BtlVoicePacket002e2be0* work;
+    BtlVoiceRequest* work;
 
-    packet = btlPacketCreate(BTLVOICE_PACKET_UNK01, sizeof(BtlVoicePacket002e2be0));
+    packet = btlPacketCreate(BTLVOICE_PACKET_UNK01, sizeof(BtlVoiceRequest));
 
     packet->updateFunc = btlVoiceUpdateRequestPacket;
 
-    work = (BtlVoicePacket002e2be0*)packet->workData;
+    work = (BtlVoiceRequest*)packet->workData;
 
     work->action = action;
-    work->unk_04 = value;
-    work->unk_08 = value2;
-    work->unk_0c = value3;
-    work->unk_10 = value4;
-    work->unk_14 = 0;
+    work->index = index;
+    work->arg0 = arg0;
+    work->arg1 = arg1;
+    work->unk_10 = unused;
+    work->state = 0;
 
     return packet;
 }
@@ -399,8 +399,9 @@ void func_002e2d40(void)
   return;
 }
 
+/* Update of the id voice packet: start the id voice and wait for it to finish. */
 // FUN_002e2d70
-u32 func_002e2d70(void* workData)
+u32 btlVoiceUpdateIdPacket(void* workData)
 {
     BtlVoicePacketA03Work* work = workData;
   u32 result;
@@ -455,7 +456,7 @@ BtlPacket* btlVoiceCreateIdPacket(u16 voiceId)
 
   packet = btlPacketCreate(0xa03, sizeof(BtlVoicePacketA03Work));
   packet->flags &= 0xfe;
-  packet->updateFunc = func_002e2d70;
+  packet->updateFunc = btlVoiceUpdateIdPacket;
   work = (BtlVoicePacketA03Work*)packet->workData;
   work->voiceId = voiceId;
   work->result = 0;
@@ -463,7 +464,7 @@ BtlPacket* btlVoiceCreateIdPacket(u16 voiceId)
   return packet;
 }
 
-/* Removing this loses FUN_002f1810 (MATCH nd0 -> MISMATCH nd14) - measured W161. */
+/* Removing this loses btlBossEnemyDead1A9 (MATCH nd0 -> MISMATCH nd14) - measured W161. */
 // FUN_002e2f20
 void btlVoice002e2f20(void)
 
@@ -471,7 +472,7 @@ void btlVoice002e2f20(void)
   return;
 }
 // FUN_002e2f30
-void btlVoice002e2f30(void)
+void btlVoiceInit(void)
 
 {
   memset(&gBtl->voicePlayback, 0, sizeof(gBtl->voicePlayback));
@@ -501,7 +502,7 @@ void btlVoiceFreePlaybackBuffers(void)
   gSndBgmVoiceDuck = 0;
 }
 
-/* Removing this loses FUN_002f1d40 (MATCH nd0 -> MISMATCH nd14) - measured W161. */
+/* Removing this loses btlBossEnemyDead1AA (MATCH nd0 -> MISMATCH nd14) - measured W161. */
 // FUN_002e3010
 u32 func_002e3010(void* workData)
 {
@@ -509,11 +510,11 @@ u32 func_002e3010(void* workData)
   s32 status;
 
   if (work->state == 0) {
-    func_0010a2e0(work->arg0,work->arg1,work->arg2);
+    func_0010a2e0(work->bank,work->channel,work->voiceId);
     work->state = 1;
   }
   if ((work->flags & 1) != 0) {
-    status = func_0010a500((s16)work->arg1);
+    status = func_0010a500((s16)work->channel);
     if (status == 1) {
       return 0;
     }
@@ -521,7 +522,7 @@ u32 func_002e3010(void* workData)
   return 1;
 }
 // FUN_002e30a0
-BtlPacket* func_002e30a0(u16 arg0, u16 arg1, u16 arg2, u16 flags)
+BtlPacket* func_002e30a0(u16 bank, u16 channel, u16 voiceId, u16 flags)
 {
   BtlPacket* packet;
   BtlVoicePacketA04Work* work;
@@ -529,9 +530,9 @@ BtlPacket* func_002e30a0(u16 arg0, u16 arg1, u16 arg2, u16 flags)
   packet = btlPacketCreate(0xa04, sizeof(BtlVoicePacketA04Work));
   packet->updateFunc = func_002e3010;
   work = (BtlVoicePacketA04Work*)packet->workData;
-  work->arg0 = arg0;
-  work->arg1 = arg1;
-  work->arg2 = arg2;
+  work->bank = bank;
+  work->channel = channel;
+  work->voiceId = voiceId;
   work->flags = flags;
   work->state = 0;
   return packet;
@@ -540,7 +541,7 @@ BtlPacket* func_002e30a0(u16 arg0, u16 arg1, u16 arg2, u16 flags)
 #pragma push
 #pragma opt_loop_invariants on
 /* measured: func_002e3120 loop invariants on takes the unit from nd 217 to 19 edit instructions (the -1 and the gBtl base stay in registers); no `slot` pointer in the first loop and the action's unit read before `freeSlot = NULL` close it to 0. */
-/* Removing this loses FUN_002f2090 (MATCH nd0 -> MISMATCH nd14) - measured W161. */
+/* Removing this loses btlBossEnemyDead1AB (MATCH nd0 -> MISMATCH nd14) - measured W161. */
 // FUN_002e3120
 BtlVoiceCharSlot* func_002e3120(BtlAction* action)
 {
@@ -590,14 +591,14 @@ BtlVoiceCharSlot* func_002e3120(BtlAction* action)
 }
 #pragma pop
 // FUN_002e32a0
-void func_002e32a0(BtlAction* action, BtlAction* target, u16 id)
+void btlAnalyzeMarkElementKnown(BtlAction* action, BtlAction* target, u16 skillId)
 {
   s16 index;
   BtlVoiceUnitEntry* entry;
 
   if (target->unit->genus == UNIT_GENUS_EC) {
     entry = (BtlVoiceUnitEntry*)func_002e3120(target);
-    index = datCalcGetSkillAttribute(action->unit->datUnit, id);
+    index = datCalcGetSkillAttribute(action->unit->datUnit, skillId);
     if ((index != -1) && (index < 10)) {
       FUN_0017b2e0(entry->charId, index, 1);
     }
@@ -605,7 +606,7 @@ void func_002e32a0(BtlAction* action, BtlAction* target, u16 id)
 }
 
 // FUN_002e3350
-u32 func_002e3350(BtlAction* action,s16 index)
+u32 btlAnalyzeIsElementKnown(BtlAction* action,s16 element)
 {
   BtlUnit* unit;
   BtlVoiceCharSlot* entry;
@@ -617,19 +618,20 @@ u32 func_002e3350(BtlAction* action,s16 index)
   }
   else {
     entry = func_002e3120(action);
-    if (!((index != -1) && (index < 10))) {
+    if (!((element != -1) && (element < 10))) {
       result = 1;
     }
-    else if (index == 7) {
+    else if (element == 7) {
       result = 1;
     }
     else {
-      result = FUN_0017b3d0(entry->id,index);
+      result = FUN_0017b3d0(entry->id,element);
     }
   }
   return result;
 }
 
+/* Return the id of the voice set a unit speaks with (-1 when none). */
 // FUN_002e33f0
 s16 func_002e33f0(BtlAction* action)
 {
@@ -876,7 +878,7 @@ BtlPacket* btlVoiceCreatePerEfect1EndPacket(void)
     return packet;
 }
 
-/* Removing this loses FUN_002f3840 (MATCH nd0 -> MISMATCH nd14) - measured W161. */
+/* Removing this loses btlBossEnemyDead1AD (MATCH nd0 -> MISMATCH nd14) - measured W161. */
 // FUN_002e3ae0
 void btlVoiceInitPerEfect2Packet(void* workData)
 {
@@ -988,7 +990,7 @@ void func_002e3d50(void* workData)
     gBtl->voiceMovie = playbackTask;
 }
 
-/* Removing this loses FUN_002f46d0 (MATCH nd0 -> MISMATCH nd14) - measured W161. */
+/* Removing this loses btlBossEnemyDead1AE (MATCH nd0 -> MISMATCH nd14) - measured W161. */
 // FUN_002e3db0
 u32 func_002e3db0(void* workData)
 {
@@ -1043,7 +1045,7 @@ u32 func_002e3e60(void* workData)
     return 0;
 }
 
-/* Removing this loses FUN_002f4a40 (MATCH nd0 -> MISMATCH nd12) - measured W161. */
+/* Removing this loses btlBossEnemyDead1AF (MATCH nd0 -> MISMATCH nd12) - measured W161. */
 // FUN_002e3f20
 BtlPacket* func_002e3f20(void)
 {
@@ -1078,7 +1080,7 @@ u32 func_002e3fb0(void* workData)
   return status == 1;
 }
 
-/* Removing this loses FUN_002f4e70 (MATCH nd0 -> MISMATCH nd12) - measured W161. */
+/* Removing this loses btlBossEnemyDead1B0 (MATCH nd0 -> MISMATCH nd12) - measured W161. */
 // FUN_002e3fe0
 BtlPacket* func_002e3fe0(u16 voiceId)
 {
@@ -1163,7 +1165,7 @@ BtlPacket* func_002e41d0(void)
 }
 
 // FUN_002e4220
-void func_002e4220(void (*initFunc)(BtlAction* action), u32 (*updateFunc)(BtlAction* action), BtlAction* action)
+void btlVoiceQueueScene(void (*initFunc)(BtlAction* action), u32 (*updateFunc)(BtlAction* action), BtlAction* action)
 
 {
   gBtl->voiceInitFunc = initFunc;
@@ -1181,7 +1183,7 @@ void func_002e4240(BtlAction* action)
 }
 
 // FUN_002e4250
-u32 func_002e4250(void)
+u32 btlVoiceHasQueuedScene(void)
 
 {
   u32 pending;
@@ -1197,7 +1199,7 @@ u32 func_002e4250(void)
 }
 
 // FUN_002e4290
-u32 func_002e4290(BtlAction* action)
+u32 btlVoiceStartBattleStartEvent(BtlAction* action)
 {
   return btlBossStartScriptProcedure(action, 0);
 }
@@ -1206,27 +1208,27 @@ u32 func_002e4290(BtlAction* action)
 // FUN_002e42c0
 u32 func_002e42c0(void)
 {
-  return FUN_002fd4a0();
+  return btlBossIsEventTaskRunning();
 }
 // FUN_002e42e0
-s32 func_002e42e0(BtlAction* action)
+s32 btlVoiceStartActionStartEvent(BtlAction* action)
 {
   return btlBossStartScriptProcedure(action, 1);
 }
 
-/* Removing this loses func_002f6120 (MATCH nd0 -> MISMATCH nd12) - measured W296. */
+/* Removing this loses btlBossEnemyDead1B4 (MATCH nd0 -> MISMATCH nd12) - measured W296. */
 // FUN_002e4310
 u32 func_002e4310(void)
 {
-  return FUN_002fd4a0();
+  return btlBossIsEventTaskRunning();
 }
 // FUN_002e4330
-u32 func_002e4330(BtlAction* action)
+u32 btlVoiceStartActionEndEvent(BtlAction* action)
 
 {
   void (*callback)(BtlAction* action);
 
-  if (btlBossHasPakTask() == 0) {
+  if (btlBossHasEventTask() == 0) {
     callback = gBtl->voiceInitFunc;
     if (callback != NULL) {
       callback(gBtl->voiceAction);
@@ -1237,14 +1239,14 @@ u32 func_002e4330(BtlAction* action)
 }
 
 // FUN_002e43a0
-u32 func_002e43a0(void)
+u32 btlVoiceUpdateActionEndEvent(void)
 
 {
   u32 (*callback)(BtlAction* action);
   s32 result;
 
   result = 0;
-  if (btlBossHasPakTask() == 0) {
+  if (btlBossHasEventTask() == 0) {
     callback = gBtl->voiceUpdateFunc;
     if (callback != NULL) {
       result = callback(gBtl->voiceAction);
@@ -1256,7 +1258,7 @@ u32 func_002e43a0(void)
     }
   }
   if (result == 0) {
-    result = FUN_002fd4a0();
+    result = btlBossIsEventTaskRunning();
   }
   return result;
 }
@@ -1273,7 +1275,7 @@ u32 func_002e4430(BtlAction* action, s32 skillId, u32 value2)
     if ((entry->flags & 8) == 0)
         return 0;
     value = entry->effectId;
-    FUN_002bfcb0(action, &target, entry->targetKind, entry->targetRange, value);
+    btlTargetSelectionCollectUnits(action, &target, entry->targetKind, entry->targetRange, value);
     if (target.count == 0)
         return 2;
     switch (gBtlSkillTable[skillId].unk_24)
@@ -1285,6 +1287,7 @@ u32 func_002e4430(BtlAction* action, s32 skillId, u32 value2)
     }
     return 0;
 }
+/* Reason code why a skill is useless on the selected targets (buffs already active, no effect), 0 when usable. */
 // FUN_002e4520
 u32 func_002e4520(BtlAction* action, u32 skillId, u32 value)
 {
@@ -1400,6 +1403,7 @@ u32 func_002e47a0(BtlAction* action, s32 skillId, u32 options)
     return 0;
 }
 
+/* Reason code when the acting unit already has the skill's buffs. */
 // FUN_002e4910
 u32 func_002e4910(BtlAction* action, s32 skillId, u32 value)
 {
@@ -2365,6 +2369,8 @@ void func_002e6a20(BtlCamera *camera, f32 duration)
     }
 }
 
+/* Boss camera ATTACK_SHORT init: builds the boss attack frames (func_002e6a20) for a boss target, otherwise defers to
+ * btlCameraInitStateAttackShort. */
 // FUN_002e70b0
 void btlBossCameraInitStateAttackShort(BtlCamera* camera)
 
@@ -2408,6 +2414,8 @@ void btlBossCameraUpdateStateAttackShort(BtlCamera* camera)
   }
 }
 
+/* Boss camera ATTACK_LONG init: builds the attack frames with FUN_002b0280 and turns the actor toward the target
+ * (btlUnitFaceTarget). */
 // FUN_002e7210 MATCHING
 void btlBossCameraInitStateAttackLong(BtlCamera* camera)
 {
@@ -2442,6 +2450,8 @@ void btlBossCameraUpdateStateAttackLong(void)
     return;
 }
 
+/* Boss camera ATTACK_DOWN_P init: picks the B64 camera script by party character (as btlCameraInitStateAttackDownP),
+ * starts it with FUN_002b6bf0 and frames the action; encounter 0x1b4 (Erebus) takes a different path. */
 // FUN_002E7330
 void btlBossCameraInitStateAttackDownP(BtlCamera* camera)
 {
@@ -2451,7 +2461,7 @@ void btlBossCameraInitStateAttackDownP(BtlCamera* camera)
     u16 kind;
     u16 mask;
 
-    if (func_002f8a40(camera->action->target.targetedActions[0]->unit) != 0) {
+    if (btlBossUnitIsBoss(camera->action->target.targetedActions[0]->unit) != 0) {
         camera->phaseTarget = camera->action->target.targetedActions[0];
         unit = camera->action->unit;
         if (unit->genus != UNIT_GENUS_PC) {
@@ -2725,6 +2735,7 @@ void btlBossCameraInitStateSkillExecPc(BtlCamera *camera)
 /* measured: opt_scalarize off takes func_002e7db0 from 131 to 0 edit instructions; retail keeps the perpendicular and view vectors as real stack stores (the P4 twin 0x2266b0 carries the same pragma). */
 #pragma push
 #pragma opt_scalarize off
+/* Build the boss SKILL_EXEC_EC camera key frames. */
 // FUN_002e7db0
 void func_002e7db0(BtlCamera *camera)
 {
@@ -2850,6 +2861,9 @@ void func_002e7db0(BtlCamera *camera)
 }
 #pragma pop
 
+/* Boss camera SKILL_EXEC_EC init: selects a boss-specific camera (voice camera with fixed poses for Akihiko, Junpei,
+ * Ken, Koromaru, Metis, Mitsuru ... boss characters, random choice) or the generic frames, and sets up the action
+ * geometry. */
 // FUN_002e82b0
 void btlBossCameraInitStateSkillExecEc(BtlCamera* camera)
 {
@@ -2878,7 +2892,7 @@ void btlBossCameraInitStateSkillExecEc(BtlCamera* camera)
     case CHAR_MITSURU:
       btlUnit002880e0(work->action->unit->personaUnit, 0);
       work->unit = work->action->unit->personaUnit;
-      work->unk_124 = 1;
+      work->animId = 1;
       break;
     default:
       btlUnit002880e0(work->action->unit->personaUnit, 1);
@@ -2978,6 +2992,8 @@ void btlBossCameraUpdateStateSkillExecEc(BtlCamera* camera)
     }
 }
 
+/* Boss camera COMMAND init: builds the command view key frames (look-at poses, crossfade) and chooses between two
+ * poses with func_002f88c0 (partner unit) and the actor's status. */
 // FUN_002e8820
 void btlBossCameraInitStateCommand(BtlCamera *camera)
 {
@@ -3032,6 +3048,8 @@ void btlBossCameraInitStateCommand(BtlCamera *camera)
     }
 }
 
+/* Boss camera TARGET init: builds the target view key frames from the target genus mask and chooses a pose with
+ * func_002f88c0 (partner unit). */
 // FUN_002e8a40
 void btlBossCameraInitStateTarget(BtlCamera* camera)
 {
@@ -3204,6 +3222,8 @@ void btlBossCameraInitStateAttackSet2(void)
   btlCameraSetCurveDuration(&gBtl->camera, duration);
 }
 
+/* Places the units for encounter 0x1c8 (Cowardly Maya): sets each party and enemy unit's position, formation cell and
+ * slot. */
 // FUN_002e9170
 void btlBossPlaceUnits1C8(void)
 {
@@ -3241,6 +3261,8 @@ void btlBossPlaceUnits1C8(void)
     }
 }
 
+/* Places the units for encounter 0x1a0 (Priestess): party at fixed positions, the Priestess (0x100) and her Muttering
+ * Tiara units (0x113 / 0x114) at theirs, with their formation cells. */
 // FUN_002e92c0
 void btlBossPlaceUnits1A0(void)
 
@@ -3359,6 +3381,8 @@ void btlBossStart1A0(void)
 
 /* Removing this loses btlBossEnemyDead1A0 (MATCH nd0 -> MISMATCH nd14) - measured W161. */
 #pragma opt_loop_invariants on
+/* Defeat scene of encounter 0x1a0 (Priestess): queues the boss archive's formation record, the voice, the Priestess's
+ * animation and camera packets. */
 // FUN_002e95f0
 void btlBossEnemyDead1A0(void)
 {
@@ -3445,8 +3469,9 @@ int btlBossCheck1A0(void)
   return found;
 }
 
+/* Boss hook of btlBossPlaceUnits (Empress, Emperor): puts the party and enemy units at their start positions. */
 // FUN_002e9950
-void func_002e9950(void)
+void btlBossPlaceUnits1A1(void)
 {
   u16 value;
   BtlUnit* unit;
@@ -3493,8 +3518,10 @@ void func_002e9950(void)
 }
 
 #pragma opt_loop_invariants on
+/* Boss hook of btlBossStart (Empress, Emperor): plays the encounter's opening (formation record of the boss pak,
+ * packets). */
 // FUN_002e9ac0
-void func_002e9ac0(void)
+void btlBossStart1A1(void)
 {
   BtlUnit* target;
   void* object;
@@ -3541,8 +3568,10 @@ void func_002e9ac0(void)
 #pragma opt_loop_invariants off
 
 
+/* Init of the boss voice scene of Empress / Emperor: queue the scene packets (voice ADX, formation record, camera)
+ * for the acting boss. */
 // FUN_002e9c20
-void func_002e9c20(BtlAction* action)
+void btlBossVoiceScene1A1Init(BtlAction* action)
 {
     BtlUnit* unit;
     void* object;
@@ -3602,8 +3631,9 @@ void func_002e9c20(BtlAction* action)
     btlFormationReleaseState(object);
 }
 
+/* Update of the boss voice scene of Empress / Emperor: wait for the scene packets, then end the scene. */
 // FUN_002e9f10
-u32 func_002e9f10(BtlAction* action)
+u32 btlBossVoiceScene1A1Update(BtlAction* action)
 {
     BtlPacket* packet;
 
@@ -3639,8 +3669,9 @@ u32 func_002e9f10(BtlAction* action)
     return 1;
 }
 
+/* Boss hook of btlBossPlaceUnits (Hierophant): puts the party and enemy units at their start positions. */
 // FUN_002ea060
-void func_002ea060(void)
+void btlBossPlaceUnits1A2(void)
 {
   BtlUnit* unit1;
   BtlUnit* unit2;
@@ -3689,8 +3720,9 @@ void func_002ea060(void)
 }
 
 #pragma opt_loop_invariants on
+/* Boss hook of btlBossRunEnemyDeadHook (Hierophant): runs the encounter's defeat scene when the boss enemy dies. */
 // FUN_002ea210
-void func_002ea210(void)
+void btlBossEnemyDead1A2(void)
 {
     BtlUnit* target;
     void* object;
@@ -3734,8 +3766,9 @@ void func_002ea210(void)
 #pragma opt_loop_invariants off
 
 
+/* Boss hook of btlBossPlaceUnits (Lovers): puts the party and enemy units at their start positions. */
 // FUN_002ea400
-void func_002ea400(void)
+void btlBossPlaceUnits1A3(void)
 {
   BtlUnit* unit1;
   BtlUnit* unit2;
@@ -3777,8 +3810,9 @@ void func_002ea400(void)
 }
 
 #pragma opt_loop_invariants on
+/* Boss hook of btlBossRunEnemyDeadHook (Lovers): runs the encounter's defeat scene when the boss enemy dies. */
 // FUN_002ea590
-void func_002ea590(void)
+void btlBossEnemyDead1A3(void)
 {
     BtlUnit* target;
     void* object;
@@ -3822,8 +3856,10 @@ void func_002ea590(void)
 #pragma opt_loop_invariants off
 
 
+/* Boss hook of btlBossOnActionCreate (Chariot, Justice, ???): sets the boss unit's flags (and, per encounter, its
+ * persona or turn-order entry) when its action is created. */
 // FUN_002ea780
-void func_002ea780(BtlAction* action)
+void btlBossOnActionCreate1A4(BtlAction* action)
 {
     BtlUnit* unit;
 
@@ -3855,8 +3891,9 @@ void func_002ea780(BtlAction* action)
     }
 }
 
+/* Boss hook of btlBossPlaceUnits (Chariot, Justice, ???): puts the party and enemy units at their start positions. */
 // FUN_002EA860
-void func_002ea860(void)
+void btlBossPlaceUnits1A4(void)
 {
   BtlUnit* unit;
   BtlUnit* enemy;
@@ -3906,8 +3943,9 @@ void func_002ea860(void)
 }
 
 #pragma opt_propagation off
+/* Boss hook of btlBossOnUnitLoad (Chariot, Justice, ???): adjusts the boss units after they are loaded. */
 // FUN_002EAA40
-void func_002eaa40(void)
+void btlBossOnUnitLoad1A4(void)
 {
     BtlUnit* unit;
     BtlUnit* selected;
@@ -3950,7 +3988,7 @@ void func_002eaa40(void)
 void func_002eab70(void)
 
 {
-  func_002e4220(func_002eabf0, func_002eb250, NULL);
+  btlVoiceQueueScene(func_002eabf0, func_002eb250, NULL);
   return;
 }
 
@@ -3958,7 +3996,7 @@ void func_002eab70(void)
 void func_002eabb0(void)
 
 {
-  func_002e4220(func_002eb2c0, func_002eb9e0, NULL);
+  btlVoiceQueueScene(func_002eb2c0, func_002eb9e0, NULL);
   return;
 }
 
@@ -3966,6 +4004,8 @@ void func_002eabb0(void)
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Init of the boss voice scene of the extra '???' unit (char 0x115) of Chariot + Justice: queue the scene packets
+ * (voice ADX, formation record, camera) for the acting boss. */
 // FUN_002eabf0
 void func_002eabf0(BtlAction* unused)
 {
@@ -4034,7 +4074,7 @@ void func_002eabf0(BtlAction* unused)
     btlUnitUpdateIdleAnimFromStatus(units[1], 6);
     func_002e4240(merged);
     formation = btlFormationAllocState(0);
-    btlFormationFormatName(SKILL_SEPARATE, formationName);
+    btlEffectFormatSkillBedPath(SKILL_SEPARATE, formationName);
     effectPacket = btlFormationCreateNamedPacket(formation, formationName, 0);
     effectPacket->actionUID = merged->uid;
     btlPacketRegister(effectPacket, BTLPACKET_TYPE_1);
@@ -4133,6 +4173,7 @@ u32 func_002eb250(BtlAction* action)
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Init of voice scene B of encounter 0x1A4 (Chariot, Justice). */
 // FUN_002eb2c0
 void func_002eb2c0(BtlAction* unused)
 {
@@ -4204,7 +4245,7 @@ void func_002eb2c0(BtlAction* unused)
     btlUnitUpdateIdleAnimFromStatus(merged->unit, 6);
     func_002e4240(merged);
     formation = btlFormationAllocState(0);
-    btlFormationFormatName(SKILL_UNITE, formationName);
+    btlEffectFormatSkillBedPath(SKILL_UNITE, formationName);
     effectPacket = btlFormationCreateNamedPacket(formation, formationName, 0);
     effectPacket->actionUID = merged->uid;
     btlPacketRegister(effectPacket, BTLPACKET_TYPE_1);
@@ -4323,6 +4364,8 @@ u32 func_002eb9e0(BtlAction* action)
 /* measured: func_002eba50 13 -> 0 edits (281/281) with opt_propagation off + opt_pulloutconstants off (opt_propagation on folds current==NULL to action==NULL and permutes $s5/$s6/$s7; opt_propagation off alone is 57 edits / 285 insns). */
 #pragma opt_propagation off
 #pragma opt_pulloutconstants off
+/* Init of the boss voice scene of Chariot / Justice: queue the scene packets (voice ADX, formation record, camera)
+ * for the acting boss. */
 // FUN_002eba50
 void func_002eba50(BtlAction* action)
 {
@@ -4429,6 +4472,7 @@ void func_002eba50(BtlAction* action)
 #pragma pop
 
 #pragma opt_loop_invariants on
+/* Update of the boss voice scene of Chariot / Justice: wait for the scene packets, then end the scene. */
 // FUN_002ebec0
 u32 func_002ebec0(BtlAction* action)
 {
@@ -4473,8 +4517,9 @@ u32 func_002ebec0(BtlAction* action)
 #pragma opt_loop_invariants off
 
 
+/* Boss hook of btlBossPlaceUnits (Hermit): puts the party and enemy units at their start positions. */
 // FUN_002ec000
-void func_002ec000(void)
+void btlBossPlaceUnits1A5(void)
 {
   BtlUnit* unit1;
   BtlUnit* unit2;
@@ -4515,6 +4560,7 @@ void func_002ec000(void)
   return;
 }
 
+/* Boss hook of func_002faa50 (Hermit): adjusts the result of an attack on the boss. */
 // FUN_002ec190
 void func_002ec190(BtlAction* source, BtlAction* target, BtlTargetResult* result)
 {
@@ -4555,8 +4601,9 @@ void func_002ec190(BtlAction* source, BtlAction* target, BtlTargetResult* result
 }
 
 #pragma opt_loop_invariants on
+/* Boss hook of btlBossRunEnemyDeadHook (Hermit): runs the encounter's defeat scene when the boss enemy dies. */
 // FUN_002ec2c0
-void func_002ec2c0(void)
+void btlBossEnemyDead1A5(void)
 {
     BtlUnit* target;
     void* object;
@@ -4600,6 +4647,7 @@ void func_002ec2c0(void)
 #pragma opt_loop_invariants off
 
 
+/* Boss hook of FUN_002fd520 (Hermit): per-frame update of the boss unit. */
 // FUN_002ec4b0
 void func_002ec4b0(BtlUnit* unit)
 {
@@ -4652,8 +4700,9 @@ u32 func_002ec590(void)
   return state;
 }
 
+/* Boss hook of btlBossPlaceUnits (Fortune, Strength): puts the party and enemy units at their start positions. */
 // FUN_002EC5C0
-void func_002ec5c0(void)
+void btlBossPlaceUnits1A6(void)
 {
   BtlUnit* unit;
   BtlUnit* enemy;
@@ -4700,7 +4749,7 @@ void func_002ec5c0(void)
 
 #pragma opt_loop_invariants on
 // FUN_002ec790
-void func_002ec790(void)
+void btlBossStart1A6(void)
 {
     void* object;
     BtlPacket* parent;
@@ -4791,7 +4840,7 @@ void func_002ec990(BtlUnit* unit)
 
 #pragma opt_loop_invariants on
 // FUN_002ecac0
-u32 func_002ecac0(void)
+u32 btlBoss1A6IsStrengthAlive(void)
 {
     BtlUnit* unit;
 
@@ -4817,7 +4866,7 @@ u32 func_002ecb30(BtlAction* action, s16 selection)
     result = datCalcChkBadStatus(action->unit->datUnit, UNIT_BADSTATUS_DIZZY);
     if (result == 0)
     {
-        func_002e4220(btlVoiceResetFadeElapsed, func_002ed360, action);
+        btlVoiceQueueScene(btlVoiceResetFadeElapsed, func_002ed360, action);
     }
     else
     {
@@ -5090,7 +5139,7 @@ void btlVoiceResetFadeElapsed(BtlAction* unused)
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
-/* Retail inlines this search into func_002ed360 with a branch-chosen result (asm 0x2ED3F0: bnez / li 1 / b); it is not func_002ecac0,
+/* Retail inlines this search into func_002ed360 with a branch-chosen result (asm 0x2ED3F0: bnez / li 1 / b); it is not btlBoss1A6IsStrengthAlive,
  * whose `datCalcIsDead(...) == 0` return is materialised with xor/sltiu. */
 static inline u32 btlVoiceLeaderAlive(void)
 {
@@ -5516,6 +5565,8 @@ u32 func_002ed360(BtlAction* action)
 
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Init of the boss voice scene of Fortune / Strength: queue the scene packets (voice ADX, formation record, camera)
+ * for the acting boss. */
 // FUN_002ee640
 void func_002ee640(BtlAction* action)
 {
@@ -5601,6 +5652,7 @@ void func_002ee640(BtlAction* action)
 #pragma opt_lifetimes reset
 #pragma opt_loop_invariants reset
 
+/* Update of the boss voice scene of Fortune / Strength: wait for the scene packets, then end the scene. */
 // FUN_002eea10
 u32 func_002eea10(BtlAction* action)
 {
@@ -5639,8 +5691,10 @@ u32 func_002eea10(BtlAction* action)
 }
 
 
+/* Boss hook of btlBossOnActionCreate (Takaya, Jin): sets the boss unit's flags (and, per encounter, its persona or
+ * turn-order entry) when its action is created. */
 // FUN_002eeb70
-void func_002eeb70(BtlAction* action)
+void btlBossOnActionCreate1A7(BtlAction* action)
 {
     BtlUnit* unit;
 
@@ -5673,8 +5727,9 @@ void func_002eeb70(BtlAction* action)
     }
 }
 
+/* Boss hook of btlBossPlaceUnits (Takaya, Jin): puts the party and enemy units at their start positions. */
 // FUN_002EEC60
-void func_002eec60(void)
+void btlBossPlaceUnits1A7(void)
 {
   BtlUnit* unit;
   BtlUnit* enemy;
@@ -5719,6 +5774,7 @@ void func_002eec60(void)
   }
 }
 
+/* Boss hook of FUN_002fde40 (Takaya, Jin): returns the position the boss action moves to. */
 // FUN_002eee20
 u32 func_002eee20(BtlAction* action, f32* position)
 {
@@ -5781,6 +5837,8 @@ u32 func_002eee20(BtlAction* action, f32* position)
   return result;
 }
 
+/* Init of the boss voice scene of Takaya / Jin: queue the scene packets (voice ADX, formation record, camera) for the
+ * acting boss. */
 // FUN_002ef000
 void func_002ef000(BtlAction* action)
 {
@@ -5858,8 +5916,10 @@ u32 func_002ef250(BtlAction* action)
     return 1;
 }
 
+/* Boss hook of btlBossPlaceUnits (Hanged Man, Statue, Statue, Statue): puts the party and enemy units at their start
+ * positions. */
 // FUN_002EF360
-void func_002ef360(void)
+void btlBossPlaceUnits1A8(void)
 {
   BtlUnit* unit;
   BtlUnit* enemy;
@@ -5922,7 +5982,7 @@ void func_002ef360(void)
 }
 
 // FUN_002ef5a0
-void func_002ef5a0(void)
+void btlBossOnUnitLoad1A8(void)
 {
     BtlUnit* unit;
 
@@ -5952,7 +6012,7 @@ void func_002ef5a0(void)
 /* W212: matched 002e82b0's per-branch playback aggregates plus the retail u32 pointer contract improve nd912/1272 to nd848/1268 (window 1312); residual begins at frame 0xd0 versus retail 0x120. */
 #pragma opt_loop_invariants on
 // FUN_002ef670
-void func_002ef670(void)
+void btlBossStart1A8(void)
 {
   BtlUnit* target;
   void* object;
@@ -5996,10 +6056,10 @@ void func_002ef670(void)
 
 /* W212: template 002f6510 confirms aggregate-based camera math, but this target remains an incomplete reconstruction at nd865/1156 (window 1280); residual begins at frame 0xf0 versus retail 0x130 and retail has 124 bytes of real tail code, so no honest local transfer was kept. */
 
-/* Removing this loses FUN_002ef7e0 (MATCH nd0 -> MISMATCH nd14) - measured W161. */
+/* Removing this loses btlBossEnemyDead1A8 (MATCH nd0 -> MISMATCH nd14) - measured W161. */
 #pragma opt_loop_invariants on
 // FUN_002ef7e0
-void func_002ef7e0(void)
+void btlBossEnemyDead1A8(void)
 {
     BtlUnit* target;
     void* object;
@@ -6084,6 +6144,7 @@ int func_002ef9d0(void)
   return found;
 }
 
+/* Boss hook of FUN_002fd520 (Hanged Man, Statue, Statue, Statue): per-frame update of the boss unit. */
 // FUN_002efb40
 void func_002efb40(BtlUnit* unit)
 {
@@ -6139,7 +6200,7 @@ u32 func_002f0e30(BtlAction* action);
 void func_002efc90(BtlAction* action)
 
 {
-  func_002e4220(func_002efe50, func_002f0580, action);
+  btlVoiceQueueScene(func_002efe50, func_002f0580, action);
   return;
 }
 
@@ -6147,7 +6208,7 @@ void func_002efc90(BtlAction* action)
 void func_002efcd0(BtlAction* action)
 
 {
-  func_002e4220(func_002f05f0, func_002f0e30, action);
+  btlVoiceQueueScene(func_002f05f0, func_002f0e30, action);
   return;
 }
 
@@ -6200,6 +6261,7 @@ u32 func_002efdb0(void* data)
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Init of summon voice scene A. */
 // FUN_002efe50
 void func_002efe50(BtlAction* action)
 {
@@ -6388,6 +6450,7 @@ u32 func_002f0580(BtlAction* action)
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Init of summon voice scene B. */
 // FUN_002f05f0
 void func_002f05f0(BtlAction* action)
 {
@@ -6790,8 +6853,9 @@ u32 func_002f14a0(BtlAction* action)
 }
 #pragma pop
 
+/* Boss hook of btlBossPlaceUnits (Chidori): puts the party and enemy units at their start positions. */
 // FUN_002f1680
-void func_002f1680(void)
+void btlBossPlaceUnits1A9(void)
 
 {
   BtlUnit* unit1;
@@ -6836,8 +6900,9 @@ void func_002f1680(void)
 }
 
 #pragma opt_loop_invariants on
+/* Boss hook of btlBossRunEnemyDeadHook (Chidori): runs the encounter's defeat scene when the boss enemy dies. */
 // FUN_002f1810
-void func_002f1810(void)
+void btlBossEnemyDead1A9(void)
 {
   BtlUnit* target;
   void* object;
@@ -6878,8 +6943,9 @@ void func_002f1810(void)
 }
 #pragma opt_loop_invariants off
 
+/* Boss hook of btlBossPlaceUnits (Jin): puts the party and enemy units at their start positions. */
 // FUN_002f19d0
-void func_002f19d0(void)
+void btlBossPlaceUnits1AA(void)
 {
   BtlUnit* unit1;
   BtlUnit* unit2;
@@ -6921,6 +6987,7 @@ void func_002f19d0(void)
   }
   return;
 }
+/* Boss hook of FUN_002fde40 (Jin): returns the position the boss action moves to. */
 // FUN_002f1b60
 u32 func_002f1b60(BtlAction* action, f32* position)
 {
@@ -6984,8 +7051,9 @@ u32 func_002f1b60(BtlAction* action, f32* position)
 }
 
 #pragma opt_loop_invariants on
+/* Boss hook of btlBossRunEnemyDeadHook (Jin): runs the encounter's defeat scene when the boss enemy dies. */
 // FUN_002f1d40
-void func_002f1d40(void)
+void btlBossEnemyDead1AA(void)
 {
   BtlUnit* target;
   void* object;
@@ -7027,8 +7095,9 @@ void func_002f1d40(void)
 #pragma opt_loop_invariants off
 
 
+/* Boss hook of btlBossPlaceUnits (Takaya): puts the party and enemy units at their start positions. */
 // FUN_002f1f00
-void func_002f1f00(void)
+void btlBossPlaceUnits1AB(void)
 
 {
   BtlUnit* unit1;
@@ -7072,8 +7141,9 @@ void func_002f1f00(void)
   return;
 }
 #pragma opt_loop_invariants on
+/* Boss hook of btlBossRunEnemyDeadHook (Takaya): runs the encounter's defeat scene when the boss enemy dies. */
 // FUN_002f2090
-void func_002f2090(void)
+void btlBossEnemyDead1AB(void)
 {
   BtlUnit* target;
   void* object;
@@ -7115,8 +7185,9 @@ void func_002f2090(void)
 #pragma opt_loop_invariants off
 
 
+/* Boss hook of btlBossPlaceUnits (Nyx Avatar): puts the party and enemy units at their start positions. */
 // FUN_002f2250
-void func_002f2250(void)
+void btlBossPlaceUnits1AC(void)
 {
   BtlUnit* unit1;
   BtlUnit* unit2;
@@ -7162,7 +7233,7 @@ u32 func_002f23d0(void* data)
   return 1;
 }
 
-/* Removing this loses FUN_002ea210 (MATCH nd0 -> MISMATCH nd14) - measured W161. */
+/* Removing this loses btlBossEnemyDead1A2 (MATCH nd0 -> MISMATCH nd14) - measured W161. */
 // FUN_002F2410
 u32 func_002f2410(void* data)
 {
@@ -7175,14 +7246,14 @@ u32 func_002f2410(void* data)
 void func_002f2450(BtlAction* action)
 {
   gBtl->bossSlots[2].value = action->turnCount;
-  func_002e4220(func_002f2550, func_002f2840, action);
+  btlVoiceQueueScene(func_002f2550, func_002f2840, action);
 }
 
-/* Removing this loses FUN_002ea590 (MATCH nd0 -> MISMATCH nd14) - measured W161. */
+/* Removing this loses btlBossEnemyDead1A3 (MATCH nd0 -> MISMATCH nd14) - measured W161. */
 // FUN_002f2490
 void func_002f2490(BtlAction* action)
 {
-  func_002e4220(func_002f2890, func_002f2b40, action);
+  btlVoiceQueueScene(func_002f2890, func_002f2b40, action);
 }
 // FUN_002F24D0
 u32 func_002f24d0(void)
@@ -7233,6 +7304,7 @@ extern const RwV3d gBtlVoiceCam66EndAt;
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Init of voice scene A of encounter 0x1AC. */
 // FUN_002f2550
 void func_002f2550(BtlAction* action)
 {
@@ -7472,7 +7544,7 @@ void func_002f2b90(BtlAction* action)
     packet->parentUID = camPacket->uid;
     packet->actionUID = actionUID;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
-    btlFormationFormatName(skillId, formationName);
+    btlEffectFormatSkillBedPath(skillId, formationName);
     effectPacket = btlFormationCreateNamedPacket(formationB, formationName, 0);
     effectPacket->waitType = 4;
     effectPacket->parentUID = camPacket->uid;
@@ -7647,7 +7719,7 @@ u32 func_002f3520(BtlAction* action)
 
 /* Removing this loses FUN_002ebec0 (MATCH nd0 -> MISMATCH nd42) - measured W161. */
 // FUN_002f3670
-void func_002f3670(BtlAction* action)
+void btlBossOnActionCreate1AD(BtlAction* action)
 {
     BtlUnit* unit;
 
@@ -7674,8 +7746,9 @@ void func_002f3670(BtlAction* action)
         }
     }
 }
+/* Boss hook of btlBossPlaceUnits (Nyx): puts the party and enemy units at their start positions. */
 // FUN_002f3760
-void func_002f3760(void)
+void btlBossPlaceUnits1AD(void)
 {
     BtlUnit* unit;
     RwV3d position;
@@ -7706,7 +7779,7 @@ void func_002f3760(void)
 
 #pragma opt_loop_invariants on
 // FUN_002f3840
-void func_002f3840(void)
+void btlBossEnemyDead1AD(void)
 {
     BtlUnit* source;
     BtlUnit* target;
@@ -7741,14 +7814,14 @@ void func_002f3840(void)
     packet = btlFormationCreatePacket(object, source, target, 0, 0x200);
     btlPacketRegister(packet, BTLPACKET_TYPE_3D);
 
-    packet = btlEffectCreateMessagePacket(&gBtlWhite, 0xc);
+    packet = btlEffectCreateFadeOutPacket(&gBtlWhite, 0xc);
     packet->preUpdateDelay = 0xe5;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
     btlFormationReleaseState(object);
 }
 #pragma opt_loop_invariants off
 
-/* Removing this loses FUN_002ec2c0 (MATCH nd0 -> MISMATCH nd14) - measured W161. */
+/* Removing this loses btlBossEnemyDead1A5 (MATCH nd0 -> MISMATCH nd14) - measured W161. */
 
 // FUN_002f39b0
 void func_002f39b0(BtlAction* action)
@@ -7760,7 +7833,7 @@ void func_002f39b0(BtlAction* action)
     currentAction = btlOrderGetActionPlaying();
     if (currentAction != NULL) {
         if (currentAction->target.specificId == 0x157) {
-            func_002e4220(func_002f4410, func_002f4480, action);
+            btlVoiceQueueScene(func_002f4410, func_002f4480, action);
         } else {
             unit = currentAction->unit;
             if (unit->genus == UNIT_GENUS_EC && unit->charId == CHAR_NYX) {
@@ -7768,7 +7841,7 @@ void func_002f39b0(BtlAction* action)
                 if (*phase == 0) {
                     (*phase)++;
                 } else {
-                    func_002e4220(func_002f3a80, func_002f43a0, action);
+                    btlVoiceQueueScene(func_002f3a80, func_002f43a0, action);
                 }
             }
         }
@@ -7783,6 +7856,7 @@ extern const f32 gBtlVoiceCamPhaseFrames[];
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Init of the Nyx (1AD) voice scene. */
 // FUN_002f3a80
 void func_002f3a80(BtlAction* action)
 {
@@ -7900,7 +7974,7 @@ void func_002f3a80(BtlAction* action)
     packet->parentUID = chain->uid;
     packet->actionUID = actionUID;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
-    btlFormationFormatName(skillId, formationName);
+    btlEffectFormatSkillBedPath(skillId, formationName);
     effectPacket = btlFormationCreateNamedPacket(formation, formationName, 0);
     effectPacket->waitType = 4;
     effectPacket->parentUID = chain->uid;
@@ -8051,9 +8125,9 @@ u32 func_002f4480(BtlAction* action)
     return 0;
 }
 
-/* Removing this loses FUN_002ec790 (MATCH nd0 -> MISMATCH nd32) - measured W161. */
+/* Removing this loses btlBossStart1A6 (MATCH nd0 -> MISMATCH nd32) - measured W161. */
 // FUN_002f4490
-void func_002f4490(BtlAction* action)
+void btlBossOnActionCreate1AE(BtlAction* action)
 {
     BtlUnit* unit;
 
@@ -8083,7 +8157,7 @@ void func_002f4490(BtlAction* action)
     }
 }
 // FUN_002f4540
-void func_002f4540(void)
+void btlBossPlaceUnits1AE(void)
 {
   BtlUnit* unit1;
   BtlUnit* unit2;
@@ -8124,10 +8198,11 @@ void func_002f4540(void)
   return;
 }
 
-/* Removing this loses FUN_002ecac0 (MATCH nd0 -> MISMATCH nd14) - measured W161. */
+/* Removing this loses btlBoss1A6IsStrengthAlive (MATCH nd0 -> MISMATCH nd14) - measured W161. */
 #pragma opt_loop_invariants on
+/* Boss hook of btlBossRunEnemyDeadHook (Elizabeth): runs the encounter's defeat scene when the boss enemy dies. */
 // FUN_002f46d0
-void func_002f46d0(void)
+void btlBossEnemyDead1AE(void)
 {
   BtlUnit* target;
   void* object;
@@ -8168,8 +8243,10 @@ void func_002f46d0(void)
 }
 #pragma opt_loop_invariants off
 
+/* Boss hook of btlBossOnActionCreate (Metis): sets the boss unit's flags (and, per encounter, its persona or
+ * turn-order entry) when its action is created. */
 // FUN_002f4890
-void func_002f4890(BtlAction* action)
+void btlBossOnActionCreate1AF(BtlAction* action)
 {
     BtlUnit* unit;
 
@@ -8199,8 +8276,9 @@ void func_002f4890(BtlAction* action)
     }
 }
 
+/* Boss hook of btlBossPlaceUnits (Metis): puts the party and enemy units at their start positions. */
 // FUN_002f4950
-void func_002f4950(void)
+void btlBossPlaceUnits1AF(void)
 {
     RwV3d position;
     BtlUnit* unit;
@@ -8233,8 +8311,9 @@ void func_002f4950(void)
 }
 
 #pragma opt_loop_invariants on
+/* Boss hook of btlBossRunEnemyDeadHook (Metis): runs the encounter's defeat scene when the boss enemy dies. */
 // FUN_002f4a40
-void func_002f4a40(void)
+void btlBossEnemyDead1AF(void)
 {
   BtlUnit* target;
   void* object;
@@ -8275,8 +8354,10 @@ void func_002f4a40(void)
 }
 #pragma opt_loop_invariants off
 
+/* Boss hook of btlBossOnActionCreate (???): sets the boss unit's flags (and, per encounter, its persona or turn-order
+ * entry) when its action is created. */
 // FUN_002f4c00
-void func_002f4c00(BtlAction* action)
+void btlBossOnActionCreate1B0(BtlAction* action)
 {
     BtlUnit* unit;
 
@@ -8303,8 +8384,9 @@ void func_002f4c00(BtlAction* action)
     }
 }
 
+/* Boss hook of btlBossPlaceUnits (???): puts the party and enemy units at their start positions. */
 // FUN_002f4ce0
-void func_002f4ce0(void)
+void btlBossPlaceUnits1B0(void)
 {
     VoiceXZ positions[3] = {{-350.0f, 50.0f}, {130.0f, 200.0f},
                             {350.0f, 50.0f}};
@@ -8354,7 +8436,7 @@ void func_002f4ce0(void)
 
 #pragma opt_loop_invariants on
 // FUN_002f4e70
-void func_002f4e70(void)
+void btlBossEnemyDead1B0(void)
 {
   BtlUnit* target;
   void* object;
@@ -8486,8 +8568,10 @@ u32 func_002f5320(void)
   return gBtl->unk_b58;
 }
 
+/* Boss hook of btlBossOnActionCreate (Akihiko, Ken / Junpei, Koromaru / Yukari, Mitsuru): sets the boss unit's flags
+ * (and, per encounter, its persona or turn-order entry) when its action is created. */
 // FUN_002F5330
-void func_002f5330(BtlAction* action)
+void btlBossOnActionCreate1B1To1B3(BtlAction* action)
 {
   BtlUnit* unit;
   u16 flags;
@@ -8534,8 +8618,10 @@ void func_002f5330(BtlAction* action)
   return;
 }
 
+/* Boss hook of btlBossPlaceUnits (Akihiko, Ken / Junpei, Koromaru / Yukari, Mitsuru): puts the party and enemy units
+ * at their start positions. */
 // FUN_002f5490
-void func_002f5490(void)
+void btlBossPlaceUnits1B1To1B3(void)
 {
   BtlUnit* unit;
   RwV3d position;
@@ -8595,6 +8681,8 @@ void func_002f5490(void)
   }
 }
 
+/* Init of the boss voice scene of the SEES party members (Akihiko, Ken, Junpei, Koromaru, Yukari, Mitsuru): queue the
+ * scene packets (voice ADX, formation record, camera) for the acting boss. */
 // FUN_002f5660
 void func_002f5660(BtlAction* action)
 {
@@ -8670,8 +8758,10 @@ u32 func_002f5870(BtlAction* action)
     return 1;
 }
 
+/* Boss hook of btlBossOnActionCreate (Erebus, 0F2): sets the boss unit's flags (and, per encounter, its persona or
+ * turn-order entry) when its action is created. */
 // FUN_002f5980
-void func_002f5980(BtlAction* action)
+void btlBossOnActionCreate1B4(BtlAction* action)
 {
     BtlUnit* unit;
 
@@ -8703,7 +8793,7 @@ void func_002f5980(BtlAction* action)
 }
 
 // FUN_002f5a70
-void func_002f5a70(void)
+void btlBossPlaceUnits1B4(void)
 
 {
   BtlUnit* unit1;
@@ -8793,8 +8883,8 @@ void func_002f5bf0(BtlAction* action,BtlAction* action2,BtlTargetResult* result)
       }
     }
   }
-  if ((start) && ((busy = func_002e4250()) == 0)) {
-    func_002e4220(func_002f6840, func_002f6ab0, actor);
+  if ((start) && ((busy = btlVoiceHasQueuedScene()) == 0)) {
+    btlVoiceQueueScene(func_002f6840, func_002f6ab0, actor);
   }
   return;
 }
@@ -8861,8 +8951,9 @@ void func_002f5d80(BtlUnit* unit)
 #pragma opt_lifetimes reset
 
 #pragma opt_loop_invariants on
+/* Boss hook of btlBossRunEnemyDeadHook (Erebus, 0F2): runs the encounter's defeat scene when the boss enemy dies. */
 // FUN_002f6120
-void func_002f6120(void)
+void btlBossEnemyDead1B4(void)
 {
   BtlUnit* target;
   void* object;
@@ -8901,13 +8992,14 @@ void func_002f6120(void)
   btlPacketRegister(packet, 0);
   packet = btlFormationCreatePacket(object, target, target, 0, 0x200);
   btlPacketRegister(packet, 2);
-  packet = btlEffectCreateMessagePacket(&gBtlWhite, 0x18);
+  packet = btlEffectCreateFadeOutPacket(&gBtlWhite, 0x18);
   packet->preUpdateDelay = 200;
   btlPacketRegister(packet, 1);
   btlFormationReleaseState(object);
 }
 #pragma opt_loop_invariants off
 
+/* Boss OWN camera: use the fixed Erebus camera poses (random order), 0 for other units. */
 // FUN_002F6330
 u32 func_002f6330(BtlCamera *camera)
 {
@@ -8948,6 +9040,7 @@ u32 func_002f6330(BtlCamera *camera)
   return 1;
 }
 
+/* Boss SKILL_RECITE_E camera: key frames for Erebus's special skills. */
 // FUN_002F6510
 u32 func_002f6510(BtlCamera *camera)
 {
@@ -9026,6 +9119,8 @@ u32 func_002f6510(BtlCamera *camera)
 }
 
 #pragma opt_loop_invariants on
+/* Init of the boss voice scene of Erebus: queue the scene packets (voice ADX, formation record, camera) for the
+ * acting boss. */
 // FUN_002f6840
 void func_002f6840(BtlAction* action)
 {
@@ -9089,6 +9184,7 @@ void func_002f6840(BtlAction* action)
 #pragma opt_loop_invariants off
 
 
+/* Update of the boss voice scene of Erebus: wait for the scene packets, then end the scene. */
 // FUN_002f6ab0
 u32 func_002f6ab0(BtlAction* action)
 {
@@ -9153,6 +9249,8 @@ u32 func_002f6c20(void)
   return state;
 }
 
+/* Map a boss character id to its index in the boss animation-record table (D_007CE4C0: BtlBossAnimRecord), -1 when
+ * the character has none. */
 // FUN_002f6c50
 s32 func_002f6c50(u16 charId)
 {
@@ -9218,8 +9316,10 @@ s32 func_002f6c50(u16 charId)
     return animation;
 }
 
+/* Initialise the boss encounter state: per-encounter battle flags and script data, and the indices of its
+ * AI_EVENT_xxx script procedures. */
 // FUN_002f6e00
-void btlBoss002f6e00(void)
+void btlBossInitEncounter(void)
 
 {
   u16 value2;
@@ -9467,14 +9567,14 @@ void btlBoss002f6e00(void)
 
   sprintf(value,"AI_EVENT_%03X_BTLSTART",gBtl->startInfo.enmUnits->encountId);
   value3 = scrFindPrcdIdxByName(gBtlEcAiScript, value);
-  gBtl->bossFile[0] = value3;
+  gBtl->bossEventProcedure[0] = value3;
   sprintf(value,"AI_EVENT_%03X_ACTSTART",gBtl->startInfo.enmUnits->encountId);
   value3 = scrFindPrcdIdxByName(gBtlEcAiScript, value);
-  gBtl->bossFile[1] = value3;
+  gBtl->bossEventProcedure[1] = value3;
   sprintf(value,"AI_EVENT_%03X_ACTEND",gBtl->startInfo.enmUnits->encountId);
   value3 = scrFindPrcdIdxByName(gBtlEcAiScript, value);
-  gBtl->bossFile[2] = value3;
-  gBtl->bossPakTask = 0;
+  gBtl->bossEventProcedure[2] = value3;
+  gBtl->bossEventTask = 0;
   return;
 }
 

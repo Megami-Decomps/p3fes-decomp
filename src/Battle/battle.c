@@ -54,7 +54,7 @@ u32 btlDestroy();
 void btlMain0029dfb0(void);
 void btlMain0029e370(void);
 void btlUnitReleaseAll(void);
-void func_002bb770(void);
+void btlEffectReleaseAllNodes(void);
 void btlReleaseSoundBank(void);
 void func_002dcd20(void);
 void btlBossReleasePak(void);
@@ -241,9 +241,9 @@ void btlCreate()
 
     btlTargetResetRouteSearch();
     btlPacket0027edf0();
-    btlCamera002a4a70();
+    btlCameraInit();
     btlSoundReset();
-    btlVoice002e2f30();
+    btlVoiceInit();
     btlFormation002bb760();
     btlOrderInit();
     btlMainSetStateNon();
@@ -270,10 +270,10 @@ u32 btlDestroy()
     btlUnitReleaseAll();
     btlMain0029e370();
     btlMain0029dfb0();
-    func_002bb770();
+    btlEffectReleaseAllNodes();
     btlVoiceFreePlaybackBuffers();
     func_002dcd20();
-    FUN_002a4c20();
+    btlCameraFreeCurveSpline();
     btlReleaseSoundBank();
     func_002bf980();
     btlBossReleasePak();

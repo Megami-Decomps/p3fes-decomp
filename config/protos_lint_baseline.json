@@ -3,7 +3,6 @@
  "src/Battle/btlCamera.c": 3,
  "src/Battle/btlMain.c": 3,
  "src/Battle/btlSupport.c": 2,
- "src/Battle/btlTarget.c": 1,
  "src/Event/mt_evtCustomEvent.c": 2,
  "src/Event/mt_evtMain.c": 5,
  "src/Event/mt_evtMenu.c": 7,

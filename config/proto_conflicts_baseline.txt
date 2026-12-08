@@ -60,6 +60,8 @@ btlEffectFreeEntry | 1
 btlMainBlendCameraKeyFrames | 1
 btlMainCurveSetFourPoses | 1
 btlTargetQuatAngle | 1
+btlTargetSelectionCollectForSkill | 2
+btlTargetSelectionCollectUnits | 3
 comuDataClearList | 1
 comuDataGetLinkResourceId | 1
 comuDataGetLinkType | 1
@@ -115,8 +117,6 @@ func_00283fe0 | 1
 func_002ba3a0 | 1
 func_002ba900 | 1
 func_002bfc50 | 1
-func_002bfcb0 | 3
-func_002bff60 | 2
 func_002c5fc0 | 1
 func_002d1de0 | 1
 func_002d1f30 | 1

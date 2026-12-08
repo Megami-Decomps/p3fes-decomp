@@ -9,9 +9,9 @@ s16 func_002f8eb0(BtlUnit* unit, s16 index);
 u32 FUN_002fd7c0(void);
 void FUN_002fd820(void);
 s32 FUN_002fdbb0(BtlAction* action, BtlUnit* unit);
-u32 func_002f9c10(BtlAction* action);
-void func_002fa510(BtlAction* action, u32 phase);
-u32 FUN_002fd4a0(void);
+u32 btlBossOnActionCreate(BtlAction* action);
+void btlBossRegisterVoiceScene(BtlAction* action, u32 phase);
+u32 btlBossIsEventTaskRunning(void);
 void FUN_002fd520(BtlUnit* unit);
 u32 FUN_002fd660(void);
 void FUN_002fd8a0(BtlAction* action);
@@ -28,7 +28,7 @@ u32 btlBossPlaceUnits(void);
 
 u32 btlBossRunEnemyDeadHook(void);
 
-u32 btlBossHasPakTask(void);
+u32 btlBossHasEventTask(void);
 
 u32 func_002fcaa0(BtlAction* action, struct BtlFormationState** outSlots);
 

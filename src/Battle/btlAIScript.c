@@ -88,18 +88,18 @@ typedef struct BtlFormationDispatchWork {
     u32 arg2;
 } BtlFormationDispatchWork;
 
-extern void func_002bfcb0(BtlAction *action,BtlTargetSelection *selection,u32 sideFlags,u32 filterFlags,u32 statusMask);
-extern u16 func_002bff60(BtlAction* action, BtlTargetSelection* selection, u16 skillId, s32 keepSides);
+extern void btlTargetSelectionCollectUnits(BtlAction *action,BtlTargetSelection *selection,u32 sideFlags,u32 filterFlags,u32 statusMask);
+extern u16 btlTargetSelectionCollectForSkill(BtlAction* action, BtlTargetSelection* selection, u16 skillId, s32 keepSides);
 // Typed alias for callers that consume the helper's full 16-bit result.
 u32 btlCond_MYID(BtlAction* action, u32 conditionValue);
-extern u32 func_002c2ed0(BtlAction* action, s32 element, int flag);
+extern u32 btlAICommandNomalCheck(BtlAction* action, s32 element, int flag);
 extern u32 btlCond_MYHOJO(BtlAction* action, u32 selector);
 typedef struct BtlTargetRank
 {
     BtlAction* action;
     f32 ratio;
 } BtlTargetRank;
-extern u8 D_00696FA0[];
+extern u8 gBtlAiCandidateRankWeights[];
 // The caller passes two 32-bit resource identifiers.
 
 
@@ -369,7 +369,7 @@ s32 btlCond_ENWEAK_PAI(BtlAction *action, u32 value) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080(action, value, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 6, btlCond_MYWEAK);
+    return (int)btlAICommandAnySideUnitMatches(action, value, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 6, btlCond_MYWEAK);
 }
 #pragma pop
 
@@ -384,7 +384,7 @@ s32 btlCond_ENWEAK_ST_PAI(BtlAction *action, u32 value) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080(action, value, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 6, btlCond_MYWEAK);
+    return (int)btlAICommandAnySideUnitMatches(action, value, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 6, btlCond_MYWEAK);
 }
 #pragma pop
 
@@ -401,7 +401,7 @@ s32 btlCond_ENWEAK_DW_PAI(BtlAction* action, u32 value)
   } else {
       shift = 0;
   }
-  return (int)func_002c1080(action, value, (u32)(1 << (shift & 0xffff) & 0xffff), 0x80000, 7, btlCond_MYWEAK);
+  return (int)btlAICommandAnySideUnitMatches(action, value, (u32)(1 << (shift & 0xffff) & 0xffff), 0x80000, 7, btlCond_MYWEAK);
 }
 #pragma pop
 
@@ -462,9 +462,9 @@ u32 btlCond_MYATTRSKIL(BtlAction* action, u32 option)
 /* W416 triage: retail offsets 0xF4/0xF8 and ours have the same 0x18 extension pair; layout-only, no width edit retained. */
 #pragma push
 #pragma opt_loop_invariants on
-/* measured: func_002c2ed0 nd 56 -> 0 with loop invariants on (the three skill ids and the limit stay in registers across the scan). */
+/* measured: btlAICommandNomalCheck nd 56 -> 0 with loop invariants on (the three skill ids and the limit stay in registers across the scan). */
 // FUN_002C2ED0
-u32 func_002c2ed0(BtlAction* action, s32 element, int flag)
+u32 btlAICommandNomalCheck(BtlAction* action, s32 element, int flag)
 {
     BtlUnit* unit;
     s32 elementFlags;
@@ -473,7 +473,7 @@ u32 func_002c2ed0(BtlAction* action, s32 element, int flag)
     u16 index;
 
     unit = action->unit;
-    if (unit->genus == UNIT_GENUS_EC && func_002e3350(action, (s16)element) == 0 && datIsCharIdBitSet(unit->charId) == 0) {
+    if (unit->genus == UNIT_GENUS_EC && btlAnalyzeIsElementKnown(action, (s16)element) == 0 && datIsCharIdBitSet(unit->charId) == 0) {
         return 1;
     }
     elementFlags = datCalcGetElementBit(element);
@@ -513,13 +513,13 @@ u32 func_002c2ed0(BtlAction* action, s32 element, int flag)
 // FUN_002C30F0
 u32 btlCond_MYNOMAL(BtlAction* action, u32 skillId)
 {
-    return func_002c2ed0(action, skillId, 1);
+    return btlAICommandNomalCheck(action, skillId, 1);
 }
 
 // FUN_002C3120
 u32 btlAICommandNomalCheckNoGate(BtlAction* action, u32 skillId)
 {
-    return func_002c2ed0(action, skillId, 0);
+    return btlAICommandNomalCheck(action, skillId, 0);
 }
 
 #pragma push
@@ -533,7 +533,7 @@ s32 btlCond_ENNOMAL(BtlAction *action, u32 value) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080(action, value, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0xA, btlCond_MYNOMAL);
+    return (int)btlAICommandAnySideUnitMatches(action, value, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x80000, 0xA, btlCond_MYNOMAL);
 }
 #pragma pop
 
@@ -548,7 +548,7 @@ s32 btlCond_ENNOMAL_ST(BtlAction *action, u32 value) {
     } else {
         shift = 0;
     }
-    return (int)func_002c1080(action, value, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0xA, btlCond_MYNOMAL);
+    return (int)btlAICommandAnySideUnitMatches(action, value, (u32)((1 << (shift & 0xffff)) & 0xffff), 0x180000, 0xA, btlCond_MYNOMAL);
 }
 #pragma pop
 
@@ -565,7 +565,7 @@ s32 btlCond_ENNOMAL_DW(BtlAction* action, u32 value)
   } else {
       shift = 0;
   }
-  return (int)func_002c1080(action, value, (u32)(1 << (shift & 0xffff) & 0xffff), 0x80000, 0xb, btlCond_MYNOMAL);
+  return (int)btlAICommandAnySideUnitMatches(action, value, (u32)(1 << (shift & 0xffff) & 0xffff), 0x80000, 0xb, btlCond_MYNOMAL);
 }
 #pragma pop
 
@@ -595,6 +595,8 @@ u32 btlCond_SLIP(BtlAction* action)
 #pragma push
 /* Removing this loses btlCond_ENOVERLV (MATCH nd0 -> MISMATCH nd148) - measured W161. */
 #pragma opt_rebuildconditionals off
+/* AI condition ENOVERLV (kind 70): true when an active unit of the opposing genus is at least `levelGap` levels above
+ * the acting unit. */
 // FUN_002C3300
 u32 btlCond_ENOVERLV(BtlAction *action, u32 levelGap)
 {
@@ -650,8 +652,8 @@ u32 btlAICommandSelectCandidates(BtlAction *action, u32 selector, u32 excludedFl
 
     flags = options;
     if ((flags & 0x20) != 0) {
-        func_002bfcb0(action, &action->selection, 2, 0, 0);
-    } else if (func_002bff60(action, &action->selection, action->target.specificId, 0) != 0) {
+        btlTargetSelectionCollectUnits(action, &action->selection, 2, 0, 0);
+    } else if (btlTargetSelectionCollectForSkill(action, &action->selection, action->target.specificId, 0) != 0) {
         u16 initialIndex;
 
         for (initialIndex = 0; initialIndex < action->selection.count; initialIndex++) {
@@ -678,7 +680,7 @@ u32 btlAICommandSelectCandidates(BtlAction *action, u32 selector, u32 excludedFl
             if ((loopFlags == 0 ||
                  ((requireFlag == 0 || datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_DOWN) != 0) &&
                   (requireActive == 0 || unit->genus != UNIT_GENUS_EC ||
-                   func_002e3350(candidate, (s16)selector) != 0 ||
+                   btlAnalyzeIsElementKnown(candidate, (s16)selector) != 0 ||
                    datIsCharIdBitSet(unit->charId) != 0) &&
                   (requireOrder == 0 || func_002c5030(action, candidate, 0, 0) >= 0))) &&
                 datCalcChkBadStatus(unit->datUnit, excludedFlags) == 0 &&
@@ -747,7 +749,7 @@ u32 btlAICommandPickAi(BtlAction* action, u32 selector)
     u16 randomWeight;
     s32 skillOffset;
 
-    classification = func_002bff60(action, &action->selection, action->target.specificId, 0);
+    classification = btlTargetSelectionCollectForSkill(action, &action->selection, action->target.specificId, 0);
     if (classification != 0) {
         for (copyIndex = 0; copyIndex < action->selection.count; copyIndex++) {
             action->target.targetedActions[copyIndex] = action->selection.entries[copyIndex];
@@ -820,7 +822,7 @@ u32 btlAICommandPickAi(BtlAction* action, u32 selector)
             totalWeight = 0;
             weightedIndex = 0;
             while (weightedIndex < (u16)candidateCount) {
-                totalWeight += D_00696FA0[4 * (u16)candidateCount - 4 + weightedIndex];
+                totalWeight += gBtlAiCandidateRankWeights[4 * (u16)candidateCount - 4 + weightedIndex];
                 if (totalWeight >= randomWeight) {
                     break;
                 }
@@ -850,7 +852,7 @@ u32 btlAICommandPickHpMin(BtlAction* action)
   u32 lowest;
   u16 stat;
 
-  available = func_002bff60(action,&action->selection,action->target.specificId,0);
+  available = btlTargetSelectionCollectForSkill(action,&action->selection,action->target.specificId,0);
   if (available != 0) {
     copyIndex = 0;
     while (copyIndex < action->selection.count) {
@@ -894,7 +896,7 @@ u32 btlAICommandPickLvMin(BtlAction* action)
   u16 best;
   u16 score;
 
-  result = func_002bff60(action,&action->selection,action->target.specificId,0);
+  result = btlTargetSelectionCollectForSkill(action,&action->selection,action->target.specificId,0);
   if (result != 0) {
     for (copyIndex = 0; copyIndex < action->selection.count; copyIndex++) {
       /* element address as a pointer value: retail adds base + scaled index (matching-levers E.5) */
@@ -951,6 +953,7 @@ u32 btlAICommandPickMine(BtlAction *action)
     return 1;
 }
 
+/* AI pick MYAI: targets a random living same-side unit other than the actor (the actor itself when it is alone). */
 // FUN_002C3F00
 u32 btlAICommandPickMyAi(BtlAction* action)
 {
@@ -1026,7 +1029,7 @@ u32 btlAICommandPickAiRev(BtlAction* action)
   u16 result;
   u16 index;
 
-  result = func_002bff60(action,&action->selection,action->target.specificId,1);
+  result = btlTargetSelectionCollectForSkill(action,&action->selection,action->target.specificId,1);
   if (result != 0) {
     for (index = 0; index < action->selection.count; index++) {
       /* element address as a pointer value: retail adds base + scaled index (matching-levers E.5) */
@@ -1050,7 +1053,7 @@ u32 btlAICommandPickAppoint(BtlAction* action,u32 selector)
   u16 available;
   u16 index;
 
-  available = func_002bff60(action,&action->selection,action->target.specificId,0);
+  available = btlTargetSelectionCollectForSkill(action,&action->selection,action->target.specificId,0);
   if (available != 0) {
     for (index = 0; index < action->selection.count; index++) {
       /* element address as a pointer value: retail adds base + scaled index (matching-levers E.5) */
@@ -1154,7 +1157,7 @@ u32 btlAICommandPickRnd(BtlAction* action)
   u16 result;
   u16 index;
 
-  result = func_002bff60(action,&action->selection,action->target.specificId,0);
+  result = btlTargetSelectionCollectForSkill(action,&action->selection,action->target.specificId,0);
   if (result != 0) {
     for (index = 0; index < action->selection.count; index++) {
       /* element address as a pointer value: retail adds base + scaled index (matching-levers E.5) */
@@ -1362,6 +1365,7 @@ u32 func_002c4e50(BtlAction* action, BtlAction* target, u16* skills, u16 count, 
 }
 #pragma pop
 
+/* Choose the attack (weapon or damaging skill) the acting unit should use on the target, or -1 when none works. */
 // FUN_002C5030
 s32 func_002c5030(BtlAction* action, BtlAction* target, s32 mode, s32 flag)
 {
@@ -1381,7 +1385,7 @@ s32 func_002c5030(BtlAction* action, BtlAction* target, s32 mode, s32 flag)
 
     count = 0;
     unit = action->unit;
-    if (func_002c2ed0(target, datCalcGetSkillAttribute(unit->datUnit, 0), 1)) {
+    if (btlAICommandNomalCheck(target, datCalcGetSkillAttribute(unit->datUnit, 0), 1)) {
         candidates[0] = 0;
         count++;
     }
@@ -1417,7 +1421,7 @@ s32 func_002c5030(BtlAction* action, BtlAction* target, s32 mode, s32 flag)
         } else {
             usable = 1;
         }
-        if (usable && func_002c2ed0(target, (s16)element, 1)) {
+        if (usable && btlAICommandNomalCheck(target, (s16)element, 1)) {
             candidates[count] = *entry;
             count++;
         }
@@ -1646,6 +1650,7 @@ s32 func_002c5380(BtlAction* action, BtlAction* target, s32 element, s32 flag)
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Choose the recovery item (revive, heal or cure) a party unit should use on the target, or -1. */
 // FUN_002C59D0
 s32 func_002c59d0(BtlAction* action, BtlAction* target, s16 category, s32 mode)
 {
@@ -1804,7 +1809,7 @@ s32 func_002c5fc0(BtlAction* action, BtlAction* target, s32 element, s32 flag)
     count = 0;
     unit = action->unit;
     current = datCalcGetSkillAttribute(unit->datUnit, 0);
-    if (current == wanted && func_002c2ed0(target, current, 1)) {
+    if (current == wanted && btlAICommandNomalCheck(target, current, 1)) {
         candidates[0] = 0;
         count++;
     }
@@ -1835,7 +1840,7 @@ s32 func_002c5fc0(BtlAction* action, BtlAction* target, s32 element, s32 flag)
         } else {
             usable = 1;
         }
-        if (usable && func_002c2ed0(target, (s16)current, 1)) {
+        if (usable && btlAICommandNomalCheck(target, (s16)current, 1)) {
             candidates[count] = *entry;
             count++;
         }

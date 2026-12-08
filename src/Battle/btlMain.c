@@ -171,14 +171,14 @@ void FUN_0048d480(void* curve,s32 mode,f32 time,RwV3d* dst,void* aux);
 
 
 void btlSoundStopBgmFade(u16 param_1);
-void btlBoss002f6e00();
-u32 btl002facc0();
+void btlBossInitEncounter();
+u32 btlBossStart();
 u32 FUN_002dba60();
 void btlSoundStopBattleBgm();
 void FUN_0029e3c0(void);
 void func_002bfc50(s32 param_1);
 
-u32 func_002e4290(BtlAction* action);
+u32 btlVoiceStartBattleStartEvent(BtlAction* action);
 void FUN_0029b040();
 void bpRoot001fdd20();
 void FUN_003c7b90();
@@ -271,7 +271,7 @@ void btlMainInitStateInit(BtlStateWork* work)
     btlSound002dcf80(3, 0);
     btlSound002dcf80(4, 0);
     btlSoundStopBgmFade(0);
-    btlBoss002f6e00();
+    btlBossInitEncounter();
     datAddBattleCount(1);
 }
 // FUN_0029b160
@@ -722,7 +722,7 @@ void btlMainInitStateStart(BtlStateWork* work)
     if (gBtl->scriptFlags & 1)
     {
         btlFadeStart(3);
-        btl002facc0();
+        btlBossStart();
     }
 }
 // FUN_0029c290
@@ -732,7 +732,7 @@ u32 btlMainUpdateStateStart(BtlStateWork* work)
 
     if (bpRoot001fecc0() == 0 && btlPacketCount() == 0 && func_002e42c0() == 0)
     {
-        if (func_002e4290(gBtl->actionList.head) != 0)
+        if (btlVoiceStartBattleStartEvent(gBtl->actionList.head) != 0)
         {
             ret = BTL_STATE_NULL;
         }
@@ -906,7 +906,7 @@ void btlMainInitStateRevival(BtlStateWork* work)
     action = gBtl->actionList.head;
     lastUid = 0;
     formation = btlFormationAllocState(0);
-    btlFormationFormatName(SKILL_PLUME_OF_DUSK_1B7, formationName);
+    btlEffectFormatSkillBedPath(SKILL_PLUME_OF_DUSK_1B7, formationName);
     packet = btlFormationCreateNamedPacket(formation, formationName, 0);
     packet->actionUID = action->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -1098,7 +1098,7 @@ void btlMainInitStateWin(BtlStateWork* work)
     packet->preUpdateDelay = work->winPacketFrame;
     packet->actionUID = winner->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
-    packet = btlVoice002e2be0(winner, 7, 0, 0, 0);
+    packet = btlVoiceCreateRequestPacket(winner, 7, 0, 0, 0);
     packet->preUpdateDelay = work->winPacketFrame;
     packet->actionUID = winner->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -1284,7 +1284,7 @@ void btlMainInitStateCondition(BtlStateWork* work)
                 cue = 0x12;
                 break;
             }
-            voice = btlVoice002e2be0(action, (u16)cue, 0, 0, 0);
+            voice = btlVoiceCreateRequestPacket(action, (u16)cue, 0, 0, 0);
             voice->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING;
             voice->parentUID = camera->uid;
             btlPacketRegister(voice, BTLPACKET_TYPE_1);
@@ -1394,7 +1394,7 @@ void btlMainInitStateEnd(BtlStateWork* work)
     }
 
     btlCameraFreeze();
-    timeLimitTaskDestroy();
+    btlEffectDestroyBattleCommandCalcTaskByName();
     flags = gBtl->resultBonusFlags;
     if (flags != 0)
     {

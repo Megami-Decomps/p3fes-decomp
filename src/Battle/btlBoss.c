@@ -281,8 +281,9 @@ void btlBossInitEncounterResources()
     }
 }
 
+/* Release the boss formation states allocated for the encounter. */
 // FUN_002f8460
-void func_002f8460()
+void btlBossReleaseEncounterResources()
 {
     u16 encounterId;
 
@@ -383,7 +384,7 @@ void btlBossReleasePak(void)
 {
     if (gBtl->bossPakCdvd != NULL)
     {
-        func_002f8460();
+        btlBossReleaseEncounterResources();
         H_Cdvd_Destroy(gBtl->bossPakCdvd);
         gBtl->bossPakCdvd = NULL;
     }
@@ -430,7 +431,7 @@ const BtlCameraStateEntry* btlBossGetCameraStateEntry(u16 cameraState)
     return entry;
 }
 
-/* measured: func_002f88c0 nd 83 -> 0 with opt_loop_invariants on; func_002f8a40 and func_002f8ea0 are unchanged without it. */
+/* measured: func_002f88c0 nd 83 -> 0 with opt_loop_invariants on; btlBossUnitIsBoss and func_002f8ea0 are unchanged without it. */
 #pragma push
 #pragma opt_loop_invariants on
 
@@ -497,7 +498,7 @@ u8 func_002f88c0(void)
         case 0x1a4:
             return btlBossEc1a4HasPartnerUnit();
         case 0x1a6:
-            return func_002ecac0() != 1;
+            return btlBoss1A6IsStrengthAlive() != 1;
         case 0x1a8:
             return gBtl->bossFlag == 1;
         default:
@@ -506,8 +507,9 @@ u8 func_002f88c0(void)
 }
 #pragma pop
 
+/* Whether the unit is a boss unit of the current encounter. */
 // FUN_002f8a40
-u32 func_002f8a40(BtlUnit* unit)
+u32 btlBossUnitIsBoss(BtlUnit* unit)
 {
     u32 result;
     u32 isBoss;

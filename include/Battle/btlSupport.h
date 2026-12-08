@@ -18,7 +18,7 @@ u32 btlSupportIsCharEventFlagSet(u32 unitId);
 
 
 
-/* 007ce500. 1 once btlVoiceLoadAfs has loaded the battle voice archives; the voice packet func_002e2d70 (btlVoice.c) requests its stream only while it is 0 */
+/* 007ce500. 1 once btlVoiceLoadAfs has loaded the battle voice archives; the voice packet btlVoiceUpdateIdPacket (btlVoice.c) requests its stream only while it is 0 */
 extern u32 gBtlVoiceAfsLoaded;
 
 void btlSound002dcf80(s16 channel, s32 fadeFrames);

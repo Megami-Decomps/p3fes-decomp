@@ -9,6 +9,7 @@
 #include "Battle/btlSound.h"
 #include "Battle/battle.h"
 #include "Battle/btlAction.h"
+#include "Battle/btlVoice.h"
 #include "Battle/btlUnit.h"
 #include "Graphics/Model/mdlManager.h"
 #include "Battle/btlPacket.h"
@@ -31,17 +32,6 @@
 typedef int (*code)(...);
 u32 FUN_002e0f70(BtlAction* action, int unused2, int unused3);
 u32 btlVoiceUpdateLoadPacket(void* workData);
-/* Queued action-voice request (0x18 bytes). */
-typedef struct BtlVoiceRequest
-{
-    BtlAction* action;      /* 0x00 */
-    u16 index;              /* 0x04. Voice table entry */
-    u8 pad_06[2];
-    s32 arg0;               /* 0x08 */
-    s32 arg1;               /* 0x0c */
-    s32 unk_10;             /* 0x10 */
-    s32 state;              /* 0x14. 0 pending, 1 playing */
-} BtlVoiceRequest;
 
 /* Unlock flag id per voice line (-1 when always available). */
 extern code DAT_00697c10[];
@@ -4154,7 +4144,7 @@ u32 btlVoiceUpdateRequestPacket(void* workData)
 
 
 
-/* W322 probe: func_002bfcb0 with opt_loop_invariants on improved normalized_diff 479 -> 446 (object 688/688). */
+/* W322 probe: btlTargetSelectionCollectUnits with opt_loop_invariants on improved normalized_diff 479 -> 446 (object 688/688). */
 
 /* W322 probe: func_002c0070 with opt_loop_invariants on improved normalized_diff 1574 -> 1570 (object 1988/2064). */
 
@@ -4236,7 +4226,7 @@ u32 btlVoiceUpdateRequestPacket(void* workData)
 /* Removing this loses FUN_002c2ca0 (MATCH nd0 -> MISMATCH nd43) - measured W161. */
 
 
-/* W322 probe: func_002c2ed0 with opt_loop_invariants on improved normalized_diff 178 -> 158 (object 540/544). */
+/* W322 probe: btlAICommandNomalCheck with opt_loop_invariants on improved normalized_diff 178 -> 158 (object 540/544). */
 
 
 /* Removing this loses FUN_002c3150 (MATCH nd0 -> MISMATCH nd43) - measured W161. */
@@ -4387,18 +4377,18 @@ u32 btlVoiceUpdateRequestPacket(void* workData)
 
 
 /* Removing this loses FUN_002ca480 (MATCH nd0 -> MISMATCH nd158) - measured W161. */
-/* Removing this loses FUN_002ca590 (MATCH nd0 -> MISMATCH nd158) - measured W161. */
-/* Removing this loses FUN_002ca6a0 (MATCH nd0 -> MISMATCH nd158) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyMp (MATCH nd0 -> MISMATCH nd158) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyLvO (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 /* Removing this loses FUN_002ca7b0 (MATCH nd0 -> MISMATCH nd202) - measured W161. */
 /* Removing this loses FUN_002ca900 (MATCH nd0 -> MISMATCH nd113) - measured W161. */
-/* Removing this loses FUN_002ca9d0 (MATCH nd0 -> MISMATCH nd158) - measured W161. */
-/* Removing this loses FUN_002caae0 (MATCH nd0 -> MISMATCH nd158) - measured W161. */
-/* Removing this loses FUN_002cabf0 (MATCH nd0 -> MISMATCH nd158) - measured W161. */
-/* Removing this loses FUN_002cad00 (MATCH nd0 -> MISMATCH nd158) - measured W161. */
-/* Removing this loses FUN_002cae10 (MATCH nd0 -> MISMATCH nd158) - measured W161. */
-/* Removing this loses FUN_002caf20 (MATCH nd0 -> MISMATCH nd158) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyHansya (MATCH nd0 -> MISMATCH nd158) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyKyusyu (MATCH nd0 -> MISMATCH nd158) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyMukou (MATCH nd0 -> MISMATCH nd158) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyWeak (MATCH nd0 -> MISMATCH nd158) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyUseAttr (MATCH nd0 -> MISMATCH nd158) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyUseSkil (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 /* Removing this loses FUN_002cb030 (MATCH nd0 -> MISMATCH nd89) - measured W161. */
-/* Removing this loses FUN_002cb0e0 (MATCH nd0 -> MISMATCH nd89) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyHrec (MATCH nd0 -> MISMATCH nd89) - measured W161. */
 
 
 

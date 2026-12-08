@@ -111,7 +111,7 @@ void FUN_002b6bf0(B64CameraWork* seq, BtlAction* owner, BtlAction* target, B64Ca
 struct B64CameraWork {
   BtlAction *firstAction;  // 0x00
   BtlAction *secondAction; // 0x04
-  u16 unk_08;              // 0x08
+  u16 elapsedFrames;       // 0x08. Frames since the script player started (btlCameraB64InitWork clears it, +1 per update)
   s16 index;               // 0x0a. Current record, -1 before the first
   u16 frame;               // 0x0c. Frames spent on the current record
   u16 flags;               // 0x0e. Bit 0: the script player is running
@@ -220,7 +220,7 @@ typedef struct BtlCameraStateEntry
     void (*init)(BtlCamera* camera);   // 0x00
     void (*update)(BtlCamera* camera); // 0x04
     u32 reenter;                       // 0x08. Nonzero: asking for this state while it is already current enters it again (btlCameraSetState); 0 in the NULL, COMMAND, TARGET, FREE, RESET, CHANGE FORM and NYX FEATHER rows
-    u32 unk_0c;                        // 0x0c
+    u32 checksUnitFade;                // 0x0c. Nonzero: btlCameraSetState sets BTLCAMERA_FLAG_UNK02, so btlCameraUpdate runs btlCameraCheckUnitFade; 0 in the NULL, NOP, SKILL_EXEC_ONE, SKILL_EXEC_REC, WIN, CONDITION, ALL, ENEMY_ALL and TARGET_ONLY rows
     const char* name;                  // 0x10
 } BtlCameraStateEntry;
 
@@ -271,11 +271,11 @@ typedef struct BtlCameraCurveFrame
 typedef char BtlCameraCurveFrameSizeCheck[(sizeof(BtlCameraCurveFrame) == 0x1c) ? 1 : -1];
 
 BtlPacket* btlCameraCreateMoveToPacket(BtlAction* action, const RwV3d* startPos, const RwV3d* startTarget, const RwV3d* endPos, const RwV3d* endTarget, f32 duration);
-void btlCamera002a4a70(void);
+void btlCameraInit(void);
 
 void btlCameraClearActionRefs(BtlAction* action);
 u16 btlCameraGetState(void);
-void FUN_002a4c20(void);
+void btlCameraFreeCurveSpline(void);
 void btlCameraLookAtQuat(void* out, const void* first, const void* second, const void* config);
 void FUN_002a4470(BtlCameraKeyFrame *destination, const BtlCameraKeyFrame *source);
 void FUN_002a44b0(BtlCameraKeyFrame *destination, const BtlCameraKeyFrame *source);
