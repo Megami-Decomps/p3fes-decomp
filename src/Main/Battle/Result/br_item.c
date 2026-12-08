@@ -13,8 +13,8 @@
 #include "Kernel/Kwln/kwln.h"
 #include "Main/Battle/Panel/bp_tex.h"
 #include "libc.h"
-void* brItem0025f4a0(KwlnTask* task);
-void brItem0025f510(KwlnTask* task);
+void* brItemUpdateStockOverBgTask(KwlnTask* task);
+void brItemDestroyStockOverBgTask(KwlnTask* task);
 typedef void (*SflPselStateCallback)(u32 state, u32 value);
 typedef void (*SflPselDrawCallback)(void* quad, u32 layer, u32 group, u32 pass, u32 blend);
 
@@ -32,6 +32,9 @@ static u32 sBrItem374; // DAT_007ce374
 void FUN_0025d9e0();
 
 
+/* Set up the quads of the item stock overflow overlay from its sprite blob.
+ * Stores the sprite blob, sets the item, text, number and icon quads from blob frames 0x34, 0x35, 0x36, 0x3a
+ * (func_0025f5d0) with draw depths, the triangle depth, starts the intro (brItem0025d9e0) and flags |= 1. */
 // FUN_0025d8a0
 void brItem0025d8a0(MaestroBlobNode* sprite)
 {
@@ -44,16 +47,16 @@ void brItem0025d8a0(MaestroBlobNode* sprite)
     work->sprite = sprite;
     func_0025f5d0(work->itemQuad, sprite, 0x34);
     depth = func_0021ea00(0x1e);
-    func_0021eac0(work->itemQuad, depth);
+    bpTexSetQuadDepth(work->itemQuad, depth);
     func_0025f5d0(work->textQuad, work->sprite, 0x35);
     depth = func_0021ea00(0x1e);
-    func_0021eac0(work->textQuad, depth);
+    bpTexSetQuadDepth(work->textQuad, depth);
     func_0025f5d0(work->numQuad, work->sprite, 0x36);
     depth = func_0021ea00(0x1e);
-    func_0021eac0(work->numQuad, depth);
+    bpTexSetQuadDepth(work->numQuad, depth);
     func_0025f5d0(work->iconQuad, work->sprite, 0x3a);
     depth = func_0021ea00(0x32);
-    func_0021eac0(work->iconQuad, depth);
+    bpTexSetQuadDepth(work->iconQuad, depth);
     triDepth = func_0021ea00(0x32);
     work->tri[0].u.els.scrVertex.z = triDepth;
     work->tri[1].u.els.scrVertex.z = triDepth;
@@ -155,12 +158,12 @@ void FUN_0025da30(void)
     }
     rect[2] = (f32)width;
     rect[3] = (f32)height;
-    func_0021d8e0(&work->itemQuad, rect);
+    bpTexSetQuadRect(&work->itemQuad, rect);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(&work->itemQuad, color);
+    bpTexSetQuadColor(&work->itemQuad, color);
 
     /* text quad */
     width = sflPsel00260900(work->sprite, 0x35);
@@ -196,12 +199,12 @@ void FUN_0025da30(void)
     }
     rect[2] = (f32)width;
     rect[3] = (f32)height;
-    func_0021d8e0(&work->textQuad, rect);
+    bpTexSetQuadRect(&work->textQuad, rect);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(&work->textQuad, color);
+    bpTexSetQuadColor(&work->textQuad, color);
 
     /* number quad */
     width = sflPsel00260900(work->sprite, 0x36);
@@ -237,12 +240,12 @@ void FUN_0025da30(void)
     }
     rect[2] = (f32)width;
     rect[3] = (f32)height;
-    func_0021d8e0(&work->numQuad, rect);
+    bpTexSetQuadRect(&work->numQuad, rect);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(&work->numQuad, color);
+    bpTexSetQuadColor(&work->numQuad, color);
 
     /* dark wedge behind the panel */
     switch (work->state) {
@@ -296,13 +299,13 @@ void FUN_0025da30(void)
         }
         break;
     }
-    func_0021d890(&work->bg0, rect);
-    func_0021eac0(&work->bg0, func_0021ea00(0x32));
+    bpTexSetQuadCorners(&work->bg0, rect);
+    bpTexSetQuadDepth(&work->bg0, func_0021ea00(0x32));
     color[0] = 0;
     color[1] = 0;
     color[2] = 0;
     color[3] = 0;
-    func_0021d950(&work->bg0, color);
+    bpTexSetQuadColor(&work->bg0, color);
 
     /* two bands */
     switch (work->state) {
@@ -348,13 +351,13 @@ void FUN_0025da30(void)
         }
         break;
     }
-    func_0021d890(&work->bg1, rect);
-    func_0021eac0(&work->bg1, func_0021ea00(0x23));
+    bpTexSetQuadCorners(&work->bg1, rect);
+    bpTexSetQuadDepth(&work->bg1, func_0021ea00(0x23));
     color[0] = 4;
     color[1] = 0x29;
     color[2] = 0x46;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(&work->bg1, color);
+    bpTexSetQuadColor(&work->bg1, color);
 
     switch (work->state) {
     case 0:
@@ -385,24 +388,24 @@ void FUN_0025da30(void)
         rect[7] = -320.0f + edge + shift;
         break;
     }
-    func_0021d890(&work->bg2, rect);
-    func_0021eac0(&work->bg2, func_0021ea00(0x23));
+    bpTexSetQuadCorners(&work->bg2, rect);
+    bpTexSetQuadDepth(&work->bg2, func_0021ea00(0x23));
     color[0] = 0x4F;
     color[1] = 0xA4;
     color[2] = 0xFF;
     color[3] = 0xFF;
-    func_0021d950(&work->bg2, color);
+    bpTexSetQuadColor(&work->bg2, color);
 
     rect[0] = 0.0f;
     rect[1] = 0.0f;
     rect[2] = 640.0f;
     rect[3] = 448.0f;
-    func_0021d8e0(&work->iconQuad, rect);
+    bpTexSetQuadRect(&work->iconQuad, rect);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = 0xFF;
-    func_0021d950(&work->iconQuad, color);
+    bpTexSetQuadColor(&work->iconQuad, color);
 
     work->tri[0].u.els.scrVertex.x = 517.0f;
     work->tri[0].u.els.scrVertex.y = 448.0f;
@@ -526,8 +529,8 @@ KwlnTask* brItemCreateStockOverBgTask(KwlnTask* parent, void* battle_data)
 
     work = RwMalloc(sizeof(*work), rwMEMHINTDUR_GLOBAL);
     task = kwlnTaskInitEx("stock over bg", 0x18b5, 1, 2,
-                          brItem0025f4a0,
-                          brItem0025f510, work);
+                          brItemUpdateStockOverBgTask,
+                          brItemDestroyStockOverBgTask, work);
     kwlnTaskAddChild(parent, task);
     work->flags = 0;
 
@@ -535,14 +538,14 @@ KwlnTask* brItemCreateStockOverBgTask(KwlnTask* parent, void* battle_data)
     rect[1] = 0.0f;
     rect[2] = 640.0f;
     rect[3] = 448.0f;
-    func_0021d8e0(work->fadeQuad, rect);
-    func_0021eac0(work->fadeQuad, func_0021ea00(10));
+    bpTexSetQuadRect(work->fadeQuad, rect);
+    bpTexSetQuadDepth(work->fadeQuad, func_0021ea00(10));
 
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = 0;
-    func_0021d950(work->fadeQuad, color);
+    bpTexSetQuadColor(work->fadeQuad, color);
 
     sBrItem = work;
     brItem0025d8a0(battle_data);
@@ -552,7 +555,7 @@ KwlnTask* brItemCreateStockOverBgTask(KwlnTask* parent, void* battle_data)
 
 /* Recovered battle-misc harvest: 0x0025F370-0x0025FC50 */
 // FUN_0025f4a0
-void* brItem0025f4a0(KwlnTask* task)
+void* brItemUpdateStockOverBgTask(KwlnTask* task)
 {
     FUN_0025da30();
     FUN_0025ed40();
@@ -563,8 +566,10 @@ void* brItem0025f4a0(KwlnTask* task)
     return KWLNTASK_CONTINUE;
 }
 
+/* Destroy callback of the 'stock over bg' task.
+ * Asserts sBrItem, sBrItem = NULL, RwFree(workData). */
 // FUN_0025f510
-void brItem0025f510(KwlnTask* task)
+void brItemDestroyStockOverBgTask(KwlnTask* task)
 {
     void* workData;
 
@@ -611,6 +616,8 @@ void brItem0025f510(KwlnTask* task)
 
 
 
+/* Start the overlay's outro state (1).
+ * Timer = 0, state = 1, flags |= 2. */
 // FUN_0025f570
 void brItem0025f570(void)
 {
@@ -915,6 +922,8 @@ void func_0025fc50(RwIm2DVertex* vertices, MaestroBlobNode* sprite, s32 frameInd
 
 
 
+/* UV rectangle of one output record of a Maestro sprite blob.
+ * UVs of an output record from its raster size and the entry rectangle, with an axis mode. */
 // FUN_00260430
 void sflPsel00260430(MaestroBlobNode* sprite, s32 index, f32* uv, u32 axis)
 {
@@ -1038,6 +1047,8 @@ RwRaster* sflPsel00260940(MaestroBlobNode* sprite, s32 index)
     return sprite->resources[entry->resourceIndex];
 }
 
+/* Initialise the Shuffle Time overlay work (full-screen quad).
+ * SflPselOverlayWork flags = 0, a full-screen quad rect, depth func_0021ea00 and colour. */
 // FUN_00260970
 void sflPsel00260970(SflPselOverlayWork* work)
 {
@@ -1049,13 +1060,13 @@ void sflPsel00260970(SflPselOverlayWork* work)
     frame[1] = 0.0f;
     frame[2] = 640.0f;
     frame[3] = 448.0f;
-    func_0021d8e0(work->fadeQuad, frame);
-    func_0021eac0(work->fadeQuad, func_0021ea00(10));
+    bpTexSetQuadRect(work->fadeQuad, frame);
+    bpTexSetQuadDepth(work->fadeQuad, func_0021ea00(10));
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = 0;
-    func_0021d950(work->fadeQuad, color);
+    bpTexSetQuadColor(work->fadeQuad, color);
     gSflPsel2Work = work;
 }
 

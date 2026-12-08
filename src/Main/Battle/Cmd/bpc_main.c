@@ -32,7 +32,7 @@ extern const char sBpcMainSourceFile[];
 typedef unsigned int uint;
 typedef unsigned int ulong;
 
-extern const char* func_001775a0(s16 id);
+extern const char* datPersonaGetFullName(s16 id);
 
 
 // Typed aliases preserve the established ABI of unrelated callers.
@@ -64,7 +64,7 @@ void bpcDraw(void);
 
 
 // FUN_00242C60
-void FUN_00242c60(void)
+void bpcShutdown(void)
 {
     BpcWork* work;
 
@@ -200,7 +200,7 @@ void bpcUpdate(void)
                 break;
             }
 
-            unit = func_001ff430(entry->unitId);
+            unit = bpMiscFindUnitById(entry->unitId);
             entry->hp = datCalcGetHp(unit->datUnit) & 0xffff;
             entry->maxHp = datCalcGetMaxHp(unit->datUnit) & 0xffff;
             func_00280580(unit, &projected);
@@ -297,7 +297,7 @@ void func_00243150(void)
                 continue;
             }
             if ((entry->flags & 1) != 0) {
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(statusAtlas, 0x2c)));
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(statusAtlas, 0x2c)));
                 RpSkyRenderStateSet(3, (void*)0x71801);
                 RpSkyRenderStateSet(2, (void*)0x48);
                 {
@@ -305,8 +305,8 @@ void func_00243150(void)
                     RwIm2DRenderTriangle(entry->sprites[5].vertices, 4, 0, 2, 3);
                 }
             }
-            frame = func_0021cca0(statusAtlas, 2);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+            frame = bpTexGetFrame(statusAtlas, 2);
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
             RpSkyRenderStateSet(3, (void*)0x717fb);
             RpSkyRenderStateSet(2, (void*)0x44);
             {
@@ -316,13 +316,13 @@ void func_00243150(void)
             switch (work->mode) {
             case 0:
             case 1:
-                frame = func_0021cca0(statusAtlas, 4);
+                frame = bpTexGetFrame(statusAtlas, 4);
                 break;
             case 2:
-                frame = func_0021cca0(orderAtlas, 0x37);
+                frame = bpTexGetFrame(orderAtlas, 0x37);
                 break;
             }
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
             RpSkyRenderStateSet(3, (void*)0x71801);
             RpSkyRenderStateSet(2, (void*)0x48);
             {
@@ -331,7 +331,7 @@ void func_00243150(void)
             }
             switch (work->mode) {
             case 2:
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(statusAtlas, 8)));
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(statusAtlas, 8)));
                 RpSkyRenderStateSet(3, (void*)0x71801);
                 RpSkyRenderStateSet(2, (void*)0x48);
                 {
@@ -340,7 +340,7 @@ void func_00243150(void)
                 }
                 break;
             }
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(statusAtlas, 3)));
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(statusAtlas, 3)));
             RpSkyRenderStateSet(3, (void*)0x717fb);
             RpSkyRenderStateSet(2, (void*)0x44);
             {
@@ -348,7 +348,7 @@ void func_00243150(void)
                 RwIm2DRenderTriangle(entry->sprites[0].vertices, 4, 0, 2, 3);
             }
             if ((entry->flags & 2) != 0) {
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(statusAtlas, 0x45)));
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(statusAtlas, 0x45)));
                 RpSkyRenderStateSet(3, (void*)0x717fb);
                 RpSkyRenderStateSet(2, (void*)0x44);
                 {
@@ -359,26 +359,26 @@ void func_00243150(void)
             switch (work->mode) {
             case 0:
             case 1:
-                frame = func_0021cca0(statusAtlas, 1);
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+                frame = bpTexGetFrame(statusAtlas, 1);
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
                 RpSkyRenderStateSet(3, (void*)0x717fb);
                 RpSkyRenderStateSet(2, (void*)0x44);
                 RwIm2DRenderTriangle(entry->sprites[4].vertices, 4, 0, 1, 2);
                 RwIm2DRenderTriangle(entry->sprites[4].vertices, 4, 0, 2, 3);
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(cursorAtlas, 4)));
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(cursorAtlas, 4)));
                 RpSkyRenderStateSet(3, (void*)0x717fb);
                 RpSkyRenderStateSet(2, (void*)0x44);
                 RwIm2DRenderTriangle(entry->sprites[3].vertices, 4, 0, 1, 2);
                 RwIm2DRenderTriangle(entry->sprites[3].vertices, 4, 0, 2, 3);
                 break;
             case 2:
-                frame = func_0021cca0(orderAtlas, 0x3d);
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+                frame = bpTexGetFrame(orderAtlas, 0x3d);
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
                 RpSkyRenderStateSet(3, (void*)0x717fb);
                 RpSkyRenderStateSet(2, (void*)0x44);
                 RwIm2DRenderTriangle(entry->targetSprites[0].vertices, 4, 0, 1, 2);
                 RwIm2DRenderTriangle(entry->targetSprites[0].vertices, 4, 0, 2, 3);
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(orderAtlas, 0x39)));
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(orderAtlas, 0x39)));
                 RpSkyRenderStateSet(3, (void*)0x717fb);
                 RpSkyRenderStateSet(2, (void*)0x44);
                 RwIm2DRenderTriangle(entry->selectionSprite.vertices, 4, 0, 1, 2);
@@ -387,13 +387,13 @@ void func_00243150(void)
             }
         }
         if ((work->flags & 2) != 0 && (~work->flags & 0x80) != 0) {
-            frame = func_0021cca0(statusAtlas, 0);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+            frame = bpTexGetFrame(statusAtlas, 0);
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
             RpSkyRenderStateSet(3, (void*)0x717fb);
             RpSkyRenderStateSet(2, (void*)0x44);
             RwIm2DRenderTriangle(work->descriptionSprites[3].vertices, 4, 0, 1, 2);
             RwIm2DRenderTriangle(work->descriptionSprites[3].vertices, 4, 0, 2, 3);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(statusAtlas, 0x43)));
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(statusAtlas, 0x43)));
             RpSkyRenderStateSet(3, (void*)0x717fb);
             RpSkyRenderStateSet(2, (void*)0x44);
             RwIm2DRenderTriangle(work->descriptionSprites[0].vertices, 4, 0, 1, 2);
@@ -403,8 +403,8 @@ void func_00243150(void)
             RwIm2DRenderTriangle(work->descriptionSprites[2].vertices, 4, 0, 1, 2);
             RwIm2DRenderTriangle(work->descriptionSprites[2].vertices, 4, 0, 2, 3);
             FUN_003b1360(work->descriptionLine, 1, 0);
-            frame = func_0021cca0(statusAtlas, 0x42);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+            frame = bpTexGetFrame(statusAtlas, 0x42);
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
             RpSkyRenderStateSet(3, (void*)0x717fb);
             RpSkyRenderStateSet(2, (void*)0x44);
             RwIm2DRenderTriangle(work->descriptionSprites[4].vertices, 4, 0, 1, 2);
@@ -415,13 +415,13 @@ void func_00243150(void)
                 switch (work->affinityStates[0]) {
                 case 1:
                 case 2:
-                    frame = func_0021cca0(statusAtlas, 0x3b);
+                    frame = bpTexGetFrame(statusAtlas, 0x3b);
                     break;
                 case 0:
-                    frame = func_0021cca0(statusAtlas, 0x3c);
+                    frame = bpTexGetFrame(statusAtlas, 0x3c);
                     break;
                 }
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
                 RpSkyRenderStateSet(3, (void*)0x717fb);
                 RpSkyRenderStateSet(2, (void*)0x44);
                 {
@@ -431,13 +431,13 @@ void func_00243150(void)
                 switch (work->affinityStates[1]) {
                 case 1:
                 case 2:
-                    frame = func_0021cca0(statusAtlas, 0x3d);
+                    frame = bpTexGetFrame(statusAtlas, 0x3d);
                     break;
                 case 0:
-                    frame = func_0021cca0(statusAtlas, 0x3e);
+                    frame = bpTexGetFrame(statusAtlas, 0x3e);
                     break;
                 }
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
                 RpSkyRenderStateSet(3, (void*)0x717fb);
                 RpSkyRenderStateSet(2, (void*)0x44);
                 {
@@ -447,13 +447,13 @@ void func_00243150(void)
                 switch (work->affinityStates[2]) {
                 case 1:
                 case 2:
-                    frame = func_0021cca0(statusAtlas, 0x3f);
+                    frame = bpTexGetFrame(statusAtlas, 0x3f);
                     break;
                 case 0:
-                    frame = func_0021cca0(statusAtlas, 0x40);
+                    frame = bpTexGetFrame(statusAtlas, 0x40);
                     break;
                 }
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
                 RpSkyRenderStateSet(3, (void*)0x717fb);
                 RpSkyRenderStateSet(2, (void*)0x44);
                 {
@@ -464,16 +464,16 @@ void func_00243150(void)
                     u32* state = &work->affinityStates[i];
                     switch (*state) {
                     case 1:
-                        frame = func_0021cca0(affinityAtlas, 0x11);
+                        frame = bpTexGetFrame(affinityAtlas, 0x11);
                         break;
                     case 2:
-                        frame = func_0021cca0(affinityAtlas, 0x12);
+                        frame = bpTexGetFrame(affinityAtlas, 0x12);
                         break;
                     case 0:
-                        frame = func_0021cca0(statusAtlas, 0x41);
+                        frame = bpTexGetFrame(statusAtlas, 0x41);
                         break;
                     }
-                    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+                    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
                     RpSkyRenderStateSet(3, (void*)0x717fb);
                     RpSkyRenderStateSet(2, (void*)0x44);
                     {
@@ -512,6 +512,10 @@ void bpcAddSelectedUnit(u32 unitId)
 
 #pragma push
 #pragma opt_loop_invariants on
+/* Start the cursor panel for the skill set with bpcSetSkillId (mode 0/1 or 2 for analysis).
+ * Asserts selectedCount > 0 and no description line, resets flags 2..0x100, mode = 2 for SKILL_SUPPORT_SCAN /
+ * SKILL_ANALYZE else the argument, reads Fuuka's skills (SKILL_SUPPORT_SCAN, SKILL_THIRD_EYE) for flags 4/8, creates
+ * the skill description line, ... */
 // FUN_002441B0
 void func_002441b0(u32 mode)
 {
@@ -548,7 +552,7 @@ void func_002441b0(u32 mode)
         work->mode = 2;
     else
         work->mode = mode;
-    switch (bpMisc001ff740())
+    switch (bpMiscGetSupportKind())
     {
     case 1:
         persona = datPersonaGetByPcId(PC_FUUKA);
@@ -572,13 +576,13 @@ void func_002441b0(u32 mode)
     }
     if (work->flags & 2)
     {
-        unit = func_001ff430(work->selectedIds[0]);
+        unit = bpMiscFindUnitById(work->selectedIds[0]);
         if (work->flags & 4)
             bpcUpdateAffinitySprites();
         switch (unit->genus)
         {
         case UNIT_GENUS_PC:
-            name = func_001775a0(unit->datUnit->id);
+            name = datPersonaGetFullName(unit->datUnit->id);
             break;
         case UNIT_GENUS_EC:
             name = gDatCharNames[unit->datUnit->id].text;
@@ -589,38 +593,38 @@ void func_002441b0(u32 mode)
         work->descriptionLine = FUN_003b0970(name, 2, 6, 0, NULL);
         frFontClearFlagBits(1);
         frFontSetFlagBits(2);
-        frame = func_0021cca0(statusAtlas, 0x43);
-        func_0021d3b0(&work->descriptionSprites[0], frame);
+        frame = bpTexGetFrame(statusAtlas, 0x43);
+        bpTexSetQuadFrame(&work->descriptionSprites[0], frame);
         func_0021e380(&work->descriptionSprites[1], frame, 1);
-        func_0021d3b0(&work->descriptionSprites[2], func_0021cca0(statusAtlas, 0x44));
-        func_0021d3b0(&work->descriptionSprites[3], func_0021cca0(statusAtlas, 0));
-        frame = func_0021cca0(statusAtlas, 0x42);
-        func_0021d3b0(&work->descriptionSprites[4], frame);
-        func_0021d3b0(&work->descriptionSprites[5], frame);
+        bpTexSetQuadFrame(&work->descriptionSprites[2], bpTexGetFrame(statusAtlas, 0x44));
+        bpTexSetQuadFrame(&work->descriptionSprites[3], bpTexGetFrame(statusAtlas, 0));
+        frame = bpTexGetFrame(statusAtlas, 0x42);
+        bpTexSetQuadFrame(&work->descriptionSprites[4], frame);
+        bpTexSetQuadFrame(&work->descriptionSprites[5], frame);
     }
     for (i = 0; i < (s32)work->selectedCount; i++)
     {
-        unit = func_001ff430(work->selectedIds[i]);
+        unit = bpMiscFindUnitById(work->selectedIds[i]);
         switch (unit->genus)
         {
         case UNIT_GENUS_PC:
-            bppMain0020f7d0(unit->datUnit->id);
+            bppMainRequestStatusRefresh(unit->datUnit->id);
             break;
         }
     }
     if (work->flags & 2)
     {
-        unit = func_001ff430(work->selectedIds[0]);
+        unit = bpMiscFindUnitById(work->selectedIds[0]);
         switch (unit->genus)
         {
         case UNIT_GENUS_PC:
-            count = bpMisc001ff5b0();
+            count = bpMiscCountPartyUnits();
             for (j = 0; j < count; j++)
             {
                 u16 charId = (u16)FUN_001FF630(j);
 
                 if (charId != unit->datUnit->id)
-                    bppMain0020fa80(charId);
+                    bppMainEnableActionOverlay(charId);
             }
             break;
         }
@@ -674,27 +678,27 @@ void bpcApplySelection(void)
     }
     for (i = 0; i < (s32)work->selectedCount; i++)
     {
-        unit = func_001ff430(work->selectedIds[i]);
+        unit = bpMiscFindUnitById(work->selectedIds[i]);
         switch (unit->genus)
         {
         case UNIT_GENUS_PC:
-            bppMain0020f8b0(unit->datUnit->id);
+            bppMainCancelStatusRefresh(unit->datUnit->id);
             break;
         }
     }
     if ((work->flags & 2) != 0)
     {
-        unit = func_001ff430(work->selectedIds[0]);
+        unit = bpMiscFindUnitById(work->selectedIds[0]);
         switch (unit->genus)
         {
         case UNIT_GENUS_PC:
-            count = bpMisc001ff5b0();
+            count = bpMiscCountPartyUnits();
             for (j = 0; j < count; j++)
             {
                 charId = (u16)FUN_001FF630(j);
                 if (charId != unit->datUnit->id)
                 {
-                    bppMain0020fb60(charId);
+                    bppMainDisableActionOverlay(charId);
                 }
             }
             break;
@@ -732,7 +736,7 @@ void bpcApplySelection(void)
 
 
 // FUN_002449D0
-void FUN_002449d0(void)
+void bpcConfirmSelection(void)
 {
     printf("");
     bpcApplySelection();
@@ -774,19 +778,19 @@ void bpcSelectUnit(u32 unitId)
     {
         K_Assert(sBpcMainSourceFile, 0x371);
     }
-    unit = func_001ff430(work->selectedIds[0]);
+    unit = bpMiscFindUnitById(work->selectedIds[0]);
     switch (unit->genus)
     {
     case UNIT_GENUS_PC:
-        bppMain0020f8b0(unit->datUnit->id);
-        bppMain0020fa80(unit->datUnit->id);
-        unit = func_001ff430(unitId);
+        bppMainCancelStatusRefresh(unit->datUnit->id);
+        bppMainEnableActionOverlay(unit->datUnit->id);
+        unit = bpMiscFindUnitById(unitId);
         if (unit->genus != UNIT_GENUS_PC)
         {
             K_Assert(sBpcMainSourceFile, 0x37b);
         }
-        bppMain0020fb60(unit->datUnit->id);
-        bppMain0020f7d0(unit->datUnit->id);
+        bppMainDisableActionOverlay(unit->datUnit->id);
+        bppMainRequestStatusRefresh(unit->datUnit->id);
         break;
     case UNIT_GENUS_EC:
         break;
@@ -807,7 +811,7 @@ void bpcSelectUnit(u32 unitId)
         }
         break;
     }
-    unit = func_001ff430(work->selectedIds[0]);
+    unit = bpMiscFindUnitById(work->selectedIds[0]);
     func_00280580(unit, &projected);
     projectedOk = btlTargetFindInRange(&projected, &screen);
     if (projectedOk != 0)
@@ -852,11 +856,11 @@ void bpcSelectUnit(u32 unitId)
         bpcUpdateAffinitySprites();
     }
     frFontListReleaseWhenFaded(work->descriptionLine);
-    unit = func_001ff430(work->selectedIds[0]);
+    unit = bpMiscFindUnitById(work->selectedIds[0]);
     switch (unit->genus)
     {
     case UNIT_GENUS_PC:
-        resource = func_001775a0((s16)unit->datUnit->id);
+        resource = datPersonaGetFullName((s16)unit->datUnit->id);
         break;
     case UNIT_GENUS_EC:
         charId = unit->datUnit->id;
@@ -905,7 +909,7 @@ void bpcUpdateAffinitySprites(void)
     work = gBpcWork;
     tex1 = bpResGetTexture(1);
     tex3 = bpResGetTexture(3);
-    unit = func_001ff430(work->selectedIds[0]);
+    unit = bpMiscFindUnitById(work->selectedIds[0]);
     if ((work->flags & 2) == 0)
     {
         K_Assert(sBpcMainSourceFile, 0x3f0);
@@ -972,16 +976,16 @@ void bpcUpdateAffinitySprites(void)
     switch (state)
     {
     case 1:
-        func_0021d3b0(&work->affinitySprites[0], func_0021cca0(tex1, 0x3b));
-        func_0021d3b0(&work->modifierSprites[0], func_0021cca0(tex3, 0x11));
+        bpTexSetQuadFrame(&work->affinitySprites[0], bpTexGetFrame(tex1, 0x3b));
+        bpTexSetQuadFrame(&work->modifierSprites[0], bpTexGetFrame(tex3, 0x11));
         break;
     case 2:
-        func_0021d3b0(&work->affinitySprites[0], func_0021cca0(tex1, 0x3b));
-        func_0021d3b0(&work->modifierSprites[0], func_0021cca0(tex3, 0x12));
+        bpTexSetQuadFrame(&work->affinitySprites[0], bpTexGetFrame(tex1, 0x3b));
+        bpTexSetQuadFrame(&work->modifierSprites[0], bpTexGetFrame(tex3, 0x12));
         break;
     case 0:
-        func_0021d3b0(&work->affinitySprites[0], func_0021cca0(tex1, 0x3c));
-        func_0021d3b0(&work->modifierSprites[0], func_0021cca0(tex1, 0x41));
+        bpTexSetQuadFrame(&work->affinitySprites[0], bpTexGetFrame(tex1, 0x3c));
+        bpTexSetQuadFrame(&work->modifierSprites[0], bpTexGetFrame(tex1, 0x41));
         break;
     }
 
@@ -989,16 +993,16 @@ void bpcUpdateAffinitySprites(void)
     switch (state)
     {
     case 1:
-        func_0021d3b0(&work->affinitySprites[1], func_0021cca0(tex1, 0x3d));
-        func_0021d3b0(&work->modifierSprites[1], func_0021cca0(tex3, 0x11));
+        bpTexSetQuadFrame(&work->affinitySprites[1], bpTexGetFrame(tex1, 0x3d));
+        bpTexSetQuadFrame(&work->modifierSprites[1], bpTexGetFrame(tex3, 0x11));
         break;
     case 2:
-        func_0021d3b0(&work->affinitySprites[1], func_0021cca0(tex1, 0x3d));
-        func_0021d3b0(&work->modifierSprites[1], func_0021cca0(tex3, 0x12));
+        bpTexSetQuadFrame(&work->affinitySprites[1], bpTexGetFrame(tex1, 0x3d));
+        bpTexSetQuadFrame(&work->modifierSprites[1], bpTexGetFrame(tex3, 0x12));
         break;
     case 0:
-        func_0021d3b0(&work->affinitySprites[1], func_0021cca0(tex1, 0x3e));
-        func_0021d3b0(&work->modifierSprites[1], func_0021cca0(tex1, 0x41));
+        bpTexSetQuadFrame(&work->affinitySprites[1], bpTexGetFrame(tex1, 0x3e));
+        bpTexSetQuadFrame(&work->modifierSprites[1], bpTexGetFrame(tex1, 0x41));
         break;
     }
 
@@ -1006,16 +1010,16 @@ void bpcUpdateAffinitySprites(void)
     switch (state)
     {
     case 1:
-        func_0021d3b0(&work->affinitySprites[2], func_0021cca0(tex1, 0x3f));
-        func_0021d3b0(&work->modifierSprites[2], func_0021cca0(tex3, 0x11));
+        bpTexSetQuadFrame(&work->affinitySprites[2], bpTexGetFrame(tex1, 0x3f));
+        bpTexSetQuadFrame(&work->modifierSprites[2], bpTexGetFrame(tex3, 0x11));
         break;
     case 2:
-        func_0021d3b0(&work->affinitySprites[2], func_0021cca0(tex1, 0x3f));
-        func_0021d3b0(&work->modifierSprites[2], func_0021cca0(tex3, 0x12));
+        bpTexSetQuadFrame(&work->affinitySprites[2], bpTexGetFrame(tex1, 0x3f));
+        bpTexSetQuadFrame(&work->modifierSprites[2], bpTexGetFrame(tex3, 0x12));
         break;
     case 0:
-        func_0021d3b0(&work->affinitySprites[2], func_0021cca0(tex1, 0x40));
-        func_0021d3b0(&work->modifierSprites[2], func_0021cca0(tex1, 0x41));
+        bpTexSetQuadFrame(&work->affinitySprites[2], bpTexGetFrame(tex1, 0x40));
+        bpTexSetQuadFrame(&work->modifierSprites[2], bpTexGetFrame(tex1, 0x41));
         break;
     }
 }
@@ -1060,7 +1064,7 @@ void bpcInitEntry(BpcUnitEntry* entry, u32 unitId)
     entry->flags = 0;
     entry->pad_0x004 = 0;
     entry->unitId = unitId;
-    unit = func_001ff430(unitId);
+    unit = bpMiscFindUnitById(unitId);
     entry->hp = (u16)datCalcGetHp(unit->datUnit);
     entry->maxHp = (u16)datCalcGetMaxHp(unit->datUnit);
     func_00280580(unit, &position);
@@ -1080,8 +1084,8 @@ void bpcInitEntry(BpcUnitEntry* entry, u32 unitId)
         if ((work->flags & 8) && (!(unit->datUnit->flags & UNIT_FLAG_ENEMY) ||
             !(gBtlEnemyDataTable[unit->datUnit->id].analyzeFlags & 0x20))) {
             DatUnit* attacker = NULL;
-            element = func_003082f0(attacker, work->skillId);
-            affinities = FUN_00306e80(unit->datUnit, element);
+            element = datCalcGetSkillAttribute(attacker, work->skillId);
+            affinities = datCalcGetUnitAffinity(unit->datUnit, element);
             if (datIsCharIdBitSet(unit->datUnit->id) != 0 &&
                 ((affinities & AFFINITY_NULL) || (affinities & AFFINITY_REPEL) || (affinities & AFFINITY_ABSORB))) {
                 entry->flags |= 2;
@@ -1099,7 +1103,7 @@ void bpcInitEntry(BpcUnitEntry* entry, u32 unitId)
             *timer = 0;
         }
         if (entry->flags & 0x80) {
-            selected = func_001ff430(work->selectedIds[0]);
+            selected = bpMiscFindUnitById(work->selectedIds[0]);
             if (unitId == selected->id) {
                 entry->slotKind = 0;
             } else if (unit->datUnit->id == selected->datUnit->id) {
@@ -1111,24 +1115,24 @@ void bpcInitEntry(BpcUnitEntry* entry, u32 unitId)
         }
         break;
     }
-    func_0021d3b0(&entry->sprites[0], func_0021cca0(texStatus, 3));
-    func_0021d3b0(&entry->sprites[2], func_0021cca0(texStatus, 2));
-    func_0021d3b0(&entry->sprites[5], func_0021cca0(texStatus, 0x2c));
-    func_0021d3b0(&entry->sprites[6], func_0021cca0(texStatus, 0x45));
-    func_0021d3b0(&entry->sprites[4], func_0021cca0(texStatus, 1));
-    func_0021d3b0(&entry->sprites[3], func_0021cca0(texCursor, 4));
+    bpTexSetQuadFrame(&entry->sprites[0], bpTexGetFrame(texStatus, 3));
+    bpTexSetQuadFrame(&entry->sprites[2], bpTexGetFrame(texStatus, 2));
+    bpTexSetQuadFrame(&entry->sprites[5], bpTexGetFrame(texStatus, 0x2c));
+    bpTexSetQuadFrame(&entry->sprites[6], bpTexGetFrame(texStatus, 0x45));
+    bpTexSetQuadFrame(&entry->sprites[4], bpTexGetFrame(texStatus, 1));
+    bpTexSetQuadFrame(&entry->sprites[3], bpTexGetFrame(texCursor, 4));
     switch (work->mode) {
     case 0:
     case 1:
-        func_0021d3b0(&entry->sprites[1], func_0021cca0(texStatus, 4));
+        bpTexSetQuadFrame(&entry->sprites[1], bpTexGetFrame(texStatus, 4));
         break;
     case 2:
-        func_0021d3b0(&entry->sprites[1], func_0021cca0(texOrder, 0x37));
+        bpTexSetQuadFrame(&entry->sprites[1], bpTexGetFrame(texOrder, 0x37));
         if (entry->flags & 0x80) {
-            func_0021d3b0(&entry->selectionSprite, func_0021cca0(texOrder, 0x39));
+            bpTexSetQuadFrame(&entry->selectionSprite, bpTexGetFrame(texOrder, 0x39));
         }
-        func_0021d3b0(&entry->targetSprites[1], func_0021cca0(texStatus, 8));
-        func_0021d3b0(&entry->targetSprites[0], func_0021cca0(texOrder, 0x3d));
+        bpTexSetQuadFrame(&entry->targetSprites[1], bpTexGetFrame(texStatus, 8));
+        bpTexSetQuadFrame(&entry->targetSprites[0], bpTexGetFrame(texOrder, 0x3d));
         break;
     }
 }
@@ -1286,14 +1290,14 @@ void bpcClassifyEntries(void)
     work = gBpcWork;
     bpResGetTexture(2);
     bpResGetTexture(1);
-    selectedUnit = func_001ff430(work->selectedIds[0]);
+    selectedUnit = bpMiscFindUnitById(work->selectedIds[0]);
     charId = selectedUnit->datUnit->id;
     for (i = 0; i < (s32)work->entryCount; i++)
     {
         entry = &work->entries[i];
         if ((~entry->flags & 0x80) == 0)
         {
-            unit = func_001ff430(entry->unitId);
+            unit = bpMiscFindUnitById(entry->unitId);
             if (unit->id == work->selectedIds[0])
             {
                 entry->slotKind = 0;
@@ -1518,7 +1522,7 @@ void bpcDraw(void)
         }
         {
             /* Rotate the opening frame around the entry center. */
-            statusFrame = func_0021cca0(statusAtlas, 3);
+            statusFrame = bpTexGetFrame(statusAtlas, 3);
             {
                 f32 left = entryX - (f32)(statusFrame->width / 2);
                 f32 top = entryY - (f32)(statusFrame->height / 2);
@@ -1563,13 +1567,13 @@ void bpcDraw(void)
                 corner->x += entryX;
                 corner->y += entryY;
             }
-            func_0021d890(&entry->sprites[0], &corners[0].x);
+            bpTexSetQuadCorners(&entry->sprites[0], &corners[0].x);
             color.r = 0xff;
             color.g = 0xff;
             color.b = 0xff;
             effect = opacity * 255.0f;
             color.a = (u8)effect;
-            func_0021d950(&entry->sprites[0], &color.r);
+            bpTexSetQuadColor(&entry->sprites[0], &color.r);
             modeOrFlags = work->mode;
             switch (modeOrFlags) {
             case 0:
@@ -1669,29 +1673,29 @@ void bpcDraw(void)
             switch (modeOrFlags) {
             case 0:
             case 1:
-                statusFrame = func_0021cca0(statusAtlas, 4);
+                statusFrame = bpTexGetFrame(statusAtlas, 4);
                 break;
             case 2:
-                statusFrame = func_0021cca0(orderAtlas, 0x37);
+                statusFrame = bpTexGetFrame(orderAtlas, 0x37);
                 break;
             }
             corners[0].x = screenX - (f32)(statusFrame->width / 2);
             corners[0].y = screenY - (f32)(statusFrame->height / 2);
             corners[1].x = (f32)statusFrame->width;
             corners[1].y = (f32)statusFrame->height;
-            func_0021d8e0(&entry->sprites[1], &corners[0].x);
+            bpTexSetQuadRect(&entry->sprites[1], &corners[0].x);
             color.r = 0xff;
             color.g = 0xff;
             color.b = 0xff;
             effect = opacity * 255.0f;
             color.a = (u8)effect;
-            func_0021d950(&entry->sprites[1], &color.r);
-            statusFrame = func_0021cca0(statusAtlas, 2);
+            bpTexSetQuadColor(&entry->sprites[1], &color.r);
+            statusFrame = bpTexGetFrame(statusAtlas, 2);
             corners[0].x = entryX - (f32)(statusFrame->width / 2);
             corners[0].y = entryY - (f32)(statusFrame->height / 2);
             corners[1].x = (f32)statusFrame->width;
             corners[1].y = (f32)statusFrame->height;
-            func_0021d8e0(&entry->sprites[2], &corners[0].x);
+            bpTexSetQuadRect(&entry->sprites[2], &corners[0].x);
             modeOrFlags = work->mode;
             switch (modeOrFlags) {
             case 0:
@@ -1707,9 +1711,9 @@ void bpcDraw(void)
             color.b = 0xff;
             effect = opacity * 255.0f;
             color.a = (u8)effect;
-            func_0021d950(&entry->sprites[2], &color.r);
+            bpTexSetQuadColor(&entry->sprites[2], &color.r);
             /* Rotate the selection marker around its own offset center. */
-            iconFrame = func_0021cca0(statusAtlas, 0x2c);
+            iconFrame = bpTexGetFrame(statusAtlas, 0x2c);
             {
                 f32 pivotX;
                 f32 pivotY;
@@ -1748,7 +1752,7 @@ void bpcDraw(void)
                     corner->y += pivotY;
                 }
             }
-            func_0021d890(&entry->sprites[5], &corners[0].x);
+            bpTexSetQuadCorners(&entry->sprites[5], &corners[0].x);
             modeOrFlags = work->mode;
             switch (modeOrFlags) {
             case 0:
@@ -1764,7 +1768,7 @@ void bpcDraw(void)
             color.b = 0xff;
             effect = opacity * 255.0f;
             color.a = (u8)effect;
-            func_0021d950(&entry->sprites[5], &color.r);
+            bpTexSetQuadColor(&entry->sprites[5], &color.r);
             modeOrFlags = work->mode;
             switch (modeOrFlags) {
             case 0:
@@ -1775,18 +1779,18 @@ void bpcDraw(void)
                 opacity = 0.0f;
                 break;
             }
-            statusFrame = func_0021cca0(statusAtlas, 0x45);
+            statusFrame = bpTexGetFrame(statusAtlas, 0x45);
             corners[0].x = entryX - (f32)(statusFrame->width / 2);
             corners[0].y = entryY - (f32)(statusFrame->height / 2);
             corners[1].x = (f32)statusFrame->width;
             corners[1].y = (f32)statusFrame->height;
-            func_0021d8e0(&entry->sprites[6], &corners[0].x);
+            bpTexSetQuadRect(&entry->sprites[6], &corners[0].x);
             color.r = 0xff;
             color.g = 0xff;
             color.b = 0xff;
             effect = opacity * 255.0f;
             color.a = (u8)effect;
-            func_0021d950(&entry->sprites[6], &color.r);
+            bpTexSetQuadColor(&entry->sprites[6], &color.r);
             /* Slide the HP gauge out while the entry disappears. */
             switch (work->mode) {
             case 0:
@@ -1815,19 +1819,19 @@ void bpcDraw(void)
                     opacity = 0.0f;
                     effect = 1.0f;
                 }
-                iconFrame = func_0021cca0(statusAtlas, 1);
+                iconFrame = bpTexGetFrame(statusAtlas, 1);
                 corners[0].x = entryX + opacity;
                 corners[0].y = entryY;
                 corners[1].x = (f32)iconFrame->width;
                 corners[1].y = (f32)iconFrame->height;
-                func_0021d8e0(&entry->sprites[4], &corners[0].x);
+                bpTexSetQuadRect(&entry->sprites[4], &corners[0].x);
                 color.r = 0xff;
                 color.g = 0xff;
                 color.b = 0xff;
                 color.a = (u8)(effect * 255.0f);
-                func_0021d950(&entry->sprites[4], &color.r);
-                frame = func_0021cca0(cursorAtlas, 4);
-                func_0021cd00(frame, &bounds[0].x);
+                bpTexSetQuadColor(&entry->sprites[4], &color.r);
+                frame = bpTexGetFrame(cursorAtlas, 4);
+                bpTexGetFrameUv(frame, &bounds[0].x);
                 {
                 f32 hpRatio = (f32)(s32)entry->hp / (f32)(s32)entry->maxHp;
                 f32 fillWidth = bounds[1].x - bounds[0].x;
@@ -1841,56 +1845,56 @@ void bpcDraw(void)
                 corners[0].y = entryY + 4.0f;
                 corners[1].x = (f32)frame->width * hpRatio;
                 corners[1].y = (f32)frame->height;
-                func_0021d8e0(&entry->sprites[3], &corners[0].x);
+                bpTexSetQuadRect(&entry->sprites[3], &corners[0].x);
                 }
                 color.r = 0xff;
                 color.g = 0xff;
                 color.b = 0xff;
                 color.a = (u8)(effect * 255.0f);
-                func_0021d950(&entry->sprites[3], &color.r);
+                bpTexSetQuadColor(&entry->sprites[3], &color.r);
                 break;
             }
             switch (work->mode) {
             case 2:
                 opacity = bpcEntryTimerFade(entry, 2, 1, &transitionFade);
-                statusFrame = func_0021cca0(orderAtlas, 0x39);
+                statusFrame = bpTexGetFrame(orderAtlas, 0x39);
                 corners[0].x = entryX - (f32)(statusFrame->width / 2);
                 corners[0].y = entryY - (f32)(statusFrame->height / 2);
                 corners[1].x = (f32)statusFrame->width;
                 corners[1].y = (f32)statusFrame->height;
-                func_0021d8e0(&entry->selectionSprite, &corners[0].x);
+                bpTexSetQuadRect(&entry->selectionSprite, &corners[0].x);
                 color.r = 0xff;
                 color.g = 0xff;
                 color.b = 0xff;
                 effect = opacity * 255.0f;
                 color.a = (u8)effect;
-                func_0021d950(&entry->selectionSprite, &color.r);
+                bpTexSetQuadColor(&entry->selectionSprite, &color.r);
                 opacity = bpcEntryTimerFade(entry, 2, 0, &transitionFade);
-                statusFrame = func_0021cca0(orderAtlas, 0x3d);
+                statusFrame = bpTexGetFrame(orderAtlas, 0x3d);
                 corners[0].x = entryX - (f32)(statusFrame->width / 2);
                 corners[0].y = entryY - (f32)(statusFrame->height / 2);
                 corners[1].x = (f32)statusFrame->width;
                 corners[1].y = (f32)statusFrame->height;
-                func_0021d8e0(&entry->targetSprites[0], &corners[0].x);
+                bpTexSetQuadRect(&entry->targetSprites[0], &corners[0].x);
                 color.r = 0xff;
                 color.g = 0xff;
                 color.b = 0xff;
                 effect = opacity * 255.0f;
                 color.a = (u8)effect;
-                func_0021d950(&entry->targetSprites[0], &color.r);
+                bpTexSetQuadColor(&entry->targetSprites[0], &color.r);
                 opacity = bpcEntryTimerFade(entry, 1, 0, &transitionFade);
-                statusFrame = func_0021cca0(statusAtlas, 8);
+                statusFrame = bpTexGetFrame(statusAtlas, 8);
                 corners[0].x = entryX - (f32)(statusFrame->width / 2);
                 corners[0].y = entryY - (f32)(statusFrame->height / 2);
                 corners[1].x = (f32)statusFrame->width;
                 corners[1].y = (f32)statusFrame->height;
-                func_0021d8e0(&entry->targetSprites[1], &corners[0].x);
+                bpTexSetQuadRect(&entry->targetSprites[1], &corners[0].x);
                 color.r = 0xff;
                 color.g = 0xff;
                 color.b = 0xff;
                 effect = opacity * 255.0f;
                 color.a = (u8)effect;
-                func_0021d950(&entry->targetSprites[1], &color.r);
+                bpTexSetQuadColor(&entry->targetSprites[1], &color.r);
                 break;
             }
         }
@@ -1916,17 +1920,17 @@ void bpcDraw(void)
         } else {
             panelX = (centerX - textWidth / 2.0f) - 57.0f;
         }
-        iconFrame = func_0021cca0(statusAtlas, 0x43);
+        iconFrame = bpTexGetFrame(statusAtlas, 0x43);
         corners[0].x = panelX;
         corners[0].y = 100.0f;
         corners[1].x = (f32)iconFrame->width;
         corners[1].y = (f32)iconFrame->height;
-        func_0021d8e0(&work->descriptionSprites[0], &corners[0].x);
+        bpTexSetQuadRect(&work->descriptionSprites[0], &corners[0].x);
         color.r = 0xff;
         color.g = 0xff;
         color.b = 0xff;
         color.a = 0xff;
-        func_0021d950(&work->descriptionSprites[0], &color.r);
+        bpTexSetQuadColor(&work->descriptionSprites[0], &color.r);
         if ((work->flags & 4) != 0) {
             panelLeft = (f32)iconFrame->width + 145.0f;
             panelWidth = 286.0f;
@@ -1938,29 +1942,29 @@ void bpcDraw(void)
         corners[0].y = 100.0f;
         corners[1].x = panelWidth;
         corners[1].y = (f32)iconFrame->height;
-        func_0021d8e0(&work->descriptionSprites[1], &corners[0].x);
+        bpTexSetQuadRect(&work->descriptionSprites[1], &corners[0].x);
         color.r = 0xff;
         color.g = 0xff;
         color.b = 0xff;
         color.a = 0xff;
-        func_0021d950(&work->descriptionSprites[1], &color.r);
+        bpTexSetQuadColor(&work->descriptionSprites[1], &color.r);
         if ((work->flags & 4) != 0) {
             panelX = 451.0f;
         } else {
             panelX = (centerX + textWidth / 2.0f + 57.0f) - 16.0f;
         }
-        iconFrame = func_0021cca0(statusAtlas, 0x44);
+        iconFrame = bpTexGetFrame(statusAtlas, 0x44);
         corners[0].x = panelX;
         corners[0].y = 100.0f;
         corners[1].x = (f32)iconFrame->width;
         corners[1].y = (f32)iconFrame->height;
-        func_0021d8e0(&work->descriptionSprites[2], &corners[0].x);
+        bpTexSetQuadRect(&work->descriptionSprites[2], &corners[0].x);
         color.r = 0xff;
         color.g = 0xff;
         color.b = 0xff;
         color.a = 0xff;
-        func_0021d950(&work->descriptionSprites[2], &color.r);
-        iconFrame = func_0021cca0(statusAtlas, 0);
+        bpTexSetQuadColor(&work->descriptionSprites[2], &color.r);
+        iconFrame = bpTexGetFrame(statusAtlas, 0);
         if ((work->flags & 4) != 0) {
             panelLeft = 116.0f;
             panelWidth = (f32)((iconFrame->width * 0x4f6) / 100);
@@ -1972,122 +1976,122 @@ void bpcDraw(void)
         corners[0].y = 54.0f;
         corners[1].x = panelWidth;
         corners[1].y = (f32)((iconFrame->height * 0x186) / 100);
-        func_0021d8e0(&work->descriptionSprites[3], &corners[0].x);
+        bpTexSetQuadRect(&work->descriptionSprites[3], &corners[0].x);
         color.r = 0xff;
         color.g = 0xff;
         color.b = 0xff;
         color.a = 0xff;
-        func_0021d950(&work->descriptionSprites[3], &color.r);
+        bpTexSetQuadColor(&work->descriptionSprites[3], &color.r);
         panelX = centerX - textWidth / 2.0f;
         /* The text row is a float that retail converts at run time (lui 0x4426, cvt.w.s): not a folded literal. */
         textY = 41.5f;
         frFontSetLinePosition(work->descriptionLine, (s32)(16.0f * panelX), (s32)(16.0f * textY));
         thunk_FUN_003b0e54(work->descriptionLine, 0xffffffffu);
-        iconFrame = func_0021cca0(statusAtlas, 0x42);
+        iconFrame = bpTexGetFrame(statusAtlas, 0x42);
         corners[0].x = panelX - 28.0f;
         corners[0].y = 91.0f;
         corners[1].x = (f32)iconFrame->width;
         corners[1].y = (f32)iconFrame->height;
-        func_0021d8e0(&work->descriptionSprites[4], &corners[0].x);
+        bpTexSetQuadRect(&work->descriptionSprites[4], &corners[0].x);
         color.r = 0xff;
         color.g = 0xff;
         color.b = 0xff;
         color.a = 0xff;
-        func_0021d950(&work->descriptionSprites[4], &color.r);
+        bpTexSetQuadColor(&work->descriptionSprites[4], &color.r);
         corners[0].x = (centerX + textWidth / 2.0f + 28.0f) - 16.0f;
         corners[0].y = 91.0f;
         corners[1].x = (f32)iconFrame->width;
         corners[1].y = (f32)iconFrame->height;
-        func_0021d8e0(&work->descriptionSprites[5], &corners[0].x);
+        bpTexSetQuadRect(&work->descriptionSprites[5], &corners[0].x);
         color.r = 0xff;
         color.g = 0xff;
         color.b = 0xff;
         color.a = 0xff;
-        func_0021d950(&work->descriptionSprites[5], &color.r);
+        bpTexSetQuadColor(&work->descriptionSprites[5], &color.r);
         if ((work->flags & 4) != 0) {
             modeOrFlags = work->affinityStates[0];
             switch (modeOrFlags) {
             case 1:
             case 2:
-                iconFrame = func_0021cca0(statusAtlas, 0x3b);
+                iconFrame = bpTexGetFrame(statusAtlas, 0x3b);
                 break;
             case 0:
-                iconFrame = func_0021cca0(statusAtlas, 0x3c);
+                iconFrame = bpTexGetFrame(statusAtlas, 0x3c);
                 break;
             }
             corners[0].x = 278.0f;
             corners[0].y = 113.0f;
             corners[1].x = (f32)iconFrame->width;
             corners[1].y = (f32)iconFrame->height;
-            func_0021d8e0(&work->affinitySprites[0], &corners[0].x);
+            bpTexSetQuadRect(&work->affinitySprites[0], &corners[0].x);
             color.r = 0xff;
             color.g = 0xff;
             color.b = 0xff;
             color.a = 0xff;
-            func_0021d950(&work->affinitySprites[0], &color.r);
+            bpTexSetQuadColor(&work->affinitySprites[0], &color.r);
             modeOrFlags = work->affinityStates[1];
             switch (modeOrFlags) {
             case 1:
             case 2:
-                iconFrame = func_0021cca0(statusAtlas, 0x3d);
+                iconFrame = bpTexGetFrame(statusAtlas, 0x3d);
                 break;
             case 0:
-                iconFrame = func_0021cca0(statusAtlas, 0x3e);
+                iconFrame = bpTexGetFrame(statusAtlas, 0x3e);
                 break;
             }
             corners[0].x = 337.0f;
             corners[0].y = 113.0f;
             corners[1].x = (f32)iconFrame->width;
             corners[1].y = (f32)iconFrame->height;
-            func_0021d8e0(&work->affinitySprites[1], &corners[0].x);
+            bpTexSetQuadRect(&work->affinitySprites[1], &corners[0].x);
             color.r = 0xff;
             color.g = 0xff;
             color.b = 0xff;
             color.a = 0xff;
-            func_0021d950(&work->affinitySprites[1], &color.r);
+            bpTexSetQuadColor(&work->affinitySprites[1], &color.r);
             modeOrFlags = work->affinityStates[2];
             switch (modeOrFlags) {
             case 1:
             case 2:
-                iconFrame = func_0021cca0(statusAtlas, 0x3f);
+                iconFrame = bpTexGetFrame(statusAtlas, 0x3f);
                 break;
             case 0:
-                iconFrame = func_0021cca0(statusAtlas, 0x40);
+                iconFrame = bpTexGetFrame(statusAtlas, 0x40);
                 break;
             }
             corners[0].x = 396.0f;
             corners[0].y = 113.0f;
             corners[1].x = (f32)iconFrame->width;
             corners[1].y = (f32)iconFrame->height;
-            func_0021d8e0(&work->affinitySprites[2], &corners[0].x);
+            bpTexSetQuadRect(&work->affinitySprites[2], &corners[0].x);
             color.r = 0xff;
             color.g = 0xff;
             color.b = 0xff;
             color.a = 0xff;
-            func_0021d950(&work->affinitySprites[2], &color.r);
+            bpTexSetQuadColor(&work->affinitySprites[2], &color.r);
             for (cornerIndex = 0; cornerIndex < 3; cornerIndex++) {
                 u32* state = &work->affinityStates[cornerIndex];
                 switch (*state) {
                 case 1:
-                    iconFrame = func_0021cca0(affinityAtlas, 0x11);
+                    iconFrame = bpTexGetFrame(affinityAtlas, 0x11);
                     break;
                 case 2:
-                    iconFrame = func_0021cca0(affinityAtlas, 0x12);
+                    iconFrame = bpTexGetFrame(affinityAtlas, 0x12);
                     break;
                 case 0:
-                    iconFrame = func_0021cca0(statusAtlas, 0x41);
+                    iconFrame = bpTexGetFrame(statusAtlas, 0x41);
                     break;
                 }
                 corners[0].x = (f32)cornerIndex * 59.0f + 304.0f;
                 corners[0].y = 113.0f;
                 corners[1].x = (f32)iconFrame->width;
                 corners[1].y = (f32)iconFrame->height;
-                func_0021d8e0(&work->modifierSprites[cornerIndex], &corners[0].x);
+                bpTexSetQuadRect(&work->modifierSprites[cornerIndex], &corners[0].x);
                 color.r = 0xff;
                 color.g = 0xff;
                 color.b = 0xff;
                 color.a = 0xff;
-                func_0021d950(&work->modifierSprites[cornerIndex], &color.r);
+                bpTexSetQuadColor(&work->modifierSprites[cornerIndex], &color.r);
             }
         }
     }

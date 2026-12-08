@@ -133,7 +133,7 @@ void func_00271ec0(void)
     color[1] = work->color.g;
     color[2] = work->color.b;
     color[3] = (u8)((f32)work->color.a * alphaScale);
-    func_0021d950(&work->vertices[0], color);
+    bpTexSetQuadColor(&work->vertices[0], color);
 }
 
 // FUN_002720C0

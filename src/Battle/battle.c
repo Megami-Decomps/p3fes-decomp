@@ -356,7 +356,7 @@ KwlnTask* btlStart(BtlStartInfo* startInfo)
                    NULL);
 
     gBtl->btlPanelTask = bpRootCreateTasks(gBtl->btlTask);
-    bpRoot001ff350();
+    bpRootRequestRushSecondaryHide();
 
     btlTask = gBtl->btlTask;
 

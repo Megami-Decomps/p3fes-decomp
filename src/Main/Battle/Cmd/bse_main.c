@@ -97,7 +97,7 @@ void func_0021c7e0(void);
 
 
 // FUN_0021B920
-void func_0021b920(BpResWork* work)
+void bpResInit(BpResWork* work)
 {
     work->requestFlags = 0;
     work->destroyFlags = 0;
@@ -106,4 +106,4 @@ void func_0021b920(BpResWork* work)
 
 
 
-/* Removing this loses FUN_0021bcb0 (MATCH nd0 -> MISMATCH nd17) - measured W161. */
+/* Removing this loses bpResUpdate (MATCH nd0 -> MISMATCH nd17) - measured W161. */

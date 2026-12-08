@@ -52,10 +52,10 @@ typedef struct DatUnit
     s8 aiTactic;       // 0x10. See enum 'AiTactic'
     u8 unk_11[3];                // 0x11
     u32 buffFlags;               // 0x14. Bit per buff index that is active
-    u32 buffClearFlags;          // 0x18. Buffs queued to be cleared (see FUN_00302c50)
+    u32 buffClearFlags;          // 0x18. Buffs queued to be cleared (see datCalcApplyBuffClearQueue)
     u8 buffLevels[0xd];          // 0x1c. Signed 4-bit levels (-7..7), two per byte, low nibble first
-    u8 secondaryLevels[0xf];     // 0x29. Unsigned 4-bit levels, two per byte, low nibble first
-    u16 passiveTrigger;          // 0x38. 0x1000 | skill id of the passive that fired last (0x121f for the rage bonus of FUN_00303130)
+    u8 buffTurns[0xf];        // 0x29. Turn counter of each buff, unsigned 4-bit values two per byte, low nibble first, indexed by buff index (datCalcAdvanceBuffTurns adds 1 per finished action up to 15, datCalcFindExpiredBuff reads them, datCalcClearBuff zeroes them)
+    u16 passiveTrigger;          // 0x38. 0x1000 | skill id of the passive that fired last (0x121f for the rage bonus of datCalcCalcDamage)
     u8 unk_3a[2];                // 0x3a
 } DatUnit;
 
@@ -83,9 +83,9 @@ typedef struct BtlEnemyData
     u16 skills[8];     // 0x0e
     u16 analyzeFlags;  // 0x1e
     u16 exp;           // 0x20
-    DatCalcSlotEntry entries[4]; // 0x22. Spoils: reward persona/card id, weight (FUN_0030bde0 picks one by weight)
-    u16 specialSpoilFlag; // 0x32. Flag the special spoil needs: FUN_0030bde0 only rolls it when this flag is set (datGetFlag)
-    u16 specialSpoilId; // 0x34. The special spoil: a reward persona/card id (FUN_0030bde0 returns it, btlEfficacy stores it as result.rewards[].personaId), 0 for none
+    DatCalcSlotEntry entries[4]; // 0x22. Spoils: reward persona/card id, weight (datCalcRollEnemySpoils picks one by weight)
+    u16 specialSpoilFlag; // 0x32. Flag the special spoil needs: datCalcRollEnemySpoils only rolls it when this flag is set (datGetFlag)
+    u16 specialSpoilId; // 0x34. The special spoil: a reward persona/card id (datCalcRollEnemySpoils returns it, btlEfficacy stores it as result.rewards[].personaId), 0 for none
     u8 specialSpoilChance; // 0x36. Percent chance of the special spoil (datCalcRand(100) < this)
     u8 unk_37;         // 0x37
     u8 attackHitRate;  // 0x38. Hit rate percent of the enemy's physical attack: FUN_00309080(unit, 1) returns it, damage term 17 uses it instead of the skill's hitRate

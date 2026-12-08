@@ -3,10 +3,10 @@
 
 /* Element ids and affinity flags of the battle data.
  *
- * Element id: the attribute column of a skill (gDatSkillAttrTable[skillId].attr, func_003082f0) and the column of an
- * affinity query (FUN_00306e80(unit, element): K_Assert(element < 0x13); the enemy table iGpffffb724 has 0x10 columns per
+ * Element id: the attribute column of a skill (gDatSkillAttrTable[skillId].attr, datCalcGetSkillAttribute) and the column of an
+ * affinity query (datCalcGetUnitAffinity(unit, element): K_Assert(element < 0x13); the enemy table iGpffffb724 has 0x10 columns per
  * enemy). The order is read from retail's own data:
- *   - the passive skills 0x1d0.. come as Resist/Null/Repel/Absorb per element and FUN_00306e80 maps them to
+ *   - the passive skills 0x1d0.. come as Resist/Null/Repel/Absorb per element and datCalcGetUnitAffinity maps them to
  *     the element columns 0 (Slash), 1 (Strike), 2 (Pierce), 3 (Fire), 4 (Ice), 5 (Elec), 6 (Wind), 8 (Light), 9 (Dark);
  *   - column 7 is the one Masakados (skill 0x1fb, "nullify everything but") skips: Almighty;
  *   - columns 10..15 take the ailment passives: Null Charm 0x1f2 (10), Null Poison 0x1f9 (11), Null Distress 0x1f3 (12),
@@ -15,10 +15,10 @@
  *     Fear 8 -> 14, Rage 0x10 -> 15, Freeze -> Ice, Shock -> Elec, death 0x80000 -> Dark);
  *   - the attribute column of the retail skill table (SKILL.TBL) holds 16 for the healing skills (Dia, Media, Patra...),
  *     17 for the buffs and debuffs (Tarukaja, Sukunda...), 18 for the rest (Summon, Traesto, Arcana Shift...) and 0xff for
- *     the unused rows; FUN_00306e80 answers 100 for 16..18 without looking at any table. */
+ *     the unused rows; datCalcGetUnitAffinity answers 100 for 16..18 without looking at any table. */
 typedef enum ElementId
 {
-    ELEMENT_NONE = -1,   /* FUN_00306e80 answers 0 */
+    ELEMENT_NONE = -1,   /* datCalcGetUnitAffinity answers 0 */
     ELEMENT_SLASH = 0,
     ELEMENT_STRIKE = 1,
     ELEMENT_PIERCE = 2,
@@ -38,19 +38,19 @@ typedef enum ElementId
     ELEMENT_HEAL = 16,
     ELEMENT_SUPPORT = 17,
     ELEMENT_OTHER = 18,
-    ELEMENT_COUNT = 0x13,           /* K_Assert(element < 0x13) in FUN_00306e80 */
+    ELEMENT_COUNT = 0x13,           /* K_Assert(element < 0x13) in datCalcGetUnitAffinity */
     ELEMENT_AFFINITY_COLUMNS = 0x10 /* columns per enemy row of the affinity table (DatAffinityRow::element) */
 } ElementId;
 
-/* One bit per element, as FUN_003080c0(element) returns it: 1 << (element + 1), so ELEMENT_NONE is bit 0 and Slash bit 1. The hit test
- * (FUN_00309490), the AI skill-attribute conditions and btlEffect's cast code test these masks. */
+/* One bit per element, as datCalcGetElementBit(element) returns it: 1 << (element + 1), so ELEMENT_NONE is bit 0 and Slash bit 1. The hit test
+ * (datCalcRollHitOutcome), the AI skill-attribute conditions and btlEffect's cast code test these masks. */
 #define ELEMENT_BIT(element) (1 << ((element) + 1))
 #define ELEMENT_MASK_PHYSICAL  (ELEMENT_BIT(ELEMENT_SLASH) | ELEMENT_BIT(ELEMENT_STRIKE) | ELEMENT_BIT(ELEMENT_PIERCE)) /* 0x0e */
 #define ELEMENT_MASK_NO_DAMAGE (ELEMENT_BIT(ELEMENT_NONE) | ELEMENT_BIT(ELEMENT_HEAL) | ELEMENT_BIT(ELEMENT_SUPPORT) | ELEMENT_BIT(ELEMENT_OTHER)) /* 0xe0001: no element, healing, support, other */
 #define ELEMENT_MASK_DAMAGE    (ELEMENT_MASK_PHYSICAL | ELEMENT_BIT(ELEMENT_FIRE) | ELEMENT_BIT(ELEMENT_ICE) | ELEMENT_BIT(ELEMENT_ELEC) | \
                                 ELEMENT_BIT(ELEMENT_WIND) | ELEMENT_BIT(ELEMENT_ALMIGHTY)) /* 0x1fe: Slash .. Almighty (Light and Dark are the instant-kill skills) */
 
-/* Affinity word returned by FUN_00306e80 / FUN_00173460 / FUN_0030b4b0: the damage rate in percent in the low 16 bits and
+/* Affinity word returned by datCalcGetUnitAffinity / FUN_00173460 / FUN_0030b4b0: the damage rate in percent in the low 16 bits and
  * the class flags in the top byte. The enemy table stores the class byte at +1 of each column and the rate/5 at +0. The
  * names are the AI condition names of the retail condition table: MYMUKOU (null), MYHANSYA (repel), MYKYUSYU (absorb),
  * MYWEAK (weak) read exactly these bits (btlEffect.c btlCond_MY*), and the camp status screen picks its icon frame in the
@@ -61,6 +61,6 @@ typedef enum ElementId
 #define AFFINITY_ABSORB    0x04000000 /* MYKYUSYU */
 #define AFFINITY_WEAK      0x08000000 /* MYWEAK: rate 125, or 150 once flag 0x1319 is set */
 #define AFFINITY_RESIST    0x10000000 /* rate 50 */
-#define AFFINITY_UNK_29    0x20000000 /* set on 25 enemy columns; FUN_00306e80 treats it like null/repel/absorb (rate 100) */
+#define AFFINITY_UNK_29    0x20000000 /* set on 25 enemy columns; datCalcGetUnitAffinity treats it like null/repel/absorb (rate 100) */
 
 #endif

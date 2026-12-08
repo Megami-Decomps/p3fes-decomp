@@ -34,7 +34,7 @@ extern f32 sBtlCameraSinC13A; /* 0x007CADDC */
 extern f32 sBtlCameraSinC13B; /* 0x007CAE04 */
 extern f32 sBtlCameraSinC13C; /* 0x007CAE20 */
 extern void btlUnitGetGridSphereCenter(BtlUnit* unit, RwV3d* out);
-/* old-style split: datCalc.h declares u8 FUN_00308a50; the retail callers in this unit use the full result register (no andi), which the u8 prototype adds (FUN_002a3550 nd 0 -> 13) */
+/* old-style split: datCalc.h declares u8 datCalcIsFusionSpell; the retail callers in this unit use the full result register (no andi), which the u8 prototype adds (FUN_002a3550 nd 0 -> 13) */
 
 /* Recovered battle-misc support prelude */
 u32 FUN_002a32f0(int cameraAddress);
@@ -310,7 +310,7 @@ u32 FUN_002a3550(BtlCamera* camera)
     result = 0;
   }
   else {
-    result = FUN_00308a50(camera->action->target.originalSpecificId);
+    result = datCalcIsFusionSpell(camera->action->target.originalSpecificId);
   }
   return result;
 }

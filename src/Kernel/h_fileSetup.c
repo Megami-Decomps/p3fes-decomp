@@ -347,7 +347,7 @@ static void hmallocApplyInputTable(void)
         const DatPersonaWork* source = &personas[j];
         if (source->flags & 1) {
             memset(&persona, 0, sizeof(persona));
-            func_00176680(&persona, source->id);
+            datPersonaInit(&persona, source->id);
             persona.flags |= 1;
             FUN_0017cd30(&persona);
         }

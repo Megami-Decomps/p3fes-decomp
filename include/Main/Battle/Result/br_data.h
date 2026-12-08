@@ -54,7 +54,7 @@ void func_001fb1f0(DatPersonaWork* persona, u16* output, s32* outputCount);
 u32 func_001fc3c0(DatPersonaWork* persona);
 u32 func_001fc590(DatUnit* unit, DatUnit* target);
 void func_001fc1f0(void);
-s32 func_001fbdf0(s32 start, s32 end, s32 amount, s32 category, s32 scaleMode);
+s32 brDataAdjustExperience(s32 start, s32 end, s32 amount, s32 category, s32 scaleMode);
 s32 func_001fbfa0(s32 personaLevel, s32 enemyLevel, s32 amount, u16 growthSkill, s32 category, s32 scaleMode);
 s32 func_001fbca0(u16 id);
 BrDataArcanaRangeEntry* func_001fbd50(u16 id, s32 index);

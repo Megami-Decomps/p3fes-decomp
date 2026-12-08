@@ -358,13 +358,13 @@ void kwlnInitGameData()
         {
             unitId = (u16)i;
             personaTable = D_005E4F40 + i;
-            func_00175820(unitId, personaTable[-1]);
+            datPersonaSetPcPersona(unitId, personaTable[-1]);
         }
         else
         {
             unitId = (u16)i;
             personaTable = D_005E4F20 + i;
-            func_00175820(unitId, personaTable[-1]);
+            datPersonaSetPcPersona(unitId, personaTable[-1]);
         }
         datSetHp(i, datGetMaxHp(i));
         datSetSp(i, func_0016c670(i));
@@ -573,7 +573,7 @@ void func_001967d0(void)
 
     initialPersona = func_001755c0() & 0xffff;
     datInitPersona(PC_HERO);
-    func_00175820(1, D_005E4F20[0]);
+    datPersonaSetPcPersona(1, D_005E4F20[0]);
     datSetPhysicalCondition(PC_HERO, 0);
     datSetBadStatus(PC_HERO, 0);
     datSetHp(PC_HERO, datGetMaxHp(PC_HERO));
@@ -604,7 +604,7 @@ void func_001967d0(void)
         datSetEquipmentIdx(i, EQUIPMENT_TYPE_BOOTS, (u16)-1);
         datSetEquipmentIdx(i, EQUIPMENT_TYPE_ACCESSORY, (u16)-1);
         datInitPersona(i);
-        func_00175820(i, ((const u16*)D_005E4F20 + i)[-1]);
+        datPersonaSetPcPersona(i, ((const u16*)D_005E4F20 + i)[-1]);
         datSetHp(i, datGetMaxHp(i));
         datSetSp(i, func_0016c670(i));
         datSetFatigueCounter(i, 0x20);

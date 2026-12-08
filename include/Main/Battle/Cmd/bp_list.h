@@ -25,7 +25,7 @@ typedef struct BpListWork
 
 typedef char BpListWorkSizeCheck[(sizeof(BpListWork) == 0x34) ? 1 : -1];
 
-void func_0024a260(BpListWork* state);
+void bpListUpdate(BpListWork* state);
 
 /* bas_main.c's work: basInit stores it in gBasMainWork, basShutdown clears it. */
 void basInit(BasWork* work);

@@ -429,7 +429,6 @@ src/Main/Social/pb_main.c | 001fd350 | (DatUnit*)persona | removing the cast: il
 src/Main/Social/sfl_camera.c | 0024d4c0 | (GcPoseController*)&node->positionPose | removing the cast: illegal implicit conversion from 'struct GcPosePositionController *' to 'struct GcPoseController *'
 src/Main/Social/sfl_camera.c | 0024d8d0 | (GcPoseController*)&node->positionPose | removing the cast: illegal implicit conversion from 'struct GcPosePositionController *' to 'struct GcPoseController *'
 src/Main/Social/sfl_camera.c | 0024d8d0 | (GcPoseController*)&node->targetOffsetPose | removing the cast: illegal implicit conversion from 'struct GcPosePositionController *' to 'struct GcPoseController *'
-src/Main/Social/sfl_card.c | 00258630 | (f32*)&node->panel.rotation | removing the cast: illegal implicit conversion from 'struct RtQuat *' to 'float *'
 src/Main/Social/sfl_card.c | 00258b40 | (const f32*)&origin | removing the cast: illegal implicit conversion from 'struct *' to 'const float *'
 src/Main/Social/sfl_res.c | 0020e800 | (u8*)resource | removing the cast: illegal operands 'void *' + 'int'
 src/Main/Social/sfl_result.c | 001f9100 | (s32*)(p+0x3400) | removing the cast: illegal implicit conversion from 'unsigned char *' to 'unsigned short *'

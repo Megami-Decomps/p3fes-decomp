@@ -43,27 +43,27 @@ typedef struct BpTexVertex
     u8 unk_30[0x10];      /* 0x30 */
 } BpTexVertex;
 
-/* Reusable panel geometry: func_0021d890 reads four XY pairs, while
- * func_0021d8e0 reads the first two pairs as the origin and extent. */
+/* Reusable panel geometry: bpTexSetQuadCorners reads four XY pairs, while
+ * bpTexSetQuadRect reads the first two pairs as the origin and extent. */
 typedef f32 BpTexGeometry[8];
 
 void* bpTex0021c9f0(void* sprMemory);
 RwRaster* bpTexCreateTmxRaster(void* tmxMemory);
 
 void func_0021cc20(void* textureData);
-void* func_0021cca0(void* textureData, s32 index);
-RwRaster* func_0021cce0(void* frameData);
-void func_0021cd00(void* frameData, f32* uv);
+void* bpTexGetFrame(void* textureData, s32 index);
+RwRaster* bpTexGetFrameRaster(void* frameData);
+void bpTexGetFrameUv(void* frameData, f32* uv);
 void func_0021cec0(void* frame, f32* uv, u32 mode);
-void func_0021d3b0(void* destination, void* frameData);
-void func_0021d890(void* destination, const f32* vertices);
-void func_0021d8e0(void* destination, const f32* rect);
-void func_0021d950(void* destination, const u8* color);
-void func_0021dd60(void* destination, const BpTexColor* colors);
+void bpTexSetQuadFrame(void* destination, void* frameData);
+void bpTexSetQuadCorners(void* destination, const f32* vertices);
+void bpTexSetQuadRect(void* destination, const f32* rect);
+void bpTexSetQuadColor(void* destination, const u8* color);
+void bpTexSetQuadCornerColors(void* destination, const BpTexColor* colors);
 void func_0021e170(void* destination, const f32* center, const f32* direction, const f32* size);
 void func_0021e380(void* destination, void* frameData, u32 mode);
 f32 func_0021ea00(s32 duration);
-void func_0021eac0(void* destination, f32 value);
+void bpTexSetQuadDepth(void* destination, f32 value);
 void func_0021eae0(void* destination, const f32* rect);
 void func_0021eb80(void* destination, const f32* rect);
 

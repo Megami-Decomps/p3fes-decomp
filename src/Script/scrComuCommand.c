@@ -396,7 +396,7 @@ u32 scrComu0035fbd0(void)
     statId = scrGetIntPara(0);
     K_ASSERT(statId < 5, 0x186);
     amount = scrGetIntPara(1);
-    personaId = FUN_00175360();
+    personaId = datPersonaGetEquippedHeroPersonaSlot();
     datPersonaAddToNaturalStatHeroPersona(personaId, statId, amount);
     return 1;
 }
@@ -425,7 +425,7 @@ u32 scrComu0035fd00(void)
 
     statId = scrGetIntPara(0);
     K_ASSERT(statId < 5, 0x1af);
-    personaId = FUN_00175360();
+    personaId = datPersonaGetEquippedHeroPersonaSlot();
     scrSetIntReturnVal(FUN_00173780(personaId, statId));
     return 1;
 }
@@ -435,7 +435,7 @@ u32 scrComuGetCommunityId(void)
 {
     u16 communityId;
 
-    communityId = FUN_001752b0();
+    communityId = datPersonaGetEquippedHeroPersonaId();
     scrSetIntReturnVal(communityId);
     return 1;
 }

@@ -21,7 +21,7 @@ typedef struct BpDialogLayout
 
 
 // FUN_0025be00
-void bpDialog0025be00(void)
+void bpDialogShutdown(void)
 {
     K_ASSERT(gBpDialogWork != NULL, 0x3c);
     if (gBpDialogWork->flags & 1) {
@@ -30,8 +30,11 @@ void bpDialog0025be00(void)
     gBpDialogWork = NULL;
 }
 
+/* Open the yes/no dialog with a title and two option message ids.
+ * Creates the title, yes and no text lines from the battle message archive (FUN_003a52c0 with gBtl->mesHandleIdx and
+ * the three ids), picks layoutMode from the title's node type and starts the fade-in. */
 // FUN_0025be60
-void FUN_0025be60(u32 titleId, u32 yesId, u32 noId)
+void bpDialogOpen(u32 titleId, u32 yesId, u32 noId)
 {
     BpDialogWork* dialog;
     Battle* btl;
@@ -78,16 +81,16 @@ void FUN_0025be60(u32 titleId, u32 yesId, u32 noId)
         break;
     }
 
-    frame = func_0021cca0(tex0, dialog->bgLeftFrameId);
-    func_0021d3b0(&dialog->bgSlots[0], frame);
-    frame = func_0021cca0(tex0, dialog->bgLeftFrameId);
+    frame = bpTexGetFrame(tex0, dialog->bgLeftFrameId);
+    bpTexSetQuadFrame(&dialog->bgSlots[0], frame);
+    frame = bpTexGetFrame(tex0, dialog->bgLeftFrameId);
     func_0021e380(&dialog->bgSlots[1], frame, 1);
-    frame = func_0021cca0(tex0, dialog->bgRightFrameId);
-    func_0021d3b0(&dialog->bgSlots[2], frame);
-    frame = func_0021cca0(tex0, 0x59);
-    func_0021d3b0(&dialog->btnSlots[0], frame);
-    frame = func_0021cca0(tex0, 0x5a);
-    func_0021d3b0(&dialog->btnSlots[1], frame);
+    frame = bpTexGetFrame(tex0, dialog->bgRightFrameId);
+    bpTexSetQuadFrame(&dialog->bgSlots[2], frame);
+    frame = bpTexGetFrame(tex0, 0x59);
+    bpTexSetQuadFrame(&dialog->btnSlots[0], frame);
+    frame = bpTexGetFrame(tex0, 0x5a);
+    bpTexSetQuadFrame(&dialog->btnSlots[1], frame);
 
     dialog->fadeInTimer = 0;
     dialog->fadeOutTimer = 0;
@@ -98,7 +101,7 @@ void FUN_0025be60(u32 titleId, u32 yesId, u32 noId)
 }
 
 // FUN_0025c110
-void bpDialog0025c110(void)
+void bpDialogClose(void)
 {
     BpDialogWork* dialog;
 
@@ -109,7 +112,7 @@ void bpDialog0025c110(void)
 }
 
 // FUN_0025c190
-u32 bpDialog0025c190(void)
+u32 bpDialogIsAnswered(void)
 {
     K_ASSERT(gBpDialogWork != NULL, 0x3c);
     return gBpDialogWork->flags & 2;
@@ -122,8 +125,11 @@ u32 bpDialog0025c1e0(void)
     return gBpDialogWork->selection;
 }
 
+/* Per-flip update and layout of the yes/no dialog.
+ * fade-in (8 flips), reads Cross/Circle after the fade, fade-out (4 flips) and lays out the 3 background slots, the
+ * title (centred at x 252) and the two option buttons. */
 // FUN_0025c220
-void func_0025c220(void)
+void bpDialogUpdate(void)
 {
     BpDialogWork* dialog;
     s32 yesWidth;
@@ -248,24 +254,24 @@ void func_0025c220(void)
         thunk_FUN_003b0e54(dialog->yesNode, noColor);
         thunk_FUN_003b0e54(dialog->noNode, noColor);
 
-        frame = (BpTexFrameData*)func_0021cca0(tex0, dialog->bgLeftFrameId);
+        frame = (BpTexFrameData*)bpTexGetFrame(tex0, dialog->bgLeftFrameId);
         layout.rect[0] = 32.0f;
         layout.rect[1] = 282.0f;
         layout.rect[2] = (f32)frame->width;
         layout.rect[3] = (f32)frame->height;
-        func_0021d8e0(&dialog->bgSlots[0], layout.rect);
+        bpTexSetQuadRect(&dialog->bgSlots[0], layout.rect);
         layout.rect[0] = (f32)frame->width + 32.0f;
         layout.rect[1] = 282.0f;
         layout.rect[2] = 419.0f;
         layout.rect[3] = (f32)frame->height;
-        func_0021d8e0(&dialog->bgSlots[1], layout.rect);
+        bpTexSetQuadRect(&dialog->bgSlots[1], layout.rect);
 
-        frame = (BpTexFrameData*)func_0021cca0(tex0, dialog->bgRightFrameId);
+        frame = (BpTexFrameData*)bpTexGetFrame(tex0, dialog->bgRightFrameId);
         layout.rect[0] = 462.0f;
         layout.rect[1] = 282.0f;
         layout.rect[2] = (f32)frame->width;
         layout.rect[3] = (f32)frame->height;
-        func_0021d8e0(&dialog->bgSlots[2], layout.rect);
+        bpTexSetQuadRect(&dialog->bgSlots[2], layout.rect);
 
         layout.color[0] = 0xff;
         layout.color[1] = 0xff;
@@ -273,23 +279,23 @@ void func_0025c220(void)
         layout.color[3] = (u8)titleAlpha;
         for (i = 0; i < 3; i++)
         {
-            func_0021d950(&dialog->bgSlots[i], layout.color);
+            bpTexSetQuadColor(&dialog->bgSlots[i], layout.color);
         }
 
-        frame = (BpTexFrameData*)func_0021cca0(tex0, 0x59);
+        frame = (BpTexFrameData*)bpTexGetFrame(tex0, 0x59);
         layout.rect[0] = cursorX;
         layout.rect[1] = cursorY;
         layout.rect[2] = (f32)frame->width;
         layout.rect[3] = (f32)frame->height;
-        func_0021d8e0(&dialog->btnSlots[0], layout.rect);
+        bpTexSetQuadRect(&dialog->btnSlots[0], layout.rect);
 
-        frame = (BpTexFrameData*)func_0021cca0(tex0, 0x5a);
+        frame = (BpTexFrameData*)bpTexGetFrame(tex0, 0x5a);
         noWidth = frFontNodeWidth(dialog->yesNode);
         layout.rect[0] = textStartX + (f32)noWidth + 25.0f;
         layout.rect[1] = cursorY;
         layout.rect[2] = (f32)frame->width;
         layout.rect[3] = (f32)frame->height;
-        func_0021d8e0(&dialog->btnSlots[1], layout.rect);
+        bpTexSetQuadRect(&dialog->btnSlots[1], layout.rect);
 
         layout.color[0] = 0xff;
         layout.color[1] = 0xff;
@@ -297,13 +303,16 @@ void func_0025c220(void)
         layout.color[3] = (u8)optionAlpha;
         for (i = 0; i < 2; i++)
         {
-            func_0021d950(&dialog->btnSlots[i], layout.color);
+            bpTexSetQuadColor(&dialog->btnSlots[i], layout.color);
         }
     }
 }
 
+/* Draw the yes/no dialog.
+ * Draws the background slots and button slots with atlas 0 frames and the title/option texts (FUN_003b1360) when
+ * flags & 1. */
 // FUN_0025c9c0
-void FUN_0025c9c0(void)
+void bpDialogDraw(void)
 {
     BpDialogWork* dialog;
     void* tex0;
@@ -319,8 +328,8 @@ void FUN_0025c9c0(void)
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
 
-        frame = func_0021cca0(tex0, dialog->bgLeftFrameId);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+        frame = bpTexGetFrame(tex0, dialog->bgLeftFrameId);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
 
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
@@ -330,21 +339,21 @@ void FUN_0025c9c0(void)
         RwIm2DRenderTriangle(dialog->bgSlots[1].vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(dialog->bgSlots[1].vertices, 4, 0, 2, 3);
 
-        frame = func_0021cca0(tex0, dialog->bgRightFrameId);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+        frame = bpTexGetFrame(tex0, dialog->bgRightFrameId);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RwIm2DRenderTriangle(dialog->bgSlots[2].vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(dialog->bgSlots[2].vertices, 4, 0, 2, 3);
 
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
 
-        frame = func_0021cca0(tex0, 0x59);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+        frame = bpTexGetFrame(tex0, 0x59);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RwIm2DRenderTriangle(dialog->btnSlots[0].vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(dialog->btnSlots[0].vertices, 4, 0, 2, 3);
 
-        frame = func_0021cca0(tex0, 0x5a);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+        frame = bpTexGetFrame(tex0, 0x5a);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RwIm2DRenderTriangle(dialog->btnSlots[1].vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(dialog->btnSlots[1].vertices, 4, 0, 2, 3);
 

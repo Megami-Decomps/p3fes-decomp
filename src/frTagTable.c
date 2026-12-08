@@ -46,7 +46,7 @@ extern char D_007CD524[4]; /* "%d"; sized so it is gp-relative small data, as in
 static u32 sTagArguments[4];
 #include "Main/Battle/Data/datCalc.h"
 #include "comuSasoi.h"
-extern u8 func_001738d0(u16 pcId, u16 statId);
+extern u8 datPersonaGetStatWithEquipmentByPcId(u16 pcId, u16 statId);
 extern s32 DAT_007ce648;
 extern u32 frFontRasterLookup(u32 key, int palette);
 extern void FUN_003b35e0(int count);
@@ -417,7 +417,7 @@ u32 FUN_003aec20(u32 unused, ItfMesCmdCtx* ctx)
     } else {
         high = command[1] - 1;
     }
-    glyph = func_003082f0(NULL, high << 8 | low);
+    glyph = datCalcGetSkillAttribute(NULL, high << 8 | low);
     {
         char table[19] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10};
 
@@ -515,7 +515,7 @@ u32 FUN_003aee20(u32 arg, void* context)
     case 5:
     case 6:
     case 7:
-        if (func_001738d0(PC_HERO, operation - 3) < value) {
+        if (datPersonaGetStatWithEquipmentByPcId(PC_HERO, operation - 3) < value) {
             passed = 1;
         }
         break;

@@ -157,7 +157,7 @@ void FUN_003c77a0();
 
 
 // FUN_00249250
-void bpe00249250(void)
+void bpeShutdown(void)
 {
     K_ASSERT(gBpeWork != NULL, 0x37);
     if (gBpeWork->flags & 1)
@@ -167,8 +167,11 @@ void bpe00249250(void)
     gBpeWork = NULL;
 }
 
+/* Per-flip update of the tutorial message window.
+ * While flags & 1 steps the message window (nmMesWindowOpenCurrent/CurrentOpenState/CloseCurrent, strings from the
+ * persona rows of work->actor / work->target and func_003c7c20(2, work->result)) through mode 0/1. */
 // FUN_002492B0
-void func_002492b0(void)
+void bpeUpdate(void)
 {
     BpeWork* work;
     void* cursor;
@@ -208,6 +211,9 @@ void func_002492b0(void)
 
 
 
+/* Open the tutorial message for the unit (result, actor, target ids) and set its seen flag.
+ * Opens the first message (hero's name) the first time (datGetFlag(0x1301) clear) else the second with the
+ * actor/target/result texts, and sets the 'seen' flags datSetFlag(unit + 0x12c0) and 0x1301; flags |= 1. */
 // FUN_00249420
 void func_00249420(u16 result, u16 actor, u16 target)
 {
@@ -222,13 +228,13 @@ void func_00249420(u16 result, u16 actor, u16 target)
     first = func_0021c550(0);
     second = func_0021c550(1);
     firstMessage = !(datGetFlag(0x1301) != 0);
-    unit = FUN_0030c0c0();
+    unit = datCalcGetAvailableFusionSpell();
     K_ASSERT(unit != NULL, 0x8c);
     datSetFlag(*unit + 0x12c0, 1);
     datSetFlag(0x1301, 1);
     if (firstMessage) {
         func_003c94e0(first);
-        nmMesWindowSetCurrentString(0, func_001775a0(PC_HERO));
+        nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
         func_003c9790(0);
         work->mode = 0;
     } else {
@@ -246,7 +252,7 @@ void func_00249420(u16 result, u16 actor, u16 target)
 }
 
 // FUN_00249600
-u32 bpe00249600(void)
+u32 bpeIsActive(void)
 {
     K_ASSERT(gBpeWork != NULL, 0x37);
     return gBpeWork->flags & 1;
@@ -264,6 +270,8 @@ void func_00249680(void* work)
 {
     ((BpeIconWork*)work)->flags = 0;
 }
+/* Free the icon effect object.
+ * When flags & 1 frees the icon object (FUN_004caf80/func_00474630). */
 // FUN_00249690
 void FUN_00249690(void* work)
 {
@@ -293,6 +301,8 @@ void FUN_00249690(void* work)
 
 
 
+/* Build the icon effect quads (sfl_eff).
+ * Builds the icon quad buffers (positions/colours) with the texture of mdlEffectGetTexture. */
 // FUN_002496E0
 #pragma opt_loop_invariants on
 void func_002496e0(void* work)
@@ -575,6 +585,8 @@ void func_0024a180(BpeIconWork* work)
         owner->render(owner);
     }
 }
+/* Set the colour of the icon effect.
+ * icon->color = *color. */
 // FUN_0024A230
 void func_0024a230(void* work, const SflGroundColor* color)
 {

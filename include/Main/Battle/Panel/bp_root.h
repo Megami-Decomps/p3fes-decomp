@@ -30,10 +30,10 @@ typedef struct BpRootWork
     u8 unk_14[0xc];             // 0x00014
     u8 command[0x77c0];        // 0x00020
     u8 autoSupport[0x4760];    // 0x077e0
-    BppMainWork personaMenu;    // 0x0bf40
+    BppMainWork partyPanels;    // 0x0bf40. The party status panels (bppMain0020ed50 initialises them)
     BsaWork analyze;            // 0x119b0
     BseSelectionWork selection; // 0x1c080
-    BpResWork selectionEffect;  // 0x1c08c
+    BpResWork resources;  // 0x1c08c. The panel resources: textures and message archives (bpResInit)
     u8 pad_1c114[0xc];          // 0x1c114
     u8 information[0xf500];    // 0x1c120
     BpcWork battleCommand;      // 0x2b620
@@ -47,8 +47,8 @@ typedef struct BpRootWork
     BpTutaWork tutaWork;        // 0x33328
     BpoVoiceWork tutorialAdvance; // 0x33340
     BpdPanelWork operation;     // 0x33650
-    u8 counter[0x530];          // 0x341b0
-    BpRushWork dialog;          // 0x346e0
+    u8 dialog[0x530];          // 0x341b0. Work area of the yes/no dialog (FUN_0025bdf0 stores it in gBpDialogWork; 0x530 bytes = BpDialogWork)
+    BpRushWork rush;          // 0x346e0. Work area of the rush panel (FUN_0025cf00 installs it in gBpRushWork)
     u8 persona[0x10];           // 0x34f00
     u8 endScreen[0x120];        // 0x34f10
 } BpRootWork;
@@ -94,15 +94,15 @@ void bpRoot001febf0(s32 mode);
 void bpRoot001fe270(u32 unitId);
 void bpRoot001fe2e0(u32 unitId);
 void bpRoot001fe350(void);
-void bpRoot001fe7f0(u32 unitId);
-void bpRoot001fe8d0(void);
+void bpRootAddSelectedUnit(u32 unitId);
+void bpRootConfirmTargetSelection(void);
 void bpRoot001fe920(void);
-void bpRoot001fe970(u32 unitId);
+void bpRootSelectTargetUnit(u32 unitId);
 void bpRoot001fea10(s32 handle, s32 recordIndex);
-u32 bpRoot001fe990(void);
+u32 bpRootGetSelectedTargetUnitId(void);
 void bpcAddSelectedUnit(u32 unitId);
-void bpRoot001ff350(void);
-u32 FUN_001FEEC0(void);
+void bpRootRequestRushSecondaryHide(void);
+u32 bpRootIsAnyTutorialPending(void);
 u32 bpRoot001fef10(u32 unitId, RwV2d* screenPosition);
 void bpRoot001fef30(s32 mode); // forwards its mode to FUN_00251f40
 
@@ -110,21 +110,21 @@ void FUN_001FEF90(u32 charId);
 u32 bpRoot001ff100(void);
 u32 bpRoot001ff120(void);
 void bpRoot001ff140(void);
-u32 bpRoot001ff2b0(void);
-u32 bpRoot001ff2d0(void);
-void FUN_001FF160(u32 id);
+u32 bpRootIsEscapeDialogAnswered(void);
+u32 bpRootGetEscapeDialogSelection(void);
+void bpRootShowEscapeDialog(u32 id);
 void bpRoot001fe3b0(u32 arg);
-u32 bpRoot001fe630(void);
-u32 bpRoot001fea90(void);
+u32 bpRootIsLoadingResources(void);
+u32 bpRootIsCurrentUnitTutorialPending(void);
 u32 bpRoot001feb30(void);
 
 u32 bpRoot001fecc0(void);
 
-void bpRoot001ff2f0(void);
+void bpRootCloseEscapeDialog(void);
 
-void bpRoot001fee20(void);
+void bpRootDisableWaitCommand(void);
 
-void bpRoot001fee60(void);
+void bpRootDisableOperationCommand(void);
 
 void bpRoot001feea0(s16 pcId);
 
@@ -133,31 +133,31 @@ void bpRoot001ff310();
 void bpRoot001ff330();
 void bpRoot001fdec0(void);
 void bpRoot001fe430(void);
-void bpRoot001fe5f0(void);
-void bpRoot001fece0(void);
-void bpRoot001fed60(void);
-void bpRoot001feda0(void);
-void bpRoot001fede0(void);
-void bpRoot001fdd60(void);
-void bpRoot001fed00(void);
-void bpRoot001fed20(void);
-void bpRoot001fed40(void);
-void bpRoot001fed80(void);
-void bpRoot001fedc0(void);
-void bpRoot001fee00(void);
-void bpRoot001fee40(void);
-void bpRoot001fee80(void);
+void bpRootRequestResources(void);
+void bpRootDisableAttackCommand(void);
+void bpRootDisableItemCommand(void);
+void bpRootDisablePersonaCommand(void);
+void bpRootDisableEscapeCommand(void);
+void bpRootBeginCommandInput(void);
+void bpRootEnableAttackCommand(void);
+void bpRootDisableSkillCommand(void);
+void bpRootEnableSkillCommand(void);
+void bpRootEnableItemCommand(void);
+void bpRootEnablePersonaCommand(void);
+void bpRootEnableEscapeCommand(void);
+void bpRootEnableWaitCommand(void);
+void bpRootEnableOperationCommand(void);
 void bpRootGetCommandResult(void* out);
-void FUN_001FF370(void);
+void bpRootClearRushSecondaryHideRequest(void);
 u32 bpRoot001fec30(void);
 void FUN_001FF390(void);
 void FUN_001FF3B0(void);
 u32 FUN_001FE220(void);
 void bpRoot001fe510(u32 mode);
 void bpRootRequestAnalyze(u32 unitId);
-void FUN_001FE810(s32 id);
+void bpRootBeginTargetSelection(s32 id);
 void FUN_001FF3D0(void);
 void FUN_001FF3F0(void);
-void FUN_001FDDA0(void);
-u32 FUN_001FDDF0(void);
+void bpRootEndCommandInput(void);
+u32 bpRootHasCommandResult(void);
 void FUN_001FEAB0(void);

@@ -9,8 +9,11 @@
 
 
 
+/* Find a battle unit by its unit id.
+ * Searches the four unit lists of gBtl for the unit whose flags3 & 8 is set and id equals the argument (assert file
+ * bp_misc.c). */
 // FUN_001FF430
-BtlUnit* func_001ff430(u32 id)
+BtlUnit* bpMiscFindUnitById(u32 id)
 {
     s32 i;
     Battle* base;
@@ -38,7 +41,7 @@ BtlUnit* func_001ff430(u32 id)
 
 
 // FUN_001ff500
-BtlUnit* bpMisc001ff500(u32 id)
+BtlUnit* bpMiscFindPartyUnitByCharId(u32 id)
 {
     Battle* base;
     BtlUnit* node;
@@ -57,7 +60,7 @@ BtlUnit* bpMisc001ff500(u32 id)
 }
 
 // FUN_001ff5b0
-int bpMisc001ff5b0(void)
+int bpMiscCountPartyUnits(void)
 {
     Battle* base;
     int count;
@@ -74,6 +77,9 @@ int bpMisc001ff5b0(void)
     return count;
 }
 
+/* Character id of the party member at a display index (the list is read from its tail).
+ * Counts the party units, then returns charId of the unit at position (count - 1 - index) from the list head (the
+ * list is walked with a descending counter), K_ASSERT(0) otherwise. */
 // FUN_001FF630
 u32 FUN_001FF630(u32 index)
 {
@@ -118,8 +124,10 @@ u32 FUN_001FF630(u32 index)
 // W112BpRoot reconstruction: retail request-mask logging and state-transition paths recovered.
 
 
+/* Which support character is in the battle: 0 Mitsuru, 1 Fuuka, 2 none.
+ * 2 when flag 0x1317 is set; else 0 when flag 0x141 (asserting 0x140 clear), 1 when 0x140, otherwise 2. */
 // FUN_001ff740
-u32 bpMisc001ff740(void)
+u32 bpMiscGetSupportKind(void)
 {
     u32 mode;
     int flag;

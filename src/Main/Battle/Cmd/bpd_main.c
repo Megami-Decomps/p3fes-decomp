@@ -41,7 +41,7 @@ typedef struct BpdCardWork
     u32 unk_12880;         // 0x12880
 } BpdCardWork;             // 0x12884
 
-/* Frame info of a texture atlas entry (func_0021cca0 result). */
+/* Frame info of a texture atlas entry (bpTexGetFrame result). */
 typedef struct BpdFrameInfo
 {
     u32 unk_00; // 0x00
@@ -55,25 +55,29 @@ typedef struct BpdFrameInfo
 
 static u32* sBpd664;
 
-RwRaster* func_0021cce0(void* frame);
-void func_0021d3b0(void* destination, void* frame);
+RwRaster* bpTexGetFrameRaster(void* frame);
+void bpTexSetQuadFrame(void* destination, void* frame);
 
 // FUN_00252e90
-void bpd00252e90(void)
+void bpdEnable(void)
 {
     K_ASSERT(gBpdMainWork != NULL, 0x25);
     gBpdMainWork->flags |= 1;
 }
 
 // FUN_00252ee0
-void bpd00252ee0(void)
+void bpdDisable(void)
 {
     K_ASSERT(gBpdMainWork != NULL, 0x25);
     gBpdMainWork->flags &= ~1;
 }
 
+/* Collect the screen positions of the downed units for the down markers.
+ * When enabled counts a 0xf-flip blink frame, and for every unit with flags3 & 8 whose status-marker point projects
+ * on screen (btlUnitGetStatusMarkerPoint, btlTargetFindInRange) and datCalcChkBadStatus(DOWN) stores an entry (unit
+ * id, screen x/y, alpha from ... */
 // FUN_00252F30
-void FUN_00252f30(void)
+void bpdUpdate(void)
 {
     void* texture;
     s32 i;
@@ -142,25 +146,27 @@ void FUN_00252f30(void)
             y = entry->y;
             alpha = entry->alpha;
             offsetY = 3.0f * sinf(3.1415927f * (((f32)work->frame / 15.0f) * 2.0f));
-            frame = func_0021cca0(texture, 0x4c);
+            frame = bpTexGetFrame(texture, 0x4c);
             width = (f32)frame->width;
             layout.rect.x = x - width / 2.0f;
             height = (f32)frame->height;
             layout.rect.y = offsetY + ((y - height / 2.0f) - 10.0f);
             layout.rect.z = width;
             layout.rect.w = height;
-            func_0021d8e0(&entry->slot, &layout.rect.x);
+            bpTexSetQuadRect(&entry->slot, &layout.rect.x);
             layout.color.r = 0xff;
             layout.color.g = 0xff;
             layout.color.b = 0xff;
             layout.color.a = (u8)(255.0f * alpha);
-            func_0021d950(&entry->slot, &layout.color.r);
+            bpTexSetQuadColor(&entry->slot, &layout.color.r);
         }
     }
 }
 
+/* Draw the down-status markers.
+ * Draws one quad per entry with atlas frame 0x4c when flags & 3. */
 // FUN_002532B0
-void FUN_002532b0(void)
+void bpdDraw(void)
 {
     void* texture;
     RwRaster* raster;
@@ -174,8 +180,8 @@ void FUN_002532b0(void)
     texture = bpResGetTexture(1);
     if (((~work->flags & 2) == 0) && ((~work->flags & 1) == 0))
     {
-        frame = func_0021cca0(texture, 0x4c);
-        raster = func_0021cce0(frame);
+        frame = bpTexGetFrame(texture, 0x4c);
+        raster = bpTexGetFrameRaster(frame);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
@@ -197,10 +203,10 @@ void bpd00253410(void)
 
     K_ASSERT(gBpdMainWork != NULL, 0x25);
     work = gBpdMainWork;
-    frame = func_0021cca0(bpResGetTexture(1), 0x4c);
+    frame = bpTexGetFrame(bpResGetTexture(1), 0x4c);
     for (i = 0; i < 10; i++)
     {
-        func_0021d3b0(&work->entries[i].slot, frame);
+        bpTexSetQuadFrame(&work->entries[i].slot, frame);
     }
     work->count = 0;
     work->flags |= 2;

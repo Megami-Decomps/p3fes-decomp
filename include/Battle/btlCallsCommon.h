@@ -29,7 +29,7 @@ BtlPacket* btlMainCreateColorWorkPacket(u32 lightColor, u32 ambientColor, u32 fo
 
 BtlPacket* btlMainCreateTintPacket(u32 color, u32 duration);
 
-s8 FUN_00301750(DatUnit* unit, u32 buffIndex);
+s8 datCalcGetBuffLevel(DatUnit* unit, u32 buffIndex);
 
 u32 btlOrderAppendAction2(BtlAction* action);
 u32 FUN_0029adf0(BtlAction* action);

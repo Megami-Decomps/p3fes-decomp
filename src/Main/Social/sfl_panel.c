@@ -176,12 +176,12 @@ void func_0023dac0(void)
             point[0] += 114.0f + offset;
             point[1] += 59.0f;
         }
-        func_0021d8e0(&panel->base, layout[0]);
+        bpTexSetQuadRect(&panel->base, layout[0]);
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)(255.0f * alpha);
-        func_0021d950(&panel->base, color);
+        bpTexSetQuadColor(&panel->base, color);
         if (panel->frame < 4) {
             t = (f32)panel->frame / 4.0f;
             offset = (f32)0x266 * (1.0f - t);
@@ -212,12 +212,12 @@ void func_0023dac0(void)
             point[0] += 26.0f + offset;
             point[1] += 65.0f;
         }
-        func_0021d890(&panel->secondary, layout[0]);
+        bpTexSetQuadCorners(&panel->secondary, layout[0]);
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)(255.0f * alphaSecondary);
-        func_0021d950(&panel->secondary, color);
+        bpTexSetQuadColor(&panel->secondary, color);
         break;
     case 1:
     case 2:
@@ -281,7 +281,7 @@ void func_0023dac0(void)
             color[1] = 0xff;
             color[2] = 0xff;
             color[3] = (u8)(255.0f * alpha);
-            func_0021d950(&panel->effect[i], color);
+            bpTexSetQuadColor(&panel->effect[i], color);
         }
         switch (panel->mode) {
         case 1:
@@ -317,7 +317,7 @@ void func_0023dac0(void)
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)(255.0f * alpha);
-        func_0021d950(&panel->glow[0], color);
+        bpTexSetQuadColor(&panel->glow[0], color);
         dir[0] = sinf(gSflPanelGlowAngle);
         dir[1] = -cosf(gSflPanelGlowAngle);
         center[0] = 320.0f;
@@ -339,7 +339,7 @@ void func_0023dac0(void)
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)(255.0f * ramp);
-        func_0021d950(&panel->glow[1], color);
+        bpTexSetQuadColor(&panel->glow[1], color);
         dir[0] = sinf(gSflPanelGlowAngle);
         dir[1] = -cosf(gSflPanelGlowAngle);
         center[0] = 320.0f;
@@ -371,7 +371,7 @@ void func_0023dac0(void)
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)(255.0f * ramp);
-        func_0021d950(&panel->glow[2], color);
+        bpTexSetQuadColor(&panel->glow[2], color);
         break;
     }
 }

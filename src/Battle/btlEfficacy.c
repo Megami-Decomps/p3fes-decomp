@@ -307,13 +307,13 @@ void FUN_002d7560(BtlAction *action)
                 u16 personaId;
                 int found;
                 action->unk_1a |= 0x20;
-                rawValue = FUN_0030bc50(unit->datUnit);
+                rawValue = datCalcGetEnemyExperience(unit->datUnit);
                 timeScale = FUN_001c0070();
                 value = (f32)rawValue;
                 amount = (u32)(value * timeScale);
                 gBtl->result.baseExperience += amount;
 
-                personaId = FUN_0030bde0(unit->datUnit, &outFlag);
+                personaId = datCalcRollEnemySpoils(unit->datUnit, &outFlag);
                 if ((outFlag != 1) && (action->target.rewardPersonaId != 0))
                 {
                     u8 roll = datCalcRand(100);
@@ -581,7 +581,7 @@ void func_002d8020(void* arg)
 u32 FUN_002d8040(void* arg)
 {
     BtlTargetActionPacketWork* work = (BtlTargetActionPacketWork*)arg;
-    FUN_00302c50(work->action->unit->datUnit);
+    datCalcApplyBuffClearQueue(work->action->unit->datUnit);
     return 1;
 }
 
@@ -2304,7 +2304,7 @@ s32 FUN_002d9d70(BtlAction* action)
                     count++;
                 }
                 if (unit->charId != 1 && unit->charId < 0xb) {
-                    FUN_00175ca0(datPersonaGetByPcId(unit->charId));
+                    datPersonaIsPartyPersona(datPersonaGetByPcId(unit->charId));
                 }
                 if (unit->charId == 1 && datGetTotalBtl() < 2) {
                     entry = &list[count];
@@ -2434,10 +2434,10 @@ s32 FUN_002d9d70(BtlAction* action)
         list[count].charId = -1;
         count++;
     }
-    persona = datPersonaGetHeroPersona(FUN_00175360());
+    persona = datPersonaGetHeroPersona(datPersonaGetEquippedHeroPersonaSlot());
     if (btlGetEncountId() == 0x1ad ||
         (persona->id != PERSONA_UNIVERSE && datCalcHasSkill(gBtl->actionList.head->unit->datUnit, SKILL_FOR_DEBUG) == 0)) {
-        FUN_00175ca0(persona);
+        datPersonaIsPartyPersona(persona);
     }
     if (count <= 0) {
         return -1;

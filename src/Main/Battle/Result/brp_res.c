@@ -25,6 +25,8 @@ static const char sBrpCombineMessagePath[] = "facility/msg/msg_combine.bmd";
 #define BRP_RES_ALLOC(size, flags) \
     RwMalloc((size), (flags))
 
+/* Free the brp resources.
+ * Asserts gBrpResWork and frees the four archiveData blocks when loaded & 1. */
 // FUN_0024BA50
 void func_0024ba50(void)
 {
@@ -54,6 +56,9 @@ void func_0024ba50(void)
     gBrpResWork = NULL;
 }
 
+/* Per-flip loader of the persona birth archive.
+ * When the archive request (flags & 1) is loaded (H_Cdvd_IsFileLoaded) unpacks its 6 files into archiveData / ground
+ * rasters (sflResLoadGroundRasters) and frees the request. */
 // FUN_0024BB30
 void func_0024bb30(void)
 {
@@ -123,7 +128,7 @@ void func_0024bb30(void)
 }
 
 // FUN_0024BE40
-void func_0024be40(void)
+void brpResRequestBirthArchive(void)
 {
     BrpResWork* work;
 

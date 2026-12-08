@@ -76,6 +76,9 @@ typedef struct BpTexSprFrame
 /* Removing this loses FUN_0021C9F0 (MATCH nd0 -> MISMATCH nd366) - measured. */
 #pragma schedule off
 #pragma opt_rotateloops off
+/* Build a sprite-sheet texture (frames + rasters) from SPR file data.
+ * From an SPR file image (BpTexSprHeader) allocates a BpTexTexture of 0x14 + frameCount * sizeof(BpTexFrameData)
+ * bytes, fills the frames and creates each raster (bpTexCreateTmxRaster). */
 // FUN_0021C9F0
 void* bpTex0021c9f0(void* sprMemory)
 {
@@ -164,7 +167,7 @@ void func_0021cc20(void* textureData)
     RwFree(texture);
 }
 // FUN_0021CCA0
-void* func_0021cca0(void* textureData, s32 index)
+void* bpTexGetFrame(void* textureData, s32 index)
 {
     BpTexTexture* texture = (BpTexTexture*)textureData;
 
@@ -176,7 +179,7 @@ void* func_0021cca0(void* textureData, s32 index)
 }
 
 // FUN_0021CCE0
-RwRaster* func_0021cce0(void* frameData)
+RwRaster* bpTexGetFrameRaster(void* frameData)
 {
     BpTexFrameData* frame = (BpTexFrameData*)frameData;
     BpTexTexture* texture = frame->texture;
@@ -184,8 +187,11 @@ RwRaster* func_0021cce0(void* frameData)
     return texture->rasters[frame->rasterIndex];
 }
 
+/* Normalised UV rectangle of a frame.
+ * Converts the frame's x/y/width/height into normalised u0,v0,u1,v1 of its raster (rasterWidth/Height) written to
+ * uv[4]. */
 // FUN_0021cd00
-void func_0021cd00(void* frameData, f32* uv)
+void bpTexGetFrameUv(void* frameData, f32* uv)
 {
     BpTexFrameData* frame;
     BpTexTexture* texture;
@@ -235,6 +241,8 @@ void func_0021cd00(void* frameData, f32* uv)
 }
 
 
+/* UV rectangle of a frame for a draw mode.
+ * Like bpTexGetFrameUv with a mode argument that flips/swaps the rectangle. */
 // FUN_0021cec0
 void func_0021cec0(void* frameData, f32* uv, u32 mode)
 {
@@ -381,8 +389,11 @@ void func_0021cec0(void* frameData, f32* uv, u32 mode)
     }
 }
 
+/* Initialise a quad's UVs, colours and depth from a sprite frame.
+ * For the four Im2D vertices of the quad: u/v from bpTexGetFrameUv, reciprocalDepth = 1 / camera->nearPlane, depth =
+ * RwIm2DGetNearScreenZ(), colours from the frame's corner colours. */
 // FUN_0021D3B0
-void func_0021d3b0(void* destination, void* frameData)
+void bpTexSetQuadFrame(void* destination, void* frameData)
 {
     BpTexVertex* quad = (BpTexVertex*)destination;
     BpTexFrameData* frame = (BpTexFrameData*)frameData;
@@ -392,7 +403,7 @@ void func_0021d3b0(void* destination, void* frameData)
 
     camera = kwlnGetMainCamera();
     reciprocalDepth = 1.0f / camera->nearPlane;
-    func_0021cd00(frame, uv);
+    bpTexGetFrameUv(frame, uv);
     quad[0].u = uv[0];
     quad[0].v = uv[1];
     quad[0].reciprocalDepth = reciprocalDepth;
@@ -428,7 +439,7 @@ void func_0021d3b0(void* destination, void* frameData)
 }
 
 // FUN_0021D890
-void func_0021d890(void* destination, const f32* vertices)
+void bpTexSetQuadCorners(void* destination, const f32* vertices)
 {
     BpTexVertex* quad = (BpTexVertex*)destination;
 
@@ -443,7 +454,7 @@ void func_0021d890(void* destination, const f32* vertices)
 }
 
 // FUN_0021D8E0
-void func_0021d8e0(void* destination, const f32* rect)
+void bpTexSetQuadRect(void* destination, const f32* rect)
 {
     BpTexVertex* quad = (BpTexVertex*)destination;
 
@@ -458,7 +469,7 @@ void func_0021d8e0(void* destination, const f32* rect)
 }
 
 // FUN_0021D950
-void func_0021d950(void* destination, const u8* color)
+void bpTexSetQuadColor(void* destination, const u8* color)
 {
     BpTexVertex* quad = (BpTexVertex*)destination;
 
@@ -480,8 +491,10 @@ void func_0021d950(void* destination, const u8* color)
     quad[3].color[3] = (f32)color[3];
 }
 
+/* Set an individual RGBA colour for each vertex of a quad.
+ * Stores colors[0..3] into the four vertex colours. */
 // FUN_0021DD60
-void func_0021dd60(void* destination, const BpTexColor* colors)
+void bpTexSetQuadCornerColors(void* destination, const BpTexColor* colors)
 {
     BpTexVertex* quad = (BpTexVertex*)destination;
 
@@ -506,6 +519,9 @@ void func_0021dd60(void* destination, const BpTexColor* colors)
 #pragma push
 #pragma opt_propagation off /* measured: func_0021e170 nd 11 -> 0 together with opt_pulloutconstants off (neither alone) */
 #pragma opt_pulloutconstants off
+/* Place a quad around a centre, rotated to a direction vector.
+ * Rotates the quad corners (sine/cosine of the angle of the direction vector, atan via x0052ea18) around the centre
+ * with the given size. */
 // FUN_0021e170
 void func_0021e170(void* destination,
                    const f32* center,
@@ -577,6 +593,8 @@ void func_0021e170(void* destination,
 }
 #pragma pop
 
+/* Initialise a quad from a frame with a flip/orientation mode.
+ * Like bpTexSetQuadFrame with a mode that selects flipped UV orders and colours (via func_0021cec0). */
 // FUN_0021e380
 void func_0021e380(void* destination, void* frameData, u32 mode)
 {
@@ -709,7 +727,7 @@ f32 func_0021ea00(s32 duration)
 }
 
 // FUN_0021EAC0
-void func_0021eac0(void* destination, f32 value)
+void bpTexSetQuadDepth(void* destination, f32 value)
 {
     BpTexVertex* quad = (BpTexVertex*)destination;
 
@@ -742,6 +760,8 @@ void func_0021eae0(void* destination, const f32* rect)
     quad[3].reciprocalDepth = reciprocalDepth;
 }
 
+/* Set the UV rectangle (u, v, w, h) of a quad.
+ * u/v of the four vertices from rect = (u, v, width, height) plus reciprocalDepth. */
 // FUN_0021EB80
 void func_0021eb80(void* destination, const f32* rect)
 {
@@ -967,7 +987,7 @@ RwRaster* bpTexCreateTmxRaster(void* tmxMemory)
 
 
 
-/* Removing this loses FUN_002230e0 (MATCH nd0 -> MISMATCH nd19) - measured W302. */
+/* Removing this loses bcmPanelRefreshOperationRows (MATCH nd0 -> MISMATCH nd19) - measured W302. */
 
 
 

@@ -102,7 +102,7 @@ extern s8 datGetSocialLinkLevel(s16 socialLink);
 extern u32 datSocialLinkLevelIsNotZero(s16 socialLink);
 /* FUSION_PROTOS */
 extern s32 FUN_00176ac0(DatPersonaWork* persona, DatPersonaWork* const* personas, s32 personaCount);
-extern void func_00176680(DatPersonaWork *persona, u16 personaId);
+extern void datPersonaInit(DatPersonaWork *persona, u16 personaId);
 extern s32 FUN_00176c80(DatPersonaWork* persona, DatPersonaWork* source);
 extern u32 datPersonaCountValidSkills(DatPersonaWork* persona);
 extern s32 datPersonaFindSkillIdx(DatPersonaWork* persona, u16 skillId);
@@ -125,9 +125,9 @@ extern u8 datPersonaSetSkill(DatPersonaWork* persona, u16 skillId);
 
 extern DatPersonaWork* FUN_00174e20(u16 personaId);
 extern s32 FUN_00174b40(u16 personaId);
-extern void FUN_00175130(u16 personaId);
+extern void datPersonaEquipHeroPersonaById(u16 personaId);
 
-u16 FUN_001752b0(void);
+u16 datPersonaGetEquippedHeroPersonaId(void);
 
 
 
@@ -789,7 +789,7 @@ s32 FUN_003d5cd0(FclCombineSlot* slots)
 
     count = 0;
     memset(slots, 0, sizeof(*slots) * 12);
-    for (i = 0; i < (u16)FUN_00175410(); i++) {
+    for (i = 0; i < (u16)datPersonaGetHeroStockCapacity(); i++) {
         DatPersonaWork* persona = datPersonaGetHeroPersona(i);
         if (persona != NULL) {
             FclCombineSlot* slot = &slots[count];
@@ -898,7 +898,7 @@ u8 FUN_003d6200(DatPersonaWork *persona, s32 spread, u16 *materials, s32 materia
         mask = FUN_003d5a40(recipe, (s16)(spread + 2), materials, materialCount, &matched);
         mask = matched >= required ? mask : 0;
         if (mask != 0 && fclCombineResultAllowed(recipe->resultId) != 0) {
-            func_00176680(persona, recipe->resultId);
+            datPersonaInit(persona, recipe->resultId);
             {
                 s32 skillIndex;
                 for (skillIndex = 0; skillIndex < 4; skillIndex++) {
@@ -959,7 +959,7 @@ u32 FUN_003d64a0(DatPersonaWork *result, u16 firstId, u16 secondId)
             return 0;
         }
     }
-    func_00176680(result, resultId);
+    datPersonaInit(result, resultId);
     return 1;
 }
 
@@ -1002,7 +1002,7 @@ u32 FUN_003d6740(DatPersonaWork *persona, DatPersonaWork *first, DatPersonaWork 
     if (result == 0) {
         return 0;
     }
-    func_00176680(persona, result);
+    datPersonaInit(persona, result);
     return 1;
 }
 
@@ -1233,7 +1233,7 @@ u32 FUN_003d6f80(FclCombineResult *output, FclCombineResult *base, void *party)
     if ((u32)personaId == 0) {
         return 0;
     }
-    func_00176680(&output->persona, personaId);
+    datPersonaInit(&output->persona, personaId);
     personaLevel = output->persona.level;
     level = datGetLevel(PC_HERO);
     if (fclCombineLevelWithinWindow(personaLevel, level) == 0) {
@@ -1268,7 +1268,7 @@ u32 FUN_003d71d0(FclCombineResult* result, FclCombineResult* base, u16* partyIds
     if (datPersonaGetHeroPersonaById(personaId) != 0 || base->persona.id == personaId) {
         return 0;
     }
-    func_00176680(&result->persona, personaId);
+    datPersonaInit(&result->persona, personaId);
     FUN_003d6e60(result, base);
     FUN_00176c80(&result->persona, &base->persona);
     return 1;
@@ -1626,7 +1626,7 @@ u32 FUN_003d8080(FclCombineResult* result, DatPersonaWork** inputs, s32 count)
     DatPersonaWork* owned;
     u32 flags;
 
-    target = FUN_001752b0();
+    target = datPersonaGetEquippedHeroPersonaId();
     containsTarget = 0;
     if (result == 0 || inputs == 0 || count == 0) {
         K_Assert("fclCombineMisc.c", 0x48d);
@@ -1650,10 +1650,10 @@ u32 FUN_003d8080(FclCombineResult* result, DatPersonaWork** inputs, s32 count)
     memcpy(owned, &result->persona, sizeof(DatPersonaWork));
     owned->flags = flags;
     if (containsTarget) {
-        FUN_00175130(result->persona.id);
+        datPersonaEquipHeroPersonaById(result->persona.id);
         FUN_00174b40(target);
     } else {
-        FUN_00175130(target);
+        datPersonaEquipHeroPersonaById(target);
     }
     return 1;
 }
@@ -2359,7 +2359,7 @@ void FUN_003d9cc0(FclList* work)
         item->state = FUN_003d8260(slots, i);
       }
       item->record = slot->persona;
-    } else if (i < (s32)(FUN_00175410() & 0xffff)) {
+    } else if (i < (s32)(datPersonaGetHeroStockCapacity() & 0xffff)) {
       node = FUN_003c5a40(context, context->list.count + 1, 0x8c, 0);
       item = (FclCombineItemWork *)((NmItem *)node->obj)->work;
       item->state = 0;

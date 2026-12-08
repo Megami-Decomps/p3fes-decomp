@@ -91,7 +91,7 @@ s32 FUN_0017bc20(s16 player, s16 sourcePlayer, u16 skillId, u32 extra);
 typedef int bool;
 extern void FUN_0012e170(void* atlas, s32 baseTile, CampVec2 position, s32 scale, u8 red, u8 green, u8 blue, s32 alpha, s32 value, s32 digits);
 extern void* func_00170e90(s16 id);
-extern u8 FUN_00175200(s16 heroPersonaIdx);
+extern u8 datPersonaSetEquippedHeroPersona(s16 heroPersonaIdx);
 extern KwlnTask* h_campFrStatusCreateFrStatusFlashDrawTask(KwlnTask*, u32);
 extern s32 FUN_001685b0(KwlnTask* task);
 extern u32 FUN_0012ac60(f32, RwV2d, void*, s32);

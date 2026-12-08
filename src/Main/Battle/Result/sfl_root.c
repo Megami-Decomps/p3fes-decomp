@@ -31,12 +31,12 @@
 
 /* Result-resource and data helpers not yet described by public headers. */
  
-extern void brPanel002350f0(void);
-extern void func_00278550(void);
-extern void func_00275cb0(void);
+extern void brPanelDraw(void);
+extern void brpParamDraw(void);
+extern void brLvpnlDraw(void);
 extern void func_00275a80(void);
 extern void func_00276920(void);
-extern void func_00276d30(void);
+extern void brpParamShutdown(void);
 extern void func_00275a90(void);
 
 extern void func_00215fc0(void);
@@ -115,6 +115,9 @@ static const s16 sCardLevels[9] = { 2, 2, 2, 3, 4, 5, 5, 6, 6 };
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Build the card list (ranges, blanks, spans, rewards) for the Shuffle Time of this battle.
+ * 535-line setup: reads the card tables (func_00209dd0, blank ranges, span weights, action rows, rank table, reward
+ * rows) and builds the list of cards of this battle by level range, scenario and flags. */
 // FUN_001f3270
 void func_001f3270(KwlnTask* task)
 {
@@ -651,6 +654,9 @@ void func_001f3270(KwlnTask* task)
 }
 #pragma pop
 
+/* Store the card setup parameters of the battle in the Shuffle Time work.
+ * Copies BrCardSetupParams into BrCardWork (level, enemyLevel, requestCode, killCount, flags) and counts the hero's
+ * personas (datPersonaCountHeroPersonas). */
 // FUN_001f4650
 void func_001f4650(KwlnTask *task, const BrCardSetupParams *params)
 {
@@ -670,7 +676,7 @@ void func_001f4650(KwlnTask *task, const BrCardSetupParams *params)
         work->variant = 0;
         break;
     case 0x1d5:
-        count = FUN_001756f0() & 0xffff;
+        count = datPersonaCountHeroPersonas() & 0xffff;
         for (i = 0; i < count; i++) {
             persona = datPersonaGetHeroPersona((s16)i);
             if (persona->id == PERSONA_PIXIE) break;
@@ -722,7 +728,7 @@ void func_001f4750(KwlnTask *task)
 }
 
 // FUN_001f48d0
-void func_001f48d0(KwlnTask *task)
+void sflRootRequestGroundArchive(KwlnTask *task)
 {
     BrCardWork *work = task->workData;
     sflResRequestGroundArchive();
@@ -759,12 +765,15 @@ u32 func_001f4990(void)
     return gBrCard->unk_e4 == 0;
 }
 
-/* measured: func_001f4a00 opt_lifetimes on (one web per loop of the shared counter `i`) takes it from 19 to 8 edit instructions; the second selection loop tests
+/* measured: sflRootCreateShuffleCommand opt_lifetimes on (one web per loop of the shared counter `i`) takes it from 19 to 8 edit instructions; the second selection loop tests
  * `roll < sum + weights[pick]` before adding the weight (the double read makes the element address a value: `addiu`, `lw 0(...)`, as retail), 8 -> 0. */
 #pragma push
 #pragma opt_lifetimes on
+/* Create the shuffle command (the card shuffle sequence) of Shuffle Time.
+ * Reads the shuffle rates and speeds (func_00209e80/Speeds), the hero persona's level and stats and builds the
+ * shuffle command buffer with sflScriptConfigureCommandBuffer. */
 // FUN_001f4a00
-void func_001f4a00(void)
+void sflRootCreateShuffleCommand(void)
 {
     BrCardWork* work;
     const SflShuffleRates* rates;
@@ -1066,7 +1075,7 @@ void func_001f56b0(void)
 u32 func_001f5760(u16 personaId)
 {
     s32 i;
-    s32 count = FUN_001756f0() & 0xffff;
+    s32 count = datPersonaCountHeroPersonas() & 0xffff;
     u32 target;
     i = 0;
     target = personaId & 0xffff;

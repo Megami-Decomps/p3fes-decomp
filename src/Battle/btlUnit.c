@@ -2360,7 +2360,7 @@ u32 btlCommandGetPlacementCategory(BtlUnit* persona, BtlUnit* unit, s16 commandI
         }
         return 0;
     }
-    type = func_003082f0(unit->datUnit, commandId);
+    type = datCalcGetSkillAttribute(unit->datUnit, commandId);
     switch (type)
     {
         case 0x10:

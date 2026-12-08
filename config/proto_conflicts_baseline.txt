@@ -49,6 +49,7 @@ RwV2dNormalize | 1
 RwV3dTransformPoint | 3
 bpDialog0025bdf0 | 1
 bpRoot001fe9b0 | 1
+bpTexSetQuadColor | 1
 btlActionFindByUnit | 2
 btlCameraAdvanceKeyframes | 1
 btlCameraSetCurveDuration | 2
@@ -63,8 +64,12 @@ comuDataGetLinkResourceId | 1
 comuDataGetLinkType | 1
 comuDataRemoveAndReleaseNode | 1
 comuTimerCreateProcessTask | 1
+datCalcGetBuffLevel | 1
+datCalcGetTotalStat | 2
+datCalcGetWeaponId | 1
 datGetScenarioMode | 2
 datPersonaGetHeroPersonaById | 5
+datPersonaInit | 1
 fclCombineList003db580 | 1
 fclCombineList003def80 | 1
 frFontSetListSlot | 1
@@ -79,7 +84,6 @@ func_001712d0 | 1
 func_001720c0 | 1
 func_001725a0 | 2
 func_00172750 | 1
-func_00176680 | 1
 func_00177a40 | 1
 func_0017c610 | 1
 func_0018f0a0 | 1
@@ -101,7 +105,6 @@ func_0020b250 | 3
 func_0020c7b0 | 1
 func_0020cc80 | 1
 func_0020d630 | 1
-func_0021d950 | 1
 func_0021e170 | 1
 func_0023f480 | 1
 func_0024d8d0 | 1
@@ -118,9 +121,6 @@ func_002c5fc0 | 1
 func_002d1de0 | 1
 func_002d1f30 | 1
 func_002fded0 | 1
-func_00300c90 | 2
-func_00301750 | 1
-func_00308ed0 | 1
 func_0031b680 | 2
 func_0031e1e0 | 1
 func_00320230 | 1

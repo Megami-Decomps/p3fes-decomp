@@ -1230,6 +1230,9 @@ void func_0020ac80(void* work)
 /* measured: func_0020ac90 edit instructions 38 -> 0 with opt_loop_invariants on (the 0.5f corner constants leave the loops). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Update one animated panel model (phases, tile vertices) of the Shuffle Time scene.
+ * per-flip animation of a PscModel panel from elapsed cycles (fast, slow, pulse and bob phases) building its tile
+ * vertices with pscModelBuildTileVertices. */
 // FUN_0020ac90
 void func_0020ac90(PscModel* model)
 {

@@ -8,10 +8,10 @@ outlier K_ClumpLookAtBasis 001a1210
 outlier K_Clump_AddMaterialNode 001a8920
 outlier bppMain0020ed50 0020ed50
 outlier bsaMain0020fe20 0020fe20
-outlier brPanel00234820 00234820
+outlier brPanelInit 00234820
 outlier bpTut00251010 00251010
 outlier bpTut00251030 00251030
-outlier bpTut00251050 00251050
+outlier bpTutInit 00251050
 outlier sflScriptInit 00259610
 outlier sflScriptClearWork 00259630
 outlier sflCursor0025a110 0025a110
@@ -38,7 +38,6 @@ reason mdlEffectSetUnitWeight 003293a0
 role K_Clump_CreateMetricsDrawTask 001a7020
 unit kwlnRootCreate3DDrawTask 00199440
 unit sflResult001f9d70 001f9d70
-unit sflResult001f9e90 001f9e90
 unit sflResSetCameraFrame 0020c7a0
 unit sflResDrawIndexedMesh 0020d500
 unit sflResSetSpriteScale 0020d630

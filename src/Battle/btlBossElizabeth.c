@@ -31,10 +31,10 @@
 /* Recovered battle-misc support prelude */
 /* The Elizabeth call at 0x002fd258 passes only the two unit pointers. */
 u32 FUN_002fdfe0(int cameraAddress);
-/* The view this file has of FUN_00301750 (datCalc.c, where it returns s8): retail tests its raw result at 002fbfcc
+/* The view this file has of datCalcGetBuffLevel (datCalc.c, where it returns s8): retail tests its raw result at 002fbfcc
  * (jal; bnez v0) and narrows it itself where it wants the sign (dsll32/dsra32 24 at 002fbf94 and in func_002fd160).
  * With the s8 prototype both tests are sign-extended (measured: two extra instructions at 002fbfcc). */
-s32 FUN_00301750(DatUnit* unit, u32 buffIndex);
+s32 datCalcGetBuffLevel(DatUnit* unit, u32 buffIndex);
 /* Single-precision. Left implicitly declared these promoted their float
    argument to double, emitting fptodp calls retail does not make. */
 
@@ -1510,14 +1510,14 @@ static inline s16 btlBoss1acGetAnimation(BtlUnit* unit, u16 id)
         case 0:
         case 3:
         case 0x11:
-            if ((s8)FUN_00301750(unit->datUnit, 0xb) > 0)
+            if ((s8)datCalcGetBuffLevel(unit->datUnit, 0xb) > 0)
             {
                 gBtl->bossSlots[3].value = 1;
                 return 0xf;
             }
             break;
     }
-    if (FUN_00301750(unit->datUnit, 0xb) == 0)
+    if (datCalcGetBuffLevel(unit->datUnit, 0xb) == 0)
     {
         gBtl->bossSlots[3].value = 0;
     }
@@ -2197,7 +2197,7 @@ struct BtlFormationState* func_002fd160(BtlAction* action)
                 caseResult = 0;
             else
             {
-                helperResult = (s8)FUN_00301750(action->unit->datUnit, 0xb);
+                helperResult = (s8)datCalcGetBuffLevel(action->unit->datUnit, 0xb);
                 if (helperResult > 0)
                     caseResult = gBtl->bossSlots[0].formation;
                 else
@@ -2446,13 +2446,13 @@ void FUN_002fd820(void)
     switch (encounterId) {
     case 0x1ad:
         if (3 < work->bossSlots[1].count) {
-            bpRoot001fece0();
-            bpRoot001fee20();
+            bpRootDisableAttackCommand();
+            bpRootDisableWaitCommand();
         }
-        bpRoot001fed60();
-        bpRoot001feda0();
-        bpRoot001fee60();
-        bpRoot001fede0();
+        bpRootDisableItemCommand();
+        bpRootDisablePersonaCommand();
+        bpRootDisableOperationCommand();
+        bpRootDisableEscapeCommand();
         break;
     default:
         break;
@@ -2822,7 +2822,7 @@ u32 FUN_002fdfe0(int cameraAddress)
         if (targetAction != NULL &&
             action->target.targetedCount == 1 &&
             FUN_002d6370((s16)action->target.specificId) == 1 &&
-            FUN_003088b0(camera->action->target.specificId) == 0 &&
+            datCalcIsWeaponSkill(camera->action->target.specificId) == 0 &&
             targetAction->unit->genus == UNIT_GENUS_EC &&
             targetAction->unit->charId == CHAR_EREBUS)
             return 1;

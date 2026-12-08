@@ -3,7 +3,7 @@
 
 #include "Utils.h"
 
-void bpIFont00238980(void* glyphs, s32 capacity, u32 value, s32 style);
+void bpIFontSetNumber(void* glyphs, s32 capacity, u32 value, s32 style);
 void bpIFont00238a50(void* glyphs, s32 capacity, s32 value, s32 font, const float* origin);
 void bpIFont00238bf0(void* glyphs, s32 capacity, s32 value, s32 font, const float* origin);
 void bpIFont00238dc0(void* glyphs, s32 capacity, u32 value, s32 font, const float* origin);

@@ -28,7 +28,7 @@ extern f32* gDatScriptLevelDiffScale; // level difference scaling, indexed by di
 extern f32* gDatScriptDamageStepScale; // damage step scaling, indexed by step + 6
 extern s16* gDatScriptTierPower10; // power by magic tier, ten entries
 extern s16* gDatScriptTierPower21; // power by magic tier, twenty-one entries
-u32 FUN_00306e80(DatUnit* unit, s16 elementIndex);
+u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex);
 s16 FUN_00308120(s16 kind, s32 elementMask);
 extern void datCalcInitializeCharacters(void);
 /* Old-style split, as in btlAICommand.c and btlEffect.c: this unit is compiled without datCalc.h and sees the
@@ -42,10 +42,10 @@ extern u32 datCalcGetLevel();
 extern u32 datCalcGetHp();
 extern u32 datCalcGetMaxHp();
 extern u32 datCalcGetMaxSp();
-extern u32 FUN_00300c90();
+extern u32 datCalcGetTotalStat();
 u32 FUN_00309080(DatUnit* unit, u8 which);
 u32 FUN_00309250(DatUnit* unit, u8 which);
-s32 func_003082f0(DatUnit* unit, u16 skillId);
+s32 datCalcGetSkillAttribute(DatUnit* unit, u16 skillId);
 #include "Main/g_data.h"
 #include "Graphics/Effect/effMisc.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
@@ -67,8 +67,13 @@ extern void (*PTR_LAB_0069ab30[])(void);
 
 static ScrData* sUnk_007ce514; // doesn't looks like it's used
 
+/* Evaluate formula number `handler` (physical/magic damage, heal, hit rate, critical, escape, ailment recovery,
+ * all-out damage, ailment rate) for a skill, source and target.
+ * Stores skillId/source/target/parameter in gDatScriptCtx, clears the result flag and calls entry `handler` (asserts
+ * handler < 0x11) of one of THREE 17-entry function tables chosen by flags: 0x69aae0 when datGetFlag(0x1311),
+ * 0x69ab30 when datGetFlag(0x1319), ... */
 // FUN_0030fc40
-s32 FUN_0030fc40(u32 handler, DatUnit* source, DatUnit* target, u16 skillId, u32 parameter)
+s32 datScriptRunFormula(u32 handler, DatUnit* source, DatUnit* target, u16 skillId, u32 parameter)
 {
     gDatScriptCtx.skillId = skillId;
     gDatScriptCtx.source = source;
@@ -104,8 +109,13 @@ u32 FUN_0030fdc0(void)
 }
 
 
+/* Evaluate one formula term (a stat, level, HP/SP, skill power or rate of the source or target) for the formula being
+ * run.
+ * Switch over a term id (1/2 source/target level, 3/4 HP, 5/6 max HP, 7/8 SP, 9/10 max SP, 11.. stats through
+ * datCalcGetTotalStat, affinity percent through datCalcGetUnitAffinity, skill power/hit rate/critical rate through
+ * the skill table, weapon stats ... */
 // FUN_0030FDF0
-f32 FUN_0030fdf0(u32 term, s32 parameter)
+f32 datScriptEvalTerm(u32 term, s32 parameter)
 {
     f32 result;
     DatUnit* unit;
@@ -156,13 +166,13 @@ f32 FUN_0030fdf0(u32 term, s32 parameter)
         break;
     case 11:
         K_ASSERT(gDatScriptCtx.source != NULL, 0xE6);
-        result = (f32)(u32)(FUN_00306e80(gDatScriptCtx.source, (s16)func_003082f0(gDatScriptCtx.source, gDatScriptCtx.skillId)) & 0xFFFF) /
+        result = (f32)(u32)(datCalcGetUnitAffinity(gDatScriptCtx.source, (s16)datCalcGetSkillAttribute(gDatScriptCtx.source, gDatScriptCtx.skillId)) & 0xFFFF) /
                  100.0f;
         break;
     case 12:
         K_ASSERT(gDatScriptCtx.source != NULL, 0xEC);
         K_ASSERT(gDatScriptCtx.target != NULL, 0xED);
-        result = (f32)(u32)(FUN_00306e80(gDatScriptCtx.target, (s16)func_003082f0(gDatScriptCtx.source, gDatScriptCtx.skillId)) & 0xFFFF) /
+        result = (f32)(u32)(datCalcGetUnitAffinity(gDatScriptCtx.target, (s16)datCalcGetSkillAttribute(gDatScriptCtx.source, gDatScriptCtx.skillId)) & 0xFFFF) /
                  100.0f;
         break;
     case 15:
@@ -181,7 +191,7 @@ f32 FUN_0030fdf0(u32 term, s32 parameter)
             affinityPercent = 0x64;
             break;
         default:
-            affinityPercent = FUN_00306e80(unit, element);
+            affinityPercent = datCalcGetUnitAffinity(unit, element);
             break;
         }
         result = (f32)(u32)(affinityPercent & 0xFFFF) / 100.0f;
@@ -189,12 +199,12 @@ f32 FUN_0030fdf0(u32 term, s32 parameter)
     case 13:
         K_ASSERT(parameter < 5, 0x110);
         K_ASSERT(gDatScriptCtx.source != NULL, 0x111);
-        result = (f32)(u32)FUN_00300c90(gDatScriptCtx.source, parameter & 0xFFFF);
+        result = (f32)(u32)datCalcGetTotalStat(gDatScriptCtx.source, parameter & 0xFFFF);
         break;
     case 14:
         K_ASSERT(parameter < 5, 0x11A);
         K_ASSERT(gDatScriptCtx.target != NULL, 0x11B);
-        result = (f32)(u32)FUN_00300c90(gDatScriptCtx.target, parameter & 0xFFFF);
+        result = (f32)(u32)datCalcGetTotalStat(gDatScriptCtx.target, parameter & 0xFFFF);
         break;
     case 17:
         K_ASSERT(gDatScriptCtx.skillId < SKILL_ACTIVE_COUNT, 0x11F);
@@ -281,7 +291,7 @@ f32 FUN_0030fdf0(u32 term, s32 parameter)
     case 25: {
         s16 tier;
         K_ASSERT(gDatScriptCtx.source != NULL, 0x185);
-        tier = (s16)(FUN_00300c90(gDatScriptCtx.source, 1) & 0xFF) / 10;
+        tier = (s16)(datCalcGetTotalStat(gDatScriptCtx.source, 1) & 0xFF) / 10;
         if (tier > 9) {
             tier = 9;
         }
@@ -291,7 +301,7 @@ f32 FUN_0030fdf0(u32 term, s32 parameter)
     case 26: {
         s16 tier;
         K_ASSERT(gDatScriptCtx.source != NULL, 0x18D);
-        tier = (s16)(FUN_00300c90(gDatScriptCtx.source, 1) & 0xFF) / 5;
+        tier = (s16)(datCalcGetTotalStat(gDatScriptCtx.source, 1) & 0xFF) / 5;
         if (tier > 0x14) {
             tier = 0x14;
         }
@@ -997,7 +1007,7 @@ u32 datScriptReturnTrueCommand(void)
 
 
 // FUN_003111f0
-u32 datScript003111f0(void)
+u32 datScriptIsSourcePc(void)
 {
     K_ASSERT(gDatScriptCtx.source != NULL, 0x205);
     return !(gDatScriptCtx.source->flags & UNIT_FLAG_ENEMY);
@@ -1026,7 +1036,7 @@ u8 datScriptIsCurrent(ScrData* scr)
     return sUnk_007ce514 == scr;
 }
 
-// Recovered sibling: FUN_0030fdf0's Ghidra window ran to 0x00311190, but its own
+// Recovered sibling: datScriptEvalTerm's Ghidra window ran to 0x00311190, but its own
 // `jr $ra` is at 0x0031116c followed by four padding nops. A separate 16-byte
 // function begins at 0x00311180 (addiu $v0, $zero, 1 / jr $ra / nop / nop) and is
 // reached only through a raw pointer stored at ELF file offset 0x6b94b8, never by

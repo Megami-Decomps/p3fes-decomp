@@ -15,7 +15,7 @@ typedef struct KwlnTask KwlnTask;
 
 /*
  * Work area of the "battle result card" task (0x2a220 bytes, allocated in
- * func_001f2080). Only the parts the card flow reads or writes are named; the
+ * brRootCreateShuffleRootTask). Only the parts the card flow reads or writes are named; the
  * sub-systems it embeds are initialized at the offsets noted below.
  */
 typedef struct BrCardWork

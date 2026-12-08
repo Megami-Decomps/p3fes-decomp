@@ -78,7 +78,7 @@ static inline void opTitleSetPoly(void* destination, f32* layout, f32 scaleX, f3
         layout[i * 2] += 320.0f;
         layout[i * 2 + 1] += 224.0f;
     }
-    func_0021d890(destination, layout);
+    bpTexSetQuadCorners(destination, layout);
 }
 
 static inline f32 opTitleRamp(s32 timer, s32 start, s32 end)
@@ -124,7 +124,7 @@ void opTitleInit(OpTitleWork* work)
 }
 
 // FUN_002673f0
-void opTitle002673f0(void)
+void opTitleShutdown(void)
 {
     K_ASSERT(sOpTitle != NULL, 0x8e);
     sOpTitle = NULL;
@@ -132,12 +132,12 @@ void opTitle002673f0(void)
 
 /* The title screen's per-frame update and draw. Mode 0 fades the layers in; mode 1 (the outro) pops them out and zooms
  * the full-screen layer and the star strips through opTitleSetPoly.
- * measured: opTitle00267430 189 -> 57 edit instructions with opt_loop_invariants on: retail hoists the 320.0f/224.0f constants of
+ * measured: opTitleUpdate 189 -> 57 edit instructions with opt_loop_invariants on: retail hoists the 320.0f/224.0f constants of
  * opTitleSetPoly's first and third loops above them. */
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_00267430
-void opTitle00267430(void)
+void opTitleUpdate(void)
 {
     OpTitleWork* work;
     void* resource;
@@ -256,17 +256,17 @@ void opTitle00267430(void)
             }
             break;
         }
-        frame = func_0021cca0(resource, 0xe);
+        frame = bpTexGetFrame(resource, 0xe);
         rect[0] = 188.0f + offsetX;
         rect[1] = 144.0f + offsetY;
         rect[2] = (f32)frame->width * scale;
         rect[3] = (f32)frame->height * scale;
-        func_0021d8e0(work->quads[0], rect);
+        bpTexSetQuadRect(work->quads[0], rect);
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)(255.0f * alpha);
-        func_0021d950(work->quads[0], color);
+        bpTexSetQuadColor(work->quads[0], color);
 
         /* Layer 1 */
         switch (work->mode)
@@ -328,17 +328,17 @@ void opTitle00267430(void)
             }
             break;
         }
-        frame = func_0021cca0(resource, 0xd);
+        frame = bpTexGetFrame(resource, 0xd);
         rect[0] = 188.0f + -8.0f * scale + offsetX;
         rect[1] = 144.0f + 84.0f * scale + offsetY;
         rect[2] = (f32)frame->width * scale;
         rect[3] = (f32)frame->height * scale;
-        func_0021d8e0(work->quads[1], rect);
+        bpTexSetQuadRect(work->quads[1], rect);
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)(255.0f * alpha);
-        func_0021d950(work->quads[1], color);
+        bpTexSetQuadColor(work->quads[1], color);
 
         /* Layer 2 */
         switch (work->mode)
@@ -400,17 +400,17 @@ void opTitle00267430(void)
             }
             break;
         }
-        frame = func_0021cca0(resource, 0x24);
+        frame = bpTexGetFrame(resource, 0x24);
         rect[0] = 188.0f + 182.0f * scale + offsetX;
         rect[1] = 144.0f + -6.0f * scale + offsetY;
         rect[2] = (f32)frame->width * scale;
         rect[3] = (f32)frame->height * scale;
-        func_0021d8e0(work->quads[4], rect);
+        bpTexSetQuadRect(work->quads[4], rect);
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)(255.0f * alpha);
-        func_0021d950(work->quads[4], color);
+        bpTexSetQuadColor(work->quads[4], color);
 
         /* Layer 3 */
         switch (work->mode)
@@ -469,17 +469,17 @@ void opTitle00267430(void)
             }
             break;
         }
-        frame = func_0021cca0(resource, 0x25);
+        frame = bpTexGetFrame(resource, 0x25);
         rect[0] = 368.0f + offsetX;
         rect[1] = 137.0f + offsetY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(work->quads[3], rect);
+        bpTexSetQuadRect(work->quads[3], rect);
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)(255.0f * alpha);
-        func_0021d950(work->quads[3], color);
+        bpTexSetQuadColor(work->quads[3], color);
 
         /* Layer 4 */
         switch (work->mode)
@@ -558,29 +558,29 @@ void opTitle00267430(void)
             }
             break;
         }
-        frame = func_0021cca0(resource, 0x25);
+        frame = bpTexGetFrame(resource, 0x25);
         rect[0] = 368.0f + offsetX;
         rect[1] = 137.0f + offsetY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(work->quads[5], rect);
+        bpTexSetQuadRect(work->quads[5], rect);
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)(255.0f * alpha);
-        func_0021d950(work->quads[5], color);
+        bpTexSetQuadColor(work->quads[5], color);
 
         /* Layer 5 */
         switch (work->mode)
         {
         case 0:
             alpha = opTitleRamp(work->timer, 0x78, 0xdc);
-            func_0021cca0(resource, 0x11);
+            bpTexGetFrame(resource, 0x11);
             rect[0] = 0.0f;
             rect[1] = 0.0f;
             rect[2] = 640.0f;
             rect[3] = 448.0f;
-            func_0021d8e0(work->quads[2], rect);
+            bpTexSetQuadRect(work->quads[2], rect);
             break;
         case 1:
             timer = work->timer;
@@ -599,12 +599,12 @@ void opTitle00267430(void)
             opTitleSetPoly(work->quads[2], rect, zoomX, zoomY);
             break;
         }
-        func_0021cca0(resource, 0x11);
+        bpTexGetFrame(resource, 0x11);
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)(255.0f * alpha);
-        func_0021d950(work->quads[2], color);
+        bpTexSetQuadColor(work->quads[2], color);
 
         /* Stars */
         for (i = 0; i < 3; i++)
@@ -642,7 +642,7 @@ void opTitle00267430(void)
         }
 
         /* Slots */
-        func_0021cca0(resource, 0xf);
+        bpTexGetFrame(resource, 0xf);
         width = 1000.0f;
         height = 40.0f;
         for (i = 0; i < 9; i++)
@@ -689,7 +689,7 @@ void opTitle00267430(void)
                     rect[1] = offsetY;
                     rect[2] = width;
                     rect[3] = height;
-                    func_0021d8e0(slot->quad, rect);
+                    bpTexSetQuadRect(slot->quad, rect);
                     break;
                 case 1:
                     rect[0] = offsetX;
@@ -707,7 +707,7 @@ void opTitle00267430(void)
                 color[1] = 0xff;
                 color[2] = 0xff;
                 color[3] = 0x14;
-                func_0021d950(slot->quad, color);
+                bpTexSetQuadColor(slot->quad, color);
             }
         }
     }
@@ -715,8 +715,10 @@ void opTitle00267430(void)
 
 #pragma pop
 
+/* Draw the title screen layers.
+ * Draws the title slots (rasters from opResGetTitleSprite). */
 // FUN_00268E20
-void opTitle00268e20(void)
+void opTitleDraw(void)
 {
     RwRaster* raster;
     s32 i;
@@ -735,28 +737,28 @@ void opTitle00268e20(void)
 
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
-        raster = func_0021cce0(func_0021cca0(resource, 0xe));
+        raster = bpTexGetFrameRaster(bpTexGetFrame(resource, 0xe));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         RwIm2DRenderTriangle(work->quads[0], 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->quads[0], 4, 0, 2, 3);
 
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
-        raster = func_0021cce0(func_0021cca0(resource, 0xd));
+        raster = bpTexGetFrameRaster(bpTexGetFrame(resource, 0xd));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         RwIm2DRenderTriangle(work->quads[1], 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->quads[1], 4, 0, 2, 3);
 
         RpSkyRenderStateSet(2, (void*)0x48);
         RpSkyRenderStateSet(3, (void*)0x71801);
-        raster = func_0021cce0(func_0021cca0(resource, 0x25));
+        raster = bpTexGetFrameRaster(bpTexGetFrame(resource, 0x25));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         RwIm2DRenderTriangle(work->quads[3], 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->quads[3], 4, 0, 2, 3);
 
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
-        raster = func_0021cce0(func_0021cca0(resource, 0x24));
+        raster = bpTexGetFrameRaster(bpTexGetFrame(resource, 0x24));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         RwIm2DRenderTriangle(work->quads[4], 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->quads[4], 4, 0, 2, 3);
@@ -769,13 +771,13 @@ void opTitle00268e20(void)
             if ((~slot->flag & 1) == 0)
             {
                 RpSkyRenderStateSet(2, (void*)0x6a);
-                raster = func_0021cce0(func_0021cca0(resource, 0x11));
+                raster = bpTexGetFrameRaster(bpTexGetFrame(resource, 0x11));
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
                 RwIm2DRenderTriangle(work->quads[2], 4, 0, 1, 2);
                 RwIm2DRenderTriangle(work->quads[2], 4, 0, 2, 3);
 
                 RpSkyRenderStateSet(2, (void*)0x58);
-                raster = func_0021cce0(func_0021cca0(resource, 0xf));
+                raster = bpTexGetFrameRaster(bpTexGetFrame(resource, 0xf));
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
                 RwIm2DRenderTriangle(slot->quad, 4, 0, 1, 2);
                 RwIm2DRenderTriangle(slot->quad, 4, 0, 2, 3);
@@ -797,25 +799,25 @@ void opTitle002692d0(void)
     K_ASSERT(sOpTitle != NULL, 0x8e);
     work = sOpTitle;
     resource = opResGetTitleSprite(0);
-    frame = func_0021cca0(resource, 0xe);
-    func_0021d3b0(work->quads[0], frame);
-    frame = func_0021cca0(resource, 0xd);
-    func_0021d3b0(work->quads[1], frame);
-    frame = func_0021cca0(resource, 0x25);
-    func_0021d3b0(work->quads[3], frame);
-    frame = func_0021cca0(resource, 0x24);
-    func_0021d3b0(work->quads[4], frame);
-    frame = func_0021cca0(resource, 0x25);
-    func_0021d3b0(work->quads[5], frame);
-    frame = func_0021cca0(resource, 0x11);
-    func_0021d3b0(work->quads[2], frame);
+    frame = bpTexGetFrame(resource, 0xe);
+    bpTexSetQuadFrame(work->quads[0], frame);
+    frame = bpTexGetFrame(resource, 0xd);
+    bpTexSetQuadFrame(work->quads[1], frame);
+    frame = bpTexGetFrame(resource, 0x25);
+    bpTexSetQuadFrame(work->quads[3], frame);
+    frame = bpTexGetFrame(resource, 0x24);
+    bpTexSetQuadFrame(work->quads[4], frame);
+    frame = bpTexGetFrame(resource, 0x25);
+    bpTexSetQuadFrame(work->quads[5], frame);
+    frame = bpTexGetFrame(resource, 0x11);
+    bpTexSetQuadFrame(work->quads[2], frame);
     for (i = 0; i < 9; i++)
     {
         slot = &work->slots[i];
         slot->flag = 0;
         slot->age = 0;
-        frame = func_0021cca0(resource, 0xf);
-        func_0021d3b0(slot->quad, frame);
+        frame = bpTexGetFrame(resource, 0xf);
+        bpTexSetQuadFrame(slot->quad, frame);
     }
     for (i = 0; i < 3; i++)
     {
@@ -879,7 +881,7 @@ void opTitle002695b0(void)
 
 
 // FUN_00269640
-u32 opTitle00269640(void)
+u32 opTitleIsReady(void)
 {
     K_ASSERT(sOpTitle != NULL, 0x8e);
     return sOpTitle->flags & 4;
@@ -887,14 +889,15 @@ u32 opTitle00269640(void)
 
 /* Builds the index list of a COLUMNS x ROWS mesh: mode 0 is a plain quad grid, mode 1 a grid whose even rows are shifted by half a quad
  * (one extra triangle closes each row).
- * measured: opTitle00269690 edits 79 -> 0 with opt_loop_invariants on. `columns + 1`, `columns + 2` and `columns + 3` are written at their
+ * measured: opTitleCreateMesh edits 79 -> 0 with opt_loop_invariants on. `columns + 1`, `columns + 2` and `columns + 3` are written at their
  * uses and hoisted by the compiler: retail colours them between the body's own temporaries ($a3 value + 1, $a2 columns + 1, $a1 their sum,
  * $a0 columns + 2, $v1), i.e. they are numbered where the body evaluates them; as named locals set before the loops they are coloured
  * first (59 edits). The two `value + columns + 2` of the shifted quad are not hoisted in retail either (addu, addiu 2 at 0x002698A8). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Allocate a columns x rows quad mesh (plain or half-shifted rows). */
 // FUN_00269690
-OpTitleMesh* opTitle00269690(s32 mode, s32 columns, s32 rows)
+OpTitleMesh* opTitleCreateMesh(s32 mode, s32 columns, s32 rows)
 {
     OpTitleMesh* mesh;
     s32 vertexCount;
@@ -1004,17 +1007,19 @@ OpTitleMesh* opTitle00269690(s32 mode, s32 columns, s32 rows)
 #pragma opt_loop_invariants reset
 #pragma pop
 // FUN_002699A0
-void opTitle002699a0(void* memory)
+void opTitleFreeMesh(void* memory)
 {
     RwFree(memory);
 }
 
 // FUN_002699D0
-void opTitle002699d0(OpTitleMesh* mesh)
+void opTitleDrawMesh(OpTitleMesh* mesh)
 {
     RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRILIST, mesh->vertices, mesh->vertexCount, mesh->indices, mesh->indexCount);
 }
 
+/* Update the vertices of a mesh through a per-vertex callback.
+ * Applies the callback to each vertex (position/colour from the mesh grid). */
 // FUN_00269A10
 void opTitle00269a10(OpTitleMesh* mesh, OpTitleMeshCallback* callback)
 {

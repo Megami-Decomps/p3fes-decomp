@@ -15,8 +15,8 @@ typedef struct BpTutWork
 } BpTutWork;
 typedef char BpTutWork_size_must_be_0x14[sizeof(BpTutWork) == 0x14 ? 1 : -1];
 
-void bpTut00251050(BpTutWork* work);
-void FUN_00251060(void);
+void bpTutInit(BpTutWork* work);
+void bpTutShutdown(void);
 
 /* bp_tut's work: gc_pose.c's init stores it, bp_tut.c's functions work on it */
 extern BpTutWork* gBpTutWork;                  // 007ce344

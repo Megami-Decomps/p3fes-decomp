@@ -1586,7 +1586,7 @@ void FUN_00139660(CampPair position, f32 depth, s32 socialLink, s32 selected, s3
             if (sCampSpecialBustupIds[i] == 0) {
                 break;
             }
-            sprintf(text, "%s", func_001775a0(sCampSpecialBustupIds[i]));
+            sprintf(text, "%s", datPersonaGetFullName(sCampSpecialBustupIds[i]));
             if (selected == i) {
                 rowY = i * 24;
                 func_001159f0(sprite, gCampComuSprites[6], 0x1b, 262.0f + position.x, 189.0f + position.y + (f32)rowY, fade,
@@ -1608,7 +1608,7 @@ void FUN_00139660(CampPair position, f32 depth, s32 socialLink, s32 selected, s3
             if (sCampSpecialBustupIds[i] == 0) {
                 break;
             }
-            sprintf(text, "%s", func_001775a0(sCampSpecialBustupIds[i]));
+            sprintf(text, "%s", datPersonaGetFullName(sCampSpecialBustupIds[i]));
             if (selected == i) {
                 rowY = i * 24;
                 func_001159f0(sprite, gCampComuSprites[6], 0x1b, 262.0f + position.x, 189.0f + position.y + (f32)rowY, fade,
@@ -1630,7 +1630,7 @@ void FUN_00139660(CampPair position, f32 depth, s32 socialLink, s32 selected, s3
             if (sCampLinkBustupIds[socialLink][i] == 0) {
                 break;
             }
-            sprintf(text, "%s", func_001775a0(sCampLinkBustupIds[socialLink][i]));
+            sprintf(text, "%s", datPersonaGetFullName(sCampLinkBustupIds[socialLink][i]));
             if (selected == i) {
                 rowY = i * 24;
                 func_001159f0(sprite, gCampComuSprites[6], 0x1b, 262.0f + position.x, 189.0f + position.y + (f32)rowY, fade,
@@ -4955,7 +4955,7 @@ void func_00145520(CampMenuDrawItem* entry, s32 row, CampEquipmentPanelWork* wor
     case 50:
     case 60:
         opacity = 255 - entry->alpha;
-        sprintf(text, sCampHpNameFormat, func_00177790(work->partyIds[(row - 30) / 10]));
+        sprintf(text, sCampHpNameFormat, datPersonaGetGivenName(work->partyIds[(row - 30) / 10]));
         frFontDrawTextEffect(entry->x, (s32)entry->y + 3, entry->scale, opacity | 0xffffff00U, 10, 1, text, 0x10, 0x78);
         break;
     case 31:

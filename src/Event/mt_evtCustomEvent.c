@@ -844,7 +844,7 @@ void* evtCustomEventUpdateParamUdTask(KwlnTask* task)
             case 6:
             case 7:
                 roll = work->amount;
-                heroPersona = FUN_00175360();
+                heroPersona = datPersonaGetEquippedHeroPersonaSlot();
                 switch (stat) {
                 case 3:
                     datPersonaAddToNaturalStatHeroPersona(heroPersona, 0, roll);

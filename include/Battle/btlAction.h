@@ -120,8 +120,8 @@ struct BtlAction
     u8 unk_c9;               // 0xc9
     u8 unk_ca;               // 0xca
     u8 unkData3b[0x01];
-    u16 hitOutcome;          // 0xcc. Outcome of the hit test (FUN_00309490), stored by func_002d6620: 1 hit, 4 miss, 0x100 block, 0x200 repel, 0x400 absorb (func_002d6620 also tests 2, which FUN_00309490 does not return)
-    u16 hitKind;             // 0xce. Kind of the hit (FUN_0030a740), stored by func_002d6620: 1 plain, 2 critical, 4 hit on the target's affinity bit 0x8000000, 8 weapon double strike, 0x10 on the repel branch; 2 and 4 knock the target down (FUN_0030b130)
+    u16 hitOutcome;          // 0xcc. Outcome of the hit test (datCalcRollHitOutcome), stored by func_002d6620: 1 hit, 4 miss, 0x100 block, 0x200 repel, 0x400 absorb (func_002d6620 also tests 2, which datCalcRollHitOutcome does not return)
+    u16 hitKind;             // 0xce. Kind of the hit (datCalcRollHitKind), stored by func_002d6620: 1 plain, 2 critical, 4 hit on the target's affinity bit 0x8000000, 8 weapon double strike, 0x10 on the repel branch; 2 and 4 knock the target down (datCalcCheckKnockDown)
     u32 unk_d0;              // 0xd0. Nonzero while the action still has a live target
     s32 repelled;            // 0xd4. 1 on the TARGET's action when it repelled the hit (outcome 0x200): func_002d6620 then rerolls the hit against the attacker
     u32 unk_d8;              // 0xd8

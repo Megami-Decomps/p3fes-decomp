@@ -24,7 +24,7 @@
 void func_0027b6c0(void);
 void func_0027b6c0(void);
 
-/* 0x14 bytes. Frame info of an atlas entry (func_0021cca0 result). */
+/* 0x14 bytes. Frame info of an atlas entry (bpTexGetFrame result). */
 typedef struct OpTailFrame
 {
     u32 unk_00; // 0x00
@@ -129,12 +129,12 @@ void func_0027b6c0(void)
     K_ASSERT(gBpSelectWork != NULL, 0x27);
     work = gBpSelectWork;
     texture = bpResGetTexture(2);
-    descriptor = func_0021cca0(texture, 0x3a);
+    descriptor = bpTexGetFrame(texture, 0x3a);
     values[0] = work->position.x;
     values[1] = work->position.y;
     values[2] = (f32)((OpTailFrame*)descriptor)->width;
     values[3] = (f32)((OpTailFrame*)descriptor)->height;
-    func_0021d8e0(&work->quad, values);
+    bpTexSetQuadRect(&work->quad, values);
     if ((work->flags & 2) != 0) {
         if (work->timer < 0x14) {
             alpha = 1.0f - (f32)work->timer / 20.0f;
@@ -150,7 +150,7 @@ void func_0027b6c0(void)
     color.rgba[1] = 0xff;
     color.rgba[2] = 0xff;
     color.rgba[3] = (u8)(alpha * 255.0f);
-    func_0021d950(&work->quad, color.rgba);
+    bpTexSetQuadColor(&work->quad, color.rgba);
 }
 
 // FUN_0027b880
@@ -168,7 +168,7 @@ void func_0027b880(void)
         RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
-        descriptor = func_0021cce0(func_0021cca0(texture, 0x3a));
+        descriptor = bpTexGetFrameRaster(bpTexGetFrame(texture, 0x3a));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, descriptor);
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
@@ -185,8 +185,8 @@ void func_0027b9f0(void)
 
     K_ASSERT(gBpSelectWork != NULL, 0x27);
     work = gBpSelectWork;
-    texture = func_0021cca0(bpResGetTexture(2), 0x3a);
-    func_0021d3b0(&work->quad, texture);
+    texture = bpTexGetFrame(bpResGetTexture(2), 0x3a);
+    bpTexSetQuadFrame(&work->quad, texture);
     work->timer = 0;
     work->flags &= ~2u;
     func_0027b6c0();

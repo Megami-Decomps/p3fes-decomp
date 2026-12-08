@@ -321,12 +321,12 @@ void FUN_0025aad0(void)
     rect[1] = 40.0f;
     rect[2] = 117.0f;
     rect[3] = 32.0f;
-    func_0021d8e0(work->primary, rect);
+    bpTexSetQuadRect(work->primary, rect);
     rect[0] = 124.0f;
     rect[1] = 40.0f;
     rect[2] = 117.0f;
     rect[3] = 32.0f;
-    func_0021d8e0(work->secondary, rect);
+    bpTexSetQuadRect(work->secondary, rect);
     if (work->flags & SFL_CURSOR_TRANSITIONING) {
         switch (work->state) {
         case SFL_CURSOR_SHOW:
@@ -346,19 +346,19 @@ void FUN_0025aad0(void)
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(work->primary, color);
-    func_0021d950(work->secondary, color);
+    bpTexSetQuadColor(work->primary, color);
+    bpTexSetQuadColor(work->secondary, color);
     sflResGetGroundRaster(2);
     rect[0] = 547;
     rect[1] = 406.0f;
     rect[2] = 63.0f;
     rect[3] = 20.0f;
-    func_0021d8e0(work->tertiary, rect);
+    bpTexSetQuadRect(work->tertiary, rect);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(work->tertiary, color);
+    bpTexSetQuadColor(work->tertiary, color);
     for (i = 0; i < 6; i++) {
         entry = &work->entries[i];
         selected = 0;
@@ -401,7 +401,7 @@ void FUN_0025aad0(void)
             rect[1] = posY - height / 2.0f;
             rect[2] = width;
             rect[3] = height;
-            func_0021d8e0(entry->highlight, rect);
+            bpTexSetQuadRect(entry->highlight, rect);
             phase = (f32)work->timer / 60.0f;
             pulse = (1.0f + sinf(3.1415927f * (2.0f * phase))) / 2.0f;
             brightness = 0.2f + 0.4f * pulse;
@@ -418,7 +418,7 @@ void FUN_0025aad0(void)
             } else {
                 color[3] = (u8)(255.0f * brightness * alpha);
             }
-            func_0021d950(entry->highlight, color);
+            bpTexSetQuadColor(entry->highlight, color);
         }
         if (entry->alpha != 0) {
             sflCardSetNodePos(i, &node);
@@ -434,12 +434,12 @@ void FUN_0025aad0(void)
             rect[1] = posY;
             rect[2] = overlayWidth;
             rect[3] = overlayHeight;
-            func_0021d8e0(entry->overlay, rect);
+            bpTexSetQuadRect(entry->overlay, rect);
             color[0] = 0xff;
             color[1] = 0xff;
             color[2] = 0xff;
             color[3] = (u8)(255.0f * (f32)entry->alpha / 256.0f * alpha);
-            func_0021d950(entry->overlay, color);
+            bpTexSetQuadColor(entry->overlay, color);
         }
         if (entry->overlayAlpha != 0) {
             cardNode = bpTexFindNodeById(i);

@@ -76,7 +76,6 @@ typedef struct FormationUpdateResult {
 } FormationUpdateResult;
 extern u32 func_003005e0();
 extern u32 func_00301ca0();
-extern u32 func_003086f0();
 #pragma ali08860
 typedef s32 (*BtlAiConditionTest)(BtlAction* action, u32 conditionValue);
 
@@ -341,10 +340,12 @@ static inline f32 btlEffectAddFloatFirst(f32 left, f32 right)
 
 
 // FUN_002C2B20
-s32 btlCond_MYABLESKIL(BtlAction* action, u16 skill)
+s32 btlCond_MYABLESKIL(BtlAction* action, u32 option)
 {
     BtlUnit* unit;
+    u16 skill;
 
+    skill = option;
     if (skill >= SKILL_COUNT) {
         K_Assert("btlAICommand.c", 0x468);
     }
@@ -355,7 +356,7 @@ s32 btlCond_MYABLESKIL(BtlAction* action, u16 skill)
     if (func_003005e0(unit->datUnit, skill) == 0) {
         return 0;
     }
-    return func_003086f0(unit->datUnit, skill) == 0;
+    return datCalcGetSkillUsability(unit->datUnit, skill) == 0;
 }
 #pragma push
 /* Removing this loses FUN_002c2be0 (MATCH nd0 -> MISMATCH nd43) - measured W161. */
@@ -419,7 +420,7 @@ u32 btlCond_MYATTRSKIL(BtlAction* action, u32 option)
     u16 skill;
 
     unit = action->unit;
-    current = func_003082f0(unit->datUnit, 0);
+    current = datCalcGetSkillAttribute(unit->datUnit, 0);
     if (current == option) {
         result = 1;
     } else {
@@ -430,7 +431,7 @@ u32 btlCond_MYATTRSKIL(BtlAction* action, u32 option)
         while (index < count) {
             entry = &skills[index];
             if ((*entry != 0) && (*entry < SKILL_ACTIVE_COUNT)) {
-                current = func_003082f0(unit->datUnit, *entry);
+                current = datCalcGetSkillAttribute(unit->datUnit, *entry);
                 if (current == option) {
                     skill = *entry;
                     if (skill >= SKILL_COUNT) {
@@ -441,7 +442,7 @@ u32 btlCond_MYATTRSKIL(BtlAction* action, u32 option)
                         usable = 0;
                     } else if (func_003005e0(other->datUnit, skill) == 0) {
                         usable = 0;
-                    } else if (func_003086f0(other->datUnit, skill) != 0) {
+                    } else if (datCalcGetSkillUsability(other->datUnit, skill) != 0) {
                         usable = 0;
                     } else {
                         usable = 1;
@@ -475,13 +476,13 @@ u32 func_002c2ed0(BtlAction* action, s32 element, int flag)
     if (unit->genus == UNIT_GENUS_EC && func_002e3350(action, (s16)element) == 0 && datIsCharIdBitSet(unit->charId) == 0) {
         return 1;
     }
-    elementFlags = FUN_003080c0(element);
+    elementFlags = datCalcGetElementBit(element);
     if (flag == 1 && (elementFlags & ELEMENT_MASK_NO_DAMAGE) == 0) {
         if ((elementFlags & ELEMENT_MASK_PHYSICAL) != 0) {
-            if ((s8)FUN_00301750(unit->datUnit, 0x11) > 0) {
+            if ((s8)datCalcGetBuffLevel(unit->datUnit, 0x11) > 0) {
                 return 0;
             }
-        } else if ((elementFlags & ELEMENT_BIT(ELEMENT_ALMIGHTY)) == 0 && (s8)FUN_00301750(unit->datUnit, 0x12) > 0) {
+        } else if ((elementFlags & ELEMENT_BIT(ELEMENT_ALMIGHTY)) == 0 && (s8)datCalcGetBuffLevel(unit->datUnit, 0x12) > 0) {
             return 0;
         }
     }
@@ -1206,7 +1207,7 @@ u32 func_002c48a0(BtlAction *self, BtlAction *target, u16 *skills, u16 skillCoun
             skillTarget = gBtlSkillTable[skillId].kind;
         }
         if ((mode != 0 || skillTarget == 1) && (mode != 1 || skillTarget == 0)) {
-            score = FUN_00303130(skillId, self->unit->datUnit, target->unit->datUnit, 1, 1, 1, 0, 1);
+            score = datCalcCalcDamage(skillId, self->unit->datUnit, target->unit->datUnit, 1, 1, 1, 0, 1);
             score = targetHp + score;
             if (score > 0 && bestScore > 0) {
                 if (score < bestScore) {
@@ -1252,7 +1253,7 @@ u32 func_002c4a90(BtlAction* action, BtlAction* target, u16* skills, u16 count, 
         if ((skill != 0) && (skill < SKILL_ACTIVE_COUNT)) {
             type = gBtlSkillTable[skill].kind;
             if (((mode != 0) || (type == 1)) && ((mode != 1 || (type == 0)))) {
-                relation = FUN_00303130(skill, action->unit->datUnit, target->unit->datUnit, 1, 1, 1, 1, 1);
+                relation = datCalcCalcDamage(skill, action->unit->datUnit, target->unit->datUnit, 1, 1, 1, 1, 1);
                 sum = hp + relation;
                 if ((sum > 0) && (best > 0)) {
                     if (sum < best) {
@@ -1303,7 +1304,7 @@ u32 func_002c4c80(BtlAction* action, BtlAction* target, u16* skills, u16 count, 
         if (id != 0 && id < 0x1d0) {
             type = gBtlSkillTable[id].kind;
             if ((mode != 0 || type == 1) && (mode != 1 || type == 0)) {
-                relation = FUN_00303130(id, action->unit->datUnit, target->unit->datUnit, 1, 1, 1, 0, 1);
+                relation = datCalcCalcDamage(id, action->unit->datUnit, target->unit->datUnit, 1, 1, 1, 0, 1);
                 distance = abs((maxHp) - (hp + relation));
                 if (distance < best) {
                     bestSkill = skills[index];
@@ -1346,7 +1347,7 @@ u32 func_002c4e50(BtlAction* action, BtlAction* target, u16* skills, u16 count, 
         if (id != 0 && id < 0x1d0) {
             type = gBtlSkillTable[id].kind;
             if ((modeArg != 0 || type == 1) && (modeArg != 1 || type == 0)) {
-                relation = FUN_00303130(id, action->unit->datUnit, target->unit->datUnit, 1, 1, 1, 1, 1);
+                relation = datCalcCalcDamage(id, action->unit->datUnit, target->unit->datUnit, 1, 1, 1, 1, 1);
                 distance = abs((maxHp) - (hp + relation));
                 if (distance < best) {
                     bestSkill = *entry;
@@ -1380,7 +1381,7 @@ s32 func_002c5030(BtlAction* action, BtlAction* target, s32 mode, s32 flag)
 
     count = 0;
     unit = action->unit;
-    if (func_002c2ed0(target, func_003082f0(unit->datUnit, 0), 1)) {
+    if (func_002c2ed0(target, datCalcGetSkillAttribute(unit->datUnit, 0), 1)) {
         candidates[0] = 0;
         count++;
     }
@@ -1393,8 +1394,8 @@ s32 func_002c5030(BtlAction* action, BtlAction* target, s32 mode, s32 flag)
         if (*entry == 0 || *entry >= SKILL_ACTIVE_COUNT) {
             continue;
         }
-        element = func_003082f0(unit->datUnit, *entry);
-        elementFlags = FUN_003080c0(element);
+        element = datCalcGetSkillAttribute(unit->datUnit, *entry);
+        elementFlags = datCalcGetElementBit(element);
         if (flag == 0) {
             if ((elementFlags & ELEMENT_MASK_DAMAGE) == 0) {
                 continue;
@@ -1411,7 +1412,7 @@ s32 func_002c5030(BtlAction* action, BtlAction* target, s32 mode, s32 flag)
             usable = 0;
         } else if (datCalcHasSkill(other->datUnit, skill) == 0) {
             usable = 0;
-        } else if (func_003086f0(other->datUnit, skill) != 0) {
+        } else if (datCalcGetSkillUsability(other->datUnit, skill) != 0) {
             usable = 0;
         } else {
             usable = 1;
@@ -1507,7 +1508,7 @@ s32 func_002c5380(BtlAction* action, BtlAction* target, s32 element, s32 flag)
                         usable = 0;
                     } else if (datCalcHasSkill(other->datUnit, skill) == 0) {
                         usable = 0;
-                    } else if (func_003086f0(other->datUnit, skill) != 0) {
+                    } else if (datCalcGetSkillUsability(other->datUnit, skill) != 0) {
                         usable = 0;
                     } else {
                         usable = 1;
@@ -1555,7 +1556,7 @@ s32 func_002c5380(BtlAction* action, BtlAction* target, s32 element, s32 flag)
                         usable = 0;
                     } else if (datCalcHasSkill(other->datUnit, skill) == 0) {
                         usable = 0;
-                    } else if (func_003086f0(other->datUnit, skill) != 0) {
+                    } else if (datCalcGetSkillUsability(other->datUnit, skill) != 0) {
                         usable = 0;
                     } else {
                         usable = 1;
@@ -1618,7 +1619,7 @@ s32 func_002c5380(BtlAction* action, BtlAction* target, s32 element, s32 flag)
                         usable = 0;
                     } else if (datCalcHasSkill(other->datUnit, skill) == 0) {
                         usable = 0;
-                    } else if (func_003086f0(other->datUnit, skill) != 0) {
+                    } else if (datCalcGetSkillUsability(other->datUnit, skill) != 0) {
                         usable = 0;
                     } else {
                         usable = 1;
@@ -1802,7 +1803,7 @@ s32 func_002c5fc0(BtlAction* action, BtlAction* target, s32 element, s32 flag)
     }
     count = 0;
     unit = action->unit;
-    current = func_003082f0(unit->datUnit, 0);
+    current = datCalcGetSkillAttribute(unit->datUnit, 0);
     if (current == wanted && func_002c2ed0(target, current, 1)) {
         candidates[0] = 0;
         count++;
@@ -1816,7 +1817,7 @@ s32 func_002c5fc0(BtlAction* action, BtlAction* target, s32 element, s32 flag)
         if (*entry == 0 || *entry >= SKILL_ACTIVE_COUNT) {
             continue;
         }
-        current = func_003082f0(unit->datUnit, *entry);
+        current = datCalcGetSkillAttribute(unit->datUnit, *entry);
         if (current != wanted) {
             continue;
         }
@@ -1829,7 +1830,7 @@ s32 func_002c5fc0(BtlAction* action, BtlAction* target, s32 element, s32 flag)
             usable = 0;
         } else if (datCalcHasSkill(other->datUnit, skill) == 0) {
             usable = 0;
-        } else if (func_003086f0(other->datUnit, skill) != 0) {
+        } else if (datCalcGetSkillUsability(other->datUnit, skill) != 0) {
             usable = 0;
         } else {
             usable = 1;

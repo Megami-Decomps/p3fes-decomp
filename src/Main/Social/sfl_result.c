@@ -53,12 +53,12 @@ extern void func_0034fd70(void*, u32);
 #include "Main/Battle/Data/datPersonaGetByPcId.h"
 #include "Battle/battle.h"
 #include "libc.h"
-extern void brPanel002350f0(void);
-extern void func_00278550(void);
-extern void func_00275cb0(void);
+extern void brPanelDraw(void);
+extern void brpParamDraw(void);
+extern void brLvpnlDraw(void);
 extern void func_00275a80(void);
 extern void func_00276920(void);
-extern void func_00276d30(void);
+extern void brpParamShutdown(void);
 extern void func_00275a90(void);
 extern void func_00215fc0(void);
 extern u32 sflCount0025b640(void);
@@ -381,7 +381,7 @@ void func_001f5b20(void)
             color.b = 0xff;
             color.a = 255.0f * (f32)work->fade1Alpha / 256.0f;
             pscPanelSetColor(&entry->panel, &color);
-            gcPose0024f960(&entry->pose, &position);
+            gcPoseGetPosition(&entry->pose, &position);
             sflResSetSpritePosition(&entry->panel, &position.x);
             func_0020ac90(&entry->panel);
         }
@@ -394,7 +394,7 @@ void func_001f5b20(void)
             color.b = 0xff;
             color.a = 255.0f * (f32)work->fade2Alpha / 256.0f;
             pscPanelSetColor(&entry->panel, &color);
-            gcPose0024f960(&entry->pose, &position);
+            gcPoseGetPosition(&entry->pose, &position);
             sflResSetSpritePosition(&entry->panel, &position.x);
             func_0020ac90(&entry->panel);
         }
@@ -469,8 +469,8 @@ void func_001f6630(void)
     work->unkCount1 = 0;
     if (work->personaCount != 0) {
         work->flags |= 8;
-        owned = FUN_001756f0() & 0xffff;
-        capacity = FUN_00175410() & 0xffff;
+        owned = datPersonaCountHeroPersonas() & 0xffff;
+        capacity = datPersonaGetHeroStockCapacity() & 0xffff;
         if (capacity < owned + work->personaCount) {
             work->flags |= 0x10;
         } else {
@@ -510,7 +510,7 @@ void func_001f6630(void)
             RtQuatRotate(&rotation, &axis, 180.0f, rwCOMBINEREPLACE);
             sflResSetSpriteRotation(&entry->panel, &rotation.imag.x);
             func_0024fd80(&entry->pose);
-            func_0024da60(&entry->pose);
+            gcPoseRegister(&entry->pose);
             gcPose0024f090(&entry->pose);
         }
         for (i = 0; i < work->personaCount; i++) {
@@ -519,7 +519,7 @@ void func_001f6630(void)
             position[1] = 184.0f;
             func_0020c400(&entry->panel, position, pscModelPanelScale(&entry->panel, 200.0f), output);
             output[1] += 100.0f;
-            gcPose0024f9f0(&entry->pose, output);
+            gcPoseSetPosition(&entry->pose, output);
         }
         for (i = 0; i < work->nonPersonaCount; i++) {
             entry = &work->entries[work->nonPersonaIndices[i]];
@@ -527,7 +527,7 @@ void func_001f6630(void)
             position[1] = 184.0f;
             func_0020c400(&entry->panel, position, pscModelPanelScale(&entry->panel, 200.0f), output);
             output[1] += 100.0f;
-            gcPose0024f9f0(&entry->pose, output);
+            gcPoseSetPosition(&entry->pose, output);
         }
         work->fade1Alpha = 0;
         work->fade2Alpha = 0;
@@ -695,17 +695,17 @@ void func_001f7030(void)
 
     K_ASSERT(gBrReward != NULL, 0x8c);
     work = gBrReward;
-    nmMesWindowSetCurrentString(0, func_001775a0(PC_HERO));
+    nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
     nmMesWindowSetCurrentString(1, datPersonaGetRow(work->unkIds1[work->unkCursor1]));
     FUN_003c7430(14);
     work->state = 5;
 }
 
 
-/* W389 measured sflResult001f9e90 opt_propagation off: nd 318 -> 317; object 572/576 -> 572/576. */
+/* W389 measured brfAddFriendExperience opt_propagation off: nd 318 -> 317; object 572/576 -> 572/576. */
 
 
-/* W389 measured func_001faea0 opt_common_subs off: nd 325 -> 303; object 652/656 -> 656/656. */
+/* W389 measured brfEvolvePartyPersonaCommand opt_common_subs off: nd 325 -> 303; object 652/656 -> 656/656. */
 
 
 
@@ -810,7 +810,7 @@ void func_001f70d0(void)
 
     K_ASSERT(gBrReward != NULL, 0x8c);
     work = gBrReward;
-    nmMesWindowSetCurrentString(0, func_001775a0(PC_HERO));
+    nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
     nmMesWindowSetCurrentString(1, datPersonaGetRow(work->unkIds2[work->unkCursor2]));
     FUN_003c7430(16);
     work->state = 6;
@@ -1044,7 +1044,7 @@ void func_001f7210(void)
                 break;
             }
             case 1: {
-                brRoot001f1df0(members, &memberCount);
+                brRootGetPartyIds(members, &memberCount);
                 for (hpMember = 0; hpMember < memberCount; hpMember++) {
                     if (datGetHp(members[hpMember]) < datGetMaxHp(members[hpMember]))
                         break;
@@ -1063,7 +1063,7 @@ void func_001f7210(void)
                 break;
             }
             case 3: {
-                brRoot001f1df0(members, &memberCount);
+                brRootGetPartyIds(members, &memberCount);
                 for (spMember = 0; spMember < memberCount; spMember++) {
                     if (datGetSp(members[spMember]) < func_0016c670(members[spMember]))
                         break;
@@ -1082,7 +1082,7 @@ void func_001f7210(void)
                 break;
             }
             case 5: {
-                brRoot001f1df0(members, &memberCount);
+                brRootGetPartyIds(members, &memberCount);
                 for (poisonMember = 0; poisonMember < memberCount; poisonMember++) {
                     if ((datGetBadStatusNoDown(members[poisonMember]) & UNIT_BADSTATUS_POISON) != 0)
                         break;
@@ -1101,7 +1101,7 @@ void func_001f7210(void)
                 break;
             }
             case 8: {
-                brRoot001f1df0(members, &memberCount);
+                brRootGetPartyIds(members, &memberCount);
                 for (weakMember = 0; weakMember < memberCount; weakMember++) {
                     u16 condition = datGetPhysicalCondition(members[weakMember]);
                     if (condition == 3 || condition == 4 || condition == 5)
@@ -1122,7 +1122,7 @@ void func_001f7210(void)
                 break;
             }
             case 10: {
-                brRoot001f1df0(members, &memberCount);
+                brRootGetPartyIds(members, &memberCount);
                 for (poorMember = 0; poorMember < memberCount; poorMember++) {
                     u16 condition = datGetPhysicalCondition(members[poorMember]);
                     if (condition != 1 && condition != 2)
@@ -1142,7 +1142,7 @@ void func_001f7210(void)
                 break;
             }
             case 12: {
-                brRoot001f1df0(members, &memberCount);
+                brRootGetPartyIds(members, &memberCount);
                 for (sickMember = 0; sickMember < memberCount; sickMember++) {
                     if (datGetPhysicalCondition(members[sickMember]) != 2)
                         break;
@@ -1493,30 +1493,30 @@ void func_001f7210(void)
         break;
     case 10:
         if (~changedLevel & 1) {
-            nmMesWindowSetCurrentString(0, func_001775a0(PC_HERO));
+            nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
             FUN_003c7430(0x1a);
         } else {
-            nmMesWindowSetCurrentString(0, func_001775a0(PC_HERO));
+            nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
             nmMesWindowSetCurrentString(1, h_camp_getAcademicLevelString(datGetAcademicLevel(datGetAcademicPoint(PC_HERO))));
             FUN_003c7430(0x1d);
         }
         break;
     case 11:
         if (~changedLevel & 1) {
-            nmMesWindowSetCurrentString(0, func_001775a0(PC_HERO));
+            nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
             FUN_003c7430(0x19);
         } else {
-            nmMesWindowSetCurrentString(0, func_001775a0(PC_HERO));
+            nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
             nmMesWindowSetCurrentString(1, h_camp_getCharmLevelString(datGetCharmLevel(datGetCharmPoint(PC_HERO))));
             FUN_003c7430(0x1c);
         }
         break;
     case 12:
         if (~changedLevel & 1) {
-            nmMesWindowSetCurrentString(0, func_001775a0(PC_HERO));
+            nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
             FUN_003c7430(0x18);
         } else {
-            nmMesWindowSetCurrentString(0, func_001775a0(PC_HERO));
+            nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
             nmMesWindowSetCurrentString(1, h_camp_getCourageLevelString(datGetCourageLevel(datGetCouragePoint(PC_HERO))));
             FUN_003c7430(0x1b);
         }
@@ -1525,21 +1525,21 @@ void func_001f7210(void)
         FUN_003c7430(0x1e);
         break;
     case 14:
-        nmMesWindowSetCurrentString(0, func_001775a0(PC_HERO));
+        nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
         FUN_003c7430(0x1f);
         break;
     case 15:
         FUN_003c7430(0x20);
         break;
     case 16:
-        nmMesWindowSetCurrentString(0, func_001775a0(PC_HERO));
+        nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
         FUN_003c7430(0x21);
         break;
     case 17:
         FUN_003c7430(0x22);
         break;
     case 18:
-        nmMesWindowSetCurrentString(0, func_001775a0(PC_HERO));
+        nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
         FUN_003c7430(0x23);
         break;
     case 19:
@@ -1550,21 +1550,21 @@ void func_001f7210(void)
         FUN_003c7430(0x25);
         break;
     case 21:
-        nmMesWindowSetCurrentString(0, func_001775a0(PC_HERO));
+        nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
         FUN_003c7430(0x26);
         break;
     case 22:
         FUN_003c7430(0x27);
         break;
     case 23:
-        nmMesWindowSetCurrentString(0, func_001775a0(PC_HERO));
+        nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
         FUN_003c7430(0x28);
         break;
     case 24:
         FUN_003c7430(0x29);
         break;
     case 25:
-        nmMesWindowSetCurrentString(0, func_001775a0(PC_HERO));
+        nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
         FUN_003c7430(0x2a);
         break;
     case 26:
@@ -1640,7 +1640,7 @@ u32 sflResult001f9170(u32 player)
             }
             break;
         case 1:
-            brRoot001f1df0((u16*)members, &memberCount);
+            brRootGetPartyIds((u16*)members, &memberCount);
             for (j = 0; j < memberCount; j++) {
                 if (datGetHp(members[j]) < datGetMaxHp(members[j])) {
                     break;
@@ -1656,7 +1656,7 @@ u32 sflResult001f9170(u32 player)
             }
             break;
         case 3:
-            brRoot001f1df0((u16*)members, &memberCount);
+            brRootGetPartyIds((u16*)members, &memberCount);
             for (j = 0; j < memberCount; j++) {
                 if (datGetSp(members[j]) < func_0016c670(members[j])) {
                     break;
@@ -1672,7 +1672,7 @@ u32 sflResult001f9170(u32 player)
             }
             break;
         case 5:
-            brRoot001f1df0((u16*)members, &memberCount);
+            brRootGetPartyIds((u16*)members, &memberCount);
             for (j = 0; j < memberCount; j++) {
                 if ((datGetBadStatusNoDown(members[j]) & UNIT_BADSTATUS_POISON) != 0) {
                     break;
@@ -1692,7 +1692,7 @@ u32 sflResult001f9170(u32 player)
             break;
         }
         case 8:
-            brRoot001f1df0((u16*)members, &memberCount);
+            brRootGetPartyIds((u16*)members, &memberCount);
             for (j = 0; j < memberCount; j++) {
                 u16 condition = datGetPhysicalCondition(members[j]);
                 if (condition == 3 || condition == 4 || condition == 5) {
@@ -1711,7 +1711,7 @@ u32 sflResult001f9170(u32 player)
             break;
         }
         case 10:
-            brRoot001f1df0((u16*)members, &memberCount);
+            brRootGetPartyIds((u16*)members, &memberCount);
             for (j = 0; j < memberCount; j++) {
                 u16 condition = datGetPhysicalCondition(members[j]);
                 if (condition != 1 && condition != 2) {
@@ -1728,7 +1728,7 @@ u32 sflResult001f9170(u32 player)
             }
             break;
         case 12:
-            brRoot001f1df0((u16*)members, &memberCount);
+            brRootGetPartyIds((u16*)members, &memberCount);
             for (j = 0; j < memberCount; j++) {
                 if (datGetPhysicalCondition(members[j]) != 2) {
                     break;

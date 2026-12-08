@@ -16,11 +16,11 @@ typedef struct BrpParamListItem
 // 0x720 bytes. Per-character parameter bar entry.
 typedef struct BrpParamEntry
 {
-    u32 drawHandle;             // 0x000
+    u32 statNumber;             // 0x000. The stat number the entry displays (brpParamSetStatNumber; the callers pass datPersonaGetTotalStat), the value argument of the number layout calls bpIFontSetNumber / bpIFont00238dc0
     u8 pad_004[0x0c];           // 0x004
     RwIm2DVertex draw[2][4];    // 0x010
-    s32 statValue;              // 0x210. Stat value 0..99 of the bar (func_00279580, datPersonaGetTotalStat): width 2 + 225 * value / 98 px, 0 empty, 99 full
-    s32 statGain;               // 0x214. Stat gain of the bar tip (func_002795f0, the initial bonus stat): tip width 3 + 224 * gain / 98 px, 0 none, 1 four px
+    s32 statValue;              // 0x210. Stat value 0..99 of the bar (brpParamSetStatValue, datPersonaGetTotalStat): width 2 + 225 * value / 98 px, 0 empty, 99 full
+    s32 statGain;               // 0x214. Stat gain of the bar tip (brpParamSetStatGain, the initial bonus stat): tip width 3 + 224 * gain / 98 px, 0 none, 1 four px
     u8 pad_218[0x08];           // 0x218
     RwIm2DVertex panel18[4];    // 0x220
     RwIm2DVertex panel1b[4];    // 0x320
@@ -117,9 +117,9 @@ void func_002792c0(void);
 void func_00279330(u32 id);
 void brpParamSetUnlockedSkillLevel(u32 level);
 void brpParamSetUnlockedSkillIndex(u32 index);
-void func_00279510(s32 index, u32 value);
-void func_00279580(s32 index, u32 value);
-void func_002795f0(s32 index, u32 value);
+void brpParamSetStatNumber(s32 index, u32 value);
+void brpParamSetStatValue(s32 index, u32 value);
+void brpParamSetStatGain(s32 index, u32 value);
 void func_00279660(void);
 void func_00279840(void);
 

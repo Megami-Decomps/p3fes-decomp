@@ -15,9 +15,9 @@ typedef struct BpoVoiceWork
 } BpoVoiceWork;
 typedef char BpoVoiceWork_size_must_be_0x310[sizeof(BpoVoiceWork) == 0x310 ? 1 : -1];
 
-void bpo00251f20(BpoVoiceWork* work);
-void FUN_002520f0(void);
-void FUN_00252e80(void);
+void bpoInit(BpoVoiceWork* work);
+void bpoDraw(void);
+void bpdShutdown(void);
 
 /* bpo_main's work: bp_tuta.c's init/destroy stores and clears it, bpo_main.c's functions work on it */
 extern BpoVoiceWork* gBpoMainWork;                // 007ce34c

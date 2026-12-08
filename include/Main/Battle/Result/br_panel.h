@@ -12,7 +12,7 @@ typedef struct BrPanelSlot
     RwIm2DVertex vertices[4];
 } BrPanelSlot;
 
-// 0x14 bytes. Frame info of an atlas entry (func_0021cca0 result).
+// 0x14 bytes. Frame info of an atlas entry (bpTexGetFrame result).
 typedef struct BrPanelFrame
 {
     u32 unk_00; // 0x00
@@ -59,11 +59,11 @@ typedef struct BrPanelResultWork
     u32 slideMode;                 // 0x266c. 1 slides the panel in, 2 slides it out
 } BrPanelResultWork;                     // 0x2670
 
-void brPanel00234820(BrPanelResultWork* work);
-void brPanel00234960(void);
+void brPanelInit(BrPanelResultWork* work);
+void brPanelShutdown(void);
 void brPanel00234a00(u32* params);
 void brPanel00235010(void);
-void brPanel002350f0(void);
+void brPanelDraw(void);
 void brPanel00235f30(void* glyphs, s32 capacity, s32 value, s32 style);
 void brPanel00235ff0(void* glyphs, s32 capacity, s32 value, s32 style, const float* origin);
 void brPanel00236280(void);

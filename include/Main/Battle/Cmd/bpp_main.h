@@ -4,22 +4,22 @@
 #include "Utils.h"
 #include "Main/Battle/Panel/bpp_panel.h"
 
-// 0x1690 bytes. One party member record of the battle-order panel.
+// 0x1690 bytes. One party member record of the party status panel.
 typedef struct BppMainEntry
 {
     u32 flags;          // 0x000
     u16 pcId;           // 0x004
     u16 unk_006;        // 0x006
     u8  unk_008[8];     // 0x008
-    s32 value10;        // 0x010
-    s32 value14;        // 0x014
-    s32 value18;        // 0x018
-    s32 value1c;        // 0x01c
+    s32 lastHp;        // 0x010. HP the panel last showed; bppMainUpdate calls bppPanelSetHp when datGetHp differs, -1 forces a refresh
+    s32 lastSp;        // 0x014. SP the panel last showed (bppPanelSetSp)
+    s32 lastBadStatus;        // 0x018. Bad-status word the panel last showed (bppPanelSetBadStatus)
+    s32 lastCondition;        // 0x01c. Physical condition the panel last showed (bppPanelSetCondition)
     BppPanelWork panel; // 0x020. The rest of the record: BppPanelWork is 0x1670 bytes
 } BppMainEntry;         // 0x1690
 typedef char BppMainEntry_size_must_be_0x1690[sizeof(BppMainEntry) == 0x1690 ? 1 : -1];
 
-// Work area of the battle-order panel (gBppMainWork).
+// Work area of the party status panels (gBppMainWork).
 typedef struct BppMainWork
 {
     u32 flags;                // 0x0000
@@ -36,19 +36,19 @@ typedef struct BppMainWork
 typedef char BppMainWork_size_must_be_0x5a70[sizeof(BppMainWork) == 0x5a70 ? 1 : -1];
 
 void bppMain0020ed50(BppMainWork* work);
-void bppMain0020ed70(void);
-void bppMain0020edc0(void);
-void bppMain0020edf0(void);
-void bppMain0020f260(void);
-void bppMain0020f3b0(void);
-void bppMain0020f570(void);
+void bppMainEnable(void);
+void bppMainShutdown(void);
+void bppMainUpdate(void);
+void bppMainDraw(void);
+void bppMainCreateEntries(void);
+void bppMainRebuildEntries(void);
 void bppMain0020f680(void);
-BppMainEntry* bppMain0020f720(u16 pcId);
-void bppMain0020f7d0(u16 pcId);
-void bppMain0020f8b0(u16 pcId);
-void bppMain0020f9a0(s16 pcId);
-void bppMain0020fa80(u16 pcId);
-void bppMain0020fb60(u16 pcId);
+BppMainEntry* bppMainGetEntry(u16 pcId);
+void bppMainRequestStatusRefresh(u16 pcId);
+void bppMainCancelStatusRefresh(u16 pcId);
+void bppMainRequestHide(s16 pcId);
+void bppMainEnableActionOverlay(u16 pcId);
+void bppMainDisableActionOverlay(u16 pcId);
 void bppMain0020fc40(void);
 void bppMain0020fc90(void);
 void bppMain0020fce0(void);

@@ -56,10 +56,10 @@ void func_00275520(void)
     work = gBrpRootWork;
     func_00276c30();
     func_00272380();
-    brRes00233e70();
+    brResShutdown();
     func_00275a80();
     func_00276920();
-    func_00276d30();
+    brpParamShutdown();
     kwlnTaskDestroyWithHierarchy(work->growTask);
     kwlnTaskDestroyWithHierarchy(work->growDrawTask);
     RwFree(work);
@@ -94,11 +94,11 @@ void* brpRootUpdatePersonaGrowTask(KwlnTask* task)
     OpFadeSceneWork *work;
     OP_MATCH_ASSERT(gBrpRootWork != NULL, 0x46);
     work = gBrpRootWork;
-    brRes00234070();
-    func_00275bc0();
+    brResUpdate();
+    brLvpnlUpdate();
     func_00272810();
     func_00276930();
-    func_002770f0();
+    brpParamUpdate();
     if ((work->flags & 2) != 0 && func_00275370() == 0)
     {
         func_002753c0();
@@ -114,8 +114,8 @@ void* brpRootUpdatePersonaGrowDrawTask(KwlnTask* task)
 {
     printf("%x\n",
                   rwGlobals.currCamera);
-    func_00275cb0();
-    func_00278550();
+    brLvpnlDraw();
+    brpParamDraw();
     return KWLNTASK_CONTINUE;
 }
 
@@ -198,16 +198,16 @@ void func_002758e0(struct KwlnTask *arg0, u16 arg1)
         for (statIndex = 0; statIndex < 5; statIndex++)
         {
             stat = datPersonaGetTotalStat(persona, (u16)statIndex);
-            func_00279510(statIndex, stat);
-            func_00279580(statIndex, stat);
-            func_002795f0(statIndex, 0);
+            brpParamSetStatNumber(statIndex, stat);
+            brpParamSetStatValue(statIndex, stat);
+            brpParamSetStatGain(statIndex, 0);
         }
     }
     func_00276d90();
 }
 
 // FUN_00275A70
-void func_00275a70(BrLvpnlWork *work)
+void brLvpnlInit(BrLvpnlWork *work)
 {
     work->flags = 0;
     gBrLvpnlWork = work;

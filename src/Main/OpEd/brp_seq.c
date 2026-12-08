@@ -878,8 +878,8 @@ void func_00274030(void)
 
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
-    current = (u16)FUN_001756f0();
-    K_ASSERT(current < (u16)FUN_00175410(), 0x447);
+    current = (u16)datPersonaCountHeroPersonas();
+    K_ASSERT(current < (u16)datPersonaGetHeroStockCapacity(), 0x447);
     FUN_00174e20(work->evolvePersonaId);
     currentPersona = datPersonaGetHeroPersonaById(work->personaId);
     FUN_00176d10(datPersonaGetHeroPersonaById(work->evolvePersonaId), currentPersona);
@@ -935,10 +935,10 @@ u32 func_002741f0(void)
         return 0;
     if ((flags & 8) != 0)
     {
-        currentLevel = (u16)FUN_001756f0();
-        K_ASSERT(currentLevel <= (u16)FUN_00175410(), 0x474);
-        currentLevel = (u16)FUN_001756f0();
-        if (currentLevel == (u16)FUN_00175410())
+        currentLevel = (u16)datPersonaCountHeroPersonas();
+        K_ASSERT(currentLevel <= (u16)datPersonaGetHeroStockCapacity(), 0x474);
+        currentLevel = (u16)datPersonaCountHeroPersonas();
+        if (currentLevel == (u16)datPersonaGetHeroStockCapacity())
             return 0;
     }
     else if (func_0016f490(PC_HERO) == 300)
@@ -1280,10 +1280,10 @@ void func_00274c00(void)
         stat = (u16)i;
         persona = work->persona;
         value = (u8)datPersonaGetTotalStat(persona, stat);
-        func_00279510(i, value);
-        func_00279580(i, value);
+        brpParamSetStatNumber(i, value);
+        brpParamSetStatValue(i, value);
         gain = &work->initialBonus.bonusNaturalStats[i];
-        func_002795f0(i, *gain);
+        brpParamSetStatGain(i, *gain);
     }
 }
 #pragma optimization_level 2
@@ -1530,8 +1530,8 @@ void func_00275440(void)
     OpFadeSceneWork *work = (OpFadeSceneWork *)OP_ALLOC(0x4510, 0x40000);
     work->flags = 0;
     func_00272330(&work->seq);
-    brRes00233970(&work->res);
-    func_00275a70(&work->lvpnl);
+    brResInit(&work->res);
+    brLvpnlInit(&work->lvpnl);
     func_00276910(&work->persona);
     func_00276d10(&work->brpParam);
     work->growTask = kwlnTaskCreateWithAutoPriority(NULL, 10, "persona grow",

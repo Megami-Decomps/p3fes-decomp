@@ -90,7 +90,7 @@ void bpPersonaLoad(u32 persona)
     fclMisc003c9b00(work->window, message, 0);
     fclMesWindowSetUserData(work->window, -1);
     psStatusSetStateON(work->window, 8);
-    if ((u16)FUN_001756f0() > 1)
+    if ((u16)datPersonaCountHeroPersonas() > 1)
     {
         FUN_003c9e00(work->window, 1);
     }
@@ -201,7 +201,7 @@ void* bsRootGetRushRaster(void)
     return sRushRaster;
 }
 
-// W419 negative probe: gFloat0p787 float-array .sdata alias left opTitle00267430 at nd3280/6340B, window6640B, rate51.74%; reverted.
+// W419 negative probe: gFloat0p787 float-array .sdata alias left opTitleUpdate at nd3280/6340B, window6640B, rate51.74%; reverted.
 /* W455 retail state-1 dispatch keeps the polygon transform path out of line;
  * the explicit switch preserves that decoded branch skeleton. */
-/* W420 verified: scoped mesh temporaries and declaration order reduced opTitle00269690 nd361/772B to nd353/772B, window784B; rate46.76% to45.73%. */
+/* W420 verified: scoped mesh temporaries and declaration order reduced opTitleCreateMesh nd361/772B to nd353/772B, window784B; rate46.76% to45.73%. */

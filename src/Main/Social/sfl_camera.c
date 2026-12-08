@@ -173,12 +173,12 @@ void func_0024d5e0(SflCameraNode* node)
     case 1:
         switch (node->posMode) {
         case 1:
-            gcPose0024f960(&node->positionPose, &node->position);
+            gcPoseGetPosition(&node->positionPose, &node->position);
             break;
         }
         switch (node->targetMode) {
         case 1:
-            gcPose0024f960(node->targetPose, &posePosition);
+            gcPoseGetPosition(node->targetPose, &posePosition);
             forward.x = posePosition.x - node->position.x;
             forward.y = posePosition.y - node->position.y;
             forward.z = posePosition.z - node->position.z;
@@ -281,9 +281,9 @@ void func_0024d8d0(SflCameraNode* node)
     node->posMode = 1;
     node->targetMode = 1;
     gcPose0024fd20((GcPoseController*)&node->targetOffsetPose);
-    func_0024da60(&node->targetOffsetPose);
+    gcPoseRegister(&node->targetOffsetPose);
     gcPose0024fd40((GcPoseController*)&node->positionPose);
-    func_0024da60(&node->positionPose);
+    gcPoseRegister(&node->positionPose);
 }
 
 // FUN_0024d940

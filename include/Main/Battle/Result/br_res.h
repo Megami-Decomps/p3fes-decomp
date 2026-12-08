@@ -20,20 +20,20 @@ typedef struct BrRes {
     RwRaster* raster[2]; // 0x48
 } BrRes;
 
-void brRes00233970(BrRes* work);
-void brRes002339d0(void);
-u32 brRes00233ad0(void);
-void brRes00233b20(void);
-u32 brRes00233bb0(void);
-void brRes00233c00(void);
-u32 brRes00233d20(void);
+void brResInit(BrRes* work);
+void brResRequestBaseArchive(void);
+u32 brResIsBaseArchiveLoading(void);
+void brResRequestLevelArchive(void);
+u32 brResIsLevelArchiveLoading(void);
+void brResRequestLvhArchive(void);
+u32 brResIsLvhArchiveLoading(void);
 void* brRes00233d70(s32 index);
 RwRaster* brRes00233df0(s32 index);
-void brRes00233e70(void);
-void brRes00234070(void);
-void* brRes00234570(s32 index);
+void brResShutdown(void);
+void brResUpdate(void);
+void* brResGetTexture(s32 index);
 void* brRes002345d0(s32 index);
-void* brRes00234630(s32 index);
+void* brResGetIcon(s32 index);
 void brRes00234690(s32 index, void* data);
 void brRes00234710(void* data, u32 size);
 u32 brRes002347e0(void);

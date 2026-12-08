@@ -56,7 +56,7 @@ extern u8* iGpffffb7ac;
 
 
 
-/* W389 measured sflResult001f9e90 opt_propagation off: nd 318 -> 317; object 572/576 -> 572/576. */
+/* W389 measured brfAddFriendExperience opt_propagation off: nd 318 -> 317; object 572/576 -> 572/576. */
 #define func_00182c50 func_00182c50
 #define func_001831e0 func_001831e0
 #define FUN_0016da50 datSetEquipmentIdx
@@ -65,7 +65,7 @@ extern u8* iGpffffb7ac;
 #undef FUN_0016da50
 
 
-/* W389 measured func_001faea0 opt_common_subs off: nd 325 -> 303; object 652/656 -> 656/656. */
+/* W389 measured brfEvolvePartyPersonaCommand opt_common_subs off: nd 325 -> 303; object 652/656 -> 656/656. */
 
 
 // FUN_001FB1F0
@@ -83,7 +83,7 @@ void func_001fb1f0(DatPersonaWork* persona, u16* output, s32* outputCount)
 
     skills = datPersonaGetSkills(persona);
     skillCount = datPersonaCountValidSkills(persona);
-    if (FUN_00175ca0(persona) != 0)
+    if (datPersonaIsPartyPersona(persona) != 0)
     {
         BrDataPartyLearnTable* partyLearn = gDatPersonaPartyLearnTable;
         entries = partyLearn[persona->id - 0xc0].skills;
@@ -127,6 +127,8 @@ void func_001fb1f0(DatPersonaWork* persona, u16* output, s32* outputCount)
     *outputCount = outputSize;
 }
 
+/* Index range of the equipment presets within a level interval.
+ * The same search over BrDataEquipmentPreset rows by level. */
 // FUN_001FB3F0
 #pragma optimization_level 2
 #pragma opt_loop_invariants on
@@ -175,6 +177,9 @@ void func_001fb3f0(const BrDataEquipmentPreset* entries, s32 lowerBound, s32 ran
 }
 #pragma opt_loop_invariants off
 #pragma optimization_level 2
+/* Index range of the persona skill-learn entries within a level interval.
+ * In a level-sorted DatPersonaLearnEntry table finds the first index and the count of entries whose level lies in
+ * [lowerBound, lowerBound + range) (outputs firstIndex / indexCount). */
 // FUN_001FB4B0
 #pragma opt_loop_invariants on
 void func_001fb4b0(DatPersonaLearnEntry* entries, s32 capacity, s32 lowerBound,
@@ -247,6 +252,9 @@ extern const u16* sBrDataPersonaFallbacks;
 #pragma optimization_level 2
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Pick the persona a birth/shift entry turns into (evolution list check).
+ * Walks the evolution table (BrDataPersonaEvolution) for the entry's persona against the player level and owned
+ * personas and returns the persona id to shift to. */
 // FUN_001FB560
 u16 func_001fb560(s16 entryId)
 {
@@ -272,7 +280,7 @@ u16 func_001fb560(s16 entryId)
     printf("get shift id:%x\n", personaId);
     playerLevel = datLevelFromExp(datGetNextExp(PC_HERO));
     baseLevel = datPersonaGetHeroPersonaById(entryId)->level;
-    ownedCount = FUN_001756f0();
+    ownedCount = datPersonaCountHeroPersonas();
     for (i = 0; i < ownedCount; ++i) {
         ownedPersonas[i] = datPersonaGetHeroPersona(i)->id;
     }
@@ -510,8 +518,11 @@ BrDataArcanaRangeEntry* func_001fbd50(u16 id, s32 index)
     return NULL;
 }
 
+/* Level-adjusted experience of the battle for the hero.
+ * Scales the experience amount by the level difference start -> end over a table (rate steps) honouring
+ * gEncountTbl[category].flags and the scale mode. */
 // FUN_001FBDF0
-s32 func_001fbdf0(s32 start, s32 end, s32 amount, s32 category, s32 scaleMode)
+s32 brDataAdjustExperience(s32 start, s32 end, s32 amount, s32 category, s32 scaleMode)
 {
     u32* flags;
     f32 value;
@@ -564,6 +575,9 @@ s32 func_001fbdf0(s32 start, s32 end, s32 amount, s32 category, s32 scaleMode)
         result = 0xffff;
     return result;
 }
+/* Level-adjusted experience of the battle for a persona, boosted by Growth skills.
+ * Like brDataAdjustExperience for a persona level with the growth skills (enum GROWTH_1..3 = 0x229..0x22b) boosting
+ * the rate. */
 // FUN_001FBFA0
 s32 func_001fbfa0(s32 personaLevel, s32 enemyLevel, s32 amount, u16 growthSkill, s32 category, s32 scaleMode)
 {
@@ -661,7 +675,7 @@ u32 func_001fc230(DatPersonaWork* persona)
 
     skills = datPersonaGetSkills(persona);
     count = datPersonaCountValidSkills(persona);
-    if (FUN_00175ca0(persona) != 0)
+    if (datPersonaIsPartyPersona(persona) != 0)
     {
         BrDataPartyLearnTable* partyLearn = gDatPersonaPartyLearnTable;
         entries = partyLearn[persona->id - 0xc0].skills;
@@ -710,7 +724,7 @@ u32 func_001fc3c0(DatPersonaWork* persona)
 
     skills = datPersonaGetSkills(persona);
     count = datPersonaCountValidSkills(persona);
-    if (FUN_00175ca0(persona) != 0)
+    if (datPersonaIsPartyPersona(persona) != 0)
     {
         BrDataPartyLearnTable* partyLearn = gDatPersonaPartyLearnTable;
         entries = partyLearn[persona->id - 0xc0].skills;
@@ -743,7 +757,7 @@ u32 func_001fc3c0(DatPersonaWork* persona)
         }
     }
 
-    if (FUN_00175ca0(persona) != 0)
+    if (datPersonaIsPartyPersona(persona) != 0)
     {
         result = current->level;
     }
@@ -764,8 +778,8 @@ u32 func_001fc590(DatUnit* unit, DatUnit* target)
     u32 criticalDamage;
     u16 skill;
 
-    skill = FUN_00308930(unit);
-    damage = FUN_00303130(skill, unit, target, 1, 1, 1, 0, 1);
+    skill = datCalcGetAttackSkillId(unit);
+    damage = datCalcCalcDamage(skill, unit, target, 1, 1, 1, 0, 1);
     if ((unit->flags & UNIT_FLAG_ENEMY) != 0)
     {
         damage = (s32)((f32)damage * 0.5f);

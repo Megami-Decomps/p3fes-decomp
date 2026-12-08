@@ -54,7 +54,7 @@ extern void brLvpnlEnableDrawing(void);
 
 
 // FUN_00276d30
-void func_00276d30(void)
+void brpParamShutdown(void)
 {
     OP_MATCH_ASSERT(gBrpParamWork != NULL, 0x61);
     if ((gBrpParamWork->flags & 1) != 0)
@@ -62,6 +62,9 @@ void func_00276d30(void)
     gBrpParamWork = NULL;
 }
 
+/* Create the parameter panel (quads, numbers) and lay it out.
+ * Builds the panel from the maestro blob resources (res 1, 8, 10), the entries' number sprites (bpIFontSetNumber) and
+ * runs func_002771f0. */
 // FUN_00276d90
 void func_00276d90(void)
 {
@@ -75,15 +78,15 @@ void func_00276d90(void)
     work = gBrpParamWork;
     res8 = func_00119a60(8);
     res10 = func_00119a60(10);
-    res1 = brRes00234630(1);
+    res1 = brResGetIcon(1);
     OP_MATCH_ASSERT((~work->flags & 1) != 0, 0x84);
 
     func_0025f5d0(work->panel15, res8, 0x15);
     func_0025fc50(work->panel15Alt, res8, 0x15, 1);
     func_0025f5d0(work->panel17, res8, 0x17);
-    func_0021d3b0(work->texture1, func_0021cca0(res1, 1));
-    func_0021d3b0(work->texture0, func_0021cca0(res1, 0));
-    func_0021d3b0(work->texture0Alt, func_0021cca0(res1, 0));
+    bpTexSetQuadFrame(work->texture1, bpTexGetFrame(res1, 1));
+    bpTexSetQuadFrame(work->texture0, bpTexGetFrame(res1, 0));
+    bpTexSetQuadFrame(work->texture0Alt, bpTexGetFrame(res1, 0));
 
     for (i = 0; i < 5; i++)
     {
@@ -91,7 +94,7 @@ void func_00276d90(void)
         func_0025f5d0(entry->panel14, res10, 0x14);
         func_0025fc50(entry->panel14Alt, res10, 0x14, 1);
         func_0025f5d0(entry->panel15, res10, 0x15);
-        bpIFont00238980(entry->draw, 2, entry->drawHandle, 2);
+        bpIFontSetNumber(entry->draw, 2, entry->statNumber, 2);
         func_0025f5d0(entry->panel18, res10, 0x18);
         func_0025f5d0(entry->panel1b, res10, 0x1b);
     }
@@ -102,7 +105,7 @@ void func_00276d90(void)
     for (i = 0; i < 7; i++)
         func_0025f5d0(work->list14[i], res8, 0x14);
 
-    bpIFont00238980(work->draw, 2, work->unlockedSkillLevel, 2);
+    bpIFontSetNumber(work->draw, 2, work->unlockedSkillLevel, 2);
     work->state = 0;
     work->frame = 0;
     func_002771f0();
@@ -128,8 +131,10 @@ void func_00277070(void)
     work->flags &= ~1u;
 }
 
+/* Per-flip update of the parameter (stat bars) panel.
+ * When flags & 1 advances the panel animation and runs the layout func_002771f0. */
 // FUN_002770f0
-void func_002770f0(void)
+void brpParamUpdate(void)
 {
     BrpParamWork* work;
     u32 flags;
@@ -200,29 +205,29 @@ void func_002771f0(void)
     work = sBrpParam;
     res8 = func_00119a60(8);
     res10 = func_00119a60(10);
-    res1 = brRes00234630(1);
+    res1 = brResGetIcon(1);
     rect[0] = (f32)411;
     rect[1] = 326.0f;
     rect[2] = (f32)sflPsel00260900(res8, 0x15);
     rect[3] = (f32)sflPsel00260920(res8, 0x15);
-    func_0021d8e0(work->panel15, rect);
+    bpTexSetQuadRect(work->panel15, rect);
     rect[0] = (f32)411 + (f32)sflPsel00260900(res8, 0x15);
     rect[1] = 326.0f;
     rect[2] = 31.0f;
     rect[3] = (f32)sflPsel00260920(res8, 0x15);
-    func_0021d8e0(work->panel15Alt, rect);
+    bpTexSetQuadRect(work->panel15Alt, rect);
     rect[0] = (f32)557;
     rect[1] = 326.0f;
     rect[2] = (f32)sflPsel00260900(res8, 0x17);
     rect[3] = (f32)sflPsel00260920(res8, 0x17);
-    func_0021d8e0(work->panel17, rect);
+    bpTexSetQuadRect(work->panel17, rect);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = 0xff;
-    func_0021d950(work->panel15, color);
-    func_0021d950(work->panel15Alt, color);
-    func_0021d950(work->panel17, color);
+    bpTexSetQuadColor(work->panel15, color);
+    bpTexSetQuadColor(work->panel15Alt, color);
+    bpTexSetQuadColor(work->panel17, color);
     for (i = 0; i < 8; i++) {
         item = &work->list12[i];
         x = 34.0f + 190.0f * (f32)(i / 4);
@@ -231,12 +236,12 @@ void func_002771f0(void)
         rect[1] = y;
         rect[2] = (f32)sflPsel00260900(res8, 0x12);
         rect[3] = (f32)sflPsel00260920(res8, 0x12);
-        func_0021d8e0(item->quad, rect);
+        bpTexSetQuadRect(item->quad, rect);
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = 0xff;
-        func_0021d950(item->quad, color);
+        bpTexSetQuadColor(item->quad, color);
     }
     color[0] = 0xc7;
     color[1] = 0xb9;
@@ -277,12 +282,12 @@ void func_002771f0(void)
         rect[1] = (f32)343;
         rect[2] = (f32)sflPsel00260900(res8, 0x13);
         rect[3] = (f32)sflPsel00260920(res8, 0x13);
-        func_0021d8e0(work->panel13, rect);
+        bpTexSetQuadRect(work->panel13, rect);
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = 0xff;
-        func_0021d950(work->panel13, color);
+        bpTexSetQuadColor(work->panel13, color);
         if ((work->flags & 0x10) != 0) {
             if (work->timer < 5) {
                 alpha = 0.0f;
@@ -298,28 +303,28 @@ void func_002771f0(void)
         } else {
             alpha = 0.0f;
         }
-        frame = func_0021cca0(res1, 1);
+        frame = bpTexGetFrame(res1, 1);
         rect[0] = (f32)407;
         rect[1] = (f32)319;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(work->texture1, rect);
+        bpTexSetQuadRect(work->texture1, rect);
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)(255.0f * alpha);
-        func_0021d950(work->texture1, color);
-        frame = func_0021cca0(res1, 0);
+        bpTexSetQuadColor(work->texture1, color);
+        frame = bpTexGetFrame(res1, 0);
         rect[0] = (f32)405;
         rect[1] = (f32)333;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(work->texture0, rect);
+        bpTexSetQuadRect(work->texture0, rect);
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)(255.0f * alpha);
-        func_0021d950(work->texture0, color);
+        bpTexSetQuadColor(work->texture0, color);
     }
     for (i = 0; i < work->unlockedSkillIndex; i++) {
         x = 414.0f + 62.0f * (f32)(i / 2);
@@ -329,12 +334,12 @@ void func_002771f0(void)
         rect[2] = (f32)sflPsel00260900(res8, 0x14);
         rect[3] = (f32)sflPsel00260920(res8, 0x14);
         quad = work->list14[i];
-        func_0021d8e0(quad, rect);
+        bpTexSetQuadRect(quad, rect);
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = 0xff;
-        func_0021d950(quad, color);
+        bpTexSetQuadColor(quad, color);
     }
     rect[0] = (f32)526;
     rect[1] = 328.0f;
@@ -344,7 +349,7 @@ void func_002771f0(void)
     color[2] = 0xff;
     color[3] = 0xff;
     for (i = 0; i < 2; i++) {
-        func_0021d950(work->draw[i], color);
+        bpTexSetQuadColor(work->draw[i], color);
     }
     for (i = 0; i < 5; i++) {
         entry = &work->entries[i];
@@ -354,37 +359,37 @@ void func_002771f0(void)
         rect[1] = rowY;
         rect[2] = (f32)sflPsel00260900(res10, 0x14);
         rect[3] = 0.9f + (f32)sflPsel00260920(res10, 0x14);
-        func_0021d8e0(entry->panel14, rect);
+        bpTexSetQuadRect(entry->panel14, rect);
         rect[0] = 104.0f + (f32)sflPsel00260900(res10, 0x14);
         rect[1] = rowY;
         rect[2] = 220.0f;
         rect[3] = 0.9f + (f32)sflPsel00260920(res10, 0x14);
-        func_0021d8e0(entry->panel14Alt, rect);
+        bpTexSetQuadRect(entry->panel14Alt, rect);
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = 0xff;
-        func_0021d950(entry->panel14, color);
-        func_0021d950(entry->panel14Alt, color);
+        bpTexSetQuadColor(entry->panel14, color);
+        bpTexSetQuadColor(entry->panel14Alt, color);
         rect[0] = 333.5f;
         rect[1] = rowY;
         rect[2] = (f32)sflPsel00260900(res10, 0x15);
         rect[3] = 0.9f + (f32)sflPsel00260920(res10, 0x15);
-        func_0021d8e0(entry->panel15, rect);
+        bpTexSetQuadRect(entry->panel15, rect);
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = 0xff;
-        func_0021d950(entry->panel15, color);
+        bpTexSetQuadColor(entry->panel15, color);
         rect[0] = 69.0f;
         rect[1] = (131.0f + rowOffset) - 25.0f;
-        bpIFont00238dc0(entry->draw, 2, entry->drawHandle, 2, rect);
+        bpIFont00238dc0(entry->draw, 2, entry->statNumber, 2, rect);
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = 0xff;
         for (j = 0; j < 2; j++) {
-            func_0021d950(entry->draw[j], color);
+            bpTexSetQuadColor(entry->draw[j], color);
         }
         switch (entry->statValue) {
         case 0:
@@ -402,13 +407,13 @@ void func_002771f0(void)
         rect[1] = rowY;
         rect[2] = barWidth;
         rect[3] = (f32)sflPsel00260920(res10, 0x18);
-        func_0021d8e0(entry->panel18, rect);
-        func_0021eac0(entry->panel18, (f32)0xffff);
+        bpTexSetQuadRect(entry->panel18, rect);
+        bpTexSetQuadDepth(entry->panel18, (f32)0xffff);
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = 0xff;
-        func_0021d950(entry->panel18, color);
+        bpTexSetQuadColor(entry->panel18, color);
         if ((work->flags & 4) != 0) {
             if (work->state < 10) {
                 alpha = 1.0f;
@@ -445,39 +450,41 @@ void func_002771f0(void)
         rect[1] = rowY;
         rect[2] = tipWidth;
         rect[3] = (f32)sflPsel00260920(res10, 0x1b);
-        func_0021d8e0(entry->panel1b, rect);
+        bpTexSetQuadRect(entry->panel1b, rect);
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)(255.0f * alpha * wobble);
-        func_0021d950(entry->panel1b, color);
+        bpTexSetQuadColor(entry->panel1b, color);
     }
     x = 25.0f + 190.0f * (f32)work->cursorCol;
     y = (f32)309 + 24.0f * (f32)work->cursorRow;
-    frame = func_0021cca0(res1, 0);
+    frame = bpTexGetFrame(res1, 0);
     rect[0] = x;
     rect[1] = y;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(work->texture0Alt, rect);
+    bpTexSetQuadRect(work->texture0Alt, rect);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = 0xff;
-    func_0021d950(work->texture0Alt, color);
+    bpTexSetQuadColor(work->texture0Alt, color);
 }
 #pragma pop
 
 /* Draws the parameter panel: the skill list, the level-up entries and the cursor's skill window.
- * measured: func_00278550 edits 166 -> 0 with opt_lifetimes on (the loop counters share $s2 and the device slot addresses are
+ * measured: brpParamDraw edits 166 -> 0 with opt_lifetimes on (the loop counters share $s2 and the device slot addresses are
  * re-formed per block). The render state and triangle calls are the SDK macros: with pointer locals to the rwGlobals slots the
  * slot addresses were coloured as locals (99 edits). The entry loop runs on `i` and its digit loop on `j`; the font loop reads
  * through an element pointer (retail's base-first addu at 0x0027885C, matching-levers E.5); the plain digit loop passes
  * `work->draw[i]` directly (a named item there is coloured ahead of the counter). */
 #pragma push
 #pragma opt_lifetimes on
+/* Draw the parameter (stat bars) panel.
+ * Draws the panel quads (stat bar entries, list, backdrop) and texts (FUN_003b1360). */
 // FUN_00278550
-void func_00278550(void)
+void brpParamDraw(void)
 {
     BrpParamWork* work;
     MaestroBlobNode* res8;
@@ -497,7 +504,7 @@ void func_00278550(void)
     work = sBrpParam;
     res8 = func_00119a60(8);
     res10 = func_00119a60(10);
-    res1 = brRes00234630(1);
+    res1 = brResGetIcon(1);
     if ((~work->flags & 1) == 0 && (work->flags & 0x40) == 0) {
         RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
@@ -507,16 +514,16 @@ void func_00278550(void)
         RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEGOURAUD);
         RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, true);
         if ((work->flags & 0x20) != 0) {
-            frame = func_0021cca0(res1, 2);
-            func_0021d3b0(quad, frame);
+            frame = bpTexGetFrame(res1, 2);
+            bpTexSetQuadFrame(quad, frame);
             rect[0] = 302.0f;
             rect[1] = 225.0f;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            func_0021d8e0(quad, rect);
+            bpTexSetQuadRect(quad, rect);
             RpSkyRenderStateSet(3, (void*)0x717fb);
             RpSkyRenderStateSet(2, (void*)0x44);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
             RwIm2DRenderTriangle(quad, 4, 0, 1, 2);
             RwIm2DRenderTriangle(quad, 4, 0, 2, 3);
         }
@@ -550,10 +557,10 @@ void func_00278550(void)
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflPsel00260940(res8, 0x13));
             RwIm2DRenderTriangle(work->panel13, 4, 0, 1, 2);
             RwIm2DRenderTriangle(work->panel13, 4, 0, 2, 3);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(res1, 1)));
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(res1, 1)));
             RwIm2DRenderTriangle(work->texture1, 4, 0, 1, 2);
             RwIm2DRenderTriangle(work->texture1, 4, 0, 2, 3);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(res1, 0)));
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(res1, 0)));
             RwIm2DRenderTriangle(work->texture0, 4, 0, 1, 2);
             RwIm2DRenderTriangle(work->texture0, 4, 0, 2, 3);
             FUN_003b1360(work->labelFontHandle, 1, 0);
@@ -612,7 +619,7 @@ void func_00278550(void)
             if (skill != -1) {
                 FUN_003c7e20(0x13c, 0x100, 0.0f, -1, 1, 6, 3, skill);
             }
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(res1, 0)));
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(res1, 0)));
             RpSkyRenderStateSet(3, (void*)0x71801);
             RpSkyRenderStateSet(2, (void*)0x48);
             RwIm2DRenderTriangle(work->texture0Alt, 4, 0, 1, 2);
@@ -704,7 +711,7 @@ void brpParamSetUnlockedSkillLevel(u32 level)
     K_ASSERT(sBrpParam != NULL, 0x61);
     work = sBrpParam;
     work->unlockedSkillLevel = level;
-    bpIFont00238980(work->draw, 2, level, 2);
+    bpIFontSetNumber(work->draw, 2, level, 2);
 }
 
 // FUN_002794c0
@@ -715,17 +722,17 @@ void brpParamSetUnlockedSkillIndex(u32 index)
 }
 
 // FUN_00279510
-void func_00279510(s32 index, u32 value)
+void brpParamSetStatNumber(s32 index, u32 value)
 {
     BrpParamWork* work;
 
     K_ASSERT(gBrpParamWork != NULL, 0x61);
     work = (BrpParamWork*)gBrpParamWork;
-    work->entries[index].drawHandle = value;
+    work->entries[index].statNumber = value;
 }
 
 // FUN_00279580
-void func_00279580(s32 index, u32 value)
+void brpParamSetStatValue(s32 index, u32 value)
 {
     BrpParamWork* work;
 
@@ -735,7 +742,7 @@ void func_00279580(s32 index, u32 value)
 }
 
 // FUN_002795f0
-void func_002795f0(s32 index, u32 value)
+void brpParamSetStatGain(s32 index, u32 value)
 {
     BrpParamWork* work;
 

@@ -20,7 +20,7 @@ void FUN_00248fc0(void*);
 
 
 // FUN_002484A0
-void FUN_002484a0(void)
+void bpmShutdown(void)
 {
     K_ASSERT(sBpc324 != NULL, 0x3d);
     if ((sBpc324->flags & 1u) != 0) {
@@ -115,17 +115,17 @@ void func_00248620(void)
     labelLeft = (f32)309 - halfWidth;
     leftEdge = labelLeft - 57.0f;
 
-    leftFrame = func_0021cca0(atlas, 0x43);
+    leftFrame = bpTexGetFrame(atlas, 0x43);
     rect[0] = leftEdge;
     rect[1] = 100.0f;
     rect[2] = (f32)leftFrame->width;
     rect[3] = (f32)leftFrame->height;
-    func_0021d8e0(&work->glyphs[0], rect);
+    bpTexSetQuadRect(&work->glyphs[0], rect);
     color[0] = 255;
     color[1] = 255;
     color[2] = 255;
     color[3] = 255;
-    func_0021d950(&work->glyphs[0], color);
+    bpTexSetQuadColor(&work->glyphs[0], color);
 
     middleLeft = (f32)leftFrame->width + leftEdge;
     labelRight = (f32)309 + halfWidth;
@@ -136,37 +136,37 @@ void func_00248620(void)
     rect[1] = 100.0f;
     rect[2] = middleWidth;
     rect[3] = (f32)leftFrame->height;
-    func_0021d8e0(&work->glyphs[1], rect);
+    bpTexSetQuadRect(&work->glyphs[1], rect);
     color[0] = 255;
     color[1] = 255;
     color[2] = 255;
     color[3] = 255;
-    func_0021d950(&work->glyphs[1], color);
+    bpTexSetQuadColor(&work->glyphs[1], color);
 
-    frame = func_0021cca0(atlas, 0x44);
+    frame = bpTexGetFrame(atlas, 0x44);
     rect[0] = rightEdge;
     rect[1] = 100.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->glyphs[2], rect);
+    bpTexSetQuadRect(&work->glyphs[2], rect);
     color[0] = 255;
     color[1] = 255;
     color[2] = 255;
     color[3] = 255;
-    func_0021d950(&work->glyphs[2], color);
+    bpTexSetQuadColor(&work->glyphs[2], color);
 
-    frame = func_0021cca0(atlas, 0);
+    frame = bpTexGetFrame(atlas, 0);
     middleLeft = labelLeft - 86.0f;
     rect[0] = middleLeft;
     rect[1] = 54.0f;
     rect[2] = (86.0f + labelRight) - middleLeft;
     rect[3] = (f32)((frame->height * 390) / 100);
-    func_0021d8e0(&work->glyphs[3], rect);
+    bpTexSetQuadRect(&work->glyphs[3], rect);
     color[0] = 255;
     color[1] = 255;
     color[2] = 255;
     color[3] = 255;
-    func_0021d950(&work->glyphs[3], color);
+    bpTexSetQuadColor(&work->glyphs[3], color);
 
     remaining = 0.0f;
     for (line = work->font; line != NULL; line = line->prev) {
@@ -193,7 +193,7 @@ void func_00248620(void)
                      ((u32)color[0] << 24) | ((u32)color[1] << 16) |
                      ((u32)color[2] << 8) | color[3]);
 
-    frame = func_0021cca0(atlas, 0x42);
+    frame = bpTexGetFrame(atlas, 0x42);
     cornerHalfWidth = width;
     cornerHalfWidth /= 2.0f;
     cornerLeft = (f32)309 - cornerHalfWidth;
@@ -201,28 +201,30 @@ void func_00248620(void)
     rect[1] = 91.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->glyphs[4], rect);
+    bpTexSetQuadRect(&work->glyphs[4], rect);
     color[0] = 255;
     color[1] = 255;
     color[2] = 255;
     color[3] = 255;
-    func_0021d950(&work->glyphs[4], color);
+    bpTexSetQuadColor(&work->glyphs[4], color);
 
     rect[0] = (28.0f + ((f32)309 + cornerHalfWidth)) - 16.0f;
     rect[1] = 91.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->glyphs[5], rect);
+    bpTexSetQuadRect(&work->glyphs[5], rect);
     color[0] = 255;
     color[1] = 255;
     color[2] = 255;
     color[3] = 255;
-    func_0021d950(&work->glyphs[5], color);
+    bpTexSetQuadColor(&work->glyphs[5], color);
 }
 #pragma pop
 
+/* Draw the action name banner.
+ * Draws the banner quads and its text (FUN_003b1360) when flags & 1. */
 // FUN_00248BB0
-void FUN_00248bb0(void)
+void bpmDraw(void)
 {
     BpcPanelWork* work;
     void*texture;
@@ -241,13 +243,13 @@ void FUN_00248bb0(void)
         RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
-        frame = func_0021cce0(func_0021cca0(texture, 0));
+        frame = bpTexGetFrameRaster(bpTexGetFrame(texture, 0));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, frame);
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
         RwIm2DRenderTriangle(work->glyphs[3].vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->glyphs[3].vertices, 4, 0, 2, 3);
-        frame = func_0021cce0(func_0021cca0(texture, 0x43));
+        frame = bpTexGetFrameRaster(bpTexGetFrame(texture, 0x43));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, frame);
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
@@ -258,7 +260,7 @@ void FUN_00248bb0(void)
         RwIm2DRenderTriangle(work->glyphs[2].vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->glyphs[2].vertices, 4, 0, 2, 3);
         FUN_003b1360(work->font, 1, 0);
-        frame = func_0021cce0(func_0021cca0(texture, 0x42));
+        frame = bpTexGetFrameRaster(bpTexGetFrame(texture, 0x42));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, frame);
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
@@ -282,6 +284,9 @@ void* FUN_00248f40(void* destination)
     return resource;
 }
 
+/* Install a text line as the banner and start its 45-flip display.
+ * Positions the label (0x640, 0x320), scale 0, colour -1, stores it in BpcPanelWork.font, sets the six banner quads
+ * (atlas 1 frames 0x43, 0x44, 0, 0x42), state = 0, flags |= 1 and clears 2. */
 // FUN_00248FC0
 void FUN_00248fc0(void* destination)
 {
@@ -297,14 +302,14 @@ void FUN_00248fc0(void* destination)
     frFontSetTextScale(destination, 0.0f);
     thunk_FUN_003b0e54(destination, (u32)-1);
     work->font = destination;
-    frame = func_0021cca0(texture, 0x43);
-    func_0021d3b0(&work->glyphs[0], frame);
+    frame = bpTexGetFrame(texture, 0x43);
+    bpTexSetQuadFrame(&work->glyphs[0], frame);
     func_0021e380(&work->glyphs[1], frame, 1);
-    func_0021d3b0(&work->glyphs[2], func_0021cca0(texture, 0x44));
-    func_0021d3b0(&work->glyphs[3], func_0021cca0(texture, 0));
-    frame = func_0021cca0(texture, 0x42);
-    func_0021d3b0(&work->glyphs[4], frame);
-    func_0021d3b0(&work->glyphs[5], frame);
+    bpTexSetQuadFrame(&work->glyphs[2], bpTexGetFrame(texture, 0x44));
+    bpTexSetQuadFrame(&work->glyphs[3], bpTexGetFrame(texture, 0));
+    frame = bpTexGetFrame(texture, 0x42);
+    bpTexSetQuadFrame(&work->glyphs[4], frame);
+    bpTexSetQuadFrame(&work->glyphs[5], frame);
     work->state = 0;
     flags = work->flags | 1u;
     work->flags = flags;
@@ -312,7 +317,7 @@ void FUN_00248fc0(void* destination)
 }
 
 // FUN_00249130
-u32 func_00249130(void)
+u32 bpmIsActive(void)
 {
     K_ASSERT(sBpc324 != NULL, 0x3d);
     return sBpc324->flags & 1u;
@@ -344,7 +349,7 @@ void FUN_002491f0(void)
 
 
 // FUN_00249240
-void bpe00249240(BpeWork* work)
+void bpeInit(BpeWork* work)
 {
     work->flags = 0;
     gBpeWork = work;

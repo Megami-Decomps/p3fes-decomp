@@ -241,7 +241,7 @@ extern void func_002d3fe0(BtlUnit* unit);
 extern void FUN_002d7890(BtlAction* action, u32 mode);
 u32 func_002f6330(BtlCamera *camera);
 u32 func_002f6510(BtlCamera *camera);
-/* old-style split: datCalc.h declares u8 FUN_00308a50; the retail callers in this unit use the full result register (no andi), which the u8 prototype adds (btlBossCameraInitStateSkillReciteP nd 0 -> 48) */
+/* old-style split: datCalc.h declares u8 datCalcIsFusionSpell; the retail callers in this unit use the full result register (no andi), which the u8 prototype adds (btlBossCameraInitStateSkillReciteP nd 0 -> 48) */
 extern void FUN_004c6be0(float* out, const RwV3d* basis, void* source);
 u32 func_002e2c70(void* workData);
 u32 func_002e2cb0(u16 voiceId);
@@ -597,7 +597,7 @@ void func_002e32a0(BtlAction* action, BtlAction* target, u16 id)
 
   if (target->unit->genus == UNIT_GENUS_EC) {
     entry = (BtlVoiceUnitEntry*)func_002e3120(target);
-    index = func_003082f0(action->unit->datUnit, id);
+    index = datCalcGetSkillAttribute(action->unit->datUnit, id);
     if ((index != -1) && (index < 10)) {
       FUN_0017b2e0(entry->charId, index, 1);
     }
@@ -1583,7 +1583,7 @@ void btlBossCameraInitStateSkillReciteP(BtlCamera* camera)
 
     action = camera->action;
     closeView = btlCameraGetCloseView(action);
-    if (FUN_00308a50(action->target.originalSpecificId) != 0)
+    if (datCalcIsFusionSpell(action->target.originalSpecificId) != 0)
         closeView = 1;
     FUN_002a54f0(camera, closeView, 10, 10);
 }
@@ -4822,7 +4822,7 @@ u32 func_002ecb30(BtlAction* action, s16 selection)
     else
     {
         action->target.commandId = 1;
-        specificId = FUN_00308930(action->unit->datUnit);
+        specificId = datCalcGetAttackSkillId(action->unit->datUnit);
         action->target.specificId = specificId;
         btlAICommandPickAi(action, 0);
         return 0;
@@ -7167,7 +7167,7 @@ u32 func_002f23d0(void* data)
 u32 func_002f2410(void* data)
 {
   BtlUnit* unit = data;
-  FUN_00301540(unit->datUnit, 0xb);
+  datCalcClearBuff(unit->datUnit, 0xb);
   gBtl->bossSlots[3].value = 0;
   return 1;
 }
@@ -7189,7 +7189,7 @@ u32 func_002f24d0(void)
 {
   s8 count;
 
-  count = FUN_00301750(gBtl->unitLists[UNIT_GENUS_EC].head->datUnit, 0xb);
+  count = datCalcGetBuffLevel(gBtl->unitLists[UNIT_GENUS_EC].head->datUnit, 0xb);
   return 0 < count;
 }
 
@@ -7555,10 +7555,10 @@ u32 func_002f3190(BtlAction* action)
     datCalcClearBadStatus(value,UNIT_BADSTATUS_ALL);
     FUN_0017b220(value2);
     func_0027ce50();
-    FUN_00301540(value,0xd);
-    FUN_00301540(value,0xe);
-    FUN_00301540(value,0xf);
-    FUN_00301540(value,0x10);
+    datCalcClearBuff(value,0xd);
+    datCalcClearBuff(value,0xe);
+    datCalcClearBuff(value,0xf);
+    datCalcClearBuff(value,0x10);
     func_002831c0(action->unit,6);
     gBtl->bossSlots[1].count = gBtl->bossSlots[1].count + 1;
     bpRoot001fdd40();
@@ -7658,7 +7658,7 @@ void func_002f3670(BtlAction* action)
             case PC_HERO:
                 datPersonaClearHeroPersonas();
                 FUN_00174e20(PERSONA_UNIVERSE);
-                FUN_00175130(PERSONA_UNIVERSE);
+                datPersonaEquipHeroPersonaById(PERSONA_UNIVERSE);
                 btlUnitInitPersona(unit, 0xbf);
                 datCalcClearBadStatus(unit->datUnit, UNIT_BADSTATUS_ALL);
                 break;

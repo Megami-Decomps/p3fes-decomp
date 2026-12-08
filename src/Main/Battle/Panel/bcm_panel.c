@@ -96,35 +96,35 @@ void func_0021f150(u32 selection)
     {
         panel->flags |= 0x10;
     }
-    frame = func_0021cca0(texture, 0x10);
-    func_0021d3b0(&panel->slot0010, frame);
-    frame = func_0021cca0(texture, 0x1b);
-    func_0021d3b0(&panel->slot0110, frame);
-    frame = func_0021cca0(texture, 0x1c);
-    func_0021d3b0(&panel->slot0210, frame);
-    frame = func_0021cca0(texture, 0x22);
-    func_0021d3b0(&panel->slot1430, frame);
-    frame = func_0021cca0(texture, 0x0e);
-    func_0021d3b0(&panel->slot0310, frame);
-    frame = func_0021cca0(texture, (s32)selection);
-    func_0021d3b0(&panel->slotA, frame);
+    frame = bpTexGetFrame(texture, 0x10);
+    bpTexSetQuadFrame(&panel->slot0010, frame);
+    frame = bpTexGetFrame(texture, 0x1b);
+    bpTexSetQuadFrame(&panel->slot0110, frame);
+    frame = bpTexGetFrame(texture, 0x1c);
+    bpTexSetQuadFrame(&panel->slot0210, frame);
+    frame = bpTexGetFrame(texture, 0x22);
+    bpTexSetQuadFrame(&panel->slot1430, frame);
+    frame = bpTexGetFrame(texture, 0x0e);
+    bpTexSetQuadFrame(&panel->slot0310, frame);
+    frame = bpTexGetFrame(texture, (s32)selection);
+    bpTexSetQuadFrame(&panel->slotA, frame);
     for (i = 0; i < 7; i++)
     {
         itemFlag = &panel->itemFlags[i];
         if (*itemFlag & 1)
         {
-            frame = func_0021cca0(texture, 0x11);
+            frame = bpTexGetFrame(texture, 0x11);
         }
         else
         {
-            frame = func_0021cca0(texture, 0x41);
+            frame = bpTexGetFrame(texture, 0x41);
         }
-        func_0021d3b0(&panel->slotsF[i], frame);
+        bpTexSetQuadFrame(&panel->slotsF[i], frame);
     }
     for (i = 0; i < 7; i++)
     {
-        frame = func_0021cca0(texture, i + 0x14);
-        func_0021d3b0(&panel->slotsG[i], frame);
+        frame = bpTexGetFrame(texture, i + 0x14);
+        bpTexSetQuadFrame(&panel->slotsG[i], frame);
     }
     bcmPanel0022b580();
     panel->curSel = selection;
@@ -271,18 +271,18 @@ void bcmPanelDraw(void)
     backgroundX = centerX;
     backgroundX -= 62.5f;
     backgroundY = centerY - 62.5f;
-    frame = func_0021cca0(atlas, 0x10);
+    frame = bpTexGetFrame(atlas, 0x10);
     rect[0] = backgroundX;
     rect[1] = backgroundY;
     rect[2] = (f32) frame->width;
     rect[3] = (f32) frame->height;
-    func_0021d8e0(&panel->slot0010, rect);
+    bpTexSetQuadRect(&panel->slot0010, rect);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     backgroundY = 255.0f * opacity;
     color[3] = (u8)backgroundY;
-    func_0021d950(&panel->slot0010, color);
+    bpTexSetQuadColor(&panel->slot0010, color);
     switch (panel->mode) {
     case 3:
         switch (panel->curTab) {
@@ -317,32 +317,32 @@ void bcmPanelDraw(void)
         }
         break;
     }
-    frame = func_0021cca0(atlas, panel->curSel);
+    frame = bpTexGetFrame(atlas, panel->curSel);
     rect[0] = commandX;
     rect[1] = commandY;
     rect[2] = (f32) frame->width;
     rect[3] = (f32) frame->height;
-    func_0021d8e0(&panel->slotA, rect);
+    bpTexSetQuadRect(&panel->slotA, rect);
     switch (panel->mode) {
     case 1:
     case 2:
     case 8:
         if (panel->cursorFrame != 4) {
-            frame = func_0021cca0(atlas, panel->prevSel);
+            frame = bpTexGetFrame(atlas, panel->prevSel);
             rect[0] = commandX;
             rect[1] = commandY;
             rect[2] = (f32) frame->width;
             rect[3] = (f32) frame->height;
-            func_0021d8e0(&panel->slotB, rect);
+            bpTexSetQuadRect(&panel->slotB, rect);
         }
         break;
     default:
-        frame = func_0021cca0(atlas, panel->curSel);
+        frame = bpTexGetFrame(atlas, panel->curSel);
         rect[0] = commandX;
         rect[1] = commandY;
         rect[2] = (f32) frame->width;
         rect[3] = (f32) frame->height;
-        func_0021d8e0(&panel->slotB, rect);
+        bpTexSetQuadRect(&panel->slotB, rect);
         break;
     }
     color[0] = 0xFF;
@@ -359,29 +359,29 @@ void bcmPanelDraw(void)
             fade = (0.5f * (f32)(s32)panel->cursorFrame) / commandY;
         }
         color[3] = (u8)(255.0f * fade * opacity);
-        func_0021d950(&panel->slotA, color);
+        bpTexSetQuadColor(&panel->slotA, color);
         fade = (f32)(4 - (s32)panel->cursorFrame) / commandY;
         color[3] = (u8)(255.0f * fade * opacity);
-        func_0021d950(&panel->slotB, color);
+        bpTexSetQuadColor(&panel->slotB, color);
         break;
     case 3:
         switch (panel->curTab) {
         case 0:
             color[3] = (u8)(255.0f * ((f32)(s32)panel->transitionFrame / 3.0f) * opacity);
-            func_0021d950(&panel->slotA, color);
+            bpTexSetQuadColor(&panel->slotA, color);
             fade = (f32)(3 - (s32)panel->transitionFrame) / 3.0f;
             color[3] = (u8)(255.0f * fade * opacity);
-            func_0021d950(&panel->slotB, color);
+            bpTexSetQuadColor(&panel->slotB, color);
             break;
         case 1:
         case 2:
         case 3:
         case 4:
             color[3] = (u8)(255.0f * ((f32)(3 - (s32)panel->transitionFrame) / 3.0f) * opacity);
-            func_0021d950(&panel->slotA, color);
+            bpTexSetQuadColor(&panel->slotA, color);
             fade = (f32)(s32)panel->transitionFrame / 3.0f;
             color[3] = (u8)(255.0f * fade * opacity);
-            func_0021d950(&panel->slotB, color);
+            bpTexSetQuadColor(&panel->slotB, color);
             break;
         }
         break;
@@ -389,10 +389,10 @@ void bcmPanelDraw(void)
         switch (panel->curTab) {
         case 0:
             color[3] = (u8)backgroundY;
-            func_0021d950(&panel->slotA, color);
+            bpTexSetQuadColor(&panel->slotA, color);
             fade = 0.0f;
             color[3] = (u8)(fade * opacity);
-            func_0021d950(&panel->slotB, color);
+            bpTexSetQuadColor(&panel->slotB, color);
             break;
         case 1:
         case 2:
@@ -400,16 +400,16 @@ void bcmPanelDraw(void)
         case 4:
             invisible = 0.0f;
             color[3] = (u8)(invisible * opacity);
-            func_0021d950(&panel->slotA, color);
+            bpTexSetQuadColor(&panel->slotA, color);
             fade = 1.0f;
             color[3] = (u8)(255.0f * fade * opacity);
-            func_0021d950(&panel->slotB, color);
+            bpTexSetQuadColor(&panel->slotB, color);
             break;
         }
         break;
     }
     /* Update the three independently rotated overlays. */
-    frame = func_0021cca0(atlas, 0x1B);
+    frame = bpTexGetFrame(atlas, 0x1B);
     switch (panel->mode) {
     case 3:
         switch (panel->curTab) {
@@ -483,13 +483,13 @@ void bcmPanelDraw(void)
             quad[translateOut][1] += centerY;
         }
     }
-    func_0021d890(&panel->slot0110, &quad[0][0]);
+    bpTexSetQuadCorners(&panel->slot0110, &quad[0][0]);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)backgroundY;
-    func_0021d950(&panel->slot0110, color);
-    frame = func_0021cca0(atlas, 0x1C);
+    bpTexSetQuadColor(&panel->slot0110, color);
+    frame = bpTexGetFrame(atlas, 0x1C);
     left = (centerX - 79.0f) - 0.5f;
     top = (centerY - 85.0f) - 0.5f;
     quad[0][0] = left;
@@ -535,7 +535,7 @@ void bcmPanelDraw(void)
             quad[translateOut][1] += centerY;
         }
     }
-    func_0021d890(&panel->slot0210, &quad[0][0]);
+    bpTexSetQuadCorners(&panel->slot0210, &quad[0][0]);
     switch (panel->mode) {
     case 3:
         switch (panel->curTab) {
@@ -568,8 +568,8 @@ void bcmPanelDraw(void)
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * fade * opacity);
-    func_0021d950(&panel->slot0210, color);
-    frame = func_0021cca0(atlas, 0x22);
+    bpTexSetQuadColor(&panel->slot0210, color);
+    frame = bpTexGetFrame(atlas, 0x22);
     switch (panel->mode) {
     case 3:
         switch (panel->curTab) {
@@ -633,7 +633,7 @@ void bcmPanelDraw(void)
             quad[translateOut][1] += centerY;
         }
     }
-    func_0021d890(&panel->slot1430, &quad[0][0]);
+    bpTexSetQuadCorners(&panel->slot1430, &quad[0][0]);
     switch (panel->mode) {
     case 3:
         switch (panel->curTab) {
@@ -666,7 +666,7 @@ void bcmPanelDraw(void)
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * fade * opacity);
-    func_0021d950(&panel->slot1430, color);
+    bpTexSetQuadColor(&panel->slot1430, color);
     /* Position the icon and label against the same orbit center. */
     iconIndex = 0;
     arcRadius = 57.0f;
@@ -692,9 +692,9 @@ void bcmPanelDraw(void)
         arcX = arcRadius * cosf(orbitAngle);
         arcY = arcRadius * sinf(orbitAngle);
         if (panel->itemFlags[iconIndex] & 1) {
-            icon = func_0021cca0(atlas, 0x11);
+            icon = bpTexGetFrame(atlas, 0x11);
         } else {
-            icon = func_0021cca0(atlas, 0x41);
+            icon = bpTexGetFrame(atlas, 0x41);
         }
         spriteX = arcX - (f32)(icon->width / 2);
         spriteY = arcY - (f32)(icon->height / 2);
@@ -704,8 +704,8 @@ void bcmPanelDraw(void)
         rect[1] = spriteY;
         rect[2] = (f32) icon->width;
         rect[3] = (f32) icon->height;
-        func_0021d8e0(&panel->slotsF[iconIndex], rect);
-        label = func_0021cca0(atlas, iconIndex + 0x14);
+        bpTexSetQuadRect(&panel->slotsF[iconIndex], rect);
+        label = bpTexGetFrame(atlas, iconIndex + 0x14);
         spriteX = arcX - (f32)(label->width / 2);
         spriteY = arcY - (f32)(label->height / 2);
         spriteX += arcCenterX;
@@ -714,7 +714,7 @@ void bcmPanelDraw(void)
         rect[1] = spriteY;
         rect[2] = (f32) label->width;
         rect[3] = (f32) label->height;
-        func_0021d8e0(&panel->slotsG[iconIndex], rect);
+        bpTexSetQuadRect(&panel->slotsG[iconIndex], rect);
     }
     switch (panel->curTab) {
     case 0:
@@ -747,19 +747,19 @@ void bcmPanelDraw(void)
         fade = (f32)(3 - (s32)panel->transitionFrame) / 3.0f;
         break;
     }
-    frame = func_0021cca0(atlas, 0xE);
+    frame = bpTexGetFrame(atlas, 0xE);
     rect[0] = (126.0f + centerX) - 103.0f;
     rect[1] = (352.0f + centerY) - 361.0f;
     rect[2] = (f32) frame->width;
     rect[3] = (f32) frame->height;
-    func_0021d8e0(&panel->slot0310, rect);
+    bpTexSetQuadRect(&panel->slot0310, rect);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     /* Reuse the now-dead orbit coordinates for the color pass. */
     arcCenterY = 255.0f * fade;
     color[3] = (u8)(arcCenterY * opacity);
-    func_0021d950(&panel->slot0310, color);
+    bpTexSetQuadColor(&panel->slot0310, color);
     for (i = 0; i < 7; i++) {
         f32 coefficient;
         switch (panel->mode) {
@@ -799,12 +799,12 @@ void bcmPanelDraw(void)
             }
             arcY = 255.0f * brightness;
             color[3] = (u8)(opacity * (arcY * labelAlpha));
-            func_0021d950(&panel->slotsG[i], color);
+            bpTexSetQuadColor(&panel->slotsG[i], color);
             color[0] = 0xFF;
             color[1] = 0xFF;
             color[2] = 0xFF;
             color[3] = (u8)(opacity * (arcY * (1.0f - centerY)));
-            func_0021d950(&panel->slotsF[i], color);
+            bpTexSetQuadColor(&panel->slotsF[i], color);
         } else if (i == panel->prevSel) {
             f32 labelAlpha;
             if (panel->itemFlags[i] & 1) {
@@ -822,12 +822,12 @@ void bcmPanelDraw(void)
                 labelAlpha = 1.0f;
             }
             color[3] = (u8)(opacity * (labelAlpha * (255.0f * brightness * fade)));
-            func_0021d950(&panel->slotsG[i], color);
+            bpTexSetQuadColor(&panel->slotsG[i], color);
             color[0] = 0xFF;
             color[1] = 0xFF;
             color[2] = 0xFF;
             color[3] = (u8)(opacity * (centerY * (arcCenterY * brightness)));
-            func_0021d950(&panel->slotsF[i], color);
+            bpTexSetQuadColor(&panel->slotsF[i], color);
         } else {
             f32 labelAlpha;
             if (panel->itemFlags[i] & 1) {
@@ -842,12 +842,12 @@ void bcmPanelDraw(void)
                 labelAlpha = 1.0f;
             }
             color[3] = (u8)(opacity * (arcCenterY * labelAlpha));
-            func_0021d950(&panel->slotsG[i], color);
+            bpTexSetQuadColor(&panel->slotsG[i], color);
             color[0] = 0xFF;
             color[1] = 0xFF;
             color[2] = 0xFF;
             color[3] = (u8)(opacity * (arcCenterY * brightness));
-            func_0021d950(&panel->slotsF[i], color);
+            bpTexSetQuadColor(&panel->slotsF[i], color);
         }
     }
     /* Dispatch the tab-specific panels after the common command ring. */
@@ -938,6 +938,9 @@ void bcmPanelDraw(void)
 }
 #pragma pop
 
+/* Draw the texts of the command panel (the pass after bcmPanelDraw's quads).
+ * Text pass of the panel: per flags2 layout calls the label/number drawing helpers (FUN_00227800, FUN_0022BCF0,
+ * func_00229b40, func_0022ae80, FUN_00225040, func_00224150). */
 // FUN_00221B60
 void func_00221b60(void)
 {
@@ -967,29 +970,29 @@ void func_00221b60(void)
     FUN_0022BCF0();
 
     {
-        frame = func_0021cca0(texture, 0x10);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+        frame = bpTexGetFrame(texture, 0x10);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
         RwIm2DRenderTriangle(work->slot0010.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->slot0010.vertices, 4, 0, 2, 3);
 
-        frame = func_0021cca0(texture, 0x1b);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+        frame = bpTexGetFrame(texture, 0x1b);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
         RwIm2DRenderTriangle(work->slot0110.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->slot0110.vertices, 4, 0, 2, 3);
 
-        frame = func_0021cca0(texture, 0x1c);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+        frame = bpTexGetFrame(texture, 0x1c);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
         RwIm2DRenderTriangle(work->slot0210.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->slot0210.vertices, 4, 0, 2, 3);
 
-        frame = func_0021cca0(texture, 0x22);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+        frame = bpTexGetFrame(texture, 0x22);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
         RwIm2DRenderTriangle(work->slot1430.vertices, 4, 0, 1, 2);
@@ -1002,8 +1005,8 @@ void func_00221b60(void)
     case 1:
     case 2:
         frame = texture;
-        currentFrame = func_0021cca0(frame, work->curSel);
-        previousFrame = func_0021cca0(texture, work->prevSel);
+        currentFrame = bpTexGetFrame(frame, work->curSel);
+        previousFrame = bpTexGetFrame(texture, work->prevSel);
         mask |= 1;
         if (work->cursorFrame != 4)
         {
@@ -1011,8 +1014,8 @@ void func_00221b60(void)
         }
         break;
     case 3:
-        currentFrame = func_0021cca0(texture, work->curSel);
-        previousFrame = func_0021cca0(texture, work->curSel + 7);
+        currentFrame = bpTexGetFrame(texture, work->curSel);
+        previousFrame = bpTexGetFrame(texture, work->curSel + 7);
         sub = work->curTab;
         switch (sub)
         {
@@ -1040,14 +1043,14 @@ void func_00221b60(void)
         switch (sub)
         {
         case 0:
-            currentFrame = func_0021cca0(texture, work->curSel);
+            currentFrame = bpTexGetFrame(texture, work->curSel);
             mask |= 1;
             break;
         case 1:
         case 2:
         case 3:
         case 4:
-            previousFrame = func_0021cca0(texture, work->curSel + 7);
+            previousFrame = bpTexGetFrame(texture, work->curSel + 7);
             mask |= 2;
             break;
         }
@@ -1056,7 +1059,7 @@ void func_00221b60(void)
 
     if ((mask & 1) != 0)
     {
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(currentFrame));
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(currentFrame));
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
         RwIm2DRenderTriangle(work->slotA.vertices, 4, 0, 1, 2);
@@ -1064,7 +1067,7 @@ void func_00221b60(void)
     }
     if ((mask & 2) != 0)
     {
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(previousFrame));
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(previousFrame));
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
         RwIm2DRenderTriangle(work->slotB.vertices, 4, 0, 1, 2);
@@ -1072,8 +1075,8 @@ void func_00221b60(void)
     }
     if ((~work->flags & 0x10) != 0)
     {
-        frame = func_0021cca0(texture, 0x0e);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+        frame = bpTexGetFrame(texture, 0x0e);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
         RwIm2DRenderTriangle(work->slot0310.vertices, 4, 0, 1, 2);
@@ -1091,13 +1094,13 @@ void func_00221b60(void)
             itemFlag = &work->itemFlags[mask];
             if ((*itemFlag & 1) != 0)
             {
-                frame = func_0021cca0(texture, 0x11);
+                frame = bpTexGetFrame(texture, 0x11);
             }
             else
             {
-                frame = func_0021cca0(texture, 0x41);
+                frame = bpTexGetFrame(texture, 0x41);
             }
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
             destination = (u32*)(work->slotsF + mask);
             RwIm2DRenderTriangle((RwIm2DVertex *)(destination), 4, 0, 1, 2);
             RwIm2DRenderTriangle((RwIm2DVertex *)(destination), 4, 0, 2, 3);
@@ -1109,8 +1112,8 @@ void func_00221b60(void)
 
         for (j = 0; j < 7; j++)
         {
-            frame = func_0021cca0(texture, (s32)(j + 0x14));
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+            frame = bpTexGetFrame(texture, (s32)(j + 0x14));
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
             RpSkyRenderStateSet(3, (void*)0x717fb);
             RpSkyRenderStateSet(2, (void*)0x44);
             destination = (u32*)(work->slotsG + j);
@@ -1215,8 +1218,11 @@ void func_00221b60(void)
     }
 }
 
+/* Wheel cursor moved by the Down button: start the move animation (mode 1).
+ * Mode = 1, prevSel = curSel, curSel = sel, cursorFrame = 0 (bcmPanelDraw then counts cursorFrame to 4 for the wheel
+ * motion). */
 // FUN_002226F0
-void bcmPanel002226f0(u32 sel)
+void bcmPanelMoveCursorDown(u32 sel)
 {
     BcmPanel* panel;
     void*table;
@@ -1229,10 +1235,10 @@ void bcmPanel002226f0(u32 sel)
     panel->prevSel = panel->curSel;
     panel->curSel = sel;
     panel->cursorFrame = 0;
-    frame = func_0021cca0(table, panel->curSel);
-    func_0021d3b0(&panel->slotA, frame);
-    frame = func_0021cca0(table, panel->prevSel);
-    func_0021d3b0(&panel->slotB, frame);
+    frame = bpTexGetFrame(table, panel->curSel);
+    bpTexSetQuadFrame(&panel->slotA, frame);
+    frame = bpTexGetFrame(table, panel->prevSel);
+    bpTexSetQuadFrame(&panel->slotB, frame);
 }
 /*
  * The command panel stores all of its render records in one work area.  The
@@ -1249,12 +1255,12 @@ void bcmPanel002226f0(u32 sel)
 
 
 
-/* Removing this loses FUN_002230e0 (MATCH nd0 -> MISMATCH nd19) - measured W302. */
+/* Removing this loses bcmPanelRefreshOperationRows (MATCH nd0 -> MISMATCH nd19) - measured W302. */
 
 
 
 // FUN_002227B0
-void bcmPanel002227b0(u32 sel)
+void bcmPanelMoveCursorUp(u32 sel)
 {
     BcmPanel* panel;
     void*table;
@@ -1267,10 +1273,10 @@ void bcmPanel002227b0(u32 sel)
     panel->prevSel = panel->curSel;
     panel->curSel = sel;
     panel->cursorFrame = 0;
-    frame = func_0021cca0(table, panel->curSel);
-    func_0021d3b0(&panel->slotA, frame);
-    frame = func_0021cca0(table, panel->prevSel);
-    func_0021d3b0(&panel->slotB, frame);
+    frame = bpTexGetFrame(table, panel->curSel);
+    bpTexSetQuadFrame(&panel->slotA, frame);
+    frame = bpTexGetFrame(table, panel->prevSel);
+    bpTexSetQuadFrame(&panel->slotB, frame);
 }
 
 // FUN_00222870
@@ -1287,14 +1293,17 @@ void bcmPanel00222870(void)
     panel->prevSel = panel->curSel;
     panel->curSel = 0;
     panel->cursorFrame = 0;
-    frame = func_0021cca0(table, panel->curSel);
-    func_0021d3b0(&panel->slotA, frame);
-    frame = func_0021cca0(table, panel->prevSel);
-    func_0021d3b0(&panel->slotB, frame);
+    frame = bpTexGetFrame(table, panel->curSel);
+    bpTexSetQuadFrame(&panel->slotA, frame);
+    frame = bpTexGetFrame(table, panel->prevSel);
+    bpTexSetQuadFrame(&panel->slotB, frame);
 }
 
+/* Start the tab transition that opens the Item list (flags2 = 1).
+ * Flags |= 2, flags2 = 1 (record layout b = item rows per bp_panelWork.h), mode = 3 (tab transition), prevTab =
+ * curTab, transitionFrame = 0, then bcmPanelRefreshItemRows. */
 // FUN_00222930
-void bcmPanel00222930(void)
+void bcmPanelOpenItemList(void)
 {
     BcmPanel* panel;
     void*table;
@@ -1311,19 +1320,21 @@ void bcmPanel00222930(void)
     panel->curTab = 1;
     panel->transitionFrame = 0;
     panel->unk_4644 = 0;
-    frame = func_0021cca0(table, panel->curSel);
-    func_0021d3b0(&panel->slotA, frame);
-    frame = func_0021cca0(table, panel->curSel + 7);
-    func_0021d3b0(&panel->slotB, frame);
+    frame = bpTexGetFrame(table, panel->curSel);
+    bpTexSetQuadFrame(&panel->slotA, frame);
+    frame = bpTexGetFrame(table, panel->curSel + 7);
+    bpTexSetQuadFrame(&panel->slotB, frame);
     FUN_00226320();
-    frame = func_0021cca0(table, 0x23);
-    func_0021d3b0(&panel->slotC, frame);
-    frame = func_0021cca0(table, 0x23);
+    frame = bpTexGetFrame(table, 0x23);
+    bpTexSetQuadFrame(&panel->slotC, frame);
+    frame = bpTexGetFrame(table, 0x23);
     func_0021e380(&panel->slotD, frame, 1);
-    FUN_00222d60();
+    bcmPanelRefreshItemRows();
 }
+/* Start the tab transition that opens the Skill list (flags2 = 2).
+ * flags2 = 2 (record layout a = skill rows), mode = 3, transition start, then bcmPanelRefreshSkillRows. */
 // FUN_00222A60
-void bcmPanel00222a60(void)
+void bcmPanelOpenSkillList(void)
 {
     BcmPanel* panel;
     void*table;
@@ -1340,16 +1351,16 @@ void bcmPanel00222a60(void)
     panel->curTab = 2;
     panel->transitionFrame = 0;
     panel->unk_4644 = 0;
-    frame = func_0021cca0(table, panel->curSel);
-    func_0021d3b0(&panel->slotA, frame);
-    frame = func_0021cca0(table, panel->curSel + 7);
-    func_0021d3b0(&panel->slotB, frame);
+    frame = bpTexGetFrame(table, panel->curSel);
+    bpTexSetQuadFrame(&panel->slotA, frame);
+    frame = bpTexGetFrame(table, panel->curSel + 7);
+    bpTexSetQuadFrame(&panel->slotB, frame);
     FUN_00226320();
-    frame = func_0021cca0(table, 0x23);
-    func_0021d3b0(&panel->slotC, frame);
-    frame = func_0021cca0(table, 0x23);
+    frame = bpTexGetFrame(table, 0x23);
+    bpTexSetQuadFrame(&panel->slotC, frame);
+    frame = bpTexGetFrame(table, 0x23);
     func_0021e380(&panel->slotD, frame, 1);
-    bcmPanel00222b90();
+    bcmPanelRefreshSkillRows();
 }
 
 // Previous body was a wrong-helper stub unrelated to retail (1296B window).
@@ -1365,8 +1376,10 @@ void bcmPanel00222a60(void)
  * and capacity before the unsigned formatter call (nd 11 -> 0). */
 #pragma push
 #pragma opt_dead_assignments off
+/* Refresh the quads and digits of the Skill list rows.
+ * For each record of layout a sets the icon quads (frames of atlas 0/6) and the cost digits with bpIFontSetNumber. */
 // FUN_00222B90
-void bcmPanel00222b90(void)
+void bcmPanelRefreshSkillRows(void)
 {
     void*table0;
     void*resource;
@@ -1389,25 +1402,25 @@ void bcmPanel00222b90(void)
         state = record->state;
         switch (state) {
         case 0:
-            resource = func_0021cca0(table0, 0x30);
+            resource = bpTexGetFrame(table0, 0x30);
             break;
         case 1:
-            resource = func_0021cca0(table0, 0x31);
+            resource = bpTexGetFrame(table0, 0x31);
             break;
         }
-        func_0021d3b0(&record->icon, resource);
+        bpTexSetQuadFrame(&record->icon, resource);
         {
             BcmPanelSlot* glyphs = record->cost;
             s32 capacity = ARRAY_SIZE(record->cost);
-            bpIFont00238980(glyphs, capacity, record->costValue, 1);
+            bpIFontSetNumber(glyphs, capacity, record->costValue, 1);
         }
-        resource = func_0021cca0(table6, 0x2b);
-        func_0021d3b0(&record->badge, resource);
+        resource = bpTexGetFrame(table6, 0x2b);
+        bpTexSetQuadFrame(&record->badge, resource);
         i++;
     }
     if (work->unk_68f8 != 0) {
-        resource = func_0021cca0(table6, work->unk_68f4 + 0x20);
-        func_0021d3b0(&work->slot6900, resource);
+        resource = bpTexGetFrame(table6, work->unk_68f4 + 0x20);
+        bpTexSetQuadFrame(&work->slot6900, resource);
     }
 }
 #pragma pop
@@ -1416,8 +1429,10 @@ void bcmPanel00222b90(void)
  * and their capacity before the unsigned formatter call (nd 11 -> 0). */
 #pragma push
 #pragma opt_dead_assignments off
+/* Refresh the quads and digits of the Item list rows.
+ * Same for layout b (item count digits through bpIFontSetNumber). */
 // FUN_00222D60
-void FUN_00222d60(void)
+void bcmPanelRefreshItemRows(void)
 {
     void*table0;
     void*table6;
@@ -1435,24 +1450,24 @@ void FUN_00222d60(void)
     i = 0;
     while (i < work->recordCount) {
         record = records + i;
-        func_0021d3b0(&record->icon, func_0021cca0(table0, 0x28));
+        bpTexSetQuadFrame(&record->icon, bpTexGetFrame(table0, 0x28));
         {
             BcmPanelSlot* digits = &record->text;
             s32 capacity = 2;
-            bpIFont00238980(digits, capacity, record->itemCount, 1);
+            bpIFontSetNumber(digits, capacity, record->itemCount, 1);
         }
-        func_0021d3b0(&record->badge, func_0021cca0(table6, 0x1a));
+        bpTexSetQuadFrame(&record->badge, bpTexGetFrame(table6, 0x1a));
         i++;
     }
     if (work->unk_68f8 != 0) {
-        func_0021d3b0(&work->slot6900,
-                     func_0021cca0(table6, work->unk_68f4 + 0x20));
+        bpTexSetQuadFrame(&work->slot6900,
+                     bpTexGetFrame(table6, work->unk_68f4 + 0x20));
     }
 }
 #pragma pop
 
 // FUN_00222ED0
-void bcmPanel00222ed0(void)
+void bcmPanelCloseList(void)
 {
     BcmPanel* panel;
     void*table;
@@ -1466,10 +1481,10 @@ void bcmPanel00222ed0(void)
     panel->prevTab = panel->curTab;
     panel->curTab = 0;
     panel->transitionFrame = 0;
-    frame = func_0021cca0(table, panel->curSel);
-    func_0021d3b0(&panel->slotA, frame);
-    frame = func_0021cca0(table, panel->curSel + 7);
-    func_0021d3b0(&panel->slotB, frame);
+    frame = bpTexGetFrame(table, panel->curSel);
+    bpTexSetQuadFrame(&panel->slotA, frame);
+    frame = bpTexGetFrame(table, panel->curSel + 7);
+    bpTexSetQuadFrame(&panel->slotB, frame);
 }
 
 /* W389 measured opt_dead_assignments off: nd1212/1760B -> nd1211/1748B (window 1792B). */
@@ -1493,16 +1508,16 @@ void bcmPanel00222fa0(void)
     panel->unk_4648 = 0xffffffff;
     panel->transitionFrame = 0;
     panel->unk_4658 = 0;
-    frame = func_0021cca0(table, panel->curSel);
-    func_0021d3b0(&panel->slotA, frame);
-    frame = func_0021cca0(table, panel->curSel + 7);
-    func_0021d3b0(&panel->slotB, frame);
+    frame = bpTexGetFrame(table, panel->curSel);
+    bpTexSetQuadFrame(&panel->slotA, frame);
+    frame = bpTexGetFrame(table, panel->curSel + 7);
+    bpTexSetQuadFrame(&panel->slotB, frame);
     FUN_00226320();
-    frame = func_0021cca0(table, 0x24);
-    func_0021d3b0(&panel->slotC, frame);
-    frame = func_0021cca0(table, 0x24);
+    frame = bpTexGetFrame(table, 0x24);
+    bpTexSetQuadFrame(&panel->slotC, frame);
+    frame = bpTexGetFrame(table, 0x24);
     func_0021e380(&panel->slotD, frame, 1);
-    FUN_002230e0();
+    bcmPanelRefreshOperationRows();
 }
 
 // Previous body was a wrong-helper stub unrelated to retail (1120B window).
@@ -1518,10 +1533,10 @@ void bcmPanel00222fa0(void)
 // of the 4 sites here (recomputes transiently in $v0 instead), unlike
 // the otherwise-identical pattern in FUN_00224150 above - 6 declaration/
 // statement-reorder attempts confirmed this is unfixable from C source.
-/* measured: FUN_002230e0 nd 19 -> 0 */
+/* measured: bcmPanelRefreshOperationRows nd 19 -> 0 */
 // FUN_002230E0
 #pragma optimization_level 1
-void FUN_002230e0(void)
+void bcmPanelRefreshOperationRows(void)
 {
     s32 j;
     BcmPanel* work;
@@ -1541,20 +1556,20 @@ void FUN_002230e0(void)
         switch (record->type) {
         case 0:
         case 2:
-            func_0021d3b0(record->slots,
-                         func_0021cca0(table0, 0x2f));
+            bpTexSetQuadFrame(record->slots,
+                         bpTexGetFrame(table0, 0x2f));
             break;
         case 1:
             j = 0;
             while (j < 2) {
-                func_0021d3b0(&record->slots[j],
-                             func_0021cca0(table0, 0x29));
+                bpTexSetQuadFrame(&record->slots[j],
+                             bpTexGetFrame(table0, 0x29));
                 j++;
             }
             j = 2;
             while (j < 4) {
-                func_0021d3b0(&record->slots[j],
-                             func_0021cca0(table0, 0x2a));
+                bpTexSetQuadFrame(&record->slots[j],
+                             bpTexGetFrame(table0, 0x2a));
                 j++;
             }
             break;
@@ -1624,26 +1639,26 @@ void func_00223290(void)
     alpha = (u8)(s32)(255.0f * fade * weight);
     origin = &work->detailOrigin;
 
-    frame = func_0021cca0(atlas, 0x24);
+    frame = bpTexGetFrame(atlas, 0x24);
     rect[0] = 47.0f + origin->x;
     rect[1] = 19.0f + origin->y + (f32)((work->listSelected - work->listScroll) * 26);
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->slotC, rect);
+    bpTexSetQuadRect(&work->slotC, rect);
 
-    frame = func_0021cca0(atlas, 0x24);
+    frame = bpTexGetFrame(atlas, 0x24);
     rect[0] = 47.0f + origin->x + (f32)frame->width;
     rect[1] = 19.0f + origin->y + (f32)((work->listSelected - work->listScroll) * 26);
     rect[2] = 312.0f;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->slotD, rect);
+    bpTexSetQuadRect(&work->slotD, rect);
 
     color[0] = 255;
     color[1] = 255;
     color[2] = 255;
     color[3] = alpha;
-    func_0021d950(&work->slotC, color);
-    func_0021d950(&work->slotD, color);
+    bpTexSetQuadColor(&work->slotC, color);
+    bpTexSetQuadColor(&work->slotD, color);
 
     work->flags &= ~4u;
     switch (work->curTab) {
@@ -1715,18 +1730,18 @@ void func_00223290(void)
         break;
     }
     if (work->flags & 4) {
-        frame = func_0021cca0(atlas, 0x2f);
-        func_0021d3b0(&records->tail.slot, frame);
+        frame = bpTexGetFrame(atlas, 0x2f);
+        bpTexSetQuadFrame(&records->tail.slot, frame);
         rect[0] = 178.0f + origin->x;
         rect[1] = 55.0f + origin->y;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(&records->tail.slot, rect);
+        bpTexSetQuadRect(&records->tail.slot, rect);
         color[0] = 255;
         color[1] = 255;
         color[2] = 255;
         color[3] = 255 - alpha;
-        func_0021d950(&records->tail.slot, color);
+        bpTexSetQuadColor(&records->tail.slot, color);
     }
 
     rowIndex = 0;
@@ -1792,17 +1807,17 @@ void func_00223290(void)
             rect[1] = 19.0f + origin->y + (f32)rowY;
             frFontSetLinePosition(description, (s32)rect[0] * 16, (s32)rect[1] * 8);
             thunk_FUN_003b0e54(description, textColor);
-            frame = func_0021cca0(atlas, 0x2f);
+            frame = bpTexGetFrame(atlas, 0x2f);
             rect[0] = 171.0f + origin->x;
             rect[1] = 28.0f + origin->y + (f32)rowY;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            func_0021d8e0(&row->slots[0], rect);
+            bpTexSetQuadRect(&row->slots[0], rect);
             color[0] = 255;
             color[1] = 255;
             color[2] = 255;
             color[3] = alpha;
-            func_0021d950(&row->slots[0], color);
+            bpTexSetQuadColor(&row->slots[0], color);
             break;
         case 1:
             label = row->label;
@@ -1816,30 +1831,30 @@ void func_00223290(void)
             }
             frFontSetLinePosition(label, (s32)rect[0] * 16, (s32)rect[1] * 8);
             thunk_FUN_003b0e54(label, textColor);
-            frame = func_0021cca0(atlas, 0x29);
+            frame = bpTexGetFrame(atlas, 0x29);
             rect[0] = 79.0f + origin->x;
             rowY = rowIndex;
             rowY *= 26;
             rect[1] = 29.0f + origin->y + (f32)rowY;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            func_0021d8e0(&row->slots[0], rect);
+            bpTexSetQuadRect(&row->slots[0], rect);
             rect[0] = 99.0f + origin->x;
             rect[1] = 29.0f + origin->y + (f32)rowY;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            func_0021d8e0(&row->slots[1], rect);
-            frame = func_0021cca0(atlas, 0x2a);
+            bpTexSetQuadRect(&row->slots[1], rect);
+            frame = bpTexGetFrame(atlas, 0x2a);
             rect[0] = 253.0f + origin->x;
             rect[1] = 29.0f + origin->y + (f32)rowY;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            func_0021d8e0(&row->slots[2], rect);
+            bpTexSetQuadRect(&row->slots[2], rect);
             rect[0] = (f32)273 + origin->x;
             rect[1] = 29.0f + origin->y + (f32)rowY;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            func_0021d8e0(&row->slots[3], rect);
+            bpTexSetQuadRect(&row->slots[3], rect);
             {
                 s32 part;
                 for (part = 0; part < 4; part++) {
@@ -1847,7 +1862,7 @@ void func_00223290(void)
                     color[1] = 255;
                     color[2] = 255;
                     color[3] = alpha;
-                    func_0021d950(&row->slots[part], color);
+                    bpTexSetQuadColor(&row->slots[part], color);
                 }
             }
             break;
@@ -1882,9 +1897,9 @@ void func_00224150(void)
     records = &work->records;
     overlay = &work->overlay;
 
-    frame = func_0021cca0(commandTextures, 0x23);
+    frame = bpTexGetFrame(commandTextures, 0x23);
     setState = &rwGlobals.device.setRenderState;
-    texture = func_0021cce0(frame);
+    texture = bpTexGetFrameRaster(frame);
     (*setState)(rwRENDERSTATETEXTURERASTER, texture);
 
     RwIm2DRenderTriangle(work->slotC.vertices, 4, 0, 1, 2);
@@ -1899,8 +1914,8 @@ void func_00224150(void)
         state = record->type;
         switch (state) {
         case 0:
-            frame = func_0021cca0(commandTextures, 0x2f);
-            texture = func_0021cce0(frame);
+            frame = bpTexGetFrame(commandTextures, 0x2f);
+            texture = bpTexGetFrameRaster(frame);
             (*setState)(rwRENDERSTATETEXTURERASTER, texture);
             RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
             RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
@@ -1935,8 +1950,8 @@ void func_00224150(void)
             RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
             FUN_003b1360(record->description, 1, 0);
 
-            frame = func_0021cca0(commandTextures, 0x2f);
-            texture = func_0021cce0(frame);
+            frame = bpTexGetFrame(commandTextures, 0x2f);
+            texture = bpTexGetFrameRaster(frame);
             (*setState)(rwRENDERSTATETEXTURERASTER, texture);
             RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
             RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
@@ -1947,11 +1962,11 @@ void func_00224150(void)
             FUN_003b1360(record->label, 1, 0);
             for (j = 0; j < 4; ++j) {
                 if (j < 2) {
-                    frame = func_0021cca0(commandTextures, 0x29);
+                    frame = bpTexGetFrame(commandTextures, 0x29);
                 } else {
-                    frame = func_0021cca0(commandTextures, 0x2a);
+                    frame = bpTexGetFrame(commandTextures, 0x2a);
                 }
-                texture = func_0021cce0(frame);
+                texture = bpTexGetFrameRaster(frame);
                 (*setState)(rwRENDERSTATETEXTURERASTER, texture);
                 RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
                 RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
@@ -1971,7 +1986,7 @@ void func_00224150(void)
 // of retail's genuine float divide. The enlarged local rectangle preserves
 // retail's 0x70-byte frame, while explicit temporaries preserve mul ordering.
 // FUN_00224660
-void bcmPanel00224660(void)
+void bcmPanelOpenPersonaList(void)
 {
     BcmPanel* work;
     BcmPanelRecordD* records;
@@ -1994,21 +2009,21 @@ void bcmPanel00224660(void)
     work->curTab = 4;
     work->transitionFrame = 0;
     FUN_00226320();
-    func_0021d3b0(&work->slotA,
-                 func_0021cca0(table0, work->curSel));
-    func_0021d3b0(&work->slotB,
-                 func_0021cca0(table0, work->curSel + 7));
-    func_0021d3b0(&work->slotC, func_0021cca0(table0, 0x24));
-    func_0021e380(&work->slotD, func_0021cca0(table0, 0x24), 1);
-    func_0021d3b0(&records[5].icon, func_0021cca0(table3, 0x13));
-    func_0021d3b0(&records[5].text, func_0021cca0(table1, 0x4b));
+    bpTexSetQuadFrame(&work->slotA,
+                 bpTexGetFrame(table0, work->curSel));
+    bpTexSetQuadFrame(&work->slotB,
+                 bpTexGetFrame(table0, work->curSel + 7));
+    bpTexSetQuadFrame(&work->slotC, bpTexGetFrame(table0, 0x24));
+    func_0021e380(&work->slotD, bpTexGetFrame(table0, 0x24), 1);
+    bpTexSetQuadFrame(&records[5].icon, bpTexGetFrame(table3, 0x13));
+    bpTexSetQuadFrame(&records[5].text, bpTexGetFrame(table1, 0x4b));
     i = 0;
     while (i < work->recordCount) {
-        func_0021d3b0(&records[i].icon,
-                     func_0021cca0(table0, 0x44));
+        bpTexSetQuadFrame(&records[i].icon,
+                     bpTexGetFrame(table0, 0x44));
         i++;
     }
-    FUN_00224860();
+    bcmPanelRefreshPersonaRows();
 }
 
 // Previous body was a wrong-helper stub unrelated to retail (2128B window).
@@ -2023,7 +2038,7 @@ void bcmPanel00224660(void)
 // the alpha byte does not keep a persistent register as far into the
 // function as retail's build does at the two mode==3 tail call sites.
 // FUN_00224860
-void FUN_00224860(void)
+void bcmPanelRefreshPersonaRows(void)
 {
     BcmPanel* base;
     BcmPanelRecordD* records;
@@ -2036,7 +2051,7 @@ void FUN_00224860(void)
     K_ASSERT((base->flags2 & 8) != 0, 0x88e);
     for (i = 0; i < base->recordCount; ++i) {
         BcmPanelRecordD* record = records + i;
-        bpIFont00238980(&record->text, 2, record->level, 1);
+        bpIFontSetNumber(&record->text, 2, record->level, 1);
     }
 }
 
@@ -2083,26 +2098,26 @@ void func_00224940(void)
     alpha = (u8)(255.0f * fade * weight);
 
     origin = &work->detailOrigin;
-    frame = func_0021cca0(atlas, 0x24);
+    frame = bpTexGetFrame(atlas, 0x24);
     rect[0] = 47.0f + origin->x;
     rect[1] = 19.0f + origin->y + (f32)((work->listSelected - work->listScroll) * 26);
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->slotC, rect);
+    bpTexSetQuadRect(&work->slotC, rect);
 
-    frame = func_0021cca0(atlas, 0x24);
+    frame = bpTexGetFrame(atlas, 0x24);
     rect[0] = 47.0f + origin->x + (f32)frame->width;
     rect[1] = 19.0f + origin->y + (f32)((work->listSelected - work->listScroll) * 26);
     rect[2] = 312.0f;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->slotD, rect);
+    bpTexSetQuadRect(&work->slotD, rect);
 
     color[0] = 255;
     color[1] = 255;
     color[2] = 255;
     color[3] = alpha;
-    func_0021d950(&work->slotC, color);
-    func_0021d950(&work->slotD, color);
+    bpTexSetQuadColor(&work->slotC, color);
+    bpTexSetQuadColor(&work->slotD, color);
 
     rowIndex = 0;
     textAlpha = alpha;
@@ -2128,12 +2143,12 @@ void func_00224940(void)
         frFontSetLinePosition(label, (s32)rect[0] * 16, (s32)rect[1] * 8);
         thunk_FUN_003b0e54(label, textColor);
 
-        frame = func_0021cca0(atlas, 0x44);
+        frame = bpTexGetFrame(atlas, 0x44);
         rect[0] = 59.0f + origin->x;
         rect[1] = 30.0f + origin->y + (f32)rowY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(&row->icon, rect);
+        bpTexSetQuadRect(&row->icon, rect);
         if (rowIndex == work->listSelected - work->listScroll) {
             color[0] = 245;
             color[1] = 245;
@@ -2144,7 +2159,7 @@ void func_00224940(void)
             color[2] = 90;
         }
         color[3] = alpha;
-        func_0021d950(&row->icon, color);
+        bpTexSetQuadColor(&row->icon, color);
 
         rect[0] = 95.0f + origin->x;
         rect[1] = 30.0f + origin->y + (f32)rowY;
@@ -2160,34 +2175,34 @@ void func_00224940(void)
         }
         color[3] = alpha;
         for (digit = 0; digit < 2; digit++) {
-            func_0021d950(&row->slots[1] + digit, color);
+            bpTexSetQuadColor(&row->slots[1] + digit, color);
         }
     }
 
     origin = &work->detailOrigin;
-    frame = func_0021cca0(badgeAtlas, 0x13);
+    frame = bpTexGetFrame(badgeAtlas, 0x13);
     rect[0] = 264.0f + origin->x;
     rect[1] = 126.0f + origin->y;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&records[5].icon, rect);
+    bpTexSetQuadRect(&records[5].icon, rect);
     color[0] = 255;
     color[1] = 255;
     color[2] = 255;
     color[3] = alpha;
-    func_0021d950(&records[5].icon, color);
+    bpTexSetQuadColor(&records[5].icon, color);
 
-    frame = func_0021cca0(numberAtlas, 0x4b);
+    frame = bpTexGetFrame(numberAtlas, 0x4b);
     rect[0] = (f32)287 + origin->x;
     rect[1] = 126.0f + origin->y;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&records[5].text, rect);
+    bpTexSetQuadRect(&records[5].text, rect);
     color[0] = 255;
     color[1] = 255;
     color[2] = 255;
     color[3] = alpha;
-    func_0021d950(&records[5].text, color);
+    bpTexSetQuadColor(&records[5].text, color);
 }
 
 /* measured: retail takes `&rwGlobals.device.setRenderState` / `.fpIm2DRenderTriangle` into a saved register for each draw group
@@ -2219,9 +2234,9 @@ void FUN_00225040(void)
     RpSkyRenderStateSet(3, (void*)0x717fb);
     RpSkyRenderStateSet(2, (void*)0x44);
 
-    resource = func_0021cca0(table0, 0x23);
+    resource = bpTexGetFrame(table0, 0x23);
     setState = &rwGlobals.device.setRenderState;
-    texture = func_0021cce0(resource);
+    texture = bpTexGetFrameRaster(resource);
     (*setState)(rwRENDERSTATETEXTURERASTER, texture);
 
     RwIm2DRenderTriangle(work->slotC.vertices, 4, 0, 1, 2);
@@ -2237,9 +2252,9 @@ void FUN_00225040(void)
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
 
-        resource = func_0021cca0(table0, 0x44);
+        resource = bpTexGetFrame(table0, 0x44);
         setRecordState = &rwGlobals.device.setRenderState;
-        texture = func_0021cce0(resource);
+        texture = bpTexGetFrameRaster(resource);
         (*setRecordState)(rwRENDERSTATETEXTURERASTER, texture);
 
         RwIm2DRenderTriangle(record->icon.vertices, 4, 0, 1, 2);
@@ -2261,22 +2276,24 @@ void FUN_00225040(void)
     RpSkyRenderStateSet(3, (void*)0x717fb);
     RpSkyRenderStateSet(2, (void*)0x44);
 
-    resource = func_0021cca0(table3, 0x13);
+    resource = bpTexGetFrame(table3, 0x13);
     setState = &rwGlobals.device.setRenderState;
-    texture = func_0021cce0(resource);
+    texture = bpTexGetFrameRaster(resource);
     (*setState)(rwRENDERSTATETEXTURERASTER, texture);
 
     RwIm2DRenderTriangle(records[5].icon.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(records[5].icon.vertices, 4, 0, 2, 3);
 
-    resource = func_0021cca0(table1, 0x4b);
-    texture = func_0021cce0(resource);
+    resource = bpTexGetFrame(table1, 0x4b);
+    texture = bpTexGetFrameRaster(resource);
     (*setState)(rwRENDERSTATETEXTURERASTER, texture);
 
     RwIm2DRenderTriangle(records[5].text.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(records[5].text.vertices, 4, 0, 2, 3);
 }
 
+/* Open the overlay list (tactics or support) above the Operation rows.
+ * Asserts flags2 & 4, builds the overlay entries (atlas 0 frames) and FUN_00225670. */
 // FUN_002254A0
 void FUN_002254A0(void)
 {
@@ -2301,12 +2318,12 @@ void FUN_002254A0(void)
     work->flags |= 8;
     work->unk_4644 = 1;
     FUN_00227D10();
-    resource = func_0021cca0(table0, 0x25);
-    func_0021d3b0(&work->slot4430, resource);
-    resource = func_0021cca0(table0, 0x25);
+    resource = bpTexGetFrame(table0, 0x25);
+    bpTexSetQuadFrame(&work->slot4430, resource);
+    resource = bpTexGetFrame(table0, 0x25);
     func_0021e380(&work->slot4530, resource, 1);
-    resource = func_0021cca0(table0, 0x2f);
-    func_0021d3b0(&records->tail.slot, resource);
+    resource = bpTexGetFrame(table0, 0x2f);
+    bpTexSetQuadFrame(&records->tail.slot, resource);
     FUN_00225670();
 }
 
@@ -2334,6 +2351,8 @@ void FUN_002255F0(void)
     panel->unk_4648 = 1;
 }
 
+/* Refresh the quads of the overlay list.
+ * Places each overlay entry's quad (rect, scale) from overlay.selected/offset/count. */
 // FUN_00225670 MATCHING
 void FUN_00225670(void)
 {
@@ -2354,11 +2373,11 @@ void FUN_00225670(void)
     table0 = bpResGetTexture(0);
     overlay0 = &work->overlay;
     for (i = 0; i < overlay0->count; ++i) {
-        resource = func_0021cca0(table0, 0x29);
+        resource = bpTexGetFrame(table0, 0x29);
         overlayI = overlay0->entries + i;
-        func_0021d3b0(&overlayI->slot, resource);
+        bpTexSetQuadFrame(&overlayI->slot, resource);
     }
-    frame = (void*)func_0021cca0(table0, 0x1d);
+    frame = (void*)bpTexGetFrame(table0, 0x1d);
     {
         s32 count = overlay0->count;
         s32 progress = overlay0->progress;
@@ -2374,7 +2393,7 @@ void FUN_00225670(void)
     rect[1] = 237.0f + offsetY;
     rect[2] = (f32)((BpTexFrameData*)frame)->width;
     rect[3] = (f32)((BpTexFrameData*)frame)->height;
-    func_0021d8e0(&work->slot3730, rect);
+    bpTexSetQuadRect(&work->slot3730, rect);
 }
 
 /* measured: FUN_002257F0 opt_loop_invariants on, nd 1036 -> 0.
@@ -2434,15 +2453,15 @@ void FUN_002257F0(void)
     scaledAlpha = 255.0f * fade * weight;
     panelAlpha = (u8)scaledAlpha;
 
-    frame = func_0021cca0(atlas, 0x24);
+    frame = bpTexGetFrame(atlas, 0x24);
     rect[0] = 47.0f + rowOrigin->x;
     rect[1] = 19.0f + rowOrigin->y +
               (f32)((overlay->selected - overlay->offset) * 26);
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->slot4430, rect);
+    bpTexSetQuadRect(&work->slot4430, rect);
 
-    frame = func_0021cca0(atlas, 0x24);
+    frame = bpTexGetFrame(atlas, 0x24);
     rightX = 47.0f + rowOrigin->x;
     rightX += (f32)frame->width;
     rect[0] = rightX;
@@ -2450,14 +2469,14 @@ void FUN_002257F0(void)
               (f32)((overlay->selected - overlay->offset) * 26);
     rect[2] = 276.0f;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->slot4530, rect);
+    bpTexSetQuadRect(&work->slot4530, rect);
 
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = panelAlpha;
-    func_0021d950(&work->slot4430, color);
-    func_0021d950(&work->slot4530, color);
+    bpTexSetQuadColor(&work->slot4430, color);
+    bpTexSetQuadColor(&work->slot4530, color);
 
     i = 0;
     rowAlpha = panelAlpha;
@@ -2494,18 +2513,18 @@ void FUN_002257F0(void)
          * retains the current $s6 at 00225C80 for an invalid kind. */
         thunk_FUN_003b0e54(rowLabel, textColor);
 
-        frame = func_0021cca0(atlas, 0x29);
+        frame = bpTexGetFrame(atlas, 0x29);
         rect[0] = 86.0f + rowOrigin->x;
         rect[1] = 29.0f + rowOrigin->y + (f32)rowOffset;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(&entry->slot, rect);
+        bpTexSetQuadRect(&entry->slot, rect);
 
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = panelAlpha;
-        func_0021d950(&entry->slot, color);
+        bpTexSetQuadColor(&entry->slot, color);
     }
 
     switch (work->curTab) {
@@ -2584,9 +2603,9 @@ void FUN_00226040(void)
     table0 = bpResGetTexture(0);
     overlay0 = &work->overlay;
 
-    resource = func_0021cca0(table0, 0x23);
+    resource = bpTexGetFrame(table0, 0x23);
     setState = &rwGlobals.device.setRenderState;
-    texture = func_0021cce0(resource);
+    texture = bpTexGetFrameRaster(resource);
     (*setState)(rwRENDERSTATETEXTURERASTER, texture);
 
     RwIm2DRenderTriangle(work->slot4430.vertices, 4, 0, 1, 2);
@@ -2598,8 +2617,8 @@ void FUN_00226040(void)
         overlayI = overlay0->entries + i;
         FUN_003b1360(overlayI->label, 1, 0);
 
-        resource = func_0021cca0(table0, 0x29);
-        texture = func_0021cce0(resource);
+        resource = bpTexGetFrame(table0, 0x29);
+        texture = bpTexGetFrameRaster(resource);
         (*setState)(rwRENDERSTATETEXTURERASTER, texture);
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
@@ -2612,8 +2631,8 @@ void FUN_00226040(void)
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
 
-        resource = func_0021cca0(table0, 0x1d);
-        texture = func_0021cce0(resource);
+        resource = bpTexGetFrame(table0, 0x1d);
+        texture = bpTexGetFrameRaster(resource);
         (*setState)(rwRENDERSTATETEXTURERASTER, texture);
 
         RwIm2DRenderTriangle(work->slot3730.vertices, 4, 0, 1, 2);
@@ -2638,24 +2657,24 @@ void FUN_00226320(void)
     case 0:
     case 1:
     case 2:
-        func_0021d3b0(&base->slots1530[0], func_0021cca0(table, 0x1e));
-        func_0021d3b0(&base->slots1530[1], func_0021cca0(table, 0x1f));
-        func_0021d3b0(&base->slots1530[2], func_0021cca0(table, 0x20));
-        func_0021d3b0(&base->slots1530[3], func_0021cca0(table, 0x21));
-        func_0021e380(&base->slots1530[4], func_0021cca0(table, 0x1e), 1);
-        func_0021e380(&base->slots1530[5], func_0021cca0(table, 0x1f), 1);
-        func_0021e380(&base->slots1530[6], func_0021cca0(table, 0x1f), 0);
-        func_0021e380(&base->slots1530[7], func_0021cca0(table, 0x21), 0);
-        func_0021e380(&base->slots1530[8], func_0021cca0(table, 0x1f), 4);
+        bpTexSetQuadFrame(&base->slots1530[0], bpTexGetFrame(table, 0x1e));
+        bpTexSetQuadFrame(&base->slots1530[1], bpTexGetFrame(table, 0x1f));
+        bpTexSetQuadFrame(&base->slots1530[2], bpTexGetFrame(table, 0x20));
+        bpTexSetQuadFrame(&base->slots1530[3], bpTexGetFrame(table, 0x21));
+        func_0021e380(&base->slots1530[4], bpTexGetFrame(table, 0x1e), 1);
+        func_0021e380(&base->slots1530[5], bpTexGetFrame(table, 0x1f), 1);
+        func_0021e380(&base->slots1530[6], bpTexGetFrame(table, 0x1f), 0);
+        func_0021e380(&base->slots1530[7], bpTexGetFrame(table, 0x21), 0);
+        func_0021e380(&base->slots1530[8], bpTexGetFrame(table, 0x1f), 4);
         break;
     }
-    func_0021d3b0(&base->slot2130, func_0021cca0(table, 0x1d));
-    func_0021d3b0(&base->slots1e30[0], func_0021cca0(table, 0x26));
-    func_0021d3b0(&base->slots1e30[1], func_0021cca0(table, 0x27));
-    func_0021e380(&base->slots1e30[2], func_0021cca0(table, 0x26), 2);
-    resource = func_0021cca0(table, 0x2c);
+    bpTexSetQuadFrame(&base->slot2130, bpTexGetFrame(table, 0x1d));
+    bpTexSetQuadFrame(&base->slots1e30[0], bpTexGetFrame(table, 0x26));
+    bpTexSetQuadFrame(&base->slots1e30[1], bpTexGetFrame(table, 0x27));
+    func_0021e380(&base->slots1e30[2], bpTexGetFrame(table, 0x26), 2);
+    resource = bpTexGetFrame(table, 0x2c);
     for (i = 0; i < 6; ++i) {
-        func_0021d3b0(&base->pairs[i].a, resource);
+        bpTexSetQuadFrame(&base->pairs[i].a, resource);
         func_0021e380(&base->pairs[i].b, resource, 1);
     }
 }
@@ -2786,11 +2805,11 @@ void func_002265d0(void)
         case 1:
         case 2:
         case 3:
-            frame = func_0021cca0(atlas, i + 0x1e);
+            frame = bpTexGetFrame(atlas, i + 0x1e);
             break;
         case 4:
         case 5:
-            frame = func_0021cca0(atlas, i + 0x1a);
+            frame = bpTexGetFrame(atlas, i + 0x1a);
             break;
         }
         x = origin.x;
@@ -2864,7 +2883,7 @@ void func_002265d0(void)
             rect[3] = shiftDown;
             break;
         }
-        func_0021d8e0(&panel->slots1530[i], rect);
+        bpTexSetQuadRect(&panel->slots1530[i], rect);
     }
     switch (panel->curTab) {
     case 3:
@@ -2891,29 +2910,29 @@ void func_002265d0(void)
     color[2] = (u8)(30.0f + 225.0f * slide);
     color[3] = (u8)(weight * (255.0f * (80.0f + 20.0f * slide) / 100.0f * fade));
     for (i = 0; i < 9; i++) {
-        func_0021d950(&panel->slots1530[i], color);
+        bpTexSetQuadColor(&panel->slots1530[i], color);
     }
-    frame = func_0021cca0(atlas, 0x26);
+    frame = bpTexGetFrame(atlas, 0x26);
     frameX = 20.0f + origin.x;
     rect[0] = frameX;
     y = 32.0f + origin.y;
     rect[1] = y - 3.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&panel->slots1e30[0], rect);
-    frame = func_0021cca0(atlas, 0x27);
+    bpTexSetQuadRect(&panel->slots1e30[0], rect);
+    frame = bpTexGetFrame(atlas, 0x27);
     rect[0] = frameX;
     rect[1] = 102.0f + origin.y + shiftDown;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&panel->slots1e30[1], rect);
-    frame = func_0021cca0(atlas, 0x26);
+    bpTexSetQuadRect(&panel->slots1e30[1], rect);
+    frame = bpTexGetFrame(atlas, 0x26);
     rect[0] = frameX;
     rect[1] = (16.0f + y) - 3.0f;
     rect[2] = (f32)frame->width;
     rect[3] = 57.0f + shiftDown;
-    func_0021d8e0(&panel->slots1e30[2], rect);
-    frame = func_0021cca0(atlas, 0x1d);
+    bpTexSetQuadRect(&panel->slots1e30[2], rect);
+    frame = bpTexGetFrame(atlas, 0x1d);
     thumbTop = (36.0f + origin.y + shiftUp) - 3.0f;
     thumbBottom = 91.0f + origin.y + shiftUp;
     rect[0] = 22.0f + origin.x;
@@ -2924,16 +2943,16 @@ void func_002265d0(void)
     }
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&panel->slot2130, rect);
+    bpTexSetQuadRect(&panel->slot2130, rect);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(255.0f * fade * weight);
     for (i = 0; i < 3; i++) {
-        func_0021d950(&panel->slots1e30[i], color);
+        bpTexSetQuadColor(&panel->slots1e30[i], color);
     }
-    func_0021d950(&panel->slot2130, color);
-    rowFrame = func_0021cca0(atlas, 0x2c);
+    bpTexSetQuadColor(&panel->slot2130, color);
+    rowFrame = bpTexGetFrame(atlas, 0x2c);
     for (j = 0; j < 6; j++) {
         rowX = 47.0f + origin.x;
         rowY = 43.0f + baseY;
@@ -2942,12 +2961,12 @@ void func_002265d0(void)
         rect[1] = y;
         rect[2] = (f32)rowFrame->width;
         rect[3] = (f32)rowFrame->height;
-        func_0021d8e0(&panel->pairs[j].a, rect);
+        bpTexSetQuadRect(&panel->pairs[j].a, rect);
         rect[0] = rowX + (f32)rowFrame->width;
         rect[1] = y;
         rect[2] = (f32)311;
         rect[3] = (f32)rowFrame->height;
-        func_0021d8e0(&panel->pairs[j].b, rect);
+        bpTexSetQuadRect(&panel->pairs[j].b, rect);
     }
     switch (panel->curTab) {
     case 2:
@@ -2976,8 +2995,8 @@ void func_002265d0(void)
     color[2] = 0xff;
     color[3] = (u8)(weight * (fade * (f32)(u32)bright));
     for (j = 0; j < 2; j++) {
-        func_0021d950(&panel->pairs[j].a, color);
-        func_0021d950(&panel->pairs[j].b, color);
+        bpTexSetQuadColor(&panel->pairs[j].a, color);
+        bpTexSetQuadColor(&panel->pairs[j].b, color);
     }
     bright = (u8)(255.0f * slide);
     color[0] = 0xff;
@@ -2985,8 +3004,8 @@ void func_002265d0(void)
     color[2] = 0xff;
     color[3] = (u8)(weight * (fade * (f32)(u32)bright));
     for (j = 2; j < 6; j++) {
-        func_0021d950(&panel->pairs[j].a, color);
-        func_0021d950(&panel->pairs[j].b, color);
+        bpTexSetQuadColor(&panel->pairs[j].a, color);
+        bpTexSetQuadColor(&panel->pairs[j].b, color);
     }
 }
 #pragma pop
@@ -3016,52 +3035,52 @@ void FUN_00227800(void)
     for (i = 0; i < 9; i++) {
         switch (i) {
         case 0: case 1: case 2: case 3:
-            resource = func_0021cca0(table0, i + 0x1e);
+            resource = bpTexGetFrame(table0, i + 0x1e);
             break;
         case 4: case 5:
-            resource = func_0021cca0(table0, i + 0x1a);
+            resource = bpTexGetFrame(table0, i + 0x1a);
             break;
         case 6:
-            resource = func_0021cca0(table0, 0x1f);
+            resource = bpTexGetFrame(table0, 0x1f);
             break;
         case 7:
-            resource = func_0021cca0(table0, 0x21);
+            resource = bpTexGetFrame(table0, 0x21);
             break;
         case 8:
-            resource = func_0021cca0(table0, 0x1f);
+            resource = bpTexGetFrame(table0, 0x1f);
             break;
         }
-        texture = func_0021cce0(resource);
+        texture = bpTexGetFrameRaster(resource);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texture);
         record = work->slots1530 + i;
         RwIm2DRenderTriangle((RwIm2DVertex *)record, 4, 0, 1, 2);
         RwIm2DRenderTriangle((RwIm2DVertex *)record, 4, 0, 2, 3);
     }
 
-    resource = func_0021cca0(table0, 0x26);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(resource));
+    resource = bpTexGetFrame(table0, 0x26);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(resource));
     RwIm2DRenderTriangle(work->slots1e30[0].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->slots1e30[0].vertices, 4, 0, 2, 3);
 
-    resource = func_0021cca0(table0, 0x27);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(resource));
+    resource = bpTexGetFrame(table0, 0x27);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(resource));
     RwIm2DRenderTriangle(work->slots1e30[1].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->slots1e30[1].vertices, 4, 0, 2, 3);
 
-    resource = func_0021cca0(table0, 0x26);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(resource));
+    resource = bpTexGetFrame(table0, 0x26);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(resource));
     RwIm2DRenderTriangle(work->slots1e30[2].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->slots1e30[2].vertices, 4, 0, 2, 3);
 
     if (work->curTab != 3 && work->listTotal > 4) {
-        resource = func_0021cca0(table0, 0x1d);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(resource));
+        resource = bpTexGetFrame(table0, 0x1d);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(resource));
         RwIm2DRenderTriangle(work->slot2130.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->slot2130.vertices, 4, 0, 2, 3);
     }
 
-    resource = func_0021cca0(table0, 0x2c);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(resource));
+    resource = bpTexGetFrame(table0, 0x2c);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(resource));
 
     switch (work->unk_7210) {
     case 0:
@@ -3099,20 +3118,20 @@ void FUN_00227D10(void)
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     base = (u8*)sBcmPanel;
     table = bpResGetTexture(0);
-    func_0021d3b0(base + 0x2e30, func_0021cca0(table, 0x1e));
-    func_0021d3b0(base + 0x2f30, func_0021cca0(table, 0x1f));
-    func_0021d3b0(base + 0x3030, func_0021cca0(table, 0x20));
-    func_0021d3b0(base + 0x3130, func_0021cca0(table, 0x21));
-    func_0021e380(base + 0x3230, func_0021cca0(table, 0x1e), 1);
-    func_0021e380(base + 0x3330, func_0021cca0(table, 0x1f), 1);
-    func_0021d3b0(base + 0x3730, func_0021cca0(table, 0x1d));
-    func_0021d3b0(base + 0x3430, func_0021cca0(table, 0x26));
-    func_0021d3b0(base + 0x3530, func_0021cca0(table, 0x27));
-    func_0021e380(base + 0x3630, func_0021cca0(table, 0x26), 2);
-    resource = func_0021cca0(table, 0x2c);
+    bpTexSetQuadFrame(base + 0x2e30, bpTexGetFrame(table, 0x1e));
+    bpTexSetQuadFrame(base + 0x2f30, bpTexGetFrame(table, 0x1f));
+    bpTexSetQuadFrame(base + 0x3030, bpTexGetFrame(table, 0x20));
+    bpTexSetQuadFrame(base + 0x3130, bpTexGetFrame(table, 0x21));
+    func_0021e380(base + 0x3230, bpTexGetFrame(table, 0x1e), 1);
+    func_0021e380(base + 0x3330, bpTexGetFrame(table, 0x1f), 1);
+    bpTexSetQuadFrame(base + 0x3730, bpTexGetFrame(table, 0x1d));
+    bpTexSetQuadFrame(base + 0x3430, bpTexGetFrame(table, 0x26));
+    bpTexSetQuadFrame(base + 0x3530, bpTexGetFrame(table, 0x27));
+    func_0021e380(base + 0x3630, bpTexGetFrame(table, 0x26), 2);
+    resource = bpTexGetFrame(table, 0x2c);
     for (i = 0; i < 5; ++i) {
         u8* record = base + (i << 9);
-        func_0021d3b0(record + 0x3830, resource);
+        bpTexSetQuadFrame(record + 0x3830, resource);
         func_0021e380(record + 0x3930, resource, 1);
     }
 }
@@ -3191,11 +3210,11 @@ void func_00227f30(void)
         case 1:
         case 2:
         case 3:
-            frame = func_0021cca0(atlas, i + 0x1e);
+            frame = bpTexGetFrame(atlas, i + 0x1e);
             break;
         case 4:
         case 5:
-            frame = func_0021cca0(atlas, i + 0x1a);
+            frame = bpTexGetFrame(atlas, i + 0x1a);
             break;
         }
         x = origin.x;
@@ -3244,7 +3263,7 @@ void func_00227f30(void)
             rect[3] = (f32)frame->height;
             break;
         }
-        func_0021d8e0(&panel->slots2e30[i], rect);
+        bpTexSetQuadRect(&panel->slots2e30[i], rect);
     }
     switch (panel->curTab) {
     case 2:
@@ -3289,29 +3308,29 @@ void func_00227f30(void)
     color[2] = 0xff;
     color[3] = alpha;
     for (i = 0; i < 6; i++) {
-        func_0021d950(&panel->slots2e30[i], color);
+        bpTexSetQuadColor(&panel->slots2e30[i], color);
     }
-    frame = func_0021cca0(atlas, 0x26);
+    frame = bpTexGetFrame(atlas, 0x26);
     frameX = 20.0f + origin.x;
     rect[0] = frameX;
     y = 32.0f + origin.y;
     rect[1] = y;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&panel->slots3430[0], rect);
-    frame = func_0021cca0(atlas, 0x27);
+    bpTexSetQuadRect(&panel->slots3430[0], rect);
+    frame = bpTexGetFrame(atlas, 0x27);
     rect[0] = frameX;
     rect[1] = 102.0f + origin.y;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&panel->slots3430[1], rect);
-    frame = func_0021cca0(atlas, 0x26);
+    bpTexSetQuadRect(&panel->slots3430[1], rect);
+    frame = bpTexGetFrame(atlas, 0x26);
     rect[0] = frameX;
     rect[1] = 16.0f + y;
     rect[2] = (f32)frame->width;
     rect[3] = 54.0f;
-    func_0021d8e0(&panel->slots3430[2], rect);
-    frame = func_0021cca0(atlas, 0x1d);
+    bpTexSetQuadRect(&panel->slots3430[2], rect);
+    frame = bpTexGetFrame(atlas, 0x1d);
     thumbTop = (36.0f + origin.y) - 3.0f;
     thumbBottom = (91.0f + origin.y) - 3.0f;
     rect[0] = 22.0f + origin.x;
@@ -3337,10 +3356,10 @@ void func_00227f30(void)
     }
     color[3] = (u8)(255.0f * fade * weight);
     for (i = 0; i < 3; i++) {
-        func_0021d950(&panel->slots3430[i], color);
+        bpTexSetQuadColor(&panel->slots3430[i], color);
     }
-    func_0021d950(&panel->slot3730, color);
-    rowFrame = func_0021cca0(atlas, 0x2c);
+    bpTexSetQuadColor(&panel->slot3730, color);
+    rowFrame = bpTexGetFrame(atlas, 0x2c);
     for (j = 0; j < 4; j++) {
         rowX = 47.0f + origin.x;
         listY = 43.0f + rowY;
@@ -3349,12 +3368,12 @@ void func_00227f30(void)
         rect[1] = y;
         rect[2] = (f32)rowFrame->width;
         rect[3] = (f32)rowFrame->height;
-        func_0021d8e0(&panel->pairs3830[j].a, rect);
+        bpTexSetQuadRect(&panel->pairs3830[j].a, rect);
         rect[0] = rowX + (f32)rowFrame->width;
         rect[1] = y;
         rect[2] = 276.0f;
         rect[3] = (f32)rowFrame->height;
-        func_0021d8e0(&panel->pairs3830[j].b, rect);
+        bpTexSetQuadRect(&panel->pairs3830[j].b, rect);
     }
     color[0] = 0xff;
     color[1] = 0xff;
@@ -3371,8 +3390,8 @@ void func_00227f30(void)
             break;
         }
         color[3] = (u8)(255.0f * fade * weight);
-        func_0021d950(&panel->pairs3830[j].a, color);
-        func_0021d950(&panel->pairs3830[j].b, color);
+        bpTexSetQuadColor(&panel->pairs3830[j].a, color);
+        bpTexSetQuadColor(&panel->pairs3830[j].b, color);
     }
 }
 #pragma pop
@@ -3401,11 +3420,11 @@ void FUN_002289B0(void)
 
     for (i = 0; i < 6; ++i) {
         if (i < 4) {
-            resource = func_0021cca0(table0, i + 0x1e);
+            resource = bpTexGetFrame(table0, i + 0x1e);
         } else {
-            resource = func_0021cca0(table0, i + 0x1a);
+            resource = bpTexGetFrame(table0, i + 0x1a);
         }
-        texture = func_0021cce0(resource);
+        texture = bpTexGetFrameRaster(resource);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texture);
 
         target = work + i * 0x100 + 0x2e30;
@@ -3413,30 +3432,30 @@ void FUN_002289B0(void)
         RwIm2DRenderTriangle((RwIm2DVertex *)((u32*)target), 4, 0, 2, 3);
     }
 
-    resource = func_0021cca0(table0, 0x26);
+    resource = bpTexGetFrame(table0, 0x26);
     setState2 = &rwGlobals.device.setRenderState;
-    texture = func_0021cce0(resource);
+    texture = bpTexGetFrameRaster(resource);
     (*setState2)(rwRENDERSTATETEXTURERASTER, texture);
 
     RwIm2DRenderTriangle((RwIm2DVertex *)((u32*)(work + 0x3430)), 4, 0, 1, 2);
     RwIm2DRenderTriangle((RwIm2DVertex *)((u32*)(work + 0x3430)), 4, 0, 2, 3);
 
-    resource = func_0021cca0(table0, 0x27);
-    texture = func_0021cce0(resource);
+    resource = bpTexGetFrame(table0, 0x27);
+    texture = bpTexGetFrameRaster(resource);
     (*setState2)(rwRENDERSTATETEXTURERASTER, texture);
 
     RwIm2DRenderTriangle((RwIm2DVertex *)((u32*)(work + 0x3530)), 4, 0, 1, 2);
     RwIm2DRenderTriangle((RwIm2DVertex *)((u32*)(work + 0x3530)), 4, 0, 2, 3);
 
-    resource = func_0021cca0(table0, 0x26);
-    texture = func_0021cce0(resource);
+    resource = bpTexGetFrame(table0, 0x26);
+    texture = bpTexGetFrameRaster(resource);
     (*setState2)(rwRENDERSTATETEXTURERASTER, texture);
 
     RwIm2DRenderTriangle((RwIm2DVertex *)((u32*)(work + 0x3630)), 4, 0, 1, 2);
     RwIm2DRenderTriangle((RwIm2DVertex *)((u32*)(work + 0x3630)), 4, 0, 2, 3);
 
-    resource = func_0021cca0(table0, 0x2c);
-    texture = func_0021cce0(resource);
+    resource = bpTexGetFrame(table0, 0x2c);
+    texture = bpTexGetFrameRaster(resource);
     (*setState2)(rwRENDERSTATETEXTURERASTER, texture);
 
     for (j = 0; j < 4; ++j) {
@@ -3450,8 +3469,8 @@ void FUN_002289B0(void)
         RwIm2DRenderTriangle((RwIm2DVertex *)((u32*)target2), 4, 0, 2, 3);
     }
 
-    resource = func_0021cca0(table0, 0x23);
-    texture = func_0021cce0(resource);
+    resource = bpTexGetFrame(table0, 0x23);
+    texture = bpTexGetFrameRaster(resource);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texture);
 
     RwIm2DRenderTriangle((RwIm2DVertex *)((u32*)(work + 0x4230)), 4, 0, 1, 2);
@@ -3531,29 +3550,29 @@ void func_00228e40(void)
     rowFade = tabFade * rowVisibility;
     detailFade = 1.0f - rowFade;
 
-    frame = func_0021cca0(panelAtlas, 0x23);
+    frame = bpTexGetFrame(panelAtlas, 0x23);
     rect[0] = 47.0f + origin->x;
     rect[1] = 19.0f + origin->y +
               (f32)((work->listSelected - work->listScroll) * 26);
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->slotC, rect);
+    bpTexSetQuadRect(&work->slotC, rect);
 
-    frame = func_0021cca0(panelAtlas, 0x23);
+    frame = bpTexGetFrame(panelAtlas, 0x23);
     rect[0] = 47.0f + origin->x + (f32)frame->width;
     rect[1] = 19.0f + origin->y +
               (f32)((work->listSelected - work->listScroll) * 26);
     rect[2] = 312.0f;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->slotD, rect);
+    bpTexSetQuadRect(&work->slotD, rect);
 
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     scaledAlpha = 255.0f * rowFade * weight;
     color[3] = (u8)scaledAlpha;
-    func_0021d950(&work->slotC, color);
-    func_0021d950(&work->slotD, color);
+    bpTexSetQuadColor(&work->slotC, color);
+    bpTexSetQuadColor(&work->slotD, color);
 
     rowIndex = 0;
     dimmedColor = ((u8)scaledAlpha * 50 / 100) | 0xffffff00u;
@@ -3562,7 +3581,7 @@ void func_00228e40(void)
     for (; rowIndex < work->recordCount; ++rowIndex) {
         record = &records[rowIndex];
 
-        frame = func_0021cca0(badgeAtlas, 0x2b);
+        frame = bpTexGetFrame(badgeAtlas, 0x2b);
         label = record->label;
         rect[0] = 65.0f + origin->x + (f32)frame->width;
         labelY = rowIndex * 26;
@@ -3580,10 +3599,10 @@ void func_00228e40(void)
 
         switch (record->state) {
         case 0:
-            frame = func_0021cca0(panelAtlas, 0x30);
+            frame = bpTexGetFrame(panelAtlas, 0x30);
             break;
         case 1:
-            frame = func_0021cca0(panelAtlas, 0x31);
+            frame = bpTexGetFrame(panelAtlas, 0x31);
             break;
         }
         rect[0] = (f32)327 + origin->x;
@@ -3592,13 +3611,13 @@ void func_00228e40(void)
         rect[1] = 32.0f + origin->y + (f32)iconY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(&record->icon, rect);
+        bpTexSetQuadRect(&record->icon, rect);
 
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)scaledAlpha;
-        func_0021d950(&record->icon, color);
+        bpTexSetQuadColor(&record->icon, color);
 
         rect[0] = (f32)281 + origin->x;
         rect[1] = 30.0f + origin->y + (f32)iconY;
@@ -3615,16 +3634,16 @@ void func_00228e40(void)
             color[2] = 0x5a;
         }
         color[3] = (u8)scaledAlpha;
-        func_0021d950(&record->cost[0], color);
-        func_0021d950(&record->cost[1], color);
-        func_0021d950(&record->cost[2], color);
+        bpTexSetQuadColor(&record->cost[0], color);
+        bpTexSetQuadColor(&record->cost[1], color);
+        bpTexSetQuadColor(&record->cost[2], color);
 
-        frame = func_0021cca0(badgeAtlas, 0x2b);
+        frame = bpTexGetFrame(badgeAtlas, 0x2b);
         rect[0] = 56.0f + origin->x;
         rect[1] = 16.0f + origin->y + (f32)labelY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(&record->badge, rect);
+        bpTexSetQuadRect(&record->badge, rect);
 
         current = work->listSelected - work->listScroll;
         if (rowIndex == current) {
@@ -3637,7 +3656,7 @@ void func_00228e40(void)
             color[2] = 0x50;
         }
         color[3] = (u8)scaledAlpha;
-        func_0021d950(&record->badge, color);
+        bpTexSetQuadColor(&record->badge, color);
     }
 
     switch (work->unk_4644) {
@@ -3646,7 +3665,7 @@ void func_00228e40(void)
 
         detail = &work->single.a;
 
-        frame = func_0021cca0(badgeAtlas, 0x2b);
+        frame = bpTexGetFrame(badgeAtlas, 0x2b);
         label = detail->label;
         rect[0] = 65.0f + origin->x + (f32)frame->width;
         baseY = 19.0f + origin->y;
@@ -3660,10 +3679,10 @@ void func_00228e40(void)
 
         switch (detail->state) {
         case 0:
-            frame = func_0021cca0(panelAtlas, 0x30);
+            frame = bpTexGetFrame(panelAtlas, 0x30);
             break;
         case 1:
-            frame = func_0021cca0(panelAtlas, 0x31);
+            frame = bpTexGetFrame(panelAtlas, 0x31);
             break;
         }
         rect[0] = (f32)327 + origin->x;
@@ -3672,7 +3691,7 @@ void func_00228e40(void)
         rect[1] = baseY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(&detail->icon, rect);
+        bpTexSetQuadRect(&detail->icon, rect);
 
         color[0] = 0xff;
         color[1] = 0xff;
@@ -3681,7 +3700,7 @@ void func_00228e40(void)
         detailAlpha *= detailFade;
         detailAlpha *= weight;
         color[3] = (u8)detailAlpha;
-        func_0021d950(&detail->icon, color);
+        bpTexSetQuadColor(&detail->icon, color);
 
         rect[0] = (f32)281 + origin->x;
         baseY = 31.0f + origin->y;
@@ -3693,24 +3712,24 @@ void func_00228e40(void)
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)detailAlpha;
-        func_0021d950(&detail->cost[0], color);
-        func_0021d950(&detail->cost[1], color);
-        func_0021d950(&detail->cost[2], color);
+        bpTexSetQuadColor(&detail->cost[0], color);
+        bpTexSetQuadColor(&detail->cost[1], color);
+        bpTexSetQuadColor(&detail->cost[2], color);
 
-        frame = func_0021cca0(badgeAtlas, 0x2b);
+        frame = bpTexGetFrame(badgeAtlas, 0x2b);
         rect[0] = 56.0f + origin->x;
         baseY = 16.0f + origin->y;
         baseY += 77.0f;
         rect[1] = baseY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(&detail->badge, rect);
+        bpTexSetQuadRect(&detail->badge, rect);
 
         color[0] = frame->corners[0].red;
         color[1] = frame->corners[0].green;
         color[2] = frame->corners[0].blue;
         color[3] = (u8)detailAlpha;
-        func_0021d950(&detail->badge, color);
+        bpTexSetQuadColor(&detail->badge, color);
         break;
     }
     }
@@ -3736,9 +3755,9 @@ void func_00229b40(void)
     commandAtlas = bpResGetTexture(0);
     skillAtlas = bpResGetTexture(6);
     records = work->records.a;
-    frame = func_0021cca0(commandAtlas, 0x23);
+    frame = bpTexGetFrame(commandAtlas, 0x23);
     setBackdrop = &rwGlobals.device.setRenderState;
-    raster = func_0021cce0(frame);
+    raster = bpTexGetFrameRaster(frame);
     (*setBackdrop)(rwRENDERSTATETEXTURERASTER, raster);
     RwIm2DRenderTriangle(work->slotC.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->slotC.vertices, 4, 0, 2, 3);
@@ -3752,13 +3771,13 @@ void func_00229b40(void)
         costKind = record->state;
         switch (costKind) {
         case 0:
-            frame = func_0021cca0(commandAtlas, 0x30);
+            frame = bpTexGetFrame(commandAtlas, 0x30);
             break;
         case 1:
-            frame = func_0021cca0(commandAtlas, 0x31);
+            frame = bpTexGetFrame(commandAtlas, 0x31);
             break;
         }
-        (*setBackdrop)(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+        (*setBackdrop)(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         if (rowIndex == work->listSelected - work->listScroll) {
             RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
             RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
@@ -3777,8 +3796,8 @@ void func_00229b40(void)
         RwIm2DRenderTriangle(record->cost[1].vertices, 4, 0, 2, 3);
         RwIm2DRenderTriangle(record->cost[2].vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(record->cost[2].vertices, 4, 0, 2, 3);
-        frame = func_0021cca0(skillAtlas, 0x2b);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+        frame = bpTexGetFrame(skillAtlas, 0x2b);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         RwIm2DRenderTriangle(record->badge.vertices, 4, 0, 1, 2);
@@ -3795,13 +3814,13 @@ void func_00229b40(void)
         costKind = record->state;
         switch (costKind) {
         case 0:
-            frame = func_0021cca0(commandAtlas, 0x30);
+            frame = bpTexGetFrame(commandAtlas, 0x30);
             break;
         case 1:
-            frame = func_0021cca0(commandAtlas, 0x31);
+            frame = bpTexGetFrame(commandAtlas, 0x31);
             break;
         }
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
         RwIm2DRenderTriangle(record->icon.vertices, 4, 0, 1, 2);
@@ -3815,7 +3834,7 @@ void func_00229b40(void)
         RwIm2DRenderTriangle(record->cost[1].vertices, 4, 0, 2, 3);
         RwIm2DRenderTriangle(record->cost[2].vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(record->cost[2].vertices, 4, 0, 2, 3);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(skillAtlas, 0x2b)));
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(skillAtlas, 0x2b)));
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         RwIm2DRenderTriangle(record->badge.vertices, 4, 0, 1, 2);
@@ -3900,36 +3919,36 @@ void func_0022a2b0(void)
     rowFade = tabFade * rowVisibility;
     detailFade = 1.0f - rowFade;
 
-    frame = func_0021cca0(panelAtlas, 0x23);
+    frame = bpTexGetFrame(panelAtlas, 0x23);
     rect[0] = 47.0f + origin->x;
     rect[1] = 19.0f + origin->y +
               (f32)((work->listSelected - work->listScroll) * 26);
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->slotC, rect);
+    bpTexSetQuadRect(&work->slotC, rect);
 
-    frame = func_0021cca0(panelAtlas, 0x23);
+    frame = bpTexGetFrame(panelAtlas, 0x23);
     rect[0] = 47.0f + origin->x + (f32)frame->width;
     rect[1] = 19.0f + origin->y +
               (f32)((work->listSelected - work->listScroll) * 26);
     rect[2] = 312.0f;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->slotD, rect);
+    bpTexSetQuadRect(&work->slotD, rect);
 
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     scaledAlpha = 255.0f * rowFade * weight;
     color[3] = (u8)scaledAlpha;
-    func_0021d950(&work->slotC, color);
-    func_0021d950(&work->slotD, color);
+    bpTexSetQuadColor(&work->slotC, color);
+    bpTexSetQuadColor(&work->slotD, color);
 
     rowIndex = 0;
     selectedColor = (u32)scaledAlpha | 0xffffff00u;
     unselectedColor = (u32)scaledAlpha | 0xcccccc00u;
     for (; rowIndex < work->recordCount; ++rowIndex) {
         record = &records[rowIndex];
-        frame = func_0021cca0(badgeAtlas, 0x1a);
+        frame = bpTexGetFrame(badgeAtlas, 0x1a);
         label = record->label;
         rect[0] = 65.0f + origin->x + (f32)frame->width;
         labelY = rowIndex * 26;
@@ -3942,20 +3961,20 @@ void func_0022a2b0(void)
         frFontSetLinePosition(label, (s32)rect[0] * 16, (s32)rect[1] * 8);
         thunk_FUN_003b0e54(label, textColor);
 
-        frame = func_0021cca0(panelAtlas, 0x28);
+        frame = bpTexGetFrame(panelAtlas, 0x28);
         rect[0] = 294.0f + origin->x;
         iconY = rowIndex;
         iconY *= 26;
         rect[1] = 31.0f + origin->y + (f32)iconY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(&record->icon, rect);
+        bpTexSetQuadRect(&record->icon, rect);
 
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)scaledAlpha;
-        func_0021d950(&record->icon, color);
+        bpTexSetQuadColor(&record->icon, color);
 
         rect[0] = (f32)315 + origin->x;
         rect[1] = 29.0f + origin->y + (f32)iconY;
@@ -3972,16 +3991,16 @@ void func_0022a2b0(void)
             color[2] = 0x5a;
         }
         color[3] = (u8)scaledAlpha;
-        func_0021d950(&record->text, color);
-        func_0021d950(&record->value, color);
-        func_0021d950(&record->badge, color);
+        bpTexSetQuadColor(&record->text, color);
+        bpTexSetQuadColor(&record->value, color);
+        bpTexSetQuadColor(&record->badge, color);
 
-        frame = func_0021cca0(badgeAtlas, 0x1a);
+        frame = bpTexGetFrame(badgeAtlas, 0x1a);
         rect[0] = 56.0f + origin->x;
         rect[1] = 16.0f + origin->y + (f32)labelY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(&record->badge, rect);
+        bpTexSetQuadRect(&record->badge, rect);
 
         current = work->listSelected - work->listScroll;
         if (rowIndex == current) {
@@ -3994,7 +4013,7 @@ void func_0022a2b0(void)
             color[2] = 0x50;
         }
         color[3] = (u8)scaledAlpha;
-        func_0021d950(&record->badge, color);
+        bpTexSetQuadColor(&record->badge, color);
     }
 
     switch (work->unk_4644) {
@@ -4004,7 +4023,7 @@ void func_0022a2b0(void)
 
         detail = &work->single.b;
 
-        frame = func_0021cca0(badgeAtlas, 0x1a);
+        frame = bpTexGetFrame(badgeAtlas, 0x1a);
         label = detail->label;
         rect[0] = 65.0f + origin->x + (f32)frame->width;
         baseY = 19.0f + origin->y;
@@ -4015,20 +4034,20 @@ void func_0022a2b0(void)
         frFontSetLinePosition(label, (s32)rect[0] * 16, (s32)rect[1] * 8);
         thunk_FUN_003b0e54(label, textColor);
 
-        frame = func_0021cca0(panelAtlas, 0x28);
+        frame = bpTexGetFrame(panelAtlas, 0x28);
         rect[0] = 294.0f + origin->x;
         baseY = 33.0f + origin->y;
         baseY += 77.0f;
         rect[1] = baseY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(&detail->icon, rect);
+        bpTexSetQuadRect(&detail->icon, rect);
 
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)detailAlpha;
-        func_0021d950(&detail->icon, color);
+        bpTexSetQuadColor(&detail->icon, color);
 
         rect[0] = (f32)315 + origin->x;
         baseY = 31.0f + origin->y;
@@ -4040,24 +4059,24 @@ void func_0022a2b0(void)
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)detailAlpha;
-        func_0021d950(&detail->text, color);
-        func_0021d950(&detail->value, color);
-        func_0021d950(&detail->badge, color);
+        bpTexSetQuadColor(&detail->text, color);
+        bpTexSetQuadColor(&detail->value, color);
+        bpTexSetQuadColor(&detail->badge, color);
 
-        frame = func_0021cca0(badgeAtlas, 0x1a);
+        frame = bpTexGetFrame(badgeAtlas, 0x1a);
         rect[0] = 56.0f + origin->x;
         baseY = 16.0f + origin->y;
         baseY += 77.0f;
         rect[1] = baseY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(&detail->badge, rect);
+        bpTexSetQuadRect(&detail->badge, rect);
 
         color[0] = frame->corners[0].red;
         color[1] = frame->corners[0].green;
         color[2] = frame->corners[0].blue;
         color[3] = (u8)detailAlpha;
-        func_0021d950(&detail->badge, color);
+        bpTexSetQuadColor(&detail->badge, color);
         break;
     }
     }
@@ -4091,9 +4110,9 @@ void func_0022ae80(void)
     commandTextures = bpResGetTexture(0);
     badgeTextures = bpResGetTexture(6);
     records = work->records.b;
-    frame = func_0021cca0(commandTextures, 0x23);
+    frame = bpTexGetFrame(commandTextures, 0x23);
     setBackdropTexture = &rwGlobals.device.setRenderState;
-    texture = func_0021cce0(frame);
+    texture = bpTexGetFrameRaster(frame);
     (*setBackdropTexture)(rwRENDERSTATETEXTURERASTER, texture);
     RwIm2DRenderTriangle(work->slotC.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->slotC.vertices, 4, 0, 2, 3);
@@ -4104,9 +4123,9 @@ void func_0022ae80(void)
         record = &records[i];
         FUN_003b1360(record->label, 1, 0);
 
-        frame = func_0021cca0(commandTextures, 0x28);
+        frame = bpTexGetFrame(commandTextures, 0x28);
         setRowTexture = &rwGlobals.device.setRenderState;
-        texture = func_0021cce0(frame);
+        texture = bpTexGetFrameRaster(frame);
         (*setRowTexture)(rwRENDERSTATETEXTURERASTER, texture);
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
@@ -4127,8 +4146,8 @@ void func_0022ae80(void)
         RwIm2DRenderTriangle(record->badge.vertices, 4, 0, 2, 3);
 
         /* Use the backdrop binding for the row's badge texture. */
-        frame = func_0021cca0(badgeTextures, 0x1a);
-        texture = func_0021cce0(frame);
+        frame = bpTexGetFrame(badgeTextures, 0x1a);
+        texture = bpTexGetFrameRaster(frame);
         (*setBackdropTexture)(rwRENDERSTATETEXTURERASTER, texture);
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
@@ -4141,9 +4160,9 @@ void func_0022ae80(void)
         detail = &work->single.b;
         FUN_003b1360(work->single.b.label, 1, 0);
 
-        frame = func_0021cca0(commandTextures, 0x28);
+        frame = bpTexGetFrame(commandTextures, 0x28);
         setDetailTexture = &rwGlobals.device.setRenderState;
-        texture = func_0021cce0(frame);
+        texture = bpTexGetFrameRaster(frame);
         (*setDetailTexture)(rwRENDERSTATETEXTURERASTER, texture);
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
@@ -4161,8 +4180,8 @@ void func_0022ae80(void)
         RwIm2DRenderTriangle(detail->badge.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(detail->badge.vertices, 4, 0, 2, 3);
 
-        frame = func_0021cca0(badgeTextures, 0x1a);
-        texture = func_0021cce0(frame);
+        frame = bpTexGetFrame(badgeTextures, 0x1a);
+        texture = bpTexGetFrameRaster(frame);
         (*setDetailTexture)(rwRENDERSTATETEXTURERASTER, texture);
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
@@ -4174,7 +4193,7 @@ void func_0022ae80(void)
 #pragma pop
 
 // FUN_0022b4e0
-u32 bcmPanel0022b4e0(void)
+u32 bcmPanelIsTransitioning(void)
 {
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     return sBcmPanel->flags & 2;
@@ -4199,8 +4218,8 @@ void bcmPanel0022b580(void)
     panel = sBcmPanel;
     table = bpResGetTexture(0);
     for (i = 0; i < 3; i++) {
-        frame = func_0021cca0(table, i + 0x3e);
-        func_0021d3b0(&panel->slotsE[i], frame);
+        frame = bpTexGetFrame(table, i + 0x3e);
+        bpTexSetQuadFrame(&panel->slotsE[i], frame);
     }
 }
 
@@ -4233,7 +4252,7 @@ void FUN_0022B630(void)
     skillAtlas = bpResGetTexture(6);
     weight = work->weight;
     for (iconIndex = 0; iconIndex < 3; iconIndex++) {
-        icon = func_0021cca0(commandAtlas, iconIndex + 0x3e);
+        icon = bpTexGetFrame(commandAtlas, iconIndex + 0x3e);
         tab = work->curTab;
         switch (tab) {
         case 0:
@@ -4276,7 +4295,7 @@ void FUN_0022B630(void)
         rect[2] = (f32)icon->width;
         rect[3] = (f32)icon->height;
         iconSlot = &work->slotsE[iconIndex];
-        func_0021d8e0(iconSlot, rect);
+        bpTexSetQuadRect(iconSlot, rect);
         for (cornerIndex = 0; cornerIndex < 4; cornerIndex++) {
             BpTexColor* dest;
             const BpTexColor* source;
@@ -4288,7 +4307,7 @@ void FUN_0022B630(void)
             frameAlpha = source->alpha;
             dest->alpha = (u8)((f32)frameAlpha * weight);
         }
-        func_0021dd60(iconSlot, corners);
+        bpTexSetQuadCornerColors(iconSlot, corners);
     }
     labelColor[0] = 0xc6;
     labelColor[1] = 0xca;
@@ -4330,17 +4349,17 @@ void FUN_0022B630(void)
             u32 frameId;
             const BpTexFrameData* frame;
             frameId = work->unk_68f4 + 0x20;
-            frame = func_0021cca0(skillAtlas, frameId);
+            frame = bpTexGetFrame(skillAtlas, frameId);
             rect[0] = 161.0f;
             rect[1] = 380.0f;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            func_0021d8e0(&work->slot6900, rect);
+            bpTexSetQuadRect(&work->slot6900, rect);
             labelColor[0] = 0x8c;
             labelColor[1] = 0x96;
             labelColor[2] = 0xb4;
             labelColor[3] = (u8)(255.0f * weight);
-            func_0021d950(&work->slot6900, labelColor);
+            bpTexSetQuadColor(&work->slot6900, labelColor);
         }
         break;
     case 3:
@@ -4419,8 +4438,8 @@ void FUN_0022BCF0(void)
     if (flag != 0) {
         FUN_003b1360(work->ownedLayout, 1, 0);
         if (work->unk_68f8 != 0) {
-            resource = func_0021cca0(table6, work->unk_68f4 + 0x20);
-            texture = func_0021cce0(resource);
+            resource = bpTexGetFrame(table6, work->unk_68f4 + 0x20);
+            texture = bpTexGetFrameRaster(resource);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texture);
             RpSkyRenderStateSet(3, (void*)0x717fb);
             RpSkyRenderStateSet(2, (void*)0x44);
@@ -4434,8 +4453,11 @@ void FUN_0022BCF0(void)
  * and capacity before the unsigned formatter call (nd 11 -> 0). */
 #pragma push
 #pragma opt_dead_assignments off
+/* Show the confirmed skill's panel (single record, layout a).
+ * Builds the 'single' record (layout a: label, cost digits with bpIFontSetNumber, frames of atlases 0 and 6) of the
+ * confirmed skill. */
 // FUN_0022BF60
-void FUN_0022BF60(void)
+void bcmPanelShowConfirmedSkill(void)
 {
     BcmPanel* base;
     BcmPanelRecordA* slot;
@@ -4451,24 +4473,26 @@ void FUN_0022BF60(void)
     slot = &base->single.a;
     switch (slot->state) {
     case 0:
-        resource = func_0021cca0(table0, 0x30);
+        resource = bpTexGetFrame(table0, 0x30);
         break;
     case 1:
-        resource = func_0021cca0(table0, 0x31);
+        resource = bpTexGetFrame(table0, 0x31);
         break;
     }
-    func_0021d3b0(&slot->icon, resource);
+    bpTexSetQuadFrame(&slot->icon, resource);
     {
         BcmPanelSlot* glyphs = slot->cost;
         s32 capacity = ARRAY_SIZE(slot->cost);
-        bpIFont00238980(glyphs, capacity, slot->costValue, 1);
+        bpIFontSetNumber(glyphs, capacity, slot->costValue, 1);
     }
-    resource = func_0021cca0(table6, 0x2b);
-    func_0021d3b0(&slot->badge, resource);
+    resource = bpTexGetFrame(table6, 0x2b);
+    bpTexSetQuadFrame(&slot->badge, resource);
     base->unk_4644 = 3;
 }
 #pragma pop
 
+/* Hide the confirmed skill's panel (clears the single-record tag).
+ * sBcmPanel->unk_4644 = 0 (the tag of the 'single' record union). */
 // FUN_0022C0A0
 void FUN_0022C0A0(void)
 {
@@ -4541,6 +4565,8 @@ void FUN_0022C0A0(void)
  * and their capacity before the unsigned formatter call (nd 11 -> 0). */
 #pragma push
 #pragma opt_dead_assignments off
+/* Show the confirmed item's panel (single record, layout b).
+ * The same for the confirmed item (single record, layout b with the item count). */
 // FUN_0022C0E0
 void FUN_0022C0E0(void)
 {
@@ -4555,15 +4581,15 @@ void FUN_0022C0E0(void)
     table6 = bpResGetTexture(6);
     FUN_0022C210();
     slot = &base->single.b;
-    func_0021d3b0(&slot->icon,
-                 func_0021cca0(table0, 0x28));
+    bpTexSetQuadFrame(&slot->icon,
+                 bpTexGetFrame(table0, 0x28));
     {
         BcmPanelSlot* digits = &slot->text;
         s32 capacity = 2;
-        bpIFont00238980(digits, capacity, slot->itemCount, 1);
+        bpIFontSetNumber(digits, capacity, slot->itemCount, 1);
     }
-    func_0021d3b0(&slot->badge,
-                 func_0021cca0(table6, 0x1a));
+    bpTexSetQuadFrame(&slot->badge,
+                 bpTexGetFrame(table6, 0x1a));
     base->unk_4644 = 4;
 }
 #pragma pop
@@ -4585,11 +4611,11 @@ void FUN_0022C210(void)
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     base = (u8*)sBcmPanel;
     table = bpResGetTexture(0);
-    resource = func_0021cca0(table, 0x42);
-    func_0021d3b0(base + 0x6a00, resource);
+    resource = bpTexGetFrame(table, 0x42);
+    bpTexSetQuadFrame(base + 0x6a00, resource);
     func_0021e380(base + 0x6b00, resource, 1);
-    func_0021d3b0(base + 0x6c00,
-                 func_0021cca0(table, 0x43));
+    bpTexSetQuadFrame(base + 0x6c00,
+                 bpTexGetFrame(table, 0x43));
 }
 
 // FUN_0022C2D0
@@ -4607,43 +4633,43 @@ void func_0022c2d0(void)
     table0 = bpResGetTexture(0);
     weight = work->weight;
 
-    frame = (BpTexFrameData*)func_0021cca0(table0, 0x42);
+    frame = (BpTexFrameData*)bpTexGetFrame(table0, 0x42);
     rect[0] = 57.0f;
     rect[1] = (f32)0x13d;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->slot6a00, rect);
+    bpTexSetQuadRect(&work->slot6a00, rect);
 
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(255.0f * weight);
-    func_0021d950(&work->slot6a00, color);
+    bpTexSetQuadColor(&work->slot6a00, color);
 
     rect[0] = 57.0f + (f32)frame->width;
     rect[1] = (f32)0x13d;
     rect[2] = 133.0f;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->slot6b00, rect);
+    bpTexSetQuadRect(&work->slot6b00, rect);
 
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(255.0f * weight);
-    func_0021d950(&work->slot6b00, color);
+    bpTexSetQuadColor(&work->slot6b00, color);
 
-    frame = (BpTexFrameData*)func_0021cca0(table0, 0x43);
+    frame = (BpTexFrameData*)bpTexGetFrame(table0, 0x43);
     rect[0] = 400.0f;
     rect[1] = (f32)0x13d;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->slot6c00, rect);
+    bpTexSetQuadRect(&work->slot6c00, rect);
 
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(255.0f * weight);
-    func_0021d950(&work->slot6c00, color);
+    bpTexSetQuadColor(&work->slot6c00, color);
 }
 
 
@@ -4659,8 +4685,8 @@ void FUN_0022C5A0(void)
     void*resource;
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     base = (u8*)sBcmPanel;
-    resource = func_0021cca0(bpResGetTexture(0), 0x42);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(resource));
+    resource = bpTexGetFrame(bpResGetTexture(0), 0x42);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(resource));
     RpSkyRenderStateSet(3, (void*)0x717fb);
     RpSkyRenderStateSet(2, (void*)0x44);
     RwIm2DRenderTriangle((RwIm2DVertex *)((u32*)(base + 0x6a00)), 4, 0, 1, 2);
@@ -4673,6 +4699,9 @@ void FUN_0022C5A0(void)
 
 
 
+/* Initialise a party member's status panel (quads, origin 100,100, party id).
+ * Flags = 0, originX = originY = 100, partyId = the pc id, portrait frames of func_0021c450(pcId) set into
+ * frameQuad[], condition/HP/SP quads. */
 // FUN_0022c720
 void func_0022c720(BppPanelWork* object, u32 style)
 {
@@ -4685,16 +4714,16 @@ void func_0022c720(BppPanelWork* object, u32 style)
     object->originY = 100.0f;
     object->partyId = (u16)style;
     resource = func_0021c450(style);
-    func_0021d3b0(&object->frameQuad[0],
-                 func_0021cca0(resource, 0));
-    resource = func_0021cca0(resource, 1);
-    func_0021d3b0(&object->frameQuad[1], resource);
-    func_0021d3b0(&object->frameQuad[2], resource);
-    func_0021d3b0(&object->frameQuad[3], resource);
-    func_0021d3b0(&object->frameQuad[4], resource);
-    resource = func_0021cca0(table, 0xa);
-    func_0021d3b0(&object->meterQuad, resource);
-    func_0021d3b0(&object->meterShadeQuad, resource);
+    bpTexSetQuadFrame(&object->frameQuad[0],
+                 bpTexGetFrame(resource, 0));
+    resource = bpTexGetFrame(resource, 1);
+    bpTexSetQuadFrame(&object->frameQuad[1], resource);
+    bpTexSetQuadFrame(&object->frameQuad[2], resource);
+    bpTexSetQuadFrame(&object->frameQuad[3], resource);
+    bpTexSetQuadFrame(&object->frameQuad[4], resource);
+    resource = bpTexGetFrame(table, 0xa);
+    bpTexSetQuadFrame(&object->meterQuad, resource);
+    bpTexSetQuadFrame(&object->meterShadeQuad, resource);
     object->primaryAnimation = 0;
     object->secondaryAnimation = 0;
     object->flags |= 1;

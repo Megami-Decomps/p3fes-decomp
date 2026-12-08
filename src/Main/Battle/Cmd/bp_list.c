@@ -12,9 +12,12 @@ void func_0024a630(BpListWork* state, s32 mode);
 
  // bp_root.c
 
+/* Per-flip d-pad navigation of a scrolling list (selected / scroll / total).
+ * BpListWork update: reads d-pad up/down (0x1000/0x4000 masks, with hold repeat) and moves selected/scroll within
+ * total, plays the list sound (func_0024a630). */
 // FUN_0024A260
 #pragma tailcall off
-void func_0024a260(BpListWork* state)
+void bpListUpdate(BpListWork* state)
 {
     BpListWork* state_p = state;
     s32 count;
@@ -151,6 +154,8 @@ void func_0024a260(BpListWork* state)
     }
 }
 
+/* Play the cursor sound of a list.
+ * Plays sounds[mode] through sdkSndStartStream (bank 0/1) when flags & 4. */
 // FUN_0024A630
 void func_0024a630(BpListWork* state, s32 mode)
 {

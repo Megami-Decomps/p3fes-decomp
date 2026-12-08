@@ -196,9 +196,9 @@ extern RwTexture* D_007CE2D4;
 extern void func_001edbe0(RuntimeRenderCollection* work);
 extern void effAfterResetCommand(RuntimeResetWork* work);
 extern void effAfterRunCommands(RuntimeCommandWork* work, u32* result);
-extern void func_00275bc0(void);
+extern void brLvpnlUpdate(void);
 extern void func_00276930(void);
-extern void func_002770f0(void);
+extern void brpParamUpdate(void);
 extern void func_00275a90(void);
 extern void func_002769c0(struct KwlnTask *arg0, u16 arg1);
 extern void func_00276ba0(void);
@@ -996,35 +996,35 @@ KwlnTask* brRootCreateBattleResultTask(const struct BtlResult* params)
     work->childTasks[3] = child;
     kwlnTaskAddChild(task, child);
     work->cardTask = NULL;
-    func_001f0ad0(task, params);
-    brRes00233970(&work->res);
-    brPanel00234820(&work->panel);
-    brHero002626e0(&work->hero);
+    brRootInitFromBattleResult(task, params);
+    brResInit(&work->res);
+    brPanelInit(&work->panel);
+    brHeroInit(&work->hero);
     brPersonaInit(&work->persona);
     func_00272330(&work->seq);
-    func_00275a70(&work->lvpnl);
+    brLvpnlInit(&work->lvpnl);
     func_00276910(&work->personaWindow);
     func_00276d10(&work->param);
-    func_0021eac0(work->drawQuad, 0.0f);
+    bpTexSetQuadDepth(work->drawQuad, 0.0f);
     layout.rectangle[0] = 0.0f;
     layout.rectangle[1] = 0.0f;
     layout.rectangle[2] = 640.0f;
     layout.rectangle[3] = 448.0f;
-    func_0021d8e0(work->drawQuad, layout.rectangle);
+    bpTexSetQuadRect(work->drawQuad, layout.rectangle);
     layout.color[0] = 0;
     layout.color[1] = 120;
     layout.color[2] = 180;
     layout.color[3] = 255;
-    func_0021d950(work->drawQuad, layout.color);
+    bpTexSetQuadColor(work->drawQuad, layout.color);
     if ((work->flags & 2) != 0)
     {
-        work->cardTask = func_001f2080(&work->cardParams);
-        func_001f48d0(work->cardTask);
+        work->cardTask = brRootCreateShuffleRootTask(&work->cardParams);
+        sflRootRequestGroundArchive(work->cardTask);
         work->requestFlags |= 1;
     }
     else
     {
-        brRes002339d0();
+        brResRequestBaseArchive();
         work->requestFlags |= 2;
     }
     work->state = 0;

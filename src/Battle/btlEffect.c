@@ -1053,13 +1053,13 @@ void btlEffectDrawUnitHpGauge(BtlUnit* unit, f32 offsetX, f32 offsetY, u32 color
             ratio = gauge->current;
             top = screen.y + offsetY;
             left = screen.x + offsetX;
-            frame = func_0021cca0(bpResGetTexture(1), 1);
-            texture = func_0021cce0(frame);
+            frame = bpTexGetFrame(bpResGetTexture(1), 1);
+            texture = bpTexGetFrameRaster(frame);
             left -= (f32)(frame->width >> 1);
             func_002bc9c0(left, top, (f32)frame->width, (f32)frame->height, (f32)frame->x, (f32)frame->y,
                           0xffffffff, texture);
-            frame = func_0021cca0(bpResGetTexture(5), 4);
-            texture = func_0021cce0(frame);
+            frame = bpTexGetFrame(bpResGetTexture(5), 4);
+            texture = bpTexGetFrameRaster(frame);
             func_002bc9c0(left + 8.0f, top + 4.0f, (f32)(s32)((f32)frame->width * ratio), (f32)frame->height,
                           (f32)(s32)((f32)frame->x * ratio), (f32)frame->y, 0xffffffff, texture);
         }
@@ -1400,8 +1400,8 @@ u32 btlFormationUpdate050aPacket(void *data)
             }
             if (work->attackFlags & 0x100) {
                 if (work->skillId != -1 && work->attacker->datUnit != NULL) {
-                    s16 element = func_003082f0(work->attacker->datUnit, work->skillId);
-                    skillStatus = FUN_003080c0(element);
+                    s16 element = datCalcGetSkillAttribute(work->attacker->datUnit, work->skillId);
+                    skillStatus = datCalcGetElementBit(element);
                 } else {
                     skillStatus = 0;
                 }
@@ -1488,14 +1488,14 @@ u32 func_002bdcd0(void* workData)
 
     switch (*state) {
     case 0:
-        result = bpRoot001fea90();
+        result = bpRootIsCurrentUnitTutorialPending();
         if (result == 0) {
             return 1;
         }
         if (FUN_002d1a70() == 1) {
             gBtl->flags &= ~0x4000;
             FUN_002d1a10();
-            bpRoot001ff350();
+            bpRootRequestRushSecondaryHide();
         }
         FUN_001FEAB0();
         *state = 1;
@@ -1507,7 +1507,7 @@ u32 func_002bdcd0(void* workData)
         }
         if (FUN_002d1a70() == 1) {
             gBtl->flags |= 0x4000;
-            FUN_001FF370();
+            bpRootClearRushSecondaryHideRequest();
         }
         return 1;
     default:
@@ -1734,7 +1734,7 @@ u32 func_002be580(u32 unused, BtlAction* action)
     u16 skill;
 
     action->target.commandId = 1;
-    skill = FUN_00308930(action->unit->datUnit);
+    skill = datCalcGetAttackSkillId(action->unit->datUnit);
     action->target.specificId = skill;
     return 4;
 }
@@ -2064,12 +2064,12 @@ void* btlEffectUpdateBattleCommandCalcTask(KwlnTask* task)
         datSetFlag(0x140c, 0);
         datSetFlag(0x1409, 0);
         action = work->action;
-        if (FUN_001FDDF0() != 0) {
+        if (bpRootHasCommandResult() != 0) {
             bpRootGetCommandResult(&result);
             action->target.commandId = result.state;
             switch (result.state) {
             case 1:
-                action->target.specificId = FUN_00308930(action->unit->datUnit);
+                action->target.specificId = datCalcGetAttackSkillId(action->unit->datUnit);
                 work->state = 3;
                 break;
             case 2:
@@ -2144,11 +2144,11 @@ void btlEffectDestroyBattleCommandCalcTask(KwlnTask* task)
     s32 result;
     void* work;
 
-    FUN_001FDDA0();
+    bpRootEndCommandInput();
     result = FUN_002d1a70();
     if (result == 1) {
         gBtl->flags = gBtl->flags | 0x4000;
-        FUN_001FF370();
+        bpRootClearRushSecondaryHideRequest();
     }
     work = kwlnTaskGetWorkData(task);
     RwFree(work);
@@ -2180,34 +2180,34 @@ KwlnTask *btlEffectCreateBattleCommandCalcTask(BtlAction *action)
     work->state = 2;
     status = datCalcGetBadStatus(action->unit->datUnit);
     if (status & 0x80060) {
-        bpRoot001fece0();
+        bpRootDisableAttackCommand();
     } else {
-        bpRoot001fed00();
+        bpRootEnableAttackCommand();
     }
     if (btlCond_ESCAPE(action, 0) == 0) {
-        bpRoot001fede0();
+        bpRootDisableEscapeCommand();
     } else {
-        bpRoot001fee00();
+        bpRootEnableEscapeCommand();
     }
     if (status & 0x80274) {
-        bpRoot001fed20();
+        bpRootDisableSkillCommand();
     } else {
-        bpRoot001fed40();
+        bpRootEnableSkillCommand();
     }
     if (status & 0x80060) {
-        bpRoot001fed60();
+        bpRootDisableItemCommand();
     } else {
-        bpRoot001fed80();
+        bpRootEnableItemCommand();
     }
     if ((action->flags & 0x400) == 0) {
-        bpRoot001feda0();
+        bpRootDisablePersonaCommand();
     } else {
-        bpRoot001fedc0();
+        bpRootEnablePersonaCommand();
     }
-    bpRoot001fee80();
-    bpRoot001fee40();
+    bpRootEnableOperationCommand();
+    bpRootEnableWaitCommand();
     FUN_002fd820();
-    bpRoot001fdd60();
+    bpRootBeginCommandInput();
     return work->task;
 }
 // FUN_002bf650
@@ -2443,10 +2443,10 @@ u32 func_002bfb90(void* workData)
     u32 result;
 
     if (*state == 0) {
-        bpRoot001fe5f0();
+        bpRootRequestResources();
         *state = 1;
     } else {
-        result = bpRoot001fe630();
+        result = bpRootIsLoadingResources();
         if (result == 0) {
             return 1;
         }
@@ -3135,15 +3135,15 @@ u32 func_002c1080(BtlAction* action, u32 selector, u32 sideMaskArg, u32 excluded
                 continue;
             }
             if (checkElement != 0) {
-                elementFlags = FUN_003080c0((s16)selector);
+                elementFlags = datCalcGetElementBit((s16)selector);
                 if ((elementFlags & ELEMENT_MASK_NO_DAMAGE) == 0) {
                     if ((elementFlags & ELEMENT_MASK_PHYSICAL) != 0) {
-                        buff = FUN_00301750(unit->datUnit, 0x11);
+                        buff = datCalcGetBuffLevel(unit->datUnit, 0x11);
                         if (buff > 0) {
                             continue;
                         }
                     } else if ((elementFlags & ELEMENT_BIT(ELEMENT_ALMIGHTY)) == 0) {
-                        buff = FUN_00301750(unit->datUnit, 0x12);
+                        buff = datCalcGetBuffLevel(unit->datUnit, 0x12);
                         if (buff > 0) {
                             continue;
                         }
@@ -3574,7 +3574,7 @@ u32 btlCond_MYHANSYA(BtlAction* action, u32 slot)
 {
   u32 flags;
 
-  flags = FUN_00306e80(action->unit->datUnit,slot);
+  flags = datCalcGetUnitAffinity(action->unit->datUnit,slot);
   return (flags & AFFINITY_REPEL) != 0;
 }
 
@@ -3584,7 +3584,7 @@ u32 btlCond_MYKYUSYU(BtlAction* action, u32 slot)
 {
   u32 flags;
 
-  flags = FUN_00306e80(action->unit->datUnit,slot);
+  flags = datCalcGetUnitAffinity(action->unit->datUnit,slot);
   return (flags & AFFINITY_ABSORB) != 0;
 }
 
@@ -3594,7 +3594,7 @@ u32 btlCond_MYMUKOU(BtlAction* action, u32 slot)
 {
   u32 flags;
 
-  flags = FUN_00306e80(action->unit->datUnit,slot);
+  flags = datCalcGetUnitAffinity(action->unit->datUnit,slot);
   return (flags & AFFINITY_NULL) != 0;
 }
 
@@ -3604,7 +3604,7 @@ u32 btlCond_MYWEAK(BtlAction* action, u32 slot)
 {
   u32 flags;
 
-  flags = FUN_00306e80(action->unit->datUnit,slot);
+  flags = datCalcGetUnitAffinity(action->unit->datUnit,slot);
   return (flags & AFFINITY_WEAK) != 0;
 }
 
@@ -3693,7 +3693,7 @@ u32 btlCond_MYUSEATTR(BtlAction* action, u32 targetId)
 {
   s16 id;
 
-  id = func_003082f0(action->unit->datUnit, action->target.oldSpecificId);
+  id = datCalcGetSkillAttribute(action->unit->datUnit, action->target.oldSpecificId);
   return id == targetId;
 }
 

@@ -36,9 +36,9 @@ typedef struct OpTitleMeshCallback
 } OpTitleMeshCallback;
 
 /* Title mesh builders and draw hooks (op_title.c). 00269690 builds the mesh for a mode from the column and row counts. */
-OpTitleMesh* opTitle00269690(s32 mode, s32 columns, s32 rows);
-void opTitle002699a0(void* memory);
-void opTitle002699d0(OpTitleMesh* mesh);
+OpTitleMesh* opTitleCreateMesh(s32 mode, s32 columns, s32 rows);
+void opTitleFreeMesh(void* memory);
+void opTitleDrawMesh(OpTitleMesh* mesh);
 void opTitle00269a10(OpTitleMesh* mesh, OpTitleMeshCallback* callback);
 f32 opTitle00269c80(f32 value);
 f32 opTitle00269ca0(f32 value);

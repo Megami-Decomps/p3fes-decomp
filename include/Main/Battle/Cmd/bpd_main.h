@@ -32,11 +32,11 @@ typedef struct BpdPanelWork
 } BpdPanelWork;
 typedef char BpdPanelWork_size_must_be_0xb60[sizeof(BpdPanelWork) == 0xb60 ? 1 : -1];
 void FUN_002534d0(void* memory);
-void bpd00252e60(BpdPanelWork* work);
-void bpd00252e90(void);
-void bpd00252ee0(void);
-void FUN_00252f30(void);
-void FUN_002532b0(void);
+void bpdInit(BpdPanelWork* work);
+void bpdEnable(void);
+void bpdDisable(void);
+void bpdUpdate(void);
+void bpdDraw(void);
 
 /* bpd_main's work: bpo_main.c's init stores it, bpd_main.c's functions work on it */
 extern BpdPanelWork* gBpdMainWork;                // 007ce350

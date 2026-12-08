@@ -49,7 +49,7 @@ extern void FUN_0034fcf0(void* resource);
 extern void func_0034fd70(void* resource, s32 layer);
 extern KwlnTask* FUN_003cda60(KwlnTask* parent, s32 unused);
 extern u32 func_003cdba0(KwlnTask* task, u16 effectId);
-extern void func_0024be40(void);
+extern void brpResRequestBirthArchive(void);
 extern void func_0024ba50(void);
 
 #define BRP_BIRTH_ALLOC(size, flags) \
@@ -148,7 +148,7 @@ void func_0024ab10(s32 date)
     work->message = FUN_003cda60(NULL, 1);
     work->flags |= 0x80;
     func_003cdba0(work->message, work->date);
-    func_0024be40();
+    brpResRequestBirthArchive();
     gcResRequestPersonaCardTexture(date);
     work->mode = 0;
     work->flags |= 2;
@@ -161,7 +161,7 @@ void brpBirth0024abd0(void)
 
     K_ASSERT(gBrpBirthWork != NULL, 0x7f);
     work = gBrpBirthWork;
-    func_0024be40();
+    brpResRequestBirthArchive();
     gcResRequestSuitCardTexture(0, 0xe);
     work->mode = 1;
     work->flags |= 2;
@@ -174,6 +174,9 @@ u32 brpBirth0024ac40(void)
     return gBrpBirthWork->flags & 2;
 }
 
+/* Shut down the persona birth scene.
+ * Asserts the loading flag is clear, shuts down the ground and sfl resources (sflGround, sflResShutdown), the brp
+ * resources, the objects (FUN_0034fcf0 when flags & 0x10) and the message task. */
 // FUN_0024AC90
 void func_0024ac90(void)
 {
@@ -473,6 +476,9 @@ void func_0024adf0(void)
 
 
 
+/* Draw the persona birth scene.
+ * When state != 0 draws the sfl ground (func_0023b990) and, with flag 8, the frame models (func_0020ac90
+ * func_0020ac90, func_0020b250). */
 // FUN_0024B8A0
 void func_0024b8a0(void)
 {

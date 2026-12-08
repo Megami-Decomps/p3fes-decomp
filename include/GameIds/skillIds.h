@@ -637,8 +637,8 @@ typedef enum SkillId
     SKILL_26F = 0x26f,
     SKILL_ACTIVE_COUNT = 0x1d0,  /* ids below it have a BtlSkillData row (K_Assert(skillId < 0x1d0)) */
     SKILL_COUNT = 0x270,  /* rows of gSkillNameTable and gDatSkillAttrTable (K_Assert(skillId < 0x270)) */
-    SKILL_FUSION_RECIPE_FIRST = 0x110,  /* first skill id with a row in gDatFusionSpellRecipes (FUN_00308a50 tests the range; Jack Brothers...) */
-    SKILL_FUSION_RECIPE_END = 0x131,  /* one past the last id FUN_00308a50 accepts */
+    SKILL_FUSION_RECIPE_FIRST = 0x110,  /* first skill id with a row in gDatFusionSpellRecipes (datCalcIsFusionSpell tests the range; Jack Brothers...) */
+    SKILL_FUSION_RECIPE_END = 0x131,  /* one past the last id datCalcIsFusionSpell accepts */
 } SkillId;
 
 #endif

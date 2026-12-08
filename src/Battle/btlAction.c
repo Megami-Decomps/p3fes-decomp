@@ -207,7 +207,7 @@ void btlSupportBumpBadStatusTurns(BtlAction* action);
 u16 func_002bff60(BtlAction* action, BtlTargetSelection* selection, u16 skillId, s32 keepSides);
 u32 func_002e4330(BtlAction* action);
 BtlAction* func_002c08c0(BtlTargetSelection* selection);
-u16 FUN_00308930(DatUnit* unit);
+u16 datCalcGetAttackSkillId(DatUnit* unit);
 extern void func_002ddbe0(void);
 
 // 12 bytes
@@ -729,7 +729,7 @@ void FUN_0028a540(BtlAction* action, u16 id, s16* out1, s16* out2, s16* out3, s1
         return;
     }
 
-    type = func_003082f0(unit->datUnit, id);
+    type = datCalcGetSkillAttribute(unit->datUnit, id);
     switch (type)
     {
     case 0:
@@ -899,7 +899,7 @@ void btlActionInitStateStart(BtlAction* action)
     {
         ready = 0;
     }
-    if (FUN_001FEEC0() == 0 && FUN_002d1a70() == 1)
+    if (bpRootIsAnyTutorialPending() == 0 && FUN_002d1a70() == 1)
     {
         gBtl->flags |= 0x4000;
     }
@@ -1038,7 +1038,7 @@ void btlActionInitStateStart(BtlAction* action)
     }
     if (ready != 0)
     {
-        if ((s8)FUN_00302f50(action->unit->datUnit) >= 0)
+        if ((s8)datCalcFindExpiredBuff(action->unit->datUnit) >= 0)
         {
             btlActionSetState(action, BTLACTION_STATE_SUPPORT);
             return;
@@ -1194,7 +1194,7 @@ void btlActionUpdateStateStart(BtlAction* action)
             return;
         }
     }
-    if ((s8)FUN_00302f50(action->unit->datUnit) >= 0)
+    if ((s8)datCalcFindExpiredBuff(action->unit->datUnit) >= 0)
     {
         btlActionSetState(action, BTLACTION_STATE_SUPPORT);
     }
@@ -1397,7 +1397,7 @@ void btlActionInitStateCommand(BtlAction* action)
         packet = btlFormation002b8d60(3, 0x8001);
         packet->actionUID = action->uid;
         btlPacketRegister(packet, BTLPACKET_TYPE_0);
-        if (FUN_001FEEC0() == 0)
+        if (bpRootIsAnyTutorialPending() == 0)
         {
             packet = btlTargetCreateTargetPacket(action, 0x1d, 0, 0, 0);
             packet->actionUID = action->uid;
@@ -1584,17 +1584,17 @@ void btlActionInitStateTarget(BtlAction* action)
     case 1:
     case 2:
         for (i = 0; i < action->selection.count; i++) {
-            bpRoot001fe7f0(action->selection.entries[i]->unit->id);
+            bpRootAddSelectedUnit(action->selection.entries[i]->unit->id);
         }
         selected = NULL;
         break;
     default:
         func_002c0ac0(action, &action->selection);
         selected = btlFormationCurrentEntry(&action->selection);
-        bpRoot001fe7f0(selected->unit->id);
+        bpRootAddSelectedUnit(selected->unit->id);
         break;
     }
-    FUN_001FE810(skillId);
+    bpRootBeginTargetSelection(skillId);
     packet = btlCameraCreateSetStatePacket(action, BTLCAMERA_STATE_TARGET);
     packet->actionUID = action->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_0);
@@ -1659,8 +1659,8 @@ void btlActionUpdateStateTarget(BtlAction* action)
         action->target.targetedCount = 1;
         btlFormationEntrySetSelected(&action->selection, selected);
         unitId = selected->unit->id;
-        if (unitId != bpRoot001fe990()) {
-            bpRoot001fe970(unitId);
+        if (unitId != bpRootGetSelectedTargetUnitId()) {
+            bpRootSelectTargetUnit(unitId);
             btlPacketRegister(btlUnitCreateLookAtUnitPacket(NULL, selected->unit, BTLUNIT_LOOKAT_FLAG_ALLPLAYER), BTLPACKET_TYPE_1);
             btlPacketRegister(btlUnitCreateLookAtDeactivatePacket(selected->unit, 0), BTLPACKET_TYPE_1);
         }
@@ -1699,7 +1699,7 @@ void btlActionUpdateStateTarget(BtlAction* action)
     }
     switch (action->target.commandId) {
     case 4:
-        bpRoot001fe8d0();
+        bpRootConfirmTargetSelection();
         func_002bedd0(action->target.targetedActions[0]);
         btlActionSetState(action, BTLACTION_STATE_COMMAND);
         break;
@@ -1707,7 +1707,7 @@ void btlActionUpdateStateTarget(BtlAction* action)
         action->flags |= 2;
         bpRoot001fef70();
         bpRoot001fea70();
-        bpRoot001fe8d0();
+        bpRootConfirmTargetSelection();
         timeLimitTaskDestroy();
         /* Retail keeps this list traversal at 0028c990..0028c9b8. */
         for (iter = gBtl->actionList.tail; iter != NULL; iter = iter->prev) {
@@ -1770,7 +1770,7 @@ void btlActionUpdateStateAnalyze(BtlAction* action)
                 if (FUN_002d1a70() == 1)
                 {
                     gBtl->flags &= ~0x4000;
-                    bpRoot001ff350();
+                    bpRootRequestRushSecondaryHide();
                 }
                 action->analyzeStep = 2;
             }
@@ -1807,7 +1807,7 @@ void btlActionUpdateStateAnalyze(BtlAction* action)
                 if (FUN_002d1a70() == 1)
                 {
                     gBtl->flags |= 0x4000;
-                    FUN_001FF370();
+                    bpRootClearRushSecondaryHideRequest();
                 }
                 action->analyzeStep = 5;
             }
@@ -1892,7 +1892,7 @@ void btlActionUpdateStateAuto(BtlAction* action)
     BtlPacket* packet;
 
     action->target.commandId = 1;
-    action->target.specificId = FUN_00308930(action->unit->datUnit);
+    action->target.specificId = datCalcGetAttackSkillId(action->unit->datUnit);
     action->target.targetedActions[0] = btlFormationCurrentEntry(&action->selection);
     action->target.targetedCount = 1;
     btlFormationEntrySetSelected(&action->selection, action->target.targetedActions[0]);
@@ -1935,7 +1935,7 @@ void btlActionUpdateStateSupport(BtlAction* action)
         return;
     }
     unit = action->unit;
-    status = FUN_00302f50(unit->datUnit);
+    status = datCalcFindExpiredBuff(unit->datUnit);
     drainOnExpiry = 0;
     // Retail stores the result in a byte, so the negative-result guard cannot fire.
     if (status >= 0)
@@ -1945,63 +1945,63 @@ void btlActionUpdateStateSupport(BtlAction* action)
         case 0:
         case 1:
             messageId = unit->genus == UNIT_GENUS_PC ? 0x16 : 0x17;
-            FUN_00301540(unit->datUnit, 0);
-            FUN_00301540(unit->datUnit, 1);
+            datCalcClearBuff(unit->datUnit, 0);
+            datCalcClearBuff(unit->datUnit, 1);
             break;
         case 2:
         case 4:
             messageId = unit->genus == UNIT_GENUS_PC ? 0x18 : 0x19;
-            FUN_00301540(unit->datUnit, 4);
-            FUN_00301540(unit->datUnit, 2);
+            datCalcClearBuff(unit->datUnit, 4);
+            datCalcClearBuff(unit->datUnit, 2);
             break;
         case 3:
             messageId = unit->genus == UNIT_GENUS_PC ? 0x1a : 0x1b;
-            FUN_00301540(unit->datUnit, 3);
+            datCalcClearBuff(unit->datUnit, 3);
             break;
         case 5:
             messageId = unit->genus == UNIT_GENUS_PC ? 0x1c : 0x1d;
-            FUN_00301540(unit->datUnit, 5);
+            datCalcClearBuff(unit->datUnit, 5);
             break;
         case 6:
             messageId = unit->genus == UNIT_GENUS_PC ? 0x1e : 0x1f;
-            FUN_00301540(unit->datUnit, 6);
+            datCalcClearBuff(unit->datUnit, 6);
             break;
         case 7:
             messageId = unit->genus == UNIT_GENUS_PC ? 0x20 : 0x21;
-            FUN_00301540(unit->datUnit, 7);
+            datCalcClearBuff(unit->datUnit, 7);
             break;
         case 8:
             messageId = unit->genus == UNIT_GENUS_PC ? 0x22 : 0x23;
-            FUN_00301540(unit->datUnit, 8);
+            datCalcClearBuff(unit->datUnit, 8);
             break;
         case 9:
             messageId = unit->genus == UNIT_GENUS_PC ? 0x24 : 0x25;
-            FUN_00301540(unit->datUnit, 9);
+            datCalcClearBuff(unit->datUnit, 9);
             drainOnExpiry = 1;
             break;
         case 10:
             messageId = unit->genus == UNIT_GENUS_PC ? 0x26 : 0x27;
-            FUN_00301540(unit->datUnit, 10);
+            datCalcClearBuff(unit->datUnit, 10);
             break;
         case 11:
             messageId = unit->genus == UNIT_GENUS_PC ? 0x46 : 0x47;
-            FUN_00301540(unit->datUnit, 11);
+            datCalcClearBuff(unit->datUnit, 11);
             break;
         case 13:
             messageId = unit->genus == UNIT_GENUS_PC ? 0x5a : 0x5b;
-            FUN_00301540(unit->datUnit, 13);
+            datCalcClearBuff(unit->datUnit, 13);
             break;
         case 14:
             messageId = unit->genus == UNIT_GENUS_PC ? 0x5c : 0x5d;
-            FUN_00301540(unit->datUnit, 14);
+            datCalcClearBuff(unit->datUnit, 14);
             break;
         case 15:
             messageId = unit->genus == UNIT_GENUS_PC ? 0x5e : 0x5f;
-            FUN_00301540(unit->datUnit, 15);
+            datCalcClearBuff(unit->datUnit, 15);
             break;
         case 16:
             messageId = unit->genus == UNIT_GENUS_PC ? 0x60 : 0x61;
-            FUN_00301540(unit->datUnit, 16);
+            datCalcClearBuff(unit->datUnit, 16);
             break;
         default:
             messageId = 0;
@@ -2734,7 +2734,7 @@ extern s16 func_00283e40(BtlUnit* unit, u16 animation);
 extern s16* func_00283fe0(BtlUnit* unit, u16 animation);
 extern s16 func_002f8eb0(BtlUnit* unit, s16 id);
 extern struct BtlFormationState* func_002fd160(BtlAction* action);
-extern s32 func_00308ed0(DatUnit* unit, u16 id);
+extern s32 datCalcGetWeaponId(DatUnit* unit, u16 id);
 /* measured: btlActionUpdateStateAttack opt_lifetimes on 528 -> 0 (each packet keeps its own register), opt_loop_invariants on 93 -> 0. */
 #pragma push
 #pragma opt_loop_invariants on
@@ -3235,7 +3235,7 @@ void btlActionUpdateStateAttack(BtlAction* action)
                             break;
                         }
                         if (unitCue == 0) {
-                            unitCue = D_00690E20[func_00308ed0(actionUnit->datUnit, actionUnit->charId) & 0xffff];
+                            unitCue = D_00690E20[datCalcGetWeaponId(actionUnit->datUnit, actionUnit->charId) & 0xffff];
                         }
                     } else {
                         unitCueGroup = 0;
@@ -3418,7 +3418,7 @@ void btlActionUpdateStateAttack(BtlAction* action)
                     packet->parentUID = hitUID;
                     btlPacketRegister(packet, BTLPACKET_TYPE_1);
                 } else if (FUN_002d6210(action) == 1 && FUN_002d5f50(action) == 0) {
-                    packet = btlVoice002e2be0(action, 0xf, func_003082f0(action->unit->datUnit, action->target.specificId), 0, 0);
+                    packet = btlVoice002e2be0(action, 0xf, datCalcGetSkillAttribute(action->unit->datUnit, action->target.specificId), 0, 0);
                     packet->waitType = 5;
                     packet->parentUID = hitUID;
                     btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -3616,7 +3616,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
     isPersona = action->target.commandId == 3;
     hasTarget = btlActionHasNoTargetClass(action);
     skillFlag = FUN_002d6370(skillId);
-    skillClass = FUN_00308a50(action->target.originalSpecificId);
+    skillClass = datCalcIsFusionSpell(action->target.originalSpecificId);
     contactPacket = NULL;
     actionUID = action->uid;
     btlAction0028a780(action);
@@ -4757,7 +4757,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
             packet->preUpdateDelay = maxDelay;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
         } else if (FUN_002d6210(action) == 1 && FUN_002d5f50(action) == 0 && hitFlag40 == 0) {
-            packet = btlVoice002e2be0(action, 0xf, func_003082f0(action->unit->datUnit, skillId), 0, 0);
+            packet = btlVoice002e2be0(action, 0xf, datCalcGetSkillAttribute(action->unit->datUnit, skillId), 0, 0);
             packet->waitType = 5;
             packet->parentUID = chargeUID;
             packet->preUpdateDelay = maxDelay;
@@ -5673,7 +5673,7 @@ void btlActionInitStateEscapeMes(BtlAction* action)
     if (FUN_002d1a70() == 1)
     {
         gBtl->flags &= ~0x4000;
-        bpRoot001ff350();
+        bpRootRequestRushSecondaryHide();
     }
     action->movedAwayFromHome = 0;
     action->unk_488 = 0;
@@ -5698,7 +5698,7 @@ void btlActionUpdateStateEscapeMes(BtlAction* action)
     {
         if (action->escapeTimer == 0)
         {
-            FUN_001FF160(action->unit->charId);
+            bpRootShowEscapeDialog(action->unit->charId);
             action->escapeTimer = -1;
         }
         else if (action->escapeTimer > 0)
@@ -5712,23 +5712,23 @@ void btlActionUpdateStateEscapeMes(BtlAction* action)
         {
             return;
         }
-        if (bpRoot001ff2b0() == 0)
+        if (bpRootIsEscapeDialogAnswered() == 0)
         {
             return;
         }
-        bpRoot001ff2f0();
+        bpRootCloseEscapeDialog();
         packet = func_002e41d0();
         packet->actionUID = action->uid;
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
         if (FUN_002d1a70() == 1)
         {
             gBtl->flags |= 0x4000;
-            FUN_001FF370();
+            bpRootClearRushSecondaryHideRequest();
         }
         action->unk_488 = 1;
         return;
     }
-    if (bpRoot001ff2d0() == 0)
+    if (bpRootGetEscapeDialogSelection() == 0)
     {
         btlActionSetState(action, BTLACTION_STATE_ESCAPE);
     }
@@ -6096,7 +6096,7 @@ void btlActionInitStatePersona(BtlAction* action)
     {
         u32 personaId;
 
-        FUN_00175130(action->target.personaId);
+        datPersonaEquipHeroPersonaById(action->target.personaId);
         personaId = action->target.personaId;
         btlUnitInitPersona(action->unit, personaId);
     }
@@ -6405,7 +6405,7 @@ void btlActionInitStateRoundUpMes(BtlAction* action)
     if (FUN_002d1a70() == 1)
     {
         gBtl->flags &= ~0x4000;
-        bpRoot001ff350();
+        bpRootRequestRushSecondaryHide();
     }
     action->roundUpLead = lead;
     action->unk_488 = 0;
@@ -6511,7 +6511,7 @@ void btlActionUpdateStateRoundUpMes(BtlAction* action)
                 action->flags &= ~8;
                 if (FUN_002d1a70() == 1) {
                     gBtl->flags |= 0x4000;
-                    FUN_001FF370();
+                    bpRootClearRushSecondaryHideRequest();
                 }
                 action->unk_48c = 1;
             }
@@ -6932,7 +6932,7 @@ void btlActionUpdateStateEnd(BtlAction* action)
 
                 if (action->unk_28 == 0 && (&action->unk_28)[1] == 0)
                 {
-                    FUN_00302d40(action->unit->datUnit);
+                    datCalcAdvanceBuffTurns(action->unit->datUnit);
                     FUN_002dae30(1);
                     FUN_0029abe0(action);
                 }
@@ -7083,7 +7083,7 @@ void btlActionInitStateDead(BtlAction* action)
     switch (unit->genus)
     {
     case UNIT_GENUS_PC:
-        FUN_00301690(unit->datUnit);
+        datCalcClearAllBuffs(unit->datUnit);
         if (unit->datUnit->aiTactic == AI_TACTIC_ORGIA_MODE)
         {
             unit->datUnit->aiTactic = AI_TACTIC_ACT_FREELY;
@@ -7207,7 +7207,7 @@ void btlActionUpdateStateExit(BtlAction* action)
                     found->unk_0a &= ~1;
                 }
                 datCalcClearBadStatus(unit->datUnit, ~(UNIT_BADSTATUS_POISON | UNIT_BADSTATUS_DEAD));
-                FUN_00301690(unit->datUnit);
+                datCalcClearAllBuffs(unit->datUnit);
                 if (unit->datUnit->aiTactic == AI_TACTIC_ORGIA_MODE) {
                     unit->datUnit->aiTactic = AI_TACTIC_ACT_FREELY;
                 }

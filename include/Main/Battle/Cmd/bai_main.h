@@ -19,7 +19,7 @@ typedef struct BaiEffectWork
 } BaiEffectWork;
 typedef char BaiEffectWork_size_must_be_0x3d0[sizeof(BaiEffectWork) == 0x3d0 ? 1 : -1];
 void FUN_0024c100(BaiEffectWork* work);
-void FUN_0024cca0(void);
+void baiMainDraw(void);
 
 /* The battle-result effect panel: brp_res.c's FUN_0024C100 installs it, bai_main.c works on it */
 extern BaiEffectWork* gBaiEffectWork; // 007ce348

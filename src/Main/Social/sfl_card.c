@@ -19,7 +19,7 @@
 /* Recovered battle-misc support prelude */
 typedef struct { f32 x; f32 y; f32 z; } SflCardVec;
 typedef struct {
-    f32 transformed[4];
+    RtQuat transformed;
     u8 pad0[8];
     f32 origin[3];
     u8 pad1[4];
@@ -51,7 +51,7 @@ extern void func_0020d650(void*, const f32*);
 extern void func_0020d6c0(void*);
 extern void func_0020d710(void*);
 extern void* func_0020e710(u32);
-extern void func_0024da60(void*);
+extern void gcPoseRegister(void*);
 extern void func_0024f210(void*, f32, u32, f32);
 extern void func_0024fd20(void*);
 extern void func_0024fd40(void*);
@@ -60,7 +60,7 @@ extern void func_0024fdc0(void*);
 extern void func_0024fe20(void*);
 extern void func_002503f0(void*, u32, void*);
 extern void func_00250be0(void*, u32, void*);
-extern void FUN_004bdde0(f32, f32*, const f32*, u32);
+extern void FUN_004bdde0(f32, RtQuat*, const f32*, u32);
 
 
 SflCardNode* bpTexFindFreeNode(void);
@@ -78,9 +78,8 @@ typedef struct RtQuat RtQuat;
 #define BP_TEX_GLOBAL gSflCard
 extern void gcResRequestPersonaCardTexture(u16 value);
 extern void func_0024f2c0(void* state, f32 value);
-extern void func_0024f960(void* state, void* value);
+extern void gcPoseGetPosition(void* state, void* value);
 extern void func_0024faf0(void* state, void* value);
-extern void func_0024fc40(void* state, void* value);
 extern void func_0024fda0(void* value);
 extern void func_00250cf0(void* pose, void* target, f32 startAngle, f32 endAngle, s32 frames);
 extern void bpTexCollectLeaves(void* node, void* values, s32* count);
@@ -138,12 +137,12 @@ void sflCardDestroyNode(SflCardNode *node)
         if ((node->flags & 0x80) != 0) {
             FUN_0034fcf0(node->effectHandle);
         }
-        func_0024daf0(&node->posSum);
-        func_0024daf0(&node->posTarget);
-        func_0024daf0(&node->posRandom);
-        func_0024daf0(&node->rotSum);
-        func_0024daf0(&node->rotMotion);
-        func_0024daf0(&node->rotRandom);
+        gcPoseUnregister(&node->posSum);
+        gcPoseUnregister(&node->posTarget);
+        gcPoseUnregister(&node->posRandom);
+        gcPoseUnregister(&node->rotSum);
+        gcPoseUnregister(&node->rotMotion);
+        gcPoseUnregister(&node->rotRandom);
     }
     node->flags &= ~0x100;
 }
@@ -366,7 +365,7 @@ void FUN_00253a40(void)
                         bpTexCollectLeafPos(node, panels, &panelCount);
                         bpTexBuildPosition(&position.x, i, panels[0], work->nodeCount);
                         position.y += 400.0f;
-                        gcPose0024f9f0(&node->posTarget, &position);
+                        gcPoseSetPosition(&node->posTarget, &position);
                     }
                     work->shuffleStep = 0;
                     work->shuffleTimer = 1;
@@ -504,13 +503,13 @@ void FUN_00253a40(void)
                     node = bpTexFindNodeByIndex(work->selectedIndex);
                     node->alpha = 256;
                     bpTexBuildFixedPosition(&position.x, &node->panel);
-                    gcPose0024f9f0(&node->posTarget, &position);
+                    gcPoseSetPosition(&node->posTarget, &position);
                     func_0024f2c0(&node->posRandom, 0.0f);
                     gcPose00250ef0(&node->rotRandom, 0.0f);
                 }
                 node = bpTexFindNodeByIndex(work->selectedIndex);
-                gcPose0024fba0(&work->globalRotPose, &rotation);
-                func_0024fc40(&node->rotMotion, &rotation);
+                gcPoseGetRotation(&work->globalRotPose, &rotation);
+                gcPoseSetRotation(&node->rotMotion, &rotation);
                 if (work->timer == 90)
                 {
                     work->flags &= ~0x40;
@@ -757,10 +756,10 @@ void bpTexBeginRender(void)
         func_0024fda0(&work->globalPosPose);
         func_0024faf0(&work->globalPosPose, &origin);
     }
-    func_0024da60(&work->globalPosPose);
+    gcPoseRegister(&work->globalPosPose);
     gcPose0024f090(&work->globalPosPose);
     gcPose0024fe00(&work->globalRotPose);
-    func_0024da60(&work->globalRotPose);
+    gcPoseRegister(&work->globalRotPose);
     gcPose0024f090(&work->globalRotPose);
     work->flags |= 1;
 }
@@ -778,8 +777,8 @@ void bpTexEndRender(void)
         K_ASSERT(false, 0xbc);
     }
     work = (SflCardWork *)BP_TEX_GLOBAL;
-    func_0024daf0(&work->globalPosPose);
-    func_0024daf0(&work->globalRotPose);
+    gcPoseUnregister(&work->globalPosPose);
+    gcPoseUnregister(&work->globalRotPose);
     work->flags &= ~1;
 }
 
@@ -1303,7 +1302,7 @@ u32 bpTexHasPendingNode(void)
 
 
 
-/* Removing this loses FUN_002230e0 (MATCH nd0 -> MISMATCH nd19) - measured W302. */
+/* Removing this loses bcmPanelRefreshOperationRows (MATCH nd0 -> MISMATCH nd19) - measured W302. */
 
 
 
@@ -1553,8 +1552,8 @@ void bpTexUpdateNode(SflCardNode* node)
         {
             node->flags &= ~0x20;
         }
-        func_0024f960(&node->posSum, &node->panel.position);
-        gcPose0024fba0(&node->rotSum, &rotation);
+        gcPoseGetPosition(&node->posSum, &node->panel.position);
+        gcPoseGetRotation(&node->rotSum, &rotation);
         node->panel.rotation = rotation;
         func_0020ac90(&node->panel);
     }
@@ -1597,8 +1596,8 @@ void bpTexUpdateNode(SflCardNode* node)
             {
                 owner = roots[i];
                 child = children[i];
-                func_0024f960(&owner->posSum, &child->panel.position);
-                gcPose0024fba0(&owner->rotSum, &rotation);
+                gcPoseGetPosition(&owner->posSum, &child->panel.position);
+                gcPoseGetRotation(&owner->rotSum, &rotation);
                 child->panel.rotation = rotation;
                 func_0020ac90(&child->panel);
             }
@@ -1608,8 +1607,8 @@ void bpTexUpdateNode(SflCardNode* node)
             for (i = 0; i < rootCount; i++)
             {
                 child = children[0];
-                func_0024f960(&node->posSum, &child->panel.position);
-                gcPose0024fba0(&node->rotSum, &rotation);
+                gcPoseGetPosition(&node->posSum, &child->panel.position);
+                gcPoseGetRotation(&node->rotSum, &rotation);
                 child->panel.rotation = rotation;
                 func_0020ac90(&child->panel);
             }
@@ -1622,7 +1621,7 @@ void bpTexUpdateNode(SflCardNode* node)
         for (n = 0; n < leafCount; n++)
         {
             leaf = leaves[n];
-            func_0024f960(&node->posSum, &position);
+            gcPoseGetPosition(&node->posSum, &position);
             position.y -= 50.0f;
             toCamera.x = position.x - camera->x;
             toCamera.y = position.y - camera->y;
@@ -1905,7 +1904,7 @@ void bpTexApplyActions(void)
             node->index = secondIndex;
             sflCardInitNodePose(node);
             RtQuatRotate(&rotation, &axis, 0.0f, rwCOMBINEREPLACE);
-            func_0024fc40(&node->rotMotion, &rotation);
+            gcPoseSetRotation(&node->rotMotion, &rotation);
             for (j = 0; j < (s32)list->count; j++)
             {
                 child = list->nodes[j];
@@ -1918,7 +1917,7 @@ void bpTexApplyActions(void)
             work->rootCount++;
             bpTexCollectLeafPos(node, panels, &panelCount);
             bpTexBuildPosition(&position.x, node->index, panels[0], count);
-            gcPose0024f9f0(&node->posTarget, &position);
+            gcPoseSetPosition(&node->posTarget, &position);
             for (j = 0; j < (s32)list->count; j++)
             {
                 child = list->nodes[j];
@@ -2174,12 +2173,12 @@ void sflCardResetAllNodes(void)
                 {
                     FUN_0034fcf0(node->effectHandle);
                 }
-                func_0024daf0(&node->posSum);
-                func_0024daf0(&node->posTarget);
-                func_0024daf0(&node->posRandom);
-                func_0024daf0(&node->rotSum);
-                func_0024daf0(&node->rotMotion);
-                func_0024daf0(&node->rotRandom);
+                gcPoseUnregister(&node->posSum);
+                gcPoseUnregister(&node->posTarget);
+                gcPoseUnregister(&node->posRandom);
+                gcPoseUnregister(&node->rotSum);
+                gcPoseUnregister(&node->rotMotion);
+                gcPoseUnregister(&node->rotRandom);
             }
             node->flags &= ~0x100;
         }
@@ -2231,7 +2230,7 @@ void sflCardSetNodePos(u32 index, void *outPos)
         scan = scan->next;
     }
     K_ASSERT(scan != NULL, 0x47a);
-    func_0024f960(&node->posSum, outPos);
+    gcPoseGetPosition(&node->posSum, outPos);
 }
 
 #pragma push
@@ -2310,33 +2309,33 @@ void sflCardInitNodePose(SflCardNode *node)
         local.rotation[0] = 0.0f;
         local.rotation[1] = 1.0f;
         local.rotation[2] = 0.0f;
-        FUN_004bdde0(180.0f, (f32 *)&node->panel.rotation, local.rotation, 0);
+        FUN_004bdde0(180.0f, &node->panel.rotation, local.rotation, 0);
         func_0020cd50(&node->panel, node->unk_0x618);
     }
 
     func_0024fd80(&node->posTarget);
-    gcPose0024f9f0(&node->posTarget, local.rect);
-    func_0024da60(&node->posTarget);
+    gcPoseSetPosition(&node->posTarget, local.rect);
+    gcPoseRegister(&node->posTarget);
     gcPose0024f090(&node->posTarget);
     func_0024fd20(&node->posRandom);
     func_0024f210(&node->posRandom, 3.0f, 0x3c, 6.0f);
-    func_0024da60(&node->posRandom);
+    gcPoseRegister(&node->posRandom);
     gcPose0024f090(&node->posRandom);
     func_0024fd40(&node->posSum);
     func_002503f0(&node->posSum, 0, &node->posTarget);
     func_002503f0(&node->posSum, 1, &node->posRandom);
-    func_0024da60(&node->posSum);
+    gcPoseRegister(&node->posSum);
     gcPose0024f090(&node->posSum);
     gcPose0024fe00(&node->rotMotion);
-    FUN_004bdde0(180.0f, local.transformed, local.origin, 0);
-    func_0024fc40(&node->rotMotion, local.transformed);
-    func_0024da60(&node->rotMotion);
+    FUN_004bdde0(180.0f, &local.transformed, local.origin, 0);
+    gcPoseSetRotation(&node->rotMotion, &local.transformed);
+    gcPoseRegister(&node->rotMotion);
     gcPose0024f090(&node->rotMotion);
     func_0024fe20(&node->rotRandom);
-    func_0024da60(&node->rotRandom);
+    gcPoseRegister(&node->rotRandom);
     gcPose0024f090(&node->rotRandom);
     func_0024fdc0(&node->rotSum);
-    func_0024da60(&node->rotSum);
+    gcPoseRegister(&node->rotSum);
     gcPose0024f090(&node->rotSum);
     func_00250be0(&node->rotSum, 0, &node->rotMotion);
     func_00250be0(&node->rotSum, 1, &node->rotRandom);
@@ -2482,7 +2481,7 @@ void sflCardShuffleCards(void)
         transformed.y += 100.0f;
 
         gcPose00250480(&targetNode->posTarget);
-        gcPose0024f9f0(&targetNode->posTarget, &transformed);
+        gcPoseSetPosition(&targetNode->posTarget, &transformed);
         gcPose00250c70(&targetNode->rotMotion);
         func_0024f410(&targetNode->posRandom);
         func_0024ff10(&targetNode->rotRandom);
@@ -2519,8 +2518,8 @@ void sflCardExpandRootNode(SflCardNode *node)
         scan = children[i];
         scan->flags &= ~2;
         scan->index = scan->index + node->index;
-        func_0024f960(&node->posTarget, pos);
-        gcPose0024f9f0(&scan->posTarget, pos);
+        gcPoseGetPosition(&node->posTarget, pos);
+        gcPoseSetPosition(&scan->posTarget, pos);
     }
 
     K_ASSERT(gSflCard != NULL, 0xbc);

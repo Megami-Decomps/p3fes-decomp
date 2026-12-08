@@ -224,7 +224,7 @@ void h_campStatusDrawHp(CampVec2 position, f32 depth, s32 pcId, s32 barOffset, s
 
     y = position.y;
     inverseFade = 255 - fade;
-    sprintf(nameText, sCampHpNameFormat, func_00177790((s16)pcId));
+    sprintf(nameText, sCampHpNameFormat, datPersonaGetGivenName((s16)pcId));
     // Truncate the base Y before shifting the label vertically.
     frFontDrawTextEffect((s32)(125.0f + position.x), (s32)((5.0f + (s32)(43.0f + y)) - 12.0f),
                   depth - 1.0f, inverseFade | 0xffffff00U, 10, 1, nameText, 0x10, 0x78);
@@ -4681,7 +4681,7 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
             switch (nmMesWindowCurrentAnimFlag()) {
             case 0:
                 sdkSndStartStream(1, 0, 2, 4);
-                FUN_00175200(work->heroPersonaIdx[work->selected]);
+                datPersonaSetEquippedHeroPersona(work->heroPersonaIdx[work->selected]);
                 h_campReplacePersonaTextureControlResource(datGetPersonaId(PC_HERO));
                 break;
             case 1:

@@ -214,24 +214,24 @@ void func_0023f540(void)
             geometry[1] = screen.y - 100.0f;
             geometry[2] = 2.0f;
             geometry[3] = 200.0f;
-            func_0021d8e0(slot->effects, geometry);
+            bpTexSetQuadRect(slot->effects, geometry);
             geometry[0] = screen.x - 100.0f;
             geometry[1] = screen.y - 1.0f;
             geometry[2] = 200.0f;
             geometry[3] = 2.0f;
-            func_0021d8e0(&slot->effects[1], geometry);
+            bpTexSetQuadRect(&slot->effects[1], geometry);
             if (slot->flags & BI_SLOT_READY) {
                 switch (slot->mode) {
                 case 0:
                     glyphs = slot->glyphs;
                     x = 9.0f + (screen.x - 110.0f);
                     y = ((screen.y - 60.0f) - 7.0f) - 14.0f;
-                    frame = func_0021cca0(atlas, 0xB);
+                    frame = bpTexGetFrame(atlas, 0xB);
                     geometry[0] = 53.0f + x;
                     geometry[1] = 51.0f + y;
                     geometry[2] = (f32) frame->width;
                     geometry[3] = (f32) frame->height;
-                    func_0021d8e0(glyphs, geometry);
+                    bpTexSetQuadRect(glyphs, geometry);
                     if (slot->age < 0) {
                         alpha = 0.0f;
                     } else if (slot->age < 3) {
@@ -247,9 +247,9 @@ void func_0023f540(void)
                     color[1] = 0xFF;
                     color[2] = 0xFF;
                     color[3] = (u8)(255.0f * alpha);
-                    func_0021d950(glyphs, color);
+                    bpTexSetQuadColor(glyphs, color);
                     if (slot->flags & BI_SLOT_ALT_STYLE) {
-                        frame = func_0021cca0(atlas, 0xA);
+                        frame = bpTexGetFrame(atlas, 0xA);
                         if (slot->age < 0) {
                             scale0 = 1.0f;
                         } else if (slot->age < 0xC) {
@@ -303,7 +303,7 @@ void func_0023f540(void)
                                 geometry[corner * 2 + 1] += (29.0f + y);
                             }
                         }
-                        func_0021d890(&glyphs[1], geometry);
+                        bpTexSetQuadCorners(&glyphs[1], geometry);
                         if (slot->age < 0) {
                             alpha = 0.0f;
                         } else if (slot->age < 8) {
@@ -319,10 +319,10 @@ void func_0023f540(void)
                         color[1] = 0xFF;
                         color[2] = 0xFF;
                         color[3] = (u8)(255.0f * alpha);
-                        func_0021d950(&glyphs[1], color);
+                        bpTexSetQuadColor(&glyphs[1], color);
                     }
                     if (slot->flags & BI_SLOT_ALT_STYLE) {
-                        frame = func_0021cca0(atlas, 0xA);
+                        frame = bpTexGetFrame(atlas, 0xA);
                         if (slot->age < 0) {
                             scale0 = 1.0f;
                         } else if (slot->age < 8) {
@@ -376,7 +376,7 @@ void func_0023f540(void)
                                 geometry[corner * 2 + 1] += (29.0f + y);
                             }
                         }
-                        func_0021d890(&glyphs[2], geometry);
+                        bpTexSetQuadCorners(&glyphs[2], geometry);
                         if (slot->age < 0) {
                             alpha = 0.0f;
                         } else if (slot->age < 8) {
@@ -392,19 +392,19 @@ void func_0023f540(void)
                         color[1] = 0x64;
                         color[2] = 0xFF;
                         color[3] = (u8)(255.0f * alpha);
-                        func_0021d950(&glyphs[2], color);
+                        bpTexSetQuadColor(&glyphs[2], color);
                     }
                     break;
                 case 1:
                     glyphs = slot->glyphs;
                     x = 9.0f + (screen.x - 110.0f);
                     y = ((screen.y - 60.0f) - 7.0f) - 14.0f;
-                    frame = func_0021cca0(atlas, 0xB);
+                    frame = bpTexGetFrame(atlas, 0xB);
                     geometry[0] = 53.0f + x;
                     geometry[1] = 51.0f + y;
                     geometry[2] = (f32) frame->width;
                     geometry[3] = (f32) frame->height;
-                    func_0021d8e0(glyphs, geometry);
+                    bpTexSetQuadRect(glyphs, geometry);
                     if (slot->age < 0) {
                         alpha = 0.0f;
                     } else if (slot->age < 3) {
@@ -420,9 +420,9 @@ void func_0023f540(void)
                     color[1] = 0xFF;
                     color[2] = 0xFF;
                     color[3] = (u8)(255.0f * alpha);
-                    func_0021d950(glyphs, color);
+                    bpTexSetQuadColor(glyphs, color);
                     if (slot->flags & BI_SLOT_ALT_STYLE) {
-                        frame = func_0021cca0(atlas, 0xA);
+                        frame = bpTexGetFrame(atlas, 0xA);
                         if (slot->age < 0) {
                             scale1 = 1.0f;
                         } else if (slot->age < 0xC) {
@@ -476,7 +476,7 @@ void func_0023f540(void)
                                 geometry[corner * 2 + 1] += (29.0f + y);
                             }
                         }
-                        func_0021d890(&glyphs[1], geometry);
+                        bpTexSetQuadCorners(&glyphs[1], geometry);
                         if (slot->age < 0) {
                             alpha = 0.0f;
                         } else if (slot->age < 8) {
@@ -492,10 +492,10 @@ void func_0023f540(void)
                         color[1] = 0xFF;
                         color[2] = 0xFF;
                         color[3] = (u8)(255.0f * alpha);
-                        func_0021d950(&glyphs[1], color);
+                        bpTexSetQuadColor(&glyphs[1], color);
                     }
                     if (slot->flags & BI_SLOT_ALT_STYLE) {
-                        frame = func_0021cca0(atlas, 0xA);
+                        frame = bpTexGetFrame(atlas, 0xA);
                         if (slot->age < 0) {
                             scale1 = 1.0f;
                         } else if (slot->age < 8) {
@@ -549,7 +549,7 @@ void func_0023f540(void)
                                 geometry[corner * 2 + 1] += (29.0f + y);
                             }
                         }
-                        func_0021d890(&glyphs[2], geometry);
+                        bpTexSetQuadCorners(&glyphs[2], geometry);
                         if (slot->age < 0) {
                             alpha = 0.0f;
                         } else if (slot->age < 8) {
@@ -565,27 +565,27 @@ void func_0023f540(void)
                         color[1] = 0x32;
                         color[2] = 0xA;
                         color[3] = (u8)(255.0f * alpha);
-                        func_0021d950(&glyphs[2], color);
+                        bpTexSetQuadColor(&glyphs[2], color);
                     }
                     break;
                 case 3:
-                    frame = func_0021cca0(atlas, 0x22);
+                    frame = bpTexGetFrame(atlas, 0x22);
                     geometry[0] = screen.x - (f32) (frame->width / 2);
                     geometry[1] = screen.y - (f32) (frame->height / 2);
                     geometry[2] = (f32) frame->width;
                     geometry[3] = (f32) frame->height;
-                    func_0021d8e0(slot->glyphs, geometry);
+                    bpTexSetQuadRect(slot->glyphs, geometry);
                     break;
                 case 2:
                     spriteGlyphs = slot->glyphs;
                     x = screen.x - 135.0f;
                     y = screen.y - 87.0f;
-                    frame = func_0021cca0(atlas, 0x1E);
+                    frame = bpTexGetFrame(atlas, 0x1E);
                     geometry[0] = 86.0f + x;
                     geometry[1] = 78.0f + y;
                     geometry[2] = (f32) frame->width;
                     geometry[3] = (f32) frame->height;
-                    func_0021d8e0(spriteGlyphs, geometry);
+                    bpTexSetQuadRect(spriteGlyphs, geometry);
                     if (slot->age < 0) {
                         alpha = 0.0f;
                     } else if (slot->age < 3) {
@@ -601,8 +601,8 @@ void func_0023f540(void)
                     color[1] = 0xFF;
                     color[2] = 0xFF;
                     color[3] = (u8)(255.0f * alpha);
-                    func_0021d950(spriteGlyphs, color);
-                    frame = func_0021cca0(atlas, 0x1D);
+                    bpTexSetQuadColor(spriteGlyphs, color);
+                    frame = bpTexGetFrame(atlas, 0x1D);
                     if (slot->age < 0) {
                         flashAlpha = 0.0f;
                     } else if (slot->age < 8) {
@@ -656,7 +656,7 @@ void func_0023f540(void)
                             geometry[corner * 2 + 1] += (63.0f + y);
                         }
                     }
-                    func_0021d890(&spriteGlyphs[1], geometry);
+                    bpTexSetQuadCorners(&spriteGlyphs[1], geometry);
                     if (slot->age < 0) {
                         alpha = 0.0f;
                     } else if (slot->age < 8) {
@@ -672,8 +672,8 @@ void func_0023f540(void)
                     color[1] = 0xFF;
                     color[2] = 0xFF;
                     color[3] = (u8)(255.0f * alpha);
-                    func_0021d950(&spriteGlyphs[1], color);
-                    frame = func_0021cca0(atlas, 0x1C);
+                    bpTexSetQuadColor(&spriteGlyphs[1], color);
+                    frame = bpTexGetFrame(atlas, 0x1C);
                     if (slot->age < 8) {
                         slideX = 0.0f;
                         slideY = 0.0f;
@@ -700,7 +700,7 @@ void func_0023f540(void)
                     geometry[1] = 61.0f + y + slideY;
                     geometry[2] = (f32) frame->width;
                     geometry[3] = (f32) frame->height;
-                    func_0021d8e0(&spriteGlyphs[2], geometry);
+                    bpTexSetQuadRect(&spriteGlyphs[2], geometry);
                     if (slot->age < 8) {
                         alpha = 0.0f;
                     } else {
@@ -719,12 +719,12 @@ void func_0023f540(void)
                     color[1] = 0xFF;
                     color[2] = 0xFF;
                     color[3] = (u8)(255.0f * alpha);
-                    func_0021d950(&spriteGlyphs[2], color);
+                    bpTexSetQuadColor(&spriteGlyphs[2], color);
                     break;
                 }
             }
             if (slot->flags & BI_SLOT_NUMERIC_0) {
-                frame = func_0021cca0(atlas, 0x2E);
+                frame = bpTexGetFrame(atlas, 0x2E);
                 x = screen.x - (func_00242950((s32) slot->firstValue) / 2.0f);
                 y = screen.y - (f32) (frame->height / 2);
                 if ((slot->flags & BI_SLOT_RANGE) && (slot->leftValue < (slot->rightValue - 1))) {
@@ -777,13 +777,13 @@ void func_0023f540(void)
                     } else {
                         yShift = 0.0f;
                     }
-                    frame = func_0021cca0(atlas, 0x2E);
+                    frame = bpTexGetFrame(atlas, 0x2E);
                     geometry[0] = (0.0f + x) + 28.0f * (f32)digit;
                     geometry[1] = yShift + (y + digitDrop);
                     geometry[2] = (f32) frame->width;
                     geometry[3] = (f32) frame->height;
                     firstGlyph = &slot->firstDigits[digit];
-                    func_0021d8e0(firstGlyph, geometry);
+                    bpTexSetQuadRect(firstGlyph, geometry);
                     if (slot->flags & BI_SLOT_TEXT_0) {
                         color[0] = 0xFF;
                         color[1] = 0xFF;
@@ -794,18 +794,18 @@ void func_0023f540(void)
                         color[2] = 0xD2;
                     }
                     color[3] = (u8)(255.0f * digitAlpha);
-                    func_0021d950(firstGlyph, color);
+                    bpTexSetQuadColor(firstGlyph, color);
                 }
                 for (; digit < 5; digit++) {
                     geometry[0] = x;
                     geometry[1] = y;
                     geometry[2] = 0.0f;
                     geometry[3] = 0.0f;
-                    func_0021d8e0(&slot->firstDigits[digit], geometry);
+                    bpTexSetQuadRect(&slot->firstDigits[digit], geometry);
                 }
             }
             if (slot->flags & BI_SLOT_NUMERIC_1) {
-                frame = func_0021cca0(atlas, 0x2E);
+                frame = bpTexGetFrame(atlas, 0x2E);
                 x = screen.x - (func_00242950((s32) slot->secondValue) / 2.0f);
                 y = screen.y - (f32) (frame->height / 2);
                 for (digit = 0; digit < (s32) slot->secondLength; digit++) {
@@ -828,14 +828,14 @@ void func_0023f540(void)
                             digitAlpha = 0.0f;
                         }
                     }
-                    frame = func_0021cca0(atlas, 0x2E);
+                    frame = bpTexGetFrame(atlas, 0x2E);
                     yShift = 0.0f;
                     geometry[0] = (0.0f + x) + 28.0f * (f32)digit;
                     geometry[1] = yShift + (y + digitDrop);
                     geometry[2] = (f32) frame->width;
                     geometry[3] = (f32) frame->height;
                     secondGlyph = &slot->secondDigits[digit];
-                    func_0021d8e0(secondGlyph, geometry);
+                    bpTexSetQuadRect(secondGlyph, geometry);
                     if (slot->flags & BI_SLOT_TEXT_1) {
                         color[0] = 0xF0;
                         color[1] = 0xAA;
@@ -846,14 +846,14 @@ void func_0023f540(void)
                         color[2] = 0xFF;
                     }
                     color[3] = (u8)(255.0f * digitAlpha);
-                    func_0021d950(secondGlyph, color);
+                    bpTexSetQuadColor(secondGlyph, color);
                 }
                 for (; digit < 5; digit++) {
                     geometry[0] = x;
                     geometry[1] = y;
                     geometry[2] = 0.0f;
                     geometry[3] = 0.0f;
-                    func_0021d8e0(&slot->secondDigits[digit], geometry);
+                    bpTexSetQuadRect(&slot->secondDigits[digit], geometry);
                 }
             }
         }
@@ -893,8 +893,8 @@ void func_00241910(void)
         case 0: {
             BiGlyph* panel = slot->glyphs;
 
-            frame = func_0021cca0(atlas, 0xa);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+            frame = bpTexGetFrame(atlas, 0xa);
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
             if ((slot->flags & BI_SLOT_ALT_STYLE) != 0) {
                 RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
                 RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
@@ -906,8 +906,8 @@ void func_00241910(void)
                 RwIm2DRenderTriangle(panel[2].vertices, 4, 0, 2, 3);
             }
 
-            frame = func_0021cca0(atlas, 0xb);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+            frame = bpTexGetFrame(atlas, 0xb);
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
             RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
             RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
             RwIm2DRenderTriangle(panel[0].vertices, 4, 0, 1, 2);
@@ -917,8 +917,8 @@ void func_00241910(void)
         case 1: {
             BiGlyph* panel = slot->glyphs;
 
-            frame = func_0021cca0(atlas, 0x12);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+            frame = bpTexGetFrame(atlas, 0x12);
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
             if ((slot->flags & BI_SLOT_ALT_STYLE) != 0) {
                 RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
                 RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
@@ -930,8 +930,8 @@ void func_00241910(void)
                 RwIm2DRenderTriangle(panel[2].vertices, 4, 0, 2, 3);
             }
 
-            frame = func_0021cca0(atlas, 0x13);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+            frame = bpTexGetFrame(atlas, 0x13);
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
             RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
             RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
             RwIm2DRenderTriangle(panel[0].vertices, 4, 0, 1, 2);
@@ -941,8 +941,8 @@ void func_00241910(void)
         case 3: {
             BiGlyph* panel = slot->glyphs;
 
-            frame = func_0021cca0(atlas, 0x22);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+            frame = bpTexGetFrame(atlas, 0x22);
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
             RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
             RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
             RwIm2DRenderTriangle(panel[0].vertices, 4, 0, 1, 2);
@@ -953,22 +953,22 @@ void func_00241910(void)
             BiGlyph* panel = slot->glyphs;
             RwRenderStateSetFunc* setOverlayState;
 
-            frame = func_0021cca0(atlas, 0x1d);
+            frame = bpTexGetFrame(atlas, 0x1d);
             setOverlayState = &rwGlobals.device.setRenderState;
-            raster = func_0021cce0(frame);
+            raster = bpTexGetFrameRaster(frame);
             (*setOverlayState)(rwRENDERSTATETEXTURERASTER, raster);
             RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
             RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
             RwIm2DRenderTriangle(panel[1].vertices, 4, 0, 1, 2);
             RwIm2DRenderTriangle(panel[1].vertices, 4, 0, 2, 3);
-            frame = func_0021cca0(atlas, 0x1c);
-            (*setOverlayState)(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+            frame = bpTexGetFrame(atlas, 0x1c);
+            (*setOverlayState)(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
             RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
             RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
             RwIm2DRenderTriangle(panel[2].vertices, 4, 0, 1, 2);
             RwIm2DRenderTriangle(panel[2].vertices, 4, 0, 2, 3);
-            frame = func_0021cca0(atlas, 0x1e);
-            (*setOverlayState)(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+            frame = bpTexGetFrame(atlas, 0x1e);
+            (*setOverlayState)(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
             RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
             RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
             RwIm2DRenderTriangle(panel[0].vertices, 4, 0, 1, 2);
@@ -995,8 +995,8 @@ void func_00241910(void)
             }
 
             if ((flags & BI_SLOT_NUMERIC_0) != 0) {
-                frame = func_0021cca0(atlas, 0x2e);
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+                frame = bpTexGetFrame(atlas, 0x2e);
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
                 RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
                 RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
                 for (firstDigit = 0; firstDigit < 5; firstDigit++) {
@@ -1008,8 +1008,8 @@ void func_00241910(void)
             if ((slot->flags & BI_SLOT_NUMERIC_1) != 0) {
                 s32 secondDigit;
 
-                frame = func_0021cca0(atlas, 0x2e);
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+                frame = bpTexGetFrame(atlas, 0x2e);
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
                 RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
                 RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
                 for (secondDigit = 0; secondDigit < 5; secondDigit++) {
@@ -1068,10 +1068,10 @@ void func_00242320(void* work, s32 mode)
         void* resource;
 
         glyphs = slot->glyphs;
-        func_0021d3b0(glyphs, func_0021cca0(renderContext, 0xb));
-        resource = func_0021cca0(renderContext, 0xa);
+        bpTexSetQuadFrame(glyphs, bpTexGetFrame(renderContext, 0xb));
+        resource = bpTexGetFrame(renderContext, 0xa);
         for (i = 0; i < 2; i++) {
-            func_0021d3b0(&glyphs[i] + 1, resource);
+            bpTexSetQuadFrame(&glyphs[i] + 1, resource);
         }
         break;
     }
@@ -1081,23 +1081,23 @@ void func_00242320(void* work, s32 mode)
         s32 i;
 
         glyphs = slot->glyphs;
-        func_0021d3b0(glyphs, func_0021cca0(renderContext, 0x13));
-        resource = func_0021cca0(renderContext, 0x12);
+        bpTexSetQuadFrame(glyphs, bpTexGetFrame(renderContext, 0x13));
+        resource = bpTexGetFrame(renderContext, 0x12);
         for (i = 0; i < 2; i++) {
-            func_0021d3b0(&glyphs[i] + 1, resource);
+            bpTexSetQuadFrame(&glyphs[i] + 1, resource);
         }
         break;
     }
     case 3:
-        func_0021d3b0(&slot->glyphs[0], func_0021cca0(renderContext, 0x22));
+        bpTexSetQuadFrame(&slot->glyphs[0], bpTexGetFrame(renderContext, 0x22));
         break;
     case 2: {
         BiGlyph* glyphs;
 
         glyphs = slot->glyphs;
-        func_0021d3b0(&glyphs[0], func_0021cca0(renderContext, 0x1e));
-        func_0021d3b0(&glyphs[1], func_0021cca0(renderContext, 0x1d));
-        func_0021d3b0(&glyphs[2], func_0021cca0(renderContext, 0x1c));
+        bpTexSetQuadFrame(&glyphs[0], bpTexGetFrame(renderContext, 0x1e));
+        bpTexSetQuadFrame(&glyphs[1], bpTexGetFrame(renderContext, 0x1d));
+        bpTexSetQuadFrame(&glyphs[2], bpTexGetFrame(renderContext, 0x1c));
         break;
     }
     }
@@ -1126,11 +1126,11 @@ void func_00242540(void* work)
     origin[2] = 0.0f;
     origin[3] = 0.0f;
     func_0021eae0(&slot->effects[0], origin);
-    func_0021d950(&slot->effects[0], (const u8*)&color);
-    func_0021eac0(&slot->effects[0], 0.0f);
+    bpTexSetQuadColor(&slot->effects[0], (const u8*)&color);
+    bpTexSetQuadDepth(&slot->effects[0], 0.0f);
     func_0021eae0(&slot->effects[1], origin);
-    func_0021d950(&slot->effects[1], (const u8*)&color);
-    func_0021eac0(&slot->effects[1], 0.0f);
+    bpTexSetQuadColor(&slot->effects[1], (const u8*)&color);
+    bpTexSetQuadDepth(&slot->effects[1], 0.0f);
     slot->age = 0;
     slot->flags |= BI_SLOT_INITIALIZED;
 }
@@ -1229,7 +1229,7 @@ void func_00242840(void* glyphs, s32 capacity, s32 value)
 // FUN_002428F0
 void func_002428f0(void* glyph, s32 digit)
 {
-    func_0021d3b0(glyph, func_0021cca0(bpResGetTexture(1), digit + 0x2e));
+    bpTexSetQuadFrame(glyph, bpTexGetFrame(bpResGetTexture(1), digit + 0x2e));
 }
 
 // FUN_00242950
@@ -1243,7 +1243,7 @@ f32 func_00242950(s32 value)
     renderContext = (void*)bpResGetTexture(1);
     sprintf(digits, "%d", value);
     length = strlen(digits);
-    glyphResource = func_0021cca0(renderContext, 0x2e);
+    glyphResource = bpTexGetFrame(renderContext, 0x2e);
     K_ASSERT(length > 0, 0x666);
     K_ASSERT(length <= 5, 0x667);
     return (f32)glyphResource->width + 28.0f * (f32)(length - 1);

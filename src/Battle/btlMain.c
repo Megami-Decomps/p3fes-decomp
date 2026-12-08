@@ -429,7 +429,7 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
             u16 partyLevel = btlTargetGetAverageLevel(1, 0);
             s16 element = FUN_00308120(-1, UNIT_BADSTATUS_DISTRESS);
             for (unit = gBtl->unitLists[UNIT_GENUS_EC].head; unit != NULL; unit = unit->next) {
-                if (unit->datUnit != NULL && !(FUN_00306e80(unit->datUnit, element) & (AFFINITY_NULL | AFFINITY_REPEL | AFFINITY_ABSORB | AFFINITY_UNK_29)) &&
+                if (unit->datUnit != NULL && !(datCalcGetUnitAffinity(unit->datUnit, element) & (AFFINITY_NULL | AFFINITY_REPEL | AFFINITY_ABSORB | AFFINITY_UNK_29)) &&
                     partyLevel >= datCalcGetLevel(unit->datUnit) + 2) {
                     s32 roll = datCalcRand(100);
                     if (roll < 33) {
@@ -473,9 +473,9 @@ u32 btlMainUpdateStateUnitCreate(BtlStateWork* work)
 
     if (btlPacketCount() == 0 && bpRoot001fec30() == 0) {
         btlSoundPlayBgm();
-        if (FUN_001FEEC0() == 0 && FUN_002d1a70() == 1) {
+        if (bpRootIsAnyTutorialPending() == 0 && FUN_002d1a70() == 1) {
             gBtl->flags |= 0x4000;
-            FUN_001FF370();
+            bpRootClearRushSecondaryHideRequest();
         } else {
             gBtl->flags &= ~0x4000;
             FUN_002d1a10();
@@ -687,7 +687,7 @@ u32 btlMainUpdateStateUnitLoad(BtlStateWork* work)
     }
     if (btlPacketCount() == 0 && (gBtl->flags & 0x100000) == 0)
     {
-        if (FUN_001FEEC0() == 0)
+        if (bpRootIsAnyTutorialPending() == 0)
         {
             btlPacketRegister(btlTargetCreateTargetPacket(gBtl->actionList.head, 0, 0, 0, 0), BTLPACKET_TYPE_1);
         }
@@ -764,7 +764,7 @@ u32 btlMainUpdateStateAction(BtlStateWork* work)
     {
         FUN_0029b070();
         FUN_001FF390();
-        bpRoot001ff350();
+        bpRootRequestRushSecondaryHide();
         {
             battleMode = gBtl->endMode;
             switch (battleMode)
@@ -813,7 +813,7 @@ u32 btlMainUpdateStateAction(BtlStateWork* work)
                         datCalcClearBadStatus(unit2->datUnit, ~(UNIT_BADSTATUS_POISON | UNIT_BADSTATUS_DEAD));
                     }
                 }
-                gBtl->resultHandle = func_001f1ae0(&gBtl->result);
+                gBtl->resultHandle = brRootStartBattleResult(&gBtl->result);
                 battleMode = gBtl->endMode;
                 if (battleMode == 1)
                 {
@@ -1021,7 +1021,7 @@ u32 btlMainUpdateStateRevival(BtlStateWork* work)
         FUN_0029b040();
         if (FUN_002fd7c0() == 1)
         {
-            FUN_001FF370();
+            bpRootClearRushSecondaryHideRequest();
         }
         gBtl->flags &= ~0x80;
         btlPacketRegister(btlCameraCreateSetStatePacket(action, BTLCAMERA_STATE_RESET), BTLPACKET_TYPE_0);
@@ -1416,7 +1416,7 @@ void btlMainInitStateEnd(BtlStateWork* work)
     {
         if (unit->datUnit != NULL)
         {
-            FUN_00301690(unit->datUnit);
+            datCalcClearAllBuffs(unit->datUnit);
         }
     }
 
@@ -1471,7 +1471,7 @@ u32 btlMainUpdateStateEnd(BtlStateWork* work)
 // FUN_0029dbf0
 void btlMainInitStateResult(BtlStateWork* work)
 {
-    brRoot001f1b60(gBtl->resultHandle);
+    brRootBeginResult(gBtl->resultHandle);
 }
 // FUN_0029dc20
 u32 btlMainUpdateStateResult(BtlStateWork* work)
@@ -1481,7 +1481,7 @@ u32 btlMainUpdateStateResult(BtlStateWork* work)
         K_Fldrc_RequestArchives();
         gBtl->flags |= (1 << 27);
     }
-    if (func_001f1b00(gBtl->resultHandle) != 0)
+    if (brRootIsResultActive(gBtl->resultHandle) != 0)
     {
         return BTL_STATE_NULL;
     }

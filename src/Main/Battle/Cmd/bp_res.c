@@ -14,7 +14,7 @@ void func_0021c7e0(void);
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_0021b940
-void func_0021b940(void)
+void bpResRequestPanelArchive(void)
 {
     // measured: opt_loop_invariants on nd 2 -> 0.
 
@@ -82,8 +82,11 @@ u32 func_0021bb50(void)
     return 0;
 }
 
+/* Free the panel resources.
+ * Frees the 7 textures and 6 buffers when destroyFlags & 1, runs func_0021c7e0 when 0x80 and bpRes0021c930 when
+ * 0x100. */
 // FUN_0021bb60
-void bpRes0021bb60(void)
+void bpResShutdown(void)
 {
     BpResWork* work;
     s32 i;
@@ -131,8 +134,11 @@ void bpRes0021bb60(void)
  * the two pointer argument moves at all nine copy sites (nd 90 -> 0). */
 #pragma push
 #pragma opt_propagation off
+/* Per-flip resource loader: unpack the panel archive when it has been read.
+ * When the archive request is pending and H_Cdvd_IsFileLoaded, unpacks the 13 archive entries (textures through
+ * bpTexCreateTmxRaster, message buffers by memcpy) and frees the request. */
 // FUN_0021bcb0
-void func_0021bcb0(void)
+void bpResUpdate(void)
 {
     BpResWork* work;
     u32 fileSize;
@@ -336,6 +342,8 @@ void* bpResGetTexture(s32 index)
     return work->textures[index];
 }
 
+/* Portrait texture of a party member for the party panels.
+ * textures[5] for party id 1 (hero) else the texture of the party slot whose partyIds[] entry equals the id. */
 // FUN_0021c450
 void* func_0021c450(u32 partyId)
 {
@@ -384,7 +392,7 @@ void* func_0021c550(s32 index)
 }
 
 // FUN_0021c5d0
-void* func_0021c5d0(void)
+void* bpResGetTacticsMessage(void)
 {
     BpResWork* work;
 
@@ -440,7 +448,7 @@ void func_0021c7e0(void)
 }
 
 // FUN_0021c7f0
-void func_0021c7f0(void)
+void bpResRequestTutorialArchive(void)
 {
     BpResWork* work;
 

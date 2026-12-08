@@ -78,10 +78,10 @@ u32 datCalcGetPassiveSkillFlags(DatUnit* unit);
 u32 datCalcGetHeldWeaponType(DatUnit* unit);
 s32 datCalcIsDead(const DatUnit* unit, s32 hpDelta);
 u32 datCalcIsLowHp(DatUnit* unit);
-u32 FUN_003088b0(u16 skillId);
+u32 datCalcIsWeaponSkill(u16 skillId);
 u32 FUN_00300e90(DatUnit* unit, u16 skillId);
 u32 func_00306d90(u16 flag, u16 skillId);
-s16 func_003082f0(DatUnit* unit, u16 skillId);
+s16 datCalcGetSkillAttribute(DatUnit* unit, u16 skillId);
 u16* datCalcGetUnitSkills(DatUnit* unit);
 const char* datCalcGetSkillName(u16 skillId);
 /* Skill name table: one 19-byte name per skill ID. datCalcGetSkillName indexes it with an asserted ID below 0x270; the Camp skill
@@ -97,50 +97,50 @@ typedef struct DatCalcRecipeRow
 extern DatCalcRecipeRow* gDatFusionSpellRecipes; // 007ce3fc. Not const, measured: a const pointee costs func_002e3d50 16 edit words
 const DatCalcRecipeRow* FUN_0030c220(u16 skillId);
 u32 FUN_0030af00(DatUnit* attacker, DatUnit* target, u16 skillId, u16 flags, u16 mode);
-u32 FUN_0030b130(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outcome, u16 hitKind, u32 options);
+u32 datCalcCheckKnockDown(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outcome, u16 hitKind, u32 options);
 /* Skill result pipeline of the battle target code (func_002d6620). Retail's caller sets one argument register more than the
- * definitions of FUN_0030a740, FUN_0030b130 and FUN_0030b210 read (the extra ones are named `options` / `hitKind`). */
+ * definitions of datCalcRollHitKind, datCalcCheckKnockDown and FUN_0030b210 read (the extra ones are named `options` / `hitKind`). */
 u32 datCalcGetSkillCost(DatUnit* unit, u16 skillId);
 u16 datCalcGetSkillCostType(DatUnit* unit, u16 skillId);
-u32 FUN_003086f0(DatUnit* unit, u16 skillId);
+u32 datCalcGetSkillUsability(DatUnit* unit, u16 skillId);
 u32 FUN_00306bc0(u16 skillId, DatUnit* attacker, DatUnit* target, u32 mode, u32* outPhys, u32* outMagic, u32* outSpecial);
 u8 FUN_00308fd0(DatUnit* unit, u16 effect);
-s32 FUN_00309490(DatUnit* source, DatUnit* target, u16 skillId, s32 options);
-s32 FUN_0030a740(DatUnit* source, DatUnit* target, u16 skillId, u16 outcome, u32 options);
+s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 options);
+s32 datCalcRollHitKind(DatUnit* source, DatUnit* target, u16 skillId, u16 outcome, u32 options);
 u32 FUN_0030b210(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outcome, u16 hitKind, u32 options);
 u32 FUN_00306020(u16 skillId, DatUnit* attackerUnit, DatUnit* targetUnit, u16 outcome, u16 hitKind, u32 options);
 s16 FUN_0030b640(DatUnit* unit, u16 skillId);
-u8 FUN_0030b9a0(DatUnit* unit, u16 skillId, u16 effect);
+u8 datCalcRollHitCount(DatUnit* unit, u16 skillId, u16 effect);
 u32 FUN_00306510(u16 skillId, DatUnit* attacker, DatUnit* target, u16 mode, u16 hitKind, u32 options);
 u32 FUN_00306610(u16 skillId, DatUnit* user, DatUnit* target, u32 extra);
 u32 FUN_003068d0(u16 skillId, DatUnit* user, DatUnit* target, u32 extra);
 
 s32 FUN_00300af0(u16 skillId);
-s32 FUN_00303130(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u16 outcome, u16 hitKind, s32 options, u8 channel);
+s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u16 outcome, u16 hitKind, s32 options, u8 channel);
 void datCalcClearBuffQueue(DatUnit* unit);
-s32 FUN_003080c0(s16 badStatus);
+s32 datCalcGetElementBit(s16 badStatus);
 u32 datCalcIsSpecialItem(u16 item);
 u16 FUN_00308a80(DatUnit* unit);
 s32 datCalcAddHp(DatUnit *unit, s32 hpDelta);
 s32 datCalcAddSp(DatUnit *unit, s32 spDelta);
 u8 FUN_003093a0(DatUnit* unit);
 u32 datCalcEnemyHasTableFlag(DatUnit* unit);
-void FUN_00302c50(DatUnit* unit);
-s8 FUN_00302f50(DatUnit* unit);
-void FUN_00301690(DatUnit* unit);
+void datCalcApplyBuffClearQueue(DatUnit* unit);
+s8 datCalcFindExpiredBuff(DatUnit* unit);
+void datCalcClearAllBuffs(DatUnit* unit);
 u8 FUN_00308f80(DatUnit* unit);
-u32 FUN_0030bc50(DatUnit* unit);
-u16 FUN_0030bde0(DatUnit* unit, s32* outFlag);
+u32 datCalcGetEnemyExperience(DatUnit* unit);
+u16 datCalcRollEnemySpoils(DatUnit* unit, s32* outFlag);
 void FUN_00302380(DatUnit* unit, u32 mask, s8 delta);
-s32 FUN_00308a50(u16 skillId);
-u16 FUN_00308930(DatUnit* unit);
-void FUN_00301540(DatUnit* unit, u32 buffIndex);
+s32 datCalcIsFusionSpell(u16 skillId);
+u16 datCalcGetAttackSkillId(DatUnit* unit);
+void datCalcClearBuff(DatUnit* unit, u32 buffIndex);
 u16 datCalcGetSkillCardSkillId(u16 itemId);
 u32 FUN_00301ca0(DatUnit* unit, u32 flags);
 
 u32 func_00300700(DatUnit* unit, s16 skillId);
 
-void* FUN_0030c0c0(void);
+void* datCalcGetAvailableFusionSpell(void);
 
 u32 FUN_0030c2a0(DatUnit* unit);
 

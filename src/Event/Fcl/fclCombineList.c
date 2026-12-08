@@ -765,7 +765,7 @@ void fclCombineList003db650(FclResultStream* stream, void* payload, void* contex
         FUN_0040e3c0(x, y, 0.0f, alpha, 0x11, 0);
         FUN_0040e3c0(x, y, 0.0f, alpha, 0x12, 0);
         frFontDrawTextEffect(x + 0x197, y + 0x33, 0.0f, alpha | 0xffffff00U,
-                             6, 1, func_00177790(PC_HERO), 0x10, 0x74);
+                             6, 1, datPersonaGetGivenName(PC_HERO), 0x10, 0x74);
         FUN_0040e3c0(x + 3, y, 0.0f, alpha, 0x13, 0);
         sprintf(heroLevelText, sFclFusionLevelFormat, (s32)datGetLevel(PC_HERO));
         FUN_0040eb50(x + 0x26b, y + 0x35, 0.0f, alpha, 3, heroLevelText, 1);
@@ -779,7 +779,7 @@ void fclCombineList003db650(FclResultStream* stream, void* payload, void* contex
         if ((work->flags & 0x10000) == 0) {
             return;
         }
-        rank = (u16)FUN_00175410() - 4;
+        rank = (u16)datPersonaGetHeroStockCapacity() - 4;
         rankValue = (f32)rank;
         scaleStep = gFloat0p2;
         scale = 1.0f + scaleStep * rankValue;
@@ -800,7 +800,7 @@ void fclCombineList003db650(FclResultStream* stream, void* payload, void* contex
         if ((work->flags & 0x10000) == 0) {
             return;
         }
-        count = FUN_00175410();
+        count = datPersonaGetHeroStockCapacity();
         alpha = (s16)frameAlpha;
         zoom = (0.4f * (255 - alpha)) / 255.0f;
         rank = count - 4;
@@ -1086,7 +1086,7 @@ void fclCombineList003dca10(s32 base_x, s32 base_y, s32 alpha, NmContext* owner,
     FclTextResourceData* resource_data;
     s32 available_count;
 
-    available_count = (s32)(FUN_00175410() & 0xffff);
+    available_count = (s32)(datPersonaGetHeroStockCapacity() & 0xffff);
     resource_data = (FclTextResourceData*)source_link->payload->data.text_node;
 
     if (((FclList *)nmContextManager(owner)->work)->capacity == 3) {
@@ -1157,7 +1157,7 @@ void fclCombineList003dcc90(s32 x, s32 y, s32 alpha, NmContext *unused, FclTaskL
         s16 arcana;
         u32 flags;
 
-        func_00176680(&preview, recipe->resultId);
+        datPersonaInit(&preview, recipe->resultId);
         persona = &preview;
         id = preview.id;
         arcana = gPersonaTable[id].arcana;

@@ -2952,7 +2952,7 @@ void Y_StParts_DestroyStratumPartsProcTask(KwlnTask *task)
         kwlnTaskDestroyWithHierarchy(gSmapTask);
         gSmapTask = NULL;
     }
-    opTitle002699a0(work->effect);
+    opTitleFreeMesh(work->effect);
     RwFree(task->workData);
 }
 #pragma pop
@@ -2979,7 +2979,7 @@ KwlnTask *Y_StParts_CreateStratumPartsProcTask(KwlnTask *parent, u8 mode, u8 fla
     work->unk_258 = 0;
     work->unk_259 = 0;
     work->frame = 0;
-    work->effect = opTitle00269690(1, 0x18, 0x10);
+    work->effect = opTitleCreateMesh(1, 0x18, 0x10);
     work->pulseDelay[0] = 0;
     work->pulseDelay[1] = 6;
     work->pulse[1] = 0;
@@ -3695,7 +3695,7 @@ void FUN_0044a990(YMapMemberWork *work, RwTexture *texture)
     RpSkyRenderStateSet(2, (void*)0x44);
     RpSkyRenderStateSet(3, (void*)0x717fb);
     RwRenderStateSet(1, texture->raster);
-    FUN_002699d0(work->effect);
+    opTitleDrawMesh(work->effect);
     callback.callback = (code *)&FUN_0044a790;
     FUN_00269a10(work->effect, &callback);
 }

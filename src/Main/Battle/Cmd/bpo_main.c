@@ -28,6 +28,9 @@ void func_00252340(void);
 
 
 
+/* Start the 30-flip popup of mode 0 (party member) or 1 (other).
+ * Flags = 0, mode, quads set to atlas frame 0x39 (mode 0) or 0x3a (mode 1), stream sound (1,0xf,2,0xf), timer = 0,
+ * flags |= 3; the popup runs 30 flips in bpoUpdate. */
 // FUN_00251F40
 
 
@@ -45,15 +48,15 @@ void FUN_00251f40(s32 mode)
     work->mode = mode;
     switch (mode) {
     case 0:
-        frame = func_0021cca0(texture, 0x39);
+        frame = bpTexGetFrame(texture, 0x39);
         break;
     case 1:
-        frame = func_0021cca0(texture, 0x3a);
+        frame = bpTexGetFrame(texture, 0x3a);
         break;
     }
-    func_0021d3b0(work->quads[0], frame);
-    func_0021d3b0(work->quads[1], frame);
-    func_0021d3b0(work->quads[2], frame);
+    bpTexSetQuadFrame(work->quads[0], frame);
+    bpTexSetQuadFrame(work->quads[1], frame);
+    bpTexSetQuadFrame(work->quads[2], frame);
     sdkSndStartStream(1, 0xf, 2, 0xf);
     work->timer = 0;
     flags = work->flags | 1;
@@ -63,7 +66,7 @@ void FUN_00251f40(s32 mode)
 
 /* Recovered battle-misc harvest: 0x00251F40-0x00252340 */
 // FUN_00252060
-void bpo00252060(void)
+void bpoUpdate(void)
 {
     BpoVoiceWork* p;
 
@@ -84,7 +87,7 @@ void bpo00252060(void)
 }
 
 // FUN_002520F0
-void FUN_002520f0(void)
+void bpoDraw(void)
 {
     BpoVoiceWork* work;
     u32 flags;
@@ -106,13 +109,13 @@ void FUN_002520f0(void)
         // The only activation path (0x0028ac20) passes the 0/1 result of a genus test.
         switch (work->mode) {
         case 0:
-            frame = func_0021cca0(texture, 0x39);
+            frame = bpTexGetFrame(texture, 0x39);
             break;
         case 1:
-            frame = func_0021cca0(texture, 0x3a);
+            frame = bpTexGetFrame(texture, 0x3a);
             break;
         }
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RpSkyRenderStateSet(3, (void*)0x71801);
         RpSkyRenderStateSet(2, (void*)0x48);
         RwIm2DRenderTriangle(work->quads[0], 4, 0, 1, 2);
@@ -133,6 +136,8 @@ void FUN_002520f0(void)
  * - the rotated y is `x * sin + y * cos`: retail calls sinf before cosf for both coordinates (0x002528F0). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Animate the corners and alpha of the popup quads.
+ * Computes scale/rotation/alpha of the three quads from the timer (pop-in, angle, fade) and writes their vertices. */
 // FUN_00252340
 void func_00252340(void)
 {
@@ -159,10 +164,10 @@ void func_00252340(void)
     texture = bpResGetTexture(1);
     switch (work->mode) {
     case 0:
-        frame = func_0021cca0(texture, 0x39);
+        frame = bpTexGetFrame(texture, 0x39);
         break;
     case 1:
-        frame = func_0021cca0(texture, 0x3a);
+        frame = bpTexGetFrame(texture, 0x3a);
         break;
     }
     if (work->timer < 3) {
@@ -179,7 +184,7 @@ void func_00252340(void)
     corners[0][1] = 146.0f + (frame->height * -(scale - 1.0f)) / 2.0f;
     corners[1][0] = frame->width * scale;
     corners[1][1] = frame->height * scale;
-    func_0021d8e0(work->quads[0], corners[0]);
+    bpTexSetQuadRect(work->quads[0], corners[0]);
     switch (work->mode) {
     case 0:
         color[0] = 0x66;
@@ -193,7 +198,7 @@ void func_00252340(void)
         break;
     }
     color[3] = 255.0f * alpha;
-    func_0021d950(work->quads[0], color);
+    bpTexSetQuadColor(work->quads[0], color);
     switch (work->mode) {
     case 0:
         t = (f32)work->timer / 30.0f;
@@ -252,7 +257,7 @@ void func_00252340(void)
         corners[m][0] += 133.0f;
         corners[m][1] += 146.0f;
     }
-    func_0021d890(work->quads[1], corners[0]);
+    bpTexSetQuadCorners(work->quads[1], corners[0]);
     switch (work->mode) {
     case 0:
         color[0] = 0;
@@ -266,13 +271,13 @@ void func_00252340(void)
         break;
     }
     color[3] = 0.5f * (255.0f * alpha);
-    func_0021d950(work->quads[1], color);
+    bpTexSetQuadColor(work->quads[1], color);
     switch (work->mode) {
     case 0:
-        frame = func_0021cca0(texture, 0x39);
+        frame = bpTexGetFrame(texture, 0x39);
         break;
     case 1:
-        frame = func_0021cca0(texture, 0x3a);
+        frame = bpTexGetFrame(texture, 0x3a);
         break;
     }
     if (work->timer < 0) {
@@ -313,7 +318,7 @@ void func_00252340(void)
     corners[0][1] = 146.0f + (frame->height * -(popScale - 1.0f)) / 2.0f;
     corners[1][0] = frame->width * popScale;
     corners[1][1] = frame->height * popScale;
-    func_0021d8e0(work->quads[2], corners[0]);
+    bpTexSetQuadRect(work->quads[2], corners[0]);
     switch (work->mode) {
     case 0:
         color[0] = 0x66;
@@ -327,7 +332,7 @@ void func_00252340(void)
         break;
     }
     color[3] = 255.0f * alpha;
-    func_0021d950(work->quads[2], color);
+    bpTexSetQuadColor(work->quads[2], color);
     work->flags &= ~2;
 }
 #pragma pop
@@ -339,7 +344,7 @@ void func_00252340(void)
 
 
 // FUN_00252e60
-void bpd00252e60(BpdPanelWork* work)
+void bpdInit(BpdPanelWork* work)
 {
     work->flags = 0;
     work->frame = 0;
@@ -353,7 +358,7 @@ void bpd00252e60(BpdPanelWork* work)
 // FUN_00252E80
 
 
-void FUN_00252e80(void)
+void bpdShutdown(void)
 
 
 

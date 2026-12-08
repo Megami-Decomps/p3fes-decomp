@@ -15,7 +15,7 @@
 
 void bppMain0020f680(void);
 
-extern s32 bpMisc001ff5b0(void);
+extern s32 bpMiscCountPartyUnits(void);
 extern u16 datGetPhysicalCondition(s16 pcId);
 
 
@@ -43,21 +43,25 @@ static inline BppMainEntry* bppMainLookupEntry(u16 pcId)
 }
 
 // FUN_0020ed70
-void bppMain0020ed70(void)
+void bppMainEnable(void)
 {
     K_ASSERT(gBppMainWork != NULL, 0x43);
     gBppMainWork->flags |= 0x80;
 }
 
 // FUN_0020edc0
-void bppMain0020edc0(void)
+void bppMainShutdown(void)
 {
     bppMain0020f680();
     gBppMainWork = NULL;
 }
 
+/* Per-flip update of the party panels.
+ * Slides the panels in/out (transition vs duration, hidden by flags 0x10/0x20/0x40), follows the playing action's
+ * unit (btlOrderGetActionPlaying) to open/close the detail panel and refreshes HP/SP/status/condition per entry
+ * (datGetHp, datGetSp, ... */
 // FUN_0020edf0
-void bppMain0020edf0(void)
+void bppMainUpdate(void)
 {
     s32 i;
     BtlAction* action;
@@ -96,11 +100,11 @@ void bppMain0020edf0(void)
         if (action != NULL && (work->flags & 1) != 0 &&
             action->unit->id == work->selectedId &&
             func_0029b0c0(action) == 0) {
-            BtlUnit* unit = func_001ff430(work->selectedId);
+            BtlUnit* unit = bpMiscFindUnitById(work->selectedId);
             switch (unit->genus) {
             case UNIT_GENUS_PC:
                 K_ASSERT((work->flags & 4) != 0, 0x93);
-                bppPanelDeactivateDetail(&bppMain0020f720(unit->datUnit->id)->panel);
+                bppPanelDeactivateDetail(&bppMainGetEntry(unit->datUnit->id)->panel);
                 break;
             }
             work->flags &= ~4u;
@@ -108,12 +112,12 @@ void bppMain0020edf0(void)
         } else if (action != NULL && (work->flags & 1) != 0 &&
                    action->unit->id != work->selectedId) {
             if ((work->flags & 4) != 0) {
-                BtlUnit* unit = func_001ff430(work->selectedId);
+                BtlUnit* unit = bpMiscFindUnitById(work->selectedId);
 
                 switch (unit->genus) {
                 case UNIT_GENUS_PC:
                     K_ASSERT((work->flags & 4) != 0, 0xad);
-                    bppPanelDeactivateDetail(&bppMain0020f720(unit->datUnit->id)->panel);
+                    bppPanelDeactivateDetail(&bppMainGetEntry(unit->datUnit->id)->panel);
                     break;
                 }
                 work->flags &= ~4u;
@@ -125,7 +129,7 @@ void bppMain0020edf0(void)
                 actionUnit = action->unit;
                 switch (actionUnit->genus) {
                 case UNIT_GENUS_PC:
-                    bppPanelActivateDetail(&bppMain0020f720(actionUnit->datUnit->id)->panel);
+                    bppPanelActivateDetail(&bppMainGetEntry(actionUnit->datUnit->id)->panel);
                     work->selectedDatId = action->unit->datUnit->id;
                     work->flags |= 4;
                     break;
@@ -140,7 +144,7 @@ void bppMain0020edf0(void)
             actionUnit = action->unit;
             switch (actionUnit->genus) {
             case UNIT_GENUS_PC:
-                bppPanelActivateDetail(&bppMain0020f720(actionUnit->datUnit->id)->panel);
+                bppPanelActivateDetail(&bppMainGetEntry(actionUnit->datUnit->id)->panel);
                 work->selectedDatId = action->unit->datUnit->id;
                 work->flags |= 4;
                 break;
@@ -153,31 +157,34 @@ void bppMain0020edf0(void)
     for (i = 0; i < work->entryCount; i++) {
         entry = &work->entries[i];
         value = datGetHp(entry->pcId);
-        if (entry->value10 != value) {
-            entry->value10 = value;
-            func_0022e900(&entry->panel, value);
+        if (entry->lastHp != value) {
+            entry->lastHp = value;
+            bppPanelSetHp(&entry->panel, value);
         }
         value = datGetSp(entry->pcId);
-        if (entry->value14 != value) {
-            entry->value14 = value;
-            func_0022e9a0(&entry->panel, value);
+        if (entry->lastSp != value) {
+            entry->lastSp = value;
+            bppPanelSetSp(&entry->panel, value);
         }
         badStatus = datGetBadStatusNoDown(entry->pcId);
         masked = badStatus & UNIT_BADSTATUS_STATUS_MASK;
-        if (entry->value18 != (u32)masked) {
-            entry->value18 = masked;
-            func_0022f1c0(&entry->panel, badStatus);
+        if (entry->lastBadStatus != (u32)masked) {
+            entry->lastBadStatus = masked;
+            bppPanelSetBadStatus(&entry->panel, badStatus);
         }
         value = datGetPhysicalCondition(entry->pcId);
-        if (entry->value1c != value) {
-            entry->value1c = value;
-            func_0022e780(&entry->panel, value);
+        if (entry->lastCondition != value) {
+            entry->lastCondition = value;
+            bppPanelSetCondition(&entry->panel, value);
         }
     }
 }
 
+/* Draw the party panels.
+ * Staggers the alpha of each entry by its index and the transition, then
+ * bppPanelSetPrimaryAnimation/SecondaryAnimation + the two draw calls per entry. */
 // FUN_0020f260
-void bppMain0020f260(void)
+void bppMainDraw(void)
 {
     BppMainWork* work;
     BppMainEntry* entry;
@@ -210,7 +217,7 @@ void bppMain0020f260(void)
 }
 
 // FUN_0020f3b0
-void bppMain0020f3b0(void)
+void bppMainCreateEntries(void)
 {
     BppMainWork* work;
     BppMainEntry* entry;
@@ -223,15 +230,15 @@ void bppMain0020f3b0(void)
 
     K_ASSERT(gBppMainWork != NULL, 0x43);
     work = gBppMainWork;
-    count = bpMisc001ff5b0();
+    count = bpMiscCountPartyUnits();
     for (i = 0; i < count; i++) {
         entry = &work->entries[i];
         entry->flags = 0;
         entry->pcId = FUN_001FF630(i);
-        entry->value10 = 0xffffffff;
-        entry->value14 = 0xffffffff;
-        entry->value18 = 0xffffffff;
-        entry->value1c = 0xffffffff;
+        entry->lastHp = 0xffffffff;
+        entry->lastSp = 0xffffffff;
+        entry->lastBadStatus = 0xffffffff;
+        entry->lastCondition = 0xffffffff;
     }
     oldDuration = work->duration;
     transition = work->transition;
@@ -248,16 +255,19 @@ void bppMain0020f3b0(void)
         func_0022c720(&entry->panel, (u16)entry->pcId);
         entry->panel.originX = 476.0f;
         entry->panel.originY = (f32)i * 100.0f + 4.0f;
-        entry->panel.firstMax =
+        entry->panel.maxHp =
             datGetMaxHp(entry->pcId) & 0xffff;
-        entry->panel.secondMax =
+        entry->panel.maxSp =
             func_0016c670(entry->pcId) & 0xffff;
     }
     work->flags |= 2;
 }
 
+/* Rebuild the party panels and restore the open detail panel.
+ * bppMain0020f680 (destroy), bppMainCreateEntries (create), then re-shows the detail of the selected party member if
+ * still present. */
 // FUN_0020f570
-void bppMain0020f570(void)
+void bppMainRebuildEntries(void)
 {
     BppMainWork* work;
     s32 count;
@@ -266,9 +276,9 @@ void bppMain0020f570(void)
     K_ASSERT(gBppMainWork != NULL, 0x43);
     work = gBppMainWork;
     bppMain0020f680();
-    bppMain0020f3b0();
+    bppMainCreateEntries();
     if ((work->flags & 4) != 0) {
-        count = bpMisc001ff5b0();
+        count = bpMiscCountPartyUnits();
         for (i = 0; i < count; i++) {
             if (work->selectedDatId == (u16)FUN_001FF630(i)) {
                 break;
@@ -278,7 +288,7 @@ void bppMain0020f570(void)
             work->flags &= ~4u;
             work->flags &= ~1u;
         } else {
-            bppPanelShow(&bppMain0020f720(work->selectedDatId)->panel);
+            bppPanelShow(&bppMainGetEntry(work->selectedDatId)->panel);
         }
     }
 }
@@ -292,29 +302,29 @@ void bppMain0020f680(void)
     K_ASSERT(gBppMainWork != NULL, 0x43);
     work = gBppMainWork;
     for (i = 0; i < work->entryCount; i++) {
-        func_0022c850(&work->entries[i].panel);
+        bppPanelDestroy(&work->entries[i].panel);
     }
     work->entryCount = 0;
     work->flags &= ~2u;
 }
 
-/* measured: bppMain0020f720 nd 55 -> 0; hoist typed lookup invariants at level 2. */
+/* measured: bppMainGetEntry nd 55 -> 0; hoist typed lookup invariants at level 2. */
 #pragma push
 #pragma optimization_level 2
 #pragma opt_loop_invariants on
 // FUN_0020f720
-BppMainEntry* bppMain0020f720(u16 pcId)
+BppMainEntry* bppMainGetEntry(u16 pcId)
 {
     return bppMainLookupEntry(pcId);
 }
 #pragma pop
 
-/* measured: bppMain0020f7d0 nd 59 -> 0; hoist typed lookup invariants at level 2. */
+/* measured: bppMainRequestStatusRefresh nd 59 -> 0; hoist typed lookup invariants at level 2. */
 #pragma push
 #pragma optimization_level 2
 #pragma opt_loop_invariants on
 // FUN_0020f7d0
-void bppMain0020f7d0(u16 pcId)
+void bppMainRequestStatusRefresh(u16 pcId)
 {
     BppMainEntry* entry;
 
@@ -325,12 +335,12 @@ void bppMain0020f7d0(u16 pcId)
 }
 #pragma pop
 
-/* measured: bppMain0020f8b0 nd 59 -> 0; hoist typed lookup invariants at level 2. */
+/* measured: bppMainCancelStatusRefresh nd 59 -> 0; hoist typed lookup invariants at level 2. */
 #pragma push
 #pragma optimization_level 2
 #pragma opt_loop_invariants on
 // FUN_0020f8b0
-void bppMain0020f8b0(u16 pcId)
+void bppMainCancelStatusRefresh(u16 pcId)
 {
     BppMainEntry* entry;
 
@@ -341,36 +351,36 @@ void bppMain0020f8b0(u16 pcId)
 }
 #pragma pop
 
-/* measured: bppMain0020f9a0 nd 55 -> 0; hoist typed lookup invariants at level 2. */
+/* measured: bppMainRequestHide nd 55 -> 0; hoist typed lookup invariants at level 2. */
 #pragma push
 #pragma optimization_level 2
 #pragma opt_loop_invariants on
 // FUN_0020f9a0
-void bppMain0020f9a0(s16 pcId)
+void bppMainRequestHide(s16 pcId)
 {
     K_ASSERT(gBppMainWork != NULL, 0x43);
     bppPanelRequestHide(&bppMainLookupEntry(pcId)->panel);
 }
 #pragma pop
 
-/* measured: bppMain0020fa80 nd 55 -> 0; hoist typed lookup invariants at level 2. */
+/* measured: bppMainEnableActionOverlay nd 55 -> 0; hoist typed lookup invariants at level 2. */
 #pragma push
 #pragma optimization_level 2
 #pragma opt_loop_invariants on
 // FUN_0020fa80
-void bppMain0020fa80(u16 pcId)
+void bppMainEnableActionOverlay(u16 pcId)
 {
     K_ASSERT(gBppMainWork != NULL, 0x43);
     bppPanelEnableActionOverlay(&bppMainLookupEntry(pcId)->panel);
 }
 #pragma pop
 
-/* measured: bppMain0020fb60 nd 55 -> 0; hoist typed lookup invariants at level 2. */
+/* measured: bppMainDisableActionOverlay nd 55 -> 0; hoist typed lookup invariants at level 2. */
 #pragma push
 #pragma optimization_level 2
 #pragma opt_loop_invariants on
 // FUN_0020fb60
-void bppMain0020fb60(u16 pcId)
+void bppMainDisableActionOverlay(u16 pcId)
 {
     K_ASSERT(gBppMainWork != NULL, 0x43);
     bppPanelDisableActionOverlay(&bppMainLookupEntry(pcId)->panel);

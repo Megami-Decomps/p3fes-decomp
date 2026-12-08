@@ -3233,7 +3233,7 @@ void FUN_0015C520(CampSkillEntryPool* pool, s32 target)
     index = pool->selectedItem + pool->firstVisibleItem;
     skillId = pool->items[index].skillId;
     priorPersona = gGlobalWork.heroPersona.equippedPersona;
-    FUN_00175200((s16)pool->items[index].personaIndex);
+    datPersonaSetEquippedHeroPersona((s16)pool->items[index].personaIndex);
     if (FUN_0017b660(1, skillId) == 0) {
         if (target == -2) {
             FUN_0017b860(1, 1, skillId, 0);
@@ -3265,7 +3265,7 @@ void FUN_0015C520(CampSkillEntryPool* pool, s32 target)
         datSetHp(PC_HERO, datGetHp(PC_HERO) - pool->items[index].hpCost);
         datSetSp(PC_HERO, datGetSp(PC_HERO) - pool->items[index].spCost);
     }
-    FUN_00175200(priorPersona);
+    datPersonaSetEquippedHeroPersona(priorPersona);
 }
 
 #pragma push
@@ -3290,7 +3290,7 @@ void FUN_0015C840(CampSkillEntryPool* pool)
     for (personaIndex = 0; personaIndex < 12; personaIndex++) {
         if (datPersonaHeroPersonaValid(personaIndex) != 0) {
             persona = datPersonaGetHeroPersona(personaIndex);
-            FUN_00175200(personaIndex);
+            datPersonaSetEquippedHeroPersona(personaIndex);
             for (slot = 0; slot < 8; slot++) {
                 if (persona->skills[slot] != 0) {
                     found = 0;
@@ -3370,7 +3370,7 @@ void FUN_0015C840(CampSkillEntryPool* pool)
             }
         }
     }
-    FUN_00175200(priorPersona);
+    datPersonaSetEquippedHeroPersona(priorPersona);
 }
 #pragma pop
 
@@ -4100,7 +4100,7 @@ void FUN_0015FA90(CampDrawRecord* record, s32 index, CampSystemDrawWork* work)
     case 30:
     case 40: {
         s32 inverse = 0xff - record->alpha;
-        sprintf(text, sCampHpNameFormat, func_00177790(work->partyIds[(index - 10) / 10]));
+        sprintf(text, sCampHpNameFormat, datPersonaGetGivenName(work->partyIds[(index - 10) / 10]));
         frFontDrawTextEffect((s32)record->position.x, (s32)(3.0f + (s32)record->position.y), record->depth, inverse | 0xffffff00U, 10, 1,
                              text, 0x10, 0x78);
         break;
@@ -4485,7 +4485,7 @@ void* h_campSystemUpdateNewCampSkillDrawTask(KwlnTask* task)
                     s32 index = selected + pool->firstVisibleItem;
                     u32 skillId = pool->items[index].skillId;
                     s16 priorPersona = gGlobalWork.heroPersona.equippedPersona;
-                    FUN_00175200((s16)pool->items[index].personaIndex);
+                    datPersonaSetEquippedHeroPersona((s16)pool->items[index].personaIndex);
                     if (FUN_0017b480(skillId) != 2 && FUN_0017b660(1, skillId) == 0 &&
                         dat0017b4e0(skillId) == 1) {
                         sdkSndStartStream(0, 0, 0, 1);
@@ -4501,7 +4501,7 @@ void* h_campSystemUpdateNewCampSkillDrawTask(KwlnTask* task)
                     } else {
                         sdkSndStartStream(0, 0, 0, 8);
                     }
-                    FUN_00175200(priorPersona);
+                    datPersonaSetEquippedHeroPersona(priorPersona);
                 }
             } else {
                 CampSkillEntryPool* pool = work->entryPool;

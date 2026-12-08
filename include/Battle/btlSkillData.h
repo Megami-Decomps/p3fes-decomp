@@ -21,7 +21,7 @@ typedef enum
     BTL_SKILL_TYPE_INFLICT_ONE_OF
 } BtlSkillType;
 
-/* BtlSkillData::unk_02: the damage class. FUN_00303130 reads the attack and defence terms of the user and target from it (1: attack 0,
+/* BtlSkillData::unk_02: the damage class. datCalcCalcDamage reads the attack and defence terms of the user and target from it (1: attack 0,
  * defence 3, clears the user's 0x80000 buff = Power Charge; 2: attack 1, clears 0x100000 = Mind Charge); in the table the weapon skills are 1
  * and the spells 2. */
 typedef enum
@@ -30,7 +30,7 @@ typedef enum
     BTL_SKILL_DAMAGE_MAGIC = 2
 } BtlSkillDamageClass;
 
-/* BtlSkillData::effectKind / spEffectKind: how FUN_00303130 turns `power` into the HP (or SP) change, read from its switch. */
+/* BtlSkillData::effectKind / spEffectKind: how datCalcCalcDamage turns `power` into the HP (or SP) change, read from its switch. */
 typedef enum
 {
     BTL_SKILL_EFFECT_NONE,
@@ -66,23 +66,23 @@ typedef struct BtlSkillData
     u8 targetRange; // 0x0a
     u8 unk_0b;
     u16 effectId;   // 0x0c
-    u8 hitRate;     // 0x0e. Percent: 0 never hits, 100 or more always hits (FUN_00309490), damage term 17 for non-physical skills
-    u8 minHits;     // 0x0f. Fewest hits of the skill (FUN_0030b9a0: a random count from minHits to maxHits)
+    u8 hitRate;     // 0x0e. Percent: 0 never hits, 100 or more always hits (datCalcRollHitOutcome), damage term 17 for non-physical skills
+    u8 minHits;     // 0x0f. Fewest hits of the skill (datCalcRollHitCount: a random count from minHits to maxHits)
     u8 maxHits;     // 0x10. Most hits of the skill
-    u8 effectKind;  // 0x11. HP effect kind of FUN_00303130 (5 heal, 9 heal % of current, 0xb heal % of max, 4/8/10/13 fixed damage kinds, 1/12/14 formula damage)
-    s16 power;      // 0x12. HP power of FUN_00303130
-    u8 spEffectKind; // 0x14. SP effect kind of FUN_00303130
+    u8 effectKind;  // 0x11. HP effect kind of datCalcCalcDamage (5 heal, 9 heal % of current, 0xb heal % of max, 4/8/10/13 fixed damage kinds, 1/12/14 formula damage)
+    s16 power;      // 0x12. HP power of datCalcCalcDamage
+    u8 spEffectKind; // 0x14. SP effect kind of datCalcCalcDamage
     u8 unk_15;
-    s16 spPower;    // 0x16. SP power of FUN_00303130
+    s16 spPower;    // 0x16. SP power of datCalcCalcDamage
     u8 type;        // 0x18
-    u8 statusRate;  // 0x19. Base chance in percent of the bad status the skill inflicts: 100 or more always lands, otherwise FUN_0030fc40's formula decides (FUN_00305970; damage-formula term 18)
+    u8 statusRate;  // 0x19. Base chance in percent of the bad status the skill inflicts: 100 or more always lands, otherwise datScriptRunFormula's formula decides (datCalcRollBadStatus; damage-formula term 18)
     u8 unk_1a[2];
     u32 badStatusMask; // 0x1c. Bad-status set as UNIT_BADSTATUS_* bits (low 24 bits): inflicted by type 1 skills (type 3 picks one bit at random), cured by type 2 skills; a type 1 skill with the DEAD bit is an instant-death skill (func_002d6620, FUN_0030af00)
     u32 conditions; // 0x20 bitmask checked against each target's resist flags
     u8 unk_24;      // 0x24
-    u8 critRate;    // 0x25. Percent chance of a critical: 0 never rolls one, 100 always (FUN_0030a740), damage term 20
+    u8 critRate;    // 0x25. Percent chance of a critical: 0 never rolls one, 100 always (datCalcRollHitKind), damage term 20
     u8 unk_26[2];   // 0x26. Damage term 21 reads the first byte
-    u16 damageFloor; // 0x28. Lower bound of the damage work value in FUN_00303130
+    u16 damageFloor; // 0x28. Lower bound of the damage work value in datCalcCalcDamage
     u8 unk_2a[2];
 } BtlSkillData;
 

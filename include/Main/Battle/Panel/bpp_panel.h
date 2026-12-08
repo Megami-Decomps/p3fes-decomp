@@ -157,26 +157,26 @@ typedef struct BppPanelWork {
     f32 slideY;                    /* 0x51c */
     f32 growX;                     /* 0x520. Appear offset */
     f32 growY;                     /* 0x524 */
-    s32 commandId;                 /* 0x528 */
+    s32 condition;                 /* 0x528. Physical condition 1..5 shown by the condition icon, 0 none (bppPanelSetCondition) */
     u8 reserved_052c[4];
-    BppGaugeQuad commandQuad;      /* 0x530 */
+    BppGaugeQuad conditionQuad;      /* 0x530. The condition icon */
     BppGaugeQuad meterQuad;        /* 0x630 */
     BppGaugeQuad meterShadeQuad;   /* 0x730 */
-    s32 layout;
-    s32 firstValue;
-    s32 firstMax;
-    s32 secondValue;
-    s32 secondMax;
-    s32 transitionTimer;
-    s32 detailTimer;
-    s32 refreshTimer;
-    float primaryAnimation;
-    float secondaryAnimation;
+    s32 layout;                    /* 0x830. Parameter layout variant, see `parameter` */
+    s32 hp;                        /* 0x834. HP shown (bppPanelSetHp) */
+    s32 maxHp;                     /* 0x838. Maximum HP, the gauge scale */
+    s32 sp;                        /* 0x83c. SP shown (bppPanelSetSp) */
+    s32 maxSp;                     /* 0x840. Maximum SP, the gauge scale */
+    s32 transitionTimer;           /* 0x844 */
+    s32 detailTimer;               /* 0x848 */
+    s32 refreshTimer;              /* 0x84c */
+    float primaryAnimation;        /* 0x850 */
+    float secondaryAnimation;      /* 0x854 */
     u8 reserved_0858[8];
-    BppDigit firstDigits[3];     /* 0x860 */
-    BppDigit secondDigits[3];    /* 0xb60 */
-    BppGaugeQuad firstGauge;       /* 0xe60 */
-    BppGaugeQuad secondGauge;      /* 0xf60 */
+    BppDigit hpDigits[3];          /* 0x860. HP number digits */
+    BppDigit spDigits[3];          /* 0xb60. SP number digits */
+    BppGaugeQuad hpGauge;          /* 0xe60. HP gauge */
+    BppGaugeQuad spGauge;          /* 0xf60. SP gauge */
     BppParameterLayout parameter;  /* 0x1060. The variant is selected by `layout` */
 } BppPanelWork;
 
@@ -191,13 +191,13 @@ enum {
     BPP_PANEL_FLAG_ACTION_OVERLAY = 0x200,
 };
 
-void func_0022c850(BppPanelWork* object);
+void bppPanelDestroy(BppPanelWork* object);
 void func_0022c8a0(BppPanelWork* work);
 void func_0022df10(BppPanelWork* work);
-void func_0022e900(BppPanelWork* work, s32 value);
-void func_0022e9a0(BppPanelWork* work, s32 value);
-void func_0022f1c0(BppPanelWork* work, u32 event);
-void func_0022e780(BppPanelWork* panel, u32 command);
+void bppPanelSetHp(BppPanelWork* work, s32 value);
+void bppPanelSetSp(BppPanelWork* work, s32 value);
+void bppPanelSetBadStatus(BppPanelWork* work, u32 event);
+void bppPanelSetCondition(BppPanelWork* panel, u32 command);
 void bppPanelDrawParameterLayout(BppPanelWork* work);
 void bppPanelRequestStatusRefresh(BppPanelWork* work);
 void bppPanelCancelStatusRefresh(BppPanelWork* work);

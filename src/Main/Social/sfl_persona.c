@@ -11,7 +11,7 @@ static SflPersonaWork* sSflPersona; // 007ce3e8
 
 
 extern void* datPersonaGetHeroPersonaById(u32 id);
-extern void func_00176680(void* dst, u32 id);
+extern void datPersonaInit(void* dst, u32 id);
 
 // FUN_0027BB50
 void sflPersonaInit(SflPersonaWork* work)
@@ -44,7 +44,7 @@ void sflPersonaLoad(u32 id)
     data = datPersonaGetHeroPersonaById((u32)id);
     if (data == NULL) {
         memset(fallback, 0, 0x34);
-        func_00176680(fallback, (u32)id);
+        datPersonaInit(fallback, (u32)id);
         data = fallback;
     }
     work->resource = psStatusStart(NULL, 0, 5, 5);
@@ -72,7 +72,7 @@ void sflPersonaSetPersona(u32 id)
     data = datPersonaGetHeroPersonaById(id);
     if (data == NULL) {
         memset(fallback, 0, 0x34);
-        func_00176680(fallback, id);
+        datPersonaInit(fallback, id);
         data = fallback;
     }
     fclMisc003c9b00(work->resource, data, NULL);

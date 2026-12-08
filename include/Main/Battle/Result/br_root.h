@@ -29,13 +29,13 @@ typedef struct BrRootPersonaEntry
     void* resource;
 } BrRootPersonaEntry;
 
-/* Parameters the result card task is created with: BrRootWork.cardParams, filled by func_001f0ad0 from the setup block and
- * forwarded by func_001f2080 to func_001f4650. */
+/* Parameters the result card task is created with: BrRootWork.cardParams, filled by brRootInitFromBattleResult from the setup block and
+ * forwarded by brRootCreateShuffleRootTask to func_001f4650. */
 typedef struct BrCardSetupParams
 {
     u32 flags;                       // 0x00. Bit 0 set when the setup asked for the editor flow
     u32 requestCode;                 // 0x04. 0x1d4 or 0x1d5, selects the card variant
-    u32 killCount;                   // 0x08. Enemies defeated in the battle: func_001f0ad0 copies the setup block's killCount (BtlResult.killCount); never read in the decomp
+    u32 killCount;                   // 0x08. Enemies defeated in the battle: brRootInitFromBattleResult copies the setup block's killCount (BtlResult.killCount); never read in the decomp
     u32 level;                       // 0x0c
     u32 enemyLevel;                  // 0x10
 } BrCardSetupParams;
@@ -80,16 +80,16 @@ typedef struct BrRootWork
     DatPersonaInitBonus sixthPersonaBonus; // 0x0158
     BrpSeqWork seq;               // 0x0180 (brpSeqInit)
     u8 pad_038c[4];               // 0x038c
-    BrRes res;                    // 0x0390 (brRes00233970)
-    BrPanelResultWork panel;      // 0x03e0 (brPanel00234820)
+    BrRes res;                    // 0x0390 (brResInit)
+    BrPanelResultWork panel;      // 0x03e0 (brPanelInit)
     u32 adjustedExperience;       // 0x2a50
     s32 rewardEnemyLevel;         // 0x2a54
     s32 rewardCategory;           // 0x2a58
     s32 expRewardPercent;         // 0x2a5c
-    BrHeroWork hero;              // 0x2a60 (brHero002626e0)
+    BrHeroWork hero;              // 0x2a60 (brHeroInit)
     BrPersonaWork persona;        // 0x63d0 (brPersonaInit)
     u8 pad_63dc[4];               // 0x63dc
-    BrLvpnlWork lvpnl;            // 0x63e0 (func_00275a70)
+    BrLvpnlWork lvpnl;            // 0x63e0 (brLvpnlInit)
     BrpPersonaWork personaWindow; // 0x6a00 (func_00276910)
     u8 pad_6a0c[4];               // 0x6a0c
     BrpParamWork param;           // 0x6a10 (func_00276d10)
@@ -106,10 +106,10 @@ typedef char BrRootWork_size_must_be_0xa7a0[sizeof(BrRootWork) == 0xa7a0 ? 1 : -
 extern BrRootWork* gBrRoot; // 007ce2d8
 void brRootDestroyShuffleRootTask(KwlnTask *task);
 void* brRootUpdateShuffleRootTask(KwlnTask* task);
-/* The result root takes the battle result record itself (gBtl->result): func_001f1ae0 creates the task, func_001f0ad0 copies it into BrRootWork. */
+/* The result root takes the battle result record itself (gBtl->result): brRootStartBattleResult creates the task, brRootInitFromBattleResult copies it into BrRootWork. */
 struct BtlResult;
-KwlnTask* func_001f1ae0(const struct BtlResult* params);
-void func_001f0ad0(KwlnTask* task, const struct BtlResult* params);
+KwlnTask* brRootStartBattleResult(const struct BtlResult* params);
+void brRootInitFromBattleResult(KwlnTask* task, const struct BtlResult* params);
 void* brRootUpdateBattleResultTask(KwlnTask* task);
 void* brRootUpdateBattleResultDraw0Task(KwlnTask* task);
 void* brRootUpdateBattleResultDraw1Task(KwlnTask* task);
@@ -124,32 +124,32 @@ void func_001f0fd0(KwlnTask* task);
 void func_001f0eb0(KwlnTask* task);
 void* func_001f1210(KwlnTask* task);
 void brRootDestroyBattleResultTask(KwlnTask* task);
-void func_001f0ff0(void);
+void brRootStartHeroLevelUp(void);
 u32 func_001f30b0(KwlnTask* task);
-void brRoot001f1df0(u16* outIds, s32* count);
-void func_001f0990(KwlnTask *task);
+void brRootGetPartyIds(u16* outIds, s32* count);
+void brRootShutdownSubsystems(KwlnTask *task);
 void func_001f0f40(KwlnTask *task);
 void func_001f1140(KwlnTask *task);
 BrRootWork* brRoot001f1c50(void);
 void brRoot001f1e90(KwlnTask *task);
 void* brRootUpdateShuffleRootDraw0Task(KwlnTask *task);
 void* brRootUpdateShuffleRootDraw1Task(KwlnTask *task);
-void func_001f2ff0(KwlnTask *task);
+void brRootShutdownShuffleSubsystems(KwlnTask *task);
 void func_001f30d0(KwlnTask *task);
 void func_001f30f0(KwlnTask* task);
 void func_001f1c20(KwlnTask *task);
 void func_001f10b0(void);
 void func_001f10f0(void);
 
-u32 func_001f1b00(KwlnTask* task);
+u32 brRootIsResultActive(KwlnTask* task);
 
 void func_001f1b20(KwlnTask* task);
 
 u32 func_001f1b40(KwlnTask* task);
 
-void brRoot001f1b60(KwlnTask* task);
+void brRootBeginResult(KwlnTask* task);
 
-KwlnTask* func_001f2080(const BrCardSetupParams* params);
+KwlnTask* brRootCreateShuffleRootTask(const BrCardSetupParams* params);
 
 u32 func_001f1f40(void);
 

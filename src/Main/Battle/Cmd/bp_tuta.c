@@ -169,7 +169,7 @@ void bpTutaStart(void)
     }
     work = gBpTutaWork;
     datSetFlag(0x1306, 1);
-    func_0021c7f0();
+    bpResRequestTutorialArchive();
     work->phase = 0;
     work->flags |= 1;
 }
@@ -198,14 +198,14 @@ void bpTutaClose(void)
 }
 
 // FUN_00251f20
-void bpo00251f20(BpoVoiceWork* work)
+void bpoInit(BpoVoiceWork* work)
 {
     work->flags = 0;
     gBpoMainWork = work;
 }
 
 // FUN_00251f30
-void bpo00251f30(void)
+void bpoShutdown(void)
 {
     gBpoMainWork = NULL;
 }

@@ -59,7 +59,7 @@ u32 func_002c4a90(BtlAction* action, BtlAction* target, u16* skills, u16 count, 
 u32 func_002c4c80(BtlAction* action, BtlAction* target, u16* skills, u16 count, u16 modeArg);
 u32 func_002c4e50(BtlAction* action, BtlAction* target, u16* skills, u16 count, u16 modeArg);
 s32 func_002c59d0(BtlAction* action, BtlAction* target, s16 category, s32 mode);
-s32 btlCond_MYABLESKIL(BtlAction* action, u16 skill);
+s32 btlCond_MYABLESKIL(BtlAction* action, u32 option);
 u32 btlCond_MYATTRSKIL(BtlAction* action, u32 option);
 u32 btlCond_DOWN(BtlAction* action);
 u32 btlCond_SLIP(BtlAction* action);

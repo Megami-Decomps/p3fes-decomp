@@ -37,7 +37,6 @@ s32 K_FldFrame_GetMovePointCount(KwlnTask* task);
 KwlnTask* func_001d8d80(struct FldUnit* unit);
 f32 func_00269c80(f32 value);
 f32 func_00269ca0(f32 value);
-void FUN_002699d0(void *);
 void FUN_00269a10(void *, void *);
 void FUN_003b7090(u16 resTypeId);
 int FUN_00524670(u64, u8 (*)[16], u32);

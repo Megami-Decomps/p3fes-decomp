@@ -47,12 +47,12 @@ void sflResDestroyPersonaChangeSprite(void);
 
 
 
-/* Removing this worsens bppMain0020edf0 (nd135 -> nd794) - measured W161. */
+/* Removing this worsens bppMainUpdate (nd135 -> nd794) - measured W161. */
 
 
 
 
-/* W161 measured that a pragma here kept bppMain0020f720/0020f7d0/0020f8b0/0020f9a0/0020fa80/0020fb60 at MATCH
+/* W161 measured that a pragma here kept bppMainGetEntry/0020f7d0/0020f8b0/0020f9a0/0020fa80/0020fb60 at MATCH
  * (nd 23..28 with the pragma dropped). Those six are NONMATCHING since bppMainLookupEntry was written typed
  * (docs/matching-levers.md G.1: retail keeps the 0x1690 element size live across the lookup loop), so this note
  * records history, not a live constraint. */

@@ -181,12 +181,12 @@ void FUN_0025b690(void)
                 xy[0] += 319.0f;
                 xy[1] += 279.0f;
             }
-            func_0021d890(&work->animatedSlots[i], stack.points);
+            bpTexSetQuadCorners(&work->animatedSlots[i], stack.points);
             stack.points[0] = 236.0f;
             stack.points[1] = 196.0f;
             stack.points[2] = extents.x;
             stack.points[3] = extents.y;
-            func_0021d8e0(&work->fixedSlots[i], stack.points);
+            bpTexSetQuadRect(&work->fixedSlots[i], stack.points);
             if (work->lifeFrames < startFrame) {
                 alpha = 0.0f;
             } else {
@@ -209,12 +209,12 @@ void FUN_0025b690(void)
             stack.color[2] = 0xff;
             opacity = 255.0f * alpha * fadeScale;
             stack.color[3] = (u8)(0.25f * opacity);
-            func_0021d950(&work->animatedSlots[i], stack.color);
+            bpTexSetQuadColor(&work->animatedSlots[i], stack.color);
             stack.color[0] = 0xff;
             stack.color[1] = 0xff;
             stack.color[2] = 0xff;
             stack.color[3] = (u8)opacity;
-            func_0021d950(&work->fixedSlots[i], stack.color);
+            bpTexSetQuadColor(&work->fixedSlots[i], stack.color);
         }
     }
 }

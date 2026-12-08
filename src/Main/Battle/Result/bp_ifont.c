@@ -60,7 +60,7 @@ extern u32 strlen(const char* string);
 
 
 // FUN_00238980
-void bpIFont00238980(void* glyphs, s32 capacity, u32 value, s32 style)
+void bpIFontSetNumber(void* glyphs, s32 capacity, u32 value, s32 style)
 {
     BpFontQuad* quads;
     char digits[0x100];
@@ -76,6 +76,9 @@ void bpIFont00238980(void* glyphs, s32 capacity, u32 value, s32 style)
     }
 }
 
+/* Lay out a number's digit quads from an origin (left aligned).
+ * Positions the digit quads of the number from origin with a 15 px advance using the glyph rects of
+ * H_Maestro_001120a0(font) (left aligned). */
 // FUN_00238a50
 void bpIFont00238a50(void* glyphs, s32 capacity, s32 value, s32 font, const float* origin)
 {
@@ -99,17 +102,19 @@ void bpIFont00238a50(void* glyphs, s32 capacity, s32 value, s32 font, const floa
         rect[1] = origin[1];
         rect[2] = (float)(character->right - character->left);
         rect[3] = (float)(character->bottom - character->top);
-        func_0021d8e0(&quads[i], rect);
+        bpTexSetQuadRect(&quads[i], rect);
     }
     for (; (s32)length < capacity; length++) {
         rect[0] = origin[0];
         rect[1] = origin[1];
         rect[2] = 0.0f;
         rect[3] = 0.0f;
-        func_0021d8e0(&quads[length], rect);
+        bpTexSetQuadRect(&quads[length], rect);
     }
 }
 
+/* Lay out a number's digit quads right aligned in a field of capacity digits.
+ * As above with offset = (capacity - length) * 15 (right aligned in the field). */
 // FUN_00238bf0
 void bpIFont00238bf0(void* glyphs, s32 capacity, s32 value, s32 font, const float* origin)
 {
@@ -138,17 +143,19 @@ void bpIFont00238bf0(void* glyphs, s32 capacity, s32 value, s32 font, const floa
         rect[1] = origin[1];
         rect[2] = (float)(character->right - character->left);
         rect[3] = (float)(character->bottom - character->top);
-        func_0021d8e0(&quads[i], rect);
+        bpTexSetQuadRect(&quads[i], rect);
     }
     for (; length < capacity; length++) {
         rect[0] = origin[0];
         rect[1] = origin[1];
         rect[2] = 0.0f;
         rect[3] = 0.0f;
-        func_0021d8e0(&quads[length], rect);
+        bpTexSetQuadRect(&quads[length], rect);
     }
 }
 
+/* Lay out a number's digit quads centred in a field of capacity digits.
+ * As above centred (capacity * 15 / 2 - length * 15 / 2). */
 // FUN_00238dc0
 void bpIFont00238dc0(void* glyphs, s32 capacity, u32 value, s32 font, const float* origin)
 {
@@ -177,17 +184,19 @@ void bpIFont00238dc0(void* glyphs, s32 capacity, u32 value, s32 font, const floa
         rect[1] = origin[1];
         rect[2] = (float)(character->right - character->left);
         rect[3] = (float)(character->bottom - character->top);
-        func_0021d8e0(&quads[i], rect);
+        bpTexSetQuadRect(&quads[i], rect);
     }
     for (; (s32)length < capacity; length++) {
         rect[0] = origin[0];
         rect[1] = origin[1];
         rect[2] = 0.0f;
         rect[3] = 0.0f;
-        func_0021d8e0(&quads[length], rect);
+        bpTexSetQuadRect(&quads[length], rect);
     }
 }
 
+/* Set the UVs of one digit quad from the font glyph table.
+ * Sets one quad's UVs from the glyph (character + 0xb) of the font, texture size and camera reciprocalDepth. */
 // FUN_00238fd0
 void bpIFont00238fd0(void* glyph, s32 character, s32 style)
 {

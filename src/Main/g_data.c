@@ -1071,7 +1071,7 @@ void FUN_0016ca90(s16 pcId, s16 fatigueChange)
     datSetFatigueCounter(pcId, newFatigueCounter);
 }
 
-/* measured: FUN_00173c60 (datPersona.c) expands this lookup in place as retail does (auto_inline on, no other caller in the unit). */
+/* measured: datPersonaGetEquipmentStatBonus (datPersona.c) expands this lookup in place as retail does (auto_inline on, no other caller in the unit). */
 #pragma push
 #pragma auto_inline on
 // FUN_0016cb80
@@ -2521,7 +2521,7 @@ s32 func_0016f490(s16 pcId)
     return count;
 }
 
-/* measured: FUN_00173c60 (datPersona.c) expands this lookup in place as retail does (auto_inline on, no other caller in the unit). */
+/* measured: datPersonaGetEquipmentStatBonus (datPersona.c) expands this lookup in place as retail does (auto_inline on, no other caller in the unit). */
 #pragma push
 #pragma auto_inline on
 // FUN_0016f630

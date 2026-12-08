@@ -50,20 +50,22 @@ void func_00275a90(void)
     void *resource;
     OP_MATCH_ASSERT(gBrLvpnlWork != NULL, 0x3b);
     work = gBrLvpnlWork;
-    resource = brRes00234630(0);
-    func_0021d3b0(work->vertices[0], func_0021cca0(resource, 0));
-    func_0021d3b0(work->vertices[1], func_0021cca0(resource, 2));
-    func_0021d3b0(work->vertices[2], func_0021cca0(resource, 1));
-    func_0021d3b0(work->vertices[3], func_0021cca0(resource, 3));
-    resource = func_0021cca0(resource, 0xb);
-    func_0021d3b0(work->vertices[4], resource);
+    resource = brResGetIcon(0);
+    bpTexSetQuadFrame(work->vertices[0], bpTexGetFrame(resource, 0));
+    bpTexSetQuadFrame(work->vertices[1], bpTexGetFrame(resource, 2));
+    bpTexSetQuadFrame(work->vertices[2], bpTexGetFrame(resource, 1));
+    bpTexSetQuadFrame(work->vertices[3], bpTexGetFrame(resource, 3));
+    resource = bpTexGetFrame(resource, 0xb);
+    bpTexSetQuadFrame(work->vertices[4], resource);
     func_0021e380(work->vertices[5], resource, 1);
     func_002760f0();
     work->flags |= 1;
 }
 
+/* Per-flip update of the level panel.
+ * When flags & 1 advances the entrance animation and func_002760f0. */
 // FUN_00275bc0
-void func_00275bc0(void)
+void brLvpnlUpdate(void)
 {
     BrLvpnlWork *work;
     u32 flags;
@@ -93,14 +95,16 @@ void func_00275bc0(void)
     func_002760f0();
 }
 
+/* Draw the level panel.
+ * Draws the level panel quads with brResGetIcon(0) rasters. */
 // FUN_00275cb0
-void func_00275cb0(void)
+void brLvpnlDraw(void)
 {
     BrLvpnlWork *work;
     void *resource;
     OP_MATCH_ASSERT(gBrLvpnlWork != NULL, 0x3b);
     work = gBrLvpnlWork;
-    resource = brRes00234630(0);
+    resource = brResGetIcon(0);
     if ((~work->flags & 1) != 0)
         return;
     if ((work->flags & 8) != 0)
@@ -111,7 +115,7 @@ void func_00275cb0(void)
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERNEAREST);
     RpSkyRenderStateSet(3, (void*)0x717fb);
     RpSkyRenderStateSet(2, (void*)0x44);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(resource, 0xb)));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(resource, 0xb)));
     RwIm2DRenderTriangle(work->vertices[4], 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->vertices[4], 4, 0, 2, 3);
     RwIm2DRenderTriangle(work->vertices[5], 4, 0, 1, 2);
@@ -119,23 +123,23 @@ void func_00275cb0(void)
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
     RpSkyRenderStateSet(3, (void*)0x717fb);
     RpSkyRenderStateSet(2, (void*)0x44);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(resource, 0)));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(resource, 0)));
     RwIm2DRenderTriangle(work->vertices[0], 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->vertices[0], 4, 0, 2, 3);
     RpSkyRenderStateSet(3, (void*)0x71801);
     RpSkyRenderStateSet(2, (void*)0x48);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(resource, 2)));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(resource, 2)));
     RwIm2DRenderTriangle(work->vertices[1], 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->vertices[1], 4, 0, 2, 3);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
     RpSkyRenderStateSet(3, (void*)0x717fb);
     RpSkyRenderStateSet(2, (void*)0x44);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(resource, 1)));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(resource, 1)));
     RwIm2DRenderTriangle(work->vertices[2], 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->vertices[2], 4, 0, 2, 3);
     RpSkyRenderStateSet(3, (void*)0x71801);
     RpSkyRenderStateSet(2, (void*)0x48);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(resource, 3)));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(resource, 3)));
     RwIm2DRenderTriangle(work->vertices[3], 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->vertices[3], 4, 0, 2, 3);
 }
@@ -175,7 +179,7 @@ void func_002760f0(void)
     /* Retail reads the caller's $f21 for `slide` where no arm assigns it (the second animation mode, the visible and idle states). */
     OP_MATCH_ASSERT(gBrLvpnlWork != NULL, 0x3b);
     work = gBrLvpnlWork;
-    resource = brRes00234630(0);
+    resource = brResGetIcon(0);
     if ((work->flags & BR_LVPNL_FLAG_ANIMATING) != 0) {
         switch (work->animationMode) {
         case 0:
@@ -200,29 +204,29 @@ void func_002760f0(void)
     } else {
         alpha = 0.0f;
     }
-    frame = func_0021cca0(resource, 0);
+    frame = bpTexGetFrame(resource, 0);
     rect[0] = 128.0f + slide;
     rect[1] = 0.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(work->vertices[0], rect);
+    bpTexSetQuadRect(work->vertices[0], rect);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(work->vertices[0], color);
+    bpTexSetQuadColor(work->vertices[0], color);
 
-    frame = func_0021cca0(resource, 1);
+    frame = bpTexGetFrame(resource, 1);
     rect[0] = (f32)0x167 + slide;
     rect[1] = 0.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(work->vertices[2], rect);
+    bpTexSetQuadRect(work->vertices[2], rect);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(work->vertices[2], color);
+    bpTexSetQuadColor(work->vertices[2], color);
 
     if ((work->flags & BR_LVPNL_FLAG_ANIMATING) != 0) {
         switch (work->animationMode) {
@@ -258,51 +262,51 @@ void func_002760f0(void)
     } else {
         alpha = 0.0f;
     }
-    frame = func_0021cca0(resource, 2);
+    frame = bpTexGetFrame(resource, 2);
     rect[0] = 128.0f;
     rect[1] = 0.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(work->vertices[1], rect);
+    bpTexSetQuadRect(work->vertices[1], rect);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(work->vertices[1], color);
+    bpTexSetQuadColor(work->vertices[1], color);
 
-    frame = func_0021cca0(resource, 3);
+    frame = bpTexGetFrame(resource, 3);
     rect[0] = (f32)0x167;
     rect[1] = 0.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(work->vertices[3], rect);
+    bpTexSetQuadRect(work->vertices[3], rect);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(work->vertices[3], color);
+    bpTexSetQuadColor(work->vertices[3], color);
 
-    frame = func_0021cca0(resource, 0xb);
+    frame = bpTexGetFrame(resource, 0xb);
     rect[0] = 0.0f;
     rect[1] = 0.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(work->vertices[4], rect);
+    bpTexSetQuadRect(work->vertices[4], rect);
     rect[0] = (f32)frame->width;
     rect[1] = 0.0f;
     rect[2] = (f32)0x28a;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(work->vertices[5], rect);
+    bpTexSetQuadRect(work->vertices[5], rect);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = 0xff;
-    func_0021d950(work->vertices[4], color);
+    bpTexSetQuadColor(work->vertices[4], color);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = 0xff;
-    func_0021d950(work->vertices[5], color);
+    bpTexSetQuadColor(work->vertices[5], color);
 }
 
 // FUN_002767e0

@@ -1292,7 +1292,7 @@ s32 FUN_0017b660(s16 player, u16 id)
         index = sDatPcSkillFlagIndices[record->id][1];
         return (gGlobalWork.flags[index / 32] & (1u << (index % 32))) != 0 ? 4 : 0;
     default:
-        return FUN_003086f0(record, id);
+        return datCalcGetSkillUsability(record, id);
     }
 }
 
@@ -1993,7 +1993,7 @@ s32 FUN_0017d2e0(u16 id)
 {
     s32 index;
 
-    index = func_003082f0(NULL, id);
+    index = datCalcGetSkillAttribute(NULL, id);
     {
         s8 values[0x13] = {
             0, 1, 2, 3, 4, 5, 6, 7, 8, 9,

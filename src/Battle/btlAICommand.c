@@ -380,7 +380,7 @@ s32 func_002c6300(BtlAction* action, BtlAction* target, s16 category, s32 mode)
                         skillIndex = datCalcGetSkillCardSkillId(skillId);
                         if (skillIndex > 0 && skillIndex < 0x1d0)
                         {
-                            skillCategory = func_003082f0(unit->datUnit, skillIndex);
+                            skillCategory = datCalcGetSkillAttribute(unit->datUnit, skillIndex);
                             if (skillCategory == category && datGetItemSlotValue(personaId, slot) > 0)
                             {
                                 result = func_002c2ed0(target, skillCategory, 1);
@@ -528,7 +528,7 @@ void func_002c6a00(BtlAction *action, BtlTarget *target, u16 command)
     switch (dispatch) {
     case 0x8000:
         target->commandId = 1;
-        value = FUN_00308930(action->unit->datUnit);
+        value = datCalcGetAttackSkillId(action->unit->datUnit);
         target->specificId = value;
         break;
     case 0x1000:
@@ -4057,10 +4057,10 @@ u32 func_002cd7f0(void)
     if (gBtl->startInfo.enmUnits->encountId != 0x1b4) {
         FUN_0017b220(action->unit->charId);
     }
-    FUN_00301540(action->unit->datUnit, 0xd);
-    FUN_00301540(action->unit->datUnit, 0xe);
-    FUN_00301540(action->unit->datUnit, 0xf);
-    FUN_00301540(action->unit->datUnit, 0x10);
+    datCalcClearBuff(action->unit->datUnit, 0xd);
+    datCalcClearBuff(action->unit->datUnit, 0xe);
+    datCalcClearBuff(action->unit->datUnit, 0xf);
+    datCalcClearBuff(action->unit->datUnit, 0x10);
     action->unit->datUnit->id2 = value;
     return 1;
 }
@@ -4260,7 +4260,7 @@ u32 func_002cded0(void)
 
     action = scrGetUnkF0();
     id = scrGetIntPara(0);
-    result = func_003082f0(action->unit->datUnit, id);
+    result = datCalcGetSkillAttribute(action->unit->datUnit, id);
     scrSetIntReturnVal(result);
     return 0xffffffff;
 }
@@ -4322,7 +4322,7 @@ u32 func_002ce090(void)
     action = scrGetUnkF0();
     actorId = scrGetIntPara(0);
     actor = btlActionFindById(actorId & 0xfffffff);
-    relation = FUN_00303130(0, action->unit->datUnit, actor->unit->datUnit, 1, 1, 1, 0, 1);
+    relation = datCalcCalcDamage(0, action->unit->datUnit, actor->unit->datUnit, 1, 1, 1, 0, 1);
     datCalcClearBuffQueue(action->unit->datUnit);
     datCalcClearBuffQueue(actor->unit->datUnit);
     status = datCalcGetHp(actor->unit->datUnit);
@@ -5054,7 +5054,7 @@ u32 func_002cf9f0(void)
     s16 result;
 
     action = scrGetUnkF0();
-    result = func_003082f0(action->unit->datUnit, 0);
+    result = datCalcGetSkillAttribute(action->unit->datUnit, 0);
     scrSetIntReturnVal(result);
     return 1;
 }
@@ -5241,7 +5241,7 @@ u32 func_002cffc0(void)
     selector = scrGetIntPara(0);
     target = btlActionFindById(selector & 0xfffffff);
     actor = actorAction->unit;
-    option = func_003082f0(actor->datUnit, 0);
+    option = datCalcGetSkillAttribute(actor->datUnit, 0);
     flags = FUN_0030b4b0(target->unit->datUnit, option);
     if ((flags & AFFINITY_WEAK) != 0) {
         scrSetIntReturnVal((s32)option);
@@ -5252,7 +5252,7 @@ u32 func_002cffc0(void)
     for (i = 0; i < count; i++) {
         id = ids[i];
         if ((id != 0) && (id < 0x1d0)) {
-            option = func_003082f0(actor->datUnit, id);
+            option = datCalcGetSkillAttribute(actor->datUnit, id);
             flags = FUN_0030b4b0(target->unit->datUnit, option);
             if ((flags & AFFINITY_WEAK) != 0) {
                 scrSetIntReturnVal((s32)option);

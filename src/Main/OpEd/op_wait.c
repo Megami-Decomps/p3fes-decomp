@@ -208,30 +208,30 @@ void opWait0026e000(void)
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, opResGetTitleRaster(OPRES_TITLE_TMXID(OPRES_TITLE_NEWTITLE022)));
     RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)SCE_GS_SET_TEST(1, 5, 127, 1, 0, 0, 1, 3));
     RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)SCE_GS_SET_ALPHA(0, 1, 0, 1, 0));
-    opTitle002699d0(work->resources[0]);
+    opTitleDrawMesh(work->resources[0]);
     RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)SCE_GS_SET_TEST(1, 0, 128, 1, 0, 0, 1, 3));
     RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)SCE_GS_SET_ALPHA(0, 2, 0, 1, 0));
-    opTitle002699d0(work->resources[1]);
+    opTitleDrawMesh(work->resources[1]);
     RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)SCE_GS_SET_TEST(1, 5, 127, 1, 0, 0, 1, 3));
     RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)SCE_GS_SET_ALPHA(0, 1, 1, 1, 0));
     RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)SCE_GS_SET_TEST(1, 5, 127, 1, 0, 0, 1, 3));
     RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)SCE_GS_SET_ALPHA(0, 1, 0, 1, 0));
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(sprite, 0x13)));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(sprite, 0x13)));
     RwIm2DRenderTriangle(work->quads[9].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->quads[9].vertices, 4, 0, 2, 3);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(sprite, 0x26)));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(sprite, 0x26)));
     RwIm2DRenderTriangle(work->quads[10].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->quads[10].vertices, 4, 0, 2, 3);
     RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)SCE_GS_SET_TEST(1, 5, 127, 1, 0, 0, 1, 3));
     RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)SCE_GS_SET_ALPHA(0, 1, 0, 1, 0));
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(sprite, 0xa)));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(sprite, 0xa)));
     RwIm2DRenderTriangle(work->quads[11].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->quads[11].vertices, 4, 0, 2, 3);
     RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)SCE_GS_SET_TEST(1, 5, 127, 1, 0, 0, 1, 3));
     RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)SCE_GS_SET_ALPHA(0, 1, 0, 1, 0));
     RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)SCE_GS_SET_TEST(1, 0, 128, 1, 0, 0, 1, 3));
     RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)SCE_GS_SET_ALPHA(0, 2, 0, 1, 0));
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(sprite, 0x10)));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(sprite, 0x10)));
     RwIm2DRenderTriangle(work->quads[13].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->quads[13].vertices, 4, 0, 2, 3);
 }
@@ -259,19 +259,19 @@ void opWait0026e780(void)
     layout[2] = 1.0f;
     layout[3] = 1.0f;
     func_0021eae0(work->quads[0].vertices, layout);
-    func_0021eac0(work->quads[0].vertices, 0.0f);
+    bpTexSetQuadDepth(work->quads[0].vertices, 0.0f);
     layout[0] = 0.0f;
     layout[1] = 0.0f;
     layout[2] = 1.0f;
     layout[3] = 1.0f;
     func_0021eae0(work->quads[1].vertices, layout);
-    func_0021eac0(work->quads[1].vertices, 0.0f);
+    bpTexSetQuadDepth(work->quads[1].vertices, 0.0f);
     layout[0] = 0.0f;
     layout[1] = 0.0f;
     layout[2] = 1.0f;
     layout[3] = 1.0f;
     func_0021eae0(work->quads[2].vertices, layout);
-    func_0021eac0(work->quads[2].vertices, 0.0f);
+    bpTexSetQuadDepth(work->quads[2].vertices, 0.0f);
     layout[0] = 0.0f;
     layout[1] = 0.0f;
     layout[2] = 1.0f;
@@ -298,7 +298,7 @@ void opWait0026e780(void)
 
         part->startFrame = order[k] * 100 + 0x3c;
         func_0021eae0(part->quad.vertices, layout);
-        func_0021eac0(part->quad.vertices, 0.0f);
+        bpTexSetQuadDepth(part->quad.vertices, 0.0f);
     }
     frame = opResGetTitleRaster(0xc);
     width = ((RwRaster*)frame)->width;
@@ -308,29 +308,29 @@ void opWait0026e780(void)
     layout[2] = 640.0f / (f32)width;
     layout[3] = 448.0f / (f32)height;
     func_0021eb80(work->quads[3].vertices, layout);
-    func_0021eac0(work->quads[3].vertices, 0.0f);
+    bpTexSetQuadDepth(work->quads[3].vertices, 0.0f);
     layout[0] = 651.0f / (f32)width;
     layout[1] = 2.0f / (f32)height;
     layout[2] = 232.0f / (f32)width;
     layout[3] = 416.0f / (f32)height;
     func_0021eb80(work->quads[4].vertices, layout);
-    func_0021eac0(work->quads[4].vertices, 0.0f);
+    bpTexSetQuadDepth(work->quads[4].vertices, 0.0f);
     layout[0] = 0.0f;
     layout[1] = 0.0f;
     layout[2] = 1.0f;
     layout[3] = 1.0f;
     func_0021eb80(work->quads[8].vertices, layout);
-    func_0021eac0(work->quads[8].vertices, 0.0f);
-    frame = func_0021cca0(atlas, 0x13);
-    func_0021d3b0(work->quads[9].vertices, frame);
-    frame = func_0021cca0(atlas, 0x26);
-    func_0021d3b0(work->quads[10].vertices, frame);
-    frame = func_0021cca0(atlas, 0xa);
-    func_0021d3b0(work->quads[11].vertices, frame);
-    frame = func_0021cca0(atlas, 0xb);
-    func_0021d3b0(work->quads[12].vertices, frame);
-    frame = func_0021cca0(atlas, 0x10);
-    func_0021d3b0(work->quads[13].vertices, frame);
+    bpTexSetQuadDepth(work->quads[8].vertices, 0.0f);
+    frame = bpTexGetFrame(atlas, 0x13);
+    bpTexSetQuadFrame(work->quads[9].vertices, frame);
+    frame = bpTexGetFrame(atlas, 0x26);
+    bpTexSetQuadFrame(work->quads[10].vertices, frame);
+    frame = bpTexGetFrame(atlas, 0xa);
+    bpTexSetQuadFrame(work->quads[11].vertices, frame);
+    frame = bpTexGetFrame(atlas, 0xb);
+    bpTexSetQuadFrame(work->quads[12].vertices, frame);
+    frame = bpTexGetFrame(atlas, 0x10);
+    bpTexSetQuadFrame(work->quads[13].vertices, frame);
     opWait0026ec50();
     work->counters[0] = 0;
     work->counters[1] = 0;
@@ -381,8 +381,8 @@ void opWait0026eca0(void)
     work = sOpWait;
     if (work->flags & 2)
         opWaitReleaseMeshes();
-    work->resources[0] = opTitle00269690(1, 0xc, 9);
-    work->resources[1] = opTitle00269690(1, 0xc, 9);
+    work->resources[0] = opTitleCreateMesh(1, 0xc, 9);
+    work->resources[1] = opTitleCreateMesh(1, 0xc, 9);
     work->flags |= 2;
 }
 
@@ -393,8 +393,8 @@ void opWaitReleaseMeshes(void)
 
     K_ASSERT(sOpWait != NULL, 0xdb);
     work = sOpWait;
-    opTitle002699a0(work->resources[0]);
-    opTitle002699a0(work->resources[1]);
+    opTitleFreeMesh(work->resources[0]);
+    opTitleFreeMesh(work->resources[1]);
     work->flags &= ~2u;
 }
 
@@ -509,12 +509,12 @@ void opWait0026eed0(void)
     geometry[1] = 0.0f;
     geometry[2] = 640.0f;
     geometry[3] = 448.0f;
-    func_0021d8e0(&work->quads[0], geometry);
+    bpTexSetQuadRect(&work->quads[0], geometry);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(&work->quads[0], color);
+    bpTexSetQuadColor(&work->quads[0], color);
 
     /* quad 1: shimmering band, only stretched vertically (scale 1.0) */
     switch (work->mode) {
@@ -549,12 +549,12 @@ void opWait0026eed0(void)
             geometry[k * 2 + 1] += 448.0f;
         }
     }
-    func_0021d890(&work->quads[1], geometry);
+    bpTexSetQuadCorners(&work->quads[1], geometry);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha * shimmer);
-    func_0021d950(&work->quads[1], color);
+    bpTexSetQuadColor(&work->quads[1], color);
 
     /* quad 2 */
     switch (work->mode) {
@@ -576,12 +576,12 @@ void opWait0026eed0(void)
     geometry[1] = y;
     geometry[2] = 256.0f;
     geometry[3] = 256.0f;
-    func_0021d8e0(&work->quads[2], geometry);
+    bpTexSetQuadRect(&work->quads[2], geometry);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(&work->quads[2], color);
+    bpTexSetQuadColor(&work->quads[2], color);
 
     /* quad 3 */
     switch (work->mode) {
@@ -591,7 +591,7 @@ void opWait0026eed0(void)
         geometry[1] = 0.0f;
         geometry[2] = 640.0f;
         geometry[3] = 448.0f;
-        func_0021d8e0(&work->quads[3], geometry);
+        bpTexSetQuadRect(&work->quads[3], geometry);
         break;
     case 1:
         phase = opWaitClamp01(work->timer, 0, 30);
@@ -621,14 +621,14 @@ void opWait0026eed0(void)
                 geometry[k * 2 + 1] += 150.0f;
             }
         }
-        func_0021d890(&work->quads[3], geometry);
+        bpTexSetQuadCorners(&work->quads[3], geometry);
         break;
     }
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(&work->quads[3], color);
+    bpTexSetQuadColor(&work->quads[3], color);
 
     /* quad 4 */
     switch (work->mode) {
@@ -645,7 +645,7 @@ void opWait0026eed0(void)
         geometry[1] = 32.0f + y;
         geometry[2] = 232.0f;
         geometry[3] = 416.0f;
-        func_0021d8e0(&work->quads[4], geometry);
+        bpTexSetQuadRect(&work->quads[4], geometry);
         break;
     case 1:
         ease = opWaitClamp01(work->timer, 10, 10);
@@ -683,14 +683,14 @@ void opWait0026eed0(void)
                 geometry[k * 2 + 1] += centerY;
             }
         }
-        func_0021d890(&work->quads[4], geometry);
+        bpTexSetQuadCorners(&work->quads[4], geometry);
         break;
     }
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(&work->quads[4], color);
+    bpTexSetQuadColor(&work->quads[4], color);
 
     /* quad 6 */
     switch (work->mode) {
@@ -707,7 +707,7 @@ void opWait0026eed0(void)
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha * shimmer);
-    func_0021d950(&work->quads[6], color);
+    bpTexSetQuadColor(&work->quads[6], color);
 
     /* quad 7: retail keeps a `beq mode, 1` to the next instruction (0x0026ff5c), the trace of a fade ramp emptied by
        dead-code removal: the same switch as quads 0-6, whose result Q7's own phase overwrites (Q7 is drawn opaque).
@@ -732,7 +732,7 @@ void opWait0026eed0(void)
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = 0xFF;
-    func_0021d950(&work->quads[7], color);
+    bpTexSetQuadColor(&work->quads[7], color);
 
     /* quad 8: breathing full-screen glow */
     switch (work->mode) {
@@ -772,12 +772,12 @@ void opWait0026eed0(void)
             geometry[k * 2 + 1] += centerY;
         }
     }
-    func_0021d890(&work->quads[8], geometry);
+    bpTexSetQuadCorners(&work->quads[8], geometry);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(&work->quads[8], color);
+    bpTexSetQuadColor(&work->quads[8], color);
 
     /* quads 10 and 9: bottom labels sliding out */
     switch (work->mode) {
@@ -793,29 +793,29 @@ void opWait0026eed0(void)
         y = 50.0f * phase;
         break;
     }
-    frame = func_0021cca0(atlas, 0x26);
+    frame = bpTexGetFrame(atlas, 0x26);
     geometry[0] = 350.0f + x;
     endX = 401.0f + y;
     geometry[1] = endX;
     geometry[2] = (f32)frame->width;
     geometry[3] = (f32)frame->height;
-    func_0021d8e0(&work->quads[10], geometry);
+    bpTexSetQuadRect(&work->quads[10], geometry);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(&work->quads[10], color);
-    frame = func_0021cca0(atlas, 0x13);
+    bpTexSetQuadColor(&work->quads[10], color);
+    frame = bpTexGetFrame(atlas, 0x13);
     geometry[0] = 416.0f + x;
     geometry[1] = endX;
     geometry[2] = (f32)frame->width;
     geometry[3] = (f32)frame->height;
-    func_0021d8e0(&work->quads[9], geometry);
+    bpTexSetQuadRect(&work->quads[9], geometry);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(&work->quads[9], color);
+    bpTexSetQuadColor(&work->quads[9], color);
 
     /* quad 11 */
     switch (work->mode) {
@@ -831,17 +831,17 @@ void opWait0026eed0(void)
         y = -50.0f * phase;
         break;
     }
-    frame = func_0021cca0(atlas, 0xA);
+    frame = bpTexGetFrame(atlas, 0xA);
     geometry[0] = 12.0f + x;
     geometry[1] = 15.0f + y;
     geometry[2] = (f32)frame->width;
     geometry[3] = (f32)frame->height;
-    func_0021d8e0(&work->quads[11], geometry);
+    bpTexSetQuadRect(&work->quads[11], geometry);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(&work->quads[11], color);
+    bpTexSetQuadColor(&work->quads[11], color);
 
     /* quad 13 */
     switch (work->mode) {
@@ -866,17 +866,17 @@ void opWait0026eed0(void)
     }
     endX = -300.0f * ((f32)work->counters[3] / 690.0f);
     y = startX + endX;
-    func_0021cca0(atlas, 0x10);
+    bpTexGetFrame(atlas, 0x10);
     geometry[0] = 341.0f + y;
     geometry[1] = 256.0f;
     geometry[2] = 374.0f;
     geometry[3] = 202.0f;
-    func_0021d8e0(&work->quads[13], geometry);
+    bpTexSetQuadRect(&work->quads[13], geometry);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(&work->quads[13], color);
+    bpTexSetQuadColor(&work->quads[13], color);
 
     /* the three band segments */
     for (i = 0; i < 3; i++) {
@@ -1037,12 +1037,12 @@ void opWait0026eed0(void)
                 geometry[k * 2 + 1] += posY;
             }
         }
-        func_0021d890(&part->quad, geometry);
+        bpTexSetQuadCorners(&part->quad, geometry);
         color[0] = 0xFF;
         color[1] = 0xFF;
         color[2] = 0xFF;
         color[3] = (u8)(255.0f * alpha * y);
-        func_0021d950(&part->quad, color);
+        bpTexSetQuadColor(&part->quad, color);
     }
 
     cb.user = work;
@@ -1258,7 +1258,7 @@ void opFadeInit(OpFadeWork* work)
     layout[1] = 0.0f;
     layout[2] = 640.0f;
     layout[3] = 448.0f;
-    func_0021d8e0(&work->vertices[0], layout);
+    bpTexSetQuadRect(&work->vertices[0], layout);
     work->state = OPFADE_STATE_START;
     work->timer = 0;
     work->duration = 0;

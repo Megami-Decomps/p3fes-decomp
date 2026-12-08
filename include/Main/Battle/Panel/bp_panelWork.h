@@ -168,8 +168,8 @@ typedef struct BcmPanel
     u32 prevTab;           // 0x4640
     u32 unk_4644;          // 0x4644
     u32 unk_4648;          // 0x4648
-    u32 cursorFrame;       // 0x464c. Frame of the selection cursor move (modes 1, 2 and 8): bcmPanelDraw counts it up to 4, the cursor moves (bcmPanel002226f0 / 002227b0 / 00222870) reset it to 0; motion = frame / 4
-    u32 transitionFrame;   // 0x4650. Frame of a tab/panel transition (mode 3): bcmPanelDraw counts it up to 3, every transition start (bcmPanel00222930 / 00222a60 / 00222ed0 / 00222fa0 / 00224660) resets it to 0; fade = frame / 3
+    u32 cursorFrame;       // 0x464c. Frame of the selection cursor move (modes 1, 2 and 8): bcmPanelDraw counts it up to 4, the cursor moves (bcmPanelMoveCursorDown / 002227b0 / 00222870) reset it to 0; motion = frame / 4
+    u32 transitionFrame;   // 0x4650. Frame of a tab/panel transition (mode 3): bcmPanelDraw counts it up to 3, every transition start (bcmPanelOpenItemList / 00222a60 / 00222ed0 / 00222fa0 / 00224660) resets it to 0; fade = frame / 3
     u32 unk_4654;          // 0x4654
     u32 unk_4658;          // 0x4658
     u8 unk_465c[4];        // 0x465c

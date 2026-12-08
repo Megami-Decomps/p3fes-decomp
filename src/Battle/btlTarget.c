@@ -388,7 +388,7 @@ u32 func_002d1260(void)
   FUN_001FF3B0();
   result = FUN_002d1a70();
   if (result == 1) {
-    FUN_001FF370();
+    bpRootClearRushSecondaryHideRequest();
   }
   return 1;
 }
@@ -403,7 +403,7 @@ u32 func_002d12a0(void)
   FUN_001FF390();
   result = FUN_002d1a70();
   if (result == 1) {
-    bpRoot001ff350();
+    bpRootRequestRushSecondaryHide();
   }
   return 1;
 }
@@ -2291,7 +2291,7 @@ u32 FUN_002d4ed0(BtlAction* action)
         return 1;
     case 0x1d5:
         {
-            s32 count = FUN_001756f0() & 0xffff;
+            s32 count = datPersonaCountHeroPersonas() & 0xffff;
             s32 i;
             for (i = 0; i < count; i++)
             {
@@ -3084,7 +3084,7 @@ void func_002d6620(BtlAction* action)
     {
         flags |= 1;
     }
-    element = func_003082f0(user, skillId);
+    element = datCalcGetSkillAttribute(user, skillId);
     action->resultCount = 0;
     action->hitOutcome = 0;
     action->unk_d0 = 0;
@@ -3094,9 +3094,9 @@ void func_002d6620(BtlAction* action)
     action->unk_d8 = 0;
     action->messageId = 0;
     action->unk_de = -1;
-    if (!(flags & 1) && FUN_003088b0(skillId) == 0)
+    if (!(flags & 1) && datCalcIsWeaponSkill(skillId) == 0)
     {
-        switch (FUN_003086f0(user, skillId))
+        switch (datCalcGetSkillUsability(user, skillId))
         {
         case 1:
             action->unk_d8 = 1;
@@ -3158,12 +3158,12 @@ void func_002d6620(BtlAction* action)
         target->unk_d8 = 0;
         target->messageId = 0;
         target->unk_de = -1;
-        outcome = FUN_00309490(user, targetUnit, skillId, flags);
+        outcome = datCalcRollHitOutcome(user, targetUnit, skillId, flags);
         if (outcome == BTL_HIT_OUTCOME_REPEL)
         {
             recipientAction = action;
             recipient = user;
-            outcome = FUN_00309490(user, user, skillId, flags | 2);
+            outcome = datCalcRollHitOutcome(user, user, skillId, flags | 2);
             switch (outcome)
             {
             case BTL_HIT_OUTCOME_REPEL:
@@ -3182,9 +3182,9 @@ void func_002d6620(BtlAction* action)
         }
         if (target->repelled == 0)
         {
-            hitKind = FUN_0030a740(user, recipient, skillId, outcome, flags);
+            hitKind = datCalcRollHitKind(user, recipient, skillId, outcome, flags);
         }
-        else if (FUN_00301750(targetUnit, 0xb) > 0)
+        else if (datCalcGetBuffLevel(targetUnit, 0xb) > 0)
         {
             hitKind = BTL_HIT_KIND_REPEL;
         }
@@ -3192,7 +3192,7 @@ void func_002d6620(BtlAction* action)
         {
             hitKind = BTL_HIT_KIND_PLAIN;
         }
-        if (FUN_003088b0(skillId) != 0)
+        if (datCalcIsWeaponSkill(skillId) != 0)
         {
             hitCount = 1;
             weaponType = datCalcGetHeldWeaponType(action->unit->datUnit);
@@ -3201,7 +3201,7 @@ void func_002d6620(BtlAction* action)
         }
         else
         {
-            hitCount = FUN_0030b9a0(user, skillId, hitKind);
+            hitCount = datCalcRollHitCount(user, skillId, hitKind);
             hitClass = 1;
         }
         if (target->repelled != 0)
@@ -3225,7 +3225,7 @@ void func_002d6620(BtlAction* action)
         }
         if (target->repelled == 0)
         {
-            nullified = FUN_0030b130(user, recipient, skillId, outcome, hitKind, flags);
+            nullified = datCalcCheckKnockDown(user, recipient, skillId, outcome, hitKind, flags);
             counter = FUN_0030b210(user, targetUnit, skillId, outcome, hitKind, flags);
             if (nullified != 1 && counter != 1)
             {
@@ -3271,8 +3271,8 @@ void func_002d6620(BtlAction* action)
             target->results[hitIndex].flags = 0;
             target->results[hitIndex].drainHp = 0;
             target->results[hitIndex].drainSp = 0;
-            hpDelta = FUN_00303130(skillId, user, recipient, 1, outcome, hitKind, flags, 1);
-            spDelta = FUN_00303130(skillId, user, recipient, 1, outcome, hitKind, flags, 2);
+            hpDelta = datCalcCalcDamage(skillId, user, recipient, 1, outcome, hitKind, flags, 1);
+            spDelta = datCalcCalcDamage(skillId, user, recipient, 1, outcome, hitKind, flags, 2);
             hpDelta = (s32)((f32)hpDelta * rate);
             spDelta = (s32)((f32)spDelta * spRate);
             target->results[hitIndex].statusFlags = statusFlags;

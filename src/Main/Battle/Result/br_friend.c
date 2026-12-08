@@ -44,12 +44,12 @@
 
 
 extern s32 printf(const char *, ...);
-extern void brPanel002350f0(void);
-extern void func_00278550(void);
-extern void func_00275cb0(void);
+extern void brPanelDraw(void);
+extern void brpParamDraw(void);
+extern void brLvpnlDraw(void);
 extern void func_00275a80(void);
 extern void func_00276920(void);
-extern void func_00276d30(void);
+extern void brpParamShutdown(void);
 extern void func_00275a90(void);
 extern void func_00215fc0(void);
 extern u32 sflCount0025b640(void);
@@ -73,7 +73,7 @@ extern void *sflResGetBaseDataFile(s32);
 extern void datSetMoney(u32);
 extern u32 sflCard00259380(void);
 extern void sflResRequestTutorialArchive(void);
-/* Retail's calls in this unit (func_001fb130, func_001fb1b0, FUN_001f9e90) hand datPersonaGetByPcId the caller's
+/* Retail's calls in this unit (func_001fb130, func_001fb1b0, brfAddFriendExperience) hand datPersonaGetByPcId the caller's
  * register at full width: no `andi $a0, $a0, 0xffff` before the jal, and some pass no argument at all (a0 is still the
  * caller's pcId). Against a u16 prototype every call site narrows (g_data.c and btlUnit.c show that form), so br_friend
  * is the one unit that never saw the prototype: an old-style declaration under the canonical name, and this file must
@@ -97,8 +97,11 @@ void sflResult001f9d70(u32 pcId)
     }
 }
 
+/* Give a party member experience: level up its persona and learn/forget skills.
+ * datPersonaAddExp on the party member's persona, level-up check (datPersonaCanLevelUp), skill learning
+ * (datPersonaSetSkill / datPersonaResetSkill). */
 // FUN_001F9E90
-void sflResult001f9e90(s32 pcId, s32 exp)
+void brfAddFriendExperience(s32 pcId, s32 exp)
 {
     u16 partyMember;
     DatPersonaWork* persona;
@@ -541,12 +544,12 @@ void func_001fa4f0(u32 pcId)
     }
 }
 #pragma pop
-/* measured: func_001faea0 nd 8 -> 0; retain the narrow snapshot owner and
+/* measured: brfEvolvePartyPersonaCommand nd 8 -> 0; retain the narrow snapshot owner and
  * the full-width evolution ID through their separate call paths. */
 #pragma push
 #pragma opt_propagation off
 // FUN_001FAEA0
-u32 func_001faea0(void)
+u32 brfEvolvePartyPersonaCommand(void)
 {
     u8 bonusStats[PERSONA_STAT_MAX];
     u16 statOwner = scrGetIntPara(0);
@@ -563,7 +566,7 @@ u32 func_001faea0(void)
     case PC_HERO:
         if (datGetScenarioMode() != 0 && original->id == PERSONA_ATHENA) {
             FUN_00174e20(PERSONA_ORPHEUS);
-            FUN_00175130(PERSONA_ORPHEUS);
+            datPersonaEquipHeroPersonaById(PERSONA_ORPHEUS);
             FUN_00174b40(original->id);
         }
         break;
@@ -627,15 +630,15 @@ void func_001fb130(s32 pcId, s32 personaId)
     DatPersonaWork* persona;
     u32 skill;
     u16 level;
-    /* Retail's view in this function (config/retail_view_allowlist.txt): the caller's two words go to func_00175820 unconverted, with no andi 0xFFFF. */
-    extern u32 func_00175820();
+    /* Retail's view in this function (config/retail_view_allowlist.txt): the caller's two words go to datPersonaSetPcPersona unconverted, with no andi 0xFFFF. */
+    extern u32 datPersonaSetPcPersona();
 
     persona = datPersonaGetByPcId();
     level = persona->level;
-    func_00175820(pcId, personaId);
+    datPersonaSetPcPersona(pcId, personaId);
     persona = datPersonaGetByPcId(pcId);
-    skill = func_00176210(persona, level);
-    sflResult001f9e90(pcId, skill);
+    skill = datPersonaGetExpForLevel(persona, level);
+    brfAddFriendExperience(pcId, skill);
 }
 
 // FUN_001FB1B0

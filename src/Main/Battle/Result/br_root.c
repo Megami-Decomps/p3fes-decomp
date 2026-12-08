@@ -198,9 +198,9 @@ extern void func_003c7c20(s32 group, u32 id, u32 kind);
 extern void sdkSndStartStream(s32 a0, s32 a1, s32 a2, s32 a3);
 extern void H_Snd_PlayBgm(s32 id, s32 restart);
 extern void func_0010a370(s32 mode, const char* name);
-extern void func_00275bc0(void);
+extern void brLvpnlUpdate(void);
 extern void func_00276930(void);
-extern void func_002770f0(void);
+extern void brpParamUpdate(void);
 extern void* func_00264ff0(void);
 extern void func_002769c0(struct KwlnTask *arg0, u16 arg1);
 extern void func_00276ba0(void);
@@ -224,12 +224,12 @@ extern void func_00277070(void);
 /* Result-resource and data helpers not yet described by public headers. */
 extern s32 printf(const char *, ...);
  
-extern void brPanel002350f0(void);
-extern void func_00278550(void);
-extern void func_00275cb0(void);
+extern void brPanelDraw(void);
+extern void brpParamDraw(void);
+extern void brLvpnlDraw(void);
 extern void func_00275a80(void);
 extern void func_00276920(void);
-extern void func_00276d30(void);
+extern void brpParamShutdown(void);
 extern void func_00275a90(void);
 
 extern void FUN_002534d0(void* memory);
@@ -266,7 +266,7 @@ extern void sflResSetSpritePosition(void *, const float *);
 extern void sflResRequestTutorialArchive(void);
 
 
-void func_001f13b0(KwlnTask *);
+void brRootApplyHeroExperience(KwlnTask *);
 
 
 
@@ -280,13 +280,13 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
     BrRootPersonaEntry entry;
 
     work = (BrRootWork*)task->workData;
-    brRes00234070();
+    brResUpdate();
     brPanel00235010();
     brHero00263170();
     func_00272810();
-    func_00275bc0();
+    brLvpnlUpdate();
     func_00276930();
-    func_002770f0();
+    brpParamUpdate();
 
     if ((work->flags & 0x40) != 0)
     {
@@ -300,12 +300,12 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
         work->completedFlags |= 1;
         work->requestFlags &= ~1;
     }
-    if ((work->requestFlags & 2) != 0 && brRes00233ad0() == 0)
+    if ((work->requestFlags & 2) != 0 && brResIsBaseArchiveLoading() == 0)
     {
         work->completedFlags |= 2;
         work->requestFlags &= ~2;
     }
-    if ((work->requestFlags & 4) != 0 && brRes00233bb0() == 0)
+    if ((work->requestFlags & 4) != 0 && brResIsLevelArchiveLoading() == 0)
     {
         work->completedFlags |= 4;
         work->requestFlags &= ~4;
@@ -374,7 +374,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
             {
                 break;
             }
-            if (brRes00233ad0() != 0)
+            if (brResIsBaseArchiveLoading() != 0)
             {
                 break;
             }
@@ -401,7 +401,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
         case 5:
             if ((work->flags & 8) != 0)
             {
-                brRes00233c00();
+                brResRequestLvhArchive();
             }
             work->state = 6;
             break;
@@ -607,7 +607,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
             {
                 case 0:
                     if ((~work->completedFlags & 4) != 0 ||
-                        brRes00233d20() != 0)
+                        brResIsLvhArchiveLoading() != 0)
                     {
                         break;
                     }
@@ -617,7 +617,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     }
                     nmMesWindowOpenCurrent(brRes002345d0(0));
                     work->subMode3c = 1;
-                    func_001f0ff0();
+                    brRootStartHeroLevelUp();
                     break;
 
                 case 1:
@@ -669,7 +669,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                         break;
                     }
                     nmMesWindowCloseCurrent(0);
-                    func_003c7c20(0, FUN_00175410() & 0xffff, 0);
+                    func_003c7c20(0, datPersonaGetHeroStockCapacity() & 0xffff, 0);
                     FUN_003c7430(4);
                     sdkSndStartStream(1, 0, 8, 0);
                     work->phase = 3;
@@ -900,7 +900,7 @@ void* brRootUpdateBattleResultDraw0Task(KwlnTask* task)
         channel = work->drawQuad;
         (*drawQuad)(channel, 4, 0, 2, 3);
     }
-    brHero00263db0();
+    brHeroDraw();
     brpSeq002737a0();
     return KWLNTASK_CONTINUE;
 }
@@ -911,7 +911,7 @@ void* brRootUpdateBattleResultDraw1Task(KwlnTask* task)
     BrRootWork* work = (BrRootWork*)task->workData;
 
     if ((work->flags & 0x400000) != 0) {
-        brPanel002350f0();
+        brPanelDraw();
     }
     return KWLNTASK_CONTINUE;
 }
@@ -923,7 +923,7 @@ void* brRootUpdateBattleResultDraw2Task(KwlnTask* task)
     u32 flags = ~work->flags;
 
     if ((flags & 0x400000) != 0) {
-        brPanel002350f0();
+        brPanelDraw();
     }
     return KWLNTASK_CONTINUE;
 }
@@ -932,32 +932,32 @@ void* brRootUpdateBattleResultDraw2Task(KwlnTask* task)
 void *brRootUpdateBattleResultDraw3Task(KwlnTask *task)
 {
     (void)task;
-    func_00278550();
-    func_00275cb0();
+    brpParamDraw();
+    brLvpnlDraw();
     return KWLNTASK_CONTINUE;
 }
 
 // FUN_001f0970
 void brRootDestroyBattleResultTask(KwlnTask *task)
 {
-    func_001f0990(task);
+    brRootShutdownSubsystems(task);
 }
 
 // FUN_001f0990
-void func_001f0990(KwlnTask *task)
+void brRootShutdownSubsystems(KwlnTask *task)
 {
     BrRootWork *work = (BrRootWork *)task->workData;
     if ((work->flags & 4) != 0 || (work->flags & 8) != 0 || (work->flags & 0x20) != 0) {
         FUN_003c77a0();
     }
     brPersonaShutdown();
-    brHero00262730();
-    brPanel00234960();
-    brRes00233e70();
+    brHeroShutdown();
+    brPanelShutdown();
+    brResShutdown();
     func_00272380();
     func_00275a80();
     func_00276920();
-    func_00276d30();
+    brpParamShutdown();
     if ((work->flags & 0x8000) != 0) {
         func_001f30d0(work->cardTask);
     }
@@ -987,8 +987,11 @@ void func_001f0ab0(KwlnTask *task)
 /* measured: loop-invariant hoisting lifts the party-id compare constant into the preheader, as in retail. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Copy the battle's result record into the result screen's work area.
+ * Copies BtlResult (rewards -> entries, baseExperience, aliveCount, unitCount, party ids without the hero, encountId,
+ * maxLevel, levelSum, killCount) into BrRootWork and BrCardSetupParams. */
 // FUN_001f0ad0
-void func_001f0ad0(KwlnTask *task, const BtlResult *params)
+void brRootInitFromBattleResult(KwlnTask *task, const BtlResult *params)
 {
     BrRootWork *work;
     s32 i;
@@ -1029,11 +1032,15 @@ void func_001f0ad0(KwlnTask *task, const BtlResult *params)
 }
 #pragma pop
 
-/* measured: func_001f0c40 nd 26 -> 0 (retail keeps work + i * 8 in a saved register across the calls and adds the base first) */
+/* measured: brRootAddRewardItems nd 26 -> 0 (retail keeps work + i * 8 in a saved register across the calls and adds the base first) */
 #pragma push
 #pragma opt_loop_invariants on
+/* Hand the battle's reward items and persona cards to the inventory (counts capped at 99) and finish the result.
+ * For each reward entry: dat00171360(id) -> func_00171390 (add), else the held count (func_00170760(PC_HERO,id)) +
+ * value capped at 99 stored with func_00170860; then FUN_00174E20 for each shuffle result id; flags &= ~1 and state =
+ * 13 (finished). */
 // FUN_001f0c40
-void func_001f0c40(KwlnTask *task)
+void brRootAddRewardItems(KwlnTask *task)
 {
     BrRootWork *work;
     s32 i;
@@ -1061,6 +1068,9 @@ void func_001f0c40(KwlnTask *task)
 }
 #pragma pop
 
+/* State dispatcher after the experience: level-up screens, learned skills, then the reward items.
+ * Loop over states 7 -> 9 -> 8 -> 12: each runs its step only when the matching flag is set (4 hero level-up archive,
+ * 8 level-up panels, 0x20 learned skills) else falls through; state 12 runs brRootAddRewardItems. */
 // FUN_001f0d70
 void func_001f0d70(KwlnTask *task)
 {
@@ -1093,7 +1103,7 @@ void func_001f0d70(KwlnTask *task)
             state = 12;
             break;
         case 12:
-            func_001f0c40(task);
+            brRootAddRewardItems(task);
             return;
         default:
             K_ASSERT(0, 0x582);
@@ -1121,11 +1131,11 @@ void func_001f0f40(KwlnTask *task)
     BrRootWork *work = (BrRootWork *)task->workData;
     if ((~work->completedFlags & 4) != 0) {
         K_ASSERT((~work->requestFlags & 4) != 0, 0x59f);
-        brRes00233b20();
+        brResRequestLevelArchive();
         work->requestFlags |= 4;
         work->phase = 0;
     } else {
-        func_001f0ff0();
+        brRootStartHeroLevelUp();
     }
     work->state = 8;
 }
@@ -1134,11 +1144,11 @@ void func_001f0f40(KwlnTask *task)
 void func_001f0fd0(KwlnTask *task)
 {
     (void)task;
-    brHero002630e0();
+    brHeroRelease();
 }
 
 // FUN_001f0ff0
-void func_001f0ff0(void)
+void brRootStartHeroLevelUp(void)
 {
     BrRootWork *work = (BrRootWork *)brRoot001f1c50();
     u32 level = datGetLevel(PC_HERO);
@@ -1179,7 +1189,7 @@ void func_001f1140(KwlnTask *task)
     BrRootWork *work = (BrRootWork *)task->workData;
     if ((~work->completedFlags & 4) != 0) {
         K_ASSERT((~work->requestFlags & 4) != 0, 0x5e5);
-        brRes00233b20();
+        brResRequestLevelArchive();
         work->requestFlags |= 4;
         work->selection = 0;
     } else {
@@ -1202,8 +1212,12 @@ void *func_001f1210(KwlnTask *task)
     return (void *)nmMesWindowCloseCurrent(1);
 }
 
+/* Compute the experience of the battle (per-unit share, percent bonus, level adjustment) and apply it.
+ * Ratio = baseExperience (x expRewardPercent / 100 when flag 2 is clear) / expScaleMode (unit count): 0 -> 0, below 1
+ * -> 1, else truncated into expAmount, then adjustedExperience = brDataAdjustExperience(hero level, enemy level,
+ * expAmount, rewardCategory, ... */
 // FUN_001f1240
-void func_001f1240(KwlnTask *task)
+void brRootCalcExperienceReward(KwlnTask *task)
 {
     BrRootWork* work = task->workData;
     f32 ratio;
@@ -1223,10 +1237,10 @@ void func_001f1240(KwlnTask *task)
         work->expAmount = (s32)ratio;
     }
     work->rewardEnemyLevel = work->cardParams.enemyLevel;
-    work->adjustedExperience = func_001fbdf0(datGetLevel(PC_HERO), work->rewardEnemyLevel,
+    work->adjustedExperience = brDataAdjustExperience(datGetLevel(PC_HERO), work->rewardEnemyLevel,
                                            work->expAmount, work->rewardCategory,
                                            work->expScaleMode);
-    func_001f13b0(task);
+    brRootApplyHeroExperience(task);
     work->flags |= 0x20000;
 }
 
@@ -1243,10 +1257,14 @@ static inline s32 brRootFindSkill(const u16* skills, s32 count, u16 skillId)
 }
 
 #pragma push
-/* measured: func_001f13b0 nd 57 -> 39 with opt_loop_invariants on: retail keeps the scanned skill id in a register across each scan loop. */
+/* measured: brRootApplyHeroExperience nd 57 -> 39 with opt_loop_invariants on: retail keeps the scanned skill id in a register across each scan loop. */
 #pragma opt_loop_invariants on
+/* Apply the battle's experience to the hero, detect the level-up and collect learned skills.
+ * oldLevel = datGetLevel(PC_HERO), datDidCharacterLevelUp(PC_HERO, adjustedExperience),
+ * datSetLevel(datLevelFromExp(datGetNextExp)), sets flag 8 on a level change, then collects learned skills of the
+ * hero persona and Fuuka's (flags 0x40000 / sixthPersonaSkills). */
 // FUN_001f13b0
-void func_001f13b0(KwlnTask* task)
+void brRootApplyHeroExperience(KwlnTask* task)
 {
     BrRootWork* work = (BrRootWork*)task->workData;
     u32 heroPersonaId;
@@ -1292,12 +1310,12 @@ void func_001f13b0(KwlnTask* task)
     }
     work->learnedPersonaCount = 0;
     heroPersonaId = datPersonaGetByPcId(PC_HERO)->id;
-    count = FUN_001756f0() & 0xffff;
+    count = datPersonaCountHeroPersonas() & 0xffff;
     for (i = 0; i < count; i++) {
         persona = datPersonaGetHeroPersona((s16)i);
         K_ASSERT(persona != NULL, 0x665);
         if (persona->id == heroPersonaId) {
-            datPersonaAddExp(persona, func_001fbdf0(persona->level, work->rewardEnemyLevel, work->expAmount,
+            datPersonaAddExp(persona, brDataAdjustExperience(persona->level, work->rewardEnemyLevel, work->expAmount,
                                                     work->rewardCategory, work->expScaleMode));
         } else {
             skills = datPersonaGetSkills(persona);
@@ -1332,14 +1350,14 @@ void func_001f13b0(KwlnTask* task)
         work->flags |= 0x20;
     }
     for (m = 0; m < work->partyIdCount; m++) {
-        sflResult001f9e90(work->partyIds[m],
-                          func_001fbdf0(datGetLevel(work->partyIds[m]), work->rewardEnemyLevel, work->expAmount,
+        brfAddFriendExperience(work->partyIds[m],
+                          brDataAdjustExperience(datGetLevel(work->partyIds[m]), work->rewardEnemyLevel, work->expAmount,
                                         work->rewardCategory, work->expScaleMode));
     }
     if (datGetFlag(0x140) != 0) {
         sixthPersona = datPersonaGetByPcId(PC_FUUKA);
         K_ASSERT(sixthPersona != NULL, 0x6c9);
-        datPersonaAddExp(sixthPersona, func_001fbdf0(datGetLevel(PC_FUUKA), work->rewardEnemyLevel, work->expAmount,
+        datPersonaAddExp(sixthPersona, brDataAdjustExperience(datGetLevel(PC_FUUKA), work->rewardEnemyLevel, work->expAmount,
                                                 work->rewardCategory, work->expScaleMode));
         if (datPersonaCanLevelUp(sixthPersona) != 0) {
             func_00175ce0(sixthPersona, &work->sixthPersonaBonus);
@@ -1382,13 +1400,13 @@ void func_001f1aa0(KwlnTask *task)
 }
 
 // FUN_001f1ae0
-KwlnTask *func_001f1ae0(const BtlResult *params)
+KwlnTask *brRootStartBattleResult(const BtlResult *params)
 {
     return brRootCreateBattleResultTask(params);
 }
 
 // FUN_001f1b00
-u32 func_001f1b00(KwlnTask* task)
+u32 brRootIsResultActive(KwlnTask* task)
 {
     return ((BrRootWork*)task->workData)->flags & 1;
 }
@@ -1406,7 +1424,7 @@ u32 func_001f1b40(KwlnTask* task)
 }
 
 // FUN_001f1b60
-void brRoot001f1b60(KwlnTask* task)
+void brRootBeginResult(KwlnTask* task)
 {
     BrRootWork* root;
     BrRootWork* work;
@@ -1416,7 +1434,7 @@ void brRoot001f1b60(KwlnTask* task)
     if ((root->flags & 2) != 0) {
         work = (BrRootWork*)task->workData;
         func_001f30f0(work->cardTask);
-        brRes002339d0();
+        brResRequestBaseArchive();
         work->flags |= 0x8000;
         work->state = 3;
     } else {
@@ -1457,7 +1475,7 @@ void func_001f1c90(KwlnTask* task)
     u32 flags;
     BrRootEntry* source;
 
-    func_001f1240(task);
+    brRootCalcExperienceReward(task);
     params[0] = 0;
     params[11] = rootWork->adjustedExperience;
     params[10] = rootWork->entryCount;
@@ -1484,7 +1502,7 @@ void func_001f1c90(KwlnTask* task)
     }
     flags = rootWork->flags;
     if ((flags & 2) == 0 && (flags & 8) != 0) {
-        brRes00233c00();
+        brResRequestLvhArchive();
     }
     brPanel00234a00(params);
     brPanel00236280();
@@ -1493,7 +1511,7 @@ void func_001f1c90(KwlnTask* task)
 #pragma pop
 
 // FUN_001f1df0
-void brRoot001f1df0(u16* outIds, s32* count)
+void brRootGetPartyIds(u16* outIds, s32* count)
 {
     s32 i;
     BrRootWork* root;
@@ -1515,7 +1533,7 @@ void brRoot001f1e90(KwlnTask *task)
     BrRootWork *work = (BrRootWork *)task->workData;
     K_ASSERT((~work->requestFlags & 4) != 0, 0x79c);
     K_ASSERT((~work->completedFlags & 4) != 0, 0x79d);
-    brRes00233b20();
+    brResRequestLevelArchive();
     work->flags |= 0x400000;
     work->requestFlags |= 4;
     work->subState38 = 0;
@@ -1563,7 +1581,7 @@ u32 func_001f1f40(void)
 
 /* Creates the battle result card task: the work area, the root task with its two draw tasks and the sub-system initialisers. */
 // FUN_001f2080
-KwlnTask* func_001f2080(const BrCardSetupParams* params)
+KwlnTask* brRootCreateShuffleRootTask(const BrCardSetupParams* params)
 {
     KwlnTask* drawTaskB;
     KwlnTask* task;
@@ -1687,7 +1705,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             }
             if (HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, 0x9ff) || (gPads[HPAD_PORT_1].btn[0].pressed & 0x10) != 0)
             {
-                func_001f4a00();
+                sflRootCreateShuffleCommand();
             }
             break;
 
@@ -2105,11 +2123,11 @@ void *brRootUpdateShuffleRootDraw1Task(KwlnTask *task)
 // FUN_001f2fd0
 void brRootDestroyShuffleRootTask(KwlnTask *task)
 {
-    func_001f2ff0(task);
+    brRootShutdownShuffleSubsystems(task);
 }
 
 // FUN_001f2ff0
-void func_001f2ff0(KwlnTask *task)
+void brRootShutdownShuffleSubsystems(KwlnTask *task)
 {
     sflPersonaShutdown(task);
     sflCount0025b4b0();
@@ -2120,7 +2138,7 @@ void func_001f2ff0(KwlnTask *task)
     sflScriptClearWork();
     sflCard00253560();
     sflCamera0024d160();
-    func_0024da20();
+    gcPoseShutdown();
     sflPanel0023d870();
     func_0023d7b0();
     sflGround00239280();
@@ -2131,6 +2149,8 @@ void func_001f2ff0(KwlnTask *task)
     gBrCard = NULL;
 }
 
+/* True while the Shuffle Time card task is active (BrCardWork flag 1).
+ * BrCardWork flags & 1. */
 // FUN_001f30b0
 u32 func_001f30b0(KwlnTask* task)
 {
@@ -2292,6 +2312,9 @@ void func_001f30d0(KwlnTask *task)
     kwlnTaskDestroyWithHierarchy(task);
 }
 
+/* Set up the camera poses of Shuffle Time.
+ * Near clip 1.0, gcResRequestMiscCardTexture, sets the 'from' pose (0, 100, 0) and the 'to' pose (0, 100, 200) of
+ * BrCardWork.cameraFrom / cameraTo and starts the sflCamera state, groundReady = 1. */
 // FUN_001f30f0
 void func_001f30f0(KwlnTask* task)
 {
@@ -2305,15 +2328,15 @@ void func_001f30f0(KwlnTask* task)
     rect[1] = 100.0f;
     rect[2] = 0.0f;
     func_0024fd10(work->cameraFrom);
-    gcPose0024f9f0(work->cameraFrom, rect);
-    func_0024da60(work->cameraFrom);
+    gcPoseSetPosition(work->cameraFrom, rect);
+    gcPoseRegister(work->cameraFrom);
     gcPose0024f090(work->cameraFrom);
     rect[0] = 0.0f;
     rect[1] = 100.0f;
     rect[2] = 200.0f;
     func_0024fd10(work->cameraTo);
-    gcPose0024f9f0(work->cameraTo, rect);
-    func_0024da60(work->cameraTo);
+    gcPoseSetPosition(work->cameraTo, rect);
+    gcPoseRegister(work->cameraTo);
     gcPose0024f090(work->cameraTo);
     func_0024d8d0(work->cameraState);
     sflCamera0024d2e0(0, work->cameraState);

@@ -32,7 +32,7 @@
 #include "Battle/btlUnit.h"
 
 void FUN_00215770();
-void FUN_0021bb60();
+void bpResShutdown();
 void bsaMainBeginAnalyze();
 void FUN_00248500();
 void basClearAnalyzePending(void); // bas_main.c
@@ -40,7 +40,7 @@ void FUN_0024cf00(s32 mode);
 u32 baiMainIsActive(void);
 u32 func_00242b80();
 void FUN_00251f40(s32 mode);
-void bppMain0020edf0(void);
+void bppMainUpdate(void);
 u32 baiMainIsActive(void);
 void func_00209540(void);
 void func_0023f540(void);
@@ -73,21 +73,21 @@ const char* func_00171110(s16, s16);
 void bcmBeginCommandInput(void);
 void bcmEndCommandInput(void);
 u32 bpRes0021bab0(void);
-void func_0021bcb0(void);
+void bpResUpdate(void);
 void func_0021c7e0(void);
-void func_0024c110(void);
+void baiMainUpdate(void);
 void bpd00253410(void);
-void func_002510d0(void);
+void bpTutUpdate(void);
 void bpTutaUpdate(void);
 u32 bcmIsCommandDecided(void);
-void FUN_00201B50(void);
-void bpo00252060(void);
-void func_002492b0(void);
-u32 bpe00249600(void);
+void bcmLockCommandInput(void);
+void bpoUpdate(void);
+void bpeUpdate(void);
+u32 bpeIsActive(void);
 void func_00248620(void);
-void func_0025c220(void);
+void bpDialogUpdate(void);
 void bpPersonaUpdate(void);
-u32 func_00249130(void);
+u32 bpmIsActive(void);
 void bcmUpdate(void);
 
 static KwlnTask* sBtlPanelTask; // 007ce2e4
@@ -100,9 +100,14 @@ void FUN_00248490(void*);
 void FUN_0025bdf0(void*);
 void FUN_00266eb0(void*);
 void func_0027b5b0(void*);
-void bppMain0020ed70(void);
+void bppMainEnable(void);
 void FUN_0025cf20(void);
 void bpRootDestroyTask(KwlnTask*);
+/* Creates the 'battle panel' task (priority 10) and its 'battle panel draw' child (0x106f) around one BpRootWork
+ * (0x35030 bytes).
+ * Initialises every battle UI module in order: baus, bcm, bpp (party panels), bsa (analysis), bse, bp_res, bi, bpc
+ * (target cursor), bpm (action banner), bpe (tutorial message), bas, bai (intro effect), bp_tut, bp_tuta, bpo (turn
+ * popup), bpd (down markers), the yes/no dialog, bp_rush and the persona/end screens. */
 // FUN_001fd630
 KwlnTask* bpRootCreateTasks(KwlnTask* parent)
 {
@@ -121,31 +126,35 @@ KwlnTask* bpRootCreateTasks(KwlnTask* parent)
     workData->drawTask = drawTask;
     kwlnTaskAddChild(task, drawTask);
     sBtlPanelTask = task;
-    func_00208ad0(workData->autoSupport);
+    bausInit(workData->autoSupport);
     bcmInit(workData->command);
-    bppMain0020ed50(&workData->personaMenu);
+    bppMain0020ed50(&workData->partyPanels);
     bsaMain0020fe20(&workData->analyze);
     bseInit(&workData->selection);
-    func_0021b920(&workData->selectionEffect);
+    bpResInit(&workData->resources);
     func_0023f480(workData->information);
     FUN_00242c40(&workData->battleCommand);
     FUN_00248490(workData->messagePanel);
-    bpe00249240(&workData->extraPanel);
+    bpeInit(&workData->extraPanel);
     basInit(&workData->basWork);
     FUN_0024c100(&workData->resultResources);
-    bpTut00251050(&workData->tutWork);
+    bpTutInit(&workData->tutWork);
     bpTutaInit(&workData->tutaWork);
-    bpo00251f20(&workData->tutorialAdvance);
-    bpd00252e60(&workData->operation);
-    FUN_0025bdf0(workData->counter);
-    FUN_0025cf00(&workData->dialog);
+    bpoInit(&workData->tutorialAdvance);
+    bpdInit(&workData->operation);
+    FUN_0025bdf0(workData->dialog);
+    FUN_0025cf00(&workData->rush);
     FUN_00266eb0(workData->persona);
     func_0027b5b0(workData->endScreen);
-    bppMain0020ed70();
+    bppMainEnable();
     FUN_0025cf20();
     return task;
 }
 
+/* Per-flip update of the battle panel: runs the resource loader, intro effect and rush update, waits for the panel
+ * archive (flag 0x400), then updates analysis, tutorial, the command menu (bcmUpdate while flags & 4, latching the
+ * decision into flag 8) and the other panels.
+ * Returns early while the battle script holds the panels hidden (gBtl flags 0x80 without 0x800). */
 // FUN_001FD890
 void* bpRootUpdateBattlePanelTask(KwlnTask* task)
 {
@@ -153,8 +162,8 @@ void* bpRootUpdateBattlePanelTask(KwlnTask* task)
     u32 battleFlags;
 
     work = task->workData;
-    func_0021bcb0();
-    func_0024c110();
+    bpResUpdate();
+    baiMainUpdate();
     bpRushUpdate();
     if (work->flags & 0x400) {
         if (bpRes0021bab0() == 0) {
@@ -168,32 +177,32 @@ void* bpRootUpdateBattlePanelTask(KwlnTask* task)
     if ((battleFlags & 0x80) && !(battleFlags & 0x800)) {
         return NULL;
     }
-    bsaMain00210d90(&work->analyze);
-    func_002510d0();
+    bsaMainUpdate(&work->analyze);
+    bpTutUpdate();
     bpTutaUpdate();
     if (work->flags & 4) {
         bcmUpdate();
         if ((bcmIsCommandDecided() != 0) && (~work->flags & 8)) {
-            FUN_00201B50();
+            bcmLockCommandInput();
             work->flags |= 8;
         }
     }
-    bppMain0020edf0();
+    bppMainUpdate();
     if ((work->flags & 0x8000) && (baiMainIsActive() == 0)) {
         func_0021c7e0();
         work->flags &= ~0x8000;
     }
-    bpo00252060();
-    func_002492b0();
-    if ((work->flags & 0x1000) && (bpe00249600() == 0)) {
+    bpoUpdate();
+    bpeUpdate();
+    if ((work->flags & 0x1000) && (bpeIsActive() == 0)) {
         work->flags &= ~0x1000;
     }
     func_00248620();
     bpcUpdate();
-    func_0025c220();
+    bpDialogUpdate();
     bpPersonaUpdate();
     func_0027b610();
-    if ((work->flags & 0x10000) && (func_00249130() == 0) && (work->flags & 0x20000)) {
+    if ((work->flags & 0x10000) && (bpmIsActive() == 0) && (work->flags & 0x20000)) {
         bpcClearFlag80();
         work->flags &= ~0x20000;
     }
@@ -201,6 +210,10 @@ void* bpRootUpdateBattlePanelTask(KwlnTask* task)
 }
 
 
+/* Draw task of the battle panel: calls the draw function of each module (analysis, down markers, baus rows, intro
+ * effect, the command wheel while active and not decided, party panels, target cursor, action banner, turn popup,
+ * dialog, rush prompt).
+ * Returns early under the same hidden condition as the update task. */
 // FUN_001FDAC0
 void* bpRootUpdateBattlePanelDrawTask(KwlnTask* task)
 {
@@ -214,27 +227,27 @@ void* bpRootUpdateBattlePanelDrawTask(KwlnTask* task)
     {
         return NULL;
     }
-    bsaMain00213e80(&work->analyze);
-    FUN_00252f30();
+    bsaMainDraw(&work->analyze);
+    bpdUpdate();
     func_00209540();
     func_0023f540();
-    FUN_0024cca0();
+    baiMainDraw();
     func_002095a0();
-    FUN_002532b0();
+    bpdDraw();
     flags = work->flags;
     if ((flags & 4) && ((~flags & 0x20) != 0))
     {
         bcmDraw();
     }
-    bppMain0020f260();
+    bppMainDraw();
     if ((~work->flags & 0x40000) != 0)
     {
         func_00243150();
     }
     func_00241910();
-    FUN_00248bb0();
-    FUN_002520f0();
-    FUN_0025c9c0();
+    bpmDraw();
+    bpoDraw();
+    bpDialogDraw();
     bpRushDraw();
     func_0027b880();
     return NULL;
@@ -246,6 +259,9 @@ void bpRootDestroyTask(KwlnTask* btlPanelTask)
     bpRootDestroy(btlPanelTask);
 }
 
+/* Shuts down every battle UI module in reverse order, frees the resource and analysis works and the BpRootWork and
+ * clears sBtlPanelTask.
+ * Asserts that the panel archive load (flag 0x400) is not pending. */
 // FUN_001fdc00
 void bpRootDestroy(KwlnTask* btlPanelTask)
 {
@@ -255,21 +271,21 @@ void bpRootDestroy(KwlnTask* btlPanelTask)
     K_ASSERT((~*workData & 0x400) != 0, 0x182);
     bpPersonaShutdown();
     FUN_0025cf10();
-    bpDialog0025be00();
-    FUN_00252e80();
-    bpo00251f30();
-    FUN_002484a0();
-    FUN_00251060();
+    bpDialogShutdown();
+    bpdShutdown();
+    bpoShutdown();
+    bpmShutdown();
+    bpTutShutdown();
     bseShutdown();
     basShutdown();
-    bpe00249250();
-    FUN_00242c60();
+    bpeShutdown();
+    bpcShutdown();
     func_0023f500();
-    func_00208b20();
+    bausShutdown();
     bcmDestroy();
-    bppMain0020edc0();
+    bppMainShutdown();
     FUN_00215770(workData + 0x466c);
-    FUN_0021bb60(workData + 0x7023);
+    bpResShutdown(workData + 0x7023);
     func_0027b5d0();
     sBtlPanelTask = NULL;
     RwFree(btlPanelTask->workData);
@@ -279,19 +295,19 @@ void bpRootDestroy(KwlnTask* btlPanelTask)
 // FUN_001fdd20
 void bpRoot001fdd20(void)
 {
-    bppMain0020f3b0();
+    bppMainCreateEntries();
 }
 
 
 // FUN_001fdd40
 void bpRoot001fdd40(void)
 {
-    bppMain0020f570();
+    bppMainRebuildEntries();
 }
 
 
 // FUN_001fdd60
-void bpRoot001fdd60(void)
+void bpRootBeginCommandInput(void)
 {
     u32* flags;
 
@@ -302,7 +318,7 @@ void bpRoot001fdd60(void)
 
 
 // FUN_001FDDA0
-void FUN_001FDDA0(void)
+void bpRootEndCommandInput(void)
 {
     BpRootWork* work;
 
@@ -313,8 +329,11 @@ void FUN_001FDDA0(void)
 }
 
 
+/* True when the command input has a result for bpRootGetCommandResult to hand out.
+ * Needs flags & 4 (command input active): returns 1 while a selection request (flag 0x200) or an analyze request
+ * (flag 0x2000) is pending, else flags & 8 (the command was decided). */
 // FUN_001FDDF0
-u32 FUN_001FDDF0(void)
+u32 bpRootHasCommandResult(void)
 {
     u32 flags;
 
@@ -581,23 +600,27 @@ void bpRootRequestAnalyze(u32 unitId)
 
 
 // FUN_001fe5f0
-void bpRoot001fe5f0(void)
+void bpRootRequestResources(void)
 {
     u32* flags;
 
     flags = sBtlPanelTask->workData;
-    func_0021b940();
+    bpResRequestPanelArchive();
     *flags |= 0x400;
 }
 
 
 // FUN_001fe630
-u32 bpRoot001fe630(void)
+u32 bpRootIsLoadingResources(void)
 {
     return ((BpRootWork*)sBtlPanelTask->workData)->flags & 0x400;
 }
 
 
+/* Create a popup for a unit from a BpRootEffectDesc (kind, values, level).
+ * For the unit of the descriptor (asserts btlUnitFindFromId) creates a popup resource (func_00242260) with the kind
+ * from desc->flags 1/2/4/8, the unit id, up to two values (flags 0x10/0x20), a count/level and finishes it
+ * (func_00242540): the bi_main ... */
 // FUN_001FE650
 void FUN_001FE650(void* descriptor)
 {
@@ -630,14 +653,17 @@ void FUN_001FE650(void* descriptor)
 
 
 // FUN_001fe7f0
-void bpRoot001fe7f0(u32 unitId)
+void bpRootAddSelectedUnit(u32 unitId)
 {
     bpcAddSelectedUnit(unitId);
 }
 
 
+/* Start the target display for a skill id (-1 for the normal attack).
+ * bpcSetSkillId(id) (id -1 -> 0), func_002441b0(mode 1 for -1 / 0 otherwise), flags |= 0x10000 (target selection
+ * active), and the panel fade hold for skills 0x14f/0x144. */
 // FUN_001FE810
-void FUN_001FE810(s32 id)
+void bpRootBeginTargetSelection(s32 id)
 {
     BpRootWork* work;
 
@@ -662,12 +688,12 @@ void FUN_001FE810(s32 id)
 
 
 // FUN_001fe8d0
-void bpRoot001fe8d0(void)
+void bpRootConfirmTargetSelection(void)
 {
     u32* flags;
 
     flags = sBtlPanelTask->workData;
-    FUN_002449d0();
+    bpcConfirmSelection();
     func_002086d0();
     *flags &= ~0x10000;
 }
@@ -686,14 +712,14 @@ void bpRoot001fe920(void)
 
 
 // FUN_001fe970
-void bpRoot001fe970(u32 unitId)
+void bpRootSelectTargetUnit(u32 unitId)
 {
     bpcSelectUnit(unitId);
 }
 
 
 // FUN_001fe990
-u32 bpRoot001fe990(void)
+u32 bpRootGetSelectedTargetUnitId(void)
 {
     return bpcGetSelectedUnitId();
 }
@@ -737,7 +763,7 @@ void bpRoot001fea70(void)
 
 
 // FUN_001fea90
-u32 bpRoot001fea90(void)
+u32 bpRootIsCurrentUnitTutorialPending(void)
 {
     return bcmIsCurrentUnitTutorialPending();
 }
@@ -750,7 +776,7 @@ void FUN_001FEAB0(void)
     BpRootWork* work;
 
     work = (BpRootWork*)sBtlPanelTask->workData;
-    values = (u16*)FUN_0030c0c0();
+    values = (u16*)datCalcGetAvailableFusionSpell();
     K_ASSERT(values != NULL, 0x371);
     func_00249420(values[0], values[1], values[2]);
     work->flags |= 0x1000;
@@ -826,109 +852,109 @@ u32 bpRoot001fecc0(void)
 
 
 // FUN_001fece0
-void bpRoot001fece0(void)
+void bpRootDisableAttackCommand(void)
 {
-    FUN_002079C0();
+    bcmDisableAttackCommand();
 }
 
 
 // FUN_001fed00
-void bpRoot001fed00(void)
+void bpRootEnableAttackCommand(void)
 {
-    bcm00207bf0();
+    bcmEnableAttackCommand();
 }
 
 // FUN_001fed20
-void bpRoot001fed20(void)
+void bpRootDisableSkillCommand(void)
 {
-    bcm00207a10();
+    bcmDisableSkillCommand();
 }
 
 
 // FUN_001fed40
-void bpRoot001fed40(void)
+void bpRootEnableSkillCommand(void)
 {
-    func_00207c40();
+    bcmEnableSkillCommand();
 }
 
 
 // FUN_001fed60
-void bpRoot001fed60(void)
+void bpRootDisableItemCommand(void)
 {
-    FUN_00207A60();
+    bcmDisableItemCommand();
 }
 
 
 // FUN_001fed80
-void bpRoot001fed80(void)
+void bpRootEnableItemCommand(void)
 {
-    func_00207c90();
+    bcmEnableItemCommand();
 }
 
 
 // FUN_001feda0
-void bpRoot001feda0(void)
+void bpRootDisablePersonaCommand(void)
 {
-    FUN_00207AB0();
+    bcmDisablePersonaCommand();
 }
 
 
 // FUN_001fedc0
-void bpRoot001fedc0(void)
+void bpRootEnablePersonaCommand(void)
 {
-    func_00207ce0();
+    bcmEnablePersonaCommand();
 }
 
 
 // FUN_001fede0
-void bpRoot001fede0(void)
+void bpRootDisableEscapeCommand(void)
 {
-    FUN_00207B00();
+    bcmDisableEscapeCommand();
 }
 
 
 // FUN_001fee00
-void bpRoot001fee00(void)
+void bpRootEnableEscapeCommand(void)
 {
-    func_00207d30();
+    bcmEnableEscapeCommand();
 }
 
 
 // FUN_001fee20
-void bpRoot001fee20(void)
+void bpRootDisableWaitCommand(void)
 {
-    FUN_00207B50();
+    bcmDisableWaitCommand();
 }
 
 
 // FUN_001fee40
-void bpRoot001fee40(void)
+void bpRootEnableWaitCommand(void)
 {
-    func_00207d80();
+    bcmEnableWaitCommand();
 }
 
 // FUN_001fee60
-void bpRoot001fee60(void)
+void bpRootDisableOperationCommand(void)
 {
-    FUN_00207BA0();
+    bcmDisableOperationCommand();
 }
 
 // FUN_001fee80
-void bpRoot001fee80(void)
+void bpRootEnableOperationCommand(void)
 {
-    func_00207dd0();
+    bcmEnableOperationCommand();
 }
 
 
 // FUN_001feea0
 void bpRoot001feea0(s16 pcId)
 {
-    bppMain0020f9a0(pcId);
+    bppMainRequestHide(pcId);
 }
 
 
 // FUN_001FEEC0
-u32 FUN_001FEEC0(void)
+u32 bpRootIsAnyTutorialPending(void)
 {
     u32 result;
 
@@ -958,10 +984,13 @@ void bpRoot001fef30(s32 mode)
     FUN_00251f40(mode);
 }
 
+/* Show the down-status markers during command and target selection.
+ * Forwards to bpdEnable (sets the enable flag 1 of the down-marker panel; bpdUpdate draws markers over units with
+ * UNIT_BADSTATUS_DOWN). */
 // FUN_001fef50
 void bpRoot001fef50(void)
 {
-    bpd00252e90();
+    bpdEnable();
 }
 
 
@@ -1039,9 +1068,13 @@ void bpRoot001fef50(void)
 // FUN_001fef70
 void bpRoot001fef70(void)
 {
-    bpd00252ee0();
+    bpdDisable();
 }
 
+/* Open the yes/no dialog of the round-up message with the lines of the given party member.
+ * Switch on the party id (2 Yukari, 3 Aigis (flag 0xdf variant), 4 Mitsuru, 5 Junpei, 7 Akihiko, 8 Ken, 9 Shinjiro or
+ * Metis (scenario-mode variant), 10 Koromaru; pcId.h) picking three message ids (title, yes, no) for bpDialogOpen =
+ * bpDialogOpen. */
 // FUN_001FEF90
 void FUN_001FEF90(u32 id)
 {
@@ -1094,13 +1127,13 @@ void FUN_001FEF90(u32 id)
         K_ASSERT(0, 0x468);
         break;
     }
-    FUN_0025be60(first, second, third);
+    bpDialogOpen(first, second, third);
 }
 
 // FUN_001ff100
 u32 bpRoot001ff100(void)
 {
-    return bpDialog0025c190();
+    return bpDialogIsAnswered();
 }
 
 // FUN_001ff120
@@ -1112,11 +1145,13 @@ u32 bpRoot001ff120(void)
 // FUN_001ff140
 void bpRoot001ff140(void)
 {
-    bpDialog0025c110();
+    bpDialogClose();
 }
 
+/* Open the yes/no dialog of the escape message with the lines of the given party member.
+ * Same switch as FUN_001FEF90 with the message ids 0xff..0x119 for bpDialogOpen. */
 // FUN_001FF160
-void FUN_001FF160(u32 id)
+void bpRootShowEscapeDialog(u32 id)
 {
     u32 first;
     u32 second;
@@ -1159,26 +1194,26 @@ void FUN_001FF160(u32 id)
         K_ASSERT(0, 0x4be);
         break;
     }
-    FUN_0025be60(first, second, third);
+    bpDialogOpen(first, second, third);
 }
 
  
 // FUN_001ff2b0
-u32 bpRoot001ff2b0(void)
+u32 bpRootIsEscapeDialogAnswered(void)
 {
-    return bpDialog0025c190();
+    return bpDialogIsAnswered();
 }
 
 // FUN_001ff2d0
-u32 bpRoot001ff2d0(void)
+u32 bpRootGetEscapeDialogSelection(void)
 {
     return bpDialog0025c1e0();
 }
 
 // FUN_001ff2f0
-void bpRoot001ff2f0(void)
+void bpRootCloseEscapeDialog(void)
 {
-    bpDialog0025c110();
+    bpDialogClose();
 }
 
 
@@ -1195,13 +1230,13 @@ void bpRoot001ff330()
 }
 
 // FUN_001ff350
-void bpRoot001ff350(void)
+void bpRootRequestRushSecondaryHide(void)
 {
     bpRushRequestSecondaryHide();
 }
 
 // FUN_001FF370
-void FUN_001FF370(void)
+void bpRootClearRushSecondaryHideRequest(void)
 {
     bpRushClearSecondaryHideRequest();
 }

@@ -24,9 +24,9 @@ static BrRes* sBrRes; // puGpffffb61c
 
 extern u8 datGetLevel(s16 pcId);
 extern const char* func_00171110(s16 id, s16 field);
-extern void func_0021d3b0(void* panel, void* source);
-extern void func_0021d8e0(void* panel, const float* rect);
-extern void func_0021d950(void* panel, const u8* color);
+extern void bpTexSetQuadFrame(void* panel, void* source);
+extern void bpTexSetQuadRect(void* panel, const float* rect);
+extern void bpTexSetQuadColor(void* panel, const u8* color);
 extern int sprintf(char* buffer, const char* format, ...);
 extern u32 strlen(const char* string);
 extern f32 sqrtf(f32 value);
@@ -36,7 +36,7 @@ extern f32 sqrtf(f32 value);
 
 
 // FUN_00233970
-void brRes00233970(BrRes* work)
+void brResInit(BrRes* work)
 {
     K_ASSERT(sBrRes == NULL, 0x58);
     work->loadMask = 0;
@@ -47,7 +47,7 @@ void brRes00233970(BrRes* work)
 
 
 // FUN_002339d0
-void brRes002339d0(void)
+void brResRequestBaseArchive(void)
 {
     BrRes* res;
     int scenario;
@@ -71,7 +71,7 @@ void brRes002339d0(void)
 
 
 // FUN_00233ad0
-u32 brRes00233ad0(void)
+u32 brResIsBaseArchiveLoading(void)
 {
     K_ASSERT(sBrRes != NULL, 0x52);
     return sBrRes->loadMask & 1;
@@ -79,7 +79,7 @@ u32 brRes00233ad0(void)
 
 
 // FUN_00233b20
-void brRes00233b20(void)
+void brResRequestLevelArchive(void)
 {
     BrRes* res;
 
@@ -92,15 +92,17 @@ void brRes00233b20(void)
 
 
 // FUN_00233bb0
-u32 brRes00233bb0(void)
+u32 brResIsLevelArchiveLoading(void)
 {
     K_ASSERT(sBrRes != NULL, 0x52);
     return sBrRes->loadMask & 2;
 }
 
 
+/* Start loading the br_lvh.bin archive (the hero panel textures).
+ * request[2], loadMask |= 4, asserts the panel set is not ready (readyMask & 0x10 clear). */
 // FUN_00233c00
-void brRes00233c00(void)
+void brResRequestLvhArchive(void)
 {
     BrRes* res;
     int scenario;
@@ -125,7 +127,7 @@ void brRes00233c00(void)
 
 
 // FUN_00233d20
-u32 brRes00233d20(void)
+u32 brResIsLvhArchiveLoading(void)
 {
     K_ASSERT(sBrRes != NULL, 0x52);
     return sBrRes->loadMask & 4;
@@ -156,8 +158,10 @@ RwRaster* brRes00233df0(s32 index)
 }
 
 
+/* Free the battle result resources.
+ * Frees each loaded texture (func_0021cc20), rasters and buffers by readyMask bit, clears 0x10. */
 // FUN_00233e70
-void brRes00233e70(void)
+void brResShutdown(void)
 {
     s32 i;
     BrRes* res;
@@ -206,8 +210,11 @@ void brRes00233e70(void)
 }
 
 
+/* Per-flip loader of the result archives.
+ * When loadMask bits are set and H_Cdvd_IsFileLoaded, unpacks the archives (bpTex0021c9f0 textures, TMX rasters,
+ * buffers) into BrRes, sets readyMask and clears loadMask. */
 // FUN_00234070
-void brRes00234070(void)
+void brResUpdate(void)
 {
     BrRes* work;
     void* data;
@@ -327,7 +334,7 @@ void brRes00234070(void)
 }
 
 // FUN_00234570
-void* brRes00234570(s32 index)
+void* brResGetTexture(s32 index)
 {
     K_ASSERT(sBrRes != NULL, 0x52);
     return sBrRes->texture[index];
@@ -341,7 +348,7 @@ void* brRes002345d0(s32 index)
 }
 
 // FUN_00234630
-void* brRes00234630(s32 index)
+void* brResGetIcon(s32 index)
 {
     K_ASSERT(sBrRes != NULL, 0x52);
     return sBrRes->icon[index];
@@ -381,8 +388,11 @@ u32 brRes002347e0(void)
     K_ASSERT(sBrRes != NULL, 0x52);
     return (u32)sBrRes->data;
 }
+/* Initialise the reward panel work (gBrPanelWork).
+ * BrPanelResultWork.flags = 0, entryCount = 0, creates the hero-name text handle (datPersonaGetGivenName(PC_HERO)),
+ * initialises the panel quads and sets gBrPanelWork. */
 // FUN_00234820
-void brPanel00234820(BrPanelResultWork* work)
+void brPanelInit(BrPanelResultWork* work)
 {
     float rect[4];
     u8 color[4];
@@ -391,7 +401,7 @@ void brPanel00234820(BrPanelResultWork* work)
     work->entryCount = 0;
     frFontSetFlagBits(1);
     frFontClearFlagBits(2);
-    work->panelHandle = FUN_003b0970(func_00177790(PC_HERO), 1, 6, 0, NULL);
+    work->panelHandle = FUN_003b0970(datPersonaGetGivenName(PC_HERO), 1, 6, 0, NULL);
     frFontClearFlagBits(1);
     frFontSetFlagBits(2);
     thunk_FUN_003b0e54(work->panelHandle, 0xffffff);
@@ -400,13 +410,13 @@ void brPanel00234820(BrPanelResultWork* work)
     rect[1] = 0.0f;
     rect[2] = 640.0f;
     rect[3] = 448.0f;
-    func_0021d8e0(&work->wipeSlots[3], rect);
-    func_0021eac0(&work->wipeSlots[3], func_0021ea00(10));
+    bpTexSetQuadRect(&work->wipeSlots[3], rect);
+    bpTexSetQuadDepth(&work->wipeSlots[3], func_0021ea00(10));
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = 0;
-    func_0021d950(&work->wipeSlots[3], color);
+    bpTexSetQuadColor(&work->wipeSlots[3], color);
     work->level = datGetLevel(PC_HERO) & 0xff;
     gBrPanelWork = work;
 }
@@ -424,29 +434,29 @@ void brPanel00234820(BrPanelResultWork* work)
 
 
 #pragma optimization_level 3
-#define brRes00234570(x) ((x) == 0 ? texture : digitTexture)
+#define brResGetTexture(x) ((x) == 0 ? texture : digitTexture)
 #define BR_PANEL_SET_RECT(dst, x, y, w, h) \
     do { \
         rect[0] = (x); \
         rect[1] = (y); \
         rect[2] = (w); \
         rect[3] = (h); \
-        func_0021d8e0((dst), rect); \
+        bpTexSetQuadRect((dst), rect); \
     } while (0)
 #define BR_PANEL_SET_VERTICES(dst) \
-    do { func_0021d890((dst), rect); } while (0)
+    do { bpTexSetQuadCorners((dst), rect); } while (0)
 #define BR_PANEL_ANIMATE(dst, duration) \
     do { anim = func_0021ea00((duration)); \
-         func_0021eac0((dst), anim); } while (0)
+         bpTexSetQuadDepth((dst), anim); } while (0)
 #define BR_PANEL_SET_COLOR(dst, alpha) \
     do { \
         color[0] = 0xff; \
         color[1] = 0xff; \
         color[2] = 0xff; \
         color[3] = (u8)(u32)(255.0f * (alpha)); \
-        func_0021d950((dst), color); \
+        bpTexSetQuadColor((dst), color); \
     } while (0)
-#undef brRes00234570
+#undef brResGetTexture
 #undef BR_PANEL_SET_RECT
 #undef BR_PANEL_SET_VERTICES
 #undef BR_PANEL_ANIMATE

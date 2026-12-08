@@ -12,12 +12,12 @@
 
 extern u8 datGetLevel(s16 pcId);
 extern const char* func_00171110(s16 id, s16 field);
-extern void bpIFont00238980(void* glyphs, s32 capacity, s32 value, s32 style);
+extern void bpIFontSetNumber(void* glyphs, s32 capacity, s32 value, s32 style);
 extern void bpIFont00238a50(void* glyphs, s32 capacity, s32 value, s32 font, const float* origin);
 extern void* func_00239140(s32 font);
-extern void func_0021d3b0(void* panel, void* source);
-extern void func_0021d8e0(void* panel, const float* rect);
-extern void func_0021d950(void* panel, const u8* color);
+extern void bpTexSetQuadFrame(void* panel, void* source);
+extern void bpTexSetQuadRect(void* panel, const float* rect);
+extern void bpTexSetQuadColor(void* panel, const u8* color);
 extern int sprintf(char* buffer, const char* format, ...);
 extern u32 strlen(const char* string);
 extern f32 sqrtf(f32 value);
@@ -31,7 +31,7 @@ static void brPanel002361d0(void* glyph, s32 digit, s32 style);
 
 
 // FUN_00234960
-void brPanel00234960(void)
+void brPanelShutdown(void)
 {
     BrPanelResultWork* work;
     s32 i;
@@ -46,6 +46,9 @@ void brPanel00234960(void)
     gBrPanelWork = NULL;
 }
 
+/* Fill the reward panel entries from the reward packet.
+ * Takes the reward packet (flags, {type, id, value} triples, count, experience), creates per entry a quad and name
+ * text and the number sprites (bpIFontSetNumber / brPanel00235f30). */
 // FUN_00234A00
 void brPanel00234a00(u32* params)
 {
@@ -83,23 +86,23 @@ void brPanel00234a00(u32* params)
     }
     K_ASSERT((~work->flags & 1) != 0, 0xf8);
 
-    texture = brRes00234570(0);
-    digitTexture = brRes00234570(1);
-    func_0021d3b0(&work->slots[0], func_0021cca0(texture, 0));
-    func_0021d3b0(&work->slots[1], func_0021cca0(texture, 5));
-    func_0021d3b0(&work->slots[2], func_0021cca0(texture, 3));
-    bpIFont00238980(&work->levelGlyphs[0], 2, work->level, 1);
+    texture = brResGetTexture(0);
+    digitTexture = brResGetTexture(1);
+    bpTexSetQuadFrame(&work->slots[0], bpTexGetFrame(texture, 0));
+    bpTexSetQuadFrame(&work->slots[1], bpTexGetFrame(texture, 5));
+    bpTexSetQuadFrame(&work->slots[2], bpTexGetFrame(texture, 3));
+    bpIFontSetNumber(&work->levelGlyphs[0], 2, work->level, 1);
     for (animIndex = 0; animIndex < 2; animIndex++) {
-        func_0021eac0(&work->levelGlyphs[animIndex],
+        bpTexSetQuadDepth(&work->levelGlyphs[animIndex],
                       func_0021ea00(0x28));
     }
     brPanel00235f30(&work->valueGlyphs[0], 7, work->value, 0);
     for (animIndex = 0; animIndex < 7; animIndex++) {
-        func_0021eac0(&work->valueGlyphs[animIndex],
+        bpTexSetQuadDepth(&work->valueGlyphs[animIndex],
                       func_0021ea00(0x28));
     }
-    func_0021d3b0(&work->labelSlot, func_0021cca0(texture, 2));
-    func_0021e380(&work->iconSlot, func_0021cca0(texture, 4), 1);
+    bpTexSetQuadFrame(&work->labelSlot, bpTexGetFrame(texture, 2));
+    func_0021e380(&work->iconSlot, bpTexGetFrame(texture, 4), 1);
 
     frFontSetFlagBits(1);
     frFontClearFlagBits(2);
@@ -113,46 +116,48 @@ void brPanel00234a00(u32* params)
         frFontSetTextScale(handle,
                       RwIm2DGetNearScreenZ() - func_0021ea00(0x28));
         entry->fontHandle = handle;
-        func_0021e380(&entry->slots[0], func_0021cca0(texture, 4), 1);
-        frame = func_0021cca0(texture, 1);
-        func_0021d3b0(&entry->slots[1], frame);
+        func_0021e380(&entry->slots[0], bpTexGetFrame(texture, 4), 1);
+        frame = bpTexGetFrame(texture, 1);
+        bpTexSetQuadFrame(&entry->slots[1], frame);
         brPanel00235f30(&entry->slots[2], 2, entry->value, 1);
         for (glyphIndex = 0; glyphIndex < 2; glyphIndex++) {
-            func_0021eac0(&entry->slots[2] + glyphIndex,
+            bpTexSetQuadDepth(&entry->slots[2] + glyphIndex,
                           func_0021ea00(0x28));
         }
         switch (entry->type) {
         case 0:
-            frame = func_0021cca0(digitTexture, 0xa);
+            frame = bpTexGetFrame(digitTexture, 0xa);
             break;
         case 1:
-            frame = func_0021cca0(digitTexture, 0xb);
+            frame = bpTexGetFrame(digitTexture, 0xb);
             break;
         }
-        func_0021d3b0(&entry->slots[4], frame);
+        bpTexSetQuadFrame(&entry->slots[4], frame);
     }
     frFontClearFlagBits(1);
     frFontSetFlagBits(2);
 
-    func_0021d3b0(&work->counterSlot, func_0021cca0(texture, 6));
-    func_0021eac0(&work->counterSlot, func_0021ea00(0x1e));
+    bpTexSetQuadFrame(&work->counterSlot, bpTexGetFrame(texture, 6));
+    bpTexSetQuadDepth(&work->counterSlot, func_0021ea00(0x1e));
     if (work->flags & 8) {
-        frame = func_0021cca0(texture, 0xa);
+        frame = bpTexGetFrame(texture, 0xa);
     } else {
-        frame = func_0021cca0(texture, 8);
+        frame = bpTexGetFrame(texture, 8);
     }
-    func_0021d3b0(&work->slot1f60, frame);
-    func_0021eac0(&work->slot1f60, func_0021ea00(0x1e));
-    func_0021d3b0(&work->slot1e60, func_0021cca0(texture, 9));
-    func_0021eac0(&work->slot1e60, func_0021ea00(0x1e));
-    func_0021d3b0(&work->slot2160, func_0021cca0(texture, 7));
-    func_0021eac0(&work->slot2160, func_0021ea00(0x1e));
-    func_0021d3b0(&work->slot2060, func_0021cca0(texture, 9));
-    func_0021eac0(&work->slot2060, func_0021ea00(0x1e));
+    bpTexSetQuadFrame(&work->slot1f60, frame);
+    bpTexSetQuadDepth(&work->slot1f60, func_0021ea00(0x1e));
+    bpTexSetQuadFrame(&work->slot1e60, bpTexGetFrame(texture, 9));
+    bpTexSetQuadDepth(&work->slot1e60, func_0021ea00(0x1e));
+    bpTexSetQuadFrame(&work->slot2160, bpTexGetFrame(texture, 7));
+    bpTexSetQuadDepth(&work->slot2160, func_0021ea00(0x1e));
+    bpTexSetQuadFrame(&work->slot2060, bpTexGetFrame(texture, 9));
+    bpTexSetQuadDepth(&work->slot2060, func_0021ea00(0x1e));
     brPanel00236390();
     work->flags |= 1;
 }
 
+/* Per-flip update of the reward panel (slide and entries).
+ * When flags & 1 advances the slide animation by slideMode and calls brPanel00236390. */
 // FUN_00235010
 void brPanel00235010(void)
 {
@@ -188,7 +193,7 @@ void brPanel00235010(void)
  * The render state and triangle calls are the SDK macros: retail re-forms the device slot addresses per section (a lui/addiu pair
  * each time), which the compiler does by itself; twelve pointer locals to the rwGlobals slots left 22 edits (their colours). */
 // FUN_002350f0
-void brPanel002350f0(void)
+void brPanelDraw(void)
 {
     void* flagFrame;
     void* entryFrame;
@@ -208,8 +213,8 @@ void brPanel002350f0(void)
     if ((~work->flags & 1) != 0) {
         return;
     }
-    texture = brRes00234570(0);
-    digitTexture = brRes00234570(1);
+    texture = brResGetTexture(0);
+    digitTexture = brResGetTexture(1);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
     RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
@@ -230,10 +235,10 @@ void brPanel002350f0(void)
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
     RpSkyRenderStateSet(3, (void*)0x717fb);
     RpSkyRenderStateSet(2, (void*)0x44);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(texture, 4)));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(texture, 4)));
     RwIm2DRenderTriangle(work->iconSlot.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->iconSlot.vertices, 4, 0, 2, 3);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(digitTexture, 0xd)));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(digitTexture, 0xd)));
     RpSkyRenderStateSet(3, (void*)0x717fb);
     RpSkyRenderStateSet(2, (void*)0x44);
     for (i = 0; i < 7; i++) {
@@ -243,15 +248,15 @@ void brPanel002350f0(void)
     }
     RpSkyRenderStateSet(3, (void*)0x717fb);
     RpSkyRenderStateSet(2, (void*)0x44);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(texture, 2)));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(texture, 2)));
     RwIm2DRenderTriangle(work->labelSlot.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->labelSlot.vertices, 4, 0, 2, 3);
     RpSkyRenderStateSet(3, (void*)0x717fb);
     RpSkyRenderStateSet(2, (void*)0x44);
     for (j = 0; j < work->entryCount; j++) {
         entry = &work->entries[j];
-        entryFrame = func_0021cca0(texture, 4);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(entryFrame));
+        entryFrame = bpTexGetFrame(texture, 4);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(entryFrame));
         RwIm2DRenderTriangle(entry->slots[0].vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(entry->slots[0].vertices, 4, 0, 2, 3);
         frFontSetFlagBits(0x40);
@@ -261,11 +266,11 @@ void brPanel002350f0(void)
         frFontClearFlagBits(0x40);
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(texture, 1)));
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(texture, 1)));
         RwIm2DRenderTriangle(entry->slots[1].vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(entry->slots[1].vertices, 4, 0, 2, 3);
-        frame = func_0021cca0(digitTexture, 0);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+        frame = bpTexGetFrame(digitTexture, 0);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
         for (k = 0; k < 2; k++) {
@@ -275,13 +280,13 @@ void brPanel002350f0(void)
         }
         switch (entry->type) {
         case 0:
-            frame = func_0021cca0(digitTexture, 0xa);
+            frame = bpTexGetFrame(digitTexture, 0xa);
             break;
         case 1:
-            frame = func_0021cca0(digitTexture, 0xb);
+            frame = bpTexGetFrame(digitTexture, 0xb);
             break;
         }
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RwIm2DRenderTriangle(entry->slots[4].vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(entry->slots[4].vertices, 4, 0, 2, 3);
     }
@@ -289,13 +294,13 @@ void brPanel002350f0(void)
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
     RpSkyRenderStateSet(3, (void*)0x717fb);
     RpSkyRenderStateSet(2, (void*)0x44);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(texture, 0)));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(texture, 0)));
     RwIm2DRenderTriangle(work->slots[0].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->slots[0].vertices, 4, 0, 2, 3);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(texture, 5)));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(texture, 5)));
     RwIm2DRenderTriangle(work->slots[1].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->slots[1].vertices, 4, 0, 2, 3);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(texture, 3)));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(texture, 3)));
     RwIm2DRenderTriangle(work->slots[2].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->slots[2].vertices, 4, 0, 2, 3);
     frFontSetFlagBits(0x40);
@@ -327,26 +332,26 @@ void brPanel002350f0(void)
         break;
     }
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(texture, 6)));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(texture, 6)));
     RwIm2DRenderTriangle(work->counterSlot.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->counterSlot.vertices, 4, 0, 2, 3);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(texture, 9)));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(texture, 9)));
     RwIm2DRenderTriangle(work->slot1e60.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->slot1e60.vertices, 4, 0, 2, 3);
     if ((work->flags & 8) != 0) {
-        frame = func_0021cca0(texture, 0xa);
+        frame = bpTexGetFrame(texture, 0xa);
     } else {
-        frame = func_0021cca0(texture, 8);
+        frame = bpTexGetFrame(texture, 8);
     }
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
     RwIm2DRenderTriangle(work->slot1f60.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->slot1f60.vertices, 4, 0, 2, 3);
     if ((work->flags & 4) != 0) {
-        flagFrame = func_0021cca0(texture, 7);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(flagFrame));
+        flagFrame = bpTexGetFrame(texture, 7);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(flagFrame));
         RwIm2DRenderTriangle(work->slot2160.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->slot2160.vertices, 4, 0, 2, 3);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(texture, 9)));
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(texture, 9)));
         RwIm2DRenderTriangle(work->slot2060.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->slot2060.vertices, 4, 0, 2, 3);
     }
@@ -369,6 +374,8 @@ void brPanel00235f30(void* glyphs, s32 capacity, s32 value, s32 style)
     }
 }
 
+/* Lay out the digit quads of a reward number.
+ * sprintf('%d'), lays the digit quads from origin with a 15 px advance. */
 // FUN_00235ff0
 void brPanel00235ff0(void* glyphs, s32 capacity, s32 value, s32 style, const float* origin)
 {
@@ -382,7 +389,7 @@ void brPanel00235ff0(void* glyphs, s32 capacity, s32 value, s32 style, const flo
     sprintf(digits, "%d", value);
     length = (s32)strlen(digits);
     K_ASSERT(capacity >= length, 0x281);
-    texture = brRes00234570(1);
+    texture = brResGetTexture(1);
     for (i = 0; i < length; i++) {
         s32 digit = digits[length - 1 - i] - '0';
 
@@ -390,11 +397,11 @@ void brPanel00235ff0(void* glyphs, s32 capacity, s32 value, s32 style, const flo
 
         switch (style) {
         case 0:
-            frame = (BrPanelFrame*)func_0021cca0(texture, digit + 0xd);
+            frame = (BrPanelFrame*)bpTexGetFrame(texture, digit + 0xd);
             advance = 0x17;
             break;
         case 1:
-            frame = (BrPanelFrame*)func_0021cca0(texture, digit);
+            frame = (BrPanelFrame*)bpTexGetFrame(texture, digit);
             advance = 0x10;
             break;
         }
@@ -402,14 +409,14 @@ void brPanel00235ff0(void* glyphs, s32 capacity, s32 value, s32 style, const flo
         rect[1] = origin[1];
         rect[2] = (float)frame->width;
         rect[3] = (float)frame->height;
-        func_0021d8e0(&((BrPanelSlot*)glyphs)[i], rect);
+        bpTexSetQuadRect(&((BrPanelSlot*)glyphs)[i], rect);
     }
     for (; length < capacity; length++) {
         rect[0] = origin[0];
         rect[1] = origin[1];
         rect[2] = 0.0f;
         rect[3] = 0.0f;
-        func_0021d8e0(&((BrPanelSlot*)glyphs)[length], rect);
+        bpTexSetQuadRect(&((BrPanelSlot*)glyphs)[length], rect);
     }
 }
 
@@ -419,16 +426,16 @@ static void brPanel002361d0(void* glyph, s32 digit, s32 style)
     void* texture;
     void* frame;
 
-    texture = brRes00234570(1);
+    texture = brResGetTexture(1);
     switch (style) {
     case 0:
-        frame = func_0021cca0(texture, digit + 0xd);
+        frame = bpTexGetFrame(texture, digit + 0xd);
         break;
     case 1:
-        frame = func_0021cca0(texture, digit);
+        frame = bpTexGetFrame(texture, digit);
         break;
     }
-    func_0021d3b0(glyph, frame);
+    bpTexSetQuadFrame(glyph, frame);
 }
 
 // FUN_00236280
@@ -500,9 +507,9 @@ void brPanel00236390(void)
     K_ASSERT(gBrPanelWork != NULL, 0x99);
     work = gBrPanelWork;
     sqrtTwo = sqrtf(2.0f);
-    texture = brRes00234570(0);
-    digitTexture = brRes00234570(1);
-    frame = func_0021cca0(texture, 0);
+    texture = brResGetTexture(0);
+    digitTexture = brResGetTexture(1);
+    frame = bpTexGetFrame(texture, 0);
     switch (work->slideMode) {
     case 0:
         offset = 0.0f;
@@ -533,18 +540,18 @@ void brPanel00236390(void)
         }
         break;
     }
-    frame = func_0021cca0(texture, 0);
+    frame = bpTexGetFrame(texture, 0);
     rect[0] = 381 + offset;
     rect[1] = 55.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->slots[0], rect);
-    func_0021eac0(&work->slots[0], func_0021ea00(0x28));
+    bpTexSetQuadRect(&work->slots[0], rect);
+    bpTexSetQuadDepth(&work->slots[0], func_0021ea00(0x28));
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(&work->slots[0], color);
+    bpTexSetQuadColor(&work->slots[0], color);
 
     switch (work->slideMode) {
     case 0:
@@ -579,18 +586,18 @@ void brPanel00236390(void)
         }
         break;
     }
-    frame = func_0021cca0(texture, 5);
+    frame = bpTexGetFrame(texture, 5);
     rect[0] = 397 + offset;
     rect[1] = 342.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->slots[1], rect);
-    func_0021eac0(&work->slots[1], func_0021ea00(0x28));
+    bpTexSetQuadRect(&work->slots[1], rect);
+    bpTexSetQuadDepth(&work->slots[1], func_0021ea00(0x28));
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(&work->slots[1], color);
+    bpTexSetQuadColor(&work->slots[1], color);
 
     switch (work->slideMode) {
     case 0:
@@ -625,18 +632,18 @@ void brPanel00236390(void)
         }
         break;
     }
-    frame = func_0021cca0(texture, 3);
+    frame = bpTexGetFrame(texture, 3);
     rect[0] = 413 + offset;
     rect[1] = 372.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->slots[2], rect);
-    func_0021eac0(&work->slots[2], func_0021ea00(0x28));
+    bpTexSetQuadRect(&work->slots[2], rect);
+    bpTexSetQuadDepth(&work->slots[2], func_0021ea00(0x28));
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(&work->slots[2], color);
+    bpTexSetQuadColor(&work->slots[2], color);
 
     K_ASSERT(work->level >= 1 && work->level <= 99, 0x3bd);
     if (work->level >= 10) {
@@ -652,7 +659,7 @@ void brPanel00236390(void)
     color[2] = 0xff;
     color[3] = (u8)(255.0f * alpha);
     for (j = 0; j < 2; j++) {
-        func_0021d950(&work->levelGlyphs[j], color);
+        bpTexSetQuadColor(&work->levelGlyphs[j], color);
     }
 
     switch (work->slideMode) {
@@ -722,7 +729,7 @@ void brPanel00236390(void)
         }
         break;
     }
-    frame = func_0021cca0(texture, 2);
+    frame = bpTexGetFrame(texture, 2);
     sprintf(digitsLeft, "%d", work->value);
     left = (f32)((s32)strlen(digitsLeft) * 0x17);
     left += 5.0f;
@@ -736,22 +743,22 @@ void brPanel00236390(void)
     color[2] = 0xff;
     for (j = 0; j < 7; j++) {
         color[3] = (u8)(255.0f * alpha);
-        func_0021d950(&work->valueGlyphs[j], color);
+        bpTexSetQuadColor(&work->valueGlyphs[j], color);
     }
     sprintf(digitsRight, "%d", work->value);
     width = (f32)((s32)strlen(digitsRight) * 0x17);
-    frame = func_0021cca0(texture, 2);
+    frame = bpTexGetFrame(texture, 2);
     rect[0] = offset + (5.0f + (left + width));
     rect[1] = 158.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->labelSlot, rect);
-    func_0021eac0(&work->labelSlot, func_0021ea00(0x28));
+    bpTexSetQuadRect(&work->labelSlot, rect);
+    bpTexSetQuadDepth(&work->labelSlot, func_0021ea00(0x28));
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(&work->labelSlot, color);
+    bpTexSetQuadColor(&work->labelSlot, color);
 
     switch (work->slideMode) {
     case 0:
@@ -773,18 +780,18 @@ void brPanel00236390(void)
         offset = 1.0f;
         break;
     }
-    frame = func_0021cca0(texture, 4);
+    frame = bpTexGetFrame(texture, 4);
     rect[0] = 0.0f;
     rect[1] = 169.0f;
     rect[2] = 640.0f * offset;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->iconSlot, rect);
-    func_0021eac0(&work->iconSlot, func_0021ea00(0x28));
+    bpTexSetQuadRect(&work->iconSlot, rect);
+    bpTexSetQuadDepth(&work->iconSlot, func_0021ea00(0x28));
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(&work->iconSlot, color);
+    bpTexSetQuadColor(&work->iconSlot, color);
 
     for (i = 0; i < work->entryCount; i++) {
         entry = &work->entries[i];
@@ -828,30 +835,30 @@ void brPanel00236390(void)
         row = i * 0x1e;
         frFontSetLinePosition(entry->fontHandle, (s32)(offset + (f32)(0xae - row)) * 0x10, (row + 0xd2) * 8);
         thunk_FUN_003b0e54(entry->fontHandle, (u8)(255.0f * alpha) | ~0xff);
-        frame = func_0021cca0(texture, 4);
+        frame = bpTexGetFrame(texture, 4);
         rect[0] = 0.0f;
         rect[1] = 0.0f + 233.0f + 30.0f * (f32)i;
         rect[2] = 640.0f * rowFade;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(&entry->slots[0], rect);
-        func_0021eac0(&entry->slots[0], func_0021ea00(0x28));
+        bpTexSetQuadRect(&entry->slots[0], rect);
+        bpTexSetQuadDepth(&entry->slots[0], func_0021ea00(0x28));
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = 0xff;
-        func_0021d950(&entry->slots[0], color);
-        frame = func_0021cca0(texture, 1);
+        bpTexSetQuadColor(&entry->slots[0], color);
+        frame = bpTexGetFrame(texture, 1);
         rect[0] = offset + (373 - (f32)row);
         rect[1] = 221.0f + (f32)row;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(&entry->slots[1], rect);
-        func_0021eac0(&entry->slots[1], func_0021ea00(0x28));
+        bpTexSetQuadRect(&entry->slots[1], rect);
+        bpTexSetQuadDepth(&entry->slots[1], func_0021ea00(0x28));
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)(255.0f * alpha);
-        func_0021d950(&entry->slots[1], color);
+        bpTexSetQuadColor(&entry->slots[1], color);
         if (entry->value >= 10) {
             rect[0] = offset + (393 - (f32)row);
         } else {
@@ -860,30 +867,30 @@ void brPanel00236390(void)
         rect[1] = 221.0f + (f32)row;
         brPanel00235ff0(&entry->slots[2], 2, entry->value, 1, rect);
         for (k = 0; k < 2; k++) {
-            func_0021d950(&(&entry->slots[2])[k], color);
+            bpTexSetQuadColor(&(&entry->slots[2])[k], color);
         }
         switch (entry->type) {
         case 0:
-            frame = func_0021cca0(digitTexture, 0xa);
+            frame = bpTexGetFrame(digitTexture, 0xa);
             break;
         case 1:
-            frame = func_0021cca0(digitTexture, 0xb);
+            frame = bpTexGetFrame(digitTexture, 0xb);
             break;
         }
         rect[0] = offset + (142.0f - (f32)(i * 0x1e));
         rect[1] = 205.0f + (f32)(i * 0x1e);
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(&entry->slots[4], rect);
-        func_0021eac0(&entry->slots[4], func_0021ea00(0x28));
+        bpTexSetQuadRect(&entry->slots[4], rect);
+        bpTexSetQuadDepth(&entry->slots[4], func_0021ea00(0x28));
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)(255.0f * alpha);
-        func_0021d950(&entry->slots[4], color);
+        bpTexSetQuadColor(&entry->slots[4], color);
     }
 
-    frame = func_0021cca0(texture, 6);
+    frame = bpTexGetFrame(texture, 6);
     switch (work->slideMode) {
     case 0:
         alpha = 0.0f;
@@ -921,14 +928,14 @@ void brPanel00236390(void)
     }
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->counterSlot, rect);
+    bpTexSetQuadRect(&work->counterSlot, rect);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(&work->counterSlot, color);
+    bpTexSetQuadColor(&work->counterSlot, color);
 
-    frame = func_0021cca0(texture, 7);
+    frame = bpTexGetFrame(texture, 7);
     switch (work->slideMode) {
     case 0:
         alpha = 0.0f;
@@ -964,55 +971,55 @@ void brPanel00236390(void)
         break;
     }
     if (work->flags & 8) {
-        frame = func_0021cca0(texture, 0xa);
+        frame = bpTexGetFrame(texture, 0xa);
         rect[0] = 141.0f + counterX;
         rect[1] = 1.0f + counterY;
     } else {
-        frame = func_0021cca0(texture, 8);
+        frame = bpTexGetFrame(texture, 8);
         rect[0] = 158.0f + counterX;
         rect[1] = 44.0f + counterY;
     }
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->slot1f60, rect);
+    bpTexSetQuadRect(&work->slot1f60, rect);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(&work->slot1f60, color);
-    frame = func_0021cca0(texture, 9);
+    bpTexSetQuadColor(&work->slot1f60, color);
+    frame = bpTexGetFrame(texture, 9);
     rect[0] = 132.0f + counterX;
     rect[1] = 136.0f + counterY;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->slot1e60, rect);
+    bpTexSetQuadRect(&work->slot1e60, rect);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(&work->slot1e60, color);
-    frame = func_0021cca0(texture, 7);
+    bpTexSetQuadColor(&work->slot1e60, color);
+    frame = bpTexGetFrame(texture, 7);
     rect[0] = 34.0f + counterX;
     rect[1] = 180.0f + counterY;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->slot2160, rect);
+    bpTexSetQuadRect(&work->slot2160, rect);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(&work->slot2160, color);
-    frame = func_0021cca0(texture, 9);
+    bpTexSetQuadColor(&work->slot2160, color);
+    frame = bpTexGetFrame(texture, 9);
     rect[0] = 8.0f + counterX;
     rect[1] = 260.0f + counterY;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->slot2060, rect);
+    bpTexSetQuadRect(&work->slot2060, rect);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(&work->slot2060, color);
+    bpTexSetQuadColor(&work->slot2060, color);
 
     switch (work->slideMode) {
     case 0:
@@ -1080,13 +1087,13 @@ void brPanel00236390(void)
         }
         break;
     }
-    func_0021d890(&work->wipeSlots[0], rect);
-    func_0021eac0(&work->wipeSlots[0], func_0021ea00(0x32));
+    bpTexSetQuadCorners(&work->wipeSlots[0], rect);
+    bpTexSetQuadDepth(&work->wipeSlots[0], func_0021ea00(0x32));
     color[0] = 0x0e;
     color[1] = 0x8b;
     color[2] = 0xec;
     color[3] = 0xff;
-    func_0021d950(&work->wipeSlots[0], color);
+    bpTexSetQuadColor(&work->wipeSlots[0], color);
 
     switch (work->slideMode) {
     case 0:
@@ -1149,13 +1156,13 @@ void brPanel00236390(void)
         break;
     }
     }
-    func_0021d890(&work->wipeSlots[1], rect);
-    func_0021eac0(&work->wipeSlots[1], func_0021ea00(0x23));
+    bpTexSetQuadCorners(&work->wipeSlots[1], rect);
+    bpTexSetQuadDepth(&work->wipeSlots[1], func_0021ea00(0x23));
     color[0] = 0x04;
     color[1] = 0x29;
     color[2] = 0x46;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(&work->wipeSlots[1], color);
+    bpTexSetQuadColor(&work->wipeSlots[1], color);
 
     switch (work->slideMode) {
     case 0:
@@ -1204,12 +1211,12 @@ void brPanel00236390(void)
         break;
     }
     }
-    func_0021d890(&work->wipeSlots[2], rect);
-    func_0021eac0(&work->wipeSlots[2], func_0021ea00(0x23));
+    bpTexSetQuadCorners(&work->wipeSlots[2], rect);
+    bpTexSetQuadDepth(&work->wipeSlots[2], func_0021ea00(0x23));
     color[0] = 0x4f;
     color[1] = 0xa4;
     color[2] = 0xff;
     color[3] = 0xff;
-    func_0021d950(&work->wipeSlots[2], color);
+    bpTexSetQuadColor(&work->wipeSlots[2], color);
 }
 #pragma pop

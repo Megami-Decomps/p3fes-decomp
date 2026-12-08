@@ -5,7 +5,7 @@
 #include "temporary.h"
 #include "Main/Battle/Data/datCalc.h"
 extern u8 gp0xffff9918[8];
-extern u32 FUN_00300c90(void* calc, u32 field);
+extern u32 datCalcGetTotalStat(void* calc, u32 field);
 
 // FUN_0029a250
 static u32 btlOrderRemoveAction(BtlAction** actions, u32 arrSize, BtlAction* action)
@@ -245,8 +245,8 @@ void btlOrderSortByAgility(void)
             second = actions[1];
             if (first != NULL && second != NULL)
             {
-                firstValue = (u8)FUN_00300c90(first->unit->datUnit, 3);
-                secondValue = (u8)FUN_00300c90(second->unit->datUnit, 3);
+                firstValue = (u8)datCalcGetTotalStat(first->unit->datUnit, 3);
+                secondValue = (u8)datCalcGetTotalStat(second->unit->datUnit, 3);
                 if (firstValue < secondValue)
                 {
                     *actions = second;

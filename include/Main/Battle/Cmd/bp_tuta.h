@@ -16,6 +16,6 @@ typedef char BpTutaWork_size_must_be_0x18[sizeof(BpTutaWork) == 0x18 ? 1 : -1];
 /* The advance prompt: bpTutaInit (bp_tut.c) installs it, bp_tuta.c works on it */
 extern BpTutaWork* gBpTutaWork; // 007ce348
 void bpTutaInit(BpTutaWork* work);
-void bpo00251f30(void);
+void bpoShutdown(void);
 
 #endif

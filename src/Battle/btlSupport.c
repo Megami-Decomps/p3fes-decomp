@@ -239,7 +239,7 @@ u32 FUN_002dbb00(BtlUnit* unit)
     count = 0;
     for (i = 0; i < 10; i++)
     {
-        if (table->rows[i].earlyCount != 0 && (FUN_00306e80(unit->datUnit, i) & AFFINITY_WEAK) != 0)
+        if (table->rows[i].earlyCount != 0 && (datCalcGetUnitAffinity(unit->datUnit, i) & AFFINITY_WEAK) != 0)
         {
             switch (gBtl->startInfo.enmUnits->encountId)
             {
@@ -265,7 +265,7 @@ u32 FUN_002dbb00(BtlUnit* unit)
     pool = 0;
     for (j = 0; j < 10; j++)
     {
-        if (table->rows[j].lateCount != 0 && (FUN_00306e80(unit->datUnit, j) & (AFFINITY_NULL | AFFINITY_REPEL | AFFINITY_ABSORB)) != 0)
+        if (table->rows[j].lateCount != 0 && (datCalcGetUnitAffinity(unit->datUnit, j) & (AFFINITY_NULL | AFFINITY_REPEL | AFFINITY_ABSORB)) != 0)
         {
             candidates[pool] = table->rows[j].late[datCalcRand(table->rows[j].lateCount)];
             pool++;
@@ -394,25 +394,25 @@ u32 FUN_002dc180(BtlAction* action)
         switch (bit)
         {
         case 0x1:
-            chance = FUN_0030fc40(8, unit->datUnit, unit->datUnit, 0, 1);
+            chance = datScriptRunFormula(8, unit->datUnit, unit->datUnit, 0, 1);
             turns = 4;
             graceTurn = 1;
             skillsApply = 1;
             break;
         case 0x2:
-            chance = FUN_0030fc40(9, unit->datUnit, unit->datUnit, 0, 2);
+            chance = datScriptRunFormula(9, unit->datUnit, unit->datUnit, 0, 2);
             turns = 3;
             graceTurn = 1;
             skillsApply = 1;
             break;
         case 0x4:
-            chance = FUN_0030fc40(0xa, unit->datUnit, unit->datUnit, 0, 4);
+            chance = datScriptRunFormula(0xa, unit->datUnit, unit->datUnit, 0, 4);
             turns = 3;
             graceTurn = 1;
             skillsApply = 1;
             break;
         case 0x8:
-            chance = FUN_0030fc40(0xb, unit->datUnit, unit->datUnit, 0, 8);
+            chance = datScriptRunFormula(0xb, unit->datUnit, unit->datUnit, 0, 8);
             turns = 3;
             graceTurn = 1;
             skillsApply = 1;
@@ -420,7 +420,7 @@ u32 FUN_002dc180(BtlAction* action)
         case 0x10:
             if (action->unk_28 == 0 && action->unk_29 == 0)
             {
-                chance = FUN_0030fc40(0xc, unit->datUnit, unit->datUnit, 0, 0x10);
+                chance = datScriptRunFormula(0xc, unit->datUnit, unit->datUnit, 0, 0x10);
                 turns = 4;
                 graceTurn = 1;
                 skillsApply = 1;
@@ -434,13 +434,13 @@ u32 FUN_002dc180(BtlAction* action)
             }
             break;
         case 0x20:
-            chance = FUN_0030fc40(0xd, unit->datUnit, unit->datUnit, 0, 0x20);
+            chance = datScriptRunFormula(0xd, unit->datUnit, unit->datUnit, 0, 0x20);
             turns = 2;
             graceTurn = 0;
             skillsApply = 1;
             break;
         case 0x40:
-            chance = FUN_0030fc40(0xe, unit->datUnit, unit->datUnit, 0, 0x40);
+            chance = datScriptRunFormula(0xe, unit->datUnit, unit->datUnit, 0, 0x40);
             turns = 2;
             graceTurn = 0;
             skillsApply = 1;

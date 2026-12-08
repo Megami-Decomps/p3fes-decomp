@@ -84,7 +84,7 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
     work->voice.flags |= BSA_FLAG_TRANSITION;
     work->voice.unitId = unitId;
 
-    unit = func_001ff430(unitId);
+    unit = bpMiscFindUnitById(unitId);
     work->voice.enemyId = unit->datUnit->id;
     work->voice.flags &= ~BSA_FLAG_BOSS;
     if (work->voice.enemyId == 0x126)
@@ -135,7 +135,7 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
         default: K_ASSERT(0, 0xd9); break;
         }
         /* Retail 0x03dc-0x0478: reload calc flags and classify high-bit masks. */
-        flags = FUN_00306e80(unit->datUnit, (s16)slotId);
+        flags = datCalcGetUnitAffinity(unit->datUnit, (s16)slotId);
         if ((flags & AFFINITY_NULL) != 0)
             slotId = 1;
         else if ((flags & AFFINITY_REPEL) != 0)
@@ -152,7 +152,7 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
         *affinityEntry = slotId;
     }
     /* Retail 0x0498-0x04b8: reload calc for the result and slot list. */
-    work->ailment = func_003082f0(
+    work->ailment = datCalcGetSkillAttribute(
         unit->datUnit, 0);
     skills = datCalcGetUnitSkills(unit->datUnit);
     /* Retail 0x04c0-0x04f4: keep an index separate from the nonzero count. */
@@ -166,53 +166,53 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
     work->voice.count = count;
 
     /* Retail 0x0504-0x0918: pass each image directly to its draw setup. */
-    func_0021d3b0(&work->pane[0], func_0021cca0(analyzeAtlas, 0x1f));
-    func_0021d3b0(&work->header[0], func_0021cca0(analyzeAtlas, 0x28));
-    func_0021d3b0(&work->header[1], func_0021cca0(analyzeAtlas, 0x27));
-    func_0021d3b0(&work->enemyBadges[2], func_0021cca0(analyzeAtlas, 0x20));
-    func_0021d3b0(&work->enemyBadges[0], func_0021cca0(analyzeAtlas, 0x31));
+    bpTexSetQuadFrame(&work->pane[0], bpTexGetFrame(analyzeAtlas, 0x1f));
+    bpTexSetQuadFrame(&work->header[0], bpTexGetFrame(analyzeAtlas, 0x28));
+    bpTexSetQuadFrame(&work->header[1], bpTexGetFrame(analyzeAtlas, 0x27));
+    bpTexSetQuadFrame(&work->enemyBadges[2], bpTexGetFrame(analyzeAtlas, 0x20));
+    bpTexSetQuadFrame(&work->enemyBadges[0], bpTexGetFrame(analyzeAtlas, 0x31));
     {
         void* bossImage;
 
         if ((work->voice.flags & BSA_FLAG_BOSS) != 0 || work->ailment == 7)
-            bossImage = func_0021cca0(analyzeAtlas, 0x3c);
+            bossImage = bpTexGetFrame(analyzeAtlas, 0x3c);
         else
-            bossImage = func_0021cca0(analyzeAtlas, work->ailment + 0x16);
-        func_0021d3b0(&work->ailmentIcon, bossImage);
+            bossImage = bpTexGetFrame(analyzeAtlas, work->ailment + 0x16);
+        bpTexSetQuadFrame(&work->ailmentIcon, bossImage);
     }
-    func_0021d3b0(&work->pane[1], func_0021cca0(labelAtlas, 0x47));
-    func_0021d3b0(&work->pane[2], func_0021cca0(analyzeAtlas, 0x30));
-    func_0021d3b0(&work->pane[3], func_0021cca0(labelAtlas, 0x48));
-    func_0021d3b0(&work->pane[4], func_0021cca0(analyzeAtlas, 0x30));
-    image = func_0021cca0(analyzeAtlas, 0x21);
-    func_0021d3b0(&work->pane[5], image);
+    bpTexSetQuadFrame(&work->pane[1], bpTexGetFrame(labelAtlas, 0x47));
+    bpTexSetQuadFrame(&work->pane[2], bpTexGetFrame(analyzeAtlas, 0x30));
+    bpTexSetQuadFrame(&work->pane[3], bpTexGetFrame(labelAtlas, 0x48));
+    bpTexSetQuadFrame(&work->pane[4], bpTexGetFrame(analyzeAtlas, 0x30));
+    image = bpTexGetFrame(analyzeAtlas, 0x21);
+    bpTexSetQuadFrame(&work->pane[5], image);
     func_0021e380(&work->pane[6], image, 0);
-    image = func_0021cca0(analyzeAtlas, 0x24);
-    func_0021d3b0(&work->pane[7], image);
+    image = bpTexGetFrame(analyzeAtlas, 0x24);
+    bpTexSetQuadFrame(&work->pane[7], image);
     func_0021e380(&work->pane[8], image, 1);
-    image = func_0021cca0(analyzeAtlas, 0x22);
-    func_0021d3b0(&work->pane[9], image);
+    image = bpTexGetFrame(analyzeAtlas, 0x22);
+    bpTexSetQuadFrame(&work->pane[9], image);
     func_0021e380(&work->pane[10], image, 0);
     for (affinityIndex = 0; affinityIndex < 9; affinityIndex++) {
-        func_0021d3b0(&work->affinityCells[affinityIndex],
-                      func_0021cca0(analyzeAtlas, 0x26));
+        bpTexSetQuadFrame(&work->affinityCells[affinityIndex],
+                      bpTexGetFrame(analyzeAtlas, 0x26));
     }
     for (affinityIndex = 0; affinityIndex < 9; affinityIndex++) {
-        func_0021d3b0(&work->attackIcons[affinityIndex],
-                      func_0021cca0(analyzeAtlas, affinityIndex + 0x16));
+        bpTexSetQuadFrame(&work->attackIcons[affinityIndex],
+                      bpTexGetFrame(analyzeAtlas, affinityIndex + 0x16));
     }
     {
         s32 j;
         void* loopImage;
 
         for (j = 0; j < 8; j++) {
-            loopImage = func_0021cca0(analyzeAtlas, 0x23);
-            func_0021d3b0(&work->skillLeft[j].top, loopImage);
+            loopImage = bpTexGetFrame(analyzeAtlas, 0x23);
+            bpTexSetQuadFrame(&work->skillLeft[j].top, loopImage);
             func_0021e380(&work->skillLeft[j].bottom, loopImage, 0);
         }
         for (j = 0; j < 8; j++) {
-            loopImage = func_0021cca0(analyzeAtlas, 0x25);
-            func_0021d3b0(&work->skillRight[j].top, loopImage);
+            loopImage = bpTexGetFrame(analyzeAtlas, 0x25);
+            bpTexSetQuadFrame(&work->skillRight[j].top, loopImage);
             func_0021e380(&work->skillRight[j].bottom, loopImage, 1);
         }
     }
@@ -225,15 +225,15 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
             skillFrame = &work->skillFrame[skillIndex];
             *skillFrame = FUN_0017d2e0(skillId) + 0x20;
         }
-        func_0021d3b0(
+        bpTexSetQuadFrame(
             &work->skillIcons[skillIndex],
-            func_0021cca0(skillAtlas,
+            bpTexGetFrame(skillAtlas,
                           *skillFrame));
     }
-    func_0021d3b0(
+    bpTexSetQuadFrame(
         &work->header[2],
         bsaMain00215830(gBtlEnemyDataTable[work->voice.enemyId].unk_02));
-    func_0021d3b0(&work->header[3], func_0021cca0(analyzeAtlas, 0x2f));
+    bpTexSetQuadFrame(&work->header[3], bpTexGetFrame(analyzeAtlas, 0x2f));
 
     /* Retail 0x096c-0x0c30: image handles feed draw setup directly. */
     if ((~work->voice.flags & BSA_FLAG_TOP_LABEL) != 0) {
@@ -241,55 +241,55 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
         s32 levelCapacity;
         levelDigits = work->level.digits;
         levelCapacity = ARRAY_SIZE(work->level.digits);
-        bpIFont00238980(levelDigits, levelCapacity, work->level.value, 1);
+        bpIFontSetNumber(levelDigits, levelCapacity, work->level.value, 1);
     } else {
-        func_0021d3b0(&work->levelHidden.start, func_0021cca0(analyzeAtlas, 0x32));
-        image = func_0021cca0(analyzeAtlas, 0x33);
-        func_0021d3b0(&work->levelHidden.text, image);
+        bpTexSetQuadFrame(&work->levelHidden.start, bpTexGetFrame(analyzeAtlas, 0x32));
+        image = bpTexGetFrame(analyzeAtlas, 0x33);
+        bpTexSetQuadFrame(&work->levelHidden.text, image);
         func_0021e380(&work->levelHidden.fill, image, 1);
-        func_0021d3b0(&work->levelHidden.end, func_0021cca0(analyzeAtlas, 0x36));
+        bpTexSetQuadFrame(&work->levelHidden.end, bpTexGetFrame(analyzeAtlas, 0x36));
     }
     if ((~work->voice.flags & BSA_FLAG_STATUS) != 0) {
         BsaQuad* hpDigits;
         s32 hpCapacity;
         hpDigits = work->hp.digits;
         hpCapacity = ARRAY_SIZE(work->hp.digits);
-        bpIFont00238980(hpDigits, hpCapacity, work->hp.value, 1);
+        bpIFontSetNumber(hpDigits, hpCapacity, work->hp.value, 1);
     } else {
-        func_0021d3b0(&work->hpHidden.start, func_0021cca0(analyzeAtlas, 0x32));
-        image = func_0021cca0(analyzeAtlas, 0x34);
-        func_0021d3b0(&work->hpHidden.text, image);
+        bpTexSetQuadFrame(&work->hpHidden.start, bpTexGetFrame(analyzeAtlas, 0x32));
+        image = bpTexGetFrame(analyzeAtlas, 0x34);
+        bpTexSetQuadFrame(&work->hpHidden.text, image);
         func_0021e380(&work->hpHidden.fill, image, 1);
-        func_0021d3b0(&work->hpHidden.end, func_0021cca0(analyzeAtlas, 0x36));
+        bpTexSetQuadFrame(&work->hpHidden.end, bpTexGetFrame(analyzeAtlas, 0x36));
     }
     if ((~work->voice.flags & BSA_FLAG_PERSONA) != 0) {
         BsaQuad* spDigits;
         s32 spCapacity;
         spDigits = work->sp.digits;
         spCapacity = ARRAY_SIZE(work->sp.digits);
-        bpIFont00238980(spDigits, spCapacity, work->sp.value, 1);
+        bpIFontSetNumber(spDigits, spCapacity, work->sp.value, 1);
     } else {
-        func_0021d3b0(&work->spHidden.start, func_0021cca0(analyzeAtlas, 0x32));
-        image = func_0021cca0(analyzeAtlas, 0x34);
-        func_0021d3b0(&work->spHidden.text, image);
+        bpTexSetQuadFrame(&work->spHidden.start, bpTexGetFrame(analyzeAtlas, 0x32));
+        image = bpTexGetFrame(analyzeAtlas, 0x34);
+        bpTexSetQuadFrame(&work->spHidden.text, image);
         func_0021e380(&work->spHidden.fill, image, 1);
-        func_0021d3b0(&work->spHidden.end, func_0021cca0(analyzeAtlas, 0x36));
+        bpTexSetQuadFrame(&work->spHidden.end, bpTexGetFrame(analyzeAtlas, 0x36));
     }
     if ((~work->voice.flags & BSA_FLAG_AILMENT) != 0) {
         for (affinityIndex = 0; affinityIndex < 9; affinityIndex++) {
             affinityEntry = &work->affinities[affinityIndex];
             if (*affinityEntry < 5) {
-                func_0021d3b0(
+                bpTexSetQuadFrame(
                     &work->affinityMarkers[affinityIndex],
-                    func_0021cca0(analyzeAtlas, *affinityEntry + 0x29));
+                    bpTexGetFrame(analyzeAtlas, *affinityEntry + 0x29));
             }
         }
     } else {
-        func_0021d3b0(&work->affinityHidden.start, func_0021cca0(analyzeAtlas, 0x32));
-        image = func_0021cca0(analyzeAtlas, 0x35);
-        func_0021d3b0(&work->affinityHidden.text, image);
+        bpTexSetQuadFrame(&work->affinityHidden.start, bpTexGetFrame(analyzeAtlas, 0x32));
+        image = bpTexGetFrame(analyzeAtlas, 0x35);
+        bpTexSetQuadFrame(&work->affinityHidden.text, image);
         func_0021e380(&work->affinityHidden.fill, image, 1);
-        func_0021d3b0(&work->affinityHidden.end, func_0021cca0(analyzeAtlas, 0x36));
+        bpTexSetQuadFrame(&work->affinityHidden.end, bpTexGetFrame(analyzeAtlas, 0x36));
     }
     switch (work->voice.state) {
     case 0:
@@ -312,25 +312,25 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
             frFontSetFlagBits(2);
         } else {
             for (lockedIndex = 0; lockedIndex < 8; lockedIndex++) {
-                image = func_0021cca0(analyzeAtlas, 0x32);
-                func_0021d3b0(&work->skillsHidden[lockedIndex].start, image);
-                image = func_0021cca0(analyzeAtlas, 0x35);
-                func_0021d3b0(&work->skillsHidden[lockedIndex].text, image);
+                image = bpTexGetFrame(analyzeAtlas, 0x32);
+                bpTexSetQuadFrame(&work->skillsHidden[lockedIndex].start, image);
+                image = bpTexGetFrame(analyzeAtlas, 0x35);
+                bpTexSetQuadFrame(&work->skillsHidden[lockedIndex].text, image);
                 func_0021e380(&work->skillsHidden[lockedIndex].fill, image, 1);
-                func_0021d3b0(&work->skillsHidden[lockedIndex].end, func_0021cca0(analyzeAtlas, 0x36));
+                bpTexSetQuadFrame(&work->skillsHidden[lockedIndex].end, bpTexGetFrame(analyzeAtlas, 0x36));
             }
         }
         break;
     }
-    func_0021eac0(&work->banners[0], 0.0f);
-    func_0021eac0(&work->banners[1], 0.0f);
-    func_0021eac0(&work->banners[2], 0.0f);
-    func_0021eac0(&work->banners[3], 0.0f);
-    func_0021eac0(&work->banners[4], 0.0f);
-    func_0021eac0(&work->banners[5], 0.0f);
+    bpTexSetQuadDepth(&work->banners[0], 0.0f);
+    bpTexSetQuadDepth(&work->banners[1], 0.0f);
+    bpTexSetQuadDepth(&work->banners[2], 0.0f);
+    bpTexSetQuadDepth(&work->banners[3], 0.0f);
+    bpTexSetQuadDepth(&work->banners[4], 0.0f);
+    bpTexSetQuadDepth(&work->banners[5], 0.0f);
     for (shadeIndex = 0; shadeIndex < 8; shadeIndex++) {
-        func_0021eac0(&work->darkSkillRows[shadeIndex].top, 0.0f);
-        func_0021eac0(&work->darkSkillRows[shadeIndex].bottom, 0.0f);
+        bpTexSetQuadDepth(&work->darkSkillRows[shadeIndex].top, 0.0f);
+        bpTexSetQuadDepth(&work->darkSkillRows[shadeIndex].bottom, 0.0f);
     }
     sdkSndStartStream(1, 0, 2, 0x15);
 }
@@ -352,7 +352,7 @@ void bsaMain00210d60(BsaWork* work)
 #pragma opt_loop_invariants on
 #pragma opt_dead_code off
 // FUN_00210D90
-void bsaMain00210d90(BsaWork* work)
+void bsaMainUpdate(BsaWork* work)
 {
     const BpTexFrameData *frame;
     const BpTexFrameData *bodyFrame;
@@ -461,18 +461,18 @@ void bsaMain00210d90(BsaWork* work)
         case 1:
             break;
         }
-        frame = func_0021cca0(analyzeAtlas, 0x1F);
+        frame = bpTexGetFrame(analyzeAtlas, 0x1F);
         rect[0] = 59.0f;
         rect[1] = 60.0f + panelOffsetY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(work->pane, rect);
+        bpTexSetQuadRect(work->pane, rect);
         rgba[0] = 0xFF;
         rgba[1] = 0xFF;
         rgba[2] = 0xFF;
         panelAlpha = 255.0f * panelOpacity;
         rgba[3] = (u8)panelAlpha;
-        func_0021d950(work->pane, rgba);
+        bpTexSetQuadColor(work->pane, rgba);
         if (~work->voice.flags & BSA_FLAG_TRANSITION) {
             portraitY = 0.0f;
             portraitOpacity = 1.0f;
@@ -498,18 +498,18 @@ void bsaMain00210d90(BsaWork* work)
                 break;
             }
         }
-        frame = func_0021cca0(analyzeAtlas, 0x28);
+        frame = bpTexGetFrame(analyzeAtlas, 0x28);
         rect[0] = 18.0f;
         rect[1] = 54.0f + panelOffsetY + portraitY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(work->header, rect);
+        bpTexSetQuadRect(work->header, rect);
         rgba[0] = 0xFF;
         rgba[1] = 0xFF;
         rgba[2] = 0xFF;
         portraitAlpha = 255.0f * portraitOpacity;
         rgba[3] = (u8)portraitAlpha;
-        func_0021d950(work->header, rgba);
+        bpTexSetQuadColor(work->header, rgba);
         if (~work->voice.flags & 0x20) {
             if (work->level.value >= 0xA) {
                 origin[0] = 106.0f;
@@ -524,7 +524,7 @@ void bsaMain00210d90(BsaWork* work)
             rgba[3] = (u8)panelAlpha;
             levelDigit = 0;
             while (levelDigit < 2) {
-                func_0021d950(&work->level.digits[levelDigit], rgba);
+                bpTexSetQuadColor(&work->level.digits[levelDigit], rgba);
                 levelDigit += 1;
             }
         } else {
@@ -532,39 +532,39 @@ void bsaMain00210d90(BsaWork* work)
             rgba[0] = 0xFF;
             rgba[1] = 0xFF;
             rgba[2] = 0xFF;
-            frame = func_0021cca0(analyzeAtlas, 0x32);
+            frame = bpTexGetFrame(analyzeAtlas, 0x32);
             rect[0] = 110.0f;
             hiddenY = 58.0f + panelOffsetY;
             rect[1] = hiddenY;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            func_0021d8e0(&work->levelHidden.start, rect);
+            bpTexSetQuadRect(&work->levelHidden.start, rect);
             rgba[3] = (u8)(255.0f * panelOpacity);
-            func_0021d950(&work->levelHidden.start, rgba);
-            frame = func_0021cca0(analyzeAtlas, 0x33);
+            bpTexSetQuadColor(&work->levelHidden.start, rgba);
+            frame = bpTexGetFrame(analyzeAtlas, 0x33);
             bodyFrame = frame;
             rect[0] = 106.0f;
             rect[1] = hiddenY;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            func_0021d8e0(&work->levelHidden.text, rect);
+            bpTexSetQuadRect(&work->levelHidden.text, rect);
             rgba[3] = (u8)(255.0f * panelOpacity);
-            func_0021d950(&work->levelHidden.text, rgba);
+            bpTexSetQuadColor(&work->levelHidden.text, rgba);
             rect[0] = 106.0f + (f32)bodyFrame->width;
             rect[1] = hiddenY;
             rect[2] = 30.0f;
             rect[3] = (f32)bodyFrame->height;
-            func_0021d8e0(&work->levelHidden.fill, rect);
+            bpTexSetQuadRect(&work->levelHidden.fill, rect);
             rgba[3] = (u8)(255.0f * panelOpacity);
-            func_0021d950(&work->levelHidden.fill, rgba);
-            frame = func_0021cca0(analyzeAtlas, 0x36);
+            bpTexSetQuadColor(&work->levelHidden.fill, rgba);
+            frame = bpTexGetFrame(analyzeAtlas, 0x36);
             rect[0] = 140.0f;
             rect[1] = hiddenY;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            func_0021d8e0(&work->levelHidden.end, rect);
+            bpTexSetQuadRect(&work->levelHidden.end, rect);
             rgba[3] = (u8)(255.0f * panelOpacity);
-            func_0021d950(&work->levelHidden.end, rgba);
+            bpTexSetQuadColor(&work->levelHidden.end, rgba);
         }
         if (~work->voice.flags & 4) {
             origin[0] = 162.0f;
@@ -576,7 +576,7 @@ void bsaMain00210d90(BsaWork* work)
             rgba[3] = (u8)panelAlpha;
             hpDigit = 0;
             while (hpDigit < 4) {
-                func_0021d950(&work->hp.digits[hpDigit], rgba);
+                bpTexSetQuadColor(&work->hp.digits[hpDigit], rgba);
                 hpDigit += 1;
             }
         } else {
@@ -584,39 +584,39 @@ void bsaMain00210d90(BsaWork* work)
             rgba[0] = 0xFF;
             rgba[1] = 0xFF;
             rgba[2] = 0xFF;
-            frame = func_0021cca0(analyzeAtlas, 0x32);
+            frame = bpTexGetFrame(analyzeAtlas, 0x32);
             rect[0] = 178.0f;
             hiddenY = 109.0f + panelOffsetY;
             rect[1] = hiddenY;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            func_0021d8e0(&work->hpHidden.start, rect);
+            bpTexSetQuadRect(&work->hpHidden.start, rect);
             rgba[3] = (u8)(255.0f * panelOpacity);
-            func_0021d950(&work->hpHidden.start, rgba);
-            frame = func_0021cca0(analyzeAtlas, 0x34);
+            bpTexSetQuadColor(&work->hpHidden.start, rgba);
+            frame = bpTexGetFrame(analyzeAtlas, 0x34);
             bodyFrame = frame;
             rect[0] = 167.0f;
             rect[1] = hiddenY;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            func_0021d8e0(&work->hpHidden.text, rect);
+            bpTexSetQuadRect(&work->hpHidden.text, rect);
             rgba[3] = (u8)(255.0f * panelOpacity);
-            func_0021d950(&work->hpHidden.text, rgba);
+            bpTexSetQuadColor(&work->hpHidden.text, rgba);
             rect[0] = 167.0f + (f32)bodyFrame->width;
             rect[1] = hiddenY;
             rect[2] = 43.0f;
             rect[3] = (f32)bodyFrame->height;
-            func_0021d8e0(&work->hpHidden.fill, rect);
+            bpTexSetQuadRect(&work->hpHidden.fill, rect);
             rgba[3] = (u8)(255.0f * panelOpacity);
-            func_0021d950(&work->hpHidden.fill, rgba);
-            frame = func_0021cca0(analyzeAtlas, 0x36);
+            bpTexSetQuadColor(&work->hpHidden.fill, rgba);
+            frame = bpTexGetFrame(analyzeAtlas, 0x36);
             rect[0] = 214.0f;
             rect[1] = hiddenY;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            func_0021d8e0(&work->hpHidden.end, rect);
+            bpTexSetQuadRect(&work->hpHidden.end, rect);
             rgba[3] = (u8)(255.0f * panelOpacity);
-            func_0021d950(&work->hpHidden.end, rgba);
+            bpTexSetQuadColor(&work->hpHidden.end, rgba);
         }
         if (~work->voice.flags & 8) {
             origin[0] = 162.0f;
@@ -628,7 +628,7 @@ void bsaMain00210d90(BsaWork* work)
             rgba[3] = (u8)panelAlpha;
             spDigit = 0;
             while (spDigit < 4) {
-                func_0021d950(&work->sp.digits[spDigit], rgba);
+                bpTexSetQuadColor(&work->sp.digits[spDigit], rgba);
                 spDigit += 1;
             }
         } else {
@@ -636,39 +636,39 @@ void bsaMain00210d90(BsaWork* work)
             rgba[0] = 0xFF;
             rgba[1] = 0xFF;
             rgba[2] = 0xFF;
-            frame = func_0021cca0(analyzeAtlas, 0x32);
+            frame = bpTexGetFrame(analyzeAtlas, 0x32);
             rect[0] = 178.0f;
             hiddenY = 126.0f + panelOffsetY;
             rect[1] = hiddenY;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            func_0021d8e0(&work->spHidden.start, rect);
+            bpTexSetQuadRect(&work->spHidden.start, rect);
             rgba[3] = (u8)(255.0f * panelOpacity);
-            func_0021d950(&work->spHidden.start, rgba);
-            frame = func_0021cca0(analyzeAtlas, 0x34);
+            bpTexSetQuadColor(&work->spHidden.start, rgba);
+            frame = bpTexGetFrame(analyzeAtlas, 0x34);
             bodyFrame = frame;
             rect[0] = 167.0f;
             rect[1] = hiddenY;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            func_0021d8e0(&work->spHidden.text, rect);
+            bpTexSetQuadRect(&work->spHidden.text, rect);
             rgba[3] = (u8)(255.0f * panelOpacity);
-            func_0021d950(&work->spHidden.text, rgba);
+            bpTexSetQuadColor(&work->spHidden.text, rgba);
             rect[0] = 167.0f + (f32)bodyFrame->width;
             rect[1] = hiddenY;
             rect[2] = 43.0f;
             rect[3] = (f32)bodyFrame->height;
-            func_0021d8e0(&work->spHidden.fill, rect);
+            bpTexSetQuadRect(&work->spHidden.fill, rect);
             rgba[3] = (u8)(255.0f * panelOpacity);
-            func_0021d950(&work->spHidden.fill, rgba);
-            frame = func_0021cca0(analyzeAtlas, 0x36);
+            bpTexSetQuadColor(&work->spHidden.fill, rgba);
+            frame = bpTexGetFrame(analyzeAtlas, 0x36);
             rect[0] = 214.0f;
             rect[1] = hiddenY;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            func_0021d8e0(&work->spHidden.end, rect);
+            bpTexSetQuadRect(&work->spHidden.end, rect);
             rgba[3] = (u8)(255.0f * panelOpacity);
-            func_0021d950(&work->spHidden.end, rgba);
+            bpTexSetQuadColor(&work->spHidden.end, rgba);
         }
         /* The same packed alpha shades the name and its panel. */
         enemyName = work->voice.resource;
@@ -683,165 +683,165 @@ void bsaMain00210d90(BsaWork* work)
         rect[1] = 78.0f + panelOffsetY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(&work->header[2], rect);
+        bpTexSetQuadRect(&work->header[2], rect);
         rgba[0] = 0xFF;
         rgba[1] = 0xFF;
         rgba[2] = 0xFF;
         rgba[3] = (u8)nameAndPanelAlpha;
-        func_0021d950(&work->header[2], rgba);
-        frame = func_0021cca0(analyzeAtlas, 0x2F);
+        bpTexSetQuadColor(&work->header[2], rgba);
+        frame = bpTexGetFrame(analyzeAtlas, 0x2F);
         rect[0] = 148.0f;
         rect[1] = 88.0f + panelOffsetY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(&work->header[3], rect);
+        bpTexSetQuadRect(&work->header[3], rect);
         rgba[0] = 0xFF;
         rgba[1] = 0xFF;
         rgba[2] = 0xFF;
         rgba[3] = (u8)nameAndPanelAlpha;
-        func_0021d950(&work->header[3], rgba);
-        frame = func_0021cca0(labelAtlas, 0x47);
+        bpTexSetQuadColor(&work->header[3], rgba);
+        frame = bpTexGetFrame(labelAtlas, 0x47);
         rect[0] = 59.0f;
         rect[1] = 111.0f + panelOffsetY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(&work->pane[1], rect);
+        bpTexSetQuadRect(&work->pane[1], rect);
         rgba[0] = 0xFF;
         rgba[1] = 0xFF;
         rgba[2] = 0xFF;
         rgba[3] = (u8)nameAndPanelAlpha;
-        func_0021d950(&work->pane[1], rgba);
-        frame = func_0021cca0(analyzeAtlas, 0x30);
+        bpTexSetQuadColor(&work->pane[1], rgba);
+        frame = bpTexGetFrame(analyzeAtlas, 0x30);
         rect[0] = 146.0f;
         rect[1] = 112.0f + panelOffsetY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(&work->pane[2], rect);
+        bpTexSetQuadRect(&work->pane[2], rect);
         rgba[0] = 0xFF;
         rgba[1] = 0xFF;
         rgba[2] = 0xFF;
         rgba[3] = (u8)nameAndPanelAlpha;
-        func_0021d950(&work->pane[2], rgba);
-        frame = func_0021cca0(labelAtlas, 0x48);
+        bpTexSetQuadColor(&work->pane[2], rgba);
+        frame = bpTexGetFrame(labelAtlas, 0x48);
         rect[0] = 59.0f;
         rect[1] = 128.0f + panelOffsetY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(&work->pane[3], rect);
+        bpTexSetQuadRect(&work->pane[3], rect);
         rgba[0] = 0xFF;
         rgba[1] = 0xFF;
         rgba[2] = 0xFF;
         rgba[3] = (u8)nameAndPanelAlpha;
-        func_0021d950(&work->pane[3], rgba);
-        frame = func_0021cca0(analyzeAtlas, 0x30);
+        bpTexSetQuadColor(&work->pane[3], rgba);
+        frame = bpTexGetFrame(analyzeAtlas, 0x30);
         rect[0] = 146.0f;
         rect[1] = 129.0f + panelOffsetY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(&work->pane[4], rect);
+        bpTexSetQuadRect(&work->pane[4], rect);
         rgba[0] = 0xFF;
         rgba[1] = 0xFF;
         rgba[2] = 0xFF;
         rgba[3] = (u8)nameAndPanelAlpha;
-        func_0021d950(&work->pane[4], rgba);
-        frame = func_0021cca0(analyzeAtlas, 0x21);
+        bpTexSetQuadColor(&work->pane[4], rgba);
+        frame = bpTexGetFrame(analyzeAtlas, 0x21);
         bodyFrame = frame;
         rect[0] = 46.0f;
         paneY = 141.0f + panelOffsetY;
         rect[1] = paneY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(&work->pane[5], rect);
+        bpTexSetQuadRect(&work->pane[5], rect);
         rgba[0] = 0xFF;
         rgba[1] = 0xFF;
         rgba[2] = 0xFF;
         rgba[3] = (u8)nameAndPanelAlpha;
-        func_0021d950(&work->pane[5], rgba);
+        bpTexSetQuadColor(&work->pane[5], rgba);
         rect[0] = 46.0f;
         rect[1] = 53.0f + panelOffsetY;
         rect[2] = (f32)bodyFrame->width;
         rect[3] = 88.0f;
-        func_0021d8e0(&work->pane[6], rect);
+        bpTexSetQuadRect(&work->pane[6], rect);
         rgba[0] = 0xFF;
         rgba[1] = 0xFF;
         rgba[2] = 0xFF;
         rgba[3] = (u8)nameAndPanelAlpha;
-        func_0021d950(&work->pane[6], rgba);
-        frame = func_0021cca0(analyzeAtlas, 0x24);
+        bpTexSetQuadColor(&work->pane[6], rgba);
+        frame = bpTexGetFrame(analyzeAtlas, 0x24);
         bodyFrame = frame;
         rect[0] = 58.0f;
         rect[1] = paneY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(&work->pane[7], rect);
+        bpTexSetQuadRect(&work->pane[7], rect);
         rgba[0] = 0xFF;
         rgba[1] = 0xFF;
         rgba[2] = 0xFF;
         rgba[3] = (u8)nameAndPanelAlpha;
-        func_0021d950(&work->pane[7], rgba);
+        bpTexSetQuadColor(&work->pane[7], rgba);
         rect[0] = 58.0f + (f32)bodyFrame->width;
         rect[1] = paneY;
         rect[2] = 318.0f;
         rect[3] = (f32)bodyFrame->height;
-        func_0021d8e0(&work->pane[8], rect);
+        bpTexSetQuadRect(&work->pane[8], rect);
         rgba[0] = 0xFF;
         rgba[1] = 0xFF;
         rgba[2] = 0xFF;
         rgba[3] = (u8)nameAndPanelAlpha;
-        func_0021d950(&work->pane[8], rgba);
-        frame = func_0021cca0(analyzeAtlas, 0x22);
+        bpTexSetQuadColor(&work->pane[8], rgba);
+        frame = bpTexGetFrame(analyzeAtlas, 0x22);
         bodyFrame = frame;
         rect[0] = 46.0f;
         paneY = 203.0f + panelOffsetY;
         rect[1] = paneY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(&work->pane[9], rect);
+        bpTexSetQuadRect(&work->pane[9], rect);
         rgba[0] = 0xFF;
         rgba[1] = 0xFF;
         rgba[2] = 0xFF;
         rgba[3] = (u8)nameAndPanelAlpha;
-        func_0021d950(&work->pane[9], rgba);
+        bpTexSetQuadColor(&work->pane[9], rgba);
         rect[0] = 46.0f;
         rect[1] = 158.0f + panelOffsetY;
         rect[2] = (f32)bodyFrame->width;
         rect[3] = 45.0f;
-        func_0021d8e0(&work->pane[0xA], rect);
+        bpTexSetQuadRect(&work->pane[0xA], rect);
         rgba[0] = 0xFF;
         rgba[1] = 0xFF;
         rgba[2] = 0xFF;
         rgba[3] = (u8)nameAndPanelAlpha;
-        func_0021d950(&work->pane[0xA], rgba);
+        bpTexSetQuadColor(&work->pane[0xA], rgba);
         affinitySlot = 0;
         while (affinitySlot < 9) {
-            frame = func_0021cca0(analyzeAtlas, 0x26);
+            frame = bpTexGetFrame(analyzeAtlas, 0x26);
             rect[0] = 53.0f + 37.0f * (f32)affinitySlot;
             rect[1] = paneY;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
             affinityBackground = &work->affinityCells[affinitySlot];
-            func_0021d8e0(affinityBackground, rect);
+            bpTexSetQuadRect(affinityBackground, rect);
             rgba[0] = 0xFF;
             rgba[1] = 0xFF;
             rgba[2] = 0xFF;
             rgba[3] = (u8)nameAndPanelAlpha;
-            func_0021d950(affinityBackground, rgba);
+            bpTexSetQuadColor(affinityBackground, rgba);
             affinitySlot += 1;
         }
         attackIcon = 0;
         while (attackIcon < 9) {
-            frame = func_0021cca0(analyzeAtlas, attackIcon + 0x16);
+            frame = bpTexGetFrame(analyzeAtlas, attackIcon + 0x16);
             rect[0] = 53.0f + 37.0f * (f32)attackIcon;
             rect[1] = 166.0f + panelOffsetY;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
             attackGlyph = &work->attackIcons[attackIcon];
-            func_0021d8e0(attackGlyph, rect);
+            bpTexSetQuadRect(attackGlyph, rect);
             rgba[0] = 0xFF;
             rgba[1] = 0xFF;
             rgba[2] = 0xFF;
             rgba[3] = (u8)panelAlpha;
-            func_0021d950(attackGlyph, rgba);
+            bpTexSetQuadColor(attackGlyph, rgba);
             attackIcon += 1;
         }
         if (~work->voice.flags & 0x10) {
@@ -849,18 +849,18 @@ void bsaMain00210d90(BsaWork* work)
             while (affinityIcon < 9) {
                 affinity = work->affinities[affinityIcon];
                 if (affinity != 5) {
-                    frame = func_0021cca0(analyzeAtlas, affinity + 0x29);
+                    frame = bpTexGetFrame(analyzeAtlas, affinity + 0x29);
                     rect[0] = 53.0f + 37.0f * (f32)affinityIcon;
                     rect[1] = 190.0f + panelOffsetY;
                     rect[2] = (f32)frame->width;
                     rect[3] = (f32)frame->height;
                     affinityGlyph = &work->affinityMarkers[affinityIcon];
-                    func_0021d8e0(affinityGlyph, rect);
+                    bpTexSetQuadRect(affinityGlyph, rect);
                     rgba[0] = 0xFF;
                     rgba[1] = 0xFF;
                     rgba[2] = 0xFF;
                     rgba[3] = (u8)panelAlpha;
-                    func_0021d950(affinityGlyph, rgba);
+                    bpTexSetQuadColor(affinityGlyph, rgba);
                 }
                 affinityIcon += 1;
             }
@@ -869,39 +869,39 @@ void bsaMain00210d90(BsaWork* work)
             rgba[0] = 0xFF;
             rgba[1] = 0xFF;
             rgba[2] = 0xFF;
-            frame = func_0021cca0(analyzeAtlas, 0x32);
+            frame = bpTexGetFrame(analyzeAtlas, 0x32);
             rect[0] = 178.0f;
             hiddenY = 171.0f + panelOffsetY;
             rect[1] = hiddenY;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            func_0021d8e0(&work->affinityHidden.start, rect);
+            bpTexSetQuadRect(&work->affinityHidden.start, rect);
             rgba[3] = (u8)(255.0f * panelOpacity);
-            func_0021d950(&work->affinityHidden.start, rgba);
-            frame = func_0021cca0(analyzeAtlas, 0x35);
+            bpTexSetQuadColor(&work->affinityHidden.start, rgba);
+            frame = bpTexGetFrame(analyzeAtlas, 0x35);
             bodyFrame = frame;
             rect[0] = 137.0f;
             rect[1] = hiddenY;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            func_0021d8e0(&work->affinityHidden.text, rect);
+            bpTexSetQuadRect(&work->affinityHidden.text, rect);
             rgba[3] = (u8)(255.0f * panelOpacity);
-            func_0021d950(&work->affinityHidden.text, rgba);
+            bpTexSetQuadColor(&work->affinityHidden.text, rgba);
             rect[0] = 137.0f + (f32)bodyFrame->width;
             rect[1] = hiddenY;
             rect[2] = 103.0f;
             rect[3] = (f32)bodyFrame->height;
-            func_0021d8e0(&work->affinityHidden.fill, rect);
+            bpTexSetQuadRect(&work->affinityHidden.fill, rect);
             rgba[3] = (u8)(255.0f * panelOpacity);
-            func_0021d950(&work->affinityHidden.fill, rgba);
-            frame = func_0021cca0(analyzeAtlas, 0x36);
+            bpTexSetQuadColor(&work->affinityHidden.fill, rgba);
+            frame = bpTexGetFrame(analyzeAtlas, 0x36);
             rect[0] = 244.0f;
             rect[1] = hiddenY;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            func_0021d8e0(&work->affinityHidden.end, rect);
+            bpTexSetQuadRect(&work->affinityHidden.end, rect);
             rgba[3] = (u8)(255.0f * panelOpacity);
-            func_0021d950(&work->affinityHidden.end, rgba);
+            bpTexSetQuadColor(&work->affinityHidden.end, rgba);
         }
         currentPage = work->voice.state;
         switch (currentPage) {
@@ -933,56 +933,56 @@ void bsaMain00210d90(BsaWork* work)
                     break;
                 }
             }
-            frame = func_0021cca0(analyzeAtlas, 0x27);
+            frame = bpTexGetFrame(analyzeAtlas, 0x27);
             rect[0] = 18.0f;
             rect[1] = 274.0f + portraitY;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            func_0021d8e0(&work->header[1], rect);
+            bpTexSetQuadRect(&work->header[1], rect);
             rgba[0] = 0xFF;
             rgba[1] = 0xFF;
             rgba[2] = 0xFF;
             rgba[3] = (u8)(255.0f * portraitOpacity);
-            func_0021d950(&work->header[1], rgba);
-            frame = func_0021cca0(analyzeAtlas, 0x20);
+            bpTexSetQuadColor(&work->header[1], rgba);
+            frame = bpTexGetFrame(analyzeAtlas, 0x20);
             rect[0] = 46.0f;
             rect[1] = 227.0f;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            func_0021d8e0(&work->enemyBadges[2], rect);
+            bpTexSetQuadRect(&work->enemyBadges[2], rect);
             rgba[0] = 0xFF;
             rgba[1] = 0xFF;
             rgba[2] = 0xFF;
             rgba[3] = (u8)(255.0f * panelOpacity);
-            func_0021d950(&work->enemyBadges[2], rgba);
-            frame = func_0021cca0(analyzeAtlas, 0x31);
+            bpTexSetQuadColor(&work->enemyBadges[2], rgba);
+            frame = bpTexGetFrame(analyzeAtlas, 0x31);
             rect[0] = 82.0f;
             rect[1] = 227.0f;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            func_0021d8e0(work->enemyBadges, rect);
+            bpTexSetQuadRect(work->enemyBadges, rect);
             rgba[0] = 0xFF;
             rgba[1] = 0xFF;
             rgba[2] = 0xFF;
             rgba[3] = (u8)(255.0f * panelOpacity);
-            func_0021d950(work->enemyBadges, rgba);
+            bpTexSetQuadColor(work->enemyBadges, rgba);
             if ((work->voice.flags & 0x80) || work->ailment == 7) {
-                frame = func_0021cca0(analyzeAtlas, 0x3C);
+                frame = bpTexGetFrame(analyzeAtlas, 0x3C);
             } else {
-                frame = func_0021cca0(analyzeAtlas, work->ailment + 0x16);
+                frame = bpTexGetFrame(analyzeAtlas, work->ailment + 0x16);
             }
             rect[0] = 50.0f;
             rect[1] = 233.0f;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            func_0021d8e0(&work->ailmentIcon, rect);
+            bpTexSetQuadRect(&work->ailmentIcon, rect);
             rgba[0] = 0;
             rgba[1] = 0;
             rgba[2] = 0;
             skillPanelAlpha = 255.0f;
             skillPanelAlpha = skillPanelAlpha * panelOpacity;
             rgba[3] = (u8)skillPanelAlpha;
-            func_0021d950(&work->ailmentIcon, rgba);
+            bpTexSetQuadColor(&work->ailmentIcon, rgba);
             skillIndex = 0;
             while (skillIndex < 8) {
                 f32 skillY;
@@ -995,7 +995,7 @@ void bsaMain00210d90(BsaWork* work)
                     skillColumnX = 270.0f;
                 }
                 rowOffset = 30.0f * (f32)(skillIndex & 3);
-                frame = func_0021cca0(analyzeAtlas, 0x23);
+                frame = bpTexGetFrame(analyzeAtlas, 0x23);
                 bodyFrame = frame;
                 skillX = 46.0f + skillColumnX;
                 rect[0] = skillX;
@@ -1004,24 +1004,24 @@ void bsaMain00210d90(BsaWork* work)
                 rect[2] = (f32)frame->width;
                 rect[3] = (f32)frame->height;
                 skillLeft = &work->skillLeft[skillIndex];
-                func_0021d8e0(&skillLeft->top, rect);
+                bpTexSetQuadRect(&skillLeft->top, rect);
                 rgba[0] = 0xFF;
                 rgba[1] = 0xFF;
                 rgba[2] = 0xFF;
                 rgba[3] = (u8)skillPanelAlpha;
-                func_0021d950(&skillLeft->top, rgba);
+                bpTexSetQuadColor(&skillLeft->top, rgba);
                 rect[0] = skillX;
                 rect[1] = skillY - 17.0f;
                 rect[2] = (f32)bodyFrame->width;
                 rect[3] = 17.0f;
                 skillStrip = &work->skillLeft[skillIndex].bottom;
-                func_0021d8e0(skillStrip, rect);
+                bpTexSetQuadRect(skillStrip, rect);
                 rgba[0] = 0xFF;
                 rgba[1] = 0xFF;
                 rgba[2] = 0xFF;
                 rgba[3] = (u8)skillPanelAlpha;
-                func_0021d950(skillStrip, rgba);
-                frame = func_0021cca0(analyzeAtlas, 0x25);
+                bpTexSetQuadColor(skillStrip, rgba);
+                frame = bpTexGetFrame(analyzeAtlas, 0x25);
                 bodyFrame = frame;
                 skillX = 58.0f + skillColumnX;
                 rect[0] = skillX;
@@ -1029,36 +1029,36 @@ void bsaMain00210d90(BsaWork* work)
                 rect[2] = (f32)frame->width;
                 rect[3] = (f32)frame->height;
                 skillRight = &work->skillRight[skillIndex];
-                func_0021d8e0(&skillRight->top, rect);
+                bpTexSetQuadRect(&skillRight->top, rect);
                 rgba[0] = 0xFF;
                 rgba[1] = 0xFF;
                 rgba[2] = 0xFF;
                 rgba[3] = (u8)skillPanelAlpha;
-                func_0021d950(&skillRight->top, rgba);
+                bpTexSetQuadColor(&skillRight->top, rgba);
                 rect[0] = skillX + (f32)bodyFrame->width;
                 rect[1] = skillY;
                 rect[2] = 236.0f;
                 rect[3] = (f32)bodyFrame->height;
                 skillBanner = &work->skillRight[skillIndex].bottom;
-                func_0021d8e0(skillBanner, rect);
+                bpTexSetQuadRect(skillBanner, rect);
                 rgba[0] = 0xFF;
                 rgba[1] = 0xFF;
                 rgba[2] = 0xFF;
                 rgba[3] = (u8)skillPanelAlpha;
-                func_0021d950(skillBanner, rgba);
+                bpTexSetQuadColor(skillBanner, rgba);
                 if (skillIndex < work->voice.count) {
-                    frame = func_0021cca0(skillAtlas, work->skillFrame[skillIndex]);
+                    frame = bpTexGetFrame(skillAtlas, work->skillFrame[skillIndex]);
                     rect[0] = 54.0f + skillColumnX;
                     rect[1] = (f32)0x10F + rowOffset;
                     rect[2] = (f32)frame->width;
                     rect[3] = (f32)frame->height;
                     skillTypeIcon = &work->skillIcons[skillIndex];
-                    func_0021d8e0(skillTypeIcon, rect);
+                    bpTexSetQuadRect(skillTypeIcon, rect);
                     rgba[0] = 0xA9;
                     rgba[1] = 0xB5;
                     rgba[2] = 0xC5;
                     rgba[3] = (u8)skillPanelAlpha;
-                    func_0021d950(skillTypeIcon, rgba);
+                    bpTexSetQuadColor(skillTypeIcon, rgba);
                 }
                 if (~work->voice.flags & 2) {
                     if (skillIndex < work->voice.count) {
@@ -1071,43 +1071,43 @@ void bsaMain00210d90(BsaWork* work)
                     rgba[0] = 0xFF;
                     rgba[1] = 0xFF;
                     rgba[2] = 0xFF;
-                    frame = func_0021cca0(analyzeAtlas, 0x32);
+                    frame = bpTexGetFrame(analyzeAtlas, 0x32);
                     rect[0] = 142.0f + skillColumnX;
                     lockedY = 278.0f + rowOffset;
                     rect[1] = lockedY;
                     rect[2] = (f32)frame->width;
                     rect[3] = (f32)frame->height;
                     lockedSkill = &work->skillsHidden[skillIndex];
-                    func_0021d8e0(&lockedSkill->start, rect);
+                    bpTexSetQuadRect(&lockedSkill->start, rect);
                     rgba[3] = (u8)skillPanelAlpha;
-                    func_0021d950(&lockedSkill->start, rgba);
-                    frame = func_0021cca0(analyzeAtlas, 0x35);
+                    bpTexSetQuadColor(&lockedSkill->start, rgba);
+                    frame = bpTexGetFrame(analyzeAtlas, 0x35);
                     bodyFrame = frame;
                     rect[0] = 101.0f + skillColumnX;
                     rect[1] = lockedY;
                     rect[2] = (f32)frame->width;
                     rect[3] = (f32)frame->height;
                     lockedText = &work->skillsHidden[skillIndex].text;
-                    func_0021d8e0(lockedText, rect);
+                    bpTexSetQuadRect(lockedText, rect);
                     rgba[3] = (u8)skillPanelAlpha;
-                    func_0021d950(lockedText, rgba);
+                    bpTexSetQuadColor(lockedText, rgba);
                     rect[0] = 101.0f + (f32)bodyFrame->width + skillColumnX;
                     rect[1] = lockedY;
                     rect[2] = 103.0f;
                     rect[3] = (f32)bodyFrame->height;
                     lockedFill = &work->skillsHidden[skillIndex].fill;
-                    func_0021d8e0(lockedFill, rect);
+                    bpTexSetQuadRect(lockedFill, rect);
                     rgba[3] = (u8)skillPanelAlpha;
-                    func_0021d950(lockedFill, rgba);
-                    frame = func_0021cca0(analyzeAtlas, 0x36);
+                    bpTexSetQuadColor(lockedFill, rgba);
+                    frame = bpTexGetFrame(analyzeAtlas, 0x36);
                     rect[0] = 208.0f + skillColumnX;
                     rect[1] = lockedY;
                     rect[2] = (f32)frame->width;
                     rect[3] = (f32)frame->height;
                     lockedEnd = &work->skillsHidden[skillIndex].end;
-                    func_0021d8e0(lockedEnd, rect);
+                    bpTexSetQuadRect(lockedEnd, rect);
                     rgba[3] = (u8)skillPanelAlpha;
-                    func_0021d950(lockedEnd, rgba);
+                    bpTexSetQuadColor(lockedEnd, rgba);
                 }
                 skillIndex += 1;
             }
@@ -1129,7 +1129,7 @@ void bsaMain00210d90(BsaWork* work)
             rect[3] = 370.0f;
             break;
         }
-        func_0021d8e0(work->banners, rect);
+        bpTexSetQuadRect(work->banners, rect);
         bannerRightPage = work->voice.state;
         switch (bannerRightPage) {
         case 0:
@@ -1145,29 +1145,29 @@ void bsaMain00210d90(BsaWork* work)
             rect[3] = 370.0f;
             break;
         }
-        func_0021d8e0(&work->banners[1], rect);
+        bpTexSetQuadRect(&work->banners[1], rect);
         rect[0] = 53.0f;
         panelRowY = 54.0f + panelOffsetY;
         rect[1] = panelRowY;
         rect[2] = 220.0f;
         rect[3] = 97.0f;
-        func_0021d8e0(&work->banners[2], rect);
+        bpTexSetQuadRect(&work->banners[2], rect);
         rect[0] = (f32)0x111;
         rect[1] = panelRowY;
         rect[2] = 120.0f;
         rect[3] = 97.0f;
-        func_0021d8e0(&work->banners[3], rect);
+        bpTexSetQuadRect(&work->banners[3], rect);
         rect[0] = 53.0f;
         panelRowY = 158.0f + panelOffsetY;
         rect[1] = panelRowY;
         rect[2] = 220.0f;
         rect[3] = 54.0f;
-        func_0021d8e0(&work->banners[4], rect);
+        bpTexSetQuadRect(&work->banners[4], rect);
         rect[0] = (f32)0x111;
         rect[1] = panelRowY;
         rect[2] = 130.0f;
         rect[3] = 54.0f;
-        func_0021d8e0(&work->banners[5], rect);
+        bpTexSetQuadRect(&work->banners[5], rect);
         shadeRowIndex = 0;
         while (shadeRowIndex < 8) {
             shadeColumn = shadeRowIndex / 4;
@@ -1182,12 +1182,12 @@ void bsaMain00210d90(BsaWork* work)
             rect[1] = shadeY;
             rect[2] = 118.0f;
             rect[3] = 26.0f;
-            func_0021d8e0(&work->darkSkillRows[shadeRowIndex].top, rect);
+            bpTexSetQuadRect(&work->darkSkillRows[shadeRowIndex].top, rect);
             rect[0] = 171.0f + shadeColumnX;
             rect[1] = shadeY;
             rect[2] = 200.0f;
             rect[3] = 26.0f;
-            func_0021d8e0(&work->darkSkillRows[shadeRowIndex].bottom, rect);
+            bpTexSetQuadRect(&work->darkSkillRows[shadeRowIndex].bottom, rect);
             shadeRowIndex += 1;
         }
         shade[0] = 0x1E;
@@ -1210,8 +1210,8 @@ void bsaMain00210d90(BsaWork* work)
         corners[3].green = shade[1];
         corners[3].blue = shade[2];
         corners[3].alpha = shade[3];
-        func_0021d950(work->banners, shade);
-        func_0021dd60(&work->banners[1], corners);
+        bpTexSetQuadColor(work->banners, shade);
+        bpTexSetQuadCornerColors(&work->banners[1], corners);
         shade[0] = 0x22;
         shade[1] = 0x21;
         shade[2] = 0x1F;
@@ -1233,14 +1233,14 @@ void bsaMain00210d90(BsaWork* work)
         corners[3].green = shade[1];
         corners[3].blue = shade[2];
         corners[3].alpha = shade[3];
-        func_0021d950(&work->banners[2], shade);
-        func_0021dd60(&work->banners[3], corners);
-        func_0021d950(&work->banners[4], shade);
-        func_0021dd60(&work->banners[5], corners);
+        bpTexSetQuadColor(&work->banners[2], shade);
+        bpTexSetQuadCornerColors(&work->banners[3], corners);
+        bpTexSetQuadColor(&work->banners[4], shade);
+        bpTexSetQuadCornerColors(&work->banners[5], corners);
         shadeIndex = 0;
         while (shadeIndex < 8) {
-            func_0021d950(&work->darkSkillRows[shadeIndex].top, shade);
-            func_0021dd60(&work->darkSkillRows[shadeIndex].bottom, corners);
+            bpTexSetQuadColor(&work->darkSkillRows[shadeIndex].top, shade);
+            bpTexSetQuadCornerColors(&work->darkSkillRows[shadeIndex].bottom, corners);
             shadeIndex += 1;
         }
     }
@@ -1252,7 +1252,7 @@ void bsaMain00210d90(BsaWork* work)
  * RenderWare callback-slot and vertex lifetimes. */
 #pragma opt_lifetimes on
 // FUN_00213E80
-void bsaMain00213e80(BsaWork* work)
+void bsaMainDraw(BsaWork* work)
 {
     void* skillAtlas;
     void* labelAtlas;
@@ -1307,51 +1307,51 @@ void bsaMain00213e80(BsaWork* work)
     }
 
     /* Texture binding for the panel border and fixed atlas quads. */
-    frame = func_0021cca0(analyzeAtlas, 0x1f);
+    frame = bpTexGetFrame(analyzeAtlas, 0x1f);
     setFrame = &rwGlobals.device.setRenderState;
-    raster = func_0021cce0(frame);
+    raster = bpTexGetFrameRaster(frame);
     (*setFrame)(rwRENDERSTATETEXTURERASTER, raster);
     RwIm2DRenderTriangle(work->pane[0].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->pane[0].vertices, 4, 0, 2, 3);
-    raster = func_0021cce0(func_0021cca0(analyzeAtlas, 0x28));
+    raster = bpTexGetFrameRaster(bpTexGetFrame(analyzeAtlas, 0x28));
     (*setFrame)(rwRENDERSTATETEXTURERASTER, raster);
     RwIm2DRenderTriangle(work->header[0].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->header[0].vertices, 4, 0, 2, 3);
-    raster = func_0021cce0(func_0021cca0(labelAtlas, 0x47));
+    raster = bpTexGetFrameRaster(bpTexGetFrame(labelAtlas, 0x47));
     (*setFrame)(rwRENDERSTATETEXTURERASTER, raster);
     RwIm2DRenderTriangle(work->pane[1].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->pane[1].vertices, 4, 0, 2, 3);
-    raster = func_0021cce0(func_0021cca0(analyzeAtlas, 0x30));
+    raster = bpTexGetFrameRaster(bpTexGetFrame(analyzeAtlas, 0x30));
     (*setFrame)(rwRENDERSTATETEXTURERASTER, raster);
     RwIm2DRenderTriangle(work->pane[2].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->pane[2].vertices, 4, 0, 2, 3);
-    raster = func_0021cce0(func_0021cca0(labelAtlas, 0x48));
+    raster = bpTexGetFrameRaster(bpTexGetFrame(labelAtlas, 0x48));
     (*setFrame)(rwRENDERSTATETEXTURERASTER, raster);
     RwIm2DRenderTriangle(work->pane[3].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->pane[3].vertices, 4, 0, 2, 3);
-    raster = func_0021cce0(func_0021cca0(analyzeAtlas, 0x30));
+    raster = bpTexGetFrameRaster(bpTexGetFrame(analyzeAtlas, 0x30));
     (*setFrame)(rwRENDERSTATETEXTURERASTER, raster);
     RwIm2DRenderTriangle(work->pane[4].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->pane[4].vertices, 4, 0, 2, 3);
-    raster = func_0021cce0(func_0021cca0(analyzeAtlas, 0x21));
+    raster = bpTexGetFrameRaster(bpTexGetFrame(analyzeAtlas, 0x21));
     (*setFrame)(rwRENDERSTATETEXTURERASTER, raster);
     RwIm2DRenderTriangle(work->pane[5].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->pane[5].vertices, 4, 0, 2, 3);
     RwIm2DRenderTriangle(work->pane[6].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->pane[6].vertices, 4, 0, 2, 3);
-    raster = func_0021cce0(func_0021cca0(analyzeAtlas, 0x24));
+    raster = bpTexGetFrameRaster(bpTexGetFrame(analyzeAtlas, 0x24));
     (*setFrame)(rwRENDERSTATETEXTURERASTER, raster);
     RwIm2DRenderTriangle(work->pane[7].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->pane[7].vertices, 4, 0, 2, 3);
     RwIm2DRenderTriangle(work->pane[8].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->pane[8].vertices, 4, 0, 2, 3);
-    raster = func_0021cce0(func_0021cca0(analyzeAtlas, 0x22));
+    raster = bpTexGetFrameRaster(bpTexGetFrame(analyzeAtlas, 0x22));
     (*setFrame)(rwRENDERSTATETEXTURERASTER, raster);
     RwIm2DRenderTriangle(work->pane[9].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->pane[9].vertices, 4, 0, 2, 3);
     RwIm2DRenderTriangle(work->pane[10].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->pane[10].vertices, 4, 0, 2, 3);
-    raster = func_0021cce0(func_0021cca0(analyzeAtlas, 0x26));
+    raster = bpTexGetFrameRaster(bpTexGetFrame(analyzeAtlas, 0x26));
     (*setFrame)(rwRENDERSTATETEXTURERASTER, raster);
     for (i = 0; i < 9; i++) {
         RwIm2DVertex* cellVertices;
@@ -1365,7 +1365,7 @@ void bsaMain00213e80(BsaWork* work)
         for (i = 0; i < 9; i++) {
             RwIm2DVertex* attackVertices;
             s32 icon = i + 0x16;
-            raster = func_0021cce0(func_0021cca0(analyzeAtlas, icon));
+            raster = bpTexGetFrameRaster(bpTexGetFrame(analyzeAtlas, icon));
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
             attackVertices = work->attackIcons[i].vertices;
             RwIm2DRenderTriangle(attackVertices, 4, 0, 1, 2);
@@ -1379,7 +1379,7 @@ void bsaMain00213e80(BsaWork* work)
             affinity = *found;
             if (affinity != 5) {
                 s32 icon = affinity + 0x29;
-                raster = func_0021cce0(func_0021cca0(analyzeAtlas, icon));
+                raster = bpTexGetFrameRaster(bpTexGetFrame(analyzeAtlas, icon));
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
                 markerVertices = work->affinityMarkers[i].vertices;
                 RwIm2DRenderTriangle(markerVertices, 4, 0, 1, 2);
@@ -1387,7 +1387,7 @@ void bsaMain00213e80(BsaWork* work)
             }
         }
     } else {
-        raster = func_0021cce0(func_0021cca0(analyzeAtlas, 0x32));
+        raster = bpTexGetFrameRaster(bpTexGetFrame(analyzeAtlas, 0x32));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         RwIm2DRenderTriangle(work->affinityHidden.start.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->affinityHidden.start.vertices, 4, 0, 2, 3);
@@ -1408,7 +1408,7 @@ void bsaMain00213e80(BsaWork* work)
             RwIm2DRenderTriangle(levelVertices, 4, 0, 2, 3);
         }
     } else {
-        raster = func_0021cce0(func_0021cca0(analyzeAtlas, 0x32));
+        raster = bpTexGetFrameRaster(bpTexGetFrame(analyzeAtlas, 0x32));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         RwIm2DRenderTriangle(work->levelHidden.start.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->levelHidden.start.vertices, 4, 0, 2, 3);
@@ -1429,7 +1429,7 @@ void bsaMain00213e80(BsaWork* work)
             RwIm2DRenderTriangle(hpVertices, 4, 0, 2, 3);
         }
     } else {
-        raster = func_0021cce0(func_0021cca0(analyzeAtlas, 0x32));
+        raster = bpTexGetFrameRaster(bpTexGetFrame(analyzeAtlas, 0x32));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         RwIm2DRenderTriangle(work->hpHidden.start.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->hpHidden.start.vertices, 4, 0, 2, 3);
@@ -1450,7 +1450,7 @@ void bsaMain00213e80(BsaWork* work)
             RwIm2DRenderTriangle(spVertices, 4, 0, 2, 3);
         }
     } else {
-        raster = func_0021cce0(func_0021cca0(analyzeAtlas, 0x32));
+        raster = bpTexGetFrameRaster(bpTexGetFrame(analyzeAtlas, 0x32));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         RwIm2DRenderTriangle(work->spHidden.start.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->spHidden.start.vertices, 4, 0, 2, 3);
@@ -1464,12 +1464,12 @@ void bsaMain00213e80(BsaWork* work)
     frame = bsaMain00215830(
         gBtlEnemyDataTable[work->voice.enemyId].unk_02);
     setBadges = &rwGlobals.device.setRenderState;
-    raster = func_0021cce0(frame);
+    raster = bpTexGetFrameRaster(frame);
     (*setBadges)(rwRENDERSTATETEXTURERASTER, raster);
     drawBadges = &rwGlobals.device.fpIm2DRenderTriangle;
     (*drawBadges)(work->header[2].vertices, 4, 0, 1, 2);
     (*drawBadges)(work->header[2].vertices, 4, 0, 2, 3);
-    raster = func_0021cce0(func_0021cca0(analyzeAtlas, 0x2f));
+    raster = bpTexGetFrameRaster(bpTexGetFrame(analyzeAtlas, 0x2f));
     (*setBadges)(rwRENDERSTATETEXTURERASTER, raster);
     (*drawBadges)(work->header[3].vertices, 4, 0, 1, 2);
     (*drawBadges)(work->header[3].vertices, 4, 0, 2, 3);
@@ -1478,29 +1478,29 @@ void bsaMain00213e80(BsaWork* work)
     case 0:
         break;
     case 1:
-        raster = func_0021cce0(func_0021cca0(analyzeAtlas, 0x27));
+        raster = bpTexGetFrameRaster(bpTexGetFrame(analyzeAtlas, 0x27));
         (*setBadges)(rwRENDERSTATETEXTURERASTER, raster);
         (*drawBadges)(work->header[1].vertices, 4, 0, 1, 2);
         (*drawBadges)(work->header[1].vertices, 4, 0, 2, 3);
-        raster = func_0021cce0(func_0021cca0(analyzeAtlas, 0x20));
+        raster = bpTexGetFrameRaster(bpTexGetFrame(analyzeAtlas, 0x20));
         (*setBadges)(rwRENDERSTATETEXTURERASTER, raster);
         (*drawBadges)(work->enemyBadges[2].vertices, 4, 0, 1, 2);
         (*drawBadges)(work->enemyBadges[2].vertices, 4, 0, 2, 3);
-        raster = func_0021cce0(func_0021cca0(analyzeAtlas, 0x31));
+        raster = bpTexGetFrameRaster(bpTexGetFrame(analyzeAtlas, 0x31));
         (*setBadges)(rwRENDERSTATETEXTURERASTER, raster);
         (*drawBadges)(work->enemyBadges[0].vertices, 4, 0, 1, 2);
         (*drawBadges)(work->enemyBadges[0].vertices, 4, 0, 2, 3);
         if ((work->voice.flags & BSA_FLAG_BOSS) || work->ailment == 7) {
-            frame = func_0021cca0(analyzeAtlas, 0x3c);
+            frame = bpTexGetFrame(analyzeAtlas, 0x3c);
         } else {
-            frame = func_0021cca0(analyzeAtlas, work->ailment + 0x16);
+            frame = bpTexGetFrame(analyzeAtlas, work->ailment + 0x16);
         }
         setSkills = &rwGlobals.device.setRenderState;
-        raster = func_0021cce0(frame);
+        raster = bpTexGetFrameRaster(frame);
         (*setSkills)(rwRENDERSTATETEXTURERASTER, raster);
         RwIm2DRenderTriangle(work->ailmentIcon.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->ailmentIcon.vertices, 4, 0, 2, 3);
-        raster = func_0021cce0(func_0021cca0(analyzeAtlas, 0x23));
+        raster = bpTexGetFrameRaster(bpTexGetFrame(analyzeAtlas, 0x23));
         (*setSkills)(rwRENDERSTATETEXTURERASTER, raster);
         for (i = 0; i < 8; i++) {
             RwIm2DVertex* leftVertices;
@@ -1511,7 +1511,7 @@ void bsaMain00213e80(BsaWork* work)
             RwIm2DRenderTriangle(leftVertices, 4, 0, 1, 2);
             RwIm2DRenderTriangle(leftVertices, 4, 0, 2, 3);
         }
-        raster = func_0021cce0(func_0021cca0(analyzeAtlas, 0x25));
+        raster = bpTexGetFrameRaster(bpTexGetFrame(analyzeAtlas, 0x25));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         for (i = 0; i < 8; i++) {
             RwIm2DVertex* rightVertices;
@@ -1527,9 +1527,9 @@ void bsaMain00213e80(BsaWork* work)
                 RwIm2DVertex* iconVertices;
                 s16* iconFrame;
                 iconFrame = &work->skillFrame[i];
-                frame = func_0021cca0(
+                frame = bpTexGetFrame(
                     skillAtlas, *iconFrame);
-                raster = func_0021cce0(frame);
+                raster = bpTexGetFrameRaster(frame);
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
                 iconVertices = work->skillIcons[i].vertices;
                 RwIm2DRenderTriangle(iconVertices, 4, 0, 1, 2);
@@ -1542,7 +1542,7 @@ void bsaMain00213e80(BsaWork* work)
             }
         } else {
             for (i = 0; i < 8; i++) {
-                raster = func_0021cce0(func_0021cca0(analyzeAtlas, 0x32));
+                raster = bpTexGetFrameRaster(bpTexGetFrame(analyzeAtlas, 0x32));
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
                 vertices = work->skillsHidden[i].start.vertices;
                 RwIm2DRenderTriangle(vertices, 4, 0, 1, 2);
@@ -1587,6 +1587,8 @@ void bsaMainReleaseVoiceResource(BsaWork* work)
     }
 }
 
+/* Atlas frame of a skill/affinity type icon.
+ * Maps a type 1..0x16 to analyze-atlas frame 0xa + type - 1 (table of the bpResGetTexture(2) frames). */
 // FUN_00215830
 BpTexFrameData* bsaMain00215830(u32 type)
 {
@@ -1670,9 +1672,9 @@ BpTexFrameData* bsaMain00215830(u32 type)
             K_ASSERT(0, 0x76d);
             break;
         }
-        return func_0021cca0(table, frame);
+        return bpTexGetFrame(table, frame);
     case 0x17:
-        return func_0021cca0(table, 0x3b);
+        return bpTexGetFrame(table, 0x3b);
     default:
         K_ASSERT(0, 0x778);
         return 0;

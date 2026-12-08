@@ -165,22 +165,22 @@ struct GcPoseController
 typedef char GcPoseController_size_must_be_0x70[
     sizeof(GcPoseController) == 0x70 ? 1 : -1];
 /* Callers hold the vectors as float[3], RwV3d or raw bytes, and pass the position or the rotation controller alike. */
-void gcPose0024f960(void* pose, void* output);
+void gcPoseGetPosition(void* pose, void* output);
 void gcPose0024f090(void* node);
-void gcPose0024f9f0(void* node, const void* source);
-void func_0024da60(void* node);
+void gcPoseSetPosition(void* node, const void* source);
+void gcPoseRegister(void* node);
 RwV3d* gcPose0024faa0(void* pose);
-void gcPose0024fba0(GcPoseController *pose, RtQuat *rotation);
+void gcPoseGetRotation(GcPoseController *pose, RtQuat *rotation);
 void func_0024db90(void);
 void func_0024dc10(void);
-void func_0024da20(void);
+void gcPoseShutdown(void);
 void gcPose0024fe00(GcPoseController* pose);
 void gcPose00250ef0(GcPoseController *pose, float scale);
 void gcPoseProjectToScreen(float* output, const RwV3d* input);
 void gcPose0024fd10(GcPoseController* pose);
 void gcPose0024f2c0(GcPoseController* pose, f32 value);
 void gcPose0024faf0(GcPoseController* pose, RwV3d* position);
-void gcPose0024fc40(GcPoseController* pose, RtQuat* rotation);
+void gcPoseSetRotation(GcPoseController* pose, RtQuat* rotation);
 void gcPose0024fda0(GcPoseController* pose);
 /* The three translation starters take a position controller (the asserts want type 0 and mode 3) and the frame count unsigned: callers pass
  * the u32 duration of a card action, which retail loads after the position argument without a conversion. */
@@ -195,7 +195,7 @@ extern GcPoseManager* gGcPoseManager;    // 007ce340
 /* The controllers are polymorphic: a position controller is 0x64 bytes (SflCardNode keeps three in a row), a rotation controller is a full
  * GcPoseController (0x70), and the list/queue routines below serve both, so their parameter is the untyped controller pointer. The
  * position-only starters take the GcPosePositionController. */
-void func_0024daf0(void* node);
+void gcPoseUnregister(void* node);
 void bpTut00251030(void* node);
 void func_0024dc90(void* camera);
 void gcPose00250480(GcPosePositionController* pose);

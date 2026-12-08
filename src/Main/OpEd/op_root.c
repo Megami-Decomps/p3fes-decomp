@@ -69,14 +69,14 @@ void func_00269f50(void);
 void opMenuDrawTitleRasters(void);
 void opWait0026e000(void);
 void opMenuDrawTitleSprite(void);
-void opTitle00268e20(void);
+void opTitleDraw(void);
 void func_002720c0(void);
 void H_Snd_StopBgm(void);
 void opResDestroyTitle(void);
 void opWait0026ebf0(void);
 void opMenu0026da10(void);
 void opLogo00269d10(void);
-void opTitle002673f0(void);
+void opTitleShutdown(void);
 void opWait0026dd60(void);
 void opMenu0026a280(void);
 void func_00271d70(void);
@@ -93,7 +93,7 @@ void opRes00266dc0(void);
 void func_002692d0(void);
 void func_0026e780(void);
 u32 opWait0026ee80(void);
-u32 opTitle00269640(void);
+u32 opTitleIsReady(void);
 u32 opWait0026ee30(void);
 void func_00271c10(void);
 void opTitle002695b0(void);
@@ -109,7 +109,7 @@ void func_00271db0(void);
 u32 func_00271e70(void);
 void opMenu0026dbd0(void);
 void func_00269d50(void);
-void func_00267430(void);
+void opTitleUpdate(void);
 void func_0026ddc0(void);
 void func_0026a2c0(void);
 void func_00271ec0(void);
@@ -211,7 +211,7 @@ void opRoot00265030(void)
             }
             break;
         case 8:
-            if (opWait0026ee80() != 0 && opTitle00269640() != 0 && opWait0026ee30() != 0)
+            if (opWait0026ee80() != 0 && opTitleIsReady() != 0 && opWait0026ee30() != 0)
             {
                 if (HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, OPROOT_TITLE_BUTTONS))
                 {
@@ -509,7 +509,7 @@ void opRoot00265030(void)
         }
         opResUpdate();
         func_00269d50();
-        func_00267430();
+        opTitleUpdate();
         func_0026ddc0();
         func_0026a2c0();
         func_00271ec0();
@@ -613,7 +613,7 @@ void* opRoot00265e30(KwlnTask* task)
         if (work->mode != 0xb)
         {
             opMenuDrawTitleSprite();
-            opTitle00268e20();
+            opTitleDraw();
         }
         func_002720c0();
     }
@@ -626,7 +626,7 @@ void opRoot00265ef0(KwlnTask* task)
 
     K_ASSERT(sOpRoot != NULL, 0x9a);
     opLogo00269d10();
-    opTitle002673f0();
+    opTitleShutdown();
     opWait0026dd60();
     opMenu0026a280();
     func_00271d70();

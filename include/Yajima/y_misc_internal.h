@@ -695,7 +695,7 @@ typedef struct YMapMemberWork {
     RwRGBA color3[2];           /* 0x444 */
     YSpriteRect cursorRect[2];  /* 0x44c */
     YajimaVec2 pos3[2];         /* 0x46c */
-    void *effect;               /* 0x47c title mesh (opTitle00269690) */
+    void *effect;               /* 0x47c title mesh (opTitleCreateMesh) */
     s32 frame;                  /* 0x480 */
     YMapTrio trio[3];           /* 0x484 */
     s8 trioDelay[3];            /* 0x496 */

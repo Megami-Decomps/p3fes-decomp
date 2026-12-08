@@ -29,6 +29,9 @@ typedef struct BpRushFrame
 
 
 
+/* Set up the rush prompt quads and spinner.
+ * Asserts gBpRushWork (retail assert file bp_rush.c), sets the main quad and the 7 spinner quads to rush raster
+ * frames 0/1 (bsRootGetRushRaster), visibilities and spinFrame to 0, bpRushUpdateGeometry. */
 // FUN_0025CF20
 void FUN_0025cf20(void)
 {
@@ -44,12 +47,12 @@ void FUN_0025cf20(void)
     }
     dialog = gBpRushWork;
     resource = bsRootGetRushRaster();
-    image = func_0021cca0(resource, 0);
-    func_0021d3b0(&dialog->mainQuad, image);
-    resource = func_0021cca0(resource, 1);
+    image = bpTexGetFrame(resource, 0);
+    bpTexSetQuadFrame(&dialog->mainQuad, image);
+    resource = bpTexGetFrame(resource, 1);
     for (i = 0; i < 7; i++)
     {
-        func_0021d3b0(&dialog->spinnerQuads[i], resource);
+        bpTexSetQuadFrame(&dialog->spinnerQuads[i], resource);
     }
     dialog->mainVisibility = 0;
     dialog->spinnerVisibility = 0;
@@ -128,21 +131,21 @@ void bpRushUpdateGeometry(void)
     scaleX = (f32)work->mainVisibility / 16.0f;
     scaleY = (f32)work->spinnerVisibility / 10.0f;
 
-    frame = func_0021cca0(texture, 0);
+    frame = bpTexGetFrame(texture, 0);
     rect[0] = 41.0f;
     rect[1] = 379.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(work->mainQuad.vertices, rect);
+    bpTexSetQuadRect(work->mainQuad.vertices, rect);
 
     color.r = 0xff;
     color.g = 0xff;
     color.b = 0xff;
     colorValue = scaleX * 255.0f;
     color.a = (u8)colorValue;
-    func_0021d950(work->mainQuad.vertices, &color.r);
+    bpTexSetQuadColor(work->mainQuad.vertices, &color.r);
     spin = (f32)work->spinFrame / 10.0f;
-    frame = func_0021cca0(texture, 1);
+    frame = bpTexGetFrame(texture, 1);
     i = 0;
     angleBase = 6.2831855f * spin;
     width = scaleX * scaleY * 20.0f;
@@ -156,13 +159,13 @@ void bpRushUpdateGeometry(void)
         rect[1] = ((366.0f + sine) + 13.0f) + 4.0f;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(quad, rect);
+        bpTexSetQuadRect(quad, rect);
 
         color.r = 0xff;
         color.g = 0xff;
         color.b = 0xff;
         color.a = (u8)alpha;
-        func_0021d950(quad, &color.r);
+        bpTexSetQuadColor(quad, &color.r);
         i = i + 1;
     }
 }
@@ -189,7 +192,7 @@ void bpRushDraw(void)
         RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
-        raster = func_0021cce0(func_0021cca0(context, 1));
+        raster = bpTexGetFrameRaster(bpTexGetFrame(context, 1));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         RpSkyRenderStateSet(3, (void*)0x71801);
         RpSkyRenderStateSet(2, (void*)0x48);
@@ -198,7 +201,7 @@ void bpRushDraw(void)
             RwIm2DRenderTriangle(quadVertices, 4, 0, 1, 2);
             RwIm2DRenderTriangle(quadVertices, 4, 0, 2, 3);
         }
-        raster = func_0021cce0(func_0021cca0(context, 0));
+        raster = bpTexGetFrameRaster(bpTexGetFrame(context, 0));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);

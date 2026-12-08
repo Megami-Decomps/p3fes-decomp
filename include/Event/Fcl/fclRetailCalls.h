@@ -9,7 +9,7 @@ void sdkSndStartStream(s32 bank, s32 cue, s32 variant, s32 pan);
  * signed halfword ID and a byte count. The callee narrows the ID itself
  * at 00170C28-00170C2C (and again on the alternate path at 00170C50). */
 u32 func_00170c00();
-u16 FUN_00175410(void);
+u16 datPersonaGetHeroStockCapacity(void);
 /* Some retail Fcl callers forward a word return value without a width conversion. */
 u32 FUN_003c7430();
 

@@ -627,7 +627,7 @@ struct BattlePanelWork
 extern void func_00208f60(void);
 extern void func_00209a00(void* dst, s32 capacity, s32 value, const f32* origin, f32 scale);
 
-/* 0x14 bytes. Frame info of an atlas entry (func_0021cca0 result). */
+/* 0x14 bytes. Frame info of an atlas entry (bpTexGetFrame result). */
 typedef struct BausFrame
 {
     u32 unk_00; // 0x00
@@ -640,7 +640,7 @@ extern void func_00209940(void* dst, s32 capacity, s32 value);
 extern RwRaster* func_00209c00(void);
 
 // FUN_00208ad0
-void func_00208ad0(void* work)
+void bausInit(void* work)
 {
     K_ASSERT(gBattlePanelWork == NULL, 0x4e);
     *(u32*)work = 0;
@@ -648,13 +648,16 @@ void func_00208ad0(void* work)
 }
 
 // FUN_00208b20
-void func_00208b20(void)
+void bausShutdown(void)
 {
     gBattlePanelWork = NULL;
 }
 
 #pragma push
 #pragma opt_loop_invariants on
+/* Build the rows of the baus panel (one per unit of the battle order).
+ * Lists the units of the battle order (btlOrderGetUnitByIdx) and, per living unit, creates a row with the HP bar
+ * (datCalcGetHp/datCalcGetMaxHp) and turn digits, then func_00208f60. */
 // FUN_00208B30
 void func_00208b30(void)
 {
@@ -720,7 +723,7 @@ void func_00208b30(void)
             }
         }
         K_ASSERT(row->count != 0, 0xaa);
-        unit = func_001ff430(row->unitId);
+        unit = bpMiscFindUnitById(row->unitId);
         row->hp = datCalcGetHp(unit->datUnit);
         row->maxHp = datCalcGetMaxHp(unit->datUnit);
     }
@@ -731,13 +734,13 @@ void func_00208b30(void)
             if (turn == -1) {
                 func_00209940(&row->cells[j], 1, 1 - j);
             } else if (turn == 0) {
-                func_0021d3b0(&row->cells[j], func_0021cca0(turnAtlas, 0x46));
+                bpTexSetQuadFrame(&row->cells[j], bpTexGetFrame(turnAtlas, 0x46));
             } else {
                 func_00209940(&row->cells[j], 1, turn + 1);
             }
         }
-        func_0021d3b0(&row->quadB, func_0021cca0(turnAtlas, 1));
-        func_0021d3b0(&row->quadA, func_0021cca0(hpAtlas, 4));
+        bpTexSetQuadFrame(&row->quadB, bpTexGetFrame(turnAtlas, 1));
+        bpTexSetQuadFrame(&row->quadA, bpTexGetFrame(hpAtlas, 4));
     }
     func_00208f60();
     work->flags |= 1;
@@ -776,7 +779,7 @@ void func_00208f60(void)
     for (i = 0; i < work->rowCount; i++) {
         row = &work->rows[i];
         row->flags &= ~1u;
-        func_00280580(func_001ff430(row->unitId), &position);
+        func_00280580(bpMiscFindUnitById(row->unitId), &position);
         if (btlTargetFindInRange(&position, &screen) == 0) {
             row->flags |= 1;
         }
@@ -786,17 +789,17 @@ void func_00208f60(void)
             for (j = 0; j < row->count; j++) {
                 /* The second compare is dead, but retail emits both. */
                 if (row->values[j] == 0 && row->values[j] != -1) {
-                    frame = func_0021cca0(turnAtlas, 0x46);
+                    frame = bpTexGetFrame(turnAtlas, 0x46);
                     rect[0] = 39.0f + x;
                     rect[1] = (47.0f + y) - 3.0f;
                     rect[2] = (f32)frame->width;
                     rect[3] = (f32)frame->height;
-                    func_0021d8e0(&row->cells[j], rect);
+                    bpTexSetQuadRect(&row->cells[j], rect);
                     color[0] = 0xff;
                     color[1] = 0xff;
                     color[2] = 0xff;
                     color[3] = 0xff;
-                    func_0021d950(&row->cells[j], color);
+                    bpTexSetQuadColor(&row->cells[j], color);
                 } else {
                     /* A row holds at most two cells, so scale and origin are always set by one of the cases. */
                     switch (j) {
@@ -824,22 +827,22 @@ void func_00208f60(void)
                     } else {
                         func_00209a00(&row->cells[j], 1, row->values[j] + 1, origin, scale);
                     }
-                    func_0021d950(&row->cells[j], color);
+                    bpTexSetQuadColor(&row->cells[j], color);
                 }
             }
-            frame = func_0021cca0(turnAtlas, 1);
+            frame = bpTexGetFrame(turnAtlas, 1);
             rect[0] = 55.0f + x;
             rect[1] = 55.0f + y;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            func_0021d8e0(&row->quadB, rect);
+            bpTexSetQuadRect(&row->quadB, rect);
             color[0] = 0xff;
             color[1] = 0xff;
             color[2] = 0xff;
             color[3] = (u8)opaque;
-            func_0021d950(&row->quadB, color);
-            frame = func_0021cca0(hpAtlas, 4);
-            func_0021cd00(frame, uv);
+            bpTexSetQuadColor(&row->quadB, color);
+            frame = bpTexGetFrame(hpAtlas, 4);
+            bpTexGetFrameUv(frame, uv);
             ratio = (f32)row->hp / (f32)row->maxHp;
             span = uv[2] - uv[0];
             span *= ratio;
@@ -852,12 +855,12 @@ void func_00208f60(void)
             rect[1] = 55.0f + (4.0f + y);
             rect[2] = (f32)frame->width * ratio;
             rect[3] = (f32)frame->height;
-            func_0021d8e0(&row->quadA, rect);
+            bpTexSetQuadRect(&row->quadA, rect);
             color[0] = 0xff;
             color[1] = 0xff;
             color[2] = 0xff;
             color[3] = (u8)opaque;
-            func_0021d950(&row->quadA, color);
+            bpTexSetQuadColor(&row->quadA, color);
         }
     }
 }
@@ -884,6 +887,8 @@ void func_00209540(void)
     }
 }
 
+/* Draw the baus panel rows.
+ * Sets the render states and draws each row (frame 1 background, digits, bars) when flags & 1. */
 // FUN_002095a0
 void func_002095a0(void)
 {
@@ -912,14 +917,14 @@ void func_002095a0(void)
             {
                 void* frame;
 
-                frame = func_0021cca0(texture1, 1);
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+                frame = bpTexGetFrame(texture1, 1);
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
                 RpSkyRenderStateSet(3, (void*)0x717fb);
                 RpSkyRenderStateSet(2, (void*)0x44);
                 RwIm2DRenderTriangle(row->quadB.vertices, 4, 0, 1, 2);
                 RwIm2DRenderTriangle(row->quadB.vertices, 4, 0, 2, 3);
                 RwRenderStateSet(
-                    rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(texture5, 4)));
+                    rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(texture5, 4)));
                 RpSkyRenderStateSet(3, (void*)0x717fb);
                 RpSkyRenderStateSet(2, (void*)0x44);
                 RwIm2DRenderTriangle(row->quadA.vertices, 4, 0, 1, 2);
@@ -934,7 +939,7 @@ void func_002095a0(void)
 
                 if ((value == 0) && (value != -1)) {
                     RwRenderStateSet(
-                        rwRENDERSTATETEXTURERASTER, func_0021cce0(func_0021cca0(texture1, 0x46)));
+                        rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(texture1, 0x46)));
                 } else {
                     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_00209c00());
                 }
@@ -946,6 +951,8 @@ void func_002095a0(void)
     }
 }
 
+/* Set the digit sprites of a number.
+ * sprintf("%d"), asserts capacity >= length and sets one digit sprite per character through func_00209ba0. */
 // FUN_00209940
 void func_00209940(void* destination, s32 capacity, s32 value)
 {
@@ -1000,6 +1007,9 @@ void func_00209940(void* destination, s32 capacity, s32 value)
 
 
 
+/* Lay out the digit sprites of a number.
+ * sprintf("%d"), per digit layout rect origin.x + (length - 1 - i) * 15 with the digit frame (value + 0x2e) scaled,
+ * zero-size rects for the unused slots. */
 // FUN_00209a00
 void func_00209a00(void* destination, s32 capacity, s32 value, const f32* origin, f32 scale)
 {
@@ -1015,19 +1025,19 @@ void func_00209a00(void* destination, s32 capacity, s32 value, const f32* origin
     length = strlen(digits);
     K_ASSERT(capacity >= length, 0x1de);
     for (i = 0; i < length; i++) {
-        frame = (BausFrame*)func_0021cca0(texture, value + 0x2e);
+        frame = (BausFrame*)bpTexGetFrame(texture, value + 0x2e);
         layout[0] = origin[0] + (f32)((length - 1 - i) * 15);
         layout[1] = origin[1];
         layout[2] = (f32)frame->width * scale;
         layout[3] = (f32)frame->height * scale;
-        func_0021d8e0((u8*)destination + (i << 8), layout);
+        bpTexSetQuadRect((u8*)destination + (i << 8), layout);
     }
     for (; length < capacity; length++) {
         layout[0] = origin[0];
         layout[1] = origin[1];
         layout[2] = 0.0f;
         layout[3] = 0.0f;
-        func_0021d8e0((u8*)destination + (length << 8), layout);
+        bpTexSetQuadRect((u8*)destination + (length << 8), layout);
     }
 }
 
@@ -1038,8 +1048,8 @@ void func_00209ba0(void* destination, s32 digit)
     void* frame;
 
     texture = bpResGetTexture(1);
-    frame = func_0021cca0(texture, digit + 0x2e);
-    func_0021d3b0(destination, frame);
+    frame = bpTexGetFrame(texture, digit + 0x2e);
+    bpTexSetQuadFrame(destination, frame);
 }
 
 /*
@@ -1050,7 +1060,7 @@ void func_00209ba0(void* destination, s32 digit)
 // FUN_00209c00
 RwRaster* func_00209c00(void)
 {
-    return func_0021cce0(func_0021cca0(bpResGetTexture(1), 0x2e));
+    return bpTexGetFrameRaster(bpTexGetFrame(bpResGetTexture(1), 0x2e));
 }
 
 // FUN_00209c40

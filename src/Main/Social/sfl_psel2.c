@@ -14,8 +14,8 @@
 
 
 
-extern void func_0021d8e0(void* destination, const f32* rect);
-extern void func_0021d950(void* destination, const u8* color);
+extern void bpTexSetQuadRect(void* destination, const f32* rect);
+extern void bpTexSetQuadColor(void* destination, const u8* color);
 
 
 
@@ -45,22 +45,22 @@ void sflPsel00260a50(void)
     K_ASSERT(gSflPsel2Work != NULL, 0x57);
     work = gSflPsel2Work;
     texture = sflResGetPersonaChangeSprite();
-    frame = func_0021cca0(texture, 0x34);
-    func_0021d3b0(work->quad34, frame);
+    frame = bpTexGetFrame(texture, 0x34);
+    bpTexSetQuadFrame(work->quad34, frame);
     timer = func_0021ea00(0x1e);
-    func_0021eac0(work->quad34, timer);
-    frame = func_0021cca0(texture, 0x35);
-    func_0021d3b0(work->quad35, frame);
+    bpTexSetQuadDepth(work->quad34, timer);
+    frame = bpTexGetFrame(texture, 0x35);
+    bpTexSetQuadFrame(work->quad35, frame);
     timer = func_0021ea00(0x1e);
-    func_0021eac0(work->quad35, timer);
-    frame = func_0021cca0(texture, 0x36);
-    func_0021d3b0(work->quad36, frame);
+    bpTexSetQuadDepth(work->quad35, timer);
+    frame = bpTexGetFrame(texture, 0x36);
+    bpTexSetQuadFrame(work->quad36, frame);
     timer = func_0021ea00(0x1e);
-    func_0021eac0(work->quad36, timer);
-    frame = func_0021cca0(texture, 0x3a);
-    func_0021d3b0(work->quad3a, frame);
+    bpTexSetQuadDepth(work->quad36, timer);
+    frame = bpTexGetFrame(texture, 0x3a);
+    bpTexSetQuadFrame(work->quad3a, frame);
     timer = func_0021ea00(0x32);
-    func_0021eac0(work->quad3a, timer);
+    bpTexSetQuadDepth(work->quad3a, timer);
     timer = func_0021ea00(0x32);
     /* Initialize the three overlay vertices to the same depth. */
     work->tri[0].u.els.scrVertex.z = timer;
@@ -175,7 +175,7 @@ void sflPselDrawScreen(void)
     RwIm2DRenderTriangle(work->bg0, 4, 0, 2, 3);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, TRUE);
-    raster = func_0021cce0(func_0021cca0(sprites, 0x3a));
+    raster = bpTexGetFrameRaster(bpTexGetFrame(sprites, 0x3a));
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
     RwIm2DRenderTriangle(work->quad3a, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->quad3a, 4, 0, 2, 3);
@@ -216,15 +216,15 @@ void sflPselDrawScreen(void)
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, TRUE);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, TRUE);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
-        raster = func_0021cce0(func_0021cca0(sprites, 0x34));
+        raster = bpTexGetFrameRaster(bpTexGetFrame(sprites, 0x34));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         RwIm2DRenderTriangle(work->quad34, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->quad34, 4, 0, 2, 3);
-        raster = func_0021cce0(func_0021cca0(sprites, 0x35));
+        raster = bpTexGetFrameRaster(bpTexGetFrame(sprites, 0x35));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         RwIm2DRenderTriangle(work->quad35, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->quad35, 4, 0, 2, 3);
-        raster = func_0021cce0(func_0021cca0(sprites, 0x36));
+        raster = bpTexGetFrameRaster(bpTexGetFrame(sprites, 0x36));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         RwIm2DRenderTriangle(work->quad36, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->quad36, 4, 0, 2, 3);
@@ -258,7 +258,7 @@ void sflPselDrawFrame(void)
     sprites = sflResGetPersonaChangeSprite();
 
     /* item quad */
-    frame = func_0021cca0(sprites, 0x34);
+    frame = bpTexGetFrame(sprites, 0x34);
     width = frame->width;
     height = frame->height;
     switch (work->mode) {
@@ -291,15 +291,15 @@ void sflPselDrawFrame(void)
     }
     rect[2] = (f32)width;
     rect[3] = (f32)height;
-    func_0021d8e0(work->quad34, rect);
+    bpTexSetQuadRect(work->quad34, rect);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(work->quad34, color);
+    bpTexSetQuadColor(work->quad34, color);
 
     /* text quad */
-    frame = func_0021cca0(sprites, 0x35);
+    frame = bpTexGetFrame(sprites, 0x35);
     width = frame->width;
     height = frame->height;
     switch (work->mode) {
@@ -307,7 +307,7 @@ void sflPselDrawFrame(void)
         alpha = 1.0f;
         if (work->frame < 6) {
             t = (f32)work->frame / 6.0f;
-            refHeight = ((const BpTexFrameData*)func_0021cca0(sprites, 0x35))->height;
+            refHeight = ((const BpTexFrameData*)bpTexGetFrame(sprites, 0x35))->height;
             offset = 109.0f + (f32)refHeight;
             fromX = 23.0f + offset;
             fromY = 109.0f - offset;
@@ -333,15 +333,15 @@ void sflPselDrawFrame(void)
     }
     rect[2] = (f32)width;
     rect[3] = (f32)height;
-    func_0021d8e0(work->quad35, rect);
+    bpTexSetQuadRect(work->quad35, rect);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(work->quad35, color);
+    bpTexSetQuadColor(work->quad35, color);
 
     /* number quad */
-    frame = func_0021cca0(sprites, 0x36);
+    frame = bpTexGetFrame(sprites, 0x36);
     width = frame->width;
     height = frame->height;
     switch (work->mode) {
@@ -349,7 +349,7 @@ void sflPselDrawFrame(void)
         alpha = 1.0f;
         if (work->frame < 6) {
             t = (f32)work->frame / 6.0f;
-            refHeight = ((const BpTexFrameData*)func_0021cca0(sprites, 0x35))->height;
+            refHeight = ((const BpTexFrameData*)bpTexGetFrame(sprites, 0x35))->height;
             offset = 109.0f + (f32)refHeight;
             fromX = 116.0f + offset;
             fromY = 22.0f - offset;
@@ -375,12 +375,12 @@ void sflPselDrawFrame(void)
     }
     rect[2] = (f32)width;
     rect[3] = (f32)height;
-    func_0021d8e0(work->quad36, rect);
+    bpTexSetQuadRect(work->quad36, rect);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(work->quad36, color);
+    bpTexSetQuadColor(work->quad36, color);
 
     /* dark wedge behind the panel */
     switch (work->mode) {
@@ -434,13 +434,13 @@ void sflPselDrawFrame(void)
         }
         break;
     }
-    func_0021d890(work->bg0, rect);
-    func_0021eac0(work->bg0, func_0021ea00(0x32));
+    bpTexSetQuadCorners(work->bg0, rect);
+    bpTexSetQuadDepth(work->bg0, func_0021ea00(0x32));
     color[0] = 0;
     color[1] = 0;
     color[2] = 0;
     color[3] = 0;
-    func_0021d950(work->bg0, color);
+    bpTexSetQuadColor(work->bg0, color);
 
     /* two bands */
     switch (work->mode) {
@@ -486,13 +486,13 @@ void sflPselDrawFrame(void)
         }
         break;
     }
-    func_0021d890(work->bg1, rect);
-    func_0021eac0(work->bg1, func_0021ea00(0x23));
+    bpTexSetQuadCorners(work->bg1, rect);
+    bpTexSetQuadDepth(work->bg1, func_0021ea00(0x23));
     color[0] = 4;
     color[1] = 0x29;
     color[2] = 0x46;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(work->bg1, color);
+    bpTexSetQuadColor(work->bg1, color);
 
     switch (work->mode) {
     case 0:
@@ -523,24 +523,24 @@ void sflPselDrawFrame(void)
         rect[7] = -320.0f + edge + shift;
         break;
     }
-    func_0021d890(work->bg2, rect);
-    func_0021eac0(work->bg2, func_0021ea00(0x23));
+    bpTexSetQuadCorners(work->bg2, rect);
+    bpTexSetQuadDepth(work->bg2, func_0021ea00(0x23));
     color[0] = 0x4f;
     color[1] = 0xa4;
     color[2] = 0xff;
     color[3] = 0xff;
-    func_0021d950(work->bg2, color);
+    bpTexSetQuadColor(work->bg2, color);
 
     rect[0] = 0.0f;
     rect[1] = 0.0f;
     rect[2] = 640.0f;
     rect[3] = 448.0f;
-    func_0021d8e0(work->quad3a, rect);
+    bpTexSetQuadRect(work->quad3a, rect);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = 0xff;
-    func_0021d950(work->quad3a, color);
+    bpTexSetQuadColor(work->quad3a, color);
 
     work->tri[0].u.els.scrVertex.x = 517.0f;
     work->tri[0].u.els.scrVertex.y = 448.0f;

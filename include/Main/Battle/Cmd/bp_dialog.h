@@ -29,13 +29,13 @@ typedef char BpDialogWork_size_must_be_0x530[sizeof(BpDialogWork) == 0x530 ? 1 :
 /* The battle panel dialog's work: func_0025bdf0 (sfl_count.c) stores it, bp_dialog.c's functions work on it. */
 extern BpDialogWork* gBpDialogWork;         // 007ce368
 
-void bpDialog0025be00(void);
-void FUN_0025be60(u32 titleId, u32 yesId, u32 noId);
-void bpDialog0025c110(void);
-u32 bpDialog0025c190(void);
+void bpDialogShutdown(void);
+void bpDialogOpen(u32 titleId, u32 yesId, u32 noId);
+void bpDialogClose(void);
+u32 bpDialogIsAnswered(void);
 u32 bpDialog0025c1e0(void);
-void func_0025c220(void);
-void FUN_0025c9c0(void);
+void bpDialogUpdate(void);
+void bpDialogDraw(void);
 void FUN_0025cd30(void);
 void FUN_0025cdb0(FrFontLineLayout* node, f32 x, f32 y);
 void FUN_0025ce30(f32 x, f32 y, FrFontLineLayout* node);

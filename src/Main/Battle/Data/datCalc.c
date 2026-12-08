@@ -17,7 +17,7 @@
 
 extern f32 sqrtf(f32);
 extern void* func_00170e90(s16 itemId);
-/* W419 scenario prototype probe: datGetScenarioMode(void) changed FUN_00306e80
+/* W419 scenario prototype probe: datGetScenarioMode(void) changed datCalcGetUnitAffinity
  * nd2428/object4584 to nd2780/object4584; retained old-style declaration. */
 extern void datScriptSetCalculationResult(s32 value);
 s32 FUN_00300750(u16 pcId, u16 effect);
@@ -26,13 +26,13 @@ s8 FUN_00300f60(DatUnit* unit, u8 index);
 void FUN_00301030(DatUnit* unit, u8 index, s8 level);
 void FUN_00301150(DatUnit* unit, u8 index, s8 level);
 s8 FUN_00301230(DatUnit* unit, u8 buffIndex, s8 delta);
-void FUN_00301540(DatUnit* unit, u32 buffIndex);
-s8 FUN_00301750(DatUnit* unit, u32 buffIndex);
-u32 FUN_00305970(u16 skillId, DatUnit* source, DatUnit* target);
-u16 FUN_00308930(DatUnit* unit);
+void datCalcClearBuff(DatUnit* unit, u32 buffIndex);
+s8 datCalcGetBuffLevel(DatUnit* unit, u32 buffIndex);
+u32 datCalcRollBadStatus(u16 skillId, DatUnit* source, DatUnit* target);
+u16 datCalcGetAttackSkillId(DatUnit* unit);
 u16 datCalcGetSkillCardSkillId(u16 itemId);
 void datCalcInitializeCharacter(u16 characterId);
-extern f32 FUN_0030fdf0(u32 term, s32 parameter);
+extern f32 datScriptEvalTerm(u32 term, s32 parameter);
 // 3 bytes. Rate of one buff-level step (-1, 0, +1) from the table at gDatBuffRateTable.
 typedef struct DatCalcRateRow
 {
@@ -617,18 +617,18 @@ u8 FUN_00300b60(DatUnit* unit, u32 statId)
 
 
 // FUN_00300c90
-u8 FUN_00300c90(DatUnit* unit, u32 statId)
+u8 datCalcGetTotalStat(DatUnit* unit, u32 statId)
 {
     u8 value;
-    /* Retail's view in this function (config/retail_view_allowlist.txt): statId goes to func_001738d0 as the full word, with no andi 0xFFFF. */
-    extern u8 func_001738d0(u16 pcId, u32 statId);
+    /* Retail's view in this function (config/retail_view_allowlist.txt): statId goes to datPersonaGetStatWithEquipmentByPcId as the full word, with no andi 0xFFFF. */
+    extern u8 datPersonaGetStatWithEquipmentByPcId(u16 pcId, u32 statId);
 
     K_ASSERT((s32)(statId & 0xffff) >= 0 && (s32)(statId & 0xffff) < 5, 0x304);
     if ((unit->flags & UNIT_FLAG_ENEMY) != 0) {
         value = FUN_00300b60(unit, statId);
     } else {
         K_ASSERT(unit->id < 11, 0x30b);
-        value = func_001738d0(unit->id, statId);
+        value = datPersonaGetStatWithEquipmentByPcId(unit->id, statId);
     }
     if ((s32)value <= 0) {
         value = 1;
@@ -699,17 +699,17 @@ u32 FUN_00300e90(DatUnit* unit, u16 skillId)
   u32 badStatus;
   
   /* At 00300EA4, a1 carries bpcInitEntry's skill ID through unchanged. */
-  weaponKind = func_003082f0(NULL, skillId);
-  badStatus = FUN_003080c0(weaponKind);
+  weaponKind = datCalcGetSkillAttribute(NULL, skillId);
+  badStatus = datCalcGetElementBit(weaponKind);
   if ((badStatus & ELEMENT_MASK_NO_DAMAGE) == 0) {
     if ((badStatus & (UNIT_BADSTATUS_DISTRESS | UNIT_BADSTATUS_DIZZY | UNIT_BADSTATUS_FEAR)) != 0) {
-      buffLevel = FUN_00301750(unit, 0x11);
+      buffLevel = datCalcGetBuffLevel(unit, 0x11);
       if ('\0' < buffLevel) {
         return 1;
       }
     }
     else if ((badStatus & UNIT_BADSTATUS_ORGIA) == 0) {
-      buffLevel = FUN_00301750(unit, 0x12);
+      buffLevel = datCalcGetBuffLevel(unit, 0x12);
       if ('\0' < buffLevel) {
         return 1;
       }
@@ -744,6 +744,9 @@ s8 FUN_00300f60(DatUnit* unit, u8 index)
 
 
 
+/* Store a signed 4-bit buff level for a buff index.
+ * K_ASSERT(index < 0x15, level in -7..7), writes the 4-bit level (negative levels stored + 0xf) into
+ * DatUnit.buffLevels. */
 // FUN_00301030
 void FUN_00301030(DatUnit* unit, u8 index, s8 level)
 {
@@ -779,11 +782,11 @@ void FUN_00301150(DatUnit* unit, u8 index, s8 level)
     K_ASSERT(level >= 0, 0x456);
     offset = index >> 1;
     if (index & 1) {
-        value = unit->secondaryLevels[offset];
-        unit->secondaryLevels[offset] = (value & 0xf) | ((level & 0xf) << 4);
+        value = unit->buffTurns[offset];
+        unit->buffTurns[offset] = (value & 0xf) | ((level & 0xf) << 4);
     } else {
-        value = unit->secondaryLevels[offset];
-        unit->secondaryLevels[offset] = (value & 0xf0) | (level & 0xf);
+        value = unit->buffTurns[offset];
+        unit->buffTurns[offset] = (value & 0xf0) | (level & 0xf);
     }
 }
 
@@ -867,9 +870,9 @@ s8 FUN_00301230(DatUnit* unit, u8 buffIndex, s8 delta)
         }
         offset = halfIndex;
         if (odd) {
-            unit->secondaryLevels[offset] &= 15;
+            unit->buffTurns[offset] &= 15;
         } else {
-            unit->secondaryLevels[offset] &= 240;
+            unit->buffTurns[offset] &= 240;
         }
     } else {
         unit->buffFlags |= 1 << index;
@@ -881,8 +884,10 @@ s8 FUN_00301230(DatUnit* unit, u8 buffIndex, s8 delta)
 
 
 
+/* Remove one buff or debuff from a unit.
+ * Zeroes the buffLevels and buffTurns nibbles of buff `index` (< 0x11) and clears its bit in buffFlags. */
 // FUN_00301540
-void FUN_00301540(DatUnit* unit, u32 buffIndex)
+void datCalcClearBuff(DatUnit* unit, u32 buffIndex)
 {
     u16 offset;
     s32 index;
@@ -900,16 +905,16 @@ void FUN_00301540(DatUnit* unit, u32 buffIndex)
         K_ASSERT(index < 0x15, 0x455);
         offset = index >> 1;
         if ((index & 1) != 0) {
-            unit->secondaryLevels[offset] = unit->secondaryLevels[offset] & 0xf;
+            unit->buffTurns[offset] = unit->buffTurns[offset] & 0xf;
         } else {
-            unit->secondaryLevels[offset] = unit->secondaryLevels[offset] & 0xf0;
+            unit->buffTurns[offset] = unit->buffTurns[offset] & 0xf0;
         }
     }
     unit->buffFlags = unit->buffFlags & ~(1 << index);
 }
 
 // FUN_00301690
-void FUN_00301690(DatUnit* unit)
+void datCalcClearAllBuffs(DatUnit* unit)
 {
     u32 index;
 
@@ -927,8 +932,12 @@ void FUN_00301690(DatUnit* unit)
 
 
 
+/* Level of a buff index (-7..7), or 0/1 for the flag-only buffs 0x11..0x14.
+ * For index < 0x11 the signed buff level (same result as FUN_00300f60), for 0x11..0x14 whether the flag bit is set
+ * (0/1); the static inline datCalcGetBuffLevelOrFlag in datCalc.c is the same body (keep the inline's name, name the
+ * out-of-line copy ... */
 // FUN_00301750
-s8 FUN_00301750(DatUnit* unit, u32 buffIndex)
+s8 datCalcGetBuffLevel(DatUnit* unit, u32 buffIndex)
 {
     s8 level;
     u8 result;
@@ -986,6 +995,9 @@ static inline s8 datCalcGetBuffLevelOrFlag(DatUnit* unit, u8 buffIndex)
     return result;
 }
 
+/* Damage/hit multiplier of a unit's buff (Tarukaja/Rakukaja-type levels) for a skill.
+ * Float multiplier for buff index (asserts index < 0x15 and level in -1..1) by the unit's side (enemy or not) and the
+ * skill id, default 1.0. */
 // FUN_00301880
 f32 FUN_00301880(DatUnit* unit, u8 buffIndex, u16 skillId)
 {
@@ -1053,6 +1065,9 @@ f32 FUN_00301880(DatUnit* unit, u8 buffIndex, u16 skillId)
 
 
 
+/* Whether a unit has the buffs/debuffs selected by a flag mask (up/down pairs per stat).
+ * Flag mask of bit pairs (1 buff 0 up, 2 buff 0 down, 4 buff 1 up, 8 buff 1 down, 0x10/0x20 buff 2, 0x40/0x80 buff 3
+ * ...): returns whether the unit's level of that buff is > 0 or < 0 (FUN_00300f60). */
 // FUN_00301ca0
 u32 FUN_00301ca0(DatUnit* unit, u32 flags)
 {
@@ -1209,6 +1224,9 @@ u32 FUN_00301ca0(DatUnit* unit, u32 flags)
 
 
 
+/* Apply a buff level change to the buffs selected by a bit mask.
+ * For each set bit of `mask` calls FUN_00301230 for the buff index pair (+delta / -delta per pair of
+ * attack-defence-agility style buffs). */
 // FUN_00302380
 void FUN_00302380(DatUnit* unit, u32 mask, s8 delta)
 {
@@ -1412,8 +1430,11 @@ void FUN_00302380(DatUnit* unit, u32 mask, s8 delta)
 
 
 
+/* Apply the unit's queued buff clears.
+ * For every bit of DatUnit.buffClearFlags clears that buff's levels and flag (the field comment in datUnit.h says
+ * 'Buffs queued to be cleared (see datCalcApplyBuffClearQueue)'). */
 // FUN_00302c50
-void FUN_00302c50(DatUnit* unit)
+void datCalcApplyBuffClearQueue(DatUnit* unit)
 {
     u32 index;
     u32 mask;
@@ -1438,10 +1459,10 @@ void FUN_00302c50(DatUnit* unit)
 
 
 
-/* Read a signed secondary level from the indexed packed nibble. */
-static inline s8 datCalcGetSecondaryLevel(DatUnit *unit, u8 index)
+/* Read the turn counter of a buff from its packed nibble. */
+static inline s8 datCalcGetBuffTurns(DatUnit *unit, u8 index)
 {
-    /* Getters/setters accept 24 indices, so indices 16..23 reach past secondaryLevels into the next state field. */
+    /* Getters/setters accept 24 indices, so indices 16..23 reach past buffTurns into the next state field. */
     u16 offset;
     u8* packed;
     /* Retail converts to a signed byte where the two branches merge. */
@@ -1451,19 +1472,19 @@ static inline s8 datCalcGetSecondaryLevel(DatUnit *unit, u8 index)
     offset = index >> 1;
     if (index & 1)
     {
-        packed = &unit->secondaryLevels[offset];
+        packed = &unit->buffTurns[offset];
         level = (s8)(*packed >> 4);
     }
     else
     {
-        packed = &unit->secondaryLevels[offset];
+        packed = &unit->buffTurns[offset];
         level = (s8)(*packed & 15);
     }
     return (s8)level;
 }
 
-/* Update the indexed secondary-level nibble while retaining its neighbor. */
-static inline void datCalcSetSecondaryLevel(DatUnit *unit, u8 index, s8 level)
+/* Update the turn counter nibble of a buff while retaining its neighbor. */
+static inline void datCalcSetBuffTurns(DatUnit *unit, u8 index, s8 level)
 {
     u16 offset;
     u8 value;
@@ -1474,15 +1495,18 @@ static inline void datCalcSetSecondaryLevel(DatUnit *unit, u8 index, s8 level)
         K_Assert("datCalc.c", 0x456);
     offset = index >> 1;
     if (index & 1) {
-        value = unit->secondaryLevels[offset];
-        unit->secondaryLevels[offset] = (value & 0xf) | ((level & 0xf) << 4);
+        value = unit->buffTurns[offset];
+        unit->buffTurns[offset] = (value & 0xf) | ((level & 0xf) << 4);
     } else {
-        value = unit->secondaryLevels[offset];
-        unit->secondaryLevels[offset] = (value & 0xf0) | (level & 0xf);
+        value = unit->buffTurns[offset];
+        unit->buffTurns[offset] = (value & 0xf0) | (level & 0xf);
     }
 }
+/* Advance the turn counter of every active buff of a unit by one.
+ * For every buff index 0..0x10 that is active (level from FUN_00300f60, or the flag bit) raises its turn counter
+ * (DatUnit.buffTurns, an unsigned 4-bit counter capped at 15) by 1. */
 // FUN_00302D40
-void FUN_00302d40(u32 unit)
+void datCalcAdvanceBuffTurns(u32 unit)
 {
   s32 checked;
   u32 index;
@@ -1499,9 +1523,9 @@ void FUN_00302d40(u32 unit)
       u8 result = (((DatUnit*)unit)->buffFlags & (1U << checked)) != 0;
       active = result;
     }
-    level = datCalcGetSecondaryLevel((DatUnit *)unit, index);
+    level = datCalcGetBuffTurns((DatUnit *)unit, index);
     if (active != 0 && level < 15)
-      datCalcSetSecondaryLevel((DatUnit *)unit, index, level + 1);
+      datCalcSetBuffTurns((DatUnit *)unit, index, level + 1);
   }
 }
 
@@ -1509,8 +1533,11 @@ void FUN_00302d40(u32 unit)
 
 
 
+/* Index of a buff that has run out (its turn counter reached 3), or -1.
+ * Returns the first active buff index (0..0x10, skipping index 0xb) whose secondary level has reached 3 (indices 8
+ * and 9 expire at > 0), else -1. */
 // FUN_00302f50
-s8 FUN_00302f50(DatUnit* unit)
+s8 datCalcFindExpiredBuff(DatUnit* unit)
 {
     s32 checked;
     u32 index;
@@ -1527,7 +1554,7 @@ s8 FUN_00302f50(DatUnit* unit)
             u8 result = (unit->buffFlags & (1U << checked)) != 0;
             active = result;
         }
-        level = datCalcGetSecondaryLevel(unit, index);
+        level = datCalcGetBuffTurns(unit, index);
         if (active != 0 && index != 0xb) {
             switch (index) {
             case 8:
@@ -1571,7 +1598,7 @@ static inline s32 datCalcUnitHasEquipmentEffect(DatUnit* unit, u16 effect)
     return FUN_00300750(unit->id, effect);
 }
 
-/* Equipment effect count with the enemy short-circuit, expanded in place by FUN_00303130. */
+/* Equipment effect count with the enemy short-circuit, expanded in place by datCalcCalcDamage. */
 static inline u16 datCalcUnitCountEquipmentWithEffect(DatUnit* unit, u16 effect)
 {
     if (unit->flags & UNIT_FLAG_ENEMY)
@@ -1581,7 +1608,7 @@ static inline u16 datCalcUnitCountEquipmentWithEffect(DatUnit* unit, u16 effect)
     return datCalcCountEquipmentWithEffectById(unit->id, effect);
 }
 
-/* Physical condition of a party member (0 for enemies), expanded in place by FUN_00303130. */
+/* Physical condition of a party member (0 for enemies), expanded in place by datCalcCalcDamage. */
 static inline u16 datCalcUnitPhysicalCondition(DatUnit* unit)
 {
     if (unit->flags & UNIT_FLAG_ENEMY)
@@ -1591,22 +1618,26 @@ static inline u16 datCalcUnitPhysicalCondition(DatUnit* unit)
     return datGetPhysicalCondition((s16)unit->id);
 }
 
-/* measured: FUN_00303130 materialises the flag test as a 0/1 value before branching (sltu, xori); a plain
+/* measured: datCalcCalcDamage materialises the flag test as a 0/1 value before branching (sltu, xori); a plain
    `datGetFlag() == 0` branches on the raw result. Same idiom as bpe_main.c firstMessage. */
 static inline u32 datCalcFlagClear(s32 flag)
 {
     return !(datGetFlag(flag) != 0);
 }
 
-/* measured: FUN_00303130 adds the bonus after the percentage term (addu operand order); written inline the
+/* measured: datCalcCalcDamage adds the bonus after the percentage term (addu operand order); written inline the
    compiler puts the sign-extended bonus first (nd 11 -> 5). */
 static inline s32 datCalcAddBonus(s32 value, s32 bonus)
 {
     return value + bonus;
 }
 
+/* Calculate the damage or healing of one hit of a skill from a source unit on a target (per channel).
+ * The damage/heal calculation of a skill hit: (skillId, source, target, hitCount, outcome, hitKind, options, channel)
+ * with channel 1 = physical and 2 = magic terms, effect-kind switch (REDUCE_TO_POWER, ALL_OUT, HEAL_FORMULA ...),
+ * passives, buff multipliers ... */
 // FUN_00303130
-s32 FUN_00303130(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u16 outcome, u16 hitKind, s32 options, u8 channel)
+s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u16 outcome, u16 hitKind, s32 options, u8 channel)
 {
     s32 checkedSkill;
     f32 attack;
@@ -1691,10 +1722,10 @@ s32 FUN_00303130(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u1
         switch (gBtlSkillTable[skillId].unk_02)
         {
         case BTL_SKILL_DAMAGE_PHYSICAL:
-            healing = FUN_0030fc40(1, source, target, skillId, channel);
+            healing = datScriptRunFormula(1, source, target, skillId, channel);
             break;
         case BTL_SKILL_DAMAGE_MAGIC:
-            healing = FUN_0030fc40(3, source, target, skillId, channel);
+            healing = datScriptRunFormula(3, source, target, skillId, channel);
             break;
         default:
             K_Assert(__FILE__, 0x710);
@@ -1747,10 +1778,10 @@ s32 FUN_00303130(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u1
         switch (gBtlSkillTable[skillId].unk_02)
         {
         case BTL_SKILL_DAMAGE_PHYSICAL:
-            damage = FUN_0030fc40(1, source, target, skillId, channel);
+            damage = datScriptRunFormula(1, source, target, skillId, channel);
             break;
         case BTL_SKILL_DAMAGE_MAGIC:
-            damage = FUN_0030fc40(2, source, target, skillId, channel);
+            damage = datScriptRunFormula(2, source, target, skillId, channel);
             break;
         default:
             K_Assert(__FILE__, 0x759);
@@ -1793,7 +1824,7 @@ s32 FUN_00303130(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u1
         }
         break;
     case BTL_SKILL_EFFECT_ALL_OUT:
-        damage = datCalcAddBonus(FUN_0030fc40(15, source, target, skillId, channel), bonus);
+        damage = datCalcAddBonus(datScriptRunFormula(15, source, target, skillId, channel), bonus);
         if (damage <= 0)
         {
             damage = 1;
@@ -1806,7 +1837,7 @@ s32 FUN_00303130(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u1
     }
     if (fixed == 0 && damage > 0 && !(options & 1))
     {
-        rawElement = func_003082f0(source, skillId);
+        rawElement = datCalcGetSkillAttribute(source, skillId);
         switch (gBtlSkillTable[skillId].unk_02)
         {
         case BTL_SKILL_DAMAGE_PHYSICAL:
@@ -1872,7 +1903,7 @@ s32 FUN_00303130(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u1
             source->passiveTrigger = 0x121f;
             passive *= 2.0f;
         }
-        if (FUN_003088b0(skillId) && !(source->flags & 4))
+        if (datCalcIsWeaponSkill(skillId) && !(source->flags & 4))
         {
             switch (datCalcGetHeldWeaponType(source) & 0xff)
             {
@@ -1916,7 +1947,7 @@ s32 FUN_00303130(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u1
                 break;
             }
         }
-        if (!FUN_003088b0(skillId))
+        if (!datCalcIsWeaponSkill(skillId))
         {
             switch (gBtlSkillTable[skillId].unk_02)
             {
@@ -2079,7 +2110,7 @@ s32 FUN_00303130(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u1
             }
             break;
         }
-        if (FUN_003088b0(skillId) && (target->flags & 4) && !(source->flags & 4))
+        if (datCalcIsWeaponSkill(skillId) && (target->flags & 4) && !(source->flags & 4))
         {
             K_ASSERT(target->id < 0x150, 0x89b);
             switch (gBtlEnemyDataTable[target->id].unk_02)
@@ -2482,13 +2513,16 @@ s32 FUN_00303130(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u1
 #pragma opt_lifetimes reset
 /* The status ailments a skill inflicts on the target (0 when it fails): the skill's status mask, or one random bit of
  * it for type 3, then the chance roll with the target's resistance, its condition and the user's boost skills. */
-/* measured: FUN_00305970 with opt_loop_invariants on: the constant 1 of `1 << index` is loaded before the
+/* measured: datCalcRollBadStatus with opt_loop_invariants on: the constant 1 of `1 << index` is loaded before the
  * status-choice loop (20 edits without it). The skill record is written out at each use: the type compared twice in
  * one condition is what gives retail's `(table + 0x18) + offset` address at 00305a94. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Roll whether a skill inflicts its bad status on the target.
+ * Chance of inflicting a bad status: rate = datScriptRunFormula(0x10), element/resistance from
+ * datCalcGetUnitAffinity, passives and buffs, then datCalcRand. */
 // FUN_00305970
-u32 FUN_00305970(u16 skillId, DatUnit* source, DatUnit* target)
+u32 datCalcRollBadStatus(u16 skillId, DatUnit* source, DatUnit* target)
 {
     f32 multiplier;
     s32 rate;
@@ -2535,7 +2569,7 @@ u32 FUN_00305970(u16 skillId, DatUnit* source, DatUnit* target)
             break;
         }
         element = FUN_00308120(skillId, statuses);
-        resistance = FUN_00306e80(target, element);
+        resistance = datCalcGetUnitAffinity(target, element);
         switch ((s16)element)
         {
         case 4:
@@ -2581,7 +2615,7 @@ u32 FUN_00305970(u16 skillId, DatUnit* source, DatUnit* target)
                 multiplier *= 1.5f;
             }
         }
-        element = func_003082f0(source, skillId);
+        element = datCalcGetSkillAttribute(source, skillId);
         switch (element)
         {
         case 10:
@@ -2648,7 +2682,7 @@ u32 FUN_00305970(u16 skillId, DatUnit* source, DatUnit* target)
     }
     else
     {
-        rate = FUN_0030fc40(0x10, source, target, skillId, statuses);
+        rate = datScriptRunFormula(0x10, source, target, skillId, statuses);
         rate = (s32)(rate * multiplier);
         if (rate > 99)
         {
@@ -2695,7 +2729,7 @@ u32 FUN_00306020(u16 skillId, DatUnit* attackerUnit, DatUnit* targetUnit, u16 ou
     type = gBtlSkillTable[skillId].type;
     if (type != 1 && type != 3)
     {
-        if (FUN_003088b0(skillId) != 0 && (targetUnit->bad & UNIT_BADSTATUS_STATUS_MASK) == 0)
+        if (datCalcIsWeaponSkill(skillId) != 0 && (targetUnit->bad & UNIT_BADSTATUS_STATUS_MASK) == 0)
         {
             if ((attackerUnit->flags & UNIT_FLAG_ENEMY) != 0)
             {
@@ -2710,52 +2744,52 @@ u32 FUN_00306020(u16 skillId, DatUnit* attackerUnit, DatUnit* targetUnit, u16 ou
             switch (effect)
             {
             case 0x31:
-                return FUN_00305970(SKILL_CHARM_LOW, attackerUnit, targetUnit);
+                return datCalcRollBadStatus(SKILL_CHARM_LOW, attackerUnit, targetUnit);
             case 0x32:
-                return FUN_00305970(SKILL_CHARM_MED, attackerUnit, targetUnit);
+                return datCalcRollBadStatus(SKILL_CHARM_MED, attackerUnit, targetUnit);
             case 0x33:
-                return FUN_00305970(SKILL_CHARM_HIGH, attackerUnit, targetUnit);
+                return datCalcRollBadStatus(SKILL_CHARM_HIGH, attackerUnit, targetUnit);
             case 0x34:
-                return FUN_00305970(SKILL_DISTRESS_LOW, attackerUnit, targetUnit);
+                return datCalcRollBadStatus(SKILL_DISTRESS_LOW, attackerUnit, targetUnit);
             case 0x35:
-                return FUN_00305970(SKILL_DISTRESS_MED, attackerUnit, targetUnit);
+                return datCalcRollBadStatus(SKILL_DISTRESS_MED, attackerUnit, targetUnit);
             case 0x36:
-                return FUN_00305970(SKILL_DISTRESS_HIGH, attackerUnit, targetUnit);
+                return datCalcRollBadStatus(SKILL_DISTRESS_HIGH, attackerUnit, targetUnit);
             case 0x37:
-                return FUN_00305970(SKILL_PANIC_LOW, attackerUnit, targetUnit);
+                return datCalcRollBadStatus(SKILL_PANIC_LOW, attackerUnit, targetUnit);
             case 0x38:
-                return FUN_00305970(SKILL_PANIC_MED, attackerUnit, targetUnit);
+                return datCalcRollBadStatus(SKILL_PANIC_MED, attackerUnit, targetUnit);
             case 0x39:
-                return FUN_00305970(SKILL_PANIC_HIGH, attackerUnit, targetUnit);
+                return datCalcRollBadStatus(SKILL_PANIC_HIGH, attackerUnit, targetUnit);
             case 0x3a:
-                return FUN_00305970(SKILL_FEAR_LOW, attackerUnit, targetUnit);
+                return datCalcRollBadStatus(SKILL_FEAR_LOW, attackerUnit, targetUnit);
             case 0x3b:
-                return FUN_00305970(SKILL_FEAR_MED, attackerUnit, targetUnit);
+                return datCalcRollBadStatus(SKILL_FEAR_MED, attackerUnit, targetUnit);
             case 0x3c:
-                return FUN_00305970(SKILL_FEAR_HIGH, attackerUnit, targetUnit);
+                return datCalcRollBadStatus(SKILL_FEAR_HIGH, attackerUnit, targetUnit);
             case 0x3d:
-                return FUN_00305970(SKILL_RAGE_LOW, attackerUnit, targetUnit);
+                return datCalcRollBadStatus(SKILL_RAGE_LOW, attackerUnit, targetUnit);
             case 0x3e:
-                return FUN_00305970(SKILL_RAGE_MED, attackerUnit, targetUnit);
+                return datCalcRollBadStatus(SKILL_RAGE_MED, attackerUnit, targetUnit);
             case 0x3f:
-                return FUN_00305970(SKILL_RAGE_HIGH, attackerUnit, targetUnit);
+                return datCalcRollBadStatus(SKILL_RAGE_HIGH, attackerUnit, targetUnit);
             case 0x40:
-                return FUN_00305970(SKILL_POISON_LOW, attackerUnit, targetUnit);
+                return datCalcRollBadStatus(SKILL_POISON_LOW, attackerUnit, targetUnit);
             case 0x41:
-                return FUN_00305970(0xb0, attackerUnit, targetUnit);
+                return datCalcRollBadStatus(0xb0, attackerUnit, targetUnit);
             case 0x42:
-                return FUN_00305970(0xb1, attackerUnit, targetUnit);
+                return datCalcRollBadStatus(0xb1, attackerUnit, targetUnit);
             case 0xaa:
-                return FUN_00305970(0xb2, attackerUnit, targetUnit);
+                return datCalcRollBadStatus(0xb2, attackerUnit, targetUnit);
             case 0xab:
-                return FUN_00305970(0xb3, attackerUnit, targetUnit);
+                return datCalcRollBadStatus(0xb3, attackerUnit, targetUnit);
             case 0xac:
-                return FUN_00305970(0xb4, attackerUnit, targetUnit);
+                return datCalcRollBadStatus(0xb4, attackerUnit, targetUnit);
             }
         }
         return 0;
     }
-    result = FUN_00305970(skillId, attackerUnit, targetUnit);
+    result = datCalcRollBadStatus(skillId, attackerUnit, targetUnit);
     if ((targetUnit->bad & UNIT_BADSTATUS_STATUS_MASK) != 0 && (result & 0x180000) == 0)
     {
         result = 0;
@@ -2772,6 +2806,8 @@ u32 FUN_00306020(u16 skillId, DatUnit* attackerUnit, DatUnit* targetUnit, u16 ou
  * expanded inline, so the last two values they pass leave no trace in retail: the `0, 0` there is a placeholder, not a reading. */
 #pragma push
 #pragma auto_inline on
+/* Cure-skill status result of a skill hit.
+ * For BTL_SKILL_TYPE_CURE skills (statusRate must be >= 100) returns datCalcRollBadStatus's result, else 0. */
 // FUN_00306510
 u32 FUN_00306510(u16 skillId, DatUnit* attacker, DatUnit* target, u16 mode, u16 hitKind, u32 options)
 {
@@ -2787,7 +2823,7 @@ u32 FUN_00306510(u16 skillId, DatUnit* attacker, DatUnit* target, u16 mode, u16 
             result = 0;
         } else {
             K_ASSERT(gBtlSkillTable[skillId].statusRate >= 100, 0xc05);
-            result = FUN_00305970(skillId, attacker, target);
+            result = datCalcRollBadStatus(skillId, attacker, target);
         }
     }
     return result;
@@ -2798,6 +2834,9 @@ u32 FUN_00306510(u16 skillId, DatUnit* attacker, DatUnit* target, u16 mode, u16 
 
 
 
+/* Apply a skill's healing/status effect to a target (the camp menu use of a skill).
+ * Asserts the skill id, runs datCalcCalcDamage for channel 1 and 2, FUN_00306020 and FUN_00306510 and applies the
+ * results (datCalcSetBadStatus / ClearBadStatus / AddHp / AddSp) to the target. */
 // FUN_00306610
 u32 FUN_00306610(u16 skillId, DatUnit* user, DatUnit* target, u32 extra)
 {
@@ -2811,8 +2850,8 @@ u32 FUN_00306610(u16 skillId, DatUnit* user, DatUnit* target, u32 extra)
     if (user != NULL && target != NULL)
     {
         targetUnit = target;
-        firstHit = FUN_00303130(skillId, user, target, 1, 1, 1, extra, 1);
-        secondHit = FUN_00303130(skillId, user, target, 1, 1, 1, extra, 2);
+        firstHit = datCalcCalcDamage(skillId, user, target, 1, 1, 1, extra, 1);
+        secondHit = datCalcCalcDamage(skillId, user, target, 1, 1, 1, extra, 2);
         thirdHit = FUN_00306020(skillId, user, target, 1, 1, 0);
         specialFlags = FUN_00306510(skillId, user, target, 1, 0, 0);
         if (firstHit == 0 && secondHit == 0 && thirdHit == 0 && specialFlags == 0)
@@ -2841,6 +2880,9 @@ u32 FUN_00306610(u16 skillId, DatUnit* user, DatUnit* target, u32 extra)
 
 
 
+/* Whether using the skill on this target would have any effect.
+ * Runs the same calculations with the target's HP/SP and max values and returns whether the skill would change
+ * anything (full HP/SP -> no effect). */
 // FUN_003068d0
 u32 FUN_003068d0(u16 skillId, DatUnit* user, DatUnit* target, u32 extra)
 {
@@ -2867,8 +2909,8 @@ u32 FUN_003068d0(u16 skillId, DatUnit* user, DatUnit* target, u32 extra)
         userUnit = user;
         targetUnit = target;
 
-        firstHit = FUN_00303130(skillId, user, target, 1, 1, 1, extra, 1);
-        secondHit = FUN_00303130(skillId, user, target, 1, 1, 1, extra, 2);
+        firstHit = datCalcCalcDamage(skillId, user, target, 1, 1, 1, extra, 1);
+        secondHit = datCalcCalcDamage(skillId, user, target, 1, 1, 1, extra, 2);
         thirdHit = FUN_00306020(skillId, user, target, 1, 1, 0);
         specialFlags = FUN_00306510(skillId, user, target, 1, 0, 0);
 
@@ -2950,11 +2992,11 @@ FUN_00306bc0(u16 skillId, DatUnit* attacker, DatUnit* target, u32 mode, u32* out
   }
   if (attacker != NULL && target != NULL) {
     if (outPhys != NULL) {
-      result = FUN_00303130(skillId, attacker, target, 1, 1, 1, mode, 1);
+      result = datCalcCalcDamage(skillId, attacker, target, 1, 1, 1, mode, 1);
       *outPhys = result;
     }
     if (outMagic != NULL) {
-      result = FUN_00303130(skillId, attacker, target, 1, 1, 1, mode, 2);
+      result = datCalcCalcDamage(skillId, attacker, target, 1, 1, 1, mode, 2);
       *outMagic = result;
     }
     if (outSpecial != NULL) {
@@ -3014,8 +3056,11 @@ typedef struct DatAffinityRow
 } DatAffinityRow;
 extern DatAffinityRow* iGpffffb724;
 
+/* Affinity flags (weak, resist, null, repel, absorb) of a unit against an element.
+ * Affinity flags (AFFINITY_* weak / resist / null / repel / absorb) of a unit for an element index, from the passive
+ * skills, equipment effects and the enemy table. */
 // FUN_00306e80
-u32 FUN_00306e80(DatUnit* unit, s16 elementIndex)
+u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex)
 {
     s32 element;
     u32 affinity;
@@ -3420,7 +3465,7 @@ u32 FUN_00306e80(DatUnit* unit, s16 elementIndex)
 #pragma push
 #pragma auto_inline on
 // FUN_003080c0
-s32 FUN_003080c0(s16 badStatus)
+s32 datCalcGetElementBit(s16 badStatus)
 {
     K_ASSERT(badStatus < 0x13, 0xea8);
     return 1 << ((s32)badStatus + 1U);
@@ -3431,12 +3476,15 @@ s32 FUN_003080c0(s16 badStatus)
 
 
 
+/* Element id that stands for a bad status in affinity lookups.
+ * Maps a bad-status flag mask (1 Charm, 2 Distress, 4 Dizzy-panic ...) to the pseudo-element id (ELEMENT_CHARM,
+ * ELEMENT_DISTRESS, ELEMENT_PANIC ...) used for affinity lookups. */
 // FUN_00308120
 short FUN_00308120(short kind, int elementMask)
 {
   short result;
 
-  if ((kind != -1) && ((result = func_003082f0(NULL, kind)) == 8)) {
+  if ((kind != -1) && ((result = datCalcGetSkillAttribute(NULL, kind)) == 8)) {
     return 8;
   }
   switch (elementMask) {
@@ -3488,8 +3536,11 @@ short FUN_00308120(short kind, int elementMask)
 
 #pragma push
 #pragma auto_inline on
+/* Attribute (element) of a skill; weapon skills use the unit's weapon or attack skill.
+ * Attribute (element/damage kind) of a skill: for weapon skills (flags & 2) of a party member the equipped weapon's
+ * attr (func_00170d60), of an enemy its attack skill's, else gDatSkillAttrTable[skillId].attr. */
 // FUN_003082f0
-s16 func_003082f0(DatUnit* unit, u16 skillId)
+s16 datCalcGetSkillAttribute(DatUnit* unit, u16 skillId)
 {
   s16 equipIdx;
   u16 weaponId;
@@ -3603,8 +3654,11 @@ u16 datCalcGetSkillCostType(DatUnit* unit, u16 skillId)
 
 
 
+/* Whether a unit can currently use a skill (0 yes; non-zero reasons such as not enough HP/SP).
+ * Returns 0 when the unit can pay the skill (cost from datCalcGetSkillCost vs hp/sp by costType, 3 when it has skill
+ * 0x242 and pays HP), else 1/2;. */
 // FUN_003086F0
-u32 FUN_003086f0(DatUnit* unit, u16 skillId)
+u32 datCalcGetSkillUsability(DatUnit* unit, u16 skillId)
 {
     u32 result;
     u32 cost;
@@ -3642,7 +3696,7 @@ u32 FUN_003086f0(DatUnit* unit, u16 skillId)
 /* Retail has this switch twice: the standalone FUN_00308860 (its own jump table) and an expanded copy with a second jump
  * table inside FUN_00308a80. auto_inline at the callee expands it into the later FUN_00308a80 and keeps the standalone
  * function; a non-static `inline` loses FUN_00308860's symbol (no earlier same-unit call), and unit-wide -inline auto
- * loses FUN_00301690/00302c50/00302d40. */
+ * loses datCalcClearAllBuffs/00302c50/00302d40. */
 #pragma push
 #pragma auto_inline on
 // FUN_00308860
@@ -3666,11 +3720,11 @@ u32 datCalcIsSpecialItem(u16 item)
 
 
 
-/* measured: retail expands this into FUN_0030a740 (callee-scoped auto_inline). */
+/* measured: retail expands this into datCalcRollHitKind (callee-scoped auto_inline). */
 #pragma push
 #pragma auto_inline on
 // FUN_003088b0
-u32 FUN_003088b0(u16 skillId)
+u32 datCalcIsWeaponSkill(u16 skillId)
 {
     K_ASSERT(skillId < SKILL_ACTIVE_COUNT, 0xfdb);
     return (gBtlSkillTable[skillId].flags & 2) != 0;
@@ -3681,8 +3735,11 @@ u32 FUN_003088b0(u16 skillId)
 
 
 
+/* Skill id of a unit's normal attack (by weapon type for party members).
+ * The unit's normal-attack skill id: enemies BtlEnemyData.skillId, party members by weapon attr 1..6 -> skill 0x15f,
+ * 0x15e, 0x15d, 0x15c, 0x15b, 0x15a, 0 otherwise. */
 // FUN_00308930
-u16 FUN_00308930(DatUnit* unit)
+u16 datCalcGetAttackSkillId(DatUnit* unit)
 {
   s16 equipIdx;
   u16 weaponId;
@@ -3720,7 +3777,7 @@ u16 FUN_00308930(DatUnit* unit)
 
 
 // FUN_00308a50
-s32 FUN_00308a50(u16 skillId)
+s32 datCalcIsFusionSpell(u16 skillId)
 {
     u32 inRange;
 
@@ -3738,6 +3795,8 @@ s32 FUN_00308a50(u16 skillId)
 /* measured: FUN_00308a80 nd 144 -> 0 with opt_loop_invariants on and the special-item switch expanded in place */
 #pragma push
 #pragma opt_loop_invariants on
+/* Pick a random special-item skill of a unit.
+ * Collects the unit's skills that datCalcIsSpecialItem accepts (up to 16) and returns a random one (datCalcRand). */
 // FUN_00308A80
 u16 FUN_00308a80(DatUnit* unit)
 {
@@ -3881,7 +3940,7 @@ u32 datCalcGetHeldWeaponType(DatUnit* unit)
 
 /* W323 measured: opt_common_subs off nd152 -> 147, object 236/288; reset nd152. */
 // FUN_00308ed0
-u16 func_00308ed0(DatUnit* unit)
+u16 datCalcGetWeaponId(DatUnit* unit)
 {
     u16 result;
 
@@ -3898,7 +3957,7 @@ u16 func_00308ed0(DatUnit* unit)
 
 
 
-/* The number of hits of the unit's weapon class (1 for enemies). measured: retail expands this into FUN_0030a740
+/* The number of hits of the unit's weapon class (1 for enemies). measured: retail expands this into datCalcRollHitKind
  * (0030adf4, with the unit's enemy test a second time behind it); callee-scoped auto_inline. */
 #pragma push
 #pragma auto_inline on
@@ -3920,10 +3979,12 @@ u8 FUN_00308f80(DatUnit* unit)
 
 
 
-/* Retail expands this into the later FUN_0030b9a0 (its own enemy-flag test sits in front of the expanded copy, the same test a
+/* Retail expands this into the later datCalcRollHitCount (its own enemy-flag test sits in front of the expanded copy, the same test a
  * second time); callee-scoped auto_inline, the only caller before 0x30b9a0 is in another unit. */
 #pragma push
 #pragma auto_inline on
+/* Number of hits of the unit's weapon class for a given hit effect.
+ * Like FUN_00308f80, but returns mode for effect bits 6 and handles effect 8 separately. */
 // FUN_00308fd0
 u8 FUN_00308fd0(DatUnit* unit, u16 effect)
 {
@@ -4064,7 +4125,7 @@ u8 FUN_003093a0(DatUnit* unit)
  * `(table + 0xe) + offset` at 0030992c). The charm test of an always-hitting skill is a switch on the test's result:
  * retail jumps straight to the exit for 1 (0030954c), where `if (...) return 1; return 4;` joins the two returns. */
 // FUN_00309490
-s32 FUN_00309490(DatUnit* source, DatUnit* target, u16 skillId, s32 options)
+s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 options)
 {
     s32 evadeBonus;
     s32 rate;
@@ -4092,8 +4153,8 @@ s32 FUN_00309490(DatUnit* source, DatUnit* target, u16 skillId, s32 options)
         }
         return 4;
     }
-    element = func_003082f0(source, skillId);
-    mask = FUN_003080c0(element);
+    element = datCalcGetSkillAttribute(source, skillId);
+    mask = datCalcGetElementBit(element);
     if (!(mask & ELEMENT_MASK_NO_DAMAGE))
     {
         if (mask & ELEMENT_MASK_PHYSICAL)
@@ -4324,7 +4385,7 @@ s32 FUN_00309490(DatUnit* source, DatUnit* target, u16 skillId, s32 options)
             evadeMultiplier *= 0.5f;
         }
     }
-    hit = FUN_0030fc40(4, source, target, skillId, 0);
+    hit = datScriptRunFormula(4, source, target, skillId, 0);
     if (!(target->flags & 4))
     {
         switch (element)
@@ -4492,11 +4553,11 @@ s32 FUN_00309490(DatUnit* source, DatUnit* target, u16 skillId, s32 options)
 
 /* Whether a physical hit turns critical (2), is absorbed by the target's affinity (4), earns a second weapon swing (8)
  * or stays a plain hit (1). The skill record is written out at each use: the critical rate compared twice gives
- * retail's `(table + 0x25) + offset` address (0030a9a8), and the offset is kept for the expanded FUN_003088b0.
+ * retail's `(table + 0x25) + offset` address (0030a9a8), and the offset is kept for the expanded datCalcIsWeaponSkill.
  * `options` is never read: the call at 002d6a50 (func_002d6620) sets $a4 from the action's option word, and the
  * outcome travels as the u16 it is there (an s32 parameter adds an andi per call). */
 // FUN_0030a740
-s32 FUN_0030a740(DatUnit* source, DatUnit* target, u16 skillId, u16 outcome, u32 options)
+s32 datCalcRollHitKind(DatUnit* source, DatUnit* target, u16 skillId, u16 outcome, u32 options)
 {
     s16 element;
     s32 mask;
@@ -4519,8 +4580,8 @@ s32 FUN_0030a740(DatUnit* source, DatUnit* target, u16 skillId, u16 outcome, u32
     case 4:
         return 1;
     }
-    element = func_003082f0(source, skillId);
-    mask = FUN_003080c0(element);
+    element = datCalcGetSkillAttribute(source, skillId);
+    mask = datCalcGetElementBit(element);
     if (mask & ELEMENT_MASK_NO_DAMAGE)
     {
         return 1;
@@ -4559,7 +4620,7 @@ s32 FUN_0030a740(DatUnit* source, DatUnit* target, u16 skillId, u16 outcome, u32
     case BTL_SKILL_DAMAGE_PHYSICAL:
         if (bonus == 0)
         {
-            bonus = FUN_0030fc40(5, source, target, skillId, 0);
+            bonus = datScriptRunFormula(5, source, target, skillId, 0);
         }
         if (datCalcHasSkill(target, SKILL_SHARP_STUDENT))
         {
@@ -4593,7 +4654,7 @@ s32 FUN_0030a740(DatUnit* source, DatUnit* target, u16 skillId, u16 outcome, u32
                 base += 15;
             }
         }
-        if (FUN_003088b0(skillId))
+        if (datCalcIsWeaponSkill(skillId))
         {
             if (datCalcUnitHasEquipmentEffect(source, 0x43))
             {
@@ -4637,7 +4698,7 @@ s32 FUN_0030a740(DatUnit* source, DatUnit* target, u16 skillId, u16 outcome, u32
         {
             return 2;
         }
-        if (FUN_003088b0(skillId))
+        if (datCalcIsWeaponSkill(skillId))
         {
             if (FUN_00308f80(source) >= 2 && !(source->flags & 4))
             {
@@ -4670,6 +4731,9 @@ s32 FUN_0030a740(DatUnit* source, DatUnit* target, u16 skillId, u16 outcome, u32
 
 
 
+/* Whether a hit on this target can knock it down at all.
+ * Asserts skillId < SKILL_ACTIVE_COUNT, returns 0 for a target already DOWN or when the outcome is not a hit or
+ * target flag 0x10, and checks the skill's effectKind. */
 // FUN_0030af00
 u32 FUN_0030af00(DatUnit* attacker, DatUnit* target, u16 skillId, u16 flags, u16 mode)
 {
@@ -4691,7 +4755,7 @@ u32 FUN_0030af00(DatUnit* attacker, DatUnit* target, u16 skillId, u16 flags, u16
     {
         return 0;
     }
-    if ((FUN_003080c0(func_003082f0(attacker, skillId)) & ELEMENT_MASK_NO_DAMAGE) != 0)
+    if ((datCalcGetElementBit(datCalcGetSkillAttribute(attacker, skillId)) & ELEMENT_MASK_NO_DAMAGE) != 0)
     {
         return 0;
     }
@@ -4705,7 +4769,7 @@ u32 FUN_0030af00(DatUnit* attacker, DatUnit* target, u16 skillId, u16 flags, u16
 /* `options` is never read: the call at 002d6c10 (func_002d6620) sets $a5 from the action's option word. */
 // FUN_0030b130
 u32
-FUN_0030b130(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outcome, u16 hitKind, u32 options)
+datCalcCheckKnockDown(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outcome, u16 hitKind, u32 options)
 {
   u32 result;
   s32 applied;
@@ -4828,7 +4892,7 @@ u32 FUN_0030b4b0(DatUnit* attacker, s16 element)
       result = 100;
     } else {
       {
-        result = FUN_00306e80(attacker, element);
+        result = datCalcGetUnitAffinity(attacker, element);
       }
     }
   }
@@ -4868,6 +4932,11 @@ u32 datCalcIsLowHp(DatUnit* unit)
 
 
 
+/* Roll which guard (item or passive) protects a unit from a light/dark instant-kill skill; returns its skill id or
+ * -1.
+ * For a skill of attribute 8 (light) or 9 (dark) returns the id of the guard skill that triggers for the unit (the
+ * held item 0xfc7 gives 0x1b6; SKILL_ROSARY / SKILL_PRAYER_BEADS 10%, SKILL_SURVIVE_LIGHT / SKILL_SURVIVE_DARK 50%,
+ * SKILL_ENDURE_LIGHT / ... */
 // FUN_0030b640
 s16 FUN_0030b640(DatUnit* unit, u16 skillId)
 {
@@ -4881,7 +4950,7 @@ s16 FUN_0030b640(DatUnit* unit, u16 skillId)
     {
         return 0;
     }
-    attr = func_003082f0(unit, skillId);
+    attr = datCalcGetSkillAttribute(unit, skillId);
     if (attr == 8)
     {
         if ((unit->flags & UNIT_FLAG_ENEMY) != 0)
@@ -4974,8 +5043,11 @@ s16 FUN_0030b640(DatUnit* unit, u16 skillId)
 
 
 
+/* Number of hits a skill performs this time.
+ * Weapon skills use the weapon's hit count (FUN_00308fd0), others datCalcRand between BtlSkillData.minHits and
+ * maxHits (asserts both > 0). */
 // FUN_0030b9a0
-u8 FUN_0030b9a0(DatUnit* unit, u16 skillId, u16 effect)
+u8 datCalcRollHitCount(DatUnit* unit, u16 skillId, u16 effect)
 {
     u8 minHits;
     u8 maxHits;
@@ -5029,8 +5101,10 @@ u16 datCalcGetSkillCardSkillId(u16 itemId)
   return card->skillId;
 }
 
+/* Experience an enemy unit gives.
+ * BtlEnemyData.exp of the unit's enemy id (K_Assert id < 0x150), x1.3 when flag 0xbd0 and x1.2 when flag 0x1311. */
 // FUN_0030bc50
-u32 FUN_0030bc50(DatUnit* unit)
+u32 datCalcGetEnemyExperience(DatUnit* unit)
 {
   s32 doubled;
   u32 exp;
@@ -5061,8 +5135,11 @@ u32 FUN_0030bc50(DatUnit* unit)
 // One slot entry of the 0x3e-byte record: a skill id and its selection weight.
 
 
+/* Roll the item/card spoils of a defeated enemy.
+ * Asserts the unit is an enemy, rolls the weighted spoils table (DatCalcSlotEntry) with datCalcRand and the special
+ * spoil with its flag. */
 // FUN_0030bde0
-u16 FUN_0030bde0(DatUnit* unit, s32* outFlag)
+u16 datCalcRollEnemySpoils(DatUnit* unit, s32* outFlag)
 {
     u16 result;
     BtlEnemyData* record;
@@ -5150,12 +5227,16 @@ u16 FUN_0030bde0(DatUnit* unit, s32* outFlag)
 
 
 
-/* measured: FUN_0030c0c0 nd 234 -> 0 with scoped opt_loop_invariants, the recipe table indexed directly (retail keeps only the scaled
+/* measured: datCalcGetAvailableFusionSpell nd 234 -> 0 with scoped opt_loop_invariants, the recipe table indexed directly (retail keeps only the scaled
  * row offset across the calls) and the party persona held in a pointer local (the id compare then takes (id, partner)). */
 #pragma push
 #pragma opt_loop_invariants on
+/* The fusion spell the hero can cast now (equipped persona + a stocked partner), or NULL.
+ * NULL in scenario mode (The Answer); otherwise looks for a row of gDatFusionSpellRecipes (32 rows) whose
+ * first/second persona is the equipped hero persona (datPersonaGetEquippedHeroPersonaId) and whose partner is in the
+ * stock (datPersonaGetHeroPersona) and returns a pointer to ... */
 // FUN_0030c0c0
-void* FUN_0030c0c0(void)
+void* datCalcGetAvailableFusionSpell(void)
 {
     u16 current;
     u16 count;
@@ -5167,8 +5248,8 @@ void* FUN_0030c0c0(void)
     if (datGetScenarioMode() != 0) {
         return NULL;
     }
-    current = FUN_001752b0();
-    count = FUN_00175410();
+    current = datPersonaGetEquippedHeroPersonaId();
+    count = datPersonaGetHeroStockCapacity();
     for (row = 0; row < 0x20; row++) {
         if (current == gDatFusionSpellRecipes[row].first) {
             partner = gDatFusionSpellRecipes[row].second;
@@ -5209,6 +5290,9 @@ const DatCalcRecipeRow* FUN_0030c220(u16 skillId)
   return &gDatFusionSpellRecipes[index - 0x110];
 }
 
+/* Roll whether an escape attempt succeeds.
+ * Chance = datScriptRunFormula(7 = escape chance), +10 with SKILL_FAST_RETREAT, clamped to 0x32..0x5a (flag 0x1319
+ * clear) or 5..0x5a, then datCalcRand. */
 // FUN_0030c2a0
 u32 FUN_0030c2a0(DatUnit* unit)
 {
@@ -5216,7 +5300,7 @@ u32 FUN_0030c2a0(DatUnit* unit)
   u16 roll;
   s32 flag;
 
-  chance = FUN_0030fc40(7, unit, unit, 0, 0);
+  chance = datScriptRunFormula(7, unit, unit, 0, 0);
   flag = datCalcHasSkill(unit, SKILL_FAST_RETREAT);
   if (flag != 0) {
     chance += 10;
@@ -5300,50 +5384,52 @@ void datCalcNoOp(void)
 {
 }
 
+/* Formula 1 (physical damage (also used for physical healing)) of the default table.
+ * Physical damage (also used for physical healing). */
 // FUN_0030c520
-void FUN_0030c520(void)
+void datCalcFormulaPhysicalDamage(void)
 {
   float value;
   float product;
 
   if (datScript00311250() != 0) {
-    if (datScript003111f0() != 0) {
-      value = (float)FUN_0030fdf0(0xe, 2) + (float)FUN_0030fdf0(0xe, 2);
-      value = (((float)FUN_0030fdf0(0x13, 0) - 30.0f) * 30.0f) / (value * 5.0f);
-      value *= (float)FUN_0030fdf0(0xd, 0) / 5.0f;
+    if (datScriptIsSourcePc() != 0) {
+      value = (float)datScriptEvalTerm(0xe, 2) + (float)datScriptEvalTerm(0xe, 2);
+      value = (((float)datScriptEvalTerm(0x13, 0) - 30.0f) * 30.0f) / (value * 5.0f);
+      value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
       value = sqrtf(value) * 10.0f;
-      value *= (float)FUN_0030fdf0(0xc, 0);
-      value *= (float)FUN_0030fdf0(0x17, 0);
+      value *= (float)datScriptEvalTerm(0xc, 0);
+      value *= (float)datScriptEvalTerm(0x17, 0);
     } else {
-      value = (float)FUN_0030fdf0(0x20, 0) / 2.0f;
+      value = (float)datScriptEvalTerm(0x20, 0) / 2.0f;
       value = gFloat0p8 *
-              ((float)FUN_0030fdf0(0xe, 2) * 2.0f + value / 2.0f);
-      value = ((float)FUN_0030fdf0(0x13, 0) * 30.0f) / (value * 5.0f);
-      value *= (float)FUN_0030fdf0(0xd, 0) / 5.0f;
+              ((float)datScriptEvalTerm(0xe, 2) * 2.0f + value / 2.0f);
+      value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
+      value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
       value = sqrtf(value) * 10.0f;
-      value *= (float)FUN_0030fdf0(0xc, 0);
-      product = value * (float)FUN_0030fdf0(0x17, 0);
+      value *= (float)datScriptEvalTerm(0xc, 0);
+      product = value * (float)datScriptEvalTerm(0x17, 0);
       value = 0.9f * product;
     }
   } else {
-    if (datScript003111f0() != 0) {
-      value = (float)FUN_0030fdf0(0xe, 2) + (float)FUN_0030fdf0(0xe, 2);
-      value = ((float)FUN_0030fdf0(0x13, 0) * 30.0f) / (value * 5.0f);
-      value *= (float)FUN_0030fdf0(0xd, 0) / 5.0f;
+    if (datScriptIsSourcePc() != 0) {
+      value = (float)datScriptEvalTerm(0xe, 2) + (float)datScriptEvalTerm(0xe, 2);
+      value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
+      value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
       value = sqrtf(value) * 10.0f;
-      value *= (float)FUN_0030fdf0(0xc, 0);
-      value *= (float)FUN_0030fdf0(0x17, 0);
+      value *= (float)datScriptEvalTerm(0xc, 0);
+      value *= (float)datScriptEvalTerm(0x17, 0);
     } else {
-      value = (float)FUN_0030fdf0(0x20, 0) / 2.0f;
+      value = (float)datScriptEvalTerm(0x20, 0) / 2.0f;
       value = gFloat0p8 *
-              ((float)FUN_0030fdf0(0xe, 2) * 2.0f + value / 2.0f);
-      value = ((float)FUN_0030fdf0(0x13, 0) * 30.0f) / (value * 5.0f);
-      value *= (float)FUN_0030fdf0(0xd, 0) / 5.0f;
+              ((float)datScriptEvalTerm(0xe, 2) * 2.0f + value / 2.0f);
+      value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
+      value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
       value = sqrtf(value) * 10.0f;
-      value *= (float)FUN_0030fdf0(0x17, 0);
+      value *= (float)datScriptEvalTerm(0x17, 0);
       value *= 0.9f;
       value -= 10.0f;
-      value *= (float)FUN_0030fdf0(0xc, 0);
+      value *= (float)datScriptEvalTerm(0xc, 0);
     }
   }
   datScriptSetCalculationResult((int)value);
@@ -5353,34 +5439,36 @@ void FUN_0030c520(void)
 
 
 
+/* Formula 2 (magic damage) of the default table.
+ * Magic damage. */
 // FUN_0030c930
-void FUN_0030c930(void)
+void datCalcFormulaMagicDamage(void)
 {
   float value;
   float result;
   float factor;
 
-  if (datScript003111f0() != 0) {
-    value = (float)FUN_0030fdf0(0xe, 2);
-    value += (float)FUN_0030fdf0(0xe, 2);
-    value = ((float)FUN_0030fdf0(0x13, 0) * 30.0f) / (value * 5.0f);
-    value *= (float)FUN_0030fdf0(0xd, 1) / 5.0f;
+  if (datScriptIsSourcePc() != 0) {
+    value = (float)datScriptEvalTerm(0xe, 2);
+    value += (float)datScriptEvalTerm(0xe, 2);
+    value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
+    value *= (float)datScriptEvalTerm(0xd, 1) / 5.0f;
     result = sqrtf(value) * 10.0f;
-    result *= (float)FUN_0030fdf0(0xc, 0);
-    factor = (float)FUN_0030fdf0(0x17, 0);
-    factor = result * factor + (float)FUN_0030fdf0(0x19, 0);
+    result *= (float)datScriptEvalTerm(0xc, 0);
+    factor = (float)datScriptEvalTerm(0x17, 0);
+    factor = result * factor + (float)datScriptEvalTerm(0x19, 0);
   } else {
-    value = (float)FUN_0030fdf0(0x20, 0) / 2.0f;
+    value = (float)datScriptEvalTerm(0x20, 0) / 2.0f;
     value = gFloat0p8 *
-            ((float)FUN_0030fdf0(0xe, 2) * 2.0f + value / 2.0f);
-    value = ((float)FUN_0030fdf0(0x13, 0) * 30.0f) / (value * 5.0f);
-    value *= (float)FUN_0030fdf0(0xd, 1) / 5.0f;
+            ((float)datScriptEvalTerm(0xe, 2) * 2.0f + value / 2.0f);
+    value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
+    value *= (float)datScriptEvalTerm(0xd, 1) / 5.0f;
     result = sqrtf(value) * 10.0f;
-    factor = (float)FUN_0030fdf0(0x17, 0);
-    factor = result * factor + (float)FUN_0030fdf0(0x19, 0);
+    factor = (float)datScriptEvalTerm(0x17, 0);
+    factor = result * factor + (float)datScriptEvalTerm(0x19, 0);
     factor *= 0.9f;
     factor -= 10.0f;
-    factor *= (float)FUN_0030fdf0(0xc, 0);
+    factor *= (float)datScriptEvalTerm(0xc, 0);
   }
   datScriptSetCalculationResult((int)factor);
 }
@@ -5389,23 +5477,25 @@ void FUN_0030c930(void)
 
 
 
+/* Formula 3 (magic healing) of the default table.
+ * Magic healing. */
 // FUN_0030cb90
-void FUN_0030cb90(void)
+void datCalcFormulaHealing(void)
 {
   s32 hasBonus;
   float extra;
   float total;
   float scaled;
 
-  hasBonus = datScript003111f0();
+  hasBonus = datScriptIsSourcePc();
   if (hasBonus != 0) {
-    total = (float)FUN_0030fdf0(0x13,0);
-    extra = (float)FUN_0030fdf0(0x1a,0);
+    total = (float)datScriptEvalTerm(0x13,0);
+    extra = (float)datScriptEvalTerm(0x1a,0);
     total = total + extra;
   }
   else {
-    scaled = (float)FUN_0030fdf0(0x1a,0);
-    total = 0.6f * scaled + (float)FUN_0030fdf0(0x13,0);
+    scaled = (float)datScriptEvalTerm(0x1a,0);
+    total = 0.6f * scaled + (float)datScriptEvalTerm(0x13,0);
   }
   datScriptSetCalculationResult((int)total);
   return;
@@ -5415,23 +5505,25 @@ void FUN_0030cb90(void)
 
 
 
+/* Formula 4 (hit rate (accuracy)) of the default table.
+ * Hit rate (accuracy). */
 // FUN_0030cc40
-void FUN_0030cc40(void)
+void datCalcFormulaHitRate(void)
 {
   float ratio;
   float value;
   float output;
 
-  if (datScript003111f0() != 0) {
-    value = (float)FUN_0030fdf0(0xd, 3) + 200.0f;
-    value /= (float)FUN_0030fdf0(0xe, 3) + 200.0f;
-    output = value * (float)FUN_0030fdf0(0x11, 0);
+  if (datScriptIsSourcePc() != 0) {
+    value = (float)datScriptEvalTerm(0xd, 3) + 200.0f;
+    value /= (float)datScriptEvalTerm(0xe, 3) + 200.0f;
+    output = value * (float)datScriptEvalTerm(0x11, 0);
   } else {
-    value = (float)FUN_0030fdf0(0xd, 3) + 200.0f;
-    ratio = value / ((float)FUN_0030fdf0(0xe, 3) + 200.0f);
-    value = (float)FUN_0030fdf0(0xd, 3) + 200.0f;
-    value /= (float)FUN_0030fdf0(0x1f, 0) / 2.0f + 200.0f;
-    output = ratio * value * (float)FUN_0030fdf0(0x11, 0);
+    value = (float)datScriptEvalTerm(0xd, 3) + 200.0f;
+    ratio = value / ((float)datScriptEvalTerm(0xe, 3) + 200.0f);
+    value = (float)datScriptEvalTerm(0xd, 3) + 200.0f;
+    value /= (float)datScriptEvalTerm(0x1f, 0) / 2.0f + 200.0f;
+    output = ratio * value * (float)datScriptEvalTerm(0x11, 0);
   }
   datScriptSetCalculationResult((int)output);
 }
@@ -5440,8 +5532,10 @@ void FUN_0030cc40(void)
 
 
 
+/* Formula 5 (critical rate) of the default table.
+ * Critical rate. */
 // FUN_0030cdb0
-void FUN_0030cdb0(void)
+void datCalcFormulaCriticalRate(void)
 {
   s32 hasBonus;
   float ratio;
@@ -5449,20 +5543,20 @@ void FUN_0030cdb0(void)
   float product;
   float result;
 
-  hasBonus = datScript003111f0();
+  hasBonus = datScriptIsSourcePc();
   if (hasBonus != 0) {
-    ratio = (float)FUN_0030fdf0(0xd,4) + 50.0f;
-    divisor = (float)FUN_0030fdf0(0xe,4) + 50.0f;
+    ratio = (float)datScriptEvalTerm(0xd,4) + 50.0f;
+    divisor = (float)datScriptEvalTerm(0xe,4) + 50.0f;
     ratio = ratio / divisor;
-    product = (float)FUN_0030fdf0(0x14,0);
+    product = (float)datScriptEvalTerm(0x14,0);
     product = product * ratio;
     result = product;
   }
   else {
-    ratio = (float)FUN_0030fdf0(0xd,4) + 50.0f;
-    divisor = (float)FUN_0030fdf0(0xe,4) + 50.0f;
+    ratio = (float)datScriptEvalTerm(0xd,4) + 50.0f;
+    divisor = (float)datScriptEvalTerm(0xe,4) + 50.0f;
     ratio = ratio / divisor;
-    product = (float)FUN_0030fdf0(0x14,0);
+    product = (float)datScriptEvalTerm(0x14,0);
     product = product * ratio;
     result = gFloat0p8 * product;
   }
@@ -5477,8 +5571,8 @@ void FUN_0030cdb0(void)
 // FUN_0030CEC0
 void FUN_0030cec0(void)
 {
-    datScript003111f0();
-    datScriptSetCalculationResult(FUN_0030fdf0(0x15, 0));
+    datScriptIsSourcePc();
+    datScriptSetCalculationResult(datScriptEvalTerm(0x15, 0));
 }
 
 
@@ -5486,16 +5580,16 @@ void FUN_0030cec0(void)
 
 
 // FUN_0030CF00
-void FUN_0030cf00(void)
+void datCalcFormulaEscapeChance(void)
 {
     f32 firstRatio;
     f32 result;
 
-    result = 100.0f + FUN_0030fdf0(0xD, 3);
-    firstRatio = result / (100.0f + FUN_0030fdf0(0xE, 3));
-    result = 100.0f + FUN_0030fdf0(0xD, 4);
-    result = 75.0f * (firstRatio * (result / (100.0f + FUN_0030fdf0(0xE, 4))));
-    result += 5.0f * FUN_0030fdf0(0x22, 0);
+    result = 100.0f + datScriptEvalTerm(0xD, 3);
+    firstRatio = result / (100.0f + datScriptEvalTerm(0xE, 3));
+    result = 100.0f + datScriptEvalTerm(0xD, 4);
+    result = 75.0f * (firstRatio * (result / (100.0f + datScriptEvalTerm(0xE, 4))));
+    result += 5.0f * datScriptEvalTerm(0x22, 0);
     datScriptSetCalculationResult(result);
 }
 
@@ -5504,14 +5598,14 @@ void FUN_0030cf00(void)
 
 
 // FUN_0030D000
-void FUN_0030d000(void)
+void datCalcFormulaCharmRecovery(void)
 {
     f32 result;
 
-    result = 3.0f * (FUN_0030fdf0(1, 0) - 1.0f) + 2.0f;
-    result *= FUN_0030fdf0(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(0x10, 0);
     if (result > 0.0f) {
-        result = 50.0f * (FUN_0030fdf0(0xD, 4) / result);
+        result = 50.0f * (datScriptEvalTerm(0xD, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -5522,14 +5616,14 @@ void FUN_0030d000(void)
 
 
 // FUN_0030D0E0
-void FUN_0030d0e0(void)
+void datCalcFormulaDistressRecovery(void)
 {
     f32 result;
 
-    result = 3.0f * (FUN_0030fdf0(1, 0) - 1.0f) + 2.0f;
-    result *= FUN_0030fdf0(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(0x10, 0);
     if (result > 0.0f) {
-        result = 50.0f * (FUN_0030fdf0(0xD, 4) / result);
+        result = 50.0f * (datScriptEvalTerm(0xD, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -5541,14 +5635,14 @@ void FUN_0030d0e0(void)
 
 
 // FUN_0030D1C0
-void FUN_0030d1c0(void)
+void datCalcFormulaDizzyRecovery(void)
 {
     f32 result;
 
-    result = 3.0f * (FUN_0030fdf0(1, 0) - 1.0f) + 2.0f;
-    result *= FUN_0030fdf0(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(0x10, 0);
     if (result > 0.0f) {
-        result = 50.0f * (FUN_0030fdf0(0xD, 4) / result);
+        result = 50.0f * (datScriptEvalTerm(0xD, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -5560,14 +5654,14 @@ void FUN_0030d1c0(void)
 
 
 // FUN_0030D2A0
-void FUN_0030d2a0(void)
+void datCalcFormulaFearRecovery(void)
 {
     f32 result;
 
-    result = 3.0f * (FUN_0030fdf0(1, 0) - 1.0f) + 2.0f;
-    result *= FUN_0030fdf0(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(0x10, 0);
     if (result > 0.0f) {
-        result = 40.0f * (FUN_0030fdf0(0xD, 4) / result);
+        result = 40.0f * (datScriptEvalTerm(0xD, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -5579,14 +5673,14 @@ void FUN_0030d2a0(void)
 
 
 // FUN_0030D380
-void FUN_0030d380(void)
+void datCalcFormulaRageRecovery(void)
 {
     f32 result;
 
-    result = 3.0f * (FUN_0030fdf0(1, 0) - 1.0f) + 2.0f;
-    result *= FUN_0030fdf0(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(0x10, 0);
     if (result > 0.0f) {
-        result = 30.0f * (FUN_0030fdf0(0xD, 4) / result);
+        result = 30.0f * (datScriptEvalTerm(0xD, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -5598,14 +5692,14 @@ void FUN_0030d380(void)
 
 
 // FUN_0030d460
-void FUN_0030d460(void)
+void datCalcFormulaFreezeRecovery(void)
 {
   float rate = 100.0f;
   datScriptSetCalculationResult(rate);
 }
 
 // FUN_0030d4a0
-void FUN_0030d4a0(void)
+void datCalcFormulaShockRecovery(void)
 {
   float rate = 100.0f;
   datScriptSetCalculationResult(rate);
@@ -5616,20 +5710,20 @@ void FUN_0030d4a0(void)
 
 
 // FUN_0030d4e0
-void FUN_0030d4e0(void)
+void datCalcFormulaAllOutDamage(void)
 {
   float value;
 
-  value = (float)FUN_0030fdf0(0xe, 2);
-  value += (float)FUN_0030fdf0(0xe, 2);
-  value = ((float)FUN_0030fdf0(0x13, 0) - 30.0f) * 30.0f /
+  value = (float)datScriptEvalTerm(0xe, 2);
+  value += (float)datScriptEvalTerm(0xe, 2);
+  value = ((float)datScriptEvalTerm(0x13, 0) - 30.0f) * 30.0f /
           (value * 5.0f);
-  value *= (float)FUN_0030fdf0(0xd, 0) / 5.0f;
+  value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
   value = sqrtf(value) * 10.0f;
-  value *= (float)FUN_0030fdf0(0xc, 0);
-  value *= (float)FUN_0030fdf0(0x17, 0);
-  value *= (float)FUN_0030fdf0(0x1b, 0);
-  value *= (float)FUN_0030fdf0(0x21, 0);
+  value *= (float)datScriptEvalTerm(0xc, 0);
+  value *= (float)datScriptEvalTerm(0x17, 0);
+  value *= (float)datScriptEvalTerm(0x1b, 0);
+  value *= (float)datScriptEvalTerm(0x21, 0);
   datScriptSetCalculationResult((int)(value * gFloat0p8));
 }
 
@@ -5637,27 +5731,29 @@ void FUN_0030d4e0(void)
 
 
 
+/* Formula 16 of the default table: chance of inflicting a bad status.
+ * Ratio of products with the bonus flag. */
 // FUN_0030d610
-void datCalcFormulaRatioOfProducts(void)
+void datCalcFormulaAilmentRate(void)
 {
   s32 hasBonus;
   float product;
   float ratio;
   float result;
 
-  hasBonus = datScript003111f0();
+  hasBonus = datScriptIsSourcePc();
   if (hasBonus != 0) {
-    product = (float)FUN_0030fdf0(0x12,0);
-    product *= (float)FUN_0030fdf0(0x10,0);
-    product *= (float)FUN_0030fdf0(0xd,4) + 100.0f;
-    ratio = product / ((float)FUN_0030fdf0(0xe,4) + 100.0f);
+    product = (float)datScriptEvalTerm(0x12,0);
+    product *= (float)datScriptEvalTerm(0x10,0);
+    product *= (float)datScriptEvalTerm(0xd,4) + 100.0f;
+    ratio = product / ((float)datScriptEvalTerm(0xe,4) + 100.0f);
     result = ratio;
   }
   else {
-    product = (float)FUN_0030fdf0(0x12,0);
-    product *= (float)FUN_0030fdf0(0x10,0);
-    product *= (float)FUN_0030fdf0(0xd,4) + 100.0f;
-    ratio = product / ((float)FUN_0030fdf0(0xe,4) + 100.0f);
+    product = (float)datScriptEvalTerm(0x12,0);
+    product *= (float)datScriptEvalTerm(0x10,0);
+    product *= (float)datScriptEvalTerm(0xd,4) + 100.0f;
+    ratio = product / ((float)datScriptEvalTerm(0xe,4) + 100.0f);
     result = gFloat0p8 * ratio;
   }
   datScriptSetCalculationResult((int)result);
@@ -5673,52 +5769,54 @@ void FUN_0030d750(void)
 
 
 
+/* Formula 1 (physical damage (also used for physical healing)) of the flag 1311 table.
+ * Physical damage (also used for physical healing). */
 // FUN_0030d760
-void FUN_0030d760(void)
+void datCalcFormulaPhysicalDamageFlag1311(void)
 {
   float value;
   float product;
 
   if (datScript00311250() != 0) {
-    if (datScript003111f0() != 0) {
-      value = (float)FUN_0030fdf0(0xe, 2) + (float)FUN_0030fdf0(0xe, 2);
-      value = (((float)FUN_0030fdf0(0x13, 0) - 30.0f) * 30.0f) / (value * 5.0f);
-      value *= (float)FUN_0030fdf0(0xd, 0) / 5.0f;
+    if (datScriptIsSourcePc() != 0) {
+      value = (float)datScriptEvalTerm(0xe, 2) + (float)datScriptEvalTerm(0xe, 2);
+      value = (((float)datScriptEvalTerm(0x13, 0) - 30.0f) * 30.0f) / (value * 5.0f);
+      value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
       value = sqrtf(value) * 10.0f;
-      value *= (float)FUN_0030fdf0(0xc, 0);
-      product = value * (float)FUN_0030fdf0(0x17, 0);
+      value *= (float)datScriptEvalTerm(0xc, 0);
+      product = value * (float)datScriptEvalTerm(0x17, 0);
       value = 1.3f * product;
     } else {
-      value = (float)FUN_0030fdf0(0x20, 0) / 2.0f;
+      value = (float)datScriptEvalTerm(0x20, 0) / 2.0f;
       value = gFloat0p8 *
-              ((float)FUN_0030fdf0(0xe, 2) * 2.0f + value / 2.0f);
-      value = ((float)FUN_0030fdf0(0x13, 0) * 30.0f) / (value * 5.0f);
-      value *= (float)FUN_0030fdf0(0xd, 0) / 5.0f;
+              ((float)datScriptEvalTerm(0xe, 2) * 2.0f + value / 2.0f);
+      value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
+      value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
       value = sqrtf(value) * 10.0f;
-      value *= (float)FUN_0030fdf0(0xc, 0);
-      product = value * (float)FUN_0030fdf0(0x17, 0);
+      value *= (float)datScriptEvalTerm(0xc, 0);
+      product = value * (float)datScriptEvalTerm(0x17, 0);
       value = 0.6f * product;
     }
   } else {
-    if (datScript003111f0() != 0) {
-      value = (float)FUN_0030fdf0(0xe, 2) + (float)FUN_0030fdf0(0xe, 2);
-      value = ((float)FUN_0030fdf0(0x13, 0) * 30.0f) / (value * 5.0f);
-      value *= (float)FUN_0030fdf0(0xd, 0) / 5.0f;
+    if (datScriptIsSourcePc() != 0) {
+      value = (float)datScriptEvalTerm(0xe, 2) + (float)datScriptEvalTerm(0xe, 2);
+      value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
+      value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
       value = sqrtf(value) * 10.0f;
-      value *= (float)FUN_0030fdf0(0xc, 0);
-      product = value * (float)FUN_0030fdf0(0x17, 0);
+      value *= (float)datScriptEvalTerm(0xc, 0);
+      product = value * (float)datScriptEvalTerm(0x17, 0);
       value = 1.3f * product;
     } else {
-      value = (float)FUN_0030fdf0(0x20, 0) / 2.0f;
+      value = (float)datScriptEvalTerm(0x20, 0) / 2.0f;
       value = gFloat0p8 *
-              ((float)FUN_0030fdf0(0xe, 2) * 2.0f + value / 2.0f);
-      value = ((float)FUN_0030fdf0(0x13, 0) * 30.0f) / (value * 5.0f);
-      value *= (float)FUN_0030fdf0(0xd, 0) / 5.0f;
+              ((float)datScriptEvalTerm(0xe, 2) * 2.0f + value / 2.0f);
+      value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
+      value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
       value = sqrtf(value) * 10.0f;
-      value *= (float)FUN_0030fdf0(0x17, 0);
+      value *= (float)datScriptEvalTerm(0x17, 0);
       value *= 0.6f;
       value -= 10.0f;
-      value *= (float)FUN_0030fdf0(0xc, 0);
+      value *= (float)datScriptEvalTerm(0xc, 0);
     }
   }
   datScriptSetCalculationResult((int)value);
@@ -5728,53 +5826,55 @@ void FUN_0030d760(void)
 
 
 
+/* Formula 2 (magic damage) of the flag 1311 table.
+ * Magic damage. */
 // FUN_0030db80
-void FUN_0030db80(void)
+void datCalcFormulaMagicDamageFlag1311(void)
 {
   float value;
   float result;
   float factor;
 
-  if (datScript003111f0() != 0) {
-    value = (float)FUN_0030fdf0(0xe, 2);
-    value += (float)FUN_0030fdf0(0xe, 2);
-    value = ((float)FUN_0030fdf0(0x13, 0) * 30.0f) / (value * 5.0f);
-    value *= (float)FUN_0030fdf0(0xd, 1) / 5.0f;
+  if (datScriptIsSourcePc() != 0) {
+    value = (float)datScriptEvalTerm(0xe, 2);
+    value += (float)datScriptEvalTerm(0xe, 2);
+    value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
+    value *= (float)datScriptEvalTerm(0xd, 1) / 5.0f;
     result = sqrtf(value) * 10.0f;
-    result *= (float)FUN_0030fdf0(0xc, 0);
-    factor = (float)FUN_0030fdf0(0x17, 0);
-    factor = result * factor + (float)FUN_0030fdf0(0x19, 0);
+    result *= (float)datScriptEvalTerm(0xc, 0);
+    factor = (float)datScriptEvalTerm(0x17, 0);
+    factor = result * factor + (float)datScriptEvalTerm(0x19, 0);
     factor *= 1.3f;
   } else {
-    value = (float)FUN_0030fdf0(0x20, 0) / 2.0f;
+    value = (float)datScriptEvalTerm(0x20, 0) / 2.0f;
     value = gFloat0p8 *
-            ((float)FUN_0030fdf0(0xe, 2) * 2.0f + value / 2.0f);
-    value = ((float)FUN_0030fdf0(0x13, 0) * 30.0f) / (value * 5.0f);
-    value *= (float)FUN_0030fdf0(0xd, 1) / 5.0f;
+            ((float)datScriptEvalTerm(0xe, 2) * 2.0f + value / 2.0f);
+    value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
+    value *= (float)datScriptEvalTerm(0xd, 1) / 5.0f;
     result = sqrtf(value) * 10.0f;
-    factor = (float)FUN_0030fdf0(0x17, 0);
-    factor = result * factor + (float)FUN_0030fdf0(0x19, 0);
+    factor = (float)datScriptEvalTerm(0x17, 0);
+    factor = result * factor + (float)datScriptEvalTerm(0x19, 0);
     factor *= 0.6f;
     factor -= 10.0f;
-    factor *= (float)FUN_0030fdf0(0xc, 0);
+    factor *= (float)datScriptEvalTerm(0xc, 0);
   }
   datScriptSetCalculationResult((int)factor);
 }
 
 // FUN_0030ddf0
-void FUN_0030ddf0(void)
+void datCalcFormulaHealingFlag1311(void)
 {
   float value;
   float factor;
 
-  if (datScript003111f0() != 0) {
-    value = (float)FUN_0030fdf0(0x13, 0);
-    factor = value + (float)FUN_0030fdf0(0x1a, 0);
+  if (datScriptIsSourcePc() != 0) {
+    value = (float)datScriptEvalTerm(0x13, 0);
+    factor = value + (float)datScriptEvalTerm(0x1a, 0);
     value = 1.5f * factor;
   } else {
-    value = (float)FUN_0030fdf0(0x1a, 0);
+    value = (float)datScriptEvalTerm(0x1a, 0);
     factor = 0.5f;
-    value = factor * value + (float)FUN_0030fdf0(0x13, 0);
+    value = factor * value + (float)datScriptEvalTerm(0x13, 0);
   }
   datScriptSetCalculationResult((int)value);
 }
@@ -5783,23 +5883,25 @@ void FUN_0030ddf0(void)
 
 
 
+/* Formula 4 (hit rate (accuracy)) of the flag 1311 table.
+ * Hit rate (accuracy). */
 // FUN_0030dec0
-void FUN_0030dec0(void)
+void datCalcFormulaHitRateFlag1311(void)
 {
   float ratio;
   float value;
   float output;
 
-  if (datScript003111f0() != 0) {
-    value = (float)FUN_0030fdf0(0xd, 3) + 200.0f;
-    value /= (float)FUN_0030fdf0(0xe, 3) + 200.0f;
-    output = value * (float)FUN_0030fdf0(0x11, 0);
+  if (datScriptIsSourcePc() != 0) {
+    value = (float)datScriptEvalTerm(0xd, 3) + 200.0f;
+    value /= (float)datScriptEvalTerm(0xe, 3) + 200.0f;
+    output = value * (float)datScriptEvalTerm(0x11, 0);
   } else {
-    value = (float)FUN_0030fdf0(0xd, 3) + 200.0f;
-    ratio = value / ((float)FUN_0030fdf0(0xe, 3) + 200.0f);
-    value = (float)FUN_0030fdf0(0xd, 3) + 200.0f;
-    value /= (float)FUN_0030fdf0(0x1f, 0) / 2.0f + 200.0f;
-    output = ratio * value * (float)FUN_0030fdf0(0x11, 0);
+    value = (float)datScriptEvalTerm(0xd, 3) + 200.0f;
+    ratio = value / ((float)datScriptEvalTerm(0xe, 3) + 200.0f);
+    value = (float)datScriptEvalTerm(0xd, 3) + 200.0f;
+    value /= (float)datScriptEvalTerm(0x1f, 0) / 2.0f + 200.0f;
+    output = ratio * value * (float)datScriptEvalTerm(0x11, 0);
   }
   datScriptSetCalculationResult((int)output);
 }
@@ -5808,34 +5910,36 @@ void FUN_0030dec0(void)
 
 
 
+/* Formula 5 (critical rate) of the flag 1311 table.
+ * Critical rate. */
 // FUN_0030e030
-void FUN_0030e030(void)
+void datCalcFormulaCriticalRateFlag1311(void)
 {
   s32 active;
   float term;
   float base;
   float ratio;
 
-  active = datScript003111f0();
+  active = datScriptIsSourcePc();
   if (active != 0) {
-    term = (float)FUN_0030fdf0(0xd, 4);
+    term = (float)datScriptEvalTerm(0xd, 4);
     base = 50.0f;
     ratio = base + term;
-    term = (float)FUN_0030fdf0(0xe, 4);
+    term = (float)datScriptEvalTerm(0xe, 4);
     base = 50.0f;
     base = base + term;
     ratio = ratio / base;
-    base = (float)FUN_0030fdf0(0x14, 0);
+    base = (float)datScriptEvalTerm(0x14, 0);
     base = base * ratio;
   } else {
-    term = (float)FUN_0030fdf0(0xd, 4);
+    term = (float)datScriptEvalTerm(0xd, 4);
     base = 50.0f;
     ratio = base + term;
-    term = (float)FUN_0030fdf0(0xe, 4);
+    term = (float)datScriptEvalTerm(0xe, 4);
     base = 50.0f;
     base = base + term;
     ratio = ratio / base;
-    base = (float)FUN_0030fdf0(0x14, 0);
+    base = (float)datScriptEvalTerm(0x14, 0);
     base = base * ratio * 0.5f;
   }
   datScriptSetCalculationResult((int)base);
@@ -5848,39 +5952,41 @@ void FUN_0030e030(void)
 // FUN_0030E140
 void FUN_0030e140(void)
 {
-    datScript003111f0();
-    datScriptSetCalculationResult(FUN_0030fdf0(0x15, 0));
+    datScriptIsSourcePc();
+    datScriptSetCalculationResult(datScriptEvalTerm(0x15, 0));
 }
 
 
 
 
 
+/* Formula 7 (chance of a successful escape) of the flag 1311 table.
+ * Chance of a successful escape. */
 // FUN_0030e180
-void FUN_0030e180(void)
+void datCalcFormulaEscapeChanceFlag1311(void)
 {
   float ratio;
   float numerator;
   float value;
   float denominator;
   
-  value = (float)FUN_0030fdf0(0xd,3);
+  value = (float)datScriptEvalTerm(0xd,3);
   denominator = 60.0f;
   numerator = denominator + value;
-  value = (float)FUN_0030fdf0(0xe,3);
+  value = (float)datScriptEvalTerm(0xe,3);
   denominator = 60.0f;
   denominator = denominator + value;
   ratio = numerator / denominator;
-  value = (float)FUN_0030fdf0(0xd,4);
+  value = (float)datScriptEvalTerm(0xd,4);
   denominator = 30.0f;
   numerator = denominator + value;
-  value = (float)FUN_0030fdf0(0xe,4);
+  value = (float)datScriptEvalTerm(0xe,4);
   denominator = 30.0f;
   denominator = denominator + value;
   denominator = numerator / denominator;
   value = ratio * denominator;
   numerator = value * 85.0f;
-  denominator = (float)FUN_0030fdf0(0x22,0);
+  denominator = (float)datScriptEvalTerm(0x22,0);
   denominator = denominator * 5.0f + numerator;
   datScriptSetCalculationResult((int)(denominator));
   return;
@@ -5891,14 +5997,14 @@ void FUN_0030e180(void)
 
 
 // FUN_0030E280
-void FUN_0030e280(void)
+void datCalcFormulaCharmRecoveryFlag1311(void)
 {
     f32 result;
 
-    result = 3.0f * (FUN_0030fdf0(1, 0) - 1.0f) + 2.0f;
-    result *= FUN_0030fdf0(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(0x10, 0);
     if (result > 0.0f) {
-        result = 50.0f * (FUN_0030fdf0(0xD, 4) / result);
+        result = 50.0f * (datScriptEvalTerm(0xD, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -5910,14 +6016,14 @@ void FUN_0030e280(void)
 
 
 // FUN_0030E360
-void FUN_0030e360(void)
+void datCalcFormulaDistressRecoveryFlag1311(void)
 {
     f32 result;
 
-    result = 3.0f * (FUN_0030fdf0(1, 0) - 1.0f) + 2.0f;
-    result *= FUN_0030fdf0(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(0x10, 0);
     if (result > 0.0f) {
-        result = 50.0f * (FUN_0030fdf0(0xD, 4) / result);
+        result = 50.0f * (datScriptEvalTerm(0xD, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -5929,14 +6035,14 @@ void FUN_0030e360(void)
 
 
 // FUN_0030E440
-void FUN_0030e440(void)
+void datCalcFormulaDizzyRecoveryFlag1311(void)
 {
     f32 result;
 
-    result = 3.0f * (FUN_0030fdf0(1, 0) - 1.0f) + 2.0f;
-    result *= FUN_0030fdf0(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(0x10, 0);
     if (result > 0.0f) {
-        result = 50.0f * (FUN_0030fdf0(0xD, 4) / result);
+        result = 50.0f * (datScriptEvalTerm(0xD, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -5948,14 +6054,14 @@ void FUN_0030e440(void)
 
 
 // FUN_0030E520
-void FUN_0030e520(void)
+void datCalcFormulaFearRecoveryFlag1311(void)
 {
     f32 result;
 
-    result = 3.0f * (FUN_0030fdf0(1, 0) - 1.0f) + 2.0f;
-    result *= FUN_0030fdf0(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(0x10, 0);
     if (result > 0.0f) {
-        result = 40.0f * (FUN_0030fdf0(0xD, 4) / result);
+        result = 40.0f * (datScriptEvalTerm(0xD, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -5967,14 +6073,14 @@ void FUN_0030e520(void)
 
 
 // FUN_0030E600
-void FUN_0030e600(void)
+void datCalcFormulaRageRecoveryFlag1311(void)
 {
     f32 result;
 
-    result = 3.0f * (FUN_0030fdf0(1, 0) - 1.0f) + 2.0f;
-    result *= FUN_0030fdf0(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(0x10, 0);
     if (result > 0.0f) {
-        result = 30.0f * (FUN_0030fdf0(0xD, 4) / result);
+        result = 30.0f * (datScriptEvalTerm(0xD, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -5986,14 +6092,14 @@ void FUN_0030e600(void)
 
 
 // FUN_0030e6e0
-void FUN_0030e6e0(void)
+void datCalcFormulaFreezeRecoveryFlag1311(void)
 {
   float rate = 100.0f;
   datScriptSetCalculationResult(rate);
 }
 
 // FUN_0030e720
-void FUN_0030e720(void)
+void datCalcFormulaShockRecoveryFlag1311(void)
 {
   float rate = 100.0f;
   datScriptSetCalculationResult(rate);
@@ -6004,22 +6110,22 @@ void FUN_0030e720(void)
 
 
 // FUN_0030e760
-void FUN_0030e760(void)
+void datCalcFormulaAllOutDamageFlag1311(void)
 {
   float value;
   float product;
 
-  value = (float)FUN_0030fdf0(0xe, 2);
-  value += (float)FUN_0030fdf0(0xe, 2);
-  value = (((float)FUN_0030fdf0(0x13, 0) - 30.0f) * 30.0f) /
+  value = (float)datScriptEvalTerm(0xe, 2);
+  value += (float)datScriptEvalTerm(0xe, 2);
+  value = (((float)datScriptEvalTerm(0x13, 0) - 30.0f) * 30.0f) /
           (value * 5.0f);
-  value *= (float)FUN_0030fdf0(0xd, 0) / 5.0f;
+  value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
   value = sqrtf(value) * 10.0f;
-  value *= (float)FUN_0030fdf0(0xc, 0);
-  product = value * (float)FUN_0030fdf0(0x17, 0);
+  value *= (float)datScriptEvalTerm(0xc, 0);
+  product = value * (float)datScriptEvalTerm(0x17, 0);
   value = 2.0f * product;
-  value *= (float)FUN_0030fdf0(0x1b, 0);
-  value *= (float)FUN_0030fdf0(0x21, 0);
+  value *= (float)datScriptEvalTerm(0x1b, 0);
+  value *= (float)datScriptEvalTerm(0x21, 0);
   datScriptSetCalculationResult((int)(value * gFloat0p8));
 }
 
@@ -6027,8 +6133,10 @@ void FUN_0030e760(void)
 
 
 
+/* Formula 16 (chance of inflicting a bad status) of the flag 1311 table.
+ * Chance of inflicting a bad status. */
 // FUN_0030e8a0
-void FUN_0030e8a0(void)
+void datCalcFormulaAilmentRateFlag1311(void)
 {
   s32 active;
   float termA;
@@ -6036,22 +6144,22 @@ void FUN_0030e8a0(void)
   float numer;
   float halfScale;
 
-  active = datScript003111f0();
+  active = datScriptIsSourcePc();
   if (active != 0) {
-    termA = (float)FUN_0030fdf0(0x12, 0);
-    termB = (float)FUN_0030fdf0(0x10, 0);
+    termA = (float)datScriptEvalTerm(0x12, 0);
+    termB = (float)datScriptEvalTerm(0x10, 0);
     termA = termA * termB;
-    numer = (float)FUN_0030fdf0(0xd, 4);
+    numer = (float)datScriptEvalTerm(0xd, 4);
     termA = termA * (numer + 100.0f);
-    numer = (float)FUN_0030fdf0(0xe, 4);
+    numer = (float)datScriptEvalTerm(0xe, 4);
     numer = termA / (numer + 100.0f);
   } else {
-    termA = (float)FUN_0030fdf0(0x12, 0);
-    termB = (float)FUN_0030fdf0(0x10, 0);
+    termA = (float)datScriptEvalTerm(0x12, 0);
+    termB = (float)datScriptEvalTerm(0x10, 0);
     termA = termA * termB;
-    numer = (float)FUN_0030fdf0(0xd, 4);
+    numer = (float)datScriptEvalTerm(0xd, 4);
     termA = termA * (numer + 100.0f);
-    numer = (float)FUN_0030fdf0(0xe, 4);
+    numer = (float)datScriptEvalTerm(0xe, 4);
     numer = termA / (numer + 100.0f);
     halfScale = 0.5f;
     termB = halfScale * numer;
@@ -6069,50 +6177,52 @@ void FUN_0030e9f0(void)
 
 
 
+/* Formula 1 (physical damage (also used for physical healing)) of the flag 1319 table.
+ * Physical damage (also used for physical healing). */
 // FUN_0030ea00
-void FUN_0030ea00(void)
+void datCalcFormulaPhysicalDamageFlag1319(void)
 {
   float value;
   float product;
 
   if (datScript00311250() != 0) {
-    if (datScript003111f0() != 0) {
-      value = (float)FUN_0030fdf0(0xe, 2) + (float)FUN_0030fdf0(0xe, 2);
-      value = (((float)FUN_0030fdf0(0x13, 0) - 30.0f) * 30.0f) / (value * 5.0f);
-      value *= (float)FUN_0030fdf0(0xd, 0) / 5.0f;
+    if (datScriptIsSourcePc() != 0) {
+      value = (float)datScriptEvalTerm(0xe, 2) + (float)datScriptEvalTerm(0xe, 2);
+      value = (((float)datScriptEvalTerm(0x13, 0) - 30.0f) * 30.0f) / (value * 5.0f);
+      value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
       value = sqrtf(value) * 10.0f;
-      value *= (float)FUN_0030fdf0(0xc, 0);
-      value *= (float)FUN_0030fdf0(0x17, 0);
+      value *= (float)datScriptEvalTerm(0xc, 0);
+      value *= (float)datScriptEvalTerm(0x17, 0);
     } else {
-      value = (float)FUN_0030fdf0(0x20, 0) / 2.0f;
+      value = (float)datScriptEvalTerm(0x20, 0) / 2.0f;
       value = gFloat0p8 *
-              ((float)FUN_0030fdf0(0xe, 2) * 2.0f + value / 2.0f);
-      value = ((float)FUN_0030fdf0(0x13, 0) * 30.0f) / (value * 5.0f);
-      value *= (float)FUN_0030fdf0(0xd, 0) / 5.0f;
+              ((float)datScriptEvalTerm(0xe, 2) * 2.0f + value / 2.0f);
+      value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
+      value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
       value = sqrtf(value) * 10.0f;
-      value *= (float)FUN_0030fdf0(0xc, 0);
-      product = value * (float)FUN_0030fdf0(0x17, 0);
+      value *= (float)datScriptEvalTerm(0xc, 0);
+      product = value * (float)datScriptEvalTerm(0x17, 0);
       value = 1.35f * product;
     }
   } else {
-    if (datScript003111f0() != 0) {
-      value = (float)FUN_0030fdf0(0xe, 2) + (float)FUN_0030fdf0(0xe, 2);
-      value = ((float)FUN_0030fdf0(0x13, 0) * 30.0f) / (value * 5.0f);
-      value *= (float)FUN_0030fdf0(0xd, 0) / 5.0f;
+    if (datScriptIsSourcePc() != 0) {
+      value = (float)datScriptEvalTerm(0xe, 2) + (float)datScriptEvalTerm(0xe, 2);
+      value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
+      value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
       value = sqrtf(value) * 10.0f;
-      value *= (float)FUN_0030fdf0(0xc, 0);
-      value *= (float)FUN_0030fdf0(0x17, 0);
+      value *= (float)datScriptEvalTerm(0xc, 0);
+      value *= (float)datScriptEvalTerm(0x17, 0);
     } else {
-      value = (float)FUN_0030fdf0(0x20, 0) / 2.0f;
+      value = (float)datScriptEvalTerm(0x20, 0) / 2.0f;
       value = gFloat0p8 *
-              ((float)FUN_0030fdf0(0xe, 2) * 2.0f + value / 2.0f);
-      value = ((float)FUN_0030fdf0(0x13, 0) * 30.0f) / (value * 5.0f);
-      value *= (float)FUN_0030fdf0(0xd, 0) / 5.0f;
+              ((float)datScriptEvalTerm(0xe, 2) * 2.0f + value / 2.0f);
+      value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
+      value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
       value = sqrtf(value) * 10.0f;
-      value *= (float)FUN_0030fdf0(0x17, 0);
+      value *= (float)datScriptEvalTerm(0x17, 0);
       value *= 1.35f;
       value -= 10.0f;
-      value *= (float)FUN_0030fdf0(0xc, 0);
+      value *= (float)datScriptEvalTerm(0xc, 0);
     }
   }
   datScriptSetCalculationResult((int)value);
@@ -6122,34 +6232,36 @@ void FUN_0030ea00(void)
 
 
 
+/* Formula 2 (magic damage) of the flag 1319 table.
+ * Magic damage. */
 // FUN_0030ee10
-void FUN_0030ee10(void)
+void datCalcFormulaMagicDamageFlag1319(void)
 {
   float value;
   float result;
   float factor;
 
-  if (datScript003111f0() != 0) {
-    value = (float)FUN_0030fdf0(0xe, 2);
-    value += (float)FUN_0030fdf0(0xe, 2);
-    value = ((float)FUN_0030fdf0(0x13, 0) * 30.0f) / (value * 5.0f);
-    value *= (float)FUN_0030fdf0(0xd, 1) / 5.0f;
+  if (datScriptIsSourcePc() != 0) {
+    value = (float)datScriptEvalTerm(0xe, 2);
+    value += (float)datScriptEvalTerm(0xe, 2);
+    value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
+    value *= (float)datScriptEvalTerm(0xd, 1) / 5.0f;
     result = sqrtf(value) * 10.0f;
-    result *= (float)FUN_0030fdf0(0xc, 0);
-    factor = (float)FUN_0030fdf0(0x17, 0);
-    factor = result * factor + (float)FUN_0030fdf0(0x19, 0);
+    result *= (float)datScriptEvalTerm(0xc, 0);
+    factor = (float)datScriptEvalTerm(0x17, 0);
+    factor = result * factor + (float)datScriptEvalTerm(0x19, 0);
   } else {
-    value = (float)FUN_0030fdf0(0x20, 0) / 2.0f;
+    value = (float)datScriptEvalTerm(0x20, 0) / 2.0f;
     value = gFloat0p8 *
-            ((float)FUN_0030fdf0(0xe, 2) * 2.0f + value / 2.0f);
-    value = ((float)FUN_0030fdf0(0x13, 0) * 30.0f) / (value * 5.0f);
-    value *= (float)FUN_0030fdf0(0xd, 1) / 5.0f;
+            ((float)datScriptEvalTerm(0xe, 2) * 2.0f + value / 2.0f);
+    value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
+    value *= (float)datScriptEvalTerm(0xd, 1) / 5.0f;
     result = sqrtf(value) * 10.0f;
-    factor = (float)FUN_0030fdf0(0x17, 0);
-    factor = result * factor + (float)FUN_0030fdf0(0x19, 0);
+    factor = (float)datScriptEvalTerm(0x17, 0);
+    factor = result * factor + (float)datScriptEvalTerm(0x19, 0);
     factor *= 1.35f;
     factor -= 10.0f;
-    factor *= (float)FUN_0030fdf0(0xc, 0);
+    factor *= (float)datScriptEvalTerm(0xc, 0);
   }
   datScriptSetCalculationResult((int)factor);
 }
@@ -6158,8 +6270,10 @@ void FUN_0030ee10(void)
 
 
 
+/* Formula 3 (magic healing) of the flag 1319 table.
+ * Magic healing. */
 // FUN_0030f070
-void FUN_0030f070(void)
+void datCalcFormulaHealingFlag1319(void)
 
 {
   s32 hasBonus;
@@ -6167,15 +6281,15 @@ void FUN_0030f070(void)
   float total;
   float scaled;
   
-  hasBonus = datScript003111f0();
+  hasBonus = datScriptIsSourcePc();
   if (hasBonus != 0) {
-    total = (float)FUN_0030fdf0(0x13,0);
-    extra = (float)FUN_0030fdf0(0x1a,0);
+    total = (float)datScriptEvalTerm(0x13,0);
+    extra = (float)datScriptEvalTerm(0x1a,0);
     total = total + extra;
   }
   else {
-    scaled = (float)FUN_0030fdf0(0x1a,0);
-    total = 0.6f * scaled + (float)FUN_0030fdf0(0x13,0);
+    scaled = (float)datScriptEvalTerm(0x1a,0);
+    total = 0.6f * scaled + (float)datScriptEvalTerm(0x13,0);
   }
   datScriptSetCalculationResult((int)total);
   return;
@@ -6185,8 +6299,10 @@ void FUN_0030f070(void)
 
 
 
+/* Formula 4 (hit rate (accuracy)) of the flag 1319 table.
+ * Hit rate (accuracy). */
 // FUN_0030f120
-void FUN_0030f120(void)
+void datCalcFormulaHitRateFlag1319(void)
 {
   s32 active;
   float termA;
@@ -6196,37 +6312,37 @@ void FUN_0030f120(void)
   float denom;
   float result;
 
-  active = datScript003111f0();
+  active = datScriptIsSourcePc();
   if (active != 0) {
-    termA = (float)FUN_0030fdf0(0xd, 3);
+    termA = (float)datScriptEvalTerm(0xd, 3);
     base = 200.0f;
     ratioA = base + termA;
-    termA = (float)FUN_0030fdf0(0xe, 3);
+    termA = (float)datScriptEvalTerm(0xe, 3);
     base = 200.0f;
     base = base + termA;
     ratioA = ratioA / base;
-    statVal = (float)FUN_0030fdf0(0x11, 0);
+    statVal = (float)datScriptEvalTerm(0x11, 0);
     base = ratioA * statVal;
     statVal = base;
     result = statVal;
   } else {
-    termA = (float)FUN_0030fdf0(0xd, 3);
+    termA = (float)datScriptEvalTerm(0xd, 3);
     base = 200.0f;
     ratioA = base + termA;
-    termA = (float)FUN_0030fdf0(0xe, 3);
+    termA = (float)datScriptEvalTerm(0xe, 3);
     base = 200.0f;
     base = base + termA;
     termA = ratioA / base;
-    statVal = (float)FUN_0030fdf0(0xd, 3);
+    statVal = (float)datScriptEvalTerm(0xd, 3);
     base = 200.0f;
     ratioA = base + statVal;
-    base = (float)FUN_0030fdf0(0x1f, 0);
+    base = (float)datScriptEvalTerm(0x1f, 0);
     base = base / 2.0f;
     statVal = 200.0f;
     denom = statVal + base;
     base = denom;
     ratioA = ratioA / base;
-    statVal = (float)FUN_0030fdf0(0x11, 0);
+    statVal = (float)datScriptEvalTerm(0x11, 0);
     base = termA * ratioA;
     result = base * statVal;
   }
@@ -6237,8 +6353,10 @@ void FUN_0030f120(void)
 
 
 
+/* Formula 5 (critical rate) of the flag 1319 table.
+ * Critical rate. */
 // FUN_0030f290
-void FUN_0030f290(void)
+void datCalcFormulaCriticalRateFlag1319(void)
 {
   s32 hasBonus;
   float ratio;
@@ -6246,20 +6364,20 @@ void FUN_0030f290(void)
   float product;
   float result;
   
-  hasBonus = datScript003111f0();
+  hasBonus = datScriptIsSourcePc();
   if (hasBonus != 0) {
-    ratio = (float)FUN_0030fdf0(0xd,4) + 50.0f;
-    divisor = (float)FUN_0030fdf0(0xe,4) + 50.0f;
+    ratio = (float)datScriptEvalTerm(0xd,4) + 50.0f;
+    divisor = (float)datScriptEvalTerm(0xe,4) + 50.0f;
     ratio = ratio / divisor;
-    product = (float)FUN_0030fdf0(0x14,0);
+    product = (float)datScriptEvalTerm(0x14,0);
     product = product * ratio;
     result = product;
   }
   else {
-    ratio = (float)FUN_0030fdf0(0xd,4) + 50.0f;
-    divisor = (float)FUN_0030fdf0(0xe,4) + 50.0f;
+    ratio = (float)datScriptEvalTerm(0xd,4) + 50.0f;
+    divisor = (float)datScriptEvalTerm(0xe,4) + 50.0f;
     ratio = ratio / divisor;
-    product = (float)FUN_0030fdf0(0x14,0);
+    product = (float)datScriptEvalTerm(0x14,0);
     product = product * ratio;
     result = gFloat0p8 * product;
   }
@@ -6274,8 +6392,8 @@ void FUN_0030f290(void)
 // FUN_0030F3A0
 void FUN_0030f3a0(void)
 {
-    datScript003111f0();
-    datScriptSetCalculationResult(FUN_0030fdf0(0x15, 0));
+    datScriptIsSourcePc();
+    datScriptSetCalculationResult(datScriptEvalTerm(0x15, 0));
 }
 
 
@@ -6283,21 +6401,21 @@ void FUN_0030f3a0(void)
 
 
 // FUN_0030f3e0
-void FUN_0030f3e0(void)
+void datCalcFormulaEscapeChanceFlag1319(void)
 
 {
   float ratio;
   float denominator;
   float numerator;
   
-  numerator = (float)FUN_0030fdf0(0xd,3) + 150.0f;
-  denominator = (float)FUN_0030fdf0(0xe,3) + 150.0f;
+  numerator = (float)datScriptEvalTerm(0xd,3) + 150.0f;
+  denominator = (float)datScriptEvalTerm(0xe,3) + 150.0f;
   ratio = numerator / denominator;
-  numerator = (float)FUN_0030fdf0(0xd,4) + 150.0f;
-  denominator = (float)FUN_0030fdf0(0xe,4) + 150.0f;
+  numerator = (float)datScriptEvalTerm(0xd,4) + 150.0f;
+  denominator = (float)datScriptEvalTerm(0xe,4) + 150.0f;
   numerator = numerator / denominator;
   denominator = ratio * numerator * 30.0f;
-  numerator = (float)FUN_0030fdf0(0x22,0);
+  numerator = (float)datScriptEvalTerm(0x22,0);
   datScriptSetCalculationResult((int)(numerator * 5.0f + denominator));
   return;
 }
@@ -6307,14 +6425,14 @@ void FUN_0030f3e0(void)
 
 
 // FUN_0030F4E0
-void FUN_0030f4e0(void)
+void datCalcFormulaCharmRecoveryFlag1319(void)
 {
     f32 result;
 
-    result = 3.0f * (FUN_0030fdf0(1, 0) - 1.0f) + 2.0f;
-    result *= FUN_0030fdf0(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(0x10, 0);
     if (result > 0.0f) {
-        result = 50.0f * (FUN_0030fdf0(0xD, 4) / result);
+        result = 50.0f * (datScriptEvalTerm(0xD, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -6326,14 +6444,14 @@ void FUN_0030f4e0(void)
 
 
 // FUN_0030F5C0
-void FUN_0030f5c0(void)
+void datCalcFormulaDistressRecoveryFlag1319(void)
 {
     f32 result;
 
-    result = 3.0f * (FUN_0030fdf0(1, 0) - 1.0f) + 2.0f;
-    result *= FUN_0030fdf0(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(0x10, 0);
     if (result > 0.0f) {
-        result = 50.0f * (FUN_0030fdf0(0xD, 4) / result);
+        result = 50.0f * (datScriptEvalTerm(0xD, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -6345,14 +6463,14 @@ void FUN_0030f5c0(void)
 
 
 // FUN_0030F6A0
-void FUN_0030f6a0(void)
+void datCalcFormulaDizzyRecoveryFlag1319(void)
 {
     f32 result;
 
-    result = 3.0f * (FUN_0030fdf0(1, 0) - 1.0f) + 2.0f;
-    result *= FUN_0030fdf0(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(0x10, 0);
     if (result > 0.0f) {
-        result = 50.0f * (FUN_0030fdf0(0xD, 4) / result);
+        result = 50.0f * (datScriptEvalTerm(0xD, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -6364,14 +6482,14 @@ void FUN_0030f6a0(void)
 
 
 // FUN_0030F780
-void FUN_0030f780(void)
+void datCalcFormulaFearRecoveryFlag1319(void)
 {
     f32 result;
 
-    result = 3.0f * (FUN_0030fdf0(1, 0) - 1.0f) + 2.0f;
-    result *= FUN_0030fdf0(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(0x10, 0);
     if (result > 0.0f) {
-        result = 40.0f * (FUN_0030fdf0(0xD, 4) / result);
+        result = 40.0f * (datScriptEvalTerm(0xD, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -6383,14 +6501,14 @@ void FUN_0030f780(void)
 
 
 // FUN_0030F860
-void FUN_0030f860(void)
+void datCalcFormulaRageRecoveryFlag1319(void)
 {
     f32 result;
 
-    result = 3.0f * (FUN_0030fdf0(1, 0) - 1.0f) + 2.0f;
-    result *= FUN_0030fdf0(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(0x10, 0);
     if (result > 0.0f) {
-        result = 30.0f * (FUN_0030fdf0(0xD, 4) / result);
+        result = 30.0f * (datScriptEvalTerm(0xD, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -6402,14 +6520,14 @@ void FUN_0030f860(void)
 
 
 // FUN_0030f940
-void FUN_0030f940(void)
+void datCalcFormulaFreezeRecoveryFlag1319(void)
 {
   float rate = 100.0f;
   datScriptSetCalculationResult(rate);
 }
 
 // FUN_0030f980
-void FUN_0030f980(void)
+void datCalcFormulaShockRecoveryFlag1319(void)
 {
   float rate = 100.0f;
   datScriptSetCalculationResult(rate);
@@ -6420,20 +6538,20 @@ void FUN_0030f980(void)
 
 
 // FUN_0030f9c0
-void FUN_0030f9c0(void)
+void datCalcFormulaAllOutDamageFlag1319(void)
 {
   float value;
 
-  value = (float)FUN_0030fdf0(0xe, 2);
-  value += (float)FUN_0030fdf0(0xe, 2);
-  value = ((float)FUN_0030fdf0(0x13, 0) - 30.0f) * 30.0f /
+  value = (float)datScriptEvalTerm(0xe, 2);
+  value += (float)datScriptEvalTerm(0xe, 2);
+  value = ((float)datScriptEvalTerm(0x13, 0) - 30.0f) * 30.0f /
           (value * 5.0f);
-  value *= (float)FUN_0030fdf0(0xd, 0) / 5.0f;
+  value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
   value = sqrtf(value) * 10.0f;
-  value *= (float)FUN_0030fdf0(0xc, 0);
-  value *= (float)FUN_0030fdf0(0x17, 0);
-  value *= (float)FUN_0030fdf0(0x1b, 0);
-  value *= (float)FUN_0030fdf0(0x21, 0);
+  value *= (float)datScriptEvalTerm(0xc, 0);
+  value *= (float)datScriptEvalTerm(0x17, 0);
+  value *= (float)datScriptEvalTerm(0x1b, 0);
+  value *= (float)datScriptEvalTerm(0x21, 0);
   datScriptSetCalculationResult((int)(value * gFloat0p8));
 }
 
@@ -6441,8 +6559,10 @@ void FUN_0030f9c0(void)
 
 
 
+/* Formula 16 (chance of inflicting a bad status) of the flag 1319 table.
+ * Chance of inflicting a bad status. */
 // FUN_0030faf0
-void FUN_0030faf0(void)
+void datCalcFormulaAilmentRateFlag1319(void)
 {
   s32 active;
   float termA;
@@ -6450,22 +6570,22 @@ void FUN_0030faf0(void)
   float numer;
   float bonusScale;
 
-  active = datScript003111f0();
+  active = datScriptIsSourcePc();
   if (active != 0) {
-    termA = (float)FUN_0030fdf0(0x12, 0);
-    termB = (float)FUN_0030fdf0(0x10, 0);
+    termA = (float)datScriptEvalTerm(0x12, 0);
+    termB = (float)datScriptEvalTerm(0x10, 0);
     termA = termA * termB;
-    numer = (float)FUN_0030fdf0(0xd, 4);
+    numer = (float)datScriptEvalTerm(0xd, 4);
     termA = termA * (numer + 100.0f);
-    numer = (float)FUN_0030fdf0(0xe, 4);
+    numer = (float)datScriptEvalTerm(0xe, 4);
     numer = termA / (numer + 100.0f);
   } else {
-    termA = (float)FUN_0030fdf0(0x12, 0);
-    termB = (float)FUN_0030fdf0(0x10, 0);
+    termA = (float)datScriptEvalTerm(0x12, 0);
+    termB = (float)datScriptEvalTerm(0x10, 0);
     termA = termA * termB;
-    numer = (float)FUN_0030fdf0(0xd, 4);
+    numer = (float)datScriptEvalTerm(0xd, 4);
     termA = termA * (numer + 100.0f);
-    numer = (float)FUN_0030fdf0(0xe, 4);
+    numer = (float)datScriptEvalTerm(0xe, 4);
     numer = termA / (numer + 100.0f);
     bonusScale = 1.5f;
     termB = bonusScale * numer;
@@ -6490,7 +6610,7 @@ void FUN_0030faf0(void)
 
  
 
-// Recovered sibling: FUN_0030fdf0's Ghidra window ran to 0x00311190, but its own
+// Recovered sibling: datScriptEvalTerm's Ghidra window ran to 0x00311190, but its own
 // `jr $ra` is at 0x0031116c followed by four padding nops. A separate 16-byte
 // function begins at 0x00311180 (addiu $v0, $zero, 1 / jr $ra / nop / nop) and is
 // reached only through a raw pointer stored at ELF file offset 0x6b94b8, never by

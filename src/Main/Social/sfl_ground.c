@@ -167,7 +167,7 @@ INCLUDE_ASM("Main/Social/sfl_ground", func_00239170);
 #endif
 
 void func_002496e0(void* work);
-void func_0021d950(void* destination, const void* color);
+void bpTexSetQuadColor(void* destination, const void* color);
 void func_0021e170(void* destination, const void* center,
                    const void* direction, const void* size);
 void func_0021eb80(void* destination, const f32* layout);
@@ -196,7 +196,7 @@ extern f32 func_00269ca0(f32 angle);
 extern f32 func_0052ea18(f32 y, f32 x);
 extern f32 sinf(f32 angle);
 extern f32 cosf(f32 angle);
-extern void func_0021d8e0(void* destination, const f32* rect);
+extern void bpTexSetQuadRect(void* destination, const f32* rect);
 extern void func_0023c520(SflGroundBanner* banner, const SflGroundVec2* position,
                          const SflGroundVec2* direction, const SflGroundVec2* scale);
 extern void func_0024a230(void* work, const SflGroundColor* color);
@@ -331,12 +331,12 @@ void func_002392d0(void)
         rect[1] = 0.0f;
         rect[2] = 640.0f;
         rect[3] = 448.0f;
-        func_0021d8e0(&work->background, rect);
+        bpTexSetQuadRect(&work->background, rect);
         color.r = 255;
         color.g = 255;
         color.b = 255;
         color.a = (u8)(255.0f * fade);
-        func_0021d950(&work->background, &color);
+        bpTexSetQuadColor(&work->background, &color);
         break;
     case 5:
         backgroundFade = 1.0f;
@@ -390,7 +390,7 @@ void func_002392d0(void)
         rect[1] = 220.0f;
         rect[2] = 640.0f;
         rect[3] = 238.0f;
-        func_0021d8e0(&work->flashA, rect);
+        bpTexSetQuadRect(&work->flashA, rect);
         switch (work->mode) {
         case 2:
             if (work->timer < 30) {
@@ -408,7 +408,7 @@ void func_002392d0(void)
         color.g = 255;
         color.b = 255;
         color.a = (u8)((20.0f * (255.0f * fade)) / 100.0f);
-        func_0021d950(&work->flashA, &color);
+        bpTexSetQuadColor(&work->flashA, &color);
         break;
     }
     }
@@ -443,12 +443,12 @@ void func_002392d0(void)
         rect[1] = 206.0f + slide;
         rect[2] = 640.0f;
         rect[3] = 252.16f;
-        func_0021d8e0(&work->flashB, rect);
+        bpTexSetQuadRect(&work->flashB, rect);
         color.r = 255;
         color.g = 255;
         color.b = 255;
         color.a = (u8)(102.0f * fade);
-        func_0021d950(&work->flashB, &color);
+        bpTexSetQuadColor(&work->flashB, &color);
         break;
     }
     }
@@ -689,7 +689,7 @@ void func_002392d0(void)
         color.g = 255;
         color.b = 255;
         color.a = (u8)(alpha * (255.0f * particleFade * fade));
-        func_0021d950(&particle->quad, &color);
+        bpTexSetQuadColor(&particle->quad, &color);
     }
 
     switch (work->mode) {
@@ -735,7 +735,7 @@ void func_002392d0(void)
                 color.g = 255;
                 color.b = 255;
                 color.a = (u8)(255.0f * ribbonOpacity * waveFade);
-                func_0021d950(&ribbon->quad[j], &color);
+                bpTexSetQuadColor(&ribbon->quad[j], &color);
             }
         }
         break;
@@ -753,7 +753,7 @@ void func_002392d0(void)
         rect[1] = 0.0f;
         rect[2] = 503.0f;
         rect[3] = 44.0f;
-        func_0021d8e0(&work->strip[0], rect);
+        bpTexSetQuadRect(&work->strip[0], rect);
         if (work->timer < 30) {
             stripFade = (f32)work->timer / 30.0f;
         } else {
@@ -763,14 +763,14 @@ void func_002392d0(void)
         color.g = 255;
         color.b = 255;
         color.a = (u8)(255.0f * stripFade);
-        func_0021d950(&work->strip[0], &color);
+        bpTexSetQuadColor(&work->strip[0], &color);
 
         shift = (f32)((work->stripTimer + 160) % 240) / 240.0f;
         rect[0] = 1659.0f * (1.0f - shift) - 503.0f;
         rect[1] = 0.0f;
         rect[2] = 503.0f;
         rect[3] = 44.0f;
-        func_0021d8e0(&work->strip[1], rect);
+        bpTexSetQuadRect(&work->strip[1], rect);
         if (work->timer < 30) {
             stripFade = (f32)work->timer / 30.0f;
         } else {
@@ -780,14 +780,14 @@ void func_002392d0(void)
         color.g = 255;
         color.b = 255;
         color.a = (u8)(255.0f * stripFade);
-        func_0021d950(&work->strip[1], &color);
+        bpTexSetQuadColor(&work->strip[1], &color);
 
         shift = (f32)((work->stripTimer + 80) % 240) / 240.0f;
         rect[0] = 1659.0f * (1.0f - shift) - 503.0f;
         rect[1] = 0.0f;
         rect[2] = 503.0f;
         rect[3] = 44.0f;
-        func_0021d8e0(&work->strip[2], rect);
+        bpTexSetQuadRect(&work->strip[2], rect);
         if (work->timer < 30) {
             stripFade = (f32)work->timer / 30.0f;
         } else {
@@ -797,14 +797,14 @@ void func_002392d0(void)
         color.g = 255;
         color.b = 255;
         color.a = (u8)(255.0f * stripFade);
-        func_0021d950(&work->strip[2], &color);
+        bpTexSetQuadColor(&work->strip[2], &color);
 
         shift = (f32)work->stripTimer / 240.0f;
         rect[0] = 1659.0f * shift - 503.0f;
         rect[1] = 404.0f;
         rect[2] = 503.0f;
         rect[3] = 44.0f;
-        func_0021d8e0(&work->strip[3], rect);
+        bpTexSetQuadRect(&work->strip[3], rect);
         if (work->timer < 30) {
             stripFade = (f32)work->timer / 30.0f;
         } else {
@@ -814,14 +814,14 @@ void func_002392d0(void)
         color.g = 255;
         color.b = 255;
         color.a = (u8)(255.0f * stripFade);
-        func_0021d950(&work->strip[3], &color);
+        bpTexSetQuadColor(&work->strip[3], &color);
 
         shift = (f32)((work->stripTimer + 160) % 240) / 240.0f;
         rect[0] = 1659.0f * shift - 503.0f;
         rect[1] = 404.0f;
         rect[2] = 503.0f;
         rect[3] = 44.0f;
-        func_0021d8e0(&work->strip[4], rect);
+        bpTexSetQuadRect(&work->strip[4], rect);
         if (work->timer < 30) {
             stripFade = (f32)work->timer / 30.0f;
         } else {
@@ -831,14 +831,14 @@ void func_002392d0(void)
         color.g = 255;
         color.b = 255;
         color.a = (u8)(255.0f * stripFade);
-        func_0021d950(&work->strip[4], &color);
+        bpTexSetQuadColor(&work->strip[4], &color);
 
         shift = (f32)((work->stripTimer + 80) % 240) / 240.0f;
         rect[0] = 1659.0f * shift - 503.0f;
         rect[1] = 404.0f;
         rect[2] = 503.0f;
         rect[3] = 44.0f;
-        func_0021d8e0(&work->strip[5], rect);
+        bpTexSetQuadRect(&work->strip[5], rect);
         if (work->timer < 30) {
             stripFade = (f32)work->timer / 30.0f;
         } else {
@@ -848,7 +848,7 @@ void func_002392d0(void)
         color.g = 255;
         color.b = 255;
         color.a = (u8)(255.0f * stripFade);
-        func_0021d950(&work->strip[5], &color);
+        bpTexSetQuadColor(&work->strip[5], &color);
         break;
     }
     }
@@ -1077,7 +1077,7 @@ void func_0023c3a0(void* destination)
 extern f32 sqrtf(f32 value);
 extern f32 sinf(f32 angle);
 extern f32 cosf(f32 angle);
-extern void func_0021d890(void* destination, const f32* layout);
+extern void bpTexSetQuadCorners(void* destination, const f32* layout);
 
 /* Measured: lose lifetimes nd 0 -> 65, loop invariants nd 0 -> 307.
  * Keep the original vertex passes and the two trig expressions per point. */
@@ -1138,7 +1138,7 @@ void func_0023c520(SflGroundBanner* banner, const SflGroundVec2* position,
         }
     }
     for (layer = 0; layer < 2; layer++) {
-        func_0021d890(&banner->quad[layer], &vertices[layer][0].x);
+        bpTexSetQuadCorners(&banner->quad[layer], &vertices[layer][0].x);
     }
 }
 #pragma pop
@@ -1151,7 +1151,7 @@ void func_0023c850(void* vertices, const SflGroundColor* color)
 
     banner = vertices;
     for (i = 0; i < 2; i++) {
-        func_0021d950(&banner->quad[i], color);
+        bpTexSetQuadColor(&banner->quad[i], color);
     }
 }
 

@@ -125,7 +125,7 @@ int func_001fc870(u8* event, void* target)
 
     ev = (PbPersonaEvent*)event;
     unit = (DatUnit*)target;
-    raw = FUN_0030bc50(unit);
+    raw = datCalcGetEnemyExperience(unit);
     amount = (f32)(u32)raw;
 
     level = datPersonaGetLevelByPcId(ev->pcId) & 0xff;
@@ -139,7 +139,7 @@ int func_001fc870(u8* event, void* target)
     amount *= sPbLevelDiffRates[index];
     if (amount < 1.0f)
         amount = 1.0f;
-    sflResult001f9e90(ev->pcId, (s32)amount);
+    brfAddFriendExperience(ev->pcId, (s32)amount);
     return (s32)amount;
 }
 // FUN_001FC980

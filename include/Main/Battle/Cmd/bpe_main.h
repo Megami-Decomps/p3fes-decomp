@@ -15,10 +15,10 @@ typedef struct BpeWork
 } BpeWork;
 typedef char BpeWorkSizeCheck[(sizeof(BpeWork) == 0x10) ? 1 : -1];
 
-/* The effect panel: bpe00249240 (bpm_main.c) installs it, bpe_main.c works on it */
+/* The effect panel: bpeInit (bpm_main.c) installs it, bpe_main.c works on it */
 extern BpeWork* gBpeWork; // 007ce328
-void bpe00249240(BpeWork* work);
-void bpe00249250(void);
+void bpeInit(BpeWork* work);
+void bpeShutdown(void);
 
 void func_00249420(u16 result, u16 actor, u16 target);
 

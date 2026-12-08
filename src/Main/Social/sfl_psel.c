@@ -20,8 +20,8 @@
 
 static SflPselWork* sSflPsel; // 007ce2f8
 extern char D_007cc424[4]; /* "%d"; sized so it is gp-relative small data, as in retail */
-extern void func_0021d8e0(void* destination, const f32* rect);
-extern void func_0021d950(void* destination, const u8* color);
+extern void bpTexSetQuadRect(void* destination, const f32* rect);
+extern void bpTexSetQuadColor(void* destination, const u8* color);
 extern void func_003b0e20(FrFontLineLayout* line, u32 color);
 
 
@@ -95,8 +95,8 @@ void func_00215b00(void)
     work = sSflPsel;
     sprite = sflResGetPersonaChangeSprite();
     equipped = datPersonaGetByPcId(PC_HERO);
-    personaCount = FUN_001756f0();
-    work->totalPersonaCount = FUN_00175410();
+    personaCount = datPersonaCountHeroPersonas();
+    work->totalPersonaCount = datPersonaGetHeroStockCapacity();
     count = work->entryCount;
     for (i = 0; i < personaCount; i++) {
         SflPselEntry* entry = &work->entries[count];
@@ -132,16 +132,16 @@ void func_00215b00(void)
         }
         entry->arcana = datPersonaGetArcana(entry->id);
     }
-    func_0021d3b0(&work->header[0], func_0021cca0(sprite, 0x31));
-    func_0021eac0(&work->header[0], func_0021ea00(0x28));
-    func_0021d3b0(&work->header[1], func_0021cca0(sprite, 0x32));
-    func_0021eac0(&work->header[1], func_0021ea00(0x28));
-    func_0021d3b0(&work->footer[0], func_0021cca0(sprite, 0x38));
-    func_0021eac0(&work->footer[0], func_0021ea00(0x28));
-    func_0021d3b0(&work->footer[1], func_0021cca0(sprite, 0x39));
-    func_0021eac0(&work->footer[1], func_0021ea00(0x28));
-    func_0021d3b0(&work->countFrame, func_0021cca0(sprite, 0x33));
-    func_0021eac0(&work->countFrame, func_0021ea00(0x28));
+    bpTexSetQuadFrame(&work->header[0], bpTexGetFrame(sprite, 0x31));
+    bpTexSetQuadDepth(&work->header[0], func_0021ea00(0x28));
+    bpTexSetQuadFrame(&work->header[1], bpTexGetFrame(sprite, 0x32));
+    bpTexSetQuadDepth(&work->header[1], func_0021ea00(0x28));
+    bpTexSetQuadFrame(&work->footer[0], bpTexGetFrame(sprite, 0x38));
+    bpTexSetQuadDepth(&work->footer[0], func_0021ea00(0x28));
+    bpTexSetQuadFrame(&work->footer[1], bpTexGetFrame(sprite, 0x39));
+    bpTexSetQuadDepth(&work->footer[1], func_0021ea00(0x28));
+    bpTexSetQuadFrame(&work->countFrame, bpTexGetFrame(sprite, 0x33));
+    bpTexSetQuadDepth(&work->countFrame, func_0021ea00(0x28));
     work->cursor.flags = 0;
     work->cursor.selected = 0;
     work->cursor.scroll = 0;
@@ -166,15 +166,15 @@ void func_00215b00(void)
     func_00217610();
     sflPsel00260a50();
     func_002187b0();
-    func_0021d3b0(&work->scrollBarThumb, func_0021cca0(sprite, 0x1d));
-    func_0021eac0(&work->scrollBarThumb, func_0021ea00(0x28));
-    frame = func_0021cca0(sprite, 0x1e);
-    func_0021d3b0(&work->scrollBarTop, frame);
-    func_0021eac0(&work->scrollBarTop, func_0021ea00(0x28));
+    bpTexSetQuadFrame(&work->scrollBarThumb, bpTexGetFrame(sprite, 0x1d));
+    bpTexSetQuadDepth(&work->scrollBarThumb, func_0021ea00(0x28));
+    frame = bpTexGetFrame(sprite, 0x1e);
+    bpTexSetQuadFrame(&work->scrollBarTop, frame);
+    bpTexSetQuadDepth(&work->scrollBarTop, func_0021ea00(0x28));
     func_0021e380(&work->scrollBarMid, frame, 2);
-    func_0021eac0(&work->scrollBarMid, func_0021ea00(0x28));
-    func_0021d3b0(&work->scrollBarBottom, func_0021cca0(sprite, 0x1f));
-    func_0021eac0(&work->scrollBarBottom, func_0021ea00(0x28));
+    bpTexSetQuadDepth(&work->scrollBarMid, func_0021ea00(0x28));
+    bpTexSetQuadFrame(&work->scrollBarBottom, bpTexGetFrame(sprite, 0x1f));
+    bpTexSetQuadDepth(&work->scrollBarBottom, func_0021ea00(0x28));
     work->state = 0;
     work->subState = 0;
     work->flags |= 0x20;
@@ -258,7 +258,7 @@ void func_00215fc0(void)
                     }
                 }
                 work->cursor.flags &= ~1;
-                func_0024a260(&work->cursor);
+                bpListUpdate(&work->cursor);
                 if ((work->cursor.flags & 1) != 0) {
                     refresh |= 3;
                 }
@@ -462,42 +462,42 @@ void func_002168f0(void)
         }
         RpSkyRenderStateSet(3, (void*)0x71801);
         RpSkyRenderStateSet(2, (void*)0x48);
-        frame = func_0021cca0(sprite, 0x31);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+        frame = bpTexGetFrame(sprite, 0x31);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RwIm2DRenderTriangle(work->header[0].vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->header[0].vertices, 4, 0, 2, 3);
-        frame = func_0021cca0(sprite, 0x32);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+        frame = bpTexGetFrame(sprite, 0x32);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RwIm2DRenderTriangle(work->header[1].vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->header[1].vertices, 4, 0, 2, 3);
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
-        frame = func_0021cca0(sprite, 0x38);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+        frame = bpTexGetFrame(sprite, 0x38);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RwIm2DRenderTriangle(work->footer[0].vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->footer[0].vertices, 4, 0, 2, 3);
-        frame = func_0021cca0(sprite, 0x39);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+        frame = bpTexGetFrame(sprite, 0x39);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RwIm2DRenderTriangle(work->footer[1].vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->footer[1].vertices, 4, 0, 2, 3);
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
-        frame = func_0021cca0(sprite, 0x33);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+        frame = bpTexGetFrame(sprite, 0x33);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RwIm2DRenderTriangle(work->countFrame.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->countFrame.vertices, 4, 0, 2, 3);
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
-        frame = func_0021cca0(sprite, 0x27);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+        frame = bpTexGetFrame(sprite, 0x27);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         for (j = 0; j < 2; j++) {
             SflPselSprite* digit = &work->activeCountDigits[j];
 
             RwIm2DRenderTriangle(digit->vertices, 4, 0, 1, 2);
             RwIm2DRenderTriangle(digit->vertices, 4, 0, 2, 3);
         }
-        frame = func_0021cca0(sprite, 0x27);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+        frame = bpTexGetFrame(sprite, 0x27);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         for (k = 0; k < 2; k++) {
             totalDigit = &work->totalCountDigits[k];
             RwIm2DRenderTriangle(totalDigit->vertices, 4, 0, 1, 2);
@@ -510,21 +510,21 @@ void func_002168f0(void)
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
         RpSkyRenderStateSet(3, (void*)0x71801);
         RpSkyRenderStateSet(2, (void*)0x48);
-        frame = func_0021cca0(sprite, 0x1e);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+        frame = bpTexGetFrame(sprite, 0x1e);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RwIm2DRenderTriangle(work->scrollBarTop.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->scrollBarTop.vertices, 4, 0, 2, 3);
         RwIm2DRenderTriangle(work->scrollBarMid.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->scrollBarMid.vertices, 4, 0, 2, 3);
-        frame = func_0021cca0(sprite, 0x1f);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+        frame = bpTexGetFrame(sprite, 0x1f);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RwIm2DRenderTriangle(work->scrollBarBottom.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->scrollBarBottom.vertices, 4, 0, 2, 3);
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
         if (work->activeCount > 8) {
-            frame = func_0021cca0(sprite, 0x1d);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+            frame = bpTexGetFrame(sprite, 0x1d);
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
             RwIm2DRenderTriangle(work->scrollBarThumb.vertices, 4, 0, 1, 2);
             RwIm2DRenderTriangle(work->scrollBarThumb.vertices, 4, 0, 2, 3);
         }
@@ -692,12 +692,12 @@ void func_00217610(void)
     func_00218250(work->activeCountDigits, 2, work->activeCount + 1);
     for (i = 0; i < 2; i++)
     {
-        func_0021eac0(&work->activeCountDigits[i], func_0021ea00(0x28));
+        bpTexSetQuadDepth(&work->activeCountDigits[i], func_0021ea00(0x28));
     }
     func_00218250(work->totalCountDigits, 2, work->totalPersonaCount);
     for (i = 0; i < 2; i++)
     {
-        func_0021eac0(&work->totalCountDigits[i], func_0021ea00(0x28));
+        bpTexSetQuadDepth(&work->totalCountDigits[i], func_0021ea00(0x28));
     }
 }
 /* Draws the persona list: the visible panels, the header and footer frames, the page counts, the preview panel and the scroll bar. */
@@ -727,59 +727,59 @@ void func_00217780(void)
         func_00218b20(&work->panels[i], entry,
                       (u32)work->cursor.selected == listIndex, origin, work->listAlpha);
     }
-    frame = func_0021cca0(sprite, 0x31);
+    frame = bpTexGetFrame(sprite, 0x31);
     rect[0] = 240.0f;
     rect[1] = 18.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->header[0], rect);
-    frame = func_0021cca0(sprite, 0x32);
+    bpTexSetQuadRect(&work->header[0], rect);
+    frame = bpTexGetFrame(sprite, 0x32);
     rect[0] = 448.0f;
     rect[1] = 18.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->header[1], rect);
+    bpTexSetQuadRect(&work->header[1], rect);
     sflPselSetColor(color, 0xff, 0xff, 0xff, work->listAlpha);
     for (i = 0; i < 2; i++) {
-        func_0021d950(&work->header[i], color);
+        bpTexSetQuadColor(&work->header[i], color);
     }
-    frame = func_0021cca0(sprite, 0x38);
+    frame = bpTexGetFrame(sprite, 0x38);
     rect[0] = 13.0f;
     rect[1] = 408.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->footer[0], rect);
-    frame = func_0021cca0(sprite, 0x39);
+    bpTexSetQuadRect(&work->footer[0], rect);
+    frame = bpTexGetFrame(sprite, 0x39);
     rect[0] = 82.0f;
     rect[1] = 408.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->footer[1], rect);
+    bpTexSetQuadRect(&work->footer[1], rect);
     sflPselSetColor(color, 0xff, 0xff, 0xff, work->listAlpha);
     for (i = 0; i < 2; i++) {
-        func_0021d950(&work->footer[i], color);
+        bpTexSetQuadColor(&work->footer[i], color);
     }
-    frame = func_0021cca0(sprite, 0x33);
+    frame = bpTexGetFrame(sprite, 0x33);
     rect[0] = (f32)0x1a5;
     rect[1] = (f32)0x17b;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->countFrame, rect);
+    bpTexSetQuadRect(&work->countFrame, rect);
     sflPselSetColor(color, 0xff, 0xff, 0xff, work->listAlpha);
-    func_0021d950(&work->countFrame, color);
+    bpTexSetQuadColor(&work->countFrame, color);
     rect[0] = (f32)0x1f7;
     rect[1] = 384.0f;
     func_00218370(work->activeCountDigits, 2, work->activeCount + 1, rect);
     sflPselSetColor(color, 0x71, 0xbf, 0xff, work->listAlpha);
     for (i = 0; i < 2; i++) {
-        func_0021d950(&work->activeCountDigits[i], color);
+        bpTexSetQuadColor(&work->activeCountDigits[i], color);
     }
     rect[0] = (f32)0x22f;
     rect[1] = 404.0f;
     func_00218570(work->totalCountDigits, 2, work->totalPersonaCount, rect);
     sflPselSetColor(color, 4, 0x29, 0x46, work->listAlpha);
     for (i = 0; i < 2; i++) {
-        func_0021d950(&work->totalCountDigits[i], color);
+        bpTexSetQuadColor(&work->totalCountDigits[i], color);
     }
     if ((work->flags & 8) != 0) {
         origin[0] = 198.0f;
@@ -794,35 +794,35 @@ void func_00217780(void)
         travel *= 214.0f;
         thumbY = 89.0f + travel / (f32)(work->activeCount - 8);
     }
-    frame = func_0021cca0(sprite, 0x1d);
+    frame = bpTexGetFrame(sprite, 0x1d);
     rect[0] = (f32)0x23d;
     rect[1] = thumbY;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->scrollBarThumb, rect);
+    bpTexSetQuadRect(&work->scrollBarThumb, rect);
     sflPselSetColor(color, 0xff, 0xff, 0xff, work->listAlpha);
-    func_0021d950(&work->scrollBarThumb, color);
-    frame = func_0021cca0(sprite, 0x1e);
+    bpTexSetQuadColor(&work->scrollBarThumb, color);
+    frame = bpTexGetFrame(sprite, 0x1e);
     rect[0] = (f32)0x23d;
     rect[1] = 85.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->scrollBarTop, rect);
+    bpTexSetQuadRect(&work->scrollBarTop, rect);
     rect[0] = (f32)0x23d;
     rect[1] = 85.0f + (f32)frame->height;
     rect[2] = (f32)frame->width;
     rect[3] = 244.0f;
-    func_0021d8e0(&work->scrollBarMid, rect);
-    frame = func_0021cca0(sprite, 0x1f);
+    bpTexSetQuadRect(&work->scrollBarMid, rect);
+    frame = bpTexGetFrame(sprite, 0x1f);
     rect[0] = (f32)0x23d;
     rect[1] = 344.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&work->scrollBarBottom, rect);
+    bpTexSetQuadRect(&work->scrollBarBottom, rect);
     sflPselSetColor(color, 0xff, 0xff, 0xff, work->listAlpha);
-    func_0021d950(&work->scrollBarTop, color);
-    func_0021d950(&work->scrollBarMid, color);
-    func_0021d950(&work->scrollBarBottom, color);
+    bpTexSetQuadColor(&work->scrollBarTop, color);
+    bpTexSetQuadColor(&work->scrollBarMid, color);
+    bpTexSetQuadColor(&work->scrollBarBottom, color);
 }
 
 // FUN_002180B0
@@ -860,7 +860,7 @@ void* func_002180b0(u32 value)
         K_Assert("sfl_psel.c", 0x604);
         break;
     }
-    return func_0021cca0(texture, frame);
+    return bpTexGetFrame(texture, frame);
 }
 
 // FUN_00218250
@@ -886,7 +886,7 @@ void func_00218250(void* glyphs, s32 capacity, u32 value)
 // FUN_00218310
 void func_00218310(void* glyph, s32 digit)
 {
-    func_0021d3b0(glyph, func_0021cca0(sflResGetPersonaChangeSprite(), digit + 0x27));
+    bpTexSetQuadFrame(glyph, bpTexGetFrame(sflResGetPersonaChangeSprite(), digit + 0x27));
 }
 
 // FUN_00218370
@@ -913,13 +913,13 @@ void func_00218370(void* glyphs, s32 capacity, u32 value, const f32* origin)
     halfLength = (length * 0x1b) / 2;
     for (; i < length; i++)
     {
-        SflPselSpriteFrame* frame = func_0021cca0(texture, 0x27);
+        SflPselSpriteFrame* frame = bpTexGetFrame(texture, 0x27);
         rect[0] = origin[0] + (f32)((length - 1 - i) * 0x1b) +
                   (f32)halfCapacity - (f32)halfLength;
         rect[1] = origin[1];
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(&sprites[i], rect);
+        bpTexSetQuadRect(&sprites[i], rect);
     }
     for (; length < capacity; length++)
     {
@@ -927,7 +927,7 @@ void func_00218370(void* glyphs, s32 capacity, u32 value, const f32* origin)
         rect[1] = origin[1];
         rect[2] = 0.0f;
         rect[3] = 0.0f;
-        func_0021d8e0(&sprites[length], rect);
+        bpTexSetQuadRect(&sprites[length], rect);
     }
 }
 
@@ -956,13 +956,13 @@ void func_00218570(void* glyphs, s32 capacity, u32 value, const f32* origin)
     halfLength = (length * 0x13) / 2;
     for (; i < length; i++)
     {
-        frame = func_0021cca0(texture, 0x27);
+        frame = bpTexGetFrame(texture, 0x27);
         rect[0] = origin[0] + (f32)((length - 1 - i) * 0x13) +
                   (f32)halfCapacity - (f32)halfLength;
         rect[1] = origin[1];
         rect[2] = (f32)((frame->width * 0x49) / 100);
         rect[3] = (f32)((frame->height * 0x49) / 100);
-        func_0021d8e0(&sprites[i], rect);
+        bpTexSetQuadRect(&sprites[i], rect);
     }
     for (; length < capacity; length++)
     {
@@ -970,7 +970,7 @@ void func_00218570(void* glyphs, s32 capacity, u32 value, const f32* origin)
         rect[1] = origin[1];
         rect[2] = 0.0f;
         rect[3] = 0.0f;
-        func_0021d8e0(&sprites[length], rect);
+        bpTexSetQuadRect(&sprites[length], rect);
     }
 }
 
@@ -1013,13 +1013,13 @@ void func_00218810(void* panel, const SflPselEntry* entry, s32 selected)
         frameIndex = 0x21;
         value = 0x22;
     }
-    frame = func_0021cca0(texture, frameIndex);
-    func_0021d3b0(destination, frame);
-    func_0021eac0(destination, func_0021ea00(0x28));
+    frame = bpTexGetFrame(texture, frameIndex);
+    bpTexSetQuadFrame(destination, frame);
+    bpTexSetQuadDepth(destination, func_0021ea00(0x28));
     func_0021e380(destination + 0x100, frame, 1);
-    func_0021eac0(destination + 0x100, func_0021ea00(0x28));
-    func_0021d3b0(destination + 0x200, func_0021cca0(texture, value));
-    func_0021eac0(destination + 0x200, func_0021ea00(0x28));
+    bpTexSetQuadDepth(destination + 0x100, func_0021ea00(0x28));
+    bpTexSetQuadFrame(destination + 0x200, bpTexGetFrame(texture, value));
+    bpTexSetQuadDepth(destination + 0x200, func_0021ea00(0x28));
     if (selected != 0)
     {
         if ((entry->flags & 2) != 0)
@@ -1031,21 +1031,21 @@ void func_00218810(void* panel, const SflPselEntry* entry, s32 selected)
     {
         frameIndex = 0x17;
     }
-    func_0021d3b0(destination + 0x300, func_0021cca0(texture, frameIndex));
-    func_0021eac0(destination + 0x300, func_0021ea00(0x28));
-    func_0021d3b0(destination + 0x400, func_002180b0(entry->arcana));
-    func_0021eac0(destination + 0x400, func_0021ea00(0x28));
+    bpTexSetQuadFrame(destination + 0x300, bpTexGetFrame(texture, frameIndex));
+    bpTexSetQuadDepth(destination + 0x300, func_0021ea00(0x28));
+    bpTexSetQuadFrame(destination + 0x400, func_002180b0(entry->arcana));
+    bpTexSetQuadDepth(destination + 0x400, func_0021ea00(0x28));
     if ((entry->flags & 2) != 0)
     {
-        func_0021d3b0(destination + 0x500, func_0021cca0(texture, 0x25));
-        func_0021eac0(destination + 0x500, func_0021ea00(0x28));
+        bpTexSetQuadFrame(destination + 0x500, bpTexGetFrame(texture, 0x25));
+        bpTexSetQuadDepth(destination + 0x500, func_0021ea00(0x28));
     }
     frameIndex = selected != 0 ? 0x1a : 0x19;
-    func_0021d3b0(destination + 0x600, func_0021cca0(texture, frameIndex));
-    func_0021eac0(destination + 0x600, func_0021ea00(0x28));
-    bpIFont00238980(destination + 0x700, 2, entry->level, selected != 0 ? 1 : 2);
-    func_0021eac0(destination + 0x700, func_0021ea00(0x28));
-    func_0021eac0(destination + 0x800, func_0021ea00(0x28));
+    bpTexSetQuadFrame(destination + 0x600, bpTexGetFrame(texture, frameIndex));
+    bpTexSetQuadDepth(destination + 0x600, func_0021ea00(0x28));
+    bpIFontSetNumber(destination + 0x700, 2, entry->level, selected != 0 ? 1 : 2);
+    bpTexSetQuadDepth(destination + 0x700, func_0021ea00(0x28));
+    bpTexSetQuadDepth(destination + 0x800, func_0021ea00(0x28));
 }
 
 #pragma optimization_level 2
@@ -1075,53 +1075,53 @@ void func_00218b20(void* panel, const SflPselEntry* entry, s32 selected,
     texture = sflResGetPersonaChangeSprite();
     x = origin[0] - 198.0f;
     y = origin[1] - 90.0f;
-    frame = func_0021cca0(texture, 0x21);
+    frame = bpTexGetFrame(texture, 0x21);
     rect[0] = x + 198.0f;
     rect[1] = y + 90.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&destination->bg[0], rect);
+    bpTexSetQuadRect(&destination->bg[0], rect);
     rect[0] = x + 198.0f + (f32)frame->width;
     rect[1] = y + 90.0f;
     rect[2] = 349.0f;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&destination->bg[1], rect);
-    frame = func_0021cca0(texture, 0x22);
+    bpTexSetQuadRect(&destination->bg[1], rect);
+    frame = bpTexGetFrame(texture, 0x22);
     rect[0] = x + 557.0f;
     rect[1] = y + 90.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&destination->bg[2], rect);
+    bpTexSetQuadRect(&destination->bg[2], rect);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     alphaByte = (u8)(alpha * 255.0f);
     color[3] = alphaByte;
     for (i = 0; i < 3; i++) {
-        func_0021d950(&destination->bg[i], color);
+        bpTexSetQuadColor(&destination->bg[i], color);
     }
-    frame = func_0021cca0(texture, 0x17);
+    frame = bpTexGetFrame(texture, 0x17);
     rect[0] = x + 202.0f;
     rect[1] = y + 93.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&destination->arcanaBg, rect);
+    bpTexSetQuadRect(&destination->arcanaBg, rect);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(alpha * 255.0f);
-    func_0021d950(&destination->arcanaBg, color);
+    bpTexSetQuadColor(&destination->arcanaBg, color);
     frame = func_002180b0(item->arcana);
     rect[0] = x + 202.0f;
     rect[1] = y + 93.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&destination->arcanaIcon, rect);
+    bpTexSetQuadRect(&destination->arcanaIcon, rect);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(alpha * 255.0f);
-    func_0021d950(&destination->arcanaIcon, color);
+    bpTexSetQuadColor(&destination->arcanaIcon, color);
     if (selected != 0)
     {
         color[0] = 4;
@@ -1141,20 +1141,20 @@ void func_00218b20(void* panel, const SflPselEntry* entry, s32 selected,
         color[2] = 0xff;
     }
     color[3] = (u8)(alpha * 255.0f);
-    func_0021d950(&destination->arcanaIcon, color);
+    bpTexSetQuadColor(&destination->arcanaIcon, color);
     if ((item->flags & 2) != 0)
     {
-        frame = func_0021cca0(texture, 0x25);
+        frame = bpTexGetFrame(texture, 0x25);
         rect[0] = x + 148.0f;
         rect[1] = y + 108.0f;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        func_0021d8e0(&destination->equipIcon, rect);
+        bpTexSetQuadRect(&destination->equipIcon, rect);
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)(alpha * 255.0f);
-        func_0021d950(&destination->equipIcon, color);
+        bpTexSetQuadColor(&destination->equipIcon, color);
     }
     if (selected != 0)
     {
@@ -1164,17 +1164,17 @@ void func_00218b20(void* panel, const SflPselEntry* entry, s32 selected,
     {
         frameId = 0x19;
     }
-    frame = func_0021cca0(texture, frameId);
+    frame = bpTexGetFrame(texture, frameId);
     rect[0] = x + 482.0f;
     rect[1] = y + 105.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    func_0021d8e0(&destination->lvLabel, rect);
+    bpTexSetQuadRect(&destination->lvLabel, rect);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(alpha * 255.0f);
-    func_0021d950(&destination->lvLabel, color);
+    bpTexSetQuadColor(&destination->lvLabel, color);
     if (selected != 0)
     {
         mode = 1;
@@ -1191,7 +1191,7 @@ void func_00218b20(void* panel, const SflPselEntry* entry, s32 selected,
     color[2] = 0xff;
     color[3] = (u8)(alpha * 255.0f);
     for (j = 0; j < 2; j++) {
-        func_0021d950(&destination->levelDigits[j], color);
+        bpTexSetQuadColor(&destination->levelDigits[j], color);
     }
     rect[0] = x + 290.0f;
     rect[1] = y + 93.0f;
@@ -1243,14 +1243,14 @@ void func_00219370(SflPselPanel* panel, const SflPselEntry* entry, s32 selected)
         frameId = 0x21;
         labelFrame = 0x22;
     }
-    frame = func_0021cca0(sprite, frameId);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+    frame = bpTexGetFrame(sprite, frameId);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
     RwIm2DRenderTriangle(panel->bg[0].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(panel->bg[0].vertices, 4, 0, 2, 3);
     RwIm2DRenderTriangle(panel->bg[1].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(panel->bg[1].vertices, 4, 0, 2, 3);
-    frame = func_0021cca0(sprite, labelFrame);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+    frame = bpTexGetFrame(sprite, labelFrame);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
     RwIm2DRenderTriangle(panel->bg[2].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(panel->bg[2].vertices, 4, 0, 2, 3);
     RpSkyRenderStateSet(3, (void*)0x717fb);
@@ -1264,11 +1264,11 @@ void func_00219370(SflPselPanel* panel, const SflPselEntry* entry, s32 selected)
     } else {
         frameId = 0x17;
     }
-    frame = func_0021cca0(sprite, frameId);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+    frame = bpTexGetFrame(sprite, frameId);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
     RwIm2DRenderTriangle(panel->arcanaBg.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(panel->arcanaBg.vertices, 4, 0, 2, 3);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(func_002180b0(entry->arcana)));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(func_002180b0(entry->arcana)));
     RwIm2DRenderTriangle(panel->arcanaIcon.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(panel->arcanaIcon.vertices, 4, 0, 2, 3);
     if (selected != 0) {
@@ -1276,8 +1276,8 @@ void func_00219370(SflPselPanel* panel, const SflPselEntry* entry, s32 selected)
     } else {
         frameId = 0x19;
     }
-    frame = func_0021cca0(sprite, frameId);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+    frame = bpTexGetFrame(sprite, frameId);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
     RwIm2DRenderTriangle(panel->lvLabel.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(panel->lvLabel.vertices, 4, 0, 2, 3);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_00239140(selected != 0 ? 1 : 2));
@@ -1290,8 +1290,8 @@ void func_00219370(SflPselPanel* panel, const SflPselEntry* entry, s32 selected)
     if ((entry->flags & 2) != 0) {
         RpSkyRenderStateSet(3, (void*)0x71801);
         RpSkyRenderStateSet(2, (void*)0x48);
-        frame = func_0021cca0(sprite, 0x25);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021cce0(frame));
+        frame = bpTexGetFrame(sprite, 0x25);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RwIm2DRenderTriangle(panel->equipIcon.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(panel->equipIcon.vertices, 4, 0, 2, 3);
     }

@@ -40,8 +40,11 @@ static BaiMainWork* sBaiMain; // DAT_007ce338
  * one the counter is set after it) and the corners are plain subscripts. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Per-flip animation of the battle intro effect (60 flips).
+ * Asserts gBaiEffectWork, 60-flip timer, animates the effect quads (offsets, scale, band alpha) and plays a stream
+ * sound. */
 // FUN_0024C110
-void func_0024c110(void)
+void baiMainUpdate(void)
 {
     BaiEffectWork* work;
     f32 rect[4];
@@ -120,12 +123,12 @@ void func_0024c110(void)
         rect[3] = 256.0f;
         break;
     }
-    func_0021d8e0(&work->slot1, rect);
+    bpTexSetQuadRect(&work->slot1, rect);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha);
-    func_0021d950(&work->slot1, color);
+    bpTexSetQuadColor(&work->slot1, color);
 
     if (work->timer < 10) {
         bandAlpha = 0.0f;
@@ -181,12 +184,12 @@ void func_0024c110(void)
         corners[i].x += rect[0] + rect[2] / 2.0f;
         corners[i].y += rect[1] + rect[3] / 2.0f;
     }
-    func_0021d890(&work->slot2, (const f32*)corners);
+    bpTexSetQuadCorners(&work->slot2, (const f32*)corners);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * bandAlpha);
-    func_0021d950(&work->slot2, color);
+    bpTexSetQuadColor(&work->slot2, color);
 
     if (work->timer < 0xC) {
         fade = (f32)work->timer / 12.0f;
@@ -199,7 +202,7 @@ void func_0024c110(void)
     rect[1] = 0.0f;
     rect[2] = 640.0f;
     rect[3] = 448.0f;
-    func_0021d8e0(&work->slot0, rect);
+    bpTexSetQuadRect(&work->slot0, rect);
     switch (work->mode) {
     case 0:
         color[0] = 0;
@@ -213,7 +216,7 @@ void func_0024c110(void)
         break;
     }
     color[3] = (u8)(153.0f * fade);
-    func_0021d950(&work->slot0, color);
+    bpTexSetQuadColor(&work->slot0, color);
 
     work->slot3[0].u.els.scrVertex.x = -360.0f;
     work->slot3[0].u.els.scrVertex.y = 448.0f;
@@ -257,8 +260,10 @@ void func_0024c110(void)
 
 
 
+/* Draw the battle intro effect.
+ * Draws slot0..slot3 quads with untextured and func_0021c790(mode) rasters when flags & 1. */
 // FUN_0024CCA0
-void FUN_0024cca0(void)
+void baiMainDraw(void)
 {
     BaiEffectWork* work;
 
@@ -293,6 +298,8 @@ void FUN_0024cca0(void)
     RwIm2DRenderTriangle(work->slot2.vertices, 4, 0, 2, 3);
 }
 
+/* Begin the battle intro effect for a mode.
+ * Sets up the effect quads for mode 0 (417x250 raster layout) or 1 (428x256) from func_0021c790(mode). */
 // FUN_0024CF00
 void FUN_0024cf00(s32 mode)
 {
@@ -324,10 +331,10 @@ void FUN_0024cf00(s32 mode)
         break;
     }
     func_0021eb80(&work->slot1, layout);
-    func_0021eac0(&work->slot1, 0.0f);
+    bpTexSetQuadDepth(&work->slot1, 0.0f);
     func_0021eb80(&work->slot2, layout);
-    func_0021eac0(&work->slot2, 0.0f);
-    func_0021eac0(&work->slot0, 0.0f);
+    bpTexSetQuadDepth(&work->slot2, 0.0f);
+    bpTexSetQuadDepth(&work->slot0, 0.0f);
     work->slot3[0].u.els.scrVertex.z = 0.0f;
     work->slot3[0].u.els.scrVertex.z = 0.0f;
     work->slot3[0].u.els.scrVertex.z = 0.0f;

@@ -172,12 +172,12 @@ void opLogoStartRaster(void)
     layout[1] = 0.0f;
     layout[2] = 640.0f;
     layout[3] = 448.0f;
-    func_0021d8e0(work->render, layout);
+    bpTexSetQuadRect(work->render, layout);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = 0xff;
-    func_0021d950(work->render, color);
+    bpTexSetQuadColor(work->render, color);
     opFadeStart(0x14);
     func_00271e10();
     work->phase = 0;

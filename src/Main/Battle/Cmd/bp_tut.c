@@ -27,7 +27,7 @@ void func_003c7990(s32 param_1);
 // FUN_00251060
 
 
-void FUN_00251060(void)
+void bpTutShutdown(void)
 
 
 
@@ -51,8 +51,11 @@ void FUN_00251060(void)
 
 }
 
+/* Per-flip update of the battle tutorial (message window + movie).
+ * While flags & 1 steps the tutorial phases: waits for bpRes0021c860, opens the tutorial message window and the movie
+ * (func_001114b0/func_00111530 task), advances on pad input, closes with FUN_00251A20. */
 // FUN_002510D0
-void func_002510d0(void)
+void bpTutUpdate(void)
 {
     BpTutWork* work;
     u32 result;
@@ -302,6 +305,9 @@ void func_002510d0(void)
     }
 }
 
+/* Start the battle tutorial of the given mode (0..3).
+ * Sets the tutorial-seen flag 0x1307..0x130a by mode 0..3, bpResRequestTutorialArchive and starts the movie task
+ * (func_00110f80). */
 // FUN_002518B0
 
 
@@ -328,7 +334,7 @@ void func_002518b0(s32 mode)
         datSetFlag(0x130a, 1);
         break;
     }
-    func_0021c7f0();
+    bpResRequestTutorialArchive();
     dimensions.values[0] = 4;
     dimensions.values[1] = 4;
     dimensions.values[2] = 2;
@@ -357,6 +363,8 @@ u32 FUN_002519d0(void)
 
 }
 
+/* Close the tutorial message window and free its buffers.
+ * Asserts gBpTutWork, closes the message window (FUN_003c77a0) and frees the tutorial buffers (bpRes0021c930). */
 // FUN_00251A20
 
 

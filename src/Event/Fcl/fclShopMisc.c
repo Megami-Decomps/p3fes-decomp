@@ -203,7 +203,7 @@ extern float sinf(float);
 extern float cosf(float);
 void FUN_003c45f0(NmContext* ctx);
 u32 datGetScenarioMode(void);
-u16 FUN_001752b0(void);
+u16 datPersonaGetEquippedHeroPersonaId(void);
 f32 func_00171510(s16 row, s16 column);
 u8 func_0016f810(s16 pcId, s32 equipmentIdx);
 
@@ -7099,7 +7099,7 @@ void FUN_003fdcc0(FclResultStream* stream, void* payload, void* context)
             break;
         }
         case 1: {
-            const char *name = (const char *)func_00177790((s16)member->pcId);
+            const char *name = (const char *)datPersonaGetGivenName((s16)member->pcId);
             frFontDrawTextEffect(x + 0x1c9, y + 0x26, 0.0f, alpha | 0xffffff00, 5, 0,
                                  name, 0x18, 0x73);
             break;
@@ -7285,7 +7285,7 @@ NmContext *FUN_003fe3e0(s32 menuId)
             NmItem *row = link->obj;
             FclShopListNode *entry = row->work;
             memcpy(&entry->item, &item, sizeof(item));
-            for (personaIndex = 0; personaIndex < (u16)FUN_00175410(); personaIndex++) {
+            for (personaIndex = 0; personaIndex < (u16)datPersonaGetHeroStockCapacity(); personaIndex++) {
                 datPersonaGetHeroPersona((s16)personaIndex);
             }
         }
@@ -7329,7 +7329,7 @@ u32 FUN_003fe690(NmContext* task, FclShopItem *item, s32 unused)
     FclShopSkillNode *node;
     void *persona;
 
-    for (i = 0; i < (s32)(FUN_00175410() & 0xffff); i++) {
+    for (i = 0; i < (s32)(datPersonaGetHeroStockCapacity() & 0xffff); i++) {
         if ((persona = (void *)datPersonaGetHeroPersona((s16)i)) != 0) {
             link = (FclShopListLink *)FUN_003c5a40((FclShopListOwner *)task, ((FclShopListOwner *)task)->list.count + 1, 0x20, 0);
             node = ((FclShopListMeta *)link->obj)->data;
@@ -7357,7 +7357,7 @@ u32 FUN_003fe7d0(NmContext* task, FclShopListLink *link)
     if (node->amount == 0) {
         node->flags |= 0x10;
     }
-    if (node->persona->id == FUN_001752b0()) {
+    if (node->persona->id == datPersonaGetEquippedHeroPersonaId()) {
         node->flags |= 0x40;
     }
     return 0;
@@ -9389,7 +9389,7 @@ static inline s32 fclShopAnyHeroMeets(FclShopRequirement *req)
 {
     s32 i;
 
-    for (i = 0; i < (s32)(FUN_00175410() & 0xffff); i++) {
+    for (i = 0; i < (s32)(datPersonaGetHeroStockCapacity() & 0xffff); i++) {
         DatPersonaWork *persona = datPersonaGetHeroPersona((s16)i);
 
         if (persona != NULL && fclShopPersonaMeetsRequirement(persona, req) != 0) {
@@ -9668,7 +9668,7 @@ u32 FUN_00404120(s16 slot, s32 consume)
         return 1;
     case 2: {
         s16 personaId = requirement->value.item.id;
-        if (personaId == (u16)FUN_001752b0()) {
+        if (personaId == (u16)datPersonaGetEquippedHeroPersonaId()) {
             K_Assert("fclShopMisc.c", 0x1e6d);
         }
         if (consume == 0) {
@@ -10625,7 +10625,7 @@ u32 FUN_00409e90(void)
     s32 i;
     DatPersonaWork* persona;
 
-    for (i = 0; i < (s32)(FUN_00175410() & 0xffff); i++) {
+    for (i = 0; i < (s32)(datPersonaGetHeroStockCapacity() & 0xffff); i++) {
         persona = datPersonaGetHeroPersona((s16)i);
         if (persona != 0) {
             if (FUN_0017ca10(persona) == 1) {
@@ -10665,7 +10665,7 @@ NmContext *FUN_00409f50(s32 shopMode, s32 mode)
   }
   else {
     work->mode = 0xfffffff7;
-    for (i = 0; count = FUN_00175410(),
+    for (i = 0; count = datPersonaGetHeroStockCapacity(),
          i < (int)(count & 0xffff); i++) {
       if ((persona = FUN_00174a90((short)i)) != 0) {
         isPersona = FUN_0017ca10(persona);
@@ -11267,8 +11267,8 @@ u32 FUN_0040b910(NmContext *ctx)
         if (datPersonaGetHeroPersonaById(entry->persona->id) != NULL) {
             FUN_003c7430(21);
         } else {
-            s32 count = (u16)FUN_001756f0();
-            if (count >= (u16)FUN_00175410()) {
+            s32 count = (u16)datPersonaCountHeroPersonas();
+            if (count >= (u16)datPersonaGetHeroStockCapacity()) {
                 FUN_003c7430(22);
             } else {
                 u32 price = entry->price;
@@ -11479,7 +11479,7 @@ static inline int fclShopHasCompendiumPersona(void)
   int i;
   DatPersonaWork* persona;
 
-  for (i = 0; i < (int)(FUN_00175410() & 0xffff); i++) {
+  for (i = 0; i < (int)(datPersonaGetHeroStockCapacity() & 0xffff); i++) {
     persona = datPersonaGetHeroPersona((s16)i);
     if ((persona != 0) && (FUN_0017ca10(persona) == 1)) {
       return 1;

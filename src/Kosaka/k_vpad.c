@@ -303,9 +303,9 @@ typedef struct RuntimeSurfaceQueue
 
 extern void effAfterRunCommands(RuntimeCommandWork* work, u32* result);
 extern void func_001ebd80(RuntimeSurfaceQueue* queue, s32 param2);
-extern void func_00275bc0(void);
+extern void brLvpnlUpdate(void);
 extern void func_00276930(void);
-extern void func_002770f0(void);
+extern void brpParamUpdate(void);
 extern void func_00275a90(void);
 extern void func_002769c0(struct KwlnTask *arg0, u16 arg1);
 extern void func_00276ba0(void);

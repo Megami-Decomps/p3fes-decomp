@@ -129,6 +129,9 @@ void datUnitDestroyGenus(DatUnitGenusBase* genusBase)
     RwFree(genusBase);
 }
 
+/* True when every unit of a genus is defeated (enemy side of an encounter).
+ * For the enemy genus (UNIT_GENUS_EC) returns 0 as soon as one of the 6 units has an id and is alive (datCalcIsDead),
+ * then the genus-specific rest. */
 // FUN_002ff790
 u32 func_002ff790(DatUnitGenusBase* genusBase)
 {
@@ -205,7 +208,7 @@ u32 datUnitInit(DatUnit* unit, u8 genus, u16 id)
         K_Assert(__FILE__, 0xfd);
         break;
     }
-    for (j = 0; j < 0x15; j++) FUN_00301540(unit, (u8)j);
+    for (j = 0; j < 0x15; j++) datCalcClearBuff(unit, (u8)j);
     unit->id = id;
     unit->id2 = id;
     unit->flags |= UNIT_FLAG_ACTIVE;
@@ -213,6 +216,9 @@ u32 datUnitInit(DatUnit* unit, u8 genus, u16 id)
 }
 #pragma opt_loop_invariants reset
 
+/* Update party members' fatigue and condition after a field encounter step.
+ * For the PC genus changes the party member's fatigue counter and physical condition (datGetFatigueCounter,
+ * datSetPhysicalCondition). */
 // FUN_002ffb00
 u16 func_002ffb00(DatUnitGenusBase* genusBase)
 {

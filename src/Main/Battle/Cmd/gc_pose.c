@@ -37,14 +37,14 @@ static inline GcPoseManager* gcPoseGetManager(void)
 }
 
 // FUN_0024DA20
-void func_0024da20(void)
+void gcPoseShutdown(void)
 {
     K_ASSERT(gGcPoseManager != NULL, 0x5d);
     gGcPoseManager = NULL;
 }
 
 // FUN_0024DA60
-void func_0024da60(void* node)
+void gcPoseRegister(void* node)
 {
     GcPoseController* pose = node;
     GcPoseManager* list = gcPoseGetManager();
@@ -65,7 +65,7 @@ void func_0024da60(void* node)
 }
 
 // FUN_0024DAF0
-void func_0024daf0(void* node)
+void gcPoseUnregister(void* node)
 {
     GcPoseManager* list = gcPoseGetManager();
     GcPoseController* pose = node;
@@ -100,6 +100,8 @@ void func_0024db90(void)
     }
 }
 
+/* Update every pose controller.
+ * queueCount = 0 and func_0024dc90 (func_0024dc90) for every controller of the list. */
 // FUN_0024DC10
 void func_0024dc10(void)
 {
@@ -130,6 +132,10 @@ static inline f32 gcPoseRandomExtent(f32 extent)
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Evaluate one pose controller for this flip (position and rotation).
+ * Evaluates one controller each flip: interpolates the position (fixed, random segment, follow, translation) and
+ * rotation (value, follow, motion, random) with gcPose0024f7f0 / gcPoseGetPosition / gcPose0024faa0 /
+ * gcPoseGetRotation / gcPose00250280 and the ... */
 // FUN_0024DC90
 void func_0024dc90(void* camera)
 {
@@ -221,7 +227,7 @@ void func_0024dc90(void* camera)
                             value.z = 0.0f;
                             for (i = 0; i < 3; i++) {
                                 if (poses[i] != NULL) {
-                                    gcPose0024f960(poses[i], &other);
+                                    gcPoseGetPosition(poses[i], &other);
                                     value.x += other.x;
                                     value.y += other.y;
                                     value.z += other.z;
@@ -307,8 +313,8 @@ void func_0024dc90(void* camera)
                             if (queued) {
                                 continue;
                             }
-                            gcPose0024f960(poses[0], &value);
-                            gcPose0024f960(poses[1], &other);
+                            gcPoseGetPosition(poses[0], &value);
+                            gcPoseGetPosition(poses[1], &other);
                             pose->state.position.value.x = other.x - value.x;
                             pose->state.position.value.y = other.y - value.y;
                             pose->state.position.value.z = other.z - value.z;
@@ -392,10 +398,10 @@ void func_0024dc90(void* camera)
                             for (i = 0; i < 3; i++) {
                                 if (poses[i] != NULL) {
                                     if (haveFirst == 0) {
-                                        gcPose0024fba0(poses[i], &quat);
+                                        gcPoseGetRotation(poses[i], &quat);
                                         haveFirst = 1;
                                     } else {
-                                        gcPose0024fba0(poses[i], &next);
+                                        gcPoseGetRotation(poses[i], &next);
                                         product.real = quat.real * next.real -
                                             (quat.imag.x * next.imag.x + quat.imag.y * next.imag.y + quat.imag.z * next.imag.z);
                                         product.imag.x = quat.imag.y * next.imag.z - quat.imag.z * next.imag.y;
@@ -518,6 +524,9 @@ void func_0024dc90(void* camera)
 }
 #pragma pop
 
+/* Start a pose controller (set the started flag and initialise its mode).
+ * Flags |= 1 and by type/mode runs the defaults of the mode (random position gcPose0024f350, translation
+ * gcPose0024f780, random rotation gcPose0024fe40). */
 // FUN_0024F090
 void gcPose0024f090(void* node)
 {
@@ -652,6 +661,8 @@ static void gcPose0024f780(GcPoseController* pose)
     pose->state.position.data.translation.flags = 0;
 }
 
+/* Compute the shifted sample and tangent of a random position segment.
+ * From the sample and an offset builds the cross/tangent vectors of the random segment around the anchor. */
 // FUN_0024F7F0
 static void gcPose0024f7f0(GcPoseController* state, const RwV3d* offset)
 {
@@ -697,7 +708,7 @@ static void gcPose0024f7f0(GcPoseController* state, const RwV3d* offset)
 }
 
 // FUN_0024f960
-void gcPose0024f960(void* pose, void* output)
+void gcPoseGetPosition(void* pose, void* output)
 {
     GcPoseController* ctrl = (GcPoseController*)pose;
     RwV3d* position = output;
@@ -707,7 +718,7 @@ void gcPose0024f960(void* pose, void* output)
 }
 
 // FUN_0024F9F0
-void gcPose0024f9f0(void* node, const void* source)
+void gcPoseSetPosition(void* node, const void* source)
 {
     GcPoseController* pose = node;
     const RwV3d* position = source;
@@ -747,7 +758,7 @@ void gcPose0024faf0(GcPoseController* pose, RwV3d* position)
 }
 
 // FUN_0024fba0
-void gcPose0024fba0(GcPoseController *pose, RtQuat *rotation)
+void gcPoseGetRotation(GcPoseController *pose, RtQuat *rotation)
 {
     K_ASSERT(pose->type == 2, 0x3a6);
     K_ASSERT(pose->state.rotation.mode < 5, 0x3a7);
@@ -755,7 +766,7 @@ void gcPose0024fba0(GcPoseController *pose, RtQuat *rotation)
 }
 
 // FUN_0024FC40
-void gcPose0024fc40(GcPoseController* pose, RtQuat* rotation)
+void gcPoseSetRotation(GcPoseController* pose, RtQuat* rotation)
 {
     K_ASSERT(pose->type == 2, 0x3ae);
     switch (pose->state.rotation.mode) {
@@ -884,6 +895,8 @@ static void gcPose0024ff10(GcPoseController* pose)
     poseData->anchor = value;
 }
 
+/* Compute the shifted sample and tangent of a random rotation segment.
+ * shiftedSample = sample + offset and the cross/tangent vectors of the rotation segment. */
 // FUN_00250280
 static void gcPose00250280(GcPoseController* state, const RwV3d* offset)
 {
@@ -1133,6 +1146,8 @@ void gcPoseStartEaseInTranslation(GcPosePositionController* work, RwV3d* target,
 }
 
 
+/* True while a translation pose is moving.
+ * Asserts mode 3 and returns data.translation.flags & 1. */
 // FUN_00250b90
 u32 gcPose00250b90(GcPosePositionController *pose)
 {
@@ -1268,7 +1283,7 @@ void bpTut00251030(void* node)
 }
 
 // FUN_00251050
-void bpTut00251050(BpTutWork* tutorialWork)
+void bpTutInit(BpTutWork* tutorialWork)
 {
     tutorialWork->flags = 0;
     gBpTutWork = tutorialWork;
