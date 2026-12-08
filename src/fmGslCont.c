@@ -612,12 +612,12 @@ void func_003b4ee0(void)
   HCdvd* fontHandle;
   FclBankTable* bankTable;
   FUN_003c7270();
-  bankTable = fclCombine003cf120();
+  bankTable = fclBankManagerCreate();
   bankTable->task = kwlnTaskInitEx("fclBank", 0x18b0, 0, 0, fclBankManagerUpdateTask, NULL, NULL);
   FUN_003af7a0(0x100,0x100);
   kwlnTaskInitEx("fontMan", 0x1064, 0, 0, frFontUpdateFontManTask, FUN_003afa40, NULL);
   FUN_003a4ce0();
-  FUN_003c88d0();
+  fclMiscCreateMsgAssistTask();
   fontHandle = H_Cdvd_Request("facility/i_mes_win01.spr",0);
   H_Cdvd_ReadSync(fontHandle);
   gItfMesWindowSprites = func_00112370("facility/i_mes_win01.spr");

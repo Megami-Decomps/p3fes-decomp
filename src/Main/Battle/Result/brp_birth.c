@@ -47,8 +47,8 @@ extern void func_0020b250(void* frame);
 extern void gcResRequestPersonaCardTexture(s32 value);
 extern void FUN_0034fcf0(void* resource);
 extern void func_0034fd70(void* resource, s32 layer);
-extern KwlnTask* FUN_003cda60(KwlnTask* parent, s32 unused);
-extern u32 func_003cdba0(KwlnTask* task, u16 effectId);
+extern KwlnTask* psModelCreateTask(KwlnTask* parent, s32 kind);
+extern u32 psModelSetPersona(KwlnTask* task, u16 personaId);
 extern void brpResRequestBirthArchive(void);
 extern void func_0024ba50(void);
 
@@ -145,9 +145,9 @@ void func_0024ab10(s32 date)
     K_ASSERT(gBrpBirthWork != NULL, 0x7f);
     work = gBrpBirthWork;
     work->date = (u16)date;
-    work->message = FUN_003cda60(NULL, 1);
+    work->message = psModelCreateTask(NULL, 1);
     work->flags |= 0x80;
-    func_003cdba0(work->message, work->date);
+    psModelSetPersona(work->message, work->date);
     brpResRequestBirthArchive();
     gcResRequestPersonaCardTexture(date);
     work->mode = 0;
@@ -470,7 +470,7 @@ void func_0024adf0(void)
         }
         RtQuatRotate(&frame->rotation, &axis, angle, rwCOMBINEREPLACE);
         if (work->flags & 0x80)
-            func_003cdba0(work->message, work->date);
+            psModelSetPersona(work->message, work->date);
     }
 }
 

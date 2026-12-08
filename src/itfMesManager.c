@@ -2156,7 +2156,7 @@ void FUN_003a6e30(ItfMes* object)
   phase = object->flags & 0x300;
   switch (phase) {
   case 0x100:
-    if (((object->flags & 0x2000000) != 0 || ((done = fclCombine003cf630()) == 0)) &&
+    if (((object->flags & 0x2000000) != 0 || ((done = fclBankManagerIsBusy()) == 0)) &&
         ((done = FUN_003a9630(frameTask)) != 0)) {
       textIdx = object->row.index;
       record = (ItfMesTextRecord*)object->row.record;
@@ -2197,7 +2197,7 @@ void FUN_003a6e30(ItfMes* object)
   phase = object->flags & 0x3000;
   switch (phase) {
   case 0x1000:
-    if ((object->flags & 0x2000000) != 0 || ((done = fclCombine003cf630()) == 0)) {
+    if ((object->flags & 0x2000000) != 0 || ((done = fclBankManagerIsBusy()) == 0)) {
       alpha = primary->inner[3] + 0x20;
       primary->inner[3] = alpha;
       if (alpha < 200) {

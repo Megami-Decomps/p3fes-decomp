@@ -8,11 +8,11 @@ struct FclShopReward;
 /* Facility slot queries and text helpers also used by the Camp UI. */
 void FUN_00403130(s32 x, s32 y, s32 depth, s32 color, s32 unk0, s32 unk1, s32 slot);
 void FUN_00403220(s32 x, s32 y, s32 depth, s32 color, s32 unk0, s32 unk1, s32 slot);
-s32 FUN_00403380(s16 slot);
+s32 fclShopGetRequestState(s16 requestId);
 s16 FUN_00403740(s16 slot);
-s32 FUN_00403800(s16 slot);
-s32 FUN_00403830(s16 slot);
-struct FclShopReward *FUN_00403880(s16 slot);
+s32 fclShopGetRequestEndMonth(s16 requestId);
+s32 fclShopGetRequestEndDay(s16 requestId);
+struct FclShopReward *fclShopGetRequestReward(s16 requestId);
 s32 FUN_00403900(s16 slot);
 
 typedef struct BmdHeader BmdHeader;
@@ -23,11 +23,11 @@ u32 func_003c94e0(BmdHeader* bmd);
 
 u8 func_003c9790(u32 resource);
 
-void FUN_003c88d0(void);
+void fclMiscCreateMsgAssistTask(void);
 
 void fclMiscSetBmdSource(BmdHeader* source);
 
-s32 fclCombine003cf630(void);
+s32 fclBankManagerIsBusy(void);
 
 s32 fclBankManagerSetState(s32 id, s32 mask);
 
@@ -37,9 +37,9 @@ void fclCombine003cf5d0(void);
 
 void FUN_003cde70(KwlnTask* task, s32 flags);
 
-void FUN_003ce060(KwlnTask* task, RwRGBAReal* value, s32 mode);
+void psModelFadeAmbientLight(KwlnTask* task, RwRGBAReal* value, s32 frames);
 
-void FUN_003ce180(KwlnTask* task, RwRGBAReal* value, s32 mode);
+void psModelFadeDirectionalLight(KwlnTask* task, RwRGBAReal* value, s32 frames);
 
 s16 fclBankManager003cf160(s32 id, s32 mask);
 

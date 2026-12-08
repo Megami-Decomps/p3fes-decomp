@@ -28,7 +28,6 @@ outlier btlTargetSelectionSelectByUid 002c0970
 outlier btlActionFindByCharIdAndStatus 002c0e30
 outlier btlAICommandAnySideUnitMatches 002c1080
 outlier effMiscMatrixToQuatVU 00329ed0
-outlier fclBankManager003cf160 003cf160
 p4-weak btlCond_MORE 002c25d0
 reason bcmDestroyOwnedResourceCallback 00201ad0
 reason mdlEffectSetUnitWeight 003293a0
@@ -80,7 +79,5 @@ unit fclCombine003cf3a0 003cf3a0
 unit fclCombine003cf440 003cf440
 unit fclCombine003cf520 003cf520
 unit fclCombine003cf5d0 003cf5d0
-unit fclCombine003cf630 003cf630
 unit fclCombine003cf8f0 003cf8f0
-unit fclCombine003cfac0 003cfac0
 witness LSC_Create 0055d2a0

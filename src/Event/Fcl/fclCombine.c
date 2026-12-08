@@ -187,7 +187,7 @@ NmCallback fclCombineLoadNodeUpdate(NmContext *context, NmNode *node)
                 break;
             case 2: {
                 const FclShopSpritePackFile *pack = FUN_003efed0(7);
-                FUN_0040e300(pack, bank->packageRequest);
+                fclSpritePackInit(pack, bank->packageRequest);
                 break;
             }
             case 3:
@@ -236,7 +236,7 @@ NmCallback fclCombineLoadNodeUpdate(NmContext *context, NmNode *node)
         case 1:
             switch (step->asset) {
             case 1:
-                if (fclMisc003c9ab0(bank->personaPanel) != 0) {
+                if (psStatusIsLoaded(bank->personaPanel) != 0) {
                     loaded = 1;
                 }
                 break;
@@ -734,7 +734,7 @@ void FUN_003d38b0(FclPanelStream* unused, void* payload, void* context)
         projectedX = offsetX * wave + offsetY * sinf(angle);
         wave = sinf(angle);
         projectedY = -offsetX * wave + offsetY * cosf(angle);
-        FUN_0040e3f0((s32)((f32)x + projectedX), (s32)((f32)y + projectedY), 0.0f,
+        fclDrawPackSpriteEx((s32)((f32)x + projectedX), (s32)((f32)y + projectedY), 0.0f,
                      spriteAlpha, 4, (s16)((*itemId - 1) * 2), 0, 0, (f32)rotation, scale, scale);
         break;
     }
@@ -1102,10 +1102,10 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
             func_002757e0(work->brpBaseData);
             func_002758e0(bank->personaPanel, work->resultPersona.id);
             levelUpShade = sFclLevelUpShade;
-            FUN_003cdf40((KwlnTask *)FUN_004173e0(work->effectTask), &levelUpShade, 5);
+            psModelFadeColor((KwlnTask *)FUN_004173e0(work->effectTask), &levelUpShade, 5);
             work->initialBonusExp = work->bonusExp;
             psStatusSetStateON(bank->personaPanel, 8);
-            FUN_003c9e00(bank->personaPanel, 0);
+            psStatusSetLabelMode(bank->personaPanel, 0);
         }
         break;
     case 29: {
@@ -1157,22 +1157,22 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
         memset(&preview, 0, sizeof(preview));
         memcpy(&preview.persona, persona, sizeof(preview.persona));
         preview.bonusExperience = 0;
-        fclMisc003c9b00(bank->personaPanel, persona, &preview);
+        psStatusSetPreview(bank->personaPanel, persona, &preview);
         if (datPersonaCanLevelUp(persona) != 0) {
             H_Snd_FUN_0010a0e0(0, 0);
             levelUpScene.param.unitId = 1;
             levelUpScene.param.personaId = work->resultPersona.id;
             levelUpScene.personaPanel = bank->personaPanel;
             psStatusSetStateON(levelUpScene.personaPanel, 8);
-            FUN_003c9e00(bank->personaPanel, 0);
-            FUN_003c9f10(bank->personaPanel, 0);
-            FUN_003c9f60(bank->personaPanel, 0);
+            psStatusSetLabelMode(bank->personaPanel, 0);
+            psStatusSetFadeInFrames(bank->personaPanel, 0);
+            psStatusSetFadeOutFrames(bank->personaPanel, 0);
             func_002755d0(&levelUpScene.param);
             work->state = 0x1FU;
         } else if (work->bonusExp == 0) {
             H_Snd_FUN_0010a0e0(0, 0);
-            FUN_003c9f10(bank->personaPanel, 5);
-            FUN_003c9f60(bank->personaPanel, 5);
+            psStatusSetFadeInFrames(bank->personaPanel, 5);
+            psStatusSetFadeOutFrames(bank->personaPanel, 5);
             func_00275520();
             work->brpBaseRequest = NULL;
             work->state = 0x20U;
@@ -1314,7 +1314,7 @@ s32 fclCombineHelpNodeInit(NmContext* ctx, NmNode* node)
 
     FUN_003c5460(ctx);
     work = (FclResultNodeWork*)FUN_003c5470(node);
-    work->task = FUN_0040c6f0(0);
+    work->task = fclRowMenuCreate(0);
     work->flags = 1;
     return 0;
 }
@@ -1325,7 +1325,7 @@ s32 fclCombineHelpNodeDestroy(NmContext* ctx, NmNode* node)
     FclResultNodeWork* work;
 
     work = (FclResultNodeWork*)FUN_003c5470(node);
-    FUN_0040c9a0(work->task);
+    fclRowMenuDestroy(work->task);
     fclCombinePlayScreenPanel(FUN_003c5460(gFclCombineContext), 0, 1);
     return 0;
 }
@@ -1337,10 +1337,10 @@ NmCallback fclCombineHelpNodeUpdate(NmContext *context, NmNode *node)
 {
     FclCombineMain *bank = FUN_003c5460(context);
     FclResultNodeWork *work = FUN_003c5470(node);
-    FclShopResultTask *task = work->task;
+    FclRowMenu *task = work->task;
     NmContext *owner = task->task;
 
-    if (FUN_0040ca00(task) == 3) {
+    if (fclRowMenuUpdate(task) == 3) {
         return FUN_003c5170;
     }
     if (FUN_003c6ce0(owner) != 0 || FUN_003c6d10(owner) != 0) {
@@ -1418,14 +1418,14 @@ s32 fclCombineHelpNodeDraw(NmContext* ctx, NmNode* node)
     FclResultNodeWork* work;
 
     work = (FclResultNodeWork*)FUN_003c5470(node);
-    FUN_0040cad0(work->task);
+    fclRowMenuDraw(work->task);
     return 0;
 }
 
 
 /* The title menu timelines of the shops, in retail's order: per shop the row definitions, the event list of each track and the
- * track table; sFclShopTitleLayouts (indexed by the shop's mode) ties them together. Modes 5 to 8 use the accessory timeline. */
-static FclShopTitleDef sFclShopTitleDefsAccessory[13] = // 006afc90
+ * track table; sFclShopBgLayouts (indexed by the shop's mode) ties them together. Modes 5 to 8 use the accessory timeline. */
+static FclShopBgLayerDef sFclShopBgDefsAccessory[13] = // 006afc90
 {
     { FUN_0040fb90, FUN_004101b0, 28, 0, 0, 0, 0 },
     { FUN_0040fb90, FUN_004101b0, 28, 0, 0, 0, 0 },
@@ -1433,15 +1433,15 @@ static FclShopTitleDef sFclShopTitleDefsAccessory[13] = // 006afc90
     { FUN_004105e0, FUN_00410a10, 20, 0, 0, 2, 0 },
     { FUN_004105e0, FUN_00410a10, 20, 0, 0, 2, 0 },
     { FUN_0040f5d0, FUN_0040fab0, 64, 0, 0, 3, 0 },
-    { FUN_004110f0, 0, 0, 0, 0, 3, 0 },
-    { FUN_00411190, 0, 0, 0, 0, 3, 0 },
+    { fclShopBgAdvanceMoneySync, 0, 0, 0, 0, 3, 0 },
+    { fclShopBgAdvanceSubtitleSync, 0, 0, 0, 0, 3, 0 },
     { FUN_0040f030, FUN_0040f430, 48, 0, 0, 3, 0 },
     { FUN_00411340, 0, 0, 0, 0, 3, 0 },
-    { FUN_00410e70, fclShopTitleNoDraw, 16, 0, FUN_00410d30, 1, "facility/accessory/anm/if_s_acc01.anm" },
-    { FUN_00410e70, fclShopTitleNoDraw, 16, 0, FUN_00410d30, 1, "facility/accessory/anm/if_s_acc02.anm" },
-    { FUN_00410e70, fclShopTitleNoDraw, 16, 0, FUN_00410d30, 1, "facility/accessory/anm/if_s_acc03.anm" },
+    { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 0, fclShopBgSetupMaestroRow, 1, "facility/accessory/anm/if_s_acc01.anm" },
+    { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 0, fclShopBgSetupMaestroRow, 1, "facility/accessory/anm/if_s_acc02.anm" },
+    { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 0, fclShopBgSetupMaestroRow, 1, "facility/accessory/anm/if_s_acc03.anm" },
 };
-static FclShopTitleEvent sFclShopTitleEventsAccessoryTrack0[7] = // 006afe00
+static FclShopBgEvent sFclShopBgEventsAccessoryTrack0[7] = // 006afe00
 {
     { 0, 10, 1 },
     { 7, 3, 1 },
@@ -1451,7 +1451,7 @@ static FclShopTitleEvent sFclShopTitleEventsAccessoryTrack0[7] = // 006afe00
     { 0, 7, 5 },
     { 1, 9, 5 },
 };
-static FclShopTitleEvent sFclShopTitleEventsAccessoryTrack1[6] = // 006afe40
+static FclShopBgEvent sFclShopBgEventsAccessoryTrack1[6] = // 006afe40
 {
     { 0, 10, 4 },
     { 0, 3, 4 },
@@ -1460,7 +1460,7 @@ static FclShopTitleEvent sFclShopTitleEventsAccessoryTrack1[6] = // 006afe40
     { 0, 6, 4 },
     { 0, 7, 10 },
 };
-static FclShopTitleEvent sFclShopTitleEventsAccessoryTrack2[12] = // 006afe70
+static FclShopBgEvent sFclShopBgEventsAccessoryTrack2[12] = // 006afe70
 {
     { 0, 10, 36 },
     { 0, 11, 1 },
@@ -1475,7 +1475,7 @@ static FclShopTitleEvent sFclShopTitleEventsAccessoryTrack2[12] = // 006afe70
     { 0, 9, 6 },
     { 0, 8, 1 },
 };
-static FclShopTitleEvent sFclShopTitleEventsAccessoryTrack4[12] = // 006afed0
+static FclShopBgEvent sFclShopBgEventsAccessoryTrack4[12] = // 006afed0
 {
     { 0, 10, 3 },
     { 0, 11, 4 },
@@ -1490,7 +1490,7 @@ static FclShopTitleEvent sFclShopTitleEventsAccessoryTrack4[12] = // 006afed0
     { 0, 9, 5 },
     { 0, 8, 4 },
 };
-static FclShopTitleEvent sFclShopTitleEventsAccessoryTrack3[11] = // 006aff30
+static FclShopBgEvent sFclShopBgEventsAccessoryTrack3[11] = // 006aff30
 {
     { 0, 10, 36 },
     { 0, 12, 1 },
@@ -1504,7 +1504,7 @@ static FclShopTitleEvent sFclShopTitleEventsAccessoryTrack3[11] = // 006aff30
     { 8, 7, 7 },
     { 0, 9, 7 },
 };
-static FclShopTitleEvent sFclShopTitleEventsAccessoryTrack5[11] = // 006aff90
+static FclShopBgEvent sFclShopBgEventsAccessoryTrack5[11] = // 006aff90
 {
     { 0, 10, 3 },
     { 0, 12, 4 },
@@ -1518,29 +1518,29 @@ static FclShopTitleEvent sFclShopTitleEventsAccessoryTrack5[11] = // 006aff90
     { 8, 7, 5 },
     { 0, 9, 5 },
 };
-static FclShopTitleTrack sFclShopTitleTracksAccessory[6] = // 006afff0
+static FclShopBgTrack sFclShopBgTracksAccessory[6] = // 006afff0
 {
-    { sFclShopTitleEventsAccessoryTrack0, 7 },
-    { sFclShopTitleEventsAccessoryTrack1, 6 },
-    { sFclShopTitleEventsAccessoryTrack2, 12 },
-    { sFclShopTitleEventsAccessoryTrack3, 11 },
-    { sFclShopTitleEventsAccessoryTrack4, 12 },
-    { sFclShopTitleEventsAccessoryTrack5, 11 },
+    { sFclShopBgEventsAccessoryTrack0, 7 },
+    { sFclShopBgEventsAccessoryTrack1, 6 },
+    { sFclShopBgEventsAccessoryTrack2, 12 },
+    { sFclShopBgEventsAccessoryTrack3, 11 },
+    { sFclShopBgEventsAccessoryTrack4, 12 },
+    { sFclShopBgEventsAccessoryTrack5, 11 },
 };
-static FclShopTitleDef sFclShopTitleDefsWeapon[10] = // 006b0130
+static FclShopBgLayerDef sFclShopBgDefsWeapon[10] = // 006b0130
 {
     { FUN_004113f0, FUN_00411710, 84, 0, 0, 3, 0 },
     { FUN_00411790, FUN_00411ee0, 104, 0, 0, 2, 0 },
-    { FUN_004110f0, 0, 0, 0, 0, 3, 0 },
-    { FUN_00411190, 0, 0, 0, 0, 3, 0 },
+    { fclShopBgAdvanceMoneySync, 0, 0, 0, 0, 3, 0 },
+    { fclShopBgAdvanceSubtitleSync, 0, 0, 0, 0, 3, 0 },
     { FUN_0040f030, FUN_0040f430, 48, 0, 0, 2, 0 },
     { FUN_00411340, 0, 0, 0, 0, 3, 0 },
-    { FUN_00410e70, fclShopTitleNoDraw, 16, 0, FUN_00410d30, 1, "facility/weapon/anm/if_s_pol_01.anm" },
-    { FUN_00410e70, fclShopTitleNoDraw, 16, 0, FUN_00410d30, 1, "facility/weapon/anm/if_s_pol_02.anm" },
-    { FUN_00410e70, fclShopTitleNoDraw, 16, 0, FUN_00410d30, 1, "facility/weapon/anm/if_s_pol_03.anm" },
-    { FUN_00410e70, fclShopTitleNoDraw, 16, 0, FUN_00410d30, 1, "facility/weapon/anm/if_s_pol_04.anm" },
+    { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 0, fclShopBgSetupMaestroRow, 1, "facility/weapon/anm/if_s_pol_01.anm" },
+    { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 0, fclShopBgSetupMaestroRow, 1, "facility/weapon/anm/if_s_pol_02.anm" },
+    { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 0, fclShopBgSetupMaestroRow, 1, "facility/weapon/anm/if_s_pol_03.anm" },
+    { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 0, fclShopBgSetupMaestroRow, 1, "facility/weapon/anm/if_s_pol_04.anm" },
 };
-static FclShopTitleEvent sFclShopTitleEventsWeaponTrack0[7] = // 006b0250
+static FclShopBgEvent sFclShopBgEventsWeaponTrack0[7] = // 006b0250
 {
     { 5, 0, 1 },
     { 5, 1, 5 },
@@ -1550,7 +1550,7 @@ static FclShopTitleEvent sFclShopTitleEventsWeaponTrack0[7] = // 006b0250
     { 0, 3, 5 },
     { 1, 5, 5 },
 };
-static FclShopTitleEvent sFclShopTitleEventsWeaponTrack1[6] = // 006b0290
+static FclShopBgEvent sFclShopBgEventsWeaponTrack1[6] = // 006b0290
 {
     { 0, 0, 4 },
     { 0, 1, 10 },
@@ -1559,7 +1559,7 @@ static FclShopTitleEvent sFclShopTitleEventsWeaponTrack1[6] = // 006b0290
     { 0, 2, 4 },
     { 0, 3, 10 },
 };
-static FclShopTitleEvent sFclShopTitleEventsWeaponTrack2[11] = // 006b02c0
+static FclShopBgEvent sFclShopBgEventsWeaponTrack2[11] = // 006b02c0
 {
     { 0, 0, 4 },
     { 0, 1, 10 },
@@ -1573,7 +1573,7 @@ static FclShopTitleEvent sFclShopTitleEventsWeaponTrack2[11] = // 006b02c0
     { 0, 5, 6 },
     { 0, 4, 1 },
 };
-static FclShopTitleEvent sFclShopTitleEventsWeaponTrack4[11] = // 006b0320
+static FclShopBgEvent sFclShopBgEventsWeaponTrack4[11] = // 006b0320
 {
     { 5, 0, 1 },
     { 5, 1, 5 },
@@ -1587,7 +1587,7 @@ static FclShopTitleEvent sFclShopTitleEventsWeaponTrack4[11] = // 006b0320
     { 0, 5, 5 },
     { 0, 4, 4 },
 };
-static FclShopTitleEvent sFclShopTitleEventsWeaponTrack3[10] = // 006b0380
+static FclShopBgEvent sFclShopBgEventsWeaponTrack3[10] = // 006b0380
 {
     { 0, 0, 4 },
     { 0, 1, 10 },
@@ -1600,7 +1600,7 @@ static FclShopTitleEvent sFclShopTitleEventsWeaponTrack3[10] = // 006b0380
     { 8, 3, 7 },
     { 0, 5, 7 },
 };
-static FclShopTitleEvent sFclShopTitleEventsWeaponTrack5[10] = // 006b03d0
+static FclShopBgEvent sFclShopBgEventsWeaponTrack5[10] = // 006b03d0
 {
     { 5, 0, 1 },
     { 5, 1, 5 },
@@ -1613,32 +1613,32 @@ static FclShopTitleEvent sFclShopTitleEventsWeaponTrack5[10] = // 006b03d0
     { 8, 3, 5 },
     { 0, 5, 5 },
 };
-static FclShopTitleTrack sFclShopTitleTracksWeapon[6] = // 006b0420
+static FclShopBgTrack sFclShopBgTracksWeapon[6] = // 006b0420
 {
-    { sFclShopTitleEventsWeaponTrack0, 7 },
-    { sFclShopTitleEventsWeaponTrack1, 6 },
-    { sFclShopTitleEventsWeaponTrack2, 11 },
-    { sFclShopTitleEventsWeaponTrack3, 10 },
-    { sFclShopTitleEventsWeaponTrack4, 11 },
-    { sFclShopTitleEventsWeaponTrack5, 10 },
+    { sFclShopBgEventsWeaponTrack0, 7 },
+    { sFclShopBgEventsWeaponTrack1, 6 },
+    { sFclShopBgEventsWeaponTrack2, 11 },
+    { sFclShopBgEventsWeaponTrack3, 10 },
+    { sFclShopBgEventsWeaponTrack4, 11 },
+    { sFclShopBgEventsWeaponTrack5, 10 },
 };
-static FclShopTitleDef sFclShopTitleDefsDrugstore[13] = // 006b06d0
+static FclShopBgLayerDef sFclShopBgDefsDrugstore[13] = // 006b06d0
 {
     { FUN_004120a0, FUN_00412580, 64, 0, 0, 3, 0 },
-    { FUN_004110f0, 0, 0, 0, 0, 3, 0 },
-    { FUN_00411190, 0, 0, 0, 0, 3, 0 },
+    { fclShopBgAdvanceMoneySync, 0, 0, 0, 0, 3, 0 },
+    { fclShopBgAdvanceSubtitleSync, 0, 0, 0, 0, 3, 0 },
     { FUN_0040f030, FUN_0040f430, 48, 0, 0, 3, 0 },
     { FUN_00411340, 0, 0, 0, 0, 3, 0 },
-    { FUN_00410e70, fclShopTitleNoDraw, 16, 3, FUN_00410d30, 1, "facility/drugstore/anm/i_s_drk06.anm" },
-    { FUN_00410e70, fclShopTitleNoDraw, 16, 9, FUN_00410d30, 1, "facility/drugstore/anm/i_s_drk01.anm" },
-    { FUN_00410e70, fclShopTitleNoDraw, 16, 3, FUN_00410d30, 1, "facility/drugstore/anm/i_s_drk07.anm" },
-    { FUN_00410e70, fclShopTitleNoDraw, 16, 9, FUN_00410d30, 1, "facility/drugstore/anm/i_s_drk03.anm" },
-    { FUN_00410e70, fclShopTitleNoDraw, 16, 0, FUN_00410d30, 1, "facility/drugstore/anm/i_s_drk02.anm" },
-    { FUN_00410e70, fclShopTitleNoDraw, 16, 3, FUN_00410d30, 1, "facility/drugstore/anm/i_s_drk08.anm" },
-    { FUN_00410e70, fclShopTitleNoDraw, 16, 9, FUN_00410d30, 1, "facility/drugstore/anm/i_s_drk05.anm" },
-    { FUN_00410e70, fclShopTitleNoDraw, 16, 0, FUN_00410d30, 1, "facility/drugstore/anm/i_s_drk04.anm" },
+    { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 3, fclShopBgSetupMaestroRow, 1, "facility/drugstore/anm/i_s_drk06.anm" },
+    { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 9, fclShopBgSetupMaestroRow, 1, "facility/drugstore/anm/i_s_drk01.anm" },
+    { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 3, fclShopBgSetupMaestroRow, 1, "facility/drugstore/anm/i_s_drk07.anm" },
+    { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 9, fclShopBgSetupMaestroRow, 1, "facility/drugstore/anm/i_s_drk03.anm" },
+    { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 0, fclShopBgSetupMaestroRow, 1, "facility/drugstore/anm/i_s_drk02.anm" },
+    { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 3, fclShopBgSetupMaestroRow, 1, "facility/drugstore/anm/i_s_drk08.anm" },
+    { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 9, fclShopBgSetupMaestroRow, 1, "facility/drugstore/anm/i_s_drk05.anm" },
+    { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 0, fclShopBgSetupMaestroRow, 1, "facility/drugstore/anm/i_s_drk04.anm" },
 };
-static FclShopTitleEvent sFclShopTitleEventsDrugstoreTrack0[6] = // 006b0840
+static FclShopBgEvent sFclShopBgEventsDrugstoreTrack0[6] = // 006b0840
 {
     { 0, 0, 1 },
     { 0, 6, 1 },
@@ -1647,14 +1647,14 @@ static FclShopTitleEvent sFclShopTitleEventsDrugstoreTrack0[6] = // 006b0840
     { 0, 2, 5 },
     { 1, 4, 5 },
 };
-static FclShopTitleEvent sFclShopTitleEventsDrugstoreTrack1[4] = // 006b0870
+static FclShopBgEvent sFclShopBgEventsDrugstoreTrack1[4] = // 006b0870
 {
     { 0, 0, 4 },
     { 0, 5, 4 },
     { 0, 1, 4 },
     { 0, 2, 10 },
 };
-static FclShopTitleEvent sFclShopTitleEventsDrugstoreTrack2[10] = // 006b0890
+static FclShopBgEvent sFclShopBgEventsDrugstoreTrack2[10] = // 006b0890
 {
     { 0, 0, 4 },
     { 2, 5, 4 },
@@ -1667,7 +1667,7 @@ static FclShopTitleEvent sFclShopTitleEventsDrugstoreTrack2[10] = // 006b0890
     { 0, 4, 6 },
     { 0, 3, 1 },
 };
-static FclShopTitleEvent sFclShopTitleEventsDrugstoreTrack4[10] = // 006b08e0
+static FclShopBgEvent sFclShopBgEventsDrugstoreTrack4[10] = // 006b08e0
 {
     { 0, 0, 1 },
     { 0, 6, 1 },
@@ -1680,7 +1680,7 @@ static FclShopTitleEvent sFclShopTitleEventsDrugstoreTrack4[10] = // 006b08e0
     { 0, 4, 5 },
     { 0, 3, 4 },
 };
-static FclShopTitleEvent sFclShopTitleEventsDrugstoreTrack3[9] = // 006b0930
+static FclShopBgEvent sFclShopBgEventsDrugstoreTrack3[9] = // 006b0930
 {
     { 0, 0, 4 },
     { 0, 5, 4 },
@@ -1692,7 +1692,7 @@ static FclShopTitleEvent sFclShopTitleEventsDrugstoreTrack3[9] = // 006b0930
     { 8, 2, 7 },
     { 0, 4, 7 },
 };
-static FclShopTitleEvent sFclShopTitleEventsDrugstoreTrack5[9] = // 006b0980
+static FclShopBgEvent sFclShopBgEventsDrugstoreTrack5[9] = // 006b0980
 {
     { 0, 0, 1 },
     { 0, 6, 1 },
@@ -1704,27 +1704,27 @@ static FclShopTitleEvent sFclShopTitleEventsDrugstoreTrack5[9] = // 006b0980
     { 8, 2, 5 },
     { 0, 4, 5 },
 };
-static FclShopTitleTrack sFclShopTitleTracksDrugstore[6] = // 006b09d0
+static FclShopBgTrack sFclShopBgTracksDrugstore[6] = // 006b09d0
 {
-    { sFclShopTitleEventsDrugstoreTrack0, 6 },
-    { sFclShopTitleEventsDrugstoreTrack1, 4 },
-    { sFclShopTitleEventsDrugstoreTrack2, 10 },
-    { sFclShopTitleEventsDrugstoreTrack3, 9 },
-    { sFclShopTitleEventsDrugstoreTrack4, 10 },
-    { sFclShopTitleEventsDrugstoreTrack5, 9 },
+    { sFclShopBgEventsDrugstoreTrack0, 6 },
+    { sFclShopBgEventsDrugstoreTrack1, 4 },
+    { sFclShopBgEventsDrugstoreTrack2, 10 },
+    { sFclShopBgEventsDrugstoreTrack3, 9 },
+    { sFclShopBgEventsDrugstoreTrack4, 10 },
+    { sFclShopBgEventsDrugstoreTrack5, 9 },
 };
-static FclShopTitleDef sFclShopTitleDefsCompany[8] = // 006b0ed0
+static FclShopBgLayerDef sFclShopBgDefsCompany[8] = // 006b0ed0
 {
     { FUN_00412bc0, FUN_00413010, 128, 0, 0, 3, 0 },
     { FUN_00412bc0, FUN_00413010, 128, 0, 0, 3, 0 },
     { FUN_00412610, FUN_00412af0, 52, 0, 0, 3, 0 },
-    { FUN_004110f0, 0, 0, 0, 0, 3, 0 },
-    { FUN_00411190, 0, 0, 0, 0, 3, 0 },
+    { fclShopBgAdvanceMoneySync, 0, 0, 0, 0, 3, 0 },
+    { fclShopBgAdvanceSubtitleSync, 0, 0, 0, 0, 3, 0 },
     { FUN_00411340, 0, 0, 0, 0, 3, 0 },
-    { FUN_00410e70, fclShopTitleNoDraw, 16, 0, FUN_00410d30, 1, "facility/company/anm/if_s_kou01.anm" },
-    { FUN_00410e70, fclShopTitleNoDraw, 16, 0, FUN_00410d30, 1, "facility/company/anm/if_s_kou02.anm" },
+    { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 0, fclShopBgSetupMaestroRow, 1, "facility/company/anm/if_s_kou01.anm" },
+    { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 0, fclShopBgSetupMaestroRow, 1, "facility/company/anm/if_s_kou02.anm" },
 };
-static FclShopTitleEvent sFclShopTitleEventsCompanyTrack0[6] = // 006b0fb0
+static FclShopBgEvent sFclShopBgEventsCompanyTrack0[6] = // 006b0fb0
 {
     { 0, 2, 1 },
     { 0, 6, 1 },
@@ -1733,7 +1733,7 @@ static FclShopTitleEvent sFclShopTitleEventsCompanyTrack0[6] = // 006b0fb0
     { 0, 4, 5 },
     { 1, 5, 5 },
 };
-static FclShopTitleEvent sFclShopTitleEventsCompanyTrack1[5] = // 006b0fe0
+static FclShopBgEvent sFclShopBgEventsCompanyTrack1[5] = // 006b0fe0
 {
     { 0, 2, 4 },
     { 0, 6, 4 },
@@ -1741,7 +1741,7 @@ static FclShopTitleEvent sFclShopTitleEventsCompanyTrack1[5] = // 006b0fe0
     { 0, 3, 4 },
     { 0, 4, 10 },
 };
-static FclShopTitleEvent sFclShopTitleEventsCompanyTrack2[9] = // 006b1010
+static FclShopBgEvent sFclShopBgEventsCompanyTrack2[9] = // 006b1010
 {
     { 0, 2, 4 },
     { 0, 6, 36 },
@@ -1753,7 +1753,7 @@ static FclShopTitleEvent sFclShopTitleEventsCompanyTrack2[9] = // 006b1010
     { 6, 4, 6 },
     { 0, 5, 6 },
 };
-static FclShopTitleEvent sFclShopTitleEventsCompanyTrack4[9] = // 006b1060
+static FclShopBgEvent sFclShopBgEventsCompanyTrack4[9] = // 006b1060
 {
     { 0, 2, 1 },
     { 0, 6, 1 },
@@ -1765,31 +1765,31 @@ static FclShopTitleEvent sFclShopTitleEventsCompanyTrack4[9] = // 006b1060
     { 8, 4, 5 },
     { 0, 5, 5 },
 };
-static FclShopTitleTrack sFclShopTitleTracksCompany[5] = // 006b10b0
+static FclShopBgTrack sFclShopBgTracksCompany[5] = // 006b10b0
 {
-    { sFclShopTitleEventsCompanyTrack0, 6 },
-    { sFclShopTitleEventsCompanyTrack1, 5 },
-    { sFclShopTitleEventsCompanyTrack2, 9 },
+    { sFclShopBgEventsCompanyTrack0, 6 },
+    { sFclShopBgEventsCompanyTrack1, 5 },
+    { sFclShopBgEventsCompanyTrack2, 9 },
     { 0, 0 },
-    { sFclShopTitleEventsCompanyTrack4, 9 },
+    { sFclShopBgEventsCompanyTrack4, 9 },
 };
-static FclShopTitleDef sFclShopTitleDefsAntique[13] = // 006b18b0
+static FclShopBgLayerDef sFclShopBgDefsAntique[13] = // 006b18b0
 {
     { FUN_00414fe0, FUN_00415c30, 156, 0, 0, 0, 0 },
     { FUN_00414fe0, FUN_00415c30, 156, 0, 0, 0, 0 },
     { FUN_00414fe0, FUN_00415c30, 156, 0, 0, 0, 0 },
     { FUN_00413b70, FUN_00414e10, 156, 0, 0, 3, 0 },
     { FUN_00413b70, FUN_00414e10, 156, 0, 0, 3, 0 },
-    { FUN_004110f0, 0, 0, 0, 0, 3, 0 },
-    { FUN_00411190, 0, 0, 0, 0, 3, 0 },
+    { fclShopBgAdvanceMoneySync, 0, 0, 0, 0, 3, 0 },
+    { fclShopBgAdvanceSubtitleSync, 0, 0, 0, 0, 3, 0 },
     { FUN_00411340, 0, 0, 0, 0, 3, 0 },
     { FUN_004138e0, FUN_00413b10, 12, 0, 0, 4, 0 },
     { FUN_004131a0, FUN_00413680, 40, 0, 0, 3, 0 },
     { FUN_00415dc0, FUN_00417030, 216, 0, 0, 2, 0 },
-    { FUN_00410e70, fclShopTitleNoDraw, 16, 0, FUN_00410d30, 1, "facility/antique/anm/if_s_kot_01.anm" },
-    { FUN_00410e70, fclShopTitleNoDraw, 16, 0, FUN_00410d30, 1, "facility/antique/anm/if_s_kot_02.anm" },
+    { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 0, fclShopBgSetupMaestroRow, 1, "facility/antique/anm/if_s_kot_01.anm" },
+    { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 0, fclShopBgSetupMaestroRow, 1, "facility/antique/anm/if_s_kot_02.anm" },
 };
-static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack0[6] = // 006b1a20
+static FclShopBgEvent sFclShopBgEventsAntiqueTrack0[6] = // 006b1a20
 {
     { 0, 9, 1 },
     { 5, 11, 1 },
@@ -1798,7 +1798,7 @@ static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack0[6] = // 006b1a20
     { 5, 6, 5 },
     { 5, 7, 5 },
 };
-static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack1[6] = // 006b1a50
+static FclShopBgEvent sFclShopBgEventsAntiqueTrack1[6] = // 006b1a50
 {
     { 0, 9, 4 },
     { 0, 11, 36 },
@@ -1807,7 +1807,7 @@ static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack1[6] = // 006b1a50
     { 0, 5, 4 },
     { 0, 6, 10 },
 };
-static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack2[11] = // 006b1a80
+static FclShopBgEvent sFclShopBgEventsAntiqueTrack2[11] = // 006b1a80
 {
     { 7, 8, 5 },
     { 0, 9, 4 },
@@ -1821,7 +1821,7 @@ static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack2[11] = // 006b1a80
     { 10, 6, 6 },
     { 5, 7, 6 },
 };
-static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack4[10] = // 006b1ae0
+static FclShopBgEvent sFclShopBgEventsAntiqueTrack4[10] = // 006b1ae0
 {
     { 0, 8, 10 },
     { 0, 9, 1 },
@@ -1834,7 +1834,7 @@ static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack4[10] = // 006b1ae0
     { 5, 6, 5 },
     { 5, 7, 5 },
 };
-static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack6[10] = // 006b1b30
+static FclShopBgEvent sFclShopBgEventsAntiqueTrack6[10] = // 006b1b30
 {
     { 7, 8, 5 },
     { 0, 9, 4 },
@@ -1847,7 +1847,7 @@ static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack6[10] = // 006b1b30
     { 10, 6, 15 },
     { 5, 7, 9 },
 };
-static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack7[10] = // 006b1b80
+static FclShopBgEvent sFclShopBgEventsAntiqueTrack7[10] = // 006b1b80
 {
     { 7, 8, 5 },
     { 0, 9, 4 },
@@ -1860,7 +1860,7 @@ static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack7[10] = // 006b1b80
     { 10, 6, 17 },
     { 5, 7, 9 },
 };
-static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack8[9] = // 006b1bd0
+static FclShopBgEvent sFclShopBgEventsAntiqueTrack8[9] = // 006b1bd0
 {
     { 0, 8, 10 },
     { 0, 9, 1 },
@@ -1872,7 +1872,7 @@ static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack8[9] = // 006b1bd0
     { 5, 6, 5 },
     { 5, 7, 5 },
 };
-static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack9[9] = // 006b1c20
+static FclShopBgEvent sFclShopBgEventsAntiqueTrack9[9] = // 006b1c20
 {
     { 0, 8, 10 },
     { 0, 9, 1 },
@@ -1884,7 +1884,7 @@ static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack9[9] = // 006b1c20
     { 5, 6, 5 },
     { 5, 7, 5 },
 };
-static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack10[11] = // 006b1c70
+static FclShopBgEvent sFclShopBgEventsAntiqueTrack10[11] = // 006b1c70
 {
     { 7, 8, 5 },
     { 0, 9, 4 },
@@ -1898,7 +1898,7 @@ static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack10[11] = // 006b1c70
     { 5, 6, 19 },
     { 5, 7, 8 },
 };
-static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack11[6] = // 006b1cd0
+static FclShopBgEvent sFclShopBgEventsAntiqueTrack11[6] = // 006b1cd0
 {
     { 0, 8, 10 },
     { 8, 8, 5 },
@@ -1907,7 +1907,7 @@ static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack11[6] = // 006b1cd0
     { 0, 6, 20 },
     { 10, 6, 21 },
 };
-static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack12[8] = // 006b1d00
+static FclShopBgEvent sFclShopBgEventsAntiqueTrack12[8] = // 006b1d00
 {
     { 0, 8, 10 },
     { 15, 8, 5 },
@@ -1918,7 +1918,7 @@ static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack12[8] = // 006b1d00
     { 10, 10, 1 },
     { 0, 6, 22 },
 };
-static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack13[10] = // 006b1d40
+static FclShopBgEvent sFclShopBgEventsAntiqueTrack13[10] = // 006b1d40
 {
     { 0, 8, 10 },
     { 0, 9, 1 },
@@ -1931,7 +1931,7 @@ static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack13[10] = // 006b1d40
     { 5, 6, 5 },
     { 5, 7, 5 },
 };
-static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack14[6] = // 006b1d90
+static FclShopBgEvent sFclShopBgEventsAntiqueTrack14[6] = // 006b1d90
 {
     { 0, 8, 10 },
     { 8, 8, 5 },
@@ -1940,7 +1940,7 @@ static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack14[6] = // 006b1d90
     { 0, 6, 22 },
     { 10, 6, 19 },
 };
-static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack15[8] = // 006b1dc0
+static FclShopBgEvent sFclShopBgEventsAntiqueTrack15[8] = // 006b1dc0
 {
     { 0, 8, 10 },
     { 8, 8, 5 },
@@ -1951,7 +1951,7 @@ static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack15[8] = // 006b1dc0
     { 0, 10, 4 },
     { 10, 6, 21 },
 };
-static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack16[10] = // 006b1e00
+static FclShopBgEvent sFclShopBgEventsAntiqueTrack16[10] = // 006b1e00
 {
     { 0, 9, 1 },
     { 5, 11, 1 },
@@ -1964,53 +1964,53 @@ static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack16[10] = // 006b1e00
     { 5, 6, 5 },
     { 5, 7, 5 },
 };
-static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack17[4] = // 006b1e50
+static FclShopBgEvent sFclShopBgEventsAntiqueTrack17[4] = // 006b1e50
 {
     { 0, 8, 10 },
     { 0, 1, 11 },
     { 0, 4, 26 },
     { 0, 6, 22 },
 };
-static FclShopTitleEvent sFclShopTitleEventsAntiqueTrack18[4] = // 006b1e70
+static FclShopBgEvent sFclShopBgEventsAntiqueTrack18[4] = // 006b1e70
 {
     { 10, 8, 5 },
     { 0, 1, 6 },
     { 0, 4, 25 },
     { 8, 6, 21 },
 };
-static FclShopTitleTrack sFclShopTitleTracksAntique[19] = // 006b1e90
+static FclShopBgTrack sFclShopBgTracksAntique[19] = // 006b1e90
 {
-    { sFclShopTitleEventsAntiqueTrack0, 6 },
-    { sFclShopTitleEventsAntiqueTrack1, 6 },
-    { sFclShopTitleEventsAntiqueTrack2, 11 },
+    { sFclShopBgEventsAntiqueTrack0, 6 },
+    { sFclShopBgEventsAntiqueTrack1, 6 },
+    { sFclShopBgEventsAntiqueTrack2, 11 },
     { 0, 0 },
-    { sFclShopTitleEventsAntiqueTrack4, 10 },
+    { sFclShopBgEventsAntiqueTrack4, 10 },
     { 0, 0 },
-    { sFclShopTitleEventsAntiqueTrack6, 10 },
-    { sFclShopTitleEventsAntiqueTrack7, 10 },
-    { sFclShopTitleEventsAntiqueTrack8, 9 },
-    { sFclShopTitleEventsAntiqueTrack9, 9 },
-    { sFclShopTitleEventsAntiqueTrack10, 11 },
-    { sFclShopTitleEventsAntiqueTrack11, 6 },
-    { sFclShopTitleEventsAntiqueTrack12, 8 },
-    { sFclShopTitleEventsAntiqueTrack13, 10 },
-    { sFclShopTitleEventsAntiqueTrack14, 6 },
-    { sFclShopTitleEventsAntiqueTrack15, 8 },
-    { sFclShopTitleEventsAntiqueTrack16, 10 },
-    { sFclShopTitleEventsAntiqueTrack17, 4 },
-    { sFclShopTitleEventsAntiqueTrack18, 4 },
+    { sFclShopBgEventsAntiqueTrack6, 10 },
+    { sFclShopBgEventsAntiqueTrack7, 10 },
+    { sFclShopBgEventsAntiqueTrack8, 9 },
+    { sFclShopBgEventsAntiqueTrack9, 9 },
+    { sFclShopBgEventsAntiqueTrack10, 11 },
+    { sFclShopBgEventsAntiqueTrack11, 6 },
+    { sFclShopBgEventsAntiqueTrack12, 8 },
+    { sFclShopBgEventsAntiqueTrack13, 10 },
+    { sFclShopBgEventsAntiqueTrack14, 6 },
+    { sFclShopBgEventsAntiqueTrack15, 8 },
+    { sFclShopBgEventsAntiqueTrack16, 10 },
+    { sFclShopBgEventsAntiqueTrack17, 4 },
+    { sFclShopBgEventsAntiqueTrack18, 4 },
 };
-static FclShopTitleLayout sFclShopTitleLayouts[9] = // 006b1f30
+static FclShopBgLayout sFclShopBgLayouts[9] = // 006b1f30
 {
-    { sFclShopTitleTracksWeapon, 6, sFclShopTitleDefsWeapon, 10 },
-    { sFclShopTitleTracksAccessory, 6, sFclShopTitleDefsAccessory, 13 },
-    { sFclShopTitleTracksDrugstore, 6, sFclShopTitleDefsDrugstore, 13 },
-    { sFclShopTitleTracksCompany, 5, sFclShopTitleDefsCompany, 8 },
-    { sFclShopTitleTracksAntique, 19, sFclShopTitleDefsAntique, 13 },
-    { sFclShopTitleTracksAccessory, 6, sFclShopTitleDefsAccessory, 13 },
-    { sFclShopTitleTracksAccessory, 6, sFclShopTitleDefsAccessory, 13 },
-    { sFclShopTitleTracksAccessory, 6, sFclShopTitleDefsAccessory, 13 },
-    { sFclShopTitleTracksAccessory, 6, sFclShopTitleDefsAccessory, 13 },
+    { sFclShopBgTracksWeapon, 6, sFclShopBgDefsWeapon, 10 },
+    { sFclShopBgTracksAccessory, 6, sFclShopBgDefsAccessory, 13 },
+    { sFclShopBgTracksDrugstore, 6, sFclShopBgDefsDrugstore, 13 },
+    { sFclShopBgTracksCompany, 5, sFclShopBgDefsCompany, 8 },
+    { sFclShopBgTracksAntique, 19, sFclShopBgDefsAntique, 13 },
+    { sFclShopBgTracksAccessory, 6, sFclShopBgDefsAccessory, 13 },
+    { sFclShopBgTracksAccessory, 6, sFclShopBgDefsAccessory, 13 },
+    { sFclShopBgTracksAccessory, 6, sFclShopBgDefsAccessory, 13 },
+    { sFclShopBgTracksAccessory, 6, sFclShopBgDefsAccessory, 13 },
 };
 
 // FUN_003d5420
@@ -2029,7 +2029,7 @@ s32 fclCombine003d5420(int unused)
         return 0;
     }
     work = (FclTitleNodeWork*)FUN_003c5470(task);
-    FUN_00401420(work->title, &sFclShopTitleLayouts[7]);
+    fclShopMiscBgManagerSetLayout(work->title, &sFclShopBgLayouts[7]);
     return 0;
 }
 

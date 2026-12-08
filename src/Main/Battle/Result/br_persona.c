@@ -40,8 +40,8 @@ void brPersonaLoad(u32 personaId)
     resource = datPersonaGetHeroPersonaById(personaId);
     task = psStatusStart(0, 0, 0, 0);
     work->task = task;
-    fclMisc003c9b00(task, resource, NULL);
-    fclMesWindowSetUserData(work->task, -1);
+    psStatusSetPreview(task, resource, NULL);
+    psStatusSetPersonaTint(work->task, -1);
     psStatusSetStateON(work->task, 8);
     work->flags |= 1;
 }
@@ -56,7 +56,7 @@ void brPersonaSetPersona(u32 personaId)
     work = sBrPersona;
     K_ASSERT(work->personaId != (u16)personaId, 0x59);
     resource = datPersonaGetHeroPersonaById(personaId);
-    fclMisc003c9b00(work->task, resource, NULL);
+    psStatusSetPreview(work->task, resource, NULL);
 }
 
 // FUN_00264f90

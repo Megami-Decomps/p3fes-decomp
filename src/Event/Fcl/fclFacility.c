@@ -298,16 +298,16 @@ struct FclDrawResult {
     byte pad18[0x0e];                      /* 0x018 */
     s16 alpha_scale;                       /* 0x026 */
 };
-u32 FUN_003c8400(FclAssistManager* work, s32 index);
-u32 FUN_003c8550(FclAssistManager* work);
-u32 FUN_003c8770(FclAssistManager* work, s32 index);
-u32 FUN_003c89a0(void);
-u32 FUN_003c8b50(FclAssistManager* work, FclMiscRequest* request);
+u32 fclMiscRequestSlotLoad(FclAssistManager* work, s32 slotIndex);
+u32 fclMiscUpdateSlotLoads(FclAssistManager* work);
+u32 fclMiscMarkSlotForRelease(FclAssistManager* work, s32 slotIndex);
+u32 fclMiscUpdateMsgAssistTask(void);
+u32 fclMiscUpdateRequest(FclAssistManager* work, FclMiscRequest* request);
 u8 FUN_003c91b0(NmMesWindow* handle, BmdHeader* resource);
 u32 FUN_003c9290(NmMesWindow* handle, u32 position, u32 size);
 void FUN_003c9570(s32 window);
 u8 func_003c9790(u32 resource);
-int FUN_003c9840(void);
+int psStatusUpdateNop(void);
 
 
 void psStatusSpriteInit(FclMiscScreenWork* work);
@@ -315,31 +315,31 @@ u32 psStatusUpdateTask(KwlnTask *task);
 u32 psStatusUpdateDrawLowTask(KwlnTask* task);
 u32 psStatusUpdateDrawHighTask(KwlnTask* task);
 void psStatusDestroyTask(KwlnTask* task);
-u32 FUN_003ca780(int x, int y, float depth, u32 rgba, u32 frame, s16 unk24, u16 unk26, float unk20, float scaleX, float scaleY, MaestroBlobNode* spriteSet);
+u32 psStatusDrawSprite(int x, int y, float depth, u32 color, u32 frame, s16 pivotX, u16 pivotY, float angle, float scaleX, float scaleY, MaestroBlobNode* spriteSet);
 void FUN_003ca960(FclMiscScreenWork *work);
 void FUN_003cacc0(FclMiscScreenWork *work);
 void FUN_003cb050(s32 x, s32 y, f32 depth, u32 unusedColor, s32 align, s32 index, s32 line, s32 lineCount, void *userData);
-void FUN_003cb100(FclMiscScreenWork* work);
-void FUN_003cb1f0(FclMiscScreenWork *work);
-void FUN_003cb960(FclMiscScreenWork* work);
-void FUN_003cba50(FclMiscScreenWork *work);
-void FUN_003ccc30(void);
-void FUN_003ccc40(FclMiscScreenWork *work);
-void FUN_003cd0a0(void);
-void FUN_003cd0b0(FclMiscScreenWork *work);
-void FUN_003cd590(void);
-void FUN_003cd5a0(FclMiscScreenWork *work);
-u32 FUN_003cda00(KwlnTask* task);
+void psStatusDrawLowCombine(FclMiscScreenWork* work);
+void psStatusDrawHighCombine(FclMiscScreenWork *work);
+void psStatusDrawLowBook(FclMiscScreenWork* work);
+void psStatusDrawHighBook(FclMiscScreenWork *work);
+void psStatusDrawLowAntique(void);
+void psStatusDrawHighAntique(FclMiscScreenWork *work);
+void psStatusDrawLowBattle(void);
+void psStatusDrawHighBattle(FclMiscScreenWork *work);
+void psStatusDrawLowShuffle(void);
+void psStatusDrawHighShuffle(FclMiscScreenWork *work);
+u32 psModelDummyUpdateTask(KwlnTask* task);
 
-u32 func_003cdba0(KwlnTask* task, u16 effectId);
+u32 psModelSetPersona(KwlnTask* task, u16 personaId);
 void FUN_003cde00(KwlnTask* task, s32 flags);
 void FUN_003cde70(KwlnTask* task, s32 flags);
 
-s32 FUN_003ce2a0(KwlnTask *task);
-s32 FUN_003cea50(FclMiscEffectWork *work);
-s16 FUN_003cf6c0(NmNode *node);
+s32 psModelUpdateTask(KwlnTask *task);
+s32 psModelRender(FclMiscEffectWork *work);
+s16 fclBankManagerAllocBank(NmNode *node);
 NmNode* fclBankManagerRequest(s32 id, s32 mask);
-void FUN_003cfb50(void);
+void fclBankManagerUpdateSlots(void);
 
 void fclCombineDrawScreenPanel(FclPanelStream* stream, void* payload, void* context);
 u32 fclCombineUpdateSequence(void* contextArg);
@@ -399,46 +399,46 @@ void FUN_003e6130(FclParticleDraw* draw);
 void fclShopDrawScreenPanel(FclPanelStream* unused, void* payload, void* context);
 u32 fclShopDrawContext(void);
 u32 FUN_003e6d70(void);
-u32 FUN_003e6dc0(void);
+u32 fclShopGetMode(void);
 u32 FUN_003e6e20(u32 mask);
-u32 FUN_003e6e80(void* contextArg);
-void FUN_003e86c0(FclShopMain* owner);
-u32 FUN_003e8740(FclShopMain* owner);
-NmNode* FUN_003e8e20(FclShopMain* owner);
-u32 FUN_003e8ff0(FclShopMain* owner);
+u32 fclShopUpdateSequence(void* contextArg);
+void fclShopLoadNodeStart(FclShopMain* shop);
+u32 fclShopLoadNodeTakeResult(FclShopMain* shop);
+NmNode* fclShopRootNodeStart(FclShopMain* shop);
+u32 fclShopRootNodeTakeResult(FclShopMain* owner);
 u32 FUN_003e9200(NmContext* ctx, NmNode* node);
 void FUN_003e9790(s32 enabled);
-NmNode* FUN_003e97f0(FclShopMain* owner);
-u32 FUN_003e98b0(FclShopMain* owner);
+NmNode* fclShopBuyNodeStart(FclShopMain* owner);
+u32 fclShopBuyNodeTakeResult(FclShopMain* owner);
 u32 FUN_003ea560(int command);
-NmNode* FUN_003ea600(FclShopMain* owner);
-u32 FUN_003ea6b0(FclShopMain* owner);
+NmNode* fclShopSellNodeStart(FclShopMain* owner);
+u32 fclShopSellNodeTakeResult(FclShopMain* owner);
 void FUN_003eacb0(s32 enabled);
-NmNode* FUN_003ead10(FclShopMain* owner);
-u32 FUN_003eadd0(FclShopMain* owner);
+NmNode* fclShopArmsCombineNodeStart(FclShopMain* owner);
+u32 fclShopArmsCombineNodeTakeResult(FclShopMain* owner);
 void FUN_003eb9b0(s32 enabled);
-NmNode* FUN_003eba10(FclShopMain* owner);
-u32 FUN_003ebad0(FclShopMain* owner);
+NmNode* fclShopTradeNodeStart(FclShopMain* owner);
+u32 fclShopTradeNodeTakeResult(FclShopMain* owner);
 void FUN_003ec030(s32 enabled);
-NmNode* FUN_003ec090(FclShopMain* owner);
-u32 FUN_003ec150(FclShopMain* owner);
-NmNode* FUN_003ec6f0(FclShopMain* owner);
-u32 FUN_003ec7b0(FclShopMain* owner);
-NmNode* FUN_003ecd30(FclShopMain* owner);
-u32 FUN_003ecdf0(FclShopMain* owner);
-NmNode* FUN_003ed380(FclShopMain* owner);
-u32 FUN_003ed420(FclShopMain* owner);
-NmNode* FUN_003eddd0(FclShopMain* owner);
-u32 FUN_003ede80(FclShopMain* owner);
-NmNode* FUN_003ee310(FclShopMain* owner);
-u32 FUN_003ee3d0(FclShopMain* owner);
-void FUN_003ee570(FclShopMain* owner);
-void FUN_003eec60(int type);
-void FUN_003eed10(u32 value);
+NmNode* fclShopQuestNodeStart(FclShopMain* owner);
+u32 fclShopQuestNodeTakeResult(FclShopMain* owner);
+NmNode* fclShopQuestCancelNodeStart(FclShopMain* owner);
+u32 fclShopQuestCancelNodeTakeResult(FclShopMain* owner);
+NmNode* fclShopBookNodeStart(FclShopMain* owner);
+u32 fclShopBookNodeTakeResult(FclShopMain* owner);
+NmNode* fclShopBookRegistNodeStart(FclShopMain* shop);
+u32 fclShopBookRegistNodeTakeResult(FclShopMain* owner);
+NmNode* fclShopHelpNodeStart(FclShopMain* owner);
+u32 fclShopHelpNodeTakeResult(FclShopMain* owner);
+NmNode* fclShopTalkNodeStart(FclShopMain* owner);
+u32 fclShopTalkNodeTakeResult(FclShopMain* owner);
+void fclShopMoneyNodeStart(FclShopMain* shop);
+void fclShopMoneyNodeFade(int fadeType);
+void fclShopMoneyNodeSetPrice(u32 price);
 u32 FUN_003eed50(void);
-void FUN_003eed90(FclShopMain* owner);
+void fclShopSubtitleNodeStart(FclShopMain* shop);
 u32 FUN_003ef970(u32 type);
-void FUN_003efb40(FclShopMain* owner);
+void fclShopBgNodeStart(FclShopMain* shop);
 u32 FUN_003efce0(s32 unused);
 s32 FUN_003efd70(s32 unused);
 void FUN_003efde0(u32 unused, s32 value);
@@ -446,14 +446,14 @@ void FUN_003efde0(u32 unused, s32 value);
 u32 FUN_003efe60(s32 reserved);
 
 
-s32 FUN_003f0090(s32 index);
-s32 FUN_003f00b0(s32 index);
+s32 fclShopGetFirstVisitMessageId(s32 shopMode);
+s32 fclShopGetFirstVisitFlagId(s32 shopMode);
 FclShopStockRow * FUN_003f00d0(FclShopStockList *list, s32 mode, s32 *cursor);
 
 u32 FUN_003f0240(s32 shopIndex);
 
-u32 FUN_003f04f0(FclShopAvailability *rule, s32 mode);
-FclShopLineRow * FUN_003f06e0(FclShopLineList *list, u32 mode);
+u32 fclShopCheckAvailability(FclShopAvailability *rule, s32 mode);
+FclShopLineRow * fclShopPickLine(FclShopLineList *list, u32 mode);
 s32 FUN_003f0830(s32 shopIndex);
 
 s32 FUN_003f0d60(int type, u32 id);
@@ -466,35 +466,35 @@ s32 FUN_003f10b0(s32 shopIndex, s16 itemId);
 s32 FUN_003f12a0(s32 shopIndex, s32 index);
 u32 FUN_003f1470(s32 shopIndex);
 void FUN_003f1520(s32 shopIndex);
-s32 FUN_003f15d0(s32 unitPrice, s32 quantity);
+s32 fclShopAddMoney(s32 unitAmount, s32 quantity);
 s32 FUN_003f1690(void *record);
 /* 003E9F20 and 003EA10C pass the full quantity word; the callee narrows per use. */
-u32 FUN_003f1720(u32 itemId, s32 amount);
+u32 fclShopAddItem(u32 itemId, s32 amount);
 
-u32 FUN_003f1910(s32 itemId);
+u32 fclShopCountOwned(s32 itemId);
 u32 FUN_003f1a10(u32 mask);
-void FUN_003f1ba0(FclShopItem *item,u32 itemId);
-u32 FUN_003f1dc0(s32 pcId, FclShopItem *item, s32 slot);
+void fclShopMakeItemFromId(FclShopItem *item,u32 itemId);
+u32 fclShopMakeItemFromEquipSlot(s32 pcId, FclShopItem *item, s32 slot);
 s32 FUN_003f2240(FclShopItem *item, s32 itemId);
 u32 FUN_003f2320(NmContext *owner, const FclShopStockRow *stock);
 u32 FUN_003f2510(void);
-u32 FUN_003f25e0(NmContext *owner, const FclShopStockRow *row, u32 flags);
-u32 FUN_003f2940(NmContext *owner, const FclShopListEntry *entries, s32 count, u32 flags);
+u32 fclShopAddStockRowItems(NmContext *owner, const FclShopStockRow *row, u32 listFlags);
+u32 fclShopAddEntryListItems(NmContext *owner, const FclShopListEntry *entries, s32 count, u32 flags);
 
-u32 FUN_003f2dc0(FclShopListOwner *unused, FclShopListLink *link);
+u32 fclShopRefreshRowState(FclShopListOwner *owner, FclShopListLink *link);
 u32 FUN_003f2f70(NmContext *owner, s32 shopIndex, u32 options);
-s32 FUN_003f3280(const void *leftEntry, const void *rightEntry);
+s32 fclShopCompareListRows(const void *leftEntry, const void *rightEntry);
 
 NmContext *FUN_003f3970(s32 title, u32 flags);
 
-void FUN_003f3fc0(s32 x, s32 y, u32 alpha, void* context);
-void FUN_003f4350(s32 x, s32 y, u32 alpha, void* context);
-void FUN_003f45e0(s32 x, s32 y, u32 alpha, void* context);
+void fclShopListDrawPanelWeapon(s32 x, s32 y, u32 alpha, void* context);
+void fclShopListDrawPanelAccessory(s32 x, s32 y, u32 alpha, void* context);
+void fclShopListDrawPanelDrugstore(s32 x, s32 y, u32 alpha, void* context);
 u32 FUN_003c6e10(NmContext *ctx);
-void FUN_003f4870(s32 x, s32 y, u32 alpha, void* context);
+void fclShopListDrawPanelCompany(s32 x, s32 y, u32 alpha, void* context);
 s32 FUN_003f4a90(s32 x, s32 y, s32 alpha, s32 style, NmContext *unused, const FclShopPanelPose *pose);
-void FUN_003f4de0(s32 x, s32 y, u32 alpha, void* context);
-void FUN_003f55b0(s32 x, s32 y, s32 alpha, FclShopListOwner *owner, FclShopListLink *link, u32 mode);
+void fclShopListDrawPanelAntique(s32 x, s32 y, u32 alpha, void* context);
+void fclShopDrawListRow(s32 x, s32 y, s32 alpha, FclShopListOwner *owner, FclShopListLink *link, u32 mode);
 void FUN_003f5830(s32 x, s32 y, s32 alpha, FclShopListOwner *owner, FclShopListLink *link, u32 mode);
 void FUN_003f5ab0(u32 x, u32 y, u32 alpha, NmContext *unused, NmNode *node);
 void FUN_003f5d10(s32 x, s32 y, u32 alpha, NmContext *unused, NmNode *node);
@@ -512,28 +512,28 @@ void FUN_003f7d50(s32 x, s32 y, u32 alpha, FclShopListOwner *owner, FclShopListL
 void FUN_003f7fe0(s32 x, s32 y, u32 alpha, FclShopListOwner *owner, FclShopListLink *link);
 void FUN_003f8180(s32 x, s32 y, u32 alpha, FclShopListOwner *owner, FclShopListLink *link);
 void FUN_003f85a0(s32 x, s32 y, u32 alpha, void* context, void* node);
-void FUN_003f86a0(s32 x, s32 y, u32 alpha, void* context, void* node);
-void FUN_003f8a00(s32 x, s32 y, u32 alpha, void* context, void* node);
-void FUN_003f8e10(s32 x, s32 y, u32 alpha, void* context, void* node);
-void FUN_003f9220(s32 x, s32 y, u32 alpha, void* context, void* node);
+void fclShopListDrawRowWeapon(s32 x, s32 y, u32 alpha, void* context, void* node);
+void fclShopListDrawRowAccessory(s32 x, s32 y, u32 alpha, void* context, void* node);
+void fclShopListDrawRowDrugstore(s32 x, s32 y, u32 alpha, void* context, void* node);
+void fclShopListDrawRowCompany(s32 x, s32 y, u32 alpha, void* context, void* node);
 typedef void (*FclShopStockDraw)(s32 x, s32 y, s32 alpha, FclShopListOwner *owner, FclShopListLink *link, u32 mode);
-void FUN_003f9510(s32 x, s32 y, u32 alpha, void* context, void* node);
+void fclShopListDrawRowAntique(s32 x, s32 y, u32 alpha, void* context, void* node);
 u32 FUN_003f98f0(u16 itemId);
-u32 FUN_003f99d0(FclShopListOwner *owner,u32 mask);
+u32 fclShopAddOwnedEquipRows(FclShopListOwner *owner,u32 mask);
 
 s32 FUN_003f9cb0(const void *leftEntry, const void *rightEntry);
 
 u32 FUN_003fa1e0(NmContext *task);
-void FUN_003fa210(void* context);
-void FUN_003fa520(void* context);
-void FUN_003fa800(void* context);
-void FUN_003faae0(void* context);
-void FUN_003fadc0(void* context);
+void fclShopListUpdateWeapon(void* context);
+void fclShopListUpdateAccessory(void* context);
+void fclShopListUpdateDrugstore(void* context);
+void fclShopListUpdateCompany(void* context);
+void fclShopListUpdateAntique(void* context);
 
-int FUN_003fb2f0(FclShopQuantity *quantity);
-int FUN_003fb530(FclShopQuantity *quantity);
+int fclShopQuantityReadBuyInput(FclShopQuantity *quantity);
+int fclShopQuantityReadSellInput(FclShopQuantity *quantity);
 
-u32 FUN_003fc060(FclShopComparison *comparison);
+u32 fclShopComparisonDrawWeapon(FclShopComparison *comparison);
 u32 FUN_003fc540(FclShopComparison *comparison);
 
 void FUN_003fca00(s32 unusedX, s32 unusedY, s32 alpha, s32 unusedFlags, void *unusedState);
@@ -550,7 +550,7 @@ u32 FUN_003fd7e0(void* unused0, void* node);
 
 void FUN_003fdcc0(FclPanelStream* stream, void* payload, void* context);
 
-NmContext *FUN_003fe020(s32 mode, s32 pcId);
+NmContext *fclShopCreateEquipList(s32 mode, s32 pcId);
 u32 FUN_003fe1f0(FclShopListOwner *task);
 u32 FUN_003fe2b0(void);
 
@@ -559,8 +559,8 @@ u32 FUN_003fe690(NmContext* task, FclShopItem *item, s32 unused);
 u32 FUN_003fe7d0(NmContext* task, FclShopListLink *link);
 
 u32 FUN_003fe950(FclShopListOwner *task);
-u32 FUN_003fea10(FclShopListOwner *owner,FclShopOfferList *list,int unused);
-u32 FUN_003feb30(FclShopListOwner *owner, FclShopListLink *selected);
+u32 fclShopAddOfferRows(FclShopListOwner *owner,FclShopOfferList *list,int unused);
+u32 fclShopRefreshOfferRow(FclShopListOwner *owner, FclShopListLink *selected);
 
 NmContext *FUN_003ff150(s32 title, s32 alt);
 void FUN_003ff460(NmContext *menu,NmContext *filter);
@@ -569,11 +569,11 @@ void FUN_003ff630(s32 x, s32 y, s32 depth, s32 alpha, f32 scale, s16 sprite, s16
 s32 FUN_003ffa20(s32 x, s32 y, FclShopFadeRow* row);
 void FUN_003ffbb0(FclShopListOwner *owner, FclShopListLink *firstLink);
 
-void FUN_004006c0(s32 x, s32 y, u32 alpha, void* context);
-void FUN_00400740(s32 x, s32 y, u32 alpha, void* context);
-void FUN_004008f0(s32 x, s32 y, u32 alpha, void* context);
+void fclShopMenuDrawPanelDefault(s32 x, s32 y, u32 alpha, void* context);
+void fclShopMenuDrawPanelDrugstore(s32 x, s32 y, u32 alpha, void* context);
+void fclShopMenuDrawPanelAntique(s32 x, s32 y, u32 alpha, void* context);
 void FUN_00400a90(s32 x, s32 y, s32 alpha, FclShopListOwner* owner, FclShopListLink* link);
-void FUN_00400b90(s32 x, s32 y, u32 alpha, void* context, void* node);
+void fclShopMenuDrawRow(s32 x, s32 y, u32 alpha, void* context, void* node);
 
 void* fclShopMiscUpdateDrawBgLowTask(KwlnTask* task);
 void* fclShopMiscUpdateDrawBgHighLowTask(KwlnTask* task);
@@ -592,7 +592,7 @@ FclShopRange * FUN_00401c90(FclShopRangeTable *table, DatPersonaWork *persona);
 FclShopStageRow * FUN_00401cf0(DatPersonaWork *persona);
 FclShopSlotRow * FUN_00401d90(DatPersonaWork *persona);
 
-void FUN_00402400(FclShopItemSource *source, FclShopItem *item);
+void fclShopMakeItemFromSource(FclShopItemSource *source, FclShopItem *item);
 void datSetShopDelivery(const void *source);
 s32 datPersonaRemoveHeroPersonaById(u16 personaId);
 
@@ -604,27 +604,27 @@ s16 FUN_004030b0(u16 slot);
 s16 FUN_004030f0(u16 slot);
 
 
-u32 FUN_00403520(void);
-s32 FUN_00403610(void);
+u32 fclShopHasExpiredRequest(void);
+s32 fclShopRemoveExpiredRequests(void);
 s16 FUN_00403760(s16 slot);
 s16 FUN_00403780(s16 slot);
 s16 FUN_004037a0(s16 slot);
 s16 FUN_004037c0(s16 slot);
-FclShopAvailability * FUN_004037e0(s16 slot);
-FclShopRequirement * FUN_00403860(s16 slot);
-u32 FUN_004038a0(s16 slot);
+FclShopAvailability * fclShopGetRequestAvailability(s16 requestId);
+FclShopRequirement * fclShopGetRequestRequirement(s16 requestId);
+u32 fclShopGetRequestRewardMoney(s16 requestId);
 u32 FUN_004038e0(s16 slot);
 
 u32 FUN_00403e40(s16 *ids, s32 count);
-u32 FUN_00403f20(s16 slot, s32 claim);
+u32 fclShopRequestGiveReward(s16 requestId, s32 claim);
 DatPersonaWork *FUN_00174e70(u16 personaId);
 u32 datIsKeyItemId(u16 itemId);
 void datAddKeyItem(u32 itemId);
 s32 func_0016ea40(s32 amount);
-u32 FUN_00404120(s16 slot, s32 consume);
+u32 fclShopRequestConsumeRequirement(s16 requestId, s32 consume);
 void FUN_00404470(s16 slot, u32 enabled);
-void FUN_004044c0(s32 slot);
-void FUN_004045d0(FclShopListOwner *owner);
+void fclShopCompleteRequest(s32 requestId);
+void fclShopFillRequestRows(FclShopListOwner *owner);
 void FUN_00404750(NmContext *task, u32 mode, u32 side);
 
 s32 FUN_00405a90(u32 unused0, FclShopListLink *link);
@@ -639,7 +639,7 @@ void FUN_00406ca0(FclPanelStream *stream, FclPanelNode *node, void *userData);
 void FUN_00407180(s32 x, s32 y, u32 alpha, void* context);
 void FUN_00407210(s32 x, s32 y, u32 alpha, void* context, void* node);
 void FUN_004072d0(NmContext *owner, s32 row, s32 side);
-u32 FUN_00409c80(NmContext* list);
+u32 fclShopFillBookRows(NmContext* list);
 NmNode* FUN_003c5a40(NmContext* ctx, u32 id, u32 workSize, const char* text);
 u32 FUN_00409e90(void);
 s32 FUN_00409f20(u32 unused0, FclShopListLink *link);
@@ -659,7 +659,7 @@ void FUN_0040b780(s32 x, s32 y, u32 alpha, void* context, void* node);
 
 void FUN_0040c150(FclShopListOwner *owner);
 u32 FUN_0040c170(void);
-void FUN_0040c1e0(FclShopResultTask *work,FclShopGatedList *list,s32 *slots);
+void FUN_0040c1e0(FclRowMenu *work,FclShopGatedList *list,s32 *slots);
 
 void FUN_0040c460(u32 unused0, FclShopListLink *link);
 
@@ -671,29 +671,29 @@ void FUN_0040d610(int x,int y,float depth,int width,int height,u32 color,s32 tex
 void FUN_0040d640(int x, int y, float depth, int width, int height, u32 color, s32 mode, s32 texture);
 
 void FUN_0040e420(s32 x, s32 y, f32 depth, s32 alpha, s32 spriteId, s32 flags, s32 originX, s32 originY, f32 rotation, f32 scaleX, f32 scaleY);
-FclShopSpritePack * FUN_0040e450(const FclShopSpritePackFile *file);
+FclShopSpritePack * fclSpritePackCreate(const FclShopSpritePackFile *file);
 
-u32 FUN_0040e610(int x, int y, float depth, u8 alpha, int entryIndex, int frameOffset, FclShopSpritePack* pack);
-u32 FUN_0040e710(int x, int y, float depth, u8 alpha, int entryIndex, int frameOffset, FclShopSpritePack* pack, int unk24, int unk26, float unk20, float scaleX, float scaleY);
+u32 fclSpritePackDrawSprite(int x, int y, float depth, u8 alpha, int entryIndex, int frameOffset, FclShopSpritePack* pack);
+u32 fclSpritePackDrawSpriteEx(int x, int y, float depth, u8 alpha, int entryIndex, int frameOffset, FclShopSpritePack* pack, int unk24, int unk26, float unk20, float scaleX, float scaleY);
 u32 FUN_0040e930(int x, int y, float depth, int alpha, int entryIndex, int frameOffset, FclShopSpritePack* pack, int unk24, int unk26, float unk20, float scaleX, float scaleY);
 
 
 void* H_Maestro_001120a0(s32 font);
-void FUN_0040eef0(s32 x, s32 y, f32 depth, u32 color, s32 paletteIndex, s32 spriteId,
+void fclDrawSpriteDrawNumberGlyph(s32 x, s32 y, f32 depth, u32 color, s32 paletteIndex, s32 spriteId,
                   s32 glyphIndex, s32 glyphCount, void *userData);
-u32 FUN_0040f030(FclShopTitleWork *work, FclShopTitleRow *row, const FclShopTitleEvent *event);
-u32 FUN_0040f430(FclShopTitleWork* work, FclShopTitleRow* row);
-u32 FUN_0040f5d0(FclShopTitleWork* unused, FclShopTitleRow* row, const FclShopTitleEvent* event);
-u32 FUN_0040fab0(FclShopTitleWork* unused, FclShopTitleRow* row);
-u32 FUN_0040fb90(FclShopTitleWork* unused, FclShopTitleRow* row, const FclShopTitleEvent* event);
+u32 FUN_0040f030(FclShopBgManager *work, FclShopBgLayer *row, const FclShopBgEvent *event);
+u32 FUN_0040f430(FclShopBgManager* work, FclShopBgLayer* row);
+u32 FUN_0040f5d0(FclShopBgManager* unused, FclShopBgLayer* row, const FclShopBgEvent* event);
+u32 FUN_0040fab0(FclShopBgManager* unused, FclShopBgLayer* row);
+u32 FUN_0040fb90(FclShopBgManager* unused, FclShopBgLayer* row, const FclShopBgEvent* event);
 u32 FUN_004101b0(u32 unused, FclSpriteObject* object);
-u32 FUN_004105e0(FclShopTitleWork *work, FclShopTitleRow *row, const FclShopTitleEvent *event);
+u32 FUN_004105e0(FclShopBgManager *work, FclShopBgLayer *row, const FclShopBgEvent *event);
 u32 FUN_00410a10(u32 unused, FclShopBgObject *object);
-u32 FUN_00410d30(FclShopTitleWork* work, FclShopTitleRow* row);
-u32 fclShopTitleNoDraw(FclShopTitleWork* unusedWork, FclShopTitleRow* unusedRow);
-u32 FUN_00410e70(FclShopTitleWork* work, FclShopTitleRow* row, const FclShopTitleEvent* event);
-u32 FUN_004110f0(u32 unused0, FclShopBgObject *object, FclShopBgMessage *message);
-u32 FUN_00411190(u32 unused0, FclShopBgObject *object, FclShopBgMessage *message);
+u32 fclShopBgSetupMaestroRow(FclShopBgManager* work, FclShopBgLayer* row);
+u32 fclShopBgDrawNone(FclShopBgManager* work, FclShopBgLayer* row);
+u32 fclShopBgAdvanceMaestroRow(FclShopBgManager* work, FclShopBgLayer* row, const FclShopBgEvent* event);
+u32 fclShopBgAdvanceMoneySync(u32 unused0, FclShopBgObject *object, FclShopBgMessage *message);
+u32 fclShopBgAdvanceSubtitleSync(u32 unused0, FclShopBgObject *object, FclShopBgMessage *message);
 u32 FUN_00411340(u32 unused0, FclShopBgObject *object, FclShopBgMessage *message);
 u32 FUN_004113f0(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message);
 u32 FUN_00411710(u32 unused0, FclShopBgObject *object);
@@ -703,53 +703,53 @@ u32 FUN_004120a0(u32 unused, FclShopBgObject *object, const FclShopBgMessage *me
 u32 FUN_00412580(u32 unused0, FclShopBgObject *object);
 u32 FUN_00412610(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message);
 u32 FUN_00412af0(u32 unused0, FclShopBgObject *object);
-u32 FUN_00412bc0(FclShopTitleWork *unused, FclShopTitleRow *row, const FclShopTitleEvent *event);
+u32 FUN_00412bc0(FclShopBgManager *unused, FclShopBgLayer *row, const FclShopBgEvent *event);
 u32 FUN_00413010(u32 unused0, FclShopBgObject *object);
 u32 FUN_004131a0(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message);
 u32 FUN_00413680(u32 unused, FclShopBgObject *object);
 u32 FUN_004138e0(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message);
 u32 FUN_00413b10(u32 unused0, FclShopBgObject *object);
-u32 FUN_00413b70(FclShopTitleWork *title, FclShopTitleRow *row, const FclShopTitleEvent *event);
-void FUN_00414100(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
-void FUN_004141e0(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
-void FUN_00414280(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
-void FUN_00414320(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
-void FUN_00414500(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
-void FUN_004145f0(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
-void FUN_004146b0(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
-void FUN_00414770(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
-void FUN_004148b0(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
-void FUN_00414950(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
-void FUN_004149f0(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
-void FUN_00414ad0(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
-void FUN_00414bd0(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
-void FUN_00414c70(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
-void FUN_00414d70(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
-u32 FUN_00414e10(FclShopTitleWork *title, FclShopTitleRow *row);
-u32 FUN_00414fe0(FclShopTitleWork *title, FclShopTitleRow *row, const FclShopTitleEvent *event);
-void FUN_004154e0(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 fade, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
-void FUN_00415650(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 fade, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
-void FUN_004157c0(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
-void FUN_00415880(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 fade, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
-void FUN_00415a70(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
-void FUN_00415b30(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
-void FUN_00415b70(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
-u32 FUN_00415c30(FclShopTitleWork *title, FclShopTitleRow *row);
-u32 FUN_00415dc0(FclShopTitleWork *title, FclShopTitleRow *row, const FclShopTitleEvent *event);
-void FUN_00416240(FclShopTitleWork* title, FclShopTitleRow* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
-void FUN_004163f0(FclShopTitleWork* title, FclShopTitleRow* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
-void FUN_004166d0(FclShopTitleWork* title, FclShopTitleRow* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
-void FUN_004167d0(FclShopTitleWork* title, FclShopTitleRow* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
-void FUN_00416b90(FclShopTitleWork* title, FclShopTitleRow* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+u32 FUN_00413b70(FclShopBgManager *title, FclShopBgLayer *row, const FclShopBgEvent *event);
+void FUN_00414100(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+void FUN_004141e0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+void FUN_00414280(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+void FUN_00414320(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+void FUN_00414500(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+void FUN_004145f0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+void FUN_004146b0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+void FUN_00414770(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+void FUN_004148b0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+void FUN_00414950(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+void FUN_004149f0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+void FUN_00414ad0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+void FUN_00414bd0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+void FUN_00414c70(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+void FUN_00414d70(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+u32 FUN_00414e10(FclShopBgManager *title, FclShopBgLayer *row);
+u32 FUN_00414fe0(FclShopBgManager *title, FclShopBgLayer *row, const FclShopBgEvent *event);
+void FUN_004154e0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 fade, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+void FUN_00415650(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 fade, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+void FUN_004157c0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+void FUN_00415880(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 fade, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+void FUN_00415a70(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+void FUN_00415b30(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+void FUN_00415b70(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+u32 FUN_00415c30(FclShopBgManager *title, FclShopBgLayer *row);
+u32 FUN_00415dc0(FclShopBgManager *title, FclShopBgLayer *row, const FclShopBgEvent *event);
+void FUN_00416240(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+void FUN_004163f0(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+void FUN_004166d0(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+void FUN_004167d0(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+void FUN_00416b90(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
 s32 clndGetWeekDay(s32 daysSinceApr5);
-void FUN_00416d20(FclShopTitleWork* title, FclShopTitleRow* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
-u32 FUN_00417030(FclShopTitleWork* title, FclShopTitleRow* row);
+void FUN_00416d20(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+u32 FUN_00417030(FclShopBgManager* title, FclShopBgLayer* row);
 static inline s32 FclBankSlotSharesOwner(FclBankSlot* slot);
 static inline void FclMiscHandleReset(NmMesWindow* h);
-static inline void FclMiscRequestSlot(FclAssistManager* work, s32 index);
+static inline void FclMiscMarkSlotForRelease(FclAssistManager* work, s32 index);
 static inline u32 FclMiscSlotLoaded(FclAssistManager* work, s32 index);
 static inline s32 FclShopSlotState(s16 slot);
-static inline void FclShopSpawnMarker(FclShopHandles* handles, FclShopListLink* selected, u16 mode, u16 flag);
+static inline void FclShopSpawnMarker(FclShopMenu* handles, FclShopListLink* selected, u16 mode, u16 flag);
 s16 fclCombine003cf8f0(s32 id);
 void fclCombineStart(void);
 void fclCombineCreateTasks(void);
@@ -838,7 +838,7 @@ static inline int fclShopHasCompendiumPersona(void);
 static inline u16 fclShopLandmarkId(u32 index);
 
 static inline s32 fclShopRandomIndex(void);
-void sdkSpritePackDestroy(FclShopSpritePack *pack);
+void fclSpritePackFree(FclShopSpritePack *pack);
 /* Facility parts, in retail address order. */
 
 #include "../src/Event/Fcl/fclMisc.c"

@@ -34,7 +34,7 @@ u32 FUN_00134900(CampMainDrawItem* items, struct MaestroBlobNode* const* resourc
                  const s16* personaIds, s16 selected, s16 personaIndex);
 
 // Draws a number or string field at a fixed width (same declaration as Event/Fcl/fclShopDraw.h).
-s32 FUN_0040eb50(s32 x, s32 y, f32 depth, u8 color, s32 font, const void* text, s32 width);
+s32 fclDrawNumber(s32 x, s32 y, f32 depth, u8 color, s32 font, const void* text, s32 flags);
 
 // Returns the sprite set of a font/UI resource slot.
 void* FUN_001120a0(s32 font);

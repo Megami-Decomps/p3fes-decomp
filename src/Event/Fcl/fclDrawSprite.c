@@ -60,8 +60,9 @@
 /* measured: 0040EC50 nd 413 -> 0. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Draw a number string glyph by glyph through a callback (digits, spaces, separators). */
 // FUN_0040EC50
-u32 FUN_0040ec50(s32 x, s32 y, f32 depth, u32 color, s32 palette, const char* text,
+u32 fclDrawSpriteDrawNumberText(s32 x, s32 y, f32 depth, u32 color, s32 palette, const char* text,
                  u32 flags, s32 spacing, FclShopFontCallback draw, void *userData)
 {
     s8 glyph[32];
@@ -131,7 +132,7 @@ u32 FUN_0040ec50(s32 x, s32 y, f32 depth, u32 color, s32 palette, const char* te
 #pragma opt_loop_invariants reset
 
 // FUN_0040EEF0
-void FUN_0040eef0(s32 x, s32 y, f32 depth, u32 color, s32 paletteIndex, s32 spriteId,
+void fclDrawSpriteDrawNumberGlyph(s32 x, s32 y, f32 depth, u32 color, s32 paletteIndex, s32 spriteId,
                   s32 glyphIndex, s32 glyphCount, void *userData)
 {
     s32 maestroIds[5] = { 0, 1, 2, 1, 2 };
@@ -177,7 +178,7 @@ typedef struct FclTitleRibbonState {
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_0040F030
-u32 FUN_0040f030(FclShopTitleWork *work, FclShopTitleRow *row, const FclShopTitleEvent *event)
+u32 FUN_0040f030(FclShopBgManager *work, FclShopBgLayer *row, const FclShopBgEvent *event)
 {
     FclTitleRibbonState *ribbon = row->extra;
     /* The three mode presets at 006AF9C0. */
@@ -284,8 +285,10 @@ u32 FUN_0040f030(FclShopTitleWork *work, FclShopTitleRow *row, const FclShopTitl
 #pragma opt_loop_invariants reset
 #pragma pop
 
+/* Draw the shop's two ribbon sprites.
+ * Draws sprites by mode ({0x65, 0x62, 0x56}, four sprites 0x56..0x59 for mode 2) at each part's position and alpha. */
 // FUN_0040F430
-u32 FUN_0040f430(FclShopTitleWork* work, FclShopTitleRow* row)
+u32 FUN_0040f430(FclShopBgManager* work, FclShopBgLayer* row)
 {
     FclDrawSpritePosition* positions = row->extra;
     s32 sprites[3] = { 0x65, 0x62, 0x56 };
@@ -299,17 +302,17 @@ u32 FUN_0040f430(FclShopTitleWork* work, FclShopTitleRow* row)
         for (i = 0; i < 2; i++) {
             FclDrawSpritePosition* entry = &positions[i];
 
-            FUN_0040e3c0(entry->x, entry->y, 0.0f, (u8)entry->alpha, 0x56, 0);
-            FUN_0040e3c0(entry->x, entry->y, 0.0f, (u8)entry->alpha, 0x57, 0);
-            FUN_0040e3c0(entry->x, entry->y, 0.0f, (u8)entry->alpha, 0x58, 0);
-            FUN_0040e3c0(entry->x, entry->y, 0.0f, (u8)entry->alpha, 0x59, 0);
+            fclDrawPackSprite(entry->x, entry->y, 0.0f, (u8)entry->alpha, 0x56, 0);
+            fclDrawPackSprite(entry->x, entry->y, 0.0f, (u8)entry->alpha, 0x57, 0);
+            fclDrawPackSprite(entry->x, entry->y, 0.0f, (u8)entry->alpha, 0x58, 0);
+            fclDrawPackSprite(entry->x, entry->y, 0.0f, (u8)entry->alpha, 0x59, 0);
         }
         break;
     default:
         for (i = 0; i < 2; i++) {
             FclDrawSpritePosition* entry = &positions[i];
             s32 mode = work->mode;
-            FUN_0040e3c0(entry->x, entry->y, 0.0f, (u8)entry->alpha, sprites[mode], 0);
+            fclDrawPackSprite(entry->x, entry->y, 0.0f, (u8)entry->alpha, sprites[mode], 0);
         }
         break;
     }
@@ -325,8 +328,9 @@ typedef struct FclSpriteAnimatedState {
 /* measured: 0040f5d0 nd 124 -> 0 with opt_loop_invariants on; preserve the per-part duration address. */
 #pragma push
 #pragma opt_loop_invariants on
+/* BG layer step of the accessory shop's five animated parts. */
 // FUN_0040F5D0
-u32 FUN_0040f5d0(FclShopTitleWork* unused, FclShopTitleRow* row, const FclShopTitleEvent* event)
+u32 FUN_0040f5d0(FclShopBgManager* unused, FclShopBgLayer* row, const FclShopBgEvent* event)
 {
     FclSpriteAnimatedState* anim = row->extra;
     FclDrawSpriteAnimation show[2][5] = {
@@ -453,7 +457,7 @@ u32 FUN_0040f5d0(FclShopTitleWork* unused, FclShopTitleRow* row, const FclShopTi
 #pragma opt_loop_invariants reset
 
 // FUN_0040FAB0
-u32 FUN_0040fab0(FclShopTitleWork* unused, FclShopTitleRow* row)
+u32 FUN_0040fab0(FclShopBgManager* unused, FclShopBgLayer* row)
 {
     FclDrawSpriteAnimation* animation = row->extra;
     s32 order[8] = { 0, 2, 1, 3, 3, 2, 1, 4 };
@@ -463,14 +467,15 @@ u32 FUN_0040fab0(FclShopTitleWork* unused, FclShopTitleRow* row)
         FclDrawSpriteAnimation* entry = &animation[order[i]];
         f32 scale = entry->scale;
 
-        FUN_0040e3f0(entry->x + 0x10, entry->y + 0xd, 0.0f, (u8)entry->alpha,
+        fclDrawPackSpriteEx(entry->x + 0x10, entry->y + 0xd, 0.0f, (u8)entry->alpha,
                      i + 0x5a, 0, 0, 0, 0.0f, scale, scale);
     }
     return 0;
 }
 
+/* BG layer step of the accessory shop's three sliding panels. */
 // FUN_0040FB90
-u32 FUN_0040fb90(FclShopTitleWork *unused, FclShopTitleRow *row, const FclShopTitleEvent *event)
+u32 FUN_0040fb90(FclShopBgManager *unused, FclShopBgLayer *row, const FclShopBgEvent *event)
 {
     FclTitleSlide *slide = row->extra;
     FclTitleSlidePose poses[2][4] = {
@@ -683,6 +688,7 @@ float gFclShopPanelAlphaScale;
 
 
 
+/* Draw the accessory shop's sliding panels. */
 // FUN_004101B0
 u32 FUN_004101b0(u32 unused, FclSpriteObject* object)
 {
@@ -704,13 +710,13 @@ u32 FUN_004101b0(u32 unused, FclSpriteObject* object)
     originX = (int)(scale * 252.0f);
     originY = (int)(scale * 233.0f);
     alpha = (float)(int)record->alphaSource;
-    FUN_0040e3f0(x - originX, y - originY, 0, (u8)alpha, 0x56, 0, originX, originY,
+    fclDrawPackSpriteEx(x - originX, y - originY, 0, (u8)alpha, 0x56, 0, originX, originY,
                  gRadToDegFactor2 * ((gTwoPi * (float)record->fade) / 65535.0f), scale, scale);
-    FUN_0040e3f0(x - originX, y, 0, (u8)alpha, 0x57, 0, originX, 0,
+    fclDrawPackSpriteEx(x - originX, y, 0, (u8)alpha, 0x57, 0, originX, 0,
                  gRadToDegFactor2 * ((gTwoPi * (float)record->fade) / 65535.0f), scale, scale);
-    FUN_0040e3f0(x, y - originY, 0, (u8)alpha, 0x58, 0, 0, originY,
+    fclDrawPackSpriteEx(x, y - originY, 0, (u8)alpha, 0x58, 0, 0, originY,
                  gRadToDegFactor2 * ((gTwoPi * (float)record->fade) / 65535.0f), scale, scale);
-    FUN_0040e3f0(x, y, 0, (u8)alpha, 0x59, 0, 0, 0,
+    fclDrawPackSpriteEx(x, y, 0, (u8)alpha, 0x59, 0, 0, 0,
                  gRadToDegFactor2 * ((gTwoPi * (float)record->fade) / 65535.0f), scale, scale);
     return 0;
 }
@@ -737,11 +743,12 @@ typedef struct FclTurnSprite {
 } FclTurnSprite;
 
 /* measured: 004105E0 nd 2 -> 0; the fields are read through key, which is loaded before the duration test, and the keys sit in the declaration order below (hill-climbed). */
+/* BG layer step of the accessory shop's turning sprites. */
 // FUN_004105E0
-u32 FUN_004105e0(FclShopTitleWork *work, FclShopTitleRow *row, const FclShopTitleEvent *event)
+u32 FUN_004105e0(FclShopBgManager *work, FclShopBgLayer *row, const FclShopBgEvent *event)
 {
     FclTurnSprite *sprite = row->extra;
-    FclShopTitleRow *peer;
+    FclShopBgLayer *peer;
     FclTurnKey keys[6] = {
         {330, 220, 255, 7, 1.7857143f}, {283, 305, 255, 0, 1.3888888f}, {283, 305, 255, 1, 1.3888888f},
         {283, 305, 255, 7, 1.3888888f}, {290, 135, 255, 7, 1.5079365f}, {340, 188, 255, 9, 1.3492063f}};
@@ -827,6 +834,7 @@ u32 FUN_004105e0(FclShopTitleWork *work, FclShopTitleRow *row, const FclShopTitl
 }
 
 
+/* Draw the accessory shop's turning sprites. */
 // FUN_00410A10
 u32 FUN_00410a10(u32 unused, FclShopBgObject *object)
 {
@@ -849,19 +857,22 @@ u32 FUN_00410a10(u32 unused, FclShopBgObject *object)
     alpha = sprite->alpha;
     angle = gTwoPi * sprite->frame / 1200.0f;
 
-    FUN_0040e3f0(x, y, 0.0f, (u8)alpha, 0x55, 0, originX, originY,
+    fclDrawPackSpriteEx(x, y, 0.0f, (u8)alpha, 0x55, 0, originX, originY,
                  gRadToDegFactor2 * -angle, scale, scale);
-    FUN_0040e3f0(x, y, 0.0f, (u8)alpha, 0x55, 0, originX, originY,
+    fclDrawPackSpriteEx(x, y, 0.0f, (u8)alpha, 0x55, 0, originX, originY,
                  gRadToDegFactor2 * (gHalfPi - angle), scale, scale);
-    FUN_0040e3f0(x, y, 0.0f, (u8)alpha, 0x55, 0, originX, originY,
+    fclDrawPackSpriteEx(x, y, 0.0f, (u8)alpha, 0x55, 0, originX, originY,
                  gRadToDegFactor2 * (gNegHalfPi - angle), scale, scale);
-    FUN_0040e3f0(x, y, 0.0f, (u8)alpha, 0x55, 0, originX, originY,
+    fclDrawPackSpriteEx(x, y, 0.0f, (u8)alpha, 0x55, 0, originX, originY,
                  gRadToDegFactor2 * (gPI - angle), scale, scale);
     return 0;
 }
 
+/* Create and set up the Maestro animation of a BG row, returning once it is loaded.
+ * Creates the row's Maestro task from def->maestroPath (H_Maestro_CreateTask), waits for its init
+ * (H_Maestro_FinishedInit) and applies the def's loop / transition flags. */
 // FUN_00410D30
-u32 FUN_00410d30(FclShopTitleWork* work, FclShopTitleRow* row)
+u32 fclShopBgSetupMaestroRow(FclShopBgManager* work, FclShopBgLayer* row)
 {
     FclMaestroTransition* group;
     u32 flags;

@@ -106,8 +106,10 @@ const char *datGetItemName(s16 id, s16 rank);
 
 
 
+/* Advance function of the BG rows that play a Maestro animation file.
+ * Begins / fades the row's Maestro animation task in and out over 10 frames, returns 2 when the fade-out finished. */
 // FUN_00410E70
-u32 FUN_00410e70(FclShopTitleWork* work, FclShopTitleRow* row, const FclShopTitleEvent* event)
+u32 fclShopBgAdvanceMaestroRow(FclShopBgManager* work, FclShopBgLayer* row, const FclShopBgEvent* event)
 {
     FclMaestroTransition* group = row->extra;
 
@@ -159,12 +161,12 @@ u32 FUN_00410e70(FclShopTitleWork* work, FclShopTitleRow* row, const FclShopTitl
 }
 
 // FUN_004110E0
-u32 fclShopTitleNoDraw(FclShopTitleWork* unusedWork, FclShopTitleRow* unusedRow)
+u32 fclShopBgDrawNone(FclShopBgManager* work, FclShopBgLayer* row)
 {
     return 0;
 }
 // FUN_004110F0
-u32 FUN_004110f0(u32 unused0, FclShopBgObject *object, FclShopBgMessage *message)
+u32 fclShopBgAdvanceMoneySync(u32 unused0, FclShopBgObject *object, FclShopBgMessage *message)
 {
     if (message != NULL) {
         switch (message->type) {
@@ -172,24 +174,26 @@ u32 FUN_004110f0(u32 unused0, FclShopBgObject *object, FclShopBgMessage *message
             break;
         case 2:
         case 4:
-            FUN_003eec60(1);
+            fclShopMoneyNodeFade(1);
             break;
         case 1:
         case 3:
-            FUN_003eec60(0);
+            fclShopMoneyNodeFade(0);
             break;
         case 5:
-            FUN_003eec60(2);
+            fclShopMoneyNodeFade(2);
             break;
         case 6:
-            FUN_003eec60(3);
+            fclShopMoneyNodeFade(3);
         }
     }
     return 1;
 }
 
+/* BG timeline row that shows and hides the guide plates (SUBTITLE node).
+ * Maps the message types 5..22 to FUN_003ef970 bits 0..17 (SUBTITLE node guide plates). */
 // FUN_00411190
-u32 FUN_00411190(u32 unused0, FclShopBgObject *object, FclShopBgMessage *message)
+u32 fclShopBgAdvanceSubtitleSync(u32 unused0, FclShopBgObject *object, FclShopBgMessage *message)
 {
     if (message != NULL) {
         switch (message->type) {
@@ -257,6 +261,9 @@ u32 FUN_00411190(u32 unused0, FclShopBgObject *object, FclShopBgMessage *message
     return 1;
 }
 
+/* BG timeline row that releases the menu nodes when an animation phase ends.
+ * Message types 5..9 call the Resume helpers of the ROOT, BUY, SELL, ARMSCOMBINE and TRADE nodes with 0 (clear their
+ * waiting bit). */
 // FUN_00411340
 u32 FUN_00411340(u32 unused0, FclShopBgObject *object, FclShopBgMessage *message)
 {
@@ -303,6 +310,9 @@ static inline void fclShopBgIconFadeOut(FclShopBgIcon *icon)
 /* measured: 004113F0 nd 335 -> 0; keep the fade constants outside the icon loop. */
 #pragma push
 #pragma opt_loop_invariants on
+/* BG layer step of the police box's four fading icons.
+ * Row of the police-box layout (sFclShopBgDefsWeapon[0]): four icons with fade-in / fade-out flags
+ * (FclShopBgIconWork). */
 // FUN_004113F0
 u32 FUN_004113f0(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message)
 {
@@ -385,6 +395,8 @@ u32 FUN_004113f0(u32 unused, FclShopBgObject *object, const FclShopBgMessage *me
 #pragma pop
 #pragma opt_loop_invariants reset
 
+/* Draw the police box's four fading icons.
+ * Draw callback of the same row: fclDrawPackSprite for sprites 0x61..0x64 at each icon's position and alpha. */
 // FUN_00411710
 u32 FUN_00411710(u32 unused0, FclShopBgObject *object)
 {
@@ -393,7 +405,7 @@ u32 FUN_00411710(u32 unused0, FclShopBgObject *object)
 
     for (i = 0; i < 4; i++) {
         FclShopBgIcon *icon = &work->icon[i];
-        FUN_0040e3c0(icon->x, icon->y, 0.0f, icon->alpha, i + 0x61, 0);
+        fclDrawPackSprite(icon->x, icon->y, 0.0f, icon->alpha, i + 0x61, 0);
     }
     return 0;
 }
@@ -423,6 +435,9 @@ static inline void fclShopBgBadgeSet(FclShopBgIcon *icon, s16 x, s16 y, s16 dela
     icon->flags &= ~8;
 }
 
+/* BG layer step of the police box's five drifting badge sprites.
+ * Row sFclShopBgDefsWeapon[1] (104 bytes): five badge sprites that begin at set positions, drift by a per-sprite
+ * vector scaled by (255 - alpha) and fade out with a sine curve. */
 // FUN_00411790
 u32 FUN_00411790(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message)
 {
@@ -544,6 +559,8 @@ u32 FUN_00411790(u32 unused, FclShopBgObject *object, const FclShopBgMessage *me
 /* measured: 00411EE0 nd 8 -> 0; keep the sprite ID load before rotation and origin setup. */
 #pragma push
 #pragma opt_propagation off
+/* Draw the police box's drifting badge sprites.
+ * Draw callback of that row: sprites {103, 102, 102, 104, 104} scaled 1.07 (FUN_0040e420). */
 // FUN_00411EE0
 u32 FUN_00411ee0(u32 unused, FclShopBgObject *object)
 {
@@ -646,6 +663,8 @@ typedef struct {
 /* measured: 004120A0 nd 124 -> 0; retain the typed pose stride and phase counters. */
 #pragma push
 #pragma opt_loop_invariants on
+/* BG layer step of the pharmacy's five animated sprites.
+ * Interpolates five sprite slots between key poses (appear / hide tables) over the track. */
 // FUN_004120A0
 u32 FUN_004120a0(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message)
 {
@@ -751,7 +770,7 @@ u32 FUN_00412580(u32 unused0, FclShopBgObject *object)
         f32 depth = 0.0f;
         u8 alpha = sprite->alpha;
         s32 spriteId = i + 0x51;
-        FUN_0040e3f0(x, y, depth, alpha, spriteId, 0, 0, 0, 0.0f, scale, scale);
+        fclDrawPackSpriteEx(x, y, depth, alpha, spriteId, 0, 0, 0, 0.0f, scale, scale);
     }
     return 0;
 }
@@ -760,6 +779,7 @@ u32 FUN_00412580(u32 unused0, FclShopBgObject *object)
 /* measured: 00412610 nd 124 -> 0; keep the shared pose-stride computation loop invariant. */
 #pragma push
 #pragma opt_loop_invariants on
+/* BG layer step of the company shop's four animated sprites. */
 // FUN_00412610
 u32 FUN_00412610(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message)
 {
@@ -858,7 +878,7 @@ u32 FUN_00412af0(u32 unused0, FclShopBgObject *object)
         f32 depth = 0.0f;
         u8 alpha = sprite->alpha;
         s32 spriteId = ids[i];
-        FUN_0040e3f0(x, y, depth, alpha, spriteId, 0, 0, 0, 0.0f, scale, scale);
+        fclDrawPackSpriteEx(x, y, depth, alpha, spriteId, 0, 0, 0, 0.0f, scale, scale);
     }
     return 0;
 }
@@ -887,8 +907,9 @@ typedef struct FclTitleSpinSet {
 /* measured: FUN_00412bc0 edits 45 -> 38 with opt_loop_invariants on (the rotate loop's pi/2 and zero are hoisted as in retail); the pi/2 is the pooled literal in the loop (hoisted after the zero, as retail numbers them: 6 -> 0), not a copy of the global. */
 #pragma push
 #pragma opt_loop_invariants on
+/* BG layer step of the company shop's spinning emblems. */
 // FUN_00412BC0
-u32 FUN_00412bc0(FclShopTitleWork *unused, FclShopTitleRow *row, const FclShopTitleEvent *event)
+u32 FUN_00412bc0(FclShopBgManager *unused, FclShopBgLayer *row, const FclShopBgEvent *event)
 {
     FclTitleSpinWork *work = row->extra;
     FclTitleSpinKey keysA[40] = {
@@ -1035,7 +1056,7 @@ u32 FUN_00413010(u32 unused0, FclShopBgObject *object)
         u8 alpha = sprite->alpha;
         s32 spriteId = r->spriteId;
         f32 rotation = gRadToDegFactor2 * sprite->scale;
-        FUN_0040e3f0(x, y, depth, alpha, spriteId, 0, half, half, rotation, 1.0f, 1.0f);
+        fclDrawPackSpriteEx(x, y, depth, alpha, spriteId, 0, half, half, rotation, 1.0f, 1.0f);
     }
     return 0;
 }
@@ -1044,6 +1065,7 @@ u32 FUN_00413010(u32 unused0, FclShopBgObject *object)
 /* measured: 004131A0 nd 124 -> 0; retain the typed pose stride and phase counters. */
 #pragma push
 #pragma opt_loop_invariants on
+/* BG layer step of the antique shop's three animated sprites. */
 // FUN_004131A0
 u32 FUN_004131a0(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message)
 {
@@ -1127,6 +1149,7 @@ u32 FUN_004131a0(u32 unused, FclShopBgObject *object, const FclShopBgMessage *me
 /* measured: 00413680 nd 29 -> 0; retain the shared pair of sprite IDs and draw-argument staging. */
 #pragma push
 #pragma opt_propagation off
+/* Draw the antique shop's three animated sprites. */
 // FUN_00413680
 u32 FUN_00413680(u32 unused, FclShopBgObject *object)
 {
@@ -1151,11 +1174,11 @@ u32 FUN_00413680(u32 unused, FclShopBgObject *object)
             depth = 0.0f;
             alpha = sprite->alpha;
             spriteId = *id;
-            FUN_0040e3c0(x, y, depth, alpha, spriteId, 0);
+            fclDrawPackSprite(x, y, depth, alpha, spriteId, 0);
             depth = 0.0f;
             alpha = sprite->alpha;
             spriteId = id[3];
-            FUN_0040e3c0(x, y, depth, alpha, spriteId, 0);
+            fclDrawPackSprite(x, y, depth, alpha, spriteId, 0);
         } else {
             f32 scale = sprite->scale;
             s32 x;
@@ -1170,14 +1193,14 @@ u32 FUN_00413680(u32 unused, FclShopBgObject *object)
             depth = 0.0f;
             alpha = sprite->alpha;
             spriteId = *id;
-            FUN_0040e3f0(x, y, depth, alpha, spriteId, 0, 0, 0, depth, scale, scale);
+            fclDrawPackSpriteEx(x, y, depth, alpha, spriteId, 0, 0, 0, depth, scale, scale);
             scale = sprite->scale;
             x = sprite->x;
             y = sprite->y;
             depth = 0.0f;
             alpha = sprite->alpha;
             spriteId = id[3];
-            FUN_0040e3f0(x, y, depth, alpha, spriteId, 0, 0, 0, depth, scale, scale);
+            fclDrawPackSpriteEx(x, y, depth, alpha, spriteId, 0, 0, 0, depth, scale, scale);
         }
     }
     return 0;
@@ -1186,6 +1209,7 @@ u32 FUN_00413680(u32 unused, FclShopBgObject *object)
 #pragma opt_propagation reset
 
 // W418 negative: declaring fGpffffad18 extern instead of defining it left nd356/obj532 unchanged (window 560); neutral and rejected.
+/* BG layer step of the antique shop's spinning emblem. */
 // FUN_004138E0
 u32 FUN_004138e0(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message)
 {
@@ -1255,7 +1279,7 @@ u32 FUN_00413b10(u32 unused0, FclShopBgObject *object)
     f32 rotation = gRadToDegFactor2 * work->angle;
     f32 scale = 1.0f;
 
-    FUN_0040e3f0(0, 0, depth, alpha, 0x68, 0, 0x74, 0x7d, rotation, scale, scale);
+    fclDrawPackSpriteEx(0, 0, depth, alpha, 0x68, 0, 0x74, 0x7d, rotation, scale, scale);
     return 0;
 }
 #pragma pop
@@ -1297,8 +1321,10 @@ static inline void fclShopBgSeedPose(FclShopBgDrawRow *live, FclShopBgFrameSet *
     memcpy(live, frames, parts * sizeof(FclShopBgDrawRow));
 }
 
+/* BG layer step of the antique shop's menu plates (phase 3 rows).
+ * Reads the shop state through FUN_003c5470(fclShopGetContext). */
 // FUN_00413B70
-u32 FUN_00413b70(FclShopTitleWork *title, FclShopTitleRow *row, const FclShopTitleEvent *event)
+u32 FUN_00413b70(FclShopBgManager *title, FclShopBgLayer *row, const FclShopBgEvent *event)
 {
     FclShopBgLayerWork *work = row->extra;
     FclShopBgDrawRow layoutA[12] = {
@@ -1439,147 +1465,147 @@ u32 FUN_00413b70(FclShopTitleWork *title, FclShopTitleRow *row, const FclShopTit
 
 #pragma push
 // FUN_00414100
-void FUN_00414100(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void FUN_00414100(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
-    FUN_0040e3c0(x - 6, y - 10, 0.0f, alpha, 0x23, 0);
-    FUN_0040e3c0(x - 6, y - 10, 0.0f, alpha, 0x24, 0);
-    FUN_0040e3c0(x - 6, y - 10, 0.0f, alpha, 0x25, 0);
-    FUN_0040e3c0(x - 6, y - 10, 0.0f, alpha, 0x27, 0);
-    FUN_0040e3c0(x - 6, y - 10, 0.0f, alpha, 0x29, 0);
+    fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x23, 0);
+    fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x24, 0);
+    fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x25, 0);
+    fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x27, 0);
+    fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x29, 0);
 }
 
 // FUN_004141E0
-void FUN_004141e0(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void FUN_004141e0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
-    FUN_0040e3c0(x, y, depth, alpha, 0x81, 0);
-    FUN_0040e3c0(x, y, depth, alpha, 0x82, 0);
+    fclDrawPackSprite(x, y, depth, alpha, 0x81, 0);
+    fclDrawPackSprite(x, y, depth, alpha, 0x82, 0);
 }
 
 
 // FUN_00414280
-void FUN_00414280(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void FUN_00414280(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
-    FUN_0040e3c0(x + 0xf9, y + 0x12a, depth, alpha, 0x2f, 0);
-    FUN_0040e3c0(x + 0xf9, y + 0x12a, depth, alpha, 0x30, 0);
+    fclDrawPackSprite(x + 0xf9, y + 0x12a, depth, alpha, 0x2f, 0);
+    fclDrawPackSprite(x + 0xf9, y + 0x12a, depth, alpha, 0x30, 0);
 }
 
 // FUN_00414320
-void FUN_00414320(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void FUN_00414320(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     f32 dimmed;
 
-    FUN_0040e3c0(x + 0x20, y + 0x65, depth, alpha, 0x92, 0);
-    FUN_0040e3c0(x + 0x20, y + 0x65, depth, alpha, 0x8d, 0);
+    fclDrawPackSprite(x + 0x20, y + 0x65, depth, alpha, 0x92, 0);
+    fclDrawPackSprite(x + 0x20, y + 0x65, depth, alpha, 0x8d, 0);
     dimmed = 0.2f * (f32)alpha;
-    FUN_0040e3c0(x + 0x20, y + 0x65, depth, dimmed, 0x8e, 0);
-    FUN_0040e3c0(x + 0x20, y + 0x65, depth, dimmed, 0x8f, 0);
-    FUN_0040e3c0(x + 0x20, y + 0x65, depth, alpha, 0x90, 0);
-    FUN_0040e3c0(x + 0x20, y + 0x65, depth, alpha, 0x91, 0);
+    fclDrawPackSprite(x + 0x20, y + 0x65, depth, dimmed, 0x8e, 0);
+    fclDrawPackSprite(x + 0x20, y + 0x65, depth, dimmed, 0x8f, 0);
+    fclDrawPackSprite(x + 0x20, y + 0x65, depth, alpha, 0x90, 0);
+    fclDrawPackSprite(x + 0x20, y + 0x65, depth, alpha, 0x91, 0);
 }
 
 // FUN_00414500
-void FUN_00414500(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void FUN_00414500(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
-    FUN_0040e3c0(x + 0x178, y + 0x5c, depth, alpha, 0x99, 0);
-    FUN_0040e3c0(x + 0x178, y + 0x5c, depth, alpha, 0x9a, 0);
-    FUN_0040e3c0(x + 0x178, y + 0x5c, depth, alpha, 0x9b, 0);
-    FUN_0040e3c0(x + 0x178, y + 0x5c, depth, alpha, 0x9c, 0);
+    fclDrawPackSprite(x + 0x178, y + 0x5c, depth, alpha, 0x99, 0);
+    fclDrawPackSprite(x + 0x178, y + 0x5c, depth, alpha, 0x9a, 0);
+    fclDrawPackSprite(x + 0x178, y + 0x5c, depth, alpha, 0x9b, 0);
+    fclDrawPackSprite(x + 0x178, y + 0x5c, depth, alpha, 0x9c, 0);
 }
 
 // FUN_004145F0
-void FUN_004145f0(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void FUN_004145f0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
-    FUN_0040e3c0(x - 0xc, y - 0xe, depth, alpha, 0x93, 0);
-    FUN_0040e3c0(x - 0xc, y - 0xe, depth, alpha, 0x94, 0);
-    FUN_0040e3c0(x - 0xc, y - 0xe, depth, alpha, 0x95, 0);
+    fclDrawPackSprite(x - 0xc, y - 0xe, depth, alpha, 0x93, 0);
+    fclDrawPackSprite(x - 0xc, y - 0xe, depth, alpha, 0x94, 0);
+    fclDrawPackSprite(x - 0xc, y - 0xe, depth, alpha, 0x95, 0);
 }
 
 // FUN_004146B0
-void FUN_004146b0(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void FUN_004146b0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
-    FUN_0040e3c0(x + 0xf8, y - 1, depth, alpha, 0x96, 0);
-    FUN_0040e3c0(x + 0xf8, y - 1, depth, alpha, 0x97, 0);
-    FUN_0040e3c0(x + 0xf8, y - 1, depth, alpha, 0x98, 0);
+    fclDrawPackSprite(x + 0xf8, y - 1, depth, alpha, 0x96, 0);
+    fclDrawPackSprite(x + 0xf8, y - 1, depth, alpha, 0x97, 0);
+    fclDrawPackSprite(x + 0xf8, y - 1, depth, alpha, 0x98, 0);
 }
 
 // FUN_00414770
-void FUN_00414770(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void FUN_00414770(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     FclShopBgLayerWork *work = row->extra;
     const char *name;
 
-    FUN_0040e3c0(x + 0x139, y + 0x27, depth, alpha, 0x8a, 0);
-    FUN_0040e3c0(x + 0x139, y + 0x27, depth, alpha, 0x8b, 0);
-    FUN_0040e3c0(x + 0x139, y + 0x27, depth, alpha, 0x8c, 0);
-    FUN_0040e3c0(x + 0x16a, y + 0x2a, 0.0f, alpha, 0, (u8)work->item.attrs * 2 + 1);
+    fclDrawPackSprite(x + 0x139, y + 0x27, depth, alpha, 0x8a, 0);
+    fclDrawPackSprite(x + 0x139, y + 0x27, depth, alpha, 0x8b, 0);
+    fclDrawPackSprite(x + 0x139, y + 0x27, depth, alpha, 0x8c, 0);
+    fclDrawPackSprite(x + 0x16a, y + 0x2a, 0.0f, alpha, 0, (u8)work->item.attrs * 2 + 1);
     name = datGetItemName(work->item.id, 2);
     FUN_003b2cb0(x + 0x18a, y + 0x2c, 0.0f, alpha | 0xffffff00, 6, 1, name, 0, 0);
 }
 
 // FUN_004148B0
-void FUN_004148b0(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void FUN_004148b0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
-    FUN_0040e3c0(x + 0xf9, y + 0x11d, depth, alpha, 0x2d, 0);
-    FUN_0040e3c0(x + 0xf9, y + 0x11d, depth, alpha, 0x2e, 0);
+    fclDrawPackSprite(x + 0xf9, y + 0x11d, depth, alpha, 0x2d, 0);
+    fclDrawPackSprite(x + 0xf9, y + 0x11d, depth, alpha, 0x2e, 0);
 }
 
 // FUN_00414950
-void FUN_00414950(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void FUN_00414950(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
-    FUN_0040e3c0(x + 0xf9, y + 0x12f, depth, alpha, 0x2b, 0);
-    FUN_0040e3c0(x + 0xf9, y + 0x12f, depth, alpha, 0x2c, 0);
+    fclDrawPackSprite(x + 0xf9, y + 0x12f, depth, alpha, 0x2b, 0);
+    fclDrawPackSprite(x + 0xf9, y + 0x12f, depth, alpha, 0x2c, 0);
 }
 
 #pragma push
 // FUN_004149F0
-void FUN_004149f0(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void FUN_004149f0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
-    FUN_0040e3c0(x - 6, y - 10, 0.0f, alpha, 0x23, 0);
-    FUN_0040e3c0(x - 6, y - 10, 0.0f, alpha, 0x24, 0);
-    FUN_0040e3c0(x - 6, y - 10, 0.0f, alpha, 0x26, 0);
-    FUN_0040e3c0(x - 6, y - 10, 0.0f, alpha, 0x28, 0);
-    FUN_0040e3c0(x - 6, y - 10, 0.0f, alpha, 0x29, 0);
+    fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x23, 0);
+    fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x24, 0);
+    fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x26, 0);
+    fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x28, 0);
+    fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x29, 0);
 }
 #pragma pop
 
 // FUN_00414AD0
-void FUN_00414ad0(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void FUN_00414ad0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
-    FUN_0040e3c0(x - 6, y - 10, 0.0f, alpha, 0x23, 0);
-    FUN_0040e3c0(x - 6, y - 10, 0.0f, alpha, 0x24, 0);
-    FUN_0040e3c0(x - 6, y - 10, 0.0f, alpha, 0x25, 0);
-    FUN_0040e3c0(x - 6, y - 10, 0.0f, alpha, 0x27, 0);
-    FUN_0040e3c0(x - 6, y - 10, 0.0f, alpha, 0x29, 0);
-    FUN_0040e3c0(x - 6, y - 10, 0.0f, alpha, 0xd7, 0);
+    fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x23, 0);
+    fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x24, 0);
+    fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x25, 0);
+    fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x27, 0);
+    fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x29, 0);
+    fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0xd7, 0);
 }
 
 // FUN_00414BD0
-void FUN_00414bd0(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void FUN_00414bd0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
-    FUN_0040e3c0(x + 0x122, y + 0xde, depth, alpha, 0x2b, 0);
-    FUN_0040e3c0(x + 0x122, y + 0xde, depth, alpha, 0x2c, 0);
+    fclDrawPackSprite(x + 0x122, y + 0xde, depth, alpha, 0x2b, 0);
+    fclDrawPackSprite(x + 0x122, y + 0xde, depth, alpha, 0x2c, 0);
 }
 
 // FUN_00414C70
-void FUN_00414c70(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void FUN_00414c70(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
-    FUN_0040e3c0(x - 6, y - 10, 0.0f, alpha, 0x23, 0);
-    FUN_0040e3c0(x - 6, y - 10, 0.0f, alpha, 0x24, 0);
-    FUN_0040e3c0(x - 6, y - 10, 0.0f, alpha, 0x25, 0);
-    FUN_0040e3c0(x - 6, y - 10, 0.0f, alpha, 0x27, 0);
-    FUN_0040e3c0(x - 6, y - 10, 0.0f, alpha, 0x2a, 0);
-    FUN_0040e3c0(x - 6, y - 10, 0.0f, alpha, 0xd7, 0);
+    fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x23, 0);
+    fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x24, 0);
+    fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x25, 0);
+    fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x27, 0);
+    fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x2a, 0);
+    fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0xd7, 0);
 }
 #pragma pop
 
 // FUN_00414D70
-void FUN_00414d70(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void FUN_00414d70(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
-    FUN_0040e3c0(x + 0x122, y + 0xde, depth, alpha, 0x2b, 0);
-    FUN_0040e3c0(x + 0x122, y + 0xde, depth, alpha, 0x2c, 0);
+    fclDrawPackSprite(x + 0x122, y + 0xde, depth, alpha, 0x2b, 0);
+    fclDrawPackSprite(x + 0x122, y + 0xde, depth, alpha, 0x2c, 0);
 }
 
-typedef void (*FclShopBgDrawCallback)(FclShopTitleWork* title, FclShopTitleRow* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
+typedef void (*FclShopBgDrawCallback)(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY);
 
 typedef struct FclShopBgDrawCallbacks {
     FclShopBgDrawCallback* function;
@@ -1590,8 +1616,9 @@ typedef struct FclShopBgSingleDraw {
     FclShopBgDrawCallback draw;
 } FclShopBgSingleDraw;
 
+/* Draw the antique shop's menu plates. */
 // FUN_00414E10
-u32 FUN_00414e10(FclShopTitleWork *title, FclShopTitleRow *row)
+u32 FUN_00414e10(FclShopBgManager *title, FclShopBgLayer *row)
 {
     FclShopBgLayerWork *work = row->extra;
     static FclShopBgSingleDraw defaultDrawC = {FUN_00414950};
@@ -1637,8 +1664,9 @@ typedef struct FclShopBgModeDrawWork {
     s32 mode;
 } FclShopBgModeDrawWork;
 
+/* BG layer step of the antique shop's three background layers (phase 0). */
 // FUN_00414FE0
-u32 FUN_00414fe0(FclShopTitleWork *title, FclShopTitleRow *row, const FclShopTitleEvent *event)
+u32 FUN_00414fe0(FclShopBgManager *title, FclShopBgLayer *row, const FclShopBgEvent *event)
 {
     FclShopBgModeDrawWork *work = row->extra;
     FclShopBgDrawRow layoutA[4] = {
@@ -1771,68 +1799,69 @@ u32 FUN_00414fe0(FclShopTitleWork *title, FclShopTitleRow *row, const FclShopTit
 }
 
 // FUN_004154E0
-void FUN_004154e0(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 fade, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void FUN_004154e0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 fade, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     float alpha;
 
     alpha = (float)fade * 0.5f;
-    FUN_0040e3f0(x, y, (float)depth, (u8)alpha, 0x5a, 0, 0, 0, 0.0f, 2.5f, 2.5f);
-    FUN_0040e3f0(x, y + 0xd8, (float)depth, (u8)alpha, 0x5b, 0, 0, 0, 0.0f, 2.5f, 2.5f);
+    fclDrawPackSpriteEx(x, y, (float)depth, (u8)alpha, 0x5a, 0, 0, 0, 0.0f, 2.5f, 2.5f);
+    fclDrawPackSpriteEx(x, y + 0xd8, (float)depth, (u8)alpha, 0x5b, 0, 0, 0, 0.0f, 2.5f, 2.5f);
 }
 // FUN_00415650
-void FUN_00415650(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 fade, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void FUN_00415650(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 fade, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     float alpha;
 
     alpha = (float)fade * 0.5f;
-    FUN_0040e3f0(x, y, (float)depth, (u8)alpha, 0x5c, 0, 0, 0, 0.0f, 2.5f, 2.5f);
-    FUN_0040e3f0(x, y + 0x196, (float)depth, (u8)alpha, 0x5d, 0, 0, 0, 0.0f, 2.5f, 2.5f);
+    fclDrawPackSpriteEx(x, y, (float)depth, (u8)alpha, 0x5c, 0, 0, 0, 0.0f, 2.5f, 2.5f);
+    fclDrawPackSpriteEx(x, y + 0x196, (float)depth, (u8)alpha, 0x5d, 0, 0, 0, 0.0f, 2.5f, 2.5f);
 }
 
 
 // FUN_004157C0
-void FUN_004157c0(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void FUN_004157c0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
-    FUN_0040e3c0(x + 0x2c, y + 100, depth, alpha, 0x5e, 0);
-    FUN_0040e3c0(x - 0x14, y + 0x32, depth, alpha, 0x5f, 0);
-    FUN_0040e3c0(x - 0x1a, y + 0xb8, depth, alpha, 0x60, 0);
+    fclDrawPackSprite(x + 0x2c, y + 100, depth, alpha, 0x5e, 0);
+    fclDrawPackSprite(x - 0x14, y + 0x32, depth, alpha, 0x5f, 0);
+    fclDrawPackSprite(x - 0x1a, y + 0xb8, depth, alpha, 0x60, 0);
 }
 
 // FUN_00415880
-void FUN_00415880(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 fade, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void FUN_00415880(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 fade, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     float alpha;
 
     alpha = (float)fade * 0.5f;
-    FUN_0040e3f0(x, y, (float)depth, (u8)alpha, 0x61, 0, 0, 0, 0.0f, 2.5f, 2.5f);
-    FUN_0040e3f0(x, y + 0x132, (float)depth, (u8)alpha, 0x62, 0, 0, 0, 0.0f, 2.5f, 2.5f);
-    FUN_0040e3f0(x, y + 0x197, (float)depth, (u8)alpha, 99, 0, 0, 0, 0.0f, 2.5f, 2.5f);
+    fclDrawPackSpriteEx(x, y, (float)depth, (u8)alpha, 0x61, 0, 0, 0, 0.0f, 2.5f, 2.5f);
+    fclDrawPackSpriteEx(x, y + 0x132, (float)depth, (u8)alpha, 0x62, 0, 0, 0, 0.0f, 2.5f, 2.5f);
+    fclDrawPackSpriteEx(x, y + 0x197, (float)depth, (u8)alpha, 99, 0, 0, 0, 0.0f, 2.5f, 2.5f);
 }
 
 // FUN_00415A70
-void FUN_00415a70(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void FUN_00415a70(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
-    FUN_0040e3c0(x + 0x5b, y + 0x31, depth, alpha, 0x65, 0);
-    FUN_0040e3c0(x - 0x14, y + 0x2f, depth, alpha, 0x66, 0);
-    FUN_0040e3c0(x - 0x26, y + 0x95, depth, alpha, 0x67, 0);
+    fclDrawPackSprite(x + 0x5b, y + 0x31, depth, alpha, 0x65, 0);
+    fclDrawPackSprite(x - 0x14, y + 0x2f, depth, alpha, 0x66, 0);
+    fclDrawPackSprite(x - 0x26, y + 0x95, depth, alpha, 0x67, 0);
 }
 
 // FUN_00415B30
-void FUN_00415b30(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void FUN_00415b30(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
-    FUN_0040e3c0(x + 0x191, y + 0x96, depth, alpha, 100, 0);
+    fclDrawPackSprite(x + 0x191, y + 0x96, depth, alpha, 100, 0);
 }
 
 // FUN_00415B70
-void FUN_00415b70(FclShopTitleWork *title, FclShopTitleRow *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void FUN_00415b70(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
-    FUN_0040e3c0(x + 0x160, y + 0x5c, depth, alpha, 0x69, 0);
-    FUN_0040e3c0(x + 0x160, y + 0x5c, depth, alpha, 0x6a, 0);
-    FUN_0040e3c0(x + 0x160, y + 0x5c, depth, alpha, 0x6b, 0);
+    fclDrawPackSprite(x + 0x160, y + 0x5c, depth, alpha, 0x69, 0);
+    fclDrawPackSprite(x + 0x160, y + 0x5c, depth, alpha, 0x6a, 0);
+    fclDrawPackSprite(x + 0x160, y + 0x5c, depth, alpha, 0x6b, 0);
 }
 
+/* Draw the antique shop's three background layers. */
 // FUN_00415C30
-u32 FUN_00415c30(FclShopTitleWork *title, FclShopTitleRow *row)
+u32 FUN_00415c30(FclShopBgManager *title, FclShopBgLayer *row)
 {
     FclShopBgModeDrawWork *work = row->extra;
     FclShopBgDrawCallback layoutA[1] = {FUN_004154e0};
@@ -1885,8 +1914,9 @@ typedef struct FclShopLandmarkMenuWork {
     FclShopItem equipped;
 } FclShopLandmarkMenuWork;
 
+/* BG layer step of the antique shop's weapon-fusion comparison plates. */
 // FUN_00415DC0
-u32 FUN_00415dc0(FclShopTitleWork *title, FclShopTitleRow *row, const FclShopTitleEvent *event)
+u32 FUN_00415dc0(FclShopBgManager *title, FclShopBgLayer *row, const FclShopBgEvent *event)
 {
     FclShopBgComparisonWork *work = row->extra;
     FclShopBgDrawRow poses[24] = {
@@ -2024,7 +2054,7 @@ u32 FUN_00415dc0(FclShopTitleWork *title, FclShopTitleRow *row, const FclShopTit
 }
 
 // FUN_00416240
-void FUN_00416240(FclShopTitleWork* title, FclShopTitleRow* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void FUN_00416240(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     FclShopBgComparisonWork *work = row->extra;
     FclShopItem *bought = &work->bought;
@@ -2032,24 +2062,24 @@ void FUN_00416240(FclShopTitleWork* title, FclShopTitleRow* row, s32 x, s32 y, s
     s32 top = y + 0x2b;
     const char* name;
 
-    FUN_0040e3c0(left, top, depth, alpha, 0xa4, 0);
-    FUN_0040e3c0(left, top, depth, alpha, 0xa5, 0);
-    FUN_0040e3c0(left + 0xb, top + 0x12, 0.0f, alpha, 0, (u8)bought->attrs * 2);
+    fclDrawPackSprite(left, top, depth, alpha, 0xa4, 0);
+    fclDrawPackSprite(left, top, depth, alpha, 0xa5, 0);
+    fclDrawPackSprite(left + 0xb, top + 0x12, 0.0f, alpha, 0, (u8)bought->attrs * 2);
     name = datGetItemName(bought->id, (s8)bought->kind);
     FUN_003b2cb0(left + 0x2b, top + 0x14, 0.0f, alpha | 0xffffff00U, 5, 1, name, 0, 0);
     {
         s32 borderX = x - 0x15;
         s32 borderY = y - 0x1a;
-        FUN_0040e3c0(borderX, borderY, depth, alpha, 0xa1, 0);
-        FUN_0040e3c0(borderX, borderY, depth, alpha, 0xa2, 0);
-        FUN_0040e3c0(borderX, borderY, depth, alpha, 0xa3, 0);
+        fclDrawPackSprite(borderX, borderY, depth, alpha, 0xa1, 0);
+        fclDrawPackSprite(borderX, borderY, depth, alpha, 0xa2, 0);
+        fclDrawPackSprite(borderX, borderY, depth, alpha, 0xa3, 0);
     }
 }
 
 static char sFclShopBgNumberFormat[4] = "%d"; // 007CDA50
 
 // FUN_004163F0
-void FUN_004163f0(FclShopTitleWork* title, FclShopTitleRow* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void FUN_004163f0(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     FclShopBgComparisonWork *work = row->extra;
     DatPersonaWork *persona = &work->persona;
@@ -2057,41 +2087,41 @@ void FUN_004163f0(FclShopTitleWork* title, FclShopTitleRow* row, s32 x, s32 y, s
     s32 top = y + 0x2b;
     char text[8];
 
-    FUN_0040e3c0(left, top, depth, alpha, 0xa9, 0);
-    FUN_0040e3c0(left, top, depth, alpha, 0xaa, 0);
-    FUN_0040e3c0(left, top + 1, depth, alpha, 0xab, 0);
-    FUN_0040e3c0(left, top + 1, depth, alpha, 0xac, 0);
-    FUN_0040e3c0(left, top, depth, alpha, 0xad, 0);
-    FUN_0040e3c0(left, top, depth, alpha, 0xae, 0);
-    FUN_0040e3c0(left + 0x58, top + 7, 0.0f, alpha, 3, (gPersonaTable[persona->id].arcana - 1) * 2 + 1);
+    fclDrawPackSprite(left, top, depth, alpha, 0xa9, 0);
+    fclDrawPackSprite(left, top, depth, alpha, 0xaa, 0);
+    fclDrawPackSprite(left, top + 1, depth, alpha, 0xab, 0);
+    fclDrawPackSprite(left, top + 1, depth, alpha, 0xac, 0);
+    fclDrawPackSprite(left, top, depth, alpha, 0xad, 0);
+    fclDrawPackSprite(left, top, depth, alpha, 0xae, 0);
+    fclDrawPackSprite(left + 0x58, top + 7, 0.0f, alpha, 3, (gPersonaTable[persona->id].arcana - 1) * 2 + 1);
 
     sprintf(text, sFclShopBgNumberFormat, persona->level);
     if (persona->level < 10) {
-        FUN_0040eb50(left + 0x47, top + 0x24, 0.0f, alpha, 2, text, 2);
+        fclDrawNumber(left + 0x47, top + 0x24, 0.0f, alpha, 2, text, 2);
     } else {
-        FUN_0040eb50(left + 0x42, top + 0x24, 0.0f, alpha, 2, text, 2);
+        fclDrawNumber(left + 0x42, top + 0x24, 0.0f, alpha, 2, text, 2);
     }
     frFontDrawTextEffect(left + 0x60, top + 0x1b, 0.0f, alpha | 0xffffff00U, 5, 1,
                  gDatPersonaNames[persona->id].text, 0, 0x78);
     {
         s32 borderX = x + 0x143;
         s32 borderY = y + 0xd;
-        FUN_0040e3c0(borderX, borderY, depth, alpha, 0xa6, 0);
-        FUN_0040e3c0(borderX, borderY, depth, alpha, 0xa7, 0);
-        FUN_0040e3c0(borderX, borderY, depth, alpha, 0xa8, 0);
+        fclDrawPackSprite(borderX, borderY, depth, alpha, 0xa6, 0);
+        fclDrawPackSprite(borderX, borderY, depth, alpha, 0xa7, 0);
+        fclDrawPackSprite(borderX, borderY, depth, alpha, 0xa8, 0);
     }
 }
 
 // FUN_004166D0
-void FUN_004166d0(FclShopTitleWork* title, FclShopTitleRow* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void FUN_004166d0(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     FclShopBgComparisonWork *work = row->extra;
     FclShopItem *equipped = &work->equipped;
     const char *name;
 
-    FUN_0040e3c0(x + 0x7b, y + 100, 0.0f, alpha, 0xaf, 0);
-    FUN_0040e3c0(x + 0x7b, y + 100, 0.0f, alpha, 0xb0, 0);
-    FUN_0040e3c0(x + 0xcb, y + 0x76, 0.0f, alpha, 4, (u8)equipped->attrs * 2 + 1);
+    fclDrawPackSprite(x + 0x7b, y + 100, 0.0f, alpha, 0xaf, 0);
+    fclDrawPackSprite(x + 0x7b, y + 100, 0.0f, alpha, 0xb0, 0);
+    fclDrawPackSprite(x + 0xcb, y + 0x76, 0.0f, alpha, 4, (u8)equipped->attrs * 2 + 1);
     name = datGetItemName(equipped->id, 2);
     FUN_003b2cb0(x + 0xed, y + 0x79, 0.0f, alpha | 0xffffff00, 6, 1, name, 0, 0);
 }
@@ -2100,7 +2130,7 @@ void FUN_004166d0(FclShopTitleWork* title, FclShopTitleRow* row, s32 x, s32 y, s
 #pragma push
 #pragma opt_propagation off
 // FUN_004167D0
-void FUN_004167d0(FclShopTitleWork* title, FclShopTitleRow* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void FUN_004167d0(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     FclShopBgComparisonWork *work = row->extra;
     FclShopPairRow offsets[2] = {{133, 13}, {203, 13}};
@@ -2113,43 +2143,43 @@ void FUN_004167d0(FclShopTitleWork* title, FclShopTitleRow* row, s32 x, s32 y, s
 
     bought = &work->bought;
     equipped = &work->equipped;
-    FUN_0040e3c0(x + 0x17d, y + 0x97, depth, alpha, 0xb1, 0);
-    FUN_0040e3c0(x + 0x17d, y + 0x97, depth, alpha, 0xb2, 0);
-    FUN_0040e3c0(x + 0x17d, y + 0x97, depth, alpha, 0xb5, 0);
-    FUN_0040e3c0(x + 0x1ed, y + 0x9f, depth, alpha, 5, (u8)equipped->attrs);
-    FUN_0040e3c0(x + 0x17d, y + 0x97, depth, alpha, 0xb3, 0);
-    FUN_0040e3c0(x + 0x17d, y + 0x97, depth, alpha, 0xb4, 0);
+    fclDrawPackSprite(x + 0x17d, y + 0x97, depth, alpha, 0xb1, 0);
+    fclDrawPackSprite(x + 0x17d, y + 0x97, depth, alpha, 0xb2, 0);
+    fclDrawPackSprite(x + 0x17d, y + 0x97, depth, alpha, 0xb5, 0);
+    fclDrawPackSprite(x + 0x1ed, y + 0x9f, depth, alpha, 5, (u8)equipped->attrs);
+    fclDrawPackSprite(x + 0x17d, y + 0x97, depth, alpha, 0xb3, 0);
+    fclDrawPackSprite(x + 0x17d, y + 0x97, depth, alpha, 0xb4, 0);
 
-    FUN_0040e3c0(x + 0x17d, y + 0xb3, depth, alpha, 0xb5, 0);
+    fclDrawPackSprite(x + 0x17d, y + 0xb3, depth, alpha, 0xb5, 0);
     if ((u8)bought->attrs != 13) {
         sprintf(text, sFclShopBgNumberFormat, bought->stat[0]);
-        FUN_0040eb50(x + 0x17d + offsets[0].first, y + 0xb3 + offsets[0].second, 0.0f, alpha, 1, text, 2);
+        fclDrawNumber(x + 0x17d + offsets[0].first, y + 0xb3 + offsets[0].second, 0.0f, alpha, 1, text, 2);
     } else {
-        FUN_0040e3c0(x + 0x17d, y + 0xb3, depth, alpha, 0xb7, 0);
+        fclDrawPackSprite(x + 0x17d, y + 0xb3, depth, alpha, 0xb7, 0);
     }
-    FUN_0040e3c0(x + 0x17d, y + 0xb3, depth, alpha, 0xb6, 0);
+    fclDrawPackSprite(x + 0x17d, y + 0xb3, depth, alpha, 0xb6, 0);
     sprintf(text, sFclShopBgNumberFormat, equipped->stat[0]);
     equippedY = offsets[1].second;
     equippedXOffset = offsets[1].first;
     equippedX = x + 0x17d + equippedXOffset;
-    FUN_0040eb50(equippedX, y + 0xb3 + equippedY, 0.0f, alpha, 1, text, 2);
+    fclDrawNumber(equippedX, y + 0xb3 + equippedY, 0.0f, alpha, 1, text, 2);
 
-    FUN_0040e3c0(x + 0x17d, y + 0xcf, depth, alpha, 0xb5, 0);
+    fclDrawPackSprite(x + 0x17d, y + 0xcf, depth, alpha, 0xb5, 0);
     if ((u8)bought->attrs != 13) {
         sprintf(text, sFclShopBgNumberFormat, bought->stat[1]);
-        FUN_0040eb50(x + 0x17d + offsets[0].first, y + 0xcf + offsets[0].second, 0.0f, alpha, 1, text, 2);
+        fclDrawNumber(x + 0x17d + offsets[0].first, y + 0xcf + offsets[0].second, 0.0f, alpha, 1, text, 2);
     } else {
-        FUN_0040e3c0(x + 0x17d, y + 0xcf, depth, alpha, 0xb7, 0);
+        fclDrawPackSprite(x + 0x17d, y + 0xcf, depth, alpha, 0xb7, 0);
     }
-    FUN_0040e3c0(x + 0x17d, y + 0xcf, depth, alpha, 0xb6, 0);
+    fclDrawPackSprite(x + 0x17d, y + 0xcf, depth, alpha, 0xb6, 0);
     sprintf(text, sFclShopBgNumberFormat, equipped->stat[1]);
-    FUN_0040eb50(equippedX, y + 0xcf + equippedY, 0.0f, alpha, 1, text, 2);
+    fclDrawNumber(equippedX, y + 0xcf + equippedY, 0.0f, alpha, 1, text, 2);
 }
 #pragma pop
 #pragma opt_propagation reset
 
 // FUN_00416B90
-void FUN_00416b90(FclShopTitleWork* title, FclShopTitleRow* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void FUN_00416b90(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     FclShopItem *equipped;
     float fade;
@@ -2158,14 +2188,14 @@ void FUN_00416b90(FclShopTitleWork* title, FclShopTitleRow* row, s32 x, s32 y, s
 
     equipped = &work->equipped;
     fade = 0.82f * (float)(int)alpha;
-    FUN_0040e3c0(x + 0x126, y + 0xf5, (float)depth, (u8)fade, 0xf8, 0);
-    FUN_0040e3c0(x + 0x126, y + 0xf5, (float)depth, (u8)fade, 0xf9, 0);
+    fclDrawPackSprite(x + 0x126, y + 0xf5, (float)depth, (u8)fade, 0xf8, 0);
+    fclDrawPackSprite(x + 0x126, y + 0xf5, (float)depth, (u8)fade, 0xf9, 0);
     FUN_003c7e20(x + 0x148, y + 0xf9, 0.0f, alpha | 0xffffff00, 1, 5, 1,
                  FCL_SHOP_PACK_WORD(equipped->id, equipped->effect));
 }
 
 // FUN_00416D20
-void FUN_00416d20(FclShopTitleWork* title, FclShopTitleRow* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void FUN_00416d20(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     FclShopBgComparisonWork *work = row->extra;
     FclShopLandmarkDate *date = &work->date;
@@ -2173,34 +2203,34 @@ void FUN_00416d20(FclShopTitleWork* title, FclShopTitleRow* row, s32 x, s32 y, s
     s8 day;
     f32 weekdayDepth;
 
-    FUN_0040e3c0(x - 7, y + 0x47, depth, alpha, 0xba, 0);
-    FUN_0040e3c0(x - 7, y + 0x47, depth, alpha, 0xbb, 0);
-    FUN_0040e3c0(x - 7, y + 0x47, depth, alpha, 0xbc, 0);
-    FUN_0040e3c0(x - 7, y + 0x47, depth, alpha, 0xbd, 0);
-    FUN_0040e3c0(x - 7, y + 0x47, depth, alpha, 0xbe, 0);
-    FUN_0040e3c0(x - 7, y + 0x47, depth, alpha, 0xbf, 0);
-    FUN_0040e3c0(x - 7, y + 0x47, depth, alpha, 0xc0, 0);
+    fclDrawPackSprite(x - 7, y + 0x47, depth, alpha, 0xba, 0);
+    fclDrawPackSprite(x - 7, y + 0x47, depth, alpha, 0xbb, 0);
+    fclDrawPackSprite(x - 7, y + 0x47, depth, alpha, 0xbc, 0);
+    fclDrawPackSprite(x - 7, y + 0x47, depth, alpha, 0xbd, 0);
+    fclDrawPackSprite(x - 7, y + 0x47, depth, alpha, 0xbe, 0);
+    fclDrawPackSprite(x - 7, y + 0x47, depth, alpha, 0xbf, 0);
+    fclDrawPackSprite(x - 7, y + 0x47, depth, alpha, 0xc0, 0);
 
     month = date->month;
     if (month < 10) {
-        FUN_0040e3c0(x + 0x1d, y + 0x9c, depth, alpha, 6, month);
+        fclDrawPackSprite(x + 0x1d, y + 0x9c, depth, alpha, 6, month);
     } else {
-        FUN_0040e3c0(x + 0xc, y + 0x9c, depth, alpha, 6, month / 10);
-        FUN_0040e3c0(x + 0x21, y + 0x9c, depth, alpha, 6, date->month % 10);
+        fclDrawPackSprite(x + 0xc, y + 0x9c, depth, alpha, 6, month / 10);
+        fclDrawPackSprite(x + 0x21, y + 0x9c, depth, alpha, 6, date->month % 10);
     }
     day = date->day;
     if (day < 10) {
-        FUN_0040e3c0(x + 0x5f, y + 0x9f, depth, alpha, 7, day);
+        fclDrawPackSprite(x + 0x5f, y + 0x9f, depth, alpha, 7, day);
     } else {
-        FUN_0040e3c0(x + 0x50, y + 0x9f, depth, alpha, 7, day / 10);
-        FUN_0040e3c0(x + 0x6a, y + 0x9f, depth, alpha, 7, date->day % 10);
+        fclDrawPackSprite(x + 0x50, y + 0x9f, depth, alpha, 7, day / 10);
+        fclDrawPackSprite(x + 0x6a, y + 0x9f, depth, alpha, 7, date->day % 10);
     }
     weekdayDepth = depth;
-    FUN_0040e3c0(x + 0x6b, y + 0xb9, weekdayDepth, alpha, 8, (clndGetWeekDay(clndGetDaysSinceStartFromDate(date->month, date->day)) + 6) % 7);
+    fclDrawPackSprite(x + 0x6b, y + 0xb9, weekdayDepth, alpha, 8, (clndGetWeekDay(clndGetDaysSinceStartFromDate(date->month, date->day)) + 6) % 7);
 }
 
 // FUN_00417030
-u32 FUN_00417030(FclShopTitleWork* title, FclShopTitleRow* row)
+u32 FUN_00417030(FclShopBgManager* title, FclShopBgLayer* row)
 {
     FclShopBgComparisonWork *work = row->extra;
     FclShopBgDrawCallback callbacks[] = {

@@ -172,7 +172,7 @@ MT_Scene_SetResEnabled 003b82c0 wrong medium honesty-1
 nmMesWindowCloseCurrent 003c7650 right high honesty-1
 fclMiscPendingIsEmpty 003c8d80 right high honesty-1
 psStatusUpdateDrawHighTask 003ca660 right medium honesty-1
-sdkSpritePackDestroy 0040e580 right high honesty-1
+fclSpritePackFree 0040e580 right high w2rev-fclshop
 mcUpdateWndProcDrawTask 00421460 right high honesty-1
 Y_Misc_SeqExitMap 00424230 right medium honesty-1
 RpUserDataArrayGetInt 0048ef40 right medium honesty-1

@@ -16,7 +16,7 @@ typedef struct FclShopSpanBits {
     s8 kind : 4;
 } FclShopSpanBits;
 
-/* Availability window of a slot or stock row (8 bytes), decoded by FUN_003f04f0. */
+/* Availability window of a slot or stock row (8 bytes), decoded by fclShopCheckAvailability. */
 typedef struct FclShopAvailability {
     s16 weekMask;   /* 0x00. Bit per weekday the entry is on sale */
     s16 flagId;     /* 0x02. Story flag that must be set, 0 for none */
@@ -112,8 +112,8 @@ typedef char FclShopEntrySizeCheck[(sizeof(FclShopEntry) == 0x24) ? 1 : -1];
 
 FclShopEntry* FUN_003efff0(s32 shopIndex);
 void FUN_003f01d0(FclShopStockList* stock, s32 listIndex, s32* cursor);
-FclShopCatalogRow* FUN_003f0350(FclShopEntry* shop, s32* cursor);
-s32 FUN_003f03e0(s32 shopIndex);
+FclShopCatalogRow* fclShopNextCatalogRow(FclShopEntry* shop, s32* cursor);
+s32 fclShopGetSocialLinkLevel(s32 shopIndex);
 void FUN_003eff00(s32 shopIndex, void* history);
 
 #endif

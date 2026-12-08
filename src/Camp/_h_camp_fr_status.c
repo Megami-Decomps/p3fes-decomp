@@ -2510,10 +2510,10 @@ void FUN_0016af90(MaestroBlobNode** resources, CampPair position, f32 depth, Cam
         switch (list->entries[item].equipmentClass) {
         case 0:
             sprintf(text, "%3d", list->entries[item].valueA);
-            FUN_0040eb50((s32)(74.0f + (55.0f + position.x)), (s32)(8.0f + (286.0f + position.y)), depth,
+            fclDrawNumber((s32)(74.0f + (55.0f + position.x)), (s32)(8.0f + (286.0f + position.y)), depth,
                          0xff - fade, 4, text, 0);
             sprintf(text, "%3d", list->entries[item].valueB);
-            FUN_0040eb50((s32)(74.0f + (198.0f + position.x)), (s32)(8.0f + (286.0f + position.y)), depth,
+            fclDrawNumber((s32)(74.0f + (198.0f + position.x)), (s32)(8.0f + (286.0f + position.y)), depth,
                          0xff - fade, 4, text, 0);
             func_001159f0(inheritedParent, resources[1], 0x4f, 74.0f + (55.0f + position.x),
                           8.0f + ((f32)313 + position.y), fade, depth);
@@ -2522,7 +2522,7 @@ void FUN_0016af90(MaestroBlobNode** resources, CampPair position, f32 depth, Cam
             break;
         case 1:
             sprintf(text, "%3d", list->entries[item].valueC);
-            FUN_0040eb50((s32)(74.0f + (55.0f + position.x)), (s32)(8.0f + ((f32)313 + position.y)), depth, shade,
+            fclDrawNumber((s32)(74.0f + (55.0f + position.x)), (s32)(8.0f + ((f32)313 + position.y)), depth, shade,
                          4, text, 0);
             func_001159f0(inheritedParent, resources[1], 0x4f, 74.0f + (55.0f + position.x),
                           8.0f + (286.0f + position.y), fade, depth);
@@ -2533,7 +2533,7 @@ void FUN_0016af90(MaestroBlobNode** resources, CampPair position, f32 depth, Cam
             break;
         case 2:
             sprintf(text, "%3d", list->entries[item].valueD);
-            FUN_0040eb50((s32)(74.0f + (198.0f + position.x)), (s32)(8.0f + ((f32)313 + position.y)), depth, shade,
+            fclDrawNumber((s32)(74.0f + (198.0f + position.x)), (s32)(8.0f + ((f32)313 + position.y)), depth, shade,
                          4, text, 0);
             func_001159f0(inheritedParent, resources[1], 0x4f, 74.0f + (55.0f + position.x),
                           8.0f + (286.0f + position.y), fade, depth);

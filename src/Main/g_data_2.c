@@ -54,7 +54,7 @@ extern void qsort(void* base, u32 count, u32 width, int (*compare)(const void*, 
 extern int printf(const char* fmt, ...);
 extern int sprintf(char* dst, const char* fmt, ...);
 extern s16 FUN_00403740(s16 id);
-extern u32 FUN_00403920(s16 id, s16 value);
+extern u32 fclShopRequestWantsEnemyDefeat(s16 id, s16 value);
 extern void FUN_003eff00(s32 index, void* out);
 void datApplySaveChunk(u32 saveType, u32 id, u32 size, const void* data);
 void FUN_0017a430(u32 saveType, u32 id, u32 size, const void* data);
@@ -1721,7 +1721,7 @@ void datRequestCountEnemyDefeat(s16 charId)
     {
         s16 slotValue = gGlobalWork.requestSlots[i].requestId;
         if (slotValue != -1 &&
-            FUN_00403920(slotValue, charId) != 0)
+            fclShopRequestWantsEnemyDefeat(slotValue, charId) != 0)
         {
             s16* counter = &gGlobalWork.requestSlots[i].progress;
             s16 current = *counter;
@@ -2093,7 +2093,7 @@ u32 FUN_0017d450(s32 index, const FclShopStockResult* fresh)
             changed = 1;
         }
         if (changed) {
-            if (FUN_003f33d0(index, 4) != NULL) {
+            if (fclShopCreateBuyList(index, 4) != NULL) {
                 return 1;
             }
             {

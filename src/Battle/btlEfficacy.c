@@ -1208,7 +1208,7 @@ s32 btlEfficacyGetResultIndexOnLeaderDown(BtlAction* action, s32 mode)
  * - Unresolved retail helpers required by these bodies are btlTargetGetGenusMask,
  *   FUN_00308860, FUN_002db9f0, btlSoundStopRecord, btlGetPreloadTarget, FUN_002db650,
  *   datUnitIsGenusDefeated, btlGetEncountId, FUN_003a3010, fclMiscSetBmdSource,
- *   FUN_003c8de0, FUN_003c8ea0, FUN_0029adf0, btlOrderAppendAction2,
+ *   fclMiscQueueRequest, fclMiscGetRecordCount, FUN_0029adf0, btlOrderAppendAction2,
  *   btlActionCreateWithUnit, bpRoot001fdd40, and the recursive btlSoundRequestRecord/btlActionArmTurnTimer.
  * - btlActionArmTurnTimer intentionally leaves threshold unchanged when both 0x140
  *   and 0x141 are clear, matching retail's uninitialized saved-register path;
@@ -2723,7 +2723,7 @@ void btlSoundUpdateRecordRequest(void)
         record = (BmdHeader*)(stream + offset);
         fclMiscSetBmdSource(record);
         randomValue = datCalcRand((u32)FUN_003a3010(record));
-        FUN_003c8de0(gBtl->soundBank, randomValue, 0, 0);
+        fclMiscQueueRequest(gBtl->soundBank, randomValue, 0, 0);
         gBtl->preloadSlots[0].id = gBtl->preloadSlots[1].id;
         gBtl->preloadSlots[0].slot = gBtl->preloadSlots[1].slot;
         gBtl->preloadFlags |= 1;

@@ -6399,7 +6399,7 @@ void FUN_0036d030(EvtEventWork* work)
     if ((work->flags & 0x800) != 0 && FUN_00396ed0(2) != 1) {
         work->flags &= ~0x800u;
     }
-    if ((work->flags & 0x1000) != 0 && fclCombine003cf630() == 0) {
+    if ((work->flags & 0x1000) != 0 && fclBankManagerIsBusy() == 0) {
         work->flags &= ~0x1000u;
     }
     if ((work->flags & 0x2000) != 0 && H_Fade_IsFadeOutDone() == 1) {

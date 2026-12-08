@@ -1211,7 +1211,7 @@ void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha)
         x = 153.0f + gCampTransitions[CAMP_MENU_MONEY_TRANSITION].position.valueF[0];
         y = gCampTransitions[CAMP_MENU_MONEY_TRANSITION].position.valueF[1];
         sprintf(text, "%d", datGetMoney());
-        FUN_0040eb50((s32)(x - 2.0f), (s32)(3.0f + y), alpha, 0xff - fade, 4, text, 9);
+        fclDrawNumber((s32)(x - 2.0f), (s32)(3.0f + y), alpha, 0xff - fade, 4, text, 9);
     }
 }
 #pragma opt_loop_invariants reset

@@ -699,12 +699,12 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
             return;
         }
         alpha = frameAlpha;
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x1a, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x1b, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x1c, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x1d, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x1e, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x1f, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x1a, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x1b, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x1c, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x1d, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x1e, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x1f, 0);
         return;
     }
     case 5: {
@@ -714,9 +714,9 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
             return;
         }
         alpha = frameAlpha;
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x20, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x20, 0);
         for (index = 0; index < owner->list.count; index++) {
-            FUN_0040e3c0(x + index * 0x16, y, 0.0f, alpha, 0x21, index * 2);
+            fclDrawPackSprite(x + index * 0x16, y, 0.0f, alpha, 0x21, index * 2);
         }
         return;
     }
@@ -726,11 +726,11 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
             return;
         }
         alpha = frameAlpha;
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x32, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x33, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x34, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x35, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x36, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x32, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x33, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x34, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x35, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x36, 0);
         return;
     }
     case 9: {
@@ -739,13 +739,13 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
             return;
         }
         alpha = frameAlpha;
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x47, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x48, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x49, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x4a, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x4b, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x4c, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x4d, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x47, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x48, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x49, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x4a, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x4b, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x4c, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x4d, 0);
         return;
     }
     case 10: {
@@ -754,14 +754,14 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
             return;
         }
         alpha = frameAlpha;
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x3f, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x40, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x41, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x42, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x43, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x44, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x45, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x46, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x3f, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x40, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x41, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x42, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x43, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x44, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x45, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x46, 0);
         return;
     }
     case 12: {
@@ -770,16 +770,16 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
             return;
         }
         alpha = (s16)frameAlpha;
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x0e, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x0f, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x10, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x11, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x12, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x0e, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x0f, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x10, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x11, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x12, 0);
         frFontDrawTextEffect(x + 0x197, y + 0x33, 0.0f, alpha | 0xffffff00U,
                              6, 1, datPersonaGetGivenName(PC_HERO), 0x10, 0x74);
-        FUN_0040e3c0(x + 3, y, 0.0f, alpha, 0x13, 0);
+        fclDrawPackSprite(x + 3, y, 0.0f, alpha, 0x13, 0);
         sprintf(heroLevelText, sFclFusionLevelFormat, (s32)datGetLevel(PC_HERO));
-        FUN_0040eb50(x + 0x26b, y + 0x35, 0.0f, alpha, 3, heroLevelText, 1);
+        fclDrawNumber(x + 0x26b, y + 0x35, 0.0f, alpha, 3, heroLevelText, 1);
         return;
     }
     case 13: {
@@ -794,7 +794,7 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
         rankValue = (f32)rank;
         scaleStep = gFloat0p2;
         scale = 1.0f + scaleStep * rankValue;
-        FUN_0040e3f0(x + 0x16c + rank * 5, y + 0x88 + rank * 6,
+        fclDrawPackSpriteEx(x + 0x16c + rank * 5, y + 0x88 + rank * 6,
                      0.0f, (s16)frameAlpha, 0x2e, 0, 0, 0, 0.0f, scale, scale);
         return;
     }
@@ -821,7 +821,7 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
         scale += zoom;
         drawX = (f32)(x + 0x16c + rank * 5) - 25.0f * zoom;
         drawY = (f32)(y + 0x88 + rank * 6) - 30.0f * zoom;
-        FUN_0040e3f0(drawX, drawY, 0.0f, alpha, 0x2e, 0, 0, 0, 0.0f, scale, scale);
+        fclDrawPackSpriteEx(drawX, drawY, 0.0f, alpha, 0x2e, 0, 0, 0, 0.0f, scale, scale);
         return;
     }
     case 15: {
@@ -832,8 +832,8 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
         }
         spread = work->spread;
         alpha = frameAlpha;
-        FUN_0040e3c0(x, y, 2.0f, alpha, 0x0b, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x0c, spread);
+        fclDrawPackSprite(x, y, 2.0f, alpha, 0x0b, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x0c, spread);
         return;
     }
     case 16:
@@ -843,7 +843,7 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
         if ((work->flags & 0x10000) != 0) {
             return;
         }
-        FUN_0040e3c0(x, y, 1.0f, (s16)frameAlpha, 0x0d, mode - 0x10);
+        fclDrawPackSprite(x, y, 1.0f, (s16)frameAlpha, 0x0d, mode - 0x10);
         return;
     }
     case 20: {
@@ -857,9 +857,9 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
         }
         textData = panel->text_data;
         alpha = frameAlpha;
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x15, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x16, 0);
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x17, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x15, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x16, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x17, 0);
 
         if (textData == NULL) {
             return;
@@ -870,13 +870,13 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
         }
         nameId = (s16)personaId;
         cardAlpha = (s16)frameAlpha;
-        FUN_0040e3c0(x, y, 0.0f, cardAlpha, 0x18,
+        fclDrawPackSprite(x, y, 0.0f, cardAlpha, 0x18,
                      (u8)((gPersonaTable[(u16)personaId].arcana - 1) * 2));
         frFontDrawTextEffect(x + 0x8a, y + 0x35, 0.0f, (u8)cardAlpha | 0xffffff00U,
                              6, 3, gDatPersonaNames[nameId].text, 0x10, 0x6e);
-        FUN_0040e3c0(x, y, 0.0f, cardAlpha, 0x14, 0);
+        fclDrawPackSprite(x, y, 0.0f, cardAlpha, 0x14, 0);
         sprintf(firstLevelText, sFclFusionLevelFormat, (s32)textData->decimal_value);
-        FUN_0040eb50(x + 0x157, y + 0x34, 0.0f, cardAlpha, 3, firstLevelText, 1);
+        fclDrawNumber(x + 0x157, y + 0x34, 0.0f, cardAlpha, 3, firstLevelText, 1);
         return;
     }
     case 21: {
@@ -890,8 +890,8 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
         }
         textData = panel->text_data;
         alpha = frameAlpha;
-        FUN_0040e3c0(x, y + 0x1a, 0.0f, alpha, 0x16, 1);
-        FUN_0040e3c0(x, y + 0x1a, 0.0f, alpha, 0x17, 0);
+        fclDrawPackSprite(x, y + 0x1a, 0.0f, alpha, 0x16, 1);
+        fclDrawPackSprite(x, y + 0x1a, 0.0f, alpha, 0x17, 0);
 
         if (textData == NULL) {
             return;
@@ -902,13 +902,13 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
         }
         nameId = (s16)personaId;
         cardAlpha = (s16)frameAlpha;
-        FUN_0040e3c0(x, y + 0x1a, 0.0f, cardAlpha, 0x18,
+        fclDrawPackSprite(x, y + 0x1a, 0.0f, cardAlpha, 0x18,
                      (gPersonaTable[(u16)personaId].arcana - 1) * 2);
         frFontDrawTextEffect(x + 0x8a, y + 0x4f, 0.0f, (u8)cardAlpha | 0xffffff00U,
                              6, 3, gDatPersonaNames[nameId].text, 0x10, 0x6e);
-        FUN_0040e3c0(x, y + 0x1a, 0.0f, cardAlpha, 0x14, 0);
+        fclDrawPackSprite(x, y + 0x1a, 0.0f, cardAlpha, 0x14, 0);
         sprintf(secondLevelText, sFclFusionLevelFormat, (s32)textData->decimal_value);
-        FUN_0040eb50(x + 0x157, y + 0x4e, 0.0f, cardAlpha, 3, secondLevelText, 1);
+        fclDrawNumber(x + 0x157, y + 0x4e, 0.0f, cardAlpha, 3, secondLevelText, 1);
         return;
     }
     default:
@@ -953,7 +953,7 @@ void fclCombineListDrawStockRow(s32 x, s32 y, s32 alpha, NmContext *owner, FclTa
                 f32 depth = 0.0f;
                 u8 opacity = alpha;
                 s32 spritePair = (arcana - 1) * 2;
-                FUN_0040e3c0(x, y, depth, opacity, 0x25, spritePair + selected);
+                fclDrawPackSprite(x, y, depth, opacity, 0x25, spritePair + selected);
             }
             {
                 s32 textX = x + 0x76;
@@ -963,13 +963,13 @@ void fclCombineListDrawStockRow(s32 x, s32 y, s32 alpha, NmContext *owner, FclTa
                 s8 font = nameFonts[selected];
                 frFontDrawTextEffect(textX, textY, depth, color, font, 1, gDatPersonaNames[id].text, 0x10, 0x6e);
             }
-            FUN_0040eb50(x + 0x145, y + 0x7f, 0.0f, alpha, numberFonts[selected], text, 1);
+            fclDrawNumber(x + 0x145, y + 0x7f, 0.0f, alpha, numberFonts[selected], text, 1);
         } else {
             {
                 f32 depth = 0.0f;
                 u8 opacity = alpha;
                 s32 sprite = ((s16)arcana - 1) * 2 + 1;
-                FUN_0040e3c0(x, y, depth, opacity, 0x25, sprite);
+                fclDrawPackSprite(x, y, depth, opacity, 0x25, sprite);
             }
             if (selected != 0) {
                 s32 textX = x + 0x76;
@@ -978,34 +978,34 @@ void fclCombineListDrawStockRow(s32 x, s32 y, s32 alpha, NmContext *owner, FclTa
                 u32 color = (u8)alpha | 0xffffff00;
                 s8 font = nameFonts[selected];
                 frFontDrawTextEffect(textX, textY, depth, color, font, 1, gDatPersonaNames[id].text, 0x10, 0x6e);
-                FUN_0040eb50(x + 0x145, y + 0x7f, 0.0f, alpha, numberFonts[selected], text, 1);
+                fclDrawNumber(x + 0x145, y + 0x7f, 0.0f, alpha, numberFonts[selected], text, 1);
             } else {
                 f32 dimmed = gUnk_007cadd0 * (f32)alpha;
                 u32 color = (u8)(s32)dimmed | 0xffffff00;
                 frFontDrawTextEffect(x + 0x76, y + 0x7e, 0.0f, color, (s8)nameFonts[0], 1, gDatPersonaNames[id].text, 0x10, 0x6e);
-                FUN_0040eb50(x + 0x145, y + 0x7f, 0.0f, (u8)dimmed, numberFonts[0], text, 1);
+                fclDrawNumber(x + 0x145, y + 0x7f, 0.0f, (u8)dimmed, numberFonts[0], text, 1);
             }
         }
     } else {
         s32 i;
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x26, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x26, 0);
         for (i = 0; i < 8; i++) {
             s32 tileX = x + i * 21;
             f32 depth = 0.0f;
             u8 opacity = alpha;
-            FUN_0040e3c0(tileX, y, depth, opacity, 0x27, selected);
+            fclDrawPackSprite(tileX, y, depth, opacity, 0x27, selected);
         }
         for (i = 0; i < 2; i++) {
             s32 tileX = x + i * 21;
             f32 depth = 0.0f;
             u8 opacity = alpha;
-            FUN_0040e3c0(tileX, y, depth, opacity, 0x28, selected);
+            fclDrawPackSprite(tileX, y, depth, opacity, 0x28, selected);
         }
     }
     if (unavailable == 0 && selected == 0) {
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x24, (link->id - 1) * 2);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x24, (link->id - 1) * 2);
     } else {
-        FUN_0040e3c0(x, y, 0.0f, alpha, 0x24, (link->id - 1) * 2 + 1);
+        fclDrawPackSprite(x, y, 0.0f, alpha, 0x24, (link->id - 1) * 2 + 1);
     }
 }
 
@@ -1043,7 +1043,7 @@ void fclCombineListDrawRecipeRow(s32 x, s32 y, s32 alpha, NmContext *owner, FclT
                 u8 opacity = alpha;
                 s32 sprite = (arcana - 1) * 2;
                 sprite += selected;
-                FUN_0040e3c0(x, rowY, depth, opacity, 0x25, sprite);
+                fclDrawPackSprite(x, rowY, depth, opacity, 0x25, sprite);
             }
             {
                 s32 textX = x + 0x76;
@@ -1053,13 +1053,13 @@ void fclCombineListDrawRecipeRow(s32 x, s32 y, s32 alpha, NmContext *owner, FclT
                 const char *name = gDatPersonaNames[personaId].text;
                 frFontDrawTextEffect(textX, textY, depth, color, font, 1, name, 0x10, 0x6e);
             }
-            FUN_0040eb50(x + 0x145, rowY + 0x7f, 0.0f, alpha, *numberFont, text, 1);
+            fclDrawNumber(x + 0x145, rowY + 0x7f, 0.0f, alpha, *numberFont, text, 1);
             {
                 f32 depth = 0.0f;
                 u8 opacity = alpha;
                 s32 sprite = i * 2;
                 sprite += selected;
-                FUN_0040e3c0(x, rowY, depth, opacity, 0x24, sprite);
+                fclDrawPackSprite(x, rowY, depth, opacity, 0x24, sprite);
             }
         } else {
             s32 rowPair = i * 2;
@@ -1071,7 +1071,7 @@ void fclCombineListDrawRecipeRow(s32 x, s32 y, s32 alpha, NmContext *owner, FclT
                 f32 depth = 0.0f;
                 u8 opacity = alpha;
                 s32 sprite = (arcana - 1) * 2 + 1;
-                FUN_0040e3c0(x, rowY, depth, opacity, 0x25, sprite);
+                fclDrawPackSprite(x, rowY, depth, opacity, 0x25, sprite);
             }
             {
                 s32 textX = x + 0x76;
@@ -1085,7 +1085,7 @@ void fclCombineListDrawRecipeRow(s32 x, s32 y, s32 alpha, NmContext *owner, FclT
                 f32 depth = 0.0f;
                 u8 opacity = alpha;
                 s32 sprite = rowPair + 1;
-                FUN_0040e3c0(x, rowY, depth, opacity, 0x24, sprite);
+                fclDrawPackSprite(x, rowY, depth, opacity, 0x24, sprite);
             }
         }
     }
@@ -1110,12 +1110,12 @@ void fclCombineListDrawSlotMask(s32 base_x, s32 base_y, s32 alpha, NmContext* ow
         for (i = 0; i < 0xc; i++) {
             if (i < available_count) {
                 if ((resource_data->partnerMask & (1 << i)) != 0) {
-                    FUN_0040e3c0(base_x + i * 0x16, base_y, 0.0f, (byte)alpha, 0x2a, selected_style);
+                    fclDrawPackSprite(base_x + i * 0x16, base_y, 0.0f, (byte)alpha, 0x2a, selected_style);
                 } else {
-                    FUN_0040e3c0(base_x + i * 0x16, base_y, 0.0f, (byte)alpha, 0x2b, selected_style);
+                    fclDrawPackSprite(base_x + i * 0x16, base_y, 0.0f, (byte)alpha, 0x2b, selected_style);
                 }
             } else {
-                FUN_0040e3c0(base_x + i * 0x16, base_y, 0.0f, (byte)alpha, 0x2d, 0);
+                fclDrawPackSprite(base_x + i * 0x16, base_y, 0.0f, (byte)alpha, 0x2d, 0);
             }
         }
     } else {
@@ -1124,12 +1124,12 @@ void fclCombineListDrawSlotMask(s32 base_x, s32 base_y, s32 alpha, NmContext* ow
         for (i = 0; i < 0xc; i++) {
             if (i < available_count) {
                 if ((resource_data->partnerMask & (1 << i)) != 0) {
-                    FUN_0040e3c0(base_x + i * 0x16, base_y, 0.0f, (byte)alpha, 0x2a, selected_style);
+                    fclDrawPackSprite(base_x + i * 0x16, base_y, 0.0f, (byte)alpha, 0x2a, selected_style);
                 } else {
-                    FUN_0040e3c0(base_x + i * 0x16, base_y, 0.0f, (byte)alpha, 0x2b, selected_style);
+                    fclDrawPackSprite(base_x + i * 0x16, base_y, 0.0f, (byte)alpha, 0x2b, selected_style);
                 }
             } else {
-                FUN_0040e3c0(base_x + i * 0x16, base_y, 0.0f, (byte)alpha, 0x2d, 0);
+                fclDrawPackSprite(base_x + i * 0x16, base_y, 0.0f, (byte)alpha, 0x2d, 0);
             }
         }
     }
@@ -1158,12 +1158,12 @@ void fclCombineListDrawResult(s32 x, s32 y, s32 alpha, NmContext *unused, FclTas
             u8 opacity = alpha;
             s32 sprite = (arcana - 1) * 2;
             sprite += selected;
-            FUN_0040e3c0(x, y, depth, opacity, 0x39, sprite);
+            fclDrawPackSprite(x, y, depth, opacity, 0x39, sprite);
         }
         frFontDrawTextEffect(x + 0x19c, y + 0x7e, 0.0f, (u8)alpha | 0xffffff00, (s8)nameFonts[selected], 1,
                              gDatPersonaNames[displayId].text, 0x10, 0x6e);
         sprintf(text, sFclFusionLevelFormat, result->level);
-        FUN_0040eb50(x + 0x260, y + 0x7f, 0.0f, alpha, numberFonts[selected], text, 1);
+        fclDrawNumber(x + 0x260, y + 0x7f, 0.0f, alpha, numberFonts[selected], text, 1);
         return;
     }
     if (data->preview.recipe != NULL) {
@@ -1182,21 +1182,21 @@ void fclCombineListDrawResult(s32 x, s32 y, s32 alpha, NmContext *unused, FclTas
             u8 opacity = alpha;
             s32 sprite = (arcana - 1) * 2;
             sprite += selected;
-            FUN_0040e3c0(x, y, depth, opacity, 0x39, sprite);
+            fclDrawPackSprite(x, y, depth, opacity, 0x39, sprite);
         }
         flags = data->preview.flags;
         if ((flags & 2) != 0 || (flags & 1) == 0) {
             frFontDrawTextEffect(x + 0x19c, y + 0x7e, 0.0f, (u8)alpha | 0xffffff00, (s8)nameFonts[selected], 1,
                                  gDatPersonaNames[id].text, 0x10, 0x6e);
             sprintf(text, sFclFusionLevelFormat, persona->level);
-            FUN_0040eb50(x + 0x260, y + 0x7f, 0.0f, alpha, numberFonts[selected], text, 1);
+            fclDrawNumber(x + 0x260, y + 0x7f, 0.0f, alpha, numberFonts[selected], text, 1);
         } else {
             s32 i;
             for (i = 0; i < 8; i++) {
-                FUN_0040e3c0(x + 0x122 + i * 0x15, y, 0.0f, alpha, 0x27, selected);
+                fclDrawPackSprite(x + 0x122 + i * 0x15, y, 0.0f, alpha, 0x27, selected);
             }
             for (i = 0; i < 2; i++) {
-                FUN_0040e3c0(x + 0x122 + i * 0x15, y, 0.0f, alpha, 0x28, selected);
+                fclDrawPackSprite(x + 0x122 + i * 0x15, y, 0.0f, alpha, 0x28, selected);
             }
         }
     }
@@ -1222,29 +1222,29 @@ void fclCombineList003dcfb0(FclPanelStream *unused, FclDrawResult *result, FclDr
     work = nmContextManager(record->owner)->work;
     if (work->spread >= 2) {
         s16 opacity = alpha;
-        FUN_0040e3c0(x, y, 0.0f, opacity, 0x53, 0);
-        FUN_0040e3c0(x, y, 0.0f, opacity, 0x51, 0);
-        FUN_0040e3c0(x, y, 0.0f, opacity, 0x52, 0);
+        fclDrawPackSprite(x, y, 0.0f, opacity, 0x53, 0);
+        fclDrawPackSprite(x, y, 0.0f, opacity, 0x51, 0);
+        fclDrawPackSprite(x, y, 0.0f, opacity, 0x52, 0);
         return;
     }
     if ((record->work->flags & 1) != 0) {
         if ((record->flags & 2) != 0) {
             s16 opacity = alpha;
-            FUN_0040e3c0(x, y, 0.0f, opacity, 0x31, 0);
-            FUN_0040e3c0(x, y, 0.0f, opacity, 0x3d, 0);
-            FUN_0040e3c0(x, y, 0.0f, opacity, 0x3e, 0);
+            fclDrawPackSprite(x, y, 0.0f, opacity, 0x31, 0);
+            fclDrawPackSprite(x, y, 0.0f, opacity, 0x3d, 0);
+            fclDrawPackSprite(x, y, 0.0f, opacity, 0x3e, 0);
         } else {
             s16 opacity = alpha;
-            FUN_0040e3c0(x, y, 0.0f, opacity, 0x31, 0);
-            FUN_0040e3c0(x, y, 0.0f, opacity, 0x3c, 0);
-            FUN_0040e3c0(x, y, 0.0f, opacity, 0x2f, 0);
-            FUN_0040e3c0(x, y, 0.0f, opacity, 0x3b, 0);
+            fclDrawPackSprite(x, y, 0.0f, opacity, 0x31, 0);
+            fclDrawPackSprite(x, y, 0.0f, opacity, 0x3c, 0);
+            fclDrawPackSprite(x, y, 0.0f, opacity, 0x2f, 0);
+            fclDrawPackSprite(x, y, 0.0f, opacity, 0x3b, 0);
         }
     } else {
         s16 opacity = alpha;
-        FUN_0040e3c0(x, y, 0.0f, opacity, 0x31, 0);
-        FUN_0040e3c0(x, y, 0.0f, opacity, 0x2f, 0);
-        FUN_0040e3c0(x, y, 0.0f, opacity, 0x30, 0);
+        fclDrawPackSprite(x, y, 0.0f, opacity, 0x31, 0);
+        fclDrawPackSprite(x, y, 0.0f, opacity, 0x2f, 0);
+        fclDrawPackSprite(x, y, 0.0f, opacity, 0x30, 0);
     }
 }
 #pragma pop
@@ -1298,11 +1298,11 @@ void fclCombineListDrawRowPanel(FclPanelStream* stream, void* payload, void* con
         case 0:
             if ((record->work->flags & 0x10000) != 0) {
                 if (unavailable == 0) {
-                    FUN_0040e3c0(x, y, 0.0f, (byte)alpha, 0x22, highlighted);
+                    fclDrawPackSprite(x, y, 0.0f, (byte)alpha, 0x22, highlighted);
                 } else {
-                    FUN_0040e3c0(x, y, 0.0f, (byte)alpha, 0x23, highlighted);
+                    fclDrawPackSprite(x, y, 0.0f, (byte)alpha, 0x23, highlighted);
                 }
-                FUN_0040e3c0(x, y, 0.0f, (byte)alpha, 0x29, 0);
+                fclDrawPackSprite(x, y, 0.0f, (byte)alpha, 0x29, 0);
             } else {
                 fclCombineListDrawStockRow(x, y, alpha, record->owner, record->candidate,
                                         highlighted, unavailable);
@@ -1318,18 +1318,18 @@ void fclCombineListDrawRowPanel(FclPanelStream* stream, void* payload, void* con
 
         case 2:
             if ((record->work->flags & 0x10000) != 0) {
-                FUN_0040e3c0(x, y, 0.0f, (byte)alpha, 0x31, 0);
-                FUN_0040e3c0(x, y, 0.0f, (byte)alpha, 0x3d, 0);
-                FUN_0040e3c0(x, y, 0.0f, (byte)alpha, 0x3e, 0);
+                fclDrawPackSprite(x, y, 0.0f, (byte)alpha, 0x31, 0);
+                fclDrawPackSprite(x, y, 0.0f, (byte)alpha, 0x3d, 0);
+                fclDrawPackSprite(x, y, 0.0f, (byte)alpha, 0x3e, 0);
             }
             break;
 
         case 3:
             if ((flags & 2) == 0) {
                 if ((record->work->flags & 0x10000) != 0) {
-                    FUN_0040e3c0(x, y, 0.0f, (byte)alpha, 0x37, 0);
-                    FUN_0040e3c0(x, y, 0.0f, (byte)alpha, 0x38, highlighted);
-                    FUN_0040e3c0(x, y, 0.0f, (byte)alpha, 0x3a, 0);
+                    fclDrawPackSprite(x, y, 0.0f, (byte)alpha, 0x37, 0);
+                    fclDrawPackSprite(x, y, 0.0f, (byte)alpha, 0x38, highlighted);
+                    fclDrawPackSprite(x, y, 0.0f, (byte)alpha, 0x3a, 0);
                 } else {
                     fclCombineListDrawResult(x, y, alpha, record->owner,
                                             record->candidate, highlighted);
@@ -1339,9 +1339,9 @@ void fclCombineListDrawRowPanel(FclPanelStream* stream, void* payload, void* con
 
         case 7:
             if ((record->work->flags & 0x10000) != 0) {
-                FUN_0040e3c0(x - 0x145, y, 0.0f, (byte)alpha, 0x37, 0);
-                FUN_0040e3c0(x - 0x145, y, 0.0f, (byte)alpha, 0x38, highlighted);
-                FUN_0040e3c0(x - 0x145, y, 0.0f, (byte)alpha, 0x3a, 0);
+                fclDrawPackSprite(x - 0x145, y, 0.0f, (byte)alpha, 0x37, 0);
+                fclDrawPackSprite(x - 0x145, y, 0.0f, (byte)alpha, 0x38, highlighted);
+                fclDrawPackSprite(x - 0x145, y, 0.0f, (byte)alpha, 0x3a, 0);
             } else {
                 fclCombineListDrawResult(x - 0x145, y, alpha, record->owner,
                                         record->candidate, highlighted);
@@ -1358,12 +1358,12 @@ void fclCombineListDrawRowPanel(FclPanelStream* stream, void* payload, void* con
                         DatPersonaWork** ingredientSlot = &preview->ingredients[i]; /* E.5: retail adds the preview base first at 003dd6d8. */
                         if (*ingredientSlot != NULL) {
                             rowY = yOffset + i * 0x18;
-                            FUN_0040e3c0(x + 0x128, rowY, 0.0f, (byte)alpha, 0x22, 0);
-                            FUN_0040e3c0(x + 0x128, rowY, 0.0f, (byte)alpha, 0x29, 0);
+                            fclDrawPackSprite(x + 0x128, rowY, 0.0f, (byte)alpha, 0x22, 0);
+                            fclDrawPackSprite(x + 0x128, rowY, 0.0f, (byte)alpha, 0x29, 0);
                         } else {
                             rowY = yOffset + i * 0x18;
-                            FUN_0040e3c0(x + 0x128, rowY, 0.0f, (byte)alpha, 0x23, 0);
-                            FUN_0040e3c0(x + 0x128, rowY, 0.0f, (byte)alpha, 0x29, 0);
+                            fclDrawPackSprite(x + 0x128, rowY, 0.0f, (byte)alpha, 0x23, 0);
+                            fclDrawPackSprite(x + 0x128, rowY, 0.0f, (byte)alpha, 0x29, 0);
                         }
                     }
                 } else {
@@ -1439,9 +1439,9 @@ s32 fclCombineListShowDetail(FclList* list)
     list->flags |= 0x20;
     psStatusSetStateON(list->statusPanel, 4);
     psStatusSetStateON(list->statusPanel, 8);
-    FUN_003c9e00(list->statusPanel, 0);
-    fclMesWindowSetUserData(list->statusPanel, -1);
-    fclMisc003c9b00(list->statusPanel, data->persona, 0);
+    psStatusSetLabelMode(list->statusPanel, 0);
+    psStatusSetPersonaTint(list->statusPanel, -1);
+    psStatusSetPreview(list->statusPanel, data->persona, 0);
     return 0;
 }
 
@@ -1479,7 +1479,7 @@ s32 fclCombineListRefreshDetail(FclList* list)
     if ((list->flags & 0x20) == 0) return 0;
 
     data = ((FclTaskLink *)list->list->list.cursor)->payload->data.node_data;
-    fclMisc003c9b00(list->statusPanel, data->persona, 0);
+    psStatusSetPreview(list->statusPanel, data->persona, 0);
     return 0;
 }
 
@@ -1512,10 +1512,10 @@ void fclCombineConfirmInit(FclList* list, FclSelection* selection)
     selection->statusPanel = list->statusPanel;
     psStatusSetStateON(selection->statusPanel, 4);
     psStatusSetStateON(selection->statusPanel, 8);
-    FUN_003c9e00(selection->statusPanel, 2);
+    psStatusSetLabelMode(selection->statusPanel, 2);
     FUN_003c9e30(selection->statusPanel, (s8)(selection->result_choice_index + 1),
                   (s8)selection->current_choice_index);
-    fclMisc003c9b00(selection->statusPanel, &selection->result_detail, &selection->fusion);
+    psStatusSetPreview(selection->statusPanel, &selection->result_detail, &selection->fusion);
     social_link_index = datFindSocialLinkByArcana(gPersonaTable[selection->result_detail.id].arcana);
     if (datGetSocialLinkLevel(social_link_index) != 0) {
         bonus_experience = fclCombineCalcSocialLinkBonusExp(social_link_index, selection->result_detail.level);
@@ -1673,11 +1673,11 @@ s32 fclCombineConfirmRefresh(FclSelection* selection)
         flags = 0;
     }
     FUN_003c9e70(ui, (s8)selection->current_choice_index);
-    fclMisc003c9b00(ui, detail, fusion);
+    psStatusSetPreview(ui, detail, fusion);
     if ((flags & 2) != 0 || (flags & 8) != 0)
-        fclMesWindowSetUserData(ui, 0x202020ff);
+        psStatusSetPersonaTint(ui, 0x202020ff);
     else
-        fclMesWindowSetUserData(ui, -1);
+        psStatusSetPersonaTint(ui, -1);
     return 0;
 }
 
@@ -2266,7 +2266,7 @@ static inline void fclCombineDrawNativeSprite(s32 x, s32 y, s32 angle, s16 alpha
     f32 depth = 0.0f;
     f32 rotation = angle;
     f32 nativeScale = 1.0f;
-    FUN_0040e3f0(x, y, depth, opacity, sprite, style, originX, originY, rotation, nativeScale, nativeScale);
+    fclDrawPackSpriteEx(x, y, depth, opacity, sprite, style, originX, originY, rotation, nativeScale, nativeScale);
 }
 
 /* Draws one item of the radial menu (plate, icon, and the card when highlighted). */
@@ -2313,7 +2313,7 @@ void fclCombineArcDrawItem(FclCombineArc *context, FclPanelNode *node)
             rotatedY = -offsetX * sinf(radians) + offsetY * cosf(radians);
             {
                 f32 depth = 0.0f;
-                FUN_0040e3f0((s32)(x + rotatedX), (s32)(y + rotatedY), depth, alpha,
+                fclDrawPackSpriteEx((s32)(x + rotatedX), (s32)(y + rotatedY), depth, alpha,
                              4, (source - 1) * 2, 0, 0, angle, scale, scale);
             }
         }
@@ -2752,7 +2752,7 @@ void fclShopCreateContext(s32 mode)
     if (gFclShopContext != 0) {
         return;
     }
-    gFclShopContext = FUN_003c5180(FUN_003e6e80, 0x9c);
+    gFclShopContext = FUN_003c5180(fclShopUpdateSequence, 0x9c);
     main = (FclShopMain*)FUN_003c5460(gFclShopContext);
     main->mode = mode;
     main->result = fclPanelStreamCreate(main);
@@ -2777,7 +2777,7 @@ void fclShopReleaseResources(NmContext* ctx)
     if (datGetFlag(0x121f) == 1) {
         datSetFlag(FLG_HIDE_DATE_HUD, 0);
     }
-    FUN_0040e360();
+    fclSpritePackDestroy();
     switch (main->mode) {
     case 0:
     case 1:
@@ -2796,10 +2796,10 @@ void fclShopReleaseResources(NmContext* ctx)
         main->cdvdHandle = 0;
     } else {
         for (i = 0; i < 2; i++) {
-            if (main->requests[i].handle != 0) {
-                H_Cdvd_Destroy(main->requests[i].handle);
-                main->requests[i].handle = 0;
-                main->requests[i].data = NULL;
+            if (main->messageFiles[i].handle != 0) {
+                H_Cdvd_Destroy(main->messageFiles[i].handle);
+                main->messageFiles[i].handle = 0;
+                main->messageFiles[i].data = NULL;
             }
         }
     }
@@ -3347,7 +3347,7 @@ void FUN_003e5e20(FclParticleSet* set, FclParticle* particle)
             particle->alpha = set->alpha;
         }
         if (particle->alpha != 0) {
-            FUN_0040e3f0(particle->x, particle->y, 0.0f, (u8)(0.15f * (f32)particle->alpha),
+            fclDrawPackSpriteEx(particle->x, particle->y, 0.0f, (u8)(0.15f * (f32)particle->alpha),
                          0xf7, 0, 0, 0, (f32)particle->angle, 1.0f, 1.0f);
         }
         particle->timer--;
@@ -3457,40 +3457,40 @@ void fclShopDrawScreenPanel(FclPanelStream* unused, void* payload, void* context
         if ((shop->flags & 0x20) == 0) {
             FclShopMain *owner = FUN_003c5460(gFclShopContext);
             if (owner->mode != 8) {
-                FUN_0040e3f0(x, y, 100.0f, (u8)(s16)alpha, 2, 0, 0, 0, 0.0f, 5.0f, 3.5f);
+                fclDrawPackSpriteEx(x, y, 100.0f, (u8)(s16)alpha, 2, 0, 0, 0, 0.0f, 5.0f, 3.5f);
             } else {
                 f32 zoom = 2.5f;
-                FUN_0040e3f0(x, y, 100.0f, (u8)(s16)alpha, 0x9c, 0, 0, 0, 0.0f, zoom, zoom);
+                fclDrawPackSpriteEx(x, y, 100.0f, (u8)(s16)alpha, 0x9c, 0, 0, 0, 0.0f, zoom, zoom);
             }
         }
         break;
     case 1:
         if ((shop->flags & 0x20) == 0) {
-            FUN_0040e3c0(x, y, 0.0f, (u8)alpha, 0xa6, 0);
+            fclDrawPackSprite(x, y, 0.0f, (u8)alpha, 0xa6, 0);
         }
         break;
     case 2:
         if ((shop->flags & 0x20) != 0) {
             s64 opacity = (s16)alpha;
             char money[32];
-            FUN_0040e3c0(x, y, 0.0f, (u8)opacity, 0x6f, 0);
-            FUN_0040e3c0(x, y, 0.0f, (u8)opacity, 0x70, 0);
-            FUN_0040e3c0(x, y, 0.0f, (u8)opacity, 0x71, 0);
+            fclDrawPackSprite(x, y, 0.0f, (u8)opacity, 0x6f, 0);
+            fclDrawPackSprite(x, y, 0.0f, (u8)opacity, 0x70, 0);
+            fclDrawPackSprite(x, y, 0.0f, (u8)opacity, 0x71, 0);
             sprintf(money, sFclShopBackdropNumber, FUN_003eed50());
-            FUN_0040eb50(x + 0x24f, y + 0x19, 0.0f, (u8)opacity, 3, money, 9);
+            fclDrawNumber(x + 0x24f, y + 0x19, 0.0f, (u8)opacity, 3, money, 9);
         }
         break;
     case 3:
         if ((shop->flags & 0x20) != 0) {
             s64 opacity = (s16)alpha;
             char money[32];
-            FUN_0040e3c0(x, y, 0.0f, (u8)opacity, 0x72, 0);
-            FUN_0040e3c0(x, y, 0.0f, (u8)opacity, 0x73, 0);
-            FUN_0040e3c0(x, y, 0.0f, (u8)opacity, 0x74, 0);
-            FUN_0040e3c0(x, y - 1, 0.0f, (u8)opacity, 0x70, 0);
-            FUN_0040e3c0(x, y - 1, 0.0f, (u8)opacity, 0x71, 0);
+            fclDrawPackSprite(x, y, 0.0f, (u8)opacity, 0x72, 0);
+            fclDrawPackSprite(x, y, 0.0f, (u8)opacity, 0x73, 0);
+            fclDrawPackSprite(x, y, 0.0f, (u8)opacity, 0x74, 0);
+            fclDrawPackSprite(x, y - 1, 0.0f, (u8)opacity, 0x70, 0);
+            fclDrawPackSprite(x, y - 1, 0.0f, (u8)opacity, 0x71, 0);
             sprintf(money, sFclShopBackdropNumber, FUN_003eed50());
-            FUN_0040eb50(x + 0x24f, y + 0x18, 0.0f, (u8)opacity, 3, money, 9);
+            fclDrawNumber(x + 0x24f, y + 0x18, 0.0f, (u8)opacity, 3, money, 9);
         }
         break;
     case 4:
@@ -3498,79 +3498,79 @@ void fclShopDrawScreenPanel(FclPanelStream* unused, void* payload, void* context
     case 7:
     case 11:
         if ((shop->flags & 0x20) != 0) {
-            s32 *sprites = buttons[FUN_003e6dc0()].sprites;
-            FUN_0040e3c0(x + 0x1ef, y + 0x199, 0.0f, (u8)alpha, sprites[0], 0);
-            FUN_0040e3c0(x + 0x233, y + 0x199, 0.0f, (u8)alpha, sprites[1], 0);
+            s32 *sprites = buttons[fclShopGetMode()].sprites;
+            fclDrawPackSprite(x + 0x1ef, y + 0x199, 0.0f, (u8)alpha, sprites[0], 0);
+            fclDrawPackSprite(x + 0x233, y + 0x199, 0.0f, (u8)alpha, sprites[1], 0);
         }
         break;
     case 5:
         if ((shop->flags & 0x20) != 0) {
-            s32 *sprites = buttons[FUN_003e6dc0()].sprites;
-            u32 mode = FUN_003e6dc0();
+            s32 *sprites = buttons[fclShopGetMode()].sprites;
+            u32 mode = fclShopGetMode();
             switch (mode) {
             case 0:
             case 1:
-                FUN_0040e3c0(x + 0x156, y + 0x199, 0.0f, (u8)alpha, sprites[2], 0);
-                FUN_0040e3c0(x + 0x1ef, y + 0x199, 0.0f, (u8)alpha, sprites[0], 0);
-                FUN_0040e3c0(x + 0x233, y + 0x199, 0.0f, (u8)alpha, sprites[1], 0);
+                fclDrawPackSprite(x + 0x156, y + 0x199, 0.0f, (u8)alpha, sprites[2], 0);
+                fclDrawPackSprite(x + 0x1ef, y + 0x199, 0.0f, (u8)alpha, sprites[0], 0);
+                fclDrawPackSprite(x + 0x233, y + 0x199, 0.0f, (u8)alpha, sprites[1], 0);
                 break;
             default:
-                FUN_0040e3c0(x + 0x1ef, y + 0x199, 0.0f, (u8)alpha, sprites[0], 0);
-                FUN_0040e3c0(x + 0x233, y + 0x199, 0.0f, (u8)alpha, sprites[1], 0);
+                fclDrawPackSprite(x + 0x1ef, y + 0x199, 0.0f, (u8)alpha, sprites[0], 0);
+                fclDrawPackSprite(x + 0x233, y + 0x199, 0.0f, (u8)alpha, sprites[1], 0);
             }
         }
         break;
     case 8:
         if ((shop->flags & 0x20) != 0) {
-            s32 *sprites = buttons[FUN_003e6dc0()].sprites;
-            FUN_0040e3c0(x + 0x192, y + 0x199, 0.0f, (u8)alpha, sprites[2], 0);
-            FUN_0040e3c0(x + 0x233, y + 0x199, 0.0f, (u8)alpha, sprites[1], 0);
+            s32 *sprites = buttons[fclShopGetMode()].sprites;
+            fclDrawPackSprite(x + 0x192, y + 0x199, 0.0f, (u8)alpha, sprites[2], 0);
+            fclDrawPackSprite(x + 0x233, y + 0x199, 0.0f, (u8)alpha, sprites[1], 0);
         }
         break;
     case 9:
         if ((shop->flags & 0x20) != 0) {
-            s32 *sprites = buttons[FUN_003e6dc0()].sprites;
-            FUN_0040e3c0(x + 0x1f2, y + 0x184, 0.0f, (u8)alpha, sprites[2], 0);
-            FUN_0040e3c0(x + 0x1ef, y + 0x199, 0.0f, (u8)alpha, sprites[0], 0);
-            FUN_0040e3c0(x + 0x233, y + 0x199, 0.0f, (u8)alpha, sprites[1], 0);
+            s32 *sprites = buttons[fclShopGetMode()].sprites;
+            fclDrawPackSprite(x + 0x1f2, y + 0x184, 0.0f, (u8)alpha, sprites[2], 0);
+            fclDrawPackSprite(x + 0x1ef, y + 0x199, 0.0f, (u8)alpha, sprites[0], 0);
+            fclDrawPackSprite(x + 0x233, y + 0x199, 0.0f, (u8)alpha, sprites[1], 0);
         }
         break;
     case 10:
         if ((shop->flags & 0x20) != 0) {
-            FUN_0040e3c0(x + 0x233, y + 0x199, 0.0f, (u8)alpha, buttons[FUN_003e6dc0()].sprites[1], 0);
+            fclDrawPackSprite(x + 0x233, y + 0x199, 0.0f, (u8)alpha, buttons[fclShopGetMode()].sprites[1], 0);
         }
         break;
     case 12:
         if ((shop->flags & 0x20) != 0) {
-            s32 *sprites = buttons[FUN_003e6dc0()].sprites;
-            FUN_0040e3c0(x + 0x1ef, y + 0x199, 0.0f, (u8)alpha, sprites[0], 0);
-            FUN_0040e3c0(x + 0x233, y + 0x199, 0.0f, (u8)alpha, sprites[1], 0);
+            s32 *sprites = buttons[fclShopGetMode()].sprites;
+            fclDrawPackSprite(x + 0x1ef, y + 0x199, 0.0f, (u8)alpha, sprites[0], 0);
+            fclDrawPackSprite(x + 0x233, y + 0x199, 0.0f, (u8)alpha, sprites[1], 0);
         }
         break;
     case 13:
         if ((shop->flags & 0x20) != 0) {
-            s32 *sprites = buttons[FUN_003e6dc0()].sprites;
-            FUN_0040e3c0(x + 0x1ef, y + 0x199, 0.0f, (u8)alpha, sprites[4], 0);
-            FUN_0040e3c0(x + 0x233, y + 0x199, 0.0f, (u8)alpha, sprites[1], 0);
+            s32 *sprites = buttons[fclShopGetMode()].sprites;
+            fclDrawPackSprite(x + 0x1ef, y + 0x199, 0.0f, (u8)alpha, sprites[4], 0);
+            fclDrawPackSprite(x + 0x233, y + 0x199, 0.0f, (u8)alpha, sprites[1], 0);
         }
         break;
     case 14:
         if ((shop->flags & 0x20) != 0) {
-            FUN_0040e3c0(x + 0x233, y + 0x199, 0.0f, (u8)alpha, buttons[FUN_003e6dc0()].sprites[1], 0);
+            fclDrawPackSprite(x + 0x233, y + 0x199, 0.0f, (u8)alpha, buttons[fclShopGetMode()].sprites[1], 0);
         }
         break;
     case 15:
         if ((shop->flags & 0x20) != 0) {
-            s32 *sprites = buttons[FUN_003e6dc0()].sprites;
-            FUN_0040e3c0(x + 0x1ef, y + 0x199, 0.0f, (u8)alpha, sprites[0], 0);
-            FUN_0040e3c0(x + 0x233, y + 0x199, 0.0f, (u8)alpha, sprites[1], 0);
+            s32 *sprites = buttons[fclShopGetMode()].sprites;
+            fclDrawPackSprite(x + 0x1ef, y + 0x199, 0.0f, (u8)alpha, sprites[0], 0);
+            fclDrawPackSprite(x + 0x233, y + 0x199, 0.0f, (u8)alpha, sprites[1], 0);
         }
         break;
     case 16:
         if ((shop->flags & 0x20) != 0) {
-            s32 *sprites = buttons[FUN_003e6dc0()].sprites;
-            FUN_0040e3c0(x + 0x1ef, y + 0x199, 0.0f, (u8)alpha, sprites[5], 0);
-            FUN_0040e3c0(x + 0x233, y + 0x199, 0.0f, (u8)alpha, sprites[1], 0);
+            s32 *sprites = buttons[fclShopGetMode()].sprites;
+            fclDrawPackSprite(x + 0x1ef, y + 0x199, 0.0f, (u8)alpha, sprites[5], 0);
+            fclDrawPackSprite(x + 0x233, y + 0x199, 0.0f, (u8)alpha, sprites[1], 0);
         }
         break;
     case 17:
@@ -3726,5 +3726,5 @@ u32 FUN_003e6d70(void)
 
 
 
-/* Measured: opt_loop_invariants on gives FUN_003ef2b0 nd989/obj1724; reset gives nd995/obj1728. */
-#undef FUN_0040e3c0
+/* Measured: opt_loop_invariants on gives fclShopSubtitleNodeDraw nd989/obj1724; reset gives nd995/obj1728. */
+#undef fclDrawPackSprite

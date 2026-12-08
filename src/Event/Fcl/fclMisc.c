@@ -28,8 +28,8 @@ s32 FUN_0017d800(void);
 
 
 
-// Same body as FUN_003c8770. Retail inlines it into FUN_003c8b50 and calls FUN_003c8770 out of line from FUN_003c89a0.
-static inline void FclMiscRequestSlot(FclAssistManager* work, s32 index)
+// Same body as fclMiscMarkSlotForRelease. Retail inlines it into fclMiscUpdateRequest and calls fclMiscMarkSlotForRelease out of line from fclMiscUpdateMsgAssistTask.
+static inline void FclMiscMarkSlotForRelease(FclAssistManager* work, s32 index)
 {
   FclAssistSlot* slot;
 
@@ -43,7 +43,7 @@ static inline void FclMiscRequestSlot(FclAssistManager* work, s32 index)
   slot->flags |= 4;
 }
 
-// Whether the sprite set of a slot is loaded. Retail inlines it into FUN_003c8b50.
+// Whether the sprite set of a slot is loaded. Retail inlines it into fclMiscUpdateRequest.
 static inline u32 FclMiscSlotLoaded(FclAssistManager* work, s32 index)
 {
   FclAssistSlot* slot;
@@ -167,23 +167,25 @@ static inline FclAssistSlot* FclMiscFindPendingSlot(NmNode* node, s32 index)
     }
     return NULL;
 }
+/* Queue the sprite set of message-window slot `slotIndex` (0..0xb) for loading, or cancel its pending release.
+ * slot=&work->slots[slotIndex]; the release bit it clears is the one fclMiscMarkSlotForRelease sets. */
 // FUN_003C8400
-u32 FUN_003c8400(FclAssistManager* work, s32 index)
+u32 fclMiscRequestSlotLoad(FclAssistManager* work, s32 slotIndex)
 {
     FclAssistSlot* slot;
 
     if (work == NULL) {
         K_Assert("fclMisc.c", 0x396);
     }
-    if (index < 0 || index > 0xb) {
+    if (slotIndex < 0 || slotIndex > 0xb) {
         K_Assert("fclMisc.c", 0x397);
     }
-    slot = &work->slots[index];
+    slot = &work->slots[slotIndex];
     if ((slot->flags & 2) == 0) {
-        if (FclMiscFindPendingSlot(work->pending->list.head, index) == NULL) {
+        if (FclMiscFindPendingSlot(work->pending->list.head, slotIndex) == NULL) {
             NmNode* node;
 
-            slot->index = index;
+            slot->index = slotIndex;
             node = FUN_003c4910(work->pending, work->pending->list.count + 1, 0);
             if (node == NULL) {
                 K_Assert("nmlist.h", 0x50);
@@ -197,10 +199,12 @@ u32 FUN_003c8400(FclAssistManager* work, s32 index)
     }
     return 0;
 }
+/* Per-frame sprite loader of the message assist manager: loads the next pending slot's sprite set and frees slots
+ * marked for release. */
 // FUN_003C8550
 
 
-u32 FUN_003c8550(FclAssistManager* work)
+u32 fclMiscUpdateSlotLoads(FclAssistManager* work)
 {
   char name[32];
   s32 i;
@@ -266,13 +270,13 @@ u32 FUN_003c8550(FclAssistManager* work)
 // FUN_003C8770
 
 
-u32 FUN_003c8770(FclAssistManager* work, s32 index)
+u32 fclMiscMarkSlotForRelease(FclAssistManager* work, s32 slotIndex)
 {
   FclAssistSlot* slot;
 
   K_ASSERT(work != 0, 0x3eb);
-  K_ASSERT(index >= 0 && index <= 0xb, 0x3ec);
-  slot = &work->slots[index];
+  K_ASSERT(slotIndex >= 0 && slotIndex <= 0xb, 0x3ec);
+  slot = &work->slots[slotIndex];
   slot->flags |= 4;
   return 0;
 }
@@ -307,7 +311,7 @@ u32 fclMiscPruneLists(FclAssistManager* manager)
 // FUN_003C88D0
 
 
-void FUN_003c88d0(void)
+void fclMiscCreateMsgAssistTask(void)
 {
   NmContext* list;
   FclAssistManager* work;
@@ -322,14 +326,15 @@ void FUN_003c88d0(void)
   work->flags |= 1;
   iGpffffb98c = work;
   FclMiscHandleReset(handle);
-  FUN_00194b20(0, "MsgAssist", 0x18bf, FUN_003c89a0, 0, 0);
+  FUN_00194b20(0, "MsgAssist", 0x18bf, fclMiscUpdateMsgAssistTask, 0, 0);
 }
 
 
 
 
+/* Per-frame update of the message assist manager (queued message windows and their sprite sets). */
 // FUN_003C89A0
-u32 FUN_003c89a0(void)
+u32 fclMiscUpdateMsgAssistTask(void)
 {
     FclAssistManager* work;
     NmNode* node;
@@ -347,7 +352,7 @@ u32 FUN_003c89a0(void)
                 fclMiscSetStateFlags(0);
                 comuDataClearList(work->entries, &work->entries->list);
                 for (i = 0; i < 0xb; i++) {
-                    FUN_003c8770(work, i);
+                    fclMiscMarkSlotForRelease(work, i);
                 }
             }
         } else {
@@ -356,8 +361,8 @@ u32 FUN_003c89a0(void)
             if (request != 0) {
                 work->flags &= ~1;
                 FUN_003c91b0(&request->handle, request->resource);
-                FUN_003c8400(work, 0);
-                FUN_003c8400(work, request->slotIndex);
+                fclMiscRequestSlotLoad(work, 0);
+                fclMiscRequestSlotLoad(work, request->slotIndex);
                 request->flags |= 2;
                 request->flags |= 1;
             }
@@ -366,19 +371,22 @@ u32 FUN_003c89a0(void)
     node = work->entries->list.head;
     if (node != 0) {
         request = node->obj;
-        if ((request->flags & 2U) != 0 && FUN_003c8b50(work, request) != 0) {
+        if ((request->flags & 2U) != 0 && fclMiscUpdateRequest(work, request) != 0) {
             work->flags |= 1;
             comuDataRemoveAndReleaseNode(work->entries, &work->entries->list, node);
         }
     }
-    FUN_003c8550(work);
+    fclMiscUpdateSlotLoads(work);
     return 0;
 }
 /* measured: 003c8b50 nd 8 -> 0 with opt_propagation off */
 #pragma push
 #pragma opt_propagation off
+/* Advance one queued message request; returns 1 when it has finished and can be dropped.
+ * State machine of one queued request: flag 4 (closing) -> when the message handle is done (itfMesMng003a3da0 &
+ * 0x3300 == 0) release the handle and the slots and return 1. */
 // FUN_003C8B50
-u32 FUN_003c8b50(FclAssistManager* work, FclMiscRequest* request)
+u32 fclMiscUpdateRequest(FclAssistManager* work, FclMiscRequest* request)
 {
     s32 slot;
 
@@ -386,11 +394,11 @@ u32 FUN_003c8b50(FclAssistManager* work, FclMiscRequest* request)
         if ((itfMesMng003a3da0(request->handle.handle) & 0x3300) == 0) {
             fclMiscReleaseHandle(&request->handle);
             if ((work->stateFlags & 1) == 0) {
-                FclMiscRequestSlot(work, 0);
+                FclMiscMarkSlotForRelease(work, 0);
             }
             slot = request->slotIndex;
             if ((work->stateFlags & (1 << slot)) == 0) {
-                FclMiscRequestSlot(work, slot);
+                FclMiscMarkSlotForRelease(work, slot);
             }
             return 1;
         }
@@ -407,7 +415,7 @@ u32 FUN_003c8b50(FclAssistManager* work, FclMiscRequest* request)
         request->flags &= ~1;
         {
             NmMesWindow* handle = &request->handle;
-            FUN_003c9290(handle, request->slotIndex, request->argA);
+            FUN_003c9290(handle, request->slotIndex, request->messageIndex);
         }
     }
     fclMiscUpdateHandle(&request->handle);
@@ -442,7 +450,7 @@ void fclMiscSetBmdSource(BmdHeader* source)
 // FUN_003C8DE0
 
 
-u32 FUN_003c8de0(s32 slotIndex, s32 argA, s32 argB, u16 mode)
+u32 fclMiscQueueRequest(s32 slotIndex, s32 messageIndex, s32 argB, u16 mode)
 {
   FclAssistManager* work;
   FclMiscRequest* request;
@@ -456,7 +464,7 @@ u32 FUN_003c8de0(s32 slotIndex, s32 argA, s32 argB, u16 mode)
   request = node->obj;
   request->node = node;
   request->slotIndex = slotIndex;
-  request->argA = argA;
+  request->messageIndex = messageIndex;
   request->argB = argB;
   request->resource = resource;
   request->mode = mode;
@@ -482,7 +490,7 @@ u32 fclMiscHasEntry(s32 slotIndex, s32 argA)
   node = iGpffffb98c->entries->list.head;
   while (node != NULL) {
     if (((FclMiscRequest*)node->obj)->slotIndex == slotIndex &&
-        ((FclMiscRequest*)node->obj)->argA == argA) {
+        ((FclMiscRequest*)node->obj)->messageIndex == argA) {
       return 1;
     }
     node = node->next;
@@ -683,6 +691,9 @@ u32 func_003c94e0(BmdHeader* bmd)
   }
   return 0;
 }
+/* Position and size a message window from the tag table's layout arguments.
+ * Reads the four frTagTable arguments (x, y, width, lines): -1 for x or y centres the window on the 640x448 screen
+ * (0x140 - w/2, 0xe0 - h/2), width -1 selects a preset size table {400,4},{200,2},{500,6}. */
 // FUN_003C9570
 void FUN_003c9570(s32 window)
 {
@@ -744,7 +755,7 @@ u8 func_003c9790(u32 resource)
 }
 
 // FUN_003C9840
-int FUN_003c9840(void)
+int psStatusUpdateNop(void)
 {
   return 0;
 }
@@ -758,11 +769,11 @@ KwlnTask *psStatusStart(KwlnTask *parent, s32 facility, u16 width, u16 height)
   {
     const char* packages[5] = { "facility/pss_battle.pak", "facility/pss_shuffle.pak", "facility/pss_combine.pak",
                                 "facility/pss_antique.pak", "facility/pss_book.pak" };
-    code callbacks[5][3] = { { (code)FUN_003c9840, (code)FUN_003cd0a0, (code)FUN_003cd0b0 },
-                             { (code)FUN_003c9840, (code)FUN_003cd590, (code)FUN_003cd5a0 },
-                             { (code)FUN_003c9840, (code)FUN_003cb100, (code)FUN_003cb1f0 },
-                             { (code)FUN_003c9840, (code)FUN_003ccc30, (code)FUN_003ccc40 },
-                             { (code)FUN_003c9840, (code)FUN_003cb960, (code)FUN_003cba50 } };
+    code callbacks[5][3] = { { (code)psStatusUpdateNop, (code)psStatusDrawLowBattle, (code)psStatusDrawHighBattle },
+                             { (code)psStatusUpdateNop, (code)psStatusDrawLowShuffle, (code)psStatusDrawHighShuffle },
+                             { (code)psStatusUpdateNop, (code)psStatusDrawLowCombine, (code)psStatusDrawHighCombine },
+                             { (code)psStatusUpdateNop, (code)psStatusDrawLowAntique, (code)psStatusDrawHighAntique },
+                             { (code)psStatusUpdateNop, (code)psStatusDrawLowBook, (code)psStatusDrawHighBook } };
     FclMisc9850Work* work;
     KwlnTask* task;
 
@@ -792,9 +803,9 @@ KwlnTask *psStatusStart(KwlnTask *parent, s32 facility, u16 width, u16 height)
   }
 }
 // FUN_003c9ab0
-u32 fclMisc003c9ab0(KwlnTask* task)
+u32 psStatusIsLoaded(KwlnTask* task)
 {
-    FclMiscMenuWork* work;
+    FclMiscScreenWork* work;
 
     work = kwlnTaskGetWorkData(task);
     K_ASSERT(work != NULL, 0x683);
@@ -802,58 +813,58 @@ u32 fclMisc003c9ab0(KwlnTask* task)
 }
 
 // FUN_003c9b00
-void fclMisc003c9b00(KwlnTask* task, void* paramA, void* block)
+void psStatusSetPreview(KwlnTask* task, void* persona, void* preview)
 {
-    FclMiscMenuWork* work;
+    FclMiscScreenWork* work;
 
     work = kwlnTaskGetWorkData(task);
-    if (block != NULL) {
-        memcpy(&work->unk_1c, block, 0x54);
+    if (preview != NULL) {
+        memcpy(&work->preview, preview, 0x54);
     } else {
-        memset(&work->unk_1c, 0, 0x54);
+        memset(&work->preview, 0, 0x54);
     }
-    if (paramA != NULL) {
-        memcpy(&work->paramA, paramA, 0x34);
+    if (persona != NULL) {
+        memcpy(&work->preview.persona, persona, 0x34);
     }
 }
 
 // FUN_003c9ba0
-void fclMisc003c9ba0(KwlnTask* task, void* paramA)
+void psStatusSetPreviewPersona(KwlnTask* task, void* persona)
 {
-    FclMiscMenuWork* work;
+    FclMiscScreenWork* work;
 
     work = kwlnTaskGetWorkData(task);
-    K_ASSERT(paramA != NULL, 0x697);
-    memcpy(&work->paramA, paramA, 0x34);
+    K_ASSERT(persona != NULL, 0x697);
+    memcpy(&work->preview.persona, persona, 0x34);
 }
 
 // FUN_003c9c10
 u32 fclMisc003c9c10(KwlnTask* task, void* paramA, void* paramB)
 {
-    FclMiscMenuWork* work;
+    FclMiscScreenWork* work;
 
     work = kwlnTaskGetWorkData(task);
     K_ASSERT(paramA != NULL && paramB != NULL, 0x69e);
-    memcpy(&work->paramA, paramA, 0x34);
-    memcpy(&work->paramB, paramB, 0x34);
+    memcpy(&work->preview.persona, paramA, 0x34);
+    memcpy(&work->alternatePreview.persona, paramB, 0x34);
     if ((work->flags & 0x40) == 0) {
-        work->total = (s16)(work->index * work->step);
+        work->slideFrame = (s16)(work->index * work->slideFrames);
     }
     work->flags |= 0x40;
     return 1;
 }
 // FUN_003C9CD0
-void fclMesWindowSetUserData(KwlnTask* window, u32 userData)
+void psStatusSetPersonaTint(KwlnTask* task, u32 tint)
 {
-  FclMesWindowWork* work;
+  FclMiscScreenWork* work;
 
-  work = kwlnTaskGetWorkData(window);
-  work->userData = userData;
+  work = kwlnTaskGetWorkData(task);
+  work->personaTint = tint;
 }
 // FUN_003C9D00
 void psStatusSetStateON(KwlnTask* task, u32 flags)
 {
-    FclMiscMenuWork* work;
+    FclMiscScreenWork* work;
     char *message;
     char *source;
 
@@ -868,7 +879,7 @@ void psStatusSetStateON(KwlnTask* task, u32 flags)
 // FUN_003C9D80
 void psStatusSetStateOFF(KwlnTask* task, u32 flags)
 {
-    FclMiscMenuWork* work;
+    FclMiscScreenWork* work;
     char *message;
     char *source;
 
@@ -881,17 +892,17 @@ void psStatusSetStateOFF(KwlnTask* task, u32 flags)
     H_Dbprt_FmtLog("psStatusSetStateOFF %d\n", flags);
 }
 // FUN_003C9E00
-void FUN_003c9e00(KwlnTask* task, u16 value)
+void psStatusSetLabelMode(KwlnTask* task, u16 labelMode)
 {
-    FclMiscMenuWork* work;
+    FclMiscScreenWork* work;
 
     work = kwlnTaskGetWorkData(task);
-    work->unk_ea = value;
+    work->labelMode = labelMode;
 }
 // FUN_003C9E30
 void FUN_003c9e30(KwlnTask* task, s8 count, s8 index)
 {
-    FclMiscMenuWork* work;
+    FclMiscScreenWork* work;
 
     work = kwlnTaskGetWorkData(task);
     work->count = count;
@@ -902,7 +913,7 @@ void FUN_003c9e70(KwlnTask* task, s8 value)
 {
     s32 limit;
     s32 v;
-    FclMiscMenuWork* work;
+    FclMiscScreenWork* work;
 
     work = kwlnTaskGetWorkData(task);
     work->index = value;
@@ -921,40 +932,40 @@ void FUN_003c9e70(KwlnTask* task, s8 value)
 // FUN_003C9EE0
 s8 FUN_003c9ee0(KwlnTask* task)
 {
-    FclMiscMenuWork* work;
+    FclMiscScreenWork* work;
 
     work = kwlnTaskGetWorkData(task);
     return work->index;
 }
 // FUN_003C9F10
-void FUN_003c9f10(KwlnTask* task, s16 value)
+void psStatusSetFadeInFrames(KwlnTask* task, s16 frames)
 {
-    FclMiscMenuWork* work;
+    FclMiscScreenWork* work;
 
     work = kwlnTaskGetWorkData(task);
-    work->valueC = value;
-    if (value == 0) {
-        work->valueC = 1;
+    work->fadeInFrames = frames;
+    if (frames == 0) {
+        work->fadeInFrames = 1;
     }
 }
 // FUN_003C9F60
-void FUN_003c9f60(KwlnTask* task, s16 value)
+void psStatusSetFadeOutFrames(KwlnTask* task, s16 frames)
 {
-    FclMiscMenuWork* work;
+    FclMiscScreenWork* work;
 
     work = kwlnTaskGetWorkData(task);
-    work->valueE = value;
-    if (value == 0) {
-        work->valueE = 1;
+    work->fadeOutFrames = frames;
+    if (frames == 0) {
+        work->fadeOutFrames = 1;
     }
 }
 // FUN_003C9FB0
 void FUN_003c9fb0(KwlnTask* task, s32 unusedA, s32 unusedB)
 {
-    FclMiscMenuWork* work;
+    FclMiscScreenWork* work;
 
     work = kwlnTaskGetWorkData(task);
-    work->step = 0xf;
+    work->slideFrames = 0xf;
 }
 // FUN_003C9FE0
 
@@ -986,7 +997,7 @@ void psStatusSpriteInit(FclMiscScreenWork* work)
   data = H_Cdvd_ArchiveGetFile(archive, 3, &size);
   spriteSet = func_00112420(data);
   work->spriteA = spriteSet;
-  switch (work->kind) {
+  switch (work->facility) {
   case 0:
   case 1:
     data = H_Cdvd_ArchiveGetFile(archive, 4, &size);
@@ -1085,13 +1096,13 @@ u32 psStatusUpdateTask(KwlnTask *task)
         work->update(work);
         if ((work->flags & 1) != 0) {
             if ((work->flags & 4) != 0) {
-                FUN_00133b80(work->drawTask, 0, (work->statMode & ~0xff) | (u8)FUN_00133b70(work->drawTask));
+                FUN_00133b80(work->drawTask, 0, (work->personaTint & ~0xff) | (u8)FUN_00133b70(work->drawTask));
                 work->flags &= ~4;
             }
-            FUN_00133b80(work->drawTask, work->preview.persona.id, (work->statMode & ~0xff) | (u8)FUN_00133b70(work->drawTask));
+            FUN_00133b80(work->drawTask, work->preview.persona.id, (work->personaTint & ~0xff) | (u8)FUN_00133b70(work->drawTask));
             FUN_00133b40(work->drawTask, (u8)work->drawColor);
         } else {
-            FUN_00133b80(work->drawTask, 0, (work->statMode & ~0xff) | (u8)FUN_00133b70(work->drawTask));
+            FUN_00133b80(work->drawTask, 0, (work->personaTint & ~0xff) | (u8)FUN_00133b70(work->drawTask));
         }
         break;
     }
@@ -1102,22 +1113,22 @@ u32 psStatusUpdateTask(KwlnTask *task)
 // FUN_003CA610
 u32 psStatusUpdateDrawLowTask(KwlnTask* task)
 {
-    FclMiscMenuWork* work;
+    FclMiscScreenWork* work;
 
     work = kwlnTaskGetWorkData(task);
-    if ((work->flags & 1) != 0 && work->paramA.active != 0) {
-        work->callbackE0(work);
+    if ((work->flags & 1) != 0 && work->preview.persona.id != 0) {
+        work->drawLowCallback(work);
     }
     return 0;
 }
 // FUN_003CA660
 u32 psStatusUpdateDrawHighTask(KwlnTask* task)
 {
-    FclMiscMenuWork* work;
+    FclMiscScreenWork* work;
 
     work = kwlnTaskGetWorkData(task);
-    if ((work->flags & 1) != 0 && work->paramA.active != 0) {
-        work->callbackE4(work);
+    if ((work->flags & 1) != 0 && work->preview.persona.id != 0) {
+        work->drawHighCallback(work);
     }
     return 0;
 }
@@ -1147,9 +1158,12 @@ void psStatusDestroyTask(KwlnTask* task)
   RwFree(work);
 }
 
+/* Draw one frame of a psStatus sprite set at a position with colour, pivot, rotation and scale.
+ * Builds one Maestro sprite of `frame` of `spriteSet` at (x, y, depth), alpha and RGB from the color word, pivot,
+ * angle, 4096*scale, and submits it (campD8MakeSprite/SetSprite/SubmitSprite). */
 // FUN_003CA780
-u32 FUN_003ca780(int x, int y, float depth, u32 rgba, u32 frame, s16 unk24, u16 unk26,
-                 float unk20, float scaleX, float scaleY, MaestroBlobNode* spriteSet)
+u32 psStatusDrawSprite(int x, int y, float depth, u32 color, u32 frame, s16 pivotX, u16 pivotY,
+                 float angle, float scaleX, float scaleY, MaestroBlobNode* spriteSet)
 {
   MaestroRenderNode* sprite;
 
@@ -1157,13 +1171,13 @@ u32 FUN_003ca780(int x, int y, float depth, u32 rgba, u32 frame, s16 unk24, u16 
   sprite->x = (float)x;
   sprite->y = (float)y;
   sprite->depth = depth;
-  sprite->alphaLoss = 0xff - (rgba & 0xff);
-  sprite->red = (char)(rgba >> 0x18);
-  sprite->green = (char)(rgba >> 0x10);
-  sprite->blue = (char)(rgba >> 8);
-  sprite->pivotX = unk24;
-  sprite->pivotY = unk26;
-  sprite->angle = unk20;
+  sprite->alphaLoss = 0xff - (color & 0xff);
+  sprite->red = (char)(color >> 0x18);
+  sprite->green = (char)(color >> 0x10);
+  sprite->blue = (char)(color >> 8);
+  sprite->pivotX = pivotX;
+  sprite->pivotY = pivotY;
+  sprite->angle = angle;
   sprite->xScale = (u16)(4096.0f * scaleX);
   sprite->yScale = (u16)(4096.0f * scaleY);
   campD8SetSprite(sprite, 1);
@@ -1182,6 +1196,7 @@ static inline void fclMiscClearStatusOrigin(void *origin)
     }
 }
 
+/* Draw the persona preview of the comparison panel, sliding between the two previews. */
 // FUN_003CA960
 void FUN_003ca960(FclMiscScreenWork *work)
 {
@@ -1251,6 +1266,9 @@ void FUN_003ca960(FclMiscScreenWork *work)
 /* measured: 003CACC0 nd 88 -> 0; the tab strip element addresses hoist out of the loop. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Draw the row of tabs at the top of the psStatus screen (selected tab highlighted).
+ * For count-1 tabs draws two sprites each at x = base[n] + i*step[n] (n = count - 3, tables of 5) with frames
+ * 0x17/0x18 (idle/selected) and a label frame i*2+0x19/0x1a, then the last tab with 0x25/0x26. */
 // FUN_003CACC0
 void FUN_003cacc0(FclMiscScreenWork *work)
 {
@@ -1263,21 +1281,21 @@ void FUN_003cacc0(FclMiscScreenWork *work)
     n = work->count - 3;
     for (i = 0; i < work->count - 1; i++) {
         if (work->index == i) {
-            FUN_003ca780(base[n] + i * step[n], 0xa, 0.0f, work->drawColor | 0xffffff00, 0x18, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
-            FUN_003ca780(base[n] + i * step[n], 8, 0.0f, work->drawColor | 0xffffff00, i * 2 + 0x1a, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
+            psStatusDrawSprite(base[n] + i * step[n], 0xa, 0.0f, work->drawColor | 0xffffff00, 0x18, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
+            psStatusDrawSprite(base[n] + i * step[n], 8, 0.0f, work->drawColor | 0xffffff00, i * 2 + 0x1a, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
         } else {
-            FUN_003ca780(base[n] + i * step[n], 0xa, 0.0f, work->drawColor | 0xffffff00, 0x17, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
-            FUN_003ca780(base[n] + i * step[n], 8, 0.0f, work->drawColor | 0xffffff00, i * 2 + 0x19, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
+            psStatusDrawSprite(base[n] + i * step[n], 0xa, 0.0f, work->drawColor | 0xffffff00, 0x17, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
+            psStatusDrawSprite(base[n] + i * step[n], 8, 0.0f, work->drawColor | 0xffffff00, i * 2 + 0x19, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
         }
     }
     last = work->count - 1;
     if (work->index == last) {
-        FUN_003ca780(base[n] + last * step[n], 0xa, 0.0f, work->drawColor | 0xffffff00, 0x18, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
-        FUN_003ca780(base[n] + last * step[n], 8, 0.0f, work->drawColor | 0xffffff00, 0x26, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
+        psStatusDrawSprite(base[n] + last * step[n], 0xa, 0.0f, work->drawColor | 0xffffff00, 0x18, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
+        psStatusDrawSprite(base[n] + last * step[n], 8, 0.0f, work->drawColor | 0xffffff00, 0x26, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
         return;
     }
-    FUN_003ca780(base[n] + last * step[n], 0xa, 0.0f, work->drawColor | 0xffffff00, 0x17, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
-    FUN_003ca780(base[n] + last * step[n], 8, 0.0f, work->drawColor | 0xffffff00, 0x25, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
+    psStatusDrawSprite(base[n] + last * step[n], 0xa, 0.0f, work->drawColor | 0xffffff00, 0x17, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
+    psStatusDrawSprite(base[n] + last * step[n], 8, 0.0f, work->drawColor | 0xffffff00, 0x25, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
 }
 #pragma opt_loop_invariants reset
 #pragma pop
@@ -1289,40 +1307,42 @@ void FUN_003cb050(s32 x, s32 y, f32 depth, u32 unusedColor, s32 align, s32 index
 
     if (align == 0) {
         offset = y - line * 4;
-        FUN_003ca780(x, offset, 0.0f, work->drawColor | -0x100, index + 2,
+        psStatusDrawSprite(x, offset, 0.0f, work->drawColor | -0x100, index + 2,
                      0, 0, 0.0f, 1.0f, 1.0f, work->spriteC);
     } else {
         offset = y + (lineCount - line) * 4;
-        FUN_003ca780(x, offset, 0.0f, work->drawColor | -0x100, index + 2,
+        psStatusDrawSprite(x, offset, 0.0f, work->drawColor | -0x100, index + 2,
                      0, 0, 0.0f, 1.0f, 1.0f, work->spriteC);
     }
 }
 static inline void fclMiscDrawScreenFrame(FclMiscScreenWork* work)
 {
-    FUN_003ca780(0, 0, 0.0f, work->drawColor | -0x100, 2, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
-    FUN_003ca780(-0x165, 0xbd, 0.0f, work->drawColor | -0x100, 0, 0, 0, -35.0f, 1.0f, 1.0f, work->spriteA);
-    FUN_003ca780(-0x61, 0xbd, 0.0f, work->drawColor | -0x100, 1, -0x104, 0, -35.0f, 1.0f, 1.0f, work->spriteA);
+    psStatusDrawSprite(0, 0, 0.0f, work->drawColor | -0x100, 2, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
+    psStatusDrawSprite(-0x165, 0xbd, 0.0f, work->drawColor | -0x100, 0, 0, 0, -35.0f, 1.0f, 1.0f, work->spriteA);
+    psStatusDrawSprite(-0x61, 0xbd, 0.0f, work->drawColor | -0x100, 1, -0x104, 0, -35.0f, 1.0f, 1.0f, work->spriteA);
 }
 
+/* Low-layer draw callback of the psStatus screen for the Velvet Room fusion (facility 2).
+ * Draws only the screen frame. */
 // FUN_003CB100
-void FUN_003cb100(FclMiscScreenWork* work)
+void psStatusDrawLowCombine(FclMiscScreenWork* work)
 {
     fclMiscDrawScreenFrame(work);
 }
 
 static inline void fclMiscDrawStatusKindLabels(FclMiscScreenWork *work)
 {
-    switch (work->kind) {
+    switch (work->facility) {
     case 0:
     case 1:
     case 3:
-        FUN_003ca780(0x2a, 0xc, 0.0f, work->drawColor | -0x100, 2, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteB);
-        FUN_003ca780(0x207, 0xc, 0.0f, work->drawColor | -0x100, 3, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteB);
+        psStatusDrawSprite(0x2a, 0xc, 0.0f, work->drawColor | -0x100, 2, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteB);
+        psStatusDrawSprite(0x207, 0xc, 0.0f, work->drawColor | -0x100, 3, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteB);
         break;
     case 2:
     case 4:
-        FUN_003ca780(0x16, 0xc, 0.0f, work->drawColor | -0x100, 0x15, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
-        FUN_003ca780(0x21b, 0xc, 0.0f, work->drawColor | -0x100, 0x16, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
+        psStatusDrawSprite(0x16, 0xc, 0.0f, work->drawColor | -0x100, 0x15, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
+        psStatusDrawSprite(0x21b, 0xc, 0.0f, work->drawColor | -0x100, 0x16, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
         break;
     }
 }
@@ -1332,10 +1352,10 @@ typedef void (*FclMiscCampStatusDraw)(CampVec2 position, f32 alpha,
 
 static inline void fclMiscDrawStatusBackdrop(FclMiscScreenWork *work)
 {
-    FUN_003ca780(0, 0x25, 0.0f, work->drawColor | -0x100, 5, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
-    FUN_003ca780(0x16b, 0x25, 0.0f, work->drawColor | -0x100, 6, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
-    FUN_003ca780(0, 0x62, 0.0f, work->drawColor | -0x100, 4, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
-    FUN_003ca780(0, 0, 0.0f, work->drawColor | -0x100, 3, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
+    psStatusDrawSprite(0, 0x25, 0.0f, work->drawColor | -0x100, 5, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
+    psStatusDrawSprite(0x16b, 0x25, 0.0f, work->drawColor | -0x100, 6, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
+    psStatusDrawSprite(0, 0x62, 0.0f, work->drawColor | -0x100, 4, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
+    psStatusDrawSprite(0, 0, 0.0f, work->drawColor | -0x100, 3, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
     FUN_00133a80(work->drawTask);
 }
 
@@ -1364,8 +1384,8 @@ static inline void fclMiscDrawStatusBody(FclMiscScreenWork *work, FclMiscCampSta
 static inline void fclMiscDrawStatusDecorations(FclMiscScreenWork *work)
 {
     if (work->spriteB != 0) {
-        FUN_003ca780(0xaa, 8, 0.0f, work->drawColor | -0x100, 0, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteB);
-        FUN_003ca780(0x178, 8, 0.0f, work->drawColor | -0x100, 1, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteB);
+        psStatusDrawSprite(0xaa, 8, 0.0f, work->drawColor | -0x100, 0, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteB);
+        psStatusDrawSprite(0x178, 8, 0.0f, work->drawColor | -0x100, 1, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteB);
     }
 }
 
@@ -1375,26 +1395,26 @@ static inline void fclMiscDrawSocialLinkBonus(FclMiscScreenWork *work)
     u16 personaId = work->preview.persona.id;
     if (personaId != 0 && work->preview.bonusExperience != 0) {
         s16 rank = datGetSocialLinkLevel(datFindSocialLinkByArcana(gPersonaTable[personaId].arcana));
-        FUN_003ca780(0x169, 0xc9, 0.0f, work->drawColor | -0x100, 0, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteC);
+        psStatusDrawSprite(0x169, 0xc9, 0.0f, work->drawColor | -0x100, 0, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteC);
         sprintf(text, sFclStatusRankFormat, rank);
-        FUN_0040ec50(0x20e, 0xc7, 0.0f, work->drawColor | -0x100, 0, text, 0, 0x17, FUN_003cb050, work);
+        fclDrawSpriteDrawNumberText(0x20e, 0xc7, 0.0f, work->drawColor | -0x100, 0, text, 0, 0x17, FUN_003cb050, work);
         sprintf(text, sFclStatusBonusFormat, work->preview.bonusExperience);
-        FUN_0040ec50(0x264, 0xfc, 0.0f, work->drawColor | -0x100, 1, text, 1, 0x1b, FUN_003cb050, work);
+        fclDrawSpriteDrawNumberText(0x264, 0xfc, 0.0f, work->drawColor | -0x100, 1, text, 1, 0x1b, FUN_003cb050, work);
     }
 }
 
 // FUN_003CB1F0
-void FUN_003cb1f0(FclMiscScreenWork *work)
+void psStatusDrawHighCombine(FclMiscScreenWork *work)
 {
     fclMiscDrawStatusBody(work, FUN_00133180);
     switch (work->labelMode) {
     case 0:
-        FUN_003ca780(0xc1, 8, 0.0f, work->drawColor | -0x100, 0x14, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
+        psStatusDrawSprite(0xc1, 8, 0.0f, work->drawColor | -0x100, 0x14, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
         fclMiscDrawSocialLinkBonus(work);
         break;
     case 1:
         fclMiscDrawStatusKindLabels(work);
-        FUN_003ca780(0xc1, 8, 0.0f, work->drawColor | -0x100, 0x14, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
+        psStatusDrawSprite(0xc1, 8, 0.0f, work->drawColor | -0x100, 0x14, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
         break;
     case 2:
         fclMiscDrawStatusKindLabels(work);
@@ -1404,7 +1424,7 @@ void FUN_003cb1f0(FclMiscScreenWork *work)
     }
 }
 // FUN_003CB960
-void FUN_003cb960(FclMiscScreenWork* work)
+void psStatusDrawLowBook(FclMiscScreenWork* work)
 {
     fclMiscDrawScreenFrame(work);
 }
@@ -1430,27 +1450,27 @@ static s16 sFclStatusCompareTabX[4] = {121, 329, 283, 491};
                 s32 labelIndex = i * 2; \
                 s16 *entry = &positions[i]; \
                 s16 x = entry[0]; \
-                FUN_003ca780(x, 10, 0.0f, work->drawColor | -0x100, activeLeft, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA); \
-                FUN_003ca780(entry[2], 10, 0.0f, work->drawColor | -0x100, activeRight, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA); \
-                FUN_003ca780(x, 10, 0.0f, work->drawColor | -0x100, labelIndex + activeText, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA); \
+                psStatusDrawSprite(x, 10, 0.0f, work->drawColor | -0x100, activeLeft, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA); \
+                psStatusDrawSprite(entry[2], 10, 0.0f, work->drawColor | -0x100, activeRight, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA); \
+                psStatusDrawSprite(x, 10, 0.0f, work->drawColor | -0x100, labelIndex + activeText, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA); \
             } else { \
                 s32 labelIndex = i * 2; \
                 s16 *entry = &positions[i]; \
                 s16 x = entry[0]; \
-                FUN_003ca780(x, 10, 0.0f, work->drawColor | -0x100, idleLeft, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA); \
-                FUN_003ca780(entry[2], 10, 0.0f, work->drawColor | -0x100, idleRight, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA); \
-                FUN_003ca780(x, 10, 0.0f, work->drawColor | -0x100, labelIndex + idleText, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA); \
+                psStatusDrawSprite(x, 10, 0.0f, work->drawColor | -0x100, idleLeft, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA); \
+                psStatusDrawSprite(entry[2], 10, 0.0f, work->drawColor | -0x100, idleRight, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA); \
+                psStatusDrawSprite(x, 10, 0.0f, work->drawColor | -0x100, labelIndex + idleText, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA); \
             } \
         } \
     } while (0)
 
 #pragma push
-// measured: FUN_003cba50 nd 64 -> 0; stage the tab positions before filling
+// measured: psStatusDrawHighBook nd 64 -> 0; stage the tab positions before filling
 // the arrays, without holding a shared sprite scale across calls.
 #pragma opt_propagation off
 #pragma opt_pulloutconstants off
 // FUN_003CBA50
-void FUN_003cba50(FclMiscScreenWork *work)
+void psStatusDrawHighBook(FclMiscScreenWork *work)
 {
     CampVec2 position;
 
@@ -1463,7 +1483,7 @@ void FUN_003cba50(FclMiscScreenWork *work)
             FCL_DRAW_STATUS_TABS(sFclStatusPreviewTabX, 0x33, 0x35, 0x37,
                                  0x32, 0x34, 0x36);
         } else {
-            FUN_003ca780(0, 0, 0.0f, work->drawColor | -0x100, 3, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
+            psStatusDrawSprite(0, 0, 0.0f, work->drawColor | -0x100, 3, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
             fclMiscDrawStatusKindLabels(work);
             FCL_DRAW_STATUS_TABS(sFclStatusPreviewTabX, 0x33, 0x35, 0x37,
                                  0x32, 0x34, 0x36);
@@ -1486,7 +1506,7 @@ void FUN_003cba50(FclMiscScreenWork *work)
         }
         break;
     default:
-        FUN_003ca780(0xc1, 8, 0.0f, work->drawColor | -0x100, 0x14, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
+        psStatusDrawSprite(0xc1, 8, 0.0f, work->drawColor | -0x100, 0x14, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
         break;
     }
 }
@@ -1498,12 +1518,12 @@ void FUN_003cba50(FclMiscScreenWork *work)
 #undef FCL_MISC_DRAW_STATUS_PREVIEW
 
 // FUN_003CCC30
-void FUN_003ccc30(void)
+void psStatusDrawLowAntique(void)
 {
 }
 
 // FUN_003CCC40
-void FUN_003ccc40(FclMiscScreenWork *work)
+void psStatusDrawHighAntique(FclMiscScreenWork *work)
 {
     fclMiscDrawScreenFrame(work);
     fclMiscDrawStatusBody(work, FUN_00133460);
@@ -1514,12 +1534,12 @@ void FUN_003ccc40(FclMiscScreenWork *work)
 }
 // Retail sibling at 0x3cd0a0: standalone jr $ra nullsub.
 // FUN_003CD0A0
-void FUN_003cd0a0(void)
+void psStatusDrawLowBattle(void)
 {
 }
 
 // FUN_003CD0B0
-void FUN_003cd0b0(FclMiscScreenWork *work)
+void psStatusDrawHighBattle(FclMiscScreenWork *work)
 {
     fclMiscDrawScreenFrame(work);
     fclMiscDrawStatusBody(work, FUN_00133180);
@@ -1528,17 +1548,17 @@ void FUN_003cd0b0(FclMiscScreenWork *work)
         fclMiscDrawStatusKindLabels(work);
     }
     if (work->spriteB != 0) {
-        FUN_003ca780(0x1d4, 0x1a1, 0.0f, work->drawColor | -0x100, 0xd, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteB);
-        FUN_003ca780(0x231, 0x1a1, 0.0f, work->drawColor | -0x100, 0xe, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteB);
+        psStatusDrawSprite(0x1d4, 0x1a1, 0.0f, work->drawColor | -0x100, 0xd, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteB);
+        psStatusDrawSprite(0x231, 0x1a1, 0.0f, work->drawColor | -0x100, 0xe, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteB);
     }
 }
 // Retail sibling at 0x3cd590: standalone jr $ra nullsub.
 // FUN_003CD590
-void FUN_003cd590(void)
+void psStatusDrawLowShuffle(void)
 {
 }
 // FUN_003CD5A0
-void FUN_003cd5a0(FclMiscScreenWork *work)
+void psStatusDrawHighShuffle(FclMiscScreenWork *work)
 {
     fclMiscDrawScreenFrame(work);
     fclMiscDrawStatusBody(work, FUN_00133180);
@@ -1550,13 +1570,13 @@ void FUN_003cd5a0(FclMiscScreenWork *work)
 // FUN_003CDA00
 
 
-u32 FUN_003cda00(KwlnTask* task)
+u32 psModelDummyUpdateTask(KwlnTask* task)
 {
-  Model* context;
+  Model* model;
 
-  context = kwlnTaskGetWorkData(task);
-  if (mdlStreamRead(context) != 0) {
-    mdlDestroy(context);
+  model = kwlnTaskGetWorkData(task);
+  if (mdlStreamRead(model) != 0) {
+    mdlDestroy(model);
     return 0xffffffff;
   }
   return 0;
@@ -1567,7 +1587,7 @@ u32 FUN_003cda00(KwlnTask* task)
 /* W389 sweep: opt_propagation off measured nd20/obj320 -> nd12/obj320 (window 320). */
 #pragma opt_propagation off
 // FUN_003CDA60
-KwlnTask* FUN_003cda60(KwlnTask* parent, s32 unused)
+KwlnTask* psModelCreateTask(KwlnTask* parent, s32 kind)
 {
   FclMiscEffectWork* work;
   RwV3d rotation = {0.0f, 0.0f, 500.0f};
@@ -1576,20 +1596,23 @@ KwlnTask* FUN_003cda60(KwlnTask* parent, s32 unused)
 
   work = (FclMiscEffectWork*)RwMalloc(0x100, 0x40000);
   memset(work,0,0x100);
-  work->effectId = 0;
+  work->personaId = 0;
   work->state = 1;
   FUN_004c31b0(180.0f,&work->matrix40,&translation,0);
   RwMatrixTranslate(&work->matrix40,&rotation,2);
   work->color = color;
-  datPsModelGetAmbientColor(0,work->effectId,&work->ambientColor);
-  datPsModelGetDirectionalColor(0,work->effectId,&work->directionalColor);
+  datPsModelGetAmbientColor(0,work->personaId,&work->ambientColor);
+  datPsModelGetDirectionalColor(0,work->personaId,&work->directionalColor);
   return FUN_00194b20(parent,"psModel",0x147c,
-                FUN_003ce2a0,fclCombine003cf080,work);
+                psModelUpdateTask,psModelDestroyTask,work);
 }
 #pragma opt_propagation reset
 #pragma pop
+/* Switch the psModel task to another Persona (0 hides the model).
+ * Stores the id as the model to show; the loaded model is mdlCreateAndResolvePath(0xb, id) and the lighting/placement
+ * tables datPsModelGetAmbientColor / datPsModelGetDirectionalColor / datPsModelGetRecord are indexed with it. */
 // FUN_003CDBA0
-u32 func_003cdba0(KwlnTask* task, u16 effectId)
+u32 psModelSetPersona(KwlnTask* task, u16 personaId)
 {
     u32 result;
     FclMiscEffectWork* work;
@@ -1599,16 +1622,16 @@ u32 func_003cdba0(KwlnTask* task, u16 effectId)
     if (work == NULL) {
         K_Assert(DAT_006a3e18, 0x9e2);
     }
-    if (work->effectId == effectId) {
-        work->pendingId = 0;
+    if (work->personaId == personaId) {
+        work->pendingPersonaId = 0;
         result = 0;
     } else {
         flags = work->flags;
         if ((flags & 1) == 0) {
-            work->pendingId = effectId;
+            work->pendingPersonaId = personaId;
             result = 0;
         } else {
-            if (effectId != 0) {
+            if (personaId != 0) {
                 flags &= 0xfffffffe;
                 work->flags = flags;
                 work->state = 2;
@@ -1618,8 +1641,8 @@ u32 func_003cdba0(KwlnTask* task, u16 effectId)
                     work->handle = 0;
                 }
             }
-            work->effectId = effectId;
-            work->pendingId = 0;
+            work->personaId = personaId;
+            work->pendingPersonaId = 0;
             result = 1;
         }
     }
@@ -1707,7 +1730,7 @@ void FUN_003cdee0(KwlnTask* task, u16 value)
     work->group = value;
 }
 // FUN_003CDF40
-void FUN_003cdf40(KwlnTask* task, RwRGBA* value, s32 mode)
+void psModelFadeColor(KwlnTask* task, RwRGBA* color, s32 frames)
 {
     FclMiscEffectWork* work;
 
@@ -1715,19 +1738,19 @@ void FUN_003cdf40(KwlnTask* task, RwRGBA* value, s32 mode)
     if (work == NULL) {
         K_Assert(DAT_006a3e18, 0xa51);
     }
-    if (mode == 0) {
-        work->colorFade.start = *value;
+    if (frames == 0) {
+        work->colorFade.start = *color;
         work->colorFade.target = work->colorFade.start;
         work->color = work->colorFade.target;
     } else {
-        work->colorFade.target = *value;
+        work->colorFade.target = *color;
         work->colorFade.start = work->color;
     }
     work->colorFade.elapsed = 0;
-    work->colorFade.duration = mode;
+    work->colorFade.duration = frames;
 }
 // FUN_003CE060
-void FUN_003ce060(KwlnTask* task, RwRGBAReal* value, s32 mode)
+void psModelFadeAmbientLight(KwlnTask* task, RwRGBAReal* value, s32 frames)
 {
     FclMiscEffectWork* work;
 
@@ -1735,7 +1758,7 @@ void FUN_003ce060(KwlnTask* task, RwRGBAReal* value, s32 mode)
     if (work == NULL) {
         K_Assert(DAT_006a3e18, 0xa61);
     }
-    if (mode == 0) {
+    if (frames == 0) {
         work->ambientFade.start = *value;
         work->ambientFade.target = work->ambientFade.start;
         work->ambientColor = work->ambientFade.target;
@@ -1744,10 +1767,10 @@ void FUN_003ce060(KwlnTask* task, RwRGBAReal* value, s32 mode)
         work->ambientFade.start = work->ambientColor;
     }
     work->ambientFade.elapsed = 0;
-    work->ambientFade.duration = mode;
+    work->ambientFade.duration = frames;
 }
 // FUN_003CE180
-void FUN_003ce180(KwlnTask* task, RwRGBAReal* value, s32 mode)
+void psModelFadeDirectionalLight(KwlnTask* task, RwRGBAReal* value, s32 frames)
 {
     FclMiscEffectWork* work;
 
@@ -1755,7 +1778,7 @@ void FUN_003ce180(KwlnTask* task, RwRGBAReal* value, s32 mode)
     if (work == NULL) {
         K_Assert(DAT_006a3e18, 0xa77);
     }
-    if (mode == 0) {
+    if (frames == 0) {
         work->directionalFade.start = *value;
         work->directionalFade.target = work->directionalFade.start;
         work->directionalColor = work->directionalFade.target;
@@ -1764,7 +1787,7 @@ void FUN_003ce180(KwlnTask* task, RwRGBAReal* value, s32 mode)
         work->directionalFade.start = work->directionalColor;
     }
     work->directionalFade.elapsed = 0;
-    work->directionalFade.duration = mode;
+    work->directionalFade.duration = frames;
 }
 
 
@@ -1779,8 +1802,11 @@ void FUN_003ce180(KwlnTask* task, RwRGBAReal* value, s32 mode)
 
 
 extern u32 FUN_0017c0e0(u32 id);
+/* Per-frame update of the psModel task: load the Persona model, step the fades and render it.
+ * State 1-3 destroy the old model and stream the new one (mdlCreateAndResolvePath(0xb, personaId)), then state 4
+ * steps the colour and the two light fades and calls psModelRender to draw. */
 // FUN_003CE2A0
-s32 FUN_003ce2a0(KwlnTask *task)
+s32 psModelUpdateTask(KwlnTask *task)
 {
     FclMiscEffectWork *work = kwlnTaskGetWorkData(task);
     u8 scratch[8] = {0}; /* retail zero-fills an 8-byte local here; nothing reads it */
@@ -1795,23 +1821,23 @@ s32 FUN_003ce2a0(KwlnTask *task)
         if (work->handle != 0) {
             mdlDestroy(work->handle);
         }
-        if (work->effectId == 0) {
+        if (work->personaId == 0) {
             work->state = 4;
             work->flags |= 1;
         } else {
-            work->handle = mdlCreateAndResolvePath(0xb, (u16)work->effectId, 0);
+            work->handle = mdlCreateAndResolvePath(0xb, (u16)work->personaId, 0);
             work->state = 3;
     case 3:
             if (mdlStreamRead(work->handle) != 0) {
                 func_00319230(work->handle, 8);
                 work->state = 4;
                 work->flags |= 1;
-                if (work->pendingId != 0) {
-                    func_003cdba0(task, work->pendingId);
+                if (work->pendingPersonaId != 0) {
+                    psModelSetPersona(task, work->pendingPersonaId);
                 } else {
                     ((FclMiscEffect *)work->handle)->flags &= 0xfeff;
                     mdl00319050(work->handle);
-                    switch ((u16)FUN_0017c0e0(work->effectId)) {
+                    switch ((u16)FUN_0017c0e0(work->personaId)) {
                     case 2:
                         ((FclMiscEffect *)work->handle)->flags |= 0x200;
                         break;
@@ -1821,8 +1847,8 @@ s32 FUN_003ce2a0(KwlnTask *task)
                     case 8:
                         break;
                     }
-                    datPsModelGetAmbientColor(0, (u16)work->effectId, &work->ambientColor);
-                    datPsModelGetDirectionalColor(0, (u16)work->effectId, &work->directionalColor);
+                    datPsModelGetAmbientColor(0, (u16)work->personaId, &work->ambientColor);
+                    datPsModelGetDirectionalColor(0, (u16)work->personaId, &work->directionalColor);
                 }
             }
         }
@@ -1853,7 +1879,7 @@ s32 FUN_003ce2a0(KwlnTask *task)
                 work->directionalColor.b = directionalFade->start.b + (f32)directionalFade->elapsed * (directionalFade->target.b - directionalFade->start.b) / (f32)directionalFade->duration;
                 work->directionalColor.a = directionalFade->start.a + (f32)directionalFade->elapsed * (directionalFade->target.a - directionalFade->start.a) / (f32)directionalFade->duration;
             }
-            FUN_003cea50(work);
+            psModelRender(work);
         }
         break;
     }
@@ -1862,8 +1888,9 @@ s32 FUN_003ce2a0(KwlnTask *task)
 extern RwCamera* RwCameraSetViewOffset(RwCamera* camera, const RwV2d* offset);
 #include "Main/datPsModel.h"
 #include "libc.h"
+/* Render the Persona model of a psModel task with its private camera view and lighting, then restore the shared camera/lights. */
 // FUN_003CEA50
-s32 FUN_003cea50(FclMiscEffectWork *work)
+s32 psModelRender(FclMiscEffectWork *work)
 {
     RwRGBA color;
     RwV2d cameraOffset;
@@ -1894,14 +1921,14 @@ s32 FUN_003cea50(FclMiscEffectWork *work)
         K_View_SetFov(kwlnGetMainCamera(), 40.0f);
         RpLightSetColor(kwlnGetAmbientLight(), &work->ambientColor);
         RpLightSetColor(kwlnGetDirectionalLight(), &work->directionalColor);
-        datPsModelGetLightRotation(0, work->effectId, &quat);
+        datPsModelGetLightRotation(0, work->personaId, &quat);
         RtQuatConvertToMatrix(&quat, &lightMatrix);
         RwMatrixMultiply(&lightMatrix, &lightMatrix, frameMatrix);
         RwFrameTransform((RwFrame *)kwlnGetDirectionalLight()->object.object.parent, &lightMatrix, rwCOMBINEREPLACE);
         kwlnGetDirectionalLight()->object.object.flags = 3;
         kwlnGetDirectionalLight();
         RpWorldRemoveLight(kwlnGetWorld(gCurrWorldIdx), func_00198580());
-        datPsModelGetRecord(work->group, work->effectId, &record);
+        datPsModelGetRecord(work->group, work->personaId, &record);
         viewOffset.x = (f32)record.viewWidth / 640.0f;
         viewOffset.y = (f32)record.viewHeight / 448.0f;
         offset.x = (f32)(work->offset[0] + record.offset[0]);
@@ -1940,7 +1967,7 @@ s32 FUN_003cea50(FclMiscEffectWork *work)
     return 0;
 }
 // FUN_003cf080
-void fclCombine003cf080(KwlnTask* task)
+void psModelDestroyTask(KwlnTask* task)
 {
     FclBankTaskWork* work;
 
@@ -1949,14 +1976,14 @@ void fclCombine003cf080(KwlnTask* task)
         if (mdlStreamRead(work->child) != 0) {
             mdlDestroy(work->child);
         } else {
-            FUN_00194b20(0, "psModel_dummy", 0x147c, FUN_003cda00, 0, work->child);
+            FUN_00194b20(0, "psModel_dummy", 0x147c, psModelDummyUpdateTask, 0, work->child);
         }
     }
     RwFree(work);
 }
 
 // FUN_003cf120
-FclBankTable* fclCombine003cf120(void)
+FclBankTable* fclBankManagerCreate(void)
 {
     gFclBankManager = FUN_003c44d0(0x40, 0, 0, 0);
     return fclBankTable(gFclBankManager);
@@ -2040,6 +2067,9 @@ s32 fclCombine003cf3a0(s32 wantAlt)
     return 0;
 }
 
+/* Ask all busts to close and drop the queued requests.
+ * For every used slot sets 0x400 (CLOSE) if shown or opening, 0x800 (END) if story flag 0x1419 is clear, then
+ * releases every queued request node (the update task acts on these bits: 'CLOSE' / 'END' debug strings). */
 // FUN_003cf440
 void fclCombine003cf440(void)
 {
@@ -2109,8 +2139,10 @@ void fclCombine003cf5d0(void)
     }
 }
 
+/* True while the bank manager still has busts loading or fading.
+ * 1 when the request queue is non-empty or any used slot is waiting (flag 2) or fading (0x10); else 0. */
 // FUN_003cf630
-s32 fclCombine003cf630(void)
+s32 fclBankManagerIsBusy(void)
 {
     s32 i;
     FclBankSlot* slot;
@@ -2159,8 +2191,12 @@ static inline s16 fclBankFindEvictableSlot(FclBankTable *table)
 /* measured: 003CF6C0 nd 87 -> 0; keep the packed portrait fields staged before the index. */
 #pragma push
 #pragma opt_propagation off
+/* Assign a queued bust request to a bank slot and start its load; -1 when no slot is free.
+ * Picks an unused slot (fclBankFindUnusedSlot) or an evictable one, copies the request node's info/flags into it and
+ * calls H_Chrdsp_RequestBust(slot, owner = info>>16, layer, variant), then marks the slot used and pending (flags 1
+ * and 2) and releases the request node. */
 // FUN_003CF6C0
-s16 FUN_003cf6c0(NmNode *node)
+s16 fclBankManagerAllocBank(NmNode *node)
 {
     FclBankTable *table = fclBankTable(gFclBankManager);
     FclBankSlot *slot;
@@ -2245,7 +2281,7 @@ NmNode* fclBankManagerRequest(s32 id, s32 mask)
     }
 }
 // FUN_003cfac0
-s32 fclCombine003cfac0(FclBankSlot* target)
+s32 fclBankManagerCloseSameSide(FclBankSlot* target)
 {
     FclBankSlot* slot;
     s32 result;
@@ -2269,7 +2305,7 @@ s32 fclCombine003cfac0(FclBankSlot* target)
     return result;
 }
 // FUN_003CFB50
-void FUN_003cfb50(void)
+void fclBankManagerUpdateSlots(void)
 {
     FclBankSlot *slot = fclBankTable(gFclBankManager)->slots;
     s32 i;

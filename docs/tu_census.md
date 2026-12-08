@@ -618,7 +618,7 @@ then does each function it belongs to need re-verification.
 Related: the 70 self-aliasing call-cast macros left in `fclMisc.c` (and 1 in `fclBankManager.c`)
 must go for the unity TU - in one unit they rewrite the later *declarations* as well as the calls.
 Deleting them on their own does not land, because the call sites they steered then meet the real
-prototype (`FUN_003cdba0(param_1, ...)` passes a `u64` where the definition takes `KwlnTask*`), so
+prototype (`psModelSetPersona(param_1, ...)` passes a `u64` where the definition takes `KwlnTask*`), so
 the macro removal and the call-site typing are one change.
 
 **Landed separately, per callee, on the separate-file build** (each verified against the pre-change
@@ -627,19 +627,19 @@ baseline with zero status change):
 - `FUN_003c5470`: `void* FUN_003c5470(NmNode* node)` (the definition in `nmSequence.c` and
   `include/nmList.h` already said so; the Fcl files carried `int(int task)`, `int()` and `void*()`).
   The six MATCH node callbacks that called the node `s32 trackId` / `u32 nodeHandle`
-  (`fclCombine003d2710`, `fclCombine003d2dd0`, `FUN_003e8830`, `FUN_003ee4e0`, `FUN_003ee640`,
-  `FUN_003eee50`, plus `FUN_003ee670`, `FUN_003eee80`, `FUN_003ed5e0`) are retyped; the
+  (`fclCombine003d2710`, `fclCombine003d2dd0`, `fclShopLoadNodeDestroy`, `fclShopTalkNodeDestroy`, `fclShopMoneyNodeDestroy`,
+  `fclShopSubtitleNodeDestroy`, plus `fclShopMoneyNodeUpdate`, `fclShopSubtitleNodeUpdate`, `fclShopBookRegistNodeUpdate`) are retyped; the
   NON_MATCHING m2c bodies cast where they kept an integer.
 - `FUN_003e0c20`: the definition (`fclCombineList.c`) takes a work pointer; 50 integer call sites in
   `fclShop.c`/`fclShopMisc.c` pass the pointer they hold.
 - `sprintf`: 98 format arguments were a bare address or `&gp0x...` where the global is declared
   `u32`. Retyping those globals as `const char[]` is *worse*, measured: it moved 7 MATCH functions
-  off (`FUN_003f5830`, `FUN_00406aa0`, `FUN_003ea820`, `FUN_003ebcb0`, `FUN_003ec2c0`,
-  `FUN_003ec920`, `FUN_003ee920`; nd 144..341), so the declaration stays and only the argument is
+  off (`FUN_003f5830`, `FUN_00406aa0`, `fclShopSellNodeUpdate`, `fclShopTradeNodeUpdate`, `fclShopQuestNodeUpdate`,
+  `fclShopQuestCancelNodeUpdate`, `fclShopMoneyNodeDraw`; nd 144..341), so the declaration stays and only the argument is
   typed.
 - the 71 self-aliasing call-cast macros are gone (`#define NAME(...) ((cast)NAME)(__VA_ARGS__)`
   plus its `#undef`), and **no callee drifted**: 71 ABI casts could be removed with zero status
-  change, one call site needed the `KwlnTask*` it really passes (`FUN_003cdba0`).
+  change, one call site needed the `KwlnTask*` it really passes (`psModelSetPersona`).
 
 **The unity retry on top of those** (a work branch) compiles further but not through: 2325
 errors (2539 before), and the class changed again. What is left is *shared declarations of
@@ -670,22 +670,22 @@ per-file verify and no status change unless noted):
 - `kwlnTaskGetWorkData`, `memcpy`, `FUN_00316f70`, `FUN_003174e0` - the local `()` copies now match
   `kwlnTask.h`, `rw/std/string.h` and `y_misc_callees.h`; the one m2c body that tested
   `*(u32*)(iVar9+0x18)` and passed nothing now passes it.
-- `FUN_0040e3c0` - `fclCombineEffect.c` and `y_stparts.c` declared it with four parameters and never
+- `fclDrawPackSprite` - `fclCombineEffect.c` and `y_stparts.c` declared it with four parameters and never
   called it (declarations deleted). `y_misc.c`'s `FUN_0041c140` is the only four-argument caller and
   retail leaves **a4/a5 untouched** at that call, so the four-argument view stays with a comment;
   passing two zeroes moved it from MATCH to nd87/obj124 against a 64-byte window, measured and
   reverted.
-- `FUN_0040eb50` in `g_data.c` - declaration without a call, removed.
+- `fclDrawNumber` in `g_data.c` - declaration without a call, removed.
 - `FUN_003b32d0` from `h_camp` - **done**: the nine calls in `_h_camp_system.c` now use the MATCH
   definition's order `(s32 x, s32 y, f32 scale, ...)`. On the EE EABI the float travels in `f12`
   whatever its position among the integers, so the physical registers are unchanged (`a0`, `a1`,
   `f12`); `h_camp.c`'s `(f32 first, ...)` declaration is replaced by the real prototype. Verified on
   the `h_camp` unit: 160 MATCH / 121 NONMATCHING before and after, 0 status changes (the two
   NONMATCHING bodies holding the calls shift nd by +29/+15).
-- `FUN_0040e3c0` at `y_misc.c` - **the unprototyped call is what reproduces retail.** Retail sets
+- `fclDrawPackSprite` at `y_misc.c` - **the unprototyped call is what reproduces retail.** Retail sets
   a0-a3 and leaves a4/a5 untouched, which is exactly what a call to the six-parameter definition
   *without* a prototype produces (default promotion keeps the fourth argument a word, so the raw
-  float bits of `YFloatPair` travel in a3). With `void FUN_0040e3c0();` and the word view of the
+  float bits of `YFloatPair` travel in a3). With `void fclDrawPackSprite();` and the word view of the
   pair, `FUN_0041c140` is MATCH nd0, object 64 / window 64. The narrower four-parameter TU-local
   prototype (banned in a MATCH) is gone; `FUN_0041c140`'s own third parameter is `u8`, which is
   where retail's `andi a2,a2,0xff` comes from. Measured: passing the float itself promotes to double
@@ -693,8 +693,8 @@ per-file verify and no status change unless noted):
   that `andi`.
 - `DAT_007ce680` - one typed `FclBankManager*` (fclBankManager.c). The unused `extern s32
   DAT_007ce680;` in fclMisc.c/fclCombine.c and the `#pragma alias DAT_007ce680_y2` + `extern u32
-  DAT_007ce680_y2` view are gone; its eight uses (all in NONMATCHING FUN_003CF6C0/FUN_003CF960/
-  FUN_003CFB50) go through the typed `gFclBankManager` singleton at the same address, with
+  DAT_007ce680_y2` view are gone; its eight uses (all in NONMATCHING fclBankManagerAllocBank/FUN_003CF960/
+  fclBankManagerUpdateSlots) go through the typed `gFclBankManager` singleton at the same address, with
   `table->slots` for the `0x24 + 4` addresses and `&->nodes` for the `0x04` list. The W419 drift is
   inside NONMATCHING bodies, so nothing demotes.
 
@@ -738,7 +738,7 @@ argument types disagree with the canonical prototypes the block now makes visibl
 `memset(param_1,0,0x54)`, `FUN_003c44d0(0,0,0,0)` - because in a single-file build those files see
 m2c declarations instead of the real prototypes.
 
-**`FUN_0040e3c0` is not a contradiction** (confirmed on the EABI): a float parameter travels in
+**`fclDrawPackSprite` is not a contradiction** (confirmed on the EABI): a float parameter travels in
 `$f12` whatever its position among the integers, so `(f32, s32, s32, ...)` and
 `(s32 x, s32 y, f32 depth, ...)` are the same ABI. The definition's order is the truth; the 18 calls
 in fclBankManager.c/fclCombine.c/fclMisc.c/fclDrawSprite.c are reordered to `(x, y, depth, ...)` and
@@ -754,7 +754,7 @@ value, so `&request->handle` fits without a cast); `fclMiscPruneLists` takes the
 `s32` callee casts). The unity went 340 -> 331.
 
 **How to work the rest** (measured this session): each site is an m2c call whose argument is a
-pointer held as `u32` (`FUN_0040c9a0(work->unk_08)` where the callee takes `FclShopResultTask*`,
+pointer held as `u32` (`fclRowMenuDestroy(work->unk_08)` where the callee takes `FclRowMenu*`,
 `FUN_003d2c10((u32)puVar1)` where it takes `FclCombineOwner*`). The productive units are *families*:
 one typed struct field or one local (`FclShopWork.unk_08/unk_0c/unk_10`, the `u32 *puVar1` owner
 local) fixes six to fifteen sites at once, while a per-call cast fixes one. `build/fcl/cast_sites.py`
@@ -778,8 +778,8 @@ restored from git after every measurement): **331 -> 318 -> 310**. Three status-
   the 77 uses now read the typed name, which fixes the thirteen `FUN_003c5240(ctx, ...)` sites
   (fclShop 116 -> 102 errors).
 - `FclShopEffect.unk_08` and `FclShopMain.unk_84` are `KwlnTask*` (the same word is already cast to
-  `KwlnTask*` where `FUN_003c9d00` gets it); five `FUN_003c9e00/9e30/9f10/9f60/9fb0` arguments lose
-  their conversion. `FclShopEffect.unk_0c` stays a word: its only writer is `FUN_003cda60`'s value
+  `KwlnTask*` where `FUN_003c9d00` gets it); five `psStatusSetLabelMode/9e30/9f10/9f60/9fb0` arguments lose
+  their conversion. `FclShopEffect.unk_0c` stays a word: its only writer is `psModelCreateTask`'s value
   and that MATCH definition is `void (u32)`, so the C-level value is not a typed pointer -
   `kwlnTaskDestroyWithHierarchy(effect->unk_0c)` is still an error, and the same `void` definition
   makes `FUN_003c9fb0(effect->task, 8, 8)` an arity error against its one-parameter prototype.
@@ -793,8 +793,8 @@ views**, and no single field retype fixes it. `FclShopListOwner` is byte-for-byt
 `fclShop.c` are the *same* mismatch in two directions. Fixing them means picking one type per
 object (`NmContext`/`NmManager`) and giving the ~159 `FclShopListOwner *` parameters of
 fclShopMisc.c a view local (`FclShopListOwner *owner = (FclShopListOwner *)ctx;`, the idiom
-`FUN_00400d60` already uses) - a unit-wide rename, not a field. Same shape: `FclShopUiWork.result`
-(5 sites in `FUN_003ED5E0` want `KwlnTask*`, the 8 `FUN_003dfeb0` sites in fclShopMisc want
+`fclShopMiscBgManagerCreate` already uses) - a unit-wide rename, not a field. Same shape: `FclShopUiWork.result`
+(5 sites in `fclShopBookRegistNodeUpdate` want `KwlnTask*`, the 8 `FUN_003dfeb0` sites in fclShopMisc want
 `FclPanelStream*`). Independent and still unexplained: the 37 `undefined identifier 'stack'`
 lines (no source line matches; they follow the same body in the TU) and the `iVar16/iVar17/iVar19`
 parse desync in `fclCombineList.c` (20 lines, `expression syntax error` at the declarations), which
@@ -835,31 +835,31 @@ block currently says `void FUN_003c5a20(int param_1);` and `s32 FUN_003c6ce0/6d1
 param_1);`, while the canonical text is `nmList.h`'s `void FUN_003c5a20(NmContext* ctx);` and
 `nmCmdList.h`'s `u32 FUN_003c6ce0(NmContext* ctx);` (and the same for 6d10/6ca0/6cc0). Swapping the
 declaration text is one edit per part, but it moves the burden to the call sites: `FclShopWork`
-still hands 0x0c to `FclShopHandles*` in `FUN_003E90B0/E9160/E94F0/E96F0` and to `NmContext*` in
-`FUN_003EA7E0/EAF30/EBC70`, and 0x10 to `FclShopResultTask*` in `FUN_003E9160` and to
-`FclShopTitleWork*` in `FUN_003E96F0` (and `NmContext*` in `FUN_003EAF30`). So the next unit is
+still hands 0x0c to `FclShopMenu*` in `fclShopRootNodeInit/E9160/E94F0/E96F0` and to `NmContext*` in
+`fclShopSellNodeDestroy/EAF30/EBC70`, and 0x10 to `FclRowMenu*` in `fclShopRootNodeDestroy` and to
+`FclShopBgManager*` in `fclShopRootNodeDraw` (and `NmContext*` in `fclShopArmsCombineNodeDestroy`). So the next unit is
 one change with two halves: **split `FclShopWork` by node kind** (the state/handles/result-task
 root node, the effect node that owns a sub sequence, the money-box node that holds a
-`FclShopTitleWork*`), then type the five nm predicates' declarations. Doing the declarations alone
+`FclShopBgManager*`), then type the five nm predicates' declarations. Doing the declarations alone
 measured as a wash (28 fixed, ~20 new at the word-holding call sites).
 
 The three clusters, read off the store and the consumer of each field (fclShop.c, all MATCH) -
 this saves re-deriving them:
 
-- **root work** (`result`, `flags`, `phase` 0x08, `FclShopHandles *handles` 0x0c,
-  `FclShopResultTask *task` 0x10): `FUN_003E8740`, `E8FF0`, `E90B0` (0x10 = `FUN_0040c6f0`,
-  0x0c = `FUN_003ffe60`), `E9160` (`FUN_0040c9a0`/`FUN_004003a0`), `E94F0` (`FUN_004003f0`),
-  `E96F0` (`FUN_0040cad0`/`FUN_00400690`), `E9790`, `E98B0`, `EA6B0`. `FUN_003E96F0` is the one
-  conflict: it passes 0x10 to `FUN_0040cad0`, which is declared `FclShopTitleWork*` but only reads
-  `work->task` (0x0c) - retyping that one parameter to `FclShopResultTask*` leaves its body and
+- **root work** (`result`, `flags`, `phase` 0x08, `FclShopMenu *handles` 0x0c,
+  `FclRowMenu *task` 0x10): `fclShopLoadNodeTakeResult`, `E8FF0`, `E90B0` (0x10 = `fclRowMenuCreate`,
+  0x0c = `fclShopMenuCreate`), `E9160` (`fclRowMenuDestroy`/`fclShopMenuDestroy`), `E94F0` (`fclShopMenuUpdate`),
+  `E96F0` (`fclRowMenuDraw`/`FUN_00400690`), `E9790`, `E98B0`, `EA6B0`. `fclShopRootNodeDraw` is the one
+  conflict: it passes 0x10 to `fclRowMenuDraw`, which is declared `FclShopBgManager*` but only reads
+  `work->task` (0x0c) - retyping that one parameter to `FclRowMenu*` leaves its body and
   bytes untouched.
 - **sequence work** (`phase` 0x08, `NmContext *seq` 0x0c, `NmContext *extra` 0x10): `EA770`
-  (0x0c = `FUN_003f9e30`), `EA7E0`, `EAC40` (also `&unk_14` to `FUN_003fbc00`), `EAEB0`
-  (0x0c = `FUN_003fe3e0`), `EAF30`, `EB940`, `EBB90` (0x0c = `FUN_003fef30`), `EBC70`, `EBFE0`,
-  `EC210`, `EC280`/`EC8E0` (`FUN_00405d60`), `EC6A0`, `EC870`, `ECCE0`, `ED310`, `ED5A0`, `EDD80`.
-- **box work** (`FclShopTitleWork *title` 0x08): `EFBC0` (0x08 = `FUN_00400d60`), `EFC20`,
-  `EFC60`, `EFCA0`, `EFCE0`, `EFD70`, `EFDE0`, `EFE60`; `EE2D0` (`FUN_0040cad0`) and `EDF80`
-  (`FUN_0040c9a0`) are 0x08 consumers of the same word, so they belong here unless the value is
+  (0x0c = `fclShopCreateSellList`), `EA7E0`, `EAC40` (also `&unk_14` to `fclShopQuantityPanelDraw`), `EAEB0`
+  (0x0c = `FUN_003fe3e0`), `EAF30`, `EB940`, `EBB90` (0x0c = `fclShopCreateTradeList`), `EBC70`, `EBFE0`,
+  `EC210`, `EC280`/`EC8E0` (`fclShopRequestListDestroy`), `EC6A0`, `EC870`, `ECCE0`, `ED310`, `ED5A0`, `EDD80`.
+- **box work** (`FclShopBgManager *title` 0x08): `EFBC0` (0x08 = `fclShopMiscBgManagerCreate`), `EFC20`,
+  `EFC60`, `EFCA0`, `EFCE0`, `EFD70`, `EFDE0`, `EFE60`; `EE2D0` (`fclRowMenuDraw`) and `EDF80`
+  (`fclRowMenuDestroy`) are 0x08 consumers of the same word, so they belong here unless the value is
   a result task. `EDF20`/`EE5F0`/`EED10`/`EED50` (`unk_0c`/`unk_14`, the last two read the word
   back) still need their producer read.
 
@@ -909,7 +909,7 @@ scoped `opt_propagation off` to retain retail's load order (measured nd 181 -> 0
 All 701 standalone statuses are unchanged, including the typed `003DFFC0` draft (nd 15).
 
 **Title box family (a work branch): 273 -> 266 errors.** The shop and fusion box consumers now
-share `FclTitleNodeWork` and `FclShopTitleWork`, including the draw task and the pending title
+share `FclTitleNodeWork` and `FclShopBgManager`, including the draw task and the pending title
 phase at 0x18. Fusion's address `0x6b1fa0` is the seventh indexed entry (index 7) of the same
 0x10-byte layout table at `0x6b1f30`. The pending phase travels as a signed word through
 `003EFDE0` and `004015A0`, and `004015E0` returns a word-sized flag test. All 701 standalone
@@ -1561,7 +1561,7 @@ MATCH with the `(u8)` index cast that reproduces retail's `andi`. `datPersona.c`
 raw-address findings.
 
 **Fcl**: partifying the nine files leaves 11 errors, and two of them
-(`kwlnTaskDestroyWithHierarchy`, `FUN_0040e3c0`) were only *include ordering*: `partify` inserted
+(`kwlnTaskDestroyWithHierarchy`, `fclDrawPackSprite`) were only *include ordering*: `partify` inserted
 each part's hoisted includes at the part-include position, so a part included earlier could not
 see a prototype declared by a part included later. With the includes moved to the unit's top
 block (`build/hoist_includes.py`) 11 -> 9. The remaining nine are **one class**: a symbol whose
@@ -1657,7 +1657,7 @@ of which the blocking six:
 - `fclCombine.c`: `s32 fclCombine003d2dd0(...)` — "illegal function definition", the prototype above
   it is a different shape;
 - `fclCombineMisc.c`: `extern s8 datGetSocialLinkLevel(s16);` vs the definition;
-- `fclShopDraw.h`: `void FUN_0040e3c0(s32 x, s32 y, f32 depth, u8 alpha, ...)` vs the unit's;
+- `fclShopDraw.h`: `void fclDrawPackSprite(s32 x, s32 y, f32 depth, u8 alpha, ...)` vs the unit's;
 - `fclCombineList.c`: `typedef int code(...)` — the name `code` is already a type in the unit;
 - `fclShop.h` / `fclShopFlowTypes.h` / `fclShopStock.h` / `pcId.h`: `} FclShopMain;`,
   `} FclShopFlowWork;`, `} FclShopDateBits;`, `} PcId;` all report "illegal function definition",
@@ -1885,7 +1885,7 @@ Merged this round (declaration kept, statuses unchanged): `FUN_001158b0`, `FUN_0
 - call without declaration (implicit `int @()`): 00163330
 - defined at: 0013be50
 
-### FUN_0040eb50
+### fclDrawNumber
 - `s32 @();` : 00156e80
 - `u32 @();` : no body call (declaration only)
 - call without declaration (implicit `int @()`): 00121ff0, 00129b30, 0012a560, 0012ac60, 0012b300, 0012b860, 0012bce0, 0012bfb0, 00156f80

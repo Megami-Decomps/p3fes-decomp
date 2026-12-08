@@ -23,7 +23,7 @@
 /* Region 0x390000-0x3CFFFF recovered prototypes */
 
 
-s32 FUN_003cfac0(FclBankSlot* slot);
+s32 fclBankManagerCloseSameSide(FclBankSlot* slot);
 void H_Chrdsp_Release(s16 id);
 
 
@@ -114,7 +114,7 @@ void* fclBankManagerUpdateTask(KwlnTask* task)
     table = fclBankTable(gFclBankManager);
     for (node = gFclBankManager->list.head; node != 0; node = next) {
         next = node->next;
-        if (FUN_003cf6c0(node) == -1) {
+        if (fclBankManagerAllocBank(node) == -1) {
             printf(gFclBankAssertFormat, "fclBankManager.c", 0x279);
             printf("No Bank!!!\n");
             H_Dbprt_FmtLog("No Bank!!!\n");
@@ -136,7 +136,7 @@ void* fclBankManagerUpdateTask(KwlnTask* task)
                 if ((slot->flags & 0x200) != 0) {
                     if ((slot->flags & 8) != 0) {
                         slot->flags &= ~0x200;
-                    } else if (FUN_003cfac0(slot) != 0) {
+                    } else if (fclBankManagerCloseSameSide(slot) != 0) {
                         printf(gFclBankAssertFormat, "fclBankManager.c", 0x298);
                         printf("OPEN\n");
                         H_Dbprt_FmtLog("OPEN\n");
@@ -181,7 +181,7 @@ void* fclBankManagerUpdateTask(KwlnTask* task)
         }
         slot++;
     }
-    FUN_003cfb50();
+    fclBankManagerUpdateSlots();
     return NULL;
 }
 #pragma opt_loop_invariants off
@@ -275,7 +275,7 @@ void fclCombineDestroy(void)
 
     if (gFclCombineContext != 0) {
         work = FUN_003c5460(gFclCombineContext);
-        FUN_0040e360();
+        fclSpritePackDestroy();
         FUN_003c77a0();
         if (work->packageRequest != 0) {
             H_Cdvd_Destroy(work->packageRequest);
@@ -303,7 +303,7 @@ s32 fclCombineUpdateContext(void)
 
     if (FUN_003c5490(gFclCombineContext) != 0) {
         work = FUN_003c5460(gFclCombineContext);
-        FUN_0040e360();
+        fclSpritePackDestroy();
         FUN_003c77a0();
         if (work->packageRequest != 0) {
             H_Cdvd_Destroy(work->packageRequest);
@@ -459,59 +459,59 @@ void fclCombineDrawScreenPanel(FclPanelStream* stream, void* payload, void* cont
     case 0:
         if ((work->flags & 2) == 0) {
             s16 baseAlpha = alpha;
-            FUN_0040e3f0(x, y, 100.0f, baseAlpha, 95, 0, 0, 0, 0.0f, 2.5f, 2.5f);
-            FUN_0040e3c0(x, y, 100.0f, baseAlpha, 25, 0);
+            fclDrawPackSpriteEx(x, y, 100.0f, baseAlpha, 95, 0, 0, 0, 0.0f, 2.5f, 2.5f);
+            fclDrawPackSprite(x, y, 100.0f, baseAlpha, 25, 0);
         }
         break;
     case 1:
         if ((work->flags & 2) == 0) {
-            FUN_0040e3c0(x, y, 0.0f, alpha, 96, 0);
+            fclDrawPackSprite(x, y, 0.0f, alpha, 96, 0);
         }
         break;
     case 2:
         if ((work->flags & 2) != 0) {
-            FUN_0040e3c0(x, y, 0.0f, alpha, 0, 0);
+            fclDrawPackSprite(x, y, 0.0f, alpha, 0, 0);
         }
         break;
     case 3:
         if ((work->flags & 2) != 0) {
-            FUN_0040e3c0(x, y, 0.0f, alpha, 1, 0);
+            fclDrawPackSprite(x, y, 0.0f, alpha, 1, 0);
         }
         break;
     case 4:
         if ((work->flags & 2) != 0) {
-            FUN_0040e3c0(x + 498, y + 412, 0.0f, alpha, sprites[0], 0);
-            FUN_0040e3c0(x + 567, y + 412, 0.0f, alpha, sprites[1], 0);
+            fclDrawPackSprite(x + 498, y + 412, 0.0f, alpha, sprites[0], 0);
+            fclDrawPackSprite(x + 567, y + 412, 0.0f, alpha, sprites[1], 0);
         }
         break;
     case 5:
         if ((work->flags & 2) != 0) {
-            FUN_0040e3c0(x + 357, y + 415, 0.0f, alpha, sprites[2], 0);
-            FUN_0040e3c0(x + 498, y + 412, 0.0f, alpha, sprites[0], 0);
-            FUN_0040e3c0(x + 567, y + 412, 0.0f, alpha, sprites[1], 0);
+            fclDrawPackSprite(x + 357, y + 415, 0.0f, alpha, sprites[2], 0);
+            fclDrawPackSprite(x + 498, y + 412, 0.0f, alpha, sprites[0], 0);
+            fclDrawPackSprite(x + 567, y + 412, 0.0f, alpha, sprites[1], 0);
         }
         break;
     case 6:
         if ((work->flags & 2) != 0) {
-            FUN_0040e3c0(x + 498, y + 412, 0.0f, alpha, sprites[0], 0);
-            FUN_0040e3c0(x + 567, y + 412, 0.0f, alpha, sprites[1], 0);
+            fclDrawPackSprite(x + 498, y + 412, 0.0f, alpha, sprites[0], 0);
+            fclDrawPackSprite(x + 567, y + 412, 0.0f, alpha, sprites[1], 0);
         }
         break;
     case 7:
         if ((work->flags & 2) != 0) {
-            FUN_0040e3c0(x + 495, y + 409, 0.0f, alpha, sprites[0], 0);
-            FUN_0040e3c0(x + 563, y + 409, 0.0f, alpha, sprites[1], 0);
+            fclDrawPackSprite(x + 495, y + 409, 0.0f, alpha, sprites[0], 0);
+            fclDrawPackSprite(x + 563, y + 409, 0.0f, alpha, sprites[1], 0);
         }
         break;
     case 8:
         if ((work->flags & 2) != 0) {
-            FUN_0040e3c0(x + 563, y + 409, 0.0f, alpha, sprites[1], 0);
+            fclDrawPackSprite(x + 563, y + 409, 0.0f, alpha, sprites[1], 0);
         }
         break;
     case 9:
         if ((work->flags & 2) != 0) {
-            FUN_0040e3c0(x + 495, y + 409, 0.0f, alpha, sprites[0], 0);
-            FUN_0040e3c0(x + 563, y + 409, 0.0f, alpha, sprites[1], 0);
+            fclDrawPackSprite(x + 495, y + 409, 0.0f, alpha, sprites[0], 0);
+            fclDrawPackSprite(x + 563, y + 409, 0.0f, alpha, sprites[1], 0);
         }
         break;
     }

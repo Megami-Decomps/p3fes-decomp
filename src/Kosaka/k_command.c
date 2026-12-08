@@ -954,7 +954,7 @@ u32 FUN_001C3CD0()
     fclMiscOrStateFlags(1);
     script = scrGetCurrent();
     fclMiscSetBmdSource(script->msgContentHeader);
-    FUN_003c8de0(resourceId, value, 0, 0);
+    fclMiscQueueRequest(resourceId, value, 0, 0);
 
     return true;
 }

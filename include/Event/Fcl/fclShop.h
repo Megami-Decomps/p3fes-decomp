@@ -16,20 +16,19 @@ typedef struct FclCdvdRequest {
 // Shop main state. It is the user data of the shop's nm sequence manager and owns one node per sub screen.
 typedef struct FclShopMain
 {
-    s32 mode;          // 0x00. Selects which sub screens run (4, 8, ...)
+    s32 mode;          // 0x00. Facility: 0 police box, 1 Be Blue V, 2 pharmacy, 3 company, 4 Shinshoudo Antiques, 5 souvenir, 6 lot, 7 Velvet Room fusion, 8 Elizabeth counter
     s32 state;         // 0x04. Shop phase; selects which item list to show
     u32 flags;         // 0x08
     u32 unk_0c;        // 0x0c
-    NmNode* nodes[16]; // 0x10. Node of each sub screen, indexed by node kind - 1
+    NmNode* nodes[16]; // 0x10. Node of each sub screen, indexed by node kind - 1: 0 ROOT, 1 BUY, 2 SELL, 3 TALK, 5 TRADE, 6 ARMSCOMBINE, 7 QUEST, 8 QUESTCANCEL, 9 BOOK, 10 BOOKREGIST, 11 HELP, 12 BG, 13 MONEY, 14 SUBTITLE, 15 LOAD (4 is unused)
     u8 unk_50[8];      // 0x50
     HCdvd *cdvdHandle; // 0x58
     void *package;     // 0x5c. Loaded data of cdvdHandle
-    FclCdvdRequest requests[2]; // 0x60
-    u8 unk_70[0x10];   // 0x70
+    FclCdvdRequest messageFiles[4]; // 0x60. The load schedule's message files (msg_<shop>.bmd, msg_quest.bmd, datMyth.bmd), slot = step minor
     KwlnTask* task;    // 0x80. Main shop task
-    KwlnTask* effect;  // 0x84. Task the effect nodes drive
+    KwlnTask* statusTask;  // 0x84. psStatus task of the antique (facility 3) / compendium (facility 4) Persona pane
     u16 unk_88;        // 0x88
-    s16 selectedLink;  // 0x8a
+    s16 selectedRequestId;  // 0x8a. Id of the request record the player chose in the quest list
     s16 links[4];     // 0x8c
     KwlnTask *rankUp;  // 0x94
     FclPanelStream* result; // 0x98
@@ -51,8 +50,8 @@ typedef struct FclShopRootWork
     s32 result;                 // 0x00
     u32 flags;                  // 0x04
     s32 phase;                  // 0x08. 0 until the handles are up, 1 once running
-    FclShopHandles* handles;    // 0x0c. Handles of the list the node drives
-    FclShopResultTask* task;    // 0x10. Result stream and task pair it started
+    FclShopMenu* handles;    // 0x0c. Handles of the list the node drives
+    FclRowMenu* task;    // 0x10. Result stream and task pair it started
     u32 unk_14;                 // 0x14
 } FclShopRootWork;
 
@@ -148,9 +147,9 @@ typedef struct FclShopListRow
     u8 unk_0c[2];    // 0x0c
     s16 count;       // 0x0e. Number owned
     u8 unk_10[4];    // 0x10
-    s16 costItem1;   // 0x14. First item the trade takes from the player (FUN_003ebcb0 calls FUN_003f1720(costItem1, -costAmount1) after giving the row's item id once)
+    s16 costItem1;   // 0x14. First item the trade takes from the player (fclShopTradeNodeUpdate calls fclShopAddItem(costItem1, -costAmount1) after giving the row's item id once)
     s16 costAmount1; // 0x16. Amount of costItem1 taken
-    s16 costItem2;   // 0x18. Second item the trade takes (FUN_003f1720(costItem2, -costAmount2))
+    s16 costItem2;   // 0x18. Second item the trade takes (fclShopAddItem(costItem2, -costAmount2))
     s16 costAmount2; // 0x1a. Amount of costItem2 taken
 } FclShopListRow;
 

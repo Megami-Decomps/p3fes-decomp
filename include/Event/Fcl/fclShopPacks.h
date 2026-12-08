@@ -32,16 +32,16 @@ typedef struct FclShopSpritePack
     struct MaestroBlobNode* setStorage[1]; // 0x14
 } FclShopSpritePack;
 struct HCdvd;
-void FUN_0040e300(const FclShopSpritePackFile *file, struct HCdvd *request);
-void FUN_0040e360(void);
+void fclSpritePackInit(const FclShopSpritePackFile *file, struct HCdvd *request);
+void fclSpritePackDestroy(void);
 u32 FUN_0040e390(void);
-u32 FUN_0040e4f0(FclShopSpritePack *pack);
+u32 fclSpritePackLoadSets(FclShopSpritePack *pack);
 const FclShopSpritePackFile* FUN_003efed0(s32 curveKind);
 const FclShopSpritePackFile* FUN_003efef0(void);
 extern const FclShopSpritePackFile gMcSpritePackFile; /* 006a99c0: the tenth pack file, after the nine shop packs */
 
 typedef void (*FclShopFontCallback)(s32 x, s32 y, f32 depth, u32 color, s32 palette, s32 glyph, s32 index, s32 length, void *userData);
-u32 FUN_0040ec50(s32 x, s32 y, f32 depth, u32 color, s32 palette, const char* text,
+u32 fclDrawSpriteDrawNumberText(s32 x, s32 y, f32 depth, u32 color, s32 palette, const char* text,
                  u32 flags, s32 spacing, FclShopFontCallback draw, void *userData);
 
 #endif

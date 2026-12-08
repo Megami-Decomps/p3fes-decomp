@@ -2257,7 +2257,7 @@ void fclCombineListPlayPanelGroup(FclList *work,u32 group,u32 phase)
 
 /* Plays the enter/exit motion of one panel (0-7) of a row menu (Igor's TALK topics, Elizabeth's request menus). */
 // FUN_003D9820
-void fclRowMenuPlayPanel(FclShopResultTask *menu,u32 panel,u32 phase)
+void fclRowMenuPlayPanel(FclRowMenu *menu,u32 panel,u32 phase)
 {
   int index;
   FclPanelNode *result;

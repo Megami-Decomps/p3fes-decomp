@@ -1431,7 +1431,7 @@ void h_campStatusDrawPanelFrame(s16 pcId, CampVec2 position, s32 alpha)
     func_001159f0(inheritedSprite, gCampResources[CAMP_ATLAS_STATUS_FOOTER], 0x22, expX, footerY, (u8)footerAlpha, 100.0f);
     sprintf(text, "%d", (s32)datGetExpUntilNextLevel(pcId));
     // Retail reads footer.x, not footer.y, for the text Y at 001279c4.
-    FUN_0040eb50((s32)expX, (s32)(2.0f + (339.0f + footer.x)), 100.0f,
+    fclDrawNumber((s32)expX, (s32)(2.0f + (339.0f + footer.x)), 100.0f,
                  (u8)inverseAlpha, 4, text, 1);
 }
 #pragma pop
@@ -2321,7 +2321,7 @@ void h_campStatusDrawTransition(CampVec2 position, f32 scale, DatPersonaWork* pe
         current = datPersonaGetExp(persona);
         sprintf(text, "%d", fade - current);
     }
-    FUN_0040eb50((s32)textX, (s32)textY, scale, (u8)inverseAlpha, 4, text, 1);
+    fclDrawNumber((s32)textX, (s32)textY, scale, (u8)inverseAlpha, 4, text, 1);
 }
 #pragma pop
 
@@ -2441,7 +2441,7 @@ void h_campStatusDrawEntering(CampVec2 position, f32 scale, void* personaData, s
         current = datPersonaGetExp(persona);
         sprintf(text, "%d", value - current);
     }
-    FUN_0040eb50((s32)textX, (s32)textY, scale, (u8)inverseAlpha, 4, text, 1);
+    fclDrawNumber((s32)textX, (s32)textY, scale, (u8)inverseAlpha, 4, text, 1);
 }
 #pragma pop
 /* measured: h_campStatusDrawSteady nd 1254 -> 0 (1,692 bytes) with the settings of the matched sibling
@@ -2552,7 +2552,7 @@ void h_campStatusDrawSteady(CampVec2 position, f32 scale, void* personaData, s32
         current = datPersonaGetExp(persona);
         sprintf(text, "%d", value - current);
     }
-    FUN_0040eb50((s32)textX, (s32)textY, scale, (u8)inverseAlpha, 4, text, 1);
+    fclDrawNumber((s32)textX, (s32)textY, scale, (u8)inverseAlpha, 4, text, 1);
 }
 #pragma pop
 
@@ -2657,7 +2657,7 @@ void FUN_0012b300(CampVec2 position, f32 scale, DatPersonaWork* persona, s32 alp
         current = datPersonaGetExp(persona);
         sprintf(text, "%d", value - current);
     }
-    FUN_0040eb50((s32)textX, (s32)textY, scale, (u8)inverseAlpha, 4, text, 1);
+    fclDrawNumber((s32)textX, (s32)textY, scale, (u8)inverseAlpha, 4, text, 1);
 }
 #pragma pop
 
@@ -2747,7 +2747,7 @@ void FUN_0012b860(CampVec2 position, f32 scale, const CampStatPreview* preview,
         s32 currentExp = datPersonaGetExp(persona);
         sprintf(text, "%d", threshold - currentExp);
     }
-    FUN_0040eb50((s32)textX, (s32)textY, scale, (u8)inverseAlpha, 4, text, 1);
+    fclDrawNumber((s32)textX, (s32)textY, scale, (u8)inverseAlpha, 4, text, 1);
 }
 
 /* measured: FUN_0012bce0 nd 423 -> 0 with opt_pulloutconstants off (each 25.0f stays at its use); the
@@ -2797,7 +2797,7 @@ void FUN_0012bce0(CampVec2 position, f32 scale, void* unused,
         current = datPersonaGetExp(persona);
         sprintf(text, "%d", value - current);
     }
-    FUN_0040eb50((s32)textX, (s32)textY, scale, (u8)inverseAlpha, 4, text, 1);
+    fclDrawNumber((s32)textX, (s32)textY, scale, (u8)inverseAlpha, 4, text, 1);
 }
 #pragma pop
 
@@ -2887,7 +2887,7 @@ void FUN_0012bfb0(CampVec2 position, f32 scale, const CampStatPreview* preview,
         s32 currentExp = datPersonaGetExp(persona);
         sprintf(text, "%d", threshold - currentExp);
     }
-    FUN_0040eb50((s32)textX, (s32)textY, scale, (u8)inverseAlpha, 4, text, 1);
+    fclDrawNumber((s32)textX, (s32)textY, scale, (u8)inverseAlpha, 4, text, 1);
 }
 
 /* opt_propagation off: default nd5937/7952B -> off nd5895/7772B; retained. */

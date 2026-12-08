@@ -87,16 +87,16 @@ void bpPersonaLoad(u32 persona)
     work->persona = (u16)persona;
     message = datPersonaGetHeroPersonaById(persona);
     work->window = psStatusStart(0, 0, 5, 0);
-    fclMisc003c9b00(work->window, message, 0);
-    fclMesWindowSetUserData(work->window, -1);
+    psStatusSetPreview(work->window, message, 0);
+    psStatusSetPersonaTint(work->window, -1);
     psStatusSetStateON(work->window, 8);
     if ((u16)datPersonaCountHeroPersonas() > 1)
     {
-        FUN_003c9e00(work->window, 1);
+        psStatusSetLabelMode(work->window, 1);
     }
     else
     {
-        FUN_003c9e00(work->window, 0);
+        psStatusSetLabelMode(work->window, 0);
     }
     work->flags |= 2;
     work->flags |= 1;
@@ -122,7 +122,7 @@ void bpPersonaSetPersona(u32 persona)
     K_ASSERT(sBpPersona->persona != (u16)persona, 0x5c);
     work->persona = persona;
     message = datPersonaGetHeroPersonaById(persona);
-    fclMisc003c9b00(work->window, message, 0);
+    psStatusSetPreview(work->window, message, 0);
     work->flags |= 2;
 }
 
@@ -144,7 +144,7 @@ void bpPersonaUpdate(void)
 
     K_ASSERT(sBpPersona != NULL, 0x24);
     work = sBpPersona;
-    if ((~work->flags & 1) == 0 && (work->flags & 2) != 0 && fclMisc003c9ab0(work->window) != 0) {
+    if ((~work->flags & 1) == 0 && (work->flags & 2) != 0 && psStatusIsLoaded(work->window) != 0) {
         work->flags &= 0xfffffffd;
     }
 }

@@ -2069,11 +2069,11 @@ void FUN_00156F80(CampMenuDrawItem* item, MaestroBlobNode** resources, s32 mode,
             slot = datGetRequestSlotValue(row);
             if (slot != NULL) {
                 if (selected == row) {
-                    if (FUN_00403380(*slot) == 2) {
+                    if (fclShopGetRequestState(*slot) == 2) {
                         func_001159f0(inheritedParent, resources[0], 0xa3, 540.0f + item->x - 60.0f,
                                       101.0f + item->y + (f32)(row * 35) - 108.0f, item->alpha, item->scale);
                     } else {
-                        requiredCount = (s16)FUN_00403800(*slot);
+                        requiredCount = (s16)fclShopGetRequestEndMonth(*slot);
                         if (requiredCount != 0) {
                             if (requiredCount >= 10) {
                                 func_00115bc0(inheritedParent, H_Maestro_001120a0(1),
@@ -2087,7 +2087,7 @@ void FUN_00156F80(CampMenuDrawItem* item, MaestroBlobNode** resources, s32 mode,
                             func_00115bc0(inheritedParent, resources[0], 0x24, (f32)575 + item->x - 60.0f,
                                           item->y + (f32)(row * 35), item->alpha, 0xff, 0xbe, 0x5f,
                                           item->scale);
-                            ownedCount = (s16)FUN_00403830(*slot);
+                            ownedCount = (s16)fclShopGetRequestEndDay(*slot);
                             if (ownedCount >= 10) {
                                 func_00115bc0(inheritedParent, H_Maestro_001120a0(1), ownedCount / 10 + 0xb,
                                               (f32)586 + item->x - 60.0f, item->y + (f32)(row * 35),
@@ -2137,11 +2137,11 @@ void FUN_00156F80(CampMenuDrawItem* item, MaestroBlobNode** resources, s32 mode,
                                     rowTextShade, 1, 6, slotId);
                     }
                 } else {
-                    if (FUN_00403380(*slot) == 2) {
+                    if (fclShopGetRequestState(*slot) == 2) {
                         func_001159f0(inheritedParent, resources[0], 0xa3, 540.0f + item->x - 60.0f,
                                       101.0f + item->y + (f32)(row * 35) - 108.0f, item->alpha, item->scale);
                     } else {
-                        requiredCount = (s16)FUN_00403800(*slot);
+                        requiredCount = (s16)fclShopGetRequestEndMonth(*slot);
                         if (requiredCount != 0) {
                             if (requiredCount >= 10) {
                                 func_001159f0(inheritedParent, H_Maestro_001120a0(2),
@@ -2154,7 +2154,7 @@ void FUN_00156F80(CampMenuDrawItem* item, MaestroBlobNode** resources, s32 mode,
                                           (u8)(255.0f - 0.6f * (f32)(s32)(0xffU - item->alpha)), item->scale);
                             func_001159f0(inheritedParent, resources[0], 0x23, (f32)575 + item->x - 60.0f,
                                           item->y + (f32)(row * 35), item->alpha, item->scale);
-                            ownedCount = (s16)FUN_00403830(*slot);
+                            ownedCount = (s16)fclShopGetRequestEndDay(*slot);
                             if (ownedCount >= 10) {
                                 func_001159f0(inheritedParent, H_Maestro_001120a0(2), ownedCount / 10 + 0xb,
                                               (f32)586 + item->x - 60.0f, item->y + (f32)(row * 35),
@@ -2263,7 +2263,7 @@ void FUN_00156F80(CampMenuDrawItem* item, MaestroBlobNode** resources, s32 mode,
             }
             break;
         } else {
-            reward = FUN_00403880(*slot);
+            reward = fclShopGetRequestReward(*slot);
             switch (reward->kind) {
             case 0: {
                 switch (datGetItemCategory(reward->value.item.id)) {
@@ -2355,7 +2355,7 @@ void FUN_00156F80(CampMenuDrawItem* item, MaestroBlobNode** resources, s32 mode,
                 x = (119.0f + item->x) - 119.0f;
                 y = (346.0f + item->y) - 333.0f;
                 sprintf(text, "%7d", value);
-                width = FUN_0040eb50((s32)x, (s32)y, item->scale, (u8)(255 - item->alpha), 3, text, 8);
+                width = fclDrawNumber((s32)x, (s32)y, item->scale, (u8)(255 - item->alpha), 3, text, 8);
                 func_001159f0(inheritedParent, resources[0], 0x35, 3.0f + (x + (f32)width),
                               340.0f + item->y - 333.0f, item->alpha, item->scale);
                 break;

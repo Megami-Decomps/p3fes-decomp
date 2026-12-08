@@ -15,23 +15,23 @@
  * argument order below is the order the callers evaluate them in. */
 
 /* Draw one sprite of the shop sprite sheet at (x, y). */
-void FUN_0040e3c0(s32 x, s32 y, f32 depth, u8 alpha, s32 spriteId, s32 flags);
+void fclDrawPackSprite(s32 x, s32 y, f32 depth, u8 alpha, s32 entryIndex, s32 frameOffset);
 
 /* Draw one sprite with an origin, rotation and independent scale. */
-void FUN_0040e3f0(s32 x, s32 y, f32 depth, u8 alpha, s32 spriteId, s32 flags,
+void fclDrawPackSpriteEx(s32 x, s32 y, f32 depth, u8 alpha, s32 entryIndex, s32 frameOffset,
                   s32 originX, s32 originY, f32 rotation, f32 scaleX, f32 scaleY);
 
 /* Fill a rectangle with a colour. */
-void FUN_0040d5e0(s32 x, s32 y, f32 depth, s32 width, s32 height, u32 color);
+void fclDrawRect(s32 x, s32 y, f32 depth, s32 width, s32 height, u32 color);
 
 /* Draw a triangle of three radii around (x, y), turned by angleDegrees. */
-void FUN_0040dcc0(s32 x, s32 y, f32 depth, s32 firstRadius, s32 secondRadius, s32 thirdRadius, u32 color, s32 angleDegrees, s32 preserveState);
+void fclDrawTriangle(s32 x, s32 y, f32 depth, s32 firstRadius, s32 secondRadius, s32 thirdRadius, u32 color, s32 angleDegrees, s32 preserveState);
 
 /* Draw a string field through a glyph callback (the shop and memory-card lists). */
 s32 FUN_0040ec20(s32 x, s32 y, f32 depth, u32 color, s32 palette, const char* text, u32 flags, s32 spacing, FclShopFontCallback callback);
 
 /* Draw a number or string field at a fixed width. */
-s32 FUN_0040eb50(s32 x, s32 y, f32 depth, u8 color, s32 font, const void *text, s32 width);
+s32 fclDrawNumber(s32 x, s32 y, f32 depth, u8 color, s32 font, const void *text, s32 flags);
 s32 FUN_0040ebc0(s32 x, s32 y, f32 depth, s32 color, s32 font, const void *text, s32 width);
 
 #endif

@@ -928,7 +928,7 @@ void* mcUpdateProcTask(KwlnTask* task)
             break;
         case 3:
             work->state = 4;
-            FUN_0040e300(FUN_003efef0(), 0);
+            fclSpritePackInit(FUN_003efef0(), 0);
         case 4:
             if (FUN_0040e390() != 0)
             {
@@ -1006,7 +1006,7 @@ void mcDestroyProcTask(KwlnTask* task)
     {
         H_Cdvd_Destroy(work->cdvd);
     }
-    FUN_0040e360();
+    fclSpritePackDestroy();
     FUN_004202e0(work);
 }
 
@@ -1098,12 +1098,12 @@ void FUN_0041eca0(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* nod
     {
         payload->unk_04 = 10;
     }
-    FUN_0040e3c0(0, 0, 0.0f, alpha, 6, 0);
-    FUN_0040e3c0(0, 0, 0.0f, alpha, 7, 0);
-    FUN_0040e3c0(0, 0, 0.0f, left, 7, 2);
-    FUN_0040e3c0(0, 0, 0.0f, alpha, 8, 0);
-    FUN_0040e3c0(0, 0, 0.0f, alpha, 9, 0);
-    FUN_0040e3c0(0, 0, 0.0f, right, 9, 2);
+    fclDrawPackSprite(0, 0, 0.0f, alpha, 6, 0);
+    fclDrawPackSprite(0, 0, 0.0f, alpha, 7, 0);
+    fclDrawPackSprite(0, 0, 0.0f, left, 7, 2);
+    fclDrawPackSprite(0, 0, 0.0f, alpha, 8, 0);
+    fclDrawPackSprite(0, 0, 0.0f, alpha, 9, 0);
+    fclDrawPackSprite(0, 0, 0.0f, right, 9, 2);
 }
 
 // FUN_0041EF40
@@ -1147,7 +1147,7 @@ void FUN_0041ef40(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* nod
             alpha = (f32)alpha * (255.0f * wave) / 255.0f;
         }
     }
-    FUN_0040e3f0(x, y + 0xfa, 0.0f, alpha, 5, 0, 0, 0, -90.0f, 1.0f, 1.0f);
+    fclDrawPackSpriteEx(x, y + 0xfa, 0.0f, alpha, 5, 0, 0, 0, -90.0f, 1.0f, 1.0f);
     phase = payload->frame;
     if (phase >= 40)
     {
@@ -1168,7 +1168,7 @@ void FUN_0041ef40(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* nod
             alpha = (f32)alpha * (255.0f * wave) / 255.0f;
         }
     }
-    FUN_0040e3f0(x, y + 0xfa, 0.0f, alpha, 2, 0, 0, 0, -90.0f, 1.0f, 1.0f);
+    fclDrawPackSpriteEx(x, y + 0xfa, 0.0f, alpha, 2, 0, 0, 0, -90.0f, 1.0f, 1.0f);
 }
 
 /* The search is `for (i = 1; i < count; i++)` with the fallback row after the loop, which retail reaches by falling out of the loop and skips with a jump
@@ -1222,23 +1222,23 @@ void FUN_0041f370(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32
     {
         shade = 0.5f * (f32)alpha;
     }
-    FUN_0040e3c0(x, y, 0.0f, alpha, selected * 2 + 0x18, 0);
-    FUN_0040e3c0(x, y, 0.0f, alpha, selected * 2 + 0x15, index);
-    FUN_0040e3c0(x, y, 0.0f, alpha, selected * 2 + 0x28, 0);
+    fclDrawPackSprite(x, y, 0.0f, alpha, selected * 2 + 0x18, 0);
+    fclDrawPackSprite(x, y, 0.0f, alpha, selected * 2 + 0x15, index);
+    fclDrawPackSprite(x, y, 0.0f, alpha, selected * 2 + 0x28, 0);
     if (slot->flag != 0)
     {
-        FUN_0040e3c0(x, y, 0.0f, alpha, selected + 0x32, 0);
+        fclDrawPackSprite(x, y, 0.0f, alpha, selected + 0x32, 0);
     }
-    FUN_0040e3c0(x, y, 0.0f, alpha, 0x1b, 0);
-    FUN_0040e3c0(x - 2, y, 0.0f, shade, selected + 0x1e, 0);
+    fclDrawPackSprite(x, y, 0.0f, alpha, 0x1b, 0);
+    fclDrawPackSprite(x - 2, y, 0.0f, shade, selected + 0x1e, 0);
     sprintf(text, "%d", month);
     color = (shade & 0xff) | 0xffffff00;
     FUN_0040ec20(x + 0x79, y + 0xe, 0.0f, color, selected, text, 2, 0x10, (FclShopFontCallback)FUN_0041c140);
     sprintf(text, "%d", day);
     FUN_0040ec20(x + 0xa9, y + 0xe, 0.0f, color, selected, text, 2, 0x10, (FclShopFontCallback)FUN_0041c140);
-    FUN_0040e3c0(x - 0x25, y, 0.0f, shade, selected + 0x22, 0);
-    FUN_0040e3c0(x - 0x25, y, 0.0f, shade, selected + 0x26, week);
-    FUN_0040e3c0(x - 0x25, y, 0.0f, shade, selected + 0x24, 0);
+    fclDrawPackSprite(x - 0x25, y, 0.0f, shade, selected + 0x22, 0);
+    fclDrawPackSprite(x - 0x25, y, 0.0f, shade, selected + 0x26, week);
+    fclDrawPackSprite(x - 0x25, y, 0.0f, shade, selected + 0x24, 0);
     locationB = slot->locationB;
     locationA = slot->locationA;
     rows = gMcLocationRows;
@@ -1255,28 +1255,28 @@ void FUN_0041f370(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32
 located:
     nameColor = shade | 0xffffff00;
     FUN_003b2cb0(x + 0xf4, y + 4, 0.0f, nameColor, (s8)ids[selected], 1, name, 0, 0);
-    FUN_0040e3c0(x, y, 0.0f, shade, 0x2b, 0);
+    fclDrawPackSprite(x, y, 0.0f, shade, 0x2b, 0);
     sprintf(text, "%d", slot->level);
     color = (shade & 0xff) | 0xffffff00;
     FUN_0040ec20(x + 0x9b, y + 0x2d, 0.0f, color, 0, text, 2, 0x10, (FclShopFontCallback)FUN_0041c140);
     FUN_003b2f90(x + 0xbc, y + 0x1f, 0.0f, nameColor, 5, 0, slot->name, 1, -1);
-    FUN_0040e3c0(x, y, 0.0f, shade, 0x2c, 0);
-    FUN_0040e3c0(x, y, 0.0f, shade, 0x2d, 0);
+    fclDrawPackSprite(x, y, 0.0f, shade, 0x2c, 0);
+    fclDrawPackSprite(x, y, 0.0f, shade, 0x2d, 0);
     sprintf(text, "%d", hours);
     FUN_0040ec20(x + 0x119, y + 0x3f, 0.0f, color, 0, text, 1, 0x10, (FclShopFontCallback)FUN_0041c140);
-    FUN_0040e3c0(x - 0xc, y, 0.0f, shade, 0x2e, 0);
+    fclDrawPackSprite(x - 0xc, y, 0.0f, shade, 0x2e, 0);
     sprintf(text, "%d", minutes);
     FUN_0040ec20(x + 0x15a, y + 0x3f, 0.0f, color, 0, text, 1, 0x10, (FclShopFontCallback)FUN_0041c140);
     switch (slot->mode)
     {
         case 0:
-            FUN_0040e3c0(x, y, 0.0f, shade, 0x2f, 0);
+            fclDrawPackSprite(x, y, 0.0f, shade, 0x2f, 0);
             break;
         case 1:
-            FUN_0040e3c0(x, y, 0.0f, shade, 0x30, 0);
+            fclDrawPackSprite(x, y, 0.0f, shade, 0x30, 0);
             break;
         default:
-            FUN_0040e3c0(x, y, 0.0f, shade, 0x3b, 0);
+            fclDrawPackSprite(x, y, 0.0f, shade, 0x3b, 0);
             break;
     }
 }
@@ -1309,29 +1309,29 @@ void FUN_0041f940(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32
     minutes = slot->playFrames / 1800 % 60;
     left = x + 0x104;
     shade = 0.5f * (f32)alpha;
-    FUN_0040e3c0(x, y, 0.0f, alpha, selected + 0x19, 0);
-    FUN_0040e3c0(x, y, 0.0f, alpha, selected + 0x16, index);
-    FUN_0040e3c0(x, y, 0.0f, alpha, selected + 0x29, 0);
-    FUN_0040e3c0(x, y, 0.0f, alpha, selected + 0x32, 0);
-    FUN_0040e3c0(x, y, 0.0f, alpha, 0x34, selected);
-    FUN_0040e3c0(left - 2, y, 0.0f, shade, selected + 0x1e, 0);
+    fclDrawPackSprite(x, y, 0.0f, alpha, selected + 0x19, 0);
+    fclDrawPackSprite(x, y, 0.0f, alpha, selected + 0x16, index);
+    fclDrawPackSprite(x, y, 0.0f, alpha, selected + 0x29, 0);
+    fclDrawPackSprite(x, y, 0.0f, alpha, selected + 0x32, 0);
+    fclDrawPackSprite(x, y, 0.0f, alpha, 0x34, selected);
+    fclDrawPackSprite(left - 2, y, 0.0f, shade, selected + 0x1e, 0);
     sprintf(text, "%d", month);
     color = (shade & 0xff) | 0xffffff00;
     FUN_0040ec20(left + 0x79, y + 0xe, 0.0f, color, selected, text, 2, 0x10, (FclShopFontCallback)FUN_0041c140);
-    FUN_0040e3c0(left, y, 0.0f, shade, selected + 0x20, 0);
+    fclDrawPackSprite(left, y, 0.0f, shade, selected + 0x20, 0);
     sprintf(text, "%d", day);
     FUN_0040ec20(left + 0xa9, y + 0xe, 0.0f, color, selected, text, 2, 0x10, (FclShopFontCallback)FUN_0041c140);
-    FUN_0040e3c0(left - 0x25, y, 0.0f, shade, selected + 0x22, 0);
-    FUN_0040e3c0(left - 0x25, y, 0.0f, shade, selected + 0x26, week);
-    FUN_0040e3c0(left - 0x25, y, 0.0f, shade, selected + 0x24, 0);
-    FUN_0040e3c0(x, y, 0.0f, shade, 0x2b, 0);
+    fclDrawPackSprite(left - 0x25, y, 0.0f, shade, selected + 0x22, 0);
+    fclDrawPackSprite(left - 0x25, y, 0.0f, shade, selected + 0x26, week);
+    fclDrawPackSprite(left - 0x25, y, 0.0f, shade, selected + 0x24, 0);
+    fclDrawPackSprite(x, y, 0.0f, shade, 0x2b, 0);
     sprintf(text, "%d", slot->level);
     FUN_0040ec20(x + 0x9b, y + 0x2d, 0.0f, color, 0, text, 2, 0x10, (FclShopFontCallback)FUN_0041c140);
-    FUN_0040e3c0(x, y, 0.0f, shade, 0x2c, 0);
-    FUN_0040e3c0(x, y, 0.0f, shade, 0x2d, 0);
+    fclDrawPackSprite(x, y, 0.0f, shade, 0x2c, 0);
+    fclDrawPackSprite(x, y, 0.0f, shade, 0x2d, 0);
     sprintf(text, "%d", hours);
     FUN_0040ec20(x + 0x119, y + 0x3f, 0.0f, color, 0, text, 1, 0x10, (FclShopFontCallback)FUN_0041c140);
-    FUN_0040e3c0(x - 0xc, y, 0.0f, shade, 0x2e, 0);
+    fclDrawPackSprite(x - 0xc, y, 0.0f, shade, 0x2e, 0);
     sprintf(text, "%d", minutes);
     FUN_0040ec20(x + 0x15a, y + 0x3f, 0.0f, color, 0, text, 1, 0x10, (FclShopFontCallback)FUN_0041c140);
 }
@@ -1364,11 +1364,11 @@ void FUN_0041fd90(s32 x, s32 y, u32 alpha, void* contextArg, void* nodeArg)
         FUN_0041f370(x, y, alpha, context, node, selected);
         return;
     }
-    FUN_0040e3c0(x, y, 0.0f, alpha, selected * 2 + 0x18, 0);
-    FUN_0040e3c0(x, y, 0.0f, alpha, selected * 2 + 0x15, index);
-    FUN_0040e3c0(x, y, 0.0f, alpha, selected * 2 + 0x28, 0);
-    FUN_0040e3c0(x, y, 0.0f, alpha, selected + 0x35, 0);
-    FUN_0040e3c0(x, y, 0.0f, alpha, selected + 0x37, 0);
+    fclDrawPackSprite(x, y, 0.0f, alpha, selected * 2 + 0x18, 0);
+    fclDrawPackSprite(x, y, 0.0f, alpha, selected * 2 + 0x15, index);
+    fclDrawPackSprite(x, y, 0.0f, alpha, selected * 2 + 0x28, 0);
+    fclDrawPackSprite(x, y, 0.0f, alpha, selected + 0x35, 0);
+    fclDrawPackSprite(x, y, 0.0f, alpha, selected + 0x37, 0);
 }
 
 // FUN_0041FF50
@@ -1391,9 +1391,9 @@ void FUN_0041ff50(FclPanelStream* stream, void* nodeArg, void* context)
             case 0:
                 if ((work->flags & 4) != 0)
                 {
-                    FUN_0040e3c0(0, 0, 0.0f, alpha, 0x14, 0);
-                    FUN_0040e3c0(0, 0, 0.0f, alpha, 0x12, 0);
-                    FUN_0040e3c0(0, 0, 0.0f, alpha, 0x13, 0);
+                    fclDrawPackSprite(0, 0, 0.0f, alpha, 0x14, 0);
+                    fclDrawPackSprite(0, 0, 0.0f, alpha, 0x12, 0);
+                    fclDrawPackSprite(0, 0, 0.0f, alpha, 0x13, 0);
                 }
                 break;
             case 1:
@@ -1401,21 +1401,21 @@ void FUN_0041ff50(FclPanelStream* stream, void* nodeArg, void* context)
                 {
                     if ((work->flags & 2) != 0)
                     {
-                        FUN_0040e3c0(0, 0, 0.0f, alpha, 0xd, 0);
-                        FUN_0040e3c0(0, 0, 0.0f, alpha, 0xe, 0);
+                        fclDrawPackSprite(0, 0, 0.0f, alpha, 0xd, 0);
+                        fclDrawPackSprite(0, 0, 0.0f, alpha, 0xe, 0);
                     }
                     else
                     {
-                        FUN_0040e3c0(0, 0, 0.0f, alpha, 0xa, 0);
-                        FUN_0040e3c0(0, 0, 0.0f, alpha, 0xb, 0);
+                        fclDrawPackSprite(0, 0, 0.0f, alpha, 0xa, 0);
+                        fclDrawPackSprite(0, 0, 0.0f, alpha, 0xb, 0);
                     }
                 }
                 break;
             case 2:
                 if ((work->flags & 4) == 0)
                 {
-                    FUN_0040e3c0(0, 0, 0.0f, alpha, 0x10, 0);
-                    FUN_0040e3c0(0, 0, 0.0f, alpha, 0x11, 0);
+                    fclDrawPackSprite(0, 0, 0.0f, alpha, 0x10, 0);
+                    fclDrawPackSprite(0, 0, 0.0f, alpha, 0x11, 0);
                 }
                 break;
             case 3:
@@ -1435,13 +1435,13 @@ void FUN_0041ff50(FclPanelStream* stream, void* nodeArg, void* context)
                     }
                     if ((work->flags & 2) != 0)
                     {
-                        FUN_0040e3f0(x, y + 0xfa, 0.0f, alpha, 3, 0, 0, 0, -90.0f, 1.0f, 1.0f);
-                        FUN_0040e3f0(x, y + 0xfa, 0.0f, alpha, 0, 0, 0, 0, -90.0f, 1.0f, 1.0f);
+                        fclDrawPackSpriteEx(x, y + 0xfa, 0.0f, alpha, 3, 0, 0, 0, -90.0f, 1.0f, 1.0f);
+                        fclDrawPackSpriteEx(x, y + 0xfa, 0.0f, alpha, 0, 0, 0, 0, -90.0f, 1.0f, 1.0f);
                     }
                     else
                     {
-                        FUN_0040e3f0(x, y + 0xfa, 0.0f, alpha, 4, 0, 0, 0, -90.0f, 1.0f, 1.0f);
-                        FUN_0040e3f0(x, y + 0xfa, 0.0f, alpha, 1, 0, 0, 0, -90.0f, 1.0f, 1.0f);
+                        fclDrawPackSpriteEx(x, y + 0xfa, 0.0f, alpha, 4, 0, 0, 0, -90.0f, 1.0f, 1.0f);
+                        fclDrawPackSpriteEx(x, y + 0xfa, 0.0f, alpha, 1, 0, 0, 0, -90.0f, 1.0f, 1.0f);
                     }
                 }
                 break;
@@ -1553,7 +1553,7 @@ void FUN_00420520(McNodeWork* node, s32 kind, s32 mode)
 }
 
 /* The four label ids are passed as `(s8)ids[node->choice][n]` (retail's `lb`, as in FUN_0041f370), and `i = 0` is set ahead of the colour word with the loop
- * written `for (; i < count; i++)`, which is where retail issues the counter's `daddu $s3,$zero,$zero` (6 -> 0). Earlier moves kept: FUN_0040d5e0 takes (x, y, depth, ...)
+ * written `for (; i < count; i++)`, which is where retail issues the counter's `daddu $s3,$zero,$zero` (6 -> 0). Earlier moves kept: fclDrawRect takes (x, y, depth, ...)
  * (retail's `mtc1 $zero` follows the second integer argument), the row index is read once into `slot` for the first two accessors (the third re-reads node->slot, as
  * retail), the kind switch is written `case 2` before `case 1` (retail tests 1 then 2), and `top` holds the half extent before the shade conversion and the top y after it. */
 // FUN_00420A20
@@ -1591,13 +1591,13 @@ void FUN_00420a20(s32 x, s32 y, s32 alpha, McNodeWork* node)
         case 2:
             if (node->choice == 0)
             {
-                FUN_0040d5e0(x + 0xf0, y + 0xb4 + below2, 0.0f, 0x50, 4, (shade & 0xff) | 0xffffff00);
+                fclDrawRect(x + 0xf0, y + 0xb4 + below2, 0.0f, 0x50, 4, (shade & 0xff) | 0xffffff00);
                 FUN_003b2cb0(x + 0xfc, y + 0xb4 + below, 0.0f, color, (s8)ids[node->choice][0], 0, sMcLabelYes, 0, 0);
                 FUN_003b2cb0(x + 0x192, y + 0xb6 + below, 0.0f, shade | 0xffffff00, (s8)ids[node->choice][1], 1, sMcLabelNo, 0, 0);
             }
             else
             {
-                FUN_0040d5e0(x + 0x17c, y + 0xb4 + below2, 0.0f, 0x50, 4, (shade & 0xff) | 0xffffff00);
+                fclDrawRect(x + 0x17c, y + 0xb4 + below2, 0.0f, 0x50, 4, (shade & 0xff) | 0xffffff00);
                 FUN_003b2cb0(x + 0xfc, y + 0xb6 + below, 0.0f, shade | 0xffffff00, (s8)ids[node->choice][0], 1, sMcLabelYes, 0, 0);
                 FUN_003b2cb0(x + 0x192, y + 0xb4 + below, 0.0f, color, (s8)ids[node->choice][1], 0, sMcLabelNo, 0, 0);
             }
@@ -1628,10 +1628,10 @@ void FUN_00420da0(FclPanelStream* stream, void* payload, void* context)
                 switch (work->mode)
                 {
                     case 0:
-                        FUN_0040d5e0(0x54, 0x30, 0.0f, x, y, (alpha & 0xff) | 0x0e8bec00);
+                        fclDrawRect(0x54, 0x30, 0.0f, x, y, (alpha & 0xff) | 0x0e8bec00);
                         break;
                     case 1:
-                        FUN_0040d5e0(0x30, 0x30, 0.0f, x, y, (alpha & 0xff) | 0x0e8bec00);
+                        fclDrawRect(0x30, 0x30, 0.0f, x, y, (alpha & 0xff) | 0x0e8bec00);
                         break;
                 }
                 break;
@@ -1651,10 +1651,10 @@ void FUN_00420da0(FclPanelStream* stream, void* payload, void* context)
                 switch (work->mode)
                 {
                     case 0:
-                        FUN_0040dcc0(x + 0x226, y + 0x17c, 0.0f, 10, 7, 7, alpha | 0xffffff00, 180, 0);
+                        fclDrawTriangle(x + 0x226, y + 0x17c, 0.0f, 10, 7, 7, alpha | 0xffffff00, 180, 0);
                         break;
                     case 1:
-                        FUN_0040dcc0(x + 0x202, y + 0x17c, 0.0f, 10, 7, 7, alpha | 0xffffff00, 180, 0);
+                        fclDrawTriangle(x + 0x202, y + 0x17c, 0.0f, 10, 7, 7, alpha | 0xffffff00, 180, 0);
                         break;
                 }
                 break;

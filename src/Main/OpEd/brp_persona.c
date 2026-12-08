@@ -17,7 +17,7 @@
 /* Retail helpers used by the opening/ending result state. */
 
 extern void *datPersonaGetHeroPersonaById(u16 id);
-extern void func_003c9ba0(struct KwlnTask *task, void *paramA);
+extern void psStatusSetPreviewPersona(struct KwlnTask *task, void *persona);
 extern void psStatusSetStateOFF(struct KwlnTask *task, u32 flags);
 extern void brLvpnlDisableDrawing(void);
 extern void brLvpnlEnableDrawing(void);
@@ -62,7 +62,7 @@ void func_00276930(void)
     OP_MATCH_ASSERT(gBrpPersonaWork != NULL, 0x25);
     work = gBrpPersonaWork;
     flags = work->flags;
-    if ((~flags & 1) == 0 && (flags & 8) != 0 && fclMisc003c9ab0(work->handle) != 0)
+    if ((~flags & 1) == 0 && (flags & 8) != 0 && psStatusIsLoaded(work->handle) != 0)
         work->flags &= ~8u;
 }
 
@@ -73,9 +73,9 @@ void func_002769c0(struct KwlnTask *arg0, u16 arg1)
 
     OP_MATCH_ASSERT(gBrpPersonaWork != NULL, 0x25);
     work = gBrpPersonaWork;
-    func_003c9ba0(arg0, datPersonaGetHeroPersonaById(arg1));
+    psStatusSetPreviewPersona(arg0, datPersonaGetHeroPersonaById(arg1));
     psStatusSetStateON(arg0, 8);
-    fclMesWindowSetUserData(arg0, -1);
+    psStatusSetPersonaTint(arg0, -1);
     work->personaId = (s16)arg1;
     work->handle = arg0;
     work->flags |= 8;

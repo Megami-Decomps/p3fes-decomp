@@ -141,7 +141,7 @@ f32 K_View_GetFov(RwCamera *camera);
 void *FUN_004f1ed0(FclCmbEffVertex *vertices, u32 count, RwMatrix *ltm, u32 flags);
 /* Four arguments at this call site (retail sets a0-a3 and leaves a4/a5 untouched); the
    definition (fclShopMisc.c) has six, so this is an unprototyped call. */
-void FUN_0040e3c0();
+void fclDrawPackSprite();
 void FUN_00456410();
 s8 Y_Misc_RequestSmapFloorFiles(KwlnTask *task, s32 major, s32 minor);
 void FUN_0042b050(KwlnTask *task);
@@ -272,7 +272,7 @@ KwlnTask *FUN_00417160(const FclCombineSummary *init)
     work->draw3DTask = kwlnTaskCreate(task, "fclCmbEffDraw3D", 0x83d, Y_Misc_UpdateFclCmbEffDraw3DTask, NULL, work);
     work->draw2DLowTask = kwlnTaskCreate(task, "fclCmbEffDraw2DLow", 0x106f, Y_Misc_UpdateFclCmbEffDraw2DLowTask, NULL, work);
     work->drawSPTask = kwlnTaskCreate(task, "fclCmbEffDrawSP", 0x147a, Y_Misc_UpdateFclCmbEffDrawSpTask, NULL, work);
-    work->sceneHandle = FUN_003cda60(task, 0);
+    work->sceneHandle = psModelCreateTask(task, 0);
     work->flags |= 2;
     return task;
 }
@@ -490,7 +490,7 @@ extern void func_0020d630(void *panel, const RwV3d *scale);
 extern void sflResSetCameraFrame(void *panel, RwFrame *frame);
 extern u32 func_0021a120(void);
 extern void gcResRequestPersonaCardTexture(u16 id);
-extern void func_003cdba0(u32 object, u32 value);
+extern void psModelSetPersona(u32 object, u32 value);
 extern u32 func_003cdc80(u32 object);
 /* measured: FUN_004178C0 nd ~2 -> 0 with opt_loop_invariants on (the index-first addu of the panel id loops flips to base-first). */
 #pragma push
@@ -530,7 +530,7 @@ u32 FUN_004178c0(FclCmbEffWork *work)
             break;
         case 0x40:
             if (request->key.sub == 3) {
-                func_003cdba0(work->sceneHandle, work->init.resultPersonaId);
+                psModelSetPersona(work->sceneHandle, work->init.resultPersonaId);
             }
             break;
         case 5:
@@ -1322,13 +1322,13 @@ u32 FUN_00419c10(FclCmbEffWork *work, FclCmbEffCmdNode *node)
                 colorBytes[1] = (u8)color[1];
                 colorBytes[2] = (u8)color[2];
                 colorBytes[3] = (u8)color[3];
-                FUN_003cdf40(work->sceneHandle, colorBytes);
+                psModelFadeColor(work->sceneHandle, colorBytes);
                 break;
             case 1:
-                FUN_003ce060(work->sceneHandle, color);
+                psModelFadeAmbientLight(work->sceneHandle, color);
                 break;
             case 2:
-                FUN_003ce180(work->sceneHandle, color, duration);
+                psModelFadeDirectionalLight(work->sceneHandle, color, duration);
                 break;
             }
             break;
@@ -2108,7 +2108,7 @@ void FUN_0041c140(u32 arg0, u32 arg1, u8 arg2, s32 index)
      * (0x0041c148) and the selected one goes to the callee as a plain word. */
     s32 ids[2] = { 0x1c, 0x1d };
 
-    FUN_0040e3c0(arg0, arg1, arg2, ids[index]);
+    fclDrawPackSprite(arg0, arg1, arg2, ids[index]);
 }
 
 /* 006B3F60: entry/exit poses of the six result panels; the initializer supplies the node ID and start delay of each command. */

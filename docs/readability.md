@@ -4,48 +4,48 @@
 ratchets (`config/readability_baseline.json`, `ninja readability`): a count may only fall.*
 
 The decomp must be completely readable before a mod API is built on it: matching bytes is half of the goal, and this is the other half,
-measured. Scope: 180 first-party source units (354,250 non-blank lines of C in `src/` plus 215 first-party headers); the vendor trees (RenderWare, CRI, SCE, libc) are not part of the goal and are reported apart (last section).
+measured. Scope: 180 first-party source units (354,606 non-blank lines of C in `src/` plus 215 first-party headers); the vendor trees (RenderWare, CRI, SCE, libc) are not part of the goal and are reported apart (last section).
 Every category's exact definition is in the docstring of `tools/readability.py` (`python tools/readability.py --help`); the method is libclang over both arms of each unit's `#ifdef NON_MATCHING`.
 
-**Estimated remaining effort: 998 worker-hours** (the effort model below; the plan built on it is in `docs/notes/recovery-inventory-40.md`).
+**Estimated remaining effort: 968 worker-hours** (the effort model below; the plan built on it is in `docs/notes/recovery-inventory-40.md`).
 
 ## Totals
 
 | group | category | count | baseline | est. hours |
 | --- | --- | ---: | ---: | ---: |
-| names | `fn_placeholder` function definitions named FUN_/func_ | 3,849 | 3,915 | 321 |
-| names | `fn_addr_named` functions named <module><address> | 387 | 459 | 23 |
-| names | `fn_ph_refs` references to placeholder functions | 15,969 | 16,661 | 13 |
-| names | `data_placeholder` placeholder data objects (declaration sites) | 381 | 382 | 25 |
-| names | `data_ph_refs` references to placeholder data | 775 | 776 | 1 |
+| names | `fn_placeholder` function definitions named FUN_/func_ | 3,614 | 3,849 | 301 |
+| names | `fn_addr_named` functions named <module><address> | 379 | 387 | 22 |
+| names | `fn_ph_refs` references to placeholder functions | 14,649 | 15,969 | 12 |
+| names | `data_placeholder` placeholder data objects (declaration sites) | 381 | 381 | 25 |
+| names | `data_ph_refs` references to placeholder data | 775 | 775 | 1 |
 | names | `data_addr_named` data named <words><address> | 82 | 82 | 3 |
 | names | `type_addr_named` type names with an address suffix | 49 | 49 | 3 |
-| structs | `field_unk_touched` unk_ fields code touches | 536 | 537 | 36 |
-| structs | `field_unk_untouched` unk_ fields never touched | 1,538 | 1,538 | 38 |
+| structs | `field_unk_touched` unk_ fields code touches | 533 | 536 | 36 |
+| structs | `field_unk_untouched` unk_ fields never touched | 1,528 | 1,538 | 38 |
 | structs | `field_pad_touched` pad fields code touches | 6 | 6 | 0 |
 | structs | `field_pad_untouched` pad fields never touched (legitimate) | 996 | - | 0 |
-| locals | `param_ph_def` placeholder parameters (definitions) | 71 | 77 | 1 |
+| locals | `param_ph_def` placeholder parameters (definitions) | 68 | 71 | 1 |
 | locals | `local_ph_def` placeholder locals (definitions) | 80 | 80 | 1 |
-| locals | `param_ph_proto` placeholder parameters (prototypes) | 399 | 400 | 2 |
+| locals | `param_ph_proto` placeholder parameters (prototypes) | 396 | 399 | 2 |
 | locals | `param_unnamed_proto` unnamed prototype parameters | 348 | 348 | 2 |
 | types | `untyped_decl` void*/integer declarations viewed as struct pointers | 629 | 629 | 52 |
 | types | `untyped_callback_param` void* payload parameters of callbacks (idiomatic C: informational) | 303 | - | 0 |
-| numbers | `magic_key` magic number keys (expression/parameter with >= 3 literal sites) | 1,713 | 1,713 | 228 |
+| numbers | `magic_key` magic number keys (expression/parameter with >= 3 literal sites) | 1,712 | 1,713 | 228 |
 | numbers | `magic_site` magic number sites | 26,138 | 26,138 | 65 |
 | offsets | `raw_byte_offset` byte-pointer literal offsets | 158 | 158 | 16 |
 | offsets | `raw_cast_offset` cast-result literal offsets | 5 | 5 | 0 |
 | offsets | `raw_int_sum_cast` (T *)(int + literal) | 1 | 1 | 0 |
 | offsets | `raw_byte_index` byte-cast literal subscripts | 1 | 1 | 0 |
 | offsets | `raw_literal_ptr` literal addresses cast to pointers | 0 | 0 | 0 |
-| docs | `fn_nocomment` functions >= 25 lines with no comment | 1,797 | 1,839 | 90 |
-| units | `unit_findings` name_truth unit/outlier findings | 77 | 77 | 26 |
+| docs | `fn_nocomment` functions >= 25 lines with no comment | 1,668 | 1,797 | 83 |
+| units | `unit_findings` name_truth unit/outlier findings | 74 | 77 | 25 |
 | units | `grandfathered` plausibility grandfathered functions | 0 | 0 | 0 |
 | provenance | `prov_inferred_weak` inferred names with a non-evidence reason | 2 | 2 | 0 |
-| provenance | `prov_upstream_unreviewed` upstream-map names not reviewed | 1,279 | 1,350 | 47 |
+| provenance | `prov_upstream_unreviewed` upstream-map names not reviewed | 1,271 | 1,279 | 47 |
 | provenance | `prov_known_wrong` names a review judged wrong or partly wrong (config/name_reviewed.txt) | 40 | 40 | 4 |
 
-Not ratcheted (informational): `field_pad_untouched` is padding nothing reads. Distinct objects: 364 placeholder data objects, 3,709 distinct placeholder function names declared in first-party code (defined or not), 1,713 magic-number keys, 2,640 void*/int use-site views.
-Unknown bytes in structs: 17,166 bytes in `unk_` fields that code touches, 104,371 bytes in `unk_` fields nothing touches.
+Not ratcheted (informational): `field_pad_untouched` is padding nothing reads. Distinct objects: 364 placeholder data objects, 3,534 distinct placeholder function names declared in first-party code (defined or not), 1,712 magic-number keys, 2,640 void*/int use-site views.
+Unknown bytes in structs: 17,158 bytes in `unk_` fields that code touches, 104,169 bytes in `unk_` fields nothing touches.
 
 ## Structs with the most unnamed fields
 
@@ -99,16 +99,16 @@ The census above reads C; the tables a mod API edits (personas, skills, items, e
 | measure | value |
 | --- | ---: |
 | first-party function definitions | 8,682 |
-| ... with a real name (not FUN_/func_, no address suffix) | 4,446 (51.2%) |
-| ... with a comment (inside, or in the block above the marker) | 1,933 (22.3%) |
-| ... of >= 25 lines | 3,184, of which 1,797 carry no comment |
-| functions with no comment, by length (>= 10 / 25 / 50 / 100 lines) | 4,272 of 5,995 / 1,797 of 3,184 / 742 of 1,514 / 254 of 643 |
-| struct fields | 16,229, 13,153 named (81.0%) |
+| ... with a real name (not FUN_/func_, no address suffix) | 4,689 (54.0%) |
+| ... with a comment (inside, or in the block above the marker) | 2,069 (23.8%) |
+| ... of >= 25 lines | 3,184, of which 1,668 carry no comment |
+| functions with no comment, by length (>= 10 / 25 / 50 / 100 lines) | 4,137 of 5,995 / 1,668 of 3,184 / 685 of 1,514 / 240 of 643 |
+| struct fields | 16,206, 13,143 named (81.1%) |
 | named data objects declared | 1,645 |
 | integer sites that already use an enumerator or a macro (`named_sites`) | 6,685 |
 | magic-number sites whose key already has named constants (`magic_with_name_peer`: renaming is mechanical) | 3,005 of 26,138 |
-| `inferred` names by evidence | described from the code 3,177, runtime-traced 601, no real reason 2 |
-| registry names (`config/name_sources.txt`) | 6,094: inferred 3,780, upstream-map 1,338, sdk 729, debug-string 110, p4-twin 82, file-literal 55 |
+| `inferred` names by evidence | described from the code 3,420, runtime-traced 601, no real reason 2 |
+| registry names (`config/name_sources.txt`) | 6,329: inferred 4,023, upstream-map 1,330, sdk 729, debug-string 110, p4-twin 82, file-literal 55 |
 | source units whose estimated debt is under half an hour | 21 of 180 |
 
 ## By domain (the order a modder needs them)
@@ -116,10 +116,10 @@ The census above reads C; the tables a mod API edits (personas, skills, items, e
 | domain | units | lines | functions | FUN_/func_ + fn+addr | unk_ touched | untyped | magic keys | raw offsets | no comment | weak/unreviewed names | est. hours: names | fields | constants | types | docs | provenance+units | **total** |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | battle | 61 | 102,978 | 2,423 | 830 | 107 | 89 | 474 | 30 | 230 | 335 | 71 | 16 | 80 | 11 | 12 | 19 | **208** |
-| persona-skill-item-data | 6 | 48,582 | 1,323 | 675 | 30 | 32 | 290 | 26 | 173 | 148 | 63 | 7 | 50 | 6 | 9 | 8 | **143** |
+| persona-skill-item-data | 6 | 48,904 | 1,323 | 432 | 27 | 32 | 289 | 26 | 44 | 140 | 42 | 6 | 50 | 6 | 2 | 7 | **113** |
 | calendar-social | 23 | 24,950 | 609 | 375 | 23 | 46 | 101 | 20 | 173 | 146 | 32 | 3 | 17 | 6 | 9 | 22 | **90** |
 | field-event-script | 45 | 95,479 | 1,993 | 1,152 | 221 | 108 | 412 | 12 | 620 | 283 | 111 | 28 | 70 | 12 | 31 | 12 | **263** |
-| ui-menu | 21 | 45,263 | 929 | 566 | 25 | 31 | 249 | 26 | 238 | 155 | 52 | 5 | 46 | 6 | 12 | 6 | **126** |
+| ui-menu | 21 | 45,263 | 929 | 566 | 25 | 31 | 249 | 26 | 238 | 155 | 51 | 5 | 46 | 6 | 12 | 6 | **126** |
 | engine | 24 | 60,746 | 1,405 | 638 | 130 | 323 | 187 | 51 | 363 | 177 | 60 | 16 | 30 | 33 | 18 | 7 | **164** |
 
 ## By module directory
@@ -128,9 +128,9 @@ The census above reads C; the tables a mod API edits (personas, skills, items, e
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `(top)` | 40,768 | 1,070 | 654 | 27 | 88 | 58 / 253 | 11 | 52 | 1,992 | 26 | 294 | 0 | 124 | 129 |
 | `Battle` | 64,712 | 1,632 | 403 | 22 | 50 | 67 / 189 | 18 | 27 | 3,655 | 1 | 176 | 0 | 203 | 118 |
-| `Event/Fcl` | 32,374 | 781 | 500 | 31 | 25 | 20 / 140 | 20 | 23 | 3,149 | 0 | 167 | 0 | 30 | 110 |
 | `Event` | 30,286 | 520 | 432 | 0 | 44 | 29 / 263 | 12 | 8 | 2,792 | 4 | 208 | 0 | 0 | 95 |
 | `Graphics/Model` | 34,319 | 832 | 404 | 12 | 30 | 84 / 74 | 39 | 271 | 901 | 15 | 194 | 1 | 52 | 95 |
+| `Event/Fcl` | 32,696 | 781 | 265 | 23 | 25 | 17 / 130 | 17 | 23 | 3,149 | 0 | 38 | 0 | 22 | 81 |
 | `Yajima` | 20,864 | 425 | 315 | 0 | 32 | 154 / 52 | 8 | 10 | 1,521 | 1 | 134 | 0 | 2 | 67 |
 | `Camp` | 25,882 | 314 | 128 | 0 | 3 | 2 / 73 | 0 | 15 | 4,325 | 15 | 108 | 0 | 75 | 57 |
 | `Main/Social` | 14,140 | 331 | 133 | 70 | 6 | 9 / 26 | 0 | 44 | 1,012 | 20 | 80 | 0 | 61 | 57 |
@@ -156,7 +156,7 @@ A module here is one compiled source unit (a `.c` with the parts it includes), t
 
 | # | unit | domain | lines | hours | FUN_ | fn+addr | D_ | unk(t) | unk(u) | param | local | void* | magic | raw+ | nocmt | weak | upmap |
 | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | `src/Event/Fcl/fclFacility.c` | persona-skill-item-data | 30,656 | 106 | 500 | 31 | 23 | 9 | 42 | 16 | 4 | 17 | 3,149 | 0 | 167 | 0 | 30 |
+| 1 | `src/Event/Fcl/fclFacility.c` | persona-skill-item-data | 31,012 | 77 | 265 | 23 | 23 | 9 | 42 | 13 | 4 | 17 | 3,149 | 0 | 38 | 0 | 22 |
 | 2 | `src/Graphics/Model/mdlEffect.c` | engine | 25,712 | 71 | 341 | 0 | 18 | 14 | 23 | 0 | 39 | 258 | 543 | 10 | 149 | 1 | 0 |
 | 3 | `src/Camp/h_camp.c` | ui-menu | 25,439 | 57 | 128 | 0 | 3 | 1 | 61 | 0 | 0 | 14 | 4,325 | 15 | 108 | 0 | 75 |
 | 4 | `src/Yajima/y_misc.c` | field-event-script | 9,010 | 29 | 194 | 0 | 16 | 0 | 1 | 3 | 0 | 1 | 513 | 0 | 79 | 0 | 1 |
@@ -348,16 +348,16 @@ A module here is one compiled source unit (a `.c` with the parts it includes), t
 | 135 | `include/Event/Fcl/fclCombineTypes.h` | persona-skill-item-data | 358 | 1 | 0 | 0 | 0 | 3 | 17 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |
 | 136 | `include/Event/Fcl/fclDrawSpriteTypes.h` | persona-skill-item-data | 64 | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 137 | `include/Event/Fcl/fclMiscTwinTypes.h` | persona-skill-item-data | 37 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 138 | `include/Event/Fcl/fclMiscTypes.h` | persona-skill-item-data | 179 | 1 | 0 | 0 | 0 | 2 | 19 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 138 | `include/Event/Fcl/fclMiscTypes.h` | persona-skill-item-data | 144 | 0 | 0 | 0 | 0 | 0 | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 139 | `include/Event/Fcl/fclPublic.h` | persona-skill-item-data | 30 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 140 | `include/Event/Fcl/fclShop.h` | persona-skill-item-data | 191 | 0 | 0 | 0 | 0 | 3 | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 140 | `include/Event/Fcl/fclShop.h` | persona-skill-item-data | 190 | 0 | 0 | 0 | 0 | 3 | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 141 | `include/Event/Fcl/fclShopBgTypes.h` | persona-skill-item-data | 81 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
 | 142 | `include/Event/Fcl/fclShopFlowTypes.h` | persona-skill-item-data | 34 | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 143 | `include/Event/Fcl/fclShopPacks.h` | persona-skill-item-data | 41 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 144 | `include/Event/Fcl/fclShopStock.h` | persona-skill-item-data | 101 | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 145 | `include/Event/Fcl/fclShopTypes.h` | persona-skill-item-data | 571 | 1 | 0 | 0 | 0 | 3 | 35 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
+| 145 | `include/Event/Fcl/fclShopTypes.h` | persona-skill-item-data | 573 | 1 | 0 | 0 | 0 | 2 | 35 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
 | 146 | `src/Event/Fcl/fclCombineEffect.c` | persona-skill-item-data | 17 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 147 | `src/Event/Fcl/fclFacility.c` | persona-skill-item-data | 30,656 | 106 | 500 | 31 | 23 | 9 | 42 | 16 | 4 | 17 | 3,149 | 0 | 167 | 0 | 30 |
+| 147 | `src/Event/Fcl/fclFacility.c` | persona-skill-item-data | 31,012 | 77 | 265 | 23 | 23 | 9 | 42 | 13 | 4 | 17 | 3,149 | 0 | 38 | 0 | 22 |
 | 148 | `include/Graphics/primitive.h` | engine | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 149 | `src/Graphics/primitive.c` | engine | 925 | 2 | 2 | 1 | 0 | 0 | 0 | 1 | 0 | 3 | 3 | 1 | 9 | 0 | 6 |
 | 150 | `include/Graphics/Effect/effAfpackRenderTypes.h` | engine | 129 | 0 | 0 | 0 | 0 | 1 | 6 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |

@@ -48,10 +48,10 @@ void sflPersonaLoad(u32 id)
         data = fallback;
     }
     work->resource = psStatusStart(NULL, 0, 5, 5);
-    fclMisc003c9b00(work->resource, data, NULL);
-    fclMesWindowSetUserData(work->resource, (u32)-1);
+    psStatusSetPreview(work->resource, data, NULL);
+    psStatusSetPersonaTint(work->resource, (u32)-1);
     psStatusSetStateON(work->resource, 8);
-    FUN_003c9e00(work->resource, 1);
+    psStatusSetLabelMode(work->resource, 1);
     work->flags |= 2;
     work->flags |= 1;
 }
@@ -75,7 +75,7 @@ void sflPersonaSetPersona(u32 id)
         datPersonaInit(fallback, id);
         data = fallback;
     }
-    fclMisc003c9b00(work->resource, data, NULL);
+    psStatusSetPreview(work->resource, data, NULL);
     work->flags |= 2;
 }
 
@@ -98,7 +98,7 @@ void sflPersonaUpdate(void)
     K_ASSERT(sSflPersona != NULL, 0x29);
     work = sSflPersona;
     if (((~work->flags) & 1) == 0) {
-        if ((work->flags & 2) != 0 && fclMisc003c9ab0(work->resource) != 0) {
+        if ((work->flags & 2) != 0 && psStatusIsLoaded(work->resource) != 0) {
             work->flags &= ~2u;
             work->timer = 0;
             work->flags |= 4;
