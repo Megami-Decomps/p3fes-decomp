@@ -13,6 +13,7 @@
 #include "Main/datSocialLink.h"
 #include "pcId.h"
 #include "GameIds/arcanaIds.h"
+#include "GameIds/socialLinkIds.h"
 #include "GameIds/aiTactic.h"
 #include "GameIds/equipTypes.h"
 #include "g_flags.h"
@@ -32,36 +33,6 @@ typedef enum
 } ScenarioMode; 
 
 
-typedef enum
-{
-    SOCIAL_LINK_NONE = -1,
-    SOCIAL_LINK_SEES,
-    SOCIAL_LINK_KENJI,
-    SOCIAL_LINK_HIDETOSHI = 4,
-    SOCIAL_LINK_OLD_COUPLE,
-    SOCIAL_LINK_YUKARI,
-    SOCIAL_LINK_FUUKA,
-    SOCIAL_LINK_MITSURU,
-    SOCIAL_LINK_AIGIS,
-    SOCIAL_LINK_YUKO,
-    SOCIAL_LINK_CHIHIRO,
-    SOCIAL_LINK_KAZUSHI_TRACK,
-    SOCIAL_LINK_KAZUSHI_KENDO,
-    SOCIAL_LINK_KAZUSHI_SWIM,
-    SOCIAL_LINK_MAYA = 16,
-    SOCIAL_LINK_KEISUKE_PHOTO,
-    SOCIAL_LINK_KEISUKE_ART,
-    SOCIAL_LINK_KEISUKE_MUSIC,
-    SOCIAL_LINK_MAIKO = 21,
-    SOCIAL_LINK_PHAROS,
-    SOCIAL_LINK_BEBE,
-    SOCIAL_LINK_TANAKA,
-    SOCIAL_LINK_MUTATSU,
-    SOCIAL_LINK_MAMORU,
-    SOCIAL_LINK_NOZOMI,
-    SOCIAL_LINK_AKINARI,
-    SOCIAL_LINK_NYX_TEAM,
-} PlayerSocialLink;
 
 typedef enum
 {

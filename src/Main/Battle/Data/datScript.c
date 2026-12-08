@@ -7,6 +7,7 @@
 #include "Battle/btlSkillData.h"
 #include "Battle/battle.h"
 #include "GameIds/skillIds.h"
+#include "g_flags.h"
 
 /* The command being evaluated: both units, its skill id and parameter, the result, and the result flag. */
 typedef struct DatScriptContext
@@ -80,12 +81,12 @@ s32 datScriptRunFormula(u32 handler, DatUnit* source, DatUnit* target, u16 skill
     gDatScriptCtx.target = target;
     gDatScriptCtx.parameter = parameter;
     gDatScriptCtx.flags &= 0xfffe;
-    if (datGetFlag(0x1311) == 1)
+    if (datGetFlag(FLG_DIFFICULTY_EASY) == 1)
     {
         K_ASSERT(handler < 0x11, 0x8b);
         PTR_LAB_0069aae0[handler]();
     }
-    else if (datGetFlag(0x1319) == 1)
+    else if (datGetFlag(FLG_DIFFICULTY_HARD) == 1)
     {
         K_ASSERT(handler < 0x11, 0x90);
         PTR_LAB_0069ab30[handler]();

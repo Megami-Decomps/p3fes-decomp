@@ -448,7 +448,7 @@ s32 func_0018f2c0(void)
             }
             else if (datGetScenarioMode() != 0)
             {
-                if (datGetFlag(0x1422) == 0)
+                if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                 {
                     sprintf(sMemcardPath, "/BASLUS-21621SaveG%d", sMemcardFile);
                 }
@@ -457,7 +457,7 @@ s32 func_0018f2c0(void)
                     sprintf(sMemcardPath, "/BASLUS-99999Save%d", sMemcardFile);
                 }
             }
-            else if (datGetFlag(0x1422) == 0)
+            else if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
             {
                 sprintf(sMemcardPath, "/BASLUS-21621Save%d", sMemcardFile);
             }
@@ -498,7 +498,7 @@ s32 func_0018f2c0(void)
                     }
                     else if (datGetScenarioMode() != 0)
                     {
-                        if (datGetFlag(0x1422) == 0)
+                        if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                         {
                             sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/BASLUS-21621SaveG%d", sMemcardFile, sMemcardFile);
                         }
@@ -507,7 +507,7 @@ s32 func_0018f2c0(void)
                             sprintf(sMemcardPath, "/BASLUS-99999Save%d/BASLUS-99999Save%d", sMemcardFile, sMemcardFile);
                         }
                     }
-                    else if (datGetFlag(0x1422) == 0)
+                    else if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                     {
                         sprintf(sMemcardPath, "/BASLUS-21621Save%d/BASLUS-21621Save%d", sMemcardFile, sMemcardFile);
                     }
@@ -523,7 +523,7 @@ s32 func_0018f2c0(void)
                     }
                     else if (datGetScenarioMode() != 0)
                     {
-                        if (datGetFlag(0x1422) == 0)
+                        if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                         {
                             sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/icon.ico", sMemcardFile);
                         }
@@ -532,7 +532,7 @@ s32 func_0018f2c0(void)
                             sprintf(sMemcardPath, "/BASLUS-99999Save%d/icon.ico", sMemcardFile);
                         }
                     }
-                    else if (datGetFlag(0x1422) == 0)
+                    else if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                     {
                         sprintf(sMemcardPath, "/BASLUS-21621Save%d/icon.ico", sMemcardFile);
                     }
@@ -548,7 +548,7 @@ s32 func_0018f2c0(void)
                     }
                     else if (datGetScenarioMode() != 0)
                     {
-                        if (datGetFlag(0x1422) == 0)
+                        if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                         {
                             sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/icon.sys", sMemcardFile);
                         }
@@ -557,7 +557,7 @@ s32 func_0018f2c0(void)
                             sprintf(sMemcardPath, "/BASLUS-99999Save%d/icon.sys", sMemcardFile);
                         }
                     }
-                    else if (datGetFlag(0x1422) == 0)
+                    else if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                     {
                         sprintf(sMemcardPath, "/BASLUS-21621Save%d/icon.sys", sMemcardFile);
                     }
@@ -600,7 +600,7 @@ s32 func_0018f2c0(void)
                     }
                     else if (datGetScenarioMode() != 0)
                     {
-                        if (datGetFlag(0x1422) == 0)
+                        if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                         {
                             sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/BASLUS-21621SaveG%d", sMemcardFile, sMemcardFile);
                         }
@@ -609,7 +609,7 @@ s32 func_0018f2c0(void)
                             sprintf(sMemcardPath, "/BASLUS-99999Save%d/BASLUS-99999Save%d", sMemcardFile, sMemcardFile);
                         }
                     }
-                    else if (datGetFlag(0x1422) == 0)
+                    else if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                     {
                         sprintf(sMemcardPath, "/BASLUS-21621Save%d/BASLUS-21621Save%d", sMemcardFile, sMemcardFile);
                     }
@@ -626,7 +626,7 @@ s32 func_0018f2c0(void)
                     }
                     else if (datGetScenarioMode() != 0)
                     {
-                        if (datGetFlag(0x1422) == 0)
+                        if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                         {
                             sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/icon.ico", sMemcardFile);
                         }
@@ -635,7 +635,7 @@ s32 func_0018f2c0(void)
                             sprintf(sMemcardPath, "/BASLUS-99999Save%d/icon.ico", sMemcardFile);
                         }
                     }
-                    else if (datGetFlag(0x1422) == 0)
+                    else if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                     {
                         sprintf(sMemcardPath, "/BASLUS-21621Save%d/icon.ico", sMemcardFile);
                     }
@@ -654,7 +654,7 @@ s32 func_0018f2c0(void)
                     }
                     else if (datGetScenarioMode() != 0)
                     {
-                        if (datGetFlag(0x1422) == 0)
+                        if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                         {
                             sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/icon.sys", sMemcardFile);
                         }
@@ -663,7 +663,7 @@ s32 func_0018f2c0(void)
                             sprintf(sMemcardPath, "/BASLUS-99999Save%d/icon.sys", sMemcardFile);
                         }
                     }
-                    else if (datGetFlag(0x1422) == 0)
+                    else if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                     {
                         sprintf(sMemcardPath, "/BASLUS-21621Save%d/icon.sys", sMemcardFile);
                     }
@@ -854,7 +854,7 @@ s32 func_00190720(void)
                 {
                     if (datGetScenarioMode() != 0)
                     {
-                        if (datGetFlag(0x1422) == 0)
+                        if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                         {
                             sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/BASLUS-21621SaveG%d", sMemcardFile, sMemcardFile);
                         }
@@ -865,7 +865,7 @@ s32 func_00190720(void)
                     }
                     else
                     {
-                        if (datGetFlag(0x1422) == 0)
+                        if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                         {
                             sprintf(sMemcardPath, "/BASLUS-21621Save%d/BASLUS-21621Save%d", sMemcardFile, sMemcardFile);
                         }
@@ -904,7 +904,7 @@ s32 func_00190720(void)
                 {
                     if (datGetScenarioMode() != 0)
                     {
-                        if (datGetFlag(0x1422) == 0)
+                        if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                         {
                             sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/BASLUS-21621SaveG%d", sMemcardFile, sMemcardFile);
                         }
@@ -915,7 +915,7 @@ s32 func_00190720(void)
                     }
                     else
                     {
-                        if (datGetFlag(0x1422) == 0)
+                        if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                         {
                             sprintf(sMemcardPath, "/BASLUS-21621Save%d/BASLUS-21621Save%d", sMemcardFile, sMemcardFile);
                         }
@@ -1029,7 +1029,7 @@ s32 func_00190cd0(void)
             {
                 if (datGetScenarioMode() != 0)
                 {
-                    if (datGetFlag(0x1422) == 0)
+                    if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                     {
                         sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/BASLUS-21621SaveG%d", sMemcardFile, sMemcardFile);
                     }
@@ -1040,7 +1040,7 @@ s32 func_00190cd0(void)
                 }
                 else
                 {
-                    if (datGetFlag(0x1422) == 0)
+                    if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                     {
                         sprintf(sMemcardPath, "/BASLUS-21621Save%d/BASLUS-21621Save%d", sMemcardFile, sMemcardFile);
                     }

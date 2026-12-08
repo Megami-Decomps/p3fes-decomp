@@ -21,6 +21,8 @@
 #include "Main/Battle/Data/datUnit.h"
 #include "GameIds/skillIds.h"
 #include "GameIds/itemIds.h"
+#include "GameIds/aiPickIds.h"
+#include "GameIds/btlCommandIds.h"
 /* Old-style on purpose: the skill-slot count is the constant 8 (datCalc.c defines it with no parameter) and retail's call sites here still pass the
  * unit's DatUnit*, which a prototype rejects. */
 extern u32 datCalc00308ba0();
@@ -1884,7 +1886,7 @@ u32 func_002d0a30(void)
   if ((flags & 2) == 0) {
     K_Assert("btlAIScript.c",0x118b);
   }
-  action->target.commandId = 1;
+  action->target.commandId = BTL_COMMAND_ATTACK;
   action->target.specificId = index;
   return 1;
 }
@@ -1915,10 +1917,10 @@ u32 func_002d0af0(void)
   selector = scrGetIntPara(0);
   result = func_002ecb30(unit,selector);
   if (result != 0) {
-    unit->target.commandId = 8;
-    result = gBtlAiPickTable[8].callback(unit, 0);
+    unit->target.commandId = BTL_COMMAND_WAIT_08;
+    result = gBtlAiPickTable[BTLAI_PICK_MYAI].callback(unit, 0);
     if (result == 0) {
-      gBtlAiPickTable[0].callback(unit, 0);
+      gBtlAiPickTable[BTLAI_PICK_AI].callback(unit, 0);
     }
   }
   return 1;

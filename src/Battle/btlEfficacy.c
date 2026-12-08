@@ -32,6 +32,9 @@
 #include "GameIds/skillIds.h"
 #include "pcId.h"
 #include "GameIds/personaIds.h"
+#include "GameIds/btlCommandIds.h"
+#include "GameIds/encountIds.h"
+#include "g_flags.h"
 
 void btlSupportClearBadStatusTurns(BtlAction* action, u32 flags);
 typedef s32 (*BtlTargetEffectFn)(BtlAction*, s32, s32, s32);
@@ -637,7 +640,7 @@ u32 FUN_002d8110(void* workData)
     command = action->target.commandId;
     switch (command)
     {
-    case 2:
+    case BTL_COMMAND_SKILL:
     {
         u16 personaId = action->target.specificId;
         u32 amount = datCalcGetSkillCost(unit->datUnit, personaId);
@@ -658,7 +661,7 @@ u32 FUN_002d8110(void* workData)
         }
         break;
     }
-    case 3:
+    case BTL_COMMAND_ITEM:
         if (unit->genus == UNIT_GENUS_PC)
         {
             u16 state = action->target.itemId;
@@ -689,8 +692,8 @@ u32 FUN_002d8110(void* workData)
         }
         }
         break;
-    case 9:
-    case 1:
+    case BTL_COMMAND_SUMMON:
+    case BTL_COMMAND_ATTACK:
         break;
     default:
         break;
@@ -977,7 +980,7 @@ s32 func_002d8a80(void)
     s32 result;
     switch (gBtl->startInfo.enmUnits->encountId)
     {
-    case 0x1a1:
+    case BTLENCOUNT_EMPRESS_EMPEROR:
         result = 0x88;
         break;
     default:
@@ -993,7 +996,7 @@ s32 func_002d8ac0(void)
     s32 result;
     switch (gBtl->startInfo.enmUnits->encountId)
     {
-    case 0x1a1:
+    case BTLENCOUNT_EMPRESS_EMPEROR:
         result = 0x84;
         break;
     default:
@@ -2449,7 +2452,7 @@ s32 FUN_002d9d70(BtlAction* action)
         count++;
     }
     persona = datPersonaGetHeroPersona(datPersonaGetEquippedHeroPersonaSlot());
-    if (btlGetEncountId() == 0x1ad ||
+    if (btlGetEncountId() == BTLENCOUNT_NYX ||
         (persona->id != PERSONA_UNIVERSE && datCalcHasSkill(gBtl->actionList.head->unit->datUnit, SKILL_FOR_DEBUG) == 0)) {
         datPersonaIsPartyPersona(persona);
     }
@@ -2517,20 +2520,20 @@ s32 btlEfficacyGetResultIndexOnCharm(BtlAction* action)
 
     switch (action->target.commandId)
     {
-        case 1:
+        case BTL_COMMAND_ATTACK:
             if (btlTargetGetGenusMask(&action->target) == 1)
             {
                 return 0x18f;
             }
             break;
-        case 2:
+        case BTL_COMMAND_SKILL:
             if (btlTargetGetGenusMask(&action->target) == 2 &&
                 datCalcIsSpecialItem(action->target.specificId) != 0)
             {
                 return 0x190;
             }
             break;
-        case 0xb:
+        case BTL_COMMAND_WAIT_0B:
             if (datGetScenarioMode() == 0)
             {
                 return 0x191;
@@ -2614,7 +2617,7 @@ s32 btlSoundRequestRecord(BtlAction* action, u16 eventId, s32 eventArgument, s32
     {
         return 0;
     }
-    if (datGetFlag(0x1317) != 0)
+    if (datGetFlag(FLG_NAVI_DISABLED) != 0)
     {
         return 1;
     }
@@ -2661,9 +2664,9 @@ s32 btlSoundRequestRecord(BtlAction* action, u16 eventId, s32 eventArgument, s32
     {
         switch (btlGetEncountId())
         {
-        case 0x1b1:
-        case 0x1b2:
-        case 0x1b3:
+        case BTLENCOUNT_AKIHIKO_KEN:
+        case BTLENCOUNT_JUNPEI_KOROMARU:
+        case BTLENCOUNT_YUKARI_MITSURU:
             {
                 /* retail reads the pair as one halfword (lhu, sra 8, andi 0xffff) */
                 u16 mode = ((BtlEffectResultRecord*)gBtl->soundBankCdvd->fileMemory)[(u16)result].flags >> 8;
@@ -2908,10 +2911,10 @@ void btlActionArmTurnTimer(u16 slot)
         gBtl->turnTimers[slot].threshold = threshold;
         break;
     case 2:
-        if (datGetFlag(0x140) != 0) {
+        if (datGetFlag(FLG_NAVI_FUUKA) != 0) {
             threshold = 2;
             threshold += (u16)datCalcRand(2);
-        } else if (datGetFlag(0x141) != 0) {
+        } else if (datGetFlag(FLG_NAVI_MITSURU) != 0) {
             threshold = 3;
             threshold += (u16)datCalcRand(2);
         }

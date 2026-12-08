@@ -53,6 +53,7 @@ static const char sFldPartyScriptPaths[11][0x20] = // 006837b0
 #include "datCalendar.h"
 #include "Kosaka/Field/k_majorIds.h"
 #include "Kosaka/Field/k_minorIds.h"
+#include "g_flags.h"
  
 
 extern const char sFldPartyScriptPaths[][0x20]; /* the party members' field script paths, by pcId */
@@ -850,7 +851,7 @@ FldUnit* K_FldUnit_CreateReaper(u32 unused, const RwV3d* spawnPos)
         }
     }
 
-    if (datGetFlag(5141) == true)
+    if (datGetFlag(FLG_FIELD_ENEMY_SPAWN_OFF) == true)
     {
         return NULL;
     }
@@ -1122,7 +1123,7 @@ void K_FldUnit_CreatePcUnits(u16 charId)
         pcId = datGetPartyId(j);
         if (pcId > 0)
         {
-            if ((datGetBadStatusNoDown(pcId) & UNIT_BADSTATUS_DEAD) && datGetFlag(0xC21) == 1)
+            if ((datGetBadStatusNoDown(pcId) & UNIT_BADSTATUS_DEAD) && datGetFlag(FLG_FIELD_REVIVE_DEAD_PC) == 1)
             {
                 datSetHp(pcId, 1);
                 datClearBadStatus(pcId, 0x80000);
@@ -1175,7 +1176,7 @@ s32 func_001d0720(s32 targetCount)
     s32 major;
 
     spawned = 0;
-    if (datGetFlag(0x1415) == true)
+    if (datGetFlag(FLG_FIELD_ENEMY_SPAWN_OFF) == true)
     {
         return 0;
     }
@@ -2456,7 +2457,7 @@ void* K_FldUnit_UpdateEnemyPopSchedulerTask(KwlnTask* task)
             RwV3d pos = func_00452010();
 
             K_FldUnit_CreateReaper(1, &pos);
-            datSetFlag(0x1423, 1);
+            datSetFlag(FLG_REAPER_SPAWNED, 1);
             work->spawned++;
             work->state = 1;
         }
@@ -2490,7 +2491,7 @@ KwlnTask* K_FldUnit_CreateEnemyPopSchedulerTask(KwlnTask* parent)
     }
     task = (KwlnTask*)kwlnTaskCreateWithAutoPriority(parent, 10, sEnemyPopSchedulerTaskName,
                                     K_FldUnit_UpdateEnemyPopSchedulerTask, K_FldUnit_DestroyEnemyPopSchedulerTask, work);
-    datSetFlag(0x1423, 0);
+    datSetFlag(FLG_REAPER_SPAWNED, 0);
     return task;
 }
 

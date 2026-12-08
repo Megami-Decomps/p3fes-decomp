@@ -2430,10 +2430,10 @@ s32 K_Fldrc_GetAltMinorId(u16 majorId, u16 minorId)
     }
     switch (time)
     {
-    case 1:
-    case 2:
-    case 3:
-    case 4:
+    case CALENDAR_TIME_EARLY_MORNING:
+    case CALENDAR_TIME_MORNING:
+    case CALENDAR_TIME_LUNCH:
+    case CALENDAR_TIME_AFTERNOON:
         if (clndIsDateInRange(3, 1, 3, 5) != 1 && clndIsDateInRange(4, 5, 4, 0x1A) != 1)
         {
             if (clndIsDateInRange(4, 0x1B, 9, 0x16) == 1)
@@ -2466,7 +2466,7 @@ s32 K_Fldrc_GetAltMinorId(u16 majorId, u16 minorId)
             result = minorId;
         }
         break;
-    case 5:
+    case CALENDAR_TIME_AFTER_SCHOOL:
         result += 100;
         if ((majorId == FLD_MAJOR_DORM && minorId == FLD_MINOR_DORM_VACANT_ROOM_14) || (majorId == FLD_MAJOR_DORM && minorId == FLD_MINOR_DORM_VACANT_ROOM_15) || majorId == FLD_MAJOR_PAULOWNIA_MALL ||
             (majorId == FLD_MAJOR_STRIP_MALL && minorId == FLD_MINOR_STRIP_MALL_FAST_FOOD) || (majorId == FLD_MAJOR_STRIP_MALL && minorId == FLD_MINOR_STRIP_MALL_MALL_04) || (majorId == FLD_MAJOR_STRIP_MALL && minorId == FLD_MINOR_STRIP_MALL_RAMEN) ||
@@ -2475,18 +2475,18 @@ s32 K_Fldrc_GetAltMinorId(u16 majorId, u16 minorId)
             result = minorId;
         }
         break;
-    case 6:
-    case 7:
+    case CALENDAR_TIME_EVENING:
+    case CALENDAR_TIME_LATE_NIGHT:
         result += 200;
         if (majorId == FLD_MAJOR_PAULOWNIA_MALL)
         {
             result = minorId;
         }
         break;
-    case 0:
+    case CALENDAR_TIME_NULL:
         result += 400;
         break;
-    case 8:
+    case CALENDAR_TIME_DARK_HOUR:
         result += 300;
         break;
     }

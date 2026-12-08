@@ -140,7 +140,7 @@ cleaned or demoted, never add one.
 | `tools/eol_check.py` | line-ending check of a change set (`python tools/eol_check.py [BASE]`): added lines must end like the file did; run before every commit |
 | `tools/permute.py`, `tools/permute_ast.py` | permuter, as a hint generator |
 | `tools/m2ctx.py`, `tools/m2c_decompile.py` | decomp.me context and an m2c first draft; `m2c_decompile.py - FUNC` skips the C context, and jump tables (`switch` bodies) are read from the retail executable |
-| `tools/gen_game_ids.py` | generate `include/GameIds/*.h` (skill, persona, character, arcana, item and AI-condition ids) from the retail name tables on the disc; identifiers only, `--check` compares with the committed headers |
+| `tools/gen_game_ids.py` | generate `include/GameIds/*.h` (skill, persona, character, arcana, item, AI-condition, command, AI-pick, boss-encounter, equipment-effect and script-command ids) from the retail name tables on the disc; identifiers only, `--check` compares with the committed headers |
 | `tools/enum_sites.py` | replace game-id literals by the `GameIds` enumerators / `UNIT_BADSTATUS_*` / `AFFINITY_*` names, rule by rule (each rule is a site class with its evidence); inventory, `--list RULE`, `--apply`, `--report BASE`; the replacement is by value, `tools/verify.py` stays the authority |
 | `tools/fn_splice.py` | `put` / `score`: replace or score a whole function definition (signature and body) in place, line endings kept |
 | `tools/port_p4.py` | port a Persona 4 twin into its per-toolchain unit |

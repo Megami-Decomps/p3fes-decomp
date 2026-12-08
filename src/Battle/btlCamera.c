@@ -24,6 +24,8 @@
 #include "Battle/btlEffect.h"
 #include "temporary.h"
 #include "Battle/btlTarget.h"
+#include "GameIds/btlCommandIds.h"
+#include "GameIds/encountIds.h"
 /* Small-data float constants of retail's battle camera code. Retail keeps the same value in several gp slots (copies A, B, C, in address
  * order: the functions that share a copy are not contiguous, docs/tu_split.md section 11), so each copy is its own object. The sine series
  * coefficients are those of the sin(x) polynomial the slerp functions evaluate (c9 = 2.7557314e-06, c13 = 1.589691e-10). */
@@ -301,7 +303,7 @@ u32 btlCameraActionIsItem(BtlCamera* camera)
     result = 0;
   }
   else {
-    result = camera->action->target.commandId == 3;
+    result = camera->action->target.commandId == BTL_COMMAND_ITEM;
   }
   return result;
 }
@@ -6183,7 +6185,7 @@ void btlCameraInitStateAttackComb(int cameraAddress)
   if (camera->action->unit->genus == UNIT_GENUS_PC) {
     work = gBtl;
     fl = work->flags;
-    if ((fl & 0x200000) == 0 || work->startInfo.enmUnits->encountId != 0x1b4) {
+    if ((fl & 0x200000) == 0 || work->startInfo.enmUnits->encountId != BTLENCOUNT_EREBUS) {
       camera->attackCombTarget = camera->action->target.targetedActions[0];
       work = gBtl;
       fl = work->flags;
@@ -6225,7 +6227,7 @@ void btlCameraUpdateStateAttackComb(BtlCamera* camera)
     flags = action->unk_1a;
     if (((flags & 1) != 0) && (action->unit->genus == UNIT_GENUS_PC)) {
       if (((gBtl->flags & 0x200000) == 0) ||
-          (gBtl->startInfo.enmUnits->encountId != 0x1b4)) {
+          (gBtl->startInfo.enmUnits->encountId != BTLENCOUNT_EREBUS)) {
         switch (gBtl->camera.sameStateCount) {
         case 0:
           if ((action != NULL) && ((flags & 1) != 0)) {

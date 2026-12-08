@@ -292,7 +292,7 @@ s32 func_00197fe0(void);
 // FUN_00195de0
 void kwlnInitGameData()
 {
-    u32 preservedFlags[7];
+    u32 preservedFlags[FLG_OPT_COUNT];
     DatEquipment standardRecord;
     DatEquipment alternateRecord;
     s32 i;
@@ -302,9 +302,9 @@ void kwlnInitGameData()
     gMcSaveLoaded = 0;
     if (gCampKeepOptionFlags != 0)
     {
-        for (i = 0; i < 7; i++)
+        for (i = 0; i < FLG_OPT_COUNT; i++)
         {
-            preservedFlags[i] = datGetFlag(0x183 + i);
+            preservedFlags[i] = datGetFlag(FLG_OPT_FIRST + i);
         }
     }
 
@@ -386,16 +386,16 @@ void kwlnInitGameData()
         datSetTime(CALENDAR_TIME_EARLY_MORNING);
         datSetDaysSinceApr5(0x168);
         datSetFlag(FLG_HERO_DIED, 0);
-        datSetFlag(0x1005, 1);
-        datSetFlag(0x1006, 0);
+        datSetFlag(FLG_SCENARIO_ANSWER, 1);
+        datSetFlag(FLG_SCENARIO_JOURNEY, 0);
     }
     else
     {
         datSetTime(CALENDAR_TIME_NULL);
         datSetDaysSinceApr5(2);
         datSetFlag(FLG_HERO_DIED, 1);
-        datSetFlag(0x1005, 0);
-        datSetFlag(0x1006, 1);
+        datSetFlag(FLG_SCENARIO_ANSWER, 0);
+        datSetFlag(FLG_SCENARIO_JOURNEY, 1);
     }
     datSetFlag(0xa03, 1);
     datSetSkipToTarget(0);
@@ -493,9 +493,9 @@ void kwlnInitGameData()
 
     if (gCampKeepOptionFlags != 0)
     {
-        for (i = 0; i < 7; i++)
+        for (i = 0; i < FLG_OPT_COUNT; i++)
         {
-            datSetFlag(0x183 + i, preservedFlags[i]);
+            datSetFlag(FLG_OPT_FIRST + i, preservedFlags[i]);
         }
         gCampKeepOptionFlags = 0;
     }
@@ -522,7 +522,7 @@ void func_001967d0(void)
         u32 preservedFlagIds[0x3d * 2];
         u32 padding[2];
         u32 preservedFlagValues[200];
-        u32 preservedFlags[7];
+        u32 preservedFlags[FLG_OPT_COUNT];
     } resetStorage;
 #define preservedFlagIds resetStorage.preservedFlagIds
 #define preservedFlagValues resetStorage.preservedFlagValues
@@ -554,9 +554,9 @@ void func_001967d0(void)
     initialAuxValue = datGetAuxData(0x2f);
     func_0017d7c0(func_0017d7b0() + 1);
 
-    for (i = 0; i < 7; i++)
+    for (i = 0; i < FLG_OPT_COUNT; i++)
     {
-        preservedFlags[i] = datGetFlag(0x183 + i);
+        preservedFlags[i] = datGetFlag(FLG_OPT_FIRST + i);
     }
 
     for (i = 0; i < 200; i++)
@@ -677,9 +677,9 @@ void func_001967d0(void)
     datClearPersonaSlotBits();
     datInitSocialLink();
 
-    for (i = 0; i < 7; i++)
+    for (i = 0; i < FLG_OPT_COUNT; i++)
     {
-        datSetFlag(0x183 + i, preservedFlags[i]);
+        datSetFlag(FLG_OPT_FIRST + i, preservedFlags[i]);
     }
 
     for (i = 0; i < 200; i++)

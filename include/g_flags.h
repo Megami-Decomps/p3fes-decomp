@@ -5,29 +5,136 @@
 
 // !! 'gGlobalFlags' array is in 'g_data.c' file !!
 
-#define FLG_PENDING_DUNGEON      2565 // idx 80  (1 << 5). When activated and time is dark hour, tp to tartarus 1F
-#define FLG_DAY_IS_MONDAY        2568 // idx 80  (1 << 8)
-#define FLG_DAY_IS_TUESDAY       2569 // idx 80  (1 << 9)
-#define FLG_DAY_IS_WEDNESDAY     2570 // idx 80  (1 << 10)
-#define FLG_DAY_IS_THURSDAY      2571 // idx 80  (1 << 11)
-#define FLG_DAY_IS_FRIDAY        2572 // idx 80  (1 << 12)
-#define FLG_DAY_IS_SATURDAY      2573 // idx 80  (1 << 13)
-#define FLG_DAY_IS_SUNDAY        2574 // idx 80  (1 << 14). DAYOFF flag is also activated when it's sunday
-#define FLG_DAY_IS_DAYOFF        2575 // idx 80  (1 << 15). Holiday or sunday
-#define FLG_MAP_STUD_HELP_SEEN   2680 // idx 83  (1 << 24). "When you speak to this student, the Town Map will be displayed."
-#define FLG_TIME_IS_EARLY_MORN   2688 // idx 84  (1 << 0). Early morning
-#define FLG_TIME_IS_MORNING      2689 // idx 84  (1 << 1)
-#define FLG_TIME_IS_LUNCH        2690 // idx 84  (1 << 2)
-#define FLG_TIME_IS_AFTERNOON    2691 // idx 84  (1 << 3)
-#define FLG_TIME_IS_AFTER_SCHOOL 2692 // idx 84  (1 << 4)
-#define FLG_TIME_IS_EVENING      2693 // idx 84  (1 << 5)
-#define FLG_TIME_IS_LATE_NIGHT   2694 // idx 84  (1 << 6)
-#define FLG_TIME_IS_DARK_HOUR    2695 // idx 84  (1 << 7)
-#define FLG_ROOM_HELP_SEEN       3086 // idx 96  (1 << 14). "If you go back into your room, it will become midnight"
-#define FLG_HERO_HANDS_IN_POCKET 3125 // idx 98  (1 << 21)
-#define FLG_HIDE_DATE_HUD        5127 // idx 160 (1 << 7)
-#define FLG_BATTLE_MC            5147 // idx 160 (1 << 27)
-#define FLG_HERO_DIED            5149 // idx 160 (1 << 29)
+#define FLG_EVENT_APR_21_STARTED                36   // idx 1 (1 << 4). set when the calendar starts the April 21 event (event 0x8d) after the morning timer
+#define FLG_SHINJIRO_DEAD                       168  // idx 5 (1 << 8). Shinjiro is gone: fclShopMisc FUN_003fd570 drops the pc 9 slot from the shop party list
+#define FLG_EVENT_APR_27_STARTED                266  // idx 8 (1 << 10). set when the calendar starts the April 27 event (event 0x6f) after the morning timer
+#define FLG_NAVI_FUUKA                          320  // idx 10 (1 << 0). Fuuka is the battle navigator (bpMiscGetSupportKind 1)
+#define FLG_NAVI_MITSURU                        321  // idx 10 (1 << 1). Mitsuru is the battle navigator (bpMiscGetSupportKind 0); exclusive with FLG_NAVI_FUUKA
+#define FLG_PARTY_CHECK_YUKARI                  322  // idx 10 (1 << 2). Yukari is listed on the camp's party status screen
+#define FLG_PARTY_CHECK_AIGIS                   323  // idx 10 (1 << 3). Aigis is listed on the camp's party status screen
+#define FLG_PARTY_CHECK_MITSURU                 324  // idx 10 (1 << 4). Mitsuru is listed on the camp's party status screen
+#define FLG_PARTY_CHECK_JUNPEI                  325  // idx 10 (1 << 5). Junpei is listed on the camp's party status screen
+#define FLG_PARTY_CHECK_AKIHIKO                 326  // idx 10 (1 << 6). Akihiko is listed on the camp's party status screen
+#define FLG_PARTY_CHECK_KEN                     327  // idx 10 (1 << 7). Ken is listed on the camp's party status screen
+#define FLG_PARTY_CHECK_SHINJIRO_OR_METIS       328  // idx 10 (1 << 8). Shinjiro/Metis is listed on the camp's party status screen
+#define FLG_PARTY_CHECK_KOROMARU                329  // idx 10 (1 << 9). Koromaru is listed on the camp's party status screen
+#define FLG_PARTY_CHECK_FUUKA                   330  // idx 10 (1 << 10). Fuuka is listed on the camp's party status screen
+#define FLG_MENU_MEMBER_YUKARI                  336  // idx 10 (1 << 16). Yukari appears in the equipment shop's party list and on the SEES social link card
+#define FLG_MENU_MEMBER_AIGIS                   337  // idx 10 (1 << 17). Aigis appears in the equipment shop's party list and on the SEES social link card
+#define FLG_MENU_MEMBER_MITSURU                 338  // idx 10 (1 << 18). Mitsuru appears in the equipment shop's party list and on the SEES social link card
+#define FLG_MENU_MEMBER_JUNPEI                  339  // idx 10 (1 << 19). Junpei appears in the equipment shop's party list and on the SEES social link card
+#define FLG_MENU_MEMBER_FUUKA                   340  // idx 10 (1 << 20). Fuuka appears in the equipment shop's party list and on the SEES social link card
+#define FLG_MENU_MEMBER_AKIHIKO                 341  // idx 10 (1 << 21). Akihiko appears in the equipment shop's party list and on the SEES social link card
+#define FLG_MENU_MEMBER_KEN                     342  // idx 10 (1 << 22). Ken appears in the equipment shop's party list and on the SEES social link card
+#define FLG_MENU_MEMBER_SHINJIRO_OR_METIS       343  // idx 10 (1 << 23). Shinjiro/Metis appears in the equipment shop's party list and on the SEES social link card
+#define FLG_MENU_MEMBER_KOROMARU                344  // idx 10 (1 << 24). Koromaru appears in the equipment shop's party list and on the SEES social link card
+#define FLG_CAMP_MENU_DISABLED                  369  // idx 11 (1 << 17). the field's triangle button does not open the camp menu while set
+#define FLG_OPT_VIBRATION                       387  // idx 12 (1 << 3). option: controller vibration (first of the 7 option flags FLG_OPT_FIRST..)
+#define FLG_OPT_VOICE                           388  // idx 12 (1 << 4). option: event and battle voice
+#define FLG_OPT_BATTLE_COMMAND_MEMORY           390  // idx 12 (1 << 6). option: the battle command menu opens on the last used command (aux data 0x30 / 0x31 / 0x33)
+#define FLG_OPT_TACTICS_MEMORY                  391  // idx 12 (1 << 7). option: the party keeps its tactics between battles
+#define FLG_OPT_CAMERA_INVERT                   393  // idx 12 (1 << 9). option: the field camera turns the other way (right stick)
+#define FLG_COMU_EVENT_SET                      2432 // idx 76 (1 << 0). DatSocialLinkBlock::event_1e4 holds a pending event record
+#define FLG_COMU_EVENT_248_SET                  2435 // idx 76 (1 << 3). DatSocialLinkBlock::event_248 holds the second scene boot record
+#define FLG_PENDING_DUNGEON                     2565 // idx 80  (1 << 5). When activated and time is dark hour, tp to tartarus 1F
+#define FLG_DAY_IS_MONDAY                       2568 // idx 80  (1 << 8)
+#define FLG_DAY_IS_TUESDAY                      2569 // idx 80  (1 << 9)
+#define FLG_DAY_IS_WEDNESDAY                    2570 // idx 80  (1 << 10)
+#define FLG_DAY_IS_THURSDAY                     2571 // idx 80  (1 << 11)
+#define FLG_DAY_IS_FRIDAY                       2572 // idx 80  (1 << 12)
+#define FLG_DAY_IS_SATURDAY                     2573 // idx 80  (1 << 13)
+#define FLG_DAY_IS_SUNDAY                       2574 // idx 80  (1 << 14). DAYOFF flag is also activated when it's sunday
+#define FLG_DAY_IS_DAYOFF                       2575 // idx 80  (1 << 15). Holiday or sunday
+#define FLG_COMU_NEGLECTED                      2605 // idx 81 (1 << 13). the active social link has not been met for longer than gComuNeglectDays
+#define FLG_MAP_STUD_HELP_SEEN                  2680 // idx 83  (1 << 24). "When you speak to this student, the Town Map will be displayed."
+#define FLG_HERO_FORCE_GREAT                    2682 // idx 83 (1 << 26). forces the hero's condition to GREAT; has help message 6
+#define FLG_TIME_IS_EARLY_MORN                  2688 // idx 84  (1 << 0). Early morning
+#define FLG_TIME_IS_MORNING                     2689 // idx 84  (1 << 1)
+#define FLG_TIME_IS_LUNCH                       2690 // idx 84  (1 << 2)
+#define FLG_TIME_IS_AFTERNOON                   2691 // idx 84  (1 << 3)
+#define FLG_TIME_IS_AFTER_SCHOOL                2692 // idx 84  (1 << 4)
+#define FLG_TIME_IS_EVENING                     2693 // idx 84  (1 << 5)
+#define FLG_TIME_IS_LATE_NIGHT                  2694 // idx 84  (1 << 6)
+#define FLG_TIME_IS_DARK_HOUR                   2695 // idx 84  (1 << 7)
+#define FLG_HERO_SICK_RECOVERY_30               2702 // idx 84 (1 << 14). sick hero recovers 30 faster tonight (cleared after the update)
+#define FLG_HERO_SICK_RECOVERY_60               2703 // idx 84 (1 << 15). sick hero recovers 60 faster tonight
+#define FLG_COND_HELP_SICK_TO_GOOD              2709 // idx 84 (1 << 21). hero condition help message 0 pending: previous SICK, now GOOD (no cure flag)
+#define FLG_COND_HELP_STAY_SICK                 2710 // idx 84 (1 << 22). hero condition help message 1 pending: previous SICK, still SICK
+#define FLG_COND_HELP_TIRED_TO_SICK             2711 // idx 84 (1 << 23). hero condition help message 2 pending: previous TIRED, now SICK
+#define FLG_COND_HELP_SCHEDULED_SICK            2712 // idx 84 (1 << 24). hero condition help message 3 pending: the calendar table made the hero SICK (condition 5)
+#define FLG_COND_HELP_SCHEDULED_TIRED           2713 // idx 84 (1 << 25). hero condition help message 4 pending: the calendar table made the hero TIRED (condition 3)
+#define FLG_COND_HELP_TIRED_TO_GOOD             2714 // idx 84 (1 << 26). hero condition help message 5 pending: previous TIRED, now GOOD (no cure flag)
+#define FLG_COND_HELP_GOOD_TO_GREAT             2715 // idx 84 (1 << 27). hero condition help message 7 pending: now GREAT (from GOOD, or scheduled as condition 2)
+#define FLG_COND_HELP_GREAT_TO_GOOD             2716 // idx 84 (1 << 28). hero condition help message 8 pending: previous GREAT, now GOOD
+#define FLG_COND_HELP_STAY_TIRED                2717 // idx 84 (1 << 29). hero condition help message 9 pending: previous TIRED, still TIRED
+#define FLG_HERO_CURED                          2718 // idx 84 (1 << 30). the hero is turned GOOD tonight from SICK or TIRED
+#define FLG_COND_HELP_SICK_CURED                2719 // idx 84 (1 << 31). hero condition help message 10 pending: previous SICK, now GOOD with FLG_HERO_CURED set
+#define FLG_COND_HELP_TIRED_CURED               2765 // idx 86 (1 << 13). hero condition help message 11 pending: previous TIRED, now GOOD with FLG_HERO_CURED set
+#define FLG_COND_HELP_SICK_RECOVERY_BONUS       2766 // idx 86 (1 << 14). hero condition help message 12 pending: previous SICK, now GOOD with a sick recovery bonus flag (0xa8e / 0xa8f)
+#define FLG_ENEMY_EXP_X1_3                      3024 // idx 94 (1 << 16). enemy experience x1.3 (datCalcGetEnemyExperience)
+#define FLG_SHUFFLE_MONEY_DOUBLE                3025 // idx 94 (1 << 17). shuffle time: the money card pays double
+#define FLG_FATIGUE_DOUBLE                      3026 // idx 94 (1 << 18). party fatigue rolls are doubled (cleared every morning)
+#define FLG_ROOM_HELP_SEEN                      3086 // idx 96  (1 << 14). "If you go back into your room, it will become midnight"
+#define FLG_FIELD_REVIVE_DEAD_PC                3105 // idx 97 (1 << 1). party members that are dead come back with 1 HP when the field is entered / after a field battle
+#define FLG_HERO_HANDS_IN_POCKET                3125 // idx 97  (1 << 21)
+#define FLG_TARTARUS_TUTORIAL_SHADOW_1          3574 // idx 111 (1 << 22). cleared when the first Tartarus tutorial shadow's battle starts
+#define FLG_TARTARUS_TUTORIAL_SHADOW_2          3575 // idx 111 (1 << 23). cleared when the second tutorial shadow's battle starts
+#define FLG_TARTARUS_TUTORIAL_SHADOW_3          3576 // idx 111 (1 << 24). cleared when the third tutorial shadow's battle starts
+#define FLG_TARTARUS_TUTORIAL_SHADOW_4          3577 // idx 111 (1 << 25). cleared when the fourth tutorial shadow's battle starts
+#define FLG_SCENARIO_ANSWER                     4101 // idx 128 (1 << 5). set at a new game of The Answer (datGetScenarioMode() != 0)
+#define FLG_SCENARIO_JOURNEY                    4102 // idx 128 (1 << 6). set at a new game of The Journey (datGetScenarioMode() == 0)
+#define FLG_PERSONA_STOCK_9                     4608 // idx 144 (1 << 0). hero persona stock of 9 (datPersonaGetHeroStockCapacity)
+#define FLG_PERSONA_STOCK_10                    4609 // idx 144 (1 << 1). hero persona stock of 10
+#define FLG_PERSONA_STOCK_12                    4610 // idx 144 (1 << 2). hero persona stock of 12
+#define FLG_FUSION_MULTI_UNLOCKED               4617 // idx 144 (1 << 9). the Velvet Room offers the multi-persona fusion kinds (spreads 2..4)
+#define FLG_PERSONA_STOCK_6                     4620 // idx 144 (1 << 12). hero persona stock of 6
+#define FLG_PERSONA_STOCK_8                     4621 // idx 144 (1 << 13). hero persona stock of 8
+#define FLG_FUSION_INTRO_SEEN                   4622 // idx 144 (1 << 14). the one-time fusion explanation message (message 0x10) was shown
+#define FLG_TACTIC_CONSERVE_SP                  4634 // idx 144 (1 << 26). the Conserve SP tactic is unlocked (tactics list)
+#define FLG_TACTIC_KNOCK_DOWN                   4635 // idx 144 (1 << 27). the Knock Down tactic is unlocked
+#define FLG_TACTIC_ATTACK_FALLEN                4636 // idx 144 (1 << 28). the Attack Fallen tactic is unlocked
+#define FLG_TACTIC_FULL_ASSAULT                 4637 // idx 144 (1 << 29). the Full Assault tactic is unlocked
+#define FLG_TACTIC_SAME_TARGET                  4638 // idx 144 (1 << 30). the Same Target tactic is unlocked
+#define FLG_ORACLE_USED                         4864 // idx 152 (1 << 0). set when the support's Oracle action ran (btlActionInitStateAssist); the command menu then marks Oracle as spent
+#define FLG_BATTLE_TUTORIAL_BASIC_SEEN          4870 // idx 152 (1 << 6). the basic battle tutorial was shown
+#define FLG_BATTLE_TUTORIAL_1_SEEN              4871 // idx 152 (1 << 7). battle tutorial 1 (Tartarus tutorial shadow 1) was shown
+#define FLG_BATTLE_TUTORIAL_2_SEEN              4872 // idx 152 (1 << 8). battle tutorial 2 (Tartarus tutorial shadow 2) was shown
+#define FLG_BATTLE_TUTORIAL_3_SEEN              4873 // idx 152 (1 << 9). battle tutorial 3 (Tartarus tutorial shadow 3) was shown
+#define FLG_BATTLE_TUTORIAL_4_SEEN              4874 // idx 152 (1 << 10). battle tutorial 4 (Tartarus tutorial shadow 4) was shown
+#define FLG_DIFFICULTY_EASY                     4881 // idx 152 (1 << 17). difficulty Easy: datScriptRunFormula picks the first formula table, enemy exp x1.2
+#define FLG_NAVI_DISABLED                       4887 // idx 152 (1 << 23). no battle navigator (bpMiscGetSupportKind 2)
+#define FLG_SHUFFLE_DOUBLE_DRAW                 4888 // idx 152 (1 << 24). shuffle time: the card draw may double (gBrCardDoubleDrawChance)
+#define FLG_DIFFICULTY_HARD                     4889 // idx 152 (1 << 25). difficulty Hard: second formula table, larger damage / ailment / evade multipliers
+#define FLG_BTL_FIRST_VOICE_YUKARI              4951 // idx 154 (1 << 23). Yukari's first battle voice line of FUN_002e0620 was played
+#define FLG_BTL_FIRST_VOICE_AIGIS               4952 // idx 154 (1 << 24). Aigis's first battle voice line of FUN_002e0620 was played
+#define FLG_BTL_FIRST_VOICE_MITSURU             4953 // idx 154 (1 << 25). Mitsuru's first battle voice line of FUN_002e0620 was played
+#define FLG_BTL_FIRST_VOICE_JUNPEI              4954 // idx 154 (1 << 26). Junpei's first battle voice line of FUN_002e0620 was played
+#define FLG_BTL_FIRST_VOICE_AKIHIKO             4955 // idx 154 (1 << 27). Akihiko's first battle voice line of FUN_002e0620 was played
+#define FLG_BTL_FIRST_VOICE_KEN                 4956 // idx 154 (1 << 28). Ken's first battle voice line of FUN_002e0620 was played
+#define FLG_BTL_FIRST_VOICE_SHINJIRO_OR_METIS   4957 // idx 154 (1 << 29). Shinjiro/Metis's first battle voice line of FUN_002e0620 was played
+#define FLG_BTL_FIRST_VOICE_KOROMARU            4958 // idx 154 (1 << 30). Koromaru's first battle voice line of FUN_002e0620 was played
+#define FLG_CLND_MORNING_ROLL_DONE              5122 // idx 160 (1 << 2). the morning sequence's fatigue roll was done today (cleared by func_00180e60 at the day change)
+#define FLG_CLND_SKIP_TARGET_SET                5123 // idx 160 (1 << 3). today's skip-to-time target was recorded
+#define FLG_CLND_SCHEDULED_CONDITION_DONE       5125 // idx 160 (1 << 5). the calendar's scheduled condition changes of today were applied (func_00180030)
+#define FLG_CLND_CONDITION_UPDATE_DONE          5126 // idx 160 (1 << 6). the daily physical condition update ran today (func_00180220)
+#define FLG_HIDE_DATE_HUD                       5127 // idx 160 (1 << 7)
+#define FLG_CLND_ACTION_RUNNING                 5136 // idx 160 (1 << 16). a calendar time action runs (the field root update waits)
+#define FLG_FIELD_ENEMY_SPAWN_OFF               5141 // idx 160 (1 << 21). no random field enemies and no Reaper while set
+#define FLG_CAMP_PORTAL_ITEM_USED               5143 // idx 160 (1 << 23). a portal item (consumable effect 0xe9) was used from the camp: the camp closes and the field runs a script
+#define FLG_SFD_ALLOC_MAY_FAIL                  5146 // idx 160 (1 << 26). set around the SFD movie's buffer allocations: H_ChkMem_RwAllocateRaw returns NULL instead of asserting
+#define FLG_BATTLE_MC                           5147 // idx 160 (1 << 27)
+#define FLG_CLND_CONDITION_UPDATED              5148 // idx 160 (1 << 28). func_00180220 finished the night's condition update (clndUpdateDayChgDrawTask consumes it)
+#define FLG_HERO_DIED                           5149 // idx 160 (1 << 29)
+#define FLG_MC_ALT_SAVE_ID                      5154 // idx 161 (1 << 2). memory card paths use the BASLUS-99998 / 99999 save ids instead of BASLUS-21621
+#define FLG_REAPER_SPAWNED                      5155 // idx 161 (1 << 3). the Reaper has been created on this floor (cleared when the enemy pop scheduler starts)
+#define FLG_MES_RW_ALLOC                        5156 // idx 161 (1 << 4). itfMes message objects allocate with RwMalloc instead of H_Malloc
+
+/* Flag banks addressed as base + index (or base - pcId): the aliases below are not looked up by value. */
+#define FLG_OPT_FIRST                           387  // idx 12 (1 << 3). First of the 7 option flags (FLG_OPT_VIBRATION ..): kwln.c and the options screen address them as FLG_OPT_FIRST + panel
+#define FLG_OPT_COUNT                           7    // Number of option flags starting at FLG_OPT_FIRST
+#define FLG_SICK_RECOVERY_30_BASE               2606 // idx 81 (1 << 14). pc 2..10: FLG_SICK_RECOVERY_30_BASE - pcId, a sick member recovers 30 faster tonight (the hero uses FLG_HERO_SICK_RECOVERY_30)
+#define FLG_SICK_RECOVERY_60_BASE               2624 // idx 82 (1 << 0). pc 2..10: FLG_SICK_RECOVERY_60_BASE - pcId, 60 faster (the hero uses FLG_HERO_SICK_RECOVERY_60)
+#define FLG_FUSION_SPELL_FIRST                  5072 // idx 158 (1 << 16). Fusion spell n's unlock flag is FLG_FUSION_SPELL_FIRST + n: the camp's fusion spell list (FUN_00156240) shows row n only when it is set
 
 #define FLG_MAX 5632
 

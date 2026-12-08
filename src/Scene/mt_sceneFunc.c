@@ -30,6 +30,7 @@
 #include "Kosaka/Field/k_shadow.h"
 #include "Main/g_data.h"
 #include "pcId.h"
+#include "GameIds/socialLinkIds.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 extern u16 sSceneShakeEnabled;
 extern s16 sSceneShakeFrames;
@@ -2748,7 +2749,7 @@ void FUN_003bdde0(void)
 
   
 
-  for (linkId = 0; linkId < 0x1e; linkId = linkId + 1) {
+  for (linkId = 0; linkId < SOCIAL_LINK_COUNT; linkId = linkId + 1) {
 
 
     if (((((flag = FUN_0016e100((short)linkId)) != 0) &&
@@ -3079,7 +3080,7 @@ u32 FUN_003be8e0(s32 socialLink, void* entry)
   s32 maxLevel;
   s32 reached;
 
-  if ((socialLink >= 0x1e) || (socialLink < 0)) {
+  if ((socialLink >= SOCIAL_LINK_COUNT) || (socialLink < 0)) {
     K_Assert("comuFunction.c",0x3e8);
   }
 
@@ -3231,7 +3232,7 @@ void FUN_003bec50(void)
 
   
 
-  for (linkId = 0; linkId < 0x1e; linkId = linkId + 1) {
+  for (linkId = 0; linkId < SOCIAL_LINK_COUNT; linkId = linkId + 1) {
 
     datSetFlag(linkId + 0x9d0,0);
 

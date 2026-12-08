@@ -3,6 +3,7 @@
 
 #include "Utils.h"
 #include "rw/std/stddef.h"
+#include "GameIds/socialLinkIds.h"
 
 void FUN_00171960(s32 socialLink, s32 points);
 #include "comuSasoiData.h"
@@ -33,14 +34,14 @@ typedef struct DatLinkPicks
 typedef struct DatSocialLinkBlock
 {
     s16 activeSocialLink;          // 0x000
-    s8 socialLinkStat[30];         // 0x002
-    u32 socialLinkExp[30];         // 0x020. Current experience towards the next rank
-    s8 progress[30];               // 0x098. Clamped to 0..9
-    s16 lastMetDay[30];            // 0x0b6. Day count since Apr 5 when last met, 0 if never
-    s16 points[30];                // 0x0f2. Per social link
-    s16 dates[30];                 // 0x12e
-    u16 counters[30];              // 0x16a. Capped at 0x20
-    u16 status[30];                // 0x1a6
+    s8 socialLinkStat[SOCIAL_LINK_COUNT];         // 0x002
+    u32 socialLinkExp[SOCIAL_LINK_COUNT];         // 0x020. Current experience towards the next rank
+    s8 progress[SOCIAL_LINK_COUNT];               // 0x098. Clamped to 0..9
+    s16 lastMetDay[SOCIAL_LINK_COUNT];            // 0x0b6. Day count since Apr 5 when last met, 0 if never
+    s16 points[SOCIAL_LINK_COUNT];                // 0x0f2. Per social link
+    s16 dates[SOCIAL_LINK_COUNT];                 // 0x12e
+    u16 counters[SOCIAL_LINK_COUNT];              // 0x16a. Capped at 0x20
+    u16 status[SOCIAL_LINK_COUNT];                // 0x1a6
     u8 unk_1e2[2];                 // 0x1e2
     ComuSasoiCandidate event_1e4;  // 0x1e4. The pending event record: the comu timer sequence copies it as a whole, the scene boot decoder runs it
     u8 eventFlag;                  // 0x21c. Set with eventPersonaId and eventDays when the event is armed
@@ -52,8 +53,8 @@ typedef struct DatSocialLinkBlock
     ComuSasoiCandidate event_248;  // 0x248. Second scene boot record
     s32 eventFlags[0x80];          // 0x280. Per calendar day event slot: [slot] is 1 once it is registered, [slot + 0x40] is 1 once its reward was handed out
     u8 eventProgress[0x40];        // 0x480. Per calendar day event: how many linked members are done
-    s8 meetMonth[30];              // 0x4c0. Month the link was last met on the calendar
-    s8 meetDay[30];                // 0x4de. Day of that meeting
+    s8 meetMonth[SOCIAL_LINK_COUNT];              // 0x4c0. Month the link was last met on the calendar
+    s8 meetDay[SOCIAL_LINK_COUNT];                // 0x4de. Day of that meeting
     u8 unk_4fc[3];                 // 0x4fc
     u8 extraCounters[8];           // 0x4ff. Capped at 200
     u8 unk_507;                    // 0x507
@@ -72,7 +73,7 @@ typedef char DatSocialLinkBlock_extraCounters_at_0x4ff[(offsetof(DatSocialLinkBl
 typedef struct DatSocialLinkGlobalView
 {
     u8 reserved00[0x12a]; // 0x000
-    s16 dates[30];        // 0x12a. Day count since Apr 5, 0 if never met
+    s16 dates[SOCIAL_LINK_COUNT];        // 0x12a. Day count since Apr 5, 0 if never met
 } DatSocialLinkGlobalView;
 
 s32 FUN_00172160(s32 socialLink);

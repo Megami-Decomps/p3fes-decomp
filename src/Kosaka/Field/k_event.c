@@ -48,6 +48,7 @@
 #include "Event/mt_misc.h"
 #include "GameIds/itemIds.h"
 #include "pcId.h"
+#include "GameIds/encountIds.h"
 extern u32 func_001a02c0(void);
 extern void* K_FldFrame_StartEplSlot(void* task, const RwV3d* pos);
 extern void K_FldFrame_SetEplSlotStatus(void* task, void* handle, u32 value);
@@ -1514,7 +1515,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                     func_0018eb30(K_Field_Get()->footstepOwner, 0);
                 }
                 work->eventType = 2;
-            } else if (datGetFlag(0x171) == 0 && (gPads[HPAD_PORT_1].btn[0].justPressed & 0x10)) {
+            } else if (datGetFlag(FLG_CAMP_MENU_DISABLED) == 0 && (gPads[HPAD_PORT_1].btn[0].justPressed & 0x10)) {
                 if (K_Field_Get()->playerPadTask != NULL) {
                     kwlnTaskDestroyWithHierarchy(K_Field_Get()->playerPadTask);
                     K_Field_Get()->playerPadTask = NULL;
@@ -2319,17 +2320,17 @@ swing:
         break;
     case 14:
         switch (work->startInfo.enmUnits->encountId) {
-        case 0x1d2:
-            datSetFlag(0xdf6, 0);
+        case BTLENCOUNT_TARTARUS_TUTORIAL_1:
+            datSetFlag(FLG_TARTARUS_TUTORIAL_SHADOW_1, 0);
             break;
-        case 0x1d3:
-            datSetFlag(0xdf7, 0);
+        case BTLENCOUNT_TARTARUS_TUTORIAL_2:
+            datSetFlag(FLG_TARTARUS_TUTORIAL_SHADOW_2, 0);
             break;
-        case 0x1d4:
-            datSetFlag(0xdf8, 0);
+        case BTLENCOUNT_TARTARUS_TUTORIAL_3:
+            datSetFlag(FLG_TARTARUS_TUTORIAL_SHADOW_3, 0);
             break;
-        case 0x1d5:
-            datSetFlag(0xdf9, 0);
+        case BTLENCOUNT_TARTARUS_TUTORIAL_4:
+            datSetFlag(FLG_TARTARUS_TUTORIAL_SHADOW_4, 0);
             break;
         }
         if (K_Field_Get()->unk_10d4[0] != NULL) {
@@ -2370,7 +2371,7 @@ swing:
                     FUN_0045a430(0);
                     FUN_0045af70(0);
                 }
-                if (work->startInfo.enmUnits->encountId != 0x1fa) {
+                if (work->startInfo.enmUnits->encountId != BTLENCOUNT_REAPER) {
                     K_FldUnit_Destroy(work->target);
                     work->target = NULL;
                 }
@@ -2384,7 +2385,7 @@ swing:
                 } else {
                     for (k = 1; k < 4; k++) {
                         genus = gFldUnitsPc[k].genusBase;
-                        if (genus != NULL && func_002ff790(genus) == 1 && datGetFlag(0xc21) == 1) {
+                        if (genus != NULL && func_002ff790(genus) == 1 && datGetFlag(FLG_FIELD_REVIVE_DEAD_PC) == 1) {
                             datSetHp(gFldUnitsPc[k].charId, 1);
                             datClearBadStatus(gFldUnitsPc[k].charId, 0x80000);
                         }
@@ -2606,8 +2607,8 @@ swing:
         break;
     case 24:
         if (kwlnTaskExists(work->campTask) != 1) {
-            if (datGetFlag(0x1417) == 1) {
-                datSetFlag(0x1417, 0);
+            if (datGetFlag(FLG_CAMP_PORTAL_ITEM_USED) == 1) {
+                datSetFlag(FLG_CAMP_PORTAL_ITEM_USED, 0);
                 work->objScrTask = scrCreateTaskFromHeader(0xa, gFldScrMemory, 3);
                 work->eventType = 0x1c;
             } else {

@@ -649,7 +649,7 @@ void btlRollPartyFatigue(void)
             value = upper;
         }
 
-        if (datGetFlag(0xbd2) != 0)
+        if (datGetFlag(FLG_FATIGUE_DOUBLE) != 0)
         {
             f32 fatigue;
 

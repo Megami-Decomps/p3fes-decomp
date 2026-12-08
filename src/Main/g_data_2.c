@@ -22,7 +22,7 @@
 #include "Scene/mt_scene.h"
 #include "Kosaka/Field/k_dungeon.h"
 #include "pcId.h"
-#define SOCIAL_LINK_COUNT 30
+
 #define SOCIAL_DATA_POINTS_OFFSET 0xD2
 #define SOCIAL_DATA_COUNTER_OFFSET 0xD6
 s32 fclCombineMisc003d74b0(u32 personaId);

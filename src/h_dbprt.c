@@ -5,6 +5,7 @@
 #include "Kernel/Kwln/kwln.h"
 #include "temporary.h"
 #include "Camp/_h_camp_persona.h"
+#include "g_flags.h"
 
 
 
@@ -336,7 +337,7 @@ void* H_ChkMem_RwAllocateRaw(size_t size, RwUInt32 hint)
         printf("**** **** **** **** **** ****\n");
         printf("**** **** **** **** **** ****\n");
         printf("**** **** **** **** **** ****\n");
-        if (datGetFlag(0x141A) != 0)
+        if (datGetFlag(FLG_SFD_ALLOC_MAY_FAIL) != 0)
         {
             return NULL;
         }

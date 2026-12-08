@@ -400,10 +400,10 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
             params->bufferSeconds = 1;
             params->bufferFormat = 2;
             params->workSize = func_0057c680(params);
-            datSetFlag(0x141A, 1);
+            datSetFlag(FLG_SFD_ALLOC_MAY_FAIL, 1);
             work->decoderWork = RwMalloc(params->workSize + 0x40, HSFD_STREAM_HINT);
             work->displayBuffer = RwCalloc(1, 0x118000, HSFD_STREAM_HINT);
-            datSetFlag(0x141A, 0);
+            datSetFlag(FLG_SFD_ALLOC_MAY_FAIL, 0);
             decoderWork = work->decoderWork;
             if (decoderWork == NULL || work->displayBuffer == NULL)
             {
@@ -438,7 +438,7 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
             {
                 H_Cdvd_StartPlayback(player, gSfdMovieTable[work->id].path, 0);
             }
-            datSetFlag(0x141A, 1);
+            datSetFlag(FLG_SFD_ALLOC_MAY_FAIL, 1);
             switch (gSfdMovieTable[work->id].rasterKind)
             {
             case 5:
@@ -448,7 +448,7 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
                 work->renderTarget = RwRasterCreate(640, 368, 0x20, 0x584);
                 break;
             }
-            datSetFlag(0x141A, 0);
+            datSetFlag(FLG_SFD_ALLOC_MAY_FAIL, 0);
             if (work->renderTarget == NULL)
             {
                 if (work->isStart != 0)

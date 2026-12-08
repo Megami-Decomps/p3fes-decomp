@@ -322,16 +322,16 @@ void func_002518b0(s32 mode)
     work = gBpTutWork;
     switch (mode) {
     case 0:
-        datSetFlag(0x1307, 1);
+        datSetFlag(FLG_BATTLE_TUTORIAL_1_SEEN, 1);
         break;
     case 1:
-        datSetFlag(0x1308, 1);
+        datSetFlag(FLG_BATTLE_TUTORIAL_2_SEEN, 1);
         break;
     case 2:
-        datSetFlag(0x1309, 1);
+        datSetFlag(FLG_BATTLE_TUTORIAL_3_SEEN, 1);
         break;
     case 3:
-        datSetFlag(0x130a, 1);
+        datSetFlag(FLG_BATTLE_TUTORIAL_4_SEEN, 1);
         break;
     }
     bpResRequestTutorialArchive();

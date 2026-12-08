@@ -5,6 +5,7 @@
 #include "Main/Battle/Data/datUnit.h"
 #include "pcId.h"
 #include "Kosaka/Field/k_majorIds.h"
+#include "g_flags.h"
 extern void func_0020c590(void* panel, u16 id);
 #include "Main/Battle/Result/br_root.h"
 #include "Main/Battle/Result/br_card.h"
@@ -932,7 +933,7 @@ void func_001f7210(void)
         case 0:
             printf("type : get money\n");
             money = selected->data.money;
-            if (datGetFlag(0xbd1) == 1)
+            if (datGetFlag(FLG_SHUFFLE_MONEY_DOUBLE) == 1)
                 money = (s32)(2.0f * (f32)money);
             printf("money : %d\n", money);
             selectedKind = 3;

@@ -61,6 +61,7 @@
 #include "nmCmdList.h"
 #include "pcId.h"
 #include "g_flags.h"
+#include "datCalendar.h"
 extern int sprintf(char* buffer, const char* format, ...);
 #include "Camp/_h_camp_status.h"
 #include "Camp/_h_camp_imports.h"
@@ -391,7 +392,7 @@ void* h_campUpdateTask(KwlnTask* task)
         break;
     case 18:
         if (kwlnTaskGetState(work->activeScreenTask) == 3) {
-            if (datGetFlag(0x1417) != 0) {
+            if (datGetFlag(FLG_CAMP_PORTAL_ITEM_USED) != 0) {
                 return KWLNTASK_STOP;
             }
             work->activeScreenTask = NULL;
@@ -1106,41 +1107,41 @@ void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha)
         func_00115ad0(inheritedParent, gCampResources[7], 1, 117.0f + x, y, 0, fade, alpha);
         func_00115ad0(inheritedParent, gCampResources[7], 2, 159.0f + x, y, 0, fade, alpha);
         switch (datGetTime()) {
-        case 1:
+        case CALENDAR_TIME_EARLY_MORNING:
             frame = 0x1c;
             break;
-        case 2:
+        case CALENDAR_TIME_MORNING:
             frame = 0x1d;
             if (clndIsHolidayOrSunday() != 0) {
                 frame = 0x23;
             }
             break;
-        case 3:
+        case CALENDAR_TIME_LUNCH:
             frame = 0x1f;
             if (clndIsHolidayOrSunday() != 0) {
                 frame = 0x23;
             }
             break;
-        case 4:
+        case CALENDAR_TIME_AFTERNOON:
             frame = 0x1e;
             if (clndIsHolidayOrSunday() != 0) {
                 frame = 0x23;
             }
             break;
-        case 5:
+        case CALENDAR_TIME_AFTER_SCHOOL:
             frame = 0x20;
             if (clndIsHolidayOrSunday() != 0) {
                 frame = 0x23;
             }
             break;
-        case 6:
+        case CALENDAR_TIME_EVENING:
             frame = 0x21;
             break;
-        case 0:
-        case 7:
+        case CALENDAR_TIME_NULL:
+        case CALENDAR_TIME_LATE_NIGHT:
             frame = 0x22;
             break;
-        case 8:
+        case CALENDAR_TIME_DARK_HOUR:
             frame = 0x24;
             break;
         }
@@ -1169,25 +1170,25 @@ void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha)
         func_00115ad0(inheritedParent, H_Maestro_001120a0(1), clndGetCurrentDay() % 10 + 11, x, rowY, 0x78, fade, alpha);
         x += 20.0f;
         switch (clndGetCurrentWeekDay()) {
-        case 0:
+        case CALENDAR_DAY_SUNDAY:
             i = 0x1b;
             break;
-        case 1:
+        case CALENDAR_DAY_MONDAY:
             i = 0x15;
             break;
-        case 2:
+        case CALENDAR_DAY_TUESDAY:
             i = 0x16;
             break;
-        case 3:
+        case CALENDAR_DAY_WEDNESDAY:
             i = 0x17;
             break;
-        case 4:
+        case CALENDAR_DAY_THURSDAY:
             i = 0x18;
             break;
-        case 5:
+        case CALENDAR_DAY_FRIDAY:
             i = 0x19;
             break;
-        case 6:
+        case CALENDAR_DAY_SATURDAY:
             i = 0x1a;
             break;
         }

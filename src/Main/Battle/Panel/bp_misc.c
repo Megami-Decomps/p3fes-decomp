@@ -132,17 +132,17 @@ u32 bpMiscGetSupportKind(void)
     u32 mode;
     int flag;
 
-    flag = datGetFlag(0x1317);
+    flag = datGetFlag(FLG_NAVI_DISABLED);
     if (flag != 0) {
         mode = 2;
     } else {
-        flag = datGetFlag(0x141);
+        flag = datGetFlag(FLG_NAVI_MITSURU);
         if (flag != 0) {
-            flag = datGetFlag(0x140);
+            flag = datGetFlag(FLG_NAVI_FUUKA);
             K_ASSERT(flag == 0, 0xe1);
             mode = 0;
         } else {
-            flag = datGetFlag(0x140);
+            flag = datGetFlag(FLG_NAVI_FUUKA);
             if (flag != 0) {
                 mode = 1;
             } else {

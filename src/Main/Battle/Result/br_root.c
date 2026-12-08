@@ -46,6 +46,7 @@
 #include "Yajima/y_misc_callees.h"
 #include "pcId.h"
 #include "GameIds/skillIds.h"
+#include "g_flags.h"
 typedef struct Model Model;
 #define MDL_READASYNC 0
 #define MODEL_TYPE_FLD 4
@@ -1291,20 +1292,20 @@ void brRootApplyHeroExperience(KwlnTask* task)
     printf("player lv %d -> %d\n", work->oldLevel, work->newLevel);
     if (work->oldLevel != work->newLevel) {
         work->flags |= 8;
-        if (work->newLevel > 0 && datGetFlag(0x120c) == 0) {
-            datSetFlag(0x120c, 1);
+        if (work->newLevel > 0 && datGetFlag(FLG_PERSONA_STOCK_6) == 0) {
+            datSetFlag(FLG_PERSONA_STOCK_6, 1);
             work->flags |= 0x40000;
         }
-        if (work->newLevel >= 10 && datGetFlag(0x120d) == 0) {
-            datSetFlag(0x120d, 1);
+        if (work->newLevel >= 10 && datGetFlag(FLG_PERSONA_STOCK_8) == 0) {
+            datSetFlag(FLG_PERSONA_STOCK_8, 1);
             work->flags |= 0x40000;
         }
-        if (work->newLevel >= 20 && datGetFlag(0x1201) == 0) {
-            datSetFlag(0x1201, 1);
+        if (work->newLevel >= 20 && datGetFlag(FLG_PERSONA_STOCK_10) == 0) {
+            datSetFlag(FLG_PERSONA_STOCK_10, 1);
             work->flags |= 0x40000;
         }
-        if (work->newLevel >= 30 && datGetFlag(0x1202) == 0) {
-            datSetFlag(0x1202, 1);
+        if (work->newLevel >= 30 && datGetFlag(FLG_PERSONA_STOCK_12) == 0) {
+            datSetFlag(FLG_PERSONA_STOCK_12, 1);
             work->flags |= 0x40000;
         }
     }
@@ -1354,7 +1355,7 @@ void brRootApplyHeroExperience(KwlnTask* task)
                           brDataAdjustExperience(datGetLevel(work->partyIds[m]), work->rewardEnemyLevel, work->expAmount,
                                         work->rewardCategory, work->expScaleMode));
     }
-    if (datGetFlag(0x140) != 0) {
+    if (datGetFlag(FLG_NAVI_FUUKA) != 0) {
         sixthPersona = datPersonaGetByPcId(PC_FUUKA);
         K_ASSERT(sixthPersona != NULL, 0x6c9);
         datPersonaAddExp(sixthPersona, brDataAdjustExperience(datGetLevel(PC_FUUKA), work->rewardEnemyLevel, work->expAmount,
@@ -1776,7 +1777,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             nmMesWindowCloseCurrent(0);
             work->flags &= ~0x20;
             work->flags &= ~0x200;
-            if (work->unk_e4 < 7 && datGetFlag(0x1318) != 0)
+            if (work->unk_e4 < 7 && datGetFlag(FLG_SHUFFLE_DOUBLE_DRAW) != 0)
             {
                 chance = RpRandom() % 100;
                 printf("double : [%d<%d]\n", chance, gBrCardDoubleDrawChance[work->unk_e4]);

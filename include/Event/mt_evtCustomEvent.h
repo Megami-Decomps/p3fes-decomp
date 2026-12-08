@@ -6,6 +6,7 @@
 #include "Event/mt_evtMessage.h"
 #include "Kernel/Kwln/kwlnTask.h"
 #include "comuSasoiData.h"
+#include "GameIds/socialLinkIds.h"
 
 
 
@@ -183,7 +184,7 @@ typedef struct EvtCustomWorkB830
     u8 unk_006[2];
     s32 linkCount;               // 0x008
     s32 linkIndex;               // 0x00c
-    s32 links[30];               // 0x010
+    s32 links[SOCIAL_LINK_COUNT]; // 0x010
     s32 unk_088;                 // 0x088
     u8 unk_08c[0x800];           // 0x08c
     s16 activeLink;              // 0x88c

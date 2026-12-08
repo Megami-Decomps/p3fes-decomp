@@ -782,39 +782,39 @@ void* h_campFrStatusUpdatePartyStatusRootTask(KwlnTask* task)
     case 0:
         work->bannerX = 320.0f;
         work->bannerY = 0.0f;
-        if (datGetFlag(0x142) != 0) {
+        if (datGetFlag(FLG_PARTY_CHECK_YUKARI) != 0) {
             work->members[work->memberCount] = 2;
             work->memberCount++;
         }
-        if (datGetFlag(0x143) != 0) {
+        if (datGetFlag(FLG_PARTY_CHECK_AIGIS) != 0) {
             work->members[work->memberCount] = 3;
             work->memberCount++;
         }
-        if (datGetFlag(0x144) != 0) {
+        if (datGetFlag(FLG_PARTY_CHECK_MITSURU) != 0) {
             work->members[work->memberCount] = 4;
             work->memberCount++;
         }
-        if (datGetFlag(0x145) != 0) {
+        if (datGetFlag(FLG_PARTY_CHECK_JUNPEI) != 0) {
             work->members[work->memberCount] = 5;
             work->memberCount++;
         }
-        if (datGetFlag(0x146) != 0) {
+        if (datGetFlag(FLG_PARTY_CHECK_AKIHIKO) != 0) {
             work->members[work->memberCount] = 7;
             work->memberCount++;
         }
-        if (datGetFlag(0x147) != 0) {
+        if (datGetFlag(FLG_PARTY_CHECK_KEN) != 0) {
             work->members[work->memberCount] = 8;
             work->memberCount++;
         }
-        if (datGetFlag(0x148) != 0) {
+        if (datGetFlag(FLG_PARTY_CHECK_SHINJIRO_OR_METIS) != 0) {
             work->members[work->memberCount] = 9;
             work->memberCount++;
         }
-        if (datGetFlag(0x149) != 0) {
+        if (datGetFlag(FLG_PARTY_CHECK_KOROMARU) != 0) {
             work->members[work->memberCount] = 10;
             work->memberCount++;
         }
-        if (datGetFlag(0x14a) != 0) {
+        if (datGetFlag(FLG_PARTY_CHECK_FUUKA) != 0) {
             work->members[work->memberCount] = 6;
             work->memberCount++;
         }

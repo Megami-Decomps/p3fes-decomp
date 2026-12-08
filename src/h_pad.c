@@ -5,6 +5,7 @@
 #include "Main/g_data.h"
 #include "temporary.h"
 #include "sceCalls.h"
+#include "g_flags.h"
 
 #define HPAD_PAD_STATE_FIND_CTP1 2
 #define HPAD_PAD_STATE_STABLE    6
@@ -445,7 +446,7 @@ void H_Pad_UpdateRumble(void)
 // FUN_00103C30
 void H_Pad_StartRumblePattern(s16 duration, s16 intensity, s16 onFrames, s16 offFrames)
 {
-    if (datGetFlag(0x183) == 1)
+    if (datGetFlag(FLG_OPT_VIBRATION) == 1)
     {
         sRumbleDuration = duration;
         sRumbleCadence = 0;

@@ -24,6 +24,9 @@
 #include "GameIds/skillIds.h"
 #include "GameIds/charIds.h"
 #include "pcId.h"
+#include "GameIds/btlCommandIds.h"
+#include "GameIds/encountIds.h"
+#include "g_flags.h"
 
 
 
@@ -207,9 +210,9 @@ u32 FUN_002dbb00(BtlUnit* unit)
     {
         switch (btlGetEncountId())
         {
-        case 0x1b1:
-        case 0x1b2:
-        case 0x1b3:
+        case BTLENCOUNT_AKIHIKO_KEN:
+        case BTLENCOUNT_JUNPEI_KOROMARU:
+        case BTLENCOUNT_YUKARI_MITSURU:
             return -1;
         }
     }
@@ -218,7 +221,7 @@ u32 FUN_002dbb00(BtlUnit* unit)
     {
         return -1;
     }
-    if (datGetFlag(0x141) != 0)
+    if (datGetFlag(FLG_NAVI_MITSURU) != 0)
     {
         table = &D_00697980;
     }
@@ -234,7 +237,7 @@ u32 FUN_002dbb00(BtlUnit* unit)
         {
             switch (gBtl->startInfo.enmUnits->encountId)
             {
-            case 0x1a1:
+            case BTLENCOUNT_EMPRESS_EMPEROR:
                 candidates[count] = table->rows[i].earlyFixed;
                 break;
             default:
@@ -249,7 +252,7 @@ u32 FUN_002dbb00(BtlUnit* unit)
     {
         if (matched > 1)
         {
-            return (datGetFlag(0x141) != 0) ? 0x209 : 0x3d4;
+            return (datGetFlag(FLG_NAVI_MITSURU) != 0) ? 0x209 : 0x3d4;
         }
         return candidates[datCalcRand(count)];
     }
@@ -268,7 +271,7 @@ u32 FUN_002dbb00(BtlUnit* unit)
     }
     switch (gBtl->startInfo.enmUnits->encountId)
     {
-    case 0x1a1:
+    case BTLENCOUNT_EMPRESS_EMPEROR:
         return table->fallbackFixed;
     default:
         return table->fallback[datCalcRand(table->fallbackCount)];
@@ -617,7 +620,7 @@ s32 btlActionGetBadStatusCommandMessageId(BtlAction* action)
     case 1:
         switch (action->target.commandId)
         {
-        case 1:
+        case BTL_COMMAND_ATTACK:
             result = 6;
             break;
         default:
@@ -632,13 +635,13 @@ s32 btlActionGetBadStatusCommandMessageId(BtlAction* action)
     case 8:
         switch (action->target.commandId)
         {
-        case 6:
-        case 0xc:
+        case BTL_COMMAND_ESCAPE:
+        case BTL_COMMAND_ESCAPE_0C:
             result = 0xe;
             break;
-        case 7:
-        case 8:
-        case 0xb:
+        case BTL_COMMAND_WAIT:
+        case BTL_COMMAND_WAIT_08:
+        case BTL_COMMAND_WAIT_0B:
             result = 0x10;
             break;
         }
@@ -650,7 +653,7 @@ s32 btlActionGetBadStatusCommandMessageId(BtlAction* action)
     case 0x20:
         switch (action->target.commandId)
         {
-        case 0xb:
+        case BTL_COMMAND_WAIT_0B:
             result = 10;
             break;
         }
@@ -658,7 +661,7 @@ s32 btlActionGetBadStatusCommandMessageId(BtlAction* action)
     case 0x40:
         switch (action->target.commandId)
         {
-        case 0xb:
+        case BTL_COMMAND_WAIT_0B:
             result = 0xc;
             break;
         }
@@ -668,9 +671,9 @@ s32 btlActionGetBadStatusCommandMessageId(BtlAction* action)
     case 0x200:
         switch (action->target.commandId)
         {
-        case 7:
-        case 8:
-        case 0xb:
+        case BTL_COMMAND_WAIT:
+        case BTL_COMMAND_WAIT_08:
+        case BTL_COMMAND_WAIT_0B:
             result = 0x14;
             break;
         }
@@ -1292,28 +1295,28 @@ u32 func_002ddc80(u16 charId)
         result = 0;
         break;
     case 2:
-        result = datGetFlag(0x1357) == 0;
+        result = datGetFlag(FLG_BTL_FIRST_VOICE_YUKARI) == 0;
         break;
     case 3:
-        result = datGetFlag(0x1358) == 0;
+        result = datGetFlag(FLG_BTL_FIRST_VOICE_AIGIS) == 0;
         break;
     case 4:
-        result = datGetFlag(0x1359) == 0;
+        result = datGetFlag(FLG_BTL_FIRST_VOICE_MITSURU) == 0;
         break;
     case 5:
-        result = datGetFlag(0x135a) == 0;
+        result = datGetFlag(FLG_BTL_FIRST_VOICE_JUNPEI) == 0;
         break;
     case 7:
-        result = datGetFlag(0x135b) == 0;
+        result = datGetFlag(FLG_BTL_FIRST_VOICE_AKIHIKO) == 0;
         break;
     case 8:
-        result = datGetFlag(0x135c) == 0;
+        result = datGetFlag(FLG_BTL_FIRST_VOICE_KEN) == 0;
         break;
     case 9:
-        result = datGetFlag(0x135d) == 0;
+        result = datGetFlag(FLG_BTL_FIRST_VOICE_SHINJIRO_OR_METIS) == 0;
         break;
     case 10:
-        result = datGetFlag(0x135e) == 0;
+        result = datGetFlag(FLG_BTL_FIRST_VOICE_KOROMARU) == 0;
         break;
     default:
         result = 0;
@@ -1331,7 +1334,7 @@ u32 btlVoiceSelectEscapePrompt(BtlAction* action)
     u32 soundId;
     s32 flagSet;
 
-    flagSet = datGetFlag(0x184);
+    flagSet = datGetFlag(FLG_OPT_VOICE);
     if (flagSet == 0) {
         return 0xffffffff;
     }
@@ -1489,7 +1492,7 @@ u32 btlVoiceSelectRoundUpPrompt(BtlAction* action)
     u32 soundId;
     s32 flagSet;
 
-    flagSet = datGetFlag(0x184);
+    flagSet = datGetFlag(FLG_OPT_VOICE);
     if (flagSet == 0) {
         return 0xffffffff;
     }
@@ -2585,9 +2588,9 @@ s32 FUN_002e0620(BtlAction* action, s32 skillId)
         switch (action->unit->charId)
         {
         case 2:
-            if (datGetFlag(0x1357) == 0)
+            if (datGetFlag(FLG_BTL_FIRST_VOICE_YUKARI) == 0)
             {
-                datSetFlag(0x1357, 1);
+                datSetFlag(FLG_BTL_FIRST_VOICE_YUKARI, 1);
                 return 0xa8;
             }
             if (datCalcRand(DATCALC_RAND_PERCENT) >= 0x32)
@@ -2608,9 +2611,9 @@ s32 FUN_002e0620(BtlAction* action, s32 skillId)
             }
             return 0xaa;
         case 3:
-            if (datGetFlag(0x1358) == 0)
+            if (datGetFlag(FLG_BTL_FIRST_VOICE_AIGIS) == 0)
             {
-                datSetFlag(0x1358, 1);
+                datSetFlag(FLG_BTL_FIRST_VOICE_AIGIS, 1);
                 return 0xf9;
             }
             if (datCalcRand(DATCALC_RAND_PERCENT) >= 0x32)
@@ -2631,9 +2634,9 @@ s32 FUN_002e0620(BtlAction* action, s32 skillId)
             }
             return 0xfb;
         case 4:
-            if (datGetFlag(0x1359) == 0)
+            if (datGetFlag(FLG_BTL_FIRST_VOICE_MITSURU) == 0)
             {
-                datSetFlag(0x1359, 1);
+                datSetFlag(FLG_BTL_FIRST_VOICE_MITSURU, 1);
                 return 0x15e;
             }
             if (datCalcRand(DATCALC_RAND_PERCENT) >= 0x32)
@@ -2654,9 +2657,9 @@ s32 FUN_002e0620(BtlAction* action, s32 skillId)
             }
             return 0x160;
         case 5:
-            if (datGetFlag(0x135a) == 0)
+            if (datGetFlag(FLG_BTL_FIRST_VOICE_JUNPEI) == 0)
             {
-                datSetFlag(0x135a, 1);
+                datSetFlag(FLG_BTL_FIRST_VOICE_JUNPEI, 1);
                 return 0x1a7;
             }
             if (datCalcRand(DATCALC_RAND_PERCENT) >= 0x32)
@@ -2677,9 +2680,9 @@ s32 FUN_002e0620(BtlAction* action, s32 skillId)
             }
             return 0x1a9;
         case 7:
-            if (datGetFlag(0x135b) == 0)
+            if (datGetFlag(FLG_BTL_FIRST_VOICE_AKIHIKO) == 0)
             {
-                datSetFlag(0x135b, 1);
+                datSetFlag(FLG_BTL_FIRST_VOICE_AKIHIKO, 1);
                 return 0x1f0;
             }
             if (datCalcRand(DATCALC_RAND_PERCENT) >= 0x32)
@@ -2700,9 +2703,9 @@ s32 FUN_002e0620(BtlAction* action, s32 skillId)
             }
             return 0x1f2;
         case 8:
-            if (datGetFlag(0x135c) == 0)
+            if (datGetFlag(FLG_BTL_FIRST_VOICE_KEN) == 0)
             {
-                datSetFlag(0x135c, 1);
+                datSetFlag(FLG_BTL_FIRST_VOICE_KEN, 1);
                 return 0x239;
             }
             if (datCalcRand(DATCALC_RAND_PERCENT) >= 0x32)
@@ -2723,9 +2726,9 @@ s32 FUN_002e0620(BtlAction* action, s32 skillId)
             }
             return 0x23b;
         case 9:
-            if (datGetFlag(0x135d) == 0)
+            if (datGetFlag(FLG_BTL_FIRST_VOICE_SHINJIRO_OR_METIS) == 0)
             {
-                datSetFlag(0x135d, 1);
+                datSetFlag(FLG_BTL_FIRST_VOICE_SHINJIRO_OR_METIS, 1);
                 if (datGetScenarioMode() != 0)
                 {
                     return 0x46d;
@@ -2754,9 +2757,9 @@ s32 FUN_002e0620(BtlAction* action, s32 skillId)
             }
             return 0x27d;
         case 10:
-            if (datGetFlag(0x135e) == 0)
+            if (datGetFlag(FLG_BTL_FIRST_VOICE_KOROMARU) == 0)
             {
-                datSetFlag(0x135e, 1);
+                datSetFlag(FLG_BTL_FIRST_VOICE_KOROMARU, 1);
                 return 0x2c3;
             }
             if (datCalcRand(DATCALC_RAND_PERCENT) >= 0x32)

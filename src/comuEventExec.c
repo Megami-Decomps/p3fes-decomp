@@ -72,11 +72,11 @@ u32 FUN_003c33c0(ComuSasoiCandidate* record, s32* answerCount, s32 allowAnswers)
         socialLink = record->comuId;
         if (func_0016e850(socialLink) > gComuNeglectDays[socialLink])
         {
-            datSetFlag(0xa2d, 1);
+            datSetFlag(FLG_COMU_NEGLECTED, 1);
         }
         else
         {
-            datSetFlag(0xa2d, 0);
+            datSetFlag(FLG_COMU_NEGLECTED, 0);
         }
         record->step = 0;
         record->state = 1;
@@ -224,11 +224,11 @@ u32 FUN_003c33c0(ComuSasoiCandidate* record, s32* answerCount, s32 allowAnswers)
                         datSetActiveSocialLink(socialLink);
                         if (func_0016e850(socialLink) > gComuNeglectDays[socialLink])
                         {
-                            datSetFlag(0xa2d, 1);
+                            datSetFlag(FLG_COMU_NEGLECTED, 1);
                         }
                         else
                         {
-                            datSetFlag(0xa2d, 0);
+                            datSetFlag(FLG_COMU_NEGLECTED, 0);
                         }
                         record->step = 2;
                     }

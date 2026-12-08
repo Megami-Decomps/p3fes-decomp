@@ -10,6 +10,7 @@
 #include "pcId.h"
 #include "datCalendar.h"
 #include "GameIds/arcanaIds.h"
+#include "g_flags.h"
 
 void H_Maestro_00111c50(KwlnTask* hmaestroTask);
 
@@ -6921,7 +6922,7 @@ s32 FUN_003fd570(s32 mode, FclShopPartyList *party)
         flag = *memberFlag;
         if (flag != 0 && datGetFlag(flag) != 0) {
             if (flag == 0x157) {
-                if (datGetFlag(0xa8) != 0) {
+                if (datGetFlag(FLG_SHINJIRO_DEAD) != 0) {
                     available = 0;
                 } else {
                     available = 1;
@@ -9076,9 +9077,9 @@ s16 FUN_004030f0(u16 slot)
 // FUN_00403130
 void FUN_00403130(s32 x, s32 y, s32 depth, s32 color, s32 unk0, s32 unk1, s32 slot)
 {
-    datSetFlag(0x1424, 1);
+    datSetFlag(FLG_MES_RW_ALLOC, 1);
     FUN_00402800(slot);
-    datSetFlag(0x1424, 0);
+    datSetFlag(FLG_MES_RW_ALLOC, 0);
     FUN_003c7e20(x, y, depth, color, unk0, unk1, 6, FUN_00403760(slot));
 }
 #pragma pop
@@ -10605,7 +10606,7 @@ u32 FUN_00409c80(NmContext* list)
             row->persona = persona;
             stats = fclShopPersonaStatSum(persona);
             row->price = stats * fclShopPersonaStatSum(persona) * 3 + 2000;
-            if (datGetFlag(0x1319) != 0) {
+            if (datGetFlag(FLG_DIFFICULTY_HARD) != 0) {
                 s32 increased = row->price * 4;
                 if (increased > 9999999) {
                     row->price = 9999999;

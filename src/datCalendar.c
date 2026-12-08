@@ -1020,7 +1020,7 @@ void* clndUpdateTask(KwlnTask* clndTask)
             actionTask = NULL;
             work->validateSkipTarget = true;
             specialAction = false;
-            datSetFlag(0x1410, true);
+            datSetFlag(FLG_CLND_ACTION_RUNNING, true);
             switch (datGetTime())
             {
                 case CALENDAR_TIME_NULL:          actionTask = func_00180a20(clndTask); break;
@@ -1556,26 +1556,26 @@ void func_00180030(void)
         }
         if (((CalendarDateRecord*)table->records)[i].event == 1)
         {
-            datSetFlag(0xa95, false);
-            datSetFlag(0xa96, false);
-            datSetFlag(0xa97, false);
-            datSetFlag(0xa98, false);
-            datSetFlag(0xa99, false);
-            datSetFlag(0xa9a, false);
-            datSetFlag(0xa7a, false);
-            datSetFlag(0xa9b, false);
-            datSetFlag(0xa9c, false);
+            datSetFlag(FLG_COND_HELP_SICK_TO_GOOD, false);
+            datSetFlag(FLG_COND_HELP_STAY_SICK, false);
+            datSetFlag(FLG_COND_HELP_TIRED_TO_SICK, false);
+            datSetFlag(FLG_COND_HELP_SCHEDULED_SICK, false);
+            datSetFlag(FLG_COND_HELP_SCHEDULED_TIRED, false);
+            datSetFlag(FLG_COND_HELP_TIRED_TO_GOOD, false);
+            datSetFlag(FLG_HERO_FORCE_GREAT, false);
+            datSetFlag(FLG_COND_HELP_GOOD_TO_GREAT, false);
+            datSetFlag(FLG_COND_HELP_GREAT_TO_GOOD, false);
             if (((CalendarDateRecord*)table->records)[i].condition == 5)
             {
-                datSetFlag(0xa98, true);
+                datSetFlag(FLG_COND_HELP_SCHEDULED_SICK, true);
             }
             if (((CalendarDateRecord*)table->records)[i].condition == 3)
             {
-                datSetFlag(0xa99, true);
+                datSetFlag(FLG_COND_HELP_SCHEDULED_TIRED, true);
             }
             if (((CalendarDateRecord*)table->records)[i].condition == 2)
             {
-                datSetFlag(0xa9b, true);
+                datSetFlag(FLG_COND_HELP_GOOD_TO_GREAT, true);
             }
         }
         {
@@ -1655,22 +1655,22 @@ void func_00180220(void)
                 recovery = datGetAuxData(pcId + 0xf) - (roll + 0x14);
                 if (pcId == PC_HERO)
                 {
-                    if (datGetFlag(0xa8e) != 0)
+                    if (datGetFlag(FLG_HERO_SICK_RECOVERY_30) != 0)
                     {
                         recovery -= 0x1e;
                     }
-                    else if (datGetFlag(0xa8f) != 0)
+                    else if (datGetFlag(FLG_HERO_SICK_RECOVERY_60) != 0)
                     {
                         recovery -= 0x3c;
                     }
                 }
                 else
                 {
-                    if (datGetFlag(0xa2e - pcId) != 0)
+                    if (datGetFlag(FLG_SICK_RECOVERY_30_BASE - pcId) != 0)
                     {
                         recovery -= 0x1e;
                     }
-                    if (datGetFlag(0xa40 - pcId) != 0)
+                    if (datGetFlag(FLG_SICK_RECOVERY_60_BASE - pcId) != 0)
                     {
                         recovery -= 0x3c;
                     }
@@ -1684,7 +1684,7 @@ void func_00180220(void)
                 {
                     condition = PHYSICAL_CONDITION_GOOD;
                 }
-                if (pcId == PC_HERO && datGetFlag(0xa9e) != 0)
+                if (pcId == PC_HERO && datGetFlag(FLG_HERO_CURED) != 0)
                 {
                     condition = PHYSICAL_CONDITION_GOOD;
                 }
@@ -1731,7 +1731,7 @@ void func_00180220(void)
                         condition = PHYSICAL_CONDITION_GOOD;
                     }
                 }
-                if (pcId == PC_HERO && datGetFlag(0xa9e) != 0)
+                if (pcId == PC_HERO && datGetFlag(FLG_HERO_CURED) != 0)
                 {
                     condition = PHYSICAL_CONDITION_GOOD;
                 }
@@ -1756,18 +1756,18 @@ void func_00180220(void)
             datSetPhysicalCondition(pcId, condition);
             if (pcId == PC_HERO)
             {
-                datSetFlag(0xa95, 0);
-                datSetFlag(0xa96, 0);
-                datSetFlag(0xa97, 0);
-                datSetFlag(0xa98, 0);
-                datSetFlag(0xa99, 0);
-                datSetFlag(0xa9a, 0);
-                datSetFlag(0xa9b, 0);
-                datSetFlag(0xa9c, 0);
-                datSetFlag(0xa9f, 0);
-                datSetFlag(0xacd, 0);
-                datSetFlag(0xace, 0);
-                if (datGetFlag(0xa7a) == 1)
+                datSetFlag(FLG_COND_HELP_SICK_TO_GOOD, 0);
+                datSetFlag(FLG_COND_HELP_STAY_SICK, 0);
+                datSetFlag(FLG_COND_HELP_TIRED_TO_SICK, 0);
+                datSetFlag(FLG_COND_HELP_SCHEDULED_SICK, 0);
+                datSetFlag(FLG_COND_HELP_SCHEDULED_TIRED, 0);
+                datSetFlag(FLG_COND_HELP_TIRED_TO_GOOD, 0);
+                datSetFlag(FLG_COND_HELP_GOOD_TO_GREAT, 0);
+                datSetFlag(FLG_COND_HELP_GREAT_TO_GOOD, 0);
+                datSetFlag(FLG_COND_HELP_SICK_CURED, 0);
+                datSetFlag(FLG_COND_HELP_TIRED_CURED, 0);
+                datSetFlag(FLG_COND_HELP_SICK_RECOVERY_BONUS, 0);
+                if (datGetFlag(FLG_HERO_FORCE_GREAT) == 1)
                 {
                     datSetPhysicalCondition(PC_HERO, PHYSICAL_CONDITION_GREAT);
                 }
@@ -1779,31 +1779,31 @@ void func_00180220(void)
                         switch (previousCondition)
                         {
                         case PHYSICAL_CONDITION_SICK:
-                            if (datGetFlag(0xa8e) != 0 || datGetFlag(0xa8f) != 0)
+                            if (datGetFlag(FLG_HERO_SICK_RECOVERY_30) != 0 || datGetFlag(FLG_HERO_SICK_RECOVERY_60) != 0)
                             {
-                                datSetFlag(0xace, 1);
+                                datSetFlag(FLG_COND_HELP_SICK_RECOVERY_BONUS, 1);
                             }
-                            else if (datGetFlag(0xa9e) != 0)
+                            else if (datGetFlag(FLG_HERO_CURED) != 0)
                             {
-                                datSetFlag(0xa9f, 1);
+                                datSetFlag(FLG_COND_HELP_SICK_CURED, 1);
                             }
                             else
                             {
-                                datSetFlag(0xa95, 1);
+                                datSetFlag(FLG_COND_HELP_SICK_TO_GOOD, 1);
                             }
                             break;
                         case PHYSICAL_CONDITION_TIRED:
-                            if (datGetFlag(0xa9e) != 0)
+                            if (datGetFlag(FLG_HERO_CURED) != 0)
                             {
-                                datSetFlag(0xacd, 1);
+                                datSetFlag(FLG_COND_HELP_TIRED_CURED, 1);
                             }
                             else
                             {
-                                datSetFlag(0xa9a, 1);
+                                datSetFlag(FLG_COND_HELP_TIRED_TO_GOOD, 1);
                             }
                             break;
                         case PHYSICAL_CONDITION_GREAT:
-                            datSetFlag(0xa9c, 1);
+                            datSetFlag(FLG_COND_HELP_GREAT_TO_GOOD, 1);
                             break;
                         }
                         break;
@@ -1811,10 +1811,10 @@ void func_00180220(void)
                         switch (previousCondition)
                         {
                         case PHYSICAL_CONDITION_SICK:
-                            datSetFlag(0xa96, 1);
+                            datSetFlag(FLG_COND_HELP_STAY_SICK, 1);
                             break;
                         case PHYSICAL_CONDITION_TIRED:
-                            datSetFlag(0xa97, 1);
+                            datSetFlag(FLG_COND_HELP_TIRED_TO_SICK, 1);
                             break;
                         }
                         break;
@@ -1822,7 +1822,7 @@ void func_00180220(void)
                         switch (previousCondition)
                         {
                         case PHYSICAL_CONDITION_TIRED:
-                            datSetFlag(0xa9d, 1);
+                            datSetFlag(FLG_COND_HELP_STAY_TIRED, 1);
                             break;
                         }
                         break;
@@ -1830,7 +1830,7 @@ void func_00180220(void)
                         switch (previousCondition)
                         {
                         case PHYSICAL_CONDITION_GOOD:
-                            datSetFlag(0xa9b, 1);
+                            datSetFlag(FLG_COND_HELP_GOOD_TO_GREAT, 1);
                             break;
                         }
                         break;
@@ -1839,18 +1839,18 @@ void func_00180220(void)
             }
             if (pcId == PC_HERO)
             {
-                datSetFlag(0xa8e, 0);
-                datSetFlag(0xa8f, 0);
-                datSetFlag(0xa9e, 0);
+                datSetFlag(FLG_HERO_SICK_RECOVERY_30, 0);
+                datSetFlag(FLG_HERO_SICK_RECOVERY_60, 0);
+                datSetFlag(FLG_HERO_CURED, 0);
             }
             else
             {
-                datSetFlag(0xa2e - pcId, 0);
-                datSetFlag(0xa40 - pcId, 0);
+                datSetFlag(FLG_SICK_RECOVERY_30_BASE - pcId, 0);
+                datSetFlag(FLG_SICK_RECOVERY_60_BASE - pcId, 0);
             }
         }
     }
-    datSetFlag(0x141c, 1);
+    datSetFlag(FLG_CLND_CONDITION_UPDATED, 1);
     for (pcId = 1; pcId < PC_MAX; pcId++)
     {
         datSetHp(pcId, datGetMaxHp(pcId));
@@ -1892,9 +1892,9 @@ KwlnTask* func_00180a20(KwlnTask* clndTask)
         }
         if (datGetSkipToTarget() == 0)
         {
-            if (datGetFlag(0x1403) == 0)
+            if (datGetFlag(FLG_CLND_SKIP_TARGET_SET) == 0)
             {
-                datSetFlag(0x1403, true);
+                datSetFlag(FLG_CLND_SKIP_TARGET_SET, true);
                 datSetDaysSkipTarget(datGetDaysSinceApr5());
                 datSetTimeSkipTarget(datGetTime());
                 datSetSkipToTarget(true);
@@ -1934,10 +1934,10 @@ KwlnTask* clndAsaSeq(KwlnTask* clndTask)
     datSetFlag(FLG_TIME_IS_EVENING, false);
     datSetFlag(FLG_TIME_IS_LATE_NIGHT, false);
     datSetFlag(FLG_TIME_IS_DARK_HOUR, false);
-    if (datGetFlag(0x1402) == 0)
+    if (datGetFlag(FLG_CLND_MORNING_ROLL_DONE) == 0)
     {
-        datSetFlag(0x1402, true);
-        datSetFlag(0xbd2, false);
+        datSetFlag(FLG_CLND_MORNING_ROLL_DONE, true);
+        datSetFlag(FLG_FATIGUE_DOUBLE, false);
         btlRollPartyFatigue();
         brfUpdateFriendEquip();
         everydayTask = func_0017fe10(clndTask);
@@ -1946,15 +1946,15 @@ KwlnTask* clndAsaSeq(KwlnTask* clndTask)
     }
     else
     {
-        if (datGetFlag(0x1406) == 0)
+        if (datGetFlag(FLG_CLND_CONDITION_UPDATE_DONE) == 0)
         {
-            datSetFlag(0x1406, true);
+            datSetFlag(FLG_CLND_CONDITION_UPDATE_DONE, true);
             func_00180220();
             func_001a5cd0();
         }
-        if (datGetFlag(0x1405) == 0)
+        if (datGetFlag(FLG_CLND_SCHEDULED_CONDITION_DONE) == 0)
         {
-            datSetFlag(0x1405, true);
+            datSetFlag(FLG_CLND_SCHEDULED_CONDITION_DONE, true);
             func_00180030();
         }
         if (datGetSkipToTarget() == 0)
@@ -1978,11 +1978,11 @@ KwlnTask* clndAsaSeq(KwlnTask* clndTask)
 // FUN_00180E60
 void func_00180e60(void)
 {
-    datSetFlag(0x1402, false);
-    datSetFlag(0x1403, false);
+    datSetFlag(FLG_CLND_MORNING_ROLL_DONE, false);
+    datSetFlag(FLG_CLND_SKIP_TARGET_SET, false);
     datSetFlag(0x1404, false);
-    datSetFlag(0x1405, false);
-    datSetFlag(0x1406, false);
+    datSetFlag(FLG_CLND_SCHEDULED_CONDITION_DONE, false);
+    datSetFlag(FLG_CLND_CONDITION_UPDATE_DONE, false);
     datSetFlag(0xa00, false);
 }
 
@@ -3047,7 +3047,7 @@ void* clndUpdateDayPartsDrawTask(KwlnTask* task)
                     work->time = work->targetTime;
                     work->drawReady = 1;
                     work->state = 2;
-                    datSetFlag(0x1410, false);
+                    datSetFlag(FLG_CLND_ACTION_RUNNING, false);
                 }
                 break;
 
@@ -3104,7 +3104,7 @@ void* clndUpdateDayPartsDrawTask(KwlnTask* task)
                     }
                     else
                     {
-                        datSetFlag(0x1410, false);
+                        datSetFlag(FLG_CLND_ACTION_RUNNING, false);
                         work->state = 2;
                     }
                     func_001842c0(task,
@@ -3302,13 +3302,13 @@ void func_00183be0(void* resource, f32 baseX, f32 baseY, s32 alpha, s32 month, s
     weekday = clndGetWeekDay(days);
     switch (weekday)
     {
-        case 0: weekday = 0x22; break;
-        case 1: weekday = 0x1c; break;
-        case 2: weekday = 0x1d; break;
-        case 3: weekday = 0x1e; break;
-        case 4: weekday = 0x1f; break;
-        case 5: weekday = 0x20; break;
-        case 6: weekday = 0x21; break;
+        case CALENDAR_DAY_SUNDAY: weekday = 0x22; break;
+        case CALENDAR_DAY_MONDAY: weekday = 0x1c; break;
+        case CALENDAR_DAY_TUESDAY: weekday = 0x1d; break;
+        case CALENDAR_DAY_WEDNESDAY: weekday = 0x1e; break;
+        case CALENDAR_DAY_THURSDAY: weekday = 0x1f; break;
+        case CALENDAR_DAY_FRIDAY: weekday = 0x20; break;
+        case CALENDAR_DAY_SATURDAY: weekday = 0x21; break;
     }
     func_00115bc0(unused, resource, weekday, baseX + 592.0f, baseY + 13.0f, alpha, red, green, blue, 50.0f);
 }
@@ -3493,7 +3493,7 @@ void func_001848f0(KwlnTask* task, u32 confirmed)
     work->confirmed = confirmed;
     if (confirmed != 0) {
         if (datGetFlag(0x14f) != 0) {
-            datSetFlag(0x1410, false);
+            datSetFlag(FLG_CLND_ACTION_RUNNING, false);
             work->month = clndGetCurrentMonth();
             work->day = clndGetCurrentDay();
             work->time = datGetTime();
@@ -3527,7 +3527,7 @@ void func_001848f0(KwlnTask* task, u32 confirmed)
             work->day = currentDay;
             work->time = currentTime;
             work->state = 2;
-            datSetFlag(0x1410, false);
+            datSetFlag(FLG_CLND_ACTION_RUNNING, false);
             work->drawReady = 1;
             return;
         }
@@ -3546,17 +3546,17 @@ void func_001848f0(KwlnTask* task, u32 confirmed)
             } else {
                 work->state = 6;
             }
-            datSetFlag(0x1410, true);
+            datSetFlag(FLG_CLND_ACTION_RUNNING, true);
             return;
         }
-        datSetFlag(0x1410, false);
+        datSetFlag(FLG_CLND_ACTION_RUNNING, false);
         work->state = 2;
         work->drawReady = 1;
         return;
     }
     work->transitionPending = 1;
     work->state = 2;
-    datSetFlag(0x1410, false);
+    datSetFlag(FLG_CLND_ACTION_RUNNING, false);
 }
 
 // FUN_00184C80
@@ -3578,7 +3578,7 @@ void func_00184c80(KwlnTask* task, u32 confirmed)
     work->day = currentDay;
     work->time = currentTime;
     work->state = 2;
-    datSetFlag(0x1410, false);
+    datSetFlag(FLG_CLND_ACTION_RUNNING, false);
     if (confirmed != 0)
     {
         work->drawReady = 1;
@@ -4046,11 +4046,11 @@ void* clndUpdateDayChgDrawTask(KwlnTask* task)
             break;
 
         case 8:
-            if (datGetFlag(0x141c) != 0)
+            if (datGetFlag(FLG_CLND_CONDITION_UPDATED) != 0)
             {
                 work->eventTask = func_00187550(task);
                 work->state = 9;
-                datSetFlag(0x141c, 0);
+                datSetFlag(FLG_CLND_CONDITION_UPDATED, 0);
             }
             else
             {
@@ -4552,7 +4552,7 @@ void* clndUpdateTimeChgDrawTask(KwlnTask* task)
                 {
                     work->state = 3;
                 }
-                if (work->selectedValue == 1 && datGetFlag(0x141c))
+                if (work->selectedValue == 1 && datGetFlag(FLG_CLND_CONDITION_UPDATED))
                 {
                     work->eventTask = func_00187550(task);
                     work->state = 0xb;
@@ -4887,46 +4887,46 @@ void* clndUpdateConditionHelpDrawTask(KwlnTask* task)
     {
     case 0:
         work->messageIndex = -1;
-        if (datGetFlag(0xa95) != 0)
+        if (datGetFlag(FLG_COND_HELP_SICK_TO_GOOD) != 0)
             work->messageIndex = 0;
-        if (datGetFlag(0xa96) != 0)
+        if (datGetFlag(FLG_COND_HELP_STAY_SICK) != 0)
             work->messageIndex = 1;
-        if (datGetFlag(0xa97) != 0)
+        if (datGetFlag(FLG_COND_HELP_TIRED_TO_SICK) != 0)
             work->messageIndex = 2;
-        if (datGetFlag(0xa98) != 0)
+        if (datGetFlag(FLG_COND_HELP_SCHEDULED_SICK) != 0)
             work->messageIndex = 3;
-        if (datGetFlag(0xa99) != 0)
+        if (datGetFlag(FLG_COND_HELP_SCHEDULED_TIRED) != 0)
             work->messageIndex = 4;
-        if (datGetFlag(0xa9a) != 0)
+        if (datGetFlag(FLG_COND_HELP_TIRED_TO_GOOD) != 0)
             work->messageIndex = 5;
-        if (datGetFlag(0xa7a) != 0)
+        if (datGetFlag(FLG_HERO_FORCE_GREAT) != 0)
             work->messageIndex = 6;
-        if (datGetFlag(0xa9b) != 0)
+        if (datGetFlag(FLG_COND_HELP_GOOD_TO_GREAT) != 0)
             work->messageIndex = 7;
-        if (datGetFlag(0xa9c) != 0)
+        if (datGetFlag(FLG_COND_HELP_GREAT_TO_GOOD) != 0)
             work->messageIndex = 8;
-        if (datGetFlag(0xa9d) != 0)
+        if (datGetFlag(FLG_COND_HELP_STAY_TIRED) != 0)
             work->messageIndex = 9;
-        if (datGetFlag(0xa9f) != 0)
+        if (datGetFlag(FLG_COND_HELP_SICK_CURED) != 0)
             work->messageIndex = 10;
-        if (datGetFlag(0xacd) != 0)
+        if (datGetFlag(FLG_COND_HELP_TIRED_CURED) != 0)
             work->messageIndex = 11;
-        if (datGetFlag(0xace) != 0)
+        if (datGetFlag(FLG_COND_HELP_SICK_RECOVERY_BONUS) != 0)
             work->messageIndex = 12;
 
-        datSetFlag(0xa95, false);
-        datSetFlag(0xa96, false);
-        datSetFlag(0xa97, false);
-        datSetFlag(0xa98, false);
-        datSetFlag(0xa99, false);
-        datSetFlag(0xa9a, false);
-        datSetFlag(0xa7a, false);
-        datSetFlag(0xa9b, false);
-        datSetFlag(0xa9c, false);
-        datSetFlag(0xa9d, false);
-        datSetFlag(0xa9f, false);
-        datSetFlag(0xacd, false);
-        datSetFlag(0xace, false);
+        datSetFlag(FLG_COND_HELP_SICK_TO_GOOD, false);
+        datSetFlag(FLG_COND_HELP_STAY_SICK, false);
+        datSetFlag(FLG_COND_HELP_TIRED_TO_SICK, false);
+        datSetFlag(FLG_COND_HELP_SCHEDULED_SICK, false);
+        datSetFlag(FLG_COND_HELP_SCHEDULED_TIRED, false);
+        datSetFlag(FLG_COND_HELP_TIRED_TO_GOOD, false);
+        datSetFlag(FLG_HERO_FORCE_GREAT, false);
+        datSetFlag(FLG_COND_HELP_GOOD_TO_GREAT, false);
+        datSetFlag(FLG_COND_HELP_GREAT_TO_GOOD, false);
+        datSetFlag(FLG_COND_HELP_STAY_TIRED, false);
+        datSetFlag(FLG_COND_HELP_SICK_CURED, false);
+        datSetFlag(FLG_COND_HELP_TIRED_CURED, false);
+        datSetFlag(FLG_COND_HELP_SICK_RECOVERY_BONUS, false);
 
         if (work->messageIndex == -1)
             return KWLNTASK_STOP;

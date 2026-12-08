@@ -45,6 +45,8 @@
 #include "GameIds/charIds.h"
 #include "pcId.h"
 #include "GameIds/personaIds.h"
+#include "GameIds/btlCommandIds.h"
+#include "GameIds/encountIds.h"
 typedef struct
 {
   u32 result;
@@ -1542,7 +1544,7 @@ void btlBossCameraInitStateOwn(BtlCamera* camera)
         frames[1].pos.y = aim.y + scaled.y;
         frames[1].pos.z = aim.z + scaled.z;
     } else {
-        if (gBtl->startInfo.enmUnits->encountId == 0x1b4 && func_002f6330(camera) != 0) {
+        if (gBtl->startInfo.enmUnits->encountId == BTLENCOUNT_EREBUS && func_002f6330(camera) != 0) {
             return;
         }
         btlUnitGetGroupBounds(2, 1, &center, &floorY, NULL, 1);
@@ -1644,7 +1646,7 @@ void btlBossCameraInitStateSkillReciteE(BtlCamera* camera)
     s32 closeUp;
     s32 hasKey;
 
-    if (gBtl->startInfo.enmUnits->encountId == 0x1b4 && func_002f6510(camera) != 0) {
+    if (gBtl->startInfo.enmUnits->encountId == BTLENCOUNT_EREBUS && func_002f6510(camera) != 0) {
         return;
     }
     action = camera->action;
@@ -1873,7 +1875,7 @@ void btlBossCameraInitStateMoveTarget(BtlCamera *camera)
         return;
     }
     switch (gBtl->startInfo.enmUnits->encountId) {
-    case 0x1b4:
+    case BTLENCOUNT_EREBUS:
         if (first->genus == UNIT_GENUS_PC) {
             key = &gBtlEncounter1b4CameraKey;
             btlCameraLookAtQuat(&fixedPoses.first.rot, &key->startPos, &key->startAt, &gBtlAxisY);
@@ -2481,7 +2483,7 @@ void btlBossCameraInitStateAttackDownP(BtlCamera* camera)
                 script = gB64CamCh3Form1;
                 break;
             case 2:
-                if (gBtl->startInfo.enmUnits->encountId != 0x1b4) {
+                if (gBtl->startInfo.enmUnits->encountId != BTLENCOUNT_EREBUS) {
                     script = gB64CamCh3Form2;
                 } else {
                     script = gB64CamCh3Form2Enc1b4;
@@ -2493,7 +2495,7 @@ void btlBossCameraInitStateAttackDownP(BtlCamera* camera)
             }
             break;
         case 4:
-            if (gBtl->startInfo.enmUnits->encountId != 0x1b4) {
+            if (gBtl->startInfo.enmUnits->encountId != BTLENCOUNT_EREBUS) {
                 script = gB64CamCh4;
             } else {
                 script = gB64CamCh4Enc1b4;
@@ -2503,14 +2505,14 @@ void btlBossCameraInitStateAttackDownP(BtlCamera* camera)
             script = gB64CamCh5;
             break;
         case 7:
-            if (gBtl->startInfo.enmUnits->encountId != 0x1b4) {
+            if (gBtl->startInfo.enmUnits->encountId != BTLENCOUNT_EREBUS) {
                 script = gB64CamCh7;
             } else {
                 script = gB64CamCh7Enc1b4;
             }
             break;
         case 8:
-            if (gBtl->startInfo.enmUnits->encountId != 0x1b4) {
+            if (gBtl->startInfo.enmUnits->encountId != BTLENCOUNT_EREBUS) {
                 script = gB64CamCh8;
             } else {
                 script = gB64CamCh8Enc1b4;
@@ -4678,7 +4680,7 @@ void func_002ec4b0(BtlUnit* unit)
 void func_002ec560(u32 value)
 
 {
-  if (gBtl->startInfo.enmUnits->encountId == 0x1a5) {
+  if (gBtl->startInfo.enmUnits->encountId == BTLENCOUNT_HERMIT) {
     gBtl->bossSlots[0].value = 1;
     gBtl->bossSlots[1].value = value;
   }
@@ -4691,7 +4693,7 @@ u32 func_002ec590(void)
 {
   u32 state;
   
-  if (gBtl->startInfo.enmUnits->encountId == 0x1a5) {
+  if (gBtl->startInfo.enmUnits->encountId == BTLENCOUNT_HERMIT) {
     state = gBtl->bossSlots[0].value;
   }
   else {
@@ -4870,7 +4872,7 @@ u32 func_002ecb30(BtlAction* action, s16 selection)
     }
     else
     {
-        action->target.commandId = 1;
+        action->target.commandId = BTL_COMMAND_ATTACK;
         specificId = datCalcGetAttackSkillId(action->unit->datUnit);
         action->target.specificId = specificId;
         btlAICommandPickAi(action, 0);
@@ -5441,7 +5443,7 @@ u32 func_002ed360(BtlAction* action)
     case 2:
         mdlEffectSetSelectedUnitsTriple(gBtl->bossSlots[1].unit, gBtl->bossSlots[0].unit, gBtl->bossSlots[2].unit);
         if (btlPacketFindFirstByActionUID(action->uid, BTL_UIDMAX) == NULL) {
-            action->target.commandId = 2;
+            action->target.commandId = BTL_COMMAND_SKILL;
             action->target.specificId = gBtl->unk_b60;
             btlAICommandPickAi(action, 0);
             btlTargetCalcActionResults(action);
@@ -5800,7 +5802,7 @@ u32 func_002eee20(BtlAction* action, f32* position)
         result = 0;
       }
       else {
-        if (action->target.commandId != 2) {
+        if (action->target.commandId != BTL_COMMAND_SKILL) {
           result = 0;
         }
         else {
@@ -7013,7 +7015,7 @@ u32 func_002f1b60(BtlAction* action, f32* position)
         result = 0;
       }
       else {
-        if (action->target.commandId != 2) {
+        if (action->target.commandId != BTL_COMMAND_SKILL) {
           result = 0;
         }
         else {
@@ -7922,7 +7924,7 @@ void func_002f3a80(BtlAction* action)
     }
     gBtl->bossSlots[1].count++;
     actionUID = action->uid;
-    action->target.commandId = 2;
+    action->target.commandId = BTL_COMMAND_SKILL;
     action->target.specificId = skillId;
     btlAICommandPickAi(action, 0);
     btlTargetCalcActionResults(action);
@@ -8629,7 +8631,7 @@ void btlBossPlaceUnits1B1To1B3(void)
   position.y = 0.0f;
   for (unit = gBtl->unitLists[UNIT_GENUS_PC].head;
        unit != NULL; unit = unit->next) {
-    if (gBtl->startInfo.enmUnits->encountId == 0x1b2) {
+    if (gBtl->startInfo.enmUnits->encountId == BTLENCOUNT_JUNPEI_KOROMARU) {
       switch (unit->charId) {
       case 1:
         position.x = 150.0f;
@@ -9227,7 +9229,7 @@ u32 func_002f6bc0(void* workData)
 void func_002f6bf0(u32 value)
 
 {
-  if (gBtl->startInfo.enmUnits->encountId == 0x1b4) {
+  if (gBtl->startInfo.enmUnits->encountId == BTLENCOUNT_EREBUS) {
     gBtl->bossSlots[1].value = 0;
     gBtl->bossSlots[2].value = value;
   }
@@ -9240,7 +9242,7 @@ u32 func_002f6c20(void)
 {
   u32 state;
   
-  if (gBtl->startInfo.enmUnits->encountId == 0x1b4) {
+  if (gBtl->startInfo.enmUnits->encountId == BTLENCOUNT_EREBUS) {
     state = gBtl->bossSlots[1].value;
   }
   else {
@@ -9332,7 +9334,7 @@ void btlBossInitEncounter(void)
 
   switch (value2)
   {
-  case 0x1c8:
+  case BTLENCOUNT_COWARDLY_MAYA:
     gBtl->flags = gBtl->flags & 0xfffeffff;
     gBtl->flags = gBtl->flags & 0xfbffffff;
     gBtl->scriptFlags = gBtl->scriptFlags | 0x40;
@@ -9341,7 +9343,7 @@ void btlBossInitEncounter(void)
     gBtl->bossScriptData = gBtlBossScripts;
     gBtl->bossCameraSet = 1;
     break;
-  case 0x1a0:
+  case BTLENCOUNT_PRIESTESS:
     gBtl->flags = gBtl->flags & 0xfffeffff;
     gBtl->flags = gBtl->flags & 0xfbffffff;
     gBtl->scriptFlags = gBtl->scriptFlags | 1;
@@ -9352,7 +9354,7 @@ void btlBossInitEncounter(void)
     gBtl->bossScriptData = &gBtlBossScripts[1];
     gBtl->flags = gBtl->flags | 0x200000;
     break;
-  case 0x1a1:
+  case BTLENCOUNT_EMPRESS_EMPEROR:
     gBtl->flags = gBtl->flags & 0xfffeffff;
     gBtl->flags = gBtl->flags & 0xfbffffff;
     gBtl->scriptFlags = gBtl->scriptFlags | 1;
@@ -9362,7 +9364,7 @@ void btlBossInitEncounter(void)
     gBtl->bossScriptData = &gBtlBossScripts[2];
     gBtl->flags = gBtl->flags | 0x200000;
     break;
-  case 0x1a2:
+  case BTLENCOUNT_HIEROPHANT:
     gBtl->flags = gBtl->flags & 0xfffeffff;
     gBtl->flags = gBtl->flags & 0xfbffffff;
     gBtl->scriptFlags = gBtl->scriptFlags | 1;
@@ -9372,7 +9374,7 @@ void btlBossInitEncounter(void)
     gBtl->bossScriptData = &gBtlBossScripts[3];
     gBtl->flags = gBtl->flags | 0x200000;
     break;
-  case 0x1a3:
+  case BTLENCOUNT_LOVERS:
     gBtl->flags = gBtl->flags & 0xfffeffff;
     gBtl->flags = gBtl->flags & 0xfbffffff;
     gBtl->scriptFlags = gBtl->scriptFlags | 1;
@@ -9382,7 +9384,7 @@ void btlBossInitEncounter(void)
     gBtl->bossScriptData = &gBtlBossScripts[4];
     gBtl->flags = gBtl->flags | 0x200000;
     break;
-  case 0x1a4:
+  case BTLENCOUNT_CHARIOT_JUSTICE:
     gBtl->flags = gBtl->flags & 0xfffeffff;
     gBtl->flags = gBtl->flags & 0xfbffffff;
     gBtl->scriptFlags = gBtl->scriptFlags | 1;
@@ -9392,7 +9394,7 @@ void btlBossInitEncounter(void)
     gBtl->bossScriptData = &gBtlBossScripts[5];
     gBtl->flags = gBtl->flags | 0x200000;
     break;
-  case 0x1a5:
+  case BTLENCOUNT_HERMIT:
     gBtl->flags = gBtl->flags & 0xfffeffff;
     gBtl->flags = gBtl->flags & 0xfbffffff;
     gBtl->scriptFlags = gBtl->scriptFlags | 1;
@@ -9402,7 +9404,7 @@ void btlBossInitEncounter(void)
     gBtl->bossScriptData = &gBtlBossScripts[6];
     gBtl->flags = gBtl->flags | 0x200000;
     break;
-  case 0x1a6:
+  case BTLENCOUNT_FORTUNE_STRENGTH:
     gBtl->flags = gBtl->flags & 0xfffeffff;
     gBtl->flags = gBtl->flags & 0xfbffffff;
     gBtl->scriptFlags = gBtl->scriptFlags | 1;
@@ -9412,7 +9414,7 @@ void btlBossInitEncounter(void)
     gBtl->bossScriptData = &gBtlBossScripts[7];
     gBtl->flags = gBtl->flags | 0x200000;
     break;
-  case 0x1a7:
+  case BTLENCOUNT_TAKAYA_JIN:
     gBtl->flags = gBtl->flags & 0xfffeffff;
     gBtl->flags = gBtl->flags & 0xfbffffff;
     gBtl->scriptFlags = gBtl->scriptFlags | 1;
@@ -9422,7 +9424,7 @@ void btlBossInitEncounter(void)
     gBtl->bossScriptData = &gBtlBossScripts[8];
     gBtl->flags = gBtl->flags | 0x200000;
     break;
-  case 0x1a8:
+  case BTLENCOUNT_HANGED_MAN:
     gBtl->flags = gBtl->flags & 0xfffeffff;
     gBtl->flags = gBtl->flags & 0xfbffffff;
     gBtl->scriptFlags = gBtl->scriptFlags | 1;
@@ -9433,7 +9435,7 @@ void btlBossInitEncounter(void)
     gBtl->bossScriptData = &gBtlBossScripts[9];
     gBtl->flags = gBtl->flags | 0x200000;
     break;
-  case 0x1a9:
+  case BTLENCOUNT_CHIDORI:
     gBtl->flags = gBtl->flags & 0xfffeffff;
     gBtl->flags = gBtl->flags & 0xfbffffff;
     gBtl->scriptFlags = gBtl->scriptFlags | 1;
@@ -9444,7 +9446,7 @@ void btlBossInitEncounter(void)
     gBtl->bossScriptData = &gBtlBossScripts[10];
     gBtl->flags = gBtl->flags | 0x200000;
     break;
-  case 0x1aa:
+  case BTLENCOUNT_JIN:
     gBtl->flags = gBtl->flags & 0xfffeffff;
     gBtl->flags = gBtl->flags & 0xfbffffff;
     gBtl->scriptFlags = gBtl->scriptFlags | 1;
@@ -9455,7 +9457,7 @@ void btlBossInitEncounter(void)
     gBtl->bossScriptData = &gBtlBossScripts[11];
     gBtl->flags = gBtl->flags | 0x200000;
     break;
-  case 0x1ab:
+  case BTLENCOUNT_TAKAYA:
     gBtl->flags = gBtl->flags & 0xfffeffff;
     gBtl->flags = gBtl->flags & 0xfbffffff;
     gBtl->scriptFlags = gBtl->scriptFlags | 1;
@@ -9466,7 +9468,7 @@ void btlBossInitEncounter(void)
     gBtl->bossScriptData = &gBtlBossScripts[12];
     gBtl->flags = gBtl->flags | 0x200000;
     break;
-  case 0x1ac:
+  case BTLENCOUNT_NYX_AVATAR:
     gBtl->flags = gBtl->flags & 0xfffeffff;
     gBtl->flags = gBtl->flags & 0xfbffffff;
     gBtl->scriptFlags = gBtl->scriptFlags | 1;
@@ -9476,7 +9478,7 @@ void btlBossInitEncounter(void)
     gBtl->bossScriptData = &gBtlBossScripts[13];
     gBtl->flags = gBtl->flags | 0x200000;
     break;
-  case 0x1ad:
+  case BTLENCOUNT_NYX:
     gBtl->flags = gBtl->flags & 0xfffeffff;
     gBtl->flags = gBtl->flags & 0xfbffffff;
     gBtl->scriptFlags = gBtl->scriptFlags | 1;
@@ -9489,7 +9491,7 @@ void btlBossInitEncounter(void)
     gBtl->bossCameraSet = 2;
     gBtl->flags = gBtl->flags | 0x200000;
     break;
-  case 0x1ae:
+  case BTLENCOUNT_ELIZABETH:
     gBtl->flags = gBtl->flags & 0xfffeffff;
     gBtl->flags = gBtl->flags & 0xfbffffff;
     gBtl->scriptFlags = gBtl->scriptFlags | 1;
@@ -9500,7 +9502,7 @@ void btlBossInitEncounter(void)
     gBtl->bossScriptData = &gBtlBossScripts[15];
     gBtl->flags = gBtl->flags | 0x200000;
     break;
-  case 0x1af:
+  case BTLENCOUNT_METIS:
     gBtl->flags = gBtl->flags & 0xfffeffff;
     gBtl->flags = gBtl->flags & 0xfbffffff;
     gBtl->scriptFlags = gBtl->scriptFlags | 1;
@@ -9511,7 +9513,7 @@ void btlBossInitEncounter(void)
     gBtl->bossScriptData = &gBtlBossScripts[16];
     gBtl->flags = gBtl->flags | 0x200000;
     break;
-  case 0x1b0:
+  case BTLENCOUNT_UNKNOWN_1B0:
     gBtl->flags = gBtl->flags & 0xfffeffff;
     gBtl->flags = gBtl->flags & 0xfbffffff;
     gBtl->scriptFlags = gBtl->scriptFlags | 1;
@@ -9522,7 +9524,7 @@ void btlBossInitEncounter(void)
     gBtl->bossScriptData = &gBtlBossScripts[17];
     gBtl->flags = gBtl->flags | 0x200000;
     break;
-  case 0x1b1:
+  case BTLENCOUNT_AKIHIKO_KEN:
     gBtl->flags = gBtl->flags & 0xfffeffff;
     gBtl->flags = gBtl->flags & 0xfbffffff;
     gBtl->scriptFlags = gBtl->scriptFlags | 1;
@@ -9532,7 +9534,7 @@ void btlBossInitEncounter(void)
     gBtl->bossScriptData = &gBtlBossScripts[18];
     gBtl->flags = gBtl->flags | 0x200000;
     break;
-  case 0x1b2:
+  case BTLENCOUNT_JUNPEI_KOROMARU:
     gBtl->flags = gBtl->flags & 0xfffeffff;
     gBtl->flags = gBtl->flags & 0xfbffffff;
     gBtl->scriptFlags = gBtl->scriptFlags | 1;
@@ -9542,7 +9544,7 @@ void btlBossInitEncounter(void)
     gBtl->bossScriptData = &gBtlBossScripts[19];
     gBtl->flags = gBtl->flags | 0x200000;
     break;
-  case 0x1b3:
+  case BTLENCOUNT_YUKARI_MITSURU:
     gBtl->flags = gBtl->flags & 0xfffeffff;
     gBtl->flags = gBtl->flags & 0xfbffffff;
     gBtl->scriptFlags = gBtl->scriptFlags | 1;
@@ -9552,7 +9554,7 @@ void btlBossInitEncounter(void)
     gBtl->bossScriptData = &gBtlBossScripts[20];
     gBtl->flags = gBtl->flags | 0x200000;
     break;
-  case 0x1b4:
+  case BTLENCOUNT_EREBUS:
     gBtl->flags = gBtl->flags & 0xfffeffff;
     gBtl->flags = gBtl->flags & 0xfbffffff;
     gBtl->scriptFlags = gBtl->scriptFlags | 1;

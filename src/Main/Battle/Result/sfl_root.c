@@ -27,6 +27,7 @@
 #include "pcId.h"
 #include "GameIds/personaIds.h"
 #include "Kosaka/Field/k_majorIds.h"
+#include "g_flags.h"
 
 
 /* Result-resource and data helpers not yet described by public headers. */
@@ -300,10 +301,10 @@ void func_001f3270(KwlnTask* task)
         if ((resultFlags & 1) && RpRandom() % 100 < rank->chanceB) {
             resultFlags |= 2;
         }
-        if (datGetFlag(0xc60) == 0 && datGetFlag(0x1423) == 0) {
+        if (datGetFlag(0xc60) == 0 && datGetFlag(FLG_REAPER_SPAWNED) == 0) {
             roll = RpRandom() % 100;
             chance = rank->chanceC;
-            if (datGetFlag(0x1319) != 0) {
+            if (datGetFlag(FLG_DIFFICULTY_HARD) != 0) {
                 scaled = 2.0f * (f32)chance;
                 chance = (u16)scaled;
             }

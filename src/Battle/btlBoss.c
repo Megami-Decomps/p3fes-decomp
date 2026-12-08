@@ -14,6 +14,7 @@
 #include "Battle/btlBossTwinTypes.h"
 #include "GameIds/charIds.h"
 #include "Main/Battle/Data/datUnit.h"
+#include "GameIds/encountIds.h"
 
 
 /* Recovered battle-misc support prelude */
@@ -178,7 +179,7 @@ void btlBossInitEncounterResources()
 {
     switch (gBtl->startInfo.enmUnits->encountId)
     {
-        case 0x1a7:
+        case BTLENCOUNT_TAKAYA_JIN:
             gBtl->bossSlots[0].object = btlFormationAllocState(2);
             btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(4));
             gBtl->bossSlots[1].object = btlFormationAllocState(2);
@@ -187,12 +188,12 @@ void btlBossInitEncounterResources()
             btlFormationSetSlot(gBtl->bossSlots[2].object, btlBossGetPakFile(6));
             break;
 
-        case 0x1a8:
+        case BTLENCOUNT_HANGED_MAN:
             gBtl->bossSlots[3].shortValue = 0;
             gBtl->bossFlag = 0;
             break;
 
-        case 0x1a9:
+        case BTLENCOUNT_CHIDORI:
             gBtl->bossSlots[0].object = btlFormationAllocState(2);
             btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(3));
             gBtl->bossSlots[1].object = btlFormationAllocState(2);
@@ -201,7 +202,7 @@ void btlBossInitEncounterResources()
             btlFormationSetSlot(gBtl->bossSlots[2].object, btlBossGetPakFile(5));
             break;
 
-        case 0x1aa:
+        case BTLENCOUNT_JIN:
             gBtl->bossSlots[0].object = btlFormationAllocState(2);
             btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(3));
             gBtl->bossSlots[1].object = btlFormationAllocState(2);
@@ -210,7 +211,7 @@ void btlBossInitEncounterResources()
             btlFormationSetSlot(gBtl->bossSlots[2].object, btlBossGetPakFile(5));
             break;
 
-        case 0x1ab:
+        case BTLENCOUNT_TAKAYA:
             gBtl->bossSlots[0].object = btlFormationAllocState(2);
             btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(3));
             gBtl->bossSlots[1].object = btlFormationAllocState(2);
@@ -219,17 +220,17 @@ void btlBossInitEncounterResources()
             btlFormationSetSlot(gBtl->bossSlots[2].object, btlBossGetPakFile(5));
             break;
 
-        case 0x1ac:
+        case BTLENCOUNT_NYX_AVATAR:
             gBtl->bossSlots[0].object = btlFormationAllocState(2);
             btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(2));
             break;
 
-        case 0x1ad:
+        case BTLENCOUNT_NYX:
             gBtl->bossSlots[0].object = btlFormationAllocState(2);
             btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(2));
             break;
 
-        case 0x1ae:
+        case BTLENCOUNT_ELIZABETH:
             gBtl->bossSlots[0].object = btlFormationAllocState(2);
             btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(3));
             gBtl->bossSlots[1].object = btlFormationAllocState(2);
@@ -240,7 +241,7 @@ void btlBossInitEncounterResources()
             btlFormationSetSlot(gBtl->bossSlots[3].object, btlBossGetPakFile(6));
             break;
 
-        case 0x1af:
+        case BTLENCOUNT_METIS:
             gBtl->bossSlots[0].object = btlFormationAllocState(2);
             btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(3));
             gBtl->bossSlots[1].object = btlFormationAllocState(2);
@@ -249,7 +250,7 @@ void btlBossInitEncounterResources()
             btlFormationSetSlot(gBtl->bossSlots[2].object, btlBossGetPakFile(5));
             break;
 
-        case 0x1b0:
+        case BTLENCOUNT_UNKNOWN_1B0:
             gBtl->bossSlots[0].object = btlFormationAllocState(2);
             btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(3));
             gBtl->bossSlots[1].object = btlFormationAllocState(2);
@@ -260,9 +261,9 @@ void btlBossInitEncounterResources()
             btlFormationSetSlot(gBtl->bossSlots[3].object, btlBossGetPakFile(6));
             break;
 
-        case 0x1b1:
-        case 0x1b2:
-        case 0x1b3:
+        case BTLENCOUNT_AKIHIKO_KEN:
+        case BTLENCOUNT_JUNPEI_KOROMARU:
+        case BTLENCOUNT_YUKARI_MITSURU:
             gBtl->bossSlots[0].object = btlFormationAllocState(2);
             btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(4));
             gBtl->bossSlots[1].object = btlFormationAllocState(2);
@@ -271,7 +272,7 @@ void btlBossInitEncounterResources()
             btlFormationSetSlot(gBtl->bossSlots[2].object, btlBossGetPakFile(6));
             break;
 
-        case 0x1b4:
+        case BTLENCOUNT_EREBUS:
             gBtl->bossSlots[0].object = btlFormationAllocState(2);
             btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(5));
             break;
@@ -290,7 +291,7 @@ void btlBossReleaseEncounterResources()
     encounterId = gBtl->startInfo.enmUnits->encountId;
     switch (encounterId)
     {
-        case 0x1a7:
+        case BTLENCOUNT_TAKAYA_JIN:
             btlFormationReleaseState(gBtl->bossSlots[0].object);
             gBtl->bossSlots[0].object = NULL;
             btlFormationReleaseState(gBtl->bossSlots[1].object);
@@ -298,7 +299,7 @@ void btlBossReleaseEncounterResources()
             btlFormationReleaseState(gBtl->bossSlots[2].object);
             gBtl->bossSlots[2].object = NULL;
             break;
-        case 0x1a9:
+        case BTLENCOUNT_CHIDORI:
             btlFormationReleaseState(gBtl->bossSlots[0].object);
             gBtl->bossSlots[0].object = NULL;
             btlFormationReleaseState(gBtl->bossSlots[1].object);
@@ -306,7 +307,7 @@ void btlBossReleaseEncounterResources()
             btlFormationReleaseState(gBtl->bossSlots[2].object);
             gBtl->bossSlots[2].object = NULL;
             break;
-        case 0x1aa:
+        case BTLENCOUNT_JIN:
             btlFormationReleaseState(gBtl->bossSlots[0].object);
             gBtl->bossSlots[0].object = NULL;
             btlFormationReleaseState(gBtl->bossSlots[1].object);
@@ -314,7 +315,7 @@ void btlBossReleaseEncounterResources()
             btlFormationReleaseState(gBtl->bossSlots[2].object);
             gBtl->bossSlots[2].object = NULL;
             break;
-        case 0x1ab:
+        case BTLENCOUNT_TAKAYA:
             btlFormationReleaseState(gBtl->bossSlots[0].object);
             gBtl->bossSlots[0].object = NULL;
             btlFormationReleaseState(gBtl->bossSlots[1].object);
@@ -322,33 +323,15 @@ void btlBossReleaseEncounterResources()
             btlFormationReleaseState(gBtl->bossSlots[2].object);
             gBtl->bossSlots[2].object = NULL;
             break;
-        case 0x1ac:
+        case BTLENCOUNT_NYX_AVATAR:
             btlFormationReleaseState(gBtl->bossSlots[0].object);
             gBtl->bossSlots[0].object = NULL;
             break;
-        case 0x1ad:
+        case BTLENCOUNT_NYX:
             btlFormationReleaseState(gBtl->bossSlots[0].object);
             gBtl->bossSlots[0].object = NULL;
             break;
-        case 0x1ae:
-            btlFormationReleaseState(gBtl->bossSlots[0].object);
-            gBtl->bossSlots[0].object = NULL;
-            btlFormationReleaseState(gBtl->bossSlots[1].object);
-            gBtl->bossSlots[1].object = NULL;
-            btlFormationReleaseState(gBtl->bossSlots[2].object);
-            gBtl->bossSlots[2].object = NULL;
-            btlFormationReleaseState(gBtl->bossSlots[3].object);
-            gBtl->bossSlots[3].object = NULL;
-            break;
-        case 0x1af:
-            btlFormationReleaseState(gBtl->bossSlots[0].object);
-            gBtl->bossSlots[0].object = NULL;
-            btlFormationReleaseState(gBtl->bossSlots[1].object);
-            gBtl->bossSlots[1].object = NULL;
-            btlFormationReleaseState(gBtl->bossSlots[2].object);
-            gBtl->bossSlots[2].object = NULL;
-            break;
-        case 0x1b0:
+        case BTLENCOUNT_ELIZABETH:
             btlFormationReleaseState(gBtl->bossSlots[0].object);
             gBtl->bossSlots[0].object = NULL;
             btlFormationReleaseState(gBtl->bossSlots[1].object);
@@ -358,9 +341,7 @@ void btlBossReleaseEncounterResources()
             btlFormationReleaseState(gBtl->bossSlots[3].object);
             gBtl->bossSlots[3].object = NULL;
             break;
-        case 0x1b1:
-        case 0x1b2:
-        case 0x1b3:
+        case BTLENCOUNT_METIS:
             btlFormationReleaseState(gBtl->bossSlots[0].object);
             gBtl->bossSlots[0].object = NULL;
             btlFormationReleaseState(gBtl->bossSlots[1].object);
@@ -368,7 +349,27 @@ void btlBossReleaseEncounterResources()
             btlFormationReleaseState(gBtl->bossSlots[2].object);
             gBtl->bossSlots[2].object = NULL;
             break;
-        case 0x1b4:
+        case BTLENCOUNT_UNKNOWN_1B0:
+            btlFormationReleaseState(gBtl->bossSlots[0].object);
+            gBtl->bossSlots[0].object = NULL;
+            btlFormationReleaseState(gBtl->bossSlots[1].object);
+            gBtl->bossSlots[1].object = NULL;
+            btlFormationReleaseState(gBtl->bossSlots[2].object);
+            gBtl->bossSlots[2].object = NULL;
+            btlFormationReleaseState(gBtl->bossSlots[3].object);
+            gBtl->bossSlots[3].object = NULL;
+            break;
+        case BTLENCOUNT_AKIHIKO_KEN:
+        case BTLENCOUNT_JUNPEI_KOROMARU:
+        case BTLENCOUNT_YUKARI_MITSURU:
+            btlFormationReleaseState(gBtl->bossSlots[0].object);
+            gBtl->bossSlots[0].object = NULL;
+            btlFormationReleaseState(gBtl->bossSlots[1].object);
+            gBtl->bossSlots[1].object = NULL;
+            btlFormationReleaseState(gBtl->bossSlots[2].object);
+            gBtl->bossSlots[2].object = NULL;
+            break;
+        case BTLENCOUNT_EREBUS:
             btlFormationReleaseState(gBtl->bossSlots[0].object);
             gBtl->bossSlots[0].object = NULL;
             break;
@@ -493,13 +494,13 @@ u8 func_002f88c0(void)
     encounterId = btlBossGetEncounterId();
     switch (encounterId)
     {
-        case 0x1a0:
+        case BTLENCOUNT_PRIESTESS:
             return btlBossEc1a0HasPartnerUnit();
-        case 0x1a4:
+        case BTLENCOUNT_CHARIOT_JUSTICE:
             return btlBossEc1a4HasPartnerUnit();
-        case 0x1a6:
+        case BTLENCOUNT_FORTUNE_STRENGTH:
             return btlBoss1A6IsStrengthAlive() != 1;
-        case 0x1a8:
+        case BTLENCOUNT_HANGED_MAN:
             return gBtl->bossFlag == 1;
         default:
             return 0;
@@ -518,10 +519,10 @@ u32 btlBossUnitIsBoss(BtlUnit* unit)
     encounterId = btlBossGetEncounterId();
     switch (encounterId)
     {
-        case 0x1c8:
+        case BTLENCOUNT_COWARDLY_MAYA:
             result = 0;
             break;
-        case 0x1a0:
+        case BTLENCOUNT_PRIESTESS:
             if (unit->genus != UNIT_GENUS_EC)
             {
                 isBoss = 0;
@@ -540,7 +541,7 @@ u32 btlBossUnitIsBoss(BtlUnit* unit)
             }
             result = isBoss;
             break;
-        case 0x1a1:
+        case BTLENCOUNT_EMPRESS_EMPEROR:
             if (unit->genus != UNIT_GENUS_EC)
             {
                 isBoss = 0;
@@ -560,7 +561,7 @@ u32 btlBossUnitIsBoss(BtlUnit* unit)
             }
             result = isBoss;
             break;
-        case 0x1a2:
+        case BTLENCOUNT_HIEROPHANT:
             if (unit->genus != UNIT_GENUS_EC)
             {
                 isBoss = 0;
@@ -579,7 +580,7 @@ u32 btlBossUnitIsBoss(BtlUnit* unit)
             }
             result = isBoss;
             break;
-        case 0x1a3:
+        case BTLENCOUNT_LOVERS:
             if (unit->genus != UNIT_GENUS_EC)
             {
                 isBoss = 0;
@@ -598,7 +599,7 @@ u32 btlBossUnitIsBoss(BtlUnit* unit)
             }
             result = isBoss;
             break;
-        case 0x1a4:
+        case BTLENCOUNT_CHARIOT_JUSTICE:
             if (unit->genus != UNIT_GENUS_EC)
             {
                 isBoss = 0;
@@ -619,7 +620,7 @@ u32 btlBossUnitIsBoss(BtlUnit* unit)
             }
             result = isBoss;
             break;
-        case 0x1a5:
+        case BTLENCOUNT_HERMIT:
             if (unit->genus != UNIT_GENUS_EC)
             {
                 isBoss = 0;
@@ -638,7 +639,7 @@ u32 btlBossUnitIsBoss(BtlUnit* unit)
             }
             result = isBoss;
             break;
-        case 0x1a6:
+        case BTLENCOUNT_FORTUNE_STRENGTH:
             if (unit->genus != UNIT_GENUS_EC)
             {
                 isBoss = 0;
@@ -657,10 +658,10 @@ u32 btlBossUnitIsBoss(BtlUnit* unit)
             }
             result = isBoss;
             break;
-        case 0x1a7:
+        case BTLENCOUNT_TAKAYA_JIN:
             result = 0;
             break;
-        case 0x1a8:
+        case BTLENCOUNT_HANGED_MAN:
             if (unit->genus != UNIT_GENUS_EC)
             {
                 isBoss = 0;
@@ -679,19 +680,19 @@ u32 btlBossUnitIsBoss(BtlUnit* unit)
             }
             result = isBoss;
             break;
-        case 0x1a9:
+        case BTLENCOUNT_CHIDORI:
             result = 0;
             break;
-        case 0x1aa:
+        case BTLENCOUNT_JIN:
             result = 0;
             break;
-        case 0x1ab:
+        case BTLENCOUNT_TAKAYA:
             result = 0;
             break;
-        case 0x1ac:
+        case BTLENCOUNT_NYX_AVATAR:
             result = unit->genus == UNIT_GENUS_EC;
             break;
-        case 0x1ad:
+        case BTLENCOUNT_NYX:
             if (unit->genus != UNIT_GENUS_EC)
             {
                 isBoss = 0;
@@ -710,17 +711,17 @@ u32 btlBossUnitIsBoss(BtlUnit* unit)
             }
             result = isBoss;
             break;
-        case 0x1ae:
+        case BTLENCOUNT_ELIZABETH:
             result = 0;
             break;
-        case 0x1af:
-        case 0x1b0:
-        case 0x1b1:
-        case 0x1b2:
-        case 0x1b3:
+        case BTLENCOUNT_METIS:
+        case BTLENCOUNT_UNKNOWN_1B0:
+        case BTLENCOUNT_AKIHIKO_KEN:
+        case BTLENCOUNT_JUNPEI_KOROMARU:
+        case BTLENCOUNT_YUKARI_MITSURU:
             result = 0;
             break;
-        case 0x1b4:
+        case BTLENCOUNT_EREBUS:
             result = unit->genus == UNIT_GENUS_EC;
             break;
         default:

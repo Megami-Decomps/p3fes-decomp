@@ -186,25 +186,25 @@ u8 * comuDataGetNextMeetingDayString(u32 arg0, u32 arg1)
     }
     weekday = clndGetWeekDay(targetDay);
     switch (weekday) {
-    case 0:
+    case CALENDAR_DAY_SUNDAY:
         dayString = PTR_s_next_Sunday_006a3be0[0];
         break;
-    case 1:
+    case CALENDAR_DAY_MONDAY:
         dayString = PTR_s_next_Monday_006a3be4[0];
         break;
-    case 2:
+    case CALENDAR_DAY_TUESDAY:
         dayString = PTR_s_next_Tuesday_006a3be8[0];
         break;
-    case 3:
+    case CALENDAR_DAY_WEDNESDAY:
         dayString = PTR_s_next_Wednesday_006a3bec[0];
         break;
-    case 4:
+    case CALENDAR_DAY_THURSDAY:
         dayString = PTR_s_next_Thursday_006a3bf0[0];
         break;
-    case 5:
+    case CALENDAR_DAY_FRIDAY:
         dayString = PTR_s_next_Friday_006a3bf4[0];
         break;
-    case 6:
+    case CALENDAR_DAY_SATURDAY:
         dayString = PTR_s_next_Saturday_006a3bf8[0];
         break;
     default:

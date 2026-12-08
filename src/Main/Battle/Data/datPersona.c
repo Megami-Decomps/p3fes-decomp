@@ -38,7 +38,7 @@ static inline void datPersonaCollectValidSkills(DatPersonaLearnEntry* skillData,
 extern s8 datPersonaGetEquipmentStatBonus(DatPersonaWork* persona, u16 statId);
 #include "Script/scrTraceCode.h"
 #include "datCalendar.h"
-#define SOCIAL_LINK_COUNT 30
+
 #define SOCIAL_DATA_POINTS_OFFSET 0xD2
 #define SOCIAL_DATA_COUNTER_OFFSET 0xD6
 extern char D_007cc078[8]; /* "%s %s"; sized, so it is gp-relative small data as in retail (E.4) */

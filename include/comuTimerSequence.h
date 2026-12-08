@@ -6,6 +6,7 @@
 #include "Main/datSocialLink.h"
 #include "Event/mt_evtMessage.h"
 #include "h_cdvd.h"
+#include "GameIds/socialLinkIds.h"
 
 // 88 bytes. Work area of the comu timer sequence task; each step function returns the next step
 typedef struct ComuTimerWork
@@ -34,7 +35,7 @@ typedef struct RevMailSeqWork
     u8 unk_0e[2];             // 0x0e
     s32 mailCount;            // 0x10
     s32 mailIdx;              // 0x14
-    s32 socialLinks[30];      // 0x18
+    s32 socialLinks[SOCIAL_LINK_COUNT]; // 0x18
     KwlnTask* taskHandle;     // 0x90
     EvtMessageWindow msgWindow; // 0x94
     HCdvd* fileHandle;        // 0xb4

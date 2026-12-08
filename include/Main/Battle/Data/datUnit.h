@@ -74,7 +74,7 @@ typedef struct DatCalcSlotEntry
 typedef struct BtlEnemyData
 {
     u16 flags;         // 0x00
-    u8 unk_02;         // 0x02
+    u8 arcana;         // 0x02. See enum 'ArcanaId': the enemy's arcana (2..14, Magician..Death). The analyze panel draws its icon (bsaMain00215830) and the Strong / Effective / Deadly vs <arcana> equipment effects test it (datCalcCalcDamage)
     u8 level;          // 0x03
     u16 hp;            // 0x04
     u16 sp;            // 0x06

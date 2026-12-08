@@ -43,6 +43,8 @@
 #include "Battle/btlCamera.h"
 #include "GameIds/charIds.h"
 #include "GameIds/hitIds.h"
+#include "GameIds/btlCommandIds.h"
+#include "g_flags.h"
 
 extern u32 func_002e4430(BtlAction* action, s32 skillId, u32 param_3);
 
@@ -1507,11 +1509,11 @@ void btlActionUpdateStateCommand(BtlAction* action)
     case 3:
         switch (action->target.commandId)
         {
-        case 1:
-        case 2:
+        case BTL_COMMAND_ATTACK:
+        case BTL_COMMAND_SKILL:
             voiceId = (u16)func_002e4430(action, action->target.specificId, 0);
             break;
-        case 3:
+        case BTL_COMMAND_ITEM:
             voiceId = (u16)func_002e4430(action, action->target.specificId, 1);
             break;
         default:
@@ -1573,7 +1575,7 @@ void btlActionInitStateTarget(BtlAction* action)
     BtlAction* selected;
 
     switch (action->target.commandId) {
-    case 4:
+    case BTL_COMMAND_TACTICS:
         btlTargetSelectionCollectUnits(action, &action->selection, 2, 0, 0);
         {
             s32 selectedSkill = action->target.specificId;
@@ -1698,11 +1700,11 @@ void btlActionUpdateStateTarget(BtlAction* action)
         return;
     }
     switch (action->target.commandId) {
-    case 1:
-    case 2:
+    case BTL_COMMAND_ATTACK:
+    case BTL_COMMAND_SKILL:
         voiceId = func_002e4520(action, action->target.specificId, 0);
         break;
-    case 3:
+    case BTL_COMMAND_ITEM:
         voiceId = func_002e4520(action, action->target.specificId, 1);
         break;
     default:
@@ -1716,7 +1718,7 @@ void btlActionUpdateStateTarget(BtlAction* action)
         return;
     }
     switch (action->target.commandId) {
-    case 4:
+    case BTL_COMMAND_TACTICS:
         bpRootConfirmTargetSelection();
         func_002bedd0(action->target.targetedActions[0]);
         btlActionSetState(action, BTLACTION_STATE_COMMAND);
@@ -1768,11 +1770,11 @@ void btlActionUpdateStateAnalyze(BtlAction* action)
             if (unit != NULL && datCalcIsDead(unit->datUnit, 0) == 0 &&
                 (unit->flags3 & 8))
             {
-                if (datGetFlag(0x140) != 0)
+                if (datGetFlag(FLG_NAVI_FUUKA) != 0)
                 {
                     bpRoot001fe2e0(unitId);
                 }
-                else if (datGetFlag(0x141) != 0)
+                else if (datGetFlag(FLG_NAVI_MITSURU) != 0)
                 {
                     bpRoot001fe270(unitId);
                 }
@@ -1889,7 +1891,7 @@ void btlActionUpdateStateAI(BtlAction* action)
         if ((gBtl->flags & 0x2000) &&
             (gBtl->flags & 0x4000000) &&
             action->unit->genus == UNIT_GENUS_EC &&
-            action->target.commandId == 1)
+            action->target.commandId == BTL_COMMAND_ATTACK)
         {
             action->flags |= 0x4000;
         }
@@ -1911,7 +1913,7 @@ void btlActionUpdateStateAuto(BtlAction* action)
 {
     BtlPacket* packet;
 
-    action->target.commandId = 1;
+    action->target.commandId = BTL_COMMAND_ATTACK;
     action->target.specificId = datCalcGetAttackSkillId(action->unit->datUnit);
     action->target.targetedActions[0] = btlFormationCurrentEntry(&action->selection);
     action->target.targetedCount = 1;
@@ -2110,7 +2112,7 @@ void btlActionUpdateStateBad(BtlAction* action)
         playAnim = 1;
         if ((u16)datCalcGetUnitPhysicalCondition(action->unit->datUnit) == 3)
         {
-            if (datGetFlag(0x1319) != 0)
+            if (datGetFlag(FLG_DIFFICULTY_HARD) != 0)
             {
                 threshold = 10;
             }
@@ -2300,12 +2302,12 @@ void btlActionUpdateStateReady(BtlAction* action)
     action->flags &= ~2;
     checkTargetResults = 0;
     switch (action->target.commandId) {
-    case 1:
-    case 2:
-    case 3:
+    case BTL_COMMAND_ATTACK:
+    case BTL_COMMAND_SKILL:
+    case BTL_COMMAND_ITEM:
         checkTargetResults = 1;
         /* fall through */
-    case 9:
+    case BTL_COMMAND_SUMMON:
         btlTargetCalcActionResults(action);
         if (gBtlSkillTable[action->target.specificId].unk_24 == 10) {
             btlActionSetState(action, BTLACTION_STATE_PACKET);
@@ -2321,25 +2323,25 @@ void btlActionUpdateStateReady(BtlAction* action)
             btlActionSetState(action, BTLACTION_STATE_ERROR);
         }
         break;
-    case 7:
-    case 8:
-    case 11:
+    case BTL_COMMAND_WAIT:
+    case BTL_COMMAND_WAIT_08:
+    case BTL_COMMAND_WAIT_0B:
         btlActionSetState(action, BTLACTION_STATE_WAIT);
         break;
-    case 6:
+    case BTL_COMMAND_ESCAPE:
         if (action->unit->genus == UNIT_GENUS_PC && action->unit->charId != 1) {
             btlActionSetState(action, BTLACTION_STATE_ESCAPEMES);
         } else {
             btlActionSetState(action, BTLACTION_STATE_ESCAPE);
         }
         break;
-    case 12:
+    case BTL_COMMAND_ESCAPE_0C:
         btlActionSetState(action, BTLACTION_STATE_ESCAPE);
         break;
-    case 5:
+    case BTL_COMMAND_PERSONA_CHANGED:
         btlActionSetState(action, BTLACTION_STATE_PERSONA);
         break;
-    case 10:
+    case BTL_COMMAND_ANALYZE:
         btlActionSetState(action, BTLACTION_STATE_ANALYZE);
         break;
     default:
@@ -2605,14 +2607,14 @@ void btlActionUpdateStateMoveTarget(BtlAction* action)
         commandId = action->target.commandId;
         switch (commandId)
         {
-        case 1:
+        case BTL_COMMAND_ATTACK:
             nextState = BTLACTION_STATE_ATTACK;
             break;
-        case 2:
-        case 3:
+        case BTL_COMMAND_SKILL:
+        case BTL_COMMAND_ITEM:
             nextState = BTLACTION_STATE_SKILL;
             break;
-        case 9:
+        case BTL_COMMAND_SUMMON:
             nextState = BTLACTION_STATE_SUMMON;
             break;
         default:
@@ -2646,14 +2648,14 @@ void btlActionInitStateMoveHome(BtlAction* action)
         commandId = action->target.commandId;
         switch (commandId)
         {
-        case 1:
+        case BTL_COMMAND_ATTACK:
             nextState = BTLACTION_STATE_ATTACK;
             break;
-        case 2:
-        case 3:
+        case BTL_COMMAND_SKILL:
+        case BTL_COMMAND_ITEM:
             nextState = BTLACTION_STATE_SKILL;
             break;
-        case 9:
+        case BTL_COMMAND_SUMMON:
             nextState = BTLACTION_STATE_SUMMON;
             break;
         default:
@@ -2698,14 +2700,14 @@ void btlActionInitStateMoveHome(BtlAction* action)
         commandId = action->target.commandId;
         switch (commandId)
         {
-        case 1:
+        case BTL_COMMAND_ATTACK:
             nextState = BTLACTION_STATE_ATTACK;
             break;
-        case 2:
-        case 3:
+        case BTL_COMMAND_SKILL:
+        case BTL_COMMAND_ITEM:
             nextState = BTLACTION_STATE_SKILL;
             break;
-        case 9:
+        case BTL_COMMAND_SUMMON:
             nextState = BTLACTION_STATE_SUMMON;
             break;
         default:
@@ -3483,9 +3485,9 @@ void btlActionUpdateStateAttack(BtlAction* action)
         return;
     }
     switch (action->target.commandId) {
-    case 1:
-    case 3:
-    case 2:
+    case BTL_COMMAND_ATTACK:
+    case BTL_COMMAND_ITEM:
+    case BTL_COMMAND_SKILL:
         state = BTLACTION_STATE_PACKET;
         break;
     default:
@@ -3644,7 +3646,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
     pose = 6;
     usesWeapon = (gBtlSkillTable[skillId].flags & 2) != 0;
     isMagic = (action->unk_1a & 0x10) != 0 && usesWeapon == 0;
-    isPersona = action->target.commandId == 3;
+    isPersona = action->target.commandId == BTL_COMMAND_ITEM;
     hasTarget = btlActionHasNoTargetClass(action);
     skillFlag = btlSkillIsPhysical(skillId);
     skillClass = datCalcIsFusionSpell(action->target.originalSpecificId);
@@ -4998,9 +5000,9 @@ void btlActionUpdateStateSkill(BtlAction* action)
         return;
     }
     switch (action->target.commandId) {
-    case 1:
-    case 3:
-    case 2:
+    case BTL_COMMAND_ATTACK:
+    case BTL_COMMAND_ITEM:
+    case BTL_COMMAND_SKILL:
         state = BTLACTION_STATE_PACKET;
         break;
     default:
@@ -5102,9 +5104,9 @@ void btlActionUpdateStateReinforce(BtlAction* action)
     packet->actionUID = action->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
     switch (action->target.commandId) {
-    case 1:
-    case 3:
-    case 2:
+    case BTL_COMMAND_ATTACK:
+    case BTL_COMMAND_ITEM:
+    case BTL_COMMAND_SKILL:
         state = BTLACTION_STATE_PACKET;
         break;
     default:
@@ -5349,9 +5351,9 @@ void btlActionUpdateStateSummon(BtlAction* action)
     }
     switch (action->target.commandId)
     {
-    case 1:
-    case 3:
-    case 2:
+    case BTL_COMMAND_ATTACK:
+    case BTL_COMMAND_ITEM:
+    case BTL_COMMAND_SKILL:
         state = BTLACTION_STATE_PACKET;
         break;
     default:
@@ -5369,9 +5371,9 @@ void btlActionInitStateAssist(BtlAction* action)
 
     btlActionFlushPendingResets(action);
     btlTargetReset(&action->target);
-    action->target.commandId = 2;
+    action->target.commandId = BTL_COMMAND_SKILL;
     action->target.specificId = btlSkillPickRandomOracle();
-    datSetFlag(0x1300, 1);
+    datSetFlag(FLG_ORACLE_USED, 1);
     btlAICommandPickAi(action, 0);
     btlActionFlushPendingResets(action);
     packet = btlFormationCreateResetPacket(3, 0xfff);
@@ -5430,7 +5432,7 @@ void btlActionUpdateStateError(BtlAction* action)
     u64 actionUID;
     f32 speed;
     btlActionFlushPendingResets(action);
-    itemCommand = action->target.commandId == 3;
+    itemCommand = action->target.commandId == BTL_COMMAND_ITEM;
     actionUID = action->uid;
     if (!itemCommand)
     {
@@ -5503,9 +5505,9 @@ void btlActionUpdateStateError(BtlAction* action)
     // Retail dispatches active commands separately; both paths now wait for packets.
     switch (action->target.commandId)
     {
-    case 1:
-    case 3:
-    case 2:
+    case BTL_COMMAND_ATTACK:
+    case BTL_COMMAND_ITEM:
+    case BTL_COMMAND_SKILL:
         state = BTLACTION_STATE_PACKET;
         break;
     default:
@@ -5644,7 +5646,7 @@ void btlActionUpdateStateWait(BtlAction* action)
 
     switch (action->target.commandId)
     {
-        case 7:
+        case BTL_COMMAND_WAIT:
             btlActionFlushPendingResets(action);
             packet = btlUnitCreateLookAtDeactivatePacket(NULL, 3);
             packet->actionUID = action->uid;
@@ -5668,15 +5670,15 @@ void btlActionUpdateStateWait(BtlAction* action)
             packet->actionUID = action->uid;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
             break;
-        case 8:
-        case 11:
+        case BTL_COMMAND_WAIT_08:
+        case BTL_COMMAND_WAIT_0B:
             break;
         default:
             K_Assert("btlAction.c", 0x1bae);
             break;
     }
     btlPacketRegister(btlTargetCreateActionPacket(action, 0), BTLPACKET_TYPE_1);
-    if (btlActionIsPoisoned(action) != 0 && action->target.commandId != 8)
+    if (btlActionIsPoisoned(action) != 0 && action->target.commandId != BTL_COMMAND_WAIT_08)
     {
         btlActionSetState(action, BTLACTION_STATE_BADDMG);
     }
@@ -6261,9 +6263,9 @@ void btlActionUpdateStateBadDamage(BtlAction* action)
         }
         switch (action->target.commandId)
         {
-        case 1:
-        case 3:
-        case 2:
+        case BTL_COMMAND_ATTACK:
+        case BTL_COMMAND_ITEM:
+        case BTL_COMMAND_SKILL:
             state = BTLACTION_STATE_PACKET;
             break;
         default:
@@ -6275,9 +6277,9 @@ void btlActionUpdateStateBadDamage(BtlAction* action)
     default:
         switch (action->target.commandId)
         {
-        case 1:
-        case 3:
-        case 2:
+        case BTL_COMMAND_ATTACK:
+        case BTL_COMMAND_ITEM:
+        case BTL_COMMAND_SKILL:
             state = BTLACTION_STATE_PACKET;
             break;
         default:
@@ -6578,7 +6580,7 @@ void btlActionInitStateRoundUp(BtlAction* action)
     u16 i;
 
     btlTargetReset(&action->target);
-    action->target.commandId = 2;
+    action->target.commandId = BTL_COMMAND_SKILL;
     action->target.specificId = gBtl->roundUpCount + 0x13f;
     btlTargetSelectionCollectForSkill(action, &action->selection, action->target.specificId, 0);
     i = 0;

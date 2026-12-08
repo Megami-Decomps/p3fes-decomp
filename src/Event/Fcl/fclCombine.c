@@ -5,6 +5,7 @@
 #include "Main/OpEd/op_fade_mid.h"
 #include "libc.h"
 #include "GameIds/arcanaIds.h"
+#include "g_flags.h"
 
 
 
@@ -552,7 +553,7 @@ u32 FUN_003d32e0(NmContext *unused, NmNode *node)
     list = FUN_003c58f0(0, 0, 10, 32);
     FUN_003c6d60(list, 0x800);
     FUN_003d5cd0(slots);
-    unlocked = datGetFlag(0x1209) != 0;
+    unlocked = datGetFlag(FLG_FUSION_MULTI_UNLOCKED) != 0;
     for (i = 0; i < 7; i++) {
         const char *choiceEntry = &choices[i];
         s32 choice = *choiceEntry;
@@ -973,7 +974,7 @@ NmCallback FUN_003d3d20(NmContext *context, NmNode *node)
     case 13:
         if (nmMesWindowCurrentOpenState() == 0) {
             nmMesWindowReleaseCurrent();
-            if (datGetFlag(0x120E) == 0) {
+            if (datGetFlag(FLG_FUSION_INTRO_SEEN) == 0) {
                 work->state = 0xEU;
             } else {
                 work->state = 0x10U;
@@ -988,7 +989,7 @@ NmCallback FUN_003d3d20(NmContext *context, NmNode *node)
         if (nmMesWindowCurrentOpenState() == 0) {
             nmMesWindowReleaseCurrent();
             work->state = 0x10U;
-            datSetFlag(0x120E, 1);
+            datSetFlag(FLG_FUSION_INTRO_SEEN, 1);
         }
         break;
     /* Prepare the new Persona and social-link bonus message. */

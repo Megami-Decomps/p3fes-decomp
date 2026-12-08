@@ -3,6 +3,7 @@
 
 #include "Utils.h"
 #include "rw/rwplcore.h"
+#include "GameIds/btlCommandIds.h"
 
 typedef struct BtlAction BtlAction;
 struct BtlUnit;
@@ -14,13 +15,13 @@ typedef struct BtlTarget
     u8 procedureActive;             // 0x30. Set while the action procedure task runs
     u8 unk_31;
     u16 targetedCount;              // 0x32
-    u16 commandId;                  // 0x34. Current command in target mode (attack, skills, ...)
+    u16 commandId;                  // 0x34. Current command in target mode (attack, skills, ...). See enum 'BtlCommandId'
     u16 specificId;                 // 0x36. Id depending on the current command: the skill id for the attack, skill and item commands (for the item command it is the skill of the item card, datCalcGetSkillCardSkillId(itemId); the item itself is in itemId)
     u16 itemId;                     // 0x38. Item id of the item command (the menu stores selectedEntry + 0xfa1, the AI script its parameter); specificId then holds the item's skill. The action's record packet (FUN_002d8110) takes one of this item from the inventory
     u16 originalSpecificId;          // 0x3a
     u16 personaId;                  // 0x3c. Persona id for the persona command (the command result's value2; passed to btlUnitInitPersona)
     u16 summonIds[3];               // 0x3e. Unit ids the summon action creates, up to three, 0 ends the list (btlActionUpdateStateSummon)
-    u16 oldCommandId;               // 0x44
+    u16 oldCommandId;               // 0x44. See enum 'BtlCommandId'
     u16 oldSpecificId;              // 0x46
     u16 rewardPersonaId;            // 0x48
     u8 rewardPersonaChance;         // 0x4a

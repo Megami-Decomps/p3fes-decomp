@@ -67,3 +67,6 @@ lextab.py
 /.vscode
 /94A82AAA.pnach
 /Memory.txt
+
+# --- generated from a GPL-3.0 library (licence undecided: do not commit) ---
+/include/GameIds/scrCommandIds.h

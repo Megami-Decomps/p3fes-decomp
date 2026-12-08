@@ -222,10 +222,20 @@ def load_families():
     f["elementmask"] = Family("elementmask", {"ELEMENT_MASK_PHYSICAL": 0x0e, "ELEMENT_MASK_NO_DAMAGE": 0xe0001,
                                               "ELEMENT_MASK_DAMAGE": 0x1fe, "ELEMENT_BIT(ELEMENT_ALMIGHTY)": 0x100},
                                  "GameIds/elementIds.h")
-    f["flag"] = Family("flag", {k: v for k, v in parse_defines("include/g_flags.h", "FLG_").items()
-                                if k not in ("FLG_MAX", "FLG_ARR_SIZE")}, "g_flags.h")
+    flags = {k: v for k, v in parse_defines("include/g_flags.h", "FLG_").items() if k not in ("FLG_MAX", "FLG_ARR_SIZE")}
+    f["flag"] = Family("flag", flags, "g_flags.h",   # the _BASE / _FIRST / _COUNT helpers alias a bank, they are not looked up by value
+                       skip=tuple(k for k in flags if k.endswith(("_BASE", "_FIRST", "_COUNT"))))
     f["aicond"] = Family("aicond", parse_enum("include/GameIds/aiConditionIds.h", "BtlAiConditionId"),
                          "GameIds/aiConditionIds.h", skip=("BTLAI_COND_NONE",))
+    f["aipick"] = Family("aipick", parse_enum("include/GameIds/aiPickIds.h", "BtlAiPickId"), "GameIds/aiPickIds.h",
+                         zero_ok=True)
+    f["btlcommand"] = Family("btlcommand", parse_enum("include/GameIds/btlCommandIds.h", "BtlCommandId"),
+                             "GameIds/btlCommandIds.h", zero_ok=True)
+    f["aiaction"] = Family("aiaction", parse_enum("include/GameIds/aiActionWords.h", "BtlAiActionWord"), "GameIds/aiActionWords.h")
+    f["encount"] = Family("encount", parse_enum("include/GameIds/encountIds.h", "BtlEncountId"), "GameIds/encountIds.h")
+    f["sociallink"] = Family("sociallink", {k: v for k, v in parse_enum("include/GameIds/socialLinkIds.h", "PlayerSocialLink").items()
+                                            if k != "SOCIAL_LINK_NONE"}, "GameIds/socialLinkIds.h",
+                             bounds={30: "SOCIAL_LINK_COUNT"}, zero_ok=True)
     f["fldmajor"] = Family("fldmajor", parse_enum("include/Kosaka/Field/k_majorIds.h", "FldMajorId"),
                            "Kosaka/Field/k_majorIds.h")
     for fname, tag in (("minor_school", "FldMinorIdSchool"), ("minor_dorm", "FldMinorIdDorm"),
@@ -276,6 +286,9 @@ rule("skill-cmp", "cmp", "skill",
      names=["skillId", "skill", "selectedSkill", "currentSkill", "personaSkill", "rawSkill", "newSkillId", "oldSkillId"])
 rule("skill-assign", "assign", "skill", "stores to a variable/member named skillId (the u16 skill id of an action)",
      names=["skillId"])
+rule("skill-specific-assign", "assign", "skill",
+     "BtlTarget::specificId is documented (btlTarget.h) as the skill id of the attack / skill / item commands; the summon command "
+     "stores the summon skill there", names=["specificId"], recv=r"target(->|\.)$")
 rule("skill-list-cmp", "cmp", "skill",
      "`skills[skillIndex]` is the skill list of a persona (datPersonaGetSkills): the battle menu looks for a navigator skill in it",
      names=["skills[skillIndex]"], files=r"(bpc_main|bcm_main)\.c$")
@@ -332,6 +345,10 @@ rule("badstatus-result-or", "orassign", "badstatus", "`statusFlags |= DOWN` of a
 HIT_FILES = r"^src/(Battle/(btlTarget|btlAction|btlEfficacy|btlEffect)|Main/Battle/Data/datCalc)\.c$"
 rule("arcana-cmp", "cmp", "arcana", "DatPersonaTableEntry::arcana / a local `arcana` that holds it (arcana index, gDatArcanaNames)",
      names=["arcana"], files=r"Event/Fcl/(fclShopMisc|fclCombine)\.c$")
+rule("enemy-arcana-switch", "cmp", "arcana",
+     "BtlEnemyData::arcana: the analyze panel draws the arcana icon from it and datCalcCalcDamage switches on it with the 13 "
+     "Strong / Effective / Deadly vs <arcana> equipment effect families in arcana order 2..14 (the help text names Magician .. Death)",
+     names=["arcana"], recv=r"gBtlEnemyDataTable", files=r"datCalc\.c$")
 rule("hitoutcome-cmp", "cmp", "hitoutcome",
      "BtlAction::hitOutcome (documented in btlAction.h: 1 hit, 4 miss, 0x100 block, 0x200 repel, 0x400 absorb) and the `outcome` "
      "parameter of FUN_0030a740 / FUN_00303130 / FUN_00306020 that carries it; FUN_00309490 returns exactly these values",
@@ -414,6 +431,61 @@ rule("aicond-index", "index", "aicond",
      "gBtlAiConditionTable[kind]: the table is indexed by the condition kind, and the retail table names every record "
      "(include/Battle/btlAICommand.h, 0x006971b0)", names=["gBtlAiConditionTable"])
 
+rule("aipick-index", "index", "aipick",
+     "gBtlAiPickTable[kind]: the table is indexed by the pick kind (the packed action word's top byte), and the retail table "
+     "names every row (include/Battle/btlAIPickTable.h, 0x006975e0)", names=["gBtlAiPickTable"])
+rule("aipick-selector", "selector", "aipick",
+     "`selector = (scrGetIntPara(0) & 0xffffff) | KIND << 24` of the AI script pick wrappers: the function then runs "
+     "gBtlAiPickTable[selector >> 24], so the literal's top byte is a BtlAiPickId (the retail row's own word is the wrapper's name suffix)",
+     table="gBtlAiPickTable")
+rule("aicond-selector", "selector", "aicond",
+     "the same packed word of the AI script condition wrappers: the function then runs gBtlAiConditionTable[selector >> 24], "
+     "so the literal's top byte is a BtlAiConditionId", table="gBtlAiConditionTable")
+
+rule("aiaction-call", "call", "aiaction",
+     "third argument of func_002c6a00(action, target, u16 command): the AI action word (0x8000.. special actions, 0x1000 | summon, "
+     "0x2000 | message; a plain value is a skill id)", calls=[("func_002c6a00", 2)])
+rule("aiaction-skill-call", "call", "skill",
+     "the same word when it is below 0x1000: func_002c6a00's default branch stores it as BtlTarget::specificId of a skill command "
+     "(func_002d0760 passes 0x16b for the Hermit and 0x126 for Erebus)", calls=[("func_002c6a00", 2)])
+rule("aiaction-switch", "cmp", "aiaction",
+     "func_002c6a00's `switch (dispatch)`: dispatch is the whole word for the 0x8000 category and the category (top nibble) otherwise",
+     names=["dispatch"], func="func_002c6a00", files=r"btlAICommand\.c$")
+rule("command-assign", "assign", "btlcommand",
+     "BtlTarget::commandId (include/Battle/btlTarget.h): the command of the action's target; its value indexes gBtlCommandNames "
+     "(btlEffectCreateCommandNameMessagePacket(unit, action->target.commandId) shows the name)",
+     names=["commandId"], recv=r"target(->|\.)$")
+rule("command-cmp", "cmp", "btlcommand",
+     "the same member compared or switched on (`switch (action->target.commandId)`): 1 attack, 2 skill, 3 item, 9 summon as the "
+     "retail names and the specificId / itemId uses show", names=["commandId"], recv=r"target(->|\.)$")
+rule("command-local", "cmp", "btlcommand",
+     "a local `commandId` / `command` loaded from action->target.commandId and then switched on (btlAction.c's MoveTarget / "
+     "MoveHome states, the 0x702 packet's cost update)", names=["commandId", "command"], not_recv=r".",
+     files=r"^src/Battle/(btlAction|btlEfficacy)\.c$", func=r"btlActionUpdateStateMoveTarget|btlActionInitStateMoveHome|FUN_002d8110")
+
+rule("encount-cmp", "cmp", "encount",
+     "DatUnitEc::encountId (include/Main/Battle/Data/datUnit.h) / a local that holds it (`encountId`, `encounterId`): the index "
+     "of gEncountTbl; the boss hook dispatchers and k_event.c switch on it",
+     names=["encountId", "encounterId"])
+rule("encount-getcmp", "getcmp", "encount",
+     "btlGetEncountId() / btlBossGetEncounterId() return DatUnitEc::encountId of the battle's enemy group",
+     getters=["btlGetEncountId", "btlBossGetEncounterId"])
+rule("encount-local", "cmp", "encount",
+     "btlVoice.c's boss start hook copies gBtl->startInfo.enmUnits->encountId into `value2` and switches on it",
+     names=["value2"], files=r"^src/Battle/btlVoice\.c$", func=r"btlBossInitEncounter")
+
+rule("sociallink-call", "call", "sociallink",
+     "argument of a social link function whose parameter is named `socialLink` (datGetSocialLinkLevel, func_0016dfb0, FUN_001723a0 ...) "
+     "or datSetActiveSocialLink(s16 activeSocialLink): a PlayerSocialLink id, the index of the 30-slot per-link arrays "
+     "(GameIds/socialLinkIds.h)", param="socialLink", calls=[("datSetActiveSocialLink", 0)])
+rule("sociallink-cmp", "cmp", "sociallink",
+     "a variable named socialLink compared for equality with an id: _h_camp_comu.c's bust-up list special-cases 0 (SEES) and 0x1d "
+     "(the Nyx Annihilation Team), the two links whose members are not one person", names=["socialLink"],
+     files=r"^src/Camp/_h_camp_comu\.c$")
+rule("sociallink-bound", "bound", "sociallink",
+     "a social link variable bounded by the 30 slots (K_Assert / range checks of g_data.c and mt_sceneFunc.c: `socialLink >= 30`, "
+     "`linkId < 0x1e`)", names=["socialLink", "linkId", "linkedSocialLink", "socialLinkValue"])
+
 rule("flag-call", "call", "flag",
      "argument 0 of the global flag API (datGetFlag / datSetFlag / datSetFlagOn / datClearFlag / datIsFlagSet / datCalcFlagClear) "
      "equal to a flag include/g_flags.h names (the names and their (index, bit) evidence are that header's)",
@@ -466,7 +538,7 @@ rule("equipeffect-call", "call", "equipeffect",
      "the HP/SP pieces carry the amount datCalcGetMaxHp/Sp multiply by, the skill stand-ins sit in `datCalcHasSkill(..) || effect` "
      "conditions (equipEffectIds.h)",
      calls=[("datCalcCountEquipmentWithEffect", 1), ("datCalcUnitCountEquipmentWithEffect", 1),
-            ("datCalcUnitHasEquipmentEffect", 1)])
+            ("datCalcUnitHasEquipmentEffect", 1), ("datCalcCountEquipmentWithEffectById", 1)])
 rule("elementmask-and", "affinity", "elementmask",
      "FUN_003080c0(element) is `1 << (element + 1)` (datCalc.c): its result, or a local assigned from it, tested with & against "
      "0xe (Slash|Strike|Pierce), 0xe0001 (none|heal|support|other: the hit test's `mask & 0xe0001`), 0x1fe (Slash..Almighty) or 0x100 (Almighty)",
@@ -627,12 +699,21 @@ def find_getcmp(path, t, m, rules):
             body = m[a:b]
             if not re.search(g, body):
                 continue
+            for sw in re.finditer(r"\bswitch\s*\(\s*(?:%s)\s*\(\s*\)\s*\)\s*\{" % g, body):
+                for s_, e_, txt in case_labels(body, sw.end()):
+                    yield r, a + s_, a + e_, txt
+            for sw in re.finditer(r"\bswitch\s*\(\s*(\w+)\s*\)\s*\{", body):  # a local assigned from the getter, then switched on
+                if re.search(r"\b%s\s*=\s*(?:\(\w+\)\s*)?(?:%s)\s*\(" % (re.escape(sw.group(1)), g), body):
+                    for s_, e_, txt in case_labels(body, sw.end()):
+                        yield r, a + s_, a + e_, txt
             for gm in re.finditer(r"(?<![\w.>])(?:%s)\s*\(" % g, body):
                 spans, end = split_args(body, gm.end())
                 am = re.compile(r"\s*(?:==|!=)\s*" + L).match(body, end + 1)
                 if am:
                     yield r, a + am.start(1), a + am.end(1), am.group(1)
             vars_ = set(re.findall(r"\b(\w+)\s*=\s*(?:\(\w+\)\s*)?(?:%s)\s*\(" % g, body))
+            # a local that is also assigned from something else (a cursor, a loop counter) is not "the getter's result"
+            vars_ = {v for v in vars_ if all(re.search(g, rhs) for rhs in re.findall(r"(?<![\w.>])%s\s*=(?!=)\s*([^;]*);" % re.escape(v), body))}
             for v in vars_:
                 for vm in re.finditer(r"(?<![\w.>])%s\s*(?:==|!=)\s*" % re.escape(v) + L, body):
                     yield r, a + vm.start(1), a + vm.end(1), vm.group(1)
@@ -640,6 +721,38 @@ def find_getcmp(path, t, m, rules):
                     pass
                 for vm in re.finditer(L.replace("(?![\\w.])", "") + r"\s*(?:==|!=)\s*%s(?![\w])" % re.escape(v), body):
                     yield r, a + vm.start(1), a + vm.end(1), vm.group(1)
+
+
+def find_selector(path, t, m, rules):
+    """`... | 0xNN000000` in a function that indexes `table[dispatchType]` with the word it builds: NN is a kind of that table."""
+    for r in rules:
+        if r["kind"] != "selector":
+            continue
+        for a, b in top_blocks(m):
+            body = m[a:b]
+            if not re.search(re.escape(r["table"]) + r"\s*\[\s*dispatchType\s*\]", body):
+                continue
+            for mm in re.finditer(r"\|\s*(0[xX][0-9a-fA-F]{6,8})(?![\w])", body):  # `x | 0xNN000000`: the kind packed into the word
+                if lit_value(mm.group(1)) & 0xffffff == 0:
+                    yield r, a + mm.start(1), a + mm.end(1), mm.group(1)
+
+
+def case_labels(m, i):
+    """Depth-1 `case N:` labels of the switch whose `{` was just consumed (m[i] is the first character of its body)."""
+    depth, n = 1, len(m)
+    while i < n and depth:
+        c = m[i]
+        if c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+        elif depth == 1:
+            cm = re.compile(r"\bcase\s+(0[xX][0-9a-fA-F]+|\d+)\s*:").match(m, i)
+            if cm:
+                yield cm.start(1), cm.end(1), cm.group(1)
+                i = cm.end()
+                continue
+        i += 1
 
 
 def find_switch(path, t, m, r, ident):
@@ -803,6 +916,11 @@ def replacement(rule_, family_name, kind, s):
     if family_name == "affinity":
         return affinity_expr(v)
     fam = FAMILIES[family_name]
+    if rule_["kind"] == "selector":
+        if v & 0xffffff:
+            return None
+        nm = fam.name_of(v >> 24)
+        return "(%s << 24)" % nm if nm else None
     if family_name in ("hitoutcome", "hitkind") and rule_["kind"] in ("mask", "and"):
         defs = {n: b for b, n in fam.by_value.items()}
         if v in fam.by_value:
@@ -838,7 +956,7 @@ def scan(path, only=None):
     found = []
     for gen in (find_calls(path, t, m, rules), find_cmp(path, t, m, rules), find_masks(path, t, m, rules),
                 find_affinity(path, t, m, rules), find_ladder(path, t, m, rules), find_bswitch(path, t, m, rules), find_pairminor(path, t, m, rules),
-                find_getcmp(path, t, m, rules), find_index(path, t, m, rules)):
+                find_getcmp(path, t, m, rules), find_index(path, t, m, rules), find_selector(path, t, m, rules)):
         for r, a, b, s in gen:
             found.append((r, a, b, s))
     if only is None or any(k in only for k in TABLE_FAMILY):
@@ -972,7 +1090,8 @@ def add_include(text, inc):
     return text[:last] + eol + '#include "%s"' % inc + text[last:]
 
 
-FAMILY_INCLUDE = {"skillcost": "Battle/btlSkillData.h", "skilltype": "Battle/btlSkillData.h", "skillclass": "Battle/btlSkillData.h", "skilleffect": "Battle/btlSkillData.h", "equipeffect": "GameIds/equipEffectIds.h", "elementmask": "GameIds/elementIds.h", "minor_school": "Kosaka/Field/k_minorIds.h", "minor_dorm": "Kosaka/Field/k_minorIds.h",
+FAMILY_INCLUDE = {"aiaction": "GameIds/aiActionWords.h", "sociallink": "GameIds/socialLinkIds.h", "aipick": "GameIds/aiPickIds.h", "btlcommand": "GameIds/btlCommandIds.h", "encount": "GameIds/encountIds.h",
+                  "skillcost": "Battle/btlSkillData.h", "skilltype": "Battle/btlSkillData.h", "skillclass": "Battle/btlSkillData.h", "skilleffect": "Battle/btlSkillData.h", "equipeffect": "GameIds/equipEffectIds.h", "elementmask": "GameIds/elementIds.h", "minor_school": "Kosaka/Field/k_minorIds.h", "minor_dorm": "Kosaka/Field/k_minorIds.h",
                   "minor_mall": "Kosaka/Field/k_minorIds.h", "minor_strip": "Kosaka/Field/k_minorIds.h",
                   "minor_dungeon": "Kosaka/Field/k_minorIds.h", "minor_godaigo": "Kosaka/Field/k_minorIds.h", "hitoutcome": "GameIds/hitIds.h", "hitkind": "GameIds/hitIds.h", "flag": "g_flags.h", "aicond": "GameIds/aiConditionIds.h", "fldmajor": "Kosaka/Field/k_majorIds.h", "genus": "Main/Battle/Data/datUnit.h", "aitactic": "GameIds/aiTactic.h", "equiptype": "GameIds/equipTypes.h",
                   "weapontype": "GameIds/equipTypes.h", "caltime": "datCalendar.h", "calmonth": "datCalendar.h",

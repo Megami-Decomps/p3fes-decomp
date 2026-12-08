@@ -6,6 +6,8 @@
 #include "Kosaka/Field/k_event.h"
 #include "Main/Battle/Data/datUnit.h"
 #include "pcId.h"
+#include "GameIds/socialLinkIds.h"
+#include "g_flags.h"
 /*
  * _h_camp_comu.c: part of the h_camp.c translation unit, included by it (docs/tu_split.md).
  * One compile unit with one pooled-literal set: retail's pool holds one `__FILE__` literal per part,
@@ -22,7 +24,7 @@ extern void* FUN_00133c40(KwlnTask* task);
 extern void FUN_00133d00(KwlnTask* task);
 
 // Three portrait slots per link; retail table at 005dbb00.
-static const u16 sCampLinkBustupIds[30][3] = {
+static const u16 sCampLinkBustupIds[SOCIAL_LINK_COUNT][3] = {
     { 0,  0,  0},
     {68,  0,  0},
     { 0,  0,  0},
@@ -479,7 +481,7 @@ void* h_campComuUpdateDrawTask(KwlnTask* task)
                     }
                 }
             }
-            if (datGetFlag(0x157) != 0) {
+            if (datGetFlag(FLG_MENU_MEMBER_SHINJIRO_OR_METIS) != 0) {
                 sCampSpecialBustupIds[count] = 9;
                 count++;
             }
@@ -496,7 +498,7 @@ void* h_campComuUpdateDrawTask(KwlnTask* task)
         if (work->portraitTask == NULL) {
             work->portraitTask = campCommuCreateFileSetupTask(task);
             count = 0;
-            for (i = 0; i < 30; i++) {
+            for (i = 0; i < SOCIAL_LINK_COUNT; i++) {
                 work->linkIds[i] = -1;
                 if (datSocialLinkLevelIsNotZero(i)) {
                     work->linkIds[count] = i;
@@ -1581,7 +1583,7 @@ void FUN_00139660(CampPair position, f32 depth, s32 socialLink, s32 selected, s3
     s32 i;
 
     color = 255 - fade;
-    if (socialLink == 0) {
+    if (socialLink == SOCIAL_LINK_SEES) {
         for (i = 0; i < 9; i++) {
             if (sCampSpecialBustupIds[i] == 0) {
                 break;
@@ -1603,7 +1605,7 @@ void FUN_00139660(CampPair position, f32 depth, s32 socialLink, s32 selected, s3
                              color | 0xffffff00U, 10, 1, text, 0x10, 0);
             }
         }
-    } else if (socialLink == 0x1d) {
+    } else if (socialLink == SOCIAL_LINK_NYX_TEAM) {
         for (i = 0; i < 8; i++) {
             if (sCampSpecialBustupIds[i] == 0) {
                 break;
@@ -7031,7 +7033,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                         portalItem = itemList->entries[itemList->selectedEntry + itemList->firstVisibleEntry].itemId;
                         partyId = func_00170760(PC_HERO, portalItem);
                         func_00170860(PC_HERO, portalItem, (s16)(partyId - 1));
-                        datSetFlag(0x1417, 1);
+                        datSetFlag(FLG_CAMP_PORTAL_ITEM_USED, 1);
                         sdkSndStartStream(0, 0, 0, 1);
                         return KWLNTASK_STOP;
                     }

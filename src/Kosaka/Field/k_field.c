@@ -310,7 +310,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             func_001d19d0();
             if (work->sceneResource != 0)
             {
-                if (datGetFlag(0x1410) == 1)
+                if (datGetFlag(FLG_CLND_ACTION_RUNNING) == 1)
                 {
                     break;
                 }
@@ -424,7 +424,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             {
                 break;
             }
-            if (datGetFlag(0x1410) == 1)
+            if (datGetFlag(FLG_CLND_ACTION_RUNNING) == 1)
             {
                 break;
             }

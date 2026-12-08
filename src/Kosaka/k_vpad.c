@@ -409,7 +409,7 @@ void* K_VPad_UpdateTask(KwlnTask* task)
                     {
                         f32 amount = -gFldPadCameraTurnStep;
 
-                        if (datGetFlag(0x189) == 1)
+                        if (datGetFlag(FLG_OPT_CAMERA_INVERT) == 1)
                         {
                             amount *= -1.0f;
                         }
@@ -438,7 +438,7 @@ void* K_VPad_UpdateTask(KwlnTask* task)
                     {
                         f32 amount = gFldPadCameraTurnStep;
 
-                        if (datGetFlag(0x189) == 1)
+                        if (datGetFlag(FLG_OPT_CAMERA_INVERT) == 1)
                         {
                             amount *= -1.0f;
                         }

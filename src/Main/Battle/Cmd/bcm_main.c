@@ -31,6 +31,8 @@
 #include "Main/Battle/Data/datUnit.h"
 #include "pcId.h"
 #include "GameIds/skillIds.h"
+#include "GameIds/encountIds.h"
+#include "g_flags.h"
 
 void basRequestAnalyze(u32 unitId);
 u32 basIsAnalyzePending(void);
@@ -202,7 +204,7 @@ void bcmBeginCommandInput(void)
     work->flags &= ~0x400u;
     work->pendingDestroy = 0;
     work->availableCommands = 0;
-    if (datGetFlag(0x186))
+    if (datGetFlag(FLG_OPT_BATTLE_COMMAND_MEMORY))
     {
         work->commandMessageIndex = datGetAuxData(0x30);
     }
@@ -474,7 +476,7 @@ void bcmUpdate(void)
                         case 3:
                             if (~commands & 4) {
                                 if (work->flags & 0x200) {
-                                    if (datGetFlag(0x1317) != 0) {
+                                    if (datGetFlag(FLG_NAVI_DISABLED) != 0) {
                                         line = 0xD4;
                                     } else {
                                         line = 0xD3;
@@ -815,7 +817,7 @@ void bcmUpdate(void)
                         work->flags &= ~0x20000u;
                         FUN_002dbac0();
                         switch (btlGetEncountId()) {
-                        case 0x1a1:
+                        case BTLENCOUNT_EMPRESS_EMPEROR:
                             FUN_002db9f0(0x20, 0x88);
                             break;
                         default:
@@ -857,7 +859,7 @@ void bcmUpdate(void)
                         break;
                     case 1:
                         switch (btlGetEncountId()) {
-                        case 0x1a1:
+                        case BTLENCOUNT_EMPRESS_EMPEROR:
                             FUN_003c7430(8);
                             break;
                         default:
@@ -1474,7 +1476,7 @@ void bcmCreateSkillList(void)
     p->rowList.shown = p->rowShown;
     p->rowList.total = p->rowTotal;
     func_00208570(&p->rowList);
-    if (datGetFlag(0x186))
+    if (datGetFlag(FLG_OPT_BATTLE_COMMAND_MEMORY))
     {
         selectedSkill = datGetAuxData(0x31);
         if (selectedSkill == 0)
@@ -1865,7 +1867,7 @@ void bcmCreateItemList(void)
     work->itemList.total = work->itemTotal;
     func_00208570(&work->itemList);
 
-    if (datGetFlag(0x186))
+    if (datGetFlag(FLG_OPT_BATTLE_COMMAND_MEMORY))
     {
         selectedValue = datGetAuxData(0x32);
         if (selectedValue == 0)
@@ -2504,7 +2506,7 @@ void bcmBuildOperationRows(void)
             work->flags |= 0x80000;
         }
         work->flags &= ~0x100000;
-        if (datGetFlag(0x1300) != 0)
+        if (datGetFlag(FLG_ORACLE_USED) != 0)
             work->flags |= 0x100000;
         work->flags &= ~0x200000;
         if (FUN_002db480() != 0)
@@ -2556,7 +2558,7 @@ void FUN_00204480(void)
     work->actionList.shown = work->handlePairCount;
     work->actionList.total = work->actionCount;
     func_00208570(&work->actionList.flags);
-    if (datGetFlag(0x186) != 0)
+    if (datGetFlag(FLG_OPT_BATTLE_COMMAND_MEMORY) != 0)
     {
         selected = datGetAuxData(0x33);
         if (selected == 0)
@@ -3184,23 +3186,23 @@ void bcmCreateTacticsList(void)
         case 9:
             break;
         case 6:
-            if (datGetFlag(0x121a) == 0)
+            if (datGetFlag(FLG_TACTIC_CONSERVE_SP) == 0)
                 continue;
             break;
         case 2:
-            if (datGetFlag(0x121b) == 0)
+            if (datGetFlag(FLG_TACTIC_KNOCK_DOWN) == 0)
                 continue;
             break;
         case 3:
-            if (datGetFlag(0x121c) == 0)
+            if (datGetFlag(FLG_TACTIC_ATTACK_FALLEN) == 0)
                 continue;
             break;
         case 4:
-            if (datGetFlag(0x121d) == 0)
+            if (datGetFlag(FLG_TACTIC_FULL_ASSAULT) == 0)
                 continue;
             break;
         case 8:
-            if (datGetFlag(0x121e) == 0)
+            if (datGetFlag(FLG_TACTIC_SAME_TARGET) == 0)
                 continue;
             break;
         case 10:
@@ -3689,7 +3691,7 @@ void bcmCreateSupportList(void)
     work->targetList.total = work->targetTotal;
     work->targetList.shown = work->targetShown;
     func_00208570(&work->targetList);
-    if (datGetFlag(0x186) != 0)
+    if (datGetFlag(FLG_OPT_BATTLE_COMMAND_MEMORY) != 0)
     {
         aux = datGetAuxData(0x34);
         if (aux == 0)
@@ -3980,7 +3982,7 @@ void FUN_00207340(void)
             case 1:
                 switch (btlGetEncountId())
                 {
-                case 0x1a1:
+                case BTLENCOUNT_EMPRESS_EMPEROR:
                     FUN_003c7430(6);
                     FUN_003c74e0(7);
                     break;
@@ -4279,16 +4281,16 @@ void bcmStartTacticsTutorial(void)
     work = gBcmWork;
     state = btlGetEncountId();
     switch (state) {
-    case 0x1d2:
+    case BTLENCOUNT_TARTARUS_TUTORIAL_1:
         mode = 0;
         break;
-    case 0x1d3:
+    case BTLENCOUNT_TARTARUS_TUTORIAL_2:
         mode = 1;
         break;
-    case 0x1d4:
+    case BTLENCOUNT_TARTARUS_TUTORIAL_3:
         mode = 2;
         break;
-    case 0x1d5:
+    case BTLENCOUNT_TARTARUS_TUTORIAL_4:
         mode = 3;
         break;
     default:
@@ -4351,23 +4353,23 @@ u32 bcmIsTacticsTutorialPending(void)
 
     mode = btlGetEncountId();
     switch (mode) {
-    case 0x1d2:
-        if (datGetFlag(0x1307) == 0) {
+    case BTLENCOUNT_TARTARUS_TUTORIAL_1:
+        if (datGetFlag(FLG_BATTLE_TUTORIAL_1_SEEN) == 0) {
             return 1;
         }
         break;
-    case 0x1d3:
-        if (datGetFlag(0x1308) == 0) {
+    case BTLENCOUNT_TARTARUS_TUTORIAL_2:
+        if (datGetFlag(FLG_BATTLE_TUTORIAL_2_SEEN) == 0) {
             return 1;
         }
         break;
-    case 0x1d4:
-        if (datGetFlag(0x1309) == 0) {
+    case BTLENCOUNT_TARTARUS_TUTORIAL_3:
+        if (datGetFlag(FLG_BATTLE_TUTORIAL_3_SEEN) == 0) {
             return 1;
         }
         break;
-    case 0x1d5:
-        if (datGetFlag(0x130a) == 0) {
+    case BTLENCOUNT_TARTARUS_TUTORIAL_4:
+        if (datGetFlag(FLG_BATTLE_TUTORIAL_4_SEEN) == 0) {
             return 1;
         }
         break;
@@ -4392,7 +4394,7 @@ u32 bcmCanStartBasicTutorial(void)
     if (datGetScenarioMode() == 0 && datGetFlag(0xdf) != 0) {
         return 0;
     }
-    if (datGetFlag(0x1306) != 0) {
+    if (datGetFlag(FLG_BATTLE_TUTORIAL_BASIC_SEEN) != 0) {
         return 0;
     }
     if ((gBtl->flags & 0x200000) != 0) {

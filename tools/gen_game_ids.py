@@ -10,10 +10,22 @@ The names are derived from the retail name tables, so the headers carry identifi
   * AI conditions: the 72-record condition table of the retail executable (SLUS_216.21 at 0x006971b0; name pointer at +4).
   * items: the six name tables of src/Main/g_data.c (weapons 0.., armor 1000.., footwear 2000.., accessories 3000..,
     consumables 4000.., key items 5000..: func_00171110 picks the table by id range).
+  * battle command ids: gBtlCommandNames (SLUS_216.21 at 0x00696dcc), the table btlEffectUpdateCommandNameMessagePacket
+    indexes with BtlTarget::commandId.
+  * AI pick ids: the 37-row pick table of the executable (0x006975e0: {callback, name}), gBtlAiPickTable.
+  * equipment add-effect ids: the labelled messages `addeffect_NNN` of datAddEffectHelp.bmd (DATA.CVM /HELP/DATMSG.PAK), the
+    help text the camp shows for DatEquipment::effect: the message index is the effect id (+10 HP is 0x1a, "Strong vs Magician"
+    0x24, "Strengthens Fire attacks" 0xad: the ids the battle code tests).
+  * boss encounter ids: rows of /BATTLE/ENCOUNT_F.TBL (BTL.CVM) named by their enemies' rows of MSG.TBL.
+  * script command ids: Atlus-Script-Tools' Persona3FES Functions.json (https://github.com/tge-was-taken/Atlus-Script-Tools: the
+    repository is GPL-3.0, the file carries no licence of its own), the community names of the 502 rows of gScrCmdTable. Pass it with
+    --script-funcs; the header is skipped without it and its output is NOT to be committed (include/GameIds/scrCommandIds.h is in
+    .gitignore) until the licence question is decided: this tree is CC0.
 
 Usage:
     python tools/gen_game_ids.py --iso "D:/.../Persona 3 FES (USA).iso"     # or P3_ISO, or --msg-tbl FILE
     python tools/gen_game_ids.py --check                                      # exit 1 when a header is stale
+    python tools/gen_game_ids.py --script-funcs Functions.json                # also the script command ids
 
 Naming: upper-cased text with every run of non-alphanumerics folded to one underscore, behind the family prefix
 (`Agi` -> SKILL_AGI, `Hanged Man` -> ARCANA_HANGED_MAN). A row whose text is empty, a placeholder (`0x008`, `0C2`,
@@ -21,6 +33,7 @@ Naming: upper-cased text with every run of non-alphanumerics folded to one under
 identifier, every later row of the same text carries its id as a suffix (SKILL_MARAGIDYNE = 6, SKILL_MARAGIDYNE_050 = 0x50).
 """
 import argparse
+import json
 import os
 import re
 import struct
@@ -144,14 +157,18 @@ class Elf:
         return struct.unpack_from("<%dI" % n, self.d, self.off(va))
 
 
-def read_msg_tbl(iso):
+def read_btl_file(iso, path):
     with open(iso, "rb") as f:
         pvd = _sector(f, 16)
         rl, rs = struct.unpack("<I", pvd[158:162])[0], struct.unpack("<I", pvd[166:170])[0]
         for name, lba, size, isdir in iso_dir(f, rl, rs):
             if name.split(";")[0].upper() == "BTL.CVM":
-                return Cvm(f, lba * 2048).get("/BATTLE/MSG.TBL")
+                return Cvm(f, lba * 2048).get(path)
     raise SystemExit("BTL.CVM not found on the disc")
+
+
+def read_msg_tbl(iso):
+    return read_btl_file(iso, "/BATTLE/MSG.TBL")
 
 
 def name_blocks(tbl):
@@ -261,7 +278,152 @@ def ai_condition_names(elf):
     return names
 
 
-def build(tbl, g_data_path, elf=None):
+BTL_COMMAND_NAMES = 0x00696dcc  # gBtlCommandNames: one name pointer per BtlTarget::commandId (entry 0 is not a name), 1..13
+BTL_COMMAND_COUNT = 14
+AI_PICK_TABLE = 0x006975e0      # gBtlAiPickTable: 37 rows of (callback, name)
+AI_PICK_ROWS = 37
+# Encounters the code names by id: the boss hook dispatchers of btlVoice.c / btlBossElizabeth.c switch on 0x1a0..0x1b4 and
+# 0x1c8, k_event.c / k_unit.c / k_battle.c test 0x1fa (the Reaper).
+# k_event.c's battle start (event 14) switches on 0x1d2..0x1d5 and clears the flags 0xdf6..0xdf9, the community's "Tartarus
+# tutorial shadow defeated" flags (Persona 3 Portable/Flags, Amicitia wiki): rows of 1, 2, 3 and 4 Cowardly Mayas.
+TUTORIAL_ENCOUNTS = {0x1d2: "TARTARUS_TUTORIAL_1", 0x1d3: "TARTARUS_TUTORIAL_2", 0x1d4: "TARTARUS_TUTORIAL_3",
+                     0x1d5: "TARTARUS_TUTORIAL_4"}
+BOSS_ENCOUNTS = list(range(0x1a0, 0x1b5)) + [0x1c8] + sorted(TUTORIAL_ENCOUNTS) + [0x1fa]
+ENCOUNT_ROW = 28        # BtlEncountTable (include/Battle/battle.h): 28 bytes, behind a 4-byte header of the file
+ENCOUNT_SKIP_ENEMIES = ("Statue",)  # 0x1a8's three statues are the Hanged Man's adds, not part of the encounter's name
+
+
+def btl_command_names(elf):
+    """[(id, retail name)] of gBtlCommandNames entries 1..13."""
+    out = []
+    for i, p in enumerate(elf.words(BTL_COMMAND_NAMES, BTL_COMMAND_COUNT)):
+        if i and p:
+            out.append((i, elf.cstr(p)))
+    return out
+
+
+def ai_pick_names(elf):
+    """[name] of the AI pick table rows: the row's own word (AI, HPMIN, NOTHANSYA_ST, ...)."""
+    names = []
+    for i in range(AI_PICK_ROWS):
+        cb, nm = elf.words(AI_PICK_TABLE + i * 8, 2)
+        assert cb and nm, i
+        names.append(elf.cstr(nm))
+    return names
+
+
+def encount_names(encount_tbl, chars):
+    """{encounter id: identifier core} for BOSS_ENCOUNTS: the enemies' names (rows of the character block), placeholder
+    rows and ENCOUNT_SKIP_ENEMIES left out, a repeated enemy named once; None when no enemy has a usable name."""
+    out = {}
+    for i in BOSS_ENCOUNTS:
+        o = 4 + ENCOUNT_ROW * i
+        enemies = struct.unpack_from("<5H", encount_tbl, o + 8)
+        if i in TUTORIAL_ENCOUNTS:
+            assert [chars[e] for e in enemies if e] == ["Cowardly Maya"] * (i - 0x1d1), hex(i)
+            out[i] = TUTORIAL_ENCOUNTS[i]
+            continue
+        parts = []
+        for e in enemies:
+            if not e:
+                continue
+            core = fold(chars[e]) if e < len(chars) and chars[e] not in ENCOUNT_SKIP_ENEMIES else None
+            core = re.sub(r"^THE_", "", core) if core else core  # "The Reaper" stays BTLENCOUNT_REAPER (battle.h had it)
+            if core and core not in parts:
+                parts.append(core)
+        out[i] = "_".join(parts) or None
+    return out
+
+
+def read_pak_file(pak, wanted):
+    """One file of a DATA.CVM .PAK: records of a 0xfc-byte name, a u32 size and the data, each record starting on 0x40."""
+    o = 0
+    while o + 0x100 <= len(pak):
+        name = pak[o:o + 0xfc].split(b"\0")[0].decode("latin1")
+        size = struct.unpack_from("<I", pak, o + 0xfc)[0]
+        if name == wanted:
+            return pak[o + 0x100:o + 0x100 + size]
+        o = (o + 0x100 + size + 0x3f) & ~0x3f
+    raise KeyError(wanted)
+
+
+def read_data_cvm_file(iso, path):
+    with open(iso, "rb") as f:
+        pvd = _sector(f, 16)
+        rl, rs = struct.unpack("<I", pvd[158:162])[0], struct.unpack("<I", pvd[166:170])[0]
+        for name, lba, size, isdir in iso_dir(f, rl, rs):
+            if name.split(";")[0].upper() == "DATA.CVM":
+                return Cvm(f, lba * 2048).get(path)
+    raise SystemExit("DATA.CVM not found on the disc")
+
+
+def add_effect_texts(bmd):
+    """{effect id: help text} of datAddEffectHelp.bmd: the message labelled addeffect_NNN holds the text of effect NNN."""
+    labels = [(m.start(), int(m.group(0)[-3:])) for m in re.finditer(rb"addeffect_\d{3}", bmd)]
+    out = {}
+    for k, (o, n) in enumerate(labels):
+        seg = bmd[o + 13:labels[k + 1][0] if k + 1 < len(labels) else len(bmd)]
+        i = seg.find(b"\xf1")
+        text = seg[i + 1:].split(b"\0")[0].decode("latin1") if i >= 0 else ""
+        out[n] = re.sub(r"^[?+\s]+|\s+$", "", text)
+    assert sorted(out) == list(range(189)), (len(out), min(out), max(out))
+    return out
+
+
+TIER = ("LOW", "MED", "HIGH")
+EFFECT_STATS = {"Strength": "STRENGTH", "Endurance": "ENDURANCE", "Magic": "MAGIC", "Agility": "AGILITY", "Luck": "LUCK"}
+# The skill stand-ins keep the names of the skills they replace (btlMain.c / datCalc.c test `datCalcHasSkill(unit, SKILL_X) ||
+# <effect count>`): the help text says "Counter phys (low odds)" for Counter, Counterstrike and High Counter, and two of the
+# Auto-* rows are unreadable in the disc's text.
+EFFECT_SKILL_NAMES = {177: "COUNTER", 178: "COUNTERSTRIKE", 179: "HIGH_COUNTER", 180: "AUTO_TARUKAJA", 181: "AUTO_RAKUKAJA",
+                      182: "AUTO_SUKUKAJA"}
+
+
+def equip_effect_name(i, text, arcana):
+    """Identifier core of effect i from its help text (the family comes from the text, the tier from the position in a
+    low/med/high triple: the text repeats or misprints a tier, rows 56 and 40 / 152 are the examples), None when the text
+    does not say what the effect is."""
+    if i in EFFECT_SKILL_NAMES:
+        return EFFECT_SKILL_NAMES[i]
+    m = re.match(r"^(\d+) (Strength|Endurance|Magic|Agility|Luck)$", text)
+    if m:
+        return "%s_UP_%s" % (EFFECT_STATS[m.group(2)], m.group(1))
+    m = re.match(r"^(\d+) (HP|SP)$", text)
+    if m:
+        return "%s_UP_%s" % (m.group(2), m.group(1))
+    m = re.match(r"^(\d+) to all stats$", text)
+    if m:
+        return "ALL_STATS_UP_%s" % m.group(1)
+    if 36 <= i <= 48:       # Strong vs <arcana>: the code switches on the enemy's arcana 2..14 (Magician .. Death)
+        return "STRONG_VS_" + fold(arcana[i - 34])
+    if 144 <= i <= 169:     # Effective / Deadly vs <arcana>, in pairs
+        return ("DEADLY_VS_" if i % 2 else "EFFECTIVE_VS_") + fold(arcana[2 + (i - 144) // 2])
+    m = re.match(r"^(Charm|Distress|Panic|Fear|Rage|Poison) \((?:low|med|high) odds\)$", text)
+    if m:
+        return "INFLICT_%s_%s" % (m.group(1).upper(), TIER[(i - 49) % 3])
+    m = re.match(r"^All ailments \((?:low|med|high)\)$", text)
+    if m:
+        return "INFLICT_ALL_" + TIER[(i - 170) % 3]
+    if re.match(r"^Crit rate up \((?:low|med|high)\)$", text):
+        return "CRIT_UP_" + TIER[(i - 67) % 3]
+    m = re.match(r"^(Resist|Evade) (Strike|Slash|Pierce|Phys|Fire|Ice|Wind|Elec|Magic) \((?:low|med|high)\)$", text)
+    if m:
+        return "%s_%s_%s" % (m.group(1).upper(), m.group(2).upper(), TIER[(i - (73 if m.group(1) == "Resist" else 103)) % 3])
+    m = re.match(r"^(Reduce Stumble \((low|high)\)|Prevent Stumble)$", text)
+    if m:
+        return "STUMBLE_PREVENT" if text.startswith("Prevent") else "STUMBLE_REDUCE_" + m.group(2).upper()
+    m = re.match(r"^Strengthens (Fire|Ice|Elec|Wind) attacks$", text)
+    if m:
+        return m.group(1).upper() + "_BOOST"
+    m = re.match(r"^(Charm|Distress|Panic|Fear|Rage|Poison) Resist$", text)
+    if m:
+        return "RESIST_" + m.group(1).upper()
+    if text == "RESERVE":
+        return "RESERVE"
+    return None
+
+
+def build(tbl, g_data_path, elf=None, encount=None, script_funcs=None, add_effect_bmd=None):
     arc_b, skill_b, char_b, pers_b = name_blocks(tbl)[:4]
     arcana = rows_of(tbl, arc_b, 0x15)
     skills = rows_of(tbl, skill_b, 0x13)
@@ -288,8 +450,8 @@ def build(tbl, g_data_path, elf=None):
         entries,
         [("SKILL_ACTIVE_COUNT", "0x1d0", "ids below it have a BtlSkillData row (K_Assert(skillId < 0x1d0))"),
          ("SKILL_COUNT", "0x270", "rows of gSkillNameTable and gDatSkillAttrTable (K_Assert(skillId < 0x270))"),
-         ("SKILL_FUSION_RECIPE_FIRST", "0x110", "first skill id with a row in gDatFusionSpellRecipes (FUN_00308a50 tests the range; Jack Brothers...)"),
-         ("SKILL_FUSION_RECIPE_END", "0x131", "one past the last id FUN_00308a50 accepts")])
+         ("SKILL_FUSION_RECIPE_FIRST", "0x110", "first skill id with a row in gDatFusionSpellRecipes (datCalcIsFusionSpell tests the range; Jack Brothers...)"),
+         ("SKILL_FUSION_RECIPE_END", "0x131", "one past the last id datCalcIsFusionSpell accepts")])
 
     names = unique(name_rows("PERSONA", personas, range(256), 3))
     files["personaIds.h"] = emit_enum(
@@ -334,6 +496,72 @@ def build(tbl, g_data_path, elf=None):
             ["Kind of an AI script condition: the index of gBtlAiConditionTable. The script's packed condition is kind << 24 | value;",
              "the names are the ones the table gives each record (MYHP, FRHP, ESCAPE, ...: MY = this unit, FR = ally, EN = enemy)."],
             entries, [("BTLAI_COND_COUNT", 72, "records of the table")])
+        # BtlCommandId: the retail command name per id; a repeated name (Wait x3, Escape x2) keeps the first row's plain name
+        # and later rows carry their id, as everywhere else in the GameIds headers.
+        cmds = btl_command_names(elf)
+        names = name_rows("BTL_COMMAND", [n for i, n in cmds], [i for i, n in cmds], 2)
+        entries = [("BTL_COMMAND_NONE", 0, "no command: btlEffectUpdateCommandNameMessagePacket shows no name for 0")]
+        entries += [(n, i, "") for n, (i, _) in zip(unique(names), cmds)]
+        files["btlCommandIds.h"] = emit_enum(
+            "BtlCommandId", "executable's command name table 0x00696dcc (gBtlCommandNames)",
+            ["Battle command id: BtlTarget::commandId, the index of gBtlCommandNames (btlEffectUpdateCommandNameMessagePacket shows",
+             "the name). 1 attack (BtlTarget::specificId = the weapon's attack skill), 2 skill (specificId = skill id), 3 item",
+             "(itemId), 9 summon. Ids 7/8/11 are all \"Wait\" and 6/12 both \"Escape\" in the table; btlSupport.c's ailment switch groups",
+             "them the same way (6 and 12: escape results, 7 8 and 11: wait results)."],
+            entries, [("BTL_COMMAND_COUNT", BTL_COMMAND_COUNT, "rows of gBtlCommandNames (id 0 included)")])
+        # BtlAiPickId: the 37 rows of the pick table, the word the retail record itself carries.
+        picks = ai_pick_names(elf)
+        entries = [("BTLAI_PICK_" + re.sub(r"[^A-Z0-9]+", "_", n.upper()), i, "") for i, n in enumerate(picks)]
+        unique([e[0] for e in entries])
+        files["aiPickIds.h"] = emit_enum(
+            "BtlAiPickId", "executable's AI pick table 0x006975e0 (gBtlAiPickTable)",
+            ["Kind of an AI script target pick: the index of gBtlAiPickTable. The script's packed action word is pick << 24 | value;",
+             "the names are the ones the table gives each record (AI = the unit's own AI choice, HPMIN, MINE, WEAK, HOJO ...;",
+             "_ST / _DW = the affinity picks that skip / require downed units: ExcludingDown / RequireDown in the callbacks' names)."],
+            entries, [("BTLAI_PICK_COUNT", AI_PICK_ROWS, "rows of the table")])
+    if encount is not None:
+        enc = encount_names(encount, rows_of(tbl, char_b, 0x13))
+        entries = []
+        for i in BOSS_ENCOUNTS:
+            core = enc[i]
+            entries.append(("BTLENCOUNT_" + (core if core else "UNKNOWN_%03X" % i), "0x%03x" % i, ""))
+        unique([e[0] for e in entries])
+        files["encountIds.h"] = emit_enum(
+            "BtlEncountId", "BATTLE/ENCOUNT_F.TBL (gEncountTbl) and the character block of BATTLE/MSG.TBL",
+            ["Encounter id: the index of gEncountTbl (BtlEncountTable rows), DatUnitEc::encountId. Only the encounters the battle",
+             "and field code tests by id are listed: the boss fights of the dispatchers of btlVoice.c / btlBossElizabeth.c (0x1a0..0x1b4,",
+             "0x1c8), the four Tartarus tutorial fights (0x1d2..0x1d5, k_event.c) and the Reaper (0x1fa). Each name is the row's",
+             "enemies; 0x1b0's only enemy is an unnamed row (\"???\")."],
+            entries)
+    if add_effect_bmd is not None:
+        texts = add_effect_texts(add_effect_bmd)
+        names = []
+        for i in range(189):
+            core = equip_effect_name(i, texts[i], arcana)
+            names.append("EQUIP_EFFECT_" + (core if core else "%02X" % i))
+        unique(names)
+        files["equipEffectIds.h"] = emit_enum(
+            "EquipEffectId", "DATA.CVM /HELP/DATMSG.PAK datAddEffectHelp.bmd (labels addeffect_000..188)",
+            ["Equipment add-effect id (DatEquipment::effect, the `effect` argument of datCalcCountEquipmentWithEffect and",
+             "datCalcUnitHasEquipmentEffect): the index of the add-effect help text the camp shows. The battle code ties the ids to",
+             "the text: HP / SP up (datCalcGetMaxHp / datCalcGetMaxSp add count * N), the three Strong / Effective / Deadly vs <arcana>",
+             "families (x1.25 / x1.5 / x1.75 on a weapon attack against an enemy of that arcana: BtlEnemyData::arcana 2..14), the",
+             "Resist / Evade <element or class> tiers the damage and hit code test on the target, and the stand-ins for passive skills",
+             "(`datCalcHasSkill(unit, SKILL_FIRE_BOOST) || <effect 173>`). A tier is LOW / MED / HIGH by the position in its triple;",
+             "ids whose text is not readable or not specific are named by the id."],
+            [(n, "0x%02x" % i, "") for i, n in enumerate(names)], [("EQUIP_EFFECT_COUNT", 189, "rows of the help text")])
+    if script_funcs is not None:
+        rows = json.load(open(script_funcs, encoding="utf-8"))
+        assert len(rows) == 502 and sorted(int(r["Index"], 16) for r in rows) == list(range(502))
+        by_id = {int(r["Index"], 16): r["Name"] for r in rows}
+        texts = ["" if re.match(r"^(?:[A-Z0-9]+_)*FUNCTION_[0-9A-F]{4}$", by_id[i]) else by_id[i] for i in range(502)]
+        names = unique(name_rows("SCR_CMD", texts, range(502), 4))
+        files["scrCommandIds.h"] = emit_enum(
+            "ScrCommandId", "Atlus-Script-Tools Persona3FES Functions.json (GPL-3.0 repository; not committed)",
+            ["Script command id: the index of gScrCmdTable (502 rows of (function, parameter count)); the BF script op COMM",
+             "carries it. The names are the community's (Atlus-Script-Tools, tge-was-taken, GPL-3.0 repository); a row the library does not",
+             "name (FUNCTION_nnnn) is named by its id."],
+            [(n, "0x%04x" % i, "") for i, n in enumerate(names)], [("SCR_CMD_COUNT", 502, "rows of gScrCmdTable")])
     return files
 
 
@@ -342,13 +570,18 @@ def main():
     ap.add_argument("--iso", default=os.environ.get("P3_ISO", DEFAULT_ISO))
     ap.add_argument("--msg-tbl", help="a BATTLE/MSG.TBL already extracted from BTL.CVM")
     ap.add_argument("--elf", help="the retail SLUS_216.21 (default: P3_RETAIL_ELF, else read from the disc root)")
+    ap.add_argument("--encount-tbl", help="a BATTLE/ENCOUNT_F.TBL already extracted from BTL.CVM")
+    ap.add_argument("--datmsg-pak", help="a HELP/DATMSG.PAK already extracted from DATA.CVM")
+    ap.add_argument("--script-funcs", help="Atlus-Script-Tools Libraries/Persona3FES/Functions.json (GPL-3.0 repository): writes scrCommandIds.h, which must not be committed")
     ap.add_argument("--g-data", default=os.path.join(ROOT, "src", "Main", "g_data.c"))
     ap.add_argument("--check", action="store_true", help="compare with the committed headers instead of writing")
     args = ap.parse_args()
     tbl = open(args.msg_tbl, "rb").read() if args.msg_tbl else read_msg_tbl(args.iso)
     elf_path = args.elf or os.environ.get("P3_RETAIL_ELF")
     elf = Elf(open(elf_path, "rb").read() if elf_path else read_root_file(args.iso, "SLUS_216.21"))
-    files = build(tbl, args.g_data, elf)
+    encount = open(args.encount_tbl, "rb").read() if args.encount_tbl else read_btl_file(args.iso, "/BATTLE/ENCOUNT_F.TBL")
+    pak = open(args.datmsg_pak, "rb").read() if args.datmsg_pak else read_data_cvm_file(args.iso, "/HELP/DATMSG.PAK")
+    files = build(tbl, args.g_data, elf, encount, args.script_funcs, read_pak_file(pak, "datAddEffectHelp.bmd"))
     stale = []
     for name, text in sorted(files.items()):
         path = os.path.join(OUT, name)

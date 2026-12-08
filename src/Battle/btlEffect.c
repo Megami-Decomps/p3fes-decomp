@@ -40,6 +40,8 @@
 #include "GameIds/elementIds.h"
 #include "Main/Battle/Data/datUnit.h"
 #include "GameIds/skillIds.h"
+#include "GameIds/btlCommandIds.h"
+#include "GameIds/encountIds.h"
 /* Old-style on purpose: the skill-slot count is the constant 8 (datCalc.c defines it with no parameter) and retail's call sites here still pass the
  * unit's DatUnit*, which a prototype rejects. */
 extern u32 datCalc00308ba0();
@@ -1759,7 +1761,7 @@ u32 func_002be580(u32 unused, BtlAction* action)
 {
     u16 skill;
 
-    action->target.commandId = 1;
+    action->target.commandId = BTL_COMMAND_ATTACK;
     skill = datCalcGetAttackSkillId(action->unit->datUnit);
     action->target.specificId = skill;
     return 4;
@@ -1768,7 +1770,7 @@ u32 func_002be580(u32 unused, BtlAction* action)
 // FUN_002BE5D0
 u32 func_002BE5D0(u32 unused, BtlAction* action)
 {
-    action->target.commandId = 6;
+    action->target.commandId = BTL_COMMAND_ESCAPE;
     action->target.specificId = 0;
     return 6;
 }
@@ -1776,7 +1778,7 @@ u32 func_002BE5D0(u32 unused, BtlAction* action)
 // FUN_002BE5F0
 u32 func_002BE5F0(u32 unused, BtlAction* action)
 {
-    action->target.commandId = 7;
+    action->target.commandId = BTL_COMMAND_WAIT;
     action->target.specificId = 0;
     return 6;
 }
@@ -1807,7 +1809,7 @@ u32 func_002be620(FormationMenuState* menu, BtlAction* action)
         result = 1;
         break;
     case 2:
-        action->target.commandId = 2;
+        action->target.commandId = BTL_COMMAND_SKILL;
         if ((gBtl->flags2 & 0x2000000) != 0) {
             action->target.specificId = menu->selectedEntry + 1;
         } else {
@@ -1889,7 +1891,7 @@ u32 func_002be9e0(FormationMenuState* menu, BtlAction* action)
         result = 1;
         break;
     case 2:
-        action->target.commandId = 3;
+        action->target.commandId = BTL_COMMAND_ITEM;
         action->target.itemId = menu->selectedEntry + 0xfa1;
         skill = datCalcGetSkillCardSkillId(action->target.itemId);
         action->target.specificId = skill;
@@ -1973,7 +1975,7 @@ void func_002bed10(void)
         }
     } else {
         switch (work->action->target.commandId) {
-        case 4:
+        case BTL_COMMAND_TACTICS:
             bpRoot001fe430();
             break;
         default:
@@ -1999,7 +2001,7 @@ void func_002bedd0(BtlAction* action)
                 }
             } else {
                 switch (work->action->target.commandId) {
-                case 4:
+                case BTL_COMMAND_TACTICS:
                     bpRoot001fe430();
                     break;
                 default:
@@ -2013,7 +2015,7 @@ void func_002bedd0(BtlAction* action)
         if ((task = kwlnTaskGetTaskByName("battle_command_calc")) != NULL) {
             work = kwlnTaskGetWorkData(task);
             switch (work->action->target.commandId) {
-            case 4:
+            case BTL_COMMAND_TACTICS:
                 bpRoot001fe3b0(action->unit->id);
                 break;
             default:
@@ -2294,7 +2296,7 @@ void func_002bf690(u16 id)
             line = 0xce;
         } else {
             flag = btlGetEncountId();
-            if (flag == 0x1ad) {
+            if (flag == BTLENCOUNT_NYX) {
                 line = 0xd1;
             }
         }
@@ -2999,9 +3001,9 @@ void func_002c0ac0(BtlAction* action, BtlTargetSelection* selection)
 
     if (selection->count > 1) {
         switch (action->target.commandId) {
-        case 1:
-        case 3:
-        case 2:
+        case BTL_COMMAND_ATTACK:
+        case BTL_COMMAND_ITEM:
+        case BTL_COMMAND_SKILL:
             skillId = action->target.specificId;
             if (gBtlSkillTable[skillId].kind == 0) {
                 if (gBtlSkillTable[skillId].type == BTL_SKILL_TYPE_CURE) {

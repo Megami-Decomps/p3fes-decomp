@@ -18,10 +18,12 @@
 #include "comuSasoi.h"
 #include "GameIds/itemIds.h"
 #include "pcId.h"
+#include "GameIds/socialLinkIds.h"
+#include "g_flags.h"
 
 
 
-#define SOCIAL_LINK_COUNT 30
+
 // The social link block of the hero status, which starts at activeSocialLink.
 #define SOCIAL_LINK_BLOCK (&gGlobalWork.heroStatus.socialLink)
 #define SOCIAL_DATA_POINTS_OFFSET 0xD2
@@ -1534,7 +1536,7 @@ s32 func_0016dbc0(s16 socialLink, u32* personaId)
 // FUN_0016dce0
 u32 datIsSocialLinkIdValid(s16 socialLink)
 {
-    if (socialLink < 0 || socialLink >= 30)
+    if (socialLink < 0 || socialLink >= SOCIAL_LINK_COUNT)
     {
         return false;
     }
@@ -1611,7 +1613,7 @@ s16 func_0016deb0(s16 arcana)
 
     bestLevel = -1;
     bestLink = bestLevel;
-    for (socialLink = 0; socialLink < 30; socialLink++)
+    for (socialLink = 0; socialLink < SOCIAL_LINK_COUNT; socialLink++)
     {
         if (gDatSocialLinkArcana[socialLink] == arcana &&
             bestLevel < gGlobalWork.heroStatus.socialLink.socialLinkStat[socialLink])
@@ -1631,7 +1633,7 @@ s8 func_0016df30(s16 socialLink)
 {
     u32 valid;
 
-    if (socialLink < 0 || socialLink >= 30)
+    if (socialLink < 0 || socialLink >= SOCIAL_LINK_COUNT)
     {
         valid = false;
     }
@@ -1660,7 +1662,7 @@ void func_0016dfb0(s16 socialLink)
     s32 rank;
     u32 valid;
 
-    if (socialLink < 0 || socialLink >= 30)
+    if (socialLink < 0 || socialLink >= SOCIAL_LINK_COUNT)
     {
         valid = false;
     }
@@ -1692,7 +1694,7 @@ u32 datSocialLinkLevelIsNotZero(s16 socialLink)
 {
     u32 isValidSocialLink;
 
-    if (socialLink < SOCIAL_LINK_SEES || socialLink >= 30)
+    if (socialLink < SOCIAL_LINK_SEES || socialLink >= SOCIAL_LINK_COUNT)
     {
         isValidSocialLink = false;
     }
@@ -1737,7 +1739,7 @@ s16 func_0016e190(s32 socialLink)
         u32 valid;
 
         linkedSocialLink = selectedLinks[i].socialLink;
-        if (linkedSocialLink < 0 || linkedSocialLink >= 30)
+        if (linkedSocialLink < 0 || linkedSocialLink >= SOCIAL_LINK_COUNT)
         {
             valid = false;
         }
@@ -1770,7 +1772,7 @@ void func_0016e2b0(s16 socialLink, s32 amount)
     u32 limit;
 
     level = gGlobalWork.heroStatus.socialLink.socialLinkStat[socialLink];
-    if (socialLink < 0 || socialLink >= 30)
+    if (socialLink < 0 || socialLink >= SOCIAL_LINK_COUNT)
     {
         valid = false;
     }
@@ -1817,7 +1819,7 @@ void func_0016e410(s16 socialLink, s8 level)
 
     if (levelValue < 2)
     {
-        if (socialLinkValue < 0 || socialLinkValue >= 30)
+        if (socialLinkValue < 0 || socialLinkValue >= SOCIAL_LINK_COUNT)
         {
             valid = false;
         }
@@ -1835,7 +1837,7 @@ void func_0016e410(s16 socialLink, s8 level)
         table = FUN_003bdd90(socialLinkValue);
         K_ASSERT(table != NULL, 1528);
         tableValue = table[levelValue - 2];
-        if (socialLinkValue < 0 || socialLinkValue >= 30)
+        if (socialLinkValue < 0 || socialLinkValue >= SOCIAL_LINK_COUNT)
         {
             valid = false;
         }
@@ -1929,7 +1931,7 @@ void func_0016e670(s16 socialLink)
         return;
     }
 
-    if (index < SOCIAL_LINK_SEES || index >= 30)
+    if (index < SOCIAL_LINK_SEES || index >= SOCIAL_LINK_COUNT)
     {
         isValidSocialLink = false;
     }
@@ -1962,7 +1964,7 @@ void func_0016e7a0(s16 socialLink, s16 day)
 {
     u32 isValidSocialLink;
 
-    if (socialLink < 0 || socialLink >= 30)
+    if (socialLink < 0 || socialLink >= SOCIAL_LINK_COUNT)
     {
         isValidSocialLink = false;
     }
@@ -1998,7 +2000,7 @@ s32 func_0016e850(s16 socialLink)
     s16 day;
     s16* dates;
 
-    if (socialLink < 0 || socialLink >= 30)
+    if (socialLink < 0 || socialLink >= SOCIAL_LINK_COUNT)
     {
         isValidSocialLink = false;
     }
@@ -4745,7 +4747,7 @@ u8 FUN_00172860(void)
 // FUN_00172890
 void FUN_00172890(void)
 {
-    datClearFlag(0x980);
+    datClearFlag(FLG_COMU_EVENT_SET);
     memset(&SOCIAL_LINK_BLOCK->event_1e4, 0, 0x38);
 }
 
@@ -4759,9 +4761,9 @@ void FUN_001728d0(const ComuSasoiCandidate* values)
     u32 secondValue;
     s32 remaining;
 
-    datClearFlag(0x980);
+    datClearFlag(FLG_COMU_EVENT_SET);
     memset(&SOCIAL_LINK_BLOCK->event_1e4, 0, 0x38);
-    datSetFlagOn(0x980);
+    datSetFlagOn(FLG_COMU_EVENT_SET);
     destination = (u32*)&block->event_1e4;
     remaining = 7;
     source = (const u32*)values;
@@ -4807,7 +4809,7 @@ ComuSasoiCandidate* FUN_00172990(void)
 // FUN_001729A0
 s32 FUN_001729a0(void)
 {
-    return datIsFlagSet(0x980) == 1;
+    return datIsFlagSet(FLG_COMU_EVENT_SET) == 1;
 }
 
 /* measured: opt_propagation off keeps the pending event's address in a register for lbu 0x24($v0).
@@ -4990,7 +4992,7 @@ void FUN_00172ab0(s16 personaId)
 // FUN_00172AE0
 void FUN_00172ae0(void)
 {
-    datClearFlag(0x983);
+    datClearFlag(FLG_COMU_EVENT_248_SET);
     memset(&SOCIAL_LINK_BLOCK->event_248, 0, 0x38);
 }
 
@@ -5001,7 +5003,7 @@ void FUN_00172b20(void)
     if (FUN_00172c50(&value) != 0)
     {
         FUN_0017ad90();
-        datClearFlag(0x983);
+        datClearFlag(FLG_COMU_EVENT_248_SET);
         memset(&SOCIAL_LINK_BLOCK->event_248, 0, 0x38);
     }
 }
@@ -5029,7 +5031,7 @@ void FUN_00172b80(s32 month, s32 day, const ComuSasoiCandidate* values, s32 flag
         destination[1] = secondValue;
         destination += 2;
     } while (remaining > 0);
-    datSetFlagOn(0x983);
+    datSetFlagOn(FLG_COMU_EVENT_248_SET);
     memset(&packed, 0, sizeof(packed));
     packed.month = month;
     packed.day = day;
@@ -5044,7 +5046,7 @@ u8* FUN_00172c50(s16* outValue)
 {
     u8* data = &SOCIAL_LINK_BLOCK->event_248.comuId;
 
-    if (datIsFlagSet(0x983) == 1)
+    if (datIsFlagSet(FLG_COMU_EVENT_248_SET) == 1)
     {
         *outValue = data[0];
         return data;

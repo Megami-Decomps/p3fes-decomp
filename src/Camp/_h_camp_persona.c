@@ -87,7 +87,7 @@ typedef struct CampCommuRootWork
     s32 linkCount;                      // 0x10
     s32 portrait;                       // 0x14
     s32 portraitFrames[2];               // 0x18
-    s32 linkIds[30];                     // 0x20
+    s32 linkIds[SOCIAL_LINK_COUNT];          // 0x20
     u8 unk_098[0xb8];
     HCdvd* cdvd;                         // 0x150
     u8 unk_154[4];
@@ -287,6 +287,7 @@ KwlnTask* h_campPersonaCreateDispCtlFreeTask(void* stream, HCdvd* cdvd)
 #include "include_asm.h"
 #include "Main/Battle/Data/datPersona.h"
 #include "pcId.h"
+#include "GameIds/socialLinkIds.h"
 
 /* The draw and settle passes both form the element address base first (E.5). */
 static inline CampMainDrawItem* campMainDrawItemAt(CampMainDrawItem* items, s32 index)

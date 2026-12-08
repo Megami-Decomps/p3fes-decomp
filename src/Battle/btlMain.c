@@ -39,6 +39,7 @@
 #include "Main/Battle/Data/datUnit.h"
 #include "GameIds/skillIds.h"
 #include "GameIds/equipEffectIds.h"
+#include "g_flags.h"
 
 
 /* Result of the quaternion pair preparation FUN_004be310: the two endpoints, the angle between them
@@ -297,7 +298,7 @@ u32 btlMainUpdateStateSceneSet(BtlStateWork* work)
     {
         K_Scene_SetShouldSortChars(1);
         btlMainInitLightSetsFromScene();
-        switch (datGetFlag(0x141))
+        switch (datGetFlag(FLG_NAVI_MITSURU))
         {
         default:
             loadSound = 0;
@@ -664,7 +665,7 @@ void btlMainInitStateUnitLoad(BtlStateWork* work)
     initPacket->parentUID = effectPacket->uid;
     btlPacketRegister(initPacket, BTLPACKET_TYPE_1);
 
-    switch (datGetFlag(0x141)) {
+    switch (datGetFlag(FLG_NAVI_MITSURU)) {
     default:
         loadSupport = 0;
         break;
@@ -1439,7 +1440,7 @@ void btlMainInitStateEnd(BtlStateWork* work)
             data->aiTactic = AI_TACTIC_ACT_FREELY;
             break;
         default:
-            if (datGetFlag(0x187) == 0)
+            if (datGetFlag(FLG_OPT_TACTICS_MEMORY) == 0)
             {
                 data->aiTactic = AI_TACTIC_ACT_FREELY;
             }

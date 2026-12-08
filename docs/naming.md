@@ -494,9 +494,22 @@ from the retail data, and the generated headers hold identifiers only:
 | `hitIds.h` | `BTL_HIT_OUTCOME_*`, `BTL_HIT_KIND_*` | the values `FUN_00309490` / `FUN_0030a740` return (btlAction.h documents them) |
 | `equipEffectIds.h` | `EquipEffectId` | the equipment effects the battle code gives away: HP/SP up (`datCalcGetMaxHp` multiplies the count by the amount) and the skill stand-ins (`datCalcHasSkill(..) || effect`) |
 | `btlSkillData.h` | `BtlSkillCost`, `BtlSkillType`, `BtlSkillDamageClass`, `BtlSkillEffect` | the retail skill table's columns and the switch of `FUN_00303130` (All-Out = effect kind 0x10) |
+| `btlCommandIds.h` | `BtlCommandId` (`BTL_COMMAND_ATTACK`, `_SKILL`, `_ITEM`, `_WAIT_08`, ...) | `gBtlCommandNames` (0x00696dcc), the table `btlEffectUpdateCommandNameMessagePacket` indexes with `BtlTarget::commandId`; the three "Wait" and two "Escape" rows keep the plain name on the first and carry their id after |
+| `aiPickIds.h` | `BtlAiPickId` (`BTLAI_PICK_HPMIN`, `_MYAI`, ...) | the 37 rows of the AI pick table (0x006975e0, `gBtlAiPickTable`): the packed AI word is `pick << 24 \| value` |
+| `aiActionWords.h` | `BtlAiActionWord` (`BTLAI_ACTION_ATTACK` 0x8000, `_ESCAPE`, `_WAIT`, `_SUMMON` 0x1000 \| id ...) | what `func_002c6a00` does with each AI action word (it stores the `BtlCommandId` of the suffix); hand-written from that function |
+| `encountIds.h` | `BtlEncountId` (`BTLENCOUNT_PRIESTESS` .. `_EREBUS`, `_TARTARUS_TUTORIAL_1..4`, `_REAPER`) | rows of `BATTLE/ENCOUNT_F.TBL` named by their enemies (`MSG.TBL`); only the encounters the code tests by id; the four tutorial fights by `k_event.c` (flags 0xdf6..0xdf9) |
+| (`scrCommandIds.h`) | `ScrCommandId` (`SCR_CMD_MSG`, ..., `SCR_CMD_COUNT` = 502) | **not committed.** `gen_game_ids.py --script-funcs FILE` writes it from the community's names for the 502 rows of `gScrCmdTable` (Atlus-Script-Tools, `Persona3FES/Functions.json`; the repository is GPL-3.0 and this tree is CC0, so the header is in `.gitignore` until the licence is decided). The C code only indexes the table with the id the bytecode carries, so there is no site to name |
+| `socialLinkIds.h` | `PlayerSocialLink` (`SOCIAL_LINK_SEES` .. `_NYX_TEAM`, `SOCIAL_LINK_COUNT` = 30) | the community id table (Amicitia wiki `Persona_3/Social_Links`); the blank rows 2, 3, 15 and 20 named by the executable's own arcana table (`gDatSocialLinkArcana`: Priestess, Empress, Justice, Strength) |
+| `equipEffectIds.h` | `EquipEffectId` (`EQUIP_EFFECT_HP_UP_10`, `_STRONG_VS_MAGICIAN`, `_RESIST_FIRE_LOW`, ... 189 ids) | the labelled messages `addeffect_NNN` of `datAddEffectHelp.bmd` (DATA.CVM `HELP/DATMSG.PAK`): the message index is the effect id, and the battle code's families (x1.25 / 1.5 / 1.75 against an enemy arcana, the resist and evade tiers by element) match the text row for row |
 
-`python tools/gen_game_ids.py` regenerates the six generated headers (skill, persona, character, arcana, item, AI condition) (`--iso`, `P3_ISO` or `--msg-tbl FILE`; `--check` compares
-with the tree). A row with no text of its own (`0x008`, `0C2`, `blank`, Shift-JIS) is named by its id (`SKILL_008`); the first row of a
+Game flags are not an enum: `include/g_flags.h` carries one `FLG_*` macro per named flag with its (word, bit) in `gGlobalWork.flags`.
+A flag is named only when FES's own code shows what it means (the code that sets or tests it, what it gates, the transition that
+sets it, its date window); the community's Persona 3 Portable flag table (Amicitia wiki) is a different build and counts only as a
+hint beside that evidence. The evidence of every name added by `enums-2` is `notes/enums-2-flags.tsv`.
+
+`python tools/gen_game_ids.py` regenerates the generated headers (skill, persona, character, arcana, item, AI condition, command, AI pick,
+encounter, equipment effect, and with `--script-funcs FILE` the script command ids) (`--iso`, `P3_ISO`, or `--msg-tbl` / `--elf` / `--encount-tbl` / `--datmsg-pak`
+for files already extracted; `--check` compares with the tree). A row with no text of its own (`0x008`, `0C2`, `blank`, Shift-JIS) is named by its id (`SKILL_008`); the first row of a
 repeated text keeps the plain name and later rows add their id (`SKILL_MARAGIDYNE` = 6, `SKILL_MARAGIDYNE_050`). Names are
 checked against the community tables (Amicitia wiki `Persona_3/Skills`: ids 0x000-0x26F, passives from 0x1D0, Summer Dream 0x115).
 
@@ -504,4 +517,4 @@ checked against the community tables (Amicitia wiki `Persona_3/Skills`: ids 0x00
 named `skillId`, a member documented `See enum 'UnitGenus'`, a ladder of comparisons against 1000/2000/3000/4000/5000, the
 rows of a table whose fields the struct names): the replacement is by value, so the object code cannot change, and
 `tools/verify.py` over every function stays the check. A value with no real name (a placeholder row, `0` as "no id") stays a
-number. What is *not* replaced is listed in the lane notes (`notes/recovery-inventory-41.md`).
+number. What is *not* replaced is listed in the lane notes (`notes/recovery-inventory-41.md`, `notes/recovery-inventory-45.md`).

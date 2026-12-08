@@ -387,8 +387,8 @@ void* h_campUpdateSystemMenuTask_148(KwlnTask* task)
         startPosition = target;
         startPosition.x += 200.0f;
         func_0018bc10(&work->entries[6], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 0, 10);
-        for (index = 0; index < 7; index = index + 1) {
-            complete = datGetFlag(index + 0x183);
+        for (index = 0; index < FLG_OPT_COUNT; index = index + 1) {
+            complete = datGetFlag(index + FLG_OPT_FIRST);
             work->panelFlags[index] = complete;
         }
         target.x = 392.0f;
@@ -409,18 +409,18 @@ void* h_campUpdateSystemMenuTask_148(KwlnTask* task)
             if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) != 0) {
                 if (work->selectedPanel == 7) {
                     sdkSndStartStream(0, 0, 0, 1);
-                    for (index = 0; index < 7; index = index + 1) {
-                        if (index == CALENDAR_DAY_TUESDAY) {
+                    for (index = 0; index < FLG_OPT_COUNT; index = index + 1) {
+                        if (index == 2) { /* the option that only works with voice on (panel 1): off when voice is off */
                             if (work->panelFlags[1] == 0) {
-                                datSetFlag(index + 0x183, 0);
+                                datSetFlag(index + FLG_OPT_FIRST, 0);
                             } else {
-                                datSetFlag(index + 0x183, work->panelFlags[index]);
+                                datSetFlag(index + FLG_OPT_FIRST, work->panelFlags[index]);
                             }
                         } else {
-                            datSetFlag(index + 0x183, work->panelFlags[index]);
+                            datSetFlag(index + FLG_OPT_FIRST, work->panelFlags[index]);
                         }
                     }
-                    status = datGetFlag(0x183);
+                    status = datGetFlag(FLG_OPT_VIBRATION);
                     if (status == 0) {
                         H_Pad_StopRumble();
                     }
@@ -590,7 +590,7 @@ void* h_campUpdateSystemMenuTask_148(KwlnTask* task)
             } else {
                 if (campDirectionRepeat(HPAD_BTN_UP)) {
                     index = work->unlockedCursor;
-                    if ((index == CALENDAR_DAY_SUNDAY) && (work->unlockedScroll == 0)) {
+                    if ((index == 0) && (work->unlockedScroll == 0)) {
                         if ((campDirectionFirstPress(HPAD_BTN_UP)) &&
                             (work->unlockedCount != 0)) {
                             if (work->unlockedCount < 8) {
@@ -603,10 +603,10 @@ void* h_campUpdateSystemMenuTask_148(KwlnTask* task)
                                 work->unlockedScroll = work->unlockedCount - 8;
                             }
                         }
-                    } else if ((index == CALENDAR_DAY_MONDAY) && (work->unlockedScroll != 0)) {
+                    } else if ((index == 1) && (work->unlockedScroll != 0)) {
                         sdkSndStartStream(0, 0, 0, 0);
                         work->unlockedScroll = work->unlockedScroll - 1;
-                    } else if (index != CALENDAR_DAY_SUNDAY) {
+                    } else if (index != 0) {
                         sdkSndStartStream(0, 0, 0, 0);
                         work->unlockedCursor = work->unlockedCursor - 1;
                     }
@@ -1122,7 +1122,7 @@ void* h_campUpdateSystemMenuTask_148(KwlnTask* task)
                 work->state = CAMP_SYSTEM_LEAVE_CALENDAR;
             } else {
                 if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_R1) != 0) {
-                    if (index != CALENDAR_DAY_WEDNESDAY) {
+                    if (index != CALENDAR_MONTH_MARCH) {
                         sdkSndStartStream(0, 0, 0, 0);
                         row = work->calendarMonth;
                         work->calendarMonth = row + 1;
@@ -1819,7 +1819,7 @@ u32 FUN_00156140(CampMenuDrawItem* items, MaestroBlobNode** resources, s32 count
 }
 
 /* Fusion-spell list draw callback (one mode per draw record: recipe panel, flag-gated list rows, scroll bar, cursor). scroll is
- * the first visible spell, cursor the row under it; spell n's unlock flag is 0x13d0 + n and its recipe row FUN_0030c220.
+ * the first visible spell, cursor the row under it; spell n's unlock flag is FLG_FUSION_SPELL_FIRST + n and its recipe row FUN_0030c220.
  * measured: scoped opt_lifetimes 3 edits -> 0 (case 3's sprite shares the cursor's register as in retail). */
 #pragma push
 #pragma opt_lifetimes on
@@ -1842,7 +1842,7 @@ void FUN_00156240(CampMenuDrawItem* item, MaestroBlobNode** resources, s32 mode,
         }
         func_001159f0(inheritedParent, resources[0], 0x28, 272.0f + item->x - 33.0f, 87.0f + item->y - 87.0f,
                       item->alpha, item->scale);
-        if (datGetFlag(0x13d0 + cursor + scroll) != 0) {
+        if (datGetFlag(FLG_FUSION_SPELL_FIRST + cursor + scroll) != 0) {
             u32 shade;
             u32 color;
             s32 spell;
@@ -1870,7 +1870,7 @@ void FUN_00156240(CampMenuDrawItem* item, MaestroBlobNode** resources, s32 mode,
         break;
     case 2: {
         u32 color = 0xff - item->alpha;
-        if (datGetFlag(0x13d0 + cursor + scroll) != 0) {
+        if (datGetFlag(FLG_FUSION_SPELL_FIRST + cursor + scroll) != 0) {
             FUN_003c7e20((s32)item->x, (s32)item->y, item->scale, color | 0xffffff00u, 1, 10, 8, cursor + scroll);
         }
         break;
@@ -1913,7 +1913,7 @@ void FUN_00156240(CampMenuDrawItem* item, MaestroBlobNode** resources, s32 mode,
         break;
     case 6:
         for (i = 0; i < 8; i++) {
-            if (datGetFlag(0x13d0 + i + scroll) != 0) {
+            if (datGetFlag(FLG_FUSION_SPELL_FIRST + i + scroll) != 0) {
                 s32 rowY;
                 u32 color;
                 if (cursor == i) {
@@ -2480,13 +2480,13 @@ void func_001599f0(CampMenuDrawItem* item, MaestroBlobNode** resources, s32 mode
             s32 spriteType;
             /* Valid calendar dates yield [0, 6]; retail has no default sprite (0015a040-0015a120). */
             switch (weekday) {
-            case 0: spriteType = 0x41; break;
-            case 1: spriteType = 0x3b; break;
-            case 2: spriteType = 0x3c; break;
-            case 3: spriteType = 0x3d; break;
-            case 4: spriteType = 0x3e; break;
-            case 5: spriteType = 0x3f; break;
-            case 6: spriteType = 0x40; break;
+            case CALENDAR_DAY_SUNDAY: spriteType = 0x41; break;
+            case CALENDAR_DAY_MONDAY: spriteType = 0x3b; break;
+            case CALENDAR_DAY_TUESDAY: spriteType = 0x3c; break;
+            case CALENDAR_DAY_WEDNESDAY: spriteType = 0x3d; break;
+            case CALENDAR_DAY_THURSDAY: spriteType = 0x3e; break;
+            case CALENDAR_DAY_FRIDAY: spriteType = 0x3f; break;
+            case CALENDAR_DAY_SATURDAY: spriteType = 0x40; break;
             }
             func_001159f0(parent, resources[0], spriteType, (f32)0x9e + item->x - 36.0f - 18.0f,
                           item->y + (f32)0x60 - 98.0f, item->alpha, item->scale);
@@ -3006,8 +3006,8 @@ void* h_campSystemUpdateConfigMenuDrawTask(KwlnTask* task)
         hintIn = target;
         hintIn.x += 200.0f;
         func_0018bc10(&work->entries[6], 0, 2, 1, hintIn, target, 0, 0, 100.0f, 0, 10);
-        for (index = 0; index < 7; index = index + 1) {
-            work->panelFlags[index] = datGetFlag(index + 0x183);
+        for (index = 0; index < FLG_OPT_COUNT; index = index + 1) {
+            work->panelFlags[index] = datGetFlag(index + FLG_OPT_FIRST);
         }
         target.x = 392.0f;
         target.y = 385.0f;
@@ -3039,18 +3039,18 @@ void* h_campSystemUpdateConfigMenuDrawTask(KwlnTask* task)
             if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) != 0) {
                 if (work->selectedPanel == 7) {
                     sdkSndStartStream(0, 0, 0, 1);
-                    for (index = 0; index < 7; index = index + 1) {
+                    for (index = 0; index < FLG_OPT_COUNT; index = index + 1) {
                         if (index == 2) {
                             if (work->panelFlags[1] == 0) {
-                                datSetFlag(index + 0x183, 0);
+                                datSetFlag(index + FLG_OPT_FIRST, 0);
                             } else {
-                                datSetFlag(index + 0x183, work->panelFlags[index]);
+                                datSetFlag(index + FLG_OPT_FIRST, work->panelFlags[index]);
                             }
                         } else {
-                            datSetFlag(index + 0x183, work->panelFlags[index]);
+                            datSetFlag(index + FLG_OPT_FIRST, work->panelFlags[index]);
                         }
                     }
-                    if (datGetFlag(0x183) == 0) {
+                    if (datGetFlag(FLG_OPT_VIBRATION) == 0) {
                         H_Pad_StopRumble();
                     }
                     gCampKeepOptionFlags = 1;

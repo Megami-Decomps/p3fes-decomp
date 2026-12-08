@@ -1,5 +1,6 @@
 #include "libc.h"
 #include "h_dbprt.h"
+#include "g_flags.h"
 
 
 
@@ -553,7 +554,7 @@ u32 FUN_003d2200(void* contextArg)
     case 6:
         work->state = 7;
         notice = 0;
-        if (datGetFlag(0x1209) != 0) {
+        if (datGetFlag(FLG_FUSION_MULTI_UNLOCKED) != 0) {
             FUN_003d5cd0(slots);
             for (spread = 2; spread < 5; spread++) {
                 if (FUN_003d8630(slots, spread) != 0) {

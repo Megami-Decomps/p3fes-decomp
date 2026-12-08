@@ -31,6 +31,7 @@
 #include "Event/mt_misc.h"
 #include "Main/Game/game_support.h"
 #include "pcId.h"
+#include "GameIds/socialLinkIds.h"
 typedef u32 undefined3;
 typedef u32 int3;
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
@@ -233,11 +234,11 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
     case 0:
         if (!(work->event->flags & 8)) {
             FUN_00172890();
-            func_0016dfb0(0xb);
-            func_0016dfb0(8);
-            value = datGetSocialLinkLevel(0xb);
-            FUN_001723a0(0xb, value + 1, 1);
-            FUN_001723a0(8, value + 1, 1);
+            func_0016dfb0(SOCIAL_LINK_CHIHIRO);
+            func_0016dfb0(SOCIAL_LINK_MITSURU);
+            value = datGetSocialLinkLevel(SOCIAL_LINK_CHIHIRO);
+            FUN_001723a0(SOCIAL_LINK_CHIHIRO, value + 1, 1);
+            FUN_001723a0(SOCIAL_LINK_MITSURU, value + 1, 1);
             picks = FUN_00172e40();
             count = FUN_00172e40()->count;
             FUN_003c2630(1, picks->links, count);
@@ -917,15 +918,15 @@ void* evtCustomEventUpdateParamUdTask(KwlnTask* task)
             break;
         case 1:
             index = 0;
-            if (datIsFlagSet(0x121a) == 1) {
+            if (datIsFlagSet(FLG_TACTIC_CONSERVE_SP) == 1) {
                 index = 0;
-            } else if (datIsFlagSet(0x121b) == 1) {
+            } else if (datIsFlagSet(FLG_TACTIC_KNOCK_DOWN) == 1) {
                 index = 1;
-            } else if (datIsFlagSet(0x121c) == 1) {
+            } else if (datIsFlagSet(FLG_TACTIC_ATTACK_FALLEN) == 1) {
                 index = 2;
-            } else if (datIsFlagSet(0x121d) == 1) {
+            } else if (datIsFlagSet(FLG_TACTIC_FULL_ASSAULT) == 1) {
                 index = 3;
-            } else if (datIsFlagSet(0x121e) == 1) {
+            } else if (datIsFlagSet(FLG_TACTIC_SAME_TARGET) == 1) {
                 index = 4;
             }
             FUN_0039f210(window, index + 5, -1, -1);
@@ -2392,9 +2393,9 @@ void* evtCustomEventUpdateLvupMesHavePeruTask(KwlnTask* task)
   switch (work->phase) {
   case 0:
     if ((config[1] & 8) == 0) {
-      datSetActiveSocialLink(6);
-      func_0016dfb0(6);
-      FUN_001723a0(6,2,1);
+      datSetActiveSocialLink(SOCIAL_LINK_YUKARI);
+      func_0016dfb0(SOCIAL_LINK_YUKARI);
+      FUN_001723a0(SOCIAL_LINK_YUKARI,2,1);
     }
     characterId = FUN_0016dd40();
     work->characterId = characterId;
@@ -2461,8 +2462,8 @@ void* evtCustomEventUpdatePerukoeTask(KwlnTask* task)
     switch (work->phase) {
     case 0:
         if (!(event->flags & 8)) {
-            datSetActiveSocialLink(6);
-            func_0016dfb0(6);
+            datSetActiveSocialLink(SOCIAL_LINK_YUKARI);
+            func_0016dfb0(SOCIAL_LINK_YUKARI);
         }
         work->socialLink = (s16)datGetActiveSocialLink();
         work->index = 0;

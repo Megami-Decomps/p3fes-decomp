@@ -232,7 +232,7 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
     }
     bpTexSetQuadFrame(
         &work->header[2],
-        bsaMain00215830(gBtlEnemyDataTable[work->voice.enemyId].unk_02));
+        bsaMain00215830(gBtlEnemyDataTable[work->voice.enemyId].arcana));
     bpTexSetQuadFrame(&work->header[3], bpTexGetFrame(analyzeAtlas, 0x2f));
 
     /* Retail 0x096c-0x0c30: image handles feed draw setup directly. */
@@ -678,7 +678,7 @@ void bsaMainUpdate(BsaWork* work)
         nameColor = 0xffffff00u | (u8)nameAlpha;
         thunk_FUN_003b0e54(enemyName, nameColor);
         frFontSetLinePosition(enemyName, 0xA10, (s32)(77.0f + panelOffsetY) * 8);
-        frame = bsaMain00215830(gBtlEnemyDataTable[work->voice.enemyId].unk_02);
+        frame = bsaMain00215830(gBtlEnemyDataTable[work->voice.enemyId].arcana);
         rect[0] = 59.0f;
         rect[1] = 78.0f + panelOffsetY;
         rect[2] = (f32)frame->width;
@@ -1462,7 +1462,7 @@ void bsaMainDraw(BsaWork* work)
         RwIm2DRenderTriangle(work->spHidden.end.vertices, 4, 0, 2, 3);
     }
     frame = bsaMain00215830(
-        gBtlEnemyDataTable[work->voice.enemyId].unk_02);
+        gBtlEnemyDataTable[work->voice.enemyId].arcana);
     setBadges = &rwGlobals.device.setRenderState;
     raster = bpTexGetFrameRaster(frame);
     (*setBadges)(rwRENDERSTATETEXTURERASTER, raster);

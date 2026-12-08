@@ -26,6 +26,7 @@
 #include "Main/Battle/Data/datUnit.h"
 #include "GameIds/charIds.h"
 #include "pcId.h"
+#include "GameIds/encountIds.h"
 
 
 /* Recovered battle-misc support prelude */
@@ -110,7 +111,7 @@ static inline BtlActorGeometry* btlBossGetSpecialAnim1B4(BtlUnit* unit)
     {
         return NULL;
     }
-    resource = btlBossGetEncounterId() == 0x1b4
+    resource = btlBossGetEncounterId() == BTLENCOUNT_EREBUS
         ? gBtl->bossSlots[1].value
         : 0;
     if (resource == 1)
@@ -174,7 +175,7 @@ s16 func_002f8eb0(BtlUnit* unit, s16 index)
     u16 result;
     switch (btlBossGetEncounterId())
     {
-        case 0x1ae:
+        case BTLENCOUNT_ELIZABETH:
             if (unit->genus != UNIT_GENUS_EC)
             {
                 result = -1;
@@ -227,7 +228,7 @@ s16 func_002f8fd0(BtlUnit* unit, s16 command)
     u16 unitId;
 
     switch (battle->startInfo.enmUnits->encountId) {
-    case 0x1a1:
+    case BTLENCOUNT_EMPRESS_EMPEROR:
         if (unit->genus != UNIT_GENUS_EC) {
             animation = (u16)-1;
         } else if (command != 0x170) {
@@ -244,7 +245,7 @@ s16 func_002f8fd0(BtlUnit* unit, s16 command)
             }
         }
         return (s16)animation;
-    case 0x1a2:
+    case BTLENCOUNT_HIEROPHANT:
         if (unit->genus != UNIT_GENUS_EC) {
             animation = (u16)-1;
         } else if (command != 0x163) {
@@ -260,7 +261,7 @@ s16 func_002f8fd0(BtlUnit* unit, s16 command)
             }
         }
         return (s16)animation;
-    case 0x1a3:
+    case BTLENCOUNT_LOVERS:
         if (unit->genus != UNIT_GENUS_EC) {
             animation = (u16)-1;
         } else {
@@ -276,7 +277,7 @@ s16 func_002f8fd0(BtlUnit* unit, s16 command)
             }
         }
         return (s16)animation;
-    case 0x1a5:
+    case BTLENCOUNT_HERMIT:
         if (unit->genus != UNIT_GENUS_EC) {
             animation = (u16)-1;
         } else {
@@ -296,7 +297,7 @@ s16 func_002f8fd0(BtlUnit* unit, s16 command)
             }
         }
         return (s16)animation;
-    case 0x1a6:
+    case BTLENCOUNT_FORTUNE_STRENGTH:
         if (unit->genus != UNIT_GENUS_EC) {
             animation = (u16)-1;
         } else {
@@ -322,7 +323,7 @@ s16 func_002f8fd0(BtlUnit* unit, s16 command)
             }
         }
         return (s16)animation;
-    case 0x1a8:
+    case BTLENCOUNT_HANGED_MAN:
         if (unit->genus != UNIT_GENUS_EC) {
             animation = (u16)-1;
         } else {
@@ -342,7 +343,7 @@ s16 func_002f8fd0(BtlUnit* unit, s16 command)
             }
         }
         return (s16)animation;
-    case 0x1b4:
+    case BTLENCOUNT_EREBUS:
         if (unit->genus != UNIT_GENUS_EC) {
             animation = (u16)-1;
         } else if (unit->charId != CHAR_EREBUS) {
@@ -405,7 +406,7 @@ s16 func_002f9560(BtlUnit* unit, u16* flags)
     encounterId = btlBossGetEncounterId();
     switch (encounterId)
     {
-        case 0x1a5:
+        case BTLENCOUNT_HERMIT:
             if (unit->genus != UNIT_GENUS_EC)
             {
                 result = -1;
@@ -420,7 +421,7 @@ s16 func_002f9560(BtlUnit* unit, u16* flags)
             }
             else
             {
-                resource = encounterId == 0x1a5
+                resource = encounterId == BTLENCOUNT_HERMIT
                     ? gBtl->bossSlots[0].object
                     : NULL;
                 if (resource != NULL)
@@ -433,7 +434,7 @@ s16 func_002f9560(BtlUnit* unit, u16* flags)
                 }
             }
             return result;
-        case 0x1a8:
+        case BTLENCOUNT_HANGED_MAN:
             if (unit->genus != UNIT_GENUS_EC)
             {
                 result = -1;
@@ -463,11 +464,11 @@ s16 func_002f9690(BtlUnit* unit)
     encounterId = btlBossGetEncounterId();
     switch (encounterId)
     {
-        case 0x1af:
-        case 0x1b0:
-        case 0x1b1:
-        case 0x1b2:
-        case 0x1b3:
+        case BTLENCOUNT_METIS:
+        case BTLENCOUNT_UNKNOWN_1B0:
+        case BTLENCOUNT_AKIHIKO_KEN:
+        case BTLENCOUNT_JUNPEI_KOROMARU:
+        case BTLENCOUNT_YUKARI_MITSURU:
             if (unit->genus == UNIT_GENUS_EC)
             {
                 return 0;
@@ -487,70 +488,70 @@ void btlBossInitLoadPakPacket(void* work)
     encountId = gBtl->startInfo.enmUnits->encountId;
     switch (encountId)
     {
-    case 0x1c8:
+    case BTLENCOUNT_COWARDLY_MAYA:
         gBtl->bossPakCdvd = H_Cdvd_Request("snd_benc/boss/e1C8.pak", HCDVD_FILEARCHIVE);
         break;
-    case 0x1a0:
+    case BTLENCOUNT_PRIESTESS:
         gBtl->bossPakCdvd = H_Cdvd_Request("snd_benc/boss/e1A0.pak", HCDVD_FILEARCHIVE);
         break;
-    case 0x1a1:
+    case BTLENCOUNT_EMPRESS_EMPEROR:
         gBtl->bossPakCdvd = H_Cdvd_Request("snd_benc/boss/e1A1.pak", HCDVD_FILEARCHIVE);
         break;
-    case 0x1a2:
+    case BTLENCOUNT_HIEROPHANT:
         gBtl->bossPakCdvd = H_Cdvd_Request("snd_benc/boss/e1A2.pak", HCDVD_FILEARCHIVE);
         break;
-    case 0x1a3:
+    case BTLENCOUNT_LOVERS:
         gBtl->bossPakCdvd = H_Cdvd_Request("snd_benc/boss/e1A3.pak", HCDVD_FILEARCHIVE);
         break;
-    case 0x1a4:
+    case BTLENCOUNT_CHARIOT_JUSTICE:
         gBtl->bossPakCdvd = H_Cdvd_Request("snd_benc/boss/e1A4.pak", HCDVD_FILEARCHIVE);
         break;
-    case 0x1a5:
+    case BTLENCOUNT_HERMIT:
         gBtl->bossPakCdvd = H_Cdvd_Request("snd_benc/boss/e1A5.pak", HCDVD_FILEARCHIVE);
         break;
-    case 0x1a6:
+    case BTLENCOUNT_FORTUNE_STRENGTH:
         gBtl->bossPakCdvd = H_Cdvd_Request("snd_benc/boss/e1A6.pak", HCDVD_FILEARCHIVE);
         break;
-    case 0x1a7:
+    case BTLENCOUNT_TAKAYA_JIN:
         gBtl->bossPakCdvd = H_Cdvd_Request("snd_benc/boss/e1A7.pak", HCDVD_FILEARCHIVE);
         break;
-    case 0x1a8:
+    case BTLENCOUNT_HANGED_MAN:
         gBtl->bossPakCdvd = H_Cdvd_Request("snd_benc/boss/e1A8.pak", HCDVD_FILEARCHIVE);
         break;
-    case 0x1a9:
+    case BTLENCOUNT_CHIDORI:
         gBtl->bossPakCdvd = H_Cdvd_Request("snd_benc/boss/e1A9.pak", HCDVD_FILEARCHIVE);
         break;
-    case 0x1aa:
+    case BTLENCOUNT_JIN:
         gBtl->bossPakCdvd = H_Cdvd_Request("snd_benc/boss/e1AA.pak", HCDVD_FILEARCHIVE);
         break;
-    case 0x1ab:
+    case BTLENCOUNT_TAKAYA:
         gBtl->bossPakCdvd = H_Cdvd_Request("snd_benc/boss/e1AB.pak", HCDVD_FILEARCHIVE);
         break;
-    case 0x1ac:
+    case BTLENCOUNT_NYX_AVATAR:
         gBtl->bossPakCdvd = H_Cdvd_Request("snd_benc/boss/e1AC.pak", HCDVD_FILEARCHIVE);
         break;
-    case 0x1ad:
+    case BTLENCOUNT_NYX:
         gBtl->bossPakCdvd = H_Cdvd_Request("snd_benc/boss/e1AD.pak", HCDVD_FILEARCHIVE);
         break;
-    case 0x1ae:
+    case BTLENCOUNT_ELIZABETH:
         gBtl->bossPakCdvd = H_Cdvd_Request("snd_benc/boss/e1AE.pak", HCDVD_FILEARCHIVE);
         break;
-    case 0x1af:
+    case BTLENCOUNT_METIS:
         gBtl->bossPakCdvd = H_Cdvd_Request("snd_benc/boss/e1AF.pak", HCDVD_FILEARCHIVE);
         break;
-    case 0x1b0:
+    case BTLENCOUNT_UNKNOWN_1B0:
         gBtl->bossPakCdvd = H_Cdvd_Request("snd_benc/boss/e1B0.pak", HCDVD_FILEARCHIVE);
         break;
-    case 0x1b1:
+    case BTLENCOUNT_AKIHIKO_KEN:
         gBtl->bossPakCdvd = H_Cdvd_Request("snd_benc/boss/e1B1.pak", HCDVD_FILEARCHIVE);
         break;
-    case 0x1b2:
+    case BTLENCOUNT_JUNPEI_KOROMARU:
         gBtl->bossPakCdvd = H_Cdvd_Request("snd_benc/boss/e1B2.pak", HCDVD_FILEARCHIVE);
         break;
-    case 0x1b3:
+    case BTLENCOUNT_YUKARI_MITSURU:
         gBtl->bossPakCdvd = H_Cdvd_Request("snd_benc/boss/e1B3.pak", HCDVD_FILEARCHIVE);
         break;
-    case 0x1b4:
+    case BTLENCOUNT_EREBUS:
         gBtl->bossPakCdvd = H_Cdvd_Request("snd_benc/boss/e1B4.pak", HCDVD_FILEARCHIVE);
         break;
     default:
@@ -599,7 +600,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
 {
     switch (btlBossGetEncounterId())
     {
-        case 0x1a0:
+        case BTLENCOUNT_PRIESTESS:
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
@@ -616,7 +617,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                 }
             }
             return 1;
-        case 0x1a1:
+        case BTLENCOUNT_EMPRESS_EMPEROR:
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
@@ -633,7 +634,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                 }
             }
             return 1;
-        case 0x1a2:
+        case BTLENCOUNT_HIEROPHANT:
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
@@ -650,7 +651,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                 }
             }
             return 1;
-        case 0x1a3:
+        case BTLENCOUNT_LOVERS:
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
@@ -667,10 +668,10 @@ u32 btlBossOnActionCreate(BtlAction* action)
                 }
             }
             return 1;
-        case 0x1a4:
+        case BTLENCOUNT_CHARIOT_JUSTICE:
             btlBossOnActionCreate1A4(action);
             return 1;
-        case 0x1a5:
+        case BTLENCOUNT_HERMIT:
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
@@ -687,7 +688,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                 }
             }
             return 1;
-        case 0x1a6:
+        case BTLENCOUNT_FORTUNE_STRENGTH:
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
@@ -704,10 +705,10 @@ u32 btlBossOnActionCreate(BtlAction* action)
                 }
             }
             return 1;
-        case 0x1a7:
+        case BTLENCOUNT_TAKAYA_JIN:
             btlBossOnActionCreate1A7(action);
             return 1;
-        case 0x1a8:
+        case BTLENCOUNT_HANGED_MAN:
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
@@ -731,7 +732,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                 }
             }
             return 1;
-        case 0x1a9:
+        case BTLENCOUNT_CHIDORI:
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
@@ -755,7 +756,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                 }
             }
             break;
-        case 0x1aa:
+        case BTLENCOUNT_JIN:
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
@@ -779,7 +780,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                 }
             }
             break;
-        case 0x1ab:
+        case BTLENCOUNT_TAKAYA:
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
@@ -803,7 +804,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                 }
             }
             break;
-        case 0x1ac:
+        case BTLENCOUNT_NYX_AVATAR:
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
@@ -822,24 +823,24 @@ u32 btlBossOnActionCreate(BtlAction* action)
                 }
             }
             return 1;
-        case 0x1ad:
+        case BTLENCOUNT_NYX:
             btlBossOnActionCreate1AD(action);
             return 1;
-        case 0x1ae:
+        case BTLENCOUNT_ELIZABETH:
             btlBossOnActionCreate1AE(action);
             return 1;
-        case 0x1af:
+        case BTLENCOUNT_METIS:
             btlBossOnActionCreate1AF(action);
             break;
-        case 0x1b0:
+        case BTLENCOUNT_UNKNOWN_1B0:
             btlBossOnActionCreate1B0(action);
             break;
-        case 0x1b1:
-        case 0x1b2:
-        case 0x1b3:
+        case BTLENCOUNT_AKIHIKO_KEN:
+        case BTLENCOUNT_JUNPEI_KOROMARU:
+        case BTLENCOUNT_YUKARI_MITSURU:
             btlBossOnActionCreate1B1To1B3(action);
             break;
-        case 0x1b4:
+        case BTLENCOUNT_EREBUS:
             btlBossOnActionCreate1B4(action);
             break;
     }
@@ -851,28 +852,28 @@ u32 btlBossPlaceUnits(void)
 {
     switch (btlBossGetEncounterId())
     {
-        case 0x1c8: btlBossPlaceUnits1C8(); return 1;
-        case 0x1a0: btlBossPlaceUnits1A0(); return 1;
-        case 0x1a1: btlBossPlaceUnits1A1(); return 1;
-        case 0x1a2: btlBossPlaceUnits1A2(); return 1;
-        case 0x1a3: btlBossPlaceUnits1A3(); return 1;
-        case 0x1a4: btlBossPlaceUnits1A4(); return 1;
-        case 0x1a5: btlBossPlaceUnits1A5(); return 1;
-        case 0x1a6: btlBossPlaceUnits1A6(); return 1;
-        case 0x1a7: btlBossPlaceUnits1A7(); return 1;
-        case 0x1a8: btlBossPlaceUnits1A8(); return 1;
-        case 0x1a9: btlBossPlaceUnits1A9(); return 1;
-        case 0x1aa: btlBossPlaceUnits1AA(); return 1;
-        case 0x1ab: btlBossPlaceUnits1AB(); return 1;
-        case 0x1ac: btlBossPlaceUnits1AC(); return 1;
-        case 0x1ad: btlBossPlaceUnits1AD(); return 1;
-        case 0x1ae: btlBossPlaceUnits1AE(); return 1;
-        case 0x1af: btlBossPlaceUnits1AF(); return 1;
-        case 0x1b0: btlBossPlaceUnits1B0(); return 1;
-        case 0x1b1:
-        case 0x1b2:
-        case 0x1b3: btlBossPlaceUnits1B1To1B3(); return 1;
-        case 0x1b4: btlBossPlaceUnits1B4(); return 1;
+        case BTLENCOUNT_COWARDLY_MAYA: btlBossPlaceUnits1C8(); return 1;
+        case BTLENCOUNT_PRIESTESS: btlBossPlaceUnits1A0(); return 1;
+        case BTLENCOUNT_EMPRESS_EMPEROR: btlBossPlaceUnits1A1(); return 1;
+        case BTLENCOUNT_HIEROPHANT: btlBossPlaceUnits1A2(); return 1;
+        case BTLENCOUNT_LOVERS: btlBossPlaceUnits1A3(); return 1;
+        case BTLENCOUNT_CHARIOT_JUSTICE: btlBossPlaceUnits1A4(); return 1;
+        case BTLENCOUNT_HERMIT: btlBossPlaceUnits1A5(); return 1;
+        case BTLENCOUNT_FORTUNE_STRENGTH: btlBossPlaceUnits1A6(); return 1;
+        case BTLENCOUNT_TAKAYA_JIN: btlBossPlaceUnits1A7(); return 1;
+        case BTLENCOUNT_HANGED_MAN: btlBossPlaceUnits1A8(); return 1;
+        case BTLENCOUNT_CHIDORI: btlBossPlaceUnits1A9(); return 1;
+        case BTLENCOUNT_JIN: btlBossPlaceUnits1AA(); return 1;
+        case BTLENCOUNT_TAKAYA: btlBossPlaceUnits1AB(); return 1;
+        case BTLENCOUNT_NYX_AVATAR: btlBossPlaceUnits1AC(); return 1;
+        case BTLENCOUNT_NYX: btlBossPlaceUnits1AD(); return 1;
+        case BTLENCOUNT_ELIZABETH: btlBossPlaceUnits1AE(); return 1;
+        case BTLENCOUNT_METIS: btlBossPlaceUnits1AF(); return 1;
+        case BTLENCOUNT_UNKNOWN_1B0: btlBossPlaceUnits1B0(); return 1;
+        case BTLENCOUNT_AKIHIKO_KEN:
+        case BTLENCOUNT_JUNPEI_KOROMARU:
+        case BTLENCOUNT_YUKARI_MITSURU: btlBossPlaceUnits1B1To1B3(); return 1;
+        case BTLENCOUNT_EREBUS: btlBossPlaceUnits1B4(); return 1;
         default: return 0;
     }
 }
@@ -885,7 +886,7 @@ void btlBossRegisterVoiceScene(BtlAction* action, u32 phase)
 {
     switch (btlBossGetEncounterId())
     {
-        case 0x1a1:
+        case BTLENCOUNT_EMPRESS_EMPEROR:
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
@@ -904,7 +905,7 @@ void btlBossRegisterVoiceScene(BtlAction* action, u32 phase)
                 }
             }
             break;
-        case 0x1a4:
+        case BTLENCOUNT_CHARIOT_JUSTICE:
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
@@ -933,7 +934,7 @@ void btlBossRegisterVoiceScene(BtlAction* action, u32 phase)
                 }
             }
             break;
-        case 0x1a6:
+        case BTLENCOUNT_FORTUNE_STRENGTH:
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
@@ -952,7 +953,7 @@ void btlBossRegisterVoiceScene(BtlAction* action, u32 phase)
                 }
             }
             break;
-        case 0x1a7:
+        case BTLENCOUNT_TAKAYA_JIN:
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
@@ -971,7 +972,7 @@ void btlBossRegisterVoiceScene(BtlAction* action, u32 phase)
                 }
             }
             break;
-        case 0x1a8:
+        case BTLENCOUNT_HANGED_MAN:
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
@@ -994,7 +995,7 @@ void btlBossRegisterVoiceScene(BtlAction* action, u32 phase)
                 }
             }
             break;
-        case 0x1ac:
+        case BTLENCOUNT_NYX_AVATAR:
             if ((action->unk_1a & 1) != 0)
             {
                 if (action->unit->genus == UNIT_GENUS_EC && btlVoiceHasQueuedScene() == 0)
@@ -1010,9 +1011,9 @@ void btlBossRegisterVoiceScene(BtlAction* action, u32 phase)
                 }
             }
             break;
-        case 0x1b1:
-        case 0x1b2:
-        case 0x1b3:
+        case BTLENCOUNT_AKIHIKO_KEN:
+        case BTLENCOUNT_JUNPEI_KOROMARU:
+        case BTLENCOUNT_YUKARI_MITSURU:
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
@@ -1035,7 +1036,7 @@ void btlBossRegisterVoiceScene(BtlAction* action, u32 phase)
                 }
             }
             break;
-        case 0x1b4:
+        case BTLENCOUNT_EREBUS:
             if ((action->unk_1a & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
@@ -1063,11 +1064,11 @@ void func_002faa50(BtlAction* source, BtlAction* target, BtlTargetResult* result
 {
     switch (btlBossGetEncounterId())
     {
-        case 0x1a5:
+        case BTLENCOUNT_HERMIT:
             func_002ec190(source, target, result);
             break;
 
-        case 0x1b4:
+        case BTLENCOUNT_EREBUS:
             func_002f5bf0(source, target, result);
             break;
     }
@@ -1082,10 +1083,10 @@ void btlBossOnUnitLoad(void)
 {
     switch (btlBossGetEncounterId())
     {
-    case 0x1a4:
+    case BTLENCOUNT_CHARIOT_JUSTICE:
         btlBossOnUnitLoad1A4();
         break;
-    case 0x1a5:
+    case BTLENCOUNT_HERMIT:
     {
         BtlUnit* unit = btlBossGetEnemyHead();
         while (unit != NULL)
@@ -1102,10 +1103,10 @@ void btlBossOnUnitLoad(void)
         }
         break;
     }
-    case 0x1a8:
+    case BTLENCOUNT_HANGED_MAN:
         btlBossOnUnitLoad1A8();
         break;
-    case 0x1ac:
+    case BTLENCOUNT_NYX_AVATAR:
     {
         BtlUnit* unit = btlBossGetEnemyHead();
         while (unit != NULL)
@@ -1122,7 +1123,7 @@ void btlBossOnUnitLoad(void)
         }
         break;
     }
-    case 0x1b4:
+    case BTLENCOUNT_EREBUS:
     {
         BtlUnit* unit;
         s8 resumeMode;
@@ -1166,54 +1167,54 @@ u32 btlBossStart()
 {
     switch (btlBossGetEncounterId())
     {
-        case 0x1c8:
+        case BTLENCOUNT_COWARDLY_MAYA:
             return btlBossCreateModePacket(0);
-        case 0x1a0:
+        case BTLENCOUNT_PRIESTESS:
             btlBossStart1A0();
             return 1;
-        case 0x1a1:
+        case BTLENCOUNT_EMPRESS_EMPEROR:
             btlBossStart1A1();
             return 1;
-        case 0x1a2:
+        case BTLENCOUNT_HIEROPHANT:
             return btlBossCreateModePacket(1);
-        case 0x1a3:
+        case BTLENCOUNT_LOVERS:
             return btlBossCreateModePacket(1);
-        case 0x1a4:
+        case BTLENCOUNT_CHARIOT_JUSTICE:
             return btlBossCreateModePacket(1);
-        case 0x1a5:
+        case BTLENCOUNT_HERMIT:
             return btlBossCreateModePacket(1);
-        case 0x1a6:
+        case BTLENCOUNT_FORTUNE_STRENGTH:
             btlBossStart1A6();
             return 1;
-        case 0x1a7:
+        case BTLENCOUNT_TAKAYA_JIN:
             return btlBossCreateModePacket(1);
-        case 0x1a8:
+        case BTLENCOUNT_HANGED_MAN:
             btlBossStart1A8();
             return 1;
-        case 0x1a9:
+        case BTLENCOUNT_CHIDORI:
             btlBossCreateModePacket(1);
             break;
-        case 0x1aa:
+        case BTLENCOUNT_JIN:
             btlBossCreateModePacket(1);
             break;
-        case 0x1ab:
+        case BTLENCOUNT_TAKAYA:
             btlBossCreateModePacket(1);
             break;
-        case 0x1ac:
+        case BTLENCOUNT_NYX_AVATAR:
             return btlBossCreateModePacket(1);
-        case 0x1ad:
+        case BTLENCOUNT_NYX:
             return btlBossCreateModePacket(1);
-        case 0x1ae:
+        case BTLENCOUNT_ELIZABETH:
             return btlBossCreateModePacket(1);
-        case 0x1af:
+        case BTLENCOUNT_METIS:
             return btlBossCreateModePacket(1);
-        case 0x1b0:
+        case BTLENCOUNT_UNKNOWN_1B0:
             return btlBossCreateModePacket(1);
-        case 0x1b1:
-        case 0x1b2:
-        case 0x1b3:
+        case BTLENCOUNT_AKIHIKO_KEN:
+        case BTLENCOUNT_JUNPEI_KOROMARU:
+        case BTLENCOUNT_YUKARI_MITSURU:
             return btlBossCreateModePacket(1);
-        case 0x1b4:
+        case BTLENCOUNT_EREBUS:
             return btlBossCreateModePacket(1);
     }
     return 0;
@@ -1224,43 +1225,43 @@ u32 btlBossRunEnemyDeadHook(void)
 {
     switch (btlBossGetEncounterId())
     {
-        case 0x1a0:
+        case BTLENCOUNT_PRIESTESS:
             btlBossEnemyDead1A0();
             return 1;
-        case 0x1a2:
+        case BTLENCOUNT_HIEROPHANT:
             btlBossEnemyDead1A2();
             return 1;
-        case 0x1a3:
+        case BTLENCOUNT_LOVERS:
             btlBossEnemyDead1A3();
             return 1;
-        case 0x1a5:
+        case BTLENCOUNT_HERMIT:
             btlBossEnemyDead1A5();
             return 1;
-        case 0x1a8:
+        case BTLENCOUNT_HANGED_MAN:
             btlBossEnemyDead1A8();
             return 1;
-        case 0x1a9:
+        case BTLENCOUNT_CHIDORI:
             btlBossEnemyDead1A9();
             return 1;
-        case 0x1aa:
+        case BTLENCOUNT_JIN:
             btlBossEnemyDead1AA();
             return 1;
-        case 0x1ab:
+        case BTLENCOUNT_TAKAYA:
             btlBossEnemyDead1AB();
             return 1;
-        case 0x1ad:
+        case BTLENCOUNT_NYX:
             btlBossEnemyDead1AD();
             return 1;
-        case 0x1ae:
+        case BTLENCOUNT_ELIZABETH:
             btlBossEnemyDead1AE();
             return 1;
-        case 0x1af:
+        case BTLENCOUNT_METIS:
             btlBossEnemyDead1AF();
             return 1;
-        case 0x1b0:
+        case BTLENCOUNT_UNKNOWN_1B0:
             btlBossEnemyDead1B0();
             return 1;
-        case 0x1b4:
+        case BTLENCOUNT_EREBUS:
             btlBossEnemyDead1B4();
             return 1;
         default:
@@ -1306,7 +1307,7 @@ static inline u32 btlBoss1a5GetState(void)
 {
     u32 state;
 
-    if (btlBossGetEncounterId() == 0x1a5)
+    if (btlBossGetEncounterId() == BTLENCOUNT_HERMIT)
     {
         state = gBtl->bossSlots[0].value;
     }
@@ -1672,45 +1673,45 @@ s16 btlBossGetUnitAnimation(BtlUnit* unit, u16 id)
 {
     switch (btlBossGetEncounterId())
     {
-        case 0x1a0:
+        case BTLENCOUNT_PRIESTESS:
             return btlBoss1a0GetAnimation(unit, id);
-        case 0x1a2:
+        case BTLENCOUNT_HIEROPHANT:
             return btlBoss1a2GetAnimation(unit, id);
-        case 0x1a1:
+        case BTLENCOUNT_EMPRESS_EMPEROR:
             return btlBoss1a1GetAnimation(unit, id);
-        case 0x1a3:
+        case BTLENCOUNT_LOVERS:
             return btlBoss1a3GetAnimation(unit, id);
-        case 0x1a4:
+        case BTLENCOUNT_CHARIOT_JUSTICE:
             return btlBoss1a4GetAnimation(unit, id);
-        case 0x1a5:
+        case BTLENCOUNT_HERMIT:
             return btlBoss1a5GetAnimation(unit, id);
-        case 0x1a6:
+        case BTLENCOUNT_FORTUNE_STRENGTH:
             return btlBoss1a6GetAnimation(unit, id);
-        case 0x1a7:
+        case BTLENCOUNT_TAKAYA_JIN:
             return btlBoss1a7GetAnimation(unit, id);
-        case 0x1a8:
+        case BTLENCOUNT_HANGED_MAN:
             return btlBoss1a8GetAnimation(unit, id);
-        case 0x1ac:
+        case BTLENCOUNT_NYX_AVATAR:
             return btlBoss1acGetAnimation(unit, id);
-        case 0x1ad:
+        case BTLENCOUNT_NYX:
             return btlBoss1adGetAnimation(unit, id);
-        case 0x1a9:
+        case BTLENCOUNT_CHIDORI:
             return btlBoss1a9GetAnimation(unit, id);
-        case 0x1aa:
+        case BTLENCOUNT_JIN:
             return btlBoss1aaGetAnimation(unit, id);
-        case 0x1ab:
+        case BTLENCOUNT_TAKAYA:
             return btlBoss1abGetAnimation(unit, id);
-        case 0x1ae:
+        case BTLENCOUNT_ELIZABETH:
             return btlBoss1aeGetAnimation(unit, id);
-        case 0x1af:
+        case BTLENCOUNT_METIS:
             return btlBoss1afGetAnimation(unit, id);
-        case 0x1b0:
+        case BTLENCOUNT_UNKNOWN_1B0:
             return btlBoss1b0GetAnimation(unit, id);
-        case 0x1b1:
-        case 0x1b2:
-        case 0x1b3:
+        case BTLENCOUNT_AKIHIKO_KEN:
+        case BTLENCOUNT_JUNPEI_KOROMARU:
+        case BTLENCOUNT_YUKARI_MITSURU:
             return btlBoss1b1GetAnimation(unit, id);
-        case 0x1b4:
+        case BTLENCOUNT_EREBUS:
             return btlBoss1b4GetAnimation(unit, id);
         default:
             return -1;
@@ -1724,9 +1725,9 @@ BtlActorGeometry* func_002fc410(BtlUnit* unit)
 {
     switch (btlBossGetEncounterId())
     {
-    case 0x1a8:
+    case BTLENCOUNT_HANGED_MAN:
         return btlBossGetSpecialAnim1A8(unit);
-    case 0x1b4:
+    case BTLENCOUNT_EREBUS:
         return btlBossGetSpecialAnim1B4(unit);
     default:
         return NULL;
@@ -1848,7 +1849,7 @@ u32 func_002fcaa0(BtlAction* action, struct BtlFormationState** outSlots)
     encounterId = gBtl->startInfo.enmUnits->encountId;
     switch (encounterId)
     {
-    case 0x1a7:
+    case BTLENCOUNT_TAKAYA_JIN:
         if ((action->unk_1a & 1) == 0)
             caseResult = 0;
         else
@@ -1874,7 +1875,7 @@ u32 func_002fcaa0(BtlAction* action, struct BtlFormationState** outSlots)
         }
         result = caseResult;
         break;
-    case 0x1a9:
+    case BTLENCOUNT_CHIDORI:
         if ((action->unk_1a & 1) == 0)
             caseResult = 0;
         else
@@ -1899,7 +1900,7 @@ u32 func_002fcaa0(BtlAction* action, struct BtlFormationState** outSlots)
         }
         result = caseResult;
         break;
-    case 0x1aa:
+    case BTLENCOUNT_JIN:
         if ((action->unk_1a & 1) == 0)
             caseResult = 0;
         else
@@ -1924,7 +1925,7 @@ u32 func_002fcaa0(BtlAction* action, struct BtlFormationState** outSlots)
         }
         result = caseResult;
         break;
-    case 0x1ab:
+    case BTLENCOUNT_TAKAYA:
         if ((action->unk_1a & 1) == 0)
             caseResult = 0;
         else
@@ -1949,7 +1950,7 @@ u32 func_002fcaa0(BtlAction* action, struct BtlFormationState** outSlots)
         }
         result = caseResult;
         break;
-    case 0x1ae:
+    case BTLENCOUNT_ELIZABETH:
         if ((action->unk_1a & 1) == 0)
             caseResult = 0;
         else
@@ -1974,7 +1975,7 @@ u32 func_002fcaa0(BtlAction* action, struct BtlFormationState** outSlots)
         }
         result = caseResult;
         break;
-    case 0x1af:
+    case BTLENCOUNT_METIS:
         if ((action->unk_1a & 1) == 0)
             caseResult = 0;
         else
@@ -1999,7 +2000,7 @@ u32 func_002fcaa0(BtlAction* action, struct BtlFormationState** outSlots)
         }
         result = caseResult;
         break;
-    case 0x1b0:
+    case BTLENCOUNT_UNKNOWN_1B0:
         if ((action->unk_1a & 1) == 0)
             caseResult = 0;
         else
@@ -2024,9 +2025,9 @@ u32 func_002fcaa0(BtlAction* action, struct BtlFormationState** outSlots)
         }
         result = caseResult;
         break;
-    case 0x1b1:
-    case 0x1b2:
-    case 0x1b3:
+    case BTLENCOUNT_AKIHIKO_KEN:
+    case BTLENCOUNT_JUNPEI_KOROMARU:
+    case BTLENCOUNT_YUKARI_MITSURU:
         if ((action->unk_1a & 1) == 0)
             caseResult = 0;
         else
@@ -2076,7 +2077,7 @@ struct BtlFormationState* FUN_002fcf50(BtlAction* action)
     encounterId = gBtl->startInfo.enmUnits->encountId;
     switch (encounterId)
     {
-    case 0x1ae:
+    case BTLENCOUNT_ELIZABETH:
         if ((action->unk_1a & 1) == 0)
             caseResult = 0;
         else
@@ -2098,7 +2099,7 @@ struct BtlFormationState* FUN_002fcf50(BtlAction* action)
         }
         result = caseResult;
         break;
-    case 0x1b0:
+    case BTLENCOUNT_UNKNOWN_1B0:
         if ((action->unk_1a & 1) == 0)
             caseResult = 0;
         else
@@ -2139,7 +2140,7 @@ struct BtlFormationState* func_002fd060(BtlAction* action)
     encounterId = gBtl->startInfo.enmUnits->encountId;
     switch (encounterId)
     {
-    case 0x1ad:
+    case BTLENCOUNT_NYX:
         if ((action->unk_1a & 1) == 0)
             caseResult = 0;
         else
@@ -2156,7 +2157,7 @@ struct BtlFormationState* func_002fd060(BtlAction* action)
         }
         result = caseResult;
         break;
-    case 0x1b4:
+    case BTLENCOUNT_EREBUS:
         if ((action->unk_1a & 1) == 0)
             caseResult = 0;
         else
@@ -2193,7 +2194,7 @@ struct BtlFormationState* func_002fd160(BtlAction* action)
     encounterId = gBtl->startInfo.enmUnits->encountId;
     switch (encounterId)
     {
-    case 0x1ac:
+    case BTLENCOUNT_NYX_AVATAR:
         if ((action->unk_1a & 1) == 0)
             caseResult = 0;
         else
@@ -2229,7 +2230,7 @@ u32 FUN_002fd220(BtlAction* action, BtlAction* target, u16 skillId, u16 outcome,
 
     switch (gBtl->startInfo.enmUnits->encountId)
     {
-    case 0x1a5:
+    case BTLENCOUNT_HERMIT:
         helperResult = FUN_0030af00(action->unit->datUnit, target->unit->datUnit, skillId, outcome, hitKind);
         if (helperResult == 0)
         {
@@ -2237,7 +2238,7 @@ u32 FUN_002fd220(BtlAction* action, BtlAction* target, u16 skillId, u16 outcome,
         }
         else
         {
-            if (gBtl->startInfo.enmUnits->encountId == 0x1a5)
+            if (gBtl->startInfo.enmUnits->encountId == BTLENCOUNT_HERMIT)
             {
                 bossState = gBtl->bossSlots[0].state;
             }
@@ -2345,16 +2346,16 @@ void FUN_002fd520(BtlUnit* unit)
     encounterId = gBtl->startInfo.enmUnits->encountId;
     switch (encounterId)
     {
-    case 0x1a5:
+    case BTLENCOUNT_HERMIT:
         func_002ec4b0(unit);
         break;
-    case 0x1a6:
+    case BTLENCOUNT_FORTUNE_STRENGTH:
         func_002ec990(unit);
         break;
-    case 0x1a8:
+    case BTLENCOUNT_HANGED_MAN:
         func_002efb40(unit);
         break;
-    case 0x1ac:
+    case BTLENCOUNT_NYX_AVATAR:
         if (unit->genus == UNIT_GENUS_EC && (unit->flags2 & 2) != 0)
         {
             if (gBtl->bossSlots[3].value != 0)
@@ -2384,7 +2385,7 @@ void FUN_002fd520(BtlUnit* unit)
             }
         }
         break;
-    case 0x1b4:
+    case BTLENCOUNT_EREBUS:
         func_002f5d80(unit);
         break;
     default:
@@ -2402,16 +2403,16 @@ u32 FUN_002fd660(void)
     encounterId = gBtl->startInfo.enmUnits->encountId;
     switch (encounterId)
     {
-    case 0x1a0:
+    case BTLENCOUNT_PRIESTESS:
         result = btlBossCheck1A0();
         break;
-    case 0x1a4:
+    case BTLENCOUNT_CHARIOT_JUSTICE:
         result = btlBossCheck1A4();
         break;
-    case 0x1a8:
+    case BTLENCOUNT_HANGED_MAN:
         result = func_002ef9d0();
         break;
-    case 0x1b4:
+    case BTLENCOUNT_EREBUS:
         result = btlBossCheck1B4();
         break;
     default:
@@ -2432,8 +2433,8 @@ u32 FUN_002fd7c0(void)
     }
     encounterId = encounter->encountId;
     switch (encounterId) {
-    case 0x1c8:
-    case 0x1ad:
+    case BTLENCOUNT_COWARDLY_MAYA:
+    case BTLENCOUNT_NYX:
         return 0;
     default:
         break;
@@ -2449,7 +2450,7 @@ void FUN_002fd820(void)
     work = gBtl;
     encounterId = work->startInfo.enmUnits->encountId;
     switch (encounterId) {
-    case 0x1ad:
+    case BTLENCOUNT_NYX:
         if (3 < work->bossSlots[1].count) {
             bpRootDisableAttackCommand();
             bpRootDisableWaitCommand();
@@ -2472,7 +2473,7 @@ void FUN_002fd8a0(BtlAction* action)
 
     switch (gBtl->startInfo.enmUnits->encountId)
     {
-    case 0x1a7:
+    case BTLENCOUNT_TAKAYA_JIN:
         if ((action->unk_1a & 1) != 0)
         {
             data = action->unit;
@@ -2490,7 +2491,7 @@ void FUN_002fd8a0(BtlAction* action)
             }
         }
         break;
-    case 0x1a9:
+    case BTLENCOUNT_CHIDORI:
         if ((action->unk_1a & 1) != 0)
         {
             data = action->unit;
@@ -2507,7 +2508,7 @@ void FUN_002fd8a0(BtlAction* action)
             }
         }
         break;
-    case 0x1aa:
+    case BTLENCOUNT_JIN:
         if ((action->unk_1a & 1) != 0)
         {
             data = action->unit;
@@ -2524,7 +2525,7 @@ void FUN_002fd8a0(BtlAction* action)
             }
         }
         break;
-    case 0x1ab:
+    case BTLENCOUNT_TAKAYA:
         if ((action->unk_1a & 1) != 0)
         {
             data = action->unit;
@@ -2541,7 +2542,7 @@ void FUN_002fd8a0(BtlAction* action)
             }
         }
         break;
-    case 0x1ae:
+    case BTLENCOUNT_ELIZABETH:
         if ((action->unk_1a & 1) != 0)
         {
             data = action->unit;
@@ -2558,7 +2559,7 @@ void FUN_002fd8a0(BtlAction* action)
             }
         }
         break;
-    case 0x1af:
+    case BTLENCOUNT_METIS:
         if ((action->unk_1a & 1) != 0)
         {
             data = action->unit;
@@ -2575,7 +2576,7 @@ void FUN_002fd8a0(BtlAction* action)
             }
         }
         break;
-    case 0x1b0:
+    case BTLENCOUNT_UNKNOWN_1B0:
         if ((action->unk_1a & 1) != 0)
         {
             data = action->unit;
@@ -2592,9 +2593,9 @@ void FUN_002fd8a0(BtlAction* action)
             }
         }
         break;
-    case 0x1b1:
-    case 0x1b2:
-    case 0x1b3:
+    case BTLENCOUNT_AKIHIKO_KEN:
+    case BTLENCOUNT_JUNPEI_KOROMARU:
+    case BTLENCOUNT_YUKARI_MITSURU:
         if ((action->unk_1a & 1) != 0)
         {
             data = action->unit;
@@ -2740,9 +2741,9 @@ u32 FUN_002fde40(BtlAction* action, f32* position)
     encounterId = gBtl->startInfo.enmUnits->encountId;
     switch (encounterId)
     {
-    case 0x1a7:
+    case BTLENCOUNT_TAKAYA_JIN:
         return func_002eee20(action, position);
-    case 0x1aa:
+    case BTLENCOUNT_JIN:
         return func_002f1b60(action, position);
     default:
         return 0;
@@ -2759,7 +2760,7 @@ BtlPacketUpdateFunc FUN_002fded0(s16 param)
     encounterId = gBtl->startInfo.enmUnits->encountId;
     switch (encounterId)
     {
-    case 0x1b4:
+    case BTLENCOUNT_EREBUS:
         /* Source case order is intentional: MWCC emits the retail reverse order. */
         switch (param)
         {
@@ -2803,7 +2804,7 @@ u8 FUN_002fdfa0(void)
     encounterId = gBtl->startInfo.enmUnits->encountId;
     switch (encounterId)
     {
-        case 0x1b4:
+        case BTLENCOUNT_EREBUS:
             return 0;
         default:
             return 1;
@@ -2821,7 +2822,7 @@ u32 FUN_002fdfe0(int cameraAddress)
     encounterId = gBtl->startInfo.enmUnits->encountId;
     switch (encounterId)
     {
-    case 0x1b4:
+    case BTLENCOUNT_EREBUS:
         action = camera->action;
         targetAction = action->target.targetedActions[0];
         if (targetAction != NULL &&

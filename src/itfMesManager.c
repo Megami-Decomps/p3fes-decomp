@@ -20,6 +20,7 @@
 #include "dds3Process.h"
 #include "Event/Fcl/fclPublic.h"
 #include "pcId.h"
+#include "g_flags.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 typedef struct ItfMesFrame
 {
@@ -493,7 +494,7 @@ ItfMes* FUN_003a2ef0(BmdHeader* bmd)
     ItfMes* mes;
 
     K_ASSERT(itfMesMngCheckBmdMagic(bmd) == 1, 0x6d3);
-    if (datGetFlag(0x1424) != 0) {
+    if (datGetFlag(FLG_MES_RW_ALLOC) != 0) {
         mes = RwMalloc(sizeof(ItfMes), rwMEMHINTDUR_GLOBAL);
     } else {
         mes = H_Malloc(sizeof(ItfMes));
@@ -1566,7 +1567,7 @@ void FUN_003a5ca0(ItfMes* object, s32 slot, const void* text, s32 length)
     }
     if (length < 1) {
         size = (strlen(text) + 4U) & 0xfffffffc;
-        if (datGetFlag(0x1424) != 0) {
+        if (datGetFlag(FLG_MES_RW_ALLOC) != 0) {
             slots->allocations[slot] = RwMalloc(size, rwMEMHINTDUR_GLOBAL);
         } else {
             slots->allocations[slot] = H_Malloc(size);
@@ -1575,7 +1576,7 @@ void FUN_003a5ca0(ItfMes* object, s32 slot, const void* text, s32 length)
         memcpy(slots->objects[slot], text, size);
     } else {
         size = (length + 5U) & 0xfffffffc;
-        if (datGetFlag(0x1424) != 0) {
+        if (datGetFlag(FLG_MES_RW_ALLOC) != 0) {
             slots->allocations[slot] = RwMalloc(size, rwMEMHINTDUR_GLOBAL);
         } else {
             slots->allocations[slot] = H_Malloc(size);
@@ -1601,7 +1602,7 @@ void FUN_003a5ea0(ItfMes* object, s32 slot, u32 value)
         H_Free(slots->allocations[slot]);
         slots->objects[slot] = 0;
     }
-    if (datGetFlag(0x1424) != 0) {
+    if (datGetFlag(FLG_MES_RW_ALLOC) != 0) {
         slots->allocations[slot] = RwMalloc(4, rwMEMHINTDUR_GLOBAL);
     } else {
         slots->allocations[slot] = H_Malloc(4);
@@ -4640,7 +4641,7 @@ s32 itfMesCmdPlayEventVoice(u32 unused, ItfMesCmdCtx *ctx)
     eventId = itfMesReadBiasedArg(itfMesCmdData(ctx), 0);
     sceneId = itfMesReadBiasedArg(ctx->stream + ctx->pos, 2);
     lineId = itfMesReadBiasedArg(ctx->stream + ctx->pos, 4);
-    if (datGetFlag(0x184) == 0) {
+    if (datGetFlag(FLG_OPT_VOICE) == 0) {
         return 0;
     }
     /* Voice commands encode event IDs from 0 through 500. */
@@ -4661,7 +4662,7 @@ s32 FUN_003acda0(u32 arg, ItfMesCmdCtx* ctx)
     u32 packed;
 
     packed = itfMesCmdArg(itfMesCmdData(ctx));
-    if (datGetFlag(0x184) == 0) {
+    if (datGetFlag(FLG_OPT_VOICE) == 0) {
         return 0;
     }
     if ((gFrFontGlyphFlags & 0x100) != 0) {
@@ -4683,7 +4684,7 @@ u32 FUN_003ace60(u32 unused, ItfMesCmdCtx *ctx)
     first = itfMesReadBiasedArg(itfMesCmdData(ctx), 0);
     second = itfMesReadBiasedArg(ctx->stream + ctx->pos, 2);
 
-    if (datGetFlag(0x184) == 0) {
+    if (datGetFlag(FLG_OPT_VOICE) == 0) {
         return 0;
     }
     if ((gFrFontGlyphFlags & 0x100) != 0) {
@@ -4700,7 +4701,7 @@ u32 FUN_003acf80(u32 arg, ItfMesCmdCtx* ctx)
     u32 packed;
 
     packed = itfMesCmdArg(itfMesCmdData(ctx));
-    if (datGetFlag(0x184) == 0) {
+    if (datGetFlag(FLG_OPT_VOICE) == 0) {
         return 0;
     }
     func_0010a2e0(2, 2, packed);
@@ -4718,7 +4719,7 @@ u32 FUN_003ad030(u32 unused, ItfMesCmdCtx *ctx)
     first = itfMesReadBiasedArg(itfMesCmdData(ctx), 0);
     second = itfMesReadBiasedArg(ctx->stream + ctx->pos, 2);
 
-    if (datGetFlag(0x184) == 0) {
+    if (datGetFlag(FLG_OPT_VOICE) == 0) {
         return 0;
     }
     func_0010a2e0(first, 2, second);
@@ -4747,7 +4748,7 @@ u32 FUN_003ad1b0(u32 value, ItfMesCmdCtx* ctx)
         ctx->target->commandChanged = 1;
     }
     ctx->target->commandOwner = value;
-    if (datGetFlag(0x184) == 0) {
+    if (datGetFlag(FLG_OPT_VOICE) == 0) {
         ctx->target->commandValue = 0x23;
     } else {
         ctx->target->commandValue = (s16)itfMesCmdArg(itfMesCmdData(ctx));

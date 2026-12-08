@@ -14,6 +14,8 @@
 #include "pcId.h"
 #include "GameIds/hitIds.h"
 #include "GameIds/equipEffectIds.h"
+#include "g_flags.h"
+#include "GameIds/arcanaIds.h"
 
 extern f32 sqrtf(f32);
 extern void* func_00170e90(s16 itemId);
@@ -1981,17 +1983,17 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
         {
             if (!(source->flags & 4))
             {
-                datGetFlag(0x1319);
+                datGetFlag(FLG_DIFFICULTY_HARD);
                 attack *= 1.8f;
             }
             else
             {
-                attack *= datCalcFlagClear(0x1319) ? 1.8f : 2.2f;
+                attack *= datCalcFlagClear(FLG_DIFFICULTY_HARD) ? 1.8f : 2.2f;
             }
         }
         if (hitKind == BTL_HIT_KIND_DOUBLE_STRIKE)
         {
-            datGetFlag(0x1319);
+            datGetFlag(FLG_DIFFICULTY_HARD);
             attack *= 1.5f;
         }
         if (datCalcChkBadStatus(source, UNIT_BADSTATUS_RAGE))
@@ -2004,7 +2006,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
         }
         if (datCalcChkBadStatus(target, UNIT_BADSTATUS_DISTRESS))
         {
-            status *= datCalcFlagClear(0x1319) ? 1.2f : 1.5f;
+            status *= datCalcFlagClear(FLG_DIFFICULTY_HARD) ? 1.2f : 1.5f;
         }
         if (datCalcChkBadStatus(target, UNIT_BADSTATUS_OVERHEAT))
         {
@@ -2012,7 +2014,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
         }
         if (datCalcChkBadStatus(target, UNIT_BADSTATUS_DOWN))
         {
-            status *= datCalcFlagClear(0x1319) ? 1.2f : 1.4f;
+            status *= datCalcFlagClear(FLG_DIFFICULTY_HARD) ? 1.2f : 1.4f;
         }
         if (datCalcChkBadStatus(target, UNIT_BADSTATUS_ORGIA))
         {
@@ -2029,19 +2031,19 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
         }
         if (datCalcUnitPhysicalCondition(source) == 3)
         {
-            status *= datCalcFlagClear(0x1319) ? 0.8f : 0.7f;
+            status *= datCalcFlagClear(FLG_DIFFICULTY_HARD) ? 0.8f : 0.7f;
         }
         else if (datCalcUnitPhysicalCondition(source) == 5)
         {
-            status *= datCalcFlagClear(0x1319) ? 0.8f : 0.5f;
+            status *= datCalcFlagClear(FLG_DIFFICULTY_HARD) ? 0.8f : 0.5f;
         }
         if (datCalcUnitPhysicalCondition(target) == 3)
         {
-            status *= datCalcFlagClear(0x1319) ? 1.5f : 1.8f;
+            status *= datCalcFlagClear(FLG_DIFFICULTY_HARD) ? 1.5f : 1.8f;
         }
         else if (datCalcUnitPhysicalCondition(target) == 5)
         {
-            status *= datCalcFlagClear(0x1319) ? 1.5f : 2.0f;
+            status *= datCalcFlagClear(FLG_DIFFICULTY_HARD) ? 1.5f : 2.0f;
         }
         switch (gBtlSkillTable[skillId].unk_24)
         {
@@ -2113,186 +2115,186 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
         if (datCalcIsWeaponSkill(skillId) && (target->flags & 4) && !(source->flags & 4))
         {
             K_ASSERT(target->id < 0x150, 0x89b);
-            switch (gBtlEnemyDataTable[target->id].unk_02)
+            switch (gBtlEnemyDataTable[target->id].arcana)
             {
-            case 2:
-                if (datCalcUnitHasEquipmentEffect(source, 0x24))
+            case ARCANA_MAGICIAN:
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_STRONG_VS_MAGICIAN))
                 {
                     attack *= 1.25f;
                 }
-                if (datCalcUnitHasEquipmentEffect(source, 0x90))
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_EFFECTIVE_VS_MAGICIAN))
                 {
                     attack *= 1.5f;
                 }
-                if (datCalcUnitHasEquipmentEffect(source, 0x91))
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_DEADLY_VS_MAGICIAN))
                 {
                     attack *= 1.75f;
                 }
                 break;
-            case 3:
-                if (datCalcUnitHasEquipmentEffect(source, 0x25))
+            case ARCANA_PRIESTESS:
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_STRONG_VS_PRIESTESS))
                 {
                     attack *= 1.25f;
                 }
-                if (datCalcUnitHasEquipmentEffect(source, 0x92))
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_EFFECTIVE_VS_PRIESTESS))
                 {
                     attack *= 1.5f;
                 }
-                if (datCalcUnitHasEquipmentEffect(source, 0x93))
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_DEADLY_VS_PRIESTESS))
                 {
                     attack *= 1.75f;
                 }
                 break;
-            case 4:
-                if (datCalcUnitHasEquipmentEffect(source, 0x26))
+            case ARCANA_EMPRESS:
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_STRONG_VS_EMPRESS))
                 {
                     attack *= 1.25f;
                 }
-                if (datCalcUnitHasEquipmentEffect(source, 0x94))
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_EFFECTIVE_VS_EMPRESS))
                 {
                     attack *= 1.5f;
                 }
-                if (datCalcUnitHasEquipmentEffect(source, 0x95))
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_DEADLY_VS_EMPRESS))
                 {
                     attack *= 1.75f;
                 }
                 break;
-            case 5:
-                if (datCalcUnitHasEquipmentEffect(source, 0x27))
+            case ARCANA_EMPEROR:
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_STRONG_VS_EMPEROR))
                 {
                     attack *= 1.25f;
                 }
-                if (datCalcUnitHasEquipmentEffect(source, 0x96))
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_EFFECTIVE_VS_EMPEROR))
                 {
                     attack *= 1.5f;
                 }
-                if (datCalcUnitHasEquipmentEffect(source, 0x97))
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_DEADLY_VS_EMPEROR))
                 {
                     attack *= 1.75f;
                 }
                 break;
-            case 6:
-                if (datCalcUnitHasEquipmentEffect(source, 0x28))
+            case ARCANA_HIEROPHANT:
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_STRONG_VS_HIEROPHANT))
                 {
                     attack *= 1.25f;
                 }
-                if (datCalcUnitHasEquipmentEffect(source, 0x98))
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_EFFECTIVE_VS_HIEROPHANT))
                 {
                     attack *= 1.5f;
                 }
-                if (datCalcUnitHasEquipmentEffect(source, 0x99))
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_DEADLY_VS_HIEROPHANT))
                 {
                     attack *= 1.75f;
                 }
                 break;
-            case 7:
-                if (datCalcUnitHasEquipmentEffect(source, 0x29))
+            case ARCANA_LOVERS:
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_STRONG_VS_LOVERS))
                 {
                     attack *= 1.25f;
                 }
-                if (datCalcUnitHasEquipmentEffect(source, 0x9a))
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_EFFECTIVE_VS_LOVERS))
                 {
                     attack *= 1.5f;
                 }
-                if (datCalcUnitHasEquipmentEffect(source, 0x9b))
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_DEADLY_VS_LOVERS))
                 {
                     attack *= 1.75f;
                 }
                 break;
-            case 8:
-                if (datCalcUnitHasEquipmentEffect(source, 0x2a))
+            case ARCANA_CHARIOT:
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_STRONG_VS_CHARIOT))
                 {
                     attack *= 1.25f;
                 }
-                if (datCalcUnitHasEquipmentEffect(source, 0x9c))
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_EFFECTIVE_VS_CHARIOT))
                 {
                     attack *= 1.5f;
                 }
-                if (datCalcUnitHasEquipmentEffect(source, 0x9d))
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_DEADLY_VS_CHARIOT))
                 {
                     attack *= 1.75f;
                 }
                 break;
-            case 9:
-                if (datCalcUnitHasEquipmentEffect(source, 0x2b))
+            case ARCANA_JUSTICE:
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_STRONG_VS_JUSTICE))
                 {
                     attack *= 1.25f;
                 }
-                if (datCalcUnitHasEquipmentEffect(source, 0x9e))
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_EFFECTIVE_VS_JUSTICE))
                 {
                     attack *= 1.5f;
                 }
-                if (datCalcUnitHasEquipmentEffect(source, 0x9f))
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_DEADLY_VS_JUSTICE))
                 {
                     attack *= 1.75f;
                 }
                 break;
-            case 10:
-                if (datCalcUnitHasEquipmentEffect(source, 0x2c))
+            case ARCANA_HERMIT:
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_STRONG_VS_HERMIT))
                 {
                     attack *= 1.25f;
                 }
-                if (datCalcUnitHasEquipmentEffect(source, 0xa0))
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_EFFECTIVE_VS_HERMIT))
                 {
                     attack *= 1.5f;
                 }
-                if (datCalcUnitHasEquipmentEffect(source, 0xa1))
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_DEADLY_VS_HERMIT))
                 {
                     attack *= 1.75f;
                 }
                 break;
-            case 11:
-                if (datCalcUnitHasEquipmentEffect(source, 0x2d))
+            case ARCANA_FORTUNE:
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_STRONG_VS_FORTUNE))
                 {
                     attack *= 1.25f;
                 }
-                if (datCalcUnitHasEquipmentEffect(source, 0xa2))
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_EFFECTIVE_VS_FORTUNE))
                 {
                     attack *= 1.5f;
                 }
-                if (datCalcUnitHasEquipmentEffect(source, 0xa3))
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_DEADLY_VS_FORTUNE))
                 {
                     attack *= 1.75f;
                 }
                 break;
-            case 12:
-                if (datCalcUnitHasEquipmentEffect(source, 0x2e))
+            case ARCANA_STRENGTH:
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_STRONG_VS_STRENGTH))
                 {
                     attack *= 1.25f;
                 }
-                if (datCalcUnitHasEquipmentEffect(source, 0xa4))
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_EFFECTIVE_VS_STRENGTH))
                 {
                     attack *= 1.5f;
                 }
-                if (datCalcUnitHasEquipmentEffect(source, 0xa5))
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_DEADLY_VS_STRENGTH))
                 {
                     attack *= 1.75f;
                 }
                 break;
-            case 13:
-                if (datCalcUnitHasEquipmentEffect(source, 0x2f))
+            case ARCANA_HANGED_MAN:
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_STRONG_VS_HANGED_MAN))
                 {
                     attack *= 1.25f;
                 }
-                if (datCalcUnitHasEquipmentEffect(source, 0xa6))
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_EFFECTIVE_VS_HANGED_MAN))
                 {
                     attack *= 1.5f;
                 }
-                if (datCalcUnitHasEquipmentEffect(source, 0xa7))
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_DEADLY_VS_HANGED_MAN))
                 {
                     attack *= 1.75f;
                 }
                 break;
-            case 14:
-                if (datCalcUnitHasEquipmentEffect(source, 0x30))
+            case ARCANA_DEATH:
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_STRONG_VS_DEATH))
                 {
                     attack *= 1.25f;
                 }
-                if (datCalcUnitHasEquipmentEffect(source, 0xa8))
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_EFFECTIVE_VS_DEATH))
                 {
                     attack *= 1.5f;
                 }
-                if (datCalcUnitHasEquipmentEffect(source, 0xa9))
+                if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_DEADLY_VS_DEATH))
                 {
                     attack *= 1.75f;
                 }
@@ -2306,15 +2308,15 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
             case 0:
             case 1:
             case 2:
-                if (datCalcUnitHasEquipmentEffect(target, 0x52))
+                if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_PHYS_LOW))
                 {
                     attack *= 0.9f;
                 }
-                if (datCalcUnitHasEquipmentEffect(target, 0x53))
+                if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_PHYS_MED))
                 {
                     attack *= 0.8f;
                 }
-                if (datCalcUnitHasEquipmentEffect(target, 0x54))
+                if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_PHYS_HIGH))
                 {
                     attack *= 0.7f;
                 }
@@ -2326,15 +2328,15 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
             case 4:
             case 5:
             case 6:
-                if (datCalcUnitHasEquipmentEffect(target, 0x61))
+                if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_MAGIC_LOW))
                 {
                     attack *= 0.9f;
                 }
-                if (datCalcUnitHasEquipmentEffect(target, 0x62))
+                if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_MAGIC_MED))
                 {
                     attack *= 0.8f;
                 }
-                if (datCalcUnitHasEquipmentEffect(target, 0x63))
+                if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_MAGIC_HIGH))
                 {
                     attack *= 0.7f;
                 }
@@ -2343,99 +2345,99 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
             switch (element)
             {
             case 0:
-                if (datCalcUnitHasEquipmentEffect(target, 0x4c))
+                if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_SLASH_LOW))
                 {
                     attack *= 0.9f;
                 }
-                if (datCalcUnitHasEquipmentEffect(target, 0x4d))
+                if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_SLASH_MED))
                 {
                     attack *= 0.8f;
                 }
-                if (datCalcUnitHasEquipmentEffect(target, 0x4e))
+                if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_SLASH_HIGH))
                 {
                     attack *= 0.7f;
                 }
                 break;
             case 1:
-                if (datCalcUnitHasEquipmentEffect(target, 0x49))
+                if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_STRIKE_LOW))
                 {
                     attack *= 0.9f;
                 }
-                if (datCalcUnitHasEquipmentEffect(target, 0x4a))
+                if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_STRIKE_MED))
                 {
                     attack *= 0.8f;
                 }
-                if (datCalcUnitHasEquipmentEffect(target, 0x4b))
+                if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_STRIKE_HIGH))
                 {
                     attack *= 0.7f;
                 }
                 break;
             case 2:
-                if (datCalcUnitHasEquipmentEffect(target, 0x4f))
+                if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_PIERCE_LOW))
                 {
                     attack *= 0.9f;
                 }
-                if (datCalcUnitHasEquipmentEffect(target, 0x50))
+                if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_PIERCE_MED))
                 {
                     attack *= 0.8f;
                 }
-                if (datCalcUnitHasEquipmentEffect(target, 0x51))
+                if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_PIERCE_HIGH))
                 {
                     attack *= 0.7f;
                 }
                 break;
             case 3:
-                if (datCalcUnitHasEquipmentEffect(target, 0x55))
+                if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_FIRE_LOW))
                 {
                     attack *= 0.9f;
                 }
-                if (datCalcUnitHasEquipmentEffect(target, 0x56))
+                if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_FIRE_MED))
                 {
                     attack *= 0.8f;
                 }
-                if (datCalcUnitHasEquipmentEffect(target, 0x57))
+                if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_FIRE_HIGH))
                 {
                     attack *= 0.7f;
                 }
                 break;
             case 4:
-                if (datCalcUnitHasEquipmentEffect(target, 0x58))
+                if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_ICE_LOW))
                 {
                     attack *= 0.9f;
                 }
-                if (datCalcUnitHasEquipmentEffect(target, 0x59))
+                if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_ICE_MED))
                 {
                     attack *= 0.8f;
                 }
-                if (datCalcUnitHasEquipmentEffect(target, 0x5a))
+                if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_ICE_HIGH))
                 {
                     attack *= 0.7f;
                 }
                 break;
             case 5:
-                if (datCalcUnitHasEquipmentEffect(target, 0x5e))
+                if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_ELEC_LOW))
                 {
                     attack *= 0.9f;
                 }
-                if (datCalcUnitHasEquipmentEffect(target, 0x5f))
+                if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_ELEC_MED))
                 {
                     attack *= 0.8f;
                 }
-                if (datCalcUnitHasEquipmentEffect(target, 0x60))
+                if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_ELEC_HIGH))
                 {
                     attack *= 0.7f;
                 }
                 break;
             case 6:
-                if (datCalcUnitHasEquipmentEffect(target, 0x5b))
+                if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_WIND_LOW))
                 {
                     attack *= 0.9f;
                 }
-                if (datCalcUnitHasEquipmentEffect(target, 0x5c))
+                if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_WIND_MED))
                 {
                     attack *= 0.8f;
                 }
-                if (datCalcUnitHasEquipmentEffect(target, 0x5d))
+                if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_WIND_HIGH))
                 {
                     attack *= 0.7f;
                 }
@@ -2468,7 +2470,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
     {
         if (datCalcUnitPhysicalCondition(target) == 5)
         {
-            datGetFlag(0x1319);
+            datGetFlag(FLG_DIFFICULTY_HARD);
             status *= 0.5f;
         }
         if (datCalcHasSkill(source, SKILL_DIVINE_GRACE))
@@ -2608,7 +2610,7 @@ u32 datCalcRollBadStatus(u16 skillId, DatUnit* source, DatUnit* target)
         {
             if (datCalcUnitPhysicalCondition(target) == 5 || datCalcUnitPhysicalCondition(target) == 4)
             {
-                multiplier *= datCalcFlagClear(0x1319) ? 2.0f : 2.5f;
+                multiplier *= datCalcFlagClear(FLG_DIFFICULTY_HARD) ? 2.0f : 2.5f;
             }
             if (FUN_00300f60(target, 7) > 0)
             {
@@ -3026,7 +3028,7 @@ u32 func_00306d90(u16 flag, u16 skillId)
   result = highBits | lowScaled;
   if ((result & 0xffff) == 0) {
     if ((result & 0x8000000) != 0) {
-      enabled = datGetFlag(0x1319);
+      enabled = datGetFlag(FLG_DIFFICULTY_HARD);
       if (enabled == 0) {
         result = result | 0x7d;
       } else {
@@ -3101,7 +3103,7 @@ u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex)
         {
             if (affinity & AFFINITY_WEAK)
             {
-                if (datGetFlag(0x1319) == 0)
+                if (datGetFlag(FLG_DIFFICULTY_HARD) == 0)
                 {
                     affinity |= 0x7d;
                 }
@@ -3125,7 +3127,7 @@ u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex)
     case ELEMENT_SLASH:
     case ELEMENT_STRIKE:
     case ELEMENT_PIERCE:
-        if (datCalcUnitHasEquipmentEffect(unit, 0x52) || datCalcUnitHasEquipmentEffect(unit, 0x53) || datCalcUnitHasEquipmentEffect(unit, 0x54))
+        if (datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_PHYS_LOW) || datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_PHYS_MED) || datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_PHYS_HIGH))
         {
             equipFlag = 1;
         }
@@ -3137,7 +3139,7 @@ u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex)
     case ELEMENT_ICE:
     case ELEMENT_ELEC:
     case ELEMENT_WIND:
-        if (datCalcUnitHasEquipmentEffect(unit, 0x61) || datCalcUnitHasEquipmentEffect(unit, 0x62) || datCalcUnitHasEquipmentEffect(unit, 0x63))
+        if (datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_MAGIC_LOW) || datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_MAGIC_MED) || datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_MAGIC_HIGH))
         {
             equipFlag = 1;
         }
@@ -3162,7 +3164,7 @@ u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex)
             {
                 passiveFlags |= 0x4000000;
             }
-            if (datCalcUnitHasEquipmentEffect(unit, 0x4c) || datCalcUnitHasEquipmentEffect(unit, 0x4d) || datCalcUnitHasEquipmentEffect(unit, 0x4e))
+            if (datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_SLASH_LOW) || datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_SLASH_MED) || datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_SLASH_HIGH))
             {
                 equipFlag = 1;
             }
@@ -3184,7 +3186,7 @@ u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex)
             {
                 passiveFlags |= 0x4000000;
             }
-            if (datCalcUnitHasEquipmentEffect(unit, 0x49) || datCalcUnitHasEquipmentEffect(unit, 0x4a) || datCalcUnitHasEquipmentEffect(unit, 0x4b))
+            if (datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_STRIKE_LOW) || datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_STRIKE_MED) || datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_STRIKE_HIGH))
             {
                 equipFlag = 1;
             }
@@ -3206,7 +3208,7 @@ u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex)
             {
                 passiveFlags |= 0x4000000;
             }
-            if (datCalcUnitHasEquipmentEffect(unit, 0x4f) || datCalcUnitHasEquipmentEffect(unit, 0x50) || datCalcUnitHasEquipmentEffect(unit, 0x51))
+            if (datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_PIERCE_LOW) || datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_PIERCE_MED) || datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_PIERCE_HIGH))
             {
                 equipFlag = 1;
             }
@@ -3232,7 +3234,7 @@ u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex)
             {
                 resist = 1;
             }
-            if (datCalcUnitHasEquipmentEffect(unit, 0x55) || datCalcUnitHasEquipmentEffect(unit, 0x56) || datCalcUnitHasEquipmentEffect(unit, 0x57))
+            if (datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_FIRE_LOW) || datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_FIRE_MED) || datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_FIRE_HIGH))
             {
                 equipFlag = 1;
             }
@@ -3258,7 +3260,7 @@ u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex)
             {
                 resist = 1;
             }
-            if (datCalcUnitHasEquipmentEffect(unit, 0x58) || datCalcUnitHasEquipmentEffect(unit, 0x59) || datCalcUnitHasEquipmentEffect(unit, 0x5a))
+            if (datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_ICE_LOW) || datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_ICE_MED) || datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_ICE_HIGH))
             {
                 equipFlag = 1;
             }
@@ -3284,7 +3286,7 @@ u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex)
             {
                 resist = 1;
             }
-            if (datCalcUnitHasEquipmentEffect(unit, 0x5e) || datCalcUnitHasEquipmentEffect(unit, 0x5f) || datCalcUnitHasEquipmentEffect(unit, 0x60))
+            if (datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_ELEC_LOW) || datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_ELEC_MED) || datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_ELEC_HIGH))
             {
                 equipFlag = 1;
             }
@@ -3310,7 +3312,7 @@ u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex)
             {
                 resist = 1;
             }
-            if (datCalcUnitHasEquipmentEffect(unit, 0x5b) || datCalcUnitHasEquipmentEffect(unit, 0x5c) || datCalcUnitHasEquipmentEffect(unit, 0x5d))
+            if (datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_WIND_LOW) || datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_WIND_MED) || datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_WIND_HIGH))
             {
                 equipFlag = 1;
             }
@@ -4252,11 +4254,11 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
     trigger = 0;
     if (datCalcUnitPhysicalCondition(source) == 5 || datCalcUnitPhysicalCondition(source) == 4)
     {
-        evadeMultiplier *= datCalcFlagClear(0x1319) ? 0.5f : 0.4f;
+        evadeMultiplier *= datCalcFlagClear(FLG_DIFFICULTY_HARD) ? 0.5f : 0.4f;
     }
     if (datCalcUnitPhysicalCondition(target) == 5 || datCalcUnitPhysicalCondition(target) == 4)
     {
-        evadeMultiplier *= datCalcFlagClear(0x1319) ? 2.0f : 2.2f;
+        evadeMultiplier *= datCalcFlagClear(FLG_DIFFICULTY_HARD) ? 2.0f : 2.2f;
     }
     else if (datCalcUnitPhysicalCondition(target) != 1)
     {
@@ -4393,15 +4395,15 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
         case 0:
         case 1:
         case 2:
-            if (datCalcUnitHasEquipmentEffect(target, 0x70))
+            if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_PHYS_LOW))
             {
                 evadeBonus += 5;
             }
-            if (datCalcUnitHasEquipmentEffect(target, 0x71))
+            if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_PHYS_MED))
             {
                 evadeBonus += 0xa;
             }
-            if (datCalcUnitHasEquipmentEffect(target, 0x72))
+            if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_PHYS_HIGH))
             {
                 evadeBonus += 0xf;
             }
@@ -4413,15 +4415,15 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
         case 4:
         case 5:
         case 6:
-            if (datCalcUnitHasEquipmentEffect(target, 0x7f))
+            if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_MAGIC_LOW))
             {
                 evadeBonus += 5;
             }
-            if (datCalcUnitHasEquipmentEffect(target, 0x80))
+            if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_MAGIC_MED))
             {
                 evadeBonus += 0xa;
             }
-            if (datCalcUnitHasEquipmentEffect(target, 0x81))
+            if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_MAGIC_HIGH))
             {
                 evadeBonus += 0xf;
             }
@@ -4430,99 +4432,99 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
         switch (element)
         {
         case 0:
-            if (datCalcUnitHasEquipmentEffect(target, 0x6a))
+            if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_SLASH_LOW))
             {
                 evadeBonus += 5;
             }
-            if (datCalcUnitHasEquipmentEffect(target, 0x6b))
+            if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_SLASH_MED))
             {
                 evadeBonus += 0xa;
             }
-            if (datCalcUnitHasEquipmentEffect(target, 0x6c))
+            if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_SLASH_HIGH))
             {
                 evadeBonus += 0xf;
             }
             break;
         case 1:
-            if (datCalcUnitHasEquipmentEffect(target, 0x67))
+            if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_STRIKE_LOW))
             {
                 evadeBonus += 5;
             }
-            if (datCalcUnitHasEquipmentEffect(target, 0x68))
+            if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_STRIKE_MED))
             {
                 evadeBonus += 0xa;
             }
-            if (datCalcUnitHasEquipmentEffect(target, 0x69))
+            if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_STRIKE_HIGH))
             {
                 evadeBonus += 0xf;
             }
             break;
         case 2:
-            if (datCalcUnitHasEquipmentEffect(target, 0x6d))
+            if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_PIERCE_LOW))
             {
                 evadeBonus += 5;
             }
-            if (datCalcUnitHasEquipmentEffect(target, 0x6e))
+            if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_PIERCE_MED))
             {
                 evadeBonus += 0xa;
             }
-            if (datCalcUnitHasEquipmentEffect(target, 0x6f))
+            if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_PIERCE_HIGH))
             {
                 evadeBonus += 0xf;
             }
             break;
         case 3:
-            if (datCalcUnitHasEquipmentEffect(target, 0x73))
+            if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_FIRE_LOW))
             {
                 evadeBonus += 5;
             }
-            if (datCalcUnitHasEquipmentEffect(target, 0x74))
+            if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_FIRE_MED))
             {
                 evadeBonus += 0xa;
             }
-            if (datCalcUnitHasEquipmentEffect(target, 0x75))
+            if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_FIRE_HIGH))
             {
                 evadeBonus += 0xf;
             }
             break;
         case 4:
-            if (datCalcUnitHasEquipmentEffect(target, 0x76))
+            if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_ICE_LOW))
             {
                 evadeBonus += 5;
             }
-            if (datCalcUnitHasEquipmentEffect(target, 0x77))
+            if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_ICE_MED))
             {
                 evadeBonus += 0xa;
             }
-            if (datCalcUnitHasEquipmentEffect(target, 0x78))
+            if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_ICE_HIGH))
             {
                 evadeBonus += 0xf;
             }
             break;
         case 5:
-            if (datCalcUnitHasEquipmentEffect(target, 0x7c))
+            if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_ELEC_LOW))
             {
                 evadeBonus += 5;
             }
-            if (datCalcUnitHasEquipmentEffect(target, 0x7d))
+            if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_ELEC_MED))
             {
                 evadeBonus += 0xa;
             }
-            if (datCalcUnitHasEquipmentEffect(target, 0x7e))
+            if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_ELEC_HIGH))
             {
                 evadeBonus += 0xf;
             }
             break;
         case 6:
-            if (datCalcUnitHasEquipmentEffect(target, 0x79))
+            if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_WIND_LOW))
             {
                 evadeBonus += 5;
             }
-            if (datCalcUnitHasEquipmentEffect(target, 0x7a))
+            if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_WIND_MED))
             {
                 evadeBonus += 0xa;
             }
-            if (datCalcUnitHasEquipmentEffect(target, 0x7b))
+            if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_WIND_HIGH))
             {
                 evadeBonus += 0xf;
             }
@@ -4656,15 +4658,15 @@ s32 datCalcRollHitKind(DatUnit* source, DatUnit* target, u16 skillId, u16 outcom
         }
         if (datCalcIsWeaponSkill(skillId))
         {
-            if (datCalcUnitHasEquipmentEffect(source, 0x43))
+            if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_CRIT_UP_LOW))
             {
                 base += 5;
             }
-            if (datCalcUnitHasEquipmentEffect(source, 0x44))
+            if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_CRIT_UP_MED))
             {
                 base += 10;
             }
-            if (datCalcUnitHasEquipmentEffect(source, 0x45))
+            if (datCalcUnitHasEquipmentEffect(source, EQUIP_EFFECT_CRIT_UP_HIGH))
             {
                 base += 15;
             }
@@ -4844,15 +4846,15 @@ u32 FUN_0030b210(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outcome, u
     {
         chance = 70;
     }
-    if (datCalcUnitHasEquipmentEffect(attacker, 0x64))
+    if (datCalcUnitHasEquipmentEffect(attacker, EQUIP_EFFECT_STUMBLE_REDUCE_LOW))
     {
         chance = 80;
     }
-    if (datCalcUnitHasEquipmentEffect(attacker, 0x65))
+    if (datCalcUnitHasEquipmentEffect(attacker, EQUIP_EFFECT_STUMBLE_REDUCE_HIGH))
     {
         chance = 50;
     }
-    if (datCalcUnitHasEquipmentEffect(attacker, 0x66))
+    if (datCalcUnitHasEquipmentEffect(attacker, EQUIP_EFFECT_STUMBLE_PREVENT))
     {
         chance = 0;
     }
@@ -5115,11 +5117,11 @@ u32 datCalcGetEnemyExperience(DatUnit* unit)
   }
   enemy = &gBtlEnemyDataTable[unit->id];
   exp = enemy->exp;
-  doubled = datGetFlag(0xbd0);
+  doubled = datGetFlag(FLG_ENEMY_EXP_X1_3);
   if (doubled == 1) {
     exp = (u32)(1.3f * (float)exp);
   }
-  doubled = datGetFlag(0x1311);
+  doubled = datGetFlag(FLG_DIFFICULTY_EASY);
   if (doubled == 1) {
     exp = (u32)(1.2f * (float)exp);
   }
@@ -5305,7 +5307,7 @@ u32 FUN_0030c2a0(DatUnit* unit)
   if (flag != 0) {
     chance += 10;
   }
-  flag = datGetFlag(0x1319);
+  flag = datGetFlag(FLG_DIFFICULTY_HARD);
   if (flag == 0) {
     if (chance > 0x5a) {
       chance = 0x5a;

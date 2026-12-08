@@ -168,7 +168,7 @@ void bpTutaStart(void)
         K_Assert("bp_tuta.c", 0x31);
     }
     work = gBpTutaWork;
-    datSetFlag(0x1306, 1);
+    datSetFlag(FLG_BATTLE_TUTORIAL_BASIC_SEEN, 1);
     bpResRequestTutorialArchive();
     work->phase = 0;
     work->flags |= 1;

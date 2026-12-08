@@ -35,6 +35,10 @@
 #include "GameIds/personaIds.h"
 #include "GameIds/aiConditionIds.h"
 #include "GameIds/hitIds.h"
+#include "GameIds/aiPickIds.h"
+#include "GameIds/btlCommandIds.h"
+#include "GameIds/encountIds.h"
+#include "g_flags.h"
 
 extern u16 btlTargetSelectionCollectForSkill(BtlAction* action, BtlTarget* target,
                          u16 commandId, u32 flags);
@@ -158,7 +162,7 @@ u32 func_002d0b90(void)
 {
   BtlAction* action = NULL;
   action = scrGetUnkF0();
-  action->target.commandId = 8;
+  action->target.commandId = BTL_COMMAND_WAIT_08;
   func_002f2450(action);
   return 1;
 }
@@ -167,7 +171,7 @@ u32 func_002d0bd0(void)
 {
   BtlAction* action = NULL;
   action = scrGetUnkF0();
-  action->target.commandId = 8;
+  action->target.commandId = BTL_COMMAND_WAIT_08;
   func_002f2490(action);
   return 1;
 }
@@ -447,7 +451,7 @@ u32 btlTargetAIPickAction(void)
   actionWord = entry->targetCondition;
   result = gBtlAiPickTable[(actionWord & 0xff000000) >> 24].callback(action,actionWord & 0xffffff);
   if (result == 0) {
-    gBtlAiPickTable[0].callback(action,0);
+    gBtlAiPickTable[BTLAI_PICK_AI].callback(action,0);
   }
   return 1;
 }
@@ -516,7 +520,7 @@ void btlTargetReset(BtlTarget* target)
     target->targetedCount = 0;
     target->specificId = 0;
     target->itemId = 0;
-    target->commandId = 0;
+    target->commandId = BTL_COMMAND_NONE;
 
     memset(target->summonIds, 0, sizeof(target->summonIds));
 }
@@ -570,7 +574,7 @@ void btlTargetPickBadStatusCommand(BtlAction* action, BtlTarget* target, u32 sta
     target->targetedCount = 0;
     target->specificId = 0;
     target->itemId = 0;
-    target->commandId = 0;
+    target->commandId = BTL_COMMAND_NONE;
     memset(target->summonIds, 0, sizeof(target->summonIds));
     table = NULL;
     selected = NULL;
@@ -640,7 +644,7 @@ void btlTargetPickBadStatusCommand(BtlAction* action, BtlTarget* target, u32 sta
     /* The caller supplies a supported status; each weighted row has a positive weight. */
     func_002c6a00(action, target, selected->command);
     if (gBtlAiPickTable[(selected->condition & 0xff000000) >> 24].callback(action, selected->condition & 0xffffff) == 0) {
-        gBtlAiPickTable[0].callback(action, 0);
+        gBtlAiPickTable[BTLAI_PICK_AI].callback(action, 0);
     }
 }
 #pragma pop
@@ -2300,9 +2304,9 @@ u32 btlTargetRollShuffleTime(BtlAction* action)
     encount = &gEncountTbl[encountId];
     switch (encountId)
     {
-    case 0x1d4:
+    case BTLENCOUNT_TARTARUS_TUTORIAL_3:
         return 1;
-    case 0x1d5:
+    case BTLENCOUNT_TARTARUS_TUTORIAL_4:
         {
             s32 count = datPersonaCountHeroPersonas() & 0xffff;
             s32 i;
@@ -2386,7 +2390,7 @@ u16 btlTargetGetOpeningSide(void)
     u32 enemyLevel;
     s32 hasOpeningSkill;
 
-    if (gBtl->startInfo.enmUnits->encountId == 0x1fa && datGetFlag(0x1319) != 0) {
+    if (gBtl->startInfo.enmUnits->encountId == BTLENCOUNT_REAPER && datGetFlag(FLG_DIFFICULTY_HARD) != 0) {
         return 2;
     }
     hasOpeningSkill = 0;
@@ -2419,13 +2423,13 @@ u16 btlTargetGetOpeningSide(void)
         if (hasOpeningSkill) {
             chance = 0.5f * (f32)chance;
         }
-        if (datGetFlag(0x1319) != 0) {
+        if (datGetFlag(FLG_DIFFICULTY_HARD) != 0) {
             return 2;
         }
         return datCalcRand(100) < chance ? 0 : 2;
     }
     if (startFlags & 2) {
-        if (datGetFlag(0x1319) != 0 && !(gBtl->startInfo.openingFlags & 8)) {
+        if (datGetFlag(FLG_DIFFICULTY_HARD) != 0 && !(gBtl->startInfo.openingFlags & 8)) {
             u16 chance = 20.0f * ((f32)enemyLevel / (f32)partyLevel);
             u32 roll = datCalcRand(100);
             return chance < roll ? 0 : 2;
@@ -3089,14 +3093,14 @@ void btlTargetCalcActionResults(BtlAction* action)
         action->target.specificId = replacementSkillId;
         btlAICommandPickAi(action, 0);
     }
-    if (action->target.commandId == 3)
+    if (action->target.commandId == BTL_COMMAND_ITEM)
     {
         flags |= 1;
     }
     isAllOut = gBtlSkillTable[skillId].effectKind == BTL_SKILL_EFFECT_ALL_OUT;
     user = action->unit->datUnit;
     user->passiveTrigger = 0;
-    if (action->target.commandId == 3 && action->target.itemId > 0)
+    if (action->target.commandId == BTL_COMMAND_ITEM && action->target.itemId > 0)
     {
         flags |= 1;
     }

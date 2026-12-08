@@ -9,6 +9,7 @@
 #include "Battle/btlTarget.h"
 #include "Battle/btlFormation.h"
 #include "Main/Battle/Data/datUnit.h"
+#include "GameIds/encountIds.h"
 #include "rw/rwplcore.h"
 
 #define BTL_FLAG_ACTIVE     (1 << 0)  // 0x01. Currently in a battle. Destroy 'battle' task if not set
@@ -340,11 +341,6 @@ typedef struct BtlBattleFlagPacket
     u32 flags; // 0x00
 } BtlBattleFlagPacket;
 
-typedef enum
-{
-    
-    BTLENCOUNT_REAPER = 506
-} BtlEncountId;
 
 typedef enum
 {

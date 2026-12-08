@@ -504,7 +504,7 @@ void* FUN_003c0570(KwlnTask* task)
             month = clndGetCurrentMonth();
             day = clndGetCurrentDay();
             if (month == CALENDAR_MONTH_APRIL && day == 0x15) {
-                datSetFlagOn(0x24);
+                datSetFlagOn(FLG_EVENT_APR_21_STARTED);
                 DAT_007ce670 = 0;
                 memset(&reqApr21, 0, sizeof(reqApr21));
                 reqApr21.eventId = 0x8d;
@@ -513,7 +513,7 @@ void* FUN_003c0570(KwlnTask* task)
                 adminiChangeSeq(3, &reqApr21, 0x1c, 0);
                 work->state = 2;
             } else if (month == CALENDAR_MONTH_APRIL && day == 0x1b) {
-                datSetFlagOn(0x10a);
+                datSetFlagOn(FLG_EVENT_APR_27_STARTED);
                 DAT_007ce670 = 0;
                 memset(&reqApr27, 0, sizeof(reqApr27));
                 reqApr27.eventId = 0x6f;

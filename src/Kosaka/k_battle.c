@@ -18,6 +18,7 @@
 #include "Kosaka/k_battle.h"
 #include "Yajima/y_misc.h"
 #include "libc.h"
+#include "GameIds/encountIds.h"
 
 
 
@@ -88,7 +89,7 @@ KwlnTask* func_001d8b00(KwlnTask* parent, FldUnit* pc, FldUnit* ec)
     work->taskSlot = i;
     gFldEncounterTasks[i] = task;
     work->duration = 0x78;
-    if (((DatUnitEc*)ec->genusBase)->encountId == 0x1fa)
+    if (((DatUnitEc*)ec->genusBase)->encountId == BTLENCOUNT_REAPER)
     {
         work->reaperFlag = 1;
     }
