@@ -276,7 +276,7 @@ void h_permixefcLoadPartyPanelResources(void);
 void h_permixefcLoadAreaPanelResource(void);
 void AfPackCreateAfterEffectRenderTask(void);
 void func_0020c8d0(void);
-void func_0027e180(void);
+void btlBootInit(void);
 void mdlClearListTails(void);
 void mdlEffectInit(void);
 void func_003b4ee0(void);
@@ -1049,7 +1049,7 @@ void kwln00198010()
     func_004d8310(1);
     func_0010c050();
     mdlEffectInit();
-    func_0027e180();
+    btlBootInit();
     func_003bd130();
     func_003b4ee0();
     mtMiscCreateKomaManagerTask(NULL);

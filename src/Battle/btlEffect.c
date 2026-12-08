@@ -582,7 +582,7 @@ void func_002bbe00(BtlEffectHandle* handle)
             if (handle->formationId != -1) {
                 handle->placement = gBtl->effectFormations[handle->formationId];
                 btlFormationCopyDefault(handle->placement);
-                formation = func_002b93e0(handle->placement, 1, handle->owner, handle->owner, 0);
+                formation = btlFormationCreateWork(handle->placement, 1, handle->owner, handle->owner, 0);
                 handle->node->formation = (u8*)formation;
             }
             handle->flags = handle->flags & 0xfe;
@@ -1494,7 +1494,7 @@ u32 func_002bdcd0(void* workData)
         }
         if (FUN_002d1a70() == 1) {
             gBtl->flags &= ~0x4000;
-            FUN_002d1a10();
+            btlTargetStopRush();
             bpRootRequestRushSecondaryHide();
         }
         FUN_001FEAB0();
@@ -2688,7 +2688,7 @@ void func_002c0070(BtlAction* action, BtlTargetSelection* selection)
     case 0:
         btlUnitGetSphereWorldCenter(action->unit, &center);
         mask = btlEffectCollectGenusMask(selection);
-        func_00280870(mask, 0, &facing, NULL, NULL, 1);
+        btlUnitGetGroupBounds(mask, 0, &facing, NULL, NULL, 1);
         lineStart.x = center.x;
         lineStart.y = center.z;
         lineEnd.x = facing.x;
@@ -2704,7 +2704,7 @@ void func_002c0070(BtlAction* action, BtlTargetSelection* selection)
             btlUnitGetSphereWorldCenter(entry->unit, &center);
             point.x = center.x;
             point.y = center.z;
-            distance = btlTargetAngleBetween(&lineStart, &lineEnd, &point, &closest);
+            distance = btlTargetPointLineDistance(&lineStart, &lineEnd, &point, &closest);
             offset.x = point.x - closest.x;
             offset.y = point.y - closest.y;
             RwV2dNormalize(&offset, &offset);
@@ -3280,7 +3280,7 @@ s32 btlCond_FRCNT(BtlAction* action, u32 conditionValue)
 {
   u32 unitCount = 0;
 
-  unitCount = FUN_002d4e10(1 << action->unit->genus & 0xffff, UNIT_BADSTATUS_DEAD);
+  unitCount = btlTargetCountUnitsWithoutBadStatus(1 << action->unit->genus & 0xffff, UNIT_BADSTATUS_DEAD);
   return (unitCount & 0xffff) <= conditionValue;
 }
 
@@ -3301,7 +3301,7 @@ s32 btlCond_ENCNT(BtlAction* action, u32 conditionValue)
     }
     genus = shift;
   }
-  unitCount = FUN_002d4e10(1 << genus & 0xffff, UNIT_BADSTATUS_DEAD);
+  unitCount = btlTargetCountUnitsWithoutBadStatus(1 << genus & 0xffff, UNIT_BADSTATUS_DEAD);
   return (unitCount & 0xffff) <= conditionValue;
 }
 #pragma pop

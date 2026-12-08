@@ -203,7 +203,7 @@ void bpcUpdate(void)
             unit = bpMiscFindUnitById(entry->unitId);
             entry->hp = datCalcGetHp(unit->datUnit) & 0xffff;
             entry->maxHp = datCalcGetMaxHp(unit->datUnit) & 0xffff;
-            func_00280580(unit, &projected);
+            btlUnitGetModelCenterWorld(unit, &projected);
             entry->flags &= ~0x40u;
             projectedOk = btlTargetFindInRange(&projected, &entry->screenPos);
             if (projectedOk == 0)
@@ -812,7 +812,7 @@ void bpcSelectUnit(u32 unitId)
         break;
     }
     unit = bpMiscFindUnitById(work->selectedIds[0]);
-    func_00280580(unit, &projected);
+    btlUnitGetModelCenterWorld(unit, &projected);
     projectedOk = btlTargetFindInRange(&projected, &screen);
     if (projectedOk != 0)
     {
@@ -1067,7 +1067,7 @@ void bpcInitEntry(BpcUnitEntry* entry, u32 unitId)
     unit = bpMiscFindUnitById(unitId);
     entry->hp = (u16)datCalcGetHp(unit->datUnit);
     entry->maxHp = (u16)datCalcGetMaxHp(unit->datUnit);
-    func_00280580(unit, &position);
+    btlUnitGetModelCenterWorld(unit, &position);
     if (btlTargetFindInRange(&position, &entry->screenPos) == 0) {
         entry->flags |= 0x40;
     }

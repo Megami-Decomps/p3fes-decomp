@@ -779,7 +779,7 @@ void func_00208f60(void)
     for (i = 0; i < work->rowCount; i++) {
         row = &work->rows[i];
         row->flags &= ~1u;
-        func_00280580(bpMiscFindUnitById(row->unitId), &position);
+        btlUnitGetModelCenterWorld(bpMiscFindUnitById(row->unitId), &position);
         if (btlTargetFindInRange(&position, &screen) == 0) {
             row->flags |= 1;
         }

@@ -294,9 +294,9 @@ rule("skill-bound", "bound", "skill",
      names=["skillId", "skill"])
 
 STATUS_CALLS = [("datCalcChkBadStatus", 1), ("datCalcSetBadStatus", 1), ("datCalcClearBadStatus", 1),
-                ("FUN_002d4e10", 1)]
+                ("btlTargetCountUnitsWithoutBadStatus", 1)]
 rule("badstatus-call", "mask", "badstatus",
-     "second argument of datCalc{Chk,Set,Clear}BadStatus / FUN_002d4e10 is a UNIT_BADSTATUS_* word (DatUnit::bad)",
+     "second argument of datCalc{Chk,Set,Clear}BadStatus / btlTargetCountUnitsWithoutBadStatus is a UNIT_BADSTATUS_* word (DatUnit::bad)",
      calls=STATUS_CALLS)
 rule("badstatus-and", "mask", "badstatus",
      "`DatUnit::bad`, a `badStatus` / `statusMask` parameter (u32 UNIT_BADSTATUS_* words) or the result of "
@@ -383,7 +383,7 @@ rule("genus-cmp", "cmp", "genus",
      names=["genus"])
 rule("genus-call", "call", "genus",
      "btlUnitCreate(u8 genus), btlUnitFindByGenusAndCharId(u16 genus, ...), datUnitInit(unit, u8 genus, id): a UnitGenus "
-     "(func_00280870's `genus` is a mask of genus bits, so it is not in the list)",
+     "(btlUnitGetGroupBounds's `genusMask` is a mask of genus bits, so it is not in the list)",
      calls=[("btlUnitCreate", 0), ("btlUnitFindByGenusAndCharId", 0), ("datUnitInit", 1)])
 rule("genus-index", "index", "genus", "Battle::unitLists is declared `BtlUnitList unitLists[UNIT_GENUS_MAX]`: indexed by genus",
      names=["unitLists"])

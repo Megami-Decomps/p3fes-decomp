@@ -39,8 +39,8 @@ typedef struct BtlUnitPacketBackstep
 } BtlUnitPacketBackstep;
 
 u32 func_00318620(Model* mdl, u16 slotIdx, s16 id);
-s16 btlUnit00282c30(BtlUnit* unit);
-u32 btlUnit00282c60(BtlUnit* unit);
+s16 btlUnitGetCurrentAnimId(BtlUnit* unit);
+u32 btlUnitIsPlayingIdleAnim(BtlUnit* unit);
 
 // 12 bytes
 typedef struct BtlUnitPacketResNullifiedAnim

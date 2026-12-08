@@ -139,21 +139,21 @@ BtlPacket* btlFormationCreatePacket(struct BtlFormationState* formation, BtlUnit
 BtlPacket* btlFormationCreateMovePacket(BtlUnit* source, BtlUnit* target, f32 distance, u16 flags);
 BtlPacket* btlFormationCreateStepPacket(struct BtlAction* action, u32 moveActor, u32 rotateTargets);
 BtlPacket* btlFormationCreateTurnPacket(BtlUnit* actor, struct BtlAction* targetAction, struct BtlAction* partnerAction, u16 action);
-u32 func_002b93e0(struct BtlFormationState* state, u16 listIndex, BtlUnit* source, BtlUnit* target, u32 flags);
+u32 btlFormationCreateWork(struct BtlFormationState* state, u16 listIndex, BtlUnit* source, BtlUnit* target, u32 flags);
 struct BtlFormationState* FUN_002fcf50(struct BtlAction* action);
 
 u32 btlFormationIsReady(void* workData);
 
-BtlPacket* btlFormation002b8d60(s32 param_1, u32 flags);
+BtlPacket* btlFormationCreateResetPacket(s32 param_1, u32 flags);
 f32 btlFormationGetScale(BtlUnit* unit);
 struct BtlFormationDescriptor;
 u32 btlFormationGetFlags(struct BtlFormationDescriptor* record);
 BtlPacket* btlFormation002b8f40(s32 param_1);
 
-void FUN_002b6de0(u16* counts);
-u16 FUN_002b6f70(u16* counts);
+void btlFormationCountEnemySizes(u16* counts);
+u16 btlFormationFindEntryIndex(u16* counts);
 void btlFormationSetSlotOccupancy(BtlUnit* unit, u16 slot, s32 value);
-void FUN_002b71e0(void);
+void btlFormationPlaceUnits(void);
 void btlFormationVuTransform(f32 distance, f32 height, const RwV3d* center, const RtQuat* rotation, const BtlFormationAnchor* anchor, RwV4d* position);
 void btlFormationSetDrawMatrix(RwMatrix* matrix);
 void func_002b99d0(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out);
@@ -163,8 +163,8 @@ void func_002b9d40(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormation
 void func_002b9e80(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out);
 void func_002b9f30(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out);
 void func_002ba000(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out);
-u32 func_002baad0(void* workData);
-void func_002bacb0(void* workData);
+u32 btlFormationUpdateNamedPacket(void* workData);
+void btlFormationInitPacket(void* workData);
 void btlFormationRelease(void* workData);
 
 #endif

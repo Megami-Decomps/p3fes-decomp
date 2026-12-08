@@ -44,7 +44,7 @@ u32 FUN_002a3520(BtlCamera* camera);
 u32 FUN_002a3550(BtlCamera* camera);
 u32 btlCameraClampOffsetToLimit(BtlCameraKeyFrame *param_1, RwV3d *param_2);
 s32 btlCameraUnitAnimFinished(BtlCamera* camera, BtlUnit* unitPtr);
-extern s16 btlUnit00282c30(BtlUnit* unit);
+extern s16 btlUnitGetCurrentAnimId(BtlUnit* unit);
 extern s16 btlUnitGetAnimFrame(BtlUnit* unit);
 u32 FUN_002a3820(BtlCamera* camera);
 u32 FUN_002a3850(BtlCamera* camera);
@@ -64,7 +64,7 @@ typedef struct F32Vec4 {
     f32 w;
 } F32Vec4;
 extern u32 FUN_0048dab0(int, int, void*);
-extern void FUN_002a1e00(f32* out, f32* start, f32* end, f32 t);
+extern void btlMainBlendCameraKeyFrames(f32* out, f32* start, f32* end, f32 t);
 extern f32 tanf(f32 angle);
 extern f32 func_002d1de0(RtQuat* out, const RwV3d* a, const RwV3d* b);
 extern void FUN_002a3160(BtlCamera* camera, float duration);
@@ -231,7 +231,7 @@ u32 FUN_002a32f0(int cameraAddress)
         return 1;
     if (datCalcChkBadStatus(action->unit->datUnit, UNIT_BADSTATUS_POISON) != 0)
         return 1;
-    return FUN_002d5f50(action) != 0;
+    return btlActionAnyTargetRepelled(action) != 0;
 }
 
 // FUN_002A3380
@@ -384,7 +384,7 @@ s32 btlCameraUnitAnimFinished(BtlCamera* camera, BtlUnit* unitPtr)
     result = 0;
   }
   else {
-    frameCount = func_002835e0(unitPtr, (u16)(s32)btlUnit00282c30(unitPtr), 1.0f);
+    frameCount = btlUnitGetAnimFrameCount(unitPtr, (u16)(s32)btlUnitGetCurrentAnimId(unitPtr), 1.0f);
     animFrame = btlUnitGetAnimFrame(unitPtr);
     result = animFrame < frameCount;
     result = result ^ 1;
@@ -586,11 +586,11 @@ u32 btlCameraUpdateMoveToPacket(void* work)
 
     btlMainCurveAppendKeyframe(&camera->curve, &frames.start.pos,
                  &frames.start.rot);
-    FUN_002a1e00((f32*)&frames.current, (f32*)&frames.start,
+    btlMainBlendCameraKeyFrames((f32*)&frames.current, (f32*)&frames.start,
                  (f32*)&frames.end, gBtlCurveKeyPeriod);
     btlMainCurveAppendKeyframe(&camera->curve, &frames.current.pos,
                  &frames.current.rot);
-    FUN_002a1e00((f32*)&frames.current, (f32*)&frames.start,
+    btlMainBlendCameraKeyFrames((f32*)&frames.current, (f32*)&frames.start,
                  (f32*)&frames.end, 0.6666667f);
     btlMainCurveAppendKeyframe(&camera->curve, &frames.current.pos,
                  &frames.current.rot);
@@ -748,7 +748,7 @@ void btlCameraSetupActionGeometry(BtlAction* action, const RwV3d* first, const R
                     btlUnitGetSphereWorldCenter(unit, &center);
                     centerXZ.x = center.x;
                     centerXZ.y = center.z;
-                    distance = btlTargetAngleBetween(&fromXZ, &toXZ, &centerXZ, &projection);
+                    distance = btlTargetPointLineDistance(&fromXZ, &toXZ, &centerXZ, &projection);
                     distance -= unit->sphereRadius * unit->scale;
                     if ((fromXZ.x < projection.x || !(toXZ.x <= projection.x)) &&
                         (!(fromXZ.x <= projection.x) || toXZ.x < projection.x)) {
@@ -1322,7 +1322,7 @@ void btlCameraFrameAction(BtlCamera* camera, u32 closeView, s32 nearScale, s32 f
         candidate.y = sphereCenter.y + scaled.y;
         candidate.z = sphereCenter.z + scaled.z;
         candidate.y += 0.25f * (unit->height * unit->scale);
-        func_00280870(3, 0, 0, &maxY, 0, 1);
+        btlUnitGetGroupBounds(3, 0, 0, &maxY, 0, 1);
         scaled = frames[0].pos;
         if (maxY < scaled.y)
         {
@@ -1471,7 +1471,7 @@ void btlCameraFrameAction(BtlCamera* camera, u32 closeView, s32 nearScale, s32 f
         }
         else
         {
-            func_00280870((s32)btlTargetGetGenusMask(&camera->action->target) & 0xffff,
+            btlUnitGetGroupBounds((s32)btlTargetGetGenusMask(&camera->action->target) & 0xffff,
                          1, &targetCenter, 0, 0, 1);
         }
         btlTargetBlendVectors(&quaternion, &candidate, &targetCenter);
@@ -2048,7 +2048,7 @@ void btlCameraInitStateMoveTargetA(BtlCamera* camera)
     rayTo.y = pos.z;
     eyePt.x = eyeBase.x;
     eyePt.y = eyeZ;
-    ret = btlTargetAngleBetween(&rayFrom, &rayTo, &eyePt, &out);
+    ret = btlTargetPointLineDistance(&rayFrom, &rayTo, &eyePt, &out);
     dist = 0.0f + ret + framingScale * (unit->sphereRadius * unit->scale);
     pos.x = out.x;
     pos.y = eyeY;
@@ -2216,7 +2216,7 @@ u32 btlCameraSelectMode(BtlCamera* camera)
         {
             return 2;
         }
-        if (FUN_002d6370(commandId) == 0)
+        if (btlSkillIsPhysical(commandId) == 0)
         {
             return 2;
         }
@@ -2244,13 +2244,13 @@ u32 btlCameraSelectMode(BtlCamera* camera)
         {
             return 1;
         }
-        if (FUN_002d6370(commandId) != 0)
+        if (btlSkillIsPhysical(commandId) != 0)
         {
             return 4;
         }
         return 2;
     }
-    if (FUN_002d6370(commandId) == 0)
+    if (btlSkillIsPhysical(commandId) == 0)
     {
         return 3;
     }
@@ -2289,7 +2289,7 @@ void btlCameraFrameActionTargeting(BtlCamera* camera, s32 unused)
     FUN_002a4470(&frames[0], &camera->pose);
     unit = camera->action->unit;
     btlUnitGetSphereWorldCenter(unit, &unitCenter);
-    groupRadius = func_00280870(3, 1, &groupCenter, &top, 0, 0);
+    groupRadius = btlUnitGetGroupBounds(3, 1, &groupCenter, &top, 0, 0);
     if (FUN_002a3420(camera) != 0 || FUN_002a3380(camera) != 0) {
         persona = unit->personaUnit;
         if (persona != 0) {
@@ -3016,7 +3016,7 @@ void btlCameraFrameActionResult(BtlCamera* camera, int notify, int distinctPoses
         plane.eye.y = eye.z;
         projectedCenter.x = snapshotCenter.x;
         projectedCenter.y = snapshotCenter.z;
-        lineDistance = btlTargetAngleBetween(&plane.focus, &plane.eye, &projectedCenter, &projection);
+        lineDistance = btlTargetPointLineDistance(&plane.focus, &plane.eye, &projectedCenter, &projection);
         extentScale = lineDistance + frameRadius * radiusScale;
         eye.x = projection.x;
         eye.y = snapshotCenter.y + 0.25f * actorTop;
@@ -3087,7 +3087,7 @@ void btlCameraFrameActionResult(BtlCamera* camera, int notify, int distinctPoses
         plane.eye.y = eye.z;
         projectedCenter.x = snapshotCenter.x;
         projectedCenter.y = snapshotCenter.z;
-        lineDistance = btlTargetAngleBetween(&plane.focus, &plane.eye, &projectedCenter, &projection);
+        lineDistance = btlTargetPointLineDistance(&plane.focus, &plane.eye, &projectedCenter, &projection);
         targetExtent = lineDistance + targetExtent * (target->sphereRadius * target->scale);
         eye.x = projection.x;
         eye.y = snapshotCenter.y;
@@ -3189,7 +3189,7 @@ u32 btlCameraIsEnabled(B64CameraWork* work);
 
 
 
-/* Removing this loses func_002b7060 (MATCH nd0 -> MISMATCH nd81) - measured W161. */
+/* Removing this loses btlFormationSelectEnemyEntry (MATCH nd0 -> MISMATCH nd81) - measured W161. */
 
 
 
@@ -3291,7 +3291,7 @@ void func_002aa2b0(BtlCamera* camera, int notify, int distinctPoses)
         distance = (f32)0x113;
         actorCenter.y = 137.5f;
     }
-    groupRadius = func_00280870(2, 0, &groupCenter, &top, NULL, 1);
+    groupRadius = btlUnitGetGroupBounds(2, 0, &groupCenter, &top, NULL, 1);
     RtQuatTransformVectors(&direction, &gBtlAxisX, 1, &actor->rot);
     groupCenter.y = 0.5f * top;
     delta.x = actorCenter.x - groupCenter.x;
@@ -3749,7 +3749,7 @@ void func_002ab330(BtlCamera* camera, int notify, int distinctPoses)
         plane.eye.y = eye.z;
         projectedCenter.x = snapshotCenter.x;
         projectedCenter.y = snapshotCenter.z;
-        lineDistance = btlTargetAngleBetween(&plane.focus, &plane.eye, &projectedCenter, &projection);
+        lineDistance = btlTargetPointLineDistance(&plane.focus, &plane.eye, &projectedCenter, &projection);
         cameraDistance = 0.0f + lineDistance + resourceRadius * gBtlCameraResRadiusScale;
         if (cameraDistance < (f32)0x113) {
             cameraDistance = (f32)0x113;
@@ -3830,7 +3830,7 @@ void func_002ab330(BtlCamera* camera, int notify, int distinctPoses)
         plane.eye.y = eye.z;
         projectedCenter.x = snapshotCenter.x;
         projectedCenter.y = snapshotCenter.z;
-        lineDistance = btlTargetAngleBetween(&plane.focus, &plane.eye, &projectedCenter, &projection);
+        lineDistance = btlTargetPointLineDistance(&plane.focus, &plane.eye, &projectedCenter, &projection);
         {
         f32 distanceScale = 3.0f;
         cameraDistance = actorRadius * distanceScale + (0.0f + lineDistance);
@@ -3899,7 +3899,7 @@ void func_002ab330(BtlCamera* camera, int notify, int distinctPoses)
         plane.eye.y = eye.z;
         projectedCenter.x = snapshotCenter.x;
         projectedCenter.y = snapshotCenter.z;
-        lineDistance = btlTargetAngleBetween(&plane.focus, &plane.eye, &projectedCenter, &projection);
+        lineDistance = btlTargetPointLineDistance(&plane.focus, &plane.eye, &projectedCenter, &projection);
         cameraDistance = 0.0f + lineDistance + 1.5f * (targetUnit->sphereRadius * targetUnit->scale);
         eye.x = projection.x;
         eye.y = snapshotCenter.y;
@@ -4224,7 +4224,7 @@ void func_002ac920(BtlCamera* camera, s32 unused)
     geometry.eyeXZ.y = eye.z;
     baseXZ.x = basePosition.x;
     baseXZ.y = baseZ;
-    projDist = btlTargetAngleBetween(&geometry.focusXZ, &geometry.eyeXZ, &baseXZ, &projectionXZ);
+    projDist = btlTargetPointLineDistance(&geometry.focusXZ, &geometry.eyeXZ, &baseXZ, &projectionXZ);
     accumDist = projDist + radiusScale * (primaryUnit->sphereRadius * primaryUnit->scale);
     eye.x = projectionXZ.x;
     eye.y = unitY;
@@ -4331,13 +4331,13 @@ void func_002acf90(BtlCamera* camera, s32 unused)
         group = 3;
     }
     group = group & 0xFFFF;
-    groupRadius = func_00280870(group, 1, &groupCenter, &top, NULL, 0);
+    groupRadius = btlUnitGetGroupBounds(group, 1, &groupCenter, &top, NULL, 0);
     groupCenter.y = 0.75f * top;
     cameraDistance = groupRadius / tanf(gBtlCameraFovDefault * (0.5f * camera->fovRad));
     if (cameraDistance < 1000.0f) {
         cameraDistance = 1000.0f;
     }
-    func_00280870(group, 1, &optionCenter, NULL, NULL, 1);
+    btlUnitGetGroupBounds(group, 1, &optionCenter, NULL, NULL, 1);
     maxLen = 0.0f;
     for (i = 0; i < camera->action->target.targetedCount; i++) {
         entry = camera->action->target.targetedActions[i];
@@ -4660,7 +4660,7 @@ u32 func_002add10(BtlCamera* camera, u32 mode, BtlCameraKeyFrame* first, BtlCame
     f32 halfFov;
 
     FUN_002a4470(&frames[0], &camera->pose);
-    groupRadius = func_00280870(2, 0, &target, &distance, NULL, 1);
+    groupRadius = btlUnitGetGroupBounds(2, 0, &target, &distance, NULL, 1);
     target.y = 0.6f * distance;
     unit = camera->action->unit;
     scaledRadius = unit->sphereRadius * unit->scale;
@@ -4944,7 +4944,7 @@ void func_002ae740(BtlCamera* camera, int snapToTarget)
     unit = action->unit;
     found = btlFormationCurrentEntry(&action->selection);
     FUN_002a4470(&poses[0], &camera->pose);
-    distance = func_00280870(3, !FUN_002a3850(camera), &center, &top, &bottom, 1);
+    distance = btlUnitGetGroupBounds(3, !FUN_002a3850(camera), &center, &top, &bottom, 1);
     center.y = 0.0f + bottom + 0.5f * (top - bottom);
     distance = (0.95f * distance) / tanf(1.2f * (0.5f * camera->fovRad));
     btlUnitGetGridSphereCenter(unit, &gridCenter);
@@ -5148,7 +5148,7 @@ void func_002aef80(BtlCamera* camera, int snapToTarget)
     unit = action->unit;
     FUN_002a4470(&poses[0], &camera->pose);
     groupMask = 1 << found->unit->genus;
-    extent = func_00280870(groupMask, 1, &center, &top, &bottom, 1);
+    extent = btlUnitGetGroupBounds(groupMask, 1, &center, &top, &bottom, 1);
     btlUnitGetGridSphereCenter(unit, &unitPos);
     unitHeight = unit->height * unit->scale;
     radius = unit->sphereRadius * unit->scale;
@@ -5709,7 +5709,7 @@ void FUN_002b0280(BtlCamera* camera, float angleLimit, s32 reverse, s32 preserve
         plane.eye.y = eye.z;
         projectedCenter.x = center.x;
         projectedCenter.y = baseZ;
-        reach = btlTargetAngleBetween(&plane.focus, &plane.eye, &projectedCenter, &projection);
+        reach = btlTargetPointLineDistance(&plane.focus, &plane.eye, &projectedCenter, &projection);
         reach = reach + 2.0f * (actor->sphereRadius * actor->scale);
         eye.x = projection.x;
         eye.y = liftedY + 0.25f * (actor->height * actor->scale);
@@ -5764,7 +5764,7 @@ void FUN_002b0280(BtlCamera* camera, float angleLimit, s32 reverse, s32 preserve
         plane.eye.y = eye.z;
         projectedCenter.x = center.x;
         projectedCenter.y = baseZ;
-        reach = btlTargetAngleBetween(&plane.focus, &plane.eye, &projectedCenter, &projection);
+        reach = btlTargetPointLineDistance(&plane.focus, &plane.eye, &projectedCenter, &projection);
         reach = reach + 1.5f * (target->sphereRadius * target->scale);
         eye.x = projection.x;
         eye.y = baseY;
@@ -5822,7 +5822,7 @@ void FUN_002b0280(BtlCamera* camera, float angleLimit, s32 reverse, s32 preserve
             plane.eye.y = eye.z;
             projectedCenter.x = center.x;
             projectedCenter.y = baseZ;
-            btlTargetAngleBetween(&plane.focus, &plane.eye, &projectedCenter, &projection);
+            btlTargetPointLineDistance(&plane.focus, &plane.eye, &projectedCenter, &projection);
             eye.x = projection.x;
             eye.y = baseY + 0.6f * (viewUnit->height * viewUnit->scale);
             eye.z = projection.y;
@@ -6429,7 +6429,7 @@ void FUN_002b21f0(BtlCamera *camera, f32 duration, int initialize)
     geometry.eyeXZ.y = eye.z;
     baseXZ.x = basePosition.x;
     baseXZ.y = baseZ;
-    projectedRadius = btlTargetAngleBetween(&geometry.focusXZ, &geometry.eyeXZ, &baseXZ, &projectedXZ);
+    projectedRadius = btlTargetPointLineDistance(&geometry.focusXZ, &geometry.eyeXZ, &baseXZ, &projectedXZ);
     projectedRadius = projectedRadius + 0.0f + radiusFactor * (selectedUnit->sphereRadius * selectedUnit->scale);
     eye.x = projectedXZ.x;
     eye.y = baseY;
@@ -6472,7 +6472,7 @@ void btlCameraInitStateAttackDownE(BtlCamera *camera)
   if (result == -1) {
     result = 4;
   }
-  frames = func_002835e0(camera->action->unit, (u16)result, 1.0f);
+  frames = btlUnitGetAnimFrameCount(camera->action->unit, (u16)result, 1.0f);
   camera->phaseFrames = frames;
   camera->phaseTarget = camera->action->target.targetedActions[0];
   camera->phaseTimer = 0;
@@ -6635,7 +6635,7 @@ void btlCameraInitStateAttackSlip(void *arg0)
     scratch.to.y = scratch.endpoint.z;
     scratch.eye2.x = scratch.targetCenter.x;
     scratch.eye2.y = scratch.targetCenter.z;
-    distance = btlTargetAngleBetween(&scratch.from, &scratch.to, &scratch.eye2, NULL);
+    distance = btlTargetPointLineDistance(&scratch.from, &scratch.to, &scratch.eye2, NULL);
     if (genus == UNIT_GENUS_PC)
     {
         radius = (radius > 100.0f) ? radius : 100.0f;
@@ -6706,7 +6706,7 @@ void btlCameraFrameSlerpTarget(BtlCamera* camera, BtlCameraCurveFrame* frame)
   f32 curve;
   f32 poly;
   f32 product;
-  ratio = func_00280870(3, 1, &work.helper, &work.result, &work.unkB8, 1);
+  ratio = btlUnitGetGroupBounds(3, 1, &work.helper, &work.result, &work.unkB8, 1);
   initial = ratio / FUN_0052e930(gBtlCameraFovDefault * (0.5f * camera->fovRad));
   work.output[0] = 0.0f;
   work.output[1] = work.result;
@@ -6824,7 +6824,7 @@ void btlCameraInitStateReset(BtlCamera* camera)
     {
         unit = gBtl->actionList.head->unit;
     }
-    distance = func_00280870(3, 1, &scratch.target, &height, 0, 1);
+    distance = btlUnitGetGroupBounds(3, 1, &scratch.target, &height, 0, 1);
     btlUnitGetGridSphereCenter(unit, &scratch.pos);
     scratch.target.y = 0.0f;
     scratch.pos.y = 0.0f;
@@ -6913,8 +6913,8 @@ void btlCameraInitStateEncount(BtlCamera* camera)
     } work;
 
     unit = gBtl->actionList.head->unit;
-    firstScale = func_00280870(3, 0, 0, &work.scalar, 0, 1);
-    func_00280870(2, 0, &work.base, 0, 0, 1);
+    firstScale = btlUnitGetGroupBounds(3, 0, 0, &work.scalar, 0, 1);
+    btlUnitGetGroupBounds(2, 0, &work.base, 0, 0, 1);
     work.base.y = 0.5f * work.scalar;
     btlUnitGetGridSphereCenter(unit, &work.center);
     work.center.y = work.center.y + 0.75f * (unit->height * unit->scale);
@@ -7139,7 +7139,7 @@ void btlCameraInitStateOrder(BtlCamera* camera)
 
   unit = camera->action->unit;
   FUN_002a4470(&scratch.matrix, &camera->pose);
-  scale = func_00280870(3, 1, &scratch.endpoint, &scratch.halfB, &scratch.halfA, 1);
+  scale = btlUnitGetGroupBounds(3, 1, &scratch.endpoint, &scratch.halfB, &scratch.halfA, 1);
   midpoint = scratch.halfB - scratch.halfA;
   scratch.endpoint.y = midpoint * 0.5f + scratch.halfA;
   scale = scale / tanf(gBtlCameraFovDefault * (camera->fovRad * 0.5f));
@@ -7508,7 +7508,7 @@ void FUN_002b4db0(BtlCamera* camera, f32 scaleFactor)
     RwV3d focus;
     u8 pad_7c[4];
   } scratch;
-  scale = (float)func_00280870(3,0,&scratch.focus,0,0,1);
+  scale = (float)btlUnitGetGroupBounds(3,0,&scratch.focus,0,0,1);
   scratch.focus.y = 0.0f;
   RwMatrixRotate(&scratch.matrix,&gBtlAxisX,-17.5f,0);
   RwMatrixRotate(&scratch.matrix,&gBtlAxisY,camera->focus.position.x,2);
@@ -7563,7 +7563,7 @@ void btlCameraInitStateEscape(int cameraAddress)
   camera = (BtlCamera*)cameraAddress;
   unit = camera->action->unit;
   FUN_002a4470(&pkt.out, &camera->pose);
-  scale = func_00280870(3,1,&mat,0,0,1);
+  scale = btlUnitGetGroupBounds(3,1,&mat,0,0,1);
   mat.y = 0.0f;
   btlUnitGetGridSphereCenter(unit,&pos);
   pos.y = pos.y + 0.8f * (unit->height * unit->scale);
@@ -7766,7 +7766,7 @@ void btlCameraInitStateAll(BtlCamera* camera)
     BtlCameraCurveFrame poses[2];
 
     unit = gBtl->actionList.head->unit;
-    radius = func_00280870(3, 1, &work.source, NULL, NULL, 1);
+    radius = btlUnitGetGroupBounds(3, 1, &work.source, NULL, NULL, 1);
     if (radius < 550.0f) {
         radius = 550.0f;
     }
@@ -7893,7 +7893,7 @@ void btlCameraInitStateEnemyAll(BtlCamera* camera)
     f32 temp_e4;
 
     work = gBtl->actionList.head->unit;
-    var_f21 = func_00280870(2, 1, &stack.partyCenter, 0, 0, 1);
+    var_f21 = btlUnitGetGroupBounds(2, 1, &stack.partyCenter, 0, 0, 1);
     btlUnitGetGridSphereCenter(work, &stack.actorCenter);
     sp100 = stack.actorCenter.x - stack.partyCenter.x;
     sp104 = stack.actorCenter.y - stack.partyCenter.y;
@@ -8196,7 +8196,7 @@ u32 FUN_002b64d0(BtlCamera* camera, B64CameraWork* work)
                 }
                 else
                 {
-                    func_00280200(unit, (s16*)geometry, &position);
+                    btlUnitModelOffsetToWorld(unit, (s16*)geometry, &position);
                     RtQuatTransformVectors(&dir, &gBtlAxisNegZ, 1, &rotation);
                     unitScale = unit->scale;
                     length = (f32)geometry->radius * unitScale;

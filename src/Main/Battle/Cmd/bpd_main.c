@@ -131,7 +131,7 @@ void bpdUpdate(void)
                         entry->id = unit->id;
                         entry->x = layout.screen.x;
                         entry->y = layout.screen.y;
-                        entry->alpha = (f32)btlUnit0027f930(unit)->a / 255.0f;
+                        entry->alpha = (f32)btlUnitGetDrawColor(unit)->a / 255.0f;
                         count++;
                     }
                 }

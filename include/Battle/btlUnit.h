@@ -69,7 +69,7 @@ typedef struct BtlUnitGauge
 // 10 bytes. One animation entry in a per-actor model table.
 typedef struct BtlUnitAnimInfo
 {
-    s16 unk_0;
+    s16 frameCount; // 0x00. Animation length in frames: btlUnitGetAnimFrameCount divides it by scale * speedPercent / 100; the hold-at-end animations (animFlags 4) copy it to unk_9da
     s16 speedPercent;
     s16 unk_4;
     s16 unk_6;
@@ -135,13 +135,13 @@ struct BtlUnit
     BtlTargetObstacle obstacle;   // 0x4fc. Footprint used by the party path search
     u16 animFlags;                // 0x9cc. Animation flags: 1 set while the resistance-nullified animation packet runs, 2 freeze (speed 0), 4 hold at the end frame btlUnitAnimate sets up for animations 7 and 15 (unk_9da/unk_9dc), 8 skip the automatic move animation this frame
     u16 currentAnimId;            // 0x9ce. Logical animation ID, before model-slot mapping
-    u16 animMode;                 // 0x9d0. Mode of the last btlUnitAnimate call; func_002826d0 switches on it: 0 back to idleAnimId when the animation ends, 3 hold the last frame, 4 to 7 chain to animation 13, 15, 24 or 25
+    u16 animMode;                 // 0x9d0. Mode of the last btlUnitAnimate call; btlUnitUpdateAnimation switches on it: 0 back to idleAnimId when the animation ends, 3 hold the last frame, 4 to 7 chain to animation 13, 15, 24 or 25
     f32 animSpeed;                // 0x9d4. Playback speed of the current animation (btlUnitAnimate: speed * the table entry's speedPercent / 100)
     u16 animCount;                // 0x9d8. Entries of the animations table, the bound of every animations[] access (0x1a party leader, 0x17 party, 0x13 enemy, 6 persona; btlUnitInitFromCharId)
     s16 unk_9da;                  // 0x9da
     s16 unk_9dc;                  // 0x9dc
     u8 unkData6b[0x02];
-    s16 idleAnimId;               // 0x9e0. Animation the unit returns to when a one-shot animation ends; func_002831c0 picks it from the unit's state (0 normal, 3 bad status, 9 down, 0x11 low HP, 0x12 dead)
+    s16 idleAnimId;               // 0x9e0. Animation the unit returns to when a one-shot animation ends; btlUnitUpdateIdleAnimFromStatus picks it from the unit's state (0 normal, 3 bad status, 9 down, 0x11 low HP, 0x12 dead)
     s16 unk_9e2;                  // 0x9e2
     f32 idleAnimSpeed;            // 0x9e4. Speed idleAnimId is replayed at (the speed argument of btlUnitAnimate)
     s8 idleAnimMode;              // 0x9e8. Mode idleAnimId is replayed with (the mode argument of btlUnitAnimate)
@@ -305,7 +305,7 @@ extern BtlCharRecord* gBtlCharRecords;
 extern RwV3d gZeroVector3; // 00957180, zero-initialized BSS
 
 void btlUnitSetPos(BtlUnit* unit, const RwV3d* pos);
-void func_00283c50(f32 speed, BtlUnit* unit);
+void btlUnitSetAnimSpeed(f32 speed, BtlUnit* unit);
 void btlUnitSetRot(BtlUnit* unit, const RtQuat* rot);
 void btlUnitSetRotFromMat(BtlUnit* unit, const RwMatrix* mat);
 void btlUnitSetScale(BtlUnit* unit, f32 scale);
@@ -317,69 +317,69 @@ void btlUnitGetSphereWorldCenter(BtlUnit* unit, RwV3d* dst);
 void btlUnitFaceTarget(BtlUnit* unit, const RwV3d* target);
 void btlUnit002880e0(BtlUnit* unit, u16 value);
 void btlUnitGetGridSphereCenter(BtlUnit* unit, RwV3d* dst);
-s16 btlUnit00282c30(BtlUnit* unit);
-f32 func_00280870(u32 genus, u32 unused, RwV3d* center, f32* radius, f32* extent, u32 count);
+s16 btlUnitGetCurrentAnimId(BtlUnit* unit);
+f32 btlUnitGetGroupBounds(u32 genusMask, u32 excludedFlags3, RwV3d* outCenter, f32* outTop, f32* outBottom, u32 options);
 void btlUnitComputePlacement(BtlUnit* unit, BtlUnit* source, BtlUnit* target, s32 tableIndex, RwV3d* position, RtQuat* rotationOut, s32 mode);
 u32 btlUnitIsMoving(BtlUnit* unit);
 void btlUnitStopMoving(BtlUnit* unit);
 void btlUnitStopRotating(BtlUnit* unit);
 BtlUnit* btlUnitCreate(u8 genus);
-u32 btlUnit00282c60(BtlUnit* unit);
+u32 btlUnitIsPlayingIdleAnim(BtlUnit* unit);
 void btlUnitAnimate(BtlUnit* unit, s16 id, u16 blendFrameCount, f32 speed, u16 mode);
-void func_002831c0(BtlUnit* unit, u16 blendFrameCount);
+void btlUnitUpdateIdleAnimFromStatus(BtlUnit* unit, u16 blendFrameCount);
 void btlUnitSetRandomAnimFrame(BtlUnit* unit);
-void FUN_00287490(BtlUnit* unit);
-void FUN_002878d0(BtlUnit* unit);
+void btlUnitShowModel(BtlUnit* unit);
+void btlUnitRelease(BtlUnit* unit);
 void FUN_00287b20(BtlUnit* unit, u16 event);
-struct BtlAction* FUN_00289650(u16 mode, u16 charId, void* data);
+struct BtlAction* btlActionCreateWithUnit(u16 kind, u16 charId, void* datUnit);
 s16 btlUnitGetAnimFrame(BtlUnit* unit);
 s16 func_002fb860(BtlUnit* unit, u16 id);
-s16 func_002835e0(BtlUnit* unit, u16 id, f32 scale);
+s16 btlUnitGetAnimFrameCount(BtlUnit* unit, u16 id, f32 scale);
 u32 btlUnitGetPersonaAlphaColor(BtlUnit* unit);
-s16 func_00283a70(BtlUnit* unit, u16 id);
+s16 btlUnitGetAnimBlendFrames(BtlUnit* unit, u16 id);
 s16 func_00283750(BtlUnit* unit, u16 id, f32 scale);
-s16 func_002838d0(BtlUnit* unit, u16 id, f32 scale);
-BtlPacket* btlUnit00284d80(BtlUnit* unit, s16 frame);
+s16 btlUnitGetModelAnimFrameCount(BtlUnit* unit, u16 id, f32 scale);
+BtlPacket* btlUnitCreateSetAnimFramePacket(BtlUnit* unit, s16 frame);
 void btlUnitInitFromCharId(BtlUnit* unit, u32 id);
 void btlUnitInitPersona(BtlUnit* unit, u32 personaId);
 BtlUnit* btlUnitFindByGenusAndCharId(u16 genus, u16 charId);
 BtlUnit* btlUnitFindFromId(u16 id);
 
 BtlPacket* btlUnitCreateAnimPacket(BtlUnit* unit, s16 id, u16 blendFrameCount, f32 speed, u16 mode);
-BtlPacket* btlUnit00284c90(BtlUnit* unit);
+BtlPacket* btlUnitCreateWaitIdleAnimPacket(BtlUnit* unit);
 BtlPacket* btlUnitCreateResourceLoadPacket(BtlUnit* unit, u16 id, u16 flags);
-BtlPacket* btlUnit00285e50(BtlUnit* unit);
-BtlPacket* btlUnit00285f20(BtlUnit* unit);
+BtlPacket* btlUnitCreateShowPacket(BtlUnit* unit);
+BtlPacket* btlUnitCreateHidePacket(BtlUnit* unit);
 BtlPacket* btlUnitCreateMovePacket(BtlUnit* unit, const RwV3d* targetPos, f32 speed, u32 flags);
 BtlPacket* btlUnitCreateRotatePacket(BtlUnit* unit, const RwV3d* rot, u32 flags);
 BtlPacket* btlUnitCreateMoveToUnitPacket(BtlUnit* unit, BtlUnit* targetUnit, f32 distance, f32 speed, u32 flags);
 BtlPacket* btlUnitCreateRotateTowardUnitPacket(BtlUnit* unit, BtlUnit* targetUnit, u32 flags);
-BtlPacket* btlUnit00286320(BtlUnit* unit);
+BtlPacket* btlUnitCreateClearEffectFlagsPacket(BtlUnit* unit);
 BtlPacket* btlUnitCreateLookAtPacket(BtlUnit* unit, const RwV3d* targetPos, u16 flags);
 BtlPacket* btlUnitCreateModelPacket(BtlUnit* unit, u16 id, u16 flags);
 BtlPacket* btlUnitCreateLookAtUnitPacket(BtlUnit* unit, BtlUnit* targetUnit, u16 flags);
 BtlPacket* btlUnitCreateLookAtDeactivatePacket(BtlUnit* unit, u16 flags);
 BtlPacket* btlUnitCreatePosRotColPacket(BtlUnit* unit, const RwV3d* pos, const RtQuat* rot, const RwRGBA* col);
 void btlUnitDrawAll(void);
-void btlUnit00286540(void);
-void btlAction002891e0(void);
-void FUN_00287510(BtlUnit* unit);
-void FUN_00287ea0(BtlUnit* unit);
-void FUN_00288110(BtlUnit* unit);
-void func_00280580(BtlUnit* unit, RwV3d* out);
+void btlUnitUpdateAll(void);
+void btlUnitDrawFrontModels(void);
+void btlUnitHideModel(BtlUnit* unit);
+void btlUnitUpdateLookAt(BtlUnit* unit);
+void btlUnitDisableLookAt(BtlUnit* unit);
+void btlUnitGetModelCenterWorld(BtlUnit* unit, RwV3d* out);
 void btlUnitGetStatusMarkerPoint(BtlUnit* unit, RwV3d* outPosition);
-RwRGBA* btlUnit0027f930(BtlUnit* unit);
+RwRGBA* btlUnitGetDrawColor(BtlUnit* unit);
 void btlUnitGetSphereCenterTowardTarget(BtlUnit* unit, BtlUnit* target, RwV3d* outPosition);
 void btlUnitGetGridSphereCenterTowardTarget(BtlUnit* unit, BtlUnit* target, RwV3d* outPosition);
-f32 func_002812d0(BtlUnit* unit, BtlUnit* target, u16 id);
-void func_00280200(BtlUnit* unit, const s16* offset, RwV3d* out);
+f32 btlUnitGetAnimReach(BtlUnit* unit, BtlUnit* target, u16 id);
+void btlUnitModelOffsetToWorld(BtlUnit* unit, const s16* offset, RwV3d* out);
 BtlPacket* btlUnitCreateBackstepPacket(BtlUnit* unit, u16 blendFrameCount);
 void FUN_00287cf0(BtlUnit* unit, u16 mode);
-const BtlActorGeometry* FUN_00288da0(BtlUnit* unit, u16 mode);
-u32 btlUnit00287580(BtlUnit* unit);
+const BtlActorGeometry* btlUnitGetActorGeometry(BtlUnit* unit, u16 mode);
+u32 btlUnitIsModelShown(BtlUnit* unit);
 void func_00280390(BtlUnit* unit, BtlUnit* target, RwV3d* out);
 void btlUnitGetAnimBoundsWorldCenter(BtlUnit* unit, RwV3d* outPosition);
 
-BtlPacket* btlUnit002843e0(BtlUnit* unit, u16 frame);
+BtlPacket* btlUnitCreateReturnToIdleAnimPacket(BtlUnit* unit, u16 frame);
 
 #endif

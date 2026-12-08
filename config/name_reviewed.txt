@@ -95,7 +95,7 @@ btlUnitGetHudAnchor 002806d0 right high honesty-1
 btlUnitDestroyAnimPacket 002841e0 right high honesty-1
 btlUnitInitAnimBlendPacket 00284df0 right high honesty-1
 btlUnitInitColorFadePacket 00285860 right high honesty-1
-btlUnitUpdate00285f20Packet 00285ed0 right medium honesty-1
+btlUnitUpdateHidePacket 00285ed0 right medium honesty-1
 btlActionUpdateStateTarget 0028c590 right high honesty-1
 btlActionUpdateStateSkill 00290be0 right high honesty-1
 btlOrderGetUnitByIdx 0029ada0 right high honesty-1
@@ -130,7 +130,7 @@ btlTargetVectorDistance 002d1ed0 wrong low namerev1 -> btlTargetGetHorizontalDis
 btlTargetHitPacketAddUnitRef 002d80f0 right high honesty-1
 btlReleaseSoundBank 002db980 right medium honesty-1
 btlSoundPlayBgm 002dcd30 right high honesty-1
-btlSoundCreateWaitPacket 002e2a10 wrong medium namerev1 -> btlSoundCreateVoiceLoadPacket
+btlVoiceCreateLoadPacket 002e2a10 right high w1rev-core
 btlVoiceUpdatePerEfect2Packet 002e3b20 partly low honesty-1
 btlBossCameraUpdateStateAttackShort 002e71c0 right medium honesty-1
 btlBossCameraInitStateEnemyAll 002e8f40 right medium honesty-1

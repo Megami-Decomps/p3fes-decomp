@@ -249,7 +249,7 @@ void btlFormation002bf990(void);
 void btlFormation002bf9a0(void);
 void btlEffectHandleSetFormationId(BtlEffectHandle* handle, s16 value);
 s16 btlEffectHandleGetFormationId(BtlEffectHandle* handle);
-/* Old-style on purpose, split between its two sides: btlUnit00286540 passes the unit's RwRGBA draw colour by value (an unaligned word
+/* Old-style on purpose, split between its two sides: btlUnitUpdateAll passes the unit's RwRGBA draw colour by value (an unaligned word
  * load, lwr/lwl at 0x0028739c), while the definition at 0x002bbf80 masks register $a1 as a u32 (it matches only with a u32 parameter;
  * an RwRGBA parameter is spilled and measures 3 to 5 instructions off). No prototype contradicts either side. */
 void btlEffectHandleSetAlphaColor();

@@ -45,7 +45,7 @@ s32 datCalcGetBuffLevel(DatUnit* unit, u32 buffIndex);
 extern void* FUN_004e3630(void);
 
 extern u32 func_002f6ab0(BtlAction* action);
-extern void func_002d3fe0(BtlUnit* unit);
+extern void btlTargetRemoveUnitObstacle(BtlUnit* unit);
 typedef struct BtlBossAnimRecord
 {
     u16 unk_0;
@@ -266,7 +266,7 @@ s16 func_002f8fd0(BtlUnit* unit, s16 command)
         } else {
             switch (unit->charId) {
             case CHAR_LOVERS:
-                if (FUN_002d6370(command) != 0) {
+                if (btlSkillIsPhysical(command) != 0) {
                     animation = 0x18;
                     break;
                 }
@@ -1128,11 +1128,11 @@ void btlBossOnUnitLoad(void)
             switch (unit->charId)
             {
             case 0xf2:
-                func_002d3fe0(unit);
-                func_002831c0(unit, 0);
+                btlTargetRemoveUnitObstacle(unit);
+                btlUnitUpdateIdleAnimFromStatus(unit, 0);
                 resumeMode = unit->idleAnimMode;
                 btlUnitAnimate(unit, unit->idleAnimId, 0, unit->idleAnimSpeed, resumeMode);
-                FUN_00287510(unit);
+                btlUnitHideModel(unit);
                 btlUnitSetPos(unit, &gZeroVector3);
                 break;
             }
@@ -2213,7 +2213,7 @@ struct BtlFormationState* func_002fd160(BtlAction* action)
     return result;
 }
 
-/* skillId, outcome, hitKind and options are never read: the call at 002d6c74 (func_002d6620) sets $a2..$a5 as well. */
+/* skillId, outcome, hitKind and options are never read: the call at 002d6c74 (btlTargetCalcActionResults) sets $a2..$a5 as well. */
 // FUN_002FD220
 u32 FUN_002fd220(BtlAction* action, BtlAction* target, u16 skillId, u16 outcome, u16 hitKind, u32 options)
 {
@@ -2821,7 +2821,7 @@ u32 FUN_002fdfe0(int cameraAddress)
         targetAction = action->target.targetedActions[0];
         if (targetAction != NULL &&
             action->target.targetedCount == 1 &&
-            FUN_002d6370((s16)action->target.specificId) == 1 &&
+            btlSkillIsPhysical((s16)action->target.specificId) == 1 &&
             datCalcIsWeaponSkill(camera->action->target.specificId) == 0 &&
             targetAction->unit->genus == UNIT_GENUS_EC &&
             targetAction->unit->charId == CHAR_EREBUS)

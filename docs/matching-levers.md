@@ -908,7 +908,7 @@ shows ours sharing one `ETYPCON` temporary (`@780 = entryIndex` at the compare, 
 convert to the same type, so they are one expression; retail's second conversion is to a different type (unsigned), so it is a different expression and
 is recomputed. A cast at the index (`D_00694F10[(u32)entryIndex]`) measures 0 but is a steering cast; the plain-C reason is an accessor with an
 unsigned parameter, `static inline const BtlFormationEntry* btlFormationEntryAt(u32 index) { return &D_00694F10[index]; }`, which the unit's other
-row readers (the row search loops, `FUN_002b77c0`) share: the `s16` converts to `u32` at the call (`FUN_002b71e0` 8 edits -> 0, `btlFormation.c`).
+row readers (the row search loops, `FUN_002b77c0`) share: the `s16` converts to `u32` at the call (`btlFormationPlaceUnits` 8 edits -> 0, `btlFormation.c`).
 Check this when a Residual says "retail narrows again after the call" or "the compare's temporary is not kept". The accessor needs real second users
 (E.1 helper rule); a `u16` parameter is a different conversion (`andi`, 4 edits there).
 
@@ -968,7 +968,7 @@ array, an array member inside the struct) emits `addu scaled, base`; a zero disp
 (`es = t->entries; es += i; clip = es->rtAnim;`, or `es = es + i`) emits `addu base, scaled` whatever the displacement of the final access** (base evaluated first as
 well). Retail's `addu base, scaled` where the typed subscript gives the other order is therefore a pointer local that is stepped to the element and then read.
 The pointer must be a pointer to the element type with a zero displacement of its own (`es = table->entries`, not the address of an array member: that costs an
-extra `addiu` for the member offset, as `btlUnit00286540`'s weapon loop shows). Measured: `func_00318b90` (`mdlManager.c`, nd 1 -> 0: `childEntries = childTable->entries;
+extra `addiu` for the member offset, as `btlUnitUpdateAll`'s weapon loop shows). Measured: `func_00318b90` (`mdlManager.c`, nd 1 -> 0: `childEntries = childTable->entries;
 childEntries += childIndex; clip = childEntries->rtAnim;`). Not a fix for `FUN_00403760` (`fclShopMisc.c`), where the same pointer-step form puts the order right but
 changes the standalone bytes of a function that already matches.
 
@@ -1237,7 +1237,7 @@ retail shows neither, it is a floor: a bare self-assignment is a self-cancelling
 (project ruling; `002b7c50` rests at 11 edits with the measurements in its Residual).
 
 **The recipe that closes most of these: give the looked-up value its own variable and assign the result variable in every arm.**
-`special = func_002fc410(unit); if (special != NULL) { result = special; } else { result = <table entry>; }` (`FUN_00288da0`, btlUnit.c,
+`special = func_002fc410(unit); if (special != NULL) { result = special; } else { result = <table entry>; }` (`btlUnitGetActorGeometry`, btlUnit.c,
 nd 43 -> 0: the Residual had read retail's `jal; beqz BODY; nop; b END` as "a one-case switch on a pointer"); `next = resource->next; if (next
 == NULL) { if (type == 3) { resource = head(1); ... } else { resource = next; } } else { resource = next; }` (`FUN_0037b5d0`, mt_evtMenu.c, 18
 edits -> 0: its "three unconditional jumps" were one real arm exit and one stub per copy). The test-and-overwrite form on one variable
@@ -1494,7 +1494,7 @@ Run with `tools/fndiff.py` and `tools/verify.py` (file-level status counts befor
 | `FUN_00154F70`, `FUN_00155710`, `FUN_00156140`, `FUN_00156E80`, `FUN_00159900` (`h_camp.c`) | E.5 accessor `campMenuItemAt(items, i)` (one helper, five functions; the settle check re-forms the address after the draw callback) | **MATCH**; a second element pointer at the check scored nd 70 (CSE with the loop's pointer) |
 | mdlEffect geometry-block constructors | allocation result in `$v0` for the header stores, copy in `$s` | Flat aliases give nd 2-3 (M.1). The real enclosing allocation type closes the rotating and radial flash trio without a chained assignment. The remaining variants need their own measured layouts. |
 | `func_001ce880` (`k_unit.c`) | E.7 first-access pointer | the `addu` closes, but retail's `sltu $v1,$zero,$a1; beqz` needs the boolean re-normalised (`active = active != 0` or `if (active ? 1 : 0)`, both banned); an inline `IsLoaded` helper and the value form `active = a && b` score nd 130. Kept NONMATCHING |
-| `func_002D8680` (`btlTarget.c`), `FUN_002e2630` (`btlSound.c`), `func_0018f190` (`h_memcard.c`) | shared exit blocks read as switch layout (D.4/D.5): `case 0` written before `case 1` (retail tests 1 first); a switch arm that only `return`s plus a fall-out `return -1`; the main work inside `case 1:` of the status switch with `return status` after it | **MATCH**; the demoted nested-`if` forms scored nd 1-12 |
+| `func_002D8680` (`btlTarget.c`), `btlVoiceSelectPersonaChange` (`btlSound.c`), `func_0018f190` (`h_memcard.c`) | shared exit blocks read as switch layout (D.4/D.5): `case 0` written before `case 1` (retail tests 1 first); a switch arm that only `return`s plus a fall-out `return -1`; the main work inside `case 1:` of the status switch with `return status` after it | **MATCH**; the demoted nested-`if` forms scored nd 1-12 |
 | `FUN_002fd660` (`btlBoss.c`) | C.5 via inlined callees: encounters 0x1a4/0x1b4 run the same "boss unit still up" loop that 0x1a0/0x1a8 call out of line (`func_002e97e0`, `func_002ef9d0`); as `static inline` siblings the inner `return 0` lands on the copy-to-`result` block that retail keeps | **MATCH** (the inline `return` keeps the unthreaded block; the written-out loops threaded it, nd 2) |
 | `FUN_0036e260` (`mt_evtMain.c`) | D.1 arm placement: `else if (flag != 0 && call() != 1) result = 0; else result = -1;` puts the `-1` block last as retail does | **MATCH** (the `||` form with `-1` first scored nd 10) |
 | RwCalloc size family (`func_001d7260`, `func_001b8b40`, `func_001e6d50`, `func_001e7290`) | C.3 hoist of the size argument | not closed. Retail loads the size ahead of the constant count for `RwCalloc` *and* ahead of the destination for the following `memcpy`, so the size is a converted expression in both calls. `HCdvd.fileSize` as `s32` takes `func_001b8b40` nd 8 -> 1 and the three `k_data` pack loaders 36 -> 18, but loses `K_Data_CreateFldBaseMdl` (MATCH; it passes `fileSize` to `mdlCreateFromRmdMemory` unconverted) and worsens `k_fldCamera`/`k_vpad`, whose local `memcpy` declarations take `s32`. `(s32)` casts at both call sites match `func_001d7260` (nd 0) but are steering casts on a `u32` value; not landed. The field's real type and the `memcpy`/`RwCalloc` size types have to be settled together |
@@ -2105,12 +2105,12 @@ Measured with `tools/probe_subs.py` and landed on `tools/verify.py` MATCH, plaus
   entries at `0x9830` indexed `[id - 4]`: `extern s16 gp0xffff9830[3]; return gp0xffff9830[id - 4];` folds the `-8` into the gp displacement.
   Non-`const` (a `const` array goes to rodata and is absolute). Check the first element's real address before declaring a size.
 - **Inlined helpers with early returns reproduce retail's shared-exit shape.** `daddu $v1,$zero,$zero; b END` per return path and one `li $v1,1` fall-through is
-  the signature of an inlined function with several `return`s: `func_002831c0` (`btlUnitAnimPending`, two users), `func_0031b4a0`
+  the signature of an inlined function with several `return`s: `btlUnitUpdateIdleAnimFromStatus` (`btlUnitAnimPending`, two users), `func_0031b4a0`
   (`mdlNpcRemapModel`: loop exit and early `return to` merge in one register), `FUN_002db480`'s `mdlCueIsStreamedOnly`, `hsfdAllocEntry` (`b` to the exit after
   `memset`, `entry = NULL` on loop exit). Write the early returns; a `result` variable or nested ifs collapses the exits.
-- **Make a same-file callee inlinable with `#pragma auto_inline on` at the *callee*, scoped by push/pop** (`btlUnit00282c60` into `func_002831c0`, measured note
+- **Make a same-file callee inlinable with `#pragma auto_inline on` at the *callee*, scoped by push/pop** (`btlUnitIsPlayingIdleAnim` into `btlUnitUpdateIdleAnimFromStatus`, measured note
   above the pragma); the pragma at the caller does nothing. A whole-unit `-inline auto` is needed only when retail inlines several callees
-  (`bcm_main.c`: `FUN_00201AF0` into two functions; `btlEfficacy.c`: `FUN_002d7890` into `FUN_002d79a0`, the other 62 MATCH functions unchanged).
+  (`bcm_main.c`: `FUN_00201AF0` into two functions; `btlEfficacy.c`: `btlTargetKillOrEndureUnit` into `btlTargetUpdateResultPacket`, the other 62 MATCH functions unchanged).
   Retail with both a standalone function and an expanded copy of it (two jump tables): `datCalcIsSpecialItem` (`FUN_00308860`) into `FUN_00308a80`, scoped
   `#pragma auto_inline on` at the callee (same shape: `FUN_00308fd0` into `FUN_0030b9a0`, `FUN_00306510` into `FUN_00306bc0` and `FUN_003068d0`, `datCalcChkBadStatus` into
   `FUN_003068d0`; the tell is the callee's own assert/guard appearing twice in the caller, or a `sltu` boolean from a `(x & y) != 0` helper); `-inline auto` on `datCalc.c` loses `FUN_00301690`, `FUN_00302c50` and `FUN_00302d40`. A non-static `inline` keyword keeps the
@@ -2148,7 +2148,7 @@ Measured with `tools/probe_subs.py` and landed on `tools/verify.py` MATCH, plaus
   had the roles wrong in its Ghidra form; `(f32)rec->scale / 100.0f` is the unsigned-convert idiom, not a `* 2.0f`).
 - **`~flags & mask` and `K_ASSERT`.** `K_ASSERT((~work->loadedFlags & 4) != 0, ...)` (a `nor`) and `if (~request->flags & 1) continue;` are what retail's `not; andi; bnez` is
   (`gc_res.c`, `bcm_main.c`, `bcm_panel.c`).
-- **`__FILE__` as `K_ASSERT`.** `K_Assert((const char*)DAT_00697880 + 0x60, n)` was `__FILE__` in the unit's own rodata: `K_ASSERT(cond, n)` (`FUN_002d7560`).
+- **`__FILE__` as `K_ASSERT`.** `K_Assert((const char*)DAT_00697880 + 0x60, n)` was `__FILE__` in the unit's own rodata: `K_ASSERT(cond, n)` (`btlTargetAddEnemyRewards`).
 - **Narrowing a call result into a `u8`/`u16` local** (`u8 roll = datCalcRand(100); if (roll < chance)`, `u16 mode = flags >> 8`) is the natural spelling of retail's `andi 0xff` + signed compare,
   where a cast is a steering cast.
 - **Arm-scoped locals fix the frame.** Four near-identical arms that each declare their own `RtQuat`/`RwV3d` give retail's 0x10 larger frame and the per-arm stack offsets

@@ -38,7 +38,7 @@ typedef struct BtlEnemyActorRecord
 typedef char BtlEnemyActorRecordSizeCheck[(sizeof(BtlEnemyActorRecord) == 0xe8) ? 1 : -1];
 
 // 0x128 bytes. Player record, indexed by held-weapon type (gp-relative table pointer gBtlPlayerActorRecords); scenario mode fills slot 7
-// (0x818 = 7 * 0x128) from party record 3 (func_0027df20).
+// (0x818 = 7 * 0x128) from party record 3 (btlInitAnswerPlayerRecord).
 typedef struct BtlPlayerActorRecord
 {
     BtlActorGeometry geometry; // 0x00

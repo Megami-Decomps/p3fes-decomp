@@ -59,7 +59,7 @@ typedef struct BtlPreloadEntry
 typedef struct BtlTargetActionWork
 {
     BtlAction* action; // 0x00
-    u16 command;       // 0x04
+    u16 eventId;       // 0x04. Sound-record event id: btlSoundRequestRecord selects the record index with it
     u16 pad_06;        // 0x06
     s32 argument;      // 0x08. First argument of the action handler
     s32 argument2;     // 0x0c. Second argument of the action handler
@@ -262,7 +262,7 @@ typedef struct BtlTargetNeighborWorld {
 #pragma opt_loop_invariants on
 #pragma opt_loop_invariants off
 
-/* Removing this loses FUN_002d5f50 (MATCH nd0 -> MISMATCH nd1) - measured W161. */
+/* Removing this loses btlActionAnyTargetRepelled (MATCH nd0 -> MISMATCH nd1) - measured W161. */
 #pragma opt_loop_invariants on
 #pragma opt_loop_invariants off
 
@@ -279,14 +279,15 @@ typedef struct BtlTargetNeighborWorld {
 #pragma opt_loop_invariants on
 #pragma opt_loop_invariants off
 
-/* Removing this loses FUN_002d5e10 (MATCH nd0 -> MISMATCH nd1) - measured W161. */
+/* Removing this loses btlActionAnyTargetCountered (MATCH nd0 -> MISMATCH nd1) - measured W161. */
 u16 btlTargetGetGenusMask(BtlTarget* target);
 
-/* measured: FUN_002d7560 nd 308 -> 0 with opt_loop_invariants on (gBtl is hoisted out of the reward-slot loops). */
+/* measured: btlTargetAddEnemyRewards nd 308 -> 0 with opt_loop_invariants on (gBtl is hoisted out of the reward-slot loops). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Add a defeated enemy's experience and reward persona to the battle result. */
 // FUN_002D7560
-void FUN_002d7560(BtlAction *action)
+void btlTargetAddEnemyRewards(BtlAction *action)
 {
     extern f32 FUN_001c0070(void);
     BtlUnit *unit;
@@ -363,7 +364,7 @@ void FUN_002d7560(BtlAction *action)
 }
 #pragma pop
 // FUN_002d7890
-void FUN_002d7890(BtlAction* action, u32 mode)
+void btlTargetKillOrEndureUnit(BtlAction* action, u32 mode)
 {
     BtlUnit* unit = action->unit;
     u32 flags;
@@ -396,10 +397,11 @@ void btlTargetPacketAddPending(void* arg)
     work->action->unit->packetCount++;
 }
 
+/* Update of the target result packet: apply the stored hit result to the unit. */
 // FUN_002D79A0
-u32 FUN_002d79a0(void *arg)
+u32 btlTargetUpdateResultPacket(void *packetWork)
 {
-    BtlTargetPacketWork *work = (BtlTargetPacketWork *)arg;
+    BtlTargetPacketWork *work = (BtlTargetPacketWork *)packetWork;
     BtlAction *action = work->action;
     BtlUnit *unit;
     u32 oldDead;
@@ -452,33 +454,33 @@ u32 FUN_002d79a0(void *arg)
                         gBtl->result.maxLevel = level;
                 }
             }
-            FUN_002d7890(action, (work->result.flags & 0x10) != 0);
+            btlTargetKillOrEndureUnit(action, (work->result.flags & 0x10) != 0);
             if ((u32)datCalcIsDead(unit->datUnit, 0) != 0)
             {
                 if (gBtl->actionList.head == action)
                 {
                     H_Pad_StartRumblePattern(0x19, 0x96, 0x19, 0);
-                    FUN_002daa20(action, 0x13, ((work->result.statusFlags & UNIT_BADSTATUS_DEAD) != 0), 0, 2);
+                    btlSoundRequestRecord(action, 0x13, ((work->result.statusFlags & UNIT_BADSTATUS_DEAD) != 0), 0, 2);
                 }
                 else
-                    FUN_002daa20(action, 0x1b, 0, 0, 0);
+                    btlSoundRequestRecord(action, 0x1b, 0, 0, 0);
             }
         }
         else
         {
             u32 currentLowHp = datCalcIsLowHp(unit->datUnit);
             if ((currentLowHp != 0) && (oldLowHp == 0))
-                FUN_002daa20(action, 0x1a, 0, 0, 0);
+                btlSoundRequestRecord(action, 0x1a, 0, 0, 0);
             else
             {
                 u32 currentDown = datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_OVERHEAT);
                 if ((currentDown != 0) && (oldDown == 0))
-                    FUN_002daa20(action, 0x1c, 0, 0, 0);
+                    btlSoundRequestRecord(action, 0x1c, 0, 0, 0);
             }
         }
     }
     func_002faa50(work->source, action, &work->result);
-    func_002831c0(unit, 6);
+    btlUnitUpdateIdleAnimFromStatus(unit, 6);
     return 1;
 }
 
@@ -491,24 +493,24 @@ void btlTargetPacketReleasePending(void* arg)
 }
 
 // FUN_002d7e20
-BtlPacket *FUN_002d7e20(BtlAction *source, BtlAction *action, const void *data, u16 effect, u16 targetFlags)
+BtlPacket *btlTargetCreateResultPacket(BtlAction *source, BtlAction *action, const void *result, u16 effectKind, u16 targetFlags)
 {
     BtlPacket *packet = btlPacketCreate(0x700, 0x28);
     BtlTargetPacketWork *work;
     packet->initFunc = btlTargetPacketAddPending;
-    packet->updateFunc = FUN_002d79a0;
+    packet->updateFunc = btlTargetUpdateResultPacket;
     packet->destroyFunc = btlTargetPacketReleasePending;
     work = (BtlTargetPacketWork *)packet->workData;
     work->source = source;
     work->action = action;
-    memcpy(&work->result, data, sizeof(BtlTargetResult));
-    work->effect = effect;
+    memcpy(&work->result, result, sizeof(BtlTargetResult));
+    work->effect = effectKind;
     work->targetFlags = targetFlags;
     return packet;
 }
 
 // FUN_002d7ef0
-void func_002d7ef0(void* arg)
+void btlTargetActionPacketAddUnitRef(void* arg)
 {
     BtlTargetStatePacketWork* work = (BtlTargetStatePacketWork*)arg;
     work->action->unit->packetCount++;
@@ -549,7 +551,7 @@ u32 btlTargetStatePacketUpdate(void* arg)
  * This source follows that state transition order intentionally.
  */
 // FUN_002d7f90
-void func_002d7f90(void* arg)
+void btlTargetActionPacketReleaseUnitRef(void* arg)
 {
     BtlTargetStatePacketWork* work = (BtlTargetStatePacketWork*)arg;
     work->action->unit->packetCount--;
@@ -561,9 +563,9 @@ BtlPacket* btlTargetCreateActionPacket(BtlAction* action, u8 flags)
     BtlPacket* packet = btlPacketCreate(0x701, sizeof(BtlTargetStatePacketWork));
     BtlTargetStatePacketWork* work;
 
-    packet->initFunc = func_002d7ef0;
+    packet->initFunc = btlTargetActionPacketAddUnitRef;
     packet->updateFunc = btlTargetStatePacketUpdate;
-    packet->destroyFunc = func_002d7f90;
+    packet->destroyFunc = btlTargetActionPacketReleaseUnitRef;
     work = (BtlTargetStatePacketWork*)packet->workData;
     work->action = action;
     work->flags = flags;
@@ -571,14 +573,14 @@ BtlPacket* btlTargetCreateActionPacket(BtlAction* action, u8 flags)
 }
 
 // FUN_002d8020
-void func_002d8020(void* arg)
+void btlTargetRecordPacketAddUnitRef(void* arg)
 {
     BtlTargetActionPacketWork* work = (BtlTargetActionPacketWork*)arg;
     work->action->unit->packetCount++;
 }
 
 // FUN_002d8040
-u32 FUN_002d8040(void* arg)
+u32 btlTargetRecordPacketApplyBuffClears(void* arg)
 {
     BtlTargetActionPacketWork* work = (BtlTargetActionPacketWork*)arg;
     datCalcApplyBuffClearQueue(work->action->unit->datUnit);
@@ -596,7 +598,7 @@ void btlTargetRecordPacketReleaseUnitRef(void* arg)
  * - gBtl is the battle-global base; gBtlSkillTable is the 0x2c-byte
  *   attack/effect table, gBtlEnemyDataTable is the 0x3e-byte character table, and
  *   gBtlWeaponTable is the weapon-type x three-column scale table.
- * - FUN_002d6460 is the preceding target-slot helper.  All other raw FUN_/DAT_
+ * - btlTargetGetHitReactionAnimId is the preceding target-slot helper.  All other raw FUN_/DAT_
  *   names above remain unnamed because no canonical public API was established.
  */
 
@@ -606,8 +608,8 @@ BtlPacket* btlTargetCreateRecordPacket(BtlAction* action)
     BtlPacket* packet = btlPacketCreate(0x703, sizeof(BtlTargetActionPacketWork));
     BtlTargetActionPacketWork* work;
 
-    packet->initFunc = func_002d8020;
-    packet->updateFunc = FUN_002d8040;
+    packet->initFunc = btlTargetRecordPacketAddUnitRef;
+    packet->updateFunc = btlTargetRecordPacketApplyBuffClears;
     packet->destroyFunc = btlTargetRecordPacketReleaseUnitRef;
     work = (BtlTargetActionPacketWork*)packet->workData;
     work->action = action;
@@ -621,6 +623,8 @@ void btlTargetHitPacketAddUnitRef(void* arg)
     work->action->unit->packetCount++;
 }
 
+/* Update of the 0x702 packet: pays the cost of the action's command (skill cost as HP or SP by cost type; the item is
+ * taken from the inventory). */
 // FUN_002d8110
 u32 FUN_002d8110(void* workData)
 {
@@ -719,6 +723,7 @@ BtlPacket* btlTargetCreateHitPacket(BtlAction* action)
 /* measured: default nd 17 -> nd 0 with opt_propagation off. */
 #pragma push
 #pragma opt_propagation off
+/* Record to request when the battle opens (by enemy count and level difference). */
 // FUN_002d8390
 int FUN_002d8390(void)
 {
@@ -734,7 +739,7 @@ int FUN_002d8390(void)
   int hasFlag40;
   int hasFlag80;
 
-  selector = FUN_002d4e10(2, UNIT_BADSTATUS_DEAD);
+  selector = btlTargetCountUnitsWithoutBadStatus(2, UNIT_BADSTATUS_DEAD);
   if (selector > 5) {
     return -1;
   }
@@ -810,7 +815,7 @@ u32 FUN_002d8610(void)
     result = 0xffffffff;
   }
   else {
-    count = FUN_002d4e10(1,UNIT_BADSTATUS_DEAD);
+    count = btlTargetCountUnitsWithoutBadStatus(1,UNIT_BADSTATUS_DEAD);
     if (count < 2) {
       result = 0xffffffff;
     }
@@ -843,7 +848,7 @@ int func_002D8680(u32 first, int second)
 }
 
 // FUN_002D86C0
-int func_002D86C0(BtlAction* action)
+int btlEfficacyGetResultIndexOnEscape(BtlAction* action)
 {
     BtlUnit* unit = action->unit;
     if (unit->genus != UNIT_GENUS_PC)
@@ -869,7 +874,7 @@ int btlEfficacyGetResultIndexForOneToFourEnemies(void)
 {
     int activeEnemyCount;
 
-    activeEnemyCount = FUN_002d4e10(BTL_EFFICACY_ENEMY_GENUS_MASK, UNIT_BADSTATUS_DEAD) & 0xffff;
+    activeEnemyCount = btlTargetCountUnitsWithoutBadStatus(BTL_EFFICACY_ENEMY_GENUS_MASK, UNIT_BADSTATUS_DEAD) & 0xffff;
     if (activeEnemyCount >= BTL_EFFICACY_ONE_TO_FOUR_ENEMY_COUNT_END)
     {
         return BTL_EFFICACY_NO_RESULT;
@@ -886,7 +891,7 @@ int btlEfficacyGetResultIndexForTwoToFiveEnemies(void)
 {
     int activeEnemyCount;
 
-    activeEnemyCount = FUN_002d4e10(BTL_EFFICACY_ENEMY_GENUS_MASK, UNIT_BADSTATUS_DEAD) & 0xffff;
+    activeEnemyCount = btlTargetCountUnitsWithoutBadStatus(BTL_EFFICACY_ENEMY_GENUS_MASK, UNIT_BADSTATUS_DEAD) & 0xffff;
     // Keep the retail comparison forms: this callback accepts enemy counts [2, 5].
     if (activeEnemyCount > 5)
     {
@@ -899,6 +904,7 @@ int btlEfficacyGetResultIndexForTwoToFiveEnemies(void)
     return BTL_EFFICACY_TWO_TO_FIVE_RESULT_BASE - activeEnemyCount;
 }
 
+/* Record to request when the reinforcement unit arrives (per character). */
 // FUN_002d8850
 s32 FUN_002d8850(BtlAction* action)
 {
@@ -937,6 +943,7 @@ s32 FUN_002d8850(BtlAction* action)
     }
 }
 
+/* Record to request when the reinforce timer picks an extra unit (by its unit id). */
 // FUN_002d89e0 MATCHING
 s32 func_002d89e0(u32 first, s32 second)
 {
@@ -1020,6 +1027,7 @@ s32 func_002d8b30(void)
     return 0xb2;
 }
 
+/* Record to request for the victory line of the winner. */
 // FUN_002D8B40
 s32 FUN_002d8b40(BtlAction* action)
 {
@@ -1076,6 +1084,7 @@ s32 FUN_002d8b40(BtlAction* action)
     return 0xd3;
 }
 
+/* Per-character record, event 16. */
 // FUN_002d8cf0
 s32 func_002d8cf0(BtlAction* action)
 {
@@ -1116,6 +1125,7 @@ s32 func_002d8db0(void)
     return -1;
 }
 
+/* Per-character record, event 18. */
 // FUN_002d8dc0
 s32 func_002d8dc0(BtlAction* action)
 {
@@ -1152,7 +1162,7 @@ s32 func_002d8dc0(BtlAction* action)
 
 // FUN_002d8e80
 
-s32 FUN_002d8e80(BtlAction* action, s32 mode)
+s32 btlEfficacyGetResultIndexOnLeaderDown(BtlAction* action, s32 mode)
 {
     s32 result;
 
@@ -1193,11 +1203,11 @@ s32 FUN_002d8e80(BtlAction* action, s32 mode)
  *   to FUN_002FFBC0, FUN_00300580, FUN_0030B5A0, FUN_0016F190,
  *   FUN_0017D800, and FUN_00289030 respectively.
  * - Unresolved retail helpers required by these bodies are btlTargetGetGenusMask,
- *   FUN_00308860, FUN_002db9f0, FUN_002dba80, btlGetPreloadTarget, FUN_002db650,
+ *   FUN_00308860, FUN_002db9f0, btlSoundStopRecord, btlGetPreloadTarget, FUN_002db650,
  *   FUN_002ff790, btlGetEncountId, FUN_003a3010, fclMiscSetBmdSource,
  *   FUN_003c8de0, FUN_003c8ea0, FUN_0029adf0, btlOrderAppendAction2,
- *   FUN_00289650, bpRoot001fdd40, and the recursive FUN_002daa20/FUN_002db2a0.
- * - FUN_002db2a0 intentionally leaves threshold unchanged when both 0x140
+ *   btlActionCreateWithUnit, bpRoot001fdd40, and the recursive btlSoundRequestRecord/btlActionArmTurnTimer.
+ * - btlActionArmTurnTimer intentionally leaves threshold unchanged when both 0x140
  *   and 0x141 are clear, matching retail's uninitialized saved-register path;
  *   normal retail call paths select one of those flags.
  */
@@ -1205,11 +1215,11 @@ s32 FUN_002d8e80(BtlAction* action, s32 mode)
 /* Removing this loses btlSupportClearBadStatusTurns (MATCH nd0 -> MISMATCH nd52) - measured W161. */
 
 
-/* Removing this loses FUN_002dcbc0 (MATCH nd0 -> MISMATCH nd64) - measured W161. */
+/* Removing this loses btlSoundReset (MATCH nd0 -> MISMATCH nd64) - measured W161. */
 
 
 // FUN_002d8ef0
-s32 FUN_002d8ef0(BtlAction* action)
+s32 btlEfficacyGetResultIndexOnBad(BtlAction* action)
 {
     s32 result;
 
@@ -1246,6 +1256,7 @@ s32 FUN_002d8f40(BtlAction* action)
 }
 
 
+/* Record to request on a counter hit (per character). */
 // FUN_002D8F70
 s32 FUN_002d8f70(BtlAction* action)
 {
@@ -1256,7 +1267,7 @@ s32 FUN_002d8f70(BtlAction* action)
     if (action->unit->genus != UNIT_GENUS_PC) {
         return -1;
     }
-    count = FUN_002d4e10(2, UNIT_BADSTATUS_DEAD) & 0xffff;
+    count = btlTargetCountUnitsWithoutBadStatus(2, UNIT_BADSTATUS_DEAD) & 0xffff;
     wasSet = (action->unk_1a & 0x40) != 0;
     action->unk_1a |= 0x40;
     switch (action->unit->charId) {
@@ -2155,6 +2166,7 @@ s32 FUN_002d9b20(BtlAction* action)
     }
 }
 
+/* Record to request when a party unit drops to low HP. */
 // FUN_002d9be0
 s32 FUN_002d9be0(BtlAction* action)
 {
@@ -2189,6 +2201,7 @@ s32 FUN_002d9be0(BtlAction* action)
     }
 }
 
+/* Record to request when a party member other than the leader dies. */
 // FUN_002d9ca0
 s32 FUN_002d9ca0(BtlAction* action)
 {
@@ -2241,6 +2254,7 @@ typedef struct BtlVoiceCandidate {
  * the list (nd 10 with the entry pointer for both). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Pick a random idle party remark when the command menu opens. */
 // FUN_002D9D70
 s32 FUN_002d9d70(BtlAction* action)
 {
@@ -2409,7 +2423,7 @@ s32 FUN_002d9d70(BtlAction* action)
         list[count].charId = -1;
         count++;
     }
-    selector = FUN_002d4e10(2, UNIT_BADSTATUS_DEAD);
+    selector = btlTargetCountUnitsWithoutBadStatus(2, UNIT_BADSTATUS_DEAD);
     if (gBtl->preloadSlots[2].slot == selector) {
         if (selector < 5 && selector > 0) {
             list[count].voiceId = selector + 0x188;
@@ -2488,8 +2502,9 @@ s32 FUN_002d9d70(BtlAction* action)
 }
 #pragma pop
 
+/* Record to request for a charmed unit's action. */
 // FUN_002da810
-s32 FUN_002da810(BtlAction* action)
+s32 btlEfficacyGetResultIndexOnCharm(BtlAction* action)
 {
     if (gBtl->actionList.head != action)
     {
@@ -2585,7 +2600,7 @@ typedef struct BtlEncountEffectInfo
 } BtlEncountEffectInfo;
 
 // FUN_002DAA20
-s32 FUN_002daa20(BtlAction* action, u16 effectId, s32 argument, s32 argument2, s32 flags)
+s32 btlSoundRequestRecord(BtlAction* action, u16 eventId, s32 eventArgument, s32 eventArgument2, s32 flags)
 {
     BtlEncountEffectInfo* effectInfo;
     BtlTargetEffectFn effect;
@@ -2609,28 +2624,28 @@ s32 FUN_002daa20(BtlAction* action, u16 effectId, s32 argument, s32 argument2, s
     }
 
     effectInfo = &((BtlEncountEffectInfo*)gEncountTbl)[gBtl->startInfo.enmUnits->encountId];
-    if (effectId != 0x1f && (effectInfo->flags & 0x400) != 0)
+    if (eventId != 0x1f && (effectInfo->flags & 0x400) != 0)
     {
         return 1;
     }
     if ((gBtl->preloadFlags & 1) != 0)
     {
-        if ((s32)gBtl->preloadSlots[0].slot == (s32)effectId)
+        if ((s32)gBtl->preloadSlots[0].slot == (s32)eventId)
         {
             return 1;
         }
-        if ((s32)gBtl->preloadSlots[1].slot == (s32)effectId)
+        if ((s32)gBtl->preloadSlots[1].slot == (s32)eventId)
         {
             return 1;
         }
     }
 
-    effect = D_006978F0[effectId];
+    effect = D_006978F0[eventId];
     if (effect == NULL)
     {
         return 1;
     }
-    result = effect(action, argument, argument2, 0);
+    result = effect(action, eventArgument, eventArgument2, 0);
     if (result < 0)
     {
         return 1;
@@ -2666,19 +2681,19 @@ s32 FUN_002daa20(BtlAction* action, u16 effectId, s32 argument, s32 argument2, s
 
     if ((flags & 2) != 0)
     {
-        FUN_002dba80();
-        gBtl->preloadSlots[2].unk_06 = 2;
+        btlSoundStopRecord();
+        gBtl->preloadSlots[2].delayFrames = 2;
     }
     else
     {
-        gBtl->preloadSlots[2].unk_06 = 0;
+        gBtl->preloadSlots[2].delayFrames = 0;
     }
 
-    return FUN_002db9f0(effectId, result);
+    return FUN_002db9f0(eventId, result);
 }
 
 // FUN_002DAD00
-void FUN_002dad00(void)
+void btlSoundUpdateRecordRequest(void)
 {
     u8* stream;
     BtlPreloadEntry* entries;
@@ -2691,8 +2706,8 @@ void FUN_002dad00(void)
     case 0:
         break;
     case 1:
-        if (gBtl->preloadSlots[2].unk_06 > 0) {
-            gBtl->preloadSlots[2].unk_06 = gBtl->preloadSlots[2].unk_06 - 1;
+        if (gBtl->preloadSlots[2].delayFrames > 0) {
+            gBtl->preloadSlots[2].delayFrames = gBtl->preloadSlots[2].delayFrames - 1;
             break;
         }
         gBtl->preloadResult = 2;
@@ -2718,12 +2733,12 @@ void FUN_002dad00(void)
         gBtl->preloadFlags &= (u16)~1;
 }
 
-/* measured: FUN_002dae30 nd 22 -> 0; keep the battle base staged before
+/* measured: btlActionUpdateTurnTimers nd 22 -> 0; keep the battle base staged before
  * indexing the extra-unit and expired-timer records. */
 #pragma push
 #pragma opt_propagation off
 // FUN_002DAE30
-void FUN_002dae30(u32 advance)
+void btlActionUpdateTurnTimers(u32 advance)
 {
     BtlUnit* replacementUnit;
     u16 slotIndex;
@@ -2774,7 +2789,7 @@ void FUN_002dae30(u32 advance)
                         u16 id;
                         gBtl->reinforceUnit = candidates[datCalcRand(candidateCount)];
                         id = gBtl->reinforceUnit->base.unit->id;
-                        FUN_002daa20(NULL, 7, id, 0, 4);
+                        btlSoundRequestRecord(NULL, 7, id, 0, 4);
                     }
                 }
                 break;
@@ -2831,14 +2846,14 @@ void FUN_002dae30(u32 advance)
                             else
                             {
                                 DatUnit* data = selected->base.unit;
-                                BtlAction* action = FUN_00289650(0, data->id, data);
+                                BtlAction* action = btlActionCreateWithUnit(0, data->id, data);
                                 selected->unk_0a |= 1;
                                 bpRoot001fdd40();
                                 action->queuedState = BTLACTION_STATE_REINFORCE;
                                 btlOrderAppendAction2(action);
                                 gBtl->unk_a06 |= 1;
                                 queuedAction = 1;
-                                FUN_002db2a0(0);
+                                btlActionArmTurnTimer(0);
                             }
                         }
                         break;
@@ -2871,7 +2886,7 @@ void FUN_002dae30(u32 advance)
 #pragma pop
 
 // FUN_002DB2A0
-void FUN_002db2a0(u16 slot)
+void btlActionArmTurnTimer(u16 slot)
 {
     u16 threshold;
 
@@ -2909,16 +2924,16 @@ void FUN_002db2a0(u16 slot)
 }
 
 // FUN_002db420
-void FUN_002db420(u32 first)
+void btlActionDisarmTurnTimer(u32 slot)
 {
-    gBtl->turnTimerMask &= (u16)~(1u << (first & 0xffff));
+    gBtl->turnTimerMask &= (u16)~(1u << (slot & 0xffff));
 }
 
 // FUN_002db450
-u32 FUN_002db450(u32 first)
+u32 btlActionIsTurnTimerRunning(u32 slot)
 {
     return ((u32)gBtl->turnTimerMask &
-            (1u << (first & 0xffff))) != 0;
+            (1u << (slot & 0xffff))) != 0;
 }
 
 /* measured: FUN_002db480 nd 16 -> 0; scope the two scans and their reused slot index. */
@@ -3012,13 +3027,13 @@ u32 btlGetPreloadTarget(void)
 }
 
 // FUN_002db6a0
-u32 FUN_002db6a0(void* workData)
+u32 btlTargetUpdateTargetPacket(void* workData)
 {
     BtlTargetActionWork* work = (BtlTargetActionWork*)workData;
     s32 result;
     if (work->result == 0)
     {
-        work->result = FUN_002daa20(work->action, work->command,
+        work->result = btlSoundRequestRecord(work->action, work->eventId,
                                     work->argument, work->argument2,
                                     work->mode);
     }
@@ -3033,17 +3048,17 @@ u32 FUN_002db6a0(void* workData)
 }
 
 // FUN_002DB740
-BtlPacket* btlTargetCreateTargetPacket(BtlAction* action, u16 command, u32 argument,
+BtlPacket* btlTargetCreateTargetPacket(BtlAction* action, u16 eventId, u32 argument,
                         u32 extraArgument, u32 flags)
 {
     BtlPacket* packet;
     BtlTargetActionWork* work;
 
     packet = btlPacketCreate(0x800, (s32)0x18);
-    packet->updateFunc = FUN_002db6a0;
+    packet->updateFunc = btlTargetUpdateTargetPacket;
     work = (BtlTargetActionWork*)packet->workData;
     work->action = action;
-    work->command = command;
+    work->eventId = eventId;
     work->argument = argument;
     work->argument2 = extraArgument;
     work->mode = flags;
@@ -3075,7 +3090,7 @@ BtlPacket* btlTargetCreateSimplePacket(u16 command, u32 param)
 // FUN_002DB860
 u32 FUN_002db860(void* work)
 {
-    FUN_002dba80();
+    btlSoundStopRecord();
     return 1;
 }
 
@@ -3088,7 +3103,7 @@ BtlPacket* btlTargetCreateEmptyPacket(void)
 }
 
 // FUN_002db8d0
-void btlMsg002db8d0(void)
+void btlEfficacyReset(void)
 {
     s32 empty;
 
@@ -3104,13 +3119,13 @@ void btlMsg002db8d0(void)
     gBtl->preloadResult = 0;
     gBtl->preloadFlags = 0;
     gBtl->soundBank = 6;
-    gBtl->preloadSlots[2].unk_06 = 0;
+    gBtl->preloadSlots[2].delayFrames = 0;
 }
 
 // FUN_002db960
-void btlMsg002db960(void)
+void btlSoundUpdateRecords(void)
 {
-    FUN_002dad00();
+    btlSoundUpdateRecordRequest();
 }
 
 // FUN_002db980
@@ -3162,7 +3177,7 @@ u32 FUN_002dba60(void)
 
 
 // FUN_002dba80
-void FUN_002dba80(void)
+void btlSoundStopRecord(void)
 {
     func_003c8f40();
     FUN_003c8f70();

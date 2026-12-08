@@ -1,7 +1,7 @@
 #ifndef GAMEIDS_HITIDS_H
 #define GAMEIDS_HITIDS_H
 
-/* Result of a skill's hit test (datCalcRollHitOutcome, stored in BtlAction::hitOutcome by func_002d6620). The three class values are the
+/* Result of a skill's hit test (datCalcRollHitOutcome, stored in BtlAction::hitOutcome by btlTargetCalcActionResults). The three class values are the
  * affinity class bits moved from bits 24..26 down to bits 8..10; the function tests the target's affinity word in the order repel, absorb, null
  * (AFFINITY_REPEL / AFFINITY_ABSORB / AFFINITY_NULL in elementIds.h; Tetrakarn / Makarakarn and the Counter skills also give REPEL). */
 #define BTL_HIT_OUTCOME_HIT    0x001 /* the skill lands */

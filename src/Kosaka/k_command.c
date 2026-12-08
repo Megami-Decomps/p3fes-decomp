@@ -68,7 +68,7 @@ extern u32 func_001d1a90(void);
 extern u32 func_001d1ce0(void);
 extern void func_004c43b0(void);
 extern void func_0030c440(void);
-extern void func_0027d8d0(void);
+extern void btlRollPartyFatigue(void);
 extern void func_003b78b0(u16 resourceId, void* data, void* values);
 extern void func_0019c320(KwlnTask* task, f32 value);
 extern void fclMiscSetBmdSource(BmdHeader* header);
@@ -2133,6 +2133,6 @@ u32 K_Cmd_CHK_SCENARIO_ANSWER()
 // FUN_001c5eb0
 u32 func_001c5eb0()
 {
-    func_0027d8d0();
+    btlRollPartyFatigue();
     return true;
 }

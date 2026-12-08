@@ -281,24 +281,24 @@ void bcmEndCommandInput(void)
     {
         if (~work->flags & 0x4000)
         {
-            FUN_002db420(2);
+            btlActionDisarmTurnTimer(2);
         }
     }
     else if (work->flags & 0x4000)
     {
         FUN_002db650(work->unk_7654);
-        FUN_002db2a0(2);
+        btlActionArmTurnTimer(2);
     }
     if (work->flags & 0x40000)
     {
-        if (~work->flags & 0x8000) FUN_002db420(1);
+        if (~work->flags & 0x8000) btlActionDisarmTurnTimer(1);
     }
-    else if (work->flags & 0x8000) FUN_002db2a0(1);
+    else if (work->flags & 0x8000) btlActionArmTurnTimer(1);
     if (work->flags & 0x80000)
     {
-        if (~work->flags & 0x10000) FUN_002db420(0);
+        if (~work->flags & 0x10000) btlActionDisarmTurnTimer(0);
     }
-    else if (work->flags & 0x10000) FUN_002db2a0(0);
+    else if (work->flags & 0x10000) btlActionArmTurnTimer(0);
     if (work->flags & 0x800000) bcmDestroyOwnedResourceImpl();
     if (work->flags & 0x2000) FUN_00206EB0();
     if (work->flags & 0x1000) FUN_00206310();
@@ -2488,17 +2488,17 @@ void bcmBuildOperationRows(void)
     {
     case 0:
     case 1:
-        if (FUN_002db450(2) != 0)
+        if (btlActionIsTurnTimerRunning(2) != 0)
         {
             work->flags |= 0x4000;
             work->flags |= 0x20000;
         }
-        if (FUN_002db450(1) != 0)
+        if (btlActionIsTurnTimerRunning(1) != 0)
         {
             work->flags |= 0x8000;
             work->flags |= 0x40000;
         }
-        if (FUN_002db450(0) != 0)
+        if (btlActionIsTurnTimerRunning(0) != 0)
         {
             work->flags |= 0x10000;
             work->flags |= 0x80000;
@@ -3969,7 +3969,7 @@ void FUN_00207340(void)
     case 0:
         if (work->flags & 0x4000)
         {
-            FUN_002dba80();
+            btlSoundStopRecord();
             nmMesWindowOpenCurrent(func_0021c720());
             switch (bpMiscGetSupportKind())
             {
@@ -4008,15 +4008,15 @@ void FUN_00207340(void)
             switch (work->unk_77B0)
             {
             case 1:
-                FUN_002dba80();
+                btlSoundStopRecord();
                 FUN_002db9f0(0x20, 0xbc);
                 break;
             case 2:
-                FUN_002dba80();
+                btlSoundStopRecord();
                 FUN_002db9f0(0x20, 0xbd);
                 break;
             case 3:
-                FUN_002dba80();
+                btlSoundStopRecord();
                 FUN_002db9f0(0x20, 0xbe);
                 break;
             default:
@@ -4027,7 +4027,7 @@ void FUN_00207340(void)
         }
         else if (work->flags & 0x10000)
         {
-            FUN_002dba80();
+            btlSoundStopRecord();
             nmMesWindowOpenCurrent(func_0021c720());
             switch (bpMiscGetSupportKind())
             {
@@ -4047,7 +4047,7 @@ void FUN_00207340(void)
         }
         else
         {
-            FUN_002dba80();
+            btlSoundStopRecord();
             FUN_002db9f0(0x20, 0xb8);
             work->flags |= 0x10000;
             FUN_00206E40();
@@ -4056,13 +4056,13 @@ void FUN_00207340(void)
     case 2:
         if (work->flags & 0x100000)
         {
-            FUN_002dba80();
+            btlSoundStopRecord();
             FUN_002db9f0(0x20, 0xb0);
             FUN_00206E40();
         }
         else if (work->flags & 0x8000)
         {
-            FUN_002dba80();
+            btlSoundStopRecord();
             nmMesWindowOpenCurrent(func_0021c720());
             switch (bpMiscGetSupportKind())
             {
@@ -4079,7 +4079,7 @@ void FUN_00207340(void)
         }
         else
         {
-            FUN_002dba80();
+            btlSoundStopRecord();
             FUN_002db9f0(0x20, 0xaf);
             work->flags |= 0x8000;
             FUN_00206E40();

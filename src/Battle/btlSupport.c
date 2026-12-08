@@ -30,7 +30,7 @@
 /* Recovered battle-misc support prelude */
 typedef int (*code)(...);
 u32 FUN_002e0f70(BtlAction* action, int unused2, int unused3);
-u32 FUN_002e2920(void* workData);
+u32 btlVoiceUpdateLoadPacket(void* workData);
 /* Queued action-voice request (0x18 bytes). */
 typedef struct BtlVoiceRequest
 {
@@ -201,6 +201,7 @@ extern BtlEncounterChoiceTable D_00697A50;
  * every branch as retail does. */
 #pragma push
 #pragma opt_loop_invariants on /* measured: FUN_002dbb00 nd 41 -> 0 (the table address stays hoisted out of the two scans) */
+/* Pick the analysis line about an enemy: its weaknesses first, then what it nullifies/repels/absorbs. */
 // FUN_002dbb00
 u32 FUN_002dbb00(BtlUnit* unit)
 {
@@ -286,7 +287,7 @@ u32 FUN_002dbb00(BtlUnit* unit)
 #pragma pop
 
 // FUN_002DBEB0
-u32 FUN_002dbeb0(void* work2)
+u32 btlSoundUpdateBankLoadPacket(void* work2)
 {
     BtlTargetCdWork* work = (BtlTargetCdWork*)work2;
     switch (work->state)
@@ -311,12 +312,12 @@ u32 FUN_002dbeb0(void* work2)
 }
 
 // FUN_002dbfe0
-BtlPacket* FUN_002dbfe0(u16 resource)
+BtlPacket* btlSoundCreateBankLoadPacket(u16 resource)
 {
     BtlPacket* packet = btlPacketCreate(0x803, 8);
     BtlTargetCdWork* work;
     packet->flags &= (u8)~BTLPACKET_FLAG_AUTO_DESTROY;
-    packet->updateFunc = FUN_002dbeb0;
+    packet->updateFunc = btlSoundUpdateBankLoadPacket;
     work = (BtlTargetCdWork*)packet->workData;
     work->resource = (datGetScenarioMode() != 0) ? 2 : resource;
     work->state = 0;
@@ -357,7 +358,7 @@ u32 FUN_002dc070(BtlAction* action)
 
 
 // FUN_002dc130
-u32 FUN_002dc130(BtlAction* action)
+u32 btlActionIsPoisoned(BtlAction* action)
 {
     DatUnit* datUnit = action->unit->datUnit;
     if ((action->flags & 4) != 0)
@@ -370,9 +371,10 @@ u32 FUN_002dc130(BtlAction* action)
 #include "Main/Battle/Data/datScript.h"
 
 #pragma push
-#pragma opt_loop_invariants on /* measured: FUN_002dc180 nd 2 -> 0 (operand order of the action + index address) */
+#pragma opt_loop_invariants on /* measured: btlActionRollBadStatusCures nd 2 -> 0 (operand order of the action + index address) */
+/* Roll which bad statuses wear off this turn; returns their mask. */
 // FUN_002dc180
-u32 FUN_002dc180(BtlAction* action)
+u32 btlActionRollBadStatusCures(BtlAction* action)
 {
     BtlUnit* unit = action->unit;
     u32 badStatus = datCalcGetBadStatus(unit->datUnit);
@@ -544,8 +546,9 @@ void btlSupportBumpBadStatusTurns(BtlAction* action)
 
 #pragma opt_loop_invariants off
 
+/* HP lost to the poison tick of the action's unit (negative). */
 // FUN_002dc670
-s32 FUN_002dc670(BtlAction* action)
+s32 btlActionGetPoisonDamage(BtlAction* action)
 {
     DatUnit* datUnit = action->unit->datUnit;
     s32 result = 0;
@@ -602,8 +605,9 @@ s32 FUN_002dc670(BtlAction* action)
 
 }
 
+/* Cast message shown for the command a bad status forced the unit into. */
 // FUN_002dc830
-s32 FUN_002dc830(BtlAction* action)
+s32 btlActionGetBadStatusCommandMessageId(BtlAction* action)
 {
     BtlUnit* unit;
     s32 result;
@@ -695,8 +699,9 @@ s32 FUN_002dc830(BtlAction* action)
     return result;
 }
 
+/* Cast message id shown when the unit's bad status wears off (by status). */
 // FUN_002dca60
-s32 FUN_002dca60(BtlAction* action)
+s32 btlActionGetBadStatusCureMessageId(BtlAction* action)
 {
     BtlUnit* unit;
     s32 result;
@@ -736,7 +741,7 @@ s32 FUN_002dca60(BtlAction* action)
 
 #pragma opt_loop_invariants on
 // FUN_002dcbc0
-void btlSound002dcbc0(void)
+void btlSoundReset(void)
 {
     u16 i;
     s32 empty;
@@ -757,13 +762,14 @@ void btlSound002dcbc0(void)
 
 #pragma opt_loop_invariants off
 
-/* Removing this loses FUN_002dcc40 (MATCH nd0 -> MISMATCH nd72) - measured W161. */
+/* Removing this loses btlSoundUpdate (MATCH nd0 -> MISMATCH nd72) - measured W161. */
 #pragma opt_loop_invariants on
 #pragma push
-/* measured: btlSound002dcc40 nd 8 -> 0 with the loop-body copy of gBtl as a local and opt_propagation off (the P4 twin btlSoundAdvanceSlotQueue keeps `battle` too) */
+/* measured: btlSoundUpdate nd 8 -> 0 with the loop-body copy of gBtl as a local and opt_propagation off (the P4 twin btlSoundAdvanceSlotQueue keeps `battle` too) */
 #pragma opt_propagation off
+/* Per flip: age the battle sound requests. */
 // FUN_002dcc40
-void btlSound002dcc40(void)
+void btlSoundUpdate(void)
 {
     s8* counter;
     u16 i;
@@ -802,6 +808,8 @@ void func_002dcd20(void)
 {
 }
 
+/* Start the battle BGM for the encounter's music id (full moon, Strega, boss, Nyx ...), a default per scenario
+ * otherwise; only when Battle flag 0x40 is set. */
 // FUN_002dcd30
 void btlSoundPlayBgm()
 {
@@ -844,7 +852,7 @@ void btlSoundStopBgmIfEnabled(void)
 }
 
 // FUN_002dced0
-void btlSound002dced0(u16 fadeDuration)
+void btlSoundStopBgmFade(u16 fadeDuration)
 {
     if ((gBtl->flags & BTL_FLAG_UNK40) != 0)
     {
@@ -853,7 +861,7 @@ void btlSound002dced0(u16 fadeDuration)
 }
 
 // FUN_002dcf10
-void FUN_002dcf10(void)
+void btlSoundStopBattleBgm(void)
 {
     if ((gBtl->flags & BTL_FLAG_UNK40) != 0)
     {
@@ -871,7 +879,7 @@ void btlSound002dcf80(s16 channel, s32 fadeFrames)
 }
 
 // FUN_002dcfb0
-void func_002dcfb0(void* workData)
+void btlSoundInitChannelCuePacket(void* workData)
 {
     BtlSoundSlotWork* work = workData;
     if (gBtl->sound.slot[work->slot].soundId != work->soundId ||
@@ -882,7 +890,7 @@ void func_002dcfb0(void* workData)
 }
 
 // FUN_002dd020
-u32 func_002dd020(void* workData)
+u32 btlSoundUpdateChannelCuePacket(void* workData)
 {
     BtlSoundSlotWork* work = workData;
     u16 channel;
@@ -907,8 +915,8 @@ BtlPacket* btlSoundCreateChannelCuePacket(u16 channel, u16 cue, u16 variant)
     BtlPacket* packet = btlPacketCreate(0x902, 6);
     BtlSoundSlotWork* work;
 
-    packet->initFunc = func_002dcfb0;
-    packet->updateFunc = func_002dd020;
+    packet->initFunc = btlSoundInitChannelCuePacket;
+    packet->updateFunc = btlSoundUpdateChannelCuePacket;
     work = (BtlSoundSlotWork*)packet->workData;
     work->slot = channel;
     work->soundId = cue;
@@ -967,6 +975,7 @@ void btlSoundInitSkillSEPacket(void* work)
     packet->timer = 0;
 }
 
+/* Update of the skill sound-effect packet: loads skill/<id>.se, then registers its sound files on the effect channels. */
 // FUN_002dd2f0
 u32 btlSoundUpdateSkillSEPacket(void* work)
 {
@@ -1208,8 +1217,9 @@ BtlPacket* btlSoundCreateClearCueFlag20Packet(BtlUnit* unit)
   return packet;
 }
 
+/* Load the three battle voice AFS archives (v450001, v451001, v452001) at start-up and set gBtlVoiceAfsLoaded. */
 // FUN_002DD9B0
-void func_002dd9b0(void)
+void btlVoiceLoadAfs(void)
 {
     char path[256];
     u32 state;
@@ -1256,7 +1266,7 @@ void func_002ddba0(u32 id)
 }
 
 // FUN_002ddbe0
-void func_002ddbe0(void)
+void btlVoiceFadeOutStream(void)
 {
     func_0010a100(4, 0, 8);
 }
@@ -1280,6 +1290,7 @@ u32 btlSupportIsCharEventFlagSet(u32 unitId)
     return datGetFlag(flag);
 }
 
+/* Is the character's event flag (gBtlCharEventFlagIds) clear. */
 // FUN_002ddc80
 u32 func_002ddc80(u16 charId)
 {
@@ -1321,10 +1332,11 @@ u32 func_002ddc80(u16 charId)
     return result;
 }
 
+/* Voice line at the start of the ESCAPEMES state (per character; gated by event flag 0x184). */
 // FUN_002DDDC0
 
 
-u32 FUN_002dddc0(BtlAction* action)
+u32 btlVoiceSelectEscapePrompt(BtlAction* action)
 {
     u32 soundId;
     s32 flagSet;
@@ -1376,10 +1388,11 @@ u32 FUN_002dddc0(BtlAction* action)
     return soundId;
 }
 
+/* Voice line when the party escapes (per character). */
 // FUN_002DDF10
 
 
-u32 FUN_002ddf10(BtlAction* action)
+u32 btlVoiceSelectEscape(BtlAction* action)
 {
     u32 soundId;
     s32 flagSet;
@@ -1426,6 +1439,7 @@ u32 FUN_002ddf10(BtlAction* action)
     return soundId;
 }
 
+/* Voice line when the escape is cancelled (per character). */
 // FUN_002DE030
 
 
@@ -1476,10 +1490,11 @@ u32 FUN_002de030(BtlAction* action)
     return soundId;
 }
 
+/* Voice line of the all-out attack lead when the prompt opens. */
 // FUN_002DE150
 
 
-u32 FUN_002de150(BtlAction* action)
+u32 btlVoiceSelectRoundUpPrompt(BtlAction* action)
 {
     u32 soundId;
     s32 flagSet;
@@ -1531,6 +1546,7 @@ u32 FUN_002de150(BtlAction* action)
     return soundId;
 }
 
+/* Voice line during the all-out attack. */
 // FUN_002DE2A0
 
 
@@ -1581,6 +1597,7 @@ u32 FUN_002de2a0(BtlAction* action)
     return soundId;
 }
 
+/* Voice line when the all-out attack is declined. */
 // FUN_002DE3C0
 
 
@@ -1631,8 +1648,9 @@ u32 FUN_002de3c0(BtlAction* action)
     return soundId;
 }
 
+/* Voice line of the winning unit on victory. */
 // FUN_002DE4E0
-u32 FUN_002de4e0(BtlAction* action)
+u32 btlVoiceSelectWin(BtlAction* action)
 {
     DatUnit* datUnit;
     u16 hp;
@@ -1927,8 +1945,9 @@ u32 FUN_002de4e0(BtlAction* action)
     return 0xffffffff;
 }
 
+/* Voice line when a bad status hits the unit's turn. */
 // FUN_002DED60
-u32 FUN_002ded60(BtlAction* action)
+u32 btlVoiceSelectBadStatus(BtlAction* action)
 {
     u32 result;
     s32 flagSet;
@@ -2038,6 +2057,7 @@ u32 FUN_002ded60(BtlAction* action)
     return result;
 }
 
+/* Voice line when a unit starts an extra action (One More), by situation. */
 // FUN_002DEFE0
 u32 FUN_002defe0(BtlAction* action)
 {
@@ -2369,6 +2389,7 @@ u32 FUN_002defe0(BtlAction* action)
     return 0xffffffff;
 }
 
+/* Voice line when an attack starts. */
 // FUN_002E0350
 u32 FUN_002e0350(BtlAction* action)
 {
@@ -2423,6 +2444,7 @@ u32 FUN_002e0350(BtlAction* action)
     return result;
 }
 
+/* Voice line when the assigned target is gone. */
 // FUN_002E0540
 
 
@@ -2468,6 +2490,7 @@ u32 FUN_002e0540(BtlAction* action)
 }
 
  
+/* Voice line after the persona summon cut-in, by persona. */
 // FUN_002E0620
 s32 FUN_002e0620(BtlAction* action, s32 skillId)
 {
@@ -2765,6 +2788,7 @@ s32 FUN_002e0620(BtlAction* action, s32 skillId)
     }
 }
 
+/* Voice line on a counter hit. */
 // FUN_002E0F70
 
 
@@ -2777,7 +2801,7 @@ u32 FUN_002e0f70(BtlAction* action, int unused2, int unused3)
     if (gBtl->actionList.head == action)
         return 0xffffffff;
 
-    category = FUN_002d4e10(2, UNIT_BADSTATUS_DEAD) & 0xffff;
+    category = btlTargetCountUnitsWithoutBadStatus(2, UNIT_BADSTATUS_DEAD) & 0xffff;
     switch (category)
     {
     case 4:
@@ -2844,6 +2868,7 @@ u32 FUN_002e0f70(BtlAction* action, int unused2, int unused3)
     return 0xffffffff;
 }
 
+/* Voice line when a hit lands. */
 // FUN_002E12D0
 u32 FUN_002e12d0(BtlAction* action)
 {
@@ -3298,7 +3323,7 @@ u32 FUN_002e1500(BtlAction* action, u32 value)
 
 
 
-/* Removing this loses FUN_002d5e10 (MATCH nd0 -> MISMATCH nd1) - measured W161. */
+/* Removing this loses btlActionAnyTargetCountered (MATCH nd0 -> MISMATCH nd1) - measured W161. */
 
 
 
@@ -3319,7 +3344,7 @@ u32 FUN_002e1500(BtlAction* action, u32 value)
  * - gBtl is the battle-global base; gBtlSkillTable is the 0x2c-byte
  *   attack/effect table, gBtlEnemyDataTable is the 0x3e-byte character table, and
  *   gBtlWeaponTable is the weapon-type x three-column scale table.
- * - FUN_002d6460 is the preceding target-slot helper.  All other raw FUN_/DAT_
+ * - btlTargetGetHitReactionAnimId is the preceding target-slot helper.  All other raw FUN_/DAT_
  *   names above remain unnamed because no canonical public API was established.
  */
 
@@ -3393,6 +3418,7 @@ u32 FUN_002e1bf0(BtlAction* action)
   return result;
 }
 
+/* Voice line of the unit the hero healed. */
 // FUN_002E1CD0
 
 
@@ -3443,6 +3469,7 @@ u32 FUN_002e1cd0(BtlAction* action)
     return soundId;
 }
 
+/* Voice line in the post-battle condition check for a unit in bad physical condition. */
 // FUN_002E1DF0
 
 
@@ -3492,6 +3519,7 @@ u32 FUN_002e1df0(BtlAction* action)
 
     return soundId;
 }
+/* Voice line in the post-battle condition check for a tired unit. */
 // FUN_002E1F10
 
 
@@ -3542,6 +3570,7 @@ u32 FUN_002e1f10(BtlAction* action)
     return soundId;
 }
 
+/* Voice line when a reinforcement joins. */
 // FUN_002E2030
 
 
@@ -3641,11 +3670,11 @@ u32 FUN_002e2110(BtlAction* action)
  *   to FUN_002FFBC0, FUN_00300580, FUN_0030B5A0, FUN_0016F190,
  *   FUN_0017D800, and FUN_00289030 respectively.
  * - Unresolved retail helpers required by these bodies are btlTargetGetGenusMask,
- *   FUN_00308860, FUN_002db9f0, FUN_002dba80, btlGetPreloadTarget, FUN_002db650,
+ *   FUN_00308860, FUN_002db9f0, btlSoundStopRecord, btlGetPreloadTarget, FUN_002db650,
  *   FUN_002ff790, btlGetEncountId, FUN_003a3010, fclMiscSetBmdSource,
  *   FUN_003c8de0, FUN_003c8ea0, FUN_0029adf0, btlOrderAppendAction2,
- *   FUN_00289650, FUN_001fdd40, and the recursive FUN_002daa20/FUN_002db2a0.
- * - FUN_002db2a0 intentionally leaves threshold unchanged when both 0x140
+ *   btlActionCreateWithUnit, FUN_001fdd40, and the recursive btlSoundRequestRecord/btlActionArmTurnTimer.
+ * - btlActionArmTurnTimer intentionally leaves threshold unchanged when both 0x140
  *   and 0x141 are clear, matching retail's uninitialized saved-register path;
  *   normal retail call paths select one of those flags.
  */
@@ -3699,8 +3728,9 @@ u32 FUN_002e22a0(BtlAction* action)
   }
   return 0xffffffff;
 }
+/* Voice line at a formation change. */
 // FUN_002E2410
-u32 FUN_002e2410(BtlAction* action)
+u32 btlVoiceSelectChangeFormation(BtlAction* action)
 {
   BtlAction* it;
   BtlUnit* unit;
@@ -3749,7 +3779,7 @@ u32 FUN_002e2410(BtlAction* action)
 // FUN_002E2560
 
 
-u32 FUN_002e2560(BtlAction* action)
+u32 btlVoiceSelectAttackMiss(BtlAction* action)
 {
   u32 result;
   BtlUnit* unit;
@@ -3778,7 +3808,7 @@ u32 FUN_002e2560(BtlAction* action)
 }
 // Residual: retail jumps from the genus test straight into the switch default (one shared default store); no structured form emits that shared exit, so matching needs a jump into the switch (banned).
 // FUN_002E2630
-u32 FUN_002e2630(BtlAction* action)
+u32 btlVoiceSelectPersonaChange(BtlAction* action)
 {
   BtlUnit* unit;
   unit = action->unit;
@@ -3792,7 +3822,7 @@ u32 FUN_002e2630(BtlAction* action)
 }
 
 // FUN_002E2680
-u32 FUN_002e2680(BtlAction* action)
+u32 btlVoiceSelectWait(BtlAction* action)
 {
     u32 result;
     s32 flagResult;
@@ -3855,9 +3885,9 @@ u32 FUN_002e2680(BtlAction* action)
     return result;
 }
 
-/* Removing this loses FUN_002dcbc0 (MATCH nd0 -> MISMATCH nd64) - measured W161. */
+/* Removing this loses btlSoundReset (MATCH nd0 -> MISMATCH nd64) - measured W161. */
 // FUN_002E2920
-u32 FUN_002e2920(void* workData)
+u32 btlVoiceUpdateLoadPacket(void* workData)
 {
     BtlSoundWaitWork* work = workData;
     void* buffer;
@@ -3894,14 +3924,14 @@ u32 FUN_002e2920(void* workData)
     return 0;
 }
 // FUN_002E2A10
-BtlPacket* btlSoundCreateWaitPacket(void)
+BtlPacket* btlVoiceCreateLoadPacket(void)
 {
     BtlPacket* packet;
     BtlSoundWaitWork* work;
 
     packet = btlPacketCreate(0xa00, 8);
     packet->flags &= 0xfe;
-    packet->updateFunc = FUN_002e2920;
+    packet->updateFunc = btlVoiceUpdateLoadPacket;
     work = (BtlSoundWaitWork*)packet->workData;
     work->result = 0;
     work->state = 0;
@@ -3909,8 +3939,9 @@ BtlPacket* btlSoundCreateWaitPacket(void)
 }
 
 // FUN_002E2A60
-u32 FUN_002e2a60(BtlVoiceRequest* request)
+u32 btlVoiceUpdateRequestPacket(void* workData)
 {
+  BtlVoiceRequest* request = workData;
   BtlAction* action;
   u32 voice;
   s32 status;

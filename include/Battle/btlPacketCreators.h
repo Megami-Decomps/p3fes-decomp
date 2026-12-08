@@ -11,14 +11,14 @@ BtlPacket* btlEffectCreateCommandNameMessagePacket(BtlUnit* unit, u16 id);
 BtlPacket* func_002bb2f0(struct BtlFormationState* formation, BtlUnit* unit, u32 duration, u64 waitUID, u16 flags);
 BtlPacket* btlEffectCreateLoadPacket(void);
 BtlPacket* btlEffectCreateBattlePanelLoadPacket(void);
-BtlPacket* btlUnit00285d30(BtlUnit* unit, u32 targetColor, s16 startFrame, s16 duration, u8 mode, u8 flags);
-BtlPacket* FUN_002dbfe0(u16 resource);
+BtlPacket* btlUnitCreateColorFadePacket(BtlUnit* unit, u32 targetColor, s16 startFrame, s16 duration, u8 mode, u8 flags);
+BtlPacket* btlSoundCreateBankLoadPacket(u16 resource);
 BtlPacket* btlTargetCreateActionPacket(BtlAction* action, u8 flags);
 
 BtlPacket* btlSoundCreateChannelCuePacket(u16 channel, u16 cue, u16 variant);
 BtlPacket* btlPacketCreateUnitCounter(BtlUnit* unit, u8 mode, s16 value);
 BtlPacket* btlPacketCreateHpRatio(BtlUnit* unit);
 BtlPacket* btlTargetCreateRecordPacket(BtlAction* action);
-BtlPacket* FUN_002d7e20(BtlAction* source, BtlAction* action, const void* data, u16 effect, u16 targetFlags);
+BtlPacket* btlTargetCreateResultPacket(BtlAction* source, BtlAction* action, const void* result, u16 effectKind, u16 targetFlags);
 
 #endif

@@ -1353,7 +1353,6 @@ btlUnitSetColor 0027f730 upstream-map upstream:config/symbol_addrs.txt:0x0027F73
 btlUnitSetFlags 0027f770 upstream-map upstream:config/symbol_addrs.txt:0x0027F770
 btlUnitClearFlags 0027f790 upstream-map upstream:config/symbol_addrs.txt:0x0027F790
 btlUnit0027f7c0 0027f7c0 upstream-map upstream:config/symbol_addrs.txt:0x0027F7C0
-btlUnit0027f930 0027f930 upstream-map upstream:config/symbol_addrs.txt:0x0027F930
 btlUnitComputePlacement 0027f940 inferred inferred: computes a unit's battle placement: reads the character's placement entry, offsets it toward the target and writes the position and rotation
 btlUnitFaceTarget 0027fcf0 inferred inferred: turns the unit to face a world point and marks it dirty, unless the unit has the no-rotation flag
 btlUnitInitPosRotColPacket 0027fd70 inferred inferred: increments the unit's packet counter (the position/rotation/colour packet's init hook)
@@ -1387,9 +1386,6 @@ btlUnitUpdateRotateTowardUnitPacket 002823b0 upstream-map upstream:config/symbol
 btlUnitDestroyRotateTowardUnitPacket 00282620 inferred inferred: decrements both the unit's and the target unit's packet counters
 btlUnitCreateRotateTowardUnitPacket 00282650 upstream-map upstream:config/symbol_addrs.txt:0x00282650
 btlUnitSetRandomAnimFrame 00282bc0 inferred inferred: picks a random frame within the unit's current animation and applies it
-btlUnit00282c30 00282c30 upstream-map upstream:config/symbol_addrs.txt:0x00282C30
-btlUnit00282c60 00282c60 upstream-map upstream:config/symbol_addrs.txt:0x00282C60
-btlUnit00282cd0 00282cd0 upstream-map upstream:config/symbol_addrs.txt:0x00282CD0
 btlUnitAnimate 00282d40 upstream-map upstream:config/symbol_addrs.txt:0x00282D40
 btlUnitGetAnimFrame 00283ba0 upstream-map upstream:config/symbol_addrs.txt:0x00283BA0
 btlUnit00283c00 00283c00 upstream-map upstream:config/symbol_addrs.txt:0x00283C00
@@ -1398,30 +1394,16 @@ btlUnitInitAnimPacket 00284170 inferred inferred: increments the unit's packet c
 btlUnitUpdateAnimPacket 00284190 upstream-map upstream:config/symbol_addrs.txt:0x00284190
 btlUnitDestroyAnimPacket 002841e0 inferred inferred: decrements the unit's packet counter (the animation packet's destroy hook)
 btlUnitCreateAnimPacket 00284200 upstream-map upstream:config/symbol_addrs.txt:0x00284200
-btlUnitInitActiveAnimPacket 00284330 inferred increments the unit's packet counter for the active-animation packet (id 0x104)
-btlUnitUpdate002843e0Packet 00284350 upstream-map upstream:config/symbol_addrs.txt:0x00284350
-btlUnitDestroyActiveAnimPacket 002843c0 inferred decrements the unit's packet counter for the active-animation packet (id 0x104)
-btlUnit002843e0 002843e0 upstream-map upstream:config/symbol_addrs.txt:0x002843E0
 btlUnitInitResNullifiedAnimPacket 00284450 inferred inferred: increments the unit's packet counter (the nullified-resource animation packet's init hook)
 btlUnitUpdateResNullifiedAnimPacket 00284470 upstream-map upstream:config/symbol_addrs.txt:0x00284470
 btlUnitDestroyResNullifiedAnimPacket 002845e0 inferred inferred: decrements the unit's packet counter (the nullified-resource animation packet's destroy hook)
 btlUnitCreateResNullifiedAnimPacket 00284600 upstream-map upstream:config/symbol_addrs.txt:0x00284600
 btlUnitInitArcMovePacket 00284670 inferred increments the unit's packet counter for the arc-move packet (id 0x108)
-btlUnitUpdate00284900Packet 00284690 upstream-map upstream:config/symbol_addrs.txt:0x00284690
 btlUnitDestroyArcMovePacket 002848e0 inferred decrements the unit's packet counter for the arc-move packet (id 0x108)
-btlUnit00284900 00284900 upstream-map upstream:config/symbol_addrs.txt:0x00284900
 btlUnitInitEnmDodgeAnimPacket 00284980 inferred inferred: increments the unit's packet counter (the enemy dodge animation packet's init hook)
 btlUnitUpdateEnmDodgeAnimPacket 002849a0 upstream-map upstream:config/symbol_addrs.txt:0x002849A0
 btlUnitDestroyEnmDodgeAnimPacket 00284b50 inferred inferred: decrements the unit's packet counter (the enemy dodge animation packet's destroy hook)
 btlUnitCreateEnmDodgeAnimPacket 00284b70 upstream-map upstream:config/symbol_addrs.txt:0x00284B70
-btlUnitInitStatusCountPacket 00284be0 inferred increments the unit's packet counter for the status-count packet (id 0x105)
-btlUnitUpdate00284c90Packet 00284c00 inferred inferred: updates the unit's status counter per genus and flags (the packet at 0x284c90's update hook)
-btlUnitDestroyStatusCountPacket 00284c70 inferred decrements the unit's packet counter for the status-count packet (id 0x105)
-btlUnit00284c90 00284c90 upstream-map upstream:config/symbol_addrs.txt:0x00284C90
-btlUnitInitModelAnimPacket 00284cf0 inferred increments the unit's packet counter for the model-animation packet (id 0x102)
-btlUnitUpdate00284d80Packet 00284d10 upstream-map upstream:config/symbol_addrs.txt:0x00284D10
-btlUnitDestroyModelAnimPacket 00284d60 inferred decrements the unit's packet counter for the model-animation packet (id 0x102)
-btlUnit00284d80 00284d80 upstream-map upstream:config/symbol_addrs.txt:0x00284D80
 btlUnitInitAnimBlendPacket 00284df0 inferred increments the unit's packet counter for the animation-blend packet (id 0x103)
 btlUnitUpdate00284f50Packet 00284e10 upstream-map upstream:config/symbol_addrs.txt:0x00284E10
 btlUnitDestroyAnimBlendPacket 00284f30 inferred decrements the unit's packet counter for the animation-blend packet (id 0x103)
@@ -1431,38 +1413,16 @@ btlUnitUpdateModelPacket 002850f0 upstream-map upstream:config/symbol_addrs.txt:
 btlUnitDestroyModelPacket 00285670 inferred inferred: decrements the unit's packet counter (the model packet's destroy hook)
 btlUnitCreateModelPacket 00285690 upstream-map upstream:config/symbol_addrs.txt:0x00285690
 btlUnitInitResReleasePacket 00285730 inferred increments the unit's packet counter for the resource-release packet (id 0x110)
-btlUnitUpdate002857f0Packet 00285750 upstream-map upstream:config/symbol_addrs.txt:0x00285750
 btlUnitDestroyResReleasePacket 002857d0 inferred decrements the unit's packet counter for the resource-release packet (id 0x110)
-btlUnit002857f0 002857f0 upstream-map upstream:config/symbol_addrs.txt:0x002857F0
 btlUnitInitColorFadePacket 00285860 inferred increments the unit's packet counter for the colour-fade packet (id 0x112)
-btlUnitUpdate00285d30Packet 00285880 upstream-map upstream:config/symbol_addrs.txt:0x00285880
 btlUnitDestroyColorFadePacket 00285d10 inferred decrements the unit's packet counter for the colour-fade packet (id 0x112)
-btlUnit00285d30 00285d30 upstream-map upstream:config/symbol_addrs.txt:0x00285D30
 btlUnitInitShowPacket 00285de0 inferred increments the unit's packet counter for the show packet (id 0x113)
-btlUnitUpdate00285e50Packet 00285e00 upstream-map upstream:config/symbol_addrs.txt:0x00285E00
 btlUnitDestroyShowPacket 00285e30 inferred decrements the unit's packet counter for the show packet (id 0x113)
-btlUnit00285e50 00285e50 upstream-map upstream:config/symbol_addrs.txt:0x00285E50
 btlUnitInitHidePacket 00285eb0 inferred increments the unit's packet counter for the hide packet (id 0x114)
-btlUnitUpdate00285f20Packet 00285ed0 upstream-map upstream:config/symbol_addrs.txt:0x00285ED0
 btlUnitDestroyHidePacket 00285f00 inferred decrements the unit's packet counter for the hide packet (id 0x114)
-btlUnit00285f20 00285f20 upstream-map upstream:config/symbol_addrs.txt:0x00285F20
-btlUnitInit002860b0Packet 00285f80 inferred inferred: increments the unit's packet counter (the unit-pointer packet at 0x2860b0's init hook)
-btlUnitUpdate002860b0Packet 00285fa0 upstream-map upstream:config/symbol_addrs.txt:0x00285FA0
-btlUnitDestroy002860b0Packet 00286090 inferred inferred: decrements the unit's packet counter (the unit-pointer packet at 0x2860b0's destroy hook)
-btlUnit002860b0 002860b0 upstream-map upstream:config/symbol_addrs.txt:0x002860B0
-btlUnitInit00286240Packet 00286110 inferred inferred: increments the unit's packet counter (the unit-pointer packet at 0x286240's init hook)
-btlUnitUpdate00286240Packet 00286130 upstream-map upstream:config/symbol_addrs.txt:0x00286130
-btlUnitDestroy00286240Packet 00286220 inferred inferred: decrements the unit's packet counter (the unit-pointer packet at 0x286240's destroy hook)
-btlUnit00286240 00286240 upstream-map upstream:config/symbol_addrs.txt:0x00286240
-btlUnit002862a0 002862a0 inferred inferred: increments the referenced unit's packet counter (a packet init hook)
-btlUnit002862c0 002862c0 upstream-map upstream:config/symbol_addrs.txt:0x002862C0
-btlUnit00286300 00286300 inferred inferred: decrements the referenced unit's packet counter (a packet destroy hook)
-btlUnit00286320 00286320 upstream-map upstream:config/symbol_addrs.txt:0x00286320
 btlUnitDestroyResourcePacket 00286480 inferred inferred: decrements the unit's packet counter (the resource packet's destroy hook)
 btlUnitCreateResourceLoadPacket 002864a0 inferred inferred: creates a 0x111 unit-resource packet with its init, update and destroy hooks and the resource id/flags
-btlUnit00286540 00286540 inferred inferred: draws one battle unit: reads its status, applies the model scale and fade, builds the matrix and submits the model
 btlUnitDrawAll 00287400 inferred inferred: walks every genus' unit list and draws the units whose update flag is set
-btlUnit00287580 00287580 upstream-map upstream:config/symbol_addrs.txt:0x00287580
 btlUnitCreate 002875a0 upstream-map upstream:config/symbol_addrs.txt:0x002875A0
 btlUnit002880e0 002880e0 upstream-map upstream:config/symbol_addrs.txt:0x002880E0
 btlUnitInitLookAtPacket 00288170 inferred inferred: increments the unit's packet counter (the look-at packet's init hook), guarding a NULL unit
@@ -1480,9 +1440,7 @@ btlUnitCreateLookAtDeactivatePacket 00288950 upstream-map upstream:config/symbol
 btlUnitInitFromCharId 002889c0 upstream-map upstream:config/symbol_addrs.txt:0x002889C0
 btlUnitInitPersona 00288f80 upstream-map upstream:config/symbol_addrs.txt:0x00288F80
 btlUnitFindFromId 00289030 upstream-map upstream:config/symbol_addrs.txt:0x00289030
-btlAction002891e0 002891e0 inferred inferred: harvested battle helper at 0x2891e0: walks the scene resource lists through the scene/effect API
 btlActionIdleWeaponAnim 00289860 upstream-map upstream:config/symbol_addrs.txt:0x00289860
-btlAction0028a780 0028a780 upstream-map upstream:config/symbol_addrs.txt:0x0028A780
 btlActionInitStateNon 0028a990 upstream-map upstream:config/symbol_addrs.txt:0x0028A990
 btlActionUpdateStateNon 0028a9a0 inferred inferred: empty body (installed as a no-op hook)
 btlActionInitStateStandBy 0028a9b0 inferred inferred: empty body (installed as a no-op hook)
@@ -1557,8 +1515,6 @@ btlActionInitStateTest 00299d20 inferred inferred: empty body (installed as a no
 btlActionUpdateStateTest 00299d30 upstream-map upstream:config/symbol_addrs.txt:0x00299D30
 btlActionSetState 00299d60 upstream-map upstream:config/symbol_addrs.txt:0x00299D60
 btlActionSetStateWithDelay 00299db0 upstream-map upstream:config/symbol_addrs.txt:0x00299DB0
-btlAction00299e30 00299e30 upstream-map upstream:config/symbol_addrs.txt:0x00299E30
-btlAction00299e50 00299e50 upstream-map upstream:config/symbol_addrs.txt:0x00299E50
 btlActionSetUnit 00299e70 upstream-map upstream:config/symbol_addrs.txt:0x00299E70
 btlActionCreate 00299e90 upstream-map upstream:config/symbol_addrs.txt:0x00299E90
 btlActionUpdateAll 00299fb0 upstream-map upstream:config/symbol_addrs.txt:0x00299FB0
@@ -1618,7 +1574,6 @@ btlMain0029dfb0 0029dfb0 upstream-map upstream:config/symbol_addrs.txt:0x0029DFB
 btlMain0029e370 0029e370 upstream-map upstream:config/symbol_addrs.txt:0x0029E370
 btlMainLoadScene 0029e390 upstream-map upstream:config/symbol_addrs.txt:0x0029E390
 btlMainTryLoadFinishScene 0029e400 upstream-map upstream:config/symbol_addrs.txt:0x0029E400
-btlMain0029e420 0029e420 inferred inferred: applies the battle's light set 1 ambient and directional colours to the scene's character light
 btlMainDrawColorOverlay 0029e4b0 inferred inferred: draws the full-screen battle tint: sets the 2D render states and submits the overlay quad when the tint alpha is positive
 btlMainFieldColorFadePacketUpdate 0029f150 inferred inferred: lerps the field's colour between the packet's two colours over the frame count
 btlMainCreateColorLerpPacket 0029f4b0 inferred inferred: creates a 0x600 colour-lerp packet and unpacks the start and target colours into the work block
@@ -1627,8 +1582,6 @@ btlMainCreateColorWorkPacket 002a0050 inferred inferred: creates a 0x602 colour-
 btlMainCreateFadePacket 002a1080 inferred inferred: creates a 0x603 fade packet with the duration and flags
 btlMainCreateTintPacket 002a1280 inferred inferred: creates a 0x604 tint packet and unpacks the colour into the three value words
 btlMainCreateColorFadePacket 002a16c0 inferred inferred: creates a 0x605 colour-fade packet with its duration
-btlMainCreateUnitTintPacket 002a1b00 inferred inferred: creates a 0x606 unit-tint packet for the action's unit over the duration with the selector
-btlMainCreateColorSetPacket 002a1db0 inferred inferred: creates a 0x607 colour-set packet carrying a single argument
 btlMainCurveAppendKeyframe 002a2050 inferred inferred: appends a position/rotation key to the camera curve while it has fewer than four keys
 btlMainCurveReset 002a2170 inferred inferred: resets the camera curve and seeds it with the given pose
 btlMainCurveSetPoses 002a2290 inferred inferred: resets the camera curve, pushes the first pose and blends the last pose in
@@ -1679,7 +1632,6 @@ btlFormationPlaceStep 002b8990 inferred inferred: places the actor for one step:
 LAB_002b8b50 002b8b50 inferred inferred: decrements the referenced unit's packet counter (the formation placement packet's destroy hook)
 btlFormationCreateTurnPacket 002b8b70 inferred inferred: creates a 0xb02 turn packet with the actor and the two actions, wired to the placement step and its counters
 btlFormation002b8c00 002b8c00 inferred inferred: places every unit of the mask: reads each unit's flags and moves/rotates it to the formation position
-btlFormation002b8d60 002b8d60 upstream-map upstream:config/symbol_addrs.txt:0x002B8D60
 btlFormation002b8dc0 002b8dc0 inferred inferred: steps the formation: takes the current action, iterates the own-side units and moves each to its reference position
 btlFormation002b8f40 002b8f40 upstream-map upstream:config/symbol_addrs.txt:0x002B8F40
 btlFormationCopyRecord 002b90d0 inferred inferred: copies a 0x630-byte formation record and re-registers the resource entries of both blocks
@@ -1810,19 +1762,16 @@ btlTargetScriptEnqueueS32 002d1180 inferred inferred: reads one script argument,
 btlTargetAIPickAction 002d13c0 inferred inferred: picks the AI action: the command table row and the weighted entry, then applies the command and dispatches its target condition
 btlTargetInit 002d1570 upstream-map upstream:config/symbol_addrs.txt:0x002D1570
 btlTargetReset 002d15a0 upstream-map upstream:config/symbol_addrs.txt:0x002D15A0
-btl002d1ac0 002d1ac0 inferred inferred: toggles the battle's auto/camera mode when the battle flags and FUN_002FD7C0 allow it
 btlTargetSpawnActionProc 002d1c20 inferred inferred: starts the action's script procedure once, marks the procedure active and polls the spawned task
 btlTargetBlendVectors 002d1de0 inferred inferred: blends the task's facing toward a vector: derives the yaw from the x/z delta and applies it
 btlTargetVectorDistance 002d1ed0 inferred inferred: writes the horizontal distance between two points (the y delta is discarded)
 btlTargetQuatAngle 002d1f30 inferred inferred: returns the angle between two quaternions, flipping the sign when the dot product is negative
-btlTargetAngleBetween 002d1fd0 inferred inferred: projects a point onto the segment a-b and returns the angle between the axis and the point
 btlTargetFindInRange 002d20a0 inferred inferred: projects a point through the camera's view matrix and reports whether it lies inside the near/far range
 btlTargetSmoothStep 002d21e0 inferred inferred: steps a spring value toward zero and returns the eased fraction, finishing at 1
 btlTargetPositionToCell 002d2280 inferred inferred: converts a world position into the battle grid cell, rounding at the tile half-width
 btlTargetNearSegment 002d2470 inferred inferred: reports whether a point lies near the segment a-b within a tolerance, using the projected offset
 btlTargetCrossSign 002d2990 inferred inferred: returns the sign of the 2D cross product of ab and ap
 btlTargetCheckSide 002d2ee0 inferred inferred: returns which side of the segment ab the point lies on
-btlTarget002d3d70 002d3d70 inferred inferred: resets the battle's obstacle list, route start/goal and the four party corner nodes
 btlTargetResetWork 002d4800 inferred inferred: clears the route work block's count and cursor
 btlTargetClearWork 002d5e00 inferred inferred: clears the resolution work block's message code
 btlActionHasNoTargetClass 002d6290 inferred inferred: reports whether the action's command has no target class
@@ -1838,13 +1787,8 @@ btlEfficacyGetResultIndexForTwoToFiveEnemies 002d87e0 upstream-map upstream:conf
 btlTargetCreateTargetPacket 002db740 inferred inferred: creates a 0x800 target packet carrying the action, command, two arguments and flags
 btlTargetSimpleCommand 002db7d0 inferred inferred: forwards the work block's command and parameter to the command dispatcher
 btlTargetCreateEmptyPacket 002db890 inferred inferred: creates a 0x802 empty target packet with a single update hook
-btlMsg002db8d0 002db8d0 inferred inferred: clears the battle's sound-preload block: zeroes the 0x40-byte state, invalidates the three preload slots and clears the result/flags
-btlMsg002db960 002db960 inferred inferred: resets the battle message state through FUN_002dad00
-btlSound002dcbc0 002dcbc0 inferred inferred: initialises the battle sound block: bank 5, invalidates the age and the 0x10 channel states
-btlSound002dcc40 002dcc40 inferred inferred: ages the battle sound block: counts the age up and refreshes the 0x10 channel states
 btlSoundPlayBgm 002dcd30 upstream-map upstream:config/symbol_addrs.txt:0x002DCD30
 btlSoundStopBgmIfEnabled 002dce90 inferred inferred: stops the BGM when the battle's BGM flag is set
-btlSound002dced0 002dced0 inferred inferred: fades the BGM out over the given duration when the battle's BGM flag is set
 btlSound002dcf80 002dcf80 inferred inferred: calls func_0010a100(channel, 0, fadeFrames), the h_snd channel stop with fade-out (mtMiscStopSoundChannel is the event-side caller of the same function); battle init stops channels 3 and 4 with it
 btlSoundCreateChannelCuePacket 002dd100 inferred inferred: creates a 0x902 channel-cue packet carrying the channel, cue and variant
 btlSoundStopChannel 002dd180 inferred inferred: assigned to packet->initFunc by btlSoundCreateCuePacket; calls H_Snd_FUN_0010a0e0(0, work->channel) (stop the cue in the h_sndcom cue table)
@@ -1856,8 +1800,6 @@ btlSoundCreateSkillSEPacket 002dd4a0 upstream-map upstream:config/symbol_addrs.t
 btlSoundCreateCueQueuePacket 002dd5e0 inferred inferred: creates a 0x904 cue-queue packet carrying the state word
 btlSoundLoadStream 002dd630 inferred inferred: formats the stream path into the packet's buffer and starts it on the channel
 btlSoundCreateStreamPacket 002dd690 inferred inferred: creates a 0x905 stream packet sized to the stream name and copies the name into its work
-btlSoundCreateWaitPacket 002e2a10 inferred inferred: creates a 0xa00 wait packet with its result and state words
-btlVoice002e2a60 002e2a60 inferred inferred: advances a voice request: checks the voice-playback flag, then requests the voice for the action's state
 btlVoice002e2be0 002e2be0 upstream-map upstream:config/symbol_addrs.txt:0x002E2BE0
 btlVoiceCreateIdPacket 002e2ec0 inferred inferred: creates a 0xa03 voice packet carrying the voice id
 btlVoice002e2f20 002e2f20 inferred inferred: an empty battle-voice stub (the retail binary keeps a bare return)
@@ -3251,7 +3193,7 @@ sBtlCameraSinC9B 007cae08 inferred inferred: sine series coefficient 2.7557314e-
 sBtlCameraSinC13A 007caddc inferred inferred: sine series coefficient 1.589691e-10, copy A: btlCameraFrameAction, func_002af960 (docs/tu_split.md section 11); declared in src/Battle/btlCamera.c
 sBtlCameraSinC13B 007cae04 inferred inferred: sine series coefficient 1.589691e-10, copy B: func_002ae740, func_002aef80, btlCameraFrameSlerpTarget (docs/tu_split.md section 11); declared in src/Battle/btlCamera.c
 sBtlCameraSinC13C 007cae20 inferred inferred: sine series coefficient 1.589691e-10, copy C: FUN_002a4c70, btlCameraInitStateSkillReciteE/Duel/Target/Focus (docs/tu_split.md section 11); declared in src/Battle/btlCamera.c
-gBtlUnitArcScaleLimit 007caea4 inferred inferred: `f32 gBtlUnitArcScaleLimit; // 007caea4. 0.99f: the arc packet counts as finished at this scale`; used by btlUnitUpdate00284900Packet (src/Battle/btlUnit.c)
+gBtlUnitArcScaleLimit 007caea4 inferred inferred: `f32 gBtlUnitArcScaleLimit; // 007caea4. 0.99f: the arc packet counts as finished at this scale`; used by btlUnitUpdateArcMovePacket (src/Battle/btlUnit.c)
 gRadToDegFactor 007caea8 inferred inferred: used by func_001875f0 in src/datCalendar.c: coefficients = &gRadToDegFactor;
 fBtlVoiceCameraTableDuration 007cafcc inferred inferred: `f32 fBtlVoiceCameraTableDuration;`; used by func_002f2890 (src/Battle/btlVoice.c)
 fBtlVoiceCameraPath6Duration 007cafd0 inferred inferred: `f32 fBtlVoiceCameraPath6Duration;`; used by func_002f2550 (src/Battle/btlVoice.c)
@@ -3816,7 +3758,7 @@ gNameEntryGrid 007bc730 inferred inferred: 6x20 s16 glyph index grid scanned by 
 gSkillNameTable 007ce4ec inferred inferred: pointer to the 19-byte skill name strings; datCalcGetSkillName returns the entry for an asserted skill ID below 0x270, the message manager's case 5 passes an entry to FUN_003a4220, and the Camp skill-list panes print entries with %s
 gCampResources 00833b70 inferred inferred: fourteen Camp Maestro resource pointers cleared at 00119a20 and indexed by the 00119a60 getter and 00119a80 setter
 gBtlCharRecords 007ce42c inferred inferred: pointer to the 0x58-byte per-character battle records (flags, actor geometry, two placement offsets, scale, animation table) indexed by BtlUnit.charId in btlUnit/btlTarget/btlBossElizabeth and by id in 0017c0e0
-gBtlPlayerActorRecords 007ce408 inferred inferred: pointer to the 0x128-byte protagonist actor records (sphere, animation-9 sphere, scale, three animation-category pairs, 26-entry animation table) that btlUnitInitFromCharId indexes by datCalcGetHeldWeaponType when charId is 1; FUN_00288da0 and btlUnitAnimCategory read the same rows
+gBtlPlayerActorRecords 007ce408 inferred inferred: pointer to the 0x128-byte protagonist actor records (sphere, animation-9 sphere, scale, three animation-category pairs, 26-entry animation table) that btlUnitInitFromCharId indexes by datCalcGetHeldWeaponType when charId is 1; btlUnitGetActorGeometry and btlUnitAnimCategory read the same rows
 gPersonaTable 007ce420 inferred inferred: pointer to the 0x0e-byte persona definition rows indexed by persona ID: 00173280 returns the arcana byte, datPersona/br_data/brp_seq/scrComuCommand read the base level at +3, fclCombineMisc reads the fusion accident rate at +0x0c and the result index at +0x0d
 gCampOldDocuments 005da500 inferred inferred: 0x1c-byte records of a title and six text lines ("Old Document 01", ...) that the Camp document reader 00155070 draws by unlocked index
 gCampSpriteSetupTask 007cdf48 inferred inferred: 00119f10 assigns the Camp sprite setup task after creation, 00119e00 clears it, and 0015b430 and 001675e0 wait for setup state 3
@@ -4463,7 +4405,7 @@ gFldAreaNameIndexTables 006791a0 inferred inferred: pointers indexed by fldMajor
 gFldAreaNames 006792e0 debug-string retail rows of 26 chars holding the area names ("School Entranceway", "Paulownia Mall", "Port Island Station", ...) the area name getter FUN_001ddb30 indexes
 gFldTartarusFloorNames 0067b160 debug-string retail rows of 26 chars holding the Tartarus floor names ("1F, Entrance", "Thebel 3F", ...) FUN_001ddb30 returns for the Journey (datGetScenarioMode() == 0)
 gFldAbyssFloorNames 0067cfe0 debug-string retail rows of 26 chars holding the Abyss of Time floor names ("Desert of Doors", "Malebolge - 1st Floor", ...) FUN_001ddb30 returns for the Answer (datGetScenarioMode() != 0)
-gBtlCurveStartBlend 007cad30 inferred inferred: the weight of the blend btlMain curve setup passes to FUN_002a1e00 between the first and last key (1/3) (retail bytes of the slot read as a float; the value also sits in other slots, so the literal pool cannot reproduce this one)
+gBtlCurveStartBlend 007cad30 inferred inferred: the weight of the blend btlMain curve setup passes to btlMainBlendCameraKeyFrames between the first and last key (1/3) (retail bytes of the slot read as a float; the value also sits in other slots, so the literal pool cannot reproduce this one)
 gEffectCapBlendWide 007cae88 inferred inferred: the vf2 lane the effect cap quad blends its wide edge with (1/3); a second slot of the value, one per unit that pooled it (retail bytes of the slot read as a float; the value also sits in other slots, so the literal pool cannot reproduce this one)
 gBtlCurveKeyPeriod 007cafb8 inferred inferred: the length of one camera curve key in seconds (1/3): btlMain compares the curve time with it and btlCamera blends with it (retail bytes of the slot read as a float; the value also sits in other slots, so the literal pool cannot reproduce this one)
 gSinPolyC13A 007cad34 inferred inferred: the x^13 coefficient of the sine polynomial btlMain evaluates (first copy) (retail bytes of the slot read as a float; the value also sits in other slots, so the literal pool cannot reproduce this one)
@@ -4549,7 +4491,7 @@ gEvtCEventModeNames 0069d880 inferred inferred: the 14 custom-event mode labels 
 gEvtFieldobjModeNames 007cca88 inferred inferred: {DISP, ANIM}, indexed by kindFieldobj.mode in both mt_evtMain's page opener and mt_evtMenu's row drawer
 gEvtFieldeffModeNames 007ccaa8 inferred inferred: {DISPONOFF}, indexed by kindFieldeff.mode in both mt_evtMain's page opener and mt_evtMenu's row drawer
 gBtlCharEventFlagIds 00697bd8 inferred inferred: per character id (0..10), the id of the event flag btlSupport tests for that unit (-1 = no flag): btlSupportIsCharEventFlagSet indexes it with the unit id, the camera/voice code reads entries 2..9; retail words 0, 0, 0xc3, 0xdf, 0xca, 0xd3, 0xb2, 0xac, 0xae, -1, -1
-gBtlWeaponTable 007ce484 inferred inferred: pointer to the per-weapon table (BtlWeaponTable): func_002d6620 indexes hitRates[8][3] by datCalcGetHeldWeaponType and the hit class of FUN_00308fd0 (entry - 1) and divides by 100; btlAction reads animation[8][3] (the 0x18 bytes after it) by weapon type and hit; both are u8 columns of one record
+gBtlWeaponTable 007ce484 inferred inferred: pointer to the per-weapon table (BtlWeaponTable): btlTargetCalcActionResults indexes hitRates[8][3] by datCalcGetHeldWeaponType and the hit class of FUN_00308fd0 (entry - 1) and divides by 100; btlAction reads animation[8][3] (the 0x18 bytes after it) by weapon type and hit; both are u8 columns of one record
 gCampScreenSprites 00833a50 inferred inferred: the sprite resources of the camp screen being shown (twelve pointer slots): the system, status and community screens store the archives they loaded in it (work->archives / resources) and draw their sprites from it, each screen clears it on exit
 gCampCardTextures 00833a80 inferred inferred: the 23 textures of camp/camp_card.pak the community screen loads (0x17 entries, cleared when the screen closes)
 gCampComuSprites 00833b40 inferred inferred: the 11 sprite sets of camp/camp_comu.pak, copied here once all are ready and cleared when the community screen closes
@@ -4671,10 +4613,10 @@ gEffectPoolCallbacks 00957920 inferred inferred: pool 6: the callback effects (c
 gEffectZeroPosition 00957a90 inferred inferred: an all-zero RwV3d (BSS) mdlEffect hands to RwFrameTranslate to reset the shake frame, to FUN_00333970 as the ribbon sample position and copies into the four vertices of a hidden flare
 gEffectScreenCapture 00957ba8 inferred inferred: the screen capture the billboard builders divide their coordinates by: the cached display raster and its width and height (MdlEffectScreenCapture, 12 bytes)
 gEffectSelectedUnits 00957bd0 inferred inferred: the up to five units the file-state effects (mdlEffectSetSelectedUnitsPair / Triple) selected: slots 0-1 for the pair, 2-4 for the triple; btlEplUnitIsSelected tests membership
-gBtlResDescs 00692d40 inferred inferred: the eight battle resource descriptors (two paths, then up to 20 output slots): func_0027de40 loads them one per call, btlLoadResourceDesc reads each file into the pool
-gBtlResPoolUsed 007ce4d4 inferred inferred: bytes of gBtlResPool handed out so far: btlLoadResourceDesc places each resource at the pool plus this and advances it by the 16-byte-rounded size, func_0027e180 resets it
+gBtlResDescs 00692d40 inferred inferred: the eight battle resource descriptors (two paths, then up to 20 output slots): btlLoadResourceDescs loads them one per call, btlLoadResourceDesc reads each file into the pool
+gBtlResPoolUsed 007ce4d4 inferred inferred: bytes of gBtlResPool handed out so far: btlLoadResourceDesc places each resource at the pool plus this and advances it by the 16-byte-rounded size, btlBootInit resets it
 gBtlResCdvd 007ce4d8 inferred inferred: the pending read of the descriptor being loaded (btlLoadResourceDesc requests it once, reads it, destroys it and clears it)
-gBtlResLoadIndex 007ce4dc inferred inferred: the next descriptor of gBtlResDescs func_0027de40 loads (counts to 8)
+gBtlResLoadIndex 007ce4dc inferred inferred: the next descriptor of gBtlResDescs btlLoadResourceDescs loads (counts to 8)
 gBtlResPool 00875d00 inferred inferred: the memory the battle resources of gBtlResDescs are copied into (placed at gBtlResPoolUsed)
 gEffectLightState 00957270 inferred inferred: the light state the battle-effect passes share (MdlEffectLightState): the model matrix at +0 (btlMain stores the scene light's basis there), the ambient and directional colours at +0x40 and +0x50 (btlMain saves the scene's colours there, mdlEffect hands them to RpLightSetColor and fades them), the update flag at +0x60, the device-frame matrix at +0x70
 
@@ -4829,13 +4771,13 @@ gHeapAllocs 007ce04c inferred the allocation record table of the heap manager: h
 gHeapEnd 007ce048 inferred the end of the heap manager's arena: set to table + size by the heap setup (h_memcard.c) and compared with the candidate end of every allocation in h_malloc.c
 gHeapAllocCount 007ce044 inferred the number of allocation records: 500 from the heap setup (h_memcard.c), the loop bound of every scan of gHeapAllocs in h_malloc.c
 gHeapCursor 007ce040 inferred the heap setup resets it to 0 (h_memcard.c) next to gHeapAllocs/gHeapEnd/gHeapAllocCount; the allocator's search cursor
-gBtlVoiceAfsLoaded 007ce500 inferred func_002dd9b0 (btlSupport.c, called from battle.c) loads the three battle voice archives sound/v1c2001.afs, v1c3001.afs and v1c4001.afs and sets it to 1 at its end; the voice packet func_002e2d70 (btlVoice.c) issues its stream request (FUN_0010a770) only while it is still 0 and otherwise completes with result 0
+gBtlVoiceAfsLoaded 007ce500 inferred btlVoiceLoadAfs (btlSupport.c, called from battle.c) loads the three battle voice archives sound/v1c2001.afs, v1c3001.afs and v1c4001.afs and sets it to 1 at its end; the voice packet func_002e2d70 (btlVoice.c) issues its stream request (FUN_0010a770) only while it is still 0 and otherwise completes with result 0
 gFldObjectCount 007ce288 inferred the number of live dungeon field objects (gFldObjects[32]): func_001d1db0 places an object (SceneDraw_SetResVisible) and increments it, func_001d22a0 clears an object (memset 0xc) and decrements it, k_event's field init zeroes it, and func_001d2300 compares it with its maxCount argument and tests it for 0 when it picks a marker for a new object
 RwMatrixRotateOneMinusCosineSine 004c2fc0 inferred inferred: RenderWare's axis/angle matrix builder: takes oneMinusCosine in $f12 and sine in $f13, the matrix in $a0 (returned) and the unit axis in $a1, and fills the rotation block from (1 - c) * axis products and sine * axis terms
 RwV3dTransformPoints 004c6c20 inferred inferred: RenderWare's batched point transform: a thunk through the engine function table (slot at offset 0xC) that forwards pointsOut, pointsIn, count and matrix unchanged and returns pointsOut ($s0 = $a0)
 btlOrderRemoveActionAll 0029a320 inferred inferred: runtime: Orpheus fntrace (4 routes, 146,592 flips traced): ran in 32 flips (32 calls), first flip 2073, situation bact=30:PACKET; code: loops btlOrderRemoveAction(gBtl->order.actions, BTL_MAXACTIONS, action) until it fails and returns 1 if anything was removed; callers btlActionUpdateStateEnd, btlActionInitStateDead and btlVoice's action cleanup
 btlTargetSavePair 002d15e0 inferred inferred: runtime: Orpheus fntrace (5 routes, 146,592 flips traced): ran in 167 flips (167 calls), first flip 1655, situation bact=12:READY; code: target->oldCommandId = target->commandId; target->oldSpecificId = target->specificId; the only caller is btlActionUpdateStateReady
-btlUnitGetPersonaAlphaColor 0027fc80 inferred inferred: runtime: Orpheus fntrace (4 routes, 146,592 flips traced): ran in 46 flips (46 calls), first flip 2131, situation bact=16:SKILL; code: 0xffffffff unless the unit's genus is UNIT_GENUS_PS and charId != 0xcf, else (gBtlCharRecords[charId].unk_56 << 24) | 0xffffff; its only caller btlActionUpdateStateSkill passes it as the target colour of btlUnit00285d30 for the persona unit
+btlUnitGetPersonaAlphaColor 0027fc80 inferred inferred: runtime: Orpheus fntrace (4 routes, 146,592 flips traced): ran in 46 flips (46 calls), first flip 2131, situation bact=16:SKILL; code: 0xffffffff unless the unit's genus is UNIT_GENUS_PS and charId != 0xcf, else (gBtlCharRecords[charId].unk_56 << 24) | 0xffffff; its only caller btlActionUpdateStateSkill passes it as the target colour of btlUnitCreateColorFadePacket for the persona unit
 bpResGetTexture 0021c3f0 inferred inferred: runtime: Orpheus fntrace (5 routes, 146,592 flips traced): ran in 26137 flips (1184893 calls), first flip 1533, situation bact=1:STANDBY; code: K_ASSERT(gBpResWork != NULL); returns gBpResWork->textures[index]; the command panel (bcm_panel.c) takes its texture atlas as the result for index 0 before picking a frame
 bcmPanelInit 0021f0c0 inferred inferred: runtime: Orpheus fntrace (5 routes, 146,592 flips traced): ran in 12 flips (12 calls), first flip 1532, situation task=battle_encount_fade; code: K_ASSERT(sBcmPanel == NULL), zeroes flags/flags2 and itemFlags[7], sets sBcmPanel = work; the only caller is bcmInit
 bcmPanelDestroy 0021f140 inferred inferred: runtime: Orpheus fntrace (4 routes, 146,592 flips traced): ran in 11 flips (11 calls), first flip 2667, situation task=battle result; code: sets sBcmPanel = NULL; the only caller is bcmDestroy
@@ -4917,7 +4859,7 @@ btlTargetHitPacketReleaseUnitRef 002d8310 inferred inferred: runtime: Orpheus fn
 btlTargetCreateSimplePacket 002db800 inferred inferred: runtime: Orpheus fntrace (1 routes, 156,553 flips traced): ran in 4 flips (4 calls), first flip 26960, situation:scene=f231_002; code: btlPacketCreate(0x801, 8) with updateFunc btlTargetSimpleCommand and work (command, param); the P4 twin pair is high/norm-exact and names it btlTargetCreateSimplePacket
 btlReleaseSoundBank 002db980 inferred inferred: runtime: Orpheus fntrace (5 routes, 156,553 flips traced): ran in 12 flips (12 calls), first flip 2922, situation:battle; code: destroys gBtl->soundBankCdvd (H_Cdvd_Destroy) and clears it and the flag, clears preloadFlags bit 1, fclMiscSetDoneFlag; only caller btlDestroy
 btlUnitFindByGenusAndCharId 00288fe0 inferred inferred: runtime: Orpheus fntrace (5 routes, 156,553 flips traced): ran in 29 flips (54 calls), first flip 2186, situation:bact=1:STANDBY; code: walks gBtl->unitLists[genus] from the tail and returns the unit whose charId equals `charId`, NULL when none; caller the function at 002d9d70
-btlUnitCompareCameraDistance 002890a0 inferred inferred: runtime: Orpheus fntrace (7 routes, 156,553 flips traced): ran in 7545 flips (19892 calls), first flip 1550, situation:bact=1:STANDBY; code: comparator over two BtlUnitSortEntry* (qsort style): distance of each model matrix position to the main camera's position (kwlnGetMainCamera frame LTM, RwV3dLength), returns the order; only caller btlAction002891e0
+btlUnitCompareCameraDistance 002890a0 inferred inferred: runtime: Orpheus fntrace (7 routes, 156,553 flips traced): ran in 7545 flips (19892 calls), first flip 1550, situation:bact=1:STANDBY; code: comparator over two BtlUnitSortEntry* (qsort style): distance of each model matrix position to the main camera's position (kwlnGetMainCamera frame LTM, RwV3dLength), returns the order; only caller btlUnitDrawFrontModels
 btlUnitCreateBackstepPacket 00282130 inferred inferred: runtime: Orpheus fntrace (5 routes, 156,553 flips traced): ran in 13 flips (13 calls), first flip 1665, situation:bact=15:ATTACK; timing run logs of 16 routes: PASS: only bact=15:ATTACK: 25 of 25 flips of its runs are under the atom (13 logs); code: btlPacketCreate(BTLPACKET_MAKE_ID(UNIT, 12), sizeof(BtlUnitPacketBackstep)), updateFunc the function at 00281f20, work: unit, blendFrameCount, counter = 0; only caller btlActionUpdateStateAttack (11 calls)
 btlFormationSetSlotOccupancy 002b7000 inferred inferred: runtime: Orpheus fntrace (6 routes, 156,553 flips traced): ran in 39 flips (59 calls), first flip 2126, situation:bact=1:STANDBY; code: stores `value` in gBtl->formationOccupancy[slot] for party units (UNIT_GENUS_PC) and in formationOccupancy[4 + slot] for enemies (UNIT_GENUS_EC); callers the function at 002878d0, the function at 002879f0, the formation packets
 btlFormationSetDrawMatrix 002b9600 inferred inferred: runtime: Orpheus fntrace (2 routes, 156,553 flips traced): ran in 4 flips (4 calls), first flip 2849, situation:bact=28:ROUNDUPMES; code: gBtlFormationDrawMatrix = *matrix; only caller btlActionUpdateStateRoundUpMes
@@ -4939,7 +4881,7 @@ btlEffectShowSkillCastMessage 002bccd0 inferred inferred: runtime: Orpheus fntra
 btlEffectUpdateCastMessagePacket 002bd7e0 inferred inferred: runtime: Orpheus fntrace (2 routes, 156,553 flips traced): ran in 92 flips (92 calls), first flip 3120, situation:bact=1:STANDBY; code: updateFunc of the packet BtlCastMessageWork{unit, skill}: at frame 0 calls btlEffectShowSkillCastMessage(unit, skill), then counts frames and returns 1 after 0x2d; creator btlPacketCreateCastMessage
 btlEffectUpdateSkillNameMessagePacket 002bd4f0 inferred inferred: runtime: Orpheus fntrace (7 routes, 156,553 flips traced): ran in 7727 flips (7785 calls), first flip 1665, situation:bact=30:PACKET; code: updateFunc of a BtlMessageWork packet: when gBtl->flags & 0x200 is set shows gSkillNameTable[work->id] at frame 0 (bpRoot001fe9b0) and finishes after 0x2d frames; creator btlEffectCreateSpriteFramePacket (that name is then wrong: the packet shows a skill name)
 btlEffectUpdateCommandNameMessagePacket 002bd6f0 inferred inferred: runtime: Orpheus fntrace (2 routes, 156,553 flips traced): ran in 180 flips (180 calls), first flip 2354, situation:bact=1:STANDBY; code: updateFunc of BtlMessageWork: at frame 0 shows the string PTR_s_N_00646555_0x12_00696dcc[work->id], the retail table at 0x696dd0 holding "Attack", "Skill", "Item", "Tactics", "Persona changed" ...; id 0 finishes at once; creator btlPacketCreateSpriteTable
-btlEffectGetSlotIdFromMask 002bbfa0 inferred inferred: runtime: Orpheus fntrace (7 routes, 156,553 flips traced): ran in 29878 flips (139321 calls), first flip 1543, situation:bact=1:STANDBY; code: returns 0xffffffff for mask 0 and maps the single-bit masks 1, 2, 4, 8 ... to the ids 0x27, 0x28, 0x29, 0x2a ... by a switch; caller btlUnit00286540
+btlEffectGetSlotIdFromMask 002bbfa0 inferred inferred: runtime: Orpheus fntrace (7 routes, 156,553 flips traced): ran in 29878 flips (139321 calls), first flip 1543, situation:bact=1:STANDBY; code: returns 0xffffffff for mask 0 and maps the single-bit masks 1, 2, 4, 8 ... to the ids 0x27, 0x28, 0x29, 0x2a ... by a switch; caller btlUnitUpdateAll
 btlBossHasPakTask 002fd500 inferred inferred: runtime: Orpheus fntrace (7 routes, 156,553 flips traced): ran in 301 flips (335 calls), first flip 1730, situation:bact=1:STANDBY; code: returns gBtl->bossPakTask != NULL; callers the function at 002e4330 and the function at 002e43a0 (the boss event helpers)
 btlBossStartScriptProcedure 002fd2e0 inferred inferred: runtime: Orpheus fntrace (7 routes, 156,553 flips traced): ran in 469 flips (483 calls), first flip 1609, situation:bact=1:STANDBY; code: (action, kind 0..2): returns 0 when gBtl->bossVoiceActionId/Target[kind] already equals this action or bossFile[kind] == -1; else creates the script task scrCreateTaskFromHeader(btlTask->priority - 1, gBtlEcAiScript, bossFile[kind]), adds it under btlTask, stores it in gBtl->bossPakTask and remembers action id/target; callers the function at 002e4290, the function at 002e42e0, the function at 002e4330
 btlBossPlaceUnits 002fa240 inferred inferred: runtime: Orpheus fntrace (7 routes, 156,553 flips traced): ran in 36 flips (36 calls), first flip 1543, situation:task=battle panel; code: switch (btlBossGetEncounterId()) over 0x1c8 and 0x1a0..0x1b4 calling the boss's own placement function (btlBossPlaceUnits1C8 for 0x1c8, btlBossPlaceUnits1A0 for 0x1a0, the function at 002e9950 for 0x1a1 ...), returns 1 when one ran and 0 for any other encounter; callers the function at 002b7060 and the function at 002b71e0 (btlFormation)
@@ -5080,7 +5022,7 @@ K_Clump_ClearNodeList 001a8910 inferred inferred: runtime: Orpheus fntrace (10 r
 K_Clump_RenderVisibleAtomics 001a88e0 inferred inferred: runtime: Orpheus fntrace (9 routes, 156,553 flips traced): ran in 115174 flips (1107532 calls), first flip 553, everywhere; code: RpClumpForAllAtomics(object, K_Clump_RenderAtomicIfVisibleCb, NULL): applies the existing callback K_Clump_RenderAtomicIfVisibleCb to the clump's atomics; callers K_Fldrc_DrawOpaque and the function at 001b4720
 K_Scene_GetFldDirLightColor 0019fd70 inferred inferred: runtime: Orpheus fntrace (9 routes, 156,553 flips traced): ran in 116672 flips (270634 calls), first flip 553, everywhere; code: res = MT_Scene_GetResListHead(RESRC_TYPE_FLD); returns &res->dirLightColor (the sibling K_Scene_GetFldAmbLightColor returns &res->ambLightColor); callers K_SceneDraw_UpdateDrw* tasks and the function at 0029dfc0 (the battle light init)
 K_Scene_GetFldDirLightMat 0019fda0 inferred inferred: runtime: Orpheus fntrace (9 routes, 156,553 flips traced): ran in 116672 flips (263117 calls), first flip 553, everywhere; code: returns &res->dirLightMat of the RESRC_TYPE_FLD resource
-K_Scene_GetCharAmbLightColor 001a09d0 inferred inferred: runtime: Orpheus fntrace (7 routes, 156,553 flips traced): ran in 29954 flips (29968 calls), first flip 1542, situation:bact=1:STANDBY; code: res = MT_Scene_GetResListHead(RESRC_TYPE_LIGHTCHAR); returns &res->ambientColor (+0x100), NULL when there is none; the directional colour (+0x110) getter is K_Scene_GetCharDirLightColor (001a0a10, renamed from K_Scene_GetCharAmbLightColor, whose body returned directionalColor); callers btlMainGetFieldLightSet's scene loader at 0029dfc0 and btlMain0029e420
+K_Scene_GetCharAmbLightColor 001a09d0 inferred inferred: runtime: Orpheus fntrace (7 routes, 156,553 flips traced): ran in 29954 flips (29968 calls), first flip 1542, situation:bact=1:STANDBY; code: res = MT_Scene_GetResListHead(RESRC_TYPE_LIGHTCHAR); returns &res->ambientColor (+0x100), NULL when there is none; the directional colour (+0x110) getter is K_Scene_GetCharDirLightColor (001a0a10, renamed from K_Scene_GetCharAmbLightColor, whose body returned directionalColor); callers btlMainGetFieldLightSet's scene loader at 0029dfc0 and btlMainUpdateSceneLights
 K_Scene_SetFilterAlpha 0019fec0 inferred inferred: runtime: Orpheus fntrace (9 routes, 156,553 flips traced): ran in 211 flips (211 calls), first flip 553, mixed; code: K_Fldrc_SetFilterAlpha(gMtScene->fldFilterTask, value) = K_Fldrc_SetFilterAlpha
 K_SceneDraw_CompareCharCameraDistance 0019e1f0 inferred inferred: runtime: Orpheus fntrace (7 routes, 156,553 flips traced): ran in 29783 flips (203601 calls), first flip 1543, situation:bact=1:STANDBY; code: a qsort-style comparator of two ResrcModelChar* that compares RwV3dLength of each model's position minus the main camera position (kwlnGetMainCamera, RwFrameGetLTM); only caller K_SceneDraw_UpdateDrwChrMdlTask; 29,783 flips
 K_Scene_SetFieldResVisible 001a0040 inferred inferred: runtime: Orpheus fntrace (9 routes, 156,553 flips traced): ran in 212 flips (212 calls), first flip 553, mixed; code: walks the RESRC_TYPE_FLD list setting or clearing SCENEDRAW_RESRC_FLAG_VISIBLE by `visible` (and K_Field_Get()->unk_34 = 0 when visible), then the RESRC_TYPE_MODELFLD list; callers K_Fldrc_Init, the function at 001ba8d0, the function at 0019f8f0, the function at 003e9200 
@@ -5351,6 +5293,181 @@ btlEffectHandleSetFormationId 002bbdc0 inferred inferred: sets BtlEffectHandle.f
 btlEffectHandleGetFormationId 002bbdf0 inferred inferred: returns BtlEffectHandle.formationId, the index into gBtl->effectFormations
 btlEffectHandleSetAlphaColor 002bbf80 inferred inferred: stores (value & 0xFF000000) | 0xFFFFFF into BtlEffectHandle.color: the unit's draw alpha with white RGB
 sflResSetCameraFrame 0020c7a0 inferred inferred: stores the RwFrame* camera frame at +0x38 of the sfl resource object (the word after its scale); only caller y_misc FUN_004178c0 passes work->cameraFrame right after sflResSetSpriteScale; lies in the retail gc_model.c unit
+btlCheckBattleEnd 0027d380 inferred inferred: sets gBtl->endMode 1/2/3 (header comment: won/lost/escaped) and returns true when over; End-state caller; runtime bact=31:END
+btlCanReviveOnDefeat 0027d560 inferred inferred: sole caller picks BTL_STATE_REVIVALMES (camera NYXFEATHER) vs BTL_STATE_LOSE on it; runs in bact=31:END; arg 0xfc8 = ITEM_PLUME_OF_DUSK (func_00170760 count, though datCalc names the param skillId)
+btlRollPartyFatigue 0027d8d0 inferred inferred: per party id 1-10 level*factor+0.5*level+rand(1..8), clamp row, x2 with flag 0xbd2, +20/50/100% Stamina Up, datSetFatigueCounter/OldFatigueCounter; callers k_command.c:2136 and datCalendar.c:1941 (day change)
+btlLoadResourceDescs 0027de40 inferred inferred: with all loads the 8 gBtlResDescs at once, else one per call via gBtlResLoadIndex; callers btlBootInit and the table reload task; never ran
+btlInitAnswerPlayerRecord 0027df20 inferred inferred: in The Answer copies party actor record 3 (Aigis) into player record 7 (geometry, scale, anims, 23 rows, cue rows); the BtlPlayerActorRecord comment in btlActorRecord.h names it; ran at boot (94 flips)
+btlBootInit 0027e180 inferred inferred: boot-time resource init: pool reset, resource descs, Answer player record, shadow formations, voice AFS load (btlVoiceLoadAfs); caller kwln.c:1052; ran at flip 0 in 19/19 routes
+btlUnitGetDrawColor 0027f930 inferred inferred: body returns &unit->drawColor (existing field name); callers read it
+btlUnitModelOffsetToWorld 00280200 inferred inferred: s16[3] offset * scale, rotated by unit->rot, + pos: matches own reading
+btlUnitGetModelCenterWorld 00280580 inferred inferred: helper-0 world position of the model, else sphereCenter*scale rotated + pos; callers project it to screen
+btlUnitGetGroupBounds 00280870 inferred inferred: aggregate centre/top/bottom/radius of the units picked by genus mask; params already outCenter/outTop/outBottom in the .c (header is the stale one)
+btlUnitUpdateMovement 00280da0 inferred inferred: advances pos along unit->route by movementStep when MOVE|PATH, turns, clears flags; 1.8M calls per-flip
+btlUnitGetAnimReach 002812d0 inferred inferred: anim-based approach distance to target; callers name the result reach/distance
+btlUnitUpdateBackstepPacket 00281f20 inferred inferred: update callback of the backstep packet (BtlUnitPacketBackstep): eases the unit back 400 units along -Z; family btlUnitUpdate<X>Packet
+btlUnitUpdateAnimation 002826d0 inferred inferred: per-flip animation speed/flags/idle-walk switching of the unit model
+btlUnitGetCurrentAnimId 00282c30 inferred inferred: currentAnimId when flags2&2 (model updates) else 0
+btlUnitIsPlayingIdleAnim 00282c60 inferred inferred: idleAnimId == current anim id (PC/EC only)
+btlUnitIsPlayingMoveAnim 00282cd0 inferred inferred: current anim id == 1; its caller btlUnitUpdateAnimation tests it before starting the walk animation (anim 1); never ran
+btlUnitUpdateIdleAnimFromStatus 002831c0 inferred inferred: next idle anim from low HP/bad status/down/dead, speed from status; stores idleAnim*
+btlUnitGetAnimIndex 00283510 inferred inferred: logical anim id -> index into unit->animations (callers compare it with animCount and index animations[])
+btlUnitGetAnimFrameCount 002835e0 inferred inferred: animations[].unk_0 / (scale*speedPercent/100): same formula as 002838d0 on the loaded model duration; callers name results hitDuration/animTime
+btlUnitGetModelAnimFrameCount 002838d0 inferred inferred: model duration of the anim scaled by speed; 0 without a model
+btlUnitGetAnimBlendFrames 00283a70 inferred inferred: returns animations[idx].blendFrames (existing field), 6 default
+btlUnitSetAnimSpeed 00283c50 inferred inferred: setter of the existing field animSpeed (tautological but exact)
+btlUnitUpdateReturnToIdleAnimPacket 00284350 inferred inferred: if the unit is not idle, btlUnitAnimate(idle anim); returns 1; runs in STANDBY situations (1021 flips); the creators are chained as wait/parent packets (btlAction 789/1012/4446/6082); Init/Destroy of this packet are packetCount++/-- only, so their role word comes from this update
+btlUnitCreateReturnToIdleAnimPacket 002843e0 inferred inferred: creator of the same packet (assigns the three callbacks): name follows its update role
+btlUnitUpdateArcMovePacket 00284690 inferred inferred: eased arc along the unit's local X axis (>= 75 units), done at the end; its Init/Destroy already carried ArcMove; btlUnitCreateAnimPacket case -3 uses it as a special anim id (a side step)
+btlUnitCreateArcMovePacket 00284900 inferred inferred: creator, same packet; param value -> duration (update phase += 1/(2*value))
+btlUnitUpdateWaitIdleAnimPacket 00284c00 inferred inferred: returns idleAnimId == current anim id: the packet finishes when the unit is idle; callers chain dependent packets on it; 8776 flips in STANDBY; Init/Destroy/Create are the same packet
+btlUnitCreateWaitIdleAnimPacket 00284c90 inferred inferred: creator of the same packet (0x105); the old Init/Destroy name StatusCount counted nothing (packetCount++/-- only)
+btlUnitUpdateSetAnimFramePacket 00284d10 inferred inferred: mdlAnim00318770(mdl,0,frame), return 1; never ran (cross-unit caller btlMain.c:501 passes the duration of anim 0x12: set to the last frame); the body is an exact literal of the name
+btlUnitCreateSetAnimFramePacket 00284d80 inferred inferred: creator of the same packet
+btlUnitUpdateResReleasePacket 00285750 inferred inferred: frees the res/model, clears mdl/UPDATE flag, hides the unit; Init/Destroy already ResRelease
+btlUnitCreateResReleasePacket 002857f0 inferred inferred: creator of 0x110 (not killable)
+btlUnitUpdateColorFadePacket 00285880 inferred inferred: alpha/RGB timelines by mode 1-4, btlUnitSetColor; Init/Destroy already ColorFade; 47k calls in PACKET/STANDBY
+btlUnitCreateColorFadePacket 00285d30 inferred inferred: creator of 0x112 (targetColor, startFrame, duration, mode, flags)
+btlUnitUpdateShowPacket 00285e00 inferred inferred: calls the show helper btlUnitShowModel and returns 1; Init/Destroy already Show; never ran
+btlUnitCreateShowPacket 00285e50 inferred inferred: creator of 0x113
+btlUnitUpdateHidePacket 00285ed0 inferred inferred: calls the hide helper btlUnitHideModel; Init/Destroy already Hide
+btlUnitCreateHidePacket 00285f20 inferred inferred: creator of 0x114
+btlUnitInitShowWeaponsPacket 00285f80 inferred inferred: packetCount++ only; the role word is the packet family's: the creator btlUnitCreateShowWeaponsPacket assigns the Init/Update/Destroy trio
+btlUnitUpdateShowWeaponsPacket 00285fa0 inferred inferred: clears bit 1 on every loaded attached weapon model of the unit (mdl00319770 check): show weapons
+btlUnitDestroyShowWeaponsPacket 00286090 inferred inferred: packetCount-- only; the role word is the packet family's (creator btlUnitCreateShowWeaponsPacket)
+btlUnitCreateShowWeaponsPacket 002860b0 inferred inferred: creator of 0x115
+btlUnitInitHideWeaponsPacket 00286110 inferred inferred: packetCount++ only; the role word is the packet family's: the creator btlUnitCreateHideWeaponsPacket assigns the Init/Update/Destroy trio
+btlUnitUpdateHideWeaponsPacket 00286130 inferred inferred: sets bit 1 on every loaded attached weapon model (mirror of 00285fa0 which clears it)
+btlUnitDestroyHideWeaponsPacket 00286220 inferred inferred: packetCount-- only; the role word is the packet family's (creator btlUnitCreateHideWeaponsPacket)
+btlUnitCreateHideWeaponsPacket 00286240 inferred inferred: creator of 0x116
+btlUnitInitClearEffectFlagsPacket 002862a0 inferred inferred: packetCount++ only (the work is a bare BtlUnit*); the role word is the packet family's (creator btlUnitCreateClearEffectFlagsPacket)
+btlUnitUpdateClearEffectFlagsPacket 002862c0 inferred inferred: btlUnitResourceClearFlag(unit->effectPool): clears one flag (0x200) on the effect pool nodes, returns 1
+btlUnitDestroyClearEffectFlagsPacket 00286300 inferred inferred: packetCount-- only; the role word is the packet family's (creator btlUnitCreateClearEffectFlagsPacket)
+btlUnitCreateClearEffectFlagsPacket 00286320 inferred inferred: creator of 0x11a (callers btlAction.c:1339, btlMain.c:1082)
+btlUnitUpdateAll 00286540 inferred inferred: per-flip loop over all unit lists: movement, animation, genus hooks, look-at, fade, light, effect handle; ran 344k flips (class mixed); update-all counterpart of btlUnitDrawAll
+btlUnitShowModel 00287490 inferred inferred: clears hidden bit, SceneDraw_SetResVisibleChecked(res,1); called by the show packet
+btlUnitHideModel 00287510 inferred inferred: mirror of 00287490 (sets hidden bit, visible 0); callers hide packet and res-release packet; never ran but 3 cross-unit callers
+btlUnitIsModelShown 00287580 inferred inferred: !(flags3 & 0x1000): the bit Hide sets and Show clears
+btlUnitReleaseModel 00287740 inferred inferred: frees res (FUN_003b7090), restores model modes, destroys model unless shared, clears mdl/resTypeId/UPDATE
+btlUnitRelease 002878d0 inferred inferred: releases model, persona unit (recursive), effect handle/pool, obstacle, formation slot, unlinks from unitLists and frees
+btlUnitReleaseAll 002879f0 inferred inferred: same sequence over every unit of every genus list; 177 flips at scene teardown
+btlUnitUpdateLookAt 00287ea0 inferred inferred: look-at target driver by lookAtMode (target pos/unit, sphere centre); 1.2M calls per flip
+btlUnitDisableLookAt 00288110 inferred inferred: if look-at active, reset/disable the look-at target
+btlUnitGetActorGeometry 00288da0 inferred inferred: BtlActorGeometry of the unit (by genus/charId/weapon); mode 9 picks geometry9
+btlUnitDrawFrontModels 002891e0 inferred inferred: was named btlAction002891e0 but sits in btlUnit.c: the draw of the layer-3 task, sole caller btlUpdateDraw3DFrontTask; draws the units flagged 0x800 (set by 00287b20 mode 5, which hides them from the scene) sorted by camera distance with their own light; ran 344k flips
+btlActionCreateWithUnit 00289650 inferred inferred: returns the BtlAction* it creates together with the unit (btlUnitCreate + btlActionCreate + btlActionSetUnit + order add + STANDBY); the product is an action, hence the btlAction prefix (the body sits in btlUnit.c by the unit split)
+btlUnitInitReturnToIdleAnimPacket 00284330 inferred inferred: init of the 0x104 packet: packetCount++ only; the role word is the packet family's (update btlUnitUpdateReturnToIdleAnimPacket: if the unit is not idle it plays the idle anim); the old stem ActiveAnim did not describe that
+btlUnitDestroyReturnToIdleAnimPacket 002843c0 inferred inferred: destroy of the 0x104 packet: packetCount-- only; role word from the packet family (update btlUnitUpdateReturnToIdleAnimPacket)
+btlUnitInitWaitIdleAnimPacket 00284be0 inferred inferred: init of the 0x105 packet: packetCount++ only; role word from the packet family (update btlUnitUpdateWaitIdleAnimPacket: finishes when the unit is idle); the old stem StatusCount counted nothing
+btlUnitDestroyWaitIdleAnimPacket 00284c70 inferred inferred: destroy of the 0x105 packet: packetCount-- only; role word from the packet family (update btlUnitUpdateWaitIdleAnimPacket)
+btlUnitInitSetAnimFramePacket 00284cf0 inferred inferred: init of the 0x102 packet: packetCount++ only; role word from the packet family (update btlUnitUpdateSetAnimFramePacket: mdlAnim00318770(mdl,0,frame))
+btlUnitDestroySetAnimFramePacket 00284d60 inferred inferred: destroy of the 0x102 packet: packetCount-- only; role word from the packet family (update btlUnitUpdateSetAnimFramePacket)
+btlActionShouldMoveToTarget 00289f40 inferred inferred: own reading+caller: true -> MOVETARGET state, false -> MOVEHOME in btlActionUpdateStateReady (2290-2296); also asked by the camera
+btlActionUsesRangedAttack 0028a0f0 inferred inferred: bow/gun users and ranged enemy anims; callers pick ATTACKLONG vs ATTACKSHORT camera
+btlActionCanRoundUp 0028a200 inferred inferred: roundup availability: leader alive, every enemy down, fills roundUpActions; ran in End state
+btlActionHasKnockdownOrCounter 0028a3e0 inferred inferred: any result with DOWN status (party action) / result flag 4 (enemy action); the caller stores it as action->flags |= 8, which gates the roundup check; the name is bit-literal (Counter rests on flag 4 = the counter result of FUN_0030b210)
+btlActionGetAttackEffectFormations 0028a540 inferred inferred: four effect-formation indices by character/weapon; the sole caller names the outputs hitForm, critForm, finishForm and critFinishForm
+btlActionFlushPendingResets 0028a780 inferred inferred: turns pendingResetFlags bits into reset packets when Battle flag 0x400000 set; 3351 calls in STANDBY
+btlActionIsRoundUpPromptDone 00297a50 inferred inferred: getter of unk_48c which btlActionUpdateStateRoundUpMes sets to 1 right after the all-out prompt was answered (bpRoot001ff100) and which the wait callback packet polls (6447)
+btlActionEnableUpdate 00299e30 inferred inferred: flags |= 1; btlActionUpdateAll tests flags & (1<<0) before updating (7381)
+btlActionDisableUpdate 00299e50 inferred inferred: flags &= ~1; sole caller btlActionUpdateStateExit before marking the action finished
+btlMainInitLightSetsFromScene 0029dfc0 inferred inferred: fills lightSets[0..2] and tints[0..1] from the scene field and character lights; once per battle
+btlMainUpdateSceneLights 0029e420 inferred inferred: while flag 2 is set writes lightSets[1] ambient/directional to the scene character lights; per flip
+btlMainGetCharLightSet 0029ea30 inferred inferred: &lightSets[1]: the set filled from the scene CHARACTER lights and written back per flip
+btlMainGetCharLightSetBackup 0029ea40 inferred inferred: &lightSets[2], the memcpy copy of [1] made at init (backup)
+btlMainGetFieldTint 0029ea50 inferred inferred: &tints[0]; battle.h documents tints[0] as the field tint
+btlMainUpdateColorWorkPacket 0029faa0 inferred inferred: blends tints[0] and lightSets[1] ambient/directional toward three targets over totalFrames; "ColorWork" is the existing creator stem (type-based, not wrong)
+btlMainUpdateFadePacket 002a0440 inferred inferred: update of btlMainCreateFadePacket (existing creator name); fades scene tint and lights and unit colours from the start colours; existing stem is true
+btlMainUpdateOtherUnitsFadeOutPacket 002a1710 inferred inferred: for a non-all-out skill fades the alpha of the units of the target mask that are neither the user nor targeted to 0 (255*(1-t/total)) and sets the targets opaque; the old stem UnitTint was wrong (no tint is touched); same packet as creator btlMainCreateOtherUnitsFadeOutPacket
+btlMainUpdateUnitFadeInPacket 002a1b70 inferred inferred: raises cols[0].alpha of every live party/enemy unit up to a threshold 255*t/total (btlUnitSetColor), early out on pending reset bit 0x10: a fade-in; the old stem ColorSet was wrong (nothing is set); same packet as creator btlMainCreateUnitFadeInPacket
+btlMainBlendCameraKeyFrames 002a1e00 inferred inferred: position lerp + quaternion slerp of two key frames by weight; callers in btlMain and btlCamera
+btlMainCreateOtherUnitsFadeOutPacket 002a1b00 inferred inferred: creator of the 0x606 packet whose update is btlMainUpdateOtherUnitsFadeOutPacket (it fades the other units' alpha out); the old stem UnitTint was wrong
+btlMainCreateUnitFadeInPacket 002a1db0 inferred inferred: creator of the packet whose update is btlMainUpdateUnitFadeInPacket (it fades the units in); the old stem ColorSet was wrong
+btlFormationCountEnemySizes 002b6de0 inferred inferred: live enemies by size class into u16 counts[0..2] (+ total [3]); the abort string "FORM:%X[L:%d M:%d S:%d]" confirms the three classes S/M/L = counts[0..2]
+btlFormationFindEntryIndex 002b6f70 inferred inferred: the standalone body retail keeps and 002b71e0 calls; the static inline copy (btlFormationFindEntryIndexInline) is retail's expansion into 002b7060: the duplicate is a matching constraint (btlFormation.c:416-418), so the two are not folded
+btlFormationSelectEnemyEntry 002b7060 inferred inferred: boss -> -1, else counts sizes, abort "FORM:..." (K_Abort "btlFormation.c") for impossible mixes, returns the entry index; ran 68 flips at END/STANDBY
+btlFormationPlaceUnits 002b71e0 inferred inferred: same selection as 002b7060 then clears occupancy and places party/enemy units on entry slots, converts to grid cells, faces them; sets formSelected
+btlFormationUpdateMovePacket 002b79e0 inferred inferred: update of existing btlFormationCreateMovePacket (0xb00): moves the source toward the target to a reach distance; stem matches the existing creator
+btlFormationUpdateResetPacket 002b8c00 inferred inferred: for the genus mask resets position (flag 1) / rotation (flag 2) of each unit to its home cell; 756 flips; creator 002b8d60 called as (3, 0xfff) from the reset flush
+btlFormationCreateResetPacket 002b8d60 inferred inferred: creator of 0xb03 reset packet (genusMask, flags)
+btlFormationCreateWork 002b93e0 inferred inferred: RwMalloc(count*4+0x5c) + memset + fill of BtlFormationWork: body-literal; 7.7k calls
+btlFormationInitNamedPacket 002baa20 inferred inferred: init of existing btlFormationCreateNamedPacket (0x400); stem matches
+btlFormationUpdateNamedPacket 002baad0 inferred inferred: update of existing btlFormationCreateNamedPacket
+btlFormationInitPacket 002bacb0 inferred inferred: init of existing btlFormationCreatePacket (0x301)
+btlScrCmd_AI_RND 002d1490 inferred inferred: script command 307 verified in table 0x7b92b0 (fn, 1 param); body datCalcRand(param0) returned; the community Atlus-Script-Tools P3FES library names id 307 AI_RND
+btlScrCmd_NO_OP 002d1560 inferred inferred: script command id 429 (0 parameters, the community library has no mnemonic: FUNCTION_01AD) in table 0x7b92b0; the body returns 1 and does nothing; ran 32 flips in AI_EVENT_1A1_ACTSTART
+btlTargetPickBadStatusCommand 002d1660 inferred inferred: resets the target and picks a forced command by status (charm/fear weighted tables, rage/freeze/shock/overheat single); retail tables sBtl*Choices
+btlTargetStartRush 002d19b0 inferred inferred: Rush is a game feature (IGN FES walkthrough: Triangle activates it, the party then attacks one target at a time); Battle flag 0x2000 = Rush on: set by Triangle (HPAD_BTN_TRIANGLE 0x10) in btlTargetUpdateRushToggle, and btlActionInitStateStartHome sends party actions to BTLACTION_STATE_AUTO when it is set (btlAction.c:1224); this function sets it, starts sound stream 0xF state 3 and shows the bp_rush spinner
+btlTargetStopRush 002d1a10 inferred inferred: mirror of 002d19b0: clears flag 0x2000, stream state 4, hides spinner
+btlTargetUpdateRushToggle 002d1ac0 inferred inferred: per flip: when Rush is available and armed (0x4000), Triangle (0x10) turns it on, Triangle or Circle (0x20) turns it off (HPAD_BTN_TRIANGLE / CIRCLE in include/h_pad.h; IGN FES walkthrough: Triangle activates Rush); the static inline btlTargetSetRushMode (was btlTargetSetCameraMode) writes the same flag 0x2000
+btlTargetResetRouteSearch 002d3d70 inferred inferred: clears obstacleList, deactivates route start/goal, sets the four party nodes at the +-1750 ground corners; once at btlCreate
+btlTargetAddUnitObstacle 002d3e00 inferred inferred: unit sphere -> tile -> obstacle corners, registers on obstacleList, flags3 bit 4, writes the tile centre
+btlTargetRemoveUnitObstacle 002d3fe0 inferred inferred: if flags3 bit 4 set clears it and unlinks unit->obstacle from obstacleList; mirror of AddUnitObstacle
+btlTargetRefreshUnitObstacle 002d4040 inferred inferred: per flip re-registers the obstacle when the unit tile changed (1.1M calls)
+btlTargetPopBestOpenNode 002d4810 inferred inferred: scans openList for min f (limit 350000), unlinks and returns it; A* step; never ran
+btlTargetFindRoute 002d48c0 inferred inferred: A* with status 1/2/3, straight-line shortcut; sole caller btlUnit.c:1202; 1212 flips
+btlTargetCountUnitsWithoutBadStatus 002d4e10 inferred inferred: counts live actions of the genus mask without the bad status; callers btlCond_FRCNT/ENCNT
+btlTargetRollShuffleTime 002d4ed0 inferred inferred: kill-count based chance, encounter flags never/always; sets result.flags bit that br_root turns into the Shuffle Time card phase; Shuffle Time is the game term
+btlTargetGetOpeningSide 002d50c0 inferred inferred: 0 plain / 1 party first / 2 enemy first from encounter flags, openingFlags, level ratio and Alertness; stored in gBtl->openingSide
+btlSkillRollRandomVariant 002d5570 inferred inferred: verified with the skill enum: 0x112 SKILL_TRICKSTER -> 5% 0x122; 0x115 -> random of SKILL_SUMMER_DREAM 0x100-0x106/0x109; else -1; btlSkill prefix (the function lives in btlTarget.c's range)
+btlSkillPickRandomOracle 002d5bc0 inferred inferred: datCalcRand(5)+0x147 = SKILL_ORACLE_147..14B (enum); sole caller the Assist state init
+btlTargetIsHighCutArmorWearer 002d5cf0 inferred inferred: verified: ids 2/4 = Yukari/Mitsuru (pcId.h), armor == ARMOR_HIGH_CUT_ARMOR; caller sets model flag 0x400
+btlActionAnyTargetCountered 002d5e10 inferred inferred: result flag 4 over targeted actions; callers use it to pick reach anim 0xb vs 4 (counter)
+btlActionAnyTargetRepelled 002d5f50 inferred inferred: any targeted action repelled != 0; callers camera + action states
+btlActionAnyTargetNullifiedAbsorbedOrRepelled 002d6210 inferred inferred: body tests repelled and hitOutcome NULL|ABSORB: "NullifiedOrRepelled" omits the absorb half
+btlSkillIsPhysical 002d6370 inferred inferred: gBtlSkillTable[id].unk_02 == BTL_SKILL_DAMAGE_PHYSICAL; param commandId -> skillId
+btlTargetGetHitReactionAnimId 002d6460 inferred inferred: maps one BtlTargetResult (statusFlags, hpDelta, baseValue, outcome, hit kind, counter) to an animation id: -2 RESNULLIFIED, -3 counter, 8 down, 2 damage, 10; the result is stored as BtlTargetResult.reactionAnimId and passed to btlUnitCreateAnimPacket
+btlTargetCalcActionResults 002d6620 inferred inferred: 973-line result calculator; the tree already calls it btlTargetCalcActionResults in nine comments; local nullified -> knockedDown (the DOWN check of the knock-down helper at 0030b130)
+btlTargetAddEnemyRewards 002d7560 inferred inferred: enemy action once: experience, reward roll, result flags; ran in END
+btlTargetKillOrEndureUnit 002d7890 inferred inferred: mode 1 endure (HP 1 unless Homunculus) else kill (HP 0, DEAD); after FUN_002fa510
+btlTargetUpdateResultPacket 002d79a0 inferred inferred: update of creator 0x700 (btlTargetCreateResultPacket): applies the stored BtlTargetResult to the unit; Init/Destroy already exist (AddPending/ReleasePending)
+btlTargetCreateResultPacket 002d7e20 inferred inferred: creator of 0x700 (init AddPending, update btlTargetUpdateResultPacket, destroy ReleasePending)
+btlTargetActionPacketAddUnitRef 002d7ef0 inferred inferred: init of 0x701 (existing creator btlTargetCreateActionPacket): packetCount++; follows existing btlTarget<X>PacketAddUnitRef
+btlTargetActionPacketReleaseUnitRef 002d7f90 inferred inferred: destroy of 0x701: packetCount--; follows btlTarget<X>PacketReleaseUnitRef (existing)
+btlTargetRecordPacketAddUnitRef 002d8020 inferred inferred: init of 0x703 (existing creator btlTargetCreateRecordPacket); packetCount++
+btlTargetRecordPacketApplyBuffClears 002d8040 inferred inferred: update of 0x703: FUN_00302c50 applies the buff-clear queue; family style would be btlTargetUpdateRecordPacket, the role-specific name is kept
+btlEfficacyGetResultIndexOnEscape 002d86c0 inferred inferred: record-index selector of the retail table 0x6978f0 (ELF-checked), event Escape taken from the constant call sites of btlTargetCreateTargetPacket / btlSoundRequestRecord; call-site based On<Event> family next to the body-based For<Condition> selectors
+btlEfficacyGetResultIndexOnLeaderDown 002d8e80 inferred inferred: record-index selector of the retail table 0x6978f0 (ELF-checked), event LeaderDown taken from the constant call sites of btlTargetCreateTargetPacket / btlSoundRequestRecord; call-site based On<Event> family next to the body-based For<Condition> selectors
+btlEfficacyGetResultIndexOnBad 002d8ef0 inferred inferred: record-index selector of the retail table 0x6978f0 (ELF-checked), event Bad taken from the constant call sites of btlTargetCreateTargetPacket / btlSoundRequestRecord; call-site based On<Event> family next to the body-based For<Condition> selectors
+btlEfficacyGetResultIndexOnCharm 002da810 inferred inferred: record-index selector of the retail table 0x6978f0 (ELF-checked), event Charm taken from the constant call sites of btlTargetCreateTargetPacket / btlSoundRequestRecord; call-site based On<Event> family next to the body-based For<Condition> selectors
+btlSoundRequestRecord 002daa20 inferred inferred: eventId -> D_006978F0[eventId](action,eventArgument,eventArgument2,0) -> record index into the loaded sound-bank file (soundBankCdvd); skips on flags/preload; table verified; callers btlTargetUpdateTargetPacket, btlTargetUpdateResultPacket, btlActionUpdateTurnTimers
+btlSoundUpdateRecordRequest 002dad00 inferred inferred: per-flip state machine: counts down preloadSlots delay then looks the record up and queues it; 344k calls
+btlActionUpdateTurnTimers 002dae30 inferred inferred: per-turn timers for reinforce/assist/analyze (battle.h field comment) queue the action states; 1689 flips
+btlActionArmTurnTimer 002db2a0 inferred inferred: sets mask bit, elapsed 0, threshold 2+rand per slot
+btlActionDisarmTurnTimer 002db420 inferred inferred: clears turnTimerMask bit; param first -> slot
+btlActionIsTurnTimerRunning 002db450 inferred inferred: tests turnTimerMask bit; 2124 calls
+btlTargetUpdateTargetPacket 002db6a0 inferred inferred: update of the existing btlTargetCreateTargetPacket: repeats btlSoundRequestRecord until it returns nonzero, then waits; 6179 flips
+btlEfficacyReset 002db8d0 inferred inferred: body clears BOTH the turn timers (memset 0x40) AND the sound-record state (soundBankCdvd, preloadSlots, soundBank = 6), so neither the old btlMsg prefix nor a record-only name covers it; module-level reset called once from btlCreate beside btlSoundReset, btlVoiceInit and btlTargetResetRouteSearch
+btlSoundUpdateRecords 002db960 inferred inferred: calls btlSoundUpdateRecordRequest only, per flip from the battle task; 344k calls
+btlSoundStopRecord 002dba80 inferred inferred: stops the record (func_003c8f40 + FUN_003c8f70) and clears state; 127 flips
+btlSoundUpdateBankLoadPacket 002dbeb0 inferred inferred: update of packet 0x803: sets soundBank, H_Cdvd_Request of D_00697B90[resource] (snd_benc files), waits, sets flag 0x1000000
+btlSoundCreateBankLoadPacket 002dbfe0 inferred inferred: creator of 0x803; resource 2 in The Answer
+btlActionIsPoisoned 002dc130 inferred inferred: 0 while action flag 4, else POISON status test; callers in many state inits
+btlActionRollBadStatusCures 002dc180 inferred inferred: per status bit turn counter vs chance table -> mask of statuses that wear off; stored as otherStatusFlags by the Bad state
+btlActionGetPoisonDamage 002dc670 inferred inferred: POISON: -(maxHp*100)/500 party, table-flag amount enemy; caller BADDMG state work.hpDelta
+btlActionGetBadStatusCommandMessageId 002dc830 inferred inferred: cast message id for the forced command by status; passed to btlPacketCreateCastMessage in the Bad state
+btlActionGetBadStatusCureMessageId 002dca60 inferred inferred: cure message id (0x28,0x2a,0x2c...) by status; passed to btlPacketCreateCastMessage when a status wore off
+btlSoundReset 002dcbc0 inferred inferred: resets gBtl->sound bank/age and 16 slots; once at btlCreate
+btlSoundUpdate 002dcc40 inferred inferred: ages the sound and slot counters, per flip
+btlSoundStopBgmFade 002dced0 inferred inferred: if flag 0x40 H_Snd_StopBgmFade(duration)
+btlSoundStopBattleBgm 002dcf10 inferred inferred: if flag 0x40 stops streams 2-4 and the BGM
+btlSoundInitChannelCuePacket 002dcfb0 inferred inferred: init of the existing btlSoundCreateChannelCuePacket; stem matches
+btlSoundUpdateChannelCuePacket 002dd020 inferred inferred: update of the channel cue packet: starts the cue stream when the slot differs
+btlVoiceLoadAfs 002dd9b0 inferred inferred: requests sound/v%03d%03d.afs for ids 0x1c2, 0x1c3 and 0x1c4 (v450001, v451001, v452001) = the three battle voice archives, polled until loaded at boot (19 flips, class boot); a voice function, so the btlVoice prefix
+btlVoiceFadeOutStream 002ddbe0 inferred inferred: func_0010a100(4,0,8): fade of stream 4, the voice stream of the request packets; ran 98 flips at END/WIN
+btlVoiceSelectEscapePrompt 002dddc0 inferred inferred: character voice selector, index 1 of the retail table 0x697c10 (26 selectors, decoded from the ELF); every constant call site of btlVoice002e2be0 for this index sits in the state or event named like it (the Escape prompt) and the selector ran in that state
+btlVoiceSelectEscape 002ddf10 inferred inferred: character voice selector, index 2 of the retail table 0x697c10 (26 selectors, decoded from the ELF); every constant call site of btlVoice002e2be0 for this index sits in the state or event named like it (the Escape result) and the selector ran in that state
+btlVoiceSelectRoundUpPrompt 002de150 inferred inferred: character voice selector, index 4 of the retail table 0x697c10 (26 selectors, decoded from the ELF); every constant call site of btlVoice002e2be0 for this index sits in the state or event named like it (the all-out attack prompt) and the selector ran in that state
+btlVoiceSelectWin 002de4e0 inferred inferred: character voice selector, index 7 of the retail table 0x697c10 (26 selectors, decoded from the ELF); every constant call site of btlVoice002e2be0 for this index sits in the state or event named like it (the Win state) and the selector ran in that state
+btlVoiceSelectBadStatus 002ded60 inferred inferred: character voice selector, index 8 of the retail table 0x697c10 (26 selectors, decoded from the ELF); every constant call site of btlVoice002e2be0 for this index sits in the state or event named like it (the Bad status state) and the selector ran in that state
+btlVoiceSelectChangeFormation 002e2410 inferred inferred: character voice selector, index 23 of the retail table 0x697c10 (26 selectors, decoded from the ELF); every constant call site of btlVoice002e2be0 for this index sits in the state or event named like it (the ChangeFormation state) and the selector ran in that state
+btlVoiceSelectAttackMiss 002e2560 inferred inferred: character voice selector, index 24 of the retail table 0x697c10 (26 selectors, decoded from the ELF); every constant call site of btlVoice002e2be0 for this index sits in the state or event named like it (an attack that misses) and the selector ran in that state
+btlVoiceSelectPersonaChange 002e2630 inferred inferred: character voice selector, index 25 of the retail table 0x697c10 (26 selectors, decoded from the ELF); every constant call site of btlVoice002e2be0 for this index sits in the state or event named like it (a persona change) and the selector ran in that state
+btlVoiceSelectWait 002e2680 inferred inferred: character voice selector, index 26 of the retail table 0x697c10 (26 selectors, decoded from the ELF); every constant call site of btlVoice002e2be0 for this index sits in the state or event named like it (the Wait state) and the selector ran in that state
+btlVoiceUpdateLoadPacket 002e2920 inferred inferred: update of the packet btlVoiceCreateLoadPacket creates: allocates the 0xacc voice buffer, loads the voice archive (0x1c2), sets voicePlayback.flags |= 1
+btlVoiceUpdateRequestPacket 002e2a60 inferred inferred: advances a voice request: checks the voice-playback flag, then requests the voice for the action's state; update callback of the request packets btlVoice002e2be0 creates; it sits in btlSupport.c by address while btlVoice.c externed it under an alias name
+btlVoiceCreateLoadPacket 002e2a10 inferred inferred: creator of the packet whose update is btlVoiceUpdateLoadPacket (it loads the voice archive); declared in btlSupport.h, called in btlMain.c:309; the old stem Wait did not match the update body
+btlTargetPointLineDistance 002d1fd0 inferred inferred: point-to-line distance and foot of the perpendicular: a, b are the segment ends, point is projected onto the line, projected receives the foot; the callers in btlCamera.c, btlVoice.c, btlFormation.c and btlEffect.c use the result as a distance; the old name AngleBetween said angle
 datPersonaGetStatWithEquipmentByPcId 001738d0 inferred inferred: Total stat including equipment of a party member's persona; code: the same sum for datPersonaGetByPcId(pcId); runtime: ran 249 flips
 datPersonaGetEquipmentStatBonus 00173c60 inferred inferred: Stat bonus from a party member's equipment effects; code: sums the stat bonus of the party member's equipment effects (personaEffectBonus terms: count of worn pieces with an effect id times a weight) for one stat; runtime: ran 257 flips
 datPersonaEquipHeroPersonaById 00175130 inferred inferred: Equip a hero persona by persona id; code: datPersonaSetEquippedHeroPersona(datFindHeroPersonaById(personaId)); runtime: ran 2 flips
@@ -5383,7 +5500,7 @@ datCalcIsWeaponSkill 003088b0 inferred inferred: True when the skill is a weapon
 datCalcGetAttackSkillId 00308930 inferred inferred: Skill id of a unit's normal attack (by weapon type for party members); code: the unit's normal-attack skill id: enemies BtlEnemyData.skillId, party members by weapon attr 1..6 -> skill 0x15f, 0x15e, 0x15d, 0x15c, 0x15b, 0x15a, 0 otherwise
 datCalcIsFusionSpell 00308a50 inferred inferred: True when the skill id is a fusion spell; code: skillId in [SKILL_FUSION_RECIPE_FIRST, SKILL_FUSION_RECIPE_END) (skillIds.h: 'datCalcIsFusionSpell tests the range'); runtime: ran 151 flips
 datCalcGetWeaponId 00308ed0 inferred inferred: Id of the weapon a unit has equipped (0 for enemies); code: 0 for enemies, else the weapon id datGetEquipmentId(pc, datGetEquipmentIdx(pc, EQUIPMENT_TYPE_WEAPON)) asserted below 0xff; runtime: ran 48 flips
-datCalcRollHitOutcome 00309490 inferred inferred: Hit test of a skill: HIT, MISS, or NULL/REPEL/ABSORB by the target's affinity (BTL_HIT_OUTCOME_*); doc: include/GameIds/hitIds.h: 'Result of a skill's hit test (datCalcRollHitOutcome, stored in BtlAction::hitOutcome by func_002d6620)': BTL_HIT_OUTCOME_HIT/MISS/NULL/REPEL/ABSORB; code: tests the target's affinity word (repel, absorb, null), then the hit rate (datScriptRunFormula handler 4, buff multipliers); runtime: ran 186 flips
+datCalcRollHitOutcome 00309490 inferred inferred: Hit test of a skill: HIT, MISS, or NULL/REPEL/ABSORB by the target's affinity (BTL_HIT_OUTCOME_*); doc: include/GameIds/hitIds.h: 'Result of a skill's hit test (datCalcRollHitOutcome, stored in BtlAction::hitOutcome by btlTargetCalcActionResults)': BTL_HIT_OUTCOME_HIT/MISS/NULL/REPEL/ABSORB; code: tests the target's affinity word (repel, absorb, null), then the hit rate (datScriptRunFormula handler 4, buff multipliers); runtime: ran 186 flips
 datCalcRollHitKind 0030a740 inferred inferred: Roll the kind of a landed hit: plain, critical, weak, double strike (BTL_HIT_KIND_*); doc: include/GameIds/hitIds.h: 'Kind of a landed hit (datCalcRollHitKind, stored in BtlAction::hitKind)': PLAIN/CRITICAL/WEAK/DOUBLE_STRIKE/REPEL; code: critical roll with datScriptRunFormula handler 5 and the target's weakness; runtime: ran 186 flips
 datCalcCheckKnockDown 0030b130 inferred inferred: True when the hit knocks the target down (critical or weak hits); doc: hitIds.h says '2 and 4 (critical, weak) knock the target down (datCalcCheckKnockDown)'; code: returns 1 when FUN_0030af00 accepts the hit and hitKind is 2 or 4; runtime: ran 186 flips
 datCalcRollHitCount 0030b9a0 inferred inferred: Number of hits a skill performs this time; doc: fields-2 notes: 'datCalcRollHitCount local minHits: a random count from minHits to maxHits'; code: weapon skills use the weapon's hit count (FUN_00308fd0), others datCalcRand between BtlSkillData.minHits and maxHits (asserts both > 0); runtime: ran 104 flips

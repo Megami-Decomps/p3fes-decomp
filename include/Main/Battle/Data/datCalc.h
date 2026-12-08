@@ -98,7 +98,7 @@ extern DatCalcRecipeRow* gDatFusionSpellRecipes; // 007ce3fc. Not const, measure
 const DatCalcRecipeRow* FUN_0030c220(u16 skillId);
 u32 FUN_0030af00(DatUnit* attacker, DatUnit* target, u16 skillId, u16 flags, u16 mode);
 u32 datCalcCheckKnockDown(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outcome, u16 hitKind, u32 options);
-/* Skill result pipeline of the battle target code (func_002d6620). Retail's caller sets one argument register more than the
+/* Skill result pipeline of the battle target code (btlTargetCalcActionResults). Retail's caller sets one argument register more than the
  * definitions of datCalcRollHitKind, datCalcCheckKnockDown and FUN_0030b210 read (the extra ones are named `options` / `hitKind`). */
 u32 datCalcGetSkillCost(DatUnit* unit, u16 skillId);
 u16 datCalcGetSkillCostType(DatUnit* unit, u16 skillId);

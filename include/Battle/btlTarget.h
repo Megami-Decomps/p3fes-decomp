@@ -37,7 +37,7 @@ typedef struct BtlTargetResult
     u32 baseValue;
     s16 drainHp;           /* 0x14. HP the user drains with this hit (abs(hpDelta) for effect kinds 0xc/0xd), healed to the user by the Skill state after the hit. s16: retail reads it with lh (0x00293dac, 0x00293e00) */
     s16 drainSp;           /* 0x16. SP the user drains with this hit (abs(spDelta) for SP effect kinds 0xc/0xd), healed like drainHp (0x00293dbc, 0x00293e08) */
-    s8 callbackResult;
+    s8 reactionAnimId;     /* 0x18. Hit-reaction animation id of the struck unit (btlTargetGetHitReactionAnimId): passed to btlUnitCreateAnimPacket; -1 = none */
     s8 damageType;
     u16 flags;
 } BtlTargetResult;
@@ -88,34 +88,34 @@ typedef struct BtlTargetRoute
 typedef char BtlTargetRouteSizeCheck[(sizeof(BtlTargetRoute) == 0x408) ? 1 : -1];
 
 void btlTargetResetWork(BtlTargetRoute* route);
-u32 FUN_002d48c0(BtlTargetRoute* route, const RwV2d* start, const RwV2d* end, f32 radius);
+u32 btlTargetFindRoute(BtlTargetRoute* route, const RwV2d* start, const RwV2d* end, f32 radius);
 void btlTargetInit(BtlTarget* target);
 void btlTargetReset(BtlTarget* target);
-void FUN_002d1660(BtlAction* action, BtlTarget* target, u32 statusMask);
-void btl002d1ac0(void);
-void btlTarget002d3d70(void);
-void FUN_002d3e00(struct BtlUnit* unit, RwV3d* outPos);
-u32 FUN_002d4040(struct BtlUnit* unit);
-u32 FUN_002d5cf0(struct BtlUnit* unit);
+void btlTargetPickBadStatusCommand(BtlAction* action, BtlTarget* target, u32 statusMask);
+void btlTargetUpdateRushToggle(void);
+void btlTargetResetRouteSearch(void);
+void btlTargetAddUnitObstacle(struct BtlUnit* unit, RwV3d* outPos);
+u32 btlTargetRefreshUnitObstacle(struct BtlUnit* unit);
+u32 btlTargetIsHighCutArmorWearer(struct BtlUnit* unit);
 u16 btlTargetGetAverageLevel(u16 mask, u32 badStatus);
-u16 FUN_002d50c0(void);
+u16 btlTargetGetOpeningSide(void);
 
 f32 btlTargetVectorDistance(const RwV3d* from, const RwV3d* to);
-u32 FUN_002d6370(s16 commandId);
+u32 btlSkillIsPhysical(s16 skillId);
 u32 btlActionHasNoTargetClass(BtlAction* action);
-void func_002d6620(BtlAction* action);
-f32 btlTargetAngleBetween(RwV2d* a, RwV2d* b, RwV2d* point, RwV2d* projected);
-u16 FUN_002d4e10(u16 mask, u32 badStatus);
+void btlTargetCalcActionResults(BtlAction* action);
+f32 btlTargetPointLineDistance(RwV2d* a, RwV2d* b, RwV2d* point, RwV2d* projected);
+u16 btlTargetCountUnitsWithoutBadStatus(u16 mask, u32 badStatus);
 u32 FUN_002d4cc0(u16 index);
 u32 FUN_002d5c70(struct BtlUnit* unit);
 u32 btlActionAnyTargetResultHasDownStatus(BtlAction* action);
-u32 FUN_002d5f50(BtlAction* action);
+u32 btlActionAnyTargetRepelled(BtlAction* action);
 s32 FUN_002d5fb0(BtlAction* action);
 u32 FUN_002d6090(BtlAction* action);
 s32 FUN_002d6130(BtlAction* action);
-u32 FUN_002d6210(BtlAction* action);
+u32 btlActionAnyTargetNullifiedAbsorbedOrRepelled(BtlAction* action);
 void btlTargetClearWork(void* work);
-void FUN_002d1a10(void);
+void btlTargetStopRush(void);
 s32 FUN_002d1a70(void);
 u32 func_002d0b90(void);
 u32 func_002d0bd0(void);
@@ -137,16 +137,16 @@ u32 func_002d1260(void);
 u32 func_002d12a0(void);
 s32 func_002d12e0(void);
 u32 btlTargetAIPickAction(void);
-s32 func_002d1490(void);
+s32 btlScrCmd_AI_RND(void);
 u32 func_002d14d0(void);
 u32 func_002d1510(void);
 void btlActionResolutionReset(void* first);
 s32 btlTargetNearSegment(const f32* a, const f32* b, const f32* point, f32 tolerance);
-u32 FUN_002d5e10(BtlAction* action);
+u32 btlActionAnyTargetCountered(BtlAction* action);
 u32 FUN_002d62d0(BtlAction* action);
 f32 btlTargetSmoothStep(f32 value, f32* motion);
 u32 btlGetEncountId(void);
-s32 FUN_002d5bc0(void);
+s32 btlSkillPickRandomOracle(void);
 
 typedef struct BtlUnit BtlUnit;
 u32 FUN_002d5bf0(BtlUnit* unit);

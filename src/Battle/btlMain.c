@@ -79,13 +79,13 @@ typedef struct BtlMainTintFadeWork
 #define CONCAT13(a, b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
 u32 btlMainFieldColorFadePacketUpdate(void *workData);
 u32 FUN_0029f760(void* param_1);
-u32 FUN_0029faa0(void* workData);
-u32 FUN_002a0440(void* workData);
+u32 btlMainUpdateColorWorkPacket(void* workData);
+u32 btlMainUpdateFadePacket(void* workData);
 u32 btlMainUpdateTintPacket(void* workData);
 u32 btlMainUpdateColorFadePacket(void* workData);
-u32 FUN_002a1710(void* workData);
-u32 FUN_002a1b70(void* param_1);
-void FUN_002a1e00(BtlCameraKeyFrame* out, BtlCameraKeyFrame* first, BtlCameraKeyFrame* second, f32 weight);
+u32 btlMainUpdateOtherUnitsFadeOutPacket(void* workData);
+u32 btlMainUpdateUnitFadeInPacket(void* param_1);
+void btlMainBlendCameraKeyFrames(BtlCameraKeyFrame* out, BtlCameraKeyFrame* first, BtlCameraKeyFrame* second, f32 weight);
 void btlMainEvalBezierPosition(BtlCameraCurve* curve, f32* outPos, f32 t);
 void btlMainEvalLinearPosition(BtlCameraCurve* curve, RwV3d* outPos, f32 t);
 void btlMainEvalSlerpRotation(BtlCameraCurve* curve, RtQuat* rotation, f32 time);
@@ -154,12 +154,12 @@ void bpRoot001fec50();
 
 
 
-void FUN_0029dfc0(void);
+void btlMainInitLightSetsFromScene(void);
 extern s32 btlFadeIsActive(void);
 void btlBossOnUnitLoad();
 void FUN_0029b070();
-u32 FUN_002d4ed0();
-u32 func_0027d560();
+u32 btlTargetRollShuffleTime();
+u32 btlCanReviveOnDefeat();
 void nmMesWindowOpenCurrent(void* param_1);
 void FUN_003c7430();
 void nmMesWindowSetCurrentFlag();
@@ -170,11 +170,11 @@ void FUN_0048d480(void* curve,s32 mode,f32 time,RwV3d* dst,void* aux);
 
 
 
-void btlSound002dced0(u16 param_1);
+void btlSoundStopBgmFade(u16 param_1);
 void btlBoss002f6e00();
 u32 btl002facc0();
 u32 FUN_002dba60();
-void FUN_002dcf10();
+void btlSoundStopBattleBgm();
 void FUN_0029e3c0(void);
 void func_002bfc50(s32 param_1);
 
@@ -270,7 +270,7 @@ void btlMainInitStateInit(BtlStateWork* work)
 {
     btlSound002dcf80(3, 0);
     btlSound002dcf80(4, 0);
-    btlSound002dced0(0);
+    btlSoundStopBgmFade(0);
     btlBoss002f6e00();
     datAddBattleCount(1);
 }
@@ -285,6 +285,8 @@ void btlMainInitStateSceneSet(BtlStateWork* work)
 {
     btlMainLoadScene();
 }
+/* Update of the SCENESET state: waits for the finish scene, creates the sound-bank and voice load packets (and the boss
+ * pak), then goes to UNITCREATE. */
 // FUN_0029b190
 u32 btlMainUpdateStateSceneSet(BtlStateWork* work)
 {
@@ -294,7 +296,7 @@ u32 btlMainUpdateStateSceneSet(BtlStateWork* work)
     if (btlMainTryLoadFinishScene() != 0 && btlPacketCount() == 0)
     {
         K_Scene_SetShouldSortChars(1);
-        FUN_0029dfc0();
+        btlMainInitLightSetsFromScene();
         switch (datGetFlag(0x141))
         {
         default:
@@ -306,7 +308,7 @@ u32 btlMainUpdateStateSceneSet(BtlStateWork* work)
         }
         scenePacket = btlVoiceCreateIdPacket(loadSound);
         btlPacketRegister(scenePacket, BTLPACKET_TYPE_1);
-        soundPacket = btlSoundCreateWaitPacket();
+        soundPacket = btlVoiceCreateLoadPacket();
         soundPacket->waitType = 4;
         soundPacket->parentUID = scenePacket->uid;
         btlPacketRegister(soundPacket, BTLPACKET_TYPE_1);
@@ -342,7 +344,7 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
         }
         member = party->base.unit;
         id = member->id;
-        unit = FUN_00289650(UNIT_GENUS_PC, id, member)->unit;
+        unit = btlActionCreateWithUnit(UNIT_GENUS_PC, id, member)->unit;
         unit->mdl = mdlSearch(unit->genus + 1, id, 0);
         if (unit->mdl == NULL) {
             BtlPacket* packet = btlUnitCreateModelPacket(unit, id, 0x36);
@@ -357,14 +359,14 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
             unit->resTypeId = MT_Scene_003b6000(id, unit->mdl);
             SceneDraw_SetDirectionalOnly(unit->resTypeId, 1);
             FUN_00287b20(unit, 1);
-            func_002831c0(unit, 0);
+            btlUnitUpdateIdleAnimFromStatus(unit, 0);
             btlUnitAnimate(unit, unit->idleAnimId, 0, unit->idleAnimSpeed, unit->idleAnimMode);
             btlUnitSetRandomAnimFrame(unit);
             if (unit->mdl->runtimeData.cueState.owner.cue == NULL) {
                 func_0031c7e0(unit->mdl);
             }
             FUN_00287b20(unit, 4);
-            FUN_00287490(unit);
+            btlUnitShowModel(unit);
         }
     }
     gBtl->partyCount = partyCount;
@@ -372,11 +374,11 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
     for (slot = 0; slot < 6; slot++, enemy++) {
         if (enemy->id != 0 && !datCalcIsDead(enemy, 0)) {
             s32 enemyId = enemy->id;
-            FUN_00289650(UNIT_GENUS_EC, enemyId, enemy);
+            btlActionCreateWithUnit(UNIT_GENUS_EC, enemyId, enemy);
         }
     }
 
-    FUN_002b71e0();
+    btlFormationPlaceUnits();
     battle = gBtl;
     if (battle->flags & 0x100) {
         s32 applyDistress = 0;
@@ -390,7 +392,7 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
                 gBtl->openingSide = 0;
             }
         } else {
-            gBtl->openingSide = FUN_002d50c0();
+            gBtl->openingSide = btlTargetGetOpeningSide();
             switch (gBtl->openingSide) {
             case 0:
                 FUN_0029a750();
@@ -478,27 +480,27 @@ u32 btlMainUpdateStateUnitCreate(BtlStateWork* work)
             bpRootClearRushSecondaryHideRequest();
         } else {
             gBtl->flags &= ~0x4000;
-            FUN_002d1a10();
+            btlTargetStopRush();
         }
         for (genus = 0; genus < 2; genus++) {
             list = &gBtl->unitLists[genus];
             for (unit = list->head; unit != NULL; unit = unit->next) {
-                FUN_002d3e00(unit, NULL);
+                btlTargetAddUnitObstacle(unit, NULL);
                 btlUnit0027f7c0(unit, NULL, &facing, NULL);
                 btlUnitSetRot(unit, &facing);
             }
         }
-        func_00280870(2, 0, &center, NULL, NULL, 1);
+        btlUnitGetGroupBounds(2, 0, &center, NULL, NULL, 1);
         for (unit = gBtl->unitLists[UNIT_GENUS_PC].head; unit != NULL; unit = unit->next) {
-            FUN_00287490(unit);
+            btlUnitShowModel(unit);
             if (datCalcIsDead(unit->datUnit, 0) != 0) {
                 datCalcSetBadStatus(unit->datUnit, UNIT_BADSTATUS_DEAD);
                 datCalcSetHp(unit->datUnit, 0);
                 unit->flags3 |= 1;
-                func_002831c0(unit, 0);
+                btlUnitUpdateIdleAnimFromStatus(unit, 0);
                 btlPacketRegister(btlSoundCreateClearCueFlag20Packet(unit), BTLPACKET_TYPE_1);
                 btlPacketRegister(btlUnitCreateAnimPacket(unit, 0x12, 0, 1.0f, 2), BTLPACKET_TYPE_1);
-                btlPacketRegister(btlUnit00284d80(unit, func_002838d0(unit, 0x12, 1.0f)), BTLPACKET_TYPE_1);
+                btlPacketRegister(btlUnitCreateSetAnimFramePacket(unit, btlUnitGetModelAnimFrameCount(unit, 0x12, 1.0f)), BTLPACKET_TYPE_1);
                 btlPacketRegister(btlSoundCreateSetCueFlag20Packet(unit), BTLPACKET_TYPE_1);
             } else if (gBtl->partyCount > 1 && (gBtl->scriptFlags & 1) == 0) {
                 btlUnit0027f7c0(unit, &gridPos, NULL, &targetPos);
@@ -634,7 +636,7 @@ void btlMainInitStateUnitLoad(BtlStateWork* work)
             btlPacketRegister(formationPacket, BTLPACKET_TYPE_3D);
             formationUID = formationPacket->uid;
 
-            tintPacket = btlUnit00285d30(unit, -1, 8, 0, 3, 1);
+            tintPacket = btlUnitCreateColorFadePacket(unit, -1, 8, 0, 3, 1);
             tintPacket->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
             tintPacket->parentUID = modelPacket->uid;
             tintPacket->preUpdateWait.type = BTLPACKET_WAIT_PACKET_UID_UPDATING;
@@ -642,7 +644,7 @@ void btlMainInitStateUnitLoad(BtlStateWork* work)
             tintPacket->preUpdateDelay = 29;
             btlPacketRegister(tintPacket, BTLPACKET_TYPE_1);
         } else {
-            BtlPacket* tintPacket = btlUnit00285d30(unit, -1, 0, 0, 3, 1);
+            BtlPacket* tintPacket = btlUnitCreateColorFadePacket(unit, -1, 0, 0, 3, 1);
             tintPacket->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
             tintPacket->parentUID = modelPacket->uid;
             tintPacket->preUpdateDelay = 2;
@@ -670,11 +672,13 @@ void btlMainInitStateUnitLoad(BtlStateWork* work)
         loadSupport = 1;
         break;
     }
-    supportPacket = FUN_002dbfe0(loadSupport);
+    supportPacket = btlSoundCreateBankLoadPacket(loadSupport);
     supportPacket->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
     supportPacket->parentUID = initPacket->uid;
     btlPacketRegister(supportPacket, BTLPACKET_TYPE_1);
 }
+/* Update of the UNITLOAD state: waits for the fade and the unit packets, requests the first sound record, shows the
+ * units and goes to START. */
 // FUN_0029c110
 u32 btlMainUpdateStateUnitLoad(BtlStateWork* work)
 {
@@ -695,11 +699,11 @@ u32 btlMainUpdateStateUnitLoad(BtlStateWork* work)
         {
             if ((unit->flags3 & (1 << 3)) != 0)
             {
-                FUN_00287490(unit);
+                btlUnitShowModel(unit);
             }
             else
             {
-                FUN_00287510(unit);
+                btlUnitHideModel(unit);
             }
         }
         btlBossOnUnitLoad();
@@ -773,7 +777,7 @@ u32 btlMainUpdateStateAction(BtlStateWork* work)
             case 3:
                 if (battleMode != 3)
                 {
-                    if (FUN_002d4ed0(btlOrderGetActionPlaying()) == 1)
+                    if (btlTargetRollShuffleTime(btlOrderGetActionPlaying()) == 1)
                     {
                         gBtl->result.flags |= 1;
                     }
@@ -822,7 +826,7 @@ u32 btlMainUpdateStateAction(BtlStateWork* work)
             case 2:
                 if (battleMode == 2)
                 {
-                    return func_0027d560() != 0 ? BTL_STATE_REVIVALMES : BTL_STATE_LOSE;
+                    return btlCanReviveOnDefeat() != 0 ? BTL_STATE_REVIVALMES : BTL_STATE_LOSE;
                 }
                 return BTL_STATE_FADEOUT;
             }
@@ -840,7 +844,7 @@ void btlMainInitStateRevivalMes(BtlStateWork* work)
     FUN_003c7430(1);
     nmMesWindowSetCurrentFlag(0);
     FUN_003c74e0(0);
-    packet = btlFormation002b8d60(3, 0xfff);
+    packet = btlFormationCreateResetPacket(3, 0xfff);
     packet->actionUID = action->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_0);
     btlPacketRegister(btlCameraCreateSetStatePacket(((void*)0), BTLCAMERA_STATE_NYXFEATHER), BTLPACKET_TYPE_0);
@@ -876,6 +880,8 @@ u32 btlMainUpdateStateRevivalMes(BtlStateWork* work)
  * (measured: scoped lifetimes nd 915 -> 0, after staging the stack objects). */
 #pragma push
 #pragma opt_lifetimes on
+/* Init of the REVIVAL state: plays the revival effect on the party (formation, colour/tint packets, results that
+ * restore HP and SP of every unit) and sets the SKILLEXEC_ONE camera. */
 // FUN_0029c700
 void btlMainInitStateRevival(BtlStateWork* work)
 {
@@ -971,7 +977,7 @@ void btlMainInitStateRevival(BtlStateWork* work)
             packet->actionUID = action->uid;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
         }
-        impact = FUN_002d7e20(unitAction, unitAction, &result, 1, 1);
+        impact = btlTargetCreateResultPacket(unitAction, unitAction, &result, 1, 1);
         impact->waitType = BTLPACKET_WAIT_PACKET_UID_CALLBACK;
         impact->parentUID = move->uid;
         impact->actionUID = action->uid;
@@ -1052,6 +1058,8 @@ u32 btlMainUpdateStateEnemyDead(BtlStateWork* work)
 
     return state;
 }
+/* Init of the WIN state: picks the winning unit, plays the win animation, voice and record and the WIN camera, and
+ * queues the packets that follow. */
 // FUN_0029ce90
 void btlMainInitStateWin(BtlStateWork* work)
 {
@@ -1070,7 +1078,7 @@ void btlMainInitStateWin(BtlStateWork* work)
     }
 
     work->winPacketFrame = 0x18;
-    work->winAnimFrame = func_002838d0(winner->unit, 0x14, 1.0f);
+    work->winAnimFrame = btlUnitGetModelAnimFrameCount(winner->unit, 0x14, 1.0f);
     work->winInputSeen = 0;
     work->winWaitFrames = winner == gBtl->actionList.head ? 0x30 : 0x18;
 
@@ -1079,7 +1087,7 @@ void btlMainInitStateWin(BtlStateWork* work)
         if ((action->unk_1a & 1) != 0 && action->unit->genus == UNIT_GENUS_EC &&
             datCalcIsDead(action->unit->datUnit, 0) != 0)
         {
-            packet = btlUnit00286320(action->unit);
+            packet = btlUnitCreateClearEffectFlagsPacket(action->unit);
             packet->actionUID = winner->uid;
             packet->preUpdateDelay = work->winPacketFrame;
             btlPacketRegister(packet, BTLPACKET_TYPE_0);
@@ -1118,7 +1126,7 @@ u32 btlMainUpdateStateWin(BtlStateWork* work)
             packet = btlTargetCreateEmptyPacket();
             packet->postUpdateDelay = 0xc;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
-            func_002ddbe0();
+            btlVoiceFadeOutStream();
             work->winInputSeen = 1;
         }
     }
@@ -1509,7 +1517,7 @@ u32 btlMainUpdateStateExit(BtlStateWork* work)
 {
     if (btlPacketCount() == 0 && FUN_002dba60() == 0)
     {
-        FUN_002dcf10();
+        btlSoundStopBattleBgm();
         gBtl->flags &= ~(1 << 0);
     }
     return BTL_STATE_NULL;
@@ -1585,8 +1593,9 @@ void btlMainSetStateNon()
 void btlMain0029dfb0(void)
 {
 }
+/* Load the battle light sets and tints from the scene's field and character lighting. */
 // FUN_0029dfc0
-void FUN_0029dfc0(void)
+void btlMainInitLightSetsFromScene(void)
 {
     RwRGBAReal* color;
     RwMatrix* matrix;
@@ -1644,7 +1653,7 @@ u32 btlMainTryLoadFinishScene()
     return MT_Scene_TryLoadFinish();
 }
 // FUN_0029e420
-void btlMain0029e420(void)
+void btlMainUpdateSceneLights(void)
 {
     Battle* battle;
     RwRGBAReal* color;
@@ -1659,6 +1668,7 @@ void btlMain0029e420(void)
     }
 }
 
+/* Draw the full-screen colour overlay of the character tint (tints[1]) as a quad when its alpha is above 0. */
 // FUN_0029e4b0
 void btlMainDrawColorOverlay(void)
 {
@@ -1718,23 +1728,24 @@ BtlLightSet* btlMainGetFieldLightSet(void)
 }
 
 // FUN_0029ea30
-BtlLightSet* FUN_0029ea30(void)
+BtlLightSet* btlMainGetCharLightSet(void)
 {
     return &gBtl->lightSets[1];
 }
 
 // FUN_0029ea40
-BtlLightSet* FUN_0029ea40(void)
+BtlLightSet* btlMainGetCharLightSetBackup(void)
 {
     return &gBtl->lightSets[2];
 }
 
 // FUN_0029ea50
-RwRGBAReal* FUN_0029ea50(void)
+RwRGBAReal* btlMainGetFieldTint(void)
 {
     return &gBtl->tints[0];
 }
 
+/* Get the field colours of a command record (colour A and B, or the field light set) packed to RGBA8. */
 // FUN_0029EA60
 void btlMainGetCommandFieldColors(u16 index, u32* colorA, u32* colorB)
 {
@@ -2130,7 +2141,7 @@ BtlPacket* btlCreateTimingPacket(u32 value)
     ((BtlMainLerpWork *)packet->workData)->totalFrames = value;
     return packet;
 }
-/* measured: FUN_0029faa0 nd 355 -> 0 with these three: retail hoists the unit loop's constants (opt_loop_invariants), keeps first/second as named
+/* measured: btlMainUpdateColorWorkPacket nd 355 -> 0 with these three: retail hoists the unit loop's constants (opt_loop_invariants), keeps first/second as named
  * values so only one component per colour is a multiply-accumulate (opt_propagation off) and loads the two model float constants after the integer
  * ones (opt_pulloutconstants off). */
 #pragma push
@@ -2138,7 +2149,7 @@ BtlPacket* btlCreateTimingPacket(u32 value)
 #pragma opt_propagation off
 #pragma opt_pulloutconstants off
 // FUN_0029FAA0
-u32 FUN_0029faa0(void* workData)
+u32 btlMainUpdateColorWorkPacket(void* workData)
 {
     BtlMainColorWork* work = workData;
     RwMatrix matrix;
@@ -2288,7 +2299,7 @@ BtlPacket* btlMainCreateColorWorkPacket(u32 lightColor, u32 ambientColor, u32 fo
     PackedRgba packed;
 
     packet = btlPacketCreate(0x602, 0x6c);
-    packet->updateFunc = FUN_0029faa0;
+    packet->updateFunc = btlMainUpdateColorWorkPacket;
     work = packet->workData;
 
     packed.word = lightColor;
@@ -2315,13 +2326,14 @@ BtlPacket* btlMainCreateColorWorkPacket(u32 lightColor, u32 ambientColor, u32 fo
 }
 
 /* W389 measured: opt_common_subs off + opt_dead_assignments off nd680->592, object 952/1008 -> 1008/1008. */
-/* measured: FUN_002a0440 nd 1900 -> 0 with these two: retail hoists the unit loop's constants (opt_loop_invariants) and keeps the named
+/* measured: btlMainUpdateFadePacket nd 1900 -> 0 with these two: retail hoists the unit loop's constants (opt_loop_invariants) and keeps the named
  * first/second values live across the blend (opt_lifetimes), like the other fade update above. */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Update of the light fade packet. */
 // FUN_002A0440
-u32 FUN_002a0440(void* workData)
+u32 btlMainUpdateFadePacket(void* workData)
 {
     BtlMainFadeWork* work = workData;
     RwRGBAReal color;
@@ -2551,7 +2563,7 @@ BtlPacket* btlMainCreateFadePacket(s32 duration, u16 flags)
     BtlPacket* packet;
 
     packet = btlPacketCreate(0x603, 0x5c);
-    packet->updateFunc = FUN_002a0440;
+    packet->updateFunc = btlMainUpdateFadePacket;
     work = packet->workData;
     work->totalFrames = duration;
     work->flags = flags;
@@ -2620,6 +2632,8 @@ BtlPacket* btlMainCreateTintPacket(u32 color, u32 duration)
 
 /* Removing this loses btlMainUpdateColorFadePacket (MATCH nd0 -> MISMATCH nd432) - measured. */
 #pragma opt_common_subs off
+/* Update of the character tint fade packet: blends gBtl->tints[1] from its start colour toward gBtlCharTint over the
+ * packet's duration. */
 // FUN_002A1400
 u32 btlMainUpdateColorFadePacket(void* workData)
 {
@@ -2674,8 +2688,10 @@ BtlPacket* btlMainCreateColorFadePacket(s32 duration)
 /* Hoist invariant tint-mask bookkeeping out of the target loop (nd 104 -> 0). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Update of the other-units fade-out packet: during a skill that is not the all-out attack it fades the alpha of the
+ * units of the target mask that are neither the user nor targeted down to 0 and keeps the targets opaque. */
 // FUN_002a1710
-u32 FUN_002a1710(void* workData)
+u32 btlMainUpdateOtherUnitsFadeOutPacket(void* workData)
 {
     BtlUnitTintWork* work = workData;
     BtlAction* action;
@@ -2759,13 +2775,13 @@ u32 FUN_002a1710(void* workData)
 #pragma pop
 
 // FUN_002A1B00
-BtlPacket* btlMainCreateUnitTintPacket(BtlAction* action, u16 selector, s32 duration)
+BtlPacket* btlMainCreateOtherUnitsFadeOutPacket(BtlAction* action, u16 selector, s32 duration)
 {
     BtlUnitTintWork* work;
     BtlPacket* packet;
 
     packet = btlPacketCreate(0x606, 0x10);
-    packet->updateFunc = FUN_002a1710;
+    packet->updateFunc = btlMainUpdateOtherUnitsFadeOutPacket;
     work = packet->workData;
     work->action = action;
     work->totalFrames = duration;
@@ -2775,8 +2791,10 @@ BtlPacket* btlMainCreateUnitTintPacket(BtlAction* action, u16 selector, s32 dura
     return packet;
 }
 
+/* Update of the unit fade-in packet: raises the alpha of every live party and enemy unit up to a threshold that rises
+ * over the packet's frames (fades the units back in). */
 // FUN_002A1B70
-u32 FUN_002a1b70(void* work)
+u32 btlMainUpdateUnitFadeInPacket(void* work)
 {
     BtlUnitList* list;
     RwRGBA color;
@@ -2842,19 +2860,19 @@ u32 FUN_002a1b70(void* work)
 }
 
 // FUN_002A1DB0
-BtlPacket* btlMainCreateColorSetPacket(s32 arg)
+BtlPacket* btlMainCreateUnitFadeInPacket(s32 arg)
 {
     BtlPacket* packet;
 
     packet = btlPacketCreate(0x607, (s32)8);
-    packet->updateFunc = FUN_002a1b70;
+    packet->updateFunc = btlMainUpdateUnitFadeInPacket;
     *(s32*)packet->workData = arg;
     return packet;
 }
 
 /* Blend two key frames: positions linearly, rotations by the prepared spherical/linear weights. */
 // FUN_002A1E00
-void FUN_002a1e00(BtlCameraKeyFrame* out, BtlCameraKeyFrame* first, BtlCameraKeyFrame* second, f32 weight)
+void btlMainBlendCameraKeyFrames(BtlCameraKeyFrame* out, BtlCameraKeyFrame* first, BtlCameraKeyFrame* second, f32 weight)
 {
   f32 inverse;
   f32 firstY;
@@ -2984,12 +3002,12 @@ void btlMainCurveSetPoses(BtlCameraCurve* curve, BtlCameraKeyFrame* first, BtlCa
     {
         btlMainCurvePushKey(curve, &first->pos, &first->rot);
     }
-    FUN_002a1e00(&blend, first, last, gBtlCurveStartBlend);
+    btlMainBlendCameraKeyFrames(&blend, first, last, gBtlCurveStartBlend);
     if (curve->count < 4)
     {
         btlMainCurvePushKey(curve, &blend.pos, &blend.rot);
     }
-    FUN_002a1e00(&blend, first, last, 0.6666667f);
+    btlMainBlendCameraKeyFrames(&blend, first, last, 0.6666667f);
     if (curve->count < 4)
     {
         btlMainCurvePushKey(curve, &blend.pos, &blend.rot);
@@ -3251,6 +3269,7 @@ void btlMainEvalSlerpRotation(BtlCameraCurve* curve, RtQuat* rotation, f32 time)
 
 
 
+/* Sample the camera key frame curve (position by line or Bezier, rotation by slerp) at its current time. */
 // FUN_002A2ED0
 u32 btlCameraSampleKeyframes(BtlCameraCurve* curve, RwV3d* position, RtQuat* rotation)
 {
@@ -3283,6 +3302,7 @@ u32 btlCameraSampleKeyframes(BtlCameraCurve* curve, RwV3d* position, RtQuat* rot
     return 1;
 }
 
+/* Advance the camera curve time by a delta and drop key frames that have been passed. */
 // FUN_002A3010
 u32 btlCameraAdvanceKeyframes(BtlCameraCurve* curve, f32 deltaTime)
 {

@@ -2712,7 +2712,7 @@ u32 datCalcRollBadStatus(u16 skillId, DatUnit* source, DatUnit* target)
 
 
 
-/* The call at 002d6ca8 (func_002d6620) passes the 32-bit option word as the sixth argument; the body never reads hitKind or options. */
+/* The call at 002d6ca8 (btlTargetCalcActionResults) passes the 32-bit option word as the sixth argument; the body never reads hitKind or options. */
 // FUN_00306020
 u32 FUN_00306020(u16 skillId, DatUnit* attackerUnit, DatUnit* targetUnit, u16 outcome, u16 hitKind, u32 options)
 {
@@ -2801,7 +2801,7 @@ u32 FUN_00306020(u16 skillId, DatUnit* attackerUnit, DatUnit* targetUnit, u16 ou
 
 
 
-/* Six parameters: the one out-of-line caller (func_002d6620, 0x002d6ccc) sets $a3, $t0 and $t1 unmasked from its u16 outcome and
+/* Six parameters: the one out-of-line caller (btlTargetCalcActionResults, 0x002d6ccc) sets $a3, $t0 and $t1 unmasked from its u16 outcome and
  * hit kind and its flags, the list it has just given FUN_00306020. The body reads four. The three callers in this file are
  * expanded inline, so the last two values they pass leave no trace in retail: the `0, 0` there is a placeholder, not a reading. */
 #pragma push
@@ -4554,7 +4554,7 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
 /* Whether a physical hit turns critical (2), is absorbed by the target's affinity (4), earns a second weapon swing (8)
  * or stays a plain hit (1). The skill record is written out at each use: the critical rate compared twice gives
  * retail's `(table + 0x25) + offset` address (0030a9a8), and the offset is kept for the expanded datCalcIsWeaponSkill.
- * `options` is never read: the call at 002d6a50 (func_002d6620) sets $a4 from the action's option word, and the
+ * `options` is never read: the call at 002d6a50 (btlTargetCalcActionResults) sets $a4 from the action's option word, and the
  * outcome travels as the u16 it is there (an s32 parameter adds an andi per call). */
 // FUN_0030a740
 s32 datCalcRollHitKind(DatUnit* source, DatUnit* target, u16 skillId, u16 outcome, u32 options)
@@ -4766,7 +4766,7 @@ u32 FUN_0030af00(DatUnit* attacker, DatUnit* target, u16 skillId, u16 flags, u16
 
 
 
-/* `options` is never read: the call at 002d6c10 (func_002d6620) sets $a5 from the action's option word. */
+/* `options` is never read: the call at 002d6c10 (btlTargetCalcActionResults) sets $a5 from the action's option word. */
 // FUN_0030b130
 u32
 datCalcCheckKnockDown(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outcome, u16 hitKind, u32 options)
@@ -4793,7 +4793,7 @@ datCalcCheckKnockDown(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outco
 
 
 
-/* `hitKind` and `options` are never read: the call at 002d6c34 (func_002d6620) sets $a4 and $a5 as well, and the
+/* `hitKind` and `options` are never read: the call at 002d6c34 (btlTargetCalcActionResults) sets $a4 and $a5 as well, and the
  * outcome is an unsigned halfword there (an s16 view re-extends it with dsll32/dsra32). */
 // FUN_0030b210
 u32 FUN_0030b210(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outcome, u16 hitKind, u32 options)

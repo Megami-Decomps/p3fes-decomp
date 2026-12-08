@@ -53,7 +53,7 @@ Battle* gBtl;                 // 007ce3ec. NULL when not in a battle
 u32 btlDestroy();
 void btlMain0029dfb0(void);
 void btlMain0029e370(void);
-void func_002879f0(void);
+void btlUnitReleaseAll(void);
 void func_002bb770(void);
 void btlReleaseSoundBank(void);
 void func_002dcd20(void);
@@ -78,7 +78,7 @@ extern const BtlResDesc gBtlResDescs[];
 extern u32 gBtlResPoolUsed;
 extern HCdvd* gBtlResCdvd;
 extern u32 gBtlResLoadIndex;
-/* The clamp range of the starting fatigue counter of one party member (func_0027d8d0). */
+/* The clamp range of the starting fatigue counter of one party member (btlRollPartyFatigue). */
 typedef struct BtlFatigueRange
 {
     u16 lower;
@@ -86,11 +86,11 @@ typedef struct BtlFatigueRange
 } BtlFatigueRange;
 extern BtlFatigueRange* DAT_007ce490;
 extern u32 btlLoadResourceDesc(const BtlResDesc* descriptor, u32 synchronous);
-extern void func_0027df20(void);
+extern void btlInitAnswerPlayerRecord(void);
 extern void* btlUpdateTableReloadTask(KwlnTask* task);
 extern void func_002b6490(void);
 extern void btlEffectLoadShadowFormations(void);
-extern void func_002dd9b0(void);
+extern void btlVoiceLoadAfs(void);
 extern void func_00177270(void);
 
 // FUN_0027cb80
@@ -120,24 +120,26 @@ u16 btlFindFreeCharResId(void)
     return sCurrCharResId;
 }
 
+/* Update task of the battle: while Battle flag 1 is set runs the per-flip chain (packets, state, actions, order,
+ * lights, units, sound, formation, camera, voice); otherwise stops the battle. */
 // FUN_0027cc30
 void* btlUpdateTask(KwlnTask* btlTask)
 {
     if (gBtl->flags & BTL_FLAG_ACTIVE)
     {
         kwlnSetDrawLayer(2);
-        btl002d1ac0();
+        btlTargetUpdateRushToggle();
         btlPacketUpdateList(BTLPACKET_TYPE_0);
         btlMainUpdateState();
         btlActionUpdateAll();
         btlOrder0029ae40();
-        btlMain0029e420();
-        btlUnit00286540();
-        btlMsg002db960();
+        btlMainUpdateSceneLights();
+        btlUnitUpdateAll();
+        btlSoundUpdateRecords();
         btlFormation002bf990();
         btlCameraMain();
         btlVoice002e2f20();
-        btlSound002dcc40();
+        btlSoundUpdate();
         btlPacketUpdateList(BTLPACKET_TYPE_1);
     }
     else
@@ -168,7 +170,7 @@ void* btlUpdateDraw3DTask(KwlnTask* btlDraw3DTask)
 void* btlUpdateDraw3DFrontTask(KwlnTask* btlDraw3DFrontTask)
 {
     kwlnSetDrawLayer(3);
-    btlAction002891e0();
+    btlUnitDrawFrontModels();
 
     return KWLNTASK_CONTINUE;
 }
@@ -237,15 +239,15 @@ void btlCreate()
         datClearFlag(i);
     }
 
-    btlTarget002d3d70();
+    btlTargetResetRouteSearch();
     btlPacket0027edf0();
     btlCamera002a4a70();
-    btlSound002dcbc0();
+    btlSoundReset();
     btlVoice002e2f30();
     btlFormation002bb760();
     btlOrderInit();
     btlMainSetStateNon();
-    btlMsg002db8d0();
+    btlEfficacyReset();
     btlFormation002bf970();
     datSetFlag(FLG_HIDE_DATE_HUD, true);
 
@@ -255,6 +257,8 @@ void btlCreate()
 #pragma push
 // measured: opt_propagation off retains the battle-base load before each slot index, nd 20 -> 0.
 #pragma opt_propagation off
+/* Destroy callback of the battle: destroys the actions and units, scene, lights, sound bank, boss pak and packets,
+ * frees the message handle and, when flag 0x8000 is set, the start-info units, then frees the Battle. */
 // FUN_0027d020
 u32 btlDestroy()
 {
@@ -263,7 +267,7 @@ u32 btlDestroy()
     void* unkTask;
 
     btlActionDestroyAll();
-    func_002879f0();
+    btlUnitReleaseAll();
     btlMain0029e370();
     btlMain0029dfb0();
     func_002bb770();
@@ -392,7 +396,7 @@ KwlnTask* btlStart(BtlStartInfo* startInfo)
 
 /* Removing this loses btlScrCmd_CHK_HERO_DIED_TARTAROS (MATCH nd0 -> MISMATCH nd7) - measured W161. */
 // FUN_0027D380
-u32 func_0027d380(void)
+u32 btlCheckBattleEnd(void)
 {
     BtlAction* action;
     BtlUnit* unit;
@@ -469,7 +473,7 @@ u32 func_0027d380(void)
     return false;
 }
 // FUN_0027D560
-u32 func_0027d560(void)
+u32 btlCanReviveOnDefeat(void)
 {
     if ((gBtl->flags & 0x800000) == 0)
     {
@@ -482,6 +486,8 @@ u32 func_0027d560(void)
     return func_00300700(gBtl->actionList.head->unit->datUnit, 0xfc8);
 }
 
+/* Script command CALL_BATTLE: reads the encounter id, builds the start info (party and enemy units from the encounter
+ * table), creates the battle fade task and changes the sequence to battle. */
 // FUN_0027d5e0
 u32 btlScrCmd_CALL_BATTLE()
 {
@@ -526,6 +532,8 @@ u32 btlScrCmd_CALL_BATTLE()
     return true;
 }
 
+/* Script command CHK_HERO_DIED_TARTAROS: checks whether the hero is dead and, if so, sets the flag, stops the time
+ * limit and starts the Tartarus game-over script shutdown. */
 // FUN_0027d730
 u32 btlScrCmd_CHK_HERO_DIED_TARTAROS()
 {
@@ -598,8 +606,9 @@ void btl0027d8b0()
 {
     gBtl->flags |= BTL_FLAG_UNK8000;
 }
+/* Roll each party member's fatigue counter for the new day. */
 // FUN_0027D8D0
-void func_0027d8d0(void)
+void btlRollPartyFatigue(void)
 {
     DatUnit* unit;
     s32 i;
@@ -729,6 +738,8 @@ BtlPacket* btlCreateRemoveFlagsPacket(u32 flags)
 
     return packet;
 }
+/* Load one battle resource descriptor's file (the Answer path in scenario mode 1) and copy its blobs into the resource
+ * pool. */
 // FUN_0027DCD0
 u32 btlLoadResourceDesc(const BtlResDesc* descriptor, u32 synchronous)
 {
@@ -770,8 +781,9 @@ u32 btlLoadResourceDesc(const BtlResDesc* descriptor, u32 synchronous)
     return true;
 }
 
+/* Load the battle resource descriptor files (all at once, or one per call). */
 // FUN_0027DE40
-u32 func_0027de40(u32 all)
+u32 btlLoadResourceDescs(u32 all)
 {
     s32 temp_3;
     u32 i;
@@ -801,8 +813,9 @@ u32 func_0027de40(u32 all)
 }
 
 
+/* In The Answer, build the player's actor record from Aigis's party record. */
 // FUN_0027DF20
-void func_0027df20(void)
+void btlInitAnswerPlayerRecord(void)
 {
     u32 i;
 
@@ -840,15 +853,15 @@ void func_0027df20(void)
 }
 
 // FUN_0027E180
-void func_0027e180(void)
+void btlBootInit(void)
 {
     gBtlResPoolUsed = 0;
     gBtlResCdvd = NULL;
     gBtlResLoadIndex = 0;
-    func_0027de40(1);
-    func_0027df20();
+    btlLoadResourceDescs(1);
+    btlInitAnswerPlayerRecord();
     btlEffectLoadShadowFormations();
-    func_002dd9b0();
+    btlVoiceLoadAfs();
 }
 
 // FUN_0027E1D0
@@ -867,7 +880,7 @@ void* btlUpdateTableReloadTask(KwlnTask* task)
 
     if (var_2 != 0)
     {
-        func_0027df20();
+        btlInitAnswerPlayerRecord();
         return KWLNTASK_STOP;
     }
 
@@ -892,6 +905,7 @@ KwlnTask* func_0027e2c0(KwlnTask* parent)
     return kwlnTaskCreate(parent, "btlTableReload", 10, btlUpdateTableReloadTask, NULL, NULL);
 }
 
+/* Find a packet in any list whose uid (masked) matches and that waits for its target. */
 // FUN_0027E310
 BtlPacket* btlPacketFindWaitingByUid(u64 uid, u64 mask)
 {

@@ -17,7 +17,7 @@ outlier sflScriptClearWork 00259630
 outlier sflCursor0025a110 0025a110
 outlier opFadeInit 00271cd0
 outlier btlPacketFindWaitingByUid 0027e310
-outlier btlAction002891e0 002891e0
+outlier btlActionCreateWithUnit 00289650
 outlier btlCameraSampleKeyframes 002a2ed0
 outlier btlCameraAdvanceKeyframes 002a3010
 outlier btlCameraSetCurveDuration 002a3110
@@ -27,9 +27,6 @@ outlier btlPacketCreateHpRatio 002bd480
 outlier btlPacketCreateCastMessage 002bd850
 outlier btlTargetSelectionSelectByUid 002c0970
 outlier btlActionFindByCharIdAndStatus 002c0e30
-outlier btlActionResolutionReset 002d5dc0
-outlier btlActionAnyTargetResultHasDownStatus 002d5eb0
-outlier btlActionHasNoTargetClass 002d6290
 outlier effMiscMatrixToQuatVU 00329ed0
 outlier fclBankManager003cf160 003cf160
 p4-weak btlCond_MORE 002c25d0

@@ -22,7 +22,7 @@ f32 FUN_0052e930(f32 angle);
 
 BtlPacket* btlMainCreateColorLerpPacket(u32 startColor, u32 targetColor, u32 duration);
 
-BtlPacket* btlMainCreateColorSetPacket(s32 arg);
+BtlPacket* btlMainCreateUnitFadeInPacket(s32 arg);
 BtlPacket* btlMainCreateFadePacket(s32 duration, u16 flags);
 
 BtlPacket* btlMainCreateColorWorkPacket(u32 lightColor, u32 ambientColor, u32 fogColor, u32 duration, u16 flags);

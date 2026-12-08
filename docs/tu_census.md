@@ -436,7 +436,7 @@ and the image still checksums to retail.
 
 Two practical notes from the moves: a split unit needs the declarations its holder gave it
 implicitly (a `u16` callee declared without a prototype narrowed nothing until the declaration
-was copied, which cost one function its match — `FUN_002da810`), and `#pragma push`/`pop` pairs
+was copied, which cost one function its match — `btlEfficacyGetResultIndexOnCharm`), and `#pragma push`/`pop` pairs
 that straddle the cut leave orphaned `pop`s in both halves. Splitting with "both files keep all
 non-function text, and lose the other half's function bodies" handles the declarations; the
 pragmas need a lint pass (`tools/decomp_lint.py` P001-P003).

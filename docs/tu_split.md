@@ -296,16 +296,16 @@ unit's reach are a boundary**. After matching a function that reads a pooled flo
 `tools/tu_pools.py 0x2b6000 0x2b8000` finds one file-name literal (`"btlFormation.c"`, first user `0x2b7060`) and no shared literal across
 `0x2b6de0..0x2b7060`, so by section 1 the cut between `btlCamera.c` and `btlFormation.c` could sit anywhere in that gap. The inlining
 decides it: MWCC inlines only a callee whose definition is in the caller's translation unit, and retail expands `func_002b7000` (the occupancy
-store, a standalone function that `btlUnit.c` calls with `jal`) into `func_002b71e0` (twice) and `func_002b77c0`, and `func_002b6f70` (the row
-search) into `func_002b7060`, while `func_002b71e0` calls `func_002b6f70` with `jal`. Both callees were hand-expanded in `btlFormation.c` while
-their definitions sat in `btlCamera.c` (`slot & 0xffff` masks for the narrow parameter). `func_002b6de0`, `func_002b6f70` and `func_002b7000`
+store, a standalone function that `btlUnit.c` calls with `jal`) into `btlFormationPlaceUnits` (twice) and `func_002b77c0`, and `btlFormationFindEntryIndex` (the row
+search) into `btlFormationSelectEnemyEntry`, while `btlFormationPlaceUnits` calls `btlFormationFindEntryIndex` with `jal`. Both callees were hand-expanded in `btlFormation.c` while
+their definitions sat in `btlCamera.c` (`slot & 0xffff` masks for the narrow parameter). `btlFormationCountEnemySizes`, `btlFormationFindEntryIndex` and `func_002b7000`
 moved to `src/Battle/btlFormation.c` (splat: `Battle/btlFormation` now starts at `0x1B6DE0`; prototypes moved from `btlCamera.h` to
 `btlFormation.h`); `FUN_002b7000` is defined under function-scoped `auto_inline on` with a `u16 slot` and a plain body, and the three expanded
 switches are calls again. statuses unchanged (`btlFormation.c` and `btlCamera.c` units clean in `link_report --explain`, 26 demotions as before).
 
-`func_002b6f70` could not take the same treatment: with `auto_inline on` it is expanded in `func_002b71e0` as well (8 -> 57 edit instructions
+`btlFormationFindEntryIndex` could not take the same treatment: with `auto_inline on` it is expanded in `btlFormationPlaceUnits` as well (8 -> 57 edit instructions
 there; retail calls it), and no pragma tried separates the two callers (`inline_max_total_size`, `inline_depth`, `inline_max_auto_size`, a
-statement-scoped `dont_inline`). `FUN_002b7060` keeps one `static inline` copy of the search; the standalone body needs `opt_loop_invariants on`.
+statement-scoped `dont_inline`). `btlFormationSelectEnemyEntry` keeps one `static inline` copy of the search; the standalone body needs `opt_loop_invariants on`.
 
 ## 11. Measured: the duplicate float slots in `btlCamera.c` are interleaved, not a boundary
 

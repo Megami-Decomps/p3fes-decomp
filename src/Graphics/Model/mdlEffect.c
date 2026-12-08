@@ -26142,8 +26142,8 @@ void btlEplStepColorPairFade(u8 *effect)
     if (total < count && total != 0) {
         return;
     }
-    dst = FUN_0029ea30();
-    src = FUN_0029ea40();
+    dst = btlMainGetCharLightSet();
+    src = btlMainGetCharLightSetBackup();
     mode = 0;
     if (total != 0) {
         if (count <= param->fadeIn) {
@@ -26674,7 +26674,7 @@ void btlEplStepColorFade(u8 *effect)
             mode = 2;
         }
     }
-    heap = FUN_0029ea50();
+    heap = btlMainGetFieldTint();
     switch (mode) {
     case 0:
         if (count != 0) {
@@ -27088,7 +27088,7 @@ void FUN_00356c70(BtlEplEffect *effect)
                         btlUnit0027f7c0(unit, &position, &rotation, NULL);
                         btlUnitSetPos(unit, &position);
                         btlUnitSetRot(unit, &rotation);
-                        func_002831c0(unit, 0);
+                        btlUnitUpdateIdleAnimFromStatus(unit, 0);
                         btlUnitAnimate(unit, unit->idleAnimId, 0, unit->idleAnimSpeed, unit->idleAnimMode);
                     }
                 }
@@ -27367,7 +27367,7 @@ void FUN_00357550(MdlEffectDarkEffect *effect)
             btlUnit0027f7c0(node, &position, &rotation, NULL);
             btlUnitSetPos(node, &position);
             btlUnitSetRot(node, &rotation);
-            func_002831c0(node, 0);
+            btlUnitUpdateIdleAnimFromStatus(node, 0);
             btlUnitAnimate(node, node->idleAnimId, 0, node->idleAnimSpeed, node->idleAnimMode);
           }
         }

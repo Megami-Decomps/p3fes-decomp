@@ -167,7 +167,7 @@ typedef struct CalendarFlagTable
 
 extern s32 clndGetMonthFromDaysSinceApr5(s32 daysSinceApr5);
 extern s32 clndGetDayOfMonthFromDaysSinceApr5(s32 daysSinceApr5);
-extern void func_0027d8d0(void);
+extern void btlRollPartyFatigue(void);
 extern CalendarDateTable* func_003bd890(void);
 extern CalendarFlagTable* func_003bd8a0(void);
 extern void func_001a5cd0(void);
@@ -1938,7 +1938,7 @@ KwlnTask* clndAsaSeq(KwlnTask* clndTask)
     {
         datSetFlag(0x1402, true);
         datSetFlag(0xbd2, false);
-        func_0027d8d0();
+        btlRollPartyFatigue();
         brfUpdateFriendEquip();
         everydayTask = func_0017fe10(clndTask);
         work->validateSkipTarget = false;

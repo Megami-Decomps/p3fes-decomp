@@ -3,7 +3,7 @@
 
 `gap_census.py` reports that a block of retail-only instructions contains a
 `jal`.  This resolves that `jal` to a **symbol**, which turns "some code is
-missing here" into "we never call `func_00286540`".
+missing here" into "we never call `btlUnitUpdateAll`".
 
 The asymmetry that makes this work: retail is a fully linked ELF, so its `jal`
 encodes a real absolute target.  Our candidate's calls are relocations against

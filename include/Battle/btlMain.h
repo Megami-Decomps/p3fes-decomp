@@ -54,19 +54,19 @@ void btlMainDrawColorOverlay(void);
 void btlMainLoadScene();
 u32 btlMainTryLoadFinishScene();
 struct BtlLightSet* btlMainGetFieldLightSet(void);
-struct BtlLightSet* FUN_0029ea30(void);
-struct BtlLightSet* FUN_0029ea40(void);
-struct RwRGBAReal* FUN_0029ea50(void);
-void btlMain0029e420(void);
+struct BtlLightSet* btlMainGetCharLightSet(void);
+struct BtlLightSet* btlMainGetCharLightSetBackup(void);
+struct RwRGBAReal* btlMainGetFieldTint(void);
+void btlMainUpdateSceneLights(void);
 BtlPacket* btlCreateTimingPacket(u32 value);
 BtlPacket* btlMainCreateColorFadePacket(s32 duration);
 
 /* Skill colour records and the unit tint packet. The id parameters are u16: retail's callers load the id with lhu and hand it over untouched
- * (0x002929FC before btlMainGetCommandCharColors, 0x002929EC before FUN_0029ec00, 0x00292AA8 before btlMainCreateUnitTintPacket), and the callees mask it themselves. */
+ * (0x002929FC before btlMainGetCommandCharColors, 0x002929EC before FUN_0029ec00, 0x00292AA8 before btlMainCreateOtherUnitsFadeOutPacket), and the callees mask it themselves. */
 void btlMainGetCommandFieldColors(u16 index, u32* colorA, u32* colorB);
 u32 FUN_0029ec00(u16 index);
 void btlMainGetCommandCharColors(u16 index, u32* colorA, u32* colorB);
 u32 FUN_0029ec50(u16 index);
-BtlPacket* btlMainCreateUnitTintPacket(BtlAction* action, u16 selector, s32 duration);
+BtlPacket* btlMainCreateOtherUnitsFadeOutPacket(BtlAction* action, u16 selector, s32 duration);
 
 #endif

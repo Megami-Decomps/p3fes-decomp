@@ -77,7 +77,7 @@ typedef struct BtlSkillData
     u8 type;        // 0x18
     u8 statusRate;  // 0x19. Base chance in percent of the bad status the skill inflicts: 100 or more always lands, otherwise datScriptRunFormula's formula decides (datCalcRollBadStatus; damage-formula term 18)
     u8 unk_1a[2];
-    u32 badStatusMask; // 0x1c. Bad-status set as UNIT_BADSTATUS_* bits (low 24 bits): inflicted by type 1 skills (type 3 picks one bit at random), cured by type 2 skills; a type 1 skill with the DEAD bit is an instant-death skill (func_002d6620, FUN_0030af00)
+    u32 badStatusMask; // 0x1c. Bad-status set as UNIT_BADSTATUS_* bits (low 24 bits): inflicted by type 1 skills (type 3 picks one bit at random), cured by type 2 skills; a type 1 skill with the DEAD bit is an instant-death skill (btlTargetCalcActionResults, FUN_0030af00)
     u32 conditions; // 0x20 bitmask checked against each target's resist flags
     u8 unk_24;      // 0x24
     u8 critRate;    // 0x25. Percent chance of a critical: 0 never rolls one, 100 always (datCalcRollHitKind), damage term 20
@@ -89,7 +89,7 @@ typedef struct BtlSkillData
 /* The skill/item table (0x007ce3f8, a gp global). */
 extern BtlSkillData* gBtlSkillTable;
 
-/* The per-weapon table (0x007ce484, a gp global pointer): the hit-rate percent per held-weapon type and hit class (func_002d6620 divides the
+/* The per-weapon table (0x007ce484, a gp global pointer): the hit-rate percent per held-weapon type and hit class (btlTargetCalcActionResults divides the
  * entry by 100), then the hit animation id per weapon type and hit (btlAction). Both halves are eight rows of three u8 columns. */
 typedef struct BtlWeaponTable
 {
