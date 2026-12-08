@@ -83,18 +83,18 @@ static const FclCombineRule sFclCombineRules[67] = // 006a5410
     { 0x1005, PERSONA_KARTIKEYA, 2 },
     { 0x1005, PERSONA_HELL_BIKER, 2 },
 };
-static const s16 sFclCombineMoonAccidentScale[30] = // 006a53d0
+static const s16 sFclCombineMoonHeartItemScale[30] = // 006a53d0
 {
     200, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100,
     100, 200, 200, 200, 100, 100, 100, 100, 100, 100, 100, 100,
     100, 100, 100, 100, 200, 200,
 };
 #include "Main/Battle/Data/datCalc.h"
-typedef struct FclAccidentRule {
+typedef struct FclHeartItemRule {
     s16 id;
     s16 rate;
-} FclAccidentRule;
-static FclAccidentRule sFclAccidentRules[1] = {{0, 1000}};
+} FclHeartItemRule;
+static FclHeartItemRule sFclHeartItemRules[1] = {{0, 1000}};
 extern void (*PTR_LAB_007bb7a0[])();
 extern void (*PTR_LAB_007bb820[])();
 extern u8 datGetLevel(s16 pcId);
@@ -146,7 +146,6 @@ u16 datPersonaGetEquippedHeroPersonaId(void);
 
 
 u8* FUN_003c3f80(s32 socialLink);
-s32 FUN_0017d800(void);
 u32 RpRandom();
 static char sFclSkillRankMapJourney[624] = // 006a4ba0
 {
@@ -232,13 +231,14 @@ static char sFclSkillRankMapAnswer[624] = // 006a4e10
     3, 3, 3, 3, 3, 3, 7, 4, 4, 5, 5, 0, 0, 4, 9, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 };
-static const s32 sFclCombinePersonaIds[38] = // 006a5630
+/* Message record ids of the arrival lines in msg_combine.bmd (record 21 + n); the values are message ids, not persona ids. */
+static const s32 sFclCombineArrivalMessageIds[38] = // 006a5630
 {
-    PERSONA_CYBELE, PERSONA_SKADI, PERSONA_HARITI, PERSONA_KALI, PERSONA_GANGA, PERSONA_TARAKA, PERSONA_LAMIA, PERSONA_ODIN,
-    PERSONA_KING_FROST, PERSONA_OKUNINUSHI, PERSONA_KINGU, PERSONA_RAJA_NAGA, PERSONA_FORNEUS, PERSONA_KOHRYU, PERSONA_MITHRA, PERSONA_DAISOUJOU,
-    PERSONA_ANANTA, PERSONA_OMOIKANE, PERSONA_PRINCIPALITY, PERSONA_RAPHAEL, PERSONA_TITANIA, PERSONA_OBERON, PERSONA_NARCISSUS, PERSONA_QUEEN_MAB,
-    PERSONA_LEANAN_SIDHE, PERSONA_PIXIE, PERSONA_URIEL, PERSONA_SURT, PERSONA_THRONE, PERSONA_ARES, PERSONA_TITAN, PERSONA_CHIMERA,
-    PERSONA_ARA_MITAMA, PERSONA_VALKYRIE, PERSONA_MELCHIZEDEK, PERSONA_DOMINION, PERSONA_SIEGFRIED, PERSONA_VIRTUE,
+    21, 22, 23, 24, 25, 26, 27, 28,
+    29, 30, 31, 32, 33, 34, 35, 36,
+    37, 38, 39, 40, 41, 42, 43, 44,
+    45, 46, 47, 48, 49, 50, 51, 52,
+    53, 54, 55, 56, 57, 58,
 };
 static FclCombineRecipe sFclRecipes2Way[2] = // 006a58c0
 {
@@ -522,14 +522,16 @@ static inline u32 fclCombineSlotBit(u32 slot)
     return 1u << slot;
 }
 
-/* measured: 003D5510 hoists the persona table out of the slot loop (opt_loop_invariants on); FUN_003d5510 2 -> 0 edits with opt_propagation off
+/* measured: 003D5510 hoists the persona table out of the slot loop (opt_loop_invariants on); fclCombineMatchRecipe 2 -> 0 edits with opt_propagation off
  * and the slot number kept in its own u32 local (below): without the pragma the copy is propagated into the accessor call and the narrowing
  * lands after the persona id load (2); a signed slot number is 17. */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_propagation off
+/* Matches one special-fusion recipe against the 12 stock slots; fills the match and sets flag 1 when the recipe is
+ * incomplete. */
 // FUN_003D5510
-u32 FUN_003d5510(FclCombineMatch *match, FclCombineRecipe *recipe, s32 required, FclCombineSlot *slots)
+u32 fclCombineMatchRecipe(FclCombineMatch *match, FclCombineRecipe *recipe, s32 required, FclCombineSlot *slots)
 {
     s16 count;
     s32 value;
@@ -596,7 +598,7 @@ u32 FUN_003d5510(FclCombineMatch *match, FclCombineRecipe *recipe, s32 required,
 // FUN_003D5730
 
 
-s32 FUN_003d5730(FclCombineMatch* match, s32 spread, s32 index, FclCombineSlot* slots)
+s32 fclCombineMatchRecipeByIndex(FclCombineMatch* match, s32 spread, s32 index, FclCombineSlot* slots)
 {
     FclCombineRecipe* recipe;
     s16 result;
@@ -608,7 +610,7 @@ s32 FUN_003d5730(FclCombineMatch* match, s32 spread, s32 index, FclCombineSlot* 
         return 0;
     }
     recipe = &sFclRecipeSets[spread].recipes[index];
-    if (FUN_003d5bb0(recipe->resultId) == 0) {
+    if (fclCombineIsResultAllowed(recipe->resultId) == 0) {
         return 0;
     }
     if (recipe->resultId == 0) {
@@ -616,26 +618,26 @@ s32 FUN_003d5730(FclCombineMatch* match, s32 spread, s32 index, FclCombineSlot* 
     }
     memset(match, 0, 0x28);
     match->recipe = recipe;
-    result = FUN_003d5510(match, recipe, spread + 2, slots);
+    result = fclCombineMatchRecipe(match, recipe, spread + 2, slots);
     return result;
 }
 
 // FUN_003d5850
-const char* fclCombineMisc003d5850(s32 spreadCount)
+const char* fclCombineGetSpreadName(s32 spread)
 {
     const char* names[5] = { NULL, NULL, "Cross Spread", "Pentagon Spread", "Hexagon Spread" };
 
-    return names[spreadCount];
+    return names[spread];
 }
 
 // FUN_003d58a0
-u8* fclCombineMisc003d58a0(s32 socialLink)
+u8* fclCombineGetSocialLinkName(s32 socialLink)
 {
     return FUN_003c3f80(socialLink);
 }
 
 // FUN_003D58C0
-int FUN_003d58c0(int socialLink, int level)
+int fclCombineCalcSocialLinkBonusExp(int socialLink, int level)
 {
   return (int)((((float)level + ((float)datGetSocialLinkLevel(socialLink) / 2.5f + 1.0f)) *
                 ((float)level + ((float)datGetSocialLinkLevel(socialLink) / 2.5f + 1.0f)) *
@@ -649,8 +651,10 @@ int FUN_003d58c0(int socialLink, int level)
 #pragma push
 #pragma opt_loop_invariants on
 
+/* Matches a recipe against a list of ingredient persona ids; returns the mask of ingredients used (0 if a required one
+ * is missing) and the matched count. */
 // FUN_003D5A40
-u32 FUN_003d5a40(FclCombineRecipe *recipe, s16 requiredMaterials, u16 *materials, s32 materialCount, s16 *matchedCount)
+u32 fclCombineMatchMaterials(FclCombineRecipe *recipe, s16 requiredMaterials, u16 *materialIds, s32 materialCount, s16 *matchedCount)
 {
   s32 result;
   s16 count;
@@ -683,9 +687,9 @@ u32 FUN_003d5a40(FclCombineRecipe *recipe, s16 requiredMaterials, u16 *materials
         bit = (s32)((u32)one << j);
         if ((result & bit) == 0) {
           if (entry->category != 0) {
-            candidate = table[materials[j]].arcana;
+            candidate = table[materialIds[j]].arcana;
           } else {
-            candidate = materials[j];
+            candidate = materialIds[j];
           }
           if (candidate == value) {
             result |= bit;
@@ -708,8 +712,9 @@ u32 FUN_003d5a40(FclCombineRecipe *recipe, s16 requiredMaterials, u16 *materials
 #pragma pop
 
 
+/* True when a persona may be produced by fusion (story/unlock flags of the 67-row rule table). */
 // FUN_003D5BB0
-u32 FUN_003d5bb0(u32 personaId)
+u32 fclCombineIsResultAllowed(u32 personaId)
 {
     u32 i;
     u32 result;
@@ -722,7 +727,7 @@ u32 FUN_003d5bb0(u32 personaId)
     id = personaId & 0xffff;
     while (i < 0x43) {
         rule = &sFclCombineRules[i];
-        if (id == rule->id) {
+        if (id == rule->personaId) {
             bits = rule->bits;
             if ((bits & 1) != 0) {
                 if (datGetFlag(rule->flagId) == 0) {
@@ -740,7 +745,7 @@ u32 FUN_003d5bb0(u32 personaId)
     return result;
 }
 
-/* The persona id parameters of this and fclCombineInParty are int: FUN_003d7ac0/FUN_003d7da0 pass their u16 counter, and
+/* The persona id parameters of this and fclCombineInParty are int: fclCombinePickResultAbove/fclCombinePickResultBelow pass their u16 counter, and
  * retail shares the loop test's widening with these arguments while the table row index widens separately (F.15:
  * the conversion type is part of the CSE key; with u32 parameters the row index and the arguments shared one, 7 edits each). */
 static inline u32 fclCombineResultAllowed(s32 personaId)
@@ -754,7 +759,7 @@ static inline u32 fclCombineResultAllowed(s32 personaId)
     i = 0;
     while (i < 0x43) {
         rule = &sFclCombineRules[i];
-        if (personaId == rule->id) {
+        if (personaId == rule->personaId) {
             bits = rule->bits;
             if ((bits & 1) != 0) {
                 if (datGetFlag(rule->flagId) == 0) {
@@ -773,16 +778,16 @@ static inline u32 fclCombineResultAllowed(s32 personaId)
 }
 
 // FUN_003d5c90
-char* fclCombineMisc003d5c90(void)
+char* fclCombineGetSkillRankMap(void)
 {
-    if (FUN_0017d800() != 0) {
+    if (datGetScenarioMode() != 0) {
         return sFclSkillRankMapAnswer;
     }
     return sFclSkillRankMapJourney;
 }
 
 // FUN_003D5CD0
-s32 FUN_003d5cd0(FclCombineSlot* slots)
+s32 fclCombineFillStockSlots(FclCombineSlot* slots)
 {
     s16 i;
     s16 count;
@@ -803,17 +808,19 @@ s32 FUN_003d5cd0(FclCombineSlot* slots)
 }
 // HARVESTED 3D-42FF
 
+/* Message id of the confirm prompt for a result persona: 68-77 for Social Link level 1-10, 78 when the arcana's Social
+ * Link is not established. */
 // FUN_003D5DC0
-s32 FUN_003d5dc0(u32 personaId)
+s32 fclCombineGetSocialLinkPromptMessage(u32 personaId)
 {
-    static const s16 rankGlyphs[] = { 'N', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 0 };
+    static const s16 sFclCombineSocialLinkPromptMessages[] = { 78, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 0 };
     s32 level = 0;
     s32 index = (u16)personaId;
 
     if (datSocialLinkLevelIsNotZero(datFindSocialLinkByArcana(gPersonaTable[index].arcana)) != 0) {
         level = datGetSocialLinkLevel(datFindSocialLinkByArcana(gPersonaTable[index].arcana));
     }
-    return rankGlyphs[level];
+    return sFclCombineSocialLinkPromptMessages[level];
 }
 
 typedef struct FclCombineArcanaPairs {
@@ -838,8 +845,9 @@ extern const FclCombineArcanaPairs DAT_006a5ad9; /* Three-way fusion, second sta
 /* measured: 003D5E60 nd 27 -> 0; the persona table pointer is hoisted out of the sort loop. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Result arcana of a 3-persona (Triangle Spread) fusion from the sorted ingredients and the two arcana pair tables. */
 // FUN_003D5E60
-u8 FUN_003d5e60(DatPersonaWork *first, DatPersonaWork *second, DatPersonaWork *third)
+u8 fclCombineGetTriangleArcana(DatPersonaWork *first, DatPersonaWork *second, DatPersonaWork *third)
 {
     DatPersonaWork *sorted[4] = {first, second, third};
     s8 pairs[3][2] = {{0, 2}, {0, 1}, {1, 2}};
@@ -876,8 +884,10 @@ u8 FUN_003d5e60(DatPersonaWork *first, DatPersonaWork *second, DatPersonaWork *t
 #pragma opt_loop_invariants reset
 #pragma pop
 
+/* Tries the special-fusion recipes of a spread on the given ingredient ids; on a match builds the result persona and
+ * returns its arcana, else 0. */
 // FUN_003D6200
-u8 FUN_003d6200(DatPersonaWork *persona, s32 spread, u16 *materials, s32 materialCount)
+u8 fclCombineFuseSpecial(DatPersonaWork *persona, s32 spread, u16 *materials, s32 materialCount)
 {
     s32 recipeIndex;
     FclCombineRecipe *recipe;
@@ -895,7 +905,7 @@ u8 FUN_003d6200(DatPersonaWork *persona, s32 spread, u16 *materials, s32 materia
     for (; recipeIndex < recipeCount; recipeIndex++) {
         u32 mask;
         matched = 0;
-        mask = FUN_003d5a40(recipe, (s16)(spread + 2), materials, materialCount, &matched);
+        mask = fclCombineMatchMaterials(recipe, (s16)(spread + 2), materials, materialCount, &matched);
         mask = matched >= required ? mask : 0;
         if (mask != 0 && fclCombineResultAllowed(recipe->resultId) != 0) {
             datPersonaInit(persona, recipe->resultId);
@@ -917,8 +927,10 @@ u8 FUN_003d6200(DatPersonaWork *persona, s32 spread, u16 *materials, s32 materia
     return 0;
 }
 
+/* Normal Spread fusion of two personas: special recipe, else arcana table + level rule; returns 2 special / 1 ordinary
+ * / 0 impossible. */
 // FUN_003D64A0
-u32 FUN_003d64a0(DatPersonaWork *result, u16 firstId, u16 secondId)
+u32 fclCombineFuseNormal(DatPersonaWork *result, u16 firstId, u16 secondId)
 {
     u16 recipeIds[2];
     u16 partyIds[12];
@@ -933,7 +945,7 @@ u32 FUN_003d64a0(DatPersonaWork *result, u16 firstId, u16 secondId)
     if (result == NULL || firstId == 0 || secondId == 0) {
         K_Assert("fclCombineMisc.c", 0x175);
     }
-    if (FUN_003d6200(result, 0, recipeIds, 2) != 0) {
+    if (fclCombineFuseSpecial(result, 0, recipeIds, 2) != 0) {
         return 2;
     }
     secondArcana = gPersonaTable[secondId].arcana;
@@ -949,12 +961,12 @@ u32 FUN_003d64a0(DatPersonaWork *result, u16 firstId, u16 secondId)
     level = (gPersonaTable[firstId].baseLevel + gPersonaTable[secondId].baseLevel) / 2 + 1;
     if (resultArcana == gPersonaTable[firstId].arcana &&
         resultArcana == gPersonaTable[secondId].arcana) {
-        resultId = FUN_003d7da0(resultArcana, level, partyIds);
+        resultId = fclCombinePickResultBelow(resultArcana, level, partyIds);
         if (resultId == 0) {
             return 0;
         }
     } else {
-        resultId = FUN_003d7ac0(resultArcana, level, partyIds);
+        resultId = fclCombinePickResultAbove(resultArcana, level, partyIds);
         if (resultId == 0) {
             return 0;
         }
@@ -963,8 +975,9 @@ u32 FUN_003d64a0(DatPersonaWork *result, u16 firstId, u16 secondId)
     return 1;
 }
 
+/* Triangle Spread fusion of three personas; returns 2 special / 1 ordinary / 0 impossible. */
 // FUN_003D6740
-u32 FUN_003d6740(DatPersonaWork *persona, DatPersonaWork *first, DatPersonaWork *second, DatPersonaWork *third)
+u32 fclCombineFuseTriangle(DatPersonaWork *persona, DatPersonaWork *first, DatPersonaWork *second, DatPersonaWork *third)
 {
     u16 ids[3];
     u16 inputs[12];
@@ -981,10 +994,10 @@ u32 FUN_003d6740(DatPersonaWork *persona, DatPersonaWork *first, DatPersonaWork 
     if (persona == NULL || first == NULL || second == NULL || third == NULL) {
         K_Assert("fclCombineMisc.c", 0x1a0);
     }
-    if ((u8)FUN_003d6200(persona, 1, ids, 3) != 0) {
+    if ((u8)fclCombineFuseSpecial(persona, 1, ids, 3) != 0) {
         return 2;
     }
-    arcana = FUN_003d5e60(first, second, third);
+    arcana = fclCombineGetTriangleArcana(first, second, third);
     if (arcana == 0) {
         memset(persona, 0, sizeof(*persona));
         return 0;
@@ -998,7 +1011,7 @@ u32 FUN_003d6740(DatPersonaWork *persona, DatPersonaWork *first, DatPersonaWork 
     inputs[2] = thirdId;
     level = (gPersonaTable[thirdId].baseLevel +
              (gPersonaTable[firstId].baseLevel + gPersonaTable[secondId].baseLevel)) / 3 + 5;
-    result = FUN_003d7ac0(arcana, level, inputs);
+    result = fclCombinePickResultAbove(arcana, level, inputs);
     if (result == 0) {
         return 0;
     }
@@ -1006,10 +1019,11 @@ u32 FUN_003d6740(DatPersonaWork *persona, DatPersonaWork *first, DatPersonaWork 
     return 1;
 }
 
+/* Computes the result persona of a fusion of `kind` (0-4) from the ingredient personas. */
 // FUN_003D6910
 
 
-u8 FUN_003d6910(DatPersonaWork* persona, s32 kind, FclCombineEntry** inputs)
+u8 fclCombineFuse(DatPersonaWork* persona, s32 kind, FclCombineEntry** inputs)
 {
     u16 ids[8];
     s32 counts[5] = { 2, 3, 4, 5, 6 };
@@ -1024,13 +1038,13 @@ u8 FUN_003d6910(DatPersonaWork* persona, s32 kind, FclCombineEntry** inputs)
     count = counts[kind];
     switch (kind) {
     case 0:
-        result = FUN_003d64a0(persona, inputs[0]->id, inputs[1]->id) & 0xFF;
+        result = fclCombineFuseNormal(persona, inputs[0]->id, inputs[1]->id) & 0xFF;
         if (result == 0) {
             return 0;
         }
         break;
     case 1:
-        result = FUN_003d6740(persona, inputs[0], inputs[1], inputs[2]) & 0xFF;
+        result = fclCombineFuseTriangle(persona, inputs[0], inputs[1], inputs[2]) & 0xFF;
         if (result == 0) {
             return 0;
         }
@@ -1041,7 +1055,7 @@ u8 FUN_003d6910(DatPersonaWork* persona, s32 kind, FclCombineEntry** inputs)
                 ids[i] = inputs[i]->id;
             }
         }
-        result = FUN_003d6200(persona, kind, ids, count);
+        result = fclCombineFuseSpecial(persona, kind, ids, count);
         if (result == 0) {
             return 0;
         }
@@ -1051,8 +1065,9 @@ u8 FUN_003d6910(DatPersonaWork* persona, s32 kind, FclCombineEntry** inputs)
     FUN_00176ac0(persona, inputs, count);
     return result;
 }
+/* Builds the full fusion result (persona, stat gain, inherited skills, 'special' and 'above your level' flags). */
 // FUN_003D6AE0
-u8 FUN_003d6ae0(FclCombineResult* result, s32 kind, FclCombineEntry** inputs)
+u8 fclCombineBuildResult(FclCombineResult* result, s32 kind, FclCombineEntry** inputs)
 {
     s32 counts[5] = { 2, 3, 4, 5, 6 };
     DatPersonaWork before;
@@ -1062,7 +1077,7 @@ u8 FUN_003d6ae0(FclCombineResult* result, s32 kind, FclCombineEntry** inputs)
 
     memset(result, 0, sizeof(FclCombineResult));
     memset(&before, 0, sizeof(DatPersonaWork));
-    kindResult = FUN_003d6910(&result->persona, kind, inputs);
+    kindResult = fclCombineFuse(&result->persona, kind, inputs);
     if (kindResult == 2) {
         result->flags |= 4;
     }
@@ -1099,11 +1114,13 @@ static inline s32 fclCombineRollBounded(u32 range)
     return (s32)((roll % precision) * range / precision);
 }
 
+/* Rolls whether a fusion turns into an accident (1/64 Normal, 1/32 Triangle, never for special spreads; raised rates
+ * under flag 0xbdd). */
 // FUN_003D6C90
-u32 FUN_003d6c90(s32 spread)
+u32 fclCombineRollAccident(s32 accidentMode)
 {
     if (datGetFlag(0xbdd) != 0) {
-        switch (spread) {
+        switch (accidentMode) {
         case 0: {
             s32 outcome = fclCombineRollBounded(36);
             if (outcome < 6) {
@@ -1119,7 +1136,7 @@ u32 FUN_003d6c90(s32 spread)
             break;
         }
         case 2: {
-            /* The disabled spread still advances the RNG. */
+            /* The disabled mode still advances the RNG. */
             s32 outcome = fclCombineRollBounded(0);
             if (outcome < 0) {
                 return 1;
@@ -1128,7 +1145,7 @@ u32 FUN_003d6c90(s32 spread)
         }
         }
     } else {
-        switch (spread) {
+        switch (accidentMode) {
         case 0: {
             s32 outcome = fclCombineRollBounded(4096);
             if (outcome < 64) {
@@ -1158,6 +1175,7 @@ u32 FUN_003d6c90(s32 spread)
 #pragma opt_propagation reset
 #pragma pop
 
+/* Copies the base fusion's inherited skills onto an accident/Wild Card result persona. */
 // FUN_003D6E60
 s32 FUN_003d6e60(FclCombineResult* result, FclCombineResult* source)
 {
@@ -1201,8 +1219,10 @@ static inline s32 fclCombineLevelWithinWindow(s32 personaLevel, s32 playerLevel)
     return 0;
 }
 #pragma pop
+/* Builds the random persona of a fusion accident (random arcana, level near the hero's, not owned) carrying the planned
+ * result's skills. */
 // FUN_003D6F80
-u32 FUN_003d6f80(FclCombineResult *output, FclCombineResult *base, void *party)
+u32 fclCombineMakeAccidentPersona(FclCombineResult *output, FclCombineResult *base, void *party)
 {
     // Retail narrows the pick id (`andi $v1,$s0,0xffff`) again where the duplicate-id test and the zero test read it, though the call's result was
     // narrowed on assignment already: the two reads are conversions to an unsigned word (F.15, a value-converting cast retail visibly performs), the
@@ -1227,7 +1247,7 @@ u32 FUN_003d6f80(FclCombineResult *output, FclCombineResult *base, void *party)
             } else if (target > 99) {
                 target = 99;
             }
-            personaId = FUN_003d7ac0(arcana, target, party);
+            personaId = fclCombinePickResultAbove(arcana, target, party);
         } while (datPersonaGetHeroPersonaById(personaId) != 0);
     } while (base->persona.id == (u32)personaId);
     if ((u32)personaId == 0) {
@@ -1245,13 +1265,14 @@ u32 FUN_003d6f80(FclCombineResult *output, FclCombineResult *base, void *party)
 }
 
 // FUN_003d7180
-u32 fclCombineMisc003d7180(s32 accidentMode)
+u32 fclCombineRollWildCard(s32 accidentMode)
 {
     return (s32)(((RpRandom() % 0xffff) * 1000) / 0xffff) < 500;
 }
 
+/* Builds the Wild Card result of an accident: a Fool-arcana persona around the hero's level + 3. */
 // FUN_003D71D0
-u32 FUN_003d71d0(FclCombineResult* result, FclCombineResult* base, u16* partyIds)
+u32 fclCombineMakeWildCard(FclCombineResult* result, FclCombineResult* base, u16* partyIds)
 {
     u8 level;
     u16 personaId;
@@ -1261,7 +1282,7 @@ u32 FUN_003d71d0(FclCombineResult* result, FclCombineResult* base, u16* partyIds
     }
     memset(result, 0, sizeof(FclCombineResult));
     level = datGetLevel(PC_HERO);
-    personaId = FUN_003d7da0(1, level + 3, partyIds);
+    personaId = fclCombinePickResultBelow(1, level + 3, partyIds);
     if (personaId == 0) {
         return 0;
     }
@@ -1275,12 +1296,12 @@ u32 FUN_003d71d0(FclCombineResult* result, FclCombineResult* base, u16* partyIds
 }
 
 /* measured: 003D72F0 nd 22 -> 0; keep the accident rule table address before its lookup loop. */
-static inline s32 fclCombineFindAccidentRate(const DatPersonaWork *persona)
+static inline s32 fclCombineFindHeartItemRate(const DatPersonaWork *persona)
 {
     u32 i;
-    for (i = 0; i < sizeof(sFclAccidentRules) / sizeof(sFclAccidentRules[0]); i++) {
-        if (persona->id == sFclAccidentRules[i].id) {
-            return sFclAccidentRules[i].rate;
+    for (i = 0; i < sizeof(sFclHeartItemRules) / sizeof(sFclHeartItemRules[0]); i++) {
+        if (persona->id == sFclHeartItemRules[i].id) {
+            return sFclHeartItemRules[i].rate;
         }
     }
     return -1;
@@ -1288,8 +1309,10 @@ static inline s32 fclCombineFindAccidentRate(const DatPersonaWork *persona)
 
 #pragma push
 #pragma opt_loop_invariants on
+/* Rolls whether the fused Persona is born holding a Heart Item (its per-Persona chance, doubled around the full and new
+ * moon). */
 // FUN_003D72F0
-u32 FUN_003d72f0(DatPersonaWork *persona)
+u32 fclCombineRollHeartItem(DatPersonaWork *persona)
 {
     u32 chance;
     s32 baseRate;
@@ -1302,11 +1325,11 @@ u32 FUN_003d72f0(DatPersonaWork *persona)
     if (level < 10) {
         return 0;
     }
-    multiplier = sFclCombineMoonAccidentScale[clndGetCurrentMoonPhase()];
-    baseRate = gPersonaTable[persona->id].accidentRate;
+    multiplier = sFclCombineMoonHeartItemScale[clndGetCurrentMoonPhase()];
+    baseRate = gPersonaTable[persona->id].heartItemChance;
     chance = baseRate * multiplier / 100;
     if ((RpRandom() % 65535U * 100) / 65535U < chance) {
-        rate = fclCombineFindAccidentRate(persona);
+        rate = fclCombineFindHeartItemRate(persona);
         if (rate == -1) {
             rate = 0;
         }
@@ -1320,13 +1343,14 @@ u32 FUN_003d72f0(DatPersonaWork *persona)
 #pragma opt_loop_invariants reset
 #pragma pop
 
+/* Message id of the line the newly fused Persona speaks (one of 38 arrival lines chosen by the persona's table byte). */
 // FUN_003d74b0
-s32 fclCombineMisc003d74b0(u32 personaId)
+s32 fclCombineGetArrivalMessage(u32 personaId)
 {
     DatPersonaTableEntry* table;
 
     table = gPersonaTable;
-    return sFclCombinePersonaIds[table[personaId & 0xffff].unk_0d];
+    return sFclCombineArrivalMessageIds[table[personaId & 0xffff].arrivalLine];
 }
 /* W389 sweep: opt_lifetimes on measured nd796/obj1344 -> nd788/obj1344 (window 1344). */
 
@@ -1410,8 +1434,10 @@ static inline s32 fclCombineInheritCount(s32 total)
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Skill inheritance of a fusion: collects the ingredients' skills the result lacks, picks some by weighted random
+ * (weights from the persona's inheritance row and the skill's rank), and fills the open skill slots. */
 // FUN_003D74F0
-void FUN_003d74f0(DatPersonaWork *persona, DatPersonaWork **inputs, s32 count)
+void fclCombineInheritSkills(DatPersonaWork *persona, DatPersonaWork **inputs, s32 count)
 {
     s32 i;
     s32 total;
@@ -1496,14 +1522,15 @@ void FUN_003d74f0(DatPersonaWork *persona, DatPersonaWork **inputs, s32 count)
     RwFree(weights);
 }
 #pragma pop
+/* Entry of the skill inheritance for a fusion result (wraps fclCombineInheritSkills). */
 // FUN_003d7a30
 s32 fclCombineMisc003d7a30(FclCombineEntry* persona, FclCombineEntry** record, s32 mode)
 {
     DatPersonaTableEntry* table;
 
     table = gPersonaTable;
-    FUN_0016dba0(datFindSocialLinkByArcana(table[persona->id].arcana));
-    FUN_003d74f0(persona, record, mode);
+    datGetSocialLinkLevel(datFindSocialLinkByArcana(table[persona->id].arcana));
+    fclCombineInheritSkills(persona, record, mode);
     return 0;
 }
 
@@ -1530,11 +1557,12 @@ static inline s32 fclCombineInParty(u16 *party, s32 personaId)
     return 0;
 }
 
-/* measured: opt_loop_invariants on, FUN_003d7ac0 64 -> 0 edit instructions. */
+/* measured: opt_loop_invariants on, fclCombinePickResultAbove 64 -> 0 edit instructions. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Picks the result persona of an arcana at the lowest level at or above the computed level, excluding the ingredients. */
 // FUN_003D7AC0
-u16 FUN_003d7ac0(u8 arcana, u8 level, u16 *party)
+u16 fclCombinePickResultAbove(u8 arcana, u8 level, u16 *party)
 {
     u16 i;
     u16 pick = 0;
@@ -1572,11 +1600,12 @@ u16 FUN_003d7ac0(u8 arcana, u8 level, u16 *party)
 #pragma opt_loop_invariants reset
 #pragma pop
 
-/* measured: opt_loop_invariants on, FUN_003d7da0 64 -> 0 edit instructions. */
+/* measured: opt_loop_invariants on, fclCombinePickResultBelow 64 -> 0 edit instructions. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Picks the result persona of an arcana at the highest level at or below the computed level, excluding the ingredients. */
 // FUN_003D7DA0
-u16 FUN_003d7da0(u8 arcana, u8 level, u16 *party)
+u16 fclCombinePickResultBelow(u8 arcana, u8 level, u16 *party)
 {
     u16 i;
     u16 pick = 0;
@@ -1613,10 +1642,12 @@ u16 FUN_003d7da0(u8 arcana, u8 level, u16 *party)
 #pragma opt_loop_invariants reset
 #pragma pop
 
+/* Applies a confirmed fusion to the hero's stock: removes the ingredients, adds the result and fixes the equipped
+ * persona. */
 // FUN_003D8080
 
 
-u32 FUN_003d8080(FclCombineResult* result, DatPersonaWork** inputs, s32 count)
+u32 fclCombineCommitResult(FclCombineResult* result, DatPersonaWork** inputs, s32 count)
 {
     u32 ids[8];
     u32 target;
@@ -1660,13 +1691,14 @@ u32 FUN_003d8080(FclCombineResult* result, DatPersonaWork** inputs, s32 count)
 
 /* 003DDE4C/003DDE50 pass the choice array and result index; the predicate only reads the result. */
 // FUN_003D8230
-u32 fclCombineMisc003d8230(FclCombineResult *result, DatPersonaWork **choices, s32 resultIndex)
+u32 fclCombineIsResultOwned(FclCombineResult *result, DatPersonaWork **choices, s32 resultIndex)
 {
     return datPersonaGetHeroPersonaById(result->persona.id) != NULL;
 }
 
+/* Mask of the stock slots that give a valid Normal fusion with a slot. */
 // FUN_003D8260
-u32 FUN_003d8260(FclCombineSlot* slots, s32 index)
+u32 fclCombineGetNormalPartnerMask(FclCombineSlot* slots, s32 index)
 {
     FclCombineSlot* target;
     FclCombineSlot* slot;
@@ -1687,15 +1719,16 @@ u32 FUN_003d8260(FclCombineSlot* slots, s32 index)
         slot = &slots[i];
         persona = slot->persona;
         if (persona != 0 && (id = persona->id) != 0 && i != index
-            && ((ok = FUN_003d64a0(&scratch, id, target->persona->id)) != 0)) {
+            && ((ok = fclCombineFuseNormal(&scratch, id, target->persona->id)) != 0)) {
             mask |= fclCombineSlotBit(i);
         }
     }
     return mask;
 }
 
+/* Mask of the stock slots that give a valid Triangle fusion with two chosen slots. */
 // FUN_003D8370
-u32 FUN_003d8370(FclCombineSlot* slots, s32 indexB, s32 indexC)
+u32 fclCombineGetTrianglePartnerMask(FclCombineSlot* slots, s32 indexB, s32 indexC)
 {
     FclCombineSlot* slotC;
     FclCombineSlot* slotB;
@@ -1717,7 +1750,7 @@ u32 FUN_003d8370(FclCombineSlot* slots, s32 indexB, s32 indexC)
         slot = &slots[i];
         persona = slot->persona;
         if (persona != 0 && persona->id != 0 && i != indexB && i != indexC
-            && ((ok = FUN_003d6740(&scratch, persona, slotB->persona, slotC->persona)) != 0)) {
+            && ((ok = fclCombineFuseTriangle(&scratch, persona, slotB->persona, slotC->persona)) != 0)) {
             mask |= fclCombineSlotBit(i);
         }
     }
@@ -1726,8 +1759,9 @@ u32 FUN_003d8370(FclCombineSlot* slots, s32 indexB, s32 indexC)
 /* measured: 003D84C0 nd 18 -> 0; keep the recipe index and rule index in their distinct saved registers. */
 #pragma push
 #pragma opt_lifetimes on
+/* True when at least one recipe of a spread's set has an unlocked result. */
 // FUN_003D84C0
-u32 FUN_003d84c0(FclCombineSlot *slots, s32 spread)
+u32 fclCombineHasUnlockedRecipe(FclCombineSlot *slots, s32 spread)
 {
     s32 i;
     s32 count;
@@ -1760,8 +1794,9 @@ u32 FUN_003d84c0(FclCombineSlot *slots, s32 spread)
 /* measured: 003D8630 nd 21 -> 0; preserve the threshold and recipe index lifetimes. */
 #pragma push
 #pragma opt_lifetimes on
+/* True when the stock can already complete a special recipe of the spread. */
 // FUN_003D8630
-u32 FUN_003d8630(FclCombineSlot *slots, s32 spread)
+u32 fclCombineHasCompleteRecipe(FclCombineSlot *slots, s32 spread)
 {
     s16 matchingMaterials;
     u16 materialIds[12];
@@ -1785,7 +1820,7 @@ u32 FUN_003d8630(FclCombineSlot *slots, s32 spread)
     while (i < count) {
         u32 matched;
         matchingMaterials = 0;
-        matched = FUN_003d5a40(recipe, (s16)(spread + 2), materialIds, 12, &matchingMaterials);
+        matched = fclCombineMatchMaterials(recipe, (s16)(spread + 2), materialIds, 12, &matchingMaterials);
         matched = matchingMaterials >= needed ? matched : 0;
         if (matched != 0 && fclCombineResultAllowed(recipe->resultId) != 0) {
             return 1;
@@ -1799,181 +1834,183 @@ u32 FUN_003d8630(FclCombineSlot *slots, s32 spread)
 #pragma pop
 
 // FUN_003D8830
-s32 fclCombineMisc003d8830(s32 spread)
+s32 fclCombineGetRecipeCount(s32 spread)
 {
     return sFclRecipeSets[spread].count;
 }
 
+/* Plays the enter (mode 0) or exit (mode 1) motion of one group (0-28) of the picker screen's panels; groups 22-28
+ * depend on how many ingredients are picked. */
 // FUN_003D8850
-void FUN_003d8850(FclList *work,u32 command,u32 mode)
+void fclCombineListPlayPanelGroup(FclList *work,u32 group,u32 phase)
 {
   int index;
   FclTaskLink *link;
-  FclAnimationNode *result;
+  FclPanelNode *result;
 
   index = 0;
   link = (FclTaskLink *)work->list->list.head;
-  switch (command) {
+  switch (group) {
   case 0:
-    if (mode == 0) {
+    if (phase == 0) {
       while (link != 0) {
-        FUN_003e0260(link->payload->data.node_data->callback_target,0,0,
+        fclCombineListStartPanel(link->payload->data.node_data->panels,0,0,
           index - (index >> 2));
         link = link->next;
         index += 1;
       }
-    } else if (mode == 1) {
+    } else if (phase == 1) {
       while (link != 0) {
-        FUN_003e0260(link->payload->data.node_data->callback_target,0,1,0);
+        fclCombineListStartPanel(link->payload->data.node_data->panels,0,1,0);
         link = link->next;
         index += 1;
       }
     }
     break;
   case 1:
-    if (mode == 0) {
+    if (phase == 0) {
       while (link != 0) {
-        FUN_003e0260(link->payload->data.node_data->callback_target,1,0,
+        fclCombineListStartPanel(link->payload->data.node_data->panels,1,0,
           index - (index >> 2));
         link = link->next;
         index += 1;
       }
-    } else if (mode == 1) {
+    } else if (phase == 1) {
       while (link != 0) {
-        FUN_003e0260(link->payload->data.node_data->callback_target,1,1,0);
+        fclCombineListStartPanel(link->payload->data.node_data->panels,1,1,0);
         link = link->next;
         index += 1;
       }
     }
     break;
   case 2:
-    if (mode == 0) {
+    if (phase == 0) {
       while (link != 0) {
-        FUN_003e0260(link->payload->data.node_data->callback_target,2,0,index * 3);
+        fclCombineListStartPanel(link->payload->data.node_data->panels,2,0,index * 3);
         link = link->next;
         index += 1;
       }
-    } else if (mode == 1) {
+    } else if (phase == 1) {
       while (link != 0) {
-        FUN_003e0260(link->payload->data.node_data->callback_target,2,1,0);
+        fclCombineListStartPanel(link->payload->data.node_data->panels,2,1,0);
         link = link->next;
         index += 1;
       }
     }
     break;
   case 3:
-    if (mode == 0) {
+    if (phase == 0) {
       while (link != 0) {
-        FUN_003e0260(link->payload->data.node_data->callback_target,3,0,0);
+        fclCombineListStartPanel(link->payload->data.node_data->panels,3,0,0);
         link = link->next;
         index += 1;
       }
-    } else if (mode == 1) {
+    } else if (phase == 1) {
       while (link != 0) {
-        FUN_003e0260(link->payload->data.node_data->callback_target,3,1,0);
+        fclCombineListStartPanel(link->payload->data.node_data->panels,3,1,0);
         link = link->next;
         index += 1;
       }
     }
     break;
   case 4:
-    if (mode == 0) {
-      FUN_003e0260(work->result,4,0,0);
-    } else if (mode == 1) {
-      FUN_003e0260(work->result,4,1,0);
+    if (phase == 0) {
+      fclCombineListStartPanel(work->panels,4,0,0);
+    } else if (phase == 1) {
+      fclCombineListStartPanel(work->panels,4,1,0);
     }
     break;
   case 5:
-    if (mode == 0) {
-      FUN_003e0260(work->result,5,0,0);
-    } else if (mode == 1) {
-      FUN_003e0260(work->result,5,1,0);
+    if (phase == 0) {
+      fclCombineListStartPanel(work->panels,5,0,0);
+    } else if (phase == 1) {
+      fclCombineListStartPanel(work->panels,5,1,0);
     }
     break;
   case 6:
-    if (mode == 0) {
-      FUN_003e0260(work->result,6,0,0);
-    } else if (mode == 1) {
-      FUN_003e0260(work->result,6,1,0);
+    if (phase == 0) {
+      fclCombineListStartPanel(work->panels,6,0,0);
+    } else if (phase == 1) {
+      fclCombineListStartPanel(work->panels,6,1,0);
     }
     break;
   case 7:
-    if (mode == 0) {
+    if (phase == 0) {
       while (link != 0) {
-        FUN_003e0260(link->payload->data.node_data->callback_target,7,0,
+        fclCombineListStartPanel(link->payload->data.node_data->panels,7,0,
           index - (index >> 2));
         link = link->next;
         index += 1;
       }
-    } else if (mode == 1) {
+    } else if (phase == 1) {
       while (link != 0) {
-        FUN_003e0260(link->payload->data.node_data->callback_target,7,1,0);
+        fclCombineListStartPanel(link->payload->data.node_data->panels,7,1,0);
         link = link->next;
         index += 1;
       }
     }
     break;
   case 8:
-    if (mode == 0) {
+    if (phase == 0) {
       while (link != 0) {
-        FUN_003e0260(link->payload->data.node_data->callback_target,8,0,0);
+        fclCombineListStartPanel(link->payload->data.node_data->panels,8,0,0);
         link = link->next;
       }
-    } else if (mode == 1) {
+    } else if (phase == 1) {
       while (link != 0) {
-        FUN_003e0260(link->payload->data.node_data->callback_target,8,1,0);
+        fclCombineListStartPanel(link->payload->data.node_data->panels,8,1,0);
         link = link->next;
       }
     }
     break;
   case 9:
-    if (mode == 0) {
-      FUN_003e0260(work->result,9,0,0);
-    } else if (mode == 1) {
-      FUN_003e0260(work->result,9,1,0);
+    if (phase == 0) {
+      fclCombineListStartPanel(work->panels,9,0,0);
+    } else if (phase == 1) {
+      fclCombineListStartPanel(work->panels,9,1,0);
     }
     break;
   case 10:
-    if (mode == 0) {
-      FUN_003e0260(work->result,10,0,0);
-    } else if (mode == 1) {
-      FUN_003e0260(work->result,10,1,0);
+    if (phase == 0) {
+      fclCombineListStartPanel(work->panels,10,0,0);
+    } else if (phase == 1) {
+      fclCombineListStartPanel(work->panels,10,1,0);
     }
     break;
   case 11:
-    if (mode == 0) {
+    if (phase == 0) {
       while (link != 0) {
-        FUN_003e0260(link->payload->data.node_data->callback_target,11,0,0);
+        fclCombineListStartPanel(link->payload->data.node_data->panels,11,0,0);
         link = link->next;
       }
-    } else if (mode == 1) {
-      FUN_003e0260(((FclTaskLink *)work->list->list.cursor)->payload->data.node_data->callback_target,11,1,0);
+    } else if (phase == 1) {
+      fclCombineListStartPanel(((FclTaskLink *)work->list->list.cursor)->payload->data.node_data->panels,11,1,0);
     }
     break;
   case 12:
-    if (mode == 0) {
-      FUN_003e0260(work->result,12,0,0);
-    } else if (mode == 1) {
-      FUN_003e0260(work->result,12,1,0);
+    if (phase == 0) {
+      fclCombineListStartPanel(work->panels,12,0,0);
+    } else if (phase == 1) {
+      fclCombineListStartPanel(work->panels,12,1,0);
     }
     break;
   case 13:
-    if (work->capacity == 3) {
-      if (mode == 0) {
-        FUN_003e0260(work->result,13,0,0);
-        FUN_003e0260(work->result,14,1,0);
-      } else if (mode == 1) {
-        FUN_003e0260(work->result,13,1,0);
+    if (work->ingredientCount == 3) {
+      if (phase == 0) {
+        fclCombineListStartPanel(work->panels,13,0,0);
+        fclCombineListStartPanel(work->panels,14,1,0);
+      } else if (phase == 1) {
+        fclCombineListStartPanel(work->panels,13,1,0);
       }
     }
     break;
   case 14:
     break;
   case 15:
-    if (mode == 0) {
-      FUN_003e0260(work->result,15,0,0);
-    } else if (mode == 1) {
-      FUN_003e0260(work->result,15,1,0);
+    if (phase == 0) {
+      fclCombineListStartPanel(work->panels,15,0,0);
+    } else if (phase == 1) {
+      fclCombineListStartPanel(work->panels,15,1,0);
     }
     break;
   case 16:
@@ -1984,37 +2021,37 @@ void FUN_003d8850(FclList *work,u32 command,u32 mode)
   case 21:
     break;
   case 22:
-    if (mode == 0) {
-      if (work->mode >= 2) {
-        FUN_003e0260(work->result,19,0,0);
+    if (phase == 0) {
+      if (work->spread >= 2) {
+        fclCombineListStartPanel(work->panels,19,0,0);
       } else {
-        switch (work->used) {
+        switch (work->pickedCount) {
         case 0:
-          FUN_003e0260(work->result,16,0,0);
+          fclCombineListStartPanel(work->panels,16,0,0);
           break;
         case 1:
-          FUN_003e0260(work->result,17,0,0);
+          fclCombineListStartPanel(work->panels,17,0,0);
           break;
         case 2:
-          FUN_003e0260(work->result,18,0,0);
+          fclCombineListStartPanel(work->panels,18,0,0);
           break;
         default:
           break;
         }
       }
-    } else if (mode == 1) {
-      if (work->mode >= 2) {
-        FUN_003e0260(work->result,19,1,0);
+    } else if (phase == 1) {
+      if (work->spread >= 2) {
+        fclCombineListStartPanel(work->panels,19,1,0);
       } else {
-        switch (work->used) {
+        switch (work->pickedCount) {
         case 0:
-          FUN_003e0260(work->result,16,1,0);
+          fclCombineListStartPanel(work->panels,16,1,0);
           break;
         case 1:
-          FUN_003e0260(work->result,17,1,0);
+          fclCombineListStartPanel(work->panels,17,1,0);
           break;
         case 2:
-          FUN_003e0260(work->result,18,1,0);
+          fclCombineListStartPanel(work->panels,18,1,0);
           break;
         default:
           break;
@@ -2023,84 +2060,84 @@ void FUN_003d8850(FclList *work,u32 command,u32 mode)
     }
     break;
   case 23:
-    if (mode == 0) {
-      switch (work->used) {
+    if (phase == 0) {
+      switch (work->pickedCount) {
       case 0:
         break;
       case 1:
-        FUN_003e0260(work->result,16,0,0);
+        fclCombineListStartPanel(work->panels,16,0,0);
         break;
       case 2:
-        FUN_003e0260(work->result,17,0,0);
+        fclCombineListStartPanel(work->panels,17,0,0);
         break;
       case 3:
-        FUN_003e0260(work->result,18,0,0);
+        fclCombineListStartPanel(work->panels,18,0,0);
         break;
       default:
-        FUN_003e0260(work->result,19,0,0);
+        fclCombineListStartPanel(work->panels,19,0,0);
         break;
       }
-    } else if (mode == 1) {
-      switch (work->used) {
+    } else if (phase == 1) {
+      switch (work->pickedCount) {
       case 0:
         break;
       case 1:
-        FUN_003e0260(work->result,16,1,0);
+        fclCombineListStartPanel(work->panels,16,1,0);
         break;
       case 2:
-        FUN_003e0260(work->result,17,1,0);
+        fclCombineListStartPanel(work->panels,17,1,0);
         break;
       case 3:
-        FUN_003e0260(work->result,18,1,0);
+        fclCombineListStartPanel(work->panels,18,1,0);
         break;
       default:
-        FUN_003e0260(work->result,19,1,0);
+        fclCombineListStartPanel(work->panels,19,1,0);
         break;
       }
     }
     break;
   case 24:
-    if (mode == 0) {
-      switch (work->used) {
+    if (phase == 0) {
+      switch (work->pickedCount) {
       case 0:
-        FUN_003e0260(work->result,17,0,0);
+        fclCombineListStartPanel(work->panels,17,0,0);
         break;
       case 1:
-        FUN_003e0260(work->result,18,0,0);
+        fclCombineListStartPanel(work->panels,18,0,0);
         break;
       case 2:
         break;
       default:
-        FUN_003e0260(work->result,19,0,0);
+        fclCombineListStartPanel(work->panels,19,0,0);
         break;
       }
-    } else if (mode == 1) {
-      switch (work->used) {
+    } else if (phase == 1) {
+      switch (work->pickedCount) {
       case 0:
-        FUN_003e0260(work->result,17,1,0);
+        fclCombineListStartPanel(work->panels,17,1,0);
         break;
       case 1:
-        FUN_003e0260(work->result,18,1,0);
+        fclCombineListStartPanel(work->panels,18,1,0);
         break;
       case 2:
         break;
       default:
-        FUN_003e0260(work->result,19,1,0);
+        fclCombineListStartPanel(work->panels,19,1,0);
         break;
       }
     }
     break;
   case 25:
-    if (mode == 0) {
-      switch (work->used) {
+    if (phase == 0) {
+      switch (work->pickedCount) {
       case 1:
-        result = FUN_003e0260(work->result,20,0,0);
+        result = fclCombineListStartPanel(work->panels,20,0,0);
         if (work->values[0] != 0) {
           memcpy(result->value_storage,work->values[0],0x34);
         }
         break;
       case 2:
-        result = FUN_003e0260(work->result,21,0,0);
+        result = fclCombineListStartPanel(work->panels,21,0,0);
         if (work->values[1] != 0) {
           memcpy(result->value_storage,work->values[1],0x34);
         }
@@ -2108,13 +2145,13 @@ void FUN_003d8850(FclList *work,u32 command,u32 mode)
       default:
         break;
       }
-    } else if (mode == 1) {
-      switch (work->used) {
+    } else if (phase == 1) {
+      switch (work->pickedCount) {
       case 1:
-        FUN_003e0260(work->result,20,1,0);
+        fclCombineListStartPanel(work->panels,20,1,0);
         break;
       case 2:
-        FUN_003e0260(work->result,21,1,0);
+        fclCombineListStartPanel(work->panels,21,1,0);
         break;
       default:
         break;
@@ -2122,24 +2159,24 @@ void FUN_003d8850(FclList *work,u32 command,u32 mode)
     }
     break;
   case 27:
-    if (mode == 0) {
-      switch (work->used) {
+    if (phase == 0) {
+      switch (work->pickedCount) {
       case 0:
-        FUN_003e0260(work->result,20,0,0);
+        fclCombineListStartPanel(work->panels,20,0,0);
         break;
       case 1:
-        FUN_003e0260(work->result,21,0,0);
+        fclCombineListStartPanel(work->panels,21,0,0);
         break;
       default:
         break;
       }
-    } else if (mode == 1) {
-      switch (work->used) {
+    } else if (phase == 1) {
+      switch (work->pickedCount) {
       case 0:
-        FUN_003e0260(work->result,20,1,0);
+        fclCombineListStartPanel(work->panels,20,1,0);
         break;
       case 1:
-        FUN_003e0260(work->result,21,1,0);
+        fclCombineListStartPanel(work->panels,21,1,0);
         break;
       default:
         break;
@@ -2147,24 +2184,24 @@ void FUN_003d8850(FclList *work,u32 command,u32 mode)
     }
     break;
   case 26:
-    if (mode == 0) {
-      switch (work->used) {
+    if (phase == 0) {
+      switch (work->pickedCount) {
       case 2:
-        FUN_003e0260(work->result,20,0,0);
+        fclCombineListStartPanel(work->panels,20,0,0);
         break;
       case 3:
-        FUN_003e0260(work->result,21,0,0);
+        fclCombineListStartPanel(work->panels,21,0,0);
         break;
       default:
         break;
       }
-    } else if (mode == 1) {
-      switch (work->used) {
+    } else if (phase == 1) {
+      switch (work->pickedCount) {
       case 2:
-        FUN_003e0260(work->result,20,1,0);
+        fclCombineListStartPanel(work->panels,20,1,0);
         break;
       case 3:
-        FUN_003e0260(work->result,21,1,0);
+        fclCombineListStartPanel(work->panels,21,1,0);
         break;
       default:
         break;
@@ -2172,10 +2209,10 @@ void FUN_003d8850(FclList *work,u32 command,u32 mode)
     }
     break;
   case 28:
-    if (mode == 0) {
-      switch (work->used) {
+    if (phase == 0) {
+      switch (work->pickedCount) {
       case 1:
-        result = FUN_003e0260(work->result,20,0,0);
+        result = fclCombineListStartPanel(work->panels,20,0,0);
         if (work->values[0] != 0) {
           memcpy(result->value_storage,work->values[0],0x34);
         }
@@ -2183,29 +2220,29 @@ void FUN_003d8850(FclList *work,u32 command,u32 mode)
       case 2:
       case 3:
         if (work->values[0] != 0) {
-          result = FUN_003e0260(work->result,20,0,0);
+          result = fclCombineListStartPanel(work->panels,20,0,0);
           memcpy(result->value_storage,work->values[0],0x34);
         }
         if (work->values[1] != 0) {
-          result = FUN_003e0260(work->result,21,0,5);
+          result = fclCombineListStartPanel(work->panels,21,0,5);
           memcpy(result->value_storage,work->values[1],0x34);
         }
         break;
       default:
         break;
       }
-    } else if (mode == 1) {
-      switch (work->used) {
+    } else if (phase == 1) {
+      switch (work->pickedCount) {
       case 1:
-        FUN_003e0260(work->result,20,1,0);
+        fclCombineListStartPanel(work->panels,20,1,0);
         break;
       case 2:
       case 3:
         if (work->values[0] != 0) {
-          FUN_003e0260(work->result,20,1,0);
+          fclCombineListStartPanel(work->panels,20,1,0);
         }
         if (work->values[1] != 0) {
-          FUN_003e0260(work->result,21,1,0);
+          fclCombineListStartPanel(work->panels,21,1,0);
         }
         break;
       default:
@@ -2218,11 +2255,12 @@ void FUN_003d8850(FclList *work,u32 command,u32 mode)
   }
 }
 
+/* Plays the enter/exit motion of one panel (0-7) of a row menu (Igor's TALK topics, Elizabeth's request menus). */
 // FUN_003D9820
-void FUN_003d9820(FclShopResultTask *arg0,u32 arg1,u32 arg2)
+void fclRowMenuPlayPanel(FclShopResultTask *menu,u32 panel,u32 phase)
 {
   int index;
-  FclAnimationNode *result;
+  FclPanelNode *result;
   Fcm982Ctx *context;
   Fcm982Node *node;
   Fcm982Node *node1;
@@ -2230,36 +2268,36 @@ void FUN_003d9820(FclShopResultTask *arg0,u32 arg1,u32 arg2)
   Fcm982Node *node3;
 
   index = 0;
-  context = (Fcm982Ctx *)arg0->task;
+  context = (Fcm982Ctx *)menu->task;
   node = context->unk4;
-  switch (arg1) {
+  switch (panel) {
   case 0:
-    if (arg2 == 0) {
+    if (phase == 0) {
       node1 = context->unk24->unk2c;
       while (node1 != 0) {
-        result = FUN_003e0330(node1->unk14->unk1c->unk8,0,0,
+        result = fclRowMenuStartPanel(node1->unk14->unk1c->unk8,0,0,
           index - (index >> 2));
-        result->target_y =
-          (s16)(index * -((Fcm982Ctx *)arg0->task)->unk24->unkc);
+        result->startY =
+          (s16)(index * -((Fcm982Ctx *)menu->task)->unk24->unkc);
         node1 = node1->unk10;
         index += 1;
       }
-    } else if (arg2 == 1) {
+    } else if (phase == 1) {
       node2 = context->unk24->unk2c;
       while (node2 != 0) {
-        result = FUN_003e0330(node2->unk14->unk1c->unk8,0,1,0);
-        result->interpolated_y =
-          (s16)(index * -((Fcm982Ctx *)arg0->task)->unk24->unkc);
+        result = fclRowMenuStartPanel(node2->unk14->unk1c->unk8,0,1,0);
+        result->endY =
+          (s16)(index * -((Fcm982Ctx *)menu->task)->unk24->unkc);
         node2 = node2->unk10;
         index += 1;
       }
-    } else if (arg2 == 3) {
+    } else if (phase == 3) {
       node3 = context->unk24->unk2c;
       while (node3 != 0) {
-        result = FUN_003e0330(node3->unk14->unk1c->unk8,0,1,0);
-        result->interpolated_y = (s16)(index * -((Fcm982Ctx *)arg0->task)->unk24->unkc);
-        if (node3 == ((Fcm982Ctx *)arg0->task)->unkc) {
-          result->endpoint_w = 0xff;
+        result = fclRowMenuStartPanel(node3->unk14->unk1c->unk8,0,1,0);
+        result->endY = (s16)(index * -((Fcm982Ctx *)menu->task)->unk24->unkc);
+        if (node3 == ((Fcm982Ctx *)menu->task)->unkc) {
+          result->endAlpha = 0xff;
         }
         node3 = node3->unk10;
         index += 1;
@@ -2269,76 +2307,77 @@ void FUN_003d9820(FclShopResultTask *arg0,u32 arg1,u32 arg2)
   default:
     break;
   case 1:
-    if (arg2 == 0) {
+    if (phase == 0) {
       while (node != 0) {
-        FUN_003e0330(node->unk14->unk1c->unk8,1,0,0);
+        fclRowMenuStartPanel(node->unk14->unk1c->unk8,1,0,0);
         node = node->unk10;
         index += 1;
       }
-    } else if (arg2 == 1) {
-      FUN_003e0330(context->unkc->unk14->unk1c->unk8,1,1,0);
-    } else if (arg2 == 3) {
-      FUN_003e0330(context->unkc->unk14->unk1c->unk8,1,1,0);
+    } else if (phase == 1) {
+      fclRowMenuStartPanel(context->unkc->unk14->unk1c->unk8,1,1,0);
+    } else if (phase == 3) {
+      fclRowMenuStartPanel(context->unkc->unk14->unk1c->unk8,1,1,0);
     }
     break;
   case 2:
-    if (arg2 == 0) {
-      FUN_003e0330(arg0->result,2,0,0);
-    } else if (arg2 == 1) {
-      FUN_003e0330(arg0->result,2,1,0);
+    if (phase == 0) {
+      fclRowMenuStartPanel(menu->result,2,0,0);
+    } else if (phase == 1) {
+      fclRowMenuStartPanel(menu->result,2,1,0);
     }
     break;
   case 3:
-    if (arg2 == 0) {
-      FUN_003e0330(arg0->result,3,0,0);
-    } else if (arg2 == 1) {
-      FUN_003e0330(arg0->result,3,1,0);
+    if (phase == 0) {
+      fclRowMenuStartPanel(menu->result,3,0,0);
+    } else if (phase == 1) {
+      fclRowMenuStartPanel(menu->result,3,1,0);
     }
     break;
   case 4:
-    if (arg2 == 0) {
-      FUN_003e0330(arg0->result,4,0,0);
-    } else if (arg2 == 1) {
-      FUN_003e0330(arg0->result,4,1,0);
+    if (phase == 0) {
+      fclRowMenuStartPanel(menu->result,4,0,0);
+    } else if (phase == 1) {
+      fclRowMenuStartPanel(menu->result,4,1,0);
     }
     break;
   case 5:
-    if (arg2 == 0) {
-      FUN_003e0330(arg0->result,5,0,0);
-    } else if (arg2 == 1) {
-      FUN_003e0330(arg0->result,5,1,0);
+    if (phase == 0) {
+      fclRowMenuStartPanel(menu->result,5,0,0);
+    } else if (phase == 1) {
+      fclRowMenuStartPanel(menu->result,5,1,0);
     }
     break;
   case 6:
-    if (arg2 == 0) {
-      FUN_003e0330(arg0->result,6,0,0);
-    } else if (arg2 == 1) {
-      FUN_003e0330(arg0->result,6,1,0);
+    if (phase == 0) {
+      fclRowMenuStartPanel(menu->result,6,0,0);
+    } else if (phase == 1) {
+      fclRowMenuStartPanel(menu->result,6,1,0);
     }
     break;
   case 7:
-    if (arg2 == 0) {
-      FUN_003e0330(arg0->result,7,0,0);
-    } else if (arg2 == 1) {
-      FUN_003e0330(arg0->result,7,1,0);
+    if (phase == 0) {
+      fclRowMenuStartPanel(menu->result,7,0,0);
+    } else if (phase == 1) {
+      fclRowMenuStartPanel(menu->result,7,1,0);
     }
     break;
   }
 }
 
 // FUN_003D9C90
-s32 fclCombineMisc003d9c90(s32 unused, NmNode* node)
+s32 fclCombineListItemExit(s32 context, NmNode* node)
 {
     FclCombineItemWork* work;
 
     work = ((NmItem*)node->obj)->work;
-    FUN_003dff00(work->list);
+    fclPanelStreamDestroy(work->panels);
 }
 
+/* Fills the ingredient picker with one row per stock slot and installs the list callbacks. */
 // FUN_003D9CC0
 
 
-void FUN_003d9cc0(FclList* work)
+void fclCombineListBuildIngredientRows(FclList* work)
 {
   FclCombineSlot* slots;
   NmContext* context;
@@ -2355,24 +2394,24 @@ void FUN_003d9cc0(FclList* work)
     if (slot->persona != 0 && slot->persona->id != 0) {
       node = FUN_003c5a40(context, context->list.count + 1, 0x8c, 0);
       item = (FclCombineItemWork *)((NmItem *)node->obj)->work;
-      if (work->mode == 0) {
-        item->state = FUN_003d8260(slots, i);
+      if (work->spread == 0) {
+        item->partnerMask = fclCombineGetNormalPartnerMask(slots, i);
       }
-      item->record = slot->persona;
+      item->persona = slot->persona;
     } else if (i < (s32)(datPersonaGetHeroStockCapacity() & 0xffff)) {
       node = FUN_003c5a40(context, context->list.count + 1, 0x8c, 0);
       item = (FclCombineItemWork *)((NmItem *)node->obj)->work;
-      item->state = 0;
-      item->record = 0;
+      item->partnerMask = 0;
+      item->persona = 0;
     }
     if (node != 0) {
-      item->list = FUN_003dfeb0(work);
+      item->panels = fclPanelStreamCreate(work);
     }
   }
-  FUN_003c5e80(context, fclCombineList003db5e0);
-  FUN_003c5e20(context, fclCombineList003dc210);
-  FUN_003c5ee0(context, fclCombineList003dd800);
-  FUN_003c5f40(context, fclCombineMisc003d9c90);
+  FUN_003c5e80(context, fclCombineListUpdateCallback);
+  FUN_003c5e20(context, fclCombineListDrawCallback);
+  FUN_003c5ee0(context, fclCombineListItemCallback);
+  FUN_003c5f40(context, fclCombineListItemExit);
   FUN_003c6d40(context, 0, 0);
   FUN_003c6ee0(context);
   work->state = 3;
@@ -2381,8 +2420,11 @@ void FUN_003d9cc0(FclList* work)
 /* measured: retail keeps the scratch base separate from its persona field offset (nd 2 -> 0, same 540 bytes). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Fills the recipe picker (CROSS/PENTAGON/HEXAGON) with one row per unlocked special recipe, each row holding the
+ * recipe's match against the stock; when a match is incomplete the row also gets the fusion computed from the matched
+ * personas (empty in practice, the draw shows '?' tiles). */
 // FUN_003D9EA0
-void FUN_003d9ea0(FclList* work)
+void fclCombineListBuildRecipeRows(FclList* work)
 {
   NmContext* context;
   s32 count;
@@ -2398,15 +2440,15 @@ void FUN_003d9ea0(FclList* work)
 
   slots = work->slots;
   context = work->list;
-  spread = work->mode;
+  spread = work->spread;
   /* Retail retains this 12-iteration empty loop before the recipe scan. */
   for (slotIndex = 0; slotIndex < 0xc; slotIndex++) {
   }
-  for (j = 0; j <= fclCombineMisc003d8830(spread); j++) {
-    if (FUN_003d5730(&scratch, spread, j, slots) != 0) {
+  for (j = 0; j <= fclCombineGetRecipeCount(spread); j++) {
+    if (fclCombineMatchRecipeByIndex(&scratch, spread, j, slots) != 0) {
       node = FUN_003c5a40(context, context->list.count + 1, 0x8c, 0);
       item = (FclCombineItemWork *)((NmItem *)node->obj)->work;
-      item->state = 0;
+      item->partnerMask = 0;
       memcpy(&item->match, &scratch, 0x28);
       count = 0;
       if ((scratch.flags & 1) != 0) {
@@ -2417,16 +2459,16 @@ void FUN_003d9ea0(FclList* work)
             count++;
           }
         }
-        FUN_003d6910(&item->recordData, spread, personaIds);
-        item->record = &item->recordData;
+        fclCombineFuse(&item->recordData, spread, personaIds);
+        item->persona = &item->recordData;
       }
-      item->list = FUN_003dfeb0(work);
+      item->panels = fclPanelStreamCreate(work);
     }
   }
-  FUN_003c5e80(context, fclCombineList003db5e0);
-  FUN_003c5e20(context, fclCombineList003deb80);
-  FUN_003c5ee0(context, fclCombineList003dec00);
-  FUN_003c5f40(context, fclCombineMisc003d9c90);
+  FUN_003c5e80(context, fclCombineListUpdateCallback);
+  FUN_003c5e20(context, fclCombineListRecipeDrawCallback);
+  FUN_003c5ee0(context, fclCombineListRecipeItemCallback);
+  FUN_003c5f40(context, fclCombineListItemExit);
   FUN_003c6d40(context, 0, 0);
   FUN_003c6ee0(context);
   work->state = 3;

@@ -1051,7 +1051,7 @@ void func_00274590(void)
     work = gBrpSeqWork;
     skills = datPersonaGetSkills(work->persona);
     skillCount = (s32)datPersonaCountValidSkills(work->persona);
-    rankMap = fclCombineMisc003d5c90();
+    rankMap = fclCombineGetSkillRankMap();
     func_002743e0(candidates, &candidateCount);
     printf("skill power up change check\n");
     roll = RpRandom() % 100U;

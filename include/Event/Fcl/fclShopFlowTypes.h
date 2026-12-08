@@ -34,7 +34,7 @@ typedef struct FclShopPersonaNode {
     u8 unk_00[4];       /* 0x00 */
     struct DatPersonaWork *persona; /* 0x04 */
     s32 price;         /* 0x08. Compendium price */
-    struct FclResultStream *result; /* 0x0c */
+    struct FclPanelStream *result; /* 0x0c */
 } FclShopPersonaNode;
 
 #endif

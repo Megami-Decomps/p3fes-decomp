@@ -25,7 +25,7 @@
 
 #define SOCIAL_DATA_POINTS_OFFSET 0xD2
 #define SOCIAL_DATA_COUNTER_OFFSET 0xD6
-s32 fclCombineMisc003d74b0(u32 personaId);
+s32 fclCombineGetArrivalMessage(u32 personaId);
 #include "Camp/h_camp.h"
 #include "Kernel/Kwln/kwlnTask.h"
 #include "h_cdvd.h"
@@ -2163,7 +2163,7 @@ void FUN_0017d700(s32 index, s32 slot, void* date)
 // FUN_0017d790
 s32 datGetPersonaArrivalMessage(u32 personaId)
 {
-    return fclCombineMisc003d74b0(personaId);
+    return fclCombineGetArrivalMessage(personaId);
 }
 
 

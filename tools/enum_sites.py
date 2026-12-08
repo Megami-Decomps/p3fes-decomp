@@ -1043,13 +1043,10 @@ def table_sites(path, t, m):
                 for ing in rec.items[2].items[1].items:  # requirements.entries[]
                     if isinstance(ing, Node):
                         yield "fusion-recipe", ing.items[0]  # FclRecipeIngredient::id (category 0: a persona)
-        tab = table_node(m, "sFclCombinePersonaIds")
-        for tok in (tab.items if tab else []):
-            yield "fusion-persona-list", tok
         tab = table_node(m, "sFclCombineRules")
         for rule_ in (tab.items if tab else []):
             if isinstance(rule_, Node):
-                yield "fusion-story-rule", rule_.items[1]  # FclCombineRule::id: persona the rule applies to
+                yield "fusion-story-rule", rule_.items[1]  # FclCombineRule::personaId: persona the rule applies to
     if rel.endswith("Event/Fcl/fclShopMisc.c"):
         for mm in re.finditer(r"static\s+FclShopListEntry\s+(\w+)\s*\[[^\]]*\]\s*=\s*(?://[^\r\n]*)?\s*\{", m):
             tab, _ = parse_init(m, mm.end() - 1)
@@ -1058,15 +1055,13 @@ def table_sites(path, t, m):
                     yield "shop-stock-item", ent.items[0]  # FclShopListEntry::id: an item id
 
 
-TABLE_FAMILY = {"fusion-recipe": "persona", "fusion-persona-list": "persona", "fusion-story-rule": "persona",
+TABLE_FAMILY = {"fusion-recipe": "persona", "fusion-story-rule": "persona",
                 "shop-stock-item": "item"}
 TABLE_EVIDENCE = {
     "fusion-recipe": "FclCombineRecipe::resultId and FclRecipeIngredient::id (category 0) of the special fusion tables: "
                      "the rows are the known special fusions (Messiah = Orpheus + Thanatos, Shiva = Rangda + Barong, Norn = "
                      "Clotho + Lachesis + Atropos, Kohryu = the four gods)",
-    "fusion-persona-list": "sFclCombinePersonaIds[...] is indexed by DatPersonaTableEntry::unk_0d and its value is the persona "
-                           "the fusion result row stands for (fclCombineMisc003d74b0)",
-    "fusion-story-rule": "FclCombineRule::id is documented `Persona the rule applies to` (flagId / id / bits)",
+    "fusion-story-rule": "FclCombineRule::personaId is documented `Persona the rule applies to` (flagId / id / bits)",
     "shop-stock-item": "FclShopListEntry::id is handed to datGetItemRecord / FclShopFindRowNode as the item id of the stock row",
 }
 

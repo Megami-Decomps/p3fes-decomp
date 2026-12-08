@@ -2073,7 +2073,7 @@ def launder_findings(out):
 # --- BEGIN argcast ---
 
 # A POINTER cast, or a cast between a pointer and an integer, on a call ARGUMENT or on a returned value (--argcast):
-# `FUN_003c5220((NmContext*)gFclBankContext)`, `f((DatUnit*)unit)` with a `u32 unit`, `return (NmContext*)task;`, `g((void*)0x44)`,
+# `FUN_003c5220((NmContext*)gFclCombineContext)`, `f((DatUnit*)unit)` with a `u32 unit`, `return (NmContext*)task;`, `g((void*)0x44)`,
 # `h((u32)&x)`. A cast on the argument is the caller's way of making the call compile against a callee whose declared type is
 # not what the value has: the parameter, the local that carries the value, the field or the return type is typed wrongly, or the
 # value really is another type and the cast hides it. Every one of them is a per-call steering cast; type the parameter, the local

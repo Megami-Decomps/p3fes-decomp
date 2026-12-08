@@ -8,11 +8,11 @@
 typedef struct KwlnTask KwlnTask;
 #include "Main/Battle/Data/datPersonaTypes.h"
 
-typedef struct FclResultStream FclResultStream;
+typedef struct FclPanelStream FclPanelStream;
 typedef struct KwlnTask KwlnTask;
 
-/* The result-node list a stream owns and the stream itself (a list and the work of the owner that created it). */
-struct FclResultStream {
+/* The node list a panel stream owns and the stream itself (a list and the work of the owner that created it). */
+struct FclPanelStream {
     NmContext* list;                  /* 0x000 */
     void* work;                         /* 0x004. Opaque owner work */
 };
@@ -28,16 +28,16 @@ typedef struct FclCombineWork {
 } FclCombineWork;
 
 // Work of the fusion list's top-level node.
-typedef struct FclNodeListContext FclNodeListContext;
+typedef struct FclCombineArc FclCombineArc;
 
-typedef struct FclCombineMainListWork {
+typedef struct FclCombineRootListWork {
     s32 result;           /* 0x00 */
     u32 flags;            /* 0x04 */
     NmContext *list;      /* 0x08 */
     s32 unk_0c;           /* 0x0c */
-    FclNodeListContext *animation; /* 0x10 */
-    FclResultStream *resultStream; /* 0x14 */
-} FclCombineMainListWork;
+    FclCombineArc *arc; /* 0x10 */
+    FclPanelStream *resultStream; /* 0x14 */
+} FclCombineRootListWork;
 
 // Entry of the fusion list screen
 typedef struct FclListItem {
@@ -45,7 +45,7 @@ typedef struct FclListItem {
     u32 flags;      /* 0x04 */
     NmContext* task; /* 0x08. List context */
     s32 unk_0c;     /* 0x0c */
-    FclNodeListContext *animation; /* 0x10 */
+    FclCombineArc *arc; /* 0x10 */
 } FclListItem;
 
 // Reference to the current list entry
@@ -59,15 +59,15 @@ typedef DatPersonaWork FclCombineEntry;
 // Work area of the fusion node that keeps a large state block
 typedef struct FclList FclList;
 
-typedef struct FclCombineBigWork {
+typedef struct FclCombineSpreadWork {
     u32 flags;                         /* 0x000 */
     u32 state;                         /* 0x004 */
     s32 spread;                        /* 0x008 */
     u8 unk_0c[0x390];                  /* 0x00c */
     FclList *deck;                     /* 0x39c */
-    DatPersonaWork persona;            /* 0x3a0 */
-    struct HCdvd *resultRequest;       /* 0x3d4 */
-    void *resultData;                  /* 0x3d8 */
+    DatPersonaWork resultPersona;            /* 0x3a0 */
+    struct HCdvd *brpBaseRequest;       /* 0x3d4 */
+    void *brpBaseData;                  /* 0x3d8 */
     s32 bonusExp;                      /* 0x3dc */
     s32 initialBonusExp;               /* 0x3e0 */
     s32 initialExp;                    /* 0x3e4 */
@@ -76,18 +76,17 @@ typedef struct FclCombineBigWork {
     s32 expStep;                       /* 0x3f0 */
     KwlnTask *effectTask;              /* 0x3f4 */
     FclCombineSummary summary;         /* 0x3f8 */
-} FclCombineBigWork;
+} FclCombineSpreadWork;
 
-typedef char FclCombineBigWorkSizeCheck[sizeof(FclCombineBigWork) == 0x410 ? 1 : -1];
+typedef char FclCombineSpreadWorkSizeCheck[sizeof(FclCombineSpreadWork) == 0x410 ? 1 : -1];
 
 // Work area of the fusion list node
-typedef struct FclCombineListWork {
+typedef struct FclCombineRootWork {
     s32 result;        /* 0x00 */
     u32 flags;         /* 0x04 */
     FclListRef* list;  /* 0x08 */
-} FclCombineListWork;
+} FclCombineRootWork;
 
-// Work area of the fusion bank screen task (0xe0 bytes, created with FUN_003c5180)
 // Slot of the fusion screen's persona table (12 slots, 0xc bytes each)
 typedef struct FclCombineSlot {
     u32 flags;                    /* 0x00 */
@@ -95,8 +94,9 @@ typedef struct FclCombineSlot {
     struct DatPersonaTableEntry* table;  /* 0x08 */
 } FclCombineSlot;
 
-typedef struct FclBankWork {
-    u32 flags;        /* 0x00. Bit 1: the bank list is running */
+// Work area of the fusion screen task (0xe0 bytes, created with FUN_003c5180)
+typedef struct FclCombineMain {
+    u32 flags;        /* 0x00. Bit 0x1: the EXP award / level-up pages are running (bank->flags |= 1 in SPREAD state 30); bit 0x2: set by the draw task while it draws the front panels */
     u8 unk_04[4];     /* 0x04 */
     s32 state;        /* 0x08. Phase of the fusion screen */
     s32 spread;       /* 0x0c. Chosen fusion mode */
@@ -107,34 +107,34 @@ typedef struct FclBankWork {
     void *package;               /* 0xc0 */
     struct HCdvd *messageRequest; /* 0xc4 */
     struct BmdHeader *message; /* 0xc8 */
-    KwlnTask *listTask; /* 0xcc. First of the three child tasks */
+    KwlnTask *mainTask; /* 0xcc. First of the three child tasks */
     KwlnTask *personaPanel; /* 0xd0 */
-    FclResultStream *list; /* 0xd4 */
-    struct HCdvd *resultRequest;  /* 0xd8 */
-    void *resultData;             /* 0xdc */
-} FclBankWork;
+    FclPanelStream *panelStream; /* 0xd4 */
+    struct HCdvd *brpBaseRequest;  /* 0xd8 */
+    void *brpBaseData;             /* 0xdc */
+} FclCombineMain;
 
-typedef char FclBankWorkSizeMustBeE0[sizeof(FclBankWork) == 0xe0 ? 1 : -1];
+typedef char FclCombineMainSizeMustBeE0[sizeof(FclCombineMain) == 0xe0 ? 1 : -1];
 
-void FUN_003d06d0(FclBankWork *bank, s32 preset, s32 phase);
-void FUN_003d25c0(FclBankWork *owner);
-s32 fclCombine003d2640(FclBankWork *owner);
-NmNode *FUN_003d2c10(FclBankWork *owner);
-s32 fclCombine003d2ce0(FclBankWork *owner);
-NmNode *FUN_003d3b70(FclBankWork *owner, s32 spread);
-s32 fclCombine003d3c20(FclBankWork *owner);
-NmNode *FUN_003d4de0(FclBankWork *owner);
-s32 fclCombine003d4e90(FclBankWork *owner);
-s32 FUN_003d5cd0(FclCombineSlot *slots);
+void fclCombinePlayScreenPanel(FclCombineMain *bank, s32 preset, s32 phase);
+void fclCombineLoadNodeStart(FclCombineMain *owner);
+s32 fclCombineLoadNodeTakeResult(FclCombineMain *owner);
+NmNode *fclCombineRootNodeStart(FclCombineMain *owner);
+s32 fclCombineRootNodeTakeResult(FclCombineMain *owner);
+NmNode *fclCombineSpreadNodeStart(FclCombineMain *owner, s32 spread);
+s32 fclCombineSpreadNodeTakeResult(FclCombineMain *owner);
+NmNode *fclCombineHelpNodeStart(FclCombineMain *owner);
+s32 fclCombineHelpNodeTakeResult(FclCombineMain *owner);
+s32 fclCombineFillStockSlots(FclCombineSlot *slots);
 s16 datFindSocialLinkByArcana(s16 arcana);
 s8 FUN_0016dba0(s16 index);
-s32 FUN_003d58c0(s32 socialLink, s32 level);
-u8* fclCombineMisc003d58a0(s32 socialLink);
-u32 FUN_003d8370(FclCombineSlot *slots, s32 indexB, s32 indexC);
-u32 FUN_003d84c0(FclCombineSlot *slots, s32 spread);
-u32 FUN_003d8630(FclCombineSlot *slots, s32 spread);
-const char *fclCombineMisc003d5850(s32 spreadCount);
-char* fclCombineMisc003d5c90(void);
+s32 fclCombineCalcSocialLinkBonusExp(s32 socialLink, s32 level);
+u8* fclCombineGetSocialLinkName(s32 socialLink);
+u32 fclCombineGetTrianglePartnerMask(FclCombineSlot *slots, s32 indexB, s32 indexC);
+u32 fclCombineHasUnlockedRecipe(FclCombineSlot *slots, s32 spread);
+u32 fclCombineHasCompleteRecipe(FclCombineSlot *slots, s32 spread);
+const char *fclCombineGetSpreadName(s32 spreadCount);
+char* fclCombineGetSkillRankMap(void);
 
 // Slot of the bank manager's table (0x14 bytes)
 typedef struct FclBankSlot {
@@ -162,7 +162,7 @@ static inline FclBankTable* fclBankTable(NmContext* manager)
 // Row of the story-flag rules for fusion results (8 bytes)
 typedef struct FclCombineRule {
     u32 flagId;   /* 0x00 */
-    s16 id;       /* 0x04. Persona the rule applies to */
+    s16 personaId;       /* 0x04. Persona the rule applies to */
     s16 bits;     /* 0x06. 1: flag must be set, 2: flag unlocks the persona */
 } FclCombineRule;
 
@@ -212,19 +212,19 @@ typedef struct FclCombineResult {
 } FclCombineResult;
 
 // Fusion record handed to the result checks
-u32 FUN_003d6f80(FclCombineResult *output,FclCombineResult *base,void *party);
-u32 FUN_003d71d0(FclCombineResult* result, FclCombineResult* base, u16* partyIds);
-u32 FUN_003d8080(FclCombineResult* result, DatPersonaWork** inputs, s32 count);
+u32 fclCombineMakeAccidentPersona(FclCombineResult *output,FclCombineResult *base,void *party);
+u32 fclCombineMakeWildCard(FclCombineResult* result, FclCombineResult* base, u16* partyIds);
+u32 fclCombineCommitResult(FclCombineResult* result, DatPersonaWork** inputs, s32 count);
 
 // Work behind a fusion list item (0x8c bytes)
 typedef struct FclCombineItemWork {
     u32 unk_00;       /* 0x00 */
-    u32 state;        /* 0x04 */
-    void* record;     /* 0x08 */
+    u32 partnerMask;        /* 0x04 */
+    void* persona;     /* 0x08 */
     u8 unk_0c[4];     /* 0x0c */
-    DatPersonaWork recordData; /* 0x10. Filled by FUN_003d6910 */
+    DatPersonaWork recordData; /* 0x10. Filled by fclCombineFuse */
     u8 unk_44[0x1c];  /* 0x44 */
-    FclResultStream *list; /* 0x60 */
+    FclPanelStream *panels; /* 0x60 */
     FclCombineMatch match; /* 0x64 */
 } FclCombineItemWork;
 
@@ -236,9 +236,9 @@ typedef struct FclBankTaskWork {
     Model* child;    /* 0x18. The model the task streams in, 0 for none */
 } FclBankTaskWork;
 
-/* Fusion-list work object (defined in fclCombineMisc.c). Declared here because FUN_003d9820,
+/* Fusion-list work object (defined in fclCombineMisc.c). Declared here because fclRowMenuPlayPanel,
  * the fusion-list dispatcher, takes one and the shop list code calls it. */
-/* Result stream of a fusion list (defined in fclCombineList.c); FUN_003e0680 walks it. */
+/* Panel stream of a fusion list (defined in fclCombineList.c); fclPanelStreamForEach walks it. */
 
 /* Row of the persona/skill table at 0x007ce420 (0x0e bytes). The byte at +0x02 is read under four
  * names across the Fcl code: arcana and variant_count for the persona table, draw_variant for the
@@ -256,7 +256,7 @@ typedef struct FclTaskLink FclTaskLink;
 typedef struct FclNodeMeta FclNodeMeta;
 typedef struct FclNodeData FclNodeData;
 typedef struct FclResourceNode FclResourceNode;
-typedef struct FclAnimationNode FclAnimationNode;
+typedef struct FclPanelNode FclPanelNode;
 typedef struct FclNodeValueStorage FclNodeValueStorage;
 
 struct FclSelection {
@@ -268,7 +268,7 @@ struct FclSelection {
     s32 result_choice_index;              /* 0x014 */
     FclCombineResult fusion;               /* 0x018 */
     DatPersonaWork result_detail;        /* 0x06c */
-    KwlnTask* ui;                        /* 0x0a0 */
+    KwlnTask* statusPanel;                        /* 0x0a0 */
     s32 bonus_experience;                 /* 0x0a4 */
 };
 
@@ -284,18 +284,18 @@ typedef char FclCombineResultSizeMustBe54[
 
 struct FclList {
     u32 flags;                         /* 0x000 */
-    s32 mode;                          /* 0x004 */
+    s32 spread;                          /* 0x004 */
     s16 state;                         /* 0x008 */
     u16 state_pad;                     /* 0x00a */
-    s32 capacity;                      /* 0x00c */
-    s32 used;                          /* 0x010 */
+    s32 ingredientCount;                      /* 0x00c */
+    s32 pickedCount;                          /* 0x010 */
     NmContext* list;                    /* 0x014 */
     DatPersonaWork** values;             /* 0x018 */
     FclCombineResult fusion;               /* 0x01c */
-    KwlnTask* ui;                        /* 0x070 */
+    KwlnTask* statusPanel;                        /* 0x070 */
     FclSelection selection;               /* 0x074 */
     FclCombineSlot slots[12];                /* 0x11c */
-    FclResultStream* result;              /* 0x1ac */
+    FclPanelStream* panels;              /* 0x1ac */
     DatPersonaWork* embedded_values[1];  /* 0x1b0 */
 };
 typedef char FclListSizeMustBe1B4[
@@ -335,77 +335,77 @@ typedef struct FclFusionPreview {
 
 struct FclNodeData {
     s32 value;                              /* 0x000 */
-    FclNodeData* record;                    /* 0x004 */
-    DatPersonaWork* selection_detail;      /* 0x008 */
+    u32 partnerMask;                        /* 0x004 */
+    DatPersonaWork* persona;      /* 0x008 */
     FclCombineResult fusion;                 /* 0x00c */
-    FclResultStream* callback_target;       /* 0x060 */
+    FclPanelStream* panels;       /* 0x060 */
     FclFusionPreview preview;               /* 0x064 */
 };
 
 
-/* The payload area of a result-stream node.  What is in it belongs to the list that owns the node: the shop list keeps
+/* The payload area of a panel-stream node.  What is in it belongs to the list that owns the node: the shop list keeps
  * a flag word here (this view), the fusion result panels two halfword counters (YFusionPosePayload, y_misc.c), and the
  * combine list copies 0x34-byte records in. */
 struct FclNodeValueStorage {
     s32 values[1];                      /* 0x000 */
 };
 
-struct FclAnimationNode {
+struct FclPanelNode {
     s32 value;                          /* 0x000 */
     NmNode* link;                       /* 0x004 */
     u32 flags;                          /* 0x008 */
-    u32 field_0c;                       /* 0x00c */
-    s32 source_value;                   /* 0x010 */
+    u32 phase;                       /* 0x00c */
+    s32 panelId;                   /* 0x010 */
     s16 current_x;                      /* 0x014 */
     s16 current_y;                      /* 0x016 */
-    s16 target_x;                       /* 0x018 */
-    s16 target_y;                       /* 0x01a */
-    s16 interpolated_x;                 /* 0x01c */
-    s16 interpolated_y;                 /* 0x01e */
-    s16 current_z;                      /* 0x020 */
-    s16 target_z;                       /* 0x022 */
-    s16 requested_z;                    /* 0x024 */
-    s16 current_w;                      /* 0x026 */
-    s16 target_w;                       /* 0x028 */
-    s16 endpoint_w;                     /* 0x02a */
-    s16 duration;                       /* 0x02c */
+    s16 startX;                       /* 0x018 */
+    s16 startY;                       /* 0x01a */
+    s16 endX;                 /* 0x01c */
+    s16 endY;                 /* 0x01e */
+    s16 angle;                      /* 0x020 */
+    s16 startAngle;                       /* 0x022 */
+    s16 endAngle;                    /* 0x024 */
+    s16 alpha;                      /* 0x026 */
+    s16 startAlpha;                       /* 0x028 */
+    s16 endAlpha;                     /* 0x02a */
+    s16 delay;                       /* 0x02c */
     u16 elapsed;                        /* 0x02e */
-    u16 divisor;                        /* 0x030 */
+    u16 moveFrames;                        /* 0x030 */
     u8 pad32[2];                      /* 0x032 */
     void* value_storage;                /* 0x034 the payload, cast per owning list; points at inline_storage */
     FclNodeValueStorage inline_storage; /* 0x038 */
 };
 
-/* One preset for a node in the result stream; extraSize is the payload byte count. */
-typedef struct FclAnimationResultRecord {
-    s32 value;                          /* 0x000 */
+/* One motion record for a node in the panel stream; extraSize is the payload byte count. */
+typedef struct FclPanelMotion {
+    s32 panelId;                          /* 0x000 */
     s32 extraSize;     /* 0x004 */
-    s16 field08;                        /* 0x008 */
-    s16 field0a;                        /* 0x00a */
-    s16 field0c;                        /* 0x00c */
-    s16 field0e;                        /* 0x00e */
-    s16 field10;                        /* 0x010 */
-    s16 field12;                        /* 0x012 */
-    s16 field14;                        /* 0x014 */
-    s16 field16;                        /* 0x016 */
-    s16 field18;                        /* 0x018 */
-    u16 field1a;                        /* 0x01a */
-} FclAnimationResultRecord;
+    s16 x;                        /* 0x008 */
+    s16 y;                        /* 0x00a */
+    s16 endX;                        /* 0x00c */
+    s16 endY;                        /* 0x00e */
+    s16 angle;                        /* 0x010 */
+    s16 endAngle;                        /* 0x012 */
+    s16 alpha;                        /* 0x014 */
+    s16 endAlpha;                        /* 0x016 */
+    s16 delay;                        /* 0x018 */
+    u16 moveFrames;                        /* 0x01a */
+} FclPanelMotion;
 
-typedef char FclAnimationResultRecordSizeCheck[(sizeof(FclAnimationResultRecord) == 0x1c) ? 1 : -1];
+typedef char FclPanelMotionSizeCheck[(sizeof(FclPanelMotion) == 0x1c) ? 1 : -1];
 
-FclAnimationNode *FUN_003dffc0(FclResultStream *stream, s32 value, u32 extraSize);
-FclAnimationNode *fclCombineList003df100(FclAnimationNode *node, FclAnimationResultRecord *result);
+FclPanelNode *fclPanelStreamStartPanel(FclPanelStream *stream, s32 panelId, u32 extraSize);
+FclPanelNode *fclPanelStreamApplyRecord(FclPanelNode *node, FclPanelMotion *record);
 
-void FUN_003d8850(FclList *work, u32 command, u32 mode);
-void FUN_003d9cc0(FclList *work);
-void FUN_003d9ea0(FclList *work);
-/* The visitor of FUN_003e0680: called once per node of the result stream with the node's payload and the caller's context. */
-typedef void (*FclResultCallback)(FclResultStream* stream, void* payload, void* context);
-void FUN_003e0680(FclResultStream* stream, FclResultCallback callback, void* context);
+void fclCombineListPlayPanelGroup(FclList *work, u32 command, u32 mode);
+void fclCombineListBuildIngredientRows(FclList *work);
+void fclCombineListBuildRecipeRows(FclList *work);
+/* The visitor of fclPanelStreamForEach: called once per node of the panel stream with the node's payload and the caller's context. */
+typedef void (*FclResultCallback)(FclPanelStream* stream, void* payload, void* context);
+void fclPanelStreamForEach(FclPanelStream* stream, FclResultCallback callback, void* context);
 
-/* The NmContext of the bank (fusion) screen; fclBankManager.c creates it and its FclBankWork is read through it. */
-extern NmContext *gFclBankContext; // 007ce684
+/* The NmContext of the fusion screen; fclCombineCreateContext creates it and its FclCombineMain is read through it. */
+extern NmContext *gFclCombineContext; // 007ce684
 extern char gFclBankAssertFormat[8]; // 007cd728. "[%s:%d]", the format of the failed-assert reports of fclBankManager
 extern NmContext *gFclShopContext; // 007ce688. The facility shop's context: the parent of every shop window
 

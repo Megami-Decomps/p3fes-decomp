@@ -32,7 +32,7 @@ typedef struct FclShopMain
     s16 selectedLink;  // 0x8a
     s16 links[4];     // 0x8c
     KwlnTask *rankUp;  // 0x94
-    FclResultStream* result; // 0x98
+    FclPanelStream* result; // 0x98
 } FclShopMain;
 
 typedef char FclShopMainSizeCheck[(sizeof(FclShopMain) == 0x9c) ? 1 : -1];

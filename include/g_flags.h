@@ -89,7 +89,7 @@
 #define FLG_FUSION_MULTI_UNLOCKED               4617 // idx 144 (1 << 9). the Velvet Room offers the multi-persona fusion kinds (spreads 2..4)
 #define FLG_PERSONA_STOCK_6                     4620 // idx 144 (1 << 12). hero persona stock of 6
 #define FLG_PERSONA_STOCK_8                     4621 // idx 144 (1 << 13). hero persona stock of 8
-#define FLG_FUSION_INTRO_SEEN                   4622 // idx 144 (1 << 14). the one-time fusion explanation message (message 0x10) was shown
+#define FLG_FUSION_HEART_ITEM_EXPLAINED         4622 // idx 144 (1 << 14). the one-time Heart Item explanation (message record 16) was shown
 #define FLG_TACTIC_CONSERVE_SP                  4634 // idx 144 (1 << 26). the Conserve SP tactic is unlocked (tactics list)
 #define FLG_TACTIC_KNOCK_DOWN                   4635 // idx 144 (1 << 27). the Knock Down tactic is unlocked
 #define FLG_TACTIC_ATTACK_FALLEN                4636 // idx 144 (1 << 28). the Attack Fallen tactic is unlocked

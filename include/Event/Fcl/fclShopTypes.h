@@ -39,7 +39,7 @@ typedef struct FclShopListNode {
 typedef struct FclShopListMeta {
     u8 unk_00[4];           /* 0x00 */
     NmContext *task;        /* 0x04 */
-    FclResultStream *result; /* 0x08. Result stream */
+    FclPanelStream *result; /* 0x08. Result stream */
     s32 index;              /* 0x0c. Row position, compared with the first visible row */
     u8 unk_10[0xc];         /* 0x10 */
     void *data;             /* 0x1c. Row data, layout depends on the menu */
@@ -74,7 +74,7 @@ typedef struct FclShopMarker {
 typedef struct FclShopSlotMenuWork {
     u32 flags;          /* 0x00. Bit 1: slots listed from the compendium */
     u8 unk_04[4];       /* 0x04 */
-    FclResultStream *list;  /* 0x08 */
+    FclPanelStream *list;  /* 0x08 */
 } FclShopSlotMenuWork;
 
 /* Work of one row of the persona slot menu (0xc bytes). */
@@ -82,7 +82,7 @@ typedef struct FclShopSlotMenuItem {
     u32 flags;          /* 0x00. Bit 8 draws the marker sprites */
     s16 slot;           /* 0x04 */
     s16 state;          /* 0x06. 1-4 once the slot state is known */
-    FclResultStream *list;  /* 0x08 */
+    FclPanelStream *list;  /* 0x08 */
 } FclShopSlotMenuItem;
 
 typedef struct FclShopHandles {
@@ -95,13 +95,13 @@ typedef struct FclShopHandles {
 typedef struct FclShopPartyMember {
     u32 pcId;
     NmContext *list;
-    FclResultStream *result;
+    FclPanelStream *result;
 } FclShopPartyMember;
 
 typedef struct FclShopPartyList {
     NmContext *owner;
     s32 mode;
-    FclResultStream *result;
+    FclPanelStream *result;
 } FclShopPartyList;
 
 FclShopPartyList *FUN_003fd820(s32 mode);
@@ -137,11 +137,11 @@ typedef struct FclTitleNodeWork {
 typedef struct FclShopResultTask {
     u32 flags;          /* 0x00 */
     s32 mode;           /* 0x04 */
-    FclResultStream *result; /* 0x08. Result stream */
+    FclPanelStream *result; /* 0x08. Result stream */
     NmContext *task;    /* 0x0c. List that presents the results */
 } FclShopResultTask;
 
-void FUN_003d9820(FclShopResultTask *task, u32 index, u32 mode);
+void fclRowMenuPlayPanel(FclShopResultTask *task, u32 index, u32 mode);
 void FUN_0040c490(FclShopResultTask *task);
 void FUN_0040c520(FclShopResultTask *task);
 void FUN_0040c5b0(FclShopResultTask *task);
@@ -599,8 +599,8 @@ typedef struct FclShopDrawWork {
     s32 panelState;        /* 0x10 */
     u8 unk_14[4];         /* 0x14 */
     s32 cursorLocked;     /* 0x18 */
-    FclResultStream *spriteList; /* 0x1c */
-    FclResultStream *selectList; /* 0x20 */
+    FclPanelStream *spriteList; /* 0x1c */
+    FclPanelStream *selectList; /* 0x20 */
     u32 unk_24;         /* 0x24 */
 } FclShopDrawWork;
 
@@ -624,7 +624,7 @@ typedef struct FclShopGatedList {
 typedef struct FclShopGatedNode {
     u32 flags;              /* 0x00 */
     FclShopGatedRow *row;   /* 0x04 */
-    FclResultStream *result; /* 0x08 */
+    FclPanelStream *result; /* 0x08 */
 } FclShopGatedNode;
 
 /* Record of the equipment database; the layout depends on the category datGetItemRecord reports. */
@@ -650,7 +650,7 @@ typedef struct FclShopOfferList {
 typedef struct FclShopPosMeta {
     s32 x;              /* 0x00 */
     s32 y;              /* 0x04 */
-    FclResultStream *result; /* 0x08. Result stream */
+    FclPanelStream *result; /* 0x08. Result stream */
 } FclShopPosMeta;
 
 #endif

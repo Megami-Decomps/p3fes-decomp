@@ -35,7 +35,7 @@ void H_Chrdsp_Release(s16 id);
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 
 extern void (*PTR_LAB_007bb510[])();
-extern const NmNodeDesc sFclBankManagerLoadNodeDesc;
+extern const NmNodeDesc sFclCombineLoadNodeDesc;
 extern f32 cosf(f32);
 extern f32 sinf(f32);
 
@@ -97,6 +97,9 @@ static inline s32 FclBankSlotSharesOwner(FclBankSlot* slot)
     return 0;
 }
 
+/* Per-flip update of the character-display bank manager: walks the bank request list ('No Bank!!!' when one has no
+ * slot), then steps each of the 3 bank slots through request -> OPEN -> CLOSE -> END / KILL, releasing the H_Chrdsp
+ * bank at the end. */
 // FUN_003CFE50
 #pragma opt_loop_invariants on /* measured W161: without it nd 0 -> 56 */
 void* fclBankManagerUpdateTask(KwlnTask* task)
@@ -184,36 +187,36 @@ void* fclBankManagerUpdateTask(KwlnTask* task)
 #pragma opt_loop_invariants off
 
 // FUN_003d02e0
-NmContext* fclCombine003d02e0(void)
+NmContext* fclCombineGetContext(void)
 {
-    return gFclBankContext;
+    return gFclCombineContext;
 }
 
 // FUN_003d02f0
-void fclCombine003d02f0(void)
+void fclCombineStart(void)
 {
-    fclCombine003d0310();
+    fclCombineCreateTasks();
 }
 
 // FUN_003D0310
-void fclCombine003d0310(void)
+void fclCombineCreateTasks(void)
 {
-    FclBankWork* work;
+    FclCombineMain* work;
     KwlnTask *child;
 
-    work = fclCombine003d04d0();
-    child = FUN_00194b20(0, "fclCombine", 10, fclCombine003d03c0, 0, 0);
-    work->listTask = child;
-    child = FUN_00194b20(child, "fclCombineDraw", 0x18b6, fclCombine003d0400, 0, 0);
-    FUN_00194b20(child, "fclCombineDraw2", 0x106f, fclCombine003d0470, 0, 0);
+    work = fclCombineCreateContext();
+    child = FUN_00194b20(0, "fclCombine", 10, fclCombineUpdateTask, 0, 0);
+    work->mainTask = child;
+    child = FUN_00194b20(child, "fclCombineDraw", 0x18b6, fclCombineUpdateDrawTask, 0, 0);
+    FUN_00194b20(child, "fclCombineDraw2", 0x106f, fclCombineUpdateDraw2Task, 0, 0);
 }
 
-/* Removing this loses fclCombine003d03c0 (MATCH nd0 -> MISMATCH nd19) - measured W161. */
+/* Removing this loses fclCombineUpdateTask (MATCH nd0 -> MISMATCH nd19) - measured W161. */
 #pragma optimization_level 0
 // FUN_003d03c0
-s32 fclCombine003d03c0(void)
+s32 fclCombineUpdateTask(void)
 {
-    if (fclCombine003d0610() != 0) {
+    if (fclCombineUpdateContext() != 0) {
         return -1;
     }
     return 0;
@@ -221,57 +224,57 @@ s32 fclCombine003d03c0(void)
 #pragma optimization_level 2
 
 // FUN_003d0400
-s32 fclCombine003d0400(void)
+s32 fclCombineUpdateDrawTask(void)
 {
-    FclBankWork *work;
+    FclCombineMain *work;
 
-    work = FUN_003c5460(gFclBankContext);
-    fclCombine003d21d0();
+    work = FUN_003c5460(gFclCombineContext);
+    fclCombineDrawContext();
     work->flags |= 2;
-    FUN_003e0680(work->list, FUN_003d1df0, 0);
+    fclPanelStreamForEach(work->panelStream, fclCombineDrawScreenPanel, 0);
     work->flags &= ~2;
     return 0;
 }
 
 // FUN_003D0470
-s32 fclCombine003d0470(void)
+s32 fclCombineUpdateDraw2Task(void)
 {
-    FclBankWork* work;
+    FclCombineMain* work;
 
-    work = FUN_003c5460(gFclBankContext);
-    FUN_003e0680(work->list, FUN_003d1df0, 0);
+    work = FUN_003c5460(gFclCombineContext);
+    fclPanelStreamForEach(work->panelStream, fclCombineDrawScreenPanel, 0);
     return 0;
 }
 
 // FUN_003d04b0
 s32 fclCombine003d04b0(void)
 {
-    return fclCombine003d0600();
+    return fclCombineIsActive();
 }
 
 // FUN_003D04D0
-FclBankWork* fclCombine003d04d0(void)
+FclCombineMain* fclCombineCreateContext(void)
 {
-    FclBankWork* work;
+    FclCombineMain* work;
 
-    if (gFclBankContext != 0) {
+    if (gFclCombineContext != 0) {
         return NULL;
     }
-    gFclBankContext = FUN_003c5180(FUN_003d2200, 0xe0);
-    work = FUN_003c5460(gFclBankContext);
+    gFclCombineContext = FUN_003c5180(fclCombineUpdateSequence, 0xe0);
+    work = FUN_003c5460(gFclCombineContext);
     work->state = 1;
-    work->list = FUN_003dfeb0(work);
-    FUN_003d5cd0(work->slots);
+    work->panelStream = fclPanelStreamCreate(work);
+    fclCombineFillStockSlots(work->slots);
     return work;
 }
 
 // FUN_003D0560
-void fclCombine003d0560(void)
+void fclCombineDestroy(void)
 {
-    FclBankWork* work;
+    FclCombineMain* work;
 
-    if (gFclBankContext != 0) {
-        work = FUN_003c5460(gFclBankContext);
+    if (gFclCombineContext != 0) {
+        work = FUN_003c5460(gFclCombineContext);
         FUN_0040e360();
         FUN_003c77a0();
         if (work->packageRequest != 0) {
@@ -279,27 +282,27 @@ void fclCombine003d0560(void)
             work->packageRequest = 0;
         } else {
             H_Cdvd_Destroy(work->messageRequest);
-            H_Cdvd_Destroy(work->resultRequest);
+            H_Cdvd_Destroy(work->brpBaseRequest);
         }
-        FUN_003dff00(work->list);
-        FUN_003c5220(gFclBankContext);
+        fclPanelStreamDestroy(work->panelStream);
+        FUN_003c5220(gFclCombineContext);
     }
-    gFclBankContext = 0;
+    gFclCombineContext = 0;
 }
 
 // FUN_003d0600
-s32 fclCombine003d0600(void)
+s32 fclCombineIsActive(void)
 {
-    return gFclBankContext != 0;
+    return gFclCombineContext != 0;
 }
 
 // FUN_003D0610
-s32 fclCombine003d0610(void)
+s32 fclCombineUpdateContext(void)
 {
-    FclBankWork* work;
+    FclCombineMain* work;
 
-    if (FUN_003c5490(gFclBankContext) != 0) {
-        work = FUN_003c5460(gFclBankContext);
+    if (FUN_003c5490(gFclCombineContext) != 0) {
+        work = FUN_003c5460(gFclCombineContext);
         FUN_0040e360();
         FUN_003c77a0();
         if (work->packageRequest != 0) {
@@ -307,11 +310,11 @@ s32 fclCombine003d0610(void)
             work->packageRequest = 0;
         } else {
             H_Cdvd_Destroy(work->messageRequest);
-            H_Cdvd_Destroy(work->resultRequest);
+            H_Cdvd_Destroy(work->brpBaseRequest);
         }
-        FUN_003dff00(work->list);
-        FUN_003c5220(gFclBankContext);
-        gFclBankContext = 0;
+        fclPanelStreamDestroy(work->panelStream);
+        FUN_003c5220(gFclCombineContext);
+        gFclCombineContext = 0;
         return 1;
     }
     return 0;
@@ -343,28 +346,30 @@ s32 fclCombine003d0610(void)
 
 #define FCL_BANK_APPLY_MOTION(ID, SIDE, MOTION) \
     do { \
-        FclResultStream *stream = bank->list; \
+        FclPanelStream *stream = bank->panelStream; \
         s16 delay = 0; \
         s32 value = (ID); \
-        FclAnimationResultRecord presets[10][2] = FCL_BANK_MOTION_TABLE; \
+        FclPanelMotion presets[10][2] = FCL_BANK_MOTION_TABLE; \
         memcpy(&(MOTION), &presets[(ID)][(SIDE)], sizeof(MOTION)); \
-        fclCombineList003df100(FUN_003dffc0(stream, (ID), (MOTION).extraSize), &(MOTION)); \
+        fclPanelStreamApplyRecord(fclPanelStreamStartPanel(stream, (ID), (MOTION).extraSize), &(MOTION)); \
     } while (0)
 
+/* Starts the enter (phase 0) or exit (phase 1) motion of one group of the fusion screen's own panels (backdrop, header,
+ * button hints). */
 // FUN_003D06D0
-void FUN_003d06d0(FclBankWork *bank, s32 preset, s32 phase)
+void fclCombinePlayScreenPanel(FclCombineMain *bank, s32 preset, s32 phase)
 {
     /* The paired command keeps separate motions for both nodes in each phase. */
-    FclAnimationResultRecord motion0Start, motion0End;
-    FclAnimationResultRecord motion1Start, motion1End;
-    FclAnimationResultRecord motion2Start, motion3Start;
-    FclAnimationResultRecord motion2End, motion3End;
-    FclAnimationResultRecord motion4Start, motion4End;
-    FclAnimationResultRecord motion5Start, motion5End;
-    FclAnimationResultRecord motion6Start, motion6End;
-    FclAnimationResultRecord motion7Start, motion7End;
-    FclAnimationResultRecord motion8Start, motion8End;
-    FclAnimationResultRecord motion9Start, motion9End;
+    FclPanelMotion motion0Start, motion0End;
+    FclPanelMotion motion1Start, motion1End;
+    FclPanelMotion motion2Start, motion3Start;
+    FclPanelMotion motion2End, motion3End;
+    FclPanelMotion motion4Start, motion4End;
+    FclPanelMotion motion5Start, motion5End;
+    FclPanelMotion motion6Start, motion6End;
+    FclPanelMotion motion7Start, motion7End;
+    FclPanelMotion motion8Start, motion8End;
+    FclPanelMotion motion9Start, motion9End;
 
     switch (preset) {
     case 0:
@@ -439,17 +444,18 @@ void FUN_003d06d0(FclBankWork *bank, s32 preset, s32 phase)
 #undef FCL_BANK_SLIDE_PAIR
 
 
+/* Draws one panel of the fusion screen's own panel stream (backdrop, header or button-hint icons). */
 // FUN_003D1DF0
-void FUN_003d1df0(FclResultStream* stream, void* payload, void* context)
+void fclCombineDrawScreenPanel(FclPanelStream* stream, void* payload, void* context)
 {
-    FclDrawResult * draw = payload;
-    FclBankWork *work = FUN_003c5460(gFclBankContext);
+    FclDrawResult * panel = payload;
+    FclCombineMain *work = FUN_003c5460(gFclCombineContext);
     s32 sprites[3] = {9, 10, 8}; /* Retail table at 006A4610. */
-    s32 x = draw->x_offset;
-    s32 y = draw->y_offset;
-    s32 alpha = draw->alpha_scale;
+    s32 x = panel->x_offset;
+    s32 y = panel->y_offset;
+    s32 alpha = panel->alpha_scale;
 
-    switch (draw->mode) {
+    switch (panel->mode) {
     case 0:
         if ((work->flags & 2) == 0) {
             s16 baseAlpha = alpha;
@@ -512,17 +518,20 @@ void FUN_003d1df0(FclResultStream* stream, void* payload, void* context)
 }
 
 // FUN_003d21d0
-s32 fclCombine003d21d0(void)
+s32 fclCombineDrawContext(void)
 {
-    FUN_003c5760(gFclBankContext);
+    FUN_003c5760(gFclCombineContext);
     return 0;
 }
 
+/* Main state machine of the Velvet Room fusion screen: load node, greeting, then the ROOT menu loop; each chosen entry
+ * runs the SPREAD node (NORMAL/TRIPLE directly, CROSS/PENTAGON/HEXAGON after the 'following will result' message) or
+ * the HELP node (TALK); EXIT ends the screen. */
 // FUN_003D2200
-u32 FUN_003d2200(void* contextArg)
+u32 fclCombineUpdateSequence(void* contextArg)
 {
     NmContext * context = contextArg;
-    FclBankWork *work = FUN_003c5460(context);
+    FclCombineMain *work = FUN_003c5460(context);
     FclCombineSlot slots[12];
     s32 option;
     s32 notice;
@@ -531,7 +540,7 @@ u32 FUN_003d2200(void* contextArg)
     if ((work->flags & 1) == 0) {
         FUN_003c7b90();
     }
-    FUN_003e0650(work->list);
+    fclPanelStreamUpdate(work->panelStream);
     switch (work->state) {
     case 1:
         work->state = 3;
@@ -540,10 +549,10 @@ u32 FUN_003d2200(void* contextArg)
         return 1;
     case 3:
         work->state = 4;
-        FUN_003d25c0(work);
+        fclCombineLoadNodeStart(work);
         /* fall through */
     case 4:
-        if (fclCombine003d2640(work) != -1) {
+        if (fclCombineLoadNodeTakeResult(work) != -1) {
             work->state = 5;
         }
         break;
@@ -555,9 +564,9 @@ u32 FUN_003d2200(void* contextArg)
         work->state = 7;
         notice = 0;
         if (datGetFlag(FLG_FUSION_MULTI_UNLOCKED) != 0) {
-            FUN_003d5cd0(slots);
+            fclCombineFillStockSlots(slots);
             for (spread = 2; spread < 5; spread++) {
-                if (FUN_003d8630(slots, spread) != 0) {
+                if (fclCombineHasCompleteRecipe(slots, spread) != 0) {
                     notice = 12;
                     break;
                 }
@@ -583,10 +592,10 @@ u32 FUN_003d2200(void* contextArg)
         break;
     case 8:
         work->state = 9;
-        FUN_003d2c10(work);
+        fclCombineRootNodeStart(work);
         /* fall through */
     case 9:
-        option = fclCombine003d2ce0(work);
+        option = fclCombineRootNodeTakeResult(work);
         switch (option) {
         case -1:
             break;
@@ -611,7 +620,7 @@ u32 FUN_003d2200(void* contextArg)
         break;
     case 10:
         work->state = 11;
-        nmMesWindowSetCurrentString(0, fclCombineMisc003d5850(work->spread));
+        nmMesWindowSetCurrentString(0, fclCombineGetSpreadName(work->spread));
         FUN_003c7430(13);
         /* fall through */
     case 11:
@@ -621,12 +630,12 @@ u32 FUN_003d2200(void* contextArg)
         break;
     case 12:
         work->state = 13;
-        FUN_003d3b70(work, work->spread);
+        fclCombineSpreadNodeStart(work, work->spread);
         /* fall through */
     case 13:
-        if (fclCombine003d3c20(work) != -1) {
+        if (fclCombineSpreadNodeTakeResult(work) != -1) {
             work->state = 8;
-            FUN_003d5cd0(work->slots);
+            fclCombineFillStockSlots(work->slots);
         }
         break;
     case 14:
@@ -647,10 +656,10 @@ u32 FUN_003d2200(void* contextArg)
         break;
     case 16:
         work->state = 17;
-        FUN_003d4de0(work);
+        fclCombineHelpNodeStart(work);
         /* fall through */
     case 17:
-        if (fclCombine003d4e90(work) != -1) {
+        if (fclCombineHelpNodeTakeResult(work) != -1) {
             work->state = 8;
         }
         break;
@@ -686,20 +695,20 @@ u32 FUN_003d2200(void* contextArg)
 
 
 // FUN_003D25C0
-void FUN_003d25c0(FclBankWork* owner)
+void fclCombineLoadNodeStart(FclCombineMain* owner)
 {
     NmNodeDesc desc;
     NmNode* node;
 
-    desc = sFclBankManagerLoadNodeDesc;
-    node = FUN_003c5240(gFclBankContext, 6, &desc, 0, 2);
+    desc = sFclCombineLoadNodeDesc;
+    node = FUN_003c5240(gFclCombineContext, 6, &desc, 0, 2);
     if (owner != 0) {
         owner->nodes[5] = node;
     }
 }
 
 // FUN_003D2640
-s32 fclCombine003d2640(FclBankWork* owner)
+s32 fclCombineLoadNodeTakeResult(FclCombineMain* owner)
 {
     NmNode* node;
     NmObject* obj;
@@ -718,7 +727,7 @@ s32 fclCombine003d2640(FclBankWork* owner)
 }
 
 // FUN_003D26C0
-s32 fclCombine003d26c0(NmContext* ctx, NmNode* node)
+s32 fclCombineLoadNodeInit(NmContext* ctx, NmNode* node)
 {
     FclCombineWork* work;
 
@@ -731,7 +740,7 @@ s32 fclCombine003d26c0(NmContext* ctx, NmNode* node)
 }
 
 // FUN_003D2710
-s32 fclCombine003d2710(s32 unused, NmNode* trackId, s32 unusedChannel) {
-    FUN_003c5470(trackId);
+s32 fclCombineLoadNodeDestroy(s32 context, NmNode* node, s32 unused) {
+    FUN_003c5470(node);
     return 0;
 }

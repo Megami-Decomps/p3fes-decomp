@@ -3,7 +3,7 @@
 FUN_0038a920 | FALL-OFF
 K_FldEnemy_RequestTable | FALL-OFF
 main | FALL-OFF
-fclCombineMisc003d9c90 | FALL-OFF-CB
+fclCombineListItemExit | FALL-OFF-CB
 FUN_00405a90 | FALL-OFF-CB
 FUN_00409f20 | FALL-OFF-CB
 scrCommand_SQRT | FALL-OFF-CB

@@ -405,7 +405,7 @@ typedef struct FclCmbEffLoadEntry {
 /* Fusion screen work read by the result panel builder FUN_0041c180: only the result stream (0x3ac) is used. */
 typedef struct YFusionPanelWork {
     u8 pad_000[0x3ac];
-    FclResultStream *list;      /* 0x3ac */
+    FclPanelStream *list;      /* 0x3ac */
 } YFusionPanelWork;
 
 /* Load request, payload of a node of FclCmbEffLoad.requests. */

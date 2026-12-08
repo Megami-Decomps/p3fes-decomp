@@ -92,27 +92,27 @@ u32 RpRandom(void);
 // Builds the output record of one dispatch case: a copy of the default key table patched with the case id,
 // its COPY entry and the combined list call.
 #define FCL_SHOP_DISPATCH(RESULT, ID, COPY, OUT) do { \
-  FclAnimationResultRecord table[18] = FCL_SHOP_DISPATCH_DEFAULTS; \
-  table[0].value = (ID); table[0].field18 = 0; \
-  table[1].value = (ID); table[1].field18 = 0; \
-  table[2].value = (ID); table[2].field18 = 0; \
-  table[3].value = (ID); table[3].field18 = 0; \
-  table[4].value = (ID); table[4].field18 = 0; \
-  table[5].value = (ID); table[5].field18 = 0; \
-  table[6].value = (ID); table[6].field18 = 0; \
-  table[7].value = (ID); table[7].field18 = 0; \
-  table[8].value = (ID); table[8].field18 = 0; \
-  table[9].value = (ID); table[9].field18 = 0; \
-  table[10].value = (ID); table[10].field18 = 0; \
-  table[11].value = (ID); table[11].field18 = 0; \
-  table[12].value = (ID); table[12].field18 = 0; \
-  table[13].value = (ID); table[13].field18 = 0; \
-  table[14].value = (ID); table[14].field18 = 0; \
-  table[15].value = (ID); table[15].field18 = 0; \
-  table[16].value = (ID); table[16].field18 = 0; \
-  table[17].value = (ID); table[17].field18 = 0; \
+  FclPanelMotion table[18] = FCL_SHOP_DISPATCH_DEFAULTS; \
+  table[0].panelId = (ID); table[0].delay = 0; \
+  table[1].panelId = (ID); table[1].delay = 0; \
+  table[2].panelId = (ID); table[2].delay = 0; \
+  table[3].panelId = (ID); table[3].delay = 0; \
+  table[4].panelId = (ID); table[4].delay = 0; \
+  table[5].panelId = (ID); table[5].delay = 0; \
+  table[6].panelId = (ID); table[6].delay = 0; \
+  table[7].panelId = (ID); table[7].delay = 0; \
+  table[8].panelId = (ID); table[8].delay = 0; \
+  table[9].panelId = (ID); table[9].delay = 0; \
+  table[10].panelId = (ID); table[10].delay = 0; \
+  table[11].panelId = (ID); table[11].delay = 0; \
+  table[12].panelId = (ID); table[12].delay = 0; \
+  table[13].panelId = (ID); table[13].delay = 0; \
+  table[14].panelId = (ID); table[14].delay = 0; \
+  table[15].panelId = (ID); table[15].delay = 0; \
+  table[16].panelId = (ID); table[16].delay = 0; \
+  table[17].panelId = (ID); table[17].delay = 0; \
   memcpy(&(OUT), &table[COPY], sizeof(OUT)); \
-  { s32 extraSize = (OUT).extraSize; fclCombineList003df100(FUN_003dffc0((RESULT), (ID), extraSize), &(OUT)); } \
+  { s32 extraSize = (OUT).extraSize; fclPanelStreamApplyRecord(fclPanelStreamStartPanel((RESULT), (ID), extraSize), &(OUT)); } \
 } while (0)
 #define FCL_SHOP_MISC_DEFAULTS { \
   {0, 0, -100, 0, 0, 0, 0, 0, 0, 255, 0, 10}, \
@@ -148,37 +148,37 @@ u32 RpRandom(void);
 // Builds the output record of one result case: a copy of the default key table patched with the case id and
 // field, its COPY entry and the combined list call.
 #define FCL_SHOP_MISC_BUILD(RESULT, ID, FIELD, COPY, OUT) do { \
-  FclAnimationResultRecord table[28] = FCL_SHOP_MISC_DEFAULTS; \
-  table[0].value = (ID); table[0].field18 = (FIELD); \
-  table[1].value = (ID); table[1].field18 = (FIELD); \
-  table[2].value = (ID); table[2].field18 = (FIELD); \
-  table[3].value = (ID); table[3].field18 = (FIELD); \
-  table[4].value = (ID); table[4].field18 = (FIELD); \
-  table[5].value = (ID); table[5].field18 = (FIELD); \
-  table[6].value = (ID); table[6].field18 = (FIELD); \
-  table[7].value = (ID); table[7].field18 = (FIELD); \
-  table[8].value = (ID); table[8].field18 = (FIELD); \
-  table[9].value = (ID); table[9].field18 = (FIELD); \
-  table[10].value = (ID); table[10].field18 = (FIELD); \
-  table[11].value = (ID); table[11].field18 = (FIELD); \
-  table[12].value = (ID); table[12].field18 = (FIELD); \
-  table[13].value = (ID); table[13].field18 = (FIELD); \
-  table[14].value = (ID); table[14].field18 = (FIELD); \
-  table[15].value = (ID); table[15].field18 = (FIELD); \
-  table[16].value = (ID); table[16].field18 = (FIELD); \
-  table[17].value = (ID); table[17].field18 = (FIELD); \
-  table[18].value = (ID); table[18].field18 = (FIELD); \
-  table[19].value = (ID); table[19].field18 = (FIELD); \
-  table[20].value = (ID); table[20].field18 = (FIELD); \
-  table[21].value = (ID); table[21].field18 = (FIELD); \
-  table[22].value = (ID); table[22].field18 = (FIELD); \
-  table[23].value = (ID); table[23].field18 = (FIELD); \
-  table[24].value = (ID); table[24].field18 = (FIELD); \
-  table[25].value = (ID); table[25].field18 = (FIELD); \
-  table[26].value = (ID); table[26].field18 = (FIELD); \
-  table[27].value = (ID); table[27].field18 = (FIELD); \
+  FclPanelMotion table[28] = FCL_SHOP_MISC_DEFAULTS; \
+  table[0].panelId = (ID); table[0].delay = (FIELD); \
+  table[1].panelId = (ID); table[1].delay = (FIELD); \
+  table[2].panelId = (ID); table[2].delay = (FIELD); \
+  table[3].panelId = (ID); table[3].delay = (FIELD); \
+  table[4].panelId = (ID); table[4].delay = (FIELD); \
+  table[5].panelId = (ID); table[5].delay = (FIELD); \
+  table[6].panelId = (ID); table[6].delay = (FIELD); \
+  table[7].panelId = (ID); table[7].delay = (FIELD); \
+  table[8].panelId = (ID); table[8].delay = (FIELD); \
+  table[9].panelId = (ID); table[9].delay = (FIELD); \
+  table[10].panelId = (ID); table[10].delay = (FIELD); \
+  table[11].panelId = (ID); table[11].delay = (FIELD); \
+  table[12].panelId = (ID); table[12].delay = (FIELD); \
+  table[13].panelId = (ID); table[13].delay = (FIELD); \
+  table[14].panelId = (ID); table[14].delay = (FIELD); \
+  table[15].panelId = (ID); table[15].delay = (FIELD); \
+  table[16].panelId = (ID); table[16].delay = (FIELD); \
+  table[17].panelId = (ID); table[17].delay = (FIELD); \
+  table[18].panelId = (ID); table[18].delay = (FIELD); \
+  table[19].panelId = (ID); table[19].delay = (FIELD); \
+  table[20].panelId = (ID); table[20].delay = (FIELD); \
+  table[21].panelId = (ID); table[21].delay = (FIELD); \
+  table[22].panelId = (ID); table[22].delay = (FIELD); \
+  table[23].panelId = (ID); table[23].delay = (FIELD); \
+  table[24].panelId = (ID); table[24].delay = (FIELD); \
+  table[25].panelId = (ID); table[25].delay = (FIELD); \
+  table[26].panelId = (ID); table[26].delay = (FIELD); \
+  table[27].panelId = (ID); table[27].delay = (FIELD); \
   memcpy(&(OUT), &table[COPY], sizeof(OUT)); \
-  { s32 extraSize = (OUT).extraSize; fclCombineList003df100(FUN_003dffc0((RESULT), (ID), extraSize), &(OUT)); } \
+  { s32 extraSize = (OUT).extraSize; fclPanelStreamApplyRecord(fclPanelStreamStartPanel((RESULT), (ID), extraSize), &(OUT)); } \
 } while (0)
 u32 datSocialLinkLevelIsNotZero(s16 socialLink);
 void datAddSocialLinkExp(s16 socialLink, s32 amount);
@@ -6915,7 +6915,7 @@ s32 FUN_003fd570(s32 mode, FclShopPartyList *party)
     member = (FclShopPartyMember *)FUN_003c4910(menu, 1, sizeof(*member))->obj;
     member->pcId = 1;
     member->list = FUN_003fe020(mode, PC_HERO);
-    member->result = FUN_003dfeb0(member);
+    member->result = fclPanelStreamCreate(member);
 
     for (pcId = 0; pcId < PC_MAX; pcId++) {
         s32 *memberFlag = &memberFlags[pcId];
@@ -6940,7 +6940,7 @@ s32 FUN_003fd570(s32 mode, FclShopPartyList *party)
                 FclShopPartyMember *row = (FclShopPartyMember *)FUN_003c4910(menu, pcId, sizeof(*row))->obj;
                 row->pcId = pcId;
                 row->list = FUN_003fe020(mode, pcId);
-                row->result = FUN_003dfeb0(row);
+                row->result = fclPanelStreamCreate(row);
             }
         }
     }
@@ -6972,7 +6972,7 @@ u32 FUN_003fd7e0(void* unused0, void* node)
     FclShopListLink *link = node;
     FclShopListMeta *meta = (link->obj);
 
-    FUN_003dff00(meta->result);
+    fclPanelStreamDestroy(meta->result);
     FUN_003c5a20(meta->task);
     return 0;
 }
@@ -6987,7 +6987,7 @@ FclShopPartyList *FUN_003fd820(s32 mode)
     handles = owner->work;
     handles->owner = owner;
     handles->mode = mode;
-    handles->result = FUN_003dfeb0(0);
+    handles->result = fclPanelStreamCreate(0);
     FUN_003fd570(mode, handles);
     return handles;
 }
@@ -6995,7 +6995,7 @@ FclShopPartyList *FUN_003fd820(s32 mode)
 // FUN_003FD8A0
 void FUN_003fd8a0(FclShopPartyList *handles)
 {
-    FUN_003dff00(handles->result);
+    fclPanelStreamDestroy(handles->result);
     FUN_003c45f0(handles->owner);
 }
 
@@ -7005,9 +7005,9 @@ void FUN_003fd8e0(FclShopPartyList *handles)
     FclShopListMeta *meta = (handles->owner->list.cursor->obj);
 
     FUN_003c6ee0(meta->task);
-    FUN_003e04e0(handles->result, 0, 0, 0);
-    FUN_003e04e0(handles->result, 3, 0, 0);
-    FUN_003e04e0(meta->result, 1, 0, 5);
+    fclShopPartyListStartPanel(handles->result, 0, 0, 0);
+    fclShopPartyListStartPanel(handles->result, 3, 0, 0);
+    fclShopPartyListStartPanel(meta->result, 1, 0, 5);
     sdkSndStartStream(0, 0, 0, 3);
 }
 
@@ -7021,11 +7021,11 @@ u32 FUN_003fd990(FclShopPartyList *party)
     NmNode *selected;
     FclShopListMeta *meta;
 
-    FUN_003e0650(party->result);
+    fclPanelStreamUpdate(party->result);
     for (node = party->owner->list.head; node != NULL; node = node->next) {
         FclShopListMeta *member = node->obj;
         FUN_003fe1f0(member->task);
-        FUN_003e0650(member->result);
+        fclPanelStreamUpdate(member->result);
     }
     selected = owner->list.cursor;
     meta = selected->obj;
@@ -7037,10 +7037,10 @@ u32 FUN_003fd990(FclShopPartyList *party)
                 NmContext *list;
                 sdkSndStartStream(0, 0, 0, 5);
                 FUN_003c6f10(meta->task);
-                FUN_003e04e0(meta->result, 1, 1, 0);
+                fclShopPartyListStartPanel(meta->result, 1, 1, 0);
                 index = meta->task->list.cursor->id - 1;
                 next = owner->list.cursor->obj;
-                FUN_003e04e0(next->result, 1, 0, 5);
+                fclShopPartyListStartPanel(next->result, 1, 0, 5);
                 FUN_003c6ee0(next->task);
                 list = next->task;
                 FUN_003c4df0(list, &list->list, index);
@@ -7052,10 +7052,10 @@ u32 FUN_003fd990(FclShopPartyList *party)
                 NmContext *list;
                 sdkSndStartStream(0, 0, 0, 5);
                 FUN_003c6f10(meta->task);
-                FUN_003e04e0(meta->result, 1, 1, 0);
+                fclShopPartyListStartPanel(meta->result, 1, 1, 0);
                 index = meta->task->list.cursor->id - 1;
                 next = owner->list.cursor->obj;
-                FUN_003e04e0(next->result, 1, 0, 5);
+                fclShopPartyListStartPanel(next->result, 1, 0, 5);
                 FUN_003c6ee0(next->task);
                 list = next->task;
                 FUN_003c4df0(list, &list->list, index);
@@ -7067,9 +7067,9 @@ u32 FUN_003fd990(FclShopPartyList *party)
                 FUN_003c6f10(member->task);
             }
             result = 1;
-            FUN_003e04e0(((FclShopListMeta *)owner->list.cursor->obj)->result, 1, 1, 0);
-            FUN_003e04e0(party->result, 0, 1, 0);
-            FUN_003e04e0(party->result, 3, 1, 0);
+            fclShopPartyListStartPanel(((FclShopListMeta *)owner->list.cursor->obj)->result, 1, 1, 0);
+            fclShopPartyListStartPanel(party->result, 0, 1, 0);
+            fclShopPartyListStartPanel(party->result, 3, 1, 0);
         }
         FUN_003c4dc0(owner, &owner->list);
     }
@@ -7080,7 +7080,7 @@ u32 FUN_003fd990(FclShopPartyList *party)
 #pragma push
 #pragma opt_propagation off
 // FUN_003FDCC0
-void FUN_003fdcc0(FclResultStream* stream, void* payload, void* context)
+void FUN_003fdcc0(FclPanelStream* stream, void* payload, void* context)
 {
     FclDrawResult * draw = payload;
     FclShopPartyList * party = context;
@@ -7148,11 +7148,11 @@ u32 FUN_003fdf80(FclShopPartyList *handles)
 {
     FclShopListLink *link;
 
-    FUN_003e0680(handles->result, FUN_003fdcc0, handles);
+    fclPanelStreamForEach(handles->result, FUN_003fdcc0, handles);
     for (link = handles->owner->list.head; link != NULL; link = link->next) {
         FclShopListMeta *meta = (link->obj);
 
-        FUN_003e0680(meta->result, FUN_003fdcc0, handles);
+        fclPanelStreamForEach(meta->result, FUN_003fdcc0, handles);
         FUN_003c6380(meta->task);
     }
     return 0;
@@ -9773,7 +9773,7 @@ void FUN_004045d0(FclShopListOwner* owner)
                     link = FUN_003c5a40(owner, owner->list.count + 1, sizeof(FclShopSlotMenuItem), NULL);
                     item = ((FclShopListMeta*)link->obj)->data;
                     item->slot = index;
-                    item->list = FUN_003dfeb0(NULL);
+                    item->list = fclPanelStreamCreate(NULL);
                     FUN_00405970(owner, link);
                 }
             }
@@ -9790,15 +9790,15 @@ void FUN_00404750(NmContext *task, u32 mode, u32 side)
 {
   FclShopListOwner *list;
   FclShopSlotMenuWork *work;
-  FclResultStream *rowResult;
+  FclPanelStream *rowResult;
   FclShopListLink *rowLink;
-  FclResultStream *altResult;
+  FclPanelStream *altResult;
   FclShopListLink *altLink;
   FclShopListLink *primaryLink;
-  FclResultStream *primaryResult;
-  FclResultStream *result;
-  FclAnimationResultRecord out0, out1, out2, out3, out4, out5, out6, out7;
-  FclAnimationResultRecord out8, out9, out10, out11, out12, out13, out14, out15;
+  FclPanelStream *primaryResult;
+  FclPanelStream *result;
+  FclPanelMotion out0, out1, out2, out3, out4, out5, out6, out7;
+  FclPanelMotion out8, out9, out10, out11, out12, out13, out14, out15;
 
   list = task;
   work = nmContextManager(list)->work;
@@ -9927,7 +9927,7 @@ s32 FUN_00405a90(u32 unused0, FclShopListLink *link)
 {
     FclShopSlotMenuItem *data = ((FclShopListMeta *)link->obj)->data;
 
-    FUN_003dff00(data->list);
+    fclPanelStreamDestroy(data->list);
 }
 
 // FUN_00405AC0
@@ -9957,7 +9957,7 @@ NmContext *FUN_00405ac0(s32 shopMode, s32 mode)
             link = (FclShopListLink*)FUN_003c5a40(owner, owner->list.count + 1, 0xc, 0);
             item = ((FclShopListMeta *)link->obj)->data;
             item->slot = ref->id;
-            item->list = FUN_003dfeb0(0);
+            item->list = fclPanelStreamCreate(0);
             item = ((FclShopListMeta *)link->obj)->data;
             state = FUN_00403380(item->slot);
             switch (state) {
@@ -9972,7 +9972,7 @@ NmContext *FUN_00405ac0(s32 shopMode, s32 mode)
         work->flags |= 2;
     }
     FUN_00405e00(owner);
-    work->list = FUN_003dfeb0(0);
+    work->list = fclPanelStreamCreate(0);
     FUN_003c6ee0(owner);
     FUN_003c5f40(task, FUN_00405a90);
     FUN_003c5e20(task, FUN_00407180);
@@ -9996,7 +9996,7 @@ void FUN_00405d60(FclShopListOwner *owner)
 {
     FclShopSlotMenuWork *work = nmContextManager(owner)->work;
 
-    FUN_003dff00(work->list);
+    fclPanelStreamDestroy(work->list);
     FUN_003c5a20(owner);
 }
 
@@ -10026,9 +10026,9 @@ u32 FUN_00405e30(FclShopListOwner *owner)
     FclShopListLink *link;
     u32 finished;
 
-    FUN_003e0650(work->list);
+    fclPanelStreamUpdate(work->list);
     for (link = owner->list.head; link != NULL; link = link->next) {
-        FUN_003e0650(((FclShopSlotMenuItem *)((FclShopListMeta *)link->obj)->data)->list);
+        fclPanelStreamUpdate(((FclShopSlotMenuItem *)((FclShopListMeta *)link->obj)->data)->list);
     }
     finished = FUN_003c6270(owner);
     finished = (finished == 3);
@@ -10079,7 +10079,7 @@ static inline s32 fclShopWindowState(FclShopAvailability *avail)
 }
 
 // FUN_00405F70
-void FUN_00405f70(s32 x, s32 y, s32 alpha, FclAnimationNode *node, FclShopListOwner *owner, FclShopListLink *link, s32 selected)
+void FUN_00405f70(s32 x, s32 y, s32 alpha, FclPanelNode *node, FclShopListOwner *owner, FclShopListLink *link, s32 selected)
 {
     s32 *phase = node->value_storage;
     u32 iconColors[8] = { 0xb3defb00, 0xb3defb00, 0x6d6d6d00, 0x6d6d6d00, 0x004fa000, 0x004fa000, 0x2a2a2a00, 0x2a2a2a00 };
@@ -10318,7 +10318,7 @@ void FUN_00406aa0(int x,int y,u32 alpha)
 }
 
 // FUN_00406CA0
-void FUN_00406ca0(FclResultStream *stream, FclAnimationNode *node, void *userData)
+void FUN_00406ca0(FclPanelStream *stream, FclPanelNode *node, void *userData)
 {
     FclShopDrawRecord *record = userData;
     s32 selected = 0;
@@ -10337,7 +10337,7 @@ void FUN_00406ca0(FclResultStream *stream, FclAnimationNode *node, void *userDat
     yOffset = node->current_y;
     y = record->y + yOffset;
     baseAlpha = record->alpha;
-    alpha = baseAlpha * node->current_w / 255;
+    alpha = baseAlpha * node->alpha / 255;
     if (alpha == 0) {
         return;
     }
@@ -10347,7 +10347,7 @@ void FUN_00406ca0(FclResultStream *stream, FclAnimationNode *node, void *userDat
     owner = record->owner;
     manager = owner->work;
     work = manager->work;
-    switch (node->source_value) {
+    switch (node->panelId) {
     case 0:
         if ((work->flags & 1) != 0) {
             FclShopListMeta *meta = record->link->obj;
@@ -10434,7 +10434,7 @@ void FUN_00407180(s32 x, s32 y, u32 alpha, void* context)
 {
     FclShopListOwner * owner = context;
     FclShopSlotMenuWork *work = nmContextManager(owner)->work;
-    FclResultStream *result = work->list;
+    FclPanelStream *result = work->list;
     FclShopDrawRecord record;
 
     record.x = x;
@@ -10442,7 +10442,7 @@ void FUN_00407180(s32 x, s32 y, u32 alpha, void* context)
     record.alpha = alpha;
     record.owner = owner;
     record.link = 0;
-    FUN_003e0680(result, (FclResultCallback)FUN_00406ca0, &record);
+    fclPanelStreamForEach(result, (FclResultCallback)FUN_00406ca0, &record);
     work->flags |= 1;
     FUN_003c4e70(owner);
     work->flags &= 0xfffffffe;
@@ -10453,7 +10453,7 @@ void FUN_00407210(s32 x, s32 y, u32 alpha, void* context, void* node)
 {
     FclShopListOwner * owner = context;
     FclShopListLink * link = node;
-    FclResultStream *result = ((FclShopSlotMenuItem *)((FclShopListMeta *)link->obj)->data)->list;
+    FclPanelStream *result = ((FclShopSlotMenuItem *)((FclShopListMeta *)link->obj)->data)->list;
     FclShopDrawRecord record;
 
     memset(&record, 0, 0x18);
@@ -10465,7 +10465,7 @@ void FUN_00407210(s32 x, s32 y, u32 alpha, void* context, void* node)
     record.alpha = alpha;
     record.owner = owner;
     record.link = link;
-    FUN_003e0680(result, (FclResultCallback)FUN_00406ca0, &record);
+    fclPanelStreamForEach(result, (FclResultCallback)FUN_00406ca0, &record);
 }
 
 /* Measured: keep the copied preset size staged before the other call arguments (nd 358 -> 0). */
@@ -10477,13 +10477,13 @@ void FUN_004072d0(NmContext *owner, s32 row, s32 side)
 
   FclShopDrawWork *work;
   FclShopListLink *rowLink;
-  FclResultStream *rowResult;
-  FclResultStream *result2;
-  FclResultStream *result;
-  FclResultStream *nextResult;
-  FclAnimationResultRecord out0, out1, out2, out3, out4, out5, out6, out7, out8, out9;
-  FclAnimationResultRecord out10, out11, out12, out13, out14, out15, out16, out17, out18, out19;
-  FclAnimationResultRecord out20, out21, out22, out23, out24, out25, out26, out27, out28, out29;
+  FclPanelStream *rowResult;
+  FclPanelStream *result2;
+  FclPanelStream *result;
+  FclPanelStream *nextResult;
+  FclPanelMotion out0, out1, out2, out3, out4, out5, out6, out7, out8, out9;
+  FclPanelMotion out10, out11, out12, out13, out14, out15, out16, out17, out18, out19;
+  FclPanelMotion out20, out21, out22, out23, out24, out25, out26, out27, out28, out29;
 
   work = (FclShopDrawWork *)nmContextManager(owner)->work;
   result = work->spriteList;
@@ -10520,7 +10520,7 @@ void FUN_004072d0(NmContext *owner, s32 row, s32 side)
 
   case 0xf:
     if (side == 0) {
-      FUN_003e0c20(FUN_003c5460(FUN_003e0940()), 2, 0);
+      fclShopPlayScreenPanel(FUN_003c5460(fclShopGetContext()), 2, 0);
       FCL_SHOP_MISC_BUILD(result, 8, 0, 16, out6);
       FCL_SHOP_MISC_BUILD(result, 4, 5, 8, out7);
       FCL_SHOP_MISC_BUILD(result, 5, 5, 10, out8);
@@ -10528,7 +10528,7 @@ void FUN_004072d0(NmContext *owner, s32 row, s32 side)
       FCL_SHOP_MISC_BUILD(result, 7, 0, 14, out10);
       FCL_SHOP_MISC_BUILD(result, 3, 10, 6, out11);
     } else if (side == 1) {
-      FUN_003e0c20(FUN_003c5460(FUN_003e0940()), 2, 2);
+      fclShopPlayScreenPanel(FUN_003c5460(fclShopGetContext()), 2, 2);
       FCL_SHOP_MISC_BUILD(result, 8, 0, 17, out12);
       FCL_SHOP_MISC_BUILD(result, 4, 0, 9, out13);
       FCL_SHOP_MISC_BUILD(result, 5, 0, 11, out14);
@@ -10614,7 +10614,7 @@ u32 FUN_00409c80(NmContext* list)
                     row->price = increased;
                 }
             }
-            row->result = FUN_003dfeb0(NULL);
+            row->result = fclPanelStreamCreate(NULL);
         }
     }
     return 0;
@@ -10642,7 +10642,7 @@ s32 FUN_00409f20(u32 unused0, FclShopListLink *link)
 {
     FclShopPersonaNode *data = ((FclShopListMeta *)link->obj)->data;
 
-    FUN_003dff00(data->result);
+    fclPanelStreamDestroy(data->result);
 }
 
 // FUN_00409F50
@@ -10674,16 +10674,16 @@ NmContext *FUN_00409f50(s32 shopMode, s32 mode)
           link = (FclShopListLink *)FUN_003c5a40(list,list->list.count + 1,0x10,0);
           node = (FclShopPersonaNode *)((FclShopListMeta *)link->obj)->data;
           node->persona = persona;
-          node->result = FUN_003dfeb0(0);
+          node->result = fclPanelStreamCreate(0);
         }
       }
     }
   }
   FUN_003c5d40(list,list->list.head,0);
   work->unk_24 = datGetCompendiumCompletionPercent();
-  work->spriteList = FUN_003dfeb0(0);
+  work->spriteList = fclPanelStreamCreate(0);
   if (mode == 0) {
-    work->selectList = FUN_003dfeb0(0);
+    work->selectList = fclPanelStreamCreate(0);
   }
   FUN_003c6ee0(list);
   FUN_003c5f40(list,FUN_00409f20);
@@ -10712,9 +10712,9 @@ void FUN_0040a200(FclShopListOwner *owner)
 {
     FclShopDrawWork *work = nmContextManager(owner)->work;
 
-    FUN_003dff00(work->spriteList);
+    fclPanelStreamDestroy(work->spriteList);
     if (work->selectList != 0) {
-        FUN_003dff00(work->selectList);
+        fclPanelStreamDestroy(work->selectList);
     }
     FUN_003c5a20(owner);
 }
@@ -10738,16 +10738,16 @@ u32 FUN_0040a2b0(FclShopListOwner *owner)
   u32 pad;
   FclShopDrawWork *work;
   FclShopListLink *link;
-  FclResultStream *selectList;
+  FclPanelStream *selectList;
 
   work = (FclShopDrawWork *)nmContextManager(owner)->work;
   selectList = work->selectList;
-  FUN_003e0650(work->spriteList);
+  fclPanelStreamUpdate(work->spriteList);
   if (work->selectList != 0) {
-    FUN_003e0650(selectList);
+    fclPanelStreamUpdate(selectList);
   }
   for (link = owner->list.head; link != 0; link = link->next) {
-    FUN_003e0650(((FclShopPersonaNode *)((FclShopListMeta *)link->obj)->data)->result);
+    fclPanelStreamUpdate(((FclShopPersonaNode *)((FclShopListMeta *)link->obj)->data)->result);
   }
   isDone = FUN_003c6270(owner);
   isDone = (isDone == 3);
@@ -10782,9 +10782,9 @@ u32 FUN_0040a490(FclShopListOwner *owner)
     FclShopListLink *link;
     u32 finished;
 
-    FUN_003e0650(work->spriteList);
+    fclPanelStreamUpdate(work->spriteList);
     for (link = owner->list.head; link != NULL; link = link->next) {
-        FUN_003e0650(((FclShopPersonaNode *)((FclShopListMeta *)link->obj)->data)->result);
+        fclPanelStreamUpdate(((FclShopPersonaNode *)((FclShopListMeta *)link->obj)->data)->result);
     }
     finished = FUN_003c6270(owner);
     finished = (finished == 3);
@@ -10879,7 +10879,7 @@ typedef struct FclShopNameFont {
 static char sFclCompendiumNumberFormat[4] = "%d";
 
 // FUN_0040A7F0
-void FUN_0040a7f0(FclResultStream* unused, void* payload, void* context)
+void FUN_0040a7f0(FclPanelStream* unused, void* payload, void* context)
 {
     FclShopSpriteNode * sprite = payload;
     FclShopDrawRecord * draw = context;
@@ -11095,7 +11095,7 @@ void FUN_0040a7f0(FclResultStream* unused, void* payload, void* context)
 
 // Residual: retail adds the skill table row offset before the table base (offset + base); typed table indexing emits base + offset, matching needs flat stride math (banned).
 // FUN_0040B3A0
-void FUN_0040b3a0(FclResultStream* unused, void* payload, void* context)
+void FUN_0040b3a0(FclPanelStream* unused, void* payload, void* context)
 {
     FclShopSpriteNode * node = payload;
     FclShopDrawData * data = context;
@@ -11149,8 +11149,8 @@ void FUN_0040b630(s32 x, s32 y, u32 alpha, void* context)
 {
     FclShopListOwner * owner = context;
   FclShopDrawWork *work;
-  FclResultStream *spriteList;
-  FclResultStream *selectList;
+  FclPanelStream *spriteList;
+  FclPanelStream *selectList;
   u32 flags;
   FclShopDrawData data;
 
@@ -11164,20 +11164,20 @@ void FUN_0040b630(s32 x, s32 y, u32 alpha, void* context)
   data.owner = owner;
   data.selected = 0;
   work->flags = work->flags | 4;
-  FUN_003e0680(spriteList,FUN_0040a7f0,&data);
+  fclPanelStreamForEach(spriteList,FUN_0040a7f0,&data);
   flags = work->flags;
   work->flags = flags & 0xfffffffb;
   work->flags = flags & 0xfffffffb | 4;
   FUN_003c4e70(owner);
   work->flags = work->flags & 0xfffffffb;
-  FUN_003e0680(spriteList,FUN_0040a7f0,&data);
+  fclPanelStreamForEach(spriteList,FUN_0040a7f0,&data);
   if (selectList != 0) {
     data.x = x;
     data.y = y;
     data.alpha = alpha;
     data.owner = owner;
     data.selected = owner->list.cursor;
-    FUN_003e0680(selectList,FUN_0040b3a0,&data);
+    fclPanelStreamForEach(selectList,FUN_0040b3a0,&data);
   }
 }
 
@@ -11186,7 +11186,7 @@ void FUN_0040b780(s32 x, s32 y, u32 alpha, void* context, void* node)
 {
     FclShopListOwner * owner = context;
     FclShopListLink * link = node;
-    FclResultStream *result = ((FclShopPersonaNode *)((FclShopListMeta *)link->obj)->data)->result;
+    FclPanelStream *result = ((FclShopPersonaNode *)((FclShopListMeta *)link->obj)->data)->result;
     FclShopDrawRecord record;
 
     memset(&record, 0, 0x18);
@@ -11198,7 +11198,7 @@ void FUN_0040b780(s32 x, s32 y, u32 alpha, void* context, void* node)
     record.alpha = alpha;
     record.owner = owner;
     record.link = link;
-    FUN_003e0680(result, FUN_0040a7f0, &record);
+    fclPanelStreamForEach(result, FUN_0040a7f0, &record);
 }
 
 // FUN_0040B840
@@ -11216,8 +11216,8 @@ void FUN_0040b840(FclShopListOwner *owner)
     psStatusSetStateON(work->personaPanel, 8);
     FUN_003c9e00(work->personaPanel, 3);
     FUN_003c9e30(work->personaPanel, 2, work->cursorLocked ^ 1);
-    mainWork = (void *)FUN_003c5460(FUN_003e0940());
-    FUN_003e0c20(mainWork, 0xd, 0);
+    mainWork = (void *)FUN_003c5460(fclShopGetContext());
+    fclShopPlayScreenPanel(mainWork, 0xd, 0);
 }
 
 static char sFclCompendiumPurchaseName[4] = "%s";
@@ -11284,7 +11284,7 @@ u32 FUN_0040b910(NmContext *ctx)
                     FUN_003c74e0(0);
                     nmMesWindowSetCurrentFlag(1);
                     work->panelState = 6;
-                    FUN_003e0c20(FUN_003c5460(FUN_003e0940()), 3, 0);
+                    fclShopPlayScreenPanel(FUN_003c5460(fclShopGetContext()), 3, 0);
                 }
             }
         }
@@ -11297,10 +11297,10 @@ u32 FUN_0040b910(NmContext *ctx)
                 datAddMoney(-entry->price);
                 datPersonaAddHeroPersonaCopy(entry->persona);
                 work->panelState = 8;
-                FUN_003e0c20(FUN_003c5460(FUN_003e0940()), 3, 1);
+                fclShopPlayScreenPanel(FUN_003c5460(fclShopGetContext()), 3, 1);
             } else {
                 work->panelState = 1;
-                FUN_003e0c20(FUN_003c5460(FUN_003e0940()), 3, 2);
+                fclShopPlayScreenPanel(FUN_003c5460(fclShopGetContext()), 3, 2);
             }
         }
         break;
@@ -11362,8 +11362,8 @@ u32 FUN_0040b910(NmContext *ctx)
         FUN_003cde70(work->effect, 1);
         FUN_003c9e70(work->personaPanel, work->cursorLocked ^ 1);
         refresh = 1;
-        FUN_003e0c20(FUN_003c5460(FUN_003e0940()), 13, 0);
-        FUN_003e0c20(FUN_003c5460(FUN_003e0940()), 14, refresh);
+        fclShopPlayScreenPanel(FUN_003c5460(fclShopGetContext()), 13, 0);
+        fclShopPlayScreenPanel(FUN_003c5460(fclShopGetContext()), 14, refresh);
     } else if (((pressed & HPAD_BTN_L1) != 0 ||
                 (virtualPressed & HPAD_BTN_L1) != 0) && work->cursorLocked == 0) {
         sdkSndStartStream(0, 0, 0, 5);
@@ -11373,8 +11373,8 @@ u32 FUN_0040b910(NmContext *ctx)
         FUN_003cde00(work->effect, 1);
         FUN_003c9e70(work->personaPanel, work->cursorLocked ^ 1);
         refresh = 1;
-        FUN_003e0c20(FUN_003c5460(FUN_003e0940()), 13, refresh);
-        FUN_003e0c20(FUN_003c5460(FUN_003e0940()), 14, 0);
+        fclShopPlayScreenPanel(FUN_003c5460(fclShopGetContext()), 13, refresh);
+        fclShopPlayScreenPanel(FUN_003c5460(fclShopGetContext()), 14, 0);
     } else if ((pressed & HPAD_BTN_CIRCLE) != 0 ||
                (virtualPressed & HPAD_BTN_CIRCLE) != 0) {
         sdkSndStartStream(0, 0, 0, 2);
@@ -11384,9 +11384,9 @@ u32 FUN_0040b910(NmContext *ctx)
             if (locked == 1) {
                 FUN_004072d0(owner, 11, 1);
                 FUN_004072d0(owner, 12, 1);
-                FUN_003e0c20(FUN_003c5460(FUN_003e0940()), 14, 1);
+                fclShopPlayScreenPanel(FUN_003c5460(fclShopGetContext()), 14, 1);
             } else {
-                FUN_003e0c20(FUN_003c5460(FUN_003e0940()), 13, 1);
+                fclShopPlayScreenPanel(FUN_003c5460(fclShopGetContext()), 13, 1);
             }
         }
     }
@@ -11470,7 +11470,7 @@ void FUN_0040c1e0(FclShopResultTask *work,FclShopGatedList *list,s32 *slots)
       link = (FclShopListLink *)FUN_003c5a40(owner,slot,0xc,0);
       node = (FclShopGatedNode *)((FclShopListMeta *)link->obj)->data;
       node->row = row;
-      node->result = FUN_003dfeb0(list);
+      node->result = fclPanelStreamCreate(list);
     }
   }
 }
@@ -11526,52 +11526,52 @@ void FUN_0040c460(u32 unused0, FclShopListLink *link)
 {
     FclShopGatedNode *data = ((FclShopListMeta *)link->obj)->data;
 
-    FUN_003dff00(data->result);
+    fclPanelStreamDestroy(data->result);
 }
 
 // FUN_0040C490
 void FUN_0040c490(FclShopResultTask *work)
 {
-    FUN_003d9820(work, 4, 0);
-    FUN_003d9820(work, 0, 0);
-    FUN_003d9820(work, 1, 0);
-    FUN_003d9820(work, 5, 0);
-    FUN_003d9820(work, 6, 0);
+    fclRowMenuPlayPanel(work, 4, 0);
+    fclRowMenuPlayPanel(work, 0, 0);
+    fclRowMenuPlayPanel(work, 1, 0);
+    fclRowMenuPlayPanel(work, 5, 0);
+    fclRowMenuPlayPanel(work, 6, 0);
 }
 
 // FUN_0040C520
 void FUN_0040c520(FclShopResultTask *work)
 {
-    FUN_003d9820(work, 4, 1);
-    FUN_003d9820(work, 0, 1);
-    FUN_003d9820(work, 1, 1);
-    FUN_003d9820(work, 5, 1);
-    FUN_003d9820(work, 6, 1);
+    fclRowMenuPlayPanel(work, 4, 1);
+    fclRowMenuPlayPanel(work, 0, 1);
+    fclRowMenuPlayPanel(work, 1, 1);
+    fclRowMenuPlayPanel(work, 5, 1);
+    fclRowMenuPlayPanel(work, 6, 1);
 }
 
 // FUN_0040C5B0
 void FUN_0040c5b0(FclShopResultTask *work)
 {
-    FUN_003d9820(work, 4, 1);
-    FUN_003d9820(work, 0, 1);
-    FUN_003d9820(work, 1, 1);
-    FUN_003d9820(work, 2, 1);
-    FUN_003d9820(work, 3, 1);
-    FUN_003d9820(work, 7, 1);
+    fclRowMenuPlayPanel(work, 4, 1);
+    fclRowMenuPlayPanel(work, 0, 1);
+    fclRowMenuPlayPanel(work, 1, 1);
+    fclRowMenuPlayPanel(work, 2, 1);
+    fclRowMenuPlayPanel(work, 3, 1);
+    fclRowMenuPlayPanel(work, 7, 1);
 }
 
 // FUN_0040C650
 void FUN_0040c650(FclShopResultTask *work)
 {
-    FUN_003d9820(work, 0, 3);
-    FUN_003d9820(work, 7, 1);
+    fclRowMenuPlayPanel(work, 0, 3);
+    fclRowMenuPlayPanel(work, 7, 1);
 }
 
 // FUN_0040C6A0
 void FUN_0040c6a0(FclShopResultTask *work)
 {
-    FUN_003d9820(work, 0, 0);
-    FUN_003d9820(work, 7, 0);
+    fclRowMenuPlayPanel(work, 0, 0);
+    fclRowMenuPlayPanel(work, 7, 0);
 }
 
 // W212: absolute u32 alias for DAT_006af930 measured nd290 -> nd295 (588 -> 592 bytes); rejected.
@@ -11587,7 +11587,7 @@ FclShopResultTask *FUN_0040c6f0(s32 mode)
     owner = FUN_003c58f0(0, sizeof(FclShopResultTask), 7, 0x1c);
     work = nmContextManager(owner)->work;
     work->task = owner;
-    work->result = FUN_003dfeb0(work);
+    work->result = fclPanelStreamCreate(work);
     work->mode = mode;
     if (mode == 2) {
         s32 slots[8] = { 10, 11, 12, 13, 3, 4, 0, 0 };
@@ -11605,18 +11605,18 @@ FclShopResultTask *FUN_0040c6f0(s32 mode)
     nmContextManager(owner)->fadeInFrames = 10;
     nmContextManager(owner)->fadeOutFrames = 10;
     if (mode == 2) {
-        FUN_003d9820(work, 4, 0);
-        FUN_003d9820(work, 0, 0);
-        FUN_003d9820(work, 1, 0);
-        FUN_003d9820(work, 5, 0);
-        FUN_003d9820(work, 6, 0);
+        fclRowMenuPlayPanel(work, 4, 0);
+        fclRowMenuPlayPanel(work, 0, 0);
+        fclRowMenuPlayPanel(work, 1, 0);
+        fclRowMenuPlayPanel(work, 5, 0);
+        fclRowMenuPlayPanel(work, 6, 0);
     } else {
-        FUN_003d9820(work, 4, 0);
-        FUN_003d9820(work, 0, 0);
-        FUN_003d9820(work, 1, 0);
-        FUN_003d9820(work, 2, 0);
-        FUN_003d9820(work, 3, 0);
-        FUN_003d9820(work, 7, 0);
+        fclRowMenuPlayPanel(work, 4, 0);
+        fclRowMenuPlayPanel(work, 0, 0);
+        fclRowMenuPlayPanel(work, 1, 0);
+        fclRowMenuPlayPanel(work, 2, 0);
+        fclRowMenuPlayPanel(work, 3, 0);
+        fclRowMenuPlayPanel(work, 7, 0);
     }
     return work;
 }
@@ -11625,7 +11625,7 @@ FclShopResultTask *FUN_0040c6f0(s32 mode)
 void FUN_0040c9a0(FclShopResultTask *work)
 {
     K_ASSERT(work != NULL, 0x27d2);
-    FUN_003dff00(work->result);
+    fclPanelStreamDestroy(work->result);
     FUN_003c5a20(work->task);
 }
 
@@ -11635,12 +11635,12 @@ u32 FUN_0040ca00(FclShopResultTask *owner)
     u32 state;
 
     if ((state = FUN_003c6270(owner->task)) == 2) {
-        FUN_003d9820(owner, 4, 1);
-        FUN_003d9820(owner, 0, 1);
-        FUN_003d9820(owner, 1, 1);
-        FUN_003d9820(owner, 2, 1);
-        FUN_003d9820(owner, 3, 1);
-        FUN_003d9820(owner, 7, 1);
+        fclRowMenuPlayPanel(owner, 4, 1);
+        fclRowMenuPlayPanel(owner, 0, 1);
+        fclRowMenuPlayPanel(owner, 1, 1);
+        fclRowMenuPlayPanel(owner, 2, 1);
+        fclRowMenuPlayPanel(owner, 3, 1);
+        fclRowMenuPlayPanel(owner, 7, 1);
     }
     return state;
 }
@@ -11669,7 +11669,7 @@ void FUN_0040cad0(FclShopResultTask *work)
       record.alpha = (u16)nmContextManager(owner)->alpha;
       record.owner = owner;
       record.link = link;
-      FUN_003e0680(meta->result,FUN_0040cc30,&record);
+      fclPanelStreamForEach(meta->result,FUN_0040cc30,&record);
     }
     link = link->next;
     count = count + 1;
@@ -11685,11 +11685,11 @@ void FUN_0040cad0(FclShopResultTask *work)
   record.alpha = (u16)nmContextManager(owner)->alpha;
   record.owner = owner;
   record.link = selected;
-  FUN_003e0680(meta->result,FUN_0040cc30,&record);
+  fclPanelStreamForEach(meta->result,FUN_0040cc30,&record);
 }
 
 // FUN_0040CC30
-void FUN_0040cc30(FclResultStream* stream, void* payload, void* context)
+void FUN_0040cc30(FclPanelStream* stream, void* payload, void* context)
 {
     FclShopSpriteNode * sprite = payload;
     FclShopDrawRecord * draw = context;
@@ -11754,7 +11754,7 @@ void FUN_0040cc30(FclResultStream* stream, void* payload, void* context)
         break;
     }
     case 1: {
-        FclAnimationNode *anchor = FUN_003dff80(stream, 0);
+        FclPanelNode *anchor = fclPanelStreamFind(stream, 0);
         if (anchor != NULL) {
             FclShopResultTask *current;
             s32 anchorX;
@@ -11837,13 +11837,13 @@ void FUN_0040d330(void* context)
     FclShopResultTask *work = nmContextManager(owner)->work;
     FclShopListLink *link;
 
-    FUN_003e0650(work->result);
+    fclPanelStreamUpdate(work->result);
     for (link = owner->list.head; link != NULL; link = link->next) {
         FclShopGatedNode *data = ((FclShopListMeta *)link->obj)->data;
 
-        FUN_003e0650(data->result);
+        fclPanelStreamUpdate(data->result);
     }
-    FUN_003d9820(work, 1, 1);
+    fclRowMenuPlayPanel(work, 1, 1);
 }
 
 // FUN_0040D3B0
@@ -11858,7 +11858,7 @@ void FUN_0040d3b0(s32 x, s32 y, u32 alpha, void* context)
     record.alpha = alpha;
     record.owner = owner;
     record.link = 0;
-    FUN_003e0680(work->result, FUN_0040cc30, &record);
+    fclPanelStreamForEach(work->result, FUN_0040cc30, &record);
 }
 
 // FUN_0040D400
@@ -11883,10 +11883,10 @@ u32 FUN_0040d410(void)
     case 5:
     case 6:
     case 8:
-        FUN_003e0700(mode);
+        fclShopStart(mode);
         break;
     case 7:
-        fclCombine003d02f0();
+        fclCombineStart();
         break;
     default:
         gFclScriptShopMode = 0xffffffff;
@@ -11956,13 +11956,13 @@ u32 FUN_0040d540(void)
 
   case 8:
 
-    FUN_003e0b70();
+    fclShopDestroy();
 
     break;
 
   case 7:
 
-    fclCombine003d0560();
+    fclCombineDestroy();
 
     break;
 

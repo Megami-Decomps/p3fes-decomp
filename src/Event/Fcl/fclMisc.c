@@ -2397,7 +2397,7 @@ void fclCombine003d3760(s32 param_1, s32 param_2, s32 param_3);
 
 
 
-/* Removing this loses fclCombine003d03c0 (MATCH nd0 -> MISMATCH nd19) - measured W161. */
+/* Removing this loses fclCombineUpdateTask (MATCH nd0 -> MISMATCH nd19) - measured W161. */
 
 
 

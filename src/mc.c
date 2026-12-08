@@ -34,7 +34,7 @@ typedef struct McNodeWork
     s32 frame;                      /* 0x0c frame counter of the fade phases */
     s32 choice;                     /* 0x10 */
     NmNode* node;                   /* 0x14 the node that carries this work */
-    FclResultStream* stream;        /* 0x18 the node's own result stream */
+    FclPanelStream* stream;        /* 0x18 the node's own result stream */
 } McNodeWork;
 
 /* The window's log line: "[file:line]" and then the message, to the console and to the debug log; retail's lines are the constants named here. */
@@ -105,7 +105,7 @@ static inline s32 mcMenuRowFlag(u32 index)
     return rows[index].info >> 16;
 }
 
-/* Payload of the pose nodes of kinds 3 to 5 (FclAnimationNode.value_storage): three halfword counters, the first stepped by FUN_0041eca0 and
+/* Payload of the pose nodes of kinds 3 to 5 (FclPanelNode.value_storage): three halfword counters, the first stepped by FUN_0041eca0 and
  * FUN_0041ef40, the second by FUN_0041ff50's kind 4, and the pair of selection pulses. */
 typedef struct McPosePayload
 {
@@ -121,7 +121,7 @@ typedef struct McListWork
     u8 reserved04[8];               /* 0x04 */
     s32 mode;                       /* 0x0c argument of the creator */
     KwlnTask* drawTask;             /* 0x10 the "mcWNDProcDraw" task */
-    FclResultStream* resultStream;  /* 0x14 */
+    FclPanelStream* resultStream;  /* 0x14 */
     McNodeWork* current;            /* 0x18 the node being shown, NULL for none */
     u8 reserved1c[0xc];             /* 0x1c */
 } McListWork;
@@ -171,10 +171,10 @@ typedef struct McWindowWork
     KwlnTask* listTask;             /* 0x398 the list task of func_004214e0 */
     NmContext* list;                /* 0x39c */
     McSaveBuffer* saveBuffer;       /* 0x3a0 the image being saved */
-    FclResultStream* streamA;       /* 0x3a4 */
+    FclPanelStream* streamA;       /* 0x3a4 */
     s16 fadeFrame;                  /* 0x3a8 */
     s16 fadeAlpha;                  /* 0x3aa */
-    FclResultStream* streamB;       /* 0x3ac */
+    FclPanelStream* streamB;       /* 0x3ac */
     HCdvd* archive;                 /* 0x3b0 */
     HCdvd* cdvd;                    /* 0x3b4 */
     s32 frame;                      /* 0x3b8 */
@@ -213,12 +213,12 @@ void FUN_0041c180(McWindowWork* work, s32 kind, s32 side);
 void FUN_0041cc70(McWindowWork* work, s32 operation);
 s32 FUN_0041d120(McWindowWork* work);
 s32 FUN_0041cea0(McWindowWork* work);
-void FUN_0041ff50(FclResultStream* stream, void* payload, void* context);
-void FUN_0041eca0(s32 x, s32 y, s32 alpha, McWindowWork* work, FclAnimationNode* node);
+void FUN_0041ff50(FclPanelStream* stream, void* payload, void* context);
+void FUN_0041eca0(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* node);
 void FUN_0041c140(u32 arg0, u32 arg1, u8 arg2, s32 index);
 void FUN_0041f940(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32 selected);
 void FUN_0041f370(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32 selected);
-void FUN_0041ef40(s32 x, s32 y, s32 alpha, McWindowWork* work, FclAnimationNode* node);
+void FUN_0041ef40(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* node);
 s32 FUN_0041e010(McWindowWork* work);
 u32 FUN_0041ec70(McWindowWork* work);
 void FUN_0041ec30(void* contextArg);
@@ -228,7 +228,7 @@ void* mcUpdateProcTask(KwlnTask* task);
 void* FUN_0041eb50(KwlnTask* task);
 void mcDestroyProcTask(KwlnTask* task);
 void FUN_00420520(McNodeWork* node, s32 kind, s32 mode);
-void FUN_00420da0(FclResultStream* stream, void* payload, void* context);
+void FUN_00420da0(FclPanelStream* stream, void* payload, void* context);
 void FUN_00420a20(s32 x, s32 y, s32 alpha, McNodeWork* node);
 s32 FUN_00420fe0(McListWork* work, McNodeWork* node);
 u32 FUN_00420f60(void* contextArg, void* nodeArg);
@@ -992,7 +992,7 @@ void* mcUpdateProcTask(KwlnTask* task)
             work->fadeFrame = 0;
         }
     }
-    FUN_003e0650(work->streamB);
+    fclPanelStreamUpdate(work->streamB);
     return NULL;
 }
 
@@ -1021,10 +1021,10 @@ void* FUN_0041eb50(KwlnTask* task)
         return NULL;
     }
     work->flags |= 4;
-    FUN_003e0680(work->streamB, FUN_0041ff50, work);
+    fclPanelStreamForEach(work->streamB, FUN_0041ff50, work);
     work->flags &= ~4;
     FUN_003c6380(work->list);
-    FUN_003e0680(work->streamB, FUN_0041ff50, work);
+    fclPanelStreamForEach(work->streamB, FUN_0041ff50, work);
     if (work->fadeAlpha)
     {
         func_00113a30(0.0f, 0x0f1f2800 | (work->fadeAlpha & 0xff), 0.0f, 0.0f, 640, 448);
@@ -1039,7 +1039,7 @@ void FUN_0041ec30(void* contextArg)
     McWindowWork* work;
 
     work = nmContextManager(context)->work;
-    FUN_003e0650(work->streamA);
+    fclPanelStreamUpdate(work->streamA);
 }
 
 // FUN_0041EC60
@@ -1057,7 +1057,7 @@ u32 FUN_0041ec70(McWindowWork* work)
 }
 
 // FUN_0041ECA0
-void FUN_0041eca0(s32 x, s32 y, s32 alpha, McWindowWork* work, FclAnimationNode* node)
+void FUN_0041eca0(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* node)
 {
     McPosePayload* payload;
     NmNode* edge;
@@ -1107,7 +1107,7 @@ void FUN_0041eca0(s32 x, s32 y, s32 alpha, McWindowWork* work, FclAnimationNode*
 }
 
 // FUN_0041EF40
-void FUN_0041ef40(s32 x, s32 y, s32 alpha, McWindowWork* work, FclAnimationNode* node)
+void FUN_0041ef40(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* node)
 {
     McPosePayload* payload;
     s32 phase;
@@ -1372,9 +1372,9 @@ void FUN_0041fd90(s32 x, s32 y, u32 alpha, void* contextArg, void* nodeArg)
 }
 
 // FUN_0041FF50
-void FUN_0041ff50(FclResultStream* stream, void* nodeArg, void* context)
+void FUN_0041ff50(FclPanelStream* stream, void* nodeArg, void* context)
 {
-    FclAnimationNode* node = nodeArg;
+    FclPanelNode* node = nodeArg;
     McWindowWork* work = context;
     s32 x;
     s32 y;
@@ -1383,10 +1383,10 @@ void FUN_0041ff50(FclResultStream* stream, void* nodeArg, void* context)
 
     x = node->current_x;
     y = node->current_y;
-    alpha = node->current_w;
+    alpha = node->alpha;
     if (alpha != 0)
     {
-        switch (node->source_value)
+        switch (node->panelId)
         {
             case 0:
                 if ((work->flags & 4) != 0)
@@ -1462,8 +1462,8 @@ void FUN_004202e0(McWindowWork* work)
     {
         H_Cdvd_Destroy(work->archive);
     }
-    FUN_003dff00(work->streamA);
-    FUN_003dff00(work->streamB);
+    fclPanelStreamDestroy(work->streamA);
+    fclPanelStreamDestroy(work->streamB);
     FUN_003c5a20(work->list);
 }
 
@@ -1479,8 +1479,8 @@ KwlnTask* FUN_00420340(KwlnTask* parent, u32 mode)
     context = FUN_003c58f0(0, 0x3bc, 4, 0x5a);
     work = nmContextManager(context)->work;
     work->list = context;
-    work->streamA = FUN_003dfeb0(work);
-    work->streamB = FUN_003dfeb0(work);
+    work->streamA = fclPanelStreamCreate(work);
+    work->streamB = fclPanelStreamCreate(work);
     FUN_003c5e80(context, FUN_0041ec30);
     FUN_003c5e20(context, FUN_0041ec60);
     FUN_003c5ee0(context, FUN_0041fd90);
@@ -1509,15 +1509,15 @@ s32 func_004204f0(KwlnTask* task)
 }
 
 /* 006B42C0: the six poses (an entry and an exit for each of the three nodes of a message) a node's stream is given; the node id and the start delay are the
- * initializer's runtime values, as in FUN_003d06d0. */
+ * initializer's runtime values, as in fclCombinePlayScreenPanel. */
 #define MC_NODE_TABLE     {         {value, 0, 0, 0, 540, 353, 0, 0, 255, 255, delay, 6},         {value, 0, -32768, -32768, -32768, -32768, 0, 0, -32768, 0, delay, 5},         {value, 0, 0, 0, 0, 0, 0, 0, 0, 255, delay, 4},         {value, 0, -32768, 0, 0, 0, 0, 0, -32768, 0, delay, 2},         {value, 0, 0, -10, 0, 0, 0, 0, 0, 255, delay, 4},         {value, 0, -32768, 0, 0, 10, 0, 0, -32768, 0, delay, 2},     }
 
-#define MC_NODE_APPLY(ID, DELAY, ROW, MOTION)     do     {         FclResultStream* stream = node->stream;         s16 delay = (DELAY);         s32 value = (ID);         FclAnimationResultRecord presets[6] = MC_NODE_TABLE;         memcpy(&(MOTION), &presets[(ROW)], sizeof(MOTION));         fclCombineList003df100(FUN_003dffc0(stream, (ID), (MOTION).extraSize), &(MOTION));     } while (0)
+#define MC_NODE_APPLY(ID, DELAY, ROW, MOTION)     do     {         FclPanelStream* stream = node->stream;         s16 delay = (DELAY);         s32 value = (ID);         FclPanelMotion presets[6] = MC_NODE_TABLE;         memcpy(&(MOTION), &presets[(ROW)], sizeof(MOTION));         fclPanelStreamApplyRecord(fclPanelStreamStartPanel(stream, (ID), (MOTION).extraSize), &(MOTION));     } while (0)
 
 // FUN_00420520
 void FUN_00420520(McNodeWork* node, s32 kind, s32 mode)
 {
-    FclAnimationResultRecord motionA, motionB, motionC, motionD, motionE, motionF;
+    FclPanelMotion motionA, motionB, motionC, motionD, motionE, motionF;
 
     switch (kind)
     {
@@ -1608,9 +1608,9 @@ void FUN_00420a20(s32 x, s32 y, s32 alpha, McNodeWork* node)
 }
 
 // FUN_00420DA0
-void FUN_00420da0(FclResultStream* stream, void* payload, void* context)
+void FUN_00420da0(FclPanelStream* stream, void* payload, void* context)
 {
-    FclAnimationNode* node = payload;
+    FclPanelNode* node = payload;
     McListWork* work = context;
     s32 x;
     s32 y;
@@ -1619,10 +1619,10 @@ void FUN_00420da0(FclResultStream* stream, void* payload, void* context)
 
     x = node->current_x;
     y = node->current_y;
-    alpha = node->current_w;
+    alpha = node->alpha;
     if (alpha != 0)
     {
-        switch (node->source_value)
+        switch (node->panelId)
         {
             case 0:
                 switch (work->mode)
@@ -1666,7 +1666,7 @@ void FUN_00420da0(FclResultStream* stream, void* payload, void* context)
 u32 FUN_00420f60(void* contextArg, void* nodeArg)
 {
     NmNode* node = nodeArg;
-    FUN_003dff00((FclResultStream*)nmNodeObject(node)->params[0]);
+    fclPanelStreamDestroy((FclPanelStream*)nmNodeObject(node)->params[0]);
     return 0;
 }
 
@@ -1676,7 +1676,7 @@ void mcDestroyWndProcTask(KwlnTask* task)
     McListWork* work;
 
     work = kwlnTaskGetWorkData(task);
-    FUN_003dff00(work->resultStream);
+    fclPanelStreamDestroy(work->resultStream);
     FUN_003c45f0(work->context);
 }
 
@@ -1758,7 +1758,7 @@ s32 FUN_00420fe0(McListWork* work, McNodeWork* node)
             }
             break;
     }
-    FUN_003e0650(node->stream);
+    fclPanelStreamUpdate(node->stream);
     return 0;
 }
 
@@ -1809,7 +1809,7 @@ void* mcUpdateWndProcDrawTask(KwlnTask* task)
         entry = node->obj;
         if ((entry->flags & 1) != 0)
         {
-            FUN_003e0680(entry->stream, FUN_00420da0, work);
+            fclPanelStreamForEach(entry->stream, FUN_00420da0, work);
         }
     }
     return KWLNTASK_CONTINUE;
@@ -1825,7 +1825,7 @@ KwlnTask* func_004214e0(KwlnTask* parent, s32 mode)
     context = FUN_003c44d0(0x28, NULL, FUN_00420f60, NULL);
     work = context->work;
     work->context = context;
-    work->resultStream = FUN_003dfeb0(work);
+    work->resultStream = fclPanelStreamCreate(work);
     work->mode = mode;
     drawTask = kwlnTaskCreate(kwlnTaskCreate(parent, "mcWNDProc", 10, mcUpdateWndProcTask, mcDestroyWndProcTask, work),
                               "mcWNDProcDraw", 0x1cc9, mcUpdateWndProcDrawTask, NULL, work);
@@ -1849,7 +1849,7 @@ void func_004215b0(KwlnTask* task, s32 slot)
     node = created->obj;
     node->node = created;
     node->slot = slot;
-    node->stream = FUN_003dfeb0(node);
+    node->stream = fclPanelStreamCreate(node);
     node->phase = 0;
     node->frame = 0;
     work->current = node;

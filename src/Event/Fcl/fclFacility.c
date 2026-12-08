@@ -167,7 +167,7 @@ typedef struct FclSpriteObject {
     FclSpriteRecord* record; /* 0x0c */
 } FclSpriteObject;
 struct Fcm982Thing {
-  u8 pad0[0x8]; FclResultStream *unk8; u8 padc[0x14]; void *unk1c;
+  u8 pad0[0x8]; FclPanelStream *unk8; u8 padc[0x14]; void *unk1c;
   u8 pad20[0x40]; void *unk60;
 };
 struct Fcm982Node {
@@ -208,7 +208,7 @@ struct FclTextFallbackData {
 };
 struct FclTextResourceData {
     byte pad00[4];                        /* 0x000 */
-    u32 selection_mask;                   /* 0x004 */
+    u32 partnerMask;                   /* 0x004 */
     FclTextRecord* active_record;         /* 0x008 */
     byte pad0c[0x5c];                     /* 0x00c */
     FclTextFallbackData* fallback;        /* 0x068 */
@@ -235,12 +235,12 @@ struct FclResourceMeta {
 struct FclResourceData {
     byte pad00[0x0c];                   /* 0x000 */
     byte input[0x54];                   /* 0x00c */
-    FclResultStream* callback_target;   /* 0x060 */
+    FclPanelStream* callback_target;   /* 0x060 */
     u32 mode_flags;                     /* 0x064 */
     byte pad68[4];                      /* 0x068 */
     DatPersonaWork* selection_values[1]; /* 0x06c */
 };
-struct FclNodeListContext {
+struct FclCombineArc {
     NmContext *owner;                      /* 0x000 */
     NmContext* list;                  /* 0x004 */
 };
@@ -341,63 +341,63 @@ s16 FUN_003cf6c0(NmNode *node);
 NmNode* fclBankManagerRequest(s32 id, s32 mask);
 void FUN_003cfb50(void);
 
-void FUN_003d1df0(FclResultStream* stream, void* payload, void* context);
-u32 FUN_003d2200(void* contextArg);
+void fclCombineDrawScreenPanel(FclPanelStream* stream, void* payload, void* context);
+u32 fclCombineUpdateSequence(void* contextArg);
 
 extern int FUN_003c5170(void);
 
 void** fclCombineRootListStart(void);
-void FUN_003d38b0(FclResultStream* stream, void* payload, void* context);
+void FUN_003d38b0(FclPanelStream* stream, void* payload, void* context);
 
 
-u32 FUN_003d5510(FclCombineMatch *match, FclCombineRecipe *recipe, s32 required, FclCombineSlot *slots);
-s32 FUN_003d5730(FclCombineMatch* match, s32 spread, s32 index, FclCombineSlot* slots);
+u32 fclCombineMatchRecipe(FclCombineMatch *match, FclCombineRecipe *recipe, s32 required, FclCombineSlot *slots);
+s32 fclCombineMatchRecipeByIndex(FclCombineMatch* match, s32 spread, s32 index, FclCombineSlot* slots);
 
-u32 FUN_003d5a40(FclCombineRecipe *recipe, s16 requiredMaterials, u16 *materials, s32 materialCount, s16 *matchedCount);
-u32 FUN_003d5bb0(u32 personaId);
+u32 fclCombineMatchMaterials(FclCombineRecipe *recipe, s16 requiredMaterials, u16 *materials, s32 materialCount, s16 *matchedCount);
+u32 fclCombineIsResultAllowed(u32 personaId);
 
-s32 FUN_003d5dc0(u32 personaId);
-u8 FUN_003d5e60(DatPersonaWork *first, DatPersonaWork *second, DatPersonaWork *third);
-u8 FUN_003d6200(DatPersonaWork *result, s32 spread, u16 *ids, s32 count);
-u32 FUN_003d64a0(DatPersonaWork *result, u16 firstId, u16 secondId);
-u32 FUN_003d6740(DatPersonaWork *persona, DatPersonaWork *first, DatPersonaWork *second, DatPersonaWork *third);
+s32 fclCombineGetSocialLinkPromptMessage(u32 personaId);
+u8 fclCombineGetTriangleArcana(DatPersonaWork *first, DatPersonaWork *second, DatPersonaWork *third);
+u8 fclCombineFuseSpecial(DatPersonaWork *result, s32 spread, u16 *ids, s32 count);
+u32 fclCombineFuseNormal(DatPersonaWork *result, u16 firstId, u16 secondId);
+u32 fclCombineFuseTriangle(DatPersonaWork *persona, DatPersonaWork *first, DatPersonaWork *second, DatPersonaWork *third);
 DatPersonaWork* datPersonaGetHeroPersona(s16 heroPersonaIdx);
-u8 FUN_003d6910(DatPersonaWork* persona, s32 kind, FclCombineEntry** inputs);
-u8 FUN_003d6ae0(FclCombineResult* result, s32 kind, FclCombineEntry** inputs);
-u32 FUN_003d6c90(s32 spread);
+u8 fclCombineFuse(DatPersonaWork* persona, s32 kind, FclCombineEntry** inputs);
+u8 fclCombineBuildResult(FclCombineResult* result, s32 kind, FclCombineEntry** inputs);
+u32 fclCombineRollAccident(s32 spread);
 s32 FUN_003d6e60(FclCombineResult* result, FclCombineResult* source);
 
-u32 FUN_003d72f0(DatPersonaWork *persona);
-void FUN_003d74f0(DatPersonaWork *persona, DatPersonaWork **inputs, s32 count);
-u16 FUN_003d7ac0(u8 arcana, u8 level, u16 *party);
-u16 FUN_003d7da0(u8 arcana, u8 level, u16 *party);
+u32 fclCombineRollHeartItem(DatPersonaWork *persona);
+void fclCombineInheritSkills(DatPersonaWork *persona, DatPersonaWork **inputs, s32 count);
+u16 fclCombinePickResultAbove(u8 arcana, u8 level, u16 *party);
+u16 fclCombinePickResultBelow(u8 arcana, u8 level, u16 *party);
 
-u32 FUN_003d8260(FclCombineSlot* slots, s32 index);
+u32 fclCombineGetNormalPartnerMask(FclCombineSlot* slots, s32 index);
 
-u32 FUN_003df4a0(void* context, void* nodeArg);
-FclAnimationNode *FUN_003dfac0(FclNodeListContext *context);
-void FUN_003dfae0(FclNodeListContext *context, FclAnimationNode *node);
+u32 fclPanelStreamStepNode(void* context, void* nodeArg);
+FclPanelNode *FUN_003dfac0(FclCombineArc *context);
+void fclCombineArcDrawItem(FclCombineArc *context, FclPanelNode *node);
 
-void FUN_003e0080(FclAnimationResultRecord* out, s32 row, s32 column, s32 flags);
+void fclCombineListGetPanelPreset(FclPanelMotion* out, s32 row, s32 column, s32 flags);
 
-void FUN_003e0700(s32 mode);
-void FUN_003e0780(u32 mode);
-void* FUN_003e0830(KwlnTask *task);
-void* fclCombineListUpdateShopDrawTask(KwlnTask *task);
-void* fclCombineListUpdateShopDraw2Task(KwlnTask *task);
+void fclShopStart(s32 mode);
+void fclShopCreateTasks(u32 mode);
+void* fclShopUpdateTask(KwlnTask *task);
+void* fclShopUpdateDrawTask(KwlnTask *task);
+void* fclShopUpdateDraw2Task(KwlnTask *task);
 u32 FUN_003e0920(void);
-NmContext *FUN_003e0940(void);
-void FUN_003e0950(s32 mode);
-void FUN_003e0a10(NmContext* ctx);
-void FUN_003e0b70(void);
-u32 FUN_003e0bb0(void);
-u32 FUN_003e0bc0(void);
-void FUN_003e0c20(FclShopMain *shop, u32 slot, u32 phase);
+NmContext *fclShopGetContext(void);
+void fclShopCreateContext(s32 mode);
+void fclShopReleaseResources(NmContext* ctx);
+void fclShopDestroy(void);
+u32 fclShopIsActive(void);
+u32 fclShopUpdateContext(void);
+void fclShopPlayScreenPanel(FclShopMain *shop, u32 slot, u32 phase);
 void FUN_003e5b00(FclParticleSet* set, u32 source, char direction, int count, int magnitude);
 void FUN_003e5e20(FclParticleSet* set, FclParticle* particle);
 void FUN_003e6130(FclParticleDraw* draw);
-void FUN_003e6400(FclResultStream* unused, void* payload, void* context);
-u32 FUN_003e6d40(void);
+void fclShopDrawScreenPanel(FclPanelStream* unused, void* payload, void* context);
+u32 fclShopDrawContext(void);
 u32 FUN_003e6d70(void);
 u32 FUN_003e6dc0(void);
 u32 FUN_003e6e20(u32 mask);
@@ -548,7 +548,7 @@ s32 FUN_003fd570(s32 mode, FclShopPartyList *party);
 
 u32 FUN_003fd7e0(void* unused0, void* node);
 
-void FUN_003fdcc0(FclResultStream* stream, void* payload, void* context);
+void FUN_003fdcc0(FclPanelStream* stream, void* payload, void* context);
 
 NmContext *FUN_003fe020(s32 mode, s32 pcId);
 u32 FUN_003fe1f0(FclShopListOwner *task);
@@ -632,10 +632,10 @@ s32 FUN_00405a90(u32 unused0, FclShopListLink *link);
 s32 FUN_00405db0(const void *leftEntry, const void *rightEntry);
 void FUN_00405e00(FclShopListOwner *owner);
 
-void FUN_00405f70(s32 x, s32 y, s32 alpha, FclAnimationNode *node, FclShopListOwner *owner, FclShopListLink *link, s32 selected);
+void FUN_00405f70(s32 x, s32 y, s32 alpha, FclPanelNode *node, FclShopListOwner *owner, FclShopListLink *link, s32 selected);
 void FUN_004064e0(s32 x, s32 y, s32 alpha, FclShopListOwner *owner, FclShopListLink *link, NmManager *manager, s32 selected);
 void FUN_00406aa0(int x,int y,u32 alpha);
-void FUN_00406ca0(FclResultStream *stream, FclAnimationNode *node, void *userData);
+void FUN_00406ca0(FclPanelStream *stream, FclPanelNode *node, void *userData);
 void FUN_00407180(s32 x, s32 y, u32 alpha, void* context);
 void FUN_00407210(s32 x, s32 y, u32 alpha, void* context, void* node);
 void FUN_004072d0(NmContext *owner, s32 row, s32 side);
@@ -652,8 +652,8 @@ s32 FUN_0040a640(const void *leftEntry, const void *rightEntry);
 s32 datGetCompendiumCompletionPercent(void);
 void FUN_0040a7c0(s32 x, s32 y, f32 depth, u32 color, s32 palette,
                   s32 glyph, s32 index, s32 length, void *userData);
-void FUN_0040a7f0(FclResultStream* unused, void* payload, void* context);
-void FUN_0040b3a0(FclResultStream* unused, void* payload, void* context);
+void FUN_0040a7f0(FclPanelStream* unused, void* payload, void* context);
+void FUN_0040b3a0(FclPanelStream* unused, void* payload, void* context);
 void FUN_0040b630(s32 x, s32 y, u32 alpha, void* context);
 void FUN_0040b780(s32 x, s32 y, u32 alpha, void* context, void* node);
 
@@ -663,7 +663,7 @@ void FUN_0040c1e0(FclShopResultTask *work,FclShopGatedList *list,s32 *slots);
 
 void FUN_0040c460(u32 unused0, FclShopListLink *link);
 
-void FUN_0040cc30(FclResultStream* stream, void* payload, void* context);
+void FUN_0040cc30(FclPanelStream* stream, void* payload, void* context);
 void FUN_0040d330(void* context);
 void FUN_0040d3b0(s32 x, s32 y, u32 alpha, void* context);
 void FUN_0040d400(s32 x, s32 y, u32 alpha, void* context, void* node);
@@ -751,76 +751,76 @@ static inline u32 FclMiscSlotLoaded(FclAssistManager* work, s32 index);
 static inline s32 FclShopSlotState(s16 slot);
 static inline void FclShopSpawnMarker(FclShopHandles* handles, FclShopListLink* selected, u16 mode, u16 flag);
 s16 fclCombine003cf8f0(s32 id);
-void fclCombine003d02f0(void);
-void fclCombine003d0310(void);
-s32 fclCombine003d03c0(void);
-s32 fclCombine003d0400(void);
-s32 fclCombine003d0470(void);
+void fclCombineStart(void);
+void fclCombineCreateTasks(void);
+s32 fclCombineUpdateTask(void);
+s32 fclCombineUpdateDrawTask(void);
+s32 fclCombineUpdateDraw2Task(void);
 s32 fclCombine003d04b0(void);
-FclBankWork* fclCombine003d04d0(void);
-void fclCombine003d0560(void);
-s32 fclCombine003d0600(void);
-s32 fclCombine003d0610(void);
-s32 fclCombine003d21d0(void);
+FclCombineMain* fclCombineCreateContext(void);
+void fclCombineDestroy(void);
+s32 fclCombineIsActive(void);
+s32 fclCombineUpdateContext(void);
+s32 fclCombineDrawContext(void);
 
 
 s32 fclCombine003d3010(FclListRef* list);
-s32 fclCombine003d3050(FclListRef* list);
-s32 fclCombine003d3170(FclListRef* list);
+s32 fclCombineRootListPollConfirm(FclListRef* list);
+s32 fclCombineRootListPollCancel(FclListRef* list);
 void fclCombine003d3280(FclListRef* list);
 
-void fclCombine003d4cd0(FclCombineBigWork* work, FclCombineSummary* out);
+void fclCombineBuildEffectSummary(FclCombineSpreadWork* work, FclCombineSummary* out);
 
 s32 fclCombine003d5420(int unused);
 s32 fclCombine003d54a0(int unused);
 
-void fclCombineList003da2a0(FclList* work);
-void fclCombineList003da3a0(FclList* work);
-DatPersonaWork *fclCombineList003da3e0(FclList *work, s32 index);
-DatPersonaWork *fclCombineList003da470(FclList *work, DatPersonaWork *value);
-void fclCombineList003da570(FclList *work, const FclNodeData *unused);
-s32 fclCombineList003da700(FclList *work);
-void fclCombineList003db5e0(void* context);
-void fclCombineList003db650(FclResultStream* stream, void* payload, void* context);
-void fclCombineList003dc210(s32 unused0, s32 unused1, u32 unused2, void* context);
-void fclCombineList003dc2d0(s32 base_x, s32 base_y, s32 alpha, NmContext* owner, FclTaskLink* source_link, s32 selected_style, s32 alternate_layout);
-void fclCombineList003dc700(s32 base_x, s32 base_y, s32 alpha, NmContext* owner, FclTaskLink* source_link, s32 selected_style, s32 unused_alternate);
-void fclCombineList003dca10(s32 base_x, s32 base_y, s32 alpha, NmContext* owner, FclTaskLink* source_link, s32 selected_style);
-void fclCombineList003dcc90(s32 x, s32 y, s32 alpha, NmContext* owner, FclTaskLink* source_link, s32 selected);
-void fclCombineList003dcfb0(FclResultStream* callback_target, FclDrawResult* result, FclDrawCallbackRecord* record, s32 selected);
-void fclCombineList003dd260(FclResultStream* callback_target, void* payload, void* context);
-void fclCombineList003dd800(s32 x, s32 y, u32 alpha, void* context, void* node);
-s32 fclCombineList003dd9e0(FclList* list);
-s32 fclCombineList003dda80(FclList* work);
-s32 fclCombineList003ddb00(FclList* list);
-void fclCombineList003ddb90(FclList* list, FclSelection* selection);
-s32 fclCombineList003ddd20(FclSelection* selection);
-s32 fclCombineList003de160(FclSelection* selection);
+void fclCombineListSetPartnerMasks(FclList* work);
+void fclCombineListDestroy(FclList* work);
+DatPersonaWork *fclCombineListGetPicked(FclList *work, s32 index);
+DatPersonaWork *fclCombineListFindPicked(FclList *work, DatPersonaWork *value);
+void fclCombineListPreviewResults(FclList *work, const FclNodeData *unused);
+s32 fclCombineListUpdateIngredientList(FclList *work);
+void fclCombineListUpdateCallback(void* context);
+void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* context);
+void fclCombineListDrawCallback(s32 unused0, s32 unused1, u32 unused2, void* context);
+void fclCombineListDrawStockRow(s32 base_x, s32 base_y, s32 alpha, NmContext* owner, FclTaskLink* source_link, s32 selected_style, s32 alternate_layout);
+void fclCombineListDrawRecipeRow(s32 base_x, s32 base_y, s32 alpha, NmContext* owner, FclTaskLink* source_link, s32 selected_style, s32 unused_alternate);
+void fclCombineListDrawSlotMask(s32 base_x, s32 base_y, s32 alpha, NmContext* owner, FclTaskLink* source_link, s32 selected_style);
+void fclCombineListDrawResult(s32 x, s32 y, s32 alpha, NmContext* owner, FclTaskLink* source_link, s32 selected);
+void fclCombineList003dcfb0(FclPanelStream* callback_target, FclDrawResult* result, FclDrawCallbackRecord* record, s32 selected);
+void fclCombineListDrawRowPanel(FclPanelStream* callback_target, void* payload, void* context);
+void fclCombineListItemCallback(s32 x, s32 y, u32 alpha, void* context, void* node);
+s32 fclCombineListShowDetail(FclList* list);
+s32 fclCombineListPollDetailClose(FclList* work);
+s32 fclCombineListRefreshDetail(FclList* list);
+void fclCombineConfirmInit(FclList* list, FclSelection* selection);
+s32 fclCombineConfirmUpdate(FclSelection* selection);
+s32 fclCombineConfirmRefresh(FclSelection* selection);
 
-s32 fclCombineList003de470(FclList* work);
-void fclCombineList003deb20(FclList* work);
-void fclCombineList003deb80(s32 unused0, s32 unused1, u32 unused2, void* context);
-void fclCombineList003dec00(s32 arg0, s32 arg1, u32 arg2, void* context, void* nodeArg);
+s32 fclCombineListUpdateRecipeList(FclList* work);
+void fclCombineListCopyRecipeIngredients(FclList* work);
+void fclCombineListRecipeDrawCallback(s32 unused0, s32 unused1, u32 unused2, void* context);
+void fclCombineListRecipeItemCallback(s32 arg0, s32 arg1, u32 arg2, void* context, void* nodeArg);
 
-void fclCombineList003deda0(FclNodeListContext* context);
+void fclCombineArcDraw(FclCombineArc* context);
 
 s32 fclCombineList003def10(u32 value);
 s32 fclCombineList003def40(s32 width, s32 count, s32 index);
-s32 fclCombineList003df010(FclNodeListContext* context);
-FclAnimationNode* fclCombineList003df090(FclNodeListContext* context, s32 extraSize);
+s32 fclCombineList003df010(FclCombineArc* context);
+FclPanelNode* fclCombineList003df090(FclCombineArc* context, s32 extraSize);
 
-void fclCombineList003df220(FclAnimationNode* node, s32 value, s32 preset, s32 source_value, s32 direction, s32 duration);
+void fclCombineArcStartItemMotion(FclPanelNode* node, s32 value, s32 preset, s32 source_value, s32 direction, s32 duration);
 static inline s32 fclCombineListGetValue(FclList* work, s32 index);
 
-u32 fclCombineMisc003d7180(s32 accidentMode);
+u32 fclCombineRollWildCard(s32 accidentMode);
 /* 003D8238 (lhu) and 003D7250/68 pass promoted unsigned IDs.
  * 001749B8/BC narrows the argument to a signed halfword. */
 DatPersonaWork *datPersonaGetHeroPersonaById();
-s32 fclCombineMisc003d74b0(u32 personaId);
+s32 fclCombineGetArrivalMessage(u32 personaId);
 s32 fclCombineMisc003d7a30(FclCombineEntry* persona, FclCombineEntry** record, s32 mode);
-u32 fclCombineMisc003d8230(FclCombineResult *result, DatPersonaWork **choices, s32 resultIndex);
-s32 fclCombineMisc003d8830(s32 spread);
-s32 fclCombineMisc003d9c90(s32 unused, NmNode* node);
+u32 fclCombineIsResultOwned(FclCombineResult *result, DatPersonaWork **choices, s32 resultIndex);
+s32 fclCombineGetRecipeCount(s32 spread);
+s32 fclCombineListItemExit(s32 unused, NmNode* node);
 
 
 void fclMiscCloseActiveHandle(void);

@@ -530,7 +530,7 @@ u32 FUN_004178c0(FclCmbEffWork *work)
             break;
         case 0x40:
             if (request->key.sub == 3) {
-                func_003cdba0(work->sceneHandle, work->init.fusionId);
+                func_003cdba0(work->sceneHandle, work->init.resultPersonaId);
             }
             break;
         case 5:
@@ -540,7 +540,7 @@ u32 FUN_004178c0(FclCmbEffWork *work)
             break;
         case 6:
             for (i = 0; i < work->init.spread + 2; i++) {
-                gcResRequestPersonaCardTexture(work->init.ids[i]);
+                gcResRequestPersonaCardTexture(work->init.ingredientIds[i]);
             }
             break;
         }
@@ -646,7 +646,7 @@ u32 FUN_004178c0(FclCmbEffWork *work)
                     panel->flags |= 0x10;
                     ((FclCmbEffPanelSet *)item->object)->panel[i] = panel;
                     func_00209f00(panel->object);
-                    func_0020c590(panel->object, work->init.ids[i]);
+                    func_0020c590(panel->object, work->init.ingredientIds[i]);
                     func_0020cc80(panel->object, &depth);
                     func_0020d630(panel->object, &scale);
                     sflResSetCameraFrame(panel->object, work->cameraFrame);
@@ -1177,7 +1177,7 @@ u32 FUN_00419790(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     RwV3d scale;
 
     item = node->item;
-    fusionId = work->init.fusionId;
+    fusionId = work->init.resultPersonaId;
     position = sFusionModelPosition;
     axis = sFusionModelAxis;
     cameraMatrix = &((RwFrame *)kwlnGetMainCamera()->object.object.parent)->modelling;
@@ -1199,7 +1199,7 @@ u32 FUN_00419790(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 // FUN_004198F0
 u32 FUN_004198f0(FclCmbEffWork* work, FclCmbEffCmdNode* node)
 {
-    u32 fusionId = work->init.fusionId;
+    u32 fusionId = work->init.resultPersonaId;
 
     if (node->frame == 0) {
         f32 start = datPsModelGetStartAnimation(0, fusionId);
@@ -2130,15 +2130,15 @@ void FUN_0041c140(u32 arg0, u32 arg1, u8 arg2, s32 index)
 
 #define Y_FCL_PANEL_APPLY(ID, SIDE, MOTION) \
     do { \
-        FclResultStream *stream = work->list; \
+        FclPanelStream *stream = work->list; \
         s16 delay = 0; \
         s32 value = (ID); \
-        FclAnimationResultRecord presets[6][2] = Y_FCL_PANEL_TABLE; \
+        FclPanelMotion presets[6][2] = Y_FCL_PANEL_TABLE; \
         memcpy(&(MOTION), &presets[(ID)][(SIDE)], sizeof(MOTION)); \
-        fclCombineList003df100(FUN_003dffc0(stream, (ID), (MOTION).extraSize), &(MOTION)); \
+        fclPanelStreamApplyRecord(fclPanelStreamStartPanel(stream, (ID), (MOTION).extraSize), &(MOTION)); \
     } while (0)
 
-/* Payload of a result-panel pose node (FclAnimationNode.value_storage): two halfword counters.  The reset below clears
+/* Payload of a result-panel pose node (FclPanelNode.value_storage): two halfword counters.  The reset below clears
    the first with `sh` (0x0041cb58, 0x0041cc4c); the pose updaters at 0x0041eca0 / 0x0041ff50 step them with lh/sh at
    +0 and +2. */
 typedef struct YFusionPosePayload {
@@ -2148,33 +2148,33 @@ typedef struct YFusionPosePayload {
 
 #define Y_FCL_PANEL_APPLY_RESET(ID, SIDE, MOTION) \
     do { \
-        FclResultStream *stream = work->list; \
+        FclPanelStream *stream = work->list; \
         s16 delay = 0; \
         s32 value = (ID); \
-        FclAnimationResultRecord presets[6][2] = Y_FCL_PANEL_TABLE; \
-        FclAnimationNode *node; \
+        FclPanelMotion presets[6][2] = Y_FCL_PANEL_TABLE; \
+        FclPanelNode *node; \
         memcpy(&(MOTION), &presets[(ID)][(SIDE)], sizeof(MOTION)); \
-        node = FUN_003dffc0(stream, (ID), (MOTION).extraSize); \
-        fclCombineList003df100(node, &(MOTION)); \
+        node = fclPanelStreamStartPanel(stream, (ID), (MOTION).extraSize); \
+        fclPanelStreamApplyRecord(node, &(MOTION)); \
         ((YFusionPosePayload *)node->value_storage)->frame = 0; \
     } while (0)
 
-/* The six-pair table at 006B3F60 is the template of the paired result-panel poses; the node ID and the start delay are the initializer's runtime values, as in FUN_003d06d0. */
+/* The six-pair table at 006B3F60 is the template of the paired result-panel poses; the node ID and the start delay are the initializer's runtime values, as in fclCombinePlayScreenPanel. */
 // FUN_0041C180
 void FUN_0041c180(YFusionPanelWork *work, s32 kind, s32 side)
 {
-    FclAnimationResultRecord motion0Start;
-    FclAnimationResultRecord motion0End;
-    FclAnimationResultRecord motion1Start;
-    FclAnimationResultRecord motion2Start;
-    FclAnimationResultRecord motion3Start;
-    FclAnimationResultRecord motion1End;
-    FclAnimationResultRecord motion2End;
-    FclAnimationResultRecord motion3End;
-    FclAnimationResultRecord motion4Start;
-    FclAnimationResultRecord motion4End;
-    FclAnimationResultRecord motion5Start;
-    FclAnimationResultRecord motion5End;
+    FclPanelMotion motion0Start;
+    FclPanelMotion motion0End;
+    FclPanelMotion motion1Start;
+    FclPanelMotion motion2Start;
+    FclPanelMotion motion3Start;
+    FclPanelMotion motion1End;
+    FclPanelMotion motion2End;
+    FclPanelMotion motion3End;
+    FclPanelMotion motion4Start;
+    FclPanelMotion motion4End;
+    FclPanelMotion motion5Start;
+    FclPanelMotion motion5End;
 
     switch (kind) {
     case 0:

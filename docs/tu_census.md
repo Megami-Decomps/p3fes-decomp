@@ -711,10 +711,10 @@ per-file verify and no status change unless noted):
   declaration at all. Taking `nmCmdList.h` pulls ~50 prototypes that conflict with these files'
   local ones (measured: 218 errors), so they declare the two prototypes with the header's exact text
   and cast their 20 call sites.
-- `FUN_003e0680` - the definition (MATCH) is `void (FclResultStream*, code, void*)` where `code` is a
+- `FUN_003e0680` - the definition (MATCH) is `void (FclPanelStream*, code, void*)` where `code` is a
   *function* type (`int code(...)`, adjusted to `int (*)(...)`), and retail calls it with a bare
   `jalr` - so `code*` plus `(*callback)(...)` was an equivalent spelling, not the truth.
-  `fclCombineTypes.h` now carries `typedef struct FclResultStream FclResultStream;`, a
+  `fclCombineTypes.h` now carries `typedef struct FclPanelStream FclPanelStream;`, a
   `FclResultCallback` typedef (`int (*)(...)`, because the files' local `code` typedefs disagree with
   `int (*)()` and mwcc rejects the mix) and the prototype; the four local prototypes are gone.
 
@@ -795,7 +795,7 @@ object (`NmContext`/`NmManager`) and giving the ~159 `FclShopListOwner *` parame
 fclShopMisc.c a view local (`FclShopListOwner *owner = (FclShopListOwner *)ctx;`, the idiom
 `FUN_00400d60` already uses) - a unit-wide rename, not a field. Same shape: `FclShopUiWork.result`
 (5 sites in `FUN_003ED5E0` want `KwlnTask*`, the 8 `FUN_003dfeb0` sites in fclShopMisc want
-`FclResultStream*`). Independent and still unexplained: the 37 `undefined identifier 'stack'`
+`FclPanelStream*`). Independent and still unexplained: the 37 `undefined identifier 'stack'`
 lines (no source line matches; they follow the same body in the TU) and the `iVar16/iVar17/iVar19`
 parse desync in `fclCombineList.c` (20 lines, `expression syntax error` at the declarations), which
 may be a `FclShopStack`-style type the block does not carry - `undefined identifier 'FclShopStack'`
@@ -902,7 +902,7 @@ All 701 standalone verification statuses are unchanged.
 **Animation preset family (a work branch): 358 -> 273 errors.** `003DFFC0` accepts a result stream,
 returns an animation node, and adds the preset's extra byte count to the fixed 0x38-byte header
 before calling the nm node allocator. The bank callback's twenty stack copies, the pair of
-fusion templates, and the two shop dispatchers now pass one `FclAnimationResultRecord`. The
+fusion templates, and the two shop dispatchers now pass one `FclPanelMotion`. The
 shop draw work and persona rows store the streams as pointers, rather than integer handles.
 `003D3760` needs only a staged size local; for the two shop dispatchers the same spelling needs
 scoped `opt_propagation off` to retain retail's load order (measured nd 181 -> 0 and 358 -> 0).
@@ -923,12 +923,12 @@ wrapper and the four update calls explicitly pass the context. All 701 statuses 
 
 **Result stream owners (a work branch): 253 -> 212 errors.** The stream constructor stores opaque
 owner work, not necessarily an `FclList`. Bank, shop main, slot-menu and gated-menu records
-now hold `FclResultStream*` where they own streams. Shop's two main-work views are unified
+now hold `FclPanelStream*` where they own streams. Shop's two main-work views are unified
 as the 0x9c-byte `FclShopMain` (size passed to `003C5180` by `003E0950`). The persona-detail
 UI's task field is distinct from the slot and gated menus' stream fields. All 701 standalone
 verification statuses are unchanged.
 
-**Fusion bank owner (a work branch): 212 -> 194 errors.** The 0xe0-byte `FclBankWork` includes the
+**Fusion bank owner (a work branch): 212 -> 194 errors.** The 0xe0-byte `FclCombineMain` includes the
 same flags, phase, selected spread and node slots that the old `FclCombineOwner` viewed (the
 node array stops at 0x2c, where the persona slots start). Type the bank callback against that
 record and pass real `FclCombineSlot` arrays to the fusion helpers and constructors. The two

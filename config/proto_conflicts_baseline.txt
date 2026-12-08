@@ -72,13 +72,12 @@ datCalcGetTotalStat | 2
 datCalcGetWeaponId | 1
 datFindRequestSlot | 1
 datGetItemName | 1
-datGetScenarioMode | 2
+datGetScenarioMode | 1
 datPersonaGetHeroPersonaById | 5
 datPersonaInit | 1
 datPsModelGetAmbientColor | 1
 datPsModelGetDirectionalColor | 1
 fclCombineList003db580 | 1
-fclCombineList003def80 | 1
 frFontSetListSlot | 1
 func_0010a240 | 1
 func_0010a370 | 1

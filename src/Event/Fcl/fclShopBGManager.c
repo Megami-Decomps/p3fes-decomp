@@ -1350,7 +1350,7 @@ u32 FUN_00413b70(FclShopTitleWork *title, FclShopTitleRow *row, const FclShopTit
         s32 mode = event->operation - 23;
         work->mode = mode;
         if (event->operation == 25 || event->operation == 26) {
-            FclShopMain *main = FUN_003c5460(FUN_003e0940());
+            FclShopMain *main = FUN_003c5460(fclShopGetContext());
             FclShopSeqWork *itemWindow = FUN_003c5470(main->nodes[6]);
             FclShopListNode *entry = ((FclShopListMeta *)itemWindow->seq->list.cursor->obj)->data;
             memcpy(&work->item, &entry->item, sizeof(work->item));
@@ -1935,7 +1935,7 @@ u32 FUN_00415dc0(FclShopTitleWork *title, FclShopTitleRow *row, const FclShopTit
 
             work->phase = 0;
             work->frame = 0;
-            main = FUN_003c5460(FUN_003e0940());
+            main = FUN_003c5460(fclShopGetContext());
             menu = FUN_003c5470(main->nodes[6]);
             memcpy(&work->equipped, &menu->equipped, sizeof(work->equipped));
             memcpy(&work->date, &menu->date, sizeof(work->date));

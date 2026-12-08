@@ -1295,7 +1295,7 @@ adminiSeqCheckTest 0027ca40 upstream-map upstream:config/symbol_addrs.txt:0x0027
 adminiSeqCallBtl 0027ca70 upstream-map upstream:config/symbol_addrs.txt:0x0027CA70
 adminiSeqExitBtl 0027caa0 upstream-map upstream:config/symbol_addrs.txt:0x0027CAA0
 adminiSeqCheckBtl 0027cae0 upstream-map upstream:config/symbol_addrs.txt:0x0027CAE0
-adminiSeqCallFacility 0027cb10 inferred inferred: the 'call' handler of row 7 (ADMINI_SEQ_FACILITY) of the retail admini sequence table at 0x0068f020 (word at 0x0068f074); passes the sequence data word to FUN_003e0780
+adminiSeqCallFacility 0027cb10 inferred inferred: the 'call' handler of row 7 (ADMINI_SEQ_FACILITY) of the retail admini sequence table at 0x0068f020 (word at 0x0068f074); passes the sequence data word to fclShopCreateTasks
 adminiSeqExitFacility 0027cb40 inferred inferred: returns 0
 adminiSeqCheckFacility 0027cb50 inferred inferred: returns FUN_003e0920() == 0
 btlGetUID 0027cb80 upstream-map upstream:config/symbol_addrs.txt:0x0027CB80
@@ -2474,97 +2474,25 @@ fclCombine003cf5d0 003cf5d0 upstream-map upstream:config/symbol_addrs.txt:0x003C
 fclCombine003cf630 003cf630 upstream-map upstream:config/symbol_addrs.txt:0x003CF630
 fclCombine003cf8f0 003cf8f0 upstream-map upstream:config/symbol_addrs.txt:0x003CF8F0
 fclCombine003cfac0 003cfac0 upstream-map upstream:config/symbol_addrs.txt:0x003CFAC0
-fclCombine003d02e0 003d02e0 upstream-map upstream:config/symbol_addrs.txt:0x003D02E0
-fclCombine003d02f0 003d02f0 upstream-map upstream:config/symbol_addrs.txt:0x003D02F0
-fclCombine003d0310 003d0310 upstream-map upstream:config/symbol_addrs.txt:0x003D0310
-fclCombine003d03c0 003d03c0 upstream-map upstream:config/symbol_addrs.txt:0x003D03C0
-fclCombine003d0400 003d0400 upstream-map upstream:config/symbol_addrs.txt:0x003D0400
-fclCombine003d0470 003d0470 upstream-map upstream:config/symbol_addrs.txt:0x003D0470
 fclCombine003d04b0 003d04b0 upstream-map upstream:config/symbol_addrs.txt:0x003D04B0
-fclCombine003d04d0 003d04d0 upstream-map upstream:config/symbol_addrs.txt:0x003D04D0
-fclCombine003d0560 003d0560 upstream-map upstream:config/symbol_addrs.txt:0x003D0560
-fclCombine003d0600 003d0600 upstream-map upstream:config/symbol_addrs.txt:0x003D0600
-fclCombine003d0610 003d0610 upstream-map upstream:config/symbol_addrs.txt:0x003D0610
 fclCombine003d1df0 003d1df0 inferred inferred: the bank manager's combine callback for the primary list (asm body)
-fclCombine003d21d0 003d21d0 upstream-map upstream:config/symbol_addrs.txt:0x003D21D0
 fclCombine003d2200 003d2200 inferred inferred: the bank manager's combine query for one parameter (asm body)
-fclCombine003d2640 003d2640 upstream-map upstream:config/symbol_addrs.txt:0x003D2640
-fclCombine003d26c0 003d26c0 upstream-map upstream:config/symbol_addrs.txt:0x003D26C0
-fclCombine003d2710 003d2710 upstream-map upstream:config/symbol_addrs.txt:0x003D2710
-fclCombine003d2ce0 003d2ce0 upstream-map upstream:config/symbol_addrs.txt:0x003D2CE0; unit witnessed: assert fclCombine.c
-fclCombine003d2d80 003d2d80 upstream-map upstream:config/symbol_addrs.txt:0x003D2D80; unit witnessed: assert fclCombine.c
-fclCombine003d2dd0 003d2dd0 upstream-map upstream:config/symbol_addrs.txt:0x003D2DD0; unit witnessed: assert fclCombine.c
-fclCombine003d2e00 003d2e00 upstream-map upstream:config/symbol_addrs.txt:0x003D2E00; unit witnessed: assert fclCombine.c
-fclCombine003d2ef0 003d2ef0 inferred inferred: returns the constant 0 (an empty combine-list probe)
 fclCombine003d3010 003d3010 upstream-map upstream:config/symbol_addrs.txt:0x003D3010
-fclCombine003d3050 003d3050 upstream-map upstream:config/symbol_addrs.txt:0x003D3050
-fclCombine003d3170 003d3170 upstream-map upstream:config/symbol_addrs.txt:0x003D3170
 fclCombine003d3280 003d3280 upstream-map upstream:config/symbol_addrs.txt:0x003D3280
-fclCombine003d35c0 003d35c0 upstream-map upstream:config/symbol_addrs.txt:0x003D35C0
-fclCombine003d3620 003d3620 upstream-map upstream:config/symbol_addrs.txt:0x003D3620
 fclCombine003d3760 003d3760 inferred inferred: applies a combine choice to the owner's slot
-fclCombine003d3b00 003d3b00 upstream-map upstream:config/symbol_addrs.txt:0x003D3B00
-fclCombine003d3c20 003d3c20 upstream-map upstream:config/symbol_addrs.txt:0x003D3C20
-fclCombine003d3ca0 003d3ca0 upstream-map upstream:config/symbol_addrs.txt:0x003D3CA0
-fclCombine003d3cd0 003d3cd0 upstream-map upstream:config/symbol_addrs.txt:0x003D3CD0
-fclCombine003d4c80 003d4c80 upstream-map upstream:config/symbol_addrs.txt:0x003D4C80
-fclCombine003d4cd0 003d4cd0 upstream-map upstream:config/symbol_addrs.txt:0x003D4CD0; unit witnessed: assert fclCombine.c (retail 0x006a4648)
-fclCombine003d4e90 003d4e90 upstream-map upstream:config/symbol_addrs.txt:0x003D4E90
-fclCombine003d4f30 003d4f30 upstream-map upstream:config/symbol_addrs.txt:0x003D4F30
-fclCombine003d4f90 003d4f90 upstream-map upstream:config/symbol_addrs.txt:0x003D4F90
-fclCombine003d53e0 003d53e0 upstream-map upstream:config/symbol_addrs.txt:0x003D53E0
 fclCombine003d5420 003d5420 upstream-map upstream:config/symbol_addrs.txt:0x003D5420
 fclCombine003d54a0 003d54a0 upstream-map upstream:config/symbol_addrs.txt:0x003D54A0
-fclCombineMisc003d5850 003d5850 upstream-map upstream:config/symbol_addrs.txt:0x003D5850; unit witnessed: assert fclCombineMisc.c
-fclCombineMisc003d58a0 003d58a0 upstream-map upstream:config/symbol_addrs.txt:0x003D58A0; unit witnessed: assert fclCombineMisc.c
-fclCombineMisc003d5c90 003d5c90 upstream-map upstream:config/symbol_addrs.txt:0x003D5C90; unit witnessed: assert fclCombineMisc.c
-fclCombineMisc003d7180 003d7180 upstream-map upstream:config/symbol_addrs.txt:0x003D7180; unit witnessed: assert fclCombineMisc.c
-fclCombineMisc003d74b0 003d74b0 upstream-map upstream:config/symbol_addrs.txt:0x003D74B0; unit witnessed: assert fclCombineMisc.c
 fclCombineMisc003d7a30 003d7a30 upstream-map upstream:config/symbol_addrs.txt:0x003D7A30; unit witnessed: assert fclCombineMisc.c
-fclCombineMisc003d8230 003d8230 upstream-map upstream:config/symbol_addrs.txt:0x003D8230; unit witnessed: assert fclCombineMisc.c
-fclCombineMisc003d8830 003d8830 upstream-map upstream:config/symbol_addrs.txt:0x003D8830
-fclCombineMisc003d9c90 003d9c90 upstream-map upstream:config/symbol_addrs.txt:0x003D9C90
-fclCombineList003da0c0 003da0c0 upstream-map upstream:config/symbol_addrs.txt:0x003DA0C0; unit witnessed: assert fclCombineList.c (retail 0x006a6020)
-fclCombineList003da2a0 003da2a0 upstream-map upstream:config/symbol_addrs.txt:0x003DA2A0
-fclCombineList003da3a0 003da3a0 upstream-map upstream:config/symbol_addrs.txt:0x003DA3A0
-fclCombineList003da3e0 003da3e0 upstream-map upstream:config/symbol_addrs.txt:0x003DA3E0; unit witnessed: assert fclCombineList.c (retail 0x006a6020)
-fclCombineList003da470 003da470 upstream-map upstream:config/symbol_addrs.txt:0x003DA470; unit witnessed: assert fclCombineList.c (retail 0x006a6020)
-fclCombineList003da570 003da570 upstream-map upstream:config/symbol_addrs.txt:0x003DA570; unit witnessed: assert fclCombineList.c (retail 0x006a6020)
-fclCombineList003da700 003da700 upstream-map upstream:config/symbol_addrs.txt:0x003DA700; unit witnessed: assert fclCombineList.c (retail 0x006a6020)
 fclCombineList003db580 003db580 upstream-map upstream:config/symbol_addrs.txt:0x003DB580
-fclCombineList003db5e0 003db5e0 upstream-map upstream:config/symbol_addrs.txt:0x003DB5E0
-fclCombineList003db650 003db650 upstream-map upstream:config/symbol_addrs.txt:0x003DB650
-fclCombineList003dc210 003dc210 upstream-map upstream:config/symbol_addrs.txt:0x003DC210
-fclCombineList003dc2d0 003dc2d0 upstream-map upstream:config/symbol_addrs.txt:0x003DC2D0
-fclCombineList003dc700 003dc700 upstream-map upstream:config/symbol_addrs.txt:0x003DC700
-fclCombineList003dca10 003dca10 upstream-map upstream:config/symbol_addrs.txt:0x003DCA10
-fclCombineList003dcc90 003dcc90 upstream-map upstream:config/symbol_addrs.txt:0x003DCC90
 fclCombineList003dcfb0 003dcfb0 upstream-map upstream:config/symbol_addrs.txt:0x003DCFB0
-fclCombineList003dd260 003dd260 upstream-map upstream:config/symbol_addrs.txt:0x003DD260
-fclCombineList003dd800 003dd800 upstream-map upstream:config/symbol_addrs.txt:0x003DD800; unit witnessed: assert fclCombineList.c
-fclCombineList003dd9e0 003dd9e0 upstream-map upstream:config/symbol_addrs.txt:0x003DD9E0; unit witnessed: assert fclCombineList.c
-fclCombineList003dda80 003dda80 upstream-map upstream:config/symbol_addrs.txt:0x003DDA80; unit witnessed: assert fclCombineList.c
-fclCombineList003ddb00 003ddb00 upstream-map upstream:config/symbol_addrs.txt:0x003DDB00; unit witnessed: assert fclCombineList.c
-fclCombineList003ddb90 003ddb90 upstream-map upstream:config/symbol_addrs.txt:0x003DDB90; unit witnessed: assert fclCombineList.c
-fclCombineList003ddd20 003ddd20 upstream-map upstream:config/symbol_addrs.txt:0x003DDD20; unit witnessed: assert fclCombineList.c
-fclCombineList003de160 003de160 upstream-map upstream:config/symbol_addrs.txt:0x003DE160; unit witnessed: assert fclCombineList.c
-fclCombineList003de290 003de290 upstream-map upstream:config/symbol_addrs.txt:0x003DE290; unit witnessed: assert fclCombineList.c
-fclCombineList003de470 003de470 upstream-map upstream:config/symbol_addrs.txt:0x003DE470; unit witnessed: assert fclCombineList.c
-fclCombineList003deb20 003deb20 upstream-map upstream:config/symbol_addrs.txt:0x003DEB20; unit witnessed: assert fclCombineList.c
-fclCombineList003deb80 003deb80 upstream-map upstream:config/symbol_addrs.txt:0x003DEB80; unit witnessed: assert fclCombineList.c
-fclCombineList003dec00 003dec00 upstream-map upstream:config/symbol_addrs.txt:0x003DEC00; unit witnessed: assert fclCombineList.c
 fclCombineList003decd0 003decd0 upstream-map upstream:config/symbol_addrs.txt:0x003DECD0; unit witnessed: assert fclCombineList.c
 fclCombineList003ded40 003ded40 upstream-map upstream:config/symbol_addrs.txt:0x003DED40; unit witnessed: assert fclCombineList.c
 fclCombineList003ded70 003ded70 upstream-map upstream:config/symbol_addrs.txt:0x003DED70; unit witnessed: assert fclCombineList.c
-fclCombineList003deda0 003deda0 upstream-map upstream:config/symbol_addrs.txt:0x003DEDA0; unit witnessed: assert fclCombineList.c
 fclCombineList003dee80 003dee80 upstream-map upstream:config/symbol_addrs.txt:0x003DEE80; unit witnessed: assert fclCombineList.c
 fclCombineList003def10 003def10 upstream-map upstream:config/symbol_addrs.txt:0x003DEF10; unit witnessed: assert fclCombineList.c
 fclCombineList003def40 003def40 upstream-map upstream:config/symbol_addrs.txt:0x003DEF40; unit witnessed: assert fclCombineList.c
-fclCombineList003def80 003def80 upstream-map upstream:config/symbol_addrs.txt:0x003DEF80; unit witnessed: assert fclCombineList.c
 fclCombineList003df010 003df010 upstream-map upstream:config/symbol_addrs.txt:0x003DF010; unit witnessed: assert fclCombineList.c
 fclCombineList003df090 003df090 upstream-map upstream:config/symbol_addrs.txt:0x003DF090; unit witnessed: assert fclCombineList.c
-fclCombineList003df100 003df100 upstream-map upstream:config/symbol_addrs.txt:0x003DF100; unit witnessed: assert fclCombineList.c
-fclCombineList003df220 003df220 upstream-map upstream:config/symbol_addrs.txt:0x003DF220; unit witnessed: assert fclCombineList.c
 fclShopMisc003fb290 003fb290 upstream-map upstream:config/symbol_addrs.txt:0x003FB290; unit witnessed: assert fclShopMisc.c (retail 0x006aede8)
 sdkSpritePackDestroy 0040e580 inferred inferred: destroys the sprite pack's files and the pack
 fclShopTitleNoDraw 004110e0 inferred inferred: return-zero draw slot in the title layout at 006afc90 (first Maestro reference 006afdac)
@@ -4209,8 +4137,6 @@ fclShopMiscUpdateDrawBgHighLowTask 004012c0 inferred inferred: update callback o
 fclShopMiscUpdateDrawBgHighTopTask 00401370 inferred inferred: update callback of the "fclShopDrawBGHighTop" task (the name string DAT_006af380 is passed to kwlnTaskCreate with it)
 uttmxDestroyCutInDrawTask 001102e0 inferred inferred: destroy callback of the "H_CutInDraw" task (the name string D_005D5898 is passed to kwlnTaskCreate with it)
 h_campPersonaCreateDispCtlDrawTask 001339a0 inferred inferred: creates the "CampPersonaDispCtlDraw" task with kwlnTaskCreate (name string D_005DB190)
-fclCombineListUpdateShopDrawTask 003e0870 inferred inferred: update callback of the "fclShopDraw" task (the name string literal is passed to kwlnTaskCreate with it)
-fclCombineListUpdateShopDraw2Task 003e08e0 inferred inferred: update callback of the "fclShopDraw2" task (the name string literal is passed to kwlnTaskCreate with it)
 AfPackCreateAfterEffectRenderTask 001eef20 inferred inferred: creates the "after effect render" task with kwlnTaskInitEx (name string D_00684530)
 AfPackUpdateAfterEffectRenderTask 001ef060 inferred inferred: update callback of the "after effect render" task (the name string D_00684530 is passed to kwlnTaskInitEx with it)
 K_SPipe_UpdateRenderTexForShadowTask 0019b2b0 inferred inferred: update callback of the "renderTex for shadow" task (the name string literal is passed to kwlnTaskCreate with it)
@@ -4297,8 +4223,8 @@ sBpTutaSourceFile 0068e9d0 file-literal retail string "bp_tuta.c": the unit's __
 sBpRushSourceFile 0068ebe8 file-literal retail string "bp_rush.c": the unit's __FILE__ literal handed to K_Assert
 sDatCalcSourceFile 0069aa80 file-literal retail string "datCalc.c": the unit's __FILE__ literal handed to K_Assert
 sLine0Fmt 007cc4e8 debug-string retail string "line 0\n": a debug print format
-sFclBankManagerLoadNodeDesc 006a4620 debug-string node descriptor whose key is the string "LOAD" (NmNodeDesc.key at +0x14, hashed into NmObject.hash) in FclBankManager
 sFclCombineRootNodeDesc 006a46b0 debug-string node descriptor whose key is the string "ROOT" (NmNodeDesc.key at +0x14, hashed into NmObject.hash) in FclCombine
+sFclCombineRootListNodeDesc 006a46e0 inferred inferred: node descriptor of the RootList node read from the ELF (callbacks fclCombineRootListNodeInit/Destroy/Update/Draw, workSize 0x18, key 'RootList' = 0x746f6f52 0x7473694c); fclCombineRootListStart copies its 0x24 bytes onto the stack and creates the node
 sFclCombineSpreadNodeDesc 006a4870 debug-string node descriptor whose key is the string "SPREAD" (NmNodeDesc.key at +0x14, hashed into NmObject.hash) in FclCombine
 sFclCombineHelpNodeDesc 006a48a0 debug-string node descriptor whose key is the string "HELP" (NmNodeDesc.key at +0x14, hashed into NmObject.hash) in FclCombine
 sFclShopLoadNodeDesc 006a6fc0 debug-string node descriptor whose key is the string "LOAD" (NmNodeDesc.key at +0x14, hashed into NmObject.hash) in FclShop
@@ -4570,7 +4496,6 @@ gEvtMenuPickRows 0069e420 inferred inferred: one EvtMenuLabelRow per event node 
 gEvtPositionChangeTypes 0069f9a0 inferred inferred: retail's data image of the three-pointer label array (DIRECT, MOVE, PATH) that FUN_0037ad30 builds as a local initialiser for the position-change menu
 gEvtControlCameraTypes 0069f9d8 inferred inferred: retail's data image of the three-pointer label array (POS, ACTIVE, PATH) that FUN_0037b350 builds as a local initialiser for the control-camera menu
 gEvtNeckSpeedTypes 007cd2d0 inferred inferred: retail's data image of the pointer pair (NORMAL, FAST) that FUN_0037f0c0 builds as a local initialiser for the neck-speed menu
-gFclBankContext 007ce684 inferred NmContext handle of the bank (fusion) screen: fclBankManager.c creates it with FUN_003c5180(FUN_003d2200, 0xe0) and every fusion screen function reads its FclBankWork through FUN_003c5460(it); the source calls it the context handle of the bank screen
 gDatSocialLinkAvailability 007cdfb8 inferred pointer into the loaded data blob (datParseItemTblFile stores it after the effect pricing rows, 12-byte records); the only reader is h_campIsSocialLinkAvailable, which scans records {first, second, flag, type} until first == 0 and passes when the record's story flag is set
 gDatSkillAttrTable 007ce3f4 inferred pointer to the 2-byte skill attribute records (DatCalcSkillAttr, indexed by skill id): datCalc.c returns .attr and fclCombineMisc.c uses it as the column of the fusion skill weight table
 gDatFusionSpellRecipes 007ce3fc inferred pointer to the 6-byte DatCalcRecipeRow table of the two-persona fusion spells (skill ids 0x110..0x130): datCalc.c indexes it with skill id - 0x110 and matches first/second against the current persona
@@ -4648,7 +4573,7 @@ gFrFontStateFlags 007cd4e8 inferred the font text run's state bits: tag handlers
 gFrFontGlyphFlags 007cd500 inferred the default flags of a glyph: _frFont copies it into every glyph record, frFontSetFlagBits and frFontClearFlagBits edit it and return the previous value, frTagTable and itfMesManager test its bits
 gFrFontHeightScale 007ce63c inferred glyph height is scaled by it /128 while it is positive (_frFont); itfMesManager sets 0x74 and clears it again; cleared at font init
 gFrFontWidthScale 007ce638 inferred glyph width and advance are scaled by it /128 while it is positive (_frFont); cleared at font init
-gFclShopContext 007ce688 inferred the facility shop's NmContext: fclShop.c's shop nodes (115 uses) and the combine list (24) fetch the shop work with FUN_003c5460 on it as the parent context for every shop window, the way gFclBankContext (007ce684) is the bank's; the combine list clears it on exit
+gFclShopContext 007ce688 inferred the facility shop's NmContext: fclShop.c's shop nodes (115 uses) and the combine list (24) fetch the shop work with FUN_003c5460 on it as the parent context for every shop window, the way gFclCombineContext (007ce684) is the bank's; the combine list clears it on exit
 gFldFukaScript 007ce220 inferred the flow script loaded from field/script/fuka.bf (K_Data_LoadFukaScript allocates it and copies the file in): k_support starts its procedures for the party members (scrCreateTaskFromHeader on it with procedure ids 0, 1, 2, 4, 5, 6)
 gFloat0p8 007cad74 inferred 0.8f: the unselected-row alpha of the shop lists (fclCombineList, fclShopMisc) and a factor of the damage formulas (datCalc): two unrelated roles on one pooled entry, so it keeps its value
 gFclShopDimAlphaScale 007cad80 inferred 0.55f: the shop list rows with a dim flag (entry flag 0x10, row flag 1) draw at this share of their alpha
@@ -4692,7 +4617,7 @@ gBtlEcAiScript 007ce4d0 inferred the AI script (ScrHeader*) of the enemy charact
 gFrFontPauseFrames 007ce634 inferred message pause timer: the itf message command FUN_003ad380 (argument 0) sets it to 0x14 and _frFont's glyph counter (FUN_003b1360) decrements it per call, returning 0 glyphs (nothing shown) while it is above 0
 gFclBankAssertFormat 007cd728 inferred the "[%s:%d]" format fclBankManager's failed-assert reports print with (printf(fmt, "fclBankManager.c", line)): ten reports in fclBankManager.c and fclMisc.c; a second retail copy of the text exists for other readers so it stays an object (lit_accept: link_report refuses to inline it)
 gFclShopSlotCount 007cd8f4 inferred the number of rows of gFclShopSlots (007cd8f0, the table pointer it follows): FUN_004045d0 walks the table up to it to build the shop list
-gFclScriptShopMode 007cda00 inferred the shop mode of the running shop script command: FUN_0040d410 stores the script's first parameter (0..6 and 8 start FUN_003e0700, 7 the combine shop), its update and end handlers FUN_0040d490/FUN_0040d540 switch on it, and it is reset to -1 for an unknown mode
+gFclScriptShopMode 007cda00 inferred the shop mode of the running shop script command: FUN_0040d410 stores the script's first parameter (0..6 and 8 start fclShopStart, 7 the combine shop), its update and end handlers FUN_0040d490/FUN_0040d540 switch on it, and it is reset to -1 for an unknown mode
 gMaestroRenderList 007cdf3c inferred head of the doubly linked list of MaestroRenderNode sprites: h_cutin's maestroSpriteCreate appends to it (or sets it when empty), maestroSpriteFree unlinks from it (and moves it to the next node) and the draw pass walks it from it
 gCampKeepOptionFlags 007cdf78 inferred set to 1 by the Camp system screen when the player leaves the options (after it rewrote the panel/rumble flags 0x183..0x189); the game-data reset in kwln.c (FUN_0017b1a0 .. datInitSocialLink) saves flags 0x183..0x189 before it when this is set, restores them after and clears it
 gFrFontDefaultSpacing 007cd4ec inferred the extra spacing (in pixels) a new font line is given: the glyph parser of FUN_003b2020 (_frFont) copies this byte into each line's spacing field (lb at 003b1f88 and 003b2204); no code writes it
@@ -5133,7 +5058,7 @@ MT_Scene_CreateResType18 003b6dd0 inferred inferred: runtime: Orpheus fntrace (8
 MT_Scene_CreateResType19 003b6e90 inferred inferred: runtime: Orpheus fntrace: never ran in the traces (a table row or the body is the whole evidence); code: (resId, vec, value): creates a RESRC_TYPE_19 ResrcVecParam like the type 14..18 creators; not run in the traces
 MT_Scene_CreateResType20 003b6f50 inferred inferred: runtime: Orpheus fntrace (9 routes, 156,553 flips traced): ran in 211 flips (211 calls), first flip 553, mixed; code: (resId, state, value, matrix, vec, value118, value11c): creates a RESRC_TYPE_20 ResrcType20 (the retail destroy log calls type 20 'field camera res') with state, value104, a copy of the matrix (fieldMatrix), vec10c and the two values; caller K_Fldrc_Init; the type number is the one of the decomp enum RESRC_TYPE_*
 psStatusStart 003c9850 debug-string string:"psStatusStart\n"; creates the tasks "psStatus" (update psStatusUpdateTask, destroy psStatusDestroyTask), "psStatusDrawLow" and "psStatusDrawHigh" for a facility 0..4 (packages facility/pss_battle.pak, pss_shuffle.pak, pss_combine.pak, pss_antique.pak, pss_book.pak) and ends by printing "psStatusStart\n" (printf and H_Dbprt_FmtLog): the debug string is the retail function name; callers bpPersonaLoad, sflPersonaLoad, the function at 003d2740, brPersonaLoad
-psStatusSetStateON 003c9d00 debug-string string:"psStatusSetStateON %d\n"; (task, flags): ORs flags into the FclMiscMenuWork and prints "psStatusSetStateON %d\n" (printf and H_Dbprt_FmtLog): the debug string is the retail function name; callers sflPersonaStartExitTransition, the function at 002769c0, fclCombineList003dd9e0, bpPersonaLoad
+psStatusSetStateON 003c9d00 debug-string string:"psStatusSetStateON %d\n"; (task, flags): ORs flags into the FclMiscMenuWork and prints "psStatusSetStateON %d\n" (printf and H_Dbprt_FmtLog): the debug string is the retail function name; callers sflPersonaStartExitTransition, the function at 002769c0, fclCombineListShowDetail, bpPersonaLoad
 psStatusSetStateOFF 003c9d80 debug-string string:"psStatusSetStateOFF %d\n"; (task, flags): clears flags in the FclMiscMenuWork and prints "psStatusSetStateOFF %d\n" (printf and H_Dbprt_FmtLog): the debug string is the retail function name; the twin of psStatusSetStateON; only caller the function at 00276c30; not run in the traces
 psStatusSpriteInit 003c9fe0 debug-string string:"psStatusSpriteInit 0\n"; prints "psStatusSpriteInit 0\n" and "psStatusSpriteInit 1\n" (printf and H_Dbprt_FmtLog) around the sprite set initialisation from the screen's archive: the debug string is the retail function name; only caller psStatusUpdateTask
 psStatusUpdateTask 003ca230 inferred inferred: runtime: Orpheus fntrace (2 routes, 156,553 flips traced): ran in 644 flips (644 calls), first flip 10875, situation:task=CampPersonaDispCtlDraw; timing run logs of 10 routes: PASS: only task=psStatus: 644 of 644 flips of its runs are under the atom (2 logs); code: the update callback (4th argument) of the task "psStatus" created in psStatusStart (module name from the retail strings psStatusStart / psStatusSetStateON / psStatusSpriteInit; the body itself logs "psStatusCalc START" / "LOAD" / "LOAD_SYNC", so the retail name of this function may be psStatusCalc: the name states its role as the task update callback)
@@ -5142,7 +5067,7 @@ psStatusUpdateDrawHighTask 003ca660 inferred inferred: runtime: Orpheus fntrace 
 psStatusDestroyTask 003ca6b0 inferred inferred: runtime: Orpheus fntrace (2 routes, 156,553 flips traced): ran in 4 flips (4 calls), first flip 11023, situation:task=battle result; timing run logs of 10 routes: PASS: endexact: 4 of 4 runs begin within 3 flips of the end of task=psStatus, and 4 of 4 ends are followed by a run (2 logs); code: the destroy callback (5th argument) of the task "psStatus" created in psStatusStart
 fclBankManagerRequest 003cf960 debug-string string:"fclBankManagerRequest:Bank Hit[%d]!!!\n"; finds the slot of `id` with fclBankFindSlot: when it exists it ORs mask & 0xff00 into the slot flags and prints (printf and H_Dbprt_FmtLog) "fclBankManagerRequest:Bank Hit[%d]!!!\n" with the unit literal "fclBankManager.c" (0x1b6), else allocates a FclBankSlot node (the function at 003c4910) with info = id, flags = mask | 3 and returns it; the debug string is the retail function name; caller fclBankManager003cf160
 fclBankManagerUpdateTask 003cfe50 inferred inferred: the update callback of the task kwlnTaskInitEx("fclBank", 0x18b0, ..., fclBankManagerUpdateTask, ...) created in the function at 003b4ee0: assigns queued requests to slots (the function at 003cf6c0, prints "No Bank!!!" when none is free), then drives each slot's OPEN/CLOSE handling (prints "OPEN" / "CLOSE" with the unit literal fclBankManager.c) and the slot animations; runs every flip while the task exists (240,000+ flips) (unit witnessed: assert fclBankManager.c)
-fclCombineRootListStart 003d2f00 debug-string string:"fclCombineRootListStart\n"; prints "fclCombineRootListStart\n" (the retail function name) among its setup of FusionU128 locals; only caller fclCombine003d2d80; not run in the traces
+fclCombineRootListStart 003d2f00 debug-string string:"fclCombineRootListStart\n"; prints "fclCombineRootListStart\n" (the retail function name) among its setup of FusionU128 locals; only caller fclCombineRootNodeInit; not run in the traces
 mcUpdateProcTask 0041e830 inferred inferred: runtime: Orpheus fntrace (9 routes, 156,553 flips traced): ran in 2156 flips (2156 calls), first flip 505, situation:task=mcProc; timing run logs of 10 routes: PASS: only task=mcProc: 2156 of 2156 flips of its runs are under the atom (9 logs); code: the update callback (4th argument) of the kwlnTask call that creates "mcProc" in the function at 00420340
 mcDestroyProcTask 0041eaf0 inferred inferred: runtime: Orpheus fntrace (9 routes, 156,553 flips traced): ran in 9 flips (9 calls), first flip 738, situation:title=11; timing run logs of 10 routes: PASS: endexact: 9 of 9 runs begin within 3 flips of the end of task=mcProc, and 9 of 9 ends are followed by a run (9 logs); code: the destroy callback (5th argument) of the kwlnTask call that creates "mcProc" in the function at 00420340
 Y_Misc_UpdateLmapProcTask 00421770 inferred inferred: runtime: Orpheus fntrace (3 routes, 156,553 flips traced): ran in 1582 flips (1582 calls), first flip 6178, situation:task=y_LMapMenu proc; timing run logs of 10 routes: PASS: only task=y_lmap proc: 1582 of 1582 flips of its runs are under the atom (3 logs); code: the update callback (4th argument) of the kwlnTask call that creates "y_lmap proc" in Y_Misc_CreateLmapProcTask
@@ -6040,7 +5965,7 @@ datSetCompendiumPersona 0017c960 inferred inferred: memcpy of the persona record
 datGetCompendiumCompletionPercent 0017cf00 inferred inferred: registered personas * 100 / the personas gPersonaTable does not exclude (flags bits 3 and 5); the compendium screens; ran 1,225 flips
 datGetSkillIconIndex 0017d2e0 inferred inferred: element index -> icon frame for the skill lists (0..9 identity, 10 other, element -1 with the attribute byte 2 -> 12); the camp skill list and the battle analyze / item code call it; ran 484 flips
 datInitShopStockHistory 0017d3c0 inferred inferred: writes {1, 0, 5, 0} twice into each of the nine stock-history pairs of gGlobalWork.shopStockHistory; boot init
-datGetPersonaArrivalMessage 0017d790 inferred inferred: wraps fclCombineMisc003d74b0(personaId) = sFclCombinePersonaIds[gPersonaTable[personaId].unk_0d], whose 38 values 21..58 are the records of msg_combine.bmd ('I am <persona>. From this day forth, I shall be with you...', each with a blank where the persona name goes); the only other caller, brp_birth.c:367, sets string slot 1 to the persona's name right before it opens the message: the arrival line of a newly born persona
+datGetPersonaArrivalMessage 0017d790 inferred inferred: wraps fclCombineGetArrivalMessage(personaId) = sFclCombineArrivalMessageIds[gPersonaTable[personaId].arrivalLine], whose 38 values 21..58 are the records of msg_combine.bmd ('I am <persona>. From this day forth, I shall be with you...', each with a blank where the persona name goes); the only other caller, brp_birth.c:367, sets string slot 1 to the persona's name right before it opens the message: the arrival line of a newly born persona
 datRequestCountEnemyDefeat 0017c750 inferred inferred: for each of the 3 accepted-request slots (requestId != -1) it asks FUN_00403920(requestId, charId) whether the request's requirement is to defeat that enemy (requirement kind 1: the char id is value.item.id) and, when it holds, increments the slot's progress (capped at 0x7d00); the only caller is btlActionInitStateDead (btlAction.c:7155) with the dead enemy's char id, right before the enemy rewards; fclShopRequestRequirementMet (kind 1) tests progress >= count; never ran in the traces
 datCalcUnitHasItem 00300700 inferred inferred: enemy -> 0, else datGetItemCount(unit->id, itemId) > 0; battle.c passes 0xfc8 = ITEM_PLUME_OF_DUSK (itemIds.h 4040); ran 56 flips (battle end)
 datCalcPcHasEquipmentEffect 00300750 inferred inferred: pc id form (asserts pcId < PC_MAX): true when the effect equals the effect of the pc's worn weapon, armor or boots; the static inline datCalcUnitHasEquipmentEffect wraps it; ran 26,625 calls
@@ -6051,3 +5976,145 @@ datCalcRollStumbleOnMiss 0030b210 inferred inferred: rolls whether the attacker 
 datUnitIsGenusDefeated 002ff790 inferred inferred: enemy group: 0 when any of its six units has an id and is alive, else the single unit's state (datCalcIsDead based); ran 64,000 flips (the battle turn timers)
 btlActionAnyTargetResultHasStumble 002d5e10 inferred inferred: result flag 4 (the attacker stumbles after missing the target, set by datCalcRollStumbleOnMiss) over the targets of an action; the callers (btlAction.c 2449 / 2509, btlVoice.c 2388 / 5820 / 7033) pick reach move 0xb instead of 4 (the stumbling approach); sibling of btlActionAnyTargetResultHasDownStatus
 btlActionHasKnockdownOrStumble 0028a3e0 inferred inferred: enemy action: any result with flag 4 (the enemy attacker stumbled after a miss, datCalcRollStumbleOnMiss); party action: a target is knocked down; the caller stores it as action->flags |= 8, which gates the roundup check
+gFclCombineContext 007ce684 inferred inferred: NmContext handle of the fusion screen: fclCombineCreateContext creates it with the sequence handler fclCombineUpdateSequence (state block 0xe0) and every fusion screen function reads its FclCombineMain through it; the retail task strings 'fclCombine'/'fclCombineDraw'/'fclCombineDraw2' name the module (the bank is the file name of the real bank manager, not of this screen)
+sFclCombineLoadNodeDesc 006a4620 debug-string node descriptor whose key is the string "LOAD" (NmNodeDesc.key at +0x14, hashed into NmObject.hash) of the fusion screen's load node (workSize 0x10)
+fclCombineGetContext 003d02e0 inferred inferred: returns gFclCombineContext; the pickers reach the screen work through it (called 8/4/8 times in the vfuse/vcomp/vspec routes)
+fclCombineStart 003d02f0 inferred inferred: script entry (0040d410 mode 7) that only calls 003d0310; parallel of fclShopStart (003e0700, the mode-dispatching script entry): rename for the Start/Create pair
+fclCombineUpdateTask 003d03c0 inferred inferred: update callback of the 'fclCombine' task (literal in 003d0310); returns -1 when 003d0610 reports the screen gone
+fclCombineUpdateDrawTask 003d0400 inferred inferred: callback of 'fclCombineDraw': 003d21d0 (nm draw pass), sets FclCombineMain.flags|=2, walks the panel stream with 003d1df0, clears the bit
+fclCombineUpdateDraw2Task 003d0470 inferred inferred: callback of 'fclCombineDraw2': panel stream walk with flag bit 2 clear (modes 0-1 backdrop only)
+fclCombineCreateContext 003d04d0 inferred inferred: if gFclCombineContext==0: 003c5180(handler 003d2200, 0xe0), state=1, panel stream, stock slots: creates the sequence context
+fclCombineDestroy 003d0560 inferred inferred: frees package/message/result CDVD requests, panel stream, context; sets gFclCombineContext=0 (script end command, mode 7)
+fclCombineIsActive 003d0600 inferred inferred: return gFclCombineContext != 0
+fclCombineUpdateContext 003d0610 inferred inferred: 003c5490 = nm sequence tick (runs handler; returns 1 one tick after the handler returned nonzero, clearing the lists); on 1 frees resources like 003d0560; ticks + destroys-when-finished: 'UpdateContext' is acceptable (shop twin 003e0bc0 is identical)
+fclCombinePlayScreenPanel 003d06d0 inferred inferred: 10 (preset,phase) motions from the retail table 006a43e0 applied with fclPanelStreamStartPanel + ApplyRecord to the screen's stream; same macros as shop 003e0c20
+fclCombineDrawScreenPanel 003d1df0 inferred inferred: visitor of fclPanelStreamForEach over the screen's stream: switch on panel id: backdrop sprites 95/25/96 when FclCombineMain flag 2 clear, header sprites 0/1, button-hint pairs {9,10,8} when flag 2 set (retail table 006a4610)
+fclCombineDrawContext 003d21d0 inferred inferred: 003c5760(gFclCombineContext) = nm draw pass over the context's nodes; twin of 003e6d40
+fclCombineUpdateSequence 003d2200 inferred inferred: NmSeq handler (003c5180 arg): states 1-17: load node, messages, ROOT menu loop, spread preview message (13), SPREAD node, HELP node; returns 1 at state 2
+fclCombineLoadNodeStart 003d25c0 inferred inferred: node kind 6 from the descriptor with key 'LOAD' (0x44414f4c at 006a4620, workSize 0x10), nodes[5]
+fclCombineLoadNodeTakeResult 003d2640 inferred inferred: poll of nodes[5]: -1 until object flag 8, then returns work->result and forgets the node
+fclCombineLoadNodeInit 003d26c0 inferred inferred: descriptor 006a4620 slot 0: clears work flags/unk_08/unk_0c (phase, step)
+fclCombineLoadNodeDestroy 003d2710 inferred inferred: descriptor slot 1: only 003c5470(node), nothing else
+fclCombineLoadNodeUpdate 003d2740 inferred inferred: descriptor slot 2: six-step schedule sFclCombineLoadSteps (006a4380: fcl_combine.pak, sprite pack, psStatusStart, msg_combine.bmd, title, battle/result/brp_base.bin), phase 0 start / phase 1 poll
+fclCombineLoadNodeDraw 003d2c00 inferred inferred: descriptor slot 3, returns 0
+fclCombineRootNodeStart 003d2c10 inferred inferred: node kind 1 from descriptor 006a46b0 (key 'ROOT', 0x544f4f52, workSize 0xc), nodes[0], panel presets 4/10
+fclCombineRootNodeTakeResult 003d2ce0 inferred inferred: poll of nodes[0]; on finish panel preset 4 phase 1; returns work result 0-6 (state 9 switch)
+fclCombineRootNodeInit 003d2d80 inferred inferred: descriptor 006a46b0 slot 0: stores fclCombineRootListStart() (RootList node work pointer address)
+fclCombineRootNodeDestroy 003d2dd0 inferred inferred: descriptor slot 1: empty finish
+fclCombineRootNodeUpdate 003d2e00 inferred inferred: descriptor slot 2: waits RootList done / confirm (result = id-1) / cancel (result 6)
+fclCombineRootNodeDraw 003d2ef0 inferred inferred: descriptor slot 3, returns 0
+fclCombineRootListPollConfirm 003d3050 inferred inferred: 003c6c50 = confirmed entry; waits for arc; stores selectedSpreadEntry; sound 1; returns entry id
+fclCombineRootListPollCancel 003d3170 inferred inferred: 003c6c80 = cancel pressed; arc swing to end entry; sound 2; closes list; returns 1
+fclCombineRootListNodeInit 003d32e0 inferred inferred: descriptor 006a46e0 slot 0: the seven retail labels, FLG_FUSION_MULTI_UNLOCKED gating of CROSS/PENTAGON/HEXAGON via 003d84c0, command list + arc
+fclCombineRootListNodeDestroy 003d35c0 inferred inferred: descriptor slot 1: arc destroy, stream destroy, list destroy
+fclCombineRootListNodeUpdate 003d3620 inferred inferred: descriptor slot 2: ticks stream and arc, state 3 + arc settled -> end; sounds 0/5
+fclCombineRootListNodeDraw 003d3b00 inferred inferred: descriptor slot 3: arc draw, selected item, stream visitor 003d38b0
+fclCombineSpreadNodeStart 003d3b70 inferred inferred: node kind 2 from descriptor 006a4870 (key 'SPREAD' 0x45525053 0x4441, workSize 0x410), nodes[1], work->spread
+fclCombineSpreadNodeTakeResult 003d3c20 inferred inferred: poll of nodes[1] returning first work word
+fclCombineSpreadNodeInit 003d3ca0 inferred inferred: descriptor 006a4870 slot 0: state=1
+fclCombineSpreadNodeDestroy 003d3cd0 inferred inferred: descriptor slot 1: panel preset 0 phase 1
+fclCombineSpreadNodeUpdate 003d3d20 inferred inferred: descriptor slot 2: 39-state session; message ids 14/15 (accident/Wild Card), 6/5 (Heart Item), 16, arrival line, 7/10/8/9 (Social Link EXP), 11; FLG_FUSION_HEART_ITEM_EXPLAINED guards record 16; quirk about flag 0x80 verified (set only at fclCombineList.c:570 in the ingredient picker, copied only in state 6 branch; recipe picker rolls RollAccident(2) = never)
+fclCombineSpreadNodeDraw 003d4c80 inferred inferred: descriptor slot 3: picker draw of work->deck
+fclCombineBuildEffectSummary 003d4cd0 inferred inferred: memset(out,0,0x18); flags bit0 = accident, spread, result id (deck->fusion.persona.id), ingredient ids: feeds 00417160
+fclCombineHelpNodeStart 003d4de0 inferred inferred: node kind 4 from descriptor 006a48a0 (key 'HELP' 0x504c4548, workSize 0xc), nodes[3], panel preset 7
+fclCombineHelpNodeTakeResult 003d4e90 inferred inferred: poll of nodes[3]; panel preset 7 phase 1 on finish
+fclCombineHelpNodeInit 003d4f30 inferred inferred: descriptor 006a48a0 slot 0: 0040c6f0(0) = row menu with the nine topics (table 006a5390[0] read from ELF: 'Fusion basics'..'Item bearing', messageId 59-67)
+fclCombineHelpNodeDestroy 003d4f90 inferred inferred: descriptor slot 1: 0040c9a0 row menu destroy, preset 0 out
+fclCombineHelpNodeUpdate 003d4ff0 inferred inferred: descriptor slot 2: flag states 0-6; in state 5 opens selected->row->messageId (59-67)
+fclCombineHelpNodeDraw 003d53e0 inferred inferred: descriptor slot 3: 0040cad0 draw
+fclCombineMatchRecipe 003d5510 inferred inferred: per recipe entry finds an unused stock slot by id (or arcana when category bit), match->flags|=1 when required entry missing or too few
+fclCombineMatchRecipeByIndex 003d5730 inferred inferred: recipe = sFclRecipeSets[spread].recipes[index]; 0 unless result allowed; memset match, MatchRecipe
+fclCombineGetSpreadName 003d5850 inferred inferred: returns 'Cross Spread'/'Pentagon Spread'/'Hexagon Spread' by index; used as string 0 of record 13 (state 10)
+fclCombineGetSocialLinkName 003d58a0 inferred inferred: 003c3f80(link) indexes table 006a38e0 (30 names read from ELF: 'Student Council', 'Old Couple', 'Yukari Takeba'...): the link's NAME; used as string 0 of records 7/9/10 ('The <name> Social Link ...')
+fclCombineCalcSocialLinkBonusExp 003d58c0 inferred inferred: ((lvl + link/2.5 + 1)^3 - lvl^3) * 1.4 * (3.1 - 0.019 lvl) + 15 with link = datGetSocialLinkLevel; shown as record 8's number
+fclCombineMatchMaterials 003d5a40 inferred inferred: id/arcana match over an id array returning used mask + matched count; requiredMaterials param unused
+fclCombineIsResultAllowed 003d5bb0 inferred inferred: sFclCombineRules (67 rows flag/persona/bits): bit1 requires flag, bit2 allows when flag set; 1 for unlisted personas
+fclCombineGetSkillRankMap 003d5c90 inferred inferred: 0017d800 (datGetScenarioMode) selects Answer/Journey table of 624 skill-rank bytes (Agi 1, Maragi 2, Agilao 3...); caller brp_seq.c:1054 and the inheritance weight use it
+fclCombineFillStockSlots 003d5cd0 inferred inferred: clears 12 slots then fills one per owned persona (datPersonaGetHeroPersona); returns count; OUT-parameter fill: 'Fill' is the right verb (fclShopFillStockSnapshot family)
+fclCombineGetSocialLinkPromptMessage 003d5dc0 inferred inferred: table 006a53b0 read from ELF = {78,68..77} (source spells 'N','D'..'M'); indexed by Social Link level of the persona's arcana; result = 003c7430 record (68-77/78 decoded text matches 'level 1..10' / 'yet to establish')
+fclCombineGetTriangleArcana 003d5e60 inferred inferred: sorts 3 personas by level (arcana tie), pair tables 006a58e9 then 006a5ad9: triangle result arcana
+fclCombineFuseSpecial 003d6200 inferred inferred: scan of sFclRecipeSets[spread]: id/arcana match + allowed -> datPersonaInit + recipe skills, returns arcana
+fclCombineFuseNormal 003d64a0 inferred inferred: 2-way special recipe -> 2; arcana pair table 006a56b9; level (b1+b2)/2+1; same arcana -> Below picker else Above
+fclCombineFuseTriangle 003d6740 inferred inferred: 3-way special recipe -> 2; 003d5e60 arcana; level (b1+b2+b3)/3+5; Above picker
+fclCombineFuse 003d6910 inferred inferred: dispatch kind 0 Normal / 1 Triangle / default FuseSpecial (result 2), then 00176ac0 stat contribution
+fclCombineBuildResult 003d6ae0 inferred inferred: memset result, Fuse, flags 4 special / 2 above hero level, skill inheritance, stat gain + inherited skills vs before-copy
+fclCombineRollAccident 003d6c90 inferred inferred: accidentMode 0: 64/4096 (6/36 under flag 0xbdd), 1: 32/1024 (3/9), 2: roll range 0 (never); the caller passes 0 normal, 1 triangle, 2 when fusion.flags&4 (special)
+fclCombineMakeAccidentPersona 003d6f80 inferred inferred: random arcana 2..20 (roll 19 + 2), target level hero-10..hero+1, loops while owned or equals base; not run in routes
+fclCombineRollWildCard 003d7180 inferred inferred: (RpRandom % 0xffff) * 1000 / 0xffff < 500: 50% roll; arg unused; caller picks Wild Card (flags 0x40|0x80) vs accident persona
+fclCombineMakeWildCard 003d71d0 inferred inferred: Below picker arcana 1 (ARCANA_FOOL) at hero level+3, rejects owned/base, carries skills
+fclCombineRollHeartItem 003d72f0 inferred inferred: chance = table[id].heartItemChance * moonScale[phase]/100 vs d100 roll, flags|=4 (PERSONA_FLAG_HEART_ITEM, datPersona.c:1392 reads it); second per-mille roll vs one-row table (id 0, 1000) -> flag 8 always set in practice; moon scale 200 at phases 0,13-15,28-29 verified from ELF
+fclCombineGetArrivalMessage 003d74b0 inferred inferred: table 006a5630 = 38 words 21..58 read from ELF; index gPersonaTable[id].arrivalLine; record 21+ decoded as 'I am <persona>...' arrival lines; second caller (via dat0017d790) brp_birth.c:367
+fclCombineInheritSkills 003d74f0 inferred inferred: collects ingredient skills the result lacks, weight = sFclCombineSkillWeights[unk_0a][attr]*10/rank, weighted random pick of 'count' skills limited by free slots
+fclCombinePickResultAbove 003d7ac0 inferred inferred: arcana filter, fusable (flags bits 1,2 clear), allowed; lowest baseLevel >= level not in id list, else highest if below
+fclCombinePickResultBelow 003d7da0 inferred inferred: same scan: highest baseLevel <= level not in id list, else highest if below
+fclCombineCommitResult 003d8080 inferred inferred: 00174b40 removes every ingredient, 00174e20 slot + memcpy result, re-equip: HELP000 'Personas that are fused are lost forever'
+fclCombineIsResultOwned 003d8230 inferred inferred: datPersonaGetHeroPersonaById(result id) != NULL; ConfirmUpdate opens record 4 when true
+fclCombineGetNormalPartnerMask 003d8260 inferred inferred: bit i set when FuseNormal(slot i, slot index) succeeds
+fclCombineGetTrianglePartnerMask 003d8370 inferred inferred: bit i set when fclCombineFuseTriangle(slot i, B, C) succeeds for the two chosen slots B and C
+fclCombineHasUnlockedRecipe 003d84c0 inferred inferred: loops recipes of the spread: any result allowed -> 1 (stock ids collected but unused)
+fclCombineHasCompleteRecipe 003d8630 inferred inferred: loops recipes: complete match via MatchMaterials + allowed -> 1; state 6 uses it for record 12
+fclCombineGetRecipeCount 003d8830 inferred inferred: sFclRecipeSets[spread].count
+fclCombineListPlayPanelGroup 003d8850 inferred inferred: switch on command 0..28 playing fclCombineListStartPanel start/leave presets for row streams or the list stream; mode 0 in / 1 out
+fclRowMenuPlayPanel 003d9820 inferred inferred: plays 8 preset panels of the row menu (FclShopResultTask, mode table 006a5390) via fclRowMenuStartPanel; callers only in fclShopMisc.c row-menu code; depends on the fclRowMenu family of w2-fclshop
+fclCombineListItemExit 003d9c90 inferred inferred: exit callback registered with 003c5f40 by both row builders; fclPanelStreamDestroy(work->list); no return value
+fclCombineListBuildIngredientRows 003d9cc0 inferred inferred: one 0x8c row per slot (12) + empty rows to stock capacity; mode 0 stores partner mask; installs 5 callbacks; state 3
+fclCombineListBuildRecipeRows 003d9ea0 inferred inferred: per recipe: fclCombineMatchRecipeByIndex match into the row; when the match flag 1 (incomplete) fclCombineFuse over the matched personas (yields zero in practice: the recipe branch of the draw then shows '?' tiles)
+fclCombineListCreateIngredientList 003da0c0 inferred inferred: kind 0/1 -> capacity 2/3 (assert otherwise); list ctx, work init, rows, panel groups, hint preset 5; caller state 1 for spreads 0-1
+fclCombineListSetPartnerMasks 003da2a0 inferred inferred: for every row except the first picked: data->partnerMask = fclCombineFuseTriangle partner mask(slots, firstRow, row)
+fclCombineListDestroy 003da3a0 inferred inferred: fclPanelStreamDestroy(result) + 003c5a20(list): destroy picker
+fclCombineListGetPicked 003da3e0 inferred inferred: values[index] (NULL past capacity); inline-style getter
+fclCombineListFindPicked 003da470 inferred inferred: returns value if among values[0..used) else 0
+fclCombineListPreviewResults 003da570 inferred inferred: for every row not yet picked: inputs = picked + row -> BuildResult into the row's fusion; picked rows zeroed
+fclCombineListUpdateIngredientList 003da700 inferred inferred: states 3-7: pick / unpick / detail / confirm (003ddb90/003ddd20) / result roll: accidentMode, RollAccident, RollWildCard (0x40|0x80), MakeAccidentPersona (0x40), RollHeartItem; returns 1/2/0
+fclCombineListUpdateCallback 003db5e0 inferred inferred: updateCallback (003c5e80): ticks result stream and every row stream
+fclCombineListDrawPanel 003db650 inferred inferred: visitor of the picker's stream: panel ids 4,5,6,... frames, count bar, hero panel, picked cards
+fclCombineListDrawCallback 003dc210 inferred inferred: drawCallback (003c5e20) of the ingredient list: stream pass 1, rows (003c4e70), stream pass 2 with flag 0x10000
+fclCombineListDrawStockRow 003dc2d0 inferred inferred: row panel 0 part: arcana card sprite 0x25, name, level, icon 0x24
+fclCombineListDrawRecipeRow 003dc700 inferred inferred: per ingredient position: persona (card/name/level) or required persona name dimmed (recipe->requirements.entries[i].id)
+fclCombineListDrawSlotMask 003dca10 inferred inferred: 12 dots: sprite 0x2a/0x2b by partnerMask bit, 0x2d past stock capacity (mask verified in the draw)
+fclCombineListDrawResult 003dcc90 inferred inferred: fusion.persona drawn (card 0x39, name, level) or recipe result / '?' tiles when preview flag 1 and not flag 2
+fclCombineListDrawRowPanel 003dd260 inferred inferred: visitor of a row's stream: panel ids 0,1,2,3,7,8,11 dispatch to the row parts
+fclCombineListItemCallback 003dd800 inferred inferred: item callback (003c5ee0): draw record flags 1 cursor, 2 unavailable; walks the row stream with 003dd260
+fclCombineListShowDetail 003dd9e0 inferred inferred: sets flag 0x20, psStatusSetStateON(4,8), shows the cursor row's persona detail
+fclCombineListPollDetailClose 003dda80 inferred inferred: returns 1 on CIRCLE press, clearing flag 0x20
+fclCombineListRefreshDetail 003ddb00 inferred inferred: when flag 0x20 refreshes the status panel with the cursor persona (called from the draw)
+fclCombineConfirmInit 003ddb90 inferred inferred: FclSelection init: choice list, result entry, fusion copy, status panel, Social Link bonus exp
+fclCombineConfirmUpdate 003ddd20 inferred inferred: states: record 3 (level too high, fusion.flags&2), 4 (owned), 2 (never), else 003d5dc0 prompt + 003c74e0(0) Yes/No; L1/R1/CROSS/CIRCLE; returns 1 accepted / 2 refused
+fclCombineConfirmRefresh 003de160 inferred inferred: keeps the status panel on the browsed entry; greys when flags 2|8
+fclCombineListCreateRecipeList 003de290 inferred inferred: state 2/3/4 -> capacity 4/5/6; asserts otherwise; builds recipe rows; hint preset 6
+fclCombineListUpdateRecipeList 003de470 inferred inferred: recipe picker states; RollAccident(2) = never; MakeAccidentPersona branch dead; returns 1/2/0
+fclCombineListCopyRecipeIngredients 003deb20 inferred inferred: cursor row selection_values[0..capacity) -> work->values, used = capacity
+fclCombineListRecipeDrawCallback 003deb80 inferred inferred: draw callback twin of 003dc210 for the recipe picker
+fclCombineListRecipeItemCallback 003dec00 inferred inferred: item callback twin of 003dd800 for the recipe picker
+fclCombineArcDraw 003deda0 inferred inferred: draws items from both ends toward the selected, then the selected last
+fclCombineArcSwingToSelected 003def80 inferred inferred: every settled item restarted with preset 1 toward the selected item's angle, alpha to 0: callers fclCombineRootListPollConfirm/PollCancel
+fclCombineArcStartItemMotion 003df220 inferred inferred: preset 0 at (320,504) alpha 0 -> radius 464 at direction, alpha 255; preset 1 swing to direction fading to 0
+fclCombineArcDrawItem 003dfae0 inferred inferred: ring plate sprite 2, icon sprites 3/5-7, card sprite 4 when selected except ids 6/7; scale 1.48
+fclCombineListGetPanelPreset 003e0080 inferred inferred: 22x2 preset table (row=panel id, column=phase, flags=delay)
+fclCombineListStartPanel 003e0260 inferred inferred: preset + find-or-create + ApplyRecord (picker version)
+fclShopStart 003e0700 inferred inferred: script entry: modes 0,1,2,4 -> adminiChangeSeq(7=ADMINI_SEQ_FACILITY), others fclShopCreateTasks; callers 0040d410
+fclShopUpdateTask 003e0830 inferred inferred: task update: stops when 003e0bc0 returns 1
+fclShopUpdateDrawTask 003e0870 inferred inferred: callback 'fclShopDraw': shop draw pass, FclShopMain.flags|=0x20, stream visitor 003e6400
+fclShopUpdateDraw2Task 003e08e0 inferred inferred: callback 'fclShopDraw2': same visitor without bit 0x20
+fclShopGetContext 003e0940 inferred inferred: returns gFclShopContext
+fclShopCreateContext 003e0950 inferred inferred: prints 'SHOP TYPE%d' + literal 'fclShop.c' 0x1a9: creates gFclShopContext (handler 003e6e80, work 0x9c)
+fclShopReleaseResources 003e0a10 inferred inferred: resets date HUD flag 0x121f, per mode MT_Scene_Destroy / message handles 8,9, CDVD handles, stream destroy
+fclShopDestroy 003e0b70 inferred inferred: 003e0a10 + 003c5220 + clear context
+fclShopIsActive 003e0bb0 inferred inferred: gFclShopContext != 0
+fclShopUpdateContext 003e0bc0 inferred inferred: 003c5490 tick; on finish release + destroy: twin of 003d0610
+fclShopPlayScreenPanel 003e0c20 inferred inferred: 18x2 table 006a6b20 motions into the shop stream; same macros as 003d06d0
+fclShopDrawScreenPanel 003e6400 inferred inferred: visitor of the shop stream: backdrops 0/1, money panels 2/3 with 003eed50 yen number, button-hint tables per shop type
+fclShopDrawContext 003e6d40 inferred inferred: 003c5760(gFclShopContext)
+fclShopCreateTasks 003e0780 inferred inferred: fclShopCreateContext context + kwlnTaskCreate 'fclShop'/'fclShopDraw'/'fclShopDraw2'; callers adminiSeqCallFacility, fclShopStart; the Tasks suffix because P4's fclShopCreate (0x002BDB50) is a different, larger function (name_truth p4-body: 176 vs 848 bytes) and this one only creates the context and its three tasks
+fclCombineCreateTasks 003d0310 inferred inferred: creates the context (fclCombineCreateContext) + three kwlnTaskCreate calls with the literal names 'fclCombine'/'fclCombineDraw'/'fclCombineDraw2'; parallel of fclShopCreateTasks (context + 'fclShop'/'fclShopDraw'/'fclShopDraw2'); named Tasks like its shop twin because P4's fclShopCreate (0x002BDB50) is a different function
+fclPanelStreamApplyRecord 003df100 inferred inferred: ApplyRecord: field08..field1a map to x,y,endX,endY,angle,endAngle,alpha,endAlpha,delay,moveFrames (verified line by line); -0x8000 keeps current
+fclPanelStreamStepNode 003df4a0 inferred inferred: node step: phases 1,2/4,3/5,6 (verified switch); sin ease for x/y/angle, linear alpha
+fclPanelStreamCreate 003dfeb0 inferred inferred: 003c44d0(8,..., step fclPanelStreamStepNode): stream = {list ctx, owner work}
+fclPanelStreamDestroy 003dff00 inferred inferred: 003c45f0(stream->list)
+fclPanelStreamIsSettled 003dff30 inferred inferred: every node has flag 4
+fclPanelStreamFind 003dff80 inferred inferred: node with panelId == value
+fclPanelStreamStartPanel 003dffc0 inferred inferred: find-or-create node for panel id, phase=1, clear flag 4
+fclRowMenuStartPanel 003e0330 inferred inferred: 8x2 preset table; callers only fclRowMenuPlayPanel; row menu family of w2-fclshop
+fclShopPartyListStartPanel 003e04e0 inferred inferred: 4x2 preset table; ALL 11 call sites are in fclShopMisc.c party-list code (7008-7072): shop party list; module word should follow w2-fclshop's fclShopPartyList*
+fclPanelStreamUpdate 003e0650 inferred inferred: 003c4e70(stream->list): tick
+fclPanelStreamForEach 003e0680 inferred inferred: callback(stream, payload, context) for every node
