@@ -12,7 +12,7 @@
 #include "Kosaka/k_lbox.h"
 #include "rwEngineCalls.h"
 
-extern KwlnTask* sdkLboxCreate(KwlnTask* parent, u32 width, u32 height);
+extern KwlnTask* sdkLboxCreate(KwlnTask* parent, u32 x, u32 y);
 extern void* sdkLboxGetValuePtr(KwlnTask* task, u32 index);
 
 extern const char sColorBoxTaskName[];
@@ -193,23 +193,23 @@ void* K_Draw_UpdateColorBoxTask(KwlnTask* task)
     {
     case 0:
         work->renderTask = sdkLboxCreate(task, 0x100, 200);
-        func_001a4110(work->renderTask,
-                      func_001a3f20(work->renderTask,
+        sdkLboxSetEntryInt(work->renderTask,
+                      sdkLboxAddEntry(work->renderTask,
                                     "RED"),
                       work->color[0], 0, 0xff, 0);
-        func_001a4110(work->renderTask,
-                      func_001a3f20(work->renderTask,
+        sdkLboxSetEntryInt(work->renderTask,
+                      sdkLboxAddEntry(work->renderTask,
                                     "GREEN"),
                       work->color[1], 0, 0xff, 0);
-        func_001a4110(work->renderTask,
-                      func_001a3f20(work->renderTask,
+        sdkLboxSetEntryInt(work->renderTask,
+                      sdkLboxAddEntry(work->renderTask,
                                     "BLUE"),
                       work->color[2], 0, 0xff, 0);
-        func_001a4110(work->renderTask,
-                      func_001a3f20(work->renderTask,
+        sdkLboxSetEntryInt(work->renderTask,
+                      sdkLboxAddEntry(work->renderTask,
                                     "ALPHA"),
                       work->color[3], 0, 0xff, 0);
-        func_001a3bf0(work->renderTask, 1);
+        sdkLboxSetRequest(work->renderTask, 1);
         work->state++;
         break;
     case 1:

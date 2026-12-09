@@ -787,7 +787,7 @@ u32 scrComuAdvanceRankUpSequence(void)
     para0 = scrGetIntPara(0);
     para1 = scrGetIntPara(1);
     if (scrGetCmdTimer() == 0) {
-        sRankUpMessageTask = FUN_003a2090(NULL, para0, para1, 0x400);
+        sRankUpMessageTask = evtCardEffectCreateTask(NULL, para0, para1, 0x400);
     } else {
         if (kwlnTaskExists(sRankUpMessageTask) == 0) {
             sRankUpMessageTask = NULL;
@@ -932,14 +932,14 @@ s32 FUN_00360ed0(EvtChildNode* child)
     s32 bankOffset;
 
     bankOffset = 0;
-    if (FUN_0036f500(child->kind) == 0) {
+    if (evtNodeKindHasConditionColumn(child->kind) == 0) {
         return 1;
     }
     switch (child->area.source) {
     case 0:
         return 1;
     case 1:
-        return child->area.expected == FUN_0038d6f0(child->area.key);
+        return child->area.expected == evtGetCutFlag(child->area.key);
     case 2:
         if (child->area.bank >= 3) {
             return 0;
@@ -981,8 +981,8 @@ s32 FUN_00360ed0(EvtChildNode* child)
 // FUN_00361050
 void evtWorkSetJumpFrame(EvtEventWork* work, u32 frame)
 {
-    work->value28 = frame;
-    work->flag24 = 1;
+    work->jumpFrame = frame;
+    work->jumpPending = 1;
 }
 
 /* Resets the event main task's work block (limit 0x21c frames) while keeping the debug menu's window slots. */
@@ -1079,7 +1079,7 @@ void FUN_00361070(EvtEventWork* work)
 
 // W295: the "call-argument setup order" here was fixable: retail loads the lh
 // (arg3) before the stack fills and the lhu (arg1) last - two volatile-ordered
-// temps reproduce it (same lever as FUN_00364470).
+// temps reproduce it (same lever as evtUnitUpdateRotChange).
 
 
 /* W367 pragma probe: opt_common_subs off nd 296 -> 280; on nd 296; object 512/528. */

@@ -52,9 +52,9 @@ KwlnTask* func_001ba5f0(KwlnTask* parentTask, u16 majorId, u16 minorId,
 typedef struct
 {
     u8 unused[0x0c];
-    s32 eventId;     // 0x0c. Event id: func_001ba5f0's param eventId, FUN_00397ec0's eventId
-    s32 variantId;   // 0x10. Variant id: FUN_00397ec0's variantId
-    s32 subVariantId; // 0x14. Sub-variant id: FUN_00397ec0's subVariantId
+    s32 eventId;     // 0x0c. Event id: func_001ba5f0's param eventId, evtPMFileReaderCreateTask's eventId
+    s32 variantId;   // 0x10. Variant id: evtPMFileReaderCreateTask's variantId
+    s32 subVariantId; // 0x14. Sub-variant id: evtPMFileReaderCreateTask's subVariantId
 } SeqField2;
 
 // FUN_001b77b0

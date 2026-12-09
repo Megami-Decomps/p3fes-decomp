@@ -78,7 +78,7 @@ s32 K_VPad_IsRequestLoaded(void* request);
 void K_VPad_DestroyRequest(void* request);
 void Vpad_BuildRotatedQuad(RwV3d* vertices, const RwV3d* translation, f32 width, f32 depth, f32 angle);
 void K_VPad_ReleaseFieldBuffer(void);
-void func_001e2430(void);
+void K_VPad_BuildFieldEditorNodes(void);
 void func_001e2930(s32 enabled);
 void func_001e2b10(s32 enabled);
 void* K_VPad_CreateCreateNpcTask(void* parent);

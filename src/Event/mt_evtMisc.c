@@ -52,15 +52,15 @@ extern MtEvtWeightEntry DAT_009589e0[];
 extern EvtChildNode gEvtEaseClipboard; // the child copied by FUN_0038a140
 extern EvtRecordTable gEvtChildTemplateTable[];
 enum { EVT_POOL_MISC = 12 };
+enum { EVT_CUT_FLAG_FIRST_SCR_INT = 200 }; /* the ten cut flags are the script memory ints 200..209 (retail 'initial cutflag[%d]') */
 extern void FUN_00359380(f32 param_1,void *param_2,int param_3);
 extern int func_0031b680(u16 param_1,u16 param_2,u32 *param_3,int *param_4);
 extern u32 MT_Scene_SetResActive(int param_1,int param_2);
-extern EvtMenuData *PTR_DAT_007cca5c; // layout data: ten value slots at 0x320
 extern u32 iGpffffb920;
 extern u32 gEvtEaseClipboardKind;
 
 f32 evtCommandParamF32(s32 param);
-u32 FUN_00397580(EvtEventWork* work, s32 subIndex, u16* outValue);
+u32 evtCutinGetSequenceValue(EvtEventWork* work, s32 subIndex, u16* outValue);
 void FUN_0038b140(EvtLightBurst *burst);
   // Residual: this body is the goto structure rewritten as if/else, with the aliases
   // and every field typed. What is left (nd 126) is block order: retail lays the
@@ -68,7 +68,7 @@ void FUN_0038b140(EvtLightBurst *burst);
   // b210's choice for both `search == 0` and the `from == 0 && to == 0` arms.
 struct EvtMiscWork;
 struct Resrc;
-void FUN_0038cc10(struct EvtMiscWork *work, struct Resrc *resource, struct Resrc *source);
+void evtApplyLightSlotToResource(struct EvtMiscWork *work, struct Resrc *resource, struct Resrc *sourceResource);
 int FUN_003952c0();
 s32 func_0031b680(u16 type, u16 id, u32 *visible, s32 *state);
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
@@ -79,7 +79,7 @@ extern SceneLightSlot gSceneLightSlots[];
 #pragma push
 #pragma auto_inline on
 // FUN_00386AE0
-void* FUN_00386ae0(s32 size, s32 pool)
+void* evtAllocPooled(s32 size, s32 pool)
 {
     void* ptr;
 
@@ -87,14 +87,14 @@ void* FUN_00386ae0(s32 size, s32 pool)
     if (ptr == NULL) {
         K_Assert("mt_evtMisc.c", 0x3b);
     }
-    FUN_00386c40(pool, size);
+    evtPoolBytesAdd(pool, size);
     return ptr;
 }
 #pragma pop
 
 
 // FUN_00386B70
-void FUN_00386b70(void* ptr, s32 pool, s32 size)
+void evtFreePooled(void* ptr, s32 pool, s32 size)
 {
     RwFree(ptr);
     if (pool < 13 && pool >= 0 && pool != 9) {
@@ -114,7 +114,7 @@ void FUN_00386b70(void* ptr, s32 pool, s32 size)
 
 
 // FUN_00386C40
-void FUN_00386c40(s32 pool, s32 size)
+void evtPoolBytesAdd(s32 pool, s32 size)
 {
     if (pool < 13 && pool >= 0) {
         switch (pool) {
@@ -170,14 +170,14 @@ void FUN_00386d50(EvtEventWork *work)
 
 
 // FUN_00386e10
-u32 FUN_00386e10(EvtEventWork* work)
+u32 evtGetMajorNo(EvtEventWork* work)
 {
     return work->slots.load.majorNo;
 }
 
 
 // FUN_00386E20
-void FUN_00386e20(EvtEventWork* work, u32 majorNo)
+void evtSetMajorNo(EvtEventWork* work, u32 majorNo)
 {
     work->slots.load.majorNo = majorNo;
     gEvtMajorNo = majorNo;
@@ -185,14 +185,14 @@ void FUN_00386e20(EvtEventWork* work, u32 majorNo)
 
 
 // FUN_00386e30
-u32 FUN_00386e30(EvtEventWork* work)
+u32 evtGetMinorNo(EvtEventWork* work)
 {
     return work->slots.load.minorNo;
 }
 
 
 // FUN_00386E40
-void FUN_00386e40(EvtEventWork* work, u32 minorNo)
+void evtSetMinorNo(EvtEventWork* work, u32 minorNo)
 {
     work->slots.load.minorNo = minorNo;
     gEvtMinorNo = minorNo;
@@ -226,8 +226,9 @@ void FUN_00386e50(void)
 }
 
 
+/* Draws a flat-coloured 2D rectangle. */
 // FUN_00386F70
-void FUN_00386f70(float depth,RwV2d *origin,RwV2d *size,RwRGBA *colorValue)
+void evtDrawRect2D(float depth,RwV2d *origin,RwV2d *size,RwRGBA *colorValue)
 {
   RwIm2DVertex vertices[6];
   RwRGBA color;
@@ -315,8 +316,9 @@ void FUN_00386f70(float depth,RwV2d *origin,RwV2d *size,RwRGBA *colorValue)
 }
 
 
+/* Draws a textured 2D quad from four corner points and uv pairs. */
 // FUN_003877C0
-void FUN_003877c0(RwV2d* positions, RwV2d* uv, RwTexture* texture, RwRGBA* colorValue, f32 depth, f32 scale)
+void evtDrawTexturedQuad2D(RwV2d* corners, RwV2d* uv, RwTexture* texture, RwRGBA* colorValue, f32 depth, f32 scale)
 {
     RwIm2DVertex vertices[6];
     RwV2d corner[4];
@@ -328,7 +330,7 @@ void FUN_003877c0(RwV2d* positions, RwV2d* uv, RwTexture* texture, RwRGBA* color
     EvtRenderFrame* camera;
 
     for (i = 0; i < 4; i++) {
-        corner[i] = positions[i];
+        corner[i] = corners[i];
         texCoord[i] = uv[i];
     }
     color = *colorValue;
@@ -414,8 +416,9 @@ void FUN_003877c0(RwV2d* positions, RwV2d* uv, RwTexture* texture, RwRGBA* color
 }
 
 
+/* Draws a textured 2D rectangle (rotated about its centre) with a blend mode. */
 // FUN_00388000
-void FUN_00388000(f32* position, f32* size, f32* uv0, f32* uv1, u32* texture, RwRGBA* colorValue, f32 depth, f32 angle, u32 mode)
+void evtDrawTexturedRect2D(f32* position, f32* size, f32* uv0, f32* uv1, u32* texture, RwRGBA* colorValue, f32 depth, f32 angle, u32 blendMode)
 {
     RwRGBA color;
     RwV3d in0;
@@ -545,7 +548,7 @@ void FUN_00388000(f32* position, f32* size, f32* uv0, f32* uv1, u32* texture, Rw
     RwRenderStateSet(0xc, 1);
     RwRenderStateSet(6, 1);
     RwRenderStateSet(8, 1);
-    switch (mode) {
+    switch (blendMode) {
     case 0:
         RpSkyRenderStateSet(2, (void*)0x44);
         RpSkyRenderStateSet(3, (void*)0x717fb);
@@ -557,8 +560,9 @@ void FUN_00388000(f32* position, f32* size, f32* uv0, f32* uv1, u32* texture, Rw
     }
     RwIm2DRenderPrimitive(3, vertices, 6);
 }
+/* Draws a 2D line between two points. */
 // FUN_00388A40
-void FUN_00388a40(float depth,RwV2d *from,RwV2d *to,RwRGBA *colorValue)
+void evtDrawLine2D(float depth,RwV2d *from,RwV2d *to,RwRGBA *colorValue)
 {
   RwIm2DVertex vertices[6];
   RwRGBA color;
@@ -608,12 +612,13 @@ void FUN_00388a40(float depth,RwV2d *from,RwV2d *to,RwRGBA *colorValue)
 }
 
 
-/* measured: FUN_00388df0 nd 125 -> 0 with loop invariants and lifetime optimization. */
+/* measured: evtPickWeightedIndex nd 125 -> 0 with loop invariants and lifetime optimization. */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Weighted random pick of one of `count` entries (weights as percentages of 100). */
 // FUN_00388DF0
-s32 FUN_00388df0(s32 count, const s32* weights)
+s32 evtPickWeightedIndex(s32 count, const s32* weights)
 {
     MtEvtWeightEntry* entries;
     s32 total;
@@ -674,6 +679,7 @@ s32 FUN_00388df0(s32 count, const s32* weights)
 #pragma pop
 
 
+/* Frees the editor's backup copies of the scene resources. */
 // FUN_00388FF0
 void FUN_00388ff0(EvtEventWork* work)
 {
@@ -713,10 +719,11 @@ void FUN_00388ff0(EvtEventWork* work)
         if (saved == NULL) { \
             K_Assert("mt_evtMisc.c", 0x3b); \
         } \
-        FUN_00386c40(EVT_POOL_MISC, sizeof(TYPE)); \
+        evtPoolBytesAdd(EVT_POOL_MISC, sizeof(TYPE)); \
         *(TYPE*)saved = *(TYPE*)res; \
     } while (0)
 
+/* Editor: saves a copy of every scene resource record so the event can be edited and restored. */
 // FUN_003890E0
 void FUN_003890e0(EvtEventWork* work)
 {
@@ -766,7 +773,7 @@ void FUN_003890e0(EvtEventWork* work)
         if (entries == NULL) {
             K_Assert("mt_evtMisc.c", 0x3b);
         }
-        FUN_00386c40(EVT_POOL_MISC, size);
+        evtPoolBytesAdd(EVT_POOL_MISC, size);
         work->slots.arrayData = entries;
         for (type = 1; type < RESRC_TYPE_MAX; type++) {
             res = MT_Scene_GetResListHead(type);
@@ -828,6 +835,7 @@ void FUN_003890e0(EvtEventWork* work)
 }
 
 
+/* Editor: restores the saved scene resource records. */
 // FUN_003897F0
 void FUN_003897f0(EvtEventWork* work)
 {
@@ -892,6 +900,7 @@ void FUN_003897f0(EvtEventWork* work)
 #pragma push
 #pragma opt_lifetimes on
 #pragma opt_loop_invariants on
+/* Editor: copies a UNIT node's children into the paste buffer. */
 // FUN_00389B50
 void FUN_00389b50(EvtNode* node)
 {
@@ -915,16 +924,16 @@ void FUN_00389b50(EvtNode* node)
         if (gEvtChildTemplateTable[0].entries != NULL) {
             FUN_00389f40();
         }
-        records = FUN_00386ae0(count * sizeof(*records), 1);
+        records = evtAllocPooled(count * sizeof(*records), 1);
         gEvtChildTemplateTable[0].entries = records;
         gEvtChildTemplateTable[0].count = count;
         gEvtChildTemplateTable[0].kind = node->kind;
         index = 0;
         for (child = node->childHead; child != NULL; child = child->next, index++) {
             records[index] = *child;
-            if (child->ownedBlock40 != NULL) {
-                records[index].ownedBlock40 = FUN_00386ae0(sizeof(EvtBezierPath), 10);
-                *records[index].ownedBlock40 = *child->ownedBlock40;
+            if (child->ownedPath != NULL) {
+                records[index].ownedPath = evtAllocPooled(sizeof(EvtBezierPath), 10);
+                *records[index].ownedPath = *child->ownedPath;
             }
         }
     }
@@ -932,6 +941,7 @@ void FUN_00389b50(EvtNode* node)
 #pragma pop
 
 
+/* Editor: pastes the buffered UNIT children into a node. */
 // FUN_00389D80
 void FUN_00389d80(EvtEventWork* work, EvtNode* node)
 {
@@ -951,7 +961,7 @@ void FUN_00389d80(EvtEventWork* work, EvtNode* node)
         if (count != 0) {
             for (index = 0; index < count; index++) {
                 template = &records[index];
-                child = FUN_00361350(node, template->start, work);
+                child = evtNodeCreateChild(node, template->start, work);
                 saved = *child;
                 *child = *template;
                 if (node->kind == 0x30) {
@@ -959,11 +969,11 @@ void FUN_00389d80(EvtEventWork* work, EvtNode* node)
                 } else {
                     child->payload.op.word20 = 0;
                 }
-                child->ownedBlock40 = saved.ownedBlock40;
-                owned = &template->ownedBlock40;
+                child->ownedPath = saved.ownedPath;
+                owned = &template->ownedPath;
                 if (*owned != NULL) {
-                    FUN_0038d790(child);
-                    *child->ownedBlock40 = **owned;
+                    evtChildEnsurePathBlock(child);
+                    *child->ownedPath = **owned;
                 }
                 child->next = saved.next;
                 child->prev = saved.prev;
@@ -974,6 +984,7 @@ void FUN_00389d80(EvtEventWork* work, EvtNode* node)
 }
 
 
+/* Editor: frees the paste buffer of UNIT children. */
 // FUN_00389F40
 void FUN_00389f40(void)
 {
@@ -986,7 +997,7 @@ void FUN_00389f40(void)
   records = gEvtChildTemplateTable[0].entries;
   if (count != 0) {
     for (i = 0; i < count; i++) {
-      EvtBezierPath** ownedBlock = &records[i].ownedBlock40;
+      EvtBezierPath** ownedBlock = &records[i].ownedPath;
       if (*ownedBlock != 0) {
         RwFree(*ownedBlock);
         *ownedBlock = 0;
@@ -1073,12 +1084,14 @@ void FUN_0038a180(s32 kind, EvtChildNode* dest)
 
 
 // FUN_0038A220
-float FUN_0038a220(int layer)
+float evtMenuLayerDepth(int layer)
 {
     return 100.0f - (float)layer * 10.0f;
 }
 
 
+/* Editor text helper: formats a string with the given style at (x, y) and depth, drawing it as 8-pixel characters,
+ * with the extra-column advance kept in the work block. */
 // FUN_0038A260
 
 
@@ -1150,7 +1163,7 @@ void evtMenuDrawText(s32 x,s32 y,f32 depth,s32 style,const char *format,...)
 
 
 // FUN_0038A480
-int FUN_0038a480(int value,int delta,int minimum,int maximum)
+int evtClampAdd(int value,int delta,int minimum,int maximum)
 {
     value = value + delta;
     if (value < minimum) {
@@ -1163,15 +1176,16 @@ int FUN_0038a480(int value,int delta,int minimum,int maximum)
 }
 
 
+/* Decodes a MESSAGE child: the message record index (plus an optional cut-in sequence offset) and its kind. */
 // FUN_0038A4B0
-u32 FUN_0038a4b0(EvtEventWork* work, const EvtChildNode* child, u32* value, u32* kind)
+u32 evtMessageChildGetValue(EvtEventWork* work, const EvtChildNode* child, u32* outValue, u32* outKind)
 {
   const EvtCustomRecord* record = (const EvtCustomRecord*)child;
   u16 resolved;
   s32 type;
 
-  *value = (int)record->packed & 0xfff;
-  *kind = (int)record->packed >> 0xc & 0xf;
+  *outValue = (int)record->packed & 0xfff;
+  *outKind = (int)record->packed >> 0xc & 0xf;
   type = record->selector;
 
   switch (type) {
@@ -1181,11 +1195,11 @@ u32 FUN_0038a4b0(EvtEventWork* work, const EvtChildNode* child, u32* value, u32*
   case 4:
   case 5:
     resolved = 0;
-    if (FUN_00397580(work, record->selector - 1, &resolved) == 1) {
+    if (evtCutinGetSequenceValue(work, record->selector - 1, &resolved) == 1) {
       if (resolved == 0xffff) {
         return 0;
       }
-      *value = *value + (u32)resolved;
+      *outValue = *outValue + (u32)resolved;
     }
     else {
       return 0;
@@ -1294,6 +1308,7 @@ f32 evtCommandParamF32(s32 param) {
 
 
 /* Declared with its resource result: retail never writes $v0 here, the caller's argument register comes back (FUN_0038ab00 reads ->next from it). */
+/* Editor light preview: saves one resource's light colours and block into a row. */
 // FUN_0038A920
 ResrcMenuPayload* FUN_0038a920(EvtMenuRow* rows, ResrcMenuPayload* res, s32 index)
 {
@@ -1375,6 +1390,7 @@ ResrcMenuPayload* FUN_0038a920(EvtMenuRow* rows, ResrcMenuPayload* res, s32 inde
 #pragma push
 /* measured: FUN_0038AB00 nd ~120 -> 0 with opt_propagation off (the 0 + x of the three-list total is kept, the burst fields are copied through locals). */
 #pragma opt_propagation off
+/* Editor: snapshots the lighting of a group of scene resources (the 'light burst' the SLIGHT page previews). */
 // FUN_0038AB00
 EvtLightBurst* FUN_0038ab00(s32 mode, u16 resId)
 {
@@ -1420,7 +1436,7 @@ EvtLightBurst* FUN_0038ab00(s32 mode, u16 resId)
         K_Assert("mt_evtMisc.c", 0x3b);
     }
     bytes = total * (s32)sizeof(EvtMenuRow);
-    FUN_00386c40(EVT_POOL_MISC, size);
+    evtPoolBytesAdd(EVT_POOL_MISC, size);
     memset(rows, 0, bytes);
     if (mode == 1) {
         for (res = MT_Scene_GetResListHead(3); res != NULL;) {
@@ -1459,7 +1475,7 @@ EvtLightBurst* FUN_0038ab00(s32 mode, u16 resId)
     if (burst == NULL) {
         K_Assert("mt_evtMisc.c", 0x3b);
     }
-    FUN_00386c40(EVT_POOL_MISC, sizeof(EvtLightBurst));
+    evtPoolBytesAdd(EVT_POOL_MISC, sizeof(EvtLightBurst));
     burst->count = total;
     burst->value = mode;
     burst->entries = rows;
@@ -1505,6 +1521,7 @@ EvtLightBurst* FUN_0038ab00(s32 mode, u16 resId)
 #pragma pop
 
 
+/* Editor light preview: restores one saved resource's lighting. */
 // FUN_0038AF70
 void FUN_0038af70(EvtMenuRow* row)
 {
@@ -1578,6 +1595,7 @@ void FUN_0038af70(EvtMenuRow* row)
 }
 
 
+/* Editor light preview: restores the lighting of the saved resources and frees the burst. */
 // FUN_0038B140
 void FUN_0038b140(EvtLightBurst *burst)
 {
@@ -1650,6 +1668,7 @@ void FUN_0038b140(EvtLightBurst *burst)
 
 /* W415 ORDER probes: explicit ascending switch plus f32 copy types lowered nd319 -> 12 (obj648/window656). The remaining five words are only post-call loop setup order at offsets 336/340/344 (move/addiu); no width-pair rows. Assignment reorder regressed to nd24; all six local declaration permutations were nd12,16,17,18,19,20; schedule-on was nd422/obj596. For-loop and while-loop rewrites of that setup both regressed to nd226/obj656 and nd227/obj656. */
 /* W420 negative: post-call assignment reorder nd12/object648/window656/rate1.85% -> nd24/object648/window656/rate3.70%; rejected. */
+/* Editor light preview: applies preview colours and angles to one saved resource. */
 // FUN_0038B2C0
 void FUN_0038b2c0(const EvtMenuRow* row, const RwRGBAReal* ambient,
                   const RwRGBAReal* directional, const RwV3d* angles, s32 mode)
@@ -1707,6 +1726,7 @@ void FUN_0038b550(EvtLightBurst* list, const RwRGBAReal* ambient,
   return;
 }
 
+/* Builds a light direction matrix from yaw / pitch angles. */
 // FUN_0038B600
 void FUN_0038b600(RwMatrix* matrix, const RwV3d* angles)
 {
@@ -1740,6 +1760,7 @@ static inline void shiftChildEndFrame(s16* endFrame, const EvtEventWork* work, s
 /* Measured: FUN_0038b6e0 nd 395 -> 0 with loop invariants. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Editor: lengthens or shortens the event's timeline and shifts the later children. */
 // FUN_0038B6E0
 void FUN_0038b6e0(EvtEventWork* work, s32 delta, s32 firstFrame)
 {
@@ -1764,7 +1785,7 @@ void FUN_0038b6e0(EvtEventWork* work, s32 delta, s32 firstFrame)
         }
         for (node = work->nodeList; node != NULL; node = node->next) {
             for (child = node->childHead; child != NULL; child = child->next) {
-                s16 nodeStart = node->half20;
+                s16 nodeStart = node->frameOffset;
                 s32 absoluteStart = child->start + nodeStart;
                 if (absoluteStart >= firstFrame) {
                     s32 newStart = delta + absoluteStart;
@@ -1818,6 +1839,7 @@ static inline void clampShiftedEndFrame(s16* end, s16 delta)
     }
 }
 
+/* Editor: extends the durations of the children that cross a frame. */
 // FUN_0038B960
 void FUN_0038b960(EvtEventWork* work, s32 frame, s32 delta)
 {
@@ -1906,6 +1928,7 @@ static inline void shiftAuxiliaryFrame(EvtEventWork* work, s16* frame, s32 from,
 /* measured: loop invariants hoist the command switch table and selectors (nd 1889 -> 0). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Editor: adjusts the jump target frames after the timeline was edited. */
 // FUN_0038BC70
 void FUN_0038bc70(EvtEventWork* work, s32 from, s32 delta)
 {
@@ -1919,32 +1942,32 @@ void FUN_0038bc70(EvtEventWork* work, s32 from, s32 delta)
                 shiftAuxiliaryFrame(work, &child->payload.timing.endFrame, from, delta);
                 break;
             case 0x2a:
-                shiftAuxiliaryFrame(work, &child->payload.h003682f0.half00, from, delta);
-                shiftAuxiliaryFrame(work, &child->payload.h003682f0.half02, from, delta);
-                shiftAuxiliaryFrame(work, &child->payload.h003682f0.half04, from, delta);
-                shiftAuxiliaryFrame(work, &child->payload.h003682f0.half06, from, delta);
-                shiftAuxiliaryFrame(work, &child->payload.h003682f0.half08, from, delta);
-                shiftAuxiliaryFrame(work, &child->payload.h003682f0.half0a, from, delta);
+                shiftAuxiliaryFrame(work, &child->payload.h003682f0.jumpKaze, from, delta);
+                shiftAuxiliaryFrame(work, &child->payload.h003682f0.jumpKazegimi, from, delta);
+                shiftAuxiliaryFrame(work, &child->payload.h003682f0.jumpHirou, from, delta);
+                shiftAuxiliaryFrame(work, &child->payload.h003682f0.jumpTuujou, from, delta);
+                shiftAuxiliaryFrame(work, &child->payload.h003682f0.jumpKoutyou, from, delta);
+                shiftAuxiliaryFrame(work, &child->payload.h003682f0.jumpZekkoutyou, from, delta);
                 break;
             case 0x2c:
                 shiftAuxiliaryFrame(work, &child->payload.h00368440.half00, from, delta);
                 shiftAuxiliaryFrame(work, &child->payload.h00368440.half02, from, delta);
                 break;
             case 0x28:
-                shiftAuxiliaryFrame(work, &child->payload.h00368020.half08, from, delta);
-                shiftAuxiliaryFrame(work, &child->payload.h00368020.half0a, from, delta);
-                shiftAuxiliaryFrame(work, &child->payload.h00368020.half0c, from, delta);
-                shiftAuxiliaryFrame(work, &child->payload.h00368020.half0e, from, delta);
+                shiftAuxiliaryFrame(work, &child->payload.h00368020.jumpFrame0, from, delta);
+                shiftAuxiliaryFrame(work, &child->payload.h00368020.jumpFrame1, from, delta);
+                shiftAuxiliaryFrame(work, &child->payload.h00368020.jumpFrame2, from, delta);
+                shiftAuxiliaryFrame(work, &child->payload.h00368020.jumpFrame3, from, delta);
                 break;
             case 0x2d:
-                shiftAuxiliaryFrame(work, &child->payload.h003685c0.half08, from, delta);
-                shiftAuxiliaryFrame(work, &child->payload.h003685c0.half0a, from, delta);
-                shiftAuxiliaryFrame(work, &child->payload.h003685c0.half0c, from, delta);
-                shiftAuxiliaryFrame(work, &child->payload.h003685c0.half0e, from, delta);
+                shiftAuxiliaryFrame(work, &child->payload.h003685c0.jumpFrame0, from, delta);
+                shiftAuxiliaryFrame(work, &child->payload.h003685c0.jumpFrame1, from, delta);
+                shiftAuxiliaryFrame(work, &child->payload.h003685c0.jumpFrame2, from, delta);
+                shiftAuxiliaryFrame(work, &child->payload.h003685c0.jumpFrame3, from, delta);
                 break;
             case 0x2e:
-                shiftAuxiliaryFrame(work, &child->payload.h00368680.half00, from, delta);
-                shiftAuxiliaryFrame(work, &child->payload.h00368680.half02, from, delta);
+                shiftAuxiliaryFrame(work, &child->payload.h00368680.jumpCanPromise, from, delta);
+                shiftAuxiliaryFrame(work, &child->payload.h00368680.jumpCannotPromise, from, delta);
                 break;
             case 0x29:
                 switch (child->payload.custom.kind) {
@@ -1966,34 +1989,35 @@ void FUN_0038bc70(EvtEventWork* work, s32 from, s32 delta)
 #pragma pop
 
 
+/* Finds the child active at a frame and the next one of a node. */
 // FUN_0038C460
-void FUN_0038c460(EvtNode *node, s32 frame, EvtChildNode **current, EvtChildNode **search)
+void evtNodeFindChildrenAround(EvtNode *node, s32 frame, EvtChildNode **outCurrent, EvtChildNode **outNext)
 {
   s32 base;
 
-  *current = 0;
-  *search = 0;
+  *outCurrent = 0;
+  *outNext = 0;
   if (node != 0) {
-    base = node->half20;
-    *search = node->childHead;
-    while (*search != 0) {
-      if ((s32)(*search)->start + base > frame) {
+    base = node->frameOffset;
+    *outNext = node->childHead;
+    while (*outNext != 0) {
+      if ((s32)(*outNext)->start + base > frame) {
         break;
       }
-      *search = (*search)->next;
+      *outNext = (*outNext)->next;
     }
-    if (*search != 0) {
-      *current = (*search)->prev;
+    if (*outNext != 0) {
+      *outCurrent = (*outNext)->prev;
     }
     else {
-      *current = node->childTail;
+      *outCurrent = node->childTail;
     }
-    if (FUN_0036f500(node->kind) == 1) {
-      while (*current != 0) {
-        if (FUN_00360ed0(*current) == 1) {
+    if (evtNodeKindHasConditionColumn(node->kind) == 1) {
+      while (*outCurrent != 0) {
+        if (FUN_00360ed0(*outCurrent) == 1) {
           break;
         }
-        *current = (*current)->prev;
+        *outCurrent = (*outCurrent)->prev;
       }
     }
   }
@@ -2004,6 +2028,8 @@ void FUN_0038c460(EvtNode *node, s32 frame, EvtChildNode **current, EvtChildNode
 #pragma push
 // Preserve the row address setup before the first column load (nd 16 -> 0).
 #pragma opt_loop_invariants on
+/* Samples a SLIGHT (scene light) node's blended light block and two values at a frame (the starting state of a new
+ * light child). */
 // FUN_0038C540
 void FUN_0038c540(EvtEventWork* work, EvtNode* node, s32 frame, EvtMotionMatrix* out,
                   f32* outPrimary, f32* outSecondary)
@@ -2023,7 +2049,7 @@ void FUN_0038c540(EvtEventWork* work, EvtNode* node, s32 frame, EvtMotionMatrix*
   s32 interpolate;
   s32 i;
 
-  FUN_0038c460(node, frame, &current, &next);
+  evtNodeFindChildrenAround(node, frame, &current, &next);
   if (current != NULL) {
     lower = current->start;
   }
@@ -2111,7 +2137,7 @@ void FUN_0038c540(EvtEventWork* work, EvtNode* node, s32 frame, EvtMotionMatrix*
     *outSecondary = currentSecondary;
   }
   else {
-    FUN_00394070(interpolate, t, from, to, out);
+    mtMiscLerpMotionMatrix(interpolate, t, from, to, out);
     *outPrimary = evtLerpFloatIfEnabled(interpolate, t, currentPrimary, nextPrimary);
     *outSecondary = evtLerpFloatIfEnabled(interpolate, t, currentSecondary, nextSecondary);
   }
@@ -2131,7 +2157,7 @@ static inline s32 evtCutFlagKeyIsActive(EvtEventWork* work, const EvtChildNode* 
     case 4:
     case 5:
         resolved = 0;
-        if (FUN_00397580(work, data->selector - 1, &resolved) == 1) {
+        if (evtCutinGetSequenceValue(work, data->selector - 1, &resolved) == 1) {
             if (resolved != 0xffff)
                 break;
             return 0;
@@ -2148,6 +2174,7 @@ static inline s32 evtCutFlagKeyIsActive(EvtEventWork* work, const EvtChildNode* 
 /* measured: FUN_0038c830 nd 286 -> 0 with loop invariants enabled. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Resets the ten 'cut flags' (script value slots) that no active MESSAGE child owns at the current frame to -1. */
 // FUN_0038C830
 void FUN_0038c830(EvtEventWork* work, s32 frame)
 {
@@ -2182,8 +2209,8 @@ void FUN_0038c830(EvtEventWork* work, s32 frame)
             }
             if (!found) {
                 empty = (u32)-1;
-                if (FUN_0038d6f0(index) != empty) {
-                    FUN_0038d6b0(index, empty);
+                if (evtGetCutFlag(index) != empty) {
+                    evtSetCutFlag(index, empty);
                     printf("initial cutflag[%d] \n", index);
                 }
             }
@@ -2198,6 +2225,8 @@ void FUN_0038c830(EvtEventWork* work, s32 frame)
 
 #pragma push
 #pragma opt_loop_invariants on
+/* Resets the three scene light slots (gSceneLightSlots) to their defaults: second colour 0.7, angles 0, first colour
+ * 0.2, mode and resource cleared. */
 // FUN_0038CA00
 void sceneLightSlotsReset(void)
 {
@@ -2258,8 +2287,9 @@ static inline EvtResNode *EvtMiscFindNode(EvtMiscWork *work, u32 id)
 }
 #pragma push
 #pragma opt_propagation off
+/* Per-frame: applies the scene light slots to the event's NPC, character and field resources. */
 // FUN_0038CA80
-void FUN_0038ca80(EvtMiscWork *work)
+void evtApplySceneLightSlots(EvtMiscWork *work)
 {
   EvtResNode *nodes[51];
   s32 count;
@@ -2305,7 +2335,7 @@ void FUN_0038ca80(EvtMiscWork *work)
       node = *slot;
       id = node->id;
       found = EvtMiscFindNode(work, id);
-      FUN_0038cc10(work, (Resrc *)node, (Resrc *)found);
+      evtApplyLightSlotToResource(work, (Resrc *)node, (Resrc *)found);
       i++;
     }
   }
@@ -2313,7 +2343,7 @@ void FUN_0038ca80(EvtMiscWork *work)
 #pragma pop
 
 
-/* The three light-slot arms of FUN_0038cc10 build their direction matrix from the slot's pitch and yaw. */
+/* The three light-slot arms of evtApplyLightSlotToResource build their direction matrix from the slot's pitch and yaw. */
 static inline void evtBuildLightMatrix(RwMatrix* out, f32 pitch, f32 yaw)
 {
   RwMatrix work;
@@ -2327,9 +2357,10 @@ static inline void evtBuildLightMatrix(RwMatrix* out, f32 pitch, f32 yaw)
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
-/* measured: FUN_0038cc10 nd 1,505 -> 214 edits with opt_loop_invariants on (the slot table address is formed once per scan) and opt_lifetimes on (242 -> 214); 214 -> 96 with `npc` for the NPC arm's resource (no shared `resource + 0x12C` temporary), 96 -> 0 with the slot angles read into `pitch` and `yaw` before the matrix helper (retail loads both ahead of the identity stores). */
+/* measured: evtApplyLightSlotToResource nd 1,505 -> 214 edits with opt_loop_invariants on (the slot table address is formed once per scan) and opt_lifetimes on (242 -> 214); 214 -> 96 with `npc` for the NPC arm's resource (no shared `resource + 0x12C` temporary), 96 -> 0 with the slot angles read into `pitch` and `yaw` before the matrix helper (retail loads both ahead of the identity stores). */
+/* Applies one scene light slot's colours and direction to a resource. */
 // FUN_0038CC10
-void FUN_0038cc10(EvtMiscWork *work, Resrc *resource, Resrc *source)
+void evtApplyLightSlotToResource(EvtMiscWork *work, Resrc *resource, Resrc *sourceResource)
 {
     SceneLightSlot* slot;
     s32 index;
@@ -2379,12 +2410,12 @@ void FUN_0038cc10(EvtMiscWork *work, Resrc *resource, Resrc *source)
         }
     }
     if (found == -1) {
-        if (source != NULL) {
+        if (sourceResource != NULL) {
             switch (RESRC_GET_TYPE(resource->resTypeId)) {
             case RESRC_TYPE_MODELNPC:
-                ((ResrcModelNpc*)resource)->ambientColor = ((ResrcModelNpc*)source)->ambientColor;
-                ((ResrcModelNpc*)resource)->customDirColor = ((ResrcModelNpc*)source)->customDirColor;
-                ((ResrcModelNpc*)resource)->customDirMat = ((ResrcModelNpc*)source)->customDirMat;
+                ((ResrcModelNpc*)resource)->ambientColor = ((ResrcModelNpc*)sourceResource)->ambientColor;
+                ((ResrcModelNpc*)resource)->customDirColor = ((ResrcModelNpc*)sourceResource)->customDirColor;
+                ((ResrcModelNpc*)resource)->customDirMat = ((ResrcModelNpc*)sourceResource)->customDirMat;
                 ambient = func_001a0d00();
                 directional = func_001a0d40();
                 matrix = func_001a0d80();
@@ -2393,14 +2424,14 @@ void FUN_0038cc10(EvtMiscWork *work, Resrc *resource, Resrc *source)
                 *matrix = work->sceneDirectionalMatrix;
                 break;
             case RESRC_TYPE_MODELCHAR:
-                ((ResrcModelChar*)resource)->ambientColor = ((ResrcModelChar*)source)->ambientColor;
-                ((ResrcModelChar*)resource)->customDirColor = ((ResrcModelChar*)source)->customDirColor;
-                ((ResrcModelChar*)resource)->customDirMat = ((ResrcModelChar*)source)->customDirMat;
+                ((ResrcModelChar*)resource)->ambientColor = ((ResrcModelChar*)sourceResource)->ambientColor;
+                ((ResrcModelChar*)resource)->customDirColor = ((ResrcModelChar*)sourceResource)->customDirColor;
+                ((ResrcModelChar*)resource)->customDirMat = ((ResrcModelChar*)sourceResource)->customDirMat;
                 break;
             case RESRC_TYPE_FLD:
-                ((ResrcFld*)resource)->ambLightColor = ((ResrcFld*)source)->ambLightColor;
-                ((ResrcFld*)resource)->dirLightColor = ((ResrcFld*)source)->dirLightColor;
-                ((ResrcFld*)resource)->dirLightMat = ((ResrcFld*)source)->dirLightMat;
+                ((ResrcFld*)resource)->ambLightColor = ((ResrcFld*)sourceResource)->ambLightColor;
+                ((ResrcFld*)resource)->dirLightColor = ((ResrcFld*)sourceResource)->dirLightColor;
+                ((ResrcFld*)resource)->dirLightMat = ((ResrcFld*)sourceResource)->dirLightMat;
                 break;
             }
         }
@@ -2459,6 +2490,8 @@ void FUN_0038cc10(EvtMiscWork *work, Resrc *resource, Resrc *source)
 #pragma pop
 
 
+/* Stores a SLIGHT node's light into slot `slotIndex` (< 3): second colour, angles, first colour, mode; the resource
+ * pointer is kept only for mode 3. */
 // FUN_0038D560
 void sceneLightSlotSet(s32 slotIndex, s32 mode, u32 resource, f32 *secondColor,
                        f32 *angles, f32 *firstColor)
@@ -2489,27 +2522,27 @@ void sceneLightSlotSet(s32 slotIndex, s32 mode, u32 resource, f32 *secondColor,
 
 
 // FUN_0038d6b0
-void FUN_0038d6b0(s32 index, s32 value)
+void evtSetCutFlag(s32 index, s32 value)
 {
-  u32* slot;
+  s32* slot;
   if (index >= 0xa || index < 0) {
     return;
   }
   // Form the slot address first to keep retail's index shift ahead of the table load.
-  slot = &PTR_DAT_007cca5c->values[index];
+  slot = &(gScrMemory->i + EVT_CUT_FLAG_FIRST_SCR_INT)[index];
   *slot = value;
 }
 
 // FUN_0038D6F0
-u32 FUN_0038d6f0(s32 index)
+u32 evtGetCutFlag(s32 index)
 {
-  const u32* slot;
+  const s32* slot;
 
   if (index >= 0xa) {
     return 0xffffffff;
   }
   // Form the slot address before reading its value.
-  slot = &PTR_DAT_007cca5c->values[index];
+  slot = &(gScrMemory->i + EVT_CUT_FLAG_FIRST_SCR_INT)[index];
   return *slot;
 }
 
@@ -2530,17 +2563,17 @@ void FUN_0038d720(EvtEventWork *work)
 
 
 // FUN_0038D790
-void FUN_0038d790(EvtChildNode* child)
+void evtChildEnsurePathBlock(EvtChildNode* child)
 {
     void* block;
 
-    if (child->ownedBlock40 == NULL) {
+    if (child->ownedPath == NULL) {
         block = RwCalloc(1, 0x130, 0x40000);
         if (block == NULL) {
             K_Assert("mt_evtMisc.c", 0x3b);
         }
-        FUN_00386c40(10, 0x130);
-        child->ownedBlock40 = block;
+        evtPoolBytesAdd(10, 0x130);
+        child->ownedPath = block;
         if (block == NULL) {
             K_Assert("mt_evtMisc.c", 0x1261);
         }
@@ -2552,6 +2585,8 @@ void FUN_0038d790(EvtChildNode* child)
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_propagation off
+/* Converts an event Bezier path into a scene curve: segment count in byte 0 and the control points copied, with the
+ * selected index marked. */
 // FUN_0038D840
 void evtBezierPathToCurve(const EvtBezierPath *source, MtSceneCurve *destination, s32 selectedIndex)
 {
@@ -2596,7 +2631,7 @@ void FUN_0038d910(ResrcModelNpc* res)
 
 
 // FUN_0038D980
-u32 FUN_0038d980(void)
+u32 evtGetCutFlagCommand(void)
 {
   s32 index;
   u32 value;
@@ -2610,7 +2645,7 @@ u32 FUN_0038d980(void)
   }
   else {
     // Form the slot address first to keep retail's index shift ahead of the table load.
-    const u32* slot = &PTR_DAT_007cca5c->values[index];
+    const s32* slot = &(gScrMemory->i + EVT_CUT_FLAG_FIRST_SCR_INT)[index];
     value = *slot;
   }
   scrSetIntReturnVal(value);

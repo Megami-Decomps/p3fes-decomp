@@ -21,13 +21,6 @@ struct SceneLightSlot {
 };
 typedef struct SceneLightSlot SceneLightSlot;
 
-// Layout data reached through PTR_DAT_007cca5c; the ten u32 value slots sit at 0x320.
-typedef struct EvtMenuData
-{
-    u8 unk_000[0x320];  // 0x000
-    u32 values[0xa];    // 0x320
-} EvtMenuData;
-
 // 0x70-byte block of one light burst: the entry list plus the colours and the table
 // the renderer copies out before releasing the block (FUN_0038b140).
 typedef struct EvtLightBurst
@@ -62,7 +55,7 @@ typedef struct EvtRecordTable
     s32 kind;       // 0x08: node kind the snapshot was taken from (FUN_00389b50)
 } EvtRecordTable;
 
-// Custom-event record fields the resource lookup (FUN_0038a4b0) reads.
+// Custom-event record fields the resource lookup (evtMessageChildGetValue) reads.
 typedef struct EvtCustomRecord
 {
     u8 unk_00[0x10];  // 0x00

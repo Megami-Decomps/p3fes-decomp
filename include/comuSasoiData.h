@@ -19,7 +19,7 @@ typedef struct ComuSasoiRule
     u8 maxLevel;     // 0x02
     u8 unk_03;       // 0x03
     u16 introLine;   // 0x04: first message of the invitation
-    u16 introSecond; // 0x06: second argument of the opening FUN_0039f210
+    u16 introSecond; // 0x06: second argument of the opening evtMessageWindowRequest
     u16 acceptLine;  // 0x08: reply when the hero accepts
     u16 declineLine; // 0x0a: reply when the hero declines
 } ComuSasoiRule;

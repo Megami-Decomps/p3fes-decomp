@@ -25,14 +25,14 @@ typedef struct EvtMovieFile
 } EvtMovieFile;
 
 // Allocates and clears the scene source (the polygon-movie work block).
-EvtSceneSource* FUN_00394270(void);
+EvtSceneSource* evtSceneSourceCreate(void);
 
 // Binds the section tables of a polygon movie's primary, secondary and overlay files to the scene source
-// (FUN_00394270 allocates it). Returns NULL when there is no primary file.
-EvtSceneSource* FUN_003942f0(EvtMessageWindow* messageContext, EvtSceneSource* work, EvtMovieFile* primary, EvtMovieFile* secondary, EvtMovieFile* overlay);
+// (evtSceneSourceCreate allocates it). Returns NULL when there is no primary file.
+EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSource* source, EvtMovieFile* pm1, EvtMovieFile* pm2, EvtMovieFile* pm3);
 
 // Builds the paths of the three movie files and of the archive that holds them for an event part.
-void FUN_00395000(int eventNo, int partNo, char* pm1Path, char* pm2Path, char* pm3Path, char* pakPath);
+void evtPMBuildFilePaths(int eventNo, int partNo, char* pm1Path, char* pm2Path, char* pm3Path, char* pakPath);
 
 // Fresh copies of the default polygon-movie tables, used when a movie has no file of its own: the first and third table
 // are 0x20 bytes, the second 0x54 bytes. Each allocates the block, stores it through the argument and returns it.

@@ -3163,7 +3163,7 @@ u32 fclShopUpdateSequence(void* contextArg)
         if (fclShopGetSocialLinkLevel(shop->mode) == 1) {
             menuKind = 0;
         }
-        shop->rankUp = FUN_003a2090(0, eventId, menuKind, 0xc00);
+        shop->rankUp = evtCardEffectCreateTask(0, eventId, menuKind, 0xc00);
         shop->state = 0x3b;
     }
         /* fall through */

@@ -230,7 +230,7 @@ def main():
              "88 -> 60, fclCombineMisc `003d7ac0`/`003d7da0` 338 -> 330 each, "
              "itfMesManager `FUN_003a30c0` 134 -> 89, and fclShopMisc "
              "`FUN_003fef30` 15 -> 4 on its way to MATCH.", "",
-             "It is not universal: scrComuCommand `FUN_00361270` measured flat "
+             "It is not universal: scrComuCommand `evtNodeSortChildren` measured flat "
              "and an h_camp persona inversion went 23 -> 56 differing words. "
              "Measure each one.", ""]
 

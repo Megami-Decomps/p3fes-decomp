@@ -72,18 +72,18 @@ typedef struct KWindowCallbackArgs
     void* value;
     void* data;
 } KWindowCallbackArgs;
-extern KWindowEntry* func_001a4330(KwlnTask* task, s32 id);
-extern s32 func_001a4510(KwlnTask* task);
+extern KWindowEntry* sdkLboxFindEntry(KwlnTask* task, s32 id);
+extern s32 sdkLboxGetSelectedId(KwlnTask* task);
 extern void H_Dbprt_Fmt3D(RwV2d pos, const char* fmt, ...);
 extern void H_Dbprt_FmtCol3D(RwV2d pos, RwRGBA color, const char* fmt, ...);
 void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task);
 void K_SceneDraw_DestroyKskListBoxTask(KwlnTask* task);
-void func_001a44a0(KwlnTask* task);
-u32 func_001a3f20(KwlnTask* task, const char* name);
+void sdkLboxClearEntries(KwlnTask* task);
+u32 sdkLboxAddEntry(KwlnTask* task, const char* name);
 void sdkLboxSetCallback(KwlnTask* task, u32 id, KWindowEntryCallback callback);
-void func_001a4090(KwlnTask* task, u32 id, const char* text);
-void func_001a41f0(KwlnTask* task, u32 id, s32 value);
-void func_001a4260(KwlnTask* task, u32 id, s32 value, s32 minValue,
+void sdkLboxSetEntryText(KwlnTask* task, u32 id, const char* text);
+void sdkLboxSetEntryToggle(KwlnTask* task, u32 id, s32 value);
+void sdkLboxSetEntryFloat(KwlnTask* task, u32 id, s32 value, s32 minValue,
                    s32 maxValue);
 
 
@@ -1936,6 +1936,9 @@ void* func_001a1540(s32 value, s32 unused, s32 line, const char* file)
 // Retail state 5 converts alphaStep to a clamped byte, increments alpha by alphaStep/8 until the target, then advances the state; the final test in state 7 reads colorB twice.
 #pragma push
 #pragma opt_lifetimes on /* measured: K_SceneDraw_UpdateKskWindowTask 217 -> 16 edit instructions (task, work and counter are coloured in retail's order) */
+/* States: 0 builds the five screen quads (func_001e78c0), 1-4 grow the four border strips (top, right, bottom, left),
+ * 5 fades the fill in, 6 idle (K_SceneDraw_LayoutKskWindow redraws it when the rect or the fov changes), 7 fades out,
+ * 8 stops; the quads are rendered in the 3D pass while the request flag is 1. */
 // FUN_001a1550
 void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
 {
@@ -2098,7 +2101,7 @@ void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
         work->colorDataB->color = work->colorB;
         break;
     case 6:
-        func_001a23e0(task, &work->rect);
+        K_SceneDraw_LayoutKskWindow(task, &work->rect);
         break;
     case 7:
         if (work->colorB.a > 0)
@@ -2121,7 +2124,7 @@ void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
     }
     if (work->fieldOfView != K_View_GetFov(kwlnGetMainCamera()))
     {
-        func_001a23e0(task, &work->rect);
+        K_SceneDraw_LayoutKskWindow(task, &work->rect);
     }
     if (func_00195790() == 1 && work->request == 1)
     {
@@ -2151,6 +2154,9 @@ void K_SceneDraw_DestroyKskWindowTask(KwlnTask* task)
     RwFree(task->workData);
 }
 
+/* Creates the "ksk window" frame task (priority 0x106f): keeps the rectangle and the two colours and a work buffer of
+ * (x / 8) * (y / 8) + 0x20 bytes; the update task draws a bordered translucent box that grows out of the corner and
+ * fades. */
 // FUN_001A2200
 KwlnTask* K_SceneDraw_CreateKskWindowTask(KwlnTask* parent, const RwRect* rect, const RwRGBA* colorA, const RwRGBA* colorB)
 {
@@ -2198,7 +2204,7 @@ u32 func_001a2390(const KwlnTask* task)
 }
 
 // FUN_001A23D0
-void func_001a23d0(KwlnTask* task, u32 request)
+void K_SceneDraw_SetKskWindowRequest(KwlnTask* task, u32 request)
 {
     KWindowTaskWork* work;
 
@@ -2210,8 +2216,9 @@ void func_001a23d0(KwlnTask* task, u32 request)
 #pragma push
 #pragma opt_propagation off
 #pragma opt_pulloutconstants off
+/* Lays out the border and fill quads of a ksk window for a new rectangle. */
 // FUN_001A23E0
-void func_001a23e0(KwlnTask* task, const RwRect* rect)
+void K_SceneDraw_LayoutKskWindow(KwlnTask* task, const RwRect* rect)
 {
     KWindowTaskWork* work;
     RwRect localRect;
@@ -2389,8 +2396,9 @@ static char sWindowIntFormat[8] = " %8d";
 static char sWindowHexFormat[8] = " 0x%08X";
 static char sWindowFloatFormat[8] = " %4.2f";
 
+/* Draws the rows of a ksk list box with their values. */
 // FUN_001A2720
-void func_001a2720(KwlnTask* task)
+void K_SceneDraw_DrawKskListBoxEntries(KwlnTask* task)
 {
     KWindowManagerWork* work = task->workData;
     KWindowEntry* entry = work->entries;
@@ -2569,7 +2577,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
     case 2:
         if (func_001a2390(manager->windowTask) != 1)
         {
-            func_001a23e0(manager->windowTask, (RwRect*)&manager->x);
+            K_SceneDraw_LayoutKskWindow(manager->windowTask, (RwRect*)&manager->x);
             manager->state++;
         }
         break;
@@ -2613,7 +2621,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
                 RpSkyRenderStateSet(3, (void*)0x717fb);
                 ((KWindowRenderData*)manager->renderData)->renderHook((KWindowRenderData*)manager->renderData);
             }
-            func_001a2720(task);
+            K_SceneDraw_DrawKskListBoxEntries(task);
             if (gPads[HPAD_PORT_1].btn[0].justReleased & 0x1000)
             {
                 visible = (manager->visibleRows > manager->entryCount) ? manager->entryCount : manager->visibleRows;
@@ -2646,7 +2654,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
             }
             else if (gPads[HPAD_PORT_1].btn[0].justReleased & 0x2000)
             {
-                entry = func_001a4330(task, func_001a4510(task));
+                entry = sdkLboxFindEntry(task, sdkLboxGetSelectedId(task));
                 if (entry != NULL)
                 {
                     switch (entry->type)
@@ -2676,7 +2684,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
             }
             else if (gPads[HPAD_PORT_1].btn[0].justReleased & 0x8000)
             {
-                entry = func_001a4330(task, func_001a4510(task));
+                entry = sdkLboxFindEntry(task, sdkLboxGetSelectedId(task));
                 if (entry != NULL)
                 {
                     switch (entry->type)
@@ -2706,7 +2714,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
             }
             else if (gPads[HPAD_PORT_1].btn[0].justReleased & 8)
             {
-                entry = func_001a4330(task, func_001a4510(task));
+                entry = sdkLboxFindEntry(task, sdkLboxGetSelectedId(task));
                 if (entry != NULL)
                 {
                     switch (entry->type)
@@ -2736,7 +2744,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
             }
             else if (gPads[HPAD_PORT_1].btn[0].justReleased & 4)
             {
-                entry = func_001a4330(task, func_001a4510(task));
+                entry = sdkLboxFindEntry(task, sdkLboxGetSelectedId(task));
                 if (entry != NULL)
                 {
                     switch (entry->type)
@@ -2766,7 +2774,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
             }
             else if (gPads[HPAD_PORT_1].btn[0].justReleased & 2)
             {
-                entry = func_001a4330(task, func_001a4510(task));
+                entry = sdkLboxFindEntry(task, sdkLboxGetSelectedId(task));
                 step = 1;
                 if (entry != NULL)
                 {
@@ -2801,7 +2809,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
             }
             else if (gPads[HPAD_PORT_1].btn[0].justReleased & 1)
             {
-                entry = func_001a4330(task, func_001a4510(task));
+                entry = sdkLboxFindEntry(task, sdkLboxGetSelectedId(task));
                 step = 1;
                 if (entry != NULL)
                 {
@@ -2836,7 +2844,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
             }
             else if (gPads[HPAD_PORT_1].btn[0].justPressed & 0x40)
             {
-                entry = func_001a4330(task, func_001a4510(task));
+                entry = sdkLboxFindEntry(task, sdkLboxGetSelectedId(task));
                 if (entry != NULL && entry->callback != NULL)
                 {
                     KWindowCallbackArgs args;
@@ -2911,7 +2919,7 @@ void K_SceneDraw_DestroyKskListBoxTask(KwlnTask* task)
     KWindowManagerWork* manager;
 
     manager = (KWindowManagerWork*)task->workData;
-    func_001a44a0(task);
+    sdkLboxClearEntries(task);
     if (manager->colorData != NULL)
     {
         func_00494cc0(manager->colorData);
@@ -2924,13 +2932,13 @@ void K_SceneDraw_DestroyKskListBoxTask(KwlnTask* task)
 }
 
 // FUN_001A3AE0
-KwlnTask* sdkLboxCreate(KwlnTask* parent, u32 width, u32 height)
+KwlnTask* sdkLboxCreate(KwlnTask* parent, u32 x, u32 y)
 {
-    return K_SceneDraw_CreateKskListBoxTask(parent, width, height, 0);
+    return K_SceneDraw_CreateKskListBoxTask(parent, x, y, 0);
 }
 
 // FUN_001A3B10
-KwlnTask* K_SceneDraw_CreateKskListBoxTask(KwlnTask* parent, u32 width, u32 height, u32 mode)
+KwlnTask* K_SceneDraw_CreateKskListBoxTask(KwlnTask* parent, u32 x, u32 y, u32 mode)
 {
     KWindowManagerWork* manager;
     KwlnTask* task;
@@ -2948,8 +2956,8 @@ KwlnTask* K_SceneDraw_CreateKskListBoxTask(KwlnTask* parent, u32 width, u32 heig
                                           K_SceneDraw_UpdateKskListBoxTask,
                                           K_SceneDraw_DestroyKskListBoxTask,
                                           manager);
-    manager->x = (s32)width;
-    manager->y = (s32)height;
+    manager->x = (s32)x;
+    manager->y = (s32)y;
     manager->width = 0x80;
     manager->height = 0x80;
     manager->visibleRows = 10;
@@ -2964,7 +2972,7 @@ void func_001a3be0(KwlnTask* task, u32 flags)
 }
 
 // FUN_001A3BF0
-void func_001a3bf0(KwlnTask* task, u32 request)
+void sdkLboxSetRequest(KwlnTask* task, u32 request)
 {
     KWindowManagerWork* manager;
 
@@ -2972,12 +2980,13 @@ void func_001a3bf0(KwlnTask* task, u32 request)
     manager->request = request;
     if (manager->windowTask != NULL)
     {
-        func_001a23d0(manager->windowTask, request);
+        K_SceneDraw_SetKskWindowRequest(manager->windowTask, request);
     }
 }
 
+/* Resizes a list-box window to fit its rows. */
 // FUN_001A3C30
-void func_001a3c30(KwlnTask* task)
+void sdkLboxFitToEntries(KwlnTask* task)
 {
     KWindowManagerWork* manager;
     KWindowEntry* entry;
@@ -3033,10 +3042,12 @@ void func_001a3c30(KwlnTask* task)
     }
     if (manager->windowTask != NULL)
     {
-        func_001a23e0(manager->windowTask, (RwRect*)&manager->x);
+        K_SceneDraw_LayoutKskWindow(manager->windowTask, (RwRect*)&manager->x);
     }
 }
 
+/* Adds `count` rows from a KWindowEntryDescriptor table: the name row (sdkLboxAddEntry), then by descriptor type the
+ * text / TRUE-FALSE / integer / float value and the optional callback. */
 // FUN_001A3DC0
 void sdkLboxAddDescriptors(KwlnTask* task, const KWindowEntryDescriptor* descriptors,
                    u32 count)
@@ -3047,24 +3058,24 @@ void sdkLboxAddDescriptors(KwlnTask* task, const KWindowEntryDescriptor* descrip
     i = 0;
     while (i < count)
     {
-        id = func_001a3f20(task, descriptors->name);
+        id = sdkLboxAddEntry(task, descriptors->name);
         switch (descriptors->type)
         {
             case 0:
                 break;
             case 1:
-                func_001a4090(task, id, descriptors->text);
+                sdkLboxSetEntryText(task, id, descriptors->text);
                 break;
             case 2:
-                func_001a41f0(task, id, descriptors->value);
+                sdkLboxSetEntryToggle(task, id, descriptors->value);
                 break;
             case 3:
-                func_001a4110(task, id, descriptors->value,
+                sdkLboxSetEntryInt(task, id, descriptors->value,
                               descriptors->minValue, descriptors->maxValue,
                               descriptors->flags);
                 break;
             case 4:
-                func_001a4260(task, id, descriptors->value,
+                sdkLboxSetEntryFloat(task, id, descriptors->value,
                               descriptors->minValue, descriptors->maxValue);
                 break;
         }

@@ -12,7 +12,7 @@ struct HSfdAsyncEntry;
 struct RwTexture;
 
 // The event number is passed as a word and narrowed when saved in message work.
-struct KwlnTask* FUN_003a2090(struct KwlnTask* parent, s32 eventNo, s32 kind, u16 arg);
+struct KwlnTask* evtCardEffectCreateTask(struct KwlnTask* parent, s32 eventNo, s32 kind, u16 actorId);
 
 // Message window of the event runtime (0x20 bytes; the event work embeds one at +0x82c).
 typedef struct EvtMessageWindow
@@ -20,27 +20,27 @@ typedef struct EvtMessageWindow
     s32 opened;                // 0x00: nonzero while a message stream is open
     s32 type;                  // 0x04: stream type given at open (0, 1 or 2)
     s32 handle;                // 0x08: stream handle returned by FUN_003a2d80
-    s32 resetPending;          // 0x0c
-    s32 pendingArgs[3];        // 0x10
+    s32 requestState;          // 0x0c: request step 0..5 (evtMessageWindowRequest sets 1, evtMessageWindowUpdate steps it)
+    s32 pendingArgs[3];        // 0x10: [0] message index, [1] choice menu index (< 0: none), [2] cut-flag slot that receives the answer
     s32 result;                // 0x1c: -1 until a selection is made
 } EvtMessageWindow;
 
 // Open a message window on a BMD image (the message stream is itfMesMngInitialize's); the type selects the window kind.
-s32 func_0039ec70(EvtMessageWindow* window, BmdHeader* bmd);
-s32 FUN_0039ed20(EvtMessageWindow* window, BmdHeader* bmd);
-s32 func_0039edd0(EvtMessageWindow* window, BmdHeader* bmd);
+s32 evtMessageWindowOpenType0(EvtMessageWindow* window, BmdHeader* bmd);
+s32 evtMessageWindowOpenType1(EvtMessageWindow* window, BmdHeader* bmd);
+s32 evtMessageWindowOpenType2(EvtMessageWindow* window, BmdHeader* bmd);
 
 u32 evtMessageWindowIsOpen(EvtMessageWindow* window);
 s32 evtMessageWindowRecordCount(EvtMessageWindow* window);
 u32 FUN_0039f750(EvtMessageWindow* window, u32 arg);
-void FUN_0039ef30(EvtMessageWindow* window, s32 slot, const void* text);
-void FUN_0039eef0(EvtMessageWindow* window, s32 channel, s32 value);
-void FUN_0039f410(EvtMessageWindow* window);
+void evtMessageWindowSetTextArg(EvtMessageWindow* window, s32 slot, const void* text);
+void evtMessageWindowSetNumberArg(EvtMessageWindow* window, s32 slot, s32 value);
+void evtMessageWindowUpdate(EvtMessageWindow* window);
 
 struct Model;
 struct ResrcModelChar;
 
-// 16 bytes. Animation speed and enable state of one scene character, saved by FUN_0039f950 for the message box.
+// 16 bytes. Animation speed and enable state of one scene character, saved by evtMessageSaveSceneModelStates for the message box.
 typedef struct EvtMessageResState
 {
     f32 animSpeed;                 // 0x00
@@ -63,7 +63,7 @@ typedef struct EvtMessageCard
     s32 shown;          // 0x24
     s32 splitAngle;     // 0x28
     u32 dialogPhase;    // 0x2c: state of the acknowledgement windows (FUN_003a0b50)
-    f32 flipAngle[1];   // 0x30. Angle of the card turn, advanced by FUN_0039ffc0
+    f32 flipAngle[1];   // 0x30. Angle of the card turn, advanced by evtMessageDrawCardFlip
     s32 flipFrame[1];   // 0x34. Frames into the card turn, 0 when idle
     u8 unk_38[4];       // 0x38
     s32 flag3c;         // 0x3c
@@ -72,8 +72,8 @@ typedef struct EvtMessageCard
 } EvtMessageCard;
 typedef char EvtMessageCardSizeCheck[(sizeof(EvtMessageCard) == 0x4c) ? 1 : -1];
 
-// Message work owned by the message task (0xfc bytes, created by FUN_003a2090 and
-// freed by the destroy callback FUN_003a1f30). It holds the two message windows.
+// Message work owned by the message task (0xfc bytes, created by evtCardEffectCreateTask and
+// freed by the destroy callback evtCardEffectDestroyTask). It holds the two message windows.
 typedef struct EvtMessageWork
 {
     s32 phase;                // 0x00
@@ -101,8 +101,8 @@ typedef struct EvtMessageWork
     u8 unk_fa[2];             // 0xfa
 } EvtMessageWork;
 
-void FUN_0039f950(EvtMessageWork* work);
-void FUN_0039ffc0(EvtMessageWork* work, f32* angle, s32 frame, u32* texture);
+void evtMessageSaveSceneModelStates(EvtMessageWork* work);
+void evtMessageDrawCardFlip(EvtMessageWork* work, f32* angle, s32 frame, u32* texture);
 void evtMessageAttachSceneEffect(EvtMessageWork *work, s32 slot, u16 actorId);
 typedef char EvtMessageWorkSizeCheck[(sizeof(EvtMessageWork) == 0xfc) ? 1 : -1];
 
@@ -113,14 +113,14 @@ static inline u8 evtMessageWindowOpenTest(const EvtMessageWindow* window)
 {
     return window->opened != 0;
 }
-void FUN_0039f210(EvtMessageWindow* window, s32 first, s32 second, s32 third);
+void evtMessageWindowRequest(EvtMessageWindow* window, s32 messageIndex, s32 choiceIndex, s32 resultSlot);
 s32 evtMessageWindowIsDone(EvtMessageWindow* window);
-s32 FUN_0039f800(EvtMessageWindow* window);
+s32 evtMessageWindowGetResult(EvtMessageWindow* window);
 // Hides the parts of the open window's message handle selected by the mask (itfMesMng003a3ba0); the retail HiruSasoi task passes 4.
-void FUN_0039f7c0(EvtMessageWindow* window, u32 hiddenMask);
-void FUN_0039ee80(EvtMessageWindow* window);
+void evtMessageWindowSetHiddenMask(EvtMessageWindow* window, u32 hiddenMask);
+void evtMessageWindowClose(EvtMessageWindow* window);
 void evtMessageWindowResetTyped(EvtMessageWindow* window);
 
-void FUN_0039f050(EvtMessageWindow* window, u32 channel, s32 socialLink);
+void evtMessageWindowSetLinkLevelArg(EvtMessageWindow* window, u32 slot, s32 socialLink);
 
 #endif

@@ -19,11 +19,13 @@ void FUN_00398390(EvtPMCounter* counter, u32 limit);
 u32 FUN_003983a0(EvtPMCounter* counter);
 
 extern u16 FUN_003bd9a0(u32 a, u32 b);
-extern void FUN_00386c40(u32 slot, u32 size);
+extern void evtPoolBytesAdd(u32 slot, u32 size);
 
 
+/* Per-frame update of the event file reader task: loads the PM1/PM2/PM3 (polygon movie) files of one event and
+ * publishes them as the reader's tables (state 7 = ready). */
 // FUN_00397950
-void* FUN_00397950(KwlnTask* task)
+void* evtPMFileReaderUpdateTask(KwlnTask* task)
 {
     u16 flag;
     EvtPMReaderWork* reader;
@@ -37,7 +39,7 @@ void* FUN_00397950(KwlnTask* task)
     u32 fileSize;
 
     reader = dds3GetProcessWorkData(task);
-    FUN_00395000(reader->eventId, reader->variantId, pathA, pathB, pathC, pathDir);
+    evtPMBuildFilePaths(reader->eventId, reader->variantId, pathA, pathB, pathC, pathDir);
     if (reader->loadDirectory != 0)
     {
         switch (reader->state)
@@ -62,21 +64,21 @@ void* FUN_00397950(KwlnTask* task)
                 {
                     reader->ownedTableA = FUN_00394ce0(&reader->tableA);
                 }
-                FUN_00386c40(4, fileSize);
+                evtPoolBytesAdd(4, fileSize);
                 file = H_Cdvd_CacheFindFile(pathB, &fileSize);
                 reader->tableB = file;
                 if (file == NULL)
                 {
                     reader->ownedTableB = FUN_00394d60(&reader->tableB);
                 }
-                FUN_00386c40(5, fileSize);
+                evtPoolBytesAdd(5, fileSize);
                 file = H_Cdvd_CacheFindFile(pathC, &fileSize);
                 reader->tableC = file;
                 if (file == NULL)
                 {
                     reader->ownedTableC = FUN_00394df0(&reader->tableC);
                 }
-                FUN_00386c40(6, fileSize);
+                evtPoolBytesAdd(6, fileSize);
                 reader->state = 7;
             }
             break;
@@ -99,7 +101,7 @@ void* FUN_00397950(KwlnTask* task)
             {
                 reader->ownedTableA = NULL;
                 reader->tableA = H_Cdvd_CacheFindFile(pathA, &fileSize);
-                FUN_00386c40(4, fileSize);
+                evtPoolBytesAdd(4, fileSize);
                 reader->state = 2;
             }
             break;
@@ -126,7 +128,7 @@ void* FUN_00397950(KwlnTask* task)
                 reader->state = 4;
                 reader->ownedTableB = NULL;
                 reader->tableB = H_Cdvd_CacheFindFile(pathB, &fileSize);
-                FUN_00386c40(5, fileSize);
+                evtPoolBytesAdd(5, fileSize);
             }
             break;
         case 4:
@@ -152,7 +154,7 @@ void* FUN_00397950(KwlnTask* task)
                 reader->state = 6;
                 reader->ownedTableC = NULL;
                 reader->tableC = H_Cdvd_CacheFindFile(pathC, &fileSize);
-                FUN_00386c40(6, fileSize);
+                evtPoolBytesAdd(6, fileSize);
             }
             break;
         case 6:
@@ -172,8 +174,10 @@ void* FUN_00397950(KwlnTask* task)
     return KWLNTASK_CONTINUE;
 }
 
+/* Destroy callback of the event file reader task: releases the file requests, the default tables and the reader
+ * block. */
 // FUN_00397D60
-void FUN_00397d60(KwlnTask* task)
+void evtPMFileReaderDestroyTask(KwlnTask* task)
 {
     EvtPMReaderWork* reader;
 
@@ -190,7 +194,7 @@ void FUN_00397d60(KwlnTask* task)
     }
     if (reader->ownedTableA != NULL)
     {
-        FUN_00386b70(reader->ownedTableA, 4, 0);
+        evtFreePooled(reader->ownedTableA, 4, 0);
         reader->ownedTableA = NULL;
         printf("[mem handle1] file1 memory free\n");
     }
@@ -202,7 +206,7 @@ void FUN_00397d60(KwlnTask* task)
     }
     if (reader->ownedTableB != NULL)
     {
-        FUN_00386b70(reader->ownedTableB, 5, 0);
+        evtFreePooled(reader->ownedTableB, 5, 0);
         reader->ownedTableB = NULL;
         printf("[mem handle2] file2 memory free\n");
     }
@@ -214,26 +218,26 @@ void FUN_00397d60(KwlnTask* task)
     }
     if (reader->ownedTableC != NULL)
     {
-        FUN_00386b70(reader->ownedTableC, 6, 0);
+        evtFreePooled(reader->ownedTableC, 6, 0);
         reader->ownedTableC = NULL;
         printf("[mem handle3] file3 memory free\n");
     }
-    FUN_00386b70(reader, 1, 0x40);
+    evtFreePooled(reader, 1, 0x40);
 }
 
 // FUN_00397EC0
-KwlnTask* FUN_00397ec0(u32 eventId, u32 variantId, u32 subVariantId, u32 useAllocatedTables)
+KwlnTask* evtPMFileReaderCreateTask(u32 eventId, u32 variantId, u32 subVariantId, u32 useAllocatedTables)
 {
     EvtPMReaderWork* reader;
 
-    reader = FUN_00386ae0(0x40, 1);
+    reader = evtAllocPooled(0x40, 1);
     memset(reader, 0, 0x40);
     reader->eventId = eventId;
     reader->variantId = variantId;
     reader->subVariantId = subVariantId;
     reader->useAllocatedTables = useAllocatedTables;
     reader->loadDirectory = 0;
-    return kwlnTaskInitEx("evtPMFileReader", 0xf, 1, 1, FUN_00397950, FUN_00397d60, reader);
+    return kwlnTaskInitEx("evtPMFileReader", 0xf, 1, 1, evtPMFileReaderUpdateTask, evtPMFileReaderDestroyTask, reader);
 }
 
 // FUN_00397F80
@@ -242,21 +246,21 @@ KwlnTask* FUN_00397f80(u32 eventId, u32 variantId, u32 subVariantId, u32 useAllo
     EvtPMReaderWork* reader;
     KwlnTask* task;
 
-    reader = FUN_00386ae0(0x40, 1);
+    reader = evtAllocPooled(0x40, 1);
     memset(reader, 0, 0x40);
     reader->eventId = eventId;
     reader->variantId = variantId;
     reader->subVariantId = subVariantId;
     reader->useAllocatedTables = useAllocatedTables;
     reader->loadDirectory = 0;
-    task = kwlnTaskInitEx("evtPMFileReader", 0xf, 1, 1, FUN_00397950, FUN_00397d60, reader);
+    task = kwlnTaskInitEx("evtPMFileReader", 0xf, 1, 1, evtPMFileReaderUpdateTask, evtPMFileReaderDestroyTask, reader);
     reader = dds3GetProcessWorkData(task);
     reader->loadDirectory = 0;
     return task;
 }
 
 // FUN_00398060
-u32 func_00398060(KwlnTask* task)
+u32 evtPMFileReaderIsReady(KwlnTask* task)
 {
     EvtPMReaderWork* reader;
     s32 exists;
@@ -276,7 +280,7 @@ u32 func_00398060(KwlnTask* task)
 }
 
 // FUN_003980E0
-EvtPMReaderWork* FUN_003980e0(KwlnTask* task)
+EvtPMReaderWork* evtPMFileReaderGetWork(KwlnTask* task)
 {
     s32 exists;
 
@@ -290,6 +294,8 @@ EvtPMReaderWork* FUN_003980e0(KwlnTask* task)
     return kwlnTaskGetWorkData(task);
 }
 
+/* Reads the field (major, minor and two extra arguments) the event is staged in from the PM2 info block of the
+ * reader's tables; the field root loads that field before the event starts. */
 // FUN_00398140
 u32 func_00398140(KwlnTask* task, s32* outFirst, s32* outSecond, s32* outByte, s32* outHalf)
 {

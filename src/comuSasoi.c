@@ -448,7 +448,7 @@ u32 FUN_003c3190(s32* outComuId)
     month = clndGetCurrentMonth();
     day = clndGetCurrentDay();
     gComuSasoiRequest.active = 0;
-    if (FUN_00395230(100) == 0) {
+    if (mtMiscRandomPercentBelow(100) == 0) {
         return 0;
     }
     K_ASSERT(FUN_00172c50(&activeComuId) == 0, 0x5b5);

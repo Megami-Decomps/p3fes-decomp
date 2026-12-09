@@ -255,16 +255,16 @@ The 9 vendored anchors are RenderWare and CRI internal file names (`G3_2D*_Node.
 **`scrComuCommand.c` / `mt_evtMain.c` boundary (measured).** The two rows above give the
 first and last *user of each file-name literal*, not the cut between the two units: the retail text between
 `0x360d40` and `0x361350` uses neither literal. Three functions at the end of `scrComuCommand.c`
-(`FUN_00361140`, `FUN_00361200`, `FUN_00361270`, `0x361140-0x361350`) belong to the `mt_evtMain.c` TU and now
+(`evtNodeInsertChildSorted`, `evtNodeDetachChild`, `evtNodeSortChildren`, `0x361140-0x361350`) belong to the `mt_evtMain.c` TU and now
 live at its top:
 
-- `FUN_003698a0` (`0x3698a0`) keeps its work pointer in `$t0` across `jal func_00361270` (`0x369968`). mwcc
+- `evtMenuFrameValueCommit` (`0x3698a0`) keeps its work pointer in `$t0` across `jal evtNodeSortChildren` (`0x369968`). mwcc
   only does that for a callee it has already compiled in the same TU. The function is exact (nd 0) with
-  `FUN_00361270` as a same-TU `static` and 17 edit instructions off with a non-static definition.
-- `FUN_00361140` is called only from `FUN_00361270` and `FUN_00361350`; `FUN_00361200` only from
-  `FUN_00361980`; `FUN_00361270` only from `FUN_003698a0`; so all three are file-local. Retail also expands
-  the unlink of `FUN_00361200` into the sort loop of `FUN_00361270` while keeping the out-of-line copy for
-  `FUN_00361980`, which needs both in one TU (`evtNodeUnlinkChild` is the shared inline).
+  `evtNodeSortChildren` as a same-TU `static` and 17 edit instructions off with a non-static definition.
+- `evtNodeInsertChildSorted` is called only from `evtNodeSortChildren` and `evtNodeCreateChild`; `evtNodeDetachChild` only from
+  `evtMenuDeleteSelectedChild`; `evtNodeSortChildren` only from `evtMenuFrameValueCommit`; so all three are file-local. Retail also expands
+  the unlink of `evtNodeDetachChild` into the sort loop of `evtNodeSortChildren` while keeping the out-of-line copy for
+  `evtMenuDeleteSelectedChild`, which needs both in one TU (`evtNodeUnlinkChild` is the shared inline).
 - `FUN_00360ed0` stays in `scrComuCommand.c`: it uses the `0x69d550` literal of that unit's pool and is also
   called from battle code (`0x28c4fc`). `evtWorkSetJumpFrame` (called at `0x29c228`, `0x29cd00`) is external too.
   `FUN_00361070` has a single caller (`0x36db80`, which keeps its work in `$s0` and shows no `$t` evidence), so
@@ -1192,11 +1192,11 @@ image still checksums to retail (414 units, one fewer than before).
 
 What the conflict actually was, in four parts:
 
-- **11 prototypes** the unit declared for functions the part defines (`FUN_003971a0`..`FUN_00397870`)
+- **11 prototypes** the unit declared for functions the part defines (`evtCutinPlayKomaCommand`..`evtCutinGetSequenceQuad`)
   in the Ghidra shape (`int param_1`) against the part's typed `EvtCutinWork*`. `tools/protos.py`
   dropped the part's copies and wrote the definitions' own prototypes into the unit's preamble;
   the unit's 11 old declarations were deleted (nothing in the unit called them).
-- **`FUN_00396c70`** was `u32 f(int,int,int,u16,u16,u16,u16)` in the unit and
+- **`mtMiscStartKoma`** was `u32 f(int,int,int,u16,u16,u16,u16)` in the unit and
   `s32 f(s32 x7)` in the part. The part's calls are the ones that must not move, so the unit's
   prototype and its `#ifdef NON_MATCHING` definition took the `s32` shape (`u32`/`u16` there
   truncated the arguments and would have drifted the part); it is NONMATCHING either way.

@@ -141,7 +141,7 @@ typedef struct FldRootWork
     u32 state;                    // 0x00
     u32 unk_04;                   // 0x04
     u32 shouldShutdown;           // 0x08
-    s32 eventId;                  // 0x0c. Event id handed to the event reader FUN_00397ec0(eventId, variantId, subVariantId, useAllocatedTables) by func_001ba5f0 (its param11); stored only, never read back
+    s32 eventId;                  // 0x0c. Event id handed to the event reader evtPMFileReaderCreateTask(eventId, variantId, subVariantId, useAllocatedTables) by func_001ba5f0 (its param11); stored only, never read back
     u16 majorId;                  // 0x10
     u16 minorId;                  // 0x12
     u16 archiveId;                // 0x14
@@ -153,7 +153,7 @@ typedef struct FldRootWork
     void* scriptRequest;          // 0x28. "field/script/fXXX.bf" request (K_VPad_RequestFieldScript), 1 when it is not needed
     HCdvd* blockScriptRequest;    // 0x2c. Dungeon block script (K_FldDungeon_RequestBlockScript)
     u8 unk_30[8];
-    KwlnTask* sceneResource;      // 0x38. Event reader task (FUN_00397ec0); 0 for a plain field
+    KwlnTask* sceneResource;      // 0x38. Event reader task (evtPMFileReaderCreateTask); 0 for a plain field
     KwlnTask* transitionTask;     // 0x3c
     KwlnTask* loadRequest;        // 0x40. Script task of the field scripts being loaded
     KwlnTask* nowLoadingTask;     // 0x44. The NOW LOADING icon task (nowLoadingCreateTask)

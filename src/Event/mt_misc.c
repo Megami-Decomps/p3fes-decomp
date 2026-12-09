@@ -24,7 +24,7 @@
 #include "Scene/mt_sceneFunc.h"
 
 /* ---- canonical prototypes for functions the parts define (build/protos.py) ---- */
-u32 FUN_00397580(EvtEventWork* work, s32 subIndex, u16* outValue);
+u32 evtCutinGetSequenceValue(EvtEventWork* work, s32 subIndex, u16* outValue);
 // Accessors of the task work data (dds3Process.h declares the dds3 wrappers; these two
 // are the underlying Kwln helpers the event task callbacks go through).
 void* dds3GetProcessWorkData(KwlnTask* task);
@@ -40,7 +40,7 @@ extern void FUN_003b7090(u16);
 /* Old-style width on purpose: retail passes the whole effect-parameter word; the u8 `mode` of the definition (mt_scene.c) adds an andi (mtMiscSetSlotRes nd 70). */
 u16 MT_Scene_CreateResType06(u32 resId, const void* effectSource, u32 param);
 
-// 12-byte entries of the koma manager's work (FUN_00396e30).
+// 12-byte entries of the koma manager's work (mtMiscShowKoma).
 typedef struct MtMiscKomaEntry
 {
     u32 state;      // 0x00: 0 idle, 1 and 2 playing
@@ -61,7 +61,7 @@ typedef struct MtMiscMovieEntry
     struct HCdvd* handle; // 0x28
 } MtMiscMovieEntry;
 
-// Event movie list (400 bytes, freed by FUN_00396530).
+// Event movie list (400 bytes, freed by evtEffectTableRelease).
 typedef struct MtMiscMovieList
 {
     u8 unk_00[4];                // 0x00
@@ -94,22 +94,22 @@ extern u32 FUN_00530da0(f32 value);
 #endif
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
-void FUN_00395570(EvtEventWork* work);
-void FUN_00395810(EvtEventWork* work);
-void FUN_00395950(EvtEventWork* work);
+void mtMiscDrawDebugQuad(EvtEventWork* work);
+void mtMiscDrawDebugAxes(EvtEventWork* work);
+void mtMiscDrawDebugPath(EvtEventWork* work);
 extern void func_004f2150(s32 primitiveType);
 extern void func_004f1f80(void);
-void FUN_00395e20(EvtEventWork* work);
-s32 FUN_00396c70(s32, s32, s32, s32, s32, s32, s32);
+void mtMiscDrawCurvePreview(EvtEventWork* work);
+s32 mtMiscStartKoma(s32, s32, s32, s32, s32, s32, s32);
 
 
 /* Region call-cast macros */
 
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
-void func_00396f50(int param_1);
+void mtMiscEndKoma(int param_1);
 void FUN_00397030(s32 slot);
-void FUN_003970d0(void);
+void mtMiscDestroyAllKomaSlots(void);
 
 
 
@@ -159,15 +159,16 @@ extern u8 DAT_006a0e20[0x20];
 extern u8 DAT_006a0e40[0x20];
 extern u8 DAT_006a0e60[0x20];
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
-void FUN_00394e70(int eventNo,int partNo,u8 *pm1Path,u8 *pm2Path,u8 *pm3Path);
+void evtPMBuildHddFilePaths(int eventNo,int partNo,u8 *pm1Path,u8 *pm2Path,u8 *pm3Path);
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 
 #pragma opt_loop_invariants off
 #pragma push
-/* Removing this worsens FUN_00394070 (nd25 -> nd245) - measured W161. */
+/* Removing this worsens mtMiscLerpMotionMatrix (nd25 -> nd245) - measured W161. */
 #pragma opt_loop_invariants on
+/* Linear blend of two EvtMotionMatrix (colour rows plus an angle row) at t, optionally disabled. */
 // FUN_00394070
-void FUN_00394070(s32 enable, f32 t, EvtMotionMatrix* from, EvtMotionMatrix* to, EvtMotionMatrix* out)
+void mtMiscLerpMotionMatrix(s32 enable, f32 t, EvtMotionMatrix* from, EvtMotionMatrix* to, EvtMotionMatrix* out)
 {
   s32 i;
   RwV3d fromAngles;
@@ -215,10 +216,10 @@ void FUN_00394070(s32 enable, f32 t, EvtMotionMatrix* from, EvtMotionMatrix* to,
 #pragma opt_loop_invariants reset
 
 // FUN_00394270
-EvtSceneSource* FUN_00394270(void)
+EvtSceneSource* evtSceneSourceCreate(void)
 {
     EvtSceneSource* movie;
-    movie = FUN_00386ae0(0x130,1);
+    movie = evtAllocPooled(0x130,1);
     if (movie == 0) {
         K_Assert("mt_evtPolygonMovie.c",0x421);
         return 0;
@@ -234,7 +235,7 @@ EvtSceneSource* FUN_00394270(void)
 #pragma opt_loop_invariants on
 /* Binds the section tables of the primary, secondary and overlay files of a polygon movie to its work block. */
 // FUN_003942F0
-EvtSceneSource* FUN_003942f0(EvtMessageWindow* messageContext, EvtSceneSource* work, EvtMovieFile* primary, EvtMovieFile* secondary, EvtMovieFile* overlay)
+EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSource* source, EvtMovieFile* pm1, EvtMovieFile* pm2, EvtMovieFile* pm3)
 {
     s32 index;
     s32 slot;
@@ -242,91 +243,91 @@ EvtSceneSource* FUN_003942f0(EvtMessageWindow* messageContext, EvtSceneSource* w
     EvtMovieSection* records;
     EvtCutinSequenceTable* table;
 
-    if (primary == NULL) {
+    if (pm1 == NULL) {
         K_Assert("mt_evtPolygonMovie.c", 0x449);
         return NULL;
     }
-    work->unk128 = 0;
-    work->slots = FUN_00386ae0(0x1fc, 1);
-    if (work->slots == NULL) {
+    source->unk128 = 0;
+    source->slots = evtAllocPooled(0x1fc, 1);
+    if (source->slots == NULL) {
         K_Assert("mt_evtPolygonMovie.c", 0x45c);
     }
     for (slot = 0; slot < 0x7f; slot++) {
-        work->slots[slot] = 0;
+        source->slots[slot] = 0;
     }
-    work->primary = primary;
-    work->primaryRecords = primary->records;
-    work->names = NULL;
-    work->count1C = 0;
-    work->unk20 = NULL;
-    work->count24 = 0;
-    work->unk28 = NULL;
-    work->unk2C = NULL;
-    work->unk30 = NULL;
-    work->entries = NULL;
-    work->entryCount = 0;
-    work->unk3C = NULL;
-    work->files = NULL;
-    work->fileCount = 0;
-    work->unk48 = NULL;
-    work->count50 = 0;
-    work->message = NULL;
-    work->nameRefs = NULL;
-    work->nameCount = 0;
-    work->unk5C = NULL;
-    work->cutinTable = NULL;
-    for (index = 0; index < work->primary->recordCount; index++) {
-        records = work->primaryRecords;
+    source->primary = pm1;
+    source->primaryRecords = pm1->records;
+    source->names = NULL;
+    source->count1C = 0;
+    source->unk20 = NULL;
+    source->count24 = 0;
+    source->unk28 = NULL;
+    source->unk2C = NULL;
+    source->unk30 = NULL;
+    source->entries = NULL;
+    source->entryCount = 0;
+    source->unk3C = NULL;
+    source->files = NULL;
+    source->fileCount = 0;
+    source->unk48 = NULL;
+    source->count50 = 0;
+    source->message = NULL;
+    source->nameRefs = NULL;
+    source->nameCount = 0;
+    source->unk5C = NULL;
+    source->cutinTable = NULL;
+    for (index = 0; index < source->primary->recordCount; index++) {
+        records = source->primaryRecords;
         section = &records[index];
         switch (section->code) {
         case 2:
-            work->unk20 = primary->image + section->offset;
-            work->count24 = work->primaryRecords[index].count;
+            source->unk20 = pm1->image + section->offset;
+            source->count24 = source->primaryRecords[index].count;
             break;
         case 10:
-            work->unk28 = primary->image + section->offset;
+            source->unk28 = pm1->image + section->offset;
             break;
         case 11:
-            work->unk2C = primary->image + section->offset;
+            source->unk2C = pm1->image + section->offset;
             break;
         case 12:
-            work->unk30 = primary->image + section->offset;
+            source->unk30 = pm1->image + section->offset;
             break;
         case 3:
-            work->entries = (MtEvtCustomEntry*)(primary->image + section->offset);
-            work->entryCount = work->primaryRecords[index].count;
+            source->entries = (MtEvtCustomEntry*)(pm1->image + section->offset);
+            source->entryCount = source->primaryRecords[index].count;
             break;
         case 9:
-            work->unk3C = primary->image + section->offset;
+            source->unk3C = pm1->image + section->offset;
             break;
         case 1:
-            work->names = (char (*)[0x20])(primary->image + section->offset);
-            work->count1C = work->primaryRecords[index].count;
+            source->names = (char (*)[0x20])(pm1->image + section->offset);
+            source->count1C = source->primaryRecords[index].count;
             break;
         case 6:
-            work->message = (BmdHeader*)(primary->image + section->offset);
-            work->count50 = work->primaryRecords[index].count;
+            source->message = (BmdHeader*)(pm1->image + section->offset);
+            source->count50 = source->primaryRecords[index].count;
             break;
         case 7:
-            work->files = (EvtSceneFile*)(primary->image + section->offset);
-            work->fileCount = work->primaryRecords[index].count;
+            source->files = (EvtSceneFile*)(pm1->image + section->offset);
+            source->fileCount = source->primaryRecords[index].count;
             break;
         case 8:
-            work->unk48 = primary->image + section->offset;
+            source->unk48 = pm1->image + section->offset;
             break;
         case 22:
-            work->nameRefs = (EvtSceneNameRef*)(primary->image + section->offset);
-            work->nameCount = work->primaryRecords[index].count;
+            source->nameRefs = (EvtSceneNameRef*)(pm1->image + section->offset);
+            source->nameCount = source->primaryRecords[index].count;
             break;
         case 23:
-            work->unk5C = primary->image + section->offset;
+            source->unk5C = pm1->image + section->offset;
             break;
         case 27:
             if (section->count != 0) {
-                table = (EvtCutinSequenceTable*)(primary->image + section->offset);
-                work->cutinTable = table;
+                table = (EvtCutinSequenceTable*)(pm1->image + section->offset);
+                source->cutinTable = table;
                 table->entries = table->body;
-                printf("!!!!!!!!!!! gaibu Ref Table found  =%x\n", work->cutinTable->word);
+                printf("!!!!!!!!!!! gaibu Ref Table found  =%x\n", source->cutinTable->word);
             }
             break;
         default:
@@ -334,171 +335,171 @@ EvtSceneSource* FUN_003942f0(EvtMessageWindow* messageContext, EvtSceneSource* w
             break;
         }
     }
-    work->header = secondary;
-    if (secondary != NULL) {
-        work->headerRecords = secondary->records;
+    source->header = pm2;
+    if (pm2 != NULL) {
+        source->headerRecords = pm2->records;
     } else {
-        work->headerRecords = NULL;
+        source->headerRecords = NULL;
     }
-    work->unk8C = NULL;
-    work->count90 = 0;
-    work->times = NULL;
-    work->packedRecords = NULL;
-    work->recordCount = 0;
-    work->unkB4 = NULL;
-    work->countB8 = 0;
-    work->pathBlocks = NULL;
-    work->countC0 = 0;
-    work->unkC4 = NULL;
-    work->countC8 = 0;
-    work->unkCC = NULL;
-    work->countD0 = 0;
-    work->unkD4 = NULL;
-    work->countD8 = 0;
-    work->unkDC = NULL;
-    work->countE0 = 0;
-    work->unkE4 = NULL;
-    work->countE8 = 0;
-    work->unkEC = NULL;
-    work->countF0 = 0;
-    work->unkF4 = NULL;
-    work->countF8 = 0;
-    work->keys = NULL;
-    work->keyCount = 0;
-    work->unkFC = NULL;
-    work->count100 = 0;
-    work->unk10C = NULL;
-    work->count110 = 0;
-    work->blocks = NULL;
-    work->count68 = 0;
-    if (secondary == NULL) {
-        return work;
+    source->unk8C = NULL;
+    source->count90 = 0;
+    source->times = NULL;
+    source->packedRecords = NULL;
+    source->recordCount = 0;
+    source->unkB4 = NULL;
+    source->countB8 = 0;
+    source->pathBlocks = NULL;
+    source->countC0 = 0;
+    source->unkC4 = NULL;
+    source->countC8 = 0;
+    source->unkCC = NULL;
+    source->countD0 = 0;
+    source->unkD4 = NULL;
+    source->countD8 = 0;
+    source->unkDC = NULL;
+    source->countE0 = 0;
+    source->unkE4 = NULL;
+    source->countE8 = 0;
+    source->unkEC = NULL;
+    source->countF0 = 0;
+    source->unkF4 = NULL;
+    source->countF8 = 0;
+    source->keys = NULL;
+    source->keyCount = 0;
+    source->unkFC = NULL;
+    source->count100 = 0;
+    source->unk10C = NULL;
+    source->count110 = 0;
+    source->blocks = NULL;
+    source->count68 = 0;
+    if (pm2 == NULL) {
+        return source;
     }
-    printf("pm2 TypeTableCount=%d\n", work->header->recordCount);
-    for (index = 0; index < work->header->recordCount; index++) {
-        records = work->headerRecords;
+    printf("pm2 TypeTableCount=%d\n", source->header->recordCount);
+    for (index = 0; index < source->header->recordCount; index++) {
+        records = source->headerRecords;
         section = &records[index];
         switch (section->code) {
         case 0:
-            work->times = (EvtSceneInfo*)(secondary->image + section->offset);
+            source->times = (EvtSceneInfo*)(pm2->image + section->offset);
             break;
         case 4:
-            if (work->header->format == 4) {
-                work->packedRecords = (EvtScenePackedRecord*)(secondary->image + section->offset);
-                work->records = NULL;
+            if (source->header->format == 4) {
+                source->packedRecords = (EvtScenePackedRecord*)(pm2->image + section->offset);
+                source->records = NULL;
             } else {
-                work->records = (EvtSceneRecord*)(secondary->image + section->offset);
-                work->packedRecords = NULL;
+                source->records = (EvtSceneRecord*)(pm2->image + section->offset);
+                source->packedRecords = NULL;
             }
-            work->recordCount = work->headerRecords[index].count;
+            source->recordCount = source->headerRecords[index].count;
             break;
         case 1:
-            work->unk8C = secondary->image + section->offset;
-            work->count90 = work->headerRecords[index].count;
+            source->unk8C = pm2->image + section->offset;
+            source->count90 = source->headerRecords[index].count;
             break;
         case 5:
-            work->unkB4 = secondary->image + section->offset;
-            work->countB8 = work->headerRecords[index].count;
+            source->unkB4 = pm2->image + section->offset;
+            source->countB8 = source->headerRecords[index].count;
             break;
         case 13:
-            work->pathBlocks = (EvtBlock30*)(secondary->image + section->offset);
-            work->countC0 = work->headerRecords[index].count;
+            source->pathBlocks = (EvtBlock30*)(pm2->image + section->offset);
+            source->countC0 = source->headerRecords[index].count;
             break;
         case 14:
-            work->unkC4 = secondary->image + section->offset;
-            work->countC8 = work->headerRecords[index].count;
+            source->unkC4 = pm2->image + section->offset;
+            source->countC8 = source->headerRecords[index].count;
             break;
         case 15:
-            work->unkCC = secondary->image + section->offset;
-            work->countD0 = work->headerRecords[index].count;
+            source->unkCC = pm2->image + section->offset;
+            source->countD0 = source->headerRecords[index].count;
             break;
         case 16:
-            work->unkD4 = secondary->image + section->offset;
-            work->countD8 = work->headerRecords[index].count;
+            source->unkD4 = pm2->image + section->offset;
+            source->countD8 = source->headerRecords[index].count;
             break;
         case 17:
-            work->unkDC = secondary->image + section->offset;
-            work->countE0 = work->headerRecords[index].count;
+            source->unkDC = pm2->image + section->offset;
+            source->countE0 = source->headerRecords[index].count;
             break;
         case 18:
-            work->unkE4 = secondary->image + section->offset;
-            work->countE8 = work->headerRecords[index].count;
+            source->unkE4 = pm2->image + section->offset;
+            source->countE8 = source->headerRecords[index].count;
             break;
         case 19:
-            work->unkEC = secondary->image + section->offset;
-            work->countF0 = work->headerRecords[index].count;
+            source->unkEC = pm2->image + section->offset;
+            source->countF0 = source->headerRecords[index].count;
             break;
         case 20:
-            work->unkF4 = secondary->image + section->offset;
-            work->countF8 = work->headerRecords[index].count;
+            source->unkF4 = pm2->image + section->offset;
+            source->countF8 = source->headerRecords[index].count;
             break;
         case 24:
-            work->unkFC = secondary->image + section->offset;
-            work->count100 = work->headerRecords[index].count;
+            source->unkFC = pm2->image + section->offset;
+            source->count100 = source->headerRecords[index].count;
             break;
         case 21:
-            work->keys = (EvtSceneKey*)(secondary->image + section->offset);
-            work->keyCount = work->headerRecords[index].count;
+            source->keys = (EvtSceneKey*)(pm2->image + section->offset);
+            source->keyCount = source->headerRecords[index].count;
             printf("object table set ok.\n");
             break;
         case 25:
-            work->unk10C = secondary->image + section->offset;
-            work->count110 = work->headerRecords[index].count;
+            source->unk10C = pm2->image + section->offset;
+            source->count110 = source->headerRecords[index].count;
             break;
         case 26:
-            work->blocks = (EvtBezierPath*)(secondary->image + section->offset);
-            work->count68 = work->headerRecords[index].count;
+            source->blocks = (EvtBezierPath*)(pm2->image + section->offset);
+            source->count68 = source->headerRecords[index].count;
             break;
         default:
             K_Assert("mt_evtPolygonMovie.c", 0x54f);
             break;
         }
     }
-    work->times->options |= 8;
-    if (work->times != NULL) {
-        if (work->message != NULL && work->count50 > 0) {
-            if ((work->times->options & 2) != 0) {
-                func_0039edd0(messageContext, work->message);
-                if ((work->times->options & 8) != 0) {
-                    func_003c94e0(work->message);
+    source->times->options |= 8;
+    if (source->times != NULL) {
+        if (source->message != NULL && source->count50 > 0) {
+            if ((source->times->options & 2) != 0) {
+                evtMessageWindowOpenType2(messageWindow, source->message);
+                if ((source->times->options & 8) != 0) {
+                    func_003c94e0(source->message);
                 }
             } else {
-                func_0039ec70(messageContext, work->message);
-                if ((work->times->options & 8) != 0) {
-                    func_003c94e0(work->message);
+                evtMessageWindowOpenType0(messageWindow, source->message);
+                if ((source->times->options & 8) != 0) {
+                    func_003c94e0(source->message);
                 }
             }
         }
     }
-    work->overlay = overlay;
-    if (overlay != NULL) {
-        work->overlayRecords = overlay->records;
+    source->overlay = pm3;
+    if (pm3 != NULL) {
+        source->overlayRecords = pm3->records;
     } else {
-        work->overlayRecords = NULL;
+        source->overlayRecords = NULL;
     }
-    work->altRecords = NULL;
-    work->altRecordCount = 0;
-    if (overlay == NULL) {
-        return work;
+    source->altRecords = NULL;
+    source->altRecordCount = 0;
+    if (pm3 == NULL) {
+        return source;
     }
-    for (index = 0; index < work->overlay->recordCount; index++) {
-        records = work->overlayRecords;
+    for (index = 0; index < source->overlay->recordCount; index++) {
+        records = source->overlayRecords;
         section = &records[index];
         switch (section->code) {
         case 4:
-            work->altRecords = (EvtSceneRecord*)(overlay->image + section->offset);
-            work->altRecordCount = work->overlayRecords[index].count;
+            source->altRecords = (EvtSceneRecord*)(pm3->image + section->offset);
+            source->altRecordCount = source->overlayRecords[index].count;
             break;
         default:
             break;
         }
     }
-    return work;
+    return source;
 }
 #pragma pop
 
 // FUN_00394C30
-void FUN_00394c30(EvtSceneSource* source, EvtMessageWindow* window)
+void evtSceneSourceRelease(EvtSceneSource* source, EvtMessageWindow* messageWindow)
 {
     s32* block;
     int isOpen;
@@ -506,16 +507,16 @@ void FUN_00394c30(EvtSceneSource* source, EvtMessageWindow* window)
     if (source != NULL) {
         block = source->slots;
         if (block != 0) {
-            FUN_00386b70(block, 1, 0x1fc);
+            evtFreePooled(block, 1, 0x1fc);
         }
-        isOpen = evtMessageWindowIsOpen(window);
+        isOpen = evtMessageWindowIsOpen(messageWindow);
         if (isOpen == 1) {
-            FUN_0039ee80(window);
+            evtMessageWindowClose(messageWindow);
             if ((source->times->options & 8) != 0) {
                 FUN_003c77a0();
             }
         }
-        FUN_00386b70(source, 1, 0x130);
+        evtFreePooled(source, 1, 0x130);
     }
     return;
 }
@@ -525,7 +526,7 @@ EvtMovieFile* FUN_00394ce0(EvtMovieFile** outBlock)
     EvtMovieFile* block;
     PolyMovieData defaults;
     defaults = DAT_006a0cd0;
-    block = FUN_00386ae0(0x20,4);
+    block = evtAllocPooled(0x20,4);
     FUN_00521250(block,&defaults,0x20);
     *outBlock = block;
     return block;
@@ -537,7 +538,7 @@ EvtMovieFile* FUN_00394d60(EvtMovieFile** outBlock)
     EvtMovieFile* block;
     PolyMovieBlock defaults;
     defaults = DAT_006a0cf0;
-    block = FUN_00386ae0(0x54,5);
+    block = evtAllocPooled(0x54,5);
     FUN_00521250(block,&defaults,0x54);
     *outBlock = block;
     return block;
@@ -549,14 +550,15 @@ EvtMovieFile* FUN_00394df0(EvtMovieFile** outBlock)
     EvtMovieFile* block;
     PolyMovieData defaults;
     defaults = DAT_006a0d50;
-    block = FUN_00386ae0(0x20,6);
+    block = evtAllocPooled(0x20,6);
     FUN_00521250(block,&defaults,0x20);
     *outBlock = block;
     return block;
 }
 
+/* Builds the three hard-disk paths of an event's PM1 / PM2 / PM3 files (debug / development source). */
 // FUN_00394E70
-void FUN_00394e70(int eventNo,int partNo,u8 *pm1Path,u8 *pm2Path,u8 *pm3Path)
+void evtPMBuildHddFilePaths(int eventNo,int partNo,u8 *pm1Path,u8 *pm2Path,u8 *pm3Path)
 {
     int groupNo;
     u8 path [256];
@@ -583,7 +585,7 @@ void FUN_00394e70(int eventNo,int partNo,u8 *pm1Path,u8 *pm2Path,u8 *pm3Path)
 }
 
 // FUN_00395000
-void FUN_00395000(int eventNo,int partNo,char *pm1Path,char *pm2Path,char *pm3Path,char *pakPath)
+void evtPMBuildFilePaths(int eventNo,int partNo,char *pm1Path,char *pm2Path,char *pm3Path,char *pakPath)
 {
     int groupNo;
     if (pm1Path == 0) {
@@ -631,11 +633,11 @@ s32 FUN_00395200(s32 max)
 }
 
 // FUN_00395230
-u32 FUN_00395230(s32 threshold)
+u32 mtMiscRandomPercentBelow(s32 percent)
 {
     s32 current;
     current = effMiscRandRange(NULL, 100);
-    return current < threshold;
+    return current < percent;
 }
 
 // FUN_00395270
@@ -784,17 +786,18 @@ void FUN_003954e0(int channel)
 }
 
 // FUN_00395550
-void FUN_00395550(EvtEventWork* work, u32 arg0, u32 arg1)
+void mtMiscRequestDebugQuad(EvtEventWork* work, u32 x, u32 y)
 {
     if (work != NULL) {
         work->quadRequest = 1;
-        work->quadX = arg0;
-        work->quadY = arg1;
+        work->quadX = x;
+        work->quadY = y;
     }
 }
 
+/* Draws the debug square requested by mtMiscRequestDebugQuad (a no-op unless requested). */
 // FUN_00395570
-void FUN_00395570(EvtEventWork* work)
+void mtMiscDrawDebugQuad(EvtEventWork* work)
 {
   s32 x;
   s32 y;
@@ -857,15 +860,15 @@ void FUN_00395570(EvtEventWork* work)
 }
 
 // FUN_003957D0
-void FUN_003957d0(f32 scale, EvtEventWork* work, const RwMatrix* matrix)
+void mtMiscRequestDebugAxes(f32 axisLength, EvtEventWork* work, const RwMatrix* matrix)
 {
     work->axisRequest = 1;
     work->matrix6a0 = *matrix;
-    work->axisLength = scale;
+    work->axisLength = axisLength;
 }
 
 // FUN_00395810
-void FUN_00395810(EvtEventWork* work)
+void mtMiscDrawDebugAxes(EvtEventWork* work)
 {
   RwRGBA color;
 
@@ -894,12 +897,12 @@ void FUN_00395910(EvtEventWork* work)
 }
 
 // FUN_00395930
-void FUN_00395930(EvtEventWork* work, const EvtBezierPath* path, s32 selected)
+void mtMiscRequestDebugPath(EvtEventWork* work, const EvtBezierPath* path, s32 selectedPoint)
 {
     if (work != NULL) {
         work->pathRequest = 1;
         work->debugPath = path;
-        work->pathSelected = selected;
+        work->pathSelected = selectedPoint;
     }
 }
 
@@ -910,7 +913,7 @@ void FUN_00395930(EvtEventWork* work, const EvtBezierPath* path, s32 selected)
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_00395950
-void FUN_00395950(EvtEventWork* work)
+void mtMiscDrawDebugPath(EvtEventWork* work)
 {
     RwV3d point;
     RwRGBA colors[2];
@@ -995,8 +998,9 @@ void FUN_00395950(EvtEventWork* work)
 #pragma pop
 #pragma pop
 
+/* Draws the easing-curve preview graph requested by mtMiscRequestCurvePreview. */
 // FUN_00395E20
-void FUN_00395e20(EvtEventWork* work)
+void mtMiscDrawCurvePreview(EvtEventWork* work)
 {
   const RwV4d* curve;
   u32 firstText;
@@ -1044,17 +1048,17 @@ void FUN_00395e20(EvtEventWork* work)
     drawPosition.y = 70.0f;
     drawSize.x = 220.0f;
     drawSize.y = 220.0f;
-    FUN_00386f70(8.0f,&drawPosition,&drawSize,&colors[0]);
+    evtDrawRect2D(8.0f,&drawPosition,&drawSize,&colors[0]);
 
     drawPosition.x = curveA.y * 220.0f + 210.0f;
     drawPosition.y = (1.0f - curveB.y) * 220.0f + 70.0f;
     drawSize.x = 3.0f;
     drawSize.y = 3.0f;
-    FUN_00386f70(7.0f,&drawPosition,&drawSize,&colors[2]);
+    evtDrawRect2D(7.0f,&drawPosition,&drawSize,&colors[2]);
 
     drawPosition.x = curveA.z * 220.0f + 210.0f;
     drawPosition.y = (1.0f - curveB.z) * 220.0f + 70.0f;
-    FUN_00386f70(7.0f,&drawPosition,&drawSize,&colors[2]);
+    evtDrawRect2D(7.0f,&drawPosition,&drawSize,&colors[2]);
 
     firstText = FUN_00530da0(curveA.y);
     secondText = FUN_00530da0(curveB.y);
@@ -1072,7 +1076,7 @@ void FUN_00395e20(EvtEventWork* work)
     drawPosition.y = 72.0f;
     drawSize.x = 160.0f;
     drawSize.y = 36.0f;
-    FUN_00386f70(7.0f,&drawPosition,&drawSize,&colors[0]);
+    evtDrawRect2D(7.0f,&drawPosition,&drawSize,&colors[0]);
 
     t = 0.0f;
 
@@ -1083,7 +1087,7 @@ void FUN_00395e20(EvtEventWork* work)
         previousPoint.y = (1.0f - previousSample.y) * 220.0f + 70.0f;
         point.x = sample.x * 220.0f + 210.0f;
         point.y = (1.0f - sample.y) * 220.0f + 70.0f;
-        FUN_00388a40(4.0f,&previousPoint,&point,&colors[1]);
+        evtDrawLine2D(4.0f,&previousPoint,&point,&colors[1]);
       }
       previousSample = sample;
       t = t + 0.025f;
@@ -1094,10 +1098,10 @@ void FUN_00395e20(EvtEventWork* work)
 }
 
 // FUN_00396250
-void FUN_00396250(EvtEventWork* work, const RwV4d* preview)
+void mtMiscRequestCurvePreview(EvtEventWork* work, const RwV4d* curve)
 {
     work->curveRequest = 1;
-    work->activeFunctionCurve = preview;
+    work->activeFunctionCurve = curve;
 }
 
 // FUN_00396270
@@ -1114,6 +1118,8 @@ void FUN_00396270(f32 scale, EvtEventWork* work, RwV3d* position)
   }
 }
 
+/* Per-frame 3D draw task of the event player: runs the debug draw requests (axes of the matrix, the resource axes,
+ * the Bezier path and the quad) and clears them. */
 // FUN_003962C0
 void* mtMiscUpdateEventDraw3DTask(KwlnTask* task)
 {
@@ -1127,8 +1133,8 @@ void* mtMiscUpdateEventDraw3DTask(KwlnTask* task)
   }
   frame = kwlnGetMainCamera();
   if (RwCameraBeginUpdate(frame) != 0) {
-    FUN_00395570(work);
-    FUN_00395810(work);
+    mtMiscDrawDebugQuad(work);
+    mtMiscDrawDebugAxes(work);
     if (work->resAxisRequest == 1) {
       FUN_00386e50();
       work->resAxisRequest = 0;
@@ -1141,7 +1147,7 @@ void* mtMiscUpdateEventDraw3DTask(KwlnTask* task)
       primSphereLine3D(&work->effectOffset, work->effectScale, &color, 1);
       work->effectPending = 0;
     }
-    FUN_00395950(work);
+    mtMiscDrawDebugPath(work);
     frame = kwlnGetMainCamera();
     RwCameraEndUpdate(frame);
   }
@@ -1157,12 +1163,12 @@ void* mtMiscUpdateEventDraw2DTask(KwlnTask* task)
   if (work == NULL) {
     return KWLNTASK_CONTINUE;
   }
-  FUN_00395e20(work);
+  mtMiscDrawCurvePreview(work);
   return KWLNTASK_CONTINUE;
 }
 
 // FUN_00396410
-void FUN_00396410(KwlnTask* parent)
+void mtMiscCreateEventDrawTasks(KwlnTask* parent)
 {
     kwlnTaskCreate(parent,"event Draw 3D",0x1056,mtMiscUpdateEventDraw3DTask,NULL,NULL);
     kwlnTaskCreate(parent,"event Draw 2D",0x106f,mtMiscUpdateEventDraw2DTask,NULL,NULL);
@@ -1183,10 +1189,10 @@ void mtMiscAppendEntry(EvtEffectTable* table, void* resourceData)
 }
 
 // FUN_003964C0
-EvtEffectTable* FUN_003964c0(void)
+EvtEffectTable* evtEffectTableCreate(void)
 {
     EvtEffectTable* work;
-    work = FUN_00386ae0(400,0xb);
+    work = evtAllocPooled(400,0xb);
     if (work == 0) {
         K_Assert("mt_evtEffect.c",0x70);
     }
@@ -1196,19 +1202,19 @@ EvtEffectTable* FUN_003964c0(void)
 }
 
 // FUN_00396530
-void FUN_00396530(MtMiscMovieList* list)
+void evtEffectTableRelease(MtMiscMovieList* table)
 {
     s32 i;
 
-    if (list != NULL) {
-        for (i = 0; i < list->count; i++) {
+    if (table != NULL) {
+        for (i = 0; i < table->count; i++) {
             /* first access through the element address: retail adds base + scaled index there and the later subscript reuses that sum (matching-levers E.5) */
-            MtMiscMovieEntry* entry = &list->entries[i];
+            MtMiscMovieEntry* entry = &table->entries[i];
             if (entry->type == 1) {
-                H_Cdvd_Destroy(list->entries[i].handle);
+                H_Cdvd_Destroy(table->entries[i].handle);
             }
         }
-        FUN_00386b70(list, 0xb, 400);
+        evtFreePooled(table, 0xb, 400);
     }
 }
 
@@ -1262,8 +1268,9 @@ void evtEffectSequenceReset(u32 *sequence)
 
 
 
+/* Loads the event's effect files one at a time (state 1 -> 2) and reports when it is finished. */
 // FUN_003965F0
-u32 FUN_003965f0(EvtEffectTable* table)
+u32 evtEffectTableUpdateLoad(EvtEffectTable* table)
 {
     s32 index;
     u32 fileSize;
@@ -1371,6 +1378,8 @@ void mtMiscClearSlotRes(int tableAddress, int slotIndex)
     }
     return;
 }
+/* Releases every effect slot of the event's effect table: deletes the scene resource of each used slot and clears the
+ * slot entries. */
 // FUN_003969B0
 void mtMiscClearAllSlotRes(EvtEffectTable* table)
 {
@@ -1438,8 +1447,8 @@ void mtMiscDestroyKomaManagerTask(KwlnTask* task)
 {
     void* work;
     work = kwlnTaskGetWorkData(task);
-    FUN_003970d0();
-    FUN_00386b70(work,0xb,0x24);
+    mtMiscDestroyAllKomaSlots();
+    evtFreePooled(work,0xb,0x24);
     return;
 }
 // Dispatch handlers are reconstructed; the final animation-state path still needs byte-level tuning.
@@ -1447,13 +1456,15 @@ void mtMiscDestroyKomaManagerTask(KwlnTask* task)
 void mtMiscCreateKomaManagerTask(KwlnTask* parent)
 {
     MtMiscKomaTable* work;
-    work = FUN_00386ae0(0x24,0xb);
+    work = evtAllocPooled(0x24,0xb);
     memset(work,0,0x24);
     kwlnTaskCreate(parent,"koma_Manager",0x10,mtMiscUpdateKomaManagerTask,mtMiscDestroyKomaManagerTask,work);
     return;
 }
+/* Starts a koma cut-in (an H_CutInPlayer task of the "koma_Manager") in slot 0..2 from four pack selectors and a
+ * screen position; returns 1 on success. */
 // FUN_00396C70
-s32 FUN_00396c70(s32 slot, s32 x, s32 y, s32 a, s32 b, s32 c, s32 d)
+s32 mtMiscStartKoma(s32 slot, s32 x, s32 y, s32 packA, s32 packB, s32 packC, s32 packD)
 {
     KwlnTask* komaTask = kwlnTaskGetTaskByName("koma_Manager");
     MtMiscKomaTable* table;
@@ -1476,10 +1487,10 @@ s32 FUN_00396c70(s32 slot, s32 x, s32 y, s32 a, s32 b, s32 c, s32 d)
     position.x = x;
     position.y = y;
     memset(&color, 0, 8);
-    color.values[0] = a;
-    color.values[1] = b;
-    color.values[2] = c;
-    color.values[3] = d;
+    color.values[0] = packA;
+    color.values[1] = packB;
+    color.values[2] = packC;
+    color.values[3] = packD;
     table->entries[slot].state = 1;
     table->entries[slot].data = func_00110f80(komaTask, color);
     func_00111580(table->entries[slot].data, position);
@@ -1488,7 +1499,7 @@ s32 FUN_00396c70(s32 slot, s32 x, s32 y, s32 a, s32 b, s32 c, s32 d)
     return 1;
 }
 // FUN_00396E30
-u32 FUN_00396e30(s32 slot)
+u32 mtMiscShowKoma(s32 slot)
 {
   KwlnTask* komaTask;
   MtMiscKomaTable* table;
@@ -1512,7 +1523,7 @@ u32 FUN_00396e30(s32 slot)
   return 1;
 }
 // FUN_00396ED0
-u32 FUN_00396ed0(int slot)
+u32 mtMiscGetKomaState(int slot)
 {
     MtMiscKomaTable* table;
     u32 result;
@@ -1528,8 +1539,9 @@ u32 FUN_00396ed0(int slot)
     }
     return result;
 }
+/* Ends the koma cut-in of a slot (destroys it or asks the player to stop). */
 // FUN_00396F50
-void func_00396f50(s32 slot)
+void mtMiscEndKoma(s32 slot)
 {
     KwlnTask* komaTask;
     MtMiscKomaTable* table;
@@ -1583,8 +1595,9 @@ void FUN_00397030(s32 slot)
     base[index + 2] = 0;
     base[index] = 0;
 }
+/* Destroys the cut-in tasks of all three koma slots. */
 // FUN_003970D0
-void FUN_003970d0(void)
+void mtMiscDestroyAllKomaSlots(void)
 {
     KwlnTask* manager;
     u8* entry;

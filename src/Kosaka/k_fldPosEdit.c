@@ -19,12 +19,12 @@
 #include "Kosaka/Field/k_fieldRuntime.h"
 #include "libc.h"
 
-extern s32 func_001a4510(void* task);
+extern s32 sdkLboxGetSelectedId(void* task);
 /* The list entry's value slot: the "RESID" entry holds a 16-bit resource id, the list editor a node pointer. */
 extern f32 KDraw_MatrixYawDeg(const RwMatrix* matrix);
-extern FieldRuntimeTaskNode* func_001e29e0(u32 resourceId);
-extern FieldRuntimeTaskNode* func_001e2a20(void);
-extern void func_001e2a70(FieldRuntimeTaskNode* node, s32 releaseResource);
+extern FieldRuntimeTaskNode* K_VPad_FindFieldTaskNode(u32 resourceId);
+extern FieldRuntimeTaskNode* K_VPad_AllocFieldTaskNode(void);
+extern void K_VPad_FreeFieldTaskNode(FieldRuntimeTaskNode* node, s32 releaseResource);
 extern void FUN_003b7090(u16 resourceId);
 
 void* K_FldPosEdit_UpdateCreatePosTask(KwlnTask* task);
@@ -60,7 +60,7 @@ void* K_FldPosEdit_UpdateCreatePosTask(KwlnTask* task)
     case 0:
         work->windowTask = K_SceneDraw_CreateKskListBoxTask(task, 0x20, 0x20, 2);
         sdkLboxAddDescriptors(work->windowTask, sFldPosEditDescriptors, 2);
-        func_001a3bf0(work->windowTask, 1);
+        sdkLboxSetRequest(work->windowTask, 1);
         work->state++;
         break;
     case 1:
@@ -68,12 +68,12 @@ void* K_FldPosEdit_UpdateCreatePosTask(KwlnTask* task)
         {
             /* A switch with one case: retail branches to the case and has a separate jump past it
              * (`beq $v0,$v1; b` at 0x001e5998), where an if is one inverted branch. */
-            switch (func_001a4510(work->windowTask))
+            switch (sdkLboxGetSelectedId(work->windowTask))
             {
             case 1:
                 id = *(u16*)sdkLboxGetValuePtr(work->windowTask, 0);
                 key = (id & 0x3ff) | 0x2000;
-                if (func_001e29e0(key) != NULL)
+                if (K_VPad_FindFieldTaskNode(key) != NULL)
                 {
                     func_001a1540((s32)task, 0, 0xb4, "already exist resource ID");
                 }
@@ -187,7 +187,7 @@ void* K_FldPosEdit_UpdateCreatePosTask(KwlnTask* task)
         {
             RwV3d rotation;
 
-            taskNode = func_001e2a20();
+            taskNode = K_VPad_AllocFieldTaskNode();
             taskNode->resourceId = work->resourceId;
             taskNode->task = work->positionTask;
             taskNode->matrix = *K_Draw_GetPositionMatrix(work->positionTask);
@@ -247,13 +247,13 @@ void* K_FldPosEdit_UpdateCreateNpcListTask(KwlnTask* task)
     switch (work->state)
     {
     case 0:
-        node = func_001e1840()->tasks;
+        node = K_VPad_GetFieldEditorNodes()->tasks;
         work->count = 0;
         work->windowTask = K_SceneDraw_CreateKskListBoxTask(task, 0x20, 0x20, 2);
         while (node != NULL)
         {
             sprintf(name, "ResID=%04d", node->resourceId & 0x3ff);
-            *(FieldRuntimeTaskNode**)sdkLboxGetValuePtr(work->windowTask, func_001a3f20(work->windowTask, name)) = node;
+            *(FieldRuntimeTaskNode**)sdkLboxGetValuePtr(work->windowTask, sdkLboxAddEntry(work->windowTask, name)) = node;
             work->count++;
             node = node->next;
         }
@@ -264,7 +264,7 @@ void* K_FldPosEdit_UpdateCreateNpcListTask(KwlnTask* task)
         }
         else
         {
-            func_001a3bf0(work->windowTask, 1);
+            sdkLboxSetRequest(work->windowTask, 1);
             work->state++;
         }
         break;
@@ -278,7 +278,7 @@ void* K_FldPosEdit_UpdateCreateNpcListTask(KwlnTask* task)
             MT_Scene_GetRes(entry->resourceId);
             K_Draw_SetPositionColor(entry->task, &sPlacedColor);
         }
-        node = *(FieldRuntimeTaskNode**)sdkLboxGetValuePtr(work->windowTask, func_001a4510(work->windowTask));
+        node = *(FieldRuntimeTaskNode**)sdkLboxGetValuePtr(work->windowTask, sdkLboxGetSelectedId(work->windowTask));
         MT_Scene_GetRes(node->resourceId);
         K_Draw_SetPositionColor(node->task, &sPickedColor);
         if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS)
@@ -288,9 +288,9 @@ void* K_FldPosEdit_UpdateCreateNpcListTask(KwlnTask* task)
             work->resourceId = node->resourceId;
             MT_Scene_GetRes(work->resourceId);
             work->windowTask = K_SceneDraw_CreateKskListBoxTask(task, 0x20, 0x20, 2);
-            func_001a3f20(work->windowTask, "MOVE POS");
-            func_001a3f20(work->windowTask, "DELETE POS");
-            func_001a3bf0(work->windowTask, 1);
+            sdkLboxAddEntry(work->windowTask, "MOVE POS");
+            sdkLboxAddEntry(work->windowTask, "DELETE POS");
+            sdkLboxSetRequest(work->windowTask, 1);
             work->state++;
         }
         else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE)
@@ -306,18 +306,18 @@ void* K_FldPosEdit_UpdateCreateNpcListTask(KwlnTask* task)
     case 3:
         if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS)
         {
-            switch (func_001a4510(work->windowTask))
+            switch (sdkLboxGetSelectedId(work->windowTask))
             {
             case 0:
-                func_001a3bf0(work->windowTask, 0);
+                sdkLboxSetRequest(work->windowTask, 0);
                 work->state++;
                 break;
             case 1:
                 work->confirmTask = K_SceneDraw_CreateKskListBoxTask(task, 300, 220, 2);
-                func_001a3f20(work->confirmTask, "NO");
-                func_001a3f20(work->confirmTask, "YES");
-                func_001a3bf0(work->confirmTask, 1);
-                func_001a3bf0(work->windowTask, 0);
+                sdkLboxAddEntry(work->confirmTask, "NO");
+                sdkLboxAddEntry(work->confirmTask, "YES");
+                sdkLboxSetRequest(work->confirmTask, 1);
+                sdkLboxSetRequest(work->windowTask, 0);
                 work->state = 5;
                 break;
             }
@@ -414,13 +414,13 @@ void* K_FldPosEdit_UpdateCreateNpcListTask(KwlnTask* task)
         {
             RwV3d rotation;
 
-            node = func_001e29e0(work->resourceId);
+            node = K_VPad_FindFieldTaskNode(work->resourceId);
             node->matrix = *K_Draw_GetPositionMatrix(work->positionTask);
             rotation.x = KDraw_MatrixPitchDeg(&node->matrix);
             rotation.y = KDraw_MatrixYawDeg(&node->matrix);
             rotation.z = KDraw_MatrixRollDeg(&node->matrix);
             MT_Scene_SetResPlacement(node->resourceId, &node->matrix.pos, &rotation);
-            func_001a3bf0(work->windowTask, 1);
+            sdkLboxSetRequest(work->windowTask, 1);
             work->state = 3;
         }
         break;
@@ -428,15 +428,15 @@ void* K_FldPosEdit_UpdateCreateNpcListTask(KwlnTask* task)
     case 5:
         if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS)
         {
-            switch (func_001a4510(work->confirmTask))
+            switch (sdkLboxGetSelectedId(work->confirmTask))
             {
             case 0:
                 work->state = 3;
-                func_001a3bf0(work->windowTask, 1);
+                sdkLboxSetRequest(work->windowTask, 1);
                 break;
             case 1:
                 work->state = 0;
-                func_001e2a70(func_001e29e0(work->resourceId), 1);
+                K_VPad_FreeFieldTaskNode(K_VPad_FindFieldTaskNode(work->resourceId), 1);
                 kwlnTaskDestroyWithHierarchy(work->windowTask);
                 break;
             }

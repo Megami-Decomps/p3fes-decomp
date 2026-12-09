@@ -1256,7 +1256,7 @@ extern s32 D_007CE238;
 extern s32 D_007CE27C;
 extern FldEventWeaponTiming* DAT_007ce294;
 static const RwV3d sFldEventSwingAxis = { 0.0f, 1.0f, 0.0f }; // 00683740
-extern void func_00396f50(s32 arg);
+extern void mtMiscEndKoma(s32 arg);
 extern void FUN_003c8f70(void);
 extern void func_003c8f20(void);
 extern void func_001baaa0(KwlnTask* rootTask, u16 majorId, u16 minorId, u16 entry);
@@ -1445,7 +1445,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
         H_Fade_SetDuration(0x5a);
         H_Fade_SetType(6);
         H_Snd_StopBgmFade(0x5a);
-        func_00396f50(0);
+        mtMiscEndKoma(0);
         FUN_003c8f70();
         func_003c8f20();
         if (work->objScrTask != NULL) {

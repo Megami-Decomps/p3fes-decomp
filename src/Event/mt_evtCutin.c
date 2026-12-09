@@ -6,11 +6,12 @@
  * and the prototypes of the functions this part defines, so the part carries no includes.
  */
 
-extern void func_00396f50(s32);
+extern void mtMiscEndKoma(s32);
 extern s32 FUN_003b5cf0(void);
 
+/* Script command 182: plays a koma cut-in in a slot and waits until it is finished. */
 // FUN_003971A0
-u32 FUN_003971a0(void)
+u32 evtCutinPlayKomaCommand(void)
 {
     u32 ok;
     s32 state;
@@ -36,7 +37,7 @@ u32 FUN_003971a0(void)
 
     if (mode == 0)
     {
-        if (FUN_00396c70(slotIdx, arg1, arg2, arg3, arg4, arg5, arg6) == 0)
+        if (mtMiscStartKoma(slotIdx, arg1, arg2, arg3, arg4, arg5, arg6) == 0)
         {
             K_Assert("mt_evtCutin.c", 0x11a);
         }
@@ -99,14 +100,14 @@ u32 FUN_003971a0(void)
 }
 
 // FUN_003973E0
-u32 FUN_003973e0(void)
+u32 evtCutinEndKomaCommand(void)
 {
     s32 slotIdx;
 
     slotIdx = scrGetIntPara(0);
     if (scrGetCmdTimer() == 0)
     {
-        func_00396f50(slotIdx);
+        mtMiscEndKoma(slotIdx);
     }
     else
     {
@@ -150,7 +151,7 @@ void evtCutinSetSequenceIndex(EvtEventWork* work, s32 index)
 }
 
 // FUN_00397520
-u32 FUN_00397520(EvtEventWork* work, s32* outCount)
+u32 evtCutinGetSequenceCount(EvtEventWork* work, s32* outCount)
 {
     EvtSceneSource* data;
     EvtCutinSequenceTable* table;
@@ -173,8 +174,9 @@ u32 FUN_00397520(EvtEventWork* work, s32* outCount)
     return 1;
 }
 
+/* Reads halfword `subIndex` (0..4) of the current cut-in sequence entry. */
 // FUN_00397580
-u32 FUN_00397580(EvtEventWork* work, s32 subIndex, u16* outValue)
+u32 evtCutinGetSequenceValue(EvtEventWork* work, s32 subIndex, u16* outValue)
 {
     EvtSceneSource* data;
     EvtCutinSequenceTable* table;
@@ -220,8 +222,9 @@ u32 FUN_00397580(EvtEventWork* work, s32 subIndex, u16* outValue)
 
 #pragma push
 #pragma opt_propagation off
+/* Reads byte `subIndex` (0..9) of the current cut-in sequence entry. */
 // FUN_00397630
-u32 FUN_00397630(EvtEventWork* work, s32 subIndex, u32* outValue)
+u32 evtCutinGetSequenceByte(EvtEventWork* work, s32 subIndex, u32* outValue)
 {
     EvtSceneSource* data;
     EvtCutinSequenceTable* table;
@@ -272,8 +275,9 @@ u32 FUN_00397630(EvtEventWork* work, s32 subIndex, u32* outValue)
 }
 #pragma pop
 
+/* Reads the byte pair `subIndex` (0..9) of the current cut-in sequence entry. */
 // FUN_003976F0
-u32 FUN_003976f0(EvtEventWork* work, s32 subIndex, u32* outFirst, u32* outSecond)
+u32 evtCutinGetSequencePair(EvtEventWork* work, s32 subIndex, u32* outFirst, u32* outSecond)
 {
     EvtSceneSource* data;
     EvtCutinSequenceTable* table;
@@ -319,13 +323,14 @@ u32 FUN_003976f0(EvtEventWork* work, s32 subIndex, u32* outFirst, u32* outSecond
     index = work->slots.load.sequenceIndex;
     table = data->cutinTable;
     entries = table->entries;
-    *outFirst = entries[index].pairs20[subIndex].first;
-    *outSecond = entries[index].pairs20[subIndex].second;
+    *outFirst = entries[index].pairs20[subIndex].animSlot;
+    *outSecond = entries[index].pairs20[subIndex].animationId;
     return 1;
 }
 
+/* Reads the three ids of the current cut-in sequence entry. */
 // FUN_003977C0
-s32 FUN_003977c0(EvtEventWork* work, u32* outA, u32* outB, u32* outC)
+s32 evtCutinGetSequenceIds(EvtEventWork* work, u32* outIdA, u32* outIdB, u32* outIdC)
 {
     EvtSceneSource* data;
     EvtCutinSequenceTable* table;
@@ -367,14 +372,15 @@ s32 FUN_003977c0(EvtEventWork* work, u32* outA, u32* outB, u32* outC)
     index = work->slots.load.sequenceIndex;
     table = data->cutinTable;
     entries = table->entries;
-    *outA = entries[index].idA;
-    *outB = entries[index].idB;
-    *outC = entries[index].idC;
+    *outIdA = entries[index].idA;
+    *outIdB = entries[index].idB;
+    *outIdC = entries[index].idC;
     return 1;
 }
 
+/* Reads the four halfwords `subIndex` (0..9) of the current cut-in sequence entry. */
 // FUN_00397870
-u32 FUN_00397870(EvtEventWork* work, s32 subIndex, s32* outA, s32* outB, s32* outC, s32* outD)
+u32 evtCutinGetSequenceQuad(EvtEventWork* work, s32 subIndex, s32* outA, s32* outB, s32* outC, s32* outD)
 {
     EvtSceneSource* data;
     EvtCutinSequenceTable* table;

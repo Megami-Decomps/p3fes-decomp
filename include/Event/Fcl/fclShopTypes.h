@@ -356,7 +356,7 @@ u32 fclShopRequestRequirementMet(s16 personaId);
 s32 FUN_003f0ac0(s32 shopIndex);
 s32 FUN_00403410(s16 slot);
 void fclShopCancelRequest(s32 requestId);
-KwlnTask *FUN_003a2090(KwlnTask* parent, s32 eventNo, s32 kind, u16 arg);
+KwlnTask *evtCardEffectCreateTask(KwlnTask* parent, s32 eventNo, s32 kind, u16 actorId);
 
 /* Source row of the item database that fclShopMakeItemFromSource turns into a shop item. */
 typedef struct FclShopItemSource {

@@ -11,7 +11,7 @@ typedef struct EvtMovieSection EvtMovieSection;
 typedef struct EvtPMReaderWork
 {
     s32 state;                  // 0x00
-    s32 useAllocatedTables;     // 0x04
+    s32 useAllocatedTables;     // 0x04: 1 = states 2 / 4 allocate default PM2 / PM3 tables (FUN_00394d60 / FUN_00394df0) instead of requesting the files
     s32 loadDirectory;          // 0x08
     u32 eventId;                // 0x0c
     u32 variantId;              // 0x10
@@ -45,12 +45,12 @@ void FUN_00398390(EvtPMCounter* counter, u32 limit);
 u32 FUN_003983a0(EvtPMCounter* counter);
 
 typedef struct KwlnTask KwlnTask;
-KwlnTask* FUN_00397ec0(u32 eventId, u32 variantId, u32 subVariantId, u32 useAllocatedTables);
+KwlnTask* evtPMFileReaderCreateTask(u32 eventId, u32 variantId, u32 subVariantId, u32 useAllocatedTables);
 
-// The reader's work block, which the event task reads back once the files are in (FUN_003980e0).
-EvtPMReaderWork* FUN_003980e0(KwlnTask* task);
+// The reader's work block, which the event task reads back once the files are in (evtPMFileReaderGetWork).
+EvtPMReaderWork* evtPMFileReaderGetWork(KwlnTask* task);
 
-u32 func_00398060(KwlnTask* task);
+u32 evtPMFileReaderIsReady(KwlnTask* task);
 
 u32 func_00398140(KwlnTask* task, s32* outFirst, s32* outSecond, s32* outByte, s32* outHalf);
 

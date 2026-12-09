@@ -56,11 +56,11 @@ typedef struct KWindowManagerWork
     s32 nextId;                     /* 0x40 */
 } KWindowManagerWork;
 
-void func_001a4380(KwlnTask* task, s32 id);
-void func_001a4110(KwlnTask* task, u32 id, s32 value, s32 minValue, s32 maxValue, s32 flags);
+void sdkLboxRemoveEntry(KwlnTask* task, s32 id);
+void sdkLboxSetEntryInt(KwlnTask* task, u32 id, s32 value, s32 minValue, s32 maxValue, s32 flags);
 
-u32 func_001a3f20(KwlnTask* task, const char* name);
-char* func_001a4010(KwlnTask* task, s32 id);
+u32 sdkLboxAddEntry(KwlnTask* task, const char* name);
+char* sdkLboxGetEntryName(KwlnTask* task, s32 id);
 void* sdkLboxGetValuePtr(KwlnTask* task, u32 id);
 
 #endif

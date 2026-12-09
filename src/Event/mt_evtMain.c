@@ -21,10 +21,10 @@
 #include "nmCmdList.h"
 #include "pcId.h"
 
-// Selected child of the node being edited. Retail evidence: FUN_00361830 (0x361830,
+// Selected child of the node being edited. Retail evidence: evtMenuGetSelectedChild (0x361830,
 // above) is the out-of-line copy that mt_evtMenu.c calls with jal, while the commit
 // handlers in this unit contain the same loop expanded in place; mwcc does not
-// auto-inline a loop body, and marking FUN_00361830 itself `inline` stops it being
+// auto-inline a loop body, and marking evtMenuGetSelectedChild itself `inline` stops it being
 // emitted, so the inlined form is a separate shared inline helper.
 static inline EvtChildNode* evtMenuSelectedChild(EvtEventWork* menu)
 {
@@ -75,11 +75,11 @@ typedef struct {
 typedef u8 bool;
 
 extern u32 FUN_003b5620(s32 major, s32 minor);
-/* W419 typed float + nested call: FUN_0036db20 nd 927 -> 869, object 1564 -> 1560. */
+/* W419 typed float + nested call: evtEventViewerProcessSceneRead nd 927 -> 869, object 1564 -> 1560. */
 extern u32 FUN_003b8b30(u16 resId, RwV3d* rotation, u32 duration, u8 mode);
-extern u32 FUN_0039e880(EvtEventWork* work, Model* mdl, s32 slot, s32 index, u32 text);
-extern void FUN_0039ea20(Model* mdl, s32 index);
-extern void FUN_0039e820(Model* mdl);
+extern u32 evtCustomEventAttachModel(EvtEventWork* work, Model* mdl, s32 slot, s32 listIndex, u32 helperName);
+extern void evtCustomEventDetachModel(Model* mdl, s32 index);
+extern void evtCustomEventDetachAllModels(Model* mdl);
 extern f32 evtCommandParamF32(s32 param);
 extern u8 FUN_003b86c0(Resrc* res, RwV3d* target, f32 speed);
 extern u32 MT_Scene_GetSegmentHeadingAngle(RwV3d* start, RwV3d* end, f32* headingOutput);
@@ -89,7 +89,7 @@ extern void mdlLookAtSetTargetPosXYZCS(Model* mdl, const RwV3d* target);
 extern void mdlLookAtDisableTarget(Model* mdl);
 extern u32 mdlLookAtIsActive(Model* mdl);
 extern u32 MT_Scene_BeginResPathAnimById(u16 resId, ResrcPathBlock* path, f32 speed, u32 loop);
-extern u32 FUN_0038a4b0(EvtEventWork* work, const EvtChildNode* child, u32* value, u32* kind);
+extern u32 evtMessageChildGetValue(EvtEventWork* work, const EvtChildNode* child, u32* outValue, u32* outKind);
 extern u8 func_003c9790(u32 resource);
 static const s8 sNodeKindOrder[51] = {
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
@@ -119,14 +119,12 @@ extern u32 DAT_009584fc[];
 extern u32 DAT_0095852c[];
 extern u32 DAT_0095855c[];
 extern u32 DAT_00958580[];
-extern u32 uGpffffb900;
-extern u32 uGpffffb904;
 void FUN_0038d560(s32 param04, s32 type, Resrc* res, f32* first, f32* second, f32* third);
 void FUN_00397030(s32 slot);
-u32 FUN_00396ed0(s32 slot);
-u32 FUN_00396e30(s32 slot);
-void func_00396f50(s32 slot);
-s32 FUN_00396c70(s32 slot, s32 x, s32 y, s32 a, s32 b, s32 c, s32 d);
+u32 mtMiscGetKomaState(s32 slot);
+u32 mtMiscShowKoma(s32 slot);
+void mtMiscEndKoma(s32 slot);
+s32 mtMiscStartKoma(s32 slot, s32 x, s32 y, s32 packA, s32 packB, s32 packC, s32 packD);
 void FUN_0039eb90(void);
 void FUN_003bb340(void);
 void FUN_0039e7c0(void);
@@ -173,7 +171,7 @@ static const char* sNormalGameoverNames[2] = {"NORMAL", "GAMEOVER"};
  
  
 
-u32 FUN_003976f0(EvtEventWork* work, s32 subIndex, u32* outFirst, u32* outSecond);
+u32 evtCutinGetSequencePair(EvtEventWork* work, s32 subIndex, u32* outFirst, u32* outSecond);
 extern u32 MT_Scene_SetResActive(Resrc* res, s32 enabled);
 /* Scene resource entry owned by the event main task (partial layout). */
 typedef struct MtEvtResEntry {
@@ -203,8 +201,8 @@ typedef struct MtEvtMain {
   MtEvtResEntry *tail;          /* 0x88 */
 } MtEvtMain;
 
-void FUN_00366660(u32 frame, Resrc* resource, EvtNode* node, EvtEventWork* work, u32 unused);
-void FUN_00366970(u32 param_1, EvtEventWork* work);
+void evtUnitUpdateMotionChange(u32 frame, Resrc* resource, EvtNode* node, EvtEventWork* work, u32 unused);
+void evtMainUpdateUnitMotions(u32 param_1, EvtEventWork* work);
 void evtMenuClearSlots(void);
 void FUN_00386d50(EvtEventWork* work);
 
@@ -218,8 +216,9 @@ void FUN_00386d50(EvtEventWork* work);
 
 
 
+/* Inserts a child into its node's child list, sorted by start frame. */
 // FUN_00361140
-static void FUN_00361140(EvtNode* node, EvtChildNode* child)
+static void evtNodeInsertChildSorted(EvtNode* node, EvtChildNode* child)
 {
     EvtChildNode* cur;
 
@@ -256,8 +255,8 @@ static void FUN_00361140(EvtNode* node, EvtChildNode* child)
     node->childCount++;
 }
 
-/* Unlink a child from its node's list. Retail expands it into the sort loop of FUN_00361270 and
- * also keeps the out-of-line copy FUN_00361200 that FUN_00361980 calls. */
+/* Unlink a child from its node's list. Retail expands it into the sort loop of evtNodeSortChildren and
+ * also keeps the out-of-line copy evtNodeDetachChild that evtMenuDeleteSelectedChild calls. */
 static inline void evtNodeUnlinkChild(EvtNode* node, EvtChildNode* child)
 {
     if (child->prev == NULL) {
@@ -276,13 +275,13 @@ static inline void evtNodeUnlinkChild(EvtNode* node, EvtChildNode* child)
 }
 
 // FUN_00361200
-void FUN_00361200(EvtNode* node, EvtChildNode* child)
+void evtNodeDetachChild(EvtNode* node, EvtChildNode* child)
 {
     evtNodeUnlinkChild(node, child);
 }
 
 // FUN_00361270
-static void FUN_00361270(EvtNode* node)
+static void evtNodeSortChildren(EvtNode* node)
 {
     EvtChildNode* cur;
     EvtChildNode* later;
@@ -294,7 +293,7 @@ static void FUN_00361270(EvtNode* node)
         for (later = cur->next; later != NULL; later = later->next) {
             if (cur->start > later->start) {
                 evtNodeUnlinkChild(node, later);
-                FUN_00361140(node, later);
+                evtNodeInsertChildSorted(node, later);
                 cur = later;
                 break;
             }
@@ -302,8 +301,10 @@ static void FUN_00361270(EvtNode* node)
     }
 }
 
+/* Creates a child node for an event node of any kind: allocates, sorts it into the node's list and sets the kind's
+ * default payload. */
 // FUN_00361350
-EvtChildNode* FUN_00361350(EvtNode* record, s32 start, EvtEventWork* table)
+EvtChildNode* evtNodeCreateChild(EvtNode* node, s32 start, EvtEventWork* work)
 {
   EvtChildNode* child;
   void* status;
@@ -312,13 +313,13 @@ EvtChildNode* FUN_00361350(EvtNode* record, s32 start, EvtEventWork* table)
   f32 second;
 
   status = 0;
-  switch (record->kind) {
+  switch (node->kind) {
   case 10:
-    status = FUN_00386ae0(0x30, 9);
+    status = evtAllocPooled(0x30, 9);
     if (status == 0) {
       K_Assert("mt_evtMain.c", 0x207);
     }
-    FUN_0038c540(table, record, start, status, &first, &second);
+    FUN_0038c540(work, node, start, status, &first, &second);
     break;
   case 0x18:
     break;
@@ -326,34 +327,34 @@ EvtChildNode* FUN_00361350(EvtNode* record, s32 start, EvtEventWork* table)
     break;
   }
 
-  child = (EvtChildNode*)FUN_00386ae0(0x54, 8);
+  child = (EvtChildNode*)evtAllocPooled(0x54, 8);
   if (child == 0) {
     K_Assert("mt_evtMain.c", 0x232);
   }
   memset(child, 0, 0x54);
   child->start = (u16)start;
   child->value = 0xffffffff;
-  child->ownedBlock40 = NULL;
-  child->kind = record->kind;
-  FUN_00361140(record, child);
+  child->ownedPath = NULL;
+  child->kind = node->kind;
+  evtNodeInsertChildSorted(node, child);
 
-  switch (record->kind) {
+  switch (node->kind) {
   case 2:
     child->payload.kindCamera.float00Camera = 0.5235988f;
-    child->value = FUN_00361fe0(table->shortNames[record->word08], table);
+    child->value = evtFindOrAddShortName(work->shortNames[node->nameIndex], work);
     break;
   case 1:
-    child->value = FUN_00361fe0(table->shortNames[record->word08], table);
+    child->value = evtFindOrAddShortName(work->shortNames[node->nameIndex], work);
     child->payload.kindUnit.mode = 0;
     child->payload.kindUnit.byte06Unit = 0;
     child->payload.kindUnit.byte07Unit = 0x14;
     break;
   case 0x30:
     child->payload.kindPackUnit.mode = 0;
-    child->payload.kindPackUnit.byte20 = record->param04;
+    child->payload.kindPackUnit.byte20 = node->slot;
     break;
   case 3:
-    child->value = FUN_00361fe0(table->shortNames[record->word08], table);
+    child->value = evtFindOrAddShortName(work->shortNames[node->nameIndex], work);
     child->payload.kindD3p.byte00 = 0xff;
     child->payload.kindD3p.half02 = 0;
     child->payload.kindD3p.byte04D3p = 0;
@@ -394,14 +395,14 @@ EvtChildNode* FUN_00361350(EvtNode* record, s32 start, EvtEventWork* table)
   case 0x32:
     break;
   case 0x12:
-    child->value = FUN_00361fe0(table->shortNames[record->word08], table);
+    child->value = evtFindOrAddShortName(work->shortNames[node->nameIndex], work);
     child->payload.kindBed.half00Bed = 0;
     child->payload.kindBed.half02 = 0xffff;
     child->payload.kindBed.byte00Bed = 0;
     break;
   case 0x14:
   case 0x15:
-    child->value = FUN_00361fe0(table->shortNames[record->word08], table);
+    child->value = evtFindOrAddShortName(work->shortNames[node->nameIndex], work);
     child->payload.kindMg2.byte00 = 0xff;
     child->payload.kindMg2.byte01 = 0;
     child->payload.kindMg2.half02 = 0;
@@ -412,7 +413,7 @@ EvtChildNode* FUN_00361350(EvtNode* record, s32 start, EvtEventWork* table)
     child->payload.kindMg2.half08 = 0;
     break;
   case 0x1a:
-    child->value = FUN_00361fe0(table->shortNames[record->word08], table);
+    child->value = evtFindOrAddShortName(work->shortNames[node->nameIndex], work);
     child->payload.kindEpl.byte00 = 0xff;
     child->payload.kindEpl.half02 = 0;
     child->payload.kindEpl.byte04 = 0;
@@ -421,7 +422,7 @@ EvtChildNode* FUN_00361350(EvtNode* record, s32 start, EvtEventWork* table)
     child->payload.kindEpl.half08 = 0;
     break;
   case 9:
-    child->value = FUN_00361fe0(table->shortNames[record->word08], table);
+    child->value = evtFindOrAddShortName(work->shortNames[node->nameIndex], work);
     child->payload.kindLight.half00 = 0xffff;
     child->payload.kindLight.half02 = 1;
     break;
@@ -437,7 +438,7 @@ EvtChildNode* FUN_00361350(EvtNode* record, s32 start, EvtEventWork* table)
     child->ownedBlock48 = status;
     child->payload.kindSlight.float00 = first;
     child->payload.kindSlight.float04 = second;
-    child->payload.kindSlight.half08 = record->param04;
+    child->payload.kindSlight.half08 = node->slot;
     child->value = 0;
     break;
   case 6:
@@ -445,7 +446,7 @@ EvtChildNode* FUN_00361350(EvtNode* record, s32 start, EvtEventWork* table)
     child->payload.kindFade.half02 = 0xffff;
     break;
   case 0x18:
-    child->value = FUN_00361fe0(table->shortNames[record->word08], table);
+    child->value = evtFindOrAddShortName(work->shortNames[node->nameIndex], work);
     memset(&scratch, 0, 0x20);
     child->payload.kindTmx.byte00Tmx = scratch.word14;
     child->payload.kindTmx.byte01Tmx = scratch.word18;
@@ -469,13 +470,13 @@ EvtChildNode* FUN_00361350(EvtNode* record, s32 start, EvtEventWork* table)
     child->payload.kindCtlCam.float1cCtlCam = 35.0f;
     break;
   case 0x23:
-    child->payload.kindBUp.byte01 = record->param04;
-    if (record->param04 == 1) {
+    child->payload.kindBUp.byte01 = node->slot;
+    if (node->slot == 1) {
       child->payload.kindBUp.half04BUp = 0x17c;
     }
     break;
   case 0x24:
-    child->payload.kindKoma.byte01 = record->param04;
+    child->payload.kindKoma.byte01 = node->slot;
     break;
   case 0x27:
     child->payload.kindKeyfree.byte00 = 0;
@@ -483,7 +484,7 @@ EvtChildNode* FUN_00361350(EvtNode* record, s32 start, EvtEventWork* table)
   case 0x29:
     child->payload.kindCEvent.mode = 0;
     if (child->payload.kindCEvent.mode == 0) {
-      FUN_0038d790(child);
+      evtChildEnsurePathBlock(child);
     }
     break;
   default:
@@ -494,7 +495,7 @@ EvtChildNode* FUN_00361350(EvtNode* record, s32 start, EvtEventWork* table)
 }
 
 // FUN_00361830
-EvtChildNode* FUN_00361830(EvtEventWork* menu)
+EvtChildNode* evtMenuGetSelectedChild(EvtEventWork* menu)
 {
     EvtChildNode* child;
     s32 index;
@@ -515,8 +516,9 @@ EvtChildNode* FUN_00361830(EvtEventWork* menu)
 }
 
 
+/* Removes a child from its node and frees it with its owned blocks. */
 // FUN_00361890
-void FUN_00361890(EvtNode* node, EvtChildNode* child)
+void evtNodeDeleteChild(EvtNode* node, EvtChildNode* child)
 {
     if (child->prev == NULL) {
         node->childHead = child->next;
@@ -535,23 +537,25 @@ void FUN_00361890(EvtNode* node, EvtChildNode* child)
     node->childCount = node->childCount - 1;
     if (child->ownedBlock48 != NULL) {
         if (node->kind != 0x12) {
-            FUN_00386b70(child->ownedBlock48, 9, 0);
+            evtFreePooled(child->ownedBlock48, 9, 0);
         }
         child->ownedBlock48 = NULL;
     }
-    if (child->ownedBlock40 != NULL) {
-        FUN_00386b70(child->ownedBlock40, 10, 0x130);
-        child->ownedBlock40 = NULL;
+    if (child->ownedPath != NULL) {
+        evtFreePooled(child->ownedPath, 10, 0x130);
+        child->ownedPath = NULL;
     }
-    FUN_00386b70(child, 8, 0x54);
+    evtFreePooled(child, 8, 0x54);
 }
 
 
 // Transferred the matched node-walk shape: hoist the bound once, then advance
 // the link before incrementing the counter. This improves nd216 -> nd189 at
 // unchanged size 480/480; hidden-argument probes reached 504/480 and were reverted.
+/* Deletes the child under the child-list cursor: runs the per-kind release hooks, frees its path / light blocks and
+ * the child itself. */
 // FUN_00361980
-void FUN_00361980(EvtEventWork* work)
+void evtMenuDeleteSelectedChild(EvtEventWork* work)
 {
     EvtNode* node;
     EvtChildNode* child;
@@ -588,18 +592,18 @@ void FUN_00361980(EvtEventWork* work)
         break;
     }
 
-    FUN_00361200(node, child);
+    evtNodeDetachChild(node, child);
     if (child->ownedBlock48 != NULL) {
         if (node->kind != 0x12) {
-            FUN_00386b70(child->ownedBlock48, 9, 0);
+            evtFreePooled(child->ownedBlock48, 9, 0);
         }
         child->ownedBlock48 = NULL;
     }
-    if (child->ownedBlock40 != NULL) {
-        FUN_00386b70(child->ownedBlock40, 10, 0x130);
-        child->ownedBlock40 = NULL;
+    if (child->ownedPath != NULL) {
+        evtFreePooled(child->ownedPath, 10, 0x130);
+        child->ownedPath = NULL;
     }
-    FUN_00386b70(child, 8, 0x54);
+    evtFreePooled(child, 8, 0x54);
 
     if (work->cursor == 0) {
         if (work->scroll > 0) {
@@ -613,6 +617,7 @@ void FUN_00361980(EvtEventWork* work)
 }
 
 
+/* Inserts a new node into the event's node list in kind-priority order. */
 // FUN_00361B60
 static void FUN_00361b60(EvtNode* node, EvtEventWork* work)
 {
@@ -652,8 +657,9 @@ static void FUN_00361b60(EvtNode* node, EvtEventWork* work)
 }
 
 
+/* Unlinks a node from the event work's priority-ordered node list. */
 // FUN_00361c30
-static void FUN_00361c30(EvtNode* node, EvtEventWork* work)
+static void evtWorkUnlinkNode(EvtNode* node, EvtEventWork* work)
 {
     if (node->prev == NULL) {
         work->nodeList = node->next;
@@ -675,8 +681,8 @@ static inline void evtInitNode(EvtNode* allocated, s32 kind, EvtEventWork* work)
 {
     memset(allocated, 0, 0x9c);
     allocated->kind = kind;
-    allocated->word08 = -1;
-    allocated->flags = 0;
+    allocated->nameIndex = -1;
+    allocated->resTypeId = 0;
     allocated->word64 = 0;
     switch (kind) {
     case 0x30:
@@ -686,12 +692,13 @@ static inline void evtInitNode(EvtNode* allocated, s32 kind, EvtEventWork* work)
     FUN_00361b60(allocated, work);
 }
 
+/* Creates an empty event node of the given kind and links it into the work's node list. */
 // FUN_00361CA0
-EvtNode* FUN_00361ca0(s32 kind, EvtEventWork* work)
+EvtNode* evtNodeCreate(s32 kind, EvtEventWork* work)
 {
     EvtNode* node;
 
-    node = FUN_00386ae0(0x9c, 7);
+    node = evtAllocPooled(0x9c, 7);
     if (node == NULL) {
         return NULL;
     }
@@ -705,8 +712,8 @@ static inline void evtNodeSetResource(EvtNode* node, u16 resId, Resrc* resource)
     Resrc* res;
 
     if (node != NULL) {
-        node->flags = resId;
-        res = MT_Scene_GetRes(node->flags);
+        node->resTypeId = resId;
+        res = MT_Scene_GetRes(node->resTypeId);
         if (res != NULL) {
             node->resFlags = res->flags;
         }
@@ -718,19 +725,19 @@ static inline void evtNodeSetResource(EvtNode* node, u16 resId, Resrc* resource)
 }
 
 // FUN_00361D60
-void FUN_00361d60(EvtNode* node, u16 resId, Resrc* resource)
+void evtNodeBindResource(EvtNode* node, u16 resId, Resrc* resource)
 {
     evtNodeSetResource(node, resId, resource);
 }
 
 
 // FUN_00361DD0
-EvtNode* FUN_00361dd0(u32 kind, EvtEventWork* work, u16 resId, Resrc* resource)
+EvtNode* evtNodeCreateBound(u32 kind, EvtEventWork* work, u16 resId, Resrc* resource)
 {
   EvtNode* node;
   EvtNode* allocated;
 
-  allocated = FUN_00386ae0(0x9c, 7);
+  allocated = evtAllocPooled(0x9c, 7);
   if (allocated == NULL) {
     node = NULL;
   } else {
@@ -746,7 +753,7 @@ EvtNode* FUN_00361dd0(u32 kind, EvtEventWork* work, u16 resId, Resrc* resource)
 
 
 // FUN_00361ee0
-s32 func_00361ee0(s32 kind, EvtEventWork* work)
+s32 evtWorkCountNodesOfKind(s32 kind, EvtEventWork* work)
 {
     s32 count;
     EvtNode* node;
@@ -763,7 +770,7 @@ s32 func_00361ee0(s32 kind, EvtEventWork* work)
 
 
 // FUN_00361f20
-s32 func_00361f20(EvtEventWork* work)
+s32 evtWorkCountNodes(EvtEventWork* work)
 {
     s32 count;
     EvtNode* node;
@@ -779,6 +786,7 @@ s32 func_00361f20(EvtEventWork* work)
 
 /* W367 pragma probe: opt_loop_invariants on nd 61 -> 36; off nd 61; object 116/128. */
 #pragma opt_loop_invariants on
+/* Counts the children of the non-sound nodes (mode 2) or of the ADX_SE / ADX_BGM nodes (mode 3) for the project save. */
 // FUN_00361F60
 s32 func_00361f60(s32 mode, EvtEventWork* work)
 {
@@ -809,7 +817,7 @@ s32 func_00361f60(s32 mode, EvtEventWork* work)
 
 
 #pragma opt_loop_invariants reset
-// Short-name lookup of FUN_00361fe0: its own assertion line (0x571) sits before the
+// Short-name lookup of evtFindOrAddShortName: its own assertion line (0x571) sits before the
 // caller's (0x58b), and a hit leaves the search through the inlined return.
 static inline s32 evtFindShortName(const char* name, EvtEventWork* work)
 {
@@ -827,7 +835,7 @@ static inline s32 evtFindShortName(const char* name, EvtEventWork* work)
 }
 
 // FUN_00361FE0
-int FUN_00361fe0(const char* name, EvtEventWork* work)
+int evtFindOrAddShortName(const char* name, EvtEventWork* work)
 {
     s32 index;
 
@@ -876,6 +884,9 @@ void FUN_00362110(EvtChildNode* child)
 }
 
 
+/* Sets or clears Resrc flag 8 on the event's UNIT / PACK-UNIT resources and on its camera resources (scene list 7):
+ * mode 0 sets it, any other mode clears it; nodes with word64 == 1 are never held. While the flag is set the scene
+ * updater advances the resource by 0 frames (mt_sceneFunc.c). */
 // FUN_00362120
 void FUN_00362120(s32 mode, s32 frame, EvtEventWork* work)
 {
@@ -889,7 +900,7 @@ void FUN_00362120(s32 mode, s32 frame, EvtEventWork* work)
     if (manager != NULL) {
         for (node = work->nodeList; node != NULL; node = node->next) {
             if (node->kind == 1 || node->kind == 0x30) {
-                resId = node->flags;
+                resId = node->resTypeId;
                 if (resId != 0) {
                     if (node->word64 == 1) {
                         MT_Scene_SetResEnabledById(resId, 0);
@@ -918,7 +929,7 @@ void FUN_00362120(s32 mode, s32 frame, EvtEventWork* work)
 // FUN_00362240
 void FUN_00362240(EvtEventWork* work)
 {
-    if (work->mode77c == 1) {
+    if (work->waitActive == 1) {
         FUN_00362120(0, work->frame, work);
     }
     else {
@@ -929,8 +940,9 @@ void FUN_00362240(EvtEventWork* work)
 
 #pragma push
 #pragma opt_loop_invariants on
+/* Finds the next CAMERA key after the current frame. */
 // FUN_00362290
-EvtChildNode* FUN_00362290(EvtEventWork* work)
+EvtChildNode* evtWorkFindNextCameraChild(EvtEventWork* work)
 {
     EvtChildNode* best;
     EvtChildNode* child;
@@ -961,8 +973,9 @@ EvtChildNode* FUN_00362290(EvtEventWork* work)
 
 #pragma push
 #pragma opt_loop_invariants on
+/* Finds the previous CAMERA key before the current frame. */
 // FUN_00362310
-EvtChildNode* FUN_00362310(EvtEventWork* work)
+EvtChildNode* evtWorkFindPrevCameraChild(EvtEventWork* work)
 {
     EvtChildNode* nearest;
     EvtChildNode* child;
@@ -990,6 +1003,8 @@ EvtChildNode* FUN_00362310(EvtEventWork* work)
 }
 #pragma pop
 
+/* Debug frame stepping of the event player while stopped: pad buttons move the current frame by 1 / 10 / 100 or to
+ * the previous / next child. */
 // FUN_00362390
 void FUN_00362390(EvtEventWork* work)
 {
@@ -1000,14 +1015,14 @@ void FUN_00362390(EvtEventWork* work)
 
     step = 0;
     if ((gPads[HPAD_PORT_1].btn[0].justReleased & 2) != 0) {
-        child = FUN_00362290(work);
+        child = evtWorkFindNextCameraChild(work);
         if (child != NULL) {
             step = child->start - work->frame;
         }
     }
     else {
         if ((gPads[HPAD_PORT_1].btn[0].justReleased & 1) != 0) {
-            child = FUN_00362310(work);
+            child = evtWorkFindPrevCameraChild(work);
             if (child != NULL) {
                 step = child->start - work->frame;
             }
@@ -1057,8 +1072,8 @@ void FUN_00362390(EvtEventWork* work)
             target = limit;
         }
         FUN_0038c830(work, target);
-        work->value28 = target;
-        work->flag24 = 1;
+        work->jumpFrame = target;
+        work->jumpPending = 1;
         if (0 < step) {
             FUN_003b83d0(step);
         }
@@ -1066,6 +1081,7 @@ void FUN_00362390(EvtEventWork* work)
 }
 
 
+/* Simple camera fly step used by the editor pages: stick moves / turns the editor camera resource. */
 // FUN_003625E0
 void FUN_003625e0(EvtEventWork* unused)
 {
@@ -1134,7 +1150,7 @@ extern f32 func_001a1190(void);
  * The stack slots follow the declaration order: the 16-byte vectors sit in reverse declaration order above the two matrices,
  * so `forward` (read by the stick code) is declared first and `positionOut`/`rotationOut` (the stored-viewpoint decode) last. */
 // FUN_003628F0
-void FUN_003628f0(EvtEventWork* unused)
+void evtMenuUpdateDebugCamera(EvtEventWork* unused)
 {
     f32 fov;
     ResrcType07* res;
@@ -1310,18 +1326,20 @@ void FUN_00362ff0(EvtEventWork* work)
  * epilogue (jump table entries 4 and 5 point at 0x3638b4, only out-of-range modes reach the assert), and that call-free arm is what
  * puts the dispatch value in $v1 and the table base in $a0. */
 /* Old-style on purpose (retail call shapes preserved): the definition in mt_evtCustomEvent.c takes (work, command), but the call at
- * 0x3631e8 (inside FUN_00363030, node kind 41) sets only $a0 (`daddu $4,$18,$0`) and leaves $a1 as the command pointer received by
- * FUN_00363030 itself, so the callee still sees the right second argument. A prototyped call would add a `daddu $5,$19,$0`. */
-extern u32 FUN_0039e1b0();
+ * 0x3631e8 (inside evtMainPlayInstantChild, node kind 41) sets only $a0 (`daddu $4,$18,$0`) and leaves $a1 as the command pointer received by
+ * evtMainPlayInstantChild itself, so the callee still sees the right second argument. A prototyped call would add a `daddu $5,$19,$0`. */
+extern u32 evtCustomEventStart();
 extern u32 mtMiscPlayCue(s32 cueId);
 extern u32 mtMiscStopSoundChannel(s16 channel, int fadeFrames);
 extern void FUN_003bcc80(s32 kind);
 extern void FUN_003bcbf0(u16 first, s16 second);
 extern u8* comuGetEventPlaceName(u32 placeId);
 extern u8* comuGetLinkShortName(s32 socialLink);
-extern void FUN_0039eef0(EvtMessageWindow* window, s32 channel, s32 value);
+extern void evtMessageWindowSetNumberArg(EvtMessageWindow* window, s32 slot, s32 value);
+/* Runs the one-shot (instant) child commands of the event nodes at their start frame: custom events, sounds, quake,
+ * rumble, movie and the conditional jumps. */
 // FUN_00363030
-void FUN_00363030(EvtNode* node, EvtChildNode* child, s32 frame, EvtEventWork* work)
+void evtMainPlayInstantChild(EvtNode* node, EvtChildNode* child, s32 frame, EvtEventWork* work)
 {
     switch (node->kind) {
     case 0:
@@ -1347,7 +1365,7 @@ void FUN_00363030(EvtNode* node, EvtChildNode* child, s32 frame, EvtEventWork* w
         break;
     case 41:
         if (frame == child->start) {
-            FUN_0039e1b0(work);
+            evtCustomEventStart(work);
         }
         break;
     case 5: {
@@ -1358,14 +1376,14 @@ void FUN_00363030(EvtNode* node, EvtChildNode* child, s32 frame, EvtEventWork* w
             printf("play AdxSe start frame=%d\n", frame);
             switch (child->payload.kindAdxSe.byte02) {
             case 0:
-                mtMiscPlayEventAdx(FUN_00386e10(work), child->payload.kindAdxSe.half00, 3);
+                mtMiscPlayEventAdx(evtGetMajorNo(work), child->payload.kindAdxSe.half00, 3);
                 printf("play adx se %d\n", child->payload.kindAdxSe.half00);
                 return;
             case 1:
                 mtMiscStopSoundChannel(3, child->payload.kindAdxSe.half00);
                 return;
             case 2:
-                mtMiscPlayEventAdx(FUN_00386e10(work), child->payload.kindAdxSe.half00, 4);
+                mtMiscPlayEventAdx(evtGetMajorNo(work), child->payload.kindAdxSe.half00, 4);
                 return;
             case 3:
                 mtMiscStopSoundChannel(4, child->payload.kindAdxSe.half00);
@@ -1396,13 +1414,13 @@ void FUN_00363030(EvtNode* node, EvtChildNode* child, s32 frame, EvtEventWork* w
                 mtMiscPlayCue(child->payload.kindAdxBgm.half02);
                 return;
             case 1:
-                FUN_003952b0(FUN_00386e10(work), child->payload.kindAdxBgm.half02);
+                FUN_003952b0(evtGetMajorNo(work), child->payload.kindAdxBgm.half02);
                 return;
             case 2:
                 H_Snd_StopBgmFade(0x78);
                 return;
             case 3:
-                FUN_003952a0(FUN_00386e10(work), child->payload.kindAdxBgm.half02);
+                FUN_003952a0(evtGetMajorNo(work), child->payload.kindAdxBgm.half02);
                 return;
             case 6:
                 H_Snd_StopBgm();
@@ -1445,13 +1463,13 @@ void FUN_00363030(EvtNode* node, EvtChildNode* child, s32 frame, EvtEventWork* w
         }
         break;
     case 29:
-        if (work->closeTask != NULL) {
-            if (kwlnTaskExists(work->closeTask) == 1) {
-                kwlnTaskDestroyWithHierarchy(work->closeTask);
+        if (work->movieTask != NULL) {
+            if (kwlnTaskExists(work->movieTask) == 1) {
+                kwlnTaskDestroyWithHierarchy(work->movieTask);
             }
-            work->closeTask = NULL;
+            work->movieTask = NULL;
         }
-        work->closeTask = func_0010bc20(work->slots.parentWindow, child->payload.kindMovie.half00);
+        work->movieTask = func_0010bc20(work->slots.parentWindow, child->payload.kindMovie.half00);
         work->flags |= 0x4000;
         return;
     case 32:
@@ -1484,8 +1502,8 @@ void FUN_00363030(EvtNode* node, EvtChildNode* child, s32 frame, EvtEventWork* w
                 break;
             }
             if (value != -1) {
-                work->value28 = value;
-                work->flag24 = 1;
+                work->jumpFrame = value;
+                work->jumpPending = 1;
                 return;
             }
         }
@@ -1497,13 +1515,13 @@ void FUN_00363030(EvtNode* node, EvtChildNode* child, s32 frame, EvtEventWork* w
 
             link = datGetActiveSocialLink();
             if (link != 0xff) {
-                if (FUN_00395230(datGetSocialLinkLevel(link) * 5) == 1) {
+                if (mtMiscRandomPercentBelow(datGetSocialLinkLevel(link) * 5) == 1) {
                     value = child->payload.kindComulvjump.half00;
                 } else {
                     value = child->payload.kindComulvjump.half02;
                 }
-                work->value28 = value;
-                work->flag24 = 1;
+                work->jumpFrame = value;
+                work->jumpPending = 1;
                 return;
             }
         }
@@ -1546,8 +1564,8 @@ void FUN_00363030(EvtNode* node, EvtChildNode* child, s32 frame, EvtEventWork* w
                     value = child->payload.kindCntJump.half0e;
                     break;
                 }
-                work->value28 = value;
-                work->flag24 = 1;
+                work->jumpFrame = value;
+                work->jumpPending = 1;
                 return;
             }
         }
@@ -1572,27 +1590,27 @@ void FUN_00363030(EvtNode* node, EvtChildNode* child, s32 frame, EvtEventWork* w
                     const u8* eventText;
                     const u8* linkText;
 
-                    FUN_0039eef0(&work->messageWindow, 7, request->day);
+                    evtMessageWindowSetNumberArg(&work->messageWindow, 7, request->day);
                     dayName = comuDataGetWeekdayName(request->month, request->day);
                     if (dayName != NULL) {
-                        FUN_0039ef30(&work->messageWindow, 8, dayName);
+                        evtMessageWindowSetTextArg(&work->messageWindow, 8, dayName);
                     }
                     eventText = comuGetEventPlaceName(FUN_003bea20(0, &request->entry) & 0xff);
                     if (eventText != NULL) {
-                        FUN_0039ef30(&work->messageWindow, 9, eventText);
+                        evtMessageWindowSetTextArg(&work->messageWindow, 9, eventText);
                     }
                     if (FUN_00172c50(&outLinkId) != 0) {
                         linkText = comuGetLinkShortName(outLinkId);
                         if (linkText != NULL) {
-                            FUN_0039ef30(&work->messageWindow, 0xa, linkText);
+                            evtMessageWindowSetTextArg(&work->messageWindow, 0xa, linkText);
                         }
                     }
                     value = child->payload.kindHolyJump.half00;
                 } else {
                     value = child->payload.kindHolyJump.half02;
                 }
-                work->value28 = value;
-                work->flag24 = 1;
+                work->jumpFrame = value;
+                work->jumpPending = 1;
             }
         }
         break;
@@ -1611,8 +1629,10 @@ static inline void* evtChildBlock(EvtChildNode* child)
 /* measured: opt_dead_assignments off keeps the kind-11 tests retail has (2 edits). */
 #pragma push
 #pragma opt_dead_assignments off
+/* Plays the state-type event nodes (fades, lights, screen filters, keyfree, koma) from their active and next child at
+ * the current frame. */
 // FUN_003638E0
-void FUN_003638e0(EvtNode* node, EvtChildNode* next, EvtChildNode* active, s32 frame, EvtEventWork* work)
+void evtMainPlayKeyedNode(EvtNode* node, EvtChildNode* next, EvtChildNode* active, s32 frame, EvtEventWork* work)
 {
     s32 enabled;
     u32 flags;
@@ -1642,10 +1662,10 @@ void FUN_003638e0(EvtNode* node, EvtChildNode* next, EvtChildNode* active, s32 f
     switch (node->kind) {
     case 6:
         if (active == NULL) {
-            if ((flags & 8) == 0 && work->value8dc == 1) {
+            if ((flags & 8) == 0 && work->fadeActive == 1) {
                 printf("fade clear\n");
                 H_Fade_Clear();
-                work->value8dc = 0;
+                work->fadeActive = 0;
             }
         } else {
             u32 paused;
@@ -1654,7 +1674,7 @@ void FUN_003638e0(EvtNode* node, EvtChildNode* next, EvtChildNode* active, s32 f
             if (paused != 1 && active->start == frame) {
                 switch (active->payload.kindFade.half00) {
                 case 0:
-                    work->value8dc = 1;
+                    work->fadeActive = 1;
                     H_Fade_FadeIn();
                     if (active->unk_02 != 0) {
                         H_Fade_SetDuration(active->unk_02);
@@ -1665,7 +1685,7 @@ void FUN_003638e0(EvtNode* node, EvtChildNode* next, EvtChildNode* active, s32 f
                         work->sceneInfo.options |= 4;
                         return;
                     }
-                    work->value8dc = 1;
+                    work->fadeActive = 1;
                     if (H_Fade_FadeOut() == 1) {
                         H_Fade_SetType(active->payload.kindFade.half02);
                         if (active->unk_02 != 0) {
@@ -1695,12 +1715,12 @@ void FUN_003638e0(EvtNode* node, EvtChildNode* next, EvtChildNode* active, s32 f
             toBlock = NULL;
         }
         if (fromBlock != NULL || toBlock != NULL) {
-            FUN_00394070(enabled, blend, fromBlock, toBlock, &D_00958440);
+            mtMiscLerpMotionMatrix(enabled, blend, fromBlock, toBlock, &D_00958440);
             type = node->byte22;
             if (type != 0) {
                 if (type == 1) {
                     if (active != NULL) {
-                        FUN_0038d560(node->param04, type, NULL, D_00958440.rows[0], D_00958440.rows[1], D_00958440.rows[2]);
+                        FUN_0038d560(node->slot, type, NULL, D_00958440.rows[0], D_00958440.rows[1], D_00958440.rows[2]);
                     }
                 } else {
                     res = NULL;
@@ -1725,7 +1745,7 @@ void FUN_003638e0(EvtNode* node, EvtChildNode* next, EvtChildNode* active, s32 f
                     } else {
                         K_Assert("mt_evtMain.c", 0xd69);
                     }
-                    FUN_0038d560(node->param04, node->byte22, res, D_00958440.rows[0], D_00958440.rows[1], D_00958440.rows[2]);
+                    FUN_0038d560(node->slot, node->byte22, res, D_00958440.rows[0], D_00958440.rows[1], D_00958440.rows[2]);
                 }
             }
         }
@@ -1941,13 +1961,13 @@ void FUN_003638e0(EvtNode* node, EvtChildNode* next, EvtChildNode* active, s32 f
     case 39:
         if (active != NULL && active->start == frame) {
             if (active->payload.kindKeyfree.byte00 == 0) {
-                uGpffffb904 = 0;
-                evtMainSetFlag(0);
+                DAT_007ce5f4 = 0;
+                evtMainSetKeyfree(0);
             } else {
-                evtMainSetFlag(1);
-                uGpffffb904 = active->payload.kindKeyfree.half04;
+                evtMainSetKeyfree(1);
+                DAT_007ce5f4 = active->payload.kindKeyfree.half04;
             }
-            printf("keyfree %d startpos=%d\n", uGpffffb900, uGpffffb904);
+            printf("keyfree %d startpos=%d\n", DAT_007ce5f0, DAT_007ce5f4);
         }
         break;
     case 43:
@@ -1987,7 +2007,7 @@ void FUN_003638e0(EvtNode* node, EvtChildNode* next, EvtChildNode* active, s32 f
     case 36:
         if (active == NULL) {
             if ((flags & 8) == 0) {
-                FUN_00397030(node->param04);
+                FUN_00397030(node->slot);
             }
         } else if (frame == active->start) {
             switch (active->payload.kindKoma.byte00) {
@@ -2014,18 +2034,18 @@ void FUN_003638e0(EvtNode* node, EvtChildNode* next, EvtChildNode* active, s32 f
                     b = active->payload.kindKoma.half06;
                     c = active->payload.kindKoma.half08;
                     d = active->payload.kindKoma.half0a;
-                } else if (active->payload.kindKoma.byte10 == 1 && FUN_00397870(work, active->payload.kindKoma.byte11, &spA, &spB, &spC, &spD) == 1) {
+                } else if (active->payload.kindKoma.byte10 == 1 && evtCutinGetSequenceQuad(work, active->payload.kindKoma.byte11, &spA, &spB, &spC, &spD) == 1) {
                     a = spA;
                     b = spB;
                     c = spC;
                     d = spD;
                 }
-                FUN_00396c70(node->param04, duration, count, a, b, c, d);
+                mtMiscStartKoma(node->slot, duration, count, a, b, c, d);
                 break;
             }
             case 1:
-                if (FUN_00396ed0(node->param04) == 1) {
-                    switch (node->param04) {
+                if (mtMiscGetKomaState(node->slot) == 1) {
+                    switch (node->slot) {
                     case 0:
                         work->flags |= 0x200;
                         break;
@@ -2037,10 +2057,10 @@ void FUN_003638e0(EvtNode* node, EvtChildNode* next, EvtChildNode* active, s32 f
                         break;
                     }
                 }
-                FUN_00396e30(node->param04);
+                mtMiscShowKoma(node->slot);
                 break;
             case 2:
-                func_00396f50(node->param04);
+                mtMiscEndKoma(node->slot);
                 break;
             }
         }
@@ -2049,8 +2069,9 @@ void FUN_003638e0(EvtNode* node, EvtChildNode* next, EvtChildNode* active, s32 f
 }
 #pragma pop
 
+/* UNIT node, mode ROT CHANGE: rotates the unit's resource to the child's angle over its duration. */
 // FUN_00364470
-EvtChildNode* FUN_00364470(u32 frame, EvtNode* node)
+EvtChildNode* evtUnitUpdateRotChange(u32 frame, EvtNode* node)
 {
     EvtChildNode* child;
     EvtChildNode* best;
@@ -2084,20 +2105,21 @@ EvtChildNode* FUN_00364470(u32 frame, EvtNode* node)
     rotation.y = best->payload.angle.angle;
     rotation.z = 0.0f;
     duration = best->payload.angle.duration;
-    FUN_003b8b30(node->flags, &rotation, duration, 0);
-    if (best->payload.angle.blink != 0) {
-        u8 blinkMode = best->payload.angle.blinkMode + 1;
-        s8 blinkOn = best->payload.angle.blinkOn;
-        s8 blinkOff = best->payload.angle.blinkOff;
+    FUN_003b8b30(node->resTypeId, &rotation, duration, 0);
+    if (best->payload.angle.footstepEnable != 0) {
+        u8 stream = best->payload.angle.footstepStream + 1;
+        s8 period = best->payload.angle.footstepPeriod;
+        s8 delay = best->payload.angle.footstepDelay;
 
-        FUN_003bb1d0(node->flags, 2, blinkMode, blinkOn, blinkOff);
+        FUN_003bb1d0(node->resTypeId, 2, stream, period, delay);
         FUN_005225a8("set rot asioto\n");
     }
     return best;
 }
 
+/* UNIT node, mode SCALE CHANGE: scales the unit's resource uniformly over the child's duration. */
 // FUN_003645C0
-EvtChildNode* FUN_003645c0(u32 frame, EvtNode* node)
+EvtChildNode* evtUnitUpdateScaleChange(u32 frame, EvtNode* node)
 {
     EvtChildNode* child;
     EvtChildNode* best;
@@ -2131,16 +2153,17 @@ EvtChildNode* FUN_003645c0(u32 frame, EvtNode* node)
     scale.z = best->payload.scale.scale;
     scale.y = scale.z;
     scale.x = scale.z;
-    FUN_003b8c30(node->flags, &scale, duration);
+    FUN_003b8c30(node->resTypeId, &scale, duration);
     return best;
 }
 
 
 #pragma push
-/* Measured: opt_common_subs on keeps the shared scan/zero-initialization loads and takes FUN_003646d0 from nd 24 to 0 at 528/528 bytes. */
+/* Measured: opt_common_subs on keeps the shared scan/zero-initialization loads and takes evtUnitUpdatePosChange from nd 24 to 0 at 528/528 bytes. */
 #pragma opt_common_subs on
+/* UNIT node, mode POS CHANGE: moves the unit to or towards the position of a target resource. */
 // FUN_003646D0
-EvtChildNode* FUN_003646d0(u32 frame, EvtNode* node)
+EvtChildNode* evtUnitUpdatePosChange(u32 frame, EvtNode* node)
 {
     EvtChildNode* best;
     EvtChildNode* child;
@@ -2176,12 +2199,12 @@ EvtChildNode* FUN_003646d0(u32 frame, EvtNode* node)
     targetId = best->payload.h003646d0.targetId;
     switch (best->payload.h003646d0.operation) {
     case 0:
-        FUN_003b8470(node->flags, targetId);
+        FUN_003b8470(node->resTypeId, targetId);
         break;
     case 1:
         speed = evtCommandParamF32(best->payload.h003646d0.speed);
         heading = 0.0f;
-        resource = (Resrc*)MT_Scene_GetRes(node->flags);
+        resource = (Resrc*)MT_Scene_GetRes(node->resTypeId);
         targetResource = (Resrc*)MT_Scene_GetRes((u16)targetId);
         if (resource != NULL && targetResource != NULL) {
             FUN_003b86c0(resource, &targetResource->position, speed);
@@ -2204,8 +2227,9 @@ EvtChildNode* FUN_003646d0(u32 frame, EvtNode* node)
 }
 #pragma pop
 #pragma opt_common_subs reset
+/* UNIT node, mode DISP: shows or hides the unit's resource. */
 // FUN_003648E0
-void FUN_003648e0(EvtEventWork* work, u32 frame, EvtNode* node)
+void evtUnitUpdateDisp(EvtEventWork* work, u32 frame, EvtNode* node)
 {
     EvtChildNode* child;
     EvtChildNode* best;
@@ -2230,27 +2254,28 @@ void FUN_003648e0(EvtEventWork* work, u32 frame, EvtNode* node)
     if (best == NULL) {
         if ((work->flags & 8) == 0) {
             if ((node->resFlags & 2) != 0) {
-                FUN_003b9550(node->flags, 1);
+                FUN_003b9550(node->resTypeId, 1);
             }
             else {
-                FUN_003b9550(node->flags, 0);
+                FUN_003b9550(node->resTypeId, 0);
             }
         }
         return;
     }
     if (best->start == frame) {
         if (best->payload.op.arg04 == 0) {
-            FUN_003b9550(node->flags, 1);
+            FUN_003b9550(node->resTypeId, 1);
         }
         else {
-            FUN_003b9550(node->flags, 0);
+            FUN_003b9550(node->resTypeId, 0);
         }
     }
 }
 
 
+/* UNIT node, mode SHADOW ONOFF: switches the unit's shadow. */
 // FUN_00364A30
-void FUN_00364a30(u32 frame, EvtNode* node)
+void evtUnitUpdateShadowOnOff(u32 frame, EvtNode* node)
 {
     EvtChildNode* child;
     EvtChildNode* best;
@@ -2274,16 +2299,17 @@ void FUN_00364a30(u32 frame, EvtNode* node)
     }
     if (best != NULL && best->start == frame) {
         active = best->payload.op.arg04 == 0;
-        FUN_003bb180(node->flags, active);
+        FUN_003bb180(node->resTypeId, active);
     }
 }
 
 
 #pragma push
-/* Measured: opt_common_subs on preserves the shared scan and vector loads; FUN_00364b10 is nd 525 off and 0 on at 816/816 bytes. */
+/* Measured: opt_common_subs on preserves the shared scan and vector loads; evtUnitUpdatePosChangeD is nd 525 off and 0 on at 816/816 bytes. */
 #pragma opt_common_subs on
+/* UNIT node, mode POS CHANGE D: moves the unit to a position, along a Bezier path or places it directly. */
 // FUN_00364B10
-EvtChildNode* FUN_00364b10(u32 frame, EvtNode* node)
+EvtChildNode* evtUnitUpdatePosChangeD(u32 frame, EvtNode* node)
 {
     EvtChildNode* child;
     EvtChildNode* best;
@@ -2322,23 +2348,23 @@ EvtChildNode* FUN_00364b10(u32 frame, EvtNode* node)
         position.x = best->payload.h00364b10.position.x;
         position.y = best->payload.h00364b10.position.y;
         position.z = best->payload.h00364b10.position.z;
-        if (best->payload.h00364b10.gate == 0) {
+        if (best->payload.h00364b10.moveType == 0) {
             speed = evtCommandParamF32(best->payload.h00364b10.speed);
-            if (FUN_003b8730(node->flags, &position, speed) == 1) {
+            if (FUN_003b8730(node->resTypeId, &position, speed) == 1) {
                 node->word64 = best->payload.h00364b10.updateNode != 0;
-                if (best->payload.h00364b10.blinkEnable != 0) {
-                    FUN_003bb1d0(node->flags, 1, best->payload.h00364b10.blinkMode + 1,
-                                 best->payload.h00364b10.blinkOn, best->payload.h00364b10.blinkOff);
+                if (best->payload.h00364b10.footstepEnable != 0) {
+                    FUN_003bb1d0(node->resTypeId, 1, best->payload.h00364b10.footstepStream + 1,
+                                 best->payload.h00364b10.footstepPeriod, best->payload.h00364b10.footstepDelay);
                 }
                 if (best->payload.h00364b10.skipHeading == 0) {
-                    resource = (Resrc*)MT_Scene_GetRes(node->flags);
+                    resource = (Resrc*)MT_Scene_GetRes(node->resTypeId);
                     if (MT_Scene_GetSegmentHeadingAngle(&resource->position,
                                                        &position, &heading) == 1)
                     {
                         RwV3d target = {0.0f, 0.0f, 0.0f};
 
                         target.y = heading;
-                        FUN_003b8b30(node->flags, &target, 15, 0);
+                        FUN_003b8b30(node->resTypeId, &target, 15, 0);
                     }
                 }
             }
@@ -2346,17 +2372,17 @@ EvtChildNode* FUN_00364b10(u32 frame, EvtNode* node)
         break;
     }
     case 1:
-        evtBezierPathToCurve(best->ownedBlock40, &curve, 0);
-        if (best->payload.h00364b10.gate == 0) {
+        evtBezierPathToCurve(best->ownedPath, &curve, 0);
+        if (best->payload.h00364b10.moveType == 0) {
             speed = evtCommandParamF32(best->payload.h00364b10.speed);
             loop = best->payload.h00364b10.loop != 0;
             updateNode = best->payload.h00364b10.updateNode != 0;
-            if (best->payload.h00364b10.blinkEnable != 0) {
-                FUN_003bb1d0(node->flags, 1, best->payload.h00364b10.blinkMode + 1,
-                             best->payload.h00364b10.blinkOn, best->payload.h00364b10.blinkOff);
+            if (best->payload.h00364b10.footstepEnable != 0) {
+                FUN_003bb1d0(node->resTypeId, 1, best->payload.h00364b10.footstepStream + 1,
+                             best->payload.h00364b10.footstepPeriod, best->payload.h00364b10.footstepDelay);
             }
             if (curve.segmentCount > 0) {
-                MT_Scene_BeginResPathAnimById(node->flags, &curve,
+                MT_Scene_BeginResPathAnimById(node->resTypeId, &curve,
                                               speed, loop);
                 node->word64 = updateNode;
                 FUN_005225a8("bezier path move\n");
@@ -2364,7 +2390,7 @@ EvtChildNode* FUN_00364b10(u32 frame, EvtNode* node)
         }
         break;
     case 2:
-        resource = (Resrc*)MT_Scene_GetRes(node->flags);
+        resource = (Resrc*)MT_Scene_GetRes(node->resTypeId);
         if (resource != NULL) {
             RwV3d position;
             RwV3d rotation;
@@ -2387,10 +2413,12 @@ EvtChildNode* FUN_00364b10(u32 frame, EvtNode* node)
 
 
 #pragma push
-/* Measured: opt_common_subs on preserves the shared child-start and vector-initialization loads; FUN_00364e40 is nd 286 off and 0 on at 628/640 bytes. */
+/* Measured: opt_common_subs on preserves the shared child-start and vector-initialization loads; evtUnitUpdateKubi is nd 286 off and 0 on at 628/640 bytes. */
 #pragma opt_common_subs on
+/* UNIT node, mode KUBI (neck): makes the unit's head look at a point or resource with a blend factor, or stops
+ * looking. */
 // FUN_00364E40
-void FUN_00364e40(u32 frame, EvtEventWork* work, EvtNode* node)
+void evtUnitUpdateKubi(u32 frame, EvtEventWork* work, EvtNode* node)
 {
     EvtChildNode* child;
     EvtChildNode* matched;
@@ -2400,7 +2428,7 @@ void FUN_00364e40(u32 frame, EvtEventWork* work, EvtNode* node)
     f32 blend;
 
     mdl = NULL;
-    resourceId = node->flags;
+    resourceId = node->resTypeId;
     switch (RESRC_GET_TYPE(resourceId)) {
     case 3:
         resource = (ResrcModelChar*)MT_Scene_GetRes(resourceId);
@@ -2470,11 +2498,12 @@ void FUN_00364e40(u32 frame, EvtEventWork* work, EvtNode* node)
 #pragma opt_common_subs reset
 
 
-/* Measured: opt_common_subs on keeps the shared child-start load and takes FUN_003650c0 from nd 94 to 0 at 400/400 bytes. */
+/* Measured: opt_common_subs on keeps the shared child-start load and takes evtUnitUpdateModelAttach from nd 94 to 0 at 400/400 bytes. */
 #pragma push
 #pragma opt_common_subs on
+/* UNIT node, mode MODEL ATTACH: attaches or detaches an event-registered model on the unit. */
 // FUN_003650C0
-void FUN_003650c0(u32 frame, EvtEventWork* work, EvtNode* node)
+void evtUnitUpdateModelAttach(u32 frame, EvtEventWork* work, EvtNode* node)
 {
     EvtChildNode* child;
     EvtChildNode* matched;
@@ -2483,7 +2512,7 @@ void FUN_003650c0(u32 frame, EvtEventWork* work, EvtNode* node)
     u16 resourceId;
 
     mdl = NULL;
-    resourceId = node->flags;
+    resourceId = node->resTypeId;
     switch (RESRC_GET_TYPE(resourceId)) {
     case 3:
         resource = (ResrcModelChar*)MT_Scene_GetRes(resourceId);
@@ -2510,17 +2539,17 @@ void FUN_003650c0(u32 frame, EvtEventWork* work, EvtNode* node)
                 if (child->start == frame) {
                     if (child->payload.h003650c0.operation == 0) {
                         if (mdl != NULL) {
-                            FUN_0039e880(work, mdl, child->payload.h003650c0.slot, child->payload.h003650c0.index, child->payload.h003650c0.text);
+                            evtCustomEventAttachModel(work, mdl, child->payload.h003650c0.slot, child->payload.h003650c0.index, child->payload.h003650c0.text);
                         }
                     } else if (child->payload.h003650c0.operation == 1 && mdl != NULL) {
-                        FUN_0039ea20(mdl, child->payload.h003650c0.slot);
+                        evtCustomEventDetachModel(mdl, child->payload.h003650c0.slot);
                     }
                 }
             }
             child = child->next;
         }
         if (matched == NULL && mdl != NULL) {
-            FUN_0039e820(mdl);
+            evtCustomEventDetachAllModels(mdl);
         }
     }
 }
@@ -2533,7 +2562,7 @@ void FUN_003650c0(u32 frame, EvtEventWork* work, EvtNode* node)
 // +0xc8/+0xcc: retail materializes a1 before the independent a0 load.
 #pragma opt_common_subs reset
 // FUN_00365250
-void FUN_00365250(u32 frame, EvtEventWork* work, EvtNode* node)
+void evtUnitUpdateIconDisp(u32 frame, EvtEventWork* work, EvtNode* node)
 {
     EvtChildNode* child;
     u32 active;
@@ -2544,13 +2573,13 @@ void FUN_00365250(u32 frame, EvtEventWork* work, EvtNode* node)
             && ((int)child->start <= (int)frame) && child->start == frame) {
             switch (child->payload.op.arg05) {
             case 0:
-                func_003bb010(node->flags, (u8)child->payload.op.arg04);
+                func_003bb010(node->resTypeId, (u8)child->payload.op.arg04);
                 break;
             case 1:
                 value = 0;
-                active = FUN_00397630(work, child->payload.op.arg04, &value);
+                active = evtCutinGetSequenceByte(work, child->payload.op.arg04, &value);
                 if (active == 1) {
-                    func_003bb010(node->flags, (u8)value);
+                    func_003bb010(node->resTypeId, (u8)value);
                 }
                 break;
             }
@@ -2559,8 +2588,9 @@ void FUN_00365250(u32 frame, EvtEventWork* work, EvtNode* node)
 }
 
 
+/* UNIT node, mode ALPHA CHANGE: fades the unit's colour parameter (alpha) to a target over a duration. */
 // FUN_00365360
-void FUN_00365360(u32 frame, EvtEventWork* work, EvtNode* node)
+void evtUnitUpdateAlphaChange(u32 frame, EvtEventWork* work, EvtNode* node)
 {
     EvtChildNode* child;
     s32 active;
@@ -2587,7 +2617,7 @@ void FUN_00365360(u32 frame, EvtEventWork* work, EvtNode* node)
                             flag = 1;
                         }
                         duration = child->payload.fade.duration;
-                        resId = node->flags;
+                        resId = node->resTypeId;
                         target = child->payload.fade.target;
                         MT_Scene_SetResColorParamById(resId, target, duration, flag);
                     }
@@ -2601,8 +2631,9 @@ void FUN_00365360(u32 frame, EvtEventWork* work, EvtNode* node)
 /* measured: propagation off keeps the u64/f32 halves loaded before either store, as in retail. */
 #pragma push
 #pragma opt_propagation off
+/* Per-frame update of the UNIT / PACK-UNIT nodes: places their resources and runs each child mode. */
 // FUN_00365430
-void FUN_00365430(s32 frame, EvtEventWork* work)
+void evtMainUpdateUnitNodes(s32 frame, EvtEventWork* work)
 {
     EvtNode* node;
   EvtNode* matched;
@@ -2614,29 +2645,29 @@ void FUN_00365430(s32 frame, EvtEventWork* work)
 
     for (node = work->nodeList; node != NULL; node = node->next) {
         if (((node->kind == 1) || (node->kind == 0x30)) &&
-            ((res = MT_Scene_GetRes(node->flags)) != NULL)) {
+            ((res = MT_Scene_GetRes(node->resTypeId)) != NULL)) {
             if (((work->flags & 8) == 0) && (frame == work->startFrame)) {
-                MT_Scene_SetResPlacement(node->flags, &node->position, &node->rotation);
+                MT_Scene_SetResPlacement(node->resTypeId, &node->position, &node->rotation);
                 positionPtr = &position;
                 xy = DAT_0069d6e8[0];
                 z = DAT_0069d6f0[0];
                 position.xy = xy;
                 position.z = z;
-                MT_Scene_SetResScale(node->flags, positionPtr);
-                FUN_003b8f30(node->flags);
-                MT_Scene_SetResColorParamById(node->flags, node->colorParam, 0, 0);
+                MT_Scene_SetResScale(node->resTypeId, positionPtr);
+                FUN_003b8f30(node->resTypeId);
+                MT_Scene_SetResColorParamById(node->resTypeId, node->colorParam, 0, 0);
                 node->word64 = 0;
             }
-            FUN_003646d0(frame, node);
-            FUN_00364b10(frame, node);
-            FUN_00364470(frame, node);
-            FUN_003645c0(frame, node);
-            FUN_003648e0(work, frame, node);
-            FUN_00364a30(frame, node);
-            FUN_003650c0(frame, work, node);
-            FUN_00364e40(frame, work, node);
-            FUN_00365250(frame, work, node);
-            FUN_00365360(frame, work, node);
+            evtUnitUpdatePosChange(frame, node);
+            evtUnitUpdatePosChangeD(frame, node);
+            evtUnitUpdateRotChange(frame, node);
+            evtUnitUpdateScaleChange(frame, node);
+            evtUnitUpdateDisp(work, frame, node);
+            evtUnitUpdateShadowOnOff(frame, node);
+            evtUnitUpdateModelAttach(frame, work, node);
+            evtUnitUpdateKubi(frame, work, node);
+            evtUnitUpdateIconDisp(frame, work, node);
+            evtUnitUpdateAlphaChange(frame, work, node);
         }
     }
 }
@@ -2644,10 +2675,11 @@ void FUN_00365430(s32 frame, EvtEventWork* work)
 
 
 #pragma push
-/* measured: FUN_003655f0 nd 291 -> 0 with opt_common_subs on (preserves the shared scan loads); FUN_003b87f0 takes a signed flag. */
+/* measured: evtCtlCamUpdate nd 291 -> 0 with opt_common_subs on (preserves the shared scan loads); FUN_003b87f0 takes a signed flag. */
 #pragma opt_common_subs on
+/* CTL CAM node child player: moves or links the control-camera resource (0x1e58) at the child's start frame. */
 // FUN_003655F0
-EvtChildNode* FUN_003655f0(u32 frame, EvtNode* node, EvtEventWork* unused)
+EvtChildNode* evtCtlCamUpdate(u32 frame, EvtNode* node, EvtEventWork* work)
 {
     EvtChildNode* child;
     s32 bestStart;
@@ -2675,7 +2707,7 @@ EvtChildNode* FUN_003655f0(u32 frame, EvtNode* node, EvtEventWork* unused)
         return matched;
     }
 
-    if (MT_Scene_GetRes(node->flags) == 0) {
+    if (MT_Scene_GetRes(node->resTypeId) == 0) {
         return matched;
     }
 
@@ -2688,9 +2720,9 @@ EvtChildNode* FUN_003655f0(u32 frame, EvtNode* node, EvtEventWork* unused)
         rotation.x = matched->payload.h003655f0.rotationX;
         rotation.y = matched->payload.h003655f0.rotationY;
         rotation.z = 0.0f;
-        FUN_003b87f0(node->flags, &position, matched->unk_02, matched->payload.h003655f0.mode);
-        FUN_003b8b30(node->flags, &rotation, matched->unk_02, matched->payload.h003655f0.mode);
-        FUN_003b8e80(node->flags, matched->payload.h003655f0.scale, matched->unk_02);
+        FUN_003b87f0(node->resTypeId, &position, matched->unk_02, matched->payload.h003655f0.mode);
+        FUN_003b8b30(node->resTypeId, &rotation, matched->unk_02, matched->payload.h003655f0.mode);
+        FUN_003b8e80(node->resTypeId, matched->payload.h003655f0.scale, matched->unk_02);
         FUN_005225a8("move direct length=%d\n", matched->unk_02);
         break;
     case 1:
@@ -2707,7 +2739,7 @@ EvtChildNode* FUN_003655f0(u32 frame, EvtNode* node, EvtEventWork* unused)
 
 
 // FUN_003657E0
-void FUN_003657e0(s32 frame, EvtEventWork* work)
+void evtMainUpdateCtlCamNodes(s32 frame, EvtEventWork* work)
 {
     EvtNode* node;
   EvtNode* matched;
@@ -2717,21 +2749,22 @@ void FUN_003657e0(s32 frame, EvtEventWork* work)
         if (node->kind == 0x21) {
             if (frame == work->startFrame) {
                 FUN_003bb400(0x1e58);
-                MT_Scene_SetResPlacement(node->flags, &node->position, &node->rotation);
-                FUN_003b8f30(node->flags);
+                MT_Scene_SetResPlacement(node->resTypeId, &node->position, &node->rotation);
+                FUN_003b8f30(node->resTypeId);
                 res = (ResrcType07*)MT_Scene_GetRes(0x1e58);
                 if (res != NULL) {
-                    res->value100 = work->value8d0;
+                    res->value100 = work->savedFov;
                 }
             }
-            FUN_003655f0(frame, node, work);
+            evtCtlCamUpdate(frame, node, work);
         }
     }
 }
 
 
+/* Per-frame update of the FIELDOBJ (field object) nodes: activation and animation of scene resources. */
 // FUN_003658B0
-void FUN_003658b0(s32 frame, EvtEventWork* work)
+void evtMainUpdateFieldObjNodes(s32 frame, EvtEventWork* work)
 {
     EvtNode* node;
     EvtChildNode* child;
@@ -2792,8 +2825,9 @@ void FUN_003658b0(s32 frame, EvtEventWork* work)
     }
 }
 
+/* Per-frame update of the FIELDEFF nodes: shows or hides their resources. */
 // FUN_00365A40
-void FUN_00365a40(u32 frame, EvtEventWork* work)
+void evtMainUpdateFieldEffNodes(u32 frame, EvtEventWork* work)
 {
     EvtNode* node;
   EvtNode* matched;
@@ -2834,8 +2868,9 @@ void FUN_00365a40(u32 frame, EvtEventWork* work)
 
 
 
+/* Per-frame update of the B_UP (bust-up portrait) nodes. */
 // FUN_00365B70
-void FUN_00365b70(u32 frame, EvtEventWork* work)
+void evtMainUpdateBustUpNodes(u32 frame, EvtEventWork* work)
 {
     EvtNode* node;
   EvtNode* matched;
@@ -2863,11 +2898,11 @@ void FUN_00365b70(u32 frame, EvtEventWork* work)
                         if ((operation != 3) && (operation != 2)) {
                             switch (operation) {
                             case 0:
-                                FUN_00395430(work, node->param04, (s16)child->payload.trio.first,
+                                FUN_00395430(work, node->slot, (s16)child->payload.trio.first,
                                              (s16)child->payload.trio.second, (s16)child->payload.trio.third);
                                 break;
                             case 1:
-                                FUN_003954e0(node->param04);
+                                FUN_003954e0(node->slot);
                                 break;
                             }
                         }
@@ -2875,7 +2910,7 @@ void FUN_00365b70(u32 frame, EvtEventWork* work)
                 }
             }
             if ((best == NULL) && (work->startFrame == frame)) {
-                FUN_003954e0(node->param04);
+                FUN_003954e0(node->slot);
             }
         }
     }
@@ -2892,8 +2927,10 @@ void FUN_00365b70(u32 frame, EvtEventWork* work)
 #pragma push
 // measured: opt_propagation off keeps the staged duration load ahead of the colour argument, nd 6 -> 0.
 #pragma opt_propagation off
+/* Per-frame update of the P3EFF (effect) nodes: creates, moves, recolours and removes the effects of the 16 effect
+ * slots. */
 // FUN_00365CD0
-void FUN_00365cd0(u32 frame, EvtEventWork* work)
+void evtMainUpdateP3EffNodes(u32 frame, EvtEventWork* work)
 {
   EvtNode* node;
   EvtChildNode* child;
@@ -2973,7 +3010,7 @@ void FUN_00365cd0(u32 frame, EvtEventWork* work)
  * ids and the chosen option, then forwards them. Retail tests the FUN_0039f750 result twice (the else arm opens with a second
  * `!= 0` test), so the result is a local; the chosen option is stored into messageChoice and read back (it is a halfword). */
 // FUN_00365F80
-void FUN_00365f80(u32 frame, EvtEventWork* work)
+void evtMainUpdateMessageNodes(u32 frame, EvtEventWork* work)
 {
     EvtNode* node;
     EvtChildNode* child;
@@ -3012,7 +3049,7 @@ void FUN_00365f80(u32 frame, EvtEventWork* work)
                             continue;
                         }
                     }
-                    if (FUN_0038a4b0(work, child, &value, &kind) == 0 ||
+                    if (evtMessageChildGetValue(work, child, &value, &kind) == 0 ||
                         child->start != frame)
                     {
                         continue;
@@ -3057,18 +3094,19 @@ void FUN_00365f80(u32 frame, EvtEventWork* work)
                     func_003c9790(selected);
                 }
             } else {
-                FUN_0039f210(&work->messageWindow, selected, alternate, selectedChoice);
+                evtMessageWindowRequest(&work->messageWindow, selected, alternate, selectedChoice);
             }
         }
     }
 }
 
 
-/* measured: FUN_00366210 nd 163 -> 0 with opt_loop_invariants on (hoists the node kind). */
+/* measured: evtMainUpdateWaitNodes nd 163 -> 0 with opt_loop_invariants on (hoists the node kind). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Per-frame update of the WAIT node: blocks the event until the message window or the fade-out has finished. */
 // FUN_00366210
-void FUN_00366210(s32 frame, EvtEventWork* work)
+void evtMainUpdateWaitNodes(s32 frame, EvtEventWork* work)
 {
     EvtNode* node;
     EvtChildNode* current = NULL;
@@ -3082,7 +3120,7 @@ void FUN_00366210(s32 frame, EvtEventWork* work)
     if (node == NULL) {
         return;
     }
-    FUN_0038c460(node, frame, &current, &search);
+    evtNodeFindChildrenAround(node, frame, &current, &search);
     if (current == NULL) {
         return;
     }
@@ -3108,7 +3146,7 @@ void FUN_00366210(s32 frame, EvtEventWork* work)
 #pragma opt_loop_invariants reset
 
 // FUN_00366330
-void FUN_00366330(u32 frame, EvtEventWork* work)
+void evtMainUpdateJumpNodes(u32 frame, EvtEventWork* work)
 {
     EvtNode* node;
   EvtNode* matched;
@@ -3118,8 +3156,8 @@ void FUN_00366330(u32 frame, EvtEventWork* work)
         if (node->kind == 0x26) {
             for (child = node->childHead; child != NULL; child = child->next) {
                 if (FUN_00360ed0(child) != 0 && child->start == frame) {
-                    work->value28 = child->payload.h00366330.half00;
-                    work->flag24 = 1;
+                    work->jumpFrame = child->payload.h00366330.half00;
+                    work->jumpPending = 1;
                     return;
                 }
             }
@@ -3128,8 +3166,9 @@ void FUN_00366330(u32 frame, EvtEventWork* work)
 }
 
 
+/* Per-frame update of the RAN-JUMP nodes: a weighted random jump to one of four frames. */
 // FUN_003663F0
-void FUN_003663f0(u32 start, EvtEventWork* work)
+void evtMainUpdateRanJumpNodes(u32 frame, EvtEventWork* work)
 {
   EvtNode* node;
   EvtChildNode* child;
@@ -3142,13 +3181,13 @@ void FUN_003663f0(u32 start, EvtEventWork* work)
     if (node->kind == 0x28) {
       child = node->childHead;
       while (child != 0) {
-        if ((FUN_00360ed0(child) != 0) && (child->start == start)) {
+        if ((FUN_00360ed0(child) != 0) && (child->start == frame)) {
           value = 0;
           args[0] = child->payload.choices.operation;
           args[1] = child->payload.choices.arg01;
           args[2] = child->payload.choices.arg02;
           args[3] = child->payload.choices.arg03;
-          which = FUN_00388df0(4, args);
+          which = evtPickWeightedIndex(4, args);
           switch (which) {
           case 0:
             value = child->payload.choices.first;
@@ -3163,8 +3202,8 @@ void FUN_003663f0(u32 start, EvtEventWork* work)
             value = child->payload.choices.fourth;
             break;
           }
-          work->value28 = value;
-          work->flag24 = 1;
+          work->jumpFrame = value;
+          work->jumpPending = 1;
           return;
         }
         child = child->next;
@@ -3175,8 +3214,9 @@ void FUN_003663f0(u32 start, EvtEventWork* work)
 }
 
 
+/* Finds the MOTION CHANGE child that drives animation slot `value` at a frame. */
 // FUN_00366540
-static EvtChildNode* FUN_00366540(EvtEventWork* work, EvtNode* node, s32 frame, s32 value)
+static EvtChildNode* evtUnitFindMotionChild(EvtEventWork* work, EvtNode* node, s32 frame, s32 slot)
 {
   EvtChildNode* child;
   EvtChildNode* found;
@@ -3195,7 +3235,7 @@ static EvtChildNode* FUN_00366540(EvtEventWork* work, EvtNode* node, s32 frame, 
       else if (child->payload.select.mode == 1) {
         scratch = 0;
         scratch2 = 0;
-        result = FUN_003976f0(work, child->payload.select.arg05, (u32*)&scratch, &scratch2);
+        result = evtCutinGetSequencePair(work, child->payload.select.arg05, (u32*)&scratch, &scratch2);
         if (result == 0) {
           continue;
         }
@@ -3205,7 +3245,7 @@ static EvtChildNode* FUN_00366540(EvtEventWork* work, EvtNode* node, s32 frame, 
         continue;
       }
       if ((best < child->start) && (child->payload.select.operation == 2) &&
-          (result == (u32)value) && (FUN_00360ed0(child) == 1)) {
+          (result == (u32)slot) && (FUN_00360ed0(child) == 1)) {
         best = child->start;
         found = child;
       }
@@ -3216,12 +3256,12 @@ static EvtChildNode* FUN_00366540(EvtEventWork* work, EvtNode* node, s32 frame, 
 
 
 /* Slot motion playback of an event node's resource: each of the model's four animation slots with a child at this frame
- * starts its animation (mode 0: ids stored in the payload, mode 1: keys resolved by FUN_003976f0) and an optional second one.
+ * starts its animation (mode 0: ids stored in the payload, mode 1: keys resolved by evtCutinGetSequencePair) and an optional second one.
  * `resetTime` and `loop` are separate locals that hold the same value, as in the P4 twin (the loop flag is spilled, the other is
  * a temporary); the second request's mode is tested with an else-continue so its locals always have a value, and its arguments
  * are read into locals before the call. */
 // FUN_00366660
-void FUN_00366660(u32 frame, Resrc* resource, EvtNode* node, EvtEventWork* work, u32 unused)
+void evtUnitUpdateMotionChange(u32 frame, Resrc* resource, EvtNode* node, EvtEventWork* work, u32 unused)
 {
     s32 startFrame;
     s32 animation;
@@ -3251,7 +3291,7 @@ void FUN_00366660(u32 frame, Resrc* resource, EvtNode* node, EvtEventWork* work,
             if (mdlAnim003185b0(mdl, index) == 0) {
                 continue;
             }
-            child = FUN_00366540(work, node, frame, index);
+            child = evtUnitFindMotionChild(work, node, frame, index);
             if (child == NULL) {
                 continue;
             }
@@ -3276,7 +3316,7 @@ void FUN_00366660(u32 frame, Resrc* resource, EvtNode* node, EvtEventWork* work,
                 u32 first;
                 u32 second;
 
-                if (FUN_003976f0(work, child->payload.slotPlay.animation, &first, &second) != 1) {
+                if (evtCutinGetSequencePair(work, child->payload.slotPlay.animation, &first, &second) != 1) {
                     continue;
                 }
                 animation = second;
@@ -3301,7 +3341,7 @@ void FUN_00366660(u32 frame, Resrc* resource, EvtNode* node, EvtEventWork* work,
                     u32 first;
                     u32 second;
 
-                    if (FUN_003976f0(work, child->payload.slotPlay.secondAnimation, &first, &second) != 1) {
+                    if (evtCutinGetSequencePair(work, child->payload.slotPlay.secondAnimation, &first, &second) != 1) {
                         continue;
                     }
                     secondIndex = first;
@@ -3325,8 +3365,9 @@ void FUN_00366660(u32 frame, Resrc* resource, EvtNode* node, EvtEventWork* work,
 #pragma opt_lifetimes reset
 /* W367 pragma probe: opt_lifetimes on -> MATCH; off -> nd 23 (measured). */
 #pragma opt_lifetimes on
+/* Per-frame motion update of every event-bound character / NPC model. */
 // FUN_00366970
-void FUN_00366970(u32 frame, EvtEventWork* work)
+void evtMainUpdateUnitMotions(u32 frame, EvtEventWork* work)
 {
   EvtNode* matched;
   Resrc* res;
@@ -3347,7 +3388,7 @@ void FUN_00366970(u32 frame, EvtEventWork* work)
       if (matched == NULL) {
         res = res->next;
       } else {
-        FUN_00366660(frame, res, node, work, 0);
+        evtUnitUpdateMotionChange(frame, res, node, work, 0);
         res = res->next;
       }
     }
@@ -3363,7 +3404,7 @@ void FUN_00366970(u32 frame, EvtEventWork* work)
       if (matched == NULL) {
         res = res->next;
       } else {
-        FUN_00366660(frame, res, node, work, 0);
+        evtUnitUpdateMotionChange(frame, res, node, work, 0);
         res = res->next;
       }
     }
@@ -3375,8 +3416,9 @@ void FUN_00366970(u32 frame, EvtEventWork* work)
 /* W367 stacked probe: opt_loop_invariants + opt_lifetimes nd 451 -> 431; singles 447/436; object 984/992. */
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Evaluates the whole event at one frame: runs every node kind's update in order. */
 // FUN_00366AC0
-void FUN_00366ac0(u32 frame, EvtEventWork* work)
+void evtMainEvaluateFrame(u32 frame, EvtEventWork* work)
 {
   // `window` is deliberately uninitialised: the source's first pass reads it before the second
   // pass assigns it, which is what retail's $s2 read reproduces (see M.6).
@@ -3399,14 +3441,14 @@ void FUN_00366ac0(u32 frame, EvtEventWork* work)
   work->word100 = 0;
   work->word278 = 0;
   sceneLightSlotsReset();
-  FUN_00366970(frame, work);
-  FUN_00365430((s32)frame, work);
-  FUN_003657e0(frame, work);
-  FUN_003658b0(frame, work);
-  FUN_00365a40(frame, work);
-  FUN_00365b70(frame, work);
-  FUN_00365cd0(frame, work);
-  FUN_00365f80(frame, work);
+  evtMainUpdateUnitMotions(frame, work);
+  evtMainUpdateUnitNodes((s32)frame, work);
+  evtMainUpdateCtlCamNodes(frame, work);
+  evtMainUpdateFieldObjNodes(frame, work);
+  evtMainUpdateFieldEffNodes(frame, work);
+  evtMainUpdateBustUpNodes(frame, work);
+  evtMainUpdateP3EffNodes(frame, work);
+  evtMainUpdateMessageNodes(frame, work);
 
   for (node = work->nodeList; node != NULL; node = node->next) {
     nodeKind = node->kind;
@@ -3436,7 +3478,7 @@ void FUN_00366ac0(u32 frame, EvtEventWork* work)
               ((window == 0 && frame == child->start) ||
                (0 < window && (s32)frame >= (s32)child->start &&
                 (s32)frame < (s32)child->start + window))) {
-            FUN_00363030(node, child, frame, work);
+            evtMainPlayInstantChild(node, child, frame, work);
           }
         }
       }
@@ -3458,8 +3500,8 @@ void FUN_00366ac0(u32 frame, EvtEventWork* work)
       break;
     }
     if (wanted) {
-      startLimit = node->half20;
-      window = node->half20;
+      startLimit = node->frameOffset;
+      window = node->frameOffset;
       child = node->childHead;
       while (child != NULL) {
         activeFlag = FUN_00360ed0(child);
@@ -3475,7 +3517,7 @@ void FUN_00366ac0(u32 frame, EvtEventWork* work)
       else {
         active = node->childTail;
       }
-      if (FUN_0036f500(node->kind) == 1) {
+      if (evtNodeKindHasConditionColumn(node->kind) == 1) {
         while (active != NULL) {
           if (FUN_00360ed0(active) == 1) {
             break;
@@ -3483,13 +3525,13 @@ void FUN_00366ac0(u32 frame, EvtEventWork* work)
           active = active->prev;
         }
       }
-      FUN_003638e0(node, child, active, frame, work);
+      evtMainPlayKeyedNode(node, child, active, frame, work);
     }
   }
 
-  FUN_00366210(frame, work);
-  FUN_00366330(frame, work);
-  FUN_003663f0(frame, work);
+  evtMainUpdateWaitNodes(frame, work);
+  evtMainUpdateJumpNodes(frame, work);
+  evtMainUpdateRanJumpNodes(frame, work);
   if (((work->flags & 1) != 0) && ((work->flags & 2) == 0)) {
     MT_Scene_StopShake();
   }
@@ -3505,8 +3547,10 @@ u32 FUN_00366ea0(void)
   return 0;
 }
 
+/* Stores the edited values into the UNIT child payload: the packed motion (group / number) in word04, then half10,
+ * byte12 .. byte15, half16, half18, half1a (fields 0..7). */
 // FUN_00366EB0
-s32 FUN_00366eb0(s32 mode, s16 arg, EvtEventWork* menu)
+s32 evtMenuMotionChangeCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     EvtChildNode* child;
 
@@ -3523,17 +3567,18 @@ s32 FUN_00366eb0(s32 mode, s16 arg, EvtEventWork* menu)
     child->payload.h00366eb0.half16 = (s16)menu->fields.i[5];
     child->payload.h00366eb0.half18 = (s16)menu->fields.i[6];
     child->payload.h00366eb0.half1a = (s16)menu->fields.i[7];
-    FUN_0036f640(menu);
+    evtMenuPopPage(menu);
     return 0;
 }
 
 
-/* measured: FUN_00366f90 nd 3 -> 0 with opt_propagation off; keep the
+/* measured: evtMenuSlightTargetCommit nd 3 -> 0 with opt_propagation off; keep the
  * staged page offset's load and addition order. */
 #pragma push
 #pragma opt_propagation off
+/* Stores the chosen row in node->byte22 (0..2 = the three modes, 3 = a resource) and node->targetResourceId. */
 // FUN_00366F90
-s32 FUN_00366f90(s32 action, s16 previousPage, EvtEventWork* menu)
+s32 evtMenuSlightTargetCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     s32 selection;
     s32 index;
@@ -3569,14 +3614,14 @@ s32 FUN_00366f90(s32 action, s16 previousPage, EvtEventWork* menu)
             }
         }
     }
-    FUN_0036f640(menu);
+    evtMenuPopPage(menu);
     return 0;
 }
 #pragma pop
 #pragma opt_propagation reset
 
 // FUN_003670F0
-s32 FUN_003670f0(s32 mode, s16 arg, EvtEventWork* menu)
+s32 evtMenuPosChangeCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     EvtChildNode* child;
 
@@ -3584,8 +3629,8 @@ s32 FUN_003670f0(s32 mode, s16 arg, EvtEventWork* menu)
     if (child == NULL) {
         return 0;
     }
-    child->payload.h003670f0.word04 = menu->value16c;
-    FUN_0036f640(menu);
+    child->payload.h003670f0.positionSelection.word = menu->positionSelection.word;
+    evtMenuPopPage(menu);
     return 0;
 }
 
@@ -3601,13 +3646,15 @@ s32 FUN_00367190(s32 mode, s16 arg, EvtEventWork* menu)
     }
     child->payload.h00367190.word04 = menu->fields.i[1];
     child->payload.h00367190.half08 = menu->fields.i[2];
-    FUN_0036f640(menu);
+    evtMenuPopPage(menu);
     return 0;
 }
 
 
+/* Stores the angle and the duration into the UNIT child payload (angle, duration); when the footstep row is selected
+ * it first opens the footstep page (page 0x2e) with the four footstep values. */
 // FUN_00367230
-s32 FUN_00367230(s32 mode, s16 arg, EvtEventWork* menu)
+s32 evtMenuRotChangeCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     Resrc* resource = menu->editedResource;
     EvtNode* node = menu->node;
@@ -3634,11 +3681,11 @@ s32 FUN_00367230(s32 mode, s16 arg, EvtEventWork* menu)
     case 0x30:
         if (menu->selectedField == 3) {
             menu->selectedField = 0;
-            menu->fields.i[8] = child->payload.angle.blink;
-            menu->fields.i[9] = child->payload.angle.blinkMode;
-            menu->fields.i[10] = child->payload.angle.blinkOn;
-            menu->fields.i[11] = child->payload.angle.blinkOff;
-            FUN_0036f5f0(0x2e, 0xc, 0x18, menu);
+            menu->fields.i[8] = child->payload.angle.footstepEnable;
+            menu->fields.i[9] = child->payload.angle.footstepStream;
+            menu->fields.i[10] = child->payload.angle.footstepPeriod;
+            menu->fields.i[11] = child->payload.angle.footstepDelay;
+            evtMenuPushPage(0x2e, 0xc, 0x18, menu);
             return 0;
         }
         child->payload.angle.angle = (f32)menu->fields.i[0];
@@ -3649,13 +3696,13 @@ s32 FUN_00367230(s32 mode, s16 arg, EvtEventWork* menu)
         K_Assert("mt_evtMain.c", 0x1aa3);
         break;
     }
-    FUN_0036f640(menu);
+    evtMenuPopPage(menu);
     return 0;
 }
 
 
 // FUN_00367390
-s32 FUN_00367390(s32 mode, s16 arg, EvtEventWork* menu)
+s32 evtMenuConditionCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     EvtChildNode* child;
 
@@ -3664,7 +3711,7 @@ s32 FUN_00367390(s32 mode, s16 arg, EvtEventWork* menu)
         return 0;
     }
     child->area = menu->clipboardArea;
-    FUN_0036f640(menu);
+    evtMenuPopPage(menu);
     return 0;
 }
 
@@ -3673,11 +3720,14 @@ s32 FUN_00367390(s32 mode, s16 arg, EvtEventWork* menu)
 s32 FUN_00367440(s32 mode, s16 arg, EvtEventWork* menu)
 {
     evtMenuSelectedChild(menu);
-    FUN_0036f640(menu);
+    evtMenuPopPage(menu);
     return 0;
 }
 
 
+/* Writes the window's values (menu->fields) into the child payload or the scene info according to the window kind
+ * (menu->value16c): scene field numbers, PC control flag, use counter, bust-up, light block, effect create / move /
+ * alpha, camera direct move, position / target, unit select, pad action, unit alpha / scale. */
 // FUN_003674B0
 s32 FUN_003674b0(s32 mode, s16 key, EvtEventWork* menu)
 {
@@ -3885,14 +3935,17 @@ s32 FUN_003674b0(s32 mode, s16 key, EvtEventWork* menu)
         menu->sceneInfo.half4a = menu->fields.i[0];
         break;
     }
-    FUN_0036f640(menu);
+    evtMenuPopPage(menu);
     return 0;
 }
 
 
 #pragma opt_common_subs reset
+/* Stores HOKANTYPE (operation: POS / BEZIER / DIRECT), MOVETYPE (SPEED / LENGTH), speed, loop, MUSI STOP and AUTO ROT
+ * into the UNIT child payload (POS CHANGE D), creates the child's bezier block when BEZIER is chosen, and opens the
+ * position window (page 0x1a, window 8), the bezier editor (page 0x1c) or the footstep page (0x2e). */
 // FUN_00367A20
-s32 FUN_00367a20(s32 mode, s16 arg, EvtEventWork* menu)
+s32 evtMenuDirectMoveCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     EvtNode* node;
     EvtChildNode* child;
@@ -3906,106 +3959,108 @@ s32 FUN_00367a20(s32 mode, s16 arg, EvtEventWork* menu)
 
     node = menu->node;
     child = evtMenuSelectedChild(menu);
-    child->payload.h00367a20.byte04 = menu->fields.i[0];
-    child->payload.h00367a20.byte05 = menu->fields.i[1];
-    child->payload.h00367a20.half06 = menu->fields.i[2];
-    child->payload.h00367a20.byte14 = menu->fields.i[3];
-    child->payload.h00367a20.byte15 = menu->fields.i[4];
-    child->payload.h00367a20.byte16 = menu->fields.i[5];
-    if (child->payload.h00367a20.byte04 == 1 && child->ownedBlock40 == NULL) {
-        FUN_0038d790(child);
+    child->payload.h00364b10.operation = menu->fields.i[0];
+    child->payload.h00364b10.moveType = menu->fields.i[1];
+    child->payload.h00364b10.speed = menu->fields.i[2];
+    child->payload.h00364b10.loop = menu->fields.i[3];
+    child->payload.h00364b10.updateNode = menu->fields.i[4];
+    child->payload.h00364b10.skipHeading = menu->fields.i[5];
+    if (child->payload.h00364b10.operation == 1 && child->ownedPath == NULL) {
+        evtChildEnsurePathBlock(child);
     }
     if (menu->selectedField == 6 && menu->fields.i[0] != 2) {
         menu->selectedField = 0;
-        menu->fields.i[8] = child->payload.h00367a20.byte24;
-        menu->fields.i[9] = child->payload.h00367a20.byte25;
-        menu->fields.i[10] = child->payload.h00367a20.byte26;
-        menu->fields.i[11] = child->payload.h00367a20.byte27;
-        FUN_0036f5f0(0x2e, 0xc, 0x18, menu);
+        menu->fields.i[8] = child->payload.h00364b10.footstepEnable;
+        menu->fields.i[9] = child->payload.h00364b10.footstepStream;
+        menu->fields.i[10] = child->payload.h00364b10.footstepPeriod;
+        menu->fields.i[11] = child->payload.h00364b10.footstepDelay;
+        evtMenuPushPage(0x2e, 0xc, 0x18, menu);
     } else if (menu->selectedField == 7) {
-        operation = child->payload.h00367a20.byte04;
+        operation = child->payload.h00364b10.operation;
         if (operation == 0) {
-            source1.x = child->payload.h00367a20.float08;
-            source1.y = child->payload.h00367a20.float0c;
-            source1.z = child->payload.h00367a20.float10;
+            source1.x = child->payload.h00364b10.position.x;
+            source1.y = child->payload.h00364b10.position.y;
+            source1.z = child->payload.h00364b10.position.z;
             target1.x = 0.0f;
             target1.y = 0.0f;
             target1.z = 0.0f;
             window = FUN_00386130(menu, &source1, &target1);
             menu->editWindow = window;
-            FUN_0036f5f0(0x1a, 0, 0, menu);
+            evtMenuPushPage(0x1a, 0, 0, menu);
         } else if (operation == 1) {
-            res = MT_Scene_GetRes(node->flags);
+            res = MT_Scene_GetRes(node->resTypeId);
             if (res != NULL) {
-                FUN_0037cf50(child->ownedBlock40, &res->position, &res->rotation);
-                FUN_0036f5f0(0x1c, 0xc, 0x1c, menu);
+                evtMenuLoadPathEditor(child->ownedPath, &res->position, &res->rotation);
+                evtMenuPushPage(0x1c, 0xc, 0x1c, menu);
             }
         } else if (operation == 2) {
-            source2.x = child->payload.h00367a20.float08;
-            source2.y = child->payload.h00367a20.float0c;
-            source2.z = child->payload.h00367a20.float10;
-            target2.x = child->payload.h00367a20.float18;
-            target2.y = child->payload.h00367a20.float1c;
+            source2.x = child->payload.h00364b10.position.x;
+            source2.y = child->payload.h00364b10.position.y;
+            source2.z = child->payload.h00364b10.position.z;
+            target2.x = child->payload.h00364b10.secondary.x;
+            target2.y = child->payload.h00364b10.secondary.y;
             target2.z = 0.0f;
             window = FUN_00386130(menu, &source2, &target2);
             menu->editWindow = window;
-            FUN_0036f5f0(0x1a, 0, 0, menu);
+            evtMenuPushPage(0x1a, 0, 0, menu);
         }
     } else {
-        FUN_0036f640(menu);
+        evtMenuPopPage(menu);
     }
     return 0;
 }
 
 
 // FUN_00367CB0
-s32 FUN_00367cb0(s32 mode, s16 arg, EvtEventWork* menu)
+s32 evtMenuBezierEditCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     EvtChildNode* child;
 
     child = evtMenuSelectedChild(menu);
-    if (child->ownedBlock40 != NULL) {
-        *child->ownedBlock40 = gEvtMenuPath;
+    if (child->ownedPath != NULL) {
+        *child->ownedPath = gEvtMenuPath;
     }
-    FUN_0036f640(menu);
+    evtMenuPopPage(menu);
     return 0;
 }
 
 
 // FUN_00367D70
-s32 FUN_00367d70(s32 mode, s16 arg, EvtEventWork* menu)
+s32 evtMenuIconCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     EvtChildNode* child;
 
     child = evtMenuSelectedChild(menu);
-    child->payload.h00367d70.byte05 = menu->fields.i[0];
-    child->payload.h00367d70.byte04 = menu->fields.i[1];
-    FUN_0036f640(menu);
+    child->payload.h00367d70.type = menu->fields.i[0];
+    child->payload.h00367d70.iconNo = menu->fields.i[1];
+    evtMenuPopPage(menu);
     return 0;
 }
 
 
 // FUN_00367E00
-s32 FUN_00367e00(s32 mode, s16 arg, EvtEventWork* menu)
+s32 evtMenuKomaCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     EvtChildNode* child;
 
     child = evtMenuSelectedChild(menu);
-    child->payload.h00367e00.half0c = menu->fields.i[0];
-    child->payload.h00367e00.half0e = menu->fields.i[1];
-    child->payload.h00367e00.byte10 = menu->fields.i[2];
-    child->payload.h00367e00.half04 = menu->fields.i[3];
-    child->payload.h00367e00.half06 = menu->fields.i[4];
-    child->payload.h00367e00.half08 = menu->fields.i[5];
-    child->payload.h00367e00.half0a = menu->fields.i[6];
-    child->payload.h00367e00.byte12 = menu->fields.i[7];
-    FUN_0036f640(menu);
+    child->payload.h00367e00.x = menu->fields.i[0];
+    child->payload.h00367e00.y = menu->fields.i[1];
+    child->payload.h00367e00.refType = menu->fields.i[2];
+    child->payload.h00367e00.chara = menu->fields.i[3];
+    child->payload.h00367e00.face = menu->fields.i[4];
+    child->payload.h00367e00.fuku = menu->fields.i[5];
+    child->payload.h00367e00.syurui = menu->fields.i[6];
+    child->payload.h00367e00.refNo = menu->fields.i[7];
+    evtMenuPopPage(menu);
     return 0;
 }
 
 
+/* Stores the mode, speed and the rotation target into the UNIT child payload and opens the rotation window (page
+ * 0x1a, window 12) from the EDIT ROT row. */
 // FUN_00367EC0
-s32 FUN_00367ec0(s32 mode, s16 arg, EvtEventWork* menu)
+s32 evtMenuKubiCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     EvtNode* node;
     EvtChildNode* child;
@@ -4024,7 +4079,7 @@ s32 FUN_00367ec0(s32 mode, s16 arg, EvtEventWork* menu)
         child->payload.h00367ec0.float10 = 0;
     }
     if (menu->selectedField == 2 && menu->fields.i[0] == 0) {
-        if (node != NULL && (res = MT_Scene_GetRes(node->flags)) != NULL &&
+        if (node != NULL && (res = MT_Scene_GetRes(node->resTypeId)) != NULL &&
             child->payload.h00367ec0.byte04 == 0) {
             source.x = res->position.x;
             source.y = res->position.y;
@@ -4034,36 +4089,37 @@ s32 FUN_00367ec0(s32 mode, s16 arg, EvtEventWork* menu)
             target.z = 0.0f;
             window = FUN_00386230(menu, &source, &target);
             menu->editWindow = window;
-            FUN_0036f5f0(0x1a, 0, 0, menu);
+            evtMenuPushPage(0x1a, 0, 0, menu);
         }
     } else {
-        FUN_0036f640(menu);
+        evtMenuPopPage(menu);
     }
     return 0;
 }
 
 
 // FUN_00368020
-s32 FUN_00368020(s32 mode, s16 arg, EvtEventWork* menu)
+s32 evtMenuRandomJumpCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     EvtChildNode* child;
 
     child = evtMenuSelectedChild(menu);
-    child->payload.h00368020.byte00 = menu->fields.i[0];
-    child->payload.h00368020.byte01 = menu->fields.i[1];
-    child->payload.h00368020.byte02 = menu->fields.i[2];
-    child->payload.h00368020.byte03 = menu->fields.i[3];
-    child->payload.h00368020.half08 = menu->fields.i[4];
-    child->payload.h00368020.half0a = menu->fields.i[5];
-    child->payload.h00368020.half0c = menu->fields.i[6];
-    child->payload.h00368020.half0e = menu->fields.i[7];
-    FUN_0036f640(menu);
+    child->payload.h00368020.probability0 = menu->fields.i[0];
+    child->payload.h00368020.probability1 = menu->fields.i[1];
+    child->payload.h00368020.probability2 = menu->fields.i[2];
+    child->payload.h00368020.probability3 = menu->fields.i[3];
+    child->payload.h00368020.jumpFrame0 = menu->fields.i[4];
+    child->payload.h00368020.jumpFrame1 = menu->fields.i[5];
+    child->payload.h00368020.jumpFrame2 = menu->fields.i[6];
+    child->payload.h00368020.jumpFrame3 = menu->fields.i[7];
+    evtMenuPopPage(menu);
     return 0;
 }
 
 
+/* Opens the bezier editor (EDIT PATH) or the resource pick page (SHUZINKOU RESID) and closes on EDIT END. */
 // FUN_003680E0
-s32 FUN_003680e0(s32 mode, s16 arg, EvtEventWork* menu)
+s32 evtMenuCustomEventCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     EvtNode* node;
     EvtChildNode* child;
@@ -4081,11 +4137,11 @@ s32 FUN_003680e0(s32 mode, s16 arg, EvtEventWork* menu)
             switch (child->payload.h00368b00.operation) {
             case 0:
             case 5:
-                if (child->ownedBlock40 == NULL) {
-                    FUN_0038d790(child);
+                if (child->ownedPath == NULL) {
+                    evtChildEnsurePathBlock(child);
                 }
-                FUN_0037cf50(child->ownedBlock40, &position, &rotation);
-                FUN_0036f5f0(0x1c, 0xc, 0x1c, menu);
+                evtMenuLoadPathEditor(child->ownedPath, &position, &rotation);
+                evtMenuPushPage(0x1c, 0xc, 0x1c, menu);
                 break;
             }
             break;
@@ -4101,65 +4157,65 @@ s32 FUN_003680e0(s32 mode, s16 arg, EvtEventWork* menu)
                 menu->listTop = 0;
                 menu->cursorRow = 0;
                 menu->listResType = 3;
-                FUN_0036f5f0(10, 0x26, 0xd, menu);
+                evtMenuPushPage(10, 0x26, 0xd, menu);
                 break;
             }
             break;
         }
     } else if (field == 2) {
-        FUN_0036f640(menu);
+        evtMenuPopPage(menu);
     }
     return 0;
 }
 
 
 // FUN_003682F0
-s32 FUN_003682f0(s32 mode, s16 arg, EvtEventWork* menu)
+s32 evtMenuCondJumpCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     EvtChildNode* child;
 
     child = evtMenuSelectedChild(menu);
-    child->payload.h003682f0.half00 = menu->fields.i[0];
-    child->payload.h003682f0.half02 = menu->fields.i[1];
-    child->payload.h003682f0.half04 = menu->fields.i[2];
-    child->payload.h003682f0.half06 = menu->fields.i[3];
-    child->payload.h003682f0.half08 = menu->fields.i[4];
-    child->payload.h003682f0.half0a = menu->fields.i[5];
-    FUN_0036f640(menu);
+    child->payload.h003682f0.jumpKaze = menu->fields.i[0];
+    child->payload.h003682f0.jumpKazegimi = menu->fields.i[1];
+    child->payload.h003682f0.jumpHirou = menu->fields.i[2];
+    child->payload.h003682f0.jumpTuujou = menu->fields.i[3];
+    child->payload.h003682f0.jumpKoutyou = menu->fields.i[4];
+    child->payload.h003682f0.jumpZekkoutyou = menu->fields.i[5];
+    evtMenuPopPage(menu);
     return 0;
 }
 
 
 // FUN_003683A0
-s32 FUN_003683a0(s32 mode, s16 arg, EvtEventWork* menu)
+s32 evtMenuAttachModelCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     EvtChildNode* child;
 
     child = evtMenuSelectedChild(menu);
-    child->payload.h003683a0.byte04 = menu->fields.i[0];
-    child->payload.h003683a0.byte05 = menu->fields.i[1];
-    child->payload.h003683a0.byte06 = menu->fields.i[2];
-    child->payload.h003683a0.word08 = menu->fields.i[3];
-    FUN_0036f640(menu);
+    child->payload.h003683a0.attachMode = menu->fields.i[0];
+    child->payload.h003683a0.bankNo = menu->fields.i[1];
+    child->payload.h003683a0.modelIndex = menu->fields.i[2];
+    child->payload.h003683a0.attachPosId = menu->fields.i[3];
+    evtMenuPopPage(menu);
     return 0;
 }
 
 
 // FUN_00368440
-s32 FUN_00368440(s32 mode, s16 arg, EvtEventWork* menu)
+s32 evtMenuComuLvRandomJumpCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     EvtChildNode* child;
 
     child = evtMenuSelectedChild(menu);
     child->payload.h00368440.half00 = menu->fields.i[0];
     child->payload.h00368440.half02 = menu->fields.i[1];
-    FUN_0036f640(menu);
+    evtMenuPopPage(menu);
     return 0;
 }
 
 
 // FUN_003684D0
-s32 FUN_003684d0(s32 mode, s16 arg, EvtEventWork* menu)
+s32 evtMenuParamUpDownCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     EvtChildNode* child;
 
@@ -4168,54 +4224,54 @@ s32 FUN_003684d0(s32 mode, s16 arg, EvtEventWork* menu)
         menu->listTop = 0;
         menu->cursorRow = 0;
         menu->listResType = 3;
-        FUN_0036f5f0(10, 0x26, 0xd, menu);
+        evtMenuPushPage(10, 0x26, 0xd, menu);
     } else {
-        child->payload.h003684d0.byte04 = menu->fields.i[0];
-        child->payload.h003684d0.byte05 = menu->fields.i[1];
-        child->payload.h003684d0.byte08 = menu->fields.i[2];
-        child->payload.h003684d0.byte09 = menu->fields.i[3];
-        child->payload.h003684d0.byte0a = menu->fields.i[4];
-        child->payload.h003684d0.byte0b = menu->fields.i[5];
-        FUN_0036f640(menu);
+        child->payload.h003684d0.direction = menu->fields.i[0];
+        child->payload.h003684d0.parameter = menu->fields.i[1];
+        child->payload.h003684d0.amount40 = menu->fields.i[2];
+        child->payload.h003684d0.amount30 = menu->fields.i[3];
+        child->payload.h003684d0.amount20 = menu->fields.i[4];
+        child->payload.h003684d0.amount10 = menu->fields.i[5];
+        evtMenuPopPage(menu);
     }
     return 0;
 }
 
 
 // FUN_003685C0
-s32 FUN_003685c0(s32 mode, s16 arg, EvtEventWork* menu)
+s32 evtMenuCountJumpCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     EvtChildNode* child;
 
     child = evtMenuSelectedChild(menu);
-    child->payload.h003685c0.byte00 = menu->fields.i[0];
-    child->payload.h003685c0.byte04 = menu->fields.i[1];
-    child->payload.h003685c0.byte05 = menu->fields.i[2];
-    child->payload.h003685c0.byte06 = menu->fields.i[3];
-    child->payload.h003685c0.half08 = menu->fields.i[4];
-    child->payload.h003685c0.half0a = menu->fields.i[5];
-    child->payload.h003685c0.half0c = menu->fields.i[6];
-    child->payload.h003685c0.half0e = menu->fields.i[7];
-    FUN_0036f640(menu);
+    child->payload.h003685c0.counterNo = menu->fields.i[0];
+    child->payload.h003685c0.threshold0 = menu->fields.i[1];
+    child->payload.h003685c0.threshold1 = menu->fields.i[2];
+    child->payload.h003685c0.threshold2 = menu->fields.i[3];
+    child->payload.h003685c0.jumpFrame0 = menu->fields.i[4];
+    child->payload.h003685c0.jumpFrame1 = menu->fields.i[5];
+    child->payload.h003685c0.jumpFrame2 = menu->fields.i[6];
+    child->payload.h003685c0.jumpFrame3 = menu->fields.i[7];
+    evtMenuPopPage(menu);
     return 0;
 }
 
 
 // FUN_00368680
-s32 FUN_00368680(s32 mode, s16 arg, EvtEventWork* menu)
+s32 evtMenuHolidayJumpCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     EvtChildNode* child;
 
     child = evtMenuSelectedChild(menu);
-    child->payload.h00368680.half00 = menu->fields.i[0];
-    child->payload.h00368680.half02 = menu->fields.i[1];
-    FUN_0036f640(menu);
+    child->payload.h00368680.jumpCanPromise = menu->fields.i[0];
+    child->payload.h00368680.jumpCannotPromise = menu->fields.i[1];
+    evtMenuPopPage(menu);
     return 0;
 }
 
 
 // FUN_00368710
-s32 FUN_00368710(s32 mode, s16 arg, EvtEventWork* menu)
+s32 evtMenuFunctionCurveCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     EvtNode* node;
   EvtNode* matched;
@@ -4225,30 +4281,30 @@ s32 FUN_00368710(s32 mode, s16 arg, EvtEventWork* menu)
     child = evtMenuSelectedChild(menu);
     switch (node->kind) {
     case 0x21:
-        child->payload.h00368710.byte20 = menu->fields.i[0];
+        child->payload.h00368710.curveType = menu->fields.i[0];
         break;
     default:
         break;
     }
-    FUN_0036f640(menu);
+    evtMenuPopPage(menu);
     return 0;
 }
 
 
 // FUN_003687B0
-s32 FUN_003687b0(s32 mode, s16 arg, EvtEventWork* menu)
+s32 evtMenuPresentReceiveCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     EvtChildNode* child;
 
     child = evtMenuSelectedChild(menu);
-    child->payload.h003687b0.half04 = menu->fields.i[0];
-    FUN_0036f640(menu);
+    child->payload.h003687b0.jumpNotAccepted = menu->fields.i[0];
+    evtMenuPopPage(menu);
     return 0;
 }
 
 
 // FUN_00368830
-s32 FUN_00368830(s32 mode, s16 arg, EvtEventWork* menu)
+s32 evtMenuFieldObjAnimCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     EvtChildNode* child;
 
@@ -4258,13 +4314,15 @@ s32 FUN_00368830(s32 mode, s16 arg, EvtEventWork* menu)
     child->payload.h00368830.half06 = menu->fields.i[2];
     child->payload.h00368830.half08 = menu->fields.i[3];
     child->payload.h00368830.half0a = menu->fields.i[4];
-    FUN_0036f640(menu);
+    evtMenuPopPage(menu);
     return 0;
 }
 
 
+/* Stores the four jump frames and the motion numbers into the C-EVENT child payload; the AITE RESID row opens the
+ * resource pick page. */
 // FUN_003688D0
-s32 FUN_003688d0(s32 mode, s16 arg, EvtEventWork* menu)
+s32 evtMenuPresentGiveCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     EvtChildNode* child;
 
@@ -4273,16 +4331,16 @@ s32 FUN_003688d0(s32 mode, s16 arg, EvtEventWork* menu)
         menu->listTop = 0;
         menu->cursorRow = 0;
         menu->listResType = 3;
-        FUN_0036f5f0(10, 0x26, 0xd, menu);
+        evtMenuPushPage(10, 0x26, 0xd, menu);
     } else {
-        child->payload.h003688d0.half04 = menu->fields.i[0];
-        child->payload.h003688d0.half06 = menu->fields.i[1];
-        child->payload.h003688d0.half08 = menu->fields.i[2];
-        child->payload.h003688d0.half0a = menu->fields.i[3];
-        child->payload.h003688d0.half0e = menu->fields.i[5];
-        child->payload.h003688d0.half10 = menu->fields.i[6];
-        child->payload.h003688d0.byte14 = (s16)menu->fields.i[7];
-        FUN_0036f640(menu);
+        child->payload.h003688d0.jumpNoGift = menu->fields.i[0];
+        child->payload.h003688d0.jumpSmallJoy = menu->fields.i[1];
+        child->payload.h003688d0.jumpMidJoy = menu->fields.i[2];
+        child->payload.h003688d0.jumpBigJoy = menu->fields.i[3];
+        child->payload.h003688d0.recipientJoyMotionNo = menu->fields.i[5];
+        child->payload.h003688d0.nextMotionNo = menu->fields.i[6];
+        child->payload.h003688d0.giftType = (s16)menu->fields.i[7];
+        evtMenuPopPage(menu);
     }
     return 0;
 }
@@ -4292,13 +4350,13 @@ s32 FUN_003688d0(s32 mode, s16 arg, EvtEventWork* menu)
 s32 FUN_003689c0(s32 mode, s16 arg, EvtEventWork* menu)
 {
     evtMenuSelectedChild(menu);
-    FUN_0036f640(menu);
+    evtMenuPopPage(menu);
     return 0;
 }
 
 
 // FUN_00368A30
-s32 FUN_00368a30(s32 mode, s16 arg, EvtEventWork* menu)
+s32 evtMenuCardEffectCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     EvtChildNode* child;
 
@@ -4307,18 +4365,20 @@ s32 FUN_00368a30(s32 mode, s16 arg, EvtEventWork* menu)
         menu->listTop = 0;
         menu->cursorRow = 0;
         menu->listResType = 3;
-        FUN_0036f5f0(10, 0xd, 7, menu);
+        evtMenuPushPage(10, 0xd, 7, menu);
     } else {
-        child->payload.h00368a30.byte04 = menu->fields.i[0];
-        child->payload.h00368a30.byte08 = menu->fields.i[2];
-        FUN_0036f640(menu);
+        child->payload.h00368a30.cardEffectType = menu->fields.i[0];
+        child->payload.h00368a30.socialLinkId = menu->fields.i[2];
+        evtMenuPopPage(menu);
     }
     return 0;
 }
 
 
+/* Writes the four footstep values (menu->fields.i[8..11]) into the UNIT child payload: bytes 24..27 for the direct
+ * move (operation 1), bytes 18..1b for the rotation (operation 4). */
 // FUN_00368B00
-s32 FUN_00368b00(s32 mode, s16 arg, EvtEventWork* menu)
+s32 evtMenuFootstepCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     EvtNode* node;
   EvtNode* matched;
@@ -4331,42 +4391,42 @@ s32 FUN_00368b00(s32 mode, s16 arg, EvtEventWork* menu)
     case 0x30:
         switch (child->payload.h00368b00.operation) {
         case 1:
-            child->payload.h00368b00.byte24 = menu->fields.i[8];
-            child->payload.h00368b00.byte25 = menu->fields.i[9];
-            child->payload.h00368b00.byte26 = menu->fields.i[10];
-            child->payload.h00368b00.byte27 = menu->fields.i[11];
+            child->payload.h00368b00.moveFootstepEnable = menu->fields.i[8];
+            child->payload.h00368b00.moveFootstepStream = menu->fields.i[9];
+            child->payload.h00368b00.moveFootstepPeriod = menu->fields.i[10];
+            child->payload.h00368b00.moveFootstepDelay = menu->fields.i[11];
             break;
         case 4:
-            child->payload.h00368b00.byte18 = menu->fields.i[8];
-            child->payload.h00368b00.byte19 = menu->fields.i[9];
-            child->payload.h00368b00.byte1a = menu->fields.i[10];
-            child->payload.h00368b00.byte1b = menu->fields.i[11];
+            child->payload.h00368b00.rotFootstepEnable = menu->fields.i[8];
+            child->payload.h00368b00.rotFootstepStream = menu->fields.i[9];
+            child->payload.h00368b00.rotFootstepPeriod = menu->fields.i[10];
+            child->payload.h00368b00.rotFootstepDelay = menu->fields.i[11];
             break;
         }
         break;
     }
-    FUN_0036f640(menu);
+    evtMenuPopPage(menu);
     return 0;
 }
 
 
 // FUN_00368C10
-s32 FUN_00368c10(s32 mode, s16 arg, EvtEventWork* menu)
+s32 evtMenuSpuSeCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     EvtChildNode* child;
 
     child = evtMenuSelectedChild(menu);
-    child->payload.h00368c10.byte00 = menu->fields.i[0];
-    child->payload.h00368c10.byte01 = menu->fields.i[1];
-    child->payload.h00368c10.byte02 = menu->fields.i[2];
-    child->payload.h00368c10.byte03 = menu->fields.i[3];
-    FUN_0036f640(menu);
+    child->payload.h00368c10.seType = menu->fields.i[0];
+    child->payload.h00368c10.channelNo = menu->fields.i[1];
+    child->payload.h00368c10.setNumber = menu->fields.i[2];
+    child->payload.h00368c10.seqNumber = menu->fields.i[3];
+    evtMenuPopPage(menu);
     return 0;
 }
 
 
 // FUN_00368CB0
-s32 FUN_00368cb0(s32 mode, s16 arg, EvtEventWork* menu)
+s32 evtMenuMessageCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     EvtChildNode* child;
     s32 value;
@@ -4382,13 +4442,17 @@ s32 FUN_00368cb0(s32 mode, s16 arg, EvtEventWork* menu)
     if ((child->payload.h00368cb0.half00 >> 0xc & 0xf) != 0) {
         child->payload.h00368cb0.half02 = 0;
     }
-    FUN_0036f640(menu);
+    evtMenuPopPage(menu);
     return 0;
 }
 
 
+/* Builds the event name "E%3d_%03d" from the two numbers and, by the project row that opened the page
+ * (menu->projectCursor: 0 SAVE PROJ, 1 LOAD PROJ, 2 LOAD NEW PROJ), saves the project (FUN_0038e860(1, work)) or starts
+ * loading the event (evtRequestLoad, the second argument of the start 0 / 1 for LOAD / LOAD NEW); closes the menu
+ * (-1). */
 // FUN_00368D70
-s32 FUN_00368d70(s32 task, s16 arg, EvtEventWork* work)
+s32 evtMenuEventSelectCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
   u32 mode;
   u32 majorNo;
@@ -4397,29 +4461,29 @@ s32 FUN_00368d70(s32 task, s16 arg, EvtEventWork* work)
   s32 started;
 
   started = 0;
-  state = work->cursor104;
+  state = menu->projectCursor;
   switch (state) {
   case 0:
   case 1:
   case 2:
-    FUN_00386e20(work,gEvtMajorNo);
-    FUN_00386e40(work,gEvtMinorNo);
-    majorNo = FUN_00386e10(work);
-    minorNo = FUN_00386e30(work);
-    FUN_00523ac8(work->eventName,"E%3d_%03d",majorNo,minorNo);
-    state = work->cursor104;
+    evtSetMajorNo(menu,gEvtMajorNo);
+    evtSetMinorNo(menu,gEvtMinorNo);
+    majorNo = evtGetMajorNo(menu);
+    minorNo = evtGetMinorNo(menu);
+    FUN_00523ac8(menu->eventName,"E%3d_%03d",majorNo,minorNo);
+    state = menu->projectCursor;
     if (state == 0) {
-      FUN_0038e860(1,work);
+      FUN_0038e860(1,menu);
     }
     else if (state == 1) {
-      majorNo = FUN_00386e10(work);
-      minorNo = FUN_00386e30(work);
-      FUN_00393e30(work,majorNo,minorNo,0,0,FUN_0036e690);
+      majorNo = evtGetMajorNo(menu);
+      minorNo = evtGetMinorNo(menu);
+      evtRequestLoad(menu,majorNo,minorNo,0,0,evtEventViewerUpdatePlay);
     }
     else if (state == 2) {
-      majorNo = FUN_00386e10(work);
-      minorNo = FUN_00386e30(work);
-      FUN_00393e30(work,majorNo,minorNo,0,1,FUN_0036e690);
+      majorNo = evtGetMajorNo(menu);
+      minorNo = evtGetMinorNo(menu);
+      evtRequestLoad(menu,majorNo,minorNo,0,1,evtEventViewerUpdatePlay);
     }
     started = 1;
     break;
@@ -4441,7 +4505,7 @@ s32 FUN_00368d70(s32 task, s16 arg, EvtEventWork* work)
  * field kind. The edited-value mirrors read the stored field back (`menu->fields.i[n] = child->...`), which is what produces retail's
  * store-then-sign-extend order. */
 // FUN_00368F20
-s32 FUN_00368f20(s32 mode, s32 key, EvtEventWork* menu)
+s32 evtMenuResourcePickCommit(s32 pageResult, s32 prevPageId, EvtEventWork* menu)
 {
     s8 fieldKind;
     s32 count;
@@ -4484,7 +4548,7 @@ s32 FUN_00368f20(s32 mode, s32 key, EvtEventWork* menu)
     } else {
         resourceId = resource->resTypeId;
     }
-    if (key == 0x17) {
+    if (prevPageId == 0x17) {
         if (resource == NULL) {
             EvtPositionPageSelection selection;
 
@@ -4572,14 +4636,19 @@ s32 FUN_00368f20(s32 mode, s32 key, EvtEventWork* menu)
             break;
         }
     }
-    FUN_0036f640(menu);
+    evtMenuPopPage(menu);
     return 0;
 }
 
 
 #pragma opt_loop_invariants reset
+/* Shared commit of the integer and the float page: from the project page it applies total frames / move-all-frames /
+ * cut-in sequence index; from the node offset page it stores node->byte22; otherwise it writes the value (or
+ * menu->value as radians for FOVY) into the child field named by menu->fieldKind for the node kind (LENG, RANGE,
+ * ALPHA, STAGE value, NO of ADX_SE / ADX_BGM / D3P / FF / BED / MESSAGE / MOVIE / FADE / TIMEI / CAMERA / JUMP /
+ * PACK-UNIT, the camera VOLUME slot, B_UP / P3EFF values). */
 // FUN_00369320
-s32 FUN_00369320(s32 mode, s32 key, EvtEventWork* menu)
+s32 evtMenuValueCommit(s32 pageResult, s32 prevPageId, EvtEventWork* menu)
 {
     EvtChildNode* child;
     EvtNode* node;
@@ -4590,29 +4659,29 @@ s32 FUN_00369320(s32 mode, s32 key, EvtEventWork* menu)
     value = menu->value16c;
     floatValue = menu->value;
     if (menu->editMode == 0) {
-        switch (menu->cursor104) {
+        switch (menu->projectCursor) {
         case 5:
             menu->limit = value + 1;
-            FUN_0036f640(menu);
+            evtMenuPopPage(menu);
             return 0;
         case 6:
             FUN_0038b6e0(menu, value, menu->frame);
             FUN_0038b960(menu, menu->frame, value);
             FUN_0038bc70(menu, menu->frame, value);
-            FUN_0036f640(menu);
+            evtMenuPopPage(menu);
             return 0;
         case 11:
             evtCutinSetSequenceIndex(menu, value);
-            FUN_00393f30(menu, FUN_0036e690);
-            FUN_0036f640(menu);
-            FUN_0036f640(menu);
+            FUN_00393f30(menu, evtEventViewerUpdatePlay);
+            evtMenuPopPage(menu);
+            evtMenuPopPage(menu);
             return 0;
         }
     } else if (menu->editMode == 1) {
-        switch (key) {
+        switch (prevPageId) {
         case 0xf:
             node = menu->node;
-            switch (gEvtMenuPickRows[node->kind].parts[menu->subIndex]) {
+            switch (gEvtNodeOffsetParts[node->kind].parts[menu->subIndex]) {
             case 0:
             case 1:
             case 2:
@@ -4621,7 +4690,7 @@ s32 FUN_00369320(s32 mode, s32 key, EvtEventWork* menu)
                 node->byte22 = value;
                 break;
             }
-            FUN_0036f640(menu);
+            evtMenuPopPage(menu);
             return 0;
         }
     }
@@ -4739,13 +4808,15 @@ s32 FUN_00369320(s32 mode, s32 key, EvtEventWork* menu)
         }
         break;
     }
-    FUN_0036f640(menu);
+    evtMenuPopPage(menu);
     return 0;
 }
 
 
+/* Stores the entered frame into the child by field kind: START (child->start = frame - node offset, then re-sorts the
+ * children), END of D3P / EPL / MG1 / MG2 / BED / CTL CAM children, or the duration slot. */
 // FUN_003698A0
-s32 FUN_003698a0(s32 mode, s16 arg, EvtEventWork* menu)
+s32 evtMenuFrameValueCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     EvtChildNode* child;
     s32 kind;
@@ -4755,8 +4826,8 @@ s32 FUN_003698a0(s32 mode, s16 arg, EvtEventWork* menu)
         kind = menu->node->kind;
         switch (gEvtFieldKinds[kind][menu->childCursor158]) {
         case 0:
-            child->start = menu->value16c - menu->node->half20;
-            FUN_00361270(menu->node);
+            child->start = menu->value16c - menu->node->frameOffset;
+            evtNodeSortChildren(menu->node);
             break;
         case 9:
             switch (kind) {
@@ -4778,7 +4849,7 @@ s32 FUN_003698a0(s32 mode, s16 arg, EvtEventWork* menu)
             child->unk_02 = menu->value16c;
             break;
         }
-        FUN_0036f640(menu);
+        evtMenuPopPage(menu);
     }
     return 0;
 }
@@ -4786,17 +4857,17 @@ s32 FUN_003698a0(s32 mode, s16 arg, EvtEventWork* menu)
 
 /* edit-page opener externs */
 /* Old-style on purpose (retail call shape): the definition in mt_evtMenu.c takes (menu, u16 selectedId, u32 value), but the call at
- * 0x36afd8 (inside FUN_00369a20, camera kind) loads the u16 field and the s16 field as plain promoted ints in argument order and
+ * 0x36afd8 (inside evtMenuChildListCommit, camera kind) loads the u16 field and the s16 field as plain promoted ints in argument order and
  * moves the menu pointer last ($a1, $a2, $a0). A prototyped call hoists the s16-to-u32 conversion ahead of the u16 load
  * (measured: 2 edits). */
-extern u32 FUN_00386430();
+extern u32 evtMenuOpenUnitPickWindow();
 /* Edit-page opener: pushes the edit page that matches the selected child field (menu->fieldKind). The nested switches carry the retail label order (a small switch compiles its compare chain in reverse source
  * order; empty cases such as 33 in the first inner switch and the 11/13/14/15/23/27/16/17 group are explicit), single-test `if`s are
  * a mix of `if` and one-case `switch` exactly as measured. */
 /* W455 retail dispatch table maps event states 0xe, 0x15, and 0x18 to the
  * shared empty target; keep those explicit no-op cases in the source. */
 // FUN_00369A20
-s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
+s32 evtMenuChildListCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     EvtNode* node;
     EvtChildNode* child;
@@ -4809,27 +4880,27 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
     RwV3d position;
     RwV3d target3;
 
-    if (key == -4) {
+    if (pageResult == -4) {
         if (menu->childCursor158 == 0) {
             menu->subIndex = 0;
         } else {
             menu->subIndex = 1;
         }
-        FUN_0036f5f0(0xf, 0xc, 0x1c, menu);
+        evtMenuPushPage(0xf, 0xc, 0x1c, menu);
         return 0;
     }
     node = menu->node;
     if (menu->cursor + menu->scroll < node->childCount) {
-        if (key == -2) {
+        if (pageResult == -2) {
             menu->fieldKind = -1;
-            menu->cursor118 = 0;
+            menu->choiceCursor = 0;
             menu->itemCount = 3;
             menu->title = "DELETE FRAME.OK? ";
             menu->itemNames = sYesNoDeleteAllNames;
-            FUN_0036f5f0(2, 0x12, 0xb, menu);
+            evtMenuPushPage(2, 0x12, 0xb, menu);
             return 0;
         }
-        if (key != -3) {
+        if (pageResult != -3) {
             menu->fieldKind = gEvtFieldKinds[node->kind][menu->childCursor158];
             node = menu->node;
             if (node == NULL) {
@@ -4845,10 +4916,10 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
             }
             switch (menu->fieldKind) {
             case 0:
-                menu->value16c = child->start + node->half20;
-                menu->lowerBound = menu->node->half20;
+                menu->value16c = child->start + node->frameOffset;
+                menu->lowerBound = menu->node->frameOffset;
                 menu->upperBound = menu->limit - 1;
-                FUN_0036f5f0(6, 0xf, 0xa, menu);
+                evtMenuPushPage(6, 0xf, 0xa, menu);
                 break;
             case 9:
                 menu->lowerBound = 0;
@@ -4859,11 +4930,11 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                 case 20:
                 case 21:
                     menu->value16c = child->payload.kindD3p.half02;
-                    FUN_0036f5f0(6, 0xf, 0xa, menu);
+                    evtMenuPushPage(6, 0xf, 0xa, menu);
                     break;
                 case 18:
                     menu->value16c = child->payload.kindBed.half00Bed;
-                    FUN_0036f5f0(6, 0xf, 0xa, menu);
+                    evtMenuPushPage(6, 0xf, 0xa, menu);
                     break;
                 case 33:
                     break;
@@ -4873,14 +4944,14 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                 menu->lowerBound = 0;
                 menu->upperBound = 0x2710;
                 menu->value16c = child->unk_02;
-                FUN_0036f5f0(6, 0xf, 0xa, menu);
+                evtMenuPushPage(6, 0xf, 0xa, menu);
                 break;
             case 1:
                 menu->value16c = child->unk_02;
                 menu->lowerBound = 0;
                 menu->upperBound = 0x2710;
                 if (menu->node->kind != 0xa || menu->node->byte22 == 3) {
-                    FUN_0036f5f0(7, 0xf, 0xa, menu);
+                    evtMenuPushPage(7, 0xf, 0xa, menu);
                 }
                 break;
             case 2:
@@ -4889,7 +4960,7 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                     menu->value16c = child->payload.kindQuake.half00;
                     menu->lowerBound = 0;
                     menu->upperBound = 0xbb8;
-                    FUN_0036f5f0(7, 0xf, 0xa, menu);
+                    evtMenuPushPage(7, 0xf, 0xa, menu);
                     break;
                 }
                 break;
@@ -4912,22 +4983,22 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                     break;
                 }
                 if (menu->node->kind != 0x1f || child->payload.kindFade.half00 != 0) {
-                    FUN_0036f5f0(7, 0xf, 0xa, menu);
+                    evtMenuPushPage(7, 0xf, 0xa, menu);
                 }
                 break;
             case 4:
                 menu->value16c = child->payload.kindStage.half02;
                 menu->lowerBound = -0xff;
                 menu->upperBound = 0xff;
-                FUN_0036f5f0(7, 0xf, 0xa, menu);
+                evtMenuPushPage(7, 0xf, 0xa, menu);
                 break;
             case 5:
                 switch (node->kind) {
                 case 8:
-                    menu->cursor118 = child->payload.kindBlur.half04;
+                    menu->choiceCursor = child->payload.kindBlur.half04;
                     break;
                 case 10:
-                    menu->cursor118 = child->value;
+                    menu->choiceCursor = child->value;
                     break;
                 case 11:
                 case 13:
@@ -4936,42 +5007,42 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                 case 17:
                 case 15:
                 case 23:
-                    menu->cursor118 = child->payload.kindSfog.half00;
+                    menu->choiceCursor = child->payload.kindSfog.half00;
                     break;
                 case 24:
-                    menu->cursor118 = child->payload.kindTmx.byte00Tmx;
+                    menu->choiceCursor = child->payload.kindTmx.byte00Tmx;
                     break;
                 case 25:
-                    menu->cursor118 = child->payload.kindRain.half04;
+                    menu->choiceCursor = child->payload.kindRain.half04;
                     break;
                 }
                 menu->itemCount = 2;
                 menu->title = "HOKAN MODE   ";
                 menu->itemNames = sOffOnNames;
-                FUN_0036f5f0(2, 0x12, 0xa, menu);
+                evtMenuPushPage(2, 0x12, 0xa, menu);
                 break;
             case 11:
                 switch (node->kind) {
                 case 9:
-                    menu->cursor118 = child->payload.kindLight.half02;
+                    menu->choiceCursor = child->payload.kindLight.half02;
                     menu->itemCount = 2;
                     menu->title = "ON/OFF MODE ";
                     menu->itemNames = sOffOnNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 case 22:
-                    menu->cursor118 = child->payload.kindFbokasi.half00;
+                    menu->choiceCursor = child->payload.kindFbokasi.half00;
                     menu->itemCount = 2;
                     menu->title = "ON/OFF MODE ";
                     menu->itemNames = sOffOnNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 case 25:
-                    menu->cursor118 = child->payload.kindRain.half00;
+                    menu->choiceCursor = child->payload.kindRain.half00;
                     menu->itemCount = 2;
                     menu->title = "ON/OFF MODE ";
                     menu->itemNames = sOffOnNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 }
                 break;
@@ -4979,197 +5050,197 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                 switch (node->kind) {
                 case 20:
                 case 21:
-                    menu->cursor118 = child->payload.kindMg1.byte01Mg1;
+                    menu->choiceCursor = child->payload.kindMg1.byte01Mg1;
                     break;
                 case 3:
                 case 26:
-                    menu->cursor118 = child->payload.kindD3p.slotD3p[0];
+                    menu->choiceCursor = child->payload.kindD3p.slotD3p[0];
                     break;
                 }
                 menu->itemCount = 2;
                 menu->title = "ON/OFF MODE ";
                 menu->itemNames = sOffOnNames;
-                FUN_0036f5f0(2, 0x12, 0xa, menu);
+                evtMenuPushPage(2, 0x12, 0xa, menu);
                 break;
             case 12:
                 switch (node->kind) {
                 case 12:
-                    menu->cursor118 = child->payload.kindFf.half00;
+                    menu->choiceCursor = child->payload.kindFf.half00;
                     menu->itemCount = 3;
                     menu->title = "TRANS MODE ";
                     menu->itemNames = sNormalAddSubNames;
-                    FUN_0036f5f0(2, 0xd8, 0x78, menu);
+                    evtMenuPushPage(2, 0xd8, 0x78, menu);
                     break;
                 case 6:
-                    menu->cursor118 = child->payload.kindFade.half00;
+                    menu->choiceCursor = child->payload.kindFade.half00;
                     menu->itemCount = 2;
                     menu->title = "FADE TYPE  ";
                     menu->itemNames = sFadeInOutNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 case 5:
-                    menu->cursor118 = child->payload.kindAdxSe.byte02;
+                    menu->choiceCursor = child->payload.kindAdxSe.byte02;
                     menu->itemCount = 4;
                     menu->title = "ADX SE MODE ";
                     menu->itemNames = sAdxSeCommandNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 case 19:
-                    menu->cursor118 = child->payload.kindAdxBgm.half00;
+                    menu->choiceCursor = child->payload.kindAdxBgm.half00;
                     menu->itemCount = 7;
                     menu->title = "CONTROL TYPE ";
                     menu->itemNames = sAdxBgmCommandNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 case 1:
-                    menu->cursor118 = child->payload.kindUnit.mode;
+                    menu->choiceCursor = child->payload.kindUnit.mode;
                     menu->itemCount = 0xb;
                     menu->title = "UNIT CONTROL TYPE ";
                     menu->itemNames = sUnitModeNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 case 48:
-                    menu->cursor118 = child->payload.kindPackUnit.mode;
+                    menu->choiceCursor = child->payload.kindPackUnit.mode;
                     menu->itemCount = 0xb;
                     menu->title = "UNIT CONTROL TYPE ";
                     menu->itemNames = sUnitModeNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 case 33:
-                    menu->cursor118 = child->payload.kindCtlCam.byte02;
+                    menu->choiceCursor = child->payload.kindCtlCam.byte02;
                     menu->itemCount = 2;
                     menu->title = "CAMERA CONTROL TYPE ";
                     menu->itemNames = sCtlCamModeNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 case 49:
-                    menu->cursor118 = child->payload.kindFieldeff.mode;
+                    menu->choiceCursor = child->payload.kindFieldeff.mode;
                     menu->itemCount = 1;
                     menu->title = "FIELD EFFECT MODE ";
                     menu->itemNames = gEvtFieldeffModeNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 case 35:
-                    menu->cursor118 = child->payload.kindBUp.mode;
+                    menu->choiceCursor = child->payload.kindBUp.mode;
                     menu->itemCount = 4;
                     menu->title = "B-UP CONTROL SELECT";
                     menu->itemNames = sBUpModeNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 case 36:
-                    menu->cursor118 = child->payload.kindKoma.byte00;
+                    menu->choiceCursor = child->payload.kindKoma.byte00;
                     menu->itemCount = 3;
                     menu->title = "KOMA MODE";
                     menu->itemNames = sKomaModeNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 case 37:
-                    menu->cursor118 = child->payload.kindP3eff.mode;
+                    menu->choiceCursor = child->payload.kindP3eff.mode;
                     menu->itemCount = 4;
                     menu->title = "EFFECT MODE";
                     menu->itemNames = sP3effModeNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 case 28:
-                    menu->cursor118 = child->payload.kindPadact.mode;
+                    menu->choiceCursor = child->payload.kindPadact.mode;
                     menu->itemCount = 2;
                     menu->title = "PADACT TYPE";
                     menu->itemNames = sStartStopNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 case 10:
-                    menu->cursor118 = child->payload.kindSlight.half0c;
+                    menu->choiceCursor = child->payload.kindSlight.half0c;
                     menu->itemCount = 2;
                     menu->title = "CONFIG DRAW STOP";
                     menu->itemNames = sSlightDrawNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 case 30:
-                    menu->cursor118 = child->payload.kindTimei.half02;
+                    menu->choiceCursor = child->payload.kindTimei.half02;
                     menu->itemCount = 2;
                     menu->title = "TIMEI FADE DOWN/UP";
                     menu->itemNames = sDownUpNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 case 31:
-                    menu->cursor118 = child->payload.kindRendertex.half00;
+                    menu->choiceCursor = child->payload.kindRendertex.half00;
                     menu->itemCount = 2;
                     menu->title = "SELECT MODE";
                     menu->itemNames = sCaptureDrawNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 case 32:
-                    menu->cursor118 = child->payload.kindBista.half00;
+                    menu->choiceCursor = child->payload.kindBista.half00;
                     menu->itemCount = 2;
                     menu->title = "BISTA MODE";
                     menu->itemNames = sBistaInOutNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 case 24:
-                    menu->cursor118 = child->payload.kindTmx.byte14;
+                    menu->choiceCursor = child->payload.kindTmx.byte14;
                     menu->itemCount = 2;
                     menu->title = "PRIORITY";
                     menu->itemNames = sHighLowNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 case 3:
                 case 26:
                 case 20:
                 case 21:
-                    menu->cursor118 = child->payload.kindD3p.byte08D3p;
+                    menu->choiceCursor = child->payload.kindD3p.byte08D3p;
                     menu->itemCount = 2;
                     menu->title = "FADE MODE";
                     menu->itemNames = sFadeOutInNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 case 29:
-                    menu->cursor118 = child->payload.kindMovie.byte04;
+                    menu->choiceCursor = child->payload.kindMovie.byte04;
                     menu->itemCount = 2;
                     menu->title = "END STOP MODE";
                     menu->itemNames = sNormalEndStopNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 case 34:
-                    menu->cursor118 = child->payload.kindWait.byte00;
+                    menu->choiceCursor = child->payload.kindWait.byte00;
                     menu->itemCount = 2;
                     menu->title = "WAIT MODE SELECT";
                     menu->itemNames = sMessageFadesyncWaitNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 case 4:
-                    menu->cursor118 = 0;
+                    menu->choiceCursor = 0;
                     menu->itemCount = 2;
                     menu->title = "MESSAGE STOP";
                     menu->itemNames = sStopNoStopNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 case 39:
-                    menu->cursor118 = 0;
+                    menu->choiceCursor = 0;
                     menu->itemCount = 2;
                     menu->title = "KEYFREE SELECT  ";
                     menu->itemNames = sNoKeyfreeKeyfreeNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 case 41:
-                    menu->cursor118 = child->payload.kindCEvent.mode;
+                    menu->choiceCursor = child->payload.kindCEvent.mode;
                     menu->itemCount = 0xe;
                     menu->title = "CUSTOM EVENT SELECT  ";
                     menu->itemNames = gEvtCEventModeNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 case 43:
-                    menu->cursor118 = child->payload.kindCondOn.byte00;
+                    menu->choiceCursor = child->payload.kindCondOn.byte00;
                     menu->itemCount = 6;
                     menu->title = "COND ON SELECT  ";
                     menu->itemNames = sCondOnNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 case 47:
-                    menu->cursor118 = child->payload.kindFieldobj.mode;
+                    menu->choiceCursor = child->payload.kindFieldobj.mode;
                     menu->itemCount = 2;
                     menu->title = "FIELDOBJ EDIT PARAM  ";
                     menu->itemNames = gEvtFieldobjModeNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 }
                 break;
@@ -5177,7 +5248,7 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                 menu->value = 57.29578f * child->payload.kindCamera.float00Camera;
                 menu->minimum = 1.0f;
                 menu->maximum = 180.0f;
-                FUN_0036f5f0(8, 0xf, 0xa, menu);
+                evtMenuPushPage(8, 0xf, 0xa, menu);
                 break;
             case 8:
                 switch (node->kind) {
@@ -5185,7 +5256,7 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                     menu->value16c = child->payload.kindAdxSe.half00;
                     menu->lowerBound = 0;
                     menu->upperBound = 0x2710;
-                    FUN_0036f5f0(7, 0xf, 0xa, menu);
+                    evtMenuPushPage(7, 0xf, 0xa, menu);
                     break;
                 case 19:
                     menu->value16c = child->payload.kindAdxBgm.half02;
@@ -5195,32 +5266,32 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                         menu->lowerBound = 0;
                     }
                     menu->upperBound = 0xff;
-                    FUN_0036f5f0(7, 0xf, 0xa, menu);
+                    evtMenuPushPage(7, 0xf, 0xa, menu);
                     break;
                 case 3:
                 case 26:
                     menu->value16c = child->payload.kindD3p.slotD3p[1];
                     menu->lowerBound = -1;
                     menu->upperBound = 0x7f;
-                    FUN_0036f5f0(7, 0xf, 0xa, menu);
+                    evtMenuPushPage(7, 0xf, 0xa, menu);
                     break;
                 case 12:
                     menu->value16c = child->payload.kindFf.word04;
                     menu->lowerBound = 0;
                     menu->upperBound = 0xff;
-                    FUN_0036f5f0(7, 0xf, 0xa, menu);
+                    evtMenuPushPage(7, 0xf, 0xa, menu);
                     break;
                 case 18:
                     menu->value16c = child->payload.kindBed.byte04;
                     menu->lowerBound = 0;
                     menu->upperBound = 2;
-                    FUN_0036f5f0(7, 0xf, 0xa, menu);
+                    evtMenuPushPage(7, 0xf, 0xa, menu);
                     break;
                 case 4:
                     menu->value16c = child->payload.kindMessage.half00;
                     menu->lowerBound = 0;
                     menu->upperBound = 0x1f4;
-                    FUN_0036f5f0(7, 0xf, 0xa, menu);
+                    evtMenuPushPage(7, 0xf, 0xa, menu);
                     break;
                 case 6:
                     menu->value16c = child->payload.kindFade.half02;
@@ -5230,7 +5301,7 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                         menu->lowerBound = 0;
                     }
                     menu->upperBound = 7;
-                    FUN_0036f5f0(7, 0xf, 0xa, menu);
+                    evtMenuPushPage(7, 0xf, 0xa, menu);
                     break;
                 case 28:
                     break;
@@ -5238,31 +5309,31 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                     menu->value16c = child->payload.kindMovie.half00;
                     menu->lowerBound = 0;
                     menu->upperBound = 0xb4;
-                    FUN_0036f5f0(7, 0xf, 0xa, menu);
+                    evtMenuPushPage(7, 0xf, 0xa, menu);
                     break;
                 case 30:
                     menu->value16c = child->payload.kindTimei.half00;
                     menu->lowerBound = 0;
                     menu->upperBound = 0x3c;
-                    FUN_0036f5f0(7, 0xf, 0xa, menu);
+                    evtMenuPushPage(7, 0xf, 0xa, menu);
                     break;
                 case 1:
                     menu->value16c = child->payload.kindUnit.half10Unit;
                     menu->lowerBound = 0;
                     menu->upperBound = 0x3e7;
-                    FUN_0036f5f0(7, 0xf, 0xa, menu);
+                    evtMenuPushPage(7, 0xf, 0xa, menu);
                     break;
                 case 2:
                     menu->value16c = child->payload.kindCamera.half06;
                     menu->lowerBound = 0;
                     menu->upperBound = 0x3e7;
-                    FUN_0036f5f0(7, 0xf, 0xa, menu);
+                    evtMenuPushPage(7, 0xf, 0xa, menu);
                     break;
                 case 38:
                     menu->value16c = child->payload.kindJump.half00;
                     menu->lowerBound = menu->startFrame;
                     menu->upperBound = menu->limitMax;
-                    FUN_0036f5f0(7, 0xf, 0xa, menu);
+                    evtMenuPushPage(7, 0xf, 0xa, menu);
                     break;
 
                 }
@@ -5279,24 +5350,24 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                     menu->fields.i[2] = child->payload.kindBUp.half08BUp;
                     menu->fields.i[3] = child->payload.kindBUp.half0aBUp;
                     menu->fields.i[4] = child->payload.kindBUp.half0c;
-                    menu->editWindow = FUN_00385bd0(menu, menu->slots.parentWindow);
-                    FUN_0036f5f0(0x1a, 0, 0, menu);
+                    menu->editWindow = evtMenuOpenBustupWindow(menu, menu->slots.parentWindow);
+                    evtMenuPushPage(0x1a, 0, 0, menu);
                     break;
                 case 1:
                     break;
                 case 2:
-                    menu->cursor118 = 0;
+                    menu->choiceCursor = 0;
                     menu->itemCount = 2;
                     menu->title = "KUCHI";
                     menu->itemNames = sKuchiMepachiOffOnNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 case 3:
-                    menu->cursor118 = 0;
+                    menu->choiceCursor = 0;
                     menu->itemCount = 2;
                     menu->title = "MEPACHI";
                     menu->itemNames = sKuchiMepachiOffOnNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 }
                 break;
@@ -5306,24 +5377,24 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                     menu->fields.i[0] = child->payload.kindP3eff.byte01P3eff;
                     menu->fields.i[1] = child->payload.kindP3eff.byte02P3eff;
                     menu->fields.i[2] = child->payload.kindP3eff.byte03P3eff;
-                    menu->editWindow = FUN_00385f90(menu);
-                    FUN_0036f5f0(0x1a, 0, 0, menu);
+                    menu->editWindow = evtMenuOpenEffectCreateWindow(menu);
+                    evtMenuPushPage(0x1a, 0, 0, menu);
                     break;
                 case 1:
                     menu->fields.i[0] = child->payload.kindP3eff.byte01P3eff;
                     menu->fields.i[1] = child->payload.kindP3eff.half02P3eff;
-                    menu->editWindow = FUN_00386060(menu);
-                    FUN_0036f5f0(0x1a, 0, 0, menu);
+                    menu->editWindow = evtMenuOpenEffectMoveWindow(menu);
+                    evtMenuPushPage(0x1a, 0, 0, menu);
                     break;
                 case 2:
                     menu->value16c = child->payload.kindP3eff.byte01P3eff;
                     menu->lowerBound = 0;
                     menu->upperBound = 0x10;
-                    FUN_0036f5f0(7, 0xd, 0x11, menu);
+                    evtMenuPushPage(7, 0xd, 0x11, menu);
                     break;
                 case 3:
-                    menu->editWindow = FUN_00386860(menu, child->payload.kindP3eff.byte01P3eff, child->payload.kindP3eff.half04P3eff, child->payload.kindP3eff.ubyte02P3eff);
-                    FUN_0036f5f0(0x1a, 0xa, 0x12, menu);
+                    menu->editWindow = evtMenuOpenEffectAlphaWindow(menu, child->payload.kindP3eff.byte01P3eff, child->payload.kindP3eff.half04P3eff, child->payload.kindP3eff.ubyte02P3eff);
+                    evtMenuPushPage(0x1a, 0xa, 0x12, menu);
                     break;
                 }
                 break;
@@ -5338,7 +5409,7 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                         target3.y = child->payload.kindP3eff.float14P3eff;
                         target3.z = child->payload.kindP3eff.float18P3eff;
                         menu->editWindow = FUN_00386130(menu, &position, &target3);
-                        FUN_0036f5f0(0x1a, 0, 0, menu);
+                        evtMenuPushPage(0x1a, 0, 0, menu);
                     }
                     break;
                 }
@@ -5354,24 +5425,24 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                         menu->fields.f[4] = child->payload.kindCtlCam.float18CtlCam;
                         menu->fields.f[5] = child->payload.kindCtlCam.float1cCtlCam;
                         menu->editWindow = FUN_00386310(menu);
-                        FUN_0036f5f0(0x1a, 0, 0, menu);
+                        evtMenuPushPage(0x1a, 0, 0, menu);
                     }
                 } else if (child->payload.kindCtlCam.byte02 == 1) {
-                    menu->editWindow = FUN_00386430(menu, child->payload.kindCtlCam.uhalf04CtlCam, child->payload.kindCtlCam.half06CtlCam);
-                    FUN_0036f5f0(0x1a, 0, 0, menu);
+                    menu->editWindow = evtMenuOpenUnitPickWindow(menu, child->payload.kindCtlCam.uhalf04CtlCam, child->payload.kindCtlCam.half06CtlCam);
+                    evtMenuPushPage(0x1a, 0, 0, menu);
                 }
                 break;
             case 7:
                 menu->value16c = child->payload.kindCamera.half02Camera;
                 menu->lowerBound = 0;
                 menu->upperBound = 0x7f;
-                FUN_0036f5f0(7, 0xf, 0xa, menu);
+                evtMenuPushPage(7, 0xf, 0xa, menu);
                 break;
             case 10:
                 menu->listTop = 0;
                 menu->cursorRow = 0;
                 menu->listResType = 8;
-                FUN_0036f5f0(0xa, 0xd, 7, menu);
+                evtMenuPushPage(0xa, 0xd, 7, menu);
                 break;
             case 28:
                 switch (node->kind) {
@@ -5385,13 +5456,13 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                     menu->fields.i[5] = child->payload.kindRanJump.half0a;
                     menu->fields.i[6] = child->payload.kindRanJump.half0c;
                     menu->fields.i[7] = child->payload.kindRanJump.half0e;
-                    FUN_0036f5f0(0x20, 0xd, 0x12, menu);
+                    evtMenuPushPage(0x20, 0xd, 0x12, menu);
                     break;
                 case 39:
                     menu->value16c = child->payload.kindKeyfree.half04;
                     menu->lowerBound = 0;
                     menu->upperBound = 0x7f;
-                    FUN_0036f5f0(7, 0xf, 0xa, menu);
+                    evtMenuPushPage(7, 0xf, 0xa, menu);
                     break;
                 case 33:
                     if (child->payload.kindCtlCam.byte02 == 0) {
@@ -5399,17 +5470,17 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                         curveKind = child->payload.kindCtlCam.byte20CtlCam;
                         menu->fields.i[0] = curveKind;
                         menu->functionCurvePreview = *FUN_003b55b0(curveKind);
-                        FUN_0036f5f0(0x28, 0xa, 0x17, menu);
+                        evtMenuPushPage(0x28, 0xa, 0x17, menu);
                     }
                     break;
                 case 49:
                     switch (child->payload.kindFieldeff.mode) {
                     case 0:
-                        menu->cursor118 = child->payload.kindFieldeff.byte04;
+                        menu->choiceCursor = child->payload.kindFieldeff.byte04;
                         menu->itemCount = 2;
                         menu->title = "ON/OFF MODE ";
                         menu->itemNames = sOnOffNames;
-                        FUN_0036f5f0(2, 0x12, 0xa, menu);
+                        evtMenuPushPage(2, 0x12, 0xa, menu);
                         break;
                     }
                     break;
@@ -5419,16 +5490,16 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                     menu->fields.i[1] = child->payload.kindSpuSe.byte01;
                     menu->fields.i[2] = child->payload.kindSpuSe.byte02;
                     menu->fields.i[3] = child->payload.kindSpuSe.byte03;
-                    FUN_0036f5f0(0x2f, 0xe, 0x11, menu);
+                    evtMenuPushPage(0x2f, 0xe, 0x11, menu);
                     break;
                 case 47:
                     switch (child->payload.kindFieldobj.mode) {
                     case 0:
-                        menu->cursor118 = child->payload.kindFieldobj.byte04Fieldobj;
+                        menu->choiceCursor = child->payload.kindFieldobj.byte04Fieldobj;
                         menu->itemCount = 2;
                         menu->title = "ON/OFF MODE ";
                         menu->itemNames = sOnOffNames;
-                        FUN_0036f5f0(2, 0x12, 0xa, menu);
+                        evtMenuPushPage(2, 0x12, 0xa, menu);
                         break;
                     case 1:
                         menu->selectedField = 0;
@@ -5437,15 +5508,15 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                         menu->fields.i[2] = child->payload.kindFieldobj.half06Fieldobj;
                         menu->fields.i[3] = child->payload.kindFieldobj.half08Fieldobj;
                         menu->fields.i[4] = child->payload.kindFieldobj.half0aFieldobj;
-                        FUN_0036f5f0(0x2a, 0xe, 0x10, menu);
+                        evtMenuPushPage(0x2a, 0xe, 0x10, menu);
                         break;
                     }
                     break;
                 case 28:
                     switch (child->payload.kindPadact.mode) {
                     case 0:
-                        menu->editWindow = FUN_00386680(menu, child->payload.kindPadact.half04Padact, child->payload.kindPadact.half06Padact, child->payload.kindPadact.half08Padact, child->payload.kindPadact.half0aPadact);
-                        FUN_0036f5f0(0x1a, 0, 0, menu);
+                        menu->editWindow = evtMenuOpenPadActWindow(menu, child->payload.kindPadact.half04Padact, child->payload.kindPadact.half06Padact, child->payload.kindPadact.half08Padact, child->payload.kindPadact.half0aPadact);
+                        evtMenuPushPage(0x1a, 0, 0, menu);
                         break;
                     case 1:
                         break;
@@ -5456,22 +5527,22 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                     case 0:
                         menu->selectedField = 0;
                         menu->fields.i[0] = child->payload.kindCEvent.half04CEvent;
-                        FUN_0036f5f0(0x21, 0xd, 0x11, menu);
+                        evtMenuPushPage(0x21, 0xd, 0x11, menu);
                         break;
                     case 5:
                         menu->selectedField = 0;
                         menu->fields.i[0] = child->payload.kindCEvent.half04CEvent;
-                        FUN_0036f5f0(0x21, 0xd, 0x11, menu);
+                        evtMenuPushPage(0x21, 0xd, 0x11, menu);
                         break;
                     case 3:
                         menu->selectedField = 0;
                         menu->fields.i[0] = child->payload.kindCEvent.half04CEvent;
-                        FUN_0036f5f0(0x21, 0xd, 0x11, menu);
+                        evtMenuPushPage(0x21, 0xd, 0x11, menu);
                         break;
                     case 4:
                         menu->selectedField = 0;
                         menu->fields.i[0] = child->payload.kindCEvent.half04CEvent;
-                        FUN_0036f5f0(0x21, 0xd, 0x11, menu);
+                        evtMenuPushPage(0x21, 0xd, 0x11, menu);
                         break;
                     case 2:
                         menu->selectedField = 0;
@@ -5482,12 +5553,12 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                         menu->fields.i[4] = child->payload.kindCEvent.byte0aCEvent;
                         menu->fields.i[5] = child->payload.kindCEvent.byte0bCEvent;
                         menu->fields.i[6] = child->payload.kindCEvent.half0cCEvent;
-                        FUN_0036f5f0(0x25, 0xd, 0x15, menu);
+                        evtMenuPushPage(0x25, 0xd, 0x15, menu);
                         break;
                     case 6:
                         menu->selectedField = 0;
                         menu->fields.i[0] = child->payload.kindCEvent.half04CEvent;
-                        FUN_0036f5f0(0x29, 0xd, 0x11, menu);
+                        evtMenuPushPage(0x29, 0xd, 0x11, menu);
                         break;
                     case 7:
                         menu->selectedField = 0;
@@ -5499,14 +5570,14 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                         menu->fields.i[5] = child->payload.kindCEvent.half0eCEvent;
                         menu->fields.i[6] = child->payload.kindCEvent.half10CEvent;
                         menu->fields.i[7] = child->payload.kindCEvent.byte14CEvent;
-                        FUN_0036f5f0(0x2b, 0xd, 0x11, menu);
+                        evtMenuPushPage(0x2b, 0xd, 0x11, menu);
                         break;
                     case 9:
                         menu->selectedField = 0;
                         menu->fields.i[0] = child->payload.kindCEvent.byte04CEvent;
                         menu->fields.i[1] = child->payload.kindCEvent.half06CEvent;
                         menu->fields.i[2] = child->payload.kindCEvent.byte08CEvent;
-                        FUN_0036f5f0(0x2d, 0xd, 0x11, menu);
+                        evtMenuPushPage(0x2d, 0xd, 0x11, menu);
                         break;
                     }
                     break;
@@ -5518,13 +5589,13 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                     menu->fields.i[3] = child->payload.kindCondJump.half06;
                     menu->fields.i[4] = child->payload.kindCondJump.half08;
                     menu->fields.i[5] = child->payload.kindCondJump.half0a;
-                    FUN_0036f5f0(0x22, 0xd, 0x15, menu);
+                    evtMenuPushPage(0x22, 0xd, 0x15, menu);
                     break;
                 case 44:
                     menu->selectedField = 0;
                     menu->fields.i[0] = child->payload.kindComulvjump.half00;
                     menu->fields.i[1] = child->payload.kindComulvjump.half02;
-                    FUN_0036f5f0(0x24, 0xd, 0x15, menu);
+                    evtMenuPushPage(0x24, 0xd, 0x15, menu);
                     break;
                 case 45:
                     menu->selectedField = 0;
@@ -5536,13 +5607,13 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                     menu->fields.i[5] = child->payload.kindCntJump.half0a;
                     menu->fields.i[6] = child->payload.kindCntJump.half0c;
                     menu->fields.i[7] = child->payload.kindCntJump.half0e;
-                    FUN_0036f5f0(0x26, 0xf, 0x10, menu);
+                    evtMenuPushPage(0x26, 0xf, 0x10, menu);
                     break;
                 case 46:
                     menu->selectedField = 0;
                     menu->fields.i[0] = child->payload.kindHolyJump.half00;
                     menu->fields.i[1] = child->payload.kindHolyJump.half02;
-                    FUN_0036f5f0(0x27, 0xc, 0x12, menu);
+                    evtMenuPushPage(0x27, 0xc, 0x12, menu);
                     break;
                 }
                 break;
@@ -5553,14 +5624,14 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                     menu->cursorRow = 0;
                     menu->colorHandle = NULL;
                     menu->listResType = 0xa;
-                    FUN_0036f5f0(0xa, 0xd, 7, menu);
+                    evtMenuPushPage(0xa, 0xd, 7, menu);
                     break;
                 case 49:
                     menu->listTop = 0;
                     menu->cursorRow = 0;
                     menu->packedHandle = NULL;
                     menu->listResType = 0xb;
-                    FUN_0036f5f0(0xa, 0xd, 7, menu);
+                    evtMenuPushPage(0xa, 0xd, 7, menu);
                     break;
                 }
                 break;
@@ -5569,7 +5640,7 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                 case 20:
                 case 21:
                     menu->word114 = 0;
-                    FUN_0036f5f0(0xc, 0xa, 7, menu);
+                    evtMenuPushPage(0xc, 0xa, 7, menu);
                     break;
                 case 10:
                     block = (EvtBlock30*)child->ownedBlock48;
@@ -5584,8 +5655,8 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                     menu->fields.f[7] = block->data[4];
                     menu->fields.f[8] = block->data[6];
                     menu->value16c = 4;
-                    menu->editWindow = FUN_00385cd0(menu);
-                    FUN_0036f5f0(0x1a, 0, 0, menu);
+                    menu->editWindow = evtMenuOpenLightWindow(menu);
+                    evtMenuPushPage(0x1a, 0, 0, menu);
                     break;
                 case 36:
                     if (child->payload.kindKoma.byte00 == 0) {
@@ -5597,7 +5668,7 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                         menu->fields.i[5] = child->payload.kindKoma.half08;
                         menu->fields.i[6] = child->payload.kindKoma.half0a;
                         menu->fields.i[7] = child->payload.kindKoma.byte12;
-                        FUN_0036f5f0(0x1e, 0xd, 0x14, menu);
+                        evtMenuPushPage(0x1e, 0xd, 0x14, menu);
                     }
                     break;
                 case 11:
@@ -5612,13 +5683,13 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                 case 24:
                     menu->spritePageField = 0;
                     menu->node->editFlag = 1;
-                    FUN_0036f5f0(0xb, 0, 0, menu);
+                    evtMenuPushPage(0xb, 0, 0, menu);
                     break;
                 case 25:
                     menu->word284 = 0;
                     menu->word288 = 0;
                     menu->word28c = 1;
-                    FUN_0036f5f0(0xb, 0, 0, menu);
+                    evtMenuPushPage(0xb, 0, 0, menu);
                     break;
 
                 case 6:
@@ -5632,23 +5703,23 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                 menu->messagePageField = 0;
                 menu->lowerBound = 0;
                 menu->upperBound = evtMessageWindowRecordCount(&menu->messageWindow) - 1;
-                FUN_0036f5f0(0xd, 0xf, 0xa, menu);
+                evtMenuPushPage(0xd, 0xf, 0xa, menu);
                 break;
             case 18:
                 menu->clipboardArea = child->area;
-                FUN_0036f5f0(0xe, 0xf, 0xa, menu);
+                evtMenuPushPage(0xe, 0xf, 0xa, menu);
                 break;
             case 19:
                 switch (child->payload.kindUnit.mode) {
                 case 0:
-                    menu->cursor118 = child->payload.kindUnit.byte04Unit;
+                    menu->choiceCursor = child->payload.kindUnit.byte04Unit;
                     menu->itemCount = 2;
                     menu->title = "ON/OFF MODE ";
                     menu->itemNames = sOnOffNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 case 2:
-                    resource = MT_Scene_GetRes(node->flags);
+                    resource = MT_Scene_GetRes(node->resTypeId);
                     if (resource != NULL) {
                         menu->value16c = child->payload.kindUnit.word04Unit;
                         menu->editedPage = 0;
@@ -5663,7 +5734,7 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                         menu->fields.i[5] = child->payload.kindUnit.half16Unit;
                         menu->fields.i[6] = child->payload.kindUnit.half18Unit;
                         menu->fields.i[7] = child->payload.kindUnit.half1aUnit;
-                        FUN_0036f5f0(0x10, 0xf, 0xa, menu);
+                        evtMenuPushPage(0x10, 0xf, 0xa, menu);
                     }
                     break;
                 case 1:
@@ -5674,16 +5745,16 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                     menu->fields.i[3] = child->payload.kindUnit.byte14Unit;
                     menu->fields.i[4] = child->payload.kindUnit.byte15Unit;
                     menu->fields.i[5] = child->payload.kindUnit.byte16Unit;
-                    FUN_0036f5f0(0x1b, 0xd, 0xd, menu);
+                    evtMenuPushPage(0x1b, 0xd, 0xd, menu);
                     break;
                 case 3:
                     FUN_0038a590(menu, 1);
                     menu->positionPageField = 0;
                     menu->value16c = child->payload.kindUnit.word04Unit;
-                    FUN_0036f5f0(0x17, 0xf, 0x19, menu);
+                    evtMenuPushPage(0x17, 0xf, 0x19, menu);
                     break;
                 case 4:
-                    resource = MT_Scene_GetRes(node->flags);
+                    resource = MT_Scene_GetRes(node->resTypeId);
                     if (resource != NULL) {
                         menu->selectedField = 0;
                         FUN_0038a590(menu, 1);
@@ -5694,28 +5765,28 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                         menu->value16c = child->payload.kindUnit.half14Unit;
                         menu->fields.i[0] = child->payload.kindUnit.float04Unit;
                         menu->fields.i[1] = 0;
-                        FUN_0036f5f0(0x19, 0xc, 0x19, menu);
+                        evtMenuPushPage(0x19, 0xc, 0x19, menu);
                     }
                     break;
                 case 10:
-                    menu->editWindow = FUN_00386940(menu, child->payload.kindUnit.half04Unit, child->payload.kindUnit.float08Unit);
-                    FUN_0036f5f0(0x1a, 0xa, 0x12, menu);
+                    menu->editWindow = evtMenuOpenUnitScaleWindow(menu, child->payload.kindUnit.half04Unit, child->payload.kindUnit.float08Unit);
+                    evtMenuPushPage(0x1a, 0xa, 0x12, menu);
                     break;
                 case 5:
                     menu->selectedField = 0;
                     menu->fields.i[0] = child->payload.kindUnit.byte05Unit;
                     menu->fields.i[1] = child->payload.kindUnit.byte04Unit;
-                    FUN_0036f5f0(0x1d, 0xc, 0x17, menu);
+                    evtMenuPushPage(0x1d, 0xc, 0x17, menu);
                     break;
                 case 8:
-                    menu->editWindow = FUN_00386780(menu, child->payload.kindUnit.half04Unit, child->payload.kindUnit.ubyte08Unit, child->payload.kindUnit.byte09Unit);
-                    FUN_0036f5f0(0x1a, 0xa, 0x12, menu);
+                    menu->editWindow = evtMenuOpenUnitAlphaWindow(menu, child->payload.kindUnit.half04Unit, child->payload.kindUnit.ubyte08Unit, child->payload.kindUnit.byte09Unit);
+                    evtMenuPushPage(0x1a, 0xa, 0x12, menu);
                     break;
                 case 6:
                     menu->selectedField = 0;
                     menu->fields.i[0] = child->payload.kindUnit.byte04Unit;
                     menu->fields.i[1] = child->payload.kindUnit.byte05Unit;
-                    FUN_0036f5f0(0x1f, 0xc, 0x17, menu);
+                    evtMenuPushPage(0x1f, 0xc, 0x17, menu);
                     break;
                 case 7:
                     menu->selectedField = 0;
@@ -5723,42 +5794,47 @@ s32 FUN_00369a20(s32 key, s16 arg, EvtEventWork* menu)
                     menu->fields.i[1] = child->payload.kindUnit.byte05Unit;
                     menu->fields.i[2] = child->payload.kindUnit.byte06Unit;
                     menu->fields.i[3] = child->payload.kindUnit.word08Unit;
-                    FUN_0036f5f0(0x23, 0xc, 0x12, menu);
+                    evtMenuPushPage(0x23, 0xc, 0x12, menu);
                     break;
                 case 9:
-                    menu->cursor118 = child->payload.kindUnit.byte04Unit;
+                    menu->choiceCursor = child->payload.kindUnit.byte04Unit;
                     menu->itemCount = 2;
                     menu->title = "ON/OFF MODE ";
                     menu->itemNames = sOnOffNames;
-                    FUN_0036f5f0(2, 0x12, 0xa, menu);
+                    evtMenuPushPage(2, 0x12, 0xa, menu);
                     break;
                 }
                 break;
             case 20:
                 menu->listTop = 0;
                 menu->cursorRow = 0;
-                FUN_0036f5f0(0x15, 0xf, 0xa, menu);
+                evtMenuPushPage(0x15, 0xf, 0xa, menu);
                 break;
             }
         }
-    } else if (key == 1) {
-        FUN_00361350(node, menu->frame, menu);
+    } else if (pageResult == 1) {
+        evtNodeCreateChild(node, menu->frame, menu);
     }
     return 0;
 }
 
 
 // FUN_0036BE10
-s32 FUN_0036be10(s32 mode, s16 arg, EvtEventWork* menu)
+s32 evtMenuNodeListCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
-    FUN_0036f5f0(5, 0xc, 3, menu);
+    evtMenuPushPage(5, 0xc, 3, menu);
     FUN_005225a8("enter objlist\n");
     return 0;
 }
 
 
+/* Applies the confirmed choice (menu->choiceCursor) according to the page that opened the list (second argument = the
+ * previous page id): from the project page it runs the yes/no boxes (set start / end frame, the three
+ * sceneInfo.options bits, FIELD EDIT GO: shuts the scene tasks down and starts the field editor), from the node
+ * offset page it stores the apply mode in node->byte22, from the child list page it deletes the selected child (or
+ * all of them) or writes the picked mode / on-off into the child payload by field... */
 // FUN_0036BE60
-s32 FUN_0036be60(s32 mode, s32 key, EvtEventWork* menu)
+s32 evtMenuChoiceCommit(s32 pageResult, s32 prevPageId, EvtEventWork* menu)
 {
     s32 done;
     EvtChildNode* child;
@@ -5769,11 +5845,11 @@ s32 FUN_0036be60(s32 mode, s32 key, EvtEventWork* menu)
     s16 value;
 
     done = 0;
-    switch (key) {
+    switch (prevPageId) {
     case 1:
-        switch (menu->cursor104) {
+        switch (menu->projectCursor) {
         case 3:
-            if (menu->cursor118 == 0) {
+            if (menu->choiceCursor == 0) {
                 frame = menu->frame;
                 menu->startFrame = frame;
                 if (menu->limitMax < frame) {
@@ -5781,11 +5857,11 @@ s32 FUN_0036be60(s32 mode, s32 key, EvtEventWork* menu)
                 }
                 done = 1;
             } else {
-                FUN_0036f640(menu);
+                evtMenuPopPage(menu);
             }
             break;
         case 4:
-            if (menu->cursor118 == 0) {
+            if (menu->choiceCursor == 0) {
                 frame = menu->frame;
                 menu->limitMax = frame;
                 if (frame < menu->startFrame) {
@@ -5793,35 +5869,35 @@ s32 FUN_0036be60(s32 mode, s32 key, EvtEventWork* menu)
                 }
                 done = 1;
             } else {
-                FUN_0036f640(menu);
+                evtMenuPopPage(menu);
             }
             break;
         case 14:
-            if (menu->cursor118 == 0) {
+            if (menu->choiceCursor == 0) {
                 menu->sceneInfo.options &= ~1;
             } else {
                 menu->sceneInfo.options |= 1;
             }
-            FUN_0036f640(menu);
+            evtMenuPopPage(menu);
             break;
         case 16:
-            if (menu->cursor118 == 0) {
+            if (menu->choiceCursor == 0) {
                 menu->sceneInfo.options &= ~4;
             } else {
                 menu->sceneInfo.options |= 4;
             }
-            FUN_0036f640(menu);
+            evtMenuPopPage(menu);
             break;
         case 15:
-            if (menu->cursor118 == 0) {
+            if (menu->choiceCursor == 0) {
                 menu->sceneInfo.options &= ~2;
             } else {
                 menu->sceneInfo.options |= 2;
             }
-            FUN_0036f640(menu);
+            evtMenuPopPage(menu);
             break;
         case 8:
-            if (menu->cursor118 == 0 && MT_Scene_GetResManager() != NULL) {
+            if (menu->choiceCursor == 0 && MT_Scene_GetResManager() != NULL) {
                 FUN_003897f0(menu);
                 FUN_00388ff0(menu);
                 FUN_003bb340();
@@ -5831,14 +5907,14 @@ s32 FUN_0036be60(s32 mode, s32 key, EvtEventWork* menu)
                 FUN_0036efb0();
                 menu->flags |= 0x100;
             }
-            FUN_0036f640(menu);
+            evtMenuPopPage(menu);
             break;
         }
         break;
     case 15:
-        if (FUN_0036fa40(menu) == 2) {
-            menu->node->byte22 = menu->cursor118;
-            FUN_0036f640(menu);
+        if (evtMenuGetSelectedOffsetPart(menu) == 2) {
+            menu->node->byte22 = menu->choiceCursor;
+            evtMenuPopPage(menu);
         }
         break;
     case 5:
@@ -5859,24 +5935,24 @@ s32 FUN_0036be60(s32 mode, s32 key, EvtEventWork* menu)
         }
         switch (menu->fieldKind) {
         case -1:
-            if (menu->cursor118 == 0) {
-                FUN_00361980(menu);
-            } else if (menu->cursor118 == 2) {
+            if (menu->choiceCursor == 0) {
+                evtMenuDeleteSelectedChild(menu);
+            } else if (menu->choiceCursor == 2) {
                 if (menu->node == NULL) {
                     K_Assert("mt_evtMain.c", 0x44c);
                 }
-                while (FUN_00361830(menu) != NULL) {
-                    FUN_00361980(menu);
+                while (evtMenuGetSelectedChild(menu) != NULL) {
+                    evtMenuDeleteSelectedChild(menu);
                 }
             }
             break;
         case 5:
             switch (menu->node->kind) {
             case 8:
-                child->payload.kindBlur.half04 = menu->cursor118;
+                child->payload.kindBlur.half04 = menu->choiceCursor;
                 break;
             case 10:
-                child->value = menu->cursor118;
+                child->value = menu->choiceCursor;
                 break;
             case 11:
             case 13:
@@ -5886,26 +5962,26 @@ s32 FUN_0036be60(s32 mode, s32 key, EvtEventWork* menu)
             case 15:
             case 23:
             case 27:
-                child->payload.kindSfog.half00 = menu->cursor118;
+                child->payload.kindSfog.half00 = menu->choiceCursor;
                 break;
             case 24:
-                child->payload.kindTmx.byte00Tmx = menu->cursor118;
+                child->payload.kindTmx.byte00Tmx = menu->choiceCursor;
                 break;
             case 25:
-                child->payload.kindRain.half04 = menu->cursor118;
+                child->payload.kindRain.half04 = menu->choiceCursor;
                 break;
             }
             break;
         case 11:
             switch (menu->node->kind) {
             case 9:
-                child->payload.kindLight.half02 = menu->cursor118;
+                child->payload.kindLight.half02 = menu->choiceCursor;
                 break;
             case 22:
-                child->payload.kindFbokasi.half00 = menu->cursor118;
+                child->payload.kindFbokasi.half00 = menu->choiceCursor;
                 break;
             case 25:
-                child->payload.kindRain.half00 = menu->cursor118;
+                child->payload.kindRain.half00 = menu->choiceCursor;
                 break;
             }
             break;
@@ -5913,11 +5989,11 @@ s32 FUN_0036be60(s32 mode, s32 key, EvtEventWork* menu)
             switch (menu->node->kind) {
             case 20:
             case 21:
-                child->payload.kindMg1.byte01Mg1 = menu->cursor118;
+                child->payload.kindMg1.byte01Mg1 = menu->choiceCursor;
                 break;
             case 3:
             case 26:
-                child->payload.kindD3p.byte04D3p = menu->cursor118;
+                child->payload.kindD3p.byte04D3p = menu->choiceCursor;
                 break;
             }
             break;
@@ -5925,17 +6001,17 @@ s32 FUN_0036be60(s32 mode, s32 key, EvtEventWork* menu)
             switch (child->payload.kindBUp.mode) {
             case 2:
             case 3:
-                child->payload.kindBUp.byte04BUp = menu->cursor118;
+                child->payload.kindBUp.byte04BUp = menu->choiceCursor;
                 break;
             }
             break;
         case 19:
             switch (child->payload.kindUnit.mode) {
             case 0:
-                child->payload.kindUnit.byte04Unit = menu->cursor118;
+                child->payload.kindUnit.byte04Unit = menu->choiceCursor;
                 break;
             case 9:
-                child->payload.kindUnit.byte04Unit = menu->cursor118;
+                child->payload.kindUnit.byte04Unit = menu->choiceCursor;
                 break;
             }
             break;
@@ -5943,24 +6019,24 @@ s32 FUN_0036be60(s32 mode, s32 key, EvtEventWork* menu)
             switch (menu->node->kind) {
             case 47:
                 if (child->payload.kindFieldobj.mode == 0) {
-                    child->payload.kindFieldobj.byte04Fieldobj = menu->cursor118;
+                    child->payload.kindFieldobj.byte04Fieldobj = menu->choiceCursor;
                 } else if (child->payload.kindFieldobj.mode == 1) {
-                    child->payload.kindFieldobj.byte04Fieldobj = menu->cursor118;
+                    child->payload.kindFieldobj.byte04Fieldobj = menu->choiceCursor;
                 }
                 break;
             case 49:
-                child->payload.kindFieldeff.byte04 = menu->cursor118;
+                child->payload.kindFieldeff.byte04 = menu->choiceCursor;
                 break;
             }
             break;
         case 12:
             switch (menu->node->kind) {
             case 12:
-                child->payload.kindFf.half00 = menu->cursor118;
+                child->payload.kindFf.half00 = menu->choiceCursor;
                 menu->wordE4 = 0;
                 break;
             case 6:
-                child->payload.kindFade.half00 = menu->cursor118;
+                child->payload.kindFade.half00 = menu->choiceCursor;
                 if (child->payload.kindFade.half00 == 0) {
                     child->payload.kindFade.half02 = -1;
                 } else {
@@ -5968,7 +6044,7 @@ s32 FUN_0036be60(s32 mode, s32 key, EvtEventWork* menu)
                 }
                 break;
             case 5:
-                value = (s16)menu->cursor118;
+                value = (s16)menu->choiceCursor;
                 child->payload.kindAdxSe.byte02 = value;
                 switch (child->payload.kindAdxSe.byte02) {
                 case 0:
@@ -5985,41 +6061,41 @@ s32 FUN_0036be60(s32 mode, s32 key, EvtEventWork* menu)
                 }
                 break;
             case 19:
-                child->payload.kindAdxBgm.half00 = menu->cursor118;
+                child->payload.kindAdxBgm.half00 = menu->choiceCursor;
                 break;
             case 28:
-                if (child->payload.kindPadact.mode != menu->cursor118) {
+                if (child->payload.kindPadact.mode != menu->choiceCursor) {
                     child->payload.kindPadact.word04Padact = 0;
                     child->payload.kindPadact.word08Padact = 0;
                 }
-                child->payload.kindPadact.mode = menu->cursor118;
+                child->payload.kindPadact.mode = menu->choiceCursor;
                 break;
             case 49:
-                child->payload.kindFieldeff.mode = menu->cursor118;
+                child->payload.kindFieldeff.mode = menu->choiceCursor;
                 break;
             case 34:
-                child->payload.kindWait.byte00 = menu->cursor118;
+                child->payload.kindWait.byte00 = menu->choiceCursor;
                 break;
             case 10:
-                child->payload.kindSlight.half0c = menu->cursor118;
+                child->payload.kindSlight.half0c = menu->choiceCursor;
                 break;
             case 30:
-                child->payload.kindTimei.half02 = menu->cursor118;
+                child->payload.kindTimei.half02 = menu->choiceCursor;
                 break;
             case 31:
-                child->payload.kindRendertex.half00 = menu->cursor118;
+                child->payload.kindRendertex.half00 = menu->choiceCursor;
                 break;
             case 32:
-                child->payload.kindBista.half00 = menu->cursor118;
+                child->payload.kindBista.half00 = menu->choiceCursor;
                 break;
             case 4:
-                child->payload.kindMessage.byte04 = menu->cursor118;
+                child->payload.kindMessage.byte04 = menu->choiceCursor;
                 break;
             case 39:
-                child->payload.kindKeyfree.byte00 = menu->cursor118;
+                child->payload.kindKeyfree.byte00 = menu->choiceCursor;
                 break;
             case 41:
-                child->payload.kindCEvent.mode = menu->cursor118;
+                child->payload.kindCEvent.mode = menu->choiceCursor;
                 child->payload.kindCEvent.word04CEvent = 0;
                 child->payload.kindCEvent.word08CEvent = 0;
                 child->payload.kindCEvent.word0cCEvent = 0;
@@ -6027,22 +6103,22 @@ s32 FUN_0036be60(s32 mode, s32 key, EvtEventWork* menu)
                 child->payload.kindCEvent.word14CEvent = 0;
                 break;
             case 43:
-                child->payload.kindCondOn.byte00 = menu->cursor118;
+                child->payload.kindCondOn.byte00 = menu->choiceCursor;
                 break;
             case 47:
-                if (child->payload.kindFieldobj.mode != menu->cursor118) {
+                if (child->payload.kindFieldobj.mode != menu->choiceCursor) {
                     child->payload.kindFieldobj.word04Fieldobj = 0;
                     child->payload.kindFieldobj.word08Fieldobj = 0;
-                    if (menu->cursor118 == 1) {
+                    if (menu->choiceCursor == 1) {
                         child->payload.kindFieldobj.byte05Fieldobj = 1;
                         child->payload.kindFieldobj.half0aFieldobj = 100;
                     }
                 }
-                child->payload.kindFieldobj.mode = menu->cursor118;
+                child->payload.kindFieldobj.mode = menu->choiceCursor;
                 break;
             case 1:
             case 48:
-                if (child->payload.kindUnit.mode != menu->cursor118) {
+                if (child->payload.kindUnit.mode != menu->choiceCursor) {
                     child->payload.kindUnit.word04Unit = 0;
                     child->payload.kindUnit.word08Unit = 0;
                     child->payload.kindUnit.word0cUnit = 0;
@@ -6050,7 +6126,7 @@ s32 FUN_0036be60(s32 mode, s32 key, EvtEventWork* menu)
                     child->payload.kindUnit.word14Unit = 0;
                     child->payload.kindUnit.word18Unit = 0;
                     child->payload.kindUnit.word1cUnit = 0;
-                    switch (menu->cursor118) {
+                    switch (menu->choiceCursor) {
                     case 0:
                         child->payload.kindUnit.word04Unit = 0;
                         child->payload.kindUnit.word08Unit = 0;
@@ -6134,14 +6210,14 @@ s32 FUN_0036be60(s32 mode, s32 key, EvtEventWork* menu)
                         break;
                     }
                 }
-                child->payload.kindUnit.mode = menu->cursor118;
+                child->payload.kindUnit.mode = menu->choiceCursor;
                 break;
             case 33:
-                if (child->payload.kindCtlCam.byte02 != menu->cursor118) {
+                if (child->payload.kindCtlCam.byte02 != menu->choiceCursor) {
                     child->payload.kindCtlCam.half00 = 30;
                     child->payload.kindCtlCam.word1cCtlCam = 0;
                     child->payload.kindCtlCam.word20CtlCam = 0;
-                    switch (menu->cursor118) {
+                    switch (menu->choiceCursor) {
                     case 0:
                         child->payload.kindCtlCam.word04CtlCam = 0;
                         child->payload.kindCtlCam.word08CtlCam = 0;
@@ -6160,21 +6236,21 @@ s32 FUN_0036be60(s32 mode, s32 key, EvtEventWork* menu)
                         child->payload.kindCtlCam.word18CtlCam = 0;
                         break;
                     }
-                    child->payload.kindCtlCam.byte02 = menu->cursor118;
+                    child->payload.kindCtlCam.byte02 = menu->choiceCursor;
                 }
                 break;
             case 35:
-                child->payload.kindBUp.mode = menu->cursor118;
-                if (child->payload.kindBUp.mode != menu->cursor118) {
+                child->payload.kindBUp.mode = menu->choiceCursor;
+                if (child->payload.kindBUp.mode != menu->choiceCursor) {
                     child->payload.kindBUp.word04BUp = 0;
                     child->payload.kindBUp.word08BUp = 0;
                 }
                 break;
             case 36:
-                child->payload.kindKoma.byte00 = menu->cursor118;
+                child->payload.kindKoma.byte00 = menu->choiceCursor;
                 break;
             case 37:
-                if (child->payload.kindP3eff.mode != menu->cursor118) {
+                if (child->payload.kindP3eff.mode != menu->choiceCursor) {
                     child->payload.kindP3eff.byte01P3eff = 0;
                     child->payload.kindP3eff.byte02P3eff = 0;
                     child->payload.kindP3eff.byte03P3eff = 0;
@@ -6184,7 +6260,7 @@ s32 FUN_0036be60(s32 mode, s32 key, EvtEventWork* menu)
                     child->payload.kindP3eff.word10P3eff = 0;
                     child->payload.kindP3eff.word14P3eff = 0;
                     child->payload.kindP3eff.word18P3eff = 0;
-                    switch (menu->cursor118) {
+                    switch (menu->choiceCursor) {
                     case 0:
                         child->payload.kindP3eff.byte01P3eff = 0;
                         child->payload.kindP3eff.byte02P3eff = 0;
@@ -6213,20 +6289,20 @@ s32 FUN_0036be60(s32 mode, s32 key, EvtEventWork* menu)
                         child->payload.kindP3eff.half04P3eff = 0;
                         break;
                     }
-                    child->payload.kindP3eff.mode = menu->cursor118;
+                    child->payload.kindP3eff.mode = menu->choiceCursor;
                 }
                 break;
             case 24:
-                child->payload.kindTmx.byte14 = menu->cursor118;
+                child->payload.kindTmx.byte14 = menu->choiceCursor;
                 break;
             case 3:
             case 26:
             case 20:
             case 21:
-                child->payload.kindD3p.byte08D3p = menu->cursor118;
+                child->payload.kindD3p.byte08D3p = menu->choiceCursor;
                 break;
             case 29:
-                child->payload.kindMovie.byte04 = menu->cursor118;
+                child->payload.kindMovie.byte04 = menu->choiceCursor;
                 break;
             }
             break;
@@ -6234,15 +6310,20 @@ s32 FUN_0036be60(s32 mode, s32 key, EvtEventWork* menu)
             K_Assert("mt_evtMain.c", 0x29c5);
             break;
         }
-        FUN_0036f640(menu);
+        evtMenuPopPage(menu);
         break;
     }
     return done != 0 ? -1 : 0;
 }
 
 
+/* Acts on the chosen project row (menu->projectCursor): rows 0-2 open the event-number page, 3/4 a yes/no box that sets
+ * the start / end frame to the current frame, 5 and 6 the integer page (total frames, move all frames), 7 / 9 / 10 /
+ * 13 the edit windows (FIELD NO, PC CONTROL, USE COUNTER NO, EVENT SPUFILE LOAD), 8 the "FIELD EDIT GO?" box, 11 the
+ * cut-in table index page, 12 the debug page, 14 / 15 / 16 yes/no boxes for the sceneInfo.options bits (VOICE FILE
+ * LOAD, MESSAGE TYPE, BATTLE BLUR USE). */
 // FUN_0036CC30
-s32 FUN_0036cc30(s32 mode, s16 arg, EvtEventWork* menu)
+s32 evtMenuProjectCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
   u32 window;
   u32 valid;
@@ -6250,33 +6331,33 @@ s32 FUN_0036cc30(s32 mode, s16 arg, EvtEventWork* menu)
   u32 menuFlag;
   int count;
 
-  switch(menu->cursor104) {
+  switch(menu->projectCursor) {
   case 0:
   case 1:
   case 2:
     menu->word128 = 0;
     menu->word12c = 0;
-    FUN_0036f5f0(9,0x13,5,menu);
+    evtMenuPushPage(9,0x13,5,menu);
     break;
   case 5:
     menu->value16c = menu->limit + -1;
     menu->lowerBound = menu->limitMax;
     menu->upperBound = 10000;
-    FUN_0036f5f0(7,0xf,10,menu);
+    evtMenuPushPage(7,0xf,10,menu);
     break;
   case 3:
   case 4:
-    menu->cursor118 = 0;
+    menu->choiceCursor = 0;
     menu->itemCount = 2;
     menu->title = "FRAME SET.OK? ";
     menu->itemNames = sYesNoNames;
-    FUN_0036f5f0(2,0x13,5,menu);
+    evtMenuPushPage(2,0x13,5,menu);
     break;
   case 6:
     menu->value16c = 0;
     menu->lowerBound = 0xffffec78;
     menu->upperBound = 5000;
-    FUN_0036f5f0(7,0xf,10,menu);
+    evtMenuPushPage(7,0xf,10,menu);
     break;
   case 7:
     menu->value16c = 2;
@@ -6284,82 +6365,82 @@ s32 FUN_0036cc30(s32 mode, s16 arg, EvtEventWork* menu)
     menu->fields.i[1] = menu->sceneInfo.fieldMinor;
     menu->fields.i[2] = (u32)menu->sceneInfo.fieldArg2;
     menu->fields.i[3] = (int)menu->sceneInfo.fieldArg3;
-    window = FUN_00385e20(menu);
+    window = evtMenuOpenFieldNoWindow(menu);
     menu->editWindow = window;
-    FUN_0036f5f0(0x1a,0xf,10,menu);
+    evtMenuPushPage(0x1a,0xf,10,menu);
     break;
   case 8:
-    menu->cursor118 = 0;
+    menu->choiceCursor = 0;
     menu->itemCount = 2;
     menu->title = "FIELD EDIT GO? ";
     menu->itemNames = sYesNoNames;
-    FUN_0036f5f0(2,0x13,5,menu);
+    evtMenuPushPage(2,0x13,5,menu);
     break;
   case 9:
     menu->value16c = 3;
-    window = FUN_00385f00(menu);
+    window = evtMenuOpenPcControlWindow(menu);
     menu->editWindow = window;
-    FUN_0036f5f0(0x1a,0xf,10,menu);
+    evtMenuPushPage(0x1a,0xf,10,menu);
     break;
   case 10:
-    window = FUN_003865f0(menu);
+    window = evtMenuOpenUseCounterWindow(menu);
     menu->editWindow = window;
-    FUN_0036f5f0(0x1a,0xf,10,menu);
+    evtMenuPushPage(0x1a,0xf,10,menu);
     break;
   case 0xb:
-    valid = FUN_00397520(menu,&count);
+    valid = evtCutinGetSequenceCount(menu,&count);
     if (valid == 1) {
       menu->lowerBound = 0;
       window = evtCutinGetSequenceIndex(menu);
       menu->value16c = window;
       menu->upperBound = count + -1;
-      FUN_0036f5f0(7,0xf,10,menu);
+      evtMenuPushPage(7,0xf,10,menu);
     }
     break;
   case 0xc:
-    FUN_0036f5f0(0x2c,0xc,0x12,menu);
+    evtMenuPushPage(0x2c,0xc,0x12,menu);
     break;
   case 0xd:
     flag = 0;
     if (menu->sceneInfo.half4a != 0) {
       flag = 1;
     }
-    window = FUN_00386a00(menu,flag);
+    window = evtMenuOpenSpuFileWindow(menu,flag);
     menu->editWindow = window;
-    FUN_0036f5f0(0x1a,0xf,10,menu);
+    evtMenuPushPage(0x1a,0xf,10,menu);
     break;
   case 0xe:
     menuFlag = 0;
     if ((menu->sceneInfo.options & 1) != 0) {
       menuFlag = 1;
     }
-    menu->cursor118 = menuFlag;
+    menu->choiceCursor = menuFlag;
     menu->itemCount = 2;
     menu->title = "VOICE FILE LOAD?";
     menu->itemNames = sNoYesNames;
-    FUN_0036f5f0(2,0x13,5,menu);
+    evtMenuPushPage(2,0x13,5,menu);
     break;
   case 0x10:
     menuFlag = 0;
     if ((menu->sceneInfo.options & 4) != 0) {
       menuFlag = 1;
     }
-    menu->cursor118 = menuFlag;
+    menu->choiceCursor = menuFlag;
     menu->itemCount = 2;
     menu->title = "BATTLE BLUR USE?";
     menu->itemNames = sNoYesNames;
-    FUN_0036f5f0(2,0x13,5,menu);
+    evtMenuPushPage(2,0x13,5,menu);
     break;
   case 0xf:
     menuFlag = 0;
     if ((menu->sceneInfo.options & 2) != 0) {
       menuFlag = 1;
     }
-    menu->cursor118 = menuFlag;
+    menu->choiceCursor = menuFlag;
     menu->itemCount = 2;
     menu->title = "MESSAGE TYPE";
     menu->itemNames = sNormalGameoverNames;
-    FUN_0036f5f0(2,0x13,5,menu);
+    evtMenuPushPage(2,0x13,5,menu);
     break;
   default:
     K_Assert("mt_evtMain.c", 0x2aae);
@@ -6368,8 +6449,10 @@ s32 FUN_0036cc30(s32 mode, s16 arg, EvtEventWork* menu)
 }
 
 
+/* Updates the event player's blocking-wait flags every frame and pauses / resumes the event resources when the event
+ * starts / stops waiting. */
 // FUN_0036D030
-void FUN_0036d030(EvtEventWork* work)
+void evtMainUpdateWaitFlags(EvtEventWork* work)
 {
     u32 flags;
     s32 active;
@@ -6390,13 +6473,13 @@ void FUN_0036d030(EvtEventWork* work)
         FUN_003c7b90();
     }
 
-    if ((work->flags & 0x200) != 0 && FUN_00396ed0(0) != 1) {
+    if ((work->flags & 0x200) != 0 && mtMiscGetKomaState(0) != 1) {
         work->flags &= ~0x200u;
     }
-    if ((work->flags & 0x400) != 0 && FUN_00396ed0(1) != 1) {
+    if ((work->flags & 0x400) != 0 && mtMiscGetKomaState(1) != 1) {
         work->flags &= ~0x400u;
     }
-    if ((work->flags & 0x800) != 0 && FUN_00396ed0(2) != 1) {
+    if ((work->flags & 0x800) != 0 && mtMiscGetKomaState(2) != 1) {
         work->flags &= ~0x800u;
     }
     if ((work->flags & 0x1000) != 0 && fclBankManagerIsBusy() == 0) {
@@ -6405,9 +6488,9 @@ void FUN_0036d030(EvtEventWork* work)
     if ((work->flags & 0x2000) != 0 && H_Fade_IsFadeOutDone() == 1) {
         work->flags &= ~0x2000u;
     }
-    if ((work->flags & 0x4000) != 0 && kwlnTaskExists(work->closeTask) == 0) {
+    if ((work->flags & 0x4000) != 0 && kwlnTaskExists(work->movieTask) == 0) {
         work->flags &= ~0x4000u;
-        work->closeTask = 0;
+        work->movieTask = 0;
     }
 
     flags = work->flags;
@@ -6420,8 +6503,8 @@ void FUN_0036d030(EvtEventWork* work)
         active = 0;
     }
 
-    if (work->mode77c != active) {
-        work->mode77c = active;
+    if (work->waitActive != active) {
+        work->waitActive = active;
         if (active == 1) {
             FUN_00362120(0, work->frame, work);
         } else {
@@ -6431,6 +6514,8 @@ void FUN_0036d030(EvtEventWork* work)
     }
 }
 
+/* Tells the menu update whether the pages below the current one stay visible (true) or only the top page runs
+ * (full-screen editors). */
 // FUN_0036D320
 u32 FUN_0036d320(EvtEventWork* work)
 {
@@ -6483,6 +6568,8 @@ u32 FUN_0036d320(EvtEventWork* work)
 }
 
 
+/* Column shift applied to all editor pages (the child list of a control camera node is drawn six columns further
+ * left). */
 // FUN_0036D470
 u32 FUN_0036d470(EvtEventWork* work)
 {
@@ -6512,6 +6599,7 @@ u32 FUN_0036d470(EvtEventWork* work)
 }
 
 
+/* Waits for the field editor to close, then reloads the event and resumes the normal event update. */
 // FUN_0036D500
 void* FUN_0036d500(KwlnTask* task)
 {
@@ -6526,13 +6614,13 @@ void* FUN_0036d500(KwlnTask* task)
     if (windowTask == 0) {
         wait = gEvtWindowIdleFrames;
         if (wait >= 5) {
-            major = FUN_00386e10(work);
-            minor = FUN_00386e30(work);
-            FUN_00393e30(work, major, minor, 0, 0, FUN_0036e690);
+            major = evtGetMajorNo(work);
+            minor = evtGetMinorNo(work);
+            evtRequestLoad(work, major, minor, 0, 0, evtEventViewerUpdatePlay);
             work->flags = work->flags & 0xfffffeff;
             FUN_0038a0c0(work, FUN_0038a0b0(work));
             gEvtWindowIdleFrames = 0;
-            return FUN_0036e690;
+            return evtEventViewerUpdatePlay;
         }
         gEvtWindowIdleFrames = wait + 1;
     }
@@ -6543,13 +6631,15 @@ void* FUN_0036d500(KwlnTask* task)
 }
 
 
-/* W415: moving FUN_0036f5f0 before the conditional FUN_0035adb0 restored
+/* W415: moving evtMenuPushPage before the conditional FUN_0035adb0 restored
    the retail adjacent call order and reduced nd 633 -> 630 (object 1024/1056). */
 /* measured: opt_loop_invariants on makes the stack-entry address base-first (`addu $a0, $s1, $v1`); without it the function is 1 edit off. */
 #pragma push
 #pragma opt_loop_invariants on
+/* The event task's menu state: draws and updates every editor page on the menu stack, applies page results through
+ * the commit table and closes the menu back into the normal event update. */
 // FUN_0036D5F0
-void* FUN_0036d5f0(KwlnTask* task)
+void* evtMenuUpdateState(KwlnTask* task)
 {
     s32 forced;
     s32 result;
@@ -6566,7 +6656,7 @@ void* FUN_0036d5f0(KwlnTask* task)
     forced = 0;
     result = 0;
     menu = dds3GetProcessWorkData(task);
-    FUN_00385b20(menu);
+    evtMenuHidePanels(menu);
     FUN_00362ff0(menu);
     FUN_00395910(menu);
     if (menu->flags & 0x100) {
@@ -6578,27 +6668,27 @@ void* FUN_0036d5f0(KwlnTask* task)
     prev = 0;
     while (menu->stackDepth >= i) {
         menu->nodeNameColumn = FUN_0036d470(menu);
-        column = menu->stack[i].cursor + menu->nodeNameColumn;
-        row = menu->stack[i].page + menu->nodeNameRow;
+        column = menu->stack[i].column + menu->nodeNameColumn;
+        row = menu->stack[i].row + menu->nodeNameRow;
         entry = &menu->stack[i];
         if (entry->menuId >= 0x30) {
             K_Assert("mt_evtMain.c", 0x2c2d);
         }
         if (FUN_0036d320(menu) == 0) {
             if (menu->state == entry->menuId) {
-                result = FUN_00385860(entry->menuId, i, column, row, menu);
+                result = evtMenuRunPage(entry->menuId, i, column, row, menu);
             }
         } else {
-            result = FUN_00385860(entry->menuId, i, column, row, menu);
+            result = evtMenuRunPage(entry->menuId, i, column, row, menu);
         }
         if (menu->state == entry->menuId && entry->menuId != 0xf) {
             switch (entry->menuId) {
             case 4:
-                FUN_00385860(5, i, menu->nodeNameColumn + 0xc, menu->nodeNameRow + 3, menu);
-                FUN_00385860(0xf, i, menu->nodeNameColumn + 0xc, menu->nodeNameRow + 0x1c, menu);
+                evtMenuRunPage(5, i, menu->nodeNameColumn + 0xc, menu->nodeNameRow + 3, menu);
+                evtMenuRunPage(0xf, i, menu->nodeNameColumn + 0xc, menu->nodeNameRow + 0x1c, menu);
                 break;
             case 5:
-                FUN_00385860(0xf, i, menu->nodeNameColumn + 0xc, menu->nodeNameRow + 0x1c, menu);
+                evtMenuRunPage(0xf, i, menu->nodeNameColumn + 0xc, menu->nodeNameRow + 0x1c, menu);
                 break;
             }
         }
@@ -6607,9 +6697,9 @@ void* FUN_0036d5f0(KwlnTask* task)
             break;
         default:
             if (result == -1) {
-                FUN_0036f640(menu);
+                evtMenuPopPage(menu);
             } else {
-                handler = gEvtMenuPageHandlers[entry->menuId];
+                handler = gEvtMenuPageCommitHandlers[entry->menuId];
                 if (handler != NULL) {
                     handlerResult = handler(result, prev, menu);
                     if (handlerResult != 0) {
@@ -6643,7 +6733,7 @@ void* FUN_0036d5f0(KwlnTask* task)
             menu->stackDepth = 0;
             menu->editMode = menu->editMode + 1;
             menu->previousNode = NULL;
-            FUN_0036f5f0(4, 1, 3, menu);
+            evtMenuPushPage(4, 1, 3, menu);
             break;
         case 1:
             if (menu->stackDepth == 1) {
@@ -6668,15 +6758,16 @@ void* FUN_0036d5f0(KwlnTask* task)
         FUN_0038a730(menu);
         menu->prevFrame = -1;
         printf("restore objcamera\n");
-        return FUN_0036e690;
+        return evtEventViewerUpdatePlay;
     }
     return NULL;
 }
 #pragma pop
 
 
+/* Loads the field scene named by the event's info block (not in play mode: the field already is). */
 // FUN_0036DA10
-u32 FUN_0036da10(EvtEventWork* work)
+u32 evtMainLoadEventField(EvtEventWork* work)
 {
     const EvtSceneInfo* info = work->customData->times;
     s32 major;
@@ -6711,11 +6802,13 @@ u32 FUN_0036da10(EvtEventWork* work)
 /* measured: opt_loop_invariants on makes the file-table entry address base-first (`addu $a0, $v1, $v0`); without it the function is 3 edits off. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Load state of the event viewer task: reads the PM files, builds the scene source, the field and every node, then
+ * hands over to the saved update state. */
 // FUN_0036DB20
-void* FUN_0036db20(KwlnTask* task)
+void* evtEventViewerProcessSceneRead(KwlnTask* task)
 {
     EvtEventWork* work;
-    EvtPMReaderWork* record;
+    EvtPMReaderWork* reader;
     EvtLoadControl* load;
     EvtSceneSource* source;
     Resrc* res;
@@ -6727,44 +6820,44 @@ void* FUN_0036db20(KwlnTask* task)
     load = &work->slots.load;
     switch (work->slots.load.state) {
     case 0:
-        FUN_0036f000(work);
+        evtMainReleaseEvent(work);
         FUN_00361070(work);
         work->flags |= 1;
         work->slots.load.state = 1;
-        work->value8d0 = K_View_GetFov(kwlnGetMainCamera());
+        work->savedFov = K_View_GetFov(kwlnGetMainCamera());
     case 1:
-        if (work->slots.eventTask == NULL) {
-            work->slots.eventTask = FUN_00397f80(FUN_00386e10(work), FUN_00386e30(work), evtCutinGetSequenceIndex(work), work->slots.load.arg);
+        if (work->slots.readerTask == NULL) {
+            work->slots.readerTask = FUN_00397f80(evtGetMajorNo(work), evtGetMinorNo(work), evtCutinGetSequenceIndex(work), work->slots.load.useAllocatedTables);
         }
-        printf("evt majorno=%d minorno=%d\n", FUN_00386e10(work), FUN_00386e30(work));
+        printf("evt majorno=%d minorno=%d\n", evtGetMajorNo(work), evtGetMinorNo(work));
         work->slots.load.state = 2;
     case 2:
-        if (!func_00398060(work->slots.eventTask)) {
+        if (!evtPMFileReaderIsReady(work->slots.readerTask)) {
             break;
         }
         work->slots.load.state = 3;
     case 3:
-        record = FUN_003980e0(work->slots.eventTask);
-        source = FUN_00394270();
-        FUN_003942f0(&work->messageWindow, source, record->tableA, record->tableB, record->tableC);
+        reader = evtPMFileReaderGetWork(work->slots.readerTask);
+        source = evtSceneSourceCreate();
+        evtSceneSourceBind(&work->messageWindow, source, reader->tableA, reader->tableB, reader->tableC);
         if (source == NULL) {
             work->customData = NULL;
             K_Assert("mt_evtMain.c", 0x2d61);
             return NULL;
         }
-        source->ownedTableA = record->ownedTableA;
-        source->ownedTableB = record->ownedTableB;
-        source->ownedTableC = record->ownedTableC;
-        source->dirA = record->dirA;
-        source->dirB = record->dirB;
-        source->dirC = record->dirC;
-        source->majorNo = record->eventId;
-        source->minorNo = record->variantId;
+        source->ownedTableA = reader->ownedTableA;
+        source->ownedTableB = reader->ownedTableB;
+        source->ownedTableC = reader->ownedTableC;
+        source->dirA = reader->dirA;
+        source->dirB = reader->dirB;
+        source->dirC = reader->dirC;
+        source->majorNo = reader->eventId;
+        source->minorNo = reader->variantId;
         work->customData = source;
         load->state = 4;
         printf("[evtEventViewerProcessSceneRead] data create!\n");
     case 4:
-        if (FUN_0036da10(work) == 0) {
+        if (evtMainLoadEventField(work) == 0) {
             work->slots.load.state = 6;
         } else {
             work->slots.load.state = 5;
@@ -6803,7 +6896,7 @@ void* FUN_0036db20(KwlnTask* task)
         }
         work->slots.load.state = 9;
     case 9:
-        work->effectTable = FUN_003964c0();
+        work->effectTable = evtEffectTableCreate();
         for (index = 0; index < work->customData->fileCount; index++) {
             switch (work->customData->files[index].kind) {
             case 4:
@@ -6815,12 +6908,12 @@ void* FUN_0036db20(KwlnTask* task)
         work->slots.load.state = 10;
         break;
     case 10:
-        if (FUN_003965f0(work->effectTable) == 0) {
+        if (evtEffectTableUpdateLoad(work->effectTable) == 0) {
             break;
         }
         work->slots.load.state = 11;
     case 11:
-        FUN_003912f0(work->customData, work);
+        evtLoadSceneNodes(work->customData, work);
         work->slots.load.state = 12;
     case 12:
         work->slots.load.state = 14;
@@ -6832,7 +6925,7 @@ void* FUN_0036db20(KwlnTask* task)
         work->slots.load.state = 14;
     case 14:
         if (work->sceneInfo.options & 1) {
-            work->slots.streamTask = H_Snd_CreateStreamTask(work->slots.parentWindow, (void*)2, NULL, (void*)2, FUN_00386e10(work), FUN_00386e30(work));
+            work->slots.streamTask = H_Snd_CreateStreamTask(work->slots.parentWindow, (void*)2, NULL, (void*)2, evtGetMajorNo(work), evtGetMinorNo(work));
             work->slots.load.state = 15;
         } else {
             work->slots.load.state = 16;
@@ -6844,26 +6937,27 @@ void* FUN_0036db20(KwlnTask* task)
         }
         work->slots.load.state = 16;
     case 16:
-        record = FUN_003980e0(work->slots.eventTask);
+        reader = evtPMFileReaderGetWork(work->slots.readerTask);
         work->flags &= ~0x80;
-        cue = FUN_003bd8b0(FUN_00386e10(work), FUN_00386e30(work), evtCutinGetSequenceIndex(work));
+        cue = FUN_003bd8b0(evtGetMajorNo(work), evtGetMinorNo(work), evtCutinGetSequenceIndex(work));
         if (cue != -1 && cue != 0) {
             mtMiscPlayCue(cue);
         }
         if ((work->flags & 8) == 0) {
             FUN_003890e0(work);
         }
-        if (FUN_00397520(work, &count) == 1) {
-            if (record->subVariantId < count && record->subVariantId >= 0) {
-                evtCutinSetSequenceIndex(work, record->subVariantId);
-                FUN_00393f30(work, FUN_0036e690);
+        if (evtCutinGetSequenceCount(work, &count) == 1) {
+            if (reader->subVariantId < count && reader->subVariantId >= 0) {
+                evtCutinSetSequenceIndex(work, reader->subVariantId);
+                FUN_00393f30(work, evtEventViewerUpdatePlay);
             }
         }
-        return load->update;
+        return load->nextState;
     }
     return NULL;
 }
 #pragma pop
+/* Event viewer state while a custom event task is running: waits for it and then resumes the play state. */
 // FUN_0036E140
 void* FUN_0036e140(KwlnTask* task)
 {
@@ -6896,11 +6990,11 @@ void* FUN_0036e140(KwlnTask* task)
     if ((work != NULL) && (work->paused != 0)) {
         FUN_00386d50(work);
     }
-    alive = kwlnTaskExists(work->slots.resumeTask);
+    alive = kwlnTaskExists(work->slots.customEventTask);
     if (alive == 0) {
         work->flags = work->flags & 0xfffdffff;
-        work->slots.resumeTask = 0;
-        next = (void*)FUN_0036e690;
+        work->slots.customEventTask = 0;
+        next = (void*)evtEventViewerUpdatePlay;
     }
     else {
         next = NULL;
@@ -6910,7 +7004,7 @@ void* FUN_0036e140(KwlnTask* task)
 
 
 // FUN_0036E260
-u32 FUN_0036e260(KwlnTask* task)
+u32 evtEventViewerUpdateExit(KwlnTask* task)
 {
     EvtEventWork* work;
     u32 result;
@@ -6930,13 +7024,15 @@ u32 FUN_0036e260(KwlnTask* task)
 }
 
 
-/* measured: FUN_0036e2f0 85 -> 2 edits with opt_dead_code off (drops opt_common_subs off and opt_loop_invariants on): evtInitNode's folded
+/* measured: evtEventViewerUpdateNpcLoad 85 -> 2 edits with opt_dead_code off (drops opt_common_subs off and opt_loop_invariants on): evtInitNode's folded
  * `case 0x30:` stays as an unreachable block, so case 1 keeps retail's frame. The node slot is an E.5 element pointer taken at both of
  * its case-1 uses (before the test and again after the allocation call), which gives retail's base-first addu at 0x36e390/0x36e408: 2 -> 0. */
 #pragma push
 #pragma opt_dead_code off
+/* Event viewer state that loads the cut-in sequence's extra NPC models (resource ids 900..902) one by one and then
+ * continues with the saved state. */
 // FUN_0036E2F0
-u32 FUN_0036e2f0(KwlnTask* task)
+u32 evtEventViewerUpdateNpcLoad(KwlnTask* task)
 {
     EvtEventWork* work;
     EvtPollState* poll;
@@ -6951,12 +7047,12 @@ u32 FUN_0036e2f0(KwlnTask* task)
 
     work = task->workData;
     poll = &work->poll;
-    switch (poll->flag) {
+    switch (poll->state) {
     case 0:
         FUN_00397450();
-        poll->flag = 1;
+        poll->state = 1;
         if (MT_Scene_GetResManager() == NULL) {
-            poll->flag = 4;
+            poll->state = 4;
         }
         break;
     case 1:
@@ -6964,7 +7060,7 @@ u32 FUN_0036e2f0(KwlnTask* task)
             key = ((i + 0x384) & 0x3ff) | 0xc00;
             slot = &poll->node[i];
             if (*slot == NULL) {
-                node = FUN_00386ae0(0x9c, 7);
+                node = evtAllocPooled(0x9c, 7);
                 if (node == NULL) {
                     node = NULL;
                 } else {
@@ -6972,25 +7068,25 @@ u32 FUN_0036e2f0(KwlnTask* task)
                 }
                 slot = &poll->node[i];
                 *slot = node;
-                FUN_0038f8c0(work->customData, work, node, key);
+                evtLoadUnitChildren(work->customData, work, node, key);
             }
         }
-        poll->flag = 2;
+        poll->state = 2;
         break;
     case 2:
         i = poll->index;
         if (i < poll->count) {
             key = ((i + 0x384) & 0x3ff) | 0xc00;
-            value = poll->entry[i].value;
+            value = poll->entry[i].modelId;
             if (value == 0) {
                 evtNodeSetResource(poll->node[i], key, NULL);
                 poll->index++;
             } else {
-                poll->handle = mdlCreateAndResolvePath(poll->entry[i].kind, value, 0);
-                poll->flag = 3;
+                poll->handle = mdlCreateAndResolvePath(poll->entry[i].modelType, value, 0);
+                poll->state = 3;
             }
         } else {
-            poll->flag = 4;
+            poll->state = 4;
         }
         break;
     case 3:
@@ -7007,15 +7103,15 @@ u32 FUN_0036e2f0(KwlnTask* task)
             color = mdlGetColor(res->mdl);
             poll->node[i]->color = *color;
             poll->index++;
-            poll->flag = 2;
+            poll->state = 2;
         }
         break;
     case 4:
-        poll->flag = 5;
+        poll->state = 5;
         break;
     case 5:
         work->flags &= ~0x10000;
-        return poll->pending;
+        return poll->nextState;
     }
     return 0;
 }
@@ -7027,10 +7123,12 @@ u32 FUN_0036e2f0(KwlnTask* task)
 #pragma opt_propagation off
 extern s32 FUN_0039eee0(EvtMessageWindow* window);
 extern void FUN_0039f350(EvtMessageWindow* window);
-extern void FUN_003970d0(void);
+extern void mtMiscDestroyAllKomaSlots(void);
 extern void fclBankManager003cf440(void);
+/* Per-frame play state of the event viewer task: evaluates the frame, handles pause / jump / end and advances the
+ * frame counter. */
 // FUN_0036E690
-void* FUN_0036e690(KwlnTask* task)
+void* evtEventViewerUpdatePlay(KwlnTask* task)
 {
     EvtEventWork* work;
     void* next;
@@ -7042,22 +7140,22 @@ void* FUN_0036e690(KwlnTask* task)
 
     work = (EvtEventWork*)task->workData;
     next = NULL;
-    FUN_00385b20(work);
+    evtMenuHidePanels(work);
     if (work->flags & 0x40000) {
-        return FUN_0036e260;
+        return evtEventViewerUpdateExit;
     }
     if (work->flags & 0x80) {
-        return FUN_0036db20;
+        return evtEventViewerProcessSceneRead;
     }
     if (work->flags & 0x10000) {
-        return FUN_0036e2f0;
+        return evtEventViewerUpdateNpcLoad;
     }
     if (work->flags & 0x20000) {
         return FUN_0036e140;
     }
     FUN_00362ff0(work);
     if (work->frame != work->prevFrame) {
-        FUN_00366ac0(work->frame, work);
+        evtMainEvaluateFrame(work->frame, work);
     }
     work->prevFrame = work->frame;
     if (work->editMode == 0 && (gPads[HPAD_PORT_1].btn[0].justPressed & 0x200)) {
@@ -7099,7 +7197,7 @@ void* FUN_0036e690(KwlnTask* task)
     if (!(flags & 8)) {
         if (gPads[HPAD_PORT_1].btn[0].justPressed & 2) {
             work->flags = flags | 1;
-            next = (void*)FUN_0036d5f0;
+            next = (void*)evtMenuUpdateState;
         } else {
             FUN_003625e0(work);
             if (MT_Scene_GetResManager() != NULL && (gPads[HPAD_PORT_1].btn[0].justPressed & 0x80)) {
@@ -7128,11 +7226,11 @@ void* FUN_0036e690(KwlnTask* task)
             }
         }
     }
-    FUN_0038ca80(work);
+    evtApplySceneLightSlots(work);
     if (work->customData != NULL && FUN_0039eee0(&work->messageWindow) != 0) {
-        FUN_0039f410(&work->messageWindow);
+        evtMessageWindowUpdate(&work->messageWindow);
     }
-    FUN_0036d030(work);
+    evtMainUpdateWaitFlags(work);
     if ((work->flags & 8) && FUN_0039e6f0() == 1 && (gPads[HPAD_PORT_1].btn[0].pressed & 4) &&
         (gPads[HPAD_PORT_1].btn[0].pressed & 8)) {
         if (work->sceneInfo.options & 4) {
@@ -7141,7 +7239,7 @@ void* FUN_0036e690(KwlnTask* task)
         work->flags = work->flags | 0x40000;
         return NULL;
     }
-    if (((FUN_00386e10(work) == 0x50 && FUN_00386e30(work) == 1) || (FUN_00386e10(work) == 0x50 && FUN_00386e30(work) == 5)) &&
+    if (((evtGetMajorNo(work) == 0x50 && evtGetMinorNo(work) == 1) || (evtGetMajorNo(work) == 0x50 && evtGetMinorNo(work) == 5)) &&
         work->frame > 0x1e && (gPads[HPAD_PORT_1].btn[0].justPressed & 0x800)) {
         H_Snd_StopBgm();
         if (work->sceneInfo.options & 4) {
@@ -7159,7 +7257,7 @@ void* FUN_0036e690(KwlnTask* task)
         return NULL;
     }
     frame = work->frame;
-    if (work->mode77c == 0) {
+    if (work->waitActive == 0) {
         if (frame >= work->limitMax) {
             if (busy == 0) {
                 work->flags = work->flags ^ 1;
@@ -7168,26 +7266,26 @@ void* FUN_0036e690(KwlnTask* task)
             frame += 1;
         }
     }
-    if (work->flag24 != 0) {
-        frame = work->value28;
-        work->flag24 = 0;
+    if (work->jumpPending != 0) {
+        frame = work->jumpFrame;
+        work->jumpPending = 0;
     }
     work->frame = frame;
-    if (next == (void*)FUN_0036d5f0) {
+    if (next == (void*)evtMenuUpdateState) {
         work->state = 0;
         work->stackDepth = 0;
         work->editMode = 0;
         FUN_0038a6c0(work);
-        FUN_0036f5f0(1, 2, 2, work);
+        evtMenuPushPage(1, 2, 2, work);
         if (work->customData != NULL && FUN_0039eee0(&work->messageWindow) != 0) {
             FUN_0039f350(&work->messageWindow);
         }
-        FUN_003970d0();
+        mtMiscDestroyAllKomaSlots();
         fclBankManager003cf440();
         H_Snd_StopBgm();
-        if (work->value8dc == 1) {
+        if (work->fadeActive == 1) {
             H_Fade_Clear();
-            work->value8dc = 0;
+            work->fadeActive = 0;
         }
         FUN_0038a0c0(work, 1);
     }
@@ -7197,7 +7295,7 @@ void* FUN_0036e690(KwlnTask* task)
 
 #pragma opt_propagation reset
 // FUN_0036ED30
-void* FUN_0036ed30(KwlnTask* task)
+void* evtEventViewerUpdateSetup(KwlnTask* task)
 {
     EvtEventWork* work;
     RwCamera* camera;
@@ -7205,31 +7303,32 @@ void* FUN_0036ed30(KwlnTask* task)
     work = task->workData;
     datClearFlag(0xa10);
     mtMiscCreateFrameVarTask(work->slots.parentWindow);
-    FUN_00396410(task);
+    mtMiscCreateEventDrawTasks(task);
     camera = kwlnGetMainCamera();
     K_View_SetFov(camera, 35.0f);
     K_Scene_SetShouldSortNpcs(1);
     FUN_0038a0c0(work, 0);
-    return FUN_0036e690;
+    return evtEventViewerUpdatePlay;
 }
 
 
 // FUN_0036EDD0
-void* FUN_0036edd0(KwlnTask* task)
+void* evtEventViewerUpdateWaitLoad(KwlnTask* task)
 {
     EvtEventWork* work;
 
     work = dds3GetProcessWorkData(task);
     if ((work->flags & 0x80) != 0) {
-        return FUN_0036db20;
+        return evtEventViewerProcessSceneRead;
     }
     FUN_005225a8("(polygon movie start!! zikki load&datset complete)\n");
-    return FUN_0036ed30;
+    return evtEventViewerUpdateSetup;
 }
 
 
+/* First update of the event viewer task: reads the loaded event's numbers, sets play mode and starts the scene load. */
 // FUN_0036EE30
-void* FUN_0036ee30(KwlnTask* task)
+void* evtEventViewerUpdateStart(KwlnTask* task)
 {
     EvtEventWork* work;
     u32 major;
@@ -7237,27 +7336,27 @@ void* FUN_0036ee30(KwlnTask* task)
 
     work = dds3GetProcessWorkData(task);
     FUN_0036f370(work);
-    if (work->slots.eventTask == NULL) {
+    if (work->slots.readerTask == NULL) {
         K_Assert("mt_evtMain.c", 0x306f);
     }
     {
         EvtPMReaderWork* record;
 
-        record = FUN_003980e0(work->slots.eventTask);
-        FUN_00386e20(work, record->eventId);
-        FUN_00386e40(work, record->variantId);
+        record = evtPMFileReaderGetWork(work->slots.readerTask);
+        evtSetMajorNo(work, record->eventId);
+        evtSetMinorNo(work, record->variantId);
         evtCutinSetSequenceIndex(work, record->subVariantId);
     }
-    major = FUN_00386e10(work);
-    FUN_00523ac8(work->eventName, "E%3d_%03d", major, FUN_00386e30(work));
-    major = FUN_00386e10(work);
-    FUN_005225a8("(zikki playmode process1)majorno = %d minarno = %d\n", major, FUN_00386e30(work));
+    major = evtGetMajorNo(work);
+    FUN_00523ac8(work->eventName, "E%3d_%03d", major, evtGetMinorNo(work));
+    major = evtGetMajorNo(work);
+    FUN_005225a8("(zikki playmode process1)majorno = %d minarno = %d\n", major, evtGetMinorNo(work));
     work->flags = 0;
     work->paused = 0;
     work->flags = work->flags | 8;
-    startMajor = FUN_00386e10(work);
-    FUN_00393e30(work, startMajor, FUN_00386e30(work), evtCutinGetSequenceIndex(work), 0, FUN_0036edd0);
-    return FUN_0036edd0;
+    startMajor = evtGetMajorNo(work);
+    evtRequestLoad(work, startMajor, evtGetMinorNo(work), evtCutinGetSequenceIndex(work), 0, evtEventViewerUpdateWaitLoad);
+    return evtEventViewerUpdateWaitLoad;
 }
 
 
@@ -7274,8 +7373,9 @@ void FUN_0036efb0(void)
 }
 
 
+/* Releases everything the current event loaded: sounds, tasks, resources, nodes and the scene source. */
 // FUN_0036F000
-void FUN_0036f000(EvtEventWork* work)
+void evtMainReleaseEvent(EvtEventWork* work)
 {
     EvtNode* node;
     Resrc* res;
@@ -7284,7 +7384,7 @@ void FUN_0036f000(EvtEventWork* work)
     FUN_00395420();
     H_Pad_StopRumble();
     MT_Scene_StopShake();
-    FUN_003970d0();
+    mtMiscDestroyAllKomaSlots();
     sceneLightSlotsReset();
 
     if (work->customData != NULL && evtMessageWindowIsOpen(&work->messageWindow) != 0) {
@@ -7295,16 +7395,16 @@ void FUN_0036f000(EvtEventWork* work)
     if ((work->flags & 8) == 0) {
         H_Snd_StopBgm();
     }
-    if (work->closeTask != 0) {
-        kwlnTaskDestroyWithHierarchy(work->closeTask);
-        work->closeTask = 0;
+    if (work->movieTask != 0) {
+        kwlnTaskDestroyWithHierarchy(work->movieTask);
+        work->movieTask = 0;
     }
 
     if (work == NULL) {
         K_Assert("mt_evtMain.c", 0x167);
     }
     evtCustomEventReleaseRes();
-    FUN_00396530(work->effectTable);
+    evtEffectTableRelease(work->effectTable);
     work->effectTable = NULL;
 
     if ((work->flags & 8) == 0) {
@@ -7318,9 +7418,9 @@ void FUN_0036f000(EvtEventWork* work)
         FUN_005225a8("free stage\n");
     }
 
-    if ((work->flags & 8) == 0 && work->value8dc == 1) {
+    if ((work->flags & 8) == 0 && work->fadeActive == 1) {
         H_Fade_Clear();
-        work->value8dc = 0;
+        work->fadeActive = 0;
         FUN_005225a8("fade clear \n");
     }
 
@@ -7332,31 +7432,32 @@ void FUN_0036f000(EvtEventWork* work)
     while (work->nodeList != NULL) {
         node = work->nodeList;
         while (node->childHead != NULL) {
-            FUN_00361890(node, node->childHead);
+            evtNodeDeleteChild(node, node->childHead);
         }
-        FUN_00361c30(node, work);
-        FUN_00386b70(node, 7, 0x9c);
+        evtWorkUnlinkNode(node, work);
+        evtFreePooled(node, 7, 0x9c);
     }
 
     if (work->customData != NULL) {
-        FUN_00394c30(work->customData, &work->messageWindow);
+        evtSceneSourceRelease(work->customData, &work->messageWindow);
         work->customData = NULL;
     }
-    if (work->slots.resumeTask != 0 && kwlnTaskExists(work->slots.resumeTask) == 1) {
-        kwlnTaskDestroyWithHierarchy(work->slots.resumeTask);
-        work->slots.resumeTask = 0;
+    if (work->slots.customEventTask != 0 && kwlnTaskExists(work->slots.customEventTask) == 1) {
+        kwlnTaskDestroyWithHierarchy(work->slots.customEventTask);
+        work->slots.customEventTask = 0;
     }
 }
 
 
+/* Destroy callback of the event viewer task: releases the event, the file reader task and the work block. */
 // FUN_0036F260
-void FUN_0036f260(KwlnTask* task)
+void evtEventViewerDestroyTask(KwlnTask* task)
 {
     EvtEventWork* work;
     s8 slot;
 
     work = dds3GetProcessWorkData(task);
-    FUN_0036f000(work);
+    evtMainReleaseEvent(work);
     if ((work->flags & 8) == 0) {
         FUN_00389f40();
     }
@@ -7367,15 +7468,15 @@ void FUN_0036f260(KwlnTask* task)
             func_0016ddd0(slot + -1);
         }
     }
-    if (((work->flags & 8) == 0) && (work->slots.eventTask != NULL)) {
-        kwlnTaskDestroyWithHierarchy(work->slots.eventTask);
-        work->slots.eventTask = NULL;
+    if (((work->flags & 8) == 0) && (work->slots.readerTask != NULL)) {
+        kwlnTaskDestroyWithHierarchy(work->slots.readerTask);
+        work->slots.readerTask = NULL;
     }
     K_Scene_SetShouldSortNpcs(0);
     FUN_00385b90(work);
     datClearFlag(0x1419);
     fclBankManager003cf440();
-    FUN_00386b70((void*)work->type, 0, 0x990);
+    evtFreePooled((void*)work->type, 0, 0x990);
     evtSlotTableIdle();
     FUN_005225a8("evt Shutdown\n");
 }
@@ -7385,29 +7486,29 @@ void FUN_0036f260(KwlnTask* task)
 void FUN_0036f370(EvtEventWork* work)
 {
     work->slots.allocBaseline = gRwAllocatedBytes;
-    FUN_003858c0(work);
+    evtMenuCreatePanels(work);
     evtMenuClearSlots();
     datSetFlagOn(0x1419);
 }
 
 
 // FUN_0036F3B0
-KwlnTask* func_0036f3b0(KwlnTask* parent, KwlnTask* eventTask)
+KwlnTask* evtEventViewerCreateTask(KwlnTask* parent, KwlnTask* readerTask)
 {
     EvtEventWork* work;
     KwlnTask* mainTask;
 
-    work = FUN_00386ae0(0x990, 0);
+    work = evtAllocPooled(0x990, 0);
     if (work == NULL) {
         K_Assert("mt_evtMain.c", 0x31aa);
     }
     memset(work, 0, 0x990);
     work->type = (u32)work;
-    FUN_0036f4d0();
-    evtMainSetFlag(0);
-    mainTask = kwlnTaskCreate(parent, "(ZikkiPlayMode)EventViewer", 0xf, FUN_0036ee30, FUN_0036f260, work);
+    evtMainResetKeyfree();
+    evtMainSetKeyfree(0);
+    mainTask = kwlnTaskCreate(parent, "(ZikkiPlayMode)EventViewer", 0xf, evtEventViewerUpdateStart, evtEventViewerDestroyTask, work);
     work->slots.parentWindow = mainTask;
-    work->slots.eventTask = eventTask;
+    work->slots.readerTask = readerTask;
     return mainTask;
 }
 
@@ -7415,7 +7516,7 @@ KwlnTask* func_0036f3b0(KwlnTask* parent, KwlnTask* eventTask)
 // FUN_0036f480
 
 
-u32 func_0036f480(void)
+u32 evtMainIsKeyfreeSet(void)
 
 
 
@@ -7427,7 +7528,7 @@ u32 func_0036f480(void)
 
 
 // FUN_0036F490
-void evtMainSetFlag(int enabled)
+void evtMainSetKeyfree(int enabled)
 {
     if (enabled == 1) {
         DAT_007ce5f0 = 1;
@@ -7442,7 +7543,7 @@ void evtMainSetFlag(int enabled)
 // FUN_0036f4c0
 
 
-u32 func_0036f4c0(void)
+u32 evtMainGetKeyfreeStartPos(void)
 
 
 
@@ -7456,7 +7557,7 @@ u32 func_0036f4c0(void)
 // FUN_0036F4D0
 
 
-void FUN_0036f4d0(void)
+void evtMainResetKeyfree(void)
 
 
 

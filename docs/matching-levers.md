@@ -293,7 +293,7 @@ An `extern` declaration makes b210 preserve every live caller-saved value across
 analysis keep untouched `$t`/FPU argument registers: `mdlBlendVec4Tracks` (`func_0047f4d0`), `$s0`/`$f20`/`$f21` saves removed, frame `0x50`
 -> `0x30`. Move the whole helper/caller cluster; never `static` a symbol another object references. `#pragma auto_inline on` kept a standalone
 copy while inlining into its caller (`func_001b13c0`/`func_001b1450`); restore `off` after the cluster. CONDITIONAL (evidence: retail frame
-and saved set of the caller). P3 negative: marking `FUN_0036f680` static did not make `$a2` survive for `FUN_0037a640`.
+and saved set of the caller). P3 negative: marking `evtMenuMoveListCursor` static did not make `$a2` survive for `evtMenuChoicePage`.
 
 **Keep a deliberately out-of-line call with scoped `#pragma dont_inline on`.** The model packet update (`002850f0`) calls the animation table resolver at `00285534`, while other functions in the same unit inline it. The typed body with `auto_inline off` or `inline_depth 0` still inlines the resolver (nd 1,200 / 1,548 bytes). `dont_inline on` scoped to the caller retains the `jal` and matches the 1,404-byte body, without changing the callee or neighboring functions.
 
@@ -567,7 +567,7 @@ pointer caches the pointer across the calls, which retail does not. Check this b
   hoist of a conversion expression (C.3): the callee parameter is signed in retail. Measured: `func_00521250(void*, const void*, s32)` (k_unit/k_fldCamera local declaration) matches `func_001d4290`; `gFldScrSize` as `s32` matches
   `func_001c5d80`; `RwCalloc(RwUInt32, RwInt32, RwUInt32)` and `memcpy(.., s32)` match the k_data pack loaders, but the global `memcpy` change regresses `FUN_0035bc00` (register swap) and the `RwCalloc` change breaks
   `h_camp`/`h_dbprt`/`k_draw`/`k_sceneDraw`/`k_sequence`, which store `&rwGlobals.memFuncs.RwCalloc` in `u32`-typed pointers. Neither landed; `func_001b81f0/8710/8960`, `func_001b8b40`, `func_001d7260`, `func_001e6d50`, `func_001e7290` stay `NONMATCHING`.
-- **`-inline auto` on `k_sceneDraw.c`**: 60 of 61 MATCH functions are unchanged, `func_001a3bf0` is lost (it keeps the `jal` to the earlier `func_001a23d0`), so the unit is not uniform and the flag is not adopted.
+- **`-inline auto` on `k_sceneDraw.c`**: 60 of 61 MATCH functions are unchanged, `sdkLboxSetRequest` is lost (it keeps the `jal` to the earlier `K_SceneDraw_SetKskWindowRequest`), so the unit is not uniform and the flag is not adopted.
 - **Rotated tail**: two separate compares sharing a body (`type == 3`, then `type != 4`; `rcResCount > 0` tested below its body) need `goto` (D.3); b210 folds the `||` form to `sltiu`. `FUN_001c4700` and `func_001d5c10` stay `NONMATCHING`.
 - **Wrong globals behind `_abs` aliases**: `func_001a8b10` read `D_007D2D60_abs` but retail loads `rwGlobals.currCamera` (0x960070) and keeps `&rwGlobals.device.setRenderState` in a register; typed it matches (A.3).
 
@@ -581,7 +581,7 @@ for the later ones; the later subscripts CSE onto the base-first `base + scaled`
 MdlAttachedWpn* wpn = &mdl->attachedWpns[i];      /* first access */
 if ((wpn->flags & 1) != 0 && mdl->attachedWpns[i].wpnMdl != NULL)
 ```
-Measured: `mdlDestroy` (`FUN_003174E0`), `mdlAnimSet` (`FUN_003182D0`), `func_00319230`, `FUN_00396530` (`mt_misc.c`) MATCH; on `func_00319230` the
+Measured: `mdlDestroy` (`FUN_003174E0`), `mdlAnimSet` (`FUN_003182D0`), `func_00319230`, `evtEffectTableRelease` (`mt_misc.c`) MATCH; on `func_00319230` the
 pointer for every access scored nd 54 (one extra `addiu`), an accessor for every access nd 68. For a copy loop `dst[i] = src[i]` over two
 member arrays of one record the address is CSE'd from the *source* access: the element pointer must be on the load
 (`BtlAction** entry = &action->selection.entries[index]; action->target.targetedActions[index] = *entry;`), a pointer on the destination
@@ -602,7 +602,7 @@ the float ahead of a pointer the real function takes first. C.2 then emits the f
 pointer first. Read the order off retail (the earlier of `addiu/lw $a0` and `lwc1/mov.s/mtc1 $f12`) or off the definition, and fix the
 prototype and its callers (registers do not change):
 - `primAxisLine3D(const RwMatrix*, f32, u32)` and `primSphereLine3D(const RwV3d*, f32, const RwRGBA*, u32)` (`include/Graphics/primitive.h`),
-  declared in `mt_misc.c` as `FUN_00359380(f32, void*, int)` / `FUN_00359b40(f32, ...)`: `FUN_00395810`, `FUN_003962C0` MATCH.
+  declared in `mt_misc.c` as `FUN_00359380(f32, void*, int)` / `FUN_00359b40(f32, ...)`: `mtMiscDrawDebugAxes`, `FUN_003962C0` MATCH.
 - `FUN_004b74c0` is `RtAnimInterpolatorSetCurrentTime(interpolator, time)`: `(RtAnimInterpolator*, f32)` in `mdlManager.c` makes
   `mdlAnim00318770` MATCH, `FUN_00314170`'s bytes match and `FUN_00314730` drop nd 25 -> 9.
 - `FUN_0025cdb0(FrFontGlyphData* node, f32 x, f32 y)` (`bp_dialog.c`, callee still MATCH): `FUN_0025c220` nd 10 -> 2.
@@ -819,14 +819,14 @@ is coloured before every frontend temporary (the aged-box flash `$v0`/`$v1` swap
   definitions) their numbers are the declaration numbers, so `u32 enabled; u32 i;` swaps `$s3`/`$s4`. This one is *not* closed (below).
 
 **Other measured facts from the same recoveries**
-- *A static same-unit callee keeps argument registers live across the call* (C.7): `FUN_00361270` holds `node`, the cursor and the list pointer in
-  `$a0`/`$a1`/`$a3` across `jal FUN_00361140`; this needs `FUN_00361140` to be `static` (its only retail callers, here and `FUN_00361350`, are in the
+- *A static same-unit callee keeps argument registers live across the call* (C.7): `evtNodeSortChildren` holds `node`, the cursor and the list pointer in
+  `$a0`/`$a1`/`$a3` across `jal evtNodeInsertChildSorted`; this needs `evtNodeInsertChildSorted` to be `static` (its only retail callers, here and `evtNodeCreateChild`, are in the
   same original unit; nd 170 without it) and the other call in the loop expanded inline. `static` alone does not help while a `jal` to a
   non-static callee remains in the caller.
-- *A callee-scoped `#pragma auto_inline on`* expands the unlink body of `FUN_00361200` into `FUN_00361270` and leaves the standalone function
-  (called by `FUN_00361980` in another file); the hand-copied body gives the same bytes.
+- *A callee-scoped `#pragma auto_inline on`* expands the unlink body of `evtNodeDetachChild` into `evtNodeSortChildren` and leaves the standalone function
+  (called by `evtMenuDeleteSelectedChild` in another file); the hand-copied body gives the same bytes.
 - *Compare operand order picks the first load*: retail loads `cur->start` first and compares `later->start < cur->start` with `slt`; write it as
-  `cur->start > later->start` (`FUN_00361270`, the loads were the only diff).
+  `cur->start > later->start` (`evtNodeSortChildren`, the loads were the only diff).
 - *An empty `case 0:` that retail keeps as its own `b END` stub* is `case 0: x = 0; break;` when `x` is already 0 from an initialiser (`FUN_00360ed0`):
   the redundant store is removed but the block is not merged. Return tails: `if (call() == 1) return 1; return 0;` compiled to the same
   `xori`/`sltiu` as `return call() == 1;` but kept the branch to the shared exit that retail has and `return x == 1;` loses (nd 1 -> 0).
@@ -1006,7 +1006,7 @@ Symptom (`FUN_0038a180`, `mt_evtMisc.c`): a copy loop whose invariant source fie
 A float element assignment emits `sll; addu src; lwc1; addu dst; swc1` (source address, load, destination address, store). Retail's `sll; addu src; addu dst; lwc1; swc1` is the element copy of an aggregate (struct copy: both addresses first, then load and store). When the element is a real kind-selected value, type it as the tagged union (`union EvtEaseWord /* tagged: EvtChildNode.kind */ { f32 value; u32 word; }`), not a one-member wrapper struct (a steering typedef): `FUN_0038a180` 4 -> 0 edits. Pointer locals for the two addresses are propagated away and change nothing; a `u32` index changes the scale chain (5).
 
 ### F.27 Check the registry before declaring a global **[self-correction]**
-`FUN_0037d5d0` first declared `DAT_00958840` / `DAT_00958830` for addresses already registered as `gEvtSavedPosition` / `gEvtSavedTarget` (declared at the top of the same file). `rg -n ADDR config/symbols_recovered.txt config/name_sources.txt` before writing a `DAT_` extern, and register role names (`symbols_recovered.txt` line plus a `name_sources.txt` provenance line) when a recovery names a block (`gEvtEaseClipboard`, `gEvtEaseClipboardKind`); the stale `DAT_`/`uGpffff` externs of other units go in the same commit.
+`evtMenuBezierEditPage` first declared `DAT_00958840` / `DAT_00958830` for addresses already registered as `gEvtSavedPosition` / `gEvtSavedTarget` (declared at the top of the same file). `rg -n ADDR config/symbols_recovered.txt config/name_sources.txt` before writing a `DAT_` extern, and register role names (`symbols_recovered.txt` line plus a `name_sources.txt` provenance line) when a recovery names a block (`gEvtEaseClipboard`, `gEvtEaseClipboardKind`); the stale `DAT_`/`uGpffff` externs of other units go in the same commit.
 
 ### F.28 A float numerator that retail keeps in its own register is a named variable assigned twice **[measured P3]**
 `func_00110650` (`uttmx.c`) computed `right = (src.x + src.width - dst.x) * width / dst.width;` and the same for `bottom`. Retail forms both numerators first (`sub.s $f4,...`, `sub.s $f3,...`) into their own registers and then runs the two multiplies and divides back to back, the result in the numerator's register (`div.s $f4,$f2,$f7`). The fused expression made the subtraction a temporary that b210 colours into the multiply's scratch register (`sub.s $f2,$f2,$f12; mul.s $f2,$f1,$f2`: also the commutative swap of the multiply). The honest form that gives retail's shape is two statements on the same variable: `right = src.x + src.width - dst.x; ... right = right * width / dst.width;`. With it, the float colouring floor (28 edits, five declaration-order climbs and 270 statement variants) fell to 0 once `opt_pulloutconstants off` joined `opt_propagation off` (either pragma alone: 7 and 46). Try this before a colouring search whenever retail's first operation of a float chain lands in a register that survives the whole chain.
@@ -1034,7 +1034,7 @@ Symptom: retail adds a compile-time zero (`mtc1 $zero,$fN; add.s`, hoisted out o
 - `FUN_0041eca0` (`mc.c`): retail loads the list head, then the cursor, and branches `bne $cursor,$head`; `head == cursor` gives the load order and the opposite operands, `cursor == head` the reverse, and `edge = list.head; if (list.cursor == edge)` gives both. The second test needs the same variable (`edge = list.tail; if (list.cursor == edge)`): two locals measured 6 edits, one reused local 0. The mechanism was not traced; the evidence is the 0 against 2/6 edits. 2 -> 0.
 
 ### F.36 An inline helper's arguments are evaluated at the call; read them into locals first when retail loads them ahead of the inline body, and use a typed arm pointer when a field address is shared across nodes **[measured P3]**
-`FUN_0038cc10` (`mt_evtMisc.c`, 214 -> 0 over two changes). (1) The three light arms expand `evtBuildLightMatrix(out, pitch, yaw)`; with `gSceneLightSlots[found].angles.x/y` as arguments the yaw load sinks to the first rotation call (propagation moves the single-use argument past the identity stores), retail loads both angles before the inline body (`lwc1 $f20`/`$f12` ahead of the `sw` run). `pitch = slot.angles.x; yaw = slot.angles.y;` then the call: 96 -> 0 (yaw first: 30). (2) The NPC arm's stores (`resource->ambientColor.r` at `resource + 0x12C`) and the reload block's struct copy (`*ambient = resource->ambientColor`) are one expression in two flow nodes, so IRO_CommonSubs makes a global temporary (`addiu $s2,$s0,0x12C`, callee-saved across the three calls) where retail reads `0x12C($s3)` off the resource; an arm-local `npc = (ResrcModelNpc*)resource;` used for the whole arm removes it: 214 -> 96, and the remaining 96 were the angle loads.
+`evtApplyLightSlotToResource` (`mt_evtMisc.c`, 214 -> 0 over two changes). (1) The three light arms expand `evtBuildLightMatrix(out, pitch, yaw)`; with `gSceneLightSlots[found].angles.x/y` as arguments the yaw load sinks to the first rotation call (propagation moves the single-use argument past the identity stores), retail loads both angles before the inline body (`lwc1 $f20`/`$f12` ahead of the `sw` run). `pitch = slot.angles.x; yaw = slot.angles.y;` then the call: 96 -> 0 (yaw first: 30). (2) The NPC arm's stores (`resource->ambientColor.r` at `resource + 0x12C`) and the reload block's struct copy (`*ambient = resource->ambientColor`) are one expression in two flow nodes, so IRO_CommonSubs makes a global temporary (`addiu $s2,$s0,0x12C`, callee-saved across the three calls) where retail reads `0x12C($s3)` off the resource; an arm-local `npc = (ResrcModelNpc*)resource;` used for the whole arm removes it: 214 -> 96, and the remaining 96 were the angle loads.
 
 ### F.37 A search with a fallback that retail reaches by falling out of the loop is `for` + one forward jump over the fallback; read the table words ahead of the loop into locals **[measured P3]**
 `FUN_0041f370` (`mc.c`): retail's location search is `for (i = 1; i < count; i++) { if (match) { name = rows[i].name; b done } } name = rows[0].name; done:` with the table pointer and count loaded before `i = 1` and the fallback reusing the pointer register. `break` plus a re-test (`if (i >= count)`) is 51 edits, a NULL flag 23, an infinite `for` with the bound test inside 28 (the earlier form), the jump 21; adding `rows = gMcLocationRows; count = gMcLocationRowCount;` ahead of the loop and typing the location bytes `u32` (an `u8` local copies the `lbu` result into another register) took it to 1 (the table id's `lb`, F.30 territory: an s8 parameter on the shared callee regresses four Fcl functions). The single forward `goto` carries the `shared exit:` note. A single-use `static inline` early-return lookup reproduces the same loop shape but is a one-off helper, so it was not kept.
@@ -1162,7 +1162,7 @@ slot), element 0 of a local array, or a global declared `union { Vec3 value; s64
 `lwc1`. A `{u64; f32}` struct copies 16 bytes. Dissolve a packed frame struct into separate locals when slot spacing says so (`func_001cff00`,
 `func_0017ea10`). 64-byte struct copies are b210's own expansion (`*(T *)d = *(T *)s`). A global-to-global `g_dst = g_src` of 16 bytes is
 `lq`/`sq`. `__int128` is a real type that lowers to `lq`/`sq` (`effBlurFilter` `func_004ab3f0`); no comparisons. `lq`/`sq` is a block move;
-compare a narrower reload. ALLOWED. P3 negative: `FUN_00365430` with `{f32,f32,f32}` emits three `lwc1`, worse than `{u64; f32}`. An
+compare a narrower reload. ALLOWED. P3 negative: `evtMainUpdateUnitNodes` with `{f32,f32,f32}` emits three `lwc1`, worse than `{u64; f32}`. An
 eight-byte position argument is a two-float aggregate by value (retail `ld` vs ours `ldr`/`ldl`; `func_0032f4d0`); colour bytes from an
 integer argument are a 4-byte `RGBA` struct by value with the bytes in `s32` locals (`func_002cacd0`).
 
@@ -1484,9 +1484,9 @@ Run with `tools/fndiff.py` and `tools/verify.py` (file-level status counts befor
 | Function | Lever | Result |
 | --- | --- | --- |
 | `FUN_003f0d60` (`src/Event/Fcl/fclShopMisc.c`) | C.5 join copy | **MATCH**, nd 0, 340 B in 352 B; file 196 -> 197 MATCH, no other status changed; refutes the "confirmed b210 floor" note (commit a8a4fb11d) |
-| `FUN_0037a640` (`mt_evtMenu.c`) | C.7 `static` callee for `move $v0,$a2` | no change (nd 2); `FUN_0036f680` is already defined in the same file |
-| `FUN_00365430` (`mt_evtMain.c`) | H.9 `{f32,f32,f32}` copy | worse: three `lwc1`/`swc1` instead of `ld`+`lwc1`; reverted |
-| `FUN_003965f0` (`mt_misc.c`) | E.3 recompute vs CSE for `addiu $a0,$a1,0x14` | not closed: retail reuses the head's `param_1 + idx*0xb` in `$a1` for both `addiu $s0,$a1,0x38` and `$a0,$a1,0x14`; the current `entryResult - 9` is the best of six spellings (1 row; direct, `(u32)` and reordered forms 7-22 rows) |
+| `evtMenuChoicePage` (`mt_evtMenu.c`) | C.7 `static` callee for `move $v0,$a2` | no change (nd 2); `evtMenuMoveListCursor` is already defined in the same file |
+| `evtMainUpdateUnitNodes` (`mt_evtMain.c`) | H.9 `{f32,f32,f32}` copy | worse: three `lwc1`/`swc1` instead of `ld`+`lwc1`; reverted |
+| `evtEffectTableUpdateLoad` (`mt_misc.c`) | E.3 recompute vs CSE for `addiu $a0,$a1,0x14` | not closed: retail reuses the head's `param_1 + idx*0xb` in `$a1` for both `addiu $s0,$a1,0x38` and `$a0,$a1,0x14`; the current `entryResult - 9` is the best of six spellings (1 row; direct, `(u32)` and reordered forms 7-22 rows) |
 | `FUN_00401170` (`fclShopMisc.c`) | F.2/F.4: four declaration orders, four conversion or alias spellings | all tied at 5 words, flag-first compare 9; reverted. Single-definition locals fold to temporaries, so F.4 needs a real second definition or copy use |
 | `FUN_00202A10` ... `FUN_00207010` (`bcm_main.c`, 16 functions), `FUN_0021F0C0`/`FUN_0021F150` (`bp_tex.c`), `FUN_003D4CD0` (`fclCombine.c`), `FUN_003F5AB0`/`FUN_003F5D10` (`fclShopMisc.c`), `scrComu0035fdb0`/`scrComu00360110` (`scrComuCommand.c`) | E.5 element pointer in a local | **MATCH** for all 23 (`probe_variants` nd 0, then `verify.py` on the whole file with no sibling changing status); `bcm_main.c` 70 -> 88 MATCH, `bp_tex.c` 48 -> 50, `fclCombine.c` 27 -> 28, `fclShopMisc.c` 180 -> 182, `scrComuCommand.c` +2 |
 | `FUN_002024B0`, `FUN_002025E0` (`bcm_main.c`) | E.5 accessor `bcmListRow` (address as a value inside an argument list / reloaded per use) | **MATCH**; element pointer at the loop head scored nd 151 (address materialised early) |
@@ -1496,7 +1496,7 @@ Run with `tools/fndiff.py` and `tools/verify.py` (file-level status counts befor
 | `func_001ce880` (`k_unit.c`) | E.7 first-access pointer | the `addu` closes, but retail's `sltu $v1,$zero,$a1; beqz` needs the boolean re-normalised (`active = active != 0` or `if (active ? 1 : 0)`, both banned); an inline `IsLoaded` helper and the value form `active = a && b` score nd 130. Kept NONMATCHING |
 | `func_002D8680` (`btlTarget.c`), `btlVoiceSelectPersonaChange` (`btlSound.c`), `func_0018f190` (`h_memcard.c`) | shared exit blocks read as switch layout (D.4/D.5): `case 0` written before `case 1` (retail tests 1 first); a switch arm that only `return`s plus a fall-out `return -1`; the main work inside `case 1:` of the status switch with `return status` after it | **MATCH**; the demoted nested-`if` forms scored nd 1-12 |
 | `FUN_002fd660` (`btlBoss.c`) | C.5 via inlined callees: encounters 0x1a4/0x1b4 run the same "boss unit still up" loop that 0x1a0/0x1a8 call out of line (`func_002e97e0`, `func_002ef9d0`); as `static inline` siblings the inner `return 0` lands on the copy-to-`result` block that retail keeps | **MATCH** (the inline `return` keeps the unthreaded block; the written-out loops threaded it, nd 2) |
-| `FUN_0036e260` (`mt_evtMain.c`) | D.1 arm placement: `else if (flag != 0 && call() != 1) result = 0; else result = -1;` puts the `-1` block last as retail does | **MATCH** (the `||` form with `-1` first scored nd 10) |
+| `evtEventViewerUpdateExit` (`mt_evtMain.c`) | D.1 arm placement: `else if (flag != 0 && call() != 1) result = 0; else result = -1;` puts the `-1` block last as retail does | **MATCH** (the `||` form with `-1` first scored nd 10) |
 | RwCalloc size family (`func_001d7260`, `func_001b8b40`, `func_001e6d50`, `func_001e7290`) | C.3 hoist of the size argument | not closed. Retail loads the size ahead of the constant count for `RwCalloc` *and* ahead of the destination for the following `memcpy`, so the size is a converted expression in both calls. `HCdvd.fileSize` as `s32` takes `func_001b8b40` nd 8 -> 1 and the three `k_data` pack loaders 36 -> 18, but loses `K_Data_CreateFldBaseMdl` (MATCH; it passes `fileSize` to `mdlCreateFromRmdMemory` unconverted) and worsens `k_fldCamera`/`k_vpad`, whose local `memcpy` declarations take `s32`. `(s32)` casts at both call sites match `func_001d7260` (nd 0) but are steering casts on a `u32` value; not landed. The field's real type and the `memcpy`/`RwCalloc` size types have to be settled together |
 | `mdlAnimLoopCallback` (`FUN_00314170`, `mdlManager.c`) | one typed control view and a shared rewind guard | **NONMATCHING** (nd 12): retail loads the signed index before testing the resource, without a second null-control check. Block-scoped locals reproduce the reloads but leave a second branch. The exact comma form is not used. |
 | `FUN_00433160` (`y_misc.c`) | C.5 result variable | not closed: retail sets `result` in `$s3` on every early exit and joins once; `result = 2; return result;` folds to `return 2` (nd 4 unchanged) and the reload of `mapX`/`mapY` between the tests blocks an `else if` chain without a comma expression |
@@ -1507,12 +1507,12 @@ EXACT, all by pragma alone, confirmed with `tools/verify.py` on a scratch copy o
 `func_001f0ad0` (`br_root.c`, nd 23) and `FldFrame_SectorSphereHit` (`k_fldFrame.c`, nd 16) with `opt_loop_invariants on`; `FUN_00245420`
 (`bpc_main.c`, nd 8) only with the pair `opt_propagation off` + `opt_pulloutconstants off` (neither alone helps: weak evidence). Two more drop nd
 by 2-3 (`func_00176210`, `FUN_00417030`). No declaration order and no `unset:` variant helped any function. Adding the missing prototype for
-14 calls found no gain; two real prototypes made the function much worse (`FUN_0036d030` 31 -> 465, `FUN_003bf720` 11 -> 78), i.e. retail's callers use
+14 calls found no gain; two real prototypes made the function much worse (`evtMainUpdateWaitFlags` 31 -> 465, `FUN_003bf720` 11 -> 78), i.e. retail's callers use
 the default `int` convention there, which is an ABI fact to record, not a prototype to add. `tools/pragma_leaks.py`: no unpopped `push`; the only
 `schedule on` is the single-function wrap in `fclShopMisc.c` (`FUN_0040a7f0`), the only span to end of file is `tailcall on` in `bp_list.c`.
 
 Other sub-nd-12 first-party residuals and the lever they point at: `FUN_00136750` frame `-0x40` vs `-0x50`, saved set equal (C.1 frame-gap
-evidence); `FUN_003965f0` `addiu $a0,$s0,-0x24` vs `$a1,0x14` (E.3); `h_campUpdateRootMenuSelectionEffect` `$v0` vs `$t0` (F.9);
+evidence); `evtEffectTableUpdateLoad` `addiu $a0,$s0,-0x24` vs `$a1,0x14` (E.3); `h_campUpdateRootMenuSelectionEffect` `$v0` vs `$t0` (F.9);
 `FUN_003ada00`, `FUN_003aa720` register exchanges (F.7); `fclShopRefreshSellRow` `dsll32`/`dsra32` around `move $s5,$zero` (F.6, G.2).
 
 ## O. P4 tools: ported and still to port
@@ -1559,7 +1559,7 @@ Measured on `btlSound.c`, `mt_evtLoadSave.c`, `fclMisc.c`, `fclShopMisc.c` and `
 object's disassembly, which is the fastest loop for a reduced test.
 
 - **Pointer advance from a loaded base.** `record = source->records + i;` and `&source->records[i]` scale the index first and load `source->records`
-  second; `record = source->records; record += i;` loads first (retail `lw base; sll/subu/sll; addu`). Closed `FUN_0038f8c0` (nd 15 -> 0). It did not help the
+  second; `record = source->records; record += i;` loads first (retail `lw base; sll/subu/sll; addu`). Closed `evtLoadUnitChildren` (nd 15 -> 0). It did not help the
   element address re-formed after a call (`h_camp` `FUN_001344b0`, `FUN_0015B330`: retail adds the base first, the typed form index-first, nd 2).
 - **A local array with a constant initializer is the `lw/lw/sw/sw` x 63 copy loop** (`lui/addiu @N; li 63; ...`): that is how `fclShopMisc`
   `FUN_00404750` and `FUN_004072d0` build their 18 and 28 entry key tables. A struct assignment from an `extern` struct uses `lq/sq` instead, and
@@ -1567,7 +1567,7 @@ object's disassembly, which is the fastest loop for a reduced test.
 - **Stack order of block locals.** The first declared local gets the highest address and sizes are not sorted: per-expansion block locals interleave
   (`table1, out1, table2, out2, ...`). Retail kept the 16 (30) output records above all tables, which is function-level `out0..outN` declared first, tables
   as block locals. Saved-register colours followed one set of loop link/result variables per branch (declaration order `rowLink, rowResult, ...`).
-- **`s8` instead of `u8` for a field stored with -1** let `node->byte22 = -1` share the `-1` register (`mt_evtMain.c` `FUN_00361ca0`, was nd 40, stale tag removed).
+- **`s8` instead of `u8` for a field stored with -1** let `node->byte22 = -1` share the `-1` register (`mt_evtMain.c` `evtNodeCreate`, was nd 40, stale tag removed).
 - **Struct copy width follows the member alignment.** A 20-byte key record of `u8/s16` copies as halfwords (`lh/sh`); one `u32` member makes it the word
   loop retail has.
 - **A switch over a state word goes through a local pointer when retail biases one register.** `mt_evtMessage.c` `FUN_003a0b50` matched
@@ -1575,7 +1575,7 @@ object's disassembly, which is the fastest loop for a reduced test.
   `u32 *phase = &work->dialogPhase;`; `switch (work->dialogPhase)` / `work->dialogPhase = n` alone fold to `sw ... 0xc0($a0)`.
 - **Two pointers into one work block cannot be re-derived from a single typed base.** `mt_evtCustomEvent.c` `FUN_0039d550` (MATCH only as the
   decompiler body) keeps `work` in `$s1` and `&work->window` in `$s0` (frame `0x60`); every typed spelling with `work->window` lets b210
-  rematerialise `work+0x20` from one saved base (frame `0x50`) and every later word shifts. `FUN_0039e880` is the same picture one level down:
+  rematerialise `work+0x20` from one saved base (frame `0x50`) and every later word shifts. `evtCustomEventAttachModel` is the same picture one level down:
   retail materialises the `started` flag as a real 0/1 variable and biases the slot base into a second register, b210 folds the flag to
   `sltu` and the `0x3b4` into the load. Both are demoted with residuals rather than reverted to the decompiler body. Recovered layouts are in
   `include/Event/mt_evtCustomEvent.h`: `EvtCustomMovieTaskWork` (phase/config/archive/stream/texture/fade/toggle/window at 0x20) and
@@ -1753,7 +1753,7 @@ usually a local the original source uses uninitialised on the first pass: MWCC p
 `s`-register and the first read returns whatever the register already held. Declare the local
 without an initialiser and assign it only where retail writes the register; the declaration's
 type decides the load width (`s32` + a `s16` field read gives the single sign-extending `lh` that
-retail has, while `s16` forces an extra `dsll32`/`dsra32` pair per use). `FUN_00366ac0` (mt_evtMain)
+retail has, while `s16` forces an extra `dsll32`/`dsra32` pair per use). `evtMainEvaluateFrame` (mt_evtMain)
 is the worked example: `window` is assigned only in the second loop, and the first loop's test
 reads the register — that is a real bug in the game's code, so reproduce it rather than "fix" it.
 
@@ -2121,9 +2121,9 @@ Measured with `tools/probe_subs.py` and landed on `tools/verify.py` MATCH, plaus
   unchanged). A helper's `u32 id` (not `u16`) removed the extra saved register in `mdlNpcRemapModel`.
 - **A local `const char* x[2] = {"A", "B"}` is retail's pointer-pair copy.** Retail copies `.sdata` pointer-pair images with `lwc1 $f1; lwc1 $f0; swc1; swc1` (nothing is
   stored through a struct): one local array per pair, declared before the other address-taken locals (the first declared gets the highest slot), format strings as
-  literals. Measured: `FUN_003702a0` (three arrays at `0xB0`/`0xA8`/`0xA0` replaced a `RwV2d` union whose chunk at offset 0 compiled to `ld/sd`; nd 30 -> 0 together with the
-  block counters below) and `FUN_00384520`/`FUN_00385260` (the `*(RwV4d*)` and `((u32*)&choices)[i]` puns became `names[4]`/`choices[2]`, both nd 0 with `opt_lifetimes on`).
-  Read the literals from the retail bytes (`rodata` is not compared by `verify.py`; `FUN_00385260` first carried a wrong string and still reported MATCH).
+  literals. Measured: `evtMenuMotionChangeDrawRow` (three arrays at `0xB0`/`0xA8`/`0xA0` replaced a `RwV2d` union whose chunk at offset 0 compiled to `ld/sd`; nd 30 -> 0 together with the
+  block counters below) and `evtMenuCardEffectDrawRow`/`evtMenuSpuSeDrawRow` (the `*(RwV4d*)` and `((u32*)&choices)[i]` puns became `names[4]`/`choices[2]`, both nd 0 with `opt_lifetimes on`).
+  Read the literals from the retail bytes (`rodata` is not compared by `verify.py`; `evtMenuSpuSeDrawRow` first carried a wrong string and still reported MATCH).
 - **Retail's expanded callees show as a duplicated assert or an `sltu` boolean: put `#pragma auto_inline on` at each callee** (push/pop around the definition), once no later
   caller in the unit expects the out-of-line copy. Measured: `FUN_00306610` (nd 0 after `FUN_00306510`, `datCalcAddHp`, `datCalcAddSp`, `datCalcSetBadStatus` and
   `datCalcClearBadStatus` were expanded; with the hand-copied bodies it was an `INCLUDE_ASM`), `datCalcWouldSkillHaveEffect` (`FUN_00306510` and `datCalcChkBadStatus`), `FUN_0030b9a0`
@@ -2131,8 +2131,8 @@ Measured with `tools/probe_subs.py` and landed on `tools/verify.py` MATCH, plaus
   for the register assignment, not the expansion.
 - **A register permutation of two loop-local webs (counter and counter-derived result) moves with the scope, not the declaration order.** When the probe shows only
   `$s4`/`$s5` swapped between `i` and a running count, declare both in a block (`{ s32 i; s32 matches = 0; ... }`, the print inside the block) or in an inline helper
-  with the same two locals. Measured: `FUN_003702a0` nd 5 -> 0 (declaration orders, `j`/`k` renames, `for` init forms and pragmas all stayed at nd 5-7); the same loop pair
-  is `evtMenuCountAnims`, shared by `FUN_003702a0` and `FUN_00382f30` (nd 9 -> 0 with `opt_propagation off` for the in-place `row *= 12`).
+  with the same two locals. Measured: `evtMenuMotionChangeDrawRow` nd 5 -> 0 (declaration orders, `j`/`k` renames, `for` init forms and pragmas all stayed at nd 5-7); the same loop pair
+  is `evtMenuCountAnims`, shared by `evtMenuMotionChangeDrawRow` and `FUN_00382f30` (nd 9 -> 0 with `opt_propagation off` for the in-place `row *= 12`).
 - **`andi $v0,$s1,0xFFFF` on both operands plus `slt $at` is a compare of two `u16` locals.** Reading `unit->sp`/`unit->hp` straight (even with `(u16)` or `& 0xFFFF`) folds the
   mask away; assigning the field and the `u16` max-function result to `u16` locals keeps both `andi`, and writing the guard as `max <= current` gives the fused `slt $at`
   form (`current >= max` and early-return forms produce `slt $v0; bnez`). Measured: `datCalcWouldSkillHaveEffect` nd 124 -> 4 (locals) -> 0 (swapped compare).

@@ -44,17 +44,17 @@ extern u32 FUN_003a5120(int param_1, int param_2);
 #endif
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
-void FUN_0039ee80(EvtMessageWindow* window);
-void FUN_0039eef0(EvtMessageWindow* window, s32 channel, s32 value);
+void evtMessageWindowClose(EvtMessageWindow* window);
+void evtMessageWindowSetNumberArg(EvtMessageWindow* window, s32 slot, s32 value);
 void evtMessageWindowResetTyped(EvtMessageWindow* window);
-void FUN_0039f7c0(EvtMessageWindow* window, u32 hiddenMask);
-s32 FUN_0039f800(EvtMessageWindow* window);
+void evtMessageWindowSetHiddenMask(EvtMessageWindow* window, u32 hiddenMask);
+s32 evtMessageWindowGetResult(EvtMessageWindow* window);
 extern u16 MT_Scene_CreateResType06(u32 resId, const void* effectSrc, u8 mode);
 
 /* Region call-cast macros */
 
 // FUN_0039EC70
-s32 func_0039ec70(EvtMessageWindow* window, BmdHeader* bmd)
+s32 evtMessageWindowOpenType0(EvtMessageWindow* window, BmdHeader* bmd)
 {
     s32 handle;
     u32 wasOpen;
@@ -74,7 +74,7 @@ s32 func_0039ec70(EvtMessageWindow* window, BmdHeader* bmd)
     return handle;
 }
 // FUN_0039ED20
-s32 FUN_0039ed20(EvtMessageWindow* window, BmdHeader* bmd)
+s32 evtMessageWindowOpenType1(EvtMessageWindow* window, BmdHeader* bmd)
 {
     s32 handle;
     u32 wasOpen;
@@ -94,7 +94,7 @@ s32 FUN_0039ed20(EvtMessageWindow* window, BmdHeader* bmd)
     return handle;
 }
 // FUN_0039EDD0
-s32 func_0039edd0(EvtMessageWindow* window, BmdHeader* bmd)
+s32 evtMessageWindowOpenType2(EvtMessageWindow* window, BmdHeader* bmd)
 {
     s32 handle;
     u32 wasOpen;
@@ -116,7 +116,7 @@ s32 func_0039edd0(EvtMessageWindow* window, BmdHeader* bmd)
 
 
 // FUN_0039EE80
-void FUN_0039ee80(EvtMessageWindow* window)
+void evtMessageWindowClose(EvtMessageWindow* window)
 {
   if (evtMessageWindowOpenTest(window)) {
     FUN_0039f350();
@@ -133,59 +133,59 @@ u32 evtMessageWindowIsOpen(EvtMessageWindow *window)
     return window->opened != 0;
 }
 // FUN_0039EEF0
-void FUN_0039eef0(EvtMessageWindow* window, s32 channel, s32 value)
+void evtMessageWindowSetNumberArg(EvtMessageWindow* window, s32 slot, s32 value)
 {
     if (evtMessageWindowOpenTest(window)) {
-        FUN_003a4010(window->handle, channel, value, 0);
+        FUN_003a4010(window->handle, slot, value, 0);
     }
 }
 // FUN_0039EF30
-void FUN_0039ef30(EvtMessageWindow* window, s32 slot, const void* text)
+void evtMessageWindowSetTextArg(EvtMessageWindow* window, s32 slot, const void* text)
 {
     if (evtMessageWindowOpenTest(window)) {
         FUN_003a4220(window->handle, slot, text);
     }
 }
 // FUN_0039EF70
-void FUN_0039ef70(EvtMessageWindow* window, u32 channel, s32 id)
+void evtMessageWindowSetLinkTitleArg(EvtMessageWindow* window, u32 slot, s32 socialLink)
 {
     u8* data;
 
-    data = comuGetLinkTitle(id);
+    data = comuGetLinkTitle(socialLink);
     if (evtMessageWindowOpenTest(window)) {
-        FUN_003a4220(window->handle, channel, data);
+        FUN_003a4220(window->handle, slot, data);
     }
 }
 // FUN_0039EFD0
-void FUN_0039efd0(EvtMessageWindow* window, s32 channel, s32 id)
+void evtMessageWindowSetLinkArcanaNameArg(EvtMessageWindow* window, s32 slot, s32 socialLink)
 {
     s8 index;
     const char* value;
 
-    index = datGetSocialLinkArcana(id);
+    index = datGetSocialLinkArcana(socialLink);
     value = datCalcGetArcanaName(index);
     if (evtMessageWindowOpenTest(window)) {
-        FUN_003a4220(window->handle, channel, value);
+        FUN_003a4220(window->handle, slot, value);
     }
 }
 // FUN_0039F050
-void FUN_0039f050(EvtMessageWindow* window, u32 channel, s32 socialLink)
+void evtMessageWindowSetLinkLevelArg(EvtMessageWindow* window, u32 slot, s32 socialLink)
 {
     s32 level;
 
     level = datGetSocialLinkLevel(socialLink);
     if (evtMessageWindowOpenTest(window)) {
-        FUN_003a4010(window->handle, channel, level, 0);
+        FUN_003a4010(window->handle, slot, level, 0);
     }
 }
 // FUN_0039F0C0
-void FUN_0039f0c0(EvtMessageWindow* window, u32 channel, u8 id)
+void evtMessageWindowSetEventPlaceArg(EvtMessageWindow* window, u32 slot, u8 placeId)
 {
     u8* data;
 
-    data = comuGetEventPlaceName(id);
+    data = comuGetEventPlaceName(placeId);
     if (evtMessageWindowOpenTest(window)) {
-        FUN_003a4220(window->handle, channel, data);
+        FUN_003a4220(window->handle, slot, data);
     }
 }
 // FUN_0039F120
@@ -199,28 +199,28 @@ void FUN_0039f120(EvtMessageWindow* window, s32 channel, s32 eventNo, s32 arcana
     }
 }
 // FUN_0039F190
-void FUN_0039f190(EvtMessageWindow* window, s32 channel, s32 id)
+void evtMessageWindowSetUltimatePersonaNameArg(EvtMessageWindow* window, s32 slot, s32 socialLink)
 {
     s8 index;
     u8* data;
 
-    index = datGetSocialLinkArcana(id);
+    index = datGetSocialLinkArcana(socialLink);
     data = comuDataGetUltimatePersonaName(index);
     if (evtMessageWindowOpenTest(window)) {
-        FUN_003a4220(window->handle, channel, data);
+        FUN_003a4220(window->handle, slot, data);
     }
 }
 // FUN_0039F210
-void FUN_0039f210(EvtMessageWindow* window,s32 first,s32 second,s32 third)
+void evtMessageWindowRequest(EvtMessageWindow* window,s32 messageIndex,s32 choiceIndex,s32 resultSlot)
 {
   if (evtMessageWindowOpenTest(window)) {
-    if (window->resetPending != 0) {
+    if (window->requestState != 0) {
       FUN_0039f2a0();
     }
-    window->resetPending = 1;
-    window->pendingArgs[0] = first;
-    window->pendingArgs[1] = second;
-    window->pendingArgs[2] = third;
+    window->requestState = 1;
+    window->pendingArgs[0] = messageIndex;
+    window->pendingArgs[1] = choiceIndex;
+    window->pendingArgs[2] = resultSlot;
     window->result = -1;
   }
   return;
@@ -232,14 +232,14 @@ void evtMessageWindowReset(EvtMessageWindow* window)
 
   stream = window->handle;
   if ((u8)(window->opened != 0)) {
-    if (window->resetPending != 0) {
+    if (window->requestState != 0) {
       FUN_003a25f0(stream,0);
       FUN_003a2a30(stream);
       FUN_003a3420(stream,0);
       FUN_003a3e90(stream,0x800000);
       FUN_003a3e90(stream,0x100000);
       FUN_003a25f0(stream,1);
-      window->resetPending = 0;
+      window->requestState = 0;
     }
   }
   return;
@@ -253,47 +253,49 @@ void evtMessageWindowResetTyped(EvtMessageWindow* window)
   u8 open;
 
   open = window->opened != 0;
-  if (open && (window->resetPending != 0)) {
+  if (open && (window->requestState != 0)) {
     stream = window->handle;
-    if (open && (window->resetPending != 0)) {
+    if (open && (window->requestState != 0)) {
       FUN_003a25f0(stream,0);
       FUN_003a2a30(stream);
       FUN_003a3420(stream,0);
       FUN_003a3e90(stream,0x800000);
       FUN_003a3e90(stream,0x100000);
       FUN_003a25f0(stream,1);
-      window->resetPending = 0;
+      window->requestState = 0;
     }
   }
   return;
 }
 
+/* Per-frame update of the event message window: shows the requested message, runs its choice and publishes the
+ * answer. */
 // FUN_0039F410
-void FUN_0039f410(EvtMessageWindow* window)
+void evtMessageWindowUpdate(EvtMessageWindow* window)
 {
-    s32 type;
-    s32 stream;
+    s32 windowType;
+    s32 handle;
     s32 status;
     u32 selection;
     s32 argument;
     s32 quarter;
 
     if (evtMessageWindowOpenTest(window) != 0) {
-        stream = window->handle;
-        switch (window->resetPending) {
+        handle = window->handle;
+        switch (window->requestState) {
         case 0:
             break;
         case 1:
             argument = window->pendingArgs[0];
             if (argument >= 0) {
-                type = window->type;
-                switch (type) {
+                windowType = window->type;
+                switch (windowType) {
                 case 0:
-                    FUN_003a3e10(stream, 0x200000);
+                    FUN_003a3e10(handle, 0x200000);
                     break;
                 case 1:
-                    stream = FUN_003a4b90(stream, argument, 0);
-                    quarter = stream >> 4;
+                    handle = FUN_003a4b90(handle, argument, 0);
+                    quarter = handle >> 4;
                     argument = quarter >> 1;
                     if (quarter < 0) {
                         argument = (quarter + 1) >> 1;
@@ -301,8 +303,8 @@ void FUN_0039f410(EvtMessageWindow* window)
                     FUN_003a3ce0(window->handle, (0x140 - argument) * 0x10, 0x8a0);
                     break;
                 case 2:
-                    stream = FUN_003a4b90(stream, argument, 0);
-                    quarter = stream >> 4;
+                    handle = FUN_003a4b90(handle, argument, 0);
+                    quarter = handle >> 4;
                     argument = quarter >> 1;
                     if (quarter < 0) {
                         argument = (quarter + 1) >> 1;
@@ -312,47 +314,47 @@ void FUN_0039f410(EvtMessageWindow* window)
                 }
                 itfMesMngRequestMessage(window->handle, window->pendingArgs[0], 0);
                 FUN_003a27c0(window->handle, -1);
-                window->resetPending = 2;
+                window->requestState = 2;
             } else {
-                window->resetPending = 3;
+                window->requestState = 3;
             }
             break;
         case 2:
-            status = FUN_003a2580(stream);
+            status = FUN_003a2580(handle);
             if (status < 0) {
-                window->resetPending = 3;
+                window->requestState = 3;
             }
             break;
         case 3:
             if (window->pendingArgs[1] >= 0) {
-                FUN_003a3c10(stream, 0);
-                FUN_003a37c0(stream, window->pendingArgs[1]);
-                window->resetPending = 4;
+                FUN_003a3c10(handle, 0);
+                FUN_003a37c0(handle, window->pendingArgs[1]);
+                window->requestState = 4;
             } else {
-                window->resetPending = 5;
+                window->requestState = 5;
             }
             break;
         case 4:
-            status = FUN_003a2750(stream);
+            status = FUN_003a2750(handle);
             if (status < 0) {
-                selection = itfMesMng003a3f20(stream);
-                stream = window->pendingArgs[2];
-                if (stream >= 0 && stream < 10) {
-                    FUN_0038d6b0(stream, selection);
+                selection = itfMesMng003a3f20(handle);
+                handle = window->pendingArgs[2];
+                if (handle >= 0 && handle < 10) {
+                    evtSetCutFlag(handle, selection);
                 }
                 window->result = selection;
-                window->resetPending = 5;
+                window->requestState = 5;
             }
             break;
         case 5:
-            if (evtMessageWindowOpenTest(window) != 0 && window->resetPending != 0) {
-                FUN_003a25f0(stream, 0);
-                FUN_003a2a30(stream);
-                FUN_003a3420(stream, 0);
-                FUN_003a3e90(stream, 0x800000);
-                FUN_003a3e90(stream, 0x100000);
-                FUN_003a25f0(stream, 1);
-                window->resetPending = 0;
+            if (evtMessageWindowOpenTest(window) != 0 && window->requestState != 0) {
+                FUN_003a25f0(handle, 0);
+                FUN_003a2a30(handle);
+                FUN_003a3420(handle, 0);
+                FUN_003a3e90(handle, 0x800000);
+                FUN_003a3e90(handle, 0x100000);
+                FUN_003a25f0(handle, 1);
+                window->requestState = 0;
             }
             break;
         }
@@ -365,7 +367,7 @@ s32 evtMessageWindowIsDone(EvtMessageWindow* window)
   if (evtMessageWindowOpenTest(window) == 0) {
     return 1;
   }
-  return window->resetPending == 0;
+  return window->requestState == 0;
 }
 // FUN_0039F710
 s32 evtMessageWindowRecordCount(EvtMessageWindow* window)
@@ -384,22 +386,23 @@ u32 FUN_0039f750(EvtMessageWindow* window, u32 arg)
     return FUN_003a5120(window->handle, arg);
 }
 // FUN_0039F7C0
-void FUN_0039f7c0(EvtMessageWindow* window, u32 hiddenMask)
+void evtMessageWindowSetHiddenMask(EvtMessageWindow* window, u32 hiddenMask)
 {
     if (evtMessageWindowOpenTest(window)) {
         itfMesMng003a3ba0(window->handle, hiddenMask);
     }
 }
 // FUN_0039F800
-s32 FUN_0039f800(EvtMessageWindow* window)
+s32 evtMessageWindowGetResult(EvtMessageWindow* window)
 {
     if (!evtMessageWindowOpenTest(window)) {
         K_Assert("mt_evtMessage.c", 0x173);
     }
     return window->result;
 }
+/* Polls the card-effect texture loads; true when all textures arrived. */
 // FUN_0039F850
-u32 FUN_0039f850(EvtMessageWork* work)
+u32 evtMessageCardTexturesReady(EvtMessageWork* work)
 {
   u32 ready;
   s32 i;
@@ -436,8 +439,9 @@ u32 FUN_0039f850(EvtMessageWork* work)
 /* measured: default nd 12 -> nd 0 with opt_loop_invariants on. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Saves animation speed and enabled state of every scene character / NPC model before the card effect freezes them. */
 // FUN_0039F950
-void FUN_0039f950(EvtMessageWork* work)
+void evtMessageSaveSceneModelStates(EvtMessageWork* work)
 {
     Resrc* nodeA;
     Resrc* nodeB;
@@ -477,7 +481,7 @@ void FUN_0039f950(EvtMessageWork* work)
 }
 #pragma pop
 // FUN_0039FB10
-void FUN_0039fb10(void)
+void evtMessageFreezeSceneModels(void)
 {
   ResrcModelChar* res;
   f32 speed;
@@ -496,6 +500,7 @@ void FUN_0039fb10(void)
   return;
 }
 
+/* Draws the card split in two halves moving apart. */
 // FUN_0039FBD0
 void FUN_0039fbd0(EvtMessageWork* work)
 {
@@ -545,7 +550,7 @@ void FUN_0039fbd0(EvtMessageWork* work)
     uv[2].y = 0.57421875f;
     uv[3].x = 1.0f;
     uv[3].y = 0.06640625f;
-    FUN_003877c0(positions, uv, work->textures[1], &color, 10.0f, 40.0f);
+    evtDrawTexturedQuad2D(positions, uv, work->textures[1], &color, 10.0f, 40.0f);
 
     halfWidth = 127.0f;
     halfWidth /= 2.0f;
@@ -572,13 +577,14 @@ void FUN_0039fbd0(EvtMessageWork* work)
     uv[2].y = 0.63671875f;
     uv[3].x = 1.0f;
     uv[3].y = 0.63671875f;
-    FUN_003877c0(positions, uv, work->textures[1], &color, 9.0f, 40.0f);
+    evtDrawTexturedQuad2D(positions, uv, work->textures[1], &color, 9.0f, 40.0f);
 }
 
 extern RwRGBA sEvtMessageCardColor;
 
+/* Draws one card face with the turning (flip) animation and advances its angle. */
 // FUN_0039FFC0
-void FUN_0039ffc0(EvtMessageWork* work, f32* angle, s32 frame, u32* texture)
+void evtMessageDrawCardFlip(EvtMessageWork* work, f32* angle, s32 frame, u32* texture)
 {
     f32 position[2];
     f32 size[2];
@@ -601,7 +607,7 @@ void FUN_0039ffc0(EvtMessageWork* work, f32* angle, s32 frame, u32* texture)
     uv1[0] = 1.0f;
     uv1[1] = 0.640625f;
     color.a = (u8)(128.0f * (1.0f - flip));
-    FUN_00388000(position, size, uv0, uv1, texture, &color, 4.0f, card->depth, 0);
+    evtDrawTexturedRect2D(position, size, uv0, uv1, texture, &color, 4.0f, card->depth, 0);
     *angle = 1.6363636f * frame;
 }
 /* The card effect's draw task: the screen fade, the card face (the front texture before 90 degrees, the back one after) and the per-card turn animation. */
@@ -630,7 +636,7 @@ void* evtMessageUpdateCardEffDrawProcTask(KwlnTask* task)
         RwRGBA fadeColor = { 0, 0, 0, 255 };
 
         fadeColor.a = card->slide;
-        FUN_00386f70(100.0f, &origin, &screenSize, &fadeColor);
+        evtDrawRect2D(100.0f, &origin, &screenSize, &fadeColor);
         color = card->tint;
         color.a = card->alpha;
         if ((f32)card->splitAngle == 0.0f) {
@@ -643,13 +649,13 @@ void* evtMessageUpdateCardEffDrawProcTask(KwlnTask* task)
                 drawSize.y = 164.0f;
                 position.x = 320.0f - drawSize.x / 2.0f;
                 position.y = 96.0f;
-                FUN_00388000(&position.x, &drawSize.x, &uv0.x, &uv1.x, (u32*)work->textures[0], &color, 5.0f, card->depth, 0);
+                evtDrawTexturedRect2D(&position.x, &drawSize.x, &uv0.x, &uv1.x, (u32*)work->textures[0], &color, 5.0f, card->depth, 0);
             } else {
                 drawSize.x = (f32)(cardWidth * sin(3.1415927f * ((card->angle - 90.0f) / 180.0f)));
                 drawSize.y = 164.0f;
                 position.x = 320.0f - drawSize.x / 2.0f;
                 position.y = 96.0f;
-                FUN_00388000(&position.x, &drawSize.x, &uv0.x, &uv1.x, (u32*)work->textures[1], &color, 5.0f, card->depth, 0);
+                evtDrawTexturedRect2D(&position.x, &drawSize.x, &uv0.x, &uv1.x, (u32*)work->textures[1], &color, 5.0f, card->depth, 0);
             }
             turn = &work->card;
             for (i = 0; i < 1; i++) {
@@ -664,7 +670,7 @@ void* evtMessageUpdateCardEffDrawProcTask(KwlnTask* task)
                     }
                 }
                 if (turn->flipFrame[i] > 0) {
-                    FUN_0039ffc0(work, &turn->flipAngle[i], turn->flipFrame[i], (u32*)work->textures[1]);
+                    evtMessageDrawCardFlip(work, &turn->flipAngle[i], turn->flipFrame[i], (u32*)work->textures[1]);
                 }
             }
         } else {
@@ -737,6 +743,8 @@ void FUN_003a05b0(EvtMessageWork* work, s32 kind)
 /* measured: evtMessageAttachSceneEffect nd 320 -> 0; keep creation and placement slot lookups separate. */
 #pragma push
 #pragma opt_common_subs off
+/* Creates the EPL scene effect for `slot` and attaches it to the scene actor `actorId` of the card effect, then
+ * enables it. */
 // FUN_003A0960
 void evtMessageAttachSceneEffect(EvtMessageWork *work, s32 slot, u16 actorId)
 {
@@ -780,6 +788,7 @@ void evtMessageAttachSceneEffect(EvtMessageWork *work, s32 slot, u16 actorId)
 }
 #pragma pop
 
+/* Runs the card effect's acknowledgement text windows; true when the last one is done. */
 // FUN_003A0B50
 u32 FUN_003a0b50(EvtMessageWork* work)
 {
@@ -807,7 +816,7 @@ u32 FUN_003a0b50(EvtMessageWork* work)
     }
     break;
   case 1:
-    FUN_0039f210(&work->windowB, 1, -1, -1);
+    evtMessageWindowRequest(&work->windowB, 1, -1, -1);
     *phase = 2;
     break;
   case 2:
@@ -816,7 +825,7 @@ u32 FUN_003a0b50(EvtMessageWork* work)
     }
     break;
   case 3:
-    FUN_0039f210(&work->windowB, 2, -1, -1);
+    evtMessageWindowRequest(&work->windowB, 2, -1, -1);
     *phase = 4;
     break;
   case 4:
@@ -825,7 +834,7 @@ u32 FUN_003a0b50(EvtMessageWork* work)
     }
     break;
   case 5:
-    FUN_0039f210(&work->windowB, 3, -1, -1);
+    evtMessageWindowRequest(&work->windowB, 3, -1, -1);
     *phase = 6;
     break;
   case 6:
@@ -834,7 +843,7 @@ u32 FUN_003a0b50(EvtMessageWork* work)
     }
     break;
   case 7:
-    FUN_0039f210(&work->windowB, 4, -1, -1);
+    evtMessageWindowRequest(&work->windowB, 4, -1, -1);
     *phase = 8;
     break;
   case 8:
@@ -843,7 +852,7 @@ u32 FUN_003a0b50(EvtMessageWork* work)
     }
     break;
   case 9:
-    FUN_0039f210(&work->windowB, 5, -1, -1);
+    evtMessageWindowRequest(&work->windowB, 5, -1, -1);
     *phase = 10;
     break;
   case 10:
@@ -853,7 +862,7 @@ u32 FUN_003a0b50(EvtMessageWork* work)
     break;
   case 0xb:
     messageIndex = work->eventNo * 2 + 6;
-    FUN_0039f210(&work->windowB, messageIndex, -1, -1);
+    evtMessageWindowRequest(&work->windowB, messageIndex, -1, -1);
     *phase = 0xc;
     break;
   case 0xc:
@@ -863,7 +872,7 @@ u32 FUN_003a0b50(EvtMessageWork* work)
     break;
   case 0xd:
     messageIndex = work->eventNo * 2 + 7;
-    FUN_0039f210(&work->windowB, messageIndex, -1, -1);
+    evtMessageWindowRequest(&work->windowB, messageIndex, -1, -1);
     *phase = 0xe;
     break;
   case 0xe:

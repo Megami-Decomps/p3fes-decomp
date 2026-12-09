@@ -176,7 +176,7 @@ typedef struct EvtCustomWorkE130
 typedef char EvtCustomWorkE130SizeCheck[(sizeof(EvtCustomWorkE130) == 0x44) ? 1 : -1];
 
 // Work block of the message-box custom event (0x8dc bytes, created by evtCustomEventCreateHanDenwaTask): walks the social links the hero can
-// be caught with and shows each one's invitation lines (FUN_0039a8a0).
+// be caught with and shows each one's invitation lines (evtCustomEventUpdateHanDenwaTask).
 typedef struct EvtCustomWorkB830
 {
     s32 phase;                   // 0x000
@@ -303,7 +303,7 @@ typedef struct EvtModelSlot
     u8 unk_08[4];    // 0x08
 } EvtModelSlot;
 
-// Partial custom-event work layout with the model slot table (FUN_0039e880).
+// Partial custom-event work layout with the model slot table (evtCustomEventAttachModel).
 typedef struct EvtCustomModelWork
 {
     u8 unk_000[0x3b4];

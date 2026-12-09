@@ -496,10 +496,10 @@ differing words of the first broken caller, from `tools/fndiff.py`).
 - `003082f0` `FUN_003082f0` (16 TUs): `FUN_003aec20` nd 7 -> 93
 - `0030b5a0` `datCalcIsDead` (18 TUs): `func_002ce4e0` (Battle/btlAICommand.c) MATCH -> MISMATCH; 40 ! 20000010 b 0x2ce58c 1e000010 b 0x2ce584 // 56 ! 1b004010 beqz $v0, 0x2ce588 19004010 beqz $v0, 0x2ce580 | `func_002cfa40` (Battle/btlAICommand.c) MATCH -> MISMATCH; 40 ! 1f000010 b 0x2cfae8 1d000010 b 0x2cfae0 // 56 ! 1a004010 beqz $v0, 0x2cfae4 18004010 beqz $v0, 0x2cfadc
 - `00321120` `FUN_00321120` (114 TUs): `func_002ba900` (Battle/btlFormation.c) MATCH -> MISMATCH; 44 ! 54009194 lhu $s1, 0x54($a0) 54009294 lhu $s2, 0x54($a0) // 60 ! 2d900000 move $s2, $zero 2d980000 move $s3, $zero
-- `003a25f0` `FUN_003a25f0` (2 TUs): `FUN_0039f410` (Event/mt_evtMessage.c) MATCH -> MISMATCH; 28 ! a900c010 beqz $a2, 0x39f6d4 a500c010 beqz $a2, 0x39f6c4 // 48 ! a4002010 beqz $at, 0x39f6d4 a0002010 beqz $at, 0x39f6c4
+- `003a25f0` `FUN_003a25f0` (2 TUs): `evtMessageWindowUpdate` (Event/mt_evtMessage.c) MATCH -> MISMATCH; 28 ! a900c010 beqz $a2, 0x39f6d4 a500c010 beqz $a2, 0x39f6c4 // 48 ! a4002010 beqz $at, 0x39f6d4 a0002010 beqz $at, 0x39f6c4
 - `003b2c60` `frFontSetTextScale` (15 TUs): `FUN_002024B0` (Main/Battle/Cmd/bcm_main.c) MATCH -> MISMATCH; 172 ! 2d204002 move $a0, $s2 00608044 mtc1 $zero, $f12 // 176 ! 2d280000 move $a1, $zero 2d204002 move $a0, $s2 | `FUN_00203030` (Main/Battle/Cmd/bcm_main.c) MATCH -> MISMATCH; 272 ! 2d200002 move $a0, $s0 00608044 mtc1 $zero, $f12 // 276 ! 2d280000 move $a1, $zero 2d200002 move $a0, $s0 | `FUN_00203410` (Main/Battle/Cmd/bcm_main.c) MATCH -> MISMATCH; 428 ! 2d200002 move $a0, $s0 00608044 mtc1 $zero, $f12 // 432 ! 2d280000 move $a1, $zero 2d200002 move $a0, $s0
 - `003b2cb0` `FUN_003b2cb0` (13 TUs): `K_FldEvent_UpdateDrawCmdTask` (Kosaka/Field/k_event.c) MATCH -> MISMATCH; 8 ! 6043023c lui $v0, 0x4360 00608044 mtc1 $zero, $f12 // 12 ! 00608244 mtc1 $v0, $f12 3c00828c lw $v0, 0x3c($a0) | `FUN_003c6120` (nmCmdList.c) MATCH -> MISMATCH; 72 ! 37000010 b 0x3c6248 36000010 b 0x3c6244 // 104 ! 2f000010 b 0x3c6248 2e000010 b 0x3c6244
-- `003b5d10` `MT_Scene_GetRes` (21 TUs): `FUN_003650c0` (Event/mt_evtMain.c) MATCH -> MISMATCH; 44 ! 0c00c594 lhu $a1, 0xc($a2) 0c00c494 lhu $a0, 0xc($a2) // 56 ! 2418a300 and $v1, $a1, $v1 24188300 and $v1, $a0, $v1
+- `003b5d10` `MT_Scene_GetRes` (21 TUs): `evtUnitUpdateModelAttach` (Event/mt_evtMain.c) MATCH -> MISMATCH; 44 ! 0c00c594 lhu $a1, 0xc($a2) 0c00c494 lhu $a0, 0xc($a2) // 56 ! 2418a300 and $v1, $a1, $v1 24188300 and $v1, $a0, $v1
 - `003b7090` `FUN_003b7090` (13 TUs): `evtCustomEventReleaseRes` (Event/mt_evtCustomEvent.c) MATCH -> MISMATCH; 20 ! 0d000010 b 0x39ebdc 0e000010 b 0x39ebe0 // 36 ! 000c5034 ori $s0, $v0, 0xc00 000c4234 ori $v0, $v0, 0xc00
 - `003c7430` `FUN_003c7430` (22 TUs): `brRewardAnimateCurrentEntry` (Main/Social/sfl_result.c) MATCH -> MISMATCH; 320 ! 3c280200 dsll32 $a1, $v0, 0 2d200000 move $a0, $zero // 324 ! 3e280500 dsrl32 $a1, $a1, 0 2d284000 move $a1, $v0 | `func_001f7030` (Main/Social/sfl_result.c) MATCH -> MISMATCH; 60 ! 3c280200 dsll32 $a1, $v0, 0 2d200000 move $a0, $zero // 64 ! 3e280500 dsrl32 $a1, $a1, 0 2d284000 move $a1, $v0 | `func_001f70d0` (Main/Social/sfl_result.c) MATCH -> MISMATCH; 60 ! 3c280200 dsll32 $a1, $v0, 0 2d200000 move $a0, $zero // 64 ! 3e280500 dsrl32 $a1, $a1, 0 2d284000 move $a1, $v0
 
@@ -651,7 +651,7 @@ listed.
   bodies. `mt_evtMenu.c` keeps `FUN_00318ad0` / `FUN_00318b00` and a local `mdlEffectGetPackedColor`, `mt_sceneFunc.c` a
   local `mdlEffectGetPackedColor(void*, void*)`, until that is decided. The handle side is done: `ResrcEffect::handle`,
   `EvtEventWork::colorHandle` / `packedHandle` and the effect-object helpers are real `void*` / `RwMatrix*`.
-- `mt_evtMenu.c` `FUN_003747a0` reads `res->handle` of a type-10 resource (`ResrcModelFld`, `mdl` at 0x104) through
+- `mt_evtMenu.c` `evtMenuResourcePickDrawRow` reads `res->handle` of a type-10 resource (`ResrcModelFld`, `mdl` at 0x104) through
   `ResrcEffect*`: same offset, wrong struct; it needs a `ResrcModelFld*` view in that branch once `colorHandle` is a `Model*`.
 
 ### Text pointers held as u32 around the font-line creator (003b0970)
@@ -687,7 +687,7 @@ listed.
   `00102100` `H_Cdvd_ArchiveGetFile` (h_cdvd.h, `HCdvd*` handles): 79 units use them with the real types and have dropped their copies. Thirteen units keep
   their own declarations because the callers hold the request handle in an `s32`/`u32` field and the loaded-file pointer in a `u32`, with the size out-parameter
   as a `u8[4]` scratch: mt_evtPMFileReader.c (`dirA`/`dirB`/`dirC`), mt_evtCustomEvent.c (`archive` and `textHandle` fields of the give-task/movie-task works;
-  `streamId` is the loaded BMD pointer passed on to `FUN_0039ec70(EvtMessageWindow*, u32 resource)`, whose `u32` parameter and the `stream` fields are the next
+  `streamId` is the loaded BMD pointer passed on to `evtMessageWindowOpenType0(EvtMessageWindow*, u32 resource)`, whose `u32` parameter and the `stream` fields are the next
   retype), mt_evtCardEffect.c, mt_misc.c, k_fldrc.c, k_unit.c, k_vpad.c, ed_res.c, mt_sceneFunc.c, y_misc.c, y_stparts.c, comuTimerSequence.c, fmGslCont.c.
 
 ### Fold `YajimaVec3` into `RwV3d` (and why the `*(YajimaVec3*)&pos` copies exist)

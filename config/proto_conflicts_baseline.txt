@@ -90,8 +90,6 @@ func_001725a0 | 2
 func_00172750 | 1
 func_00177a40 | 1
 func_0018f0a0 | 1
-func_001a42f0 | 1
-func_001a4510 | 2
 func_001a5aa0 | 2
 func_001a92d0 | 1
 func_001a9330 | 1
@@ -218,6 +216,8 @@ pscModelDraw | 3
 pscModelPanelScale | 2
 pscModelSetSpriteScale | 1
 resrcMngCreateRes | 1
+sdkLboxGetFloatValuePtr | 1
+sdkLboxGetSelectedId | 2
 sdkSndStartStream | 2
 sflCameraInit | 1
 sflCameraInitNode | 1

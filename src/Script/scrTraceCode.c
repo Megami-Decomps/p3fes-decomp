@@ -1224,7 +1224,7 @@ typedef struct {
 
 // W295: the "call-argument setup order" here was fixable: retail loads the lh
 // (arg3) before the stack fills and the lhu (arg1) last - two volatile-ordered
-// temps reproduce it (same lever as FUN_00364470).
+// temps reproduce it (same lever as evtUnitUpdateRotChange).
 
 
 /* W367 pragma probe: opt_common_subs off nd 296 -> 280; on nd 296; object 512/528. */

@@ -68,7 +68,7 @@ struct RuntimeControllerWork
 };
 extern Model* mdlCreateFromPath(u16 type, u16 id, const char* path, u32 readMode);
 extern Model* mdlCreateAndResolvePath(u16 type, u16 id, u32 readMode);
-extern s32 func_001a4510(void* task);
+extern s32 sdkLboxGetSelectedId(void* task);
 static const KWindowEntryDescriptor sVpadMainMenuDescriptors[11] = // 00683e10
 {
     { "CAMERA", 0, 0, 0, 0, 0, 0, 0 },
@@ -101,8 +101,8 @@ s32 AfPackIsActive(RuntimeListNode* node);
 #include "../src/Graphics/Effect/eff_after_geometry.inc"
 #include "Graphics/Effect/eff_after.h"
 void func_001ef340(void* owner);
-FieldRuntimeResourceNode* func_001e2850(void);
-FieldRuntimeTaskNode* func_001e2a20(void);
+FieldRuntimeResourceNode* K_VPad_AllocFieldResourceNode(void);
+FieldRuntimeTaskNode* K_VPad_AllocFieldTaskNode(void);
 extern HCdvd* K_Fldrc_GetFldPacCdvd(void);
 extern char D_007CC348;
 extern char D_007CC350;
@@ -697,11 +697,15 @@ u32 K_VPad_IsRotating(KwlnTask* rotatePcTask)
 }
 
 // FUN_001E1840
-FieldRuntimeLists* func_001e1840(void)
+FieldRuntimeLists* K_VPad_GetFieldEditorNodes(void)
 {
     return &sFieldRuntimeNodes;
 }
 
+/* State machine of the field editor (never ran in the 28 w4 routes): state 0 opens the 11-row ksk list box menu
+ * (CAMERA, CREATE NPC, LIST NPC, CREATE POS, LIST POS, ALL CLEAR, SAVE, EXIT), state 2 starts the tool task of the
+ * chosen row and state 3 waits for it. ALL CLEAR (4) and EXIT (5) ask NO / YES first; SAVE (6, 7) picks a file slot
+ * 0..255 ("SAVEFILE = f%03d_%03d_%03d.FBN") and calls func_001e2bd0. */
 // FUN_001E1850
 void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
 {
@@ -716,7 +720,7 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
         case 0:
             work->menuTask = K_SceneDraw_CreateKskListBoxTask(task, 0x20, 0x20, 2);
             sdkLboxAddDescriptors(work->menuTask, sVpadMainMenuDescriptors, 11);
-            func_001a3bf0(work->menuTask, 1);
+            sdkLboxSetRequest(work->menuTask, 1);
             work->selection = gMtScene->unk_14;
             work->state++;
             break;
@@ -729,16 +733,16 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
             input = gPads[HPAD_PORT_1].btn[0].justPressed;
             if ((input & 0x40) != 0)
             {
-                result = func_001a4510(work->menuTask);
+                result = sdkLboxGetSelectedId(work->menuTask);
                 switch (result)
                 {
                     case 0:
                         work->controllerTask = K_Support_CreateSetFreeCameraProcTask(task, kwlnGetMainCamera());
                         work->noticeTask = K_SceneDraw_CreateKskListBoxTask(task, 0x1ba, 0x38, 2);
                         func_001a3be0(work->noticeTask, 1);
-                        func_001a3f20(work->noticeTask, "FREE CAMERA MODE");
-                        func_001a3bf0(work->noticeTask, 1);
-                        func_001a3bf0(work->menuTask, 0);
+                        sdkLboxAddEntry(work->noticeTask, "FREE CAMERA MODE");
+                        sdkLboxSetRequest(work->noticeTask, 1);
+                        sdkLboxSetRequest(work->menuTask, 0);
                         work->state = 3;
                         break;
 
@@ -749,9 +753,9 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
                         work->controllerTask = K_VPad_CreateCreateNpcTask(task);
                         work->noticeTask = K_SceneDraw_CreateKskListBoxTask(task, 0x256, 0x38, 2);
                         func_001a3be0(work->noticeTask, 1);
-                        func_001a3f20(work->noticeTask, "NPC");
-                        func_001a3bf0(work->noticeTask, 1);
-                        func_001a3bf0(work->menuTask, 0);
+                        sdkLboxAddEntry(work->noticeTask, "NPC");
+                        sdkLboxSetRequest(work->noticeTask, 1);
+                        sdkLboxSetRequest(work->menuTask, 0);
                         work->state = 3;
                         break;
 
@@ -759,9 +763,9 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
                         work->controllerTask = K_VPad_CreateCreateNpcListTask(task);
                         work->noticeTask = K_SceneDraw_CreateKskListBoxTask(task, 0x21a, 0x38, 2);
                         func_001a3be0(work->noticeTask, 1);
-                        func_001a3f20(work->noticeTask, "NPC LIST");
-                        func_001a3bf0(work->noticeTask, 1);
-                        func_001a3bf0(work->menuTask, 0);
+                        sdkLboxAddEntry(work->noticeTask, "NPC LIST");
+                        sdkLboxSetRequest(work->noticeTask, 1);
+                        sdkLboxSetRequest(work->menuTask, 0);
                         work->state = 3;
                         break;
 
@@ -769,9 +773,9 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
                         work->controllerTask = K_FldPosEdit_CreateCreatePosTask(task);
                         work->noticeTask = K_SceneDraw_CreateKskListBoxTask(task, 0x256, 0x38, 2);
                         func_001a3be0(work->noticeTask, 1);
-                        func_001a3f20(work->noticeTask, "POS");
-                        func_001a3bf0(work->noticeTask, 1);
-                        func_001a3bf0(work->menuTask, 0);
+                        sdkLboxAddEntry(work->noticeTask, "POS");
+                        sdkLboxSetRequest(work->noticeTask, 1);
+                        sdkLboxSetRequest(work->menuTask, 0);
                         work->state = 3;
                         break;
 
@@ -779,9 +783,9 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
                         work->controllerTask = K_FldPosEdit_CreateCreateNpcListTask(task);
                         work->noticeTask = K_SceneDraw_CreateKskListBoxTask(task, 0x21a, 0x38, 2);
                         func_001a3be0(work->noticeTask, 1);
-                        func_001a3f20(work->noticeTask, "POS LIST");
-                        func_001a3bf0(work->noticeTask, 1);
-                        func_001a3bf0(work->menuTask, 0);
+                        sdkLboxAddEntry(work->noticeTask, "POS LIST");
+                        sdkLboxSetRequest(work->noticeTask, 1);
+                        sdkLboxSetRequest(work->menuTask, 0);
                         work->state = 3;
                         break;
 
@@ -790,10 +794,10 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
 
                     case 7:
                         work->choiceTask = K_SceneDraw_CreateKskListBoxTask(task, 0x12c, 0xdc, 2);
-                        func_001a3f20(work->choiceTask, &D_007CC300);
-                        func_001a3f20(work->choiceTask, &D_007CC304);
-                        func_001a3bf0(work->choiceTask, 1);
-                        func_001a3bf0(work->menuTask, 0);
+                        sdkLboxAddEntry(work->choiceTask, &D_007CC300);
+                        sdkLboxAddEntry(work->choiceTask, &D_007CC304);
+                        sdkLboxSetRequest(work->choiceTask, 1);
+                        sdkLboxSetRequest(work->menuTask, 0);
                         work->state = 4;
                         break;
 
@@ -801,9 +805,9 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
                         work->choiceTask = K_SceneDraw_CreateKskListBoxTask(task, 0x40, 0x40, 2);
                         sprintf(path, "SAVEFILE = f%03d_%03d_%03d.FBN", gMtScene->fldMajorId,
                                      gMtScene->fldMinorId, work->selection);
-                        func_001a3f20(work->choiceTask, path);
-                        func_001a3bf0(work->choiceTask, 1);
-                        func_001a3bf0(work->menuTask, 0);
+                        sdkLboxAddEntry(work->choiceTask, path);
+                        sdkLboxSetRequest(work->choiceTask, 1);
+                        sdkLboxSetRequest(work->menuTask, 0);
                         work->state = 6;
                         break;
 
@@ -812,10 +816,10 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
 
                     case 10:
                         work->choiceTask = K_SceneDraw_CreateKskListBoxTask(task, 0x12c, 0xdc, 2);
-                        func_001a3f20(work->choiceTask, &D_007CC300);
-                        func_001a3f20(work->choiceTask, &D_007CC304);
-                        func_001a3bf0(work->choiceTask, 1);
-                        func_001a3bf0(work->menuTask, 0);
+                        sdkLboxAddEntry(work->choiceTask, &D_007CC300);
+                        sdkLboxAddEntry(work->choiceTask, &D_007CC304);
+                        sdkLboxSetRequest(work->choiceTask, 1);
+                        sdkLboxSetRequest(work->menuTask, 0);
                         work->state = 5;
                         break;
 
@@ -826,10 +830,10 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
             else if ((input & 0x20) != 0)
             {
                 work->choiceTask = K_SceneDraw_CreateKskListBoxTask(task, 0x12c, 0xdc, 2);
-                func_001a3f20(work->choiceTask, &D_007CC300);
-                func_001a3f20(work->choiceTask, &D_007CC304);
-                func_001a3bf0(work->choiceTask, 1);
-                func_001a3bf0(work->menuTask, 0);
+                sdkLboxAddEntry(work->choiceTask, &D_007CC300);
+                sdkLboxAddEntry(work->choiceTask, &D_007CC304);
+                sdkLboxSetRequest(work->choiceTask, 1);
+                sdkLboxSetRequest(work->menuTask, 0);
                 work->state = 5;
             }
             break;
@@ -837,7 +841,7 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
         case 3:
             if (kwlnTaskExists(work->controllerTask) != 1)
             {
-                func_001a3bf0(work->menuTask, 1);
+                sdkLboxSetRequest(work->menuTask, 1);
                 if (work->noticeTask != NULL)
                 {
                     kwlnTaskDestroyWithHierarchy(work->noticeTask);
@@ -851,7 +855,7 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
             input = gPads[HPAD_PORT_1].btn[0].justPressed;
             if ((input & 0x40) != 0)
             {
-                result = func_001a4510(work->choiceTask);
+                result = sdkLboxGetSelectedId(work->choiceTask);
                 switch (result)
                 {
                     case 0:
@@ -864,13 +868,13 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
                     default:
                         break;
                 }
-                func_001a3bf0(work->menuTask, 1);
+                sdkLboxSetRequest(work->menuTask, 1);
                 kwlnTaskDestroyWithHierarchy(work->choiceTask);
                 work->state = 2;
             }
             else if ((input & 0x20) != 0)
             {
-                func_001a3bf0(work->menuTask, 1);
+                sdkLboxSetRequest(work->menuTask, 1);
                 kwlnTaskDestroyWithHierarchy(work->choiceTask);
                 work->state = 2;
             }
@@ -880,11 +884,11 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
             input = gPads[HPAD_PORT_1].btn[0].justPressed;
             if ((input & 0x40) != 0)
             {
-                result = func_001a4510(work->choiceTask);
+                result = sdkLboxGetSelectedId(work->choiceTask);
                 switch (result)
                 {
                     case 0:
-                        func_001a3bf0(work->menuTask, 1);
+                        sdkLboxSetRequest(work->menuTask, 1);
                         kwlnTaskDestroyWithHierarchy(work->choiceTask);
                         work->state = 2;
                         break;
@@ -897,7 +901,7 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
             }
             else if ((input & 0x20) != 0)
             {
-                func_001a3bf0(work->menuTask, 1);
+                sdkLboxSetRequest(work->menuTask, 1);
                 kwlnTaskDestroyWithHierarchy(work->choiceTask);
                 work->state = 2;
             }
@@ -914,7 +918,7 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
                 }
                 sprintf(path, "SAVEFILE = f%03d_%03d_%03d.FBN", gMtScene->fldMajorId,
                              gMtScene->fldMinorId, work->selection);
-                strcpy(func_001a4010(work->choiceTask, 0), path);
+                strcpy(sdkLboxGetEntryName(work->choiceTask, 0), path);
             }
             else if ((input & 0x6000) != 0)
             {
@@ -925,7 +929,7 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
                 }
                 sprintf(path, "SAVEFILE = f%03d_%03d_%03d.FBN", gMtScene->fldMajorId,
                              gMtScene->fldMinorId, work->selection);
-                strcpy(func_001a4010(work->choiceTask, 0), path);
+                strcpy(sdkLboxGetEntryName(work->choiceTask, 0), path);
             }
             else if ((input & 0x0a) != 0)
             {
@@ -936,7 +940,7 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
                 }
                 sprintf(path, "SAVEFILE = f%03d_%03d_%03d.FBN", gMtScene->fldMajorId,
                              gMtScene->fldMinorId, work->selection);
-                strcpy(func_001a4010(work->choiceTask, 0), path);
+                strcpy(sdkLboxGetEntryName(work->choiceTask, 0), path);
             }
             else if ((input & 0x05) != 0)
             {
@@ -947,7 +951,7 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
                 }
                 sprintf(path, "SAVEFILE = f%03d_%03d_%03d.FBN", gMtScene->fldMajorId,
                              gMtScene->fldMinorId, work->selection);
-                strcpy(func_001a4010(work->choiceTask, 0), path);
+                strcpy(sdkLboxGetEntryName(work->choiceTask, 0), path);
             }
 
             input = gPads[HPAD_PORT_1].btn[0].justPressed;
@@ -955,14 +959,14 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
             {
                 kwlnTaskDestroyWithHierarchy(work->choiceTask);
                 work->choiceTask = K_SceneDraw_CreateKskListBoxTask(task, 0x12c, 0xdc, 2);
-                func_001a3f20(work->choiceTask, &D_007CC300);
-                func_001a3f20(work->choiceTask, &D_007CC304);
-                func_001a3bf0(work->choiceTask, 1);
+                sdkLboxAddEntry(work->choiceTask, &D_007CC300);
+                sdkLboxAddEntry(work->choiceTask, &D_007CC304);
+                sdkLboxSetRequest(work->choiceTask, 1);
                 work->state = 7;
             }
             else if ((input & 0x20) != 0)
             {
-                func_001a3bf0(work->menuTask, 1);
+                sdkLboxSetRequest(work->menuTask, 1);
                 kwlnTaskDestroyWithHierarchy(work->choiceTask);
                 work->state = 2;
             }
@@ -972,7 +976,7 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
             input = gPads[HPAD_PORT_1].btn[0].justPressed;
             if ((input & 0x40) != 0)
             {
-                result = func_001a4510(work->choiceTask);
+                result = sdkLboxGetSelectedId(work->choiceTask);
                 switch (result)
                 {
                     case 0:
@@ -990,13 +994,13 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
                     default:
                         break;
                 }
-                func_001a3bf0(work->menuTask, 1);
+                sdkLboxSetRequest(work->menuTask, 1);
                 kwlnTaskDestroyWithHierarchy(work->choiceTask);
                 work->state = 2;
             }
             else if ((input & 0x20) != 0)
             {
-                func_001a3bf0(work->menuTask, 1);
+                sdkLboxSetRequest(work->menuTask, 1);
                 kwlnTaskDestroyWithHierarchy(work->choiceTask);
                 work->state = 2;
             }
@@ -1020,6 +1024,8 @@ void K_VPad_DestroyFieldEditorTask(KwlnTask* task)
     RwFree(task->workData);
 }
 
+/* Creates the "field editor" task when a scene with a field is loaded (gMtScene->resManager set, fldMajorId != -1)
+ * and fills the editor's node lists from it (K_VPad_BuildFieldEditorNodes). */
 // FUN_001E2370. Create the field-transition task when scene state permits.
 KwlnTask* K_VPad_CreateFieldEditorTask(KwlnTask* parent)
 {
@@ -1037,15 +1043,16 @@ KwlnTask* K_VPad_CreateFieldEditorTask(KwlnTask* parent)
         return NULL;
     }
     task = kwlnTaskCreateWithAutoPriority(parent, 10, "field editor", K_VPad_UpdateFieldEditorTask, K_VPad_DestroyFieldEditorTask, work);
-    func_001e2430();
+    K_VPad_BuildFieldEditorNodes();
     return task;
 }
 
-/* measured: func_001e2430 edits 14 -> 6 with opt_propagation off */
+/* measured: K_VPad_BuildFieldEditorNodes edits 14 -> 6 with opt_propagation off */
 #pragma push
 #pragma opt_propagation off
+/* Fills the field editor's node lists from the scene's loaded NPC and position resources. */
 // FUN_001E2430
-void func_001e2430(void)
+void K_VPad_BuildFieldEditorNodes(void)
 {
     ResrcModelNpc* npc;
     Resrc* resource;
@@ -1058,12 +1065,12 @@ void func_001e2430(void)
     resource = MT_Scene_GetResListHead(8);
     while (npc != NULL)
     {
-        node = func_001e2850();
+        node = K_VPad_AllocFieldResourceNode();
         node->resource = npc->mdl;
         node->resourceId = npc->base.resTypeId;
-        node->areaId = npc->mdl->type;
-        node->roomId = npc->mdl->id;
-        node->angle = K_FldFrame_CtlGetSphereCollisRadius(npc->collisCtlTask);
+        node->modelMajorId = npc->mdl->type;
+        node->modelMinorId = npc->mdl->id;
+        node->collisionRadius = K_FldFrame_CtlGetSphereCollisRadius(npc->collisCtlTask);
         if (npc->base.flags & 0x80000000)
         {
             node->flags |= 1;
@@ -1076,13 +1083,13 @@ void func_001e2430(void)
         node->value = npc->fieldValue;
         node->sourceType = npc->sourceType;
         node->matrix = *mdlGetMatrix(npc->mdl);
-        node->state = func_0019c300(npc->renderTexShadowTask);
-        node->scale = func_0019c490(npc->renderTexShadowTask);
+        node->shadowType = func_0019c300(npc->renderTexShadowTask);
+        node->shadowRadius = func_0019c490(npc->renderTexShadowTask);
         npc = (ResrcModelNpc*)npc->base.next;
     }
     while (resource != NULL)
     {
-        taskNode = func_001e2a20();
+        taskNode = K_VPad_AllocFieldTaskNode();
         {
             RwV3d xAxis = {1.0f, 0.0f, 0.0f};
             RwV3d yAxis = {0.0f, 1.0f, 0.0f};
@@ -1121,7 +1128,7 @@ void func_001e2430(void)
 #pragma pop
 
 // FUN_001E2810. Find a loaded field resource by its 16-bit identifier.
-FieldRuntimeResourceNode* func_001e2810(u32 resourceId)
+FieldRuntimeResourceNode* K_VPad_FindFieldResourceNode(u32 resourceId)
 {
     FieldRuntimeResourceNode* node;
 
@@ -1139,7 +1146,7 @@ FieldRuntimeResourceNode* func_001e2810(u32 resourceId)
 }
 
 // FUN_001E2850. Allocate and prepend a field resource node.
-FieldRuntimeResourceNode* func_001e2850(void)
+FieldRuntimeResourceNode* K_VPad_AllocFieldResourceNode(void)
 {
     FieldRuntimeResourceNode* node;
 
@@ -1154,7 +1161,7 @@ FieldRuntimeResourceNode* func_001e2850(void)
 }
 
 // FUN_001E28A0. Unlink and release a field resource node.
-void func_001e28a0(FieldRuntimeResourceNode* node, s32 releaseResource)
+void K_VPad_FreeFieldResourceNode(FieldRuntimeResourceNode* node, s32 releaseResource)
 {
     if (releaseResource == 1)
     {
@@ -1175,6 +1182,7 @@ void func_001e28a0(FieldRuntimeResourceNode* node, s32 releaseResource)
     RwFree(node);
 }
 
+/* Clears the list of placed NPC nodes (with or without releasing their resources). */
 // FUN_001E2930
 void func_001e2930(s32 enabled)
 {
@@ -1205,7 +1213,7 @@ void func_001e2930(s32 enabled)
 }
 
 // FUN_001E29E0. Find a field task by its 16-bit resource identifier.
-FieldRuntimeTaskNode* func_001e29e0(u32 resourceId)
+FieldRuntimeTaskNode* K_VPad_FindFieldTaskNode(u32 resourceId)
 {
     FieldRuntimeTaskNode* node;
 
@@ -1223,7 +1231,7 @@ FieldRuntimeTaskNode* func_001e29e0(u32 resourceId)
 }
 
 // FUN_001E2A20. Allocate and prepend a field task node.
-FieldRuntimeTaskNode* func_001e2a20(void)
+FieldRuntimeTaskNode* K_VPad_AllocFieldTaskNode(void)
 {
     FieldRuntimeTaskNode* node;
 
@@ -1238,7 +1246,7 @@ FieldRuntimeTaskNode* func_001e2a20(void)
 }
 
 // FUN_001E2A70. Unlink and release a field task node.
-void func_001e2a70(FieldRuntimeTaskNode* node, s32 releaseResource)
+void K_VPad_FreeFieldTaskNode(FieldRuntimeTaskNode* node, s32 releaseResource)
 {
     if (releaseResource == 1)
     {
@@ -1260,6 +1268,7 @@ void func_001e2a70(FieldRuntimeTaskNode* node, s32 releaseResource)
     RwFree(node);
 }
 
+/* Clears the list of placed position nodes. */
 // FUN_001E2B10
 void func_001e2b10(s32 enabled)
 {
@@ -1290,6 +1299,8 @@ void func_001e2b10(s32 enabled)
     }
 }
 
+/* SAVE entry of the field editor: serialises the placed NPC and position nodes (FBN record layout) and reports
+ * success. */
 // FUN_001E2BD0. Serialize and release the active field-transition lists.
 s32 func_001e2bd0(void)
 {
@@ -1313,9 +1324,9 @@ s32 func_001e2bd0(void)
     s32 firstCount;
     s32 secondCount;
 
-    heads = func_001e1840();
+    heads = K_VPad_GetFieldEditorNodes();
     first = heads->resources;
-    heads = func_001e1840();
+    heads = K_VPad_GetFieldEditorNodes();
     initialSecond = heads->tasks;
     if (D_007CE2C0 == 1)
     {
@@ -1352,7 +1363,7 @@ s32 func_001e2bd0(void)
     header->secondSize = sizeof(FieldRuntimeTaskNode);
     output = (u8*)(header + 1);
 
-    heads = func_001e1840();
+    heads = K_VPad_GetFieldEditorNodes();
     first = heads->resources;
     while (first != NULL)
     {
@@ -1360,7 +1371,7 @@ s32 func_001e2bd0(void)
         output += sizeof(FieldRuntimeResourceNode);
         first = first->next;
     }
-    heads = func_001e1840();
+    heads = K_VPad_GetFieldEditorNodes();
     second = heads->tasks;
     while (second != NULL)
     {
@@ -1375,7 +1386,7 @@ s32 func_001e2bd0(void)
 
 /* The list entry's value slot: an int for the numeric entries, a 16-bit resource id for the "RESID" entry, a node
  * pointer in the list editors; each use says which. */
-extern void func_001a4380(KwlnTask* task, s32 id);
+extern void sdkLboxRemoveEntry(KwlnTask* task, s32 id);
 extern void func_001a0dc0(u16 resourceId, s32 value);
 extern void K_FldFrame_CtlSetPosition(KwlnTask* collisCtlTask, const RwV3d* position);
 extern void func_0019c320(KwlnTask* renderTexTask, f32 radius);
@@ -1408,22 +1419,22 @@ typedef struct FieldNpcPlaceWork
     void* windowTask;        // 0x04
     void* confirmTask;       // 0x08
     s32 count;               // 0x0c
-    u16 areaId;              // 0x10
-    u16 roomId;              // 0x12
+    u16 modelMajorId;              // 0x10
+    u16 modelMinorId;              // 0x12
     u16 resourceId;          // 0x14
     u8 type;                 // 0x16
     u8 flags;                // 0x17
-    f32 radius;              // 0x18
+    f32 collisionRadius;              // 0x18
     u32 value;               // 0x1c
-    u8 shadow;               // 0x20
+    u8 shadowType;               // 0x20
     u8 sourceType;           // 0x21
-    f32 scale;               // 0x24
+    f32 shadowRadius;               // 0x24
     Model* model;            // 0x28
     KwlnTask* collisCtlTask; // 0x2c
 } FieldNpcPlaceWork;
 void* K_VPad_UpdateCreateNpcTask(KwlnTask* task);
 // FUN_001E3F10
-/* NPC placement editor: STATIC (area / room / radius / shadow / scale entered in a list window) or VIRTUAL
+/* NPC placement editor: STATIC (model major / minor id, collision radius, shadow type and shadow radius entered in a list window) or VIRTUAL
  * (field/editor.RMD), loads the model, creates the NPC resource 1000 units ahead of the camera, moves it with the
  * pad through its collision controller and registers it as a placed resource node. The record and the scene
  * resource take the type and value in one assignment each (one load, two stores: 0x001e49b4, 0x001e4a08). */
@@ -1438,28 +1449,28 @@ void* K_VPad_UpdateCreateNpcTask(KwlnTask* task)
     {
     case 0:
         work->windowTask = K_SceneDraw_CreateKskListBoxTask(task, 290, 220, 2);
-        func_001a3f20(work->windowTask, "STATIC");
-        func_001a3f20(work->windowTask, "VIRTUAL");
-        func_001a3bf0(work->windowTask, 1);
+        sdkLboxAddEntry(work->windowTask, "STATIC");
+        sdkLboxAddEntry(work->windowTask, "VIRTUAL");
+        sdkLboxSetRequest(work->windowTask, 1);
         work->state++;
         break;
     case 1:
         if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS)
         {
-            switch (func_001a4510(work->windowTask))
+            switch (sdkLboxGetSelectedId(work->windowTask))
             {
             case 0:
                 kwlnTaskDestroyWithHierarchy(work->windowTask);
                 work->windowTask = K_SceneDraw_CreateKskListBoxTask(task, 0x20, 0x20, 2);
                 sdkLboxAddDescriptors(work->windowTask, sVpadNpcCreateDescriptors, 8);
-                func_001a3bf0(work->windowTask, 1);
+                sdkLboxSetRequest(work->windowTask, 1);
                 work->state = 2;
                 break;
             case 1:
                 kwlnTaskDestroyWithHierarchy(work->windowTask);
                 work->windowTask = K_SceneDraw_CreateKskListBoxTask(task, 0x20, 0x20, 2);
                 sdkLboxAddDescriptors(work->windowTask, sVpadPosCreateDescriptors, 2);
-                func_001a3bf0(work->windowTask, 1);
+                sdkLboxSetRequest(work->windowTask, 1);
                 work->state = 3;
                 break;
             }
@@ -1472,15 +1483,15 @@ void* K_VPad_UpdateCreateNpcTask(KwlnTask* task)
     case 2:
         if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS)
         {
-            switch (func_001a4510(work->windowTask))
+            switch (sdkLboxGetSelectedId(work->windowTask))
             {
             case 7:
                 id = *(u16*)sdkLboxGetValuePtr(work->windowTask, 0);
-                work->areaId = *(s32*)sdkLboxGetValuePtr(work->windowTask, 1);
-                work->roomId = *(s32*)sdkLboxGetValuePtr(work->windowTask, 2);
-                work->radius = (f32)*(s32*)sdkLboxGetValuePtr(work->windowTask, 4);
-                work->shadow = *(s32*)sdkLboxGetValuePtr(work->windowTask, 5);
-                work->scale = (f32)*(s32*)sdkLboxGetValuePtr(work->windowTask, 6);
+                work->modelMajorId = *(s32*)sdkLboxGetValuePtr(work->windowTask, 1);
+                work->modelMinorId = *(s32*)sdkLboxGetValuePtr(work->windowTask, 2);
+                work->collisionRadius = (f32)*(s32*)sdkLboxGetValuePtr(work->windowTask, 4);
+                work->shadowType = *(s32*)sdkLboxGetValuePtr(work->windowTask, 5);
+                work->shadowRadius = (f32)*(s32*)sdkLboxGetValuePtr(work->windowTask, 6);
                 work->sourceType = 0;
                 if (*(s32*)sdkLboxGetValuePtr(work->windowTask, 3) == 1)
                 {
@@ -1491,13 +1502,13 @@ void* K_VPad_UpdateCreateNpcTask(KwlnTask* task)
                     work->flags &= ~1;
                 }
                 key = RESRC_MAKE_TYPEID(id, RESRC_TYPE_MODELNPC);
-                if (func_001e2810(key) != NULL)
+                if (K_VPad_FindFieldResourceNode(key) != NULL)
                 {
                     func_001a1540((s32)task, 0, 0xb4, "already exist resource ID");
                 }
                 else
                 {
-                    work->model = mdlCreateAndResolvePath(work->areaId, work->roomId, 0);
+                    work->model = mdlCreateAndResolvePath(work->modelMajorId, work->modelMinorId, 0);
                     work->state = 4;
                 }
                 break;
@@ -1511,18 +1522,18 @@ void* K_VPad_UpdateCreateNpcTask(KwlnTask* task)
     case 3:
         if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS)
         {
-            switch (func_001a4510(work->windowTask))
+            switch (sdkLboxGetSelectedId(work->windowTask))
             {
             case 1:
                 id = *(u16*)sdkLboxGetValuePtr(work->windowTask, 0);
-                work->areaId = 4;
-                work->roomId = 0xffff;
-                work->radius = 30.0f;
-                work->shadow = 3;
-                work->scale = 60.0f;
+                work->modelMajorId = 4;
+                work->modelMinorId = 0xffff;
+                work->collisionRadius = 30.0f;
+                work->shadowType = 3;
+                work->shadowRadius = 60.0f;
                 work->sourceType = 1;
                 key = RESRC_MAKE_TYPEID(id, RESRC_TYPE_MODELNPC);
-                if (func_001e2810(key) != NULL)
+                if (K_VPad_FindFieldResourceNode(key) != NULL)
                 {
                     func_001a1540((s32)task, 0, 0xb4, "already exist resource ID");
                 }
@@ -1547,10 +1558,10 @@ void* K_VPad_UpdateCreateNpcTask(KwlnTask* task)
             RwV3d position;
             RwV3d ahead;
 
-            work->resourceId = MT_Scene_CreateResModelNpc(id, work->shadow, work->model);
+            work->resourceId = MT_Scene_CreateResModelNpc(id, work->shadowType, work->model);
             func_001a0dc0(work->resourceId, 1);
             work->collisCtlTask = ((ResrcModelNpc*)MT_Scene_GetRes(work->resourceId))->collisCtlTask;
-            K_FldFrame_CtlSetSphereCollisRadius(work->collisCtlTask, work->radius);
+            K_FldFrame_CtlSetSphereCollisRadius(work->collisCtlTask, work->collisionRadius);
             K_FldFrame_CtlSetFlags(work->collisCtlTask, 0x80000000);
             kwlnTaskDestroyWithHierarchy(work->windowTask);
             ltm = RwFrameGetLTM(((RwObject*)kwlnGetMainCamera())->parent);
@@ -1658,13 +1669,13 @@ void* K_VPad_UpdateCreateNpcTask(KwlnTask* task)
             ResrcModelNpc* resource;
             RwV3d rotation;
 
-            placed = func_001e2850();
+            placed = K_VPad_AllocFieldResourceNode();
             resource = (ResrcModelNpc*)MT_Scene_GetRes(work->resourceId);
             placed->resource = work->model;
             placed->resourceId = work->resourceId;
-            placed->areaId = work->areaId;
-            placed->roomId = work->roomId;
-            placed->angle = work->radius;
+            placed->modelMajorId = work->modelMajorId;
+            placed->modelMinorId = work->modelMinorId;
+            placed->collisionRadius = work->collisionRadius;
             /* One value into two records: retail loads work->type once and stores twice (0x001e49b4). */
             resource->fieldType = placed->type = work->type;
             placed->flags = work->flags;
@@ -1679,9 +1690,9 @@ void* K_VPad_UpdateCreateNpcTask(KwlnTask* task)
             }
             resource->fieldValue = placed->value = work->value;
             placed->matrix = *mdlGetMatrix(work->model);
-            placed->state = work->shadow;
-            placed->scale = work->scale;
-            func_0019c320(resource->renderTexShadowTask, work->scale);
+            placed->shadowType = work->shadowType;
+            placed->shadowRadius = work->shadowRadius;
+            func_0019c320(resource->renderTexShadowTask, work->shadowRadius);
             rotation.x = KDraw_MatrixPitchDeg(&placed->matrix);
             rotation.y = KDraw_MatrixYawDeg(&placed->matrix);
             rotation.z = KDraw_MatrixRollDeg(&placed->matrix);
@@ -1737,13 +1748,13 @@ void* K_VPad_UpdateCreateNpcListTask(KwlnTask* task)
     switch (work->state)
     {
     case 0:
-        node = func_001e1840()->resources;
+        node = K_VPad_GetFieldEditorNodes()->resources;
         work->count = 0;
         work->windowTask = K_SceneDraw_CreateKskListBoxTask(task, 0x20, 0x20, 2);
         while (node != NULL)
         {
-            sprintf(name, "ResID=%04d Major=%d Minor=%03d", node->resourceId & 0x3ff, node->areaId, node->roomId);
-            *(FieldRuntimeResourceNode**)sdkLboxGetValuePtr(work->windowTask, func_001a3f20(work->windowTask, name)) = node;
+            sprintf(name, "ResID=%04d Major=%d Minor=%03d", node->resourceId & 0x3ff, node->modelMajorId, node->modelMinorId);
+            *(FieldRuntimeResourceNode**)sdkLboxGetValuePtr(work->windowTask, sdkLboxAddEntry(work->windowTask, name)) = node;
             work->count++;
             node = node->next;
         }
@@ -1754,7 +1765,7 @@ void* K_VPad_UpdateCreateNpcListTask(KwlnTask* task)
         }
         else
         {
-            func_001a3bf0(work->windowTask, 1);
+            sdkLboxSetRequest(work->windowTask, 1);
             work->state++;
         }
         break;
@@ -1767,21 +1778,21 @@ void* K_VPad_UpdateCreateNpcListTask(KwlnTask* task)
             entry = *(FieldRuntimeResourceNode**)sdkLboxGetValuePtr(work->windowTask, i);
             K_FldFrame_CtlClearFlags(((ResrcModelNpc*)MT_Scene_GetRes(entry->resourceId))->collisCtlTask, 0x80000000);
         }
-        node = *(FieldRuntimeResourceNode**)sdkLboxGetValuePtr(work->windowTask, func_001a4510(work->windowTask));
+        node = *(FieldRuntimeResourceNode**)sdkLboxGetValuePtr(work->windowTask, sdkLboxGetSelectedId(work->windowTask));
         K_FldFrame_CtlSetFlags(((ResrcModelNpc*)MT_Scene_GetRes(node->resourceId))->collisCtlTask, 0x80000000);
         if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS)
         {
             kwlnTaskDestroyWithHierarchy(work->windowTask);
             work->model = node->resource;
             work->resourceId = node->resourceId;
-            work->areaId = node->areaId;
-            work->roomId = node->roomId;
-            work->radius = node->angle;
+            work->modelMajorId = node->modelMajorId;
+            work->modelMinorId = node->modelMinorId;
+            work->collisionRadius = node->collisionRadius;
             work->flags = node->flags;
             work->type = node->type;
             work->value = node->value;
-            work->shadow = node->state;
-            work->scale = node->scale;
+            work->shadowType = node->shadowType;
+            work->shadowRadius = node->shadowRadius;
             resource = (ResrcModelNpc*)MT_Scene_GetRes(work->resourceId);
             work->collisCtlTask = resource->collisCtlTask;
             K_FldFrame_CtlSetFlags(work->collisCtlTask, 0x80000000);
@@ -1795,9 +1806,9 @@ void* K_VPad_UpdateCreateNpcListTask(KwlnTask* task)
             }
             work->windowTask = K_SceneDraw_CreateKskListBoxTask(task, 0x20, 0x20, 2);
             sdkLboxAddDescriptors(work->windowTask, sVpadNpcCreateDescriptors, 8);
-            *(s32*)sdkLboxGetValuePtr(work->windowTask, 4) = (s32)work->radius;
-            *(s32*)sdkLboxGetValuePtr(work->windowTask, 5) = work->shadow;
-            *(s32*)sdkLboxGetValuePtr(work->windowTask, 6) = (s32)work->scale;
+            *(s32*)sdkLboxGetValuePtr(work->windowTask, 4) = (s32)work->collisionRadius;
+            *(s32*)sdkLboxGetValuePtr(work->windowTask, 5) = work->shadowType;
+            *(s32*)sdkLboxGetValuePtr(work->windowTask, 6) = (s32)work->shadowRadius;
             if (work->flags & 1)
             {
                 *(s32*)sdkLboxGetValuePtr(work->windowTask, 3) = 1;
@@ -1806,13 +1817,13 @@ void* K_VPad_UpdateCreateNpcListTask(KwlnTask* task)
             {
                 *(s32*)sdkLboxGetValuePtr(work->windowTask, 3) = 0;
             }
-            func_001a4380(work->windowTask, 1);
-            func_001a4380(work->windowTask, 2);
-            func_001a4380(work->windowTask, 0);
-            func_001a4380(work->windowTask, 7);
-            func_001a3f20(work->windowTask, "MOVE NPC");
-            func_001a3f20(work->windowTask, "DELETE NPC");
-            func_001a3bf0(work->windowTask, 1);
+            sdkLboxRemoveEntry(work->windowTask, 1);
+            sdkLboxRemoveEntry(work->windowTask, 2);
+            sdkLboxRemoveEntry(work->windowTask, 0);
+            sdkLboxRemoveEntry(work->windowTask, 7);
+            sdkLboxAddEntry(work->windowTask, "MOVE NPC");
+            sdkLboxAddEntry(work->windowTask, "DELETE NPC");
+            sdkLboxSetRequest(work->windowTask, 1);
             work->state++;
         }
         else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE)
@@ -1826,10 +1837,10 @@ void* K_VPad_UpdateCreateNpcListTask(KwlnTask* task)
         work->state++;
         break;
     case 3:
-        work->radius = (f32)*(s32*)sdkLboxGetValuePtr(work->windowTask, 4);
-        K_FldFrame_CtlSetSphereCollisRadius(work->collisCtlTask, work->radius);
-        work->shadow = *(s32*)sdkLboxGetValuePtr(work->windowTask, 5);
-        work->scale = (f32)*(s32*)sdkLboxGetValuePtr(work->windowTask, 6);
+        work->collisionRadius = (f32)*(s32*)sdkLboxGetValuePtr(work->windowTask, 4);
+        K_FldFrame_CtlSetSphereCollisRadius(work->collisCtlTask, work->collisionRadius);
+        work->shadowType = *(s32*)sdkLboxGetValuePtr(work->windowTask, 5);
+        work->shadowRadius = (f32)*(s32*)sdkLboxGetValuePtr(work->windowTask, 6);
         if (*(s32*)sdkLboxGetValuePtr(work->windowTask, 3) == 1)
         {
             work->flags |= 1;
@@ -1840,18 +1851,18 @@ void* K_VPad_UpdateCreateNpcListTask(KwlnTask* task)
         }
         if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS)
         {
-            switch (func_001a4510(work->windowTask))
+            switch (sdkLboxGetSelectedId(work->windowTask))
             {
             case 8:
-                func_001a3bf0(work->windowTask, 0);
+                sdkLboxSetRequest(work->windowTask, 0);
                 work->state++;
                 break;
             case 9:
                 work->confirmTask = K_SceneDraw_CreateKskListBoxTask(task, 300, 220, 2);
-                func_001a3f20(work->confirmTask, "NO");
-                func_001a3f20(work->confirmTask, "YES");
-                func_001a3bf0(work->confirmTask, 1);
-                func_001a3bf0(work->windowTask, 0);
+                sdkLboxAddEntry(work->confirmTask, "NO");
+                sdkLboxAddEntry(work->confirmTask, "YES");
+                sdkLboxSetRequest(work->confirmTask, 1);
+                sdkLboxSetRequest(work->windowTask, 0);
                 work->state = 5;
                 break;
             }
@@ -1860,10 +1871,10 @@ void* K_VPad_UpdateCreateNpcListTask(KwlnTask* task)
         {
             RwV3d rotation;
 
-            node = func_001e2810(work->resourceId);
+            node = K_VPad_FindFieldResourceNode(work->resourceId);
             resource = (ResrcModelNpc*)MT_Scene_GetRes(work->resourceId);
             node->matrix = *mdlGetMatrix(work->model);
-            node->angle = work->radius;
+            node->collisionRadius = work->collisionRadius;
             node->flags = work->flags;
             if (node->flags & 1)
             {
@@ -1877,9 +1888,9 @@ void* K_VPad_UpdateCreateNpcListTask(KwlnTask* task)
             resource->fieldType = node->type = work->type;
             resource->fieldValue = node->value = work->value;
             MT_Scene_SetResPlacement(node->resourceId, &node->matrix.pos, &rotation);
-            node->state = work->shadow;
-            node->scale = work->scale;
-            func_0019c320(resource->renderTexShadowTask, work->scale);
+            node->shadowType = work->shadowType;
+            node->shadowRadius = work->shadowRadius;
+            func_0019c320(resource->renderTexShadowTask, work->shadowRadius);
             rotation.x = KDraw_MatrixPitchDeg(&node->matrix);
             rotation.y = KDraw_MatrixYawDeg(&node->matrix);
             rotation.z = KDraw_MatrixRollDeg(&node->matrix);
@@ -1973,7 +1984,7 @@ void* K_VPad_UpdateCreateNpcListTask(KwlnTask* task)
         }
         else if (gPads[HPAD_PORT_1].btn[0].justPressed & (HPAD_BTN_CROSS | HPAD_BTN_CIRCLE))
         {
-            func_001a3bf0(work->windowTask, 1);
+            sdkLboxSetRequest(work->windowTask, 1);
             work->state = 3;
         }
         break;
@@ -1981,14 +1992,14 @@ void* K_VPad_UpdateCreateNpcListTask(KwlnTask* task)
     case 5:
         if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS)
         {
-            switch (func_001a4510(work->confirmTask))
+            switch (sdkLboxGetSelectedId(work->confirmTask))
             {
             case 0:
-                func_001a3bf0(work->windowTask, 1);
+                sdkLboxSetRequest(work->windowTask, 1);
                 work->state = 3;
                 break;
             case 1:
-                func_001e28a0(func_001e2810(work->resourceId), 1);
+                K_VPad_FreeFieldResourceNode(K_VPad_FindFieldResourceNode(work->resourceId), 1);
                 kwlnTaskDestroyWithHierarchy(work->windowTask);
                 work->state = 0;
                 break;
@@ -2490,6 +2501,8 @@ void func_001e7720(void)
     sImageDumpIndex++;
 }
 
+/* Creates the screen-space quad set (and its render manager) a ksk window / list box draws its borders, fill and
+ * cursor bar with. */
 // FUN_001E78C0. Build the field quad geometry and attach its render manager.
 void* func_001e78c0(s32 count, u32 flags)
 {
@@ -2566,6 +2579,7 @@ void func_001e7aa0(RuntimeWork* work, s32 index, void* data)
 /* measured: func_001e7b10 nd 120 -> 0 with opt_loop_invariants on. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Converts the four pixel-space corners of a quad to camera-space coordinates at a given depth. */
 // FUN_001E7B10
 void func_001e7b10(RwV3d* vertices, f32 scale)
 {

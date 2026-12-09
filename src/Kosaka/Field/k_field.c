@@ -174,7 +174,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
     switch (work->state)
     {
         case 0:
-            if (func_00398060(work->sceneResource) != 0)
+            if (evtPMFileReaderIsReady(work->sceneResource) != 0)
             {
                 if (func_00398140(work->sceneResource, &eventMajorId, &eventMinorId, &eventSetupId,
                                   &eventAltMinorId) == 1)
@@ -325,7 +325,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                 func_001aa1b0();
                 nowLoadingRequestFadeOut(work->nowLoadingTask);
                 work->nowLoadingTask = 0;
-                work->transitionTask = func_0036f3b0(fldRootTask, work->sceneResource);
+                work->transitionTask = evtEventViewerCreateTask(fldRootTask, work->sceneResource);
                 work->state = 14;
             }
             else
@@ -531,7 +531,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             {
                 break;
             }
-            if (func_0036f480() == 0)
+            if (evtMainIsKeyfreeSet() == 0)
             {
                 work->state = 0x12;
             }
@@ -541,7 +541,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                 func_001aa1b0();
                 func_0017f8d0();
                 scrAllReleaseScript();
-                work->archiveId = func_0036f4c0();
+                work->archiveId = evtMainGetKeyfreeStartPos();
                 K_FldUnit_CreatePcUnits(work->archiveId);
                 func_001d70a0();
                 if (work->majorId < 200)
@@ -684,7 +684,7 @@ KwlnTask* func_001ba5f0(KwlnTask* parentTask, u16 majorId, u16 minorId,
     sField.rootTask = fldRootTask;
     if (eventId >= 1)
     {
-        workData->sceneResource = FUN_00397ec0(eventId, variantId, subVariantId, useAllocatedTables);
+        workData->sceneResource = evtPMFileReaderCreateTask(eventId, variantId, subVariantId, useAllocatedTables);
         workData->state = 0;
         workData->eventId = eventId;
     }

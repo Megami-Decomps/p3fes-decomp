@@ -8,141 +8,141 @@
 #include "Kernel/Kwln/kwlnTask.h"
 
 // Selected child node of the node being edited (mt_evtMain.c).
-EvtChildNode* FUN_00361830(EvtEventWork* menu);
+EvtChildNode* evtMenuGetSelectedChild(EvtEventWork* menu);
 // Menu stack push / pop.
-void FUN_0036f5f0(u32 menuId, u16 cursor, u16 page, EvtEventWork* menu);
-s32 FUN_0036f640(EvtEventWork* menu);
+void evtMenuPushPage(u32 menuId, u16 column, u16 row, EvtEventWork* menu);
+s32 evtMenuPopPage(EvtEventWork* menu);
 
 // Debug-menu helpers defined in mt_evtMisc.c.
 void FUN_00389b50(EvtNode* node);
 void FUN_00389d80(EvtEventWork* work, EvtNode* node);
-void FUN_0038d790(EvtChildNode* child);
+void evtChildEnsurePathBlock(EvtChildNode* child);
                 // resource mode of the event work
      // select resource mode 0/1
-float FUN_0038a220(s32 layer);                       // text depth of a menu layer
+float evtMenuLayerDepth(s32 layer);                       // text depth of a menu layer
 void evtMenuDrawText(s32 x, s32 y, f32 depth, s32 style, const char* format, ...);
 
  // toggle the resource mode when the scene has a resource manager
 
 // Defined in mt_evtMain.c (node list, menu value-commit handlers).
 void FUN_003625e0(EvtEventWork* unused);
-EvtChildNode* FUN_00361350(EvtNode* record, s32 start, EvtEventWork* work);
-s32 FUN_00367230(s32 mode, s16 arg, EvtEventWork* menu);
-s32 FUN_00367390(s32 mode, s16 arg, EvtEventWork* menu);
+EvtChildNode* evtNodeCreateChild(EvtNode* node, s32 start, EvtEventWork* work);
+s32 evtMenuRotChangeCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu);
+s32 evtMenuConditionCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu);
 
 // Defined in mt_evtMenu.c (menu page handlers and window helpers).
-s32 FUN_0036fa40(EvtEventWork* menu);
-u32 FUN_00370230(s32 column, s32 row, EvtEventWork* menu);
-u32 FUN_00371710(s32 column, s32 row, EvtEventWork* menu);
-u32 FUN_00372260(s32 column, s32 row, EvtEventWork* menu);
-u32 FUN_00375350(s32 column, s32 row, EvtEventWork* menu);
-void FUN_003753c0(s32 column, s32 row, u32 index, EvtEventWork* menu);
-u32 FUN_00375590(s32 column, s32 row, EvtEventWork* menu);
-u32 FUN_003756e0(s32 column, s32 row, EvtEventWork* menu);
-void FUN_00375750(s32 column, s32 row, u32 index, EvtEventWork* menu);
-u32 FUN_00375900(s32 column, s32 row, EvtEventWork* menu);
-u32 FUN_00375a40(s32 column, s32 row, EvtEventWork* menu);
-u32 FUN_00375d70(s32 column, s32 row, EvtEventWork* menu);
-void FUN_00375ab0(s32 column, s32 row, u32 index, EvtEventWork* menu);
-void FUN_00379c30(s32 column, s32 row, s32 index, EvtEventWork* work);
-u32 FUN_0037a640(int x, int y, EvtEventWork *menu);
-u32 FUN_0037abd0(int x, int y, EvtEventWork *menu);
-u32 FUN_0037acc0(s32 column, s32 row, EvtEventWork* menu);
-void FUN_0037ad30(s32 column, s32 row, s32 index, EvtEventWork* work);
-u32 FUN_0037afc0(s32 column, s32 row, EvtEventWork* work);
+s32 evtMenuGetSelectedOffsetPart(EvtEventWork* menu);
+u32 evtMenuMotionChangeDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+u32 evtMenuMessageDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+u32 evtMenuConditionDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+u32 evtMenuFloatValueDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+void evtMenuFloatValueDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu);
+u32 evtMenuFloatValuePage(s32 column, s32 row, EvtEventWork* menu);
+u32 evtMenuIntValueDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+void evtMenuIntValueDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu);
+u32 evtMenuIntValuePage(s32 column, s32 row, EvtEventWork* menu);
+u32 evtMenuFrameValueDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+u32 evtMenuFrameValuePage(s32 column, s32 row, EvtEventWork* menu);
+void evtMenuFrameValueDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu);
+void evtMenuNodeListDrawRow(s32 column, s32 row, s32 index, EvtEventWork* work);
+u32 evtMenuChoicePage(int column, int row, EvtEventWork *menu);
+u32 evtMenuProjectPage(int column, int row, EvtEventWork *menu);
+u32 evtMenuPosChangeDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+void evtMenuPosChangeDrawRow(s32 column, s32 row, s32 index, EvtEventWork* work);
+u32 evtMenuPosChangePage(s32 column, s32 row, EvtEventWork* menu);
 u32 FUN_0037b2e0(s32 column, s32 row, EvtEventWork* menu);
 void FUN_0037b350(s32 column, s32 row, s32 index, EvtEventWork* work);
-u32 FUN_0037ba80(s32 column, s32 row, EvtEventWork* menu);
-u32 FUN_0037c2e0(s32 column, s32 row, EvtEventWork* menu);
-u32 FUN_0037d4d0(s32 column, s32 row, EvtEventWork* menu);
-u32 FUN_0037df50(s32 column, s32 row, EvtEventWork* menu);
-u32 FUN_0037e3f0(s32 column, s32 row, EvtEventWork* menu);
-u32 FUN_0037f050(s32 column, s32 row, EvtEventWork* menu);
-void FUN_0037f0c0(s32 column, s32 row, s32 item, EvtEventWork* menu);
-u32 FUN_0037f5e0(s32 column, s32 row, EvtEventWork* menu);
-u32 FUN_0037ff10(s32 column, s32 row, EvtEventWork* menu);
-void FUN_0037ff80(s32 column, s32 row, s32 index, EvtEventWork* menu);
-int FUN_00380200(s32 column, s32 row, EvtEventWork* menu);
-u32 FUN_00380310(s32 column, s32 row, EvtEventWork* menu);
-u32 FUN_003809c0(s32 column, s32 row, EvtEventWork* menu);
-u32 FUN_003810a0(s32 column, s32 row, EvtEventWork* menu);
-u32 FUN_003814d0(s32 column, s32 row, EvtEventWork* menu);
-u32 FUN_00381bf0(s32 column, s32 row, EvtEventWork* menu);
-u32 FUN_00382320(s32 column, s32 row, EvtEventWork* menu);
-u32 FUN_003826f0(s32 column, s32 row, EvtEventWork* menu);
-u32 FUN_00382c10(s32 column, s32 row, EvtEventWork* menu);
-void FUN_00382c80(s32 column, s32 row, s32 index, EvtEventWork* menu);
-u32 FUN_00382ec0(s32 column, s32 row, EvtEventWork* menu);
-u32 FUN_00383810(s32 column, s32 row, EvtEventWork* menu);
-void FUN_00383880(s32 column, s32 row, s32 index, EvtEventWork* menu);
-u32 FUN_00384060(s32 column, s32 row, EvtEventWork* menu);
-void FUN_003840d0(s32 column, s32 row, s32 index, EvtEventWork* menu);
-int FUN_00384370(s32 column, s32 row, EvtEventWork* menu);
-u32 FUN_003844b0(s32 column, s32 row, EvtEventWork* menu);
-u32 FUN_003849e0(s32 column, s32 row, EvtEventWork* menu);
-void FUN_00384a50(s32 column, s32 row, s32 index, EvtEventWork* menu);
-u32 FUN_003851f0(s32 column, s32 row, EvtEventWork* menu);
-u32 FUN_00385860(s32 menuId, u32 layer, u32 column, u32 row, EvtEventWork* menu);
-void FUN_00385b20(EvtEventWork* menu);
-u32 FUN_00385bd0(EvtEventWork* menu, KwlnTask* parentWindow);
-u32 FUN_00385cd0(EvtEventWork* menu);
-u32 FUN_00385e20(EvtEventWork* menu);
-u32 FUN_00385f00(EvtEventWork* menu);
-u32 FUN_00385f90(EvtEventWork* menu);
-u32 FUN_00386060(EvtEventWork* menu);
+u32 evtMenuRotChangeDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+u32 evtMenuDirectMoveDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+u32 evtMenuBezierEditDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+u32 evtMenuIconDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+u32 evtMenuKomaDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+u32 evtMenuKubiDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+void evtMenuKubiDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu);
+u32 evtMenuRandomJumpDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+u32 evtMenuCustomEventDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+void evtMenuCustomEventDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu);
+int evtMenuCustomEventPage(s32 column, s32 row, EvtEventWork* menu);
+u32 evtMenuCondJumpDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+u32 evtMenuAttachModelDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+u32 evtMenuComuLvRandomJumpDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+u32 evtMenuParamUpDownDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+u32 evtMenuCountJumpDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+u32 evtMenuHolidayJumpDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+u32 evtMenuFunctionCurveDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+u32 evtMenuPresentReceiveDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+void evtMenuPresentReceiveDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu);
+u32 evtMenuFieldObjAnimDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+u32 evtMenuPresentGiveDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+void evtMenuPresentGiveDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu);
+u32 evtMenuDebugDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+void evtMenuDebugDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu);
+int evtMenuDebugPage(s32 column, s32 row, EvtEventWork* menu);
+u32 evtMenuCardEffectDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+u32 evtMenuFootstepDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+void evtMenuFootstepDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu);
+u32 evtMenuSpuSeDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+u32 evtMenuRunPage(s32 menuId, u32 layer, u32 column, u32 row, EvtEventWork* menu);
+void evtMenuHidePanels(EvtEventWork* menu);
+u32 evtMenuOpenBustupWindow(EvtEventWork* menu, KwlnTask* parentWindow);
+u32 evtMenuOpenLightWindow(EvtEventWork* menu);
+u32 evtMenuOpenFieldNoWindow(EvtEventWork* menu);
+u32 evtMenuOpenPcControlWindow(EvtEventWork* menu);
+u32 evtMenuOpenEffectCreateWindow(EvtEventWork* menu);
+u32 evtMenuOpenEffectMoveWindow(EvtEventWork* menu);
 u32 FUN_00386130(EvtEventWork* menu, const RwV3d* position, const RwV3d* target);
 u32 FUN_00386230(EvtEventWork* menu, const RwV3d* position, const RwV3d* target);
 u32 FUN_00386310(EvtEventWork* menu);
-u32 FUN_003865f0(EvtEventWork* menu);
-u32 FUN_00386680(EvtEventWork* menu, u32 value0, u32 value1, u32 value2, u32 value3);
-u32 FUN_00386780(EvtEventWork* menu, u32 value0, u32 value1, u32 value2);
-u32 FUN_00386860(EvtEventWork* menu, u32 value0, u32 value1, u32 value2);
-u32 FUN_00386940(EvtEventWork* menu, int value0, f32 value1);
-u32 FUN_00386a00(EvtEventWork* menu, u32 value0);
+u32 evtMenuOpenUseCounterWindow(EvtEventWork* menu);
+u32 evtMenuOpenPadActWindow(EvtEventWork* menu, u32 value0, u32 value1, u32 value2, u32 value3);
+u32 evtMenuOpenUnitAlphaWindow(EvtEventWork* menu, u32 value0, u32 value1, u32 value2);
+u32 evtMenuOpenEffectAlphaWindow(EvtEventWork* menu, u32 value0, u32 value1, u32 value2);
+u32 evtMenuOpenUnitScaleWindow(EvtEventWork* menu, int value0, f32 value1);
+u32 evtMenuOpenSpuFileWindow(EvtEventWork* menu, u32 value0);
 
 // Defined in mt_evtMisc.c (event numbers, resource mode).
 // The resource picker's table of ids, its count, the selected index and the pointer to the edit window's value slot.
 void FUN_00386390(u16** outTable, s32** outFirst, u32** outSecond, s32** outValue);
-u32 FUN_00386e10(EvtEventWork* work);
-u32 FUN_00386e30(EvtEventWork* work);
+u32 evtGetMajorNo(EvtEventWork* work);
+u32 evtGetMinorNo(EvtEventWork* work);
 void FUN_0038a590(EvtEventWork* work, s32 slot);
 void FUN_0038a620(EvtEventWork* work, s32 slot);
 
  // event free: RwFree plus per-pool accounting
-void FUN_00386c40(s32 pool, s32 size); // per-pool byte counter update
+void evtPoolBytesAdd(s32 pool, s32 size); // per-pool byte counter update
  // main event update state
  // event start-up state: opens the menu windows
  // first state of the main event task
  // waits for the event window task, then starts the event
-void FUN_00393e30(EvtEventWork* work, u32 majorNo, u32 minorNo, u32 arg3, u32 arg4, void* (*update)(KwlnTask* task)); // starts an event with its update state
+void evtRequestLoad(EvtEventWork* work, u32 eventNo, u32 partNo, u32 sequenceIndex, u32 arg, void* (*update)(KwlnTask* task)); // starts an event with its update state
  // show/hide the scene resources of the event nodes
 void FUN_00362240(EvtEventWork* work);
-void FUN_00361d60(EvtNode* node, u16 resId, Resrc* resource); // bind a node to a resource
+void evtNodeBindResource(EvtNode* node, u16 resId, Resrc* resource); // bind a node to a resource
  // allocate an event node
-EvtNode* FUN_00361dd0(u32 kind, EvtEventWork* work, u16 resId, Resrc* resource); // allocate and bind a scene resource
+EvtNode* evtNodeCreateBound(u32 kind, EvtEventWork* work, u16 resId, Resrc* resource); // allocate and bind a scene resource
  // scene tick for kind 0x21 nodes
  // tick: node visibility from its show/hide children
  // tick: scale animation start
  // tick: opacity animation start
  // tick: rotation animation start
-u32 FUN_0037a4d0(s32 column, s32 row, EvtEventWork* menu);
-void FUN_0037a560(s32 column, s32 row, s32 index, EvtEventWork* menu);
+u32 evtMenuChoiceDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+void evtMenuChoiceDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu);
  // nearest child before the frame
  // frame stepping from the pad
  // per-frame node update; typed once its callees are (call sites pass (frame, work))
-void FUN_0038ca80(); // call sites pass the work pointer
+void evtApplySceneLightSlots(); // call sites pass the work pointer
  // NONMATCHING body keeps an int param; call sites pass the work pointer
 
 // NONMATCHING bodies that still take their work/node pointers as ints: unprototyped, call sites pass the pointers.
-void FUN_003658b0(s32 frame, EvtEventWork* work);
-void FUN_00366210(s32 frame, EvtEventWork* work);
-void FUN_0038c460(EvtNode* node, s32 frame, EvtChildNode** current, EvtChildNode** search);
+void evtMainUpdateFieldObjNodes(s32 frame, EvtEventWork* work);
+void evtMainUpdateWaitNodes(s32 frame, EvtEventWork* work);
+void evtNodeFindChildrenAround(EvtNode* node, s32 frame, EvtChildNode** outCurrent, EvtChildNode** outNext);
 void FUN_00388ff0(EvtEventWork* work);
 extern s32 gEvtAllocationPoolBytes[]; // bytes in use per event allocation pool
 
  // tick: placed scene resources
 
-s32 FUN_00366eb0(s32 mode, s16 arg, EvtEventWork* menu); // commit handler: copy the edit page into the selected child
+s32 evtMenuMotionChangeCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu); // commit handler: copy the edit page into the selected child
  // menu open handler: sets up the page for the cursor entry
  // main event task: first update
  // main event task: destroy
@@ -164,53 +164,53 @@ typedef struct EvtMenuIconDesc
     u32 unknown18;          // 0x18: not written by the caller
     PackedRgba color; // 0x1c
 } EvtMenuIconDesc;
-void FUN_0036fa80(s32 column, s32 row, s32 page, EvtEventWork* work);
-s32 FUN_003709d0(s32 column, s32 row, EvtEventWork* menu);
-void FUN_00371350(s32 column, s32 row, s32 index, EvtEventWork* menu);
-s32 FUN_003715b0(s32 column, s32 row, EvtEventWork* menu);
-void FUN_00371790(s32 column, s32 row, u32 index, EvtEventWork* menu);
-s32 FUN_00371dd0(s32 column, s32 row, EvtEventWork *menu);
-void FUN_003722d0(s32 column, s32 row, u32 index, EvtEventWork* menu);
-s32 FUN_00372790(s32 column, s32 row, EvtEventWork* menu);
-s32 FUN_00372c40(EvtEventWork* menu);
+void evtMenuNodeOffsetDrawRow(s32 column, s32 row, s32 page, EvtEventWork* work);
+s32 evtMenuMotionChangePage(s32 column, s32 row, EvtEventWork* menu);
+void evtMenuSlightTargetDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu);
+s32 evtMenuSlightTargetPage(s32 column, s32 row, EvtEventWork* menu);
+void evtMenuMessageDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu);
+s32 evtMenuMessagePage(s32 column, s32 row, EvtEventWork *menu);
+void evtMenuConditionDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu);
+s32 evtMenuConditionPage(s32 column, s32 row, EvtEventWork* menu);
+s32 evtMenuEditSpriteChild(EvtEventWork* menu);
 u32 FUN_00373590(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu);
 s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu);
-void FUN_003747a0(s32 column, s32 row, u32 index, EvtEventWork* menu);
-s32 FUN_00374af0(s32 column, s32 row, EvtEventWork* menu);
-u32 FUN_00374c90(s32 column, s32 row, EvtEventWork* menu);
-void FUN_00374d30(s32 column, s32 row, u32 index, EvtEventWork* menu);
-void FUN_003760a0(s32 column, s32 row, s32 style, EvtChildNode* entry, EvtEventWork* menu);
-void FUN_003797b0(s32 column, s32 row, s32 index, EvtEventWork* menu);
-u32 FUN_0037a150(s32 column, s32 row, EvtEventWork* menu);
-void FUN_0037a1e0(s32 column, s32 row, u32 item, EvtEventWork* menu);
-void FUN_0037a790(s32 column, s32 row, s32 index, EvtEventWork* menu);
+void evtMenuResourcePickDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu);
+s32 evtMenuResourcePickPage(s32 column, s32 row, EvtEventWork* menu);
+u32 evtMenuEventSelectDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+void evtMenuEventSelectDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu);
+void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, EvtEventWork* menu);
+void evtMenuChildListDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu);
+u32 evtMenuNameKeyboardDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+void evtMenuNameKeyboardDrawRow(s32 column, s32 row, u32 item, EvtEventWork* menu);
+void evtMenuProjectDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu);
 s32 FUN_0037b5d0(s32 column, s32 row, EvtEventWork* work);
-void FUN_0037baf0(s32 column, s32 row, u32 index, EvtEventWork* menu);
-s32 FUN_0037be50(s32 column, s32 row, EvtEventWork *work);
-s32 FUN_0037caf0(s32 column, s32 row, EvtEventWork* menu);
-void FUN_0037cfe0(void);
-void FUN_0037d540(s32 column, s32 row, u32 index, EvtEventWork* menu);
-void FUN_0037dfc0(s32 column, s32 row, u32 item, EvtEventWork* menu);
-void FUN_0037e460(s32 column, s32 row, u32 index, EvtEventWork* menu);
-void FUN_0037f650(s32 column, s32 row, u32 index, EvtEventWork* menu);
-s32 FUN_0037fae0(s32 column, s32 row, EvtEventWork* menu);
-void FUN_00380380(s32 column, s32 row, u32 index, EvtEventWork* menu);
-void FUN_00380a30(s32 column, s32 row, u32 index, EvtEventWork* menu);
-void FUN_00381110(s32 column, s32 row, u32 index, EvtEventWork* menu);
-void FUN_00381540(s32 column, s32 row, u32 index, EvtEventWork* menu);
-void FUN_00381c60(s32 column, s32 row, u32 index, EvtEventWork* menu);
-void FUN_00382390(s32 column, s32 row, u32 index, EvtEventWork* menu);
-void FUN_00382760(s32 column, s32 row, u32 index, EvtEventWork* menu);
-s32 FUN_00382840(s32 column, s32 row, EvtEventWork* menu);
-int FUN_00382d60(s32 column, s32 row, EvtEventWork* menu);
+void evtMenuRotChangeDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu);
+s32 evtMenuRotChangePage(s32 column, s32 row, EvtEventWork *work);
+s32 evtMenuDirectMovePage(s32 column, s32 row, EvtEventWork* menu);
+void evtMenuAppendBezierSegment(void);
+void evtMenuBezierEditDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu);
+void evtMenuIconDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu);
+void evtMenuKomaDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu);
+void evtMenuRandomJumpDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu);
+s32 evtMenuRandomJumpPage(s32 column, s32 row, EvtEventWork* menu);
+void evtMenuCondJumpDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu);
+void evtMenuAttachModelDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu);
+void evtMenuComuLvRandomJumpDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu);
+void evtMenuParamUpDownDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu);
+void evtMenuCountJumpDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu);
+void evtMenuHolidayJumpDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu);
+void evtMenuFunctionCurveDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu);
+s32 evtMenuFunctionCurvePage(s32 column, s32 row, EvtEventWork* menu);
+int evtMenuPresentReceivePage(s32 column, s32 row, EvtEventWork* menu);
 void FUN_00382f30(s32 column, s32 row, s32 page, EvtEventWork* work);
-s32 FUN_00383360(s32 column, s32 row, EvtEventWork* menu);
-s32 FUN_00384d30(s32 column, s32 row, EvtEventWork* menu);
-void FUN_003858c0(EvtEventWork* work);
+s32 evtMenuFieldObjAnimPage(s32 column, s32 row, EvtEventWork* menu);
+s32 evtMenuFootstepPage(s32 column, s32 row, EvtEventWork* menu);
+void evtMenuCreatePanels(EvtEventWork* work);
 void FUN_00385990(EvtEventWork* work, s32 x, s32 y, s32 width, u32 height, f32 z);
-void FUN_00385ba0(void* value);
+void evtMenuWindowDebugCallback(void* value);
 s32 FUN_003863c0(void);
-void FUN_0037cf50(const EvtBezierPath* path, const RwV3d* target, const RwV3d* origin); /* loads the path editor: path, then the stored target and origin */
+void evtMenuLoadPathEditor(const EvtBezierPath* path, const RwV3d* startPosition, const RwV3d* startRotation); /* loads the path editor: path, then the stored target and origin */
 
 /* Mode-label tables the event editor reads in both mt_evtMain (page opener, defines them) and mt_evtMenu (row drawer). */
 extern const char* const gEvtCEventModeNames[];
@@ -218,6 +218,6 @@ extern const char* gEvtFieldobjModeNames[];
 extern const char* gEvtFieldeffModeNames[];
 extern EvtBezierPath gEvtMenuPath; // the path the event menu edits
 
-u32 FUN_0036f500(s32 kind);
+u32 evtNodeKindHasConditionColumn(s32 kind);
 
 #endif

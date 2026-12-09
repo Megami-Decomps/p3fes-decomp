@@ -35,10 +35,10 @@ RwMatrix* func_001a0a50();
 RwMatrix* func_001a1150(void);
 f32 func_001a1190(void);
 void K_ClumpLookAtBasis(RwCamera* camera, const RwV3d* position, const RwV3d* target, const RwV3d* referenceUp);
-KwlnTask* K_SceneDraw_CreateKskListBoxTask(KwlnTask* parent, u32 width, u32 height, u32 mode);
+KwlnTask* K_SceneDraw_CreateKskListBoxTask(KwlnTask* parent, u32 x, u32 y, u32 mode);
 void* func_001a1540(s32 value, s32 unused, s32 line, const char* file);
 void func_0019ff10(void);
-void func_001a3bf0(KwlnTask* task, u32 request);
+void sdkLboxSetRequest(KwlnTask* task, u32 request);
 RwMatrix* func_001a0d80(void);
 void func_001a3be0(KwlnTask* task, u32 flags);
 extern u8 gFldFogBaseAlpha; // 007ce0f4

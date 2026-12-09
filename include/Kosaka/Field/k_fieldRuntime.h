@@ -12,19 +12,19 @@ typedef struct FieldRuntimeTaskNode FieldRuntimeTaskNode;
 struct FieldRuntimeResourceNode
 {
     void* resource;                     // 0x00
-    u16 areaId;                         // 0x04
-    u16 roomId;                         // 0x06
+    u16 modelMajorId;                   // 0x04: model file type (first argument of mdlCreateAndResolvePath; editor row MAJOR ID)
+    u16 modelMinorId;                   // 0x06: model file id (second argument; MINOR ID)
     u16 resourceId;                     // 0x08
     u8 type;                            // 0x0a
     u8 flags;                           // 0x0b
-    f32 angle;                          // 0x0c
+    f32 collisionRadius;                // 0x0c: radius of the collision sphere (COLLIS RADIUS)
     u32 value;                          // 0x10
     u8 reserved14[0x0c];
     RwMatrix matrix;                    // 0x20
-    u8 state;                           // 0x60
+    u8 shadowType;                      // 0x60: shadow type given to MT_Scene_CreateResModelNpc (SHADOW TYPE)
     u8 sourceType;                      // 0x61
     u8 reserved62[2];
-    f32 scale;                          // 0x64
+    f32 shadowRadius;                   // 0x64: radius of the shadow (SHADOW RADIUS)
     FieldRuntimeResourceNode* previous; // 0x68
     FieldRuntimeResourceNode* next;     // 0x6c
 };
@@ -49,6 +49,6 @@ typedef struct FieldRuntimeLists
     FieldRuntimeTaskNode* tasks;          // 0x04
 } FieldRuntimeLists;
 
-FieldRuntimeLists* func_001e1840(void);
+FieldRuntimeLists* K_VPad_GetFieldEditorNodes(void);
 
 #endif

@@ -107,7 +107,7 @@ static inline void FbnCreateModels(void* file)
     count = 0;
     for (; i < header->recordCount; i++, record++)
     {
-        if (record->areaId == 4 && record->roomId == 0xffff)
+        if (record->modelMajorId == 4 && record->modelMinorId == 0xffff)
         {
             if (sFbnEditorMode == 1)
             {
@@ -118,7 +118,7 @@ static inline void FbnCreateModels(void* file)
         }
         else
         {
-            K_Field_Get()->models[count] = mdlCreateAndResolvePath(record->areaId, record->roomId, 0);
+            K_Field_Get()->models[count] = mdlCreateAndResolvePath(record->modelMajorId, record->modelMinorId, 0);
             K_Field_Get()->modelMeta[count].recordIndex = i;
             count++;
         }
@@ -138,7 +138,7 @@ static inline void FbnCreateModels(void* file)
                     match = (FieldRuntimeResourceNode*)header->records;
                     for (j = 0; j < header->recordCount; j++, match++)
                     {
-                        if (match->areaId == 4 && match->roomId == 0xffff &&
+                        if (match->modelMajorId == 4 && match->modelMinorId == 0xffff &&
                             match->resourceId == (u16)RESRC_MAKE_TYPEID(talkA->id, RESRC_TYPE_MODELNPC))
                         {
                             if (talkA->areaId != 0 || talkA->roomId != 0)
@@ -166,7 +166,7 @@ static inline void FbnCreateModels(void* file)
                 match = (FieldRuntimeResourceNode*)header->records;
                 for (j = 0; j < header->recordCount; j++, match++)
                 {
-                    if (match->areaId == 4 && match->roomId == 0xffff &&
+                    if (match->modelMajorId == 4 && match->modelMinorId == 0xffff &&
                         match->resourceId == (u16)RESRC_MAKE_TYPEID(talkB->id, RESRC_TYPE_MODELNPC))
                     {
                         if (talkB->areaId != 0 || talkB->roomId != 0)
@@ -293,7 +293,7 @@ s32 func_001e3940(HCdvd* request, void* file)
         record = (FieldRuntimeResourceNode*)(records + header->recordSize * K_Field_Get()->modelMeta[j].recordIndex);
         if (header->version > 0x10000)
         {
-            shadow = record->state;
+            shadow = record->shadowType;
         }
         resourceId = MT_Scene_CreateResModelNpc(record->resourceId & 0x3ff, shadow, K_Field_Get()->models[j]);
         func_001a0dc0(resourceId, 1);
@@ -304,11 +304,11 @@ s32 func_001e3940(HCdvd* request, void* file)
         rotation.z = KDraw_MatrixRollDeg(&record->matrix);
         MT_Scene_SetResPlacement(resourceId, &record->matrix.pos, &rotation);
         RwMatrixUpdate(mdlGetMatrix(K_Field_Get()->models[j]));
-        K_FldFrame_CtlSetSphereCollisRadius(resource->collisCtlTask, record->angle);
-        func_0019c320(resource->renderTexShadowTask, record->scale);
-        scale.x = record->angle;
-        scale.y = record->angle;
-        scale.z = record->angle;
+        K_FldFrame_CtlSetSphereCollisRadius(resource->collisCtlTask, record->collisionRadius);
+        func_0019c320(resource->renderTexShadowTask, record->shadowRadius);
+        scale.x = record->collisionRadius;
+        scale.y = record->collisionRadius;
+        scale.z = record->collisionRadius;
         resource->baseMdl = mdlClone(gFldBaseMdl);
         mdlRotate(resource->baseMdl, &axis, rotation.y, rwCOMBINEPOSTCONCAT);
         mdlScale(resource->baseMdl, &scale, rwCOMBINEPOSTCONCAT);

@@ -43,8 +43,8 @@ typedef u8 bool;
 
 
 /* Event-work callees used by the typed starters below. */
-void FUN_00386e20(EvtEventWork* work, u32 majorNo);
-void FUN_00386e40(EvtEventWork* work, u32 minorNo);
+void evtSetMajorNo(EvtEventWork* work, u32 majorNo);
+void evtSetMinorNo(EvtEventWork* work, u32 minorNo);
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
 void FUN_0038dad0(void* file, s32 mode, EvtEventWork* work);
@@ -53,13 +53,13 @@ void FUN_0038e660(void* file, s32 mode, EvtEventWork* work);
 extern void* func_004c0240(const u8* path, const char* mode);
 extern void RwFclose(void* file);
 void FUN_0038fa10(EvtSceneSource* source, EvtEventWork* work);
-void FUN_003902c0(EvtSceneSource* source, EvtEventWork* work);
-void FUN_00390ef0(EvtEventWork* work, EvtNode* node);
-void* FUN_0039ec10(EvtEventWork* work, s32 index, u32* size, u32* id);
-void FUN_00391080(EvtSceneSource* source, EvtEventWork* work);
-void FUN_0039e700(EvtEventWork* work);
-void FUN_0039eaa0(EvtEventWork* work);
-void FUN_0039eef0(EvtMessageWindow* window, s32 channel, s32 value);
+void evtLoadKomaNodes(EvtSceneSource* source, EvtEventWork* work);
+void evtLoadPackUnitModel(EvtEventWork* work, EvtNode* node);
+void* evtCustomEventGetPackModel(EvtEventWork* work, s32 index, u32* size, u32* outId);
+void evtLoadPackUnitNodes(EvtSceneSource* source, EvtEventWork* work);
+void evtCustomEventLoadAttachModelList(EvtEventWork* work);
+void evtCustomEventLoadPackModelList(EvtEventWork* work);
+void evtMessageWindowSetNumberArg(EvtMessageWindow* window, s32 slot, s32 value);
 u8* comuGetEventPlaceName(u8 index);
 u8* comuGetLinkTitle(s32 socialLink);
 u8* comuGetLinkShortName(s32 socialLink);
@@ -90,8 +90,8 @@ typedef struct EvtScenePmSection
     s32 count;             /* element count */
     s32 offset;            /* file offset of the first element */
 } EvtScenePmSection;
-extern s32 func_00361ee0(s32 kind, EvtEventWork* work);
-extern s32 func_00361f20(EvtEventWork* work);
+extern s32 evtWorkCountNodesOfKind(s32 kind, EvtEventWork* work);
+extern s32 evtWorkCountNodes(EvtEventWork* work);
 extern s32 func_00361f60(s32 mode, EvtEventWork* work);
 
 /* Scene event file section tables (pm2: all sections, pm3: the special records). Numbers each kind's children, then writes the 0x20-byte file
@@ -155,13 +155,13 @@ void FUN_0038dad0(void* file, s32 mode, EvtEventWork* work)
         K_Assert("mt_evtLoadSave.c", 0x1fe);
         return;
     }
-    kind0Count = func_00361ee0(0, work);
-    kind1Count = func_00361ee0(1, work);
+    kind0Count = evtWorkCountNodesOfKind(0, work);
+    kind1Count = evtWorkCountNodesOfKind(1, work);
     childCount = func_00361f60(mode, work);
     recordSize = childCount * 0x3c;
     nameCount = work->shortNameCount;
     nameSize = nameCount << 5;
-    kind2Count = func_00361ee0(2, work);
+    kind2Count = evtWorkCountNodesOfKind(2, work);
     kind2Size = kind2Count << 4;
 
     slightCount = 0;
@@ -290,7 +290,7 @@ void FUN_0038dad0(void* file, s32 mode, EvtEventWork* work)
     }
     hblurSize = hblurCount * 0x28;
 
-    nodeCount = func_00361f20(work);
+    nodeCount = evtWorkCountNodes(work);
     nodeSize = nodeCount * 0x14;
 
     rainCount = 0;
@@ -591,6 +591,7 @@ void FUN_0038dad0(void* file, s32 mode, EvtEventWork* work)
 /* measured: FUN_0038e660 nd 178 -> 0 with propagation disabled (typed payload copy). */
 #pragma push
 #pragma opt_propagation off
+/* Editor save: writes every child of the event's nodes as 0x3c-byte scene records. */
 // FUN_0038E660
 void FUN_0038e660(void* file, s32 mode, EvtEventWork* work)
 {
@@ -618,10 +619,10 @@ void FUN_0038e660(void* file, s32 mode, EvtEventWork* work)
             record.id = child->start;
             record.duration = child->unk_02;
             record.value = child->value;
-            record.key = node->flags;
+            record.key = node->resTypeId;
             record.blockIndex = child->pathIndex;
             record.area = child->area;
-            printf("save obj->resid =%d  pathIdx=%d\n", node->flags, record.blockIndex);
+            printf("save obj->resid =%d  pathIdx=%d\n", node->resTypeId, record.blockIndex);
             for (i = 0; i < 10; i++) {
                 const f32* source = child->payload.words + i;
                 f32* dest = record.payload.words + i;
@@ -694,7 +695,7 @@ u32 FUN_0038e860(s32 enable, EvtEventWork* work)
     if (enable == 0) {
         return 1;
     }
-    FUN_00394e70(gEvtMajorNo, gEvtMinorNo, pm1Path, pm2Path, pm3Path);
+    evtPMBuildHddFilePaths(gEvtMajorNo, gEvtMinorNo, pm1Path, pm2Path, pm3Path);
     pm2File = func_004c0240(pm2Path, "wb");
     /* The second handle is stored and passed on in one expression: retail tests the call's result itself (`bnez $v0` at
      * 0x0038e90c, after the copy into $s1), where a separate assignment tests the saved copy (1 edit; so do an
@@ -728,7 +729,7 @@ u32 FUN_0038e860(s32 enable, EvtEventWork* work)
                 if (node->kind == 2) {
                     s32 key[4];
 
-                    key[0] = node->word08;
+                    key[0] = node->nameIndex;
                     key[1] = 0;
                     key[2] = 0;
                     key[3] = 0;
@@ -769,9 +770,9 @@ u32 FUN_0038e860(s32 enable, EvtEventWork* work)
 
                 memset(&record, 0, sizeof(record));
                 record.kind = node->kind;
-                record.param = node->param04;
-                record.word08 = node->word08;
-                record.frameOffset = node->half20;
+                record.param = node->slot;
+                record.word08 = node->nameIndex;
+                record.frameOffset = node->frameOffset;
                 record.mode = node->byte22;
                 record.byte07 = node->byte23;
                 record.targetResourceId = node->targetResourceId;
@@ -787,7 +788,7 @@ u32 FUN_0038e860(s32 enable, EvtEventWork* work)
             for (owner = work->nodeList; owner != NULL; owner = owner->next) {
                 for (child = owner->childHead; child != NULL; child = child->next) {
                     if (FUN_0038da10(child) != 0) {
-                        RwFwrite(child->ownedBlock40, 0x130, 1, pm2File);
+                        RwFwrite(child->ownedPath, 0x130, 1, pm2File);
                     }
                 }
             }
@@ -814,6 +815,8 @@ u32 FUN_0038e860(s32 enable, EvtEventWork* work)
 }
 
 
+/* Creates the UNIT nodes of the already loaded scene resources (hero and NPCs) and takes over the scene light
+ * colours. */
 // FUN_0038F0F0
 void FUN_0038f0f0(EvtEventWork* work)
 {
@@ -831,9 +834,9 @@ void FUN_0038f0f0(EvtEventWork* work)
     if (manager != NULL) {
         hero = (ResrcModelChar*)MT_Scene_GetRes(heroResId);
         if (hero != NULL) {
-            node = FUN_00361ca0(1, work);
-            FUN_00361d60(node, heroResId, &hero->base);
-            node->word08 = -1;
+            node = evtNodeCreate(1, work);
+            evtNodeBindResource(node, heroResId, &hero->base);
+            node->nameIndex = -1;
             node->word14 = 0;
             node->position = hero->base.position;
             node->rotation = hero->base.rotation;
@@ -844,7 +847,7 @@ void FUN_0038f0f0(EvtEventWork* work)
             color = mdlGetColor(hero->mdl);
             node->color = *color;
         } else {
-            FUN_00361d60(FUN_00361ca0(1, work), heroResId, NULL);
+            evtNodeBindResource(evtNodeCreate(1, work), heroResId, NULL);
         }
         count = resrcMngGetTotalResInList(manager, RESRC_TYPE_MODELNPC);
         npc = (ResrcModelNpc*)resrcMngGetListHead(manager, RESRC_TYPE_MODELNPC);
@@ -852,8 +855,8 @@ void FUN_0038f0f0(EvtEventWork* work)
         i = 0;
         while (i < count) {
             FUN_0038d910(npc);
-            node = FUN_00361dd0(1, work, npc->base.resTypeId, &npc->base);
-            node->word08 = -1;
+            node = evtNodeCreateBound(1, work, npc->base.resTypeId, &npc->base);
+            node->nameIndex = -1;
             node->word14 = 0;
             node->position = npc->base.position;
             node->rotation = npc->base.rotation;
@@ -874,12 +877,13 @@ void FUN_0038f0f0(EvtEventWork* work)
 }
 
 
-#undef FUN_0038f440
-/* measured: FUN_0038f440 needs opt_propagation off for the four-halfword area copy (the old volatile temporary is gone), as in FUN_00390c90. */
+#undef evtLoadChildFromRecord
+/* measured: evtLoadChildFromRecord needs opt_propagation off for the four-halfword area copy (the old volatile temporary is gone), as in evtLoadFieldObjNodes. */
 #pragma push
 #pragma opt_propagation off
+/* Fills a child node from the scene source's record `index` (area, payload, path block). */
 // FUN_0038F440
-void FUN_0038f440(EvtSceneSource* source, EvtChildNode* child, s32 index)
+void evtLoadChildFromRecord(EvtSceneSource* source, EvtChildNode* child, s32 index)
 {
     EvtChildPayload* payload;
     EvtShortQuad quad;
@@ -970,11 +974,11 @@ void FUN_0038f440(EvtSceneSource* source, EvtChildNode* child, s32 index)
         switch (child->payload.choices.arg04) {
         case 1:
             blockIndex = source->records[index].blockIndex;
-            FUN_0038d790(child);
-            if (child->ownedBlock40 == NULL) {
+            evtChildEnsurePathBlock(child);
+            if (child->ownedPath == NULL) {
                 K_Assert("mt_evtLoadSave.c", 0x6e1);
             }
-            memcpy(child->ownedBlock40, &source->blocks[blockIndex], sizeof(EvtBezierPath));
+            memcpy(child->ownedPath, &source->blocks[blockIndex], sizeof(EvtBezierPath));
             break;
         }
         break;
@@ -992,10 +996,11 @@ void FUN_0038f440(EvtSceneSource* source, EvtChildNode* child, s32 index)
 
 
 
-#undef FUN_0038f440
-#undef FUN_0038f8c0
+#undef evtLoadChildFromRecord
+#undef evtLoadUnitChildren
+/* Loads the UNIT children that belong to a node's resource key from the scene records. */
 // FUN_0038F8C0
-void FUN_0038f8c0(EvtSceneSource* source, EvtEventWork* work, EvtNode* node, u16 key)
+void evtLoadUnitChildren(EvtSceneSource* source, EvtEventWork* work, EvtNode* node, u16 resKey)
 {
     s32 i;
     s32 format;
@@ -1008,7 +1013,7 @@ void FUN_0038f8c0(EvtSceneSource* source, EvtEventWork* work, EvtNode* node, u16
     if (source == NULL || node == NULL) {
         return;
     }
-    if (key == 0) {
+    if (resKey == 0) {
         return;
     }
     for (i = 0; i < source->recordCount; i++) {
@@ -1021,15 +1026,15 @@ void FUN_0038f8c0(EvtSceneSource* source, EvtEventWork* work, EvtNode* node, u16
         if (type == 1) {
             record = source->records;
             record += i;
-            if (key == record->key) {
+            if (resKey == record->key) {
                 if (format == 4) {
                     packed = &source->packedRecords[i];
                     id = packed->id;
                 } else {
                     id = record->id;
                 }
-                child = (EvtChildNode*)FUN_00361350(node, id, work);
-                FUN_0038f440(source, child, i);
+                child = (EvtChildNode*)evtNodeCreateChild(node, id, work);
+                evtLoadChildFromRecord(source, child, i);
             }
         }
     }
@@ -1043,6 +1048,7 @@ static const RwV3d sInitialEventLightRotation = {45.0f, 0.0f, 0.0f};
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_propagation off
+/* Creates the event's two camera-type resources (initial and working) and the CTL CAM node with its children. */
 // FUN_0038FA10
 void FUN_0038fa10(EvtSceneSource* source, EvtEventWork* work)
 {
@@ -1083,8 +1089,8 @@ void FUN_0038fa10(EvtSceneSource* source, EvtEventWork* work)
         secondary->value104 = 0.0f;
         FUN_0038a0c0(work, 0);
         if (work->initialResource != NULL) {
-            node = FUN_00361dd0(0x21, work, work->initialResource->base.resTypeId, 0);
-            node->word08 = -1;
+            node = evtNodeCreateBound(0x21, work, work->initialResource->base.resTypeId, 0);
+            node->nameIndex = -1;
             node->word14 = 0;
             node->position = position;
             node->rotation = rotation;
@@ -1092,7 +1098,7 @@ void FUN_0038fa10(EvtSceneSource* source, EvtEventWork* work)
                 s32 format = source->header->format;
                 u16 kind = format == 4 ? source->packedRecords[i].type : source->records[i].type;
                 if (kind == 0x21) {
-                    child = FUN_00361350(node,
+                    child = evtNodeCreateChild(node,
                         format == 4 ? source->packedRecords[i].id : source->records[i].id, work);
                     area = source->records[i].area;
                     child->area = area;
@@ -1135,14 +1141,15 @@ void FUN_0038fa10(EvtSceneSource* source, EvtEventWork* work)
 
 
 #pragma opt_loop_invariants reset
-#undef FUN_0038ffb0
-/* measured: FUN_0038ffb0 nd 303 -> 0; retain the staged area copy and
+#undef evtLoadBustUpNodes
+/* measured: evtLoadBustUpNodes nd 303 -> 0; retain the staged area copy and
  * select the file record before loading the parent argument. */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_propagation off
+/* Creates the two B_UP (bust-up) channel nodes and their children. */
 // FUN_0038FFB0
-void FUN_0038ffb0(EvtSceneSource* source, EvtEventWork* work)
+void evtLoadBustUpNodes(EvtSceneSource* source, EvtEventWork* work)
 {
     EvtNode* nodes[2];
     EvtChildNode* child;
@@ -1155,11 +1162,11 @@ void FUN_0038ffb0(EvtSceneSource* source, EvtEventWork* work)
     s32 slot;
 
     for (i = 0; i < 2; i++) {
-        nodes[i] = FUN_00361ca0(0x23, work);
-        nodes[i]->word08 = -1;
+        nodes[i] = evtNodeCreate(0x23, work);
+        nodes[i]->nameIndex = -1;
         nodes[i]->word14 = 0;
         nodes[i]->boundResource = NULL;
-        nodes[i]->param04 = i;
+        nodes[i]->slot = i;
     }
     for (i = 0; i < source->recordCount; i++) {
         format = source->header->format;
@@ -1175,7 +1182,7 @@ void FUN_0038ffb0(EvtSceneSource* source, EvtEventWork* work)
                 payload = &source->records[i].payload;
             }
             slot = payload->choices.arg01;
-            child = FUN_00361350(nodes[slot],
+            child = evtNodeCreateChild(nodes[slot],
                 format == 4 ? source->packedRecords[i].id : source->records[i].id, work);
             record = &source->records[i];
             quad = record->area;
@@ -1215,23 +1222,24 @@ void FUN_0038ffb0(EvtSceneSource* source, EvtEventWork* work)
 }
 #pragma pop
 
-/* measured: FUN_003902c0 nd 333 -> 0; retain sequential area stores and the
+/* measured: evtLoadKomaNodes nd 333 -> 0; retain sequential area stores and the
  * record-index scheduling at the child-allocation call. */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_propagation off
+/* Creates the three KOMA (cut-in panel) slot nodes and their children. */
 // FUN_003902C0
-void FUN_003902c0(EvtSceneSource* source, EvtEventWork* work)
+void evtLoadKomaNodes(EvtSceneSource* source, EvtEventWork* work)
 {
     EvtNode* nodes[3];
     s32 index;
 
     for (index = 0; index < 3; index++) {
-        nodes[index] = FUN_00361ca0(0x24, work);
-        nodes[index]->word08 = -1;
+        nodes[index] = evtNodeCreate(0x24, work);
+        nodes[index]->nameIndex = -1;
         nodes[index]->word14 = 0;
         nodes[index]->boundResource = NULL;
-        nodes[index]->param04 = index;
+        nodes[index]->slot = index;
     }
 
     for (index = 0; index < source->recordCount; index++) {
@@ -1257,9 +1265,9 @@ void FUN_003902c0(EvtSceneSource* source, EvtEventWork* work)
             } else {
                 payload = &source->records[index].payload;
             }
-            slot = payload->h00368020.byte01;
+            slot = payload->h00368020.probability1;
             /* Select the start frame from the appropriate file representation. */
-            child = FUN_00361350(nodes[slot],
+            child = evtNodeCreateChild(nodes[slot],
                 format == 4 ? source->packedRecords[index].id : source->records[index].id, work);
             record = &source->records[index];
             quad = record->area;
@@ -1300,12 +1308,13 @@ void FUN_003902c0(EvtSceneSource* source, EvtEventWork* work)
 }
 #pragma pop
 
-#undef FUN_003905f0
-/* measured: FUN_003905f0 needs opt_propagation off; without it the four-halfword area copy skips its stack slot (same as FUN_00390c90). */
+#undef evtLoadP3EffNodes
+/* measured: evtLoadP3EffNodes needs opt_propagation off; without it the four-halfword area copy skips its stack slot (same as evtLoadFieldObjNodes). */
 #pragma push
 #pragma opt_propagation off
+/* Creates the P3EFF (effect) node and its children when the event has effect files. */
 // FUN_003905F0
-void FUN_003905f0(EvtSceneSource* source, EvtEventWork* work)
+void evtLoadP3EffNodes(EvtSceneSource* source, EvtEventWork* work)
 {
     EvtNode* node;
     EvtChildNode* child;
@@ -1321,7 +1330,7 @@ void FUN_003905f0(EvtSceneSource* source, EvtEventWork* work)
     if (((EvtEffectTable*)work->effectTable)->count <= 0) {
         return;
     }
-    node = (EvtNode*)FUN_00361ca0(0x25, work);
+    node = (EvtNode*)evtNodeCreate(0x25, work);
     for (i = 0; i < source->recordCount; i++) {
         format = source->header->format;
         if (format == 4) {
@@ -1337,7 +1346,7 @@ void FUN_003905f0(EvtSceneSource* source, EvtEventWork* work)
                 record = &source->records[i];
                 id = record->id;
             }
-            child = (EvtChildNode*)FUN_00361350(node, id, work);
+            child = (EvtChildNode*)evtNodeCreateChild(node, id, work);
             record = &source->records[i];
             quad = record->area;
             child->area = quad;
@@ -1387,12 +1396,13 @@ void FUN_003905f0(EvtSceneSource* source, EvtEventWork* work)
     }
 }
 #pragma pop
-#undef FUN_00390920
-/* measured: FUN_00390920 needs opt_propagation off for the four-halfword area copy, as in FUN_00390c90; the old opt_common_subs off is no longer needed. */
+#undef evtLoadCEventNodes
+/* measured: evtLoadCEventNodes needs opt_propagation off for the four-halfword area copy, as in evtLoadFieldObjNodes; the old opt_common_subs off is no longer needed. */
 #pragma push
 #pragma opt_propagation off
+/* Creates the C-EVENT (custom event) node and its children. */
 // FUN_00390920
-void FUN_00390920(EvtSceneSource* source, EvtEventWork* work)
+void evtLoadCEventNodes(EvtSceneSource* source, EvtEventWork* work)
 {
     EvtNode* node;
     EvtChildNode* child;
@@ -1406,7 +1416,7 @@ void FUN_00390920(EvtSceneSource* source, EvtEventWork* work)
     s32 i;
     s32 blockIndex;
 
-    node = (EvtNode*)FUN_00361ca0(0x29, work);
+    node = (EvtNode*)evtNodeCreate(0x29, work);
     for (i = 0; i < source->recordCount; i++) {
         format = source->header->format;
         if (format == 4) {
@@ -1422,7 +1432,7 @@ void FUN_00390920(EvtSceneSource* source, EvtEventWork* work)
                 record = &source->records[i];
                 id = record->id;
             }
-            child = (EvtChildNode*)FUN_00361350(node, id, work);
+            child = (EvtChildNode*)evtNodeCreateChild(node, id, work);
             record = &source->records[i];
             quad = record->area;
             child->area = quad;
@@ -1467,22 +1477,23 @@ void FUN_00390920(EvtSceneSource* source, EvtEventWork* work)
             case 5:
                 record = &source->records[i];
                 blockIndex = record->blockIndex;
-                if (child->ownedBlock40 == NULL) {
-                    FUN_0038d790(child);
+                if (child->ownedPath == NULL) {
+                    evtChildEnsurePathBlock(child);
                 }
-                memcpy(child->ownedBlock40, &source->blocks[blockIndex], sizeof(EvtBezierPath));
+                memcpy(child->ownedPath, &source->blocks[blockIndex], sizeof(EvtBezierPath));
                 break;
             }
         }
     }
 }
 #pragma pop
-#undef FUN_00390c90
-/* measured: FUN_00390c90 nd 264 -> 26 with opt_propagation off (the four-halfword area copy goes through its stack slot, as in retail). */
+#undef evtLoadFieldObjNodes
+/* measured: evtLoadFieldObjNodes nd 264 -> 26 with opt_propagation off (the four-halfword area copy goes through its stack slot, as in retail). */
 #pragma push
 #pragma opt_propagation off
+/* Creates the FIELDOBJ node and its children. */
 // FUN_00390C90
-void FUN_00390c90(EvtSceneSource* source, EvtEventWork* work)
+void evtLoadFieldObjNodes(EvtSceneSource* source, EvtEventWork* work)
 {
     EvtNode* node;
     EvtChildNode* child;
@@ -1495,7 +1506,7 @@ void FUN_00390c90(EvtSceneSource* source, EvtEventWork* work)
     s32 format;
     s32 i;
 
-    node = (EvtNode*)FUN_00361ca0(0x2f, work);
+    node = (EvtNode*)evtNodeCreate(0x2f, work);
     for (i = 0; i < source->recordCount; i++) {
         format = source->header->format;
         if (format == 4) {
@@ -1511,7 +1522,7 @@ void FUN_00390c90(EvtSceneSource* source, EvtEventWork* work)
                 record = &source->records[i];
                 id = record->id;
             }
-            child = (EvtChildNode*)FUN_00361350(node, id, work);
+            child = (EvtChildNode*)evtNodeCreateChild(node, id, work);
             record = &source->records[i];
             quad = record->area;
             child->area = quad;
@@ -1533,18 +1544,19 @@ void FUN_00390c90(EvtSceneSource* source, EvtEventWork* work)
                 payload = &source->records[i].payload;
             }
             child->payload.init.word08 = payload->init.word08;
-            if (child->payload.h003685c0.byte00 == 1) {
-                if (child->payload.h003685c0.half0a < 10 || child->payload.h003685c0.half0a > 500) {
-                    child->payload.h003685c0.half0a = 100;
+            if (child->payload.h003685c0.counterNo == 1) {
+                if (child->payload.h003685c0.jumpFrame1 < 10 || child->payload.h003685c0.jumpFrame1 > 500) {
+                    child->payload.h003685c0.jumpFrame1 = 100;
                 }
             }
         }
     }
 }
 #pragma pop
-#undef FUN_00390ef0
+#undef evtLoadPackUnitModel
+/* Creates the model of a PACK-UNIT node from the event's PACK MODEL data. */
 // FUN_00390EF0
-void FUN_00390ef0(EvtEventWork* work, EvtNode* node)
+void evtLoadPackUnitModel(EvtEventWork* work, EvtNode* node)
 {
   u32 modelId;
   u32 modelSize;
@@ -1557,35 +1569,36 @@ void FUN_00390ef0(EvtEventWork* work, EvtNode* node)
   if (node->byte22 < 0) {
     return;
   }
-  modelData = FUN_0039ec10(work, node->byte22, &modelSize, &modelId);
+  modelData = evtCustomEventGetPackModel(work, node->byte22, &modelSize, &modelId);
   if (modelData != NULL) {
     model = mdlCreateFromRmdMemory(MODEL_TYPE_NPC, modelId, modelData, modelSize, 1);
-    resId = evtCustomEventResId(node->param04);
+    resId = evtCustomEventResId(node->slot);
     resId = MT_Scene_CreateResModelNpc(resId, 3, model);
     FUN_003b9550(resId, 1);
-    position.x = (f32)(node->param04 * 0x1e);
+    position.x = (f32)(node->slot * 0x1e);
     position.y = 0.0f;
-    position.z = (f32)(-(node->param04 * 0x1e));
+    position.z = (f32)(-(node->slot * 0x1e));
     MT_Scene_SetResPlacement(resId, &position, NULL);
     modelRes = MT_Scene_GetRes(resId);
     if (modelRes == NULL) {
       K_Assert("mt_evtLoadSave.c", 0x9b7);
     }
-    FUN_00361d60(node, resId, modelRes);
+    evtNodeBindResource(node, resId, modelRes);
     node->color = *mdlGetColor(model);
   }
   else {
-    FUN_00361d60(node, 0, 0);
+    evtNodeBindResource(node, 0, 0);
   }
 }
-#undef FUN_00391080
-#undef FUN_00390ef0
-#undef FUN_0038f440
+#undef evtLoadPackUnitNodes
+#undef evtLoadPackUnitModel
+#undef evtLoadChildFromRecord
 /* measured: default nd 22 -> nd 0 with opt_loop_invariants on. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Creates the eight PACK-UNIT nodes, their children, key records and models. */
 // FUN_00391080
-void FUN_00391080(EvtSceneSource* source, EvtEventWork* work)
+void evtLoadPackUnitNodes(EvtSceneSource* source, EvtEventWork* work)
 {
   EvtNode* node;
   EvtChildPayload* payload;
@@ -1600,8 +1613,8 @@ void FUN_00391080(EvtSceneSource* source, EvtEventWork* work)
 
   slot = 0;
   while (slot < 8) {
-    node = (EvtNode*)FUN_00361ca0(0x30, work);
-    node->param04 = slot;
+    node = (EvtNode*)evtNodeCreate(0x30, work);
+    node->slot = slot;
     for (i = 0; i < source->recordCount; i++) {
       format = source->header->format;
       if (format == 4) {
@@ -1615,14 +1628,14 @@ void FUN_00391080(EvtSceneSource* source, EvtEventWork* work)
         } else {
           payload = &source->records[i].payload;
         }
-        if (node->param04 == payload->h00368710.byte20) {
+        if (node->slot == payload->h00368710.curveType) {
           if (format == 4) {
             id = source->packedRecords[i].id;
           } else {
             id = source->records[i].id;
           }
-          child = (EvtChildNode*)FUN_00361350(node, id, work);
-          FUN_0038f440(source, child, i);
+          child = (EvtChildNode*)evtNodeCreateChild(node, id, work);
+          evtLoadChildFromRecord(source, child, i);
         }
       }
     }
@@ -1634,7 +1647,7 @@ void FUN_00391080(EvtSceneSource* source, EvtEventWork* work)
           K_Assert("mt_evtLoadSave.c", 0x7e7);
         }
         else {
-          if (node->kind != key->kind || node->param04 != key->slot) {
+          if (node->kind != key->kind || node->slot != key->slot) {
             continue;
           }
           node->key = *key;
@@ -1642,36 +1655,37 @@ void FUN_00391080(EvtSceneSource* source, EvtEventWork* work)
         }
       }
     }
-    FUN_00390ef0(work, node);
+    evtLoadPackUnitModel(work, node);
     slot++;
   }
 }
 #pragma pop
 #pragma opt_loop_invariants reset
-#undef FUN_003912f0
+#undef evtLoadSceneNodes
 #undef FUN_0038dad0
 #undef FUN_0038e660
 #undef FUN_0038e860
 #undef FUN_0038f0f0
-#undef FUN_0038f440
-#undef FUN_0038f8c0
+#undef evtLoadChildFromRecord
+#undef evtLoadUnitChildren
 #undef FUN_0038fa10
-#undef FUN_0038ffb0
-#undef FUN_003902c0
-#undef FUN_003905f0
-#undef FUN_00390920
-#undef FUN_00390c90
-#undef FUN_00390ef0
-#undef FUN_00391080
-/* measured: FUN_003912f0 nd 7848 -> 0: opt_loop_invariants on (120 -> 0 without), opt_propagation off (352 -> 0: the
- * four-halfword area copies go through their stack slots, as in FUN_00390c90) and opt_lifetimes on (170 -> 0: each loop
+#undef evtLoadBustUpNodes
+#undef evtLoadKomaNodes
+#undef evtLoadP3EffNodes
+#undef evtLoadCEventNodes
+#undef evtLoadFieldObjNodes
+#undef evtLoadPackUnitModel
+#undef evtLoadPackUnitNodes
+/* measured: evtLoadSceneNodes nd 7848 -> 0: opt_loop_invariants on (120 -> 0 without), opt_propagation off (352 -> 0: the
+ * four-halfword area copies go through their stack slots, as in evtLoadFieldObjNodes) and opt_lifetimes on (170 -> 0: each loop
  * keeps its own index and node registers). */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_propagation off
 #pragma opt_lifetimes on
+/* Builds all event nodes and children from the loaded scene source (one loader per node kind). */
 // FUN_003912F0
-s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
+s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
 {
     EvtNode* node;
     EvtChildNode* child;
@@ -1710,11 +1724,11 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
     printf("start SetGameData\n");
     work->physicalCondition = datGetPhysicalCondition(PC_HERO);
     FUN_0038f0f0(work);
-    FUN_0039e700(work);
-    FUN_0039eaa0(work);
+    evtCustomEventLoadAttachModelList(work);
+    evtCustomEventLoadPackModelList(work);
     for (i = 0; i < source->nameCount; i++) {
-        node = FUN_00361ca0(0x18, work);
-        node->word08 = FUN_00361fe0(source->names[source->nameRefs[i].index], work);
+        node = evtNodeCreate(0x18, work);
+        node->nameIndex = evtFindOrAddShortName(source->names[source->nameRefs[i].index], work);
     }
     work->word74 = 0;
     printf("end pm1 load\n");
@@ -1735,10 +1749,10 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
         }
     }
     for (node = work->nodeList; node != NULL; node = node->next) {
-        FUN_0038f8c0(source, work, node, node->flags);
+        evtLoadUnitChildren(source, work, node, node->resTypeId);
     }
-    FUN_00390c90(source, work);
-    parent = FUN_00361ca0(0x31, work);
+    evtLoadFieldObjNodes(source, work);
+    parent = evtNodeCreate(0x31, work);
     for (i = 0; i < source->recordCount; i++) {
         format = source->header->format;
         if (format == 4) {
@@ -1754,7 +1768,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             } else {
                 id = source->records[i].id;
             }
-            child = FUN_00361350(parent, id, work);
+            child = evtNodeCreateChild(parent, id, work);
             record = &source->records[i];
             quad = record->area;
             child->area = quad;
@@ -1773,8 +1787,8 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
         }
     }
     FUN_0038fa10(source, work);
-    node = FUN_00361ca0(0x22, work);
-    node->word08 = -1;
+    node = evtNodeCreate(0x22, work);
+    node->nameIndex = -1;
     node->word14 = 0;
     node->boundResource = NULL;
     for (j = 0; j < source->recordCount; j++) {
@@ -1792,16 +1806,16 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             } else {
                 id = source->records[j].id;
             }
-            child = FUN_00361350(node, id, work);
+            child = evtNodeCreateChild(node, id, work);
             record = &source->records[j];
             quad = record->area;
             child->area = quad;
         }
     }
-    FUN_0038ffb0(source, work);
-    FUN_003902c0(source, work);
-    FUN_003905f0(source, work);
-    node = FUN_00361ca0(0x26, work);
+    evtLoadBustUpNodes(source, work);
+    evtLoadKomaNodes(source, work);
+    evtLoadP3EffNodes(source, work);
+    node = evtNodeCreate(0x26, work);
     for (j = 0; j < source->recordCount; j++) {
         format = source->header->format;
         if (format == 4) {
@@ -1817,7 +1831,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             } else {
                 id = source->records[j].id;
             }
-            child = FUN_00361350(node, id, work);
+            child = evtNodeCreateChild(node, id, work);
             record = &source->records[j];
             quad = record->area;
             child->area = quad;
@@ -1835,7 +1849,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             child->payload.init.value04 = payload->init.value04;
         }
     }
-    node = FUN_00361ca0(0x27, work);
+    node = evtNodeCreate(0x27, work);
     for (j = 0; j < source->recordCount; j++) {
         format = source->header->format;
         if (format == 4) {
@@ -1851,7 +1865,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             } else {
                 id = source->records[j].id;
             }
-            child = FUN_00361350(node, id, work);
+            child = evtNodeCreateChild(node, id, work);
             record = &source->records[j];
             quad = record->area;
             child->area = quad;
@@ -1869,7 +1883,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             child->payload.init.word04 = payload->init.word04;
         }
     }
-    node = FUN_00361ca0(0x28, work);
+    node = evtNodeCreate(0x28, work);
     for (j = 0; j < source->recordCount; j++) {
         format = source->header->format;
         if (format == 4) {
@@ -1885,7 +1899,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             } else {
                 id = source->records[j].id;
             }
-            child = FUN_00361350(node, id, work);
+            child = evtNodeCreateChild(node, id, work);
             record = &source->records[j];
             quad = record->area;
             child->area = quad;
@@ -1915,8 +1929,8 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             child->payload.init.word0c = payload->init.word0c;
         }
     }
-    FUN_00390920(source, work);
-    node = FUN_00361ca0(0x2A, work);
+    evtLoadCEventNodes(source, work);
+    node = evtNodeCreate(0x2A, work);
     for (j = 0; j < source->recordCount; j++) {
         format = source->header->format;
         if (format == 4) {
@@ -1932,7 +1946,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             } else {
                 id = source->records[j].id;
             }
-            child = FUN_00361350(node, id, work);
+            child = evtNodeCreateChild(node, id, work);
             record = &source->records[j];
             quad = record->area;
             child->area = quad;
@@ -1956,7 +1970,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             child->payload.init.word08 = payload->init.word08;
         }
     }
-    node = FUN_00361ca0(0x2B, work);
+    node = evtNodeCreate(0x2B, work);
     for (j = 0; j < source->recordCount; j++) {
         format = source->header->format;
         if (format == 4) {
@@ -1972,7 +1986,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             } else {
                 id = source->records[j].id;
             }
-            child = FUN_00361350(node, id, work);
+            child = evtNodeCreateChild(node, id, work);
             record = &source->records[j];
             quad = record->area;
             child->area = quad;
@@ -1984,7 +1998,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             child->payload.init.word00 = payload->init.word00;
         }
     }
-    node = FUN_00361ca0(0x2C, work);
+    node = evtNodeCreate(0x2C, work);
     for (j = 0; j < source->recordCount; j++) {
         format = source->header->format;
         if (format == 4) {
@@ -2000,7 +2014,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             } else {
                 id = source->records[j].id;
             }
-            child = FUN_00361350(node, id, work);
+            child = evtNodeCreateChild(node, id, work);
             record = &source->records[j];
             quad = record->area;
             child->area = quad;
@@ -2012,7 +2026,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             child->payload.init.word00 = payload->init.word00;
         }
     }
-    node = FUN_00361ca0(0x2D, work);
+    node = evtNodeCreate(0x2D, work);
     for (j = 0; j < source->recordCount; j++) {
         format = source->header->format;
         if (format == 4) {
@@ -2028,7 +2042,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             } else {
                 id = source->records[j].id;
             }
-            child = FUN_00361350(node, id, work);
+            child = evtNodeCreateChild(node, id, work);
             record = &source->records[j];
             quad = record->area;
             child->area = quad;
@@ -2058,7 +2072,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             child->payload.init.word0c = payload->init.word0c;
         }
     }
-    node = FUN_00361ca0(0x2E, work);
+    node = evtNodeCreate(0x2E, work);
     for (j = 0; j < source->recordCount; j++) {
         format = source->header->format;
         if (format == 4) {
@@ -2074,7 +2088,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             } else {
                 id = source->records[j].id;
             }
-            child = FUN_00361350(node, id, work);
+            child = evtNodeCreateChild(node, id, work);
             record = &source->records[j];
             quad = record->area;
             child->area = quad;
@@ -2086,8 +2100,8 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             child->payload.init.word00 = payload->init.word00;
         }
     }
-    FUN_00391080(source, work);
-    node = FUN_00361ca0(0x32, work);
+    evtLoadPackUnitNodes(source, work);
+    node = evtNodeCreate(0x32, work);
     for (j = 0; j < source->recordCount; j++) {
         format = source->header->format;
         if (format == 4) {
@@ -2103,7 +2117,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             } else {
                 id = source->records[j].id;
             }
-            child = FUN_00361350(node, id, work);
+            child = evtNodeCreateChild(node, id, work);
             record = &source->records[j];
             quad = record->area;
             child->area = quad;
@@ -2116,8 +2130,8 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
         }
     }
     for (slot = 0; slot < 3; slot++) {
-        node = FUN_00361ca0(0xA, work);
-        node->param04 = slot;
+        node = evtNodeCreate(0xA, work);
+        node->slot = slot;
         for (i = 0; i < source->recordCount; i++) {
             format = source->header->format;
             if (format == 4) {
@@ -2137,7 +2151,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
                     } else {
                         id = source->records[i].id;
                     }
-                    child = FUN_00361350(node, id, work);
+                    child = evtNodeCreateChild(node, id, work);
                     record = &source->records[i];
                     quadKind0a = record->area;
                     child->area = quadKind0a;
@@ -2214,7 +2228,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
                 if (key->unk_02 != -1) {
                     K_Assert("mt_evtLoadSave.c", 0x7e7);
                 } else {
-                    if (node->kind != key->kind || node->param04 != key->slot) {
+                    if (node->kind != key->kind || node->slot != key->slot) {
                         continue;
                     }
                     node->key = *key;
@@ -2230,55 +2244,55 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             eventIndex = (u8)comuState->prompts[0].messageId;
             name = comuGetLinkShortName(comuState->comuId);
             if (name != NULL) {
-                FUN_0039ef30(&work->messageWindow, 5, name);
+                evtMessageWindowSetTextArg(&work->messageWindow, 5, name);
             }
             name = comuGetEventPlaceName(eventIndex);
             if (name != NULL) {
-                FUN_0039ef30(&work->messageWindow, 6, name);
+                evtMessageWindowSetTextArg(&work->messageWindow, 6, name);
             }
         }
-        if (FUN_00386e10(work) == 0x328 && FUN_00386e30(work) == 1) {
+        if (evtGetMajorNo(work) == 0x328 && evtGetMinorNo(work) == 1) {
             comuId = FUN_00172c50(&comuIdOut);
             if (comuId != NULL) {
-                FUN_0039ef30(&work->messageWindow, 0, comuGetLinkShortName(*comuId));
+                evtMessageWindowSetTextArg(&work->messageWindow, 0, comuGetLinkShortName(*comuId));
             }
-        } else if (FUN_00386e10(work) == 0x329 && FUN_00386e30(work) == 1) {
+        } else if (evtGetMajorNo(work) == 0x329 && evtGetMinorNo(work) == 1) {
             request = FUN_003c3390();
             if (request != NULL) {
                 socialLink = datGetActiveSocialLink();
                 if (datIsSocialLinkIdValid(socialLink) == 0) {
                     K_Assert("mt_evtLoadSave.c", 0xcd3);
                 }
-                FUN_0039ef30(&work->messageWindow, 0, comuGetLinkTitle(socialLink));
+                evtMessageWindowSetTextArg(&work->messageWindow, 0, comuGetLinkTitle(socialLink));
                 arcana = datGetSocialLinkArcana(socialLink);
-                FUN_0039ef30(&work->messageWindow, 1, datCalcGetArcanaName(arcana));
-                FUN_0039eef0(&work->messageWindow, 2, datGetSocialLinkLevel(socialLink));
-                FUN_0039ef30(&work->messageWindow, 3, comuGetEventPlaceName(request->entry.prompts[0].messageId));
+                evtMessageWindowSetTextArg(&work->messageWindow, 1, datCalcGetArcanaName(arcana));
+                evtMessageWindowSetNumberArg(&work->messageWindow, 2, datGetSocialLinkLevel(socialLink));
+                evtMessageWindowSetTextArg(&work->messageWindow, 3, comuGetEventPlaceName(request->entry.prompts[0].messageId));
             }
-        } else if (FUN_00386e10(work) == 0x336 && FUN_00386e30(work) == 1) {
+        } else if (evtGetMajorNo(work) == 0x336 && evtGetMinorNo(work) == 1) {
             timerState = FUN_003c1430();
             if (timerState != NULL) {
                 socialLink = datGetActiveSocialLink();
                 if (datIsSocialLinkIdValid(socialLink) == 0) {
                     K_Assert("mt_evtLoadSave.c", 0xcf5);
                 }
-                FUN_0039ef30(&work->messageWindow, 0, comuGetLinkTitle(socialLink));
+                evtMessageWindowSetTextArg(&work->messageWindow, 0, comuGetLinkTitle(socialLink));
                 arcana = datGetSocialLinkArcana(socialLink);
-                FUN_0039ef30(&work->messageWindow, 1, datCalcGetArcanaName(arcana));
-                FUN_0039eef0(&work->messageWindow, 2, datGetSocialLinkLevel(socialLink));
-                FUN_0039ef30(&work->messageWindow, 3, comuGetEventPlaceName(timerState->prompts[0].messageId));
+                evtMessageWindowSetTextArg(&work->messageWindow, 1, datCalcGetArcanaName(arcana));
+                evtMessageWindowSetNumberArg(&work->messageWindow, 2, datGetSocialLinkLevel(socialLink));
+                evtMessageWindowSetTextArg(&work->messageWindow, 3, comuGetEventPlaceName(timerState->prompts[0].messageId));
             }
-        } else if (FUN_00386e10(work) == 0x38e && FUN_00386e30(work) == 1) {
+        } else if (evtGetMajorNo(work) == 0x38e && evtGetMinorNo(work) == 1) {
             socialLink = datGetActiveSocialLink();
             if (datIsSocialLinkIdValid(socialLink) == 0) {
                 K_Assert("mt_evtLoadSave.c", 0xd14);
             }
-            FUN_0039ef30(&work->messageWindow, 0, comuGetLinkTitle(socialLink));
+            evtMessageWindowSetTextArg(&work->messageWindow, 0, comuGetLinkTitle(socialLink));
             arcana = datGetSocialLinkArcana(socialLink);
-            FUN_0039ef30(&work->messageWindow, 1, datCalcGetArcanaName(arcana));
-            FUN_0039eef0(&work->messageWindow, 2, datGetSocialLinkLevel(socialLink));
+            evtMessageWindowSetTextArg(&work->messageWindow, 1, datCalcGetArcanaName(arcana));
+            evtMessageWindowSetNumberArg(&work->messageWindow, 2, datGetSocialLinkLevel(socialLink));
         }
-        node = FUN_00361ca0(4, work);
+        node = evtNodeCreate(4, work);
         for (i = 0; i < source->recordCount; i++) {
             format = source->header->format;
             if (format == 4) {
@@ -2292,7 +2306,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
                 } else {
                     id = source->records[i].id;
                 }
-                child = FUN_00361350(node, id, work);
+                child = evtNodeCreateChild(node, id, work);
                 record = &source->records[i];
                 quadKind04 = record->area;
                 child->area = quadKind04;
@@ -2335,7 +2349,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             }
         }
     }
-    parent = FUN_00361ca0(5, work);
+    parent = evtNodeCreate(5, work);
     if (source->header->format < 6) {
         count = source->recordCount;
     } else {
@@ -2343,13 +2357,13 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
     }
     for (i = 0; i < count; i++) {
         if (source->altRecords[i].type == 5) {
-            child = FUN_00361350(parent, source->altRecords[i].id, work);
+            child = evtNodeCreateChild(parent, source->altRecords[i].id, work);
             child->area = source->altRecords[i].area;
             child->payload.kindAdxSe.half00 = source->altRecords[i].payload.kindAdxSe.half00;
             child->payload.kindAdxSe.byte02 = source->altRecords[i].payload.kindAdxSe.byte02;
         }
     }
-    parent = FUN_00361ca0(0x13, work);
+    parent = evtNodeCreate(0x13, work);
     if (source->header->format < 6) {
         count = source->recordCount;
     } else {
@@ -2370,7 +2384,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
                 } else {
                     id = source->records[i].id;
                 }
-                child = FUN_00361350(parent, id, work);
+                child = evtNodeCreateChild(parent, id, work);
                 record = &source->records[i];
                 quadKind13 = record->area;
                 child->area = quadKind13;
@@ -2395,7 +2409,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             }
         } else {
             if (source->altRecords[i].type == 0x13) {
-                child = FUN_00361350(parent, source->altRecords[i].id, work);
+                child = evtNodeCreateChild(parent, source->altRecords[i].id, work);
                 child->area = source->altRecords[i].area;
                 child->payload.kindAdxBgm.half00 = source->altRecords[i].payload.kindAdxBgm.half00;
                 child->payload.kindAdxBgm.half02 = source->altRecords[i].payload.kindAdxBgm.half02;
@@ -2403,7 +2417,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             }
         }
     }
-    node = FUN_00361ca0(6, work);
+    node = evtNodeCreate(6, work);
     for (i = 0; i < source->recordCount; i++) {
         format = source->header->format;
         if (format == 4) {
@@ -2417,7 +2431,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             } else {
                 id = source->records[i].id;
             }
-            child = FUN_00361350(node, id, work);
+            child = evtNodeCreateChild(node, id, work);
             record = &source->records[i];
             quadKind06 = record->area;
             child->area = quadKind06;
@@ -2459,7 +2473,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             }
         }
     }
-    node = FUN_00361ca0(7, work);
+    node = evtNodeCreate(7, work);
     for (i = 0; i < source->recordCount; i++) {
         format = source->header->format;
         if (format == 4) {
@@ -2473,7 +2487,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             } else {
                 id = source->records[i].id;
             }
-            child = FUN_00361350(node, id, work);
+            child = evtNodeCreateChild(node, id, work);
             record = &source->records[i];
             quadKind07 = record->area;
             child->area = quadKind07;
@@ -2491,7 +2505,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             child->payload.kindQuake.half00 = payload->kindQuake.half00;
         }
     }
-    node = FUN_00361ca0(0x1C, work);
+    node = evtNodeCreate(0x1C, work);
     for (i = 0; i < source->recordCount; i++) {
         format = source->header->format;
         if (format == 4) {
@@ -2505,7 +2519,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             } else {
                 id = source->records[i].id;
             }
-            child = FUN_00361350(node, id, work);
+            child = evtNodeCreateChild(node, id, work);
             record = &source->records[i];
             quadKind1c = record->area;
             child->area = quadKind1c;
@@ -2535,7 +2549,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             child->payload.init.word08 = payload->init.word08;
         }
     }
-    node = FUN_00361ca0(0x1D, work);
+    node = evtNodeCreate(0x1D, work);
     for (i = 0; i < source->recordCount; i++) {
         format = source->header->format;
         if (format == 4) {
@@ -2549,7 +2563,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
             } else {
                 id = source->records[i].id;
             }
-            child = FUN_00361350(node, id, work);
+            child = evtNodeCreateChild(node, id, work);
             record = &source->records[i];
             quadKind1d = record->area;
             child->area = quadKind1d;
@@ -2562,7 +2576,7 @@ s32 FUN_003912f0(EvtSceneSource* source, EvtEventWork* work)
         }
     }
     for (i = 0; i < 10; i++) {
-        FUN_0038d6b0(i, -1);
+        evtSetCutFlag(i, -1);
     }
     FUN_00362240(work);
     return 1;
@@ -2607,16 +2621,18 @@ typedef struct {
 #endif
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
-void FUN_00393e30(EvtEventWork* work, u32 majorNo, u32 minorNo, u32 arg3, u32 arg4, void* (*update)(KwlnTask* task));
+void evtRequestLoad(EvtEventWork* work, u32 eventNo, u32 partNo, u32 sequenceIndex, u32 arg, void* (*update)(KwlnTask* task));
 void FUN_00393f30(EvtEventWork* work, u32 pending);
 
 
 
 /* Region call-cast macros */
 
-#undef FUN_00393e30
+#undef evtRequestLoad
+/* Requests an event load: sets the load flag and the event / part numbers, sequence index and the state to continue
+ * with. */
 // FUN_00393E30
-void FUN_00393e30(EvtEventWork* work, u32 majorNo, u32 minorNo, u32 arg3, u32 arg4, void* (*update)(KwlnTask* task))
+void evtRequestLoad(EvtEventWork* work, u32 eventNo, u32 partNo, u32 sequenceIndex, u32 arg, void* (*nextState)(KwlnTask* task))
 {
     KwlnTask* pending;
 
@@ -2626,23 +2642,24 @@ void FUN_00393e30(EvtEventWork* work, u32 majorNo, u32 minorNo, u32 arg3, u32 ar
         work->slots.load.state = 1;
     } else {
         work->slots.load.state = 0;
-        pending = work->slots.eventTask;
+        pending = work->slots.readerTask;
         if (pending != 0) {
             kwlnTaskDestroyWithHierarchy(pending);
-            work->slots.eventTask = NULL;
+            work->slots.readerTask = NULL;
         }
     }
-    work->slots.load.arg = arg4;
-    FUN_00386e20(work, majorNo);
-    FUN_00386e40(work, minorNo);
-    evtCutinSetSequenceIndex(work, arg3);
-    work->slots.load.update = update;
+    work->slots.load.useAllocatedTables = arg;
+    evtSetMajorNo(work, eventNo);
+    evtSetMinorNo(work, partNo);
+    evtCutinSetSequenceIndex(work, sequenceIndex);
+    work->slots.load.nextState = nextState;
 }
 #undef FUN_00393f30
 #pragma push
 /* Removing this loses FUN_00393f30 (MATCH nd0 -> MISMATCH nd25) - measured W161. */
 #pragma opt_loop_invariants on
  
+/* Starts loading the cut-in sequence's extra NPC models (three ids) and sets the state to continue with. */
 // FUN_00393F30
 void FUN_00393f30(EvtEventWork* work, u32 pending)
 {
@@ -2656,22 +2673,22 @@ void FUN_00393f30(EvtEventWork* work, u32 pending)
     poll = &work->poll;
     work->frame = work->startFrame;
     work->prevFrame = -1;
-    poll->flag = 0;
+    poll->state = 0;
     poll->index = 0;
     poll->count = 0;
     for (i = 0; i < 3; i = i + 1) {
         values[i] = 0;
     }
-    result = FUN_003977c0(work, values, values + 1, values + 2);
+    result = evtCutinGetSequenceIds(work, values, values + 1, values + 2);
     if (result == 1) {
         poll->count = 3;
         for (j = 0; j < 3; j = j + 1) {
-            poll->entry[j].kind = kind;
-            poll->entry[j].value = values[j];
+            poll->entry[j].modelType = kind;
+            poll->entry[j].modelId = values[j];
         }
     }
     work->flags |= 0x10000;
-    poll->pending = pending;
+    poll->nextState = pending;
 }
 #pragma opt_loop_invariants off
 #pragma pop
@@ -2685,17 +2702,17 @@ f32 evtLerpFloatIfEnabled(s32 enabled, f32 blend, f32 current, f32 target)
     return current;
 }
 #pragma push
-/* Removing this worsens FUN_00394070 (nd25 -> nd245) - measured W161. */
+/* Removing this worsens mtMiscLerpMotionMatrix (nd25 -> nd245) - measured W161. */
 #pragma opt_loop_invariants on
-#undef FUN_00394070
-#undef FUN_00394270
-#undef FUN_003942f0
+#undef mtMiscLerpMotionMatrix
+#undef evtSceneSourceCreate
+#undef evtSceneSourceBind
 // Dispatch handlers are reconstructed; the final animation-state path still needs byte-level tuning.
-#undef FUN_00394c30
+#undef evtSceneSourceRelease
 #undef FUN_00394ce0
 #undef FUN_00394d60
 #undef FUN_00394df0
-#undef FUN_00394e70
-#undef FUN_00395000
+#undef evtPMBuildHddFilePaths
+#undef evtPMBuildFilePaths
 
 #pragma pop

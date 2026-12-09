@@ -17,10 +17,10 @@
 #include "Graphics/Model/mdlEffect.h"
 /* The effect-preview start (mt_misc.c: work, two page values) stays unprototyped here: retail rereads both page values for the call, which a
  * prototyped call does not (measured: 20 edit instructions in FUN_00373700 with the prototype). */
-void FUN_00395550();
+void mtMiscRequestDebugQuad();
 /* Value slots of an edit window (the debug box): integer and float entries. */
 extern s32* func_001a41b0(u32 window, s32 index);
-extern f32* func_001a42f0(u32 window, s32 index);
+extern f32* sdkLboxGetFloatValuePtr(u32 window, s32 index);
 /* The position and target the camera pages store with SELECT and restore with START. */
 extern RwV3d gEvtSavedPosition;
 extern RwV3d gEvtSavedTarget;
@@ -39,7 +39,7 @@ typedef struct {
 
 u32 FUN_001005b0(f32 scale, KwlnTask* parent, RwV2d position, EvtMenuIconDesc* desc, u32 color);
 
-u32 FUN_003976f0(EvtEventWork* work, s32 subIndex, u32* outFirst, u32* outSecond);
+u32 evtCutinGetSequencePair(EvtEventWork* work, s32 subIndex, u32* outFirst, u32* outSecond);
 extern const char* gEvtOffsetPageLabels[];
 extern const char* gEvtOffsetModeLabels[];
 extern s8 gEvtOffsetPageAdvance[4];
@@ -111,7 +111,7 @@ static const char* const sUnitRowNames[11] = {
 static const char* sFadeRowNames[2] = {
     "FADE IN", "FADE OUT"
 };
-EvtMenuLabelRow gEvtMenuPickRows[51] = {
+EvtMenuLabelRow gEvtNodeOffsetParts[51] = {
     {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
     {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
     {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
@@ -164,7 +164,7 @@ EvtMenuLabelRow gEvtMenuPickRows[51] = {
     {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
     {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
 };
-extern code DAT_006a0270[];
+extern code gEvtMenuPageUpdateHandlers[];
 typedef struct EvtMenuClampWork {
   u8 pad_000[0xd4];
   s32 state;
@@ -173,11 +173,11 @@ typedef struct EvtMenuClampWork {
   f32 minimum;
   f32 maximum;
 } EvtMenuClampWork;
-extern RwRGBA DAT_007cce48;
-extern RwRGBA DAT_007cce4c;
+extern RwRGBA sEvtResPickModelFlashColor;
+extern RwRGBA sEvtResPickEffectFlashColor;
 extern u8 DAT_007cce78[5];
 extern s32 gEvtBezierPointCursor;
-/* The event menu's resource picker (FUN_00386430): its list-box window, the value field of that window, the resource ids it lists
+/* The event menu's resource picker (evtMenuOpenUnitPickWindow): its list-box window, the value field of that window, the resource ids it lists
  * (up to 0x1e, from resource lists 3 and 1), how many there are and which one is selected. */
 static u32 sResPickWindow;
 static s32* sResPickValueField;
@@ -194,8 +194,8 @@ extern RwV3d DAT_009588a0;
 extern const KWindowEntryDescriptor DAT_006a06b0[1];
 extern const KWindowEntryDescriptor DAT_006a06d0[1];
 extern const KWindowEntryDescriptor DAT_006a06f0[1];
-extern const KWindowEntryDescriptor DAT_006a0730[2];
-extern u8 *PTR_s_START_0069e100[];
+extern const KWindowEntryDescriptor gEvtUnitPickWindowDescriptors[2];
+extern u8 *gEvtFieldKindLabels[];
 
 
 // 0xc-byte row of heading characters, one row per menu item.
@@ -214,15 +214,15 @@ u32 FUN_00524388(const char *param_1);
 u32 FUN_00523ac8(); // (buffer, format, ...)
 
 float evtCommandParamF32(int param_1);
-u32 FUN_00375f30(s32 column, s32 row, EvtEventWork* menu);
+u32 evtMenuChildListDrawTitle(s32 column, s32 row, EvtEventWork* menu);
 u32 evtCutinGetSequenceIndex(EvtEventWork* menu);
-static void FUN_0036f680(int* param_1,int* param_2,int param_3,int param_4,u32 param_5, int param_6,int param_7);
+static void evtMenuMoveListCursor(int* param_1,int* param_2,int param_3,int param_4,u32 param_5, int param_6,int param_7);
 /* Menu frame constructor: callers pass the update/draw callbacks as either pointers or raw addresses, so it stays unprototyped. */
-void FUN_0036f900();
+void evtMenuDrawList();
 
 
-void FUN_00384520(s32 column, s32 row, u32 index, EvtEventWork* menu);
-void FUN_00385260(s32 column, s32 row, u32 index, EvtEventWork* menu);
+void evtMenuCardEffectDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu);
+void evtMenuSpuSeDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu);
 void FUN_00100710(u32 task,RwV2d pos);
 void FUN_00100740(u32 task,RwRect rect);
 void FUN_00100770(u32 task,f32 zOffset);
@@ -235,8 +235,10 @@ extern u32 FUN_00530da0(f32 value);
 
 #pragma push
 #pragma opt_loop_invariants on
+/* Returns 1 when the child rows of a node kind carry the FLAG (condition) column, i.e. its children can be gated by
+ * the 8-byte condition in child->area; memoised in the label row. */
 // FUN_0036F500
-u32 FUN_0036f500(s32 kind)
+u32 evtNodeKindHasConditionColumn(s32 kind)
 {
     EvtMenuLabelRow* row;
     s32 i;
@@ -265,18 +267,18 @@ u32 FUN_0036f500(s32 kind)
 
 
 // FUN_0036F5F0
-void FUN_0036f5f0(u32 menuId, u16 cursor, u16 page, EvtEventWork* menu)
+void evtMenuPushPage(u32 menuId, u16 column, u16 row, EvtEventWork* menu)
 {
     menu->stackDepth++;
     menu->stack[menu->stackDepth].menuId = menuId & 0xff;
-    menu->stack[menu->stackDepth].cursor = cursor;
-    menu->stack[menu->stackDepth].page = page;
+    menu->stack[menu->stackDepth].column = column;
+    menu->stack[menu->stackDepth].row = row;
     menu->state = menuId & 0xff;
 }
 
 
 // FUN_0036F640
-s32 FUN_0036f640(EvtEventWork* menu)
+s32 evtMenuPopPage(EvtEventWork* menu)
 {
     s32 menuId;
 
@@ -292,10 +294,12 @@ s32 FUN_0036f640(EvtEventWork* menu)
 }
 
 
+/* Shared list navigation of the editor pages: one press moves the cursor row (or column) by one with wrap-around,
+ * scrolling the visible window (listTop) when the cursor reaches the first / last visible row. */
 // FUN_0036F680
 
 
-static void FUN_0036f680(int* listTop,int* pageTop,int totalItems,int pageSize,u32 unused,
+static void evtMenuMoveListCursor(int* listTop,int* cursor,int totalItems,int pageSize,u32 unused,
 
                  int downMask,int upMask)
 
@@ -305,42 +309,42 @@ static void FUN_0036f680(int* listTop,int* pageTop,int totalItems,int pageSize,u
 
   u16 buttons;
 
-  if ((pageTop != 0) && (1 < totalItems)) {
+  if ((cursor != 0) && (1 < totalItems)) {
 
     if ((gPads[HPAD_PORT_1].btn[0].justPressed & upMask) != 0) {
       if (listTop == 0) {
-        if (0 < *pageTop) {
-          *pageTop = *pageTop + -1;
+        if (0 < *cursor) {
+          *cursor = *cursor + -1;
         }
         else if (totalItems < pageSize) {
-          *pageTop = totalItems + -1;
+          *cursor = totalItems + -1;
         }
         else {
-          *pageTop = pageSize + -1;
+          *cursor = pageSize + -1;
         }
       }
-      else if (0 < *pageTop) {
-        *pageTop = *pageTop + -1;
+      else if (0 < *cursor) {
+        *cursor = *cursor + -1;
       }
       else if (0 < *listTop) {
         *listTop = *listTop + -1;
       }
       else if (pageSize < totalItems) {
         *listTop = totalItems - pageSize;
-        *pageTop = pageSize + -1;
+        *cursor = pageSize + -1;
       }
       else {
-        *pageTop = totalItems + -1;
+        *cursor = totalItems + -1;
       }
     }
     else if ((gPads[HPAD_PORT_1].btn[0].justReleased & upMask) != 0) {
       if (listTop == 0) {
-        if (0 < *pageTop) {
-          *pageTop = *pageTop + -1;
+        if (0 < *cursor) {
+          *cursor = *cursor + -1;
         }
       }
-      else if (0 < *pageTop) {
-        *pageTop = *pageTop + -1;
+      else if (0 < *cursor) {
+        *cursor = *cursor + -1;
       }
       else if (0 < *listTop) {
         *listTop = *listTop + -1;
@@ -348,32 +352,32 @@ static void FUN_0036f680(int* listTop,int* pageTop,int totalItems,int pageSize,u
     }
     if ((gPads[HPAD_PORT_1].btn[0].justPressed & downMask) != 0) {
       if (listTop == 0) {
-        if (*pageTop < pageSize + -1) {
-          *pageTop = *pageTop + 1;
+        if (*cursor < pageSize + -1) {
+          *cursor = *cursor + 1;
         }
         else {
-          *pageTop = 0;
+          *cursor = 0;
         }
       }
-      else if (*pageTop < pageSize + -1) {
-        *pageTop = *pageTop + 1;
+      else if (*cursor < pageSize + -1) {
+        *cursor = *cursor + 1;
       }
       else if (*listTop + pageSize < totalItems) {
         *listTop = *listTop + 1;
       }
       else {
         *listTop = 0;
-        *pageTop = 0;
+        *cursor = 0;
       }
     }
     else if ((gPads[HPAD_PORT_1].btn[0].justReleased & downMask) != 0) {
       if (listTop == 0) {
-        if (*pageTop < pageSize + -1) {
-          *pageTop = *pageTop + 1;
+        if (*cursor < pageSize + -1) {
+          *cursor = *cursor + 1;
         }
       }
-      else if (*pageTop < pageSize + -1) {
-        *pageTop = *pageTop + 1;
+      else if (*cursor < pageSize + -1) {
+        *cursor = *cursor + 1;
       }
       else if (*listTop + pageSize < totalItems) {
         *listTop = *listTop + 1;
@@ -389,12 +393,14 @@ static void FUN_0036f680(int* listTop,int* pageTop,int totalItems,int pageSize,u
 
 /* W414: switch, while, explicit-else, and explicit-jump layout probes left the nd1 branch landing unchanged.
    W422 one-shot while callback probe produced nd32/object336/window320 and was reverted. */
+/* Draws one editor panel: a translucent background box, an optional header line, then up to rowCount item rows
+ * through the item callback. */
 // FUN_0036F900
-void FUN_0036f900(column,row,headerHeight,itemCount,firstItem,pageArg,menu,drawHeader,drawItem)
+void evtMenuDrawList(column,row,widthColumns,rowCount,firstItem,pageArg,menu,drawHeader,drawItem)
 s32 column;
 s32 row;
-s32 headerHeight;
-s32 itemCount;
+s32 widthColumns;
+s32 rowCount;
 s32 firstItem;
 s32 pageArg;
 EvtEventWork* menu;
@@ -406,15 +412,15 @@ code drawItem;
   u32 callbackValue;
 
   height = 0;
-  FUN_00385990(menu,column * 0xc,row * 0xc,headerHeight * 0xc,itemCount * 0xc,
-               FUN_0038a220(menu->layer) + 1.0f);
+  FUN_00385990(menu,column * 0xc,row * 0xc,widthColumns * 0xc,rowCount * 0xc,
+               evtMenuLayerDepth(menu->layer) + 1.0f);
   if (drawHeader != 0) {
     added = drawHeader(column,row,menu);
     row = row + added;
     height = height + added;
   }
   callbackValue = (u32)drawItem;
-  for (; height < itemCount; height = height + 1) {
+  for (; height < rowCount; height = height + 1) {
     switch (callbackValue) {
     case 0:
       break;
@@ -430,17 +436,18 @@ code drawItem;
 
 
 // FUN_0036FA40
-s32 FUN_0036fa40(EvtEventWork* menu)
+s32 evtMenuGetSelectedOffsetPart(EvtEventWork* menu)
 {
-    return gEvtMenuPickRows[menu->node->kind].parts[menu->subIndex];
+    return gEvtNodeOffsetParts[menu->node->kind].parts[menu->subIndex];
 }
 
 
-/* measured: FUN_0036fa80 nd 2 -> 0 with opt_loop_invariants on (retail adds the row base before the part index) */
+/* measured: evtMenuNodeOffsetDrawRow nd 2 -> 0 with opt_loop_invariants on (retail adds the row base before the part index) */
 #pragma push
 #pragma opt_loop_invariants on
+/* Draws the rows of the node offset page (drawn one page at a time: the third argument is the page). */
 // FUN_0036FA80
-void FUN_0036fa80(s32 column, s32 row, s32 page, EvtEventWork* work)
+void evtMenuNodeOffsetDrawRow(s32 column, s32 row, s32 page, EvtEventWork* work)
 {
     EvtNode* node;
     s32 offset = 0;
@@ -460,12 +467,12 @@ void FUN_0036fa80(s32 column, s32 row, s32 page, EvtEventWork* work)
         i = 0;
         y = row * 0xc;
         nextY = (row + 1) * 0xc;
-        for (; i < gEvtMenuPickRows[node->kind].count; i++)
+        for (; i < gEvtNodeOffsetParts[node->kind].count; i++)
         {
-            labels = &gEvtMenuPickRows[node->kind];
+            labels = &gEvtNodeOffsetParts[node->kind];
             part = labels->parts[i];
             x = (column + offset) * 0xc;
-            depth = FUN_0038a220(work->layer);
+            depth = evtMenuLayerDepth(work->layer);
             evtMenuDrawText(x, y, depth, 0xe, gEvtOffsetPageLabels[part]);
             if (i == work->subIndex && work->state == 0xf)
             {
@@ -478,8 +485,8 @@ void FUN_0036fa80(s32 column, s32 row, s32 page, EvtEventWork* work)
             switch (part)
             {
             case 0:
-                depth = FUN_0038a220(work->layer);
-                evtMenuDrawText(x, nextY, depth, style, "  %d", work->node->half20);
+                depth = evtMenuLayerDepth(work->layer);
+                evtMenuDrawText(x, nextY, depth, style, "  %d", work->node->frameOffset);
                 break;
             case 1:
             {
@@ -488,12 +495,12 @@ void FUN_0036fa80(s32 column, s32 row, s32 page, EvtEventWork* work)
 
                 if (mode < 3)
                 {
-                    depth = FUN_0038a220(work->layer);
+                    depth = evtMenuLayerDepth(work->layer);
                     evtMenuDrawText(x, nextY, depth, style, "%s", gEvtOffsetModeLabels[mode]);
                 }
                 else
                 {
-                    depth = FUN_0038a220(work->layer);
+                    depth = evtMenuLayerDepth(work->layer);
                     evtMenuDrawText(x, nextY, depth, style, "0x%x", target->targetResourceId);
                 }
                 break;
@@ -501,17 +508,17 @@ void FUN_0036fa80(s32 column, s32 row, s32 page, EvtEventWork* work)
             case 2:
                 if (work->node->byte22 == 0)
                 {
-                    depth = FUN_0038a220(work->layer);
+                    depth = evtMenuLayerDepth(work->layer);
                     evtMenuDrawText(x, nextY, depth, style, "SOUTAI");
                 }
                 else
                 {
-                    depth = FUN_0038a220(work->layer);
+                    depth = evtMenuLayerDepth(work->layer);
                     evtMenuDrawText(x, nextY, depth, style, "ZETTAI");
                 }
                 break;
             case 3:
-                depth = FUN_0038a220(work->layer);
+                depth = evtMenuLayerDepth(work->layer);
                 evtMenuDrawText(x, nextY, depth, style, "  %d", work->node->byte22);
                 break;
             }
@@ -529,8 +536,16 @@ static char sPathRelative[8] = "SOUTAI";
 static char sPathAbsolute[8] = "ZETTAI";
 static const char* sPathApplyModes[2] = { sPathRelative, sPathAbsolute };
 
+/* Header strip above the child list with the node's own parameters labelled "OFFSET" (frame offset of the node,
+ * node->frameOffset), "SLIGHT TYPE" (SLIGHT target, node->byte22, shown by gEvtOffsetModeLabels or as a resource id),
+ * "PATH" (apply mode SOUTAI = relative / ZETTAI = absolute) and "IDX" (node->byte22 again as a plain number: the PACK
+ * MODEL index of a PACK-UNIT node), chosen per node kind by gEvtNodeOffsetParts; Left/Right move over the parts, Cross
+ * edits the part through the integer page (offset: 0..limit-1), the target list page, the choice page ("PATH APPLY
+ * MODE").
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_0036FDA0
-s32 FUN_0036fda0(s32 column, s32 row, EvtEventWork* menu)
+s32 evtMenuNodeOffsetPage(s32 column, s32 row, EvtEventWork* menu)
 {
     EvtNode* node = menu->node;
     s16 count;
@@ -541,22 +556,22 @@ s32 FUN_0036fda0(s32 column, s32 row, EvtEventWork* menu)
     if (node == NULL) {
         return 0;
     }
-    if (gEvtMenuPickRows[node->kind].count == 0) {
+    if (gEvtNodeOffsetParts[node->kind].count == 0) {
         return 0;
     }
-    FUN_0036f900(column, row, 28, 3, 0, 1, menu, 0, FUN_0036fa80);
+    evtMenuDrawList(column, row, 28, 3, 0, 1, menu, 0, evtMenuNodeOffsetDrawRow);
     if (menu->state != 0xf) {
         return 0;
     }
-    count = gEvtMenuPickRows[node->kind].count;
+    count = gEvtNodeOffsetParts[node->kind].count;
     if (menu->subIndex >= count && count > 0) {
         menu->subIndex = count - 1;
     }
     kind = node->kind;
-    part = gEvtMenuPickRows[kind].parts[menu->subIndex];
+    part = gEvtNodeOffsetParts[kind].parts[menu->subIndex];
     field = menu->subIndex;
     if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_RIGHT) {
-        if (field < gEvtMenuPickRows[kind].count - 1) {
+        if (field < gEvtNodeOffsetParts[kind].count - 1) {
             menu->subIndex = field + 1;
         } else {
             menu->subIndex = 0;
@@ -565,19 +580,19 @@ s32 FUN_0036fda0(s32 column, s32 row, EvtEventWork* menu)
         if (field > 0) {
             menu->subIndex = field - 1;
         } else {
-            menu->subIndex = gEvtMenuPickRows[kind].count == 0 ? 0 : gEvtMenuPickRows[kind].count - 1;
+            menu->subIndex = gEvtNodeOffsetParts[kind].count == 0 ? 0 : gEvtNodeOffsetParts[kind].count - 1;
         }
     } else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) {
         /* Push the editor for this field, saving the return page on the stack. */
         switch (part) {
         case 0:
-            menu->value16c = menu->node->half20;
+            menu->value16c = menu->node->frameOffset;
             menu->lowerBound = 0;
             menu->upperBound = menu->limit - 1;
             menu->stackDepth++;
             menu->stack[menu->stackDepth].menuId = 7;
-            menu->stack[menu->stackDepth].cursor = 0xf;
-            menu->stack[menu->stackDepth].page = 10;
+            menu->stack[menu->stackDepth].column = 0xf;
+            menu->stack[menu->stackDepth].row = 10;
             menu->state = 7;
             break;
         case 1:
@@ -585,19 +600,19 @@ s32 FUN_0036fda0(s32 column, s32 row, EvtEventWork* menu)
             menu->cursorRow = 0;
             menu->stackDepth++;
             menu->stack[menu->stackDepth].menuId = 0x11;
-            menu->stack[menu->stackDepth].cursor = 0xf;
-            menu->stack[menu->stackDepth].page = 10;
+            menu->stack[menu->stackDepth].column = 0xf;
+            menu->stack[menu->stackDepth].row = 10;
             menu->state = 0x11;
             break;
         case 2:
-            menu->cursor118 = menu->node->byte22;
+            menu->choiceCursor = menu->node->byte22;
             menu->itemCount = 2;
             menu->title = "PATH APPLY MODE";
             menu->itemNames = sPathApplyModes;
             menu->stackDepth++;
             menu->stack[menu->stackDepth].menuId = 2;
-            menu->stack[menu->stackDepth].cursor = 0x12;
-            menu->stack[menu->stackDepth].page = 10;
+            menu->stack[menu->stackDepth].column = 0x12;
+            menu->stack[menu->stackDepth].row = 10;
             menu->state = 2;
             break;
         case 3:
@@ -606,8 +621,8 @@ s32 FUN_0036fda0(s32 column, s32 row, EvtEventWork* menu)
             menu->upperBound = 4;
             menu->stackDepth++;
             menu->stack[menu->stackDepth].menuId = 7;
-            menu->stack[menu->stackDepth].cursor = 0xf;
-            menu->stack[menu->stackDepth].page = 10;
+            menu->stack[menu->stackDepth].column = 0xf;
+            menu->stack[menu->stackDepth].row = 10;
             menu->state = 7;
             break;
         }
@@ -649,17 +664,18 @@ s32 FUN_0036fda0(s32 column, s32 row, EvtEventWork* menu)
 }
 
 
+/* Draws the header line "MOTION CHANGE MENU" of the motion change page. */
 // FUN_00370230
-u32 FUN_00370230(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuMotionChangeDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "MOTION CHANGE MENU");
     return 2;
 }
 
 
-/* Counts the animations of one slot that a model has loaded (ids 0..0x3f); the motion pages of FUN_003702a0 and FUN_00382f30 both expand it. */
+/* Counts the animations of one slot that a model has loaded (ids 0..0x3f); the motion pages of evtMenuMotionChangeDrawRow and FUN_00382f30 both expand it. */
 static inline s32 evtMenuCountAnims(Model* model, u16 slot)
 {
     s32 i;
@@ -675,11 +691,12 @@ static inline s32 evtMenuCountAnims(Model* model, u16 slot)
     return count;
 }
 
-/* measured: FUN_003702a0 nd 17 -> 0 with opt_lifetimes on (local label arrays copied from their init images, block-scope counters) */
+/* measured: evtMenuMotionChangeDrawRow nd 17 -> 0 with opt_lifetimes on (local label arrays copied from their init images, block-scope counters) */
 #pragma push
 #pragma opt_lifetimes on
+/* Draws the rows of the motion change page (drawn one page at a time: the third argument is the page). */
 // FUN_003702A0
-void FUN_003702a0(s32 column, s32 row, s32 page, EvtEventWork* work)
+void evtMenuMotionChangeDrawRow(s32 column, s32 row, s32 page, EvtEventWork* work)
 {
     s32 style = 0;
     s32 count = 0;
@@ -717,18 +734,18 @@ void FUN_003702a0(s32 column, s32 row, s32 page, EvtEventWork* work)
     switch (page)
     {
     case 0:
-        depth = FUN_0038a220(work->layer);
+        depth = evtMenuLayerDepth(work->layer);
         evtMenuDrawText(column * 0xc, row * 0xc, depth, style, "TYPE    %s", typeNames[mode]);
         break;
     case 1:
         if (mode == 0)
         {
-            depth = FUN_0038a220(work->layer);
+            depth = evtMenuLayerDepth(work->layer);
             evtMenuDrawText(column * 0xc, row * 0xc, depth, style, "GROUP   %d  (MAX %d)", subIndex, count);
         }
         else if (mode == 1)
         {
-            depth = FUN_0038a220(work->layer);
+            depth = evtMenuLayerDepth(work->layer);
             evtMenuDrawText(column * 0xc, row * 0xc, depth, style, "GROUP   DONTUSE");
         }
         break;
@@ -736,63 +753,63 @@ void FUN_003702a0(s32 column, s32 row, s32 page, EvtEventWork* work)
         if (mode == 0)
         {
             matches = evtMenuCountAnims(model, subIndex);
-            depth = FUN_0038a220(work->layer);
+            depth = evtMenuLayerDepth(work->layer);
             evtMenuDrawText(column * 0xc, row * 0xc, depth, style, "MOTNO   %d  (MAX %d)", edited.bytes[1], matches);
         }
         else if (mode == 1)
         {
-            if (FUN_003976f0(work, edited.bytes[1], &motionMin, &motionMax) == 1)
+            if (evtCutinGetSequencePair(work, edited.bytes[1], &motionMin, &motionMax) == 1)
             {
-                depth = FUN_0038a220(work->layer);
+                depth = evtMenuLayerDepth(work->layer);
                 evtMenuDrawText(column * 0xc, row * 0xc, depth, style, "MOTNO   %d  (%d-%d)", edited.bytes[1], motionMin, motionMax);
             }
             else
             {
-                depth = FUN_0038a220(work->layer);
+                depth = evtMenuLayerDepth(work->layer);
                 evtMenuDrawText(column * 0xc, row * 0xc, depth, style, "MOTNO   %d  (NOTABLE)", edited.bytes[1]);
             }
         }
         break;
     case 3:
-        depth = FUN_0038a220(work->layer);
+        depth = evtMenuLayerDepth(work->layer);
         evtMenuDrawText(column * 0xc, row * 0xc, depth, style, "LOOP    %s", loopNames[edited.bytes[2]]);
         break;
     case 4:
-        depth = FUN_0038a220(work->layer);
+        depth = evtMenuLayerDepth(work->layer);
         evtMenuDrawText(column * 0xc, row * 0xc, depth, style, "HOKAN   %d", edited.bytes[3]);
         break;
     case 5:
-        depth = FUN_0038a220(work->layer);
+        depth = evtMenuLayerDepth(work->layer);
         evtMenuDrawText(column * 0xc, row * 0xc, depth, style, "OFFSET  %d", work->fields.i[0]);
         break;
     case 6:
-        depth = FUN_0038a220(work->layer);
+        depth = evtMenuLayerDepth(work->layer);
         evtMenuDrawText(column * 0xc, row * 0xc, depth, style, "SPEED   %d", work->fields.i[6]);
         break;
     case 7:
         count = work->fields.i[2];
         if (count < 2)
         {
-            depth = FUN_0038a220(work->layer);
+            depth = evtMenuLayerDepth(work->layer);
             evtMenuDrawText(column * 0xc, row * 0xc, depth, style, "MOT2USE %s ", boolNames[count]);
         }
         break;
     case 8:
         if (mode == 0)
         {
-            depth = FUN_0038a220(work->layer);
+            depth = evtMenuLayerDepth(work->layer);
             evtMenuDrawText(column * 0xc, row * 0xc, depth, style, "MOT2NO  %d", work->fields.i[3]);
         }
         else if (mode == 1)
         {
-            if (FUN_003976f0(work, work->fields.i[3], &motion2Min, &motion2Max) == 1)
+            if (evtCutinGetSequencePair(work, work->fields.i[3], &motion2Min, &motion2Max) == 1)
             {
-                depth = FUN_0038a220(work->layer);
+                depth = evtMenuLayerDepth(work->layer);
                 evtMenuDrawText(column * 0xc, row * 0xc, depth, style, "MOT2NO  %d  (%d-%d)", work->fields.i[3], motion2Min, motion2Max);
             }
             else
             {
-                depth = FUN_0038a220(work->layer);
+                depth = evtMenuLayerDepth(work->layer);
                 evtMenuDrawText(column * 0xc, row * 0xc, depth, style, "MOT2NO  %d  (NOTABLE)", work->fields.i[3]);
             }
         }
@@ -801,24 +818,30 @@ void FUN_003702a0(s32 column, s32 row, s32 page, EvtEventWork* work)
         count = work->fields.i[4];
         if (count < 2)
         {
-            depth = FUN_0038a220(work->layer);
+            depth = evtMenuLayerDepth(work->layer);
             evtMenuDrawText(column * 0xc, row * 0xc, depth, style, "LOOP2   %s", loopNames[count]);
         }
         break;
     case 10:
-        depth = FUN_0038a220(work->layer);
+        depth = evtMenuLayerDepth(work->layer);
         evtMenuDrawText(column * 0xc, row * 0xc, depth, style, "HOKAN2  %d ", work->fields.i[5]);
         break;
     case 0xb:
-        depth = FUN_0038a220(work->layer);
+        depth = evtMenuLayerDepth(work->layer);
         evtMenuDrawText(column * 0xc, row * 0xc, depth, style, "SPEED2  %d ", work->fields.i[7]);
     }
 }
 #pragma pop
 
 
+/* Motion change editor of a model unit: pages of TYPE DIRECT / REF, GROUP, MOTNO (with the count of the loaded
+ * animations of the group), LOOP REPEAT / END, HOKAN, OFFSET, SPEED and the same set for the second motion (MOT2USE,
+ * MOT2NO, LOOP2, HOKAN2, SPEED2); Up/Down choose the row (menu->editedPage), L,R change it; Cross commits (when the
+ * chosen animation exists), Circle cancels.
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_003709D0
-s32 FUN_003709d0(s32 column, s32 row, EvtEventWork* menu)
+s32 evtMenuMotionChangePage(s32 column, s32 row, EvtEventWork* menu)
 {
     s32 matches;
     s32 count = 0;
@@ -838,7 +861,7 @@ s32 FUN_003709d0(s32 column, s32 row, EvtEventWork* menu)
     if (menu->fields.i[1] >= 2) {
         menu->fields.i[1] = 0;
     }
-    FUN_0036f900(column, row, 25, 15, 0, 1, menu, FUN_00370230, FUN_003702a0);
+    evtMenuDrawList(column, row, 25, 15, 0, 1, menu, evtMenuMotionChangeDrawTitle, evtMenuMotionChangeDrawRow);
     if (menu->state != 0x10) {
         return 0;
     }
@@ -1093,11 +1116,12 @@ s32 FUN_003709d0(s32 column, s32 row, EvtEventWork* menu)
 }
 
 
-/* measured: FUN_00371350 nd 14 -> 0 with opt_lifetimes on (typed Resrc list walk, label rows) */
+/* measured: evtMenuSlightTargetDrawRow nd 14 -> 0 with opt_lifetimes on (typed Resrc list walk, label rows) */
 #pragma push
 #pragma opt_lifetimes on
+/* Draws the rows of the SLIGHT target list (one row per call, index = third argument). */
 // FUN_00371350
-void FUN_00371350(s32 column, s32 row, s32 index, EvtEventWork* menu)
+void evtMenuSlightTargetDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu)
 {
     s32 count;
     u32 style;
@@ -1111,14 +1135,14 @@ void FUN_00371350(s32 column, s32 row, s32 index, EvtEventWork* menu)
         style = 0;
     }
     if (index == 0) {
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 0xc, row * 0xc, depth, style, "DISABLE");
     } else if (index == 1) {
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 0xc, row * 0xc, depth, style, "ALL");
         return;
     } else if (index == 2) {
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 0xc, row * 0xc, depth, style, "UNIT ALL");
         return;
     }
@@ -1126,7 +1150,7 @@ void FUN_00371350(s32 column, s32 row, s32 index, EvtEventWork* menu)
     res = MT_Scene_GetResListHead(RESRC_TYPE_MODELNPC);
     while (res != NULL) {
         if (count == index) {
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 0xc, row * 0xc, depth, style, "resId 0x%x", res->resTypeId);
             return;
         }
@@ -1136,7 +1160,7 @@ void FUN_00371350(s32 column, s32 row, s32 index, EvtEventWork* menu)
     res = MT_Scene_GetResListHead(RESRC_TYPE_MODELCHAR);
     while (res != NULL) {
         if (count == index) {
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 0xc, row * 0xc, depth, style, "resId 0x%x", res->resTypeId);
             return;
         }
@@ -1149,8 +1173,12 @@ void FUN_00371350(s32 column, s32 row, s32 index, EvtEventWork* menu)
 
 // W419 exhaustive declaration sweep: all 24 permutations of local 1/local 2/local 3/local 4 stayed nd34/object348; no scheduling gain.
 // W419 declaration-sweep negative: nd34/object348/window352/rate9.77% for every permutation.
+/* Target list of a SLIGHT node: rows "DISABLE", "ALL", "UNIT ALL", then one "resId 0x%x" row per NPC and character
+ * resource of the scene; Cross confirms, Circle cancels.
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_003715B0
-s32 FUN_003715b0(s32 column, s32 row, EvtEventWork* menu)
+s32 evtMenuSlightTargetPage(s32 column, s32 row, EvtEventWork* menu)
 {
     s32 count;
     s32 visibleItems;
@@ -1160,16 +1188,16 @@ s32 FUN_003715b0(s32 column, s32 row, EvtEventWork* menu)
     count = 0;
     count += MT_Scene_GetTotalResInList(RESRC_TYPE_MODELNPC);
     count += MT_Scene_GetTotalResInList(RESRC_TYPE_MODELCHAR);
-    FUN_0036f900(column, row, 20, visibleItems, menu->listTop, count + 3, menu, 0,
-                 FUN_00371350);
+    evtMenuDrawList(column, row, 20, visibleItems, menu->listTop, count + 3, menu, 0,
+                 evtMenuSlightTargetDrawRow);
     if (menu->state != 0x11) {
         return 0;
     }
     if (count + 3 < 15) {
         visibleItems = count + 3;
     }
-    FUN_0036f680(&menu->listTop, &menu->cursorRow, count + 3, visibleItems, 0, 0x4000, 0x1000);
-    FUN_0036f680(NULL, NULL, 1, 1, 0, 0x2000, 0x8000);
+    evtMenuMoveListCursor(&menu->listTop, &menu->cursorRow, count + 3, visibleItems, 0, 0x4000, 0x1000);
+    evtMenuMoveListCursor(NULL, NULL, 1, 1, 0, 0x2000, 0x8000);
     if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) != 0) {
         result = 1;
     } else if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) {
@@ -1182,13 +1210,13 @@ s32 FUN_003715b0(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_00371710
-u32 FUN_00371710(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuMessageDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     u32 layer;
     f32 depth;
 
     layer = menu->layer;
-    depth = FUN_0038a220(layer);
+    depth = evtMenuLayerDepth(layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "MESSAGE MENU", layer);
     return 2;
 }
@@ -1197,8 +1225,9 @@ u32 FUN_00371710(s32 column, s32 row, EvtEventWork* menu)
 static char sMessageStringFormat[8] = "     %s";
 static char sMessageNumberFormat[8] = "     %d";
 
+/* Draws the rows of the message edit page (one row per call, index = third argument). */
 // FUN_00371790
-void FUN_00371790(s32 column, s32 row, u32 index, EvtEventWork* menu)
+void evtMenuMessageDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu)
 {
     s32 style = 0;
     const char* groups[11] = { "L FLAG NOTUSE", "L FLAG 0", "L FLAG 1", "L FLAG 2", "L FLAG 3", "L FLAG 4",
@@ -1222,7 +1251,7 @@ void FUN_00371790(s32 column, s32 row, u32 index, EvtEventWork* menu)
     number = value & 0xfff;
     switch (index) {
     case 0:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, style, sMessageStringFormat, sources[source]);
         break;
     case 1:
@@ -1232,13 +1261,13 @@ void FUN_00371790(s32 column, s32 row, u32 index, EvtEventWork* menu)
         switch (source) {
         case 0:
             y = row * 12;
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 12, y, depth, style, sMessageNumberFormat, number);
             if (FUN_0039f750(&menu->messageWindow, number) == 0) {
-                depth = FUN_0038a220(menu->layer);
+                depth = evtMenuLayerDepth(menu->layer);
                 evtMenuDrawText((column + 18) * 12, y, depth, style, "(NORMAL)");
             } else {
-                depth = FUN_0038a220(menu->layer);
+                depth = evtMenuLayerDepth(menu->layer);
                 evtMenuDrawText((column + 18) * 12, y, depth, style, "(BRANCH)");
             }
             break;
@@ -1247,27 +1276,27 @@ void FUN_00371790(s32 column, s32 row, u32 index, EvtEventWork* menu)
         case 3:
         case 4:
         case 5:
-            if (FUN_00397580(menu, source - 1, &groupBase) == 1) {
+            if (evtCutinGetSequenceValue(menu, source - 1, &groupBase) == 1) {
                 first = groupBase;
                 if (first != 0xffff) {
                     y = row * 12;
-                    depth = FUN_0038a220(menu->layer);
+                    depth = evtMenuLayerDepth(menu->layer);
                     evtMenuDrawText(column * 12, y, depth, style, sMessageNumberFormat, number, first);
-                    depth = FUN_0038a220(menu->layer);
+                    depth = evtMenuLayerDepth(menu->layer);
                     evtMenuDrawText((column + 9) * 12, y, depth, style, "(OFF %d)", groupBase);
                 } else {
                     y = row * 12;
-                    depth = FUN_0038a220(menu->layer);
+                    depth = evtMenuLayerDepth(menu->layer);
                     evtMenuDrawText(column * 12, y, depth, style, sMessageNumberFormat, number, first);
-                    depth = FUN_0038a220(menu->layer);
+                    depth = evtMenuLayerDepth(menu->layer);
                     evtMenuDrawText((column + 9) * 12, y, depth, style, "(OFF -1)");
                 }
                 if (groupBase != 0xffff) {
                     if (FUN_0039f750(&menu->messageWindow, number + groupBase) == 0) {
-                        depth = FUN_0038a220(menu->layer);
+                        depth = evtMenuLayerDepth(menu->layer);
                         evtMenuDrawText((column + 18) * 12, y, depth, style, "(NORMAL)");
                     } else {
-                        depth = FUN_0038a220(menu->layer);
+                        depth = evtMenuLayerDepth(menu->layer);
                         evtMenuDrawText((column + 18) * 12, y, depth, style, "(BRANCH)");
                     }
                 }
@@ -1277,33 +1306,33 @@ void FUN_00371790(s32 column, s32 row, u32 index, EvtEventWork* menu)
         break;
     case 2:
         if (source != 6) {
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 12, row * 12, depth, style, sMessageStringFormat, groups[(value >> 12) & 0xf]);
         }
         break;
     case 3:
         if (menu->fields.i[1] == 0) {
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 12, row * 12, depth, style, "     NORMAL DISP");
         } else {
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 12, row * 12, depth, style, "     TUTORIAL DISP");
         }
         break;
     case 5:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, style, " L,R = VALUE-+");
         break;
     case 6:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, style, " U,D = SELECT ");
         break;
     case 7:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, style, " RR  = ENTER");
         break;
     case 8:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, style, " RD  = CANCEL");
         break;
     }
@@ -1313,8 +1342,14 @@ void FUN_00371790(s32 column, s32 row, u32 index, EvtEventWork* menu)
 /* opt_propagation off: default nd701/1124B -> nd691/1124B; retained. */
 #pragma push
 #pragma opt_propagation off
+/* Message child editor: the message record (menu->value16c: bits 0..11 the record, 12..15 the link choice), its
+ * source (D = direct, R0..R4 = reference, J = jump: menu->fields.i[0]) and the link flag choice rows ("L FLAG
+ * NOTUSE", "L FLAG 0".."L FLAG 9 (HOUKAGO SASOI)", "(KYUJITU SASOI)", "(BASHO2 IKU?)", "(RESERVE)") with NORMAL /
+ * TUTORIAL display; the record count comes from the message window (evtMessageWindowRecordCount).
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_00371DD0
-s32 FUN_00371dd0(s32 column, s32 row, EvtEventWork *menu)
+s32 evtMenuMessagePage(s32 column, s32 row, EvtEventWork *menu)
 {
     s32 delta = 0;
     s32 group;
@@ -1324,7 +1359,7 @@ s32 FUN_00371dd0(s32 column, s32 row, EvtEventWork *menu)
     u32 validGroup;
     s32 value;
 
-    FUN_0036f900(column, row, 30, 10, 0, 1, menu, FUN_00371710, FUN_00371790);
+    evtMenuDrawList(column, row, 30, 10, 0, 1, menu, evtMenuMessageDrawTitle, evtMenuMessageDrawRow);
     if (menu->state != 0xd) {
         return 0;
     }
@@ -1433,7 +1468,7 @@ s32 FUN_00371dd0(s32 column, s32 row, EvtEventWork *menu)
             menu->messagePageField = 0;
         }
     }
-    validGroup = FUN_00397580(menu, group - 1, &groupBase);
+    validGroup = evtCutinGetSequenceValue(menu, group - 1, &groupBase);
     if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) {
         if (validGroup == 0) {
             switch (source) {
@@ -1464,10 +1499,10 @@ s32 FUN_00371dd0(s32 column, s32 row, EvtEventWork *menu)
 
 
 // FUN_00372260
-u32 FUN_00372260(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuConditionDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "FLAG COMPARE MENU");
     return 2;
 }
@@ -1478,8 +1513,9 @@ static char sConditionStringFormat[8] = "    %s";
 static char sConditionUnavailable[8] = "    x";
 static char sConditionValueFormat[8] = "    %d";
 
+/* Draws the rows of the flag condition page (one row per call, index = third argument). */
 // FUN_003722D0
-void FUN_003722d0(s32 column, s32 row, u32 index, EvtEventWork* menu)
+void evtMenuConditionDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu)
 {
     s32 style = 0;
     const char* sources[3] = { sConditionDisabled, "LOCAL  FLAG", "GLOBAL FLAG" };
@@ -1491,7 +1527,7 @@ void FUN_003722d0(s32 column, s32 row, u32 index, EvtEventWork* menu)
     }
     switch (index) {
     case 0:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, style, sConditionStringFormat, sources[menu->clipboardArea.source]);
         break;
     case 1: {
@@ -1499,16 +1535,16 @@ void FUN_003722d0(s32 column, s32 row, u32 index, EvtEventWork* menu)
         switch (menu->clipboardArea.source) {
         case 0:
             y = row * 12;
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 12, y, depth, style, sConditionUnavailable);
             break;
         default:
             y = row * 12;
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 12, y, depth, style, "    0x%x", menu->clipboardArea.key);
             break;
         }
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 12) * 12, y, depth, 0, "  (FlagNo)");
         break;
     }
@@ -1517,16 +1553,16 @@ void FUN_003722d0(s32 column, s32 row, u32 index, EvtEventWork* menu)
         switch (menu->clipboardArea.source) {
         case 0:
             y = row * 12;
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 12, y, depth, style, sConditionUnavailable);
             break;
         default:
             y = row * 12;
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 12, y, depth, style, sConditionValueFormat, menu->clipboardArea.expected);
             break;
         }
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 12) * 12, y, depth, 0, "  (CMP VALUE)");
         break;
     }
@@ -1534,39 +1570,44 @@ void FUN_003722d0(s32 column, s32 row, u32 index, EvtEventWork* menu)
         s32 y;
         if (menu->clipboardArea.source == 2) {
             y = row * 12;
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 12, y, depth, style, sConditionStringFormat, banks[menu->clipboardArea.bank]);
         } else {
             y = row * 12;
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 12, y, depth, style, sConditionUnavailable);
         }
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 12) * 12, y, depth, 0, "  (GFLAG TYPE)");
         break;
     }
     case 5:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, style, " L,R = VALUE-+");
         break;
     case 6:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, style, " U,D = SELECT ");
         break;
     case 7:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, style, " RR  = ENTER");
         break;
     case 8:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, style, " RD  = CANCEL");
         break;
     }
 }
 
 
+/* Child condition editor: edits the 8-byte condition of a child (menu->clipboardArea: source LOCAL / GLOBAL FLAG /
+ * EVT / COMU / SYS FLAG, flag number, compare value, bank): "(FlagNo)", "(CMP VALUE)", "(GFLAG TYPE)"; L,R change the
+ * value, U,D select the row, Cross enters, Circle cancels.
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_00372790
-s32 FUN_00372790(s32 column, s32 row, EvtEventWork* menu)
+s32 evtMenuConditionPage(s32 column, s32 row, EvtEventWork* menu)
 {
     s32 step = 0;
     s32 max = 0;
@@ -1578,7 +1619,7 @@ s32 FUN_00372790(s32 column, s32 row, EvtEventWork* menu)
     if (menu->clipboardArea.key < 0) {
         menu->clipboardArea.key = 0;
     }
-    FUN_0036f900(column, row, 27, 12, 0, 1, menu, FUN_00372260, FUN_003722d0);
+    evtMenuDrawList(column, row, 27, 12, 0, 1, menu, evtMenuConditionDrawTitle, evtMenuConditionDrawRow);
     if (menu->state != 0xe) {
         return 0;
     }
@@ -1710,8 +1751,10 @@ s32 FUN_00372790(s32 column, s32 row, EvtEventWork* menu)
 }
 
 
+/* Sprite parameter editor of a TMX child: position, tint, alpha, blend mode and scale, edited in place with the pad;
+ * returns 0 when Circle ends the edit, else 1. */
 // FUN_00372C40
-s32 FUN_00372c40(EvtEventWork* menu)
+s32 evtMenuEditSpriteChild(EvtEventWork* menu)
 {
     EvtChildNode* child;
     s32 style;
@@ -1723,48 +1766,48 @@ s32 FUN_00372c40(EvtEventWork* menu)
     s32 sum;
 
     K_ASSERT(menu->node != NULL, 0x869);
-    child = FUN_00361830(menu);
+    child = evtMenuGetSelectedChild(menu);
     style = menu->spritePageField == 0 ? 6 : 0;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(0x78, 0x78, depth, 0, "X:");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(0x78, 0x78, depth, style, "  %d", child->payload.h00372c40.x);
     style = menu->spritePageField == 1 ? 6 : 0;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(0x78, 0x84, depth, 0, "Y:");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(0x78, 0x84, depth, style, "  %d", child->payload.h00372c40.y);
     style = menu->spritePageField == 5 ? 6 : 0;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(0x78, 0xb4, depth, 0, "A:");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(0x78, 0xb4, depth, style, "  %d", child->payload.h00372c40.alpha);
     style = menu->spritePageField == 6 ? 6 : 0;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(0x78, 0xc0, depth, 0, "BLEND:");
     switch (child->payload.h00372c40.blendMode) {
     case 0:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(0x78, 0xc0, depth, style, "      SEMI");
         break;
     case 1:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(0x78, 0xc0, depth, style, "      ADD");
         break;
     case 2:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(0x78, 0xc0, depth, style, "      SUB");
         break;
     }
     style = menu->spritePageField == 7 ? 6 : 0;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(0x78, 0xcc, depth, 0, "ScaleW:");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(0x78, 0xcc, depth, style, "       %3.2f ", child->payload.h00372c40.scaleW);
     style = menu->spritePageField == 8 ? 6 : 0;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(0x78, 0xd8, depth, 0, "ScaleH:");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(0x78, 0xd8, depth, style, "       %3.2f ", child->payload.h00372c40.scaleH);
     delta = 0;
     if (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_DOWN) {
@@ -1914,6 +1957,12 @@ s32 FUN_00372c40(EvtEventWork* menu)
 }
 
 
+/* Detail page of the DAT column for kinds that carry sprite-like data: a switch on the node kind; for TMX (24) it
+ * runs the sprite editor evtMenuEditSpriteChild (X, Y, R/G/B/A, BLEND SEMI / ADD / SUB, ScaleW, ScaleH; Circle =
+ * "edit end") and ends when that returns 0; the 0x10 / 0x11 kinds wait while an edit window is open, the other listed
+ * kinds keep the page open, the default arm ends it on Start; ending kills the edit window and returns 1.
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_00373590
 u32 FUN_00373590(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
 {
@@ -1922,7 +1971,7 @@ u32 FUN_00373590(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
 
   result = 1;
   kind = menu->node->kind;
-  FUN_00361830(menu);
+  evtMenuGetSelectedChild(menu);
   switch (kind) {
   case 0xd:
   case 0xe:
@@ -1944,7 +1993,7 @@ u32 FUN_00373590(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
     break;
 
   case 0x18:
-    result = FUN_00372c40(menu);
+    result = evtMenuEditSpriteChild(menu);
     break;
 
   case 0x19:
@@ -2014,13 +2063,13 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
         menu->fields.i[2] = *func_001a41b0(menu->editWindow, 2);
         menu->fields.i[3] = *func_001a41b0(menu->editWindow, 3);
         menu->fields.i[4] = *func_001a41b0(menu->editWindow, 4);
-        FUN_00395550(menu, menu->fields.i[0], menu->fields.i[1]);
+        mtMiscRequestDebugQuad(menu, menu->fields.i[0], menu->fields.i[1]);
         break;
     case 1:
         menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
         menu->fields.i[1] = *func_001a41b0(menu->editWindow, 1);
         menu->fields.i[2] = *func_001a41b0(menu->editWindow, 2);
-        FUN_00395550(menu, menu->fields.i[0], menu->fields.i[1]);
+        mtMiscRequestDebugQuad(menu, menu->fields.i[0], menu->fields.i[1]);
         break;
     case 2:
         menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
@@ -2035,12 +2084,12 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
         menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
         break;
     case 4:
-        menu->fields.f[0] = *func_001a42f0(menu->editWindow, 0);
-        menu->fields.f[1] = *func_001a42f0(menu->editWindow, 1);
-        menu->fields.f[2] = *func_001a42f0(menu->editWindow, 2);
-        menu->fields.f[3] = *func_001a42f0(menu->editWindow, 3);
-        menu->fields.f[4] = *func_001a42f0(menu->editWindow, 4);
-        menu->fields.f[5] = *func_001a42f0(menu->editWindow, 5);
+        menu->fields.f[0] = *sdkLboxGetFloatValuePtr(menu->editWindow, 0);
+        menu->fields.f[1] = *sdkLboxGetFloatValuePtr(menu->editWindow, 1);
+        menu->fields.f[2] = *sdkLboxGetFloatValuePtr(menu->editWindow, 2);
+        menu->fields.f[3] = *sdkLboxGetFloatValuePtr(menu->editWindow, 3);
+        menu->fields.f[4] = *sdkLboxGetFloatValuePtr(menu->editWindow, 4);
+        menu->fields.f[5] = *sdkLboxGetFloatValuePtr(menu->editWindow, 5);
         menu->fields.f[6] = (f32)*func_001a41b0(menu->editWindow, 6);
         menu->fields.f[7] = (f32)*func_001a41b0(menu->editWindow, 7);
         ambient.r = menu->fields.f[0];
@@ -2070,7 +2119,7 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
                 RwMatrixTranslate(&matrix, &shift, rwCOMBINEPOSTCONCAT);
             }
         }
-        FUN_003957d0(10.0f, menu, &matrix);
+        mtMiscRequestDebugAxes(10.0f, menu, &matrix);
         FUN_003625e0(menu);
         break;
     case 5:
@@ -2096,7 +2145,7 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
         RwV3d viewAngles;
 
         kind = menu->node->kind;
-        child = FUN_00361830(menu);
+        child = evtMenuGetSelectedChild(menu);
         if (gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_TRIANGLE) {
             moveStep *= 5.0f;
             turnStep *= 5.0f;
@@ -2161,7 +2210,7 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
         aim->y = viewAngles.y;
         aim->z = viewAngles.z;
         viewMatrix = MT_Scene_BuildResMatrix(&viewPosition, &viewAngles);
-        FUN_003957d0(100.0f, menu, &viewMatrix);
+        mtMiscRequestDebugAxes(100.0f, menu, &viewMatrix);
         break;
     }
     case 12: {
@@ -2191,7 +2240,7 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
         aim->y = cameraAngles.y;
         aim->z = cameraAngles.z;
         cameraMatrix = MT_Scene_BuildResMatrix(&cameraPosition, &cameraAngles);
-        FUN_003957d0(100.0f, menu, &cameraMatrix);
+        mtMiscRequestDebugAxes(100.0f, menu, &cameraMatrix);
         break;
     }
     case 18:
@@ -2216,7 +2265,7 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
         break;
     case 16:
         menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
-        menu->fields.f[1] = *func_001a42f0(menu->editWindow, 1);
+        menu->fields.f[1] = *sdkLboxGetFloatValuePtr(menu->editWindow, 1);
         break;
     case 17:
         menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
@@ -2230,7 +2279,7 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
             snapshot->base.rotation.x = menu->fields.f[3];
             snapshot->base.rotation.y = menu->fields.f[4];
             snapshot->value100 = menu->fields.f[5];
-            FUN_003628f0(menu);
+            evtMenuUpdateDebugCamera(menu);
             menu->fields.f[0] = snapshot->base.position.x;
             menu->fields.f[1] = snapshot->base.position.y;
             menu->fields.f[2] = snapshot->base.position.z;
@@ -2320,8 +2369,9 @@ typedef struct EvtMenuResource {
     } handle;
 } EvtMenuResource;
 
+/* Draws the rows of the resource pick list (one row per call, index = third argument). */
 // FUN_003747A0
-void FUN_003747a0(s32 column, s32 row, u32 index, EvtEventWork* menu)
+void evtMenuResourcePickDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu)
 {
   ResrcManager* manager;
   EvtMenuResource* res;
@@ -2345,7 +2395,7 @@ void FUN_003747a0(s32 column, s32 row, u32 index, EvtEventWork* menu)
   }
 
   if (index == 0) {
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, row * 0xc, depth, style, "-------");
   }
   else {
@@ -2371,7 +2421,7 @@ void FUN_003747a0(s32 column, s32 row, u32 index, EvtEventWork* menu)
             count = count + 1;
             if ((count == menu->listTop + menu->cursorRow) && (res != NULL)) {
               if (menu->listResType == 10) {
-                packColor = DAT_007cce48;
+                packColor = sEvtResPickModelFlashColor;
                 handle = menu->colorHandle;
                 if (handle != res->handle.model) {
                   if (handle != 0) {
@@ -2385,7 +2435,7 @@ void FUN_003747a0(s32 column, s32 row, u32 index, EvtEventWork* menu)
                 }
               }
               else if (menu->listResType == 0xb) {
-                effectColor = DAT_007cce4c;
+                effectColor = sEvtResPickEffectFlashColor;
                 handle = menu->packedHandle;
                 if (handle != res->handle.effect) {
                   if (handle != 0) {
@@ -2403,7 +2453,7 @@ void FUN_003747a0(s32 column, s32 row, u32 index, EvtEventWork* menu)
             }
             if (count == index) {
               FUN_00523ac8(text,"RESID  %d",res->base.resTypeId & 0x3ff);
-              depth = FUN_0038a220(menu->layer);
+              depth = evtMenuLayerDepth(menu->layer);
               evtMenuDrawText(column * 0xc, row * 0xc, depth, style, "%s", text);
               return;
             }
@@ -2416,8 +2466,14 @@ void FUN_003747a0(s32 column, s32 row, u32 index, EvtEventWork* menu)
 }
 
 
+/* Resource picker: lists the scene resources of type menu->listResType (row 0 = "-------" none, then "RESID  %d" for
+ * each) with the cursor at menu->listTop + cursorRow, previewing the highlighted one (colour flash on models of type
+ * 10 / effects of type 11, a position marker otherwise); Cross confirms, Circle cancels; restores the preview colour
+ * on leave.
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_00374AF0
-s32 FUN_00374af0(s32 column, s32 row, EvtEventWork* menu)
+s32 evtMenuResourcePickPage(s32 column, s32 row, EvtEventWork* menu)
 {
     s32 resourceCount;
     s32 result;
@@ -2426,7 +2482,7 @@ s32 FUN_00374af0(s32 column, s32 row, EvtEventWork* menu)
 
     maxVisible = 13;
     resourceCount = MT_Scene_GetTotalResInList(menu->listResType);
-    FUN_0036f900(column, row, 12, 13, menu->listTop, resourceCount + 1, menu, 0, FUN_003747a0);
+    evtMenuDrawList(column, row, 12, 13, menu->listTop, resourceCount + 1, menu, 0, evtMenuResourcePickDrawRow);
     if (menu->state != 10) {
         return 0;
     }
@@ -2435,8 +2491,8 @@ s32 FUN_00374af0(s32 column, s32 row, EvtEventWork* menu)
     }
     FUN_003625e0(menu);
     itemCount = resourceCount + 1;
-    FUN_0036f680(&menu->listTop, &menu->cursorRow, itemCount, maxVisible, 0, 0x4000, 0x1000);
-    FUN_0036f680(NULL, NULL, 1, 1, 0, 0x2000, 0x8000);
+    evtMenuMoveListCursor(&menu->listTop, &menu->cursorRow, itemCount, maxVisible, 0, 0x4000, 0x1000);
+    evtMenuMoveListCursor(NULL, NULL, 1, 1, 0, 0x2000, 0x8000);
     if (gPads[HPAD_PORT_1].btn[0].justPressed & 0x40) {
         result = 1;
     } else if (gPads[HPAD_PORT_1].btn[0].justPressed & 0x20) {
@@ -2453,13 +2509,13 @@ s32 FUN_00374af0(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_00374C90
-u32 FUN_00374c90(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuEventSelectDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
   f32 depth;
   u8 text[32];
 
   FUN_00523ac8(text,"[E%3d_%03d.PM1+2+3]",gEvtMajorNo,gEvtMinorNo);
-  depth = FUN_0038a220(menu->layer);
+  depth = evtMenuLayerDepth(menu->layer);
   evtMenuDrawText(column * 0xc,row * 0xc,depth,0,"%s",text);
   return 2;
 }
@@ -2468,8 +2524,9 @@ u32 FUN_00374c90(s32 column, s32 row, EvtEventWork* menu)
 /* measured: default nd 57 -> nd 0 with opt_lifetimes on. */
 #pragma push
 #pragma opt_lifetimes on
+/* Draws the rows of the event number select page (one row per call, index = third argument). */
 // FUN_00374D30
-void FUN_00374d30(s32 column, s32 row, u32 index, EvtEventWork* menu)
+void evtMenuEventSelectDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu)
 {
   s32 style;
   f32 depth;
@@ -2483,38 +2540,38 @@ void FUN_00374d30(s32 column, s32 row, u32 index, EvtEventWork* menu)
   switch (index) {
   case 0:
     y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0xe, " EVENT");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 8) * 0xc, y, depth, style, "%3d", (u32)gEvtMajorNo);
     break;
   case 1:
     y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0xe, "   CUT");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 8) * 0xc, y, depth, style, "%03d", (u32)gEvtMinorNo);
     break;
   case 2:
     break;
   case 3:
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, row * 0xc, depth, style, " L,R = NO-+");
     break;
   case 4:
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, row * 0xc, depth, style, " U,D = SELECT");
     break;
   case 5:
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, row * 0xc, depth, style, " RR  = ENTER");
     break;
   case 6:
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, row * 0xc, depth, style, " RD  = CANCEL");
     break;
   case 7:
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, row * 0xc, depth, style, " RL  = SET 600");
     break;
   }
@@ -2523,13 +2580,18 @@ void FUN_00374d30(s32 column, s32 row, u32 index, EvtEventWork* menu)
 #pragma opt_lifetimes reset
 
 
+/* Event picker: two numbers (gEvtMajorNo 0..999 and gEvtMinorNo 1..999, menu->word12c says which is edited, Up/Down
+ * toggles) shown as "[E%3d_%03d.PM1+2+3]", " EVENT %3d  CUT %03d"; L,R = +-1, L1,R1 = +-10; Cross confirms, Circle
+ * cancels, Square sets 600.
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_00375000
-s32 FUN_00375000(s32 column, s32 row, EvtEventWork* menu)
+s32 evtMenuEventSelectPage(s32 column, s32 row, EvtEventWork* menu)
 {
     u16 repeat;
     u16 buttons;
 
-    FUN_0036f900(column, row, 18, 11, 0, 8, menu, FUN_00374c90, FUN_00374d30);
+    evtMenuDrawList(column, row, 18, 11, 0, 8, menu, evtMenuEventSelectDrawTitle, evtMenuEventSelectDrawRow);
     if (menu->state != 9) {
         return 0;
     }
@@ -2643,43 +2705,44 @@ s32 FUN_00375000(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_00375350
-u32 FUN_00375350(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuFloatValueDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "VALUE CHANGE.");
     return 2;
 }
 
 
+/* Draws the rows of the float value page (one row per call, index = third argument). */
 // FUN_003753C0
-void FUN_003753c0(s32 column, s32 row, u32 index, EvtEventWork* menu)
+void evtMenuFloatValueDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu)
 {
     f32 depth;
     u32 valueText;
 
     switch (index) {
     case 0:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         valueText = FUN_00530da0(menu->value);
         evtMenuDrawText(column * 12, row * 12, depth, 4, "     %.1f", valueText);
         break;
     case 1:
         break;
     case 2:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, 0, " L,R = VALUE-+0.1");
         break;
     case 3:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, 0, " U,D = VALUE-+1.0");
         break;
     case 4:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, 0, " RR  = ENTER");
         break;
     case 5:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, 0, " RD  = CANCEL");
         break;
     }
@@ -2688,13 +2751,17 @@ void FUN_003753c0(s32 column, s32 row, u32 index, EvtEventWork* menu)
 
 // b210 floor: the remaining nd19 is callback argument setup ordering at +0x1c..+0x34;
 // the clamp/input body and its 332-byte object otherwise match retail instruction-for-instruction.
+/* Float value page: edits menu->value between minimum and maximum (L,R = +-0.1, U,D = +-1.0, shown "%.1f"); Cross
+ * confirms, Circle cancels. Opened for the camera FOVY field (degrees).
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_00375590
-u32 FUN_00375590(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuFloatValuePage(s32 column, s32 row, EvtEventWork* menu)
 {
     u32 result;
     float step;
-    FUN_0036f900(column,row,0x16,9,0,1,menu,(code *)FUN_00375350,
-        (code *)FUN_003753c0);
+    evtMenuDrawList(column,row,0x16,9,0,1,menu,(code *)evtMenuFloatValueDrawTitle,
+        (code *)evtMenuFloatValueDrawRow);
     if (menu->state != 8) {
         result = 0;
     }
@@ -2738,53 +2805,58 @@ u32 FUN_00375590(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_003756E0
-u32 FUN_003756e0(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuIntValueDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "VALUE CHANGE.");
     return 2;
 }
 
 
+/* Draws the rows of the integer value page (one row per call, index = third argument). */
 // FUN_00375750
-void FUN_00375750(s32 column, s32 row, u32 index, EvtEventWork* menu)
+void evtMenuIntValueDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu)
 {
     f32 depth;
     switch (index) {
     case 0:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, 4, "     %d", menu->value16c);
         break;
     case 1:
         break;
     case 2:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, 0, " L,R = VALUE-+");
         break;
     case 3:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, 0, " U,D = VALUE-+10");
         break;
     case 4:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, 0, " RR  = ENTER");
         break;
     case 5:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, 0, " RD  = CANCEL");
         break;
     }
 }
 
 
+/* Integer value page: edits menu->value16c between lowerBound and upperBound (L,R = +-1, U,D = +-10); Cross confirms,
+ * Circle cancels.
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_00375900
-u32 FUN_00375900(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuIntValuePage(s32 column, s32 row, EvtEventWork* menu)
 {
     s32 delta;
     u32 result;
 
-    FUN_0036f900(column, row, 0x16, 9, 0, 1, menu, (code *)FUN_003756e0, (code *)FUN_00375750);
+    evtMenuDrawList(column, row, 0x16, 9, 0, 1, menu, (code *)evtMenuIntValueDrawTitle, (code *)evtMenuIntValueDrawRow);
     if (menu->state != 7) {
         result = 0;
     }
@@ -2830,68 +2902,74 @@ u32 FUN_00375900(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_00375A40
-u32 FUN_00375a40(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuFrameValueDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "FRAME CHANGE.");
     return 2;
 }
 
 
+/* Draws the rows of the frame value page (one row per call, index = third argument). */
 // FUN_00375AB0
-void FUN_00375ab0(s32 column, s32 row, u32 index, EvtEventWork* menu)
+void evtMenuFrameValueDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu)
 {
     f32 depth;
     switch (index) {
     case 0:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, 0, "     %d", menu->value16c);
         break;
     case 1:
         break;
     case 2:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, 0, " L,R = FRMAE-+");
         break;
     case 3:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, 0, " U,D = FRAME-+10");
         break;
     case 4:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, 0, "L1,R1= FRAME-+100");
         break;
     case 5:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, 0, " RR  = ENTER");
         break;
     case 6:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, 0, " RD  = CANCEL");
         break;
     case 7:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, 0, " RL  = NOW FRAME");
         break;
     case 8:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, 0, " ST  = CAMERA FOCUS");
         break;
     case 9:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, 0, "         /UNLOCK");
         break;
     }
 }
 
 
+/* Frame number page: shows menu->value16c between lowerBound and upperBound; L,R = +-1, U,D = +-10, L1,R1 = +-100,
+ * Square = the current frame, Start toggles camera focus / unlock; applies the scene visibility for the chosen frame
+ * (FUN_00362240); Cross confirms, Circle cancels.
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_00375D70
-u32 FUN_00375d70(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuFrameValuePage(s32 column, s32 row, EvtEventWork* menu)
 {
     s32 step;
 
-    FUN_0036f900(column, row, 0x16, 0xb, 0, 1, menu, FUN_00375a40, FUN_00375ab0);
+    evtMenuDrawList(column, row, 0x16, 0xb, 0, 1, menu, evtMenuFrameValueDrawTitle, evtMenuFrameValueDrawRow);
     if (menu->state != 6) {
         return 0;
     }
@@ -2934,12 +3012,13 @@ u32 FUN_00375d70(s32 column, s32 row, EvtEventWork* menu)
     return 0;
 }
 
-/* measured: FUN_00375f30 nd 11 -> 0 with opt_propagation off; the loop
+/* measured: evtMenuChildListDrawTitle nd 11 -> 0 with opt_propagation off; the loop
  * index clears after the node kind is loaded, as in retail. */
 #pragma push
 #pragma opt_propagation off
+/* Draws the column header line of the child list (START, LENG, ALPHA, ... per node kind). */
 // FUN_00375F30
-u32 FUN_00375f30(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuChildListDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     const EvtMenuLabelRow* labelRow;
     s32 index;
@@ -2957,12 +3036,12 @@ u32 FUN_00375f30(s32 column, s32 row, EvtEventWork* menu)
         if (code == 0x15) {
             menu->textCursor = DAT_007cce78;
             menu->textAdvance = 0;
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 12, y, depth, 0xe, "%s", menu->textCursor);
             column += menu->textAdvance;
         } else {
-            depth = FUN_0038a220(menu->layer);
-            evtMenuDrawText(column * 12, y, depth, 0xe, "%s", PTR_s_START_0069e100[code]);
+            depth = evtMenuLayerDepth(menu->layer);
+            evtMenuDrawText(column * 12, y, depth, 0xe, "%s", gEvtFieldKindLabels[code]);
             column += sLabelPartWidth[*part];
         }
         index++;
@@ -2973,8 +3052,10 @@ u32 FUN_00375f30(s32 column, s32 row, EvtEventWork* menu)
 #pragma opt_propagation reset
 
 
+/* Draws one row of the child list: one formatted cell per column of the node kind, the cell contents chosen by the
+ * column's field kind and the child's payload layout. */
 // FUN_003760A0
-void FUN_003760a0(s32 column, s32 row, s32 style, EvtChildNode* entry, EvtEventWork* menu)
+void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, EvtEventWork* menu)
 {
   const char* a1d8[2] = {"MOVE D", "ACTIVE"};
   const char* a160[4] = {"LOAD", "FADEOUT", "KUCHI", "MEPACHI"};
@@ -3011,28 +3092,28 @@ void FUN_003760a0(s32 column, s32 row, s32 style, EvtChildNode* entry, EvtEventW
     part = &labelRow->parts[i];
     switch (*part) {
     case 0:
-      evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%4d", entry->start + menu->node->half20);
+      evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%4d", child->start + menu->node->frameOffset);
       break;
     case 9:
       switch (kind) {
       case 3:
-        value = entry->payload.kindD3p.half02;
+        value = child->payload.kindD3p.half02;
         break;
       case 26:
-        value = entry->payload.kindEpl.half02;
+        value = child->payload.kindEpl.half02;
         break;
       case 18:
-        value = entry->payload.kindBed.half00Bed;
+        value = child->payload.kindBed.half00Bed;
         break;
       case 20:
       case 21:
-        value = entry->payload.kindMg1.half02Mg1;
+        value = child->payload.kindMg1.half02Mg1;
         break;
       case 33:
-        value = entry->payload.kindCtlCam.half00;
+        value = child->payload.kindCtlCam.half00;
         break;
       }
-      evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%4d", value);
+      evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%4d", value);
       break;
     case 15:
       switch (kind) {
@@ -3040,79 +3121,79 @@ void FUN_003760a0(s32 column, s32 row, s32 style, EvtChildNode* entry, EvtEventW
       case 0x14:
       case 0x15:
       case 0x1a:
-        value = entry->unk_02;
+        value = child->unk_02;
         break;
       }
-      evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%4d", value);
+      evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%4d", value);
       break;
     case 1:
       switch (kind) {
       case 10:
         if (menu->node->byte22 != 3) {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, " ---");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " ---");
         } else {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%4d", entry->unk_02);
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%4d", child->unk_02);
         }
         break;
       default:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%4d", entry->unk_02);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%4d", child->unk_02);
         break;
       }
       break;
     case 13:
-      if (kind == 0x24 && entry->payload.kindTmx.byte00Tmx != 0) {
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, " x ");
-      } else if (kind == 0x24 && entry->payload.kindTmx.byte00Tmx == 0) {
-        s32 sub = entry->payload.kindKoma.byte10;
+      if (kind == 0x24 && child->payload.kindTmx.byte00Tmx != 0) {
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " x ");
+      } else if (kind == 0x24 && child->payload.kindTmx.byte00Tmx == 0) {
+        s32 sub = child->payload.kindKoma.byte10;
         if (sub == 0) {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "D..");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "D..");
         } else if (sub == 1) {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "R..");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "R..");
         }
       } else {
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "...");
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "...");
       }
       break;
     case 14:
       /* kind by layout: no kind row selects part 14; SLIGHT's floats match */
-      evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%.1f %.2f", entry->payload.kindSlight.float00, entry->payload.kindSlight.float04);
+      evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%.1f %.2f", child->payload.kindSlight.float00, child->payload.kindSlight.float04);
       break;
     case 2:
       switch (kind) {
       case 7:
-        value = entry->payload.kindQuake.half00;
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%4d", value);
+        value = child->payload.kindQuake.half00;
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%4d", value);
         break;
       }
       break;
     case 3:
       switch (kind) {
       case 8:
-        value = entry->payload.kindBlur.half00;
+        value = child->payload.kindBlur.half00;
         break;
       case 12:
-        value = entry->payload.kindFf.half02;
+        value = child->payload.kindFf.half02;
         break;
       case 31:
-        value = entry->payload.kindRendertex.half02;
+        value = child->payload.kindRendertex.half02;
         break;
       }
-      if (kind == 0x1f && entry->payload.kindFade.half00 == 0) {
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "  x");
+      if (kind == 0x1f && child->payload.kindFade.half00 == 0) {
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "  x");
       } else {
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%4d", value);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%4d", value);
       }
       break;
     case 4:
-      evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%4d", entry->payload.kindStage.half02);
+      evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%4d", child->payload.kindStage.half02);
       break;
     case 5:
       switch (kind) {
       case 8:
-        value = entry->payload.kindBlur.half04;
+        value = child->payload.kindBlur.half04;
         break;
       case 10:
-        value = entry->value;
+        value = child->value;
         break;
       case 11:
       case 13:
@@ -3122,277 +3203,277 @@ void FUN_003760a0(s32 column, s32 row, s32 style, EvtChildNode* entry, EvtEventW
       case 15:
       case 23:
       case 27:
-        value = entry->payload.kindSfog.half00;
+        value = child->payload.kindSfog.half00;
         break;
       case 24:
-        value = entry->payload.kindTmx.byte00Tmx;
+        value = child->payload.kindTmx.byte00Tmx;
         break;
       case 25:
-        value = entry->payload.kindRain.half04;
+        value = child->payload.kindRain.half04;
         break;
       }
       if (value != 0) {
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "ON ");
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "ON ");
       } else {
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "OFF");
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "OFF");
       }
       break;
     case 12:
       switch (kind) {
       case 12:
-        switch (entry->payload.kindFf.half00) {
+        switch (child->payload.kindFf.half00) {
         case 0:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "NORMAL");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "NORMAL");
           break;
         case 1:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "ADD");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "ADD");
           break;
         case 2:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "SUB");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "SUB");
           break;
         }
         break;
       case 6:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%s", sFadeRowNames[entry->payload.kindFade.half00]);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", sFadeRowNames[child->payload.kindFade.half00]);
         break;
       case 19:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%s", sAdxBgmRowNames[entry->payload.kindAdxBgm.half00]);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", sAdxBgmRowNames[child->payload.kindAdxBgm.half00]);
         break;
       case 1:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%s", sUnitRowNames[entry->payload.kindUnit.mode]);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", sUnitRowNames[child->payload.kindUnit.mode]);
         break;
       case 48:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%s", sUnitRowNames[entry->payload.kindPackUnit.mode]);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", sUnitRowNames[child->payload.kindPackUnit.mode]);
         break;
       case 33:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%s", a1d8[entry->payload.kindCtlCam.byte02]);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", a1d8[child->payload.kindCtlCam.byte02]);
         break;
       case 49:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%s", gEvtFieldeffModeNames[entry->payload.kindFieldeff.mode]);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", gEvtFieldeffModeNames[child->payload.kindFieldeff.mode]);
         break;
       case 35:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%s", a160[entry->payload.kindBUp.mode]);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", a160[child->payload.kindBUp.mode]);
         break;
       case 36:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%s", a1c8[entry->payload.kindKoma.byte00]);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", a1c8[child->payload.kindKoma.byte00]);
         break;
       case 37:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%s", a150[entry->payload.kindP3eff.mode]);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", a150[child->payload.kindP3eff.mode]);
         break;
       case 39: {
-        s32 sub = entry->payload.kindKeyfree.byte00;
+        s32 sub = child->payload.kindKeyfree.byte00;
         if (sub < 2) {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%s", a178[sub]);
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", a178[sub]);
         }
         break;
       }
       case 41:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%s", gEvtCEventModeNames[entry->payload.kindCEvent.mode]);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", gEvtCEventModeNames[child->payload.kindCEvent.mode]);
         break;
       case 43:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%s", a130[entry->payload.kindCondOn.byte00]);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", a130[child->payload.kindCondOn.byte00]);
         break;
       case 47:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%s", gEvtFieldobjModeNames[entry->payload.kindFieldobj.mode]);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", gEvtFieldobjModeNames[child->payload.kindFieldobj.mode]);
         break;
       case 28:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%s", a1c0[entry->payload.kindPadact.mode]);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", a1c0[child->payload.kindPadact.mode]);
         break;
       case 10:
-        if (entry->payload.kindSlight.half0c == 0) {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, " -- ");
+        if (child->payload.kindSlight.half0c == 0) {
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " -- ");
         } else {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "1STOP");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "1STOP");
         }
         break;
       case 5:
-        switch (entry->payload.kindAdxSe.byte02) {
+        switch (child->payload.kindAdxSe.byte02) {
         case 0:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "PLAY SECH0");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "PLAY SECH0");
           break;
         case 1:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "STOP SECH0");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "STOP SECH0");
           break;
         case 2:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "PLAY SECH1");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "PLAY SECH1");
           break;
         case 3:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "STOP SECH1");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "STOP SECH1");
           break;
         }
         break;
       case 30:
-        if (entry->payload.kindTimei.half02 == 0) {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "DOWN");
+        if (child->payload.kindTimei.half02 == 0) {
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "DOWN");
         } else {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "UP");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "UP");
         }
         break;
       case 31:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%s", a1b0[entry->payload.kindRendertex.half00]);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", a1b0[child->payload.kindRendertex.half00]);
         break;
       case 32:
-        if (entry->payload.kindBista.half00 == 0) {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, " IN ");
+        if (child->payload.kindBista.half00 == 0) {
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " IN ");
         } else {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, " OUT ");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " OUT ");
         }
         break;
       case 24:
-        if (entry->payload.kindTmx.byte14 == 0) {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, " HIGH ");
+        if (child->payload.kindTmx.byte14 == 0) {
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " HIGH ");
         } else {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "LOW ");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "LOW ");
         }
         break;
       case 3:
       case 26:
       case 20:
       case 21:
-        if (entry->payload.kindD3p.byte08D3p == 0) {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, " OUT");
+        if (child->payload.kindD3p.byte08D3p == 0) {
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " OUT");
         } else {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, " IN");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " IN");
         }
         break;
       case 29:
-        if (entry->payload.kindMovie.byte04 == 0) {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "NORMAL");
+        if (child->payload.kindMovie.byte04 == 0) {
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "NORMAL");
         } else {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "END STOP");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "END STOP");
         }
         break;
       case 34:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%s", a188[entry->payload.kindWait.byte00]);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", a188[child->payload.kindWait.byte00]);
         break;
       case 4:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%s", a180[entry->payload.kindMessage.byte04]);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", a180[child->payload.kindMessage.byte04]);
         break;
       }
       break;
     case 11:
       switch (kind) {
       case 9:
-        value = entry->payload.kindLight.half02;
+        value = child->payload.kindLight.half02;
         break;
       case 22:
-        value = entry->payload.kindFbokasi.half00;
+        value = child->payload.kindFbokasi.half00;
         break;
       case 25:
-        value = entry->payload.kindRain.half00;
+        value = child->payload.kindRain.half00;
         break;
       }
       if (value != 0) {
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "ON");
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "ON");
       } else {
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "OFF");
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "OFF");
       }
       break;
     case 16:
       switch (kind) {
       case 20:
       case 21:
-        value = entry->payload.kindMg1.byte01Mg1;
+        value = child->payload.kindMg1.byte01Mg1;
         break;
       case 3:
       case 26:
-        value = entry->payload.kindD3p.byte04D3p;
+        value = child->payload.kindD3p.byte04D3p;
         break;
       }
       if (value != 0) {
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "ON");
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "ON");
       } else {
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "OFF");
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "OFF");
       }
       break;
     case 6:
-      evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%.1f", 57.29578f * entry->payload.kindCamera.float00Camera);
+      evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%.1f", 57.29578f * child->payload.kindCamera.float00Camera);
       break;
     case 8:
       switch (kind) {
       case 5:
-        value = entry->payload.kindAdxSe.half00;
+        value = child->payload.kindAdxSe.half00;
         break;
       case 19:
-        value = entry->payload.kindAdxBgm.half02;
+        value = child->payload.kindAdxBgm.half02;
         break;
       case 3:
-        value = entry->payload.kindD3p.byte05D3p;
+        value = child->payload.kindD3p.byte05D3p;
         break;
       case 26:
-        value = entry->payload.kindEpl.byte05;
+        value = child->payload.kindEpl.byte05;
         break;
       case 12:
-        value = entry->payload.kindFf.word04;
+        value = child->payload.kindFf.word04;
         break;
       case 18:
-        value = entry->payload.kindBed.byte04;
+        value = child->payload.kindBed.byte04;
         break;
       case 4:
-        value = entry->payload.kindMessage.half00;
+        value = child->payload.kindMessage.half00;
         break;
       case 28:
         break;
       case 29:
-        value = entry->payload.kindMovie.half00;
+        value = child->payload.kindMovie.half00;
         break;
       case 30:
-        value = entry->payload.kindTimei.half00;
+        value = child->payload.kindTimei.half00;
         break;
       case 6:
-        value = entry->payload.kindFade.half02;
+        value = child->payload.kindFade.half02;
         break;
       case 2:
-        value = entry->payload.kindCamera.half06;
+        value = child->payload.kindCamera.half06;
         break;
       case 38:
-        value = entry->payload.kindJump.half00;
+        value = child->payload.kindJump.half00;
         break;
       }
-      evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%d", value);
+      evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%d", value);
       break;
     case 21:
       value = 0;
-      evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%d", 0);
+      evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%d", 0);
       break;
     case 10:
       switch (kind) {
       case 3:
-        value = entry->payload.kindD3p.half06;
+        value = child->payload.kindD3p.half06;
         break;
       case 26:
-        value = entry->payload.kindEpl.half06;
+        value = child->payload.kindEpl.half06;
         break;
       case 9:
-        value = entry->payload.kindLight.half00;
+        value = child->payload.kindLight.half00;
         break;
       case 18:
-        value = entry->payload.kindBed.half02;
+        value = child->payload.kindBed.half02;
         break;
       }
       if (value < 0) {
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "-----------");
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "-----------");
       } else {
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%-.11s", menu->shortNames[value]);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%-.11s", menu->shortNames[value]);
       }
       break;
     case 17:
       {
-        s32 sub = entry->payload.kindMessage.byte05;
-        value = entry->payload.kindMessage.half00;
+        s32 sub = child->payload.kindMessage.byte05;
+        value = child->payload.kindMessage.half00;
         switch (sub) {
         case 0:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "D-%d", value & 0xfff);
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "D-%d", value & 0xfff);
           break;
         case 1:
         case 2:
         case 3:
         case 4:
         case 5:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "R%d+%d", sub - 1, value & 0xfff);
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "R%d+%d", sub - 1, value & 0xfff);
           break;
         case 6:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "J ");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "J ");
           break;
         }
         switch (sub) {
@@ -3404,9 +3485,9 @@ void FUN_003760a0(s32 column, s32 row, s32 style, EvtChildNode* entry, EvtEventW
         case 5: {
           s32 link = (value >> 12) & 0xf;
           if (link == 0) {
-            evtMenuDrawText((column + 6) * 12, y, FUN_0038a220(menu->layer), current, "N");
+            evtMenuDrawText((column + 6) * 12, y, evtMenuLayerDepth(menu->layer), current, "N");
           } else {
-            evtMenuDrawText((column + 6) * 12, y, FUN_0038a220(menu->layer), current, "B%d", link - 1);
+            evtMenuDrawText((column + 6) * 12, y, evtMenuLayerDepth(menu->layer), current, "B%d", link - 1);
           }
           break;
         }
@@ -3414,142 +3495,142 @@ void FUN_003760a0(s32 column, s32 row, s32 style, EvtChildNode* entry, EvtEventW
       }
       break;
     case 18:
-      if (entry->area.source == 0) {
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, " - ");
+      if (child->area.source == 0) {
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " - ");
       } else {
-        switch (entry->area.source) {
+        switch (child->area.source) {
         case 1:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "L(%d)=%d", entry->area.key, entry->area.expected);
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "L(%d)=%d", child->area.key, child->area.expected);
           break;
         case 2:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "G (%d)=%d", entry->area.key, entry->area.expected);
-          if (entry->area.bank == 0) {
-            evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, " E");
-          } else if (entry->area.bank == 1) {
-            evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, " C");
-          } else if (entry->area.bank == 2) {
-            evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, " S");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "G (%d)=%d", child->area.key, child->area.expected);
+          if (child->area.bank == 0) {
+            evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " E");
+          } else if (child->area.bank == 1) {
+            evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " C");
+          } else if (child->area.bank == 2) {
+            evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " S");
           }
           break;
         }
       }
       break;
     case 19:
-      switch (entry->payload.kindUnit.mode) {
+      switch (child->payload.kindUnit.mode) {
       case 0:
-        if (entry->payload.kindUnit.byte04Unit == 0) {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "ON");
+        if (child->payload.kindUnit.byte04Unit == 0) {
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "ON");
         } else {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "OFF");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "OFF");
         }
         break;
       case 9:
-        if (entry->payload.kindUnit.byte04Unit == 0) {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "ON");
+        if (child->payload.kindUnit.byte04Unit == 0) {
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "ON");
         } else {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "OFF");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "OFF");
         }
         break;
       case 2:
-        if (entry->payload.kindUnit.byte12Unit == 0) {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "D(%d-%d)%s %d %d", entry->payload.kindUnit.byte04Unit, entry->payload.kindUnit.byte05Unit, a1b8[entry->payload.kindUnit.byte06Unit], entry->payload.kindUnit.byte07Unit, entry->payload.kindUnit.half10Unit);
-        } else if (entry->payload.kindUnit.byte12Unit == 1) {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "R(%d)%s %d %d", entry->payload.kindUnit.byte05Unit, a1b8[entry->payload.kindUnit.byte06Unit], entry->payload.kindUnit.byte07Unit, entry->payload.kindUnit.half10Unit);
+        if (child->payload.kindUnit.byte12Unit == 0) {
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "D(%d-%d)%s %d %d", child->payload.kindUnit.byte04Unit, child->payload.kindUnit.byte05Unit, a1b8[child->payload.kindUnit.byte06Unit], child->payload.kindUnit.byte07Unit, child->payload.kindUnit.half10Unit);
+        } else if (child->payload.kindUnit.byte12Unit == 1) {
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "R(%d)%s %d %d", child->payload.kindUnit.byte05Unit, a1b8[child->payload.kindUnit.byte06Unit], child->payload.kindUnit.byte07Unit, child->payload.kindUnit.half10Unit);
         }
         break;
       case 1:
-        switch (entry->payload.kindUnit.byte04Unit) {
+        switch (child->payload.kindUnit.byte04Unit) {
         case 0:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "P ");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "P ");
           break;
         case 1:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "B ");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "B ");
           break;
         case 2:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "D ");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "D ");
           break;
         }
-        if (entry->payload.kindUnit.byte04Unit != 2) {
-          switch (entry->payload.kindUnit.byte05Unit) {
+        if (child->payload.kindUnit.byte04Unit != 2) {
+          switch (child->payload.kindUnit.byte05Unit) {
           case 0:
-            evtMenuDrawText((column + 2) * 12, y, FUN_0038a220(menu->layer), current, "S%d", entry->payload.kindUnit.half06Unit + 1);
-            if (entry->payload.kindUnit.byte14Unit == 1) {
-              evtMenuDrawText((column + 6) * 12, y, FUN_0038a220(menu->layer), current, "L", entry->payload.kindUnit.half06Unit + 1);
+            evtMenuDrawText((column + 2) * 12, y, evtMenuLayerDepth(menu->layer), current, "S%d", child->payload.kindUnit.half06Unit + 1);
+            if (child->payload.kindUnit.byte14Unit == 1) {
+              evtMenuDrawText((column + 6) * 12, y, evtMenuLayerDepth(menu->layer), current, "L", child->payload.kindUnit.half06Unit + 1);
             }
-            if (entry->payload.kindUnit.byte15Unit == 1) {
-              evtMenuDrawText((column + 8) * 12, y, FUN_0038a220(menu->layer), current, "M", entry->payload.kindUnit.half06Unit + 1);
+            if (child->payload.kindUnit.byte15Unit == 1) {
+              evtMenuDrawText((column + 8) * 12, y, evtMenuLayerDepth(menu->layer), current, "M", child->payload.kindUnit.half06Unit + 1);
             }
             break;
           case 1:
-            evtMenuDrawText((column + 2) * 12, y, FUN_0038a220(menu->layer), current, "L%d ", entry->payload.kindUnit.half06Unit);
+            evtMenuDrawText((column + 2) * 12, y, evtMenuLayerDepth(menu->layer), current, "L%d ", child->payload.kindUnit.half06Unit);
             break;
           }
         }
         break;
       case 3:
-        value = entry->payload.kindUnit.half06Unit;
+        value = child->payload.kindUnit.half06Unit;
         if (value == 0) {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "-----------");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "-----------");
         } else {
-          s32 sub = entry->payload.kindUnit.byte04Unit;
+          s32 sub = child->payload.kindUnit.byte04Unit;
           if (sub < 4) {
-            evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%s", a1a0[sub]);
+            evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", a1a0[sub]);
           }
-          sub = entry->payload.kindUnit.byte05Unit;
+          sub = child->payload.kindUnit.byte05Unit;
           if (sub < 3) {
-            evtMenuDrawText((column + 2) * 12, y, FUN_0038a220(menu->layer), current, "%s", a190[sub]);
+            evtMenuDrawText((column + 2) * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", a190[sub]);
           }
-          evtMenuDrawText((column + 4) * 12, y, FUN_0038a220(menu->layer), current, "0x%4x", value);
+          evtMenuDrawText((column + 4) * 12, y, evtMenuLayerDepth(menu->layer), current, "0x%4x", value);
         }
         break;
       case 4:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "Y %.0f", entry->payload.kindUnit.float04Unit);
-        evtMenuDrawText((column + 7) * 12, y, FUN_0038a220(menu->layer), current, " %d", entry->payload.kindUnit.half14Unit);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "Y %.0f", child->payload.kindUnit.float04Unit);
+        evtMenuDrawText((column + 7) * 12, y, evtMenuLayerDepth(menu->layer), current, " %d", child->payload.kindUnit.half14Unit);
         break;
       case 5:
-        switch (entry->payload.kindUnit.byte05Unit) {
+        switch (child->payload.kindUnit.byte05Unit) {
         case 0:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "D-%d", entry->payload.kindUnit.byte04Unit);
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "D-%d", child->payload.kindUnit.byte04Unit);
           break;
         case 1:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "R-%d", entry->payload.kindUnit.byte04Unit);
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "R-%d", child->payload.kindUnit.byte04Unit);
           break;
         }
         break;
       case 6:
-        switch (entry->payload.kindUnit.byte04Unit) {
+        switch (child->payload.kindUnit.byte04Unit) {
         case 0:
-          if (entry->payload.kindUnit.byte05Unit == 0) {
-            evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "KUBIMOVE N");
+          if (child->payload.kindUnit.byte05Unit == 0) {
+            evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "KUBIMOVE N");
           } else {
-            evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "KUBIMOVE F");
+            evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "KUBIMOVE F");
           }
           break;
         case 1:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "KUBI RESET");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "KUBI RESET");
           break;
         }
         break;
       case 7:
-        if (entry->payload.kindUnit.byte04Unit == 0) {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "A B=%d", entry->payload.kindUnit.byte05Unit);
+        if (child->payload.kindUnit.byte04Unit == 0) {
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "A B=%d", child->payload.kindUnit.byte05Unit);
         } else {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "D B=%d", entry->payload.kindUnit.byte05Unit);
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "D B=%d", child->payload.kindUnit.byte05Unit);
         }
         break;
       case 8:
-        if (entry->payload.kindUnit.byte09Unit != 0) {
+        if (child->payload.kindUnit.byte09Unit != 0) {
           label = "T";
         } else {
           label = "F";
         }
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "L%d A%d %s", entry->payload.kindUnit.half04Unit, entry->payload.kindUnit.ubyte08Unit, label);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "L%d A%d %s", child->payload.kindUnit.half04Unit, child->payload.kindUnit.ubyte08Unit, label);
         break;
       case 10:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "L=%d S=%.2f", entry->payload.kindUnit.half04Unit, entry->payload.kindUnit.float08Unit);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "L=%d S=%.2f", child->payload.kindUnit.half04Unit, child->payload.kindUnit.float08Unit);
         break;
       default:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, " x");
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " x");
         break;
       }
       break;
@@ -3560,51 +3641,51 @@ void FUN_003760a0(s32 column, s32 row, s32 style, EvtChildNode* entry, EvtEventW
       case 0xf:
       case 0x17:
       case 0x11:
-        value = entry->payload.kindMblur.half08;
+        value = child->payload.kindMblur.half08;
         break;
       default:
         K_Assert("mt_evtMenu.c", 0x1363);
         break;
       }
       if (value == 0) {
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "CUR");
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "CUR");
       } else if (value == 1) {
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "DEF");
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "DEF");
       } else {
         value -= 2;
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%s", menu->shortNames[value]);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", menu->shortNames[value]);
       }
       break;
     case 23:
-      if (entry->payload.kindBUp.mode == 0) {
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "B=%d F=%d H=%d", entry->payload.kindBUp.half08BUp, entry->payload.kindBUp.half0aBUp, entry->payload.kindBUp.half0c);
-      } else if (entry->payload.kindBUp.mode == 1) {
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, " x ");
-      } else if (entry->payload.kindBUp.mode == 2) {
-        if (entry->payload.kindBUp.byte04BUp == 0) {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "OFF");
+      if (child->payload.kindBUp.mode == 0) {
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "B=%d F=%d H=%d", child->payload.kindBUp.half08BUp, child->payload.kindBUp.half0aBUp, child->payload.kindBUp.half0c);
+      } else if (child->payload.kindBUp.mode == 1) {
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " x ");
+      } else if (child->payload.kindBUp.mode == 2) {
+        if (child->payload.kindBUp.byte04BUp == 0) {
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "OFF");
         } else {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "ON");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "ON");
         }
-      } else if (entry->payload.kindBUp.mode == 3) {
-        if (entry->payload.kindBUp.byte04BUp == 0) {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "OFF");
+      } else if (child->payload.kindBUp.mode == 3) {
+        if (child->payload.kindBUp.byte04BUp == 0) {
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "OFF");
         } else {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "ON");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "ON");
         }
       }
       break;
     case 26:
       switch (kind) {
       case 0x25: {
-        s32 sub = entry->payload.kindP3eff.mode;
+        s32 sub = child->payload.kindP3eff.mode;
         switch (sub) {
         case 0:
         case 1:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, " --- ");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " --- ");
           break;
         default:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, " x ");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " x ");
           break;
         }
         break;
@@ -3612,177 +3693,177 @@ void FUN_003760a0(s32 column, s32 row, s32 style, EvtChildNode* entry, EvtEventW
       }
       break;
     case 27: {
-      s32 sub = entry->payload.kindCtlCam.byte02;
+      s32 sub = child->payload.kindCtlCam.byte02;
       if (sub == 0) {
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "---");
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "---");
       } else if (sub == 1) {
-        s16 packed = entry->payload.kindCtlCam.half04CtlCam;
+        s16 packed = child->payload.kindCtlCam.half04CtlCam;
         if ((((s32)(packed & 0xffc00)) >> 10) == 0) {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, " - ");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " - ");
         } else {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "(%d)", packed & 0x3ff);
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "(%d)", packed & 0x3ff);
         }
       }
       break;
     }
     case 25:
-      switch (entry->payload.kindP3eff.mode) {
+      switch (child->payload.kindP3eff.mode) {
       case 0:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "B%d EFF=%d", entry->payload.kindP3eff.byte01P3eff, entry->payload.kindP3eff.byte02P3eff);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "B%d EFF=%d", child->payload.kindP3eff.byte01P3eff, child->payload.kindP3eff.byte02P3eff);
         break;
       case 1:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "B%d L%d", entry->payload.kindP3eff.byte01P3eff, entry->payload.kindP3eff.half02P3eff);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "B%d L%d", child->payload.kindP3eff.byte01P3eff, child->payload.kindP3eff.half02P3eff);
         break;
       case 2:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "B%d", entry->payload.kindP3eff.byte01P3eff);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "B%d", child->payload.kindP3eff.byte01P3eff);
         break;
       case 3:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "B%d L%d A%d", entry->payload.kindP3eff.byte01P3eff, entry->payload.kindP3eff.half04P3eff, entry->payload.kindP3eff.ubyte02P3eff);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "B%d L%d A%d", child->payload.kindP3eff.byte01P3eff, child->payload.kindP3eff.half04P3eff, child->payload.kindP3eff.ubyte02P3eff);
         break;
       }
       break;
     case 24:
-      evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "....");
+      evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "....");
       break;
     case 28:
       switch (kind) {
       case 40:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "(%d,%d,%d,%d) J(%d,%d,%d,%d) ", entry->payload.kindRanJump.byte00, entry->payload.kindRanJump.byte01, entry->payload.kindRanJump.byte02RanJump, entry->payload.kindRanJump.byte03RanJump, entry->payload.kindRanJump.half08, entry->payload.kindRanJump.half0a, entry->payload.kindRanJump.half0c, entry->payload.kindRanJump.half0e);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "(%d,%d,%d,%d) J(%d,%d,%d,%d) ", child->payload.kindRanJump.byte00, child->payload.kindRanJump.byte01, child->payload.kindRanJump.byte02RanJump, child->payload.kindRanJump.byte03RanJump, child->payload.kindRanJump.half08, child->payload.kindRanJump.half0a, child->payload.kindRanJump.half0c, child->payload.kindRanJump.half0e);
         break;
       case 45:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "J(%d,%d,%d %d) ", entry->payload.kindCntJump.half08, entry->payload.kindCntJump.half0a, entry->payload.kindCntJump.half0c, entry->payload.kindCntJump.half0e);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "J(%d,%d,%d %d) ", child->payload.kindCntJump.half08, child->payload.kindCntJump.half0a, child->payload.kindCntJump.half0c, child->payload.kindCntJump.half0e);
         break;
       case 33:
-        if (entry->payload.kindCtlCam.byte02 == 0) {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%d", entry->payload.kindCtlCam.byte20CtlCam);
+        if (child->payload.kindCtlCam.byte02 == 0) {
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%d", child->payload.kindCtlCam.byte20CtlCam);
         } else {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "  x     ");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "  x     ");
         }
         break;
       case 28:
-        switch (entry->payload.kindPadact.mode) {
+        switch (child->payload.kindPadact.mode) {
         case 0:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "L%d P%d ON%d OFF%d ", entry->payload.kindPadact.half04Padact, entry->payload.kindPadact.half06Padact, entry->payload.kindPadact.half08Padact, entry->payload.kindPadact.half0aPadact);
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "L%d P%d ON%d OFF%d ", child->payload.kindPadact.half04Padact, child->payload.kindPadact.half06Padact, child->payload.kindPadact.half08Padact, child->payload.kindPadact.half0aPadact);
           break;
         case 1:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "    x     ");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "    x     ");
           break;
         }
         break;
       case 5:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "...");
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "...");
         break;
       case 39:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "STARTPOS %d", entry->payload.kindKeyfree.half04);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "STARTPOS %d", child->payload.kindKeyfree.half04);
         break;
       case 50:
-        switch (entry->payload.kindSpuSe.byte00) {
+        switch (child->payload.kindSpuSe.byte00) {
         case 0:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "B");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "B");
           break;
         case 1:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "C");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "C");
           break;
         }
-        evtMenuDrawText((column + 2) * 12, y, FUN_0038a220(menu->layer), current, "ch%d %d %d", entry->payload.kindSpuSe.byte01, entry->payload.kindSpuSe.byte02, entry->payload.kindSpuSe.byte03);
+        evtMenuDrawText((column + 2) * 12, y, evtMenuLayerDepth(menu->layer), current, "ch%d %d %d", child->payload.kindSpuSe.byte01, child->payload.kindSpuSe.byte02, child->payload.kindSpuSe.byte03);
         break;
       case 49:
-        if (entry->payload.kindFieldeff.byte04 == 0) {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "ON");
+        if (child->payload.kindFieldeff.byte04 == 0) {
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "ON");
         } else {
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "OFF");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "OFF");
         }
         break;
       case 47:
-        switch (entry->payload.kindFieldobj.mode) {
+        switch (child->payload.kindFieldobj.mode) {
         case 0:
-          if (entry->payload.kindFieldobj.byte04Fieldobj == 0) {
-            evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "ON");
+          if (child->payload.kindFieldobj.byte04Fieldobj == 0) {
+            evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "ON");
           } else {
-            evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "OFF");
+            evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "OFF");
           }
           break;
         case 1:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "M=%d", entry->payload.kindFieldobj.byte04Fieldobj);
-          if (entry->payload.kindFieldobj.byte05Fieldobj == 0) {
-            evtMenuDrawText((column + 5) * 12, y, FUN_0038a220(menu->layer), current, "R");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "M=%d", child->payload.kindFieldobj.byte04Fieldobj);
+          if (child->payload.kindFieldobj.byte05Fieldobj == 0) {
+            evtMenuDrawText((column + 5) * 12, y, evtMenuLayerDepth(menu->layer), current, "R");
           } else {
-            evtMenuDrawText((column + 5) * 12, y, FUN_0038a220(menu->layer), current, "E");
+            evtMenuDrawText((column + 5) * 12, y, evtMenuLayerDepth(menu->layer), current, "E");
           }
           break;
         }
         break;
       case 46:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "J(%d,%d)", entry->payload.kindHolyJump.half00, entry->payload.kindHolyJump.half02);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "J(%d,%d)", child->payload.kindHolyJump.half00, child->payload.kindHolyJump.half02);
         break;
       case 41:
-        switch (entry->payload.kindCEvent.mode) {
+        switch (child->payload.kindCEvent.mode) {
         case 0:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "...");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "...");
           break;
         case 1:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, " x ");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " x ");
           break;
         case 3:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "...");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "...");
           break;
         case 4:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "...");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "...");
           break;
         case 5:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "...");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "...");
           break;
         case 2:
-          if (entry->payload.kindCEvent.byte04CEvent == 0) {
-            evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "U");
+          if (child->payload.kindCEvent.byte04CEvent == 0) {
+            evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "U");
           } else {
-            evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "D");
+            evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "D");
           }
           {
             const char* a110[8] = {"GAK", "MIR", "YUU", "TIK", "MA  ", "TAI ", "SOK", "UN  "};
-            evtMenuDrawText((column + 2) * 12, y, FUN_0038a220(menu->layer), current, "%s", a110[entry->payload.kindCEvent.byte05CEvent]);
+            evtMenuDrawText((column + 2) * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", a110[child->payload.kindCEvent.byte05CEvent]);
           }
-          evtMenuDrawText((column + 6) * 12, y, FUN_0038a220(menu->layer), current, "%d %d %d %d", entry->payload.kindCEvent.byte08CEvent, entry->payload.kindCEvent.byte09CEvent, entry->payload.kindCEvent.byte0aCEvent, entry->payload.kindCEvent.byte0bCEvent);
+          evtMenuDrawText((column + 6) * 12, y, evtMenuLayerDepth(menu->layer), current, "%d %d %d %d", child->payload.kindCEvent.byte08CEvent, child->payload.kindCEvent.byte09CEvent, child->payload.kindCEvent.byte0aCEvent, child->payload.kindCEvent.byte0bCEvent);
           break;
         case 6:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "NOEXEC=%d", entry->payload.kindCEvent.half04CEvent);
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "NOEXEC=%d", child->payload.kindCEvent.half04CEvent);
           break;
         case 7:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "...", entry->payload.kindCEvent.half04CEvent, entry->payload.kindCEvent.half06CEvent, entry->payload.kindCEvent.half08CEvent, entry->payload.kindCEvent.half0aCEvent);
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "...", child->payload.kindCEvent.half04CEvent, child->payload.kindCEvent.half06CEvent, child->payload.kindCEvent.half08CEvent, child->payload.kindCEvent.half0aCEvent);
           break;
         case 8:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, " x ");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " x ");
           break;
         case 9:
-          switch (entry->payload.kindCEvent.byte04CEvent) {
+          switch (child->payload.kindCEvent.byte04CEvent) {
           case 0:
-            evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "KAI ID%d C%d", entry->payload.kindCEvent.half06CEvent & 0x3ff, entry->payload.kindCEvent.byte08CEvent);
+            evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "KAI ID%d C%d", child->payload.kindCEvent.half06CEvent & 0x3ff, child->payload.kindCEvent.byte08CEvent);
             break;
           case 1:
-            evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "LVU ID%d", entry->payload.kindCEvent.half06CEvent & 0x3ff);
+            evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "LVU ID%d", child->payload.kindCEvent.half06CEvent & 0x3ff);
             break;
           case 2:
-            evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "REV ID%d", entry->payload.kindCEvent.half06CEvent & 0x3ff);
+            evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "REV ID%d", child->payload.kindCEvent.half06CEvent & 0x3ff);
             break;
           case 3:
-            evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "HAM ID%d", entry->payload.kindCEvent.half06CEvent & 0x3ff);
+            evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "HAM ID%d", child->payload.kindCEvent.half06CEvent & 0x3ff);
             break;
           }
           break;
         case 10:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, " x ");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " x ");
           break;
         case 12:
         case 11:
-          evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, " x ");
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " x ");
           break;
         }
         break;
       case 42:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "(%d,%d,%d,%d,%d,%d) ", entry->payload.kindCondJump.half00, entry->payload.kindCondJump.half02, entry->payload.kindCondJump.half04, entry->payload.kindCondJump.half06, entry->payload.kindCondJump.half08, entry->payload.kindCondJump.half0a);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "(%d,%d,%d,%d,%d,%d) ", child->payload.kindCondJump.half00, child->payload.kindCondJump.half02, child->payload.kindCondJump.half04, child->payload.kindCondJump.half06, child->payload.kindCondJump.half08, child->payload.kindCondJump.half0a);
         break;
       case 44:
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "(%d,%d) ", entry->payload.kindComulvjump.half00, entry->payload.kindComulvjump.half02);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "(%d,%d) ", child->payload.kindComulvjump.half00, child->payload.kindComulvjump.half02);
         break;
       }
       break;
@@ -3792,20 +3873,20 @@ void FUN_003760a0(s32 column, s32 row, s32 style, EvtChildNode* entry, EvtEventW
       u16 word = 0;
       switch (kind) {
       case 47:
-        word = entry->payload.kindFieldobj.half02;
+        word = child->payload.kindFieldobj.half02;
         group = ((s32)(word & 0xffc00)) >> 10;
         id = word & 0x3ff;
         break;
       case 49:
-        word = entry->payload.kindFieldeff.half02;
+        word = child->payload.kindFieldeff.half02;
         group = ((s32)(word & 0xffc00)) >> 10;
         id = word & 0x3ff;
         break;
       }
       if (word == 0) {
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "------ ");
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "------ ");
       } else {
-        evtMenuDrawText(column * 12, y, FUN_0038a220(menu->layer), current, "%x ID=%d ", group, id);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%x ID=%d ", group, id);
       }
       break;
     }
@@ -3822,8 +3903,9 @@ void FUN_003760a0(s32 column, s32 row, s32 style, EvtChildNode* entry, EvtEventW
 }
 
 
+/* Draws the rows of the child list (one row per call, index = third argument). */
 // FUN_003797B0
-void FUN_003797b0(s32 column, s32 row, s32 index, EvtEventWork* menu)
+void evtMenuChildListDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu)
 {
   EvtNode* node;
   EvtChildNode* entry;
@@ -3858,25 +3940,32 @@ void FUN_003797b0(s32 column, s32 row, s32 index, EvtEventWork* menu)
       style = 0;
     }
     if (entry != NULL) {
-      FUN_003760a0(column,row,style,entry,menu);
+      evtMenuDrawChildRow(column,row,style,entry,menu);
     }
     else {
       if (style == 0) {
         style = 8;
       }
-      depth = FUN_0038a220(menu->layer);
+      depth = evtMenuLayerDepth(menu->layer);
       evtMenuDrawText(column * 0xc, row * 0xc, depth, style, "----- NEW FRAME -----");
     }
   }
 }
 
 
-/* measured: FUN_003798f0 nd 34 -> 0 with opt_lifetimes on; the label
+/* measured: evtMenuChildListPage nd 34 -> 0 with opt_lifetimes on; the label
  * count stays in the return register across the first navigation call. */
 #pragma push
 #pragma opt_lifetimes on
+/* Lists the selected node's children (the keyed frames), one row per child plus a "----- NEW FRAME -----" row, 17
+ * rows visible: Up/Down scroll (menu->cursor / scroll), Left/Right move over the columns of the row
+ * (menu->childCursor158), Cross opens the edit page of that column (1), Square deletes (-2), Select / Start copy /
+ * paste a child (Triangle + Select / Start: the whole node), Up on the first row / Down on the last go to the node
+ * offset page (-4), Circle leaves.
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_003798F0
-s32 FUN_003798f0(s32 column, s32 row, EvtEventWork* menu)
+s32 evtMenuChildListPage(s32 column, s32 row, EvtEventWork* menu)
 {
     EvtChildNode* child;
     s32 visibleRows = 17;
@@ -3895,8 +3984,8 @@ s32 FUN_003798f0(s32 column, s32 row, EvtEventWork* menu)
             return -1;
         }
 
-        FUN_0036f900(column, row, 40, 18, menu->cursor, node->childCount + 1, menu,
-                    FUN_00375f30, FUN_003797b0);
+        evtMenuDrawList(column, row, 40, 18, menu->cursor, node->childCount + 1, menu,
+                    evtMenuChildListDrawTitle, evtMenuChildListDrawRow);
         if (menu->state != 5) {
             return 0;
         }
@@ -3906,7 +3995,7 @@ s32 FUN_003798f0(s32 column, s32 row, EvtEventWork* menu)
             visibleRows = totalRows;
         }
         labelCount = gEvtMenuLabelRows[node->kind].count;
-        if (gEvtMenuPickRows[node->kind].count != 0) {
+        if (gEvtNodeOffsetParts[node->kind].count != 0) {
             buttons = gPads[HPAD_PORT_1].btn[0].justPressed;
             if (buttons & HPAD_BTN_UP) {
                 if (menu->cursor + menu->scroll == 0) {
@@ -3923,8 +4012,8 @@ s32 FUN_003798f0(s32 column, s32 row, EvtEventWork* menu)
             }
         }
 
-        FUN_0036f680(&menu->cursor, &menu->scroll, totalRows, visibleRows, 0, HPAD_BTN_DOWN, HPAD_BTN_UP);
-        FUN_0036f680(NULL, &menu->childCursor158, labelCount, labelCount, 0, HPAD_BTN_RIGHT, HPAD_BTN_LEFT);
+        evtMenuMoveListCursor(&menu->cursor, &menu->scroll, totalRows, visibleRows, 0, HPAD_BTN_DOWN, HPAD_BTN_UP);
+        evtMenuMoveListCursor(NULL, &menu->childCursor158, labelCount, labelCount, 0, HPAD_BTN_RIGHT, HPAD_BTN_LEFT);
 
         buttons = gPads[HPAD_PORT_1].btn[0].justPressed;
         if (buttons & HPAD_BTN_CROSS) {
@@ -3949,13 +4038,13 @@ s32 FUN_003798f0(s32 column, s32 row, EvtEventWork* menu)
                 action = -2;
             }
             if (buttons & HPAD_BTN_SELECT) {
-                child = FUN_00361830(menu);
+                child = evtMenuGetSelectedChild(menu);
                 if (child != NULL) {
                     FUN_0038a140(node->kind, child);
                     printf("copy\n");
                 }
             } else if (buttons & HPAD_BTN_START) {
-                child = FUN_00361830(menu);
+                child = evtMenuGetSelectedChild(menu);
                 if (child != NULL) {
                     FUN_0038a180(node->kind, child);
                     printf("paste\n");
@@ -3969,8 +4058,9 @@ s32 FUN_003798f0(s32 column, s32 row, EvtEventWork* menu)
 #pragma opt_lifetimes reset
 
 
+/* Draws the rows of the node list (one row per call, index = third argument). */
 // FUN_00379C30
-void FUN_00379c30(s32 column, s32 row, s32 index, EvtEventWork* work)
+void evtMenuNodeListDrawRow(s32 column, s32 row, s32 index, EvtEventWork* work)
 {
     EvtNodeKindLabels labels;
     s32 style;
@@ -4015,33 +4105,33 @@ void FUN_00379c30(s32 column, s32 row, s32 index, EvtEventWork* work)
                 style = 5;
             }
             nameRow = work->nodeNameRow + 2;
-            nameIndex = node->word08;
+            nameIndex = node->nameIndex;
             if (nameIndex >= 0) {
-                depth = FUN_0038a220(work->layer);
+                depth = evtMenuLayerDepth(work->layer);
                 evtMenuDrawText((column + 14) * 12, nameRow * 12, depth, 0, work->shortNames[nameIndex]);
             }
         }
         else {
             style = 0;
         }
-        packedId = node->flags;
+        packedId = node->resTypeId;
         if (RESRC_GET_TYPE(packedId) == 3 &&
             (resId = RESRC_GET_ID(packedId)) >= 900 && resId < 903) {
-            depth = FUN_0038a220(work->layer);
+            depth = evtMenuLayerDepth(work->layer);
             evtMenuDrawText(column * 12, row * 12, depth, style, "DEFNPC%d", resId - 900);
         }
         else {
             s32 y = row * 12;
-            depth = FUN_0038a220(work->layer);
+            depth = evtMenuLayerDepth(work->layer);
             evtMenuDrawText(column * 12, y, depth, style, labels.text[node->kind]);
-            packedId = node->flags;
+            packedId = node->resTypeId;
             kind = RESRC_GET_TYPE(packedId);
             if (kind == 1) {
-                depth = FUN_0038a220(work->layer);
+                depth = evtMenuLayerDepth(work->layer);
                 evtMenuDrawText((column + 4) * 12, y, depth, style, "(PC%d)", RESRC_GET_ID(packedId));
             }
             else if (kind == 3 && node->kind != 0x30) {
-                depth = FUN_0038a220(work->layer);
+                depth = evtMenuLayerDepth(work->layer);
                 evtMenuDrawText((column + 4) * 12, y, depth, style, "(%d)", RESRC_GET_ID(packedId));
             }
         }
@@ -4049,8 +4139,14 @@ void FUN_00379c30(s32 column, s32 row, s32 index, EvtEventWork* work)
 }
 
 
+/* Lists the event's nodes (menu->nodeList): the node kind label (gEvtNodeKindLabels), "(PC%d)" / "(%d)" with the
+ * resource id, or "DEFNPC%d" for the three default NPC resources 900..902; the selected node becomes menu->node and
+ * the scene resource of unit-like nodes gets a position marker (FUN_00396270); Cross opens the node (1), Circle
+ * leaves.
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_00379F30
-s32 FUN_00379f30(s32 column, s32 row, EvtEventWork* menu)
+s32 evtMenuNodeListPage(s32 column, s32 row, EvtEventWork* menu)
 {
     EvtNode* node;
     Resrc* resource;
@@ -4059,13 +4155,13 @@ s32 FUN_00379f30(s32 column, s32 row, EvtEventWork* menu)
     s32 result;
     u16 buttons;
 
-    FUN_0036f900(column, row, 9, visibleRows, menu->nodeListTop,
-                menu->nodeCount, menu, NULL, FUN_00379c30);
+    evtMenuDrawList(column, row, 9, visibleRows, menu->nodeListTop,
+                menu->nodeCount, menu, NULL, evtMenuNodeListDrawRow);
     node = menu->node;
     if (node != NULL) {
         s32 kind = node->kind;
         if (kind == 1) {
-            resource = MT_Scene_GetRes(node->flags);
+            resource = MT_Scene_GetRes(node->resTypeId);
             if (resource != NULL) {
                 FUN_00396270(50.0f, menu, &resource->position);
             }
@@ -4075,7 +4171,7 @@ s32 FUN_00379f30(s32 column, s32 row, EvtEventWork* menu)
                 FUN_00396270(50.0f, menu, &resource->position);
             }
         } else if (kind == 0x30) {
-            resource = MT_Scene_GetRes(node->flags);
+            resource = MT_Scene_GetRes(node->resTypeId);
             if (resource != NULL) {
                 FUN_00396270(50.0f, menu, &resource->position);
             }
@@ -4092,9 +4188,9 @@ s32 FUN_00379f30(s32 column, s32 row, EvtEventWork* menu)
     if (nodeCount < visibleRows) {
         visibleRows = nodeCount;
     }
-    FUN_0036f680(&menu->nodeListTop, &menu->nodePageTop, nodeCount, visibleRows, 0,
+    evtMenuMoveListCursor(&menu->nodeListTop, &menu->nodePageTop, nodeCount, visibleRows, 0,
                 HPAD_BTN_DOWN, HPAD_BTN_UP);
-    FUN_0036f680(NULL, NULL, 1, 1, 0, HPAD_BTN_RIGHT, HPAD_BTN_LEFT);
+    evtMenuMoveListCursor(NULL, NULL, 1, 1, 0, HPAD_BTN_RIGHT, HPAD_BTN_LEFT);
     buttons = gPads[HPAD_PORT_1].btn[0].justPressed;
     if (buttons & HPAD_BTN_CROSS) {
         result = 1;
@@ -4109,20 +4205,21 @@ s32 FUN_00379f30(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_0037A150
-u32 FUN_0037a150(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuNameKeyboardDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
   f32 depth;
   u8 line[16];
 
   FUN_00523ac8(line,"[%s.%s]",menu->labelA,menu->labelB);
-  depth = FUN_0038a220(menu->layer);
+  depth = evtMenuLayerDepth(menu->layer);
   evtMenuDrawText(column * 0xc, row * 0xc, depth, 0, (const char *)line);
   return 2;
 }
 
 
+/* Draws the rows of the name entry keyboard page (one row per call, index = third argument). */
 // FUN_0037A1E0
-void FUN_0037a1e0(s32 column, s32 row, u32 item, EvtEventWork* menu)
+void evtMenuNameKeyboardDrawRow(s32 column, s32 row, u32 item, EvtEventWork* menu)
 {
     const EvtMenuHeading* heading;
     s32 index;
@@ -4134,7 +4231,7 @@ void FUN_0037a1e0(s32 column, s32 row, u32 item, EvtEventWork* menu)
     heading = &sEvtKeyboardRows[item];
     y = row * 0xc;
     for (; index < 0xb;) {
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         /* This debug routine passes a character value, not the address of a string. */
         evtMenuDrawText(column * 0xc, y, depth, 0, (const char*)heading->text[index]);
         index++;
@@ -4143,12 +4240,17 @@ void FUN_0037a1e0(s32 column, s32 row, u32 item, EvtEventWork* menu)
 }
 
 
-/* measured: FUN_0037a2b0 nd 2 -> 0 with opt_loop_invariants on; the
+/* measured: evtMenuNameKeyboardPage nd 2 -> 0 with opt_loop_invariants on; the
  * name scan now adds the typed label base before the character index. */
 #pragma push
 #pragma opt_loop_invariants on
+/* On-screen keyboard (rows "1234567890A", "BCDEFGHIJKL", "MNOPQRSTUVW", "XYZ_[B][OK]") that edits menu->labelA, at
+ * most 8 characters; the header shows "[labelA.labelB]"; Cross types the key under the cursor (menu->keyboardRow /
+ * keyboardColumn), [B] erases, [OK] accepts a non-empty name (1), Circle cancels (-1).
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_0037A2B0
-s32 FUN_0037a2b0(s32 column, s32 row, EvtEventWork* menu)
+s32 evtMenuNameKeyboardPage(s32 column, s32 row, EvtEventWork* menu)
 {
     s32 action;
     s32 keyRow;
@@ -4156,13 +4258,13 @@ s32 FUN_0037a2b0(s32 column, s32 row, EvtEventWork* menu)
     s32 key;
     u16 buttons;
 
-    FUN_0036f900(column, row, 14, 6, 0, 4, menu, FUN_0037a150, FUN_0037a1e0);
+    evtMenuDrawList(column, row, 14, 6, 0, 4, menu, evtMenuNameKeyboardDrawTitle, evtMenuNameKeyboardDrawRow);
     if (menu->state != 3) {
         return 0;
     }
 
-    FUN_0036f680(NULL, &menu->keyboardRow, 4, 4, 0, HPAD_BTN_DOWN, HPAD_BTN_UP);
-    FUN_0036f680(NULL, &menu->keyboardColumn, 11, 11, 0, HPAD_BTN_RIGHT, HPAD_BTN_LEFT);
+    evtMenuMoveListCursor(NULL, &menu->keyboardRow, 4, 4, 0, HPAD_BTN_DOWN, HPAD_BTN_UP);
+    evtMenuMoveListCursor(NULL, &menu->keyboardColumn, 11, 11, 0, HPAD_BTN_RIGHT, HPAD_BTN_LEFT);
 
     buttons = gPads[HPAD_PORT_1].btn[0].justPressed;
     if (buttons & HPAD_BTN_CROSS) {
@@ -4216,7 +4318,7 @@ s32 FUN_0037a2b0(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_0037A4D0
-u32 FUN_0037a4d0(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuChoiceDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     const char* title;
     u32 result;
@@ -4227,7 +4329,7 @@ u32 FUN_0037a4d0(s32 column, s32 row, EvtEventWork* menu)
         result = 0;
     }
     else {
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, 0, title);
         result = 2;
     }
@@ -4236,13 +4338,13 @@ u32 FUN_0037a4d0(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_0037A560
-void FUN_0037a560(s32 column, s32 row, s32 index, EvtEventWork* menu)
+void evtMenuChoiceDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu)
 {
     u32 style;
     f32 depth;
 
     if (index < menu->itemCount) {
-        if (menu->cursor118 == index) {
+        if (menu->choiceCursor == index) {
             if (menu->state == 2) {
                 style = 4;
             }
@@ -4253,14 +4355,20 @@ void FUN_0037a560(s32 column, s32 row, s32 index, EvtEventWork* menu)
         else {
             style = 0;
         }
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, (int)style, menu->itemNames[index]);
     }
 }
 
 
+/* Generic title + item list page: draws menu->title (if set), menu->itemCount rows of menu->itemNames with the cursor
+ * at menu->choiceCursor; Up/Down move, Cross confirms (1), Circle cancels (-1). Every yes/no box and every "mode" pick
+ * (HOKAN MODE, ON/OFF MODE, TRANS MODE, FADE TYPE, ADX SE MODE, ...) of the editor is this page with another title
+ * and name table.
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_0037A640
-u32 FUN_0037a640(int x,int y,EvtEventWork *menu)
+u32 evtMenuChoicePage(int column,int row,EvtEventWork *menu)
 {
   int rowCount;
   u16 buttons;
@@ -4273,16 +4381,16 @@ u32 FUN_0037a640(int x,int y,EvtEventWork *menu)
       rowCount = 6;
     }
   }
-  FUN_0036f900(x,y,rowCount,menu->itemCount + 3,0,
-               menu->itemCount,menu,(code *)FUN_0037a4d0,
-               (code *)FUN_0037a560);
+  evtMenuDrawList(column,row,rowCount,menu->itemCount + 3,0,
+               menu->itemCount,menu,(code *)evtMenuChoiceDrawTitle,
+               (code *)evtMenuChoiceDrawRow);
   if (menu->state != 2) {
     return 0;
   }
-  FUN_0036f680(0,&menu->cursor118,
+  evtMenuMoveListCursor(0,&menu->choiceCursor,
                menu->itemCount,
                menu->itemCount,0,0x4000,0x1000);
-  FUN_0036f680(0,0,1,1,0,0x2000,0x8000);
+  evtMenuMoveListCursor(0,0,1,1,0,0x2000,0x8000);
   buttons = gPads[HPAD_PORT_1].btn[0].justPressed;
   if ((buttons & 0x40) != 0) {
     return 1;
@@ -4294,8 +4402,9 @@ u32 FUN_0037a640(int x,int y,EvtEventWork *menu)
 }
 
 
+/* Draws the rows of the project menu (one row per call, index = third argument). */
 // FUN_0037A790
-void FUN_0037a790(s32 column, s32 row, s32 index, EvtEventWork* menu)
+void evtMenuProjectDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu)
 {
   const char* labels[0x11] = {
       "SAVE PROJ    >>", "LOAD PROJ    >>", "LOAD NEW PROJ>>", "SET START FRAME",
@@ -4314,7 +4423,7 @@ void FUN_0037a790(s32 column, s32 row, s32 index, EvtEventWork* menu)
   s8 flag;
 
   if (index < 0x11) {
-    if (menu->cursor104 == index) {
+    if (menu->projectCursor == index) {
       if (menu->state == 1) {
         style = 4;
       }
@@ -4327,38 +4436,38 @@ void FUN_0037a790(s32 column, s32 row, s32 index, EvtEventWork* menu)
     }
 
     y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, style, labels[index]);
 
     if (index == 7) {
-      depth = FUN_0038a220(menu->layer);
+      depth = evtMenuLayerDepth(menu->layer);
       evtMenuDrawText((column + 9) * 0xc, y, depth, style, "(%d,%d,%d,%d)",
                       menu->sceneInfo.fieldMajor, menu->sceneInfo.fieldMinor, menu->sceneInfo.fieldArg2, menu->sceneInfo.fieldArg3);
     }
     else if (index == 10) {
       flag = menu->sceneInfo.unk_45;
       if (flag == 0) {
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 10) * 0xc, y, depth, style, "(DONTUSE)");
       }
       else {
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 10) * 0xc, y, depth, style, "(NO %d)", flag);
       }
     }
     else if (index == 9) {
-      depth = FUN_0038a220(menu->layer);
+      depth = evtMenuLayerDepth(menu->layer);
       evtMenuDrawText((column + 10) * 0xc, y, depth, style, " (%s)",
                       choices[menu->sceneInfo.unk_44]);
     }
     else if (index == 0xb) {
-      found = FUN_00397520(menu,&tableCount);
+      found = evtCutinGetSequenceCount(menu,&tableCount);
       if (found == 0) {
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 10) * 0xc, y, depth, style, "(NO TABLE)");
       }
       else {
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         value = evtCutinGetSequenceIndex(menu);
         evtMenuDrawText((column + 10) * 0xc, y, depth, style, "(CURNO %d)",
                         value);
@@ -4366,21 +4475,21 @@ void FUN_0037a790(s32 column, s32 row, s32 index, EvtEventWork* menu)
     }
     else if (index == 0xe) {
       if ((menu->sceneInfo.options & 1) != 0) {
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 0xb) * 0xc, y, depth, style, "(TRUE)");
       }
       else {
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 0xb) * 0xc, y, depth, style, "(FALSE)");
       }
     }
     else if (index == 0x10) {
       if ((menu->sceneInfo.options & 4) != 0) {
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 0xc) * 0xc, y, depth, style, "(TRUE)");
       }
       else {
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 0xc) * 0xc, y, depth, style, "(FALSE)");
       }
     }
@@ -4390,16 +4499,16 @@ void FUN_0037a790(s32 column, s32 row, s32 index, EvtEventWork* menu)
 
 
 // FUN_0037ABD0
-u32 FUN_0037abd0(int x,int y,EvtEventWork *menu)
+u32 evtMenuProjectPage(int column,int row,EvtEventWork *menu)
 {
-  FUN_0036f900(x,y,0x16,0x11,0,0x11,menu,0,(code *)FUN_0037a790);
+  evtMenuDrawList(column,row,0x16,0x11,0,0x11,menu,0,(code *)evtMenuProjectDrawRow);
 
   if (menu->state != 1) {
     return 0;
   }
   else {
-    FUN_0036f680(0,&menu->cursor104,0x11,0x11,0,0x4000,0x1000);
-    FUN_0036f680(0,0,1,1,0,0x2000,0x8000);
+    evtMenuMoveListCursor(0,&menu->projectCursor,0x11,0x11,0,0x4000,0x1000);
+    evtMenuMoveListCursor(0,0,1,1,0,0x2000,0x8000);
 
     if ((gPads[HPAD_PORT_1].btn[0].justPressed & 0x40) != 0) {
       return 1;
@@ -4413,17 +4522,18 @@ u32 FUN_0037abd0(int x,int y,EvtEventWork *menu)
 
 
 // FUN_0037ACC0
-u32 FUN_0037acc0(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuPosChangeDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "POS CHANGE MENU");
     return 2;
 }
 
 
+/* Draws the rows of the position change page (one row per call, index = third argument). */
 // FUN_0037AD30
-void FUN_0037ad30(s32 column, s32 row, s32 index, EvtEventWork* work)
+void evtMenuPosChangeDrawRow(s32 column, s32 row, s32 index, EvtEventWork* work)
 {
     s32 style = 0;
     const char* labels[3] = {"DIRECT", "MOVE", "PATH"};
@@ -4438,18 +4548,18 @@ void FUN_0037ad30(s32 column, s32 row, s32 index, EvtEventWork* work)
     switch (index) {
     case 0: {
         s32 y = row * 12;
-        depth = FUN_0038a220(work->layer);
+        depth = evtMenuLayerDepth(work->layer);
         evtMenuDrawText(column * 12, y, depth, 0, "CHANGE TYPE");
-        depth = FUN_0038a220(work->layer);
+        depth = evtMenuLayerDepth(work->layer);
         evtMenuDrawText((column + 12) * 12, y, depth, style, "%s", labels[selection.fields.changeType]);
         break;
     }
     case 1: {
         s32 y = row * 12;
-        depth = FUN_0038a220(work->layer);
+        depth = evtMenuLayerDepth(work->layer);
         evtMenuDrawText(column * 12, y, depth, 0, "SPEED ");
         sprintf(speedText, "SPEED%d", selection.fields.speedIndex + 1);
-        depth = FUN_0038a220(work->layer);
+        depth = evtMenuLayerDepth(work->layer);
         evtMenuDrawText((column + 12) * 12, y, depth, style, "%s", speedText);
         break;
     }
@@ -4457,15 +4567,15 @@ void FUN_0037ad30(s32 column, s32 row, s32 index, EvtEventWork* work)
         s32 y = row * 12;
         s16 resId;
 
-        depth = FUN_0038a220(work->layer);
+        depth = evtMenuLayerDepth(work->layer);
         evtMenuDrawText(column * 12, y, depth, 0, "ResID ");
         resId = selection.fields.resourceId;
         if (resId == 0) {
-            depth = FUN_0038a220(work->layer);
+            depth = evtMenuLayerDepth(work->layer);
             evtMenuDrawText((column + 12) * 12, y, depth, style, "------");
         }
         else {
-            depth = FUN_0038a220(work->layer);
+            depth = evtMenuLayerDepth(work->layer);
             evtMenuDrawText((column + 12) * 12, y, depth, style, "0x%x", resId);
         }
         break;
@@ -4474,35 +4584,40 @@ void FUN_0037ad30(s32 column, s32 row, s32 index, EvtEventWork* work)
 }
 
 
+/* Position change editor: rows "CHANGE TYPE" DIRECT / MOVE / PATH, "SPEED %d" (speed index) and "ResID 0x%x" (the
+ * target resource), plus a fourth row; the packed value (menu->positionSelection: change type, speed index, resource
+ * id) is edited with L,R / U,D, the resource row opens the resource pick page.
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_0037AFC0
-u32 FUN_0037afc0(s32 column, s32 row, EvtEventWork* work)
+u32 evtMenuPosChangePage(s32 column, s32 row, EvtEventWork* menu)
 {
     EvtPositionPageSelection selection;
     Resrc* resource;
 
-    FUN_0036f900(column, row, 0x14, 6, 0, 1, work, FUN_0037acc0, FUN_0037ad30);
-    if (work->state != 0x17) {
+    evtMenuDrawList(column, row, 0x14, 6, 0, 1, menu, evtMenuPosChangeDrawTitle, evtMenuPosChangeDrawRow);
+    if (menu->state != 0x17) {
         return 0;
     }
     if (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_UP) {
-        if (work->positionPageField == 0) {
-            work->positionPageField = 2;
+        if (menu->positionPageField == 0) {
+            menu->positionPageField = 2;
         }
         else {
-            work->positionPageField--;
+            menu->positionPageField--;
         }
     }
     else if (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_DOWN) {
-        if (work->positionPageField == 3) {
-            work->positionPageField = 0;
+        if (menu->positionPageField == 3) {
+            menu->positionPageField = 0;
         }
         else {
-            work->positionPageField++;
+            menu->positionPageField++;
         }
     }
-    selection.word = work->positionSelection.word;
-    FUN_003625e0(work);
-    switch (work->positionPageField) {
+    selection.word = menu->positionSelection.word;
+    FUN_003625e0(menu);
+    switch (menu->positionPageField) {
     case 0:
         if (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_RIGHT) {
             if (selection.fields.changeType + 1 < 3) {
@@ -4564,17 +4679,17 @@ u32 FUN_0037afc0(s32 column, s32 row, EvtEventWork* work)
             selection.fields.resourceId = 0;
         }
         if (resource != NULL) {
-            FUN_00396270(20.0f, work, &resource->position);
+            FUN_00396270(20.0f, menu, &resource->position);
         }
         break;
     }
-    work->positionSelection.word = selection.word;
+    menu->positionSelection.word = selection.word;
     if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) {
-        FUN_0038a620(work, 1);
+        FUN_0038a620(menu, 1);
         return 1;
     }
     if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) {
-        FUN_0038a620(work, 1);
+        FUN_0038a620(menu, 1);
         return -1;
     }
     return 0;
@@ -4585,12 +4700,13 @@ u32 FUN_0037afc0(s32 column, s32 row, EvtEventWork* work)
 u32 FUN_0037b2e0(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "CONTROL CAMERA MENU");
     return 2;
 }
 
 
+/* Draws the rows of the control camera page (one row per call, index = third argument). */
 // FUN_0037B350
 void FUN_0037b350(s32 column, s32 row, s32 index, EvtEventWork* work)
 {
@@ -4606,9 +4722,9 @@ void FUN_0037b350(s32 column, s32 row, s32 index, EvtEventWork* work)
     switch (index) {
     case 0: {
         s32 y = row * 12;
-        depth = FUN_0038a220(work->layer);
+        depth = evtMenuLayerDepth(work->layer);
         evtMenuDrawText(column * 12, y, depth, 0, "MOVE TYPE ");
-        depth = FUN_0038a220(work->layer);
+        depth = evtMenuLayerDepth(work->layer);
         evtMenuDrawText((column + 12) * 12, y, depth, style, "%s", labels[selection.fields.moveType]);
         break;
     }
@@ -4616,30 +4732,35 @@ void FUN_0037b350(s32 column, s32 row, s32 index, EvtEventWork* work)
         s32 y = row * 12;
         s16 resId;
 
-        depth = FUN_0038a220(work->layer);
+        depth = evtMenuLayerDepth(work->layer);
         evtMenuDrawText(column * 12, y, depth, 0, "ResID ");
         resId = selection.fields.id;
         if (resId == 0) {
-            depth = FUN_0038a220(work->layer);
+            depth = evtMenuLayerDepth(work->layer);
             evtMenuDrawText((column + 12) * 12, y, depth, style, "------");
         }
         else {
-            depth = FUN_0038a220(work->layer);
+            depth = evtMenuLayerDepth(work->layer);
             evtMenuDrawText((column + 12) * 12, y, depth, style, "0x%x", resId);
         }
         break;
     }
     case 2: {
         s32 y = row * 12;
-        depth = FUN_0038a220(work->layer);
+        depth = evtMenuLayerDepth(work->layer);
         evtMenuDrawText(column * 12, y, depth, 0, "VIEW LENGTH");
-        depth = FUN_0038a220(work->layer);
+        depth = evtMenuLayerDepth(work->layer);
         evtMenuDrawText((column + 12) * 12, y, depth, style, "%d", work->fields.camera.viewLength);
         break;
     }
     }
 }
 
+/* Control-camera editor: "MOVE TYPE" POS / ACTIVE / PATH, "ResID 0x%x" of the camera target resource
+ * (menu->fields.camera.selection) and "VIEW LENGTH"; the resource row opens the resource pick page. No code opens
+ * this page (id 24 is never pushed).
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_0037B5D0
 s32 FUN_0037b5d0(s32 column, s32 row, EvtEventWork* work)
 {
@@ -4652,7 +4773,7 @@ s32 FUN_0037b5d0(s32 column, s32 row, EvtEventWork* work)
     if (MT_Scene_GetResManager() == NULL) {
         return -1;
     }
-    FUN_0036f900(column, row, 0x14, 7, 0, 1, work, FUN_0037b2e0, FUN_0037b350);
+    evtMenuDrawList(column, row, 0x14, 7, 0, 1, work, FUN_0037b2e0, FUN_0037b350);
     if (work->state != 0x18) {
         return 0;
     }
@@ -4782,7 +4903,7 @@ s32 FUN_0037b5d0(s32 column, s32 row, EvtEventWork* work)
         else if (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_L1) {
             step = -10;
         }
-        work->fields.camera.viewLength = FUN_0038a480(work->fields.camera.viewLength, step, 0, 2000);
+        work->fields.camera.viewLength = evtClampAdd(work->fields.camera.viewLength, step, 0, 2000);
         break;
     }
     work->fields.camera.selection.word = selection.word;
@@ -4799,17 +4920,18 @@ s32 FUN_0037b5d0(s32 column, s32 row, EvtEventWork* work)
 
 
 // FUN_0037BA80
-u32 FUN_0037ba80(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuRotChangeDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "CHANGE ROT MENU");
     return 2;
 }
 
 
+/* Draws the rows of the rotation change page (one row per call, index = third argument). */
 // FUN_0037BAF0
-void FUN_0037baf0(s32 column, s32 row, u32 index, EvtEventWork* menu)
+void evtMenuRotChangeDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu)
 {
   u32 style;
   EvtChildNode* child;
@@ -4817,55 +4939,55 @@ void FUN_0037baf0(s32 column, s32 row, u32 index, EvtEventWork* menu)
   s32 y;
 
   style = 0;
-  child = FUN_00361830(menu);
+  child = evtMenuGetSelectedChild(menu);
   if (menu->selectedField == index) {
     style = 4;
   }
   switch (index) {
   case 0:
     y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "ROT Y");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0xc) * 0xc, y, depth, style, "%d",
                     menu->fields.i[0]);
     break;
   case 1:
     y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "ROT X");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0xc) * 0xc, y, depth, style, "%d",
                     menu->fields.i[1]);
     break;
   case 2:
     y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "ROT LENGTH");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0xc) * 0xc, y, depth, style, "%d",
                     menu->value16c);
     break;
   case 3:
     y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "ASIOTO  ");
     switch (menu->node->kind) {
     case 1:
     case 0x30:
-      if (child->payload.angle.blink != 0) {
-        depth = FUN_0038a220(menu->layer);
+      if (child->payload.angle.footstepEnable != 0) {
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 0xc) * 0xc, y, depth, style, "TRUE ch%d %d %d",
-                        child->payload.angle.blinkMode,child->payload.angle.blinkOn,
-                        child->payload.angle.blinkOff);
+                        child->payload.angle.footstepStream,child->payload.angle.footstepPeriod,
+                        child->payload.angle.footstepDelay);
       }
       else {
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 0xc) * 0xc, y, depth, style, "FALSE");
       }
       break;
     default:
-      depth = FUN_0038a220(menu->layer);
+      depth = evtMenuLayerDepth(menu->layer);
       evtMenuDrawText((column + 0xd) * 0xc, y, depth, style, "  X");
       break;
     }
@@ -4875,8 +4997,12 @@ void FUN_0037baf0(s32 column, s32 row, u32 index, EvtEventWork* menu)
 }
 
 
+/* Rotation change editor: "ROT Y", "ROT X", "ROT LENGTH" and the "ASIOTO" footstep row (TRUE ch%d %d %d / FALSE) with
+ * a live preview of the rotated resource; Cross enters the value, Circle restores the saved rotation.
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_0037BE50
-s32 FUN_0037be50(s32 column, s32 row, EvtEventWork *work)
+s32 evtMenuRotChangePage(s32 column, s32 row, EvtEventWork *work)
 {
     RwV3d position;
     RwV3d angles;
@@ -4887,7 +5013,7 @@ s32 FUN_0037be50(s32 column, s32 row, EvtEventWork *work)
     if (MT_Scene_GetResManager() == NULL) {
         return -1;
     }
-    FUN_0036f900(column, row, 27, 6, 0, 1, work, FUN_0037ba80, FUN_0037baf0);
+    evtMenuDrawList(column, row, 27, 6, 0, 1, work, evtMenuRotChangeDrawTitle, evtMenuRotChangeDrawRow);
     if (work->state != 0x19) {
         return 0;
     }
@@ -4950,8 +5076,8 @@ s32 FUN_0037be50(s32 column, s32 row, EvtEventWork *work)
     work->fields.i[1] = (s32)angles.x;
     work->fields.i[0] = (s32)angles.y;
     matrix = MT_Scene_BuildResMatrix(&position, &angles);
-    FUN_003957d0(150.0f, work, &matrix);
-    work->value16c = FUN_0038a480(work->value16c, change, work->lowerBound, work->upperBound);
+    mtMiscRequestDebugAxes(150.0f, work, &matrix);
+    work->value16c = evtClampAdd(work->value16c, change, work->lowerBound, work->upperBound);
     FUN_003b7460(resource, NULL, &resource->rotation, NULL);
     if (RESRC_GET_TYPE(resource->resTypeId) == RESRC_TYPE_07) {
         FUN_00396270(20.0f, work, &resource->position);
@@ -4973,13 +5099,14 @@ s32 FUN_0037be50(s32 column, s32 row, EvtEventWork *work)
 }
 
 
-void FUN_0037c350(s32 column, s32 row, u32 index, EvtEventWork* menu);
+void evtMenuDirectMoveDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu);
 
+/* Draws the header line "DIRECT MOVE" of the direct move page. */
 // FUN_0037C2E0
-u32 FUN_0037c2e0(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuDirectMoveDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "DIRECT MOVE");
     return 2;
 }
@@ -5000,15 +5127,16 @@ static char sMovementNumber[4] = "%d";
 static char sMovementFalse[8] = "FALSE";
 static char sMovementTrue[8] = "TRUE";
 
+/* Draws the rows of the direct move page (one row per call, index = third argument). */
 // FUN_0037C350
-void FUN_0037c350(s32 column, s32 row, u32 index, EvtEventWork* menu)
+void evtMenuDirectMoveDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu)
 {
     s32 style = 0;
     const char* interpolation[3] = { sInterpolationPosition, "BEZIER", sInterpolationDirect };
     const char* moveTypes[2] = { sMoveBySpeed, sMoveByLength };
     const char* toggles[2] = { sMoveOff, sMoveOn };
     const char* autoRotate[2] = { sMoveOn, sMoveOff };
-    EvtChildNode* child = FUN_00361830(menu);
+    EvtChildNode* child = evtMenuGetSelectedChild(menu);
     f32 depth;
     char speedText[64];
     char footstepText[64];
@@ -5020,22 +5148,22 @@ void FUN_0037c350(s32 column, s32 row, u32 index, EvtEventWork* menu)
     case 0: {
         s32 y = row * 12;
 
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, y, depth, 0, "HOKANTYPE  ");
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 12) * 12, y, depth, style, sMovementString, interpolation[menu->fields.i[0]]);
         break;
     }
     case 1: {
         s32 y = row * 12;
 
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, y, depth, 0, "MOVETYPE   ");
         if (menu->fields.i[0] == 2) {
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 12) * 12, y, depth, style, sMovementUnavailable);
         } else {
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 12) * 12, y, depth, style, sMovementString, moveTypes[menu->fields.i[1]]);
         }
         break;
@@ -5043,18 +5171,18 @@ void FUN_0037c350(s32 column, s32 row, u32 index, EvtEventWork* menu)
     case 2: {
         s32 y = row * 12;
 
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, y, depth, 0, "SPEED     ");
         if (menu->fields.i[0] == 2) {
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 12) * 12, y, depth, style, sMovementUnavailable);
         } else {
             if (menu->fields.i[1] == 0) {
                 sprintf(speedText, sMoveSpeedFormat, menu->fields.i[2] + 1);
-                depth = FUN_0038a220(menu->layer);
+                depth = evtMenuLayerDepth(menu->layer);
                 evtMenuDrawText((column + 12) * 12, y, depth, style, sMovementString, speedText);
             } else {
-                depth = FUN_0038a220(menu->layer);
+                depth = evtMenuLayerDepth(menu->layer);
                 evtMenuDrawText((column + 12) * 12, y, depth, style, sMovementNumber, menu->fields.i[2]);
             }
         }
@@ -5063,16 +5191,16 @@ void FUN_0037c350(s32 column, s32 row, u32 index, EvtEventWork* menu)
     case 3: {
         s32 y = row * 12;
 
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, y, depth, 0, "LOOP      ");
         if (menu->fields.i[3] > 1) {
             menu->fields.i[3] = 0;
         }
         if (menu->fields.i[0] == 2) {
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 12) * 12, y, depth, style, sMovementUnavailable);
         } else {
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 12) * 12, y, depth, style, sMovementString, toggles[menu->fields.i[3]]);
         }
         break;
@@ -5080,16 +5208,16 @@ void FUN_0037c350(s32 column, s32 row, u32 index, EvtEventWork* menu)
     case 4: {
         s32 y = row * 12;
 
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, y, depth, 0, "MUSI STOP ");
         if (menu->fields.i[4] > 1) {
             menu->fields.i[4] = 0;
         }
         if (menu->fields.i[0] == 2) {
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 12) * 12, y, depth, style, sMovementUnavailable);
         } else {
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 12) * 12, y, depth, style, sMovementString, toggles[menu->fields.i[4]]);
         }
         break;
@@ -5097,17 +5225,17 @@ void FUN_0037c350(s32 column, s32 row, u32 index, EvtEventWork* menu)
     case 5: {
         s32 y = row * 12;
 
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, y, depth, 0, "AUTO ROT");
         /* Like the preceding row, retail normalizes the stop-movement toggle. */
         if (menu->fields.i[4] > 1) {
             menu->fields.i[4] = 0;
         }
         if (menu->fields.i[0] != 0) {
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 12) * 12, y, depth, style, sMovementUnavailable);
         } else {
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 12) * 12, y, depth, style, sMovementString, autoRotate[menu->fields.i[5]]);
         }
         break;
@@ -5115,39 +5243,43 @@ void FUN_0037c350(s32 column, s32 row, u32 index, EvtEventWork* menu)
     case 6: {
         s32 y = row * 12;
 
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, y, depth, 0, sFootstepLabel);
         if (menu->fields.i[0] == 2) {
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 12) * 12, y, depth, style, sFootstepDisabled);
         } else {
-            if (child->payload.h00367a20.byte24 == 0) {
+            if (child->payload.h00364b10.footstepEnable == 0) {
                 sprintf(footstepText, sMovementString, sMovementFalse);
             } else {
-                sprintf(footstepText, "%s ch%d %d %d", sMovementTrue, child->payload.h00367a20.byte25,
-                        child->payload.h00367a20.byte26, child->payload.h00367a20.byte27);
+                sprintf(footstepText, "%s ch%d %d %d", sMovementTrue, child->payload.h00364b10.footstepStream,
+                        child->payload.h00364b10.footstepPeriod, child->payload.h00364b10.footstepDelay);
             }
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 12) * 12, y, depth, style, sMovementString, footstepText);
         }
         break;
     }
     case 7:
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, row * 12, depth, style, "            EDIT POS");
         break;
     }
 }
 
 
+/* Direct move editor of a unit: the operation (DIRECT / BEZIER path), speed, loop, "MUSI STOP" and "AUTO ROT" flags,
+ * the start / end position through the "EDIT POS" window or the bezier path editor, and the footstep row (ASIOTO).
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_0037CAF0
-s32 FUN_0037caf0(s32 column, s32 row, EvtEventWork* menu)
+s32 evtMenuDirectMovePage(s32 column, s32 row, EvtEventWork* menu)
 {
     u16 buttons;
     if (MT_Scene_GetResManager() == NULL) {
         return -1;
     }
-    FUN_0036f900(column, row, 26, 11, 0, 1, menu, FUN_0037c2e0, FUN_0037c350);
+    evtMenuDrawList(column, row, 26, 11, 0, 1, menu, evtMenuDirectMoveDrawTitle, evtMenuDirectMoveDrawRow);
     if (menu->state != 0x1b) {
         return 0;
     }
@@ -5260,12 +5392,12 @@ s32 FUN_0037caf0(s32 column, s32 row, EvtEventWork* menu)
 // FUN_0037CF50
 
 
-void FUN_0037cf50(const EvtBezierPath* path, const RwV3d* target, const RwV3d* origin)
+void evtMenuLoadPathEditor(const EvtBezierPath* path, const RwV3d* startPosition, const RwV3d* startRotation)
 {
   gEvtBezierPointCursor = 0;
   gEvtMenuPath = *path;
-  gEvtPathTarget = *target;
-  gEvtPathOrigin = *origin;
+  gEvtPathTarget = *startPosition;
+  gEvtPathOrigin = *startRotation;
 }
 
 
@@ -5274,7 +5406,7 @@ void FUN_0037cf50(const EvtBezierPath* path, const RwV3d* target, const RwV3d* o
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_0037CFE0
-void FUN_0037cfe0(void)
+void evtMenuAppendBezierSegment(void)
 {
     RwV3d start;
     RwV3d end;
@@ -5362,23 +5494,24 @@ void FUN_0037cfe0(void)
 
 
 // FUN_0037D4D0
-u32 FUN_0037d4d0(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuBezierEditDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "BEZIER EDIT");
     return 2;
 }
 
 
+/* Draws the rows of the bezier path editor (one row per call, index = third argument). */
 // FUN_0037D540
-void FUN_0037d540(s32 column, s32 row, u32 index, EvtEventWork* menu)
+void evtMenuBezierEditDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu)
 {
   f32 depth;
 
   switch (index) {
   case 0:
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, row * 0xc, depth, 0, "BEZIER MAX    %d", gEvtMenuPath.segments);
     break;
   default:
@@ -5392,13 +5525,13 @@ void FUN_0037d540(s32 column, s32 row, u32 index, EvtEventWork* menu)
  * and lower, SELECT/START back it up to and restore it from gEvtMenuPathBackup, R1 appends a segment and R2 removes one, SQUARE flattens the
  * heights onto the selected point); otherwise R1/R2 step the selected point, the same keys move that point, SQUARE drops it to the
  * collision floor, and SELECT/START copy it to and from gEvtSavedPosition (SELECT also zeroes gEvtSavedTarget). CROSS commits (1), CIRCLE cancels (-1).
- * measured: FUN_0037d5d0 nd 316 -> 0 with opt_loop_invariants on (the 5.0f * at/right products leave the point loops) and opt_lifetimes on
+ * measured: evtMenuBezierEditPage nd 316 -> 0 with opt_loop_invariants on (the 5.0f * at/right products leave the point loops) and opt_lifetimes on
  * together (120 with the first alone). */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 // FUN_0037D5D0
-s32 FUN_0037d5d0(s32 column, s32 row, EvtEventWork* menu)
+s32 evtMenuBezierEditPage(s32 column, s32 row, EvtEventWork* menu)
 {
     RwV3d at = {0.0f, 0.0f, 0.0f};
     RwV3d right = {0.0f, 0.0f, 0.0f};
@@ -5412,8 +5545,8 @@ s32 FUN_0037d5d0(s32 column, s32 row, EvtEventWork* menu)
     if (MT_Scene_GetResManager() == NULL) {
         return -1;
     }
-    FUN_0036f900(column, row, 20, 4, 0, 1, menu, FUN_0037d4d0, FUN_0037d540);
-    FUN_00395930(menu, &gEvtMenuPath, gEvtBezierPointCursor);
+    evtMenuDrawList(column, row, 20, 4, 0, 1, menu, evtMenuBezierEditDrawTitle, evtMenuBezierEditDrawRow);
+    mtMiscRequestDebugPath(menu, &gEvtMenuPath, gEvtBezierPointCursor);
     if (menu->state != 0x1c) {
         return 0;
     }
@@ -5423,7 +5556,7 @@ s32 FUN_0037d5d0(s32 column, s32 row, EvtEventWork* menu)
     if (gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_TRIANGLE) {
         count = gEvtMenuPath.segments * 3 + 1;
         if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_R1) {
-            FUN_0037cfe0();
+            evtMenuAppendBezierSegment();
         } else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_R2) {
             if (gEvtMenuPath.segments <= 0) {
                 gEvtMenuPath.segments = 0;
@@ -5541,34 +5674,35 @@ s32 FUN_0037d5d0(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_0037DF50
-u32 FUN_0037df50(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuIconDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "ICON MENU");
     return 2;
 }
 
 
+/* Draws the rows of the icon page (one row per call, index = third argument). */
 // FUN_0037DFC0
-void FUN_0037dfc0(s32 column, s32 row, u32 item, EvtEventWork* menu)
+void evtMenuIconDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu)
 {
   u32 colour = 0;
   const char* labels[2] = { "DIRECT", "REF" };
 
-  if (menu->selectedField == item) {
+  if (menu->selectedField == index) {
     colour = 4;
   }
 
-  switch (item) {
+  switch (index) {
   case 0:
     if (menu->fields.i[0] < 2) {
       int y = row * 0xc;
       int x = column * 0xc;
-      f32 scale = FUN_0038a220(menu->layer);
+      f32 scale = evtMenuLayerDepth(menu->layer);
 
       evtMenuDrawText(x, y, scale, 0, "TYPE");
-      scale = FUN_0038a220(menu->layer);
+      scale = evtMenuLayerDepth(menu->layer);
       evtMenuDrawText(x, y, scale, colour, "      %s   ",
                       labels[menu->fields.i[0]]);
     }
@@ -5579,17 +5713,17 @@ void FUN_0037dfc0(s32 column, s32 row, u32 item, EvtEventWork* menu)
       int y = row * 0xc;
       int x = column * 0xc;
       u8 *detail;
-      f32 scale = FUN_0038a220(menu->layer);
+      f32 scale = evtMenuLayerDepth(menu->layer);
 
       evtMenuDrawText(x, y, scale, 0, "NO");
-      scale = FUN_0038a220(menu->layer);
+      scale = evtMenuLayerDepth(menu->layer);
       evtMenuDrawText(x, y, scale, colour, "      %d   ",
                       menu->fields.i[1]);
 
       if (menu->fields.i[0] == 1) {
         detail = 0;
-        if (FUN_00397630(menu, menu->fields.i[1], &detail) == 1) {
-          scale = FUN_0038a220(menu->layer);
+        if (evtCutinGetSequenceByte(menu, menu->fields.i[1], &detail) == 1) {
+          scale = evtMenuLayerDepth(menu->layer);
           evtMenuDrawText(x, y, scale, colour,
                           "          (%d)   ", detail);
         }
@@ -5600,8 +5734,11 @@ void FUN_0037dfc0(s32 column, s32 row, u32 item, EvtEventWork* menu)
 }
 
 
+/* ICON DISP editor: "TYPE" DIRECT / REF and the icon number ("NO", reference rows).
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_0037E1B0
-s32 FUN_0037e1b0(s32 column, s32 row, EvtEventWork* menu)
+s32 evtMenuIconPage(s32 column, s32 row, EvtEventWork* menu)
 {
     s32 limit = 0;
     s32 index;
@@ -5609,7 +5746,7 @@ s32 FUN_0037e1b0(s32 column, s32 row, EvtEventWork* menu)
     u16 repeat;
     u16 buttons;
 
-    FUN_0036f900(column, row, 20, 5, 0, 1, menu, FUN_0037df50, FUN_0037dfc0);
+    evtMenuDrawList(column, row, 20, 5, 0, 1, menu, evtMenuIconDrawTitle, evtMenuIconDrawRow);
     if (menu->state != 0x1d) {
         return 0;
     }
@@ -5681,17 +5818,18 @@ s32 FUN_0037e1b0(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_0037E3F0
-u32 FUN_0037e3f0(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuKomaDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "KOMA MENU");
     return 2;
 }
 
 
+/* Draws the rows of the koma page (one row per call, index = third argument). */
 // FUN_0037E460
-void FUN_0037e460(s32 column, s32 row, u32 index, EvtEventWork* menu)
+void evtMenuKomaDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu)
 {
   u32 style = 0;
   const char* choices[2] = { "DIRECT", "REF" };
@@ -5707,26 +5845,26 @@ void FUN_0037e460(s32 column, s32 row, u32 index, EvtEventWork* menu)
   switch (index) {
   case 0: {
     s32 y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "X    ");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0xa) * 0xc, y, depth, style, "%d   ", menu->fields.i[0]);
     break;
   }
   case 1: {
     s32 y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "Y    ");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0xa) * 0xc, y, depth, style, "%d   ", menu->fields.i[1]);
     break;
   }
   case 2: {
     if (menu->fields.i[2] < 2) {
       s32 y = row * 0xc;
-      depth = FUN_0038a220(menu->layer);
+      depth = evtMenuLayerDepth(menu->layer);
       evtMenuDrawText(column * 0xc, y, depth, 0, "TYPE");
-      depth = FUN_0038a220(menu->layer);
+      depth = evtMenuLayerDepth(menu->layer);
       evtMenuDrawText((column + 0xa) * 0xc, y, depth, style, "%s   ",
                       choices[menu->fields.i[2]]);
     }
@@ -5734,76 +5872,76 @@ void FUN_0037e460(s32 column, s32 row, u32 index, EvtEventWork* menu)
   }
   case 3: {
     s32 y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "CHARA");
     if (menu->fields.i[2] == 0) {
-      depth = FUN_0038a220(menu->layer);
+      depth = evtMenuLayerDepth(menu->layer);
       evtMenuDrawText((column + 0xa) * 0xc, y, depth, style, "%d   ", menu->fields.i[3]);
     }
     else {
-      depth = FUN_0038a220(menu->layer);
+      depth = evtMenuLayerDepth(menu->layer);
       evtMenuDrawText((column + 0xa) * 0xc, y, depth, style, "x   ");
     }
     break;
   }
   case 4: {
     s32 y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "FACE");
     if (menu->fields.i[2] == 0) {
-      depth = FUN_0038a220(menu->layer);
+      depth = evtMenuLayerDepth(menu->layer);
       evtMenuDrawText((column + 0xa) * 0xc, y, depth, style, "%d   ", menu->fields.i[4]);
     }
     else {
-      depth = FUN_0038a220(menu->layer);
+      depth = evtMenuLayerDepth(menu->layer);
       evtMenuDrawText((column + 0xa) * 0xc, y, depth, style, "x   ");
     }
     break;
   }
   case 5: {
     s32 y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "FUKU");
     if (menu->fields.i[2] == 0) {
-      depth = FUN_0038a220(menu->layer);
+      depth = evtMenuLayerDepth(menu->layer);
       evtMenuDrawText((column + 0xa) * 0xc, y, depth, style, "0x%x   ", menu->fields.i[5]);
     }
     else {
-      depth = FUN_0038a220(menu->layer);
+      depth = evtMenuLayerDepth(menu->layer);
       evtMenuDrawText((column + 0xa) * 0xc, y, depth, style, "x   ");
     }
     break;
   }
   case 6: {
     s32 y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "SYURUI");
     if (menu->fields.i[2] == 0) {
-      depth = FUN_0038a220(menu->layer);
+      depth = evtMenuLayerDepth(menu->layer);
       evtMenuDrawText((column + 0xa) * 0xc, y, depth, style, "%d   ", menu->fields.i[6]);
     }
     else {
-      depth = FUN_0038a220(menu->layer);
+      depth = evtMenuLayerDepth(menu->layer);
       evtMenuDrawText((column + 0xa) * 0xc, y, depth, style, "x   ");
     }
     break;
   }
   case 7: {
     s32 y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "REFNO");
     if (menu->fields.i[2] == 0) {
-      depth = FUN_0038a220(menu->layer);
+      depth = evtMenuLayerDepth(menu->layer);
       evtMenuDrawText((column + 0xa) * 0xc, y, depth, style, "x   ");
     }
-    else if (FUN_00397870(menu,menu->fields.i[7],&choiceValue,&choiceValue1,
+    else if (evtCutinGetSequenceQuad(menu,menu->fields.i[7],&choiceValue,&choiceValue1,
                          &choiceValue2,&choiceValue3) == 1) {
-      depth = FUN_0038a220(menu->layer);
+      depth = evtMenuLayerDepth(menu->layer);
       evtMenuDrawText((column + 0xa) * 0xc, y, depth, style, "%d (%d,%d,0x%x,%d)  ",
                       menu->fields.i[7], choiceValue, choiceValue1, choiceValue2, choiceValue3);
     }
     else {
-      depth = FUN_0038a220(menu->layer);
+      depth = evtMenuLayerDepth(menu->layer);
       evtMenuDrawText((column + 0xa) * 0xc, y, depth, style, "(DONTUSE TABLE)");
     }
     break;
@@ -5813,13 +5951,17 @@ void FUN_0037e460(s32 column, s32 row, u32 index, EvtEventWork* menu)
 }
 
 
+/* KOMA editor: X, Y, TYPE (DIRECT / REF), CHARA, FACE ... and the cut-in table entry (evtCutinGetSequenceQuad,
+ * "(DONTUSE TABLE)").
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_0037EAD0
-s32 FUN_0037ead0(s32 column, s32 row, EvtEventWork* menu)
+s32 evtMenuKomaPage(s32 column, s32 row, EvtEventWork* menu)
 {
     s32 step = 0;
     u32 field;
 
-    FUN_0036f900(column, row, 25, 11, 0, 1, menu, FUN_0037e3f0, FUN_0037e460);
+    evtMenuDrawList(column, row, 25, 11, 0, 1, menu, evtMenuKomaDrawTitle, evtMenuKomaDrawRow);
     if (menu->state != 0x1e) {
         return 0;
     }
@@ -5980,17 +6122,18 @@ s32 FUN_0037ead0(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_0037F050
-u32 FUN_0037f050(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuKubiDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "KUBI MENU");
     return 2;
 }
 
 
+/* Draws the rows of the kubi (head turn) page (one row per call, index = third argument). */
 // FUN_0037F0C0
-void FUN_0037f0c0(s32 column, s32 row, s32 item, EvtEventWork* menu)
+void evtMenuKubiDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu)
 {
     u32 style = 0;
     const char* speeds[2] = {"NORMAL", "FAST"};
@@ -5998,21 +6141,21 @@ void FUN_0037f0c0(s32 column, s32 row, s32 item, EvtEventWork* menu)
     s32 speed;
     f32 depth;
 
-    if (menu->selectedField == item) {
+    if (menu->selectedField == index) {
         style = 4;
     }
-    switch (item) {
+    switch (index) {
     case 0: {
         s32 operationY = row * 12;
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, operationY, depth, 0, "SYORI");
         switch (menu->fields.i[0]) {
         case 0:
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 9) * 12, operationY, depth, style, "KUBI MOVE");
             break;
         case 1:
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 9) * 12, operationY, depth, style, "KUBI RESET");
             break;
         }
@@ -6020,18 +6163,18 @@ void FUN_0037f0c0(s32 column, s32 row, s32 item, EvtEventWork* menu)
     }
     case 1:
         y = row * 12;
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, y, depth, 0, "SPEED");
         switch (menu->fields.i[0]) {
         case 0:
             speed = menu->fields.i[1];
             if (speed < 2) {
-                depth = FUN_0038a220(menu->layer);
+                depth = evtMenuLayerDepth(menu->layer);
                 evtMenuDrawText((column + 9) * 12, y, depth, style, "%s", speeds[speed]);
             }
             break;
         case 1:
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 9) * 12, y, depth, style, "  x   ");
             break;
         }
@@ -6039,11 +6182,11 @@ void FUN_0037f0c0(s32 column, s32 row, s32 item, EvtEventWork* menu)
     case 2:
         switch (menu->fields.i[0]) {
         case 0:
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 9) * 12, row * 12, depth, style, "EDIT ROT");
             break;
         case 1:
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 9) * 12, row * 12, depth, style, "  x  ");
             break;
         }
@@ -6052,14 +6195,18 @@ void FUN_0037f0c0(s32 column, s32 row, s32 item, EvtEventWork* menu)
 }
 
 
+/* KUBI editor: NORMAL / FAST "KUBI MOVE" or "KUBI RESET", speed and the "EDIT ROT" window for the head rotation
+ * target.
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_0037F3D0
-s32 FUN_0037f3d0(s32 column, s32 row, EvtEventWork* menu)
+s32 evtMenuKubiPage(s32 column, s32 row, EvtEventWork* menu)
 {
     s32 selection;
     u16 repeat;
     u16 buttons;
 
-    FUN_0036f900(column, row, 20, 5, 0, 1, menu, FUN_0037f050, FUN_0037f0c0);
+    evtMenuDrawList(column, row, 20, 5, 0, 1, menu, evtMenuKubiDrawTitle, evtMenuKubiDrawRow);
     if (menu->state != 0x1f) {
         return 0;
     }
@@ -6127,17 +6274,18 @@ s32 FUN_0037f3d0(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_0037F5E0
-u32 FUN_0037f5e0(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuRandomJumpDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "RANDOM JUNP MENU");
     return 2;
 }
 
 
+/* Draws the rows of the random jump page (one row per call, index = third argument). */
 // FUN_0037F650
-void FUN_0037f650(s32 column, s32 row, u32 index, EvtEventWork* menu)
+void evtMenuRandomJumpDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu)
 {
   u32 style;
   f32 depth;
@@ -6149,72 +6297,72 @@ void FUN_0037f650(s32 column, s32 row, u32 index, EvtEventWork* menu)
   switch (index) {
   case 0: {
     s32 y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "KAKURITU0");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0xd) * 0xc, y, depth, style, "%d",
                     menu->fields.i[0]);
     break;
   }
   case 1: {
     s32 y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "KAKURITU1");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0xd) * 0xc, y, depth, style, "%d",
                     menu->fields.i[1]);
     break;
   }
   case 2: {
     s32 y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "KAKURITU2");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0xd) * 0xc, y, depth, style, "%d",
                     menu->fields.i[2]);
     break;
   }
   case 3: {
     s32 y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "KAKURITU3");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0xd) * 0xc, y, depth, style, "%d",
                     menu->fields.i[3]);
     break;
   }
   case 4: {
     s32 y = row * 0xc + 12;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "JUMPFRAME0");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0xd) * 0xc, y, depth, style, "%d",
                     menu->fields.i[4]);
     break;
   }
   case 5: {
     s32 y = row * 0xc + 12;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "JUMPFRAME1");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0xd) * 0xc, y, depth, style, "%d",
                     menu->fields.i[5]);
     break;
   }
   case 6: {
     s32 y = row * 0xc + 12;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "JUMPFRAME2");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0xd) * 0xc, y, depth, style, "%d",
                     menu->fields.i[6]);
     break;
   }
   case 7: {
     s32 y = row * 0xc + 12;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "JUMPFRAME3");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0xd) * 0xc, y, depth, style, "%d",
                     menu->fields.i[7]);
     break;
@@ -6224,15 +6372,18 @@ void FUN_0037f650(s32 column, s32 row, u32 index, EvtEventWork* menu)
 }
 
 
+/* RAN-JUMP editor: KAKURITU0..3 (the probabilities) and JUMPFRAME0..3 (the frames jumped to).
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_0037FAE0
-s32 FUN_0037fae0(s32 column, s32 row, EvtEventWork* menu)
+s32 evtMenuRandomJumpPage(s32 column, s32 row, EvtEventWork* menu)
 {
     s32 step = 0;
     s32 value = 0;
     s32 selection;
     u16 buttons;
 
-    FUN_0036f900(column, row, 0x17, 12, 0, 1, menu, FUN_0037f5e0, FUN_0037f650);
+    evtMenuDrawList(column, row, 0x17, 12, 0, 1, menu, evtMenuRandomJumpDrawTitle, evtMenuRandomJumpDrawRow);
     if (menu->state != 0x20) {
         return 0;
     }
@@ -6367,17 +6518,18 @@ s32 FUN_0037fae0(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_0037FF10
-u32 FUN_0037ff10(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuCustomEventDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "CUSTOM EVENT  MENU");
     return 2;
 }
 
 
+/* Draws the rows of the custom event page (one row per call, index = third argument). */
 // FUN_0037FF80
-void FUN_0037ff80(s32 column, s32 row, s32 index, EvtEventWork* menu)
+void evtMenuCustomEventDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu)
 {
     EvtChildNode* child;
     u32 style;
@@ -6385,24 +6537,24 @@ void FUN_0037ff80(s32 column, s32 row, s32 index, EvtEventWork* menu)
     int y;
 
     style = 0;
-    child = FUN_00361830(menu);
+    child = evtMenuGetSelectedChild(menu);
     if (menu->selectedField == index) {
         style = 4;
     }
     switch (index) {
     case 0:
         y = row * 0xc;
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 0xc, y, depth, 0, "EDIT PATH");
         switch (child->payload.h0037ff80.byte00) {
         case 0:
         case 5:
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 0x10) * 0xc, y, depth, style,
                 "PUSH (O)");
             break;
         default:
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 0x10) * 0xc, y, depth, style,
                 " x ");
             break;
@@ -6410,19 +6562,19 @@ void FUN_0037ff80(s32 column, s32 row, s32 index, EvtEventWork* menu)
         break;
     case 1:
         y = row * 0xc;
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 0xc, y, depth, 0,
             "SHUZINKOU RESID  ");
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 0x10) * 0xc, y, depth, style,
             "%d", menu->fields.i[0] & 0x3ff);
         break;
     case 2:
         y = row * 0xc;
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 0xc, y, depth, 0,
             "");
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 0x10) * 0xc, y, depth, style,
             "EDIT END ");
         break;
@@ -6430,12 +6582,16 @@ void FUN_0037ff80(s32 column, s32 row, s32 index, EvtEventWork* menu)
 }
 
 
+/* C-EVENT parameter page: rows "EDIT PATH" (bezier path of the event, "PUSH (O)"), "SHUZINKOU RESID" (the
+ * protagonist's resource, via the resource pick page) and "EDIT END".
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_00380200
-int FUN_00380200(s32 column, s32 row, EvtEventWork* menu)
+int evtMenuCustomEventPage(s32 column, s32 row, EvtEventWork* menu)
 {
     s32 result;
 
-    FUN_0036f900(column, row, 0x17, 6, 0, 1, menu, (code *)FUN_0037ff10, (code *)FUN_0037ff80);
+    evtMenuDrawList(column, row, 0x17, 6, 0, 1, menu, (code *)evtMenuCustomEventDrawTitle, (code *)evtMenuCustomEventDrawRow);
     if (menu->state != 0x21) {
         result = 0;
     }
@@ -6468,15 +6624,16 @@ int FUN_00380200(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_00380310
-u32 FUN_00380310(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuCondJumpDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "CONDITION JUMP  MENU");
     return 2;
 }
+/* Draws the rows of the condition jump page (one row per call, index = third argument). */
 // FUN_00380380
-void FUN_00380380(s32 column, s32 row, u32 index, EvtEventWork* menu)
+void evtMenuCondJumpDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu)
 {
   u32 style;
   f32 depth;
@@ -6488,54 +6645,54 @@ void FUN_00380380(s32 column, s32 row, u32 index, EvtEventWork* menu)
   switch (index) {
   case 0: {
     s32 y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "KAZE ");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0x10) * 0xc, y, depth, style, "%d",
                     menu->fields.i[0]);
     break;
   }
   case 1: {
     s32 y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "KAZEGIMI ");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0x10) * 0xc, y, depth, style, "%d",
                     menu->fields.i[1]);
     break;
   }
   case 2: {
     s32 y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "HIROU ");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0x10) * 0xc, y, depth, style, "%d",
                     menu->fields.i[2]);
     break;
   }
   case 3: {
     s32 y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "TUUJOU ");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0x10) * 0xc, y, depth, style, "%d",
                     menu->fields.i[3]);
     break;
   }
   case 4: {
     s32 y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "KOUTYOU ");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0x10) * 0xc, y, depth, style, "%d",
                     menu->fields.i[4]);
     break;
   }
   case 5: {
     s32 y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "ZEKKOUTYOU ");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0x10) * 0xc, y, depth, style, "%d",
                     menu->fields.i[5]);
     break;
@@ -6544,8 +6701,12 @@ void FUN_00380380(s32 column, s32 row, u32 index, EvtEventWork* menu)
   return;
 }
 
+/* COND-JUMP editor: one jump frame for each of the six conditions KAZE, KAZEGIMI, HIROU, TUUJOU, KOUTYOU, ZEKKOUTYOU
+ * (the player's physical conditions).
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_003806F0
-s32 FUN_003806f0(s32 column, s32 row, EvtEventWork* menu)
+s32 evtMenuCondJumpPage(s32 column, s32 row, EvtEventWork* menu)
 {
     s32 change;
     s32 value;
@@ -6555,7 +6716,7 @@ s32 FUN_003806f0(s32 column, s32 row, EvtEventWork* menu)
 
     change = 0;
     value = 0;
-    FUN_0036f900(column, row, 23, 10, 0, 1, menu, FUN_00380310, FUN_00380380);
+    evtMenuDrawList(column, row, 23, 10, 0, 1, menu, evtMenuCondJumpDrawTitle, evtMenuCondJumpDrawRow);
     if (menu->state != 0x22) {
         return 0;
     }
@@ -6658,17 +6819,18 @@ s32 FUN_003806f0(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_003809C0
-u32 FUN_003809c0(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuAttachModelDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "ATTACH MODEL MENU");
     return 2;
 }
 
 
+/* Draws the rows of the attach model page (one row per call, index = third argument). */
 // FUN_00380A30
-void FUN_00380a30(s32 column, s32 row, u32 index, EvtEventWork* menu)
+void evtMenuAttachModelDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu)
 {
   u32 style = 0;
   const char* choices[2] = { "ATTACH", "DETACH" };
@@ -6681,11 +6843,11 @@ void FUN_00380a30(s32 column, s32 row, u32 index, EvtEventWork* menu)
   switch (index) {
   case 0: {
     s32 y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "TYPE ");
     choice = menu->fields.i[0];
     if (choice < 2) {
-      depth = FUN_0038a220(menu->layer);
+      depth = evtMenuLayerDepth(menu->layer);
       evtMenuDrawText((column + 0x10) * 0xc, y, depth, style, "%s",
                       choices[choice]);
     }
@@ -6693,39 +6855,39 @@ void FUN_00380a30(s32 column, s32 row, u32 index, EvtEventWork* menu)
   }
   case 1: {
     s32 y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "BANKNO ");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0x10) * 0xc, y, depth, style, "%d",
                     menu->fields.i[1]);
     break;
   }
   case 2: {
     s32 y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "MODEL INDEX ");
     if (menu->fields.i[0] == 0) {
-      depth = FUN_0038a220(menu->layer);
+      depth = evtMenuLayerDepth(menu->layer);
       evtMenuDrawText((column + 0x10) * 0xc, y, depth, style, "%d",
                       menu->fields.i[2]);
     }
     else {
-      depth = FUN_0038a220(menu->layer);
+      depth = evtMenuLayerDepth(menu->layer);
       evtMenuDrawText((column + 0x10) * 0xc, y, depth, style, "x");
     }
     break;
   }
   case 3: {
     s32 y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "3DMAXPOS ID ");
     if (menu->fields.i[0] == 0) {
-      depth = FUN_0038a220(menu->layer);
+      depth = evtMenuLayerDepth(menu->layer);
       evtMenuDrawText((column + 0x10) * 0xc, y, depth, style, "%d",
                       menu->fields.i[3]);
     }
     else {
-      depth = FUN_0038a220(menu->layer);
+      depth = evtMenuLayerDepth(menu->layer);
       evtMenuDrawText((column + 0x10) * 0xc, y, depth, style, "x");
     }
     break;
@@ -6735,8 +6897,11 @@ void FUN_00380a30(s32 column, s32 row, u32 index, EvtEventWork* menu)
 }
 
 
+/* MODEL ATTACH editor: ATTACH / DETACH, "BANKNO", "MODEL INDEX" and "3DMAXPOS ID" of the attach point.
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_00380D70
-s32 FUN_00380d70(s32 column, s32 row, EvtEventWork* menu)
+s32 evtMenuAttachModelPage(s32 column, s32 row, EvtEventWork* menu)
 {
     s32 change = 0;
     s32 value;
@@ -6744,7 +6909,7 @@ s32 FUN_00380d70(s32 column, s32 row, EvtEventWork* menu)
     u16 repeat;
     u16 buttons;
 
-    FUN_0036f900(column, row, 23, 7, 0, 1, menu, FUN_003809c0, FUN_00380a30);
+    evtMenuDrawList(column, row, 23, 7, 0, 1, menu, evtMenuAttachModelDrawTitle, evtMenuAttachModelDrawRow);
     if (menu->state != 0x23) {
         return 0;
     }
@@ -6847,17 +7012,18 @@ s32 FUN_00380d70(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_003810A0
-u32 FUN_003810a0(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuComuLvRandomJumpDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "COMU LV RANDOM JUMP");
     return 2;
 }
 
 
+/* Draws the rows of the social link level random jump page (one row per call, index = third argument). */
 // FUN_00381110
-void FUN_00381110(s32 column, s32 row, u32 index, EvtEventWork* menu)
+void evtMenuComuLvRandomJumpDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu)
 {
   u32 style;
   s32 y;
@@ -6870,16 +7036,16 @@ void FUN_00381110(s32 column, s32 row, u32 index, EvtEventWork* menu)
   switch (index) {
   case 0:
     y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "JUMP1(comuLv x 5Per)");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0x18) * 0xc, y, depth, style, "%d", menu->fields.i[0]);
     break;
   case 1:
     y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "JUMP2");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0x18) * 0xc, y, depth, style, "%d", menu->fields.i[1]);
     break;
   }
@@ -6887,8 +7053,11 @@ void FUN_00381110(s32 column, s32 row, u32 index, EvtEventWork* menu)
 }
 
 
+/* COMULVJUMP editor: two jump frames, JUMP1 (taken with a chance of comuLv x 5 percent) and JUMP2.
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_00381280
-s32 FUN_00381280(s32 column, s32 row, EvtEventWork* menu)
+s32 evtMenuComuLvRandomJumpPage(s32 column, s32 row, EvtEventWork* menu)
 {
     s32 change;
     s32 value;
@@ -6898,7 +7067,7 @@ s32 FUN_00381280(s32 column, s32 row, EvtEventWork* menu)
 
     change = 0;
     value = 0;
-    FUN_0036f900(column, row, 29, 7, 0, 1, menu, FUN_003810a0, FUN_00381110);
+    evtMenuDrawList(column, row, 29, 7, 0, 1, menu, evtMenuComuLvRandomJumpDrawTitle, evtMenuComuLvRandomJumpDrawRow);
     if (menu->state != 0x24) {
         return 0;
     }
@@ -6973,10 +7142,10 @@ s32 FUN_00381280(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_003814D0
-u32 FUN_003814d0(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuParamUpDownDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "PARAM UPDOWN MENU");
     return 2;
 }
@@ -6993,8 +7162,9 @@ static char sEvtParamDown[8] = "DOWN";
 static char sEvtParamCharm[8] = "MIRYOKU";
 static char sEvtParamCourage[8] = "YUUKI";
 
+/* Draws the rows of the parameter up / down page (one row per call, index = third argument). */
 // FUN_00381540
-void FUN_00381540(s32 column, s32 row, u32 index, EvtEventWork* menu)
+void evtMenuParamUpDownDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu)
 {
     u32 style = 0;
     const char* directions[2] = { sEvtParamUp, sEvtParamDown };
@@ -7010,11 +7180,11 @@ void FUN_00381540(s32 column, s32 row, u32 index, EvtEventWork* menu)
         s32 y = row * 12;
         s32 type;
 
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, y, depth, 0, sEvtParamType);
         type = menu->fields.i[0];
         if (type < 2) {
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 12) * 12, y, depth, style, "%s", directions[type]);
         }
         break;
@@ -7023,11 +7193,11 @@ void FUN_00381540(s32 column, s32 row, u32 index, EvtEventWork* menu)
         s32 y = row * 12;
         s32 parameter;
 
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, y, depth, 0, sEvtParamTitle);
         parameter = menu->fields.i[1];
         if (parameter < 8) {
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 12) * 12, y, depth, style, "%s", names[parameter]);
         }
         break;
@@ -7035,45 +7205,45 @@ void FUN_00381540(s32 column, s32 row, u32 index, EvtEventWork* menu)
     case 2: {
         s32 y = row * 12;
 
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, y, depth, 0, "40PER VALUE");
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 12) * 12, y, depth, style, "%d", menu->fields.i[2]);
         break;
     }
     case 3: {
         s32 y = row * 12;
 
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, y, depth, 0, "30PER VALUE");
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 12) * 12, y, depth, style, "%d", menu->fields.i[3]);
         break;
     }
     case 4: {
         s32 y = row * 12;
 
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, y, depth, 0, "20PER VALUE");
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 12) * 12, y, depth, style, "%d", menu->fields.i[4]);
         break;
     }
     case 5: {
         s32 y = row * 12;
 
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, y, depth, 0, "10PER VALUE");
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 12) * 12, y, depth, style, "%d", menu->fields.i[5]);
         break;
     }
     case 6: {
         s32 y = row * 12;
 
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, y, depth, 0, sEvtParamResId);
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 12) * 12, y, depth, style, "%d", menu->fields.i[6] & 0x3ff);
         break;
     }
@@ -7082,8 +7252,12 @@ void FUN_00381540(s32 column, s32 row, u32 index, EvtEventWork* menu)
 #pragma pop
 
 
+/* Parameter-up editor of a custom event: TYPE (GAKURYOKU, MIRYOKU, YUUKI, the persona stats TIKARA / MA / TAI / SOKU
+ * / UN <PER>), the amounts for the 40 / 30 / 20 / 10 percent rolls and the resource whose message is shown.
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_003819B0
-s32 FUN_003819b0(s32 column, s32 row, EvtEventWork* menu)
+s32 evtMenuParamUpDownPage(s32 column, s32 row, EvtEventWork* menu)
 {
     s32 change = 0;
     s32 value;
@@ -7091,7 +7265,7 @@ s32 FUN_003819b0(s32 column, s32 row, EvtEventWork* menu)
     u16 repeat;
     u16 buttons;
 
-    FUN_0036f900(column, row, 25, 9, 0, 1, menu, FUN_003814d0, FUN_00381540);
+    evtMenuDrawList(column, row, 25, 9, 0, 1, menu, evtMenuParamUpDownDrawTitle, evtMenuParamUpDownDrawRow);
     if (menu->state != 0x25) {
         return 0;
     }
@@ -7172,17 +7346,18 @@ s32 FUN_003819b0(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_00381BF0
-u32 FUN_00381bf0(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuCountJumpDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "COUNT JUMP MENU");
     return 2;
 }
 
 
+/* Draws the rows of the counter jump page (one row per call, index = third argument). */
 // FUN_00381C60
-void FUN_00381c60(s32 column, s32 row, u32 index, EvtEventWork* menu)
+void evtMenuCountJumpDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu)
 {
   u32 style;
   f32 depth;
@@ -7194,72 +7369,72 @@ void FUN_00381c60(s32 column, s32 row, u32 index, EvtEventWork* menu)
   switch (index) {
   case 0: {
     s32 y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "COUNTER NO");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0x10) * 0xc, y, depth, style, "%d",
                     menu->fields.i[0]);
     break;
   }
   case 1: {
     s32 y = (row + 1) * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "CNT VALUE1 IKA ");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0x10) * 0xc, y, depth, style, "%d",
                     menu->fields.i[1]);
     break;
   }
   case 2: {
     s32 y = (row + 1) * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "CNT VALUE2 IKA ");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0x10) * 0xc, y, depth, style, "%d",
                     menu->fields.i[2]);
     break;
   }
   case 3: {
     s32 y = (row + 1) * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "CNT VALUE3 IKA ");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0x10) * 0xc, y, depth, style, "%d",
                     menu->fields.i[3]);
     break;
   }
   case 4: {
     s32 y = (row + 2) * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "JUMP1 ");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0x10) * 0xc, y, depth, style, "%d",
                     menu->fields.i[4]);
     break;
   }
   case 5: {
     s32 y = (row + 2) * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "JUMP2 ");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0x10) * 0xc, y, depth, style, "%d",
                     menu->fields.i[5]);
     break;
   }
   case 6: {
     s32 y = (row + 2) * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "JUMP3 ");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0x10) * 0xc, y, depth, style, "%d",
                     menu->fields.i[6]);
     break;
   }
   case 7: {
     s32 y = (row + 2) * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "JUMP4 ");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0x10) * 0xc, y, depth, style, "%d",
                     menu->fields.i[7]);
     break;
@@ -7269,8 +7444,11 @@ void FUN_00381c60(s32 column, s32 row, u32 index, EvtEventWork* menu)
 }
 
 
+/* CNT-JUMP editor: "COUNTER NO", the three thresholds "CNT VALUE1..3 IKA" (at most) and the jump frames JUMP1..3.
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_003820E0
-s32 FUN_003820e0(s32 column, s32 row, EvtEventWork* menu)
+s32 evtMenuCountJumpPage(s32 column, s32 row, EvtEventWork* menu)
 {
     s32 change;
     s32 limit;
@@ -7280,7 +7458,7 @@ s32 FUN_003820e0(s32 column, s32 row, EvtEventWork* menu)
 
     change = 0;
     limit = 0;
-    FUN_0036f900(column, row, 25, 13, 0, 1, menu, FUN_00381bf0, FUN_00381c60);
+    evtMenuDrawList(column, row, 25, 13, 0, 1, menu, evtMenuCountJumpDrawTitle, evtMenuCountJumpDrawRow);
     if (menu->state != 0x26) {
         return 0;
     }
@@ -7359,17 +7537,18 @@ s32 FUN_003820e0(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_00382320
-u32 FUN_00382320(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuHolidayJumpDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "KYUJITU YAKUSOKU JUMP MENU");
     return 2;
 }
 
 
+/* Draws the rows of the holiday promise jump page (one row per call, index = third argument). */
 // FUN_00382390
-void FUN_00382390(s32 column, s32 row, u32 index, EvtEventWork* menu)
+void evtMenuHolidayJumpDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu)
 {
   u32 style;
   s32 y;
@@ -7382,16 +7561,16 @@ void FUN_00382390(s32 column, s32 row, u32 index, EvtEventWork* menu)
   switch (index) {
   case 0:
     y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "YAKUSOKU DEKIRU  JUMP");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0x1a) * 0xc, y, depth, style, "%d", menu->fields.i[0]);
     break;
   case 1:
     y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "YAKUSOKU DEKINAI JUMP  ");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0x1a) * 0xc, y, depth, style, "%d", menu->fields.i[1]);
     break;
   }
@@ -7399,15 +7578,19 @@ void FUN_00382390(s32 column, s32 row, u32 index, EvtEventWork* menu)
 }
 
 
+/* HOLY-JUMP editor: "YAKUSOKU DEKIRU JUMP" (the frame when a holiday appointment can be made) and "YAKUSOKU DEKINAI
+ * JUMP".
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_00382500
-s32 FUN_00382500(s32 column, s32 row, EvtEventWork* menu)
+s32 evtMenuHolidayJumpPage(s32 column, s32 row, EvtEventWork* menu)
 {
     s32 change = 0;
     s32 selection;
     u16 repeat;
     u16 buttons;
 
-    FUN_0036f900(column, row, 30, 5, 0, 1, menu, FUN_00382320, FUN_00382390);
+    evtMenuDrawList(column, row, 30, 5, 0, 1, menu, evtMenuHolidayJumpDrawTitle, evtMenuHolidayJumpDrawRow);
     if (menu->state != 0x27) {
         return 0;
     }
@@ -7466,17 +7649,18 @@ s32 FUN_00382500(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_003826F0
-u32 FUN_003826f0(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuFunctionCurveDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "FUNCTION CURVE MENU");
     return 2;
 }
 
 
+/* Draws the rows of the function curve page (one row per call, index = third argument). */
 // FUN_00382760
-void FUN_00382760(s32 column, s32 row, u32 index, EvtEventWork* menu)
+void evtMenuFunctionCurveDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu)
 {
   u32 style;
   s32 y;
@@ -7489,9 +7673,9 @@ void FUN_00382760(s32 column, s32 row, u32 index, EvtEventWork* menu)
   switch (index) {
   case 0:
     y = row * 0xc;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "FUNC CURVE TYPE  ");
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText((column + 0x1a) * 0xc, y, depth, style, "%d", menu->fields.i[0]);
     break;
   default:
@@ -7502,12 +7686,16 @@ void FUN_00382760(s32 column, s32 row, u32 index, EvtEventWork* menu)
 void FUN_003b55d0(u32 index, RwV4d* color);
 static f32 sFunctionCurveEditStep = 0.01f;
 
+/* Easing-curve picker of a control-camera child: "FUNC CURVE TYPE" with a live preview of the curve
+ * (mtMiscRequestCurvePreview).
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_00382840
-s32 FUN_00382840(s32 column, s32 row, EvtEventWork* menu)
+s32 evtMenuFunctionCurvePage(s32 column, s32 row, EvtEventWork* menu)
 {
     u16 buttons;
 
-    FUN_0036f900(column, row, 30, 5, 0, 1, menu, FUN_003826f0, FUN_00382760);
+    evtMenuDrawList(column, row, 30, 5, 0, 1, menu, evtMenuFunctionCurveDrawTitle, evtMenuFunctionCurveDrawRow);
     if (menu->state != 0x28) {
         return 0;
     }
@@ -7579,7 +7767,7 @@ s32 FUN_00382840(s32 column, s32 row, EvtEventWork* menu)
             menu->functionCurvePreview.y = 0.0f;
         }
     }
-    FUN_00396250(menu, &menu->functionCurvePreview);
+    mtMiscRequestCurvePreview(menu, &menu->functionCurvePreview);
     buttons = gPads[HPAD_PORT_1].btn[0].justPressed;
     if (buttons & HPAD_BTN_CROSS) {
         return 1;
@@ -7589,17 +7777,18 @@ s32 FUN_00382840(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_00382C10
-u32 FUN_00382c10(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuPresentReceiveDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "PRESENT MENU");
     return 2;
 }
 
 
+/* Draws the rows of the present (receive) page (one row per call, index = third argument). */
 // FUN_00382C80
-void FUN_00382c80(s32 column, s32 row, s32 index, EvtEventWork* menu)
+void evtMenuPresentReceiveDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu)
 {
     u32 flags;
     f32 depth;
@@ -7612,9 +7801,9 @@ void FUN_00382c80(s32 column, s32 row, s32 index, EvtEventWork* menu)
     switch (index) {
     case 0:
         y = row * 12;
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, y, depth, 0, "MORAWANAI JUMPFRAME ");
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 0x19) * 12, y, depth, flags, "%d", menu->fields.i[0]);
         break;
     default:
@@ -7623,13 +7812,16 @@ void FUN_00382c80(s32 column, s32 row, s32 index, EvtEventWork* menu)
 }
 
 
+/* MORAU PRESENT editor: one row "MORAWANAI JUMPFRAME" (the frame jumped to when the present is not accepted).
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_00382D60
-int FUN_00382d60(s32 column, s32 row, EvtEventWork* menu)
+int evtMenuPresentReceivePage(s32 column, s32 row, EvtEventWork* menu)
 {
   s32 delta;
 
   delta = 0;
-  FUN_0036f900(column,row,0x1e,5,0,1,menu,(code *)FUN_00382c10,(code *)FUN_00382c80);
+  evtMenuDrawList(column,row,0x1e,5,0,1,menu,(code *)evtMenuPresentReceiveDrawTitle,(code *)evtMenuPresentReceiveDrawRow);
   if (menu->state != 0x29) {
     return 0;
   }
@@ -7673,10 +7865,10 @@ int FUN_00382d60(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_00382EC0
-u32 FUN_00382ec0(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuFieldObjAnimDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "FIELD OBJ ANIM MENU");
     return 2;
 }
@@ -7685,6 +7877,8 @@ u32 FUN_00382ec0(s32 column, s32 row, EvtEventWork* menu)
 /* measured: FUN_00382f30 nd 9 -> 0 with opt_propagation off (the count page scales row in place, as retail does; the other pages keep it in y) */
 #pragma push
 #pragma opt_propagation off
+/* Row drawer of the animation parameters (motion number with the count of loaded animations, loop mode,
+ * interpolation, offset, speed) shared by the FIELD OBJ ANIM page. */
 // FUN_00382F30
 void FUN_00382f30(s32 column, s32 row, s32 page, EvtEventWork* work)
 {
@@ -7697,7 +7891,7 @@ void FUN_00382f30(s32 column, s32 row, s32 page, EvtEventWork* work)
     s32 y;
     f32 depth;
 
-    child = FUN_00361830(work);
+    child = evtMenuGetSelectedChild(work);
     if (work->selectedField == page)
     {
         style = 4;
@@ -7706,7 +7900,7 @@ void FUN_00382f30(s32 column, s32 row, s32 page, EvtEventWork* work)
     {
     case 0:
         y = row * 0xc;
-        depth = FUN_0038a220(work->layer);
+        depth = evtMenuLayerDepth(work->layer);
         evtMenuDrawText(column * 0xc, y, depth, 0, "MOT NO ");
         count = 0;
         res = MT_Scene_GetRes(child->payload.h00382f30.resourceId);
@@ -7715,46 +7909,46 @@ void FUN_00382f30(s32 column, s32 row, s32 page, EvtEventWork* work)
             count = evtMenuCountAnims(((ResrcModelFld*)res)->mdl, 0);
         }
         row = row * 0xc;
-        depth = FUN_0038a220(work->layer);
+        depth = evtMenuLayerDepth(work->layer);
         evtMenuDrawText((column + 0x10) * 0xc, row, depth, style, "%d", work->fields.i[0]);
-        depth = FUN_0038a220(work->layer);
+        depth = evtMenuLayerDepth(work->layer);
         evtMenuDrawText((column + 0x13) * 0xc, row, depth, style, "(MAX %d)", count);
         break;
     case 1:
         y = row * 0xc;
-        depth = FUN_0038a220(work->layer);
+        depth = evtMenuLayerDepth(work->layer);
         evtMenuDrawText(column * 0xc, y, depth, 0, "LOOP ");
         switch (work->fields.i[1])
         {
         case 0:
-            depth = FUN_0038a220(work->layer);
+            depth = evtMenuLayerDepth(work->layer);
             evtMenuDrawText((column + 0x10) * 0xc, y, depth, style, "REPEAT ");
             break;
         case 1:
-            depth = FUN_0038a220(work->layer);
+            depth = evtMenuLayerDepth(work->layer);
             evtMenuDrawText((column + 0x10) * 0xc, y, depth, style, "END ");
             break;
         }
         break;
     case 2:
         y = row * 0xc;
-        depth = FUN_0038a220(work->layer);
+        depth = evtMenuLayerDepth(work->layer);
         evtMenuDrawText(column * 0xc, y, depth, 0, "HOKAN NO ");
-        depth = FUN_0038a220(work->layer);
+        depth = evtMenuLayerDepth(work->layer);
         evtMenuDrawText((column + 0x10) * 0xc, y, depth, style, "%d", work->fields.i[2]);
         break;
     case 3:
         y = row * 0xc;
-        depth = FUN_0038a220(work->layer);
+        depth = evtMenuLayerDepth(work->layer);
         evtMenuDrawText(column * 0xc, y, depth, 0, "OFFSET NO ");
-        depth = FUN_0038a220(work->layer);
+        depth = evtMenuLayerDepth(work->layer);
         evtMenuDrawText((column + 0x10) * 0xc, y, depth, style, "%d", work->fields.i[3]);
         break;
     case 4:
         y = row * 0xc;
-        depth = FUN_0038a220(work->layer);
+        depth = evtMenuLayerDepth(work->layer);
         evtMenuDrawText(column * 0xc, y, depth, 0, "SPEED ");
-        depth = FUN_0038a220(work->layer);
+        depth = evtMenuLayerDepth(work->layer);
         evtMenuDrawText((column + 0x10) * 0xc, y, depth, style, "%d", work->fields.i[4]);
         break;
     }
@@ -7762,14 +7956,18 @@ void FUN_00382f30(s32 column, s32 row, s32 page, EvtEventWork* work)
 #pragma pop
 
 
+/* FIELDOBJ ANIM editor: "MOT NO" (max from the loaded animations), "LOOP" REPEAT / END, "HOKAN NO", "OFFSET NO",
+ * "SPEED" of the field object's animation.
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_00383360
-s32 FUN_00383360(s32 column, s32 row, EvtEventWork* menu)
+s32 evtMenuFieldObjAnimPage(s32 column, s32 row, EvtEventWork* menu)
 {
     EvtChildNode* child;
     u16 buttons;
 
-    child = FUN_00361830(menu);
-    FUN_0036f900(column, row, 30, 9, 0, 1, menu, FUN_00382ec0, FUN_00382f30);
+    child = evtMenuGetSelectedChild(menu);
+    evtMenuDrawList(column, row, 30, 9, 0, 1, menu, evtMenuFieldObjAnimDrawTitle, FUN_00382f30);
     if (menu->state != 0x2a) {
         return 0;
     }
@@ -7872,24 +8070,25 @@ s32 FUN_00383360(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_00383810
-u32 FUN_00383810(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuPresentGiveDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "PRESENT AGERU MENU");
     return 2;
 }
 
 
+/* Draws the rows of the present (give) page (one row per call, index = third argument). */
 // FUN_00383880
-void FUN_00383880(s32 column, s32 row, s32 index, EvtEventWork* menu)
+void evtMenuPresentGiveDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu)
 {
     EvtChildNode* child;
     u32 style;
     f32 depth;
 
     style = 0;
-    child = FUN_00361830(menu);
+    child = evtMenuGetSelectedChild(menu);
     if (menu->selectedField == index) {
         style = 4;
     }
@@ -7897,10 +8096,10 @@ void FUN_00383880(s32 column, s32 row, s32 index, EvtEventWork* menu)
     case 0: {
             s32 scaledY;
             scaledY = row * 0xc;
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 0xc, scaledY, depth, 0,
                 "AGENAI        JUMP ");
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 0x18) * 0xc, scaledY, depth, style,
                 "%d", menu->fields.i[0]);
             break;
@@ -7908,10 +8107,10 @@ void FUN_00383880(s32 column, s32 row, s32 index, EvtEventWork* menu)
     case 1: {
             s32 scaledY;
             scaledY = row * 0xc;
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 0xc, scaledY, depth, 0,
                 "SHOU YOROKOBI JUMP ");
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 0x18) * 0xc, scaledY, depth, style,
                 "%d", menu->fields.i[1]);
             break;
@@ -7919,10 +8118,10 @@ void FUN_00383880(s32 column, s32 row, s32 index, EvtEventWork* menu)
     case 2: {
             s32 scaledY;
             scaledY = row * 0xc;
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 0xc, scaledY, depth, 0,
                 "TYUU YOROKOBI JUMP ");
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 0x18) * 0xc, scaledY, depth, style,
                 "%d", menu->fields.i[2]);
             break;
@@ -7930,10 +8129,10 @@ void FUN_00383880(s32 column, s32 row, s32 index, EvtEventWork* menu)
     case 3: {
             s32 scaledY;
             scaledY = row * 0xc;
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 0xc, scaledY, depth, 0,
                 "DAI  YOROKOBI JUMP ");
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 0x18) * 0xc, scaledY, depth, style,
                 "%d", menu->fields.i[3]);
             break;
@@ -7941,10 +8140,10 @@ void FUN_00383880(s32 column, s32 row, s32 index, EvtEventWork* menu)
     case 4: {
             s32 scaledY;
             scaledY = row * 0xc;
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 0xc, scaledY, depth, 0,
                 "AITE  RESID ");
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 0x18) * 0xc, scaledY, depth, style,
                 "%d", menu->fields.i[4] & 0x3ff);
             break;
@@ -7952,10 +8151,10 @@ void FUN_00383880(s32 column, s32 row, s32 index, EvtEventWork* menu)
     case 5: {
             s32 scaledY;
             scaledY = row * 0xc;
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 0xc, scaledY, depth, 0,
                 "AITE YOROKOBI MOTNO ");
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 0x18) * 0xc, scaledY, depth, style,
                 "%d", menu->fields.i[5] & 0x3ff);
             break;
@@ -7963,10 +8162,10 @@ void FUN_00383880(s32 column, s32 row, s32 index, EvtEventWork* menu)
     case 6: {
             s32 scaledY;
             scaledY = row * 0xc;
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 0xc, scaledY, depth, 0,
                 "NEXT MOTNO ");
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 0x18) * 0xc, scaledY, depth, style,
                 "%d", menu->fields.i[6] & 0x3ff);
             break;
@@ -7974,17 +8173,17 @@ void FUN_00383880(s32 column, s32 row, s32 index, EvtEventWork* menu)
     case 7: {
             s32 scaledY;
             scaledY = row * 0xc;
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 0xc, scaledY, depth, 0,
                 "TYPE ");
             switch (menu->fields.i[7]) {
             case 0:
-                depth = FUN_0038a220(menu->layer);
+                depth = evtMenuLayerDepth(menu->layer);
                 evtMenuDrawText((column + 0x18) * 0xc, scaledY, depth, style,
                     "NORMAL");
                 break;
             case 1:
-                depth = FUN_0038a220(menu->layer);
+                depth = evtMenuLayerDepth(menu->layer);
                 evtMenuDrawText((column + 0x18) * 0xc, scaledY, depth, style,
                     "CHRISTMAS");
                 break;
@@ -7995,15 +8194,19 @@ void FUN_00383880(s32 column, s32 row, s32 index, EvtEventWork* menu)
 }
 
 
+/* AGERU PRESENT editor: the jump frames for AGENAI / SHOU / TYUU / DAI YOROKOBI (no gift, small, medium, big joy),
+ * "AITE RESID" (the recipient's resource), "AITE YOROKOBI MOTNO" and "NEXT MOTNO".
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_00383D80
-s32 FUN_00383d80(s32 column, s32 row, EvtEventWork* menu)
+s32 evtMenuPresentGivePage(s32 column, s32 row, EvtEventWork* menu)
 {
     s32 selection;
     u16 repeat;
     u16 buttons;
 
-    FUN_00361830(menu);
-    FUN_0036f900(column, row, 35, 11, 0, 1, menu, FUN_00383810, FUN_00383880);
+    evtMenuGetSelectedChild(menu);
+    evtMenuDrawList(column, row, 35, 11, 0, 1, menu, evtMenuPresentGiveDrawTitle, evtMenuPresentGiveDrawRow);
     if (menu->state != 0x2b) {
         return 0;
     }
@@ -8086,23 +8289,24 @@ s32 FUN_00383d80(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_00384060
-u32 FUN_00384060(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuDebugDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "DEBUG MENU");
     return 2;
 }
 
 
+/* Draws the rows of the debug values page (one row per call, index = third argument). */
 // FUN_003840D0
-void FUN_003840d0(s32 column, s32 row, s32 index, EvtEventWork* menu)
+void evtMenuDebugDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu)
 {
     u32 style;
     f32 depth;
 
     style = 0;
-    FUN_00361830(menu);
+    evtMenuGetSelectedChild(menu);
     if (menu->selectedField == index) {
         style = 4;
     }
@@ -8110,36 +8314,36 @@ void FUN_003840d0(s32 column, s32 row, s32 index, EvtEventWork* menu)
     case 0: {
             s32 scaledY;
             scaledY = row * 0xc;
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 0xc, scaledY, depth, 0, "COMU LV ");
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 0x18) * 0xc, scaledY, depth, style, "%d", menu->fields.i[0]);
             break;
         }
     case 1: {
             s32 scaledY;
             scaledY = row * 0xc;
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 0xc, scaledY, depth, 0, "COUNTER NO");
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 0x18) * 0xc, scaledY, depth, style, "%d", menu->fields.i[0]);
             break;
         }
     case 2: {
             s32 scaledY;
             scaledY = row * 0xc;
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 0xc, scaledY, depth, 0, "COUNTER VALUE");
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 0x18) * 0xc, scaledY, depth, style, "%d", menu->fields.i[0]);
             break;
         }
     case 3: {
             s32 scaledY;
             scaledY = row * 0xc;
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 0xc, scaledY, depth, 0, "CONDITION");
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 0x18) * 0xc, scaledY, depth, style, "KAZE", menu->fields.i[0]);
             break;
         }
@@ -8148,14 +8352,18 @@ void FUN_003840d0(s32 column, s32 row, s32 index, EvtEventWork* menu)
 }
 
 
+/* DEBUG MENU page of the event editor: rows "COMU LV", "COUNTER NO", "COUNTER VALUE" and "CONDITION" (KAZE ...) that
+ * set the test values for the condition jumps while the event plays.
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_00384370
-int FUN_00384370(s32 column, s32 row, EvtEventWork* menu)
+int evtMenuDebugPage(s32 column, s32 row, EvtEventWork* menu)
 {
     s32 result;
     s32 selected;
 
-    FUN_00361830(menu);
-    FUN_0036f900(column, row, 0x1e, 9, 0, 1, menu, (code *)&FUN_00384060, (code *)&FUN_003840d0);
+    evtMenuGetSelectedChild(menu);
+    evtMenuDrawList(column, row, 0x1e, 9, 0, 1, menu, (code *)&evtMenuDebugDrawTitle, (code *)&evtMenuDebugDrawRow);
     result = menu->state;
     if (result != 0x2c) {
         result = 0;
@@ -8193,27 +8401,28 @@ int FUN_00384370(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_003844B0
-u32 FUN_003844b0(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuCardEffectDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "CARD EFFECT MENU");
     return 2;
 }
 
 
-/* measured: FUN_00384520 nd 42 -> 0 with opt_lifetimes on */
+/* measured: evtMenuCardEffectDrawRow nd 42 -> 0 with opt_lifetimes on */
 #pragma push
 #pragma opt_lifetimes on
+/* Draws the rows of the card effect page (one row per call, index = third argument). */
 // FUN_00384520
-void FUN_00384520(s32 column, s32 row, u32 index, EvtEventWork* menu)
+void evtMenuCardEffectDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu)
 {
     u32 style = 0;
     s32 y;
     f32 depth;
     const char* names[4] = {"KAIKIN", "LVUP", "REVERSE", "HAMETU"};
 
-    FUN_00361830(menu);
+    evtMenuGetSelectedChild(menu);
     if (menu->selectedField == index)
     {
         style = 4;
@@ -8222,25 +8431,25 @@ void FUN_00384520(s32 column, s32 row, u32 index, EvtEventWork* menu)
     {
     case 0:
         y = row * 0xc;
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 0xc, y, depth, 0, "TYPE ");
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 0x14) * 0xc, y, depth, style, "%s", names[menu->fields.i[0]]);
         break;
     case 1:
         y = row * 0xc;
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 0xc, y, depth, 0, "SHUZINKOU RESID");
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 0x14) * 0xc, y, depth, style, "%d", menu->fields.i[1] & 0x3ff); /* low 10 bits of the packed id|kind word are the resource id */
         break;
     case 2:
         if (menu->fields.i[0] == 0)
         {
             y = row * 0xc;
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 0xc, y, depth, 0, "COMU ID");
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 0x14) * 0xc, y, depth, style, "%d", menu->fields.i[2]);
         }
         break;
@@ -8250,8 +8459,12 @@ void FUN_00384520(s32 column, s32 row, u32 index, EvtEventWork* menu)
 #pragma opt_lifetimes reset
 
 
+/* CARDEFF editor: "TYPE" KAIKIN / LVUP / REVERSE / HAMETU, "SHUZINKOU RESID" and "COMU ID" (the Social Link the card
+ * belongs to).
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_00384780
-s32 FUN_00384780(s32 column, s32 row, EvtEventWork* menu)
+s32 evtMenuCardEffectPage(s32 column, s32 row, EvtEventWork* menu)
 {
     s32 lastField = 1;
     s32 value;
@@ -8259,8 +8472,8 @@ s32 FUN_00384780(s32 column, s32 row, EvtEventWork* menu)
     u16 repeat;
     u16 buttons;
 
-    FUN_00361830(menu);
-    FUN_0036f900(column, row, 30, 6, 0, 1, menu, FUN_003844b0, FUN_00384520);
+    evtMenuGetSelectedChild(menu);
+    evtMenuDrawList(column, row, 30, 6, 0, 1, menu, evtMenuCardEffectDrawTitle, evtMenuCardEffectDrawRow);
     if (menu->state != 0x2d) {
         return 0;
     }
@@ -8329,23 +8542,24 @@ s32 FUN_00384780(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_003849E0
-u32 FUN_003849e0(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuFootstepDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "ASIOTO MENU");
     return 2;
 }
 
 
+/* Draws the rows of the footstep sound page (one row per call, index = third argument). */
 // FUN_00384A50
-void FUN_00384a50(s32 column, s32 row, s32 index, EvtEventWork* menu)
+void evtMenuFootstepDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu)
 {
     u32 style;
     f32 depth;
 
     style = 0;
-    FUN_00361830(menu);
+    evtMenuGetSelectedChild(menu);
     if (menu->selectedField == index) {
         style = 4;
     }
@@ -8353,14 +8567,14 @@ void FUN_00384a50(s32 column, s32 row, s32 index, EvtEventWork* menu)
     case 0: {
             s32 scaledY;
             scaledY = row * 0xc;
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 0xc, scaledY, depth, 0, "ASIOTO USE ");
             if (menu->fields.i[8] == 0) {
-                depth = FUN_0038a220(menu->layer);
+                depth = evtMenuLayerDepth(menu->layer);
                 evtMenuDrawText((column + 0x14) * 0xc, scaledY, depth, style, "FALSE");
             }
             else {
-                depth = FUN_0038a220(menu->layer);
+                depth = evtMenuLayerDepth(menu->layer);
                 evtMenuDrawText((column + 0x14) * 0xc, scaledY, depth, style, "TRUE");
             }
             break;
@@ -8368,27 +8582,27 @@ void FUN_00384a50(s32 column, s32 row, s32 index, EvtEventWork* menu)
     case 1: {
             s32 scaledY;
             scaledY = row * 0xc;
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 0xc, scaledY, depth, 0, "ASIOTO CHNO ");
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 0x14) * 0xc, scaledY, depth, style, "%d", menu->fields.i[9]);
             break;
         }
     case 2: {
             s32 scaledY;
             scaledY = row * 0xc;
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 0xc, scaledY, depth, 0, "ASIOTO KANKAKU ");
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 0x14) * 0xc, scaledY, depth, style, "%d", menu->fields.i[10]);
             break;
         }
     case 3: {
             s32 scaledY;
             scaledY = row * 0xc;
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 0xc, scaledY, depth, 0, "ASIOTO WAIT ");
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 0x14) * 0xc, scaledY, depth, style, "%d", menu->fields.i[11]);
             break;
         }
@@ -8399,14 +8613,18 @@ void FUN_00384a50(s32 column, s32 row, s32 index, EvtEventWork* menu)
 
 static u8 sFootstepPreset;
 
+/* Footstep sound page ("ASIOTO" = footsteps): "ASIOTO USE" FALSE / TRUE, "ASIOTO CHNO" (0..3), "ASIOTO KANKAKU"
+ * (interval) and "ASIOTO WAIT"; Triangle + Left / Right cycles three presets (interval / wait 13 / 6 or 8 / 6).
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_00384D30
-s32 FUN_00384d30(s32 column, s32 row, EvtEventWork* menu)
+s32 evtMenuFootstepPage(s32 column, s32 row, EvtEventWork* menu)
 {
     EvtChildNode* child;
     u16 buttons;
 
-    child = FUN_00361830(menu);
-    FUN_0036f900(column, row, 30, 6, 0, 1, menu, FUN_003849e0, FUN_00384a50);
+    child = evtMenuGetSelectedChild(menu);
+    evtMenuDrawList(column, row, 30, 6, 0, 1, menu, evtMenuFootstepDrawTitle, evtMenuFootstepDrawRow);
     if (menu->state != 0x2e) {
         return 0;
     }
@@ -8543,20 +8761,21 @@ s32 FUN_00384d30(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_003851F0
-u32 FUN_003851f0(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuSpuSeDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
-    depth = FUN_0038a220(menu->layer);
+    depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 12, row * 12, depth, 0, "SPU SE MENU");
     return 2;
 }
 
 
-/* measured: FUN_00385260 nd 63 -> 0 with opt_lifetimes on */
+/* measured: evtMenuSpuSeDrawRow nd 63 -> 0 with opt_lifetimes on */
 #pragma push
 #pragma opt_lifetimes on
+/* Draws the rows of the spu sound effect page (one row per call, index = third argument). */
 // FUN_00385260
-void FUN_00385260(s32 column, s32 row, u32 index, EvtEventWork* menu)
+void evtMenuSpuSeDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu)
 {
     u32 style = 0;
     s32 y;
@@ -8564,7 +8783,7 @@ void FUN_00385260(s32 column, s32 row, u32 index, EvtEventWork* menu)
     f32 depth;
     const char* choices[2] = {"BSE", "COMSE"};
 
-    FUN_00361830(menu);
+    evtMenuGetSelectedChild(menu);
     if (menu->selectedField == index)
     {
         style = 4;
@@ -8573,34 +8792,34 @@ void FUN_00385260(s32 column, s32 row, u32 index, EvtEventWork* menu)
     {
     case 0:
         y = row * 0xc;
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 0xc, y, depth, 0, "SPUSE TYPE ");
         choice = menu->fields.i[0];
         if (choice < 2)
         {
-            depth = FUN_0038a220(menu->layer);
+            depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 0x14) * 0xc, y, depth, style, "%s", choices[choice]);
         }
         break;
     case 1:
         y = row * 0xc;
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 0xc, y, depth, 0, "CHNO ");
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 0x14) * 0xc, y, depth, style, "%d", menu->fields.i[1]);
         break;
     case 2:
         y = row * 0xc;
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 0xc, y, depth, 0, "SET NUMBER ");
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 0x14) * 0xc, y, depth, style, "%d", menu->fields.i[2]);
         break;
     case 3:
         y = row * 0xc;
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 0xc, y, depth, 0, "SEQ NUMBER ");
-        depth = FUN_0038a220(menu->layer);
+        depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 0x14) * 0xc, y, depth, style, "%d", menu->fields.i[3]);
         break;
     }
@@ -8609,15 +8828,18 @@ void FUN_00385260(s32 column, s32 row, u32 index, EvtEventWork* menu)
 #pragma opt_lifetimes reset
 
 
+/* SPU_SE editor: "SPUSE TYPE" BSE / COMSE, "CHNO", "SET NUMBER" and "SEQ NUMBER".
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
+ * (Circle: the page is popped). */
 // FUN_00385520
-s32 FUN_00385520(s32 column, s32 row, EvtEventWork* menu)
+s32 evtMenuSpuSePage(s32 column, s32 row, EvtEventWork* menu)
 {
     s32 selection;
     u16 repeat;
     u16 buttons;
 
-    FUN_00361830(menu);
-    FUN_0036f900(column, row, 30, 6, 0, 1, menu, FUN_003851f0, FUN_00385260);
+    evtMenuGetSelectedChild(menu);
+    evtMenuDrawList(column, row, 30, 6, 0, 1, menu, evtMenuSpuSeDrawTitle, evtMenuSpuSeDrawRow);
     if (menu->state != 0x2f) {
         return 0;
     }
@@ -8702,12 +8924,12 @@ s32 FUN_00385520(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_00385860
-u32 FUN_00385860(s32 menuId, u32 layer, u32 column, u32 row, EvtEventWork* menu)
+u32 evtMenuRunPage(s32 menuId, u32 layer, u32 column, u32 row, EvtEventWork* menu)
 {
     u32 result;
     code *entry;
 
-    entry = &DAT_006a0270[menuId];
+    entry = &gEvtMenuPageUpdateHandlers[menuId];
     if (*entry == 0) {
         result = 0;
     }
@@ -8721,8 +8943,9 @@ u32 FUN_00385860(s32 menuId, u32 layer, u32 column, u32 row, EvtEventWork* menu)
 /* measured: retail forms the slot address base first (nd 2 -> 0, same 204 bytes). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Creates the seven hidden background panels the editor pages are drawn on. */
 // FUN_003858C0
-void FUN_003858c0(EvtEventWork* work)
+void evtMenuCreatePanels(EvtEventWork* work)
 {
   EvtMenuIconDesc desc;
   s32 i;
@@ -8750,6 +8973,8 @@ void FUN_003858c0(EvtEventWork* work)
 #pragma pop
 
 
+/* Positions one translucent background panel of the editor behind a page, highlighted when the page is the current
+ * one. */
 // FUN_00385990
 void FUN_00385990(EvtEventWork* work, s32 x, s32 y, s32 width, u32 height, f32 z)
 {
@@ -8802,7 +9027,7 @@ void FUN_00385990(EvtEventWork* work, s32 x, s32 y, s32 width, u32 height, f32 z
 
 
 // FUN_00385B20
-void FUN_00385b20(EvtEventWork* menu)
+void evtMenuHidePanels(EvtEventWork* menu)
 {
     u32* slot;
     s32 i;
@@ -8836,7 +9061,7 @@ void FUN_00385b90(EvtEventWork* work)
 // FUN_00385BA0
 
 
-void FUN_00385ba0(void* value)
+void evtMenuWindowDebugCallback(void* value)
 
 
 
@@ -8848,12 +9073,14 @@ void FUN_00385ba0(void* value)
 }
 
 
+/* Opens the value window of a B_UP (bust-up) child: position X / Y, bust-up number, clothes (FUKU) and expression
+ * (HYOUJOU). */
 // FUN_00385BD0
-u32 FUN_00385bd0(EvtEventWork* menu, KwlnTask* parentWindow)
+u32 evtMenuOpenBustupWindow(EvtEventWork* menu, KwlnTask* parentWindow)
 {
     static const KWindowEntryDescriptor descriptors[5] = {
-        {"X", 3, NULL, 0, -1024, 1024, 0, FUN_00385ba0},
-        {"Y", 3, NULL, 0, -1024, 1024, 0, FUN_00385ba0},
+        {"X", 3, NULL, 0, -1024, 1024, 0, evtMenuWindowDebugCallback},
+        {"Y", 3, NULL, 0, -1024, 1024, 0, evtMenuWindowDebugCallback},
         {"BUPNO", 3, NULL, 0, 0, 100, 0, NULL},
         {"FUKU", 3, NULL, 0, 0, 15, 1, NULL},
         {"HYOUJOU", 3, NULL, 0, 0, 100, 0, NULL},
@@ -8863,7 +9090,7 @@ u32 FUN_00385bd0(EvtEventWork* menu, KwlnTask* parentWindow)
     u32 window;
     window = FUN_001a3ae0(parentWindow, 0x10, 0x40);
     FUN_001a3dc0(window, descriptors, 5);
-    func_001a3bf0(window, 1);
+    sdkLboxSetRequest(window, 1);
     value = menu->fields.i[0];
     field = (u32*)FUN_001a41b0(window, 0);
     *field = value;
@@ -8884,8 +9111,9 @@ u32 FUN_00385bd0(EvtEventWork* menu, KwlnTask* parentWindow)
 }
 
 
+/* Opens the ambient + directional light value window of a SLIGHT child (window kind 4), previewed live on the scene. */
 // FUN_00385CD0
-u32 FUN_00385cd0(EvtEventWork* menu)
+u32 evtMenuOpenLightWindow(EvtEventWork* menu)
 {
     static const KWindowEntryDescriptor descriptors[8] = {
         {"AMB R", 4, NULL, 0, 0, 1, 0, NULL},
@@ -8905,24 +9133,24 @@ u32 FUN_00385cd0(EvtEventWork* menu)
     float value;
     window = FUN_001a3ae0(menu->slots.parentWindow, 200, 0x140);
     FUN_001a3dc0(window, descriptors, 8);
-    func_001a3bf0(window, 1);
+    sdkLboxSetRequest(window, 1);
     value = menu->fields.f[0];
-    floatField = (u32*)func_001a42f0(window, 0);
+    floatField = (u32*)sdkLboxGetFloatValuePtr(window, 0);
     *(float *)floatField = value;
     value = menu->fields.f[1];
-    floatField = (u32*)func_001a42f0(window, 1);
+    floatField = (u32*)sdkLboxGetFloatValuePtr(window, 1);
     *(float *)floatField = value;
     value = menu->fields.f[2];
-    floatField = (u32*)func_001a42f0(window, 2);
+    floatField = (u32*)sdkLboxGetFloatValuePtr(window, 2);
     *(float *)floatField = value;
     value = menu->fields.f[3];
-    floatField = (u32*)func_001a42f0(window, 3);
+    floatField = (u32*)sdkLboxGetFloatValuePtr(window, 3);
     *(float *)floatField = value;
     value = menu->fields.f[4];
-    floatField = (u32*)func_001a42f0(window, 4);
+    floatField = (u32*)sdkLboxGetFloatValuePtr(window, 4);
     *(float *)floatField = value;
     value = menu->fields.f[5];
-    floatField = (u32*)func_001a42f0(window, 5);
+    floatField = (u32*)sdkLboxGetFloatValuePtr(window, 5);
     *(float *)floatField = value;
     intValue = (int)menu->fields.f[6];
     intField = (int*)FUN_001a41b0(window, 6);
@@ -8934,8 +9162,9 @@ u32 FUN_00385cd0(EvtEventWork* menu)
 }
 
 
+/* Opens the value window for the scene's field destination (major, minor, FBN and ENV numbers). */
 // FUN_00385E20
-u32 FUN_00385e20(EvtEventWork* menu)
+u32 evtMenuOpenFieldNoWindow(EvtEventWork* menu)
 {
     static const KWindowEntryDescriptor descriptors[4] = {
         {"FIELD MAJOR NO", 3, NULL, 1, 0, 255, 0, NULL},
@@ -8948,7 +9177,7 @@ u32 FUN_00385e20(EvtEventWork* menu)
     u32 window;
     window = FUN_001a3ae0(menu->slots.parentWindow, 0xf0, 0x80);
     FUN_001a3dc0(window, descriptors, 4);
-    func_001a3bf0(window, 1);
+    sdkLboxSetRequest(window, 1);
     value = menu->fields.i[0];
     field = (u32*)FUN_001a41b0(window, 0);
     *field = value;
@@ -8966,7 +9195,7 @@ u32 FUN_00385e20(EvtEventWork* menu)
 
 
 // FUN_00385F00
-u32 FUN_00385f00(EvtEventWork* menu)
+u32 evtMenuOpenPcControlWindow(EvtEventWork* menu)
 {
     static const KWindowEntryDescriptor descriptors[1] = {
         {"PC CONTROL?", 2, NULL, 0, 0, 1, 0, NULL},
@@ -8976,7 +9205,7 @@ u32 FUN_00385f00(EvtEventWork* menu)
     u32 window;
     window = FUN_001a3ae0(menu->slots.parentWindow, 0xf0, 0x80);
     FUN_001a3dc0(window, descriptors, 1);
-    func_001a3bf0(window, 1);
+    sdkLboxSetRequest(window, 1);
     value = menu->sceneInfo.unk_44;
     field = (int*)FUN_001a41b0(window, 0);
     *field = (int)value;
@@ -8984,8 +9213,9 @@ u32 FUN_00385f00(EvtEventWork* menu)
 }
 
 
+/* Opens the value window of a P3EFF CREATE child (effect bank, effect number, draw 2D flag), window kind 6. */
 // FUN_00385F90
-u32 FUN_00385f90(EvtEventWork* menu)
+u32 evtMenuOpenEffectCreateWindow(EvtEventWork* menu)
 {
     static const KWindowEntryDescriptor descriptors[3] = {
         {"BANK   NO", 3, NULL, 1, 0, 16, 0, NULL},
@@ -8997,7 +9227,7 @@ u32 FUN_00385f90(EvtEventWork* menu)
     u32 window;
     window = FUN_001a3ae0(menu->slots.parentWindow, 0xaa, 300);
     FUN_001a3dc0(window, descriptors, 3);
-    func_001a3bf0(window, 1);
+    sdkLboxSetRequest(window, 1);
     menu->value16c = 6;
     value = menu->fields.i[0];
     field = (u32*)FUN_001a41b0(window, 0);
@@ -9013,7 +9243,7 @@ u32 FUN_00385f90(EvtEventWork* menu)
 
 
 // FUN_00386060
-u32 FUN_00386060(EvtEventWork* menu)
+u32 evtMenuOpenEffectMoveWindow(EvtEventWork* menu)
 {
     static const KWindowEntryDescriptor descriptors[2] = {
         {"BANK   NO", 3, NULL, 1, 0, 16, 0, NULL},
@@ -9024,7 +9254,7 @@ u32 FUN_00386060(EvtEventWork* menu)
     u32 window;
     window = FUN_001a3ae0(menu->slots.parentWindow, 0xaa, 300);
     FUN_001a3dc0(window, descriptors, 2);
-    func_001a3bf0(window, 1);
+    sdkLboxSetRequest(window, 1);
     menu->value16c = 7;
     value = menu->fields.i[0];
     field = (u32*)FUN_001a41b0(window, 0);
@@ -9051,7 +9281,7 @@ u32 FUN_00386130(EvtEventWork* menu, const RwV3d* position, const RwV3d* target)
     u32 window;
     window = FUN_001a3ae0(menu->slots.parentWindow, 0xaa, 300);
     FUN_001a3dc0(window, DAT_006a06b0, 1);
-    func_001a3bf0(window, 1);
+    sdkLboxSetRequest(window, 1);
     menu->value16c = 8;
     DAT_009588a0 = *position;
     DAT_00958890 = *target;
@@ -9075,7 +9305,7 @@ u32 FUN_00386230(EvtEventWork* menu, const RwV3d* position, const RwV3d* target)
 
     window = FUN_001a3ae0(menu->slots.parentWindow, 0xaa, 300);
     FUN_001a3dc0(window, DAT_006a06d0, 1);
-    func_001a3bf0(window, 1);
+    sdkLboxSetRequest(window, 1);
     menu->value16c = 0xc;
     DAT_009588a0 = *position;
     DAT_00958890 = *target;
@@ -9089,7 +9319,7 @@ u32 FUN_00386310(EvtEventWork* menu)
     u32 window;
     window = FUN_001a3ae0(menu->slots.parentWindow, 0x10, 0x60);
     FUN_001a3dc0(window, DAT_006a06f0, 1);
-    func_001a3bf0(window, 1);
+    sdkLboxSetRequest(window, 1);
     menu->value16c = 9;
     return window;
 }
@@ -9114,7 +9344,7 @@ s32 FUN_003863c0(void)
 
     result = -1;
     for (i = 0; i < 2; i++) {
-        if (func_001a4510(sResPickWindow) == i) {
+        if (sdkLboxGetSelectedId(sResPickWindow) == i) {
             result = i;
             break;
         }
@@ -9122,11 +9352,13 @@ s32 FUN_003863c0(void)
     return result;
 }
 /* W414: loop-local declaration-order probes left nd18 unchanged. */
-/* measured: FUN_00386430 nd 116 -> 0 (retail hoists the table address and the loop bound out of the loops) */
+/* measured: evtMenuOpenUnitPickWindow nd 116 -> 0 (retail hoists the table address and the loop bound out of the loops) */
 #pragma push
 #pragma opt_loop_invariants on
+/* Opens the active-camera window (kind 10): view length and the unit the camera follows, listed from the NPC and
+ * character resources. */
 // FUN_00386430
-u32 FUN_00386430(EvtEventWork* menu, u16 selectedId, u32 value)
+u32 evtMenuOpenUnitPickWindow(EvtEventWork* menu, u16 selectedId, u32 value)
 {
     u32 window;
     u32* field;
@@ -9135,8 +9367,8 @@ u32 FUN_00386430(EvtEventWork* menu, u16 selectedId, u32 value)
 
     window = FUN_001a3ae0(menu->slots.parentWindow, 0x10, 0x60);
     sResPickWindow = window;
-    FUN_001a3dc0(window, DAT_006a0730, 2);
-    func_001a3bf0(window, 1);
+    FUN_001a3dc0(window, gEvtUnitPickWindowDescriptors, 2);
+    sdkLboxSetRequest(window, 1);
     menu->value16c = 10;
     sResPickValueField = func_001a41b0(window, 0);
     field = (u32*)FUN_001a41b0(window, 0);
@@ -9173,7 +9405,7 @@ u32 FUN_00386430(EvtEventWork* menu, u16 selectedId, u32 value)
 
 
 // FUN_003865F0
-u32 FUN_003865f0(EvtEventWork* menu)
+u32 evtMenuOpenUseCounterWindow(EvtEventWork* menu)
 {
     static const KWindowEntryDescriptor descriptors[1] = {
         {"USE COUNTER NO", 3, NULL, 0, 0, 8, 0, NULL},
@@ -9183,7 +9415,7 @@ u32 FUN_003865f0(EvtEventWork* menu)
     u32 window;
     window = FUN_001a3ae0(menu->slots.parentWindow, 0xf0, 0x80);
     FUN_001a3dc0(window, descriptors, 1);
-    func_001a3bf0(window, 1);
+    sdkLboxSetRequest(window, 1);
     menu->value16c = 0xb;
     value = menu->sceneInfo.unk_45;
     field = (int*)FUN_001a41b0(window, 0);
@@ -9192,8 +9424,10 @@ u32 FUN_003865f0(EvtEventWork* menu)
 }
 
 
+/* Opens the value window of a PADACT START child: length (ZIKAN), strength (TUYOSA) and the on / off times of the
+ * controller vibration (window kind 13). */
 // FUN_00386680
-u32 FUN_00386680(EvtEventWork* menu, u32 value0, u32 value1, u32 value2, u32 value3)
+u32 evtMenuOpenPadActWindow(EvtEventWork* menu, u32 value0, u32 value1, u32 value2, u32 value3)
 {
     static const KWindowEntryDescriptor descriptors[4] = {
         {"ZIKAN    ", 3, NULL, 0, 0, 3000, 0, NULL},
@@ -9205,7 +9439,7 @@ u32 FUN_00386680(EvtEventWork* menu, u32 value0, u32 value1, u32 value2, u32 val
     u32 window;
     window = FUN_001a3ae0(menu->slots.parentWindow, 0xbe, 0x100);
     FUN_001a3dc0(window, descriptors, 4);
-    func_001a3bf0(window, 1);
+    sdkLboxSetRequest(window, 1);
     menu->value16c = 0xd;
     field = (u32*)FUN_001a41b0(window, 0);
     *field = value0;
@@ -9220,7 +9454,7 @@ u32 FUN_00386680(EvtEventWork* menu, u32 value0, u32 value1, u32 value2, u32 val
 
 
 // FUN_00386780
-u32 FUN_00386780(EvtEventWork* menu, u32 value0, u32 value1, u32 value2)
+u32 evtMenuOpenUnitAlphaWindow(EvtEventWork* menu, u32 value0, u32 value1, u32 value2)
 {
     static const KWindowEntryDescriptor descriptors[3] = {
         {"LENGTH       ", 3, NULL, 0, 0, 3000, 0, NULL},
@@ -9231,7 +9465,7 @@ u32 FUN_00386780(EvtEventWork* menu, u32 value0, u32 value1, u32 value2)
     u32 window;
     window = FUN_001a3ae0(menu->slots.parentWindow, 0xbe, 0x100);
     FUN_001a3dc0(window, descriptors, 3);
-    func_001a3bf0(window, 1);
+    sdkLboxSetRequest(window, 1);
     menu->value16c = 0xe;
     field = (u32*)FUN_001a41b0(window, 0);
     *field = value0;
@@ -9244,7 +9478,7 @@ u32 FUN_00386780(EvtEventWork* menu, u32 value0, u32 value1, u32 value2)
 
 
 // FUN_00386860
-u32 FUN_00386860(EvtEventWork* menu, u32 value0, u32 value1, u32 value2)
+u32 evtMenuOpenEffectAlphaWindow(EvtEventWork* menu, u32 value0, u32 value1, u32 value2)
 {
     static const KWindowEntryDescriptor descriptors[3] = {
         {"BANKNO   ", 3, NULL, 0, 0, 16, 0, NULL},
@@ -9255,7 +9489,7 @@ u32 FUN_00386860(EvtEventWork* menu, u32 value0, u32 value1, u32 value2)
     u32 window;
     window = FUN_001a3ae0(menu->slots.parentWindow, 0xbe, 0x100);
     FUN_001a3dc0(window, descriptors, 3);
-    func_001a3bf0(window, 1);
+    sdkLboxSetRequest(window, 1);
     menu->value16c = 0xf;
     field = (u32*)FUN_001a41b0(window, 0);
     *field = value0;
@@ -9268,7 +9502,7 @@ u32 FUN_00386860(EvtEventWork* menu, u32 value0, u32 value1, u32 value2)
 
 
 // FUN_00386940
-u32 FUN_00386940(EvtEventWork* menu, int value0, f32 value1)
+u32 evtMenuOpenUnitScaleWindow(EvtEventWork* menu, int value0, f32 value1)
 {
     static const KWindowEntryDescriptor descriptors[2] = {
         {"LENGTH   ", 3, NULL, 0, 0, 3000, 0, NULL},
@@ -9278,18 +9512,18 @@ u32 FUN_00386940(EvtEventWork* menu, int value0, f32 value1)
     u32 window;
     window = FUN_001a3ae0(menu->slots.parentWindow, 0xbe, 0x100);
     FUN_001a3dc0(window, descriptors, 2);
-    func_001a3bf0(window, 1);
+    sdkLboxSetRequest(window, 1);
     menu->value16c = 0x10;
     field = (u32*)FUN_001a41b0(window, 0);
     *field = value0;
-    field = (u32*)func_001a42f0(window, 1);
+    field = (u32*)sdkLboxGetFloatValuePtr(window, 1);
     *(f32*)field = value1;
     return window;
 }
 
 
 // FUN_00386A00
-u32 FUN_00386a00(EvtEventWork* menu, u32 value0)
+u32 evtMenuOpenSpuFileWindow(EvtEventWork* menu, u32 value0)
 {
     static const KWindowEntryDescriptor descriptors[1] = {
         {"EVENT SPUFILE LOAD", 2, NULL, 0, 0, 1, 0, NULL},
@@ -9298,7 +9532,7 @@ u32 FUN_00386a00(EvtEventWork* menu, u32 value0)
     u32 window;
     window = FUN_001a3ae0(menu->slots.parentWindow, 0xbe, 0x100);
     FUN_001a3dc0(window, descriptors, 1);
-    func_001a3bf0(window, 1);
+    sdkLboxSetRequest(window, 1);
     menu->value16c = 0x11;
     field = (u32*)FUN_001a41b0(window, 0);
     *field = value0;

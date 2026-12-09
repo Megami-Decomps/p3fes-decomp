@@ -148,7 +148,7 @@ void* comuTimerStepStartInvitation(KwlnTask* task)
         }
         break;
     case 3:
-        if (FUN_0038d6f0(0) == 0) {
+        if (evtGetCutFlag(0) == 0) {
             K_ASSERT(FUN_003c30b0() != 0, 0x1a9);
             return KWLNTASK_STOP;
         }
@@ -420,7 +420,7 @@ u32 FUN_003bffa0(u32* eventId, u32* argument1, u32* argument2)
     if (matchCount > 0) {
         s32 choice = eligible[FUN_00395200(matchCount)];
         u32 argument = randomA[choice].argument;
-        if (FUN_00395230(20) == 1) {
+        if (mtMiscRandomPercentBelow(20) == 1) {
             *eventId = 0x322;
             *argument1 = 1;
             *argument2 = argument;
@@ -448,7 +448,7 @@ u32 FUN_003bffa0(u32* eventId, u32* argument1, u32* argument2)
         if (secondaryCount > 0) {
             s32 choice = eligible[FUN_00395200(secondaryCount)];
             u32 argument = randomB[choice].argument;
-            if (FUN_00395230(20) == 1) {
+            if (mtMiscRandomPercentBelow(20) == 1) {
                 *eventId = 0x323;
                 *argument1 = 1;
                 *argument2 = argument;
@@ -634,7 +634,7 @@ void* FUN_003c09a0(KwlnTask* task)
         break;
     case 2:
         if (ComuAdminiSeqDone() == 1) {
-            if (FUN_0038d6f0(0) == 0) {
+            if (evtGetCutFlag(0) == 0) {
                 return KWLNTASK_STOP;
             }
             ComuTimerWork_Reset(work);
@@ -932,7 +932,7 @@ void* FUN_003c1440(KwlnTask* task)
         break;
     case 2:
         if (ComuAdminiSeqDone() == 1) {
-            if (FUN_0038d6f0(0) == 0) {
+            if (evtGetCutFlag(0) == 0) {
                 FUN_001728d0(&DAT_0095b750);
                 ComuTimerWork_Reset(work);
                 return FUN_003bf370;
@@ -1187,7 +1187,7 @@ void* comuTimerUpdateRevMailSeqTask(KwlnTask* task)
         if (H_Cdvd_IsFileLoaded(work->fileHandle) == 1) {
             u32 fileSize;
             BmdHeader* data = H_Cdvd_CacheFindFile("event/sys/revmail.bmd", &fileSize);
-            func_0039ec70(window, data);
+            evtMessageWindowOpenType0(window, data);
             work->state = 3;
         }
         break;
@@ -1196,7 +1196,7 @@ void* comuTimerUpdateRevMailSeqTask(KwlnTask* task)
         work->state = 4;
         break;
     case 4:
-        FUN_0039f210(window, 3, -1, -1);
+        evtMessageWindowRequest(window, 3, -1, -1);
         work->state = 5;
         break;
     case 5:
@@ -1232,11 +1232,11 @@ void* comuTimerUpdateRevMailSeqTask(KwlnTask* task)
         const char* personaName;
 
         name = comuGetLinkShortName(work->socialLinks[work->mailIdx]);
-        FUN_0039ef30(window, 0, name);
+        evtMessageWindowSetTextArg(window, 0, name);
         arcana = datGetSocialLinkArcana(work->socialLinks[work->mailIdx]);
         personaName = datCalcGetArcanaName(arcana);
-        FUN_0039ef30(window, 1, personaName);
-        FUN_0039f210(window, 0, -1, -1);
+        evtMessageWindowSetTextArg(window, 1, personaName);
+        evtMessageWindowRequest(window, 0, -1, -1);
         work->state = 10;
         break;
     }
@@ -1247,7 +1247,7 @@ void* comuTimerUpdateRevMailSeqTask(KwlnTask* task)
         break;
     case 11: {
         s32 message = work->socialLinks[work->mailIdx] + 5;
-        FUN_0039f210(window, message, -1, -1);
+        evtMessageWindowRequest(window, message, -1, -1);
         work->state = 12;
         break;
     }
@@ -1264,7 +1264,7 @@ void* comuTimerUpdateRevMailSeqTask(KwlnTask* task)
         }
         break;
     case 13:
-        FUN_0039f210(window, 1, -1, -1);
+        evtMessageWindowRequest(window, 1, -1, -1);
         work->state = 14;
         break;
     case 14:
@@ -1273,7 +1273,7 @@ void* comuTimerUpdateRevMailSeqTask(KwlnTask* task)
         }
         break;
     case 15:
-        work->taskHandle = FUN_003a2090(task, work->socialLinks[work->mailIdx], 2, work->sceneResourceId);
+        work->taskHandle = evtCardEffectCreateTask(task, work->socialLinks[work->mailIdx], 2, work->sceneResourceId);
         work->state = 16;
         break;
     case 16:
@@ -1298,7 +1298,7 @@ void* comuTimerUpdateRevMailSeqTask(KwlnTask* task)
     case 21:
         return KWLNTASK_STOP;
     }
-    FUN_0039f410(window);
+    evtMessageWindowUpdate(window);
     return KWLNTASK_CONTINUE;
 }
 // FUN_003C22F0
@@ -1311,7 +1311,7 @@ void comuTimerDestroyRevMailSeqTask(KwlnTask* task)
         H_Cdvd_Destroy(work->fileHandle);
         work->fileHandle = 0;
     }
-    FUN_0039ee80(&work->msgWindow);
+    evtMessageWindowClose(&work->msgWindow);
     RwFree(work);
 }
 // FUN_003C2350

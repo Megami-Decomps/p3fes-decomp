@@ -36,7 +36,7 @@ extern void func_0016e7a0(s16 socialLink, s16 day);
 extern void FUN_00172890(void);
 extern void FUN_00172b20(void);
 extern s32 FUN_00172750(const ComuSasoiPrompt* prompt);
-extern u32 FUN_0038d6f0(s32 index);
+extern u32 evtGetCutFlag(s32 index);
 extern void FUN_001727e0(void);
 extern void FUN_001725a0(s32 socialLink);
 extern void datSetSocialLinkReversedFlag(s32 socialLink, s32 enabled);
@@ -256,7 +256,7 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
                 case 0:
                     if (FUN_00172750(&record->prompts[1]) == 1)
                     {
-                        s32 mode = FUN_0038d6f0(9);
+                        s32 mode = evtGetCutFlag(9);
 
                         if (mode == 0)
                         {
@@ -334,7 +334,7 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
                     {
                         K_Assert(__FILE__, 0x199);
                     }
-                    if (FUN_0038d6f0(8) == 0)
+                    if (evtGetCutFlag(8) == 0)
                     {
                         record->step = 1;
                     }
@@ -369,9 +369,9 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
             {
                 FUN_00172200(datGetActiveSocialLink(), 0);
             }
-            if (FUN_0038d6f0(7) == 0 || FUN_0038d6f0(7) == 2)
+            if (evtGetCutFlag(7) == 0 || evtGetCutFlag(7) == 2)
             {
-                if (FUN_0038d6f0(7) == 2)
+                if (evtGetCutFlag(7) == 2)
                 {
                     if (FUN_00172c50(&activeLink) == 0)
                     {
