@@ -100,6 +100,16 @@ extern RwV3d* func_004c6ca0(RwV3d* out, const RwV3d* in,
                             u32 count, const RwMatrix* matrix);
 
 
+/* FldFrameMovePoint::kind: what the collision mover does at a queued point (K_FldFrame_UpdateCollisMoverTask; w4-kfld, reviewed).
+ * Kinds 3, 4 and 5 stay numbers: 3 is queued by FldFrame_ResolveSphereMove for a follower the hero walks into and K_FldFrame_ClearMovePoints keeps a queue
+ * whose first point is 3 or 4 (the review: the role "a queue that survives a clear" is visible, a name for it would be a guess); 4 also behaves
+ * like WAIT in state 1; 5 skips the idle set-up; nothing in the tree creates 4 or 5. */
+typedef enum FldFrameMovePointKind
+{
+    FLDFRAME_MOVEPOINT_WALK = 0, /* K_FldFrame_AddMovePoint (pathMode 0) and the pending-point copy: the mover walks to the point */
+    FLDFRAME_MOVEPOINT_WAIT = 1, /* K_FldFrame_AddWaitPoint; state 5: idle animation for `duration` frames (the enemy wander code queues it with waitMin..waitMax) */
+    FLDFRAME_MOVEPOINT_TURN = 2  /* medium: K_FldFrame_AddTurnPoint (position, duration): states 6 / 7 aim at it over `duration` frames; used to look at the hero / a target */
+} FldFrameMovePointKind;
 typedef struct FldFrameMovePoint
 {
     u32 kind;
@@ -3116,7 +3126,7 @@ void* K_FldFrame_UpdateCollisMoverTask(KwlnTask* task)
     case 1:
         if (work->pointCount > 0 || work->pendingPointCount > 0)
         {
-            if (work->points[0].kind == 1 || work->points[0].kind == 4)
+            if (work->points[0].kind == FLDFRAME_MOVEPOINT_WAIT || work->points[0].kind == 4)
             {
                 if (RESRC_GET_ID(work->resource->base.resTypeId) < 100)
                 {
@@ -3131,7 +3141,7 @@ void* K_FldFrame_UpdateCollisMoverTask(KwlnTask* task)
                 work->frameCount = (s32)work->points[0].duration;
                 work->state = 5;
             }
-            else if (work->points[0].kind == 2)
+            else if (work->points[0].kind == FLDFRAME_MOVEPOINT_TURN)
             {
                 if (RESRC_GET_ID(work->resource->base.resTypeId) < 100)
                 {
@@ -3196,7 +3206,7 @@ void* K_FldFrame_UpdateCollisMoverTask(KwlnTask* task)
                     {
                         work->points[work->pointCount].position = work->pendingPoints[i].position;
                         work->points[work->pointCount].duration = work->pendingPoints[i].duration;
-                        work->points[work->pointCount].kind = 0;
+                        work->points[work->pointCount].kind = FLDFRAME_MOVEPOINT_WALK;
                         work->pointCount++;
                     }
                     work->pendingPointCount = 0;
@@ -3209,7 +3219,7 @@ void* K_FldFrame_UpdateCollisMoverTask(KwlnTask* task)
                     index = work->pointCount - 1;
                     while (index >= 0)
                     {
-                        if (work->points[index].kind == 0)
+                        if (work->points[index].kind == FLDFRAME_MOVEPOINT_WALK)
                         {
                             break;
                         }
@@ -3238,7 +3248,7 @@ void* K_FldFrame_UpdateCollisMoverTask(KwlnTask* task)
                 {
                     FUN_0048d480(curve, 10, (f32)k * step, &work->points[work->pointCount].position, NULL);
                     work->points[work->pointCount].duration = work->pendingPoints[work->pendingPointCount / 4].duration;
-                    work->points[work->pointCount].kind = 0;
+                    work->points[work->pointCount].kind = FLDFRAME_MOVEPOINT_WALK;
                     if ((work->flags & 0x80000000) != 0)
                     {
                         debugColor = sMoverDebugColor;
@@ -3343,11 +3353,11 @@ void* K_FldFrame_UpdateCollisMoverTask(KwlnTask* task)
         if (--work->frameCount < 0)
         {
             K_FldFrame_PopMovePoint(task);
-            if (work->points[0].kind == 1 || work->points[0].kind == 4)
+            if (work->points[0].kind == FLDFRAME_MOVEPOINT_WAIT || work->points[0].kind == 4)
             {
                 work->state = 1;
             }
-            else if (work->points[0].kind == 2)
+            else if (work->points[0].kind == FLDFRAME_MOVEPOINT_TURN)
             {
                 work->state = 1;
             }
@@ -3519,7 +3529,7 @@ u32 K_FldFrame_AddMovePoint(KwlnTask* task, const RwV3d* position, f32 duration)
                 work->points[work->pointCount].position = *position;
             }
             work->points[work->pointCount].duration = duration;
-            work->points[work->pointCount].kind = 0;
+            work->points[work->pointCount].kind = FLDFRAME_MOVEPOINT_WALK;
             if ((work->flags & 0x80000000) != 0)
             {
                 debugColor = sDebugSphereColor;
@@ -3612,11 +3622,11 @@ u32 K_FldFrame_AddWaitPoint(KwlnTask* task, s32 duration)
     if (work->pointCount < 47)
     {
         if (work->pointCount > 0 &&
-            work->points[work->pointCount - 1].kind == 1)
+            work->points[work->pointCount - 1].kind == FLDFRAME_MOVEPOINT_WAIT)
         {
             return false;
         }
-        work->points[work->pointCount].kind = 1;
+        work->points[work->pointCount].kind = FLDFRAME_MOVEPOINT_WAIT;
         work->points[work->pointCount].duration = (f32)duration;
         work->pointCount++;
         return true;
@@ -3632,7 +3642,7 @@ u32 K_FldFrame_AddTurnPoint(KwlnTask* task, const RwV3d* position, s32 duration)
     work = (FldFrameMoveWork*)task->workData;
     if (work->pointCount < 47)
     {
-        work->points[work->pointCount].kind = 2;
+        work->points[work->pointCount].kind = FLDFRAME_MOVEPOINT_TURN;
         work->points[work->pointCount].position = *position;
         work->points[work->pointCount].duration = (f32)duration;
         work->pointCount++;

@@ -112,7 +112,7 @@ void gmRootUpdate()
                 }
                 if (!(work->flags & GMROOT_FLAG_UNK4))
                 {
-                    if (datGetFlag(0x1413) != 0)
+                    if (datGetFlag(FLG_EVENT_GAMEOVER_CHOICE) != 0)
                     {
                         gmRootStartCalendarTask();
                         return;

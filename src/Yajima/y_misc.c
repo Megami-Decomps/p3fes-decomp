@@ -279,7 +279,7 @@ u32 Y_Misc_ScrCmd_CALL_LMAP(void)
 
     seqData[0] = scrGetIntPara(0);
     func_00109f60(4, 0);
-    adminiChangeSeq(4, seqData, 5, 0);
+    adminiChangeSeq(ADMINI_SEQ_MAP, seqData, 5, 0);
     return 1;
 }
 
@@ -567,7 +567,7 @@ s32 Y_Misc_ScrCmd_PARTY_TALK_ASK_HEAL(void)
             {
                 RwV3d point = K_FldFrame_CtlGetPos(gFldUnitsPc[m].resrc->collisCtlTask);
 
-                K_FldFrame_QueueEplSound(K_Field_Get()->effectSoundTask, 6, &point, 3, 1);
+                K_FldFrame_QueueEplSound(K_Field_Get()->effectSoundTask, FLDBATTLEEFFECT_F_KAIFKU, &point, 3, 1);
             }
             datSetAuxData(0, count);
         }
@@ -2077,7 +2077,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
                 if (work->unk_b0b == K_FldFrame_CtlGetXGrid(gFldUnitsPc[0].resrc->collisCtlTask) && work->unk_b0c == K_FldFrame_CtlGetZGrid(gFldUnitsPc[0].resrc->collisCtlTask)) {
                     DAT_007ce6c4 = 1;
                     DAT_007ce6d8 = 1;
-                } else if (K_Field_Get()->dungeonCells[K_FldFrame_CtlGetZGrid(gFldUnitsPc[0].resrc->collisCtlTask)][K_FldFrame_CtlGetXGrid(gFldUnitsPc[0].resrc->collisCtlTask)].patternId == 8) {
+                } else if (K_Field_Get()->dungeonCells[K_FldFrame_CtlGetZGrid(gFldUnitsPc[0].resrc->collisCtlTask)][K_FldFrame_CtlGetXGrid(gFldUnitsPc[0].resrc->collisCtlTask)].patternId == DUNGEON_CELL_PATTERN_STAIRS_BLOCK) {
                     DAT_007ce6c4 = 1;
                     DAT_007ce6d8 = 1;
                 }
@@ -2149,7 +2149,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
                     Y_Misc_DrawSmapMarkers(task, column, row, x, y);
                     Y_Misc_DrawSmapObjects(task, column, row, x, y);
                     Y_Misc_DrawSmapTeleportMarker(task, column, row, x, y);
-                    if (DAT_007ce6c4 == 1 && K_Field_Get()->dungeonCells[row][column].patternId == 8 && K_Field_Get()->dungeonCells[row][column].placed == 1) {
+                    if (DAT_007ce6c4 == 1 && K_Field_Get()->dungeonCells[row][column].patternId == DUNGEON_CELL_PATTERN_STAIRS_BLOCK && K_Field_Get()->dungeonCells[row][column].placed == 1) {
                         FUN_00430270(&tint, work->markTask);
                         if (work->useFixedPosition == 0) {
                             mark.x = (work->scroll.x + (f32)(work->scale * x) + FUN_00429ef0((f32)work->scale, 0) - FUN_0042a3f0((f32)work->scale, &work->startPos) - (f32)(work->scale * 2)) + (f32)(work->scale / 2) - 6.0f;
@@ -2455,7 +2455,7 @@ void Y_Misc_RevealSmapCells(KwlnTask *task, s32 slot, s8 column, s8 row)
     } else {
         sSmapMarkedCells[index] = 1;
     }
-    if (K_Field_Get()->dungeonCells[row][column].connections & 8) {
+    if (K_Field_Get()->dungeonCells[row][column].connections & DUNGEON_CELL_OPEN_RIGHT) {
         index = Y_Misc_GetSmapRoomAnchor(column + 1, row) & 0xff;
         if (index == 0) {
             sSmapMarkedCells[row * 0x10 + column + 1] = 1;
@@ -2463,7 +2463,7 @@ void Y_Misc_RevealSmapCells(KwlnTask *task, s32 slot, s8 column, s8 row)
             sSmapMarkedCells[index] = 1;
         }
     }
-    if (K_Field_Get()->dungeonCells[row][column].connections & 2) {
+    if (K_Field_Get()->dungeonCells[row][column].connections & DUNGEON_CELL_OPEN_LEFT) {
         index = Y_Misc_GetSmapRoomAnchor(column - 1, row) & 0xff;
         if (index == 0) {
             sSmapMarkedCells[row * 0x10 + column - 1] = 1;
@@ -2471,7 +2471,7 @@ void Y_Misc_RevealSmapCells(KwlnTask *task, s32 slot, s8 column, s8 row)
             sSmapMarkedCells[index] = 1;
         }
     }
-    if (K_Field_Get()->dungeonCells[row][column].connections & 1) {
+    if (K_Field_Get()->dungeonCells[row][column].connections & DUNGEON_CELL_OPEN_UP) {
         index = Y_Misc_GetSmapRoomAnchor(column, row - 1) & 0xff;
         if (index == 0) {
             sSmapMarkedCells[(row - 1) * 0x10 + column] = 1;
@@ -2479,7 +2479,7 @@ void Y_Misc_RevealSmapCells(KwlnTask *task, s32 slot, s8 column, s8 row)
             sSmapMarkedCells[index] = 1;
         }
     }
-    if (K_Field_Get()->dungeonCells[row][column].connections & 4) {
+    if (K_Field_Get()->dungeonCells[row][column].connections & DUNGEON_CELL_OPEN_DOWN) {
         index = Y_Misc_GetSmapRoomAnchor(column, row + 1) & 0xff;
         if (index == 0) {
             sSmapMarkedCells[(row + 1) * 0x10 + column] = 1;
@@ -2489,7 +2489,7 @@ void Y_Misc_RevealSmapCells(KwlnTask *task, s32 slot, s8 column, s8 row)
     }
     if ((s8)slot != 0) {
         if ((s8)FUN_00435260(slot) == 0) {
-            if (Y_Misc_GetUnitThinkMode(&gFldUnitsPc[(s8)slot]) != 1 && DAT_007ce6c8 == 0 &&
+            if (Y_Misc_GetUnitThinkMode(&gFldUnitsPc[(s8)slot]) != Y_FOLLOWER_MODE_FOLLOW && DAT_007ce6c8 == 0 &&
                 sSmapMarkedCells[work->unk_b09 * 0x10 + work->unk_b08] == 1) {
                 Y_StParts_RequestReportFindEscape(slot);
                 DAT_007ce6c8 = 1;
@@ -2498,13 +2498,13 @@ void Y_Misc_RevealSmapCells(KwlnTask *task, s32 slot, s8 column, s8 row)
                 if (work->unk_b0b == K_FldFrame_CtlGetXGrid(gFldUnitsPc[(s8)slot].resrc->collisCtlTask) &&
                     work->unk_b0c == K_FldFrame_CtlGetZGrid(gFldUnitsPc[(s8)slot].resrc->collisCtlTask)) {
                     if (FUN_0043c730(slot) == 1) {
-                        if (Y_Misc_GetUnitThinkMode(&gFldUnitsPc[(s8)slot]) != 1) {
+                        if (Y_Misc_GetUnitThinkMode(&gFldUnitsPc[(s8)slot]) != Y_FOLLOWER_MODE_FOLLOW) {
                             Y_StParts_RequestReportFindStair(slot);
                         }
                         DAT_007ce6c4 = 1;
                     }
                 } else if (K_Field_Get()->dungeonCells[K_FldFrame_CtlGetZGrid(gFldUnitsPc[(s8)slot].resrc->collisCtlTask)]
-                                                      [K_FldFrame_CtlGetXGrid(gFldUnitsPc[(s8)slot].resrc->collisCtlTask)].patternId == 8) {
+                                                      [K_FldFrame_CtlGetXGrid(gFldUnitsPc[(s8)slot].resrc->collisCtlTask)].patternId == DUNGEON_CELL_PATTERN_STAIRS_BLOCK) {
                     DAT_007ce6c4 = 1;
                 }
             }
@@ -3108,7 +3108,7 @@ void Y_Misc_DrawSmapEnemySymbols(KwlnTask *task, s16 column, s16 row, s32 x, s32
             }
             unit = &gFldUnitsEc[i];
             if (K_FldEvent_AreUnitsWithinDist(unit, &gFldUnitsPc[0], 2000.0f) == 1) {
-                if (unit->enemyKind == 4) {
+                if (unit->enemyKind == FLDENEMY_KIND_REAPER) {
                     pulse = sinf(sPartyPulseShadeRate * (f32)work->unk_9fc) * -100.0f + 100.0f;
                     work->unk_9fc++;
                     if (work->unk_9fc > 0x14) {
@@ -3410,7 +3410,7 @@ RwV3d FUN_0042fd80(KwlnTask *task)
     work = task->workData;
     for (row = 0; row < 0x10; row++) {
         for (column = 0; column < 0x10; column++) {
-            if (K_Field_Get()->dungeonCells[row][column].patternId == 8) {
+            if (K_Field_Get()->dungeonCells[row][column].patternId == DUNGEON_CELL_PATTERN_STAIRS_BLOCK) {
                 if (K_Field_Get()->dungeonCells[row][column].placed == 1) {
                     startColumn = column;
                     startRow = row;
@@ -3424,20 +3424,20 @@ RwV3d FUN_0042fd80(KwlnTask *task)
     work->startPos.y = (f32)startRow * 800.0f;
     for (x = startColumn; x < startColumn + 2; x++) {
         for (y = startRow; y < startRow + 2; y++) {
-            if ((K_Field_Get()->dungeonCells[y][x].connections & 1) != 0 &&
-                K_Field_Get()->dungeonCells[y - 1][x].patternId != 8) {
+            if ((K_Field_Get()->dungeonCells[y][x].connections & DUNGEON_CELL_OPEN_UP) != 0 &&
+                K_Field_Get()->dungeonCells[y - 1][x].patternId != DUNGEON_CELL_PATTERN_STAIRS_BLOCK) {
                 K_FldDungeon_GetCellMarkerPos(&position.x, x, y - 1);
             }
-            if ((K_Field_Get()->dungeonCells[y][x].connections & 2) != 0 &&
-                K_Field_Get()->dungeonCells[y][x - 1].patternId != 8) {
+            if ((K_Field_Get()->dungeonCells[y][x].connections & DUNGEON_CELL_OPEN_LEFT) != 0 &&
+                K_Field_Get()->dungeonCells[y][x - 1].patternId != DUNGEON_CELL_PATTERN_STAIRS_BLOCK) {
                 K_FldDungeon_GetCellMarkerPos(&position.x, x - 1, y);
             }
-            if ((K_Field_Get()->dungeonCells[y][x].connections & 4) != 0 &&
-                K_Field_Get()->dungeonCells[y + 1][x].patternId != 8) {
+            if ((K_Field_Get()->dungeonCells[y][x].connections & DUNGEON_CELL_OPEN_DOWN) != 0 &&
+                K_Field_Get()->dungeonCells[y + 1][x].patternId != DUNGEON_CELL_PATTERN_STAIRS_BLOCK) {
                 K_FldDungeon_GetCellMarkerPos(&position.x, x, y + 1);
             }
-            if ((K_Field_Get()->dungeonCells[y][x].connections & 8) != 0 &&
-                K_Field_Get()->dungeonCells[y][x + 1].patternId != 8) {
+            if ((K_Field_Get()->dungeonCells[y][x].connections & DUNGEON_CELL_OPEN_RIGHT) != 0 &&
+                K_Field_Get()->dungeonCells[y][x + 1].patternId != DUNGEON_CELL_PATTERN_STAIRS_BLOCK) {
                 K_FldDungeon_GetCellMarkerPos(&position.x, x + 1, y);
             }
         }
@@ -3828,7 +3828,7 @@ void* Y_Misc_UpdateNpcThinkProcTask(KwlnTask* task)
         return 0;
     }
     if ((u16)FUN_0043c910((char)work->unitIndex) <= 0) {
-        work->unk_01 = 6;
+        work->unk_01 = Y_FOLLOWER_MODE_INACTIVE;
         return 0;
     }
     if (work->scriptRequested == 1) {
@@ -3844,7 +3844,7 @@ void* Y_Misc_UpdateNpcThinkProcTask(KwlnTask* task)
         return 0;
     }
     switch (work->unk_01) {
-    case 0:
+    case Y_FOLLOWER_MODE_INIT:
         position = FUN_004311f0(K_FldFrame_CtlGetXGrid(gFldUnitsPc[0].resrc->collisCtlTask) & 0xff,
                                 K_FldFrame_CtlGetZGrid(gFldUnitsPc[0].resrc->collisCtlTask) & 0xff);
         work->position = position;
@@ -3853,36 +3853,36 @@ void* Y_Misc_UpdateNpcThinkProcTask(KwlnTask* task)
         work->savedX = work->mapX;
         work->savedY = work->mapY;
         if (gYFollowersDispersed == 0) {
-            FUN_0043c7a0(work->unk_04, 1);
+            FUN_0043c7a0(work->unk_04, Y_FOLLOWER_MODE_FOLLOW);
             work->dispersed = 0;
         } else if (gYFollowersDispersed == 1) {
-            FUN_0043c7a0(work->unk_04, 2);
+            FUN_0043c7a0(work->unk_04, Y_FOLLOWER_MODE_EXPLORE);
             work->dispersed = 1;
         } else if (gYFollowersDispersed == 2) {
-            FUN_0043c7a0(work->unk_04, 1);
+            FUN_0043c7a0(work->unk_04, Y_FOLLOWER_MODE_FOLLOW);
             work->dispersed = 0;
         }
         if (datUnitIsGenusDefeated(gFldUnitsPc[work->unitIndex].genusBase) == 1) {
-            FUN_0043c7a0(work->unk_04, 6);
+            FUN_0043c7a0(work->unk_04, Y_FOLLOWER_MODE_INACTIVE);
         }
         break;
-    case 1:
+    case Y_FOLLOWER_MODE_FOLLOW:
         Y_Misc_UpdateFollowerFollowMode(task);
         work->dispersed = 0;
         break;
-    case 2:
+    case Y_FOLLOWER_MODE_EXPLORE:
         Y_Misc_UpdateFollowerExploreMode(task);
         work->dispersed = 1;
         break;
-    case 5:
+    case Y_FOLLOWER_MODE_SOLO_BATTLE:
         Y_Misc_UpdateFollowerSoloBattleMode(task);
         break;
-    case 6:
+    case Y_FOLLOWER_MODE_INACTIVE:
         if (datUnitIsGenusDefeated(gFldUnitsPc[work->unitIndex].genusBase) == 0) {
             if (gYFollowersDispersed == 0) {
-                FUN_0043c7a0(work->unk_04, 1);
+                FUN_0043c7a0(work->unk_04, Y_FOLLOWER_MODE_FOLLOW);
             } else {
-                FUN_0043c7a0(work->unk_04, 2);
+                FUN_0043c7a0(work->unk_04, Y_FOLLOWER_MODE_EXPLORE);
             }
         }
         break;
@@ -3919,7 +3919,7 @@ KwlnTask* Y_Misc_CreateNpcThinkProcTask(KwlnTask* parent, s8 slot, FldUnit* fiel
     work->state = 0;
     work->followState = 0;
     work->exploreState = 0;
-    work->unk_01 = 0;
+    work->unk_01 = Y_FOLLOWER_MODE_INIT;
     work->unitIndex = slot;
     work->body = fieldUnit;
     switch (slot) {
@@ -3933,7 +3933,7 @@ KwlnTask* Y_Misc_CreateNpcThinkProcTask(KwlnTask* parent, s8 slot, FldUnit* fiel
         work->phase = 2;
         break;
     }
-    work->direction = 1;
+    work->direction = Y_DIR_UP;
     work->unk_107 = 0;
     work->unk_108 = 0;
     work->dispersed = 0;
@@ -4020,92 +4020,92 @@ u32 Y_Misc_PickFollowerDirectionLeftHand(KwlnTask *task)
 
     work = task->workData;
     switch (work->direction) {
-    case 1:
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 2) != 0) {
+    case Y_DIR_UP:
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_LEFT) != 0) {
             work->savedX -= 1;
             FUN_004332f0(task);
-            return 2;
+            return Y_DIR_LEFT;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 1) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_UP) != 0) {
             work->savedY -= 1;
             FUN_004332f0(task);
-            return 1;
+            return Y_DIR_UP;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 8) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_RIGHT) != 0) {
             work->savedX += 1;
             FUN_004332f0(task);
-            return 4;
+            return Y_DIR_RIGHT;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 4) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_DOWN) != 0) {
             work->savedY += 1;
             FUN_004332f0(task);
-            return 3;
+            return Y_DIR_DOWN;
         }
         break;
-    case 2:
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 4) != 0) {
+    case Y_DIR_LEFT:
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_DOWN) != 0) {
             work->savedY += 1;
             FUN_004332f0(task);
-            return 3;
+            return Y_DIR_DOWN;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 2) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_LEFT) != 0) {
             work->savedX -= 1;
             FUN_004332f0(task);
-            return 2;
+            return Y_DIR_LEFT;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 1) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_UP) != 0) {
             work->savedY -= 1;
             FUN_004332f0(task);
-            return 1;
+            return Y_DIR_UP;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 8) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_RIGHT) != 0) {
             work->savedX += 1;
             FUN_004332f0(task);
-            return 4;
+            return Y_DIR_RIGHT;
         }
         break;
-    case 3:
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 8) != 0) {
+    case Y_DIR_DOWN:
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_RIGHT) != 0) {
             work->savedX += 1;
             FUN_004332f0(task);
-            return 4;
+            return Y_DIR_RIGHT;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 4) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_DOWN) != 0) {
             work->savedY += 1;
             FUN_004332f0(task);
-            return 3;
+            return Y_DIR_DOWN;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 2) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_LEFT) != 0) {
             work->savedX -= 1;
             FUN_004332f0(task);
-            return 2;
+            return Y_DIR_LEFT;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 1) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_UP) != 0) {
             work->savedY -= 1;
             FUN_004332f0(task);
-            return 1;
+            return Y_DIR_UP;
         }
         break;
-    case 4:
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 1) != 0) {
+    case Y_DIR_RIGHT:
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_UP) != 0) {
             work->savedY -= 1;
             FUN_004332f0(task);
-            return 1;
+            return Y_DIR_UP;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 8) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_RIGHT) != 0) {
             work->savedX += 1;
             FUN_004332f0(task);
-            return 4;
+            return Y_DIR_RIGHT;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 4) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_DOWN) != 0) {
             work->savedY += 1;
             FUN_004332f0(task);
-            return 3;
+            return Y_DIR_DOWN;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 2) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_LEFT) != 0) {
             work->savedX -= 1;
             FUN_004332f0(task);
-            return 2;
+            return Y_DIR_LEFT;
         }
         break;
     }
@@ -4120,92 +4120,92 @@ u32 Y_Misc_PickFollowerDirectionRightHand(KwlnTask *task)
 
     work = task->workData;
     switch (work->direction) {
-    case 1:
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 8) != 0) {
+    case Y_DIR_UP:
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_RIGHT) != 0) {
             work->savedX += 1;
             FUN_004332f0(task);
-            return 4;
+            return Y_DIR_RIGHT;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 1) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_UP) != 0) {
             work->savedY -= 1;
             FUN_004332f0(task);
-            return 1;
+            return Y_DIR_UP;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 2) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_LEFT) != 0) {
             work->savedX -= 1;
             FUN_004332f0(task);
-            return 2;
+            return Y_DIR_LEFT;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 4) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_DOWN) != 0) {
             work->savedY += 1;
             FUN_004332f0(task);
-            return 3;
+            return Y_DIR_DOWN;
         }
         break;
-    case 2:
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 1) != 0) {
+    case Y_DIR_LEFT:
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_UP) != 0) {
             work->savedY -= 1;
             FUN_004332f0(task);
-            return 1;
+            return Y_DIR_UP;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 2) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_LEFT) != 0) {
             work->savedX -= 1;
             FUN_004332f0(task);
-            return 2;
+            return Y_DIR_LEFT;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 4) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_DOWN) != 0) {
             work->savedY += 1;
             FUN_004332f0(task);
-            return 3;
+            return Y_DIR_DOWN;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 8) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_RIGHT) != 0) {
             work->savedX += 1;
             FUN_004332f0(task);
-            return 4;
+            return Y_DIR_RIGHT;
         }
         break;
-    case 3:
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 2) != 0) {
+    case Y_DIR_DOWN:
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_LEFT) != 0) {
             work->savedX -= 1;
             FUN_004332f0(task);
-            return 2;
+            return Y_DIR_LEFT;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 4) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_DOWN) != 0) {
             work->savedY += 1;
             FUN_004332f0(task);
-            return 3;
+            return Y_DIR_DOWN;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 8) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_RIGHT) != 0) {
             work->savedX += 1;
             FUN_004332f0(task);
-            return 4;
+            return Y_DIR_RIGHT;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 1) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_UP) != 0) {
             work->savedY -= 1;
             FUN_004332f0(task);
-            return 1;
+            return Y_DIR_UP;
         }
         break;
-    case 4:
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 4) != 0) {
+    case Y_DIR_RIGHT:
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_DOWN) != 0) {
             work->savedY += 1;
             FUN_004332f0(task);
-            return 3;
+            return Y_DIR_DOWN;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 8) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_RIGHT) != 0) {
             work->savedX += 1;
             FUN_004332f0(task);
-            return 4;
+            return Y_DIR_RIGHT;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 1) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_UP) != 0) {
             work->savedY -= 1;
             FUN_004332f0(task);
-            return 1;
+            return Y_DIR_UP;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 2) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_LEFT) != 0) {
             work->savedX -= 1;
             FUN_004332f0(task);
-            return 2;
+            return Y_DIR_LEFT;
         }
         break;
     }
@@ -4221,92 +4221,92 @@ u32 Y_Misc_PickFollowerDirectionStraightThenRight(KwlnTask *task)
 
     work = task->workData;
     switch (work->direction) {
-    case 1:
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 1) != 0) {
+    case Y_DIR_UP:
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_UP) != 0) {
             work->savedY -= 1;
             FUN_004333d0(task);
-            return 1;
+            return Y_DIR_UP;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 8) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_RIGHT) != 0) {
             work->savedX += 1;
             FUN_004333d0(task);
-            return 4;
+            return Y_DIR_RIGHT;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 2) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_LEFT) != 0) {
             work->savedX -= 1;
             FUN_004333d0(task);
-            return 2;
+            return Y_DIR_LEFT;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 4) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_DOWN) != 0) {
             work->savedY += 1;
             FUN_004333d0(task);
-            return 3;
+            return Y_DIR_DOWN;
         }
         break;
-    case 2:
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 2) != 0) {
+    case Y_DIR_LEFT:
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_LEFT) != 0) {
             work->savedX -= 1;
             FUN_004333d0(task);
-            return 2;
+            return Y_DIR_LEFT;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 1) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_UP) != 0) {
             work->savedY -= 1;
             FUN_004333d0(task);
-            return 1;
+            return Y_DIR_UP;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 4) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_DOWN) != 0) {
             work->savedY += 1;
             FUN_004333d0(task);
-            return 3;
+            return Y_DIR_DOWN;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 8) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_RIGHT) != 0) {
             work->savedX += 1;
             FUN_004333d0(task);
-            return 4;
+            return Y_DIR_RIGHT;
         }
         break;
-    case 3:
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 4) != 0) {
+    case Y_DIR_DOWN:
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_DOWN) != 0) {
             work->savedY += 1;
             FUN_004333d0(task);
-            return 3;
+            return Y_DIR_DOWN;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 2) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_LEFT) != 0) {
             work->savedX -= 1;
             FUN_004333d0(task);
-            return 2;
+            return Y_DIR_LEFT;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 8) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_RIGHT) != 0) {
             work->savedX += 1;
             FUN_004333d0(task);
-            return 4;
+            return Y_DIR_RIGHT;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 1) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_UP) != 0) {
             work->savedY -= 1;
             FUN_004333d0(task);
-            return 1;
+            return Y_DIR_UP;
         }
         break;
-    case 4:
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 8) != 0) {
+    case Y_DIR_RIGHT:
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_RIGHT) != 0) {
             work->savedX += 1;
             FUN_004333d0(task);
-            return 4;
+            return Y_DIR_RIGHT;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 4) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_DOWN) != 0) {
             work->savedY += 1;
             FUN_004333d0(task);
-            return 3;
+            return Y_DIR_DOWN;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 1) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_UP) != 0) {
             work->savedY -= 1;
             FUN_004333d0(task);
-            return 1;
+            return Y_DIR_UP;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 2) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_LEFT) != 0) {
             work->savedX -= 1;
             FUN_004333d0(task);
-            return 2;
+            return Y_DIR_LEFT;
         }
         break;
     }
@@ -4322,92 +4322,92 @@ u32 FUN_00432bb0(KwlnTask *task)
 
     work = task->workData;
     switch (work->direction) {
-    case 1:
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 1) != 0) {
+    case Y_DIR_UP:
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_UP) != 0) {
             work->savedY -= 1;
             FUN_004333d0(task);
-            return 1;
+            return Y_DIR_UP;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 2) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_LEFT) != 0) {
             work->savedX -= 1;
             FUN_004333d0(task);
-            return 2;
+            return Y_DIR_LEFT;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 8) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_RIGHT) != 0) {
             work->savedX += 1;
             FUN_004333d0(task);
-            return 4;
+            return Y_DIR_RIGHT;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 4) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_DOWN) != 0) {
             work->savedY += 1;
             FUN_004333d0(task);
-            return 3;
+            return Y_DIR_DOWN;
         }
         break;
-    case 2:
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 2) != 0) {
+    case Y_DIR_LEFT:
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_LEFT) != 0) {
             work->savedX -= 1;
             FUN_004333d0(task);
-            return 2;
+            return Y_DIR_LEFT;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 4) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_DOWN) != 0) {
             work->savedY += 1;
             FUN_004333d0(task);
-            return 3;
+            return Y_DIR_DOWN;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 1) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_UP) != 0) {
             work->savedY -= 1;
             FUN_004333d0(task);
-            return 1;
+            return Y_DIR_UP;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 8) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_RIGHT) != 0) {
             work->savedX += 1;
             FUN_004333d0(task);
-            return 4;
+            return Y_DIR_RIGHT;
         }
         break;
-    case 3:
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 4) != 0) {
+    case Y_DIR_DOWN:
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_DOWN) != 0) {
             work->savedY += 1;
             FUN_004333d0(task);
-            return 3;
+            return Y_DIR_DOWN;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 8) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_RIGHT) != 0) {
             work->savedX += 1;
             FUN_004333d0(task);
-            return 4;
+            return Y_DIR_RIGHT;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 2) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_LEFT) != 0) {
             work->savedX -= 1;
             FUN_004333d0(task);
-            return 2;
+            return Y_DIR_LEFT;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 1) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_UP) != 0) {
             work->savedY -= 1;
             FUN_004333d0(task);
-            return 1;
+            return Y_DIR_UP;
         }
         break;
-    case 4:
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 8) != 0) {
+    case Y_DIR_RIGHT:
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_RIGHT) != 0) {
             work->savedX += 1;
             FUN_004333d0(task);
-            return 4;
+            return Y_DIR_RIGHT;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 1) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_UP) != 0) {
             work->savedY -= 1;
             FUN_004333d0(task);
-            return 1;
+            return Y_DIR_UP;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 4) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_DOWN) != 0) {
             work->savedY += 1;
             FUN_004333d0(task);
-            return 3;
+            return Y_DIR_DOWN;
         }
-        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 2) != 0) {
+        if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_LEFT) != 0) {
             work->savedX -= 1;
             FUN_004333d0(task);
-            return 2;
+            return Y_DIR_LEFT;
         }
         break;
     }
@@ -4432,28 +4432,28 @@ u32 Y_Misc_FindFollowerUnvisitedDirection(KwlnTask *task)
     /* Check the neighboring cells in order, stopping at the first open passage. */
     do {
         if (work->visit[column + row * 0x10 + 1] == 0 &&
-            (K_Field_Get()->dungeonCells[row][column].connections & 8) != 0) {
-            result = 4;
+            (K_Field_Get()->dungeonCells[row][column].connections & DUNGEON_CELL_OPEN_RIGHT) != 0) {
+            result = Y_DIR_RIGHT;
         } else {
             if (work->visit[column + row * 0x10 - 1] == 0) {
                 row = work->mapY;
                 column = work->mapX;
-                if ((K_Field_Get()->dungeonCells[row][column].connections & 2) != 0) {
-                    result = 2;
+                if ((K_Field_Get()->dungeonCells[row][column].connections & DUNGEON_CELL_OPEN_LEFT) != 0) {
+                    result = Y_DIR_LEFT;
                     break;
                 }
             }
             if (work->visit[column + row * 0x10 - 0x10] == 0) {
                 row = work->mapY;
                 column = work->mapX;
-                if ((K_Field_Get()->dungeonCells[row][column].connections & 1) != 0) {
-                    result = 1;
+                if ((K_Field_Get()->dungeonCells[row][column].connections & DUNGEON_CELL_OPEN_UP) != 0) {
+                    result = Y_DIR_UP;
                     break;
                 }
             }
             if (work->visit[column + row * 0x10 + 0x10] == 0 &&
-                (K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 4) != 0) {
-                result = 3;
+                (K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_DOWN) != 0) {
+                result = Y_DIR_DOWN;
             }
         }
     } while (0);
@@ -4580,7 +4580,7 @@ static s8 Y_NpcCellBlocked(u8 column, u8 row)
 {
     s32 result = 0;
 
-    if (K_Field_Get()->dungeonCells[row][column].patternId == 4) {
+    if (K_Field_Get()->dungeonCells[row][column].patternId == DUNGEON_CELL_PATTERN_EXIT) {
         return 0;
     }
     return result;
@@ -4599,45 +4599,45 @@ s32 FUN_004339d0(KwlnTask *task)
     work = task->workData;
     best = work->visit[work->mapY * 0x10 + work->mapX];
     result = 0;
-    if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 1) != 0) {
+    if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_UP) != 0) {
         if (best >= work->visit[work->mapX + work->mapY * 0x10 - 0x10]) {
             work->savedY--;
             if (Y_NpcCellBlocked(((YUnitWork *)task->workData)->savedX, ((YUnitWork *)task->workData)->savedY) == 0) {
                 best = work->visit[work->mapX + work->mapY * 0x10 - 0x10];
                 result = 1;
-                work->direction = 1;
+                work->direction = Y_DIR_UP;
             }
             work->savedY++;
         }
     }
-    if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 2) != 0) {
+    if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_LEFT) != 0) {
         if (best >= work->visit[work->mapX + work->mapY * 0x10 - 1]) {
             work->savedX--;
             if (Y_NpcCellBlocked(((YUnitWork *)task->workData)->savedX, ((YUnitWork *)task->workData)->savedY) == 0) {
                 best = work->visit[work->mapX + work->mapY * 0x10 - 1];
                 result = 2;
-                work->direction = 2;
+                work->direction = Y_DIR_LEFT;
             }
             work->savedX++;
         }
     }
-    if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 8) != 0) {
+    if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_RIGHT) != 0) {
         if (best >= work->visit[work->mapX + work->mapY * 0x10 + 1]) {
             work->savedX++;
             if (Y_NpcCellBlocked(((YUnitWork *)task->workData)->savedX, ((YUnitWork *)task->workData)->savedY) == 0) {
                 best = work->visit[work->mapX + work->mapY * 0x10 + 1];
                 result = 4;
-                work->direction = 4;
+                work->direction = Y_DIR_RIGHT;
             }
             work->savedX--;
         }
     }
-    if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & 4) != 0) {
+    if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_DOWN) != 0) {
         if (best >= work->visit[work->mapX + work->mapY * 0x10 + 0x10]) {
             work->savedY++;
             if (Y_NpcCellBlocked(((YUnitWork *)task->workData)->savedX, ((YUnitWork *)task->workData)->savedY) == 0) {
                 result = 3;
-                work->direction = 3;
+                work->direction = Y_DIR_DOWN;
             }
             work->savedY--;
         }
@@ -4662,7 +4662,7 @@ s32 Y_Misc_ExpandFollowerPathSearch(KwlnTask *task)
         work->state = 0x20;
         return 1;
     }
-    if (K_Field_Get()->dungeonCells[work->savedY][work->savedX].connections & 1) {
+    if (K_Field_Get()->dungeonCells[work->savedY][work->savedX].connections & DUNGEON_CELL_OPEN_UP) {
         index = work->savedX + (work->savedY - 1) * 0x10;
         if (work->path[index].prevX == 0 && work->path[index].prevY == 0) {
             work->path[index].prevX = work->savedX;
@@ -4680,7 +4680,7 @@ s32 Y_Misc_ExpandFollowerPathSearch(KwlnTask *task)
             }
         }
     }
-    if (K_Field_Get()->dungeonCells[work->savedY][work->savedX].connections & 2) {
+    if (K_Field_Get()->dungeonCells[work->savedY][work->savedX].connections & DUNGEON_CELL_OPEN_LEFT) {
         if (work->path[work->savedX - 1 + work->savedY * 0x10].prevX == 0 &&
             work->path[work->savedX - 1 + work->savedY * 0x10].prevY == 0) {
             work->path[work->savedX - 1 + work->savedY * 0x10].prevX = work->savedX - 1;
@@ -4699,7 +4699,7 @@ s32 Y_Misc_ExpandFollowerPathSearch(KwlnTask *task)
             }
         }
     }
-    if (K_Field_Get()->dungeonCells[work->savedY][work->savedX].connections & 8) {
+    if (K_Field_Get()->dungeonCells[work->savedY][work->savedX].connections & DUNGEON_CELL_OPEN_RIGHT) {
         if (work->path[work->savedX + 1 + work->savedY * 0x10].prevX == 0 &&
             work->path[work->savedX + 1 + work->savedY * 0x10].prevY == 0) {
             work->path[work->savedX + 1 + work->savedY * 0x10].prevX = work->savedX + 1;
@@ -4718,7 +4718,7 @@ s32 Y_Misc_ExpandFollowerPathSearch(KwlnTask *task)
             }
         }
     }
-    if (K_Field_Get()->dungeonCells[work->savedY][work->savedX].connections & 4) {
+    if (K_Field_Get()->dungeonCells[work->savedY][work->savedX].connections & DUNGEON_CELL_OPEN_DOWN) {
         if (work->path[work->savedX + (work->savedY + 1) * 0x10].prevX == 0 &&
             work->path[work->savedX + (work->savedY + 1) * 0x10].prevY == 0) {
             work->path[work->savedX + (work->savedY + 1) * 0x10].prevX = work->savedX;
@@ -5005,7 +5005,7 @@ static inline s8 Y_FindNearbyFoe(s8 slot)
         if (i != slot) {
             if (Y_UnitRow_IsActive(&gFldUnitsPc[i]) == 1) {
                 row = &gFldUnitsPc[i];
-                if (Y_Misc_GetUnitThinkMode(row) == 6 && K_FldEvent_AreUnitsWithinDist(self, row, 500.0f) == 1) {
+                if (Y_Misc_GetUnitThinkMode(row) == Y_FOLLOWER_MODE_INACTIVE && K_FldEvent_AreUnitsWithinDist(self, row, 500.0f) == 1) {
                     return i;
                 }
             }
@@ -5063,7 +5063,7 @@ void Y_Misc_DisperseFollowers(void)
                 if (state == 5) {
                     ((YUnitWork *)(*unit)->workData)->dispersed = 1;
                 } else if (((YUnitWork *)(*unit)->workData)->unk_1222 == 0) {
-                    FUN_0043c7a0(slot, 2);
+                    FUN_0043c7a0(slot, Y_FOLLOWER_MODE_EXPLORE);
                 }
             }
         }
@@ -5093,7 +5093,7 @@ void Y_Misc_GatherFollowers(void)
                 if (state == 5) {
                     ((YUnitWork *)(*unit)->workData)->dispersed = 0;
                 } else if (((YUnitWork *)(*unit)->workData)->unk_1222 == 0) {
-                    FUN_0043c7a0(slot, 1);
+                    FUN_0043c7a0(slot, Y_FOLLOWER_MODE_FOLLOW);
                 }
             }
         }
@@ -5138,7 +5138,7 @@ void Y_Misc_ResetFollowerAndSmapState(void)
     DAT_007ce6f0 = 0;
     DAT_007ce6c4 = 0;
     DAT_007ce6c8 = 0;
-    DAT_007cdb10 = 1;
+    DAT_007cdb10 = FLD_PARTY_AVOID_COMBAT;
     i = 0;
     markers = gSmapMarkers;
     for (; i < 8; i++) {
@@ -5603,7 +5603,7 @@ void Y_Misc_UpdateFollowerFollowMode(KwlnTask *task)
             break;
         }
         if (FUN_0043a0b0(task, work->unitIndex) == 1) {
-            FUN_0043c7a0(work->unitIndex, 5);
+            FUN_0043c7a0(work->unitIndex, Y_FOLLOWER_MODE_SOLO_BATTLE);
             break;
         }
         if (K_FldEvent_IsUnitWithinDistOfHero(work->body, 800.0f) == 0) {
@@ -5631,7 +5631,7 @@ void Y_Misc_UpdateFollowerFollowMode(KwlnTask *task)
             break;
         }
         if (FUN_0043a0b0(task, work->unitIndex) == 1) {
-            FUN_0043c7a0(work->unitIndex, 5);
+            FUN_0043c7a0(work->unitIndex, Y_FOLLOWER_MODE_SOLO_BATTLE);
             break;
         }
         switch (work->unitIndex) {
@@ -6087,7 +6087,7 @@ void FUN_00437e80(YVec3f *output, char slot)
     row = &gFldUnitsPc[slot];
     for (; x < 0x10; x++) {
         for (y = 0; y < 0x10; y++) {
-            if (K_Field_Get()->dungeonCells[y][x].patternId == 8) {
+            if (K_Field_Get()->dungeonCells[y][x].patternId == DUNGEON_CELL_PATTERN_STAIRS_BLOCK) {
                 K_FldDungeon_GetCellMarkerPos(&position.x, x, y);
                 delta.x = position.x - mdlGetMatrix(row->mdl)->pos.x;
                 delta.y = position.y - mdlGetMatrix(row->mdl)->pos.y;
@@ -6133,7 +6133,7 @@ void Y_Misc_UpdateFollowerExploreMode(KwlnTask *task)
     work = task->workData;
     radius = gUnitRadiusTable;
     if (Y_Misc_FollowerSeesFoe(task, work->unitIndex) == 1) {
-        FUN_0043c7a0(work->unitIndex, 5);
+        FUN_0043c7a0(work->unitIndex, Y_FOLLOWER_MODE_SOLO_BATTLE);
         return;
     }
     Y_Misc_CheckFollowerChestSight(work->unitIndex);
@@ -6184,7 +6184,7 @@ void Y_Misc_UpdateFollowerExploreMode(KwlnTask *task)
             work->phase = 2;
             break;
         }
-        work->direction = 1;
+        work->direction = Y_DIR_UP;
         work->exploreState = 1;
     case 1:
         /* Retail has this loop: `beqz $v0, .-87` at 0x00438a18 goes back to 0x004388bc, the head of this body, testing
@@ -6281,10 +6281,10 @@ waitDone:
         work->collision = K_FldEvent_FindObjectWithinDist(work->body, radius->sightDist);
         if (work->collision == NULL) {
             if (gYFollowersDispersed == 0) {
-                FUN_0043c7a0(work->unitIndex, 1);
+                FUN_0043c7a0(work->unitIndex, Y_FOLLOWER_MODE_FOLLOW);
                 work->dispersed = 0;
             } else if (gYFollowersDispersed == 1) {
-                FUN_0043c7a0(work->unitIndex, 2);
+                FUN_0043c7a0(work->unitIndex, Y_FOLLOWER_MODE_EXPLORE);
                 work->dispersed = 1;
             }
             work->unk_1222 = 0;
@@ -6310,10 +6310,10 @@ waitDone:
         if (K_FldFrame_GetMovePointCount(work->body->moverTask) == 0) {
             if (work->collision == NULL) {
                 if (gYFollowersDispersed == 0) {
-                    FUN_0043c7a0(work->unitIndex, 1);
+                    FUN_0043c7a0(work->unitIndex, Y_FOLLOWER_MODE_FOLLOW);
                     work->dispersed = 0;
                 } else if (gYFollowersDispersed == 1) {
-                    FUN_0043c7a0(work->unitIndex, 2);
+                    FUN_0043c7a0(work->unitIndex, Y_FOLLOWER_MODE_EXPLORE);
                     work->dispersed = 1;
                 }
                 work->unk_1222 = 0;
@@ -6321,10 +6321,10 @@ waitDone:
             }
             if (work->collision->active == 0) {
                 if (gYFollowersDispersed == 0) {
-                    FUN_0043c7a0(work->unitIndex, 1);
+                    FUN_0043c7a0(work->unitIndex, Y_FOLLOWER_MODE_FOLLOW);
                     work->dispersed = 0;
                 } else if (gYFollowersDispersed == 1) {
-                    FUN_0043c7a0(work->unitIndex, 2);
+                    FUN_0043c7a0(work->unitIndex, Y_FOLLOWER_MODE_EXPLORE);
                     work->dispersed = 1;
                 }
                 work->unk_1222 = 0;
@@ -6332,10 +6332,10 @@ waitDone:
             }
             if (work->collision->triggered == 1) {
                 if (gYFollowersDispersed == 0) {
-                    FUN_0043c7a0(work->unitIndex, 1);
+                    FUN_0043c7a0(work->unitIndex, Y_FOLLOWER_MODE_FOLLOW);
                     work->dispersed = 0;
                 } else if (gYFollowersDispersed == 1) {
-                    FUN_0043c7a0(work->unitIndex, 2);
+                    FUN_0043c7a0(work->unitIndex, Y_FOLLOWER_MODE_EXPLORE);
                     work->dispersed = 1;
                 }
                 work->unk_1222 = 0;
@@ -6406,10 +6406,10 @@ waitDone:
     case 8:
         if (kwlnTaskExists(work->treasureFreeTask) == 0) {
             if (gYFollowersDispersed == 0) {
-                FUN_0043c7a0(work->unitIndex, 1);
+                FUN_0043c7a0(work->unitIndex, Y_FOLLOWER_MODE_FOLLOW);
                 work->dispersed = 0;
             } else if (gYFollowersDispersed == 1) {
-                FUN_0043c7a0(work->unitIndex, 2);
+                FUN_0043c7a0(work->unitIndex, Y_FOLLOWER_MODE_EXPLORE);
                 work->dispersed = 1;
             }
             work->treasureFreeTask = NULL;
@@ -6504,10 +6504,10 @@ void Y_Misc_UpdateFollowerSoloBattleMode(KwlnTask *task)
         }
         switch (work->dispersed) {
         case 0:
-            FUN_0043c7a0(work->unk_04, 1);
+            FUN_0043c7a0(work->unk_04, Y_FOLLOWER_MODE_FOLLOW);
             return;
         case 1:
-            FUN_0043c7a0(work->unk_04, 2);
+            FUN_0043c7a0(work->unk_04, Y_FOLLOWER_MODE_EXPLORE);
             return;
         }
         break;
@@ -6556,7 +6556,7 @@ void Y_Misc_UpdateFollowerSoloBattleMode(KwlnTask *task)
             work->battleTask = func_001d8b00(task, work->body, near);
             work->soloBattleState = 3;
             FUN_00453490(near->thinkTask);
-            if (near->enemyKind == 4) {
+            if (near->enemyKind == FLDENEMY_KIND_REAPER) {
                 unit = work->unitIndex;
                 if (gFldUnitsPc[unit].savedState.wasPcMode5 == 0) {
                     Y_StParts_RequestReportFindDeath((s8)unit);
@@ -6587,7 +6587,7 @@ void Y_Misc_UpdateFollowerSoloBattleMode(KwlnTask *task)
             }
             if (datUnitIsGenusDefeated(gFldUnitsPc[work->unitIndex].genusBase) == 1) {
                 work->soloBattleState = 4;
-                work->unk_01 = 6;
+                work->unk_01 = Y_FOLLOWER_MODE_INACTIVE;
                 work->followState = 0;
                 work->exploreState = 0;
                 work->soloBattleState = 0;
@@ -6596,7 +6596,7 @@ void Y_Misc_UpdateFollowerSoloBattleMode(KwlnTask *task)
         if (datUnitIsGenusDefeated(gFldUnitsPc[work->unitIndex].genusBase) == 1) {
             gFldUnitsPc[work->unitIndex].savedState.wasPcMode5 = 0;
             work->soloBattleState = 4;
-            work->unk_01 = 6;
+            work->unk_01 = Y_FOLLOWER_MODE_INACTIVE;
             work->followState = 0;
             work->exploreState = 0;
             work->soloBattleState = 0;
@@ -6617,10 +6617,10 @@ void Y_Misc_UpdateFollowerSoloBattleMode(KwlnTask *task)
         }
         switch (work->dispersed) {
         case 0:
-            FUN_0043c7a0(work->unk_04, 1);
+            FUN_0043c7a0(work->unk_04, Y_FOLLOWER_MODE_FOLLOW);
             return;
         case 1:
-            FUN_0043c7a0(work->unk_04, 2);
+            FUN_0043c7a0(work->unk_04, Y_FOLLOWER_MODE_EXPLORE);
             return;
         }
         break;
@@ -6629,7 +6629,7 @@ void Y_Misc_UpdateFollowerSoloBattleMode(KwlnTask *task)
         work->battleTask = battle;
         if (battle != 0) {
             work->soloBattleState = 6;
-            if (gFldUnitsEc[work->unk_1219].enemyKind == 4) {
+            if (gFldUnitsEc[work->unk_1219].enemyKind == FLDENEMY_KIND_REAPER) {
                 unit = work->unitIndex;
                 if (gFldUnitsPc[unit].savedState.wasPcMode5 == 0) {
                     Y_StParts_RequestReportFindDeath((s8)unit);
@@ -6657,7 +6657,7 @@ void Y_Misc_UpdateFollowerSoloBattleMode(KwlnTask *task)
             }
             if (datUnitIsGenusDefeated(gFldUnitsPc[work->unitIndex].genusBase) == 1) {
                 work->soloBattleState = 4;
-                work->unk_01 = 6;
+                work->unk_01 = Y_FOLLOWER_MODE_INACTIVE;
                 work->followState = 0;
                 work->exploreState = 0;
                 work->soloBattleState = 0;
@@ -6666,7 +6666,7 @@ void Y_Misc_UpdateFollowerSoloBattleMode(KwlnTask *task)
         if (datUnitIsGenusDefeated(gFldUnitsPc[work->unitIndex].genusBase) == 1) {
             gFldUnitsPc[work->unitIndex].savedState.wasPcMode5 = 0;
             work->soloBattleState = 4;
-            work->unk_01 = 6;
+            work->unk_01 = Y_FOLLOWER_MODE_INACTIVE;
             work->followState = 0;
             work->exploreState = 0;
             work->soloBattleState = 0;
@@ -6692,7 +6692,7 @@ u32 Y_Misc_FollowerSeesFoe(void *unused, char slot)
     work = gFldUnitsPc[slot].thinkTask->workData;
     radius = gUnitRadiusTable;
     other = K_FldEvent_FindNearestVisibleEnemy(work->body, radius->sightDist);
-    if (work->unk_1216 == 0) {
+    if (work->unk_1216 == FLD_PARTY_SEEK_COMBAT) {
         if (other != NULL) {
             if (FldEvent_HasLineOfSight(mdlGetMatrix(work->body->mdl),
                              &mdlGetMatrix(other->mdl)->pos, radius->sightFov,
@@ -6724,7 +6724,7 @@ u32 FUN_0043a0b0(void *unused, char slot)
     work = gFldUnitsPc[slot].thinkTask->workData;
     radius = gUnitRadiusTable;
     other = K_FldEvent_FindNearestVisibleEnemy(gFldUnitsPc, radius->sightDist);
-    if (work->unk_1216 == 0 && other != NULL) {
+    if (work->unk_1216 == FLD_PARTY_SEEK_COMBAT && other != NULL) {
         if (FldEvent_HasLineOfSight(mdlGetMatrix(gFldUnitsPc[slot].mdl),
                          &mdlGetMatrix(other->mdl)->pos, radius->sightFov,
                          radius->sightDist) == 1) {
@@ -6741,7 +6741,7 @@ void FUN_0043a1a0(char slot, char value)
 
     work = gFldUnitsPc[slot].thinkTask->workData;
     if (slot != 0) {
-        work->unk_01 = 5;
+        work->unk_01 = Y_FOLLOWER_MODE_SOLO_BATTLE;
         work->soloBattleState = 5;
         work->unk_1219 = value;
         work->unk_121a = FUN_0016c470(gFldUnitsPc[work->unitIndex].charId);
@@ -6756,7 +6756,7 @@ u32 Y_Misc_IsFollowerInSoloBattle(char slot)
 
     if (Y_UnitRow_IsActive(&gFldUnitsPc[slot]) == 1) {
         work = gFldUnitsPc[slot].thinkTask->workData;
-        if ((s8)work->unk_01 == 5) {
+        if ((s8)work->unk_01 == Y_FOLLOWER_MODE_SOLO_BATTLE) {
             phase = work->soloBattleState;
             if (phase == 3 || phase == 6) {
                 return 1;
@@ -6784,7 +6784,7 @@ void Y_Misc_UpdateFollowerReport(KwlnTask *task)
         s8 skip;
         KwlnTask *script;
 
-            if (work->scriptProcIndex == 0 || work->scriptProcIndex == 1 || work->scriptProcIndex == 2) {
+            if (work->scriptProcIndex == Y_REPORT_PROC_END_GATHER || work->scriptProcIndex == Y_REPORT_PROC_FIND_STAIR || work->scriptProcIndex == Y_REPORT_PROC_FIND_ESCAPE) {
                 if (K_Field_Get()->playerPadTask != 0 && K_Field_Get()->reaperTask != 0 && K_Field_Get()->eventTask != 0) {
                     if (work->scriptTask != 0) {
                         work->scriptTask = 0;
@@ -6837,7 +6837,7 @@ void Y_Misc_UpdateFollowerReport(KwlnTask *task)
         s8 skip;
 
             if (kwlnTaskExists(work->scriptTask) == 0) {
-                if (work->scriptProcIndex == 0) {
+                if (work->scriptProcIndex == Y_REPORT_PROC_END_GATHER) {
                     switch (work->unitIndex) {
                     case 1:
                         DAT_007ce6cc = 0;
@@ -6850,7 +6850,7 @@ void Y_Misc_UpdateFollowerReport(KwlnTask *task)
                         break;
                     }
                 }
-                if (work->scriptProcIndex == 0 || work->scriptProcIndex == 1 || work->scriptProcIndex == 2) {
+                if (work->scriptProcIndex == Y_REPORT_PROC_END_GATHER || work->scriptProcIndex == Y_REPORT_PROC_FIND_STAIR || work->scriptProcIndex == Y_REPORT_PROC_FIND_ESCAPE) {
                     skip = work->unitIndex;
                     for (i = 1; i < 4; i++) {
                         if (Y_UnitRow_IsActive(&gFldUnitsPc[i]) == 1 && skip != i) {
@@ -7023,12 +7023,12 @@ s16 FUN_0043a9d0(char user, char target, char mode)
         id = *entry;
         if (id != 0) {
             switch (id) {
-            case 0xc0:
-            case 0xc1:
-            case 0xc2:
-            case 0xc3:
-            case 0xc4:
-            case 0xc5:
+            case SKILL_DIA:
+            case SKILL_DIARAMA:
+            case SKILL_DIARAHAN:
+            case SKILL_MEDIA:
+            case SKILL_MEDIARAMA:
+            case SKILL_MEDIARAHAN:
                 if (datGetPcSkillUsability((s16)unit->charId, id) == 0) {
                     usable = 1;
                 }
@@ -7075,22 +7075,22 @@ s16 FUN_0043a9d0(char user, char target, char mode)
             id = *entry;
             if (id != 0) {
                 switch (id) {
-                case 0xc0:
+                case SKILL_DIA:
                     Y_HEAL_CASE(0, out0, );
                     break;
-                case 0xc1:
+                case SKILL_DIARAMA:
                     Y_HEAL_CASE(1, out0, );
                     break;
-                case 0xc2:
+                case SKILL_DIARAHAN:
                     Y_HEAL_CASE(2, missing, );
                     break;
-                case 0xc3:
+                case SKILL_MEDIA:
                     Y_HEAL_CASE(3, out0, / (u32)groupCount);
                     break;
-                case 0xc4:
+                case SKILL_MEDIARAMA:
                     Y_HEAL_CASE(4, out0, / (u32)groupCount);
                     break;
-                case 0xc5:
+                case SKILL_MEDIARAHAN:
                     Y_HEAL_CASE(5, missing, / (u32)groupCount);
                     break;
                 }
@@ -7170,7 +7170,7 @@ short Y_Misc_ChooseFollowerCureSkill(char slotA, char slotB)
         if (id == 0) {
             continue;
         }
-        if (id == 0xca) {
+        if (id == SKILL_POSUMUDI) {
             if (datGetBadStatusNoDown(pcIdB) == 0x80 && datGetPcSkillUsability((s16)rowA->charId, *entry) == 0) {
                 FUN_0017be10((s16)gFldUnitsPc[slotA].charId, pcIdB, skills[i], 0, &out0, &out1, &out2);
                 return skills[i];
@@ -7180,7 +7180,7 @@ short Y_Misc_ChooseFollowerCureSkill(char slotA, char slotB)
                 FUN_0017be10((s16)rowA->charId, pcIdB, skills[i], 0, &out0, &out1, &out2);
                 best = skills[i];
             }
-        } else if (id == 0xcb) {
+        } else if (id == SKILL_AMRITA) {
             if (datGetBadStatusNoDown(pcIdB) != 0 && datGetPcSkillUsability((s16)rowA->charId, *entry) == 0) {
                 FUN_0017be10((s16)rowA->charId, pcIdB, *entry, 0, &out0, &out1, &out2);
                 if (Y_Misc_CountMemberBadStatuses(slotB) > 1) {
@@ -7258,14 +7258,14 @@ short Y_Misc_ChooseFollowerReviveSkill(char slotA, char slotB)
         if (id == 0) {
             continue;
         }
-        if (id == 0xcc) {
+        if (id == SKILL_RECARM) {
             if (datGetPcSkillUsability((s16)rowA->charId, id) == 0) {
                 FUN_0017be10((s16)rowA->charId, (s16)rowB->charId, *entry, 0, &out0, &out1, &out2);
-                if (best != 0xcd) {
+                if (best != SKILL_SAMARECARM) {
                     best = *entry;
                 }
             }
-        } else if (id == 0xcd) {
+        } else if (id == SKILL_SAMARECARM) {
             if (datGetPcSkillUsability((s16)rowA->charId, id) == 0) {
                 FUN_0017be10((s16)gFldUnitsPc[slotA].charId, (s16)gFldUnitsPc[slotB].charId, skills[i], 0, &out0, &out1, &out2);
                 return skills[i];
@@ -7314,10 +7314,10 @@ void FUN_0043bf50(KwlnTask *task)
         Y_StParts_FollowerReviveMember(task, work->unitIndex, (s8)work->unk_1226);
         work->reviveApproachStep = 2;
         if (gYFollowersDispersed == 1) {
-            FUN_0043c7a0(work->unitIndex, 2);
+            FUN_0043c7a0(work->unitIndex, Y_FOLLOWER_MODE_EXPLORE);
             return;
         } else if (gYFollowersDispersed == 0) {
-            FUN_0043c7a0(work->unitIndex, 1);
+            FUN_0043c7a0(work->unitIndex, Y_FOLLOWER_MODE_FOLLOW);
             return;
         }
         break;
@@ -7531,13 +7531,13 @@ char FUN_0043c7f0(char slot)
         result = 0;
     } else if (slot < 4) {
         if (Y_UnitRow_IsActive(&gFldUnitsPc[slot]) == 0) {
-            result = 6;
+            result = Y_FOLLOWER_MODE_INACTIVE;
         } else {
             result = ((YUnitWork *)gFldUnitsPc[slot].thinkTask->workData)->unk_01;
         }
     } else {
         if (Y_UnitRow_IsActive(&gFldUnitRows86e6a0[slot]) == 0) {
-            result = 6;
+            result = Y_FOLLOWER_MODE_INACTIVE;
         } else {
             result = ((YUnitWork *)gFldUnitRows86e6a0[slot].thinkTask->workData)->unk_02;
         }

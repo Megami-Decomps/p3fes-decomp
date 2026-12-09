@@ -226,7 +226,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                 break;
             }
             work->scriptRequest = 0;
-            sFieldScriptPhase = 0;
+            sFieldScriptPhase = FLD_SCRIPT_PHASE_BEFORE_SCENE;
             if (work->sceneResource == 0 && sField.fieldBuffer != 0)
             {
                 if ((work->majorId >= 0x14 && work->majorId <= 0x1c && work->minorId >= 0x32) ||
@@ -274,7 +274,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             {
                 break;
             }
-            sFieldScriptPhase = 3;
+            sFieldScriptPhase = FLD_SCRIPT_PHASE_SCENE_LOADED;
             if (sField.fieldBuffer != 0)
             {
                 if ((work->majorId >= 0x14 && work->majorId <= 0x1c && work->minorId >= 0x32) ||
@@ -340,7 +340,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             break;
 
         case 8:
-            sFieldScriptPhase = 1;
+            sFieldScriptPhase = FLD_SCRIPT_PHASE_PARTY_READY;
             if (work->sceneResource == 0 && sField.fieldBuffer != 0)
             {
                 if ((work->majorId >= 0x14 && work->majorId <= 0x1c && work->minorId >= 0x32) ||
@@ -372,7 +372,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                 break;
             }
             sField.transWallTask = K_FldDungeon_CreateTransWallCtlTask(fldRootTask, gFldUnitsPc[0].resrc->collisCtlTask);
-            datSetFlag(0x1411, 0);
+            datSetFlag(FLG_FIELD_SHORTEN_REAPER_LIMIT, 0);
             sField.reaperTask = K_FldUnit_CreateEnemyPopSchedulerTask(fldRootTask);
             K_FldDungeon_PlaceTeleportPad();
             K_FldObject_PlaceFloorObjects();
@@ -458,7 +458,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             {
                 break;
             }
-            sFieldScriptPhase = 2;
+            sFieldScriptPhase = FLD_SCRIPT_PHASE_STARTING;
             if (sField.fieldBuffer != 0)
             {
                 if ((work->majorId >= 0x14 && work->majorId <= 0x1c && work->minorId >= 0x32) ||
@@ -564,7 +564,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             K_FldUnit_RebuildEventGrid();
             K_FldCamera_SetPlayerResrcByTypeid(sField.cameraCtlTask, gFldUnitsPc[0].resrc->base.resTypeId);
             K_FldCamera_CreateRotationToPlayerHeadingTask(fldRootTask, 1, -1);
-            sFieldScriptPhase = 1;
+            sFieldScriptPhase = FLD_SCRIPT_PHASE_PARTY_READY;
             if (sField.fieldBuffer != 0)
             {
                 work->loadRequest = scrCreateTaskFromHeader(10, sField.fieldBuffer, work->minorId - 1);

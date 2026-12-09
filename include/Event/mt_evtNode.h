@@ -1963,7 +1963,7 @@ typedef struct EvtWorkSlots
 typedef struct EvtEventWork
 {
     u32 type;                       // 0x0: holds the work block's own address once the main task creates it
-    u32 flags;                      // 0x4: bits (the EVT_FLAG_ macros come with the enums): 0x1 set when a scene load starts, 0x2 / 0x4 cleared at the start of every evtMainEvaluateFrame, 0x8 set by evtEventViewerUpdateStart, 0x80 by evtRequestLoad, 0x10000 by the NPC load, 0x20000 by evtCustomEventStart
+    u32 flags;                      // 0x4: EVT_FLAG_* bits (mt_evtIds.h): 0x1 set when a scene load starts, 0x2 / 0x4 cleared at the start of every evtMainEvaluateFrame, 0x8 set by evtEventViewerUpdateStart, 0x80 by evtRequestLoad, 0x10000 by the NPC load, 0x20000 by evtCustomEventStart
     EvtSceneSource* customData;     // 0x8: the scene package (custom-event data, see mt_evtCustomEvent.h)
     u32 limit;                      // 0xc: 0x21c after a reset
     s32 startFrame;                 // 0x10: first frame of the event (frame is reset to it)

@@ -15,6 +15,8 @@
 #include "Kosaka/Field/k_fldFrame.h"
 #include "Kernel/Kwln/kwln.h"
 #include "Graphics/Model/mdlEffect.h"
+#include "Event/mt_evtIds.h"
+#include "Event/mt_evtMenuIds.h"
 /* The effect-preview start (mt_misc.c: work, two page values) stays unprototyped here: retail rereads both page values for the call, which a
  * prototyped call does not (measured: 20 edit instructions in FUN_00373700 with the prototype). */
 void mtMiscRequestDebugQuad();
@@ -46,56 +48,56 @@ extern s8 gEvtOffsetPageAdvance[4];
 static const s8 sLabelPartWidth[30] = {6, 5, 6, 6, 6, 6, 6, 7, 5, 5, 12, 4, 11, 4, 12, 5, 4, 9, 9, 12, 10, 5, 13, 12, 5, 10, 5, 6, 14, 11};
 EvtMenuLabelRow gEvtMenuLabelRows[51] = {
     {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
-    {4, {0, 12, 19, 18, 0, 0, 0, 0}, 0, 0},
-    {4, {0, 6, 18, 8, 0, 0, 0, 0}, 0, 0},
-    {7, {0, 9, 10, 8, 15, 16, 12, 0}, 0, 0},
-    {4, {0, 17, 18, 12, 0, 0, 0, 0}, 0, 0},
-    {4, {0, 12, 8, 18, 0, 0, 0, 0}, 0, 0},
-    {4, {0, 12, 8, 1, 0, 0, 0, 0}, 0, 0},
-    {3, {0, 1, 2, 0, 0, 0, 0, 0}, 0, 0},
-    {4, {0, 3, 4, 5, 0, 0, 0, 0}, 0, 0},
-    {4, {0, 1, 10, 11, 0, 0, 0, 0}, 0, 0},
-    {5, {0, 1, 13, 5, 18, 0, 0, 0}, 0, 0},
-    {3, {0, 13, 5, 0, 0, 0, 0, 0}, 0, 0},
-    {6, {0, 1, 8, 3, 12, 18, 0, 0}, 0, 0},
-    {3, {0, 13, 5, 0, 0, 0, 0, 0}, 0, 0},
-    {4, {0, 13, 5, 20, 0, 0, 0, 0}, 0, 0},
-    {4, {0, 13, 5, 20, 0, 0, 0, 0}, 0, 0},
-    {4, {0, 13, 5, 18, 0, 0, 0, 0}, 0, 0},
-    {5, {0, 13, 5, 20, 18, 0, 0, 0}, 0, 0},
-    {4, {0, 9, 10, 8, 0, 0, 0, 0}, 0, 0},
-    {4, {0, 12, 8, 18, 0, 0, 0, 0}, 0, 0},
-    {5, {0, 9, 15, 13, 16, 12, 0, 0}, 0, 0},
-    {6, {0, 9, 15, 13, 16, 12, 0, 0}, 0, 0},
-    {2, {0, 11, 0, 0, 0, 0, 0, 0}, 0, 0},
-    {4, {0, 13, 5, 20, 0, 0, 0, 0}, 0, 0},
-    {4, {0, 13, 5, 12, 0, 0, 0, 0}, 0, 0},
-    {3, {0, 13, 5, 0, 0, 0, 0, 0}, 0, 0},
-    {7, {0, 9, 10, 8, 15, 16, 12, 0}, 0, 0},
-    {3, {0, 13, 5, 0, 0, 0, 0, 0}, 0, 0},
-    {3, {0, 12, 28, 0, 0, 0, 0, 0}, 0, 0},
-    {2, {0, 8, 0, 0, 0, 0, 0, 0}, 0, 0},
-    {3, {0, 8, 12, 0, 0, 0, 0, 0}, 0, 0},
-    {3, {0, 12, 3, 0, 0, 0, 0, 0}, 0, 0},
-    {3, {0, 1, 12, 0, 0, 0, 0, 0}, 0, 0},
-    {6, {0, 1, 12, 27, 18, 28, 0, 0}, 0, 0},
-    {2, {0, 12, 0, 0, 0, 0, 0, 0}, 0, 0},
-    {4, {0, 12, 23, 18, 0, 0, 0, 0}, 0, 0},
-    {4, {0, 12, 13, 18, 0, 0, 0, 0}, 0, 0},
-    {5, {0, 12, 25, 26, 18, 0, 0, 0}, 0, 0},
-    {3, {0, 8, 18, 0, 0, 0, 0, 0}, 0, 0},
-    {4, {0, 12, 28, 18, 0, 0, 0, 0}, 0, 0},
-    {2, {0, 28, 0, 0, 0, 0, 0, 0}, 0, 0},
-    {4, {0, 12, 28, 18, 0, 0, 0, 0}, 0, 0},
-    {2, {0, 28, 0, 0, 0, 0, 0, 0}, 0, 0},
-    {3, {0, 12, 18, 0, 0, 0, 0, 0}, 0, 0},
-    {2, {0, 28, 0, 0, 0, 0, 0, 0}, 0, 0},
-    {2, {0, 28, 0, 0, 0, 0, 0, 0}, 0, 0},
-    {2, {0, 28, 0, 0, 0, 0, 0, 0}, 0, 0},
-    {4, {0, 29, 12, 28, 0, 0, 0, 0}, 0, 0},
-    {4, {0, 12, 19, 18, 0, 0, 0, 0}, 0, 0},
-    {4, {0, 29, 12, 28, 0, 0, 0, 0}, 0, 0},
-    {3, {0, 28, 18, 0, 0, 0, 0, 0}, 0, 0},
+    {4, {EVT_FIELD_START, EVT_FIELD_MODE, EVT_FIELD_PARAM, EVT_FIELD_FLAG, 0, 0, 0, 0}, 0, 0},
+    {4, {EVT_FIELD_START, EVT_FIELD_FOVY, EVT_FIELD_FLAG, EVT_FIELD_NO, 0, 0, 0, 0}, 0, 0},
+    {7, {EVT_FIELD_START, EVT_FIELD_END, EVT_FIELD_LINK, EVT_FIELD_NO, EVT_FIELD_FADE, EVT_FIELD_PRE, EVT_FIELD_MODE, 0}, 0, 0},
+    {4, {EVT_FIELD_START, EVT_FIELD_MESSAGE, EVT_FIELD_FLAG, EVT_FIELD_MODE, 0, 0, 0, 0}, 0, 0},
+    {4, {EVT_FIELD_START, EVT_FIELD_MODE, EVT_FIELD_NO, EVT_FIELD_FLAG, 0, 0, 0, 0}, 0, 0},
+    {4, {EVT_FIELD_START, EVT_FIELD_MODE, EVT_FIELD_NO, EVT_FIELD_LENG, 0, 0, 0, 0}, 0, 0},
+    {3, {EVT_FIELD_START, EVT_FIELD_LENG, EVT_FIELD_RANGE, 0, 0, 0, 0, 0}, 0, 0},
+    {4, {EVT_FIELD_START, EVT_FIELD_ALPHA, EVT_FIELD_SCALE, EVT_FIELD_HOKAN, 0, 0, 0, 0}, 0, 0},
+    {4, {EVT_FIELD_START, EVT_FIELD_LENG, EVT_FIELD_LINK, EVT_FIELD_SW, 0, 0, 0, 0}, 0, 0},
+    {5, {EVT_FIELD_START, EVT_FIELD_LENG, EVT_FIELD_DAT, EVT_FIELD_HOKAN, EVT_FIELD_FLAG, 0, 0, 0}, 0, 0},
+    {3, {EVT_FIELD_START, EVT_FIELD_DAT, EVT_FIELD_HOKAN, 0, 0, 0, 0, 0}, 0, 0},
+    {6, {EVT_FIELD_START, EVT_FIELD_LENG, EVT_FIELD_NO, EVT_FIELD_ALPHA, EVT_FIELD_MODE, EVT_FIELD_FLAG, 0, 0}, 0, 0},
+    {3, {EVT_FIELD_START, EVT_FIELD_DAT, EVT_FIELD_HOKAN, 0, 0, 0, 0, 0}, 0, 0},
+    {4, {EVT_FIELD_START, EVT_FIELD_DAT, EVT_FIELD_HOKAN, EVT_FIELD_TMX, 0, 0, 0, 0}, 0, 0},
+    {4, {EVT_FIELD_START, EVT_FIELD_DAT, EVT_FIELD_HOKAN, EVT_FIELD_TMX, 0, 0, 0, 0}, 0, 0},
+    {4, {EVT_FIELD_START, EVT_FIELD_DAT, EVT_FIELD_HOKAN, EVT_FIELD_FLAG, 0, 0, 0, 0}, 0, 0},
+    {5, {EVT_FIELD_START, EVT_FIELD_DAT, EVT_FIELD_HOKAN, EVT_FIELD_TMX, EVT_FIELD_FLAG, 0, 0, 0}, 0, 0},
+    {4, {EVT_FIELD_START, EVT_FIELD_END, EVT_FIELD_LINK, EVT_FIELD_NO, 0, 0, 0, 0}, 0, 0},
+    {4, {EVT_FIELD_START, EVT_FIELD_MODE, EVT_FIELD_NO, EVT_FIELD_FLAG, 0, 0, 0, 0}, 0, 0},
+    {5, {EVT_FIELD_START, EVT_FIELD_END, EVT_FIELD_FADE, EVT_FIELD_DAT, EVT_FIELD_PRE, 12, 0, 0}, 0, 0},
+    {6, {EVT_FIELD_START, EVT_FIELD_END, EVT_FIELD_FADE, EVT_FIELD_DAT, EVT_FIELD_PRE, EVT_FIELD_MODE, 0, 0}, 0, 0},
+    {2, {EVT_FIELD_START, EVT_FIELD_SW, 0, 0, 0, 0, 0, 0}, 0, 0},
+    {4, {EVT_FIELD_START, EVT_FIELD_DAT, EVT_FIELD_HOKAN, EVT_FIELD_TMX, 0, 0, 0, 0}, 0, 0},
+    {4, {EVT_FIELD_START, EVT_FIELD_DAT, EVT_FIELD_HOKAN, EVT_FIELD_MODE, 0, 0, 0, 0}, 0, 0},
+    {3, {EVT_FIELD_START, EVT_FIELD_DAT, EVT_FIELD_HOKAN, 0, 0, 0, 0, 0}, 0, 0},
+    {7, {EVT_FIELD_START, EVT_FIELD_END, EVT_FIELD_LINK, EVT_FIELD_NO, EVT_FIELD_FADE, EVT_FIELD_PRE, EVT_FIELD_MODE, 0}, 0, 0},
+    {3, {EVT_FIELD_START, EVT_FIELD_DAT, EVT_FIELD_HOKAN, 0, 0, 0, 0, 0}, 0, 0},
+    {3, {EVT_FIELD_START, EVT_FIELD_MODE, EVT_FIELD_UNIQ_PARAM, 0, 0, 0, 0, 0}, 0, 0},
+    {2, {EVT_FIELD_START, EVT_FIELD_NO, 0, 0, 0, 0, 0, 0}, 0, 0},
+    {3, {EVT_FIELD_START, EVT_FIELD_NO, EVT_FIELD_MODE, 0, 0, 0, 0, 0}, 0, 0},
+    {3, {EVT_FIELD_START, EVT_FIELD_MODE, EVT_FIELD_ALPHA, 0, 0, 0, 0, 0}, 0, 0},
+    {3, {EVT_FIELD_START, EVT_FIELD_LENG, EVT_FIELD_MODE, 0, 0, 0, 0, 0}, 0, 0},
+    {6, {EVT_FIELD_START, EVT_FIELD_LENG, EVT_FIELD_MODE, EVT_FIELD_CAM, EVT_FIELD_FLAG, EVT_FIELD_UNIQ_PARAM, 0, 0}, 0, 0},
+    {2, {EVT_FIELD_START, EVT_FIELD_MODE, 0, 0, 0, 0, 0, 0}, 0, 0},
+    {4, {EVT_FIELD_START, EVT_FIELD_MODE, EVT_FIELD_BUSTUP_PARAM, EVT_FIELD_FLAG, 0, 0, 0, 0}, 0, 0},
+    {4, {EVT_FIELD_START, EVT_FIELD_MODE, EVT_FIELD_DAT, EVT_FIELD_FLAG, 0, 0, 0, 0}, 0, 0},
+    {5, {EVT_FIELD_START, EVT_FIELD_MODE, EVT_FIELD_EFFECT, EVT_FIELD_POS, EVT_FIELD_FLAG, 0, 0, 0}, 0, 0},
+    {3, {EVT_FIELD_START, EVT_FIELD_NO, EVT_FIELD_FLAG, 0, 0, 0, 0, 0}, 0, 0},
+    {4, {EVT_FIELD_START, EVT_FIELD_MODE, EVT_FIELD_UNIQ_PARAM, EVT_FIELD_FLAG, 0, 0, 0, 0}, 0, 0},
+    {2, {EVT_FIELD_START, EVT_FIELD_UNIQ_PARAM, 0, 0, 0, 0, 0, 0}, 0, 0},
+    {4, {EVT_FIELD_START, EVT_FIELD_MODE, EVT_FIELD_UNIQ_PARAM, EVT_FIELD_FLAG, 0, 0, 0, 0}, 0, 0},
+    {2, {EVT_FIELD_START, EVT_FIELD_UNIQ_PARAM, 0, 0, 0, 0, 0, 0}, 0, 0},
+    {3, {EVT_FIELD_START, EVT_FIELD_MODE, EVT_FIELD_FLAG, 0, 0, 0, 0, 0}, 0, 0},
+    {2, {EVT_FIELD_START, EVT_FIELD_UNIQ_PARAM, 0, 0, 0, 0, 0, 0}, 0, 0},
+    {2, {EVT_FIELD_START, EVT_FIELD_UNIQ_PARAM, 0, 0, 0, 0, 0, 0}, 0, 0},
+    {2, {EVT_FIELD_START, EVT_FIELD_UNIQ_PARAM, 0, 0, 0, 0, 0, 0}, 0, 0},
+    {4, {EVT_FIELD_START, EVT_FIELD_RESID, EVT_FIELD_MODE, EVT_FIELD_UNIQ_PARAM, 0, 0, 0, 0}, 0, 0},
+    {4, {EVT_FIELD_START, EVT_FIELD_MODE, EVT_FIELD_PARAM, EVT_FIELD_FLAG, 0, 0, 0, 0}, 0, 0},
+    {4, {EVT_FIELD_START, EVT_FIELD_RESID, EVT_FIELD_MODE, EVT_FIELD_UNIQ_PARAM, 0, 0, 0, 0}, 0, 0},
+    {3, {EVT_FIELD_START, EVT_FIELD_UNIQ_PARAM, EVT_FIELD_FLAG, 0, 0, 0, 0, 0}, 0, 0},
 };
 static const char* const sAdxBgmRowNames[7] = {
     "PLAY", "FADEIN", "FADEOUT",
@@ -115,22 +117,14 @@ EvtMenuLabelRow gEvtNodeOffsetParts[51] = {
     {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
     {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
     {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
-    {1, {2, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
+    {1, {EVT_OFFSET_PART_PATH, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
     {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
     {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
     {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
     {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
     {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
-    {1, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
-    {1, {1, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
-    {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
-    {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
-    {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
-    {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
-    {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
-    {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
-    {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
-    {1, {2, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
+    {1, {EVT_OFFSET_PART_OFFSET, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
+    {1, {EVT_OFFSET_PART_SLIGHT_TYPE, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
     {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
     {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
     {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
@@ -138,7 +132,15 @@ EvtMenuLabelRow gEvtNodeOffsetParts[51] = {
     {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
     {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
     {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
-    {1, {2, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
+    {1, {EVT_OFFSET_PART_PATH, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
+    {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
+    {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
+    {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
+    {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
+    {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
+    {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
+    {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
+    {1, {EVT_OFFSET_PART_PATH, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
     {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
     {0, {1, 0, 2, 0, 0, 0, 0, 0}, 0, 0},
     {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
@@ -160,7 +162,7 @@ EvtMenuLabelRow gEvtNodeOffsetParts[51] = {
     {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
     {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
     {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
-    {1, {3, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
+    {1, {EVT_OFFSET_PART_IDX, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
     {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
     {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
 };
@@ -283,7 +285,7 @@ s32 evtMenuPopPage(EvtEventWork* menu)
     s32 menuId;
 
     if (menu->stackDepth == 0) {
-        menu->state = 0;
+        menu->state = EVT_MENU_PAGE_NONE;
         menuId = 0;
     } else {
         menu->stackDepth--;
@@ -474,7 +476,7 @@ void evtMenuNodeOffsetDrawRow(s32 column, s32 row, s32 page, EvtEventWork* work)
             x = (column + offset) * 0xc;
             depth = evtMenuLayerDepth(work->layer);
             evtMenuDrawText(x, y, depth, 0xe, gEvtOffsetPageLabels[part]);
-            if (i == work->subIndex && work->state == 0xf)
+            if (i == work->subIndex && work->state == EVT_MENU_PAGE_NODE_OFFSET)
             {
                 style = 4;
             }
@@ -560,7 +562,7 @@ s32 evtMenuNodeOffsetPage(s32 column, s32 row, EvtEventWork* menu)
         return 0;
     }
     evtMenuDrawList(column, row, 28, 3, 0, 1, menu, 0, evtMenuNodeOffsetDrawRow);
-    if (menu->state != 0xf) {
+    if (menu->state != EVT_MENU_PAGE_NODE_OFFSET) {
         return 0;
     }
     count = gEvtNodeOffsetParts[node->kind].count;
@@ -585,45 +587,45 @@ s32 evtMenuNodeOffsetPage(s32 column, s32 row, EvtEventWork* menu)
     } else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) {
         /* Push the editor for this field, saving the return page on the stack. */
         switch (part) {
-        case 0:
+        case EVT_OFFSET_PART_OFFSET:
             menu->value16c = menu->node->frameOffset;
             menu->lowerBound = 0;
             menu->upperBound = menu->limit - 1;
             menu->stackDepth++;
-            menu->stack[menu->stackDepth].menuId = 7;
+            menu->stack[menu->stackDepth].menuId = EVT_MENU_PAGE_INT_VALUE;
             menu->stack[menu->stackDepth].column = 0xf;
             menu->stack[menu->stackDepth].row = 10;
-            menu->state = 7;
+            menu->state = EVT_MENU_PAGE_INT_VALUE;
             break;
-        case 1:
+        case EVT_OFFSET_PART_SLIGHT_TYPE:
             menu->listTop = 0;
             menu->cursorRow = 0;
             menu->stackDepth++;
-            menu->stack[menu->stackDepth].menuId = 0x11;
+            menu->stack[menu->stackDepth].menuId = EVT_MENU_PAGE_SLIGHT_TARGET;
             menu->stack[menu->stackDepth].column = 0xf;
             menu->stack[menu->stackDepth].row = 10;
-            menu->state = 0x11;
+            menu->state = EVT_MENU_PAGE_SLIGHT_TARGET;
             break;
-        case 2:
+        case EVT_OFFSET_PART_PATH:
             menu->choiceCursor = menu->node->byte22;
             menu->itemCount = 2;
             menu->title = "PATH APPLY MODE";
             menu->itemNames = sPathApplyModes;
             menu->stackDepth++;
-            menu->stack[menu->stackDepth].menuId = 2;
+            menu->stack[menu->stackDepth].menuId = EVT_MENU_PAGE_CHOICE;
             menu->stack[menu->stackDepth].column = 0x12;
             menu->stack[menu->stackDepth].row = 10;
-            menu->state = 2;
+            menu->state = EVT_MENU_PAGE_CHOICE;
             break;
-        case 3:
+        case EVT_OFFSET_PART_IDX:
             menu->value16c = menu->node->byte22;
             menu->lowerBound = -1;
             menu->upperBound = 4;
             menu->stackDepth++;
-            menu->stack[menu->stackDepth].menuId = 7;
+            menu->stack[menu->stackDepth].menuId = EVT_MENU_PAGE_INT_VALUE;
             menu->stack[menu->stackDepth].column = 0xf;
             menu->stack[menu->stackDepth].row = 10;
-            menu->state = 7;
+            menu->state = EVT_MENU_PAGE_INT_VALUE;
             break;
         }
         return 1;
@@ -862,7 +864,7 @@ s32 evtMenuMotionChangePage(s32 column, s32 row, EvtEventWork* menu)
         menu->fields.i[1] = 0;
     }
     evtMenuDrawList(column, row, 25, 15, 0, 1, menu, evtMenuMotionChangeDrawTitle, evtMenuMotionChangeDrawRow);
-    if (menu->state != 0x10) {
+    if (menu->state != EVT_MENU_PAGE_MOTION_CHANGE) {
         return 0;
     }
     if (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_UP) {
@@ -1190,7 +1192,7 @@ s32 evtMenuSlightTargetPage(s32 column, s32 row, EvtEventWork* menu)
     count += MT_Scene_GetTotalResInList(RESRC_TYPE_MODELCHAR);
     evtMenuDrawList(column, row, 20, visibleItems, menu->listTop, count + 3, menu, 0,
                  evtMenuSlightTargetDrawRow);
-    if (menu->state != 0x11) {
+    if (menu->state != EVT_MENU_PAGE_SLIGHT_TARGET) {
         return 0;
     }
     if (count + 3 < 15) {
@@ -1360,7 +1362,7 @@ s32 evtMenuMessagePage(s32 column, s32 row, EvtEventWork *menu)
     s32 value;
 
     evtMenuDrawList(column, row, 30, 10, 0, 1, menu, evtMenuMessageDrawTitle, evtMenuMessageDrawRow);
-    if (menu->state != 0xd) {
+    if (menu->state != EVT_MENU_PAGE_MESSAGE) {
         return 0;
     }
     source = menu->fields.i[0];
@@ -1620,7 +1622,7 @@ s32 evtMenuConditionPage(s32 column, s32 row, EvtEventWork* menu)
         menu->clipboardArea.key = 0;
     }
     evtMenuDrawList(column, row, 27, 12, 0, 1, menu, evtMenuConditionDrawTitle, evtMenuConditionDrawRow);
-    if (menu->state != 0xe) {
+    if (menu->state != EVT_MENU_PAGE_CONDITION) {
         return 0;
     }
     switch (menu->conditionPageField) {
@@ -1973,31 +1975,31 @@ u32 FUN_00373590(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
   kind = menu->node->kind;
   evtMenuGetSelectedChild(menu);
   switch (kind) {
-  case 0xd:
-  case 0xe:
-  case 0xf:
-  case 0x17:
-  case 0x1b:
+  case EVT_NODE_KIND_BLUR2:
+  case EVT_NODE_KIND_MBLUR:
+  case EVT_NODE_KIND_DBLUR:
+  case EVT_NODE_KIND_RBLUR:
+  case EVT_NODE_KIND_HBLUR:
     break;
 
-  case 0x10:
+  case EVT_NODE_KIND_FILTER:
     if (menu->editWindow == 0) {
       return result;
     }
     break;
 
-  case 0x11:
+  case EVT_NODE_KIND_MFILTER:
     if (menu->editWindow == 0) {
       return result;
     }
     break;
 
-  case 0x18:
+  case EVT_NODE_KIND_TMX:
     result = evtMenuEditSpriteChild(menu);
     break;
 
-  case 0x19:
-  case 6:
+  case EVT_NODE_KIND_RAIN:
+  case EVT_NODE_KIND_FADE:
     break;
 
   default:
@@ -2057,7 +2059,7 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
     turnStep = 2.0f;
     page = menu->value16c;
     switch (page) {
-    case 0:
+    case EVT_EDIT_WINDOW_BUSTUP:
         menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
         menu->fields.i[1] = *func_001a41b0(menu->editWindow, 1);
         menu->fields.i[2] = *func_001a41b0(menu->editWindow, 2);
@@ -2071,19 +2073,19 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
         menu->fields.i[2] = *func_001a41b0(menu->editWindow, 2);
         mtMiscRequestDebugQuad(menu, menu->fields.i[0], menu->fields.i[1]);
         break;
-    case 2:
+    case EVT_EDIT_WINDOW_FIELD_NO:
         menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
         menu->fields.i[1] = *func_001a41b0(menu->editWindow, 1);
         menu->fields.i[2] = *func_001a41b0(menu->editWindow, 2);
         menu->fields.i[3] = *func_001a41b0(menu->editWindow, 3);
         break;
-    case 3:
+    case EVT_EDIT_WINDOW_PC_CONTROL:
         menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
         break;
-    case 11:
+    case EVT_EDIT_WINDOW_USE_COUNTER:
         menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
         break;
-    case 4:
+    case EVT_EDIT_WINDOW_LIGHT:
         menu->fields.f[0] = *sdkLboxGetFloatValuePtr(menu->editWindow, 0);
         menu->fields.f[1] = *sdkLboxGetFloatValuePtr(menu->editWindow, 1);
         menu->fields.f[2] = *sdkLboxGetFloatValuePtr(menu->editWindow, 2);
@@ -2130,16 +2132,16 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
         menu->fields.i[4] = *func_001a41b0(menu->editWindow, 0);
         menu->fields.i[5] = *func_001a41b0(menu->editWindow, 1);
         break;
-    case 6:
+    case EVT_EDIT_WINDOW_EFFECT_CREATE:
         menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
         menu->fields.i[1] = *func_001a41b0(menu->editWindow, 1);
         menu->fields.i[2] = *func_001a41b0(menu->editWindow, 2);
         break;
-    case 7:
+    case EVT_EDIT_WINDOW_EFFECT_MOVE:
         menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
         menu->fields.i[1] = *func_001a41b0(menu->editWindow, 1);
         break;
-    case 8: {
+    case EVT_EDIT_WINDOW_MOVE_POSITION: {
         RwV3d hit;
         RwV3d viewPosition;
         RwV3d viewAngles;
@@ -2190,8 +2192,8 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
         }
         if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_L3) {
             printf("pad l3 nyuuryoku\n");
-            if ((kind == 0x25 && child->payload.kindP3eff.mode == 0 && child->payload.kindP3eff.byte03P3eff == 1) ||
-                kind == 1 || kind == 0x30) {
+            if ((kind == EVT_NODE_KIND_P3EFF && child->payload.kindP3eff.mode == 0 && child->payload.kindP3eff.byte03P3eff == 1) ||
+                kind == EVT_NODE_KIND_UNIT || kind == EVT_NODE_KIND_PACK_UNIT) {
                 FUN_00362f20(menu);
             }
         }
@@ -2213,7 +2215,7 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
         mtMiscRequestDebugAxes(100.0f, menu, &viewMatrix);
         break;
     }
-    case 12: {
+    case EVT_EDIT_WINDOW_KUBI_ROT: {
         RwV3d cameraPosition;
         RwV3d cameraAngles;
 
@@ -2247,30 +2249,30 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
         menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
         menu->fields.i[1] = *func_001a41b0(menu->editWindow, 1);
         break;
-    case 13:
+    case EVT_EDIT_WINDOW_PADACT:
         menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
         menu->fields.i[1] = *func_001a41b0(menu->editWindow, 1);
         menu->fields.i[2] = *func_001a41b0(menu->editWindow, 2);
         menu->fields.i[3] = *func_001a41b0(menu->editWindow, 3);
         break;
-    case 14:
+    case EVT_EDIT_WINDOW_UNIT_ALPHA:
         menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
         menu->fields.i[1] = *func_001a41b0(menu->editWindow, 1);
         menu->fields.i[2] = *func_001a41b0(menu->editWindow, 2);
         break;
-    case 15:
+    case EVT_EDIT_WINDOW_EFFECT_ALPHA:
         menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
         menu->fields.i[1] = *func_001a41b0(menu->editWindow, 1);
         menu->fields.i[2] = *func_001a41b0(menu->editWindow, 2);
         break;
-    case 16:
+    case EVT_EDIT_WINDOW_UNIT_SCALE:
         menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
         menu->fields.f[1] = *sdkLboxGetFloatValuePtr(menu->editWindow, 1);
         break;
-    case 17:
+    case EVT_EDIT_WINDOW_SPU_FILE:
         menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
         break;
-    case 9:
+    case EVT_EDIT_WINDOW_CAMERA_DIRECT:
         snapshot = (ResrcType07*)MT_Scene_GetRes(0x1E59);
         if (snapshot != NULL) {
             snapshot->base.position.x = menu->fields.f[0];
@@ -2288,7 +2290,7 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
             menu->fields.f[5] = snapshot->fov;
         }
         break;
-    case 10:
+    case EVT_EDIT_WINDOW_UNIT_PICK:
         table = NULL;
         FUN_003625e0(menu);
         FUN_00386390(&table, &count, &index, &value);
@@ -2323,13 +2325,13 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
             kwlnTaskDestroyWithHierarchy((KwlnTask*)menu->editWindow);
             menu->editWindow = 0;
             switch (page) {
-            case 4:
+            case EVT_EDIT_WINDOW_LIGHT:
                 FUN_0038b140(menu->lightBurst);
                 break;
-            case 9:
+            case EVT_EDIT_WINDOW_CAMERA_DIRECT:
                 FUN_0038a620(menu, 2);
                 break;
-            case 8:
+            case EVT_EDIT_WINDOW_MOVE_POSITION:
                 FUN_0038a0c0(menu, 1);
                 break;
             }
@@ -2337,7 +2339,7 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
         }
     } else if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) && menu->editWindow != 0) {
         switch (page) {
-        case 8:
+        case EVT_EDIT_WINDOW_MOVE_POSITION:
             FUN_0038a0c0(menu, 1);
             break;
         }
@@ -2483,7 +2485,7 @@ s32 evtMenuResourcePickPage(s32 column, s32 row, EvtEventWork* menu)
     maxVisible = 13;
     resourceCount = MT_Scene_GetTotalResInList(menu->listResType);
     evtMenuDrawList(column, row, 12, 13, menu->listTop, resourceCount + 1, menu, 0, evtMenuResourcePickDrawRow);
-    if (menu->state != 10) {
+    if (menu->state != EVT_MENU_PAGE_RESOURCE_PICK) {
         return 0;
     }
     if (resourceCount + 1 < 13) {
@@ -2592,7 +2594,7 @@ s32 evtMenuEventSelectPage(s32 column, s32 row, EvtEventWork* menu)
     u16 buttons;
 
     evtMenuDrawList(column, row, 18, 11, 0, 8, menu, evtMenuEventSelectDrawTitle, evtMenuEventSelectDrawRow);
-    if (menu->state != 9) {
+    if (menu->state != EVT_MENU_PAGE_EVENT_SELECT) {
         return 0;
     }
 
@@ -2762,7 +2764,7 @@ u32 evtMenuFloatValuePage(s32 column, s32 row, EvtEventWork* menu)
     float step;
     evtMenuDrawList(column,row,0x16,9,0,1,menu,(code *)evtMenuFloatValueDrawTitle,
         (code *)evtMenuFloatValueDrawRow);
-    if (menu->state != 8) {
+    if (menu->state != EVT_MENU_PAGE_FLOAT_VALUE) {
         result = 0;
     }
     else {
@@ -2857,7 +2859,7 @@ u32 evtMenuIntValuePage(s32 column, s32 row, EvtEventWork* menu)
     u32 result;
 
     evtMenuDrawList(column, row, 0x16, 9, 0, 1, menu, (code *)evtMenuIntValueDrawTitle, (code *)evtMenuIntValueDrawRow);
-    if (menu->state != 7) {
+    if (menu->state != EVT_MENU_PAGE_INT_VALUE) {
         result = 0;
     }
     else {
@@ -2970,7 +2972,7 @@ u32 evtMenuFrameValuePage(s32 column, s32 row, EvtEventWork* menu)
     s32 step;
 
     evtMenuDrawList(column, row, 0x16, 0xb, 0, 1, menu, evtMenuFrameValueDrawTitle, evtMenuFrameValueDrawRow);
-    if (menu->state != 6) {
+    if (menu->state != EVT_MENU_PAGE_FRAME_VALUE) {
         return 0;
     }
     if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) {
@@ -3091,44 +3093,44 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
     }
     part = &labelRow->parts[i];
     switch (*part) {
-    case 0:
+    case EVT_FIELD_START:
       evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%4d", child->start + menu->node->frameOffset);
       break;
-    case 9:
+    case EVT_FIELD_END:
       switch (kind) {
-      case 3:
+      case EVT_NODE_KIND_D3P:
         value = child->payload.kindD3p.half02;
         break;
-      case 26:
+      case EVT_NODE_KIND_EPL:
         value = child->payload.kindEpl.half02;
         break;
-      case 18:
+      case EVT_NODE_KIND_BED:
         value = child->payload.kindBed.half00Bed;
         break;
-      case 20:
-      case 21:
+      case EVT_NODE_KIND_MG1:
+      case EVT_NODE_KIND_MG2:
         value = child->payload.kindMg1.half02Mg1;
         break;
-      case 33:
+      case EVT_NODE_KIND_CTL_CAM:
         value = child->payload.kindCtlCam.half00;
         break;
       }
       evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%4d", value);
       break;
-    case 15:
+    case EVT_FIELD_FADE:
       switch (kind) {
-      case 3:
-      case 0x14:
-      case 0x15:
-      case 0x1a:
+      case EVT_NODE_KIND_D3P:
+      case EVT_NODE_KIND_MG1:
+      case EVT_NODE_KIND_MG2:
+      case EVT_NODE_KIND_EPL:
         value = child->unk_02;
         break;
       }
       evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%4d", value);
       break;
-    case 1:
+    case EVT_FIELD_LENG:
       switch (kind) {
-      case 10:
+      case EVT_NODE_KIND_SLIGHT:
         if (menu->node->byte22 != 3) {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " ---");
         } else {
@@ -3140,10 +3142,10 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
         break;
       }
       break;
-    case 13:
-      if (kind == 0x24 && child->payload.kindTmx.byte00Tmx != 0) {
+    case EVT_FIELD_DAT:
+      if (kind == EVT_NODE_KIND_KOMA && child->payload.kindTmx.byte00Tmx != 0) {
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " x ");
-      } else if (kind == 0x24 && child->payload.kindTmx.byte00Tmx == 0) {
+      } else if (kind == EVT_NODE_KIND_KOMA && child->payload.kindTmx.byte00Tmx == 0) {
         s32 sub = child->payload.kindKoma.byte10;
         if (sub == 0) {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "D..");
@@ -3154,61 +3156,61 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "...");
       }
       break;
-    case 14:
+    case EVT_FIELD_SOFTEN_BIAS:
       /* kind by layout: no kind row selects part 14; SLIGHT's floats match */
       evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%.1f %.2f", child->payload.kindSlight.float00, child->payload.kindSlight.float04);
       break;
-    case 2:
+    case EVT_FIELD_RANGE:
       switch (kind) {
-      case 7:
+      case EVT_NODE_KIND_QUAKE:
         value = child->payload.kindQuake.half00;
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%4d", value);
         break;
       }
       break;
-    case 3:
+    case EVT_FIELD_ALPHA:
       switch (kind) {
-      case 8:
+      case EVT_NODE_KIND_BLUR:
         value = child->payload.kindBlur.half00;
         break;
-      case 12:
+      case EVT_NODE_KIND_FF:
         value = child->payload.kindFf.half02;
         break;
-      case 31:
+      case EVT_NODE_KIND_RENDERTEX:
         value = child->payload.kindRendertex.half02;
         break;
       }
-      if (kind == 0x1f && child->payload.kindFade.half00 == 0) {
+      if (kind == EVT_NODE_KIND_RENDERTEX && child->payload.kindFade.half00 == 0) {
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "  x");
       } else {
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%4d", value);
       }
       break;
-    case 4:
+    case EVT_FIELD_SCALE:
       evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%4d", child->payload.kindStage.half02);
       break;
-    case 5:
+    case EVT_FIELD_HOKAN:
       switch (kind) {
-      case 8:
+      case EVT_NODE_KIND_BLUR:
         value = child->payload.kindBlur.half04;
         break;
-      case 10:
+      case EVT_NODE_KIND_SLIGHT:
         value = child->value;
         break;
-      case 11:
-      case 13:
-      case 14:
-      case 16:
-      case 17:
-      case 15:
-      case 23:
-      case 27:
+      case EVT_NODE_KIND_SFOG:
+      case EVT_NODE_KIND_BLUR2:
+      case EVT_NODE_KIND_MBLUR:
+      case EVT_NODE_KIND_FILTER:
+      case EVT_NODE_KIND_MFILTER:
+      case EVT_NODE_KIND_DBLUR:
+      case EVT_NODE_KIND_RBLUR:
+      case EVT_NODE_KIND_HBLUR:
         value = child->payload.kindSfog.half00;
         break;
-      case 24:
+      case EVT_NODE_KIND_TMX:
         value = child->payload.kindTmx.byte00Tmx;
         break;
-      case 25:
+      case EVT_NODE_KIND_RAIN:
         value = child->payload.kindRain.half04;
         break;
       }
@@ -3218,9 +3220,9 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "OFF");
       }
       break;
-    case 12:
+    case EVT_FIELD_MODE:
       switch (kind) {
-      case 12:
+      case EVT_NODE_KIND_FF:
         switch (child->payload.kindFf.half00) {
         case 0:
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "NORMAL");
@@ -3233,60 +3235,60 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
           break;
         }
         break;
-      case 6:
+      case EVT_NODE_KIND_FADE:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", sFadeRowNames[child->payload.kindFade.half00]);
         break;
-      case 19:
+      case EVT_NODE_KIND_ADX_BGM:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", sAdxBgmRowNames[child->payload.kindAdxBgm.half00]);
         break;
-      case 1:
+      case EVT_NODE_KIND_UNIT:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", sUnitRowNames[child->payload.kindUnit.mode]);
         break;
-      case 48:
+      case EVT_NODE_KIND_PACK_UNIT:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", sUnitRowNames[child->payload.kindPackUnit.mode]);
         break;
-      case 33:
+      case EVT_NODE_KIND_CTL_CAM:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", a1d8[child->payload.kindCtlCam.byte02]);
         break;
-      case 49:
+      case EVT_NODE_KIND_FIELDEFF:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", gEvtFieldeffModeNames[child->payload.kindFieldeff.mode]);
         break;
-      case 35:
+      case EVT_NODE_KIND_B_UP:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", a160[child->payload.kindBUp.mode]);
         break;
-      case 36:
+      case EVT_NODE_KIND_KOMA:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", a1c8[child->payload.kindKoma.byte00]);
         break;
-      case 37:
+      case EVT_NODE_KIND_P3EFF:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", a150[child->payload.kindP3eff.mode]);
         break;
-      case 39: {
+      case EVT_NODE_KIND_KEYFREE: {
         s32 sub = child->payload.kindKeyfree.byte00;
         if (sub < 2) {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", a178[sub]);
         }
         break;
       }
-      case 41:
+      case EVT_NODE_KIND_C_EVENT:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", gEvtCEventModeNames[child->payload.kindCEvent.mode]);
         break;
-      case 43:
+      case EVT_NODE_KIND_COND_ON:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", a130[child->payload.kindCondOn.byte00]);
         break;
-      case 47:
+      case EVT_NODE_KIND_FIELDOBJ:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", gEvtFieldobjModeNames[child->payload.kindFieldobj.mode]);
         break;
-      case 28:
+      case EVT_NODE_KIND_PADACT:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", a1c0[child->payload.kindPadact.mode]);
         break;
-      case 10:
+      case EVT_NODE_KIND_SLIGHT:
         if (child->payload.kindSlight.half0c == 0) {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " -- ");
         } else {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "1STOP");
         }
         break;
-      case 5:
+      case EVT_NODE_KIND_ADX_SE:
         switch (child->payload.kindAdxSe.byte02) {
         case 0:
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "PLAY SECH0");
@@ -3302,64 +3304,64 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
           break;
         }
         break;
-      case 30:
+      case EVT_NODE_KIND_TIMEI:
         if (child->payload.kindTimei.half02 == 0) {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "DOWN");
         } else {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "UP");
         }
         break;
-      case 31:
+      case EVT_NODE_KIND_RENDERTEX:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", a1b0[child->payload.kindRendertex.half00]);
         break;
-      case 32:
+      case EVT_NODE_KIND_BISTA:
         if (child->payload.kindBista.half00 == 0) {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " IN ");
         } else {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " OUT ");
         }
         break;
-      case 24:
+      case EVT_NODE_KIND_TMX:
         if (child->payload.kindTmx.byte14 == 0) {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " HIGH ");
         } else {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "LOW ");
         }
         break;
-      case 3:
-      case 26:
-      case 20:
-      case 21:
+      case EVT_NODE_KIND_D3P:
+      case EVT_NODE_KIND_EPL:
+      case EVT_NODE_KIND_MG1:
+      case EVT_NODE_KIND_MG2:
         if (child->payload.kindD3p.byte08D3p == 0) {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " OUT");
         } else {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " IN");
         }
         break;
-      case 29:
+      case EVT_NODE_KIND_MOVIE:
         if (child->payload.kindMovie.byte04 == 0) {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "NORMAL");
         } else {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "END STOP");
         }
         break;
-      case 34:
+      case EVT_NODE_KIND_WAIT:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", a188[child->payload.kindWait.byte00]);
         break;
-      case 4:
+      case EVT_NODE_KIND_MESSAGE:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", a180[child->payload.kindMessage.byte04]);
         break;
       }
       break;
-    case 11:
+    case EVT_FIELD_SW:
       switch (kind) {
-      case 9:
+      case EVT_NODE_KIND_LIGHT:
         value = child->payload.kindLight.half02;
         break;
-      case 22:
+      case EVT_NODE_KIND_FBOKASI:
         value = child->payload.kindFbokasi.half00;
         break;
-      case 25:
+      case EVT_NODE_KIND_RAIN:
         value = child->payload.kindRain.half00;
         break;
       }
@@ -3369,14 +3371,14 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "OFF");
       }
       break;
-    case 16:
+    case EVT_FIELD_PRE:
       switch (kind) {
-      case 20:
-      case 21:
+      case EVT_NODE_KIND_MG1:
+      case EVT_NODE_KIND_MG2:
         value = child->payload.kindMg1.byte01Mg1;
         break;
-      case 3:
-      case 26:
+      case EVT_NODE_KIND_D3P:
+      case EVT_NODE_KIND_EPL:
         value = child->payload.kindD3p.byte04D3p;
         break;
       }
@@ -3386,68 +3388,68 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "OFF");
       }
       break;
-    case 6:
+    case EVT_FIELD_FOVY:
       evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%.1f", 57.29578f * child->payload.kindCamera.float00Camera);
       break;
-    case 8:
+    case EVT_FIELD_NO:
       switch (kind) {
-      case 5:
+      case EVT_NODE_KIND_ADX_SE:
         value = child->payload.kindAdxSe.half00;
         break;
-      case 19:
+      case EVT_NODE_KIND_ADX_BGM:
         value = child->payload.kindAdxBgm.half02;
         break;
-      case 3:
+      case EVT_NODE_KIND_D3P:
         value = child->payload.kindD3p.byte05D3p;
         break;
-      case 26:
+      case EVT_NODE_KIND_EPL:
         value = child->payload.kindEpl.byte05;
         break;
-      case 12:
+      case EVT_NODE_KIND_FF:
         value = child->payload.kindFf.word04;
         break;
-      case 18:
+      case EVT_NODE_KIND_BED:
         value = child->payload.kindBed.byte04;
         break;
-      case 4:
+      case EVT_NODE_KIND_MESSAGE:
         value = child->payload.kindMessage.half00;
         break;
-      case 28:
+      case EVT_NODE_KIND_PADACT:
         break;
-      case 29:
+      case EVT_NODE_KIND_MOVIE:
         value = child->payload.kindMovie.half00;
         break;
-      case 30:
+      case EVT_NODE_KIND_TIMEI:
         value = child->payload.kindTimei.half00;
         break;
-      case 6:
+      case EVT_NODE_KIND_FADE:
         value = child->payload.kindFade.half02;
         break;
-      case 2:
+      case EVT_NODE_KIND_CAMERA:
         value = child->payload.kindCamera.half06;
         break;
-      case 38:
+      case EVT_NODE_KIND_JUMP:
         value = child->payload.kindJump.half00;
         break;
       }
       evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%d", value);
       break;
-    case 21:
+    case EVT_FIELD_INT:
       value = 0;
       evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%d", 0);
       break;
-    case 10:
+    case EVT_FIELD_LINK:
       switch (kind) {
-      case 3:
+      case EVT_NODE_KIND_D3P:
         value = child->payload.kindD3p.half06;
         break;
-      case 26:
+      case EVT_NODE_KIND_EPL:
         value = child->payload.kindEpl.half06;
         break;
-      case 9:
+      case EVT_NODE_KIND_LIGHT:
         value = child->payload.kindLight.half00;
         break;
-      case 18:
+      case EVT_NODE_KIND_BED:
         value = child->payload.kindBed.half02;
         break;
       }
@@ -3457,7 +3459,7 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%-.11s", menu->shortNames[value]);
       }
       break;
-    case 17:
+    case EVT_FIELD_MESSAGE:
       {
         s32 sub = child->payload.kindMessage.byte05;
         value = child->payload.kindMessage.half00;
@@ -3494,7 +3496,7 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
         }
       }
       break;
-    case 18:
+    case EVT_FIELD_FLAG:
       if (child->area.source == 0) {
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " - ");
       } else {
@@ -3515,30 +3517,30 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
         }
       }
       break;
-    case 19:
+    case EVT_FIELD_PARAM:
       switch (child->payload.kindUnit.mode) {
-      case 0:
+      case EVT_UNIT_MODE_DISP:
         if (child->payload.kindUnit.byte04Unit == 0) {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "ON");
         } else {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "OFF");
         }
         break;
-      case 9:
+      case EVT_UNIT_MODE_SHADOW_ONOFF:
         if (child->payload.kindUnit.byte04Unit == 0) {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "ON");
         } else {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "OFF");
         }
         break;
-      case 2:
+      case EVT_UNIT_MODE_MOTION_CHANGE:
         if (child->payload.kindUnit.byte12Unit == 0) {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "D(%d-%d)%s %d %d", child->payload.kindUnit.byte04Unit, child->payload.kindUnit.byte05Unit, a1b8[child->payload.kindUnit.byte06Unit], child->payload.kindUnit.byte07Unit, child->payload.kindUnit.half10Unit);
         } else if (child->payload.kindUnit.byte12Unit == 1) {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "R(%d)%s %d %d", child->payload.kindUnit.byte05Unit, a1b8[child->payload.kindUnit.byte06Unit], child->payload.kindUnit.byte07Unit, child->payload.kindUnit.half10Unit);
         }
         break;
-      case 1:
+      case EVT_UNIT_MODE_POS_CHANGE_D:
         switch (child->payload.kindUnit.byte04Unit) {
         case 0:
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "P ");
@@ -3567,7 +3569,7 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
           }
         }
         break;
-      case 3:
+      case EVT_UNIT_MODE_POS_CHANGE:
         value = child->payload.kindUnit.half06Unit;
         if (value == 0) {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "-----------");
@@ -3583,11 +3585,11 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
           evtMenuDrawText((column + 4) * 12, y, evtMenuLayerDepth(menu->layer), current, "0x%4x", value);
         }
         break;
-      case 4:
+      case EVT_UNIT_MODE_ROT_CHANGE:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "Y %.0f", child->payload.kindUnit.float04Unit);
         evtMenuDrawText((column + 7) * 12, y, evtMenuLayerDepth(menu->layer), current, " %d", child->payload.kindUnit.half14Unit);
         break;
-      case 5:
+      case EVT_UNIT_MODE_ICON_DISP:
         switch (child->payload.kindUnit.byte05Unit) {
         case 0:
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "D-%d", child->payload.kindUnit.byte04Unit);
@@ -3597,7 +3599,7 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
           break;
         }
         break;
-      case 6:
+      case EVT_UNIT_MODE_KUBI:
         switch (child->payload.kindUnit.byte04Unit) {
         case 0:
           if (child->payload.kindUnit.byte05Unit == 0) {
@@ -3611,14 +3613,14 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
           break;
         }
         break;
-      case 7:
+      case EVT_UNIT_MODE_MODEL_ATTACH:
         if (child->payload.kindUnit.byte04Unit == 0) {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "A B=%d", child->payload.kindUnit.byte05Unit);
         } else {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "D B=%d", child->payload.kindUnit.byte05Unit);
         }
         break;
-      case 8:
+      case EVT_UNIT_MODE_ALPHA_CHANGE:
         if (child->payload.kindUnit.byte09Unit != 0) {
           label = "T";
         } else {
@@ -3626,7 +3628,7 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
         }
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "L%d A%d %s", child->payload.kindUnit.half04Unit, child->payload.kindUnit.ubyte08Unit, label);
         break;
-      case 10:
+      case EVT_UNIT_MODE_SCALE_CHANGE:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "L=%d S=%.2f", child->payload.kindUnit.half04Unit, child->payload.kindUnit.float08Unit);
         break;
       default:
@@ -3634,13 +3636,13 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
         break;
       }
       break;
-    case 20:
+    case EVT_FIELD_TMX:
       value = 0;
       switch (kind) {
-      case 0xe:
-      case 0xf:
-      case 0x17:
-      case 0x11:
+      case EVT_NODE_KIND_MBLUR:
+      case EVT_NODE_KIND_DBLUR:
+      case EVT_NODE_KIND_RBLUR:
+      case EVT_NODE_KIND_MFILTER:
         value = child->payload.kindMblur.half08;
         break;
       default:
@@ -3656,7 +3658,7 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%s", menu->shortNames[value]);
       }
       break;
-    case 23:
+    case EVT_FIELD_BUSTUP_PARAM:
       if (child->payload.kindBUp.mode == 0) {
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "B=%d F=%d H=%d", child->payload.kindBUp.half08BUp, child->payload.kindBUp.half0aBUp, child->payload.kindBUp.half0c);
       } else if (child->payload.kindBUp.mode == 1) {
@@ -3675,9 +3677,9 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
         }
       }
       break;
-    case 26:
+    case EVT_FIELD_POS:
       switch (kind) {
-      case 0x25: {
+      case EVT_NODE_KIND_P3EFF: {
         s32 sub = child->payload.kindP3eff.mode;
         switch (sub) {
         case 0:
@@ -3692,7 +3694,7 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
       }
       }
       break;
-    case 27: {
+    case EVT_FIELD_CAM: {
       s32 sub = child->payload.kindCtlCam.byte02;
       if (sub == 0) {
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "---");
@@ -3706,7 +3708,7 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
       }
       break;
     }
-    case 25:
+    case EVT_FIELD_EFFECT:
       switch (child->payload.kindP3eff.mode) {
       case 0:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "B%d EFF=%d", child->payload.kindP3eff.byte01P3eff, child->payload.kindP3eff.byte02P3eff);
@@ -3722,25 +3724,25 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
         break;
       }
       break;
-    case 24:
+    case EVT_FIELD_AMB:
       evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "....");
       break;
-    case 28:
+    case EVT_FIELD_UNIQ_PARAM:
       switch (kind) {
-      case 40:
+      case EVT_NODE_KIND_RAN_JUMP:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "(%d,%d,%d,%d) J(%d,%d,%d,%d) ", child->payload.kindRanJump.byte00, child->payload.kindRanJump.byte01, child->payload.kindRanJump.byte02RanJump, child->payload.kindRanJump.byte03RanJump, child->payload.kindRanJump.half08, child->payload.kindRanJump.half0a, child->payload.kindRanJump.half0c, child->payload.kindRanJump.half0e);
         break;
-      case 45:
+      case EVT_NODE_KIND_CNT_JUMP:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "J(%d,%d,%d %d) ", child->payload.kindCntJump.half08, child->payload.kindCntJump.half0a, child->payload.kindCntJump.half0c, child->payload.kindCntJump.half0e);
         break;
-      case 33:
+      case EVT_NODE_KIND_CTL_CAM:
         if (child->payload.kindCtlCam.byte02 == 0) {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%d", child->payload.kindCtlCam.byte20CtlCam);
         } else {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "  x     ");
         }
         break;
-      case 28:
+      case EVT_NODE_KIND_PADACT:
         switch (child->payload.kindPadact.mode) {
         case 0:
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "L%d P%d ON%d OFF%d ", child->payload.kindPadact.half04Padact, child->payload.kindPadact.half06Padact, child->payload.kindPadact.half08Padact, child->payload.kindPadact.half0aPadact);
@@ -3750,13 +3752,13 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
           break;
         }
         break;
-      case 5:
+      case EVT_NODE_KIND_ADX_SE:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "...");
         break;
-      case 39:
+      case EVT_NODE_KIND_KEYFREE:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "STARTPOS %d", child->payload.kindKeyfree.half04);
         break;
-      case 50:
+      case EVT_NODE_KIND_SPU_SE:
         switch (child->payload.kindSpuSe.byte00) {
         case 0:
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "B");
@@ -3767,14 +3769,14 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
         }
         evtMenuDrawText((column + 2) * 12, y, evtMenuLayerDepth(menu->layer), current, "ch%d %d %d", child->payload.kindSpuSe.byte01, child->payload.kindSpuSe.byte02, child->payload.kindSpuSe.byte03);
         break;
-      case 49:
+      case EVT_NODE_KIND_FIELDEFF:
         if (child->payload.kindFieldeff.byte04 == 0) {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "ON");
         } else {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "OFF");
         }
         break;
-      case 47:
+      case EVT_NODE_KIND_FIELDOBJ:
         switch (child->payload.kindFieldobj.mode) {
         case 0:
           if (child->payload.kindFieldobj.byte04Fieldobj == 0) {
@@ -3793,27 +3795,27 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
           break;
         }
         break;
-      case 46:
+      case EVT_NODE_KIND_HOLY_JUMP:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "J(%d,%d)", child->payload.kindHolyJump.half00, child->payload.kindHolyJump.half02);
         break;
-      case 41:
+      case EVT_NODE_KIND_C_EVENT:
         switch (child->payload.kindCEvent.mode) {
-        case 0:
+        case EVT_CEVENT_HIRU_SASOI:
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "...");
           break;
-        case 1:
+        case EVT_CEVENT_BASHO2_SASOI:
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " x ");
           break;
-        case 3:
+        case EVT_CEVENT_HOLY_HOGO:
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "...");
           break;
-        case 4:
+        case EVT_CEVENT_HAN_DENWA:
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "...");
           break;
-        case 5:
+        case EVT_CEVENT_UWAKI_HAKKAKU:
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "...");
           break;
-        case 2:
+        case EVT_CEVENT_PARAM_UD:
           if (child->payload.kindCEvent.byte04CEvent == 0) {
             evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "U");
           } else {
@@ -3825,16 +3827,16 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
           }
           evtMenuDrawText((column + 6) * 12, y, evtMenuLayerDepth(menu->layer), current, "%d %d %d %d", child->payload.kindCEvent.byte08CEvent, child->payload.kindCEvent.byte09CEvent, child->payload.kindCEvent.byte0aCEvent, child->payload.kindCEvent.byte0bCEvent);
           break;
-        case 6:
+        case EVT_CEVENT_MORAU_PRESENT:
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "NOEXEC=%d", child->payload.kindCEvent.half04CEvent);
           break;
-        case 7:
+        case EVT_CEVENT_AGERU_PRESENT:
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "...", child->payload.kindCEvent.half04CEvent, child->payload.kindCEvent.half06CEvent, child->payload.kindCEvent.half08CEvent, child->payload.kindCEvent.half0aCEvent);
           break;
-        case 8:
+        case EVT_CEVENT_HIDUKE_MESSAGE:
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " x ");
           break;
-        case 9:
+        case EVT_CEVENT_CARD_EFFECT:
           switch (child->payload.kindCEvent.byte04CEvent) {
           case 0:
             evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "KAI ID%d C%d", child->payload.kindCEvent.half06CEvent & 0x3ff, child->payload.kindCEvent.byte08CEvent);
@@ -3850,34 +3852,34 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
             break;
           }
           break;
-        case 10:
+        case EVT_CEVENT_GAME_OVER:
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " x ");
           break;
-        case 12:
-        case 11:
+        case EVT_CEVENT_LVUP_MES_HAVE_PERU:
+        case EVT_CEVENT_HAVE_PERU:
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " x ");
           break;
         }
         break;
-      case 42:
+      case EVT_NODE_KIND_COND_JUMP:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "(%d,%d,%d,%d,%d,%d) ", child->payload.kindCondJump.half00, child->payload.kindCondJump.half02, child->payload.kindCondJump.half04, child->payload.kindCondJump.half06, child->payload.kindCondJump.half08, child->payload.kindCondJump.half0a);
         break;
-      case 44:
+      case EVT_NODE_KIND_COMULVJUMP:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "(%d,%d) ", child->payload.kindComulvjump.half00, child->payload.kindComulvjump.half02);
         break;
       }
       break;
-    case 29: {
+    case EVT_FIELD_RESID: {
       s32 group = 0;
       s32 id = 0;
       u16 word = 0;
       switch (kind) {
-      case 47:
+      case EVT_NODE_KIND_FIELDOBJ:
         word = child->payload.kindFieldobj.half02;
         group = ((s32)(word & 0xffc00)) >> 10;
         id = word & 0x3ff;
         break;
-      case 49:
+      case EVT_NODE_KIND_FIELDEFF:
         word = child->payload.kindFieldeff.half02;
         group = ((s32)(word & 0xffc00)) >> 10;
         id = word & 0x3ff;
@@ -3890,8 +3892,8 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
       }
       break;
     }
-    case 7:
-    case 22:
+    case EVT_FIELD_VOLUME:
+    case EVT_FIELD_CAMERA_PARAM:
       break;
     default:
       K_Assert("mt_evtMenu.c", 0x14fe);
@@ -3986,7 +3988,7 @@ s32 evtMenuChildListPage(s32 column, s32 row, EvtEventWork* menu)
 
         evtMenuDrawList(column, row, 40, 18, menu->cursor, node->childCount + 1, menu,
                     evtMenuChildListDrawTitle, evtMenuChildListDrawRow);
-        if (menu->state != 5) {
+        if (menu->state != EVT_MENU_PAGE_CHILD_LIST) {
             return 0;
         }
 
@@ -4094,7 +4096,7 @@ void evtMenuNodeListDrawRow(s32 column, s32 row, s32 index, EvtEventWork* work)
         if (index == work->nodeListTop + work->nodePageTop) {
             s32 nameRow;
             s32 nameIndex;
-            if (work->state == 4) {
+            if (work->state == EVT_MENU_PAGE_NODE_LIST) {
                 style = 4;
                 work->childCursor158 = 0;
                 work->scroll = 0;
@@ -4130,7 +4132,7 @@ void evtMenuNodeListDrawRow(s32 column, s32 row, s32 index, EvtEventWork* work)
                 depth = evtMenuLayerDepth(work->layer);
                 evtMenuDrawText((column + 4) * 12, y, depth, style, "(PC%d)", RESRC_GET_ID(packedId));
             }
-            else if (kind == 3 && node->kind != 0x30) {
+            else if (kind == 3 && node->kind != EVT_NODE_KIND_PACK_UNIT) {
                 depth = evtMenuLayerDepth(work->layer);
                 evtMenuDrawText((column + 4) * 12, y, depth, style, "(%d)", RESRC_GET_ID(packedId));
             }
@@ -4178,7 +4180,7 @@ s32 evtMenuNodeListPage(s32 column, s32 row, EvtEventWork* menu)
         }
         menu->previousNode = node;
     }
-    if (menu->state != 4) {
+    if (menu->state != EVT_MENU_PAGE_NODE_LIST) {
         return 0;
     }
     nodeCount = menu->nodeCount;
@@ -4259,7 +4261,7 @@ s32 evtMenuNameKeyboardPage(s32 column, s32 row, EvtEventWork* menu)
     u16 buttons;
 
     evtMenuDrawList(column, row, 14, 6, 0, 4, menu, evtMenuNameKeyboardDrawTitle, evtMenuNameKeyboardDrawRow);
-    if (menu->state != 3) {
+    if (menu->state != EVT_MENU_PAGE_NAME_KEYBOARD) {
         return 0;
     }
 
@@ -4345,7 +4347,7 @@ void evtMenuChoiceDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu)
 
     if (index < menu->itemCount) {
         if (menu->choiceCursor == index) {
-            if (menu->state == 2) {
+            if (menu->state == EVT_MENU_PAGE_CHOICE) {
                 style = 4;
             }
             else {
@@ -4384,7 +4386,7 @@ u32 evtMenuChoicePage(int column,int row,EvtEventWork *menu)
   evtMenuDrawList(column,row,rowCount,menu->itemCount + 3,0,
                menu->itemCount,menu,(code *)evtMenuChoiceDrawTitle,
                (code *)evtMenuChoiceDrawRow);
-  if (menu->state != 2) {
+  if (menu->state != EVT_MENU_PAGE_CHOICE) {
     return 0;
   }
   evtMenuMoveListCursor(0,&menu->choiceCursor,
@@ -4424,7 +4426,7 @@ void evtMenuProjectDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu)
 
   if (index < 0x11) {
     if (menu->projectCursor == index) {
-      if (menu->state == 1) {
+      if (menu->state == EVT_MENU_PAGE_PROJECT) {
         style = 4;
       }
       else {
@@ -4503,7 +4505,7 @@ u32 evtMenuProjectPage(int column,int row,EvtEventWork *menu)
 {
   evtMenuDrawList(column,row,0x16,0x11,0,0x11,menu,0,(code *)evtMenuProjectDrawRow);
 
-  if (menu->state != 1) {
+  if (menu->state != EVT_MENU_PAGE_PROJECT) {
     return 0;
   }
   else {
@@ -4596,7 +4598,7 @@ u32 evtMenuPosChangePage(s32 column, s32 row, EvtEventWork* menu)
     Resrc* resource;
 
     evtMenuDrawList(column, row, 0x14, 6, 0, 1, menu, evtMenuPosChangeDrawTitle, evtMenuPosChangeDrawRow);
-    if (menu->state != 0x17) {
+    if (menu->state != EVT_MENU_PAGE_POS_CHANGE) {
         return 0;
     }
     if (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_UP) {
@@ -4774,7 +4776,7 @@ s32 FUN_0037b5d0(s32 column, s32 row, EvtEventWork* work)
         return -1;
     }
     evtMenuDrawList(column, row, 0x14, 7, 0, 1, work, FUN_0037b2e0, FUN_0037b350);
-    if (work->state != 0x18) {
+    if (work->state != EVT_MENU_PAGE_CONTROL_CAMERA) {
         return 0;
     }
     if (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_UP) {
@@ -4973,8 +4975,8 @@ void evtMenuRotChangeDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu)
     depth = evtMenuLayerDepth(menu->layer);
     evtMenuDrawText(column * 0xc, y, depth, 0, "ASIOTO  ");
     switch (menu->node->kind) {
-    case 1:
-    case 0x30:
+    case EVT_NODE_KIND_UNIT:
+    case EVT_NODE_KIND_PACK_UNIT:
       if (child->payload.angle.footstepEnable != 0) {
         depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 0xc) * 0xc, y, depth, style, "TRUE ch%d %d %d",
@@ -5014,7 +5016,7 @@ s32 evtMenuRotChangePage(s32 column, s32 row, EvtEventWork *work)
         return -1;
     }
     evtMenuDrawList(column, row, 27, 6, 0, 1, work, evtMenuRotChangeDrawTitle, evtMenuRotChangeDrawRow);
-    if (work->state != 0x19) {
+    if (work->state != EVT_MENU_PAGE_ROT_CHANGE) {
         return 0;
     }
     if (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_UP) {
@@ -5280,7 +5282,7 @@ s32 evtMenuDirectMovePage(s32 column, s32 row, EvtEventWork* menu)
         return -1;
     }
     evtMenuDrawList(column, row, 26, 11, 0, 1, menu, evtMenuDirectMoveDrawTitle, evtMenuDirectMoveDrawRow);
-    if (menu->state != 0x1b) {
+    if (menu->state != EVT_MENU_PAGE_DIRECT_MOVE) {
         return 0;
     }
     if (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_UP) {
@@ -5547,7 +5549,7 @@ s32 evtMenuBezierEditPage(s32 column, s32 row, EvtEventWork* menu)
     }
     evtMenuDrawList(column, row, 20, 4, 0, 1, menu, evtMenuBezierEditDrawTitle, evtMenuBezierEditDrawRow);
     mtMiscRequestDebugPath(menu, &gEvtMenuPath, gEvtBezierPointCursor);
-    if (menu->state != 0x1c) {
+    if (menu->state != EVT_MENU_PAGE_BEZIER_EDIT) {
         return 0;
     }
     FUN_003625e0(menu);
@@ -5747,7 +5749,7 @@ s32 evtMenuIconPage(s32 column, s32 row, EvtEventWork* menu)
     u16 buttons;
 
     evtMenuDrawList(column, row, 20, 5, 0, 1, menu, evtMenuIconDrawTitle, evtMenuIconDrawRow);
-    if (menu->state != 0x1d) {
+    if (menu->state != EVT_MENU_PAGE_ICON) {
         return 0;
     }
 
@@ -5962,7 +5964,7 @@ s32 evtMenuKomaPage(s32 column, s32 row, EvtEventWork* menu)
     u32 field;
 
     evtMenuDrawList(column, row, 25, 11, 0, 1, menu, evtMenuKomaDrawTitle, evtMenuKomaDrawRow);
-    if (menu->state != 0x1e) {
+    if (menu->state != EVT_MENU_PAGE_KOMA) {
         return 0;
     }
     if (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_UP) {
@@ -6207,7 +6209,7 @@ s32 evtMenuKubiPage(s32 column, s32 row, EvtEventWork* menu)
     u16 buttons;
 
     evtMenuDrawList(column, row, 20, 5, 0, 1, menu, evtMenuKubiDrawTitle, evtMenuKubiDrawRow);
-    if (menu->state != 0x1f) {
+    if (menu->state != EVT_MENU_PAGE_KUBI) {
         return 0;
     }
 
@@ -6384,7 +6386,7 @@ s32 evtMenuRandomJumpPage(s32 column, s32 row, EvtEventWork* menu)
     u16 buttons;
 
     evtMenuDrawList(column, row, 0x17, 12, 0, 1, menu, evtMenuRandomJumpDrawTitle, evtMenuRandomJumpDrawRow);
-    if (menu->state != 0x20) {
+    if (menu->state != EVT_MENU_PAGE_RANDOM_JUMP) {
         return 0;
     }
     if (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_UP) {
@@ -6592,7 +6594,7 @@ int evtMenuCustomEventPage(s32 column, s32 row, EvtEventWork* menu)
     s32 result;
 
     evtMenuDrawList(column, row, 0x17, 6, 0, 1, menu, (code *)evtMenuCustomEventDrawTitle, (code *)evtMenuCustomEventDrawRow);
-    if (menu->state != 0x21) {
+    if (menu->state != EVT_MENU_PAGE_CUSTOM_EVENT) {
         result = 0;
     }
     else {
@@ -6717,7 +6719,7 @@ s32 evtMenuCondJumpPage(s32 column, s32 row, EvtEventWork* menu)
     change = 0;
     value = 0;
     evtMenuDrawList(column, row, 23, 10, 0, 1, menu, evtMenuCondJumpDrawTitle, evtMenuCondJumpDrawRow);
-    if (menu->state != 0x22) {
+    if (menu->state != EVT_MENU_PAGE_COND_JUMP) {
         return 0;
     }
 
@@ -6910,7 +6912,7 @@ s32 evtMenuAttachModelPage(s32 column, s32 row, EvtEventWork* menu)
     u16 buttons;
 
     evtMenuDrawList(column, row, 23, 7, 0, 1, menu, evtMenuAttachModelDrawTitle, evtMenuAttachModelDrawRow);
-    if (menu->state != 0x23) {
+    if (menu->state != EVT_MENU_PAGE_ATTACH_MODEL) {
         return 0;
     }
 
@@ -7068,7 +7070,7 @@ s32 evtMenuComuLvRandomJumpPage(s32 column, s32 row, EvtEventWork* menu)
     change = 0;
     value = 0;
     evtMenuDrawList(column, row, 29, 7, 0, 1, menu, evtMenuComuLvRandomJumpDrawTitle, evtMenuComuLvRandomJumpDrawRow);
-    if (menu->state != 0x24) {
+    if (menu->state != EVT_MENU_PAGE_COMULV_RANDOM_JUMP) {
         return 0;
     }
 
@@ -7266,7 +7268,7 @@ s32 evtMenuParamUpDownPage(s32 column, s32 row, EvtEventWork* menu)
     u16 buttons;
 
     evtMenuDrawList(column, row, 25, 9, 0, 1, menu, evtMenuParamUpDownDrawTitle, evtMenuParamUpDownDrawRow);
-    if (menu->state != 0x25) {
+    if (menu->state != EVT_MENU_PAGE_PARAM_UPDOWN) {
         return 0;
     }
 
@@ -7459,7 +7461,7 @@ s32 evtMenuCountJumpPage(s32 column, s32 row, EvtEventWork* menu)
     change = 0;
     limit = 0;
     evtMenuDrawList(column, row, 25, 13, 0, 1, menu, evtMenuCountJumpDrawTitle, evtMenuCountJumpDrawRow);
-    if (menu->state != 0x26) {
+    if (menu->state != EVT_MENU_PAGE_COUNT_JUMP) {
         return 0;
     }
 
@@ -7591,7 +7593,7 @@ s32 evtMenuHolidayJumpPage(s32 column, s32 row, EvtEventWork* menu)
     u16 buttons;
 
     evtMenuDrawList(column, row, 30, 5, 0, 1, menu, evtMenuHolidayJumpDrawTitle, evtMenuHolidayJumpDrawRow);
-    if (menu->state != 0x27) {
+    if (menu->state != EVT_MENU_PAGE_HOLIDAY_JUMP) {
         return 0;
     }
 
@@ -7696,7 +7698,7 @@ s32 evtMenuFunctionCurvePage(s32 column, s32 row, EvtEventWork* menu)
     u16 buttons;
 
     evtMenuDrawList(column, row, 30, 5, 0, 1, menu, evtMenuFunctionCurveDrawTitle, evtMenuFunctionCurveDrawRow);
-    if (menu->state != 0x28) {
+    if (menu->state != EVT_MENU_PAGE_FUNCTION_CURVE) {
         return 0;
     }
     switch (menu->selectedField) {
@@ -7822,7 +7824,7 @@ int evtMenuPresentReceivePage(s32 column, s32 row, EvtEventWork* menu)
 
   delta = 0;
   evtMenuDrawList(column,row,0x1e,5,0,1,menu,(code *)evtMenuPresentReceiveDrawTitle,(code *)evtMenuPresentReceiveDrawRow);
-  if (menu->state != 0x29) {
+  if (menu->state != EVT_MENU_PAGE_PRESENT_RECEIVE) {
     return 0;
   }
   switch (menu->selectedField) {
@@ -7968,7 +7970,7 @@ s32 evtMenuFieldObjAnimPage(s32 column, s32 row, EvtEventWork* menu)
 
     child = evtMenuGetSelectedChild(menu);
     evtMenuDrawList(column, row, 30, 9, 0, 1, menu, evtMenuFieldObjAnimDrawTitle, FUN_00382f30);
-    if (menu->state != 0x2a) {
+    if (menu->state != EVT_MENU_PAGE_FIELDOBJ_ANIM) {
         return 0;
     }
     if (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_UP) {
@@ -8207,7 +8209,7 @@ s32 evtMenuPresentGivePage(s32 column, s32 row, EvtEventWork* menu)
 
     evtMenuGetSelectedChild(menu);
     evtMenuDrawList(column, row, 35, 11, 0, 1, menu, evtMenuPresentGiveDrawTitle, evtMenuPresentGiveDrawRow);
-    if (menu->state != 0x2b) {
+    if (menu->state != EVT_MENU_PAGE_PRESENT_GIVE) {
         return 0;
     }
 
@@ -8474,7 +8476,7 @@ s32 evtMenuCardEffectPage(s32 column, s32 row, EvtEventWork* menu)
 
     evtMenuGetSelectedChild(menu);
     evtMenuDrawList(column, row, 30, 6, 0, 1, menu, evtMenuCardEffectDrawTitle, evtMenuCardEffectDrawRow);
-    if (menu->state != 0x2d) {
+    if (menu->state != EVT_MENU_PAGE_CARD_EFFECT) {
         return 0;
     }
 
@@ -8625,7 +8627,7 @@ s32 evtMenuFootstepPage(s32 column, s32 row, EvtEventWork* menu)
 
     child = evtMenuGetSelectedChild(menu);
     evtMenuDrawList(column, row, 30, 6, 0, 1, menu, evtMenuFootstepDrawTitle, evtMenuFootstepDrawRow);
-    if (menu->state != 0x2e) {
+    if (menu->state != EVT_MENU_PAGE_FOOTSTEP) {
         return 0;
     }
     if (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_UP) {
@@ -8726,8 +8728,8 @@ s32 evtMenuFootstepPage(s32 column, s32 row, EvtEventWork* menu)
     buttons = gPads[HPAD_PORT_1].btn[0].justPressed;
     if (buttons & HPAD_BTN_CROSS) {
         switch (menu->node->kind) {
-        case 1:
-        case 0x30:
+        case EVT_NODE_KIND_UNIT:
+        case EVT_NODE_KIND_PACK_UNIT:
             switch (child->payload.op.operation) {
             case 1:
                 menu->selectedField = 6;
@@ -8742,8 +8744,8 @@ s32 evtMenuFootstepPage(s32 column, s32 row, EvtEventWork* menu)
     }
     if (buttons & HPAD_BTN_CIRCLE) {
         switch (menu->node->kind) {
-        case 1:
-        case 0x30:
+        case EVT_NODE_KIND_UNIT:
+        case EVT_NODE_KIND_PACK_UNIT:
             switch (child->payload.op.operation) {
             case 1:
                 menu->selectedField = 6;
@@ -8840,7 +8842,7 @@ s32 evtMenuSpuSePage(s32 column, s32 row, EvtEventWork* menu)
 
     evtMenuGetSelectedChild(menu);
     evtMenuDrawList(column, row, 30, 6, 0, 1, menu, evtMenuSpuSeDrawTitle, evtMenuSpuSeDrawRow);
-    if (menu->state != 0x2f) {
+    if (menu->state != EVT_MENU_PAGE_SPU_SE) {
         return 0;
     }
 
@@ -8997,7 +8999,7 @@ void FUN_00385990(EvtEventWork* work, s32 x, s32 y, s32 width, u32 height, f32 z
     slot = (u32 *)H_Cursor_GetShouldDraw(handle);
     *slot = 1;
 
-    if (work->menuId != 0xb) {
+    if (work->menuId != EVT_MENU_PAGE_SPRITE) {
       pos.x = (f32)x;
       pos.y = (f32)y;
       FUN_00100710(handle,pos);

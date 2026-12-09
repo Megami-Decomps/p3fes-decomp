@@ -14,6 +14,7 @@ typedef struct KwlnTask KwlnTask;
 #include "Scene/mt_sceneFunc.h"
 #include "Kernel/Kwln/kwlnTask.h"
 #include "Scene/mt_sceneFunc.h"
+#include "Event/mt_evtIds.h"
 
 void FUN_00398390(EvtPMCounter* counter, u32 limit);
 u32 FUN_003983a0(EvtPMCounter* counter);
@@ -64,21 +65,21 @@ void* evtPMFileReaderUpdateTask(KwlnTask* task)
                 {
                     reader->ownedTableA = FUN_00394ce0(&reader->tableA);
                 }
-                evtPoolBytesAdd(4, fileSize);
+                evtPoolBytesAdd(EVT_POOL_PM1, fileSize);
                 file = H_Cdvd_CacheFindFile(pathB, &fileSize);
                 reader->tableB = file;
                 if (file == NULL)
                 {
                     reader->ownedTableB = FUN_00394d60(&reader->tableB);
                 }
-                evtPoolBytesAdd(5, fileSize);
+                evtPoolBytesAdd(EVT_POOL_PM2, fileSize);
                 file = H_Cdvd_CacheFindFile(pathC, &fileSize);
                 reader->tableC = file;
                 if (file == NULL)
                 {
                     reader->ownedTableC = FUN_00394df0(&reader->tableC);
                 }
-                evtPoolBytesAdd(6, fileSize);
+                evtPoolBytesAdd(EVT_POOL_PM3, fileSize);
                 reader->state = 7;
             }
             break;
@@ -101,7 +102,7 @@ void* evtPMFileReaderUpdateTask(KwlnTask* task)
             {
                 reader->ownedTableA = NULL;
                 reader->tableA = H_Cdvd_CacheFindFile(pathA, &fileSize);
-                evtPoolBytesAdd(4, fileSize);
+                evtPoolBytesAdd(EVT_POOL_PM1, fileSize);
                 reader->state = 2;
             }
             break;
@@ -128,7 +129,7 @@ void* evtPMFileReaderUpdateTask(KwlnTask* task)
                 reader->state = 4;
                 reader->ownedTableB = NULL;
                 reader->tableB = H_Cdvd_CacheFindFile(pathB, &fileSize);
-                evtPoolBytesAdd(5, fileSize);
+                evtPoolBytesAdd(EVT_POOL_PM2, fileSize);
             }
             break;
         case 4:
@@ -154,7 +155,7 @@ void* evtPMFileReaderUpdateTask(KwlnTask* task)
                 reader->state = 6;
                 reader->ownedTableC = NULL;
                 reader->tableC = H_Cdvd_CacheFindFile(pathC, &fileSize);
-                evtPoolBytesAdd(6, fileSize);
+                evtPoolBytesAdd(EVT_POOL_PM3, fileSize);
             }
             break;
         case 6:
@@ -194,7 +195,7 @@ void evtPMFileReaderDestroyTask(KwlnTask* task)
     }
     if (reader->ownedTableA != NULL)
     {
-        evtFreePooled(reader->ownedTableA, 4, 0);
+        evtFreePooled(reader->ownedTableA, EVT_POOL_PM1, 0);
         reader->ownedTableA = NULL;
         printf("[mem handle1] file1 memory free\n");
     }
@@ -206,7 +207,7 @@ void evtPMFileReaderDestroyTask(KwlnTask* task)
     }
     if (reader->ownedTableB != NULL)
     {
-        evtFreePooled(reader->ownedTableB, 5, 0);
+        evtFreePooled(reader->ownedTableB, EVT_POOL_PM2, 0);
         reader->ownedTableB = NULL;
         printf("[mem handle2] file2 memory free\n");
     }
@@ -218,11 +219,11 @@ void evtPMFileReaderDestroyTask(KwlnTask* task)
     }
     if (reader->ownedTableC != NULL)
     {
-        evtFreePooled(reader->ownedTableC, 6, 0);
+        evtFreePooled(reader->ownedTableC, EVT_POOL_PM3, 0);
         reader->ownedTableC = NULL;
         printf("[mem handle3] file3 memory free\n");
     }
-    evtFreePooled(reader, 1, 0x40);
+    evtFreePooled(reader, EVT_POOL_SCENE, 0x40);
 }
 
 // FUN_00397EC0
@@ -230,7 +231,7 @@ KwlnTask* evtPMFileReaderCreateTask(u32 eventId, u32 variantId, u32 subVariantId
 {
     EvtPMReaderWork* reader;
 
-    reader = evtAllocPooled(0x40, 1);
+    reader = evtAllocPooled(0x40, EVT_POOL_SCENE);
     memset(reader, 0, 0x40);
     reader->eventId = eventId;
     reader->variantId = variantId;
@@ -246,7 +247,7 @@ KwlnTask* FUN_00397f80(u32 eventId, u32 variantId, u32 subVariantId, u32 useAllo
     EvtPMReaderWork* reader;
     KwlnTask* task;
 
-    reader = evtAllocPooled(0x40, 1);
+    reader = evtAllocPooled(0x40, EVT_POOL_SCENE);
     memset(reader, 0, 0x40);
     reader->eventId = eventId;
     reader->variantId = variantId;

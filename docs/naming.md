@@ -531,3 +531,13 @@ uses them, with the evidence in the comment of each name (and `notes/recovery-in
 `include/Main/Social/sfl_ids.h` (Shuffle Time: `SflCardType`, `SflCardState`, `SflPanelMode`, `SflGroundMode`) and `include/comuSasoiData.h`
 (`ComuEventKind`, `ComuEventState`). A state name says what the code does in that state; a state no path enters keeps a name that says so. Flag
 macros of these units (`FLG_CLND_*`, `FLG_COMU_*`) follow the flag rule above (the code that sets or tests the flag shows the gate).
+
+The fourth enums lane (`enums-4`, `notes/recovery-inventory-57.md`) added the same kind of header for the event player and the field: `include/Event/mt_evtIds.h`
+(the event scene's `EvtNodeKind` = the 51 rows of the retail label table, `EvtUnitMode`, `EvtCustomEventKind`, the `EVT_FLAG_*` bits of `EvtEventWork::flags`,
+`EvtPool`, the PM1 / PM2 / PM3 section codes, `EVT_CUT_FLAG_*`), `include/Event/mt_evtMenuIds.h` (the debug editor: `EvtMenuPage`, `EvtFieldKind` = the retail
+column labels, `EvtEditWindow`, `EvtOffsetPart`), and next to the field code `FldDungeonFloorEffect` (`k_dungeon.h`), `FldEnemyKind` (`k_unit.h`),
+`FldEncountKind` (`k_encount.h`), `FldScriptPhase` / `FldBattleEffect` / the `DUNGEON_CELL_*` bits (`k_field.h`), `FldEventType` (`k_event.h`), `FldCameraType`
+(`k_fldCamera.h`), the `FLD_MAJOR_*_FIRST` / `_LAST` range ends (`k_majorIds.h`), the follower enums of `Yajima/y_misc_internal.h` (`YFollowerMode`,
+`YFollowerReportProc`, `YFollowerAidKind`, `YFollowerDirection`, `FldPartySpread`, `FldPartyCombat`) and `MtSceneEaseMode` (`Scene/mt_scene.h`). Where a
+retail table indexes the value (node kind labels, column labels, page tables, the EPL file names of the battle effects) the enumerator is that table's own
+label; where only the code shows the meaning the name says what the code does with it and the confidence stays in the comment.

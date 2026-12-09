@@ -184,7 +184,7 @@ void fclBankManager003cf440(void)
             if ((flags & 8) != 0 || (flags & 2) != 0) {
                 slot->flags |= 0x400;
             }
-            if (datGetFlag(0x1419) == 0) {
+            if (datGetFlag(FLG_EVENT_PLAYING) == 0) {
                 slot->flags |= 0x800;
             }
         }
@@ -212,7 +212,7 @@ void fclBankManager003cf520(void)
             if ((flags & 8) != 0 || (flags & 2) != 0) {
                 slot->flags |= 0x400;
             }
-            if (datGetFlag(0x1419) == 0) {
+            if (datGetFlag(FLG_EVENT_PLAYING) == 0) {
                 slot->flags |= 0x800;
             }
         }

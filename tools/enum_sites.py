@@ -282,6 +282,34 @@ def load_families():
     for fname, prefix in (("fcllist", "FCL_LIST_"), ("fclconfirm", "FCL_CONFIRM_"), ("fclmain", "FCL_COMBINE_MAIN_"),
                           ("fclresult", "FCL_RESULT_"), ("fclsession", "FCL_SESSION_")):
         f[fname] = Family(fname, parse_defines("include/" + FCL, prefix), FCL)
+    EVT, EVTM = "Event/mt_evtIds.h", "Event/mt_evtMenuIds.h"
+    for fname, tag, hdr in (("evtnode", "EvtNodeKind", EVT), ("evtunitmode", "EvtUnitMode", EVT), ("evtcevent", "EvtCustomEventKind", EVT),
+                            ("evtpool", "EvtPool", EVT), ("evtpm1", "EvtPm1Section", EVT), ("evtpm2", "EvtPm2Section", EVT),
+                            ("evtpm3", "EvtPm3Section", EVT), ("evtpage", "EvtMenuPage", EVTM), ("evtfield", "EvtFieldKind", EVTM),
+                            ("evtwindow", "EvtEditWindow", EVTM), ("evtoffsetpart", "EvtOffsetPart", EVTM)):
+        f[fname] = Family(fname, parse_enum("include/" + hdr, tag), hdr, zero_ok=True)
+    f["evtflag"] = Family("evtflag", parse_defines("include/" + EVT, "EVT_FLAG_"), EVT)
+    f["evtpool"].bounds = {13: "EVT_POOL_COUNT"}
+    KF = "Kosaka/Field/"
+    for fname, tag, hdr in (("fldfloor", "FldDungeonFloorEffect", KF + "k_dungeon.h"), ("fldenemy", "FldEnemyKind", KF + "k_unit.h"),
+                            ("fldencount", "FldEncountKind", KF + "k_encount.h"), ("fldphase", "FldScriptPhase", KF + "k_field.h"),
+                            ("fldbtleff", "FldBattleEffect", KF + "k_field.h"), ("fldcamtype", "FldCameraType", KF + "k_fldCamera.h"),
+                            ("fldevent", "FldEventType", KF + "k_event.h")):
+        f[fname] = Family(fname, parse_enum("include/" + hdr, tag), hdr, zero_ok=True)
+    f["fldmovepoint"] = Family("fldmovepoint", parse_enum("src/Kosaka/Field/k_fldFrame.c", "FldFrameMovePointKind"), None, zero_ok=True)  # defined in the unit
+    f["fldmajorrange"] = Family("fldmajorrange", {}, "Kosaka/Field/k_majorIds.h",
+                                bounds={21: "FLD_MAJOR_JOURNEY_BLOCK_FIRST", 28: "FLD_MAJOR_JOURNEY_BLOCK_LAST", 41: "FLD_MAJOR_ANSWER_BLOCK_FIRST",
+                                        48: "FLD_MAJOR_ANSWER_BLOCK_LAST", 51: "FLD_MAJOR_BOSS_FIRST", 58: "FLD_MAJOR_BOSS_LAST",
+                                        71: "FLD_MAJOR_ANSWER_BOSS_FIRST", 78: "FLD_MAJOR_ANSWER_BOSS_LAST"})
+    YI = "Yajima/y_misc_internal.h"
+    for fname, tag in (("fldpartyspread", "FldPartySpread"), ("fldpartycombat", "FldPartyCombat"), ("yfollowermode", "YFollowerMode"),
+                       ("yreportproc", "YFollowerReportProc"), ("yaidkind", "YFollowerAidKind"), ("ydirection", "YFollowerDirection")):
+        f[fname] = Family(fname, parse_enum("include/" + YI, tag), YI, zero_ok=True)
+    f["adminiseq"] = Family("adminiseq", parse_enum("include/Main/admini.h", "AdminiSeqId"), "Main/admini.h", zero_ok=True, skip=("ADMINI_SEQ_INVALID",))
+    f["mtsceneease"] = Family("mtsceneease", parse_enum("include/Scene/mt_scene.h", "MtSceneEaseMode"), "Scene/mt_scene.h", zero_ok=True,
+                              bounds={6: "MT_SCENE_EASE_COUNT"})
+    f["dungeoncellopen"] = Family("dungeoncellopen", parse_defines("include/" + KF + "k_field.h", "DUNGEON_CELL_OPEN_"), KF + "k_field.h")
+    f["dungeoncellpattern"] = Family("dungeoncellpattern", parse_defines("include/" + KF + "k_field.h", "DUNGEON_CELL_PATTERN_"), KF + "k_field.h")
     return f
 
 
@@ -751,6 +779,200 @@ rule("affinity-and", "affinity", "affinity",
      "it was assigned to in the same function", getters=AFFINITY_GETTERS)
 
 
+# ------------------------------------------------------------------------------------------------ event player / editor (enums-4)
+EVT_SRC = r"^src/Event/mt_(evtMain|evtMenu|evtMisc|evtLoadSave|evtCustomEvent|evtPMFileReader|misc)\.c$"
+EVT_KIND_LOCALS = (r"evtInitNode|evtMenuResourcePickCommit|evtMenuValueCommit|evtMenuFrameValueCommit|FUN_0036d470|evtMenuChildListDrawTitle|"
+                   r"evtMenuDrawChildRow|FUN_0038b960|FUN_00373590|FUN_00373700|evtMenuNodeOffsetPage")
+rule("evtnode-cmp", "cmp", "evtnode",
+     "EvtNode::kind / EvtChildNode::kind (a child copies its node's kind): the retail label table gEvtNodeKindLabels (0x0069f1b0) is indexed "
+     "by node->kind and the players switch on it; w4rev-evtedit checked all 51 labels against the constants of the per-kind updaters",
+     names=["kind"], recv=r"(node|child)->$", files=EVT_SRC)
+rule("evtnode-local", "cmp", "evtnode",
+     "locals and parameters that hold node->kind (`kind = menu->node->kind` of the editor commits and draw rows, evtInitNode's parameter): "
+     "scoped by function (other `kind` locals of the editor are resource types or message sources)",
+     names=["kind"], files=EVT_SRC, func=EVT_KIND_LOCALS)
+rule("evtnode-record-type", "cmp", "evtnode",
+     "mt_evtLoadSave.c: the `type` of a scene record (EvtSceneRecord::type) is the node kind: the saver writes `record.type = node->kind` and each loader tests "
+     "`type == K` before it builds the children of the node it created with evtNodeCreate(K) (the kind of the first loop, the CTL CAM one, is a local named `kind`)",
+     names=["type", "kind"], files=r"^src/Event/mt_evtLoadSave\.c$")
+rule("evtnode-nodekind", "cmp", "evtnode", "evtMainEvaluateFrame's `nodeKind = node->kind` and the two dispatch switches on it",
+     names=["nodeKind"], files=r"^src/Event/mt_evtMain\.c$")
+rule("evtnode-call", "call", "evtnode",
+     "kind argument of evtNodeCreate / evtNodeCreateBound / evtWorkCountNodesOfKind / evtWriteChildBlocks (the scene loader and saver: each creator "
+     "builds the nodes of one kind)",
+     calls=[("evtNodeCreate", 0), ("evtNodeCreateBound", 0), ("evtWorkCountNodesOfKind", 0), ("evtWriteChildBlocks", 2)], files=EVT_SRC)
+rule("evtunit-op", "cmp", "evtunitmode",
+     "the operation byte a UNIT child's mode updater tests: each evtUnitUpdate* function selects the children of its own mode (sUnitModeNames[mode] is the "
+     "retail label, the body compares exactly that index: w4rev-evtcore)",
+     names=["operation"], recv=r"payload\.(op|fade|select)\.$", files=r"^src/Event/mt_evtMain\.c$",
+     func=r"evtUnitUpdate(RotChange|ScaleChange|Disp|ShadowOnOff|IconDisp|AlphaChange)|evtUnitFindMotionChild")
+rule("evtunit-kind", "cmp", "evtunitmode", "the same test through the payload view that names the byte `kind` (POS CHANGE D / POS CHANGE / KUBI / MODEL ATTACH)",
+     names=["kind"], recv=r"payload\.(h003646d0|h00364b10|h00364e40|h003650c0)\.$", files=r"^src/Event/mt_evtMain\.c$",
+     func=r"evtUnitUpdate(PosChange|PosChangeD|Kubi|ModelAttach)")
+rule("evtunit-editor", "cmp", "evtunitmode",
+     "the editor's switches on a UNIT / PACK-UNIT child's mode (the UNIT CONTROL TYPE page lists sUnitModeNames)",
+     names=["mode"], recv=r"payload\.(kindUnit|kindPackUnit)\.$", files=r"^src/Event/mt_evt(Main|Menu)\.c$")
+rule("evtcevent-editor", "cmp", "evtcevent",
+     "the editor's switches on a C-EVENT child's mode (the CUSTOM EVENT page lists gEvtCEventModeNames)",
+     names=["mode"], recv=r"payload\.kindCEvent\.$", files=r"^src/Event/mt_evt(Main|Menu)\.c$")
+rule("evtcevent-kind", "cmp", "evtcevent",
+     "EvtCustomPayload::kind: evtCustomEventStart's cases 0..13 create the tasks named like gEvtCEventModeNames (w4rev-evtcore, case by case); "
+     "the frame shifter of mt_evtMisc.c switches on the two kinds that carry frame targets",
+     names=["kind"], recv=r"payload\.custom\.$", files=r"^src/Event/mt_evt(CustomEvent|Misc)\.c$")
+rule("evtunit-assign", "assign", "evtunitmode", "the default mode a new UNIT / PACK-UNIT child gets (mode 0 = DISP)",
+     names=["mode"], recv=r"payload\.(kindUnit|kindPackUnit)\.$", files=r"^src/Event/mt_evtMain\.c$")
+rule("evtcevent-assign", "assign", "evtcevent", "the default mode a new C-EVENT child gets (mode 0 = HIRU SASOI)",
+     names=["mode"], recv=r"payload\.kindCEvent\.$", files=r"^src/Event/mt_evtMain\.c$")
+rule("evtflag-bits", "flagbits", "evtflag",
+     "EvtEventWork::flags in the event player (mt_evtMain.c): the bit meanings are read from the code that sets and clears them (w4-evtcore, reviewed)",
+     recv=r"(work|menu)->$", files=r"^src/Event/mt_evtMain\.c$")
+rule("evtflag-loaders", "flagbits", "evtflag", "the bits the load starters set (evtRequestLoad 0x80, FUN_00393f30 0x10000, FUN_00395430 the bust-up request 0x1000)",
+     recv=r"work->$", files=r"^src/Event/(mt_evtLoadSave|mt_misc)\.c$", func="evtRequestLoad|FUN_00393f30|FUN_00395430")
+rule("evtflag-custom", "flagbits", "evtflag", "EvtEventWork::flags through the custom event's `event` / `work->event` (the PLAY_MODE tests of the tasks, evtCustomEventStart's CUSTOM_EVENT bit)",
+     recv=r"event->$", files=r"^src/Event/mt_evtCustomEvent\.c$")
+rule("evtflag-local", "flagbits", "evtflag", "locals that copy EvtEventWork::flags (`flags = work->flags`) in the pad / wait functions",
+     recv=r"^$", files=r"^src/Event/mt_evtMain\.c$", func="evtMainPlayKeyedNode|evtMainUpdateWaitFlags|evtEventViewerUpdatePlay")
+rule("evtflag-now", "flagbits", "evtflag", "evtEventViewerUpdatePlay's `flagsNow = work->flags` (the Start-button toggle between pause and busy)",
+     member="flagsNow", recv=r"^$", files=r"^src/Event/mt_evtMain\.c$", func="evtEventViewerUpdatePlay")
+rule("evtpool-call", "call", "evtpool",
+     "the pool argument of evtAllocPooled (second) / evtFreePooled (second) / evtPoolBytesAdd (first): the id of the accounting slot of what the block holds",
+     calls=[("evtAllocPooled", 1), ("evtFreePooled", 1), ("evtPoolBytesAdd", 0)], files=EVT_SRC)
+rule("evtpool-case", "switchexpr", "evtpool", "the pool switch of evtFreePooled / evtPoolBytesAdd: the pools whose byte count is stored (0, 4, 5, 6)",
+     switchexprs=[r"pool"], files=r"^src/Event/mt_evtMisc\.c$", func="evtFreePooled|evtPoolBytesAdd")
+rule("evtpool-cmp", "cmp", "evtpool", "evtFreePooled / evtSlotTableIdle: the pool that is not accounted (9) / the pools left out of the idle test",
+     names=["pool"], files=r"^src/Event/mt_evtMisc\.c$", func="evtFreePooled|evtSlotTableIdle")
+rule("evtpool-bound", "bound", "evtpool", "the slot count of gEvtAllocationPoolBytes (13)",
+     names=["pool"], files=r"^src/Event/mt_evtMisc\.c$", func="evtFreePooled|evtPoolBytesAdd|evtSlotTableIdle")
+rule("evtfield-cmp", "cmp", "evtfield",
+     "EvtEventWork::fieldKind (and the local that copies gEvtFieldKinds[node kind][column]): the index of the retail column label table 0x0069e100",
+     names=["fieldKind"], files=r"^src/Event/mt_evt(Main|Menu)\.c$")
+rule("evtfield-switch", "switchexpr", "evtfield",
+     "switches over a column kind: gEvtFieldKinds[kind][column] (evtMenuValueCommit / evtMenuFrameValueCommit), the label row's `*part` (evtMenuDrawChildRow) "
+     "and `*partCode` (FUN_0038b960)",
+     switchexprs=[r"gEvtFieldKinds\[[^\]]*\]\[[^\]]*\]", r"\*part\b", r"\*partCode\b"], files=EVT_SRC)
+rule("evtoffset-switch", "switchexpr", "evtoffsetpart",
+     "switches over a part of the node offset strip: gEvtNodeOffsetParts[kind].parts[subIndex] (the row's parts are EvtOffsetPart)",
+     switchexprs=[r"gEvtNodeOffsetParts\[[^\]]*\]\.parts\[[^\]]*\]", r"part"], files=r"^src/Event/mt_evt(Main|Menu)\.c$",
+     func="evtMenuNodeOffsetPage|evtMenuValueCommit|evtMenuNodeOffsetDraw")
+rule("evtpage-call", "call", "evtpage",
+     "first argument of evtMenuPushPage / evtMenuRunPage: the slot id of the page tables (0x006a0270 / 0x0069de40)",
+     calls=[("evtMenuPushPage", 0), ("evtMenuRunPage", 0)], files=r"^src/Event/mt_evt(Main|Menu)\.c$")
+rule("evtpage-state", "cmp", "evtpage",
+     "EvtEventWork::state is the current page id (evtMenuPushPage stores menuId there; every page's update function starts with `if (menu->state != <its id>)`)",
+     names=["state"], recv=r"(menu|work)->$", files=r"^src/Event/mt_evt(Main|Menu)\.c$")
+rule("evtpage-assign", "assign", "evtpage", "the stores to the same word (the pages that re-enter themselves, the editor reset)",
+     names=["state"], recv=r"(menu|work)->$", files=r"^src/Event/mt_evt(Main|Menu)\.c$")
+rule("evtpage-stack", "assign", "evtpage", "EvtMenuStackEntry::menuId stores: the saved page ids of the stack",
+     names=["menuId"], recv=r"stack\[[^\]]*\]\.$", files=r"^src/Event/mt_evtMenu\.c$")
+rule("evtpage-menuid", "cmp", "evtpage", "EvtEventWork::menuId / EvtMenuStackEntry::menuId tests (evtMenuRunPage: the page being run; evtMenuUpdateState: the stack entry)",
+     names=["menuId"], recv=r"(work|menu|entry)->$", files=r"^src/Event/mt_evt(Main|Menu)\.c$")
+rule("evtwindow-local", "cmp", "evtwindow", "FUN_00373700: `page = menu->value16c`, then switched on: the window kind (the live preview of the list-box windows)",
+     names=["page"], files=r"^src/Event/mt_evtMenu\.c$", func="FUN_00373700")
+rule("evtwindow-switch", "switchexpr", "evtwindow",
+     "the switches over the window kind the EDIT_WINDOW page runs (EvtEventWork::value16c): the preview and commit functions of the list-box windows",
+     switchexprs=[r"(?:menu|work)->value16c"], files=r"^src/Event/mt_evt(Main|Menu)\.c$", func="FUN_003674b0|FUN_00373700")
+
+
+# ------------------------------------------------------------------------------------------------ field (enums-4: kfld)
+KF_UNIT = r"^src/Kosaka/Field/k_unit\.c$"
+rule("fldfloor-getcmp", "getcmp", "fldfloor",
+     "the result of K_FldDungeon_GetFloorEffect() (the current floor's FldDungeonFloorEffect): compared directly, switched on, or through a local "
+     "assigned only from it (k_unit.c's marker picker); the cases are the behaviours each unit gives to each effect (w4-kfld, reviewed: high)",
+     getters=["K_FldDungeon_GetFloorEffect"], files=r"^src/Kosaka/Field/k_(encount|fldCamera|unit)\.c$")
+rule("fldfloor-ret", "ret", "fldfloor", "K_FldDungeon_RollFloorEffect's results: the effect rolled for the floor being entered (0 / 1 more / 2 no / 3 gold Shadows / 4 party split)",
+     files=r"^src/Kosaka/Field/k_dungeon\.c$", func="K_FldDungeon_RollFloorEffect")
+rule("fldfloor-local", "cmp", "fldfloor", "K_FldDungeon_GetExpMultiplier's `floorEffect` local (FldDungeon::floorEffect, or 0 without a dungeon task): 1 and 3 double the experience",
+     names=["floorEffect"], files=r"^src/Kosaka/Field/k_dungeon\.c$", func="K_FldDungeon_GetExpMultiplier")
+rule("fldenemy-cmp", "cmp", "fldenemy",
+     "FldUnit::enemyKind of an enemy unit (gFldUnitsEc[..]): the kind K_FldUnit_CreateEnemy / CreateReaper wrote; the field AI branches on it",
+     names=["enemyKind"], files=r"^src/(Kosaka/Field/k_unit|Yajima/y_stparts|Yajima/y_misc)\.c$")
+rule("fldenemy-assign", "assign", "fldenemy", "the stores of enemyKind: K_FldUnit_CreateEnemy (from the encounter kind) and K_FldUnit_CreateReaper (4)",
+     names=["enemyKind"], files=KF_UNIT)
+rule("fldenemy-local", "cmp", "fldenemy", "locals that copy enemyKind (`kind = gFldUnitsEc[..].enemyKind` / `unit->enemyKind`) in the think procs and K_FldUnit_CreateEcModels' symbol switch",
+     names=["kind"], files=r"^src/(Kosaka/Field/k_unit|Yajima/y_stparts)\.c$",
+     func="Y_StParts_UpdateEnePursuitMode|FUN_0044f300|Y_StParts_DetectParty|K_FldUnit_CreateEcModels")
+rule("fldenemy-radius-row", "index", "fldenemy", "gUnitRadiusTable[enemyKind]: the enemy think procs that read the normal enemy's row (radius, sight fov and distance) by index",
+     names=["gUnitRadiusTable"], files=r"^src/Yajima/y_stparts\.c$")
+rule("fldencount-assign", "assign", "fldencount", "K_Encount_PickEnemyEncounter's `kind`: the rate bucket the pick came from (rates[0] -> 1, rates[1] -> 2, rates[2] / floor effect 3 -> 4)",
+     names=["kind"], files=r"^src/Kosaka/Field/k_fldCamera\.c$", func="K_Encount_PickEnemyEncounter")
+rule("fldencount-switch", "cmp", "fldencount", "K_FldUnit_CreateEnemy's `switch (mode)` over the high half of the encounter word (the same kinds; any other aborts)",
+     names=["mode"], files=KF_UNIT, func="K_FldUnit_CreateEnemy")
+rule("fldphase-assign", "assign", "fldphase", "the writes of K_Field_UpdateRootTask to the script phase (states 3 / 5 / 8 / 11 / 15)",
+     names=["sFieldScriptPhase"], files=r"^src/Kosaka/Field/k_field\.c$")
+rule("fldcamtype-cmp", "cmp", "fldcamtype", "K_FldCamera_SetType's test of the type it just stored (types 3 and 4 sample the camera curve)",
+     names=["type"], recv=r"fldCamera->$", files=r"^src/Kosaka/Field/k_fldCamera\.c$", func="K_FldCamera_SetType")
+rule("fldcamtype-switch", "switchexpr", "fldcamtype", "the camera type switches of K_FldCamera_RestoreCmr / FldCamera_ApplyCmr / K_FldCamera_ApplySceneCameraResource (0 and 5 re-aim with rotation 0, 2 tracks the frame)",
+     switchexprs=[r"\(\(FldCamera\*\)\w+->workData\)->type"], files=r"^src/Kosaka/Field/k_fldCamera\.c$")
+rule("fldcamtype-update", "cmp", "fldcamtype", "FldCamera_UpdateFieldCameraControlerTask (k_fldFilter.c): types 1 and 4 do nothing, 0 / 2 / 5 follow the player (type 2 also looks at the frame)",
+     names=["type"], recv=r"work->$", files=r"^src/Kosaka/Field/k_fldFilter\.c$", func="FldCamera_UpdateFieldCameraControlerTask")
+rule("fldevent-cmp", "cmp", "fldevent", "FldEvent::eventType: the switch of K_FldEvent_UpdateFldEventTask (the field's event machine)",
+     names=["eventType"], recv=r"work->$", files=r"^src/Kosaka/Field/k_event\.c$", func="K_FldEvent_UpdateFldEventTask")
+rule("fldevent-assign", "assign", "fldevent", "the stores to the same state word (each case names its successor)",
+     names=["eventType"], recv=r"work->$", files=r"^src/Kosaka/Field/k_event\.c$", func="K_FldEvent_UpdateFldEventTask")
+rule("fldbtleff-index", "index", "fldbtleff", "Field::battleEffectTasks[N]: the effect task of the N-th 'DNG_BTL' effect (btl_eff.pac): each use is read from the code that starts it",
+     names=["battleEffectTasks"])
+rule("fldbtleff-call", "call", "fldbtleff", "K_FldFrame_QueueEplSound(task, value, ..): `value` is the index K_FldFrame_UpdateEplDelayTask hands to battleEffectTasks[]",
+     calls=[("K_FldFrame_QueueEplSound", 1)])
+rule("fldmovepoint-cmp", "cmp", "fldmovepoint", "FldFrameMovePoint::kind of the mover's queue (points[i].kind) in K_FldFrame_UpdateCollisMoverTask and the queue functions",
+     names=["kind"], recv=r"points\[[^\]]*\]\.$", files=r"^src/Kosaka/Field/k_fldFrame\.c$")
+rule("fldmovepoint-assign", "assign", "fldmovepoint", "the stores of the queue functions (K_FldFrame_AddMovePoint 0, AddWaitPoint 1, AddTurnPoint 2)",
+     names=["kind"], recv=r"points\[[^\]]*\]\.$", files=r"^src/Kosaka/Field/k_fldFrame\.c$")
+rule("dungeoncell-open", "flagbits", "dungeoncellopen",
+     "FieldDungeonCell::connections: the open sides of a generated floor cell (1 up / 2 left / 4 down / 8 right: the direction codes 1..4 of the follower and enemy path code map to the bits)",
+     member="connections", files=r"^src/Yajima/y_(stparts|misc)\.c$")
+rule("dungeoncell-pattern", "cmp", "dungeoncellpattern", "FieldDungeonCell::patternId of a placed cell: the stairs block (8) and the exit pattern the path code refuses (4)",
+     names=["patternId"], files=r"^src/Yajima/y_(stparts|misc)\.c$")
+
+rule("fldmajor-range", "bound", "fldmajorrange",
+     "both ends of a major id range test (`majorId >= 21 && majorId <= 28`): the generated floors of the Journey's blocks / the Answer's blocks / the boss rooms. "
+     "Only the spellings whose two ends both have a name (a `>= 0x14` or `< 0x1d` end has none); w4-kfld, medium",
+     names=["majorId", "fldMajorId", "fldMajor", "major"], files=r"^src/Kosaka/(Field/k_fldrc|k_spipe|Field/k_sceneDraw)\.c$")
+
+# ------------------------------------------------------------------------------------------------ field followers (enums-4: yaj, kos)
+Y_MISC = r"^src/Yajima/y_misc\.c$"
+rule("fldparty-spread", "cmp", "fldpartyspread", "K_Cmd_SET_PARTY_SPREAD_OUT's `value == 0`: the FIELD.BF order scripts pair cmd 287 value 0 with the HUKA_GATHER / MITSURU_GATHER messages and 1 with the *_DISPERSION ones",
+     names=["value"], files=r"^src/Kosaka/k_command\.c$", func="K_Cmd_SET_PARTY_SPREAD_OUT")
+rule("fldparty-combat-cmp", "cmp", "fldpartycombat", "YUnitWork::unk_1216 of a follower: 0 engages anything in sight (the order's GO_BATTLE), non-zero is the avoid-combat setting",
+     names=["unk_1216"], files=Y_MISC)
+rule("fldparty-combat-assign", "assign", "fldpartycombat", "the default combat order DAT_007cdb10 = 1 at floor init (the NO_BATTLE value)",
+     names=["DAT_007cdb10"], files=Y_MISC)
+rule("yfollower-mode-cmp", "cmp", "yfollowermode",
+     "the follower's mode byte (`unk_01` of the follower's YUnitWork) in y_misc.c: Y_Misc_UpdateNpcThinkProcTask switches on it (the enemy modes of y_stparts.c are another meaning of the byte)",
+     names=["unk_01"], files=Y_MISC)
+rule("yfollower-mode-assign", "assign", "yfollowermode", "the stores to the same byte (create, inactive, solo battle, FUN_0043c7a0's `value` parameter is a call rule)",
+     names=["unk_01"], files=Y_MISC)
+rule("yfollower-mode-call", "call", "yfollowermode", "second argument of FUN_0043c7a0(slot, mode): sets a follower's mode and resets its sub-states",
+     calls=[("FUN_0043c7a0", 1)], files=r"^src/Yajima/y_(misc|stparts)\.c$")
+rule("yfollower-mode-get", "getcmp", "yfollowermode", "Y_Misc_GetUnitThinkMode(row) of a party row: the follower mode (unk_01 for genus 0)",
+     getters=["Y_Misc_GetUnitThinkMode"], files=Y_MISC)
+rule("yreport-assign", "assign", "yreportproc", "Y_StParts_RequestReport* store the member script's procedure index (party_end_gather, report_find_stair, ..)",
+     names=["scriptProcIndex"], files=r"^src/Yajima/y_stparts\.c$")
+rule("yreport-cmp", "cmp", "yreportproc", "Y_Misc_UpdateFollowerReport: the report procedures that need the field players alive (end gather, find stair, find escape) and the end-gather special cases",
+     names=["scriptProcIndex"], files=Y_MISC)
+rule("yaid-call", "call", "yaidkind", "second argument of FUN_00457340(slot, kind, target): the aid a follower starts (cure itself, cure a member, revive)",
+     calls=[("FUN_00457340", 1)], files=r"^src/Yajima/y_stparts\.c$")
+rule("yaid-get", "getcmp", "yaidkind", "FUN_00457390(slot) returns YUnitWork::aidKind: the aid helpers count the members already giving a cure (3) or a revive (4) to the same target",
+     getters=["FUN_00457390"], files=r"^src/Yajima/y_stparts\.c$")
+rule("ydirection-cmp", "cmp", "ydirection", "YUnitWork::direction of a follower / enemy walking the cells of a generated floor: the left-hand / right-hand / straight rule switches on the current direction",
+     names=["direction"], recv=r"work->$", files=r"^src/Yajima/y_(misc|stparts)\.c$")
+rule("ydirection-assign", "assign", "ydirection", "the stores to the same field (the picked direction)",
+     names=["direction"], recv=r"work->$", files=r"^src/Yajima/y_(misc|stparts)\.c$")
+rule("ydirection-ret", "ret", "ydirection", "the results of the four Pick*Direction functions of the follower walk (left-hand, right-hand, straight-then-right, straight-then-left): the first open direction, 0 for none (0 has no name)",
+     files=Y_MISC, func="Y_Misc_PickFollowerDirectionLeftHand|Y_Misc_PickFollowerDirectionRightHand|Y_Misc_PickFollowerDirectionStraightThenRight|FUN_00432bb0")
+rule("ydirection-result", "assign", "ydirection", "Y_Misc_FindFollowerUnvisitedDirection's `result`: the first neighbour with visit[] == 0 behind an open connection bit (0 when none)",
+     names=["result"], files=Y_MISC, func="Y_Misc_FindFollowerUnvisitedDirection")
+rule("yskill-id", "cmp", "skill",
+     "the skill id a follower looks for in the member's skill list (datPersonaGetSkillsByPcId): Dia .. Mediarahan (FUN_0043a9d0), Posumudi / Amrita (Y_Misc_ChooseFollowerCureSkill), "
+     "Recarm / Samarecarm (Y_Misc_ChooseFollowerReviveSkill); `best` keeps the chosen skill id",
+     names=["id", "best"], files=Y_MISC, func="FUN_0043a9d0|Y_Misc_ChooseFollowerCureSkill|Y_Misc_ChooseFollowerReviveSkill")
+rule("mtscene-ease-switch", "cmp", "mtsceneease", "the ease switches of the resource mover / rotator (res->moveFlag copied to `ease`, res->rotMode): 0 linear, 1..5 through MT_Scene_EvalEasing",
+     names=["ease", "rotMode"], files=r"^src/Scene/mt_sceneFunc\.c$")
+rule("mtscene-ease-bound", "bound", "mtsceneease", "MT_Scene_EvalEasing asserts easeMode < 6: the table has six rows", names=["easeMode"], files=r"^src/Scene/mt_sceneFunc\.c$")
+rule("mtscene-ease-call", "call", "mtsceneease", "the ease argument of MT_Scene_BeginResRotate / BeginResRotateById / BeginResTimedMoveById",
+     calls=[("MT_Scene_BeginResRotate", 3), ("MT_Scene_BeginResRotateById", 3), ("MT_Scene_BeginResTimedMoveById", 3)])
+rule("adminiseq-call", "call", "adminiseq", "first argument of adminiChangeSeq: the AdminiSeqId (Y_Misc_ScrCmd_CALL_LMAP's 4 is the map sequence whose call / exit / check slots are Y_Misc_SeqCallMap / SeqExitMap / SeqCheckMap)",
+     calls=[("adminiChangeSeq", 0)], files=Y_MISC)
+
 # ------------------------------------------------------------------------------------------------ site finders
 class Edit:
     def __init__(self, rule, path, start, end, old, new, line, family):
@@ -910,6 +1132,18 @@ def find_flagbits(path, t, m, rules):
         for mm in re.finditer(r"(?<![\w])" + chain + member + r"\s*&=\s*" + L, m):  # the inverted mask: 0xfffeffff == ~0x10000
             if chain_ok(r, mm.group(1)) and lit_value(mm.group(2)) >= 0xff000000:
                 yield dict(r, invert=True), mm.start(2), mm.end(2), mm.group(2)
+
+
+def find_switchexpr(path, t, m, rules):
+    """`switch (EXPR) {` where EXPR matches one of a rule's `switchexprs` regexes (an expression the name-based switch finder cannot spell:
+    `gEvtFieldKinds[kind][col]`, `*part`): the depth-1 case labels."""
+    for r in rules:
+        if r["kind"] != "switchexpr":
+            continue
+        for rx in r["switchexprs"]:
+            for sw in re.finditer(r"\bswitch\s*\(\s*(?:%s)\s*\)\s*\{" % rx, m):
+                for s_, e_, txt in case_labels(m, sw.end()):
+                    yield r, s_, e_, txt
 
 
 def find_returns(path, t, m, rules):
@@ -1194,7 +1428,7 @@ def scan(path, only=None):
     for gen in (find_calls(path, t, m, rules), find_cmp(path, t, m, rules), find_masks(path, t, m, rules),
                 find_affinity(path, t, m, rules), find_ladder(path, t, m, rules), find_bswitch(path, t, m, rules), find_pairminor(path, t, m, rules),
                 find_getcmp(path, t, m, rules), find_index(path, t, m, rules), find_selector(path, t, m, rules),
-                find_flagbits(path, t, m, rules), find_returns(path, t, m, rules)):
+                find_flagbits(path, t, m, rules), find_returns(path, t, m, rules), find_switchexpr(path, t, m, rules)):
         for r, a, b, s in gen:
             found.append((r, a, b, s))
     if only is None or any(k in only for k in TABLE_FAMILY):
@@ -1285,6 +1519,14 @@ def table_sites(path, t, m):
         for rule_ in (tab.items if tab else []):
             if isinstance(rule_, Node):
                 yield "fusion-story-rule", rule_.items[1]  # FclCombineRule::personaId: persona the rule applies to
+    if rel.endswith("Event/mt_evtMenu.c"):
+        for tname, rname in (("gEvtMenuLabelRows", "evtfield-label-row"), ("gEvtNodeOffsetParts", "evtoffset-parts-row")):
+            tab = table_node(m, tname)
+            for row in (tab.items if tab else []):
+                if isinstance(row, Node) and len(row.items) >= 2 and isinstance(row.items[1], Node) and not isinstance(row.items[0], Node):
+                    for ent in row.items[1].items[:lit_value(row.items[0][2])]:  # only the first `count` parts of a row are meaningful
+                        if not isinstance(ent, Node):
+                            yield rname, ent
     if rel.endswith("Event/Fcl/fclShopMisc.c"):
         for mm in re.finditer(r"static\s+FclShopListEntry\s+(\w+)\s*\[[^\]]*\]\s*=\s*(?://[^\r\n]*)?\s*\{", m):
             tab, _ = parse_init(m, mm.end() - 1)
@@ -1294,13 +1536,17 @@ def table_sites(path, t, m):
 
 
 TABLE_FAMILY = {"fusion-recipe": "persona", "fusion-story-rule": "persona",
-                "shop-stock-item": "item"}
+                "shop-stock-item": "item", "evtfield-label-row": "evtfield", "evtoffset-parts-row": "evtoffsetpart"}
 TABLE_EVIDENCE = {
     "fusion-recipe": "FclCombineRecipe::resultId and FclRecipeIngredient::id (category 0) of the special fusion tables: "
                      "the rows are the known special fusions (Messiah = Orpheus + Thanatos, Shiva = Rangda + Barong, Norn = "
                      "Clotho + Lachesis + Atropos, Kohryu = the four gods)",
     "fusion-story-rule": "FclCombineRule::personaId is documented `Persona the rule applies to` (flagId / id / bits)",
     "shop-stock-item": "FclShopListEntry::id is handed to datGetItemRecord / FclShopFindRowNode as the item id of the stock row",
+    "evtfield-label-row": "gEvtMenuLabelRows[node kind].parts[0 .. count - 1]: the column kinds of that node kind's child list (the draw code switches on "
+                          "`*part`, evtMenuDrawChildRow); the entries past `count` are padding",
+    "evtoffset-parts-row": "gEvtNodeOffsetParts[node kind].parts[0 .. count - 1]: the parts of the node offset strip of that kind "
+                           "(evtMenuNodeOffsetPage switches on the part)",
 }
 
 
@@ -1324,7 +1570,20 @@ def add_include(text, inc):
 
 
 FCL_IDS = "Event/Fcl/fclCombineIds.h"
-FAMILY_INCLUDE = {"sflcardtype": "Main/Social/sfl_ids.h", "sflcardstate": "Main/Social/sfl_ids.h", "sflpanelmode": "Main/Social/sfl_ids.h",
+EVT_IDS, EVT_MENU_IDS = "Event/mt_evtIds.h", "Event/mt_evtMenuIds.h"
+FAMILY_INCLUDE = {"evtnode": EVT_IDS, "evtunitmode": EVT_IDS, "evtcevent": EVT_IDS, "evtpool": EVT_IDS, "evtpm1": EVT_IDS, "evtpm2": EVT_IDS,
+                  "evtpm3": EVT_IDS, "evtflag": EVT_IDS, "evtpage": EVT_MENU_IDS, "evtfield": EVT_MENU_IDS, "evtwindow": EVT_MENU_IDS,
+                  "evtoffsetpart": EVT_MENU_IDS,
+                  "fldfloor": "Kosaka/Field/k_dungeon.h", "fldenemy": "Kosaka/Field/k_unit.h", "fldencount": "Kosaka/Field/k_encount.h",
+                  "fldphase": "Kosaka/Field/k_field.h", "fldbtleff": "Kosaka/Field/k_field.h", "fldcamtype": "Kosaka/Field/k_fldCamera.h",
+                  "fldevent": "Kosaka/Field/k_event.h", "fldmovepoint": None, "dungeoncellopen": "Kosaka/Field/k_field.h",
+                  "dungeoncellpattern": "Kosaka/Field/k_field.h",
+                  "fldpartyspread": "Yajima/y_misc_internal.h", "fldpartycombat": "Yajima/y_misc_internal.h", "yfollowermode": "Yajima/y_misc_internal.h",
+                  "yreportproc": "Yajima/y_misc_internal.h", "yaidkind": "Yajima/y_misc_internal.h", "ydirection": "Yajima/y_misc_internal.h",
+                  "adminiseq": "Main/admini.h",
+                  "mtsceneease": "Scene/mt_scene.h",
+                  "fldmajorrange": "Kosaka/Field/k_majorIds.h",
+                  "sflcardtype": "Main/Social/sfl_ids.h", "sflcardstate": "Main/Social/sfl_ids.h", "sflpanelmode": "Main/Social/sfl_ids.h",
                   "sflgroundmode": "Main/Social/sfl_ids.h", "comukind": "comuSasoiData.h", "comustate": "comuSasoiData.h",
                   "aigesstate": "datCalendar.h", "calcond": "datCalendarCondition.h", "moonphase": "datCalendar.h", "hpad": "h_pad.h",
                   "fclmsg": FCL_IDS, "fclspread": FCL_IDS, "fclmenu": FCL_IDS, "fclfuse": FCL_IDS, "fclnode": FCL_IDS, "fclpanel": FCL_IDS,
@@ -1432,6 +1691,8 @@ def main():
                 out = out[:e.start] + new + out[e.end:]
             for fam in sorted({e.family for e in good}):
                 inc = FAMILY_INCLUDE[fam]
+                if inc is None:  # the enum is defined in the unit itself
+                    continue
                 res = add_include(out, inc)
                 if res is None:
                     print("NO INCLUDE ANCHOR", p, inc)

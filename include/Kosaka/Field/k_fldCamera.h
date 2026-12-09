@@ -10,10 +10,18 @@ typedef struct ResrcModelChar ResrcModelChar;
 typedef struct HCdvd HCdvd;
 typedef struct KwlnTask KwlnTask;
 
+/* FldCamera::type. Types 2..5 are named from the role the camera code gives them (low: the role is visible, the meaning is not):
+ * K_FldCamera_ApplySceneCameraResource / RestoreCmr / FldCamera_ApplyCmr re-aim type 2 at the controller frame's position; K_FldCamera_SetType
+ * samples nine path points of the field's camera curve (res->curve, every 0.125) for types 3 and 4 and FldCamera_FindNearestPathPoint picks the
+ * nearest of them; type 5 is re-aimed like type 0 (rotation 0) by the same switch (w4-kfld, reviewed). */
 typedef enum
 {
     FLDCAMERA_TYPE_0 = 0,
-    FLDCAMERA_TYPE_FIXED = 1
+    FLDCAMERA_TYPE_FIXED = 1,
+    FLDCAMERA_TYPE_TRACK_FRAME = 2,
+    FLDCAMERA_TYPE_CURVE_3 = 3,
+    FLDCAMERA_TYPE_CURVE_4 = 4,
+    FLDCAMERA_TYPE_5 = 5
 } FldCameraType;
 
 typedef enum

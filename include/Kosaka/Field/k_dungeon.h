@@ -8,6 +8,19 @@ typedef struct HCdvd HCdvd;
 typedef struct Model Model;
 typedef struct FldDungeonFloorData FldDungeonFloorData;
 
+/* FldDungeon::floorEffect: the random effect of a Tartarus floor, rolled on entering it by K_FldDungeon_RollFloorEffect (aux data 0x3a..0x3e
+ * hold the countdown, the chance and the weights: 35% more Shadows, 20% no Shadows, 10% only gold Shadows, 35% party split, as the
+ * 'Randomized Floor Effects' FAQ lists them: https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/82718/randomized-floor-effects).
+ * The behaviours below are read from the code that tests each value (w4-kfld, reviewed: high). */
+typedef enum FldDungeonFloorEffect
+{
+    FLDDUNGEON_FLOOR_EFFECT_NONE = 0,         /* nothing happens: every consumer treats 0 as a normal floor */
+    FLDDUNGEON_FLOOR_EFFECT_MORE_SHADOWS = 1, /* the enemy pop scheduler doubles the floor's enemy count (cap 18) and shortens the Reaper limit; K_FldDungeon_GetExpMultiplier = 2.0; spawn markers keep 1500 units from the party */
+    FLDDUNGEON_FLOOR_EFFECT_NO_SHADOWS = 2,   /* the scheduler spawns no enemies; the floor places 10 treasure objects instead of the area's count; shortened Reaper limit */
+    FLDDUNGEON_FLOOR_EFFECT_GOLD_SHADOWS = 3, /* like 1 (double count, Reaper limit, exp x2), and K_Encount_PickEnemyEncounter forces the gold bucket so every spawned enemy is a gold Shadow */
+    FLDDUNGEON_FLOOR_EFFECT_PARTY_SPLIT = 4   /* only rolled when a party member is present; K_FldUnit_SetupPcUnits splits the followers up (Y_Misc_SetFollowersPausedExcept(0, 1)) */
+} FldDungeonFloorEffect;
+
 // 8 bytes. One tile of a room pattern: the door entry of its tile id in the tile table
 typedef struct DungeonPatternCell
 {
@@ -100,7 +113,7 @@ typedef struct FldDungeon
     KwlnTask* transitionTask;           // 0x1c
     FldDungeonFloorData* floorsData;    // 0x20. Ptr to gFldDngFloorsData
     u32 fieldFlags;                     // 0x24. Passed to the field root task
-    s32 floorEffect;                    // 0x28. Random effect of the current floor (rolled per floor by K_FldDungeon_RollFloorEffect): 0 none, 1 more Shadows, 2 no Shadows, 3 gold Shadows, 4 party split
+    s32 floorEffect;                    // 0x28. Random effect of the current floor (rolled per floor by K_FldDungeon_RollFloorEffect): a FldDungeonFloorEffect
     KwlnTask* effectEplTask;            // 0x2c
     s32 effectEplSlot;                  // 0x30
     void* scrMemory;                    // 0x34. dungeonat.bf or dungeonat_aegis.bf contents

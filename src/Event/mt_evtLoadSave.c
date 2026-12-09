@@ -24,6 +24,7 @@
 #include "Main/Battle/Data/datCalc.h"
 #include "Scene/mt_sceneFunc.h"
 #include "pcId.h"
+#include "Event/mt_evtIds.h"
 
 
 
@@ -155,19 +156,19 @@ void FUN_0038dad0(void* file, s32 mode, EvtEventWork* work)
         K_Assert("mt_evtLoadSave.c", 0x1fe);
         return;
     }
-    kind0Count = evtWorkCountNodesOfKind(0, work);
-    kind1Count = evtWorkCountNodesOfKind(1, work);
+    kind0Count = evtWorkCountNodesOfKind(EVT_NODE_KIND_STAGE, work);
+    kind1Count = evtWorkCountNodesOfKind(EVT_NODE_KIND_UNIT, work);
     childCount = func_00361f60(mode, work);
     recordSize = childCount * 0x3c;
     nameCount = work->shortNameCount;
     nameSize = nameCount << 5;
-    kind2Count = evtWorkCountNodesOfKind(2, work);
+    kind2Count = evtWorkCountNodesOfKind(EVT_NODE_KIND_CAMERA, work);
     kind2Size = kind2Count << 4;
 
     slightCount = 0;
     for (node = work->nodeList; node != NULL; node = node->next)
     {
-        if (node->kind == 0xa)
+        if (node->kind == EVT_NODE_KIND_SLIGHT)
         {
             for (child = node->childHead; child != NULL; child = child->next)
             {
@@ -181,7 +182,7 @@ void FUN_0038dad0(void* file, s32 mode, EvtEventWork* work)
     sfogCount = 0;
     for (node = work->nodeList; node != NULL; node = node->next)
     {
-        if (node->kind == 0xb)
+        if (node->kind == EVT_NODE_KIND_SFOG)
         {
             for (child = node->childHead; child != NULL; child = child->next)
             {
@@ -195,7 +196,7 @@ void FUN_0038dad0(void* file, s32 mode, EvtEventWork* work)
     blur2Count = 0;
     for (node = work->nodeList; node != NULL; node = node->next)
     {
-        if (node->kind == 0xd)
+        if (node->kind == EVT_NODE_KIND_BLUR2)
         {
             for (child = node->childHead; child != NULL; child = child->next)
             {
@@ -209,7 +210,7 @@ void FUN_0038dad0(void* file, s32 mode, EvtEventWork* work)
     mblurCount = 0;
     for (node = work->nodeList; node != NULL; node = node->next)
     {
-        if (node->kind == 0xe)
+        if (node->kind == EVT_NODE_KIND_MBLUR)
         {
             for (child = node->childHead; child != NULL; child = child->next)
             {
@@ -223,7 +224,7 @@ void FUN_0038dad0(void* file, s32 mode, EvtEventWork* work)
     dblurCount = 0;
     for (node = work->nodeList; node != NULL; node = node->next)
     {
-        if (node->kind == 0xf)
+        if (node->kind == EVT_NODE_KIND_DBLUR)
         {
             for (child = node->childHead; child != NULL; child = child->next)
             {
@@ -237,7 +238,7 @@ void FUN_0038dad0(void* file, s32 mode, EvtEventWork* work)
     filterCount = 0;
     for (node = work->nodeList; node != NULL; node = node->next)
     {
-        if (node->kind == 0x10)
+        if (node->kind == EVT_NODE_KIND_FILTER)
         {
             for (child = node->childHead; child != NULL; child = child->next)
             {
@@ -251,7 +252,7 @@ void FUN_0038dad0(void* file, s32 mode, EvtEventWork* work)
     mfilterCount = 0;
     for (node = work->nodeList; node != NULL; node = node->next)
     {
-        if (node->kind == 0x11)
+        if (node->kind == EVT_NODE_KIND_MFILTER)
         {
             for (child = node->childHead; child != NULL; child = child->next)
             {
@@ -265,7 +266,7 @@ void FUN_0038dad0(void* file, s32 mode, EvtEventWork* work)
     rblurCount = 0;
     for (node = work->nodeList; node != NULL; node = node->next)
     {
-        if (node->kind == 0x17)
+        if (node->kind == EVT_NODE_KIND_RBLUR)
         {
             for (child = node->childHead; child != NULL; child = child->next)
             {
@@ -279,7 +280,7 @@ void FUN_0038dad0(void* file, s32 mode, EvtEventWork* work)
     hblurCount = 0;
     for (node = work->nodeList; node != NULL; node = node->next)
     {
-        if (node->kind == 0x1b)
+        if (node->kind == EVT_NODE_KIND_HBLUR)
         {
             for (child = node->childHead; child != NULL; child = child->next)
             {
@@ -296,7 +297,7 @@ void FUN_0038dad0(void* file, s32 mode, EvtEventWork* work)
     rainCount = 0;
     for (node = work->nodeList; node != NULL; node = node->next)
     {
-        if (node->kind == 0x19)
+        if (node->kind == EVT_NODE_KIND_RAIN)
         {
             for (child = node->childHead; child != NULL; child = child->next)
             {
@@ -601,11 +602,11 @@ void FUN_0038e660(void* file, s32 mode, EvtEventWork* work)
     for (node = work->nodeList; node != NULL; node = node->next) {
         child = node->childHead;
         if (mode == 2) {
-            if (node->kind == 5 || node->kind == 0x13) {
+            if (node->kind == EVT_NODE_KIND_ADX_SE || node->kind == EVT_NODE_KIND_ADX_BGM) {
                 continue;
             }
         } else if (mode == 3) {
-            if (node->kind == 5 || node->kind == 0x13) {
+            if (node->kind == EVT_NODE_KIND_ADX_SE || node->kind == EVT_NODE_KIND_ADX_BGM) {
                 /* Include this node in the special-record stream. */
             } else {
                 continue;
@@ -629,7 +630,7 @@ void FUN_0038e660(void* file, s32 mode, EvtEventWork* work)
                 *dest = *source;
             }
             switch (node->kind) {
-            case 8:
+            case EVT_NODE_KIND_BLUR:
                 if (child->payload.timing.endFrame == 0 && child->payload.timing.alternateEndFrame == 0) {
                     record.duration = 0;
                 } else if (child->next != NULL) {
@@ -726,7 +727,7 @@ u32 FUN_0038e860(s32 enable, EvtEventWork* work)
             break;
         case 5:
             for (node = work->nodeList; node != NULL; node = node->next) {
-                if (node->kind == 2) {
+                if (node->kind == EVT_NODE_KIND_CAMERA) {
                     s32 key[4];
 
                     key[0] = node->nameIndex;
@@ -738,31 +739,31 @@ u32 FUN_0038e860(s32 enable, EvtEventWork* work)
             }
             break;
         case 13:
-            evtWriteChildBlocks(pm2File, work, 0xa, 0x30);
+            evtWriteChildBlocks(pm2File, work, EVT_NODE_KIND_SLIGHT, 0x30);
             break;
         case 14:
-            evtWriteChildBlocks(pm2File, work, 0xb, 0x20);
+            evtWriteChildBlocks(pm2File, work, EVT_NODE_KIND_SFOG, 0x20);
             break;
         case 15:
-            evtWriteChildBlocks(pm2File, work, 0xd, 0x28);
+            evtWriteChildBlocks(pm2File, work, EVT_NODE_KIND_BLUR2, 0x28);
             break;
         case 16:
-            evtWriteChildBlocks(pm2File, work, 0xe, 0x2c);
+            evtWriteChildBlocks(pm2File, work, EVT_NODE_KIND_MBLUR, 0x2c);
             break;
         case 17:
-            evtWriteChildBlocks(pm2File, work, 0xf, 0x2c);
+            evtWriteChildBlocks(pm2File, work, EVT_NODE_KIND_DBLUR, 0x2c);
             break;
         case 18:
-            evtWriteChildBlocks(pm2File, work, 0x10, 0x18);
+            evtWriteChildBlocks(pm2File, work, EVT_NODE_KIND_FILTER, 0x18);
             break;
         case 19:
-            evtWriteChildBlocks(pm2File, work, 0x11, 0x24);
+            evtWriteChildBlocks(pm2File, work, EVT_NODE_KIND_MFILTER, 0x24);
             break;
         case 20:
-            evtWriteChildBlocks(pm2File, work, 0x17, 0x2c);
+            evtWriteChildBlocks(pm2File, work, EVT_NODE_KIND_RBLUR, 0x2c);
             break;
         case 24:
-            evtWriteChildBlocks(pm2File, work, 0x1b, 0x28);
+            evtWriteChildBlocks(pm2File, work, EVT_NODE_KIND_HBLUR, 0x28);
             break;
         case 21:
             for (node = work->nodeList; node != NULL; node = node->next) {
@@ -781,7 +782,7 @@ u32 FUN_0038e860(s32 enable, EvtEventWork* work)
             printf("save object table\n");
             break;
         case 25:
-            evtWriteChildBlocks(pm2File, work, 0x19, 0x40);
+            evtWriteChildBlocks(pm2File, work, EVT_NODE_KIND_RAIN, 0x40);
             printf("save rain data\n");
             break;
         case 26:
@@ -834,7 +835,7 @@ void FUN_0038f0f0(EvtEventWork* work)
     if (manager != NULL) {
         hero = (ResrcModelChar*)MT_Scene_GetRes(heroResId);
         if (hero != NULL) {
-            node = evtNodeCreate(1, work);
+            node = evtNodeCreate(EVT_NODE_KIND_UNIT, work);
             evtNodeBindResource(node, heroResId, &hero->base);
             node->nameIndex = -1;
             node->word14 = 0;
@@ -847,7 +848,7 @@ void FUN_0038f0f0(EvtEventWork* work)
             color = mdlGetColor(hero->mdl);
             node->color = *color;
         } else {
-            evtNodeBindResource(evtNodeCreate(1, work), heroResId, NULL);
+            evtNodeBindResource(evtNodeCreate(EVT_NODE_KIND_UNIT, work), heroResId, NULL);
         }
         count = resrcMngGetTotalResInList(manager, RESRC_TYPE_MODELNPC);
         npc = (ResrcModelNpc*)resrcMngGetListHead(manager, RESRC_TYPE_MODELNPC);
@@ -855,7 +856,7 @@ void FUN_0038f0f0(EvtEventWork* work)
         i = 0;
         while (i < count) {
             FUN_0038d910(npc);
-            node = evtNodeCreateBound(1, work, npc->base.resTypeId, &npc->base);
+            node = evtNodeCreateBound(EVT_NODE_KIND_UNIT, work, npc->base.resTypeId, &npc->base);
             node->nameIndex = -1;
             node->word14 = 0;
             node->position = npc->base.position;
@@ -940,9 +941,9 @@ void evtLoadChildFromRecord(EvtSceneSource* source, EvtChildNode* child, s32 ind
         payload = &source->records[index].payload;
     }
     child->payload.init.word1c = payload->init.word1c;
-    if (child->kind == 1) {
+    if (child->kind == EVT_NODE_KIND_UNIT) {
         child->payload.init.word20 = 0;
-    } else if (child->kind == 0x30) {
+    } else if (child->kind == EVT_NODE_KIND_PACK_UNIT) {
         if (source->header->format == 4) {
             payload = (EvtChildPayload*)source->packedRecords[index].payload;
         } else {
@@ -952,7 +953,7 @@ void evtLoadChildFromRecord(EvtSceneSource* source, EvtChildNode* child, s32 ind
     }
     format = source->header->format;
     if (format < 0xc) {
-        if (child->kind == 1) {
+        if (child->kind == EVT_NODE_KIND_UNIT) {
             if (format == 4) {
                 payload = (EvtChildPayload*)source->packedRecords[index].payload;
             } else {
@@ -1023,7 +1024,7 @@ void evtLoadUnitChildren(EvtSceneSource* source, EvtEventWork* work, EvtNode* no
         } else {
             type = source->records[i].type;
         }
-        if (type == 1) {
+        if (type == EVT_NODE_KIND_UNIT) {
             record = source->records;
             record += i;
             if (resKey == record->key) {
@@ -1089,7 +1090,7 @@ void FUN_0038fa10(EvtSceneSource* source, EvtEventWork* work)
         secondary->value104 = 0.0f;
         FUN_0038a0c0(work, 0);
         if (work->initialResource != NULL) {
-            node = evtNodeCreateBound(0x21, work, work->initialResource->base.resTypeId, 0);
+            node = evtNodeCreateBound(EVT_NODE_KIND_CTL_CAM, work, work->initialResource->base.resTypeId, 0);
             node->nameIndex = -1;
             node->word14 = 0;
             node->position = position;
@@ -1097,7 +1098,7 @@ void FUN_0038fa10(EvtSceneSource* source, EvtEventWork* work)
             for (i = 0; i < source->recordCount; i++) {
                 s32 format = source->header->format;
                 u16 kind = format == 4 ? source->packedRecords[i].type : source->records[i].type;
-                if (kind == 0x21) {
+                if (kind == EVT_NODE_KIND_CTL_CAM) {
                     child = evtNodeCreateChild(node,
                         format == 4 ? source->packedRecords[i].id : source->records[i].id, work);
                     area = source->records[i].area;
@@ -1162,7 +1163,7 @@ void evtLoadBustUpNodes(EvtSceneSource* source, EvtEventWork* work)
     s32 slot;
 
     for (i = 0; i < 2; i++) {
-        nodes[i] = evtNodeCreate(0x23, work);
+        nodes[i] = evtNodeCreate(EVT_NODE_KIND_B_UP, work);
         nodes[i]->nameIndex = -1;
         nodes[i]->word14 = 0;
         nodes[i]->boundResource = NULL;
@@ -1175,7 +1176,7 @@ void evtLoadBustUpNodes(EvtSceneSource* source, EvtEventWork* work)
         } else {
             type = source->records[i].type;
         }
-        if (type == 0x23) {
+        if (type == EVT_NODE_KIND_B_UP) {
             if (format == 4) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
@@ -1235,7 +1236,7 @@ void evtLoadKomaNodes(EvtSceneSource* source, EvtEventWork* work)
     s32 index;
 
     for (index = 0; index < 3; index++) {
-        nodes[index] = evtNodeCreate(0x24, work);
+        nodes[index] = evtNodeCreate(EVT_NODE_KIND_KOMA, work);
         nodes[index]->nameIndex = -1;
         nodes[index]->word14 = 0;
         nodes[index]->boundResource = NULL;
@@ -1253,7 +1254,7 @@ void evtLoadKomaNodes(EvtSceneSource* source, EvtEventWork* work)
             EvtSceneRecord* record = &source->records[index];
             type = record->type;
         }
-        if (type == 0x24) {
+        if (type == EVT_NODE_KIND_KOMA) {
             EvtChildPayload* payload;
             EvtChildNode* child;
             EvtShortQuad quad;
@@ -1330,7 +1331,7 @@ void evtLoadP3EffNodes(EvtSceneSource* source, EvtEventWork* work)
     if (((EvtEffectTable*)work->effectTable)->count <= 0) {
         return;
     }
-    node = (EvtNode*)evtNodeCreate(0x25, work);
+    node = (EvtNode*)evtNodeCreate(EVT_NODE_KIND_P3EFF, work);
     for (i = 0; i < source->recordCount; i++) {
         format = source->header->format;
         if (format == 4) {
@@ -1338,7 +1339,7 @@ void evtLoadP3EffNodes(EvtSceneSource* source, EvtEventWork* work)
         } else {
             type = source->records[i].type;
         }
-        if (type == 0x25) {
+        if (type == EVT_NODE_KIND_P3EFF) {
             if (format == 4) {
                 packed = &source->packedRecords[i];
                 id = packed->id;
@@ -1416,7 +1417,7 @@ void evtLoadCEventNodes(EvtSceneSource* source, EvtEventWork* work)
     s32 i;
     s32 blockIndex;
 
-    node = (EvtNode*)evtNodeCreate(0x29, work);
+    node = (EvtNode*)evtNodeCreate(EVT_NODE_KIND_C_EVENT, work);
     for (i = 0; i < source->recordCount; i++) {
         format = source->header->format;
         if (format == 4) {
@@ -1424,7 +1425,7 @@ void evtLoadCEventNodes(EvtSceneSource* source, EvtEventWork* work)
         } else {
             type = source->records[i].type;
         }
-        if (type == 0x29) {
+        if (type == EVT_NODE_KIND_C_EVENT) {
             if (format == 4) {
                 packed = &source->packedRecords[i];
                 id = packed->id;
@@ -1506,7 +1507,7 @@ void evtLoadFieldObjNodes(EvtSceneSource* source, EvtEventWork* work)
     s32 format;
     s32 i;
 
-    node = (EvtNode*)evtNodeCreate(0x2f, work);
+    node = (EvtNode*)evtNodeCreate(EVT_NODE_KIND_FIELDOBJ, work);
     for (i = 0; i < source->recordCount; i++) {
         format = source->header->format;
         if (format == 4) {
@@ -1514,7 +1515,7 @@ void evtLoadFieldObjNodes(EvtSceneSource* source, EvtEventWork* work)
         } else {
             type = source->records[i].type;
         }
-        if (type == 0x2f) {
+        if (type == EVT_NODE_KIND_FIELDOBJ) {
             if (format == 4) {
                 packed = &source->packedRecords[i];
                 id = packed->id;
@@ -1613,7 +1614,7 @@ void evtLoadPackUnitNodes(EvtSceneSource* source, EvtEventWork* work)
 
   slot = 0;
   while (slot < 8) {
-    node = (EvtNode*)evtNodeCreate(0x30, work);
+    node = (EvtNode*)evtNodeCreate(EVT_NODE_KIND_PACK_UNIT, work);
     node->slot = slot;
     for (i = 0; i < source->recordCount; i++) {
       format = source->header->format;
@@ -1622,7 +1623,7 @@ void evtLoadPackUnitNodes(EvtSceneSource* source, EvtEventWork* work)
       } else {
         type = source->records[i].type;
       }
-      if (type == 0x30) {
+      if (type == EVT_NODE_KIND_PACK_UNIT) {
         if (format == 4) {
           payload = (EvtChildPayload*)source->packedRecords[i].payload;
         } else {
@@ -1727,7 +1728,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
     evtCustomEventLoadAttachModelList(work);
     evtCustomEventLoadPackModelList(work);
     for (i = 0; i < source->nameCount; i++) {
-        node = evtNodeCreate(0x18, work);
+        node = evtNodeCreate(EVT_NODE_KIND_TMX, work);
         node->nameIndex = evtFindOrAddShortName(source->names[source->nameRefs[i].index], work);
     }
     work->word74 = 0;
@@ -1752,7 +1753,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         evtLoadUnitChildren(source, work, node, node->resTypeId);
     }
     evtLoadFieldObjNodes(source, work);
-    parent = evtNodeCreate(0x31, work);
+    parent = evtNodeCreate(EVT_NODE_KIND_FIELDEFF, work);
     for (i = 0; i < source->recordCount; i++) {
         format = source->header->format;
         if (format == 4) {
@@ -1760,7 +1761,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         } else {
             type = source->records[i].type;
         }
-        if (type == 0x31) {
+        if (type == EVT_NODE_KIND_FIELDEFF) {
             EvtShortQuad quad;
 
             if (format == 4) {
@@ -1787,7 +1788,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         }
     }
     FUN_0038fa10(source, work);
-    node = evtNodeCreate(0x22, work);
+    node = evtNodeCreate(EVT_NODE_KIND_WAIT, work);
     node->nameIndex = -1;
     node->word14 = 0;
     node->boundResource = NULL;
@@ -1798,7 +1799,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         } else {
             type = source->records[j].type;
         }
-        if (type == 0x22) {
+        if (type == EVT_NODE_KIND_WAIT) {
             EvtShortQuad quad;
 
             if (format == 4) {
@@ -1815,7 +1816,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
     evtLoadBustUpNodes(source, work);
     evtLoadKomaNodes(source, work);
     evtLoadP3EffNodes(source, work);
-    node = evtNodeCreate(0x26, work);
+    node = evtNodeCreate(EVT_NODE_KIND_JUMP, work);
     for (j = 0; j < source->recordCount; j++) {
         format = source->header->format;
         if (format == 4) {
@@ -1823,7 +1824,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         } else {
             type = source->records[j].type;
         }
-        if (type == 0x26) {
+        if (type == EVT_NODE_KIND_JUMP) {
             EvtShortQuad quad;
 
             if (format == 4) {
@@ -1849,7 +1850,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             child->payload.init.value04 = payload->init.value04;
         }
     }
-    node = evtNodeCreate(0x27, work);
+    node = evtNodeCreate(EVT_NODE_KIND_KEYFREE, work);
     for (j = 0; j < source->recordCount; j++) {
         format = source->header->format;
         if (format == 4) {
@@ -1857,7 +1858,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         } else {
             type = source->records[j].type;
         }
-        if (type == 0x27) {
+        if (type == EVT_NODE_KIND_KEYFREE) {
             EvtShortQuad quad;
 
             if (format == 4) {
@@ -1883,7 +1884,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             child->payload.init.word04 = payload->init.word04;
         }
     }
-    node = evtNodeCreate(0x28, work);
+    node = evtNodeCreate(EVT_NODE_KIND_RAN_JUMP, work);
     for (j = 0; j < source->recordCount; j++) {
         format = source->header->format;
         if (format == 4) {
@@ -1891,7 +1892,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         } else {
             type = source->records[j].type;
         }
-        if (type == 0x28) {
+        if (type == EVT_NODE_KIND_RAN_JUMP) {
             EvtShortQuad quad;
 
             if (format == 4) {
@@ -1930,7 +1931,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         }
     }
     evtLoadCEventNodes(source, work);
-    node = evtNodeCreate(0x2A, work);
+    node = evtNodeCreate(EVT_NODE_KIND_COND_JUMP, work);
     for (j = 0; j < source->recordCount; j++) {
         format = source->header->format;
         if (format == 4) {
@@ -1938,7 +1939,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         } else {
             type = source->records[j].type;
         }
-        if (type == 0x2A) {
+        if (type == EVT_NODE_KIND_COND_JUMP) {
             EvtShortQuad quad;
 
             if (format == 4) {
@@ -1970,7 +1971,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             child->payload.init.word08 = payload->init.word08;
         }
     }
-    node = evtNodeCreate(0x2B, work);
+    node = evtNodeCreate(EVT_NODE_KIND_COND_ON, work);
     for (j = 0; j < source->recordCount; j++) {
         format = source->header->format;
         if (format == 4) {
@@ -1978,7 +1979,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         } else {
             type = source->records[j].type;
         }
-        if (type == 0x2B) {
+        if (type == EVT_NODE_KIND_COND_ON) {
             EvtShortQuad quad;
 
             if (format == 4) {
@@ -1998,7 +1999,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             child->payload.init.word00 = payload->init.word00;
         }
     }
-    node = evtNodeCreate(0x2C, work);
+    node = evtNodeCreate(EVT_NODE_KIND_COMULVJUMP, work);
     for (j = 0; j < source->recordCount; j++) {
         format = source->header->format;
         if (format == 4) {
@@ -2006,7 +2007,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         } else {
             type = source->records[j].type;
         }
-        if (type == 0x2C) {
+        if (type == EVT_NODE_KIND_COMULVJUMP) {
             EvtShortQuad quad;
 
             if (format == 4) {
@@ -2026,7 +2027,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             child->payload.init.word00 = payload->init.word00;
         }
     }
-    node = evtNodeCreate(0x2D, work);
+    node = evtNodeCreate(EVT_NODE_KIND_CNT_JUMP, work);
     for (j = 0; j < source->recordCount; j++) {
         format = source->header->format;
         if (format == 4) {
@@ -2034,7 +2035,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         } else {
             type = source->records[j].type;
         }
-        if (type == 0x2D) {
+        if (type == EVT_NODE_KIND_CNT_JUMP) {
             EvtShortQuad quad;
 
             if (format == 4) {
@@ -2072,7 +2073,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             child->payload.init.word0c = payload->init.word0c;
         }
     }
-    node = evtNodeCreate(0x2E, work);
+    node = evtNodeCreate(EVT_NODE_KIND_HOLY_JUMP, work);
     for (j = 0; j < source->recordCount; j++) {
         format = source->header->format;
         if (format == 4) {
@@ -2080,7 +2081,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         } else {
             type = source->records[j].type;
         }
-        if (type == 0x2E) {
+        if (type == EVT_NODE_KIND_HOLY_JUMP) {
             EvtShortQuad quad;
 
             if (format == 4) {
@@ -2101,7 +2102,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         }
     }
     evtLoadPackUnitNodes(source, work);
-    node = evtNodeCreate(0x32, work);
+    node = evtNodeCreate(EVT_NODE_KIND_SPU_SE, work);
     for (j = 0; j < source->recordCount; j++) {
         format = source->header->format;
         if (format == 4) {
@@ -2109,7 +2110,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         } else {
             type = source->records[j].type;
         }
-        if (type == 0x32) {
+        if (type == EVT_NODE_KIND_SPU_SE) {
             EvtShortQuad quad;
 
             if (format == 4) {
@@ -2130,7 +2131,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         }
     }
     for (slot = 0; slot < 3; slot++) {
-        node = evtNodeCreate(0xA, work);
+        node = evtNodeCreate(EVT_NODE_KIND_SLIGHT, work);
         node->slot = slot;
         for (i = 0; i < source->recordCount; i++) {
             format = source->header->format;
@@ -2139,7 +2140,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             } else {
                 type = source->records[i].type;
             }
-            if (type == 0xA) {
+            if (type == EVT_NODE_KIND_SLIGHT) {
                 if (format == 4) {
                     payload = (EvtChildPayload*)source->packedRecords[i].payload;
                 } else {
@@ -2292,7 +2293,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             evtMessageWindowSetTextArg(&work->messageWindow, 1, datCalcGetArcanaName(arcana));
             evtMessageWindowSetNumberArg(&work->messageWindow, 2, datGetSocialLinkLevel(socialLink));
         }
-        node = evtNodeCreate(4, work);
+        node = evtNodeCreate(EVT_NODE_KIND_MESSAGE, work);
         for (i = 0; i < source->recordCount; i++) {
             format = source->header->format;
             if (format == 4) {
@@ -2300,7 +2301,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             } else {
                 type = source->records[i].type;
             }
-            if (type == 4) {
+            if (type == EVT_NODE_KIND_MESSAGE) {
                 if (format == 4) {
                     id = source->packedRecords[i].id;
                 } else {
@@ -2349,21 +2350,21 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             }
         }
     }
-    parent = evtNodeCreate(5, work);
+    parent = evtNodeCreate(EVT_NODE_KIND_ADX_SE, work);
     if (source->header->format < 6) {
         count = source->recordCount;
     } else {
         count = source->altRecordCount;
     }
     for (i = 0; i < count; i++) {
-        if (source->altRecords[i].type == 5) {
+        if (source->altRecords[i].type == EVT_NODE_KIND_ADX_SE) {
             child = evtNodeCreateChild(parent, source->altRecords[i].id, work);
             child->area = source->altRecords[i].area;
             child->payload.kindAdxSe.half00 = source->altRecords[i].payload.kindAdxSe.half00;
             child->payload.kindAdxSe.byte02 = source->altRecords[i].payload.kindAdxSe.byte02;
         }
     }
-    parent = evtNodeCreate(0x13, work);
+    parent = evtNodeCreate(EVT_NODE_KIND_ADX_BGM, work);
     if (source->header->format < 6) {
         count = source->recordCount;
     } else {
@@ -2377,7 +2378,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             } else {
                 type = source->records[i].type;
             }
-            if (type == 0x13) {
+            if (type == EVT_NODE_KIND_ADX_BGM) {
                 K_Assert("mt_evtLoadSave.c", 0xd8f);
                 if (source->header->format == 4) {
                     id = source->packedRecords[i].id;
@@ -2408,7 +2409,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
                 child->payload.kindAdxBgm.half04 = payload->kindAdxBgm.half04;
             }
         } else {
-            if (source->altRecords[i].type == 0x13) {
+            if (source->altRecords[i].type == EVT_NODE_KIND_ADX_BGM) {
                 child = evtNodeCreateChild(parent, source->altRecords[i].id, work);
                 child->area = source->altRecords[i].area;
                 child->payload.kindAdxBgm.half00 = source->altRecords[i].payload.kindAdxBgm.half00;
@@ -2417,7 +2418,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             }
         }
     }
-    node = evtNodeCreate(6, work);
+    node = evtNodeCreate(EVT_NODE_KIND_FADE, work);
     for (i = 0; i < source->recordCount; i++) {
         format = source->header->format;
         if (format == 4) {
@@ -2425,7 +2426,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         } else {
             type = source->records[i].type;
         }
-        if (type == 6) {
+        if (type == EVT_NODE_KIND_FADE) {
             if (format == 4) {
                 id = source->packedRecords[i].id;
             } else {
@@ -2473,7 +2474,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             }
         }
     }
-    node = evtNodeCreate(7, work);
+    node = evtNodeCreate(EVT_NODE_KIND_QUAKE, work);
     for (i = 0; i < source->recordCount; i++) {
         format = source->header->format;
         if (format == 4) {
@@ -2481,7 +2482,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         } else {
             type = source->records[i].type;
         }
-        if (type == 7) {
+        if (type == EVT_NODE_KIND_QUAKE) {
             if (format == 4) {
                 id = source->packedRecords[i].id;
             } else {
@@ -2505,7 +2506,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             child->payload.kindQuake.half00 = payload->kindQuake.half00;
         }
     }
-    node = evtNodeCreate(0x1C, work);
+    node = evtNodeCreate(EVT_NODE_KIND_PADACT, work);
     for (i = 0; i < source->recordCount; i++) {
         format = source->header->format;
         if (format == 4) {
@@ -2513,7 +2514,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         } else {
             type = source->records[i].type;
         }
-        if (type == 0x1C) {
+        if (type == EVT_NODE_KIND_PADACT) {
             if (format == 4) {
                 id = source->packedRecords[i].id;
             } else {
@@ -2549,7 +2550,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             child->payload.init.word08 = payload->init.word08;
         }
     }
-    node = evtNodeCreate(0x1D, work);
+    node = evtNodeCreate(EVT_NODE_KIND_MOVIE, work);
     for (i = 0; i < source->recordCount; i++) {
         format = source->header->format;
         if (format == 4) {
@@ -2557,7 +2558,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         } else {
             type = source->records[i].type;
         }
-        if (type == 0x1D) {
+        if (type == EVT_NODE_KIND_MOVIE) {
             if (format == 4) {
                 id = source->packedRecords[i].id;
             } else {
@@ -2636,9 +2637,9 @@ void evtRequestLoad(EvtEventWork* work, u32 eventNo, u32 partNo, u32 sequenceInd
 {
     KwlnTask* pending;
 
-    work->flags |= 0x80;
+    work->flags |= EVT_FLAG_LOAD_REQUEST;
     memset(&work->slots.load, 0, sizeof(work->slots.load));
-    if ((work->flags & 8) != 0) {
+    if ((work->flags & EVT_FLAG_PLAY_MODE) != 0) {
         work->slots.load.state = 1;
     } else {
         work->slots.load.state = 0;
@@ -2687,7 +2688,7 @@ void FUN_00393f30(EvtEventWork* work, u32 pending)
             poll->entry[j].modelId = values[j];
         }
     }
-    work->flags |= 0x10000;
+    work->flags |= EVT_FLAG_LOAD_NPCS;
     poll->nextState = pending;
 }
 #pragma opt_loop_invariants off

@@ -456,12 +456,12 @@ void* FldCamera_UpdateFieldCameraControlerTask(KwlnTask* cameraTask)
     case 0:
         switch (work->type)
         {
-        case 1:
-        case 4:
+        case FLDCAMERA_TYPE_FIXED:
+        case FLDCAMERA_TYPE_CURVE_4:
             break;
-        case 0:
-        case 2:
-        case 5:
+        case FLDCAMERA_TYPE_0:
+        case FLDCAMERA_TYPE_TRACK_FRAME:
+        case FLDCAMERA_TYPE_5:
         {
             RwV3d playerPos = K_FldFrame_CtlGetPos(work->playerResrc->collisCtlTask);
             RwV3d cameraPos;
@@ -474,7 +474,7 @@ void* FldCamera_UpdateFieldCameraControlerTask(KwlnTask* cameraTask)
 
             cameraPos = *K_FldCamera_GetPos(cameraTask);
             moved = 0;
-            if (work->type == 0 || work->type == 5)
+            if (work->type == FLDCAMERA_TYPE_0 || work->type == FLDCAMERA_TYPE_5)
             {
                 if (((RwFrame*)kwlnGetMainCamera()->object.object.parent)->object.parent == work->parentFrame)
                 {
@@ -536,7 +536,7 @@ void* FldCamera_UpdateFieldCameraControlerTask(KwlnTask* cameraTask)
                 RwFrameTranslate(work->frame, &delta, rwCOMBINEPOSTCONCAT);
                 moved = 1;
             }
-            if (moved == 1 && work->type == 2)
+            if (moved == 1 && work->type == FLDCAMERA_TYPE_TRACK_FRAME)
             {
                 RwCamera* camera;
 
@@ -546,7 +546,7 @@ void* FldCamera_UpdateFieldCameraControlerTask(KwlnTask* cameraTask)
             }
             break;
         }
-        case 3:
+        case FLDCAMERA_TYPE_CURVE_3:
         {
             RwV3d playerPos = K_FldFrame_CtlGetPos(work->playerResrc->collisCtlTask);
             RwV3d dir;

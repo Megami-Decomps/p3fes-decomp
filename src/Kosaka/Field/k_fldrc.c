@@ -360,12 +360,12 @@ void K_Fldrc_QueueFieldResources(s16 majorId, s16 minorId)
 
     K_Field_Get()->rcResCount = 0;
     K_Field_Get()->rcLoadState = 0;
-    if ((majorId >= 0x15 && majorId <= 0x1C && minorId == 0) ||
-        (majorId >= 0x29 && majorId <= 0x30 && minorId == 0) ||
-        (majorId >= 0x33 && majorId <= 0x3A) ||
-        (majorId >= 0x47 && majorId <= 0x4E))
+    if ((majorId >= FLD_MAJOR_JOURNEY_BLOCK_FIRST && majorId <= FLD_MAJOR_JOURNEY_BLOCK_LAST && minorId == 0) ||
+        (majorId >= FLD_MAJOR_ANSWER_BLOCK_FIRST && majorId <= FLD_MAJOR_ANSWER_BLOCK_LAST && minorId == 0) ||
+        (majorId >= FLD_MAJOR_BOSS_FIRST && majorId <= FLD_MAJOR_BOSS_LAST) ||
+        (majorId >= FLD_MAJOR_ANSWER_BOSS_FIRST && majorId <= FLD_MAJOR_ANSWER_BOSS_LAST))
     {
-        if ((majorId >= 0x33 && majorId <= 0x3A) || (majorId >= 0x47 && majorId <= 0x4E))
+        if ((majorId >= FLD_MAJOR_BOSS_FIRST && majorId <= FLD_MAJOR_BOSS_LAST) || (majorId >= FLD_MAJOR_ANSWER_BOSS_FIRST && majorId <= FLD_MAJOR_ANSWER_BOSS_LAST))
         {
             base = majorId - 0x1E;
             K_Field_Get()->flags38 |= 0x80000000;
@@ -436,8 +436,8 @@ void K_Fldrc_QueueFieldResources(s16 majorId, s16 minorId)
         K_Field_Get()->rcQueue[K_Field_Get()->rcQueueCount].minorId = minorId;
         K_Field_Get()->rcQueueCount++;
     }
-    if ((majorId >= 0x15 && majorId <= 0x1C) || (majorId >= 0x29 && majorId <= 0x30) ||
-        (majorId >= 0x33 && majorId <= 0x3A) || (majorId >= 0x47 && majorId <= 0x4E))
+    if ((majorId >= FLD_MAJOR_JOURNEY_BLOCK_FIRST && majorId <= FLD_MAJOR_JOURNEY_BLOCK_LAST) || (majorId >= FLD_MAJOR_ANSWER_BLOCK_FIRST && majorId <= FLD_MAJOR_ANSWER_BLOCK_LAST) ||
+        (majorId >= FLD_MAJOR_BOSS_FIRST && majorId <= FLD_MAJOR_BOSS_LAST) || (majorId >= FLD_MAJOR_ANSWER_BOSS_FIRST && majorId <= FLD_MAJOR_ANSWER_BOSS_LAST))
     {
         K_Field_Get()->dungeonModels[0] = mdlCreateFromPath(MODEL_TYPE_FLD, 0xFFFE, "field/grmd/fobj001.RMD", 0);
         K_Field_Get()->dungeonModels[1] = mdlCreateFromPath(MODEL_TYPE_FLD, 0xFFFD, "field/grmd/fobj002.RMD", 0);
@@ -623,7 +623,7 @@ u32 K_Fldrc_Init(void)
         s32 i;
         s32 errors = 0;
         s32 majorId = gMtScene->fldMajorId;
-        if (((majorId >= 0x33 && majorId <= 0x3a) || (majorId >= 0x47 && majorId <= 0x4e)) &&
+        if (((majorId >= FLD_MAJOR_BOSS_FIRST && majorId <= FLD_MAJOR_BOSS_LAST) || (majorId >= FLD_MAJOR_ANSWER_BOSS_FIRST && majorId <= FLD_MAJOR_ANSWER_BOSS_LAST)) &&
             !mdlStreamRead(gDungeonTpMdl)) {
             errors++;
         }
@@ -647,7 +647,7 @@ u32 K_Fldrc_Init(void)
             }
         }
         majorId = gMtScene->fldMajorId;
-        if ((majorId >= 0x33 && majorId <= 0x3a) || (majorId >= 0x47 && majorId <= 0x4e)) {
+        if ((majorId >= FLD_MAJOR_BOSS_FIRST && majorId <= FLD_MAJOR_BOSS_LAST) || (majorId >= FLD_MAJOR_ANSWER_BOSS_FIRST && majorId <= FLD_MAJOR_ANSWER_BOSS_LAST)) {
             FldrcDungeonMap* map = K_Field_Get()->dungeonDataRequest->fileMemory;
             memcpy(K_Field_Get()->dungeonCells, map->cells, sizeof(map->cells));
             K_VPad_DestroyRequest(K_Field_Get()->dungeonDataRequest);
@@ -658,7 +658,7 @@ u32 K_Fldrc_Init(void)
         /* fall through */
     case 8: {
         s32 majorId = gMtScene->fldMajorId;
-        if ((majorId >= 0x33 && majorId <= 0x3a) || (majorId >= 0x47 && majorId <= 0x4e)) {
+        if ((majorId >= FLD_MAJOR_BOSS_FIRST && majorId <= FLD_MAJOR_BOSS_LAST) || (majorId >= FLD_MAJOR_ANSWER_BOSS_FIRST && majorId <= FLD_MAJOR_ANSWER_BOSS_LAST)) {
             s32 i;
             MtScene* scene;
             for (i = 0; i < K_Field_Get()->rcResCount; i++) {
@@ -704,7 +704,7 @@ u32 K_Fldrc_Init(void)
             K_FldDungeon_InitCells();
         } else {
             s32 majorId = gMtScene->fldMajorId;
-            if ((majorId >= 0x33 && majorId <= 0x3a) || (majorId >= 0x47 && majorId <= 0x4e)) {
+            if ((majorId >= FLD_MAJOR_BOSS_FIRST && majorId <= FLD_MAJOR_BOSS_LAST) || (majorId >= FLD_MAJOR_ANSWER_BOSS_FIRST && majorId <= FLD_MAJOR_ANSWER_BOSS_LAST)) {
                 s32 i;
                 for (i = 0; i < FIELD_RC_RES_MAX; i++) {
                     gFldDungeonRcRes[i] = K_Field_Get()->rcRes[i];

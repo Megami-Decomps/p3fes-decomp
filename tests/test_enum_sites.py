@@ -348,6 +348,59 @@ class Replacer(unittest.TestCase):
         self.assertEqual(sorted(E.parse_enum("include/comuSasoiData.h", "ComuEventKind").values()), list(range(8)))
         self.assertEqual(sorted(E.parse_enum("include/comuSasoiData.h", "ComuEventState").values()), list(range(4)))
 
+    def test_event_and_editor_id_headers(self):
+        EVT, EVTM = "include/Event/mt_evtIds.h", "include/Event/mt_evtMenuIds.h"
+        # the node kinds are the 51 rows of the label table: contiguous, the same count as gEvtMenuLabelRows / gEvtNodeOffsetParts
+        kinds = E.parse_enum(EVT, "EvtNodeKind")
+        self.assertEqual(sorted(v for k, v in kinds.items() if not k.endswith("_COUNT")), list(range(51)))
+        self.assertEqual(kinds["EVT_NODE_KIND_COUNT"], 51)
+        menu = (ROOT / "src/Event/mt_evtMenu.c").read_text(errors="replace")
+        self.assertIn("EvtMenuLabelRow gEvtMenuLabelRows[51]", menu)
+        # unit modes follow sUnitModeNames (11), custom event kinds gEvtCEventModeNames (14), the column kinds the 30-entry width table
+        self.assertEqual(sorted(E.parse_enum(EVT, "EvtUnitMode").values()), list(range(11)))
+        self.assertEqual(sorted(E.parse_enum(EVT, "EvtCustomEventKind").values()), list(range(14)))
+        fields = E.parse_enum(EVTM, "EvtFieldKind")
+        self.assertEqual(sorted(v for k, v in fields.items() if not k.endswith("_COUNT")), list(range(30)))
+        self.assertIn("sLabelPartWidth[30]", menu)
+        # the pages are slot ids of the 0x30-entry tables (evtMenuUpdateState asserts menuId < 0x30); 18..20 and 22 are null slots
+        pages = E.parse_enum(EVTM, "EvtMenuPage")
+        named = sorted(v for k, v in pages.items() if not k.endswith("_COUNT"))
+        self.assertEqual(named, [v for v in range(48) if v not in (18, 19, 20, 22)])
+        self.assertEqual(pages["EVT_MENU_PAGE_COUNT"], 0x30)
+        # the pool ids index gEvtAllocationPoolBytes[13]; the flag macros are single bits
+        pools = E.parse_enum(EVT, "EvtPool")
+        self.assertEqual(sorted(v for k, v in pools.items() if not k.endswith("_COUNT")), [0, 1, 2] + list(range(4, 13)))
+        self.assertEqual(pools["EVT_POOL_COUNT"], 13)
+        for name, v in E.parse_defines(EVT, "EVT_FLAG_").items():
+            self.assertEqual(bin(v).count("1"), 1, name)
+        # the four values of the field script phase, and the ten battle effects in the order the dungeon creates their tasks
+        self.assertEqual(sorted(E.parse_enum("include/Kosaka/Field/k_field.h", "FldScriptPhase").values()), [0, 1, 2, 3])
+        effects = E.parse_enum("include/Kosaka/Field/k_field.h", "FldBattleEffect")
+        dungeon = (ROOT / "src/Kosaka/Field/k_dungeon.c").read_text(errors="replace")
+        files = re.findall(r'K_FldFrame_CreateEplTask\(NULL,\s*"field/btl_effect/(\w+)\.EPL"', dungeon)
+        self.assertEqual(["FLDBATTLEEFFECT_" + f for f in files], [n for n, v in sorted(effects.items(), key=lambda kv: kv[1])])
+        # field event states: every named state of the machine is a distinct value of 0..32; state 22 is the one left unnamed
+        states = E.parse_enum("include/Kosaka/Field/k_event.h", "FldEventType")
+        self.assertEqual(len(set(states.values())), len(states))
+        self.assertEqual(sorted(set(range(33)) - set(states.values())), [22])
+
+    def test_switch_expression_and_table_rules(self):
+        src = ("void f(EvtEventWork* menu, const s8* part, s32 kind) {\n"
+               "  switch (gEvtFieldKinds[kind][menu->childCursor158]) { case 1: break; case 28: break; }\n"
+               "  switch (*part) { case 0: break; case 9: break; case 99: break; }\n"
+               "  switch (other) { case 1: break; }\n}\n")
+        m = E.mask_text(src)
+        rules = [r for r in E.RULES if r["name"] == "evtfield-switch"]
+        got = sorted((src[a:b], E.replacement(r, r["family"], r["kind"], src[a:b]))
+                     for r, a, b, s in E.find_switchexpr("src/Event/mt_evtMenu.c", src, m, rules))
+        self.assertEqual(got, [("0", "EVT_FIELD_START"), ("1", "EVT_FIELD_LENG"), ("28", "EVT_FIELD_UNIQ_PARAM"), ("9", "EVT_FIELD_END"), ("99", None)])
+        # only the first `count` parts of a label row are columns; the padding stays 0
+        table = ("EvtMenuLabelRow gEvtMenuLabelRows[2] = {\n    {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},\n"
+                 "    {3, {0, 12, 19, 0, 0, 0, 0, 0}, 0, 0},\n};\n")
+        tm = E.mask_text(table)
+        toks = [tok for name, (a, b, tok) in E.table_sites("src/Event/mt_evtMenu.c", table, tm) if name == "evtfield-label-row"]
+        self.assertEqual(toks, ["0", "12", "19"])
+
     def test_hpad_names_follow_the_sce_pad_bits(self):
         hpad = E.FAMILIES["hpad"].by_value
         text = (ROOT / "include/h_pad.h").read_text()

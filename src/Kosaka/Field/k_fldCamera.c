@@ -143,7 +143,7 @@ void K_FldCamera_SetType(KwlnTask* fldCameraTask, u32 type)
 
     fldCamera = (FldCamera*)fldCameraTask->workData;
     fldCamera->type = type;
-    if (fldCamera->type == 3 || fldCamera->type == 4)
+    if (fldCamera->type == FLDCAMERA_TYPE_CURVE_3 || fldCamera->type == FLDCAMERA_TYPE_CURVE_4)
     {
         curve = K_Field_Get()->rcRes[0]->curve;
         if (curve == NULL)
@@ -522,11 +522,11 @@ void K_FldCamera_RestoreCmr(KwlnTask* fldCameraTask, const FldCameraRuntimeCmr* 
 
     switch (((FldCamera*)task->workData)->type)
     {
-        case 0:
-        case 5:
+        case FLDCAMERA_TYPE_0:
+        case FLDCAMERA_TYPE_5:
             K_FldCamera_RotateAroundUp(K_Field_Get()->cameraCtlTask, 0.0f);
             break;
-        case 2:
+        case FLDCAMERA_TYPE_TRACK_FRAME:
             cameraFrame =
                 (RwFrame*)kwlnGetMainCamera()->object.object.parent;
             targetPosition =
@@ -588,11 +588,11 @@ static inline void FldCamera_ApplyCmr(CmrFile* cmr)
     cameraTask = K_Field_Get()->cameraCtlTask;
     switch (((FldCamera*)cameraTask->workData)->type)
     {
-    case 0:
-    case 5:
+    case FLDCAMERA_TYPE_0:
+    case FLDCAMERA_TYPE_5:
         K_FldCamera_RotateAroundUp(K_Field_Get()->cameraCtlTask, 0.0f);
         break;
-    case 2:
+    case FLDCAMERA_TYPE_TRACK_FRAME:
         cameraFrame = (RwFrame*)kwlnGetMainCamera()->object.object.parent;
         focus = &((FldCamera*)cameraTask->workData)->frame->modelling.pos;
         K_ClumpLookAtBasis(kwlnGetMainCamera(), &cameraFrame->modelling.pos, focus, NULL);
@@ -708,11 +708,11 @@ void K_FldCamera_ApplySceneCameraResource(void)
     task = K_Field_Get()->cameraCtlTask;
     switch (((FldCamera*)task->workData)->type)
     {
-    case 0:
-    case 5:
+    case FLDCAMERA_TYPE_0:
+    case FLDCAMERA_TYPE_5:
         K_FldCamera_RotateAroundUp(K_Field_Get()->cameraCtlTask, 0.0f);
         break;
-    case 2:
+    case FLDCAMERA_TYPE_TRACK_FRAME:
         cameraFrame =
             (RwFrame*)kwlnGetMainCamera()->object.object.parent;
         targetPosition =
@@ -794,25 +794,25 @@ u32 K_Encount_PickEnemyEncounter(u32 mapId, u16 flag, u32 areaId)
     roll = RpRandom() % total;
     if (roll < gFldEncountGroupTables[groupId].rates[0])
     {
-        kind = 1;
+        kind = FLDENCOUNT_KIND_NORMAL;
         first = 0;
         last = 20;
     }
     else if (roll < gFldEncountGroupTables[groupId].rates[0] + gFldEncountGroupTables[groupId].rates[1])
     {
-        kind = 2;
+        kind = FLDENCOUNT_KIND_CRIMSON;
         first = 20;
         last = 25;
     }
     else
     {
-        kind = 4;
+        kind = FLDENCOUNT_KIND_GOLD;
         first = 25;
         last = 30;
     }
-    if (K_FldDungeon_GetFloorEffect() == 3)
+    if (K_FldDungeon_GetFloorEffect() == FLDDUNGEON_FLOOR_EFFECT_GOLD_SHADOWS)
     {
-        kind = 4;
+        kind = FLDENCOUNT_KIND_GOLD;
         first = 25;
         last = 30;
     }

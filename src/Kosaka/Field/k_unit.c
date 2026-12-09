@@ -546,7 +546,7 @@ s32 K_FldUnit_SetupPcUnits(void)
                 dungeonPos.z = 800.0f * K_Field_Get()->dungeonStartY;
                 *camera = *mdlGetMatrix(gFldUnitsPc[0].resrc->mdl);
                 K_FldFrame_CtlRotate(gFldUnitsPc[i].resrc->collisCtlTask, &axis, 90.0f * (f32)((K_Field_Get()->dungeonCells[K_Field_Get()->dungeonStartY][K_Field_Get()->dungeonStartX].direction + 2) % 4));
-                if (K_FldDungeon_GetFloorEffect() != 4)
+                if (K_FldDungeon_GetFloorEffect() != FLDDUNGEON_FLOOR_EFFECT_PARTY_SPLIT)
                 {
                     switch (i)
                     {
@@ -725,7 +725,7 @@ s32 K_FldUnit_SetupPcUnits(void)
     {
         func_00434f60(1);
     }
-    if (K_FldDungeon_GetFloorEffect() == 4)
+    if (K_FldDungeon_GetFloorEffect() == FLDDUNGEON_FLOOR_EFFECT_PARTY_SPLIT)
     {
         Y_Misc_SetFollowersPausedExcept(0, 1);
     }
@@ -789,21 +789,21 @@ FldUnit* K_FldUnit_CreateEnemy(u32 encounter, FldUnitData* spawn)
     mode = (u16)(encounter >> 16);
     switch (mode)
     {
-    case 1:
+    case FLDENCOUNT_KIND_NORMAL:
         if (gMtScene->fldMajorId == FLD_MAJOR_THEBEL_BOSS && gMtScene->fldMinorId == 1)
         {
-            unit->enemyKind = 5;
+            unit->enemyKind = FLDENEMY_KIND_THEBEL_BOSS_FIELD;
         }
         else
         {
-            unit->enemyKind = 1;
+            unit->enemyKind = FLDENEMY_KIND_NORMAL;
         }
         break;
-    case 2:
-        unit->enemyKind = 2;
+    case FLDENCOUNT_KIND_CRIMSON:
+        unit->enemyKind = FLDENEMY_KIND_CRIMSON;
         break;
-    case 4:
-        unit->enemyKind = 3;
+    case FLDENCOUNT_KIND_GOLD:
+        unit->enemyKind = FLDENEMY_KIND_GOLD;
         break;
     default:
         sprintf(message, "encount(0x%X)", encounter);
@@ -824,7 +824,7 @@ FldUnit* K_FldUnit_CreateEnemy(u32 encounter, FldUnitData* spawn)
         total += member->level;
     }
     unit->aiLevel = total / (u16)count;
-    if (unit->enemyKind == 3)
+    if (unit->enemyKind == FLDENEMY_KIND_GOLD)
     {
         unit->aiLevel = 1000;
     }
@@ -866,7 +866,7 @@ FldUnit* K_FldUnit_CreateReaper(u32 unused, const RwV3d* spawnPos)
 
     unit->genusBase = (DatUnitGenusBase*)datUnitCreateEc(BTLENCOUNT_REAPER);
     unit->encount = &gEncountTbl[BTLENCOUNT_REAPER];
-    unit->enemyKind = 4;
+    unit->enemyKind = FLDENEMY_KIND_REAPER;
     unit->scaleIdx = 0;
     unit->charId = 0;
     unit->mdl = mdlCreateAndResolvePath(MODEL_TYPE_ENEMYSYMBOL, 3, MDL_READASYNC);
@@ -927,7 +927,7 @@ u32 K_FldUnit_SetupEcUnit(u32 index)
     mdl00317730(unit->resrc->baseMdl);
     unit->moverTask = (KwlnTask*)K_FldFrame_CreateCollisMoverTask(0, unit->resrc);
     unit->thinkTask = (KwlnTask*)Y_StParts_CreateEneThinkProcTask(0, (s32)(s8)index);
-    if (unit->enemyKind == 2)
+    if (unit->enemyKind == FLDENEMY_KIND_CRIMSON)
     {
         unit->materialAnimTask = (KwlnTask*)K_FldUnit_CreateEnemyMaterialAnimTask(NULL, unit->resrc->mdl);
     }
@@ -1015,7 +1015,7 @@ void K_FldUnit_Destroy(FldUnit* unit)
     unit->materialAnimTask = NULL;
     unit->badstatTask = NULL;
 
-    if (unit->enemyKind != 0)
+    if (unit->enemyKind != FLDENEMY_KIND_NONE)
     {
         gFldUnitsEcCount--;
     }
@@ -1255,8 +1255,8 @@ FldUnitData* K_FldUnit_PickEnemySpawnMarker(s32 ordinal, s32 targetCount)
     mode = K_FldDungeon_GetFloorEffect();
     switch (mode)
     {
-    case 1:
-    case 3:
+    case FLDDUNGEON_FLOOR_EFFECT_MORE_SHADOWS:
+    case FLDDUNGEON_FLOOR_EFFECT_GOLD_SHADOWS:
         range = 1500.0f;
         break;
     }
@@ -1490,17 +1490,17 @@ void K_FldUnit_CreateEcModels(void)
             kind = unit->enemyKind;
             switch (kind)
             {
-                case 5:
-                case 1:
+                case FLDENEMY_KIND_THEBEL_BOSS_FIELD:
+                case FLDENEMY_KIND_NORMAL:
                     unit->mdl = (Model*)mdlCreateAndResolvePath(8, 1, 0);
                     break;
-                case 2:
+                case FLDENEMY_KIND_CRIMSON:
                     unit->mdl = (Model*)mdlCreateAndResolvePath(8, 2, 0);
                     break;
-                case 4:
+                case FLDENEMY_KIND_REAPER:
                     unit->mdl = (Model*)mdlCreateAndResolvePath(8, 3, 0);
                     break;
-                case 3:
+                case FLDENEMY_KIND_GOLD:
                     unit->mdl = (Model*)mdlCreateAndResolvePath(8, 4, 0);
                     break;
             }
@@ -1568,7 +1568,7 @@ void K_FldUnit_RestoreEcUnits(void)
             mdl00317730((*resource)->baseMdl);
             unit->moverTask = (KwlnTask*)K_FldFrame_CreateCollisMoverTask(0, *resource);
             unit->thinkTask = (KwlnTask*)Y_StParts_CreateEneThinkProcTask(0, (s32)(s8)i);
-            if (unit->enemyKind == 2)
+            if (unit->enemyKind == FLDENEMY_KIND_CRIMSON)
             {
                 taskSlot = &unit->materialAnimTask;
                 if (unit->materialAnimTask == NULL)
@@ -1874,14 +1874,14 @@ void K_FldObject_PlaceFloorObjects(void)
     count = K_Encount_GetFloorObjectCount((u16)gMtScene->fldMajorId, (u16)gMtScene->fldMinorId, area);
     switch (K_FldDungeon_GetFloorEffect())
     {
-        case 0:
-        case 1:
+        case FLDDUNGEON_FLOOR_EFFECT_NONE:
+        case FLDDUNGEON_FLOOR_EFFECT_MORE_SHADOWS:
             break;
-        case 2:
+        case FLDDUNGEON_FLOOR_EFFECT_NO_SHADOWS:
             count = 10;
             break;
-        case 3:
-        case 4:
+        case FLDDUNGEON_FLOOR_EFFECT_GOLD_SHADOWS:
+        case FLDDUNGEON_FLOOR_EFFECT_PARTY_SPLIT:
             break;
     }
     if (count == 0)
@@ -2206,10 +2206,10 @@ void K_FldUnit_RebuildEventGrid(void)
                     s32 cz;
 
                     unit = &gFldUnitsEc[i];
-                    if (unit->genusBase != NULL && unit->enemyKind != 4)
+                    if (unit->genusBase != NULL && unit->enemyKind != FLDENEMY_KIND_REAPER)
                     {
                         step = gUnitRadiusTable[unit->enemyKind].radius;
-                        if (unit->enemyKind == 3)
+                        if (unit->enemyKind == FLDENEMY_KIND_GOLD)
                         {
                             step *= 3.0f;
                         }
@@ -2305,7 +2305,7 @@ void K_FldUnit_RebuildEventGrid(void)
                 while (i < FLDUNIT_EC_MAX)
                 {
                     unit = &gFldUnitsEc[i];
-                    if (unit->genusBase != NULL && unit->enemyKind == 4)
+                    if (unit->genusBase != NULL && unit->enemyKind == FLDENEMY_KIND_REAPER)
                     {
                         while (gFldEventUnitGrid.cells[z][x].units[count] != NULL)
                         {
@@ -2437,9 +2437,9 @@ void* K_FldUnit_UpdateEnemyPopSchedulerTask(KwlnTask* task)
         available = K_Encount_GetFloorEnemyCount(gMtScene->fldMajorId, gMtScene->fldMinorId, K_FldDungeon_GetCurrentFloor());
         switch (K_FldDungeon_GetFloorEffect())
         {
-        case 0:
+        case FLDDUNGEON_FLOOR_EFFECT_NONE:
             break;
-        case 1:
+        case FLDDUNGEON_FLOOR_EFFECT_MORE_SHADOWS:
             available *= 2;
             if (available > 18)
             {
@@ -2447,11 +2447,11 @@ void* K_FldUnit_UpdateEnemyPopSchedulerTask(KwlnTask* task)
             }
             K_FldUnit_ShortenReaperLimit(task, 2);
             break;
-        case 2:
+        case FLDDUNGEON_FLOOR_EFFECT_NO_SHADOWS:
             available = 0;
             K_FldUnit_ShortenReaperLimit(task, 2);
             break;
-        case 3:
+        case FLDDUNGEON_FLOOR_EFFECT_GOLD_SHADOWS:
             available *= 2;
             if (available > 18)
             {
@@ -2459,7 +2459,7 @@ void* K_FldUnit_UpdateEnemyPopSchedulerTask(KwlnTask* task)
             }
             K_FldUnit_ShortenReaperLimit(task, 2);
             break;
-        case 4:
+        case FLDDUNGEON_FLOOR_EFFECT_PARTY_SPLIT:
             break;
         }
         K_FldUnit_SpawnEnemies(available);
@@ -2476,18 +2476,18 @@ void* K_FldUnit_UpdateEnemyPopSchedulerTask(KwlnTask* task)
         available = K_Encount_001d76e0(gMtScene->fldMajorId, gMtScene->fldMinorId, K_FldDungeon_GetCurrentFloor());
         switch (K_FldDungeon_GetFloorEffect())
         {
-        case 0:
+        case FLDDUNGEON_FLOOR_EFFECT_NONE:
             break;
-        case 1:
+        case FLDDUNGEON_FLOOR_EFFECT_MORE_SHADOWS:
             available = 0;
             break;
-        case 2:
+        case FLDDUNGEON_FLOOR_EFFECT_NO_SHADOWS:
             available = 0;
             break;
-        case 3:
+        case FLDDUNGEON_FLOOR_EFFECT_GOLD_SHADOWS:
             available = 0;
             break;
-        case 4:
+        case FLDDUNGEON_FLOOR_EFFECT_PARTY_SPLIT:
             break;
         }
         if (gFldUnitsEcCount < available && K_FldUnit_SpawnEnemies(available) > 0)
@@ -2748,8 +2748,8 @@ void* K_FldUnit_UpdateBadstatCtlTask(KwlnTask* task)
                 pos = mdlGetMatrix(work->unit->mdl)->pos;
                 pos.y += 200.0f;
             }
-            work->effect = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[1], &pos);
-            K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[1], work->effect, 3);
+            work->effect = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_MOUDOK], &pos);
+            K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_MOUDOK], work->effect, 3);
             work->lastDamage = K_FldFrame_CtlGetTotalDist(work->unit->resrc->collisCtlTask);
             work->effectShown = 1;
         }
@@ -2785,7 +2785,7 @@ void* K_FldUnit_UpdateBadstatCtlTask(KwlnTask* task)
             current = *mdlGetColor(work->unit->mdl);
             colors[1].a = current.a;
             mdlSetColor(work->unit->mdl, &colors[1]);
-            K_FldFrame_SetEplSlotPosition(K_Field_Get()->battleEffectTasks[1], work->effect, &pos);
+            K_FldFrame_SetEplSlotPosition(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_MOUDOK], work->effect, &pos);
         }
     }
     else
@@ -2798,7 +2798,7 @@ void* K_FldUnit_UpdateBadstatCtlTask(KwlnTask* task)
         if (work->effectShown == 1)
         {
             work->effectShown = 0;
-            K_FldFrame_StopEplSlot(K_Field_Get()->battleEffectTasks[1], work->effect);
+            K_FldFrame_StopEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_MOUDOK], work->effect);
         }
     }
     return NULL;
@@ -2847,7 +2847,7 @@ void K_FldUnit_DestroyPcBadstatTasks(void)
                 if (work->effectShown == 1)
                 {
                     work->effectShown = 0;
-                    K_FldFrame_StopEplSlot(K_Field_Get()->battleEffectTasks[1], work->effect);
+                    K_FldFrame_StopEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_MOUDOK], work->effect);
                 }
                 if (gFldUnitsPc[i].badstatTask != NULL)
                 {

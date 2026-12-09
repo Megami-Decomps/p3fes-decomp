@@ -42,6 +42,7 @@
 #include "Kosaka/Field/k_majorIds.h"
 #include "g_flags.h"
 #include "Kosaka/Field/k_minorIds.h"
+#include "Yajima/y_misc_internal.h"
 
 void FUN_003c8f70();
 void fclMiscSetDoneFlag();
@@ -1025,7 +1026,7 @@ u32 K_Cmd_SET_PARTY_SPREAD_OUT()
     s32 value;
 
     value = scrGetIntPara(0);
-    if (value == 0)
+    if (value == FLD_PARTY_GATHER)
     {
         Y_Misc_GatherFollowers();
     }
@@ -1974,9 +1975,9 @@ u32 K_Cmd_BEGIN_STATUS_CHECK()
     K_FldUnit_HideEcModels();
     K_FldUnit_DestroyPcBadstatTasks();
 
-    if (K_Field_Get()->battleEffectTasks[3] != NULL)
+    if (K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_DAMEJI] != NULL)
     {
-        K_FldFrame_StopAllEplSlots(K_Field_Get()->battleEffectTasks[3]);
+        K_FldFrame_StopAllEplSlots(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_DAMEJI]);
     }
     sCmdPartySwapState = 0;
     return true;

@@ -1268,8 +1268,8 @@ u32 K_Scene_IsRandomDungeonFloor(void)
 
     fldMajor = gMtScene->fldMajorId;
 
-    if ((fldMajor >= 21 && fldMajor <= 28 && gMtScene->fldMinorId == 0) ||
-        (fldMajor >= 41 && fldMajor <= 48 && gMtScene->fldMinorId == 0))
+    if ((fldMajor >= FLD_MAJOR_JOURNEY_BLOCK_FIRST && fldMajor <= FLD_MAJOR_JOURNEY_BLOCK_LAST && gMtScene->fldMinorId == 0) ||
+        (fldMajor >= FLD_MAJOR_ANSWER_BLOCK_FIRST && fldMajor <= FLD_MAJOR_ANSWER_BLOCK_LAST && gMtScene->fldMinorId == 0))
     {
         return true;
     }
@@ -1283,7 +1283,7 @@ u32 K_Scene_IsBossFloor(void)
     s32 fldMajor;
 
     fldMajor = gMtScene->fldMajorId;
-    if ((fldMajor >= 51 && fldMajor <= 58) || (fldMajor >= 71 && fldMajor <= 78))
+    if ((fldMajor >= FLD_MAJOR_BOSS_FIRST && fldMajor <= FLD_MAJOR_BOSS_LAST) || (fldMajor >= FLD_MAJOR_ANSWER_BOSS_FIRST && fldMajor <= FLD_MAJOR_ANSWER_BOSS_LAST))
     {
         return true;
     }

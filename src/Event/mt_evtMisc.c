@@ -21,6 +21,8 @@
 #include "Kosaka/Field/k_sceneDraw.h"
 #include "Event/mt_evtMain.h"
 #include "Scene/mt_sceneFunc.h"
+#include "Event/mt_evtIds.h"
+#include "Event/mt_evtMenuIds.h"
 
 extern void SceneDraw_SetCustomLight(u16 resTypeId, u32 customLight);
 extern RwRGBAReal* K_Scene_GetNpcDirLightColor(void);
@@ -51,8 +53,6 @@ extern MtEvtWeightEntry DAT_009589e0[];
 
 extern EvtChildNode gEvtEaseClipboard; // the child copied by FUN_0038a140
 extern EvtRecordTable gEvtChildTemplateTable[];
-enum { EVT_POOL_MISC = 12 };
-enum { EVT_CUT_FLAG_FIRST_SCR_INT = 200 }; /* the ten cut flags are the script memory ints 200..209 (retail 'initial cutflag[%d]') */
 extern void FUN_00359380(f32 param_1,void *param_2,int param_3);
 extern int func_0031b680(u16 param_1,u16 param_2,u32 *param_3,int *param_4);
 extern u32 MT_Scene_SetResActive(int param_1,int param_2);
@@ -97,12 +97,12 @@ void* evtAllocPooled(s32 size, s32 pool)
 void evtFreePooled(void* ptr, s32 pool, s32 size)
 {
     RwFree(ptr);
-    if (pool < 13 && pool >= 0 && pool != 9) {
+    if (pool < EVT_POOL_COUNT && pool >= 0 && pool != EVT_POOL_LIGHT_BLOCK) {
         switch (pool) {
-        case 0:
-        case 4:
-        case 5:
-        case 6:
+        case EVT_POOL_WORK:
+        case EVT_POOL_PM1:
+        case EVT_POOL_PM2:
+        case EVT_POOL_PM3:
             gEvtAllocationPoolBytes[pool] = 0;
             break;
         default:
@@ -116,12 +116,12 @@ void evtFreePooled(void* ptr, s32 pool, s32 size)
 // FUN_00386C40
 void evtPoolBytesAdd(s32 pool, s32 size)
 {
-    if (pool < 13 && pool >= 0) {
+    if (pool < EVT_POOL_COUNT && pool >= 0) {
         switch (pool) {
-        case 0:
-        case 4:
-        case 5:
-        case 6:
+        case EVT_POOL_WORK:
+        case EVT_POOL_PM1:
+        case EVT_POOL_PM2:
+        case EVT_POOL_PM3:
             gEvtAllocationPoolBytes[pool] = size;
             break;
         default:
@@ -142,8 +142,8 @@ u32 evtSlotTableIdle(void)
 {
   s32 pool;
 
-  for (pool = 0; pool < 0xd; pool = pool + 1) {
-    if ((pool != 0) && (pool != 4) && (pool != 5) && (pool != 6) && (gEvtAllocationPoolBytes[pool] != 0)) {
+  for (pool = 0; pool < EVT_POOL_COUNT; pool = pool + 1) {
+    if ((pool != EVT_POOL_WORK) && (pool != EVT_POOL_PM1) && (pool != EVT_POOL_PM2) && (pool != EVT_POOL_PM3) && (gEvtAllocationPoolBytes[pool] != 0)) {
       return 0;
     }
   }
@@ -911,8 +911,8 @@ void FUN_00389b50(EvtNode* node)
 
     count = 0;
     switch (node->kind) {
-    case 1:
-    case 0x30:
+    case EVT_NODE_KIND_UNIT:
+    case EVT_NODE_KIND_PACK_UNIT:
         break;
     default:
         return;
@@ -924,7 +924,7 @@ void FUN_00389b50(EvtNode* node)
         if (gEvtChildTemplateTable[0].entries != NULL) {
             FUN_00389f40();
         }
-        records = evtAllocPooled(count * sizeof(*records), 1);
+        records = evtAllocPooled(count * sizeof(*records), EVT_POOL_SCENE);
         gEvtChildTemplateTable[0].entries = records;
         gEvtChildTemplateTable[0].count = count;
         gEvtChildTemplateTable[0].kind = node->kind;
@@ -932,7 +932,7 @@ void FUN_00389b50(EvtNode* node)
         for (child = node->childHead; child != NULL; child = child->next, index++) {
             records[index] = *child;
             if (child->ownedPath != NULL) {
-                records[index].ownedPath = evtAllocPooled(sizeof(EvtBezierPath), 10);
+                records[index].ownedPath = evtAllocPooled(sizeof(EvtBezierPath), EVT_POOL_PATH);
                 *records[index].ownedPath = *child->ownedPath;
             }
         }
@@ -954,8 +954,8 @@ void FUN_00389d80(EvtEventWork* work, EvtNode* node)
     EvtBezierPath** owned;
 
     switch (node->kind) {
-    case 1:
-    case 0x30:
+    case EVT_NODE_KIND_UNIT:
+    case EVT_NODE_KIND_PACK_UNIT:
         count = gEvtChildTemplateTable[0].count;
         records = gEvtChildTemplateTable[0].entries;
         if (count != 0) {
@@ -964,7 +964,7 @@ void FUN_00389d80(EvtEventWork* work, EvtNode* node)
                 child = evtNodeCreateChild(node, template->start, work);
                 saved = *child;
                 *child = *template;
-                if (node->kind == 0x30) {
+                if (node->kind == EVT_NODE_KIND_PACK_UNIT) {
                     child->payload.op.word20 = saved.payload.op.word20;
                 } else {
                     child->payload.op.word20 = 0;
@@ -1797,15 +1797,15 @@ void FUN_0038b6e0(EvtEventWork* work, s32 delta, s32 firstFrame)
                         child->start += (u16)delta;
                     }
                     switch (node->kind) {
-                    case 3:
-                    case 0x1a:
+                    case EVT_NODE_KIND_D3P:
+                    case EVT_NODE_KIND_EPL:
                         shiftChildEndFrame(&child->payload.timing.alternateEndFrame, work, delta);
                         break;
-                    case 0x12:
+                    case EVT_NODE_KIND_BED:
                         shiftChildEndFrame(&child->payload.timing.endFrame, work, delta);
                         break;
-                    case 0x14:
-                    case 0x15:
+                    case EVT_NODE_KIND_MG1:
+                    case EVT_NODE_KIND_MG2:
                         shiftChildEndFrame(&child->payload.timing.alternateEndFrame, work, delta);
                         break;
                     }
@@ -1859,25 +1859,25 @@ void FUN_0038b960(EvtEventWork* work, s32 frame, s32 delta)
                 // Form the entry address before reading its code (retail 0038b9b0, lever E.5).
                 const s8* partCode = &labels->parts[part];
                 switch (*partCode) {
-                case 1:
-                    if (kind != 0x21) {
+                case EVT_FIELD_LENG:
+                    if (kind != EVT_NODE_KIND_CTL_CAM) {
                         adjustCrossingDuration(child, frame, delta);
                     }
                     break;
-                case 0xf:
+                case EVT_FIELD_FADE:
                     adjustCrossingDuration(child, frame, delta);
                     break;
-                case 9:
+                case EVT_FIELD_END:
                     switch (kind) {
-                    case 3:
-                    case 0x1a:
+                    case EVT_NODE_KIND_D3P:
+                    case EVT_NODE_KIND_EPL:
                         endFrame = child->payload.timing.alternateEndFrame;
                         break;
-                    case 0x12:
+                    case EVT_NODE_KIND_BED:
                         endFrame = child->payload.timing.endFrame;
                         break;
-                    case 0x14:
-                    case 0x15:
+                    case EVT_NODE_KIND_MG1:
+                    case EVT_NODE_KIND_MG2:
                         endFrame = child->payload.timing.alternateEndFrame;
                         break;
                     default:
@@ -1886,15 +1886,15 @@ void FUN_0038b960(EvtEventWork* work, s32 frame, s32 delta)
                     }
                     if (child->start < frame && frame <= endFrame && endFrame != 0) {
                         switch (node->kind) {
-                        case 3:
-                        case 0x1a:
+                        case EVT_NODE_KIND_D3P:
+                        case EVT_NODE_KIND_EPL:
                             clampShiftedEndFrame(&child->payload.timing.alternateEndFrame, delta);
                             break;
-                        case 0x12:
+                        case EVT_NODE_KIND_BED:
                             clampShiftedEndFrame(&child->payload.timing.endFrame, delta);
                             break;
-                        case 0x14:
-                        case 0x15:
+                        case EVT_NODE_KIND_MG1:
+                        case EVT_NODE_KIND_MG2:
                             clampShiftedEndFrame(&child->payload.timing.alternateEndFrame, delta);
                             break;
                         default:
@@ -1938,10 +1938,10 @@ void FUN_0038bc70(EvtEventWork* work, s32 from, s32 delta)
     for (node = work->nodeList; node != NULL; node = node->next) {
         for (child = node->childHead; child != NULL; child = child->next) {
             switch (node->kind) {
-            case 0x26:
+            case EVT_NODE_KIND_JUMP:
                 shiftAuxiliaryFrame(work, &child->payload.timing.endFrame, from, delta);
                 break;
-            case 0x2a:
+            case EVT_NODE_KIND_COND_JUMP:
                 shiftAuxiliaryFrame(work, &child->payload.h003682f0.jumpKaze, from, delta);
                 shiftAuxiliaryFrame(work, &child->payload.h003682f0.jumpKazegimi, from, delta);
                 shiftAuxiliaryFrame(work, &child->payload.h003682f0.jumpHirou, from, delta);
@@ -1949,32 +1949,32 @@ void FUN_0038bc70(EvtEventWork* work, s32 from, s32 delta)
                 shiftAuxiliaryFrame(work, &child->payload.h003682f0.jumpKoutyou, from, delta);
                 shiftAuxiliaryFrame(work, &child->payload.h003682f0.jumpZekkoutyou, from, delta);
                 break;
-            case 0x2c:
+            case EVT_NODE_KIND_COMULVJUMP:
                 shiftAuxiliaryFrame(work, &child->payload.h00368440.half00, from, delta);
                 shiftAuxiliaryFrame(work, &child->payload.h00368440.half02, from, delta);
                 break;
-            case 0x28:
+            case EVT_NODE_KIND_RAN_JUMP:
                 shiftAuxiliaryFrame(work, &child->payload.h00368020.jumpFrame0, from, delta);
                 shiftAuxiliaryFrame(work, &child->payload.h00368020.jumpFrame1, from, delta);
                 shiftAuxiliaryFrame(work, &child->payload.h00368020.jumpFrame2, from, delta);
                 shiftAuxiliaryFrame(work, &child->payload.h00368020.jumpFrame3, from, delta);
                 break;
-            case 0x2d:
+            case EVT_NODE_KIND_CNT_JUMP:
                 shiftAuxiliaryFrame(work, &child->payload.h003685c0.jumpFrame0, from, delta);
                 shiftAuxiliaryFrame(work, &child->payload.h003685c0.jumpFrame1, from, delta);
                 shiftAuxiliaryFrame(work, &child->payload.h003685c0.jumpFrame2, from, delta);
                 shiftAuxiliaryFrame(work, &child->payload.h003685c0.jumpFrame3, from, delta);
                 break;
-            case 0x2e:
+            case EVT_NODE_KIND_HOLY_JUMP:
                 shiftAuxiliaryFrame(work, &child->payload.h00368680.jumpCanPromise, from, delta);
                 shiftAuxiliaryFrame(work, &child->payload.h00368680.jumpCannotPromise, from, delta);
                 break;
-            case 0x29:
+            case EVT_NODE_KIND_C_EVENT:
                 switch (child->payload.custom.kind) {
-                case 6:
+                case EVT_CEVENT_MORAU_PRESENT:
                     shiftAuxiliaryFrame(work, &child->payload.custom.itemRewardCommand, from, delta);
                     break;
-                case 7:
+                case EVT_CEVENT_AGERU_PRESENT:
                     shiftAuxiliaryFrame(work, &child->payload.custom.giftTargetFrames[0], from, delta);
                     shiftAuxiliaryFrame(work, &child->payload.custom.giftTargetFrames[1], from, delta);
                     shiftAuxiliaryFrame(work, &child->payload.custom.giftTargetFrames[2], from, delta);
@@ -2525,7 +2525,7 @@ void sceneLightSlotSet(s32 slotIndex, s32 mode, u32 resource, f32 *secondColor,
 void evtSetCutFlag(s32 index, s32 value)
 {
   s32* slot;
-  if (index >= 0xa || index < 0) {
+  if (index >= EVT_CUT_FLAG_COUNT || index < 0) {
     return;
   }
   // Form the slot address first to keep retail's index shift ahead of the table load.
@@ -2538,7 +2538,7 @@ u32 evtGetCutFlag(s32 index)
 {
   const s32* slot;
 
-  if (index >= 0xa) {
+  if (index >= EVT_CUT_FLAG_COUNT) {
     return 0xffffffff;
   }
   // Form the slot address before reading its value.
@@ -2572,7 +2572,7 @@ void evtChildEnsurePathBlock(EvtChildNode* child)
         if (block == NULL) {
             K_Assert("mt_evtMisc.c", 0x3b);
         }
-        evtPoolBytesAdd(10, 0x130);
+        evtPoolBytesAdd(EVT_POOL_PATH, 0x130);
         child->ownedPath = block;
         if (block == NULL) {
             K_Assert("mt_evtMisc.c", 0x1261);
@@ -2657,14 +2657,14 @@ u32 evtGetCutFlagCommand(void)
 u32 FUN_0038da10(EvtChildNode* child)
 {
     switch (child->kind) {
-    case 1:
-    case 0x30:
+    case EVT_NODE_KIND_UNIT:
+    case EVT_NODE_KIND_PACK_UNIT:
         printf("unit path frameno =%d\n", child->start);
         if (child->payload.op.operation == 1 && child->payload.op.arg04 == 1) {
             return 1;
         }
         break;
-    case 0x29:
+    case EVT_NODE_KIND_C_EVENT:
         if (child->payload.op.operation == 0) {
             return 1;
         }

@@ -85,7 +85,7 @@ EncounterGroupEntry* K_Encount_PickWeightedObjectEntry(u32 mapId, u16 flag, u32 
         return NULL;
     }
     multiplier = 1;
-    if (K_FldDungeon_GetFloorEffect() == 2)
+    if (K_FldDungeon_GetFloorEffect() == FLDDUNGEON_FLOOR_EFFECT_NO_SHADOWS)
     {
         multiplier = 2;
     }
@@ -291,8 +291,8 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
             center.y = center.y / 2.0f;
             center.y = center.y + 3.0f;
             center.z = center.z / 2.0f;
-            work->effectHandle = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[3], &center);
-            K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[3], work->effectHandle, 3);
+            work->effectHandle = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_DAMEJI], &center);
+            K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_DAMEJI], work->effectHandle, 3);
             matrix = RwMatrixCreate();
             direction.x = mdlGetMatrix(work->ec[0]->mdl)->pos.x - mdlGetMatrix(work->pc[0]->mdl)->pos.x;
             direction.y = mdlGetMatrix(work->ec[0]->mdl)->pos.y - mdlGetMatrix(work->pc[0]->mdl)->pos.y;
@@ -389,7 +389,7 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
                         if (func_001fc720(K_Encount_GetCombatantUnit(task, work->selectedFlatIndex)) != 0)
                         {
                             position = mdlGetMatrix(work->pc[work->selectedFlatIndex]->mdl)->pos;
-                            K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[6], &position);
+                            K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_KAIFKU], &position);
                             if (K_FldEvent_IsUnitWithinDistOfHero(work->pc[work->selectedFlatIndex], 2400.0f) == 1)
                             {
                                 sdkSndStartStream(1, 8, 3, 1);
@@ -464,7 +464,7 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
                             mdlAnimSet((*slotB)->mdl, 0, 0, 2, 1);
                         }
                     }
-                    K_FldFrame_StopEplSlot(K_Field_Get()->battleEffectTasks[3], work->effectHandle);
+                    K_FldFrame_StopEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_DAMEJI], work->effectHandle);
                     work->state = 2;
                 }
                 else
@@ -488,7 +488,7 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
                                 {
                                     sdkSndStartStream(1, 8, 2, 8);
                                 }
-                                K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[4], &ecPosition);
+                                K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_SIBOU], &ecPosition);
                                 K_FldUnit_Destroy(*encounterEnemySlot(work, ecIndex));
                                 K_FldUnit_RebuildEventGrid();
                                 *encounterEnemySlot(work, ecIndex) = NULL;
@@ -515,7 +515,7 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
                                 mdlAnimSet((*pcSlotD)->mdl, 0, 0, 2, 1);
                             }
                         }
-                        K_FldFrame_StopEplSlot(K_Field_Get()->battleEffectTasks[3], work->effectHandle);
+                        K_FldFrame_StopEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_DAMEJI], work->effectHandle);
                         work->state = 2;
                     }
                     else

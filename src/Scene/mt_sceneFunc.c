@@ -713,12 +713,12 @@ void MT_Scene_UpdateRes(Resrc* res)
                 delta.z /= (f32)res->moveParam.duration;
                 ease = res->moveFlag;
                 switch (ease) {
-                case 0:
+                case MT_SCENE_EASE_LINEAR:
                     res->position.x = delta.x * (f32)res->moveElapsed.frames + res->moveFrom.x;
                     res->position.y = delta.y * (f32)res->moveElapsed.frames + res->moveFrom.y;
                     res->position.z = delta.z * (f32)res->moveElapsed.frames + res->moveFrom.z;
                     break;
-                case 1: case 2: case 3: case 4: case 5: {
+                case MT_SCENE_EASE_CURVE_1: case MT_SCENE_EASE_CURVE_2: case MT_SCENE_EASE_CURVE_3: case MT_SCENE_EASE_CURVE_4: case MT_SCENE_EASE_CURVE_5: {
                     f32 amount = MT_Scene_EvalEasing(ease, (f32)res->moveParam.duration, (f32)res->moveElapsed.frames);
                     res->position.x = res->moveFrom.x + delta.x * amount;
                     res->position.y = res->moveFrom.y + delta.y * amount;
@@ -776,14 +776,14 @@ void MT_Scene_UpdateRes(Resrc* res)
             y = delta.y / duration;
             z = delta.z / duration;
             switch (res->rotMode) {
-            case 0: {
+            case MT_SCENE_EASE_LINEAR: {
                 u32 elapsed = res->rotElapsed;
                 rotation.x = res->rotFrom.x + x * (f32)elapsed;
                 rotation.y = res->rotFrom.y + y * (f32)elapsed;
                 rotation.z = res->rotFrom.z + z * (f32)elapsed;
                 break;
             }
-            case 1: case 2: case 3: case 4: case 5: {
+            case MT_SCENE_EASE_CURVE_1: case MT_SCENE_EASE_CURVE_2: case MT_SCENE_EASE_CURVE_3: case MT_SCENE_EASE_CURVE_4: case MT_SCENE_EASE_CURVE_5: {
                 f32 amount = MT_Scene_EvalEasing(res->rotMode, (f32)res->rotDuration, (f32)res->rotElapsed);
                 rotation.x = res->rotFrom.x + x * amount;
                 rotation.y = res->rotFrom.y + y * amount;
@@ -1694,7 +1694,7 @@ float MT_Scene_EvalEasing(u32 easeMode, float length, float elapsed)
   ScenePathSample sample;
   const RwV4d* control;
 
-  if (easeMode >= 6) {
+  if (easeMode >= MT_SCENE_EASE_COUNT) {
     K_Assert("mt_sceneFunc.c",0x980);
   }
   if (length == 0.0f) {

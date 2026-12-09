@@ -36,6 +36,11 @@ Model* gDungeonTpMdl;   // 007ce280. FOBJ000.RMD, model for the teleport pad. Ma
 
 static HCdvd* sDngBtlEffectCdvd; // 007ce258. field/btl_effect/btl_eff.pac
 
+/* The floors of the Journey on which K_FldDungeon_UpdateTask shows the block title (Y_StParts_CreateStratumPartsProcTask) when the floor is entered:
+ * 2 (Thebel), 17, 65, 115, 165 and 215 (decimal; 0x11, 0x41, 0x73, 0xa5, 0xd7), the first floor of each Tartarus block. Medium (w4-kfld, reviewed):
+ * the code shows the table and its use, the block starts are the guides' (Megami Tensei Wiki, Tartarus: https://megamitensei.fandom.com/wiki/Tartarus;
+ * Thebel 2F-16F: https://www.thegamer.com/persona-3-portable-p3p-tartarus-overview-guide) and agree with the BGM floor ranges of
+ * K_FldFrame_StartFieldBgm (0x11, 0x41, 0x73, 0xa5, 0xd7). */
 static const u32 sDungeonStratumFloors[6] = // 006833c0
 {
     2, 0x11, 0x41, 0x73, 0xa5, 0xd7,
@@ -1428,7 +1433,7 @@ s32 K_FldDungeon_RollFloorEffect(FldDungeonFloorData* floorData)
     currentFloor = K_FldDungeon_GetCurrentFloor();
     if (currentFloor >= datGetAuxData(0x0c))
     {
-        return 0;
+        return FLDDUNGEON_FLOOR_EFFECT_NONE;
     }
     if (chance - 1 < 0)
     {
@@ -1451,15 +1456,15 @@ s32 K_FldDungeon_RollFloorEffect(FldDungeonFloorData* floorData)
                 datSetAuxData(0x3b, datGetAuxData(0x3a));
                 if (choice < lower)
                 {
-                    return 1;
+                    return FLDDUNGEON_FLOOR_EFFECT_MORE_SHADOWS;
                 }
                 if (choice >= lower && choice < lower + upper)
                 {
-                    return 2;
+                    return FLDDUNGEON_FLOOR_EFFECT_NO_SHADOWS;
                 }
                 if (choice >= lower + upper && choice < total)
                 {
-                    return 3;
+                    return FLDDUNGEON_FLOOR_EFFECT_GOLD_SHADOWS;
                 }
                 for (i = 0; i < 3; i++)
                 {
@@ -1470,9 +1475,9 @@ s32 K_FldDungeon_RollFloorEffect(FldDungeonFloorData* floorData)
                 }
                 if (i < 3)
                 {
-                    return 4;
+                    return FLDDUNGEON_FLOOR_EFFECT_PARTY_SPLIT;
                 }
-                return 0;
+                return FLDDUNGEON_FLOOR_EFFECT_NONE;
             }
         }
         else
@@ -1480,7 +1485,7 @@ s32 K_FldDungeon_RollFloorEffect(FldDungeonFloorData* floorData)
             datSetAuxData(0x3b, chance - 1);
         }
     }
-    return 0;
+    return FLDDUNGEON_FLOOR_EFFECT_NONE;
 }
 
 /* Update of the 'automatic dungeon' task, one case per FldDungeonState: INITIALIZE waits for the teleport model, the
@@ -1800,7 +1805,7 @@ void K_FldDungeon_BeginNextFloor(void)
 
     dungeon = DUNGEON_GET_WORK();
     dungeon->entryId = 0;
-    K_FldFrame_StopAllEplSlots(K_Field_Get()->battleEffectTasks[3]);
+    K_FldFrame_StopAllEplSlots(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_DAMEJI]);
     K_FldUnit_DestroyPcBadstatTasks();
 
     if (dungeon->floorsData[dungeon->currFloor].effectId !=
@@ -1967,8 +1972,8 @@ f32 K_FldDungeon_GetExpMultiplier(void)
     }
     switch (floorEffect)
     {
-        case 1:
-        case 3:
+        case FLDDUNGEON_FLOOR_EFFECT_MORE_SHADOWS:
+        case FLDDUNGEON_FLOOR_EFFECT_GOLD_SHADOWS:
             result = 2.0f;
             break;
         default:
@@ -2153,7 +2158,7 @@ void K_FldDungeon_RequestBattleEffectArchive(void)
     Field* field;
 
     field = K_Field_Get();
-    if (field->battleEffectTasks[0] == NULL && sDngBtlEffectCdvd == NULL)
+    if (field->battleEffectTasks[FLDBATTLEEFFECT_ENCONT_N] == NULL && sDngBtlEffectCdvd == NULL)
     {
         sDngBtlEffectCdvd = H_Cdvd_Request("field/btl_effect/btl_eff.pac", HCDVD_FILEARCHIVE);
     }
@@ -2175,45 +2180,45 @@ u32 K_FldDungeon_CreateBattleEffectTasks(void)
         return false;
     }
 
-    if (K_Field_Get()->battleEffectTasks[0] == NULL)
+    if (K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_ENCONT_N] == NULL)
     {
-        K_Field_Get()->battleEffectTasks[0] =
+        K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_ENCONT_N] =
             K_FldFrame_CreateEplTask(NULL, "field/btl_effect/ENCONT_N.EPL", 30,
                           sDngBtlEffectCdvd);
     }
-    if (K_Field_Get()->battleEffectTasks[1] == NULL)
+    if (K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_MOUDOK] == NULL)
     {
-        K_Field_Get()->battleEffectTasks[1] =
+        K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_MOUDOK] =
             K_FldFrame_CreateEplTask(NULL, "field/btl_effect/F_MOUDOK.EPL", -1,
                           sDngBtlEffectCdvd);
     }
-    if (K_Field_Get()->battleEffectTasks[2] == NULL)
+    if (K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_SAISEI] == NULL)
     {
-        K_Field_Get()->battleEffectTasks[2] =
+        K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_SAISEI] =
             K_FldFrame_CreateEplTask(NULL, "field/btl_effect/F_SAISEI.EPL", 60,
                           sDngBtlEffectCdvd);
     }
-    if (K_Field_Get()->battleEffectTasks[3] == NULL)
+    if (K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_DAMEJI] == NULL)
     {
-        K_Field_Get()->battleEffectTasks[3] =
+        K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_DAMEJI] =
             K_FldFrame_CreateEplTask(NULL, "field/btl_effect/F_DAMEJI.EPL", -1,
                           sDngBtlEffectCdvd);
     }
-    if (K_Field_Get()->battleEffectTasks[4] == NULL)
+    if (K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_SIBOU] == NULL)
     {
-        K_Field_Get()->battleEffectTasks[4] =
+        K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_SIBOU] =
             K_FldFrame_CreateEplTask(NULL, "field/btl_effect/F_SIBOU.EPL", 40,
                           sDngBtlEffectCdvd);
     }
-    if (K_Field_Get()->battleEffectTasks[5] == NULL)
+    if (K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_HAKEN] == NULL)
     {
-        K_Field_Get()->battleEffectTasks[5] =
+        K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_HAKEN] =
             K_FldFrame_CreateEplTask(NULL, "field/btl_effect/F_HAKEN.EPL", 30,
                           sDngBtlEffectCdvd);
     }
-    if (K_Field_Get()->battleEffectTasks[6] == NULL)
+    if (K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_KAIFKU] == NULL)
     {
-        K_Field_Get()->battleEffectTasks[6] =
+        K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_KAIFKU] =
             K_FldFrame_CreateEplTask(NULL, "field/btl_effect/F_KAIFKU.EPL", 40,
                           sDngBtlEffectCdvd);
     }
@@ -2221,21 +2226,21 @@ u32 K_FldDungeon_CreateBattleEffectTasks(void)
     {
         return true;
     }
-    if (K_Field_Get()->battleEffectTasks[7] == NULL)
+    if (K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_AEGIS_MAZ] == NULL)
     {
-        K_Field_Get()->battleEffectTasks[7] =
+        K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_AEGIS_MAZ] =
             K_FldFrame_CreateEplTask(NULL, "field/btl_effect/AEGIS_MAZ.EPL", 8,
                           sDngBtlEffectCdvd);
     }
-    if (K_Field_Get()->battleEffectTasks[8] == NULL)
+    if (K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_AEGIS_R] == NULL)
     {
-        K_Field_Get()->battleEffectTasks[8] =
+        K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_AEGIS_R] =
             K_FldFrame_CreateEplTask(NULL, "field/btl_effect/AEGIS_R.EPL", 20,
                           sDngBtlEffectCdvd);
     }
-    if (K_Field_Get()->battleEffectTasks[9] == NULL)
+    if (K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_IMPACT_F] == NULL)
     {
-        K_Field_Get()->battleEffectTasks[9] =
+        K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_IMPACT_F] =
             K_FldFrame_CreateEplTask(NULL, "field/btl_effect/IMPACT_F.EPL", 50,
                           sDngBtlEffectCdvd);
     }

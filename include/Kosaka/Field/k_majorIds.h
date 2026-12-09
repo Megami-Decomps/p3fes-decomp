@@ -36,6 +36,20 @@ typedef enum
     FLD_MAJOR_TZIAH_BOSS = 54,
     FLD_MAJOR_HARABAH_BOSS = 55,
     FLD_MAJOR_ADAMAH_BOSS = 56,
-} FldMajorId;
+} FldMajorId;
+
+/* Range ends of the generated floors (K_Scene_IsRandomDungeonFloor, K_Scene_IsBossFloor and the range tests of the field, encounter and resource
+ * code). w4-kfld, reviewed medium: the first block of the Journey is Thebel (21) and the code tests up to 28 (blocks 7 and 8 have no field of
+ * their own that the code names); the Answer's blocks are 41..48 (the w4 route loaded f041, f042 and f044); the Journey's boss rooms are
+ * 51..58 (FLD_MAJOR_THEBEL_BOSS .. ADAMAH_BOSS are named) and the Answer's are 71..78. The Dark Hour fields 30..39 are not a range of this kind:
+ * the dark-hour test of k_sceneDraw.c checks 30..38 and the encounter code 30..39 (39 is the Abyss of Time hub), so they stay numbers. */
+#define FLD_MAJOR_JOURNEY_BLOCK_FIRST 21
+#define FLD_MAJOR_JOURNEY_BLOCK_LAST 28
+#define FLD_MAJOR_ANSWER_BLOCK_FIRST 41
+#define FLD_MAJOR_ANSWER_BLOCK_LAST 48
+#define FLD_MAJOR_BOSS_FIRST 51
+#define FLD_MAJOR_BOSS_LAST 58
+#define FLD_MAJOR_ANSWER_BOSS_FIRST 71
+#define FLD_MAJOR_ANSWER_BOSS_LAST 78
 
 #endif

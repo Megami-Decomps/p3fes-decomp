@@ -32,6 +32,7 @@
 #include "Main/Game/game_support.h"
 #include "pcId.h"
 #include "GameIds/socialLinkIds.h"
+#include "Event/mt_evtIds.h"
 typedef u32 undefined3;
 typedef u32 int3;
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
@@ -233,7 +234,7 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
     window = &work->window;
     switch (work->phase) {
     case 0:
-        if (!(work->event->flags & 8)) {
+        if (!(work->event->flags & EVT_FLAG_PLAY_MODE)) {
             FUN_00172890();
             func_0016dfb0(SOCIAL_LINK_CHIHIRO);
             func_0016dfb0(SOCIAL_LINK_MITSURU);
@@ -280,7 +281,7 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
             K_Assert("mt_evtCustomEvent.c", 0x18f);
         }
         datSetFlagOn(work->record.comuId + 0x9b0);
-        if (work->event->flags & 8) {
+        if (work->event->flags & EVT_FLAG_PLAY_MODE) {
             datSetFlagOn(work->record.comuId + 0x990);
         }
         work->rule = FUN_003c2780(work->record.comuId);
@@ -614,7 +615,7 @@ void evtCustomEventDestroyHiruSasoiTask(KwlnTask* task)
         MT_Scene_DestroyRes(work->resourceId);
         work->resourceId = 0;
     }
-    evtFreePooled(work, 2, 0x9c);
+    evtFreePooled(work, EVT_POOL_CUSTOM_EVENT, 0x9c);
 }
 /* Update callback of "CustomEvent Basho2Sasoi": loads basho2sa.pak / .bmd and asks whether to go to the pending
  * Social Link event's place (the place name is a message argument), then plays the yes / no reply line. */
@@ -717,7 +718,7 @@ void evtCustomEventDestroyBasho2SasoiTask(KwlnTask* task)
         work->cdvd = NULL;
     }
     evtMessageWindowClose(&work->window);
-    evtFreePooled(work, 2, 0x3c);
+    evtFreePooled(work, EVT_POOL_CUSTOM_EVENT, 0x3c);
 }
 /* The parameter-up event: rolls 40/30/20/10 % for one of four payload amounts, raises academics, charm, courage or one of the hero Persona's stats and shows the old and new level.
  * measured: the roll bucket and the flag index are two locals (one shared local sits in a saved register, retail keeps the bucket in `$v1`); the `mode == 1` stat test is a switch with a default arm (an `||` chain ends on `bne` and falls into the return); the 999 clamp is `> 999` (`>= 1000` puts the compare in `$v0` instead of `$at`); the empty first arm of the flag chain assigns `index = 0` (retail branches over the chain there). */
@@ -959,7 +960,7 @@ void evtCustomEventDestroyParamUdTask(KwlnTask* task)
         work->cdvd = NULL;
     }
     evtMessageWindowClose(&work->window);
-    evtFreePooled(work, 2, 0x5c);
+    evtFreePooled(work, EVT_POOL_CUSTOM_EVENT, 0x5c);
 }
 /* Update callback of "CustomEvent HolyHogo": for the active Social Link (not reversed, not ended) shows its model
  * with an effect, loads yakuhog.pak / .bmd and shows the link's line, then FUN_00172b20 finishes the request. */
@@ -1053,7 +1054,7 @@ void evtCustomEventDestroyHolyHogoTask(KwlnTask* task)
         work->cdvd = NULL;
     }
     evtMessageWindowClose(&work->window);
-    evtFreePooled(work, 2, 0x38);
+    evtFreePooled(work, EVT_POOL_CUSTOM_EVENT, 0x38);
 }
 /* HanDenwa task: walks the social links the hero can be caught with (links[]), shows each link's invitation lines, the persona skills and the
  * follow-up choices, then ends. measured: evtCustomEventUpdateHanDenwaTask opt_lifetimes on (the per-case `i` loops and `skillCount`s) 36 -> 0 edit instructions. */
@@ -1627,7 +1628,7 @@ void evtCustomEventDestroyUwakiHakkakuTask(KwlnTask* task)
         work->cdvd = NULL;
     }
     evtMessageWindowClose(&work->window);
-    evtFreePooled(work, 2, 0x6c);
+    evtFreePooled(work, EVT_POOL_CUSTOM_EVENT, 0x6c);
 }
 /* Update callback of "CustomEvent MorauPresent" (receiving a present): of the five gift candidates of the page it
  * prefers one the hero does not own yet (random among the owned ones when none), loads moraupre.pak / .bmd, shows the
@@ -1717,7 +1718,7 @@ void* evtCustomEventUpdateMorauPresentTask(KwlnTask* task)
         }
         break;
     case 5:
-        if (!(event->flags & 8)) {
+        if (!(event->flags & EVT_FLAG_PLAY_MODE)) {
             FUN_00172ae0();
         }
         return KWLNTASK_STOP;
@@ -1737,7 +1738,7 @@ void evtCustomEventDestroyMorauPresentTask(KwlnTask* task)
         work->cdvd = NULL;
     }
     evtMessageWindowClose(&work->window);
-    evtFreePooled(work, 2, 0x44);
+    evtFreePooled(work, EVT_POOL_CUSTOM_EVENT, 0x44);
 }
 #pragma push
 #pragma opt_loop_invariants on
@@ -1968,7 +1969,7 @@ void evtCustomEventDestroyAgeruPresentTask(KwlnTask* task)
         work->cdvd = NULL;
     }
     evtMessageWindowClose(&work->window);
-    evtFreePooled(work, 2, 0x6c);
+    evtFreePooled(work, EVT_POOL_CUSTOM_EVENT, 0x6c);
 }
 /* Update callback of "CustomEvent Hiduke Message" (date message): looks up the message for the current month / day
  * and event number (FUN_003bda60), loads hidumes.pak / .bmd and shows it. */
@@ -2037,7 +2038,7 @@ void evtCustomEventDestroyHidukeMessageTask(KwlnTask* task)
         work->cdvd = NULL;
     }
     evtMessageWindowClose(&work->window);
-    evtFreePooled(work, 2, 0x38);
+    evtFreePooled(work, EVT_POOL_CUSTOM_EVENT, 0x38);
 }
 /* Update callback of "CustomEvent Card Effect": takes the active Social Link id (datGetActiveSocialLink, asserts it
  * is valid) and starts the Card Effect task (evtCardEffectCreateTask) for it, then waits for that task. */
@@ -2091,7 +2092,7 @@ void* evtCustomEventUpdateCardEffectTask(KwlnTask* task)
 // FUN_0039D190
 void evtCustomEventDestroyCardEffectTask(KwlnTask* task)
 {
-    evtFreePooled(task->workData, 2, 0x10);
+    evtFreePooled(task->workData, EVT_POOL_CUSTOM_EVENT, 0x10);
 }
 /* Draws the two-line Game Over choice (continue or not) with the selection bar. */
 // FUN_0039D1C0
@@ -2224,7 +2225,7 @@ void* evtCustomEventUpdateGameOverTask(KwlnTask* task)
   switch (work->phase) {
   case 0:
     if (((config[1] & 8) != 0) && (func_00188660() == 0)) {
-      datClearFlag(0x1413);
+      datClearFlag(FLG_EVENT_GAMEOVER_CHOICE);
       return KWLNTASK_STOP;
     }
     work->archive = H_Cdvd_Request("event/sys/gameover.pak", 1);
@@ -2267,10 +2268,10 @@ void* evtCustomEventUpdateGameOverTask(KwlnTask* task)
     if (work->fade < 9) {
       work->fade = 0;
       if (work->toggle == 0) {
-        datClearFlag(0x1413);
+        datClearFlag(FLG_EVENT_GAMEOVER_CHOICE);
       }
       else {
-        datSetFlagOn(0x1413);
+        datSetFlagOn(FLG_EVENT_GAMEOVER_CHOICE);
       }
       work->phase = 8;
     }
@@ -2285,10 +2286,10 @@ void* evtCustomEventUpdateGameOverTask(KwlnTask* task)
   case 7:
     if (evtMessageWindowIsDone(window) == 1) {
       if (evtMessageWindowGetResult(window) == 0) {
-        datClearFlag(0x1413);
+        datClearFlag(FLG_EVENT_GAMEOVER_CHOICE);
       }
       else {
-        datSetFlagOn(0x1413);
+        datSetFlagOn(FLG_EVENT_GAMEOVER_CHOICE);
       }
       work->phase = 8;
     }
@@ -2311,7 +2312,7 @@ void evtCustomEventDestroyGameOverTask(KwlnTask* task)
         work->cdvd = NULL;
     }
     evtMessageWindowClose(&work->window);
-    evtFreePooled(work, 2, 0x40);
+    evtFreePooled(work, EVT_POOL_CUSTOM_EVENT, 0x40);
 }
 /* Update callback of "CustomEvent HavePeru": finds the hero's persona for the active Social Link's arcana, loads
  * haveperu.pak / .bmd and shows the line with the arcana and persona names as arguments. */
@@ -2390,7 +2391,7 @@ void evtCustomEventDestroyHavePeruTask(KwlnTask* task)
         work->cdvd = NULL;
     }
     evtMessageWindowClose(&work->window);
-    evtFreePooled(work, 2, 0x38);
+    evtFreePooled(work, EVT_POOL_CUSTOM_EVENT, 0x38);
 }
 // An explicit s16 result local confirms the contract but leaves the same four-word
 // W295: the a0-sext was FUN_00172660's hidden short argument, not an
@@ -2458,7 +2459,7 @@ void evtCustomEventDestroyLvupMesHavePeruTask(KwlnTask* task)
         work->cdvd = NULL;
     }
     evtMessageWindowClose(&work->window);
-    evtFreePooled(work, 2, 0x34);
+    evtFreePooled(work, EVT_POOL_CUSTOM_EVENT, 0x34);
 }
 #pragma push
 /* measured: evtCustomEventUpdatePerukoeTask nd 15 -> 0; keep the persona ID above the loop counter in the saved registers. */
@@ -2483,7 +2484,7 @@ void* evtCustomEventUpdatePerukoeTask(KwlnTask* task)
     window = &work->window;
     switch (work->phase) {
     case 0:
-        if (!(event->flags & 8)) {
+        if (!(event->flags & EVT_FLAG_PLAY_MODE)) {
             datSetActiveSocialLink(SOCIAL_LINK_YUKARI);
             func_0016dfb0(SOCIAL_LINK_YUKARI);
         }
@@ -2578,7 +2579,7 @@ void evtCustomEventDestroyPerukoeTask(KwlnTask* task)
         work->cdvd = NULL;
     }
     evtMessageWindowClose(&work->window);
-    evtFreePooled(work, 2, 0x44);
+    evtFreePooled(work, EVT_POOL_CUSTOM_EVENT, 0x44);
 }
 /* Starts the custom event task selected by a C-EVENT node's kind and marks the event as running a custom event (flag
  * 0x20000). */
@@ -2590,8 +2591,8 @@ u32 evtCustomEventStart(EvtEventWork* event, EvtChildNode* child)
         event->slots.customEventTask = NULL;
     }
     switch (child->payload.custom.kind) {
-    case 0: {
-        EvtCustomWork9830* work = evtAllocPooled(sizeof(EvtCustomWork9830), 2);
+    case EVT_CEVENT_HIRU_SASOI: {
+        EvtCustomWork9830* work = evtAllocPooled(sizeof(EvtCustomWork9830), EVT_POOL_CUSTOM_EVENT);
         work->event = event;
         work->command = child;
         work->resourceId = 0;
@@ -2599,31 +2600,31 @@ u32 evtCustomEventStart(EvtEventWork* event, EvtChildNode* child)
             "CustomEvent HiruSasoi", 0x10, evtCustomEventUpdateHiruSasoiTask, evtCustomEventDestroyHiruSasoiTask, work);
         break;
     }
-    case 1: {
-        EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWork9BE0), 2);
+    case EVT_CEVENT_BASHO2_SASOI: {
+        EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWork9BE0), EVT_POOL_CUSTOM_EVENT);
         work->event = event;
         work->command = child;
         event->slots.customEventTask = kwlnTaskCreate(event->slots.parentWindow,
             "CustomEvent Basho2Sasoi", 0x10, evtCustomEventUpdateBasho2SasoiTask, evtCustomEventDestroyBasho2SasoiTask, work);
         break;
     }
-    case 2: {
-        EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWorkA560), 2);
+    case EVT_CEVENT_PARAM_UD: {
+        EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWorkA560), EVT_POOL_CUSTOM_EVENT);
         work->event = event;
         work->command = child;
         event->slots.customEventTask = kwlnTaskCreate(event->slots.parentWindow,
             "CustomEvent ParamUD", 0x10, evtCustomEventUpdateParamUdTask, evtCustomEventDestroyParamUdTask, work);
         break;
     }
-    case 3: {
-        EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWorkA840), 2);
+    case EVT_CEVENT_HOLY_HOGO: {
+        EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWorkA840), EVT_POOL_CUSTOM_EVENT);
         work->event = event;
         work->command = child;
         event->slots.customEventTask = kwlnTaskCreate(event->slots.parentWindow,
             "CustomEvent HolyHogo", 0x10, evtCustomEventUpdateHolyHogoTask, evtCustomEventDestroyHolyHogoTask, work);
         break;
     }
-    case 4: {
+    case EVT_CEVENT_HAN_DENWA: {
         KwlnTask* parent;
         u16 id;
         EvtCustomWorkB830* work;
@@ -2637,72 +2638,72 @@ u32 evtCustomEventStart(EvtEventWork* event, EvtChildNode* child)
             evtCustomEventUpdateHanDenwaTask, evtCustomEventDestroyHanDenwaTask, work);
         break;
     }
-    case 5: {
-        EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWorkC090), 2);
+    case EVT_CEVENT_UWAKI_HAKKAKU: {
+        EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWorkC090), EVT_POOL_CUSTOM_EVENT);
         work->event = event;
         work->command = child;
         event->slots.customEventTask = kwlnTaskCreate(event->slots.parentWindow,
             "CustomEvent UwakiHakkaku", 0x10, evtCustomEventUpdateUwakiHakkakuTask, evtCustomEventDestroyUwakiHakkakuTask, work);
         break;
     }
-    case 6: {
-        EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWorkC3E0), 2);
+    case EVT_CEVENT_MORAU_PRESENT: {
+        EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWorkC3E0), EVT_POOL_CUSTOM_EVENT);
         work->event = event;
         work->command = child;
         event->slots.customEventTask = kwlnTaskCreate(event->slots.parentWindow,
             "CustomEvent Morau Present", 0x10, evtCustomEventUpdateMorauPresentTask, evtCustomEventDestroyMorauPresentTask, work);
         break;
     }
-    case 7: {
-        EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWorkCD60), 2);
+    case EVT_CEVENT_AGERU_PRESENT: {
+        EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWorkCD60), EVT_POOL_CUSTOM_EVENT);
         work->event = event;
         work->command = child;
         event->slots.customEventTask = kwlnTaskCreate(event->slots.parentWindow,
             "CustomEvent Ageru Present", 0x10, evtCustomEventUpdateAgeruPresentTask, evtCustomEventDestroyAgeruPresentTask, work);
         break;
     }
-    case 8: {
-        EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWorkCFB0), 2);
+    case EVT_CEVENT_HIDUKE_MESSAGE: {
+        EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWorkCFB0), EVT_POOL_CUSTOM_EVENT);
         work->event = event;
         work->command = child;
         event->slots.customEventTask = kwlnTaskCreate(event->slots.parentWindow,
             "CustomEvent Hiduke Message", 0x10, evtCustomEventUpdateHidukeMessageTask, evtCustomEventDestroyHidukeMessageTask, work);
         break;
     }
-    case 9: {
-        EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomSetupTaskWork), 2);
+    case EVT_CEVENT_CARD_EFFECT: {
+        EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomSetupTaskWork), EVT_POOL_CUSTOM_EVENT);
         work->event = event;
         work->command = child;
         event->slots.customEventTask = kwlnTaskCreate(event->slots.parentWindow,
             "CustomEvent Card Effect", 0x10, evtCustomEventUpdateCardEffectTask, evtCustomEventDestroyCardEffectTask, work);
         break;
     }
-    case 10: {
-        EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomMovieTaskWork), 2);
+    case EVT_CEVENT_GAME_OVER: {
+        EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomMovieTaskWork), EVT_POOL_CUSTOM_EVENT);
         work->event = event;
         work->command = child;
         event->slots.customEventTask = kwlnTaskCreate(event->slots.parentWindow,
             "CustomEvent GameOver", 0x18c0, evtCustomEventUpdateGameOverTask, evtCustomEventDestroyGameOverTask, work);
         break;
     }
-    case 11: {
-        EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWorkDB00), 2);
+    case EVT_CEVENT_HAVE_PERU: {
+        EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWorkDB00), EVT_POOL_CUSTOM_EVENT);
         work->event = event;
         work->command = child;
         event->slots.customEventTask = kwlnTaskCreate(event->slots.parentWindow,
             "CustomEvent HavePeru", 0x10, evtCustomEventUpdateHavePeruTask, evtCustomEventDestroyHavePeruTask, work);
         break;
     }
-    case 12: {
-        EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWorkDD30), 2);
+    case EVT_CEVENT_LVUP_MES_HAVE_PERU: {
+        EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWorkDD30), EVT_POOL_CUSTOM_EVENT);
         work->event = event;
         work->command = child;
         event->slots.customEventTask = kwlnTaskCreate(event->slots.parentWindow,
             "LvupMes HavePeru", 0x10, evtCustomEventUpdateLvupMesHavePeruTask, evtCustomEventDestroyLvupMesHavePeruTask, work);
         break;
     }
-    case 13: {
-        EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWorkE130), 2);
+    case EVT_CEVENT_PERUKOE: {
+        EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWorkE130), EVT_POOL_CUSTOM_EVENT);
         work->event = event;
         work->command = child;
         event->slots.customEventTask = kwlnTaskCreate(event->slots.parentWindow,
@@ -2713,7 +2714,7 @@ u32 evtCustomEventStart(EvtEventWork* event, EvtChildNode* child)
     if (event->slots.customEventTask == NULL) {
         K_Assert("mt_evtCustomEvent.c", 0x11b8);
     }
-    event->flags |= 0x20000;
+    event->flags |= EVT_FLAG_CUSTOM_EVENT;
     return 1;
 }
 // FUN_0039e6f0

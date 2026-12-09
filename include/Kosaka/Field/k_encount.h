@@ -7,6 +7,16 @@
 typedef struct FldUnit FldUnit;
 typedef struct KwlnTask KwlnTask;
 
+/* The high half of the encounter word K_Encount_PickEnemyEncounter returns (`(kind << 16) | encounter id`) and K_FldUnit_CreateEnemy takes:
+ * the rate bucket the pick came from (EncountTable::rates[0..2]; slots 0..19, 20..24, 25..29). K_FldUnit_CreateEnemy maps it to a FldEnemyKind and
+ * the symbol model; any other value makes it abort with 'encount(0x%X)'. */
+typedef enum FldEncountKind
+{
+    FLDENCOUNT_KIND_NORMAL = 1,  /* rates[0], slots 0..19 */
+    FLDENCOUNT_KIND_CRIMSON = 2, /* rates[1], slots 20..24 -> FLDENEMY_KIND_CRIMSON */
+    FLDENCOUNT_KIND_GOLD = 4     /* rates[2], slots 25..29 -> FLDENEMY_KIND_GOLD; forced by floor effect 3 */
+} FldEncountKind;
+
 // 84 bytes. Task data for a field encounter.
 typedef struct EncounterWork
 {

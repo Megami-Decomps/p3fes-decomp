@@ -11,6 +11,7 @@
 #include "rw/rpgeometry.h"
 #include "rw/rpworldTypes.h"
 #include "temporary.h"
+#include "Kosaka/Field/k_majorIds.h"
 
 
 
@@ -806,8 +807,8 @@ s32 FldShadow_ProjectOntoWorld(RwCamera* shadowCamera, RwRaster* shadowRaster, s
         count = 0;
         context.geometry = intersection;
         context.work = projection;
-        if (K_Scene_IsRandomDungeonFloor() == 1 || (gMtScene->fldMajorId >= 0x33 && gMtScene->fldMajorId <= 0x3a) ||
-            (gMtScene->fldMajorId >= 0x47 && gMtScene->fldMajorId <= 0x4e))
+        if (K_Scene_IsRandomDungeonFloor() == 1 || (gMtScene->fldMajorId >= FLD_MAJOR_BOSS_FIRST && gMtScene->fldMajorId <= FLD_MAJOR_BOSS_LAST) ||
+            (gMtScene->fldMajorId >= FLD_MAJOR_ANSWER_BOSS_FIRST && gMtScene->fldMajorId <= FLD_MAJOR_ANSWER_BOSS_LAST))
         {
             tile = (ResrcModelChar*)MT_Scene_GetRes(0x400);
             xGrid = K_FldFrame_CtlGetXGrid(tile->collisCtlTask);

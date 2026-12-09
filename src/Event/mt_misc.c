@@ -22,6 +22,7 @@
 #include "nmCmdList.h"
 #include "Graphics/Effect/effMisc.h"
 #include "Scene/mt_sceneFunc.h"
+#include "Event/mt_evtIds.h"
 
 /* ---- canonical prototypes for functions the parts define (build/protos.py) ---- */
 u32 evtCutinGetSequenceValue(EvtEventWork* work, s32 subIndex, u16* outValue);
@@ -219,7 +220,7 @@ void mtMiscLerpMotionMatrix(s32 enable, f32 t, EvtMotionMatrix* from, EvtMotionM
 EvtSceneSource* evtSceneSourceCreate(void)
 {
     EvtSceneSource* movie;
-    movie = evtAllocPooled(0x130,1);
+    movie = evtAllocPooled(0x130,EVT_POOL_SCENE);
     if (movie == 0) {
         K_Assert("mt_evtPolygonMovie.c",0x421);
         return 0;
@@ -248,7 +249,7 @@ EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSour
         return NULL;
     }
     source->unk128 = 0;
-    source->slots = evtAllocPooled(0x1fc, 1);
+    source->slots = evtAllocPooled(0x1fc, EVT_POOL_SCENE);
     if (source->slots == NULL) {
         K_Assert("mt_evtPolygonMovie.c", 0x45c);
     }
@@ -293,36 +294,36 @@ EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSour
         case 12:
             source->unk30 = pm1->image + section->offset;
             break;
-        case 3:
+        case EVT_PM1_SECTION_CUSTOM_ENTRIES:
             source->entries = (MtEvtCustomEntry*)(pm1->image + section->offset);
             source->entryCount = source->primaryRecords[index].count;
             break;
         case 9:
             source->unk3C = pm1->image + section->offset;
             break;
-        case 1:
+        case EVT_PM1_SECTION_NODE_NAMES:
             source->names = (char (*)[0x20])(pm1->image + section->offset);
             source->count1C = source->primaryRecords[index].count;
             break;
-        case 6:
+        case EVT_PM1_SECTION_MESSAGE:
             source->message = (BmdHeader*)(pm1->image + section->offset);
             source->count50 = source->primaryRecords[index].count;
             break;
-        case 7:
+        case EVT_PM1_SECTION_FILES:
             source->files = (EvtSceneFile*)(pm1->image + section->offset);
             source->fileCount = source->primaryRecords[index].count;
             break;
         case 8:
             source->unk48 = pm1->image + section->offset;
             break;
-        case 22:
+        case EVT_PM1_SECTION_NAME_REFS:
             source->nameRefs = (EvtSceneNameRef*)(pm1->image + section->offset);
             source->nameCount = source->primaryRecords[index].count;
             break;
         case 23:
             source->unk5C = pm1->image + section->offset;
             break;
-        case 27:
+        case EVT_PM1_SECTION_CUTIN_TABLE:
             if (section->count != 0) {
                 table = (EvtCutinSequenceTable*)(pm1->image + section->offset);
                 source->cutinTable = table;
@@ -380,10 +381,10 @@ EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSour
         records = source->headerRecords;
         section = &records[index];
         switch (section->code) {
-        case 0:
+        case EVT_PM2_SECTION_INFO:
             source->times = (EvtSceneInfo*)(pm2->image + section->offset);
             break;
-        case 4:
+        case EVT_PM2_SECTION_RECORDS:
             if (source->header->format == 4) {
                 source->packedRecords = (EvtScenePackedRecord*)(pm2->image + section->offset);
                 source->records = NULL;
@@ -401,7 +402,7 @@ EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSour
             source->unkB4 = pm2->image + section->offset;
             source->countB8 = source->headerRecords[index].count;
             break;
-        case 13:
+        case EVT_PM2_SECTION_PATH_BLOCKS:
             source->pathBlocks = (EvtBlock30*)(pm2->image + section->offset);
             source->countC0 = source->headerRecords[index].count;
             break;
@@ -437,7 +438,7 @@ EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSour
             source->unkFC = pm2->image + section->offset;
             source->count100 = source->headerRecords[index].count;
             break;
-        case 21:
+        case EVT_PM2_SECTION_KEYS:
             source->keys = (EvtSceneKey*)(pm2->image + section->offset);
             source->keyCount = source->headerRecords[index].count;
             printf("object table set ok.\n");
@@ -446,7 +447,7 @@ EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSour
             source->unk10C = pm2->image + section->offset;
             source->count110 = source->headerRecords[index].count;
             break;
-        case 26:
+        case EVT_PM2_SECTION_BEZIER_PATHS:
             source->blocks = (EvtBezierPath*)(pm2->image + section->offset);
             source->count68 = source->headerRecords[index].count;
             break;
@@ -486,7 +487,7 @@ EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSour
         records = source->overlayRecords;
         section = &records[index];
         switch (section->code) {
-        case 4:
+        case EVT_PM3_SECTION_RECORDS:
             source->altRecords = (EvtSceneRecord*)(pm3->image + section->offset);
             source->altRecordCount = source->overlayRecords[index].count;
             break;
@@ -507,7 +508,7 @@ void evtSceneSourceRelease(EvtSceneSource* source, EvtMessageWindow* messageWind
     if (source != NULL) {
         block = source->slots;
         if (block != 0) {
-            evtFreePooled(block, 1, 0x1fc);
+            evtFreePooled(block, EVT_POOL_SCENE, 0x1fc);
         }
         isOpen = evtMessageWindowIsOpen(messageWindow);
         if (isOpen == 1) {
@@ -516,7 +517,7 @@ void evtSceneSourceRelease(EvtSceneSource* source, EvtMessageWindow* messageWind
                 FUN_003c77a0();
             }
         }
-        evtFreePooled(source, 1, 0x130);
+        evtFreePooled(source, EVT_POOL_SCENE, 0x130);
     }
     return;
 }
@@ -526,7 +527,7 @@ EvtMovieFile* FUN_00394ce0(EvtMovieFile** outBlock)
     EvtMovieFile* block;
     PolyMovieData defaults;
     defaults = DAT_006a0cd0;
-    block = evtAllocPooled(0x20,4);
+    block = evtAllocPooled(0x20,EVT_POOL_PM1);
     FUN_00521250(block,&defaults,0x20);
     *outBlock = block;
     return block;
@@ -538,7 +539,7 @@ EvtMovieFile* FUN_00394d60(EvtMovieFile** outBlock)
     EvtMovieFile* block;
     PolyMovieBlock defaults;
     defaults = DAT_006a0cf0;
-    block = evtAllocPooled(0x54,5);
+    block = evtAllocPooled(0x54,EVT_POOL_PM2);
     FUN_00521250(block,&defaults,0x54);
     *outBlock = block;
     return block;
@@ -550,7 +551,7 @@ EvtMovieFile* FUN_00394df0(EvtMovieFile** outBlock)
     EvtMovieFile* block;
     PolyMovieData defaults;
     defaults = DAT_006a0d50;
-    block = evtAllocPooled(0x20,6);
+    block = evtAllocPooled(0x20,EVT_POOL_PM3);
     FUN_00521250(block,&defaults,0x20);
     *outBlock = block;
     return block;
@@ -762,7 +763,7 @@ void FUN_00395430(EvtEventWork* work, s32 mode, s32 high, s32 mid, s32 low)
     } else {
         fclBankManager003cf160(low, 0x300);
     }
-    work->flags |= 0x1000;
+    work->flags |= EVT_FLAG_BUSTUP_BUSY;
 }
 
 // FUN_003954E0
@@ -1192,7 +1193,7 @@ void mtMiscAppendEntry(EvtEffectTable* table, void* resourceData)
 EvtEffectTable* evtEffectTableCreate(void)
 {
     EvtEffectTable* work;
-    work = evtAllocPooled(400,0xb);
+    work = evtAllocPooled(400,EVT_POOL_EFFECT_TABLE);
     if (work == 0) {
         K_Assert("mt_evtEffect.c",0x70);
     }
@@ -1214,7 +1215,7 @@ void evtEffectTableRelease(MtMiscMovieList* table)
                 H_Cdvd_Destroy(table->entries[i].handle);
             }
         }
-        evtFreePooled(table, 0xb, 400);
+        evtFreePooled(table, EVT_POOL_EFFECT_TABLE, 400);
     }
 }
 
@@ -1448,7 +1449,7 @@ void mtMiscDestroyKomaManagerTask(KwlnTask* task)
     void* work;
     work = kwlnTaskGetWorkData(task);
     mtMiscDestroyAllKomaSlots();
-    evtFreePooled(work,0xb,0x24);
+    evtFreePooled(work,EVT_POOL_EFFECT_TABLE,0x24);
     return;
 }
 // Dispatch handlers are reconstructed; the final animation-state path still needs byte-level tuning.
@@ -1456,7 +1457,7 @@ void mtMiscDestroyKomaManagerTask(KwlnTask* task)
 void mtMiscCreateKomaManagerTask(KwlnTask* parent)
 {
     MtMiscKomaTable* work;
-    work = evtAllocPooled(0x24,0xb);
+    work = evtAllocPooled(0x24,EVT_POOL_EFFECT_TABLE);
     memset(work,0,0x24);
     kwlnTaskCreate(parent,"koma_Manager",0x10,mtMiscUpdateKomaManagerTask,mtMiscDestroyKomaManagerTask,work);
     return;

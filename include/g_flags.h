@@ -88,6 +88,7 @@
 #define FLG_ROOM_HELP_SEEN                      3086 // idx 96  (1 << 14). "If you go back into your room, it will become midnight"
 #define FLG_FIELD_REVIVE_DEAD_PC                3105 // idx 97 (1 << 1). party members that are dead come back with 1 HP when the field is entered / after a field battle
 #define FLG_HERO_HANDS_IN_POCKET                3125 // idx 97  (1 << 21)
+#define FLG_FIELD_ENEMY_ENGAGE_ANY_LEVEL        3173 // idx 99 (1 << 5). medium: K_FldEvent_WillEnemyEngage returns true at once while it is set, skipping the level comparison; the enemy think procs of y_stparts.c test it too (the setter is outside the recovered code)
 #define FLG_TARTARUS_TUTORIAL_SHADOW_1          3574 // idx 111 (1 << 22). cleared when the first Tartarus tutorial shadow's battle starts
 #define FLG_TARTARUS_TUTORIAL_SHADOW_2          3575 // idx 111 (1 << 23). cleared when the second tutorial shadow's battle starts
 #define FLG_TARTARUS_TUTORIAL_SHADOW_3          3576 // idx 111 (1 << 24). cleared when the third tutorial shadow's battle starts
@@ -130,12 +131,15 @@
 #define FLG_CLND_CONDITION_UPDATE_DONE          5126 // idx 160 (1 << 6). the daily physical condition update ran today (clndUpdatePartyConditions)
 #define FLG_HIDE_DATE_HUD                       5127 // idx 160 (1 << 7)
 #define FLG_CLND_ACTION_RUNNING                 5136 // idx 160 (1 << 16). a calendar time action runs (the field root update waits)
+#define FLG_FIELD_SHORTEN_REAPER_LIMIT          5137 // idx 160 (1 << 17). medium: after a battle K_FldEvent_UpdateFldEventTask shortens the Reaper's limit (K_FldUnit_ShortenReaperLimit(task, 2)) and clears it; K_Field_UpdateRootTask clears it at every field load; the Shuffle Time result sets it when the card work's flag 0x1000 is set (sfl_root.c func_001f5510)
+#define FLG_EVENT_GAMEOVER_CHOICE               5139 // idx 160 (1 << 19). medium: the player's answer on the Game Over screen: "CustomEvent GameOver" (evtCustomEventUpdateGameOverTask) clears it for the first choice and sets it for the second; gmRootUpdate (state 2) restarts the calendar when it is set and the opening when it is clear
 #define FLG_FIELD_ENEMY_SPAWN_OFF               5141 // idx 160 (1 << 21). no random field enemies and no Reaper while set
 #define FLG_CAMP_PORTAL_ITEM_USED               5143 // idx 160 (1 << 23). a portal item (consumable effect 0xe9) was used from the camp: the camp closes and the field runs a script
+#define FLG_EVENT_PLAYING                       5145 // idx 160 (1 << 25). an event scene is playing: set when the event viewer starts its session (FUN_0036f370, called by evtEventViewerUpdateStart), cleared by evtEventViewerDestroyTask; fclBankManager003cf440 ends the bust-up slots only while it is clear
 #define FLG_SFD_ALLOC_MAY_FAIL                  5146 // idx 160 (1 << 26). set around the SFD movie's buffer allocations: H_ChkMem_RwAllocateRaw returns NULL instead of asserting
 #define FLG_BATTLE_MC                           5147 // idx 160 (1 << 27)
 #define FLG_CLND_CONDITION_UPDATED              5148 // idx 160 (1 << 28). clndUpdatePartyConditions finished the night's condition update (clndUpdateDayChgDrawTask consumes it)
-#define FLG_HERO_DIED                           5149 // idx 160 (1 << 29)
+#define FLG_HERO_DIED                           5149 // idx 160 (1 << 29). medium: like FLG_HIDE_DATE_HUD, it makes the date HUD slide off screen (datCalendar.c reads both); the hero-death paths set it (battle.c, k_event.c, k_command.c time limit over) and so do the Terminal Point screen (y_stparts.c, cleared when it exits), the camp fade and the scenario starts (kwln.c): a general "hide the date HUD" bit more than a death marker
 #define FLG_CLND_HIDE_MOON_COUNTDOWN            5152 // idx 161 (1 << 0). clndDrawDayParts draws the days-until-full-moon digits only while it is clear; the comuTable flag changes set it once, on 3/3
 #define FLG_NOW_LOADING_HIDDEN                  5153 // idx 161 (1 << 1). the NOW LOADING icon (nowLoadingDrawIcon) is drawn only while it is clear: set while a day / time change animation of the date HUD plays (clndUpdateDayPartsDrawTask) and while the Tartarus stratum transition runs (k_dungeon.c)
 #define FLG_MC_ALT_SAVE_ID                      5154 // idx 161 (1 << 2). memory card paths use the BASLUS-99998 / 99999 save ids instead of BASLUS-21621

@@ -16,6 +16,63 @@
 #include "Event/Fcl/fclCombineEffect.h"
 #include "Event/Fcl/fclCombineTypes.h"
 
+/* The field order menu's party orders (FIELD.BF fes_order_party / tartaros_order_party call the script commands with them; w4-kos, reviewed high).
+ * Spread: the scripts pair cmd 287 with the messages HUKA_GATHER 'Everybody, please regroup!' (value 0) and HUKA_DISPERSION 'Please spread out and
+ * search the area!' (value 1), and the Mitsuru versions; K_Cmd_SET_PARTY_SPREAD_OUT runs Y_Misc_GatherFollowers for 0 and Y_Misc_DisperseFollowers
+ * otherwise. Combat: cmd 288 pairs with HUKA_GO_BATTLE 'Please defeat whatever enemies you encounter!' (0) and HUKA_NO_BATTLE 'Please try to stay clear of
+ * any enemies.' (1); the value lands in YUnitWork::unk_1216 and DAT_007cdb10 (default 1 at floor init). */
+typedef enum FldPartySpread {
+    FLD_PARTY_GATHER = 0,     /* followers go back to the follow mode (gYFollowersDispersed = 0) */
+    FLD_PARTY_SPREAD_OUT = 1  /* followers explore on their own (mode 2, gYFollowersDispersed = 1) */
+} FldPartySpread;
+
+typedef enum FldPartyCombat {
+    FLD_PARTY_SEEK_COMBAT = 0,  /* Y_Misc_FollowerSeesFoe engages anything in sight when unk_1216 is 0 */
+    FLD_PARTY_AVOID_COMBAT = 1  /* the sight test additionally requires func_001d8d80(other) */
+} FldPartyCombat;
+
+/* The follower's mode (the byte at 0x01 of the follower's YUnitWork, `unk_01`): Y_Misc_UpdateNpcThinkProcTask switches on it, FUN_0043c7a0 (set mode)
+ * writes it and resets the sub-states, FUN_0043c7f0 reads it (6 for an inactive row). The same byte of an *enemy's* think work means something else
+ * (3 pursuit, 4 wander, 5 engage, 6 none: the enemy modes of y_stparts.c), which is why the field itself is not renamed. Medium (w4-yaj, reviewed). */
+typedef enum YFollowerMode {
+    Y_FOLLOWER_MODE_INIT = 0,        /* positions the follower on the hero's cell and picks mode 1 or 2 from gYFollowersDispersed */
+    Y_FOLLOWER_MODE_FOLLOW = 1,      /* Y_Misc_UpdateFollowerFollowMode; set by Y_Misc_GatherFollowers */
+    Y_FOLLOWER_MODE_EXPLORE = 2,     /* Y_Misc_UpdateFollowerExploreMode (the explore walk); set by Y_Misc_DisperseFollowers (the field_order_party order) */
+    Y_FOLLOWER_MODE_SOLO_BATTLE = 5, /* Y_Misc_UpdateFollowerSoloBattleMode; Y_Misc_IsFollowerInSoloBattle tests it */
+    Y_FOLLOWER_MODE_INACTIVE = 6     /* waits; set when a defeated follower leaves a battle; FUN_0043c7f0 returns it for an inactive row */
+} YFollowerMode;
+
+/* The procedure index of the member script (FIELD/SCRIPT/AEGIS.BF and the other member BFs) a follower report runs: Y_StParts_RequestReport* store it
+ * in YUnitWork::scriptProcIndex and Y_Misc_UpdateFollowerReport passes it to scrCreateTaskFromHeader / scrCreateTaskFromScriptMemory. The procedure
+ * names are the script labels (all eight member BFs agree: w4rev-yaj, high). */
+typedef enum YFollowerReportProc {
+    Y_REPORT_PROC_END_GATHER = 0,   /* party_end_gather (Y_StParts_RequestReportEndGather) */
+    Y_REPORT_PROC_FIND_STAIR = 1,   /* report_find_stair */
+    Y_REPORT_PROC_FIND_ESCAPE = 2,  /* report_find_escape */
+    Y_REPORT_PROC_TIRED = 3,        /* report_tired */
+    Y_REPORT_PROC_FIND_DEATH = 4,   /* report_find_death */
+    Y_REPORT_PROC_START_BATTLE = 5, /* report_start_battle */
+    Y_REPORT_PROC_CATCH_COLD = 6,   /* report_catch_cold */
+    Y_REPORT_PROC_OPEN_BOX = 7      /* report_open_box */
+} YFollowerReportProc;
+
+/* YUnitWork::aidKind: what a follower's aid does (FUN_00457340(slot, kind, target); -1 when the aid ended). Medium. */
+typedef enum YFollowerAidKind {
+    Y_AID_CURE_SELF = 2,    /* from Y_StParts_FollowerCureSelf */
+    Y_AID_CURE_MEMBER = 3,  /* from Y_StParts_FollowerCureMember */
+    Y_AID_REVIVE = 4        /* from Y_StParts_FollowerReviveMember */
+} YFollowerAidKind;
+
+/* The direction codes of the follower and enemy path code (YUnitWork::direction, the results of Y_Misc_PickFollowerDirection* and the wander
+ * directions of y_stparts.c): 1 row - 1, 2 column - 1, 3 row + 1, 4 column + 1 (cells are 800 units); they map to the FieldDungeonCell connection
+ * bits 1, 2, 4 and 8. Medium. */
+typedef enum YFollowerDirection {
+    Y_DIR_UP = 1,
+    Y_DIR_LEFT = 2,
+    Y_DIR_DOWN = 3,
+    Y_DIR_RIGHT = 4
+} YFollowerDirection;
+
 /* Small vector/colour records shared by the y_misc.c task API. */
 typedef RwV2d YajimaVec2;
 typedef RwV3d YajimaVec3;

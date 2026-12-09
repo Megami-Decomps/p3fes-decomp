@@ -47,6 +47,21 @@ typedef struct FldUnitData
 typedef char FldUnitDataSizeCheck[(sizeof(FldUnitData) == 0x110) ? 1 : -1];
 
 // 448 bytes
+/* FldUnit::enemyKind: the kind of an enemy unit; the row of gUnitRadiusTable (radius, sight fov and distance, speeds) and the model the symbol uses.
+ * Written by K_FldUnit_CreateEnemy from the encounter's FldEncountKind (and by K_FldUnit_CreateReaper). The review (w4rev-kfld) named kind 2 from
+ * its behaviour (the material animation task tints the symbol purple-pink, 120 +- 100 red / 80 -+ 30 green / 120 +- 40 blue over 30 frames) and the
+ * community guide to the game: neoXsaga's Persona 3 FES guide, https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/61235
+ * ('Crimson Shadow: glowing purplish-pink, very powerful Shadows'; 'Golden Shadow': flees from you at high speed). */
+typedef enum FldEnemyKind
+{
+    FLDENEMY_KIND_NONE = 0,    /* party units (K_FldUnit_Destroy only counts down gFldUnitsEcCount when it is not 0) */
+    FLDENEMY_KIND_NORMAL = 1,  /* K_FldUnit_CreateEnemy encounter kind 1; row 1 of ENEMY.BIN (radius 1000, sight fov 270, sight dist 680) */
+    FLDENEMY_KIND_CRIMSON = 2, /* encounter kind 2: the colour-pulse task; Y_StParts ignores the party while the followers are dispersed */
+    FLDENEMY_KIND_GOLD = 3,    /* encounter kind 4: level 1000, think state 0xc (always flees, no K_FldEvent_WillEnemyEngage test), forced by floor effect 3 */
+    FLDENEMY_KIND_REAPER = 4,  /* K_FldUnit_CreateReaper (BTLENCOUNT_REAPER, model 3, level 1000); ENEMY.BIN row 4: radius 12800, sight fov 360, sight dist 1000 */
+    FLDENEMY_KIND_THEBEL_BOSS_FIELD = 5 /* medium: encounter kind 1 in FLD_MAJOR_THEBEL_BOSS minor 1 (the ids 0x1d2 + n of K_FldUnit_SpawnEnemies) */
+} FldEnemyKind;
+
 typedef struct FldUnit
 {
     RwMatrix matBeforeBtl;       // 0x00. Saved matrix before entering a battle
@@ -66,7 +81,7 @@ typedef struct FldUnit
     KwlnTask* badstatTask;        // 0x180. Bad status control task of a party unit (K_FldUnit_CreateBadstatCtlTask); its workData is a FldUnitStatusWork
     s32 aiLevel;                  // 0x184. Level the field AI compares: a party unit's Persona level (datPersonaGetLevelByPcId, raised when it levels up), an enemy unit's mean member level (1000 for enemyKind 3 and the Reaper); K_FldEvent_WillEnemyEngage compares them
     s32 unk_188;                  // 0x188
-    s32 enemyKind;                // 0x18c. Enemy kind: 0 for party units, 1/2/3/5 written by the enemy creator from the encounter mode, 4 by K_FldUnit_CreateReaper; the row of gUnitRadiusTable that the enemy think code reads
+    s32 enemyKind;                // 0x18c. A FldEnemyKind: 0 for party units, 1/2/3/5 written by the enemy creator from the encounter mode, 4 by K_FldUnit_CreateReaper; the row of gUnitRadiusTable that the enemy think code reads
     u32 scaleIdx;                // 0x190. Index for an array of different scale (RwV3d)
     s16 xGrid;                   // 0x194
     s16 zGrid;                   // 0x196

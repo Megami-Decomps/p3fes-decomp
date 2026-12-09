@@ -8,6 +8,22 @@
 #define MTSCENE_FLAG_UNK02 (1 << 1) // 0x02
 #define MTSCENE_FLAG_UNK04 (1 << 2) // 0x04
 
+/* The ease mode of a timed resource move / rotate (Resrc::moveFlag and rotMode, the last argument of MT_Scene_BeginResTimedMoveById / BeginResRotate /
+ * BeginResRotateById): 0 interpolates linearly, 1..5 go through MT_Scene_EvalEasing, i.e. row `mode` of the retail easing table 0x006a2af0
+ * (four floats per row, read as the two inner control points of a cubic Bezier: MT_Scene_SampleCurve takes the Y of the points (0, 0), (x, z), (y, w), (1, 1),
+ * so only the (z, w) pair of a row matters). w4-kos, reviewed: LINEAR is high; the curve rows stay numbered because their shapes are only partly
+ * established: row 1 and row 2 both have Y controls (0, 1) (the same ease-in-out), row 3 (0.14, 0.75) is a milder S, rows 4 and 5 are zero in the
+ * file (the editor rewrites them at run time, FUN_003b55d0). The proposal called row 2 linear: it is not. */
+typedef enum MtSceneEaseMode {
+    MT_SCENE_EASE_LINEAR = 0,
+    MT_SCENE_EASE_CURVE_1 = 1,  /* medium: an ease-in-out (slow start, slow end) */
+    MT_SCENE_EASE_CURVE_2 = 2,
+    MT_SCENE_EASE_CURVE_3 = 3,
+    MT_SCENE_EASE_CURVE_4 = 4,
+    MT_SCENE_EASE_CURVE_5 = 5,
+    MT_SCENE_EASE_COUNT = 6     /* MT_Scene_EvalEasing asserts easeMode < 6 */
+} MtSceneEaseMode;
+
 typedef struct ResrcManager ResrcManager;
 typedef struct Resrc Resrc;
 typedef struct HCdvd HCdvd;

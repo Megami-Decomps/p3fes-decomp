@@ -14,6 +14,52 @@ typedef struct FldPackRecord FldPackRecord;
 #define FIELD_RC_QUEUE_MAX 24
 #define FIELD_RC_RES_MAX   9
 
+/* Script phase of the field root (sFieldScriptPhase, read by script command 215 through K_Field_GetScriptPhase): the fNNN_NNN_init procedures
+ * of the field scripts ask for it to know how far the field is set up. Values are the writes of K_Field_UpdateRootTask (state 3 -> 0, state 5 -> 3,
+ * states 8 and 15 -> 1, state 11 -> 2). Medium: the names are what the root task has done at each write (w4-kfld; w4-kos called the same word
+ * FldLoadStage: the two lanes agreed on these four values and kfld's names are used). The two init procedures read in FIELD.BF (f006_001,
+ * f006_003) test 1, 2 and 3 only: 1 puts the camera focus on the hero, 2 starts the scene scripts once the scene is visible, 3 sets the
+ * calendar decorations by date. */
+typedef enum FldScriptPhase
+{
+    FLD_SCRIPT_PHASE_BEFORE_SCENE = 0, /* state 3: the field script is installed, the scene is not loaded yet */
+    FLD_SCRIPT_PHASE_PARTY_READY = 1,  /* states 8 and 15: after K_FldUnit_SetupPcUnits and the camera set-up (the camera is on the hero) */
+    FLD_SCRIPT_PHASE_STARTING = 2,     /* state 11: after the fade-in (H_Fade_IsFadeOutDone), before the pad and event tasks are created */
+    FLD_SCRIPT_PHASE_SCENE_LOADED = 3  /* state 5: right after MT_Scene_TryLoadFinish */
+} FldScriptPhase;
+
+/* Index of Field::battleEffectTasks[10]: the 'DNG_BTL1 .. 10' effect tasks K_FldDungeon_CreateBattleEffectTasks creates from
+ * field/btl_effect/btl_eff.pac. Each enumerator is the effect file's own name (the EPL strings of the pac); the uses are read from the code.
+ * K_FldFrame_QueueEplSound takes the same index as its `value` argument. */
+typedef enum FldBattleEffect
+{
+    FLDBATTLEEFFECT_ENCONT_N = 0, /* 'ENCONT_N.EPL' (30 frames): the strike effect on the hero / target in the ambush and swing states (K_FldEvent_UpdateFldEventTask), its frame counter times the battle fade */
+    FLDBATTLEEFFECT_F_MOUDOK = 1, /* 'F_MOUDOK.EPL' (looping): K_FldUnit_UpdateBadstatCtlTask starts it on a party unit with status 0x80 (poison) and follows it (the file name: moudoku, deadly poison) */
+    FLDBATTLEEFFECT_F_SAISEI = 2, /* medium: 'F_SAISEI.EPL' (60 frames): queued at the revived member's chest by Y_StParts_FollowerReviveMember (the file name: saisei, revival) */
+    FLDBATTLEEFFECT_F_DAMEJI = 3, /* 'F_DAMEJI.EPL' (looping): started between the two fighters of a skirmish by K_Encount_UpdateBattleTask and stopped when it ends */
+    FLDBATTLEEFFECT_F_SIBOU = 4,  /* 'F_SIBOU.EPL' (40 frames): the kill effect at a defeated enemy (K_Encount_UpdateBattleTask, the hero's direct kill) */
+    FLDBATTLEEFFECT_F_HAKEN = 5,  /* medium: 'F_HAKEN.EPL' (30 frames): started 100 units above an enemy when its pursuit begins (case 0 of Y_StParts_UpdateEnePursuitMode and ...OpenField), with a sound: the cue that an enemy noticed the party (the file name: hakken, discovery) */
+    FLDBATTLEEFFECT_F_KAIFKU = 6, /* 'F_KAIFKU.EPL' (40 frames): the heal effect on a party unit (K_Encount_UpdateBattleTask; Y_StParts_FollowerCureSelf / CureMember queue it) */
+    FLDBATTLEEFFECT_AEGIS_MAZ = 7, /* 'AEGIS_MAZ.EPL' (8 frames): the Answer's weapon-hit effect at the weapon matrix */
+    FLDBATTLEEFFECT_AEGIS_R = 8,  /* 'AEGIS_R.EPL' (20 frames): the Answer's strike effect at the enemy (rotated by 180 degrees), timed by K_FldFrame_GetEplSlotFrame >= 4 */
+    FLDBATTLEEFFECT_IMPACT_F = 9  /* medium: 'IMPACT_F.EPL' (50 frames): no direct user in the recovered units */
+} FldBattleEffect;
+
+/* FieldDungeonCell::connections: the open sides of a generated floor cell (Y_Misc_PickFollowerDirection*, Y_Misc_ExpandFollowerPathSearch,
+ * Y_StParts_ExpandEnePathSearch, the open-passage test of y_stparts.c, Y_Misc_RevealSmapCells: 1 -> row - 1, 2 -> column - 1, 4 -> row + 1, 8 -> column + 1).
+ * Not the door bits (0x10 / 0x20 / 0x40 / 0x80) of DungeonPatternCell::connections: a different byte. */
+#define DUNGEON_CELL_OPEN_UP    0x01
+#define DUNGEON_CELL_OPEN_LEFT  0x02
+#define DUNGEON_CELL_OPEN_DOWN  0x04
+#define DUNGEON_CELL_OPEN_RIGHT 0x08
+
+/* FieldDungeonCell::patternId of the two cells the field AI treats specially. Stairs block (medium): the cell the floor's stairs sit in
+ * (the follower and enemy path code of y_misc.c / y_stparts.c tests for it; Y_Misc_UpdateSmapDrawProcTask draws the stairs marker for it).
+ * Exit (medium, name provisional): the follower path code refuses such a neighbour (Y_NpcCellBlocked) and K_FldDungeon's layout counts cells
+ * of this pattern as `exits` and fails with fewer than 2: a floor exit of some kind, to be settled by the dungeon lane. */
+#define DUNGEON_CELL_PATTERN_EXIT          4
+#define DUNGEON_CELL_PATTERN_STAIRS_BLOCK  8
+
 typedef struct FieldDungeonCell
 {
     u8 occupied;       // 0x00

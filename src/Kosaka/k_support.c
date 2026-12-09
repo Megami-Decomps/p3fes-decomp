@@ -980,7 +980,7 @@ u32 K_Support_FieldHasPartyPanel(void)
         result = 1;
     }
     majorId = gMtScene->fldMajorId;
-    if (majorId == 33)
+    if (majorId == FLD_MAJOR_FOREST)
     {
         result = 0;
     }
@@ -989,23 +989,23 @@ u32 K_Support_FieldHasPartyPanel(void)
         result = 1;
     }
     majorId = gMtScene->fldMajorId;
-    if ((majorId == 21 && gMtScene->fldMinorId == 50) ||
-        (majorId == 22 && gMtScene->fldMinorId == 50) ||
-        (majorId == 22 && gMtScene->fldMinorId == 51) ||
-        (majorId == 23 && gMtScene->fldMinorId == 50) ||
-        (majorId == 23 && gMtScene->fldMinorId == 51) ||
-        (majorId == 24 && gMtScene->fldMinorId == 50) ||
-        (majorId == 26 && gMtScene->fldMinorId == 50) ||
-        (majorId == 26 && gMtScene->fldMinorId == 51) ||
-        (majorId == 26 && gMtScene->fldMinorId == 52) ||
-        (majorId == 26 && gMtScene->fldMinorId == 53) ||
+    if ((majorId == FLD_MAJOR_THEBEL && gMtScene->fldMinorId == 50) ||
+        (majorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 50) ||
+        (majorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 51) ||
+        (majorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == 50) ||
+        (majorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == 51) ||
+        (majorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == 50) ||
+        (majorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == 50) ||
+        (majorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == 51) ||
+        (majorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == 52) ||
+        (majorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == 53) ||
         (majorId == 27 && gMtScene->fldMinorId == 50))
     {
         result = 1;
     }
     if ((majorId == 4 && gMtScene->fldMinorId == 10) ||
-        (majorId == 39 && gMtScene->fldMinorId == 1) ||
-        (majorId == 39 && gMtScene->fldMinorId == 3))
+        (majorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 1) ||
+        (majorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 3))
     {
         result = 1;
     }

@@ -1,0 +1,172 @@
+#ifndef EVENT_MT_EVTIDS_H
+#define EVENT_MT_EVTIDS_H
+
+/* Ids, kinds and flag bits of the event player (mt_evtMain.c, mt_evtMisc.c, mt_evtCustomEvent.c, mt_evtLoadSave.c, mt_evtPMFileReader.c,
+ * mt_misc.c) and its debug editor (the ids of the editor's pages are in mt_evtMenuIds.h).
+ *
+ * Names and evidence: the w4-evtcore / w4-evtedit enum proposals and their independent reviews (docs/notes/recovery-inventory-57.md).
+ * Confidence is high unless a row says otherwise. */
+
+/* EvtNode::kind / EvtChildNode::kind: the node kinds of an event scene. The retail label table gEvtNodeKindLabels (0x0069f1b0,
+ * 51 rows of 30 bytes) is indexed by node->kind in the editor (evtMenuNodeListDrawRow prints labels.text[node->kind]), so the index is the
+ * kind and each enumerator is the game's own label with the spaces replaced by underscores (the 'CTL CAM' label is CTL_CAM, 'B UP' is
+ * B_UP, 'C-EVENT' is C_EVENT). The editor's mode / title strings of each kind agree with the label (w4rev-evtedit). The players
+ * (evtMainUpdate*Nodes, evtMainPlayKeyedNode, evtMainPlayInstantChild) dispatch on these values. */
+typedef enum EvtNodeKind {
+    EVT_NODE_KIND_STAGE      = 0,
+    EVT_NODE_KIND_UNIT       = 1,
+    EVT_NODE_KIND_CAMERA     = 2,
+    EVT_NODE_KIND_D3P        = 3,
+    EVT_NODE_KIND_MESSAGE    = 4,
+    EVT_NODE_KIND_ADX_SE     = 5,
+    EVT_NODE_KIND_FADE       = 6,
+    EVT_NODE_KIND_QUAKE      = 7,
+    EVT_NODE_KIND_BLUR       = 8,
+    EVT_NODE_KIND_LIGHT      = 9,
+    EVT_NODE_KIND_SLIGHT     = 10,
+    EVT_NODE_KIND_SFOG       = 11,
+    EVT_NODE_KIND_FF         = 12,
+    EVT_NODE_KIND_BLUR2      = 13,
+    EVT_NODE_KIND_MBLUR      = 14,
+    EVT_NODE_KIND_DBLUR      = 15,
+    EVT_NODE_KIND_FILTER     = 16,
+    EVT_NODE_KIND_MFILTER    = 17,
+    EVT_NODE_KIND_BED        = 18,
+    EVT_NODE_KIND_ADX_BGM    = 19,
+    EVT_NODE_KIND_MG1        = 20,
+    EVT_NODE_KIND_MG2        = 21,
+    EVT_NODE_KIND_FBOKASI    = 22,
+    EVT_NODE_KIND_RBLUR      = 23,
+    EVT_NODE_KIND_TMX        = 24,
+    EVT_NODE_KIND_RAIN       = 25,
+    EVT_NODE_KIND_EPL        = 26,
+    EVT_NODE_KIND_HBLUR      = 27,
+    EVT_NODE_KIND_PADACT     = 28,
+    EVT_NODE_KIND_MOVIE      = 29,
+    EVT_NODE_KIND_TIMEI      = 30,
+    EVT_NODE_KIND_RENDERTEX  = 31,
+    EVT_NODE_KIND_BISTA      = 32,
+    EVT_NODE_KIND_CTL_CAM    = 33,
+    EVT_NODE_KIND_WAIT       = 34,
+    EVT_NODE_KIND_B_UP       = 35,
+    EVT_NODE_KIND_KOMA       = 36,
+    EVT_NODE_KIND_P3EFF      = 37,
+    EVT_NODE_KIND_JUMP       = 38,
+    EVT_NODE_KIND_KEYFREE    = 39,
+    EVT_NODE_KIND_RAN_JUMP   = 40,
+    EVT_NODE_KIND_C_EVENT    = 41,
+    EVT_NODE_KIND_COND_JUMP  = 42,
+    EVT_NODE_KIND_COND_ON    = 43,
+    EVT_NODE_KIND_COMULVJUMP = 44,
+    EVT_NODE_KIND_CNT_JUMP   = 45,
+    EVT_NODE_KIND_HOLY_JUMP  = 46,
+    EVT_NODE_KIND_FIELDOBJ   = 47,
+    EVT_NODE_KIND_PACK_UNIT  = 48,
+    EVT_NODE_KIND_FIELDEFF   = 49,
+    EVT_NODE_KIND_SPU_SE     = 50,
+    EVT_NODE_KIND_COUNT      = 51
+} EvtNodeKind;
+
+/* The mode of a UNIT (kind 1) / PACK-UNIT (0x30) child: EvtChildPayload kindUnit.mode / EvtPayloadOp.operation. The retail string table
+ * sUnitModeNames (mt_evtMain.c, 11 entries) is indexed by it and each evtUnitUpdate* body compares the operation with the index of its own
+ * name (w4rev-evtcore checked all ten updaters and evtMainUpdateUnitNodes, which calls them). */
+typedef enum EvtUnitMode {
+    EVT_UNIT_MODE_DISP          = 0,   /* evtUnitUpdateDisp: shows / hides the unit resource */
+    EVT_UNIT_MODE_POS_CHANGE_D  = 1,   /* evtUnitUpdatePosChangeD: move to a position, follow a Bezier path or place directly */
+    EVT_UNIT_MODE_MOTION_CHANGE = 2,   /* evtUnitUpdateMotionChange: starts the per-slot animations */
+    EVT_UNIT_MODE_POS_CHANGE    = 3,   /* evtUnitUpdatePosChange: children with a target resource id */
+    EVT_UNIT_MODE_ROT_CHANGE    = 4,   /* evtUnitUpdateRotChange: rotation about Y over a duration */
+    EVT_UNIT_MODE_ICON_DISP     = 5,   /* evtUnitUpdateIconDisp: MT_Scene_SetModelIcon of the resource */
+    EVT_UNIT_MODE_KUBI          = 6,   /* evtUnitUpdateKubi: mdlLookAt blend factor and target ('KUBI' = neck) */
+    EVT_UNIT_MODE_MODEL_ATTACH  = 7,   /* evtUnitUpdateModelAttach: attach / detach an event model */
+    EVT_UNIT_MODE_ALPHA_CHANGE  = 8,   /* evtUnitUpdateAlphaChange: MT_Scene_BeginResFadeById */
+    EVT_UNIT_MODE_SHADOW_ONOFF  = 9,   /* evtUnitUpdateShadowOnOff */
+    EVT_UNIT_MODE_SCALE_CHANGE  = 10   /* evtUnitUpdateScaleChange: uniform scale over a duration */
+} EvtUnitMode;
+
+/* EvtCustomPayload::kind of the C-EVENT nodes (EVT_NODE_KIND_C_EVENT): the command evtCustomEventStart starts. gEvtCEventModeNames
+ * (retail table, mt_evtMain.c) holds the editor's label of each; evtCustomEventStart's cases 0..13 create the tasks of the same names
+ * ("CustomEvent HiruSasoi", "... Basho2Sasoi", ... "Perukoe") in this order (w4rev-evtcore checked case by case). */
+typedef enum EvtCustomEventKind {
+    EVT_CEVENT_HIRU_SASOI         = 0,   /* 'HIRU SASO' */
+    EVT_CEVENT_BASHO2_SASOI       = 1,   /* 'BASHO2SAS' */
+    EVT_CEVENT_PARAM_UD           = 2,   /* 'PARA UPDW': the hero's academics / charm / courage / persona stat change */
+    EVT_CEVENT_HOLY_HOGO          = 3,   /* 'HOLYHOGO' */
+    EVT_CEVENT_HAN_DENWA          = 4,   /* 'HANDENWA': task "HanDenwa" */
+    EVT_CEVENT_UWAKI_HAKKAKU      = 5,   /* 'UWAKI HAK' */
+    EVT_CEVENT_MORAU_PRESENT      = 6,   /* 'MORAU PRE': the hero receives a gift item */
+    EVT_CEVENT_AGERU_PRESENT      = 7,   /* 'AGERU PRE': the destination frame is selected by the gift outcome */
+    EVT_CEVENT_HIDUKE_MESSAGE     = 8,   /* 'HIDUKEMES': a date message from the calendar */
+    EVT_CEVENT_CARD_EFFECT        = 9,   /* 'CARDEFF' */
+    EVT_CEVENT_GAME_OVER          = 10,  /* 'GAMEOVER' */
+    EVT_CEVENT_HAVE_PERU          = 11,  /* 'HAVEPERU' */
+    EVT_CEVENT_LVUP_MES_HAVE_PERU = 12,  /* 'LVUPMES': task "LvupMes HavePeru" */
+    EVT_CEVENT_PERUKOE            = 13   /* 'PERUKOE' */
+} EvtCustomEventKind;
+
+/* Bits of EvtEventWork::flags. Meaning read from the code that sets and clears each bit (w4-evtcore, reviewed). */
+#define EVT_FLAG_STOPPED          0x1      /* medium: toggled by Start in evtEventViewerUpdatePlay, which runs the pad frame stepper while it is set; the work reset (FUN_00361070) and load state 0 set it; a blocking wait in evtMainUpdateWaitFlags */
+#define EVT_FLAG_QUAKE_ACTIVE     0x2      /* set by the QUAKE start (evtMainPlayInstantChild), cleared every frame by evtMainEvaluateFrame and when the quake child ends */
+#define EVT_FLAG_BLUR_ACTIVE      0x4      /* medium: set by the BLUR case of evtMainPlayKeyedNode when its offsets are not both 0, cleared otherwise and every frame */
+#define EVT_FLAG_PLAY_MODE        0x8      /* set by the first update of "(ZikkiPlayMode)EventViewer" (evtEventViewerUpdateStart: flags = 8); the editor and debug paths test it clear */
+#define EVT_FLAG_SUPPRESS_COMMANDS 0x10    /* low: tested by the FADE, ADX_SE, ADX_BGM and MESSAGE players; no function in the tree sets it */
+#define EVT_FLAG_WAIT_MESSAGE     0x20     /* set by the WAIT node (operation 0) and by evtMainUpdateMessageNodes while a window shows; cleared when evtMessageWindowIsDone */
+#define EVT_FLAG_LOAD_REQUEST     0x80     /* set by evtRequestLoad, cleared at the end of the load state */
+#define EVT_FLAG_KOMA0_BUSY       0x200    /* a KOMA node started slot 0; cleared when mtMiscGetKomaState(0) != 1 */
+#define EVT_FLAG_KOMA1_BUSY       0x400    /* the same for slot 1 */
+#define EVT_FLAG_KOMA2_BUSY       0x800    /* the same for slot 2 */
+#define EVT_FLAG_BUSTUP_BUSY      0x1000   /* set by the bust-up request of mt_misc.c (FUN_00395430), cleared when fclBankManagerIsBusy() == 0 */
+#define EVT_FLAG_WAIT_FADE        0x2000   /* set by the WAIT node (operation 1) while the fade-out is not done */
+#define EVT_FLAG_MOVIE_ACTIVE     0x4000   /* set when the MOVIE child starts the movie task, cleared when that task is gone */
+#define EVT_FLAG_NM_MESSAGE_OPEN  0x8000   /* medium: the nm message window of the scene info (message line with options & 8); cleared when nmMesWindowCurrentOpenState() == 0 */
+#define EVT_FLAG_LOAD_NPCS        0x10000  /* set by FUN_00393f30 (starts the NPC load), cleared by the NPC load state (evtEventViewerUpdateNpcLoad) */
+#define EVT_FLAG_CUSTOM_EVENT     0x20000  /* set by evtCustomEventStart, cleared when the resume task is gone */
+#define EVT_FLAG_EXIT             0x40000  /* set at the end frame and by the exit combos; the main state then waits for the fade and ends the task */
+
+/* Pool ids of evtAllocPooled / evtFreePooled / evtPoolBytesAdd: the event player's allocation accounting (gEvtAllocationPoolBytes[13]).
+ * Pools 0, 4, 5 and 6 hold one block each (their byte count is stored, not added); pool 9 is the one evtFreePooled leaves out of
+ * its accounting. Names: what lives in the pool (w4-evtcore; WORK, SCENE, CUSTOM_EVENT, LIGHT_BLOCK are medium). */
+typedef enum EvtPool {
+    EVT_POOL_WORK         = 0,    /* the 0x990-byte EvtEventWork (evtEventViewerCreateTask) */
+    EVT_POOL_SCENE        = 1,    /* the 0x40-byte PM reader work, the 0x130 scene source and its 0x1fc slots block, the child template records */
+    EVT_POOL_CUSTOM_EVENT = 2,    /* the work of every custom event task */
+    EVT_POOL_PM1          = 4,    /* the PM1 file image (evtPMFileReaderUpdateTask, also its stand-in when the file is not requested) */
+    EVT_POOL_PM2          = 5,    /* the PM2 file image */
+    EVT_POOL_PM3          = 6,    /* the PM3 file image */
+    EVT_POOL_NODE         = 7,    /* the 0x9c-byte EvtNode */
+    EVT_POOL_CHILD        = 8,    /* the 0x54-byte EvtChildNode */
+    EVT_POOL_LIGHT_BLOCK  = 9,    /* the 0x30-byte light block of SLIGHT children */
+    EVT_POOL_PATH         = 10,   /* the 0x130-byte path block of a child */
+    EVT_POOL_EFFECT_TABLE = 11,   /* the 400-byte effect table (evtEffectTableCreate) */
+    EVT_POOL_MISC         = 12,   /* resource backups, light bursts (mt_evtMisc.c) */
+    EVT_POOL_COUNT        = 13
+} EvtPool;
+
+/* Section codes of the PM1 / PM2 / PM3 files (EvtMovieSection::code) that evtSceneSourceBind stores. Only the codes the binder reads are named. */
+typedef enum EvtPm1Section {
+    EVT_PM1_SECTION_NODE_NAMES     = 1,    /* medium: work->names (0x20-byte rows) + count1C; the loader reads source->names[nameRefs[i].index] */
+    EVT_PM1_SECTION_CUSTOM_ENTRIES = 3,    /* medium: work->entries / entryCount (MtEvtCustomEntry, 0x20 bytes: the ATTACH / PACK model data) */
+    EVT_PM1_SECTION_MESSAGE        = 6,    /* work->message (BmdHeader): the event's message file */
+    EVT_PM1_SECTION_FILES          = 7,    /* medium: work->files (EvtSceneFile: offset + kind); kind 4 files go to the effect table */
+    EVT_PM1_SECTION_NAME_REFS      = 22,   /* medium: work->nameRefs / nameCount: one TMX node per reference */
+    EVT_PM1_SECTION_CUTIN_TABLE    = 27    /* work->cutinTable; retail prints '!!!!!!!!!!! gaibu Ref Table found  =%x' when it has entries */
+} EvtPm1Section;
+
+typedef enum EvtPm2Section {
+    EVT_PM2_SECTION_INFO         = 0,      /* work->times = EvtSceneInfo (frame range and the field destination) */
+    EVT_PM2_SECTION_RECORDS      = 4,      /* work->records (packedRecords when the header format is 4) + recordCount: the scene records the loaders scan */
+    EVT_PM2_SECTION_PATH_BLOCKS  = 13,     /* medium: work->pathBlocks (EvtBlock30: the SLIGHT children's light blocks) */
+    EVT_PM2_SECTION_KEYS         = 21,     /* work->keys / keyCount (EvtSceneKey); retail prints 'object table set ok.' */
+    EVT_PM2_SECTION_BEZIER_PATHS = 26      /* medium: work->blocks / count68 (EvtBezierPath array) */
+} EvtPm2Section;
+
+typedef enum EvtPm3Section {
+    EVT_PM3_SECTION_RECORDS = 4            /* medium: the only code read: work->altRecords (the ADX_SE / ADX_BGM sound records when the header format is >= 6) */
+} EvtPm3Section;
+
+/* The script memory int slot of cut flag 0: evtGetCutFlag / evtSetCutFlag use gScrMemory->i[EVT_CUT_FLAG_FIRST_SCR_INT + index] for the
+ * EVT_CUT_FLAG_COUNT cut flags (ScrMemory.i[200] is at +0x320; retail prints 'initial cutflag[%d]' in FUN_0038c830). */
+#define EVT_CUT_FLAG_FIRST_SCR_INT 200
+#define EVT_CUT_FLAG_COUNT 10
+
+#endif

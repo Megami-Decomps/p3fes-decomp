@@ -1024,7 +1024,7 @@ void func_001f5510(void)
     K_ASSERT(gBrCard != NULL, 0xfe);
     work = gBrCard;
     if ((work->flags & 0x1000) != 0) {
-        datSetFlag(0x1411, 1);
+        datSetFlag(FLG_FIELD_SHORTEN_REAPER_LIMIT, 1);
     }
     sflResult001f9770(ids, &count);
     for (i = 0; i < count; i++) {
