@@ -19,6 +19,7 @@
 #include "Main/Battle/Data/datCalc.h"
 #include "Event/Fcl/fclCombineTypes.h"
 #include "pcId.h"
+#include "datCalendarCondition.h"
 typedef u32 undefined3;
 typedef u32 int3;
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
@@ -605,7 +606,7 @@ void* FUN_003c07c0(KwlnTask* task)
     }
     return KWLNTASK_CONTINUE;
 }
-/* Step: plays event 0x321 (taken when daily flag 0xbde is set), then continues with the school-morning scene step
+/* Step: plays event 0x321 (taken when FLG_CLND_MORNING_EVENT_321_DUE is set), then continues with the school-morning scene step
  * FUN_003c07c0. */
 // FUN_003C09A0
 void* FUN_003c09a0(KwlnTask* task)
@@ -651,7 +652,7 @@ void* FUN_003c0b30(KwlnTask* task)
 
     work = kwlnTaskGetWorkData(task);
     datGetPhysicalCondition(PC_HERO);
-    if (datIsFlagSet(0xbde) == 1) {
+    if (datIsFlagSet(FLG_CLND_MORNING_EVENT_321_DUE) == 1) {
         ComuTimerWork_Reset(work);
         next = (void*)FUN_003c09a0;
     } else {
@@ -764,7 +765,7 @@ u32 comuTimerFindClassEvent(u32* eventId, u32* eventArg1, u32* eventArg2)
 #pragma opt_loop_invariants reset
 
 /* Step: plays the day's class scene of the morning or afternoon period (comuTimerFindClassEvent, events 0x325..0x327)
- * and remembers in flag 0x98c that the morning one ran. */
+ * and remembers in FLG_COMU_MORNING_CLASS_DONE that the morning one ran. */
 // FUN_003C0F20
 void* comuTimerStepClass(KwlnTask* task)
 {
@@ -776,7 +777,7 @@ void* comuTimerStepClass(KwlnTask* task)
     u32 reqEventId;
     u32 reqParam1;
     u32 reqParam2;
-    u8 kind;
+    u8 timeSlot;
 
     work = kwlnTaskGetWorkData(task);
     datGetActiveSocialLinkPtr();
@@ -784,8 +785,8 @@ void* comuTimerStepClass(KwlnTask* task)
     clndGetCurrentDay();
     switch (work->state) {
     case 0:
-        kind = datGetTime();
-        if (kind == CALENDAR_TIME_AFTERNOON && datIsFlagSet(0x98c) == 1) {
+        timeSlot = datGetTime();
+        if (timeSlot == CALENDAR_TIME_AFTERNOON && datIsFlagSet(FLG_COMU_MORNING_CLASS_DONE) == 1) {
             return KWLNTASK_STOP;
         }
         work->timer = 0;
@@ -815,9 +816,9 @@ void* comuTimerStepClass(KwlnTask* task)
         }
         break;
     case 3:
-        kind = datGetTime();
-        if (kind == CALENDAR_TIME_MORNING) {
-            datSetFlagOn(0x98c);
+        timeSlot = datGetTime();
+        if (timeSlot == CALENDAR_TIME_MORNING) {
+            datSetFlagOn(FLG_COMU_MORNING_CLASS_DONE);
         }
         return KWLNTASK_STOP;
     }
@@ -1021,7 +1022,7 @@ void* FUN_003c1810(KwlnTask* task)
     }
     return next;
 }
-/* Step: the evening start: puts the player in his room (flag 0xbd4) or the dorm lounge. */
+/* Step: the evening start: puts the player in his room (FLG_CLND_EVENING_IN_ROOM) or the dorm lounge. */
 // FUN_003C18C0
 void* comuTimerStepYoruEnterDorm(KwlnTask* task)
 {
@@ -1038,7 +1039,7 @@ void* comuTimerStepYoruEnterDorm(KwlnTask* task)
         break;
     case 1:
         if (ComuTimerWork_Tick(work)) {
-            if (datIsFlagSet(0xbd4) == 1) {
+            if (datIsFlagSet(FLG_CLND_EVENING_IN_ROOM) == 1) {
                 memset(&reqA, 0, sizeof(reqA));
                 reqA.majorId = 7;
                 reqA.minorId = 1;
@@ -1084,7 +1085,7 @@ void comuTimerDestroyProcessTask(KwlnTask* task)
  * comuTimerStepYoruEnterDorm; 7 late night: FUN_003bf610), allocates a ComuTimerWork and returns the task, or 0 when
  * the slot has no step. */
 // FUN_003C1AB0
-u32 comuTimerCreateProcessTask(KwlnTask* parent, u32 kind)
+u32 comuTimerCreateProcessTask(KwlnTask* parent, u32 timeSlot)
 {
     KwlnTaskUpdateFunc step;
     s32 month;
@@ -1094,43 +1095,43 @@ u32 comuTimerCreateProcessTask(KwlnTask* parent, u32 kind)
     step = NULL;
     month = clndGetCurrentMonth();
     day = clndGetCurrentDay();
-    switch (kind) {
-    case 1:
-        if (clndIsDateConditionMet(100, month, day) == 1) {
+    switch (timeSlot) {
+    case CALENDAR_TIME_EARLY_MORNING:
+        if (clndIsDateConditionMet(CALENDAR_COND_HOLIDAY_OR_SUNDAY, month, day) == 1) {
             step = comuTimerStepAsaHoliday;
         } else {
             step = comuTimerStepAsaSchoolDay;
         }
         break;
-    case 2:
-        if (clndIsDateConditionMet(100, month, day) != 1) {
+    case CALENDAR_TIME_MORNING:
+        if (clndIsDateConditionMet(CALENDAR_COND_HOLIDAY_OR_SUNDAY, month, day) != 1) {
             step = comuTimerStepClass;
         }
         break;
-    case 3:
-        if (clndIsDateConditionMet(100, month, day) == 0) {
+    case CALENDAR_TIME_LUNCH:
+        if (clndIsDateConditionMet(CALENDAR_COND_HOLIDAY_OR_SUNDAY, month, day) == 0) {
             step = FUN_003c1300;
         }
         break;
-    case 4:
-        if (clndIsDateConditionMet(100, month, day) == 1) {
+    case CALENDAR_TIME_AFTERNOON:
+        if (clndIsDateConditionMet(CALENDAR_COND_HOLIDAY_OR_SUNDAY, month, day) == 1) {
             FUN_003bec50();
             step = comuTimerStepGogoHoliday;
-        } else if (clndGetCurrentWeekDay() != CALENDAR_DAY_SATURDAY && clndIsDateConditionMet(100, month, day) == 0) {
+        } else if (clndGetCurrentWeekDay() != CALENDAR_DAY_SATURDAY && clndIsDateConditionMet(CALENDAR_COND_HOLIDAY_OR_SUNDAY, month, day) == 0) {
             step = comuTimerStepClass;
         }
         break;
-    case 5:
-        if (clndIsDateConditionMet(100, month, day) == 0) {
+    case CALENDAR_TIME_AFTER_SCHOOL:
+        if (clndIsDateConditionMet(CALENDAR_COND_HOLIDAY_OR_SUNDAY, month, day) == 0) {
             step = FUN_003c1810;
         }
         break;
-    case 6:
+    case CALENDAR_TIME_EVENING:
         step = comuTimerStepYoruEnterDorm;
         break;
-    case 7:
+    case CALENDAR_TIME_LATE_NIGHT:
         step = FUN_003bf610;
-    case 8:
+    case CALENDAR_TIME_DARK_HOUR:
         break;
     }
     if (step == NULL) {

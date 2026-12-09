@@ -1,6 +1,7 @@
 #include "libc.h"
 #include "h_dbprt.h"
 #include "g_flags.h"
+#include "Event/Fcl/fclCombineIds.h"
 
 
 
@@ -230,9 +231,9 @@ s32 fclCombineUpdateDrawTask(void)
 
     work = FUN_003c5460(gFclCombineContext);
     fclCombineDrawContext();
-    work->flags |= 2;
+    work->flags |= FCL_COMBINE_MAIN_DRAW_FRONT;
     fclPanelStreamForEach(work->panelStream, fclCombineDrawScreenPanel, 0);
-    work->flags &= ~2;
+    work->flags &= ~FCL_COMBINE_MAIN_DRAW_FRONT;
     return 0;
 }
 
@@ -373,68 +374,68 @@ void fclCombinePlayScreenPanel(FclCombineMain *bank, s32 preset, s32 phase)
 
     switch (preset) {
     case 0:
-        if (phase == 0) {
-            FCL_BANK_APPLY_MOTION(0, 0, motion0Start);
-        } else if (phase == 1) {
-            FCL_BANK_APPLY_MOTION(0, 1, motion0End);
+        if (phase == FCL_PANEL_ENTER) {
+            FCL_BANK_APPLY_MOTION(0, FCL_PANEL_ENTER, motion0Start);
+        } else if (phase == FCL_PANEL_EXIT) {
+            FCL_BANK_APPLY_MOTION(0, FCL_PANEL_EXIT, motion0End);
         }
         break;
     case 1:
-        if (phase == 0) {
-            FCL_BANK_APPLY_MOTION(1, 0, motion1Start);
-        } else if (phase == 1) {
-            FCL_BANK_APPLY_MOTION(1, 1, motion1End);
+        if (phase == FCL_PANEL_ENTER) {
+            FCL_BANK_APPLY_MOTION(1, FCL_PANEL_ENTER, motion1Start);
+        } else if (phase == FCL_PANEL_EXIT) {
+            FCL_BANK_APPLY_MOTION(1, FCL_PANEL_EXIT, motion1End);
         }
         break;
     case 10:
-        if (phase == 0) {
-            FCL_BANK_APPLY_MOTION(2, 0, motion2Start);
-            FCL_BANK_APPLY_MOTION(3, 0, motion3Start);
-        } else if (phase == 1) {
-            FCL_BANK_APPLY_MOTION(2, 1, motion2End);
-            FCL_BANK_APPLY_MOTION(3, 1, motion3End);
+        if (phase == FCL_PANEL_ENTER) {
+            FCL_BANK_APPLY_MOTION(2, FCL_PANEL_ENTER, motion2Start);
+            FCL_BANK_APPLY_MOTION(3, FCL_PANEL_ENTER, motion3Start);
+        } else if (phase == FCL_PANEL_EXIT) {
+            FCL_BANK_APPLY_MOTION(2, FCL_PANEL_EXIT, motion2End);
+            FCL_BANK_APPLY_MOTION(3, FCL_PANEL_EXIT, motion3End);
         }
         break;
     case 4:
-        if (phase == 0) {
-            FCL_BANK_APPLY_MOTION(4, 0, motion4Start);
-        } else if (phase == 1) {
-            FCL_BANK_APPLY_MOTION(4, 1, motion4End);
+        if (phase == FCL_PANEL_ENTER) {
+            FCL_BANK_APPLY_MOTION(4, FCL_PANEL_ENTER, motion4Start);
+        } else if (phase == FCL_PANEL_EXIT) {
+            FCL_BANK_APPLY_MOTION(4, FCL_PANEL_EXIT, motion4End);
         }
         break;
     case 5:
-        if (phase == 0) {
-            FCL_BANK_APPLY_MOTION(5, 0, motion5Start);
-        } else if (phase == 1) {
-            FCL_BANK_APPLY_MOTION(5, 1, motion5End);
+        if (phase == FCL_PANEL_ENTER) {
+            FCL_BANK_APPLY_MOTION(5, FCL_PANEL_ENTER, motion5Start);
+        } else if (phase == FCL_PANEL_EXIT) {
+            FCL_BANK_APPLY_MOTION(5, FCL_PANEL_EXIT, motion5End);
         }
         break;
     case 6:
-        if (phase == 0) {
-            FCL_BANK_APPLY_MOTION(6, 0, motion6Start);
-        } else if (phase == 1) {
-            FCL_BANK_APPLY_MOTION(6, 1, motion6End);
+        if (phase == FCL_PANEL_ENTER) {
+            FCL_BANK_APPLY_MOTION(6, FCL_PANEL_ENTER, motion6Start);
+        } else if (phase == FCL_PANEL_EXIT) {
+            FCL_BANK_APPLY_MOTION(6, FCL_PANEL_EXIT, motion6End);
         }
         break;
     case 7:
-        if (phase == 0) {
-            FCL_BANK_APPLY_MOTION(7, 0, motion7Start);
-        } else if (phase == 1) {
-            FCL_BANK_APPLY_MOTION(7, 1, motion7End);
+        if (phase == FCL_PANEL_ENTER) {
+            FCL_BANK_APPLY_MOTION(7, FCL_PANEL_ENTER, motion7Start);
+        } else if (phase == FCL_PANEL_EXIT) {
+            FCL_BANK_APPLY_MOTION(7, FCL_PANEL_EXIT, motion7End);
         }
         break;
     case 8:
-        if (phase == 0) {
-            FCL_BANK_APPLY_MOTION(8, 0, motion8Start);
-        } else if (phase == 1) {
-            FCL_BANK_APPLY_MOTION(8, 1, motion8End);
+        if (phase == FCL_PANEL_ENTER) {
+            FCL_BANK_APPLY_MOTION(8, FCL_PANEL_ENTER, motion8Start);
+        } else if (phase == FCL_PANEL_EXIT) {
+            FCL_BANK_APPLY_MOTION(8, FCL_PANEL_EXIT, motion8End);
         }
         break;
     case 9:
-        if (phase == 0) {
-            FCL_BANK_APPLY_MOTION(9, 0, motion9Start);
-        } else if (phase == 1) {
-            FCL_BANK_APPLY_MOTION(9, 1, motion9End);
+        if (phase == FCL_PANEL_ENTER) {
+            FCL_BANK_APPLY_MOTION(9, FCL_PANEL_ENTER, motion9Start);
+        } else if (phase == FCL_PANEL_EXIT) {
+            FCL_BANK_APPLY_MOTION(9, FCL_PANEL_EXIT, motion9End);
         }
         break;
     }
@@ -457,59 +458,59 @@ void fclCombineDrawScreenPanel(FclPanelStream* stream, void* payload, void* cont
 
     switch (panel->mode) {
     case 0:
-        if ((work->flags & 2) == 0) {
+        if ((work->flags & FCL_COMBINE_MAIN_DRAW_FRONT) == 0) {
             s16 baseAlpha = alpha;
             fclDrawPackSpriteEx(x, y, 100.0f, baseAlpha, 95, 0, 0, 0, 0.0f, 2.5f, 2.5f);
             fclDrawPackSprite(x, y, 100.0f, baseAlpha, 25, 0);
         }
         break;
     case 1:
-        if ((work->flags & 2) == 0) {
+        if ((work->flags & FCL_COMBINE_MAIN_DRAW_FRONT) == 0) {
             fclDrawPackSprite(x, y, 0.0f, alpha, 96, 0);
         }
         break;
     case 2:
-        if ((work->flags & 2) != 0) {
+        if ((work->flags & FCL_COMBINE_MAIN_DRAW_FRONT) != 0) {
             fclDrawPackSprite(x, y, 0.0f, alpha, 0, 0);
         }
         break;
     case 3:
-        if ((work->flags & 2) != 0) {
+        if ((work->flags & FCL_COMBINE_MAIN_DRAW_FRONT) != 0) {
             fclDrawPackSprite(x, y, 0.0f, alpha, 1, 0);
         }
         break;
     case 4:
-        if ((work->flags & 2) != 0) {
+        if ((work->flags & FCL_COMBINE_MAIN_DRAW_FRONT) != 0) {
             fclDrawPackSprite(x + 498, y + 412, 0.0f, alpha, sprites[0], 0);
             fclDrawPackSprite(x + 567, y + 412, 0.0f, alpha, sprites[1], 0);
         }
         break;
     case 5:
-        if ((work->flags & 2) != 0) {
+        if ((work->flags & FCL_COMBINE_MAIN_DRAW_FRONT) != 0) {
             fclDrawPackSprite(x + 357, y + 415, 0.0f, alpha, sprites[2], 0);
             fclDrawPackSprite(x + 498, y + 412, 0.0f, alpha, sprites[0], 0);
             fclDrawPackSprite(x + 567, y + 412, 0.0f, alpha, sprites[1], 0);
         }
         break;
     case 6:
-        if ((work->flags & 2) != 0) {
+        if ((work->flags & FCL_COMBINE_MAIN_DRAW_FRONT) != 0) {
             fclDrawPackSprite(x + 498, y + 412, 0.0f, alpha, sprites[0], 0);
             fclDrawPackSprite(x + 567, y + 412, 0.0f, alpha, sprites[1], 0);
         }
         break;
     case 7:
-        if ((work->flags & 2) != 0) {
+        if ((work->flags & FCL_COMBINE_MAIN_DRAW_FRONT) != 0) {
             fclDrawPackSprite(x + 495, y + 409, 0.0f, alpha, sprites[0], 0);
             fclDrawPackSprite(x + 563, y + 409, 0.0f, alpha, sprites[1], 0);
         }
         break;
     case 8:
-        if ((work->flags & 2) != 0) {
+        if ((work->flags & FCL_COMBINE_MAIN_DRAW_FRONT) != 0) {
             fclDrawPackSprite(x + 563, y + 409, 0.0f, alpha, sprites[1], 0);
         }
         break;
     case 9:
-        if ((work->flags & 2) != 0) {
+        if ((work->flags & FCL_COMBINE_MAIN_DRAW_FRONT) != 0) {
             fclDrawPackSprite(x + 495, y + 409, 0.0f, alpha, sprites[0], 0);
             fclDrawPackSprite(x + 563, y + 409, 0.0f, alpha, sprites[1], 0);
         }
@@ -537,37 +538,37 @@ u32 fclCombineUpdateSequence(void* contextArg)
     s32 notice;
     s32 spread;
 
-    if ((work->flags & 1) == 0) {
+    if ((work->flags & FCL_COMBINE_MAIN_LEVELUP_ACTIVE) == 0) {
         FUN_003c7b90();
     }
     fclPanelStreamUpdate(work->panelStream);
     switch (work->state) {
-    case 1:
-        work->state = 3;
+    case FCL_COMBINE_STATE_INIT:
+        work->state = FCL_COMBINE_STATE_LOAD_START;
         break;
-    case 2:
+    case FCL_COMBINE_STATE_FINISH:
         return 1;
-    case 3:
-        work->state = 4;
+    case FCL_COMBINE_STATE_LOAD_START:
+        work->state = FCL_COMBINE_STATE_LOAD_WAIT;
         fclCombineLoadNodeStart(work);
         /* fall through */
-    case 4:
+    case FCL_COMBINE_STATE_LOAD_WAIT:
         if (fclCombineLoadNodeTakeResult(work) != -1) {
-            work->state = 5;
+            work->state = FCL_COMBINE_STATE_OPEN_MESSAGES;
         }
         break;
-    case 5:
-        work->state = 6;
+    case FCL_COMBINE_STATE_OPEN_MESSAGES:
+        work->state = FCL_COMBINE_STATE_GREETING;
         nmMesWindowOpenCurrent(work->message);
         break;
-    case 6:
-        work->state = 7;
+    case FCL_COMBINE_STATE_GREETING:
+        work->state = FCL_COMBINE_STATE_GREETING_WAIT;
         notice = 0;
         if (datGetFlag(FLG_FUSION_MULTI_UNLOCKED) != 0) {
             fclCombineFillStockSlots(slots);
-            for (spread = 2; spread < 5; spread++) {
+            for (spread = FCL_SPREAD_CROSS; spread < FCL_SPREAD_COUNT; spread++) {
                 if (fclCombineHasCompleteRecipe(slots, spread) != 0) {
-                    notice = 12;
+                    notice = FCL_COMBINE_MSG_INTERESTING_COMBINATION;
                     break;
                 }
             }
@@ -579,88 +580,88 @@ u32 fclCombineUpdateSequence(void* contextArg)
             if (option != -1) {
                 FUN_003c7430(option);
             } else {
-                work->state = 8;
+                work->state = FCL_COMBINE_STATE_ROOT_START;
                 break;
             }
         }
         /* fall through */
-    case 7:
+    case FCL_COMBINE_STATE_GREETING_WAIT:
         if (nmMesWindowCurrentOpenState() == 0) {
             nmMesWindowReleaseCurrent();
-            work->state = 8;
+            work->state = FCL_COMBINE_STATE_ROOT_START;
         }
         break;
-    case 8:
-        work->state = 9;
+    case FCL_COMBINE_STATE_ROOT_START:
+        work->state = FCL_COMBINE_STATE_ROOT_WAIT;
         fclCombineRootNodeStart(work);
         /* fall through */
-    case 9:
+    case FCL_COMBINE_STATE_ROOT_WAIT:
         option = fclCombineRootNodeTakeResult(work);
         switch (option) {
         case -1:
             break;
-        case 6:
-            work->state = 2;
+        case FCL_MENU_EXIT:
+            work->state = FCL_COMBINE_STATE_FINISH;
             break;
-        case 5:
-            work->state = 16;
+        case FCL_MENU_TALK:
+            work->state = FCL_COMBINE_STATE_HELP_START;
             break;
-        case 0:
-        case 1:
-            work->state = 12;
+        case FCL_MENU_NORMAL:
+        case FCL_MENU_TRIPLE:
+            work->state = FCL_COMBINE_STATE_SPREAD_START;
             work->spread = option;
             break;
-        case 2:
-        case 3:
-        case 4:
-            work->state = 10;
+        case FCL_MENU_CROSS:
+        case FCL_MENU_PENTAGON:
+        case FCL_MENU_HEXAGON:
+            work->state = FCL_COMBINE_STATE_SPREAD_PREVIEW_MESSAGE;
             work->spread = option;
             break;
         }
         break;
-    case 10:
-        work->state = 11;
+    case FCL_COMBINE_STATE_SPREAD_PREVIEW_MESSAGE:
+        work->state = FCL_COMBINE_STATE_SPREAD_PREVIEW_WAIT;
         nmMesWindowSetCurrentString(0, fclCombineGetSpreadName(work->spread));
-        FUN_003c7430(13);
+        FUN_003c7430(FCL_COMBINE_MSG_SPREAD_PREVIEW);
         /* fall through */
-    case 11:
+    case FCL_COMBINE_STATE_SPREAD_PREVIEW_WAIT:
         if (nmMesWindowCurrentOpenState() == 0) {
-            work->state = 12;
+            work->state = FCL_COMBINE_STATE_SPREAD_START;
         }
         break;
-    case 12:
-        work->state = 13;
+    case FCL_COMBINE_STATE_SPREAD_START:
+        work->state = FCL_COMBINE_STATE_SPREAD_WAIT;
         fclCombineSpreadNodeStart(work, work->spread);
         /* fall through */
-    case 13:
+    case FCL_COMBINE_STATE_SPREAD_WAIT:
         if (fclCombineSpreadNodeTakeResult(work) != -1) {
-            work->state = 8;
+            work->state = FCL_COMBINE_STATE_ROOT_START;
             fclCombineFillStockSlots(work->slots);
         }
         break;
-    case 14:
-        work->state = 15;
+    case FCL_COMBINE_STATE_UNUSED_14:
+        work->state = FCL_COMBINE_STATE_UNUSED_15;
         option = FUN_003f0ac0(7);
         if (option != -1) {
             FUN_003c7430(option);
         } else {
-            work->state = 8;
+            work->state = FCL_COMBINE_STATE_ROOT_START;
             break;
         }
         /* fall through */
-    case 15:
+    case FCL_COMBINE_STATE_UNUSED_15:
         if (nmMesWindowCurrentOpenState() == 0) {
             nmMesWindowReleaseCurrent();
-            work->state = 8;
+            work->state = FCL_COMBINE_STATE_ROOT_START;
         }
         break;
-    case 16:
-        work->state = 17;
+    case FCL_COMBINE_STATE_HELP_START:
+        work->state = FCL_COMBINE_STATE_HELP_WAIT;
         fclCombineHelpNodeStart(work);
         /* fall through */
-    case 17:
+    case FCL_COMBINE_STATE_HELP_WAIT:
         if (fclCombineHelpNodeTakeResult(work) != -1) {
-            work->state = 8;
+            work->state = FCL_COMBINE_STATE_ROOT_START;
         }
         break;
     }
@@ -701,9 +702,9 @@ void fclCombineLoadNodeStart(FclCombineMain* owner)
     NmNode* node;
 
     desc = sFclCombineLoadNodeDesc;
-    node = FUN_003c5240(gFclCombineContext, 6, &desc, 0, 2);
+    node = FUN_003c5240(gFclCombineContext, FCL_NODE_LOAD, &desc, 0, 2);
     if (owner != 0) {
-        owner->nodes[5] = node;
+        owner->nodes[FCL_NODE_LOAD - 1] = node;
     }
 }
 
@@ -714,13 +715,13 @@ s32 fclCombineLoadNodeTakeResult(FclCombineMain* owner)
     NmObject* obj;
     FclCombineWork* work;
 
-    node = owner->nodes[5];
+    node = owner->nodes[FCL_NODE_LOAD - 1];
     if (node == 0 || (obj = node->obj) == 0) {
         return -1;
     }
     if ((obj->flags & 8) != 0) {
         work = FUN_003c5470(node);
-        owner->nodes[5] = 0;
+        owner->nodes[FCL_NODE_LOAD - 1] = 0;
         return work->result;
     }
     return -1;

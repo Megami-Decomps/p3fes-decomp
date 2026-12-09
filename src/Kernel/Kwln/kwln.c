@@ -391,13 +391,13 @@ void kwlnInitGameData()
     }
     else
     {
-        datSetTime(CALENDAR_TIME_NULL);
+        datSetTime(CALENDAR_TIME_SOUCHOU);
         datSetDaysSinceApr5(2);
         datSetFlag(FLG_HERO_DIED, 1);
         datSetFlag(FLG_SCENARIO_ANSWER, 0);
         datSetFlag(FLG_SCENARIO_JOURNEY, 1);
     }
-    datSetFlag(0xa03, 1);
+    datSetFlag(FLG_CLND_DARK_HOUR_SEQ_ENABLED, 1);
     datSetSkipToTarget(0);
 
     for (i = 0; i < 300; i++)
@@ -618,9 +618,9 @@ void func_001967d0(void)
     datClearFlagAll();
     datClearAuxData();
     datInitDefaultOptions();
-    datSetTime(CALENDAR_TIME_NULL);
+    datSetTime(CALENDAR_TIME_SOUCHOU);
     datSetDaysSinceApr5(2);
-    datSetFlag(0xa03, 1);
+    datSetFlag(FLG_CLND_DARK_HOUR_SEQ_ENABLED, 1);
     datSetSkipToTarget(0);
 
     for (i = 0; i < 20; i++)

@@ -4,6 +4,7 @@
 #include "type.h"
 #include "nmSequence.h"
 #include "Event/Fcl/fclCombineEffect.h"
+#include "Event/Fcl/fclCombineIds.h"
 
 typedef struct KwlnTask KwlnTask;
 #include "Main/Battle/Data/datPersonaTypes.h"
@@ -60,9 +61,9 @@ typedef DatPersonaWork FclCombineEntry;
 typedef struct FclList FclList;
 
 typedef struct FclCombineSpreadWork {
-    u32 flags;                         /* 0x000 */
-    u32 state;                         /* 0x004 */
-    s32 spread;                        /* 0x008 */
+    u32 flags;                         /* 0x000. FCL_SESSION_* */
+    u32 state;                         /* 0x004. FclCombineSpreadState */
+    s32 spread;                        /* 0x008. FclCombineSpread */
     u8 unk_0c[0x390];                  /* 0x00c */
     FclList *deck;                     /* 0x39c */
     DatPersonaWork resultPersona;            /* 0x3a0 */
@@ -96,12 +97,12 @@ typedef struct FclCombineSlot {
 
 // Work area of the fusion screen task (0xe0 bytes, created with FUN_003c5180)
 typedef struct FclCombineMain {
-    u32 flags;        /* 0x00. Bit 0x1: the EXP award / level-up pages are running (bank->flags |= 1 in SPREAD state 30); bit 0x2: set by the draw task while it draws the front panels */
+    u32 flags;        /* 0x00. FCL_COMBINE_MAIN_*: 0x1 the EXP award / level-up pages are running (set in SPREAD state 30), 0x2 set by the draw task while it draws the front panels */
     u8 unk_04[4];     /* 0x04 */
-    s32 state;        /* 0x08. Phase of the fusion screen */
-    s32 spread;       /* 0x0c. Chosen fusion mode */
+    s32 state;        /* 0x08. FclCombineState */
+    s32 spread;       /* 0x0c. FclCombineSpread: the chosen fusion kind */
     s32 selectedSpreadEntry; /* 0x10. One-based selection in the spread menu */
-    NmNode *nodes[6]; /* 0x14. Child nodes, indexed by kind minus one */
+    NmNode *nodes[6]; /* 0x14. Child nodes, indexed by FclCombineNodeKind minus one */
     FclCombineSlot slots[12]; /* 0x2c. Available personas */
     struct HCdvd *packageRequest; /* 0xbc */
     void *package;               /* 0xc0 */
@@ -203,7 +204,7 @@ typedef struct FclCombineMatch {
 
 // Persona produced by a fusion plus what it inherited from the ingredients (0x54 bytes)
 typedef struct FclCombineResult {
-    u32 flags;                              /* 0x00. 2: level above the player's, 4: skill-inheriting fusion */
+    u32 flags;                              /* 0x00. FCL_RESULT_*: 0x2 level above the hero's, 0x4 special-recipe result (0x8 / 0x10 are tested but never set) */
     DatPersonaWork persona;                 /* 0x04 */
     u8 statGain[PERSONA_STAT_MAX];          /* 0x38. Natural stat points over the fusion's base persona */
     u16 inherited[PERSONA_MAX_SKILLS];      /* 0x3e. Skills the persona has beyond the base persona, 0 for none */
@@ -260,7 +261,7 @@ typedef struct FclPanelNode FclPanelNode;
 typedef struct FclNodeValueStorage FclNodeValueStorage;
 
 struct FclSelection {
-    u32 flags;                            /* 0x000 */
+    u32 flags;                            /* 0x000. FCL_CONFIRM_* */
     u32 state;                            /* 0x004 */
     u8 pad08[4];                        /* 0x008 */
     s32 current_choice_index;             /* 0x00c */
@@ -283,8 +284,8 @@ typedef char FclCombineResultSizeMustBe54[
 ];
 
 struct FclList {
-    u32 flags;                         /* 0x000 */
-    s32 spread;                          /* 0x004 */
+    u32 flags;                         /* 0x000. FCL_LIST_* */
+    s32 spread;                          /* 0x004. FclCombineSpread */
     s16 state;                         /* 0x008 */
     u16 state_pad;                     /* 0x00a */
     s32 ingredientCount;                      /* 0x00c */
@@ -354,7 +355,7 @@ struct FclPanelNode {
     s32 value;                          /* 0x000 */
     NmNode* link;                       /* 0x004 */
     u32 flags;                          /* 0x008 */
-    u32 phase;                       /* 0x00c */
+    u32 phase;                       /* 0x00c. FclPanelNodePhase */
     s32 panelId;                   /* 0x010 */
     s16 current_x;                      /* 0x014 */
     s16 current_y;                      /* 0x016 */

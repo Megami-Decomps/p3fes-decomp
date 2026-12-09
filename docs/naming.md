@@ -517,4 +517,15 @@ checked against the community tables (Amicitia wiki `Persona_3/Skills`: ids 0x00
 named `skillId`, a member documented `See enum 'UnitGenus'`, a ladder of comparisons against 1000/2000/3000/4000/5000, the
 rows of a table whose fields the struct names): the replacement is by value, so the object code cannot change, and
 `tools/verify.py` over every function stays the check. A value with no real name (a placeholder row, `0` as "no id") stays a
-number. What is *not* replaced is listed in the lane notes (`notes/recovery-inventory-41.md`, `notes/recovery-inventory-45.md`).
+number. What is *not* replaced is listed in the lane notes (`notes/recovery-inventory-41.md`, `notes/recovery-inventory-45.md`, `notes/recovery-inventory-51.md`).
+
+### Unit-local ids (`enums-3`)
+
+Some id spaces belong to one subsystem and have no retail name table to generate from; their headers are hand-written next to the code that
+uses them, with the evidence in the comment of each name (and `notes/recovery-inventory-51.md` for the review): `include/Event/Fcl/fclCombineIds.h`
+(the Velvet Room fusion screen: `FclCombineMessage` = record indices of `msg_combine.bmd`, `FclCombineSpread`, `FclCombineMenuEntry`,
+`FclCombineNodeKind`, `FclPanelPhase`, the state words `FclCombineSpreadState` / `FclCombineState` and the `FCL_*` flag bits),
+`include/datCalendar.h` (`CalendarTaskState`, `CalendarAigesState`), `include/datCalendarCondition.h` (`CalendarCondition`),
+`include/Main/Social/sfl_ids.h` (Shuffle Time: `SflCardType`, `SflCardState`, `SflPanelMode`, `SflGroundMode`) and `include/comuSasoiData.h`
+(`ComuEventKind`, `ComuEventState`). A state name says what the code does in that state; a state no path enters keeps a name that says so. Flag
+macros of these units (`FLG_CLND_*`, `FLG_COMU_*`) follow the flag rule above (the code that sets or tests the flag shows the gate).

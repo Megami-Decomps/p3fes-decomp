@@ -47,6 +47,7 @@
 #include "pcId.h"
 #include "GameIds/skillIds.h"
 #include "g_flags.h"
+#include "Main/Social/sfl_ids.h"
 typedef struct Model Model;
 #define MDL_READASYNC 0
 #define MODEL_TYPE_FLD 4
@@ -1788,7 +1789,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             }
             switch (node->header.type)
             {
-                case 2:
+                case SFL_CARD_BLANK:
                     work->flags &= ~0x200;
                     break;
             }
@@ -1796,7 +1797,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             {
                 work->flags &= ~0x200;
             }
-            if (node->header.type == 0 && sflCard002561c0(node) != 0)
+            if (node->header.type == SFL_CARD_PERSONA && sflCard002561c0(node) != 0)
             {
                 work->flags &= ~0x200;
             }
@@ -1806,19 +1807,19 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
                 chance = RpRandom() % 100;
                 switch (node->header.type)
                 {
-                    case 0:
+                    case SFL_CARD_PERSONA:
                         if (sflCard002561c0(node) != 0 && chance < 3)
                         {
                             doubled = 1;
                         }
                         break;
-                    case 1:
+                    case SFL_CARD_SUIT:
                         if (sflCard002561d0(node) != 0 && chance < 10)
                         {
                             doubled = 1;
                         }
                         break;
-                    case 2:
+                    case SFL_CARD_BLANK:
                         if (chance < 10)
                         {
                             doubled = 1;
@@ -1887,22 +1888,22 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             shownNode = bpTexGetCurrentNode();
             switch (shownNode->header.type)
             {
-                case 0:
-                case 1:
+                case SFL_CARD_PERSONA:
+                case SFL_CARD_SUIT:
                     switch (shownNode->header.type)
                     {
-                        case 0:
+                        case SFL_CARD_PERSONA:
                             if (sflCard002561c0(shownNode) == 0 && func_001f5760(shownNode->header.data.card.id) == 0)
                             {
                                 brRewardRegisterEntry(&shownNode->header);
                             }
                             break;
-                        case 1:
+                        case SFL_CARD_SUIT:
                             brRewardRegisterEntry(&shownNode->header);
                             break;
                     }
                     break;
-                case 2:
+                case SFL_CARD_BLANK:
                     sflResult001f9630();
                     break;
             }

@@ -32,6 +32,7 @@
 #include "pcId.h"
 #include "datCalendar.h"
 #include "g_flags.h"
+#include "datCalendarCondition.h"
 typedef struct
 {
     f32 x;
@@ -594,61 +595,61 @@ u32 clndIsDateConditionMet(s32 condition, s32 month, s32 day)
     }
     switch (condition)
     {
-    case 0:
+    case CALENDAR_COND_DATE:
         if (month == elapsed && day == days + 1)
         {
             return true;
         }
         break;
-    case 1:
+    case CALENDAR_COND_SUNDAY:
         if ((datGetDaysSinceApr5() + CALENDAR_DAY_MAX) % CALENDAR_DAY_MAX == CALENDAR_DAY_SUNDAY)
         {
             return true;
         }
         break;
-    case 2:
+    case CALENDAR_COND_MONDAY:
         if ((datGetDaysSinceApr5() + CALENDAR_DAY_MAX) % CALENDAR_DAY_MAX == CALENDAR_DAY_MONDAY)
         {
             return true;
         }
         break;
-    case 3:
+    case CALENDAR_COND_TUESDAY:
         if ((datGetDaysSinceApr5() + CALENDAR_DAY_MAX) % CALENDAR_DAY_MAX == CALENDAR_DAY_TUESDAY)
         {
             return true;
         }
         break;
-    case 4:
+    case CALENDAR_COND_WEDNESDAY:
         if ((datGetDaysSinceApr5() + CALENDAR_DAY_MAX) % CALENDAR_DAY_MAX == CALENDAR_DAY_WEDNESDAY)
         {
             return true;
         }
         break;
-    case 5:
+    case CALENDAR_COND_THURSDAY:
         if ((datGetDaysSinceApr5() + CALENDAR_DAY_MAX) % CALENDAR_DAY_MAX == CALENDAR_DAY_THURSDAY)
         {
             return true;
         }
         break;
-    case 6:
+    case CALENDAR_COND_FRIDAY:
         if ((datGetDaysSinceApr5() + CALENDAR_DAY_MAX) % CALENDAR_DAY_MAX == CALENDAR_DAY_FRIDAY)
         {
             return true;
         }
         break;
-    case 7:
+    case CALENDAR_COND_SATURDAY:
         if ((datGetDaysSinceApr5() + CALENDAR_DAY_MAX) % CALENDAR_DAY_MAX == CALENDAR_DAY_SATURDAY)
         {
             return true;
         }
         break;
-    case 100:
+    case CALENDAR_COND_HOLIDAY_OR_SUNDAY:
         if (clndIsHolidayOrSundayAt(datGetDaysSinceApr5()) != 0)
         {
             return true;
         }
         break;
-    case 101:
+    case CALENDAR_COND_NOT_SUNDAY:
         if ((datGetDaysSinceApr5() + CALENDAR_DAY_MAX) % CALENDAR_DAY_MAX != CALENDAR_DAY_SUNDAY)
         {
             return true;
@@ -790,7 +791,7 @@ void* clndUpdateTask(KwlnTask* clndTask)
         case CLNDTASK_STATE_DEBUG_UPDATE:
         {
             padState = gPads[HPAD_PORT_1].btn[0].justReleased;
-            if (padState & 0x8000)
+            if (padState & HPAD_BTN_LEFT)
             {
                 daysSinceApr5 = datGetDaysSinceApr5() - 1;
                 datSetDaysSinceApr5(daysSinceApr5);
@@ -799,7 +800,7 @@ void* clndUpdateTask(KwlnTask* clndTask)
                     datSetDaysSinceApr5(364);
                 }
             }
-            else if (padState & 0x2000)
+            else if (padState & HPAD_BTN_RIGHT)
             {
                 daysSinceApr5 = datGetDaysSinceApr5() + 1;
                 datSetDaysSinceApr5(daysSinceApr5);
@@ -808,7 +809,7 @@ void* clndUpdateTask(KwlnTask* clndTask)
                     datSetDaysSinceApr5(0);
                 }
             }
-            else if (padState & 0x1000)
+            else if (padState & HPAD_BTN_UP)
             {
                 daysSinceApr5 = datGetDaysSinceApr5() - 7;
                 datSetDaysSinceApr5(daysSinceApr5);
@@ -817,7 +818,7 @@ void* clndUpdateTask(KwlnTask* clndTask)
                     datSetDaysSinceApr5(0);
                 }
             }
-            else if (padState & 0x4000)
+            else if (padState & HPAD_BTN_DOWN)
             {
                 daysSinceApr5 = datGetDaysSinceApr5() + 7;
                 datSetDaysSinceApr5(daysSinceApr5);
@@ -826,9 +827,9 @@ void* clndUpdateTask(KwlnTask* clndTask)
                     datSetDaysSinceApr5(364);
                 }
             }
-            else if (padState & 0x4)
+            else if (padState & HPAD_BTN_L1)
             {
-                if (datGetTime() == CALENDAR_TIME_NULL)
+                if (datGetTime() == CALENDAR_TIME_SOUCHOU)
                 {
                     datSetTime(CALENDAR_TIME_DARK_HOUR);
                     if (datGetDaysSinceApr5() != 0)
@@ -841,11 +842,11 @@ void* clndUpdateTask(KwlnTask* clndTask)
                     datSetTime(datGetTime() - 1);
                 }
             }
-            else if (padState & 0x8)
+            else if (padState & HPAD_BTN_R1)
             {
                 if (datGetTime() == CALENDAR_TIME_DARK_HOUR)
                 {
-                    datSetTime(CALENDAR_TIME_NULL);
+                    datSetTime(CALENDAR_TIME_SOUCHOU);
                     if (datGetDaysSinceApr5() != 0)
                     {
                         datSetDaysSinceApr5(datGetDaysSinceApr5() + 1);
@@ -856,7 +857,7 @@ void* clndUpdateTask(KwlnTask* clndTask)
                     datSetTime(datGetTime() + 1);
                 }
             }
-            else if (padState & 0x1)
+            else if (padState & HPAD_BTN_L2)
             {
                 if (clndGetMonthFromDaysSinceApr5(datGetDaysSinceApr5()) != CALENDAR_MONTH_APRIL)
                 {
@@ -868,7 +869,7 @@ void* clndUpdateTask(KwlnTask* clndTask)
                     }
                 }
             }
-            else if (padState & 0x2)
+            else if (padState & HPAD_BTN_R2)
             {
                 if (clndGetMonthFromDaysSinceApr5(datGetDaysSinceApr5()) != CALENDAR_MONTH_MARCH)
                 {
@@ -881,7 +882,7 @@ void* clndUpdateTask(KwlnTask* clndTask)
                     }
                 }
             }
-            else if (gPads[HPAD_PORT_1].btn[0].justPressed & 0x40)
+            else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS)
             {
                 datSetFlag(FLG_HERO_DIED, false);
                 work->state = CLNDTASK_STATE_DEBUG_WAIT_OPEN;
@@ -930,7 +931,7 @@ void* clndUpdateTask(KwlnTask* clndTask)
             pos.y = 7.0f;
             switch (datGetTime())
             {
-                case CALENDAR_TIME_NULL:          H_Dbprt_FmtAt(pos, "(SOUCHOU)"); break;
+                case CALENDAR_TIME_SOUCHOU:          H_Dbprt_FmtAt(pos, "(SOUCHOU)"); break;
                 case CALENDAR_TIME_EARLY_MORNING: H_Dbprt_FmtAt(pos, "(ASA)"); break;
                 case CALENDAR_TIME_MORNING:       H_Dbprt_FmtAt(pos, "(GOZEN)"); break;
                 case CALENDAR_TIME_LUNCH:         H_Dbprt_FmtAt(pos, "(HIRUYASUMI)"); break;
@@ -969,10 +970,10 @@ void* clndUpdateTask(KwlnTask* clndTask)
             {
                 return KWLNTASK_CONTINUE;
             }
-            work->state = CLNDTASK_STATE_DEBUG_WAIT_CLOSE;
+            work->state = CLNDTASK_STATE_START;
             break;
 
-        case CLNDTASK_STATE_DEBUG_WAIT_CLOSE:
+        case CLNDTASK_STATE_START:
             if (work->dayPartsTask == NULL)
             {
                 work->dayPartsTask = clndCreateDayPartsDrawTask(clndTask);
@@ -1045,7 +1046,7 @@ void* clndUpdateTask(KwlnTask* clndTask)
             datSetFlag(FLG_CLND_ACTION_RUNNING, true);
             switch (datGetTime())
             {
-                case CALENDAR_TIME_NULL:          actionTask = clndSouchouSeq(clndTask); break;
+                case CALENDAR_TIME_SOUCHOU:          actionTask = clndSouchouSeq(clndTask); break;
                 case CALENDAR_TIME_EARLY_MORNING: actionTask = clndAsaSeq(clndTask); break;
                 case CALENDAR_TIME_MORNING:       actionTask = clndGozenSeq(clndTask); break;
                 case CALENDAR_TIME_LUNCH:         actionTask = clndHiruyasumiSeq(clndTask); break;
@@ -1066,14 +1067,14 @@ void* clndUpdateTask(KwlnTask* clndTask)
             }
             else
             {
-                work->state = CLNDTASK_STATE_SKIP;
+                work->state = CLNDTASK_STATE_ADVANCE_TIME;
             }
             break;
 
         case CLNDTASK_STATE_WAIT_ACTION_START:
             if (adminiGetNowSeqId() == ADMINI_SEQ_FIELD2 || adminiGetNowSeqId() == ADMINI_SEQ_FIELD)
             {
-                if (datGetTime() == CALENDAR_TIME_NULL)
+                if (datGetTime() == CALENDAR_TIME_SOUCHOU)
                 {
                     func_00184c80(work->dayPartsTask, true);
                 }
@@ -1086,7 +1087,7 @@ void* clndUpdateTask(KwlnTask* clndTask)
             if (kwlnTaskGetState(work->actionTask) == KWLNTASK_STATE_DESTROY)
             {
                 work->actionTask = NULL;
-                work->state = CLNDTASK_STATE_SKIP;
+                work->state = CLNDTASK_STATE_ADVANCE_TIME;
             }
             break;
 
@@ -1094,12 +1095,12 @@ void* clndUpdateTask(KwlnTask* clndTask)
             if (kwlnTaskGetState(work->actionTask) == KWLNTASK_STATE_DESTROY)
             {
                 work->actionTask = NULL;
-                work->state = CLNDTASK_STATE_SKIP;
+                work->state = CLNDTASK_STATE_ADVANCE_TIME;
             }
             break;
 
         case CLNDTASK_STATE_CONFIRM_DAY_CHANGE:
-            if (datGetTime() == CALENDAR_TIME_NULL)
+            if (datGetTime() == CALENDAR_TIME_SOUCHOU)
             {
                 func_00184c80(work->dayPartsTask, true);
             }
@@ -1117,11 +1118,11 @@ void* clndUpdateTask(KwlnTask* clndTask)
             if (adminiGetNowSeqId() == ADMINI_SEQ_NULL)
             {
                 work->actionTask = NULL;
-                work->state = CLNDTASK_STATE_SKIP;
+                work->state = CLNDTASK_STATE_ADVANCE_TIME;
             }
             break;
 
-        case CLNDTASK_STATE_SKIP:
+        case CLNDTASK_STATE_ADVANCE_TIME:
             if (!clndDayPartsIsIdle(work->dayPartsTask))
             {
                 return KWLNTASK_CONTINUE;
@@ -1183,7 +1184,7 @@ void* clndUpdateTask(KwlnTask* clndTask)
                 }
                 else
                 {
-                    datSetTime(CALENDAR_TIME_NULL);
+                    datSetTime(CALENDAR_TIME_SOUCHOU);
                     datSetDaysSinceApr5(datGetDaysSinceApr5() + 1);
                 }
 
@@ -1212,11 +1213,11 @@ void* clndUpdateTask(KwlnTask* clndTask)
             if (kwlnTaskGetState(work->debugCursor) == KWLNTASK_STATE_DESTROY)
             {
                 work->debugCursor = NULL;
-                work->state = CLNDTASK_STATE_APPLY_SKIP;
+                work->state = CLNDTASK_STATE_AFTER_LOAD;
             }
             break;
 
-        case CLNDTASK_STATE_APPLY_SKIP:
+        case CLNDTASK_STATE_AFTER_LOAD:
             if (gMcSaveLoaded != 0)
             {
                 if (work->dayPartsTask == NULL)
@@ -1234,10 +1235,10 @@ void* clndUpdateTask(KwlnTask* clndTask)
                 work->advanceTime = true;
                 break;
             }
-            work->state = CLNDTASK_STATE_DEBUG_WAIT_CLOSE;
+            work->state = CLNDTASK_STATE_START;
             break;
 
-        case CLNDTASK_STATE_RESTART_SKIP:
+        case CLNDTASK_STATE_START_LOADED:
             if (work->dayPartsTask == NULL)
             {
                 work->dayPartsTask = clndCreateDayPartsDrawTask(clndTask);
@@ -1266,8 +1267,8 @@ void* clndUpdateTask(KwlnTask* clndTask)
 
 #pragma opt_loop_invariants reset
 /* Ends the running time-slot action: destroys the action task and sends the calendar task on (Journey: to
- * CONFIRM_DAY_CHANGE unless it waits in WAIT_SKIP_CONFIRM; The Answer: writes state number 3, which in the Aiges task
- * steps to its parked state 4).
+ * CONFIRM_DAY_CHANGE unless it waits in WAIT_SKIP_CONFIRM; The Answer: writes CLND_AIGES_STATE_PARK, which in the Aiges
+ * task steps to state 4).
  * Called whenever a script or the field root changes the scene. */
 // FUN_0017F8D0
 void func_0017f8d0(void)
@@ -1295,9 +1296,9 @@ void func_0017f8d0(void)
     else
     {
         work = sClndTask->workData;
-        if (work->state != CLNDTASK_STATE_BEGIN_DAY)
+        if (work->state != CLND_AIGES_STATE_IDLE_AFTER_LOAD)
         {
-            work->state = CLNDTASK_STATE_DEBUG_WAIT_CLOSE;
+            work->state = CLND_AIGES_STATE_PARK;
         }
         if (work->actionTask != NULL)
         {
@@ -1327,7 +1328,7 @@ u32 clndReqStop(void)
     {
         work = sClndTask->workData;
         work->debugCursorBg = (KwlnTask*)(uintptr_t)0x3c;
-        work->state = CLNDTASK_STATE_BEGIN_DAY_08;
+        work->state = CLND_AIGES_STATE_STOP_DELAY;
     }
 
     return true;
@@ -1377,11 +1378,11 @@ KwlnTask* clndCreateNewGameTask(void)
     }
 
     sClndTask = task;
-    work->state = CLNDTASK_STATE_DEBUG_WAIT_CLOSE;
+    work->state = CLNDTASK_STATE_START;
     H_SfdPlay_CreateTaskIdle(task);
     return task;
 }
-/* Creates the 'CalenderDraw' calendar task (priority 0x106f) in CLNDTASK_STATE_RESTART_SKIP, which re-confirms the
+/* Creates the 'CalenderDraw' calendar task (priority 0x106f) in CLNDTASK_STATE_START_LOADED, which re-confirms the
  * date HUD and re-enters the saved location; on day 2 (4/7) it starts in DEBUG_WAIT_CLOSE instead. */
 // FUN_0017fb90
 KwlnTask* clndCreateTask(void)
@@ -1408,11 +1409,11 @@ KwlnTask* clndCreateTask(void)
 
     sClndTask = clndTask;
 
-    work->state = CLNDTASK_STATE_RESTART_SKIP;
+    work->state = CLNDTASK_STATE_START_LOADED;
     H_SfdPlay_CreateTaskIdle(clndTask);
     if (datGetDaysSinceApr5() == 2)
     {
-        work->state = CLNDTASK_STATE_DEBUG_WAIT_CLOSE;
+        work->state = CLNDTASK_STATE_START;
     }
 
     return clndTask;
@@ -1430,7 +1431,7 @@ KwlnTask* clndSinyaSeq(KwlnTask* clndTask)
 
     if (datGetSkipToTarget() == 0)
     {
-        if (datGetFlag(0xa02) != 1)
+        if (datGetFlag(FLG_CLND_SKIP_LATE_NIGHT_SEQ) != 1)
         {
             eventIndex = clndFindAndExecSiteibiEvents();
             if (eventIndex != -1)
@@ -1486,7 +1487,7 @@ u32 datScrCmd_RESET_PARTY_ITEM_SLOTS(void)
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_propagation off
-/* Start of the early-morning pass: clears the daily flag block 0xbd0..0xbff and flags 0xa01 / 0xa02 / 0xa04, resets
+/* Start of the early-morning pass: clears the daily flag block 0xbd0..0xbff and flags FLG_CLND_SKIP_EVENING_SEQ / FLG_CLND_SKIP_LATE_NIGHT_SEQ / 0xa04, resets
  * the party's default item slots, applies today's rows of the flagChanges table (set / clear a flag) and returns the
  * 'everyday script' task. */
 // FUN_0017FE10
@@ -1507,8 +1508,8 @@ KwlnTask* clndStartDay(KwlnTask* clndTask)
     {
         datSetFlag(i, false);
     }
-    datSetFlag(0xa01, false);
-    datSetFlag(0xa02, false);
+    datSetFlag(FLG_CLND_SKIP_EVENING_SEQ, false);
+    datSetFlag(FLG_CLND_SKIP_LATE_NIGHT_SEQ, false);
     datSetFlag(0xa04, false);
     table = func_003bd8a0();
     for (month = 2; month < 0xb; month++)
@@ -1923,7 +1924,7 @@ KwlnTask* clndSouchouSeq(KwlnTask* clndTask)
         {
             return clndExecSiteibiEvent(task, eventIndex);
         }
-        if (datGetFlag(0xa00) == 1)
+        if (datGetFlag(FLG_CLND_SKIP_SOUCHOU_ACTION) == 1)
         {
             return NULL;
         }
@@ -2023,7 +2024,7 @@ void clndResetDailyGuards(void)
     datSetFlag(0x1404, false);
     datSetFlag(FLG_CLND_SCHEDULED_CONDITION_DONE, false);
     datSetFlag(FLG_CLND_CONDITION_UPDATE_DONE, false);
-    datSetFlag(0xa00, false);
+    datSetFlag(FLG_CLND_SKIP_SOUCHOU_ACTION, false);
 }
 
 /* Sequence of the morning slot: sets FLG_TIME_IS_MORNING and, when no skip target is active, runs a due Siteibi event
@@ -2164,8 +2165,8 @@ KwlnTask* clndHoukagoSeq(KwlnTask* clndTask)
     return actionTask;
 }
 
-/* Sequence of the evening slot: sets FLG_TIME_IS_EVENING; unless flag 0xa01 is set runs a due Siteibi event or the
- * comu timer process task, then clears flag 0xa01. */
+/* Sequence of the evening slot: sets FLG_TIME_IS_EVENING; unless FLG_CLND_SKIP_EVENING_SEQ is set runs a due Siteibi event or the
+ * comu timer process task, then clears the flag. */
 // FUN_00181430
 KwlnTask* clndYoruSeq(KwlnTask* clndTask)
 {
@@ -2184,7 +2185,7 @@ KwlnTask* clndYoruSeq(KwlnTask* clndTask)
     printf("!!!!!!!yoru seq\n");
     if (datGetSkipToTarget() == 0)
     {
-        if (datGetFlag(0xa01) != 1)
+        if (datGetFlag(FLG_CLND_SKIP_EVENING_SEQ) != 1)
         {
             eventIndex = clndFindAndExecSiteibiEvents();
             if (eventIndex != -1)
@@ -2193,13 +2194,13 @@ KwlnTask* clndYoruSeq(KwlnTask* clndTask)
             }
             result = comuTimerCreateProcessTask(clndTask, datGetTime() & 0xff);
         }
-        datSetFlag(0xa01, false);
+        datSetFlag(FLG_CLND_SKIP_EVENING_SEQ, false);
     }
     return result;
 }
 
 /* Sequence of time slot 8, the Dark Hour: when FLG_PENDING_DUNGEON is set starts the Tartarus sequence and reports a
- * special action, otherwise (flag 0xa03) a Siteibi event or the comu timer process task. */
+ * special action, otherwise (FLG_CLND_DARK_HOUR_SEQ_ENABLED) a Siteibi event or the comu timer process task. */
 // FUN_00181580
 KwlnTask* clnd25Seq(KwlnTask* clndTask, u32* specialAction)
 {
@@ -2227,9 +2228,9 @@ KwlnTask* clnd25Seq(KwlnTask* clndTask, u32* specialAction)
             datSetFlag(FLG_PENDING_DUNGEON, false);
             return NULL;
         }
-        if (datGetFlag(0xa03) == 1)
+        if (datGetFlag(FLG_CLND_DARK_HOUR_SEQ_ENABLED) == 1)
         {
-            datSetFlag(0xa03, false);
+            datSetFlag(FLG_CLND_DARK_HOUR_SEQ_ENABLED, false);
             eventIndex = clndFindAndExecSiteibiEvents();
             if (eventIndex != -1)
             {
@@ -2320,7 +2321,7 @@ KwlnTask* clndExecSiteibiEvent(KwlnTask* clndTask, s32 eventIndex)
             eventTable->events[eventIndex].scrPrcdIdx,
             eventTable->events[eventIndex].unk_06,
             eventTable->events[eventIndex].unk_07, 0);
-        if (datGetTime() == CALENDAR_TIME_NULL)
+        if (datGetTime() == CALENDAR_TIME_SOUCHOU)
         {
             func_00184c80(work->dayPartsTask, true);
         }
@@ -2485,7 +2486,7 @@ void* clndUpdateAigesCalendarTask(KwlnTask* task)
     scenarioTable = gCalendarScenarioTable;
     switch (work->state)
     {
-        case 0:
+        case CLND_AIGES_STATE_START_ROW:
             if (gMcSaveLoaded != 0)
             {
                 month = datGetDaysSinceApr5();
@@ -2518,7 +2519,7 @@ void* clndUpdateAigesCalendarTask(KwlnTask* task)
                     dungeonData.reserved04 = 0xff;
                     adminiChangeSeq(ADMINI_SEQ_DUNGEON, &dungeonData, 8, false);
                 }
-                work->state = 4;
+                work->state = CLND_AIGES_STATE_IDLE_AFTER_LOAD;
                 gMcSaveLoaded = 0;
                 break;
             }
@@ -2591,50 +2592,50 @@ void* clndUpdateAigesCalendarTask(KwlnTask* task)
                 displayTask = func_003bdd60(0xf, procedure);
             }
             work->actionTask = displayTask;
-            work->state = 1;
+            work->state = CLND_AIGES_STATE_WAIT_ACTION;
             break;
             }
 
-        case 1:
+        case CLND_AIGES_STATE_WAIT_ACTION:
             if (adminiGetNowSeqId() == 3 || adminiGetNowSeqId() == 2)
             {
-                work->state = 2;
+                work->state = CLND_AIGES_STATE_WAIT_FIELD;
             }
             else if (kwlnTaskGetState(work->actionTask) == KWLNTASK_STATE_DESTROY)
             {
                 work->actionTask = NULL;
                 if (work->specialAction != 0)
                 {
-                    work->state = 9;
+                    work->state = CLND_AIGES_STATE_DEBUG_FADE_IN;
                 }
                 else
                 {
                     func_0017d820(FUN_0017d810() + 1);
-                    work->state = 0;
+                    work->state = CLND_AIGES_STATE_START_ROW;
                 }
             }
             break;
-        case 2:
+        case CLND_AIGES_STATE_WAIT_FIELD:
             break;
 
-        case 3:
-            work->state = 4;
+        case CLND_AIGES_STATE_PARK:
+            work->state = CLND_AIGES_STATE_IDLE_AFTER_LOAD;
             break;
 
-        case 4:
+        case CLND_AIGES_STATE_IDLE_AFTER_LOAD:
             break;
-        case 5:
+        case CLND_AIGES_STATE_WAIT_SEQ_END:
             if (adminiGetNowSeqId() == 0)
             {
                 work->actionTask = NULL;
                 if (work->specialAction != 0)
                 {
-                    work->state = 9;
+                    work->state = CLND_AIGES_STATE_DEBUG_FADE_IN;
                 }
                 else
                 {
                     func_0017d820(FUN_0017d810() + 1);
-                    work->state = 0;
+                    work->state = CLND_AIGES_STATE_START_ROW;
                 }
             }
             break;
@@ -2644,24 +2645,24 @@ void* clndUpdateAigesCalendarTask(KwlnTask* task)
         case 7:
             break;
 
-        case 9:
+        case CLND_AIGES_STATE_DEBUG_FADE_IN:
             H_Fade_FadeIn();
-            work->state = 10;
+            work->state = CLND_AIGES_STATE_DEBUG_BROWSER;
             break;
 
-        case 10:
-            if ((gPads[HPAD_PORT_1].btn[0].justPressed & 0x40) != 0)
+        case CLND_AIGES_STATE_DEBUG_BROWSER:
+            if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) != 0)
             {
-                work->state = 0;
+                work->state = CLND_AIGES_STATE_START_ROW;
             }
             else
             {
                 u16 debugPad = gPads[HPAD_PORT_1].btn[0].justReleased;
-                if ((debugPad & 0x1000) != 0)
+                if ((debugPad & HPAD_BTN_UP) != 0)
                 {
                     func_0017d820(FUN_0017d810() + 1);
                 }
-                else if ((debugPad & 0x4000) != 0 && FUN_0017d810() != 0)
+                else if ((debugPad & HPAD_BTN_DOWN) != 0 && FUN_0017d810() != 0)
                 {
                     func_0017d820(FUN_0017d810() - 1);
                 }
@@ -2675,7 +2676,7 @@ void* clndUpdateAigesCalendarTask(KwlnTask* task)
                               debugIndex);
             }
             break;
-        case 8:
+        case CLND_AIGES_STATE_STOP_DELAY:
             work->timer--;
             if (work->timer == 0)
             {
@@ -3084,7 +3085,7 @@ void* clndUpdateDayPartsDrawTask(KwlnTask* task)
                 break;
 
             case 2:
-                datSetFlag(0x1421, false);
+                datSetFlag(FLG_NOW_LOADING_HIDDEN, false);
                 if (work->drawReady != 0)
                 {
                     if (work->timer < 60)
@@ -3108,7 +3109,7 @@ void* clndUpdateDayPartsDrawTask(KwlnTask* task)
             case 3:
                 break;
             case 4:
-                datSetFlag(0x1421, true);
+                datSetFlag(FLG_NOW_LOADING_HIDDEN, true);
                 work->child = clndCreateDayChgDrawTask(task,
                                             (s16)work->month,
                                             (s16)work->day,
@@ -3131,7 +3132,7 @@ void* clndUpdateDayPartsDrawTask(KwlnTask* task)
                 break;
 
             case 6:
-                datSetFlag(0x1421, true);
+                datSetFlag(FLG_NOW_LOADING_HIDDEN, true);
                 clndDrawDayParts(task,
                               work->month,
                               work->day,
@@ -3225,73 +3226,73 @@ void clndDrawMoonPhase(void* resource,
 
     index = clndGetDaysSinceStartFromDate(month, day);
     phase = daysMoonPhases[index];
-    if (phase != 0x1d)
+    if (phase != MOON_PHASE_NEW_MOON)
     {
         func_001159f0(unused, resource, 0x2e, baseX + 584.0f, baseY + 57.0f, alpha & 0xff, 50.0f);
     }
 
     switch (phase)
     {
-        case 29:
+        case MOON_PHASE_NEW_MOON:
             index = 18;
             break;
         case 0:
-        case 1:
+        case MOON_PHASE_WAXING_CRESCENT_2:
             index = 3;
             break;
-        case 2:
-        case 3:
+        case MOON_PHASE_WAXING_CRESCENT_3:
+        case MOON_PHASE_WAXING_CRESCENT_4:
             index = 4;
             break;
-        case 4:
-        case 5:
+        case MOON_PHASE_WAXING_CRESCENT_5:
+        case MOON_PHASE_WAXING_CRESCENT_6:
             index = 5;
             break;
-        case 6:
+        case MOON_PHASE_FIRST_QUARTER:
             index = 6;
             break;
-        case 7:
-        case 8:
+        case MOON_PHASE_WAXING_GIBBOUS_1:
+        case MOON_PHASE_WAXING_GIBBOUS_2:
             index = 7;
             break;
-        case 9:
-        case 10:
-        case 11:
+        case MOON_PHASE_WAXING_GIBBOUS_3:
+        case MOON_PHASE_WAXING_GIBBOUS_4:
+        case MOON_PHASE_WAXING_GIBBOUS_5:
             index = 8;
             break;
-        case 12:
-        case 13:
+        case MOON_PHASE_WAXING_GIBBOUS_6:
+        case MOON_PHASE_WAXING_GIBBOUS_7:
             index = 9;
             break;
-        case 14:
+        case MOON_PHASE_FULL_MOON:
             index = 10;
             break;
-        case 15:
-        case 16:
+        case MOON_PHASE_WANING_GIBBOUS_1:
+        case MOON_PHASE_WANING_GIBBOUS_2:
             index = 11;
             break;
-        case 17:
-        case 18:
-        case 19:
+        case MOON_PHASE_WANING_GIBBOUS_3:
+        case MOON_PHASE_WANING_GIBBOUS_4:
+        case MOON_PHASE_WANING_GIBBOUS_5:
             index = 12;
             break;
-        case 20:
-        case 21:
+        case MOON_PHASE_WANING_GIBBOUS_6:
+        case MOON_PHASE_WANING_GIBBOUS_7:
             index = 13;
             break;
-        case 22:
+        case MOON_PHASE_LAST_QUARTER:
             index = 14;
             break;
-        case 23:
-        case 24:
+        case MOON_PHASE_WANING_CRESCENT_1:
+        case MOON_PHASE_WANING_CRESCENT_2:
             index = 15;
             break;
-        case 25:
-        case 26:
+        case MOON_PHASE_WANING_CRESCENT_3:
+        case MOON_PHASE_WANING_CRESCENT_4:
             index = 16;
             break;
-        case 27:
-        case 28:
+        case MOON_PHASE_WANING_CRESCENT_5:
+        case MOON_PHASE_WANING_CRESCENT_6:
             index = 17;
             break;
         default:
@@ -3300,7 +3301,7 @@ void clndDrawMoonPhase(void* resource,
     drawY = baseY + 67.0f;
     func_001159f0(unused, resource, index, baseX + 595.0f, drawY, alpha & 0xff, 50.0f);
 
-    if (phase >= 0 && phase < 15)
+    if (phase >= 0 && phase < MOON_PHASE_WANING_GIBBOUS_1)
     {
         if (++sCalendarMoonBlinkCount > 0x28)
         {
@@ -3315,15 +3316,15 @@ void clndDrawMoonPhase(void* resource,
                       baseY + 57.0f, alpha & 0xff, (blink * 0xff) / 0x14, 50.0f);
     }
 
-    if (phase == 0x1d)
+    if (phase == MOON_PHASE_NEW_MOON)
     {
         func_001159f0(unused, resource, 2, baseX + 540.0f, baseY + 80.0f, alpha & 0xff, 50.0f);
     }
-    else if (phase == 6 || phase == 0x16)
+    else if (phase == MOON_PHASE_FIRST_QUARTER || phase == MOON_PHASE_LAST_QUARTER)
     {
         func_001159f0(unused, resource, 0, baseX + 540.0f, baseY + 80.0f, alpha & 0xff, 50.0f);
     }
-    else if (phase == 0x0e)
+    else if (phase == MOON_PHASE_FULL_MOON)
     {
         func_001159f0(unused, resource, 1, baseX + 540.0f, drawY, alpha & 0xff, 50.0f);
     }
@@ -3409,7 +3410,7 @@ void clndDrawTimeOfDay(void* resource,
     void* unused;
 
     days = clndGetDaysSinceStartFromDate(month, day);
-    if (clndIsHolidayOrSundayAt(days) == 1 && (u32)(time - 2) < 4)
+    if (clndIsHolidayOrSundayAt(days) == 1 && (u32)(time - CALENDAR_TIME_MORNING) < 4)
     {
         func_001159f0(unused, resource, 0x36, baseX + 525.0f, baseY + 29.0f, alpha & 0xff, 50.0f);
         return;
@@ -3417,29 +3418,29 @@ void clndDrawTimeOfDay(void* resource,
 
     switch (time)
     {
-        case 1:
+        case CALENDAR_TIME_EARLY_MORNING:
             func_001159f0(unused, resource, 0x2f, baseX + 452.0f, baseY + 29.0f, alpha & 0xff, 50.0f);
             return;
-        case 2:
+        case CALENDAR_TIME_MORNING:
             func_001159f0(unused, resource, 0x30, baseX + 524.0f, baseY + 29.0f, alpha & 0xff, 50.0f);
             return;
-        case 3:
+        case CALENDAR_TIME_LUNCH:
             func_001159f0(unused, resource, 0x31, baseX + 495.0f, baseY + 29.0f, alpha & 0xff, 50.0f);
             return;
-        case 4:
+        case CALENDAR_TIME_AFTERNOON:
             func_001159f0(unused, resource, 0x32, baseX + 499.0f, baseY + 29.0f, alpha & 0xff, 50.0f);
             return;
-        case 5:
+        case CALENDAR_TIME_AFTER_SCHOOL:
             func_001159f0(unused, resource, 0x33, baseX + 467.0f, baseY + 29.0f, alpha & 0xff, 50.0f);
             return;
-        case 6:
+        case CALENDAR_TIME_EVENING:
             func_001159f0(unused, resource, 0x34, baseX + 528.0f, baseY + 29.0f, alpha & 0xff, 50.0f);
             return;
-        case 0:
-        case 7:
+        case CALENDAR_TIME_SOUCHOU:
+        case CALENDAR_TIME_LATE_NIGHT:
             func_001159f0(unused, resource, 0x35, baseX + 491.0f, baseY + 29.0f, alpha & 0xff, 50.0f);
             return;
-        case 8:
+        case CALENDAR_TIME_DARK_HOUR:
             func_001159f0(unused, resource, 0x37, baseX + 500.0f, baseY + 26.0f, alpha & 0xff, 50.0f);
             return;
         default:
@@ -3471,7 +3472,7 @@ void clndDrawDayParts(KwlnTask* task,
     work = (CalendarDayPartsWork*)task->workData;
 
     func_001159f0(unused, work->resource, 0x3a, sClndDayPartsOffsetX + 514.0f, 23.0f, 0, 50.0f);
-    if (time == 8)
+    if (time == CALENDAR_TIME_DARK_HOUR)
     {
         func_00115bc0(unused, work->resource, 0x39, sClndDayPartsOffsetX + 390.0f, -8.0f, 0, 0x7c, 0xff, 0x90, 50.0f);
     }
@@ -3484,9 +3485,9 @@ void clndDrawDayParts(KwlnTask* task,
     clndDrawDateAndWeekday(work->resource, sClndDayPartsOffsetX, 0.0f, 0, month, day);
     clndDrawTimeOfDay(work->resource, sClndDayPartsOffsetX, 0.0f, ((60 - timer) * 0xff) / 60, month, day, time);
 
-    if (datGetFlag(0x1420) == 0)
+    if (datGetFlag(FLG_CLND_HIDE_MOON_COUNTDOWN) == 0)
     {
-        if (time != 8)
+        if (time != CALENDAR_TIME_DARK_HOUR)
         {
             red = 0x4a;
             green = 0x9a;
@@ -3501,7 +3502,7 @@ void clndDrawDayParts(KwlnTask* task,
         dayIndex = clndGetDaysSinceStartFromDate(month, day);
         for (i = 0; i < 100; i++)
         {
-            if (daysMoonPhases[dayIndex + i] == 0x0e)
+            if (daysMoonPhases[dayIndex + i] == MOON_PHASE_FULL_MOON)
             {
                 moonOffset = i;
                 break;
@@ -3595,7 +3596,7 @@ void func_001848f0(KwlnTask* task, u32 confirmed)
         if (clndIsHolidayOrSundayAt(currentDays) == 1 &&
             clndIsHolidayOrSundayAt(oldDays) == 1 &&
             (currentTime == CALENDAR_TIME_MORNING || currentTime == CALENDAR_TIME_LUNCH || currentTime == CALENDAR_TIME_AFTERNOON || currentTime == CALENDAR_TIME_AFTER_SCHOOL) &&
-            (work->time == 2 || work->time == 3 || work->time == 4 || work->time == 5)) {
+            (work->time == CALENDAR_TIME_MORNING || work->time == CALENDAR_TIME_LUNCH || work->time == CALENDAR_TIME_AFTERNOON || work->time == CALENDAR_TIME_AFTER_SCHOOL)) {
             if (work->month != currentMonth || work->day != currentDay) {
                 work->reserved0c = 0x280;
                 work->transitionPending = 1;
@@ -4773,7 +4774,7 @@ void func_00186a40(void* resource, CalendarPackedPosition position, u32 alpha, s
     y = position.y + 183.0f;
     tile = 0;
     if (clndIsHolidayOrSunday() == true &&
-        (selection == 2 || selection == 3 || selection == 4 || selection == 5))
+        (selection == CALENDAR_TIME_MORNING || selection == CALENDAR_TIME_LUNCH || selection == CALENDAR_TIME_AFTERNOON || selection == CALENDAR_TIME_AFTER_SCHOOL))
     {
         tile = 7;
     }
@@ -4781,15 +4782,15 @@ void func_00186a40(void* resource, CalendarPackedPosition position, u32 alpha, s
     {
         switch (selection)
         {
-            case 1: tile = 0; break;
-            case 2: tile = 1; break;
-            case 3: tile = 2; break;
-            case 4: tile = 3; break;
-            case 5: tile = 4; break;
-            case 6: tile = 5; break;
-            case 0:
-            case 7: tile = 6; break;
-            case 8: tile = 8; break;
+            case CALENDAR_TIME_EARLY_MORNING: tile = 0; break;
+            case CALENDAR_TIME_MORNING: tile = 1; break;
+            case CALENDAR_TIME_LUNCH: tile = 2; break;
+            case CALENDAR_TIME_AFTERNOON: tile = 3; break;
+            case CALENDAR_TIME_AFTER_SCHOOL: tile = 4; break;
+            case CALENDAR_TIME_EVENING: tile = 5; break;
+            case CALENDAR_TIME_SOUCHOU:
+            case CALENDAR_TIME_LATE_NIGHT: tile = 6; break;
+            case CALENDAR_TIME_DARK_HOUR: tile = 8; break;
             default: break;
         }
     }
@@ -4809,7 +4810,7 @@ void func_00186bd0(void* resource, CalendarPackedPosition position, u32 alpha, s
     }
     tile = 0;
     if (clndIsHolidayOrSunday() == true &&
-        (selection == 2 || selection == 3 || selection == 4 || selection == 5))
+        (selection == CALENDAR_TIME_MORNING || selection == CALENDAR_TIME_LUNCH || selection == CALENDAR_TIME_AFTERNOON || selection == CALENDAR_TIME_AFTER_SCHOOL))
     {
         tile = 0x11;
     }
@@ -4817,15 +4818,15 @@ void func_00186bd0(void* resource, CalendarPackedPosition position, u32 alpha, s
     {
     switch (selection)
     {
-        case 1: tile = 0xa; break;
-        case 2: tile = 0xb; break;
-        case 3: tile = 0xc; break;
-        case 4: tile = 0xd; break;
-        case 5: tile = 0xe; break;
-        case 6: tile = 0xf; break;
-        case 0:
-        case 7: tile = 0x10; break;
-        case 8: tile = 0x12; break;
+        case CALENDAR_TIME_EARLY_MORNING: tile = 0xa; break;
+        case CALENDAR_TIME_MORNING: tile = 0xb; break;
+        case CALENDAR_TIME_LUNCH: tile = 0xc; break;
+        case CALENDAR_TIME_AFTERNOON: tile = 0xd; break;
+        case CALENDAR_TIME_AFTER_SCHOOL: tile = 0xe; break;
+        case CALENDAR_TIME_EVENING: tile = 0xf; break;
+        case CALENDAR_TIME_SOUCHOU:
+        case CALENDAR_TIME_LATE_NIGHT: tile = 0x10; break;
+        case CALENDAR_TIME_DARK_HOUR: tile = 0x12; break;
         default: break;
     }
     }
@@ -5261,7 +5262,7 @@ void* nowLoadingUpdateTask(KwlnTask* task)
             break;
 
         case 2:
-            if (datGetFlag(0x1421) == 0)
+            if (datGetFlag(FLG_NOW_LOADING_HIDDEN) == 0)
             {
                 nowLoadingDrawIcon(work->tilt, work->spinPhase, work->alpha);
                 work->spinPhase += 10;
@@ -5343,7 +5344,7 @@ void clndDrawGojituDayParts(KwlnTask* task, s32 month, s32 day, s32 time)
     }
 
     func_001159f0(parent, work->resource, 0x3a, sClndDayPartsOffsetX + 514.0f, 23.0f, 0, 50.0f);
-    if (time == 8)
+    if (time == CALENDAR_TIME_DARK_HOUR)
     {
         func_00115bc0(parent, work->resource, 0x39, sClndDayPartsOffsetX + 390.0f, -8.0f, 0, 0x7c, 0xff, 0x90, 50.0f);
     }
@@ -5352,23 +5353,23 @@ void clndDrawGojituDayParts(KwlnTask* task, s32 month, s32 day, s32 time)
         func_00115bc0(parent, work->resource, 0x39, sClndDayPartsOffsetX + 390.0f, -8.0f, 0, 0x4c, 0x9a, 0xff, 50.0f);
     }
 
-    if (month == 3 && day == 0x1f && time == 4)
+    if (month == CALENDAR_MONTH_MARCH && day == 0x1f && time == CALENDAR_TIME_AFTERNOON)
     {
         func_001159f0(parent, work->resource, 0x50, sClndDayPartsOffsetX + 416.0f, 14.0f, 0, 50.0f);
     }
-    else if (month == 3 && day == 0x1f && time == 6)
+    else if (month == CALENDAR_MONTH_MARCH && day == 0x1f && time == CALENDAR_TIME_EVENING)
     {
         func_001159f0(parent, work->resource, 0x51, sClndDayPartsOffsetX + 416.0f, 14.0f, 0, 50.0f);
     }
-    else if (month == 3 && day == 0x1f && time == 7)
+    else if (month == CALENDAR_MONTH_MARCH && day == 0x1f && time == CALENDAR_TIME_LATE_NIGHT)
     {
         func_001159f0(parent, work->resource, 0x52, sClndDayPartsOffsetX + 416.0f, 14.0f, 0, 50.0f);
     }
-    else if (month == 4 && day == 2 && time == 7)
+    else if (month == CALENDAR_MONTH_APRIL && day == 2 && time == CALENDAR_TIME_LATE_NIGHT)
     {
         func_001159f0(parent, work->resource, 0x53, sClndDayPartsOffsetX + 416.0f, 14.0f, 0, 50.0f);
     }
-    else if (month == 4 && day == 1 && time == 2)
+    else if (month == CALENDAR_MONTH_APRIL && day == 1 && time == CALENDAR_TIME_MORNING)
     {
         func_001159f0(parent, work->resource, 0x54, sClndDayPartsOffsetX + 416.0f, 14.0f, 0, 50.0f);
     }

@@ -36,6 +36,11 @@
 #define FLG_OPT_CAMERA_INVERT                   393  // idx 12 (1 << 9). option: the field camera turns the other way (right stick)
 #define FLG_COMU_EVENT_SET                      2432 // idx 76 (1 << 0). DatSocialLinkBlock::event_1e4 holds a pending event record
 #define FLG_COMU_EVENT_248_SET                  2435 // idx 76 (1 << 3). DatSocialLinkBlock::event_248 holds the second scene boot record
+#define FLG_COMU_MORNING_CLASS_DONE             2444 // idx 76 (1 << 12). the morning class scene played today (comuTimerStepClass sets it; at the afternoon period the step stops at once when it is set)
+#define FLG_CLND_SKIP_SOUCHOU_ACTION            2560 // idx 80 (1 << 0). clndSouchouSeq runs no day-start action while it is set (cleared by clndResetDailyGuards every morning; the writers are in the event scripts)
+#define FLG_CLND_SKIP_EVENING_SEQ               2561 // idx 80 (1 << 1). clndYoruSeq skips the Siteibi event / social link timer process of the evening slot while it is set, and clears it at the end of the slot (clndStartDay clears it too)
+#define FLG_CLND_SKIP_LATE_NIGHT_SEQ            2562 // idx 80 (1 << 2). clndSinyaSeq skips the Siteibi event / social link timer process of the late-night slot while it is set (clndStartDay clears it)
+#define FLG_CLND_DARK_HOUR_SEQ_ENABLED          2563 // idx 80 (1 << 3). clnd25Seq runs the Dark Hour slot's Siteibi event / social link timer process only when it is set, and clears it first; kwlnInitGameData sets it at game start
 #define FLG_PENDING_DUNGEON                     2565 // idx 80  (1 << 5). When activated and time is dark hour, tp to tartarus 1F
 #define FLG_DAY_IS_MONDAY                       2568 // idx 80  (1 << 8)
 #define FLG_DAY_IS_TUESDAY                      2569 // idx 80  (1 << 9)
@@ -45,6 +50,10 @@
 #define FLG_DAY_IS_SATURDAY                     2573 // idx 80  (1 << 13)
 #define FLG_DAY_IS_SUNDAY                       2574 // idx 80  (1 << 14). DAYOFF flag is also activated when it's sunday
 #define FLG_DAY_IS_DAYOFF                       2575 // idx 80  (1 << 15). Holiday or sunday
+#define FLG_COMU_REQ_REVERSE_LINK               2580 // idx 80 (1 << 20). script request: the social link event turns the active link reversed (comuEventExecStep clears 0xa14..0xa17 before a step and applies the raised ones after it)
+#define FLG_COMU_REQ_REPAIR_LINK                2581 // idx 80 (1 << 21). script request: the event repairs (un-reverses) the active link
+#define FLG_COMU_REQ_BREAK_LINK                 2582 // idx 80 (1 << 22). script request: the event breaks (cuts) the active link
+#define FLG_COMU_REQ_MEND_LINK                  2583 // idx 80 (1 << 23). script request: the event mends a broken link
 #define FLG_COMU_NEGLECTED                      2605 // idx 81 (1 << 13). the active social link has not been met for longer than gComuNeglectDays
 #define FLG_MAP_STUD_HELP_SEEN                  2680 // idx 83  (1 << 24). "When you speak to this student, the Town Map will be displayed."
 #define FLG_HERO_FORCE_GREAT                    2682 // idx 83 (1 << 26). forces the hero's condition to GREAT; has help message 6
@@ -74,6 +83,8 @@
 #define FLG_ENEMY_EXP_X1_3                      3024 // idx 94 (1 << 16). enemy experience x1.3 (datCalcGetEnemyExperience)
 #define FLG_SHUFFLE_MONEY_DOUBLE                3025 // idx 94 (1 << 17). shuffle time: the money card pays double
 #define FLG_FATIGUE_DOUBLE                      3026 // idx 94 (1 << 18). party fatigue rolls are doubled (cleared every morning)
+#define FLG_CLND_EVENING_IN_ROOM                3028 // idx 94 (1 << 20). the evening starts in the hero's room (field 7 / 1, marker 5) instead of the dorm lounge: comuTimerStepYoruEnterDorm; in the daily block 0xbd0..0xbff that clndStartDay clears every morning
+#define FLG_CLND_MORNING_EVENT_321_DUE          3038 // idx 94 (1 << 30). the school-morning step plays event 0x321 first when it is set (FUN_003c0b30); in the daily block 0xbd0..0xbff; the comuTable flag changes set it on 25 dates (exam weeks and story days)
 #define FLG_ROOM_HELP_SEEN                      3086 // idx 96  (1 << 14). "If you go back into your room, it will become midnight"
 #define FLG_FIELD_REVIVE_DEAD_PC                3105 // idx 97 (1 << 1). party members that are dead come back with 1 HP when the field is entered / after a field battle
 #define FLG_HERO_HANDS_IN_POCKET                3125 // idx 97  (1 << 21)
@@ -125,6 +136,8 @@
 #define FLG_BATTLE_MC                           5147 // idx 160 (1 << 27)
 #define FLG_CLND_CONDITION_UPDATED              5148 // idx 160 (1 << 28). clndUpdatePartyConditions finished the night's condition update (clndUpdateDayChgDrawTask consumes it)
 #define FLG_HERO_DIED                           5149 // idx 160 (1 << 29)
+#define FLG_CLND_HIDE_MOON_COUNTDOWN            5152 // idx 161 (1 << 0). clndDrawDayParts draws the days-until-full-moon digits only while it is clear; the comuTable flag changes set it once, on 3/3
+#define FLG_NOW_LOADING_HIDDEN                  5153 // idx 161 (1 << 1). the NOW LOADING icon (nowLoadingDrawIcon) is drawn only while it is clear: set while a day / time change animation of the date HUD plays (clndUpdateDayPartsDrawTask) and while the Tartarus stratum transition runs (k_dungeon.c)
 #define FLG_MC_ALT_SAVE_ID                      5154 // idx 161 (1 << 2). memory card paths use the BASLUS-99998 / 99999 save ids instead of BASLUS-21621
 #define FLG_REAPER_SPAWNED                      5155 // idx 161 (1 << 3). the Reaper has been created on this floor (cleared when the enemy pop scheduler starts)
 #define FLG_MES_RW_ALLOC                        5156 // idx 161 (1 << 4). itfMes message objects allocate with RwMalloc instead of H_Malloc
@@ -132,6 +145,7 @@
 /* Flag banks addressed as base + index (or base - pcId): the aliases below are not looked up by value. */
 #define FLG_OPT_FIRST                           387  // idx 12 (1 << 3). First of the 7 option flags (FLG_OPT_VIBRATION ..): kwln.c and the options screen address them as FLG_OPT_FIRST + panel
 #define FLG_OPT_COUNT                           7    // Number of option flags starting at FLG_OPT_FIRST
+#define FLG_COMU_INVITED_BASE                   2400 // idx 75 (1 << 0). link 0..29: FLG_COMU_INVITED_BASE + link. The link already made its invitation at its current rank: comuEventExecStep sets it at the end of an invitation record and clears it when the link ranks up, comuSasoiCanInvite requires it clear (a bank of 30 flags)
 #define FLG_SICK_RECOVERY_30_BASE               2606 // idx 81 (1 << 14). pc 2..10: FLG_SICK_RECOVERY_30_BASE - pcId, a sick member recovers 30 faster tonight (the hero uses FLG_HERO_SICK_RECOVERY_30)
 #define FLG_SICK_RECOVERY_60_BASE               2624 // idx 82 (1 << 0). pc 2..10: FLG_SICK_RECOVERY_60_BASE - pcId, 60 faster (the hero uses FLG_HERO_SICK_RECOVERY_60)
 #define FLG_FUSION_SPELL_FIRST                  5072 // idx 158 (1 << 16). Fusion spell n's unlock flag is FLG_FUSION_SPELL_FIRST + n: the camp's fusion spell list (FUN_00156240) shows row n only when it is set

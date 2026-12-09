@@ -6,6 +6,7 @@
 #include "libc.h"
 #include "GameIds/arcanaIds.h"
 #include "g_flags.h"
+#include "Event/Fcl/fclCombineIds.h"
 
 
 
@@ -308,12 +309,12 @@ NmNode* fclCombineRootNodeStart(FclCombineMain* owner)
     NmNode* node;
 
     desc = sFclCombineRootNodeDesc;
-    node = FUN_003c5240(gFclCombineContext, 1, &desc, 0, 2);
+    node = FUN_003c5240(gFclCombineContext, FCL_NODE_ROOT, &desc, 0, 2);
     if (owner != 0) {
-        owner->nodes[0] = node;
+        owner->nodes[FCL_NODE_ROOT - 1] = node;
     }
-    fclCombinePlayScreenPanel(FUN_003c5460(gFclCombineContext), 4, 0);
-    fclCombinePlayScreenPanel(owner, 10, 0);
+    fclCombinePlayScreenPanel(FUN_003c5460(gFclCombineContext), 4, FCL_PANEL_ENTER);
+    fclCombinePlayScreenPanel(owner, 10, FCL_PANEL_ENTER);
     return node;
 }
 
@@ -323,14 +324,14 @@ s32 fclCombineRootNodeTakeResult(FclCombineMain* owner)
     NmNode* task;
     s32* work;
 
-    task = owner->nodes[0];
+    task = owner->nodes[FCL_NODE_ROOT - 1];
     if (task == 0 || task->obj == 0) {
         return -1;
     }
     if ((nmNodeObject(task)->flags & 8) != 0) {
-        fclCombinePlayScreenPanel(FUN_003c5460(gFclCombineContext), 4, 1);
+        fclCombinePlayScreenPanel(FUN_003c5460(gFclCombineContext), 4, FCL_PANEL_EXIT);
         work = (s32*)FUN_003c5470(task);
-        owner->nodes[0] = 0;
+        owner->nodes[FCL_NODE_ROOT - 1] = 0;
         return *work;
     }
     return -1;
@@ -373,10 +374,10 @@ NmCallback fclCombineRootNodeUpdate(NmContext* ctx, NmNode* node)
     if (temp != -1) {
         work->result = temp - 1;
         fclCombine003d3280(work->list);
-        fclCombinePlayScreenPanel(FUN_003c5460(gFclCombineContext), 10, 1);
+        fclCombinePlayScreenPanel(FUN_003c5460(gFclCombineContext), 10, FCL_PANEL_EXIT);
     } else if (fclCombineRootListPollCancel(work->list) != 0) {
         work->result = 6;
-        fclCombinePlayScreenPanel(FUN_003c5460(gFclCombineContext), 10, 1);
+        fclCombinePlayScreenPanel(FUN_003c5460(gFclCombineContext), 10, FCL_PANEL_EXIT);
     }
     return 0;
 }
@@ -479,7 +480,7 @@ s32 fclCombineRootListPollConfirm(FclListRef* list)
         fclCombineArcSwingToSelected(item->arc);
         if ((result->id - 1) != 6) {
             work = FUN_003c5460(gFclCombineContext);
-            fclCombinePlayScreenPanel(work, 0, 0);
+            fclCombinePlayScreenPanel(work, 0, FCL_PANEL_ENTER);
         }
         fclCombine003d3760(item, 0, 1);
         value = nmNodeObject(result)->key[2];
@@ -542,8 +543,8 @@ void fclCombine003d3280(FclListRef* list)
 u32 fclCombineRootListNodeInit(NmContext *unused, NmNode *node)
 {
     char labels[7][32] = {"NORMAL", "TRIPLE", "CROSS", "PENTAGON", "HEXAGON", "TALK", "EXIT"};
-    char choices[7] = {0, 1, 2, 3, 4, 5, 6};
-    s32 spreads[5] = {0, 1, 2, 3, 4};
+    char choices[7] = {FCL_MENU_NORMAL, FCL_MENU_TRIPLE, FCL_MENU_CROSS, FCL_MENU_PENTAGON, FCL_MENU_HEXAGON, FCL_MENU_TALK, FCL_MENU_EXIT};
+    s32 spreads[5] = {FCL_SPREAD_NORMAL, FCL_SPREAD_TRIANGLE, FCL_SPREAD_CROSS, FCL_SPREAD_PENTAGON, FCL_SPREAD_HEXAGON};
     FclCombineSlot slots[12];
     FclCombineRootListWork *work;
     NmContext *list;
@@ -567,7 +568,7 @@ u32 fclCombineRootListNodeInit(NmContext *unused, NmNode *node)
         s32 payloadSize;
 
         /* The ordinary menu entries carry one animation node pointer. */
-        if (choice == 2 || choice == 3 || choice == (payloadSize = sizeof(FclPanelNode *))) {
+        if (choice == FCL_MENU_CROSS || choice == FCL_MENU_PENTAGON || choice == (payloadSize = sizeof(FclPanelNode *))) {
             if (unlocked != 0 && fclCombineHasUnlockedRecipe(slots, spreads[i]) != 0) {
                 FUN_003c5a40(list, choice + 1, sizeof(FclPanelNode *), labels[i]);
             }
@@ -761,10 +762,10 @@ NmNode* fclCombineSpreadNodeStart(FclCombineMain* owner, s32 spread)
     FclCombineWork* work;
 
     desc = sFclCombineSpreadNodeDesc;
-    node = FUN_003c5240(gFclCombineContext, 2, &desc, 0, 2);
+    node = FUN_003c5240(gFclCombineContext, FCL_NODE_SPREAD, &desc, 0, 2);
     work = (FclCombineWork*)FUN_003c5470(node);
     if (owner != 0) {
-        owner->nodes[1] = node;
+        owner->nodes[FCL_NODE_SPREAD - 1] = node;
     }
     work->unk_08 = spread;
     return node;
@@ -776,13 +777,13 @@ s32 fclCombineSpreadNodeTakeResult(FclCombineMain* owner)
     NmNode* task;
     s32* work;
 
-    task = owner->nodes[1];
+    task = owner->nodes[FCL_NODE_SPREAD - 1];
     if (task == 0 || task->obj == 0) {
         return -1;
     }
     if ((nmNodeObject(task)->flags & 8) != 0) {
         work = (s32*)FUN_003c5470(task);
-        owner->nodes[1] = 0;
+        owner->nodes[FCL_NODE_SPREAD - 1] = 0;
         return *work;
     }
     return -1;
@@ -803,7 +804,7 @@ s32 fclCombineSpreadNodeDestroy(NmContext* ctx, NmNode* node)
 {
 
     FUN_003c5470(node);
-    fclCombinePlayScreenPanel(FUN_003c5460(gFclCombineContext), 0, 1);
+    fclCombinePlayScreenPanel(FUN_003c5460(gFclCombineContext), 0, FCL_PANEL_EXIT);
     return 0;
 }
 
@@ -851,30 +852,30 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
     work = FUN_003c5470(node);
     switch (work->state) {
     /* Hide the field and build the material-selection deck. */
-    case 1:
+    case FCL_SPREAD_STATE_HIDE_FIELD:
         fclCombineSetFieldVisible(0);
         printf(sFclFieldHiddenFormat, sFclFieldHiddenFile, 0x2A);
         printf(sFclFieldHiddenText);
         H_Dbprt_FmtLog(sFclFieldHiddenLog);
         switch (work->spread) {
-        case 0:
-        case 1:
-            work->state = 3;
+        case FCL_SPREAD_NORMAL:
+        case FCL_SPREAD_TRIANGLE:
+            work->state = FCL_SPREAD_STATE_INGREDIENT_PICK_START;
             fclCombineFillStockSlots(slots);
             work->deck = fclCombineListCreateIngredientList(slots, work->spread, 0);
             work->deck->statusPanel = bank->personaPanel;
             break;
-        case 2:
-        case 3:
-        case 4:
-            work->state = 5;
+        case FCL_SPREAD_CROSS:
+        case FCL_SPREAD_PENTAGON:
+        case FCL_SPREAD_HEXAGON:
+            work->state = FCL_SPREAD_STATE_RECIPE_PICK_START;
             fclCombineFillStockSlots(slots);
             work->deck = fclCombineListCreateRecipeList(slots, work->spread, 0);
             work->deck->statusPanel = bank->personaPanel;
             break;
         }
         break;
-    case 2:
+    case FCL_SPREAD_STATE_END:
         if (work->effectTask != NULL) {
             kwlnTaskDestroyWithHierarchy(work->effectTask);
             work->effectTask = NULL;
@@ -884,15 +885,15 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
         printf(sFclFieldVisibleText);
         H_Dbprt_FmtLog(sFclFieldVisibleLog);
         return FUN_003c5170;
-    case 3:
-        work->state = 4U;
+    case FCL_SPREAD_STATE_INGREDIENT_PICK_START:
+        work->state = FCL_SPREAD_STATE_INGREDIENT_PICK;
         /* fall through */
-    case 4:
+    case FCL_SPREAD_STATE_INGREDIENT_PICK:
         switch (fclCombineListUpdateIngredientList(work->deck)) {
         case 1:
-            work->state = 7U;
-            if (work->deck->flags & 0x40) {
-                work->flags |= 2;
+            work->state = FCL_SPREAD_STATE_EFFECT_START;
+            if (work->deck->flags & FCL_LIST_ACCIDENT) {
+                work->flags |= FCL_SESSION_ACCIDENT;
             }
             memcpy(&work->resultPersona, &work->deck->fusion.persona, sizeof(work->resultPersona));
             fclCombineBuildEffectSummary(work, &work->summary);
@@ -901,23 +902,23 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
             work->deck = NULL;
             break;
         case 2:
-            work->state = 2U;
+            work->state = FCL_SPREAD_STATE_END;
             fclCombineListDestroy(work->deck);
             work->deck = NULL;
             break;
         }
         break;
-    case 5:
-        work->state = 6U;
+    case FCL_SPREAD_STATE_RECIPE_PICK_START:
+        work->state = FCL_SPREAD_STATE_RECIPE_PICK;
         /* fall through */
-    case 6:
+    case FCL_SPREAD_STATE_RECIPE_PICK:
         switch (fclCombineListUpdateRecipeList(work->deck)) {
         case 1:
-            work->state = 7U;
-            if (work->deck->flags & 0x40) {
-                work->flags |= 2;
-                if (work->deck->flags & 0x80) {
-                    work->flags |= 4;
+            work->state = FCL_SPREAD_STATE_EFFECT_START;
+            if (work->deck->flags & FCL_LIST_ACCIDENT) {
+                work->flags |= FCL_SESSION_ACCIDENT;
+                if (work->deck->flags & FCL_LIST_WILD_CARD) {
+                    work->flags |= FCL_SESSION_WILD_CARD;
                 }
             }
             memcpy(&work->resultPersona, &work->deck->fusion.persona, sizeof(work->resultPersona));
@@ -927,175 +928,175 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
             work->deck = NULL;
             break;
         case 2:
-            work->state = 2U;
+            work->state = FCL_SPREAD_STATE_END;
             fclCombineListDestroy(work->deck);
             work->deck = NULL;
             break;
         }
         break;
     /* Start the effect and walk its result dialogue. */
-    case 7:
-        work->state = 8U;
+    case FCL_SPREAD_STATE_EFFECT_START:
+        work->state = FCL_SPREAD_STATE_EFFECT_WAIT;
         work->effectTask = FUN_00417160(&work->summary);
         H_Fade_FadeOut();
         H_Fade_SetType(5);
         H_Fade_SetDuration(0xA);
-        fclCombinePlayScreenPanel(FUN_003c5460(gFclCombineContext), 0, 1);
+        fclCombinePlayScreenPanel(FUN_003c5460(gFclCombineContext), 0, FCL_PANEL_EXIT);
         FUN_00417330(work->effectTask, 0);
-        if (work->flags & 2) {
+        if (work->flags & FCL_SESSION_ACCIDENT) {
             FUN_00417330(work->effectTask, 2);
         }
         FUN_00417330(work->effectTask, 1);
         /* fall through */
-    case 8:
+    case FCL_SPREAD_STATE_EFFECT_WAIT:
         if (FUN_00417380(work->effectTask) == 0) {
-            if (work->flags & 2) {
-                work->state = 9U;
+            if (work->flags & FCL_SESSION_ACCIDENT) {
+                work->state = FCL_SPREAD_STATE_ACCIDENT_MESSAGE;
             } else {
-                work->state = 0xBU;
+                work->state = FCL_SPREAD_STATE_HEART_ITEM_CHECK;
             }
         }
         break;
-    case 9:
-        work->state = 0xAU;
-        if (work->flags & 4) {
-            FUN_003c7430(0xF);
+    case FCL_SPREAD_STATE_ACCIDENT_MESSAGE:
+        work->state = FCL_SPREAD_STATE_ACCIDENT_MESSAGE_WAIT;
+        if (work->flags & FCL_SESSION_WILD_CARD) {
+            FUN_003c7430(FCL_COMBINE_MSG_WILD_CARD);
         } else {
-            FUN_003c7430(0xE);
+            FUN_003c7430(FCL_COMBINE_MSG_ACCIDENT);
         }
         /* fall through */
-    case 10:
+    case FCL_SPREAD_STATE_ACCIDENT_MESSAGE_WAIT:
         if (nmMesWindowCurrentOpenState() == 0) {
             nmMesWindowReleaseCurrent();
-            work->state = 0xBU;
+            work->state = FCL_SPREAD_STATE_HEART_ITEM_CHECK;
         }
         break;
-    case 11:
+    case FCL_SPREAD_STATE_HEART_ITEM_CHECK:
         if (work->resultPersona.flags & 4) {
-            work->state = 0xCU;
+            work->state = FCL_SPREAD_STATE_HEART_ITEM_MESSAGE;
         } else {
-            work->state = 0x10U;
+            work->state = FCL_SPREAD_STATE_ARRIVAL_MESSAGE;
         }
         break;
-    case 12:
-        work->state = 0xDU;
+    case FCL_SPREAD_STATE_HEART_ITEM_MESSAGE:
+        work->state = FCL_SPREAD_STATE_HEART_ITEM_MESSAGE_WAIT;
         if (work->resultPersona.flags & 8) {
-            FUN_003c7430(6);
+            FUN_003c7430(FCL_COMBINE_MSG_HEART_ITEM);
         } else {
-            FUN_003c7430(5);
+            FUN_003c7430(FCL_COMBINE_MSG_HEART_ITEM_ALT);
         }
         /* fall through */
-    case 13:
+    case FCL_SPREAD_STATE_HEART_ITEM_MESSAGE_WAIT:
         if (nmMesWindowCurrentOpenState() == 0) {
             nmMesWindowReleaseCurrent();
             if (datGetFlag(FLG_FUSION_HEART_ITEM_EXPLAINED) == 0) {
-                work->state = 0xEU;
+                work->state = FCL_SPREAD_STATE_HEART_ITEM_FIRST_MESSAGE;
             } else {
-                work->state = 0x10U;
+                work->state = FCL_SPREAD_STATE_ARRIVAL_MESSAGE;
             }
         }
         break;
-    case 14:
-        work->state = 0xFU;
-        FUN_003c7430(0x10);
+    case FCL_SPREAD_STATE_HEART_ITEM_FIRST_MESSAGE:
+        work->state = FCL_SPREAD_STATE_HEART_ITEM_FIRST_MESSAGE_WAIT;
+        FUN_003c7430(FCL_COMBINE_MSG_HEART_ITEM_FIRST);
         /* fall through */
-    case 15:
+    case FCL_SPREAD_STATE_HEART_ITEM_FIRST_MESSAGE_WAIT:
         if (nmMesWindowCurrentOpenState() == 0) {
             nmMesWindowReleaseCurrent();
-            work->state = 0x10U;
+            work->state = FCL_SPREAD_STATE_ARRIVAL_MESSAGE;
             datSetFlag(FLG_FUSION_HEART_ITEM_EXPLAINED, 1);
         }
         break;
     /* Prepare the new Persona and social-link bonus message. */
-    case 16:
-        work->state = 0x11U;
+    case FCL_SPREAD_STATE_ARRIVAL_MESSAGE:
+        work->state = FCL_SPREAD_STATE_ARRIVAL_MESSAGE_WAIT;
         nmMesWindowSetCurrentString(0, fclCombineGetSocialLinkName(datFindSocialLinkByArcana(gPersonaTable[work->resultPersona.id].arcana)));
         nmMesWindowSetCurrentString(1, gDatPersonaNames[work->resultPersona.id].text);
         FUN_003c7430(fclCombineGetArrivalMessage(work->resultPersona.id));
         /* fall through */
-    case 17:
+    case FCL_SPREAD_STATE_ARRIVAL_MESSAGE_WAIT:
         if (nmMesWindowCurrentOpenState() == 0) {
             nmMesWindowReleaseCurrent();
-            work->state = 0x12U;
+            work->state = FCL_SPREAD_STATE_LINK_CHECK;
         }
         break;
-    case 18: {
+    case FCL_SPREAD_STATE_LINK_CHECK: {
         s32 link = datFindSocialLinkByArcana(gPersonaTable[work->resultPersona.id].arcana);
         if (datGetSocialLinkLevel(link) != 0) {
             work->bonusExp = fclCombineCalcSocialLinkBonusExp(link, work->resultPersona.level);
-            work->state = 0x13U;
+            work->state = FCL_SPREAD_STATE_LINK_INFUSES_MESSAGE;
         } else {
-            work->state = 0x19U;
+            work->state = FCL_SPREAD_STATE_LINK_MISSING_MESSAGE;
         }
         break;
     }
-    case 19:
+    case FCL_SPREAD_STATE_LINK_INFUSES_MESSAGE:
         nmMesWindowSetCurrentString(0, fclCombineGetSocialLinkName(datFindSocialLinkByArcana(gPersonaTable[work->resultPersona.id].arcana)));
         nmMesWindowSetCurrentString(1, gDatPersonaNames[work->resultPersona.id].text);
         sprintf(text, sFclFusionExpFormat, work->bonusExp);
         nmMesWindowSetCurrentString(2, text);
-        FUN_003c7430(7);
-        work->state = 0x14U;
+        FUN_003c7430(FCL_COMBINE_MSG_LINK_INFUSES);
+        work->state = FCL_SPREAD_STATE_LINK_INFUSES_MESSAGE_WAIT;
         /* fall through */
-    case 20:
+    case FCL_SPREAD_STATE_LINK_INFUSES_MESSAGE_WAIT:
         if (nmMesWindowCurrentOpenState() == 0) {
             nmMesWindowReleaseCurrent();
-            work->state = 0x15U;
+            work->state = FCL_SPREAD_STATE_EFFECT_LINK_START;
         }
         break;
-    case 21:
-        work->state = 0x16U;
+    case FCL_SPREAD_STATE_EFFECT_LINK_START:
+        work->state = FCL_SPREAD_STATE_EFFECT_LINK_WAIT;
         FUN_00417330(work->effectTask, 3);
         /* fall through */
-    case 22:
+    case FCL_SPREAD_STATE_EFFECT_LINK_WAIT:
         if (FUN_00417380(work->effectTask) == 0) {
-            work->state = 0x1BU;
+            work->state = FCL_SPREAD_STATE_LEVEL_UP_MESSAGE;
         }
         break;
-    case 23:
+    case FCL_SPREAD_STATE_EXP_RECEIVED_MESSAGE:
         nmMesWindowSetCurrentString(0, fclCombineGetSocialLinkName(datFindSocialLinkByArcana(gPersonaTable[work->resultPersona.id].arcana)));
         nmMesWindowSetCurrentString(1, gDatPersonaNames[work->resultPersona.id].text);
         sprintf(text, sFclFusionExpFormat, work->bonusExp);
         nmMesWindowSetCurrentString(2, text);
-        FUN_003c7430(8);
-        work->state = 0x18U;
+        FUN_003c7430(FCL_COMBINE_MSG_EXP_RECEIVED);
+        work->state = FCL_SPREAD_STATE_EXP_RECEIVED_MESSAGE_WAIT;
         /* fall through */
-    case 24: {
+    case FCL_SPREAD_STATE_EXP_RECEIVED_MESSAGE_WAIT: {
         u32 newExp;
         if (nmMesWindowCurrentOpenState() == 0) {
             nmMesWindowReleaseCurrent();
             newExp = work->bonusExp + datPersonaGetExp(&work->resultPersona);
             if (newExp >= datPersonaGetExpForNextLevel(&work->resultPersona)) {
-                work->state = 0x1BU;
+                work->state = FCL_SPREAD_STATE_LEVEL_UP_MESSAGE;
             } else {
-                work->state = 0x20U;
+                work->state = FCL_SPREAD_STATE_FADE_OUT;
             }
         }
         break;
     }
-    case 25:
+    case FCL_SPREAD_STATE_LINK_MISSING_MESSAGE:
         nmMesWindowSetCurrentString(0, gDatArcanaNames[gPersonaTable[work->resultPersona.id].arcana].text);
         nmMesWindowSetCurrentString(1, gDatPersonaNames[work->resultPersona.id].text);
-        FUN_003c7430(0xA);
-        work->state = 0x1AU;
+        FUN_003c7430(FCL_COMBINE_MSG_LINK_NOT_ESTABLISHED);
+        work->state = FCL_SPREAD_STATE_LINK_MISSING_MESSAGE_WAIT;
         /* fall through */
-    case 26:
+    case FCL_SPREAD_STATE_LINK_MISSING_MESSAGE_WAIT:
         if (nmMesWindowCurrentOpenState() == 0) {
             nmMesWindowReleaseCurrent();
-            work->state = 0x20U;
+            work->state = FCL_SPREAD_STATE_FADE_OUT;
         }
         break;
-    case 27:
+    case FCL_SPREAD_STATE_LEVEL_UP_MESSAGE:
         nmMesWindowSetCurrentString(0, gDatPersonaNames[work->resultPersona.id].text);
-        FUN_003c7430(9);
-        work->state = 0x1CU;
+        FUN_003c7430(FCL_COMBINE_MSG_ABOUT_TO_LEVEL_UP);
+        work->state = FCL_SPREAD_STATE_LEVEL_UP_MESSAGE_WAIT;
         /* fall through */
     /* Play the level-up scene and apply its experience gain. */
-    case 28:
+    case FCL_SPREAD_STATE_LEVEL_UP_MESSAGE_WAIT:
         if (nmMesWindowCurrentOpenState() == 0) {
             nmMesWindowReleaseCurrent();
             FUN_003c77a0();
-            work->state = 0x1DU;
+            work->state = FCL_SPREAD_STATE_EXP_ANIM_START;
             work->brpBaseRequest = bank->brpBaseRequest;
             work->brpBaseData = bank->brpBaseData;
             func_00275440();
@@ -1108,13 +1109,13 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
             psStatusSetLabelMode(bank->personaPanel, 0);
         }
         break;
-    case 29: {
+    case FCL_SPREAD_STATE_EXP_ANIM_START: {
         DatPersonaWork *persona;
         s32 previousExp;
         u32 nextLevelExp;
         s32 targetExp;
         s32 expStep;
-        work->state = 0x1EU;
+        work->state = FCL_SPREAD_STATE_EXP_ANIM;
         persona = datPersonaGetHeroPersonaById(work->resultPersona.id);
         previousExp = datPersonaGetExp(persona);
         nextLevelExp = datPersonaGetExpForNextLevel(persona);
@@ -1134,7 +1135,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
         sdkSndStartStream(0, 0, 0, 0xA);
         /* fall through */
     }
-    case 30: {
+    case FCL_SPREAD_STATE_EXP_ANIM: {
         DatPersonaWork *persona;
         s32 gain, step;
         s32 remaining;
@@ -1143,7 +1144,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
             (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_CROSS)) {
             work->expFrame = 0x2D;
         }
-        bank->flags |= 1;
+        bank->flags |= FCL_COMBINE_MAIN_LEVELUP_ACTIVE;
         persona = datPersonaGetHeroPersonaById(work->resultPersona.id);
         remaining = work->targetExp - datPersonaGetExp(persona);
         step = work->expStep;
@@ -1168,69 +1169,69 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
             psStatusSetFadeInFrames(bank->personaPanel, 0);
             psStatusSetFadeOutFrames(bank->personaPanel, 0);
             func_002755d0(&levelUpScene.param);
-            work->state = 0x1FU;
+            work->state = FCL_SPREAD_STATE_LEVEL_UP_SCENE;
         } else if (work->bonusExp == 0) {
             H_Snd_FUN_0010a0e0(0, 0);
             psStatusSetFadeInFrames(bank->personaPanel, 5);
             psStatusSetFadeOutFrames(bank->personaPanel, 5);
             func_00275520();
             work->brpBaseRequest = NULL;
-            work->state = 0x20U;
+            work->state = FCL_SPREAD_STATE_FADE_OUT;
             nmMesWindowOpenCurrent(bank->message);
             psStatusSetStateON(bank->personaPanel, 0x10);
-            bank->flags &= ~1U;
+            bank->flags &= ~FCL_COMBINE_MAIN_LEVELUP_ACTIVE;
         }
         break;
     }
-    case 31:
+    case FCL_SPREAD_STATE_LEVEL_UP_SCENE:
         if (func_00275670() == 0) {
-            work->state = 0x1DU;
+            work->state = FCL_SPREAD_STATE_EXP_ANIM_START;
         }
         break;
     /* Restore the result scene and dismiss the effect. */
-    case 32:
-        work->state = 0x21U;
+    case FCL_SPREAD_STATE_FADE_OUT:
+        work->state = FCL_SPREAD_STATE_FADE_IN;
         H_Fade_FadeOut();
         H_Fade_SetCustomColor(0xFF, 0xFF, 0xFF);
         H_Fade_SetType(8);
         H_Fade_SetDuration(0xA);
         /* fall through */
-    case 33:
+    case FCL_SPREAD_STATE_FADE_IN:
         if (H_Fade_IsFadeOutDone() != 0) {
             H_Fade_FadeIn();
             H_Fade_SetCustomColor(0xFF, 0xFF, 0xFF);
             H_Fade_SetType(8);
             H_Fade_SetDuration(0x1E);
-            work->state = 0x22U;
+            work->state = FCL_SPREAD_STATE_EFFECT_REVEAL_START;
         }
         break;
-    case 34:
-        work->state = 0x23U;
+    case FCL_SPREAD_STATE_EFFECT_REVEAL_START:
+        work->state = FCL_SPREAD_STATE_EFFECT_REVEAL_WAIT;
         FUN_00417330(work->effectTask, 4);
         /* fall through */
-    case 35:
+    case FCL_SPREAD_STATE_EFFECT_REVEAL_WAIT:
         if (FUN_00417380(work->effectTask) == 0) {
-            work->state = 0x24U;
+            work->state = FCL_SPREAD_STATE_EMERGED_MESSAGE;
         }
         break;
-    case 36:
-        work->state = 0x25U;
+    case FCL_SPREAD_STATE_EMERGED_MESSAGE:
+        work->state = FCL_SPREAD_STATE_EMERGED_MESSAGE_WAIT;
         sprintf(text, sFclFusionNameFormat, gDatPersonaNames[work->resultPersona.id].text);
         nmMesWindowSetCurrentString(0, text);
-        FUN_003c7430(0xB);
+        FUN_003c7430(FCL_COMBINE_MSG_PERSONA_EMERGED);
         /* fall through */
-    case 37:
+    case FCL_SPREAD_STATE_EMERGED_MESSAGE_WAIT:
         if (nmMesWindowCurrentOpenState() == 0) {
-            work->state = 0x26U;
+            work->state = FCL_SPREAD_STATE_EFFECT_END_START;
         }
         break;
-    case 38:
-        work->state = 0x27U;
+    case FCL_SPREAD_STATE_EFFECT_END_START:
+        work->state = FCL_SPREAD_STATE_EFFECT_END_WAIT;
         FUN_00417330(work->effectTask, 5);
         /* fall through */
-    case 39:
+    case FCL_SPREAD_STATE_EFFECT_END_WAIT:
         if (FUN_00417380(work->effectTask) == 0) {
-            work->state = 2U;
+            work->state = FCL_SPREAD_STATE_END;
             {
                 FclCombineMain *owner = FUN_003c5460(gFclCombineContext);
                 owner->selectedSpreadEntry = 0;
@@ -1261,7 +1262,7 @@ void fclCombineBuildEffectSummary(FclCombineSpreadWork* work, FclCombineSummary*
 
     K_ASSERT(out != 0, 0x82f);
     memset(out, 0, 0x18);
-    if ((work->flags & 2) != 0) {
+    if ((work->flags & FCL_SESSION_ACCIDENT) != 0) {
         out->flags |= 1;
     }
     out->spread = (s16)work->spread;
@@ -1280,11 +1281,11 @@ NmNode* fclCombineHelpNodeStart(FclCombineMain* owner)
     NmNode* node;
 
     desc = sFclCombineHelpNodeDesc;
-    node = FUN_003c5240(gFclCombineContext, 4, &desc, 0, 2);
+    node = FUN_003c5240(gFclCombineContext, FCL_NODE_HELP, &desc, 0, 2);
     if (owner != 0) {
-        owner->nodes[3] = node;
+        owner->nodes[FCL_NODE_HELP - 1] = node;
     }
-    fclCombinePlayScreenPanel(FUN_003c5460(gFclCombineContext), 7, 0);
+    fclCombinePlayScreenPanel(FUN_003c5460(gFclCombineContext), 7, FCL_PANEL_ENTER);
     return node;
 }
 
@@ -1294,14 +1295,14 @@ s32 fclCombineHelpNodeTakeResult(FclCombineMain* owner)
     NmNode* task;
     s32* work;
 
-    task = owner->nodes[3];
+    task = owner->nodes[FCL_NODE_HELP - 1];
     if (task == 0 || task->obj == 0) {
         return -1;
     }
     if ((nmNodeObject(task)->flags & 8) != 0) {
         work = (s32*)FUN_003c5470(task);
-        owner->nodes[3] = 0;
-        fclCombinePlayScreenPanel(FUN_003c5460(gFclCombineContext), 7, 1);
+        owner->nodes[FCL_NODE_HELP - 1] = 0;
+        fclCombinePlayScreenPanel(FUN_003c5460(gFclCombineContext), 7, FCL_PANEL_EXIT);
         return *work;
     }
     return -1;
@@ -1326,7 +1327,7 @@ s32 fclCombineHelpNodeDestroy(NmContext* ctx, NmNode* node)
 
     work = (FclResultNodeWork*)FUN_003c5470(node);
     fclRowMenuDestroy(work->task);
-    fclCombinePlayScreenPanel(FUN_003c5460(gFclCombineContext), 0, 1);
+    fclCombinePlayScreenPanel(FUN_003c5460(gFclCombineContext), 0, FCL_PANEL_EXIT);
     return 0;
 }
 
@@ -1358,7 +1359,7 @@ NmCallback fclCombineHelpNodeUpdate(NmContext *context, NmNode *node)
         printf(sFclFieldVisibleText);
         H_Dbprt_FmtLog(sFclFieldVisibleLog);
         work->flags = 0;
-        fclCombinePlayScreenPanel(bank, 1, 1);
+        fclCombinePlayScreenPanel(bank, 1, FCL_PANEL_EXIT);
         break;
     case 1:
         work->flags = 3;
@@ -1371,7 +1372,7 @@ NmCallback fclCombineHelpNodeUpdate(NmContext *context, NmNode *node)
         if (fclPanelStreamIsSettled(work->task->result) == 0) {
             break;
         }
-        fclCombinePlayScreenPanel(bank, 1, 0);
+        fclCombinePlayScreenPanel(bank, 1, FCL_PANEL_ENTER);
         work->flags = 4;
         FUN_003c6ec0(owner);
         /* fall through */
@@ -1380,8 +1381,8 @@ NmCallback fclCombineHelpNodeUpdate(NmContext *context, NmNode *node)
             sdkSndStartStream(0, 0, 0, 1);
             FUN_003c6ea0(owner);
             work->flags = 5;
-            fclCombinePlayScreenPanel(bank, 1, 1);
-            fclCombinePlayScreenPanel(FUN_003c5460(gFclCombineContext), 7, 1);
+            fclCombinePlayScreenPanel(bank, 1, FCL_PANEL_EXIT);
+            fclCombinePlayScreenPanel(FUN_003c5460(gFclCombineContext), 7, FCL_PANEL_EXIT);
             FUN_0040c650(work->task);
         } else if (FUN_003c6c80(owner) != 0) {
             sdkSndStartStream(0, 0, 0, 2);
@@ -1404,7 +1405,7 @@ NmCallback fclCombineHelpNodeUpdate(NmContext *context, NmNode *node)
         if (nmMesWindowCurrentOpenState() == 0) {
             nmMesWindowReleaseCurrent();
             work->flags = 3;
-            fclCombinePlayScreenPanel(FUN_003c5460(gFclCombineContext), 7, 0);
+            fclCombinePlayScreenPanel(FUN_003c5460(gFclCombineContext), 7, FCL_PANEL_ENTER);
             FUN_0040c6a0(work->task);
         }
         break;
@@ -2023,7 +2024,7 @@ s32 fclCombine003d5420(int unused)
     task = 0;
     owner = (FclCombineMain*)FUN_003c5460(gFclCombineContext);
     if (owner != 0) {
-        task = owner->nodes[4];
+        task = owner->nodes[FCL_NODE_TITLE - 1];
     }
     if (task == 0) {
         return 0;
@@ -2043,7 +2044,7 @@ s32 fclCombine003d54a0(int unused)
     task = 0;
     owner = (FclCombineMain*)FUN_003c5460(gFclCombineContext);
     if (owner != 0) {
-        task = owner->nodes[4];
+        task = owner->nodes[FCL_NODE_TITLE - 1];
     }
     if (task == 0) {
         return 1;

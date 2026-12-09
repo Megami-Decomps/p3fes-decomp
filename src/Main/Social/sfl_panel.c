@@ -7,6 +7,7 @@
 #include "Main/Battle/Panel/bp_tex.h"
 #include "Main/Social/sfl_panel.h"
 #include "h_snd.h"
+#include "Main/Social/sfl_ids.h"
 
 /* This owner begins at 0x0023D7A0; 0x0023F480 switches to bi_main.c/DAT_007CE31C. */
 
@@ -28,7 +29,7 @@ void func_0023d7f0(void)
     SflPanelWork* work;
     K_ASSERT(gSflPanelWork != NULL, 0x7f);
     work = gSflPanelWork;
-    work->mode = 3;
+    work->mode = SFL_PANEL_MODE_IDLE;
     K_ASSERT(~work->flags & 1, 0x9c);
     work->flags |= 1;
 }
@@ -57,21 +58,21 @@ void sflPanelUpdate(void)
     K_ASSERT(work->flags & 1, 0xb2);
 
     switch (work->mode) {
-    case 0:
+    case SFL_PANEL_MODE_OPENING:
         if (work->frame < 0x32) {
             work->frame++;
         } else {
             work->flags &= 0xfffffffd;
         }
         break;
-    case 1:
+    case SFL_PANEL_MODE_GLOW_A:
         if (work->frame < 0x1e) {
             work->frame++;
         } else {
             work->flags &= 0xfffffffd;
         }
         break;
-    case 2:
+    case SFL_PANEL_MODE_GLOW_B:
         if (work->frame < 0x1e) {
             work->frame++;
         } else {
@@ -83,7 +84,7 @@ void sflPanelUpdate(void)
     scale = 200.0f;
 
     switch (work->mode) {
-    case 0:
+    case SFL_PANEL_MODE_OPENING:
         if (work->frame < 0x32) {
             t = (float)(work->frame + 1) / 50.0f;
             t = t * scale - t * (t * 100.0f) - 100.0f;
@@ -399,7 +400,7 @@ void sflPanelDraw(void)
     RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
 
     switch (work->mode) {
-    case 0: {
+    case SFL_PANEL_MODE_OPENING: {
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflResGetBaseRaster(0));
@@ -410,8 +411,8 @@ void sflPanelDraw(void)
         RwIm2DRenderTriangle(work->secondary.vertices, 4, 0, 2, 3);
         break;
     }
-    case 1:
-    case 2:
+    case SFL_PANEL_MODE_GLOW_A:
+    case SFL_PANEL_MODE_GLOW_B:
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
@@ -425,10 +426,10 @@ void sflPanelDraw(void)
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
 
         switch (work->mode) {
-        case 1:
+        case SFL_PANEL_MODE_GLOW_A:
             texture = sflResGetEffectRaster(1);
             break;
-        case 2:
+        case SFL_PANEL_MODE_GLOW_B:
             texture = sflResGetEffectRaster(2);
             break;
         }
@@ -494,7 +495,7 @@ void func_0023ee50(void)
     func_0021eb80(&work->base, uv);
 
     work->frame = 0;
-    work->mode = 0;
+    work->mode = SFL_PANEL_MODE_OPENING;
     work->flags |= 2;
     work->slot = selection;
     func_0023dac0();
@@ -564,7 +565,7 @@ void func_0023f010(void)
     }
 
     work->frame = 0;
-    work->mode = 1;
+    work->mode = SFL_PANEL_MODE_GLOW_A;
     work->flags |= 2;
     func_0023dac0();
 }
@@ -622,7 +623,7 @@ void func_0023f1d0(void)
     }
 
     work->frame = 0;
-    work->mode = 2;
+    work->mode = SFL_PANEL_MODE_GLOW_B;
     work->flags |= 2;
     func_0023dac0();
 }

@@ -6,6 +6,7 @@
 #include "pcId.h"
 #include "Main/Social/sfl_suit.h"
 #include "g_flags.h"
+#include "Main/Social/sfl_ids.h"
 extern void func_0020c590(void* panel, u16 id);
 #include "Main/Battle/Result/br_root.h"
 #include "Main/Battle/Result/br_card.h"
@@ -140,10 +141,10 @@ void brRewardStart(void)
         for (i = 0; i < work->entryCount; i++) {
             entry = &work->entries[i];
             switch (entry->header.type) {
-            case 0:
+            case SFL_CARD_PERSONA:
                 gcResRequestPersonaCardTexture(entry->header.data.card.id);
                 break;
-            case 1:
+            case SFL_CARD_SUIT:
                 gcResRequestSuitCardTexture(entry->header.data.blank.majorId,
                               entry->header.data.blank.minorId);
                 break;
@@ -496,11 +497,11 @@ void func_001f6630(void)
         for (i = 0; i < work->entryCount; i++) {
             entry = &work->entries[i];
             switch (entry->header.type) {
-            case 0:
+            case SFL_CARD_PERSONA:
                 sflDataSetupLayoutPanel(&entry->panel);
                 func_0020c590(&entry->panel, entry->header.data.card.id);
                 break;
-            case 1:
+            case SFL_CARD_SUIT:
                 sflDataSetupFramePanel(&entry->panel);
                 func_0020c5f0(&entry->panel, entry->header.data.blank.majorId, entry->header.data.blank.minorId);
                 break;
@@ -650,12 +651,12 @@ void brRewardRegisterEntry(const SflResultEntryHeader *header)
     }
 
     switch (header->type) {
-    case 0:
+    case SFL_CARD_PERSONA:
         K_ASSERT(work->personaCount < 8, 0x355);
         work->personaIndices[work->personaCount] = work->entryCount;
         work->personaCount++;
         break;
-    case 1:
+    case SFL_CARD_SUIT:
         K_ASSERT(work->nonPersonaCount < 8, 0x35a);
         work->nonPersonaIndices[work->nonPersonaCount] = work->entryCount;
         work->nonPersonaCount++;
@@ -1865,10 +1866,10 @@ void sflResult001f98d0(void)
             for (i = 0; i < work->entryCount; i++) {
                 SflResultEntry* entry = &work->entries[i];
                 switch (entry->header.type) {
-                case 0:
+                case SFL_CARD_PERSONA:
                     gcResReleasePersonaCardTexture(entry->header.data.card.id);
                     break;
-                case 1:
+                case SFL_CARD_SUIT:
                     gcResReleaseSuitCardTexture(entry->header.data.blank.majorId,
                                   entry->header.data.blank.minorId);
                     break;

@@ -1137,7 +1137,7 @@ void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha)
         case CALENDAR_TIME_EVENING:
             frame = 0x21;
             break;
-        case CALENDAR_TIME_NULL:
+        case CALENDAR_TIME_SOUCHOU:
         case CALENDAR_TIME_LATE_NIGHT:
             frame = 0x22;
             break;

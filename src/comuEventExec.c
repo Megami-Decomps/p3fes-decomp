@@ -9,6 +9,7 @@
 #include "Main/datSocialLink.h"
 #include "Main/g_data.h"
 #include "pcId.h"
+#include "comuSasoiData.h"
 typedef u32 undefined3;
 typedef u32 int3;
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
@@ -66,7 +67,7 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
     step = record->step;
     switch (record->state)
     {
-    case 0:
+    case COMU_EVENT_STATE_START:
         datSetActiveSocialLink(record->comuId);
         FUN_001727e0();
         socialLink = record->comuId;
@@ -79,114 +80,114 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
             datSetFlag(FLG_COMU_NEGLECTED, 0);
         }
         record->step = 0;
-        record->state = 1;
+        record->state = COMU_EVENT_STATE_PICK_STEP;
         break;
-    case 1:
+    case COMU_EVENT_STATE_PICK_STEP:
         switch (record->kind)
         {
-        case 0:
+        case COMU_EVENT_HANGOUT:
             if (step < 4)
             {
-                record->state = 2;
+                record->state = COMU_EVENT_STATE_RUN_STEP;
             }
             else
             {
-                record->state = 3;
+                record->state = COMU_EVENT_STATE_DONE;
             }
             break;
-        case 1:
+        case COMU_EVENT_RANKUP:
             if (step < 4)
             {
                 if (step == 0)
                 {
                     FUN_001725a0(record->comuId);
                 }
-                record->state = 2;
+                record->state = COMU_EVENT_STATE_RUN_STEP;
             }
             else
             {
-                record->state = 3;
+                record->state = COMU_EVENT_STATE_DONE;
             }
             break;
-        case 2:
+        case COMU_EVENT_RANKUP_RECORD:
             if (step < 4)
             {
-                record->state = 2;
+                record->state = COMU_EVENT_STATE_RUN_STEP;
             }
             else
             {
-                record->state = 3;
+                record->state = COMU_EVENT_STATE_DONE;
             }
             break;
-        case 3:
+        case COMU_EVENT_REVERSED:
             if (step < 4)
             {
-                record->state = 2;
+                record->state = COMU_EVENT_STATE_RUN_STEP;
             }
             else
             {
-                record->state = 3;
+                record->state = COMU_EVENT_STATE_DONE;
             }
             break;
-        case 4:
+        case COMU_EVENT_BROKEN:
             if (step < 4)
             {
-                record->state = 2;
+                record->state = COMU_EVENT_STATE_RUN_STEP;
             }
             else
             {
-                record->state = 3;
+                record->state = COMU_EVENT_STATE_DONE;
             }
             break;
-        case 5:
+        case COMU_EVENT_MAX_RANK:
             if (step < 4)
             {
-                record->state = 2;
+                record->state = COMU_EVENT_STATE_RUN_STEP;
             }
             else
             {
-                record->state = 3;
+                record->state = COMU_EVENT_STATE_DONE;
             }
             break;
-        case 6:
+        case COMU_EVENT_ROMANCE_STATUS:
             if (step < 4)
             {
-                record->state = 2;
+                record->state = COMU_EVENT_STATE_RUN_STEP;
             }
             else
             {
-                record->state = 3;
+                record->state = COMU_EVENT_STATE_DONE;
             }
             break;
-        case 7:
+        case COMU_EVENT_INVITATION:
             if (step < 4)
             {
-                record->state = 2;
+                record->state = COMU_EVENT_STATE_RUN_STEP;
             }
             else
             {
-                record->state = 3;
+                record->state = COMU_EVENT_STATE_DONE;
             }
             break;
         default:
             K_Assert(__FILE__, 0xfb);
             break;
         }
-        if (record->state == 2)
+        if (record->state == COMU_EVENT_STATE_RUN_STEP)
         {
             *answerCount = record->step + 1;
-            datSetFlag(0xa14, 0);
-            datSetFlag(0xa15, 0);
-            datSetFlag(0xa16, 0);
-            datSetFlag(0xa17, 0);
+            datSetFlag(FLG_COMU_REQ_REVERSE_LINK, 0);
+            datSetFlag(FLG_COMU_REQ_REPAIR_LINK, 0);
+            datSetFlag(FLG_COMU_REQ_BREAK_LINK, 0);
+            datSetFlag(FLG_COMU_REQ_MEND_LINK, 0);
         }
         break;
-    case 2:
+    case COMU_EVENT_STATE_RUN_STEP:
         if (allowAnswers != 0)
         {
             switch (record->kind)
             {
-            case 0:
+            case COMU_EVENT_HANGOUT:
                 switch (step)
                 {
                 case 0:
@@ -249,7 +250,7 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
                     break;
                 }
                 break;
-            case 1:
+            case COMU_EVENT_RANKUP:
                 switch (step)
                 {
                 case 0:
@@ -310,22 +311,22 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
                     break;
                 }
                 break;
-            case 2:
+            case COMU_EVENT_RANKUP_RECORD:
                 record->step = 4;
                 break;
-            case 3:
+            case COMU_EVENT_REVERSED:
                 record->step = 4;
                 break;
-            case 4:
+            case COMU_EVENT_BROKEN:
                 record->step = 4;
                 break;
-            case 5:
+            case COMU_EVENT_MAX_RANK:
                 record->step = 4;
                 break;
-            case 6:
+            case COMU_EVENT_ROMANCE_STATUS:
                 record->step = 4;
                 break;
-            case 7:
+            case COMU_EVENT_INVITATION:
                 switch (step)
                 {
                 case 0:
@@ -351,20 +352,20 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
                 K_Assert(__FILE__, 0x1aa);
                 break;
             }
-            record->state = 1;
-            if (datIsFlagSet(0xa14) == 1)
+            record->state = COMU_EVENT_STATE_PICK_STEP;
+            if (datIsFlagSet(FLG_COMU_REQ_REVERSE_LINK) == 1)
             {
                 datSetSocialLinkReversedFlag(datGetActiveSocialLink(), 1);
             }
-            if (datIsFlagSet(0xa15) == 1)
+            if (datIsFlagSet(FLG_COMU_REQ_REPAIR_LINK) == 1)
             {
                 datSetSocialLinkReversedFlag(datGetActiveSocialLink(), 0);
             }
-            if (datIsFlagSet(0xa16) == 1)
+            if (datIsFlagSet(FLG_COMU_REQ_BREAK_LINK) == 1)
             {
                 FUN_00172200(datGetActiveSocialLink(), 1);
             }
-            if (datIsFlagSet(0xa17) == 1)
+            if (datIsFlagSet(FLG_COMU_REQ_MEND_LINK) == 1)
             {
                 FUN_00172200(datGetActiveSocialLink(), 0);
             }
@@ -386,30 +387,30 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
             }
         }
         break;
-    case 3:
+    case COMU_EVENT_STATE_DONE:
         switch (record->kind)
         {
-        case 0:
+        case COMU_EVENT_HANGOUT:
             func_0016e670(record->comuId);
             datResetSocialLinkDaysToReverse(record->comuId);
             break;
-        case 1:
-            datClearFlag(record->comuId + 0x960);
+        case COMU_EVENT_RANKUP:
+            datClearFlag(FLG_COMU_INVITED_BASE + record->comuId);
             datClearFlag(record->comuId + 0x990);
             datResetSocialLinkDaysToReverse(record->comuId);
             break;
-        case 2:
+        case COMU_EVENT_RANKUP_RECORD:
             datResetSocialLinkDaysToReverse(record->comuId);
             break;
-        case 3:
-        case 4:
-        case 6:
+        case COMU_EVENT_REVERSED:
+        case COMU_EVENT_BROKEN:
+        case COMU_EVENT_ROMANCE_STATUS:
             break;
-        case 5:
+        case COMU_EVENT_MAX_RANK:
             datResetSocialLinkDaysToReverse(record->comuId);
             break;
-        case 7:
-            datSetFlagOn(record->comuId + 0x960);
+        case COMU_EVENT_INVITATION:
+            datSetFlagOn(FLG_COMU_INVITED_BASE + record->comuId);
             datResetSocialLinkDaysToReverse(record->comuId);
             break;
         default:
@@ -418,9 +419,9 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
         }
         switch (record->kind)
         {
-        case 0:
-        case 1:
-        case 7:
+        case COMU_EVENT_HANGOUT:
+        case COMU_EVENT_RANKUP:
+        case COMU_EVENT_INVITATION:
             if (FUN_00172a50(record->comuId) == 1)
             {
                 FUN_00172ab0(record->comuId);
@@ -433,16 +434,16 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
         FUN_00172860();
         switch (record->kind)
         {
-        case 0:
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-        case 5:
-        case 6:
+        case COMU_EVENT_HANGOUT:
+        case COMU_EVENT_RANKUP:
+        case COMU_EVENT_RANKUP_RECORD:
+        case COMU_EVENT_REVERSED:
+        case COMU_EVENT_BROKEN:
+        case COMU_EVENT_MAX_RANK:
+        case COMU_EVENT_ROMANCE_STATUS:
             FUN_00172890();
             break;
-        case 7:
+        case COMU_EVENT_INVITATION:
             FUN_00172ae0();
             break;
         default:

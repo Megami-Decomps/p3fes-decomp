@@ -2335,7 +2335,7 @@ void datSetDaysSinceApr5(s16 daysSinceApr5)
     {
         FUN_00172890(); 
         FUN_00172e10();
-        datSetFlag(2444, false);
+        datSetFlag(FLG_COMU_MORNING_CLASS_DONE, false);
     }
 
     gGlobalWork.calendarWork.daysSinceApr5 = daysSinceApr5;

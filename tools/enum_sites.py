@@ -253,6 +253,35 @@ def load_families():
     f["element"] = Family("element", {k: v for k, v in parse_enum("include/GameIds/elementIds.h", "ElementId").items()
                                       if v >= 0 and not k.startswith("ELEMENT_AFF")}, "GameIds/elementIds.h",
                                bounds={0x13: "ELEMENT_COUNT"})
+    SFL = "Main/Social/sfl_ids.h"
+    f["sflcardtype"] = Family("sflcardtype", parse_enum("include/" + SFL, "SflCardType"), SFL, zero_ok=True)
+    f["sflcardstate"] = Family("sflcardstate", parse_enum("include/" + SFL, "SflCardState"), SFL, zero_ok=True)
+    f["sflpanelmode"] = Family("sflpanelmode", parse_enum("include/" + SFL, "SflPanelMode"), SFL, zero_ok=True)
+    f["sflgroundmode"] = Family("sflgroundmode", parse_enum("include/" + SFL, "SflGroundMode"), SFL, zero_ok=True)
+    f["comukind"] = Family("comukind", parse_enum("include/comuSasoiData.h", "ComuEventKind"), "comuSasoiData.h", zero_ok=True)
+    f["comustate"] = Family("comustate", parse_enum("include/comuSasoiData.h", "ComuEventState"), "comuSasoiData.h", zero_ok=True)
+    f["aigesstate"] = Family("aigesstate", parse_enum("include/datCalendar.h", "CalendarAigesState"), "datCalendar.h", zero_ok=True)
+    f["calcond"] = Family("calcond", parse_enum("include/datCalendarCondition.h", "CalendarCondition"), "datCalendarCondition.h", zero_ok=True)
+    f["moonphase"] = Family("moonphase", parse_enum("include/datCalendar.h", "MoonPhases"), "datCalendar.h",
+                            bounds={15: "MOON_PHASE_WANING_GIBBOUS_1"})
+    f["hpad"] = Family("hpad", {"HPAD_BTN_L2": 0x1, "HPAD_BTN_R2": 0x2, "HPAD_BTN_L1": 0x4, "HPAD_BTN_R1": 0x8, "HPAD_BTN_TRIANGLE": 0x10,
+                                "HPAD_BTN_CIRCLE": 0x20, "HPAD_BTN_CROSS": 0x40, "HPAD_BTN_SQUARE": 0x80, "HPAD_BTN_SELECT": 0x100,
+                                "HPAD_BTN_START": 0x800, "HPAD_BTN_UP": 0x1000, "HPAD_BTN_RIGHT": 0x2000, "HPAD_BTN_DOWN": 0x4000,
+                                "HPAD_BTN_LEFT": 0x8000}, "h_pad.h")
+    FCL = "Event/Fcl/fclCombineIds.h"
+    f["fclmsg"] = Family("fclmsg", parse_enum("include/" + FCL, "FclCombineMessage"), FCL, zero_ok=True)
+    f["fclspread"] = Family("fclspread", parse_enum("include/" + FCL, "FclCombineSpread"), FCL, zero_ok=True,
+                            bounds={2: "FCL_SPREAD_CROSS", 5: "FCL_SPREAD_COUNT"})
+    f["fclmenu"] = Family("fclmenu", parse_enum("include/" + FCL, "FclCombineMenuEntry"), FCL, zero_ok=True)
+    f["fclfuse"] = Family("fclfuse", parse_enum("include/" + FCL, "FclCombineFuseResult"), FCL, zero_ok=True)
+    f["fclnode"] = Family("fclnode", parse_enum("include/" + FCL, "FclCombineNodeKind"), FCL)
+    f["fclpanel"] = Family("fclpanel", parse_enum("include/" + FCL, "FclPanelPhase"), FCL, zero_ok=True)
+    f["fclnodephase"] = Family("fclnodephase", parse_enum("include/" + FCL, "FclPanelNodePhase"), FCL, zero_ok=True)
+    f["fclspreadstate"] = Family("fclspreadstate", parse_enum("include/" + FCL, "FclCombineSpreadState"), FCL)
+    f["fclstate"] = Family("fclstate", parse_enum("include/" + FCL, "FclCombineState"), FCL)
+    for fname, prefix in (("fcllist", "FCL_LIST_"), ("fclconfirm", "FCL_CONFIRM_"), ("fclmain", "FCL_COMBINE_MAIN_"),
+                          ("fclresult", "FCL_RESULT_"), ("fclsession", "FCL_SESSION_")):
+        f[fname] = Family(fname, parse_defines("include/" + FCL, prefix), FCL)
     return f
 
 
@@ -492,6 +521,179 @@ rule("flag-call", "call", "flag",
      calls=[("datGetFlag", 0), ("datSetFlag", 0), ("datSetFlagOn", 0), ("datClearFlag", 0), ("datIsFlagSet", 0),
             ("datCalcFlagClear", 0)])
 
+# ---- the Velvet Room fusion screen (include/Event/Fcl/fclCombineIds.h; enums-3, from the w2-fclcomb proposals and their review)
+FCL_FILES = r"^src/Event/Fcl/(fclCombine|fclCombineList|fclCombineMisc|fclBankManager)\.c$"
+rule("fclmsg-call", "call", "fclmsg",
+     "FUN_003c7430(recordIndex) / FUN_003c74e0(recordIndex) open message record N of the screen's message file (nmCmdList.c: itfMesMngRequestMessage(handle, "
+     "recordIndex)); in the fusion units that file is msg_combine.bmd (FACILITY/FCL_COMBINE.PAK, loaded by fclCombineLoadNodeUpdate), whose records the "
+     "decoded text and the call sites agree on (w2rev-fclcomb checked 19 id groups against them)",
+     calls=[("FUN_003c7430", 0), ("FUN_003c74e0", 0)], files=FCL_FILES)
+rule("fclmsg-notice", "assign", "fclmsg",
+     "the `notice` local of fclCombineUpdateSequence holds the greeting record shown when a special recipe is complete and goes to FUN_003c7430(notice)",
+     names=["notice"], func="fclCombineUpdateSequence", files=FCL_FILES, min_value=1)
+rule("fclspread-call", "call", "fclspread",
+     "spread (ingredient count - 2) argument of the fusion functions: fclCombineFuseSpecial(persona, spread, ...), fclCombineFuse / fclCombineBuildResult(.., kind, ..) "
+     "index counts[] = {2, 3, 4, 5, 6}, sFclRecipeSets[spread] and the list constructors",
+     calls=[("fclCombineFuseSpecial", 1), ("fclCombineFuse", 1), ("fclCombineBuildResult", 1), ("fclCombineHasUnlockedRecipe", 1),
+            ("fclCombineHasCompleteRecipe", 1), ("fclCombineGetSpreadName", 0), ("fclCombineGetRecipeCount", 0),
+            ("fclCombineListCreateIngredientList", 1), ("fclCombineListCreateRecipeList", 1)], files=FCL_FILES)
+rule("fclspread-cmp", "cmp", "fclspread",
+     "a `spread` (FclList::spread, FclCombineSpreadWork::spread, FclCombineMain::spread, a parameter named spread) or the `kind` of fclCombineFuse / "
+     "fclCombineBuildResult compared with a fusion kind or switched on (the picker constructors' case labels)",
+     names=["spread", "kind"], files=FCL_FILES, func=r"fclCombine\w+|FUN_003d\w+")
+rule("fclspread-bound", "bound", "fclspread",
+     "`spread >= 2` = the recipe-picker kinds (Cross and up); `spread >= 5` / `< 5` = the end of sFclRecipeSets[5] (K_Assert in fclCombineFuseSpecial, counts[5])",
+     names=["spread", "kind"], files=FCL_FILES, func=r"fclCombine\w+|FUN_003d\w+")
+rule("fclspread-assign", "assign", "fclspread",
+     "the loop `for (spread = 2; spread < 5; ...)` of fclCombineUpdateSequence asks fclCombineHasCompleteRecipe for the multi-Persona kinds (Cross .. Hexagon, "
+     "unlocked by FLG_FUSION_MULTI_UNLOCKED)", names=["spread"], files=FCL_FILES, func="fclCombineUpdateSequence")
+rule("fclmenu-switch", "cmp", "fclmenu",
+     "fclCombineUpdateSequence's `switch (option)` over fclCombineRootNodeTakeResult: the ROOT node's result is the menu entry (retail labels NORMAL, TRIPLE, CROSS, "
+     "PENTAGON, HEXAGON, TALK, EXIT in fclCombineRootListNodeInit; entry id - 1); EXIT ends the screen, TALK opens the HELP node",
+     names=["option"], files=FCL_FILES, func="fclCombineUpdateSequence")
+rule("fclfuse-ret", "ret", "fclfuse",
+     "return values of fclCombineFuseNormal / fclCombineFuseTriangle / fclCombineFuse (their header comments: 2 special / 1 ordinary / 0 impossible; "
+     "fclCombineBuildResult tests == 2 for the special-recipe flag)", files=FCL_FILES, func="fclCombineFuseNormal|fclCombineFuseTriangle|fclCombineFuse")
+rule("fclfuse-cmp", "cmp", "fclfuse", "the result of fclCombineFuse held in `result` / `kindResult`",
+     names=["result", "kindResult"], files=FCL_FILES, func="fclCombineFuse|fclCombineBuildResult")
+rule("fclfuse-assign", "assign", "fclfuse", "fclCombineFuse's default branch stores 2 after a special recipe matched",
+     names=["result"], files=FCL_FILES, func="fclCombineFuse")
+rule("fclnode-call", "call", "fclnode",
+     "id argument of FUN_003c5240(gFclCombineContext, id, desc, ...) creates the node whose pointer is stored in FclCombineMain::nodes[id - 1] (the five node "
+     "descriptors read from the ELF: LOAD 0x6a4620, ROOT 0x6a46b0, SPREAD 0x6a4870, HELP 0x6a48a0)",
+     calls=[("FUN_003c5240", 1)], files=FCL_FILES, argpat={0: r"gFclCombineContext"})
+rule("fclpanel-call", "call", "fclpanel",
+     "phase argument (0 start record, 1 end record) of fclCombineListStartPanel / fclCombinePlayScreenPanel / fclCombineListPlayPanelGroup: the second "
+     "index of the preset tables 006a43e0 / 006a6b20 and the 22- / 8- / 4-panel tables (checked in fclPanelStreamStartPanel's start / end motions)",
+     calls=[("fclCombineListStartPanel", 2), ("fclCombinePlayScreenPanel", 2), ("fclCombineListPlayPanelGroup", 2)], files=FCL_FILES)
+rule("fclpanel-cmp", "cmp", "fclpanel",
+     "`phase == 0` / `== 1` of fclCombinePlayScreenPanel / fclCombineListPlayPanelGroup: the same column",
+     names=["phase"], files=FCL_FILES, func="fclCombinePlayScreenPanel|fclCombineListPlayPanelGroup")
+rule("fclnodephase-cmp", "cmp", "fclnodephase",
+     "FclPanelNode::phase: the switch of fclPanelStreamStepNode (fresh, delay, move start, move running, done)",
+     names=["phase"], recv=r"(node|payload)(->|\.)$", files=r"^src/Event/Fcl/fclCombineList\.c$")
+rule("fclnodephase-assign", "assign", "fclnodephase", "the stores to FclPanelNode::phase of the panel starters and of fclPanelStreamStepNode",
+     names=["phase"], recv=r"(node|payload)(->|\.)$", files=r"^src/Event/Fcl/fclCombineList\.c$")
+rule("fclspreadstate-cmp", "cmp", "fclspreadstate",
+     "FclCombineSpreadWork::state: the switch of fclCombineSpreadNodeUpdate (the session's state graph, read against the code; w2rev-fclcomb)",
+     names=["state"], recv=r"work(->|\.)$", files=r"^src/Event/Fcl/fclCombine\.c$", func="fclCombineSpreadNodeUpdate", usuffix=True)
+rule("fclspreadstate-assign", "assign", "fclspreadstate", "the stores to the same state word (a `4U` literal is the state 4)",
+     names=["state"], recv=r"work(->|\.)$", files=r"^src/Event/Fcl/fclCombine\.c$", func="fclCombineSpreadNodeUpdate", usuffix=True)
+rule("fclstate-cmp", "cmp", "fclstate",
+     "FclCombineMain::state: the switch of fclCombineUpdateSequence (the whole fusion screen)",
+     names=["state"], recv=r"work(->|\.)$", files=r"^src/Event/Fcl/fclBankManager\.c$", func="fclCombineUpdateSequence", usuffix=True)
+rule("fclstate-assign", "assign", "fclstate", "the stores to the same state word",
+     names=["state"], recv=r"work(->|\.)$", files=r"^src/Event/Fcl/fclBankManager\.c$", func="fclCombineUpdateSequence", usuffix=True)
+FCL_LIST_FUNCS = (r"fclCombineListUpdateIngredientList|fclCombineListUpdateRecipeList|fclCombineListShowDetail|fclCombineListPollDetailClose|"
+                  r"fclCombineListRefreshDetail|fclCombineListDrawPanel|fclCombineListDrawRowPanel|fclCombineListDrawCallback|"
+                  r"fclCombineListRecipeDrawCallback|fclCombineListItemCallback|fclCombineList003dcfb0")
+rule("fcllist-bits", "flagbits", "fcllist",
+     "FclList::flags in the picker's functions (the bit meanings are read from the code of fclCombineList.c; the w2 fields review lists them)",
+     recv=r"(work|list)->$", files=r"^src/Event/Fcl/fclCombineList\.c$", func=FCL_LIST_FUNCS)
+rule("fcllist-bits-deck", "flagbits", "fcllist", "the session's picker flags read through `work->deck->flags` in fclCombineSpreadNodeUpdate",
+     recv=r"deck->$", files=r"^src/Event/Fcl/fclCombine\.c$", func="fclCombineSpreadNodeUpdate")
+rule("fclconfirm-bits", "flagbits", "fclconfirm",
+     "FclSelection::flags (the Yes / No confirmation after a pick): active, Yes given, level notice shown, owned notice shown",
+     recv=r"selection->$", files=r"^src/Event/Fcl/fclCombineList\.c$", func="fclCombineConfirmInit|fclCombineConfirmUpdate|fclCombineConfirmRefresh")
+rule("fclresult-bits", "flagbits", "fclresult",
+     "FclCombineResult::flags: fclCombineBuildResult sets 4 for a special recipe and 2 when the result's level is above the hero's; the picker and the "
+     "confirm check read them (bits 8 / 0x10 are tested but never set in the units and stay numbers)",
+     recv=r"fusion\.$", files=r"^src/Event/Fcl/fclCombineList\.c$", func="fclCombineConfirmUpdate|fclCombineListUpdateIngredientList")
+rule("fclresult-bits-build", "flagbits", "fclresult", "the stores of fclCombineBuildResult",
+     recv=r"result->$", files=r"^src/Event/Fcl/fclCombineMisc\.c$", func="fclCombineBuildResult")
+rule("fclmain-bits", "flagbits", "fclmain",
+     "FclCombineMain::flags: the fclCombineUpdateDrawTask / fclCombineDrawScreenPanel pair and fclCombineUpdateSequence's per-frame FUN_003c7b90 test",
+     recv=r"work->$", files=r"^src/Event/Fcl/fclBankManager\.c$", func="fclCombineUpdateDrawTask|fclCombineDrawScreenPanel|fclCombineUpdateSequence")
+rule("fclmain-bits-levelup", "flagbits", "fclmain", "the session sets bit 1 while the EXP award pages run and clears it after",
+     recv=r"bank->$", files=r"^src/Event/Fcl/fclCombine\.c$", func="fclCombineSpreadNodeUpdate")
+rule("fclsession-bits", "flagbits", "fclsession",
+     "FclCombineSpreadWork::flags: 2 = the picker's result was replaced by an accident (copied from picker flag 0x40, selects message 14), 4 = Wild Card "
+     "(message 15)", recv=r"work->$", files=r"^src/Event/Fcl/fclCombine\.c$", func="fclCombineSpreadNodeUpdate|fclCombineBuildEffectSummary")
+
+
+# ---- the calendar (include/datCalendar.h; enums-3, from the w3-cal proposals and their review)
+CAL_FILE = r"^src/datCalendar\.c$"
+rule("hpad-debug", "mask", "hpad",
+     "the calendar's debug date browser and the Answer's sequence browser read the pad's edge words: masks are the SCE pad bits of h_pad.h "
+     "(0x8000 left, 0x2000 right, 0x1000 up, 0x4000 down, 0x4 L1, 0x8 R1, 0x1 L2, 0x2 R2, 0x40 cross); day -/+ 1 on left / right, week on up / down, time "
+     "slot on L1 / R1, month on L2 / R2, cross confirms",
+     ands=["padState", "debugPad", "justPressed", "justReleased"], files=CAL_FILE)
+rule("caltime-draw", "cmp", "caltime",
+     "`time` of the date HUD draw functions and `selection` of func_00186a40 / func_00186bd0 are the CalendarTime slot (their callers pass the HUD's time, "
+     "work->selectedValue, a CalendarTime); the switch cases 0..8 pick one sprite per slot, slots 0 and 7 share the Late Night sprite",
+     names=["time", "selection"], files=CAL_FILE,
+     func="clndDrawTimeOfDay|func_00186a40|func_00186bd0|clndDrawDayParts|clndDrawGojituDayParts")
+rule("caltime-draw-sub", "sub", "caltime", "`(u32)(time - 2) < 4`: the four slots Morning .. After School of a holiday, drawn with one sprite",
+     names=["time"], files=CAL_FILE, func="clndDrawTimeOfDay", bounds={2: "CALENDAR_TIME_MORNING"})
+rule("caltime-work", "cmp", "caltime",
+     "CalendarDayPartsWork::time is compared in the same condition as `currentTime == CALENDAR_TIME_MORNING || ...` (the HUD's last drawn time slot)",
+     names=["time"], recv=r"work->$", files=CAL_FILE, func="func_001848f0")
+rule("calmonth-draw", "cmp", "calmonth",
+     "clndDrawGojituDayParts: the Answer's dates 3/31, 4/1 and 4/2 (the month parameter is a CalendarMonths value; days stay numbers)",
+     names=["month"], files=CAL_FILE, func="clndDrawGojituDayParts")
+rule("moonphase-cmp", "cmp", "moonphase",
+     "`phase` is daysMoonPhases[index] and the header's MoonPhases enum has exactly these values (full moon 14 on 4/9/2009 in the table); clndDrawMoonPhase "
+     "draws the new moon, the quarters and the full moon specially",
+     names=["phase", "daysMoonPhases[dayIndex + i]"], files=CAL_FILE, func="clndDrawMoonPhase|clndDrawDayParts")
+rule("moonphase-bound", "bound", "moonphase", "`phase >= 0 && phase < 15`: the waxing half up to and including the full moon (value 15 is WANING_GIBBOUS_1)",
+     names=["phase"], files=CAL_FILE, func="clndDrawMoonPhase")
+rule("calcond-switch", "cmp", "calcond",
+     "clndIsDateConditionMet's `switch (condition)`: the documented condition codes (0 = the given date, 1..7 = weekday Sunday..Saturday, 100 = Sunday or "
+     "holiday, 101 = not Sunday); the data rows (ComuFixedSchoolScene.day, ComuSasoiBlackout) carry them", names=["condition"], files=CAL_FILE,
+     func="clndIsDateConditionMet")
+rule("calcond-call", "call", "calcond", "first argument of clndIsDateConditionMet: 100 = Sunday or holiday (comuTimerCreateProcessTask's holiday tests)",
+     calls=[("clndIsDateConditionMet", 0)], files=r"^src/comuTimerSequence\.c$")
+rule("aiges-cmp", "cmp", "aigesstate", "CalendarAigesWork::state: the switch of clndUpdateAigesCalendarTask (the Answer's calendar task)",
+     names=["state"], recv=r"work(->|\.)$", files=CAL_FILE, func="clndUpdateAigesCalendarTask")
+rule("aiges-assign", "assign", "aigesstate", "the stores to the same state word", names=["state"], recv=r"work(->|\.)$", files=CAL_FILE,
+     func="clndUpdateAigesCalendarTask")
+rule("caltime-process", "cmp", "caltime",
+     "comuTimerCreateProcessTask's `switch (timeSlot)`: the caller passes `datGetTime() & 0xff`, and every case matches the slot of a clnd*Seq sequence that starts it",
+     names=["timeSlot"], files=r"^src/comuTimerSequence\.c$", func="comuTimerCreateProcessTask")
+
+
+# ---- Shuffle Time and the social link events (include/Main/Social/sfl_ids.h, comuSasoiData.h; enums-3, from the w3-social proposals and their review)
+SFL_FILES = r"^src/Main/(Social|Battle/Result)/\w+\.c$"
+rule("sflcardtype-cmp", "cmp", "sflcardtype",
+     "SflResultEntryHeader::type / SflCardNode.header.type: the retail debug strings sfl_root.c prints for each value (\"card type persona\" for 0, \"card type sarcana\" for 1, "
+     "\"card type white\" for 2) and the three node constructors that store them", names=["type"], recv=r"header(\.|->)$", files=SFL_FILES)
+rule("sflcardtype-assign", "assign", "sflcardtype", "the constructors' stores (sflCardAddPersonaNode / AddSuitNode / AddBlankNode)",
+     names=["type"], recv=r"header(\.|->)$", files=SFL_FILES)
+SFL_CARD_FUNCS = (r"sflCardUpdate|bpTexPrepareNodes|sflCardStartReturnAnim|sflCard00258a50|sflCard00259250|sflCard00259310|sflCardStartShuffleSpin")
+rule("sflcardstate-cmp", "cmp", "sflcardstate",
+     "SflCardWork::state: the two switches of sflCardUpdate; each value is stored by one starter (sflCardStartReturnAnim 1, sflCard00258a50 2, sflCard00259250 3, "
+     "sflCard00259310 4, sflCardStartShuffleSpin 5, bpTexPrepareNodes 0)", names=["state"], recv=r"work->$", files=r"^src/Main/Social/sfl_card\.c$",
+     func=SFL_CARD_FUNCS)
+rule("sflcardstate-assign", "assign", "sflcardstate", "the starters' stores", names=["state"], recv=r"work->$",
+     files=r"^src/Main/Social/sfl_card\.c$", func=SFL_CARD_FUNCS)
+SFL_PANEL_FUNCS = r"sflPanelUpdate|sflPanelDraw|func_0023d7f0|func_0023ee50|func_0023f010|func_0023f1d0"
+rule("sflpanelmode-cmp", "cmp", "sflpanelmode", "SflPanelWork::mode: the switches of sflPanelUpdate / sflPanelDraw over the values the starters store",
+     names=["mode"], recv=r"work->$", files=r"^src/Main/Social/sfl_panel\.c$", func=SFL_PANEL_FUNCS)
+rule("sflpanelmode-assign", "assign", "sflpanelmode", "the starters' stores (func_0023ee50 0, func_0023f010 1, func_0023f1d0 2, func_0023d7f0 3)",
+     names=["mode"], recv=r"work->$", files=r"^src/Main/Social/sfl_panel\.c$", func=SFL_PANEL_FUNCS)
+rule("sflgroundmode-cmp", "cmp", "sflgroundmode", "SflGroundWork::mode: the switches of sflGroundUpdate / sflGroundDraw over the values the starters store",
+     names=["mode"], recv=r"work->$", files=r"^src/Main/Social/sfl_ground\.c$")
+rule("sflgroundmode-assign", "assign", "sflgroundmode",
+     "the starters' stores (func_0023c280 1, func_0023d130 2, func_0023ca10 3, func_0023cda0 4, sflGround0023d240 5, sflGroundInit 0)",
+     names=["mode"], recv=r"work->$", files=r"^src/Main/Social/sfl_ground\.c$")
+rule("comukind-cmp", "cmp", "comukind",
+     "ComuSasoiCandidate::kind (`record->kind`) in comuEventExecStep: the switches over the eight kinds of event body",
+     names=["kind"], recv=r"record->$", files=r"^src/comuEventExec\.c$")
+rule("comukind-switch", "cmp", "comukind", "FUN_003be2a0's `switch (kind)`: builds the record of each kind (prompts from copy0 / copy1 / the record table / promptsKind3..6 / the invitation)",
+     names=["kind"], files=r"^src/Scene/mt_sceneFunc\.c$", func="FUN_003be2a0")
+rule("comukind-ret", "ret", "comukind",
+     "FUN_003bded0 returns the kind of the link's next event: 5 at rank 10, 4 broken, 3 reversed / pending, 2 a rank-up with a ready record, 1 a rank-up, 0 otherwise",
+     files=r"^src/Scene/mt_sceneFunc\.c$", func="FUN_003bded0")
+rule("comukind-assign", "assign", "comukind", "FUN_003be8e0's ladder (the same decision) stores the kind it passes to FUN_003be2a0",
+     names=["kind"], files=r"^src/Scene/mt_sceneFunc\.c$", func="FUN_003be8e0")
+rule("comukind-call", "call", "comukind", "FUN_003be2a0(advance, choice, comuId, kind, record): the invitation builders pass 7",
+     calls=[("FUN_003be2a0", 3)], files=r"^src/comuSasoi\.c$")
+rule("comustate-cmp", "cmp", "comustate", "ComuSasoiCandidate::state in comuEventExecStep (the switch and the `state == 2` test)",
+     names=["state"], recv=r"record->$", files=r"^src/comuEventExec\.c$", func="comuEventExecStep")
+rule("comustate-assign", "assign", "comustate", "the stores to the same word", names=["state"], recv=r"record->$", files=r"^src/comuEventExec\.c$",
+     func="comuEventExecStep")
+
+
 rule("fldminor-pair", "pairminor", "fldminor",
      "`majorId == FLD_MAJOR_X && minorId == N` in one condition: N is a minor id of that major's field list (k_minorIds.h; the "
      "names are the community field table's place names, Amicitia wiki Persona 3/Fields; the dungeon names were there before)")
@@ -642,6 +844,8 @@ def find_calls(path, t, m, rules):
             s = text.strip()
             if not is_lit(s):
                 continue
+            if any(not re.search(pat_, t[spans[k][0]:spans[k][1]]) for k, pat_ in r.get("argpat", {}).items() if k < len(spans)):
+                continue
             off = a + text.index(s)
             yield r, off, off + len(s), s
 
@@ -655,11 +859,11 @@ def chain_ok(r, chain):
 
 
 def find_cmp(path, t, m, rules):
-    L = r"(0[xX][0-9a-fA-F]+|\d+)"
     for r in rules:
         names = r.get("names")
         if not names:
             continue
+        L = r"((?:0[xX][0-9a-fA-F]+|\d+)%s)" % ("[uU]?" if r.get("usuffix") else "")  # usuffix: `x = 4U` names the 4U
         ident = "|".join(map(re.escape, names))
         kind = r["kind"]
         if kind in ("cmp", "assign", "orassign"):
@@ -686,6 +890,35 @@ def find_cmp(path, t, m, rules):
             for mm in pat1.finditer(m):
                 if chain_ok(r, mm.group(1)):
                     yield r, mm.start(2), mm.end(2), mm.group(2)
+
+
+def find_flagbits(path, t, m, rules):
+    """`x->flags & BIT`, `x->flags |= BIT`, `x->flags &= ~BIT` and `x->flags &= 0xfffeffff` (the same clear written as the inverted
+    mask) of the receivers and functions a rule names: the literal is a bit of a flag word, replaced by its FCL_*-style macro."""
+    for r in rules:
+        if r["kind"] != "flagbits":
+            continue
+        member = re.escape(r.get("member", "flags"))
+        L = r"((?:0[xX][0-9a-fA-F]+|\d+)[uU]?)(?![\w.])"
+        chain = r"((?:\w+(?:\[[^\]]*\])?(?:->|\.))*)"
+        for mm in re.finditer(r"(?<![\w])" + chain + member + r"\s*(?:&|\|=)\s*" + L, m):
+            if chain_ok(r, mm.group(1)):
+                yield r, mm.start(2), mm.end(2), mm.group(2)
+        for mm in re.finditer(r"(?<![\w])" + chain + member + r"\s*&=\s*~\s*" + L, m):
+            if chain_ok(r, mm.group(1)):
+                yield r, mm.start(2), mm.end(2), mm.group(2)
+        for mm in re.finditer(r"(?<![\w])" + chain + member + r"\s*&=\s*" + L, m):  # the inverted mask: 0xfffeffff == ~0x10000
+            if chain_ok(r, mm.group(1)) and lit_value(mm.group(2)) >= 0xff000000:
+                yield dict(r, invert=True), mm.start(2), mm.end(2), mm.group(2)
+
+
+def find_returns(path, t, m, rules):
+    """`return N;` inside the functions a rule names (a function whose result is that kind of id)."""
+    for r in rules:
+        if r["kind"] != "ret":
+            continue
+        for mm in re.finditer(r"\breturn\s+((?:0[xX][0-9a-fA-F]+|\d+)[uU]?)\s*;", m):
+            yield r, mm.start(1), mm.end(1), mm.group(1)
 
 
 def find_getcmp(path, t, m, rules):
@@ -916,6 +1149,10 @@ def replacement(rule_, family_name, kind, s):
     if family_name == "affinity":
         return affinity_expr(v)
     fam = FAMILIES[family_name]
+    if rule_.get("invert"):
+        v = (~v) & 0xffffffff  # `flags &= 0xfffeffff` clears the bit 0x10000
+        nm = fam.name_of(v)
+        return "~" + nm if nm else None
     if rule_["kind"] == "selector":
         if v & 0xffffff:
             return None
@@ -956,7 +1193,8 @@ def scan(path, only=None):
     found = []
     for gen in (find_calls(path, t, m, rules), find_cmp(path, t, m, rules), find_masks(path, t, m, rules),
                 find_affinity(path, t, m, rules), find_ladder(path, t, m, rules), find_bswitch(path, t, m, rules), find_pairminor(path, t, m, rules),
-                find_getcmp(path, t, m, rules), find_index(path, t, m, rules), find_selector(path, t, m, rules)):
+                find_getcmp(path, t, m, rules), find_index(path, t, m, rules), find_selector(path, t, m, rules),
+                find_flagbits(path, t, m, rules), find_returns(path, t, m, rules)):
         for r, a, b, s in gen:
             found.append((r, a, b, s))
     if only is None or any(k in only for k in TABLE_FAMILY):
@@ -1085,7 +1323,14 @@ def add_include(text, inc):
     return text[:last] + eol + '#include "%s"' % inc + text[last:]
 
 
-FAMILY_INCLUDE = {"aiaction": "GameIds/aiActionWords.h", "sociallink": "GameIds/socialLinkIds.h", "aipick": "GameIds/aiPickIds.h", "btlcommand": "GameIds/btlCommandIds.h", "encount": "GameIds/encountIds.h",
+FCL_IDS = "Event/Fcl/fclCombineIds.h"
+FAMILY_INCLUDE = {"sflcardtype": "Main/Social/sfl_ids.h", "sflcardstate": "Main/Social/sfl_ids.h", "sflpanelmode": "Main/Social/sfl_ids.h",
+                  "sflgroundmode": "Main/Social/sfl_ids.h", "comukind": "comuSasoiData.h", "comustate": "comuSasoiData.h",
+                  "aigesstate": "datCalendar.h", "calcond": "datCalendarCondition.h", "moonphase": "datCalendar.h", "hpad": "h_pad.h",
+                  "fclmsg": FCL_IDS, "fclspread": FCL_IDS, "fclmenu": FCL_IDS, "fclfuse": FCL_IDS, "fclnode": FCL_IDS, "fclpanel": FCL_IDS,
+                  "fclnodephase": FCL_IDS, "fclspreadstate": FCL_IDS, "fclstate": FCL_IDS, "fcllist": FCL_IDS, "fclconfirm": FCL_IDS,
+                  "fclmain": FCL_IDS, "fclresult": FCL_IDS, "fclsession": FCL_IDS,
+                  "aiaction": "GameIds/aiActionWords.h", "sociallink": "GameIds/socialLinkIds.h", "aipick": "GameIds/aiPickIds.h", "btlcommand": "GameIds/btlCommandIds.h", "encount": "GameIds/encountIds.h",
                   "skillcost": "Battle/btlSkillData.h", "skilltype": "Battle/btlSkillData.h", "skillclass": "Battle/btlSkillData.h", "skilleffect": "Battle/btlSkillData.h", "equipeffect": "GameIds/equipEffectIds.h", "elementmask": "GameIds/elementIds.h", "minor_school": "Kosaka/Field/k_minorIds.h", "minor_dorm": "Kosaka/Field/k_minorIds.h",
                   "minor_mall": "Kosaka/Field/k_minorIds.h", "minor_strip": "Kosaka/Field/k_minorIds.h",
                   "minor_dungeon": "Kosaka/Field/k_minorIds.h", "minor_godaigo": "Kosaka/Field/k_minorIds.h", "hitoutcome": "GameIds/hitIds.h", "hitkind": "GameIds/hitIds.h", "flag": "g_flags.h", "aicond": "GameIds/aiConditionIds.h", "fldmajor": "Kosaka/Field/k_majorIds.h", "genus": "Main/Battle/Data/datUnit.h", "aitactic": "GameIds/aiTactic.h", "equiptype": "GameIds/equipTypes.h",

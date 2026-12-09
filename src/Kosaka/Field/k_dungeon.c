@@ -25,6 +25,7 @@
 #include "Yajima/y_stparts.h"
 #include "Kosaka/k_vpad.h"
 #include "Kosaka/Field/k_majorIds.h"
+#include "g_flags.h"
 
 
 
@@ -1581,7 +1582,7 @@ void* K_FldDungeon_UpdateTask(KwlnTask* dungeonTask)
             if (i < 6)
             {
                 func_001baa50(dungeon->fldRootTask, true);
-                datSetFlag(0x1421, true);
+                datSetFlag(FLG_NOW_LOADING_HIDDEN, true);
                 dungeon->transitionTask = Y_StParts_CreateStratumPartsProcTask(dungeonTask, 0, 0);
                 dungeon->state = FLDDUNGEON_STATE_WAIT_TRANSITION;
             }
@@ -1671,7 +1672,7 @@ void* K_FldDungeon_UpdateTask(KwlnTask* dungeonTask)
             if (i < 6)
             {
                 func_001baa50(dungeon->fldRootTask, true);
-                datSetFlag(0x1421, true);
+                datSetFlag(FLG_NOW_LOADING_HIDDEN, true);
                 dungeon->transitionTask = Y_StParts_CreateStratumPartsProcTask(dungeonTask, 0, 0);
                 dungeon->state = FLDDUNGEON_STATE_WAIT_TRANSITION;
             }
@@ -1684,7 +1685,7 @@ void* K_FldDungeon_UpdateTask(KwlnTask* dungeonTask)
         case FLDDUNGEON_STATE_WAIT_TRANSITION:
             if (kwlnTaskExists(dungeon->transitionTask) != true)
             {
-                datSetFlag(0x1421, false);
+                datSetFlag(FLG_NOW_LOADING_HIDDEN, false);
                 func_001baa50(dungeon->fldRootTask, false);
                 dungeon->state = FLDDUNGEON_STATE_IDLE;
             }

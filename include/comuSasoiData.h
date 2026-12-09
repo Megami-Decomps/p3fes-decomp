@@ -85,17 +85,39 @@ typedef struct ComuSasoiState
     s32 pairCount;           // 0x0c
 } ComuSasoiState;
 
+/* Kind of a candidate record (ComuSasoiCandidate::kind): which of the link's event bodies FUN_003be2a0 builds and comuEventExecStep runs. The ladder
+ * of FUN_003bded0 / FUN_003be8e0 picks it from the link's state. High for RANKUP and INVITATION (the field logs of the six rank-up routes and the day-loop
+ * routes, and their producers); the others are medium or low as marked. */
+typedef enum ComuEventKind {
+    COMU_EVENT_HANGOUT = 0,        /* medium: the ladder's result when nothing is ready; comuEventExecStep runs the normal hang-out (progress + 1, days-to-reverse reset) */
+    COMU_EVENT_RANKUP = 1,         /* high: applies the pending rank-up at step 0 (FUN_001725a0) and clears the invitation flags at its end; FUN_003be2a0 raises the link's level with `advance` */
+    COMU_EVENT_RANKUP_RECORD = 2,  /* low: the ladder returns it when a rank-up is ready and the record's flags (FUN_003be1c0) hold; the prompt comes from the record table (comuFindRecordPrompt) */
+    COMU_EVENT_REVERSED = 3,       /* medium: the link is reversed or pending (FUN_001717c0); promptsKind3[link]; no route reaches it */
+    COMU_EVENT_BROKEN = 4,         /* medium: the link is broken (FUN_00172160); promptsKind4[link] */
+    COMU_EVENT_MAX_RANK = 5,       /* medium: rank 10; the closing prompt of copy0; only the countdown is reset */
+    COMU_EVENT_ROMANCE_STATUS = 6, /* low: FUN_003be2a0 asserts a romance link (6..11) and picks promptsKind6[(link - 6) * 4 + status tier]; the ladder never produces it */
+    COMU_EVENT_INVITATION = 7,     /* high: comuSasoiMakeInvitation and the other invitation builders pass it to FUN_003be2a0; the step sets the link's FLG_COMU_INVITED_BASE flag at its end */
+} ComuEventKind;
+
+/* ComuSasoiCandidate::state, the state machine of comuEventExecStep (the field log of a rank-up walks 0 -> 1 -> 2 -> 1 -> 3). */
+typedef enum ComuEventState {
+    COMU_EVENT_STATE_START = 0,     /* make the link active, set the neglect flag, step 0 */
+    COMU_EVENT_STATE_PICK_STEP = 1, /* choose the kind's next step: to RUN_STEP while step < 4, else DONE */
+    COMU_EVENT_STATE_RUN_STEP = 2,  /* run the step: ask the player when allowAnswers is set, apply the script's FLG_COMU_REQ_* requests, back to PICK_STEP */
+    COMU_EVENT_STATE_DONE = 3,      /* finish: the kind's closing flags, days-to-reverse reset, the link's rank-up handling */
+} ComuEventState;
+
 // Invitation record of one candidate link (0x38 bytes, filled by FUN_003be8e0 through FUN_003be2a0).
 typedef struct ComuSasoiCandidate
 {
     u8 comuId;                  // 0x00
     u8 socialLink;              // 0x01. Social link of the spot FUN_003be020 picked (kind 0): comuEventExecStep passes it to datSetActiveSocialLink / datSocialLinkLevelIsNotZero
-    u8 kind;                    // 0x02. Kind of the record (0..5 rank of the link, 7 pending request)
+    u8 kind;                    // 0x02. ComuEventKind
     u8 unk_03;
     s32 promptCount;            // 0x04: valid entries of prompts
     u8 step;                    // 0x08. Progress through the kind's steps (comuEventExecStep), 4 when finished
     u8 unk_09[3];               // 0x09
-    s32 state;                  // 0x0c. comuEventExecStep: 0 start, 1 choose the next step, 2 run it, 3 done
+    s32 state;                  // 0x0c. ComuEventState (comuEventExecStep)
     u32 mode;                   // 0x10. FUN_00172a20 sets it on the pending record, FUN_00172a30 tests it for 1
     u16 values[5];              // 0x14
     ComuSasoiPrompt prompts[4]; // 0x1e

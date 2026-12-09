@@ -11,6 +11,7 @@
 #include "Main/Social/gc_model.h"
 #include "Main/Social/sfl_cursor.h"
 #include "Battle/btlTarget.h"
+#include "Main/Social/sfl_ids.h"
 
 
 
@@ -173,7 +174,7 @@ SflCardNode* sflCardAddSuitNode(u32 suit, u32 rank)
         listWork->tail = node;
     }
     node->flags |= 4;
-    node->header.type = 1;
+    node->header.type = SFL_CARD_SUIT;
     node->header.data.blank.majorId = suit;
     node->header.data.blank.minorId = rank;
     node->index = work->nodeCount;
@@ -206,7 +207,7 @@ SflCardNode* sflCardAddPersonaNode(u16 personaId)
         listWork->tail = node;
     }
     node->flags |= 4;
-    node->header.type = 0;
+    node->header.type = SFL_CARD_PERSONA;
     node->header.data.card.id = personaId;
     node->index = work->nodeCount;
     work->nodeCount++;
@@ -238,7 +239,7 @@ void sflCardAddBlankNode(void)
         listWork->tail = node;
     }
     node->flags |= 4;
-    node->header.type = 2;
+    node->header.type = SFL_CARD_BLANK;
     node->index = work->nodeCount;
     work->nodeCount++;
 }
@@ -417,9 +418,9 @@ void sflCardUpdate(void)
         {
             switch (work->state)
             {
-            case 0:
+            case SFL_CARD_STATE_IDLE:
                 break;
-            case 1:
+            case SFL_CARD_STATE_REVEAL:
                 switch (work->subState)
                 {
                 case 0:
@@ -437,7 +438,7 @@ void sflCardUpdate(void)
                     break;
                 }
                 break;
-            case 2:
+            case SFL_CARD_STATE_SKIP:
                 switch (work->cursorIndex)
                 {
                 case 0:
@@ -470,7 +471,7 @@ void sflCardUpdate(void)
                     break;
                 }
                 break;
-            case 3:
+            case SFL_CARD_STATE_INTRO:
                 work->timer++;
                 work->fadeAlpha = 256.0f * ((f32)work->timer / 30.0f);
                 if (work->timer == 30)
@@ -479,7 +480,7 @@ void sflCardUpdate(void)
                     work->flags &= ~0x100;
                 }
                 break;
-            case 4:
+            case SFL_CARD_STATE_EXIT:
                 work->timer++;
                 fade = (f32)work->timer / 16.0f;
                 work->fadeAlpha = 256.0f * (1.0f - fade);
@@ -489,7 +490,7 @@ void sflCardUpdate(void)
                     work->flags &= ~0x800;
                 }
                 break;
-            case 5:
+            case SFL_CARD_STATE_SPIN:
                 work->timer++;
                 fade = (f32)work->timer / 30.0f;
                 if (work->timer < 31)
@@ -537,7 +538,7 @@ void sflCardUpdate(void)
         {
             switch (work->state)
             {
-            case 0:
+            case SFL_CARD_STATE_IDLE:
                 for (i = 0; i < (s32)work->nodeCount; i++)
                 {
                     if (gcPose00250e70(&bpTexFindNodeByIndex(i)->rotMotion) != 0)
@@ -551,7 +552,7 @@ void sflCardUpdate(void)
                     return;
                 }
                 break;
-            case 1:
+            case SFL_CARD_STATE_REVEAL:
                 switch (work->subState)
                 {
                 case 0:
@@ -723,10 +724,10 @@ void bpTexFinishNodeStreams(void)
             }
             switch (node->header.type)
             {
-            case 0:
+            case SFL_CARD_PERSONA:
                 gcResRequestPersonaCardTexture(node->header.data.card.id);
                 break;
-            case 1:
+            case SFL_CARD_SUIT:
                 gcResRequestSuitCardTexture(node->header.data.blank.majorId, node->header.data.blank.minorId);
                 break;
             }
@@ -2114,7 +2115,7 @@ void bpTexPrepareNodes(void)
         }
     }
     work->flags |= 2;
-    work->state = 0;
+    work->state = SFL_CARD_STATE_IDLE;
     work->flags |= 0x40;
 }
 #pragma pop
@@ -2168,7 +2169,7 @@ void sflCardStartReturnAnim(void)
         node->animKind = 3;
         node->flags |= 0x200;
         work->flags |= 0x40;
-        work->state = 1;
+        work->state = SFL_CARD_STATE_REVEAL;
         work->subState = 0;
         work->flags &= ~2;
     }
@@ -2297,11 +2298,11 @@ void sflCardInitNodePose(SflCardNode *node)
     {
         switch (node->header.type)
         {
-        case 1:
+        case SFL_CARD_SUIT:
             func_0020a800(&node->panel);
             func_0020c5f0(&node->panel, node->header.data.blank.majorId, node->header.data.blank.minorId);
             break;
-        case 0:
+        case SFL_CARD_PERSONA:
             func_00209f00(&node->panel);
             func_0020c590(&node->panel, node->header.data.card.id);
             if ((node->flags & 1) != 0)
@@ -2313,7 +2314,7 @@ void sflCardInitNodePose(SflCardNode *node)
                 func_0020d710(&node->panel);
             }
             break;
-        case 2:
+        case SFL_CARD_BLANK:
             func_0020ab30(&node->panel);
             break;
         default:
@@ -2396,7 +2397,7 @@ void sflCard00258a50(void)
     sdkSndStartStream(0, 0, 0, 2);
     work->timer = 0;
     work->cursorIndex = 0;
-    work->state = 2;
+    work->state = SFL_CARD_STATE_SKIP;
     work->flags |= 0x40;
     work->flags |= 0x80;
 }
@@ -2620,7 +2621,7 @@ void sflCard00259250(void)
     work = gSflCard;
     work->timer = 0;
     work->flags |= 0x40;
-    work->state = 3;
+    work->state = SFL_CARD_STATE_INTRO;
     work->flags |= 0x100;
 }
 
@@ -2644,7 +2645,7 @@ void sflCard00259310(void)
     work = gSflCard;
     work->timer = 0;
     work->flags |= 0x40;
-    work->state = 4;
+    work->state = SFL_CARD_STATE_EXIT;
     work->flags |= 0x800;
 }
 
@@ -2676,10 +2677,10 @@ void sflCardReleaseStreams(void)
         }
         switch (node->header.type)
         {
-        case 0:
+        case SFL_CARD_PERSONA:
             gcResReleasePersonaCardTexture(node->header.data.card.id);
             break;
-        case 1:
+        case SFL_CARD_SUIT:
             gcResReleaseSuitCardTexture(node->header.data.blank.majorId, node->header.data.blank.minorId);
             break;
         }
@@ -2703,7 +2704,7 @@ void sflCardStartShuffleSpin(void)
         sdkSndStartStream(1, 2, 6, 2);
         work->timer = 0;
         work->flags |= 0x40;
-        work->state = 5;
+        work->state = SFL_CARD_STATE_SPIN;
         work->flags |= 0x1000;
     }
 }

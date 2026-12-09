@@ -2483,7 +2483,7 @@ s32 K_Fldrc_GetAltMinorId(u16 majorId, u16 minorId)
             result = minorId;
         }
         break;
-    case CALENDAR_TIME_NULL:
+    case CALENDAR_TIME_SOUCHOU:
         result += 400;
         break;
     case CALENDAR_TIME_DARK_HOUR:

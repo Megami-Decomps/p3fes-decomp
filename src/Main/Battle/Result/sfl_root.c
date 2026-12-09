@@ -28,6 +28,7 @@
 #include "GameIds/personaIds.h"
 #include "Main/Social/sfl_suit.h"
 #include "g_flags.h"
+#include "Main/Social/sfl_ids.h"
 
 
 /* Result-resource and data helpers not yet described by public headers. */
@@ -700,7 +701,7 @@ void func_001f4750(KwlnTask *task)
     SflCardNode *card = func_00256030();
 
     switch (card->header.type) {
-    case 0:
+    case SFL_CARD_PERSONA:
         if (sflCard002561c0(card) != 0) {
             FUN_003c7430(2);
             sdkSndStartStream(1, 15, 6, 11);
@@ -713,12 +714,12 @@ void func_001f4750(KwlnTask *task)
             }
         }
         break;
-    case 1:
+    case SFL_CARD_SUIT:
         func_003c7c20(0, card->header.data.blank.minorId, 0);
         nmMesWindowSetCurrentString(1, sSflSuitNames[card->header.data.blank.majorId]);
         FUN_003c7430(0);
         break;
-    case 2:
+    case SFL_CARD_BLANK:
         FUN_003c7430(4);
         sdkSndStartStream(1, 15, 6, 11);
         break;

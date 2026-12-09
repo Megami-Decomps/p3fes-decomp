@@ -6,6 +6,7 @@
 #include "comuSasoi.h"
 #include "g_flags.h"
 #include "Event/Comu/comuFunction.h"
+#include "comuSasoiData.h"
 
 /* FUN_003bebd0 has no prototype here on purpose: the retail call in FUN_003c3190 takes the full word (implicit int); a u8 prototype adds an andi (nd 161). */
 
@@ -284,7 +285,7 @@ u32 func_003c2c50(u32 comuId)
     if (!ComuSasoiHasEntry(FUN_003bdd50(), comuId)) {
         return 0;
     }
-    return datIsFlagSet(comuId + 0x960) != 1;
+    return datIsFlagSet(FLG_COMU_INVITED_BASE + comuId) != 1;
 }
 
 /* True when the date slot table reserves today for this link (or for any link). */
@@ -354,7 +355,7 @@ ComuSasoiRequest* FUN_003c2ee0(s32 comuId)
     if (!dayFree) {
         return NULL;
     }
-    if (FUN_003be2a0(0, NULL, comuId, 7, &gComuSasoiRequest.entry) == 0) {
+    if (FUN_003be2a0(0, NULL, comuId, COMU_EVENT_INVITATION, &gComuSasoiRequest.entry) == 0) {
         return NULL;
     }
     gComuSasoiRequest.active = 1;
@@ -366,7 +367,7 @@ ComuSasoiRequest* FUN_003c2ee0(s32 comuId)
 // FUN_003C3050
 ComuSasoiRequest* FUN_003c3050(u32 comuId)
 {
-    if (FUN_003be2a0(0, NULL, comuId, 7, &gComuSasoiRequest.entry) == 0) {
+    if (FUN_003be2a0(0, NULL, comuId, COMU_EVENT_INVITATION, &gComuSasoiRequest.entry) == 0) {
         return NULL;
     }
     gComuSasoiRequest.active = 1;
@@ -428,7 +429,7 @@ u32 FUN_003c3190(s32* outComuId)
     }
     comuId = candidateIds[FUN_00395200(candidateCount)];
     *outComuId = comuId;
-    K_ASSERT(FUN_003be2a0(0, NULL, comuId, 7, &gComuSasoiRequest.entry) != 0, 0x5d6);
+    K_ASSERT(FUN_003be2a0(0, NULL, comuId, COMU_EVENT_INVITATION, &gComuSasoiRequest.entry) != 0, 0x5d6);
     gComuSasoiRequest.active = 1;
     return 1;
 }

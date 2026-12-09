@@ -2788,25 +2788,25 @@ u32 FUN_003bded0(s32 socialLink)
 
   maxLevel = datGetSocialLinkLevel((s16)socialLink);
   if (maxLevel == 10) {
-    return 5;
+    return COMU_EVENT_MAX_RANK;
   }
   reached = FUN_00172160(socialLink);
   if (reached == 1) {
-    return 4;
+    return COMU_EVENT_BROKEN;
   }
   reached = FUN_001717c0(socialLink);
   if (reached == 1) {
-    return 3;
+    return COMU_EVENT_REVERSED;
   }
   reached = FUN_00172660(socialLink);
   if (reached == 1) {
     reached = FUN_003be1c0(socialLink, maxLevel + 1);
     if (reached == 1) {
-      return 2;
+      return COMU_EVENT_RANKUP_RECORD;
     }
-    return 1;
+    return COMU_EVENT_RANKUP;
   }
-  return 0;
+  return COMU_EVENT_HANGOUT;
 }
 
 // FUN_003BDFC0
@@ -2966,7 +2966,7 @@ u32 FUN_003be2a0(s32 advance, s32* choice, u32 comuId, u32 kind, void* record)
         return 0;
     }
     switch (kind) {
-    case 0:
+    case COMU_EVENT_HANGOUT:
         if (table->copy0[comuId] == NULL) {
             K_Assert("comuFunction.c", 0x339);
         }
@@ -2984,7 +2984,7 @@ u32 FUN_003be2a0(s32 advance, s32* choice, u32 comuId, u32 kind, void* record)
             }
         }
         break;
-    case 1:
+    case COMU_EVENT_RANKUP:
         if (table->copy1[comuId] == NULL) {
             K_Assert("comuFunction.c", 0x351);
         }
@@ -2998,7 +2998,7 @@ u32 FUN_003be2a0(s32 advance, s32* choice, u32 comuId, u32 kind, void* record)
             datSetSocialLinkLevel((s16)comuId, (s8)(level + 1));
         }
         break;
-    case 2:
+    case COMU_EVENT_RANKUP_RECORD:
         recordPrompt = comuFindRecordPrompt(comuId);
         if (recordPrompt == NULL) {
             K_Assert("comuFunction.c", 0x365);
@@ -3006,23 +3006,23 @@ u32 FUN_003be2a0(s32 advance, s32* choice, u32 comuId, u32 kind, void* record)
         candidate->prompts[0] = *recordPrompt;
         count = 1;
         break;
-    case 3:
+    case COMU_EVENT_REVERSED:
         candidate->prompts[0] = gComuTable.promptsKind3[comuId];
         candidate->prompts[0].flag = 0;
         count = 1;
         break;
-    case 4:
+    case COMU_EVENT_BROKEN:
         candidate->prompts[0] = gComuTable.promptsKind4[comuId];
         count = 1;
         break;
-    case 5:
+    case COMU_EVENT_MAX_RANK:
         if (table->copy0[comuId] == NULL) {
             K_Assert("comuFunction.c", 0x37d);
         }
         candidate->prompts[0] = table->copy0[comuId]->closing;
         count = 1;
         break;
-    case 6:
+    case COMU_EVENT_ROMANCE_STATUS:
         if (FUN_00172a50((s16)comuId) == 0) {
             K_Assert("comuFunction.c", 0x388);
         }
@@ -3030,7 +3030,7 @@ u32 FUN_003be2a0(s32 advance, s32* choice, u32 comuId, u32 kind, void* record)
         candidate->prompts[0] = gComuTable.promptsKind6[(comuId - 6) * 4 + linkIndex];
         count = 1;
         break;
-    case 7:
+    case COMU_EVENT_INVITATION:
         state = &gComuTable.sasoi;
         matches = 0;
         entries = state->entries;
@@ -3076,7 +3076,7 @@ u32 FUN_003be2a0(s32 advance, s32* choice, u32 comuId, u32 kind, void* record)
 // FUN_003BE8E0
 u32 FUN_003be8e0(s32 socialLink, void* entry)
 {
-  u32 rank;
+  u32 kind;
   s32 maxLevel;
   s32 reached;
 
@@ -3086,37 +3086,37 @@ u32 FUN_003be8e0(s32 socialLink, void* entry)
 
   maxLevel = datGetSocialLinkLevel((s16)socialLink);
   if (maxLevel == 10) {
-    rank = 5;
+    kind = COMU_EVENT_MAX_RANK;
   }
   else {
     reached = FUN_00172160(socialLink);
     if (reached == 1) {
-      rank = 4;
+      kind = COMU_EVENT_BROKEN;
     }
     else {
       reached = FUN_001717c0(socialLink);
       if (reached == 1) {
-        rank = 3;
+        kind = COMU_EVENT_REVERSED;
       }
       else {
         reached = FUN_00172660(socialLink);
         if (reached == 1) {
           reached = FUN_003be1c0(socialLink, maxLevel + 1);
           if (reached == 1) {
-            rank = 2;
+            kind = COMU_EVENT_RANKUP_RECORD;
           }
           else {
-            rank = 1;
+            kind = COMU_EVENT_RANKUP;
           }
         }
         else {
-          rank = 0;
+          kind = COMU_EVENT_HANGOUT;
         }
       }
     }
   }
 
-  FUN_003be2a0(0, 0, socialLink, rank, entry);
+  FUN_003be2a0(0, 0, socialLink, kind, entry);
   return 1;
 }
 

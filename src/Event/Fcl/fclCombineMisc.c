@@ -8,6 +8,7 @@ u32 datGetScenarioMode(void);
 #include "rw/rprandom.h"
 #include "pcId.h"
 #include "GameIds/personaIds.h"
+#include "Event/Fcl/fclCombineIds.h"
 
 void nmListDestroyContext(NmContext* ctx);
 
@@ -813,7 +814,12 @@ s32 fclCombineFillStockSlots(FclCombineSlot* slots)
 // FUN_003D5DC0
 s32 fclCombineGetSocialLinkPromptMessage(u32 personaId)
 {
-    static const s16 sFclCombineSocialLinkPromptMessages[] = { 78, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 0 };
+    static const s16 sFclCombineSocialLinkPromptMessages[] = {
+        FCL_COMBINE_MSG_LINK_PROMPT_NONE, FCL_COMBINE_MSG_LINK_PROMPT_LV1, FCL_COMBINE_MSG_LINK_PROMPT_LV2,
+        FCL_COMBINE_MSG_LINK_PROMPT_LV3, FCL_COMBINE_MSG_LINK_PROMPT_LV4, FCL_COMBINE_MSG_LINK_PROMPT_LV5,
+        FCL_COMBINE_MSG_LINK_PROMPT_LV6, FCL_COMBINE_MSG_LINK_PROMPT_LV7, FCL_COMBINE_MSG_LINK_PROMPT_LV8,
+        FCL_COMBINE_MSG_LINK_PROMPT_LV9, FCL_COMBINE_MSG_LINK_PROMPT_LV10, 0
+    };
     s32 level = 0;
     s32 index = (u16)personaId;
 
@@ -895,7 +901,7 @@ u8 fclCombineFuseSpecial(DatPersonaWork *persona, s32 spread, u16 *materials, s3
     s32 required;
     s16 matched;
 
-    if (persona == NULL || materials == NULL || spread >= 5) {
+    if (persona == NULL || materials == NULL || spread >= FCL_SPREAD_COUNT) {
         K_Assert("fclCombineMisc.c", 0x14f);
     }
     recipe = sFclRecipeSets[spread].recipes;
@@ -945,15 +951,15 @@ u32 fclCombineFuseNormal(DatPersonaWork *result, u16 firstId, u16 secondId)
     if (result == NULL || firstId == 0 || secondId == 0) {
         K_Assert("fclCombineMisc.c", 0x175);
     }
-    if (fclCombineFuseSpecial(result, 0, recipeIds, 2) != 0) {
-        return 2;
+    if (fclCombineFuseSpecial(result, FCL_SPREAD_NORMAL, recipeIds, 2) != 0) {
+        return FCL_FUSE_SPECIAL;
     }
     secondArcana = gPersonaTable[secondId].arcana;
     firstArcana = gPersonaTable[firstId].arcana;
     resultArcana = fclCombinePairArcana(&DAT_006a56b9, firstArcana, secondArcana);
     if (resultArcana == 0) {
         memset(result, 0, sizeof(*result));
-        return 0;
+        return FCL_FUSE_NONE;
     }
     memset(partyIds, 0, sizeof(partyIds));
     partyIds[0] = firstId;
@@ -963,16 +969,16 @@ u32 fclCombineFuseNormal(DatPersonaWork *result, u16 firstId, u16 secondId)
         resultArcana == gPersonaTable[secondId].arcana) {
         resultId = fclCombinePickResultBelow(resultArcana, level, partyIds);
         if (resultId == 0) {
-            return 0;
+            return FCL_FUSE_NONE;
         }
     } else {
         resultId = fclCombinePickResultAbove(resultArcana, level, partyIds);
         if (resultId == 0) {
-            return 0;
+            return FCL_FUSE_NONE;
         }
     }
     datPersonaInit(result, resultId);
-    return 1;
+    return FCL_FUSE_ORDINARY;
 }
 
 /* Triangle Spread fusion of three personas; returns 2 special / 1 ordinary / 0 impossible. */
@@ -994,13 +1000,13 @@ u32 fclCombineFuseTriangle(DatPersonaWork *persona, DatPersonaWork *first, DatPe
     if (persona == NULL || first == NULL || second == NULL || third == NULL) {
         K_Assert("fclCombineMisc.c", 0x1a0);
     }
-    if ((u8)fclCombineFuseSpecial(persona, 1, ids, 3) != 0) {
-        return 2;
+    if ((u8)fclCombineFuseSpecial(persona, FCL_SPREAD_TRIANGLE, ids, 3) != 0) {
+        return FCL_FUSE_SPECIAL;
     }
     arcana = fclCombineGetTriangleArcana(first, second, third);
     if (arcana == 0) {
         memset(persona, 0, sizeof(*persona));
-        return 0;
+        return FCL_FUSE_NONE;
     }
     memset(inputs, 0, sizeof(inputs));
     firstId = first->id;
@@ -1013,10 +1019,10 @@ u32 fclCombineFuseTriangle(DatPersonaWork *persona, DatPersonaWork *first, DatPe
              (gPersonaTable[firstId].baseLevel + gPersonaTable[secondId].baseLevel)) / 3 + 5;
     result = fclCombinePickResultAbove(arcana, level, inputs);
     if (result == 0) {
-        return 0;
+        return FCL_FUSE_NONE;
     }
     datPersonaInit(persona, result);
-    return 1;
+    return FCL_FUSE_ORDINARY;
 }
 
 /* Computes the result persona of a fusion of `kind` (0-4) from the ingredient personas. */
@@ -1031,22 +1037,22 @@ u8 fclCombineFuse(DatPersonaWork* persona, s32 kind, FclCombineEntry** inputs)
     s32 i;
     s32 result;
 
-    if (!(inputs != 0 && kind < 5)) {
+    if (!(inputs != 0 && kind < FCL_SPREAD_COUNT)) {
         K_Assert("fclCombineMisc.c", 0x1c2);
     }
     memset(persona, 0, sizeof(DatPersonaWork));
     count = counts[kind];
     switch (kind) {
-    case 0:
+    case FCL_SPREAD_NORMAL:
         result = fclCombineFuseNormal(persona, inputs[0]->id, inputs[1]->id) & 0xFF;
-        if (result == 0) {
-            return 0;
+        if (result == FCL_FUSE_NONE) {
+            return FCL_FUSE_NONE;
         }
         break;
-    case 1:
+    case FCL_SPREAD_TRIANGLE:
         result = fclCombineFuseTriangle(persona, inputs[0], inputs[1], inputs[2]) & 0xFF;
-        if (result == 0) {
-            return 0;
+        if (result == FCL_FUSE_NONE) {
+            return FCL_FUSE_NONE;
         }
         break;
     default:
@@ -1056,10 +1062,10 @@ u8 fclCombineFuse(DatPersonaWork* persona, s32 kind, FclCombineEntry** inputs)
             }
         }
         result = fclCombineFuseSpecial(persona, kind, ids, count);
-        if (result == 0) {
-            return 0;
+        if (result == FCL_FUSE_NONE) {
+            return FCL_FUSE_NONE;
         }
-        result = 2;
+        result = FCL_FUSE_SPECIAL;
         break;
     }
     FUN_00176ac0(persona, inputs, count);
@@ -1078,15 +1084,15 @@ u8 fclCombineBuildResult(FclCombineResult* result, s32 kind, FclCombineEntry** i
     memset(result, 0, sizeof(FclCombineResult));
     memset(&before, 0, sizeof(DatPersonaWork));
     kindResult = fclCombineFuse(&result->persona, kind, inputs);
-    if (kindResult == 2) {
-        result->flags |= 4;
+    if (kindResult == FCL_FUSE_SPECIAL) {
+        result->flags |= FCL_RESULT_SPECIAL;
     }
     memcpy(&before, &result->persona, sizeof(DatPersonaWork));
     /* The fusion entry is the common persona header. */
     fclCombineMisc003d7a30(&result->persona, inputs, counts[kind]);
     level = result->persona.level;
     if (datGetLevel(PC_HERO) < level) {
-        result->flags |= 2;
+        result->flags |= FCL_RESULT_ABOVE_LEVEL;
     }
     for (i = 0; i < PERSONA_STAT_MAX; i++) {
         u8* stat = &result->persona.naturalStats[i];
@@ -1852,165 +1858,165 @@ void fclCombineListPlayPanelGroup(FclList *work,u32 group,u32 phase)
   link = (FclTaskLink *)work->list->list.head;
   switch (group) {
   case 0:
-    if (phase == 0) {
+    if (phase == FCL_PANEL_ENTER) {
       while (link != 0) {
-        fclCombineListStartPanel(link->payload->data.node_data->panels,0,0,
+        fclCombineListStartPanel(link->payload->data.node_data->panels,0,FCL_PANEL_ENTER,
           index - (index >> 2));
         link = link->next;
         index += 1;
       }
-    } else if (phase == 1) {
+    } else if (phase == FCL_PANEL_EXIT) {
       while (link != 0) {
-        fclCombineListStartPanel(link->payload->data.node_data->panels,0,1,0);
+        fclCombineListStartPanel(link->payload->data.node_data->panels,0,FCL_PANEL_EXIT,0);
         link = link->next;
         index += 1;
       }
     }
     break;
   case 1:
-    if (phase == 0) {
+    if (phase == FCL_PANEL_ENTER) {
       while (link != 0) {
-        fclCombineListStartPanel(link->payload->data.node_data->panels,1,0,
+        fclCombineListStartPanel(link->payload->data.node_data->panels,1,FCL_PANEL_ENTER,
           index - (index >> 2));
         link = link->next;
         index += 1;
       }
-    } else if (phase == 1) {
+    } else if (phase == FCL_PANEL_EXIT) {
       while (link != 0) {
-        fclCombineListStartPanel(link->payload->data.node_data->panels,1,1,0);
+        fclCombineListStartPanel(link->payload->data.node_data->panels,1,FCL_PANEL_EXIT,0);
         link = link->next;
         index += 1;
       }
     }
     break;
   case 2:
-    if (phase == 0) {
+    if (phase == FCL_PANEL_ENTER) {
       while (link != 0) {
-        fclCombineListStartPanel(link->payload->data.node_data->panels,2,0,index * 3);
+        fclCombineListStartPanel(link->payload->data.node_data->panels,2,FCL_PANEL_ENTER,index * 3);
         link = link->next;
         index += 1;
       }
-    } else if (phase == 1) {
+    } else if (phase == FCL_PANEL_EXIT) {
       while (link != 0) {
-        fclCombineListStartPanel(link->payload->data.node_data->panels,2,1,0);
+        fclCombineListStartPanel(link->payload->data.node_data->panels,2,FCL_PANEL_EXIT,0);
         link = link->next;
         index += 1;
       }
     }
     break;
   case 3:
-    if (phase == 0) {
+    if (phase == FCL_PANEL_ENTER) {
       while (link != 0) {
-        fclCombineListStartPanel(link->payload->data.node_data->panels,3,0,0);
+        fclCombineListStartPanel(link->payload->data.node_data->panels,3,FCL_PANEL_ENTER,0);
         link = link->next;
         index += 1;
       }
-    } else if (phase == 1) {
+    } else if (phase == FCL_PANEL_EXIT) {
       while (link != 0) {
-        fclCombineListStartPanel(link->payload->data.node_data->panels,3,1,0);
+        fclCombineListStartPanel(link->payload->data.node_data->panels,3,FCL_PANEL_EXIT,0);
         link = link->next;
         index += 1;
       }
     }
     break;
   case 4:
-    if (phase == 0) {
-      fclCombineListStartPanel(work->panels,4,0,0);
-    } else if (phase == 1) {
-      fclCombineListStartPanel(work->panels,4,1,0);
+    if (phase == FCL_PANEL_ENTER) {
+      fclCombineListStartPanel(work->panels,4,FCL_PANEL_ENTER,0);
+    } else if (phase == FCL_PANEL_EXIT) {
+      fclCombineListStartPanel(work->panels,4,FCL_PANEL_EXIT,0);
     }
     break;
   case 5:
-    if (phase == 0) {
-      fclCombineListStartPanel(work->panels,5,0,0);
-    } else if (phase == 1) {
-      fclCombineListStartPanel(work->panels,5,1,0);
+    if (phase == FCL_PANEL_ENTER) {
+      fclCombineListStartPanel(work->panels,5,FCL_PANEL_ENTER,0);
+    } else if (phase == FCL_PANEL_EXIT) {
+      fclCombineListStartPanel(work->panels,5,FCL_PANEL_EXIT,0);
     }
     break;
   case 6:
-    if (phase == 0) {
-      fclCombineListStartPanel(work->panels,6,0,0);
-    } else if (phase == 1) {
-      fclCombineListStartPanel(work->panels,6,1,0);
+    if (phase == FCL_PANEL_ENTER) {
+      fclCombineListStartPanel(work->panels,6,FCL_PANEL_ENTER,0);
+    } else if (phase == FCL_PANEL_EXIT) {
+      fclCombineListStartPanel(work->panels,6,FCL_PANEL_EXIT,0);
     }
     break;
   case 7:
-    if (phase == 0) {
+    if (phase == FCL_PANEL_ENTER) {
       while (link != 0) {
-        fclCombineListStartPanel(link->payload->data.node_data->panels,7,0,
+        fclCombineListStartPanel(link->payload->data.node_data->panels,7,FCL_PANEL_ENTER,
           index - (index >> 2));
         link = link->next;
         index += 1;
       }
-    } else if (phase == 1) {
+    } else if (phase == FCL_PANEL_EXIT) {
       while (link != 0) {
-        fclCombineListStartPanel(link->payload->data.node_data->panels,7,1,0);
+        fclCombineListStartPanel(link->payload->data.node_data->panels,7,FCL_PANEL_EXIT,0);
         link = link->next;
         index += 1;
       }
     }
     break;
   case 8:
-    if (phase == 0) {
+    if (phase == FCL_PANEL_ENTER) {
       while (link != 0) {
-        fclCombineListStartPanel(link->payload->data.node_data->panels,8,0,0);
+        fclCombineListStartPanel(link->payload->data.node_data->panels,8,FCL_PANEL_ENTER,0);
         link = link->next;
       }
-    } else if (phase == 1) {
+    } else if (phase == FCL_PANEL_EXIT) {
       while (link != 0) {
-        fclCombineListStartPanel(link->payload->data.node_data->panels,8,1,0);
+        fclCombineListStartPanel(link->payload->data.node_data->panels,8,FCL_PANEL_EXIT,0);
         link = link->next;
       }
     }
     break;
   case 9:
-    if (phase == 0) {
-      fclCombineListStartPanel(work->panels,9,0,0);
-    } else if (phase == 1) {
-      fclCombineListStartPanel(work->panels,9,1,0);
+    if (phase == FCL_PANEL_ENTER) {
+      fclCombineListStartPanel(work->panels,9,FCL_PANEL_ENTER,0);
+    } else if (phase == FCL_PANEL_EXIT) {
+      fclCombineListStartPanel(work->panels,9,FCL_PANEL_EXIT,0);
     }
     break;
   case 10:
-    if (phase == 0) {
-      fclCombineListStartPanel(work->panels,10,0,0);
-    } else if (phase == 1) {
-      fclCombineListStartPanel(work->panels,10,1,0);
+    if (phase == FCL_PANEL_ENTER) {
+      fclCombineListStartPanel(work->panels,10,FCL_PANEL_ENTER,0);
+    } else if (phase == FCL_PANEL_EXIT) {
+      fclCombineListStartPanel(work->panels,10,FCL_PANEL_EXIT,0);
     }
     break;
   case 11:
-    if (phase == 0) {
+    if (phase == FCL_PANEL_ENTER) {
       while (link != 0) {
-        fclCombineListStartPanel(link->payload->data.node_data->panels,11,0,0);
+        fclCombineListStartPanel(link->payload->data.node_data->panels,11,FCL_PANEL_ENTER,0);
         link = link->next;
       }
-    } else if (phase == 1) {
-      fclCombineListStartPanel(((FclTaskLink *)work->list->list.cursor)->payload->data.node_data->panels,11,1,0);
+    } else if (phase == FCL_PANEL_EXIT) {
+      fclCombineListStartPanel(((FclTaskLink *)work->list->list.cursor)->payload->data.node_data->panels,11,FCL_PANEL_EXIT,0);
     }
     break;
   case 12:
-    if (phase == 0) {
-      fclCombineListStartPanel(work->panels,12,0,0);
-    } else if (phase == 1) {
-      fclCombineListStartPanel(work->panels,12,1,0);
+    if (phase == FCL_PANEL_ENTER) {
+      fclCombineListStartPanel(work->panels,12,FCL_PANEL_ENTER,0);
+    } else if (phase == FCL_PANEL_EXIT) {
+      fclCombineListStartPanel(work->panels,12,FCL_PANEL_EXIT,0);
     }
     break;
   case 13:
     if (work->ingredientCount == 3) {
-      if (phase == 0) {
-        fclCombineListStartPanel(work->panels,13,0,0);
-        fclCombineListStartPanel(work->panels,14,1,0);
-      } else if (phase == 1) {
-        fclCombineListStartPanel(work->panels,13,1,0);
+      if (phase == FCL_PANEL_ENTER) {
+        fclCombineListStartPanel(work->panels,13,FCL_PANEL_ENTER,0);
+        fclCombineListStartPanel(work->panels,14,FCL_PANEL_EXIT,0);
+      } else if (phase == FCL_PANEL_EXIT) {
+        fclCombineListStartPanel(work->panels,13,FCL_PANEL_EXIT,0);
       }
     }
     break;
   case 14:
     break;
   case 15:
-    if (phase == 0) {
-      fclCombineListStartPanel(work->panels,15,0,0);
-    } else if (phase == 1) {
-      fclCombineListStartPanel(work->panels,15,1,0);
+    if (phase == FCL_PANEL_ENTER) {
+      fclCombineListStartPanel(work->panels,15,FCL_PANEL_ENTER,0);
+    } else if (phase == FCL_PANEL_EXIT) {
+      fclCombineListStartPanel(work->panels,15,FCL_PANEL_EXIT,0);
     }
     break;
   case 16:
@@ -2021,37 +2027,37 @@ void fclCombineListPlayPanelGroup(FclList *work,u32 group,u32 phase)
   case 21:
     break;
   case 22:
-    if (phase == 0) {
-      if (work->spread >= 2) {
-        fclCombineListStartPanel(work->panels,19,0,0);
+    if (phase == FCL_PANEL_ENTER) {
+      if (work->spread >= FCL_SPREAD_CROSS) {
+        fclCombineListStartPanel(work->panels,19,FCL_PANEL_ENTER,0);
       } else {
         switch (work->pickedCount) {
         case 0:
-          fclCombineListStartPanel(work->panels,16,0,0);
+          fclCombineListStartPanel(work->panels,16,FCL_PANEL_ENTER,0);
           break;
         case 1:
-          fclCombineListStartPanel(work->panels,17,0,0);
+          fclCombineListStartPanel(work->panels,17,FCL_PANEL_ENTER,0);
           break;
         case 2:
-          fclCombineListStartPanel(work->panels,18,0,0);
+          fclCombineListStartPanel(work->panels,18,FCL_PANEL_ENTER,0);
           break;
         default:
           break;
         }
       }
-    } else if (phase == 1) {
-      if (work->spread >= 2) {
-        fclCombineListStartPanel(work->panels,19,1,0);
+    } else if (phase == FCL_PANEL_EXIT) {
+      if (work->spread >= FCL_SPREAD_CROSS) {
+        fclCombineListStartPanel(work->panels,19,FCL_PANEL_EXIT,0);
       } else {
         switch (work->pickedCount) {
         case 0:
-          fclCombineListStartPanel(work->panels,16,1,0);
+          fclCombineListStartPanel(work->panels,16,FCL_PANEL_EXIT,0);
           break;
         case 1:
-          fclCombineListStartPanel(work->panels,17,1,0);
+          fclCombineListStartPanel(work->panels,17,FCL_PANEL_EXIT,0);
           break;
         case 2:
-          fclCombineListStartPanel(work->panels,18,1,0);
+          fclCombineListStartPanel(work->panels,18,FCL_PANEL_EXIT,0);
           break;
         default:
           break;
@@ -2060,84 +2066,84 @@ void fclCombineListPlayPanelGroup(FclList *work,u32 group,u32 phase)
     }
     break;
   case 23:
-    if (phase == 0) {
+    if (phase == FCL_PANEL_ENTER) {
       switch (work->pickedCount) {
       case 0:
         break;
       case 1:
-        fclCombineListStartPanel(work->panels,16,0,0);
+        fclCombineListStartPanel(work->panels,16,FCL_PANEL_ENTER,0);
         break;
       case 2:
-        fclCombineListStartPanel(work->panels,17,0,0);
+        fclCombineListStartPanel(work->panels,17,FCL_PANEL_ENTER,0);
         break;
       case 3:
-        fclCombineListStartPanel(work->panels,18,0,0);
+        fclCombineListStartPanel(work->panels,18,FCL_PANEL_ENTER,0);
         break;
       default:
-        fclCombineListStartPanel(work->panels,19,0,0);
+        fclCombineListStartPanel(work->panels,19,FCL_PANEL_ENTER,0);
         break;
       }
-    } else if (phase == 1) {
+    } else if (phase == FCL_PANEL_EXIT) {
       switch (work->pickedCount) {
       case 0:
         break;
       case 1:
-        fclCombineListStartPanel(work->panels,16,1,0);
+        fclCombineListStartPanel(work->panels,16,FCL_PANEL_EXIT,0);
         break;
       case 2:
-        fclCombineListStartPanel(work->panels,17,1,0);
+        fclCombineListStartPanel(work->panels,17,FCL_PANEL_EXIT,0);
         break;
       case 3:
-        fclCombineListStartPanel(work->panels,18,1,0);
+        fclCombineListStartPanel(work->panels,18,FCL_PANEL_EXIT,0);
         break;
       default:
-        fclCombineListStartPanel(work->panels,19,1,0);
+        fclCombineListStartPanel(work->panels,19,FCL_PANEL_EXIT,0);
         break;
       }
     }
     break;
   case 24:
-    if (phase == 0) {
+    if (phase == FCL_PANEL_ENTER) {
       switch (work->pickedCount) {
       case 0:
-        fclCombineListStartPanel(work->panels,17,0,0);
+        fclCombineListStartPanel(work->panels,17,FCL_PANEL_ENTER,0);
         break;
       case 1:
-        fclCombineListStartPanel(work->panels,18,0,0);
+        fclCombineListStartPanel(work->panels,18,FCL_PANEL_ENTER,0);
         break;
       case 2:
         break;
       default:
-        fclCombineListStartPanel(work->panels,19,0,0);
+        fclCombineListStartPanel(work->panels,19,FCL_PANEL_ENTER,0);
         break;
       }
-    } else if (phase == 1) {
+    } else if (phase == FCL_PANEL_EXIT) {
       switch (work->pickedCount) {
       case 0:
-        fclCombineListStartPanel(work->panels,17,1,0);
+        fclCombineListStartPanel(work->panels,17,FCL_PANEL_EXIT,0);
         break;
       case 1:
-        fclCombineListStartPanel(work->panels,18,1,0);
+        fclCombineListStartPanel(work->panels,18,FCL_PANEL_EXIT,0);
         break;
       case 2:
         break;
       default:
-        fclCombineListStartPanel(work->panels,19,1,0);
+        fclCombineListStartPanel(work->panels,19,FCL_PANEL_EXIT,0);
         break;
       }
     }
     break;
   case 25:
-    if (phase == 0) {
+    if (phase == FCL_PANEL_ENTER) {
       switch (work->pickedCount) {
       case 1:
-        result = fclCombineListStartPanel(work->panels,20,0,0);
+        result = fclCombineListStartPanel(work->panels,20,FCL_PANEL_ENTER,0);
         if (work->values[0] != 0) {
           memcpy(result->value_storage,work->values[0],0x34);
         }
         break;
       case 2:
-        result = fclCombineListStartPanel(work->panels,21,0,0);
+        result = fclCombineListStartPanel(work->panels,21,FCL_PANEL_ENTER,0);
         if (work->values[1] != 0) {
           memcpy(result->value_storage,work->values[1],0x34);
         }
@@ -2145,13 +2151,13 @@ void fclCombineListPlayPanelGroup(FclList *work,u32 group,u32 phase)
       default:
         break;
       }
-    } else if (phase == 1) {
+    } else if (phase == FCL_PANEL_EXIT) {
       switch (work->pickedCount) {
       case 1:
-        fclCombineListStartPanel(work->panels,20,1,0);
+        fclCombineListStartPanel(work->panels,20,FCL_PANEL_EXIT,0);
         break;
       case 2:
-        fclCombineListStartPanel(work->panels,21,1,0);
+        fclCombineListStartPanel(work->panels,21,FCL_PANEL_EXIT,0);
         break;
       default:
         break;
@@ -2159,24 +2165,24 @@ void fclCombineListPlayPanelGroup(FclList *work,u32 group,u32 phase)
     }
     break;
   case 27:
-    if (phase == 0) {
+    if (phase == FCL_PANEL_ENTER) {
       switch (work->pickedCount) {
       case 0:
-        fclCombineListStartPanel(work->panels,20,0,0);
+        fclCombineListStartPanel(work->panels,20,FCL_PANEL_ENTER,0);
         break;
       case 1:
-        fclCombineListStartPanel(work->panels,21,0,0);
+        fclCombineListStartPanel(work->panels,21,FCL_PANEL_ENTER,0);
         break;
       default:
         break;
       }
-    } else if (phase == 1) {
+    } else if (phase == FCL_PANEL_EXIT) {
       switch (work->pickedCount) {
       case 0:
-        fclCombineListStartPanel(work->panels,20,1,0);
+        fclCombineListStartPanel(work->panels,20,FCL_PANEL_EXIT,0);
         break;
       case 1:
-        fclCombineListStartPanel(work->panels,21,1,0);
+        fclCombineListStartPanel(work->panels,21,FCL_PANEL_EXIT,0);
         break;
       default:
         break;
@@ -2184,24 +2190,24 @@ void fclCombineListPlayPanelGroup(FclList *work,u32 group,u32 phase)
     }
     break;
   case 26:
-    if (phase == 0) {
+    if (phase == FCL_PANEL_ENTER) {
       switch (work->pickedCount) {
       case 2:
-        fclCombineListStartPanel(work->panels,20,0,0);
+        fclCombineListStartPanel(work->panels,20,FCL_PANEL_ENTER,0);
         break;
       case 3:
-        fclCombineListStartPanel(work->panels,21,0,0);
+        fclCombineListStartPanel(work->panels,21,FCL_PANEL_ENTER,0);
         break;
       default:
         break;
       }
-    } else if (phase == 1) {
+    } else if (phase == FCL_PANEL_EXIT) {
       switch (work->pickedCount) {
       case 2:
-        fclCombineListStartPanel(work->panels,20,1,0);
+        fclCombineListStartPanel(work->panels,20,FCL_PANEL_EXIT,0);
         break;
       case 3:
-        fclCombineListStartPanel(work->panels,21,1,0);
+        fclCombineListStartPanel(work->panels,21,FCL_PANEL_EXIT,0);
         break;
       default:
         break;
@@ -2209,10 +2215,10 @@ void fclCombineListPlayPanelGroup(FclList *work,u32 group,u32 phase)
     }
     break;
   case 28:
-    if (phase == 0) {
+    if (phase == FCL_PANEL_ENTER) {
       switch (work->pickedCount) {
       case 1:
-        result = fclCombineListStartPanel(work->panels,20,0,0);
+        result = fclCombineListStartPanel(work->panels,20,FCL_PANEL_ENTER,0);
         if (work->values[0] != 0) {
           memcpy(result->value_storage,work->values[0],0x34);
         }
@@ -2220,29 +2226,29 @@ void fclCombineListPlayPanelGroup(FclList *work,u32 group,u32 phase)
       case 2:
       case 3:
         if (work->values[0] != 0) {
-          result = fclCombineListStartPanel(work->panels,20,0,0);
+          result = fclCombineListStartPanel(work->panels,20,FCL_PANEL_ENTER,0);
           memcpy(result->value_storage,work->values[0],0x34);
         }
         if (work->values[1] != 0) {
-          result = fclCombineListStartPanel(work->panels,21,0,5);
+          result = fclCombineListStartPanel(work->panels,21,FCL_PANEL_ENTER,5);
           memcpy(result->value_storage,work->values[1],0x34);
         }
         break;
       default:
         break;
       }
-    } else if (phase == 1) {
+    } else if (phase == FCL_PANEL_EXIT) {
       switch (work->pickedCount) {
       case 1:
-        fclCombineListStartPanel(work->panels,20,1,0);
+        fclCombineListStartPanel(work->panels,20,FCL_PANEL_EXIT,0);
         break;
       case 2:
       case 3:
         if (work->values[0] != 0) {
-          fclCombineListStartPanel(work->panels,20,1,0);
+          fclCombineListStartPanel(work->panels,20,FCL_PANEL_EXIT,0);
         }
         if (work->values[1] != 0) {
-          fclCombineListStartPanel(work->panels,21,1,0);
+          fclCombineListStartPanel(work->panels,21,FCL_PANEL_EXIT,0);
         }
         break;
       default:
@@ -2394,7 +2400,7 @@ void fclCombineListBuildIngredientRows(FclList* work)
     if (slot->persona != 0 && slot->persona->id != 0) {
       node = FUN_003c5a40(context, context->list.count + 1, 0x8c, 0);
       item = (FclCombineItemWork *)((NmItem *)node->obj)->work;
-      if (work->spread == 0) {
+      if (work->spread == FCL_SPREAD_NORMAL) {
         item->partnerMask = fclCombineGetNormalPartnerMask(slots, i);
       }
       item->persona = slot->persona;

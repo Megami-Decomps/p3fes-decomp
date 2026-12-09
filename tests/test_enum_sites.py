@@ -268,6 +268,94 @@ class Replacer(unittest.TestCase):
         self.assertEqual(E.badstatus_expr(0xfff7ff7f), "~(UNIT_BADSTATUS_POISON | UNIT_BADSTATUS_DEAD)")
         self.assertIsNone(E.badstatus_expr(0x180375))  # more than four bits stay a literal
 
+    def test_flag_bits_are_replaced_in_the_named_receivers_and_functions_only(self):
+        src = ("s32 fclCombineConfirmUpdate(FclSelection* selection) {\n"
+               "  selection->flags |= 4;\n  selection->flags &= ~4;\n  if ((selection->flags & 8) != 0) {}\n"
+               "  if ((selection->fusion.flags & 2) != 0) {}\n  flags &= 0xfffeffff;\n}\n"
+               "void other(FclList* work) { work->flags |= 1; work->flags &= 0xfffeffff; }\n")
+        m = E.mask_text(src)
+        rules = [r for r in E.RULES if r["name"] in ("fclconfirm-bits", "fcllist-bits", "fclresult-bits")]
+        got = []
+        for r, a, b, s in E.find_flagbits("src/Event/Fcl/fclCombineList.c", src, m, rules):
+            if r.get("func") and not any(x <= a < y for x, y in E.func_ranges(m, r["func"])):
+                continue
+            got.append((r["name"], src[a:b], E.replacement(r, r["family"], r["kind"], src[a:b])))
+        self.assertIn(("fclconfirm-bits", "4", "FCL_CONFIRM_LEVEL_NOTICE"), got)
+        self.assertIn(("fclconfirm-bits", "8", "FCL_CONFIRM_OWNED_NOTICE"), got)
+        self.assertIn(("fclresult-bits", "2", "FCL_RESULT_ABOVE_LEVEL"), got)
+        # the inverted mask of a clear is the bit of the picker's draw pass, and only inside the picker's functions
+        self.assertEqual([g for g in got if g[0] == "fcllist-bits"], [])
+        self.assertEqual(sorted(g[1] for g in got if g[0] == "fclconfirm-bits"), ["4", "4", "8"])
+
+    def test_inverted_flag_masks_and_u_suffix_states(self):
+        self.assertEqual(E.replacement(dict(kind="flagbits", invert=True), "fcllist", "flagbits", "0xfffeffff"), "~FCL_LIST_DRAW_FRONT")
+        src = ("NmCallback fclCombineSpreadNodeUpdate(NmContext* c, NmNode* n) {\n"
+               "  switch (work->state) { case 3: work->state = 4U; case 4: break; }\n}\n")
+        m = E.mask_text(src)
+        rules = [r for r in E.RULES if r["name"] in ("fclspreadstate-cmp", "fclspreadstate-assign")]
+        got = sorted((src[a:b], E.replacement(r, r["family"], r["kind"], src[a:b]))
+                     for r, a, b, s in E.find_cmp("src/Event/Fcl/fclCombine.c", src, m, rules))
+        self.assertEqual(got, [("3", "FCL_SPREAD_STATE_INGREDIENT_PICK_START"), ("4", "FCL_SPREAD_STATE_INGREDIENT_PICK"),
+                               ("4U", "FCL_SPREAD_STATE_INGREDIENT_PICK")])
+
+    def test_returns_and_call_argument_patterns(self):
+        src = ("u32 fclCombineFuseNormal(void) { if (x) { return 2; } return 0; }\n"
+               "u32 notFuse(void) { return 2; }\n"
+               "void g(void) { FUN_003c5240(gFclCombineContext, 6, &d, 0, 2); FUN_003c5240((NmContext*)res, 1, &d, 0, 0); }\n")
+        m = E.mask_text(src)
+        rules = [r for r in E.RULES if r["name"] in ("fclfuse-ret", "fclnode-call")]
+        got = []
+        for gen in (E.find_returns("src/Event/Fcl/fclCombineMisc.c", src, m, rules), E.find_calls("src/Event/Fcl/fclCombine.c", src, m, rules)):
+            for r, a, b, s in gen:
+                if r.get("func") and not any(x <= a < y for x, y in E.func_ranges(m, r["func"])):
+                    continue
+                got.append((r["name"], src[a:b], E.replacement(r, r["family"], r["kind"], src[a:b])))
+        self.assertIn(("fclfuse-ret", "2", "FCL_FUSE_SPECIAL"), got)
+        self.assertIn(("fclfuse-ret", "0", "FCL_FUSE_NONE"), got)
+        self.assertEqual(len([g for g in got if g[0] == "fclfuse-ret"]), 2)  # not the return of an unrelated function
+        # only the call on the fusion screen's context is a node id (the other one creates a resource node)
+        self.assertEqual([g for g in got if g[0] == "fclnode-call"], [("fclnode-call", "6", "FCL_NODE_LOAD")])
+
+    def test_new_id_headers(self):
+        FCL = "include/Event/Fcl/fclCombineIds.h"
+        msg = E.parse_enum(FCL, "FclCombineMessage")
+        self.assertEqual((msg["FCL_COMBINE_MSG_SELECT_YES_NO"], msg["FCL_COMBINE_MSG_WILD_CARD"], msg["FCL_COMBINE_MSG_ARRIVAL_LAST"],
+                          msg["FCL_COMBINE_MSG_HELP_8"], msg["FCL_COMBINE_MSG_LINK_PROMPT_LV10"], msg["FCL_COMBINE_MSG_LINK_PROMPT_NONE"]),
+                         (0, 15, 58, 67, 77, 78))
+        # the arrival lines are the 38 records 21..58, the prompts 68..77 (+ 78 for "no link"), HELP 59..67
+        self.assertEqual(msg["FCL_COMBINE_MSG_ARRIVAL_LAST"] - msg["FCL_COMBINE_MSG_ARRIVAL_FIRST"] + 1, 38)
+        spread = E.parse_enum(FCL, "FclCombineSpread")
+        self.assertEqual([spread["FCL_SPREAD_" + n] + 2 for n in ("NORMAL", "TRIANGLE", "CROSS", "PENTAGON", "HEXAGON")], [2, 3, 4, 5, 6])
+        self.assertEqual(sorted(E.parse_enum(FCL, "FclCombineSpreadState").values()), list(range(1, 40)))
+        self.assertEqual(sorted(E.parse_enum(FCL, "FclCombineState").values()), list(range(1, 18)))
+        # the flag macros are single bits, one family each
+        for prefix in ("FCL_LIST_", "FCL_CONFIRM_", "FCL_COMBINE_MAIN_", "FCL_RESULT_", "FCL_SESSION_"):
+            for name, v in E.parse_defines(FCL, prefix).items():
+                self.assertEqual(bin(v).count("1"), 1, name)
+        # calendar: slot 0 is a real slot, the moon enum has the quarter / full-moon values the draw code tests
+        t = E.parse_enum("include/datCalendar.h", "CalendarTime")
+        self.assertEqual((t["CALENDAR_TIME_SOUCHOU"], t["CALENDAR_TIME_DARK_HOUR"]), (0, 8))
+        moon = E.parse_enum("include/datCalendar.h", "MoonPhases")
+        self.assertEqual((moon["MOON_PHASE_FIRST_QUARTER"], moon["MOON_PHASE_FULL_MOON"], moon["MOON_PHASE_LAST_QUARTER"],
+                          moon["MOON_PHASE_NEW_MOON"]), (6, 14, 22, 29))
+        cond = E.parse_enum("include/datCalendarCondition.h", "CalendarCondition")
+        self.assertEqual((cond["CALENDAR_COND_DATE"], cond["CALENDAR_COND_SATURDAY"], cond["CALENDAR_COND_HOLIDAY_OR_SUNDAY"],
+                          cond["CALENDAR_COND_NOT_SUNDAY"]), (0, 7, 100, 101))
+        aiges = E.parse_enum("include/datCalendar.h", "CalendarAigesState")
+        self.assertEqual((aiges["CLND_AIGES_STATE_STOP_DELAY"], aiges["CLND_AIGES_STATE_DEBUG_BROWSER"]), (8, 10))
+        # social: the Shuffle Time card types follow the retail debug strings, the event kinds are the eight of comuEventExecStep
+        self.assertEqual(sorted(E.parse_enum("include/Main/Social/sfl_ids.h", "SflCardType").values()), [0, 1, 2])
+        self.assertEqual(sorted(E.parse_enum("include/comuSasoiData.h", "ComuEventKind").values()), list(range(8)))
+        self.assertEqual(sorted(E.parse_enum("include/comuSasoiData.h", "ComuEventState").values()), list(range(4)))
+
+    def test_hpad_names_follow_the_sce_pad_bits(self):
+        hpad = E.FAMILIES["hpad"].by_value
+        text = (ROOT / "include/h_pad.h").read_text()
+        for v, n in hpad.items():
+            m = re.search(r"#define %s\s+\w+\s+// (0x[0-9a-fA-F]+)" % n, text)
+            self.assertIsNotNone(m, n)
+            self.assertEqual(int(m.group(1), 16), v, n)
+
     def test_header_enumerators_match_literal_values(self):
         # every replacement is by value: the enumerator of a literal has exactly that value
         for fam in E.FAMILIES.values():

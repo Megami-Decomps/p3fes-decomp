@@ -8,6 +8,7 @@
 #include "rw/rprandom.h"
 #include "Main/Social/sfl_ground.h"
 #include "Kernel/Kwln/kwln.h"
+#include "Main/Social/sfl_ids.h"
 typedef struct SflGroundRwObject
 {
     u8 type;
@@ -140,7 +141,7 @@ void sflGroundInit(void* memory)
     K_ASSERT(sSflGround == NULL, 0x90);
     work = (SflGroundWork*)memory;
     work->flags = 0;
-    work->mode = 0;
+    work->mode = SFL_GROUND_MODE_NONE;
     index = 0;
     vertex = 0;
     row = 0;
@@ -253,7 +254,7 @@ void sflGroundUpdate(void)
 
     /* Entrance and exit each have their own frame limit and enable flag. */
     switch (work->mode) {
-    case 1:
+    case SFL_GROUND_MODE_BANNERS:
         if ((work->flags & 1) != 0) {
             if (work->timer < 20)
                 work->timer++;
@@ -261,7 +262,7 @@ void sflGroundUpdate(void)
                 work->flags &= ~1;
         }
         break;
-    case 2:
+    case SFL_GROUND_MODE_FLASH:
         if ((work->flags & 4) != 0) {
             if (work->timer < 30)
                 work->timer++;
@@ -269,7 +270,7 @@ void sflGroundUpdate(void)
                 work->flags &= ~4;
         }
         break;
-    case 3:
+    case SFL_GROUND_MODE_RIBBONS_A:
         if ((work->flags & 2) != 0) {
             if (work->timer < 30)
                 work->timer++;
@@ -283,7 +284,7 @@ void sflGroundUpdate(void)
             work->flags &= ~0x10;
         work->stripTimer = work->stripTimer % 240;
         break;
-    case 4:
+    case SFL_GROUND_MODE_RIBBONS_B:
         if ((work->flags & 0x20) != 0) {
             if (work->timer < 30)
                 work->timer++;
@@ -306,12 +307,12 @@ void sflGroundUpdate(void)
     doublePhase = elapsedFrames / 90.0f;
     normalPhase = elapsedFrames / 180.0f;
     switch (work->mode) {
-    case 1:
-    case 2:
-    case 3:
-    case 4:
+    case SFL_GROUND_MODE_BANNERS:
+    case SFL_GROUND_MODE_FLASH:
+    case SFL_GROUND_MODE_RIBBONS_A:
+    case SFL_GROUND_MODE_RIBBONS_B:
         switch (work->mode) {
-        case 1:
+        case SFL_GROUND_MODE_BANNERS:
             if ((work->flags & 1) != 0) {
                 if (work->timer < 10) {
                     fade = 0.0f;
@@ -322,9 +323,9 @@ void sflGroundUpdate(void)
                 fade = 1.0f;
             }
             break;
-        case 2:
-        case 3:
-        case 4:
+        case SFL_GROUND_MODE_FLASH:
+        case SFL_GROUND_MODE_RIBBONS_A:
+        case SFL_GROUND_MODE_RIBBONS_B:
             fade = 1.0f;
             break;
         }
@@ -340,7 +341,7 @@ void sflGroundUpdate(void)
         color.a = (u8)(255.0f * fade);
         bpTexSetQuadColor(&work->background, &color);
         break;
-    case 5:
+    case SFL_GROUND_MODE_BACKDROP:
         backgroundFade = 1.0f;
         break;
     default:
@@ -385,24 +386,24 @@ void sflGroundUpdate(void)
     }
 
     switch (work->mode) {
-    case 2:
-    case 3:
-    case 4: {
+    case SFL_GROUND_MODE_FLASH:
+    case SFL_GROUND_MODE_RIBBONS_A:
+    case SFL_GROUND_MODE_RIBBONS_B: {
         rect[0] = 0.0f;
         rect[1] = 220.0f;
         rect[2] = 640.0f;
         rect[3] = 238.0f;
         bpTexSetQuadRect(&work->flashA, rect);
         switch (work->mode) {
-        case 2:
+        case SFL_GROUND_MODE_FLASH:
             if (work->timer < 30) {
                 fade = (f32)work->timer / 30.0f;
             } else {
                 fade = 1.0f;
             }
             break;
-        case 3:
-        case 4:
+        case SFL_GROUND_MODE_RIBBONS_A:
+        case SFL_GROUND_MODE_RIBBONS_B:
             fade = 1.0f;
             break;
         }
@@ -415,12 +416,12 @@ void sflGroundUpdate(void)
     }
     }
     switch (work->mode) {
-    case 3:
-    case 4: {
+    case SFL_GROUND_MODE_RIBBONS_A:
+    case SFL_GROUND_MODE_RIBBONS_B: {
         f32 slide;
         switch (work->mode) {
-        case 3:
-        case 4: {
+        case SFL_GROUND_MODE_RIBBONS_A:
+        case SFL_GROUND_MODE_RIBBONS_B: {
             s32 flashFrame = work->timer;
             if (flashFrame < 30) {
                 /* slide is the entrance progress first, then the remaining offset (computed in place) */
@@ -455,7 +456,7 @@ void sflGroundUpdate(void)
     }
     }
     switch (work->mode) {
-    case 1: {
+    case SFL_GROUND_MODE_BANNERS: {
         if ((work->flags & 1) != 0) {
             s32 frame = work->timer;
             if (frame < 4) {
@@ -589,21 +590,21 @@ void sflGroundUpdate(void)
     }
 
     switch (work->mode) {
-    case 1:
+    case SFL_GROUND_MODE_BANNERS:
         particleFade = backgroundFade;
         break;
-    case 2:
+    case SFL_GROUND_MODE_FLASH:
         particleFade = 1.0f;
         break;
-    case 3:
-    case 4:
+    case SFL_GROUND_MODE_RIBBONS_A:
+    case SFL_GROUND_MODE_RIBBONS_B:
         if (work->timer < 30) {
             particleFade = 1.0f - (f32)work->timer / 30.0f;
         } else {
             particleFade = 0.0f;
         }
         break;
-    case 5:
+    case SFL_GROUND_MODE_BACKDROP:
         particleFade = backgroundFade;
         break;
 
@@ -695,8 +696,8 @@ void sflGroundUpdate(void)
     }
 
     switch (work->mode) {
-    case 3:
-    case 4: {
+    case SFL_GROUND_MODE_RIBBONS_A:
+    case SFL_GROUND_MODE_RIBBONS_B: {
         if (work->timer < 30) {
             ribbonOpacity = 1.0f - (f32)work->timer / 30.0f;
         } else {
@@ -706,8 +707,8 @@ void sflGroundUpdate(void)
     }
     }
     switch (work->mode) {
-    case 3:
-    case 4: {
+    case SFL_GROUND_MODE_RIBBONS_A:
+    case SFL_GROUND_MODE_RIBBONS_B: {
         for (i = 0; i < 7; i++) {
             f32 waveFade;
             ribbon = &work->ribbon[i];
@@ -745,8 +746,8 @@ void sflGroundUpdate(void)
     }
 
     switch (work->mode) {
-    case 3:
-    case 4: {
+    case SFL_GROUND_MODE_RIBBONS_A:
+    case SFL_GROUND_MODE_RIBBONS_B: {
         f32 stripFade;
         f32 shift;
 
@@ -884,11 +885,11 @@ void sflGroundDraw(void)
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
     switch (work->mode) {
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 5:
+    case SFL_GROUND_MODE_BANNERS:
+    case SFL_GROUND_MODE_FLASH:
+    case SFL_GROUND_MODE_RIBBONS_A:
+    case SFL_GROUND_MODE_RIBBONS_B:
+    case SFL_GROUND_MODE_BACKDROP:
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflResGetGroundRaster(0));
@@ -898,7 +899,7 @@ void sflGroundDraw(void)
         break;
     }
     switch (work->mode) {
-    case 1:
+    case SFL_GROUND_MODE_BANNERS:
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, 2);
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, 3);
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, 4);
@@ -911,11 +912,11 @@ void sflGroundDraw(void)
         break;
     }
     switch (work->mode) {
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 5:
+    case SFL_GROUND_MODE_BANNERS:
+    case SFL_GROUND_MODE_FLASH:
+    case SFL_GROUND_MODE_RIBBONS_A:
+    case SFL_GROUND_MODE_RIBBONS_B:
+    case SFL_GROUND_MODE_BACKDROP:
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflResGetGroundRaster(2));
         for (i = 0; i < 48; i++) {
             particle = &work->particle[i];
@@ -938,8 +939,8 @@ void sflGroundDraw(void)
         break;
     }
     switch (work->mode) {
-    case 3:
-    case 4:
+    case SFL_GROUND_MODE_RIBBONS_A:
+    case SFL_GROUND_MODE_RIBBONS_B:
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflResGetEffectRaster(4));
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
@@ -955,9 +956,9 @@ void sflGroundDraw(void)
     }
     func_0024a180(work + 1);
     switch (work->mode) {
-    case 2:
-    case 3:
-    case 4:
+    case SFL_GROUND_MODE_FLASH:
+    case SFL_GROUND_MODE_RIBBONS_A:
+    case SFL_GROUND_MODE_RIBBONS_B:
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflResGetBaseRaster(3));
@@ -966,8 +967,8 @@ void sflGroundDraw(void)
         break;
     }
     switch (work->mode) {
-    case 3:
-    case 4:
+    case SFL_GROUND_MODE_RIBBONS_A:
+    case SFL_GROUND_MODE_RIBBONS_B:
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflResGetEffectRaster(5));
@@ -976,8 +977,8 @@ void sflGroundDraw(void)
         break;
     }
     switch (work->mode) {
-    case 3:
-    case 4:
+    case SFL_GROUND_MODE_RIBBONS_A:
+    case SFL_GROUND_MODE_RIBBONS_B:
         RpSkyRenderStateSet(3, (void*)0x71801);
         RpSkyRenderStateSet(2, (void*)0x48);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflResGetEffectRaster(3));
@@ -1019,7 +1020,7 @@ void func_0023c280(void)
     }
     sflGroundInitParticles();
     func_0023d650();
-    work->mode = 1;
+    work->mode = SFL_GROUND_MODE_BANNERS;
     work->timer = 0;
     work->stage = 0;
     work->flags |= 1;
@@ -1250,7 +1251,7 @@ void func_0023ca10(void)
     work->flags |= 8;
     work->flags |= 0x10;
     work->flags |= 2;
-    work->mode = 3;
+    work->mode = SFL_GROUND_MODE_RIBBONS_A;
 }
 #pragma pop
 
@@ -1326,7 +1327,7 @@ void func_0023cda0(void)
     work->flags |= 8;
     work->flags |= 0x10;
     work->flags |= 0x20;
-    work->mode = 4;
+    work->mode = SFL_GROUND_MODE_RIBBONS_B;
 }
 #pragma pop
 
@@ -1359,7 +1360,7 @@ void func_0023d130(void)
     func_002496e0(&work[1]);
     work->timer = 0;
     work->flags |= 4;
-    work->mode = 2;
+    work->mode = SFL_GROUND_MODE_FLASH;
 }
 // FUN_0023D1F0
 u32 sflGround0023d1f0(void)
@@ -1378,7 +1379,7 @@ void sflGround0023d240(void)
     sflGroundInitParticles();
     func_0023d650();
     work->stage = 0;
-    work->mode = 5;
+    work->mode = SFL_GROUND_MODE_BACKDROP;
 }
 
 /* Initialises the 48 background particles with random lifetimes, kinds and paths. */
