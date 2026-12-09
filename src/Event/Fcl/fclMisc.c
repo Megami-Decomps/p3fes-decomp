@@ -3,7 +3,7 @@
 
 
 
-u32 itfMesMng003a3da0(s32 handle);
+u32 itfMesMngGetFlags(s32 handle);
 s32 FUN_0017d800(void);
 
 
@@ -147,7 +147,7 @@ extern void FUN_004c31b0(f32, void *, void *, s32);
 extern void datPsModelGetAmbientColor(s32, u16, void *);
 extern void datPsModelGetDirectionalColor(s32, u16, void *);
 
-extern s32 FUN_003a2580(s32); /* lint: allow H011 -- fclMiscUpdateHandle's "< 0" test uses the full s32 return register. */
+extern s32 itfMesMngGetRowState(s32); /* lint: allow H011 -- fclMiscUpdateHandle's "< 0" test uses the full s32 return register. */
 
 
 
@@ -383,7 +383,7 @@ u32 fclMiscUpdateMsgAssistTask(void)
 #pragma push
 #pragma opt_propagation off
 /* Advance one queued message request; returns 1 when it has finished and can be dropped.
- * State machine of one queued request: flag 4 (closing) -> when the message handle is done (itfMesMng003a3da0 &
+ * State machine of one queued request: flag 4 (closing) -> when the message handle is done (itfMesMngGetFlags &
  * 0x3300 == 0) release the handle and the slots and return 1. */
 // FUN_003C8B50
 u32 fclMiscUpdateRequest(FclAssistManager* work, FclMiscRequest* request)
@@ -391,7 +391,7 @@ u32 fclMiscUpdateRequest(FclAssistManager* work, FclMiscRequest* request)
     s32 slot;
 
     if ((request->flags & 4) != 0) {
-        if ((itfMesMng003a3da0(request->handle.handle) & 0x3300) == 0) {
+        if ((itfMesMngGetFlags(request->handle.handle) & 0x3300) == 0) {
             fclMiscReleaseHandle(&request->handle);
             if ((work->stateFlags & 1) == 0) {
                 FclMiscMarkSlotForRelease(work, 0);
@@ -576,7 +576,7 @@ u8 FUN_003c91b0(NmMesWindow* handle, BmdHeader* resource)
   if (handle->handle < 0) {
     id = itfMesMngInitialize(resource);
     handle->handle = id;
-    FUN_003a4360(id, 5);
+    itfMesMngApplyWindowPreset(id, 5);
     return 1;
   }
   return 0;
@@ -601,10 +601,10 @@ u32 FUN_003c9290(NmMesWindow* handle, u32 position, u32 size)
   if (handle->handle < 0) {
     return 0;
   }
-  FUN_003a3e10(handle->handle, 0x200000);
+  itfMesMngSetFlagBits(handle->handle, 0x200000);
   itfMesMngRequestMessage(handle->handle, size, 0);
   FUN_003a5210(handle->handle, 1, 5, 0x20, 0);
-  FUN_003a8600(handle->handle, position);
+  itfMesMngSetAssistSlot(handle->handle, position);
   handle->openState = 1;
   return 0;
 }
@@ -638,7 +638,7 @@ void fclMiscUpdateHandle(NmMesWindow* handle)
   case 0:
     return;
   case 1:
-    if (FUN_003a2580(state) < 0) {
+    if (itfMesMngGetRowState(state) < 0) {
       handle->openState = 2;
     }
     break;
@@ -667,9 +667,9 @@ u32 fclMiscCloseHandle(NmMesWindow *window)
         result = 0;
     }
     else {
-        FUN_003a25f0(window->handle, 0);
-        FUN_003a2a30(window->handle);
-        FUN_003a3420(window->handle, 0);
+        itfMesMngSetRowState(window->handle, 0);
+        itfMesMngCloseWindow(window->handle);
+        itfMesMngReleaseRowText(window->handle, 0);
         window->openState = 0;
         result = 1;
     }
@@ -686,7 +686,7 @@ u32 func_003c94e0(BmdHeader* bmd)
   if (handle->handle < 0) {
     id = itfMesMngInitialize(bmd);
     handle->handle = id;
-    FUN_003a4360(id, 6);
+    itfMesMngApplyWindowPreset(id, 6);
     return 1;
   }
   return 0;
@@ -726,13 +726,13 @@ void FUN_003c9570(s32 window)
   }
 
   if (special) {
-    FUN_003a3ce0(window,0x4d0,0x4e0);
-    FUN_003a8650(window,0,0x408,0,0x2800,specialHeights[index] << 3);
-    FUN_003a6a80(window,0x254,specialHeights[index] + 0x71);
+    itfMesMngSetRowPosition(window,0x4d0,0x4e0);
+    itfMesMngSetFramePosition(window,0,0x408,0,0x2800,specialHeights[index] << 3);
+    itfMesMngSetMarkerPosition(window,0x254,specialHeights[index] + 0x71);
   }
   else {
-    FUN_003a3ce0(window,x << 4,y << 3);
-    FUN_003a8650(window,x << 4,y << 3,0,width << 4,height << 3);
+    itfMesMngSetRowPosition(window,x << 4,y << 3);
+    itfMesMngSetFramePosition(window,x << 4,y << 3,0,width << 4,height << 3);
   }
 }
 // FUN_003C9790
@@ -745,12 +745,12 @@ u8 func_003c9790(u32 resource)
   if (handle->handle < 0) {
     return 0;
   }
-  FUN_003a3e10(handle->handle, 0x200000);
+  itfMesMngSetFlagBits(handle->handle, 0x200000);
   itfMesMngRequestMessage(handle->handle, resource, 0);
   FUN_003c9570(handle->handle);
   FUN_003a5210(handle->handle, 0, 0, 0x20, 0);
   handle->openState = 1;
-  FUN_003a27c0(handle->handle, -1);
+  itfMesMngSetChoiceState(handle->handle, -1);
   return 1;
 }
 

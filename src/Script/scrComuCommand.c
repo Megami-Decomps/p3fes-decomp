@@ -25,7 +25,7 @@
 
 void datGetItemName(short, short);
 
-void FUN_003a4220(int param_1, ...);
+void itfMesMngSetVariableText(int param_1, ...);
 void datSetSocialLinkReversedFlag(s32 socialLink, s32 enabled);
 void FUN_00172200(s32 socialLink, s32 enabled);
 u32 comuGetEventPlaceName(u32 param_1);
@@ -44,8 +44,8 @@ void datSetCouragePoint(short, short);
 const char* h_camp_getAcademicLevelString(short);
 const char* h_camp_getCharmLevelString(short);
 const char* h_camp_getCourageLevelString(short);
-void FUN_003a4270(int param_1, ...);
-void FUN_003a4010(int param_1, ...);
+void itfMesMngSetVariableValue(int param_1, ...);
+void itfMesMngSetVariable(int param_1, ...);
 ComuDayEvent* FUN_003beb10(int eventId);
 void mtMiscPlayEventAdx(int param_1, int param_2, int param_3);
 void func_00176fb0(u16, u16*, int*);
@@ -266,7 +266,7 @@ u32 scrComu0035f680(void)
     datSetActiveSocialLink(socialLink);
     result = scrGetMesHandleIdx();
     if (result >= 0) {
-        FUN_003a4220(result, 0, comuGetEventPlaceName(DAT_0095841e[0]));
+        itfMesMngSetVariableText(result, 0, comuGetEventPlaceName(DAT_0095841e[0]));
     }
     return 1;
 }
@@ -390,9 +390,9 @@ u32 scrComuAddSocialStatPoints(void)
             newStr = h_camp_getCharmLevelString(newLevel);
             break;
         }
-        FUN_003a4220
+        itfMesMngSetVariableText
 (handle, 0, oldStr);
-        FUN_003a4220(handle, 1, newStr);
+        itfMesMngSetVariableText(handle, 1, newStr);
         scrSetIntReturnVal(1);
     } else {
         scrSetIntReturnVal(0);
@@ -479,17 +479,17 @@ u32 scrComuStartDayEventForLink(void)
             linkSlot = &event->entryIds[i];
             linkId = (u16)*linkSlot;
             datGetItemName((s16)linkId, 2);
-            FUN_003a4270(handle, i, linkId);
-            FUN_003a4270(handle, i + 0xd, 2);
+            itfMesMngSetVariableValue(handle, i, linkId);
+            itfMesMngSetVariableValue(handle, i + 0xd, 2);
         }
-        FUN_003a4220(handle, 4, comuDataGetDayEventPitch(event->pitchIdx));
+        itfMesMngSetVariableText(handle, 4, comuDataGetDayEventPitch(event->pitchIdx));
         for (i = 0; i < 3; i++) {
             valueSlot = &event->prices[i];
-            FUN_003a4010(handle, i + 5, *valueSlot, 0);
+            itfMesMngSetVariable(handle, i + 5, *valueSlot, 0);
         }
         for (i = 0; i < 3; i++) {
             rankSlot = &event->entryValues[i];
-            FUN_003a4010(handle, i + 9, *rankSlot, 0);
+            itfMesMngSetVariable(handle, i + 9, *rankSlot, 0);
         }
         scrSetIntReturnVal(1);
     } else {
@@ -582,9 +582,9 @@ u32 scrComuGetLinkProgressCount(void)
         rank = *rankSlot;
 
         datGetItemName(linkId, 2);
-        FUN_003a4270(handle, i * 2, (short)linkId);
-        FUN_003a4010(handle, i * 2 + 1, rank, 0);
-        FUN_003a4270(handle, i + 0xd, 2);
+        itfMesMngSetVariableValue(handle, i * 2, (short)linkId);
+        itfMesMngSetVariable(handle, i * 2 + 1, rank, 0);
+        itfMesMngSetVariableValue(handle, i + 0xd, 2);
     }
     scrSetIntReturnVal(progress + 2);
     return 1;
@@ -756,10 +756,10 @@ u32 scrComuGetLinkArcana(void)
     if (datSocialLinkLevelIsNotZero(socialLink) == 1) {
         level = datGetSocialLinkLevel(socialLink);
     }
-    FUN_003a4220(handle, 0, comuGetLinkTitle(socialLink));
+    itfMesMngSetVariableText(handle, 0, comuGetLinkTitle(socialLink));
     arcana = datGetSocialLinkArcana(socialLink);
-    FUN_003a4220(handle, 1, datCalcGetArcanaName(arcana));
-    FUN_003a4010(handle, 2, level, 0);
+    itfMesMngSetVariableText(handle, 1, datCalcGetArcanaName(arcana));
+    itfMesMngSetVariable(handle, 2, level, 0);
     return 1;
 }
 
@@ -855,7 +855,7 @@ u32 scrComu00360b70(void)
     found = datFindHeroPersonaForSocialLink(socialLink, &personaId);
     if (found == 1) {
         if (handle >= 0) {
-            FUN_003a4220(handle, 0, datPersonaGetRow(personaId));
+            itfMesMngSetVariableText(handle, 0, datPersonaGetRow(personaId));
         }
         scrSetIntReturnVal(personaId);
     } else {
@@ -911,14 +911,14 @@ u32 scrComuGetPersonaSkills(void)
     handle = scrGetMesHandleIdx();
     K_ASSERT(handle >= 0, 0x424);
     K_ASSERT(sEntryListCount > sEntryListIndex, 0x427);
-    FUN_003a4010(handle, 0, gPersonaTable[personaId].baseLevel, 0);
-    FUN_003a4220(handle, 1, datPersonaGetRow(personaId));
+    itfMesMngSetVariable(handle, 0, gPersonaTable[personaId].baseLevel, 0);
+    itfMesMngSetVariableText(handle, 1, datPersonaGetRow(personaId));
     for (blankSkillIdx = 0; blankSkillIdx < 3; blankSkillIdx++) {
-        FUN_003a4220(handle, blankSkillIdx + 2, FUN_003c43f0());
+        itfMesMngSetVariableText(handle, blankSkillIdx + 2, FUN_003c43f0());
     }
     func_00176fb0(personaId, skills, &skillCount);
     for (learnedSkillIdx = 0; learnedSkillIdx < skillCount; learnedSkillIdx++) {
-        FUN_003a4220(handle, learnedSkillIdx + 2, datCalcGetSkillName(skills[learnedSkillIdx]));
+        itfMesMngSetVariableText(handle, learnedSkillIdx + 2, datCalcGetSkillName(skills[learnedSkillIdx]));
     }
     sEntryListIndex++;
     return 1;

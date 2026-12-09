@@ -5,18 +5,24 @@
 
 struct FrFontLineLayout;
 
-/* State the text interpreter hands to each command handler. */
+/* State the text interpreter hands to each command handler. The same object as FrFontDrawParams (include/fr_font_internal.h)
+ * and the tag readers' view of it in frTagTable.c: the three share one vocabulary. */
 typedef struct ItfMesCmdCtx
 {
     s32 text_x;       // 0x00 the font layout's running text column
     s32 text_position; // 0x04 the font layout's running text row
     u8 pad_08[4];
-    u8 slot[4];        // 0x0c per-command byte registers
-    s32 pos;           // 0x10 offset of the running command inside the stream
-    struct FrFontLineLayout* target; // 0x14
-    u8* stream;        // 0x18 command stream
-    s8 layout_dirty;   // 0x1c the font layout needs rebuilding
-    s8 position_dirty; // 0x1d the font position needs rebuilding
+    u8 fontSlot;       // 0x0c font slot of the following glyphs (tag 0x06)
+    u8 palette;        // 0x0d palette of the following glyphs (tag 0x02)
+    u8 effect;         // 0x0e glyph effect of the following glyphs (tag 0x09)
+    u8 revealSpeed;    // 0x0f reveal speed of the line (tags 0x07 and 0x3f)
+    s32 text;          // 0x10 the message text (an address). The roles are text + cursor, but the declared types are the swapped pair
+                       // (s32 here, u8* below): MWCC loads the pointer-typed operand of the sum first, and retail loads 0x18 first
+                       // (measured: u8* text / s32 cursor mismatches 37 handlers on the addu operand order; see itfMesCmdData)
+    struct FrFontLineLayout* target; // 0x14 line list built so far
+    u8* cursor;        // 0x18 read position in the text: the byte offset of the running tag (typed as a pointer, see text)
+    s8 newLinePending;   // 0x1c the next glyph starts a new font line (set by every tag that ran and by a line feed)
+    s8 newPositionPending; // 0x1d the next new line takes its position from text_x / text_position
     u16 extra;         // 0x1e
 } ItfMesCmdCtx;
 
@@ -32,7 +38,7 @@ typedef struct ItfMesCmdCtx
 /* Address of the running command's arguments. */
 static inline u8* itfMesCmdData(ItfMesCmdCtx* ctx)
 {
-    return (u8*)(ctx->pos + (s32)ctx->stream); /* addu order: typed pos + stream and stream + pos swap retail addu; nd 1 in 21 helper callers plus three direct handlers. */
+    return (u8*)(ctx->text + (s32)ctx->cursor); /* addu order: the declared types of text and cursor decide it (see ItfMesCmdCtx); text + cursor with the roles' types swaps retail's addu: nd 1 in 21 helper callers plus three direct handlers. */
 }
 
 /* A command argument is two bytes biased by one; 0xff in the high byte means zero. */
@@ -52,12 +58,12 @@ static inline u32 itfMesCmdArg(const u8* data)
 }
 
 /* Font engine entry points the command handlers drive. */
-void FUN_003b22a0(ItfMesCmdCtx* ctx);
-void FUN_003b2020(const char* text, ItfMesCmdCtx* ctx);
-void FUN_003b2400(ItfMesCmdCtx* ctx);
-void FUN_003b1d90(u32 glyph, ItfMesCmdCtx* ctx);
+void frFontFlushPendingLayout(ItfMesCmdCtx* ctx);
+void frFontLayoutText(const char* text, ItfMesCmdCtx* ctx);
+void frFontContextNewLine(ItfMesCmdCtx* ctx);
+void frFontLayoutSlotText(u32 glyph, ItfMesCmdCtx* ctx);
 
-/* Inline text of a message command (FUN_003ae650 fills it, the itfMesManager line layout hands it on when the font flag 0x10 is set) */
+/* Inline text of a message command (itfMesCmdSetLabelText fills it, the itfMesManager line layout hands it on when the font flag 0x10 is set) */
 extern u8 gItfMesInlineText[0x80]; // 0095abf0
 
 #endif

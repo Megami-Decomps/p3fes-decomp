@@ -404,8 +404,8 @@ s32 FUN_0017c4e0();
 
 void FUN_001725a0(u64 socialLink);
 extern const char* datGetItemName(s16 id, s16 rank);
-void FUN_003a4220(s32 index, s32 slot, const void *text);
-void FUN_003a4010(s32 index, s32 slot, s32 value, u32 format);
+void itfMesMngSetVariableText(s32 windowIndex, s32 slot, const void *text);
+void itfMesMngSetVariable(s32 windowIndex, s32 slot, s32 value, u32 format);
 DatPersonaWork *datGetPersonaByCompendium(s32 idx);
 s32 datPersonaFindSkillIdx(DatPersonaWork *persona, u16 skillId);
 void H_Maestro_SetAlphaMult(KwlnTask* hmaestroTask, f32 alphaMult);
@@ -4485,7 +4485,7 @@ void fclShopDrawListRow(s32 x, s32 y, s32 alpha, FclShopListOwner *owner, FclSho
     fclDrawPackSprite(x, y, 0.0f, alpha, 0, ((u8)entry->item.attrs << 1) + selected);
     kind = (s8)entry->item.kind;
     name = datGetItemName(entry->item.id, kind);
-    FUN_003b2cb0(x + 0x20, y + 1, 0.0f, alpha | 0xffffff00U, font, 1, name, 0, 0);
+    frFontDrawText(x + 0x20, y + 1, 0.0f, alpha | 0xffffff00U, font, 1, name, 0, 0);
     if ((mode & 2) == 0) {
         if ((entry->flags & 0x20) != 0) {
             s32 icon = unavailableIcons[fclShopGetMode()][selected];
@@ -4534,7 +4534,7 @@ void FUN_003f5830(s32 x, s32 y, s32 alpha, FclShopListOwner *owner, FclShopListL
         f32 nameScale = 0.0f;
         s8 character = font;
         const char* skillName = gDatPersonaNames[node->persona->id].text;
-        frFontDrawTextEffect(nameX, nameY, nameScale, color, character, 1, skillName, 0, 0x78);
+        frFontDrawTextWidthScaled(nameX, nameY, nameScale, color, character, 1, skillName, 0, 0x78);
     }
     sprintf(text, sFclStockCountFormat, node->persona->level);
     fclDrawNumber(x2 + 0x14e, y2 + 10, 0.0f, alpha & 0xff, costCharacters[row], text, 1);
@@ -4546,7 +4546,7 @@ void FUN_003f5830(s32 x, s32 y, s32 alpha, FclShopListOwner *owner, FclShopListL
             s32 nameY = y2 + 1;
             f32 nameScale = 0.0f;
             s8 character = font;
-            frFontDrawTextEffect(nameX, nameY, nameScale, alpha | 0xffffff00, character, 1, name, 0, 0x73);
+            frFontDrawTextWidthScaled(nameX, nameY, nameScale, alpha | 0xffffff00, character, 1, name, 0, 0x73);
         }
     }
     if (row == 0) {
@@ -4913,7 +4913,7 @@ void FUN_003f7390(s32 x, s32 y, u32 alpha, NmContext *owner, NmNode *node)
             left = x + 0x1c;
             top = y + 0x10 + i * 0x1a;
             fclDrawPackSprite(left + 0x13, top + 0x21, 0.0f, alpha, 0, 0x1b);
-            FUN_003b2cb0(left + 0x33, top + 0x23, 0.0f, color, 6, 1, datGetItemName(row->material[i].id, 2), 0, 0);
+            frFontDrawText(left + 0x33, top + 0x23, 0.0f, color, 6, 1, datGetItemName(row->material[i].id, 2), 0, 0);
             fclDrawPackSprite(left, top, 0.0f, alpha, 0xe3, 0);
             sprintf(text, sFclStockCountFormat, row->material[i].count);
             fclDrawNumber(left + 0x13e, top + 0x2c, 0.0f, alpha, 1, text, 1);
@@ -6557,7 +6557,7 @@ u32 fclShopQuantityPanelDraw(FclShopQuantityPanel *panel)
     alpha = panel->quantity.alpha;
     fclDrawPackSprite(x, y, 0.0f, alpha, sprites[style][0], 0);
     fclDrawPackSprite(x + 0x2a, y + 0x69, 0.0f, alpha, 0, (u8)panel->quantity.item.attrs * 2 + 1);
-    FUN_003b2cb0(x + 0x4a, y + 0x73, 0.0f, alpha | 0xffffff00, 6, 1,
+    frFontDrawText(x + 0x4a, y + 0x73, 0.0f, alpha | 0xffffff00, 6, 1,
                  datGetItemName(panel->quantity.item.id, (s8)panel->quantity.item.kind), 0x10, 0);
     sprintf(text, sFclStockCountFormat, panel->quantity.item.price);
     fclDrawNumber(x + 0x196, y + 0x75, 0.0f, alpha, 1, text, 9);
@@ -6663,7 +6663,7 @@ u32 fclShopComparisonDrawWeapon(FclShopComparison *comparison)
         color = alpha | 0xffffff00;
         itemKind = (s8)item->kind;
         name = datGetItemName(item->id, itemKind);
-        FUN_003b2cb0(232, y + 2, 0.0f, color, 5, 1, name, 0, 0);
+        frFontDrawText(232, y + 2, 0.0f, color, 5, 1, name, 0, 0);
         for (statIndex = 0; statIndex < 4; statIndex++) {
             const s16 *stat = &item->stat[statIndex];
             if (*stat == 0) {
@@ -6694,7 +6694,7 @@ u32 fclShopComparisonDrawWeapon(FclShopComparison *comparison)
         fclDrawPackSprite(x, y, 0.0f, alpha, 0, (u8)item->attrs * 2);
         itemKind = (s8)item->kind;
         name = datGetItemName(item->id, itemKind);
-        FUN_003b2cb0(232, y + 2, 0.0f, color, 5, 1, name, 0, 0);
+        frFontDrawText(232, y + 2, 0.0f, color, 5, 1, name, 0, 0);
         for (statIndex = 0; statIndex < 4; statIndex++) {
             const s16 *stat = &item->stat[statIndex];
             if (*stat == 0) {
@@ -6748,7 +6748,7 @@ u32 FUN_003fc540(FclShopComparison *comparison)
     fclDrawPackSprite(x, 0x44, 0.0f, alpha, 0, (u8)comparison->equipped.attrs << 1);
     textColor = alpha | 0xffffff00;
     name = datGetItemName(item->id, (s8)item->kind);
-    FUN_003b2cb0(0x6e, 0x46, 0.0f, textColor, 5, 1, name, 0, 0);
+    frFontDrawText(0x6e, 0x46, 0.0f, textColor, 5, 1, name, 0, 0);
     for (statIndex = 0; statIndex < 5; statIndex++) {
         const s16 *stat = &item->stat[statIndex];
         if (*stat == 0) {
@@ -6768,7 +6768,7 @@ u32 FUN_003fc540(FclShopComparison *comparison)
     x = 0x4e;
     fclDrawPackSprite(x, 0xd8, 0.0f, alpha, 0, (u8)comparison->bought.attrs << 1);
     name = datGetItemName(item->id, (s8)item->kind);
-    FUN_003b2cb0(0x6e, 0xda, 0.0f, textColor, 5, 1, name, 0, 0);
+    frFontDrawText(0x6e, 0xda, 0.0f, textColor, 5, 1, name, 0, 0);
     for (statIndex = 0; statIndex < 5; statIndex++) {
         const s16 *stat = &item->stat[statIndex];
         if (*stat == 0) {
@@ -6887,7 +6887,7 @@ static inline void fclShopDrawEquipmentStats(s32 x, s32 y, u32 alpha, FclShopLis
         fclDrawPackSprite(x + 0x71, y - 3, 0.0f, alpha, 0, ((u8)entry->item.attrs << 1) + selected);
         kind = (s8)entry->item.kind;
         name = datGetItemName(entry->item.id, kind);
-        FUN_003b2cb0(x + 0x91, y - 1, 0.0f, alpha | 0xffffff00U, font, 1, name, 0, 0);
+        frFontDrawText(x + 0x91, y - 1, 0.0f, alpha | 0xffffff00U, font, 1, name, 0, 0);
         switch ((s32)(entry->item.attrs & 0xf00) >> 8) {
         case 0: {
             s32 numberFont;
@@ -7214,7 +7214,7 @@ void FUN_003fdcc0(FclPanelStream* stream, void* payload, void* context)
         }
         case 1: {
             const char *name = (const char *)datPersonaGetGivenName((s16)member->pcId);
-            frFontDrawTextEffect(x + 0x1c9, y + 0x26, 0.0f, alpha | 0xffffff00, 5, 0,
+            frFontDrawTextWidthScaled(x + 0x1c9, y + 0x26, 0.0f, alpha | 0xffffff00, 5, 0,
                                  name, 0x18, 0x73);
             break;
         }
@@ -9127,7 +9127,7 @@ static inline void fclShopFormatSlotName(char *text, s32 kind, const FclShopSlot
 #pragma opt_propagation off
 /* Format the text lines of a request for the list and detail displays.
  * Builds the request's requirement and reward lines (sprintf x16: item names via datGetItemName, counts, dates, star
- * glyphs through FUN_003a4220 / FUN_003a4010 message string helpers) into the draw message buffers. */
+ * glyphs through itfMesMngSetVariableText / itfMesMngSetVariable message string helpers) into the draw message buffers. */
 // FUN_00402800
 void FUN_00402800(s16 slot)
 {
@@ -9137,35 +9137,35 @@ void FUN_00402800(s16 slot)
     char text[32];
 
     fclShopFormatSlotName(text, requirement->kind, &requirement->value);
-    FUN_003a4220(window, 0, text);
+    itfMesMngSetVariableText(window, 0, text);
     if (requirement->kind == 0) {
         s32 category;
-        FUN_003a4010(window, 2, (s16)requirement->value.item.id, 0x11);
+        itfMesMngSetVariable(window, 2, (s16)requirement->value.item.id, 0x11);
         if ((requirement->bits & 2) != 0) {
             category = 2;
         } else {
             category = requirement->value.item.category;
         }
-        FUN_003a4010(window, 3, category, 0x11);
+        itfMesMngSetVariable(window, 3, category, 0x11);
     }
     sprintf(text, sFclStockCountFormat, requirement->count);
-    FUN_003a4220(window, 1, text);
+    itfMesMngSetVariableText(window, 1, text);
     fclShopFormatSlotName(text, reward->kind, &reward->value);
-    FUN_003a4220(window, 5, text);
+    itfMesMngSetVariableText(window, 5, text);
     if (reward->kind == 0) {
-        FUN_003a4010(window, 7, (s16)reward->value.item.id, 0x11);
-        FUN_003a4010(window, 8, reward->value.item.category, 0x11);
+        itfMesMngSetVariable(window, 7, (s16)reward->value.item.id, 0x11);
+        itfMesMngSetVariable(window, 8, reward->value.item.category, 0x11);
     }
     sprintf(text, sFclStockCountFormat, reward->count);
-    FUN_003a4220(window, 6, text);
+    itfMesMngSetVariableText(window, 6, text);
     sprintf(text, sFclStockCountFormat, FUN_004038e0(slot));
-    FUN_003a4220(window, 9, text);
+    itfMesMngSetVariableText(window, 9, text);
     sprintf(text, sFclStockCountFormat, (s16)fclShopGetRequestEndMonth(slot));
-    FUN_003a4220(window, 10, text);
+    itfMesMngSetVariableText(window, 10, text);
     sprintf(text, sFclStockCountFormat, (s16)fclShopGetRequestEndDay(slot));
-    FUN_003a4220(window, 11, text);
+    itfMesMngSetVariableText(window, 11, text);
     sprintf(text, sFclStockCountFormat, FUN_00403740(slot));
-    FUN_003a4220(window, 12, text);
+    itfMesMngSetVariableText(window, 12, text);
 }
 #pragma pop
 #pragma opt_propagation reset
@@ -10381,7 +10381,7 @@ void FUN_004064e0(s32 x, s32 y, s32 alpha, FclShopListOwner *owner, FclShopListL
             fclShopMakeItemFromId(&item, (s16)reward->value.item.id);
             fclDrawPackSprite(x + 0x77, y + 0x178, 0.0f, alpha, 0, ((u8)item.attrs << 1) + 1);
             fclShopFormatSlotName(text, reward->kind, &reward->value);
-            width = x + frFontDrawTextEffect(x + 0x9a, y + 0x182, 0.0f, alpha | 0xffffff00, 6, 1, text, 0x11, 0x78);
+            width = x + frFontDrawTextWidthScaled(x + 0x9a, y + 0x182, 0.0f, alpha | 0xffffff00, 6, 1, text, 0x11, 0x78);
             fclDrawPackSprite(width + 0xa4, y, 0.0f, alpha, 0x54, 0);
             sprintf(text, sFclStockCountFormat, reward->count);
             FUN_0040ebc0(width + 0xc7, y + 0x184, 0.0f, alpha | 0xffffff00, 3, text, 2);
@@ -11141,7 +11141,7 @@ void FUN_0040a7f0(FclPanelStream* unused, void* payload, void* context)
                 s32 baseFrame = (definition->arcana - 1) * 2;
                 s32 frame = baseFrame + highlight;
                 fclDrawPackSprite(x, nameY, 0.0f, alpha, 0x8e, frame);
-                frFontDrawTextEffect(x + 0xa3, nameY + 0x84, 0.0f, color,
+                frFontDrawTextWidthScaled(x + 0xa3, nameY + 0x84, 0.0f, color,
                                      nameFonts[highlight].palette, 1,
                                      gDatPersonaNames[(u16)entry->persona->id].text, 0x10, 0x6e);
                 sprintf(levelText, sFclCompendiumNumberFormat, entry->persona->level);
@@ -11340,7 +11340,7 @@ void FUN_0040b3a0(FclPanelStream* unused, void* payload, void* context)
       fclDrawPackSprite(drawX, drawY, 0.0f, alpha, 0x9d, ((gPersonaTable[work->info->index].arcana - 1) * 2 + 1));
       drawX = x + 0x1af;
       drawY = y + 0x48;
-      frFontDrawTextEffect(drawX, drawY, 0.0f, 0xffffffff, 5, 1, gDatPersonaNames[work->info->index].text, 0, 0x78);
+      frFontDrawTextWidthScaled(drawX, drawY, 0.0f, 0xffffffff, 5, 1, gDatPersonaNames[work->info->index].text, 0, 0x78);
       break;
     }
   }
@@ -11903,7 +11903,7 @@ void fclRowMenuDraw(FclRowMenu *work)
 }
 
 /* Draw the rows and panel of the row menu.
- * Draws the menu panel: about 15 sprites, two names (FUN_003b2cb0), the calendar header (FUN_00406aa0) and the rows'
+ * Draws the menu panel: about 15 sprites, two names (frFontDrawText), the calendar header (FUN_00406aa0) and the rows'
  * frame sprites. */
 // FUN_0040CC30
 void FUN_0040cc30(FclPanelStream* stream, void* payload, void* context)
@@ -11959,11 +11959,11 @@ void FUN_0040cc30(FclPanelStream* stream, void* payload, void* context)
             switch (current->mode) {
             case 1:
             case 2:
-                FUN_003b2cb0(x + 0x40, y + 0x61, 0.0f, alpha | 0xffffff00U,
+                frFontDrawText(x + 0x40, y + 0x61, 0.0f, alpha | 0xffffff00U,
                             nameFonts[selected].palette, 1, entry->row->name, 0x10, 0);
                 return;
             case 0:
-                FUN_003b2cb0(x + 0x40, y + 0x57, 0.0f, alpha | 0xffffff00U,
+                frFontDrawText(x + 0x40, y + 0x57, 0.0f, alpha | 0xffffff00U,
                             nameFonts[selected].palette, 1, entry->row->name, 0x10, 0);
                 return;
             }

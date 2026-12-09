@@ -43,11 +43,11 @@ void brPanelInit(BrPanelResultWork* work)
     work->entryCount = 0;
     frFontSetFlagBits(1);
     frFontClearFlagBits(2);
-    work->panelHandle = FUN_003b0970(datPersonaGetGivenName(PC_HERO), 1, 6, 0, NULL);
+    work->panelHandle = frFontCreateTextList(datPersonaGetGivenName(PC_HERO), 1, 6, 0, NULL);
     frFontClearFlagBits(1);
     frFontSetFlagBits(2);
-    thunk_FUN_003b0e54(work->panelHandle, 0xffffff);
-    frFontSetTextScale(work->panelHandle, RwIm2DGetNearScreenZ() - func_0021ea00(0x28));
+    frFontSetListColor(work->panelHandle, 0xffffff);
+    frFontSetListDepth(work->panelHandle, RwIm2DGetNearScreenZ() - func_0021ea00(0x28));
     rect[0] = 0.0f;
     rect[1] = 0.0f;
     rect[2] = 640.0f;
@@ -143,10 +143,10 @@ void brPanel00234a00(u32* params)
          entryIndex < work->entryCount;
          entryIndex++) {
         entry = &work->entries[entryIndex];
-        handle = FUN_003b0970(
+        handle = frFontCreateTextList(
             datGetItemName((s16)entry->id, 0),
             1, 6, 0, 0);
-        frFontSetTextScale(handle,
+        frFontSetListDepth(handle,
                       RwIm2DGetNearScreenZ() - func_0021ea00(0x28));
         entry->fontHandle = handle;
         func_0021e380(&entry->slots[0], bpTexGetFrame(texture, 4), 1);
@@ -295,7 +295,7 @@ void brPanelDraw(void)
         frFontSetFlagBits(0x40);
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
-        FUN_003b1360(entry->fontHandle, 1, 0);
+        frFontDrawListEx(entry->fontHandle, 1, 0);
         frFontClearFlagBits(0x40);
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
@@ -337,7 +337,7 @@ void brPanelDraw(void)
     RwIm2DRenderTriangle(work->slots[2].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->slots[2].vertices, 4, 0, 2, 3);
     frFontSetFlagBits(0x40);
-    FUN_003b1360(work->panelHandle, 1, 0);
+    frFontDrawListEx(work->panelHandle, 1, 0);
     frFontClearFlagBits(0x40);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_00239140(1));
     RpSkyRenderStateSet(3, (void*)0x717fb);
@@ -733,7 +733,7 @@ void brPanel00236390(void)
     } else {
         frFontSetLinePosition(work->panelHandle, (s32)(427 + offset) * 0x10, 0xc28);
     }
-    thunk_FUN_003b0e54(work->panelHandle, (u8)(255.0f * alpha) | ~0xff);
+    frFontSetListColor(work->panelHandle, (u8)(255.0f * alpha) | ~0xff);
 
     switch (work->slideMode) {
     case 0:
@@ -867,7 +867,7 @@ void brPanel00236390(void)
         }
         row = i * 0x1e;
         frFontSetLinePosition(entry->fontHandle, (s32)(offset + (f32)(0xae - row)) * 0x10, (row + 0xd2) * 8);
-        thunk_FUN_003b0e54(entry->fontHandle, (u8)(255.0f * alpha) | ~0xff);
+        frFontSetListColor(entry->fontHandle, (u8)(255.0f * alpha) | ~0xff);
         frame = bpTexGetFrame(texture, 4);
         rect[0] = 0.0f;
         rect[1] = 0.0f + 233.0f + 30.0f * (f32)i;

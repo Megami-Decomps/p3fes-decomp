@@ -221,7 +221,7 @@ void brHero00262790(void)
     frFontClearFlagBits(2);
     gFrFontWidthScale = 0x78;
     /* The character-name table stores encoded bytes. */
-    task = FUN_003b0970(datPersonaGetGivenName(PC_HERO), 1, 5, 0, 0);
+    task = frFontCreateTextList(datPersonaGetGivenName(PC_HERO), 1, 5, 0, 0);
     gFrFontWidthScale = 0;
     work->name = task;
     frFontClearFlagBits(1);
@@ -497,7 +497,7 @@ void brHero00263170(void)
     nameY = 206.0f;
     frFontSetLinePosition(work->name, (s32)nameX * 0x10,
                  (s32)nameY * 8);
-    thunk_FUN_003b0e54(work->name, -0x33);
+    frFontSetListColor(work->name, -0x33);
 
     frame = bpTexGetFrame(statAtlas, 0x11);
     rect[0] = 51.0f;
@@ -691,7 +691,7 @@ void brHeroDraw(void)
     (*setAtlasState)(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(brHeroGetPortraitFrame(work->condition)));
     RwIm2DRenderTriangle(work->portrait.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->portrait.vertices, 4, 0, 2, 3);
-    FUN_003b1360(work->name, 1, 0);
+    frFontDrawListEx(work->name, 1, 0);
     (*setAtlasState)(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(statAtlas, 0x11)));
     RwIm2DRenderTriangle(work->expLabel.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->expLabel.vertices, 4, 0, 2, 3);

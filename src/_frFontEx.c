@@ -24,24 +24,24 @@
 
 /* Region call-cast macros */
 
-#undef frFontSetTextScale
+#undef frFontSetListDepth
 // FUN_003B2C60
 
 
-void frFontSetTextScale(FrFontLineLayout* line,f32 scale)
+void frFontSetListDepth(FrFontLineLayout* line,f32 depth)
 {
     if (line == NULL) {
         K_Assert("frFontEx.c",0x13);
     }
-    line->scale = scale;
+    line->depth = depth;
 }
 
-#undef FUN_003b2cb0
+#undef frFontDrawText
 /* measured: default nd 7 -> nd 0 with opt_lifetimes on. */
 #pragma push
 #pragma opt_lifetimes on
 // FUN_003B2CB0
-int FUN_003b2cb0(s32 x,s32 y,f32 scale,u32 color,u32 character,u32 fontId,const char* text,u32 flags,u32 unused)
+int frFontDrawText(s32 x,s32 y,f32 depth,u32 color,u32 palette,u32 fontSlot,const char* text,u32 alignFlags,u32 unused)
 {
   FrFontLineLayout* line;
   FrFontLineLayout* lineNode;
@@ -51,16 +51,16 @@ int FUN_003b2cb0(s32 x,s32 y,f32 scale,u32 color,u32 character,u32 fontId,const 
   s8 faded;
 
   width = 0;
-  if ((char)character == '\n') {
-    character = 5;
+  if ((char)palette == '\n') {
+    palette = 5;
     color = color & 0xffffff00 | (int)(0.85f * (float)(color & 0xff));
   }
 
   gFrFontGlyphFlags = (s64)(s16)(gFrFontGlyphFlags | 1) & -3;
-  line = FUN_003b0970(text,fontId,character,0,0);
+  line = frFontCreateTextList(text,fontSlot,palette,0,0);
   gFrFontGlyphFlags = (s64)(s16)((s16)gFrFontGlyphFlags & -2) | 2;
 
-  if ((flags & 0xb) != 0) {
+  if ((alignFlags & 0xb) != 0) {
     width = 0;
     for (glyph = line->glyphs; glyph != NULL; glyph = glyph->next) {
       width = width + glyph->advance;
@@ -68,22 +68,22 @@ int FUN_003b2cb0(s32 x,s32 y,f32 scale,u32 color,u32 character,u32 fontId,const 
     }
   }
 
-  if ((flags & 8) != 0) {
+  if ((alignFlags & 8) != 0) {
     x = x - (width >> 1);
   }
   else {
-    if ((flags & 2) != 0) {
+    if ((alignFlags & 2) != 0) {
       x = x - width;
     }
   }
 
-  if ((flags & 4) != 0) {
-    height = frFontGetHeight(fontId);
+  if ((alignFlags & 4) != 0) {
+    height = frFontGetHeight(fontSlot);
     y = y - height;
   }
   else {
-    if ((flags & 0x10) != 0) {
-      y = (int)(((float)y + 0.0f) - 0.3f * (float)frFontGetHeight(fontId));
+    if ((alignFlags & 0x10) != 0) {
+      y = (int)(((float)y + 0.0f) - 0.3f * (float)frFontGetHeight(fontSlot));
     }
   }
 
@@ -97,14 +97,14 @@ int FUN_003b2cb0(s32 x,s32 y,f32 scale,u32 color,u32 character,u32 fontId,const 
   if (line == NULL) {
     K_Assert("frFontEx.c",0x13);
   }
-  line->scale = scale;
+  line->depth = depth;
   for (lineNode = line; lineNode != NULL; lineNode = lineNode->prev) {
     for (glyph = lineNode->glyphs; glyph != NULL; glyph = glyph->next) {
       glyph->color = color;
     }
   }
 
-  FUN_003b1360(line,1,0);
+  frFontDrawListEx(line,1,0);
   faded = frFontFadeNodes(line);
   if (faded == 0) {
     frFontListRelease(line);
@@ -114,9 +114,9 @@ int FUN_003b2cb0(s32 x,s32 y,f32 scale,u32 color,u32 character,u32 fontId,const 
 #pragma pop
 #pragma opt_lifetimes reset
 
-#undef FUN_003b2f90
+#undef frFontDrawTextSpaced
 // FUN_003B2F90
-int FUN_003b2f90(s32 x, s32 y, f32 scale, u32 color, u32 character, u32 fontId, u8* text, u32 flags, s32 spacing)
+int frFontDrawTextSpaced(s32 x, s32 y, f32 depth, u32 color, u32 palette, u32 fontSlot, u8* text, u32 alignFlags, s32 spacing)
 {
   FrFontLineLayout* line;
   FrFontLineLayout* lineNode;
@@ -126,14 +126,14 @@ int FUN_003b2f90(s32 x, s32 y, f32 scale, u32 color, u32 character, u32 fontId, 
   s8 faded;
 
   width = 0;
-  if ((char)character == '\n') {
-    character = 5;
+  if ((char)palette == '\n') {
+    palette = 5;
     color = color & 0xffffff00 | (int)(0.85f * (float)(color & 0xff));
   }
 
   gFrFontGlyphFlags = (s64)(s16)(gFrFontGlyphFlags | 1) & -3;
   /* The raster path passes encoded glyph bytes. */
-  line = FUN_003b0970((const char*)text, fontId, character, 0, 0);
+  line = frFontCreateTextList((const char*)text, fontSlot, palette, 0, 0);
   if (line == NULL) {
     K_Assert("frFont.c", 0x848);
   }
@@ -150,7 +150,7 @@ int FUN_003b2f90(s32 x, s32 y, f32 scale, u32 color, u32 character, u32 fontId, 
 
   gFrFontGlyphFlags = (s64)(s16)((s16)gFrFontGlyphFlags & -2) | 2;
 
-  if ((flags & 0xb) != 0) {
+  if ((alignFlags & 0xb) != 0) {
     width = 0;
     for (glyph = line->glyphs; glyph != NULL; glyph = glyph->next) {
       width = width + glyph->advance;
@@ -158,22 +158,22 @@ int FUN_003b2f90(s32 x, s32 y, f32 scale, u32 color, u32 character, u32 fontId, 
     }
   }
 
-  if ((flags & 8) != 0) {
+  if ((alignFlags & 8) != 0) {
     x = x - (width >> 1);
   }
   else {
-    if ((flags & 2) != 0) {
+    if ((alignFlags & 2) != 0) {
       x = x - width;
     }
   }
 
-  if ((flags & 4) != 0) {
-    height = frFontGetHeight(fontId);
+  if ((alignFlags & 4) != 0) {
+    height = frFontGetHeight(fontSlot);
     y = y - height;
   }
   else {
-    if ((flags & 0x10) != 0) {
-      y = (int)(((float)y + 0.0f) - 0.3f * (float)frFontGetHeight(fontId));
+    if ((alignFlags & 0x10) != 0) {
+      y = (int)(((float)y + 0.0f) - 0.3f * (float)frFontGetHeight(fontSlot));
     }
   }
 
@@ -187,7 +187,7 @@ int FUN_003b2f90(s32 x, s32 y, f32 scale, u32 color, u32 character, u32 fontId, 
   if (line == NULL) {
     K_Assert("frFontEx.c", 0x13);
   }
-  line->scale = scale;
+  line->depth = depth;
 
   for (lineNode = line; lineNode != NULL; lineNode = lineNode->prev) {
     FrFontGlyphData* glyph;
@@ -196,7 +196,7 @@ int FUN_003b2f90(s32 x, s32 y, f32 scale, u32 color, u32 character, u32 fontId, 
     }
   }
 
-  FUN_003b1360(line, 1, 0);
+  frFontDrawListEx(line, 1, 0);
   faded = frFontFadeNodes(line);
   if (faded == 0) {
     frFontListRelease(line);
@@ -204,12 +204,12 @@ int FUN_003b2f90(s32 x, s32 y, f32 scale, u32 color, u32 character, u32 fontId, 
   return width;
 }
 
-#undef FUN_003b32d0
+#undef frFontDrawTextWidthScaled
 /* measured: default nd 7 -> nd 0 with opt_lifetimes on. */
 #pragma push
 #pragma opt_lifetimes on
 // FUN_003B32D0
-int frFontDrawTextEffect(s32 x,s32 y,f32 scale,u32 color,u32 character,u32 fontId,const char* text,u32 flags,u32 effect)
+int frFontDrawTextWidthScaled(s32 x,s32 y,f32 depth,u32 color,u32 palette,u32 fontSlot,const char* text,u32 alignFlags,u32 widthScale)
 {
   FrFontLineLayout* line;
   FrFontLineLayout* lineNode;
@@ -219,18 +219,18 @@ int frFontDrawTextEffect(s32 x,s32 y,f32 scale,u32 color,u32 character,u32 fontI
   s8 faded;
 
   width = 0;
-  if ((char)character == '\n') {
-    character = 5;
+  if ((char)palette == '\n') {
+    palette = 5;
     color = color & 0xffffff00 | (int)(0.85f * (float)(color & 0xff));
   }
 
   gFrFontGlyphFlags = (s64)(s16)(gFrFontGlyphFlags | 1) & -3;
-  gFrFontWidthScale = effect;
-  line = FUN_003b0970(text,fontId,character,0,0);
+  gFrFontWidthScale = widthScale;
+  line = frFontCreateTextList(text,fontSlot,palette,0,0);
   gFrFontWidthScale = 0;
   gFrFontGlyphFlags = (s64)(s16)((s16)gFrFontGlyphFlags & -2) | 2;
 
-  if ((flags & 0xb) != 0) {
+  if ((alignFlags & 0xb) != 0) {
     width = 0;
     for (glyph = line->glyphs; glyph != NULL; glyph = glyph->next) {
       width = width + glyph->advance;
@@ -238,22 +238,22 @@ int frFontDrawTextEffect(s32 x,s32 y,f32 scale,u32 color,u32 character,u32 fontI
     }
   }
 
-  if ((flags & 8) != 0) {
+  if ((alignFlags & 8) != 0) {
     x = x - (width >> 1);
   }
   else {
-    if ((flags & 2) != 0) {
+    if ((alignFlags & 2) != 0) {
       x = x - width;
     }
   }
 
-  if ((flags & 4) != 0) {
-    height = frFontGetHeight(fontId);
+  if ((alignFlags & 4) != 0) {
+    height = frFontGetHeight(fontSlot);
     y = y - height;
   }
   else {
-    if ((flags & 0x10) != 0) {
-      y = (int)(((float)y + 0.0f) - 0.3f * (float)frFontGetHeight(fontId));
+    if ((alignFlags & 0x10) != 0) {
+      y = (int)(((float)y + 0.0f) - 0.3f * (float)frFontGetHeight(fontSlot));
     }
   }
 
@@ -267,7 +267,7 @@ int frFontDrawTextEffect(s32 x,s32 y,f32 scale,u32 color,u32 character,u32 fontI
   if (line == NULL) {
     K_Assert("frFontEx.c",0x13);
   }
-  line->scale = scale;
+  line->depth = depth;
 
   for (lineNode = line; lineNode != NULL; lineNode = lineNode->prev) {
     for (glyph = lineNode->glyphs; glyph != NULL; glyph = glyph->next) {
@@ -275,7 +275,7 @@ int frFontDrawTextEffect(s32 x,s32 y,f32 scale,u32 color,u32 character,u32 fontI
     }
   }
 
-  FUN_003b1360(line,1,0);
+  frFontDrawListEx(line,1,0);
   faded = frFontFadeNodes(line);
   if (faded == 0) {
     frFontListRelease(line);

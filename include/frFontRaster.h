@@ -2,7 +2,7 @@
 #define FRFONTRASTER_H
 
 #include "Utils.h"
-void FUN_003b3740(void);
+void frFontRasterDestroyCache(void);
 void frFontRasterEvictExpired(void);
 
 #endif

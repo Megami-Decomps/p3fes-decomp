@@ -98,7 +98,7 @@ typedef struct BcmWork
     struct FrFontLineLayout* ownedLayout;                  // 0x779C
     u32 panelFlags;                // 0x77A0. Bits 1-6: one per command panel button
     s32 panelFadeFrame;                  // 0x77A4
-    FrFontLineLayout* detailLabel; // 0x77A8. Detail label of the open tactics/target list (FUN_003b0970 layout, copied to panel.overlay.detailLabel); released with frFontListReleaseWhenFaded
+    FrFontLineLayout* detailLabel; // 0x77A8. Detail label of the open tactics/target list (frFontCreateTextList layout, copied to panel.overlay.detailLabel); released with frFontListReleaseWhenFaded
     FrFontLineLayout* detailDescription; // 0x77AC. Detail description of the open tactics list (from sBcmTacticNames, copied to panel.overlay.detailDescription); released with frFontListReleaseWhenFaded when set
     u32 unk_77B0;                  // 0x77B0
 } BcmWork;

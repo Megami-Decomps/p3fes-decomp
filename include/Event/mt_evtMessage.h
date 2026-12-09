@@ -116,7 +116,7 @@ static inline u8 evtMessageWindowOpenTest(const EvtMessageWindow* window)
 void evtMessageWindowRequest(EvtMessageWindow* window, s32 messageIndex, s32 choiceIndex, s32 resultSlot);
 s32 evtMessageWindowIsDone(EvtMessageWindow* window);
 s32 evtMessageWindowGetResult(EvtMessageWindow* window);
-// Hides the parts of the open window's message handle selected by the mask (itfMesMng003a3ba0); the retail HiruSasoi task passes 4.
+// Hides the parts of the open window's message handle selected by the mask (itfMesMngSetChoiceHiddenMask); the retail HiruSasoi task passes 4.
 void evtMessageWindowSetHiddenMask(EvtMessageWindow* window, u32 hiddenMask);
 void evtMessageWindowClose(EvtMessageWindow* window);
 void evtMessageWindowResetTyped(EvtMessageWindow* window);

@@ -196,7 +196,7 @@ void func_00248620(void)
     color[1] = 230;
     color[2] = 255;
     color[3] = 255;
-    thunk_FUN_003b0e54(work->font,
+    frFontSetListColor(work->font,
                      ((u32)color[0] << 24) | ((u32)color[1] << 16) |
                      ((u32)color[2] << 8) | color[3]);
 
@@ -229,7 +229,7 @@ void func_00248620(void)
 #pragma pop
 
 /* Draw the action name banner.
- * Draws the banner quads and its text (FUN_003b1360) when flags & 1. */
+ * Draws the banner quads and its text (frFontDrawListEx) when flags & 1. */
 // FUN_00248BB0
 void bpmDraw(void)
 {
@@ -266,7 +266,7 @@ void bpmDraw(void)
         RwIm2DRenderTriangle(work->glyphs[1].vertices, 4, 0, 2, 3);
         RwIm2DRenderTriangle(work->glyphs[2].vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->glyphs[2].vertices, 4, 0, 2, 3);
-        FUN_003b1360(work->font, 1, 0);
+        frFontDrawListEx(work->font, 1, 0);
         frame = bpTexGetFrameRaster(bpTexGetFrame(texture, 0x42));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, frame);
         RpSkyRenderStateSet(3, (void*)0x717fb);
@@ -285,7 +285,7 @@ void* FUN_00248f40(void* destination)
 
     frFontSetFlagBits(1);
     frFontClearFlagBits(2);
-    resource = FUN_003b0970(destination, 2, 6, 0, NULL);
+    resource = frFontCreateTextList(destination, 2, 6, 0, NULL);
     frFontClearFlagBits(1);
     frFontSetFlagBits(2);
     return resource;
@@ -306,8 +306,8 @@ void FUN_00248fc0(void* destination)
     work = sBpc324;
     texture = bpResGetTexture(1);
     frFontSetLinePosition(destination, 0x640, 0x320);
-    frFontSetTextScale(destination, 0.0f);
-    thunk_FUN_003b0e54(destination, (u32)-1);
+    frFontSetListDepth(destination, 0.0f);
+    frFontSetListColor(destination, (u32)-1);
     work->font = destination;
     frame = bpTexGetFrame(texture, 0x43);
     bpTexSetQuadFrame(&work->glyphs[0], frame);

@@ -95,14 +95,15 @@ typedef struct ItfMesRow
     u8 effect;         // 0x14
     u8 intensity;      // 0x15
     s16 lineCount;     // 0x16
-    s16 index;         // 0x18 text index inside the record
-    u16 count;         // 0x1a
+    s16 pageIndex;     // 0x18 index of the page (text of the record) being shown: ++ on a confirmed page, the message ends at pageCount
+    u16 pageCount;     // 0x1a number of texts (pages) of the record
 } ItfMesRow;
 
+/* Button binding of a choice list (script command 40): pressing `button` picks row `choiceRow`. */
 typedef struct ItfMesChoiceEntry
 {
-    s16 type;
-    s16 value;
+    s16 button;        // 0x00 pad button number (below 0x10)
+    s16 choiceRow;     // 0x02 row of the choice list the button picks
 } ItfMesChoiceEntry;
 
 /* Choice list of a window. */
@@ -128,7 +129,7 @@ typedef struct ItfMesSelection
 /* Backdrop frames of a window: three task handles and the box geometry. */
 typedef struct ItfMesBox
 {
-    ItfMesFrameTask* frame[3]; // 0x00
+    ItfMesFrameTask* frame[3]; // 0x00 0 label frame (kind 7), 1 main window frame (kind by window type), 2 choice frame; itfMesDrawFrames draws [1] and [2] only
     s32 x0;            // 0x0c
     s32 y0;            // 0x10
     s32 x1;            // 0x14
@@ -146,7 +147,7 @@ typedef struct ItfMesPlacement
     s16 slideState;    // 0x02
     s16 slideFrame;    // 0x04
     s16 slideOffset;   // 0x06
-    u32 unk_08;        // 0x08
+    u32 pageWaitFrames; // 0x08 frames spent in row phase 4: the held Triangle button advances the page once it is above 4; cleared at every page start
     s16 x;             // 0x0c
     s16 y;             // 0x0e
 } ItfMesPlacement;
@@ -167,7 +168,7 @@ typedef struct ItfMes
 {
     u32 flags;         // 0x000 phase groups: 0x7 row, 0x38 choice, 0x300/0xc00 boxes
     BmdHeader* bmd;    // 0x004
-    u32 font;          // 0x008
+    u32 fontData;      // 0x008 font data of the MSG1 record's tail (itfMesObjectSetRecord); the page and choice builders load it into font slot 8
     u32 value;         // 0x00c
     u8 pad_10[0x02];
     s16 type;          // 0x012 window style
@@ -224,123 +225,123 @@ extern MaestroBlobNode* gItfMesWindowSprites; /* the message window sprite pack,
 extern BmdHeader* gBtlMessageBmd;
 void itfMesMngChangeWindowType(s32 mesHandleIdx, s32 type, u32 param_3);
 
-u32 FUN_003a2150(void);
+u32 itfMesCmdWindowShowMessage(void);
 u32 FUN_003a2260(void);
 u32 FUN_003a2440(void);
-s8 FUN_003a2580(s32 index);
-void FUN_003a25f0(s32 index, u8 state);
-u32 FUN_003a2660(void);
-s16 FUN_003a2750(s32 index);
-void FUN_003a27c0(s32 index, u16 state);
-s16 FUN_003a2830(s32 index);
-u32 itfMesCmdWindowSetHandle(void);
-u32 FUN_003a2900(void);
-u32 FUN_003a2970(void);
-void FUN_003a2a30(s32 index);
-void FUN_003a6ca0(ItfMesBox* box, s32 type, s32 alpha);
-void FUN_003a6900(ItfMesLabel* label, s32 resetPosition);
-void FUN_003a6930(ItfMesRow* row, s32 resetPosition);
-void FUN_003a69d0(ItfMesBox* box);
+s8 itfMesMngGetRowState(s32 windowIndex);
+void itfMesMngSetRowState(s32 windowIndex, u8 state);
+u32 itfMesCmdWindowChoose(void);
+s16 itfMesMngGetChoiceState(s32 windowIndex);
+void itfMesMngSetChoiceState(s32 windowIndex, u16 state);
+s16 itfMesMngGetChoiceCursor(s32 windowIndex);
+u32 itfMesCmdWindowSetHiddenMask(void);
+u32 itfMesCmdWindowOpen(void);
+u32 itfMesCmdWindowClose(void);
+void itfMesMngCloseWindow(s32 windowIndex);
+void itfMesBoxSetType(ItfMesBox* box, s32 type, s32 alpha);
+void itfMesLabelReset(ItfMesLabel* label, s32 resetPosition);
+void itfMesRowReset(ItfMesRow* row, s32 resetPosition);
+void itfMesBoxInit(ItfMesBox* box);
 ItfMesSlot* FUN_003a2c90(ItfMesEntry* entry, s32 slotIndex);
-ItfMes* FUN_003a2ef0(BmdHeader* bmd);
-u32 FUN_003a3010(BmdHeader* bmd);
+ItfMes* itfMesObjectCreate(BmdHeader* bmd);
+u32 itfMesRecordCount(BmdHeader* bmd);
 void itfMesMngDestroyHandle(s32 mesHandleIdx);
 void FUN_003a3530(ItfMes* object);
-void FUN_003a3680(ItfMes* object);
-void FUN_003a3ab0(s32 index);
-void FUN_003a3b00(ItfMes* object);
-void itfMesMng003a3ba0(s32 mesHandleIdx, u32 hiddenMask);
-void FUN_003a3c10(s32 index, s32 entryIndex);
-void FUN_003a3ce0(s32 index, s32 x, s32 y);
-void itfMesMng003a3e10(s32 mesHandleIdx, u32 flags);
-void itfMesMng003a3e90(s32 mesHandleIdx, u32 flags);
-s16 itfMesMng003a3f20(s32 mesHandleIdx);
-u8* FUN_003a3f90(s32 index, s32 slot);
-void FUN_003a4220(s32 index, s32 slot, const void* text);
-void FUN_003a4270(s32 index, s32 slot, u32 value);
-BmdHeader* FUN_003a42c0(ItfMes* mes, BmdHeader* bmd);
-void FUN_003a5ea0(ItfMes* object, s32 slot, u32 value);
-void FUN_003a6980(ItfMesSelection* selection);
-void FUN_003a6a40(ItfMesPlacement* placement, s32 keepEnabled);
-void FUN_003a5ca0(ItfMes* object, s32 slot, const void* text, s32 length);
-void FUN_003a3420(s32 index, s32 clearLabel);
-void FUN_003a3470(ItfMes* object, s32 clearLabel);
-void FUN_003a4ce0(void);
-void FUN_003a4dd0(s32 handleIndex);
-void FUN_003a4ef0(ItfMes* object);
-void FUN_003a6b00(ItfMes* object);
-void FUN_003a6b90(ItfMesAllocationSlots* slots);
-void FUN_003a6060(ItfMes* object, const void* text);
-void FUN_003a4010(s32 index, s32 slot, s32 value, u32 format);
-u32 FUN_003a4a70(s32 index, s32 button, s32 entryIndex);
-u32 FUN_003a4b90(s32 index, s32 recordIndex, s32 textIndex);
-u32 FUN_003a5120(s32 index, s32 recordIndex);
+void itfMesCreateChoiceFrameType4(ItfMes* object);
+void itfMesMngClearChoice(s32 windowIndex);
+void itfMesClearChoice(ItfMes* object);
+void itfMesMngSetChoiceHiddenMask(s32 windowIndex, u32 hiddenMask);
+void itfMesMngSetChoiceCursor(s32 windowIndex, s32 entryIndex);
+void itfMesMngSetRowPosition(s32 windowIndex, s32 x, s32 y);
+void itfMesMngSetFlagBits(s32 windowIndex, u32 flags);
+void itfMesMngClearFlagBits(s32 windowIndex, u32 flags);
+s16 itfMesMngGetChoiceCursorAlt(s32 windowIndex);
+u8* itfMesMngGetVariableText(s32 windowIndex, s32 slot);
+void itfMesMngSetVariableText(s32 windowIndex, s32 slot, const void* text);
+void itfMesMngSetVariableValue(s32 windowIndex, s32 slot, u32 value);
+BmdHeader* itfMesObjectSetRecord(ItfMes* mes, BmdHeader* bmd);
+void itfMesObjectSetNumber(ItfMes* object, s32 slot, u32 value);
+void itfMesChoiceReset(ItfMesSelection* selection);
+void itfMesPlacementReset(ItfMesPlacement* placement, s32 keepEnabled);
+void itfMesObjectSetString(ItfMes* object, s32 slot, const void* text, s32 length);
+void itfMesMngReleaseRowText(s32 windowIndex, s32 releaseLabel);
+void itfMesReleaseRowText(ItfMes* object, s32 releaseLabel);
+void itfMesMngSetup(void);
+void itfMesMngFreeHandle(s32 windowIndex);
+void itfMesObjectFree(ItfMes* object);
+void itfMesReleaseFrames(ItfMes* object);
+void itfMesFreeSlots(ItfMesAllocationSlots* slots);
+void itfMesSetInlineLabel(ItfMes* object, const void* text);
+void itfMesMngSetVariable(s32 windowIndex, s32 slot, s32 value, u32 format);
+u32 itfMesMngBindChoiceButton(s32 windowIndex, s32 button, s32 choiceRow);
+u32 itfMesMngMeasureText(s32 windowIndex, s32 recordIndex, s32 textIndex);
+u32 itfMesMngGetRecordKind(s32 windowIndex, s32 recordIndex);
 void FUN_003a5210(s32 index, s32 slot, u8 effect, u8 flags, s32 nodeId);
-void FUN_003a6a80(s32 index, u16 x, u16 y);
+void itfMesMngSetMarkerPosition(s32 windowIndex, u16 x, u16 y);
 u16* FUN_003a6c10(s32 value, u16* out);
-s32 FUN_003a9140(ItfMesFrameTask* frame);
-s32 FUN_003a9170(ItfMesFrameTask* frame);
-s32 FUN_003a9230(ItfMesFrameTask* frame);
-s32 FUN_003a92a0(ItfMesFrameTask* frame);
-s32 FUN_003a92d0(ItfMesFrameTask* frame);
-s32 FUN_003a93a0(ItfMesFrameTask* frame);
-s32 FUN_003a9400(ItfMesFrameTask* frame);
-s32 FUN_003a9470(ItfMesFrameTask* frame);
-s32 FUN_003a94e0(ItfMesFrameTask* frame);
-s32 FUN_003a9510(ItfMesFrameTask* frame);
-s32 FUN_003a9580(ItfMesFrameTask* frame);
-s32 FUN_003a95f0(ItfMesFrameTask* frame);
-s32 FUN_003a9630(ItfMesFrameTask* frame);
-s32 FUN_003a9670(ItfMesFrameTask* frame);
-s32 FUN_003a96b0(ItfMesFrameTask* frame);
+s32 itfPnlDialogReset(ItfMesFrameTask* frame);
+s32 itfPnlDialogOpenStep(ItfMesFrameTask* frame);
+s32 itfPnlDialogCloseStep(ItfMesFrameTask* frame);
+s32 itfPnlDialogChoiceReset(ItfMesFrameTask* frame);
+s32 itfPnlDialogChoiceOpenStep(ItfMesFrameTask* frame);
+s32 itfPnlDialogChoiceCloseStep(ItfMesFrameTask* frame);
+s32 itfPnlAssistOpenStep(ItfMesFrameTask* frame);
+s32 itfPnlAssistCloseStep(ItfMesFrameTask* frame);
+s32 itfPnlPopupReset(ItfMesFrameTask* frame);
+s32 itfPnlPopupOpenStep(ItfMesFrameTask* frame);
+s32 itfPnlPopupCloseStep(ItfMesFrameTask* frame);
+s32 itfPnlRunResetStep(ItfMesFrameTask* frame);
+s32 itfPnlRunOpenStep(ItfMesFrameTask* frame);
+s32 itfPnlRunCloseStep(ItfMesFrameTask* frame);
+s32 itfPnlRunIdleStep(ItfMesFrameTask* frame);
 void itfPnlRelease(ItfMesFrameTask* frame);
 void itfPnlSetPosition(ItfMesFrameTask* frame, s32 x0, s32 y0, s32 x1, s32 y1, u32 color);
 void itfPnlSetPositionOffset(ItfMesFrameTask* frame, s32 dx0, s32 dy0, s32 dx1, s32 dy1, s32 dColor);
-void itfPnlSetColor(ItfMesFrameTask* frame, s32 x0, s32 y0, s32 x1, s32 y1);
+void itfPnlSetColor(ItfMesFrameTask* frame, s32 r, s32 g, s32 b, s32 a);
 void FUN_003a9080(ItfMesFrameTask* frame, s32 unused);
-void FUN_003a90c0(ItfMesFrameTask* frame, s32 arg);
+void itfPnlDispatchDraw(ItfMesFrameTask* frame, s32 mode);
 ItfMesFrameTask* itfPnlRegist2(s32 kind, u32 param);
-void FUN_003ab2a0(ItfMesFrameTask* frame, s32 slide);
-void FUN_003a8600(s32 index, s32 slide);
-void FUN_003a8650(s32 index, s32 x0, s32 y0, u32 color, s32 x1, s32 y1);
-void FUN_003a6520(ItfMes* object);
-void FUN_003a96f0(ItfMesStrip* strip, s32 x0, s32 y0, s32 x1, s32 y1);
-void FUN_003a9ac0(ItfMesFrameQuad* quad, s32 x0, s32 y0, s32 x1, s32 y1);
-void FUN_003a9af0(ItfMesFrameBand* band, s32 x0, s32 y0, s32 x1, s32 y1);
-void FUN_003a9b80(ItfMesFrameTextured* body, s32 x0, s32 y0, s32 x1, s32 y1);
-void FUN_003a9c00(ItfMesFrameStrips* body, s32 r, s32 g, s32 b, s32 a);
-void FUN_003a9c30(ItfMesFrameGradient1* body, s32 r, s32 g, s32 b, s32 a);
-void FUN_003a9c90(ItfMesFrameGradient2* body, s32 r, s32 g, s32 b, s32 a);
-void FUN_003a9cf0(ItfMesFrameQuadEdges* body, s32 r, s32 g, s32 b, s32 a);
-void FUN_003a9d90(ItfMesFrameQuad* body, s32 r, s32 g, s32 b, s32 a);
-void FUN_003a9db0(ItfMesFrameBand* body, s32 r, s32 g, s32 b, s32 a);
-void FUN_003a9de0(ItfMesFrameTextured* body);
-void FUN_003a9e20(ItfMesFrameTask* frame, s32 mode);
-void FUN_003a9ed0(ItfMesFrameTask* frame, s32 mode);
-void FUN_003aa000(ItfMesFrameTask* frame, s32 mode);
-void FUN_003aa130(ItfMesFrameTask* frame, s32 mode);
-void FUN_003aa280(ItfMesFrameTask* frame, s32 mode);
-void FUN_003aa2d0(ItfMesFrameTask* frame, u32 mode);
-s32 FUN_003ac5a0(u32 arg, ItfMesCmdCtx* ctx);
-s32 FUN_003ac6f0(u32 arg, ItfMesCmdCtx* ctx);
-s32 FUN_003ac750(u32 arg, ItfMesCmdCtx* ctx);
-s32 FUN_003ac7c0(u32 arg, ItfMesCmdCtx* ctx);
-s32 FUN_003ac600(u32 arg, ItfMesCmdCtx* ctx);
-s32 FUN_003ac6c0(u32 arg, ItfMesCmdCtx* ctx);
-s32 FUN_003ac6e0(u32 arg, ItfMesCmdCtx* ctx);
-s32 FUN_003ac7b0(u32 arg, ItfMesCmdCtx* ctx);
-s32 FUN_003ac820(u32 arg, ItfMesCmdCtx* ctx);
-s32 FUN_003ac890(u32 arg, ItfMesCmdCtx* ctx);
-s32 FUN_003ac900(u32 arg, ItfMesCmdCtx* ctx);
-s32 FUN_003aca30(u32 arg, ItfMesCmdCtx* ctx);
-s32 FUN_003aca40(u32 arg, ItfMesCmdCtx* ctx);
+void itfPnlSetAssistSlot(ItfMesFrameTask* frame, s32 assistSlot);
+void itfMesMngSetAssistSlot(s32 windowIndex, s32 assistSlot);
+void itfMesMngSetFramePosition(s32 windowIndex, s32 x0, s32 y0, u32 color, s32 x1, s32 y1);
+void itfMesCreateWindowFrame(ItfMes* object);
+void itfPnlSetGeomStrips(ItfMesStrip* strip, s32 x0, s32 y0, s32 x1, s32 y1);
+void itfPnlSetGeomQuad(ItfMesFrameQuad* quad, s32 x0, s32 y0, s32 x1, s32 y1);
+void itfPnlSetGeomBand(ItfMesFrameBand* band, s32 x0, s32 y0, s32 x1, s32 y1);
+void itfPnlSetGeomTextured(ItfMesFrameTextured* body, s32 x0, s32 y0, s32 x1, s32 y1);
+void itfPnlSetColorStrips(ItfMesFrameStrips* body, s32 r, s32 g, s32 b, s32 a);
+void itfPnlSetColorGradient1(ItfMesFrameGradient1* body, s32 r, s32 g, s32 b, s32 a);
+void itfPnlSetColorGradient2(ItfMesFrameGradient2* body, s32 r, s32 g, s32 b, s32 a);
+void itfPnlSetColorQuadEdges(ItfMesFrameQuadEdges* body, s32 r, s32 g, s32 b, s32 a);
+void itfPnlSetColorQuad(ItfMesFrameQuad* body, s32 r, s32 g, s32 b, s32 a);
+void itfPnlSetColorBand(ItfMesFrameBand* body, s32 r, s32 g, s32 b, s32 a);
+void itfPnlSetColorTextured(ItfMesFrameTextured* body);
+void itfPnlDrawStrips(ItfMesFrameTask* frame, s32 mode);
+void itfPnlDrawGradient1(ItfMesFrameTask* frame, s32 mode);
+void itfPnlDrawGradient2(ItfMesFrameTask* frame, s32 mode);
+void itfPnlDrawQuadEdges(ItfMesFrameTask* frame, s32 mode);
+void itfPnlDrawQuad(ItfMesFrameTask* frame, s32 mode);
+void itfPnlDrawBand(ItfMesFrameTask* frame, u32 mode);
+s32 itfMesCmdSetPalette(u32 arg, ItfMesCmdCtx* ctx);
+s32 itfMesCmdSetFontSlot(u32 arg, ItfMesCmdCtx* ctx);
+s32 itfMesCmdSetRevealSpeed(u32 arg, ItfMesCmdCtx* ctx);
+s32 itfMesCmdSetGlyphEffect(u32 arg, ItfMesCmdCtx* ctx);
+s32 itfMesCmdInsertVariable(u32 arg, ItfMesCmdCtx* ctx);
+s32 itfMesCmdEndMessage(u32 arg, ItfMesCmdCtx* ctx);
+s32 itfMesCmdNoop05(u32 arg, ItfMesCmdCtx* ctx);
+s32 itfMesCmdNoop08(u32 arg, ItfMesCmdCtx* ctx);
+s32 itfMesCmdInsertHeroFamilyName(u32 arg, ItfMesCmdCtx* ctx);
+s32 itfMesCmdInsertHeroGivenName(u32 arg, ItfMesCmdCtx* ctx);
+s32 itfMesCmdInsertHeroFullName(u32 arg, ItfMesCmdCtx* ctx);
+s32 itfMesCmdNoop0d(u32 arg, ItfMesCmdCtx* ctx);
+s32 itfMesCmdNoop0e(u32 arg, ItfMesCmdCtx* ctx);
 s32 FUN_003aca50(u32 arg, ItfMesCmdCtx* ctx);
-s32 FUN_003aca90(u32 arg, ItfMesCmdCtx* ctx);
+s32 itfMesCmdHideLabel(u32 arg, ItfMesCmdCtx* ctx);
 u32 FUN_003acab0(u32 arg, ItfMesCmdCtx* ctx);
 s32 FUN_003acb10(u32 arg, ItfMesCmdCtx* ctx);
-s32 FUN_003acda0(u32 arg, ItfMesCmdCtx* ctx);
+s32 itfMesCmdPlayVoice(u32 arg, ItfMesCmdCtx* ctx);
 u32 FUN_003acf80(u32 arg, ItfMesCmdCtx* ctx);
-s32 FUN_003ad130(u32 value, ItfMesCmdCtx* ctx);
+s32 itfMesCmdWaitFrames(u32 value, ItfMesCmdCtx* ctx);
 u32 FUN_003ad1b0(u32 value, ItfMesCmdCtx* ctx);
 s32 FUN_003ad2a0(u32 arg, ItfMesCmdCtx* ctx);
 s32 FUN_003ad360(u32 pending, ItfMesCmdCtx* ctx);
@@ -348,26 +349,26 @@ s32 FUN_003ad380(u32 arg, ItfMesCmdCtx* ctx);
 u32 FUN_003ad640(u32 arg, ItfMesCmdCtx* ctx);
 s32 FUN_003ad860(u32 arg, ItfMesCmdCtx* ctx);
 s32 FUN_003adb00(u32 value, ItfMesCmdCtx* ctx);
-s32 FUN_003ade60(u32 arg, ItfMesCmdCtx* ctx);
-s32 FUN_003ae140(u32 arg, ItfMesCmdCtx* ctx);
-s32 FUN_003ae150(u32 arg, ItfMesCmdCtx* ctx);
+s32 itfMesCmdNoop23(u32 arg, ItfMesCmdCtx* ctx);
+s32 itfMesCmdNoop2a(u32 arg, ItfMesCmdCtx* ctx);
+s32 itfMesCmdNoop2b(u32 arg, ItfMesCmdCtx* ctx);
 s32 FUN_003ad930(u32 arg, ItfMesCmdCtx* ctx);
 s32 FUN_003adf70(u32 arg, ItfMesCmdCtx* ctx);
 void FUN_003a8590(ItfMesFrameTask* frame);
-void FUN_003a8170(ItfMes* object);
+void itfMesDrawChoiceCursor(ItfMes* object);
 void FUN_003a8260(ItfMes* object);
-u32 FUN_003a8710(int x, int y, float depth, u8 alpha, int frame);
-s32 FUN_003a62e0(FrFontLineLayout* first, FrFontLineLayout* last);
+u32 itfMesDrawWindowSprite(int x, int y, float depth, u8 alpha, int spriteFrame);
+s32 itfMesListLineCount(FrFontLineLayout* first, FrFontLineLayout* last);
 void thunk_FUN_003a6360(FrFontLineLayout* line, u32 color);
 void itfMesListSetAlpha(FrFontLineLayout* line, u32 alpha);
 s32 itfMesListWidth(FrFontLineLayout* line);
 void itfMesListEnableVisible(FrFontLineLayout* line);
 void itfMesClearSlots(ItfMesAllocationSlots* slots);
-void FUN_003a7490(ItfMes* object);
-void FUN_003a7940(ItfMes* object, s32 dy);
-u32 FUN_003a7a40(ItfMes* object);
-FrFontLineLayout* FUN_003a6140(u8** texts, s32 count, u32 skipMask, s32 x, s32 y, u32 color, s32 step, u32 style);
-void FUN_003a5030(BmdHeader* bmd);
+void itfMesUpdateChoice(ItfMes* object);
+void itfMesScrollWindow(ItfMes* object, s32 dy);
+u32 itfMesUpdateChoiceInput(ItfMes* object);
+FrFontLineLayout* itfMesBuildChoiceList(u8** texts, s32 count, u32 hiddenMask, s32 x, s32 y, u32 color, s32 rowStep, u32 fontSlot);
+void itfMesRecordFixup(BmdHeader* bmd);
 ItfMesRecordEntry* itfMesRecordEntry(ItfMes* object, s32 index);
 ItfMesRecordTail* itfMesRecordTail(BmdHeader* bmd);
 u8* itfMesRecordTextAt(ItfMesTextRecord* record, s32 index);
@@ -375,12 +376,12 @@ void itfMesApplySlotTable(ItfMesAllocationSlots* slots);
 s32 itfMesCountClearBits(s32 count, u32 mask);
 u32 itfMesMngRequestMessage(s32 handleIndex, s32 recordIndex, u16 textIndex);
 
-void FUN_003a37c0(s32 handle, u32 choiceIndex);
+void itfMesMngOpenChoice(s32 windowIndex, u32 recordIndex);
 
-u32 itfMesMng003a3da0(s32 mesHandleIdx);
+u32 itfMesMngGetFlags(s32 windowIndex);
 
-u32 FUN_003a4360(u32 index, int type);
+u32 itfMesMngApplyWindowPreset(u32 windowIndex, int type);
 
-void thunk_FUN_003a6334(FrFontLineLayout* line, s32 dx, s32 dy);
+void itfMesListMove(FrFontLineLayout* line, s32 dx, s32 dy);
 
 #endif

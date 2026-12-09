@@ -1577,7 +1577,7 @@ void h_campSystemDrawOldDocumentRecord(CampMenuDrawItem* item, MaestroBlobNode**
         if (scroll + selected < count) {
             u32 color = 0xff - item->alpha;
             color |= 0xffffff00u;
-            frFontDrawTextEffect((s32)item->x, (s32)item->y + 2, item->scale, color, 6, 1,
+            frFontDrawTextWidthScaled((s32)item->x, (s32)item->y + 2, item->scale, color, 6, 1,
                                  gCampOldDocuments[unlockedDocuments[scroll + selected]].title, 0x10, 0x76);
         }
         break;
@@ -1585,7 +1585,7 @@ void h_campSystemDrawOldDocumentRecord(CampMenuDrawItem* item, MaestroBlobNode**
         if (scroll + selected < count) {
             u32 color = 0xff - item->alpha;
             for (i = 0; i < 6; i++) {
-                frFontDrawTextEffect((s32)item->x, (s32)(5.0f + (f32)((s32)item->y + i * 24) - 5.0f - 4.0f),
+                frFontDrawTextWidthScaled((s32)item->x, (s32)(5.0f + (f32)((s32)item->y + i * 24) - 5.0f - 4.0f),
                                      item->scale, color | 0xffffff00u, 10, 1,
                                      gCampOldDocuments[unlockedDocuments[scroll + selected]].lines[i], 0x10, 0x78);
             }
@@ -1615,10 +1615,10 @@ void h_campSystemDrawOldDocumentRecord(CampMenuDrawItem* item, MaestroBlobNode**
         for (row = 0; row < 8; row++) {
             if (scroll + row < count) {
                 if (row == selected) {
-                    frFontDrawTextEffect((s32)item->x, (s32)item->y + row * 35 + 3, item->scale, color | 0xffffff00u, 6, 1,
+                    frFontDrawTextWidthScaled((s32)item->x, (s32)item->y + row * 35 + 3, item->scale, color | 0xffffff00u, 6, 1,
                                          gCampOldDocuments[unlockedDocuments[scroll + row]].title, 0x10, 0x78);
                 } else {
-                    frFontDrawTextEffect((s32)item->x, (s32)item->y + row * 35 + 3, item->scale, color | 0xffffff00u, 10, 1,
+                    frFontDrawTextWidthScaled((s32)item->x, (s32)item->y + row * 35 + 3, item->scale, color | 0xffffff00u, 10, 1,
                                          gCampOldDocuments[unlockedDocuments[scroll + row]].title, 0x10, 0x78);
                 }
             }
@@ -1854,14 +1854,14 @@ void h_campSystemDrawFusionSpellRecord(CampMenuDrawItem* item, MaestroBlobNode**
             spell = 0x110 + scroll + cursor;
             sprintf(text, sCampHpNameFormat, gSkillNameTable[spell]);
             color = shade | 0xffffff00u;
-            FUN_003b2cb0((s32)(68.0f + item->x - 33.0f), (s32)(2.0f + (96.0f + item->y - 87.0f)), item->scale, color, 6,
+            frFontDrawText((s32)(68.0f + item->x - 33.0f), (s32)(2.0f + (96.0f + item->y - 87.0f)), item->scale, color, 6,
                          1, text, 0x10, 0);
             recipe = FUN_0030c220((u16)spell);
             sprintf(text, sCampHpNameFormat, datPersonaGetRow(recipe->first));
-            FUN_003b2cb0((s32)(68.0f + item->x - 33.0f), (s32)(3.0f + (122.0f + item->y - 87.0f)), item->scale, color,
+            frFontDrawText((s32)(68.0f + item->x - 33.0f), (s32)(3.0f + (122.0f + item->y - 87.0f)), item->scale, color,
                          10, 1, text, 0x10, 0);
             sprintf(text, sCampHpNameFormat, datPersonaGetRow(recipe->second));
-            FUN_003b2cb0((s32)(68.0f + item->x - 33.0f), (s32)(3.0f + (29.0f + (122.0f + item->y - 87.0f))),
+            frFontDrawText((s32)(68.0f + item->x - 33.0f), (s32)(3.0f + (29.0f + (122.0f + item->y - 87.0f))),
                          item->scale, color, 10, 1, text, 0x10, 0);
         } else {
             func_001159f0(inheritedParent, resources[0], 0x1c, 127.0f + item->x - 33.0f, 127.0f + item->y - 87.0f,
@@ -1930,10 +1930,10 @@ void h_campSystemDrawFusionSpellRecord(CampMenuDrawItem* item, MaestroBlobNode**
                 color = 0xff - item->alpha;
                 sprintf(text, sCampHpNameFormat, gSkillNameTable[0x110 + scroll + i]);
                 if (cursor == i) {
-                    FUN_003b2cb0((s32)(35.0f + item->x), (s32)(8.0f + (9.0f + item->y + (f32)rowY) - 3.0f - 2.0f),
+                    frFontDrawText((s32)(35.0f + item->x), (s32)(8.0f + (9.0f + item->y + (f32)rowY) - 3.0f - 2.0f),
                                  item->scale, color | 0xffffff00u, 6, 1, text, 0x10, 0);
                 } else {
-                    FUN_003b2cb0((s32)(35.0f + item->x), (s32)(8.0f + (9.0f + item->y + (f32)rowY) - 3.0f - 2.0f),
+                    frFontDrawText((s32)(35.0f + item->x), (s32)(8.0f + (9.0f + item->y + (f32)rowY) - 3.0f - 2.0f),
                                  item->scale, color | 0xffffff00u, 10, 1, text, 0x10, 0);
                 }
             } else if (cursor == i) {
@@ -2277,7 +2277,7 @@ void h_campSystemDrawQuestRecord(CampMenuDrawItem* item, MaestroBlobNode** resou
                     rewardCategory = reward->value.item.category;
                     rewardId = (s16)reward->value.item.id;
                     sprintf(text, sCampHpNameFormat, datGetItemName(rewardId, rewardCategory));
-                    width = FUN_003b2cb0((s32)(154.0f + item->x - 119.0f), (s32)(2.0f + (9.0f + item->y)),
+                    width = frFontDrawText((s32)(154.0f + item->x - 119.0f), (s32)(2.0f + (9.0f + item->y)),
                                          item->scale, textShade | 0xffffff00u, 6, 1, text,
                                          0x11, 0);
                     func_001159f0(inheritedParent, resources[0], 0x33,
@@ -2324,7 +2324,7 @@ void h_campSystemDrawQuestRecord(CampMenuDrawItem* item, MaestroBlobNode** resou
                     rewardCategory = reward->value.item.category;
                     rewardId = (s16)reward->value.item.id;
                     sprintf(text, sCampHpNameFormat, datGetItemName(rewardId, rewardCategory));
-                    width = FUN_003b2cb0((s32)(154.0f + item->x - 119.0f), (s32)(2.0f + (9.0f + item->y)),
+                    width = frFontDrawText((s32)(154.0f + item->x - 119.0f), (s32)(2.0f + (9.0f + item->y)),
                                          item->scale, textShade | 0xffffff00u, 6, 1, text,
                                          0x11, 0);
                     func_001159f0(inheritedParent, resources[0], 0x33,
@@ -2527,7 +2527,7 @@ void h_campSystemDrawCalendarRecord(CampMenuDrawItem* item, MaestroBlobNode** re
             }
             if (available) {
                 sprintf(text, sCampHpNameFormat, gDatCalendarEventNames[event->type]->text);
-                FUN_003b2cb0((s32)item->x, (s32)(2.0f + (item->y + (f32)(row * 28))),
+                frFontDrawText((s32)item->x, (s32)(2.0f + (item->y + (f32)(row * 28))),
                              0.0f, alpha, 10, 1, text, 0x10, 0);
                 row++;
             }
@@ -2542,7 +2542,7 @@ void h_campSystemDrawCalendarRecord(CampMenuDrawItem* item, MaestroBlobNode** re
                 strcpy(text, sCampCalendarMeetPrefix);
                 linkName = (const char*)comuGetLinkShortName(event->linkId);
                 strcat(text, linkName);
-                FUN_003b2cb0((s32)item->x, (s32)(2.0f + (item->y + (f32)(row * 28))),
+                frFontDrawText((s32)item->x, (s32)(2.0f + (item->y + (f32)(row * 28))),
                              0.0f, alpha, 10, 1, text, 0x10, 0);
                 row++;
             }
@@ -3424,7 +3424,7 @@ void h_campSkillDrawList(CampSystemPosition position, f32 depth, CampSkillEntryP
             func_001159f0(inheritedParent, atlas, datGetSkillIconIndex((u16)pool->items[item].skillId) + 0x20,
                           15.0f + position.x, 2.0f + position.y + (f32)rowY, alpha, depth);
             sprintf(text, sCampHpNameFormat, datCalcGetSkillName(pool->items[pool->firstVisibleItem + row].skillId));
-            frFontDrawTextEffect((s32)(55.0f + (s32)position.x), (s32)(14.0f + (1.0f + (s32)position.y + rowY)), depth,
+            frFontDrawTextWidthScaled((s32)(55.0f + (s32)position.x), (s32)(14.0f + (1.0f + (s32)position.y + rowY)), depth,
                                  shade | 0xffffff00u, 6, 1, text, 0x10, 0x78);
             cost = pool->items[pool->firstVisibleItem + row].spCost;
             if (cost == 0) {
@@ -3462,7 +3462,7 @@ void h_campSkillDrawList(CampSystemPosition position, f32 depth, CampSkillEntryP
             func_00115bc0(inheritedParent, atlas, datGetSkillIconIndex((u16)pool->items[item].skillId) + 0x2f,
                           15.0f + position.x, 2.0f + position.y + (f32)rowY, alpha, 0x20, 0x43, 0x78, depth);
             sprintf(text, sCampHpNameFormat, datCalcGetSkillName(pool->items[pool->firstVisibleItem + row].skillId));
-            frFontDrawTextEffect((s32)(55.0f + (s32)position.x), (s32)(14.0f + (1.0f + (s32)position.y + rowY)), depth,
+            frFontDrawTextWidthScaled((s32)(55.0f + (s32)position.x), (s32)(14.0f + (1.0f + (s32)position.y + rowY)), depth,
                                  shade | 0xffffff00u, 10, 1, text, 0x10, 0x78);
             cost = pool->items[pool->firstVisibleItem + row].spCost;
             if (cost == 0) {
@@ -4113,7 +4113,7 @@ void h_campSkillDrawRecord(CampDrawRecord* record, s32 recordIndex, CampSystemDr
     case 40: {
         s32 inverse = 0xff - record->alpha;
         sprintf(text, sCampHpNameFormat, datPersonaGetGivenName(work->partyIds[(recordIndex - 10) / 10]));
-        frFontDrawTextEffect((s32)record->position.x, (s32)(3.0f + (s32)record->position.y), record->depth, inverse | 0xffffff00U, 10, 1,
+        frFontDrawTextWidthScaled((s32)record->position.x, (s32)(3.0f + (s32)record->position.y), record->depth, inverse | 0xffffff00U, 10, 1,
                              text, 0x10, 0x78);
         break;
     }
@@ -5125,7 +5125,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
             {
                 u32 color = 0xff - record->alpha;
                 color |= 0xffffff00u;
-                frFontDrawTextEffect((s32)(40.0f + record->position.valueF[0]),
+                frFontDrawTextWidthScaled((s32)(40.0f + record->position.valueF[0]),
                                      (s32)(11.0f + record->position.valueF[1]), record->depth,
                                      color, 10, 1, text, 0x10, 0x76);
             }
@@ -5159,7 +5159,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
             {
                 u32 color = 0xff - record->alpha;
                 color |= 0xffffff00u;
-                frFontDrawTextEffect((s32)(40.0f + record->position.valueF[0]),
+                frFontDrawTextWidthScaled((s32)(40.0f + record->position.valueF[0]),
                                      (s32)(11.0f + record->position.valueF[1]), record->depth,
                                      color, 6, 1, text, 0x10, 0x76);
             }
@@ -5200,7 +5200,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
             {
                 u32 color = 0xff - record->alpha;
                 color |= 0xffffff00u;
-                frFontDrawTextEffect((s32)(40.0f + record->position.valueF[0]),
+                frFontDrawTextWidthScaled((s32)(40.0f + record->position.valueF[0]),
                                      (s32)(11.0f + record->position.valueF[1]), record->depth,
                                      color, 10, 1, text, 0x10, 0x76);
             }
@@ -5228,7 +5228,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
             {
                 u32 color = 0xff - record->alpha;
                 color |= 0xffffff00u;
-                frFontDrawTextEffect((s32)(40.0f + record->position.valueF[0]),
+                frFontDrawTextWidthScaled((s32)(40.0f + record->position.valueF[0]),
                                      (s32)(11.0f + record->position.valueF[1]), record->depth,
                                      color, 6, 1, text, 0x10, 0x76);
             }
@@ -5263,7 +5263,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
             {
                 u32 color = 0xff - record->alpha;
                 color |= 0xffffff00u;
-                frFontDrawTextEffect((s32)(40.0f + record->position.valueF[0]),
+                frFontDrawTextWidthScaled((s32)(40.0f + record->position.valueF[0]),
                                      (s32)(11.0f + record->position.valueF[1]), record->depth,
                                      color, 10, 1, text, 0x10, 0x76);
             }
@@ -5291,7 +5291,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
             {
                 u32 color = 0xff - record->alpha;
                 color |= 0xffffff00u;
-                frFontDrawTextEffect((s32)(40.0f + record->position.valueF[0]),
+                frFontDrawTextWidthScaled((s32)(40.0f + record->position.valueF[0]),
                                      (s32)(11.0f + record->position.valueF[1]), record->depth,
                                      color, 6, 1, text, 0x10, 0x76);
             }
@@ -5325,7 +5325,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
             {
                 u32 color = 0xff - record->alpha;
                 color |= 0xffffff00u;
-                frFontDrawTextEffect((s32)(40.0f + record->position.valueF[0]),
+                frFontDrawTextWidthScaled((s32)(40.0f + record->position.valueF[0]),
                                      (s32)(11.0f + record->position.valueF[1]), record->depth,
                                      color, 10, 1, text, 0x10, 0x76);
             }
@@ -5347,7 +5347,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
             {
                 u32 color = 0xff - record->alpha;
                 color |= 0xffffff00u;
-                frFontDrawTextEffect((s32)(40.0f + record->position.valueF[0]),
+                frFontDrawTextWidthScaled((s32)(40.0f + record->position.valueF[0]),
                                      (s32)(11.0f + record->position.valueF[1]), record->depth,
                                      color, 6, 1, text, 0x10, 0x76);
             }
@@ -5453,7 +5453,7 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
             {
                 u32 color = 0xff - record->alpha;
                 color |= 0xffffff00u;
-                FUN_003b2cb0((s32)(170.0f + record->position.valueF[0]), (s32)(10.0f + record->position.valueF[1]), record->depth,
+                frFontDrawText((s32)(170.0f + record->position.valueF[0]), (s32)(10.0f + record->position.valueF[1]), record->depth,
                             color, 6, 1, text, 0x10, 0);
             }
             digits.x = 434.0f + record->position.valueF[0];
@@ -5475,7 +5475,7 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
             {
                 u32 color = 0xff - record->alpha;
                 color |= 0xffffff00u;
-                FUN_003b2cb0((s32)(170.0f + record->position.valueF[0]), (s32)(10.0f + record->position.valueF[1]), record->depth,
+                frFontDrawText((s32)(170.0f + record->position.valueF[0]), (s32)(10.0f + record->position.valueF[1]), record->depth,
                             color, 6, 1, text, 0x10, 0);
             }
             digits.x = 434.0f + record->position.valueF[0];
@@ -5493,7 +5493,7 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
             {
                 u32 color = 0xff - record->alpha;
                 color |= 0xffffff00u;
-                FUN_003b2cb0((s32)(170.0f + record->position.valueF[0]), (s32)(10.0f + record->position.valueF[1]), record->depth,
+                frFontDrawText((s32)(170.0f + record->position.valueF[0]), (s32)(10.0f + record->position.valueF[1]), record->depth,
                             color, 6, 1, text, 0x10, 0);
             }
             digits.x = 434.0f + record->position.valueF[0];
@@ -5511,7 +5511,7 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
             {
                 u32 color = 0xff - record->alpha;
                 color |= 0xffffff00u;
-                FUN_003b2cb0((s32)(170.0f + record->position.valueF[0]), (s32)(10.0f + record->position.valueF[1]), record->depth,
+                frFontDrawText((s32)(170.0f + record->position.valueF[0]), (s32)(10.0f + record->position.valueF[1]), record->depth,
                             color, 6, 1, text, 0x10, 0);
             }
             break;
@@ -5618,7 +5618,7 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
                 {
                     u32 color = 0xff - record->alpha;
                     color |= 0xffffff00u;
-                    FUN_003b2cb0((s32)(53.0f + record->position.valueF[0]), (s32)(9.0f + record->position.valueF[1] + (f32)rowY),
+                    frFontDrawText((s32)(53.0f + record->position.valueF[0]), (s32)(9.0f + record->position.valueF[1] + (f32)rowY),
                                  record->depth, color, (s8)textMode, 1,
                                  text, 0x10, 0);
                 }

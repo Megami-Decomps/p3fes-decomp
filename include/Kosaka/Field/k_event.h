@@ -73,7 +73,7 @@ typedef enum FldEventType
 // 4 bytes on the PS2 target (the work is RwCalloc'd with sizeof)
 typedef struct FldDrawCmd
 {
-    const char* text; // 0x00. Text the 'draw command' task draws every update (FUN_003b2cb0); K_FldEvent_SetDrawCmdText stores it, NULL for none
+    const char* text; // 0x00. Text the 'draw command' task draws every update (frFontDrawText); K_FldEvent_SetDrawCmdText stores it, NULL for none
 } FldDrawCmd;
 
 // 24 bytes. Per-weapon timing of the hero's field attack swing, indexed by weapon type

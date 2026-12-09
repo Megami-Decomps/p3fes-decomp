@@ -1029,7 +1029,7 @@ void btlEffectShowSkillCastMessage(BtlUnit* unit, u32 skill)
             name = func_00173220(id);
             break;
         }
-        FUN_003a4220(gBtl->mesHandleIdx, 0, name);
+        itfMesMngSetVariableText(gBtl->mesHandleIdx, 0, name);
     }
     if (skill < 0x1000)
         bpRoot001fea10(gBtl->mesHandleIdx, skill);
@@ -1749,9 +1749,9 @@ void func_002be390(FormationMenuState* menu, s16 offsetX, s16 offsetY)
     labels = &gBtlEffectListMenuLabels[first];
     for (; row < menu->visibleEntries; row++) {
         if (menu->selectedEntry == first + row) {
-            FUN_003b2cb0(x, y, 0.0f, -1, 1, 2, labels[row], 0, 0);
+            frFontDrawText(x, y, 0.0f, -1, 1, 2, labels[row], 0, 0);
         } else {
-            FUN_003b2cb0(x, y, 0.0f, -1, 0, 2, labels[row], 0, 0);
+            frFontDrawText(x, y, 0.0f, -1, 0, 2, labels[row], 0, 0);
         }
         y += 0x12;
     }
@@ -1865,9 +1865,9 @@ void func_002be720(FormationMenuState* menu, s16 offsetX, s16 offsetY, BtlAction
             id = skillList[row];
         }
         if (menu->selectedEntry == first + row) {
-            FUN_003b2cb0(x, y, 0.0f, -1, 1, 2, gSkillNameTable[id], 0, 0);
+            frFontDrawText(x, y, 0.0f, -1, 1, 2, gSkillNameTable[id], 0, 0);
         } else {
-            FUN_003b2cb0(x, y, 0.0f, -1, 0, 2, gSkillNameTable[id], 0, 0);
+            frFontDrawText(x, y, 0.0f, -1, 0, 2, gSkillNameTable[id], 0, 0);
         }
         y += 0x12;
     }
@@ -1906,7 +1906,7 @@ u32 func_002be9e0(FormationMenuState* menu, BtlAction* action)
     return result;
 }
 
-/* measured: func_002bea80 nd 102 -> 0 with propagation off (width and height are evaluated before the position arguments). FUN_003b2cb0 takes the text slot as u32, so the datGetItemName text pointer is cast at the call. */
+/* measured: func_002bea80 nd 102 -> 0 with propagation off (width and height are evaluated before the position arguments). frFontDrawText takes the text slot as u32, so the datGetItemName text pointer is cast at the call. */
 #pragma push
 #pragma opt_propagation off
 /* Draw the Item entry of the battle list menu. */
@@ -1937,9 +1937,9 @@ void func_002bea80(FormationMenuState* menu, s16 offsetX, s16 offsetY)
     for (; row < count; row++) {
         labelId = labelBase + row;
         if (menu->selectedEntry == first + row) {
-            FUN_003b2cb0(x, y, 0.0f, -1, 1, 2, datGetItemName(labelId, 0), 0, 0);
+            frFontDrawText(x, y, 0.0f, -1, 1, 2, datGetItemName(labelId, 0), 0, 0);
         } else {
-            FUN_003b2cb0(x, y, 0.0f, -1, 0, 2, datGetItemName(labelId, 0), 0, 0);
+            frFontDrawText(x, y, 0.0f, -1, 0, 2, datGetItemName(labelId, 0), 0, 0);
         }
         y += 0x12;
     }

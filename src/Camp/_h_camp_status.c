@@ -228,7 +228,7 @@ void h_campStatusDrawHp(CampVec2 position, f32 depth, s32 pcId, s32 barOffset, s
     inverseFade = 255 - fade;
     sprintf(nameText, sCampHpNameFormat, datPersonaGetGivenName((s16)pcId));
     // Truncate the base Y before shifting the label vertically.
-    frFontDrawTextEffect((s32)(125.0f + position.x), (s32)((5.0f + (s32)(43.0f + y)) - 12.0f),
+    frFontDrawTextWidthScaled((s32)(125.0f + position.x), (s32)((5.0f + (s32)(43.0f + y)) - 12.0f),
                   depth - 1.0f, inverseFade | 0xffffff00U, 10, 1, nameText, 0x10, 0x78);
     if (barOffset != 0) {
         f32 gaugeX = (196.0f + position.x) + (f32)(76 - barOffset);
@@ -670,7 +670,7 @@ void h_campStatusDrawPersonaNameAndRing(CampVec2 position, f32 depth, void* pers
     opacity = 255 - fade;
     cutoff = 255 - opacity;
     sprintf(text, sCampHpNameFormat, func_00173220(((DatPersonaWork*)persona)->id));
-    frFontDrawTextEffect(111.0f + x, 122.0f + y, depth, opacity | 0xffffff00U, 10, 1, text, 0x10, 0x74);
+    frFontDrawTextWidthScaled(111.0f + x, 122.0f + y, depth, opacity | 0xffffff00U, 10, 1, text, 0x10, 0x74);
     if (FUN_00176600(persona) != 0) {
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
         RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEGOURAUD);
@@ -2113,14 +2113,14 @@ void h_campStatusDrawEquipment(CampVec2 position, f32 scale, const CampStatPrevi
             if (skills[slot] != 0) {
                 if (marks == NULL || marks[slot] == 0) {
                     sprintf(text, "%s", gSkillNameTable[skills[slot]]);
-                    frFontDrawTextEffect((s32)(44.0f + position.x + (f32)(col * 190)),
+                    frFontDrawTextWidthScaled((s32)(44.0f + position.x + (f32)(col * 190)),
                                          (s32)(4.0f + (319.0f + position.y + (f32)(row * 24))), scale,
                                          inverseAlpha | 0x95b9ff00, 6, 1, text, 0x10, 0x78);
                 } else {
                     func_001159f0(parent, gCampResources[8], 0x19, 39.0f + position.x + (f32)(col * 190),
                                   332.0f + position.y + (f32)(row * 24), alpha, scale);
                     sprintf(text, "%s", gSkillNameTable[skills[slot]]);
-                    frFontDrawTextEffect((s32)(44.0f + position.x + (f32)(col * 190)),
+                    frFontDrawTextWidthScaled((s32)(44.0f + position.x + (f32)(col * 190)),
                                          (s32)(4.0f + (319.0f + position.y + (f32)(row * 24))), scale,
                                          inverseAlpha | 0x77ffcf00, 6, 1, text, 0x10, 0x78);
                 }
@@ -2147,7 +2147,7 @@ void h_campStatusDrawEquipment(CampVec2 position, f32 scale, const CampStatPrevi
         if (equipped[i] != 0 && i == 0) {
             func_001159f0(parent, gCampResources[8], 0x13, 414.0f + position.x, 340.0f + position.y, alpha, scale);
             sprintf(text, "%s", gSkillNameTable[equipped[i]]);
-            frFontDrawTextEffect((s32)(424.0f + position.x), (s32)(4.0f + (343.0f + position.y)), scale,
+            frFontDrawTextWidthScaled((s32)(424.0f + position.x), (s32)(4.0f + (343.0f + position.y)), scale,
                                  inverseAlpha | 0x95b9ff00, 6, 1, text, 0x10, 0x78);
         }
     }
@@ -3579,7 +3579,7 @@ void h_campEquipDrawCategoryRecord(CampEquipDrawWork* work, s32 recordIndex, Cam
             {
                 u32 color = 0xff - record->alpha;
                 color |= 0xffffff00u;
-                frFontDrawTextEffect((s32)(179.0f + record->x), (s32)(10.0f + record->y), record->scale,
+                frFontDrawTextWidthScaled((s32)(179.0f + record->x), (s32)(10.0f + record->y), record->scale,
                                      color, 6, 1, text[0], 0x10, 0x78);
             }
             func_001159f0(sprite, work->equipmentAtlas, 9, 406.0f + record->x, 8.0f + record->y,
@@ -3603,7 +3603,7 @@ void h_campEquipDrawCategoryRecord(CampEquipDrawWork* work, s32 recordIndex, Cam
         {
             u32 color = 0xff - record->alpha;
             color |= 0xffffff00u;
-            frFontDrawTextEffect((s32)(179.0f + record->x), (s32)(10.0f + record->y), record->scale,
+            frFontDrawTextWidthScaled((s32)(179.0f + record->x), (s32)(10.0f + record->y), record->scale,
                                  color, 10, 1, text[0], 0x10, 0x78);
         }
         func_001159f0(sprite, work->equipmentAtlas, 10, 406.0f + record->x, 8.0f + record->y,
@@ -3633,7 +3633,7 @@ void h_campEquipDrawCategoryRecord(CampEquipDrawWork* work, s32 recordIndex, Cam
             {
                 u32 color = 0xff - record->alpha;
                 color |= 0xffffff00u;
-                frFontDrawTextEffect((s32)(179.0f + record->x), (s32)(10.0f + record->y), record->scale,
+                frFontDrawTextWidthScaled((s32)(179.0f + record->x), (s32)(10.0f + record->y), record->scale,
                                      color, 6, 1, text[1], 0x10, 0x78);
             }
             func_001159f0(sprite, work->equipmentAtlas, 11, 406.0f + record->x, 8.0f + record->y,
@@ -3651,7 +3651,7 @@ void h_campEquipDrawCategoryRecord(CampEquipDrawWork* work, s32 recordIndex, Cam
         {
             u32 color = 0xff - record->alpha;
             color |= 0xffffff00u;
-            frFontDrawTextEffect((s32)(179.0f + record->x), (s32)(10.0f + record->y), record->scale,
+            frFontDrawTextWidthScaled((s32)(179.0f + record->x), (s32)(10.0f + record->y), record->scale,
                                  color, 10, 1, text[1], 0x10, 0x78);
         }
         func_001159f0(sprite, work->equipmentAtlas, 12, 406.0f + record->x, 8.0f + record->y,
@@ -3675,7 +3675,7 @@ void h_campEquipDrawCategoryRecord(CampEquipDrawWork* work, s32 recordIndex, Cam
             {
                 u32 color = 0xff - record->alpha;
                 color |= 0xffffff00u;
-                frFontDrawTextEffect((s32)(179.0f + record->x), (s32)(10.0f + record->y), record->scale,
+                frFontDrawTextWidthScaled((s32)(179.0f + record->x), (s32)(10.0f + record->y), record->scale,
                                      color, 6, 1, text[2], 0x10, 0x78);
             }
             func_001159f0(sprite, work->equipmentAtlas, 13, 406.0f + record->x, 8.0f + record->y,
@@ -3693,7 +3693,7 @@ void h_campEquipDrawCategoryRecord(CampEquipDrawWork* work, s32 recordIndex, Cam
         {
             u32 color = 0xff - record->alpha;
             color |= 0xffffff00u;
-            frFontDrawTextEffect((s32)(179.0f + record->x), (s32)(10.0f + record->y), record->scale,
+            frFontDrawTextWidthScaled((s32)(179.0f + record->x), (s32)(10.0f + record->y), record->scale,
                                  color, 10, 1, text[2], 0x10, 0x78);
         }
         func_001159f0(sprite, work->equipmentAtlas, 14, 406.0f + record->x, 8.0f + record->y,
@@ -3715,7 +3715,7 @@ void h_campEquipDrawCategoryRecord(CampEquipDrawWork* work, s32 recordIndex, Cam
             {
                 u32 color = 0xff - record->alpha;
                 color |= 0xffffff00u;
-                frFontDrawTextEffect((s32)(179.0f + record->x), (s32)(10.0f + record->y), record->scale,
+                frFontDrawTextWidthScaled((s32)(179.0f + record->x), (s32)(10.0f + record->y), record->scale,
                                      color, 6, 1, text[3], 0x10, 0x78);
             }
             return;
@@ -3727,7 +3727,7 @@ void h_campEquipDrawCategoryRecord(CampEquipDrawWork* work, s32 recordIndex, Cam
         {
             u32 color = 0xff - record->alpha;
             color |= 0xffffff00u;
-            frFontDrawTextEffect((s32)(179.0f + record->x), (s32)(10.0f + record->y), record->scale,
+            frFontDrawTextWidthScaled((s32)(179.0f + record->x), (s32)(10.0f + record->y), record->scale,
                                  color, 10, 1, text[3], 0x10, 0x78);
         }
         break;
@@ -3823,7 +3823,7 @@ void h_campEquipDrawItemRecord(CampEquipDrawWork* work, s32 recordIndex, CampMen
             {
                 u32 color = 0xff - record->alpha;
                 color |= 0xffffff00u;
-                FUN_003b2cb0((s32)(170.0f + record->x), (s32)(3.0f + (10.0f + record->y)), record->scale,
+                frFontDrawText((s32)(170.0f + record->x), (s32)(3.0f + (10.0f + record->y)), record->scale,
                              color, 6, 1, text, 0x10, 0);
             }
             digits.x = 434.0f + record->x;
@@ -3845,7 +3845,7 @@ void h_campEquipDrawItemRecord(CampEquipDrawWork* work, s32 recordIndex, CampMen
             {
                 u32 color = 0xff - record->alpha;
                 color |= 0xffffff00u;
-                FUN_003b2cb0((s32)(170.0f + record->x), (s32)(3.0f + (10.0f + record->y)), record->scale,
+                frFontDrawText((s32)(170.0f + record->x), (s32)(3.0f + (10.0f + record->y)), record->scale,
                              color, 6, 1, text, 0x10, 0);
             }
             digits.x = 434.0f + record->x;
@@ -3863,7 +3863,7 @@ void h_campEquipDrawItemRecord(CampEquipDrawWork* work, s32 recordIndex, CampMen
             {
                 u32 color = 0xff - record->alpha;
                 color |= 0xffffff00u;
-                FUN_003b2cb0((s32)(170.0f + record->x), (s32)(3.0f + (10.0f + record->y)), record->scale,
+                frFontDrawText((s32)(170.0f + record->x), (s32)(3.0f + (10.0f + record->y)), record->scale,
                              color, 6, 1, text, 0x10, 0);
             }
             digits.x = 434.0f + record->x;
@@ -3881,7 +3881,7 @@ void h_campEquipDrawItemRecord(CampEquipDrawWork* work, s32 recordIndex, CampMen
             {
                 u32 color = 0xff - record->alpha;
                 color |= 0xffffff00u;
-                FUN_003b2cb0((s32)(170.0f + record->x), (s32)(3.0f + (10.0f + record->y)), record->scale,
+                frFontDrawText((s32)(170.0f + record->x), (s32)(3.0f + (10.0f + record->y)), record->scale,
                              color, 6, 1, text, 0x10, 0);
             }
             break;
@@ -3988,7 +3988,7 @@ void h_campEquipDrawItemRecord(CampEquipDrawWork* work, s32 recordIndex, CampMen
                 {
                     u32 color = 0xff - record->alpha;
                     color |= 0xffffff00u;
-                    FUN_003b2cb0((s32)(53.0f + record->x), (s32)((9.0f + record->y + (f32)rowY) - 2.0f),
+                    frFontDrawText((s32)(53.0f + record->x), (s32)((9.0f + record->y + (f32)rowY) - 2.0f),
                                  record->scale, color, (s8)textMode, 1,
                                  text, 0x10, 0);
                 }

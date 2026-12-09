@@ -103,14 +103,14 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
     {
         FrFontLineLayout* resource;
 
-        resource = FUN_003b0970(
+        resource = frFontCreateTextList(
             gDatCharNames[work->voice.enemyId].text,
             2, 6, 0, NULL);
         frFontClearFlagBits(1);
         frFontSetFlagBits(2);
-        thunk_FUN_003b0e54(resource, 0xffffffffu);
+        frFontSetListColor(resource, 0xffffffffu);
         frFontSetLinePosition(resource, 0xa10, 0x268);
-        frFontSetTextScale(resource, 0.0f);
+        frFontSetListDepth(resource, 0.0f);
         work->voice.resource = resource;
     }
 
@@ -305,12 +305,12 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
             frFontSetFlagBits(1);
             frFontClearFlagBits(2);
             for (skillTextIndex = 0; skillTextIndex < work->voice.count; skillTextIndex++) {
-                skillName = FUN_003b0970(
+                skillName = frFontCreateTextList(
                     datCalcGetSkillName(skills[skillTextIndex]), 2, 6, 0, NULL);
-                thunk_FUN_003b0e54(skillName, 0xffffffff);
+                frFontSetListColor(skillName, 0xffffffff);
                 frFontSetLinePosition(skillName, ((skillTextIndex / 4) * 0x96 + 0x82) * 0x10,
                               ((skillTextIndex % 4) * 0x19 + 100) * 8);
-                frFontSetTextScale(skillName, 0.0f);
+                frFontSetListDepth(skillName, 0.0f);
                 nameEntry = &work->voice.entries[skillTextIndex];
                 *nameEntry = skillName;
             }
@@ -682,7 +682,7 @@ void bsaMainUpdate(BsaWork* work)
         nameAndPanelAlpha = nameAndPanelAlpha * panelOpacity;
         nameAlpha = (u8)nameAndPanelAlpha;
         nameColor = 0xffffff00u | (u8)nameAlpha;
-        thunk_FUN_003b0e54(enemyName, nameColor);
+        frFontSetListColor(enemyName, nameColor);
         frFontSetLinePosition(enemyName, 0xA10, (s32)(77.0f + panelOffsetY) * 8);
         frame = bsaMain00215830(gBtlEnemyDataTable[work->voice.enemyId].arcana);
         rect[0] = 59.0f;
@@ -1070,7 +1070,7 @@ void bsaMainUpdate(BsaWork* work)
                     if (skillIndex < work->voice.count) {
                         skillName = work->voice.entries[skillIndex];
                         frFontSetLinePosition(skillName, (s32)(16.0f * (89.0f + skillColumnX)), (s32)(8.0f * (274.0f + rowOffset)));
-                        thunk_FUN_003b0e54(skillName, nameColor);
+                        frFontSetListColor(skillName, nameColor);
                     }
                 } else {
                     f32 lockedY;
@@ -1479,7 +1479,7 @@ void bsaMainDraw(BsaWork* work)
     (*setBadges)(rwRENDERSTATETEXTURERASTER, raster);
     (*drawBadges)(work->header[3].vertices, 4, 0, 1, 2);
     (*drawBadges)(work->header[3].vertices, 4, 0, 2, 3);
-    FUN_003b1360(work->voice.resource, 1, 0);
+    frFontDrawListEx(work->voice.resource, 1, 0);
     switch (work->voice.state) {
     case 0:
         break;
@@ -1544,7 +1544,7 @@ void bsaMainDraw(BsaWork* work)
             for (i = 0; i < work->voice.count; i++) {
                 FrFontLineLayout **nameEntry;
                 nameEntry = &work->voice.entries[i];
-                FUN_003b1360(*nameEntry, 1, 0);
+                frFontDrawListEx(*nameEntry, 1, 0);
             }
         } else {
             for (i = 0; i < 8; i++) {

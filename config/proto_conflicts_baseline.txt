@@ -132,11 +132,6 @@ func_00358460 | 1
 func_00393f30 | 1
 func_003952c0 | 1
 func_0039f350 | 1
-func_003a2580 | 1
-func_003a25f0 | 1
-func_003a4010 | 1
-func_003a4220 | 2
-func_003a4270 | 1
 func_003af770 | 1
 func_003b0c20 | 1
 func_003bc730 | 1
@@ -188,6 +183,11 @@ func_0053c268 | 1
 gcPoseInit | 1
 h_campGetSocialLinkTitle | 1
 itfMesApplyRelocs | 1
+itfMesMngGetRowState | 1
+itfMesMngSetRowState | 1
+itfMesMngSetVariable | 1
+itfMesMngSetVariableText | 2
+itfMesMngSetVariableValue | 1
 kwlnGetMainCamera | 1
 mdlCloneSharedWrapper | 1
 mdlCueRetain | 1

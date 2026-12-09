@@ -262,7 +262,7 @@ void func_002771f0(void)
         x = 34.0f + 190.0f * (f32)(i / 4);
         y = (f32)315 + 24.0f * (f32)(i % 4);
         frFontSetLinePosition(item->fontHandle, (s32)(16.0f * (10.0f + x)), (s32)(8.0f * (y - 0.8f)));
-        thunk_FUN_003b0e54(item->fontHandle, (color[0] << 24) | (color[1] << 16) | (color[2] << 8) | color[3]);
+        frFontSetListColor(item->fontHandle, (color[0] << 24) | (color[1] << 16) | (color[2] << 8) | color[3]);
     }
     if ((work->flags & 2) != 0) {
         if ((work->flags & 0x10) != 0) {
@@ -287,7 +287,7 @@ void func_002771f0(void)
         color[1] = brpParamLerpByte(185.0f, 255.0f, blend);
         color[2] = brpParamLerpByte(255.0f, 160.0f, blend);
         color[3] = brpParamLerpByte(255.0f, 255.0f, blend);
-        thunk_FUN_003b0e54(work->labelFontHandle, (color[0] << 24) | (color[1] << 16) | (color[2] << 8) | color[3]);
+        frFontSetListColor(work->labelFontHandle, (color[0] << 24) | (color[1] << 16) | (color[2] << 8) | color[3]);
         rect[0] = 414.0f;
         rect[1] = (f32)343;
         rect[2] = (f32)sflPsel00260900(res8, 0x13);
@@ -492,7 +492,7 @@ void func_002771f0(void)
 #pragma push
 #pragma opt_lifetimes on
 /* Draw the parameter (stat bars) panel.
- * Draws the panel quads (stat bar entries, list, backdrop) and texts (FUN_003b1360). */
+ * Draws the panel quads (stat bar entries, list, backdrop) and texts (frFontDrawListEx). */
 // FUN_00278550
 void brpParamDraw(void)
 {
@@ -548,7 +548,7 @@ void brpParamDraw(void)
         for (i = 0; i < work->fontCount; i++) {
             BrpParamListItem* listItem = &work->list12[i];
 
-            FUN_003b1360(listItem->fontHandle, 1, 0);
+            frFontDrawListEx(listItem->fontHandle, 1, 0);
         }
         if ((work->flags & 2) != 0) {
             RpSkyRenderStateSet(3, (void*)0x717fb);
@@ -573,7 +573,7 @@ void brpParamDraw(void)
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(res1, 0)));
             RwIm2DRenderTriangle(work->texture0, 4, 0, 1, 2);
             RwIm2DRenderTriangle(work->texture0, 4, 0, 2, 3);
-            FUN_003b1360(work->labelFontHandle, 1, 0);
+            frFontDrawListEx(work->labelFontHandle, 1, 0);
             for (i = 0; i < work->unlockedSkillIndex; i++) {
                 RpSkyRenderStateSet(3, (void*)0x717fb);
                 RpSkyRenderStateSet(2, (void*)0x44);
@@ -667,10 +667,10 @@ void func_002791b0(u32 id)
     item = &root->list12[root->fontCount];
     frFontSetFlagBits(1);
     frFontClearFlagBits(2);
-    handle = FUN_003b0970(
+    handle = frFontCreateTextList(
         gSkillNameTable[id & 0xffff], 1, 6, 0, NULL);
     frFontSetLinePosition(handle, 0x640, 0x320);
-    frFontSetTextScale(handle, 0.0f);
+    frFontSetListDepth(handle, 0.0f);
     item->fontHandle = handle;
     frFontClearFlagBits(1);
     frFontSetFlagBits(2);
@@ -703,10 +703,10 @@ void func_00279330(u32 id)
     }
     frFontSetFlagBits(1);
     frFontClearFlagBits(2);
-    handle = FUN_003b0970(
+    handle = frFontCreateTextList(
         gSkillNameTable[id & 0xffff], 1, 6, 0, NULL);
     frFontSetLinePosition(handle, 0x640, 0x320);
-    frFontSetTextScale(handle, 0.0f);
+    frFontSetListDepth(handle, 0.0f);
     work->labelFontHandle = handle;
     frFontClearFlagBits(1);
     frFontSetFlagBits(2);

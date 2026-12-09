@@ -5043,7 +5043,7 @@ void* clndUpdateConditionHelpDrawTask(KwlnTask* task)
         else
             color = 0xff;
 
-        FUN_003b2cb0(0x140,
+        frFontDrawText(0x140,
                       0x17c,
                       0.0f,
                       color | 0xffffff00,

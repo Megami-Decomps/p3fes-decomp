@@ -1110,7 +1110,7 @@ RwRaster* bpTexCreateTmxRaster(void* tmxMemory)
 
 // Previous body was a wrong-helper stub unrelated to retail (624B window).
 // Rewritten from disasm: retail loops 3 quad-setter calls, then computes a
-// flag from state fields 0x463c/0x4644, gating func_003b1360 + a resource
+// flag from state fields 0x463c/0x4644, gating frFontDrawListEx + a resource
 // draw, matching FUN_0022C5A0's rwGlobals.device.setRenderState/fpIm2DRenderTriangle style.
 // nd 89->7 (obj 612B/624B); residual is the state-1 loop's register-bank
 // Fixed: swapping i and record declaration order resolved the s3/s4 register coloring.

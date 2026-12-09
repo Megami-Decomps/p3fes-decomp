@@ -1605,11 +1605,11 @@ void bcmCreateSkillRowTexts(void)
     frFontClearFlagBits(2);
     for (i = 0; i < p->rowShown; i++)
     {
-        handle = FUN_003b0970(
+        handle = frFontCreateTextList(
             bcmSkillText(bcmListRow(p, i)->id),
             2, (s8)(i == 0 ? 6 : 0), 0, NULL);
-        frFontSetTextScale(handle, 0.0f);
-        thunk_FUN_003b0e54(handle, 0xffffffffu);
+        frFontSetListDepth(handle, 0.0f);
+        frFontSetListColor(handle, 0xffffffffu);
         slot = &p->rowHandles[i];
         *slot = handle;
     }
@@ -1691,7 +1691,7 @@ void bcmConfirmSkill(void)
     work->flags |= 0x20;
     frFontSetFlagBits(1);
     frFontClearFlagBits(2);
-    handle = FUN_003b0970(
+    handle = frFontCreateTextList(
         bcmSkillText(work->rows[work->rowList.selected].id),
         2, 6, 0, NULL);
     work->rowHandles[4] = handle;
@@ -1756,7 +1756,7 @@ void FUN_00202A10(void)
         BcmRow* entry;
         FrFontLineLayout** slot;
         entry = &work->rows[rowIndex + work->rowList.scroll];
-        handle = FUN_003b0970(
+        handle = frFontCreateTextList(
             bcmSkillText(entry->id), 2,
             (s8)(rowIndex == work->rowList.selected -
                                 work->rowList.scroll ? 6 : 0),
@@ -1954,7 +1954,7 @@ void bcmCreateItemRowTexts(void)
         {
             s16* itemId = &work->itemIds[i];
 
-            handle = FUN_003b0970(
+            handle = frFontCreateTextList(
                 datGetItemName(*itemId, 0),
                 2, 6, 0, NULL);
         }
@@ -1962,13 +1962,13 @@ void bcmCreateItemRowTexts(void)
         {
             s16* itemId = &work->itemIds[i];
 
-            handle = FUN_003b0970(
+            handle = frFontCreateTextList(
                 datGetItemName(*itemId, 0),
                 2, 0, 0, NULL);
         }
         frFontSetLinePosition(handle, 0x730, (i * 9 * 2 + 0x118) * 8);
-        frFontSetTextScale(handle, 0.0f);
-        thunk_FUN_003b0e54(handle, -1);
+        frFontSetListDepth(handle, 0.0f);
+        frFontSetListColor(handle, -1);
         slot = &work->listHandles[i];
         *slot = handle;
     }
@@ -2085,7 +2085,7 @@ void FUN_00203410(void)
         {
             s16* itemId = &work->itemIds[targetIndex];
 
-            handle = FUN_003b0970(
+            handle = frFontCreateTextList(
                 datGetItemName(*itemId, 0),
                 2, 6, 0, NULL);
         }
@@ -2093,14 +2093,14 @@ void FUN_00203410(void)
         {
             s16* itemId = &work->itemIds[targetIndex];
 
-            handle = FUN_003b0970(
+            handle = frFontCreateTextList(
                 datGetItemName(*itemId, 0),
                 2, 0, 0, NULL);
         }
         frFontSetLinePosition(handle, 0x730,
                       (rowIndex * 9 * 2 + 0x118) * 8);
-        frFontSetTextScale(handle, 0.0f);
-        thunk_FUN_003b0e54(handle, -1);
+        frFontSetListDepth(handle, 0.0f);
+        frFontSetListColor(handle, -1);
         slot = &work->listHandles[rowIndex];
         *slot = handle;
     }
@@ -2120,7 +2120,7 @@ void bcmConfirmItem(void)
     work->flags |= 0x20;
     frFontSetFlagBits(1);
     frFontClearFlagBits(2);
-    work->handle264 = FUN_003b0970(
+    work->handle264 = frFontCreateTextList(
         datGetItemName(work->itemIds[work->itemList.selected], 0),
         2, 6, 0, NULL);
     frFontClearFlagBits(1);
@@ -2253,12 +2253,12 @@ void bcmCreatePersonaRowTexts(void)
     for (rowIndex = 0; rowIndex < work->personaShown; rowIndex++)
     {
         row = &work->personaRows[rowIndex];
-        handle = FUN_003b0970(
+        handle = frFontCreateTextList(
             datPersonaGetRow(row->id),
             2, 6, 0, NULL);
         frFontSetLinePosition(handle, 0x730, (rowIndex * 9 * 2 + 0x118) * 8);
-        frFontSetTextScale(handle, 0.0f);
-        thunk_FUN_003b0e54(handle, -1);
+        frFontSetListDepth(handle, 0.0f);
+        frFontSetListColor(handle, -1);
         slot = &work->personaHandles[rowIndex];
         *slot = handle;
     }
@@ -2368,23 +2368,23 @@ void FUN_00203DE0(void)
         id = row->id;
         if (id == heroId)
             mode = 6;
-        handle = FUN_003b0970(
+        handle = frFontCreateTextList(
             datPersonaGetRow(id), 2, (s8)mode, 0, NULL);
         frFontSetLinePosition(handle, 0x730, (i * 9 * 2 + 0x118) * 8);
-        frFontSetTextScale(handle, 0.0f);
+        frFontSetListDepth(handle, 0.0f);
         row = &work->personaRows[i + work->personaList.scroll];
         id = row->id;
         if (id == heroId)
         {
             if (i == work->personaList.selected -
                      work->personaList.scroll)
-                thunk_FUN_003b0e54(handle, 0xffe678ff);
+                frFontSetListColor(handle, 0xffe678ff);
             else
-                thunk_FUN_003b0e54(handle, 0x785a28ff);
+                frFontSetListColor(handle, 0x785a28ff);
         }
         else
         {
-            thunk_FUN_003b0e54(handle, -1);
+            frFontSetListColor(handle, -1);
         }
         slot = &work->personaHandles[i];
         *slot = handle;
@@ -2694,11 +2694,11 @@ void FUN_00204760(void)
         {
         case 0:
             fontPalette = palette;
-            handle = FUN_003b0970(sBcmLabelAllMembers, 2, fontPalette, 0, NULL);
+            handle = frFontCreateTextList(sBcmLabelAllMembers, 2, fontPalette, 0, NULL);
             {
                 u32 labelColor = 0xffffffffu;
-                frFontSetTextScale(handle, 0.0f);
-                thunk_FUN_003b0e54(handle, labelColor);
+                frFontSetListDepth(handle, 0.0f);
+                frFontSetListColor(handle, labelColor);
             }
             work->handlePairs[i].first = handle;
             work->handlePairs[i].second = NULL;
@@ -2706,21 +2706,21 @@ void FUN_00204760(void)
         case 1:
             name = datPersonaGetGivenName(action->id);
             fontPalette = palette;
-            handle = FUN_003b0970(name, 2, fontPalette, 0, NULL);
+            handle = frFontCreateTextList(name, 2, fontPalette, 0, NULL);
             {
                 u32 labelColor = 0xffffffffu;
-                frFontSetTextScale(handle, 0.0f);
-                thunk_FUN_003b0e54(handle, labelColor);
+                frFontSetListDepth(handle, 0.0f);
+                frFontSetListColor(handle, labelColor);
             }
             work->handlePairs[i].first = handle;
             /* The action ID is one-based; retail loads -4(cursor) at 00204924. */
             descriptionSlot = sBcmTacticNames + action->value;
             fontPalette = palette;
-            handle = FUN_003b0970(descriptionSlot[-1], 2, fontPalette, 0, NULL);
+            handle = frFontCreateTextList(descriptionSlot[-1], 2, fontPalette, 0, NULL);
             {
                 u32 labelColor = 0xffffffffu;
-                frFontSetTextScale(handle, 0.0f);
-                thunk_FUN_003b0e54(handle, labelColor);
+                frFontSetListDepth(handle, 0.0f);
+                frFontSetListColor(handle, labelColor);
             }
             work->handlePairs[i].second = handle;
             break;
@@ -2732,26 +2732,26 @@ void FUN_00204760(void)
                 case 0:
                     name = datPersonaGetGivenName(PC_MITSURU);
                     fontPalette = palette;
-                    handle = FUN_003b0970(name, 2, fontPalette, 0, NULL);
+                    handle = frFontCreateTextList(name, 2, fontPalette, 0, NULL);
                     break;
                 case 1:
                     name = datPersonaGetGivenName(PC_FUUKA);
                     fontPalette = palette;
-                    handle = FUN_003b0970(name, 2, fontPalette, 0, NULL);
+                    handle = frFontCreateTextList(name, 2, fontPalette, 0, NULL);
                     break;
             }
             {
                 u32 labelColor = 0xffffffffu;
-                frFontSetTextScale(handle, 0.0f);
-                thunk_FUN_003b0e54(handle, labelColor);
+                frFontSetListDepth(handle, 0.0f);
+                frFontSetListColor(handle, labelColor);
             }
             work->handlePairs[i].first = handle;
             fontPalette = palette;
-            handle = FUN_003b0970(sBcmLabelSupport, 2, fontPalette, 0, NULL);
+            handle = frFontCreateTextList(sBcmLabelSupport, 2, fontPalette, 0, NULL);
             {
                 u32 labelColor = 0xffffffffu;
-                frFontSetTextScale(handle, 0.0f);
-                thunk_FUN_003b0e54(handle, labelColor);
+                frFontSetListDepth(handle, 0.0f);
+                frFontSetListColor(handle, labelColor);
             }
             work->handlePairs[i].second = handle;
             break;
@@ -2862,16 +2862,16 @@ void FUN_00204CC0(void)
             case 0:
                 handle = work->handlePairs[i].first;
                 frFontSetLinePosition(handle, 0x730, (i * 0x12 + 0x118) * 8);
-                thunk_FUN_003b0e54(handle, color);
+                frFontSetListColor(handle, color);
                 break;
             case 1:
             case 2:
                 handle = work->handlePairs[i].first;
                 frFontSetLinePosition(handle, 0x730, (i * 0x12 + 0x118) * 8);
-                thunk_FUN_003b0e54(handle, color);
+                frFontSetListColor(handle, color);
                 handle = work->handlePairs[i].second;
                 frFontSetLinePosition(handle, 0xf50, (i * 0x12 + 0x118) * 8);
-                thunk_FUN_003b0e54(handle, color);
+                frFontSetListColor(handle, color);
                 break;
         }
     }
@@ -2961,32 +2961,32 @@ void FUN_00205000(void)
         {
             case 0:
                 fontPalette = palette;
-                handle = FUN_003b0970(sBcmLabelAllMembers, 2, fontPalette, 0, NULL);
+                handle = frFontCreateTextList(sBcmLabelAllMembers, 2, fontPalette, 0, NULL);
                 {
                     u32 labelColor = 0xffffffffu;
-                    frFontSetTextScale(handle, 0.0f);
-                    thunk_FUN_003b0e54(handle, labelColor);
+                    frFontSetListDepth(handle, 0.0f);
+                    frFontSetListColor(handle, labelColor);
                 }
                 work->handlePairs[j].first = handle;
                 break;
             case 1:
                 name = datPersonaGetGivenName(action->id);
                 fontPalette = palette;
-                handle = FUN_003b0970(name, 2, fontPalette, 0, NULL);
+                handle = frFontCreateTextList(name, 2, fontPalette, 0, NULL);
                 {
                     u32 labelColor = 0xffffffffu;
-                    frFontSetTextScale(handle, 0.0f);
-                    thunk_FUN_003b0e54(handle, labelColor);
+                    frFontSetListDepth(handle, 0.0f);
+                    frFontSetListColor(handle, labelColor);
                 }
                 work->handlePairs[j].first = handle;
                 /* The action ID is one-based; retail loads -4(cursor) at 00205200. */
                 descriptionSlot = sBcmTacticNames + action->value;
                 fontPalette = palette;
-                handle = FUN_003b0970(descriptionSlot[-1], 2, fontPalette, 0, NULL);
+                handle = frFontCreateTextList(descriptionSlot[-1], 2, fontPalette, 0, NULL);
                 {
                     u32 labelColor = 0xffffffffu;
-                    frFontSetTextScale(handle, 0.0f);
-                    thunk_FUN_003b0e54(handle, labelColor);
+                    frFontSetListDepth(handle, 0.0f);
+                    frFontSetListColor(handle, labelColor);
                 }
                 work->handlePairs[j].second = handle;
                 break;
@@ -2998,26 +2998,26 @@ void FUN_00205000(void)
                     case 0:
                         name = datPersonaGetGivenName(PC_MITSURU);
                         fontPalette = palette;
-                        handle = FUN_003b0970(name, 2, fontPalette, 0, NULL);
+                        handle = frFontCreateTextList(name, 2, fontPalette, 0, NULL);
                         break;
                     case 1:
                         name = datPersonaGetGivenName(PC_FUUKA);
                         fontPalette = palette;
-                        handle = FUN_003b0970(name, 2, fontPalette, 0, NULL);
+                        handle = frFontCreateTextList(name, 2, fontPalette, 0, NULL);
                         break;
                 }
                 {
                     u32 labelColor = 0xffffffffu;
-                    frFontSetTextScale(handle, 0.0f);
-                    thunk_FUN_003b0e54(handle, labelColor);
+                    frFontSetListDepth(handle, 0.0f);
+                    frFontSetListColor(handle, labelColor);
                 }
                 work->handlePairs[j].first = handle;
                 fontPalette = palette;
-                handle = FUN_003b0970(sBcmLabelSupport, 2, fontPalette, 0, NULL);
+                handle = frFontCreateTextList(sBcmLabelSupport, 2, fontPalette, 0, NULL);
                 {
                     u32 labelColor = 0xffffffffu;
-                    frFontSetTextScale(handle, 0.0f);
-                    thunk_FUN_003b0e54(handle, labelColor);
+                    frFontSetListDepth(handle, 0.0f);
+                    frFontSetListColor(handle, labelColor);
                 }
                 work->handlePairs[j].second = handle;
                 break;
@@ -3232,21 +3232,21 @@ void bcmCreateTacticsList(void)
     frFontClearFlagBits(2);
     for (i = 0; i < work->tacticsShown; i++)
     {
-        label = FUN_003b0970(sBcmTacticNames[work->tacticIds[i] - 1], 2, 0, 0, NULL);
+        label = frFontCreateTextList(sBcmTacticNames[work->tacticIds[i] - 1], 2, 0, 0, NULL);
         frFontSetLinePosition(label, 0x1450, (i * 0x12 + 0x118) * 8);
-        frFontSetTextScale(label, 0.0f);
-        thunk_FUN_003b0e54(label, -1);
+        frFontSetListDepth(label, 0.0f);
+        frFontSetListColor(label, -1);
         work->overlayItemLabels[i] = label;
     }
     work->detailDescription = 0;
     switch (work->actions[work->actionList.selected].type)
     {
     case 1:
-        work->detailLabel = FUN_003b0970(datPersonaGetFullName(work->actions[work->actionList.selected].id), 2, 6, 0, NULL);
-        work->detailDescription = FUN_003b0970(sBcmTacticNames[work->actions[work->actionList.selected].value - 1], 2, 6, 0, NULL);
+        work->detailLabel = frFontCreateTextList(datPersonaGetFullName(work->actions[work->actionList.selected].id), 2, 6, 0, NULL);
+        work->detailDescription = frFontCreateTextList(sBcmTacticNames[work->actions[work->actionList.selected].value - 1], 2, 6, 0, NULL);
         break;
     case 0:
-        work->detailLabel = FUN_003b0970(sBcmLabelAllMembers, 2, 6, 0, NULL);
+        work->detailLabel = frFontCreateTextList(sBcmLabelAllMembers, 2, 6, 0, NULL);
         break;
     }
     frFontClearFlagBits(1);
@@ -3347,16 +3347,16 @@ void FUN_00205D60(void)
             case 0:
                 handle = work->handlePairs[i].first;
                 frFontSetLinePosition(handle, 0x730, (i * 0x12 + 0x118) * 8);
-                thunk_FUN_003b0e54(handle, color);
+                frFontSetListColor(handle, color);
                 break;
             case 1:
             case 2:
                 handle = work->handlePairs[i].first;
                 frFontSetLinePosition(handle, 0x730, (i * 0x12 + 0x118) * 8);
-                thunk_FUN_003b0e54(handle, color);
+                frFontSetListColor(handle, color);
                 handle = work->handlePairs[i].second;
                 frFontSetLinePosition(handle, 0xf50, (i * 0x12 + 0x118) * 8);
-                thunk_FUN_003b0e54(handle, color);
+                frFontSetListColor(handle, color);
                 break;
         }
     }
@@ -3461,7 +3461,7 @@ void FUN_00206170(void)
         targetIndex = rowIndex + work->tacticsList.scroll;
         idEntry = &work->tacticIds[targetIndex];
         resourceEntry = &sBcmTacticNames[*idEntry];
-        label = FUN_003b0970(
+        label = frFontCreateTextList(
             resourceEntry[-1], 2,
             (s8)(targetIndex == work->tacticsList.selected ? 6 : 0),
             0, 0);
@@ -3736,19 +3736,19 @@ void bcmCreateSupportList(void)
             switch (work->supportKind)
             {
             case 0:
-                label = FUN_003b0970(bcmSkillText(SKILL_ANALYZE), 2, (s8)alpha, 0, NULL);
+                label = frFontCreateTextList(bcmSkillText(SKILL_ANALYZE), 2, (s8)alpha, 0, NULL);
                 break;
             case 1:
-                label = FUN_003b0970(bcmSkillText(SKILL_FULL_ANALYSIS), 2, (s8)alpha, 0, NULL);
+                label = frFontCreateTextList(bcmSkillText(SKILL_FULL_ANALYSIS), 2, (s8)alpha, 0, NULL);
                 break;
             }
             break;
         case 1:
-            label = FUN_003b0970(sBcmLabelRequestHelp, 2, (s8)alpha, 0, NULL);
+            label = frFontCreateTextList(sBcmLabelRequestHelp, 2, (s8)alpha, 0, NULL);
             break;
         case 2:
             K_ASSERT(work->supportKind == 1, 0x1124);
-            label = FUN_003b0970(bcmSkillText(SKILL_ORACLE), 2, (s8)alpha, 0, NULL);
+            label = frFontCreateTextList(bcmSkillText(SKILL_ORACLE), 2, (s8)alpha, 0, NULL);
             break;
         }
         work->overlayActionLabels[labelIndex] = label;
@@ -3756,10 +3756,10 @@ void bcmCreateSupportList(void)
     switch (work->supportKind)
     {
     case 0:
-        label = FUN_003b0970(datPersonaGetFullName(PC_MITSURU), 2, 6, 0, NULL);
+        label = frFontCreateTextList(datPersonaGetFullName(PC_MITSURU), 2, 6, 0, NULL);
         break;
     case 1:
-        label = FUN_003b0970(datPersonaGetFullName(PC_FUUKA), 2, 6, 0, NULL);
+        label = frFontCreateTextList(datPersonaGetFullName(PC_FUUKA), 2, 6, 0, NULL);
         break;
     default:
         K_ASSERT(0, 0x113d);
@@ -3928,22 +3928,22 @@ void FUN_00207010(void)
             switch (work->supportKind)
             {
             case 0:
-                label = FUN_003b0970(bcmSkillText(SKILL_ANALYZE),
+                label = frFontCreateTextList(bcmSkillText(SKILL_ANALYZE),
                                         2, (s8)alpha, 0, NULL);
                 break;
             case 1:
-                label = FUN_003b0970(bcmSkillText(SKILL_FULL_ANALYSIS),
+                label = frFontCreateTextList(bcmSkillText(SKILL_FULL_ANALYSIS),
                                         2, (s8)alpha, 0, NULL);
                 break;
             }
             break;
         case 1:
-            label = FUN_003b0970(sBcmLabelRequestHelp,
+            label = frFontCreateTextList(sBcmLabelRequestHelp,
                                     2, (s8)alpha, 0, NULL);
             break;
         case 2:
             K_ASSERT(work->supportKind == 1, 0x1209);
-            label = FUN_003b0970(bcmSkillText(SKILL_ORACLE),
+            label = frFontCreateTextList(bcmSkillText(SKILL_ORACLE),
                                     2, (s8)alpha, 0, NULL);
             break;
         }

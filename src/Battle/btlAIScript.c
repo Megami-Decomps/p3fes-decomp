@@ -72,7 +72,7 @@ typedef struct BtlFormationWork {
 #ifndef CONCAT44
 #define CONCAT44(hi, lo) ((((u64)(hi)) << 32) | (u32)(lo))
 #endif
-extern void FUN_003a4220(s32 index, s32 slot, const char* text);
+extern void itfMesMngSetVariableText(s32 windowIndex, s32 slot, const char* text);
 typedef struct FormationUpdateResult {
   u32 flags;
   s32 state;
@@ -698,7 +698,7 @@ u32 btlAICommandStartScriptProcedure(BtlAction* action, BtlTarget* target, ScrHe
             name = gDatCharNames[unit->charId].text;
             break;
         }
-        FUN_003a4220(scr->mesHandleIdx, 0, name);
+        itfMesMngSetVariableText(scr->mesHandleIdx, 0, name);
     }
     kwlnTaskAddChild(gBtl->btlTask, task);
     target->procedureTask = task;

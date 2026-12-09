@@ -1798,7 +1798,7 @@ void func_00223290(void)
                 textColor = ((u32)color[0] << 24) | ((u32)color[1] << 16) | ((u32)color[2] << 8) | color[3];
             }
             frFontSetLinePosition(label, (s32)rect[0] * 16, (s32)rect[1] * 8);
-            thunk_FUN_003b0e54(label, textColor);
+            frFontSetListColor(label, textColor);
 
             description = row->description;
             rect[0] = 182.0f + origin->x;
@@ -1806,7 +1806,7 @@ void func_00223290(void)
             rowY *= 26;
             rect[1] = 19.0f + origin->y + (f32)rowY;
             frFontSetLinePosition(description, (s32)rect[0] * 16, (s32)rect[1] * 8);
-            thunk_FUN_003b0e54(description, textColor);
+            frFontSetListColor(description, textColor);
             frame = bpTexGetFrame(atlas, 0x2f);
             rect[0] = 171.0f + origin->x;
             rect[1] = 28.0f + origin->y + (f32)rowY;
@@ -1830,7 +1830,7 @@ void func_00223290(void)
                 textColor = unselected;
             }
             frFontSetLinePosition(label, (s32)rect[0] * 16, (s32)rect[1] * 8);
-            thunk_FUN_003b0e54(label, textColor);
+            frFontSetListColor(label, textColor);
             frame = bpTexGetFrame(atlas, 0x29);
             rect[0] = 79.0f + origin->x;
             rowY = rowIndex;
@@ -1925,9 +1925,9 @@ void func_00224150(void)
         case 1:
             break;
         }
-        FUN_003b1360(overlay->detailLabel, 1, 0);
+        frFontDrawListEx(overlay->detailLabel, 1, 0);
         if (overlay->detailDescription != NULL) {
-            FUN_003b1360(overlay->detailDescription, 1, 0);
+            frFontDrawListEx(overlay->detailDescription, 1, 0);
         }
     }
 
@@ -1945,10 +1945,10 @@ void func_00224150(void)
                 RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
                 RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x42);
             }
-            FUN_003b1360(record->label, 1, 0);
+            frFontDrawListEx(record->label, 1, 0);
             RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
             RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
-            FUN_003b1360(record->description, 1, 0);
+            frFontDrawListEx(record->description, 1, 0);
 
             frame = bpTexGetFrame(commandTextures, 0x2f);
             texture = bpTexGetFrameRaster(frame);
@@ -1959,7 +1959,7 @@ void func_00224150(void)
             RwIm2DRenderTriangle(record->slots[0].vertices, 4, 0, 2, 3);
             break;
         case 1:
-            FUN_003b1360(record->label, 1, 0);
+            frFontDrawListEx(record->label, 1, 0);
             for (j = 0; j < 4; ++j) {
                 if (j < 2) {
                     frame = bpTexGetFrame(commandTextures, 0x29);
@@ -2141,7 +2141,7 @@ void func_00224940(void)
             textColor = white;
         }
         frFontSetLinePosition(label, (s32)rect[0] * 16, (s32)rect[1] * 8);
-        thunk_FUN_003b0e54(label, textColor);
+        frFontSetListColor(label, textColor);
 
         frame = bpTexGetFrame(atlas, 0x44);
         rect[0] = 59.0f + origin->x;
@@ -2248,7 +2248,7 @@ void FUN_00225040(void)
         RwRenderStateSetFunc *setRecordState;
 
         record = records + i;
-        FUN_003b1360(record->label, 1, 0);
+        frFontDrawListEx(record->label, 1, 0);
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
 
@@ -2511,7 +2511,7 @@ void FUN_002257F0(void)
         }
         /* The producers supply only kinds 0, 1 and 2. The retail default
          * retains the current $s6 at 00225C80 for an invalid kind. */
-        thunk_FUN_003b0e54(rowLabel, textColor);
+        frFontSetListColor(rowLabel, textColor);
 
         frame = bpTexGetFrame(atlas, 0x29);
         rect[0] = 86.0f + rowOrigin->x;
@@ -2538,7 +2538,7 @@ void FUN_002257F0(void)
 
                     detailLabel = overlay->detailLabel;
                     textColor = (u32)panelAlpha | 0xff9d9d00u;
-                    thunk_FUN_003b0e54(detailLabel, textColor);
+                    frFontSetListColor(detailLabel, textColor);
 
                     rect[0] = 171.0f + detailOrigin->x;
                     rect[1] = 19.0f + detailOrigin->y;
@@ -2547,7 +2547,7 @@ void FUN_002257F0(void)
                     description = overlay->detailDescription;
                     if (description != NULL) {
                         textColor = (u32)panelAlpha | 0xffffff00u;
-                        thunk_FUN_003b0e54(description, textColor);
+                        frFontSetListColor(description, textColor);
 
                         rect[0] = 171.0f + detailOrigin->x + 27.0f;
                         rect[1] = 19.0f + detailOrigin->y + 26.0f;
@@ -2560,7 +2560,7 @@ void FUN_002257F0(void)
         case 2:
             detailLabel = overlay->detailLabel;
             textColor = (u32)panelAlpha | 0xff9d9d00u;
-            thunk_FUN_003b0e54(detailLabel, textColor);
+            frFontSetListColor(detailLabel, textColor);
 
             rect[0] = 171.0f + detailOrigin->x;
             rect[1] = 19.0f + detailOrigin->y;
@@ -2569,7 +2569,7 @@ void FUN_002257F0(void)
             description = overlay->detailDescription;
             if (description != NULL) {
                 textColor = (u32)panelAlpha | 0xffffff00u;
-                thunk_FUN_003b0e54(description, textColor);
+                frFontSetListColor(description, textColor);
 
                 rect[0] = 171.0f + detailOrigin->x + 27.0f;
                 rect[1] = 19.0f + detailOrigin->y + 26.0f;
@@ -2615,7 +2615,7 @@ void FUN_00226040(void)
 
     for (i = 0; i < overlay0->count; ++i) {
         overlayI = overlay0->entries + i;
-        FUN_003b1360(overlayI->label, 1, 0);
+        frFontDrawListEx(overlayI->label, 1, 0);
 
         resource = bpTexGetFrame(table0, 0x29);
         texture = bpTexGetFrameRaster(resource);
@@ -3595,7 +3595,7 @@ void func_00228e40(void)
         } else {
             textColor = unselectedColor;
         }
-        thunk_FUN_003b0e54(label, textColor);
+        frFontSetListColor(label, textColor);
 
         switch (record->state) {
         case 0:
@@ -3675,7 +3675,7 @@ void func_00228e40(void)
 
         detailAlpha = 255.0f * detailFade * weight;
         textColor = (u32)detailAlpha | 0xffffff00u;
-        thunk_FUN_003b0e54(label, textColor);
+        frFontSetListColor(label, textColor);
 
         switch (detail->state) {
         case 0:
@@ -3767,7 +3767,7 @@ void func_00229b40(void)
         record = &records[rowIndex];
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
-        FUN_003b1360(record->label, 1, 0);
+        frFontDrawListEx(record->label, 1, 0);
         costKind = record->state;
         switch (costKind) {
         case 0:
@@ -3810,7 +3810,7 @@ void func_00229b40(void)
         record = &work->single.a;
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
-        FUN_003b1360(record->label, 1, 0);
+        frFontDrawListEx(record->label, 1, 0);
         costKind = record->state;
         switch (costKind) {
         case 0:
@@ -3846,7 +3846,7 @@ void func_00229b40(void)
 
 // Previous body was a wrong-helper stub unrelated to retail (624B window).
 // Rewritten from disasm: retail loops 3 quad-setter calls, then computes a
-// flag from state fields 0x463c/0x4644, gating func_003b1360 + a resource
+// flag from state fields 0x463c/0x4644, gating frFontDrawListEx + a resource
 // draw, matching FUN_0022C5A0's rwGlobals.device.setRenderState/fpIm2DRenderTriangle style.
 // nd 89->7 (obj 612B/624B); residual is the state-1 loop's register-bank
 // Fixed: swapping i and record declaration order resolved the s3/s4 register coloring.
@@ -3959,7 +3959,7 @@ void func_0022a2b0(void)
             textColor = unselectedColor;
         }
         frFontSetLinePosition(label, (s32)rect[0] * 16, (s32)rect[1] * 8);
-        thunk_FUN_003b0e54(label, textColor);
+        frFontSetListColor(label, textColor);
 
         frame = bpTexGetFrame(panelAtlas, 0x28);
         rect[0] = 294.0f + origin->x;
@@ -4032,7 +4032,7 @@ void func_0022a2b0(void)
         detailAlpha = 255.0f * detailFade * weight;
         textColor = (u32)detailAlpha | 0xffffff00u;
         frFontSetLinePosition(label, (s32)rect[0] * 16, (s32)rect[1] * 8);
-        thunk_FUN_003b0e54(label, textColor);
+        frFontSetListColor(label, textColor);
 
         frame = bpTexGetFrame(panelAtlas, 0x28);
         rect[0] = 294.0f + origin->x;
@@ -4121,7 +4121,7 @@ void func_0022ae80(void)
 
     for (i = 0; i < work->recordCount; ++i) {
         record = &records[i];
-        FUN_003b1360(record->label, 1, 0);
+        frFontDrawListEx(record->label, 1, 0);
 
         frame = bpTexGetFrame(commandTextures, 0x28);
         setRowTexture = &rwGlobals.device.setRenderState;
@@ -4158,7 +4158,7 @@ void func_0022ae80(void)
     switch (work->unk_4644) {
     case 4:
         detail = &work->single.b;
-        FUN_003b1360(work->single.b.label, 1, 0);
+        frFontDrawListEx(work->single.b.label, 1, 0);
 
         frame = bpTexGetFrame(commandTextures, 0x28);
         setDetailTexture = &rwGlobals.device.setRenderState;
@@ -4324,11 +4324,11 @@ void FUN_0022B630(void)
             frFontSetLinePosition(previousLine, 0x1020, 0xbe8);
             frFontSetLinePosition(work->ownedLayout, 0x1020, 0xc98);
             label = work->ownedLayout;
-            thunk_FUN_003b0e54(label->prev, packedColor);
-            thunk_FUN_003b0e54(work->ownedLayout, packedColor);
+            frFontSetListColor(label->prev, packedColor);
+            frFontSetListColor(work->ownedLayout, packedColor);
         } else {
             frFontSetLinePosition(label, 0x1020, 0xbe8);
-            thunk_FUN_003b0e54(work->ownedLayout, packedColor);
+            frFontSetListColor(work->ownedLayout, packedColor);
         }
         break;
     case 2:
@@ -4339,11 +4339,11 @@ void FUN_0022B630(void)
             frFontSetLinePosition(previousLine, 0xc60, 0xbe8);
             frFontSetLinePosition(work->ownedLayout, 0xc60, 0xc98);
             label = work->ownedLayout;
-            thunk_FUN_003b0e54(label->prev, packedColor);
-            thunk_FUN_003b0e54(work->ownedLayout, packedColor);
+            frFontSetListColor(label->prev, packedColor);
+            frFontSetListColor(work->ownedLayout, packedColor);
         } else {
             frFontSetLinePosition(label, 0xc60, 0xbe8);
-            thunk_FUN_003b0e54(work->ownedLayout, packedColor);
+            frFontSetListColor(work->ownedLayout, packedColor);
         }
         if (work->unk_68f8 != 0) {
             u32 frameId;
@@ -4373,11 +4373,11 @@ void FUN_0022B630(void)
                 frFontSetLinePosition(previousLine, 0xc60, 0xbe8);
                 frFontSetLinePosition(work->ownedLayout, 0xc60, 0xc98);
                 label = work->ownedLayout;
-                thunk_FUN_003b0e54(label->prev, packedColor);
-                thunk_FUN_003b0e54(work->ownedLayout, packedColor);
+                frFontSetListColor(label->prev, packedColor);
+                frFontSetListColor(work->ownedLayout, packedColor);
             } else {
                 frFontSetLinePosition(label, 0xc60, 0xbe8);
-                thunk_FUN_003b0e54(work->ownedLayout, packedColor);
+                frFontSetListColor(work->ownedLayout, packedColor);
             }
             break;
         }
@@ -4436,7 +4436,7 @@ void FUN_0022BCF0(void)
     }
 
     if (flag != 0) {
-        FUN_003b1360(work->ownedLayout, 1, 0);
+        frFontDrawListEx(work->ownedLayout, 1, 0);
         if (work->unk_68f8 != 0) {
             resource = bpTexGetFrame(table6, work->unk_68f4 + 0x20);
             texture = bpTexGetFrameRaster(resource);

@@ -8,7 +8,7 @@
 typedef struct ItfMesFrameAnim
 {
     s32 phase;         // 0x00
-    s32 slide;         // 0x04 percent of the slide-in still to travel
+    s32 slide;         // 0x04 percent of the slide-in still to travel (kinds 10 and 11); kind 12 (assist window) stores its assist manager slot here
     s32 tick;          // 0x08 frames spent in the current phase
     s32 alpha;         // 0x0c
 } ItfMesFrameAnim;
@@ -27,10 +27,10 @@ struct ItfMesFrameTask
     s32 textX;             // 0x20
     s32 textY;             // 0x24
     s32 travel;            // 0x28 distance the frame slides, the divisor of the fade of FUN_003aa370
-    s32 inner[4];          // 0x2c
+    s32 rgba[4];          // 0x2c colour of the frame (r, g, b, a): itfPnlSetColor stores it and hands it to the body's colour setter; the draw hooks read rgba[3] as the fade alpha
     u8 kind;               // 0x3c
     u8 pad_3d[0x03];
-    ItfMesFrameStep step[4]; // 0x40 open, close, idle-in, idle-out
+    ItfMesFrameStep step[4]; // 0x40 reset, open, close, idle (itfPnlRunResetStep / OpenStep / CloseStep / IdleStep; itfMesUpdateFrames runs them in the phases 0x100 open, 0x200 idle, 0x300 close)
 };
 
 /* Style bodies of the backdrop frames (kinds 0-5 and 8); sizes match DAT_006a1d10. */
@@ -116,17 +116,18 @@ void FUN_003b4d10(s32* rect, ItfMesRgba* color, u32 frameColor, s32 edge, s32 mo
 
 /* Gradient table builder: fills count colours after `out` from the base colour and a step table. */
 void FUN_003b4a90(ItfMesRgba* out, s32 r, s32 g, s32 b, s32 a, ItfMesRgba* table, s32 count);
-extern ItfMesRgba FUN_006a1e00[];
-extern ItfMesRgba FUN_006a1e60[];
+extern ItfMesRgba sItfPnlGradient1Steps[];
+extern ItfMesRgba sItfPnlGradient2Steps[];
 extern ItfMesRgba FUN_006a1ea0[];
 extern ItfMesRgba FUN_006a1eb0[];
 
-/* Per-kind callbacks: draw rectangle update, inner rectangle update, and a two-argument hook. */
+/* Per-kind callbacks (tables indexed by the frame kind): the geometry setter, the colour setter and the draw hook. */
 typedef void (*ItfMesFrameRectFunc)(void* body, s32 x0, s32 y0, s32 x1, s32 y1);
-typedef void (*ItfMesFrameHookFunc)(ItfMesFrameTask* frame, s32 arg);
+typedef void (*ItfMesFrameColorFunc)(void* body, s32 r, s32 g, s32 b, s32 a);
+typedef void (*ItfMesFrameHookFunc)(ItfMesFrameTask* frame, s32 mode);
 
-extern ItfMesFrameRectFunc PTR_FUN_006a1c10[];
-extern ItfMesFrameRectFunc PTR_LAB_006a1c50[];
-extern ItfMesFrameHookFunc PTR_FUN_006a1c90[];
+extern ItfMesFrameRectFunc gItfPnlGeomFuncs[];
+extern ItfMesFrameColorFunc gItfPnlColorFuncs[];
+extern ItfMesFrameHookFunc gItfPnlDrawFuncs[];
 
 #endif

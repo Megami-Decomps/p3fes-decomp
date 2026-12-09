@@ -2305,7 +2305,7 @@ s32 btlBossStartScriptProcedure(BtlAction* action, u16 kind)
     scr = dds3GetProcessWorkData(task);
     if (scr->mesHandleIdx >= 0)
     {
-        FUN_003a4220(scr->mesHandleIdx, 0, datPersonaGetBattleName(PC_HERO));
+        itfMesMngSetVariableText(scr->mesHandleIdx, 0, datPersonaGetBattleName(PC_HERO));
     }
     kwlnTaskAddChild(gBtl->btlTask, task);
     gBtl->bossEventTask = task;

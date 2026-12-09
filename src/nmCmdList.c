@@ -172,7 +172,7 @@ u32 nmCmdListDrawItem(void* context, void* nodeArg)
     }
     if (item->text != 0) {
         color = item->alpha | 0xffffff00;
-        FUN_003b2cb0(item->x, item->y, 0.0f, color, (u32)(node == ctx->list.cursor), 4, item->text, 0x10, 0);
+        frFontDrawText(item->x, item->y, 0.0f, color, (u32)(node == ctx->list.cursor), 4, item->text, 0x10, 0);
     }
     mgr->itemCallback(item->x, item->y, item->alpha, ctx, node);
     return 0;
@@ -788,7 +788,7 @@ void nmMesWindowSetCurrentMesFlags(u32 flags)
         return;
     if (win->handle < 0)
         return;
-    FUN_003a3e10(win->handle, flags);
+    itfMesMngSetFlagBits(win->handle, flags);
 }
 // FUN_003C73E0
 void nmMesWindowClearCurrentMesFlags(u32 flags)
@@ -800,7 +800,7 @@ void nmMesWindowClearCurrentMesFlags(u32 flags)
         return;
     if (win->handle < 0)
         return;
-    FUN_003a3e90(win->handle, flags);
+    itfMesMngClearFlagBits(win->handle, flags);
 }
 extern u32 itfMesMngRequestMessage(s32 handleIndex, s32 recordIndex, u16 textIndex);
 
@@ -817,10 +817,10 @@ u32 nmMesWindowRequestCurrentMessage(s32 recordIndex)
         if (win->handle < 0) {
             result = 0;
         } else {
-            FUN_003a4360(win->handle, 4);
-            FUN_003a3e10(win->handle, 0x200000);
+            itfMesMngApplyWindowPreset(win->handle, 4);
+            itfMesMngSetFlagBits(win->handle, 0x200000);
             itfMesMngRequestMessage(win->handle, recordIndex, 0);
-            FUN_003a27c0(win->handle, -1);
+            itfMesMngSetChoiceState(win->handle, -1);
             result = 1;
             win->openState = 1;
         }
@@ -873,7 +873,7 @@ u32 nmMesWindowGetCurrentCursor(void)
     if (win->handle < 0) {
         return -1;
     }
-    return FUN_003a2830(win->handle);
+    return itfMesMngGetChoiceCursor(win->handle);
 }
 // FUN_003C7610
 s32 nmMesWindowGetCurrentChoice(void)
@@ -901,11 +901,11 @@ u32 nmMesWindowCloseCurrent(s32 release)
     if (win->handle < 0) {
         return 0;
     }
-    FUN_003a25f0(win->handle, 0);
+    itfMesMngSetRowState(win->handle, 0);
     if (release != 0) {
-        FUN_003a2a30(win->handle);
+        itfMesMngCloseWindow(win->handle);
     }
-    FUN_003a3420(win->handle, 0);
+    itfMesMngReleaseRowText(win->handle, 0);
     nmMesWindowSetCurrentRunning(1);
     win->openState = 0;
     return 1;
@@ -923,9 +923,9 @@ u32 nmMesWindowReleaseCurrent(void)
         if (win->handle < 0) {
             result = 0;
         } else {
-            FUN_003a25f0(win->handle, 0);
-            FUN_003a2a30(win->handle);
-            FUN_003a3420(win->handle, 0);
+            itfMesMngSetRowState(win->handle, 0);
+            itfMesMngCloseWindow(win->handle);
+            itfMesMngReleaseRowText(win->handle, 0);
             nmMesWindowSetCurrentRunning(1);
             win->openState = 0;
             result = 1;
@@ -991,7 +991,7 @@ u32 nmMesWindowLatchChoice(void)
     } else if (win->handle < 0) {
         result = 0;
     } else {
-        if (FUN_003a2750(win->handle) < 0) {
+        if (itfMesMngGetChoiceState(win->handle) < 0) {
             result = 0;
         } else {
             win->choice = nmMesWindowGetCurrentCursor();
@@ -1013,14 +1013,14 @@ void nmMesWindowUpdateCurrent(s32 release)
         case 0:
             return;
         case 1:
-            if (FUN_003a2580(win->handle) < 0) {
+            if (itfMesMngGetRowState(win->handle) < 0) {
                 win->openState = 2;
             }
             break;
         case 2:
             if (win->pendingChoiceRecord >= 0) {
-                FUN_003a3c10(win->handle, win->defaultChoice);
-                FUN_003a37c0(win->handle, win->pendingChoiceRecord);
+                itfMesMngSetChoiceCursor(win->handle, win->defaultChoice);
+                itfMesMngOpenChoice(win->handle, win->pendingChoiceRecord);
                 win->pendingChoiceRecord = -1;
             }
             if (win->paused == 0) {
@@ -1058,7 +1058,7 @@ void nmMesWindowSetCurrentString(s32 slot, const void* text)
 
     win = nmMesWindowGetCurrent();
     if (win != NULL) {
-        FUN_003a4220(win->handle, slot, text);
+        itfMesMngSetVariableText(win->handle, slot, text);
     }
 }
 // FUN_003C7C20
@@ -1068,7 +1068,7 @@ void nmMesWindowSetCurrentValue(s32 slot, s32 value, s32 format)
 
     win = nmMesWindowGetCurrent();
     if (win != NULL) {
-        FUN_003a4010(win->handle, slot, value, format);
+        itfMesMngSetVariable(win->handle, slot, value, format);
     }
 }
 // FUN_003C7C90
@@ -1079,14 +1079,14 @@ void nmMesWindowSetCurrentRunning(s32 running)
     win = nmMesWindowGetCurrent();
     if (win != NULL) {
         if (running != 0) {
-            FUN_003a3e90(win->handle, 0x800000);
-            FUN_003a3e90(win->handle, 0x100000);
+            itfMesMngClearFlagBits(win->handle, 0x800000);
+            itfMesMngClearFlagBits(win->handle, 0x100000);
             win->paused = 0;
-            FUN_003a25f0(win->handle, 1);
+            itfMesMngSetRowState(win->handle, 1);
             win->openState = 1;
         } else {
-            FUN_003a3e10(win->handle, 0x800000);
-            FUN_003a3e10(win->handle, 0x100000);
+            itfMesMngSetFlagBits(win->handle, 0x800000);
+            itfMesMngSetFlagBits(win->handle, 0x100000);
             win->paused = 1;
         }
     }
@@ -1167,11 +1167,11 @@ u32 nmHelpMessageDrawWithFlags(s32 x, s32 y, f32 scale, u32 color, s32 style, s3
         s32 index = itemTables[itemClass];
         handle = sNmItemMessageHandles[index];
         record = datGetItemIndexInCategory(itemId);
-        if (FUN_003a51a0(handle) < (u32)record) {
+        if (itfMesMngGetRecordCount(handle) < (u32)record) {
             return 0;
         }
         item >>= 16;
-        if (FUN_003a51a0(sNmItemMessageHandles[4]) < (u32)item) {
+        if (itfMesMngGetRecordCount(sNmItemMessageHandles[4]) < (u32)item) {
             return 0;
         }
         FUN_003a56f0(x, y, scale, color, style, effect, 1, handle, record, sNmItemMessageHandles[4], item);
@@ -1183,10 +1183,10 @@ u32 nmHelpMessageDrawWithFlags(s32 x, s32 y, f32 scale, u32 color, s32 style, s3
         s32 index = itemTables[itemClass];
         handle = sNmItemMessageHandles[index];
         record = datGetItemIndexInCategory(itemId);
-        if (FUN_003a51a0(handle) < (u32)record) {
+        if (itfMesMngGetRecordCount(handle) < (u32)record) {
             return 0;
         }
-        effectCount = FUN_003a51a0(sNmItemMessageHandles[4]);
+        effectCount = itfMesMngGetRecordCount(sNmItemMessageHandles[4]);
         if (effectCount < datGetEquipmentEffect(PC_HERO, item)) {
             return 0;
         }
@@ -1198,7 +1198,7 @@ u32 nmHelpMessageDrawWithFlags(s32 x, s32 y, f32 scale, u32 color, s32 style, s3
         break;
     }
     handle = sNmItemMessageHandles[tableIndex];
-    if (FUN_003a51a0(handle) < (u32)item) {
+    if (itfMesMngGetRecordCount(handle) < (u32)item) {
         return 0;
     }
     FUN_003a5570(x, y, scale, color, style, effect, flags, handle, item);
@@ -1210,16 +1210,16 @@ u32 FUN_003c8230(s32* handle, s32 mode)
 {
     switch (mode) {
     case 0:
-        FUN_003a4360(*handle, 4);
+        itfMesMngApplyWindowPreset(*handle, 4);
         break;
     case 1:
-        FUN_003a4360(*handle, 5);
+        itfMesMngApplyWindowPreset(*handle, 5);
         break;
     case 2:
-        FUN_003a4360(*handle, 6);
+        itfMesMngApplyWindowPreset(*handle, 6);
         break;
     case 3:
-        FUN_003a4360(*handle, 7);
+        itfMesMngApplyWindowPreset(*handle, 7);
         break;
     }
     return 0;
@@ -1235,16 +1235,16 @@ u32 FUN_003c82e0(s32 mode)
     }
     switch (mode) {
     case 0:
-        FUN_003a4360(win->handle, 4);
+        itfMesMngApplyWindowPreset(win->handle, 4);
         break;
     case 1:
-        FUN_003a4360(win->handle, 5);
+        itfMesMngApplyWindowPreset(win->handle, 5);
         break;
     case 2:
-        FUN_003a4360(win->handle, 6);
+        itfMesMngApplyWindowPreset(win->handle, 6);
         break;
     case 3:
-        FUN_003a4360(win->handle, 7);
+        itfMesMngApplyWindowPreset(win->handle, 7);
         break;
     }
     return 0;
@@ -1259,6 +1259,6 @@ u32 FUN_003c83b0(void)
     if (win == NULL) {
         return 0;
     }
-    status = FUN_003a3da0(win->handle);
+    status = itfMesMngGetFlags(win->handle);
     return (status & 0x3300) != 0;
 }

@@ -1539,7 +1539,7 @@ void FUN_00414770(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s3
     fclDrawPackSprite(x + 0x139, y + 0x27, depth, alpha, 0x8c, 0);
     fclDrawPackSprite(x + 0x16a, y + 0x2a, 0.0f, alpha, 0, (u8)work->item.attrs * 2 + 1);
     name = datGetItemName(work->item.id, 2);
-    FUN_003b2cb0(x + 0x18a, y + 0x2c, 0.0f, alpha | 0xffffff00, 6, 1, name, 0, 0);
+    frFontDrawText(x + 0x18a, y + 0x2c, 0.0f, alpha | 0xffffff00, 6, 1, name, 0, 0);
 }
 
 // FUN_004148B0
@@ -2066,7 +2066,7 @@ void FUN_00416240(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s3
     fclDrawPackSprite(left, top, depth, alpha, 0xa5, 0);
     fclDrawPackSprite(left + 0xb, top + 0x12, 0.0f, alpha, 0, (u8)bought->attrs * 2);
     name = datGetItemName(bought->id, (s8)bought->kind);
-    FUN_003b2cb0(left + 0x2b, top + 0x14, 0.0f, alpha | 0xffffff00U, 5, 1, name, 0, 0);
+    frFontDrawText(left + 0x2b, top + 0x14, 0.0f, alpha | 0xffffff00U, 5, 1, name, 0, 0);
     {
         s32 borderX = x - 0x15;
         s32 borderY = y - 0x1a;
@@ -2101,7 +2101,7 @@ void FUN_004163f0(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s3
     } else {
         fclDrawNumber(left + 0x42, top + 0x24, 0.0f, alpha, 2, text, 2);
     }
-    frFontDrawTextEffect(left + 0x60, top + 0x1b, 0.0f, alpha | 0xffffff00U, 5, 1,
+    frFontDrawTextWidthScaled(left + 0x60, top + 0x1b, 0.0f, alpha | 0xffffff00U, 5, 1,
                  gDatPersonaNames[persona->id].text, 0, 0x78);
     {
         s32 borderX = x + 0x143;
@@ -2123,7 +2123,7 @@ void FUN_004166d0(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s3
     fclDrawPackSprite(x + 0x7b, y + 100, 0.0f, alpha, 0xb0, 0);
     fclDrawPackSprite(x + 0xcb, y + 0x76, 0.0f, alpha, 4, (u8)equipped->attrs * 2 + 1);
     name = datGetItemName(equipped->id, 2);
-    FUN_003b2cb0(x + 0xed, y + 0x79, 0.0f, alpha | 0xffffff00, 6, 1, name, 0, 0);
+    frFontDrawText(x + 0xed, y + 0x79, 0.0f, alpha | 0xffffff00, 6, 1, name, 0, 0);
 }
 
 /* measured: 004167D0 nd 9 -> 0. */

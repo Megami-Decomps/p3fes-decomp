@@ -1667,7 +1667,7 @@ void yTimeNameDrawKeyboard(KwlnTask *task)
         firstX = 0xe6;
         for (firstIndex = 0; firstIndex < length; firstIndex++) {
             FUN_00524828(gNameEntryGlyphText, sNameEntryRow0 + firstIndex * 2, 2);
-            total += FUN_003b2cb0(firstX, 0x79, 0.0f, 0xffffffff, 5, 0, gNameEntryGlyphText, 0, 0);
+            total += frFontDrawText(firstX, 0x79, 0.0f, 0xffffffff, 5, 0, gNameEntryGlyphText, 0, 0);
             firstX += 0x1c;
         }
     }
@@ -1677,7 +1677,7 @@ void yTimeNameDrawKeyboard(KwlnTask *task)
         lastX = 0xe6;
         for (lastIndex = 0; lastIndex < length; lastIndex++) {
             FUN_00524828(gNameEntryGlyphText, sNameEntryRow1 + lastIndex * 2, 2);
-            total += FUN_003b2cb0(lastX, 0x99, 0.0f, 0xffffffff, 5, 0, gNameEntryGlyphText, 0, 0);
+            total += frFontDrawText(lastX, 0x99, 0.0f, 0xffffffff, 5, 0, gNameEntryGlyphText, 0, 0);
             lastX += 0x1c;
         }
     }

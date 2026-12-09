@@ -1104,10 +1104,16 @@ def definition_twins(root=REPO):
             depth = 0
             keep = []
             previous = ""
+            knr_block = False
             for line in _blank_comments(texts[f]).split("\n"):
-                # a K&R definition `void f(slot)` / `char slot;` declares a parameter, not a global
+                # a K&R definition `void f(slot, count)` / `char slot;` / `int count;` declares parameters, not globals:
+                # every declaration line up to the `{` belongs to it, not only the first one
                 knr = previous.endswith(")") and not previous.startswith((" ", "\t")) and "(" in previous
-                keep.append("" if (depth or knr) else line)
+                if knr:
+                    knr_block = True
+                elif knr_block and line.strip() and not (line.strip().endswith(";") and not line.startswith((" ", "\t"))):
+                    knr_block = False
+                keep.append("" if (depth or knr_block) else line)
                 depth += line.count("{") - line.count("}")
                 if line.strip():
                     previous = line.rstrip()

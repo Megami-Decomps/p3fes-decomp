@@ -253,13 +253,13 @@ void bpDialogUpdate(void)
         titleAlpha = 255.0f * titleAlpha * fadeOutAlpha;
         yesColor = (u8)titleAlpha;
         yesColor |= 0xffffff00u;
-        thunk_FUN_003b0e54(dialog->titleNode, yesColor);
+        frFontSetListColor(dialog->titleNode, yesColor);
 
         optionAlpha = (255.0f * fadeOutAlpha) * optionFade;
         noColor = (u8)optionAlpha;
         noColor |= 0xffffff00u;
-        thunk_FUN_003b0e54(dialog->yesNode, noColor);
-        thunk_FUN_003b0e54(dialog->noNode, noColor);
+        frFontSetListColor(dialog->yesNode, noColor);
+        frFontSetListColor(dialog->noNode, noColor);
 
         frame = (BpTexFrameData*)bpTexGetFrame(tex0, dialog->bgLeftFrameId);
         layout.rect[0] = 32.0f;
@@ -316,7 +316,7 @@ void bpDialogUpdate(void)
 }
 
 /* Draw the yes/no dialog.
- * Draws the background slots and button slots with atlas 0 frames and the title/option texts (FUN_003b1360) when
+ * Draws the background slots and button slots with atlas 0 frames and the title/option texts (frFontDrawListEx) when
  * flags & 1. */
 // FUN_0025c9c0
 void bpDialogDraw(void)
@@ -364,9 +364,9 @@ void bpDialogDraw(void)
         RwIm2DRenderTriangle(dialog->btnSlots[1].vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(dialog->btnSlots[1].vertices, 4, 0, 2, 3);
 
-        FUN_003b1360(dialog->titleNode, 1, 0);
-        FUN_003b1360(dialog->yesNode, 1, 0);
-        FUN_003b1360(dialog->noNode, 1, 0);
+        frFontDrawListEx(dialog->titleNode, 1, 0);
+        frFontDrawListEx(dialog->yesNode, 1, 0);
+        frFontDrawListEx(dialog->noNode, 1, 0);
     }
 }
 
@@ -412,7 +412,7 @@ void FUN_0025ce30(f32 x, f32 y, FrFontLineLayout* node)
             lastNode = node;
         }
     }
-    FUN_003b1c90((s32)(x * 16.0f), (s32)(y * 8.0f), lastNode);
+    frFontListCenterRows((s32)(x * 16.0f), (s32)(y * 8.0f), lastNode);
 }
 
 // FUN_0025ceb0
@@ -428,7 +428,7 @@ s32 FUN_0025ceb0(FrFontLineLayout* node)
             lastNode = node;
         }
     }
-    return FUN_003b1a90(lastNode);
+    return frFontCountRuns(lastNode);
 }
 
 

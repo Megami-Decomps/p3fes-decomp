@@ -27,17 +27,17 @@ void FUN_003a3060(s32 stream);
 
 extern u8 *comuGetEventPlaceName(u32 param_1);
 extern u8 *comuDataGetUltimatePersonaName(int param_1);
-void FUN_003a25f0(s32 stream, s32 enable);
-void FUN_003a2a30(s32 stream);
-void FUN_003a3420(s32 stream, s32 enable);
-void FUN_003a3e90(s32 stream, u32 mask);
+void itfMesMngSetRowState(s32 stream, s32 enable);
+void itfMesMngCloseWindow(s32 stream);
+void itfMesMngReleaseRowText(s32 stream, s32 enable);
+void itfMesMngClearFlagBits(s32 stream, u32 mask);
 extern u8 *comuGetLinkTitle(int param_1);
 extern u8 *h_campGetSocialLinkTitle(s32 socialLink, s32 rank);
 extern s8 FUN_0016dba0(s16 param_1);
-extern u32 FUN_003a51a0(int param_1);
-extern void FUN_003a4010(); // unprototyped in retail callers (arguments keep their own widths)
+extern u32 itfMesMngGetRecordCount(int param_1);
+extern void itfMesMngSetVariable(); // unprototyped in retail callers (arguments keep their own widths)
 extern s8 datGetSocialLinkLevel(s16 socialLink);
-extern u32 FUN_003a5120(int param_1, int param_2);
+extern u32 itfMesMngGetRecordKind(int param_1, int param_2);
 
 #ifndef CONCAT44
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
@@ -136,14 +136,14 @@ u32 evtMessageWindowIsOpen(EvtMessageWindow *window)
 void evtMessageWindowSetNumberArg(EvtMessageWindow* window, s32 slot, s32 value)
 {
     if (evtMessageWindowOpenTest(window)) {
-        FUN_003a4010(window->handle, slot, value, 0);
+        itfMesMngSetVariable(window->handle, slot, value, 0);
     }
 }
 // FUN_0039EF30
 void evtMessageWindowSetTextArg(EvtMessageWindow* window, s32 slot, const void* text)
 {
     if (evtMessageWindowOpenTest(window)) {
-        FUN_003a4220(window->handle, slot, text);
+        itfMesMngSetVariableText(window->handle, slot, text);
     }
 }
 // FUN_0039EF70
@@ -153,7 +153,7 @@ void evtMessageWindowSetLinkTitleArg(EvtMessageWindow* window, u32 slot, s32 soc
 
     data = comuGetLinkTitle(socialLink);
     if (evtMessageWindowOpenTest(window)) {
-        FUN_003a4220(window->handle, slot, data);
+        itfMesMngSetVariableText(window->handle, slot, data);
     }
 }
 // FUN_0039EFD0
@@ -165,7 +165,7 @@ void evtMessageWindowSetLinkArcanaNameArg(EvtMessageWindow* window, s32 slot, s3
     index = datGetSocialLinkArcana(socialLink);
     value = datCalcGetArcanaName(index);
     if (evtMessageWindowOpenTest(window)) {
-        FUN_003a4220(window->handle, slot, value);
+        itfMesMngSetVariableText(window->handle, slot, value);
     }
 }
 // FUN_0039F050
@@ -175,7 +175,7 @@ void evtMessageWindowSetLinkLevelArg(EvtMessageWindow* window, u32 slot, s32 soc
 
     level = datGetSocialLinkLevel(socialLink);
     if (evtMessageWindowOpenTest(window)) {
-        FUN_003a4010(window->handle, slot, level, 0);
+        itfMesMngSetVariable(window->handle, slot, level, 0);
     }
 }
 // FUN_0039F0C0
@@ -185,7 +185,7 @@ void evtMessageWindowSetEventPlaceArg(EvtMessageWindow* window, u32 slot, u8 pla
 
     data = comuGetEventPlaceName(placeId);
     if (evtMessageWindowOpenTest(window)) {
-        FUN_003a4220(window->handle, slot, data);
+        itfMesMngSetVariableText(window->handle, slot, data);
     }
 }
 // FUN_0039F120
@@ -195,7 +195,7 @@ void FUN_0039f120(EvtMessageWindow* window, s32 channel, s32 eventNo, s32 arcana
 
     data = h_campGetSocialLinkTitle(eventNo, arcana);
     if (evtMessageWindowOpenTest(window)) {
-        FUN_003a4220(window->handle, channel, data);
+        itfMesMngSetVariableText(window->handle, channel, data);
     }
 }
 // FUN_0039F190
@@ -207,7 +207,7 @@ void evtMessageWindowSetUltimatePersonaNameArg(EvtMessageWindow* window, s32 slo
     index = datGetSocialLinkArcana(socialLink);
     data = comuDataGetUltimatePersonaName(index);
     if (evtMessageWindowOpenTest(window)) {
-        FUN_003a4220(window->handle, slot, data);
+        itfMesMngSetVariableText(window->handle, slot, data);
     }
 }
 // FUN_0039F210
@@ -233,12 +233,12 @@ void evtMessageWindowReset(EvtMessageWindow* window)
   stream = window->handle;
   if ((u8)(window->opened != 0)) {
     if (window->requestState != 0) {
-      FUN_003a25f0(stream,0);
-      FUN_003a2a30(stream);
-      FUN_003a3420(stream,0);
-      FUN_003a3e90(stream,0x800000);
-      FUN_003a3e90(stream,0x100000);
-      FUN_003a25f0(stream,1);
+      itfMesMngSetRowState(stream,0);
+      itfMesMngCloseWindow(stream);
+      itfMesMngReleaseRowText(stream,0);
+      itfMesMngClearFlagBits(stream,0x800000);
+      itfMesMngClearFlagBits(stream,0x100000);
+      itfMesMngSetRowState(stream,1);
       window->requestState = 0;
     }
   }
@@ -256,12 +256,12 @@ void evtMessageWindowResetTyped(EvtMessageWindow* window)
   if (open && (window->requestState != 0)) {
     stream = window->handle;
     if (open && (window->requestState != 0)) {
-      FUN_003a25f0(stream,0);
-      FUN_003a2a30(stream);
-      FUN_003a3420(stream,0);
-      FUN_003a3e90(stream,0x800000);
-      FUN_003a3e90(stream,0x100000);
-      FUN_003a25f0(stream,1);
+      itfMesMngSetRowState(stream,0);
+      itfMesMngCloseWindow(stream);
+      itfMesMngReleaseRowText(stream,0);
+      itfMesMngClearFlagBits(stream,0x800000);
+      itfMesMngClearFlagBits(stream,0x100000);
+      itfMesMngSetRowState(stream,1);
       window->requestState = 0;
     }
   }
@@ -291,53 +291,53 @@ void evtMessageWindowUpdate(EvtMessageWindow* window)
                 windowType = window->type;
                 switch (windowType) {
                 case 0:
-                    FUN_003a3e10(handle, 0x200000);
+                    itfMesMngSetFlagBits(handle, 0x200000);
                     break;
                 case 1:
-                    handle = FUN_003a4b90(handle, argument, 0);
+                    handle = itfMesMngMeasureText(handle, argument, 0);
                     quarter = handle >> 4;
                     argument = quarter >> 1;
                     if (quarter < 0) {
                         argument = (quarter + 1) >> 1;
                     }
-                    FUN_003a3ce0(window->handle, (0x140 - argument) * 0x10, 0x8a0);
+                    itfMesMngSetRowPosition(window->handle, (0x140 - argument) * 0x10, 0x8a0);
                     break;
                 case 2:
-                    handle = FUN_003a4b90(handle, argument, 0);
+                    handle = itfMesMngMeasureText(handle, argument, 0);
                     quarter = handle >> 4;
                     argument = quarter >> 1;
                     if (quarter < 0) {
                         argument = (quarter + 1) >> 1;
                     }
-                    FUN_003a3ce0(window->handle, (0x140 - argument) * 0x10, 0x5f0);
+                    itfMesMngSetRowPosition(window->handle, (0x140 - argument) * 0x10, 0x5f0);
                     break;
                 }
                 itfMesMngRequestMessage(window->handle, window->pendingArgs[0], 0);
-                FUN_003a27c0(window->handle, -1);
+                itfMesMngSetChoiceState(window->handle, -1);
                 window->requestState = 2;
             } else {
                 window->requestState = 3;
             }
             break;
         case 2:
-            status = FUN_003a2580(handle);
+            status = itfMesMngGetRowState(handle);
             if (status < 0) {
                 window->requestState = 3;
             }
             break;
         case 3:
             if (window->pendingArgs[1] >= 0) {
-                FUN_003a3c10(handle, 0);
-                FUN_003a37c0(handle, window->pendingArgs[1]);
+                itfMesMngSetChoiceCursor(handle, 0);
+                itfMesMngOpenChoice(handle, window->pendingArgs[1]);
                 window->requestState = 4;
             } else {
                 window->requestState = 5;
             }
             break;
         case 4:
-            status = FUN_003a2750(handle);
+            status = itfMesMngGetChoiceState(handle);
             if (status < 0) {
-                selection = itfMesMng003a3f20(handle);
+                selection = itfMesMngGetChoiceCursorAlt(handle);
                 handle = window->pendingArgs[2];
                 if (handle >= 0 && handle < 10) {
                     evtSetCutFlag(handle, selection);
@@ -348,12 +348,12 @@ void evtMessageWindowUpdate(EvtMessageWindow* window)
             break;
         case 5:
             if (evtMessageWindowOpenTest(window) != 0 && window->requestState != 0) {
-                FUN_003a25f0(handle, 0);
-                FUN_003a2a30(handle);
-                FUN_003a3420(handle, 0);
-                FUN_003a3e90(handle, 0x800000);
-                FUN_003a3e90(handle, 0x100000);
-                FUN_003a25f0(handle, 1);
+                itfMesMngSetRowState(handle, 0);
+                itfMesMngCloseWindow(handle);
+                itfMesMngReleaseRowText(handle, 0);
+                itfMesMngClearFlagBits(handle, 0x800000);
+                itfMesMngClearFlagBits(handle, 0x100000);
+                itfMesMngSetRowState(handle, 1);
                 window->requestState = 0;
             }
             break;
@@ -375,7 +375,7 @@ s32 evtMessageWindowRecordCount(EvtMessageWindow* window)
   if (evtMessageWindowOpenTest(window) == 0) {
     return 0;
   }
-  return FUN_003a51a0(window->handle);
+  return itfMesMngGetRecordCount(window->handle);
 }
 // FUN_0039F750
 u32 FUN_0039f750(EvtMessageWindow* window, u32 arg)
@@ -383,13 +383,13 @@ u32 FUN_0039f750(EvtMessageWindow* window, u32 arg)
     if (!evtMessageWindowOpenTest(window)) {
         K_Assert("mt_evtMessage.c", 0x15f);
     }
-    return FUN_003a5120(window->handle, arg);
+    return itfMesMngGetRecordKind(window->handle, arg);
 }
 // FUN_0039F7C0
 void evtMessageWindowSetHiddenMask(EvtMessageWindow* window, u32 hiddenMask)
 {
     if (evtMessageWindowOpenTest(window)) {
-        itfMesMng003a3ba0(window->handle, hiddenMask);
+        itfMesMngSetChoiceHiddenMask(window->handle, hiddenMask);
     }
 }
 // FUN_0039F800

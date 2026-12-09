@@ -976,7 +976,7 @@ void h_campComuDrawLinkRow(CampPair position, f32 depth, s32 id, s32 selected, s
         func_001159f0(sprite, gCampComuSprites[1], (gDatSocialLinkArcana[id] - 1) * 2 + 1, 84.0f + position.x,
                       (47.0f + position.y) - 1.0f, fade, depth);
         sprintf(text, "%s", gCampLinkTitles[id][datGetSocialLinkLevel(id)]);
-        FUN_003b2f90((s32)position.x + 173, 2.0f + (f32)((s32)position.y + 53), 100.0f, inverseFade | 0xffffff00U, 6, 1,
+        frFontDrawTextSpaced((s32)position.x + 173, 2.0f + (f32)((s32)position.y + 53), 100.0f, inverseFade | 0xffffff00U, 6, 1,
                      (u8*)text, 0x10, -1);
     } else {
         if (datGetSocialLinkLevel(id) != 10) {
@@ -1000,7 +1000,7 @@ void h_campComuDrawLinkRow(CampPair position, f32 depth, s32 id, s32 selected, s
                           (47.0f + position.y) - 1.0f, fade, depth);
         }
         sprintf(text, "%s", gCampLinkTitles[id][datGetSocialLinkLevel(id)]);
-        FUN_003b2f90((s32)position.x + 173, 2.0f + (f32)((s32)position.y + 53), 100.0f, inverseFade | 0xffffff00U, 10, 1,
+        frFontDrawTextSpaced((s32)position.x + 173, 2.0f + (f32)((s32)position.y + 53), 100.0f, inverseFade | 0xffffff00U, 10, 1,
                      (u8*)text, 0x10, -1);
     }
     if (FUN_00172160(id) != 0) {
@@ -1598,13 +1598,13 @@ void h_campComuDrawDetailPersonaNames(CampPair position, f32 depth, s32 socialLi
                               depth);
                 func_001159f0(sprite, gCampComuSprites[6], 0x1d, 35.0f + position.x, 196.0f + position.y + (f32)rowY, fade,
                               depth);
-                FUN_003b2cb0((s32)position.x + 56, 2.0f + (f32)((s32)position.y + 194 + rowY), 100.0f,
+                frFontDrawText((s32)position.x + 56, 2.0f + (f32)((s32)position.y + 194 + rowY), 100.0f,
                              color | 0xffffff00U, 6, 1, text, 0x10, 0);
             } else {
                 rowY = i * 24;
                 func_001159f0(sprite, gCampComuSprites[6], 0x19, 35.0f + position.x, 196.0f + position.y + (f32)rowY, fade,
                               depth);
-                FUN_003b2cb0((s32)position.x + 56, 2.0f + (f32)((s32)position.y + 194 + rowY), 100.0f,
+                frFontDrawText((s32)position.x + 56, 2.0f + (f32)((s32)position.y + 194 + rowY), 100.0f,
                              color | 0xffffff00U, 10, 1, text, 0x10, 0);
             }
         }
@@ -1620,13 +1620,13 @@ void h_campComuDrawDetailPersonaNames(CampPair position, f32 depth, s32 socialLi
                               depth);
                 func_001159f0(sprite, gCampComuSprites[6], 0x1d, 35.0f + position.x, 196.0f + position.y + (f32)rowY, fade,
                               depth);
-                FUN_003b2cb0((s32)position.x + 56, 2.0f + (f32)((s32)position.y + 194 + rowY), 100.0f,
+                frFontDrawText((s32)position.x + 56, 2.0f + (f32)((s32)position.y + 194 + rowY), 100.0f,
                              color | 0xffffff00U, 6, 1, text, 0x10, 0);
             } else {
                 rowY = i * 24;
                 func_001159f0(sprite, gCampComuSprites[6], 0x19, 35.0f + position.x, 196.0f + position.y + (f32)rowY, fade,
                               depth);
-                FUN_003b2cb0((s32)position.x + 56, 2.0f + (f32)((s32)position.y + 194 + rowY), 100.0f,
+                frFontDrawText((s32)position.x + 56, 2.0f + (f32)((s32)position.y + 194 + rowY), 100.0f,
                              color | 0xffffff00U, 10, 1, text, 0x10, 0);
             }
         }
@@ -1642,13 +1642,13 @@ void h_campComuDrawDetailPersonaNames(CampPair position, f32 depth, s32 socialLi
                               depth);
                 func_001159f0(sprite, gCampComuSprites[6], 0x1d, 35.0f + position.x, 196.0f + position.y + (f32)rowY, fade,
                               depth);
-                FUN_003b2cb0((s32)position.x + 56, 2.0f + (f32)((s32)position.y + 194 + rowY), 100.0f,
+                frFontDrawText((s32)position.x + 56, 2.0f + (f32)((s32)position.y + 194 + rowY), 100.0f,
                              color | 0xffffff00U, 6, 1, text, 0x10, 0);
             } else {
                 rowY = i * 24;
                 func_001159f0(sprite, gCampComuSprites[6], 0x19, 35.0f + position.x, 196.0f + position.y + (f32)rowY, fade,
                               depth);
-                FUN_003b2cb0((s32)position.x + 56, 2.0f + (f32)((s32)position.y + 194 + rowY), 100.0f,
+                frFontDrawText((s32)position.x + 56, 2.0f + (f32)((s32)position.y + 194 + rowY), 100.0f,
                              color | 0xffffff00U, 10, 1, text, 0x10, 0);
             }
         }
@@ -1795,7 +1795,7 @@ static inline void campDetailName(CampPair position, s32 id, s32 fade)
     color = 255 - fade;
     sprintf(text, "%s", gCampLinkTitles[id][datGetSocialLinkLevel(id)]);
     color |= 0xffffff00U;
-    FUN_003b2f90((s32)position.x + 253, (s32)position.y + 48, 100.0f, color, 6, 1, (u8*)text, 0x10, -1);
+    frFontDrawTextSpaced((s32)position.x + 253, (s32)position.y + 48, 100.0f, color, 6, 1, (u8*)text, 0x10, -1);
 }
 
 static inline void campDetailLevel(f32 alpha, CampPair position, s32 id, s32 level, s32 fade)
@@ -2726,7 +2726,7 @@ void FUN_0013d1a0(CampPair position, f32 depth, CampEquipmentWork* work, s32 alp
             itemId = item->itemId;
             slotType = item->slotType;
             sprintf(text, "%s", datGetItemName(itemId, slotType));
-            FUN_003b2cb0(textX, 1.0f + (1.0f + (textY + (f32)(row * 26))), depth,
+            frFontDrawText(textX, 1.0f + (1.0f + (textY + (f32)(row * 26))), depth,
                                  color, 6, 1, text, 0x10, 0);
             switch (campEquipmentEntry(work, work->firstVisibleEntry + row)->equipmentClass) {
             case 0: {
@@ -2898,7 +2898,7 @@ void FUN_0013d1a0(CampPair position, f32 depth, CampEquipmentWork* work, s32 alp
             itemId = item->itemId;
             slotType = item->slotType;
             sprintf(text, "%s", datGetItemName(itemId, slotType));
-            FUN_003b2cb0(textX, 1.0f + (textY + (f32)(row * 26)), depth,
+            frFontDrawText(textX, 1.0f + (textY + (f32)(row * 26)), depth,
                                  color, 10, 1, text, 0x10, 0);
             switch (campEquipmentEntry(work, work->firstVisibleEntry + row)->equipmentClass) {
             case 0: {
@@ -3138,7 +3138,7 @@ void h_campItemDrawEquipmentList(CampPair position, f32 depth, CampEquipmentWork
             itemId = item->itemId;
             slotType = item->slotType;
             sprintf(text, "%s", datGetItemName(itemId, slotType));
-            frFontDrawTextEffect(textX, 1.0f + (1.0f + (textY + (f32)(row * 26))), depth,
+            frFontDrawTextWidthScaled(textX, 1.0f + (1.0f + (textY + (f32)(row * 26))), depth,
                                  color, 6, 1, text, 0x10, 0x78);
             switch (campEquipmentEntry(work, work->firstVisibleEntry + row)->equipmentClass) {
             case 0: {
@@ -3310,7 +3310,7 @@ void h_campItemDrawEquipmentList(CampPair position, f32 depth, CampEquipmentWork
             itemId = item->itemId;
             slotType = item->slotType;
             sprintf(text, "%s", datGetItemName(itemId, slotType));
-            frFontDrawTextEffect(textX, 1.0f + (textY + (f32)(row * 26)), depth,
+            frFontDrawTextWidthScaled(textX, 1.0f + (textY + (f32)(row * 26)), depth,
                                  color, 10, 1, text, 0x10, 0x78);
             switch (campEquipmentEntry(work, work->firstVisibleEntry + row)->equipmentClass) {
             case 0: {
@@ -3492,7 +3492,7 @@ void FUN_0013fca0(CampPair position, f32 depth, CampEquipmentWork* work, s32 alp
     itemId = work->entries[work->firstVisibleEntry + cursor].itemId;
     slotType = work->entries[work->firstVisibleEntry + cursor].slotType;
     sprintf(text, "%s", datGetItemName(itemId, slotType));
-    FUN_003b2cb0(55.0f + (f32)(s32)position.x, 1.0f + (11.0f + (f32)(s32)position.y), depth,
+    frFontDrawText(55.0f + (f32)(s32)position.x, 1.0f + (11.0f + (f32)(s32)position.y), depth,
                  inverseAlpha | 0xffffff00u, 10, 1, text, 0x10, 0);
     switch (work->entries[work->firstVisibleEntry + cursor].equipmentClass) {
     case 0: {
@@ -3661,7 +3661,7 @@ void h_campItemDrawItemList(CampPair position, f32 texture,
           (u16)campDetailEntry(detail,
                                detail->firstVisibleEntry + entryIndex)->itemId);
       sprintf(textBuffer, "%s", textValue);
-      frFontDrawTextEffect(
+      frFontDrawTextWidthScaled(
           textX,
           (int)(textBaseY + (float)variant + 1.0f + 1.0f), texture,
           packedValue, 6, 1, textBuffer, 0x10, 0x78);
@@ -3697,7 +3697,7 @@ void h_campItemDrawItemList(CampPair position, f32 texture,
           (u16)campDetailEntry(detail,
                                detail->firstVisibleEntry + entryIndex)->itemId);
       sprintf(textBuffer, "%s", textValue);
-      frFontDrawTextEffect(
+      frFontDrawTextWidthScaled(
           textX,
           (int)(textBaseY + (float)variant + 1.0f + 1.0f), texture,
           packedValue, 10, 1, textBuffer, 0x10, 0x78);
@@ -3801,7 +3801,7 @@ void h_campItemDrawKeyItemList(CampPair position, f32 texture,
           (u16)campDetailEntry(detail,
                                detail->firstVisibleEntry + entryIndex)->itemId);
       sprintf(textBuffer, "%s", textValue);
-      frFontDrawTextEffect(
+      frFontDrawTextWidthScaled(
           textX,
           (int)(textBaseY + (float)variant + 1.0f + 1.0f), texture,
           packedValue, 6, 1, textBuffer, 0x10, 0x78);
@@ -3837,7 +3837,7 @@ void h_campItemDrawKeyItemList(CampPair position, f32 texture,
           (u16)campDetailEntry(detail,
                                detail->firstVisibleEntry + entryIndex)->itemId);
       sprintf(textBuffer, "%s", textValue);
-      frFontDrawTextEffect(
+      frFontDrawTextWidthScaled(
           textX,
           (int)(textBaseY + (float)variant + 1.0f + 1.0f), texture,
           packedValue, 10, 1, textBuffer, 0x10, 0x78);
@@ -4966,7 +4966,7 @@ void h_campItemDrawRecord(CampMenuDrawItem* record, s32 recordIndex, CampEquipme
     case 60:
         opacity = 255 - record->alpha;
         sprintf(text, sCampHpNameFormat, datPersonaGetGivenName(work->partyIds[(recordIndex - 30) / 10]));
-        frFontDrawTextEffect(record->x, (s32)record->y + 3, record->scale, opacity | 0xffffff00U, 10, 1, text, 0x10, 0x78);
+        frFontDrawTextWidthScaled(record->x, (s32)record->y + 3, record->scale, opacity | 0xffffff00U, 10, 1, text, 0x10, 0x78);
         break;
     case 31:
     case 41:
@@ -5149,7 +5149,7 @@ void h_campItemDrawRecord(CampMenuDrawItem* record, s32 recordIndex, CampEquipme
                           11.0f + record->y, (u8)record->alpha, record->scale);
         }
         opacity = 255 - record->alpha;
-        FUN_003b2cb0((130.0f + (f32)(s32)record->x) - 10.0f, 10.0f + (f32)(s32)record->y, 100.0f, opacity | 0xffffff00U, 10,
+        frFontDrawText((130.0f + (f32)(s32)record->x) - 10.0f, 10.0f + (f32)(s32)record->y, 100.0f, opacity | 0xffffff00U, 10,
                      1, func_00173220(persona->id), 0x10, 0);
         break;
     case 70:

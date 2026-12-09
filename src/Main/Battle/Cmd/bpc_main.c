@@ -411,7 +411,7 @@ void func_00243150(void)
             RwIm2DRenderTriangle(work->descriptionSprites[1].vertices, 4, 0, 2, 3);
             RwIm2DRenderTriangle(work->descriptionSprites[2].vertices, 4, 0, 1, 2);
             RwIm2DRenderTriangle(work->descriptionSprites[2].vertices, 4, 0, 2, 3);
-            FUN_003b1360(work->descriptionLine, 1, 0);
+            frFontDrawListEx(work->descriptionLine, 1, 0);
             frame = bpTexGetFrame(statusAtlas, 0x42);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
             RpSkyRenderStateSet(3, (void*)0x717fb);
@@ -599,7 +599,7 @@ void func_002441b0(u32 mode)
         }
         frFontSetFlagBits(1);
         frFontClearFlagBits(2);
-        work->descriptionLine = FUN_003b0970(name, 2, 6, 0, NULL);
+        work->descriptionLine = frFontCreateTextList(name, 2, 6, 0, NULL);
         frFontClearFlagBits(1);
         frFontSetFlagBits(2);
         frame = bpTexGetFrame(statusAtlas, 0x43);
@@ -878,7 +878,7 @@ void bpcSelectUnit(u32 unitId)
     }
     frFontSetFlagBits(1);
     frFontClearFlagBits(2);
-    work->descriptionLine = FUN_003b0970(resource, 2, 6, 0, NULL);
+    work->descriptionLine = frFontCreateTextList(resource, 2, 6, 0, NULL);
     frFontClearFlagBits(1);
     frFontSetFlagBits(2);
     sdkSndStartStream(0, 0, 0, 0);
@@ -1995,7 +1995,7 @@ void bpcDraw(void)
         /* The text row is a float that retail converts at run time (lui 0x4426, cvt.w.s): not a folded literal. */
         textY = 41.5f;
         frFontSetLinePosition(work->descriptionLine, (s32)(16.0f * panelX), (s32)(16.0f * textY));
-        thunk_FUN_003b0e54(work->descriptionLine, 0xffffffffu);
+        frFontSetListColor(work->descriptionLine, 0xffffffffu);
         iconFrame = bpTexGetFrame(statusAtlas, 0x42);
         corners[0].x = panelX - 28.0f;
         corners[0].y = 91.0f;

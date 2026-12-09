@@ -1272,12 +1272,12 @@ void mcDrawSaveSlotRow(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node
     name = rows[0].name;
 located:
     nameColor = shade | 0xffffff00;
-    FUN_003b2cb0(x + 0xf4, y + 4, 0.0f, nameColor, (s8)ids[selected], 1, name, 0, 0);
+    frFontDrawText(x + 0xf4, y + 4, 0.0f, nameColor, (s8)ids[selected], 1, name, 0, 0);
     fclDrawPackSprite(x, y, 0.0f, shade, 0x2b, 0);
     sprintf(text, "%d", slot->level);
     color = (shade & 0xff) | 0xffffff00;
     FUN_0040ec20(x + 0x9b, y + 0x2d, 0.0f, color, 0, text, 2, 0x10, (FclShopFontCallback)FUN_0041c140);
-    FUN_003b2f90(x + 0xbc, y + 0x1f, 0.0f, nameColor, 5, 0, slot->name, 1, -1);
+    frFontDrawTextSpaced(x + 0xbc, y + 0x1f, 0.0f, nameColor, 5, 0, slot->name, 1, -1);
     fclDrawPackSprite(x, y, 0.0f, shade, 0x2c, 0);
     fclDrawPackSprite(x, y, 0.0f, shade, 0x2d, 0);
     sprintf(text, "%d", hours);
@@ -1610,7 +1610,7 @@ void mcDrawMessageText(s32 x, s32 y, s32 alpha, McNodeWork* node)
     top = y + 200 - top;
     for (; i < count; i++)
     {
-        FUN_003b2cb0(x + 0x160, top + i * height, 0.0f, color, 7, 1, labels[i], 8, 0);
+        frFontDrawText(x + 0x160, top + i * height, 0.0f, color, 7, 1, labels[i], 8, 0);
     }
     below = (height * (count + 2)) >> 1;
     below2 = below + height;
@@ -1620,14 +1620,14 @@ void mcDrawMessageText(s32 x, s32 y, s32 alpha, McNodeWork* node)
             if (node->choice == 0)
             {
                 fclDrawRect(x + 0xf0, y + 0xb4 + below2, 0.0f, 0x50, 4, (shade & 0xff) | 0xffffff00);
-                FUN_003b2cb0(x + 0xfc, y + 0xb4 + below, 0.0f, color, (s8)ids[node->choice][0], 0, sMcLabelYes, 0, 0);
-                FUN_003b2cb0(x + 0x192, y + 0xb6 + below, 0.0f, shade | 0xffffff00, (s8)ids[node->choice][1], 1, sMcLabelNo, 0, 0);
+                frFontDrawText(x + 0xfc, y + 0xb4 + below, 0.0f, color, (s8)ids[node->choice][0], 0, sMcLabelYes, 0, 0);
+                frFontDrawText(x + 0x192, y + 0xb6 + below, 0.0f, shade | 0xffffff00, (s8)ids[node->choice][1], 1, sMcLabelNo, 0, 0);
             }
             else
             {
                 fclDrawRect(x + 0x17c, y + 0xb4 + below2, 0.0f, 0x50, 4, (shade & 0xff) | 0xffffff00);
-                FUN_003b2cb0(x + 0xfc, y + 0xb6 + below, 0.0f, shade | 0xffffff00, (s8)ids[node->choice][0], 1, sMcLabelYes, 0, 0);
-                FUN_003b2cb0(x + 0x192, y + 0xb4 + below, 0.0f, color, (s8)ids[node->choice][1], 0, sMcLabelNo, 0, 0);
+                frFontDrawText(x + 0xfc, y + 0xb6 + below, 0.0f, shade | 0xffffff00, (s8)ids[node->choice][0], 1, sMcLabelYes, 0, 0);
+                frFontDrawText(x + 0x192, y + 0xb4 + below, 0.0f, color, (s8)ids[node->choice][1], 0, sMcLabelNo, 0, 0);
             }
             break;
         case 1:

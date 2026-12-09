@@ -369,7 +369,7 @@ void h_campStatusDrawPersonaListRecord(CampMainDrawItem* item, MaestroBlobNode* 
             sprintf(text, "%s", datPersonaGetRow(persona->id));
             color = 0xff - item->alpha;
             color |= 0xffffff00u;
-            FUN_003b2cb0((s32)item->position.x, (s32)item->position.y, 100.0f, color, 10, 1, text, 0x10, 0);
+            frFontDrawText((s32)item->position.x, (s32)item->position.y, 100.0f, color, 10, 1, text, 0x10, 0);
         } else {
             s32 row = recordIndex - 14;
             DatPersonaWork* persona = datPersonaGetHeroPersona(personaIds[row]);

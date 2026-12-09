@@ -15,25 +15,6 @@
 #include "frFontRaster.h"
 #include "Graphics/primitive.h"
 
-/* Message cursor the tag-table readers walk: the message data plus the byte offset
- * of the tag arguments being decoded. */
-typedef struct FrTagReader
-{
-    u8 unk_00[0x10]; // 0x00
-    u32 base;        // 0x10. Address of the message data
-    struct FrTagState* state; // 0x14. Decoder state the tag readers update
-    s32 offset;      // 0x18. Offset of the current tag
-} FrTagReader;
-
-/* Decoder state shared by the tag readers. */
-typedef struct FrTagState
-{
-    u8 unk_00[0x30]; // 0x00
-    u32 value;       // 0x30. Current tag argument
-    u32 unk_34;      // 0x34
-    u32 active;      // 0x38. Set when the tag has a live target
-    s32 result;      // 0x3c. Decoded tag value, clamped at zero
-} FrTagState;
 
 
 
@@ -49,10 +30,10 @@ static u32 sTagArguments[4];
 extern u8 datPersonaGetStatWithEquipmentByPcId(u16 pcId, u16 statId);
 extern s32 DAT_007ce648;
 extern u32 frFontRasterLookup(u32 key, int palette);
-extern void FUN_003b35e0(int count);
+extern void frFontRasterCreateCache(int entryCount);
 extern u32 frFontFindOrLoadEntry(u32 key, u32 glyphData, u32 palette);
 extern u32 FUN_003b41a0(u32 unused, s32 columns, s32 rows, s32 width, s32 height, s32 stride);
-extern const char* PTR_s_Go_home_006a25c0[];
+extern const char* sItfMesClubNames[];
 
 #ifndef CONCAT44
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
@@ -72,37 +53,37 @@ u32 datAddItemCount(s16 pcId, s16 itemId, s16 delta);
 /* ---- canonical prototypes for functions the parts define (build/protos.py) ---- */
 typedef u32 int3;
 typedef u32 undefined3;
-void FUN_003afad0(int slot_id, int font_data, int resource);
-void FUN_003afc70(void);
-void FUN_003afe30(void);
+void frFontSlotLoad(int slotId, int fontData, int resource);
+void frFontLoadDefaultFont(void);
+void frFontReleaseSlots(void);
 void FUN_003aff50(void);
 FrFontRasterRef* FUN_003b03a0(u32 width, u32 height, void* data, u32 mode);
-FrFontRasterRef * FUN_003b0430(FrFontGlyphData *glyph,u32 param_2);
-void FUN_003b05c0(FrFontLineLayout *line);
-FrFontGlyphData* FUN_003b0620(u16 character,u8 slotId,u8 palette,u8 effect);
-int FUN_003b0840(FrFontGlyphData *glyph);
+FrFontRasterRef * frFontGetGlyphRaster(FrFontGlyphData *glyph,u32 param_2);
+void frFontInitLine(FrFontLineLayout *line);
+FrFontGlyphData* frFontCreateGlyphNode(u16 character,u8 fontSlot,u8 palette,u8 effect);
+int frFontKerningOffset(FrFontGlyphData *glyph);
 void frFontSetListMode(FrFontLineLayout* line, u8 mode);
 void FUN_003b0c20(FrFontLineLayout* line, u16 nodeId);
 void frFontEnableList(FrFontLineLayout *node);
 void frFontSetListSlot(FrFontLineLayout* line, u8 slot);
-int FUN_003b0f50(FrFontLineLayout* line, FrFontGlyphData* glyph, u8 step, u8 speed);
+int frFontStepNodeIntensity(FrFontLineLayout* line, FrFontGlyphData* glyph, u8 step, u8 speed);
 s32 frFontDrawList(FrFontLineLayout* list);
 u32 FUN_003b1a10(u32 glyphIndex);
 u32 FUN_003b1a40(u32 glyphIndex);
 void frFontResetLineSpacing(void);
 void frFontSetLineSpacing(s32 pending);
-int FUN_003b1a90(FrFontLineLayout *line);
-int FUN_003b1b00(int targetRow, FrFontLineLayout *line);
-void FUN_003b1bc0(u32 *outPos, int targetRow, FrFontLineLayout *line);
+int frFontCountRuns(FrFontLineLayout *line);
+int frFontListRowWidth(int row, FrFontLineLayout *line);
+void frFontListRowPosition(u32 *outPosition, int row, FrFontLineLayout *line);
 void FUN_003b1c40(int x, int y, FrFontLineLayout *line);
-void FUN_003b1c90(int x, int y, FrFontLineLayout *line);
-void FUN_003b1d90(u32 glyph, ItfMesCmdCtx* ctx);
-void FUN_003b2020(const char* text, ItfMesCmdCtx* ctx);
-void FUN_003b22a0(ItfMesCmdCtx* ctx);
-void FUN_003b2400(ItfMesCmdCtx* ctx);
-FrFontLineLayout* FUN_003b2430(FrFontDrawParams* params);
-FrFontLineLayout* FUN_003b2990(u32 x, u32 y, s32 width, u8 slot, u8 unk0d, u8 unk0e, u8 alpha, u8* text, FrFontLineLayout* layout);
-s8 FUN_003b2bf0(u8* text, FrFontLineLayout* layout, u32 slotId);
+void frFontListCenterRows(int x, int y, FrFontLineLayout *line);
+void frFontLayoutSlotText(u32 glyph, ItfMesCmdCtx* ctx);
+void frFontLayoutText(const char* text, ItfMesCmdCtx* ctx);
+void frFontFlushPendingLayout(ItfMesCmdCtx* ctx);
+void frFontContextNewLine(ItfMesCmdCtx* ctx);
+FrFontLineLayout* frFontBuildText(FrFontDrawParams* params);
+FrFontLineLayout* frFontBuildTextEx(u32 x, u32 y, s32 width, u8 fontSlot, u8 palette, u8 effect, u8 revealSpeed, u8* text, FrFontLineLayout* layout);
+s8 frFontRunTagInText(u8* text, FrFontLineLayout* unusedLayout, u32 tag);
 FrFontLineLayout * frFontAppendList(FrFontLineLayout *firstList, FrFontLineLayout *secondList,int mode);
 s32 frFontDrawListMode(FrFontLineLayout* list, u32 mode);
 u32 frFontFadeNodes(FrFontLineLayout* line);
@@ -137,7 +118,7 @@ u32 FUN_003ae420(u32 arg, ItfMesCmdCtx* ctx)
         high = highByte - 1;
     }
     first = (high << 8) | (u8)low;
-    data = ctx->stream + ctx->pos;
+    data = ctx->cursor + ctx->text;
     low = data[2] - 1;
     highByte = data[3];
     if (highByte == 0xff) {
@@ -155,14 +136,14 @@ u32 FUN_003ae420(u32 arg, ItfMesCmdCtx* ctx)
 #pragma pop
 #pragma opt_common_subs reset
 // FUN_003AE560
-u32 FUN_003ae560(u32 arg, ItfMesCmdCtx* ctx)
+u32 itfMesCmdInsertClubName(u32 arg, ItfMesCmdCtx* ctx)
 {
     s32 place;
 
     place = func_0016e190((short)itfMesCmdArg(itfMesCmdData(ctx)));
     K_ASSERT(place >= 0 && (u32)place < 7, 0x2eb);
-    FUN_003b22a0(ctx);
-    FUN_003b2020(PTR_s_Go_home_006a25c0[place], ctx);
+    frFontFlushPendingLayout(ctx);
+    frFontLayoutText(sItfMesClubNames[place], ctx);
     return 0;
 }
 /* W389 pragma pair: opt_loop_invariants on + opt_lifetimes on; without nd=76/object=256, with nd=0/object=256; window=256. */
@@ -172,7 +153,7 @@ u32 FUN_003ae560(u32 arg, ItfMesCmdCtx* ctx)
 // FUN_003AE650
 
 
-u32 FUN_003ae650(u32 unused,FrTagReader* reader)
+u32 itfMesCmdSetLabelText(u32 unused,ItfMesCmdCtx* ctx)
 {
   int index;
   u32 base;
@@ -183,8 +164,8 @@ u32 FUN_003ae650(u32 unused,FrTagReader* reader)
   u32 newline;
 
   index = 0;
-  offset = reader->offset;
-  base = reader->base;
+  offset = (s32)ctx->cursor;
+  base = (u32)ctx->text;
   data = (u8 *)(base + offset);
   mask = 0xf0;
   newline = 10;
@@ -197,12 +178,12 @@ u32 FUN_003ae650(u32 unused,FrTagReader* reader)
   }
 
   memset(gItfMesInlineText,0,0x80);
-  base = reader->base;
-  offset = reader->offset;
+  base = (u32)ctx->text;
+  offset = (s32)ctx->cursor;
   FUN_00521250(gItfMesInlineText,base + offset,index);
   gItfMesInlineText[index - 1] = 0;
   gFrFontStateFlags = gFrFontStateFlags | 0x10;
-  reader->offset = reader->offset + index;
+  ctx->cursor = ctx->cursor + index;
   return 0;
 }
 #pragma pop
@@ -234,7 +215,7 @@ u32 FUN_003ae750(u32 arg, ItfMesCmdCtx* ctx)
     }
     equipmentIndex = high << 8 | low;
 
-    data = ctx->stream + ctx->pos + 2;
+    data = ctx->cursor + ctx->text + 2;
     low = data[0] - 1;
     rawHigh = data[1];
     if (rawHigh == 0xff) {
@@ -250,23 +231,23 @@ u32 FUN_003ae750(u32 arg, ItfMesCmdCtx* ctx)
 #pragma pop
 
 // FUN_003AE820
-u32 FUN_003ae820(u32 arg, ItfMesCmdCtx* ctx)
+u32 itfMesCmdEndMessageHideLabel(u32 arg, ItfMesCmdCtx* ctx)
 {
     gFrFontStateFlags = gFrFontStateFlags | 3;
     return 1;
 }
 // FUN_003AE840
-s32 FUN_003ae840(u8 *unusedTask)
+s32 itfMesCmdNoop34(u8 *unusedTask)
 {
     return 0;
 }
 // FUN_003AE850
-s32 FUN_003ae850(u8 *unusedTask)
+s32 itfMesCmdNoop35(u8 *unusedTask)
 {
     return 0;
 }
 // FUN_003AE860
-s32 FUN_003ae860(u8 *unusedTask)
+s32 itfMesCmdNoop36(u8 *unusedTask)
 {
     return 0;
 }
@@ -279,8 +260,8 @@ u32 itfMesCmdInsertCurrentMonth(u32 arg, ItfMesCmdCtx* ctx)
 
     value = clndGetCurrentMonth();
     sprintf(text, D_007CD524, value);
-    FUN_003b22a0(ctx);
-    FUN_003b2020(text, ctx);
+    frFontFlushPendingLayout(ctx);
+    frFontLayoutText(text, ctx);
     return 0;
 }
 
@@ -292,8 +273,8 @@ u32 itfMesCmdInsertCurrentDay(u32 arg, ItfMesCmdCtx* ctx)
 
     value = clndGetCurrentDay();
     sprintf(text, D_007CD524, value);
-    FUN_003b22a0(ctx);
-    FUN_003b2020(text, ctx);
+    frFontFlushPendingLayout(ctx);
+    frFontLayoutText(text, ctx);
     return 0;
 }
 
@@ -318,14 +299,14 @@ u32 FUN_003ae970(void)
 }
 
 // FUN_003AE9B0
-u32 FUN_003ae9b0(u32 arg, ItfMesCmdCtx* ctx)
+u32 itfMesCmdInsertWeekday(u32 arg, ItfMesCmdCtx* ctx)
 {
     char names[7][8] = {"\203\344", "\203\343", "\205\345", "\213\267", "\205\346", "\205\335", "\207\370"};
     s32 weekday;
 
     weekday = clndGetCurrentWeekDay();
-    FUN_003b22a0(ctx);
-    FUN_003b2020(names[weekday], ctx);
+    frFontFlushPendingLayout(ctx);
+    frFontLayoutText(names[weekday], ctx);
     return 0;
 }
 /* measured: opt_lifetimes on gives each decoded high byte its own live range (12 edits without). */
@@ -334,7 +315,7 @@ u32 FUN_003ae9b0(u32 arg, ItfMesCmdCtx* ctx)
 /* measured: opt_common_subs off reloads the cursor per argument (92 edits without). */
 #pragma opt_common_subs off
 // FUN_003AEA50
-u32 FUN_003aea50(u32 arg, ItfMesCmdCtx* ctx)
+u32 itfMesCmdSetResourceMotion(u32 arg, ItfMesCmdCtx* ctx)
 {
     u8* data;
     u8 low;
@@ -355,7 +336,7 @@ u32 FUN_003aea50(u32 arg, ItfMesCmdCtx* ctx)
     }
     first = high << 8 | low;
 
-    data = ctx->stream + ctx->pos + 2;
+    data = ctx->cursor + ctx->text + 2;
     low = data[0] - 1;
     high = data[1];
     if (high == 0xff) {
@@ -365,7 +346,7 @@ u32 FUN_003aea50(u32 arg, ItfMesCmdCtx* ctx)
     }
     second = high << 8 | low;
 
-    data = ctx->stream + ctx->pos + 4;
+    data = ctx->cursor + ctx->text + 4;
     low = data[0] - 1;
     high = data[1];
     if (high == 0xff) {
@@ -375,7 +356,7 @@ u32 FUN_003aea50(u32 arg, ItfMesCmdCtx* ctx)
     }
     third = high << 8 | low;
 
-    data = ctx->stream + ctx->pos + 6;
+    data = ctx->cursor + ctx->text + 6;
     low = data[0] - 1;
     high = data[1];
     if (high == 0xff) {
@@ -385,7 +366,7 @@ u32 FUN_003aea50(u32 arg, ItfMesCmdCtx* ctx)
     }
     fourth = high << 8 | low;
 
-    data = ctx->stream + ctx->pos + 8;
+    data = ctx->cursor + ctx->text + 8;
     low = data[0] - 1;
     high = data[1];
     if (high == 0xff) {
@@ -401,6 +382,8 @@ u32 FUN_003aea50(u32 arg, ItfMesCmdCtx* ctx)
 }
 #pragma pop
 
+/* Message tag 0x3d: inserts the two-byte element icon glyph of a skill, chosen from the skill's attribute through
+ * a 19-entry table. */
 // FUN_003AEC20
 u32 FUN_003aec20(u32 unused, ItfMesCmdCtx* ctx)
 {
@@ -425,12 +408,12 @@ u32 FUN_003aec20(u32 unused, ItfMesCmdCtx* ctx)
         tag[1] = table[glyph] - 0x5a;
         tag[2] = 0;
     }
-    FUN_003b22a0(ctx);
-    FUN_003b2020(tag, ctx);
+    frFontFlushPendingLayout(ctx);
+    frFontLayoutText(tag, ctx);
     return 0;
 }
 // FUN_003AED10
-u32 FUN_003aed10(u32 arg, ItfMesCmdCtx* ctx)
+u32 itfMesCmdInsertLinkTitle(u32 arg, ItfMesCmdCtx* ctx)
 {
     s32 key;
     s16 id;
@@ -444,14 +427,14 @@ u32 FUN_003aed10(u32 arg, ItfMesCmdCtx* ctx)
     } else {
         name = comuGetLinkTitle(key);
     }
-    FUN_003b22a0(ctx);
-    FUN_003b2020((const char*)name, ctx);
+    frFontFlushPendingLayout(ctx);
+    frFontLayoutText((const char*)name, ctx);
     return 0;
 }
 // FUN_003AEE00
-u32 FUN_003aee00(u32 arg, ItfMesCmdCtx* ctx)
+u32 itfMesCmdSetDefaultRevealSpeed(u32 arg, ItfMesCmdCtx* ctx)
 {
-    ctx->slot[3] = 0x14;
+    ctx->revealSpeed = 0x14;
     ctx->extra = 0x20;
     return 0;
 }
@@ -462,7 +445,7 @@ u32 FUN_003aee00(u32 arg, ItfMesCmdCtx* ctx)
  * 0x003AF080, which opt_common_subs off rebuilds: 1 edit), and a read through the converted context is not merged with the
  * typed one (matching-levers E.3a). */
 // FUN_003AEE20
-u32 FUN_003aee20(u32 arg, void* context)
+u32 itfMesCmdHideChoiceIf(u32 arg, void* context)
 {
     ItfMesCmdCtx* ctx = context;
     u8* data;
@@ -483,7 +466,7 @@ u32 FUN_003aee20(u32 arg, void* context)
     }
     operation = high << 8 | low;
 
-    data = ITF_MES_CMD_CTX(context)->stream + ITF_MES_CMD_CTX(context)->pos + 2;
+    data = ITF_MES_CMD_CTX(context)->cursor + ITF_MES_CMD_CTX(context)->text + 2;
     low = data[0] - 1;
     rawHigh = data[1];
     if (rawHigh == 0xff) {
@@ -583,10 +566,10 @@ u32 FUN_003aee20(u32 arg, void* context)
 /* Typed flag/link dispatcher: opt_common_subs off preserves the retail cursor
  * reload for each argument; nd 370 asm-only -> 0, object 580/window 592. */
 #pragma push
-/* Removing this loses FUN_003AF110 (MATCH nd0 -> MISMATCH nd321) - measured. */
+/* Removing this loses itfMesCmdChoiceAction (MATCH nd0 -> MISMATCH nd321) - measured. */
 #pragma opt_common_subs off
 // FUN_003AF110
-u32 FUN_003af110(u32 arg, ItfMesCmdCtx* ctx)
+u32 itfMesCmdChoiceAction(u32 arg, ItfMesCmdCtx* ctx)
 {
     u8* data;
     u8 low;
@@ -611,7 +594,7 @@ u32 FUN_003af110(u32 arg, ItfMesCmdCtx* ctx)
     }
     operation = high << 8 | low;
 
-    data = ctx->stream + ctx->pos + 2;
+    data = ctx->cursor + ctx->text + 2;
     low = data[0] - 1;
     rawHigh = data[1];
     if (rawHigh == 0xff) {
@@ -621,7 +604,7 @@ u32 FUN_003af110(u32 arg, ItfMesCmdCtx* ctx)
     }
     index = high << 8 | low;
 
-    data = ctx->stream + ctx->pos + 4;
+    data = ctx->cursor + ctx->text + 4;
     low = data[0] - 1;
     rawHigh = data[1];
     if (rawHigh == 0xff) {
@@ -631,7 +614,7 @@ u32 FUN_003af110(u32 arg, ItfMesCmdCtx* ctx)
     }
     value = high << 8 | low;
 
-    data = ctx->stream + ctx->pos + 6;
+    data = ctx->cursor + ctx->text + 6;
     low = data[0] - 1;
     rawHigh = data[1];
     if (rawHigh == 0xff) {
@@ -708,8 +691,9 @@ u32 frTagTableGetArgument3(void)
 
   return sTagArguments[3];
 }
+/* Message tag 0x42: reads layout arguments 0 and 1 of the tag into sTagArguments[0..1]. */
 // FUN_003AF3A0
-u32 frTagTableReadArguments01(u32 unused, FrTagReader* reader)
+u32 frTagTableReadArguments01(u32 unused, ItfMesCmdCtx* ctx)
 {
   u8* data;
   u8 low;
@@ -717,8 +701,8 @@ u32 frTagTableReadArguments01(u32 unused, FrTagReader* reader)
   u32 base;
   s32 offset;
 
-  offset = reader->offset;
-  base = reader->base;
+  offset = (s32)ctx->cursor;
+  base = (u32)ctx->text;
   data = (u8*)(base + offset);
   low = data[0] - 1;
   if (data[1] == 0xff)
@@ -731,8 +715,8 @@ u32 frTagTableReadArguments01(u32 unused, FrTagReader* reader)
   }
   sTagArguments[0] = (u32)high << 8 | low;
 
-  offset = reader->offset;
-  base = reader->base;
+  offset = (s32)ctx->cursor;
+  base = (u32)ctx->text;
   data = (u8*)(offset + base);
   low = data[2] - 1;
   if (data[3] == 0xff)
@@ -746,8 +730,9 @@ u32 frTagTableReadArguments01(u32 unused, FrTagReader* reader)
   sTagArguments[1] = (u32)high << 8 | low;
   return 0;
 }
+/* Message tag 0x43: reads layout arguments 2 and 3 of the tag into sTagArguments[2..3]. */
 // FUN_003AF460
-u32 frTagTableReadArguments23(u32 unused, FrTagReader* reader)
+u32 frTagTableReadArguments23(u32 unused, ItfMesCmdCtx* ctx)
 {
   u8* data;
   u8 low;
@@ -755,8 +740,8 @@ u32 frTagTableReadArguments23(u32 unused, FrTagReader* reader)
   u32 base;
   s32 offset;
 
-  offset = reader->offset;
-  base = reader->base;
+  offset = (s32)ctx->cursor;
+  base = (u32)ctx->text;
   data = (u8*)(base + offset);
   low = data[0] - 1;
   if (data[1] == 0xff)
@@ -769,8 +754,8 @@ u32 frTagTableReadArguments23(u32 unused, FrTagReader* reader)
   }
   sTagArguments[2] = (u32)high << 8 | low;
 
-  offset = reader->offset;
-  base = reader->base;
+  offset = (s32)ctx->cursor;
+  base = (u32)ctx->text;
   data = (u8*)(offset + base);
   low = data[2] - 1;
   if (data[3] == 0xff)
@@ -805,20 +790,18 @@ u32 FUN_003af560(void)
     FUN_00172200(id, 0);
     return 0;
 }
+/* Message tag 0x46: records a timed wait (line command 0xf246, frames from the argument, clamped to >= 0) and sets
+ * text state bit 0x80, which makes the page ignore buttons and advance by itself. */
 // FUN_003AF5A0
-u32 FUN_003af5a0(u32 tagValue,FrTagReader* reader)
+u32 FUN_003af5a0(u32 tagValue,ItfMesCmdCtx* ctx)
 {
   u8 lowByte;
   u8 highByte;
   short tagValue16;
   u8 *data;
-  u32 base;
-  s32 offset;
   u32 spare;
 
-  offset = reader->offset;
-  base = reader->base;
-  data = (u8 *)(base + offset);
+  data = itfMesCmdData(ctx);
   lowByte = *data - 1;
   highByte = data[1];
   if (highByte == 0xff) {
@@ -828,35 +811,29 @@ u32 FUN_003af5a0(u32 tagValue,FrTagReader* reader)
     highByte = (highByte - 1) & 0xff;
   }
   tagValue16 = (short)(((u16)highByte << 8) | (lowByte & 0xff));
-  if (reader->state->unk_34 != 0) {
-    reader->state->active = 1;
+  if (ctx->target->commandPending != 0) {
+    ctx->target->commandChanged = 1;
   }
-  reader->state->value = tagValue;
-  reader->state->result = tagValue16;
-  if (reader->state->result < 0) {
-    reader->state->result = 0;
+  ctx->target->commandOwner = tagValue;
+  ctx->target->commandValue = tagValue16;
+  if (ctx->target->commandValue < 0) {
+    ctx->target->commandValue = 0;
   }
   gFrFontStateFlags = gFrFontStateFlags | 0x80;
   return 0;
 }
-// W295: addu orientation fell to pointer-arith in-place form:
-// offset = (u32)((u8 *)base + offset); - not a floor.
 // FUN_003AF660
 
 
-u32 FUN_003af660(u32 tagValue,FrTagReader* reader)
+u32 FUN_003af660(u32 tagValue,ItfMesCmdCtx* ctx)
 {
   u8 lowByte;
   u8 highByte;
   short tagValue16;
   u8 *data;
-  u32 base;
-  s32 offset;
   s32 resource;
 
-  offset = reader->offset;
-  base = reader->base;
-  data = (u8 *)(base + offset);
+  data = itfMesCmdData(ctx);
   lowByte = *data - 1;
   highByte = data[1];
   if (highByte == 0xff) {
@@ -871,13 +848,13 @@ u32 FUN_003af660(u32 tagValue,FrTagReader* reader)
   if (resource == 0) {
     return 0;
   }
-  if (reader->state->unk_34 != 0) {
-    reader->state->active = 1;
+  if (ctx->target->commandPending != 0) {
+    ctx->target->commandChanged = 1;
   }
-  reader->state->value = tagValue;
-  reader->state->result = tagValue16;
-  if (reader->state->result < 0) {
-    reader->state->result = 0;
+  ctx->target->commandOwner = tagValue;
+  ctx->target->commandValue = tagValue16;
+  if (ctx->target->commandValue < 0) {
+    ctx->target->commandValue = 0;
   }
   gFrFontStateFlags |= 0x40;
   return 0;
@@ -891,70 +868,11 @@ void func_003af770(int first, int second)
 
 {
 
-  FUN_003afad0(first,0,second);
+  frFontSlotLoad(first,0,second);
 
   return;
 
 }
-/* Index of the highest set bit of a value; zero maps to zero. The font setup derives its cache
- * shifts from it three times. */
-static inline u8 frFontLog2(u32 value)
-{
-    s32 bits;
-
-    bits = 0;
-    if (value == 0) {
-        return 0;
-    }
-    while (value != 0) {
-        value >>= 1;
-        bits++;
-    }
-    return bits - 1;
-}
-
-/* measured: FUN_003af7a0 26 edits -> 0 with opt_loop_invariants on (retail hoists the manager base out of the clear loops). */
-#pragma push
-#pragma opt_loop_invariants on
-// FUN_003AF7A0
-void FUN_003af7a0(s32 width, s32 poolCount)
-{
-    s32 columns;
-    s32 i;
-    s32 j;
-    s32 k;
-    s32 l;
-
-    gFrFontManager.rasterCount = 0;
-    gFrFontManager.glyphCount = 0;
-    gFrFontManager.lineCount = 0;
-    for (i = 0; i < 9; i++) {
-        gFrFontManager.slots[i].object = NULL;
-    }
-    columns = width / 16;
-    gFrFontManager.cacheSize = 0x200;
-    gFrFontManager.cacheShift = frFontLog2(gFrFontManager.cacheSize);
-    gFrFontManager.cacheStride = 1 << (frFontLog2(columns << 5) + 1);
-    gFrFontManager.cacheStrideShift = frFontLog2(gFrFontManager.cacheStride);
-    for (j = 0; j < 6; j++) {
-    }
-    gFrFontManager.cacheRows = gFrFontManager.cacheSize >> 6;
-    for (k = 0; k < 2; k++) {
-        gFrFontManager.lineHeads[k] = NULL;
-    }
-    FUN_003b41a0(gFrFontManager.cacheBlock, 0x10, columns, 0x20, 0x20, 0x10);
-    gFrFontManager.glyphPool = FUN_003b45f0(0x2c, poolCount * 4);
-    gFrFontManager.linePool = FUN_003b45f0(0x44, poolCount);
-    FUN_003afc70();
-    FUN_003aff50();
-    for (l = 0; l < 0x20; l++) {
-        gFrFontTextSlots[l] = NULL;
-    }
-    printf("clear texarea  :%s\n", "frFont.c");
-    DAT_007ce648 = columns * 16;
-    FUN_003b35e0(poolCount);
-}
-#pragma pop
 
 
 
@@ -964,8 +882,8 @@ typedef struct FrFontState {
   u8 unknown_00[4];
   int text_position;
   u8 unknown_08[0x14];
-  u8 layout_dirty;
-  u8 position_dirty;
+  u8 newLinePending;
+  u8 newPositionPending;
 } FrFontState;
 
 extern u8 gFrFontCurrentSlot;
@@ -1020,22 +938,6 @@ extern u32 uGpffffb940;
 
 
 /* Region call-cast macros */
-
-// FUN_003AFA40 MATCHING
-
-
-void FUN_003afa40(KwlnTask* task)
-{
-  FUN_003afe30();
-  frFontListRelease(gFrFontManager.lineHeads[0]);
-  frFontListRelease(gFrFontManager.lineHeads[1]);
-  fmGslContFreeNode(gFrFontManager.glyphPool);
-  fmGslContFreeNode(gFrFontManager.linePool);
-  FUN_003b44a0();
-  FUN_0035ac80(gFrFontManager.workMemory[0]);
-  FUN_0035ac80(gFrFontManager.workMemory[1]);
-  FUN_003b3740();
-}
 
 /* ---- unity-build parts (docs/tu_split.md) ---- */
 #include "../src/_frFont.c"

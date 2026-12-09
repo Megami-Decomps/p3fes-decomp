@@ -654,6 +654,10 @@ class DefinitionTwinTests(unittest.TestCase):
              "void f(slot)\nchar slot;\n{\n    u32 local;\n    local = 1;\n}\n")
         self.assertEqual(self.twins({"src/a.c": t, "src/b.c": t}), {})
 
+    def test_every_declaration_line_of_a_multi_parameter_k_and_r_definition_is_a_parameter(self):
+        t = "void f(slot, row, rowCount)\nchar slot;\nint row;\nint rowCount;\n{\n    row = 1;\n}\nu32 gAfter;\n"
+        self.assertEqual(self.twins({"src/a.c": t, "src/b.c": t}), {"gAfter": ["src/a.c", "src/b.c"]})
+
     def test_a_unit_and_its_parts_are_one_definition(self):
         files = {"src/a.c": 'u32 gWork;\n#include "../src/a_part.c"\n', "src/a_part.c": "u32 gWork;\n"}
         self.assertEqual(self.twins(files), {})

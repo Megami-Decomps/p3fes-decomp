@@ -19,14 +19,14 @@ extern FrFontRasterCache *sFrFontRasterCache;
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
 u32 frFontRasterFindEntry(u32 param_1,int param_2);
-u32 FUN_003b3e60(u32 key,u32 glyphData,u32 paletteIndex);
-void FUN_003b3f90(FrFontRasterEntry* entry,u8 *glyphData,int paletteIndex);
+u32 frFontRasterAllocEntry(u32 glyphIndex,u32 glyphData,u32 palette);
+void frFontRasterUploadGlyph(FrFontRasterEntry* entry,u8 *glyphData,int palette);
 
 /* Hoist the final-slot bound out of the free-list constructor loop (nd 7 -> 0). */
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_003B35E0
-void FUN_003b35e0(int count)
+void frFontRasterCreateCache(int entryCount)
 {
   int i;
   u32 size;
@@ -34,20 +34,20 @@ void FUN_003b35e0(int count)
   FrFontRasterEntry* node;
   RwRaster* raster;
   FrFontRasterEntry* current;
-  size = count * sizeof(FrFontRasterEntry) + sizeof(FrFontRasterCache);
+  size = entryCount * sizeof(FrFontRasterEntry) + sizeof(FrFontRasterCache);
   if (sFrFontRasterCache != NULL) {
     K_Assert("frFontRaster.c", 0x24);
   }
   cache = RwMalloc(size, rwMEMHINTDUR_GLOBAL);
   sFrFontRasterCache = cache;
   memset(cache, 0, size);
-  sFrFontRasterCache->count = count;
+  sFrFontRasterCache->count = entryCount;
   sFrFontRasterCache->entries = (FrFontRasterEntry *)(sFrFontRasterCache + 1);
   node = sFrFontRasterCache->entries;
   node->bitmap = node->pixels;
   sFrFontRasterCache->freeHead = node;
   i = 0;
-  for (; i < count - 1; i++) {
+  for (; i < entryCount - 1; i++) {
     node->next = (FrFontRasterEntry *)(node->bitmap + sizeof(node->pixels));
     node = node->next;
     node->bitmap = node->pixels;
@@ -68,7 +68,7 @@ void FUN_003b35e0(int count)
 // FUN_003B3740
 
 
-void FUN_003b3740(void)
+void frFontRasterDestroyCache(void)
 
 
 
@@ -146,7 +146,7 @@ void frFontRasterEvictExpired(void)
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 // FUN_003B38F0
-u32 FUN_003b38f0(int x, int y, float depth, FrFontGlyphData *glyph, int palette, u32 width, u32 height, s32 rgba)
+u32 frFontRasterDrawGlyph(int x, int y, float depth, FrFontGlyphData *glyph, int palette, u32 width, u32 height, s32 color)
 {
     RwIm2DVertex vertices[4];
     f32 originX;
@@ -168,7 +168,7 @@ u32 FUN_003b38f0(int x, int y, float depth, FrFontGlyphData *glyph, int palette,
     originX = (f32)x / 16.0f;
     originY = (f32)y / 8.0f;
     reciprocal = 1.0f / kwlnGetMainCamera()->nearPlane;
-    opacity = rgba & 0xFF;
+    opacity = color & 0xFF;
     {
         RwV2d texture[4] = {{0.0f, 0.0f}, {1.0f, 0.0f}, {0.0f, 1.0f}, {1.0f, 1.0f}};
         {
@@ -190,7 +190,7 @@ u32 FUN_003b38f0(int x, int y, float depth, FrFontGlyphData *glyph, int palette,
             }
             raster = glyph->raster->entry;
             if (raster->palette != palette) {
-                replacement = FUN_003b0430(glyph, raster->key);
+                replacement = frFontGetGlyphRaster(glyph, raster->key);
                 glyph->raster->refCount -= 1;
                 {
                     FrFontRasterRef *previous = glyph->raster;
@@ -215,9 +215,9 @@ u32 FUN_003b38f0(int x, int y, float depth, FrFontGlyphData *glyph, int palette,
             depthZ = RwIm2DGetNearScreenZ() - depth;
             /* Unpacks the shifted color channels once; each byte is converted to float where it is stored. */
             vertexIndex = 0;
-            redShifted = (u32)rgba >> 24;
-            greenShifted = (u32)rgba >> 16;
-            blueShifted = (u32)rgba >> 8;
+            redShifted = (u32)color >> 24;
+            greenShifted = (u32)color >> 16;
+            blueShifted = (u32)color >> 8;
             while (vertexIndex < 4) {
                 RwIm2DVertex *vertex;
                 RwV2d *uv;
@@ -255,7 +255,7 @@ u32 frFontFindOrLoadEntry(u32 key, u32 glyphData, u32 palette)
 
   entry = frFontRasterFindEntry(key, palette);
   if (entry == 0) {
-    entry = FUN_003b3e60(key, glyphData, palette);
+    entry = frFontRasterAllocEntry(key, glyphData, palette);
     if (entry == 0) {
       return 0;
     }
@@ -294,10 +294,12 @@ u32 frFontRasterFindEntry(u32 key, int palette)
   return 0;
 }
 
+/* Takes a free raster cache entry for a glyph: moves it to the active list, uploads the bitmap and palette to its
+ * texture and records key and age. */
 // FUN_003B3E60
 
 
-u32 FUN_003b3e60(u32 key,u32 glyphData,u32 paletteIndex)
+u32 frFontRasterAllocEntry(u32 glyphIndex,u32 glyphData,u32 palette)
 {
   FrFontRasterEntry* entry;
 
@@ -324,18 +326,20 @@ u32 FUN_003b3e60(u32 key,u32 glyphData,u32 paletteIndex)
   if (entry == NULL) {
     return 0;
   }
-  FUN_003b3f90(entry,(u8 *)glyphData,paletteIndex);
-  entry->key = key;
+  frFontRasterUploadGlyph(entry,(u8 *)glyphData,palette);
+  entry->key = glyphIndex;
   entry->age = 1;
   entry->flags = entry->flags | 1;
   FUN_00521250(entry->bitmap,glyphData,0x200);
   entry->references = 0;
   return (u32)entry;
 }
+/* Uploads a 32x32 4-bit glyph bitmap into the entry's texture in the PS2 swizzled order (through a 128-entry offset
+ * table), and copies the palette row `palette` into the texture's palette. */
 // FUN_003B3F90
 
 
-void FUN_003b3f90(FrFontRasterEntry* entry, u8* glyphData, int paletteIndex)
+void frFontRasterUploadGlyph(FrFontRasterEntry* entry, u8* glyphData, int palette)
 
 {
   short first;
@@ -418,11 +422,11 @@ void FUN_003b3f90(FrFontRasterEntry* entry, u8* glyphData, int paletteIndex)
     K_Assert("frFontRaster.c",0x1ac);
   }
 
-  FUN_00521250(decoded,DAT_006a2130 + paletteIndex * 0x40,0x40);
+  FUN_00521250(decoded,DAT_006a2130 + palette * 0x40,0x40);
 
   func_004cde40(entry->texture);
 
-  entry->palette = (short)paletteIndex;
+  entry->palette = (short)palette;
 
   return;
 }

@@ -79,12 +79,13 @@ typedef struct FrFontGlyphLayout {
  *          frFontEnableList (enabled/mode) start at the newest line and each step is a retail
  *          `lw 0x24`; frFontListRelease (0x003b0114) frees the chain the same way.
  *   0x28 - from the list anchor `line` (0x2c) towards the newest line.  The layout walkers
- *          FUN_003b1a90/1b00/1bc0/1c40/1c90 all do `lw 0x2c` then step `lw 0x28`.
+ *          frFontCountRuns/1b00/1bc0/1c40/1c90 all do `lw 0x2c` then step `lw 0x28`.
  * frFontAppendList links destination->next (0x28) to the newer head and head->prev (0x24) to
  * the older tail, so a setter called with the newest line follows `prev` back to the head. */
 typedef struct FrFontLineLayout {
   u16 unk00;                      /* 0x00 */
-  u8 mode;                        /* 0x02 */
+  u8 revealSpeed;                 /* 0x02 reveal speed: a glyph fades in by (speed << 5) / (advance + spacing) alpha per frame, 255 = at once
+                                     (frFontStepNodeIntensity; frFontSetListMode stores it) */
   s8 spacing;                     /* 0x03 per-glyph spacing (FrFontNode called it line_height) */
   s32 x;                          /* 0x04 */
   s32 y;                          /* 0x08 */
@@ -92,9 +93,9 @@ typedef struct FrFontLineLayout {
   u16 glyphWidth;                 /* 0x10 width of the glyph that opened the line */
   s16 glyphHeight;                /* 0x12 height of the glyph that opened the line (read with lh by itfMesManager) */
   union {
-    f32 scale;                    /* 0x14 float view: frFontSetTextScale (0x003b2c60) stores
-                                     the text scale here (retail `swc1`). */
-    u32 scaleFixed;               /* 0x14 integer view: the layout builder FUN_003b2430 stores
+    f32 depth;                    /* 0x14 float view: frFontSetListDepth stores the depth here (retail `swc1`);
+                                     frFontDrawListEx hands it to frFontRasterDrawGlyph, which subtracts it from the near screen z. */
+    u32 depthBits;                /* 0x14 integer view: the layout builder frFontBuildText stores
                                      width>>4 here (retail `sw` at 0x003b2894). */
   };
   u32 glyphCount;                 /* 0x18 glyphs appended to the line */
@@ -141,7 +142,7 @@ typedef struct FrFontManagerData {
   u32 lineCount;        /* 0x128 */
   GslPoolNode *glyphPool;    /* 0x12c */
   GslPoolNode *linePool;     /* 0x130 */
-  u32 workMemory[2];    /* 0x134. Handles the shutdown (FUN_003afa40) hands to FUN_0035ac80 */
+  u32 workMemory[2];    /* 0x134. Handles the shutdown (frFontTaskDestroy) hands to FUN_0035ac80 */
   u32 cacheSize;        /* 0x13c. Raster cache bytes per entry */
   u32 cacheShift;       /* 0x140. log2 of cacheSize */
   u32 cacheStride;      /* 0x144 */
@@ -156,20 +157,20 @@ typedef struct FrFontManagerData {
 typedef char FrFontManagerData_size_must_be_0x1a8[sizeof(FrFontManagerData) == 0x1a8 ? 1 : -1];
 extern FrFontManagerData gFrFontManager; /* 0095acf0 */
 
-/* Request record passed to FUN_003b2430 / FUN_003b2a30 (0x20 bytes). */
+/* Request record passed to frFontBuildText / frFontRunTag (0x20 bytes). */
 typedef struct FrFontDrawParams {
   u32 x;          /* 0x00 */
   u32 y;          /* 0x04 */
   u32 width;      /* 0x08 */
-  u8 slot;        /* 0x0c */
-  u8 unk0d;       /* 0x0d */
-  u8 unk0e;       /* 0x0e */
-  u8 alpha;       /* 0x0f */
+  u8 fontSlot;    /* 0x0c font slot of the glyphs */
+  u8 palette;     /* 0x0d */
+  u8 effect;      /* 0x0e glyph effect */
+  u8 revealSpeed; /* 0x0f reveal speed of the line (FrFontLineLayout.revealSpeed) */
   u8 *text;       /* 0x10 encoded text stream */
   FrFontLineLayout *layout; /* 0x14 line list built so far */
   u32 cursor;     /* 0x18 read position in text */
-  u8 unk1c;       /* 0x1c */
-  u8 unk1d;       /* 0x1d */
+  u8 newLinePending;      /* 0x1c the next glyph starts a new font line (set by every tag that ran and by a line feed) */
+  u8 newPositionPending;  /* 0x1d the next new line takes its x / y from this record (set by a line feed) */
   u16 flags;      /* 0x1e */
 } FrFontDrawParams;
 
@@ -180,20 +181,20 @@ FrFontLineLayout* frFontListRelease(FrFontLineLayout* line);
 void frFontLoadSystemSlot(u32 fontDataAddress);
 FrFontLineLayout* frFontBuildTextSimple(u32 x, u32 y, u8 style, u8 palette, u8 effect, u8 intensity,
                           u8* text, FrFontLineLayout* list);
-FrFontRasterRef *FUN_003b0430(FrFontGlyphData *glyph, u32 glyphIndex);
-/* Draws one text string with its tag layout; defined in _frFontEx.c. `text` is the encoded string handed to FUN_003b0970. */
-int FUN_003b2cb0(s32 x, s32 y, f32 scale, u32 color, u32 character, u32 fontId, const char* text, u32 flags, u32 unused);
+FrFontRasterRef *frFontGetGlyphRaster(FrFontGlyphData *glyph, u32 glyphIndex);
+/* Draws one text string with its tag layout; defined in _frFontEx.c. `text` is the encoded string handed to frFontCreateTextList. */
+int frFontDrawText(s32 x, s32 y, f32 depth, u32 color, u32 palette, u32 fontSlot, const char* text, u32 alignFlags, u32 unused);
 /* Draws one text string with an explicit glyph spacing; defined in _frFontEx.c. */
-int FUN_003b2f90(s32 x, s32 y, f32 scale, u32 color, u32 character, u32 fontId, u8* text, u32 flags, s32 spacing);
+int frFontDrawTextSpaced(s32 x, s32 y, f32 depth, u32 color, u32 palette, u32 fontSlot, u8* text, u32 alignFlags, s32 spacing);
 /* Height in pixels of a text line of the font slot (the index is narrowed to a byte); defined in _frFontEx.c. */
 s32 frFontGetHeight(u32 index);
 
 // Glyph-quad draw for one font record. Defined in frFontRaster.c, called from frFont.c.
-u32 FUN_003b38f0(int xFixed, int yFixed, float depthBias, FrFontGlyphData *glyph, int palette, u32 width, u32 height, s32 colour);
+u32 frFontRasterDrawGlyph(int xFixed, int yFixed, float depthBias, FrFontGlyphData *glyph, int palette, u32 width, u32 height, s32 colour);
 
 /* The font manager task func_003b4ee0 (fmGslCont.c) starts: per-frame update and shutdown. */
 void* frFontUpdateFontManTask(KwlnTask* task);
-void FUN_003afa40(KwlnTask* task);
+void frFontTaskDestroy(KwlnTask* task);
 
 #endif
 

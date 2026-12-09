@@ -22,7 +22,7 @@ static SflPselWork* sSflPsel; // 007ce2f8
 extern char D_007cc424[4]; /* "%d"; sized so it is gp-relative small data, as in retail */
 extern void bpTexSetQuadRect(void* destination, const f32* rect);
 extern void bpTexSetQuadColor(void* destination, const u8* color);
-extern void func_003b0e20(FrFontLineLayout* line, u32 color);
+extern void frFontSetListColor(FrFontLineLayout* line, u32 color);
 
 
 
@@ -560,10 +560,10 @@ void func_002170c0(void)
         else
             group = 0;
         gFrFontWidthScale = 0x78;
-        handle = FUN_003b0970(datPersonaGetRow(entry->id), 1,
+        handle = frFontCreateTextList(datPersonaGetRow(entry->id), 1,
                                (s8)group, 0, NULL);
         gFrFontWidthScale = 0;
-        frFontSetTextScale(handle, RwIm2DGetNearScreenZ() - func_0021ea00(0x28));
+        frFontSetListDepth(handle, RwIm2DGetNearScreenZ() - func_0021ea00(0x28));
         panel->fontHandle = handle;
     }
     frFontClearFlagBits(1);
@@ -573,7 +573,7 @@ void func_002170c0(void)
         SflPselPanel* panel = &work->panels[i];
         frFontSetLinePosition(panel->fontHandle, 0x1220,
                       (s32)(i * 0x21 + 0x5d) * 8);
-        func_003b0e20(
+        frFontSetListColor(
             panel->fontHandle,
             (u32)work->cursor.selected == (u32)(i + work->cursor.scroll) ?
                 0xffffffffu : 0x64648cffu);
@@ -1216,7 +1216,7 @@ void func_00218b20(void* panel, const SflPselEntry* entry, s32 selected,
         alphaValueUnselected = (u32)(alpha * 255.0f);
         colorValue = alphaValueUnselected | 0x64648c00u;
     }
-    func_003b0e20(destination->fontHandle, colorValue);
+    frFontSetListColor(destination->fontHandle, colorValue);
 }
 /* SocialA W417 negatives: callback declaration permutations were byte-identical (nd 688, object 1520/1536); direct callback-global forms failed MWCC type checking. */
 /* Draws one list panel: its background strips, arcana icons, level label and digits. */
@@ -1304,7 +1304,7 @@ void func_00219370(SflPselPanel* panel, const SflPselEntry* entry, s32 selected)
         RwIm2DRenderTriangle(panel->equipIcon.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(panel->equipIcon.vertices, 4, 0, 2, 3);
     }
-    FUN_003b1360(panel->fontHandle, 1, 0);
+    frFontDrawListEx(panel->fontHandle, 1, 0);
 }
 
 /* Builds the preview panel of the selected persona. */
@@ -1324,13 +1324,13 @@ void func_00219970(void)
     frFontSetFlagBits(1);
     frFontClearFlagBits(2);
     gFrFontWidthScale = 0x78;
-    handle = FUN_003b0970(
+    handle = frFontCreateTextList(
         datPersonaGetRow(entry->id),
         1, 0, 0, 0);
     gFrFontWidthScale = 0;
     frFontClearFlagBits(1);
     frFontSetFlagBits(2);
-    frFontSetTextScale(handle, RwIm2DGetNearScreenZ() - func_0021ea00(0x28));
+    frFontSetListDepth(handle, RwIm2DGetNearScreenZ() - func_0021ea00(0x28));
     work->previewPanel.fontHandle = handle;
     func_00218810(&work->previewPanel,
                   &work->entries[work->previewEntryIndex], 0);

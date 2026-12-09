@@ -20,7 +20,7 @@ void frFontSetListMode(FrFontLineLayout* list, u8 flags);
 void FUN_003b0c20(FrFontLineLayout* list, s16 nodeId);
 void frFontSetListSlot(FrFontLineLayout* list, s32 slot);
 s32 FUN_003b1710(FrFontLineLayout* list);
-void thunk_FUN_003b0e04(FrFontLineLayout* list, u8 aux);
+void frFontSetListPalette(FrFontLineLayout* list, u8 aux);
 const char* datGetItemName(s16 id, s16 rank);
 
 /* Font list builders and drawers. Floats travel in FPRs, the integers in a0..t3. */
@@ -29,8 +29,8 @@ const char* datGetItemName(s16 id, s16 rank);
 FrFontLineLayout* frFontAppendList(FrFontLineLayout* tail, FrFontLineLayout* list, s32 moveAfter);
 
 /* Font list metrics. */
-s32 FUN_003b1b00(s32 row, FrFontLineLayout* list);
-void FUN_003b1bc0(u32* out, s32 row, FrFontLineLayout* list);
+s32 frFontListRowWidth(s32 row, FrFontLineLayout* list);
+void frFontListRowPosition(u32* out, s32 row, FrFontLineLayout* list);
 
 typedef struct ItfMesVec2
 {

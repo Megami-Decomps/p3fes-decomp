@@ -2,8 +2,8 @@
 #define FRTAGTABLE_H
 
 #include "Utils.h"
-int frFontDrawTextEffect(s32 x, s32 y, f32 scale, u32 color, u32 character, u32 fontId, const char* text, u32 flags, u32 effect);
-void FUN_003af7a0(s32 width, s32 poolCount);
+int frFontDrawTextWidthScaled(s32 x, s32 y, f32 depth, u32 color, u32 palette, u32 fontSlot, const char* text, u32 alignFlags, u32 widthScale);
+void frFontInitManager(s32 cacheWidth, s32 poolCount);
 
 /* The four arguments of the tag being decoded (frTagTable.c). */
 u32 frTagTableGetArgument0(void);

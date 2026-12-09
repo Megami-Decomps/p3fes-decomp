@@ -285,7 +285,7 @@ void edScrollDraw(void)
         if ((~record->flags & 1) == 0) {
             for (j = 0; j < (s32)record->count; j++) {
                 EdScrollGlyph* glyph = &record->glyphs[j];
-                FUN_003b1360(glyph->handle, 1, 0);
+                frFontDrawListEx(glyph->handle, 1, 0);
             }
         }
     }
@@ -395,9 +395,9 @@ void edScrollBuildRecord(u32* recordWork, char* text, s32 isCaption)
                     break;
                 }
                 {
-                    FrFontLineLayout* handle = FUN_003b0970(token, style, (s8)mode, 0, 0);
-                    frFontSetTextScale(handle, 0.0f);
-                    thunk_FUN_003b0e54(handle, 0xffffffff);
+                    FrFontLineLayout* handle = frFontCreateTextList(token, style, (s8)mode, 0, 0);
+                    frFontSetListDepth(handle, 0.0f);
+                    frFontSetListColor(handle, 0xffffffff);
                     glyph = &record->glyphs[count];
                     glyph->handle = handle;
                     glyph->x = width;
@@ -453,7 +453,7 @@ void edScrollMoveRecord(u32* work, const f32* pos)
         EdScrollGlyph* glyph = &record->glyphs[i];
         frFontSetLinePosition(glyph->handle, (s32)((pos[0] + glyph->x) * 16.0f),
                       (s32)(pos[1] * 8.0f));
-        frFontSetTextScale(glyph->handle, 0.0f);
+        frFontSetListDepth(glyph->handle, 0.0f);
     }
 }
 
@@ -466,7 +466,7 @@ void edScrollSetRecordColor(u32* work, const u8* color)
     packed = (u32)color[0] << 24 | (u32)color[1] << 16 |
              (u32)color[2] << 8 | (u32)color[3];
     for (i = 0; i < (s32)((EdScrollRecord *)work)->count; i++) {
-        thunk_FUN_003b0e54(((EdScrollRecord *)work)->glyphs[i].handle, packed);
+        frFontSetListColor(((EdScrollRecord *)work)->glyphs[i].handle, packed);
     }
 }
 

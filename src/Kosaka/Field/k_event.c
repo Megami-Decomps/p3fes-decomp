@@ -2806,7 +2806,7 @@ void K_FldEvent_SetInteractionLocked(KwlnTask* fldEventTask, u32 locked)
 // FUN_001cd690
 void* K_FldEvent_UpdateDrawCmdTask(KwlnTask* drawCmdTask)
 {
-    FUN_003b2cb0(0x140, 0xe0, 0.0f, -1, 0, 0, ((FldDrawCmd*)drawCmdTask->workData)->text, 0, 0);
+    frFontDrawText(0x140, 0xe0, 0.0f, -1, 0, 0, ((FldDrawCmd*)drawCmdTask->workData)->text, 0, 0);
 
     return KWLNTASK_CONTINUE;
 }

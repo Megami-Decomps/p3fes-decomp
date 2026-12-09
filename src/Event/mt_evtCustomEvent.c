@@ -211,7 +211,7 @@ static inline s32 evtCustomExtraLineChance(u32 comuId)
  * (the link rank in case 0, the message id in cases 11/15/31/35). The answer switches of cases 15 and 35 have no default, so an answer above 2
  * hands `value` on unset: retail passes the incoming $s1 as the message id at 0x39902c and 0x3996d4 (`daddu $a1,$s1,$zero` straight after the
  * switch, no assignment on that path). A separate `level` local measured 9 edits; evtMessageWindowSetHiddenMask(window, 4) is the real two-parameter call
- * (retail forwards $a1 as the hidden-part mask to itfMesMng003a3ba0; both retail callers, 0x398cb0 and 0x399448, load the 4 into $a1 for the
+ * (retail forwards $a1 as the hidden-part mask to itfMesMngSetChoiceHiddenMask; both retail callers, 0x398cb0 and 0x399448, load the 4 into $a1 for the
  * `!= 5 && != 4` compare and leave it there for the jal). */
 #pragma push
 #pragma opt_loop_invariants on
@@ -1852,11 +1852,11 @@ void* evtCustomEventUpdateAgeruPresentTask(KwlnTask* task)
             for (bit = work->count; bit < 4; bit++) {
                 mask |= 1 << bit;
             }
-            itfMesMng003a3ba0(window->handle, mask | 0x10);
+            itfMesMngSetChoiceHiddenMask(window->handle, mask | 0x10);
             for (i = 0; i < work->count; i++) {
                 evtMessageWindowSetTextArg(window, i, datGetBagItemName(work->items[i]));
             }
-            FUN_003a4a70(window->handle, 5, 4);
+            itfMesMngBindChoiceButton(window->handle, 5, 4);
         }
         break;
     case 7:

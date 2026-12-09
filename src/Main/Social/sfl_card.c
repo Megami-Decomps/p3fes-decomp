@@ -1467,7 +1467,7 @@ u32 sflCardHasPendingNode(void)
 
 // Previous body was a wrong-helper stub unrelated to retail (624B window).
 // Rewritten from disasm: retail loops 3 quad-setter calls, then computes a
-// flag from state fields 0x463c/0x4644, gating func_003b1360 + a resource
+// flag from state fields 0x463c/0x4644, gating frFontDrawListEx + a resource
 // draw, matching FUN_0022C5A0's D_00960090/DAT_0096009c style.
 // nd 89->7 (obj 612B/624B); residual is the state-1 loop's register-bank
 // Fixed: swapping i and record declaration order resolved the s3/s4 register coloring.

@@ -2059,7 +2059,7 @@ void func_0018e8e0(void* workData)
 
                     alpha = transition->alpha;
                     alpha = 0xff - alpha;
-                    FUN_003b2cb0(
+                    frFontDrawText(
                         (s32)((f32)(s32)transition->position.valueF[0] - 10.0f),
                         (s32)transition->position.valueF[1] + 5,
                         transition->depth,
@@ -2072,7 +2072,7 @@ void func_0018e8e0(void* workData)
 
                     alpha = transition->alpha;
                     alpha = 0xff - alpha;
-                    FUN_003b2cb0(
+                    frFontDrawText(
                         (s32)((f32)(s32)transition->position.valueF[0] - 10.0f),
                         (s32)transition->position.valueF[1] + 5,
                         transition->depth,

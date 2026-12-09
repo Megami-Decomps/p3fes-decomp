@@ -24,11 +24,6 @@
 
 #include "itfPanelTypes.h"
 
-typedef struct ItfMesWindowOwner
-{
-    u8 unk_00[0x08];
-    ItfMesFrame* frame; // 0x08
-} ItfMesWindowOwner;
 typedef int (*code)(...);
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
 /* Region call-cast macros */
@@ -36,7 +31,7 @@ typedef int (*code)(...);
 /* declarations hoisted from between function bodies */
 
 extern s16 DAT_006a2080[];
-extern const char* PTR_s_Sayonara_006a24d0[][4];
+extern const char* sItfMesFarewellPhrases[][4];
 extern u32 FUN_0017c860(s32 index);
 extern u32 gp0xffffa7d0;
 extern u32 gp0xffffa7d4;
@@ -57,9 +52,9 @@ extern void MT_Scene_SetNpcModelIconById(u16,u16);
 #endif
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
-void FUN_003a87d0(int,int,float,ItfMesVec2 *,u32,u32,
+void itfPnlDrawTriangleStrip(int,int,float,ItfMesVec2 *,u32,u32,
                   s32);
-void FUN_003ac590(s32 mode);
+void itfPnlNoop003ac590(s32 mode);
 extern const s32 sItfMesBorderInsetY[3];
 extern s16 fclBankManager003cf160(s32 id, s32 mask);
 extern u8 func_0010a370(s16 channelIndex, const char* name);
@@ -70,8 +65,8 @@ extern u8 func_0010a370(s16 channelIndex, const char* name);
 /* opt_loop_invariants on: measured off nd 319, object 832/816 (over window); on nd 50, object 816/816 (retained). */
 #pragma opt_loop_invariants on
 // FUN_003A87D0
-void FUN_003a87d0(int x, int y, float depth, ItfMesVec2 *points, u32 count, u32 rgba,
-                  s32 keepState)
+void itfPnlDrawTriangleStrip(int x, int y, float depth, ItfMesVec2 *points, u32 count, u32 rgba,
+                  s32 keepRenderState)
 {
   RwSky2DVertex *vertices;
   u32 r;
@@ -87,7 +82,7 @@ void FUN_003a87d0(int x, int y, float depth, ItfMesVec2 *points, u32 count, u32 
     K_Assert("itfPanel.c", 0x39);
   }
 
-  if (keepState == 0) {
+  if (keepRenderState == 0) {
     RpSkyRenderStateSet(2, (void*)0x44);
     RpSkyRenderStateSet(3, (void*)0x717fb);
     RwRenderStateSet(6, 1);
@@ -105,7 +100,7 @@ void FUN_003a87d0(int x, int y, float depth, ItfMesVec2 *points, u32 count, u32 
   a = rgba & 0xff;
   depth = RwIm2DGetNearScreenZ() - depth;
 
-  if ((keepState != 0) || ((u8)rgba > 0)) {
+  if ((keepRenderState != 0) || ((u8)rgba > 0)) {
     vertices = (RwSky2DVertex *)RwMalloc(count << 6, 0x40000);
     source = points;
     i = 0;
@@ -129,6 +124,9 @@ void FUN_003a87d0(int x, int y, float depth, ItfMesVec2 *points, u32 count, u32 
 }
 #pragma opt_loop_invariants off
 
+/* Allocates a frame task of the given kind (0..14) with its body block (size by kind), installs the open / close
+ * steps of kinds 10..13 (a reset step too for kinds 10, 11 and 13; kind 14 has none) and, when `param` is not 0,
+ * stores it in the first word of the body of kinds 6..9. */
 // FUN_003A8B00
 ItfMesFrameTask* itfPnlRegist2(s32 kind, u32 param)
 {
@@ -152,24 +150,24 @@ ItfMesFrameTask* itfPnlRegist2(s32 kind, u32 param)
     }
     switch (kind) {
     case 10:
-        frame->step[0] = FUN_003a9140;
-        frame->step[1] = FUN_003a9170;
-        frame->step[2] = FUN_003a9230;
+        frame->step[0] = itfPnlDialogReset;
+        frame->step[1] = itfPnlDialogOpenStep;
+        frame->step[2] = itfPnlDialogCloseStep;
         break;
     case 11:
-        frame->step[0] = FUN_003a92a0;
-        frame->step[1] = FUN_003a92d0;
-        frame->step[2] = FUN_003a93a0;
+        frame->step[0] = itfPnlDialogChoiceReset;
+        frame->step[1] = itfPnlDialogChoiceOpenStep;
+        frame->step[2] = itfPnlDialogChoiceCloseStep;
         break;
     case 12:
-        frame->step[1] = FUN_003a9400;
-        frame->step[2] = FUN_003a9470;
+        frame->step[1] = itfPnlAssistOpenStep;
+        frame->step[2] = itfPnlAssistCloseStep;
         frame->step[3] = NULL;
         break;
     case 13:
-        frame->step[0] = FUN_003a94e0;
-        frame->step[1] = FUN_003a9510;
-        frame->step[2] = FUN_003a9580;
+        frame->step[0] = itfPnlPopupReset;
+        frame->step[1] = itfPnlPopupOpenStep;
+        frame->step[2] = itfPnlPopupCloseStep;
         break;
     case 14:
         frame->step[1] = NULL;
@@ -220,8 +218,8 @@ void itfPnlSetPosition(ItfMesFrameTask* frame, s32 x0, s32 y0, s32 x1, s32 y1, u
     frame->rect[2] = x1;
     frame->rect[3] = y1;
     frame->color = color;
-    if (PTR_FUN_006a1c10[frame->kind] != NULL) {
-        PTR_FUN_006a1c10[frame->kind](frame->body, x0, y0, x1, y1);
+    if (gItfPnlGeomFuncs[frame->kind] != NULL) {
+        gItfPnlGeomFuncs[frame->kind](frame->body, x0, y0, x1, y1);
     }
 }
 
@@ -237,53 +235,53 @@ void itfPnlSetPositionOffset(ItfMesFrameTask* frame, s32 dx0, s32 dy0, s32 dx1, 
     frame->rect[2] += dx1;
     frame->rect[3] += dy1;
     frame->color += dColor;
-    if (PTR_FUN_006a1c10[frame->kind] != NULL) {
-        PTR_FUN_006a1c10[frame->kind](frame->body, frame->rect[0], frame->rect[1], frame->rect[2], frame->rect[3]);
+    if (gItfPnlGeomFuncs[frame->kind] != NULL) {
+        gItfPnlGeomFuncs[frame->kind](frame->body, frame->rect[0], frame->rect[1], frame->rect[2], frame->rect[3]);
     }
 }
 
 // FUN_003A8FB0
-void itfPnlSetColor(ItfMesFrameTask* frame, s32 x0, s32 y0, s32 x1, s32 y1)
+void itfPnlSetColor(ItfMesFrameTask* frame, s32 r, s32 g, s32 b, s32 a)
 {
     if (frame == NULL) {
         K_Assert("itfPanel.c", 0x294);
     }
     printf("itfPnlSetColor()\n");
-    frame->inner[0] = x0;
-    frame->inner[1] = y0;
-    frame->inner[2] = x1;
-    frame->inner[3] = y1;
-    if (PTR_LAB_006a1c50[frame->kind] != NULL) {
-        PTR_LAB_006a1c50[frame->kind](frame->body, x0, y0, x1, y1);
+    frame->rgba[0] = r;
+    frame->rgba[1] = g;
+    frame->rgba[2] = b;
+    frame->rgba[3] = a;
+    if (gItfPnlColorFuncs[frame->kind] != NULL) {
+        gItfPnlColorFuncs[frame->kind](frame->body, r, g, b, a);
     }
 }
 
 // FUN_003A9080
 void FUN_003a9080(ItfMesFrameTask* frame, s32 unused)
 {
-    FUN_003ac590(0);
-    FUN_003a90c0(frame, 0);
+    itfPnlNoop003ac590(0);
+    itfPnlDispatchDraw(frame, 0);
 }
 
 
 // FUN_003A90C0
-void FUN_003a90c0(ItfMesFrameTask* frame, s32 arg)
+void itfPnlDispatchDraw(ItfMesFrameTask* frame, s32 mode)
 {
     if (frame == NULL) {
         K_Assert("itfPanel.c", 0x2d6);
     }
-    PTR_FUN_006a1c90[frame->kind](frame, arg);
+    gItfPnlDrawFuncs[frame->kind](frame, mode);
 }
 
 // FUN_003A9140
-s32 FUN_003a9140(ItfMesFrameTask* frame)
+s32 itfPnlDialogReset(ItfMesFrameTask* frame)
 {
     memset(frame->body, 0, sizeof(ItfMesFrameAnim));
     return 0;
 }
 
 // FUN_003A9170
-s32 FUN_003a9170(ItfMesFrameTask* frame)
+s32 itfPnlDialogOpenStep(ItfMesFrameTask* frame)
 {
     ItfMesFrameAnim* anim;
 
@@ -307,7 +305,7 @@ s32 FUN_003a9170(ItfMesFrameTask* frame)
 }
 
 // FUN_003A9230
-s32 FUN_003a9230(ItfMesFrameTask* frame)
+s32 itfPnlDialogCloseStep(ItfMesFrameTask* frame)
 {
     ItfMesFrameAnim* anim;
 
@@ -327,14 +325,14 @@ s32 FUN_003a9230(ItfMesFrameTask* frame)
 
 
 // FUN_003A92A0
-s32 FUN_003a92a0(ItfMesFrameTask* frame)
+s32 itfPnlDialogChoiceReset(ItfMesFrameTask* frame)
 {
     memset(frame->body, 0, sizeof(ItfMesFrameAnim));
     return 0;
 }
 
 // FUN_003A92D0
-s32 FUN_003a92d0(ItfMesFrameTask* frame)
+s32 itfPnlDialogChoiceOpenStep(ItfMesFrameTask* frame)
 {
     ItfMesFrameAnim* anim;
 
@@ -359,7 +357,7 @@ s32 FUN_003a92d0(ItfMesFrameTask* frame)
 }
 
 // FUN_003A93A0
-s32 FUN_003a93a0(ItfMesFrameTask* frame)
+s32 itfPnlDialogChoiceCloseStep(ItfMesFrameTask* frame)
 {
     ItfMesFrameAnim* anim;
 
@@ -377,7 +375,7 @@ s32 FUN_003a93a0(ItfMesFrameTask* frame)
 }
 
 // FUN_003A9400
-s32 FUN_003a9400(ItfMesFrameTask* frame)
+s32 itfPnlAssistOpenStep(ItfMesFrameTask* frame)
 {
     ItfMesFrameAnim* anim;
 
@@ -395,7 +393,7 @@ s32 FUN_003a9400(ItfMesFrameTask* frame)
 }
 
 // FUN_003A9470
-s32 FUN_003a9470(ItfMesFrameTask* frame)
+s32 itfPnlAssistCloseStep(ItfMesFrameTask* frame)
 {
     ItfMesFrameAnim* anim;
 
@@ -413,14 +411,14 @@ s32 FUN_003a9470(ItfMesFrameTask* frame)
 }
 
 // FUN_003A94E0
-s32 FUN_003a94e0(ItfMesFrameTask* frame)
+s32 itfPnlPopupReset(ItfMesFrameTask* frame)
 {
     memset(frame->body, 0, sizeof(ItfMesFrameAnim));
     return 0;
 }
 
 // FUN_003A9510
-s32 FUN_003a9510(ItfMesFrameTask* frame)
+s32 itfPnlPopupOpenStep(ItfMesFrameTask* frame)
 {
     ItfMesFrameAnim* anim;
 
@@ -438,7 +436,7 @@ s32 FUN_003a9510(ItfMesFrameTask* frame)
 }
 
 // FUN_003A9580
-s32 FUN_003a9580(ItfMesFrameTask* frame)
+s32 itfPnlPopupCloseStep(ItfMesFrameTask* frame)
 {
     ItfMesFrameAnim* anim;
 
@@ -456,7 +454,7 @@ s32 FUN_003a9580(ItfMesFrameTask* frame)
 }
 
 // FUN_003A95F0
-s32 FUN_003a95f0(ItfMesFrameTask* frame)
+s32 itfPnlRunResetStep(ItfMesFrameTask* frame)
 {
     if (frame->step[0] != NULL) {
         return frame->step[0](frame);
@@ -465,7 +463,7 @@ s32 FUN_003a95f0(ItfMesFrameTask* frame)
 }
 
 // FUN_003A9630
-s32 FUN_003a9630(ItfMesFrameTask* frame)
+s32 itfPnlRunOpenStep(ItfMesFrameTask* frame)
 {
     if (frame->step[1] != NULL) {
         return frame->step[1](frame);
@@ -474,7 +472,7 @@ s32 FUN_003a9630(ItfMesFrameTask* frame)
 }
 
 // FUN_003A9670
-s32 FUN_003a9670(ItfMesFrameTask* frame)
+s32 itfPnlRunCloseStep(ItfMesFrameTask* frame)
 {
     if (frame->step[2] != NULL) {
         return frame->step[2](frame);
@@ -483,7 +481,7 @@ s32 FUN_003a9670(ItfMesFrameTask* frame)
 }
 
 // FUN_003A96B0
-s32 FUN_003a96b0(ItfMesFrameTask* frame)
+s32 itfPnlRunIdleStep(ItfMesFrameTask* frame)
 {
     if (frame->step[3] != NULL) {
         return frame->step[3](frame);
@@ -492,7 +490,7 @@ s32 FUN_003a96b0(ItfMesFrameTask* frame)
 }
 
 // FUN_003A96F0
-void FUN_003a96f0(ItfMesStrip* strip, s32 x0, s32 y0, s32 x1, s32 y1)
+void itfPnlSetGeomStrips(ItfMesStrip* strip, s32 x0, s32 y0, s32 x1, s32 y1)
 {
     s32 column[4];
     s32 i;
@@ -515,12 +513,12 @@ void FUN_003a96f0(ItfMesStrip* strip, s32 x0, s32 y0, s32 x1, s32 y1)
 }
 
 
-/* measured: FUN_003a9780 nd 176 -> 0 with opt_lifetimes and opt_loop_invariants. */
+/* measured: itfPnlSetGeomGradient1 nd 176 -> 0 with opt_lifetimes and opt_loop_invariants. */
 #pragma push
 #pragma opt_lifetimes on
 #pragma opt_loop_invariants on
 // FUN_003A9780
-void FUN_003a9780(ItfMesPoint* points, s32 x0, s32 y0, s32 x1, s32 y1)
+void itfPnlSetGeomGradient1(ItfMesPoint* points, s32 x0, s32 y0, s32 x1, s32 y1)
 {
     s32 column[4];
     s32 row[4];
@@ -576,12 +574,12 @@ void FUN_003a9780(ItfMesPoint* points, s32 x0, s32 y0, s32 x1, s32 y1)
 }
 #pragma pop
 
-/* measured: FUN_003a9930 nd 147 -> 0 with opt_lifetimes and opt_loop_invariants. */
+/* measured: itfPnlSetGeomGradient2 nd 147 -> 0 with opt_lifetimes and opt_loop_invariants. */
 #pragma push
 #pragma opt_lifetimes on
 #pragma opt_loop_invariants on
 // FUN_003A9930
-void FUN_003a9930(ItfMesPoint* points, s32 x0, s32 y0, s32 x1, s32 y1)
+void itfPnlSetGeomGradient2(ItfMesPoint* points, s32 x0, s32 y0, s32 x1, s32 y1)
 {
     s32 column[4];
     s32 row[4];
@@ -638,7 +636,7 @@ void FUN_003a9930(ItfMesPoint* points, s32 x0, s32 y0, s32 x1, s32 y1)
 #pragma pop
 
 // FUN_003A9AC0
-void FUN_003a9ac0(ItfMesFrameQuad* quad, s32 x0, s32 y0, s32 x1, s32 y1)
+void itfPnlSetGeomQuad(ItfMesFrameQuad* quad, s32 x0, s32 y0, s32 x1, s32 y1)
 {
     // Retail 0x003a9ac0-0x003a9ae4
     quad->corner[0].x = x0;
@@ -652,7 +650,7 @@ void FUN_003a9ac0(ItfMesFrameQuad* quad, s32 x0, s32 y0, s32 x1, s32 y1)
 }
 
 // FUN_003A9AF0
-void FUN_003a9af0(ItfMesFrameBand* band, s32 x0, s32 y0, s32 x1, s32 y1)
+void itfPnlSetGeomBand(ItfMesFrameBand* band, s32 x0, s32 y0, s32 x1, s32 y1)
 {
     ItfMesPoint* point;
     s32 x[3];
@@ -679,7 +677,7 @@ void FUN_003a9af0(ItfMesFrameBand* band, s32 x0, s32 y0, s32 x1, s32 y1)
 }
 
 // FUN_003A9B80
-void FUN_003a9b80(ItfMesFrameTextured* body, s32 x0, s32 y0, s32 x1, s32 y1)
+void itfPnlSetGeomTextured(ItfMesFrameTextured* body, s32 x0, s32 y0, s32 x1, s32 y1)
 {
     ItfMesStrip* strip;
     s32 column[4];
@@ -704,7 +702,7 @@ void FUN_003a9b80(ItfMesFrameTextured* body, s32 x0, s32 y0, s32 x1, s32 y1)
 }
 
 // FUN_003A9C00
-void FUN_003a9c00(ItfMesFrameStrips* body, s32 r, s32 g, s32 b, s32 a)
+void itfPnlSetColorStrips(ItfMesFrameStrips* body, s32 r, s32 g, s32 b, s32 a)
 {
     body->top.r = r;
     body->top.g = g;
@@ -717,7 +715,7 @@ void FUN_003a9c00(ItfMesFrameStrips* body, s32 r, s32 g, s32 b, s32 a)
 }
 
 // FUN_003A9C30
-void FUN_003a9c30(ItfMesFrameGradient1* body, s32 r, s32 g, s32 b, s32 a)
+void itfPnlSetColorGradient1(ItfMesFrameGradient1* body, s32 r, s32 g, s32 b, s32 a)
 {
     ItfMesRgba* color;
 
@@ -730,12 +728,12 @@ void FUN_003a9c30(ItfMesFrameGradient1* body, s32 r, s32 g, s32 b, s32 a)
     color[1].g = g;
     color[1].b = b;
     color[1].a = a;
-    FUN_003b4a90(&color[2], r, g, b, a, FUN_006a1e00, 6);
+    FUN_003b4a90(&color[2], r, g, b, a, sItfPnlGradient1Steps, 6);
 }
 
 
 // FUN_003A9C90
-void FUN_003a9c90(ItfMesFrameGradient2* body, s32 r, s32 g, s32 b, s32 a)
+void itfPnlSetColorGradient2(ItfMesFrameGradient2* body, s32 r, s32 g, s32 b, s32 a)
 {
     ItfMesRgba* color;
 
@@ -748,12 +746,12 @@ void FUN_003a9c90(ItfMesFrameGradient2* body, s32 r, s32 g, s32 b, s32 a)
     color[1].g = g;
     color[1].b = b;
     color[1].a = a;
-    FUN_003b4a90(&color[2], r, g, b, a, FUN_006a1e60, 4);
+    FUN_003b4a90(&color[2], r, g, b, a, sItfPnlGradient2Steps, 4);
 }
 
 
 // FUN_003A9CF0
-void FUN_003a9cf0(ItfMesFrameQuadEdges* body, s32 r, s32 g, s32 b, s32 a)
+void itfPnlSetColorQuadEdges(ItfMesFrameQuadEdges* body, s32 r, s32 g, s32 b, s32 a)
 {
     ItfMesRgba* color;
 
@@ -767,7 +765,7 @@ void FUN_003a9cf0(ItfMesFrameQuadEdges* body, s32 r, s32 g, s32 b, s32 a)
 }
 
 // FUN_003A9D90
-void FUN_003a9d90(ItfMesFrameQuad* body, s32 r, s32 g, s32 b, s32 a)
+void itfPnlSetColorQuad(ItfMesFrameQuad* body, s32 r, s32 g, s32 b, s32 a)
 {
     // Retail 0x003a9d90-0x003a9da4
     body->color.r = r;
@@ -777,7 +775,7 @@ void FUN_003a9d90(ItfMesFrameQuad* body, s32 r, s32 g, s32 b, s32 a)
 }
 
 // FUN_003A9DB0
-void FUN_003a9db0(ItfMesFrameBand* body, s32 r, s32 g, s32 b, s32 a)
+void itfPnlSetColorBand(ItfMesFrameBand* body, s32 r, s32 g, s32 b, s32 a)
 {
     // Retail 0x003a9db0-0x003a9dd4
     body->top.r = r;
@@ -791,7 +789,7 @@ void FUN_003a9db0(ItfMesFrameBand* body, s32 r, s32 g, s32 b, s32 a)
 }
 
 // FUN_003A9DE0
-void FUN_003a9de0(ItfMesFrameTextured* body)
+void itfPnlSetColorTextured(ItfMesFrameTextured* body)
 {
     // Retail 0x003a9de0-0x003a9e10
     body->color[0].r = 0x73;
@@ -805,7 +803,7 @@ void FUN_003a9de0(ItfMesFrameTextured* body)
 }
 
 // FUN_003A9E20
-void FUN_003a9e20(ItfMesFrameTask* frame, s32 mode)
+void itfPnlDrawStrips(ItfMesFrameTask* frame, s32 mode)
 {
     static u8 vertexIndex[3][4] = {{2, 0, 1, 3}, {3, 2, 4, 5}, {4, 6, 7, 5}};
     static u8 vertexUv[3][4] = {{1, 0, 0, 1}, {1, 1, 1, 1}, {1, 0, 0, 1}};
@@ -815,14 +813,14 @@ void FUN_003a9e20(ItfMesFrameTask* frame, s32 mode)
 
     body = frame->body;
     color = &body->top;
-    body->bottom.a = frame->inner[3];
+    body->bottom.a = frame->rgba[3];
     for (i = 0; i < 3; i++) {
         FUN_003b4b40(body, color, vertexIndex[i], vertexUv[i], frame->color, mode);
     }
 }
 
 // FUN_003A9ED0
-void FUN_003a9ed0(ItfMesFrameTask* frame, s32 mode)
+void itfPnlDrawGradient1(ItfMesFrameTask* frame, s32 mode)
 {
     static u8 gridIndex[3][8] = {{0, 1, 4, 5, 8, 9, 0xc, 0xd}, {1, 2, 5, 6, 9, 0xa, 0xd, 0xe}, {2, 3, 6, 7, 0xa, 0xb, 0xe, 0xf}};
     static u8 gridUv[3][8] = {{0, 0, 0, 1, 0, 1, 0, 0}, {0, 0, 1, 1, 1, 1, 0, 0}, {0, 0, 1, 0, 1, 0, 0, 0}};
@@ -836,7 +834,7 @@ void FUN_003a9ed0(ItfMesFrameTask* frame, s32 mode)
     s32 j;
     s32 k;
 
-    alpha = frame->inner[3];
+    alpha = frame->rgba[3];
     body = frame->body;
     color = body->color;
     step = color + 1;
@@ -854,7 +852,7 @@ void FUN_003a9ed0(ItfMesFrameTask* frame, s32 mode)
 }
 
 // FUN_003AA000
-void FUN_003aa000(ItfMesFrameTask* frame, s32 mode)
+void itfPnlDrawGradient2(ItfMesFrameTask* frame, s32 mode)
 {
     static u8 gridIndex[3][8] = {{0, 1, 4, 5, 8, 9, 0xc, 0xd}, {1, 2, 5, 6, 9, 0xa, 0xd, 0xe}, {2, 3, 6, 7, 0xa, 0xb, 0xe, 0xf}};
     static u8 gridUv[3][8] = {{0, 0, 0, 1, 0, 1, 0, 0}, {0, 0, 1, 1, 1, 1, 0, 0}, {0, 0, 1, 0, 1, 0, 0, 0}};
@@ -868,7 +866,7 @@ void FUN_003aa000(ItfMesFrameTask* frame, s32 mode)
     s32 j;
     s32 k;
 
-    alpha = frame->inner[3];
+    alpha = frame->rgba[3];
     body = frame->body;
     color = body->color;
     step = color + 1;
@@ -888,7 +886,7 @@ void FUN_003aa000(ItfMesFrameTask* frame, s32 mode)
 /* opt_loop_invariants on: measured nd 235 -> 216, object 328/336 -> 328/336. */
 #pragma opt_loop_invariants on
 // FUN_003AA130
-void FUN_003aa130(ItfMesFrameTask* frame, s32 mode)
+void itfPnlDrawQuadEdges(ItfMesFrameTask* frame, s32 mode)
 {
     static u8 insetIndex[3][5] = {{0, 1, 2, 3, 0}, {4, 5, 6, 7, 4}, {8, 9, 0xa, 0xb, 8}};
     static u8 insetUv[3][5] = {{3, 3, 3, 3, 3}, {2, 2, 2, 2, 2}, {3, 3, 3, 3, 3}};
@@ -918,32 +916,34 @@ void FUN_003aa130(ItfMesFrameTask* frame, s32 mode)
 #pragma opt_loop_invariants reset
 
 // FUN_003AA280
-void FUN_003aa280(ItfMesFrameTask* frame, s32 mode)
+void itfPnlDrawQuad(ItfMesFrameTask* frame, s32 mode)
 {
     ItfMesFrameQuad* body;
     ItfMesRgba* color;
 
     body = frame->body;
     color = &body->color;
-    color->a = frame->inner[3];
+    color->a = frame->rgba[3];
     FUN_003b4b40(body, color, gp0xffffa7e0, gp0xffffb934, frame->color, mode);
 }
 
 // FUN_003AA2D0
-void FUN_003aa2d0(ItfMesFrameTask* frame, u32 mode)
+void itfPnlDrawBand(ItfMesFrameTask* frame, u32 mode)
 {
     ItfMesFrameBand* body;
     ItfMesRgba* color;
 
     body = frame->body;
     color = &body->top;
-    body->bottom.a = frame->inner[3];
+    body->bottom.a = frame->rgba[3];
     body = frame->body;
     FUN_003b4ed0(mode, 2, 0);
     FUN_003b4eb0(body, color, &gp0xffffa7e8, &gp0xffffa7f0, 6, frame->color, mode);
     FUN_003b4ed0(mode, 0, 0);
 }
 
+/* Draw hook of frame kind 6 (default message window): two shaded side bars (FUN_003b4d10, three fan quads each)
+ * and seven textured pieces through FUN_003b4e90, an empty function in retail, so only the bars are drawn. */
 // FUN_003AA370
 void FUN_003aa370(ItfMesFrameTask* frame, s32 mode)
 {
@@ -958,13 +958,13 @@ void FUN_003aa370(ItfMesFrameTask* frame, s32 mode)
     s32 alpha;
 
     body = frame->body;
-    tint[0].a = frame->inner[3] * 0x39 / 128;
+    tint[0].a = frame->rgba[3] * 0x39 / 128;
     bounds[0] = frame->rect[0];
     bounds[1] = frame->rect[1];
     bounds[2] = frame->rect[2];
     bounds[3] = frame->rect[3];
     FUN_003b4d10(bounds, &tint[0], frame->color, 0x490, mode);
-    tint[1].a = frame->inner[3] * 0x26 / 128;
+    tint[1].a = frame->rgba[3] * 0x26 / 128;
     bounds[0] = frame->rect[0] + 0x720;
     bounds[1] = frame->rect[1];
     bounds[2] = bounds[0] + 0x10c0;
@@ -974,11 +974,11 @@ void FUN_003aa370(ItfMesFrameTask* frame, s32 mode)
     bounds[1] = frame->rect[1] + 0x48;
     bounds[2] = bounds[0] + 0xc80;
     bounds[3] = frame->rect[3];
-    FUN_003b4e90(bounds, panelUv, frame->inner, frame->color, body->texture, 0, mode);
+    FUN_003b4e90(bounds, panelUv, frame->rgba, frame->color, body->texture, 0, mode);
     if (frame->travel > 0 && frame->textY != frame->rect[1]) {
         alpha = 0x80 - (((frame->textY - frame->rect[1]) << 7) / frame->travel);
     } else {
-        alpha = frame->inner[3];
+        alpha = frame->rgba[3];
     }
     tint[3].a = alpha;
     bounds[0] = frame->rect[2] - 0xb40;
@@ -986,7 +986,7 @@ void FUN_003aa370(ItfMesFrameTask* frame, s32 mode)
     bounds[2] = bounds[0] + 0xc80;
     bounds[3] = frame->rect[3] - 0x48;
     FUN_003b4e90(bounds, panelUvFlipped, &tint[3], frame->color, body->texture, 0, mode);
-    tint[2].a = frame->inner[3] * 0x46 / 128;
+    tint[2].a = frame->rgba[3] * 0x46 / 128;
     bounds[0] = frame->rect[0] - 0x140;
     bounds[1] = frame->rect[1] - 0xb8;
     bounds[2] = bounds[0] + 0x1b80;
@@ -996,34 +996,34 @@ void FUN_003aa370(ItfMesFrameTask* frame, s32 mode)
     bounds[1] = frame->rect[1] - 0x10;
     bounds[2] = bounds[0] + 0x710;
     bounds[3] = bounds[1] + 0x10;
-    FUN_003b4e90(bounds, barUvFlipped, frame->inner, frame->color, body->texture, 0, mode);
+    FUN_003b4e90(bounds, barUvFlipped, frame->rgba, frame->color, body->texture, 0, mode);
     bounds[0] = bounds[2];
     bounds[2] += 0x1040;
-    FUN_003b4e90(bounds, capUv, frame->inner, frame->color, body->texture, 0, mode);
+    FUN_003b4e90(bounds, capUv, frame->rgba, frame->color, body->texture, 0, mode);
     bounds[0] = frame->rect[0] + 0x1020;
     bounds[1] = frame->rect[3] - 0x10;
     bounds[2] = bounds[0] + 0x710;
     bounds[3] = bounds[1] + 0x10;
-    FUN_003b4e90(bounds, barUv, frame->inner, frame->color, body->texture, 0, mode);
+    FUN_003b4e90(bounds, barUv, frame->rgba, frame->color, body->texture, 0, mode);
     bounds[2] = bounds[0];
     bounds[0] -= 0x1220;
-    FUN_003b4e90(bounds, capUv, frame->inner, frame->color, body->texture, 0, mode);
+    FUN_003b4e90(bounds, capUv, frame->rgba, frame->color, body->texture, 0, mode);
 }
 
 /* The eight sprite positions are a local initialiser; retail copies them from a rodata image. */
 // FUN_003AA720
-void FUN_003aa720(ItfMesWindowOwner* owner)
+void itfPnlDrawDialog(ItfMesFrameTask* frame)
 {
   s32 top;
-  ItfMesFrame* frame = owner->frame;
+  ItfMesFrameAnim* anim = frame->body;
   u32 rgba;
   MaestroRenderNode* sprite;
   u32 transparency;
   u8 alpha;
   s16 corners[16] = {20, 325, 20, 423, 367, 325, 367, 423, 20, 347, 20, 385, 610, 347, 610, 385};
 
-  rgba = frame->rgba;
-  top = frame->y - 5;
+  rgba = anim->alpha;
+  top = anim->slide - 5;
   sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0);
   sprite->x = (float)(int)corners[0];
   sprite->y = (float)(top + corners[1]);
@@ -1084,8 +1084,10 @@ void FUN_003aa720(ItfMesWindowOwner* owner)
   campD8SubmitSprite(sprite);
 }
 
+/* Draw hook of frame kind 11 (choice frame of the dialog window): eight corner / edge sprite pairs and a sliding
+ * sprite, all with the frame's fade alpha. */
 // FUN_003AAAE0
-void FUN_003aaae0(ItfMesFrameTask *frame)
+void itfPnlDrawDialogChoice(ItfMesFrameTask *frame)
 {
   short x0;
   short y0;
@@ -1256,7 +1258,7 @@ void FUN_003aaae0(ItfMesFrameTask *frame)
 }
 
 // FUN_003AB2A0
-void FUN_003ab2a0(ItfMesFrameTask* frame, s32 slide)
+void itfPnlSetAssistSlot(ItfMesFrameTask* frame, s32 assistSlot)
 {
     if (frame == NULL) {
         K_Assert("itfPanel.c", 0x80b);
@@ -1264,13 +1266,13 @@ void FUN_003ab2a0(ItfMesFrameTask* frame, s32 slide)
     if (frame->kind != 12) {
         K_Assert("itfPanel.c", 0x80c);
     }
-    ((ItfMesFrameAnim*)frame->body)->slide = slide;
+    ((ItfMesFrameAnim*)frame->body)->slide = assistSlot;
 }
 
 /* Kind 12 (assist window) frame draw. The frame body is an ItfMesFrameAnim whose `slide` carries the assist manager slot
- * (FUN_003ab2a0): the open/close animation draws the same two sprites with timeline-driven fades, scales and a sine arc. */
+ * (itfPnlSetAssistSlot): the open/close animation draws the same two sprites with timeline-driven fades, scales and a sine arc. */
 // FUN_003AB320
-void FUN_003ab320(ItfMesFrameTask* frame)
+void itfPnlDrawAssist(ItfMesFrameTask* frame)
 {
     ItfMesFrameAnim* anim;
     s32 alpha;
@@ -1330,11 +1332,11 @@ void FUN_003ab320(ItfMesFrameTask* frame)
 }
 
 
-/* measured: FUN_003abb10 opt_lifetimes on, with the declaration order below: nd 39 -> 0 (the local `sprite` takes several unrelated sprites, so its live ranges split into separate webs, numbered after the shared temporaries as in retail). Levers kept from the earlier probes: `anim` is initialised at its declaration (the body pointer is loaded before the two triangle copies); the sliding sprite's offset shares `offset` with the triangle offsets (a single-use `slide` is sunk behind the campD8MakeSprite call). */
+/* measured: itfPnlDrawPopup opt_lifetimes on, with the declaration order below: nd 39 -> 0 (the local `sprite` takes several unrelated sprites, so its live ranges split into separate webs, numbered after the shared temporaries as in retail). Levers kept from the earlier probes: `anim` is initialised at its declaration (the body pointer is loaded before the two triangle copies); the sliding sprite's offset shares `offset` with the triangle offsets (a single-use `slide` is sunk behind the campD8MakeSprite call). */
 #pragma push
 #pragma opt_lifetimes on
 // FUN_003ABB10
-void FUN_003abb10(ItfMesFrameTask* frame)
+void itfPnlDrawPopup(ItfMesFrameTask* frame)
 {
     ItfMesFrameAnim* anim = frame->body;
     ItfMesVec2 leftTriangle[3] = {{0.0f, 0.0f}, {0.0f, 180.0f}, {321.0f, 0.0f}};
@@ -1387,8 +1389,8 @@ void FUN_003abb10(ItfMesFrameTask* frame)
         campD8SetSprite(sprite, 1);
         campD8SubmitSprite(sprite);
         offset = ((0xff - alpha) * -0x141) / 255;
-        FUN_003a87d0(offset, 0, 0.0f, leftTriangle, 3, 0x1b2d38ff, 0);
-        FUN_003a87d0(-offset, 0, 0.0f, rightTriangle, 3, 0x1b2d38ff, 0);
+        itfPnlDrawTriangleStrip(offset, 0, 0.0f, leftTriangle, 3, 0x1b2d38ff, 0);
+        itfPnlDrawTriangleStrip(-offset, 0, 0.0f, rightTriangle, 3, 0x1b2d38ff, 0);
         break;
     case 2:
         sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0x2a);
@@ -1421,8 +1423,8 @@ void FUN_003abb10(ItfMesFrameTask* frame)
         sprite->alphaLoss = transparency;
         campD8SetSprite(sprite, 1);
         campD8SubmitSprite(sprite);
-        FUN_003a87d0(0, 0, 0.0f, leftTriangle, 3, 0x1b2d38ff, 0);
-        FUN_003a87d0(0, 0, 0.0f, rightTriangle, 3, 0x1b2d38ff, 0);
+        itfPnlDrawTriangleStrip(0, 0, 0.0f, leftTriangle, 3, 0x1b2d38ff, 0);
+        itfPnlDrawTriangleStrip(0, 0, 0.0f, rightTriangle, 3, 0x1b2d38ff, 0);
         break;
     case 3:
         sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0x2a);
@@ -1456,19 +1458,21 @@ void FUN_003abb10(ItfMesFrameTask* frame)
         campD8SetSprite(sprite, 1);
         campD8SubmitSprite(sprite);
         offset = ((0xff - alpha) * -0xb4) / 255;
-        FUN_003a87d0(0, offset, 0.0f, leftTriangle, 3, 0x1b2d38ff, 0);
-        FUN_003a87d0(0, -offset, 0.0f, rightTriangle, 3, 0x1b2d38ff, 0);
+        itfPnlDrawTriangleStrip(0, offset, 0.0f, leftTriangle, 3, 0x1b2d38ff, 0);
+        itfPnlDrawTriangleStrip(0, -offset, 0.0f, rightTriangle, 3, 0x1b2d38ff, 0);
         break;
     }
 }
 #pragma pop
 
 // FUN_003AC230
-void FUN_003ac230(void)
+void itfPnlDrawNone(void)
 {
 }
 
 
+/* Draw hook of frame kind 7 (label frame): three textured tiles across the rectangle through FUN_003b4e90 /
+ * FUN_003b4ea0, both empty in retail, so it draws nothing. */
 // FUN_003AC240
 void FUN_003ac240(ItfMesFrameTask *frame, s32 mode)
 {
@@ -1486,24 +1490,26 @@ void FUN_003ac240(ItfMesFrameTask *frame, s32 mode)
   bounds[1] = frame->rect[1];
   bounds[2] = upper;
   bounds[3] = frame->rect[3];
-  FUN_003b4e90(bounds, tileUv, frame->inner,
+  FUN_003b4e90(bounds, tileUv, frame->rgba,
                frame->color, panel->texture, 0, mode);
 
   bounds[0] = upper;
   bounds[1] = frame->rect[1];
   bounds[2] = lower;
   bounds[3] = frame->rect[3];
-  FUN_003b4ea0(bounds, edgeUv, frame->inner,
+  FUN_003b4ea0(bounds, edgeUv, frame->rgba,
                frame->color, 0, mode);
 
   bounds[0] = frame->rect[2];
   bounds[1] = frame->rect[1];
   bounds[2] = lower;
   bounds[3] = frame->rect[3];
-  FUN_003b4ea0(bounds, tileUv, frame->inner,
+  FUN_003b4ea0(bounds, tileUv, frame->rgba,
                frame->color, 0, mode);
 }
 
+/* Draw hook of frame kind 8: three fan quads (FUN_003b4b40) then the textured panel in one piece or in three
+ * pieces for tall frames; the panel calls FUN_003b4e90, which is empty in retail. */
 // FUN_003AC350
 void FUN_003ac350(ItfMesFrameTask* frame, s32 mode)
 {
@@ -1524,7 +1530,7 @@ void FUN_003ac350(ItfMesFrameTask* frame, s32 mode)
     body = frame->body;
     strip = body->strip;
     color = body->color;
-    body->color[1].a = (frame->inner[3] << 5) >> 7;
+    body->color[1].a = (frame->rgba[3] << 5) >> 7;
     for (i = 0; i < 3; i++) {
         FUN_003b4b40(strip, color, vertexIndex[i], vertexUv[i], frame->color, mode);
     }
@@ -1535,15 +1541,15 @@ void FUN_003ac350(ItfMesFrameTask* frame, s32 mode)
         bounds[1] = frame->rect[1];
         bounds[2] = frame->rect[2];
         bounds[3] = upper;
-        FUN_003b4e90(bounds, textureTop, frame->inner, frame->color, body->texture, 0, mode);
+        FUN_003b4e90(bounds, textureTop, frame->rgba, frame->color, body->texture, 0, mode);
         bounds[1] = upper;
         bounds[3] = lower;
-        FUN_003b4e90(bounds, textureSeam, frame->inner, frame->color, body->texture, 0, mode);
+        FUN_003b4e90(bounds, textureSeam, frame->rgba, frame->color, body->texture, 0, mode);
         bounds[1] = lower;
         bounds[3] = frame->rect[3];
-        FUN_003b4e90(bounds, textureBottom, frame->inner, frame->color, body->texture, 0, mode);
+        FUN_003b4e90(bounds, textureBottom, frame->rgba, frame->color, body->texture, 0, mode);
     } else {
-        FUN_003b4e90(frame->rect, textureWhole, frame->inner, frame->color, body->texture, 0, mode);
+        FUN_003b4e90(frame->rect, textureWhole, frame->rgba, frame->color, body->texture, 0, mode);
     }
 }
 
@@ -1555,7 +1561,7 @@ void FUN_003ac500(ItfMesFrameTask *frame, s32 mode)
   int alpha;
   s32 rect[4];
 
-  alphaScaled = frame->inner[3] * 0x67;
+  alphaScaled = frame->rgba[3] * 0x67;
   alpha = alphaScaled >> 7;
   if (alphaScaled < 0) {
     alphaScaled = alphaScaled + 0x7f;
@@ -1573,52 +1579,52 @@ void FUN_003ac500(ItfMesFrameTask *frame, s32 mode)
 }
 
 // FUN_003AC590
-void FUN_003ac590(s32 mode)
+void itfPnlNoop003ac590(s32 mode)
 {
   return;
 }
 
 // FUN_003AC5A0
-s32 FUN_003ac5a0(u32 arg, ItfMesCmdCtx* ctx)
+s32 itfMesCmdSetPalette(u32 arg, ItfMesCmdCtx* ctx)
 {
-    ctx->slot[1] = itfMesCmdArg(itfMesCmdData(ctx));
+    ctx->palette = itfMesCmdArg(itfMesCmdData(ctx));
     return 0;
 }
 
 // FUN_003AC600
-s32 FUN_003ac600(u32 arg, ItfMesCmdCtx* ctx)
+s32 itfMesCmdInsertVariable(u32 arg, ItfMesCmdCtx* ctx)
 {
     u16 index;
 
     index = itfMesCmdArg(itfMesCmdData(ctx));
     if (gFrFontTextSlots[index] != 0) {
-        FUN_003b22a0(ctx);
-        FUN_003b1d90(index & 0xff, ctx);
+        frFontFlushPendingLayout(ctx);
+        frFontLayoutSlotText(index & 0xff, ctx);
     }
     return 0;
 }
 
 // FUN_003AC6C0
-s32 FUN_003ac6c0(u32 arg, ItfMesCmdCtx* ctx)
+s32 itfMesCmdEndMessage(u32 arg, ItfMesCmdCtx* ctx)
 {
     gFrFontStateFlags = gFrFontStateFlags | 1;
     return 1;
 }
 
 // FUN_003AC6E0
-s32 FUN_003ac6e0(u32 arg, ItfMesCmdCtx* ctx)
+s32 itfMesCmdNoop05(u32 arg, ItfMesCmdCtx* ctx)
 {
     return 0;
 }
 
 // FUN_003AC6F0
-s32 FUN_003ac6f0(u32 arg, ItfMesCmdCtx* ctx)
+s32 itfMesCmdSetFontSlot(u32 arg, ItfMesCmdCtx* ctx)
 {
     u8* data;
     u8 low;
     u8 high;
 
-    data = (u8*)(ctx->pos + (s32)ctx->stream); /* addu order: typed pos + stream and stream + pos both nd 1. */
+    data = (u8*)(ctx->text + (s32)ctx->cursor); /* addu order: text + cursor and cursor + text both nd 1 with the declared types. */
     low = data[0] - 1;
     high = data[1];
     if (high == 0xff) {
@@ -1626,18 +1632,18 @@ s32 FUN_003ac6f0(u32 arg, ItfMesCmdCtx* ctx)
     } else {
         high = high - 1;
     }
-    ctx->slot[0] = high << 8 | low;
+    ctx->fontSlot = high << 8 | low;
     return 0;
 }
 
 // FUN_003AC750
-s32 FUN_003ac750(u32 arg, ItfMesCmdCtx* ctx)
+s32 itfMesCmdSetRevealSpeed(u32 arg, ItfMesCmdCtx* ctx)
 {
     u8* data;
     u8 low;
     u8 high;
 
-    data = (u8*)(ctx->pos + (s32)ctx->stream); /* addu order: typed pos + stream and stream + pos both nd 1. */
+    data = (u8*)(ctx->text + (s32)ctx->cursor); /* addu order: text + cursor and cursor + text both nd 1 with the declared types. */
     low = data[0] - 1;
     high = data[1];
     if (high == 0xff) {
@@ -1645,24 +1651,24 @@ s32 FUN_003ac750(u32 arg, ItfMesCmdCtx* ctx)
     } else {
         high = high - 1;
     }
-    ctx->slot[3] = high << 8 | low;
+    ctx->revealSpeed = high << 8 | low;
     return 0;
 }
 
 // FUN_003AC7B0
-s32 FUN_003ac7b0(u32 arg, ItfMesCmdCtx* ctx)
+s32 itfMesCmdNoop08(u32 arg, ItfMesCmdCtx* ctx)
 {
     return 0;
 }
 
 // FUN_003AC7C0
-s32 FUN_003ac7c0(u32 arg, ItfMesCmdCtx* ctx)
+s32 itfMesCmdSetGlyphEffect(u32 arg, ItfMesCmdCtx* ctx)
 {
     u8* data;
     u8 low;
     u8 high;
 
-    data = (u8*)(ctx->pos + (s32)ctx->stream); /* addu order: typed pos + stream and stream + pos both nd 1. */
+    data = (u8*)(ctx->text + (s32)ctx->cursor); /* addu order: text + cursor and cursor + text both nd 1 with the declared types. */
     low = data[0] - 1;
     high = data[1];
     if (high == 0xff) {
@@ -1670,38 +1676,40 @@ s32 FUN_003ac7c0(u32 arg, ItfMesCmdCtx* ctx)
     } else {
         high = high - 1;
     }
-    ctx->slot[2] = high << 8 | low;
+    ctx->effect = high << 8 | low;
     return 0;
 }
 
 // FUN_003AC820
-s32 FUN_003ac820(u32 arg, ItfMesCmdCtx* ctx)
+s32 itfMesCmdInsertHeroFamilyName(u32 arg, ItfMesCmdCtx* ctx)
 {
     char text[8];
     const char* name;
 
     name = datPersonaGetFamilyName(PC_HERO);
     sprintf(text, "%s", name);
-    FUN_003b22a0(ctx);
-    FUN_003b2020(text, ctx);
+    frFontFlushPendingLayout(ctx);
+    frFontLayoutText(text, ctx);
     return 0;
 }
 
 // FUN_003AC890
-s32 FUN_003ac890(u32 arg, ItfMesCmdCtx* ctx)
+s32 itfMesCmdInsertHeroGivenName(u32 arg, ItfMesCmdCtx* ctx)
 {
     char text[8];
     const char* name;
 
     name = datPersonaGetGivenName(PC_HERO);
     sprintf(text, "%s", name);
-    FUN_003b22a0(ctx);
-    FUN_003b2020(text, ctx);
+    frFontFlushPendingLayout(ctx);
+    frFontLayoutText(text, ctx);
     return 0;
 }
 
+/* Message tag 0x0c: inserts the hero's full name: given name, a wide space and the family name, or the family name
+ * alone when datGetScenarioMode() is non-zero. */
 // FUN_003AC900
-s32 FUN_003ac900(u32 arg, ItfMesCmdCtx* ctx)
+s32 itfMesCmdInsertHeroFullName(u32 arg, ItfMesCmdCtx* ctx)
 {
     s32 flag;
     const char* name;
@@ -1711,35 +1719,35 @@ s32 FUN_003ac900(u32 arg, ItfMesCmdCtx* ctx)
     if (flag == 0) {
         name = datPersonaGetGivenName(PC_HERO);
         sprintf(text, "%s", name);
-        FUN_003b22a0(ctx);
-        FUN_003b2020(text, ctx);
+        frFontFlushPendingLayout(ctx);
+        frFontLayoutText(text, ctx);
         text[0] = 0x83;
         text[1] = 0xf7;
         text[2] = 0;
-        FUN_003b22a0(ctx);
-        FUN_003b2020(text, ctx);
+        frFontFlushPendingLayout(ctx);
+        frFontLayoutText(text, ctx);
         name = datPersonaGetFamilyName(PC_HERO);
         sprintf(text, "%s", name);
-        FUN_003b22a0(ctx);
-        FUN_003b2020(text, ctx);
+        frFontFlushPendingLayout(ctx);
+        frFontLayoutText(text, ctx);
     } else {
         name = datPersonaGetFamilyName(PC_HERO);
         sprintf(text, "%s", name);
-        FUN_003b22a0(ctx);
-        FUN_003b2020(text, ctx);
+        frFontFlushPendingLayout(ctx);
+        frFontLayoutText(text, ctx);
     }
     return 0;
 }
 
 // FUN_003ACA30
-s32 FUN_003aca30(u32 arg, ItfMesCmdCtx* ctx)
+s32 itfMesCmdNoop0d(u32 arg, ItfMesCmdCtx* ctx)
 {
     // Retail 0x003aca30-0x003aca38
     return 0;
 }
 
 // FUN_003ACA40
-s32 FUN_003aca40(u32 arg, ItfMesCmdCtx* ctx)
+s32 itfMesCmdNoop0e(u32 arg, ItfMesCmdCtx* ctx)
 {
     // Retail 0x003aca40-0x003aca48
     return 0;
@@ -1749,13 +1757,13 @@ s32 FUN_003aca40(u32 arg, ItfMesCmdCtx* ctx)
 s32 FUN_003aca50(u32 arg, ItfMesCmdCtx* ctx)
 {
     if ((gFrFontGlyphFlags & 4) == 0) {
-        FUN_003b2400(ctx);
+        frFontContextNewLine(ctx);
     }
     return 0;
 }
 
 // FUN_003ACA90
-s32 FUN_003aca90(u32 arg, ItfMesCmdCtx* ctx)
+s32 itfMesCmdHideLabel(u32 arg, ItfMesCmdCtx* ctx)
 {
     gFrFontStateFlags = gFrFontStateFlags | 2;
     return 0;
@@ -1771,7 +1779,7 @@ u32 FUN_003acab0(u32 arg, ItfMesCmdCtx* ctx)
         result = 1;
     } else {
         if ((gFrFontGlyphFlags & 0x20) != 0) {
-            FUN_003b2400(ctx);
+            frFontContextNewLine(ctx);
         }
         result = 0;
     }
@@ -1783,8 +1791,8 @@ s32 FUN_003acb10(u32 arg, ItfMesCmdCtx* ctx)
 {
     u8* data;
 
-    ctx->slot[3] = itfMesCmdArg(itfMesCmdData(ctx));
-    data = ctx->stream + ctx->pos;
+    ctx->revealSpeed = itfMesCmdArg(itfMesCmdData(ctx));
+    data = ctx->cursor + ctx->text;
     ctx->extra = itfMesCmdArg(data + 2);
     return 0;
 }
@@ -1813,8 +1821,8 @@ s32 itfMesCmdPlayEventVoice(u32 unused, ItfMesCmdCtx *ctx)
     char path[64];
 
     eventId = itfMesReadBiasedArg(itfMesCmdData(ctx), 0);
-    sceneId = itfMesReadBiasedArg(ctx->stream + ctx->pos, 2);
-    lineId = itfMesReadBiasedArg(ctx->stream + ctx->pos, 4);
+    sceneId = itfMesReadBiasedArg(ctx->cursor + ctx->text, 2);
+    lineId = itfMesReadBiasedArg(ctx->cursor + ctx->text, 4);
     if (datGetFlag(FLG_OPT_VOICE) == 0) {
         return 0;
     }
@@ -1831,7 +1839,7 @@ s32 itfMesCmdPlayEventVoice(u32 unused, ItfMesCmdCtx *ctx)
 #pragma pop
 
 // FUN_003ACDA0
-s32 FUN_003acda0(u32 arg, ItfMesCmdCtx* ctx)
+s32 itfMesCmdPlayVoice(u32 arg, ItfMesCmdCtx* ctx)
 {
     u32 packed;
 
@@ -1846,17 +1854,17 @@ s32 FUN_003acda0(u32 arg, ItfMesCmdCtx* ctx)
     return 0;
 }
 
-/* measured: FUN_003ace60 nd 130 -> 0 with independent argument decodes. */
+/* measured: itfMesCmdPlayVoiceBank nd 130 -> 0 with independent argument decodes. */
 #pragma push
 #pragma opt_common_subs off
 // FUN_003ACE60
-u32 FUN_003ace60(u32 unused, ItfMesCmdCtx *ctx)
+u32 itfMesCmdPlayVoiceBank(u32 unused, ItfMesCmdCtx *ctx)
 {
     u32 first;
     u32 second;
 
     first = itfMesReadBiasedArg(itfMesCmdData(ctx), 0);
-    second = itfMesReadBiasedArg(ctx->stream + ctx->pos, 2);
+    second = itfMesReadBiasedArg(ctx->cursor + ctx->text, 2);
 
     if (datGetFlag(FLG_OPT_VOICE) == 0) {
         return 0;
@@ -1891,7 +1899,7 @@ u32 FUN_003ad030(u32 unused, ItfMesCmdCtx *ctx)
     u32 second;
 
     first = itfMesReadBiasedArg(itfMesCmdData(ctx), 0);
-    second = itfMesReadBiasedArg(ctx->stream + ctx->pos, 2);
+    second = itfMesReadBiasedArg(ctx->cursor + ctx->text, 2);
 
     if (datGetFlag(FLG_OPT_VOICE) == 0) {
         return 0;
@@ -1902,7 +1910,7 @@ u32 FUN_003ad030(u32 unused, ItfMesCmdCtx *ctx)
 #pragma pop
 
 // FUN_003AD130
-s32 FUN_003ad130(u32 value, ItfMesCmdCtx* ctx)
+s32 itfMesCmdWaitFrames(u32 value, ItfMesCmdCtx* ctx)
 {
     // Retail 0x003ad130-0x003ad1ac
     if (ctx->target->commandPending != 0) {
@@ -1940,7 +1948,7 @@ s32 FUN_003ad2a0(u32 arg, ItfMesCmdCtx* ctx)
     u8* data;
 
     gp0xffffb938 = itfMesCmdArg(itfMesCmdData(ctx));
-    data = ctx->stream + ctx->pos;
+    data = ctx->cursor + ctx->text;
     gp0xffffb93c = itfMesCmdArg(data + 2);
     gFrFontStateFlags = gFrFontStateFlags | 8;
     return 0;
@@ -1966,19 +1974,19 @@ s32 FUN_003ad380(u32 arg, ItfMesCmdCtx* ctx)
 }
 
 // FUN_003AD400
-u32 FUN_003ad400(u32 nameId, u32 variant, u32 unused, ItfMesCmdCtx* ctx)
+u32 itfMesInsertItemWithIcon(u32 itemId, u32 rank, u32 unused, ItfMesCmdCtx* ctx)
 {
     s32 icon = 0;
     s32 shift = 0;
-    u8 saved = ctx->slot[1];
+    u8 saved = ctx->palette;
     const DatWeaponRecord* weapon;
     u32 flags;
     char prefix[8];  // Glyph prefix buffer, as in FUN_003ad640.
 
-    ctx->slot[1] = 3;
-    switch (datGetItemCategory(nameId)) {
+    ctx->palette = 3;
+    switch (datGetItemCategory(itemId)) {
     case 0:
-        weapon = datGetWeaponRecord(nameId);
+        weapon = datGetWeaponRecord(itemId);
         flags = weapon->type;
         if (flags & 0xFF00) {
             shift = 8;
@@ -2018,11 +2026,11 @@ u32 FUN_003ad400(u32 nameId, u32 variant, u32 unused, ItfMesCmdCtx* ctx)
     prefix[0] = 0x83;
     prefix[1] = icon + 0xC8;
     prefix[2] = '\0';
-    FUN_003b22a0(ctx);
-    FUN_003b2020(prefix, ctx);
-    FUN_003b22a0(ctx);
-    FUN_003b2020(datGetItemName(nameId, variant), ctx);
-    ctx->slot[1] = saved;
+    frFontFlushPendingLayout(ctx);
+    frFontLayoutText(prefix, ctx);
+    frFontFlushPendingLayout(ctx);
+    frFontLayoutText(datGetItemName(itemId, rank), ctx);
+    ctx->palette = saved;
     return 0;
 }
 
@@ -2036,16 +2044,16 @@ u32 FUN_003ad640(u32 arg, ItfMesCmdCtx* ctx)
 
     index = itfMesCmdArg(itfMesCmdData(ctx));
     if (gFrFontTextSlots[index] != 0) {
-        saved = ctx->slot[1];
-        ctx->slot[1] = 3;
+        saved = ctx->palette;
+        ctx->palette = 3;
         msg[0] = 0x83;
         msg[1] = 0xd5;
         msg[2] = 0;
-        FUN_003b22a0(ctx);
-        FUN_003b2020(msg, ctx);
-        FUN_003b22a0(ctx);
-        FUN_003b1d90(index & 0xff, ctx);
-        ctx->slot[1] = saved;
+        frFontFlushPendingLayout(ctx);
+        frFontLayoutText(msg, ctx);
+        frFontFlushPendingLayout(ctx);
+        frFontLayoutSlotText(index & 0xff, ctx);
+        ctx->palette = saved;
     }
     return 0;
 }
@@ -2065,7 +2073,7 @@ s32 FUN_003ad740(u32 owner, ItfMesCmdCtx* ctx)
     const u32* nameEntry;
 
     variantIndex = itfMesReadBiasedArg(itfMesCmdData(ctx), 0);
-    nameIndex = itfMesReadBiasedArg(ctx->stream + ctx->pos, 2);
+    nameIndex = itfMesReadBiasedArg(ctx->cursor + ctx->text, 2);
     name = 0;
     variant = 0;
     variantEntry = gFrFontTextSlots[variantIndex];
@@ -2076,7 +2084,7 @@ s32 FUN_003ad740(u32 owner, ItfMesCmdCtx* ctx)
     if (nameEntry != NULL) {
         name = *nameEntry;
     }
-    FUN_003ad400(name, variant, owner, ctx);
+    itfMesInsertItemWithIcon(name, variant, owner, ctx);
     return 0;
 }
 #pragma pop
@@ -2089,11 +2097,11 @@ s32 FUN_003ad860(u32 arg, ItfMesCmdCtx* ctx)
 
     index = itfMesCmdArg(itfMesCmdData(ctx));
     if (gFrFontTextSlots[index] != 0) {
-        saved = ctx->slot[1];
-        ctx->slot[1] = 3;
-        FUN_003b22a0(ctx);
-        FUN_003b1d90(index & 0xff, ctx);
-        ctx->slot[1] = saved;
+        saved = ctx->palette;
+        ctx->palette = 3;
+        frFontFlushPendingLayout(ctx);
+        frFontLayoutSlotText(index & 0xff, ctx);
+        ctx->palette = saved;
     }
     return 0;
 }
@@ -2106,16 +2114,18 @@ s32 FUN_003ad930(u32 arg, ItfMesCmdCtx* ctx)
 
     index = itfMesCmdArg(itfMesCmdData(ctx));
     if (gFrFontTextSlots[index] != 0) {
-        saved = ctx->slot[1];
-        ctx->slot[1] = 3;
-        FUN_003b22a0(ctx);
-        FUN_003b1d90(index & 0xff, ctx);
-        ctx->slot[1] = saved;
+        saved = ctx->palette;
+        ctx->palette = 3;
+        frFontFlushPendingLayout(ctx);
+        frFontLayoutSlotText(index & 0xff, ctx);
+        ctx->palette = saved;
     }
     return 0;
 }
 
 
+/* Message tag 0x1d: inserts an item's name behind the item icon glyph 0x83d5 (the icon itfMesInsertItemWithIcon
+ * uses for item category 4), in palette 3. */
 // FUN_003ADA00
 u32 FUN_003ada00(u32 unused, ItfMesCmdCtx* ctx)
 {
@@ -2138,15 +2148,15 @@ u32 FUN_003ada00(u32 unused, ItfMesCmdCtx* ctx)
     control[0] = 0x83;
     control[1] = 0xd5;
     control[2] = 0;
-    savedMode = ctx->slot[1];
-    ctx->slot[1] = 3;
-    FUN_003b22a0(ctx);
-    FUN_003b2020(control, ctx);
-    FUN_003b22a0(ctx);
+    savedMode = ctx->palette;
+    ctx->palette = 3;
+    frFontFlushPendingLayout(ctx);
+    frFontLayoutText(control, ctx);
+    frFontFlushPendingLayout(ctx);
     nameId = high << 8 | low;
     message = datGetItemName(nameId, 0);
-    FUN_003b2020(message, ctx);
-    ctx->slot[1] = savedMode;
+    frFontLayoutText(message, ctx);
+    ctx->palette = savedMode;
     return 0;
 }
 
@@ -2154,7 +2164,7 @@ u32 FUN_003ada00(u32 unused, ItfMesCmdCtx* ctx)
 s32 FUN_003adb00(u32 value, ItfMesCmdCtx* ctx)
 {
     u16 nameId = itfMesCmdArg(itfMesCmdData(ctx));
-    FUN_003ad400(nameId, 2, value, ctx);
+    itfMesInsertItemWithIcon(nameId, 2, value, ctx);
     return 0;
 }
 
@@ -2171,12 +2181,12 @@ u32 FUN_003adb80(u32 unused, ItfMesCmdCtx* ctx)
     u32 layer;
     u32 effectId;
 
-    layer = itfMesReadBiasedArg(ctx->stream + ctx->pos, 4);
+    layer = itfMesReadBiasedArg(ctx->cursor + ctx->text, 4);
     type = itfMesReadBiasedArg(itfMesCmdData(ctx), 0);
-    entry = itfMesReadBiasedArg(ctx->stream + ctx->pos, 2);
+    entry = itfMesReadBiasedArg(ctx->cursor + ctx->text, 2);
     effectId = layer | ((type << 16) | (entry << 8));
     {
-        u32 mode = itfMesReadBiasedArg(ctx->stream + ctx->pos, 6);
+        u32 mode = itfMesReadBiasedArg(ctx->cursor + ctx->text, 6);
         s32 flags = 0;
 
         if (mode == 0) {
@@ -2196,7 +2206,7 @@ u32 FUN_003add00(void)
 }
 
 // FUN_003ADD30
-u32 FUN_003add30(void)
+u32 itfMesCmdNoop21(void)
 {
   return 0;
 }
@@ -2212,9 +2222,9 @@ u32 FUN_003add40(u32 unused, ItfMesCmdCtx* ctx)
     u32 layer;
     u32 effectId;
 
-    layer = itfMesReadBiasedArg(ctx->stream + ctx->pos, 4);
+    layer = itfMesReadBiasedArg(ctx->cursor + ctx->text, 4);
     type = itfMesReadBiasedArg(itfMesCmdData(ctx), 0);
-    entry = itfMesReadBiasedArg(ctx->stream + ctx->pos, 2);
+    entry = itfMesReadBiasedArg(ctx->cursor + ctx->text, 2);
     effectId = layer | ((type << 16) | (entry << 8));
     fclBankManager003cf160(effectId, 0);
     return 0;
@@ -2222,7 +2232,7 @@ u32 FUN_003add40(u32 unused, ItfMesCmdCtx* ctx)
 #pragma pop
 
 // FUN_003ADE60
-s32 FUN_003ade60(u32 arg, ItfMesCmdCtx* ctx)
+s32 itfMesCmdNoop23(u32 arg, ItfMesCmdCtx* ctx)
 {
     // Retail 0x003ade60-0x003ade68
     return 0;
@@ -2230,35 +2240,35 @@ s32 FUN_003ade60(u32 arg, ItfMesCmdCtx* ctx)
 
 /* Retail reloads the cursor for the second field (opt_common_subs off: nd 76 -> 0). */
 #pragma push
-/* Removing this loses FUN_003ADE70 (MATCH nd0 -> MISMATCH nd76) - measured. */
+/* Removing this loses itfMesCmdSetNpcModelIcon (MATCH nd0 -> MISMATCH nd76) - measured. */
 #pragma opt_common_subs off
 // FUN_003ADE70
-u32 FUN_003ade70(int unused, ItfMesCmdCtx* ctx)
+u32 itfMesCmdSetNpcModelIcon(int unused, ItfMesCmdCtx* ctx)
 {
     u32 resourceId;
     u16 value;
 
     resourceId = itfMesReadBiasedArg(itfMesCmdData(ctx), 0);
-    value = itfMesReadBiasedArg(ctx->stream + ctx->pos, 2);
+    value = itfMesReadBiasedArg(ctx->cursor + ctx->text, 2);
     MT_Scene_SetNpcModelIconById(resourceId, value);
     return 0;
 }
 #pragma pop
 
 // FUN_003ADF40
-u32 FUN_003adf40(void)
+u32 itfMesCmdNoop25(void)
 {
   return 0;
 }
 
 // FUN_003ADF50
-u32 FUN_003adf50(void)
+u32 itfMesCmdNoop26(void)
 {
   return 0;
 }
 
 // FUN_003ADF60
-u32 FUN_003adf60(void)
+u32 itfMesCmdNoop27(void)
 {
   return 0;
 }
@@ -2277,62 +2287,62 @@ s32 FUN_003adf70(u32 arg, ItfMesCmdCtx* ctx)
 }
 
 // FUN_003AE000
-u32 itfPanelSelectThresholdTableValue(u32 unused, ItfMesCmdCtx *ctx)
+u32 itfMesCmdAddSocialLinkExpWithSound(u32 unused, ItfMesCmdCtx *ctx)
 {
-  u32 packedValue;
+  u32 points;
   u32 id;
   u32 index;
-  s32 thresholdTable[3] = {5, 10, 1000};
-  s32 valueTable[3] = {0, 1, 2};
+  s32 thresholds[3] = {5, 10, 1000};
+  s32 soundVariants[3] = {0, 1, 2};
 
-  packedValue = itfMesCmdArg(itfMesCmdData(ctx));
+  points = itfMesCmdArg(itfMesCmdData(ctx));
 
   clndGetCurrentWeekDay();
   id = FUN_0016dd40();
-  datAddSocialLinkExp(id, packedValue);
+  datAddSocialLinkExp(id, points);
 
-  if (packedValue == 0) {
+  if (points == 0) {
     return 0;
   }
 
   index = 0;
   while (index < 3) {
-    if (thresholdTable[index] >= (int)packedValue) {
+    if (thresholds[index] >= (int)points) {
       break;
     }
     index = index + 1;
   }
 
-  sdkSndStartStream(0, 0, 4, (s16)valueTable[index]);
+  sdkSndStartStream(0, 0, 4, (s16)soundVariants[index]);
 
   return 0;
 }
 
 // FUN_003AE140
-s32 FUN_003ae140(u32 arg, ItfMesCmdCtx* ctx)
+s32 itfMesCmdNoop2a(u32 arg, ItfMesCmdCtx* ctx)
 {
     // Retail 0x003ae140-0x003ae148
     return 0;
 }
 
 // FUN_003AE150
-s32 FUN_003ae150(u32 arg, ItfMesCmdCtx* ctx)
+s32 itfMesCmdNoop2b(u32 arg, ItfMesCmdCtx* ctx)
 {
     // Retail 0x003ae150-0x003ae158
     return 0;
 }
 
-/* measured: FUN_003ae160 nd 122 -> 0 with independent argument decodes. */
+/* measured: itfMesCmdSetFlag nd 122 -> 0 with independent argument decodes. */
 #pragma push
 #pragma opt_common_subs off
 // FUN_003AE160
-s32 FUN_003ae160(u32 unused, ItfMesCmdCtx* ctx)
+s32 itfMesCmdSetFlag(u32 unused, ItfMesCmdCtx* ctx)
 {
     s32 bank;
     s32 flagIndex;
 
     bank = itfMesReadBiasedArg(itfMesCmdData(ctx), 0);
-    flagIndex = itfMesReadBiasedArg(ctx->stream + ctx->pos, 2);
+    flagIndex = itfMesReadBiasedArg(ctx->cursor + ctx->text, 2);
     {
         s32 flagBases[] = {0, 1024, 3072, 4096, 5120};
 
@@ -2343,17 +2353,17 @@ s32 FUN_003ae160(u32 unused, ItfMesCmdCtx* ctx)
 
 #pragma pop
 
-/* measured: FUN_003ae260 nd 122 -> 0 with independent argument decodes. */
+/* measured: itfMesCmdClearFlag nd 122 -> 0 with independent argument decodes. */
 #pragma push
 #pragma opt_common_subs off
 // FUN_003AE260
-s32 FUN_003ae260(u32 unused, ItfMesCmdCtx* ctx)
+s32 itfMesCmdClearFlag(u32 unused, ItfMesCmdCtx* ctx)
 {
     s32 bank;
     s32 flagIndex;
 
     bank = itfMesReadBiasedArg(itfMesCmdData(ctx), 0);
-    flagIndex = itfMesReadBiasedArg(ctx->stream + ctx->pos, 2);
+    flagIndex = itfMesReadBiasedArg(ctx->cursor + ctx->text, 2);
     {
         s32 flagBases[] = {0, 1024, 3072, 4096, 5120};
 
@@ -2370,8 +2380,8 @@ u32 FUN_003ae360(u32 unused, ItfMesCmdCtx* ctx)
     const char** row;
 
     greetingId = itfMesCmdArg(itfMesCmdData(ctx));
-    FUN_003b22a0(ctx);
-    row = PTR_s_Sayonara_006a24d0[greetingId];
-    FUN_003b2020(row[FUN_0017c860(greetingId)], ctx);
+    frFontFlushPendingLayout(ctx);
+    row = sItfMesFarewellPhrases[greetingId];
+    frFontLayoutText(row[FUN_0017c860(greetingId)], ctx);
     return 0;
 }

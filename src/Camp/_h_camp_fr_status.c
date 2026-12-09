@@ -2345,7 +2345,7 @@ void FUN_0016a700(MaestroBlobNode** resources, CampPair position, f32 depth, Cam
             sprintf(text, sCampHpNameFormat,
                     campItemName(list->entries[list->firstVisibleEntry + row].itemId,
                                  list->entries[list->firstVisibleEntry + row].slotType));
-            FUN_003b2cb0((s32)(292.0f + (s32)position.x), (s32)(1.0f + (52.0f + (s32)position.y + (f32)(row * 33))),
+            frFontDrawText((s32)(292.0f + (s32)position.x), (s32)(1.0f + (52.0f + (s32)position.y + (f32)(row * 33))),
                          depth, shade | 0xffffff00u, 6, 1, text, 0x10, 0);
         } else {
             frame = 9;
@@ -2419,7 +2419,7 @@ void FUN_0016a700(MaestroBlobNode** resources, CampPair position, f32 depth, Cam
             sprintf(text, sCampHpNameFormat,
                     campItemName(list->entries[list->firstVisibleEntry + row].itemId,
                                  list->entries[list->firstVisibleEntry + row].slotType));
-            FUN_003b2cb0((s32)(292.0f + (s32)position.x), (s32)(52.0f + (s32)position.y + (f32)(row * 33)), depth,
+            frFontDrawText((s32)(292.0f + (s32)position.x), (s32)(52.0f + (s32)position.y + (f32)(row * 33)), depth,
                          shade | 0xffffff00u, 10, 1, text, 0x10, 0);
         }
     }
