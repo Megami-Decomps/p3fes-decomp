@@ -66,7 +66,7 @@ extern f64 acos(f64 value);
 void MT_Scene_StopShake(void);
 void FUN_003bceb0(Resrc* head);
 void func_0034fd70(Model* mdl, s32 type);
-void FUN_003bc940(void);
+void MT_Scene_UpdateShake(void);
 void MT_Scene_ApplyCameraResource(ResrcType07* res);
 
 /* Stack-built path description handed to MT_Scene_SampleCurve: a segment
@@ -119,21 +119,21 @@ void* MT_SceneFunc_UpdateSceneMngTask(KwlnTask* sceneMngTask);
 void MT_SceneFunc_DestroySceneMngTask(KwlnTask* sceneMngTask);
 void* MT_SceneFunc_UpdateSceneMngDrawTask(KwlnTask* sceneMngDrawTask);
 KwlnTask* MT_SceneFunc_CreateTasks();
-u32 FUN_003b88c0(Resrc* res, ResrcPathBlock* path, f32 speed, u32 loop);
+u32 MT_Scene_BeginResPathAnim(Resrc* res, ResrcPathBlock* path, f32 speed, u32 loop);
 u32 MT_Scene_BeginResPathAnimById(u16 resTypeId, ResrcPathBlock* path, f32 speed,
                                   u32 loop);
-u32 FUN_003b8c30(u16 resId, RwV3d* target, u32 duration);
-u32 FUN_003b8ce0(Resrc* res, u8 target, u32 duration, u32 flag);
-u32 FUN_003b8f30(u16 resId);
+u32 MT_Scene_BeginResScaleById(u16 resId, RwV3d* target, u32 duration);
+u32 MT_Scene_BeginResFade(Resrc* res, u8 targetAlpha, u32 duration, u32 specialTransparency);
+u32 MT_Scene_StopResAnimsById(u16 resId);
 extern f64 FUN_00530da0(f32 value);
 
-// Note: func_003bd130 keeps an absolute table base in retail.
+// Note: MT_SceneFunc_LoadIconEffects keeps an absolute table base in retail.
 
 u32 MT_Scene_SetResActive(Resrc* param_1,int param_2);
-void FUN_003b9610(Resrc* res);
+void MT_Scene_UpdateRes(Resrc* res);
 u32 MT_Scene_GetFloorMaterial(const RwV3d* position);
 u32 MT_Scene_SetModelIcon(Resrc* res, u32 iconIndex);
-u32 func_003bb010(u16 param_1,u32 param_2);
+u32 MT_Scene_SetModelIconById(u16 param_1,u32 param_2);
 u32 FUN_003bb0c0(Resrc* res, int enable);
 u32 FUN_003bb180(u16 param_1,int param_2);
 void FUN_003bb400(u16 resId);
@@ -144,21 +144,21 @@ void MT_Scene_GetAngleDelta(float *param_1,float *param_2,float *param_3);
 extern void MT_Scene_GetAngleDelta(float *param_1, float *param_2, float *param_3);
 void MT_Scene_GetDirectionYaw(const float *param_1,float *param_2);
 void MT_Scene_SampleCurve(ScenePathSample* path, float t, float* out);
-float FUN_003bbed0(u32 param_3,float param_1,float param_2);
+float MT_Scene_EvalEasing(u32 param_3,float param_1,float param_2);
 float MT_Scene_GetCurveSegmentLength(float param_1,float param_2,float *param_3,float *param_4,
                   float *param_5,float *param_6,float *param_7);
 float MT_Scene_GetCurveLength(ScenePath* path);
 float MT_Scene_SamplePath(char *param_1,float param_2,float param_3,float *param_4,float *param_5);
-/* Retail call: FUN_003b8ff0 + 0x160. */
+/* Retail call: MT_Scene_ChangeResMotion + 0x160. */
 // Retail animation helpers use the model/slot/id widths directly.
 /* Retail calls: FUN_003bc220 + 0x1e8, + 0x494. */
 /* Retail calls: FUN_003bbd40 + 0x0ac, + 0x178; FUN_003bc220 + 0x110, + 0x138, + 0x2a0, + 0x2d8, + 0x3e0, + 0x408; FUN_003bc730 + 0x0e0, + 0x118. */
-/* Retail call: FUN_003bbed0 + 0x0d4. */
+/* Retail call: MT_Scene_EvalEasing + 0x0d4. */
 /* Retail call: FUN_003bc0e0 + 0x0d8. */
 s32 MT_Scene_GetShakeOffset(RwV2d* offset);
-void FUN_003bc940(void);
+void MT_Scene_UpdateShake(void);
 void MT_Scene_StopShake(void);
-int FUN_003bcda0(const void* lhsSlot, const void* rhsSlot);
+int MT_Scene_CompareEffectDistance(const void* lhsSlot, const void* rhsSlot);
 void FUN_003bceb0(Resrc* head);
 // Icon textures loaded for the scene menu (indexed like gMtSceneIconEffectPaths).
 void* MT_Scene_FindIconEffectData(u32 iconIndex);
@@ -169,8 +169,9 @@ void* MT_Scene_FindIconEffectData(u32 iconIndex);
 
 
 
+/* Starts a Bezier path animation of a resource (speed, optional loop). */
 // FUN_003B88C0
-u32 FUN_003b88c0(Resrc* res, ResrcPathBlock* path, f32 speed, u32 loop)
+u32 MT_Scene_BeginResPathAnim(Resrc* res, ResrcPathBlock* path, f32 speed, u32 loop)
 {
     if (res == NULL) {
         return 0;
@@ -205,7 +206,7 @@ u32 MT_Scene_BeginResPathAnimById(u16 resTypeId, ResrcPathBlock* path, f32 speed
     res = MT_Scene_GetRes(resTypeId);
     if (res != NULL)
     {
-        result = FUN_003b88c0(res, path, speed, loop);
+        result = MT_Scene_BeginResPathAnim(res, path, speed, loop);
     }
     else
     {
@@ -215,7 +216,7 @@ u32 MT_Scene_BeginResPathAnimById(u16 resTypeId, ResrcPathBlock* path, f32 speed
 }
 
 // FUN_003B8A60
-u8 FUN_003b8a60(Resrc* res, RwV3d* target, u32 duration, u8 mode)
+u8 MT_Scene_BeginResRotate(Resrc* res, RwV3d* target, u32 duration, u8 mode)
 {
     RwV3d values;
 
@@ -236,7 +237,7 @@ u8 FUN_003b8a60(Resrc* res, RwV3d* target, u32 duration, u8 mode)
 }
 
 // FUN_003B8B30
-u32 FUN_003b8b30(u16 resId, RwV3d* rotation, u32 duration, u8 mode)
+u32 MT_Scene_BeginResRotateById(u16 resId, RwV3d* rotation, u32 duration, u8 mode)
 {
     Resrc* res;
     RwV3d values;
@@ -268,7 +269,7 @@ u32 FUN_003b8b30(u16 resId, RwV3d* rotation, u32 duration, u8 mode)
     return result;
 }
 // FUN_003B8C30
-u32 FUN_003b8c30(u16 resId, RwV3d* target, u32 duration)
+u32 MT_Scene_BeginResScaleById(u16 resId, RwV3d* target, u32 duration)
 {
     Resrc* res;
     u32 result;
@@ -291,8 +292,9 @@ u32 FUN_003b8c30(u16 resId, RwV3d* target, u32 duration)
     return result;
 }
  
+/* Starts a timed alpha fade of an NPC model or effect resource. */
 // FUN_003B8CE0
-u32 FUN_003b8ce0(Resrc* res, u8 target, u32 duration, u32 flag)
+u32 MT_Scene_BeginResFade(Resrc* res, u8 targetAlpha, u32 duration, u32 specialTransparency)
 {
     RwRGBA modelColor;
     RwRGBA effectColor;
@@ -305,7 +307,7 @@ u32 FUN_003b8ce0(Resrc* res, u8 target, u32 duration, u32 flag)
     case RESRC_TYPE_MODELNPC:
         modelColor = *mdlGetColor(((ResrcModelNpc*)res)->mdl);
         alpha = modelColor.a;
-        if (flag == 1) {
+        if (specialTransparency == 1) {
             res->fadeFlag = 1;
         }
         else {
@@ -321,14 +323,14 @@ u32 FUN_003b8ce0(Resrc* res, u8 target, u32 duration, u32 flag)
     }
     res->flags |= RESRC_FLAG_FADING;
     res->fadeValue = alpha;
-    res->fadeTarget = target;
+    res->fadeTarget = targetAlpha;
     res->fadeDuration = duration;
     res->fadeElapsed = 0;
     return 1;
 }
 // FUN_003B8E10
-u32 MT_Scene_SetResColorParamById(u16 resTypeId, u8 target, u32 duration,
-                                  u32 flag)
+u32 MT_Scene_BeginResFadeById(u16 resTypeId, u8 targetAlpha, u32 duration,
+                                  u32 specialTransparency)
 {
     Resrc* res;
     u32 result;
@@ -336,7 +338,7 @@ u32 MT_Scene_SetResColorParamById(u16 resTypeId, u8 target, u32 duration,
     res = MT_Scene_GetRes(resTypeId);
     if (res != NULL)
     {
-        result = FUN_003b8ce0(res, target, duration, flag);
+        result = MT_Scene_BeginResFade(res, targetAlpha, duration, specialTransparency);
     }
     else
     {
@@ -344,8 +346,9 @@ u32 MT_Scene_SetResColorParamById(u16 resTypeId, u8 target, u32 duration,
     }
     return result;
 }
+/* Starts a timed change of a camera resource's field of view. */
 // FUN_003B8E80
-u32 FUN_003b8e80(u16 resId, f32 target, u32 duration)
+u32 MT_Scene_BeginCameraFovById(u16 resId, f32 target, u32 duration)
 {
     ResrcType07* res;
     u32 result;
@@ -363,7 +366,7 @@ u32 FUN_003b8e80(u16 resId, f32 target, u32 duration)
         }
         else {
             res->base.flags |= RESRC_FLAG_SCALAR;
-            res->base.scalarFrom = res->value100;
+            res->base.scalarFrom = res->fov;
             res->base.scalarTo = target;
             res->base.scalarDuration = duration;
             res->base.scalarElapsed = 0;
@@ -372,8 +375,9 @@ u32 FUN_003b8e80(u16 resId, f32 target, u32 duration)
     }
     return result;
 }
+/* Stops every running move / rotate / scale / fade / scalar animation of a resource. */
 // FUN_003B8F30
-u32 FUN_003b8f30(u16 resId)
+u32 MT_Scene_StopResAnimsById(u16 resId)
 {
     Resrc* res;
     u32 result;
@@ -393,14 +397,15 @@ u32 FUN_003b8f30(u16 resId)
         res->flags &= ~RESRC_FLAG_SCALAR;
         res->flags &= ~RESRC_FLAG_UNK_0800;
         res->flags &= ~RESRC_FLAG_UNK_1000;
-        res->flags &= ~RESRC_FLAG_UNK_2000;
+        res->flags &= ~RESRC_FLAG_MOTION_QUEUED;
         res->flags &= ~RESRC_FLAG_FADING;
         result = 1;
     }
     return result;
 }
+/* Changes the animation (motion) of a model resource at once. */
 // FUN_003B8FF0
-u32 FUN_003b8ff0(Resrc* res, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed)
+u32 MT_Scene_ChangeResMotion(Resrc* res, u32 slot, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed)
 {
     u32 animFlags;
     Model* mdl;
@@ -428,26 +433,26 @@ u32 FUN_003b8ff0(Resrc* res, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop,
     if (loop == 1) {
         animFlags |= 1;
     }
-    if (func_003186e0(mdl, slotIdx, animId) == 0) {
-        mdlAnimSetSpeed(mdl, slotIdx, speed);
-        mdlAnimSet(mdl, slotIdx, animId, blendFrames, animFlags);
+    if (func_003186e0(mdl, slot, animId) == 0) {
+        mdlAnimSetSpeed(mdl, slot, speed);
+        mdlAnimSet(mdl, slot, animId, blendFrames, animFlags);
         if (startFrame > 0) {
-            mdlAnim00318770(mdl, slotIdx, (f32)startFrame);
+            mdlAnim00318770(mdl, slot, (f32)startFrame);
         }
-        printf("motion change hModel=%x,groupno=%d minorno=%d\n", mdl, slotIdx, animId);
+        printf("motion change hModel=%x,groupno=%d minorno=%d\n", mdl, slot, animId);
     }
-    res->flags &= ~RESRC_FLAG_UNK_2000;
+    res->flags &= ~RESRC_FLAG_MOTION_QUEUED;
     return 1;
 }
 // FUN_003B91C0
-u32 FUN_003b91c0(u16 resId, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed)
+u32 MT_Scene_ChangeResMotionById(u16 resId, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed)
 {
     Resrc* res;
     u32 result;
 
     res = MT_Scene_GetRes(resId);
     if (res != NULL) {
-        result = FUN_003b8ff0(res, slotIdx, animId, blendFrames, loop, startFrame, speed);
+        result = MT_Scene_ChangeResMotion(res, slotIdx, animId, blendFrames, loop, startFrame, speed);
     }
     else {
         result = 0;
@@ -455,7 +460,7 @@ u32 FUN_003b91c0(u16 resId, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, 
     return result;
 }
 // FUN_003B9260
-u32 FUN_003b9260(Resrc* res, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed)
+u32 MT_Scene_QueueResMotion(Resrc* res, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed)
 {
     ResrcQueuedAnim* request;
 
@@ -486,17 +491,17 @@ u32 FUN_003b9260(Resrc* res, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop,
 }
 
 #pragma push
-/* Removing this loses FUN_003b9320 (MATCH nd0 -> MISMATCH nd34) - measured W161. */
+/* Removing this loses MT_Scene_QueueResMotionById (MATCH nd0 -> MISMATCH nd34) - measured W161. */
 #pragma opt_rebuildconditionals off
 // FUN_003B9320
-u32 FUN_003b9320(u16 resId, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed)
+u32 MT_Scene_QueueResMotionById(u16 resId, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed)
 {
     Resrc* res;
     u32 result;
 
     res = MT_Scene_GetRes(resId);
     if (res != NULL) {
-        result = FUN_003b9260(res, slotIdx, animId, blendFrames, loop, startFrame, speed);
+        result = MT_Scene_QueueResMotion(res, slotIdx, animId, blendFrames, loop, startFrame, speed);
     }
     else {
         result = 0;
@@ -509,6 +514,9 @@ u32 FUN_003b9320(u16 resId, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, 
  * and lifetimes enabled, which keeps the second lookup result in v0 until tested. */
 #pragma push
 #pragma opt_lifetimes on
+/* Event / script helper: for an NPC resource id applies the motion given by its parameters at once (looping when
+ * `motion` is -1) and otherwise also queues a following motion (MT_Scene_QueueResMotion) that starts when the first
+ * one ends. */
 // FUN_003B93C0
 void MT_Scene_SetResMotionSlot(u32 resId, short slot, short animId, short motion,
                                short loop)
@@ -527,20 +535,20 @@ void MT_Scene_SetResMotionSlot(u32 resId, short slot, short animId, short motion
         {
             return;
         }
-        FUN_003b8ff0(res, 0, slot, animId, 1, 0, 1.0f);
+        MT_Scene_ChangeResMotion(res, 0, slot, animId, 1, 0, 1.0f);
         return;
     }
 
     res = MT_Scene_GetRes(id);
     if (res != NULL)
     {
-        FUN_003b8ff0(res, 0, slot, animId, 0, 0, 1.0f);
+        MT_Scene_ChangeResMotion(res, 0, slot, animId, 0, 0, 1.0f);
     }
 
     res = MT_Scene_GetRes(id);
     if (res != NULL)
     {
-        FUN_003b9260(res, 0, motionId, loop, 1, 0, 1.0f);
+        MT_Scene_QueueResMotion(res, 0, motionId, loop, 1, 0, 1.0f);
     }
 }
 #pragma pop
@@ -572,14 +580,14 @@ u32 MT_Scene_SetResActive(Resrc* res, int enabled)
 // FUN_003b9550
 
 
-u32 FUN_003b9550(u16 id,int enabled)
+u32 MT_Scene_SetResActiveById(u16 resTypeId,int enabled)
 
 
 
 {
   Resrc* res;
 
-  res = MT_Scene_GetRes(id);
+  res = MT_Scene_GetRes(resTypeId);
 
   if (res != 0) {
     return (MT_Scene_SetResActive)(res,enabled);
@@ -644,7 +652,7 @@ static inline void sceneUpdateFootstep(Resrc* res)
 }
 
 // FUN_003B9610
-void FUN_003b9610(Resrc* res)
+void MT_Scene_UpdateRes(Resrc* res)
 {
     s32 frames = 0;
 
@@ -691,7 +699,7 @@ void FUN_003b9610(Resrc* res)
                 }
                 remaining--;
             } while (remaining > 0);
-            FUN_003b7460(res, &res->position, NULL, NULL);
+            MT_Scene_ApplyResTransform(res, &res->position, NULL, NULL);
         } else if (res->moveMode == 1) {
             sceneUpdateDifference(&delta, &end, &res->moveFrom);
             if (res->moveParam.duration == 0) {
@@ -711,7 +719,7 @@ void FUN_003b9610(Resrc* res)
                     res->position.z = delta.z * (f32)res->moveElapsed.frames + res->moveFrom.z;
                     break;
                 case 1: case 2: case 3: case 4: case 5: {
-                    f32 amount = FUN_003bbed0(ease, (f32)res->moveParam.duration, (f32)res->moveElapsed.frames);
+                    f32 amount = MT_Scene_EvalEasing(ease, (f32)res->moveParam.duration, (f32)res->moveElapsed.frames);
                     res->position.x = res->moveFrom.x + delta.x * amount;
                     res->position.y = res->moveFrom.y + delta.y * amount;
                     res->position.z = res->moveFrom.z + delta.z * amount;
@@ -725,7 +733,7 @@ void FUN_003b9610(Resrc* res)
                     res->moveElapsed.frames += frames;
                 }
             }
-            FUN_003b7460(res, &res->position, NULL, NULL);
+            MT_Scene_ApplyResTransform(res, &res->position, NULL, NULL);
         } else if (res->moveMode == 2) {
             s32 i;
             MT_Scene_SamplePath(res->ownedData, res->moveElapsed.distance, res->moveParam.length, &position.x,
@@ -741,10 +749,10 @@ void FUN_003b9610(Resrc* res)
             for (i = 0; i < frames; i++) {
                 res->moveElapsed.distance += res->moveSpeed;
             }
-            FUN_003b7460(res, &res->position, NULL, NULL);
+            MT_Scene_ApplyResTransform(res, &res->position, NULL, NULL);
             if (!(res->flags & 8)) {
                 res->rotation = rotation;
-                FUN_003b7460(res, NULL, &res->rotation, NULL);
+                MT_Scene_ApplyResTransform(res, NULL, &res->rotation, NULL);
             }
         }
     }
@@ -752,7 +760,7 @@ void FUN_003b9610(Resrc* res)
         if (res->rotDuration == 0) {
             res->rotation = res->rotTo;
             res->flags &= ~4;
-            FUN_003b7460(res, NULL, &res->rotation, NULL);
+            MT_Scene_ApplyResTransform(res, NULL, &res->rotation, NULL);
         } else if (res->rotElapsed == 0) {
             res->rotElapsed += frames;
         } else {
@@ -776,7 +784,7 @@ void FUN_003b9610(Resrc* res)
                 break;
             }
             case 1: case 2: case 3: case 4: case 5: {
-                f32 amount = FUN_003bbed0(res->rotMode, (f32)res->rotDuration, (f32)res->rotElapsed);
+                f32 amount = MT_Scene_EvalEasing(res->rotMode, (f32)res->rotDuration, (f32)res->rotElapsed);
                 rotation.x = res->rotFrom.x + x * amount;
                 rotation.y = res->rotFrom.y + y * amount;
                 rotation.z = res->rotFrom.z + z * amount;
@@ -791,7 +799,7 @@ void FUN_003b9610(Resrc* res)
                 res->rotElapsed += frames;
             }
             if (frames != 0) {
-                FUN_003b7460(res, NULL, &res->rotation, NULL);
+                MT_Scene_ApplyResTransform(res, NULL, &res->rotation, NULL);
             }
         }
     }
@@ -802,7 +810,7 @@ void FUN_003b9610(Resrc* res)
         if (scale->duration == 0) {
             res->scale = scale->to;
             res->flags &= ~0x8000;
-            FUN_003b7460(res, NULL, NULL, &res->scale);
+            MT_Scene_ApplyResTransform(res, NULL, NULL, &res->scale);
         } else {
             f32 duration = (f32)scale->duration;
             u32 elapsed = scale->elapsed;
@@ -821,7 +829,7 @@ void FUN_003b9610(Resrc* res)
                 scale->elapsed += frames;
             }
             if (frames != 0) {
-                FUN_003b7460(res, NULL, NULL, &res->scale);
+                MT_Scene_ApplyResTransform(res, NULL, NULL, &res->scale);
             }
         }
     }
@@ -878,13 +886,13 @@ void FUN_003b9610(Resrc* res)
             f32 end = res->scalarTo;
             s32 elapsed = res->scalarElapsed;
             if (duration <= 0) {
-                camera->value100 = end;
+                camera->fov = end;
                 res->flags &= ~0x400;
             } else {
                 f32 delta = (end - start) / (f32)duration;
-                camera->value100 = start + delta * (f32)res->moveElapsed.frames;
+                camera->fov = start + delta * (f32)res->moveElapsed.frames;
                 if (elapsed >= duration) {
-                    camera->value100 = end;
+                    camera->fov = end;
                     res->flags &= ~0x400;
                 } else {
                     res->scalarElapsed += frames;
@@ -940,7 +948,7 @@ void FUN_003b9610(Resrc* res)
             break;
         }
         if (request != NULL && mdl->animSlots[request->slotIdx].anim.isAnimEnd == 1) {
-            FUN_003b8ff0(res, request->slotIdx, request->animId, request->blendFrames, request->loop,
+            MT_Scene_ChangeResMotion(res, request->slotIdx, request->animId, request->blendFrames, request->loop,
                          request->startFrame, request->speed);
             res->flags &= ~0x2000;
         }
@@ -1047,7 +1055,7 @@ static inline void mtSceneQueueIconRelease(void** slot, void* effect)
 
     if (effect != NULL) {
         timer = RwCalloc(1, sizeof(*timer), rwMEMHINTDUR_GLOBAL);
-        if (kwlnTaskCreate(NULL, "IconEplDestroyDell", 0x1cef, FUN_003b8210, FUN_003b8270, timer) != NULL) {
+        if (kwlnTaskCreate(NULL, "IconEplDestroyDell", 0x1cef, MT_Scene_UpdateIconEplDestroyDellTask, MT_Scene_DestroyIconEplDestroyDellTask, timer) != NULL) {
             timer->framesLeft = 2;
             timer->effect = effect;
         }
@@ -1055,6 +1063,8 @@ static inline void mtSceneQueueIconRelease(void** slot, void* effect)
     }
 }
 
+/* Sets the emote icon over a character model: loads the icon effect for `iconIndex` into one of the model's two
+ * alternating effect slots and queues the replaced effect for release (icon 10 uses a third slot). */
 // FUN_003BAC40
 u32 MT_Scene_SetModelIcon(Resrc* res, u32 iconIndex)
 {
@@ -1149,7 +1159,7 @@ u32 MT_Scene_SetModelIcon(Resrc* res, u32 iconIndex)
 // FUN_003BB010
 
 
-u32 func_003bb010(u16 id,u32 value)
+u32 MT_Scene_SetModelIconById(u16 resTypeId,u32 iconIndex)
 
 
 
@@ -1160,11 +1170,11 @@ u32 func_003bb010(u16 id,u32 value)
 
   
 
-  res = MT_Scene_GetRes(id);
+  res = MT_Scene_GetRes(resTypeId);
 
   if (res != 0) {
 
-    return MT_Scene_SetModelIcon(res,value);
+    return MT_Scene_SetModelIcon(res,iconIndex);
 
   }
 
@@ -1174,7 +1184,7 @@ u32 func_003bb010(u16 id,u32 value)
 // FUN_003BB060
 
 
-void FUN_003bb060(u16 resId, u16 value)
+void MT_Scene_SetNpcModelIconById(u16 npcId, u16 value)
 
 
 
@@ -1183,7 +1193,7 @@ void FUN_003bb060(u16 resId, u16 value)
 
   
 
-  res = MT_Scene_GetRes(resId & 0x3ff | 0xc00);
+  res = MT_Scene_GetRes(npcId & 0x3ff | 0xc00);
 
   if (res != 0) {
 
@@ -1194,6 +1204,7 @@ void FUN_003bb060(u16 resId, u16 value)
   return;
 
 }
+/* Switches a character / NPC resource's render-texture shadow between mode 3 and mode 0. */
 // FUN_003BB0C0
 u32 FUN_003bb0c0(Resrc* res, int enable)
 {
@@ -1244,8 +1255,9 @@ u32 FUN_003bb180(u16 resTypeId,int enabled)
 
   return 0;
 }
+/* Sets up the periodic footstep sounds of a moving or rotating resource. */
 // FUN_003BB1D0
-u32 FUN_003bb1d0(u16 resId, u8 mode, u8 stream, u16 period, u16 delay)
+u32 MT_Scene_SetResFootsteps(u16 resId, u8 mode, u8 stream, u16 period, u16 delay)
 {
     Resrc* res;
     ResrcFootsteps* footsteps;
@@ -1270,8 +1282,9 @@ u32 FUN_003bb1d0(u16 resId, u8 mode, u8 stream, u16 period, u16 delay)
     }
     return result;
 }
+/* Makes one camera (type-7) resource the active one. */
 // FUN_003BB280
-u32 FUN_003bb280(u16 resId)
+u32 MT_Scene_SetActiveCameraRes(u16 resId)
 {
     ResrcType07* res;
     ResrcType07* other;
@@ -1290,22 +1303,22 @@ u32 FUN_003bb280(u16 resId)
         }
         else {
             for (other = (ResrcType07*)MT_Scene_GetResListHead(7); other != NULL; other = (ResrcType07*)other->base.next) {
-                other->active108 = 0;
+                other->isActive = 0;
             }
             result = 1;
-            res->active108 = result;
+            res->isActive = result;
         }
     }
     return result;
 }
 
 // FUN_003BB340
-void FUN_003bb340(void)
+void MT_Scene_ClearActiveCameraRes(void)
 {
     Resrc* res;
 
     for (res = MT_Scene_GetResListHead(7); res != NULL; res = res->next) {
-        ((ResrcType07*)res)->active108 = 0;
+        ((ResrcType07*)res)->isActive = 0;
     }
 }
 // FUN_003BB390
@@ -1332,6 +1345,9 @@ void FUN_003bb400(u16 resId)
  * axis2 components are held in named temporaries. */
 #pragma push
 #pragma opt_propagation off
+/* Writes the point that lies `scale` units behind `input` along the direction obtained by rotating a reference vector
+ * by the X, Y and Z angles (degrees): the position of a camera that looks at `input` with that orientation from that
+ * distance. */
 // FUN_003BB450
 void MT_Scene_OffsetPointByRotation(float *input, float scale, float angle_y, float angle_x,
                  float angle_z, float *result)
@@ -1466,13 +1482,14 @@ void MT_Scene_ApplyCameraResource(ResrcType07* res)
     func_004cb930(frame);
     RwFrameTransform(frame, matrix, rwCOMBINEREPLACE);
     RwMatrixDestroy(matrix);
-    K_View_SetFov(camera, res->value100);
+    K_View_SetFov(camera, res->fov);
 }
 #pragma pop
 
 #pragma push
 /* Removing this loses FUN_003bb9b0 (MATCH nd0 -> MISMATCH nd143) - measured W161. */
 #pragma opt_loop_invariants on
+/* Wraps the three Euler angles into the range 0 <= angle < 360 degrees. */
 // FUN_003BB9B0
 
 
@@ -1524,6 +1541,7 @@ void MT_Scene_WrapObjectAngles(int object)
 #pragma push
 /* opt_loop_invariants on: measured off nd 95, object 236/240; on nd 0, object 228/240 (MATCH); retain on. */
 #pragma opt_loop_invariants on
+/* Per axis, the shortest signed angle (in -180..180 degrees) from one rotation to another. */
 // FUN_003BBAA0
 
 
@@ -1553,6 +1571,7 @@ void MT_Scene_GetAngleDelta(float *from,float *to,float *deltaOut)
   deltaOut[2] = adjusted[2];
 }
 #pragma pop
+/* Turns a direction vector into a heading about Y in degrees (0 for a zero vector); pitch and roll are 0. */
 // FUN_003BBB90
 void MT_Scene_GetDirectionYaw(const float* direction, float* angles)
 {
@@ -1627,6 +1646,7 @@ void MT_Scene_EvalCubicBezier(float t, float *x, float *y, float *z, float *outX
 #pragma opt_loop_invariants on
 /* measured: MT_Scene_SampleCurve MATCH only with opt_lifetimes on (MISMATCH nd 62 without). */
 #pragma opt_lifetimes on
+/* Samples a multi-segment cubic Bezier at t in 0..1 (the segment is chosen by t * segmentCount) and writes the point. */
 // FUN_003BBD40
 void MT_Scene_SampleCurve(ScenePathSample* path, float t, float* out)
 {
@@ -1667,26 +1687,27 @@ void MT_Scene_SampleCurve(ScenePathSample* path, float t, float* out)
 #pragma opt_lifetimes reset
 #pragma pop
 
+/* Evaluates the easing curve `mode` (0..5) at elapsed / duration, scaled by the length. */
 // FUN_003BBED0
-float FUN_003bbed0(u32 pathIndex, float length, float distance)
+float MT_Scene_EvalEasing(u32 easeMode, float length, float elapsed)
 {
   ScenePathSample sample;
   const RwV4d* control;
 
-  if (pathIndex >= 6) {
+  if (easeMode >= 6) {
     K_Assert("mt_sceneFunc.c",0x980);
   }
   if (length == 0.0f) {
-    distance = 1.0f;
+    elapsed = 1.0f;
   }
   else {
-    distance = distance / length;
+    elapsed = elapsed / length;
   }
   sample.segmentCount = 1;
   sample.points[0][0] = 0.0f;
   sample.points[0][1] = 0.0f;
   sample.points[0][2] = 0.0f;
-  control = FUN_003b55b0(pathIndex);
+  control = FUN_003b55b0(easeMode);
   sample.points[1][0] = control->x;
   sample.points[1][1] = control->z;
   sample.points[1][2] = 0.0f;
@@ -1696,7 +1717,7 @@ float FUN_003bbed0(u32 pathIndex, float length, float distance)
   sample.points[3][0] = 1.0f;
   sample.points[3][1] = 1.0f;
   sample.points[3][2] = 0.0f;
-  MT_Scene_SampleCurve(&sample, distance, &sample.outX);
+  MT_Scene_SampleCurve(&sample, elapsed, &sample.outX);
   return sample.outY * length;
 }
 // FUN_003BBFD0
@@ -1893,6 +1914,7 @@ float MT_Scene_SamplePath(char *pathData, float elapsedDistance, float totalDist
   return 0.0f;
 }
 #pragma pop
+/* Length of the first `limit` segments of a Bezier path. */
 // FUN_003BC730
 float FUN_003bc730(ScenePathSample* path, int limit)
 {
@@ -1984,8 +2006,9 @@ static f32 sSceneShakeFullRangeRatios[2] = { 0.6f, 0.6f };
  * loads and the post-RNG amplitude reload used in the fused expression. */
 #pragma push
 #pragma opt_dead_assignments off
+/* Per-frame update of the screen shake (offset, decaying strength). */
 // FUN_003BC940
-void FUN_003bc940(void)
+void MT_Scene_UpdateShake(void)
 {
     f32 range[2];
     f32 ratio[2];
@@ -2089,6 +2112,8 @@ void MT_Scene_StopShake(void)
 #pragma push
 /* Removing this loses FUN_003bccb0 (MATCH nd0 -> MISMATCH nd14) - measured W161. */
 #pragma opt_loop_invariants on
+/* Scene manager per-frame task: updates the screen shake, updates every resource of every type (MT_Scene_UpdateRes)
+ * and applies the active camera (type-7) resource to the main camera. */
 // FUN_003bccb0
 void* MT_SceneFunc_UpdateSceneMngTask(KwlnTask* sceneMngTask)
 {
@@ -2097,12 +2122,12 @@ void* MT_SceneFunc_UpdateSceneMngTask(KwlnTask* sceneMngTask)
     ResrcType07* type7Res;
     s32 type7Status;
 
-    (FUN_003bc940)();
+    (MT_Scene_UpdateShake)();
     for (i = 1; i < RESRC_TYPE_MAX; i++)
     {
         for (res = MT_Scene_GetResListHead(i); res != NULL; res = res->next)
         {
-            (FUN_003b9610)(res);
+            (MT_Scene_UpdateRes)(res);
         }
     }
 
@@ -2110,7 +2135,7 @@ void* MT_SceneFunc_UpdateSceneMngTask(KwlnTask* sceneMngTask)
     type7Status = 1;
     for (; type7Res != NULL; type7Res = (ResrcType07*)type7Res->base.next)
     {
-        if (type7Res->active108 == type7Status)
+        if (type7Res->isActive == type7Status)
         {
             MT_Scene_ApplyCameraResource(type7Res);
             break;
@@ -2126,8 +2151,9 @@ void MT_SceneFunc_DestroySceneMngTask(KwlnTask* sceneMngTask)
 {
     (MT_Scene_StopShake)();
 }
+/* qsort comparator: effect resources by distance to the camera. */
 // FUN_003BCDA0
-int FUN_003bcda0(const void* lhsSlot, const void* rhsSlot)
+int MT_Scene_CompareEffectDistance(const void* lhsSlot, const void* rhsSlot)
 {
     ResrcEffect* lhs;
     RwCamera* camera;
@@ -2158,6 +2184,8 @@ int FUN_003bcda0(const void* lhsSlot, const void* rhsSlot)
     rhsDelta.z = rhsPos->z - origin.z;
     return (int)(RwV3dLength(&lhsDelta) - RwV3dLength(&rhsDelta));
 }
+/* Collects the enabled mode-0 effect resources that have a handle, sorts them by distance to the main camera with
+ * MT_Scene_CompareEffectDistance (qsort) and submits each one through func_0034fd70(handle, 3) in that order. */
 // FUN_003BCEB0
 void FUN_003bceb0(Resrc* res)
 {
@@ -2188,12 +2216,14 @@ void FUN_003bceb0(Resrc* res)
             }
         }
     }
-    qsort(sorted, count, sizeof(ResrcEffect*), FUN_003bcda0);
+    qsort(sorted, count, sizeof(ResrcEffect*), MT_Scene_CompareEffectDistance);
     for (i = 0; i < count; i++) {
         func_0034fd70((Model*)sorted[i]->handle, 3);
     }
     RwFree(sorted);
 }
+/* Scene manager draw task: draws the effect resources of the scene sorted by distance (FUN_003bceb0) and the effect
+ * resources whose mode is 1 on layer 6. */
 // FUN_003bd010
 void* MT_SceneFunc_UpdateSceneMngDrawTask(KwlnTask* sceneMngDrawTask)
 {
@@ -2245,7 +2275,7 @@ KwlnTask* MT_SceneFunc_CreateTasks()
     return sceneMngTask;
 }
 // FUN_003BD130
-void func_003bd130(void)
+void MT_SceneFunc_LoadIconEffects(void)
 {
   HCdvd** slot;
   s32 i;
@@ -2280,7 +2310,7 @@ void* MT_Scene_FindIconEffectData(u32 iconIndex)
 // FUN_003BD230
 
 
-u32 FUN_003bd230(void)
+u32 MT_SceneFunc_CmdSetHeroIcon(void)
 
 
 
@@ -2294,7 +2324,7 @@ u32 FUN_003bd230(void)
 
   value = scrGetIntPara(1);
 
-  (func_003bb010)(0x400,value);
+  (MT_Scene_SetModelIconById)(0x400,value);
 
   return 1;
 

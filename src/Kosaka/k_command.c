@@ -112,7 +112,7 @@ u32 K_Cmd_SKIP_TO_DARK_HOUR()
 }
 
 // FUN_001C2500
-u32 K_Cmd_SET_CALENDAR_SEQUENCE()
+u32 K_Cmd_SET_RESRC_VISIBLE()
 {
     s32 resourceId;
 
@@ -131,7 +131,7 @@ u32 K_Cmd_REQ_CLND_SKIP()
 }
 
 // FUN_001c2580
-u32 K_Cmd_001c2580()
+u32 K_Cmd_ADVANCE_DUNGEON_FLOOR()
 {
     func_001d0270();
     func_001bfcc0();
@@ -239,7 +239,7 @@ u32 K_Cmd_DATE_IN_RANGE()
 }
 
 // FUN_001C2830
-u32 K_Cmd_SET_EVENT_CAMERA()
+u32 K_Cmd_START_RUMBLE()
 {
     s32 arg0;
     s32 arg1;
@@ -255,13 +255,15 @@ u32 K_Cmd_SET_EVENT_CAMERA()
 }
 
 // FUN_001c28d0
-u32 K_Cmd_001c28d0()
+u32 K_Cmd_STOP_RUMBLE()
 {
     H_Pad_StopRumble();
 
     return true;
 }
 
+/* Script command: starts animation `animId` (looping when the third parameter is non-zero, with the blend frame count
+ * and speed given) on the model of a MODELCHAR / MODELNPC / MODELFLD scene resource; other resource types assert. */
 // FUN_001c2900
 u32 K_Cmd_RESRC_MDL_ANIM()
 {
@@ -339,6 +341,8 @@ u32 K_Cmd_RESRC_MDL_ANIM()
     return true;
 }
 
+/* Script command (polled): returns true once the animation in slot 0 of the resource's model has ended (isAnimEnd);
+ * true at once when the resource does not exist. */
 // FUN_001c2b80
 u32 K_Cmd_RESRC_MDL_ANIM_SYNC()
 {
@@ -378,6 +382,8 @@ u32 K_Cmd_RESRC_MDL_ANIM_SYNC()
     return true;
 }
 
+/* Script command: scales the model of a MODELCHAR / MODELNPC / MODELFLD resource uniformly by the float parameter 1;
+ * other types assert. */
 // FUN_001c2c80
 u32 K_Cmd_RESRC_MODEL_SCALE()
 {
@@ -422,6 +428,8 @@ u32 K_Cmd_RESRC_MODEL_SCALE()
     return true;
 }
 
+/* Script command: for an NPC resource that has a render-texture shadow task passes the float parameter 1 to it
+ * (func_0019c320); a MODELCHAR or MODELFLD resource is ignored and other types assert. */
 // FUN_001C2DD0
 u32 K_Cmd_SET_NPC_SHADOW()
 {
@@ -460,7 +468,7 @@ u32 K_Cmd_GET_DUNGEON_FLOOR()
 }
 
 // FUN_001c2ed0
-u32 K_Cmd_001c2ed0()
+u32 K_Cmd_GET_LEVEL()
 {
     scrSetIntReturnVal(datGetLevel(scrGetIntPara(0)));
 
@@ -483,7 +491,7 @@ u32 K_Cmd_REVIVE_FROM_DOWN()
 }
 
 // FUN_001c2fa0
-u32 K_Cmd_001c2fa0()
+u32 K_Cmd_GET_HP()
 {
     scrSetIntReturnVal(datGetHp(scrGetIntPara(0)));
 
@@ -542,6 +550,8 @@ u32 K_Cmd_GET_MAX_SP()
     return true;
 }
 
+/* Script command: returns the Academics (stat 0), Charm (1) or Courage (2) point total of the pc id in parameter 0
+ * (the stat number is parameter 1), 0 for any other stat. */
 // FUN_001C31A0
 u32 K_Cmd_GET_SOCIAL_STAT()
 {
@@ -572,6 +582,8 @@ u32 K_Cmd_GET_SOCIAL_STAT()
 }
 
 
+/* Script command: returns the level of the Academics (stat 0), Charm (1) or Courage (2) stat of the pc id in
+ * parameter 0, computed from its point total with datGetAcademicLevel / CharmLevel / CourageLevel. */
 // FUN_001C3270
 u32 K_Cmd_GET_SOCIAL_LEVEL()
 {
@@ -629,7 +641,7 @@ u32 K_Cmd_001c3410()
 }
 
 // FUN_001c3460
-u32 K_Cmd_001c3460()
+u32 K_Cmd_GET_PHYSICAL_CONDITION()
 {
     scrSetIntReturnVal(datGetPhysicalCondition(scrGetIntPara(0)));
 
@@ -658,7 +670,7 @@ u32 K_Cmd_001c3540()
 }
 
 // FUN_001C3590
-u32 K_Cmd_GET_FIELD_VALUE()
+u32 K_Cmd_GET_ITEM_COUNT()
 {
     s32 pcId;
     s32 index;
@@ -672,7 +684,7 @@ u32 K_Cmd_GET_FIELD_VALUE()
 }
 
 // FUN_001C3600
-u32 K_Cmd_SET_FIELD_VALUE()
+u32 K_Cmd_SET_ITEM_COUNT()
 {
     s32 pcId;
     s32 index;
@@ -695,7 +707,7 @@ u32 K_Cmd_SET_FIELD_VALUE()
 
 
 // FUN_001C3690
-u32 K_Cmd_GET_EQUIPMENT_VALUE()
+u32 K_Cmd_GET_EQUIPPED_ID()
 {
     s32 pcId;
     s32 equipmentType;
@@ -725,8 +737,10 @@ u32 K_Cmd_SET_EQUIPMENT_INDEX()
 }
 
 
+/* Script command: returns the load phase the field init script is being run for (0 after the script is installed, 3
+ * scene loaded, 1 party ready, 2 after the fade-in); the init procedure branches on it. */
 // FUN_001c3790
-u32 K_Cmd_001c3790()
+u32 K_Cmd_GET_FIELD_SCRIPT_PHASE()
 {
     scrSetIntReturnVal(func_001b9130());
 
@@ -849,7 +863,7 @@ u32 K_Cmd_GET_FIELD_OBJECT_TYPE_COPY()
 }
 
 // FUN_001C3AA0
-u32 K_Cmd_GET_FIELD_OBJECT_FLAG()
+u32 K_Cmd_GET_FIELD_OBJECT_COUNT()
 {
     FldObject* object;
 
@@ -868,6 +882,9 @@ u32 K_Cmd_RESET_FIELD_OBJECT()
 /* measured: FUN_001C3B00 is nd 8 without opt_propagation off. */
 #pragma push
 #pragma opt_propagation off
+/* Script command: gives the player the pickup object the script is handling: equipment goes into the first free slot
+ * of the shared stock (K_ASSERT when its 20 slots are full), an item adds its count to the stock (at most 99), and
+ * the cash object (type 4021) only returns 1. */
 // FUN_001C3B00
 u32 K_Cmd_ADD_FIELD_OBJECT()
 {
@@ -927,7 +944,7 @@ u32 K_Cmd_ADD_FIELD_OBJECT()
 #pragma pop
 
 // FUN_001c3c40
-u32 K_Cmd_001c3c40()
+u32 K_Cmd_GET_AUX_DATA()
 {
     scrSetIntReturnVal(datGetAuxData(scrGetIntPara(0)));
 
@@ -935,7 +952,7 @@ u32 K_Cmd_001c3c40()
 }
 
 // FUN_001c3c80
-u32 K_Cmd_001c3c80()
+u32 K_Cmd_SET_AUX_DATA()
 {
     datSetAuxData(scrGetIntPara(0), scrGetIntPara(1));
 
@@ -943,32 +960,32 @@ u32 K_Cmd_001c3c80()
 }
 
 // FUN_001C3CD0
-u32 FUN_001C3CD0()
+u32 K_Cmd_QUEUE_REPORT_MESSAGE()
 {
-    s32 resourceId;
-    s32 value;
+    s32 slotIndex;
+    s32 messageIndex;
     ScrData* script;
 
-    resourceId = scrGetIntPara(0);
-    value = scrGetIntPara(1);
+    slotIndex = scrGetIntPara(0);
+    messageIndex = scrGetIntPara(1);
     fclMiscOrStateFlags(1);
     script = scrGetCurrent();
     fclMiscSetBmdSource(script->msgContentHeader);
-    fclMiscQueueRequest(resourceId, value, 0, 0);
+    fclMiscQueueRequest(slotIndex, messageIndex, 0, 0);
 
     return true;
 }
 
 // FUN_001C3D60
-u32 Cmd_TestResourceValue()
+u32 K_Cmd_REPORT_MESSAGE_DONE()
 {
-    s32 resourceId;
-    s32 value;
+    s32 slotIndex;
+    s32 messageIndex;
 
-    resourceId = scrGetIntPara(0);
-    value = scrGetIntPara(1);
+    slotIndex = scrGetIntPara(0);
+    messageIndex = scrGetIntPara(1);
 
-    return fclMiscHasEntry(resourceId, value) == 0;
+    return fclMiscHasEntry(slotIndex, messageIndex) == 0;
 }
 
 // FUN_001c3dc0
@@ -1003,7 +1020,7 @@ u32 FUN_001C3DF0()
 }
 
 // FUN_001C3EB0
-u32 FUN_001C3EB0()
+u32 K_Cmd_SET_PARTY_SPREAD_OUT()
 {
     s32 value;
 
@@ -1022,7 +1039,7 @@ u32 FUN_001C3EB0()
 }
 
 // FUN_001C3F10
-u32 FUN_001C3F10()
+u32 K_Cmd_SET_PARTY_AVOID_COMBAT()
 {
     s32 value;
 
@@ -1033,37 +1050,38 @@ u32 FUN_001C3F10()
     return true;
 }
 
-/* Owner object of the value-list script commands: a count followed by the entries. */
+/* Owner object of the supporter list script commands: a count followed by the pc ids of the supporter task's members. */
 typedef struct KCmdValueList
 {
-    u32 count;    // 0x00
-    u32 items[1]; // 0x04
+    u32 count;  // 0x00
+    u32 ids[1]; // 0x04. pc ids (support_dead tests them against 2..7)
 } KCmdValueList;
 
 // FUN_001c3f60
-u32 K_Cmd_001c3f60()
+u32 K_Cmd_GET_SUPPORT_MEMBER_COUNT()
 {
     KCmdValueList* list;
 
-    list = scrGetUnkF0();
+    list = scrGetUserData();
     scrSetIntReturnVal(list->count);
 
     return true;
 }
 
 // FUN_001c3f90
-u32 K_Cmd_001c3f90()
+u32 K_Cmd_GET_SUPPORT_MEMBER_ID()
 {
-    s32 idx;
+    s32 index;
     KCmdValueList* list;
 
-    idx = scrGetIntPara(0);
-    list = scrGetUnkF0();
-    scrSetIntReturnVal(list->items[idx]);
+    index = scrGetIntPara(0);
+    list = scrGetUserData();
+    scrSetIntReturnVal(list->ids[index]);
 
     return true;
 }
 
+/* Script command: returns 1 when pc id `para0` is in the supporter task's member list. */
 // FUN_001C3FE0
 u32 FUN_001C3FE0()
 {
@@ -1076,12 +1094,12 @@ u32 FUN_001C3FE0()
 
     value = scrGetIntPara(0);
     found = 0;
-    list = scrGetUnkF0();
+    list = scrGetUserData();
     i = 0;
     count = list->count;
     for (; i < count; i++)
     {
-        entry = &list->items[i];
+        entry = &list->ids[i];
         if (*entry == value)
         {
             found = 1;
@@ -1093,7 +1111,7 @@ u32 FUN_001C3FE0()
 }
 
 // FUN_001C4080
-u32 FUN_001C4080()
+u32 K_Cmd_GET_PC_RESRC_ID()
 {
     s32 index;
     u16 result;
@@ -1117,37 +1135,39 @@ u32 FUN_001C4080()
     return true;
 }
 
+/* Script command: puts the model of resource `para0` at the position and heading of the marker resource `para1` (door
+ * arrival points). */
 // FUN_001C4120
-u32 FUN_001C4120()
+u32 K_Cmd_PLACE_RESRC_AT_MARKER()
 {
-    s32 mode;
-    s32 resourceTypeId;
-    Resrc* hit;
-    ResrcVecParam* marker;
+    s32 markerId;
+    s32 resTypeId;
+    Resrc* marker;
+    ResrcVecParam* markerParam;
     RwV3d oldPosition;
     RwV3d inversePosition;
     RwV3d axis;
 
-    resourceTypeId = scrGetIntPara(0);
-    mode = scrGetIntPara(1);
-    hit = MT_Scene_GetResListHead(RESRC_TYPE_14);
+    resTypeId = scrGetIntPara(0);
+    markerId = scrGetIntPara(1);
+    marker = MT_Scene_GetResListHead(RESRC_TYPE_14);
     axis = sKCommandAxis;
-    K_ASSERT(hit != NULL, 1292);
-    while (hit != NULL)
+    K_ASSERT(marker != NULL, 1292);
+    while (marker != NULL)
     {
-        if (RESRC_GET_ID(hit->resTypeId) == mode)
+        if (RESRC_GET_ID(marker->resTypeId) == markerId)
         {
             break;
         }
-        hit = hit->next;
+        marker = marker->next;
     }
-    marker = (ResrcVecParam*)hit;
+    markerParam = (ResrcVecParam*)marker;
 
-    switch (RESRC_GET_TYPE(resourceTypeId))
+    switch (RESRC_GET_TYPE(resTypeId))
     {
     case RESRC_TYPE_MODELCHAR:
     {
-        ResrcModelChar* resource = (ResrcModelChar*)MT_Scene_GetRes(resourceTypeId);
+        ResrcModelChar* resource = (ResrcModelChar*)MT_Scene_GetRes(resTypeId);
         RwMatrixTolerance tolerance;
 
         if (resource != NULL)
@@ -1155,9 +1175,9 @@ u32 FUN_001C4120()
             oldPosition = mdlGetMatrix(resource->mdl)->pos;
             RwV3dScale(&inversePosition, &oldPosition, -1.0f);
             mdlTranslate(resource->mdl, &inversePosition, rwCOMBINEPOSTCONCAT);
-            mdlRotate(resource->mdl, &axis, marker->value10c, rwCOMBINEREPLACE);
+            mdlRotate(resource->mdl, &axis, markerParam->value10c, rwCOMBINEREPLACE);
             mdlTranslate(resource->mdl, &oldPosition, rwCOMBINEPOSTCONCAT);
-            mdlGetMatrix(resource->mdl)->pos = marker->vec100;
+            mdlGetMatrix(resource->mdl)->pos = markerParam->vec100;
             RwEngineGetMatrixTolerances(&tolerance);
             RwMatrixOptimize(mdlGetMatrix(resource->mdl), &tolerance);
             RwMatrixUpdate(mdlGetMatrix(resource->mdl));
@@ -1166,7 +1186,7 @@ u32 FUN_001C4120()
     }
     case RESRC_TYPE_MODELNPC:
     {
-        ResrcModelNpc* resource = (ResrcModelNpc*)MT_Scene_GetRes(resourceTypeId);
+        ResrcModelNpc* resource = (ResrcModelNpc*)MT_Scene_GetRes(resTypeId);
         RwMatrixTolerance tolerance;
 
         if (resource != NULL)
@@ -1174,9 +1194,9 @@ u32 FUN_001C4120()
             oldPosition = mdlGetMatrix(resource->mdl)->pos;
             RwV3dScale(&inversePosition, &oldPosition, -1.0f);
             mdlTranslate(resource->mdl, &inversePosition, rwCOMBINEPOSTCONCAT);
-            mdlRotate(resource->mdl, &axis, marker->value10c, rwCOMBINEPOSTCONCAT);
+            mdlRotate(resource->mdl, &axis, markerParam->value10c, rwCOMBINEPOSTCONCAT);
             mdlTranslate(resource->mdl, &oldPosition, rwCOMBINEPOSTCONCAT);
-            mdlGetMatrix(resource->mdl)->pos = marker->vec100;
+            mdlGetMatrix(resource->mdl)->pos = markerParam->vec100;
             RwEngineGetMatrixTolerances(&tolerance);
             RwMatrixOptimize(mdlGetMatrix(resource->mdl), &tolerance);
             RwMatrixUpdate(mdlGetMatrix(resource->mdl));
@@ -1185,9 +1205,9 @@ u32 FUN_001C4120()
                 RwV3d scale;
 
                 scale.x = scale.y = scale.z = K_FldFrame_CtlGetSphereCollisRadius(resource->collisCtlTask);
-                mdlRotate(resource->baseMdl, &axis, marker->value10c, rwCOMBINEPOSTCONCAT);
+                mdlRotate(resource->baseMdl, &axis, markerParam->value10c, rwCOMBINEPOSTCONCAT);
                 mdlScale(resource->baseMdl, &scale, rwCOMBINEPOSTCONCAT);
-                mdlTranslate(resource->baseMdl, &marker->vec100, rwCOMBINEPOSTCONCAT);
+                mdlTranslate(resource->baseMdl, &markerParam->vec100, rwCOMBINEPOSTCONCAT);
                 mdl00317730(resource->baseMdl);
             }
         }
@@ -1195,7 +1215,7 @@ u32 FUN_001C4120()
     }
     case RESRC_TYPE_MODELFLD:
     {
-        ResrcModelFld* resource = (ResrcModelFld*)MT_Scene_GetRes(resourceTypeId);
+        ResrcModelFld* resource = (ResrcModelFld*)MT_Scene_GetRes(resTypeId);
         RwMatrixTolerance tolerance;
 
         if (resource != NULL)
@@ -1203,9 +1223,9 @@ u32 FUN_001C4120()
             oldPosition = mdlGetMatrix(resource->mdl)->pos;
             RwV3dScale(&inversePosition, &oldPosition, -1.0f);
             mdlTranslate(resource->mdl, &inversePosition, rwCOMBINEPOSTCONCAT);
-            mdlRotate(resource->mdl, &axis, marker->value10c, rwCOMBINEREPLACE);
+            mdlRotate(resource->mdl, &axis, markerParam->value10c, rwCOMBINEREPLACE);
             mdlTranslate(resource->mdl, &oldPosition, rwCOMBINEPOSTCONCAT);
-            mdlGetMatrix(resource->mdl)->pos = marker->vec100;
+            mdlGetMatrix(resource->mdl)->pos = markerParam->vec100;
             RwEngineGetMatrixTolerances(&tolerance);
             RwMatrixOptimize(mdlGetMatrix(resource->mdl), &tolerance);
             RwMatrixUpdate(mdlGetMatrix(resource->mdl));
@@ -1219,6 +1239,8 @@ u32 FUN_001C4120()
     return true;
 }
 
+/* Script command: starts loading the field model "field/rmd/mMMM_NNN.RMD" (major id >= 0 in parameter 0) or
+ * "field/grmd/fobjNNN.RMD" (major id -1) asynchronously and returns the Model pointer. */
 // FUN_001c45e0
 u32 K_Cmd_CREATE_FLD_MDL()
 {
@@ -1258,39 +1280,39 @@ u32 K_Cmd_CREATE_FLD_MDL()
 }
 
 // FUN_001C4700
-u32 FUN_001C4700()
+u32 K_Cmd_CREATE_FLD_MDL_SYNC()
 {
     u32 hasOverlay;
     RwV3d angles;
-    Model* model;
-    s32 resourceId;
-    s32 createdId;
+    Model* fldModel;
+    s32 resId;
+    s32 resTypeId;
     s32 returnValue;
     void* frame;
     RwMatrix* matrix;
 
-    model = (Model*)scrGetIntPara(0);
-    resourceId = scrGetIntPara(1);
-    createdId = 0;
+    fldModel = (Model*)scrGetIntPara(0);
+    resId = scrGetIntPara(1);
+    resTypeId = 0;
     returnValue = 0;
     frame = NULL;
 
-    if (mdlStreamRead(model) == true)
+    if (mdlStreamRead(fldModel) == true)
     {
-        if (MT_Scene_GetRes(RESRC_MAKE_TYPEID(resourceId, RESRC_TYPE_MODELFLD)) != NULL)
+        if (MT_Scene_GetRes(RESRC_MAKE_TYPEID(resId, RESRC_TYPE_MODELFLD)) != NULL)
         {
-            mdlDestroy(model);
+            mdlDestroy(fldModel);
             scrSetIntReturnVal(0);
             return true;
         }
 
-        createdId = MT_Scene_CreateResModelFld(resourceId, model);
+        resTypeId = MT_Scene_CreateResModelFld(resId, fldModel);
         /* The loop-shaped block is retail's own layout (jump to the count test, one pass, leave); Persona 4's twin
          * (00177B30) is written the same way. hasOverlay is never initialised: FUN_001b32f0 writes it, and
          * retail compares it against 1 unconditionally after the block. */
         while (K_Field_Get()->rcResCount > 0)
         {
-            frame = FUN_001b32f0(K_Field_Get()->rcRes[0], resourceId, &hasOverlay);
+            frame = FUN_001b32f0(K_Field_Get()->rcRes[0], resId, &hasOverlay);
             break;
         }
         if (frame != NULL)
@@ -1299,19 +1321,19 @@ u32 FUN_001C4700()
             angles.x = KDraw_MatrixPitchDeg(matrix);
             angles.y = KDraw_MatrixYawDeg(matrix);
             angles.z = KDraw_MatrixRollDeg(matrix);
-            func_003b78b0((u16)createdId, &matrix->pos, &angles);
-            mdl00318a70(model, matrix, 0);
-            func_00319230(model, 3);
-            mdlAnimSet(model, 0, 0, 8, MDLANIM_FLAG_LOOP);
+            func_003b78b0((u16)resTypeId, &matrix->pos, &angles);
+            mdl00318a70(fldModel, matrix, 0);
+            func_00319230(fldModel, 3);
+            mdlAnimSet(fldModel, 0, 0, 8, MDLANIM_FLAG_LOOP);
         }
         if (hasOverlay == 1)
         {
-            ResrcModelFld* res = (ResrcModelFld*)MT_Scene_GetRes((u16)createdId);
+            ResrcModelFld* res = (ResrcModelFld*)MT_Scene_GetRes((u16)resTypeId);
             res->overlay = 1;
         }
         returnValue = 1;
     }
-    scrSetIntReturnVal(createdId);
+    scrSetIntReturnVal(resTypeId);
     return returnValue;
 }
 
@@ -1371,6 +1393,8 @@ u32 K_Cmd_CREATE_MDL()
     return true;
 }
 
+/* Script command (polled): waits until the NPC model in parameter 0 has streamed, then creates its MODELNPC scene
+ * resource at the next free id with a cloned base model; returns the resource id. */
 // FUN_001c4a60
 u32 K_Cmd_CREATE_NPC_SYNC()
 {
@@ -1402,6 +1426,8 @@ u32 K_Cmd_CREATE_NPC_SYNC()
     return isNpcCreated;
 }
 
+/* Script command: sets the sphere collision radius (float parameter 1) of a MODELCHAR / MODELNPC resource's collision
+ * controller; an NPC's base model is rescaled to match. */
 // FUN_001c4b30
 u32 K_Cmd_RESRC_MDL_SET_COLLIS_RADIUS()
 {
@@ -1448,20 +1474,22 @@ u32 K_Cmd_RESRC_MDL_SET_COLLIS_RADIUS()
     return true;
 }
 
+/* Script command (blocking): creates the "traest proc" effect task (TRAEST.EPL; parameter 0 = its mode, 0 or 1) and
+ * waits until the task has ended. */
 // FUN_001c4c50
-u32 func_001c4c50()
+u32 K_Cmd_PLAY_TRAEST_EFFECT_AND_WAIT()
 {
-    ScrData* current;
+    ScrData* scr;
     KwlnTask* task;
-    s32 value;
+    s32 mode;
 
-    current = scrGetCurrent();
-    task = scrGetUnkF0();
-    value = scrGetIntPara(0);
+    scr = scrGetCurrent();
+    task = scrGetUserData();
+    mode = scrGetIntPara(0);
 
     if (task == NULL)
     {
-        func_0035c1a0(current->task, K_Support_CreateTraestProcTask(0, value));
+        scrSetUserData(scr->task, K_Support_CreateTraestProcTask(0, mode));
         return false;
     }
 
@@ -1470,21 +1498,23 @@ u32 func_001c4c50()
         return false;
     }
 
-    func_0035c1a0(current->task, 0);
+    scrSetUserData(scr->task, 0);
     return true;
 }
 
+/* Script command: true when party member `para0` (pc id) carries a collected equipment record in slot `para1` (script
+ * call order is (slot, pc id)). */
 // FUN_001c4d10
-u32 func_001c4d10()
+u32 K_Cmd_HAS_SAVED_EQUIPMENT()
 {
     u32 result;
-    u16 id;
-    s32 index;
+    u16 pcId;
+    s32 slot;
 
     result = false;
-    id = (u16)scrGetIntPara(0);
-    index = scrGetIntPara(1);
-    if (func_00177a40(id, index) != NULL)
+    pcId = (u16)scrGetIntPara(0);
+    slot = scrGetIntPara(1);
+    if (func_00177a40(pcId, slot) != NULL)
     {
         result = true;
     }
@@ -1512,12 +1542,13 @@ u32 func_001c4df0()
     return true;
 }
 
+/* Script command: hands every collected equipment record of the party member `para0` over to the shared stock. */
 // FUN_001c4e50
-u32 func_001c4e50()
+u32 K_Cmd_MOVE_SAVED_EQUIPMENT_TO_STOCK()
 {
     s32 itemIndex;
-    s32 freeSlot;
-    void* item;
+    s32 stockSlot;
+    void* savedEquipment;
     s32 value;
 
     for (itemIndex = 0; itemIndex < 4; itemIndex++)
@@ -1527,21 +1558,21 @@ u32 func_001c4e50()
             continue;
         }
 
-        item = func_00177a90((u16)scrGetIntPara(0), itemIndex);
-        freeSlot = 0;
-        while (freeSlot < 20)
+        savedEquipment = func_00177a90((u16)scrGetIntPara(0), itemIndex);
+        stockSlot = 0;
+        while (stockSlot < 20)
         {
-            if (datGetEquipmentId(-1, freeSlot) == 0)
+            if (datGetEquipmentId(-1, stockSlot) == 0)
             {
                 break;
             }
-            freeSlot++;
+            stockSlot++;
         }
-        if (freeSlot >= 20)
+        if (stockSlot >= 20)
         {
             K_ASSERT(false, 1682);
         }
-        datSetEquipmentRecord(-1, (s16)freeSlot, item);
+        datSetEquipmentRecord(-1, (s16)stockSlot, savedEquipment);
         value = scrGetIntPara(0);
         func_00177b50(value, itemIndex);
     }
@@ -1550,7 +1581,7 @@ u32 func_001c4e50()
 }
 
 // FUN_001c4f70
-u32 func_001c4f70()
+u32 K_Cmd_COUNT_ARAGAKI_EQUIPMENT()
 {
     s32 count;
     s32 slot;
@@ -1581,37 +1612,38 @@ u32 func_001c4f70()
  * field script task; preserve their GP relocation form. */
 
 
+/* Script command: returns the equipment id of memento piece number `para0`. */
 // FUN_001c5040
-u32 func_001c5040()
+u32 K_Cmd_GET_ARAGAKI_EQUIPMENT_ID()
 {
-    s32 requested;
+    s32 index;
     s32 result;
     s32 count;
 
     result = 0;
-    requested = scrGetIntPara(0);
+    index = scrGetIntPara(0);
     {
         s32 slot;
-        u16* foundItem;
+        u16* savedItem;
 
-        foundItem = NULL;
+        savedItem = NULL;
         count = 0;
         slot = 0;
         while (slot < 4)
         {
             if (func_00177a40(PC_SHINJIRO_OR_METIS, slot) != NULL)
             {
-                if (count == requested)
+                if (count == index)
                 {
-                    foundItem = (u16*)func_00177a90(PC_SHINJIRO_OR_METIS, slot);
+                    savedItem = (u16*)func_00177a90(PC_SHINJIRO_OR_METIS, slot);
                 }
                 count++;
             }
             slot++;
         }
-        if (foundItem != NULL)
+        if (savedItem != NULL)
         {
-            result = *foundItem;
+            result = *savedItem;
         }
     }
     {
@@ -1624,7 +1656,7 @@ u32 func_001c5040()
             equipmentIndex = datGetEquipmentIdx(PC_SHINJIRO_OR_METIS, (s16)slot);
             if (func_00177ca0(PC_SHINJIRO_OR_METIS, equipmentIndex) != 0)
             {
-                if (count == requested)
+                if (count == index)
                 {
                     result = (u16)datGetEquipmentId(PC_SHINJIRO_OR_METIS, equipmentIndex);
                 }
@@ -1638,8 +1670,10 @@ u32 func_001c5040()
     return true;
 }
 
+/* Script command: copies the saved and worn equipment of Aragaki (PC_SHINJIRO_OR_METIS) into the shared stock;
+ * nothing is removed from him. */
 // FUN_001c5180
-u32 func_001c5180()
+u32 K_Cmd_COPY_ARAGAKI_EQUIPMENT_TO_STOCK()
 {
     {
         s32 slot;
@@ -1705,6 +1739,7 @@ u32 func_001c5180()
     return true;
 }
 
+/* Script command: plays a system sound effect (sound bank 0). */
 // FUN_001c5340
 u32 func_001c5340()
 {
@@ -1805,12 +1840,12 @@ u32 func_001c55b0()
 }
 
 // FUN_001c5600
-u32 func_001c5600()
+u32 K_Cmd_IS_FOLLOWER_IN_BATTLE()
 {
-    s8 index;
+    s8 followerIndex;
 
-    index = (s8)(scrGetIntPara(0) + 1);
-    if (FUN_0043a230(index) == false)
+    followerIndex = (s8)(scrGetIntPara(0) + 1);
+    if (FUN_0043a230(followerIndex) == false)
     {
         scrSetIntReturnVal(false);
     }
@@ -1822,7 +1857,7 @@ u32 func_001c5600()
 }
 
 // FUN_001c5670
-u32 K_Cmd_001c5670()
+u32 K_Cmd_GET_ENCOUNTER_RESULT()
 {
     scrSetIntReturnVal(K_FldDungeon_GetEncounterResult());
 
@@ -1848,55 +1883,56 @@ u32 K_Cmd_GET_NPC_COUNT()
     return true;
 }
 
+/* Script command: returns the party member id (2..10) that the NPC model number `para0` of the scene represents. */
 // FUN_001c5700
-u32 func_001c5700()
+u32 K_Cmd_GET_NPC_PC_ID()
 {
     s32 index;
     s32 i;
-    ResrcModelNpc* resource;
+    ResrcModelNpc* npc;
     Model* model;
-    s32 floor;
+    s32 pcId;
 
     index = scrGetIntPara(0);
-    resource = (ResrcModelNpc*)MT_Scene_GetResListHead(RESRC_TYPE_MODELNPC);
-    floor = 0;
+    npc = (ResrcModelNpc*)MT_Scene_GetResListHead(RESRC_TYPE_MODELNPC);
+    pcId = 0;
     i = 0;
-    while (resource != NULL)
+    while (npc != NULL)
     {
         if (index == i)
         {
             break;
         }
         i++;
-        resource = (ResrcModelNpc*)resource->base.next;
+        npc = (ResrcModelNpc*)npc->base.next;
     }
 
-    if (resource != NULL)
+    if (npc != NULL)
     {
-        model = resource->mdl;
-        floor = model->id / 50 + 1;
+        model = npc->mdl;
+        pcId = model->id / 50 + 1;
         if (model->id > 500)
         {
-            floor = 0;
+            pcId = 0;
         }
     }
-    scrSetIntReturnVal(floor);
+    scrSetIntReturnVal(pcId);
     return true;
 }
 
 // FUN_001c57b0
-u32 func_001c57b0()
+u32 K_Cmd_PC_HAS_SKILL()
 {
     u16* skills;
-    s32 skillIndex;
+    s32 slot;
     u32 found;
     u16 skillId;
 
     found = false;
     skills = datPersonaGetSkillsByPcId((u16)scrGetIntPara(0));
-    for (skillIndex = 0; skillIndex < 8; skillIndex++)
+    for (slot = 0; slot < 8; slot++)
     {
-        skillId = skills[skillIndex];
+        skillId = skills[slot];
         if (skillId != 0 && skillId == scrGetIntPara(1))
         {
             found = true;
@@ -1917,12 +1953,12 @@ u32 Cmd_SetResourceValueByte()
     rawResourceId = scrGetIntPara(0);
     value = scrGetIntPara(1);
     resourceId = (u16)(rawResourceId & 0x3FF) | 0x400;
-    func_003bb010(resourceId, (u8)value);
+    MT_Scene_SetModelIconById(resourceId, (u8)value);
     return true;
 }
 
 // FUN_001c58d0
-u32 K_Cmd_001c58d0()
+u32 K_Cmd_GET_MOON_PHASE()
 {
     scrSetIntReturnVal(clndGetCurrentMoonPhase());
 
@@ -1930,7 +1966,7 @@ u32 K_Cmd_001c58d0()
 }
 
 // FUN_001c5900
-u32 func_001c5900()
+u32 K_Cmd_BEGIN_STATUS_CHECK()
 {
     (void)scrGetIntPara(0);
     func_001d1860(1);
@@ -1946,27 +1982,27 @@ u32 func_001c5900()
     return true;
 }
 
-/* Script command: swaps the field model of the party member `requestedId` (state 0 destroys the old model and starts
+/* Script command: swaps the field model of the party member `pcId` (state 0 destroys the old model and starts
  * the new one, state 1 waits for it and its weapons, state 2 waits for the party to settle).
- * measured: func_001c5980 edits 66 -> 0 with opt_lifetimes on (27 without: the two scans' `slot` is $s1 then $a1) and
+ * measured: K_Cmd_END_STATUS_CHECK edits 66 -> 0 with opt_lifetimes on (27 without: the two scans' `slot` is $s1 then $a1) and
  * opt_loop_invariants on (65 without: the constant 1 of the inlined K_FldUnit_IsPcActive, the table base and the
  * element address of the weapon loop are hoisted). */
 #pragma push
 #pragma opt_lifetimes on
 #pragma opt_loop_invariants on
 // FUN_001c5980
-u32 func_001c5980()
+u32 K_Cmd_END_STATUS_CHECK()
 {
     s32 slot;
-    s32 requestedId;
-    u32 state;
+    s32 pcId;
+    u32 swapState;
     s32 weapon;
     u32 valid;
 
-    requestedId = scrGetIntPara(0);
-    state = sCmdPartySwapState;
+    pcId = scrGetIntPara(0);
+    swapState = sCmdPartySwapState;
 
-    switch (state)
+    switch (swapState)
     {
     case 0:
     {
@@ -1986,7 +2022,7 @@ u32 func_001c5980()
         FUN_00455b50();
         for (slot = 1; slot < 4; slot++)
         {
-            if (K_FldUnit_IsPcActive(slot) && gFldUnitsPc[slot].charId == requestedId)
+            if (K_FldUnit_IsPcActive(slot) && gFldUnitsPc[slot].charId == pcId)
             {
                 break;
             }
@@ -1998,7 +2034,7 @@ u32 func_001c5980()
         {
             K_FldUnit_DestroyPcMdl(slot);
             func_004c43b0();
-            gFldUnitsPc[slot].mdl = (Model*)K_FldUnit_LoadPcModel(requestedId);
+            gFldUnitsPc[slot].mdl = (Model*)K_FldUnit_LoadPcModel(pcId);
         }
         sCmdPartySwapState++;
         return false;
@@ -2008,7 +2044,7 @@ u32 func_001c5980()
     {
         for (slot = 1; slot < 4; slot++)
         {
-            if (gFldUnitsPc[slot].genusBase != NULL && gFldUnitsPc[slot].charId == requestedId)
+            if (gFldUnitsPc[slot].genusBase != NULL && gFldUnitsPc[slot].charId == pcId)
             {
                 break;
             }
@@ -2085,6 +2121,8 @@ u32 func_001c5d30()
     return true;
 }
 
+/* Script command (blocking): after the time limit ran out, shows the 90-frame time-up phase, flags the hero as dead
+ * and starts the game-over script; returns 1 at once when the limit was not reached. */
 // FUN_001c5d80
 u32 func_001c5d80()
 {

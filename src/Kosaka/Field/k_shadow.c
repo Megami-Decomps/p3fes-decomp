@@ -150,7 +150,7 @@ static ShadowColors gShadowColors =
 #define FLDSHADOW_RING_ANGLE_STEP 0.19634955f
 
 
-/* Removing this worsens FUN_0019ab80 (nd1126 -> nd1129) - measured W161. */
+/* Removing this worsens FldShadow_ProjectOntoWorld (nd1126 -> nd1129) - measured W161. */
 
 /* measured: opt_loop_invariants on hoists the loop's constants (1.0f, 4, 1) as retail does: K_FldShadow_CreateRenderTexTask edit instructions 83 -> 70. */
 #pragma push

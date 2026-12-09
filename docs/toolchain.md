@@ -511,7 +511,7 @@ Run without `--minimal-in` the tool also retypes what its twins need, and four h
 result readable and correct:
 
 * **A callee that returns a pointer is retyped, not cast.** When a twin's prototype returns a pointer
-  where the unit's returns an integer (`func_0035f160`, `scrGetAiState` in P4: `u64` here), the
+  where the unit's returns an integer (`scrGetUserData`, `scrGetAiState` in P4: `u64` here), the
   unit's callers' locals take the pointer type (`cast_polish`-style retyping in
   `twin_cleanup.retype_assigned_locals`, used by `adapt_calls`) instead of every call getting a
   `(u64)`/`(BtlAction *)` pair that moves the code. A prototype that differs only in the pointee

@@ -117,7 +117,7 @@ typedef struct YSmapCfg {
     s32 unk_c4;                 /* 0xc4 */
 } YSmapCfg;
 
-/* Script state returned by scrGetUnkF0. */
+/* Script state returned by scrGetUserData. */
 typedef struct YScrUnk {
     u8 pad_000[0x1aa];
     u16 unk_1aa;                /* 0x1aa */

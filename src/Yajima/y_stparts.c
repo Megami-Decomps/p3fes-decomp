@@ -6904,7 +6904,7 @@ void FUN_00456ea0(void *unused, char slot, char target)
         skill = FUN_0043bda0(slot, work->unk_1226);
         datApplyPcSkill(gFldUnitsPc[slot].charId, gFldUnitsPc[target].charId, skill, 0);
         if (datUnitIsGenusDefeated(gFldUnitsPc[target].genusBase) == 0) {
-            mdlAnimSet(gFldUnitsPc[target].mdl, 0, (s16)func_001dde00(gFldUnitsPc[target].charId), 0, 1);
+            mdlAnimSet(gFldUnitsPc[target].mdl, 0, (s16)K_Support_GetIdleAnimId(gFldUnitsPc[target].charId), 0, 1);
         }
         affinity = datGetPcSkillCostType(gFldUnitsPc[slot].charId, skill);
         if (affinity == 1) {
@@ -7189,7 +7189,7 @@ void *Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task)
     }
     if (kwlnTaskExists(work->waitTask) == 0) {
         work->waitTask = NULL;
-        func_003bb010(row->resrc->base.resTypeId, 2);
+        MT_Scene_SetModelIconById(row->resrc->base.resTypeId, 2);
         work->unk_07 = 5;
         if (work->waitTask != NULL) {
             work->waitTask = NULL;
@@ -7348,7 +7348,7 @@ void *Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task)
                         }
                     }
                     work->scriptTask = scrCreateTaskFromHeader(10, K_Field_Get()->fieldBuffer, work->unk_06 + 0x11);
-                    func_001e1360(K_Field_Get()->playerPadTask, 1);
+                    K_VPad_SetControlFlags(K_Field_Get()->playerPadTask, 1);
                     func_001d3810(K_Field_Get()->reaperTask, 1);
                     K_FldEvent_001cd670(K_Field_Get()->eventTask, 1);
                     work->state = 4;
@@ -7363,7 +7363,7 @@ void *Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task)
                         work->scriptTask = NULL;
                     }
                     work->scriptTask = scrCreateTaskFromScriptMemory(10, K_Field_Get()->fieldBuffer, K_Field_Get()->fieldBufferSize, work->unk_06 + 0x11);
-                    func_001e1360(K_Field_Get()->playerPadTask, 1);
+                    K_VPad_SetControlFlags(K_Field_Get()->playerPadTask, 1);
                     func_001d3810(K_Field_Get()->reaperTask, 1);
                     K_FldEvent_001cd670(K_Field_Get()->eventTask, 1);
                     work->state = 5;
@@ -7373,7 +7373,7 @@ void *Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task)
         case 4:
             if (kwlnTaskExists(work->scriptTask) == 0) {
                 work->scriptTask = NULL;
-                func_001e1360(K_Field_Get()->playerPadTask, 0);
+                K_VPad_SetControlFlags(K_Field_Get()->playerPadTask, 0);
                 func_001d3810(K_Field_Get()->reaperTask, 0);
                 K_FldEvent_001cd670(K_Field_Get()->eventTask, 0);
                 if (work->unk_06 == 2) {
@@ -7596,7 +7596,7 @@ void FUN_00458bb0(void)
                 mdlDestroy(row->mdl);
             }
             if (row->resrc != NULL) {
-                FUN_003b7090(row->resrc->base.resTypeId);
+                MT_Scene_DestroyRes(row->resrc->base.resTypeId);
             }
             if (row->moverTask != 0) {
                 kwlnTaskDestroyWithHierarchy(row->moverTask);
@@ -7656,19 +7656,19 @@ u32 FUN_00458cb0(KwlnTask *task, char slot, char mode)
                         cue = 0x10;
                     }
                     FUN_00459d60();
-                    func_003bb010(row->resrc->base.resTypeId, 1);
+                    MT_Scene_SetModelIconById(row->resrc->base.resTypeId, 1);
                     if (work->waitTask != NULL) {
                         work->waitTask = NULL;
                     }
                     work->waitTask = Y_StParts_CreateWaitTask(task, config->cueDelayFrames, cue);
-                    func_001e1360(K_Field_Get()->playerPadTask, 1);
+                    K_VPad_SetControlFlags(K_Field_Get()->playerPadTask, 1);
                     func_001d3810(K_Field_Get()->reaperTask, 1);
                     K_FldEvent_001cd670(K_Field_Get()->eventTask, 1);
                     for (j = 0; j < 4; j++) {
                         other = &gFldUnitRows86e6a0[j];
                         K_FldFrame_SetMoverUpdateMode(other->moverTask, 1);
                         if (slot != j) {
-                            mdlAnimSet(other->resrc->mdl, 0, (s16)func_001dde00(other->charId), 8, 1);
+                            mdlAnimSet(other->resrc->mdl, 0, (s16)K_Support_GetIdleAnimId(other->charId), 8, 1);
                             ((YUnitFxWork *)other->thinkTask->workData)->unk_07 = 1;
                         }
                     }
@@ -7690,26 +7690,26 @@ u32 FUN_00458cb0(KwlnTask *task, char slot, char mode)
                             cue = 0x10;
                         }
                         FUN_00459d60();
-                        func_003bb010(row->resrc->base.resTypeId, 1);
+                        MT_Scene_SetModelIconById(row->resrc->base.resTypeId, 1);
                         if (work->waitTask != NULL) {
                             work->waitTask = NULL;
                         }
                         work->waitTask = Y_StParts_CreateWaitTask(task, config->cueDelayFrames, cue);
-                        func_001e1360(K_Field_Get()->playerPadTask, 1);
+                        K_VPad_SetControlFlags(K_Field_Get()->playerPadTask, 1);
                         func_001d3810(K_Field_Get()->reaperTask, 1);
                         K_FldEvent_001cd670(K_Field_Get()->eventTask, 1);
                         for (j = 0; j < 4; j++) {
                             other = &gFldUnitRows86e6a0[j];
                             K_FldFrame_SetMoverUpdateMode(other->moverTask, 1);
                             if (slot != j) {
-                                mdlAnimSet(other->resrc->mdl, 0, (s16)func_001dde00(other->charId), 8, 1);
+                                mdlAnimSet(other->resrc->mdl, 0, (s16)K_Support_GetIdleAnimId(other->charId), 8, 1);
                                 ((YUnitFxWork *)other->thinkTask->workData)->unk_07 = 1;
                             }
                         }
                         return 1;
                     }
                     if (FUN_0044f1c0(mdlGetMatrix(row->resrc->mdl)->pos, K_FldFrame_CtlGetPos((*pcResrc)->collisCtlTask), config->unk_00) == 1 && mode == 1) {
-                        func_003bb010(row->resrc->base.resTypeId, 0);
+                        MT_Scene_SetModelIconById(row->resrc->base.resTypeId, 0);
                         if (work->waitTask != NULL) {
                             work->waitTask = NULL;
                         }
@@ -7718,7 +7718,7 @@ u32 FUN_00458cb0(KwlnTask *task, char slot, char mode)
                         for (j = 0; j < 4; j++) {
                             other = &gFldUnitRows86e6a0[j];
                             K_FldFrame_SetMoverUpdateMode(other->moverTask, 1);
-                            mdlAnimSet(other->resrc->mdl, 0, (s16)func_001dde00(other->charId), 8, 1);
+                            mdlAnimSet(other->resrc->mdl, 0, (s16)K_Support_GetIdleAnimId(other->charId), 8, 1);
                             if (slot != j) {
                                 peerWork = other->thinkTask->workData;
                                 if (peerWork->unk_07 == 0 || peerWork->unk_07 == 8) {
@@ -7744,7 +7744,7 @@ u32 FUN_00458cb0(KwlnTask *task, char slot, char mode)
                     }
                 } else {
                     if (FUN_0044f1c0(mdlGetMatrix(row->resrc->mdl)->pos, K_FldFrame_CtlGetPos((*pcResrc)->collisCtlTask), config->unk_00) == 1 && mode == 1) {
-                        func_003bb010(row->resrc->base.resTypeId, 0);
+                        MT_Scene_SetModelIconById(row->resrc->base.resTypeId, 0);
                         if (work->waitTask != NULL) {
                             work->waitTask = NULL;
                         }
@@ -7753,7 +7753,7 @@ u32 FUN_00458cb0(KwlnTask *task, char slot, char mode)
                         for (j = 0; j < 4; j++) {
                             other = &gFldUnitRows86e6a0[j];
                             K_FldFrame_SetMoverUpdateMode(other->moverTask, 1);
-                            mdlAnimSet(other->resrc->mdl, 0, (s16)func_001dde00(other->charId), 8, 1);
+                            mdlAnimSet(other->resrc->mdl, 0, (s16)K_Support_GetIdleAnimId(other->charId), 8, 1);
                             if (slot != j) {
                                 peerWork = other->thinkTask->workData;
                                 if (peerWork->unk_07 == 0 || peerWork->unk_07 == 8) {
@@ -7829,19 +7829,19 @@ u32 FUN_00459790(KwlnTask *parent, char slot)
                         cue = 0x10;
                     }
                     FUN_00459d60();
-                    func_003bb010(row->resrc->base.resTypeId, 1);
+                    MT_Scene_SetModelIconById(row->resrc->base.resTypeId, 1);
                     if (work->cueTask != NULL) {
                         work->cueTask = NULL;
                     }
                     work->cueTask = Y_StParts_CreateWaitTask(parent, config->cueDelayFrames, cue);
-                    func_001e1360(K_Field_Get()->playerPadTask, 1);
+                    K_VPad_SetControlFlags(K_Field_Get()->playerPadTask, 1);
                     func_001d3810(K_Field_Get()->reaperTask, 1);
                     K_FldEvent_001cd670(K_Field_Get()->eventTask, 1);
                     for (j = 0; j < 4; j++) {
                         other = &gFldUnitRows86e6a0[j];
                         K_FldFrame_SetMoverUpdateMode(other->moverTask, 1);
                         if (slot != j) {
-                            mdlAnimSet(other->resrc->mdl, 0, (s16)func_001dde00(other->charId), 8, 1);
+                            mdlAnimSet(other->resrc->mdl, 0, (s16)K_Support_GetIdleAnimId(other->charId), 8, 1);
                             ((YUnitWork *)other->thinkTask->workData)->unk_07 = 1;
                         }
                     }
@@ -7867,19 +7867,19 @@ u32 FUN_00459790(KwlnTask *parent, char slot)
                             cue = 0x10;
                         }
                         FUN_00459d60();
-                        func_003bb010(row->resrc->base.resTypeId, 1);
+                        MT_Scene_SetModelIconById(row->resrc->base.resTypeId, 1);
                         if (work->cueTask != NULL) {
                             work->cueTask = NULL;
                         }
                         work->cueTask = Y_StParts_CreateWaitTask(parent, config->cueDelayFrames, cue);
-                        func_001e1360(K_Field_Get()->playerPadTask, 1);
+                        K_VPad_SetControlFlags(K_Field_Get()->playerPadTask, 1);
                         func_001d3810(K_Field_Get()->reaperTask, 1);
                         K_FldEvent_001cd670(K_Field_Get()->eventTask, 1);
                         for (j = 0; j < 4; j++) {
                             other = &gFldUnitRows86e6a0[j];
                             K_FldFrame_SetMoverUpdateMode(other->moverTask, 1);
                             if (slot != j) {
-                                mdlAnimSet(other->resrc->mdl, 0, (s16)func_001dde00(other->charId), 8, 1);
+                                mdlAnimSet(other->resrc->mdl, 0, (s16)K_Support_GetIdleAnimId(other->charId), 8, 1);
                                 ((YUnitWork *)other->thinkTask->workData)->unk_07 = 1;
                             }
                         }

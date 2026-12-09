@@ -25,7 +25,7 @@ extern f32 KDraw_MatrixYawDeg(const RwMatrix* matrix);
 extern FieldRuntimeTaskNode* K_VPad_FindFieldTaskNode(u32 resourceId);
 extern FieldRuntimeTaskNode* K_VPad_AllocFieldTaskNode(void);
 extern void K_VPad_FreeFieldTaskNode(FieldRuntimeTaskNode* node, s32 releaseResource);
-extern void FUN_003b7090(u16 resourceId);
+extern void MT_Scene_DestroyRes(u16 resourceId);
 
 void* K_FldPosEdit_UpdateCreatePosTask(KwlnTask* task);
 // Placement editor state: the entry window, the chosen resource and the placement marker task
@@ -79,7 +79,7 @@ void* K_FldPosEdit_UpdateCreatePosTask(KwlnTask* task)
                 }
                 else
                 {
-                    work->resourceId = FUN_003b5e90(id);
+                    work->resourceId = MT_Scene_CreateResType08(id);
                     MT_Scene_GetRes(work->resourceId);
                     work->positionTask = K_Draw_CreatePositionTask(NULL);
                     kwlnTaskDestroyWithHierarchy(work->windowTask);
@@ -179,7 +179,7 @@ void* K_FldPosEdit_UpdateCreatePosTask(KwlnTask* task)
         }
         else if (gPads[HPAD_PORT_1].btn[0].justPressed & 0x20)
         {
-            FUN_003b7090(work->resourceId);
+            MT_Scene_DestroyRes(work->resourceId);
             kwlnTaskDestroyWithHierarchy(work->positionTask);
             work->state = 0;
         }

@@ -76,14 +76,14 @@ typedef u8 bool;
 
 extern u32 FUN_003b5620(s32 major, s32 minor);
 /* W419 typed float + nested call: evtEventViewerProcessSceneRead nd 927 -> 869, object 1564 -> 1560. */
-extern u32 FUN_003b8b30(u16 resId, RwV3d* rotation, u32 duration, u8 mode);
+extern u32 MT_Scene_BeginResRotateById(u16 resId, RwV3d* rotation, u32 duration, u8 mode);
 extern u32 evtCustomEventAttachModel(EvtEventWork* work, Model* mdl, s32 slot, s32 listIndex, u32 helperName);
 extern void evtCustomEventDetachModel(Model* mdl, s32 index);
 extern void evtCustomEventDetachAllModels(Model* mdl);
 extern f32 evtCommandParamF32(s32 param);
-extern u8 FUN_003b86c0(Resrc* res, RwV3d* target, f32 speed);
+extern u8 MT_Scene_BeginResMove(Resrc* res, RwV3d* target, f32 speed);
 extern u32 MT_Scene_GetSegmentHeadingAngle(RwV3d* start, RwV3d* end, f32* headingOutput);
-extern u8 FUN_003b8a60(Resrc* res, RwV3d* target, u32 duration, u8 mode);
+extern u8 MT_Scene_BeginResRotate(Resrc* res, RwV3d* target, u32 duration, u8 mode);
 extern void mdlLookAtSetBlendRotFactor(Model* mdl, f32 blendRotFactor);
 extern void mdlLookAtSetTargetPosXYZCS(Model* mdl, const RwV3d* target);
 extern void mdlLookAtDisableTarget(Model* mdl);
@@ -126,7 +126,7 @@ u32 mtMiscShowKoma(s32 slot);
 void mtMiscEndKoma(s32 slot);
 s32 mtMiscStartKoma(s32 slot, s32 x, s32 y, s32 packA, s32 packB, s32 packC, s32 packD);
 void FUN_0039eb90(void);
-void FUN_003bb340(void);
+void MT_Scene_ClearActiveCameraRes(void);
 void FUN_0039e7c0(void);
 extern Model* pGpffffb8f8;
 extern u16 uGpffffb8fc;
@@ -1186,7 +1186,7 @@ void evtMenuUpdateDebugCamera(EvtEventWork* unused)
                         res->base.rotation.x = 20.0f;
                         res->base.rotation.y = 217.0f;
                         res->base.rotation.z = 0.0f;
-                        res->value100 = 35.0f;
+                        res->fov = 35.0f;
                         gEvtDebugCameraLastView = 1;
                         gEvtDebugCameraViewStep = 2;
                         return;
@@ -1195,7 +1195,7 @@ void evtMenuUpdateDebugCamera(EvtEventWork* unused)
                         res->base.rotation.x = 21.0f;
                         res->base.rotation.y = 109.0f;
                         res->base.rotation.z = 0.0f;
-                        res->value100 = 35.0f;
+                        res->fov = 35.0f;
                         gEvtDebugCameraLastView = 2;
                         if (func_001a11d0() == 0) {
                             gEvtDebugCameraViewStep = 0;
@@ -1209,8 +1209,8 @@ void evtMenuUpdateDebugCamera(EvtEventWork* unused)
                         if (func_001a11d0() == 1) {
                             fov = func_001a1190();
                             fieldMatrix = *func_001a1150();
-                            func_003b7ac0(&fieldMatrix, &rotationOut, &positionOut);
-                            res->value100 = fov;
+                            MT_Scene_MatrixToPlacement(&fieldMatrix, &rotationOut, &positionOut);
+                            res->fov = fov;
                             res->base.position = positionOut;
                             res->base.rotation = rotationOut;
                             return;
@@ -1222,7 +1222,7 @@ void evtMenuUpdateDebugCamera(EvtEventWork* unused)
                         res->base.rotation.x = 26.0f;
                         res->base.rotation.y = 118.0f;
                         res->base.rotation.z = 0.0f;
-                        res->value100 = 35.0f;
+                        res->fov = 35.0f;
                         gEvtDebugCameraLastView = 0;
                         gEvtDebugCameraViewStep = 1;
                         return;
@@ -1264,11 +1264,11 @@ void evtMenuUpdateDebugCamera(EvtEventWork* unused)
                     res->base.rotation.x -= 1.0f;
                 }
                 if (gPads[HPAD_PORT_1].btn[0].justReleased & 8) {
-                    res->value100 = res->value100 + 1.0f;
+                    res->fov = res->fov + 1.0f;
                     return;
                 }
                 if (gPads[HPAD_PORT_1].btn[0].justReleased & 2) {
-                    res->value100 = res->value100 - 1.0f;
+                    res->fov = res->fov - 1.0f;
                 }
             }
         }
@@ -2105,13 +2105,13 @@ EvtChildNode* evtUnitUpdateRotChange(u32 frame, EvtNode* node)
     rotation.y = best->payload.angle.angle;
     rotation.z = 0.0f;
     duration = best->payload.angle.duration;
-    FUN_003b8b30(node->resTypeId, &rotation, duration, 0);
+    MT_Scene_BeginResRotateById(node->resTypeId, &rotation, duration, 0);
     if (best->payload.angle.footstepEnable != 0) {
         u8 stream = best->payload.angle.footstepStream + 1;
         s8 period = best->payload.angle.footstepPeriod;
         s8 delay = best->payload.angle.footstepDelay;
 
-        FUN_003bb1d0(node->resTypeId, 2, stream, period, delay);
+        MT_Scene_SetResFootsteps(node->resTypeId, 2, stream, period, delay);
         FUN_005225a8("set rot asioto\n");
     }
     return best;
@@ -2153,7 +2153,7 @@ EvtChildNode* evtUnitUpdateScaleChange(u32 frame, EvtNode* node)
     scale.z = best->payload.scale.scale;
     scale.y = scale.z;
     scale.x = scale.z;
-    FUN_003b8c30(node->resTypeId, &scale, duration);
+    MT_Scene_BeginResScaleById(node->resTypeId, &scale, duration);
     return best;
 }
 
@@ -2199,7 +2199,7 @@ EvtChildNode* evtUnitUpdatePosChange(u32 frame, EvtNode* node)
     targetId = best->payload.h003646d0.targetId;
     switch (best->payload.h003646d0.operation) {
     case 0:
-        FUN_003b8470(node->resTypeId, targetId);
+        MT_Scene_CopyResPosition(node->resTypeId, targetId);
         break;
     case 1:
         speed = evtCommandParamF32(best->payload.h003646d0.speed);
@@ -2207,7 +2207,7 @@ EvtChildNode* evtUnitUpdatePosChange(u32 frame, EvtNode* node)
         resource = (Resrc*)MT_Scene_GetRes(node->resTypeId);
         targetResource = (Resrc*)MT_Scene_GetRes((u16)targetId);
         if (resource != NULL && targetResource != NULL) {
-            FUN_003b86c0(resource, &targetResource->position, speed);
+            MT_Scene_BeginResMove(resource, &targetResource->position, speed);
             if (MT_Scene_GetSegmentHeadingAngle(&resource->position,
                                                &targetResource->position,
                                                &heading) == 1)
@@ -2215,7 +2215,7 @@ EvtChildNode* evtUnitUpdatePosChange(u32 frame, EvtNode* node)
                 RwV3d target = {0.0f, 0.0f, 0.0f};
 
                 target.y = heading;
-                FUN_003b8a60(resource, &target, 15, 0);
+                MT_Scene_BeginResRotate(resource, &target, 15, 0);
             }
         }
         FUN_005225a8("pos change takano\n");
@@ -2254,20 +2254,20 @@ void evtUnitUpdateDisp(EvtEventWork* work, u32 frame, EvtNode* node)
     if (best == NULL) {
         if ((work->flags & 8) == 0) {
             if ((node->resFlags & 2) != 0) {
-                FUN_003b9550(node->resTypeId, 1);
+                MT_Scene_SetResActiveById(node->resTypeId, 1);
             }
             else {
-                FUN_003b9550(node->resTypeId, 0);
+                MT_Scene_SetResActiveById(node->resTypeId, 0);
             }
         }
         return;
     }
     if (best->start == frame) {
         if (best->payload.op.arg04 == 0) {
-            FUN_003b9550(node->resTypeId, 1);
+            MT_Scene_SetResActiveById(node->resTypeId, 1);
         }
         else {
-            FUN_003b9550(node->resTypeId, 0);
+            MT_Scene_SetResActiveById(node->resTypeId, 0);
         }
     }
 }
@@ -2350,10 +2350,10 @@ EvtChildNode* evtUnitUpdatePosChangeD(u32 frame, EvtNode* node)
         position.z = best->payload.h00364b10.position.z;
         if (best->payload.h00364b10.moveType == 0) {
             speed = evtCommandParamF32(best->payload.h00364b10.speed);
-            if (FUN_003b8730(node->resTypeId, &position, speed) == 1) {
+            if (MT_Scene_BeginResMoveById(node->resTypeId, &position, speed) == 1) {
                 node->word64 = best->payload.h00364b10.updateNode != 0;
                 if (best->payload.h00364b10.footstepEnable != 0) {
-                    FUN_003bb1d0(node->resTypeId, 1, best->payload.h00364b10.footstepStream + 1,
+                    MT_Scene_SetResFootsteps(node->resTypeId, 1, best->payload.h00364b10.footstepStream + 1,
                                  best->payload.h00364b10.footstepPeriod, best->payload.h00364b10.footstepDelay);
                 }
                 if (best->payload.h00364b10.skipHeading == 0) {
@@ -2364,7 +2364,7 @@ EvtChildNode* evtUnitUpdatePosChangeD(u32 frame, EvtNode* node)
                         RwV3d target = {0.0f, 0.0f, 0.0f};
 
                         target.y = heading;
-                        FUN_003b8b30(node->resTypeId, &target, 15, 0);
+                        MT_Scene_BeginResRotateById(node->resTypeId, &target, 15, 0);
                     }
                 }
             }
@@ -2378,7 +2378,7 @@ EvtChildNode* evtUnitUpdatePosChangeD(u32 frame, EvtNode* node)
             loop = best->payload.h00364b10.loop != 0;
             updateNode = best->payload.h00364b10.updateNode != 0;
             if (best->payload.h00364b10.footstepEnable != 0) {
-                FUN_003bb1d0(node->resTypeId, 1, best->payload.h00364b10.footstepStream + 1,
+                MT_Scene_SetResFootsteps(node->resTypeId, 1, best->payload.h00364b10.footstepStream + 1,
                              best->payload.h00364b10.footstepPeriod, best->payload.h00364b10.footstepDelay);
             }
             if (curve.segmentCount > 0) {
@@ -2401,7 +2401,7 @@ EvtChildNode* evtUnitUpdatePosChangeD(u32 frame, EvtNode* node)
             rotation.x = best->payload.h00364b10.secondary.x;
             rotation.y = best->payload.h00364b10.secondary.y;
             rotation.z = 0.0f;
-            FUN_003b7460(resource, &position, &rotation, NULL);
+            MT_Scene_ApplyResTransform(resource, &position, &rotation, NULL);
         }
         break;
     }
@@ -2573,13 +2573,13 @@ void evtUnitUpdateIconDisp(u32 frame, EvtEventWork* work, EvtNode* node)
             && ((int)child->start <= (int)frame) && child->start == frame) {
             switch (child->payload.op.arg05) {
             case 0:
-                func_003bb010(node->resTypeId, (u8)child->payload.op.arg04);
+                MT_Scene_SetModelIconById(node->resTypeId, (u8)child->payload.op.arg04);
                 break;
             case 1:
                 value = 0;
                 active = evtCutinGetSequenceByte(work, child->payload.op.arg04, &value);
                 if (active == 1) {
-                    func_003bb010(node->resTypeId, (u8)value);
+                    MT_Scene_SetModelIconById(node->resTypeId, (u8)value);
                 }
                 break;
             }
@@ -2619,7 +2619,7 @@ void evtUnitUpdateAlphaChange(u32 frame, EvtEventWork* work, EvtNode* node)
                         duration = child->payload.fade.duration;
                         resId = node->resTypeId;
                         target = child->payload.fade.target;
-                        MT_Scene_SetResColorParamById(resId, target, duration, flag);
+                        MT_Scene_BeginResFadeById(resId, target, duration, flag);
                     }
                 }
             }
@@ -2654,8 +2654,8 @@ void evtMainUpdateUnitNodes(s32 frame, EvtEventWork* work)
                 position.xy = xy;
                 position.z = z;
                 MT_Scene_SetResScale(node->resTypeId, positionPtr);
-                FUN_003b8f30(node->resTypeId);
-                MT_Scene_SetResColorParamById(node->resTypeId, node->colorParam, 0, 0);
+                MT_Scene_StopResAnimsById(node->resTypeId);
+                MT_Scene_BeginResFadeById(node->resTypeId, node->colorParam, 0, 0);
                 node->word64 = 0;
             }
             evtUnitUpdatePosChange(frame, node);
@@ -2675,7 +2675,7 @@ void evtMainUpdateUnitNodes(s32 frame, EvtEventWork* work)
 
 
 #pragma push
-/* measured: evtCtlCamUpdate nd 291 -> 0 with opt_common_subs on (preserves the shared scan loads); FUN_003b87f0 takes a signed flag. */
+/* measured: evtCtlCamUpdate nd 291 -> 0 with opt_common_subs on (preserves the shared scan loads); MT_Scene_BeginResTimedMoveById takes a signed flag. */
 #pragma opt_common_subs on
 /* CTL CAM node child player: moves or links the control-camera resource (0x1e58) at the child's start frame. */
 // FUN_003655F0
@@ -2720,9 +2720,9 @@ EvtChildNode* evtCtlCamUpdate(u32 frame, EvtNode* node, EvtEventWork* work)
         rotation.x = matched->payload.h003655f0.rotationX;
         rotation.y = matched->payload.h003655f0.rotationY;
         rotation.z = 0.0f;
-        FUN_003b87f0(node->resTypeId, &position, matched->unk_02, matched->payload.h003655f0.mode);
-        FUN_003b8b30(node->resTypeId, &rotation, matched->unk_02, matched->payload.h003655f0.mode);
-        FUN_003b8e80(node->resTypeId, matched->payload.h003655f0.scale, matched->unk_02);
+        MT_Scene_BeginResTimedMoveById(node->resTypeId, &position, matched->unk_02, matched->payload.h003655f0.mode);
+        MT_Scene_BeginResRotateById(node->resTypeId, &rotation, matched->unk_02, matched->payload.h003655f0.mode);
+        MT_Scene_BeginCameraFovById(node->resTypeId, matched->payload.h003655f0.scale, matched->unk_02);
         FUN_005225a8("move direct length=%d\n", matched->unk_02);
         break;
     case 1:
@@ -2750,10 +2750,10 @@ void evtMainUpdateCtlCamNodes(s32 frame, EvtEventWork* work)
             if (frame == work->startFrame) {
                 FUN_003bb400(0x1e58);
                 MT_Scene_SetResPlacement(node->resTypeId, &node->position, &node->rotation);
-                FUN_003b8f30(node->resTypeId);
+                MT_Scene_StopResAnimsById(node->resTypeId);
                 res = (ResrcType07*)MT_Scene_GetRes(0x1e58);
                 if (res != NULL) {
-                    res->value100 = work->savedFov;
+                    res->fov = work->savedFov;
                 }
             }
             evtCtlCamUpdate(frame, node, work);
@@ -2814,7 +2814,7 @@ void evtMainUpdateFieldObjNodes(s32 frame, EvtEventWork* work)
                             } else {
                                 speed = (f32)child->payload.playback.speedPercent / 100.0f;
                             }
-                            FUN_003b8ff0(resource, 0, animation, blendFrames, loop, startFrame, speed);
+                            MT_Scene_ChangeResMotion(resource, 0, animation, blendFrames, loop, startFrame, speed);
                             break;
                         }
                         }
@@ -2853,9 +2853,9 @@ void evtMainUpdateFieldEffNodes(u32 frame, EvtEventWork* work)
                         switch (child->payload.op.operation) {
                         case 0:
                             if (child->payload.op.arg04 == 0) {
-                                FUN_003b9550(resId, 1);
+                                MT_Scene_SetResActiveById(resId, 1);
                             } else {
-                                FUN_003b9550(resId, 0);
+                                MT_Scene_SetResActiveById(resId, 0);
                             }
                             break;
                         }
@@ -2979,8 +2979,8 @@ void evtMainUpdateP3EffNodes(u32 frame, EvtEventWork* work)
                   pos3.y = child->payload.placement.target.y;
                   pos3.z = child->payload.placement.target.z;
                   duration = child->payload.placement.entry;
-                  FUN_003b87f0(resource, &pos2, duration, 0);
-                  FUN_003b8b30(resource, &pos3, duration, 0);
+                  MT_Scene_BeginResTimedMoveById(resource, &pos2, duration, 0);
+                  MT_Scene_BeginResRotateById(resource, &pos3, duration, 0);
                   FUN_005225a8("effect move\n");
                 }
                 break;
@@ -2991,7 +2991,7 @@ void evtMainUpdateP3EffNodes(u32 frame, EvtEventWork* work)
                 resource = mtMiscGetSlotRes((int)work->effectTable,slot);
                 {
                     u32 duration = child->payload.placement.colorParam;
-                    MT_Scene_SetResColorParamById(resource, (u8)child->payload.placement.entry, duration, 0);
+                    MT_Scene_BeginResFadeById(resource, (u8)child->payload.placement.entry, duration, 0);
                 }
                 break;
               }
@@ -3332,7 +3332,7 @@ void evtUnitUpdateMotionChange(u32 frame, Resrc* resource, EvtNode* node, EvtEve
             } else {
                 speed = (f32)child->payload.slotPlay.speedPercent / 100.0f;
             }
-            FUN_003b8ff0(resource, index, animation, blendFrames, loop, startFrame, speed);
+            MT_Scene_ChangeResMotion(resource, index, animation, blendFrames, loop, startFrame, speed);
             if (child->payload.slotPlay.hasSecond == 1) {
                 if (mode == 0) {
                     secondIndex = index;
@@ -3352,7 +3352,7 @@ void evtUnitUpdateMotionChange(u32 frame, Resrc* resource, EvtNode* node, EvtEve
                 secondLoop = child->payload.slotPlay.secondLoop == 0;
                 secondFrames = child->payload.slotPlay.secondFrames;
                 secondSpeedPercent = child->payload.slotPlay.secondSpeedPercent;
-                FUN_003b9260(resource, secondIndex, secondAnimation, secondFrames, secondLoop, 0,
+                MT_Scene_QueueResMotion(resource, secondIndex, secondAnimation, secondFrames, secondLoop, 0,
                              (secondSpeedPercent <= 0) ? 1.0f : (f32)secondSpeedPercent / 100.0f);
             }
             slot = &node->motionChild[index];
@@ -5900,7 +5900,7 @@ s32 evtMenuChoiceCommit(s32 pageResult, s32 prevPageId, EvtEventWork* menu)
             if (menu->choiceCursor == 0 && MT_Scene_GetResManager() != NULL) {
                 FUN_003897f0(menu);
                 FUN_00388ff0(menu);
-                FUN_003bb340();
+                MT_Scene_ClearActiveCameraRes();
                 FUN_00397450();
                 FUN_0039eb90();
                 FUN_0039e7c0();
@@ -6792,7 +6792,7 @@ u32 evtMainLoadEventField(EvtEventWork* work)
     MT_Scene_Load(major, minor);
     FUN_003b58c0(setup);
     if (alternateMinor != 0) {
-        FUN_003b5980(alternateMinor);
+        MT_Scene_SetAltMinorId(alternateMinor);
     }
     FUN_005225a8("load field majorno=%d minorno=%d\n", major, minor);
     return 1;
@@ -7096,7 +7096,7 @@ u32 evtEventViewerUpdateNpcLoad(KwlnTask* task)
             if (!resId) {
                 K_Assert("mt_evtMain.c", 0x2eb7);
             }
-            FUN_003b9550(resId, 1);
+            MT_Scene_SetResActiveById(resId, 1);
             res = (ResrcModelNpc*)MT_Scene_GetRes(resId);
             FUN_0038d910(res);
             evtNodeSetResource(poll->node[i], resId, &res->base);
@@ -7368,7 +7368,7 @@ void FUN_0036efb0(void)
     res = MT_Scene_GetRes(0x400);
     if (res != NULL) {
         mdlDestroy(((ResrcModelChar*)res)->mdl);
-        FUN_003b7090(res->resTypeId);
+        MT_Scene_DestroyRes(res->resTypeId);
     }
 }
 
@@ -7411,7 +7411,7 @@ void evtMainReleaseEvent(EvtEventWork* work)
         res = (Resrc*)MT_Scene_GetRes(0x400);
         if (res != NULL) {
             mdlDestroy(((ResrcModelChar*)res)->mdl);
-            FUN_003b7090(res->resTypeId);
+            MT_Scene_DestroyRes(res->resTypeId);
         }
         FUN_00388ff0(work);
         MT_Scene_Destroy();
@@ -7461,7 +7461,7 @@ void evtEventViewerDestroyTask(KwlnTask* task)
     if ((work->flags & 8) == 0) {
         FUN_00389f40();
     }
-    FUN_003bb340();
+    MT_Scene_ClearActiveCameraRes();
     if ((work->flags & 8) != 0) {
         slot = work->sceneInfo.unk_45;
         if (('\0' < slot) && (slot < '\t')) {

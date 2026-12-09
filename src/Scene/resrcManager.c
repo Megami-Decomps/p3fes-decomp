@@ -45,6 +45,9 @@ void resrcMngDestroy(ResrcManager* resManager)
     }
 }
 
+/* Allocates and zeroes a resource of the size of its type, sets its type id and unit scale, rejects a duplicate id
+ * ("warning!! duplicate resID!! not regist!") and appends it to the tail of the manager's list for that type; NULL
+ * for an unknown type. */
 // FUN_003b50d0
 Resrc* resrcMngCreateRes(ResrcManager* resManager, u16 resTypeId)
 {
@@ -161,6 +164,7 @@ Resrc* resrcMngCreateRes(ResrcManager* resManager, u16 resTypeId)
     return res;
 }
 
+/* Unlinks a resource from its type's list, frees its owned data (ownedData) and the resource itself. */
 // FUN_003b5360
 void resrcMngDestroyRes(ResrcManager* resManager, Resrc* res)
 {
@@ -237,6 +241,8 @@ Resrc* resrcMngGetListTail(ResrcManager* resManager, u8 resType)
     return currRes;
 }
 
+/* Returns the resource with the given type id from the manager's list of its type (NULL for type 0, an unknown type
+ * or no match). */
 // FUN_003b54c0. Return a resource by a resTypeId
 Resrc* resrcMngGetRes(ResrcManager* resManager, u16 resTypeId)
 {
@@ -302,7 +308,7 @@ typedef u32 int3;
 #ifndef CONCAT44
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
 #endif
-extern RwV4d DAT_006a2af0[6];
+extern RwV4d gMtSceneEaseCurves[6];
 
 
 
@@ -338,7 +344,7 @@ u32 MT_Scene_GetSegmentHeadingAngle(float *param_1,float *param_2,float *param_3
 #undef FUN_003b55b0
 // FUN_003B55B0
 const RwV4d *FUN_003b55b0(s32 index) {
-    return &DAT_006a2af0[index];
+    return &gMtSceneEaseCurves[index];
 }
 #undef FUN_003b55d0
 // FUN_003B55D0
@@ -348,7 +354,7 @@ void FUN_003b55d0(u32 index, RwV4d *color)
 {
     if (index < 6)
     {
-        DAT_006a2af0[index] = *color;
+        gMtSceneEaseCurves[index] = *color;
     }
 }
 #undef FUN_003b5620
@@ -384,10 +390,10 @@ u32 FUN_003b5620(s32 majorId, s32 minorId)
     return result;
 }
 #undef FUN_003b58c0
-#undef FUN_003b5980
+#undef MT_Scene_SetAltMinorId
 #undef MT_Scene_GetResManager
 #undef FUN_003b5da0
-#undef FUN_003b5e90
+#undef MT_Scene_CreateResType08
 #undef MT_Scene_CreateResType07
 #undef MT_Scene_CreateResType06
 #undef MT_Scene_CreateResType11
@@ -404,11 +410,11 @@ u32 FUN_003b5620(s32 majorId, s32 minorId)
 #undef MT_Scene_CreateResType18
 #undef MT_Scene_CreateResType19
 #undef MT_Scene_CreateResType20
-#undef FUN_003b7090
+#undef MT_Scene_DestroyRes
 /* Measured W389: opt_loop_invariants on, with/without nd 100/98, object 972/972 (window 976). */
-#undef FUN_003b7460
+#undef MT_Scene_ApplyResTransform
 /* Measured W389: opt_lifetimes on, with/without nd 648/642, object 1104/1104 (window 1104). */
-#undef FUN_003b7460
+#undef MT_Scene_ApplyResTransform
 #undef MT_Scene_SetResPlacement
 #undef MT_Scene_SetResScale
 #undef MT_Scene_BuildResMatrix
@@ -416,12 +422,12 @@ u32 FUN_003b5620(s32 majorId, s32 minorId)
 #undef MT_Scene_SetResEnabled
 #undef MT_Scene_SetResEnabledById
 #undef FUN_003b83d0
-#undef FUN_003b7460
-#undef FUN_003b8470
+#undef MT_Scene_ApplyResTransform
+#undef MT_Scene_CopyResPosition
 #undef MT_Scene_GetSegmentHeading
 /* Measured W389: opt_common_subs off + opt_lifetimes on, with/without nd 197/190, object 312/308 (window 336). */
 #undef MT_Scene_GetSegmentHeading
 #undef MT_Scene_GetSegmentHeadingAngle
-#undef FUN_003b86c0
-#undef FUN_003b8730
-#undef FUN_003b87f0
+#undef MT_Scene_BeginResMove
+#undef MT_Scene_BeginResMoveById
+#undef MT_Scene_BeginResTimedMoveById

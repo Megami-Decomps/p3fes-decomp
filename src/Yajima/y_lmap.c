@@ -177,7 +177,7 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
             break;
         case 4:
             MT_Scene_Load(FLD_MAJOR_CITY, 1);
-            FUN_003b5980(K_Fldrc_GetAltMinorId(FLD_MAJOR_CITY, 1));
+            MT_Scene_SetAltMinorId(K_Fldrc_GetAltMinorId(FLD_MAJOR_CITY, 1));
             work->state = 5;
         case 5:
             if (MT_Scene_TryLoadFinish() == 1)

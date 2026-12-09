@@ -277,7 +277,7 @@ struct Model
     u16 id;                         // 0xd6. Usually, ids are linear. For 'MODEL_TYPE_FLDCHAR', id is composite (see 'MDL_FLDCHAR_*' macros)
     u16 flags;                      // 0xd8. See 'MDL_FLAG_*'
     RpClump* clump;                 // 0xdc
-    struct KClumpFreeState* clumpState; // 0xe0. Clump render state (func_001a7570(clump), NULL when the clump has nothing to track; freed in mdlDestroy): func_003151d0 (planar shadow) and func_00315c20 pick the alpha test from its material lists, k_sceneDraw tests it with func_001a7660 / K_Clump_StateFlagIsSet
+    struct KClumpFreeState* clumpState; // 0xe0. Clump render state (K_Clump_CreateBuckets(clump), NULL when the clump has nothing to track; freed in mdlDestroy): func_003151d0 (planar shadow) and func_00315c20 pick the alpha test from its material lists, k_sceneDraw tests it with func_001a7660 / K_Clump_StateFlagIsSet
     u32 gsAlpha1Reg;                // 0xe4. ALPHA_1 GS register value to set
     u32 gsTest1Reg;                 // 0xe8. TEST_1 GS register value to set
     MdlAnimSlot animSlots[4];       // 0xec

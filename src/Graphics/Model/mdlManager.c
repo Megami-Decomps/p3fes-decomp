@@ -23,8 +23,8 @@
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 void* mdl00311610(void* atomic, void* hierarchy);
 RpClump* FUN_00491cc0(RpClump* clump);
-void* func_001a7570(void* clump);
-void func_001a7170(void* object, void* data);
+void* K_Clump_CreateBuckets(void* sourceClump);
+void K_Clump_UpdateObjects(void* clump, void* hierarchy);
 RpHAnimHierarchy* func_00466480(RpHAnimHierarchy* parent, s32 startNode, u32 flags, s32 maxKeyFrameSize);
 void func_003143c0(MdlTrackAnim* anim, RpClump* clump);
 void mdlCueRetain(void* dst, const void* src);
@@ -2594,7 +2594,7 @@ void func_00316970(Model* mdl)
         /* retail stores the field and passes the value at the call */
         RpClumpForAllAtomics(clump, mdl00311610, mdl->animSlots[0].anim.hierarchy = hierarchy);
         RpClumpForAllAtomics(clump, mdlSetupAtomicMatFX, *parentField);
-        func_001a7170(clump, mdl->animSlots[0].anim.hierarchy);
+        K_Clump_UpdateObjects(clump, mdl->animSlots[0].anim.hierarchy);
         mdl->animSlots[0].anim.hierarchy->flags |= 0x3000;
         mdlAnimSet(mdl, 0, 0, 0, 1);
         for (i = 1; i < 4; i++)
@@ -2608,7 +2608,7 @@ void func_00316970(Model* mdl)
             }
         }
     }
-    mdl->clumpState = func_001a7570(mdl->clump);
+    mdl->clumpState = K_Clump_CreateBuckets(mdl->clump);
     RpClumpForAllAtomics(mdl->clump, mdlEnsureAtomicMatColors, NULL);
     if (mdl->runtimeData.motionData != NULL)
     {
@@ -2917,7 +2917,7 @@ void mdlCopy(const Model* src, Model* dst)
 
     if (src->clump != NULL) {
         dst->clump = FUN_00491cc0(src->clump);
-        dst->clumpState = func_001a7570(dst->clump);
+        dst->clumpState = K_Clump_CreateBuckets(dst->clump);
     }
     for (i = 0; i < 4; i++) {
         if (mdlAnim003185b0(src, i) != 0) {
@@ -2929,7 +2929,7 @@ void mdlCopy(const Model* src, Model* dst)
                 hierarchy = NULL;
                 func_004cb6e0(clump->object.parent, mdlFindFrameHierarchy, &hierarchy);
                 RpClumpForAllAtomics(clump, mdl00311610, mdlAnimSlotAt(dst, i)->anim.hierarchy = hierarchy);
-                func_001a7170(clump, mdlAnimSlotAt(dst, i)->anim.hierarchy);
+                K_Clump_UpdateObjects(clump, mdlAnimSlotAt(dst, i)->anim.hierarchy);
                 mdlAnimSlotAt(dst, i)->anim.hierarchy->flags |= 0x3000;
             } else {
                 mdlAnimSlotAt(dst, i)->anim.flags |= 2;
@@ -3045,7 +3045,7 @@ void mdlDestroy(Model* mdl)
     }
     if (mdl->clumpState != NULL)
     {
-        func_001a7710(mdl->clumpState);
+        K_Clump_FreeState(mdl->clumpState);
     }
     for (i = 0; i < 5; i++)
     {

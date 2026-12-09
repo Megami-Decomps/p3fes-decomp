@@ -2278,14 +2278,14 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
             snapshot->base.position.z = menu->fields.f[2];
             snapshot->base.rotation.x = menu->fields.f[3];
             snapshot->base.rotation.y = menu->fields.f[4];
-            snapshot->value100 = menu->fields.f[5];
+            snapshot->fov = menu->fields.f[5];
             evtMenuUpdateDebugCamera(menu);
             menu->fields.f[0] = snapshot->base.position.x;
             menu->fields.f[1] = snapshot->base.position.y;
             menu->fields.f[2] = snapshot->base.position.z;
             menu->fields.f[3] = snapshot->base.rotation.x;
             menu->fields.f[4] = snapshot->base.rotation.y;
-            menu->fields.f[5] = snapshot->value100;
+            menu->fields.f[5] = snapshot->fov;
         }
         break;
     case 10:
@@ -5078,7 +5078,7 @@ s32 evtMenuRotChangePage(s32 column, s32 row, EvtEventWork *work)
     matrix = MT_Scene_BuildResMatrix(&position, &angles);
     mtMiscRequestDebugAxes(150.0f, work, &matrix);
     work->value16c = evtClampAdd(work->value16c, change, work->lowerBound, work->upperBound);
-    FUN_003b7460(resource, NULL, &resource->rotation, NULL);
+    MT_Scene_ApplyResTransform(resource, NULL, &resource->rotation, NULL);
     if (RESRC_GET_TYPE(resource->resTypeId) == RESRC_TYPE_07) {
         FUN_00396270(20.0f, work, &resource->position);
     } else {
@@ -5091,7 +5091,7 @@ s32 evtMenuRotChangePage(s32 column, s32 row, EvtEventWork *work)
         RwV3d *rotation = &resource->rotation;
 
         *rotation = work->savedRotation;
-        FUN_003b7460(resource, NULL, rotation, NULL);
+        MT_Scene_ApplyResTransform(resource, NULL, rotation, NULL);
         FUN_0038a620(work, 1);
         return -1;
     }

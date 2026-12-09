@@ -41,7 +41,7 @@ typedef enum
 
 typedef struct Resrc Resrc;
 
-// 12-byte footstep sound block at Resrc+0xa8 (set by FUN_003bb1d0, which clears the first 10 bytes)
+// 12-byte footstep sound block at Resrc+0xa8 (set by MT_Scene_SetResFootsteps, which clears the first 10 bytes)
 typedef struct ResrcFootsteps
 {
     u8 mode;          // 0x00. 0: off, 1: until the movement ends, 2: until the rotation ends
@@ -54,7 +54,7 @@ typedef struct ResrcFootsteps
     u8 unk_0a[2];     // 0x0a
 } ResrcFootsteps;
 
-// 24-byte scale interpolation block at Resrc+0x88 (started by FUN_003b8c30)
+// 24-byte scale interpolation block at Resrc+0x88 (started by MT_Scene_BeginResScaleById)
 typedef struct ResrcScaleAnim
 {
     RwV3d from;       // 0x00
@@ -63,7 +63,7 @@ typedef struct ResrcScaleAnim
     u32 elapsed;      // 0x1c
 } ResrcScaleAnim;
 
-// 0x18-byte model animation request of the model resources (queued by FUN_003b9260, played by the
+// 0x18-byte model animation request of the model resources (queued by MT_Scene_QueueResMotion, played by the
 // resource update once the model's previous animation has ended)
 typedef struct ResrcQueuedAnim
 {
@@ -92,13 +92,13 @@ typedef MtSceneCurve ResrcPathBlock;
 // Resrc::flags
 #define RESRC_FLAG_MOVING     0x0001 // position animation running (mt_sceneFunc.c)
 #define RESRC_FLAG_ROTATING   0x0004 // rotation animation running
-#define RESRC_FLAG_DIRTY      0x0008 // set on creation and on edits: matrix needs a rebuild
+#define RESRC_FLAG_DIRTY      0x0008 // set by every MT_Scene_CreateRes*; while set, MT_Scene_UpdateRes advances 0 frames per update (the event player steps time by hand with skipFrames / RESRC_FLAG_SKIP); toggled by MT_Scene_SetResEnabledById
 #define RESRC_FLAG_PATH_LOOP  0x0040 // path movement restarts at the end
 #define RESRC_FLAG_SKIP       0x0020 // the next update advances skipFrames frames and clears the flag
 #define RESRC_FLAG_SCALAR     0x0400 // scalar animation running (type 7)
 #define RESRC_FLAG_UNK_0800   0x0800
 #define RESRC_FLAG_UNK_1000   0x1000
-#define RESRC_FLAG_UNK_2000   0x2000
+#define RESRC_FLAG_MOTION_QUEUED 0x2000 // a queuedAnim is waiting: MT_Scene_QueueResMotion sets it, MT_Scene_UpdateRes starts the motion when the slot isAnimEnd == 1 and clears it, MT_Scene_ChangeResMotion clears it
 #define RESRC_FLAG_FADING     0x4000 // opacity animation running
 #define RESRC_FLAG_SCALING    0x8000 // scale animation running
 
@@ -165,13 +165,13 @@ typedef struct ResrcVecParam
     f32 value10c;     // 0x10c
 } ResrcVecParam;
 
-// Type 7 resource (scalar animation): value100 starts at 35.0f
+// Type 7 resource (the event camera; scalar animation): fov starts at 35.0f
 typedef struct ResrcType07
 {
     Resrc base;       // 0x00
-    f32 value100;     // 0x100
+    f32 fov;          // 0x100. Field of view of the camera: MT_Scene_ApplyCameraResource passes it to K_View_SetFov; MT_Scene_BeginCameraFovById animates it
     f32 value104;     // 0x104
-    s32 active108;    // 0x108
+    s32 isActive;     // 0x108. 1 on the one camera resource the scene manager task applies (MT_Scene_SetActiveCameraRes)
     u16 value10c;     // 0x10c
 } ResrcType07;
 

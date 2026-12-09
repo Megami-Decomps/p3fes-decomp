@@ -726,7 +726,7 @@ void FUN_003a05b0(EvtMessageWork* work, s32 kind)
             target.z -= up.z * 240.0f;
             break;
         }
-        func_003b7ac0(&camera, &rotation, &scratch);
+        MT_Scene_MatrixToPlacement(&camera, &rotation, &scratch);
         MT_Scene_SetResPlacement(*effectId, &target, &rotation);
         switch (kind) {
         case 6:
@@ -737,7 +737,7 @@ void FUN_003a05b0(EvtMessageWork* work, s32 kind)
             mdlEffectSetPackedColor(effect->handle, &colorOut);
             break;
         }
-        FUN_003b9550(*effectId, 1);
+        MT_Scene_SetResActiveById(*effectId, 1);
     }
 }
 /* measured: evtMessageAttachSceneEffect nd 320 -> 0; keep creation and placement slot lookups separate. */
@@ -781,7 +781,7 @@ void evtMessageAttachSceneEffect(EvtMessageWork *work, s32 slot, u16 actorId)
                 placementIds = work->resIds;
                 effectId = &placementIds[slot];
                 MT_Scene_SetResPlacement(*effectId, &position, NULL);
-                FUN_003b9550(*effectId, 1);
+                MT_Scene_SetResActiveById(*effectId, 1);
             }
         }
     }

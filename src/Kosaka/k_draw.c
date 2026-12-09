@@ -283,6 +283,8 @@ void K_Draw_DestroyPositionTask(KwlnTask* positionTask)
     RwFree(positionTask->workData);
 }
 
+/* Creates the "position draw" task (priority 4174) with an identity matrix and a red colour, the debug marker the
+ * field editors place. */
 // FUN_001a4cd0
 KwlnTask* K_Draw_CreatePositionTask(KwlnTask* parent)
 {

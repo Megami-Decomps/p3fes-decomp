@@ -101,6 +101,8 @@ void K_Data_LoadFukaScript(void)
     H_Cdvd_Destroy(request);
 }
 
+/* Reads "field/table/dungeonAT.bin" (The Journey) or "dungeonFES.bin" (The Answer) synchronously and copies it (up to
+ * 0x2000 bytes) into gFldDngFloorsData. */
 // FUN_001b7c40. Read 'dungeonAT.bin' or 'dungeonFES.bin' and copy its content in 'gFldDngFloorsData'
 void K_Data_LoadDngFloorsData(u32 scenarioMode)
 {
@@ -268,7 +270,7 @@ KwlnTask* K_Data_CreateReadStartupDataTask(KwlnTask* parent)
 }
 
 // FUN_001b80c0
-KwlnTask* func_001b80c0(KwlnTask* parent)
+KwlnTask* K_Data_CreateReadStartupDataAnswerTask(KwlnTask* parent)
 {
     FieldLoadWork* work;
     KwlnTask* task;
@@ -285,6 +287,8 @@ KwlnTask* func_001b80c0(KwlnTask* parent)
     return task;
 }
 
+/* Requests "field/table/nMMM_NNN.bin" for the current field (NULL when absent, 1 when the field pack archive is
+ * already loaded and the data comes from its cache). */
 // FUN_001b8160
 HCdvd* K_Data_RequestPackData(void)
 {
@@ -311,6 +315,9 @@ HCdvd* K_Data_RequestPackData(void)
     return result;
 }
 
+/* Polls the request of K_Data_RequestPackData; once loaded copies the file into Field.packData and sets packCount,
+ * packRecords and packEnd; with the field pack archive loaded it takes "field/pack/nMMM_NNN.bin" from the cache
+ * instead. */
 // FUN_001b81f0
 u32 K_Data_InstallPackData(HCdvd* request)
 {
@@ -361,12 +368,12 @@ u32 K_Data_InstallPackData(HCdvd* request)
 }
 
 // FUN_001b83f0
-FldPackRecord* func_001b83f0(void)
+FldPackRecord* K_Data_FindCurrentPackRecord(void)
 {
     FldPackRecord* record;
-    u32 fallbackMajor;
-    u32 fallbackMinor;
-    u32 fallbackDay;
+    u32 lastMonth;
+    u32 lastDay;
+    u32 lastTime;
     u32 i;
 
     record = K_Field_Get()->packRecords;
@@ -375,12 +382,12 @@ FldPackRecord* func_001b83f0(void)
         return NULL;
     }
     record += K_Field_Get()->packCount - 1;
-    fallbackMajor = 3;
-    fallbackMinor = 0x1f;
-    fallbackDay = 8;
+    lastMonth = 3;
+    lastDay = 0x1f;
+    lastTime = 8;
     for (i = 0; i < K_Field_Get()->packCount; i++, record--)
     {
-        if (FUN_0017e480(record->majorId, record->minorId, fallbackMajor, fallbackMinor) == 1)
+        if (FUN_0017e480(record->majorId, record->minorId, lastMonth, lastDay) == 1)
         {
             if (record->majorId == clndGetCurrentMonth() &&
                 record->minorId == clndGetCurrentDay() &&
@@ -388,9 +395,9 @@ FldPackRecord* func_001b83f0(void)
             {
                 continue;
             }
-            if (fallbackMajor == clndGetCurrentMonth() &&
-                fallbackMinor == clndGetCurrentDay() &&
-                (s32)(datGetTime() & 0xff) > (s32)fallbackDay)
+            if (lastMonth == clndGetCurrentMonth() &&
+                lastDay == clndGetCurrentDay() &&
+                (s32)(datGetTime() & 0xff) > (s32)lastTime)
             {
                 continue;
             }
@@ -400,9 +407,9 @@ FldPackRecord* func_001b83f0(void)
                 break;
             }
         }
-        fallbackMajor = record->majorId;
-        fallbackMinor = record->minorId;
-        fallbackDay = record->day;
+        lastMonth = record->majorId;
+        lastDay = record->minorId;
+        lastTime = record->day;
     }
     if (i >= K_Field_Get()->packCount)
     {
@@ -412,10 +419,10 @@ FldPackRecord* func_001b83f0(void)
 }
 
 #pragma push
-/* Removing this loses FUN_001b85a0 (MATCH nd0 -> MISMATCH nd14) - measured W161. */
+/* Removing this loses K_Data_GetNpcTalkGroup (MATCH nd0 -> MISMATCH nd14) - measured W161. */
 #pragma opt_loop_invariants on
 // FUN_001b85a0
-void* func_001b85a0(u32 index)
+void* K_Data_GetNpcTalkGroup(u32 index)
 {
     FldPackRecord* record;
     u32 emptyCount;
@@ -451,6 +458,8 @@ void K_Data_ReleasePackData(void)
     }
 }
 
+/* Requests the field's NPC message file "field/script/nmMMM_NNN.bmd" for the current field (NULL when absent, 1 when
+ * the field pack archive supplies it). */
 // FUN_001b8680
 HCdvd* K_Data_RequestNmScript(void)
 {
@@ -477,6 +486,8 @@ HCdvd* K_Data_RequestNmScript(void)
     return result;
 }
 
+/* Polls the request of K_Data_RequestNmScript; once loaded copies the .bmd into Field.nmScript, or takes
+ * "field/pack/nmMMM_NNN.bmd" from the cache when the field pack archive is loaded. */
 // FUN_001b8710
 u32 K_Data_InstallNmScript(HCdvd* request)
 {
@@ -527,6 +538,8 @@ void K_Data_ReleaseNmScript(void)
     }
 }
 
+/* Requests the field's NPC script "field/script/nsMMM_NNN.bf" for the current field (NULL when absent, 1 when the
+ * field pack archive supplies it). */
 // FUN_001b88d0
 HCdvd* K_Data_RequestNsScript(void)
 {
@@ -553,6 +566,8 @@ HCdvd* K_Data_RequestNsScript(void)
     return result;
 }
 
+/* Polls the request of K_Data_RequestNsScript; once loaded copies the .bf into Field.nsScript (size in nsScriptSize),
+ * or takes "field/pack/nsMMM_NNN.bf" from the cache when the field pack archive is loaded. */
 // FUN_001b8960
 u32 K_Data_InstallNsScript(HCdvd* request)
 {
@@ -609,6 +624,8 @@ void K_Data_ReleaseNsScript(void)
 #pragma push
 /* Removing this loses K_Data_LoadComuTable (MATCH nd0 -> MISMATCH nd14) - measured W161. */
 #pragma opt_loop_invariants on
+/* Reads "field/table/comutbl.bin" synchronously (the social link NPC table), copies it into sComuTable and counts its
+ * records and the empty ones (id 0xffff). */
 // FUN_001b8b40
 void K_Data_LoadComuTable(void)
 {
@@ -720,58 +737,58 @@ ResrcNpcTalkB* K_Data_GetEmptyComuRecord(u32 index)
 }
 #pragma pop
 
-/* Measured: func_001b8db0 nd 13 -> 0 with loop invariants. */
+/* Measured: K_Data_FindActiveComuRecord nd 13 -> 0 with loop invariants. */
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_001B8DB0
-ResrcNpcTalkB* func_001b8db0(ResrcNpcTalkB* table)
+ResrcNpcTalkB* K_Data_FindActiveComuRecord(ResrcNpcTalkB* group)
 {
-    ResrcNpcTalkB* cursor = table;
+    ResrcNpcTalkB* scan = group;
     u32 i;
     u32 count;
-    ResrcNpcTalkB* record;
+    ResrcNpcTalkB* candidate;
     u32 slot;
     u32 lastMonth;
     u32 lastDay;
     s32 lastTime;
 
-    if (table == NULL)
+    if (group == NULL)
         return NULL;
     count = 0;
     for (;;) {
-        if (cursor->id == (u16)-1)
+        if (scan->id == (u16)-1)
             break;
         count++;
-        cursor++;
+        scan++;
     }
-    record = table + count;
-    record--;
+    candidate = group + count;
+    candidate--;
     lastMonth = CALENDAR_MONTH_MARCH;
     lastDay = 31;
     lastTime = CALENDAR_TIME_DARK_HOUR;
     // Retail decrements past the first row; the count prevents reading it.
-    for (i = 0; i < count; i++, record--) {
+    for (i = 0; i < count; i++, candidate--) {
         const MtScene* scene = gMtScene;
-        if (scene->fldMajorId != record->mapGroup || scene->fldMinorId != record->mapNumber) {
+        if (scene->fldMajorId != candidate->mapGroup || scene->fldMinorId != candidate->mapNumber) {
             continue;
         }
-        if (clndIsDateInRange(record->month, record->day, lastMonth, lastDay) == 1) {
-            if (record->month == clndGetCurrentMonth() && record->day == clndGetCurrentDay() &&
+        if (clndIsDateInRange(candidate->month, candidate->day, lastMonth, lastDay) == 1) {
+            if (candidate->month == clndGetCurrentMonth() && candidate->day == clndGetCurrentDay() &&
                 (s32)datGetTime() < lastTime) {
-                lastMonth = record->month;
-                lastDay = record->day;
-                lastTime = record->time;
+                lastMonth = candidate->month;
+                lastDay = candidate->day;
+                lastTime = candidate->time;
                 continue;
             }
             for (slot = 0; slot < 15; slot++) {
-                s32 flag = record->excludeFlags[slot];
+                s32 flag = candidate->excludeFlags[slot];
                 if (flag != -1 && datGetFlag(flag) == 1) {
                     break;
                 }
             }
             if (slot >= 15) {
                 for (slot = 0; slot < 7; slot++) {
-                    s32 flag = record->requireAny[slot];
+                    s32 flag = candidate->requireAny[slot];
                     if (flag != -1 && datGetFlag(flag) == 1) {
                         break;
                     }
@@ -781,14 +798,14 @@ ResrcNpcTalkB* func_001b8db0(ResrcNpcTalkB* table)
                 }
             }
         }
-        lastMonth = record->month;
-        lastDay = record->day;
-        lastTime = record->time;
+        lastMonth = candidate->month;
+        lastDay = candidate->day;
+        lastTime = candidate->time;
     }
     if (i >= count) {
         return NULL;
     }
-    return record;
+    return candidate;
 }
 #pragma pop
 

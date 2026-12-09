@@ -76,9 +76,9 @@ HCdvd* K_Data_RequestNmScript(void);
 u32 K_Data_InstallNmScript(HCdvd* request);
 HCdvd* K_Data_RequestNsScript(void);
 u32 K_Data_InstallNsScript(HCdvd* request);
-FldPackRecord* func_001b83f0(void);
+FldPackRecord* K_Data_FindCurrentPackRecord(void);
 /* The first NPC talk record (ResrcNpcTalkA) of a group; those records follow the pack records. */
-void* func_001b85a0(u32 index);
+void* K_Data_GetNpcTalkGroup(u32 index);
 void K_Data_ReleaseNmScript(void);
 void K_Data_ReleaseNsScript(void);
 void K_Data_LoadComuTable(void);
@@ -88,10 +88,10 @@ void K_Data_ReleasePackData(void);
 void func_001b8cf0(FldModelDescriptor* descriptor);
 /* The first record of a group of the NPC community table, and the record of a group that applies today. */
 ResrcNpcTalkB* K_Data_GetEmptyComuRecord(u32 index);
-ResrcNpcTalkB* func_001b8db0(ResrcNpcTalkB* table);
+ResrcNpcTalkB* K_Data_FindActiveComuRecord(ResrcNpcTalkB* group);
 extern u32 sComuTableEmptyRecords;
 /* The two startup-data load tasks (scenario mode 0 and 1); h_fileSetup's step tables start them. */
 KwlnTask* K_Data_CreateReadStartupDataTask(KwlnTask* parent);
-KwlnTask* func_001b80c0(KwlnTask* parent);
+KwlnTask* K_Data_CreateReadStartupDataAnswerTask(KwlnTask* parent);
 
 #endif

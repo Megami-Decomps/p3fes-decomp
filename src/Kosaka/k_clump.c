@@ -77,12 +77,12 @@ extern u32 sKClumpDebugSphereEnabled;
 extern void* K_Clump_AtomicMatUsrDataCb(void* geometry, void* data);
 extern void* K_Clump_FindIntUsrDataFrameCb(void* object, void* data);
 extern void* K_Clump_IntUsrDataAtCb(void* object, void* data);
-extern void func_001a71a0(u32* state, u32 kind, void* object, u32 enabled, u32 flags);
-extern void* func_001a7370(void* material, void* data);
-extern void* func_001a74e0(void* object, void* data);
+extern void K_Clump_AddAtomicCategory(u32* clumpState, u32 category, void* object, u32 fogDisabled, u32 transWall);
+extern void* K_Clump_CollectMaterialFlags(void* material, void* flags);
+extern void* K_Clump_CollectAtomic(void* atomic, void* clumpState);
 /* Free-list set: nine independent singly linked lists of material nodes. */
-extern void func_001a7710(KClumpFreeState* state);
-extern void func_001a7910(void* object, f32* scale);
+extern void K_Clump_FreeState(KClumpFreeState* state);
+extern void K_Clump_ApplyMaterialColorScale(void* atomic, f32* tint);
 
 // FUN_001a6400
 s32 K_Clump_MatUsrDataGetInt(const RpMaterial* material, const char* name)
@@ -127,6 +127,8 @@ u32 K_Clump_MatUsrDataHasData(const RpMaterial* material, const char* name)
     return result;
 }
 
+/* RpClump atomic callback: stops (returns NULL, found = 1) at the first atomic with a material that carries user data
+ * of the searched name. */
 // FUN_001A65C0
 void* K_Clump_AtomicMatUsrDataCb(void* geometry, void* data)
 {
@@ -177,6 +179,7 @@ u32 K_Clump_ClumpHasMatUsrData(void* clump, const char* name)
     return context.found;
 }
 
+/* Returns 1 when any material of the geometry's material list has a user-data array with the given name. */
 // FUN_001A6740
 u32 K_Clump_GeometryHasMatUsrData(void* geometry, const char* name)
 {
@@ -208,6 +211,8 @@ u32 K_Clump_GeometryHasMatUsrData(void* geometry, const char* name)
     return 0;
 }
 
+/* Frame callback: looks for an integer user-data array of the searched name on the frame that holds the searched
+ * value and records the frame; recurses into the children (RwFrameForAllChildren). */
 // FUN_001a6860
 void* K_Clump_FindIntUsrDataFrameCb(void* object, void* data)
 {
@@ -239,6 +244,8 @@ void* K_Clump_FindIntUsrDataFrameCb(void* object, void* data)
     return object;
 }
 
+/* Finds the frame of an object (or its descendants) that carries an integer user-data element `value` under the array
+ * name `name`; NULL when none. */
 // FUN_001a69a0
 void* K_Clump_FindIntUsrDataFrame(void* object, const char* name, s32 value)
 {
@@ -277,6 +284,8 @@ void* K_Clump_FindIntUsrDataFrame(void* object, const char* name, s32 value)
     return context.result;
 }
 
+/* Frame callback: adds the number of integer user-data elements of the searched array name on the frame to the
+ * running count and recurses into the children. */
 // FUN_001a6af0
 void* K_Clump_CountIntUsrDataCb(void* object, void* data)
 {
@@ -303,6 +312,8 @@ void* K_Clump_CountIntUsrDataCb(void* object, void* data)
     return object;
 }
 
+/* Counts the integer user-data elements stored under the array name `name` on the frame of an object and all its
+ * descendants. */
 // FUN_001a6c00
 s32 K_Clump_CountIntUsrData(void* object, const char* name)
 {
@@ -333,6 +344,8 @@ s32 K_Clump_CountIntUsrData(void* object, const char* name)
     return (s32)context.count;
 }
 
+/* Frame callback: walks the integer user-data elements of the searched name in order and, at the requested ordinal,
+ * stores the value and its frame in the result. */
 // FUN_001a6d20
 void* K_Clump_IntUsrDataAtCb(void* object, void* data)
 {
@@ -370,6 +383,8 @@ void* K_Clump_IntUsrDataAtCb(void* object, void* data)
     return object;
 }
 
+/* Returns, in a KClumpIntPropertyResult, the value and owning frame of the `index`-th integer user-data element named
+ * `name` in the frame tree of an object. */
 // FUN_001A6E90
 void K_Clump_GetIntUsrDataAt(KClumpIntPropertyResult* result, void* object, const char* name, s32 index)
 {
@@ -429,6 +444,9 @@ void K_Clump_CreateKillMetricsTask(s32 unused)
                                    NULL, NULL);
 }
 
+/* RpClump atomic callback of K_Clump_UpdateObjects: when func_0048a2c0 accepts the atomic's geometry it sets an
+ * atomic state that is not 0, 1 or 3 to 2 (func_0048a3f0) and passes `data` (the animation hierarchy) to
+ * FUN_0048a2a0; any other atomic goes to func_00466640. */
 // FUN_001A70A0
 void* K_Clump_UpdateObjectCb(void* object, void* data)
 {
@@ -460,95 +478,97 @@ void* K_Clump_UpdateObjectCb(void* object, void* data)
 }
 
 // FUN_001a7170
-void func_001a7170(void* object, void* data)
+void K_Clump_UpdateObjects(void* clump, void* hierarchy)
 {
-    func_004916d0(object, K_Clump_UpdateObjectCb, data);
+    func_004916d0(clump, K_Clump_UpdateObjectCb, hierarchy);
 }
 
 // FUN_001a71a0
-void func_001a71a0(u32* state, u32 kind, void* object, u32 enabled, u32 flags)
+void K_Clump_AddAtomicCategory(u32* clumpState, u32 category, void* object, u32 fogDisabled, u32 transWall)
 {
     KClumpMaterialNode* node;
 
     node = (KClumpMaterialNode*)RwCalloc(1, sizeof(KClumpMaterialNode), 0x40000);
     node->object = object;
-    if (enabled == 1)
+    if (fogDisabled == 1)
     {
-        state[1]++;
-        node->enabled = 1;
+        clumpState[1]++;
+        node->fogDisabled = 1;
     }
-    node->flags = flags;
+    node->transWall = transWall;
     node->colorScale[0] = 1.0f;
     node->colorScale[1] = 1.0f;
     node->colorScale[2] = 1.0f;
     node->colorScale[3] = 1.0f;
-    switch (kind)
+    switch (category)
     {
     case 0:
     case 1:
         node->kind = 1;
-        node->next = *(KClumpMaterialNode**)&state[2];
-        *(KClumpMaterialNode**)&state[2] = node;
+        node->next = *(KClumpMaterialNode**)&clumpState[2];
+        *(KClumpMaterialNode**)&clumpState[2] = node;
         break;
     case 2:
         node->kind = 2;
-        node->next = *(KClumpMaterialNode**)&state[5];
-        *(KClumpMaterialNode**)&state[5] = node;
+        node->next = *(KClumpMaterialNode**)&clumpState[5];
+        *(KClumpMaterialNode**)&clumpState[5] = node;
         break;
     case 3:
         node->kind = 3;
-        node->next = *(KClumpMaterialNode**)&state[9];
-        *(KClumpMaterialNode**)&state[9] = node;
+        node->next = *(KClumpMaterialNode**)&clumpState[9];
+        *(KClumpMaterialNode**)&clumpState[9] = node;
         break;
     case 4:
         node->kind = 4;
-        node->next = *(KClumpMaterialNode**)&state[10];
-        *(KClumpMaterialNode**)&state[10] = node;
+        node->next = *(KClumpMaterialNode**)&clumpState[10];
+        *(KClumpMaterialNode**)&clumpState[10] = node;
         break;
     case 5:
         node->kind = 5;
-        node->next = *(KClumpMaterialNode**)&state[3];
-        *(KClumpMaterialNode**)&state[3] = node;
+        node->next = *(KClumpMaterialNode**)&clumpState[3];
+        *(KClumpMaterialNode**)&clumpState[3] = node;
         break;
     case 6:
         node->kind = 6;
-        node->next = *(KClumpMaterialNode**)&state[4];
-        *(KClumpMaterialNode**)&state[4] = node;
+        node->next = *(KClumpMaterialNode**)&clumpState[4];
+        *(KClumpMaterialNode**)&clumpState[4] = node;
         break;
     case 7:
         node->kind = 7;
-        node->next = *(KClumpMaterialNode**)&state[6];
-        *(KClumpMaterialNode**)&state[6] = node;
+        node->next = *(KClumpMaterialNode**)&clumpState[6];
+        *(KClumpMaterialNode**)&clumpState[6] = node;
         break;
     case 8:
         node->kind = 8;
-        node->next = *(KClumpMaterialNode**)&state[7];
-        *(KClumpMaterialNode**)&state[7] = node;
+        node->next = *(KClumpMaterialNode**)&clumpState[7];
+        *(KClumpMaterialNode**)&clumpState[7] = node;
         break;
     case 9:
         node->kind = 9;
-        node->next = *(KClumpMaterialNode**)&state[8];
-        *(KClumpMaterialNode**)&state[8] = node;
+        node->next = *(KClumpMaterialNode**)&clumpState[8];
+        *(KClumpMaterialNode**)&clumpState[8] = node;
         break;
     default:
         break;
     }
-    state[0]++;
+    clumpState[0]++;
 }
 
 /* Material kind priority: a kind later in this list outranks an earlier one (0x00678c00). */
 static const u32 sClumpKindRank[10] = { 0, 1, 7, 8, 5, 6, 9, 2, 4, 3 };
 
-/* measured: func_001a7370 nd 34 -> 0 with opt_loop_invariants on (the rank table base is hoisted out of both searches). */
+/* measured: K_Clump_CollectMaterialFlags nd 34 -> 0 with opt_loop_invariants on (the rank table base is hoisted out of both searches). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Material callback: classifies an atomic by the per3MatAlpha / per3TrnsWall / per3FogDisable user data of its
+ * materials. */
 // FUN_001a7370
-void* func_001a7370(void* material, void* data)
+void* K_Clump_CollectMaterialFlags(void* material, void* flags)
 {
-    u32* state = data;
+    u32* state = flags;
     s32 kind;
-    s32 current;
-    s32 candidate;
+    s32 bestRank;
+    s32 materialRank;
 
     kind = K_Clump_MatUsrDataGetInt((RpMaterial*)material, "per3MatAlpha");
     if (K_Clump_MatUsrDataHasData((RpMaterial*)material, "per3TrnsWall"))
@@ -559,23 +579,23 @@ void* func_001a7370(void* material, void* data)
         }
         state[2] = 1;
     }
-    for (current = 0; current < 10; current++)
+    for (bestRank = 0; bestRank < 10; bestRank++)
     {
-        if (state[0] == sClumpKindRank[current])
+        if (state[0] == sClumpKindRank[bestRank])
         {
             break;
         }
     }
-    for (candidate = 0; candidate < 10; candidate++)
+    for (materialRank = 0; materialRank < 10; materialRank++)
     {
-        if (kind == sClumpKindRank[candidate])
+        if (kind == sClumpKindRank[materialRank])
         {
             break;
         }
     }
-    if (current < candidate)
+    if (bestRank < materialRank)
     {
-        state[0] = sClumpKindRank[candidate];
+        state[0] = sClumpKindRank[materialRank];
     }
     if (K_Clump_MatUsrDataHasData((RpMaterial*)material, "per3FogDisable") == 1)
     {
@@ -596,36 +616,36 @@ static void* kclump_alpha_callback(void* material, void* data)
 }
 
 // FUN_001a74e0
-void* func_001a74e0(void* object, void* data)
+void* K_Clump_CollectAtomic(void* atomic, void* clumpState)
 {
-    u32* state = data;
+    u32* state = clumpState;
     u32 callbackState[3];
     void* resources;
 
     memset(callbackState, 0, sizeof(callbackState));
-    resources = ((KClumpContainer*)object)->resources;
+    resources = ((KClumpContainer*)atomic)->resources;
     if (resources != NULL)
     {
-        FUN_004932c0(resources, func_001a7370, callbackState);
-        func_001a71a0(state, callbackState[0], object, callbackState[1], callbackState[2]);
+        FUN_004932c0(resources, K_Clump_CollectMaterialFlags, callbackState);
+        K_Clump_AddAtomicCategory(state, callbackState[0], atomic, callbackState[1], callbackState[2]);
     }
-    return object;
+    return atomic;
 }
 
 // FUN_001a7570
-void* func_001a7570(void* clump)
+void* K_Clump_CreateBuckets(void* sourceClump)
 {
     KClumpFreeState* state;
 
     state = RwCalloc(1, 0x2c, 0x40000);
-    func_004916d0(clump, func_001a74e0, state);
-    if (state->unk04 == 0 &&
-        (state->active == 0 ||
+    func_004916d0(sourceClump, K_Clump_CollectAtomic, state);
+    if (state->fogDisabledCount == 0 &&
+        (state->nodeCount == 0 ||
          (state->lists[2] == NULL && state->lists[1] == NULL && state->lists[3] == NULL &&
           state->lists[7] == NULL && state->lists[8] == NULL && state->lists[4] == NULL &&
           state->lists[5] == NULL && state->lists[6] == NULL)))
     {
-        func_001a7710(state);
+        K_Clump_FreeState(state);
         state = NULL;
     }
     return state;
@@ -638,7 +658,7 @@ u32 func_001a7660(const KClumpFreeState* state)
     {
         return 0;
     }
-    if (state->active == 0 ||
+    if (state->nodeCount == 0 ||
         (state->lists[2] == NULL && state->lists[1] == NULL && state->lists[3] == NULL &&
          state->lists[7] == NULL && state->lists[8] == NULL))
     {
@@ -658,88 +678,89 @@ u32 K_Clump_StateFlagIsSet(const KClumpFreeState* state)
 }
 
 #pragma push
-#pragma opt_common_subs off /* measured: func_001a7710 nd 303 -> 0 (each list head is loaded again in the loop body) */
+#pragma opt_common_subs off /* measured: K_Clump_FreeState nd 303 -> 0 (each list head is loaded again in the loop body) */
 // FUN_001a7710
-void func_001a7710(KClumpFreeState* work)
+void K_Clump_FreeState(KClumpFreeState* state)
 {
     KClumpMaterialNode* node;
-    KClumpMaterialNode* next;
+    KClumpMaterialNode* nextNode;
 
-    if (work == NULL)
+    if (state == NULL)
         return;
-    while (work->lists[0] != NULL)
+    while (state->lists[0] != NULL)
     {
-        node = work->lists[0];
-        next = node->next;
+        node = state->lists[0];
+        nextNode = node->next;
         RwFree(node);
-        work->lists[0] = next;
+        state->lists[0] = nextNode;
     }
-    while (work->lists[4] != NULL)
+    while (state->lists[4] != NULL)
     {
-        node = work->lists[4];
-        next = node->next;
+        node = state->lists[4];
+        nextNode = node->next;
         RwFree(node);
-        work->lists[4] = next;
+        state->lists[4] = nextNode;
     }
-    while (work->lists[5] != NULL)
+    while (state->lists[5] != NULL)
     {
-        node = work->lists[5];
-        next = node->next;
+        node = state->lists[5];
+        nextNode = node->next;
         RwFree(node);
-        work->lists[5] = next;
+        state->lists[5] = nextNode;
     }
-    while (work->lists[1] != NULL)
+    while (state->lists[1] != NULL)
     {
-        node = work->lists[1];
-        next = node->next;
+        node = state->lists[1];
+        nextNode = node->next;
         RwFree(node);
-        work->lists[1] = next;
+        state->lists[1] = nextNode;
     }
-    while (work->lists[2] != NULL)
+    while (state->lists[2] != NULL)
     {
-        node = work->lists[2];
-        next = node->next;
+        node = state->lists[2];
+        nextNode = node->next;
         RwFree(node);
-        work->lists[2] = next;
+        state->lists[2] = nextNode;
     }
-    while (work->lists[6] != NULL)
+    while (state->lists[6] != NULL)
     {
-        node = work->lists[6];
-        next = node->next;
+        node = state->lists[6];
+        nextNode = node->next;
         RwFree(node);
-        work->lists[6] = next;
+        state->lists[6] = nextNode;
     }
-    while (work->lists[3] != NULL)
+    while (state->lists[3] != NULL)
     {
-        node = work->lists[3];
-        next = node->next;
+        node = state->lists[3];
+        nextNode = node->next;
         RwFree(node);
-        work->lists[3] = next;
+        state->lists[3] = nextNode;
     }
-    while (work->lists[7] != NULL)
+    while (state->lists[7] != NULL)
     {
-        node = work->lists[7];
-        next = node->next;
+        node = state->lists[7];
+        nextNode = node->next;
         RwFree(node);
-        work->lists[7] = next;
+        state->lists[7] = nextNode;
     }
-    while (work->lists[8] != NULL)
+    while (state->lists[8] != NULL)
     {
-        node = work->lists[8];
-        next = node->next;
+        node = state->lists[8];
+        nextNode = node->next;
         RwFree(node);
-        work->lists[8] = next;
+        state->lists[8] = nextNode;
     }
-    RwFree(work);
+    RwFree(state);
 }
 #pragma pop
 
+/* Tints every material of an atomic: its per3modelMatColor user colour times a per-channel scale. */
 // FUN_001a7910
-void func_001a7910(void* object, f32* scale)
+void K_Clump_ApplyMaterialColorScale(void* atomic, f32* tint)
 {
     KClumpResourceList* resources;
     u32 i;
-    u32 color;
+    u32 packedColor;
     s32 red;
     s32 green;
     s32 blue;
@@ -747,16 +768,16 @@ void func_001a7910(void* object, f32* scale)
     void* material;
     RwRGBA materialColor;
 
-    resources = (KClumpResourceList*)((KClumpContainer*)object)->resources;
+    resources = (KClumpResourceList*)((KClumpContainer*)atomic)->resources;
     for (i = 0; i < resources->count; i++)
     {
         material = resources->materials[i];
         FUN_001b5a30(material);
-        color = (u32)K_Clump_MatUsrDataGetInt((RpMaterial*)material, "per3modelMatColor");
-        red = (s32)((f32)((color >> 16) & 0xff) * scale[0]);
-        green = (s32)((f32)((color >> 8) & 0xff) * scale[1]);
-        blue = (s32)((f32)(color & 0xff) * scale[2]);
-        alpha = (s32)((f32)((color >> 24) & 0xff) * scale[3]);
+        packedColor = (u32)K_Clump_MatUsrDataGetInt((RpMaterial*)material, "per3modelMatColor");
+        red = (s32)((f32)((packedColor >> 16) & 0xff) * tint[0]);
+        green = (s32)((f32)((packedColor >> 8) & 0xff) * tint[1]);
+        blue = (s32)((f32)(packedColor & 0xff) * tint[2]);
+        alpha = (s32)((f32)((packedColor >> 24) & 0xff) * tint[3]);
         if ((u32)red > 0xff)
         {
             red = 0xff;
@@ -781,6 +802,7 @@ void func_001a7910(void* object, f32* scale)
     }
 }
 
+/* Draws the first pass of a clump render state (opaque and alpha-tested lists). */
 // FUN_001A7B50
 void func_001a7b50(void* stateData, u32 mode)
 {
@@ -807,7 +829,7 @@ void func_001a7b50(void* stateData, u32 mode)
         sphere = func_004912b0(item->object);
         if (RwCameraFrustumTestSphere(RwCameraGetCurrentCamera(), sphere) != rwSPHEREOUTSIDE)
         {
-            if (item->enabled == 1)
+            if (item->fogDisabled == 1)
             {
                 RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
             }
@@ -816,7 +838,7 @@ void func_001a7b50(void* stateData, u32 mode)
                 object = (RpAtomic*)item->object;
                 object->renderCallBack(object);
             }
-            if (item->enabled == 1)
+            if (item->fogDisabled == 1)
             {
                 RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
             }
@@ -830,14 +852,14 @@ void func_001a7b50(void* stateData, u32 mode)
         resources = (RpAtomic*)((RpAtomic*)item->object)->geometry;
         if (resources != NULL)
         {
-            func_001a7910(item->object, item->colorScale);
+            K_Clump_ApplyMaterialColorScale(item->object, item->colorScale);
             FUN_004932c0(resources, kclump_alpha_callback, &found);
             if (item->colorScale[3] >= 1.0f && found == 1)
             {
                 sphere = func_004912b0(item->object);
                 if (RwCameraFrustumTestSphere(RwCameraGetCurrentCamera(), sphere) != rwSPHEREOUTSIDE)
                 {
-                    if (item->enabled == 1)
+                    if (item->fogDisabled == 1)
                     {
                         RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
                     }
@@ -846,7 +868,7 @@ void func_001a7b50(void* stateData, u32 mode)
                         object = (RpAtomic*)item->object;
                         object->renderCallBack(object);
                     }
-                    if (item->enabled == 1)
+                    if (item->fogDisabled == 1)
                     {
                         RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
                     }
@@ -868,7 +890,7 @@ void func_001a7b50(void* stateData, u32 mode)
         sphere = func_004912b0(item->object);
         if (RwCameraFrustumTestSphere(RwCameraGetCurrentCamera(), sphere) != rwSPHEREOUTSIDE)
         {
-            if (item->enabled == 1)
+            if (item->fogDisabled == 1)
             {
                 RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
             }
@@ -877,7 +899,7 @@ void func_001a7b50(void* stateData, u32 mode)
                 object = (RpAtomic*)item->object;
                 object->renderCallBack(object);
             }
-            if (item->enabled == 1)
+            if (item->fogDisabled == 1)
             {
                 RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
             }
@@ -897,7 +919,7 @@ void func_001a7b50(void* stateData, u32 mode)
         sphere = func_004912b0(item->object);
         if (RwCameraFrustumTestSphere(RwCameraGetCurrentCamera(), sphere) != rwSPHEREOUTSIDE)
         {
-            if (item->enabled == 1)
+            if (item->fogDisabled == 1)
             {
                 RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
             }
@@ -906,7 +928,7 @@ void func_001a7b50(void* stateData, u32 mode)
                 object = (RpAtomic*)item->object;
                 object->renderCallBack(object);
             }
-            if (item->enabled == 1)
+            if (item->fogDisabled == 1)
             {
                 RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
             }
@@ -948,7 +970,7 @@ void func_001a7fc0(void* stateData, u32 mode)
                 sphere = func_004912b0(item->object);
                 if (RwCameraFrustumTestSphere(RwCameraGetCurrentCamera(), sphere) != rwSPHEREOUTSIDE)
                 {
-                    if (item->enabled == 1)
+                    if (item->fogDisabled == 1)
                     {
                         RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
                     }
@@ -957,7 +979,7 @@ void func_001a7fc0(void* stateData, u32 mode)
                         object = (RpAtomic*)item->object;
                         object->renderCallBack(object);
                     }
-                    if (item->enabled == 1)
+                    if (item->fogDisabled == 1)
                     {
                         RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
                     }
@@ -972,6 +994,7 @@ void func_001a7fc0(void* stateData, u32 mode)
  * measured: func_001a8140 opt_lifetimes on: nd 63 -> 0 (retail colours the state pointer $s0, the list cursor $s1 and the mode $s2). */
 #pragma push
 #pragma opt_lifetimes on
+/* Draws the third pass of a clump render state and queues the faded nodes for the sorted blend pass. */
 // FUN_001a8140
 void func_001a8140(void* stateData, u32 mode)
 {
@@ -999,7 +1022,7 @@ void func_001a8140(void* stateData, u32 mode)
         sphere = func_004912b0(item->object);
         if (RwCameraFrustumTestSphere(RwCameraGetCurrentCamera(), sphere) != rwSPHEREOUTSIDE)
         {
-            if (item->enabled == 1)
+            if (item->fogDisabled == 1)
             {
                 RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
             }
@@ -1008,7 +1031,7 @@ void func_001a8140(void* stateData, u32 mode)
                 object = (RpAtomic*)item->object;
                 object->renderCallBack(object);
             }
-            if (item->enabled == 1)
+            if (item->fogDisabled == 1)
             {
                 RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
             }
@@ -1031,7 +1054,7 @@ void func_001a8140(void* stateData, u32 mode)
         sphere = func_004912b0(item->object);
         if (RwCameraFrustumTestSphere(RwCameraGetCurrentCamera(), sphere) != rwSPHEREOUTSIDE)
         {
-            if (item->enabled == 1)
+            if (item->fogDisabled == 1)
             {
                 RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
             }
@@ -1040,7 +1063,7 @@ void func_001a8140(void* stateData, u32 mode)
                 object = (RpAtomic*)item->object;
                 object->renderCallBack(object);
             }
-            if (item->enabled == 1)
+            if (item->fogDisabled == 1)
             {
                 RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
             }
@@ -1067,16 +1090,16 @@ void func_001a8140(void* stateData, u32 mode)
                 sphere = func_004912b0(item->object);
                 if (RwCameraFrustumTestSphere(RwCameraGetCurrentCamera(), sphere) != rwSPHEREOUTSIDE)
                 {
-                    if (item->enabled == 1)
+                    if (item->fogDisabled == 1)
                     {
                         RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
                     }
-                    if ((item->flags == 0 || item->colorScale[3] == 1.0f) && sKClumpList3DrawEnabled == 1)
+                    if ((item->transWall == 0 || item->colorScale[3] == 1.0f) && sKClumpList3DrawEnabled == 1)
                     {
                         object = (RpAtomic*)item->object;
                         object->renderCallBack(object);
                     }
-                    if (item->enabled == 1)
+                    if (item->fogDisabled == 1)
                     {
                         RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
                     }
@@ -1098,15 +1121,15 @@ void func_001a8140(void* stateData, u32 mode)
         sphere = func_004912b0(item->object);
         if (RwCameraFrustumTestSphere(RwCameraGetCurrentCamera(), sphere) != rwSPHEREOUTSIDE)
         {
-            if (item->enabled == 1)
+            if (item->fogDisabled == 1)
             {
                 RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
             }
-            if (item->flags == 1 && (alpha = item->colorScale[3]) < 1.0f && !(alpha <= 0.0f))
+            if (item->transWall == 1 && (alpha = item->colorScale[3]) < 1.0f && !(alpha <= 0.0f))
             {
                 if (sKClumpList8DrawEnabled == 1)
                 {
-                    K_Clump_AddMaterialNode(&gUnk_008668f0, item);
+                    K_Clump_AddMaterialNode(&gKClumpBlendList, item);
                 }
             }
             else if (sKClumpList8DrawEnabled == 1)
@@ -1114,7 +1137,7 @@ void func_001a8140(void* stateData, u32 mode)
                 object = (RpAtomic*)item->object;
                 object->renderCallBack(object);
             }
-            if (item->enabled == 1)
+            if (item->fogDisabled == 1)
             {
                 RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
             }
@@ -1129,15 +1152,15 @@ void func_001a8140(void* stateData, u32 mode)
         sphere = func_004912b0(item->object);
         if (RwCameraFrustumTestSphere(RwCameraGetCurrentCamera(), sphere) != rwSPHEREOUTSIDE)
         {
-            if (item->enabled == 1)
+            if (item->fogDisabled == 1)
             {
                 RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
             }
-            if (item->flags == 1 && (alpha = item->colorScale[3]) < 1.0f && !(alpha <= 0.0f))
+            if (item->transWall == 1 && (alpha = item->colorScale[3]) < 1.0f && !(alpha <= 0.0f))
             {
                 if (sKClumpList7DrawEnabled == 1)
                 {
-                    K_Clump_AddMaterialNode(&gUnk_008668f0, item);
+                    K_Clump_AddMaterialNode(&gKClumpBlendList, item);
                 }
             }
             else if (sKClumpList7DrawEnabled == 1)
@@ -1145,7 +1168,7 @@ void func_001a8140(void* stateData, u32 mode)
                 object = (RpAtomic*)item->object;
                 object->renderCallBack(object);
             }
-            if (item->enabled == 1)
+            if (item->fogDisabled == 1)
             {
                 RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
             }
@@ -1155,12 +1178,12 @@ void func_001a8140(void* stateData, u32 mode)
     item = state->lists[3];
     while (item != NULL)
     {
-        if (item->flags == 1 && sKClumpList3DrawEnabled == 1)
+        if (item->transWall == 1 && sKClumpList3DrawEnabled == 1)
         {
             alpha = item->colorScale[3];
             if (alpha < 1.0f && !(alpha <= 0.0f))
             {
-                K_Clump_AddMaterialNode(&gUnk_008668f0, item);
+                K_Clump_AddMaterialNode(&gKClumpBlendList, item);
             }
         }
         item = item->next;
@@ -1168,6 +1191,9 @@ void func_001a8140(void* stateData, u32 mode)
 }
 #pragma pop
 
+/* RpClump atomic callback: renders an atomic with its own render callback when its visible flag (4) is set, it has a
+ * geometry and its bounding sphere is inside the camera frustum; draws a red debug sphere when
+ * sKClumpDebugSphereEnabled is 1. */
 // FUN_001A8820
 void* K_Clump_RenderAtomicIfVisibleCb(void* item, void* data)
 {

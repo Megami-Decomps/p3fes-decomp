@@ -31,8 +31,8 @@ extern void func_0019c320(KwlnTask* renderTexTask, f32 radius);
 /* Set while the talk tables supplied a model (func_001e2bd0 in k_vpad.c reads it). */
 extern s32 D_007CE2C0;
 extern KwlnTask* K_Support_CreateFieldIconDrawTask(KwlnTask* parent, u32 kind, u32 priority);
-extern void func_001dd5f0(KwlnTask* task, Model* model);
-extern void func_001dd5e0(KwlnTask* task, u32 value);
+extern void K_Support_SetFieldIconModel(KwlnTask* task, Model* model);
+extern void K_Support_SetFieldIconVisible(KwlnTask* task, u32 visible);
 extern u32 datGetFlag(s32 bit);
 /* Header of a field NPC placement file (.FBN): `recordSize`-byte records, shaped like FieldRuntimeResourceNode, follow
  * it. Files up to version 0x10000 have no shadow byte in the record. */
@@ -125,11 +125,11 @@ static inline void FbnCreateModels(void* file)
     }
     if (sFbnEditorMode == 0)
     {
-        pack = func_001b83f0();
+        pack = K_Data_FindCurrentPackRecord();
         if (pack != NULL)
         {
             /* The entry counter is never read; retail keeps it ($s6, 0x001e3080 and 0x001e31bc). */
-            talkA = func_001b85a0(pack->talkIndex);
+            talkA = K_Data_GetNpcTalkGroup(pack->talkIndex);
             entry = 0;
             while (talkA->id != 0xffff)
             {
@@ -160,7 +160,7 @@ static inline void FbnCreateModels(void* file)
         }
         for (i = 0; i < sComuTableEmptyRecords; i++)
         {
-            talkB = func_001b8db0(K_Data_GetEmptyComuRecord(i));
+            talkB = K_Data_FindActiveComuRecord(K_Data_GetEmptyComuRecord(i));
             if (talkB != NULL)
             {
                 match = (FieldRuntimeResourceNode*)header->records;
@@ -189,7 +189,7 @@ static inline void FbnCreateModels(void* file)
     marker = (FieldRuntimeTaskNode*)record;
     for (i = 0; i < header->markerCount; i++, marker++)
     {
-        resourceId = FUN_003b5e90(marker->resourceId & 0x3ff);
+        resourceId = MT_Scene_CreateResType08(marker->resourceId & 0x3ff);
         rotation.x = KDraw_MatrixPitchDeg(&marker->matrix);
         rotation.y = KDraw_MatrixYawDeg(&marker->matrix);
         rotation.z = KDraw_MatrixRollDeg(&marker->matrix);
@@ -355,8 +355,8 @@ s32 func_001e3940(HCdvd* request, void* file)
                     icon = 1;
                 }
                 resource->unkTask = K_Support_CreateFieldIconDrawTask(resource->collisCtlTask, icon, 0x1058);
-                func_001dd5f0(resource->unkTask, resource->mdl);
-                func_001dd5e0(resource->unkTask, 1);
+                K_Support_SetFieldIconModel(resource->unkTask, resource->mdl);
+                K_Support_SetFieldIconVisible(resource->unkTask, 1);
             }
             func_001b8cf0(&K_Field_Get()->modelMeta[j]);
         }

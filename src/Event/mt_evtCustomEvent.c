@@ -41,7 +41,7 @@ static RwRGBA sMovieBaseColor = {255, 255, 255, 255};
 extern u32 DAT_007ce618;
  
 /* W419 typed-return probe: evtCustomEventStart nd 736 -> 317, object 1332 -> 1336. */
-extern u32 FUN_003b91c0(u16 resId, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed);
+extern u32 MT_Scene_ChangeResMotionById(u16 resId, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed);
 
 /* Retail callers keep the int result, so the u16 parameters of the callee below mask it (the definition returns u16). */
 extern int comuDataGetLinkResourceId(int socialLink);
@@ -49,7 +49,7 @@ extern int comuDataGetLinkResourceId(int socialLink);
 extern f32 FUN_003bc730(MtSceneCurve* curve, s32 limit);
 extern s32 FUN_003bc8f0(MtSceneCurve* curve);
 /* Old-style on purpose (the one unit that cannot take MT_Scene_GetRes(u16)): evtCustomEventReleaseRes matches only when the
- * `(u16)resourceId` cast is evaluated once and shared by the lookup and by FUN_003b7090; a u16 parameter narrows at each call (nd 4). */
+ * `(u16)resourceId` cast is evaluated once and shared by the lookup and by MT_Scene_DestroyRes; a u16 parameter narrows at each call (nd 4). */
 extern u32 FUN_003b5d10();
 // Helpers of the custom-event task updates. Declared unprototyped where the value is
 // only compared with 0/1, so the call keeps the shape retail has.
@@ -320,13 +320,13 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
             work->pathLength = FUN_003bc730(&curve, count / 2 + 1);
             printf("fusime kyori = %f\n", work->pathLength);
             if (curve.segmentCount > 0) {
-                FUN_003bb1d0(work->resourceId, 1, 1, 13, 6);
+                MT_Scene_SetResFootsteps(work->resourceId, 1, 1, 13, 6);
                 MT_Scene_BeginResPathAnimById(work->resourceId, &curve, speed, 0);
-                FUN_003b91c0(work->resourceId, 0, 1, 0, 1, 0, 1.0f);
+                MT_Scene_ChangeResMotionById(work->resourceId, 0, 1, 0, 1, 0, 1.0f);
             } else {
                 K_Assert("mt_evtCustomEvent.c", 0x1df);
             }
-            FUN_003b9550(work->resourceId, 1);
+            MT_Scene_SetResActiveById(work->resourceId, 1);
             work->phase = 6;
         }
         break;
@@ -335,7 +335,7 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
             printf("fusime over\n");
             MT_Scene_SetResEnabledById(work->resourceId, 1);
             work->phase = 7;
-            FUN_003b91c0(work->resourceId, 0, 0, 5, 1, 0, 1.0f);
+            MT_Scene_ChangeResMotionById(work->resourceId, 0, 0, 5, 1, 0, 1.0f);
         }
         break;
     case 7:
@@ -364,8 +364,8 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
     case 11:
         value = FUN_003983e0(0, work->record.comuId);
         evtMessageWindowRequest(window, value, -1, -1);
-        FUN_003b91c0(work->resourceId, 0, 3, 0, 0, 0, 1.0f);
-        FUN_003b9320(work->resourceId, 0, 0, 0, 1, 0, 1.0f);
+        MT_Scene_ChangeResMotionById(work->resourceId, 0, 3, 0, 0, 0, 1.0f);
+        MT_Scene_QueueResMotionById(work->resourceId, 0, 0, 0, 1, 0, 1.0f);
         work->phase = 12;
         break;
     case 12:
@@ -402,24 +402,24 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
         case 0:
             work->accepted = 1;
             value = FUN_003983e0(1, work->record.comuId);
-            FUN_003b91c0(work->heroResourceId, 0, 7, 0, 0, 0, 1.0f);
-            FUN_003b9320(work->heroResourceId, 0, 0, 0, 1, 0, 1.0f);
-            FUN_003b91c0(work->resourceId, 0, 7, 0, 0, 0, 1.0f);
-            FUN_003b9320(work->resourceId, 0, 0, 0, 1, 0, 1.0f);
+            MT_Scene_ChangeResMotionById(work->heroResourceId, 0, 7, 0, 0, 0, 1.0f);
+            MT_Scene_QueueResMotionById(work->heroResourceId, 0, 0, 0, 1, 0, 1.0f);
+            MT_Scene_ChangeResMotionById(work->resourceId, 0, 7, 0, 0, 0, 1.0f);
+            MT_Scene_QueueResMotionById(work->resourceId, 0, 0, 0, 1, 0, 1.0f);
             break;
         case 1:
             value = FUN_003983e0(2, work->record.comuId);
-            FUN_003b91c0(work->heroResourceId, 0, 5, 0, 0, 0, 1.0f);
-            FUN_003b9320(work->heroResourceId, 0, 0, 0, 1, 0, 1.0f);
-            FUN_003b91c0(work->resourceId, 0, 6, 0, 0, 0, 1.0f);
-            FUN_003b9320(work->resourceId, 0, 0, 0, 1, 0, 1.0f);
+            MT_Scene_ChangeResMotionById(work->heroResourceId, 0, 5, 0, 0, 0, 1.0f);
+            MT_Scene_QueueResMotionById(work->heroResourceId, 0, 0, 0, 1, 0, 1.0f);
+            MT_Scene_ChangeResMotionById(work->resourceId, 0, 6, 0, 0, 0, 1.0f);
+            MT_Scene_QueueResMotionById(work->resourceId, 0, 0, 0, 1, 0, 1.0f);
             break;
         case 2:
             value = FUN_003983e0(3, work->record.comuId);
-            FUN_003b91c0(work->heroResourceId, 0, 5, 0, 0, 0, 1.0f);
-            FUN_003b9320(work->heroResourceId, 0, 0, 0, 1, 0, 1.0f);
-            FUN_003b91c0(work->resourceId, 0, 6, 0, 0, 0, 1.0f);
-            FUN_003b9320(work->resourceId, 0, 0, 0, 1, 0, 1.0f);
+            MT_Scene_ChangeResMotionById(work->heroResourceId, 0, 5, 0, 0, 0, 1.0f);
+            MT_Scene_QueueResMotionById(work->heroResourceId, 0, 0, 0, 1, 0, 1.0f);
+            MT_Scene_ChangeResMotionById(work->resourceId, 0, 6, 0, 0, 0, 1.0f);
+            MT_Scene_QueueResMotionById(work->resourceId, 0, 0, 0, 1, 0, 1.0f);
             break;
         }
         evtMessageWindowRequest(window, value, -1, -1);
@@ -445,7 +445,7 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
         break;
     case 19:
         MT_Scene_SetResEnabledById(work->resourceId, 0);
-        FUN_003b91c0(work->resourceId, 0, 1, 0, 1, 0, 1.0f);
+        MT_Scene_ChangeResMotionById(work->resourceId, 0, 1, 0, 1, 0, 1.0f);
         work->phase = 20;
         break;
     case 20:
@@ -455,12 +455,12 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
         break;
     case 21:
         work->phase = 3;
-        FUN_003b7090(work->resourceId);
+        MT_Scene_DestroyRes(work->resourceId);
         work->resourceId = 0;
         work->index = work->index + 1;
         break;
     case 22:
-        func_003bb010(work->heroResourceId, 0x11);
+        MT_Scene_SetModelIconById(work->heroResourceId, 0x11);
         mtMiscPlayEventAdx(0, 0x65, 3);
         work->phase = 23;
         work->timer.count = 0;
@@ -494,9 +494,9 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
         break;
     case 28:
         work->phase = 29;
-        FUN_003b91c0(work->heroResourceId, 0, 14, 0, 0, 0, 1.0f);
-        FUN_003b9320(work->heroResourceId, 0, 13, 0, 1, 0, 1.0f);
-        func_003bb010(work->heroResourceId, 0x11);
+        MT_Scene_ChangeResMotionById(work->heroResourceId, 0, 14, 0, 0, 0, 1.0f);
+        MT_Scene_QueueResMotionById(work->heroResourceId, 0, 13, 0, 1, 0, 1.0f);
+        MT_Scene_SetModelIconById(work->heroResourceId, 0x11);
         mtMiscPlayEventAdx(0, 0x65, 3);
         break;
     case 29:
@@ -546,18 +546,18 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
         case 0:
             work->accepted = 1;
             value = FUN_003983e0(1, work->record.comuId);
-            FUN_003b91c0(work->heroResourceId, 0, 7, 0, 0, 0, 1.0f);
-            FUN_003b9320(work->heroResourceId, 0, 13, 0, 1, 0, 1.0f);
+            MT_Scene_ChangeResMotionById(work->heroResourceId, 0, 7, 0, 0, 0, 1.0f);
+            MT_Scene_QueueResMotionById(work->heroResourceId, 0, 13, 0, 1, 0, 1.0f);
             break;
         case 1:
             value = FUN_003983e0(2, work->record.comuId);
-            FUN_003b91c0(work->heroResourceId, 0, 5, 0, 0, 0, 1.0f);
-            FUN_003b9320(work->heroResourceId, 0, 13, 0, 1, 0, 1.0f);
+            MT_Scene_ChangeResMotionById(work->heroResourceId, 0, 5, 0, 0, 0, 1.0f);
+            MT_Scene_QueueResMotionById(work->heroResourceId, 0, 13, 0, 1, 0, 1.0f);
             break;
         case 2:
             value = FUN_003983e0(3, work->record.comuId);
-            FUN_003b91c0(work->heroResourceId, 0, 5, 0, 0, 0, 1.0f);
-            FUN_003b9320(work->heroResourceId, 0, 13, 0, 1, 0, 1.0f);
+            MT_Scene_ChangeResMotionById(work->heroResourceId, 0, 5, 0, 0, 0, 1.0f);
+            MT_Scene_QueueResMotionById(work->heroResourceId, 0, 13, 0, 1, 0, 1.0f);
             break;
         }
         evtMessageWindowRequest(window, value, -1, -1);
@@ -611,7 +611,7 @@ void evtCustomEventDestroyHiruSasoiTask(KwlnTask* task)
     }
     evtMessageWindowClose(&work->window);
     if (work->resourceId != 0) {
-        FUN_003b7090(work->resourceId);
+        MT_Scene_DestroyRes(work->resourceId);
         work->resourceId = 0;
     }
     evtFreePooled(work, 2, 0x9c);
@@ -888,7 +888,7 @@ void* evtCustomEventUpdateParamUdTask(KwlnTask* task)
             evtMessageWindowRequest(window, 1, -1, -1);
         }
         sdkSndStartStream(0, 0, 4, 3);
-        func_003bb010(work->resourceId, 7);
+        MT_Scene_SetModelIconById(work->resourceId, 7);
         work->phase = 3;
         break;
     case 3:
@@ -997,8 +997,8 @@ void* evtCustomEventUpdateHolyHogoTask(KwlnTask* task)
             work->itemId = 0;
         }
         item = work->record->itemId;
-        FUN_003b91c0(item, 0, 3, 0, 0, 0, 1.0f);
-        func_003bb010(item, 0x11);
+        MT_Scene_ChangeResMotionById(item, 0, 3, 0, 0, 0, 1.0f);
+        MT_Scene_SetModelIconById(item, 0x11);
         mtMiscPlayEventAdx(0, 0x65, 3);
         work->archive = H_Cdvd_Request("event/sys/yakuhog.pak", 1);
         work->phase = 1;
@@ -1115,7 +1115,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
       if (datFindHeroPersonaForSocialLink((s16)work->socialLink, &personaId) == 1) {
         evtMessageWindowSetTextArg(window, 5, datPersonaGetRow((u16)personaId));
       }
-      func_003bb010(work->resourceId, 0x11);
+      MT_Scene_SetModelIconById(work->resourceId, 0x11);
       mtMiscPlayEventAdx(0, 0x65, 3);
       work->timer.count = 0;
       work->timer.limit = 0x32;
@@ -1125,8 +1125,8 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
   }
   case 4:
     if (evtCustomTimerDone(&work->timer) != 0) {
-      FUN_003b91c0(work->resourceId, 0, 0x16, 0, 0, 0, 1.0f);
-      FUN_003b9320(work->resourceId, 0, 0x17, 0, 1, 0, 1.0f);
+      MT_Scene_ChangeResMotionById(work->resourceId, 0, 0x16, 0, 0, 0, 1.0f);
+      MT_Scene_QueueResMotionById(work->resourceId, 0, 0x17, 0, 1, 0, 1.0f);
       evtMessageWindowRequest(window, work->socialLink * 9 + 0xc, work->socialLink * 9 + 0xd, -1);
       work->phase = 5;
     }
@@ -1156,8 +1156,8 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
       work->timer.count = 0;
       work->timer.limit = 0x3c;
       work->phase = 3;
-      FUN_003b91c0(work->resourceId, 0, 0x18, 0, 0, 0, 1.0f);
-      FUN_003b9320(work->resourceId, 0, 0, 0, 1, 0, 1.0f);
+      MT_Scene_ChangeResMotionById(work->resourceId, 0, 0x18, 0, 0, 0, 1.0f);
+      MT_Scene_QueueResMotionById(work->resourceId, 0, 0, 0, 1, 0, 1.0f);
     }
     break;
   case 8:
@@ -1207,8 +1207,8 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
       work->timer.count = 0;
       work->timer.limit = 0x3c;
       work->phase = 3;
-      FUN_003b91c0(work->resourceId, 0, 0x18, 0, 0, 0, 1.0f);
-      FUN_003b9320(work->resourceId, 0, 0, 0, 1, 0, 1.0f);
+      MT_Scene_ChangeResMotionById(work->resourceId, 0, 0x18, 0, 0, 0, 1.0f);
+      MT_Scene_QueueResMotionById(work->resourceId, 0, 0, 0, 1, 0, 1.0f);
     }
     break;
   case 15: {
@@ -1409,8 +1409,8 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
       work->timer.count = 0;
       work->timer.limit = 0x3c;
       work->phase = 3;
-      FUN_003b91c0(work->resourceId, 0, 0x18, 0, 0, 0, 1.0f);
-      FUN_003b9320(work->resourceId, 0, 0, 0, 1, 0, 1.0f);
+      MT_Scene_ChangeResMotionById(work->resourceId, 0, 0x18, 0, 0, 0, 1.0f);
+      MT_Scene_QueueResMotionById(work->resourceId, 0, 0, 0, 1, 0, 1.0f);
     }
     break;
   case 33:
@@ -1529,20 +1529,20 @@ void* evtCustomEventUpdateUwakiHakkakuTask(KwlnTask* task)
             evtBezierPathToCurve(work->command->ownedPath, &curve, 0);
             speed = evtCommandParamF32(5);
             if (curve.segmentCount > 0) {
-                FUN_003bb1d0(work->npc, 1, 1, 13, 6);
+                MT_Scene_SetResFootsteps(work->npc, 1, 1, 13, 6);
                 MT_Scene_BeginResPathAnimById(work->npc, &curve, speed, 0);
-                FUN_003b91c0(work->npc, 0, 1, 0, 1, 0, 1.0f);
+                MT_Scene_ChangeResMotionById(work->npc, 0, 1, 0, 1, 0, 1.0f);
             } else {
                 K_Assert("mt_evtCustomEvent.c", 0x991);
             }
-            FUN_003b9550(work->npc, 1);
+            MT_Scene_SetResActiveById(work->npc, 1);
             work->phase = 4;
         }
         break;
     case 4:
         if (MT_Scene_IsResMoving(work->npc) == 0) {
             work->phase = 11;
-            FUN_003b91c0(work->npc, 0, 0, 5, 1, 0, 1.0f);
+            MT_Scene_ChangeResMotionById(work->npc, 0, 0, 5, 1, 0, 1.0f);
             work->phase = 5;
         }
         break;
@@ -1561,8 +1561,8 @@ void* evtCustomEventUpdateUwakiHakkakuTask(KwlnTask* task)
         break;
     case 8:
         if (evtMessageWindowIsDone(window) == 1) {
-            FUN_003b91c0(work->resourceId, 0, 3, 0, 0, 0, 1.0f);
-            FUN_003b9320(work->resourceId, 0, 0, 0, 1, 0, 1.0f);
+            MT_Scene_ChangeResMotionById(work->resourceId, 0, 3, 0, 0, 0, 1.0f);
+            MT_Scene_QueueResMotionById(work->resourceId, 0, 0, 0, 1, 0, 1.0f);
             work->phase = 9;
         }
         break;
@@ -1593,9 +1593,9 @@ void* evtCustomEventUpdateUwakiHakkakuTask(KwlnTask* task)
     case 13:
         evtBezierPathToCurve(work->command->ownedPath, &returnCurve, 1);
         speed = evtCommandParamF32(10);
-        FUN_003bb1d0(work->npc, 1, 1, 12, 6);
+        MT_Scene_SetResFootsteps(work->npc, 1, 1, 12, 6);
         MT_Scene_BeginResPathAnimById(work->npc, &returnCurve, speed, 0);
-        FUN_003b91c0(work->npc, 0, 1, 0, 1, 0, 1.0f);
+        MT_Scene_ChangeResMotionById(work->npc, 0, 1, 0, 1, 0, 1.0f);
         work->phase = 14;
         break;
     case 14:
@@ -1603,7 +1603,7 @@ void* evtCustomEventUpdateUwakiHakkakuTask(KwlnTask* task)
             if (datIsFlagSet(0xa18) == 1) {
                 FUN_00171f50(work->link, 1);
             }
-            FUN_003b7090(work->npc);
+            MT_Scene_DestroyRes(work->npc);
             work->npc = 0;
             work->phase = 2;
         }
@@ -1922,8 +1922,8 @@ void* evtCustomEventUpdateAgeruPresentTask(KwlnTask* task)
                 break;
             }
         }
-        FUN_003b91c0(work->resourceId, 0, command->payload.h0039c440.speakFrame, 0, 0, 0, 1.0f);
-        FUN_003b9320(work->resourceId, 0, command->payload.h0039c440.reactFrame, 0, 1, 0, 1.0f);
+        MT_Scene_ChangeResMotionById(work->resourceId, 0, command->payload.h0039c440.speakFrame, 0, 0, 0, 1.0f);
+        MT_Scene_QueueResMotionById(work->resourceId, 0, command->payload.h0039c440.reactFrame, 0, 1, 0, 1.0f);
         work->phase = 11;
         break;
     case 11:
@@ -2911,7 +2911,7 @@ void evtCustomEventReleaseRes(void)
         resourceId = resourceIndex + 0x38eU & 0x3ff | 0xc00;
         resource = FUN_003b5d10((u16)resourceId);
         if (resource != 0) {
-            FUN_003b7090((u16)resourceId);
+            MT_Scene_DestroyRes((u16)resourceId);
         }
     }
     return;

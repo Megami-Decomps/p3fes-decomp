@@ -122,7 +122,7 @@ static const u16 sQuadTriangleIndices[6] = // 006844e8
 #define FIELD_RUNTIME_PRIMARY_ALLOCATOR RwMalloc
 extern u16 func_0019c300(KwlnTask* renderTexTask);
 extern f32 func_0019c490(KwlnTask* renderTexTask);
-extern void FUN_003b7090(u16 resourceId);
+extern void MT_Scene_DestroyRes(u16 resourceId);
 extern s32 func_001e2bd0();
 
 extern void effAfterRunCommands(RuntimeCommandWork* work, u32* result);
@@ -143,7 +143,7 @@ extern void func_001d5e30(KwlnTask* cameraTask, f32 amount);
 extern KwlnTask* func_001d6270(KwlnTask* parent, s32 mode, s32 duration);
 extern KwlnTask* func_001d6630(KwlnTask* parent, s32 mode, s32 heading);
 extern void K_VPad_SetControlMode(KwlnTask* task, s32 arg);
-extern s32 func_001e1590(KwlnTask* rotateTask, f32 playerHeading, f32 inputHeading, const RwMatrix* matrix);
+extern s32 K_VPad_StartRotate(KwlnTask* rotateTask, f32 playerHeading, f32 inputHeading, const RwMatrix* matrix);
 /* The two list heads are one object: the reset clears both with one memset. */
 static FieldRuntimeLists sFieldRuntimeNodes; // 007ce2b8
 
@@ -164,7 +164,7 @@ void* K_VPad_UpdateTask(KwlnTask* task);
  * standing still plays the standing animation, sets flag 0xC35 after 60 frames and plays an idle one every 300
  * more unless poisoned. State 2 waits for the event task. Three things read from retail: the camera is fetched into
  * an initialised local nothing reads (the call sits between the work pointer and the axis, 0x001e05d8);
- * func_001e1590 and K_FldFrame_CtlMoveForward take their float parameters where the callers' argument order puts
+ * K_VPad_StartRotate and K_FldFrame_CtlMoveForward take their float parameters where the callers' argument order puts
  * them (0x001e0dfc..0x001e0e04, 0x001e0ec8); animId and the three counters of VPadWork are ints (lw/sw, slti). */
 void* K_VPad_UpdateTask(KwlnTask* task)
 {
@@ -328,7 +328,7 @@ void* K_VPad_UpdateTask(KwlnTask* task)
                 local.flags |= 0x20003;
                 RwMatrixRotate(&local, &axis, cameraYaw, rwCOMBINEPRECONCAT);
                 RwMatrixRotate(&local, &axis, stickYaw, rwCOMBINEPRECONCAT);
-                turning = func_001e1590(work->rotateTask, playerYaw, cameraYaw + stickYaw, &local);
+                turning = K_VPad_StartRotate(work->rotateTask, playerYaw, cameraYaw + stickYaw, &local);
                 if (K_VPad_IsRotating(work->rotateTask) == 0)
                 {
                     K_FldFrame_CtlUpdateMdlMat(work->collisCtlTask, &local);
@@ -352,7 +352,7 @@ void* K_VPad_UpdateTask(KwlnTask* task)
                 {
                     if (speed <= 13.0f)
                     {
-                        if (work->animId != func_001de630(1))
+                        if (work->animId != K_Support_GetWalkAnimId(1))
                         {
                             if (work->animDebounce < 2)
                             {
@@ -361,14 +361,14 @@ void* K_VPad_UpdateTask(KwlnTask* task)
                             else
                             {
                                 work->animState = 0;
-                                work->animId = func_001de630(1);
+                                work->animId = K_Support_GetWalkAnimId(1);
                                 work->animDebounce = 0;
                             }
                         }
                     }
                     else
                     {
-                        if (work->animId != func_001ded40(1))
+                        if (work->animId != K_Support_GetRunAnimId(1))
                         {
                             if (work->animDebounce < 2)
                             {
@@ -377,7 +377,7 @@ void* K_VPad_UpdateTask(KwlnTask* task)
                             else
                             {
                                 work->animState = 0;
-                                work->animId = func_001ded40(1);
+                                work->animId = K_Support_GetRunAnimId(1);
                                 work->animDebounce = 0;
                             }
                         }
@@ -404,7 +404,7 @@ void* K_VPad_UpdateTask(KwlnTask* task)
                     if (work->moveTimer == 0)
                     {
                         datSetFlag(FLG_HERO_HANDS_IN_POCKET, 0);
-                        mdlAnimSet(work->mdl, 0, func_001dde00(1), 4, 1);
+                        mdlAnimSet(work->mdl, 0, K_Support_GetIdleAnimId(1), 4, 1);
                     }
                     work->moveTimer++;
                     if (work->moveTimer == 60)
@@ -426,12 +426,12 @@ void* K_VPad_UpdateTask(KwlnTask* task)
                     }
                     if (work->animState == 1)
                     {
-                        mdlAnimSet(work->mdl, 0, func_001dde00(1), 8, 1);
+                        mdlAnimSet(work->mdl, 0, K_Support_GetIdleAnimId(1), 8, 1);
                         work->animState = 0;
                     }
                     if (fidget == 1)
                     {
-                        mdlAnimSet(work->mdl, 0, func_001df450(1), 8, 0);
+                        mdlAnimSet(work->mdl, 0, K_Support_GetFidgetAnimId(1), 8, 0);
                     }
                 }
             }
@@ -457,6 +457,8 @@ void K_VPad_DestroyTask(KwlnTask* rotatePcTask)
     RwFree(rotatePcTask->workData);
 }
 
+/* Creates the "player pad proc" task for the hero (collision controller and model) and its rotate task; the update
+ * task reads the pad every frame. */
 // FUN_001e1230
 KwlnTask* K_VPad_CreateTask(KwlnTask* parent, KwlnTask* collisCtlTask, Model* mdl)
 {
@@ -495,12 +497,12 @@ void K_VPad_SetControlMode(KwlnTask* task, s32 controlMode)
     work = (VPadWork*)task->workData;
     work->animState = 0;
     work->controlMode = (u32)controlMode;
-    animation = (s16)func_001dde00(1);
+    animation = (s16)K_Support_GetIdleAnimId(1);
     mdlAnimSet(work->mdl, 0, animation, 8, 1);
 }
 
 // FUN_001e1360
-void func_001e1360(KwlnTask* task, s32 controlFlags)
+void K_VPad_SetControlFlags(KwlnTask* task, s32 controlFlags)
 {
     VPadWork* work;
     s16 animation;
@@ -511,7 +513,7 @@ void func_001e1360(KwlnTask* task, s32 controlFlags)
     work = (VPadWork*)task->workData;
     work->animState = 0;
     work->controlFlags = (u32)controlFlags;
-    animation = (s16)func_001dde00(1);
+    animation = (s16)K_Support_GetIdleAnimId(1);
     mdlAnimSet(work->mdl, 0, animation, 8, 1);
 }
 
@@ -526,6 +528,8 @@ f32 K_VPad_GetMoveSpeed(void)
     return speed;
 }
 
+/* While rotating, applies one step of the turn (K_FldFrame_CtlRotate by `angle` about +Y); after maxSteps steps
+ * updates the model matrix, releases the event task and returns to idle. */
 // FUN_001e13f0
 void* K_VPad_UpdateRotateTask(KwlnTask* rotatePcTask)
 {
@@ -586,8 +590,9 @@ KwlnTask* K_VPad_CreateRotateTask(KwlnTask* parent, KwlnTask* collisCtlTask, Mod
     return task;
 }
 
+/* Starts the smooth turn of the hero towards the stick direction when it differs by more than 45 degrees. */
 // FUN_001e1590
-s32 func_001e1590(KwlnTask* rotateTask, f32 playerHeading, f32 inputHeading, const RwMatrix* matrix)
+s32 K_VPad_StartRotate(KwlnTask* rotateTask, f32 playerHeading, f32 inputHeading, const RwMatrix* matrix)
 {
     PcRotateWork* work;
     f32 direct;
@@ -1165,7 +1170,7 @@ void K_VPad_FreeFieldResourceNode(FieldRuntimeResourceNode* node, s32 releaseRes
 {
     if (releaseResource == 1)
     {
-        FUN_003b7090(node->resourceId);
+        MT_Scene_DestroyRes(node->resourceId);
     }
     if (node->previous != NULL)
     {
@@ -1193,7 +1198,7 @@ void func_001e2930(s32 enabled)
     {
         if (enabled == 1)
         {
-            FUN_003b7090(node->resourceId);
+            MT_Scene_DestroyRes(node->resourceId);
         }
         if (node->previous != NULL)
         {
@@ -1250,7 +1255,7 @@ void K_VPad_FreeFieldTaskNode(FieldRuntimeTaskNode* node, s32 releaseResource)
 {
     if (releaseResource == 1)
     {
-        FUN_003b7090(node->resourceId);
+        MT_Scene_DestroyRes(node->resourceId);
     }
     kwlnTaskDestroyWithHierarchy(node->task);
     if (node->previous != NULL)
@@ -1279,7 +1284,7 @@ void func_001e2b10(s32 enabled)
     {
         if (enabled == 1)
         {
-            FUN_003b7090(node->resourceId);
+            MT_Scene_DestroyRes(node->resourceId);
         }
         kwlnTaskDestroyWithHierarchy(node->task);
         if (node->previous != NULL)
@@ -1660,7 +1665,7 @@ void* K_VPad_UpdateCreateNpcTask(KwlnTask* task)
         }
         else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE)
         {
-            FUN_003b7090(work->resourceId);
+            MT_Scene_DestroyRes(work->resourceId);
             work->state = 0;
         }
         else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS)
@@ -2034,6 +2039,8 @@ void* K_VPad_CreateCreateNpcListTask(void* parent)
         K_VPad_UpdateCreateNpcListTask, K_VPad_DestroyCreateNpcListTask, work);
 }
 
+/* Builds a width x depth rectangle in the XZ plane around the origin, rotates it by `angle` about the axis sKVpadAxis
+ * and moves it by `translation`; writes the 4 vertices (used for field hit areas). */
 // FUN_001E6AF0
 void Vpad_BuildRotatedQuad(RwV3d* vertices, const RwV3d* translation,
                    f32 width, f32 depth, f32 angle)
@@ -2147,9 +2154,9 @@ u32 K_VPad_ReadHbn(HCdvd* request, void** outFile, u16 majorId, u16 minorId)
 
 /* Spawn the field's HBN lights and point effects: the table at the start of the file lists them by kind, version 0x10001..0x10003 add kinds. */
 #pragma push
-#pragma opt_lifetimes on /* measured: func_001e6ea0 nd 89 -> 21, then 0 with the loop-increment order and the resource local */
+#pragma opt_lifetimes on /* measured: K_VPad_CreateHbnResources nd 89 -> 21, then 0 with the loop-increment order and the resource local */
 // FUN_001E6EA0
-void func_001e6ea0(void* fileMemory)
+void K_VPad_CreateHbnResources(void* hbnFile)
 {
     HbnHeader* header;
     u32 lightIndex;
@@ -2159,7 +2166,7 @@ void func_001e6ea0(void* fileMemory)
     u32 extraIndex;
     ResrcFldHit* resource;
 
-    header = fileMemory;
+    header = hbnFile;
     if (header != NULL)
     {
         if (header->version == 0x10000)
@@ -2814,6 +2821,7 @@ typedef struct RuntimePathHeader
     u8 reserved04[0x44];
     s16 type;                        // 0x48
 } RuntimePathHeader;
+/* Blanks the vertex colours and positions of a trail's geometry when it is created. */
 // FUN_001ED8A0. Clear generated colors, vertices, and render bounds.
 void func_001ed8a0(void* work, void* renderData)
 {
@@ -2877,7 +2885,7 @@ s32 AfPackHasEntries(void* workData)
 }
 
 // FUN_001EDA00. Build and register a field render object.
-void* func_001eda00(void* work, void* value)
+void* AfPackCreate(void* resource, void* owner)
 {
     RuntimeWork* initial;
     RuntimeWork* object;
@@ -2886,8 +2894,8 @@ void* func_001eda00(void* work, void* value)
     {
         return NULL;
     }
-    initial = func_001ee2e0(work);
-    initial->owner = value;
+    initial = func_001ee2e0(resource);
+    initial->owner = owner;
     object = func_001eeb90(initial);
     AfPackListAppend(object);
     func_001eee40(object);
@@ -2932,8 +2940,9 @@ void AfPackRefreshEndpoints(RuntimeWork* work)
 
 extern void func_001e9af0(void* work, RpGeometry** geometry);
 
+/* Per-frame update of an after-effect pack: runs its commands and refreshes the trail meshes. */
 // FUN_001EDBE0. Advance a field runtime node: run each entry's commands, push its world-space sample and refresh the trail mesh.
-void func_001edbe0(RuntimeListNode* node)
+void AfPackUpdate(RuntimeListNode* pack)
 {
     RpGeometry* geometry;
     RuntimeSelectedPair world;
@@ -2948,28 +2957,28 @@ void func_001edbe0(RuntimeListNode* node)
     Model* owner;
 
     hasField = 0;
-    if (node->work->owner->animSlots[0].anim.speed != 0.0f)
+    if (pack->work->owner->animSlots[0].anim.speed != 0.0f)
     {
         hasField = 1;
     }
-    for (i = 0; i < node->work->count; i++)
+    for (i = 0; i < pack->work->count; i++)
     {
         if (hasField != 0)
         {
-            effAfterRunCommands(&node->entries[i], &unused);
-            if ((~node->flags & 8) != 0)
+            effAfterRunCommands(&pack->entries[i], &unused);
+            if ((~pack->flags & 8) != 0)
             {
-                if ((node->entries[i].flags & 2) != 0)
+                if ((pack->entries[i].flags & 2) != 0)
                 {
-                    if ((node->entries[i].flags & 8) != 0)
+                    if ((pack->entries[i].flags & 8) != 0)
                     {
-                        pair = &node->pairs[i];
-                        func_001eb920(&node->vertices[i], &pair->first, &pair->second);
+                        pair = &pack->pairs[i];
+                        func_001eb920(&pack->vertices[i], &pair->first, &pair->second);
                     }
                     else
                     {
                         matrix = RwMatrixCreate();
-                        owner = node->work->owner;
+                        owner = pack->work->owner;
                         if ((~owner->flags & 0x8000) != 0)
                         {
                             RwMatrixInvert(matrix, mdlGetMatrix(owner));
@@ -2978,9 +2987,9 @@ void func_001edbe0(RuntimeListNode* node)
                         {
                             RwMatrixInvert(matrix, &owner->attachMat);
                         }
-                        RwV3dTransformPoint(&world.first, &node->pairs[i].first, matrix);
-                        RwV3dTransformPoint(&world.second, &node->pairs[i].second, matrix);
-                        func_001eb920(&node->vertices[i], &world.first, &world.second);
+                        RwV3dTransformPoint(&world.first, &pack->pairs[i].first, matrix);
+                        RwV3dTransformPoint(&world.second, &pack->pairs[i].second, matrix);
+                        func_001eb920(&pack->vertices[i], &world.first, &world.second);
                         RwMatrixDestroy(matrix);
                     }
                 }
@@ -2994,19 +3003,19 @@ void func_001edbe0(RuntimeListNode* node)
         {
             delta = 0.0f;
         }
-        if ((node->flags & 0x10) != 0)
+        if ((pack->flags & 0x10) != 0)
         {
-            color = node->color;
+            color = pack->color;
             if (color.a == 0xFF)
             {
                 color.a = 0xFE;
             }
-            slot = &node->renderObjects[i];
+            slot = &pack->renderObjects[i];
             slot->material->color = color;
         }
-        func_001ed0d0(&node->vertices[i], &delta);
-        geometry = node->renderObjects[i].atomic->geometry;
-        func_001e9af0(&node->vertices[i], &geometry);
+        func_001ed0d0(&pack->vertices[i], &delta);
+        geometry = pack->renderObjects[i].atomic->geometry;
+        func_001e9af0(&pack->vertices[i], &geometry);
     }
 }
 
@@ -3023,9 +3032,9 @@ extern RwFrame* func_004cb930(RwFrame* frame);
 
 /* Render every geometry entry with temporary render state. */
 #pragma push
-#pragma opt_loop_invariants on /* measured: func_001edf10 nd 9 -> 0 */
+#pragma opt_loop_invariants on /* measured: AfPackDraw nd 9 -> 0 */
 // FUN_001EDF10
-void func_001edf10(RuntimeListNode* node)
+void AfPackDraw(RuntimeListNode* pack)
 {
     u32 cullMode;
     u32 srcBlend;
@@ -3048,12 +3057,12 @@ void func_001edf10(RuntimeListNode* node)
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
-    for (i = 0; i < ((RuntimeSelectionList*)node->work)->count; i++)
+    for (i = 0; i < ((RuntimeSelectionList*)pack->work)->count; i++)
     {
         RpSkyRenderStateSet(2, (void*)0x48);
         RpSkyRenderStateSet(3, (void*)0x71801);
-        frame = node->renderObjects[i].atomic->object.object.parent;
-        if ((node->entries[i].flags & 8) != 0)
+        frame = pack->renderObjects[i].atomic->object.object.parent;
+        if ((pack->entries[i].flags & 8) != 0)
         {
             func_004cb930(frame);
         }
@@ -3062,7 +3071,7 @@ void func_001edf10(RuntimeListNode* node)
             Model* owner;
 
             func_004cb930(frame);
-            owner = ((RuntimeSelectionList*)node->work)->owner;
+            owner = ((RuntimeSelectionList*)pack->work)->owner;
             if ((~owner->flags & 0x8000) != 0)
             {
                 RwFrameTransform(frame, mdlGetMatrix(owner), rwCOMBINEREPLACE);
@@ -3072,7 +3081,7 @@ void func_001edf10(RuntimeListNode* node)
                 RwFrameTransform(frame, &owner->attachMat, rwCOMBINEREPLACE);
             }
         }
-        node->renderObjects[i].atomic->renderCallBack(node->renderObjects[i].atomic);
+        pack->renderObjects[i].atomic->renderCallBack(pack->renderObjects[i].atomic);
     }
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, fog);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, destBlend);

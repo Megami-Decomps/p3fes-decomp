@@ -69,7 +69,7 @@ extern const char sFieldTableEnemyAegisBinPath[];
 extern FldUnit* func_001cf940(u32 encounter, FldUnitData* spawn);
 extern u32 K_FldUnit_SetupEcUnit(u32 index);
 extern u32 FUN_0017e480(u32 a, u32 b, u32 c, u32 d);
-extern void FUN_003b7090(u16 resourceId);
+extern void MT_Scene_DestroyRes(u16 resourceId);
 extern RwV3d func_00452010(void);
 extern void func_004cb420(RwFrame* parent, RwFrame* child);
 extern f32 sinf(f32 value);
@@ -620,14 +620,14 @@ s32 K_FldUnit_SetupPcUnits(void)
                 {
                     K_FldFrame_CtlSetPosition(gFldUnitsPc[i].resrc->collisCtlTask, &spawnPos);
                     RwMatrixUpdate(mdlGetMatrix(gFldUnitsPc[i].mdl));
-                    mdlAnimSet(gFldUnitsPc[i].mdl, 0, (s16)func_001dde00(gFldUnitsPc[i].charId), 0, 1);
+                    mdlAnimSet(gFldUnitsPc[i].mdl, 0, (s16)K_Support_GetIdleAnimId(gFldUnitsPc[i].charId), 0, 1);
                 }
                 else
                 {
                     *camera = *mdlGetMatrix(gFldUnitsPc[0].resrc->mdl);
                     if (datUnitIsGenusDefeated(gFldUnitsPc[i].genusBase) == 0)
                     {
-                        mdlAnimSet(gFldUnitsPc[i].mdl, 0, (s16)func_001dde00(gFldUnitsPc[i].charId), 0, 1);
+                        mdlAnimSet(gFldUnitsPc[i].mdl, 0, (s16)K_Support_GetIdleAnimId(gFldUnitsPc[i].charId), 0, 1);
                     }
                     else
                     {
@@ -927,8 +927,8 @@ u32 K_FldUnit_SetupEcUnit(u32 index)
     if (func_001c65e0(unit) == 0)
     {
         unit->iconTask = (KwlnTask*)K_Support_CreateFieldIconDrawTask(0, 5, 0x1058);
-        func_001dd5f0(unit->iconTask, unit->mdl);
-        func_001dd5e0(unit->iconTask, 1);
+        K_Support_SetFieldIconModel(unit->iconTask, unit->mdl);
+        K_Support_SetFieldIconVisible(unit->iconTask, 1);
     }
     return 1;
 }
@@ -960,7 +960,7 @@ void K_FldUnit_Destroy(FldUnit* unit)
 
     if (unit->resrc != NULL)
     {
-        FUN_003b7090(unit->resrc->base.resTypeId);
+        MT_Scene_DestroyRes(unit->resrc->base.resTypeId);
     }
 
     if (unit->mdl != NULL)
@@ -1424,7 +1424,7 @@ void K_FldUnit_RestorePcUnits(s32 isDungeon)
             mdl00317730(gFldUnitsPc[i].resrc->baseMdl);
             if (datUnitIsGenusDefeated(gFldUnitsPc[i].genusBase) == 0)
             {
-                mdlAnimSet(gFldUnitsPc[i].mdl, 0, (s16)func_001dde00(gFldUnitsPc[i].charId), 0, 1);
+                mdlAnimSet(gFldUnitsPc[i].mdl, 0, (s16)K_Support_GetIdleAnimId(gFldUnitsPc[i].charId), 0, 1);
             }
             if (i != 0)
             {
@@ -1553,8 +1553,8 @@ void K_FldUnit_RestoreEcUnits(void)
             {
                 gFldUnitsEc[i].iconTask =
                     (KwlnTask*)K_Support_CreateFieldIconDrawTask(0, 5, 0x1058);
-                func_001dd5f0(gFldUnitsEc[i].iconTask, *model);
-                func_001dd5e0(gFldUnitsEc[i].iconTask, 1);
+                K_Support_SetFieldIconModel(gFldUnitsEc[i].iconTask, *model);
+                K_Support_SetFieldIconVisible(gFldUnitsEc[i].iconTask, 1);
             }
         }
     }
@@ -1574,7 +1574,7 @@ void K_FldUnit_ReleaseSceneRes(FldUnit* unit, s32 destroyModel)
     if (valid != 0)
     {
         unit->matBeforeBtl = *mdlGetMatrix(unit->mdl);
-        FUN_003b7090(unit->resrc->base.resTypeId);
+        MT_Scene_DestroyRes(unit->resrc->base.resTypeId);
         unit->resrc = NULL;
         if (unit->mdl != NULL && destroyModel == 1)
         {
@@ -1922,7 +1922,7 @@ void func_001d2210(void)
 // FUN_001d22a0
 void func_001d22a0(FldObject* object)
 {
-    FUN_003b7090(object->resTypeId);
+    MT_Scene_DestroyRes(object->resTypeId);
     memset(object, 0, 0x0c);
     gFldObjectCount--;
     func_001d2a10();

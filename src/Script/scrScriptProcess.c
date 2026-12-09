@@ -156,6 +156,8 @@ ScrData* scrStartScript(ScrHeader* header,
 
 /* Removing this loses FUN_0035b930 (MATCH nd0 -> MISMATCH nd59) - measured W161. */
 #pragma opt_loop_invariants on
+/* Starts a script from a loaded FLW0 header: checks the magic, locates the procedure / label / instruction / message
+ * / string tables among the content entries and builds the ScrData for procedure `prcdIdx`. */
 // FUN_0035b930
 ScrData* scrStartScript2(ScrHeader* header, u32 prcdIdx)
 {
@@ -255,6 +257,8 @@ KwlnTask* scrCreateTaskFromHeader(u32 priority, ScrHeader* header, u32 prcdIdx)
     return scrTask;
 }
 
+/* Copies a loaded FLW0 script into a new buffer, starts it at procedure `prcdIdx` and creates its script task at the
+ * given priority (the field root uses it to run the `*_init` procedures). */
 // FUN_0035bc00. Create a script task by an already loaded '.BF' file in memory and copy it
 KwlnTask* scrCreateTaskFromScriptMemory(u32 priority, void* scrMemory, const u32 scriptSize, u32 prcdIdx)
 {
@@ -289,6 +293,8 @@ ScrData* scrStartScriptFirstPrcd(ScrHeader* header)
     return scrStartScript2(header, 0);
 }
 
+/* Starts a script from already-resolved tables (the form SCR_RUN uses to start a second procedure of the same script)
+ * and creates its task. */
 // FUN_0035bd50
 KwlnTask* scrCreateTask(u32 priority, ScrHeader* header, ScrContentEntry* entries,
                         ScrLblPrcd* prcd, ScrLblPrcd* labels, 
@@ -315,6 +321,8 @@ KwlnTask* scrCreateTask(u32 priority, ScrHeader* header, ScrContentEntry* entrie
     return scrTask;
 }
 
+/* Frees a script: logs its end ("end <%s>"), frees the local int / float tables, the message handle and the script
+ * copy, unlinks it from the script list and frees the ScrData. */
 // FUN_0035be30
 void scrReleaseScript(ScrData* scr)
 {
@@ -372,6 +380,8 @@ void scrReleaseScript(ScrData* scr)
     H_Free(scr);
 }
 
+/* Releases every script on the list except the current one: tasks are killed with dds3KillProcess, taskless ones
+ * released directly. */
 // FUN_0035bfb0
 void scrAllReleaseScript(void)
 {
@@ -407,6 +417,8 @@ void scrAllReleaseScript(void)
     printf("after = %d\n", sScrNo);
 }
 
+/* Returns the index of the procedure called `name` in a script header's procedure table, -1 when the header or the
+ * name is missing. */
 // FUN_0035c090
 s32 scrFindPrcdIdxByName(ScrHeader* header, const char* name)
 {
@@ -459,14 +471,14 @@ s32 scrFindPrcdIdxByName(ScrHeader* header, const char* name)
 }
 
 // FUN_0035c1a0
-void func_0035c1a0(KwlnTask* task, void* value)
+void scrSetUserData(KwlnTask* task, void* userData)
 {
     ScrData* scr;
 
     scr = (ScrData*)dds3GetProcessWorkData(task);
     K_ASSERT(scr != NULL, 1052);
 
-    scr->userData = value;
+    scr->userData = userData;
 }
 
 // FUN_0035c200

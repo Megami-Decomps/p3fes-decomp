@@ -133,7 +133,7 @@ extern u64 func_0010a240();
 /* Retail view (config/retail_view_allowlist.txt): func_0031dc80 hands its incoming word to func_0034fd70 unnarrowed. */
 extern void func_0034fd70(void *object, s32 row);
 extern u32 FUN_001a6400(u32 wrapper,u8 *value);
-extern u32 func_001eda00(u32 wrapper, u32 value);
+extern u32 AfPackCreate(u32 wrapper, u32 owner);
 extern void FUN_00317a20(Model* param_1);
 extern s32 func_0048ef30(RpUserDataArray *array);
 extern char *func_0048ef80(RpUserDataArray *array, s32 index);
@@ -1549,7 +1549,7 @@ void mdlSetWrapperValue(int wrapper,u32 value)
 
   resource = mdlReadResourceHeaderWord((u32 *)wrapper);
 
-  result = func_001eda00(resource,value);
+  result = AfPackCreate(resource,value);
 
   ((MdlFileAttachment *)wrapper)->handle = result;
 

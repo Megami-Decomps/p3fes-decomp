@@ -14,7 +14,7 @@ KwlnTask* scrCreateTask(u32 priority, ScrHeader* header, ScrContentEntry* entrie
 void scrReleaseScript(ScrData* scr);
 void scrAllReleaseScript(void);
 s32 scrFindPrcdIdxByName(ScrHeader* header, const char* name);
-void func_0035c1a0(KwlnTask* task, void* value);
+void scrSetUserData(KwlnTask* task, void* userData);
 u32 scrForceTraceCode(ScrData* scr);
 
 #endif

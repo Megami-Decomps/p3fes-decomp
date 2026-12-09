@@ -129,7 +129,7 @@ static void* hmallocCreateHonpenFileSetupTask(void)
 static void* hmallocUpdateGojitudanFileSetupTask(KwlnTask* task)
 {
     HFileSetupStepWork* work = (HFileSetupStepWork*)task->workData;
-    HmallocStepCallback callbacks[4] = {hmallocCreateGojitudanItemTblDataReadTask, func_0027e2c0, func_001b80c0, NULL};
+    HmallocStepCallback callbacks[4] = {hmallocCreateGojitudanItemTblDataReadTask, func_0027e2c0, K_Data_CreateReadStartupDataAnswerTask, NULL};
 
     switch (work->state)
     {

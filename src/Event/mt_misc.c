@@ -34,7 +34,7 @@ void* dds3GetProcessWorkData(KwlnTask* task);
 
 /* The cut-in slot helpers take a u16 resource id and either report or release it. */
 extern s32 MT_Scene_GetRes(u16);
-extern void FUN_003b7090(u16);
+extern void MT_Scene_DestroyRes(u16);
 
 // Real prototypes of the resource helpers the slot functions call.
 /* Old-style width on purpose: retail passes the whole effect-parameter word; the u8 `mode` of the definition (mt_scene.c) adds an andi (mtMiscSetSlotRes nd 70). */
@@ -1317,7 +1317,7 @@ void mtMiscSetSlotRes(EvtEffectTable* table, int slotIndex, int entryIndex, u32 
     oldResourceId = table->slots[slotIndex];
     if (oldResourceId != 0) {
       if (MT_Scene_GetRes(oldResourceId) != 0) {
-        FUN_003b7090(oldResourceId);
+        MT_Scene_DestroyRes(oldResourceId);
       }
       table->slots[slotIndex] = 0;
     }
@@ -1330,7 +1330,7 @@ void mtMiscSetSlotRes(EvtEffectTable* table, int slotIndex, int entryIndex, u32 
     if (lookupResult != NULL) {
       resourceId = MT_Scene_CreateResType06((u16)(slotIndex + 0xc8), lookupResult, param);
       printf("create effect resource =%x\n", resourceId);
-      FUN_003b9550(resourceId, 1);
+      MT_Scene_SetResActiveById(resourceId, 1);
       table->slots[slotIndex] = resourceId;
     }
   }
@@ -1370,7 +1370,7 @@ void mtMiscClearSlotRes(int tableAddress, int slotIndex)
         oldResourceId = ((EvtEffectTable *)value)->slots[0];
         if (oldResourceId != 0) {
             if (MT_Scene_GetRes(oldResourceId) != 0) {
-                FUN_003b7090(oldResourceId);
+                MT_Scene_DestroyRes(oldResourceId);
                 printf("MT_RegEff_Delete()  delete effect Resrc\n");
             }
             *slot = 0;
@@ -1393,7 +1393,7 @@ void mtMiscClearAllSlotRes(EvtEffectTable* table)
             oldResourceId = *slot;
             if (oldResourceId != 0) {
                 if (MT_Scene_GetRes(oldResourceId) != 0) {
-                    FUN_003b7090(oldResourceId);
+                    MT_Scene_DestroyRes(oldResourceId);
                     printf("MT_RegEff_Delete()  delete effect Resrc\n");
                 }
                 *slot = 0;

@@ -2301,7 +2301,7 @@ s32 btlBossStartScriptProcedure(BtlAction* action, u16 kind)
         break;
     }
     task = scrCreateTaskFromHeader(gBtl->btlTask->priority - 1, gBtlEcAiScript, prcdIdx);
-    func_0035c1a0(task, gBtl->actionList.head);
+    scrSetUserData(task, gBtl->actionList.head);
     scr = dds3GetProcessWorkData(task);
     if (scr->mesHandleIdx >= 0)
     {

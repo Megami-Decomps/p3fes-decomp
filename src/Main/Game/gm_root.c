@@ -25,6 +25,10 @@ KwlnTask* bootupCheckMemcardCreateTask(KwlnTask* parent);
 
 void* gmRootUpdateTask(KwlnTask* gmRootTask);
 void gmRootDestroyTask(KwlnTask* gmRootTask);
+/* Per-frame state machine of the game root: state 0 starts the opening task after the memory-card check ended; state
+ * 1 creates the calendar task from the opening's result (new game, continue, or the Aiges calendar in The Answer);
+ * state 2 counts aux data 0x2f (saturating) and, once the calendar task ends, restarts the calendar (flag 0x1413) or
+ * the opening. */
 // FUN_00266140
 void gmRootUpdate()
 {

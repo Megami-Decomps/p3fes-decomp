@@ -73,7 +73,7 @@ s32 func_001e3940(HCdvd* request, void* file);
 HCdvd* K_VPad_RequestHbn(u16 majorId, u16 minorId);
 HCdvd* K_VPad_RequestMap(u16 majorId, u16 minorId);
 u32 K_VPad_ReadHbn(HCdvd* request, void** outFile, u16 majorId, u16 minorId);
-void func_001e6ea0(void* fileMemory);
+void K_VPad_CreateHbnResources(void* hbnFile);
 s32 K_VPad_IsRequestLoaded(void* request);
 void K_VPad_DestroyRequest(void* request);
 void Vpad_BuildRotatedQuad(RwV3d* vertices, const RwV3d* translation, f32 width, f32 depth, f32 angle);
@@ -100,7 +100,7 @@ extern f32 gFldPadDefaultMoveSpeed; // 007ce230
 extern f32 gFldPadRunSpeedScale; // 007ce234
 extern f32 gFldPadCameraTurnStep; // 007ce22c
 
-void* func_001eda00(void* work, void* value);
-void func_001edf10(RuntimeListNode* node);
+void* AfPackCreate(void* resource, void* owner);
+void AfPackDraw(RuntimeListNode* pack);
 
 #endif

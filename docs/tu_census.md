@@ -1200,7 +1200,7 @@ What the conflict actually was, in four parts:
   `s32 f(s32 x7)` in the part. The part's calls are the ones that must not move, so the unit's
   prototype and its `#ifdef NON_MATCHING` definition took the `s32` shape (`u32`/`u16` there
   truncated the arguments and would have drifted the part); it is NONMATCHING either way.
-- **`FUN_003b5d10` / `FUN_003b7090`** were *implicitly* declared in the unit (`int f()`) and typed
+- **`FUN_003b5d10` / `MT_Scene_DestroyRes`** were *implicitly* declared in the unit (`int f()`) and typed
   `u16` in the part, so one prototype had to be chosen: `u16` is the retail shape -- with `u32`
   the part's `FUN_00397450` gains an `andi` retail does not have, with `u16`
   `mtMiscClearAllSlotRes` shifted one saved-register colour (s0/s1 swapped, no instruction

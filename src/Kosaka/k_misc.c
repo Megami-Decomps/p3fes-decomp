@@ -48,6 +48,8 @@ u16 K_Misc_FindNextFreeResId(u16 resType)
 
     return currId;
 }
+/* Morning sequence: sets the exclusive day-type flags 0xa88 / 0xa89 (0xa88 on a weekday or in three holiday date
+ * ranges, 0xa89 on the other days off). */
 // FUN_001A5CD0
 void func_001a5cd0(void)
 {
@@ -141,6 +143,8 @@ KwlnTask* K_Misc_CreateDelayMdlFreeTask(Model* mdlToDestroy)
 }
 
 
+/* Per frame: moves the model's alpha from its current value towards the target over the remaining frames and sets the
+ * model colour; stops when no frames remain. */
 // FUN_001A5F30
 void* K_Misc_UpdateRmdFadeTask(KwlnTask* rmdFadeTask)
 {
@@ -174,6 +178,8 @@ void K_Misc_DestroyRmdFadeTask(KwlnTask* rmdFadeTask)
 }
 
 
+/* Creates the "rmd fade(kosaka)" task that fades a model's alpha to `targetAlpha` over `frames` frames (starting
+ * opaque when fading out, transparent when fading in). */
 // FUN_001A60D0
 KwlnTask* K_Misc_CreateRmdFadeTask(KwlnTask* parentTask, Model* mdl, u32 targetAlpha, s32 frames)
 {

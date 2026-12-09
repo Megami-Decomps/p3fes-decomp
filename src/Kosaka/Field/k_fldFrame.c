@@ -277,7 +277,7 @@ typedef struct KClumpUserDataContext
 extern void* func_004916d0(void* object, KClumpCallback callback, void* data);
 extern void* func_0034fd70(void* data, u16 value);
 extern u32 FUN_0017e480(u32 a, u32 b, u32 c, u32 d);
-extern void func_001a7910(void* object, f32* scale);
+extern void K_Clump_ApplyMaterialColorScale(void* atomic, f32* tint);
 extern void* K_FldFrame_UpdateEplTask(KwlnTask* task);
 extern s32 K_FldFrame_StartEplSlot(KwlnTask* task, void* data);
 
@@ -323,11 +323,11 @@ void func_001a8b10(KClumpNodeList* list)
         sphere = func_004912b0(item->object);
         if (RwCameraFrustumTestSphere((RwCamera*)rwGlobals.currCamera, sphere) != rwSPHEREOUTSIDE)
         {
-            if (item->enabled == 1)
+            if (item->fogDisabled == 1)
             {
                 RwRenderStateSet(0xe, 0);
             }
-            func_001a7910(item->object, item->colorScale);
+            K_Clump_ApplyMaterialColorScale(item->object, item->colorScale);
             if (item->colorScale[3] < 1.0f && item->colorScale[3] > 0.0f)
             {
                 RwRenderStateSet(6, 1);
@@ -363,7 +363,7 @@ void func_001a8b10(KClumpNodeList* list)
                 }
                 ((FldFrameRenderable*)item->object)->renderCallBack(item->object);
             }
-            if (item->enabled == 1)
+            if (item->fogDisabled == 1)
             {
                 RwRenderStateSet(0xe, 1);
             }
@@ -3085,7 +3085,7 @@ void* K_FldFrame_UpdateCollisMoverTask(KwlnTask* task)
             {
                 if (RESRC_GET_ID(work->resource->base.resTypeId) < 100)
                 {
-                    mdlAnimSet(work->resource->mdl, 0, func_001dde00(work->animation), 2, 1);
+                    mdlAnimSet(work->resource->mdl, 0, K_Support_GetIdleAnimId(work->animation), 2, 1);
                     mdlAnimSetSpeed(work->resource->mdl, 0, 1.0f);
                 }
                 else
@@ -3100,7 +3100,7 @@ void* K_FldFrame_UpdateCollisMoverTask(KwlnTask* task)
             {
                 if (RESRC_GET_ID(work->resource->base.resTypeId) < 100)
                 {
-                    mdlAnimSet(work->resource->mdl, 0, func_001dde00(work->animation), 2, 1);
+                    mdlAnimSet(work->resource->mdl, 0, K_Support_GetIdleAnimId(work->animation), 2, 1);
                     mdlAnimSetSpeed(work->resource->mdl, 0, 1.0f);
                 }
                 else
@@ -3115,9 +3115,9 @@ void* K_FldFrame_UpdateCollisMoverTask(KwlnTask* task)
             {
                 if (RESRC_GET_ID(work->resource->base.resTypeId) < 100)
                 {
-                    if (mdlAnimGetId(work->resource->mdl, 0) != func_001ded40(work->animation))
+                    if (mdlAnimGetId(work->resource->mdl, 0) != K_Support_GetRunAnimId(work->animation))
                     {
-                        mdlAnimSet(work->resource->mdl, 0, func_001ded40(work->animation), 8, 1);
+                        mdlAnimSet(work->resource->mdl, 0, K_Support_GetRunAnimId(work->animation), 8, 1);
                     }
                 }
                 else if (mdlAnimGetId(work->resource->mdl, 0) != 1)
@@ -3133,9 +3133,9 @@ void* K_FldFrame_UpdateCollisMoverTask(KwlnTask* task)
             animationId = mdlAnimGetId(work->resource->mdl, 0);
             if (RESRC_GET_ID(work->resource->base.resTypeId) < 100)
             {
-                if (animationId != 4 && animationId != 0x15 && animationId != func_001dde00(work->animation))
+                if (animationId != 4 && animationId != 0x15 && animationId != K_Support_GetIdleAnimId(work->animation))
                 {
-                    mdlAnimSet(work->resource->mdl, 0, func_001dde00(work->animation), 8, 1);
+                    mdlAnimSet(work->resource->mdl, 0, K_Support_GetIdleAnimId(work->animation), 8, 1);
                     mdlAnimSetSpeed(work->resource->mdl, 0, 1.0f);
                 }
             }
@@ -3289,9 +3289,9 @@ void* K_FldFrame_UpdateCollisMoverTask(KwlnTask* task)
         if (RESRC_GET_ID(work->resource->base.resTypeId) < 100)
         {
             animationId = mdlAnimGetId(work->resource->mdl, 0);
-            if (animationId != func_001ded40(work->animation))
+            if (animationId != K_Support_GetRunAnimId(work->animation))
             {
-                mdlAnimSet(work->resource->mdl, 0, func_001ded40(work->animation), 2, 1);
+                mdlAnimSet(work->resource->mdl, 0, K_Support_GetRunAnimId(work->animation), 2, 1);
             }
         }
         K_FldFrame_CtlMoveForward(work->resource->collisCtlTask, work->points[0].duration);

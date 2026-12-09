@@ -252,7 +252,7 @@ unit. The pooled-literal evidence separates them:
   `tu_pools.py` on both halves, not to merge `btlAICommand.c` with it.
 
 **Outcome (boundary-1).** The source files were named the wrong way round, not cut in the wrong place. `src/Battle/btlAIScript.c` held `0x2c2b20..0x2c5fc0` (62 functions, 66 uses of the
-`btlAICommand.c` literal) and `src/Battle/btlAICommand.c` held `0x2c6300..0x2d09d0` (219 functions, 218 of them AI script bindings that call `scrGetIntPara` / `scrSetIntReturnVal` / `scrGetUnkF0`,
+`btlAICommand.c` literal) and `src/Battle/btlAICommand.c` held `0x2c6300..0x2d09d0` (219 functions, 218 of them AI script bindings that call `scrGetIntPara` / `scrSetIntReturnVal` / `scrGetUserData`,
 the way the three functions at `0x2d0a30`, `0x2d0ac0`, `0x2d0af0` do; those three use the `btlAIScript.c` literal and sat at the end of the other file). Merging the two files into one unit was tried:
 with the two typed-alias declarations of `btlAICommandNomalCheck` and `func_002c5fc0` unified, 283 of 284 functions match and `func_002c6300` (the first function of the second half) does not, which fits
 the shared-literal span above: the second half and the `btlAIScript.c` literal are one TU, the first half (the `btlAICommand.c` literal) another. The files and their headers (`btlAICommand.h` held

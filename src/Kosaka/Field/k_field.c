@@ -251,12 +251,12 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             FUN_003b58c0(work->unk_18);
             if (work->altMinorId != 0)
             {
-                FUN_003b5980(work->altMinorId);
+                MT_Scene_SetAltMinorId(work->altMinorId);
             }
             else
             {
                 work->altMinorId = K_Fldrc_GetAltMinorId(work->majorId, work->minorId);
-                FUN_003b5980(work->altMinorId);
+                MT_Scene_SetAltMinorId(work->altMinorId);
             }
             work->nowLoadingTask = nowLoadingCreateTask();
             work->state++;
@@ -374,7 +374,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             func_001d2610();
             func_001d1fa0();
             sField.supporterTask = K_Support_CreateSupporterProcTask(fldRootTask);
-            if (func_001dd600() == 1)
+            if (K_Support_FieldHasPartyPanel() == 1)
             {
                 sField.partyPanelTask = h_permixefcCreatePartyPanelDrawProcTask(fldRootTask);
                 func_0018c0c0(sField.partyPanelTask, 0);
@@ -382,7 +382,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             if (work->majorId < 200)
             {
                 sField.footstepOwner = h_permixefcCreateAreaPanelDrawProcTask(fldRootTask);
-                func_001ddca0(-1);
+                K_Support_ShowAreaName(-1);
                 func_0018eb30(sField.footstepOwner, 0);
             }
             if (work->majorId == FLD_MAJOR_GODAIGO && work->minorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
@@ -408,13 +408,13 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                 break;
             }
             K_Support_SetPeriodicDisabled(sField.supporterTask, 1);
-            if (func_001dd600() == 1)
+            if (K_Support_FieldHasPartyPanel() == 1)
             {
                 if (func_0018c0a0(sField.partyPanelTask) == 0)
                 {
                     break;
                 }
-                func_001dd8e0();
+                K_Support_RefreshPartyPanel();
             }
             if (work->majorId == FLD_MAJOR_GODAIGO && work->minorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING && kwlnTaskExists(work->spawnTask) == 1)
             {
@@ -547,7 +547,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                 if (work->majorId < 200)
                 {
                     sField.footstepOwner = h_permixefcCreateAreaPanelDrawProcTask(fldRootTask);
-                    func_001ddca0(-1);
+                    K_Support_ShowAreaName(-1);
                 }
                 work->state = 0xf;
             }

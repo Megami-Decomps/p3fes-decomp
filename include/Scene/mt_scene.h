@@ -18,9 +18,9 @@ typedef struct Model Model;
 /* $a0 is the hidden result pointer: 003b7a78 copies the local matrix into it.
  * The block initializers at 003b7460 and 003bb620 then copy that result (003bb6c8). */
 RwMatrix MT_Scene_BuildResMatrix(RwV3d *position, RwV3d *rotation);
-void FUN_003b7460(Resrc *res, RwV3d *position, RwV3d *rotation, RwV3d *scaleInput);
+void MT_Scene_ApplyResTransform(Resrc *res, RwV3d *position, RwV3d *rotation, RwV3d *scaleIn);
 void MT_Scene_WrapAngles(float *angles);
-void func_003b7ac0(const RwMatrix* matrix, RwV3d* rotation, RwV3d* position);
+void MT_Scene_MatrixToPlacement(const RwMatrix* matrix, RwV3d* rotation, RwV3d* position);
 
 // 40 bytes
 typedef struct
@@ -31,7 +31,7 @@ typedef struct
     u32 flags;                // 0x0c
     HCdvd* cmrCdvd;           // 0x10. Cdvd of "field/env/f*.CMR". Path doesn't exist, so never used
     s16 unk_14;               // 0x14. Set by FUN_003b58c0 (a change while loaded sets flags bit 1 and rcLoadState 30, i.e. a reload); runtime: selects the field pack variant (retail: 0 after a load from the title)
-    s16 altMinorId;           // 0x16. Alternate minor id: starts as fldMinorId in MT_Scene_Load, FUN_003b5980 overwrites it with FldRootWork.altMinorId; the key K_Fldrc_Init gives FUN_001b6100 for the environment file
+    s16 altMinorId;           // 0x16. Alternate minor id: starts as fldMinorId in MT_Scene_Load, MT_Scene_SetAltMinorId overwrites it with FldRootWork.altMinorId; the key K_Fldrc_Init gives FUN_001b6100 for the environment file
     u32 shouldSortChars;      // 0x18
     u32 shouldSortNpcs;       // 0x1c
     KwlnTask* sceneMngTask;   // 0x20
@@ -71,8 +71,8 @@ void MT_Scene_OffsetPointByRotation(f32* input, f32 scale, f32 angleY, f32 angle
                                     f32 angleZ, f32* output);
 u16 MT_Scene_003b6000(u16 resId, Model* mdl);
 u16 MT_Scene_CreateResModelUnk(u16 resId, Model* mdl);
-u32 FUN_003b87f0(u16 resId, RwV3d* target, u32 duration, s8 flag);
-u16 FUN_003b5e90(u16 resId);
+u32 MT_Scene_BeginResTimedMoveById(u16 resId, RwV3d* target, u32 frames, s8 easeMode);
+u16 MT_Scene_CreateResType08(u16 resId);
 void* FUN_003bf370(KwlnTask* task);
 void* FUN_003bf510(KwlnTask* task);
 void* FUN_003bf610(KwlnTask* task);
@@ -83,13 +83,13 @@ u16 MT_Scene_CreateResType17(u16 resId, RwV3d* vec, f32 value);
 u16 MT_Scene_CreateResType18(u32 resId, RwV3d* vec, f32 value);
 u16 MT_Scene_CreateResType11(u16 resId, void* handle);
 void FUN_003b58c0(s16 value);
-void FUN_003b5980(short minorId);
+void MT_Scene_SetAltMinorId(short altMinorId);
 u16 MT_Scene_CreateResType21(u16 resId, RwV3d* center, f32 extentX, f32 extentY, f32 extentZ, RwRGBA color);
 u16 MT_Scene_CreateResType14(u32 resId, RwV3d* vec, f32 value);
 u16 MT_Scene_CreateResType19(u32 resId, RwV3d* vec, f32 value);
 u16 MT_Scene_CreateResType20(u32 resId, u32 state, f32 value, RwMatrix* matrix, RwV3d* vec, f32 value118, f32 value11c);
-u32 FUN_003b8730(u16 resId, RwV3d* target, f32 speed);
-u32 FUN_003b8470(u16 dstResId, u16 srcResId);
+u32 MT_Scene_BeginResMoveById(u16 resId, RwV3d* target, f32 speed);
+u32 MT_Scene_CopyResPosition(u16 dstResId, u16 srcResId);
 void FUN_003b83d0(u32 value);
 extern const RwV3d gMtSceneXAxis; // 006a2a60
 extern const RwV3d gMtSceneYAxis; // 006a2a70

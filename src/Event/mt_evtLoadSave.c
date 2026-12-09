@@ -1574,7 +1574,7 @@ void evtLoadPackUnitModel(EvtEventWork* work, EvtNode* node)
     model = mdlCreateFromRmdMemory(MODEL_TYPE_NPC, modelId, modelData, modelSize, 1);
     resId = evtCustomEventResId(node->slot);
     resId = MT_Scene_CreateResModelNpc(resId, 3, model);
-    FUN_003b9550(resId, 1);
+    MT_Scene_SetResActiveById(resId, 1);
     position.x = (f32)(node->slot * 0x1e);
     position.y = 0.0f;
     position.z = (f32)(-(node->slot * 0x1e));

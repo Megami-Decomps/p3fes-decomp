@@ -10,20 +10,20 @@ typedef struct HCdvd HCdvd;
 // 44 bytes. Render-list entry used by the field clump material callbacks.
 typedef struct KClumpMaterialNode
 {
-    void* object;         // 0x00
-    u32 enabled;          // 0x04
-    u32 flags;            // 0x08
-    f32 colorScale[4];    // 0x0c
-    u32 kind;             // 0x1c
-    u8 reserved[8];       // 0x20
+    void* object;                    // 0x00
+    u32 fogDisabled;                 // 0x04. 1 when the material carries "per3FogDisable" user data: the draw passes switch fog off around the atomic
+    u32 transWall;                   // 0x08. 1 when the material carries "per3TrnsWall" user data: the passes queue a node whose colorScale alpha is in (0, 1) for the blend pass
+    f32 colorScale[4];               // 0x0c
+    u32 kind;                        // 0x1c
+    u8 reserved[8];                  // 0x20
     struct KClumpMaterialNode* next; // 0x28
 } KClumpMaterialNode;
 typedef char KClumpMaterialNodeSizeCheck[(sizeof(KClumpMaterialNode) == 0x2c) ? 1 : -1];
 
 typedef struct KClumpFreeState
 {
-    s32 active;                  // 0x00
-    s32 unk04;                   // 0x04
+    s32 nodeCount;                // 0x00. Nodes pushed on any list (K_Clump_AddAtomicCategory)
+    s32 fogDisabledCount;         // 0x04. Nodes pushed with fogDisabled set
     KClumpMaterialNode* lists[9]; // 0x08
 } KClumpFreeState;
 
@@ -74,7 +74,7 @@ void K_Clump_RenderVisibleAtomics(void* object);
 void K_Clump_AddMaterialNode(KClumpNodeList* entries, const KClumpMaterialNode* source);
 void K_Clump_ClearNodeList(KClumpNodeList* list);   /* empties the list */
 void func_001a8b10(KClumpNodeList* list);
-extern KClumpNodeList gUnk_008668f0; // 008668f0. The field clump material list: filled by the stream player (k_clump.c), emptied and drawn by the shadow node and scene draw tasks
+extern KClumpNodeList gKClumpBlendList; // 008668f0. The field clump material list: filled by the stream player (k_clump.c), emptied and drawn by the shadow node and scene draw tasks
 
 /* Integer user-data lookup by ordinal: the output pair is the value and its owning frame. */
 typedef struct KClumpIntPropertyResult
@@ -95,7 +95,7 @@ u32 K_Clump_MatUsrDataHasData(const RpMaterial* material, const char* name);
 void* K_Clump_FindIntUsrDataFrame(void* object, const char* name, s32 value);
 
 u32 func_001a7660(const KClumpFreeState* state);
-void func_001a7710(KClumpFreeState* work);
+void K_Clump_FreeState(KClumpFreeState* state);
 u32 K_Clump_StateFlagIsSet(const KClumpFreeState* state);
 
 #endif

@@ -1295,7 +1295,7 @@ extern void K_Encount_SetPaused(u32 paused);
 extern void func_001d5c10(KwlnTask* cameraTask, u32 type);
 extern void func_003b5ab0(void);
 extern void K_FldEvent_PlaceExtraPartyInHeroCell(BtlStartInfo* startInfo);
-extern void func_001dd530(KwlnTask* task, const RwV3d* position);
+extern void K_Support_ProjectFieldIcon(KwlnTask* task, const RwV3d* worldPos);
 /* Whether the hero stands within 200 units of the field model of scene resource 0x2bff. Retail allocates its delta vector
  * like an inline function's local (after the caller's block locals, before the expanded func_001c7270's), and keeps one result
  * variable per arm. */
@@ -1498,7 +1498,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
             } else if ((gPads[HPAD_PORT_1].btn[0].justPressed & 0x80) && func_001c6080() == 1) {
                 sdkSndStartStream(0, 0, 0, 0);
                 work->objScrTask = scrCreateTaskFromHeader(0xa, gFldScrMemory, 2);
-                func_0035c1a0(work->objScrTask, 0);
+                scrSetUserData(work->objScrTask, 0);
                 K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                 K_Encount_SetPaused(1);
                 K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
@@ -1749,7 +1749,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                 }
                                 mdlAnimSet(work->interactableNpc->mdl, 0, talkAnim, 7, 0);
                                 if (work->interactableNpc->unkTask != NULL) {
-                                    func_001dd5e0(work->interactableNpc->unkTask, 0);
+                                    K_Support_SetFieldIconVisible(work->interactableNpc->unkTask, 0);
                                 }
                                 if (K_Field_Get()->mapTask != NULL) {
                                     FUN_00429e80(K_Field_Get()->mapTask, 0);
@@ -1779,7 +1779,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                     }
                                     mdlAnimSet(work->interactableNpc->mdl, 0, talkAnim, 7, 0);
                                     if (work->interactableNpc->unkTask != NULL) {
-                                        func_001dd5e0(work->interactableNpc->unkTask, 0);
+                                        K_Support_SetFieldIconVisible(work->interactableNpc->unkTask, 0);
                                     }
                                     if (K_Field_Get()->mapTask != NULL) {
                                         FUN_00429e80(K_Field_Get()->mapTask, 0);
@@ -1821,7 +1821,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                     if (K_Field_Get()->tableData[hitIndex].bgmId != 0) {
                         if (work->bgmId != K_Field_Get()->tableData[hitIndex].bgmId) {
                             work->bgmId = K_Field_Get()->tableData[hitIndex].bgmId;
-                            func_001ddca0(work->bgmId);
+                            K_Support_ShowAreaName(work->bgmId);
                         }
                     }
                     if (K_Field_Get()->tableData[hitIndex].mode == 1) {
@@ -1919,7 +1919,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                     break;
                 } else if (work->bgmId != 0) {
                     work->bgmId = 0;
-                    func_001ddca0(-1);
+                    K_Support_ShowAreaName(-1);
                 }
 noFldHit:
                 partyUnit = func_001c6f50(&gFldUnitsPc[0], 90.0f, 200.0f);
@@ -2204,7 +2204,7 @@ swing:
                     if (datGetScenarioMode() == 1) {
                         mdlAnimSetSpeed(gFldUnitsPc[0].mdl, 0, 1.0f);
                     }
-                    mdlAnimSet(gFldUnitsPc[0].mdl, 0, func_001dde00(1), blend, 1);
+                    mdlAnimSet(gFldUnitsPc[0].mdl, 0, K_Support_GetIdleAnimId(1), blend, 1);
                     K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 0);
                     K_Encount_SetPaused(0);
                     func_001d5c10(K_Field_Get()->cameraCtlTask, work->cameraType);
@@ -2250,7 +2250,7 @@ swing:
                 mdlAnimSetSpeed(gFldUnitsPc[0].mdl, 0, 1.0f);
             }
             heroMatrix->pos = work->swingStartPos;
-            mdlAnimSet(gFldUnitsPc[0].mdl, 0, func_001dde00(1), blend, 1);
+            mdlAnimSet(gFldUnitsPc[0].mdl, 0, K_Support_GetIdleAnimId(1), blend, 1);
             K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 0);
             K_Encount_SetPaused(0);
             func_001d5c10(K_Field_Get()->cameraCtlTask, work->cameraType);
@@ -2419,7 +2419,7 @@ swing:
             K_Field_Get()->flags38 |= 0x80000000;
             MT_Scene_Load(K_Field_GetMajorId(K_Field_Get()->rootTask), K_Field_GetMinorId(K_Field_Get()->rootTask));
             FUN_003b58c0(func_001bab40(K_Field_Get()->rootTask));
-            FUN_003b5980(func_001bab50(K_Field_Get()->rootTask));
+            MT_Scene_SetAltMinorId(func_001bab50(K_Field_Get()->rootTask));
             work->eventType = 0x11;
         }
         break;
@@ -2429,7 +2429,7 @@ swing:
             if (K_VPad_InstallFieldScript(work->scriptRequest, K_Field_GetMajorId(K_Field_Get()->rootTask)) != 0) {
                 work->scriptRequest = 0;
                 if (func_001c0440() != 0 && func_001c0740() != 0 && K_FldUnit_AreAllEcModelsStreamed() != 0 && MT_Scene_TryLoadFinish() != 0) {
-                    if (func_001dd600() == 1) {
+                    if (K_Support_FieldHasPartyPanel() == 1) {
                         K_Field_Get()->partyPanelTask = h_permixefcCreatePartyPanelDrawProcTask(fldEventTask);
                     }
                     work->eventType = 0x12;
@@ -2438,12 +2438,12 @@ swing:
         }
         break;
     case 18:
-        if (func_001dd600() != 1 || func_0018c0a0(K_Field_Get()->partyPanelTask) != 0) {
+        if (K_Support_FieldHasPartyPanel() != 1 || func_0018c0a0(K_Field_Get()->partyPanelTask) != 0) {
             FUN_00453470(-1);
             K_FldEvent_PlaceExtraPartyInHeroCell(&work->startInfo);
             K_FldUnit_RestorePcUnits(1);
-            if (func_001dd600() == 1) {
-                func_001dd8e0();
+            if (K_Support_FieldHasPartyPanel() == 1) {
+                K_Support_RefreshPartyPanel();
             }
             K_FldUnit_RestoreEcUnits();
             if (datGetFlag(0x1411) == 1) {
@@ -2537,7 +2537,7 @@ swing:
                 }
             }
             if (work->interactableNpc->unkTask != NULL) {
-                func_001dd5e0(work->interactableNpc->unkTask, 1);
+                K_Support_SetFieldIconVisible(work->interactableNpc->unkTask, 1);
             }
             K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 0);
             K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 0);
@@ -2574,7 +2574,7 @@ swing:
                 }
             }
             if (work->interactableNpc->unkTask != NULL) {
-                func_001dd5e0(work->interactableNpc->unkTask, 1);
+                K_Support_SetFieldIconVisible(work->interactableNpc->unkTask, 1);
             }
             K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 0);
             K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 0);
@@ -2646,7 +2646,7 @@ swing:
                 }
             }
             if (modelReady != 0) {
-                if (func_001dd600() == 1) {
+                if (K_Support_FieldHasPartyPanel() == 1) {
                     K_Field_Get()->partyPanelTask = h_permixefcCreatePartyPanelDrawProcTask(fldEventTask);
                 }
                 if (K_Field_Get()->footstepOwner != NULL) {
@@ -2662,11 +2662,11 @@ swing:
         }
         break;
     case 26:
-        if (func_001dd600() != 1 || func_0018c0a0(K_Field_Get()->partyPanelTask) != 0) {
+        if (K_Support_FieldHasPartyPanel() != 1 || func_0018c0a0(K_Field_Get()->partyPanelTask) != 0) {
             K_FldUnit_RestorePcUnits(1);
             func_001d19d0();
-            if (func_001dd600() == 1) {
-                func_001dd8e0();
+            if (K_Support_FieldHasPartyPanel() == 1) {
+                K_Support_RefreshPartyPanel();
             }
             K_FldUnit_RestoreEcUnits();
             func_001d1c20();
@@ -2727,11 +2727,11 @@ swing:
         RwV3d promptPos = mdlGetMatrix(gFldUnitsPc[0].mdl)->pos;
         promptPos.y += 200.0f;
         if (gFldUnitsPc[0].iconTask != NULL) {
-            func_001dd530(gFldUnitsPc[0].iconTask, &promptPos);
-            func_001dd5e0(gFldUnitsPc[0].iconTask, 1);
+            K_Support_ProjectFieldIcon(gFldUnitsPc[0].iconTask, &promptPos);
+            K_Support_SetFieldIconVisible(gFldUnitsPc[0].iconTask, 1);
         }
     } else if (gFldUnitsPc[0].iconTask != NULL) {
-        func_001dd5e0(gFldUnitsPc[0].iconTask, 0);
+        K_Support_SetFieldIconVisible(gFldUnitsPc[0].iconTask, 0);
     }
     return KWLNTASK_CONTINUE;
 }

@@ -13,8 +13,8 @@ typedef struct MtSceneEffectTimer
     void* effect;
 } MtSceneEffectTimer;
 
-void* FUN_003b8210(KwlnTask* task);
-void FUN_003b8270(KwlnTask* task);
+void* MT_Scene_UpdateIconEplDestroyDellTask(KwlnTask* task);
+void MT_Scene_DestroyIconEplDestroyDellTask(KwlnTask* task);
 
 KwlnTask* MT_SceneFunc_CreateTasks();
 u32 MT_Scene_IsResMoving(u16 resTypeId);
@@ -22,19 +22,19 @@ u32 MT_Scene_IsResMoving(u16 resTypeId);
 void MT_Scene_EvalCubicBezier(f32 t, f32* x, f32* y, f32* z, f32* outX, f32* outY, f32* outZ);
 // Starts the resource's movement along the path block at the given speed; the last argument loops it.
 u32 MT_Scene_BeginResPathAnimById(u16 resTypeId, ResrcPathBlock* path, f32 speed, u32 loop);
-u32 FUN_003bb1d0(u16 resId, u8 mode, u8 stream, u16 period, u16 delay);
-u32 MT_Scene_SetResColorParamById(u16 resTypeId, u8 target, u32 duration, u32 flag);
-u32 FUN_003b8e80(u16 resId, f32 target, u32 duration);
-u32 FUN_003b8ff0(Resrc* res, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed);
-u32 FUN_003b9260(Resrc* res, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed);
+u32 MT_Scene_SetResFootsteps(u16 resId, u8 mode, u8 stream, u16 period, u16 delay);
+u32 MT_Scene_BeginResFadeById(u16 resTypeId, u8 targetAlpha, u32 duration, u32 specialTransparency);
+u32 MT_Scene_BeginCameraFovById(u16 resId, f32 target, u32 duration);
+u32 MT_Scene_ChangeResMotion(Resrc* res, u32 slot, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed);
+u32 MT_Scene_QueueResMotion(Resrc* res, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed);
 void FUN_003bb390(u16 resId, u16 value, f32 scalar);
-u32 FUN_003b9550(u16 resTypeId, int enabled);
-u32 FUN_003b9320(u16 resId, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed);
+u32 MT_Scene_SetResActiveById(u16 resTypeId, int enabled);
+u32 MT_Scene_QueueResMotionById(u16 resId, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed);
 const u32* FUN_003bdd90(int index);
 u8 FUN_003bdfc0(int linkId);
 u32 FUN_003bf130(void);
-u32 FUN_003b8c30(u16 resId, RwV3d* target, u32 duration);
-u32 FUN_003b8f30(u16 resId);
+u32 MT_Scene_BeginResScaleById(u16 resId, RwV3d* target, u32 duration);
+u32 MT_Scene_StopResAnimsById(u16 resId);
 u32 FUN_003bb180(u16 resTypeId, int enabled);
 void FUN_003bb400(u16 resId);
 void MT_Scene_StopShake(void);
@@ -42,9 +42,9 @@ void FUN_003bdde0(void);
 void FUN_003bec50(void);
 void FUN_003bf180(u32 value0, u32 value1, u32 value2);
 
-u32 func_003bb010(u16 id,u32 value);
+u32 MT_Scene_SetModelIconById(u16 resTypeId,u32 iconIndex);
 
-u32 FUN_003bb280(u16 resId);
+u32 MT_Scene_SetActiveCameraRes(u16 resId);
 
 u32 FUN_003bd8b0(u32 id, u32 variant, s32 subVariant);
 

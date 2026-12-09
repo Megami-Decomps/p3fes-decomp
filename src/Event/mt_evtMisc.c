@@ -890,7 +890,7 @@ void FUN_003897f0(EvtEventWork* work)
         default:
             continue;
         }
-        FUN_003b7460(live, &live->position, &live->rotation, NULL);
+        MT_Scene_ApplyResTransform(live, &live->position, &live->rotation, NULL);
     }
 }
 
@@ -1038,10 +1038,10 @@ void FUN_0038a0c0(EvtEventWork* work, s32 mode)
     if (mode < 2) {
         switch (mode) {
         case 0:
-            FUN_003bb280(0x1e58);
+            MT_Scene_SetActiveCameraRes(0x1e58);
             break;
         case 1:
-            FUN_003bb280(0x1e59);
+            MT_Scene_SetActiveCameraRes(0x1e59);
             break;
         }
         work->unk_65c = mode;
@@ -1260,10 +1260,10 @@ void FUN_0038a730(EvtEventWork* work)
     if (mode < 2) {
         switch (mode) {
         case 0:
-            FUN_003bb280(0x1e58);
+            MT_Scene_SetActiveCameraRes(0x1e58);
             break;
         case 1:
-            FUN_003bb280(0x1e59);
+            MT_Scene_SetActiveCameraRes(0x1e59);
             break;
         }
         work->unk_65c = mode;

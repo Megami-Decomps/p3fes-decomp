@@ -583,7 +583,7 @@ u32 FUN_00424f10(void)
     YScrUnk *state;
     s16 result;
 
-    state = scrGetUnkF0();
+    state = scrGetUserData();
     if (state->unk_1aa == 0xfb5) {
         result = 0;
     } else if ((state->unk_1ac & 1) != 0) {
@@ -5068,8 +5068,8 @@ void FUN_004350e0(char exclude, s32 value)
             work->paused = value;
             if ((s8)value == 1) {
                 K_FldFrame_SetMoverUpdateMode(work->body->moverTask, 1);
-                if ((s16)mdlAnimGetId(work->mainModel->mdl, 0) == func_001ded40(gFldUnitsPc[i].charId)) {
-                    mdlAnimSet(work->mainModel->mdl, 0, (s16)func_001dde00(gFldUnitsPc[i].charId), 8, 1);
+                if ((s16)mdlAnimGetId(work->mainModel->mdl, 0) == K_Support_GetRunAnimId(gFldUnitsPc[i].charId)) {
+                    mdlAnimSet(work->mainModel->mdl, 0, (s16)K_Support_GetIdleAnimId(gFldUnitsPc[i].charId), 8, 1);
                 }
             } else {
                 K_FldFrame_SetMoverUpdateMode(work->body->moverTask, 0);
@@ -6659,10 +6659,10 @@ void FUN_0043a2f0(KwlnTask *task)
                         work->scriptTask = 0;
                     }
                     work->scriptTask = scrCreateTaskFromHeader(0xA, gFldUnitsPc[work->unitIndex].scrMemory, work->scriptProcIndex);
-                    func_0035c1a0(work->scriptTask, &gFldUnitsPc[work->unitIndex]);
+                    scrSetUserData(work->scriptTask, &gFldUnitsPc[work->unitIndex]);
                     K_FldFrame_SetMoverUpdateMode(work->body->moverTask, 1);
-                    if ((s16)mdlAnimGetId(work->mainModel->mdl, 0) == func_001ded40(gFldUnitsPc[work->unitIndex].charId)) {
-                        mdlAnimSet(work->mainModel->mdl, 0, (s16)func_001dde00(gFldUnitsPc[work->unitIndex].charId), 8, 1);
+                    if ((s16)mdlAnimGetId(work->mainModel->mdl, 0) == K_Support_GetRunAnimId(gFldUnitsPc[work->unitIndex].charId)) {
+                        mdlAnimSet(work->mainModel->mdl, 0, (s16)K_Support_GetIdleAnimId(gFldUnitsPc[work->unitIndex].charId), 8, 1);
                     }
                     skip = work->unitIndex;
                     for (i = 1; i < 4; i++) {
@@ -6670,13 +6670,13 @@ void FUN_0043a2f0(KwlnTask *task)
                             other = gFldUnitsPc[i].thinkTask->workData;
                             other->paused = 1;
                             K_FldFrame_SetMoverUpdateMode(other->body->moverTask, 1);
-                            if ((s16)mdlAnimGetId(other->mainModel->mdl, 0) == func_001ded40(gFldUnitsPc[i].charId)) {
-                                mdlAnimSet(other->mainModel->mdl, 0, (s16)func_001dde00(gFldUnitsPc[i].charId), 8, 1);
+                            if ((s16)mdlAnimGetId(other->mainModel->mdl, 0) == K_Support_GetRunAnimId(gFldUnitsPc[i].charId)) {
+                                mdlAnimSet(other->mainModel->mdl, 0, (s16)K_Support_GetIdleAnimId(gFldUnitsPc[i].charId), 8, 1);
                             }
                         }
                     }
                     FUN_004532d0(1);
-                    func_001e1360(K_Field_Get()->playerPadTask, 1);
+                    K_VPad_SetControlFlags(K_Field_Get()->playerPadTask, 1);
                     func_001d3810(K_Field_Get()->reaperTask, 1);
                     K_FldEvent_001cd670(K_Field_Get()->eventTask, 1);
                     K_Encount_SetPaused(1);
@@ -6694,7 +6694,7 @@ void FUN_0043a2f0(KwlnTask *task)
                 }
             } else {
                 script = scrCreateTaskFromScriptMemory(0xA, gFldUnitsPc[work->unitIndex].scrMemory, gFldUnitsPc[work->unitIndex].scrSize, work->scriptProcIndex);
-                func_0035c1a0(script, &gFldUnitsPc[work->unitIndex]);
+                scrSetUserData(script, &gFldUnitsPc[work->unitIndex]);
                 work->scriptRequested = 0;
                 return;
             }
@@ -6730,7 +6730,7 @@ void FUN_0043a2f0(KwlnTask *task)
                     }
                     K_FldFrame_SetMoverUpdateMode(work->body->moverTask, 0);
                     FUN_004532d0(0);
-                    func_001e1360(K_Field_Get()->playerPadTask, 0);
+                    K_VPad_SetControlFlags(K_Field_Get()->playerPadTask, 0);
                     func_001d3810(K_Field_Get()->reaperTask, 0);
                     K_FldEvent_001cd670(K_Field_Get()->eventTask, 0);
                     K_Encount_SetPaused(0);

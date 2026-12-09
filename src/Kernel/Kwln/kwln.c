@@ -280,7 +280,7 @@ void btlBootInit(void);
 void mdlClearListTails(void);
 void mdlEffectInit(void);
 void func_003b4ee0(void);
-void func_003bd130(void);
+void MT_SceneFunc_LoadIconEffects(void);
 void func_003bd280(void);
 void func_004ba2a0(void);
 void func_004bad50(void);
@@ -1050,7 +1050,7 @@ void kwln00198010()
     func_0010c050();
     mdlEffectInit();
     btlBootInit();
-    func_003bd130();
+    MT_SceneFunc_LoadIconEffects();
     func_003b4ee0();
     mtMiscCreateKomaManagerTask(NULL);
     func_003bd280();

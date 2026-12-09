@@ -38,7 +38,7 @@ KwlnTask* func_001d8d80(struct FldUnit* unit);
 f32 func_00269c80(f32 value);
 f32 func_00269ca0(f32 value);
 void FUN_00269a10(void *, void *);
-void FUN_003b7090(u16 resTypeId);
+void MT_Scene_DestroyRes(u16 resTypeId);
 int FUN_00524670(u64, u8 (*)[16], u32);
 void FUN_00524828(void *, void *, int);
 f32 FUN_0052ea18(f32 x, f32 y);
@@ -69,7 +69,7 @@ u32 FUN_00452a70(char slot, char pcSlot);
 void FUN_00454f50(char slot, char target);
 
 /* Field controls and character helpers shared by the party and enemy unit tasks. */
-void func_001e1360(KwlnTask *task, s32 controlFlags);
+void K_VPad_SetControlFlags(KwlnTask *task, s32 controlFlags);
 
 /* Chase trigger helpers of the field unit control tasks (y_misc.c, y_stparts.c). */
 u32 FUN_0043c910(char slot);

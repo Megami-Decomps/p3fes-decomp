@@ -132,7 +132,7 @@ void FUN_00397450(void)
         printf("haiti npc id=%x\n", resId);
         if (MT_Scene_GetRes(resId) != 0)
         {
-            FUN_003b7090(resId);
+            MT_Scene_DestroyRes(resId);
             printf("haiti npc delete\n");
         }
     }

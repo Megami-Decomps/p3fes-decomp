@@ -48,7 +48,7 @@ extern u32 gp0xffffa7f0;
 extern u8 gp0xffffb934[4];
 extern u32 gp0xffffb938;
 extern u32 gp0xffffb93c;
-extern void FUN_003bb060(u16,u16);
+extern void MT_Scene_SetNpcModelIconById(u16,u16);
 
 /* Absolute callback addresses keep the render-state setup in one local pointer. */
 
@@ -2240,7 +2240,7 @@ u32 FUN_003ade70(int unused, ItfMesCmdCtx* ctx)
 
     resourceId = itfMesReadBiasedArg(itfMesCmdData(ctx), 0);
     value = itfMesReadBiasedArg(ctx->stream + ctx->pos, 2);
-    FUN_003bb060(resourceId, value);
+    MT_Scene_SetNpcModelIconById(resourceId, value);
     return 0;
 }
 #pragma pop

@@ -56,7 +56,7 @@ u32 scrGetLabelAddr(s32 lblIdx);
 void scrSetPC(u32 pc);
 u32 scrGetCmdTimer();
 ScrData* scrGetCurrent();
-void* scrGetUnkF0(void);
+void* scrGetUserData(void);
 s32 scrGetMesHandleIdx();
 
 #endif

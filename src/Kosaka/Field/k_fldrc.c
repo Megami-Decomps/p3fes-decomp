@@ -100,7 +100,7 @@ void FUN_001b60d0(u32 value, const void* scale);
 
 
 
-void* func_001a7570(void* clump);
+void* K_Clump_CreateBuckets(void* sourceClump);
 void FUN_001b5610(FldrcRes* resource, const f32* color);
 void *FUN_001b6060(void *object, void *data);
 /* Applies a field's .ENV record (FILE is its loaded bytes): the light parameters, the fog and clear colours, the camera planes, the field and model light
@@ -457,7 +457,7 @@ void K_Fldrc_001b0a20(s16 majorId, s16 minorId)
 static HCdvd* sFldrcLoadRequests[3]; // 00867ef8
 extern u32 func_001a02c0(void);
 extern f32 func_001a5aa0(const RwMatrix* matrix);
-extern void FUN_003b7090(u16 resTypeId);
+extern void MT_Scene_DestroyRes(u16 resTypeId);
 
 /* The .MAP starts with a word before the cell grid read by the dungeon loader. */
 typedef struct FldrcDungeonMap
@@ -682,7 +682,7 @@ u32 K_Fldrc_Init(void)
                 return false;
             }
             if (dungeonHbn != NULL) {
-                func_001e6ea0(dungeonHbn);
+                K_VPad_CreateHbnResources(dungeonHbn);
                 RwFree(dungeonHbn);
                 K_Field_Get()->dungeonDataRequest = NULL;
             }
@@ -696,7 +696,7 @@ u32 K_Fldrc_Init(void)
                 K_Field_Get()->rcRes[i]->hbnRequest = NULL;
             }
             for (i = 0; i < K_Field_Get()->rcResCount; i++) {
-                func_001e6ea0(K_Field_Get()->rcRes[i]->hbnBuffer);
+                K_VPad_CreateHbnResources(K_Field_Get()->rcRes[i]->hbnBuffer);
                 K_Field_Get()->rcRes[i]->hbnRequest = NULL;
             }
         }
@@ -805,12 +805,12 @@ u32 K_Fldrc_Init(void)
         Resrc* character = MT_Scene_GetResListHead(8);
         while (npc != NULL) {
             Resrc* next = npc->next;
-            FUN_003b7090(npc->resTypeId);
+            MT_Scene_DestroyRes(npc->resTypeId);
             npc = next;
         }
         while (character != NULL) {
             Resrc* next = character->next;
-            FUN_003b7090(character->resTypeId);
+            MT_Scene_DestroyRes(character->resTypeId);
             character = next;
         }
         if (func_001a02c0() == 1) {
@@ -1202,10 +1202,10 @@ u32 FUN_001b2f00(FldrcRes* res)
                     res->unk_10 = clump;
                 } else if (!(res->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD) && res->collisionWorld == NULL) {
                     res->collisionWorld = clump;
-                    res->staticCollision = func_001a7570(clump);
+                    res->staticCollision = K_Clump_CreateBuckets(clump);
                 } else {
                     res->entries[res->entryCount] = clump;
-                    res->entryRender[res->entryCount] = func_001a7570(clump);
+                    res->entryRender[res->entryCount] = K_Clump_CreateBuckets(clump);
                     res->entryCount++;
                 }
                 res->payload->clumpReaders[clumpIndex] = NULL;
@@ -1483,7 +1483,7 @@ void func_001b3c90(FldrcRes* resource)
     }
     else
     {
-        func_001a7710(resource->staticCollision);
+        K_Clump_FreeState(resource->staticCollision);
         if (resource->collisionWorld != 0)
         {
             RpClumpDestroy(resource->collisionWorld);
@@ -1495,7 +1495,7 @@ void func_001b3c90(FldrcRes* resource)
     }
     for (firstIndex = 0; firstIndex < resource->entryCount; firstIndex++)
     {
-        func_001a7710(resource->entryRender[firstIndex]);
+        K_Clump_FreeState(resource->entryRender[firstIndex]);
         RpClumpDestroy(resource->entries[firstIndex]);
     }
     for (secondIndex = 0; secondIndex < resource->modelCount; secondIndex++)
@@ -1994,7 +1994,7 @@ FldrcRes* FUN_001b5380(FldrcRes* resource, const RwV3d* position, u16 direction)
     copy->minorId = resource->minorId;
     if (resource->collisionWorld != NULL) {
         copy->collisionWorld = RpClumpClone(resource->collisionWorld);
-        copy->staticCollision = func_001a7570(copy->collisionWorld);
+        copy->staticCollision = K_Clump_CreateBuckets(copy->collisionWorld);
     }
     if (resource->unk_10 != NULL) {
         copy->unk_10 = RpClumpClone(resource->unk_10);
@@ -2005,7 +2005,7 @@ FldrcRes* FUN_001b5380(FldrcRes* resource, const RwV3d* position, u16 direction)
         if (entry != NULL) {
             void** dst = &copy->entries[i];
             *dst = RpClumpClone(entry);
-            copy->entryRender[i] = func_001a7570(*dst);
+            copy->entryRender[i] = K_Clump_CreateBuckets(*dst);
         }
     }
     copy->modelCount = resource->modelCount;

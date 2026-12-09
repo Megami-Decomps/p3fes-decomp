@@ -31,7 +31,7 @@ typedef u32 int3;
 extern RwV3d DAT_006a2dc8;
 
 extern void K_FldEvent_ReleaseTableData(void);
-extern void FUN_003b7090(u16 resTypeId);
+extern void MT_Scene_DestroyRes(u16 resTypeId);
 extern void func_004c43b0(void);
 
 extern void func_004cb590(RwFrame* frame);
@@ -53,7 +53,7 @@ MtScene* MT_Scene_GetScene(void);
 u16 MT_Scene_CreateResLightChar(u16 resId);
 u16 MT_Scene_CreateResLightNpc(u16 resId);
 u16 MT_Scene_CreateResModelFld(u16 resId, Model* mdl);
-void FUN_003b7090(u16 resTypeId);
+void MT_Scene_DestroyRes(u16 resTypeId);
 u32 MT_Scene_SetResEnabled(Resrc* param_1,int param_2);
 u32 MT_Scene_GetSegmentHeading(float *param_1,float *param_2,float *param_3,float *param_4);
 
@@ -118,16 +118,16 @@ void FUN_003b58c0(s16 value)
 }
 // FUN_003B5980
 
-void FUN_003b5980(short minorId)
+void MT_Scene_SetAltMinorId(short altMinorId)
 {
     int timer;
 
     if ((gMtScene->flags & 1) != 0) {
-        if (gMtScene->altMinorId == minorId) {
+        if (gMtScene->altMinorId == altMinorId) {
             return;
         }
         gMtScene->flags |= 4;
-        gMtScene->altMinorId = minorId;
+        gMtScene->altMinorId = altMinorId;
         if ((gMtScene->flags & 2) != 0) {
             return;
         }
@@ -135,9 +135,11 @@ void FUN_003b5980(short minorId)
         K_Field_Get()->rcLoadState = timer;
         return;
     }
-    gMtScene->altMinorId = minorId;
+    gMtScene->altMinorId = altMinorId;
 }
 
+/* Returns true once the scene's resources are ready: runs K_Fldrc_Init (the field resource load) and creates the
+ * scene manager tasks the first time. */
 // FUN_003b5a10
 u32 MT_Scene_TryLoadFinish()
 {
@@ -165,6 +167,8 @@ u32 MT_Scene_TryLoadFinish()
     return true;
 }
 
+/* Destroys the scene manager and filter tasks and every resource (MT_Scene_DestroyRes), frees the dungeon's resource
+ * sets and models, releases the pack / nm / ns data and the event table, and resets the scene's ids to -1. */
 // FUN_003b5ab0
 void MT_Scene_Destroy(void)
 {
@@ -195,7 +199,7 @@ void MT_Scene_Destroy(void)
             for (res = resrcMngGetListHead(resManager, resType); res != NULL; res = nextRes)
             {
                 nextRes = res->next;
-                FUN_003b7090(res->resTypeId);
+                MT_Scene_DestroyRes(res->resTypeId);
             }
         }
 
@@ -312,8 +316,9 @@ u32 MT_Scene_GetTotalResInList(u32 resType)
     }
     return total;
 }
+/* Creates a type-8 (position) scene resource. */
 // FUN_003B5E90
-u16 FUN_003b5e90(u16 resId)
+u16 MT_Scene_CreateResType08(u16 resId)
 {
     u16 resTypeId;
     Resrc* res;
@@ -358,7 +363,7 @@ u16 MT_Scene_CreateResType07(u16 resId)
     if (res == NULL) {
         return 0;
     }
-    ((ResrcType07*)res)->value100 = 35.0f;
+    ((ResrcType07*)res)->fov = 35.0f;
     return resTypeId;
 }
 // FUN_003b6000
@@ -366,6 +371,8 @@ u16 MT_Scene_003b6000(u16 resId, Model* mdl)
 {
     return MT_Scene_CreateResModelChar(resId, 0, mdl);
 }
+/* Creates a MODELCHAR resource for a model: places it at the origin, gives it a collision controller (radius 60) and
+ * a render-texture shadow task; returns the type id (0 without a manager or model). */
 // FUN_003b6030
 u16 MT_Scene_CreateResModelChar(u16 resId, u16 shadowParam, Model* mdl)
 {
@@ -426,6 +433,7 @@ u16 MT_Scene_CreateResModelUnk(u16 resId, Model* mdl)
     }
     return resTypeId;
 }
+/* Creates a MODELNPC resource for a model with its collision controller and shadow task; returns the type id. */
 // FUN_003b6270
 u16 MT_Scene_CreateResModelNpc(u16 resId, u16 shadowParam, Model* mdl)
 {
@@ -510,6 +518,8 @@ u16 MT_Scene_CreateResLightNpc(u16 resId)
 }
 extern const char D_006A2C00_abs[];
 
+/* Creates an effect (type 6) resource from an effect source: instantiates it (FUN_0034fcd0), sets its mode, a child
+ * position of (100, 0, 0) and a 1.5 factor (FUN_0034ff70); logs and returns 0 without a source. */
 // FUN_003B64C0
 u16 MT_Scene_CreateResType06(u32 resId, const void* effectSrc, u8 mode)
 {
@@ -549,6 +559,8 @@ u16 MT_Scene_CreateResType06(u32 resId, const void* effectSrc, u8 mode)
 
     return resTypeId;
 }
+/* Creates a MODELFLD resource for a field model (flag 8 set, no collision or shadow task) and returns its type id; 0
+ * without a manager or model. */
 // FUN_003b65d0
 u16 MT_Scene_CreateResModelFld(u16 resId, Model* mdl)
 {
@@ -582,6 +594,8 @@ u16 MT_Scene_CreateResModelFld(u16 resId, Model* mdl)
 
     return resTypeId;
 }
+/* Creates a field effect (type 11) resource that wraps an existing effect handle; returns 0 without a handle or
+ * manager. */
 // FUN_003B66B0
 u16 MT_Scene_CreateResType11(u16 resId, void* handle)
 {
@@ -615,6 +629,7 @@ u16 MT_Scene_CreateResType11(u16 resId, void* handle)
 
     return resTypeId;
 }
+/* Creates the FLD resource that owns the field's resource data (type 12); returns the type id. */
 // FUN_003B6790
 u16 MT_Scene_CreateResFld(u16 resId, void* data)
 {
@@ -648,6 +663,8 @@ u16 MT_Scene_CreateResFld(u16 resId, void* data)
 
     return resTypeId;
 }
+/* Creates a field hit (type 13) resource: centre, three extents and colour, with its quad built by
+ * Vpad_BuildRotatedQuad. */
 // FUN_003B6870
 u16 MT_Scene_CreateResFldHit(u16 resId, RwV3d* center, f32 extentX, f32 extentY, f32 extentZ, RwRGBA color)
 {
@@ -680,6 +697,8 @@ u16 MT_Scene_CreateResFldHit(u16 resId, RwV3d* center, f32 extentX, f32 extentY,
     }
     return resTypeId;
 }
+/* Creates a type-21 hit resource (centre, extents, colour) like MT_Scene_CreateResFldHit; used for the extended light
+ * records of HBN files. */
 // FUN_003B69A0
 u16 MT_Scene_CreateResType21(u16 resId, RwV3d* center, f32 extentX, f32 extentY, f32 extentZ, RwRGBA color)
 {
@@ -867,7 +886,7 @@ u16 MT_Scene_CreateResType20(u32 resId, u32 state, f32 value, RwMatrix* matrix, 
 #pragma opt_loop_invariants on
 /* W420 negative: swapping the two loop-local declarations left nd 98, object 972/976 (window 976), rate 0.100823 unchanged. */
 // FUN_003B7090
-void FUN_003b7090(u16 resTypeId)
+void MT_Scene_DestroyRes(u16 resTypeId)
 {
     s32 i;
     Model* npcMdl;
@@ -1029,8 +1048,9 @@ void FUN_003b7090(u16 resTypeId)
 #pragma opt_loop_invariants reset
 extern const char DAT_006a2d60_str[];
 extern const char DAT_006a2d80_str[];
+/* Stores and applies a resource's position, rotation and scale to its model. */
 // FUN_003B7460
-void FUN_003b7460(Resrc *res, RwV3d *position, RwV3d *rotation, RwV3d *scaleInput)
+void MT_Scene_ApplyResTransform(Resrc *res, RwV3d *position, RwV3d *rotation, RwV3d *scaleIn)
 {
     RwV3d axisY = {0.0f, 1.0f, 0.0f};
     RwV3d axisX = {1.0f, 0.0f, 0.0f};
@@ -1047,8 +1067,8 @@ void FUN_003b7460(Resrc *res, RwV3d *position, RwV3d *rotation, RwV3d *scaleInpu
         if (rotation != 0) {
             res->rotation = *rotation;
         }
-        if (scaleInput != 0) {
-            res->scale = *scaleInput;
+        if (scaleIn != 0) {
+            res->scale = *scaleIn;
         }
         scale = res->scale;
         resourceType = RESRC_GET_TYPE(res->resTypeId);
@@ -1115,6 +1135,7 @@ void FUN_003b7460(Resrc *res, RwV3d *position, RwV3d *rotation, RwV3d *scaleInpu
         }
     }
 }
+/* Looks a resource up by type id and applies the given position and rotation to it (MT_Scene_ApplyResTransform). */
 // FUN_003B78B0
 
 
@@ -1132,10 +1153,11 @@ void MT_Scene_SetResPlacement(u16 resId, RwV3d* position, RwV3d* rotation)
     }
     if (res != NULL)
     {
-        FUN_003b7460(res, position, rotation, NULL);
+        MT_Scene_ApplyResTransform(res, position, rotation, NULL);
     }
 }
 
+/* Looks a resource up by type id and applies the given scale to it (MT_Scene_ApplyResTransform). */
 // FUN_003B7930
 
 
@@ -1153,7 +1175,7 @@ void MT_Scene_SetResScale(u16 resId, RwV3d* scale)
     }
     if (res != NULL)
     {
-        FUN_003b7460(res, NULL, NULL, scale);
+        MT_Scene_ApplyResTransform(res, NULL, NULL, scale);
     }
 }
 
@@ -1175,11 +1197,11 @@ RwMatrix MT_Scene_BuildResMatrix(RwV3d *position, RwV3d *rotation)
  * rotation that undoes the previous ones and measuring the angle between a unit vector and its reference axis (acosf, sign
  * from a component); the roll first, then the pitch, then the yaw. RwV3dNormalize is called on a copy of the vector it
  * writes (retail copies it into one shared temporary before every call). The 0.001f epsilon is gFldShadowFarScale's value.
- * measured: func_003b7ac0 fnalign edit instructions 154 -> 54 with the vector locals in reverse stack order (the first declared
+ * measured: MT_Scene_MatrixToPlacement fnalign edit instructions 154 -> 54 with the vector locals in reverse stack order (the first declared
  * sits highest), 54 -> 27 with the pos pointer and the pointer/float declaration order, 27 -> 0 with the dot products written
  * x, y, z. The locals' declaration order fixes the stack layout and the float registers. */
 // FUN_003B7AC0
-void func_003b7ac0(const RwMatrix* matrix, RwV3d* rotation, RwV3d* position)
+void MT_Scene_MatrixToPlacement(const RwMatrix* matrix, RwV3d* rotation, RwV3d* position)
 {
     RwV3d axis;
     RwV3d heading;
@@ -1302,7 +1324,7 @@ void func_003b7ac0(const RwMatrix* matrix, RwV3d* rotation, RwV3d* position)
     rotation->z = roll;
 }
 // FUN_003B8210
-void* FUN_003b8210(KwlnTask* task)
+void* MT_Scene_UpdateIconEplDestroyDellTask(KwlnTask* task)
 {
     MtSceneEffectTimer* timer;
 
@@ -1315,7 +1337,7 @@ void* FUN_003b8210(KwlnTask* task)
     return KWLNTASK_CONTINUE;
 }
 // FUN_003B8270
-void FUN_003b8270(KwlnTask* task)
+void MT_Scene_DestroyIconEplDestroyDellTask(KwlnTask* task)
 {
     MtSceneEffectTimer* timer;
 
@@ -1345,6 +1367,7 @@ u32 MT_Scene_SetResEnabled(Resrc* res, int enabled)
 
     return 1;
 }
+/* Sets (1) or clears flag 8 of the resource with the given type id; returns 0 when it does not exist. */
 // FUN_003B8310
 u32 MT_Scene_SetResEnabledById(u16 resTypeId, int enabled)
 {
@@ -1401,7 +1424,7 @@ void FUN_003b83d0(u32 value)
     }
 }
 // FUN_003B8470
-u32 FUN_003b8470(u16 dstResId,u16 srcResId)
+u32 MT_Scene_CopyResPosition(u16 dstResId,u16 srcResId)
 {
     Resrc* res1;
     Resrc* res2;
@@ -1434,7 +1457,7 @@ u32 FUN_003b8470(u16 dstResId,u16 srcResId)
             dst = &res1->position;
             src = &res2->position;
             *dst = *src;
-            FUN_003b7460(res1, dst, NULL, NULL);
+            MT_Scene_ApplyResTransform(res1, dst, NULL, NULL);
             result = 1;
         }
     }
@@ -1444,6 +1467,8 @@ u32 FUN_003b8470(u16 dstResId,u16 srcResId)
 /* measured: propagation off batches the global vector loads before their stores, as in retail. */
 #pragma push
 #pragma opt_propagation off
+/* Computes the direction (end - start) and its heading angle in degrees about Y (from the X / Z components); returns
+ * 0 for a zero-length segment. */
 // FUN_003B8540
 u32 MT_Scene_GetSegmentHeading(float *start, float *end, float *directionOut, float *headingOut)
 {
@@ -1484,7 +1509,7 @@ u32 MT_Scene_GetSegmentHeadingAngle(f32* start, f32* end, f32* headingOutput)
 }
 // FUN_003B86C0
 // Retail's caller materializes a0/a1 before f12, so the source parameter order is resource, target, speed.
-u8 FUN_003b86c0(Resrc* res, RwV3d* target, f32 speed)
+u8 MT_Scene_BeginResMove(Resrc* res, RwV3d* target, f32 speed)
 {
     if (res == NULL) {
         return 0;
@@ -1497,8 +1522,9 @@ u8 FUN_003b86c0(Resrc* res, RwV3d* target, f32 speed)
     res->moveMode = 0;
     return 1;
 }
+/* Starts a constant-speed move of the resource with id `resId` to a target. */
 // FUN_003B8730
-u32 FUN_003b8730(u16 resId, RwV3d* target, f32 speed)
+u32 MT_Scene_BeginResMoveById(u16 resId, RwV3d* target, f32 speed)
 {
     Resrc* res;
     u32 result;
@@ -1525,8 +1551,9 @@ u32 FUN_003b8730(u16 resId, RwV3d* target, f32 speed)
 
     return result;
 }
+/* Starts a timed move (with an easing mode) of a resource to a target. */
 // FUN_003B87F0
-u32 FUN_003b87f0(u16 resId, RwV3d* target, u32 duration, s8 flag)
+u32 MT_Scene_BeginResTimedMoveById(u16 resId, RwV3d* target, u32 frames, s8 easeMode)
 {
     Resrc* res;
     u32 result;
@@ -1546,9 +1573,9 @@ u32 FUN_003b87f0(u16 resId, RwV3d* target, u32 duration, s8 flag)
         res->flags &= ~0x40;
         res->moveFrom = res->position;
         res->moveTo = *target;
-        res->moveParam.duration = duration;
+        res->moveParam.duration = frames;
         res->moveMode = 1;
-        res->moveFlag = flag;
+        res->moveFlag = easeMode;
         res->moveElapsed.frames = 0;
         result = 1;
     }

@@ -18,7 +18,7 @@
 
 // Message work helpers defined in this unit.
 
-extern void FUN_003b7090(u16 param_1);
+extern void MT_Scene_DestroyRes(u16 param_1);
 
 #ifndef CONCAT44
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
@@ -513,7 +513,7 @@ void evtCardEffectDestroyTask(KwlnTask* task)
   for (i = 0; i < 7; i++) {
     resId = &work->resIds[i];
     if (*resId != 0) {
-      FUN_003b7090(*resId);
+      MT_Scene_DestroyRes(*resId);
     }
   }
   if (work->handle10 != NULL) {

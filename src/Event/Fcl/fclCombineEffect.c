@@ -1042,7 +1042,7 @@ u32 FUN_00419730(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     } else {
         resTypeId = RESRC_MAKE_TYPEID(0, RESRC_TYPE_MODELCHAR);
     }
-    func_003bb010(resTypeId, (u8)cmd->arg2);
+    MT_Scene_SetModelIconById(resTypeId, (u8)cmd->arg2);
     return 1;
 }
 

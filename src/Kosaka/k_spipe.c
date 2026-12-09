@@ -144,6 +144,8 @@ void K_SPipe_Destroy3DDrwTask(KwlnTask* draw3DTask)
     gDraw3DTask = NULL;
 }
 
+/* Creates the "3D Draw" task under the root (asserts it is the only one) with the two show rasters and its
+ * shadow-node, begin and end child tasks. */
 // FUN_00199440
 KwlnTask* K_SPipe_Create3DDrwTask(KwlnTask* rootTask)
 {
@@ -217,11 +219,13 @@ KwlnTask* K_SPipe_Create3DDrwEndTask(KwlnTask* draw3DTask)
     return kwlnTaskCreate(draw3DTask, "3D Draw End", 4167, K_SPipe_Update3DDrwEndTask, NULL, NULL);
 }
 
+/* Per frame: clears the main camera (colour and Z) and empties the field clump blend list (gKClumpBlendList) before
+ * the frame's draw tasks. */
 // FUN_00199740
 void* K_SPipe_UpdateShadowNodeTask(KwlnTask* shadowNodeTask)
 {
     RwCameraClear(kwlnGetMainCamera(), kwlnGetClearColor(), rwCAMERACLEAR1 | rwCAMERACLEARZ);
-    K_Clump_ClearNodeList(&gUnk_008668f0);
+    K_Clump_ClearNodeList(&gKClumpBlendList);
 
     return KWLNTASK_CONTINUE;
 }
@@ -249,6 +253,8 @@ KwlnTask* K_SPipe_CreateShadowNodeTask(KwlnTask* draw3DTask)
     return kwlnTaskCreate(draw3DTask, "shadow node(camera all clear)", 2069, K_SPipe_UpdateShadowNodeTask, NULL, NULL);
 }
 
+/* Draws a screen-aligned gradient quad (top colour to bottom colour) between the given corners at the given depth
+ * with RwIm2D. */
 // FUN_001997e0
 u32 K_FldShadow_Draw(f32 xLeft, f32 yTop,
                      f32 xRight, f32 yBot,
@@ -702,7 +708,7 @@ void* FldShadow_ProjectSkinnedTriangle(void* ignored,
 
 
 
-/* Removing this worsens FUN_0019ab80 (nd1126 -> nd1129) - measured W161. */
+/* Removing this worsens FldShadow_ProjectOntoWorld (nd1126 -> nd1129) - measured W161. */
 // FUN_0019ab30
 void* FldShadow_ProjectAtomic(void* atomic, FldShadowAtomicContext* context)
 {
@@ -720,7 +726,7 @@ void* FldShadow_ProjectAtomic(void* atomic, FldShadowAtomicContext* context)
 /* Draws the projected shadow: the camera's inverse matrix scaled into texture space, the triangles of the field's collision
  * world (kind 0) or of the clumps around the player's dungeon cell (kind 1) through the two callbacks, then the buffered
  * vertices. (P4 sibling FldShadow_DrawProjection.)
- * measured: func_0019ab80 edits 70 -> 0 with opt_loop_invariants on and 36 -> 0 with opt_lifetimes on. What closed the last 56:
+ * measured: FldShadow_ProjectOntoWorld edits 70 -> 0 with opt_loop_invariants on and 36 -> 0 with opt_lifetimes on. What closed the last 56:
  * - RwRenderStateSet instead of a pointer local to the device slot (56 -> 19);
  * - the dungeon ranges as `>= 0x33 && <= 0x3a` (k_fldrc's spelling; retail's `slti $at` at 0x0019AE1C), read from gMtScene per term;
  * - FldShadowField::clumps is an array in the record (retail indexes the record address and loads at 0x18, 0x0019B100);
@@ -729,7 +735,7 @@ void* FldShadow_ProjectAtomic(void* atomic, FldShadowAtomicContext* context)
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 // FUN_0019AB80
-s32 func_0019ab80(RwCamera* camera, RwRaster* raster, s32 collisionKind, void* intersection, f32 opacity, f32 depth,
+s32 FldShadow_ProjectOntoWorld(RwCamera* shadowCamera, RwRaster* shadowRaster, s32 collisionKind, void* intersection, f32 opacity, f32 depth,
                   s32 fadeWithDepth, FldShadowProjectionWork* projection)
 {
     s32 index;
@@ -751,7 +757,7 @@ s32 func_0019ab80(RwCamera* camera, RwRaster* raster, s32 collisionKind, void* i
     ResrcFld* resources[8];
 
     sceneResource = (ResrcFld*)MT_Scene_GetResListHead(RESRC_TYPE_FLD);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, shadowRaster);
     RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, 3);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, 2);
@@ -765,10 +771,10 @@ s32 func_0019ab80(RwCamera* camera, RwRaster* raster, s32 collisionKind, void* i
     {
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, 6);
     }
-    frame = (RwFrame*)camera->object.object.parent;
+    frame = (RwFrame*)shadowCamera->object.object.parent;
     cameraMatrix = &frame->modelling;
     projection->tail.projectionNormal = cameraMatrix->at;
-    viewWindow = camera->viewWindow.x;
+    viewWindow = shadowCamera->viewWindow.x;
     RwMatrixInvert(&projection->tail.projectionMatrix, cameraMatrix);
     scale.y = -0.5f / viewWindow;
     scale.x = scale.y;
@@ -905,7 +911,7 @@ s32 func_0019ab80(RwCamera* camera, RwRaster* raster, s32 collisionKind, void* i
     projection->triangleCount = (projection->vertexCount + projection->tail.flushedTriangles * 600) / 3U;
     if (projection->vertexCount != 0)
     {
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, shadowRaster);
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
@@ -1070,7 +1076,7 @@ void* K_SPipe_UpdateRenderTexForShadowTask(KwlnTask* renderTexTask)
                 {
                     if ((*(u32*)fieldRes->fieldData) & 1)
                     {
-                        func_0019ab80(shadow->camera, shadow->raster, 0, &intersection, 1.0f,
+                        FldShadow_ProjectOntoWorld(shadow->camera, shadow->raster, 0, &intersection, 1.0f,
                                       shadow->projectionDistance / 2.0f, 0, shadow->unk_48);
                     }
                     else
@@ -1078,7 +1084,7 @@ void* K_SPipe_UpdateRenderTexForShadowTask(KwlnTask* renderTexTask)
                         intersection.type = rpINTERSECTSPHERE;
                         intersection.t.sphere.center = mdlGetMatrix(shadow->model)->pos;
                         intersection.t.sphere.radius = shadow->projectionDistance;
-                        func_0019ab80(shadow->camera, shadow->raster, 1, &intersection, 1.0f,
+                        FldShadow_ProjectOntoWorld(shadow->camera, shadow->raster, 1, &intersection, 1.0f,
                                       shadow->projectionDistance / 2.0f, 0, shadow->unk_48);
                     }
                     if (gFogEnabled == 1)

@@ -52,7 +52,7 @@ struct FldPackRecord
     u16 day;     // 0x04
     u8 unk_06[2];
     s32 flagId;  // 0x08. -1: none
-    u32 talkIndex; // 0x0c. Group of NPC talk records (func_001b85a0) that goes with this record
+    u32 talkIndex; // 0x0c. Group of NPC talk records (K_Data_GetNpcTalkGroup) that goes with this record
     u8 unk_10[0x10];
 };
 
@@ -147,7 +147,7 @@ typedef struct FldRootWork
     u16 archiveId;                // 0x14
     u8 reserved16[2];
     s16 unk_18;                   // 0x18
-    s16 altMinorId;               // 0x1a. Alternate minor id of the field (MINORID, or MINORID + 100..700 for time of day and season): the event reader's out value, func_001ba5f0's last field parameter or K_Fldrc_GetAltMinorId; handed to FUN_003b5980 (MtScene.altMinorId), returned by func_001bab50
+    s16 altMinorId;               // 0x1a. Alternate minor id of the field (MINORID, or MINORID + 100..700 for time of day and season): the event reader's out value, func_001ba5f0's last field parameter or K_Fldrc_GetAltMinorId; handed to MT_Scene_SetAltMinorId (MtScene.altMinorId), returned by func_001bab50
     u8 unk_1c[8];
     u32 tableRequest;             // 0x24. "field/table/hXXX_XXX.bin" request (K_FldEvent_RequestTableData), 1 when it is not needed
     void* scriptRequest;          // 0x28. "field/script/fXXX.bf" request (K_VPad_RequestFieldScript), 1 when it is not needed

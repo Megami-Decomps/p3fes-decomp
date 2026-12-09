@@ -161,7 +161,7 @@ typedef struct BtlTargetScriptWork
 u32 func_002d0b90(void)
 {
   BtlAction* action = NULL;
-  action = scrGetUnkF0();
+  action = scrGetUserData();
   action->target.commandId = BTL_COMMAND_WAIT_08;
   func_002f2450(action);
   return 1;
@@ -170,7 +170,7 @@ u32 func_002d0b90(void)
 u32 func_002d0bd0(void)
 {
   BtlAction* action = NULL;
-  action = scrGetUnkF0();
+  action = scrGetUserData();
   action->target.commandId = BTL_COMMAND_WAIT_08;
   func_002f2490(action);
   return 1;
@@ -183,7 +183,7 @@ u32 func_002d0c10(void)
     BtlAction *action;
     s32 value;
 
-    action = scrGetUnkF0();
+    action = scrGetUserData();
     value = func_002f2510(action);
     scrSetIntReturnVal(value);
     return 1;
@@ -444,7 +444,7 @@ u32 btlTargetAIPickAction(void)
   u16 selector;
   u32 actionWord;
   s32 result;
-  action = scrGetUnkF0();
+  action = scrGetUserData();
   selector = btlAICommandPickTableAction(action);
   entry = btlAISelectWeightedEntry(action,selector);
   func_002c6a00(action,&action->target,entry->command);

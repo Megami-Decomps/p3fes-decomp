@@ -193,7 +193,7 @@ extern RuntimeListNode* gAfPackNodeTail;
 extern RuntimeListNode* gAfPackNodeHead;
 extern void* D_007CE2D0;
 extern RwTexture* D_007CE2D4;
-extern void func_001edbe0(RuntimeRenderCollection* work);
+extern void AfPackUpdate(RuntimeRenderCollection* work);
 extern void effAfterResetCommand(RuntimeResetWork* work);
 extern void effAfterRunCommands(RuntimeCommandWork* work, u32* result);
 extern void brLvpnlUpdate(void);
@@ -810,11 +810,11 @@ void* AfPackUpdateAfterEffectRenderTask(KwlnTask* task)
     {
         if ((node->flags & 8) != 0)
         {
-            func_001edbe0((RuntimeRenderCollection*)node);
+            AfPackUpdate((RuntimeRenderCollection*)node);
         }
         else if ((node->flags & 2) != 0)
         {
-            func_001edbe0((RuntimeRenderCollection*)node);
+            AfPackUpdate((RuntimeRenderCollection*)node);
             node->flags &= ~2;
         }
     }
@@ -880,11 +880,11 @@ void* AfPackUpdateAfterEffectRenderTask(KwlnTask* task)
     {
         if ((node->flags & 8) != 0)
         {
-            func_001edf10(node);
+            AfPackDraw(node);
         }
         else if ((node->flags & 4) != 0)
         {
-            func_001edf10(node);
+            AfPackDraw(node);
             node->flags &= ~4;
         }
     }

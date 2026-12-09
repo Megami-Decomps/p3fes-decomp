@@ -82,7 +82,7 @@ static const RwV3d sPathForward = {0.0f, 0.0f, 1.0f};
 BtlPacket* btlUnitCreateResNullifiedAnimPacket(BtlUnit* unit, f32 value);
 BtlPacket* btlUnitCreateArcMovePacket(BtlUnit* unit, s32 duration);
 BtlPacket* btlUnitCreateEnmDodgeAnimPacket(BtlUnit* unit, s32 unused);
-void FUN_003b7090(u16 resTypeId);
+void MT_Scene_DestroyRes(u16 resTypeId);
 
 typedef struct BtlUnitPacketBackstep
 {
@@ -3303,7 +3303,7 @@ u32 btlUnitUpdateResReleasePacket(void* work)
 
     if (unit->resTypeId != 0)
     {
-        FUN_003b7090(unit->resTypeId);
+        MT_Scene_DestroyRes(unit->resTypeId);
         unit->resTypeId = 0;
     }
     else
@@ -4181,7 +4181,7 @@ void btlUnitReleaseModel(BtlUnit* unit)
     if (unit->resTypeId != 0)
     {
         category = (unit->resTypeId & 0xffc00) >> 10;
-        FUN_003b7090(unit->resTypeId);
+        MT_Scene_DestroyRes(unit->resTypeId);
         if (unit->mdl != NULL)
         {
             FUN_00287cf0(unit, 4);

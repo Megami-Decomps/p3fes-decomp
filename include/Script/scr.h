@@ -89,7 +89,7 @@ typedef struct ScrData
     KwlnTask* task;                       // 0xe4
     struct ScrData* prev;                 // 0xe8
     struct ScrData* next;                 // 0xec
-    void* userData;                       // 0xf0 owner object: func_0035c1a0 sets it, scrGetUnkF0 returns it
+    void* userData;                       // 0xf0 owner object: scrSetUserData sets it, scrGetUserData returns it
     u8 unkData1[0x08];
 } ScrData;
 

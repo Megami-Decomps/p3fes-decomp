@@ -309,6 +309,9 @@ static u32 CodeFunc_Proc(ScrData* scr)
     return CODEFUNC_NEXTINSTR;
 }
 
+/* Opcode handler for a script command call (COMM n): looks the command up in gScrCmdTable and calls it; when it
+ * returns false the pc and stack stay and the command is called again next frame (yield), otherwise its parameters
+ * are popped (paramCount) and the pc advances. */
 // FUN_0035cf20. Call a native function
 static u32 CodeFunc_Comm(ScrData* scr)
 {
@@ -675,6 +678,8 @@ static u32 CodeFunc_Div(ScrData* scr)
     return CODEFUNC_NEXTINSTR;
 }
 
+/* Opcode handler MINUS: negates the value on top of the script stack (integer, float, or the memory slot it names);
+ * asserts on an address operand. */
 // FUN_0035e0e0
 static u32 CodeFunc_Minus(ScrData* scr)
 {
@@ -715,6 +720,7 @@ static u32 CodeFunc_Minus(ScrData* scr)
     return CODEFUNC_NEXTINSTR;
 }
 
+/* Opcode handler NOT: replaces the stack top by its logical negation (1 when it was 0). */
 // FUN_0035e250
 static u32 CodeFunc_Not(ScrData* scr)
 {
@@ -821,6 +827,8 @@ static u32 CodeFunc_LE(ScrData* scr)
     return CODEFUNC_NEXTINSTR;
 }
 
+/* Opcode handler IF: pops the condition and jumps to the label when it is false (the `if !(...) goto` form of the
+ * disassembly), otherwise falls through. */
 // FUN_0035e850
 static u32 CodeFunc_IF(ScrData* scr)
 {
@@ -869,6 +877,8 @@ static u32 CodeFunc_IF(ScrData* scr)
     return CODEFUNC_NEXTINSTR;   
 }
 
+/* Runs the current script: fetches each instruction, dispatches its opcode through the handler table and loops until
+ * a handler asks to stop (wait, end, a command that is not done). */
 // FUN_0035ebf0
 u32 scrTraceCode(ScrData* scr)
 {
@@ -915,6 +925,8 @@ u32 scrTraceCode(ScrData* scr)
     }
 }
 
+/* Returns script command parameter `paramIdx` as an integer; parameter 0 is the LAST argument pushed by the script
+ * call (the stack top). */
 // FUN_0035ed20
 s32 scrGetIntPara(s32 paramIdx)
 {
@@ -942,6 +954,8 @@ s32 scrGetIntPara(s32 paramIdx)
     return 0;
 }
 
+/* Returns script command parameter `paramIdx` as a float (an integer is converted, a memory slot is read); parameter
+ * 0 is the last argument pushed. */
 // FUN_0035ee60
 f32 scrGetFloatPara(s32 paramIdx)
 {
@@ -1039,8 +1053,9 @@ ScrData* scrGetCurrent()
     return sCurrScript;
 }
 
+/* Returns the owner object stored in the current script task (read by the commands the task runs). */
 // FUN_0035f160
-void* scrGetUnkF0(void)
+void* scrGetUserData(void)
 {
     return sCurrScript->userData;
 }
@@ -1070,12 +1085,12 @@ void FUN_00173040(s32 slot);
 
 
 // FUN_0035f170
-u32 scrComu0035f170(void)
+u32 scrComuStartSocialLink(void)
 {
-    s32 value;
+    s32 socialLink;
 
-    value = scrGetIntPara(0);
-    func_0016dfb0(value);
+    socialLink = scrGetIntPara(0);
+    func_0016dfb0(socialLink);
     return 1;
 }
 

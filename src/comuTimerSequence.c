@@ -62,7 +62,7 @@ void* comuTimerUpdateRevMailSeqTask(KwlnTask* task);
 void comuTimerDestroyRevMailSeqTask(KwlnTask* task);
 
 s32 FUN_00172d70(s32* outSocialLinks);
-u32 FUN_003b91c0(u16 resId, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed);
+u32 MT_Scene_ChangeResMotionById(u16 resId, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed);
 u8* comuGetLinkShortName(s32 socialLink);
 s16 datGetSocialLinkDaysToReverse(s32 socialLink);
 void datSetSocialLinkReversedFlag(s32 socialLink, s32 enabled);
@@ -1213,7 +1213,7 @@ void* comuTimerUpdateRevMailSeqTask(KwlnTask* task)
         }
         break;
     case 7:
-        func_003bb010(work->sceneResourceId, 0x11);
+        MT_Scene_SetModelIconById(work->sceneResourceId, 0x11);
         mtMiscPlayEventAdx(0, 0x65, 3);
         work->timer = 0;
         work->timerMax = 50;
@@ -1221,8 +1221,8 @@ void* comuTimerUpdateRevMailSeqTask(KwlnTask* task)
         break;
     case 8:
         if (RevMailSeqWait(work)) {
-            FUN_003b91c0(work->sceneResourceId, 0, 0x13, 0, 0, 0, 1.0f);
-            FUN_003b9320(work->sceneResourceId, 0, 0x14, 0, 1, 0, 1.0f);
+            MT_Scene_ChangeResMotionById(work->sceneResourceId, 0, 0x13, 0, 0, 0, 1.0f);
+            MT_Scene_QueueResMotionById(work->sceneResourceId, 0, 0x14, 0, 1, 0, 1.0f);
             work->state = 9;
         }
         break;
@@ -1284,8 +1284,8 @@ void* comuTimerUpdateRevMailSeqTask(KwlnTask* task)
         break;
     case 19:
         work->state = 20;
-        FUN_003b91c0(work->sceneResourceId, 0, 0x15, 0, 0, 0, 1.0f);
-        FUN_003b9320(work->sceneResourceId, 0, 0, 0, 1, 0, 1.0f);
+        MT_Scene_ChangeResMotionById(work->sceneResourceId, 0, 0x15, 0, 0, 0, 1.0f);
+        MT_Scene_QueueResMotionById(work->sceneResourceId, 0, 0, 0, 1, 0, 1.0f);
         work->timer = 0;
         work->timerMax = 30;
         break;

@@ -60,7 +60,7 @@ typedef struct FldUnit
     void* placement;             // 0x168. Placement record: the unit's own 'data' (enemies, reapers), the scene spawn marker (party units) or a scene resource (Kyoto NPCs). Readers cast it to FldUnitData* (spawnPos, facing; k_unit.c) or YUnitData* (y_stparts.c), two views of one 0x110 record
     KwlnTask* thinkTask;          // 0x16c. Think-proc task of the unit: Y_Misc_CreateNpcThinkProcTask (party), Y_StParts_CreateEneThinkProcTask (enemy), Y_StParts_CreateKyotoNpcThinkProcTask (Kyoto NPC); destroyed with the unit. Its workData is a YUnitWork/YNpcThinkWork, a YUnitCtlWork or a YUnitFxWork, by creator
     KwlnTask* moverTask;          // 0x170. Collision mover task (K_FldFrame_CreateCollisMoverTask on resrc); the task argument of K_FldFrame_ClearMovePoints / AddMovePoint / SetMoverUpdateMode
-    KwlnTask* iconTask;           // 0x174. Field icon draw task (K_Support_CreateFieldIconDrawTask), attached to the model and shown/positioned by func_001dd5f0 / func_001dd5e0 / func_001dd530
+    KwlnTask* iconTask;           // 0x174. Field icon draw task (K_Support_CreateFieldIconDrawTask), attached to the model and shown/positioned by K_Support_SetFieldIconModel / K_Support_SetFieldIconVisible / K_Support_ProjectFieldIcon
     KwlnTask* materialAnimTask;   // 0x178. Enemy material animation task (K_FldUnit_CreateEnemyMaterialAnimTask, enemy kind 2 only)
     struct KwlnTask* unk_17c;    // 0x17c. Sprite/effect task marker
     KwlnTask* badstatTask;        // 0x180. Bad status control task of a party unit (K_FldUnit_CreateBadstatCtlTask); its workData is a FldUnitStatusWork

@@ -166,7 +166,7 @@ void* K_SceneDraw_UpdateDrwTrnsFldSrtTask(KwlnTask* drwTrnsFldSrtTask)
     RwRGBAReal directionalColor;
     RwMatrix directionalMatrix;
 
-    if (gUnk_008668f0.count == 0)
+    if (gKClumpBlendList.count == 0)
     {
         return KWLNTASK_CONTINUE;
     }
@@ -186,7 +186,7 @@ void* K_SceneDraw_UpdateDrwTrnsFldSrtTask(KwlnTask* drwTrnsFldSrtTask)
     RpWorldRemoveLight(kwlnGetWorld(gCurrWorldIdx), func_00198580());
     if (RwCameraBeginUpdate(kwlnGetMainCamera()) != NULL)
     {
-        func_001a8b10(&gUnk_008668f0);
+        func_001a8b10(&gKClumpBlendList);
         RwCameraEndUpdate(kwlnGetMainCamera());
     }
 
