@@ -194,6 +194,7 @@ BtlAction* btlActionCreate();
 void btlActionSetState(BtlAction* action, u16 btlState);
 void btlActionSetStateWithDelay(BtlAction* action, u16 btlState, u16 delay);
 void btlActionSetUnit(BtlAction* action, BtlUnit* unit);
+void btlActionEnableUpdate(BtlAction* action);
 void btlActionUpdateAll();
 void btlActionDestroyAll();
 BtlAction* btlActionFindByUnit(BtlUnit* unit);

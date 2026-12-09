@@ -29,12 +29,11 @@ typedef struct SflResourceManager
 typedef char SflResourceManager_size_must_be_0x84[
     sizeof(SflResourceManager) == 0x84 ? 1 : -1];
 
-void sflResDrawIndexedMesh(u32* work, const f32* vertices);
-void sflResSetSpriteScale(void* work, const f32* value);
-void sflResSetSpriteRotation(void* work, const f32* value);
-void sflRes0020d6c0(void* work);
-void sflRes0020d710(void* work);
-void sflRes0020d770(void* work, f32 value);
+void pscModelSetSpriteScale(void* work, const f32* value);
+void pscModelSetSpriteRotation(void* work, const f32* value);
+void pscModel0020d6c0(void* work);
+void pscModel0020d710(void* work);
+void pscModel0020d770(void* work, f32 value);
 void sflResInit(SflResourceManager* work);
 void sflResUpdate(void);
 u32 sflResIsBaseArchivePending(void);

@@ -31,9 +31,9 @@ s32 fclBankManagerIsBusy(void);
 
 s32 fclBankManagerSetState(s32 id, s32 mask);
 
-s32 fclCombine003cf3a0(s32 wantAlt);
+s32 fclBankManager003cf3a0(s32 wantAlt);
 
-void fclCombine003cf5d0(void);
+void fclBankManager003cf5d0(void);
 
 void FUN_003cde70(KwlnTask* task, s32 flags);
 
@@ -43,6 +43,6 @@ void psModelFadeDirectionalLight(KwlnTask* task, RwRGBAReal* value, s32 frames);
 
 s16 fclBankManager003cf160(s32 id, s32 mask);
 
-void fclCombine003cf520(void);
+void fclBankManager003cf520(void);
 
 #endif

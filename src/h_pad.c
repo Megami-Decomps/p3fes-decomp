@@ -17,7 +17,6 @@ extern s32 scePadSetActAlign(s32 port, s32 slot, u8* align);
 extern s32 scePadGetReqState(s32 port, s32 slot);
 extern s32 scePadRead(s32 port, s32 slot, u8* data);
 extern s32 scePadSetActDirect(s32 port, s32 slot, u8* data);
-extern void func_00520748(void* memory);
 extern s32 printf(const char* format, ...);
 extern const char D_005CEAE0_sda[] __attribute__((section(".sdata")));
 
@@ -476,44 +475,4 @@ void H_Pad_StopRumble(void)
 void H_Pad_IgnoreRumbleCallback(s32 a, s32 b, s32 c, s32 d)
 {
 }
-
-// FUN_00103D00
-void H_ChkMem_RwFreeRaw(void* memory)
-{
-    HPadRwAllocation* allocation;
-    u32 size;
-    u32 hint;
-    s32 intrState;
-
-    if (memory == NULL)
-    {
-        return;
-    }
-
-    allocation = (HPadRwAllocation*)memory - 1;
-    size = allocation->size;
-    hint = allocation->hint;
-    gRwAllocatedBytes -= size;
-    intrState = func_0050d3a0();
-    if (hint != 0)
-    {
-        memset(allocation, 0, size);
-    }
-    func_00520748(allocation);
-    if (intrState != 0)
-    {
-        func_0050d3f0();
-    }
-}
-
-
-/* W389 residual: callee-saved register-coloring cycle (retail keeps intrState in $s1/copySize in $s0; candidate swaps them). Baseline nd=6/object=228/window=240; propagation off worsened nd=13, the other singles and all pairs were neutral; declaration and type swaps were neutral. */
-
-
-// Previous body omitted retail's debug-name checks (two kwlnTaskGetUpdating
-// + strcmp guards bracketing the allocation) and the interrupt-disable
-// pair around H_ChkMem_RwAllocateRaw. That callee was also missing its real
-// second parameter (hint) - added as an unused param (its body never
-// reads it) since the caller passes it in $a1 per retail. obj 88B->312B/
-// 320B; residual is a small OR-condition register-choice floor.
 

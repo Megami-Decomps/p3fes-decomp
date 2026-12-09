@@ -37,7 +37,7 @@ extern ComuSasoiCandidates gComuSasoiCandidates;
 ComuSasoiState* FUN_003bdd50(void);
 u32 FUN_003be2a0(s32 advance, s32* choice, u32 comuId, u32 kind, void* record);
 s32 comuDataGetLinkType(s32 comuId); // retail callers use the result as a plain int
-u32 FUN_003c23f0(u32 comuId, u32 month, u32 day);
+u32 comuSasoiIsLinkBlackedOut(u32 comuId, u32 month, u32 day);
 u8* FUN_00172c50(s16* outComuId); // returns the active link's record, NULL when none (g_data.c)
 
 // This unit

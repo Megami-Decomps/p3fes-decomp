@@ -1346,14 +1346,6 @@ void func_00242c20(void* work, u32 leftValue, u32 rightValue)
     slot->leftValue = leftValue;
     slot->rightValue = rightValue;
 }
-// FUN_00242C40
-void bpcInit(BpcWork* work)
-{
-    work->flags = 0;
-    work->selectedCount = 0;
-    work->blinkTimer = 0;
-    gBpcWork = work;
-}
 
 
 

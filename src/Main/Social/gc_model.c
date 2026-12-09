@@ -81,7 +81,6 @@ static const u16 sGcModelQuadIndices[6] = // 0068e090
 {
     0, 1, 3, 1, 2, 3,
 };
-extern void func_0020d500(PanelTileMesh* mesh, RwMatrix* matrix);
 
 
 
@@ -101,8 +100,8 @@ void sflResDestroyPersonaChangeSprite(void);
 
 
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
-void sflResSetSpriteScale(void* work, const f32* value);
-void sflResSetSpriteRotation(void* work, const f32* value);
+void pscModelSetSpriteScale(void* work, const f32* value);
+void pscModelSetSpriteRotation(void* work, const f32* value);
 
 
 /* Draws one card panel model (three modes: persona, suit, blank) with its textures, colour and alpha. */
@@ -375,7 +374,7 @@ void pscModelDraw(PscModel* model)
             RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
             RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
         }
-        func_0020d500(model->unkDC, matrix);
+        pscModelDrawIndexedMesh(model->unkDC, matrix);
     }
     RwMatrixDestroy(matrix);
 }
@@ -462,7 +461,7 @@ f32 func_0020c660(s32 value, s32 mode)
 }
 
 // FUN_0020c7a0
-void sflResSetCameraFrame(void *work, RwFrame *frame)
+void pscModelSetCameraFrame(void *work, RwFrame *frame)
 {
     ((SflResource*)work)->cameraFrame = frame;
 }
@@ -1025,70 +1024,54 @@ void pscModelBuildTileVertices(void* destination, PanelTransform* transform)
 /* Draws the 68-vertex tile mesh with the shared index list D_00875A90 (0x138 indices); when bit 0 of the mesh's flags
  * is set it draws a copy turned 180 degrees about Y. */
 // FUN_0020d500
-void sflResDrawIndexedMesh(u32* work, const f32* vertices)
+void pscModelDrawIndexedMesh(PanelTileMesh* mesh, RwMatrix* transform)
 {
     RwV3d axis;
     RwMatrix* matrix;
-    u32* destination;
-    s32 count;
-    const u32* source;
-    u32 x;
-    u32 y;
 
     axis = sGcModelSpriteAxis;
-    if ((*work & 1) != 0) {
+    if ((mesh->flags & PANEL_TILE_MESH_TURNED) != 0) {
         matrix = RwMatrixCreate();
-        count = 8;
-        source = (const u32*)vertices;
-        destination = (u32*)matrix;
-        do {
-            x = source[0];
-            y = source[1];
-            source += 2;
-            count -= 1;
-            destination[0] = x;
-            destination[1] = y;
-            destination += 2;
-        } while (count > 0);
+        *matrix = *transform;
         RwMatrixRotate(matrix, &axis, 180.0f, 1);
     } else {
-        matrix = (RwMatrix*)vertices;
+        matrix = transform;
     }
-    func_004f1ed0(work + 1, 0x44, matrix, 3);
+    func_004f1ed0(mesh->vertices, 0x44, matrix, 3);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
     func_004f1fd0(3, D_00875A90, 0x138);
     func_004f1f80();
-    if ((*work & 1) != 0) {
+    if ((mesh->flags & PANEL_TILE_MESH_TURNED) != 0) {
         RwMatrixDestroy(matrix);
     }
 }
 
 // FUN_0020D630
-void sflResSetSpriteScale(void* work, const f32* value)
+void pscModelSetSpriteScale(void* work, const f32* value)
 {
     ((SflResource*)work)->unk2C = *(const Vec3*)value;
 }
 
 // FUN_0020D650
-void sflResSetSpritePosition(void* work, const f32* value)
+void pscModelSetSpritePosition(void* work, const f32* value)
 {
     ((SflResource*)work)->unk20 = *(const Vec3*)value;
 }
 
 // FUN_0020D670
-void sflResGetSpritePosition(const void* work, f32* value)
+void pscModelGetSpritePosition(const void* work, f32* value)
 {
     *(RwV3d*)value = ((const SflSprite*)work)->position;
 }
 
 // FUN_0020D690
-void sflResSetSpriteRotation(void* work, const f32* value)
+void pscModelSetSpriteRotation(void* work, const f32* value)
 {
     ((SflResource*)work)->unk10 = *(const Vec4*)value;
 }
 
 // FUN_0020d6c0
-void sflRes0020d6c0(void* work)
+void pscModel0020d6c0(void* work)
 {
     SflSprite* sprite;
 
@@ -1098,7 +1081,7 @@ void sflRes0020d6c0(void* work)
 }
 
 // FUN_0020d710
-void sflRes0020d710(void* work)
+void pscModel0020d710(void* work)
 {
     SflSprite* sprite;
 
@@ -1109,7 +1092,7 @@ void sflRes0020d710(void* work)
 }
 /* W389 measured opt_lifetimes on: nd632/1492B -> nd627/1492B (window 1504B). */
 // FUN_0020d770
-void sflRes0020d770(void* work, f32 value)
+void pscModel0020d770(void* work, f32 value)
 {
     SflSprite* sprite;
 

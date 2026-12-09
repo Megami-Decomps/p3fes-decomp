@@ -566,12 +566,3 @@ void sflResDestroyPersonaChangeSprite(void)
     func_0021cc20(work->personaChangeSprite);
     work->loadedFlags &= 0xffffffef;
 }
-// FUN_0020ed50
-void bppMainInit(BppMainWork* work)
-{
-    work->flags = 0;
-    work->entryCount = 0;
-    work->transition = 0;
-    work->duration = 0;
-    gBppMainWork = work;
-}

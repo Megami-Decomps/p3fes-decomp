@@ -771,10 +771,10 @@ void FUN_003954e0(int channel)
     flags = 0;
     flags |= 0x400;
     if (channel == 0) {
-        object = fclCombine003cf3a0(0);
+        object = fclBankManager003cf3a0(0);
     }
     else {
-        object = fclCombine003cf3a0(1);
+        object = fclBankManager003cf3a0(1);
         flags |= 0x100;
     }
     if (object != 0) {
@@ -1484,7 +1484,7 @@ s32 FUN_00396c70(s32 slot, s32 x, s32 y, s32 a, s32 b, s32 c, s32 d)
     table->entries[slot].data = func_00110f80(komaTask, color);
     func_00111580(table->entries[slot].data, position);
     table->entries[slot].visible = 0;
-    fclCombine003cf5d0();
+    fclBankManager003cf5d0();
     return 1;
 }
 // FUN_00396E30

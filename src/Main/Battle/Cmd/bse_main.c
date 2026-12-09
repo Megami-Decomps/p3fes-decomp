@@ -15,6 +15,18 @@ extern int printf(const char* format, ...);
 
 
 
+// FUN_0021b650
+void bseInit(BseSelectionWork* work)
+{
+    work->flags = 0;
+    gBseMainWork = work;
+}
+// FUN_0021b660
+void bseShutdown(void)
+{
+    gBseMainWork = NULL;
+}
+
 // FUN_0021b670
 void bseRequestSelection(u32 request)
 {
@@ -96,13 +108,6 @@ void func_0021c7e0(void);
 
 
 
-// FUN_0021B920
-void bpResInit(BpResWork* work)
-{
-    work->requestFlags = 0;
-    work->destroyFlags = 0;
-    gBpResWork = work;
-}
 
 
 

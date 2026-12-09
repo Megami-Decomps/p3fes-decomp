@@ -29,6 +29,18 @@ typedef struct BpRushFrame
 
 
 
+// FUN_0025cf00
+void bpRushInit(BpRushWork* work)
+{
+    work->flags = 0;
+    gBpRushWork = work;
+}
+// FUN_0025cf10
+void bpRushShutdown(void)
+{
+    gBpRushWork = 0;
+}
+
 /* Set up the rush prompt quads and spinner.
  * Asserts gBpRushWork (retail assert file bp_rush.c), sets the main quad and the 7 spinner quads to rush raster
  * frames 0/1 (bsRootGetRushRaster), visibilities and spinFrame to 0, bpRushUpdateGeometry. */

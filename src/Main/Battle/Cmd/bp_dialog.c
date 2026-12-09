@@ -20,6 +20,13 @@ typedef struct BpDialogLayout
 } BpDialogLayout;
 
 
+// FUN_0025bdf0
+void bpDialogInit(BpDialogWork* work)
+{
+    work->flags = 0;
+    gBpDialogWork = work;
+}
+
 // FUN_0025be00
 void bpDialogShutdown(void)
 {
@@ -424,16 +431,5 @@ s32 FUN_0025ceb0(FrFontLineLayout* node)
     return FUN_003b1a90(lastNode);
 }
 
-// FUN_0025cf00
-void FUN_0025cf00(BpRushWork* work)
-{
-    work->flags = 0;
-    gBpRushWork = work;
-}
 
-// FUN_0025cf10
-void FUN_0025cf10(void)
-{
-    gBpRushWork = 0;
-}
 

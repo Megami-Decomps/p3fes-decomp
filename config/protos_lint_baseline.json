@@ -18,17 +18,13 @@
  "src/Main/Battle/Result/br_friend.c": 2,
  "src/Main/OpEd/ed_scroll.c": 3,
  "src/Main/OpEd/ed_sr.c": 1,
- "src/Main/Social/sfl_card.c": 1,
- "src/Main/Social/sfl_script.c": 3,
  "src/Scene/mt_scene.c": 1,
- "src/Yajima/y_misc.c": 10,
  "src/comuSasoi.c": 1,
  "src/datCalendar.c": 1,
  "src/frFontRaster.c": 1,
  "src/frTagTable.c": 5,
- "src/h_dbprt.c": 1,
- "src/h_pad.c": 1,
  "src/h_sfdply.c": 1,
  "src/h_sndcom.c": 2,
- "src/itfMesManager.c": 4
+ "src/itfMesManager.c": 2,
+ "src/itfPanel.c": 2
 }

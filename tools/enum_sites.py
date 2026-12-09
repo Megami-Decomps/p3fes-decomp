@@ -458,7 +458,7 @@ rule("fldmajor-call", "call", "fldmajor", "parameter named `majorId` of the fiel
 
 rule("aicond-index", "index", "aicond",
      "gBtlAiConditionTable[kind]: the table is indexed by the condition kind, and the retail table names every record "
-     "(include/Battle/btlAICommand.h, 0x006971b0)", names=["gBtlAiConditionTable"])
+     "(include/Battle/btlAIScript.h, 0x006971b0)", names=["gBtlAiConditionTable"])
 
 rule("aipick-index", "index", "aipick",
      "gBtlAiPickTable[kind]: the table is indexed by the pick kind (the packed action word's top byte), and the retail table "
@@ -680,12 +680,12 @@ rule("comukind-cmp", "cmp", "comukind",
      "ComuSasoiCandidate::kind (`record->kind`) in comuEventExecStep: the switches over the eight kinds of event body",
      names=["kind"], recv=r"record->$", files=r"^src/comuEventExec\.c$")
 rule("comukind-switch", "cmp", "comukind", "FUN_003be2a0's `switch (kind)`: builds the record of each kind (prompts from copy0 / copy1 / the record table / promptsKind3..6 / the invitation)",
-     names=["kind"], files=r"^src/Scene/mt_sceneFunc\.c$", func="FUN_003be2a0")
+     names=["kind"], files=r"^src/comuFunction\.c$", func="FUN_003be2a0")
 rule("comukind-ret", "ret", "comukind",
      "FUN_003bded0 returns the kind of the link's next event: 5 at rank 10, 4 broken, 3 reversed / pending, 2 a rank-up with a ready record, 1 a rank-up, 0 otherwise",
-     files=r"^src/Scene/mt_sceneFunc\.c$", func="FUN_003bded0")
+     files=r"^src/comuFunction\.c$", func="FUN_003bded0")
 rule("comukind-assign", "assign", "comukind", "FUN_003be8e0's ladder (the same decision) stores the kind it passes to FUN_003be2a0",
-     names=["kind"], files=r"^src/Scene/mt_sceneFunc\.c$", func="FUN_003be8e0")
+     names=["kind"], files=r"^src/comuFunction\.c$", func="FUN_003be8e0")
 rule("comukind-call", "call", "comukind", "FUN_003be2a0(advance, choice, comuId, kind, record): the invitation builders pass 7",
      calls=[("FUN_003be2a0", 3)], files=r"^src/comuSasoi\.c$")
 rule("comustate-cmp", "cmp", "comustate", "ComuSasoiCandidate::state in comuEventExecStep (the switch and the `state == 2` test)",

@@ -348,7 +348,7 @@ decompilation from the binary, see [vendor-code.md](vendor-code.md).)
 
 `python tools/link_report.py` prints the current picture from `build/elig/*.json` and `build/plan.json`:
 how many units link, which do not and why, and every demoted function with its reason (the field guide
-above says what each reason means and what fixes it). All 251 candidate units link. Of the matched
+above says what each reason means and what fixes it). All 256 candidate units link (251 before the boundary-1 cuts: `nmlist.c`, `fclCombineEffect.c`, `comuFunction.c`, `itfPanel.c` and `eff_after.c` became units of their own). Of the matched
 functions, 3 are demoted (linked from retail). What is left out of the image:
 
 - **demoted matched functions** (3): `uty_tmr` (a bogus callee name; one) and `rwplcore.c`

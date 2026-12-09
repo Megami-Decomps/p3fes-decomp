@@ -14,6 +14,11 @@ typedef struct PanelTileVertex
     f32 v;                  // 0x20
 } PanelTileVertex;
 
+enum PanelTileMeshFlag
+{
+    PANEL_TILE_MESH_TURNED = 1 // bit 0: the mesh is drawn turned 180 degrees about Y
+};
+
 typedef struct PanelTileMesh
 {
     s32 flags;                          // 0x000. Bit 0: drawn turned 180 degrees about Y (set by pscModelBuildTileVertices)
@@ -26,12 +31,14 @@ typedef struct PanelTileMesh
 typedef char PanelTileMesh_size_must_be_0x9a8[
     sizeof(PanelTileMesh) == 0x9a8 ? 1 : -1];
 
+void pscModelDrawIndexedMesh(PanelTileMesh* mesh, RwMatrix* transform);
+
 f32 func_0020c660(s32 value, s32 mode);
 void pscModelScreenPos(s32 unused, const f32* source, f32 scale, void* viewport);
 void pscPanelWriteVertexColors(void* work, const u8* color);
 void func_0020cd50(void* work, void* resource);
-void sflResSetSpritePosition(void* work, const f32* value);
-void sflResGetSpritePosition(const void* work, f32* value);
+void pscModelSetSpritePosition(void* work, const f32* value);
+void pscModelGetSpritePosition(const void* work, f32* value);
 
 void func_0020c400(void* unused, const f32* source, f32 scale, void* viewport);
 void pscPanelSetColor(void* work, const RwRGBA* color);

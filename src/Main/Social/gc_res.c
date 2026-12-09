@@ -816,15 +816,4 @@ void func_0021b4a0(void* resourceData)
 
 
 
-// FUN_0021b650
-void bseInit(BseSelectionWork* work)
-{
-    work->flags = 0;
-    gBseMainWork = work;
-}
 
-// FUN_0021b660
-void bseShutdown(void)
-{
-    gBseMainWork = NULL;
-}

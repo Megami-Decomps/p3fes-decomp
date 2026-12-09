@@ -68,7 +68,7 @@ typedef struct SflCardWork
     u32 scriptDuration;                 // 0x127b0
     u32 shuffleStep;                    // 0x127b4
     u32 shuffleTimer;                   // 0x127b8
-    u32 shuffleOrder[6];                // 0x127bc. Visiting order picked by bpTexShuffleNodes
+    u32 shuffleOrder[6];                // 0x127bc. Visiting order picked by sflCardShuffleNodes
     u8 globalPosPose[0x2c];             // 0x127d4
     GcPoseController globalRotPose;     // 0x12800
     u32 state;                          // 0x12870
@@ -86,16 +86,17 @@ typedef char SflCardWork_size_must_be_0x12c90[
     sizeof(SflCardWork) == 0x12c90 ? 1 : -1];
 
 extern SflCardWork *gSflCard; // 0x007ce354
+void sflCardInit(SflCardWork *work);
 void sflCardStartSelection(void);
 void sflCardStopSelection(void);
-void bpTexPrepareNodes(void);
+void sflCardPrepareNodes(void);
 void sflCardResetAllNodes(void);
 void sflCardStartShuffleSpin(void);
-void bpTexFinishNodeStreams(void);
-u32 bpTexIsReady(void);
-void bpTexBeginRender(void);
-SflCardNode *bpTexGetCurrentNode(void);
-void bpTexEndRender(void);
+void sflCardFinishNodeStreams(void);
+u32 sflCardIsReady(void);
+void sflCardBeginRender(void);
+SflCardNode *sflCardGetCurrentNode(void);
+void sflCardEndRender(void);
 void sflCardSetNodePos(u32 index, void *outPos);
 void sflCardShutdown(void);
 u32 sflCard002561c0(const SflCardNode *node);
@@ -119,9 +120,9 @@ u32 sflCard002592c0(void);
 void sflCardInitNodePose(SflCardNode *node);
 void sflCardExpandRootNode(SflCardNode *node);
 void sflCard00259190(SflCardNode *owner, SflCardNode **outNodes, s32 *outCount);
-void bpTexShuffleNodes(void);
-void bpTexApplyActions(void);
-void bpTexDumpNodes(void);
+void sflCardShuffleNodes(void);
+void sflCardApplyActions(void);
+void sflCardDumpNodes(void);
 void sflCard002584e0(u32 duration);
 
 #endif /* SFL_CARD_H */

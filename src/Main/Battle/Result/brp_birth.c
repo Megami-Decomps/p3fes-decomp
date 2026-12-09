@@ -533,13 +533,6 @@ u32 brpBirth0024b9e0(void)
 
 
 
-// FUN_0024BA30
-void brpRes0024ba30(BrpResWork* work)
-{
-    work->flags = 0;
-    work->loaded = 0;
-    gBrpResWork = work;
-}
 
 
 

@@ -17,7 +17,7 @@
 static BrHeroWork* sBrHero; // puGpffffb68c
 
 
-extern void* brPersonaGetPortraitFrame(u32 personaId);
+extern void* brHeroGetPortraitFrame(u32 personaId);
 
 
 // FUN_002626e0
@@ -186,7 +186,7 @@ void brHero00262790(void)
     func_0021eb80(&work->portraitBackdrop, rect);
     bpTexSetQuadDepth(&work->portraitBackdrop, 0);
     bpTexSetQuadColor(&work->portraitBackdrop, color);
-    value = brPersonaGetPortraitFrame(work->condition);
+    value = brHeroGetPortraitFrame(work->condition);
     bpTexSetQuadFrame(&work->portrait, value);
 
     if (work->flags & 2)
@@ -487,7 +487,7 @@ void brHero00263170(void)
     rect[2] = 353.0f;
     rect[3] = 42.0f;
     bpTexSetQuadRect(&work->portraitBackdrop, rect);
-    frame = brPersonaGetPortraitFrame(work->condition);
+    frame = brHeroGetPortraitFrame(work->condition);
     rect[0] = 216.0f;
     rect[1] = 255.0f;
     rect[2] = (f32)frame->width;
@@ -688,7 +688,7 @@ void brHeroDraw(void)
     (*setAtlasState)(rwRENDERSTATETEXTURERASTER, raster);
     RwIm2DRenderTriangle(work->spBar.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->spBar.vertices, 4, 0, 2, 3);
-    (*setAtlasState)(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(brPersonaGetPortraitFrame(work->condition)));
+    (*setAtlasState)(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(brHeroGetPortraitFrame(work->condition)));
     RwIm2DRenderTriangle(work->portrait.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->portrait.vertices, 4, 0, 2, 3);
     FUN_003b1360(work->name, 1, 0);
@@ -722,7 +722,7 @@ void brHeroDraw(void)
 
 
 // FUN_00264ca0
-void* brPersonaGetPortraitFrame(u32 personaId)
+void* brHeroGetPortraitFrame(u32 personaId)
 {
     void* texture;
     s32 resource;

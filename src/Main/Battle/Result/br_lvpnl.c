@@ -43,6 +43,18 @@ enum
 
 
 
+// FUN_00275A70
+void brLvpnlInit(BrLvpnlWork *work)
+{
+    work->flags = 0;
+    gBrLvpnlWork = work;
+}
+// FUN_00275A80
+void func_00275a80(void)
+{
+    gBrLvpnlWork = NULL;
+}
+
 // FUN_00275a90
 void func_00275a90(void)
 {
@@ -342,18 +354,7 @@ void brLvpnlEnableDrawing(void)
     gBrLvpnlWork->flags &= ~BR_LVPNL_FLAG_DRAW_DISABLED;
 }
 
-// FUN_00276910
-void func_00276910(BrpPersonaWork *work)
-{
-    work->flags = 0;
-    gBrpPersonaWork = work;
-}
 
-// FUN_00276920
-void func_00276920(void)
-{
-    gBrpPersonaWork = NULL;
-}
 
 
 

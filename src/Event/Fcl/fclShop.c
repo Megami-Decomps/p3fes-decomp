@@ -1495,6 +1495,973 @@ extern const NmNodeDesc sFclShopBgNodeDesc;
 
 
 
+// FUN_003E0700
+void fclShopStart(s32 mode)
+{
+    u32 arg = (u32)mode;
+
+    switch (mode) {
+    case 0:
+    case 1:
+    case 2:
+    case 4:
+        adminiChangeSeq(7, &arg, 4, 0);
+        break;
+    default:
+        fclShopCreateTasks(mode);
+        break;
+    }
+}
+
+// FUN_003E0780
+void fclShopCreateTasks(u32 mode)
+{
+    FclShopMain* main;
+    KwlnTask* task;
+
+    fclShopCreateContext(mode);
+    main = FUN_003c5460(gFclShopContext);
+    task = kwlnTaskCreate(NULL, fclShopTaskName, 10, fclShopUpdateTask, NULL, NULL);
+    main->task = task;
+    task = kwlnTaskCreate(task, "fclShopDraw", 0x18b6, fclShopUpdateDrawTask, NULL, NULL);
+    kwlnTaskCreate(task, "fclShopDraw2", 0x106f, fclShopUpdateDraw2Task, NULL, NULL);
+}
+
+// FUN_003E0830
+void* fclShopUpdateTask(KwlnTask *task)
+{
+    if (fclShopUpdateContext() != 0) {
+        return KWLNTASK_STOP;
+    }
+    return 0;
+}
+
+// FUN_003E0870
+void* fclShopUpdateDrawTask(KwlnTask *task)
+{
+    FclShopMain* main = (FclShopMain*)FUN_003c5460(gFclShopContext);
+
+    fclShopDrawContext();
+    main->flags |= 0x20;
+    fclPanelStreamForEach(main->result, fclShopDrawScreenPanel, 0);
+    main->flags &= 0xffffffdf;
+    return 0;
+}
+
+// FUN_003E08E0
+void* fclShopUpdateDraw2Task(KwlnTask *task)
+{
+    FclShopMain* main = (FclShopMain*)FUN_003c5460(gFclShopContext);
+
+    fclPanelStreamForEach(main->result, fclShopDrawScreenPanel, 0);
+    return 0;
+}
+
+// FUN_003E0920
+
+
+u32 FUN_003e0920(void)
+
+
+
+{
+
+  return fclShopIsActive();
+
+}
+
+// FUN_003E0940
+NmContext *fclShopGetContext(void)
+{
+    return gFclShopContext;
+
+}
+
+/* measured: default nd 16 -> nd 0 with opt_common_subs off. */
+#pragma push
+#pragma opt_common_subs off
+// FUN_003E0950
+void fclShopCreateContext(s32 mode)
+{
+    FclShopMain* main;
+
+    if (gFclShopContext != 0) {
+        return;
+    }
+    gFclShopContext = FUN_003c5180(fclShopUpdateSequence, 0x9c);
+    main = (FclShopMain*)FUN_003c5460(gFclShopContext);
+    main->mode = mode;
+    main->result = fclPanelStreamCreate(main);
+    main->state = 1;
+    printf("[%s:%d]", "fclShop.c", 0x1a9);
+    printf("SHOP TYPE%d\n", mode);
+    H_Dbprt_FmtLog("SHOP TYPE%d\n", mode);
+}
+#pragma pop
+#pragma opt_common_subs reset
+
+/* opt_loop_invariants on hoists the request-slot base, giving retail's base + i*8 + 0x60 order; measured: off nd58 -> on nd0. */
+#pragma opt_loop_invariants on
+/* Releases a shop's scene, message handles, CDVD requests and panel stream. */
+// FUN_003E0A10
+void fclShopReleaseResources(NmContext* ctx)
+{
+    FclShopMain* main;
+    s32 i;
+
+    main = (FclShopMain*)FUN_003c5460(ctx);
+    if (datGetFlag(0x121f) == 1) {
+        datSetFlag(FLG_HIDE_DATE_HUD, 0);
+    }
+    fclSpritePackDestroy();
+    switch (main->mode) {
+    case 0:
+    case 1:
+    case 2:
+    case 4:
+        MT_Scene_Destroy();
+        break;
+    case 8:
+        nmMesWindowReleaseHandle(8);
+        nmMesWindowReleaseHandle(9);
+        break;
+    }
+    FUN_003c77a0();
+    if (main->cdvdHandle != 0) {
+        H_Cdvd_Destroy(main->cdvdHandle);
+        main->cdvdHandle = 0;
+    } else {
+        for (i = 0; i < 2; i++) {
+            if (main->messageFiles[i].handle != 0) {
+                H_Cdvd_Destroy(main->messageFiles[i].handle);
+                main->messageFiles[i].handle = 0;
+                main->messageFiles[i].data = NULL;
+            }
+        }
+    }
+    fclPanelStreamDestroy(main->result);
+}
+#pragma opt_loop_invariants reset
+
+
+
+// FUN_003E0B70
+void fclShopDestroy(void)
+{
+    if (gFclShopContext != 0) {
+        fclShopReleaseResources(gFclShopContext);
+        FUN_003c5220(gFclShopContext);
+    }
+    gFclShopContext = 0;
+}
+
+// FUN_003E0BB0
+
+
+u32 fclShopIsActive(void)
+
+
+
+{
+
+  return gFclShopContext != 0;
+
+}
+
+// FUN_003E0BC0
+u32 fclShopUpdateContext(void)
+{
+    if (FUN_003c5490(gFclShopContext) != 0) {
+        fclShopReleaseResources(gFclShopContext);
+        FUN_003c5220(gFclShopContext);
+        gFclShopContext = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* The sentinel retains the node's current value for that axis. */
+#define FCL_KEEP_AXIS (-32768)
+#define FCL_SHOP_SLIDE_PAIR \
+    {{value, 0, 200, 0, 0, 0, 0, 0, 0, 255, delay, 10}, \
+     {value, 0, 0, 0, -30, 0, 0, 0, FCL_KEEP_AXIS, 0, delay, 4}}
+
+/* 006A6B20: start/end motions for the 18 result slots. The local slot ID and
+ * delay vary by command; the rest of each preset comes from the same table. */
+#define FCL_SHOP_MOTION_TABLE \
+    { \
+        {{value, 0, 0, 0, 0, 0, 0, 0, 0, 255, delay, 10}, \
+         {value, 0, 0, 0, 0, 0, 0, 0, FCL_KEEP_AXIS, 0, delay, 10}}, \
+        {{value, 0, 32, 0, 0, 0, 0, 0, 0, 255, delay, 10}, \
+         {value, 0, 0, 0, 0, 0, 0, 0, FCL_KEEP_AXIS, 0, delay, 5}}, \
+        {{value, 0, 300, 0, 0, 0, 0, 0, 0, 255, delay, 10}, \
+         {value, 0, 0, 0, 100, 0, 0, 0, FCL_KEEP_AXIS, 0, delay, 5}}, \
+        {{value, 0, 300, 0, 0, 0, 0, 0, 0, 255, delay, 10}, \
+         {value, 0, 0, 0, 100, 0, 0, 0, FCL_KEEP_AXIS, 0, delay, 5}}, \
+        FCL_SHOP_SLIDE_PAIR, \
+        FCL_SHOP_SLIDE_PAIR, \
+        FCL_SHOP_SLIDE_PAIR, \
+        FCL_SHOP_SLIDE_PAIR, \
+        FCL_SHOP_SLIDE_PAIR, \
+        FCL_SHOP_SLIDE_PAIR, \
+        FCL_SHOP_SLIDE_PAIR, \
+        FCL_SHOP_SLIDE_PAIR, \
+        FCL_SHOP_SLIDE_PAIR, \
+        FCL_SHOP_SLIDE_PAIR, \
+        FCL_SHOP_SLIDE_PAIR, \
+        FCL_SHOP_SLIDE_PAIR, \
+        FCL_SHOP_SLIDE_PAIR, \
+        {{value, 1040, 0, 0, 0, 0, 0, 0, 0, 255, delay, 10}, \
+         {value, 0, 0, 0, 0, 0, 0, 0, FCL_KEEP_AXIS, 0, delay, 10}}, \
+    }
+
+#define FCL_SHOP_READ_MOTION(ID, SIDE, DELAY, MOTION) \
+    FclPanelStream *stream = shop->result; \
+    s16 delay = (DELAY); \
+    s32 value = (ID); \
+    FclShopResultPresets presets = FCL_SHOP_MOTION_TABLE; \
+    memcpy(&(MOTION), &presets[(ID)][(SIDE)], sizeof(MOTION))
+
+#define FCL_SHOP_APPLY_MOTION(ID, SIDE, DELAY, MOTION) \
+    do { \
+        FCL_SHOP_READ_MOTION(ID, SIDE, DELAY, MOTION); \
+        fclPanelStreamApplyRecord(fclPanelStreamStartPanel(stream, (ID), (MOTION).extraSize), &(MOTION)); \
+    } while (0)
+
+/* Starts the enter (phase 0) or exit (phase 1) motion of one of the shop screen's 18 panel groups from the 18 x 2
+ * preset table. */
+// FUN_003E0C20
+void fclShopPlayScreenPanel(FclShopMain *shop, u32 panel, u32 phase)
+{
+    /* Selected records stay live for the node update, independently of the
+     * full local preset table in each phase arm. */
+    FclPanelMotion motion0Start, motion0End;
+    FclPanelMotion motion1Start, motion1End;
+    FclPanelMotion motion2Start, motion2End, motion2EndNow;
+    FclPanelMotion motion3Start, motion3End, motion3EndNow;
+    FclPanelMotion motion4Start, motion4End;
+    FclPanelMotion motion5Start, motion5End;
+    FclPanelMotion motion6Start, motion6End;
+    FclPanelMotion motion7Start, motion7End;
+    FclPanelMotion motion8Start, motion8End;
+    FclPanelMotion motion9Start, motion9End;
+    FclPanelMotion motion10Start, motion10End;
+    FclPanelMotion motion11Start, motion11End;
+    FclPanelMotion motion12Start, motion12End;
+    FclPanelMotion motion13Start, motion13End;
+    FclPanelMotion motion14Start, motion14End;
+    FclPanelMotion motion15Start, motion15End;
+    FclPanelMotion motion16Start, motion16End;
+    FclPanelMotion motion17Start, motion17End;
+
+    switch (panel) {
+    case 0:
+        if (shop->mode == 3) {
+            return;
+        }
+        if (phase == 0) {
+            FclPanelNode *node;
+            FCL_SHOP_READ_MOTION(0, 0, 0, motion0Start);
+            node = fclPanelStreamStartPanel(stream, 0, motion0Start.extraSize);
+            nmListUnlinkNode(&stream->list->list, node->link);
+            nmListInsertAfter(&stream->list->list, NULL, node->link);
+            fclPanelStreamApplyRecord(node, &motion0Start);
+            return;
+        }
+        if (phase == 1) {
+            FclPanelNode *node;
+            FCL_SHOP_READ_MOTION(0, 1, 0, motion0End);
+            node = fclPanelStreamStartPanel(stream, 0, motion0End.extraSize);
+            nmListUnlinkNode(&stream->list->list, node->link);
+            nmListInsertAfter(&stream->list->list, NULL, node->link);
+            fclPanelStreamApplyRecord(node, &motion0End);
+            return;
+        }
+        break;
+    case 1:
+        if (phase == 0) {
+            FCL_SHOP_APPLY_MOTION(1, 0, 0, motion1Start);
+            return;
+        }
+        if (phase == 1) {
+            FCL_SHOP_APPLY_MOTION(1, 1, 0, motion1End);
+            return;
+        }
+        break;
+    case 2:
+        if (phase == 0) {
+            FCL_SHOP_APPLY_MOTION(2, 0, 0, motion2Start);
+            return;
+        }
+        if (phase == 1) {
+            FCL_SHOP_APPLY_MOTION(2, 1, 30, motion2End);
+            return;
+        }
+        if (phase == 2) {
+            FCL_SHOP_APPLY_MOTION(2, 1, 0, motion2EndNow);
+            return;
+        }
+        break;
+    case 3:
+        if (phase == 0) {
+            FCL_SHOP_APPLY_MOTION(3, 0, 0, motion3Start);
+            return;
+        }
+        if (phase == 1) {
+            FCL_SHOP_APPLY_MOTION(3, 1, 30, motion3End);
+            return;
+        }
+        if (phase == 2) {
+            FCL_SHOP_APPLY_MOTION(3, 1, 0, motion3EndNow);
+            return;
+        }
+        break;
+    case 4:
+        if (phase == 0) {
+            FCL_SHOP_APPLY_MOTION(4, 0, 0, motion4Start);
+            return;
+        }
+        if (phase == 1) {
+            FCL_SHOP_APPLY_MOTION(4, 1, 0, motion4End);
+            return;
+        }
+        break;
+    case 5:
+        if (phase == 0) {
+            FCL_SHOP_APPLY_MOTION(5, 0, 0, motion5Start);
+            return;
+        }
+        if (phase == 1) {
+            FCL_SHOP_APPLY_MOTION(5, 1, 0, motion5End);
+            return;
+        }
+        break;
+    case 6:
+        if (phase == 0) {
+            FCL_SHOP_APPLY_MOTION(6, 0, 0, motion6Start);
+            return;
+        }
+        if (phase == 1) {
+            FCL_SHOP_APPLY_MOTION(6, 1, 0, motion6End);
+            return;
+        }
+        break;
+    case 7:
+        if (phase == 0) {
+            FCL_SHOP_APPLY_MOTION(7, 0, 0, motion7Start);
+            return;
+        }
+        if (phase == 1) {
+            FCL_SHOP_APPLY_MOTION(7, 1, 0, motion7End);
+            return;
+        }
+        break;
+    case 8:
+        if (phase == 0) {
+            FCL_SHOP_APPLY_MOTION(8, 0, 0, motion8Start);
+            return;
+        }
+        if (phase == 1) {
+            FCL_SHOP_APPLY_MOTION(8, 1, 0, motion8End);
+            return;
+        }
+        break;
+    case 9:
+        if (phase == 0) {
+            FCL_SHOP_APPLY_MOTION(9, 0, 0, motion9Start);
+            return;
+        }
+        if (phase == 1) {
+            FCL_SHOP_APPLY_MOTION(9, 1, 0, motion9End);
+            return;
+        }
+        break;
+    case 10:
+        if (phase == 0) {
+            FCL_SHOP_APPLY_MOTION(10, 0, 0, motion10Start);
+            return;
+        }
+        if (phase == 1) {
+            FCL_SHOP_APPLY_MOTION(10, 1, 0, motion10End);
+            return;
+        }
+        break;
+    case 11:
+        if (phase == 0) {
+            FCL_SHOP_APPLY_MOTION(11, 0, 0, motion11Start);
+            return;
+        }
+        if (phase == 1) {
+            FCL_SHOP_APPLY_MOTION(11, 1, 0, motion11End);
+            return;
+        }
+        break;
+    case 12:
+        if (phase == 0) {
+            FCL_SHOP_APPLY_MOTION(12, 0, 0, motion12Start);
+            return;
+        }
+        if (phase == 1) {
+            FCL_SHOP_APPLY_MOTION(12, 1, 0, motion12End);
+            return;
+        }
+        break;
+    case 13:
+        if (phase == 0) {
+            FCL_SHOP_APPLY_MOTION(13, 0, 0, motion13Start);
+            return;
+        }
+        if (phase == 1) {
+            FCL_SHOP_APPLY_MOTION(13, 1, 0, motion13End);
+            return;
+        }
+        break;
+    case 14:
+        if (phase == 0) {
+            FCL_SHOP_APPLY_MOTION(14, 0, 0, motion14Start);
+            return;
+        }
+        if (phase == 1) {
+            FCL_SHOP_APPLY_MOTION(14, 1, 0, motion14End);
+            return;
+        }
+        break;
+    case 15:
+        if (phase == 0) {
+            FCL_SHOP_APPLY_MOTION(15, 0, 0, motion15Start);
+            return;
+        }
+        if (phase == 1) {
+            FCL_SHOP_APPLY_MOTION(15, 1, 0, motion15End);
+            return;
+        }
+        break;
+    case 16:
+        if (phase == 0) {
+            FCL_SHOP_APPLY_MOTION(16, 0, 0, motion16Start);
+            return;
+        }
+        if (phase == 1) {
+            FCL_SHOP_APPLY_MOTION(16, 1, 0, motion16End);
+            return;
+        }
+        break;
+    case 17:
+        if (phase == 0) {
+            FCL_SHOP_APPLY_MOTION(17, 0, 0, motion17Start);
+            return;
+        }
+        if (phase == 1) {
+            FCL_SHOP_APPLY_MOTION(17, 1, 0, motion17End);
+            return;
+        }
+        if (phase == 3) {
+            FclPanelNode *node = fclPanelStreamFind(shop->result, 17);
+            ((FclNodeValueStorage *)node->value_storage)->values[0] |= 2;
+            return;
+        }
+        if (phase == 4) {
+            FclPanelNode *node = fclPanelStreamFind(shop->result, 17);
+            ((FclNodeValueStorage *)node->value_storage)->values[0] &= ~2;
+        }
+        break;
+    }
+}
+
+
+
+
+#undef FCL_SHOP_APPLY_MOTION
+#undef FCL_SHOP_READ_MOTION
+#undef FCL_SHOP_MOTION_TABLE
+#undef FCL_SHOP_SLIDE_PAIR
+#undef FCL_KEEP_AXIS
+
+/* auto-extern (generated) */
+typedef unsigned int ShopU128 __attribute__((mode(TI)));
+
+
+/* FUSION_EXACT_PROTOS */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* FUSION_GLOBALS */
+u32 LAB_003e7330[];
+u32 LAB_003e789c[];
+u32 LAB_003e8b7c[];
+u32 LAB_003ec618[];
+
+
+/* Particle `index` of a set, written at every use: FUN_003e5b00 re-forms set + index * 16 at the start of each store group
+ * (retail recomputes it after the RpRandom calls; a slot pointer local holds it once with the array offset folded in, 27 edit
+ * instructions), FUN_003e6130 takes its loop pointer from it. */
+static inline FclParticle *fclParticleAt(FclParticleSet *set, s32 index)
+{
+    return &set->particle[index];
+}
+
+/* Spawns drifting sprite particles into a particle set. */
+// FUN_003E5B00
+void FUN_003e5b00(FclParticleSet* set, u32 source, char direction, int count, int magnitude)
+{
+    u32 random;
+    s32 index;
+    s32 created;
+    s32 negativeDirection;
+
+    created = 0;
+    index = 0;
+    negativeDirection = -direction;
+    while (index < 64) {
+        if (fclParticleAt(set, index)->timer == 0) {
+            fclParticleAt(set, index)->source = source;
+            if (source != 0) {
+                random = RpRandom();
+                fclParticleAt(set, index)->timer = (u16)(((random % 0xffff) * 20) / 0xffff + 30);
+            } else {
+                random = RpRandom();
+                fclParticleAt(set, index)->timer = (u16)(((random % 0xffff) * 10) / 0xffff + 20);
+            }
+            random = RpRandom();
+            fclParticleAt(set, index)->delay = (u8)((magnitude * (random % 0xffff)) / 0xffff);
+            if ((set->flags & 2) != 0) {
+                fclParticleAt(set, index)->direction =
+                    (s8)(negativeDirection + (((RpRandom() % 0xffff) * 5) / 0xffff));
+                random = RpRandom();
+                fclParticleAt(set, index)->x = (s16)(0x294 - ((random % 0xffff) * 10) / 0xffff);
+                random = RpRandom();
+                fclParticleAt(set, index)->y = (s16)(((random % 0xffff) * 400) / 0xffff - 100);
+            } else {
+                fclParticleAt(set, index)->direction =
+                    (s8)(direction + (((RpRandom() % 0xffff) * 5) / 0xffff));
+                random = RpRandom();
+                fclParticleAt(set, index)->x = (s16)(((random % 0xffff) * 10) / 0xffff - 20);
+                random = RpRandom();
+                fclParticleAt(set, index)->y = (s16)(((random % 0xffff) * 400) / 0xffff - 100);
+            }
+            fclParticleAt(set, index)->alpha = 0xff;
+            fclParticleAt(set, index)->spin = 0;
+            random = RpRandom();
+            fclParticleAt(set, index)->angle = (s16)(((random % 0xffff) * 360) / 0xffff);
+            created++;
+            set->count++;
+            if (created >= count) {
+                return;
+            }
+        }
+        index++;
+    }
+}
+
+/* Steps and draws one drifting particle sprite of the shop backdrop. */
+// FUN_003E5E20
+void FUN_003e5e20(FclParticleSet* set, FclParticle* particle)
+{
+    s16 step;
+
+    if (particle->delay > 0) {
+        particle->delay--;
+    } else {
+        step = (s32)(0.25f * (f32)(particle->spin + particle->direction));
+        particle->x += step;
+        particle->y += (particle->direction & 1) * 2 + 2;
+        particle->spin--;
+        if (particle->spin < 1) {
+            particle->spin = (s8)((((u32)RpRandom() % 0xffffU) * 10U) / 0xffffU);
+        }
+        particle->angle = (s16)((f32)particle->angle + (1.0f + (f32)particle->spin / 5.0f));
+        if (particle->angle < 0) {
+            particle->angle += 0x168;
+        }
+        if (particle->angle > 0x168) {
+            particle->angle -= 0x168;
+        }
+        if (particle->timer < 0x19) {
+            particle->alpha = (u8)((f32)(set->alpha * particle->timer) / 25.0f);
+        } else {
+            particle->alpha = set->alpha;
+        }
+        if (particle->alpha != 0) {
+            fclDrawPackSpriteEx(particle->x, particle->y, 0.0f, (u8)(0.15f * (f32)particle->alpha),
+                         0xf7, 0, 0, 0, (f32)particle->angle, 1.0f, 1.0f);
+        }
+        particle->timer--;
+        if (particle->timer == 0) {
+            set->count--;
+        }
+    }
+}
+
+/* Per-frame spawn and update of the shop backdrop's particle layer. */
+// FUN_003E6130
+void FUN_003e6130(FclParticleDraw* draw)
+{
+    FclParticleSet* set;
+    FclShopMain* context;
+    FclParticle* particle;
+    u32 random;
+    s32 scale;
+    u32 expected;
+    s32 i;
+
+    context = (FclShopMain*)FUN_003c5460(gFclShopContext);
+    set = draw->set;
+    expected = 0;
+    if (set->interval == 0) {
+        random = RpRandom();
+        set->interval = (random % 0xffff * 60) / 0xffff + 10;
+    }
+    set->alpha = draw->alpha;
+    set->frame = set->frame + 1;
+    if (set->frame >= set->interval) {
+        set->frame = 0;
+        random = RpRandom();
+        set->interval = (random % 0xffff * 60) / 0xffff + 10;
+        scale = 5;
+        if (set->interval >= 50) {
+            random = RpRandom();
+            set->spawnDirection = (random % 0xffff * 15) / 0xffff + 15;
+        } else {
+            random = RpRandom();
+            set->spawnDirection = (random % 0xffff * 15) / 0xffff + 10;
+        }
+        if (set->spawnDirection >= 25) {
+            scale = 30;
+        }
+        FUN_003e5b00(set, 0, set->spawnDirection, (s32)(gUnk_007cadd0 * (f32)scale), 0x28);
+        if (set->spawnDirection == 28) {
+            FUN_003e5b00(set, 1, (s8)((f32)set->spawnDirection * 0.5f), scale, 0x28);
+        } else {
+            FUN_003e5b00(set, 1, (s8)((f32)set->spawnDirection * 0.5f),
+                         (s32)(0.3f * (f32)scale), 0x28);
+        }
+    }
+    if ((context->flags & 0x20) != 0) {
+        expected = 1;
+    }
+    for (i = 0; i < 0x40; i++) {
+        particle = fclParticleAt(set, i);
+        if (particle->timer > 0 && particle->source == expected) {
+            FUN_003e5e20(set, particle);
+        }
+    }
+}
+
+typedef struct FclShopButtonGroup {
+    s32 *sprites;
+    s32 count;
+} FclShopButtonGroup;
+
+static char sFclShopBackdropNumber[4] = "%d";
+
+/* Draws one panel of the shop screen: backdrop, money, button hints for the shop type, particles. */
+// FUN_003E6400
+void fclShopDrawScreenPanel(FclPanelStream* unused, void* payload, void* context)
+{
+    FclParticleDraw * panel = payload;
+    FclShopMain *shop = FUN_003c5460(gFclShopContext);
+    s32 weaponButtons[3] = { 31, 32, 33 };
+    s32 armorButtons[3] = { 31, 32, 33 };
+    s32 accessoryButtons[3] = { 35, 36, 37 };
+    s32 tradeButtons[2] = { 20, 21 };
+    s32 defaultButtons[3] = { 87, 88, 89 };
+    s32 alternateButtons[6] = { 30, 31, 109, 110, 32, 33 };
+    /* The per-shop counts come with the button lists. */
+    FclShopButtonGroup buttons[9] = {
+        { NULL, 3 }, { NULL, 3 }, { NULL, 3 }, { NULL, 2 }, { NULL, 3 },
+        { NULL, 3 }, { NULL, 3 }, { NULL, 3 }, { NULL, 6 }
+    };
+    s32 x;
+    s32 y;
+    s32 alpha;
+
+    buttons[0].sprites = weaponButtons;
+    buttons[1].sprites = armorButtons;
+    buttons[2].sprites = accessoryButtons;
+    buttons[3].sprites = tradeButtons;
+    buttons[4].sprites = defaultButtons;
+    buttons[5].sprites = defaultButtons;
+    buttons[6].sprites = defaultButtons;
+    buttons[7].sprites = defaultButtons;
+    buttons[8].sprites = alternateButtons;
+    x = panel->x;
+    y = panel->y;
+    alpha = panel->alpha;
+    switch (panel->mode) {
+    case 0:
+        if ((shop->flags & 0x20) == 0) {
+            FclShopMain *owner = FUN_003c5460(gFclShopContext);
+            if (owner->mode != 8) {
+                fclDrawPackSpriteEx(x, y, 100.0f, (u8)(s16)alpha, 2, 0, 0, 0, 0.0f, 5.0f, 3.5f);
+            } else {
+                f32 zoom = 2.5f;
+                fclDrawPackSpriteEx(x, y, 100.0f, (u8)(s16)alpha, 0x9c, 0, 0, 0, 0.0f, zoom, zoom);
+            }
+        }
+        break;
+    case 1:
+        if ((shop->flags & 0x20) == 0) {
+            fclDrawPackSprite(x, y, 0.0f, (u8)alpha, 0xa6, 0);
+        }
+        break;
+    case 2:
+        if ((shop->flags & 0x20) != 0) {
+            s64 opacity = (s16)alpha;
+            char money[32];
+            fclDrawPackSprite(x, y, 0.0f, (u8)opacity, 0x6f, 0);
+            fclDrawPackSprite(x, y, 0.0f, (u8)opacity, 0x70, 0);
+            fclDrawPackSprite(x, y, 0.0f, (u8)opacity, 0x71, 0);
+            sprintf(money, sFclShopBackdropNumber, FUN_003eed50());
+            fclDrawNumber(x + 0x24f, y + 0x19, 0.0f, (u8)opacity, 3, money, 9);
+        }
+        break;
+    case 3:
+        if ((shop->flags & 0x20) != 0) {
+            s64 opacity = (s16)alpha;
+            char money[32];
+            fclDrawPackSprite(x, y, 0.0f, (u8)opacity, 0x72, 0);
+            fclDrawPackSprite(x, y, 0.0f, (u8)opacity, 0x73, 0);
+            fclDrawPackSprite(x, y, 0.0f, (u8)opacity, 0x74, 0);
+            fclDrawPackSprite(x, y - 1, 0.0f, (u8)opacity, 0x70, 0);
+            fclDrawPackSprite(x, y - 1, 0.0f, (u8)opacity, 0x71, 0);
+            sprintf(money, sFclShopBackdropNumber, FUN_003eed50());
+            fclDrawNumber(x + 0x24f, y + 0x18, 0.0f, (u8)opacity, 3, money, 9);
+        }
+        break;
+    case 4:
+    case 6:
+    case 7:
+    case 11:
+        if ((shop->flags & 0x20) != 0) {
+            s32 *sprites = buttons[fclShopGetMode()].sprites;
+            fclDrawPackSprite(x + 0x1ef, y + 0x199, 0.0f, (u8)alpha, sprites[0], 0);
+            fclDrawPackSprite(x + 0x233, y + 0x199, 0.0f, (u8)alpha, sprites[1], 0);
+        }
+        break;
+    case 5:
+        if ((shop->flags & 0x20) != 0) {
+            s32 *sprites = buttons[fclShopGetMode()].sprites;
+            u32 mode = fclShopGetMode();
+            switch (mode) {
+            case 0:
+            case 1:
+                fclDrawPackSprite(x + 0x156, y + 0x199, 0.0f, (u8)alpha, sprites[2], 0);
+                fclDrawPackSprite(x + 0x1ef, y + 0x199, 0.0f, (u8)alpha, sprites[0], 0);
+                fclDrawPackSprite(x + 0x233, y + 0x199, 0.0f, (u8)alpha, sprites[1], 0);
+                break;
+            default:
+                fclDrawPackSprite(x + 0x1ef, y + 0x199, 0.0f, (u8)alpha, sprites[0], 0);
+                fclDrawPackSprite(x + 0x233, y + 0x199, 0.0f, (u8)alpha, sprites[1], 0);
+            }
+        }
+        break;
+    case 8:
+        if ((shop->flags & 0x20) != 0) {
+            s32 *sprites = buttons[fclShopGetMode()].sprites;
+            fclDrawPackSprite(x + 0x192, y + 0x199, 0.0f, (u8)alpha, sprites[2], 0);
+            fclDrawPackSprite(x + 0x233, y + 0x199, 0.0f, (u8)alpha, sprites[1], 0);
+        }
+        break;
+    case 9:
+        if ((shop->flags & 0x20) != 0) {
+            s32 *sprites = buttons[fclShopGetMode()].sprites;
+            fclDrawPackSprite(x + 0x1f2, y + 0x184, 0.0f, (u8)alpha, sprites[2], 0);
+            fclDrawPackSprite(x + 0x1ef, y + 0x199, 0.0f, (u8)alpha, sprites[0], 0);
+            fclDrawPackSprite(x + 0x233, y + 0x199, 0.0f, (u8)alpha, sprites[1], 0);
+        }
+        break;
+    case 10:
+        if ((shop->flags & 0x20) != 0) {
+            fclDrawPackSprite(x + 0x233, y + 0x199, 0.0f, (u8)alpha, buttons[fclShopGetMode()].sprites[1], 0);
+        }
+        break;
+    case 12:
+        if ((shop->flags & 0x20) != 0) {
+            s32 *sprites = buttons[fclShopGetMode()].sprites;
+            fclDrawPackSprite(x + 0x1ef, y + 0x199, 0.0f, (u8)alpha, sprites[0], 0);
+            fclDrawPackSprite(x + 0x233, y + 0x199, 0.0f, (u8)alpha, sprites[1], 0);
+        }
+        break;
+    case 13:
+        if ((shop->flags & 0x20) != 0) {
+            s32 *sprites = buttons[fclShopGetMode()].sprites;
+            fclDrawPackSprite(x + 0x1ef, y + 0x199, 0.0f, (u8)alpha, sprites[4], 0);
+            fclDrawPackSprite(x + 0x233, y + 0x199, 0.0f, (u8)alpha, sprites[1], 0);
+        }
+        break;
+    case 14:
+        if ((shop->flags & 0x20) != 0) {
+            fclDrawPackSprite(x + 0x233, y + 0x199, 0.0f, (u8)alpha, buttons[fclShopGetMode()].sprites[1], 0);
+        }
+        break;
+    case 15:
+        if ((shop->flags & 0x20) != 0) {
+            s32 *sprites = buttons[fclShopGetMode()].sprites;
+            fclDrawPackSprite(x + 0x1ef, y + 0x199, 0.0f, (u8)alpha, sprites[0], 0);
+            fclDrawPackSprite(x + 0x233, y + 0x199, 0.0f, (u8)alpha, sprites[1], 0);
+        }
+        break;
+    case 16:
+        if ((shop->flags & 0x20) != 0) {
+            s32 *sprites = buttons[fclShopGetMode()].sprites;
+            fclDrawPackSprite(x + 0x1ef, y + 0x199, 0.0f, (u8)alpha, sprites[5], 0);
+            fclDrawPackSprite(x + 0x233, y + 0x199, 0.0f, (u8)alpha, sprites[1], 0);
+        }
+        break;
+    case 17:
+        FUN_003e6130(panel);
+        break;
+    }
+}
+#undef auStack_f0
+#undef auStack_d0
+#undef apuStack_b0
+#undef auStack_60
+#undef uStack_48
+#undef uStack_44
+#undef uStack_40
+#undef uStack_38
+#undef uStack_34
+#undef uStack_30
+#undef uStack_2c
+#undef uStack_28
+#undef uStack_20
+#undef uStack_1c
+#undef uStack_18
+#undef uStack_10
+#undef uStack_c
+#undef uStack_8
+
+// FUN_003E6D40
+
+
+u32 fclShopDrawContext(void)
+
+
+
+{
+
+  FUN_003c5760(gFclShopContext);
+
+  return 0;
+
+}
+
+// FUN_003E6D70
+u32 FUN_003e6d70(void)
+{
+    FclShopMain* main;
+
+    if (gFclShopContext != 0) {
+        main = (FclShopMain*)FUN_003c5460(gFclShopContext);
+        if ((main->flags & 4) != 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 // FUN_003E6DC0
 u32 fclShopGetMode(void)
 {

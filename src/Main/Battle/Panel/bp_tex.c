@@ -20,7 +20,7 @@
 
 extern f32 sinf(f32 value);
 extern f32 FUN_0052e6d8(f32 value);
-extern void bpTexCollectLeaves(void* node, void* values, s32* count);
+extern void sflCardCollectLeaves(void* node, void* values, s32* count);
 
 extern f32 func_0052ea18(f32 x, f32 y);
 extern f32 sqrtf(f32 value);
@@ -1134,12 +1134,12 @@ RwRaster* bpTexCreateTmxRaster(void* tmxMemory)
 
 
 
-/* W310/W357 measured bpTexBeginRender: optimization_level 1 nd85/288B -> nd0/320B. */
+/* W310/W357 measured sflCardBeginRender: optimization_level 1 nd85/288B -> nd0/320B. */
 
 
 
 
-/* W357 measured bpTexFindFreeNode: optimization_level 3 nd18/168B -> nd0/168B. */
+/* W357 measured sflCardFindFreeNode: optimization_level 3 nd18/168B -> nd0/168B. */
 
 
 /* Retail queueing performs its root census and action-record writes inline. */
@@ -1151,7 +1151,7 @@ RwRaster* bpTexCreateTmxRaster(void* tmxMemory)
 
 
 
-/* W357 debt: bpTexUpdateNode at honest -O2 is 2860B vs 2656B window
+/* W357 debt: sflCardUpdateNode at honest -O2 is 2860B vs 2656B window
  * (nd2145), 204B over. optimization_level 3 measures 2516B/2656
  * (nd1915) and preserves link layout; real repair needs retail frame
  * comparison, ordered helper call census, and the ABS_f32 stub sweep. */

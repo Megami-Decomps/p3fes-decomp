@@ -196,7 +196,7 @@ extern GcPoseManager* gGcPoseManager;    // 007ce340
  * GcPoseController (0x70), and the list/queue routines below serve both, so their parameter is the untyped controller pointer. The
  * position-only starters take the GcPosePositionController. */
 void gcPoseUnregister(void* node);
-void bpTut00251030(void* node);
+void gcPose00251030(void* node);
 void func_0024dc90(void* camera);
 void gcPose00250480(GcPosePositionController* pose);
 void gcPose00250500(GcPosePositionController* pose, RwV3d* acceleration, int frames);

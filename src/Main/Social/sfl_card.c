@@ -47,10 +47,10 @@ extern void func_0020a800(void*);
 extern void func_0020ab30(void*);
 extern void func_0020c590(void*, u16);
 extern void func_0020c5f0(void*, u32, u32);
-extern void func_0020d630(void*, const f32*);
-extern void func_0020d650(void*, const f32*);
-extern void func_0020d6c0(void*);
-extern void func_0020d710(void*);
+extern void pscModelSetSpriteScale(void*, const f32*);
+extern void pscModelSetSpritePosition(void*, const f32*);
+extern void pscModel0020d6c0(void*);
+extern void pscModel0020d710(void*);
 extern void* func_0020e710(u32);
 extern void gcPoseRegister(void*);
 extern void func_0024f210(void*, f32, u32, f32);
@@ -64,7 +64,7 @@ extern void func_00250be0(void*, u32, void*);
 extern void FUN_004bdde0(f32, RtQuat*, const f32*, u32);
 
 
-SflCardNode* bpTexFindFreeNode(void);
+SflCardNode* sflCardFindFreeNode(void);
 #include "Main/Battle/Panel/bp_tex.h"
 #include "Graphics/Model/mdlEffect.h"
 #include "rw/rwplcore.h"
@@ -83,10 +83,9 @@ extern void gcPoseGetPosition(void* state, void* value);
 extern void func_0024faf0(void* state, void* value);
 extern void func_0024fda0(void* value);
 extern void func_00250cf0(void* pose, void* target, f32 startAngle, f32 endAngle, s32 frames);
-extern void bpTexCollectLeaves(void* node, void* values, s32* count);
-extern void func_002564c0(void* node);
+extern void sflCardCollectLeaves(void* node, void* values, s32* count);
 extern void func_0020cc80(void* panel, u8* color);
-extern void func_0020d770(void* panel, f32 value);
+extern void pscModel0020d770(void* panel, f32 value);
 extern void func_0034fd70(void* effect, u32 value);
 extern f32 sinf(f32 value);
 extern f32 cosf(f32 value);
@@ -109,10 +108,34 @@ void sflScriptClearWork(void);
 void sflScriptDispatchCommands(void);
 void sflScriptAppendCommand(int param_1,const void* param_2);
 
-static inline SflCardNode* bpTexNodeNext(SflCardNode* node)
+static inline SflCardNode* sflCardNodeNext(SflCardNode* node)
 {
     return node->next;
 }
+/* Removing this loses sflCardInit (MATCH nd0 -> MISMATCH nd16) - measured W161. */
+#pragma push
+#pragma opt_loop_invariants on
+// FUN_002534D0
+void sflCardInit(SflCardWork* work)
+{
+    s32 i;
+
+    work->flags = 0;
+    work->nodeCount = 0;
+    work->rootCount = 0;
+    work->head = NULL;
+    work->tail = NULL;
+    work->actionCount = 0;
+    for (i = 0; i < 0x10; i++)
+    {
+        work->nodes[i].flags = 0;
+        work->nodes[i].slotIndex = i;
+    }
+    work->fadeAlpha = 0x100;
+    gSflCard = work;
+}
+#pragma pop
+
 // FUN_00253560
 void sflCardShutdown(void)
 {
@@ -161,7 +184,7 @@ SflCardNode* sflCardAddSuitNode(u32 suit, u32 rank)
     work = gSflCard;
     K_ASSERT(gSflCard != NULL, 0xbc);
     listWork = gSflCard;
-    node = (SflCardNode *)bpTexFindFreeNode();
+    node = (SflCardNode *)sflCardFindFreeNode();
     if (listWork->head == NULL) {
         node->next = NULL;
         node->prev = NULL;
@@ -194,7 +217,7 @@ SflCardNode* sflCardAddPersonaNode(u16 personaId)
     work = gSflCard;
     K_ASSERT(gSflCard != NULL, 0xbc);
     listWork = gSflCard;
-    node = (SflCardNode *)bpTexFindFreeNode();
+    node = (SflCardNode *)sflCardFindFreeNode();
     if (listWork->head == NULL) {
         node->next = NULL;
         node->prev = NULL;
@@ -226,7 +249,7 @@ void sflCardAddBlankNode(void)
     work = gSflCard;
     K_ASSERT(gSflCard != NULL, 0xbc);
     listWork = gSflCard;
-    node = bpTexFindFreeNode();
+    node = sflCardFindFreeNode();
     if (listWork->head == NULL) {
         node->next = NULL;
         node->prev = NULL;
@@ -252,7 +275,7 @@ void sflCardAddBlankNode(void)
 // FUN_00253A40
 void sflCardUpdate(void)
 {
-    /* bpTexBuildPosition takes the node count as a u32 (the work's own field type): with an s32 parameter the call converts the
+    /* sflCardBuildPosition takes the node count as a u32 (the work's own field type): with an s32 parameter the call converts the
      * argument and mwcc loads it ahead of the panel pointer, where retail loads it last. */
     SflCardWork* work;
     SflCardNode* node;
@@ -332,14 +355,14 @@ void sflCardUpdate(void)
                 work->shuffleStep++;
                 for (i = 0; i < (s32)work->nodeCount; i++)
                 {
-                    node = bpTexFindNodeByIndex(i);
+                    node = sflCardFindNodeByIndex(i);
                     if (!(node->flags & 0x40))
                     {
                         if ((s32)work->shuffleStep >= (s32)(work->shuffleOrder[i] * work->shuffleDelay))
                         {
                             printf("%d  i%d c%d\n", i, work->shuffleOrder[i], work->shuffleStep);
-                            bpTexCollectLeafPos(node, panels, &panelCount);
-                            bpTexBuildPosition(&position.x, i, panels[0], work->nodeCount);
+                            sflCardCollectLeafPos(node, panels, &panelCount);
+                            sflCardBuildPosition(&position.x, i, panels[0], work->nodeCount);
                             position.y += 200.0f;
                             gcPoseStartEaseInTranslation(&node->posTarget, &position, work->shuffleDuration);
                             node->flags |= 0x20;
@@ -350,7 +373,7 @@ void sflCardUpdate(void)
                 }
                 for (i = 0; i < (s32)work->nodeCount; i++)
                 {
-                    node = bpTexFindNodeByIndex(i);
+                    node = sflCardFindNodeByIndex(i);
                     if ((~node->flags & 0x40) || (node->flags & 0x20))
                     {
                         break;
@@ -360,7 +383,7 @@ void sflCardUpdate(void)
                 {
                     for (i = 0; i < (s32)work->nodeCount; i++)
                     {
-                        nodes[i] = bpTexFindNodeByIndex(i);
+                        nodes[i] = sflCardFindNodeByIndex(i);
                     }
                     for (i = 0; i < (s32)work->nodeCount; i++)
                     {
@@ -368,9 +391,9 @@ void sflCardUpdate(void)
                     }
                     for (i = 0; i < (s32)work->nodeCount; i++)
                     {
-                        node = bpTexFindNodeByIndex(i);
-                        bpTexCollectLeafPos(node, panels, &panelCount);
-                        bpTexBuildPosition(&position.x, i, panels[0], work->nodeCount);
+                        node = sflCardFindNodeByIndex(i);
+                        sflCardCollectLeafPos(node, panels, &panelCount);
+                        sflCardBuildPosition(&position.x, i, panels[0], work->nodeCount);
                         position.y += 400.0f;
                         gcPoseSetPosition(&node->posTarget, &position);
                     }
@@ -382,11 +405,11 @@ void sflCardUpdate(void)
                 work->shuffleStep++;
                 for (i = 0; i < (s32)work->nodeCount; i++)
                 {
-                    node = bpTexFindNodeByIndex(i);
+                    node = sflCardFindNodeByIndex(i);
                     if (!(~node->flags & 0x40) && (s32)work->shuffleStep >= i * 3)
                     {
-                        bpTexCollectLeafPos(node, panels, &panelCount);
-                        bpTexBuildPosition(&position.x, i, panels[0], work->nodeCount);
+                        sflCardCollectLeafPos(node, panels, &panelCount);
+                        sflCardBuildPosition(&position.x, i, panels[0], work->nodeCount);
                         gcPoseStartEaseOutTranslation(&node->posTarget, &position, 0xa);
                         node->flags |= 0x20;
                         node->flags &= ~0x40;
@@ -401,7 +424,7 @@ void sflCardUpdate(void)
                 }
                 for (i = 0; i < (s32)work->nodeCount; i++)
                 {
-                    node = bpTexFindNodeByIndex(i);
+                    node = sflCardFindNodeByIndex(i);
                     if ((node->flags & 0x40) || (node->flags & 0x20))
                     {
                         break;
@@ -428,12 +451,12 @@ void sflCardUpdate(void)
                 case 2:
                     work->timer++;
                     fade = (f32)work->timer / 10.0f;
-                    node = bpTexFindNodeByIndex(work->selectedIndex);
+                    node = sflCardFindNodeByIndex(work->selectedIndex);
                     func_0024f2c0(&node->posRandom, 1.0f - fade);
                     gcPose00250ef0(&node->rotRandom, 1.0f - fade);
-                    bpTut00251030(&node->posSum);
+                    gcPose00251030(&node->posSum);
                     func_0024dc90(&node->posSum);
-                    bpTut00251030(&node->rotSum);
+                    gcPose00251030(&node->rotSum);
                     func_0024dc90(&node->rotSum);
                     break;
                 }
@@ -499,22 +522,22 @@ void sflCardUpdate(void)
                     {
                         if (i != (s32)work->selectedIndex)
                         {
-                            bpTexFindNodeByIndex(i)->alpha = 256.0f * (1.0f - fade);
+                            sflCardFindNodeByIndex(i)->alpha = 256.0f * (1.0f - fade);
                         }
                     }
                 }
                 if (work->timer == 30)
                 {
-                    bpTexFindNodeByIndex(work->selectedIndex)->alpha = 0;
+                    sflCardFindNodeByIndex(work->selectedIndex)->alpha = 0;
                     work->selectedIndex = work->shuffleTargetIndex;
-                    node = bpTexFindNodeByIndex(work->selectedIndex);
+                    node = sflCardFindNodeByIndex(work->selectedIndex);
                     node->alpha = 256;
-                    bpTexBuildFixedPosition(&position.x, &node->panel);
+                    sflCardBuildFixedPosition(&position.x, &node->panel);
                     gcPoseSetPosition(&node->posTarget, &position);
                     func_0024f2c0(&node->posRandom, 0.0f);
                     gcPose00250ef0(&node->rotRandom, 0.0f);
                 }
-                node = bpTexFindNodeByIndex(work->selectedIndex);
+                node = sflCardFindNodeByIndex(work->selectedIndex);
                 gcPoseGetRotation(&work->globalRotPose, &rotation);
                 gcPoseSetRotation(&node->rotMotion, &rotation);
                 if (work->timer == 90)
@@ -522,17 +545,17 @@ void sflCardUpdate(void)
                     work->flags &= ~0x40;
                     work->flags &= ~0x1000;
                 }
-                bpTut00251030(&node->posSum);
+                gcPose00251030(&node->posSum);
                 func_0024dc90(&node->posSum);
-                bpTut00251030(&node->rotSum);
+                gcPose00251030(&node->rotSum);
                 func_0024dc90(&node->rotSum);
                 break;
             }
         }
-        total = bpTexGetNodeCount();
+        total = sflCardGetNodeCount();
         for (i = 0; i < total; i++)
         {
-            func_002564c0(bpTexFindNodeByIndex(i));
+            sflCardUpdateNode(sflCardFindNodeByIndex(i));
         }
         if (work->flags & 0x40)
         {
@@ -541,7 +564,7 @@ void sflCardUpdate(void)
             case SFL_CARD_STATE_IDLE:
                 for (i = 0; i < (s32)work->nodeCount; i++)
                 {
-                    if (gcPose00250e70(&bpTexFindNodeByIndex(i)->rotMotion) != 0)
+                    if (gcPose00250e70(&sflCardFindNodeByIndex(i)->rotMotion) != 0)
                     {
                         break;
                     }
@@ -556,13 +579,13 @@ void sflCardUpdate(void)
                 switch (work->subState)
                 {
                 case 0:
-                    if (gcPose00250e70(&bpTexFindNodeByIndex(work->selectedIndex)->rotMotion) == 0)
+                    if (gcPose00250e70(&sflCardFindNodeByIndex(work->selectedIndex)->rotMotion) == 0)
                     {
                         for (i = 0; i < (s32)work->nodeCount; i++)
                         {
                             if (i != (s32)work->selectedIndex)
                             {
-                                node = bpTexFindNodeByIndex(i);
+                                node = sflCardFindNodeByIndex(i);
                                 func_00250cf0(&node->rotMotion, &axis, 0.0f, 3.1415927f, 0xc);
                                 node->animTimer = 0;
                                 node->animDuration = 0xc;
@@ -577,14 +600,14 @@ void sflCardUpdate(void)
                 case 1:
                     for (i = 0; i < (s32)work->nodeCount; i++)
                     {
-                        if (i != (s32)work->selectedIndex && gcPose00250e70(&bpTexFindNodeByIndex(i)->rotMotion) != 0)
+                        if (i != (s32)work->selectedIndex && gcPose00250e70(&sflCardFindNodeByIndex(i)->rotMotion) != 0)
                         {
                             break;
                         }
                     }
                     if (i == (s32)work->nodeCount)
                     {
-                        node = bpTexFindNodeByIndex(work->selectedIndex);
+                        node = sflCardFindNodeByIndex(work->selectedIndex);
                         screen[0] = 320.0f;
                         screen[1] = 184.0f;
                         func_0020c400(&node->panel, screen, pscModelPanelScale(&node->panel, 200.0f), &position.x);
@@ -643,16 +666,16 @@ void sflCardDraw(void)
     if ((~gSflCard->flags & 1) == 0)
     {
         camera = &RwFrameGetLTM(((RwObject*)kwlnGetMainCamera())->parent)->pos;
-        total = bpTexGetNodeCount();
+        total = sflCardGetNodeCount();
         count = 0;
         for (i = 0; i < total; i++)
         {
-            bpTexCollectLeaves(bpTexFindNodeByIndex(i), &leaves[count], &leafCount);
+            sflCardCollectLeaves(sflCardFindNodeByIndex(i), &leaves[count], &leafCount);
             count++;
         }
         for (i = 0; i < total; i++)
         {
-            ordered[i] = bpTexFindNodeByIndex(i);
+            ordered[i] = sflCardFindNodeByIndex(i);
         }
         for (i = 0; i < count; i++)
         {
@@ -685,7 +708,7 @@ void sflCardDraw(void)
         }
         for (i = 0; i < count; i++)
         {
-            bpTexCollectLeafPos(ordered[i], panels, &panelCount);
+            sflCardCollectLeafPos(ordered[i], panels, &panelCount);
             for (j = 0; j < panelCount; j++)
             {
                 pscModelDraw(panels[j]);
@@ -699,7 +722,7 @@ void sflCardDraw(void)
 /* Requests the card textures (gcRes) of every card node in use: persona cards by id, suit cards by suit and rank;
  * asserts that none of the nodes had been given streams before. */
 // FUN_00254E10
-void bpTexFinishNodeStreams(void)
+void sflCardFinishNodeStreams(void)
 {
     SflCardWork *work;
     s32 i;
@@ -738,7 +761,7 @@ void bpTexFinishNodeStreams(void)
 }
 
 // FUN_00254F20
-u32 bpTexIsReady(void)
+u32 sflCardIsReady(void)
 {
     SflCardWork* work = BP_TEX_GLOBAL;
 
@@ -749,7 +772,7 @@ u32 bpTexIsReady(void)
 /* Initialises the pose of every card node (sflCardInitNodePose), resets the frame counter and sets up the global
  * position and rotation pose controllers; marks the card system active. */
 // FUN_00254F70
-void bpTexBeginRender(void)
+void sflCardBeginRender(void)
 {
     SflCardWork *work;
     SflCardNode *node;
@@ -781,7 +804,7 @@ void bpTexBeginRender(void)
 #pragma optimization_level 2
 
 // FUN_002550B0
-void bpTexEndRender(void)
+void sflCardEndRender(void)
 {
     SflCardWork *work;
 
@@ -799,7 +822,7 @@ void bpTexEndRender(void)
 s32 sflCardGetRootCount(void)
 {
     K_ASSERT(BP_TEX_GLOBAL != NULL, 0xbc);
-    return bpTexGetNodeCount();
+    return sflCardGetNodeCount();
 }
 
 // FUN_00255170
@@ -816,13 +839,13 @@ void sflCard00255190(SflCardNode *node)
 }
 
 // FUN_002551B0
-void bpTexSetTransitionPending(u32* work)
+void sflCardSetTransitionPending(u32* work)
 {
     *work |= 0x400;
 }
 
-// FUN_002551D0 bpTexQueueNodePair
-void bpTexQueueNodePair(u32 first, u32 second)
+// FUN_002551D0 sflCardQueueNodePair
+void sflCardQueueNodePair(u32 first, u32 second)
 {
     SflCardWork* work;
     SflCardNode* left;
@@ -830,9 +853,9 @@ void bpTexQueueNodePair(u32 first, u32 second)
     SflCardAction* action;
     K_ASSERT(gSflCard != NULL, 0xbc);
     work = gSflCard;
-    func_00257e20();
-    left = bpTexFindNodeByIndex(first);
-    right = bpTexFindNodeByIndex(second);
+    sflCardDumpNodes();
+    left = sflCardFindNodeByIndex(first);
+    right = sflCardFindNodeByIndex(second);
     K_ASSERT((~left->flags & 0x20) != 0, 0x421);
     K_ASSERT((~right->flags & 0x20) != 0, 0x422);
     left->flags |= 0x20;
@@ -846,10 +869,10 @@ void bpTexQueueNodePair(u32 first, u32 second)
 
 
 #pragma optimization_level 3
-/* Removing this loses FUN_00255390 (MATCH nd0 -> MISMATCH nd86) - measured. */
+/* Removing this loses sflCardFindFreeNode (MATCH nd0 -> MISMATCH nd86) - measured. */
 #pragma schedule off
 // FUN_00255390
-SflCardNode* bpTexFindFreeNode(void)
+SflCardNode* sflCardFindFreeNode(void)
 {
     SflCardWork* work;
     SflCardNode* node;
@@ -869,10 +892,10 @@ SflCardNode* bpTexFindFreeNode(void)
 
 #pragma optimization_level 2
 
-/* measured: retail inlines this earlier-defined callee into bpTexQueueNodeRange (no jal, the 0xbc and 0x47a asserts sit in the caller) while sflCardUpdate, which
+/* measured: retail inlines this earlier-defined callee into sflCardQueueNodeRange (no jal, the 0xbc and 0x47a asserts sit in the caller) while sflCardUpdate, which
  * precedes the definition, still calls it; `inline` keeps the out-of-line body and leaves callers above this point unchanged. */
-// FUN_00255440 bpTexFindNodeByIndex
-inline SflCardNode* bpTexFindNodeByIndex(u32 index)
+// FUN_00255440 sflCardFindNodeByIndex
+inline SflCardNode* sflCardFindNodeByIndex(u32 index)
 {
     SflCardNode* node;
     SflCardNode* result;
@@ -892,9 +915,9 @@ inline SflCardNode* bpTexFindNodeByIndex(u32 index)
     return result;
 }
 
-/* measured: same as bpTexFindNodeByIndex, kept `inline` for the callers below this point. */
-// FUN_002554F0 bpTexGetNodeCount
-inline s32 bpTexGetNodeCount(void)
+/* measured: same as sflCardFindNodeByIndex, kept `inline` for the callers below this point. */
+// FUN_002554F0 sflCardGetNodeCount
+inline s32 sflCardGetNodeCount(void)
 {
     s32 count;
     SflCardNode* node;
@@ -919,7 +942,7 @@ inline s32 bpTexGetNodeCount(void)
 /* Queues a stack action (type 1): flags `count` card nodes from index `start` as pending (0x20) and records them in
  * the next SflCardAction with the script's duration; asserts start + count <= the number of cards. */
 // FUN_00255570
-void bpTexQueueNodeRange(s32 start, s32 count)
+void sflCardQueueNodeRange(s32 start, s32 count)
 {
     SflCardWork* work;
     SflCardNode* selected[7];
@@ -948,7 +971,7 @@ void bpTexQueueNodeRange(s32 start, s32 count)
     K_ASSERT(total <= 6, 0x49f);
     for (i = 0; i < total; i++)
     {
-        selected[i] = bpTexFindNodeByIndex(i);
+        selected[i] = sflCardFindNodeByIndex(i);
     }
     K_ASSERT(start + count <= total, 0x4a4);
     j = 0;
@@ -981,7 +1004,7 @@ void bpTexQueueNodeRange(s32 start, s32 count)
 /* Queues an open action (type 2) for the root (stack) node at `index` from the end of rootNodes: flags the node's
  * children pending (0x20), removes the root from rootNodes and records it in the next SflCardAction. */
 // FUN_00255810
-void bpTexRemoveNodeAt(s32 index)
+void sflCardRemoveNodeAt(s32 index)
 {
     SflCardNode* node;
     s32 k;
@@ -1000,11 +1023,11 @@ void bpTexRemoveNodeAt(s32 index)
     targetIndex = work->rootCount - 1 - index;
     node = work->rootNodes[targetIndex];
     K_ASSERT((~node->flags & 2) != 0, 0x4cf);
-    count = bpTexGetNodeCount();
+    count = sflCardGetNodeCount();
     K_ASSERT(count <= 6, 0x4d2);
     for (k = 0; k < count; k++)
     {
-        bpTexFindNodeByIndex(k);
+        sflCardFindNodeByIndex(k);
     }
     sflCard00259190(node, children, &childCount);
     for (j = 0; j < childCount; j++)
@@ -1035,7 +1058,7 @@ void bpTexRemoveNodeAt(s32 index)
  * The pair is picked as `first = rand % n`, `pick = rand % (n - 1)` and ordered: `pick >= first` takes (first, pick + 1), otherwise
  * (pick, first) (retail 0x00255CD4..0x00255CF4; the earlier draft swapped (pick, pick + 1) in the first case, which is not the
  * function). One counter serves the fill, swap and scan loops.
- * measured: bpTexShuffleNodes edits 16 -> 0 with opt_loop_invariants on (it hoists work->nodeCount out of the id-scan loop: retail
+ * measured: sflCardShuffleNodes edits 16 -> 0 with opt_loop_invariants on (it hoists work->nodeCount out of the id-scan loop: retail
  * loads the bound once; the fill loop keeps reloading because its store may alias it) and 24 -> 0 with opt_lifetimes on (the
  * shared counter gets its register per loop). */
 #pragma push
@@ -1045,7 +1068,7 @@ void bpTexRemoveNodeAt(s32 index)
  * permutation (0x100 or 0x101 random swaps), moves the card whose order is 0 up by 200 with an ease-in translation,
  * plays a sound and sets the shuffle-running flag. */
 // FUN_00255B20
-void bpTexShuffleNodes(void)
+void sflCardShuffleNodes(void)
 {
     u32 tmp;
     s32 pick;
@@ -1092,7 +1115,7 @@ void bpTexShuffleNodes(void)
         work->shuffleOrder[first] = work->shuffleOrder[second];
         work->shuffleOrder[second] = tmp;
     }
-    nodeCount = bpTexGetNodeCount();
+    nodeCount = sflCardGetNodeCount();
     for (i = 0; i < (s32)work->nodeCount; i++)
     {
         if (work->shuffleOrder[i] == 0)
@@ -1100,9 +1123,9 @@ void bpTexShuffleNodes(void)
             break;
         }
     }
-    node = bpTexFindNodeByIndex(i);
-    bpTexCollectLeafPos(node, panels, &leafCount);
-    bpTexBuildPosition(&position.x, i, panels[0], nodeCount);
+    node = sflCardFindNodeByIndex(i);
+    sflCardCollectLeafPos(node, panels, &leafCount);
+    sflCardBuildPosition(&position.x, i, panels[0], nodeCount);
     position.y += 200.0f;
     gcPoseStartEaseInTranslation(&node->posTarget, &position, work->shuffleDuration);
     sdkSndStartStream(1, 0, 6, 2);
@@ -1116,7 +1139,7 @@ void bpTexShuffleNodes(void)
 
 /* Removing this loses FUN_00258300 (MATCH nd0 -> MISMATCH nd16) - measured W161. */
 // FUN_00255F30
-u32 bpTexIsShuffleActive(void)
+u32 sflCardIsShuffleActive(void)
 {
     SflCardWork* work = BP_TEX_GLOBAL;
 
@@ -1152,7 +1175,7 @@ void sflCardStopSelection(void)
 // W389 residual nd13: pure call-argument evaluation scheduling; retail materializes 90.0f before the pointer addiu, while MWCCPS2 does the pointer load/addiu first. No load permutation or source-order lever applies.
 /* Returns the card node whose index equals selectedIndex (asserts when there is none). */
 // FUN_00256030
-SflCardNode* bpTexGetCurrentNode(void)
+SflCardNode* sflCardGetCurrentNode(void)
 {
     SflCardNode* node;
     SflCardNode* result;
@@ -1184,8 +1207,8 @@ SflCardNode* bpTexGetCurrentNode(void)
     return result;
 }
 
-// FUN_00256110 bpTexFindNodeById
-SflCardNode* bpTexFindNodeById(u32 id)
+// FUN_00256110 sflCardFindNodeById
+SflCardNode* sflCardFindNodeById(u32 id)
 {
     SflCardNode* node;
     SflCardNode* result;
@@ -1219,7 +1242,7 @@ u32 sflCard002561d0(const SflCardNode *node)
 
 /* Recovered battle-misc harvest: 0x00253600-0x00258140 */
 // FUN_002561E0
-void bpTexApplyGlobalAlpha(f32 amount, void* node)
+void sflCardApplyGlobalAlpha(f32 amount, void* node)
 {
     RwRGBA rgba;
     RwRGBA color = { 255, 153, 185, 255 };
@@ -1231,7 +1254,7 @@ void bpTexApplyGlobalAlpha(f32 amount, void* node)
     rgba.g = (u8)(((s32)color.g - 0xff) * amount + 255.0f);
     rgba.b = (u8)(((s32)color.b - 0xff) * amount + 255.0f);
     rgba.a = (u8)(((s32)color.a - 0xff) * amount + 255.0f);
-    bpTexCollectLeafPos(node, panels, &count);
+    sflCardCollectLeafPos(node, panels, &count);
     for (i = 0; i < count; i++)
     {
         pscPanelSetColor(panels[i], &rgba);
@@ -1240,7 +1263,7 @@ void bpTexApplyGlobalAlpha(f32 amount, void* node)
 
 /* True when any card node has an action pending (node flag 0x20). */
 // FUN_00256430
-u32 bpTexHasPendingNode(void)
+u32 sflCardHasPendingNode(void)
 {
     SflCardNode *node;
 
@@ -1479,9 +1502,9 @@ u32 bpTexHasPendingNode(void)
 #pragma opt_loop_invariants on
 /* Per-frame update of one card node: orbits the light of its leaves, ticks the cursed-card timer and effect, runs the
  * node's flip / stack animation (animKind, animTimer), steps its pose controllers and applies the queued actions
- * (bpTexApplyActions). */
+ * (sflCardApplyActions). */
 // FUN_002564C0
-void bpTexUpdateNode(SflCardNode* node)
+void sflCardUpdateNode(SflCardNode* node)
 {
     s32 childCount;
     s32 leafCount;
@@ -1521,7 +1544,7 @@ void bpTexUpdateNode(SflCardNode* node)
         node->fadeTimer++;
         node->fadeTimer = node->fadeTimer % 90;
     }
-    bpTexCollectLeaves(node, leaves, &leafCount);
+    sflCardCollectLeaves(node, leaves, &leafCount);
     for (k = 0; k < leafCount; k++)
     {
         leaf = leaves[k];
@@ -1542,9 +1565,9 @@ void bpTexUpdateNode(SflCardNode* node)
                 child = leaves[i];
                 func_0024f2c0(&child->posRandom, ratio);
                 gcPose00250ef0(&child->rotRandom, ratio);
-                bpTut00251030(&child->posSum);
+                gcPose00251030(&child->posSum);
                 func_0024dc90(&child->posSum);
-                bpTut00251030(&child->rotSum);
+                gcPose00251030(&child->rotSum);
                 func_0024dc90(&child->rotSum);
             }
             break;
@@ -1552,9 +1575,9 @@ void bpTexUpdateNode(SflCardNode* node)
             ratio = (f32)node->animTimer / (f32)node->animDuration;
             func_0024f2c0(&node->posRandom, ratio);
             gcPose00250ef0(&node->rotRandom, ratio);
-            bpTut00251030(&node->posSum);
+            gcPose00251030(&node->posSum);
             func_0024dc90(&node->posSum);
-            bpTut00251030(&node->rotSum);
+            gcPose00251030(&node->rotSum);
             func_0024dc90(&node->rotSum);
             break;
         case 2:
@@ -1614,7 +1637,7 @@ void bpTexUpdateNode(SflCardNode* node)
             node->flags &= ~0x20;
         }
         sflCard00259190(node, roots, &childCount);
-        bpTexCollectLeaves(node, children, &rootCount);
+        sflCardCollectLeaves(node, children, &rootCount);
         if (node->flags & 0x10)
         {
             for (i = 0; i < rootCount; i++)
@@ -1642,7 +1665,7 @@ void bpTexUpdateNode(SflCardNode* node)
     if ((node->flags & 0x80) && node->fadeAlpha != 0)
     {
         camera = &RwFrameGetLTM(((RwObject*)kwlnGetMainCamera())->parent)->pos;
-        bpTexCollectLeaves(node, leaves, &leafCount);
+        sflCardCollectLeaves(node, leaves, &leafCount);
         for (n = 0; n < leafCount; n++)
         {
             leaf = leaves[n];
@@ -1673,7 +1696,7 @@ void bpTexUpdateNode(SflCardNode* node)
             func_0034fd70(leaf->effectHandle, 5);
         }
     }
-    bpTexCollectLeaves(node, leaves, &leafCount);
+    sflCardCollectLeaves(node, leaves, &leafCount);
     for (j = 0; j < leafCount; j++)
     {
         leaf = leaves[j];
@@ -1690,21 +1713,21 @@ void bpTexUpdateNode(SflCardNode* node)
         func_0020cc80(&leaf->panel, leafColor);
         if (node->flags & 0x80)
         {
-            func_0020d770(&leaf->panel, 1.0f);
+            pscModel0020d770(&leaf->panel, 1.0f);
         }
     }
 }
 #pragma pop
 
-/* measured: retail inlines this earlier-defined callee into bpTexApplyActions (the leaf walk and the panel pointer fill sit in the caller). */
+/* measured: retail inlines this earlier-defined callee into sflCardApplyActions (the leaf walk and the panel pointer fill sit in the caller). */
 // FUN_00256F20
-inline void bpTexCollectLeafPos(SflCardNode* node, SflResultPanel** panels, s32* count)
+inline void sflCardCollectLeafPos(SflCardNode* node, SflResultPanel** panels, s32* count)
 {
     SflCardNode* children[7];
     s32 childCount;
     s32 i;
 
-    bpTexCollectLeaves(node, children, &childCount);
+    sflCardCollectLeaves(node, children, &childCount);
     for (i = 0; i < childCount; i++)
     {
         panels[i] = &children[i]->panel;
@@ -1713,7 +1736,7 @@ inline void bpTexCollectLeafPos(SflCardNode* node, SflResultPanel** panels, s32*
 }
 
 // FUN_00256FA0
-void bpTexCollectLeaves(void *nodeData, void *values, s32 *count)
+void sflCardCollectLeaves(void *nodeData, void *values, s32 *count)
 {
     struct BpTexCollectScratch
     {
@@ -1778,9 +1801,9 @@ void bpTexCollectLeaves(void *nodeData, void *values, s32 *count)
     }
 }
 
-/* W310/W357 measured bpTexBeginRender: optimization_level 1 nd85/288B -> nd0/320B. */
+/* W310/W357 measured sflCardBeginRender: optimization_level 1 nd85/288B -> nd0/320B. */
 /* W389 measured opt_propagation off: nd2266/2908B -> nd2256/2920B (window 3024B). */
-static inline void bpTexCountOwned(SflCardNode* owner, s32* outCount)
+static inline void sflCardCountOwned(SflCardNode* owner, s32* outCount)
 {
     SflCardNode* scan;
     s32 owned;
@@ -1797,7 +1820,7 @@ static inline void bpTexCountOwned(SflCardNode* owner, s32* outCount)
     *outCount = owned;
 }
 
-static inline void bpTexPlayMoveSound(s32 duration)
+static inline void sflCardPlayMoveSound(s32 duration)
 {
     if (duration >= 10)
     {
@@ -1816,7 +1839,7 @@ static inline void bpTexPlayMoveSound(s32 duration)
 /* Applies the queued card actions: a first pass over the list works out the node count they leave, the second moves two nodes to
  * each other's place (type 0), gathers a run of nodes under a new root (1) or releases a root's children (2); then every loose node
  * is sent to its slot.
- * measured: bpTexApplyActions edits 43 -> 0 with opt_loop_invariants on and 98 -> 0 with opt_lifetimes on. What closed the 116:
+ * measured: sflCardApplyActions edits 43 -> 0 with opt_loop_invariants on and 98 -> 0 with opt_lifetimes on. What closed the 116:
  * - opt_lifetimes on (116 -> 56) and one counter `i` for the action pass and the final pass (-> 48);
  * - both passes step the counter and then the action pointer in the loop header (0x00257278, 0x00257AFC);
  * - the swap's distance is written at each use, `abs(firstIndex - secondIndex)`: retail computes the difference once per node
@@ -1828,9 +1851,9 @@ static inline void bpTexPlayMoveSound(s32 duration)
 #pragma opt_lifetimes on
 /* Applies the queued card actions: type 0 swaps two cards (directed translations), type 1 stacks the listed cards
  * under a new root node, type 2 expands a root node into its children (sflCardExpandRootNode); recomputes the slot
- * positions for the new card count (bpTexBuildPosition). */
+ * positions for the new card count (sflCardBuildPosition). */
 // FUN_00257130
-void bpTexApplyActions(void)
+void sflCardApplyActions(void)
 {
     s32 childCount;
     RwV3d position;
@@ -1874,7 +1897,7 @@ void bpTexApplyActions(void)
             break;
         case 2:
             owner = scanAction->list.nodes[0];
-            bpTexCountOwned(owner, &childCount);
+            sflCardCountOwned(owner, &childCount);
             count += childCount - 1;
             break;
         }
@@ -1888,14 +1911,14 @@ void bpTexApplyActions(void)
             list = &action->list;
             firstIndex = list->nodes[0]->index;
             secondIndex = list->nodes[1]->index;
-            bpTexCollectLeafPos(list->nodes[0], panels, &panelCount);
-            bpTexBuildPosition(&position.x, secondIndex, panels[0], count);
+            sflCardCollectLeafPos(list->nodes[0], panels, &panelCount);
+            sflCardBuildPosition(&position.x, secondIndex, panels[0], count);
             direction.x = 100.0f * (f32)abs(firstIndex - secondIndex) + 100.0f;
             direction.y = 100.0f * (f32)abs(firstIndex - secondIndex) + 400.0f;
             direction.z = 100.0f * (f32)abs(firstIndex - secondIndex) + 200.0f;
             gcPoseStartDirectedTranslation(&list->nodes[0]->posTarget, &position, action->duration, &direction);
-            bpTexCollectLeafPos(list->nodes[1], panels, &panelCount);
-            bpTexBuildPosition(&position.x, firstIndex, panels[0], count);
+            sflCardCollectLeafPos(list->nodes[1], panels, &panelCount);
+            sflCardBuildPosition(&position.x, firstIndex, panels[0], count);
             direction.x = -100.0f - 100.0f * (f32)abs(firstIndex - secondIndex);
             direction.y = -400.0f - 100.0f * (f32)abs(firstIndex - secondIndex);
             direction.z = -200.0f - 100.0f * (f32)abs(firstIndex - secondIndex);
@@ -1903,14 +1926,14 @@ void bpTexApplyActions(void)
             list->nodes[0]->index = secondIndex;
             list->nodes[1]->index = firstIndex;
             work->nodeCount = count;
-            bpTexPlayMoveSound(action->duration);
+            sflCardPlayMoveSound(action->duration);
             break;
         case 1:
             list = &action->list;
             secondIndex = list->nodes[0]->index;
             K_ASSERT(gSflCard != NULL, 0xbc);
             listWork = gSflCard;
-            node = bpTexFindFreeNode();
+            node = sflCardFindFreeNode();
             if (listWork->head == NULL)
             {
                 node->next = NULL;
@@ -1943,14 +1966,14 @@ void bpTexApplyActions(void)
             K_ASSERT(work->rootCount < 6, 0x784);
             work->rootNodes[work->rootCount] = node;
             work->rootCount++;
-            bpTexCollectLeafPos(node, panels, &panelCount);
-            bpTexBuildPosition(&position.x, node->index, panels[0], count);
+            sflCardCollectLeafPos(node, panels, &panelCount);
+            sflCardBuildPosition(&position.x, node->index, panels[0], count);
             gcPoseSetPosition(&node->posTarget, &position);
             for (j = 0; j < (s32)list->count; j++)
             {
                 child = list->nodes[j];
-                bpTexCollectLeafPos(child, panels, &panelCount);
-                bpTexBuildPosition(&position.x, node->index, panels[0], count);
+                sflCardCollectLeafPos(child, panels, &panelCount);
+                sflCardBuildPosition(&position.x, node->index, panels[0], count);
                 gcPoseStartEaseOutTranslation(&child->posTarget, &position, action->duration);
             }
             for (scan = work->head; scan != NULL; scan = scan->next)
@@ -1965,7 +1988,7 @@ void bpTexApplyActions(void)
             node->animKind = 0;
             node->flags |= 0x200;
             work->nodeCount = count;
-            bpTexPlayMoveSound(action->duration);
+            sflCardPlayMoveSound(action->duration);
             break;
         case 2:
             owner = action->list.nodes[0];
@@ -1974,26 +1997,26 @@ void bpTexApplyActions(void)
             for (j = 0; j < childCount; j++)
             {
                 child = children[j];
-                bpTexCollectLeafPos(child, panels, &panelCount);
-                bpTexBuildPosition(&position.x, child->index, panels[0], count);
+                sflCardCollectLeafPos(child, panels, &panelCount);
+                sflCardBuildPosition(&position.x, child->index, panels[0], count);
                 gcPoseStartEaseOutTranslation(&child->posTarget, &position, action->duration);
                 child->animTimer = 0;
                 child->animDuration = action->duration;
                 child->animKind = 1;
                 child->flags |= 0x200;
             }
-            bpTexPlayMoveSound(action->duration);
+            sflCardPlayMoveSound(action->duration);
             break;
         }
     }
-    nodeTotal = bpTexGetNodeCount();
+    nodeTotal = sflCardGetNodeCount();
     for (i = 0; i < nodeTotal; i++)
     {
-        node = bpTexFindNodeByIndex(i);
+        node = sflCardFindNodeByIndex(i);
         if ((node->flags & 0x20) == 0)
         {
-            bpTexCollectLeafPos(node, panels, &panelCount);
-            bpTexBuildPosition(&position.x, node->index, panels[0], nodeTotal);
+            sflCardCollectLeafPos(node, panels, &panelCount);
+            sflCardBuildPosition(&position.x, node->index, panels[0], nodeTotal);
             gcPoseStartEaseOutTranslation(&node->posTarget, &position, work->scriptDuration);
         }
     }
@@ -2002,8 +2025,8 @@ void bpTexApplyActions(void)
     }
 }
 #pragma pop
-// FUN_00257D00 bpTexBuildPosition
-void bpTexBuildPosition(f32* output, u32 index, void* source, u32 count)
+// FUN_00257D00 sflCardBuildPosition
+void sflCardBuildPosition(f32* output, u32 index, void* source, u32 count)
 {
     f32 vector[2];
     f32 scale;
@@ -2015,8 +2038,8 @@ void bpTexBuildPosition(f32* output, u32 index, void* source, u32 count)
     output[1] += 100.0f;
 }
 
-// FUN_00257D90 bpTexBuildFixedPosition
-void bpTexBuildFixedPosition(f32* output, void* source)
+// FUN_00257D90 sflCardBuildFixedPosition
+void sflCardBuildFixedPosition(f32* output, void* source)
 {
     f32 vector[2];
     f32 scale;
@@ -2031,7 +2054,7 @@ void bpTexBuildFixedPosition(f32* output, void* source)
 /* Debug print: 'dump' then, for every card node in list order, its slot index followed by c (leaf node), n (flag 8)
  * and a (pending action, flag 0x20) marks separated by commas. */
 // FUN_00257E20
-void bpTexDumpNodes(void)
+void sflCardDumpNodes(void)
 {
     SflCardWork* work;
     SflCardNode* node;
@@ -2041,7 +2064,7 @@ void bpTexDumpNodes(void)
     printf("dump\n");
     for (node = work->head;
          node != NULL;
-         node = bpTexNodeNext(node))
+         node = sflCardNodeNext(node))
     {
         printf("%d", node->slotIndex);
         if ((node->flags & 2) != 0)
@@ -2066,7 +2089,7 @@ void bpTexDumpNodes(void)
 /* Starts the 12-frame half turn of every card (rotation pose from pi to 0 about Y, animKind 2, animation flag 0x200),
  * then sets the busy bit and state 0. */
 // FUN_00257F10
-void bpTexPrepareNodes(void)
+void sflCardPrepareNodes(void)
 {
     // measured: opt_propagation off nd 5 -> 0.
     SflCardWork *work;
@@ -2120,7 +2143,7 @@ void bpTexPrepareNodes(void)
 }
 #pragma pop
 
-/* W357 measured bpTexFindFreeNode: optimization_level 3 nd18/168B -> nd0/168B. */
+/* W357 measured sflCardFindFreeNode: optimization_level 3 nd18/168B -> nd0/168B. */
 // FUN_00258090
 void sflCard00258090(void)
 {
@@ -2307,11 +2330,11 @@ void sflCardInitNodePose(SflCardNode *node)
             func_0020c590(&node->panel, node->header.data.card.id);
             if ((node->flags & 1) != 0)
             {
-                func_0020d6c0(&node->panel);
+                pscModel0020d6c0(&node->panel);
             }
             if ((node->flags & 0x400) != 0)
             {
-                func_0020d710(&node->panel);
+                pscModel0020d710(&node->panel);
             }
             break;
         case SFL_CARD_BLANK:
@@ -2325,7 +2348,7 @@ void sflCardInitNodePose(SflCardNode *node)
         local.scale[0] = 10.0f;
         local.scale[1] = 10.0f;
         local.scale[2] = 10.0f;
-        func_0020d630(&node->panel, local.scale);
+        pscModelSetSpriteScale(&node->panel, local.scale);
 
         K_ASSERT(gSflCard != NULL, 0xbc);
         count = 0;
@@ -2344,7 +2367,7 @@ void sflCardInitNodePose(SflCardNode *node)
         frame = pscModelPanelScale(&node->panel, 90.0f);
         func_0020c400(&node->panel, &local.frame_offset, frame, local.rect);
         local.rect[1] += 100.0f;
-        func_0020d650(&node->panel, local.rect);
+        pscModelSetSpritePosition(&node->panel, local.rect);
 
         local.rotation[0] = 0.0f;
         local.rotation[1] = 1.0f;
@@ -2513,7 +2536,7 @@ void sflCardShuffleCards(void)
         }
         K_ASSERT(secondScan != NULL, 0x47a);
 
-        bpTexCollectLeaves(targetNode, nodes, &leafCount);
+        sflCardCollectLeaves(targetNode, nodes, &leafCount);
         origin.x = func_0020c660(targetNode->index, work->nodeCount);
         origin.y = 184.0f;
         firstPanel = &nodes[0]->panel;
@@ -2590,7 +2613,7 @@ void sflCardExpandRootNode(SflCardNode *node)
     work->nodeCount = (childCount - 1) + work->nodeCount;
 }
 
-/* W357 debt: bpTexUpdateNode at honest -O2 is 2860B vs 2656B window
+/* W357 debt: sflCardUpdateNode at honest -O2 is 2860B vs 2656B window
  * (nd2145), 204B over. optimization_level 3 measures 2516B/2656
  * (nd1915) and preserves link layout; real repair needs retail frame
  * comparison, ordered helper call census, and the ABS_f32 stub sweep. */
@@ -2740,22 +2763,7 @@ u32 sflCard002595c0(void)
 
 
 
-// FUN_00259610
-void sflScriptInit(SflScriptWork* work)
-{
-    work->flags = 0;
-    work->waitCounter = 0;
-    gSflScriptWork = work;
-}
 
-/* Recovered battle-misc harvest: 0x00259630-0x0025A030 */
-// FUN_00259630
-
-
-void sflScriptClearWork(void)
-{
-    gSflScriptWork = NULL;
-}
 
 
 

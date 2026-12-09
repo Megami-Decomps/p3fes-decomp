@@ -302,13 +302,6 @@ void sflCameraSetTargetPose(SflCameraNode* node, GcPoseController* pose)
     node->targetPose = pose;
 }
 
-// FUN_0024DA00
-void gcPoseInit(GcPoseManager* work)
-{
-    work->head = NULL;
-    work->tail = NULL;
-    gGcPoseManager = work;
-}
 
 
 

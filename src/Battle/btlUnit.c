@@ -67,9 +67,6 @@ typedef struct BtlUnitSortEntry
 
 
 
-/* Recovered battle-misc support prelude */
-void btlActionEnableUpdate(BtlAction* action);
-
 static u32 sNextId = 1; // 007cc51c
 
 static f32 gUnk_007cad7c = 0.3f; // 007cad7c. No idea where to put this
@@ -5324,64 +5321,3 @@ void btlUnitDrawFrontModels(void)
     }
 }
 
-/* Create a battle unit and its action (mode 0 party member, 1 enemy) and return the action. */
-// FUN_00289650
-
-
-BtlAction* btlActionCreateWithUnit(u16 kind, u16 charId, void* datUnit)
-{
-  BtlAction* action;
-  BtlUnit* unit;
-
-  action = NULL;
-  switch (kind) {
-  case 0:
-    unit = btlUnitCreate(UNIT_GENUS_PC);
-    action = btlActionCreate();
-    btlActionSetUnit(action, unit);
-    btlOrderAddAction(action);
-    btlActionEnableUpdate(action);
-    btlActionSetState(action, BTLACTION_STATE_STANDBY);
-    if (charId == 1) {
-      action->state = 5;
-      gBtl->actionList.head = action;
-    }
-    {
-      u16 pid;
-      pid = datPersonaGetByPcId(charId)->id;
-      btlUnitInitPersona(unit, pid);
-    }
-    action->unk_1a |= 0x10;
-    break;
-  case 1:
-    unit = btlUnitCreate(UNIT_GENUS_EC);
-    action = btlActionCreate();
-    btlActionSetUnit(action, unit);
-    btlOrderAddAction(action);
-    btlActionEnableUpdate(action);
-    btlActionSetState(action, BTLACTION_STATE_STANDBY);
-    break;
-  }
-
-  if (datUnit != NULL) {
-    unit->datUnit = datUnit;
-    btlUnitInitFromCharId(unit, charId);
-    if (datCalcIsDead(datUnit, 0) != 0) {
-      unit->flags3 |= BTLUNIT_FLAG3_DEAD;
-    }
-  }
-  action->unit->flags3 |= BTLUNIT_FLAG3_UNK08;
-  action->unk_1a |= 8;
-  switch (kind) {
-  case 0:
-    unit->flags3 |= 0x20;
-    unit->flags3 |= 0x40;
-    unit->flags3 |= 0x80;
-    unit->flags3 |= 0x200;
-    break;
-  case 1:
-    break;
-  }
-  btlBossOnActionCreate(action);
-  return action;
-}

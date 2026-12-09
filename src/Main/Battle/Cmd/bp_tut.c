@@ -23,6 +23,13 @@ void func_003c7990(s32 param_1);
 
 /* Recovered battle-misc support prelude */
 
+// FUN_00251050
+void bpTutInit(BpTutWork* tutorialWork)
+{
+    tutorialWork->flags = 0;
+    gBpTutWork = tutorialWork;
+}
+
 /* Recovered battle-misc harvest: 0x00251060-0x00251A20 */
 // FUN_00251060
 
@@ -390,11 +397,5 @@ void FUN_00251a20(void)
 
 
 
-// FUN_00251a70
-void bpTutaInit(BpTutaWork* work)
-{
-    work->flags = 0;
-    gBpTutaWork = work;
-}
 
 /* Recovered battle-misc harvest: 0x00251A80-0x00251ED0 */

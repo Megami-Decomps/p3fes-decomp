@@ -267,7 +267,7 @@ def emit_enum(tag, banner_src, comment, entries, extra=(), guard=None, includes=
     return "\n".join(lines)
 
 
-AI_CONDITION_TABLE = 0x006971b0  # include/Battle/btlAICommand.h: 72 records of (test, name, flag), record 0 empty
+AI_CONDITION_TABLE = 0x006971b0  # include/Battle/btlAIScript.h: 72 records of (test, name, flag), record 0 empty
 
 
 def ai_condition_names(elf):

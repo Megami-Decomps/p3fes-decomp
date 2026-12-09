@@ -5,7 +5,7 @@
 # keep the function MATCH, or demote it with a `Residual` comment that records the u64 spelling and the bytes, then delete its line.
 # A line whose function no longer has a wide signature fails the gate. A value that really is 64 bits wide is the only reason to stay.
 src/Battle/battle.c | 0027cb80 | action UID counter, a real 64-bit value in retail: ld/daddiu/sd on the 64-bit static sUID, sltu against the 64-bit BTL_UIDMAX (0x3fffffffffffffff built with dsll32), the doubleword returned in $v0
-src/Battle/battle.c | 0027e310 | takes a real 64-bit action UID and mask: ld $v1, 0x58($v0) of BtlPacket::uid, and $v1, $v1, $a1 against the 64-bit mask (BTL_UIDMAX)
+src/Battle/btlPacket.c | 0027e310 | takes a real 64-bit action UID and mask: ld $v1, 0x58($v0) of BtlPacket::uid, and $v1, $v1, $a1 against the 64-bit mask (BTL_UIDMAX)
 src/Battle/btlFormation.c | 002bb2f0 | takes the real 64-bit wait UID and stores it in the hold work with a doubleword store (sd $s1, 0x10($v1), word 128 of the function: BtlFormationHoldWork::waitUID is u64)
 src/Battle/btlPacket.c | 0027e390 | takes a real 64-bit action UID and mask: ld $v1, 0x60($v0) of the packet's uid, and $v1, $v1, $a1 against the 64-bit mask (BTL_UIDMAX)
 src/Battle/btlPacket.c | 0027ed20 | returns the real 64-bit action UID: ld $v0, 0x58($s0) of BtlPacket::uid after sd of the btlGetUID doubleword

@@ -42,6 +42,16 @@ static inline BppMainEntry* bppMainLookupEntry(u16 pcId)
     return NULL;
 }
 
+// FUN_0020ed50
+void bppMainInit(BppMainWork* work)
+{
+    work->flags = 0;
+    work->entryCount = 0;
+    work->transition = 0;
+    work->duration = 0;
+    gBppMainWork = work;
+}
+
 // FUN_0020ed70
 void bppMainEnable(void)
 {
@@ -226,7 +236,7 @@ void bppMainCreateEntries(void)
     s32 transition;
     s32 i;
     /* Retail's view in this function (config/retail_view_allowlist.txt): a void* panel and a u16 id, which schedules the panel address before the id load. */
-    extern void func_0022c720(void* panel, u16 pcId);
+    extern void bppPanelInit(void* panel, u16 pcId);
 
     K_ASSERT(gBppMainWork != NULL, 0x43);
     work = gBppMainWork;
@@ -252,7 +262,7 @@ void bppMainCreateEntries(void)
     work->entryCount = count;
     for (i = 0; i < work->entryCount; i++) {
         entry = &work->entries[i];
-        func_0022c720(&entry->panel, (u16)entry->pcId);
+        bppPanelInit(&entry->panel, (u16)entry->pcId);
         entry->panel.originX = 476.0f;
         entry->panel.originY = (f32)i * 100.0f + 4.0f;
         entry->panel.maxHp =
@@ -432,8 +442,3 @@ void bppMain0020fdd0(void)
 
 #include "Main/Battle/Cmd/bsa_main.h"
 
-// FUN_0020FE20
-void bsaMain0020fe20(BsaWork* work)
-{
-    work->voice.flags = 0;
-}

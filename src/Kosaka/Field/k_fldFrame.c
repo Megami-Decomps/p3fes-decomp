@@ -280,16 +280,6 @@ extern u32 FUN_0017e480(u32 a, u32 b, u32 c, u32 d);
 extern void func_001a7910(void* object, f32* scale);
 extern void* K_FldFrame_UpdateEplTask(KwlnTask* task);
 extern s32 K_FldFrame_StartEplSlot(KwlnTask* task, void* data);
-// FUN_001a8920
-void K_Clump_AddMaterialNode(KClumpNodeList* entries, const KClumpMaterialNode* source)
-{
-    if (entries->count >= 0x80)
-    {
-        K_Assert("k_clump.c", 0x3eb);
-    }
-    entries->items[entries->count] = *source;
-    entries->count++;
-}
 
 // FUN_001a89c0
 int K_FldFrame_CompareNodeCameraDistance(const void* leftArg, const void* rightArg)

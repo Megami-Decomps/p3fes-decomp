@@ -28,7 +28,7 @@ KwlnTask* kwlnRootCreate3DOn2DZClearTask();
 KwlnTask* kwlnRootCreate3DOn2DDrawBeginTask();
 KwlnTask* kwlnRootCreate3DOn2DDrawEndTask();
 KwlnTask* kwlnRootCreateEtcDrawTask();
-KwlnTask* kwlnRootCreate3DDrawTask(KwlnTask* rootTask);
+KwlnTask* K_SPipe_Create3DDrwTask(KwlnTask* rootTask);
 KwlnTask* kwlnRootCreateDrawBustupTask();
 KwlnTask* kwlnRootCreateEtcDrawBeginTask();
 KwlnTask* kwlnRootCreateEtcDrawEndTask();
@@ -63,7 +63,7 @@ void* kwlnRootUpdateTask(KwlnTask* rootTask)
             if (H_Snd_FUN_00109df0(0) != 0)
             {
                 K_SceneDraw_CreateTasks(rootTask);
-                kwlnRootCreate3DDrawTask(rootTask);
+                K_SPipe_Create3DDrwTask(rootTask);
                 task = kwlnRootCreate2DDrawBeginTask();
                 kwlnTaskAddChild(rootTask, task);
                 task = kwlnRootCreate2DDrawBeginPreEndTask();
@@ -425,12 +425,6 @@ KwlnTask* kwlnRootCreateDrawBustupTask()
     return kwlnTaskInit("drawBustupProc", 5276, kwlnRootUpdateDrawBustupTask, NULL, NULL);
 }
 
-// FUN_00199410
-void kwlnRootDestroy3DDrawTask(KwlnTask* draw3DTask)
-{
-    KWLN_FREE(draw3DTask->workData);
-    gDraw3DTask = NULL;
-}
 
 typedef struct KwlnDraw3DWork
 {

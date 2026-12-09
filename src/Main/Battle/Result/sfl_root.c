@@ -44,7 +44,7 @@ extern void func_00275a90(void);
 extern void sflPselUpdate(void);
 extern u32 sflCountIsActive(void);
 extern void sflCountFadeOut(void);
-extern SflCardNode *func_00256030(void);
+extern SflCardNode *sflCardGetCurrentNode(void);
 extern void func_003c7990(s32);
 extern u32 nmMesWindowCloseCurrent(s32);
 
@@ -53,8 +53,8 @@ extern void sflPselDraw(void);
 extern void sflPselShutdown(void);
 extern void sflScriptClearWork(void);
 
-extern void sflResSetSpriteScale(void *, const f32 *);
-extern void sflResSetSpriteRotation(void *, const f32 *);
+extern void pscModelSetSpriteScale(void *, const f32 *);
+extern void pscModelSetSpriteRotation(void *, const f32 *);
 extern void *sflResGetBaseSpriteData(void);
 extern void sflPselAddIncomingPersona(u16);
 extern void sflPselOpen(void);
@@ -623,7 +623,7 @@ void func_001f3270(KwlnTask* task)
         if (cardFlags[i] & 1) {
             sflCard00255170(node);
         } else if (cardFlags[i] & 2) {
-            bpTexSetTransitionPending(&node->flags);
+            sflCardSetTransitionPending(&node->flags);
         }
     }
     if (work->unk_e4 == 0) {
@@ -650,7 +650,7 @@ void func_001f3270(KwlnTask* task)
             break;
         }
     }
-    bpTexFinishNodeStreams();
+    sflCardFinishNodeStreams();
     work->state = 1;
 }
 #pragma pop
@@ -698,7 +698,7 @@ void func_001f4650(KwlnTask *task, const BrCardSetupParams *params)
 void func_001f4750(KwlnTask *task)
 {
     BrCardWork *work = task->workData;
-    SflCardNode *card = func_00256030();
+    SflCardNode *card = sflCardGetCurrentNode();
 
     switch (card->header.type) {
     case SFL_CARD_PERSONA:
@@ -964,7 +964,7 @@ void sflRootCreateShuffleCommand(void)
         sflScriptQueueWaitForActionsCommand();
     }
     sflScriptQueueEndCommand();
-    bpTexPrepareNodes();
+    sflCardPrepareNodes();
     sdkSndStartStream(1, 0, 6, 1);
     work->state = 7;
 }
@@ -1103,7 +1103,7 @@ u32 func_001f5810(KwlnTask* task)
     } else if (card->state == 1) {
         result = 0;
     } else if (sflResIsBaseArchivePending() != 0 ||
-               bpTexIsReady() != 0 ||
+               sflCardIsReady() != 0 ||
                sflResIsEffectArchivePending() != 0 ||
                sflResIsPersonaChangeSpritePending() != 0) {
         result = 0;

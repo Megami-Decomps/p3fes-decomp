@@ -11,6 +11,14 @@
 
 void func_0021c7e0(void);
 
+// FUN_0021B920
+void bpResInit(BpResWork* work)
+{
+    work->requestFlags = 0;
+    work->destroyFlags = 0;
+    gBpResWork = work;
+}
+
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_0021b940

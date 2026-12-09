@@ -48,7 +48,7 @@ typedef struct BpRootWork
     BpoVoiceWork tutorialAdvance; // 0x33340
     BpdPanelWork operation;     // 0x33650
     u8 dialog[0x530];          // 0x341b0. Work area of the yes/no dialog (bpDialogInit stores it in gBpDialogWork; 0x530 bytes = BpDialogWork)
-    BpRushWork rush;          // 0x346e0. Work area of the rush panel (FUN_0025cf00 installs it in gBpRushWork)
+    BpRushWork rush;          // 0x346e0. Work area of the rush panel (bpRushInit installs it in gBpRushWork)
     u8 persona[0x10];           // 0x34f00
     u8 endScreen[0x120];        // 0x34f10
 } BpRootWork;

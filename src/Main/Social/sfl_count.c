@@ -35,6 +35,13 @@ typedef struct SflCountFrame
     s32 height; // 0x10
 } SflCountFrame;
 
+// FUN_0025b4a0
+void sflCountInit(SflCountWork* work)
+{
+    work->flags = 0;
+    gSflCountWork = work;
+}
+
 // FUN_0025b4b0
 void sflCountShutdown(void)
 {
@@ -264,12 +271,6 @@ void sflCountDraw(void)
 
 
 
-// FUN_0025bdf0
-void bpDialogInit(BpDialogWork* work)
-{
-    work->flags = 0;
-    gBpDialogWork = work;
-}
 
 
 

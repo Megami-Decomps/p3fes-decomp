@@ -10,7 +10,7 @@ FclPanelStream *fclPanelStreamCreate(void *owner);
 u32 fclPanelStreamIsSettled(FclPanelStream *stream);
 FclPanelNode *fclRowMenuStartPanel(FclPanelStream* stream, s32 panel, s32 phase, s32 delay);
 FclPanelNode *fclPanelStreamFind(FclPanelStream *stream, s32 panelId);
-FclPanelNode *fclShopPartyListStartPanel(FclPanelStream *stream, s32 panel, s32 phase, u16 delay);
+FclPanelNode *fclPanelStreamStartShopPartyListPanel(FclPanelStream *stream, s32 panel, s32 phase, u16 delay);
 u32 fclPanelStreamUpdate(FclPanelStream *stream);
 void fclPanelStreamDestroy(FclPanelStream *stream);
 FclPanelNode *fclCombineListStartPanel(FclPanelStream *stream, s32 panel, s32 phase, s32 delay);

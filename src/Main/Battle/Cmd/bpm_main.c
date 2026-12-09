@@ -19,6 +19,13 @@ void FUN_00248fc0(void*);
 
 
 
+// FUN_00248490
+void bpmInit(BpcPanelWork *work)
+{
+    work->flags = 0;
+    sBpc324 = work;
+}
+
 // FUN_002484A0
 void bpmShutdown(void)
 {
@@ -348,9 +355,3 @@ void FUN_002491f0(void)
 
 
 
-// FUN_00249240
-void bpeInit(BpeWork* work)
-{
-    work->flags = 0;
-    gBpeWork = work;
-}

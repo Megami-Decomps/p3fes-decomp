@@ -65,6 +65,43 @@ static inline s32 ComuSasoiHasEntry(ComuSasoiState* state, u32 comuId)
     return 0;
 }
 
+/* measured: comuSasoiIsLinkBlackedOut nd 144 -> 0 with opt_loop_invariants on (retail recomputes the entry address from the index in each arm instead of caching it). */
+#pragma push
+#pragma opt_loop_invariants on
+/* True when the link is in a blackout period today: a row of ComuTable.blackouts with that link whose start date
+ * equals today (end month 0xff, a calendar condition) or whose date range contains today. */
+// FUN_003C23F0
+u32 comuSasoiIsLinkBlackedOut(u32 comuId, u32 month, u32 day)
+{
+    ComuSasoiBlackout* blackouts;
+    s32 count;
+    s32 i;
+    s32 endMonth;
+
+    blackouts = FUN_003bd870()->blackouts;
+    count = FUN_003bd870()->blackoutCount;
+    for (i = 0; i < count; i++) {
+        if (comuId == blackouts[i].comuId) {
+            endMonth = blackouts[i].endMonth;
+            if (endMonth == 0xff && blackouts[i].startMonth != 0xff) {
+                if (FUN_003bf200(month, day, blackouts[i].startMonth, blackouts[i].startDay) == 1) {
+                    return 1;
+                }
+            } else if (endMonth == 0xff && blackouts[i].startMonth == 0xff) {
+                if (FUN_003bf200(month, day, blackouts[i].startMonth, blackouts[i].startDay) == 1) {
+                    return 1;
+                }
+            } else {
+                if (clndIsDateInRangeFromDate(month, day, blackouts[i].startMonth, blackouts[i].startDay, endMonth, blackouts[i].endDay) == 1) {
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+#pragma pop
+
 /* Maps a romance link's status word to 0..3, the column of its four kind-6 prompts. */
 // FUN_003C2570
 
@@ -197,7 +234,7 @@ u32 FUN_003c28a0(u32 month, u32 day, const s32* excludedIds, s32 excludedCount, 
             && FUN_001717c0(comuId) != 1
             && FUN_00172160(comuId) != 1) {
             if (ComuSasoiIsExcluded(comuId, excludedIds, excludedCount) != 1
-                && FUN_003c23f0(comuId, month, day) != 1
+                && comuSasoiIsLinkBlackedOut(comuId, month, day) != 1
                 && FUN_00172660(comuId) != 0
                 && datIsFlagSet(comuId + 0x990) != 1) {
                 candidateIds[count] = comuId;

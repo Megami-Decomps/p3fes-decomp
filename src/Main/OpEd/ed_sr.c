@@ -214,14 +214,6 @@ u32 func_0027b460(void)
     return 0;
 }
 
-// FUN_0027B5B0
-void func_0027b5b0(OpTailWork* work)
-{
-    work->flags = 0;
-    work->position.x = 100.0f;
-    work->position.y = 100.0f;
-    gBpSelectWork = work;
-}
 
 
 

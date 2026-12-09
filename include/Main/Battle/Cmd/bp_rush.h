@@ -26,10 +26,10 @@ typedef struct BpRushWork
 typedef char BpRushWork_size_must_be_0x820[
     sizeof(BpRushWork) == 0x820 ? 1 : -1];
 
-/* The rush indicator: FUN_0025cf00 (bp_dialog.c) installs it, bp_rush.c works on it */
+/* The rush indicator: bpRushInit (bp_dialog.c) installs it, bp_rush.c works on it */
 extern BpRushWork* gBpRushWork; // 007ce36c
-void FUN_0025cf00(BpRushWork* work);
-void FUN_0025cf10(void);
+void bpRushInit(BpRushWork* work);
+void bpRushShutdown(void);
 
 void bpRushRequestHide(void);
 void bpRushClearHideRequest(void);

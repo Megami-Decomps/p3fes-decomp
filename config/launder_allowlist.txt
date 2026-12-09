@@ -6,7 +6,7 @@
 # Genuine address-as-integer uses only: DMA and hardware registers, SDK APIs taking u32 addresses, alignment arithmetic, printing,
 # and handles that really are integers in the source. Everything else is retyped (the local, the field, the prototype). The list may only shrink.
 src/h_cdvd.c | 00100980 | (uintptr_t)cdvd->unalignedFileMemory | rounds the file buffer address up to the 0x40-byte DMA alignment (address / 0x40 * 0x40)
-src/h_dbprt.c | 00103f50 | (uintptr_t)prefix->allocation | retail bounds the realloc copy with the saved allocation address VALUE (the header word is read as a size)
+src/h_chkmem.c | 00103f50 | (uintptr_t)prefix->allocation | retail bounds the realloc copy with the saved allocation address VALUE (the header word is read as a size)
 src/h_sndcom.c | 0010e630 | (uintptr_t)src | the scratchpad DMA channel register D9_MADR takes the source address
 src/h_sndcom.c | 0010e630 | (uintptr_t)dst | the scratchpad DMA channel register D9_MADR takes the destination address
 src/Main/OpEd/ed_scroll.c | 00279d60 | (uintptr_t)text | the text address is the word brpParamGetEntry reads out of the stream's own table

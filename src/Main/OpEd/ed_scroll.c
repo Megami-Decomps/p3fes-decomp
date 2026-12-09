@@ -525,13 +525,6 @@ void func_0027ab80(void)
         break;
     }
 }
-// FUN_0027AC60
-void func_0027ac60(u32* work)
-{
-    work[0] = 0;
-    work[1] = 0;
-    gEdResWork = work;
-}
 
 
 

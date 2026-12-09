@@ -56,38 +56,37 @@ Vpad_BuildRotatedQuad 001e6af0 wrong low namerev1 -> BuildRotatedQuad (module un
 Vpad_GetSegmentLength 001e7e30 wrong medium namerev1 -> effAfterGetSegmentLength
 AfPackListAppend 001eefc0 right high honesty-1
 bcmIsCurrentUnitTutorialPending 00208010 unverifiable low honesty-1
-sflResSetSpriteScale 0020d630 partly medium honesty-1
+pscModelSetSpriteScale 0020d630 partly medium honesty-1
 bcmPanelDraw 0021f410 right high honesty-1
 sflCardDraw 00254b90 right high w3rev-social
-bpTexFinishNodeStreams 00254e10 wrong medium namerev1 -> sflCardFinishNodeStreams
-bpTexIsReady 00254f20 wrong medium namerev1 -> sflCardIsReady
-bpTexBeginRender 00254f70 wrong medium namerev1 -> sflCardBeginRender
-bpTexEndRender 002550b0 wrong medium namerev1 -> sflCardEndRender
+sflCardFinishNodeStreams 00254e10 right medium namerev1
+sflCardIsReady 00254f20 right medium namerev1
+sflCardBeginRender 00254f70 right medium namerev1
+sflCardEndRender 002550b0 right medium namerev1
 sflCardGetRootCount 00255130 right high w3rev-social
-bpTexSetTransitionPending 002551b0 wrong medium namerev1 -> sflCardSetTransitionPending
-bpTexQueueNodePair 002551d0 wrong medium namerev1 -> sflCardQueueNodePair
-bpTexFindFreeNode 00255390 wrong medium namerev1 -> sflCardFindFreeNode
-bpTexFindNodeByIndex 00255440 wrong medium namerev1 -> sflCardFindNodeByIndex
-bpTexGetNodeCount 002554f0 wrong medium namerev1 -> sflCardGetNodeCount
-bpTexQueueNodeRange 00255570 wrong medium namerev1 -> sflCardQueueNodeRange
-bpTexRemoveNodeAt 00255810 wrong medium namerev1 -> sflCardRemoveNodeAt
-bpTexShuffleNodes 00255b20 wrong medium namerev1 -> sflCardShuffleNodes
-bpTexIsShuffleActive 00255f30 wrong medium namerev1 -> sflCardIsShuffleActive
+sflCardSetTransitionPending 002551b0 right medium namerev1
+sflCardQueueNodePair 002551d0 right medium namerev1
+sflCardFindFreeNode 00255390 right medium namerev1
+sflCardFindNodeByIndex 00255440 right medium namerev1
+sflCardGetNodeCount 002554f0 right medium namerev1
+sflCardQueueNodeRange 00255570 right medium namerev1
+sflCardRemoveNodeAt 00255810 right medium namerev1
+sflCardShuffleNodes 00255b20 right medium namerev1
+sflCardIsShuffleActive 00255f30 right medium namerev1
 sflCardStartSelection 00255f80 right high w3rev-social
 sflCardStopSelection 00255fe0 right high w3rev-social
-bpTexGetCurrentNode 00256030 wrong medium namerev1 -> sflCardGetCurrentNode
-bpTexFindNodeById 00256110 wrong medium namerev1 -> sflCardFindNodeById
-bpTexApplyGlobalAlpha 002561e0 wrong medium namerev1 -> sflCardApplyGlobalAlpha
-bpTexHasPendingNode 00256430 wrong medium namerev1 -> sflCardHasPendingNode
-bpTexUpdateNode 002564c0 wrong medium namerev1 -> sflCardUpdateNode
-bpTexCollectLeafPos 00256f20 wrong medium namerev1 -> sflCardCollectLeafPos
-bpTexCollectLeaves 00256fa0 wrong medium namerev1 -> sflCardCollectLeaves
-bpTexApplyActions 00257130 wrong medium namerev1 -> sflCardApplyActions
-bpTexBuildPosition 00257d00 partly high honesty-1
-bpTexBuildPosition 00257d00 wrong medium namerev1 -> sflCardBuildPosition
-bpTexBuildFixedPosition 00257d90 wrong medium namerev1 -> sflCardBuildFixedPosition
-bpTexDumpNodes 00257e20 wrong medium namerev1 -> sflCardDumpNodes
-bpTexPrepareNodes 00257f10 wrong medium namerev1 -> sflCardPrepareNodes
+sflCardGetCurrentNode 00256030 right medium namerev1
+sflCardFindNodeById 00256110 right medium namerev1
+sflCardApplyGlobalAlpha 002561e0 right medium namerev1
+sflCardHasPendingNode 00256430 right medium namerev1
+sflCardUpdateNode 002564c0 right medium namerev1
+sflCardCollectLeafPos 00256f20 right medium namerev1
+sflCardCollectLeaves 00256fa0 right medium namerev1
+sflCardApplyActions 00257130 right medium namerev1
+sflCardBuildPosition 00257d00 right medium namerev1
+sflCardBuildFixedPosition 00257d90 right medium namerev1
+sflCardDumpNodes 00257e20 right medium namerev1
+sflCardPrepareNodes 00257f10 right medium namerev1
 sflScriptHandleOpenCommand 00259fc0 right high honesty-1
 brpSeqInit 00272330 right high honesty-1
 btlUnitSetRotFromMat 0027f6d0 right high honesty-1

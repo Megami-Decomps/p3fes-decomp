@@ -7028,7 +7028,7 @@ u32 FUN_0036e2f0(KwlnTask* task)
 extern s32 FUN_0039eee0(EvtMessageWindow* window);
 extern void FUN_0039f350(EvtMessageWindow* window);
 extern void FUN_003970d0(void);
-extern void fclCombine003cf440(void);
+extern void fclBankManager003cf440(void);
 // FUN_0036E690
 void* FUN_0036e690(KwlnTask* task)
 {
@@ -7183,7 +7183,7 @@ void* FUN_0036e690(KwlnTask* task)
             FUN_0039f350(&work->messageWindow);
         }
         FUN_003970d0();
-        fclCombine003cf440();
+        fclBankManager003cf440();
         H_Snd_StopBgm();
         if (work->value8dc == 1) {
             H_Fade_Clear();
@@ -7280,7 +7280,7 @@ void FUN_0036f000(EvtEventWork* work)
     EvtNode* node;
     Resrc* res;
 
-    FUN_003cf440();
+    fclBankManager003cf440();
     FUN_00395420();
     H_Pad_StopRumble();
     MT_Scene_StopShake();
@@ -7374,7 +7374,7 @@ void FUN_0036f260(KwlnTask* task)
     K_Scene_SetShouldSortNpcs(0);
     FUN_00385b90(work);
     datClearFlag(0x1419);
-    FUN_003cf440();
+    fclBankManager003cf440();
     FUN_00386b70((void*)work->type, 0, 0x990);
     evtSlotTableIdle();
     FUN_005225a8("evt Shutdown\n");

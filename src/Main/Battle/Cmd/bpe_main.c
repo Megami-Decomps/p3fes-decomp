@@ -156,6 +156,13 @@ enum
 void FUN_003c77a0();
 
 
+// FUN_00249240
+void bpeInit(BpeWork* work)
+{
+    work->flags = 0;
+    gBpeWork = work;
+}
+
 // FUN_00249250
 void bpeShutdown(void)
 {

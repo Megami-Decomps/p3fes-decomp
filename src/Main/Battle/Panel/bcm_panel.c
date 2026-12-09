@@ -4517,12 +4517,12 @@ void FUN_0022C0A0(void)
 
 
 
-/* W310/W357 measured bpTexBeginRender: optimization_level 1 nd85/288B -> nd0/320B. */
+/* W310/W357 measured sflCardBeginRender: optimization_level 1 nd85/288B -> nd0/320B. */
 
 
 
 
-/* W357 measured bpTexFindFreeNode: optimization_level 3 nd18/168B -> nd0/168B. */
+/* W357 measured sflCardFindFreeNode: optimization_level 3 nd18/168B -> nd0/168B. */
 
 
 /* Retail queueing performs its root census and action-record writes inline. */
@@ -4534,7 +4534,7 @@ void FUN_0022C0A0(void)
 
 
 
-/* W357 debt: bpTexUpdateNode at honest -O2 is 2860B vs 2656B window
+/* W357 debt: sflCardUpdateNode at honest -O2 is 2860B vs 2656B window
  * (nd2145), 204B over. optimization_level 3 measures 2516B/2656
  * (nd1915) and preserves link layout; real repair needs retail frame
  * comparison, ordered helper call census, and the ABS_f32 stub sweep. */
@@ -4699,34 +4699,5 @@ void FUN_0022C5A0(void)
 
 
 
-/* Initialise a party member's status panel (quads, origin 100,100, party id).
- * Flags = 0, originX = originY = 100, partyId = the pc id, portrait frames of func_0021c450(pcId) set into
- * frameQuad[], condition/HP/SP quads. */
-// FUN_0022c720
-void func_0022c720(BppPanelWork* object, u32 style)
-{
-    void*table;
-    void*resource;
-
-    object->flags = 0;
-    table = bpResGetTexture(3);
-    object->originX = 100.0f;
-    object->originY = 100.0f;
-    object->partyId = (u16)style;
-    resource = func_0021c450(style);
-    bpTexSetQuadFrame(&object->frameQuad[0],
-                 bpTexGetFrame(resource, 0));
-    resource = bpTexGetFrame(resource, 1);
-    bpTexSetQuadFrame(&object->frameQuad[1], resource);
-    bpTexSetQuadFrame(&object->frameQuad[2], resource);
-    bpTexSetQuadFrame(&object->frameQuad[3], resource);
-    bpTexSetQuadFrame(&object->frameQuad[4], resource);
-    resource = bpTexGetFrame(table, 0xa);
-    bpTexSetQuadFrame(&object->meterQuad, resource);
-    bpTexSetQuadFrame(&object->meterShadeQuad, resource);
-    object->primaryAnimation = 0;
-    object->secondaryAnimation = 0;
-    object->flags |= 1;
-}
 
 #pragma opt_common_subs reset

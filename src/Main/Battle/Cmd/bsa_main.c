@@ -36,6 +36,12 @@ BpTexFrameData* bsaMain00215830(u32 type);
 
 
 
+// FUN_0020FE20
+void bsaMain0020fe20(BsaWork* work)
+{
+    work->voice.flags = 0;
+}
+
 #pragma optimization_level 2
 #pragma push
 /* measured: without lifetimes, nd 328; without dead-assignment optimization off, nd 33;

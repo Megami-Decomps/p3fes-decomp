@@ -1687,6 +1687,28 @@ The tail of `h_perefect2.c` (`0x119a20`..`0x119f10`, `campDataCreateTask` and ne
 separately documented as belonging to the `h_camp` unit in
 [tu_split.md §2](tu_split.md#2-the-h_campc-result); it stays where it is until that move is made.
 
+### Fourth pass (boundary-1, on gate 556): cuts, moves, and what the evidence refuses
+
+Details, per-function tables and the gate results: `docs/notes/recovery-inventory-52.md`. Every change is status-identical (full `verify.py` vs gate 556:
+no difference), the same 9,396 functions stay linked from C at the same addresses, both checksums stay OK; candidate units 251 -> 256.
+
+| new unit / target | functions | from | evidence |
+|---|---|---|---|
+| `src/nmlist.c` (census row 16) | 30, `0x3c4400`-`0x3c5220` | `comuData.c` | `nmlist.c` literal `0x3c4430`..`0x3c4bf0`; the three no-op defaults `nmListAllocContext` installs; the list operations up to `nmSequence.c` |
+| `src/Event/Fcl/fclCombineEffect.c` (row 1, third of three cuts; replaces the declaration-only stub) | 61, `0x417160`-`0x41c180` | `y_misc.c` | `fclCombineEffect.c` literal `0x417160`..`0x41bc90`, then its mesh and panel helpers; `y_misc.c` is one run now |
+| `src/comuFunction.c` (row 12) | 40, `0x3bd280`-`0x3bf610` | `mt_sceneFunc.c` | `comuFunction.c` literal `0x3bdbd0`..`0x3bee80`; the cut starts at the comuPack loader (first function that fills `gComuTable`) |
+| `src/itfPanel.c` (row 8) | 104, `0x3a87d0`-`0x3ae360` | `itfMesManager.c` | `itfPanel.c` literal `0x3a87d0`..`0x3ab2a0`; the 57 functions after it up to `frTagTable.c` follow by convention |
+| `src/Graphics/Effect/eff_after.c` (row 11) | 14, `0x1e7f90`-`0x1ecec0` | `k_vpad.c` | `eff_after.c` literal range; the 14 after it and the 52 before it have no anchor and stay |
+| bank manager part (row 15) | 13 | `fclMisc.c` -> `fclBankManager.c` | `fclBankManager.c` literal first used at `0x3cf160`; text move inside the `fclFacility.c` unity |
+| shop part (row 14) | 19 | `fclCombineList.c` -> `fclShop.c` | `fclShop.c` literal `0x3e0950`..`0x3ebb90` (12) + the 7 `fclShop*` entry points before it |
+| unit-start functions | 45 (`bppMainInit` ... `opFadeInit` 15, 22 more found by a scan (`bseInit`, `bpResInit`, `bpcInit` ... `func_0027b5b0`), `bpDialogInit`, `sflCardInit`, `H_Malloc_Init`, `K_Clump_AddMaterialNode`, `FUN_003c23f0`, `kwlnRootDestroy3DDrawTask`, and by convention `btlPacketFindWaitingByUid`, `btlActionCreateWithUnit`) | the file of the previous unit | the work global they store is the next unit's; a literal user or the first function of the next unit follows within `0x180` bytes |
+
+The two AI files were **swapped by name** (`git mv`, headers too): `src/Battle/btlAICommand.c` is `0x2c2b20..0x2c5fc0` (the retail `btlAICommand.c` literal's 62 users) and `src/Battle/btlAIScript.c` is `0x2c6300..0x2d0af0` (the script bindings plus the three functions that use the `btlAIScript.c` literal): docs/tu_split.md section 7.
+
+Where the evidence stops: `btlVoice.c`/`btlSupport.c`/`btlBoss.c` (`0x2dbb00`..`0x2f8eb0`: two anchors with one user each, 301 of 302 gaps uncrossed), the `btlEffect.c` range
+(`0x2bb3a0`..`0x2c29e0`), the `btlMain.c`/`btlCamera.c` curve block, `nmCmdList.c`'s 17 `fclMisc.c`-part functions (same TU as `nmCmdList.c`: `FUN_003c7990` inlines
+`nmMesWindowCloseCurrent`; needs a unit merge, not a move), and the 26 draw primitives between `fclShopMisc.c`'s last and `fclDrawSprite.c`'s first literal user.
+
 ## 5. What this census does not prove
 
 - **It does not cut anything.** Only the anchors are exact positions; a boundary is *at or above*

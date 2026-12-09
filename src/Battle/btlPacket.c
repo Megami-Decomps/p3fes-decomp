@@ -149,6 +149,36 @@ typedef struct BtlUnitPacketUnitPtr
 
 
 
+/* Find a packet in any list whose uid (masked) matches and that waits for its target. */
+// FUN_0027E310
+BtlPacket* btlPacketFindWaitingByUid(u64 uid, u64 mask)
+{
+    BtlPacket* packet;
+    Battle* btl;
+    BtlPacketList* list;
+    u32 i;
+
+    i = 0;
+    btl = gBtl;
+    while (i < BTLPACKET_TYPE_MAX)
+    {
+        list = &btl->packetLists[i];
+        packet = list->head;
+        while (packet != NULL)
+        {
+            if (uid == (packet->uid & mask) &&
+                (packet->flags & BTLPACKET_FLAG_WAIT_TARGET))
+            {
+                return packet;
+            }
+            packet = packet->next;
+        }
+        i++;
+    }
+
+    return NULL;
+}
+
 /* W389 measured: opt_loop_invariants on nd964->936, object 1260/1328 -> 1244/1328. */
 
 /* W389 measured: opt_propagation off (replacing prior loop-invariants scope) nd871->862, object 1176/1232 -> 1168/1232. */

@@ -106,7 +106,6 @@ func_001fc720 | 1
 func_0020ac90 | 2
 func_0020c7b0 | 1
 func_0020cc80 | 1
-func_0020d630 | 1
 func_0021e170 | 1
 func_0027b5b0 | 1
 func_00283fe0 | 1
@@ -217,6 +216,7 @@ psModelSetPersona | 1
 pscModelBuildTileVertices | 1
 pscModelDraw | 3
 pscModelPanelScale | 2
+pscModelSetSpriteScale | 1
 resrcMngCreateRes | 1
 sdkSndStartStream | 2
 sflCameraInit | 1

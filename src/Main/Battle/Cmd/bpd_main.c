@@ -14,33 +14,6 @@
 #include "Main/Battle/Data/datUnit.h"
 
 
-/* 0x1264 bytes. One battle-result card slot; sfl_card.c walks the same array. */
-typedef struct BpdCardSlot
-{
-    u32 unk_00;         // 0x0000
-    u32 flags;          // 0x0004
-    u8  unk_08[0x10];   // 0x0008
-    s32 index;          // 0x0018
-    u8  unk_1c[0x1248]; // 0x001c
-} BpdCardSlot;          // 0x1264
-
-/* Work area of the battle-result card list (sBpd664). Only initialised fields are named. */
-typedef struct BpdCardWork
-{
-    BpdCardSlot slots[16]; // 0x0000
-    u8  unk_12640[0x1c];   // 0x12640
-    u32 unk_1265c;         // 0x1265c
-    u32 unk_12660;         // 0x12660
-    u8  unk_12664[0x18];   // 0x12664
-    u32 unk_1267c;         // 0x1267c
-    u8  unk_12680[0x04];   // 0x12680
-    u32 unk_12684;         // 0x12684
-    u8  unk_12688[0x120];  // 0x12688
-    u32 unk_127a8;         // 0x127a8
-    u8  unk_127ac[0xd4];   // 0x127ac
-    u32 unk_12880;         // 0x12880
-} BpdCardWork;             // 0x12884
-
 /* Frame info of a texture atlas entry (bpTexGetFrame result). */
 typedef struct BpdFrameInfo
 {
@@ -53,10 +26,32 @@ typedef struct BpdFrameInfo
 
 
 
-static u32* sBpd664;
 
 RwRaster* bpTexGetFrameRaster(void* frame);
 void bpTexSetQuadFrame(void* destination, void* frame);
+
+// FUN_00252e60
+void bpdInit(BpdPanelWork* work)
+{
+    work->flags = 0;
+    work->frame = 0;
+    gBpdMainWork = work;
+}
+/* Recovered battle-misc harvest: 0x00252E80-0x002534D0 */
+// FUN_00252E80
+
+
+void bpdShutdown(void)
+
+
+
+{
+
+  gBpdMainWork = 0;
+
+  return;
+
+}
 
 // FUN_00252e90
 void bpdEnable(void)
@@ -212,27 +207,3 @@ void bpd00253410(void)
     work->flags |= 2;
 }
 
-/* Removing this loses sflCardInit (MATCH nd0 -> MISMATCH nd16) - measured W161. */
-#pragma opt_loop_invariants on
-// FUN_002534D0
-void sflCardInit(void* memory)
-{
-    BpdCardWork* work;
-    s32 i;
-
-    work = (BpdCardWork*)memory;
-    work->slots[0].unk_00 = 0;
-    work->unk_1267c = 0;
-    work->unk_12684 = 0;
-    work->unk_1265c = 0;
-    work->unk_12660 = 0;
-    work->unk_127a8 = 0;
-    for (i = 0; i < 0x10; i++)
-    {
-        work->slots[i].flags = 0;
-        work->slots[i].index = i;
-    }
-    work->unk_12880 = 0x100;
-    sBpd664 = memory;
-}
-#pragma opt_loop_invariants off

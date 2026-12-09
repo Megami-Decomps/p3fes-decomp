@@ -57,6 +57,21 @@ enum SflCursorTransition {
 
 
 
+// FUN_0025a110
+void sflCursorInit(void* cursor)
+{
+    SflCursorWork* work = cursor;
+
+    work->flags = 0;
+    gSflCursorWork = work;
+}
+
+// FUN_0025A120
+void sflCursorShutdown(void)
+{
+    gSflCursorWork = NULL;
+}
+
 /* measured: sflCursorUpdate nd 149 -> 0 with loop invariants enabled. */
 #pragma push
 #pragma opt_loop_invariants on
@@ -446,8 +461,8 @@ void sflCursorLayout(void)
             bpTexSetQuadColor(entry->overlay, color);
         }
         if (entry->overlayAlpha != 0) {
-            cardNode = bpTexFindNodeById(i);
-            bpTexApplyGlobalAlpha((f32)entry->overlayAlpha / 256.0f * alpha, cardNode);
+            cardNode = sflCardFindNodeById(i);
+            sflCardApplyGlobalAlpha((f32)entry->overlayAlpha / 256.0f * alpha, cardNode);
         }
     }
 }
@@ -506,12 +521,6 @@ void datInitShufflePickCounter(void)
 /* Recovered battle-misc support prelude */
 
 
-// FUN_0025b4a0
-void sflCountInit(SflCountWork* work)
-{
-    work->flags = 0;
-    gSflCountWork = work;
-}
 
 
 

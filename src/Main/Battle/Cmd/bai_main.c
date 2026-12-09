@@ -35,6 +35,13 @@ typedef struct
 
 static BaiMainWork* sBaiMain; // DAT_007ce338
 
+// FUN_0024C100
+void FUN_0024c100(BaiEffectWork* work)
+{
+    work->flags = 0;
+    gBaiEffectWork = work;
+}
+
 /* measured: opt_loop_invariants on hoists the quad centre (x + w / 2, y + h / 2), written inline in the three corner loops, into one pair of registers
  * before the first loop (nd 108 without it: the loop counter is set before the hoisted code, as retail). The centre must not be a named local (with
  * one the counter is set after it) and the corners are plain subscripts. */

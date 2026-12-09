@@ -309,7 +309,7 @@ function compiled both ways (`tools/verify.py FILE --json`, with and without the
   controls agree: callees defined later (`FUN_003c7d50`, `nmMesWindowCurrentAnim` from `FUN_003c74e0`, `FUN_003c6f80` from `FUN_003c6b70`) and
   large earlier callees (`FUN_003c6b70` from `FUN_003c7000`) stay `jal` in retail and in ours. Inlined early-return callees must be written
   with early `return`s: a `result` variable merges the exits and the object comes out 76 bytes short.
-- **`src/comuData.c`: not adopted.** 38 MATCH default, 37 with `-inline auto`: `nmListAppendNewNode` is lost (it calls `nmListAllocNode` with a `jal` in
+- **`src/comuData.c`: not adopted** (measured on the unit as it was: its nm list half, 30 of the 38 functions, is `src/nmlist.c` since boundary-1). 38 MATCH default, 37 with `-inline auto`: `nmListAppendNewNode` is lost (it calls `nmListAllocNode` with a `jal` in
   retail, ours inlines it). Yet `FUN_003c4650` contains `nmListAllocNode`'s body inline (same `K_Assert` line 0x60), so the retail unit is not
   uniform: keep the default flags there and write the body out in `FUN_003c4650`.
 - **`src/Main/Battle/Data/datCalc.c`: not adopted.** 120 MATCH default, 117 with `-inline auto`: `FUN_00301690`, `FUN_00302c50` and `FUN_00302d40` are lost because

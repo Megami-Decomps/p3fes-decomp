@@ -82,6 +82,15 @@ typedef struct OpTailFrame
 
 
 
+// FUN_0027B5B0
+void func_0027b5b0(OpTailWork* work)
+{
+    work->flags = 0;
+    work->position.x = 100.0f;
+    work->position.y = 100.0f;
+    gBpSelectWork = work;
+}
+
 // FUN_0027b5d0
 void func_0027b5d0(void)
 {

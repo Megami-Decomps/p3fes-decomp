@@ -23,6 +23,36 @@ void FUN_0022f3b0(BppPanelWork*);
 
 
 
+/* Initialise a party member's status panel (quads, origin 100,100, party id).
+ * Flags = 0, originX = originY = 100, partyId = the pc id, portrait frames of func_0021c450(pcId) set into
+ * frameQuad[], condition/HP/SP quads. */
+// FUN_0022c720
+void bppPanelInit(BppPanelWork* object, u32 style)
+{
+    void*table;
+    void*resource;
+
+    object->flags = 0;
+    table = bpResGetTexture(3);
+    object->originX = 100.0f;
+    object->originY = 100.0f;
+    object->partyId = (u16)style;
+    resource = func_0021c450(style);
+    bpTexSetQuadFrame(&object->frameQuad[0],
+                 bpTexGetFrame(resource, 0));
+    resource = bpTexGetFrame(resource, 1);
+    bpTexSetQuadFrame(&object->frameQuad[1], resource);
+    bpTexSetQuadFrame(&object->frameQuad[2], resource);
+    bpTexSetQuadFrame(&object->frameQuad[3], resource);
+    bpTexSetQuadFrame(&object->frameQuad[4], resource);
+    resource = bpTexGetFrame(table, 0xa);
+    bpTexSetQuadFrame(&object->meterQuad, resource);
+    bpTexSetQuadFrame(&object->meterShadeQuad, resource);
+    object->primaryAnimation = 0;
+    object->secondaryAnimation = 0;
+    object->flags |= 1;
+}
+
 // FUN_0022C850
 void bppPanelDestroy(BppPanelWork* object)
 {

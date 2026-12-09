@@ -16,6 +16,15 @@ float cosf(float);
 void func_0023dac0(void);
 
 
+// FUN_0023D7A0
+void sflPanelInit(void* work)
+{
+    SflPanelWork* panel = work;
+
+    panel->flags = 0;
+    gSflPanelWork = panel;
+}
+
 // FUN_0023D7B0
 void sflPanelShutdown(void)
 {

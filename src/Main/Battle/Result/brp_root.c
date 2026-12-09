@@ -206,18 +206,7 @@ void func_002758e0(struct KwlnTask *arg0, u16 arg1)
     func_00276d90();
 }
 
-// FUN_00275A70
-void brLvpnlInit(BrLvpnlWork *work)
-{
-    work->flags = 0;
-    gBrLvpnlWork = work;
-}
 
-// FUN_00275A80
-void func_00275a80(void)
-{
-    gBrLvpnlWork = NULL;
-}
 
 
 

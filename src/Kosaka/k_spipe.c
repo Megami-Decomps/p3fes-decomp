@@ -126,7 +126,6 @@ typedef struct FldShadowRingWork
     RpAtomic* renderObject; // 0x04
     RpMaterial* colorData;  // 0x08
 } FldShadowRingWork;
-extern void kwlnRootDestroy3DDrawTask(KwlnTask* draw3DTask);
 #define KWLN_ALLOC2(size, flags) RwMalloc((size), (flags))
 #define KWLN_FREE(memory) RwFree(memory)
 #define KWLN_ALLOC3(count, size, flags) RwCalloc((count), (size), (flags))
@@ -138,8 +137,15 @@ typedef struct KwlnDraw3DWork
 } KwlnDraw3DWork;
 
 
+// FUN_00199410
+void K_SPipe_Destroy3DDrwTask(KwlnTask* draw3DTask)
+{
+    KWLN_FREE(draw3DTask->workData);
+    gDraw3DTask = NULL;
+}
+
 // FUN_00199440
-KwlnTask* kwlnRootCreate3DDrawTask(KwlnTask* rootTask)
+KwlnTask* K_SPipe_Create3DDrwTask(KwlnTask* rootTask)
 {
     KwlnDraw3DWork* work;
 
@@ -154,7 +160,7 @@ KwlnTask* kwlnRootCreate3DDrawTask(KwlnTask* rootTask)
         return NULL;
     }
 
-    gDraw3DTask = kwlnTaskCreate(rootTask, "3D Draw", 5, NULL, kwlnRootDestroy3DDrawTask, work);
+    gDraw3DTask = kwlnTaskCreate(rootTask, "3D Draw", 5, NULL, K_SPipe_Destroy3DDrwTask, work);
     work->rasterA = gShowRasterRasterB;
     work->rasterB = gShowRasterRasterA;
     K_SPipe_CreateShadowNodeTask(gDraw3DTask);

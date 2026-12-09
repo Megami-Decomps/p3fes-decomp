@@ -44,6 +44,20 @@ extern u32 sSflScriptShuffleStarted;
 
 
 
+// FUN_00259610
+void sflScriptInit(SflScriptWork* work)
+{
+    work->flags = 0;
+    work->waitCounter = 0;
+    gSflScriptWork = work;
+}
+
+// FUN_00259630
+void sflScriptClearWork(void)
+{
+    gSflScriptWork = NULL;
+}
+
 // FUN_00259640
 void sflScriptStartQueuedCommands(void)
 {
@@ -294,7 +308,7 @@ u32 sflScriptHandleSwapCommand(s16* params)
     K_ASSERT(gSflScriptWork != NULL, 0x43);
     second = params + 1;
     printf("sfli: SWAP %d, %d\n", params[0], second[0]);
-    FUN_002551d0(params[0], second[0]);
+    sflCardQueueNodePair(params[0], second[0]);
     return 1;
 }
 
@@ -302,7 +316,7 @@ u32 sflScriptHandleSwapCommand(s16* params)
 u32 sflScriptHandleWaitForActionsCommand(void)
 {
     K_ASSERT(gSflScriptWork != NULL, 0x43);
-    if (bpTexHasPendingNode() != 0) {
+    if (sflCardHasPendingNode() != 0) {
         return 0;
     }
     return 1;
@@ -319,7 +333,7 @@ u32 sflScriptHandleStartActionsCommand(void)
 
   printf("sfli: START_ACT\n");
 
-  bpTexApplyActions();
+  sflCardApplyActions();
 
   return 1;
 
@@ -335,10 +349,10 @@ u32 sflScriptHandleSetCardValueCommand(u16 *mode)
 u32 sflScriptHandleShuffleCommand(void)
 {
     if (sSflScriptShuffleStarted == 0) {
-        bpTexShuffleNodes();
+        sflCardShuffleNodes();
         sSflScriptShuffleStarted = 1;
     } else {
-        if (FUN_00255f30() != 0) {
+        if (sflCardIsShuffleActive() != 0) {
             return 0;
         }
         sSflScriptShuffleStarted = 0;
@@ -355,7 +369,7 @@ u32 sflScriptHandleCloseCommand(s16* params)
     K_ASSERT(gSflScriptWork != NULL, 0x43);
     count = params + 1;
     printf("sfli: CLOSE %d, %d\n", params[0], count[0]);
-    FUN_00255570(params[0], count[0]);
+    sflCardQueueNodeRange(params[0], count[0]);
     return 1;
 }
 
@@ -364,7 +378,7 @@ u32 sflScriptHandleOpenCommand(s16* params)
 {
     K_ASSERT(gSflScriptWork != NULL, 0x43);
     printf("sfli: OPEN %d\n", *params);
-    bpTexRemoveNodeAt(*params);
+    sflCardRemoveNodeAt(*params);
     return 1;
 }
 
@@ -404,33 +418,10 @@ u32 sflScriptHandleWaitCommand(s16* params)
 
 
 
-// FUN_0025a110
-void sflCursorInit(void* cursor)
-{
-    SflCursorWork* work = cursor;
-
-    work->flags = 0;
-    gSflCursorWork = work;
-}
 
 
 
 
-/* Recovered battle-misc harvest: 0x0025A120-0x0025B440 */
-// FUN_0025A120
-
-
-void sflCursorShutdown(void)
-
-
-
-{
-
-  gSflCursorWork = NULL;
-
-  return;
-
-}
 
 /* Reconstructed the state dispatch, interpolation, and six-slot alpha update.
  * The remaining differences are MWCC register allocation and floating-point

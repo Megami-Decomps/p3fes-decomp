@@ -64,6 +64,14 @@ extern void func_003af770(s32 slot, void* data);
 
 
 
+// FUN_0027AC60
+void func_0027ac60(u32* work)
+{
+    work[0] = 0;
+    work[1] = 0;
+    gEdResWork = work;
+}
+
 // FUN_0027ac80
 void func_0027ac80(void)
 {

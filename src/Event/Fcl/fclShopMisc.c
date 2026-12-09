@@ -7115,9 +7115,9 @@ void FUN_003fd8e0(FclShopPartyList *handles)
     FclShopListMeta *meta = (handles->owner->list.cursor->obj);
 
     FUN_003c6ee0(meta->task);
-    fclShopPartyListStartPanel(handles->result, 0, 0, 0);
-    fclShopPartyListStartPanel(handles->result, 3, 0, 0);
-    fclShopPartyListStartPanel(meta->result, 1, 0, 5);
+    fclPanelStreamStartShopPartyListPanel(handles->result, 0, 0, 0);
+    fclPanelStreamStartShopPartyListPanel(handles->result, 3, 0, 0);
+    fclPanelStreamStartShopPartyListPanel(meta->result, 1, 0, 5);
     sdkSndStartStream(0, 0, 0, 3);
 }
 
@@ -7150,10 +7150,10 @@ u32 FUN_003fd990(FclShopPartyList *party)
                 NmContext *list;
                 sdkSndStartStream(0, 0, 0, 5);
                 FUN_003c6f10(meta->task);
-                fclShopPartyListStartPanel(meta->result, 1, 1, 0);
+                fclPanelStreamStartShopPartyListPanel(meta->result, 1, 1, 0);
                 index = meta->task->list.cursor->id - 1;
                 next = owner->list.cursor->obj;
-                fclShopPartyListStartPanel(next->result, 1, 0, 5);
+                fclPanelStreamStartShopPartyListPanel(next->result, 1, 0, 5);
                 FUN_003c6ee0(next->task);
                 list = next->task;
                 FUN_003c4df0(list, &list->list, index);
@@ -7165,10 +7165,10 @@ u32 FUN_003fd990(FclShopPartyList *party)
                 NmContext *list;
                 sdkSndStartStream(0, 0, 0, 5);
                 FUN_003c6f10(meta->task);
-                fclShopPartyListStartPanel(meta->result, 1, 1, 0);
+                fclPanelStreamStartShopPartyListPanel(meta->result, 1, 1, 0);
                 index = meta->task->list.cursor->id - 1;
                 next = owner->list.cursor->obj;
-                fclShopPartyListStartPanel(next->result, 1, 0, 5);
+                fclPanelStreamStartShopPartyListPanel(next->result, 1, 0, 5);
                 FUN_003c6ee0(next->task);
                 list = next->task;
                 FUN_003c4df0(list, &list->list, index);
@@ -7180,9 +7180,9 @@ u32 FUN_003fd990(FclShopPartyList *party)
                 FUN_003c6f10(member->task);
             }
             result = 1;
-            fclShopPartyListStartPanel(((FclShopListMeta *)owner->list.cursor->obj)->result, 1, 1, 0);
-            fclShopPartyListStartPanel(party->result, 0, 1, 0);
-            fclShopPartyListStartPanel(party->result, 3, 1, 0);
+            fclPanelStreamStartShopPartyListPanel(((FclShopListMeta *)owner->list.cursor->obj)->result, 1, 1, 0);
+            fclPanelStreamStartShopPartyListPanel(party->result, 0, 1, 0);
+            fclPanelStreamStartShopPartyListPanel(party->result, 3, 1, 0);
         }
         FUN_003c4dc0(owner, &owner->list);
     }

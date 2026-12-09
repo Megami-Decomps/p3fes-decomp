@@ -234,7 +234,6 @@ extern void func_00276920(void);
 extern void brpParamShutdown(void);
 extern void func_00275a90(void);
 
-extern void sflCardInit(void* memory);
 extern void sflCameraInit(void*);
 extern void gcPoseInit(void*);
 
@@ -255,8 +254,8 @@ extern void sflCameraSetPositionPose(void *, void *);
 extern void sflCameraSetTargetPose(void *, void *);
 extern void sflCameraSetCamera(void *);
 extern void sflCameraActivateNode(s32);
-extern void sflResSetSpriteScale(void *, const f32 *);
-extern void sflResSetSpriteRotation(void *, const f32 *);
+extern void pscModelSetSpriteScale(void *, const f32 *);
+extern void pscModelSetSpriteRotation(void *, const f32 *);
 extern void *sflResGetBaseSpriteData(void);
 extern void sflPselAddIncomingPersona(u16);
 extern void sflPselOpen(void);
@@ -264,7 +263,7 @@ extern void sflResRequestBaseArchive(void);
 extern void *sflResGetBaseDataFile(s32);
 extern u16 datGetItemCount(s16, s16);
 extern void datSetMoney(u32);
-extern void sflResSetSpritePosition(void *, const float *);
+extern void pscModelSetSpritePosition(void *, const float *);
 extern void sflResRequestTutorialArchive(void);
 
 
@@ -1659,7 +1658,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             {
                 break;
             }
-            if (bpTexIsReady() != 0)
+            if (sflCardIsReady() != 0)
             {
                 break;
             }
@@ -1667,7 +1666,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             {
                 break;
             }
-            bpTexBeginRender();
+            sflCardBeginRender();
             if (work->unk_e4 == 0)
             {
                 nmMesWindowOpenCurrent(sflResGetBaseSpriteData());
@@ -1773,7 +1772,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             sflCursorHide();
             func_001f56b0();
             sflCard00258490();
-            node = bpTexGetCurrentNode();
+            node = sflCardGetCurrentNode();
             sflPanel0023f430();
             nmMesWindowCloseCurrent(0);
             work->flags &= ~0x20;
@@ -1885,7 +1884,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
                 work->flags &= ~0x40;
                 break;
             }
-            shownNode = bpTexGetCurrentNode();
+            shownNode = sflCardGetCurrentNode();
             switch (shownNode->header.type)
             {
                 case SFL_CARD_PERSONA:
@@ -1985,7 +1984,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             }
             work->unk_e4 = work->unk_e4 + 1;
             sflCardStopSelection();
-            bpTexEndRender();
+            sflCardEndRender();
             sflCardResetAllNodes();
             func_001f3270(task);
             break;

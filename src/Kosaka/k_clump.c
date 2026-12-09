@@ -1205,6 +1205,16 @@ void K_Clump_ClearNodeList(KClumpNodeList* list)
 {
     list->count = 0;
 }
+// FUN_001a8920
+void K_Clump_AddMaterialNode(KClumpNodeList* entries, const KClumpMaterialNode* source)
+{
+    if (entries->count >= 0x80)
+    {
+        K_Assert("k_clump.c", 0x3eb);
+    }
+    entries->items[entries->count] = *source;
+    entries->count++;
+}
 
 
 

@@ -142,7 +142,7 @@ KwlnTask* bpRootCreateTasks(KwlnTask* parent)
     bpoInit(&workData->tutorialAdvance);
     bpdInit(&workData->operation);
     bpDialogInit(workData->dialog);
-    FUN_0025cf00(&workData->rush);
+    bpRushInit(&workData->rush);
     FUN_00266eb0(workData->persona);
     func_0027b5b0(workData->endScreen);
     bppMainEnable();
@@ -269,7 +269,7 @@ void bpRootDestroy(KwlnTask* btlPanelTask)
     workData = (u32*)btlPanelTask->workData;
     K_ASSERT((~*workData & 0x400) != 0, 0x182);
     bpPersonaShutdown();
-    FUN_0025cf10();
+    bpRushShutdown();
     bpDialogShutdown();
     bpdShutdown();
     bpoShutdown();

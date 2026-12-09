@@ -26,7 +26,7 @@ struct SflResource {
     Vec4 unk10;
     Vec3 unk20;
     Vec3 unk2C;
-    struct RwFrame* cameraFrame; /* 0x38: the camera frame, set by sflResSetCameraFrame (the caller passes work->cameraFrame) */
+    struct RwFrame* cameraFrame; /* 0x38: the camera frame, set by pscModelSetCameraFrame (the caller passes work->cameraFrame) */
 };
 typedef struct SflResource SflResource;
 

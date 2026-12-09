@@ -352,13 +352,15 @@ the function addresses it passes as arguments (a task's update/destroy callback 
 
 | check | finds | count |
 | --- | --- | ---: |
-| `unit` | the name starts with the stem of one retail assert-file literal (`bpTex...` = `bp_tex.c`) but the function sits in the code of another unit (its own `__FILE__` literal, or the range between two functions of the same literal): `bpTexIsReady` inside the `sfl_card.c` code, `fclCombine003cf160` inside `fclBankManager.c` | 52 |
-| `outlier` | the name claims the module of another source file and is one of at most three such names in a file of an unrelated module (`frFontDrawListDefault`, `btlCameraResetToDefault` inside `mdlEffect.c`); our source files are our own split, so this is a pointer to look at | 30 |
+| `unit` | the name starts with the stem of one retail assert-file literal (`bpTex...` = `bp_tex.c`) but the function sits in the code of another unit (its own `__FILE__` literal, or the range between two functions of the same literal): `bpTexIsReady` inside the `sfl_card.c` code, `fclCombine003cf160` inside `fclBankManager.c` | 0 |
+| `outlier` | the name claims the module of another source file and is one of at most three such names in a file of an unrelated module (`frFontDrawListDefault`, `btlCameraResetToDefault` inside `mdlEffect.c`); our source files are our own split, so this is a pointer to look at | 11 |
 | `role` | a `...Create/Update/Destroy...Task` name the way retail registers it contradicts (an Update registered as the destroy callback, a `Create...Task` that creates no task) | 1 |
-| `p4-body` | a name equal to a Persona 4 map name whose P3 body is below 60% instruction-skeleton similarity to the P4 function | 2 |
+| `p4-body` | a name equal to a Persona 4 map name whose P3 body is below 60% instruction-skeleton similarity to the P4 function | 0 |
 | `p4-weak` | a `p4-twin` line whose twin is 24 bytes of code or less | 1 |
-| `reason` | an `inferred` line with no reason, a `forwards to X` / `calls X` reason, or the explicit "no function-level reason recorded" | 45 |
+| `reason` | an `inferred` line with no reason, a `forwards to X` / `calls X` reason, or the explicit "no function-level reason recorded" | 2 |
 | `witness` | a `debug-string` / `file-literal` function line whose cited text the function does not reference | 1 |
+
+(The counts are those of the baseline after the boundary-1 lane (docs/notes/recovery-inventory-52.md): 132 findings when the check was added, 77 at gate 556, 16 now. A `unit` finding is resolved by renaming the function to the prefix of the unit its code lies in, or by moving the code into the source file of that unit; both were done for all 42 that stood at gate 556. The 11 `outlier` lines left have no retail anchor that could place the code elsewhere: see the notes.)
 
 The findings that existed when the check was added are in `config/name_truth_baseline.txt` (`check name addr`). It is
 a debt list, not an approval: a finding that is not on it fails the gate (so a new bad name, or a rename that keeps the

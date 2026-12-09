@@ -71,8 +71,8 @@ extern void sflPselShutdown(void);
 extern void sflScriptClearWork(void);
 extern void pscModelDraw(void *);
 extern f32 pscModelPanelScale(void *, f32);
-extern void sflResSetSpriteScale(void *, const f32 *);
-extern void sflResSetSpriteRotation(void *, const f32 *);
+extern void pscModelSetSpriteScale(void *, const f32 *);
+extern void pscModelSetSpriteRotation(void *, const f32 *);
 extern void *sflResGetBaseSpriteData(void);
 extern void sflPselAddIncomingPersona(u16);
 extern void sflPselOpen(void);
@@ -228,7 +228,7 @@ void brRewardUpdate(void)
             break;
         }
         sflCardResetAllNodes();
-        bpTexEndRender();
+        sflCardEndRender();
         func_001f6630();
         break;
     case 2:
@@ -386,7 +386,7 @@ void brRewardUpdate(void)
             color.a = 255.0f * (f32)work->fade1Alpha / 256.0f;
             pscPanelSetColor(&entry->panel, &color);
             gcPoseGetPosition(&entry->pose, &position);
-            sflResSetSpritePosition(&entry->panel, &position.x);
+            pscModelSetSpritePosition(&entry->panel, &position.x);
             func_0020ac90(&entry->panel);
         }
         for (i = 0; i < work->nonPersonaCount; i++) {
@@ -399,7 +399,7 @@ void brRewardUpdate(void)
             color.a = 255.0f * (f32)work->fade2Alpha / 256.0f;
             pscPanelSetColor(&entry->panel, &color);
             gcPoseGetPosition(&entry->pose, &position);
-            sflResSetSpritePosition(&entry->panel, &position.x);
+            pscModelSetSpritePosition(&entry->panel, &position.x);
             func_0020ac90(&entry->panel);
         }
         break;
@@ -509,12 +509,12 @@ void func_001f6630(void)
             scale[0] = 10.0f;
             scale[1] = 10.0f;
             scale[2] = 10.0f;
-            sflResSetSpriteScale(&entry->panel, scale);
+            pscModelSetSpriteScale(&entry->panel, scale);
             axis.x = 0.0f;
             axis.y = 1.0f;
             axis.z = 0.0f;
             RtQuatRotate(&rotation, &axis, 180.0f, rwCOMBINEREPLACE);
-            sflResSetSpriteRotation(&entry->panel, &rotation.imag.x);
+            pscModelSetSpriteRotation(&entry->panel, &rotation.imag.x);
             func_0024fd80(&entry->pose);
             gcPoseRegister(&entry->pose);
             gcPose0024f090(&entry->pose);
@@ -1931,17 +1931,17 @@ void sflResult001f9a80(void)
             scale[0] = 10.0f;
             scale[1] = 10.0f;
             scale[2] = 10.0f;
-            sflResSetSpriteScale(&entry->panel, scale);
+            pscModelSetSpriteScale(&entry->panel, scale);
             position[0] = 320.0f + (f32)i * 220.0f;
             position[1] = 184.0f;
             func_0020c400(&entry->panel, position, pscModelPanelScale(&entry->panel, 200.0f), output);
             output[1] += 100.0f;
-            sflResSetSpritePosition(&entry->panel, output);
+            pscModelSetSpritePosition(&entry->panel, output);
             axis.x = 0.0f;
             axis.y = 1.0f;
             axis.z = 0.0f;
             RtQuatRotate(&rotation, &axis, 180.0f, rwCOMBINEREPLACE);
-            sflResSetSpriteRotation(&entry->panel, &rotation.imag.x);
+            pscModelSetSpriteRotation(&entry->panel, &rotation.imag.x);
         }
         work->fade2Alpha = 0;
         work->fade2Timer = 0;

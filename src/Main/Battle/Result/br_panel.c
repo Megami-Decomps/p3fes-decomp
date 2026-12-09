@@ -30,6 +30,39 @@ static void brPanel002361d0(void* glyph, s32 digit, s32 style);
 
 
 
+/* Initialise the reward panel work (gBrPanelWork).
+ * BrPanelResultWork.flags = 0, entryCount = 0, creates the hero-name text handle (datPersonaGetGivenName(PC_HERO)),
+ * initialises the panel quads and sets gBrPanelWork. */
+// FUN_00234820
+void brPanelInit(BrPanelResultWork* work)
+{
+    float rect[4];
+    u8 color[4];
+
+    work->flags = 0;
+    work->entryCount = 0;
+    frFontSetFlagBits(1);
+    frFontClearFlagBits(2);
+    work->panelHandle = FUN_003b0970(datPersonaGetGivenName(PC_HERO), 1, 6, 0, NULL);
+    frFontClearFlagBits(1);
+    frFontSetFlagBits(2);
+    thunk_FUN_003b0e54(work->panelHandle, 0xffffff);
+    frFontSetTextScale(work->panelHandle, RwIm2DGetNearScreenZ() - func_0021ea00(0x28));
+    rect[0] = 0.0f;
+    rect[1] = 0.0f;
+    rect[2] = 640.0f;
+    rect[3] = 448.0f;
+    bpTexSetQuadRect(&work->wipeSlots[3], rect);
+    bpTexSetQuadDepth(&work->wipeSlots[3], func_0021ea00(10));
+    color[0] = 0xff;
+    color[1] = 0xff;
+    color[2] = 0xff;
+    color[3] = 0;
+    bpTexSetQuadColor(&work->wipeSlots[3], color);
+    work->level = datGetLevel(PC_HERO) & 0xff;
+    gBrPanelWork = work;
+}
+
 // FUN_00234960
 void brPanelShutdown(void)
 {

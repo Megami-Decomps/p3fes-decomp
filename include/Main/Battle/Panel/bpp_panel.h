@@ -209,6 +209,6 @@ void bppPanelEnableActionOverlay(BppPanelWork* work);
 void bppPanelDisableActionOverlay(BppPanelWork* work);
 void bppPanelSetPrimaryAnimation(float value, BppPanelWork* work);
 void bppPanelSetSecondaryAnimation(float value, BppPanelWork* work);
-void func_0022c720(BppPanelWork* object, u32 style);
+void bppPanelInit(BppPanelWork* object, u32 style);
 
 #endif

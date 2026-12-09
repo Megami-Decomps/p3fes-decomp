@@ -54,6 +54,18 @@ extern void brLvpnlEnableDrawing(void);
 
 
 
+// FUN_00276910
+void func_00276910(BrpPersonaWork *work)
+{
+    work->flags = 0;
+    gBrpPersonaWork = work;
+}
+// FUN_00276920
+void func_00276920(void)
+{
+    gBrpPersonaWork = NULL;
+}
+
 // FUN_00276930
 void func_00276930(void)
 {
@@ -134,14 +146,5 @@ u32 func_00276cc0(void)
     return gBrpPersonaWork->flags & 8;
 }
 
-// FUN_00276D10
-void func_00276d10(BrpParamWork *work)
-{
-    work->flags = 0;
-    work->unlockedSkillIndex = 0;
-    work->unlockedSkillLevel = 0;
-    work->fontCount = 0;
-    gBrpParamWork = work;
-}
 
 

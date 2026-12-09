@@ -18,7 +18,7 @@ static void gcPose0024ff10(GcPoseController* pose);
 static void gcPose00250280(GcPoseController* pose, const RwV3d* offset);
 
 
-void bpTut00251010(GcPoseController* pose, s32 delta);
+void gcPose00251010(GcPoseController* pose, s32 delta);
 
 
 
@@ -34,6 +34,14 @@ static inline GcPoseManager* gcPoseGetManager(void)
 {
     K_ASSERT(gGcPoseManager != NULL, 0x5d);
     return gGcPoseManager;
+}
+
+// FUN_0024DA00
+void gcPoseInit(GcPoseManager* work)
+{
+    work->head = NULL;
+    work->tail = NULL;
+    gGcPoseManager = work;
 }
 
 // FUN_0024DA20
@@ -94,7 +102,7 @@ void func_0024db90(void)
 
     while (pose != NULL) {
         if ((~pose->flags & 1u) == 0) {
-            bpTut00251010(pose, 0x10000);
+            gcPose00251010(pose, 0x10000);
         }
         pose = pose->next;
     }
@@ -1268,25 +1276,19 @@ void gcPoseProjectToScreen(float* output, const RwV3d* input)
 
 
 // FUN_00251010
-void bpTut00251010(GcPoseController* pose, s32 delta)
+void gcPose00251010(GcPoseController* pose, s32 delta)
 {
     pose->field_0x10 += delta;
     pose->flags |= 2;
 }
 
 // FUN_00251030
-void bpTut00251030(void* node)
+void gcPose00251030(void* node)
 {
     GcPoseController* pose = node;
 
     pose->flags |= 2;
 }
 
-// FUN_00251050
-void bpTutInit(BpTutWork* tutorialWork)
-{
-    tutorialWork->flags = 0;
-    gBpTutWork = tutorialWork;
-}
 
 /* Recovered battle-misc harvest: 0x00251060-0x00251A20 */

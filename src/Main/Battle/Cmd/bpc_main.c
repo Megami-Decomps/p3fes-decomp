@@ -63,6 +63,15 @@ void bpcDraw(void);
 
 
 
+// FUN_00242C40
+void bpcInit(BpcWork* work)
+{
+    work->flags = 0;
+    work->selectedCount = 0;
+    work->blinkTimer = 0;
+    gBpcWork = work;
+}
+
 // FUN_00242C60
 void bpcShutdown(void)
 {
@@ -2105,9 +2114,3 @@ void bpcDraw(void)
 
 
 
-// FUN_00248490
-void bpmInit(BpcPanelWork *work)
-{
-    work->flags = 0;
-    sBpc324 = work;
-}

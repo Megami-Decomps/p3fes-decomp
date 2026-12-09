@@ -24,6 +24,13 @@ u32 nmMesWindowCloseCurrent(s32 close);
 
 
 
+// FUN_00251a70
+void bpTutaInit(BpTutaWork* work)
+{
+    work->flags = 0;
+    gBpTutaWork = work;
+}
+
 /* Recovered battle-misc harvest: 0x00251A80-0x00251ED0 */
 // FUN_00251A80
 
@@ -197,18 +204,7 @@ void bpTutaClose(void)
     bpRes0021c930();
 }
 
-// FUN_00251f20
-void bpoInit(BpoVoiceWork* work)
-{
-    work->flags = 0;
-    gBpoMainWork = work;
-}
 
-// FUN_00251f30
-void bpoShutdown(void)
-{
-    gBpoMainWork = NULL;
-}
 
 
 /* Recovered battle-misc harvest: 0x00251F40-0x00252340 */

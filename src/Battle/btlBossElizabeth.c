@@ -13,7 +13,7 @@
 #include "h_cdvd.h"
 #include "Script/scrScriptProcess.h"
 #include "Script/scr.h"
-#include "Battle/btlAICommand.h"
+#include "Battle/btlAIScript.h"
 #include "dds3Process.h"
 #include "rw/rwcore.h"
 #include "Battle/btlBossTwinTypes.h"

@@ -750,7 +750,7 @@ static inline void FclMiscMarkSlotForRelease(FclAssistManager* work, s32 index);
 static inline u32 FclMiscSlotLoaded(FclAssistManager* work, s32 index);
 static inline s32 FclShopSlotState(s16 slot);
 static inline void FclShopSpawnMarker(FclShopMenu* handles, FclShopListLink* selected, u16 mode, u16 flag);
-s16 fclCombine003cf8f0(s32 id);
+s16 fclBankManager003cf8f0(s32 id);
 void fclCombineStart(void);
 void fclCombineCreateTasks(void);
 s32 fclCombineUpdateTask(void);

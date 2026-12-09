@@ -61,8 +61,8 @@ extern void sflDataSetupLayoutPanel(void *);
 extern void sflDataSetupFramePanel(void *);
 extern void func_0020c5f0(void *, u32, u32);
 extern void func_0024fd80(void *);
-extern void sflResSetSpriteScale(void *, const f32 *);
-extern void sflResSetSpriteRotation(void *, const f32 *);
+extern void pscModelSetSpriteScale(void *, const f32 *);
+extern void pscModelSetSpriteRotation(void *, const f32 *);
 extern void func_0020ac90(void *);
 extern void *sflResGetBaseSpriteData(void);
 extern void sflPselAddIncomingPersona(u16);
@@ -82,7 +82,7 @@ DatPersonaWork* datPersonaGetByPcId();
 void brRewardAdvanceState(void);
 void *brRootUpdateShuffleRootTask(KwlnTask *);
 // FUN_001f9d70
-void sflResult001f9d70(u32 pcId)
+void brf001f9d70(u32 pcId)
 {
     switch ((u16)pcId) {
     case PC_YUKARI: datSetFlag(0x1211, 1); break;
@@ -538,7 +538,7 @@ void func_001fa4f0(u32 pcId)
             }
         }
         if (changedSlots != 0) {
-            sflResult001f9d70(pcId);
+            brf001f9d70(pcId);
         }
         datSetEquipPresetLevel(partyIndex, level);
     }

@@ -949,7 +949,7 @@ u32 FUN_003c77a0(void)
             win->openState = 0;
             win->paused = 0;
         }
-        FUN_003cf440();
+        fclBankManager003cf440();
         result = 1;
     }
     return result;

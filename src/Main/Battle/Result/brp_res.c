@@ -25,6 +25,14 @@ static const char sBrpCombineMessagePath[] = "facility/msg/msg_combine.bmd";
 #define BRP_RES_ALLOC(size, flags) \
     RwMalloc((size), (flags))
 
+// FUN_0024BA30
+void brpRes0024ba30(BrpResWork* work)
+{
+    work->flags = 0;
+    work->loaded = 0;
+    gBrpResWork = work;
+}
+
 /* Free the brp resources.
  * Asserts gBrpResWork and frees the four archiveData blocks when loaded & 1. */
 // FUN_0024BA50
@@ -196,9 +204,3 @@ struct BmdHeader* brpRes0024c090(void)
 
 
 
-// FUN_0024C100
-void FUN_0024c100(BaiEffectWork* work)
-{
-    work->flags = 0;
-    gBaiEffectWork = work;
-}

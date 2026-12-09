@@ -28,6 +28,18 @@ void func_00252340(void);
 
 
 
+// FUN_00251f20
+void bpoInit(BpoVoiceWork* work)
+{
+    work->flags = 0;
+    gBpoMainWork = work;
+}
+// FUN_00251f30
+void bpoShutdown(void)
+{
+    gBpoMainWork = NULL;
+}
+
 /* Start the 30-flip popup of mode 0 (party member) or 1 (other).
  * Flags = 0, mode, quads set to atlas frame 0x39 (mode 0) or 0x3a (mode 1), stream sound (1,0xf,2,0xf), timer = 0,
  * flags |= 3; the popup runs 30 flips in bpoUpdate. */
@@ -343,32 +355,10 @@ void func_00252340(void)
 /* Recovered battle-misc support prelude */
 
 
-// FUN_00252e60
-void bpdInit(BpdPanelWork* work)
-{
-    work->flags = 0;
-    work->frame = 0;
-    gBpdMainWork = work;
-}
 
 
 
 
-/* Recovered battle-misc harvest: 0x00252E80-0x002534D0 */
-// FUN_00252E80
-
-
-void bpdShutdown(void)
-
-
-
-{
-
-  gBpdMainWork = 0;
-
-  return;
-
-}
 
 
 

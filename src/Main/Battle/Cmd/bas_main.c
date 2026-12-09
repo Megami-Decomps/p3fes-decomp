@@ -14,6 +14,18 @@
 
 
 
+// FUN_0024a6c0
+void basInit(BasWork* work)
+{
+    work->flags = 0;
+    gBasMainWork = work;
+}
+// FUN_0024a6d0
+void basShutdown(void)
+{
+    gBasMainWork = NULL;
+}
+
 // FUN_0024a6e0
 void basRequestAnalyze(u32 unitId)
 {

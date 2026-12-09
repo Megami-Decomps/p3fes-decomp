@@ -31,7 +31,7 @@ PARTS = (
     "fclDrawSprite.c",
     "fclShopBGManager.c",
 )
-# fclCombineEffect.c has declarations but no marked definitions in this directory.
+# fclCombineEffect.c is not a part of the unity: it is its own unit (the fusion effect player cut out of y_misc.c, docs/notes/recovery-inventory-52.md).
 HEADER = re.compile(r'^\s*#\s*include\s*["<][^">]+[">]\s*$')
 SOURCE_LINE = re.compile(r"^#\s+\d+:\s*(.*)$")
 

@@ -185,15 +185,4 @@ void func_0024a630(BpListWork* state, s32 mode)
 
 
 
-// FUN_0024a6c0
-void basInit(BasWork* work)
-{
-    work->flags = 0;
-    gBasMainWork = work;
-}
-// FUN_0024a6d0
-void basShutdown(void)
-{
-    gBasMainWork = NULL;
-}
 #pragma tailcall reset

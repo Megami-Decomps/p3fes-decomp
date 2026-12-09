@@ -53,6 +53,16 @@ extern void brLvpnlEnableDrawing(void);
 
 
 
+// FUN_00276D10
+void func_00276d10(BrpParamWork *work)
+{
+    work->flags = 0;
+    work->unlockedSkillIndex = 0;
+    work->unlockedSkillLevel = 0;
+    work->fontCount = 0;
+    gBrpParamWork = work;
+}
+
 // FUN_00276d30
 void brpParamShutdown(void)
 {

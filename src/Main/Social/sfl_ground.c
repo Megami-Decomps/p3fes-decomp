@@ -1483,14 +1483,6 @@ void func_0023d650(void)
 /* This owner begins at 0x0023D7A0; 0x0023F480 switches to bi_main.c/DAT_007CE31C. */
 
 
-// FUN_0023D7A0
-void sflPanelInit(void* work)
-{
-    SflPanelWork* panel = work;
-
-    panel->flags = 0;
-    gSflPanelWork = panel;
-}
 
 
 

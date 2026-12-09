@@ -3,7 +3,7 @@
 
 #include "nmSequence.h"
 
-// nm list library (comuData.c 0x3c4430-0x3c5220): nodes allocated with the game allocator, linked into an NmList
+// nm list library (nmlist.c 0x3c4400-0x3c5220): nodes allocated with the game allocator, linked into an NmList
 // owned by an NmContext. The context argument of the list operations is only checked, never read.
 u32 FUN_003c4400(void* context, void* node);
 u32 FUN_003c4410(void* context, void* node);

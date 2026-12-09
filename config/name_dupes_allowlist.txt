@@ -26,7 +26,7 @@ src/Event/mt_misc.c FUN_00523ac8 sprintf the real prototype of sprintf rejects t
 src/Graphics/Effect/eff_afpack.c func_00494d50 RpMaterialSetTexture the real prototype of RpMaterialSetTexture rejects the unit's call sites (1044: RpMaterialSetTexture(node->renderObjects[i].material, material->texture); | illeg...)
 src/Graphics/Model/mdlEffect.c FUN_00198590 kwlnGetMainCamera the real prototype of kwlnGetMainCamera rejects the unit's call sites (5869: camera = kwlnGetMainCamera(); | illegal implicit conversion from 'struct RwCamera...)
 src/Graphics/Model/mdlEffect.c FUN_00521408 memset the real prototype of memset rejects the unit's call sites (10210: memset(instance,0,0x38); | illegal implicit conversion from 'unsigned int' to 'v...)
-src/Kosaka/k_vpad.c func_004c3880 RwMatrixDestroy the real prototype of RwMatrixDestroy rejects the unit's call sites (3457: RwMatrixDestroy(work->next); | illegal implicit conversion from 'struct RuntimeLi...)
+src/Graphics/Effect/eff_after.c func_004c3880 RwMatrixDestroy the real prototype of RwMatrixDestroy rejects the unit's call sites (3457: RwMatrixDestroy(work->next); | illegal implicit conversion from 'struct RuntimeLi...)
 src/Main/Social/gc_model.c func_004f1ed0 RwIm3DTransform the real prototype of RwIm3DTransform rejects the unit's call sites (308: RwIm3DTransform(model->u.m01.b0, 4, matrix, 3); | illegal implicit conversion from...)
 src/cri/cri_adx.c FUN_00521250 memcpy the real prototype of memcpy rejects the unit's call sites (16839: memcpy(uStack_50,uStack_60); | illegal implicit conversion from 'unsigned int' t...)
 src/cri/cri_adx.c FUN_00521408 memset the real prototype of memset rejects the unit's call sites (6896: memset(0x7833a8,0,0x300); | illegal implicit conversion from 'int' to 'void *')
