@@ -10,6 +10,14 @@ extern void opFadeStartOut(void);
 
 extern void opFadeStartIn(void);
 
+/* OpLogoWork::phase: the logo fades in, is held and fades out (opLogoUpdate switches on it). */
+typedef enum OpLogoPhase
+{
+    OPLOGO_PHASE_FADE_IN  = 0, /* waits for opFadeIsRunning() == 0 */
+    OPLOGO_PHASE_HOLD     = 1, /* 75 frames or a button */
+    OPLOGO_PHASE_FADE_OUT = 2 /* waits for the fade to the cover colour */
+} OpLogoPhase;
+
 typedef struct OpLogoWork
 {
     u32 flags;                 /* 0x0000 */
@@ -61,15 +69,15 @@ void opLogoUpdate(void)
             phase = work->phase;
             switch (phase)
             {
-                case 0:
+                case OPLOGO_PHASE_FADE_IN:
                     if (opFadeIsRunning() == 0)
                     {
                         work->holdFrames = 0;
-                        work->phase = 1;
+                        work->phase = OPLOGO_PHASE_HOLD;
                         return;
                     }
                     break;
-                case 1:
+                case OPLOGO_PHASE_HOLD:
                     work->holdFrames++;
                     input = !gPads[HPAD_PORT_1].btn[0].justPressed;
                     if (input != 0 && (s32)work->holdFrames < 0x4b)
@@ -77,13 +85,13 @@ void opLogoUpdate(void)
                         break;
                     }
                     opFadeStartIn();
-                    work->phase = 2;
+                    work->phase = OPLOGO_PHASE_FADE_OUT;
                     return;
-                case 2:
+                case OPLOGO_PHASE_FADE_OUT:
                     if (opFadeIsRunning() == 0)
                     {
                         opFadeStartOut();
-                        work->phase = 0;
+                        work->phase = OPLOGO_PHASE_FADE_IN;
                         work->state = 1;
                         return;
                     }
@@ -94,15 +102,15 @@ void opLogoUpdate(void)
             phase = work->phase;
             switch (phase)
             {
-                case 0:
+                case OPLOGO_PHASE_FADE_IN:
                     if (opFadeIsRunning() == 0)
                     {
                         work->holdFrames = 0;
-                        work->phase = 1;
+                        work->phase = OPLOGO_PHASE_HOLD;
                         return;
                     }
                     break;
-                case 1:
+                case OPLOGO_PHASE_HOLD:
                     work->holdFrames++;
                     input = !gPads[HPAD_PORT_1].btn[0].justPressed;
                     if (input != 0 && (s32)work->holdFrames < 0x4b)
@@ -110,9 +118,9 @@ void opLogoUpdate(void)
                         break;
                     }
                     opFadeStartIn();
-                    work->phase = 2;
+                    work->phase = OPLOGO_PHASE_FADE_OUT;
                     return;
-                case 2:
+                case OPLOGO_PHASE_FADE_OUT:
                     if (opFadeIsRunning() == 0)
                     {
                         work->flags &= ~1;
@@ -186,7 +194,7 @@ void opLogoStartRaster(void)
     bpTexSetQuadColor(work->render, color);
     opFadeStart(0x14);
     opFadeStartOut();
-    work->phase = 0;
+    work->phase = OPLOGO_PHASE_FADE_IN;
     work->state = 0;
     work->flags |= 1;
 }

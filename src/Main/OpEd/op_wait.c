@@ -42,6 +42,12 @@ typedef struct OpWaitPart
     BcmPanelSlot quad;
 } OpWaitPart;
 
+/* OpWaitWork::flags. */
+#define OPWAIT_ACTIVE        0x1      /* opWaitStart sets, opWaitStop clears; update / draw return without it */
+#define OPWAIT_MESHES        0x2      /* opWaitCreateMeshes sets; shutdown / stop free the meshes only when set */
+#define OPWAIT_TIMER_RUNNING 0x4      /* the intro / outro timer (0xdc frames) */
+#define OPWAIT_INTRO_SWEEP   0x8      /* counters[7] < 0xbe; cleared by opWaitSkipIntro */
+
 typedef struct OpWaitWork
 {
     u32 flags;                  /* 0x0000 */
@@ -76,7 +82,7 @@ void opWaitInit(OpWaitWork* work)
 void opWaitShutdown(void)
 {
     K_ASSERT(sOpWait != NULL, 0xdb);
-    if (sOpWait->flags & 2)
+    if (sOpWait->flags & OPWAIT_MESHES)
         opWaitReleaseMeshes();
     sOpWait = NULL;
 }
@@ -90,7 +96,7 @@ void opWaitUpdate(void)
 
     K_ASSERT(sOpWait != NULL, 0xdb);
     work = sOpWait;
-    if ((~work->flags & 1) == 0)
+    if ((~work->flags & OPWAIT_ACTIVE) == 0)
     {
         work->counters[0]++;
         work->counters[0] %= 0x5a;
@@ -111,15 +117,15 @@ void opWaitUpdate(void)
         work->counters[9]++;
         work->counters[9] %= 0x400;
 
-        if ((work->flags & 8) != 0)
+        if ((work->flags & OPWAIT_INTRO_SWEEP) != 0)
         {
             if (work->counters[7] < 0xbe)
                 work->counters[7]++;
             else
-                work->flags &= ~8;
+                work->flags &= ~OPWAIT_INTRO_SWEEP;
         }
 
-        if ((work->flags & 4) != 0)
+        if ((work->flags & OPWAIT_TIMER_RUNNING) != 0)
         {
             switch (work->mode)
             {
@@ -127,13 +133,13 @@ void opWaitUpdate(void)
                     if (work->timer < 0xdc)
                         work->timer++;
                     else
-                        work->flags &= ~4;
+                        work->flags &= ~OPWAIT_TIMER_RUNNING;
                     break;
                 case 1:
                     if (work->timer < 0xdc)
                         work->timer++;
                     else
-                        work->flags &= ~4;
+                        work->flags &= ~OPWAIT_TIMER_RUNNING;
                     break;
             }
         }
@@ -153,7 +159,7 @@ void opWaitDraw(void)
     K_ASSERT(sOpWait != NULL, 0xdb);
     work = sOpWait;
     sprite = opResGetTitleSprite(OPRES_TITLE_AGSTITLESPR01);
-    if ((~work->flags & 1) != 0) {
+    if ((~work->flags & OPWAIT_ACTIVE) != 0) {
         return;
     }
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
@@ -344,12 +350,12 @@ void opWaitStart(void)
     work->counters[5] = 0;
     work->counters[6] = 0;
     work->counters[7] = 0;
-    work->flags |= 8;
+    work->flags |= OPWAIT_INTRO_SWEEP;
     opWaitCreateMeshes();
     opWaitUpdateQuads();
     work->counters[8] = 0;
     work->counters[9] = 0;
-    work->flags |= 1;
+    work->flags |= OPWAIT_ACTIVE;
 }
 
 // FUN_0026EBF0
@@ -358,9 +364,9 @@ void opWaitStop(void)
     u32 flags;
 
     K_ASSERT(sOpWait != NULL, 0xdb);
-    flags = sOpWait->flags & 0xfffffffe;
+    flags = sOpWait->flags & ~OPWAIT_ACTIVE;
     sOpWait->flags = flags;
-    if (flags & 2)
+    if (flags & OPWAIT_MESHES)
         opWaitReleaseMeshes();
 }
 
@@ -373,7 +379,7 @@ void opWaitBeginIntroTimer(void)
     work = sOpWait;
     work->timer = 0;
     work->mode = 0;
-    work->flags |= 4;
+    work->flags |= OPWAIT_TIMER_RUNNING;
 }
 
 // FUN_0026ECA0
@@ -383,11 +389,11 @@ void opWaitCreateMeshes(void)
 
     K_ASSERT(sOpWait != NULL, 0xdb);
     work = sOpWait;
-    if (work->flags & 2)
+    if (work->flags & OPWAIT_MESHES)
         opWaitReleaseMeshes();
     work->resources[0] = opTitleCreateMesh(1, 0xc, 9);
     work->resources[1] = opTitleCreateMesh(1, 0xc, 9);
-    work->flags |= 2;
+    work->flags |= OPWAIT_MESHES;
 }
 
 // FUN_0026ED40
@@ -399,7 +405,7 @@ void opWaitReleaseMeshes(void)
     work = sOpWait;
     opTitleFreeMesh(work->resources[0]);
     opTitleFreeMesh(work->resources[1]);
-    work->flags &= ~2u;
+    work->flags &= ~OPWAIT_MESHES;
 }
 
 // FUN_0026edb0
@@ -417,21 +423,21 @@ void opWaitStartOutroTimer(void)
     work = sOpWait;
     sOpWait->timer = 0;
     work->mode = 1;
-    work->flags |= 4;
+    work->flags |= OPWAIT_TIMER_RUNNING;
 }
 
 // FUN_0026EE30
 u32 opWaitIsTimerRunning(void)
 {
     K_ASSERT(sOpWait != NULL, 0xdb);
-    return sOpWait->flags & 4;
+    return sOpWait->flags & OPWAIT_TIMER_RUNNING;
 }
 
 // FUN_0026EE80
 u32 opWaitIsIntroRunning(void)
 {
     K_ASSERT(sOpWait != NULL, 0xdb);
-    return sOpWait->flags & 8;
+    return sOpWait->flags & OPWAIT_INTRO_SWEEP;
 }
 
 
@@ -1225,13 +1231,13 @@ void opWaitSkipIntro(void)
 
     K_ASSERT(sOpWait != NULL, 0xdb);
     work = sOpWait;
-    K_ASSERT((work->flags & 4) != 0, 0x7fe);
+    K_ASSERT((work->flags & OPWAIT_TIMER_RUNNING) != 0, 0x7fe);
     K_ASSERT(work->mode == 0, 0x7ff);
     if (work->timer < 0xdc)
     {
         work->timer = 0xdc;
         work->counters[7] = 0xdc;
-        work->flags &= ~8u;
+        work->flags &= ~OPWAIT_INTRO_SWEEP;
     }
 }
 

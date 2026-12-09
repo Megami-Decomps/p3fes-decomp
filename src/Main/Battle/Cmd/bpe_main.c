@@ -17,6 +17,7 @@
 #include "libm.h"
 #include "Main/Battle/Data/datCalc.h"
 #include "pcId.h"
+#include "itfMesIds.h"
 
 extern void func_00474640(void* resource, void** buffer, s32 type, u32 flags);
 extern void func_00492d10(void* resource, void* model);
@@ -200,7 +201,7 @@ void bpeUpdate(void)
                 nmMesWindowOpenCurrent(cursor);
                 nmMesWindowSetCurrentString(0, func_00173220(work->actor));
                 nmMesWindowSetCurrentString(1, func_00173220(work->target));
-                nmMesWindowSetCurrentValue(BPE_VALUE_SLOT_RESULT, work->result, 5);
+                nmMesWindowSetCurrentValue(BPE_VALUE_SLOT_RESULT, work->result, ITF_MES_VAR_SKILL_NAME);
                 nmMesWindowRequestCurrentMessage(0);
                 work->mode = 1;
                 return;
@@ -250,7 +251,7 @@ void func_00249420(u16 result, u16 actor, u16 target)
         nmMesWindowOpenCurrent(second);
         nmMesWindowSetCurrentString(0, func_00173220(actor));
         nmMesWindowSetCurrentString(1, func_00173220(target));
-        nmMesWindowSetCurrentValue(BPE_VALUE_SLOT_RESULT, (u16)result, 5);
+        nmMesWindowSetCurrentValue(BPE_VALUE_SLOT_RESULT, (u16)result, ITF_MES_VAR_SKILL_NAME);
         nmMesWindowRequestCurrentMessage(0);
         work->mode = 1;
     }

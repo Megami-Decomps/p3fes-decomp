@@ -20,6 +20,7 @@
 #include "uttmx.h"
 #include "Event/Fcl/fclShopDraw.h"
 #include "Main/g_data.h"
+#include "frFontIds.h"
 
 /* The memory-card window ("mcWNDProc" / "mcWNDProcDraw" tasks, "facility/mc.pak", the "MEMCARD_*" log lines): first-party code
  * of the module whose __FILE__ literal is "mc.c" (0x7cdaf0). It was filed as src/sce/mc.c, a vendor path, until its
@@ -157,6 +158,31 @@ typedef struct McWindowEntries
     McSaveSlot slot[16];            /* 0x40 */
 } McWindowEntries;
 
+/* McWindowWork::operation: the memory card operation mcStartOperation started (and mcUpdateWindowSequence steps). */
+typedef enum McOperation
+{
+    MC_OP_CHECK_CARD   = 0, /* mcStartOperation case 0: 'MEMCARD_CHECK' and the check step machine */
+    MC_OP_PREPARE_SLOT = 1, /* case 1: H_Memcard_SetSlot + the free-area check ('MEMCARD AREA OK' / 'CAPACITY_SHORTAGE') */
+    MC_OP_SAVE         = 2, /* case 2: 'MEMCARD_SAVE START' */
+    MC_OP_LOAD         = 3 /* case 3: 'MEMCARD_LOAD START' */
+} McOperation;
+
+/* The low half of McMenuRow::info: how a message is answered (mcStepMessageNode, mcStartMessagePanels). The high half of a YES_NO row is the default answer (1 = No). */
+typedef enum McMessageKind
+{
+    MC_MSGKIND_AUTO   = 0, /* mcStepMessageNode phase 6 case 0: no input (the message closes under the owner's control: formatting, saving, loading, checking) */
+    MC_MSGKIND_OK     = 1, /* case 1: Cross answers (and mcStartMessagePanels adds the confirm triangle panel) */
+    MC_MSGKIND_YES_NO = 2 /* case 2: Left / Right pick Yes / No, Cross answers; the high half of info = the default (1: No) */
+} McMessageKind;
+
+/* McWindowWork::flags (bit 0x4 is also set while the first panel-stream pass draws). */
+#define MC_WIN_SHOWN     0x1      /* set by mcUpdateProcTask state 4 once the pack is ready; mcUpdateProcDrawTask draws only then */
+#define MC_WIN_SAVE_MODE 0x2      /* mcCreateProcTask: mode == 1 */
+#define MC_WIN_BACK_PASS 0x4      /* medium: set while the first panel-stream pass runs in mcUpdateProcDrawTask; mcDrawPanelNode panel 0 draws its frame only in that pass */
+#define MC_WIN_SAVED     0x8      /* phase 11 on a finished save; read by mcIsSaveCompleted */
+#define MC_WIN_REVEALING 0x400    /* fadeAlpha 255 -> 0 over 5 frames (the cover goes away) */
+#define MC_WIN_COVERING  0x800    /* fadeAlpha 0 -> 255 over 5 frames (phase 1: the window leaves) */
+
 /* Work object of the window's own state: the slots, the list context, two result streams and the resources (0x3bc bytes). */
 typedef struct McWindowWork
 {
@@ -251,16 +277,16 @@ void mcStartOperation(McWindowWork* work, s32 operation)
     work->step = 0;
     switch (work->operation)
     {
-        case 0:
+        case MC_OP_CHECK_CARD:
             func_00190cb0(work->entries.used);
-            mcShowMessage(work->listTask, 15);
+            mcShowMessage(work->listTask, MC_MSG_CHECKING_CARD);
             MC_LOG(0x29e, "MEMCARD_CHECK\n");
             break;
-        case 1:
+        case MC_OP_PREPARE_SLOT:
             H_Memcard_SetSlot(work->list->list.cursor->id - 1);
             work->step = 0;
             break;
-        case 2:
+        case MC_OP_SAVE:
             slot = work->list->list.cursor->id - 1;
             image = datBuildSaveImage(3, &size);
             imageSize = size;
@@ -274,11 +300,11 @@ void mcStartOperation(McWindowWork* work, s32 operation)
             RwFree(image);
             func_0018f170(slot, buffer->data, buffer->size);
             work->saveBuffer = buffer;
-            mcShowMessage(work->listTask, 15);
+            mcShowMessage(work->listTask, MC_MSG_CHECKING_CARD);
             MC_LOG(0x2a9, "MEMCARD_SAVE START\n");
             work->step = 0;
             break;
-        case 3:
+        case MC_OP_LOAD:
             MC_LOG(0x2ae, "MEMCARD_LOAD START\n");
             work->step = 14;
             break;
@@ -313,7 +339,7 @@ s32 mcStepCheckOperation(McWindowWork* work)
                 case -3:
                 case -4:
                 case -5:
-                    mcShowMessage(work->listTask, 0);
+                    mcShowMessage(work->listTask, MC_MSG_NO_CARD);
                     MC_LOG_VALUE(0x2d9, "MEMCARD_ERROR %d\n", result);
                     work->step = 10;
                     break;
@@ -371,7 +397,7 @@ s32 mcStepPrepareSlotOperation(McWindowWork* work)
                     MC_LOG(0x30a, "MEMCARD AREA OK\n");
                     return 1;
                 case -6:
-                    mcShowMessage(work->listTask, 6);
+                    mcShowMessage(work->listTask, MC_MSG_NO_SPACE);
                     MC_LOG(0x30f, "MEMCARD CAPACITY_SHORTAGE\n");
                     work->step = 10;
                     break;
@@ -379,7 +405,7 @@ s32 mcStepPrepareSlotOperation(McWindowWork* work)
                 case -4:
                 case -5:
                 case -9:
-                    mcShowMessage(work->listTask, 0);
+                    mcShowMessage(work->listTask, MC_MSG_NO_CARD);
                     MC_LOG_VALUE(0x318, "MEMCARD_ERROR %d\n", 0);
                     work->step = 10;
                     break;
@@ -395,7 +421,7 @@ s32 mcStepPrepareSlotOperation(McWindowWork* work)
             break;
         case 12:
             work->step = 13;
-            mcShowMessage(work->listTask, 8);
+            mcShowMessage(work->listTask, MC_MSG_SAVE_FAILED);
         case 13:
             if (mcPollMessageAnswer(work->listTask) != 0)
             {
@@ -443,7 +469,7 @@ s32 mcStepSaveOperation(McWindowWork* work)
             switch (status)
             {
                 case 100:
-                    mcShowMessage(work->listTask, 9);
+                    mcShowMessage(work->listTask, MC_MSG_SAVE_OK);
                     MC_LOG(0x33e, "MEMCARD_SAVE OK\n");
                     work->step = 9;
                     break;
@@ -457,29 +483,29 @@ s32 mcStepSaveOperation(McWindowWork* work)
                 case 4:
                     MC_LOG(0x349, "MEMCARD_CHECK FORMAT OK\n");
                     work->saveFlags &= ~1;
-                    mcShowMessage(work->listTask, 7);
+                    mcShowMessage(work->listTask, MC_MSG_SAVING);
                     break;
                 case 5:
-                    mcShowMessage(work->listTask, 7);
+                    mcShowMessage(work->listTask, MC_MSG_SAVING);
                     break;
                 case -5:
                     MC_LOG_VALUE(0x353, "MEMCARD_ERROR %d\n", status);
-                    mcShowMessage(work->listTask, 0);
+                    mcShowMessage(work->listTask, MC_MSG_NO_CARD);
                     work->step = 10;
                     break;
                 case -3:
                     MC_LOG_VALUE(0x358, "MEMCARD_ERROR %d\n", status);
-                    mcShowMessage(work->listTask, 0);
+                    mcShowMessage(work->listTask, MC_MSG_NO_CARD);
                     work->step = 10;
                     break;
                 case -6:
                     MC_LOG_VALUE(0x35d, "MEMCARD_ERROR %d\n", status);
-                    mcShowMessage(work->listTask, 6);
+                    mcShowMessage(work->listTask, MC_MSG_NO_SPACE);
                     work->step = 10;
                     break;
                 case -7:
                     MC_LOG_VALUE(0x362, "MEMCARD_ERROR %d\n", status);
-                    mcShowMessage(work->listTask, 28);
+                    mcShowMessage(work->listTask, MC_MSG_SAVE_VERIFY_FAILED);
                     work->step = 10;
                     break;
                 case 0:
@@ -488,14 +514,14 @@ s32 mcStepSaveOperation(McWindowWork* work)
             break;
         case 3:
             work->step = 4;
-            mcShowMessage(work->listTask, 4);
+            mcShowMessage(work->listTask, MC_MSG_OVERWRITE_PROMPT);
             H_Memcard_SetAbort();
         case 4:
             switch (mcPollMessageAnswer(work->listTask))
             {
                 case 1:
                     work->step = 0;
-                    mcShowMessage(work->listTask, 7);
+                    mcShowMessage(work->listTask, MC_MSG_SAVING);
                     func_0018f2a0();
                     break;
                 case 2:
@@ -507,7 +533,7 @@ s32 mcStepSaveOperation(McWindowWork* work)
                 case -5:
                 case 3:
                     MC_LOG_VALUE(0x380, "MEMCARD_ERROR %d\n", error);
-                    mcShowMessage(work->listTask, 0);
+                    mcShowMessage(work->listTask, MC_MSG_NO_CARD);
                     work->step = 10;
                     break;
             }
@@ -515,14 +541,14 @@ s32 mcStepSaveOperation(McWindowWork* work)
         case 5:
             work->step = 6;
             work->saveFlags |= 1;
-            mcShowMessage(work->listTask, 1);
+            mcShowMessage(work->listTask, MC_MSG_FORMAT_PROMPT);
             H_Memcard_SetAbort();
         case 6:
             switch (mcPollMessageAnswer(work->listTask))
             {
                 case 1:
                     work->step = 0;
-                    mcShowMessage(work->listTask, 2);
+                    mcShowMessage(work->listTask, MC_MSG_FORMATTING);
                     func_0018f2b0();
                     break;
                 case 2:
@@ -533,7 +559,7 @@ s32 mcStepSaveOperation(McWindowWork* work)
                 case -5:
                 case 3:
                     MC_LOG_VALUE(0x39b, "MEMCARD_ERROR %d\n", error);
-                    mcShowMessage(work->listTask, 0);
+                    mcShowMessage(work->listTask, MC_MSG_NO_CARD);
                     work->step = 10;
                     break;
             }
@@ -565,11 +591,11 @@ s32 mcStepSaveOperation(McWindowWork* work)
             H_Memcard_SetAbort();
             if ((work->saveFlags & 1) != 0)
             {
-                mcShowMessage(work->listTask, 3);
+                mcShowMessage(work->listTask, MC_MSG_FORMAT_FAILED);
             }
             else
             {
-                mcShowMessage(work->listTask, 8);
+                mcShowMessage(work->listTask, MC_MSG_SAVE_FAILED);
             }
             work->saveFlags &= ~1;
             RwFree(work->saveBuffer);
@@ -607,13 +633,13 @@ s32 mcStepLoadOperation(McWindowWork* work)
     {
         case 14:
             work->step = 15;
-            mcShowMessage(work->listTask, 11);
+            mcShowMessage(work->listTask, MC_MSG_LOAD_PROMPT);
             H_Memcard_SetAbort();
         case 15:
             switch (mcPollMessageAnswer(work->listTask))
             {
                 case 1:
-                    mcShowMessage(work->listTask, 12);
+                    mcShowMessage(work->listTask, MC_MSG_LOADING);
                     work->step = 16;
                     break;
                 case 2:
@@ -680,7 +706,7 @@ s32 mcStepLoadOperation(McWindowWork* work)
             break;
         case 18:
             work->step = 19;
-            mcShowMessage(work->listTask, 13);
+            mcShowMessage(work->listTask, MC_MSG_LOAD_OK);
         case 19:
             if (mcPollMessageAnswer(work->listTask) != 0)
             {
@@ -689,7 +715,7 @@ s32 mcStepLoadOperation(McWindowWork* work)
             break;
         case 20:
             work->step = 21;
-            mcShowMessage(work->listTask, 20);
+            mcShowMessage(work->listTask, MC_MSG_DATA_CORRUPT);
             H_Memcard_SetAbort();
         case 21:
             if (mcPollMessageAnswer(work->listTask) != 0)
@@ -707,7 +733,7 @@ s32 mcStepLoadOperation(McWindowWork* work)
         case 12:
             work->step = 13;
             H_Memcard_SetAbort();
-            mcShowMessage(work->listTask, 14);
+            mcShowMessage(work->listTask, MC_MSG_LOAD_FAILED);
         case 13:
             if (mcPollMessageAnswer(work->listTask) != 0)
             {
@@ -733,16 +759,16 @@ static inline s32 mcStepOperation(McWindowWork* work)
 
     switch (work->operation)
     {
-        case 0:
+        case MC_OP_CHECK_CARD:
             result = mcStepCheckOperation(work);
             break;
-        case 1:
+        case MC_OP_PREPARE_SLOT:
             result = mcStepPrepareSlotOperation(work);
             break;
-        case 2:
+        case MC_OP_SAVE:
             result = mcStepSaveOperation(work);
             break;
-        case 3:
+        case MC_OP_LOAD:
             result = mcStepLoadOperation(work);
             break;
     }
@@ -769,15 +795,15 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
     switch (work->phase)
     {
         case 1:
-            work->flags |= 0x800;
+            work->flags |= MC_WIN_COVERING;
             return 1;
         case 0:
             work->phase = 2;
-            work->flags |= 0x400;
+            work->flags |= MC_WIN_REVEALING;
             break;
         case 2:
             work->phase = 3;
-            mcStartOperation(work, 0);
+            mcStartOperation(work, MC_OP_CHECK_CARD);
             FUN_0041c180(work, 5, 0);
         case 3:
             result = mcStepOperation(work);
@@ -810,7 +836,7 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
         case 6:
             if (nmCmdListGetConfirmed(work->list) != 0)
             {
-                if ((work->flags & 2) != 0)
+                if ((work->flags & MC_WIN_SAVE_MODE) != 0)
                 {
                     work->phase = 7;
                     nmCmdListLockInput(work->list);
@@ -856,7 +882,7 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
             FUN_0041c180(work, 6, 1);
             FUN_0041c180(work, 4, 1);
             FUN_0041c180(work, 5, 0);
-            mcStartOperation(work, 1);
+            mcStartOperation(work, MC_OP_PREPARE_SLOT);
         case 8:
             result = mcStepOperation(work);
             switch (result)
@@ -872,14 +898,14 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
             break;
         case 9:
             work->phase = 11;
-            mcStartOperation(work, 2);
+            mcStartOperation(work, MC_OP_SAVE);
         case 11:
             result = mcStepOperation(work);
             switch (result)
             {
                 case 1:
                     work->phase = 1;
-                    work->flags |= 8;
+                    work->flags |= MC_WIN_SAVED;
                     break;
                 case 2:
                     FUN_0041c180(work, 5, 1);
@@ -896,7 +922,7 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
             FUN_0041c180(work, 6, 1);
             FUN_0041c180(work, 4, 1);
             FUN_0041c180(work, 5, 0);
-            mcStartOperation(work, 3);
+            mcStartOperation(work, MC_OP_LOAD);
         case 13:
             result = mcStepOperation(work);
             switch (result)
@@ -947,7 +973,7 @@ void* mcUpdateProcTask(KwlnTask* task)
             if (FUN_0040e390() != 0)
             {
                 work->state = 5;
-                work->flags |= 1;
+                work->flags |= MC_WIN_SHOWN;
             }
             break;
         case 5:
@@ -984,24 +1010,24 @@ void* mcUpdateProcTask(KwlnTask* task)
         case 10:
             return KWLNTASK_STOP;
     }
-    if ((work->flags & 0x400) != 0)
+    if ((work->flags & MC_WIN_REVEALING) != 0)
     {
         work->fadeFrame = work->fadeFrame + 1;
         work->fadeAlpha = 0xff - work->fadeFrame * 0xff / 5;
         if (work->fadeFrame >= 5)
         {
-            work->flags &= ~0x400;
+            work->flags &= ~MC_WIN_REVEALING;
             work->fadeAlpha = 0;
             work->fadeFrame = 0;
         }
     }
-    else if ((work->flags & 0x800) != 0)
+    else if ((work->flags & MC_WIN_COVERING) != 0)
     {
         work->fadeFrame = work->fadeFrame + 1;
         work->fadeAlpha = work->fadeFrame * 0xff / 5;
         if (work->fadeFrame >= 5)
         {
-            work->flags &= ~0x800;
+            work->flags &= ~MC_WIN_COVERING;
             work->fadeAlpha = 0xff;
             work->fadeFrame = 0;
         }
@@ -1030,13 +1056,13 @@ void* mcUpdateProcDrawTask(KwlnTask* task)
     McWindowWork* work;
 
     work = kwlnTaskGetWorkData(task);
-    if ((work->flags & 1) == 0)
+    if ((work->flags & MC_WIN_SHOWN) == 0)
     {
         return NULL;
     }
-    work->flags |= 4;
+    work->flags |= MC_WIN_BACK_PASS;
     fclPanelStreamForEach(work->streamB, FUN_0041ff50, work);
-    work->flags &= ~4;
+    work->flags &= ~MC_WIN_BACK_PASS;
     nmCmdListDraw(work->list);
     fclPanelStreamForEach(work->streamB, FUN_0041ff50, work);
     if (work->fadeAlpha)
@@ -1413,7 +1439,7 @@ void FUN_0041ff50(FclPanelStream* stream, void* nodeArg, void* context)
         switch (node->panelId)
         {
             case 0:
-                if ((work->flags & 4) != 0)
+                if ((work->flags & MC_WIN_BACK_PASS) != 0)
                 {
                     fclDrawPackSprite(0, 0, 0.0f, alpha, 0x14, 0);
                     fclDrawPackSprite(0, 0, 0.0f, alpha, 0x12, 0);
@@ -1421,9 +1447,9 @@ void FUN_0041ff50(FclPanelStream* stream, void* nodeArg, void* context)
                 }
                 break;
             case 1:
-                if ((work->flags & 4) == 0)
+                if ((work->flags & MC_WIN_BACK_PASS) == 0)
                 {
-                    if ((work->flags & 2) != 0)
+                    if ((work->flags & MC_WIN_SAVE_MODE) != 0)
                     {
                         fclDrawPackSprite(0, 0, 0.0f, alpha, 0xd, 0);
                         fclDrawPackSprite(0, 0, 0.0f, alpha, 0xe, 0);
@@ -1436,20 +1462,20 @@ void FUN_0041ff50(FclPanelStream* stream, void* nodeArg, void* context)
                 }
                 break;
             case 2:
-                if ((work->flags & 4) == 0)
+                if ((work->flags & MC_WIN_BACK_PASS) == 0)
                 {
                     fclDrawPackSprite(0, 0, 0.0f, alpha, 0x10, 0);
                     fclDrawPackSprite(0, 0, 0.0f, alpha, 0x11, 0);
                 }
                 break;
             case 3:
-                if ((work->flags & 4) == 0)
+                if ((work->flags & MC_WIN_BACK_PASS) == 0)
                 {
                     FUN_0041eca0(x, y, alpha, work, node);
                 }
                 break;
             case 4:
-                if ((work->flags & 4) == 0)
+                if ((work->flags & MC_WIN_BACK_PASS) == 0)
                 {
                     payload = node->value_storage;
                     payload->unk_02 = payload->unk_02 + 1;
@@ -1457,7 +1483,7 @@ void FUN_0041ff50(FclPanelStream* stream, void* nodeArg, void* context)
                     {
                         payload->unk_02 = 0;
                     }
-                    if ((work->flags & 2) != 0)
+                    if ((work->flags & MC_WIN_SAVE_MODE) != 0)
                     {
                         fclDrawPackSpriteEx(x, y + 0xfa, 0.0f, alpha, 3, 0, 0, 0, -90.0f, 1.0f, 1.0f);
                         fclDrawPackSpriteEx(x, y + 0xfa, 0.0f, alpha, 0, 0, 0, 0, -90.0f, 1.0f, 1.0f);
@@ -1470,7 +1496,7 @@ void FUN_0041ff50(FclPanelStream* stream, void* nodeArg, void* context)
                 }
                 break;
             case 5:
-                if ((work->flags & 4) == 0)
+                if ((work->flags & MC_WIN_BACK_PASS) == 0)
                 {
                     FUN_0041ef40(x, y, alpha, work, node);
                 }
@@ -1520,7 +1546,7 @@ KwlnTask* mcCreateProcTask(KwlnTask* parent, u32 mode)
     work->phase = 0;
     if (mode == 1)
     {
-        work->flags |= 2;
+        work->flags |= MC_WIN_SAVE_MODE;
     }
     task = kwlnTaskCreate(parent, "mcProc", 10, mcUpdateProcTask, mcDestroyProcTask, work);
     work->drawTask = kwlnTaskCreate(task, "mcProcDraw", 0x1cc4, mcUpdateProcDrawTask, NULL, work);
@@ -1531,7 +1557,7 @@ KwlnTask* mcCreateProcTask(KwlnTask* parent, u32 mode)
 // FUN_004204F0
 s32 mcIsSaveCompleted(KwlnTask* task)
 {
-    return (((FclCombineWork*)kwlnTaskGetWorkData(task))->flags & 8) != 0;
+    return (((FclCombineWork*)kwlnTaskGetWorkData(task))->flags & MC_WIN_SAVED) != 0;
 }
 
 /* 006B42C0: the six poses (an entry and an exit for each of the three nodes of a message) a node's stream is given; the node id and the start delay are the
@@ -1563,7 +1589,7 @@ void mcStartMessagePanels(McNodeWork* node, s32 panelKind, s32 leaving)
             if (leaving == 0)
             {
                 MC_NODE_APPLY(1, 6, 2, motionC);
-                if (mcMenuRowKind(node->slot) == 1)
+                if (mcMenuRowKind(node->slot) == MC_MSGKIND_OK)
                 {
                     MC_NODE_APPLY(2, 10, 4, motionD);
                 }
@@ -1571,7 +1597,7 @@ void mcStartMessagePanels(McNodeWork* node, s32 panelKind, s32 leaving)
             else if (leaving == 1)
             {
                 MC_NODE_APPLY(1, 6, 3, motionE);
-                if (mcMenuRowKind(node->slot) == 1)
+                if (mcMenuRowKind(node->slot) == MC_MSGKIND_OK)
                 {
                     MC_NODE_APPLY(2, 6, 5, motionF);
                 }
@@ -1610,13 +1636,13 @@ void mcDrawMessageText(s32 x, s32 y, s32 alpha, McNodeWork* node)
     top = y + 200 - top;
     for (; i < count; i++)
     {
-        frFontDrawText(x + 0x160, top + i * height, 0.0f, color, 7, 1, labels[i], 8, 0);
+        frFontDrawText(x + 0x160, top + i * height, 0.0f, color, 7, 1, labels[i], FRFONT_ALIGN_CENTER_X, 0);
     }
     below = (height * (count + 2)) >> 1;
     below2 = below + height;
     switch (mcMenuRowKind(node->slot))
     {
-        case 2:
+        case MC_MSGKIND_YES_NO:
             if (node->choice == 0)
             {
                 fclDrawRect(x + 0xf0, y + 0xb4 + below2, 0.0f, 0x50, 4, (shade & 0xff) | 0xffffff00);
@@ -1630,7 +1656,7 @@ void mcDrawMessageText(s32 x, s32 y, s32 alpha, McNodeWork* node)
                 frFontDrawText(x + 0x192, y + 0xb4 + below, 0.0f, color, (s8)ids[node->choice][1], 0, sMcLabelNo, 0, 0);
             }
             break;
-        case 1:
+        case MC_MSGKIND_OK:
             break;
     }
 }
@@ -1741,16 +1767,16 @@ s32 mcStepMessageNode(McListWork* work, McNodeWork* node)
         case 6:
             switch (mcMenuRowKind(node->slot))
             {
-                case 0:
+                case MC_MSGKIND_AUTO:
                     break;
-                case 1:
+                case MC_MSGKIND_OK:
                     if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) != 0 || (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_CROSS) != 0)
                     {
                         node->flags |= 4;
                         sdkSndStartStream(0, 0, 0, 1);
                     }
                     break;
-                case 2:
+                case MC_MSGKIND_YES_NO:
                     if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_LEFT) != 0 || (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_LEFT) != 0)
                     {
                         node->choice = 0;

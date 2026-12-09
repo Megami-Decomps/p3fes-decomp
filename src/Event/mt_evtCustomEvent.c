@@ -33,6 +33,7 @@
 #include "pcId.h"
 #include "GameIds/socialLinkIds.h"
 #include "Event/mt_evtIds.h"
+#include "itfMesIds.h"
 typedef u32 undefined3;
 typedef u32 int3;
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
@@ -1262,7 +1263,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
       u32 persona;
 
       persona = work->skills[work->skillIndex];
-      nmMesWindowSetCurrentValue(0, gPersonaTable[persona].baseLevel, 0);
+      nmMesWindowSetCurrentValue(0, gPersonaTable[persona].baseLevel, ITF_MES_VAR_NUMBER);
       nmMesWindowSetCurrentString(1, datPersonaGetRow((u16)persona));
       for (i = 0; i < 3; i++) {
         nmMesWindowSetCurrentString(i + 2, FUN_003c43f0());
@@ -1357,7 +1358,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
       u32 persona;
 
       persona = work->skills[work->skillIndex];
-      nmMesWindowSetCurrentValue(0, gPersonaTable[persona].baseLevel, 0);
+      nmMesWindowSetCurrentValue(0, gPersonaTable[persona].baseLevel, ITF_MES_VAR_NUMBER);
       nmMesWindowSetCurrentString(1, datPersonaGetRow((u16)persona));
       for (i = 0; i < 3; i++) {
         nmMesWindowSetCurrentString(i + 2, FUN_003c43f0());
@@ -2517,7 +2518,7 @@ void* evtCustomEventUpdatePerukoeTask(KwlnTask* task)
         }
         {
             u8 level = gPersonaTable[persona].baseLevel;
-            nmMesWindowSetCurrentValue(0, level, 0);
+            nmMesWindowSetCurrentValue(0, level, ITF_MES_VAR_NUMBER);
         }
         nmMesWindowSetCurrentString(1, datPersonaGetRow((u16)persona));
         for (i = 0; i < 3; i++) {

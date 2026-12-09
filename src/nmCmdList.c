@@ -12,6 +12,10 @@
 #include "fr_font_internal.h"
 #include "itfMesCallees.h"
 #include "pcId.h"
+#include "nmCmdListIds.h"
+#include "nmMesWindow.h"
+#include "frFontIds.h"
+#include "itfMesIds.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 void nmMesWindowReleaseHandle(int index);
 typedef u32 undefined3;
@@ -163,7 +167,7 @@ u32 nmCmdListDrawItem(void* context, void* nodeArg)
     y = mgr->drawY;
     offset = mgr->itemSpacing * (index - first);
     item->alpha = mgr->alpha;
-    if ((mgr->flags & 0x800) != 0) {
+    if ((mgr->flags & NMCMD_FLAG_HORIZONTAL) != 0) {
         item->x = x + offset;
         item->y = y;
     } else {
@@ -172,7 +176,7 @@ u32 nmCmdListDrawItem(void* context, void* nodeArg)
     }
     if (item->text != 0) {
         color = item->alpha | 0xffffff00;
-        frFontDrawText(item->x, item->y, 0.0f, color, (u32)(node == ctx->list.cursor), 4, item->text, 0x10, 0);
+        frFontDrawText(item->x, item->y, 0.0f, color, (u32)(node == ctx->list.cursor), 4, item->text, FRFONT_ALIGN_MIDDLE, 0);
     }
     mgr->itemCallback(item->x, item->y, item->alpha, ctx, node);
     return 0;
@@ -193,23 +197,23 @@ u32 nmCmdListUpdate(NmContext* ctx)
     nmCmdListUpdateFade(ctx);
     nmCmdListUpdateScroll(ctx);
     mgr->updateCallback(ctx);
-    if ((mgr->flags & 0x1000) == 0) {
+    if ((mgr->flags & NMCMD_FLAG_OWNER_DRAWS) == 0) {
         nmCmdListDraw(ctx);
     }
-    if ((mgr->flags & 0x200) != 0) {
+    if ((mgr->flags & NMCMD_FLAG_MODAL) != 0) {
         node = nmCmdListGetConfirmed(ctx);
         if (node != NULL) {
             return node->id;
         }
         value = nmCmdListIsCancelled(ctx);
         if (value != 0) {
-            return 1;
+            return NMCMD_UPDATE_CANCELLED;
         }
     }
-    if ((mgr->flags & 2) == 0) {
-        result = ((mgr->flags & 1) != 0) ? 3 : 2;
+    if ((mgr->flags & NMCMD_FLAG_SHOWN) == 0) {
+        result = ((mgr->flags & NMCMD_FLAG_FINISHED) != 0) ? NMCMD_UPDATE_CLOSED_FINISHED : NMCMD_UPDATE_CLOSED;
     } else {
-        result = 0;
+        result = NMCMD_UPDATE_SHOWN;
     }
     return result;
 }
@@ -220,7 +224,7 @@ u32 nmCmdListDraw(NmContext* ctx)
 
     mgr = ctx->work;
     mgr->drawCallback(mgr->drawX, mgr->drawY, mgr->alpha, ctx);
-    if ((mgr->flags & 0x40) != 0) {
+    if ((mgr->flags & NMCMD_FLAG_DRAW_ITEMS) != 0) {
         nmListRemoveCheckedNodes(ctx);
     }
     return 0;
@@ -266,44 +270,44 @@ u32 nmCmdListUpdateInput(NmContext* ctx)
     s32 held;
 
     mgr = ctx->work;
-    mgr->flags &= ~0x10;
-    mgr->flags &= ~0x20;
-    mgr->flags &= ~0x4000;
-    mgr->flags &= ~0x2000;
-    mgr->flags &= ~0x10000;
-    mgr->flags &= ~0x8000;
+    mgr->flags &= ~NMCMD_FLAG_CONFIRMED;
+    mgr->flags &= ~NMCMD_FLAG_CANCELLED;
+    mgr->flags &= ~NMCMD_FLAG_MOVED_UP;
+    mgr->flags &= ~NMCMD_FLAG_MOVED_DOWN;
+    mgr->flags &= ~NMCMD_FLAG_PAGED_UP;
+    mgr->flags &= ~NMCMD_FLAG_PAGED_DOWN;
     flags = mgr->flags;
-    if ((flags & 4) != 0 && (flags & 0x400) == 0) {
-        if ((flags & 0x800) != 0) {
+    if ((flags & NMCMD_FLAG_ACCEPTS_INPUT) != 0 && (flags & NMCMD_FLAG_INPUT_LOCKED) == 0) {
+        if ((flags & NMCMD_FLAG_HORIZONTAL) != 0) {
             if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_LEFT) ||
                 (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_LEFT)) {
                 if (nmCmdListCursorUp(ctx) != NULL) {
-                    mgr->flags |= 0x4000;
+                    mgr->flags |= NMCMD_FLAG_MOVED_UP;
                 }
             } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_RIGHT) ||
                        (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_RIGHT)) {
                 node = nmAdvanceCursorAndScroll(ctx);
                 if (node != NULL) {
-                    mgr->flags |= 0x2000;
+                    mgr->flags |= NMCMD_FLAG_MOVED_DOWN;
                 }
             }
         } else {
             if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_UP) ||
                 (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_UP)) {
                 if (nmCmdListCursorUp(ctx) != NULL) {
-                    mgr->flags |= 0x4000;
+                    mgr->flags |= NMCMD_FLAG_MOVED_UP;
                 }
             } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_DOWN) ||
                        (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_DOWN)) {
                 node = nmAdvanceCursorAndScroll(ctx);
                 if (node != NULL) {
-                    mgr->flags |= 0x2000;
+                    mgr->flags |= NMCMD_FLAG_MOVED_DOWN;
                 }
             }
         }
 
         flags = mgr->flags;
-        if ((flags & 0x4000) == 0 && (flags & 0x2000) == 0) {
+        if ((flags & NMCMD_FLAG_MOVED_UP) == 0 && (flags & NMCMD_FLAG_MOVED_DOWN) == 0) {
             if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_L2) ||
                 (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_L2)) {
                 NmManager* pageMgr;
@@ -320,20 +324,20 @@ u32 nmCmdListUpdateInput(NmContext* ctx)
                     node = nmListStepCursorBackward(ctx, &ctx->list);
                 }
                 if (node != NULL) {
-                    mgr->flags |= 0x10000;
+                    mgr->flags |= NMCMD_FLAG_PAGED_UP;
                 }
             } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_R2) ||
                        (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_R2)) {
                 if (FUN_003c5c50(ctx) != NULL) {
-                    mgr->flags |= 0x8000;
+                    mgr->flags |= NMCMD_FLAG_PAGED_DOWN;
                 }
             } else if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) ||
                        (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_CROSS)) {
-                mgr->flags |= 0x10;
+                mgr->flags |= NMCMD_FLAG_CONFIRMED;
             } else if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) ||
                        (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_CIRCLE)) {
-                mgr->flags |= 0x20;
-            } else if (flags & 0x800) {
+                mgr->flags |= NMCMD_FLAG_CANCELLED;
+            } else if (flags & NMCMD_FLAG_HORIZONTAL) {
                 held = 1;
                 if (!(gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_LEFT) &&
                     !(gPads[HPAD_PORT_1].btn[1].justPressed & HPAD_BTN_LEFT)) {
@@ -363,21 +367,21 @@ void nmCmdListApplyRequests(NmContext* ctx)
     NmManager* mgr;
 
     mgr = ctx->work;
-    if ((mgr->flags & 8) != 0) {
-        if ((mgr->flags & 0x100000) != 0) {
-            mgr->flags &= ~4;
-            mgr->flags &= ~0x100000;
-            mgr->flags &= ~1;
-            mgr->state = 1;
-        } else if ((mgr->flags & 0x200000) != 0) {
-            mgr->flags &= ~4;
-            mgr->flags &= ~0x200000;
-            mgr->state = 3;
+    if ((mgr->flags & NMCMD_FLAG_IDLE) != 0) {
+        if ((mgr->flags & NMCMD_REQUEST_OPEN) != 0) {
+            mgr->flags &= ~NMCMD_FLAG_ACCEPTS_INPUT;
+            mgr->flags &= ~NMCMD_REQUEST_OPEN;
+            mgr->flags &= ~NMCMD_FLAG_FINISHED;
+            mgr->state = NMCMD_STATE_OPEN_START;
+        } else if ((mgr->flags & NMCMD_REQUEST_CLOSE) != 0) {
+            mgr->flags &= ~NMCMD_FLAG_ACCEPTS_INPUT;
+            mgr->flags &= ~NMCMD_REQUEST_CLOSE;
+            mgr->state = NMCMD_STATE_CLOSE_START;
         }
-        if ((mgr->flags & 0x400000) != 0) {
-            mgr->flags &= ~4;
-            mgr->flags &= ~0x400000;
-            mgr->flags |= 1;
+        if ((mgr->flags & NMCMD_REQUEST_FINISH) != 0) {
+            mgr->flags &= ~NMCMD_FLAG_ACCEPTS_INPUT;
+            mgr->flags &= ~NMCMD_REQUEST_FINISH;
+            mgr->flags |= NMCMD_FLAG_FINISHED;
         }
     }
 }
@@ -402,47 +406,47 @@ void nmCmdListUpdateFade(NmContext* ctx)
 
     mgr = ctx->work;
     switch (mgr->state) {
-    case 0:
+    case NMCMD_STATE_HIDDEN:
         break;
-    case 1:
-        mgr->flags &= ~8;
-        mgr->flags |= 2;
-        mgr->flags |= 0x40;
-        mgr->flags |= 0x80;
-        mgr->state = 2;
+    case NMCMD_STATE_OPEN_START:
+        mgr->flags &= ~NMCMD_FLAG_IDLE;
+        mgr->flags |= NMCMD_FLAG_SHOWN;
+        mgr->flags |= NMCMD_FLAG_DRAW_ITEMS;
+        mgr->flags |= NMCMD_FLAG_FADING_IN;
+        mgr->state = NMCMD_STATE_FADING_IN;
         mgr->frame = 0;
-    case 2:
+    case NMCMD_STATE_FADING_IN:
         mgr->alpha = (++mgr->frame * 0xff) / mgr->fadeInFrames;
         if (mgr->frame < mgr->fadeInFrames) {
             break;
         }
         mgr->alpha = 0xff;
         mgr->frame = 0;
-        mgr->flags |= 8;
-        mgr->flags |= 4;
-        mgr->flags &= ~0x80;
-        mgr->state = 5;
+        mgr->flags |= NMCMD_FLAG_IDLE;
+        mgr->flags |= NMCMD_FLAG_ACCEPTS_INPUT;
+        mgr->flags &= ~NMCMD_FLAG_FADING_IN;
+        mgr->state = NMCMD_STATE_SHOWN;
         break;
-    case 3:
-        mgr->flags &= ~8;
-        mgr->flags &= ~4;
-        mgr->flags |= 0x100;
-        mgr->state = 4;
+    case NMCMD_STATE_CLOSE_START:
+        mgr->flags &= ~NMCMD_FLAG_IDLE;
+        mgr->flags &= ~NMCMD_FLAG_ACCEPTS_INPUT;
+        mgr->flags |= NMCMD_FLAG_FADING_OUT;
+        mgr->state = NMCMD_STATE_FADING_OUT;
         mgr->frame = 0;
-    case 4:
+    case NMCMD_STATE_FADING_OUT:
         mgr->alpha = 0xff - (++mgr->frame * 0xff) / mgr->fadeOutFrames;
         if (mgr->frame < mgr->fadeOutFrames) {
             break;
         }
         mgr->alpha = 0;
         mgr->frame = 0;
-        mgr->flags |= 8;
-        mgr->flags &= ~2;
-        mgr->flags |= 0x40;
-        mgr->flags &= ~0x100;
-        mgr->state = 0;
+        mgr->flags |= NMCMD_FLAG_IDLE;
+        mgr->flags &= ~NMCMD_FLAG_SHOWN;
+        mgr->flags |= NMCMD_FLAG_DRAW_ITEMS;
+        mgr->flags &= ~NMCMD_FLAG_FADING_OUT;
+        mgr->state = NMCMD_STATE_HIDDEN;
         break;
-    case 5:
+    case NMCMD_STATE_SHOWN:
         break;
     default:
         break;
@@ -488,7 +492,7 @@ u32 nmCmdListUpdateScroll(NmContext* ctx)
 // FUN_003C6C50
 NmNode* nmCmdListGetConfirmed(NmContext* ctx)
 {
-    if ((nmContextManager(ctx)->flags & 0x10) != 0) {
+    if ((nmContextManager(ctx)->flags & NMCMD_FLAG_CONFIRMED) != 0) {
         return ctx->list.cursor;
     }
     return NULL;
@@ -496,22 +500,22 @@ NmNode* nmCmdListGetConfirmed(NmContext* ctx)
 // FUN_003C6C80
 u32 nmCmdListIsCancelled(NmContext* ctx)
 {
-    return nmContextManager(ctx)->flags & 0x20;
+    return nmContextManager(ctx)->flags & NMCMD_FLAG_CANCELLED;
 }
 // FUN_003C6CA0
 u32 nmCmdListWasPagedDown(NmContext* ctx)
 {
-    return nmContextManager(ctx)->flags & 0x8000;
+    return nmContextManager(ctx)->flags & NMCMD_FLAG_PAGED_DOWN;
 }
 // FUN_003C6CC0
 u32 nmCmdListWasPagedUp(NmContext* ctx)
 {
-    return nmContextManager(ctx)->flags & 0x10000;
+    return nmContextManager(ctx)->flags & NMCMD_FLAG_PAGED_UP;
 }
 // FUN_003C6CE0
 u32 nmCmdListGetMovedDown(NmContext* ctx)
 {
-    if ((nmContextManager(ctx)->flags & 0x2000) != 0) {
+    if ((nmContextManager(ctx)->flags & NMCMD_FLAG_MOVED_DOWN) != 0) {
         return (u32)ctx->list.cursor;
     }
     return 0;
@@ -519,7 +523,7 @@ u32 nmCmdListGetMovedDown(NmContext* ctx)
 // FUN_003C6D10
 u32 nmCmdListGetMovedUp(NmContext* ctx)
 {
-    if ((nmContextManager(ctx)->flags & 0x4000) != 0) {
+    if ((nmContextManager(ctx)->flags & NMCMD_FLAG_MOVED_UP) != 0) {
         return (u32)ctx->list.cursor;
     }
     return 0;
@@ -547,17 +551,17 @@ u32 nmCmdListGetStatus(NmContext* ctx)
 
     result = 0;
     flags = nmContextManager(ctx)->flags;
-    if ((flags & 0x400) != 0) {
+    if ((flags & NMCMD_FLAG_INPUT_LOCKED) != 0) {
         result |= 0x80000000;
     }
-    if ((flags & 4) != 0) {
+    if ((flags & NMCMD_FLAG_ACCEPTS_INPUT) != 0) {
         result |= 0x40000000;
     }
-    if ((flags & 2) != 0) {
-        if ((flags & 0x100) != 0) {
+    if ((flags & NMCMD_FLAG_SHOWN) != 0) {
+        if ((flags & NMCMD_FLAG_FADING_OUT) != 0) {
             return result | 0x14;
         }
-        if ((flags & 0x80) != 0) {
+        if ((flags & NMCMD_FLAG_FADING_IN) != 0) {
             return result | 0xc;
         }
         return result | 1;
@@ -572,12 +576,12 @@ u32 nmCmdListGetDisplayState(NmContext* ctx)
 // FUN_003C6EA0
 void nmCmdListLockInput(NmContext* ctx)
 {
-    nmContextManager(ctx)->flags |= 0x400;
+    nmContextManager(ctx)->flags |= NMCMD_FLAG_INPUT_LOCKED;
 }
 // FUN_003C6EC0
 void nmCmdListUnlockInput(NmContext* ctx)
 {
-    nmContextManager(ctx)->flags &= ~0x400;
+    nmContextManager(ctx)->flags &= ~NMCMD_FLAG_INPUT_LOCKED;
 }
 // FUN_003C6EE0
 void nmCmdListRequestOpen(NmContext* ctx)
@@ -585,8 +589,8 @@ void nmCmdListRequestOpen(NmContext* ctx)
     u32 flags;
 
     flags = nmContextManager(ctx)->flags;
-    if ((flags & 2) == 0) {
-        nmContextManager(ctx)->flags = flags | 0x100000;
+    if ((flags & NMCMD_FLAG_SHOWN) == 0) {
+        nmContextManager(ctx)->flags = flags | NMCMD_REQUEST_OPEN;
     }
 }
 // FUN_003C6F10
@@ -595,8 +599,8 @@ void nmCmdListRequestClose(NmContext* ctx)
     u32 flags;
 
     flags = nmContextManager(ctx)->flags;
-    if (((flags & 2) != 0) && ((flags & 0x100) == 0)) {
-        nmContextManager(ctx)->flags = flags | 0x200000;
+    if (((flags & NMCMD_FLAG_SHOWN) != 0) && ((flags & NMCMD_FLAG_FADING_OUT) == 0)) {
+        nmContextManager(ctx)->flags = flags | NMCMD_REQUEST_CLOSE;
     }
 }
 // FUN_003C6F50
@@ -605,8 +609,8 @@ void FUN_003c6f50(NmContext* ctx)
     NmManager* mgr;
 
     mgr = ctx->work;
-    mgr->flags = mgr->flags | 0x400000;
-    mgr->flags |= 0x200000;
+    mgr->flags = mgr->flags | NMCMD_REQUEST_FINISH;
+    mgr->flags |= NMCMD_REQUEST_CLOSE;
 }
 // FUN_003C6F80
 u32 nmCmdListGetVisibleCount(NmContext* ctx)
@@ -739,7 +743,7 @@ void nmMesWindowInitRecord(NmMesWindow* record)
 
     record->handle = 0xffffffff;
 
-    record->openState = 0;
+    record->openState = NMMESWIN_CLOSED;
 
     record->paused = 0;
 
@@ -763,7 +767,7 @@ u8 nmMesWindowOpenCurrent(BmdHeader* message)
     if (&gFclMiscHandles[1] != NULL)
     {
         gFclMiscHandles[1].handle = -1;
-        gFclMiscHandles[1].openState = 0;
+        gFclMiscHandles[1].openState = NMMESWIN_CLOSED;
         gFclMiscHandles[1].paused = 0;
         gFclMiscHandles[1].pendingChoiceRecord = -1;
         gFclMiscHandles[1].defaultChoice = 1;
@@ -817,12 +821,12 @@ u32 nmMesWindowRequestCurrentMessage(s32 recordIndex)
         if (win->handle < 0) {
             result = 0;
         } else {
-            itfMesMngApplyWindowPreset(win->handle, 4);
-            itfMesMngSetFlagBits(win->handle, 0x200000);
+            itfMesMngApplyWindowPreset(win->handle, ITF_MES_WINDOW_DIALOG);
+            itfMesMngSetFlagBits(win->handle, ITF_MES_OPEN_WITH_MESSAGE);
             itfMesMngRequestMessage(win->handle, recordIndex, 0);
             itfMesMngSetChoiceState(win->handle, -1);
             result = 1;
-            win->openState = 1;
+            win->openState = NMMESWIN_PRINTING;
         }
     }
     return result;
@@ -907,7 +911,7 @@ u32 nmMesWindowCloseCurrent(s32 release)
     }
     itfMesMngReleaseRowText(win->handle, 0);
     nmMesWindowSetCurrentRunning(1);
-    win->openState = 0;
+    win->openState = NMMESWIN_CLOSED;
     return 1;
 }
 // FUN_003C7700
@@ -927,7 +931,7 @@ u32 nmMesWindowReleaseCurrent(void)
             itfMesMngCloseWindow(win->handle);
             itfMesMngReleaseRowText(win->handle, 0);
             nmMesWindowSetCurrentRunning(1);
-            win->openState = 0;
+            win->openState = NMMESWIN_CLOSED;
             result = 1;
         }
     }
@@ -949,7 +953,7 @@ u32 fclDestroyMessage(void)
         if (win->handle >= 0) {
             FUN_003a3060(win->handle);
             win->handle = -1;
-            win->openState = 0;
+            win->openState = NMMESWIN_CLOSED;
             win->paused = 0;
         }
         fclBankManager003cf440();
@@ -970,7 +974,7 @@ s32 nmMesWindowCurrentOpenState(void)
         if (win->handle < 0) {
             result = 0;
         } else {
-            if (win->paused != 0 && win->openState == 2) {
+            if (win->paused != 0 && win->openState == NMMESWIN_PRINTED) {
                 result = 0;
             } else {
                 result = win->openState;
@@ -1010,14 +1014,14 @@ void nmMesWindowUpdateCurrent(s32 release)
     win = nmMesWindowGetCurrent();
     if (win != NULL && win->handle >= 0) {
         switch (win->openState) {
-        case 0:
+        case NMMESWIN_CLOSED:
             return;
-        case 1:
+        case NMMESWIN_PRINTING:
             if (itfMesMngGetRowState(win->handle) < 0) {
-                win->openState = 2;
+                win->openState = NMMESWIN_PRINTED;
             }
             break;
-        case 2:
+        case NMMESWIN_PRINTED:
             if (win->pendingChoiceRecord >= 0) {
                 itfMesMngSetChoiceCursor(win->handle, win->defaultChoice);
                 itfMesMngOpenChoice(win->handle, win->pendingChoiceRecord);
@@ -1025,11 +1029,11 @@ void nmMesWindowUpdateCurrent(s32 release)
             }
             if (win->paused == 0) {
                 if (nmMesWindowLatchChoice() == 0) {
-                    win->openState = 3;
+                    win->openState = NMMESWIN_CLOSING;
                 }
             }
             break;
-        case 3:
+        case NMMESWIN_CLOSING:
             nmMesWindowCloseCurrent(release);
             break;
         default:
@@ -1079,14 +1083,14 @@ void nmMesWindowSetCurrentRunning(s32 running)
     win = nmMesWindowGetCurrent();
     if (win != NULL) {
         if (running != 0) {
-            itfMesMngClearFlagBits(win->handle, 0x800000);
-            itfMesMngClearFlagBits(win->handle, 0x100000);
+            itfMesMngClearFlagBits(win->handle, ITF_MES_AUTO_END);
+            itfMesMngClearFlagBits(win->handle, ITF_MES_NO_MARKER);
             win->paused = 0;
             itfMesMngSetRowState(win->handle, 1);
-            win->openState = 1;
+            win->openState = NMMESWIN_PRINTING;
         } else {
-            itfMesMngSetFlagBits(win->handle, 0x800000);
-            itfMesMngSetFlagBits(win->handle, 0x100000);
+            itfMesMngSetFlagBits(win->handle, ITF_MES_AUTO_END);
+            itfMesMngSetFlagBits(win->handle, ITF_MES_NO_MARKER);
             win->paused = 1;
         }
     }
@@ -1210,16 +1214,16 @@ u32 FUN_003c8230(s32* handle, s32 mode)
 {
     switch (mode) {
     case 0:
-        itfMesMngApplyWindowPreset(*handle, 4);
+        itfMesMngApplyWindowPreset(*handle, ITF_MES_WINDOW_DIALOG);
         break;
     case 1:
-        itfMesMngApplyWindowPreset(*handle, 5);
+        itfMesMngApplyWindowPreset(*handle, ITF_MES_WINDOW_ASSIST);
         break;
     case 2:
-        itfMesMngApplyWindowPreset(*handle, 6);
+        itfMesMngApplyWindowPreset(*handle, ITF_MES_WINDOW_POPUP);
         break;
     case 3:
-        itfMesMngApplyWindowPreset(*handle, 7);
+        itfMesMngApplyWindowPreset(*handle, ITF_MES_WINDOW_FRAMELESS);
         break;
     }
     return 0;
@@ -1235,16 +1239,16 @@ u32 FUN_003c82e0(s32 mode)
     }
     switch (mode) {
     case 0:
-        itfMesMngApplyWindowPreset(win->handle, 4);
+        itfMesMngApplyWindowPreset(win->handle, ITF_MES_WINDOW_DIALOG);
         break;
     case 1:
-        itfMesMngApplyWindowPreset(win->handle, 5);
+        itfMesMngApplyWindowPreset(win->handle, ITF_MES_WINDOW_ASSIST);
         break;
     case 2:
-        itfMesMngApplyWindowPreset(win->handle, 6);
+        itfMesMngApplyWindowPreset(win->handle, ITF_MES_WINDOW_POPUP);
         break;
     case 3:
-        itfMesMngApplyWindowPreset(win->handle, 7);
+        itfMesMngApplyWindowPreset(win->handle, ITF_MES_WINDOW_FRAMELESS);
         break;
     }
     return 0;
@@ -1260,5 +1264,5 @@ u32 FUN_003c83b0(void)
         return 0;
     }
     status = itfMesMngGetFlags(win->handle);
-    return (status & 0x3300) != 0;
+    return (status & (ITF_MES_LABEL_PHASE_MASK | ITF_MES_FRAME_PHASE_MASK)) != 0;
 }

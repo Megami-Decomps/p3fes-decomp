@@ -25,6 +25,8 @@ s32 datGetEquipmentId();
 #include "uttmx.h"
 #include "h_pad.h"
 #include "itfMesRecords.h"
+#include "itfMesIds.h"
+#include "frFontIds.h"
 #include "rw/rwcore.h"
 #include "rw/rtquat.h"
 #include "Kosaka/k_view.h"

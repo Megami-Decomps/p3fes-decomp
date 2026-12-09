@@ -3,6 +3,7 @@
 #include "temporary.h"
 #include "include_asm.h"
 #include "fr_font_internal.h"
+#include "frFontIds.h"
 
 
 
@@ -56,9 +57,9 @@ int frFontDrawText(s32 x,s32 y,f32 depth,u32 color,u32 palette,u32 fontSlot,cons
     color = color & 0xffffff00 | (int)(0.85f * (float)(color & 0xff));
   }
 
-  gFrFontGlyphFlags = (s64)(s16)(gFrFontGlyphFlags | 1) & -3;
+  gFrFontGlyphFlags = (s64)(s16)(gFrFontGlyphFlags | FRFONT_GLYPH_PROPORTIONAL) & ~FRFONT_GLYPH_FIXED_PITCH;
   line = frFontCreateTextList(text,fontSlot,palette,0,0);
-  gFrFontGlyphFlags = (s64)(s16)((s16)gFrFontGlyphFlags & -2) | 2;
+  gFrFontGlyphFlags = (s64)(s16)((s16)gFrFontGlyphFlags & ~FRFONT_GLYPH_PROPORTIONAL) | FRFONT_GLYPH_FIXED_PITCH;
 
   if ((alignFlags & 0xb) != 0) {
     width = 0;
@@ -68,21 +69,21 @@ int frFontDrawText(s32 x,s32 y,f32 depth,u32 color,u32 palette,u32 fontSlot,cons
     }
   }
 
-  if ((alignFlags & 8) != 0) {
+  if ((alignFlags & FRFONT_ALIGN_CENTER_X) != 0) {
     x = x - (width >> 1);
   }
   else {
-    if ((alignFlags & 2) != 0) {
+    if ((alignFlags & FRFONT_ALIGN_RIGHT) != 0) {
       x = x - width;
     }
   }
 
-  if ((alignFlags & 4) != 0) {
+  if ((alignFlags & FRFONT_ALIGN_BOTTOM) != 0) {
     height = frFontGetHeight(fontSlot);
     y = y - height;
   }
   else {
-    if ((alignFlags & 0x10) != 0) {
+    if ((alignFlags & FRFONT_ALIGN_MIDDLE) != 0) {
       y = (int)(((float)y + 0.0f) - 0.3f * (float)frFontGetHeight(fontSlot));
     }
   }
@@ -131,7 +132,7 @@ int frFontDrawTextSpaced(s32 x, s32 y, f32 depth, u32 color, u32 palette, u32 fo
     color = color & 0xffffff00 | (int)(0.85f * (float)(color & 0xff));
   }
 
-  gFrFontGlyphFlags = (s64)(s16)(gFrFontGlyphFlags | 1) & -3;
+  gFrFontGlyphFlags = (s64)(s16)(gFrFontGlyphFlags | FRFONT_GLYPH_PROPORTIONAL) & ~FRFONT_GLYPH_FIXED_PITCH;
   /* The raster path passes encoded glyph bytes. */
   line = frFontCreateTextList((const char*)text, fontSlot, palette, 0, 0);
   if (line == NULL) {
@@ -148,7 +149,7 @@ int frFontDrawTextSpaced(s32 x, s32 y, f32 depth, u32 color, u32 palette, u32 fo
     line->width = layoutWidth;
   }
 
-  gFrFontGlyphFlags = (s64)(s16)((s16)gFrFontGlyphFlags & -2) | 2;
+  gFrFontGlyphFlags = (s64)(s16)((s16)gFrFontGlyphFlags & ~FRFONT_GLYPH_PROPORTIONAL) | FRFONT_GLYPH_FIXED_PITCH;
 
   if ((alignFlags & 0xb) != 0) {
     width = 0;
@@ -158,21 +159,21 @@ int frFontDrawTextSpaced(s32 x, s32 y, f32 depth, u32 color, u32 palette, u32 fo
     }
   }
 
-  if ((alignFlags & 8) != 0) {
+  if ((alignFlags & FRFONT_ALIGN_CENTER_X) != 0) {
     x = x - (width >> 1);
   }
   else {
-    if ((alignFlags & 2) != 0) {
+    if ((alignFlags & FRFONT_ALIGN_RIGHT) != 0) {
       x = x - width;
     }
   }
 
-  if ((alignFlags & 4) != 0) {
+  if ((alignFlags & FRFONT_ALIGN_BOTTOM) != 0) {
     height = frFontGetHeight(fontSlot);
     y = y - height;
   }
   else {
-    if ((alignFlags & 0x10) != 0) {
+    if ((alignFlags & FRFONT_ALIGN_MIDDLE) != 0) {
       y = (int)(((float)y + 0.0f) - 0.3f * (float)frFontGetHeight(fontSlot));
     }
   }
@@ -224,11 +225,11 @@ int frFontDrawTextWidthScaled(s32 x,s32 y,f32 depth,u32 color,u32 palette,u32 fo
     color = color & 0xffffff00 | (int)(0.85f * (float)(color & 0xff));
   }
 
-  gFrFontGlyphFlags = (s64)(s16)(gFrFontGlyphFlags | 1) & -3;
+  gFrFontGlyphFlags = (s64)(s16)(gFrFontGlyphFlags | FRFONT_GLYPH_PROPORTIONAL) & ~FRFONT_GLYPH_FIXED_PITCH;
   gFrFontWidthScale = widthScale;
   line = frFontCreateTextList(text,fontSlot,palette,0,0);
   gFrFontWidthScale = 0;
-  gFrFontGlyphFlags = (s64)(s16)((s16)gFrFontGlyphFlags & -2) | 2;
+  gFrFontGlyphFlags = (s64)(s16)((s16)gFrFontGlyphFlags & ~FRFONT_GLYPH_PROPORTIONAL) | FRFONT_GLYPH_FIXED_PITCH;
 
   if ((alignFlags & 0xb) != 0) {
     width = 0;
@@ -238,21 +239,21 @@ int frFontDrawTextWidthScaled(s32 x,s32 y,f32 depth,u32 color,u32 palette,u32 fo
     }
   }
 
-  if ((alignFlags & 8) != 0) {
+  if ((alignFlags & FRFONT_ALIGN_CENTER_X) != 0) {
     x = x - (width >> 1);
   }
   else {
-    if ((alignFlags & 2) != 0) {
+    if ((alignFlags & FRFONT_ALIGN_RIGHT) != 0) {
       x = x - width;
     }
   }
 
-  if ((alignFlags & 4) != 0) {
+  if ((alignFlags & FRFONT_ALIGN_BOTTOM) != 0) {
     height = frFontGetHeight(fontSlot);
     y = y - height;
   }
   else {
-    if ((alignFlags & 0x10) != 0) {
+    if ((alignFlags & FRFONT_ALIGN_MIDDLE) != 0) {
       y = (int)(((float)y + 0.0f) - 0.3f * (float)frFontGetHeight(fontSlot));
     }
   }

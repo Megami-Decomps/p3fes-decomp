@@ -44,6 +44,12 @@ typedef struct OpMenuCursorRecord
     BcmPanelSlot sprites[2]; // 0x10
 } OpMenuCursorRecord;
 
+/* OpMenuWork::flags. The two counters differ: OPMENU_ENTRANCE is the 80-frame slide-in counted by entranceFrame, OPMENU_INTRO the 40-frame input lockout (w5rev-op). */
+#define OPMENU_ACTIVE         0x1      /* opMenuStart sets, opMenuStop clears */
+#define OPMENU_ENTRANCE       0x4      /* 80-frame slide-in running (opMenuRestartEntrance) */
+#define OPMENU_INTRO          0x8      /* 40-frame input lockout (opMenuIsIntroPlaying) */
+#define OPMENU_SHOW_MAIN_LIST 0x20     /* set: the 4-item main list, clear: the 2-item game list */
+
 typedef struct OpMenuWork
 {
     u32 flags;                    // 0x00
@@ -149,7 +155,7 @@ void opMenuUpdate(void)
     K_ASSERT(sOpMenu != NULL, 0x87);
     work = sOpMenu;
     atlas = opResGetTitleSprite(0);
-    if ((~work->flags & 1) == 0) {
+    if ((~work->flags & OPMENU_ACTIVE) == 0) {
         work->unk_910[0]++;
         work->unk_910[0] %= 1300;
         work->unk_910[1]++;
@@ -169,16 +175,16 @@ void opMenuUpdate(void)
         if (work->unk_ae0[5] < 0x28) {
             work->unk_ae0[5]++;
         } else {
-            work->flags &= ~8;
+            work->flags &= ~OPMENU_INTRO;
         }
-        if (work->flags & 4) {
+        if (work->flags & OPMENU_ENTRANCE) {
             if (work->entranceFrame < 0x50) {
                 work->entranceFrame++;
             } else {
-                work->flags &= ~4;
+                work->flags &= ~OPMENU_ENTRANCE;
             }
         }
-        if (work->flags & 0x20) {
+        if (work->flags & OPMENU_SHOW_MAIN_LIST) {
             for (i = 0; i < 4; i++) {
                 item = &work->items[i];
                 if (item->state < 8) {
@@ -383,7 +389,7 @@ void opMenuUpdate(void)
         color[3] = 0xff;
         bpTexSetQuadColor(&work->titleSprite, color);
 
-        if (work->flags & 0x20) {
+        if (work->flags & OPMENU_SHOW_MAIN_LIST) {
             for (i = 0; i < 4; i++) {
                 f32 rowFade;
                 f32 rowSlide;
@@ -638,7 +644,7 @@ void opMenuDrawTitleRasters(void)
     K_ASSERT(sOpMenu != NULL, 0x87);
     work = sOpMenu;
     opResGetTitleSprite(0);
-    if ((~work->flags & 1) != 0)
+    if ((~work->flags & OPMENU_ACTIVE) != 0)
         return;
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
@@ -705,7 +711,7 @@ void opMenuDrawTitleSprite(void)
     K_ASSERT(sOpMenu != NULL, 0x87);
     work = sOpMenu;
     atlas = opResGetTitleSprite(0);
-    if ((~work->flags & 1) != 0)
+    if ((~work->flags & OPMENU_ACTIVE) != 0)
         return;
 
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
@@ -720,7 +726,7 @@ void opMenuDrawTitleSprite(void)
     RpSkyRenderStateSet(3, (void*)0x717fb);
     RpSkyRenderStateSet(2, (void*)0x44);
 
-    if ((work->flags & 0x20) != 0)
+    if ((work->flags & OPMENU_SHOW_MAIN_LIST) != 0)
     {
         for (i = 0; i < 4; i++)
         {
@@ -1010,9 +1016,9 @@ void opMenuStart(void)
     work->unk_ae0[3] = 0;
     work->unk_ae0[4] = 0;
     work->unk_ae0[5] = 0;
-    work->flags |= 8;
+    work->flags |= OPMENU_INTRO;
     opMenu0026dc70();
-    work->flags |= 1;
+    work->flags |= OPMENU_ACTIVE;
 }
 #pragma pop
 
@@ -1026,7 +1032,7 @@ void opMenuStop(void)
     opMenuSelectItem(0);
     opMenuSelectSecondItem(0);
     opMenuShowGameList();
-    work->flags &= 0xfffffffe;
+    work->flags &= ~OPMENU_ACTIVE;
 }
 
 // FUN_0026DA90
@@ -1065,14 +1071,14 @@ void opMenuSelectSecondItem(s32 index)
 void opMenuShowMainList(void)
 {
     K_ASSERT(sOpMenu != NULL, 0x87);
-    sOpMenu->flags |= 0x20;
+    sOpMenu->flags |= OPMENU_SHOW_MAIN_LIST;
 }
 
 // FUN_0026DC20
 void opMenuShowGameList(void)
 {
     K_ASSERT(sOpMenu != NULL, 0x87);
-    sOpMenu->flags &= ~0x20u;
+    sOpMenu->flags &= ~OPMENU_SHOW_MAIN_LIST;
 }
 
 // FUN_0026dc70
@@ -1083,12 +1089,12 @@ void opMenu0026dc70(void)
     K_ASSERT(sOpMenu != NULL, 0x87);
     work = sOpMenu;
     work->entranceFrame = 0;
-    work->flags |= 4;
+    work->flags |= OPMENU_ENTRANCE;
 }
 
 // FUN_0026dcc0
 u32 opMenuIsIntroPlaying(void)
 {
     K_ASSERT(sOpMenu != NULL, 0x87);
-    return sOpMenu->flags & 8;
+    return sOpMenu->flags & OPMENU_INTRO;
 }

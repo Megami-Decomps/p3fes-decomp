@@ -12,6 +12,9 @@
 #include "GameIds/arcanaIds.h"
 #include "GameIds/socialLinkIds.h"
 #include "g_flags.h"
+#include "nmCmdListIds.h"
+#include "frFontIds.h"
+#include "itfMesIds.h"
 
 void H_Maestro_00111c50(KwlnTask* hmaestroTask);
 
@@ -5835,7 +5838,7 @@ u32 FUN_003fa1b0(FclShopListOwner *owner)
 
 u32 FUN_003fa1e0(NmContext *task)
 {
-  return nmCmdListUpdate(task) == 3;
+  return nmCmdListUpdate(task) == NMCMD_UPDATE_CLOSED_FINISHED;
 }
 
 /* Per-frame update callback of the police-box BUY and SELL lists. */
@@ -6558,7 +6561,7 @@ u32 fclShopQuantityPanelDraw(FclShopQuantityPanel *panel)
     fclDrawPackSprite(x, y, 0.0f, alpha, sprites[style][0], 0);
     fclDrawPackSprite(x + 0x2a, y + 0x69, 0.0f, alpha, 0, (u8)panel->quantity.item.attrs * 2 + 1);
     frFontDrawText(x + 0x4a, y + 0x73, 0.0f, alpha | 0xffffff00, 6, 1,
-                 datGetItemName(panel->quantity.item.id, (s8)panel->quantity.item.kind), 0x10, 0);
+                 datGetItemName(panel->quantity.item.id, (s8)panel->quantity.item.kind), FRFONT_ALIGN_MIDDLE, 0);
     sprintf(text, sFclStockCountFormat, panel->quantity.item.price);
     fclDrawNumber(x + 0x196, y + 0x75, 0.0f, alpha, 1, text, 9);
     fclDrawPackSprite(x, y, 0.0f, alpha, sprites[style][1], 0);
@@ -7215,7 +7218,7 @@ void FUN_003fdcc0(FclPanelStream* stream, void* payload, void* context)
         case 1: {
             const char *name = (const char *)datPersonaGetGivenName((s16)member->pcId);
             frFontDrawTextWidthScaled(x + 0x1c9, y + 0x26, 0.0f, alpha | 0xffffff00, 5, 0,
-                                 name, 0x18, 0x73);
+                                 name, FRFONT_ALIGN_CENTER_X | FRFONT_ALIGN_MIDDLE, 0x73);
             break;
         }
         case 3: {
@@ -7322,7 +7325,7 @@ NmContext *fclShopCreateEquipList(s32 mode, s32 pcId)
 // FUN_003FE1F0
 u32 FUN_003fe1f0(FclShopListOwner *task)
 {
-    u32 finished = nmCmdListUpdate(task) == 3;
+    u32 finished = nmCmdListUpdate(task) == NMCMD_UPDATE_CLOSED_FINISHED;
 
     if (nmCmdListGetMovedDown(task) != 0 || nmCmdListGetMovedUp(task) != 0) {
         sdkSndStartStream(0, 0, 0, 0);
@@ -7427,7 +7430,7 @@ NmContext *FUN_003fe3e0(s32 menuId)
 // FUN_003FE5D0
 u32 FUN_003fe5d0(FclShopListOwner *task)
 {
-    u32 finished = nmCmdListUpdate(task) == 3;
+    u32 finished = nmCmdListUpdate(task) == NMCMD_UPDATE_CLOSED_FINISHED;
 
     if (nmCmdListGetMovedDown(task) != 0 || nmCmdListGetMovedUp(task) != 0) {
         sdkSndStartStream(0, 0, 0, 0);
@@ -7511,7 +7514,7 @@ NmContext *fclShopCreateFusionPersonaList(u16 title, FclShopItem *item)
 // FUN_003FE950
 u32 FUN_003fe950(FclShopListOwner *task)
 {
-    u32 finished = nmCmdListUpdate(task) == 3;
+    u32 finished = nmCmdListUpdate(task) == NMCMD_UPDATE_CLOSED_FINISHED;
 
     if (nmCmdListGetMovedDown(task) != 0 || nmCmdListGetMovedUp(task) != 0) {
         sdkSndStartStream(0, 0, 0, 0);
@@ -7760,7 +7763,7 @@ void FUN_003ff460(NmContext* menu, NmContext* filter)
 // FUN_003FF570
 u32 FUN_003ff570(FclShopListOwner *task)
 {
-    u32 finished = nmCmdListUpdate(task) == 3;
+    u32 finished = nmCmdListUpdate(task) == NMCMD_UPDATE_CLOSED_FINISHED;
 
     if (nmCmdListGetMovedDown(task) != 0 || nmCmdListGetMovedUp(task) != 0) {
         sdkSndStartStream(0, 0, 0, 0);
@@ -8081,7 +8084,7 @@ FclShopMenu *fclShopMenuCreate(s32 mode)
         ((FclShopMenuNode *)((FclShopListMeta *)node->obj)->data)->kind = items.kinds[i];
         FUN_003ffbb0(owner, node);
     }
-    nmCmdListAddFlags(owner, 0x800);
+    nmCmdListAddFlags(owner, NMCMD_FLAG_HORIZONTAL);
     nmCmdListSetPosition(owner, x, y);
     nmCmdListRequestOpen(owner);
     nmCmdListSetDrawCallback(owner, draw);
@@ -8117,7 +8120,7 @@ u32 fclShopMenuUpdate(FclShopMenu* handles)
     u32 result;
 
     owner = handles->owner;
-    if (nmCmdListUpdate(owner) == 2) {
+    if (nmCmdListUpdate(owner) == NMCMD_UPDATE_CLOSED) {
         return 0xffffffff;
     }
     selected = owner->list.cursor;
@@ -9140,21 +9143,21 @@ void FUN_00402800(s16 slot)
     itfMesMngSetVariableText(window, 0, text);
     if (requirement->kind == 0) {
         s32 category;
-        itfMesMngSetVariable(window, 2, (s16)requirement->value.item.id, 0x11);
+        itfMesMngSetVariable(window, 2, (s16)requirement->value.item.id, ITF_MES_VAR_RAW_VALUE);
         if ((requirement->bits & 2) != 0) {
             category = 2;
         } else {
             category = requirement->value.item.category;
         }
-        itfMesMngSetVariable(window, 3, category, 0x11);
+        itfMesMngSetVariable(window, 3, category, ITF_MES_VAR_RAW_VALUE);
     }
     sprintf(text, sFclStockCountFormat, requirement->count);
     itfMesMngSetVariableText(window, 1, text);
     fclShopFormatSlotName(text, reward->kind, &reward->value);
     itfMesMngSetVariableText(window, 5, text);
     if (reward->kind == 0) {
-        itfMesMngSetVariable(window, 7, (s16)reward->value.item.id, 0x11);
-        itfMesMngSetVariable(window, 8, reward->value.item.category, 0x11);
+        itfMesMngSetVariable(window, 7, (s16)reward->value.item.id, ITF_MES_VAR_RAW_VALUE);
+        itfMesMngSetVariable(window, 8, reward->value.item.category, ITF_MES_VAR_RAW_VALUE);
     }
     sprintf(text, sFclStockCountFormat, reward->count);
     itfMesMngSetVariableText(window, 6, text);
@@ -9186,21 +9189,21 @@ void FUN_00402c80(s16 slot)
     nmMesWindowSetCurrentString(0, text);
     if (requirement->kind == 0) {
         s32 category;
-        nmMesWindowSetCurrentValue(2, (s16)requirement->value.item.id, 0x11);
+        nmMesWindowSetCurrentValue(2, (s16)requirement->value.item.id, ITF_MES_VAR_RAW_VALUE);
         if ((requirement->bits & 2) != 0) {
             category = 2;
         } else {
             category = requirement->value.item.category;
         }
-        nmMesWindowSetCurrentValue(3, category, 0x11);
+        nmMesWindowSetCurrentValue(3, category, ITF_MES_VAR_RAW_VALUE);
     }
     sprintf(text, sFclStockCountFormat, requirement->count);
     nmMesWindowSetCurrentString(1, text);
     fclShopFormatSlotName(text, reward->kind, &reward->value);
     nmMesWindowSetCurrentString(5, text);
     if (reward->kind == 0) {
-        nmMesWindowSetCurrentValue(7, (s16)reward->value.item.id, 0x11);
-        nmMesWindowSetCurrentValue(8, reward->value.item.category, 0x11);
+        nmMesWindowSetCurrentValue(7, (s16)reward->value.item.id, ITF_MES_VAR_RAW_VALUE);
+        nmMesWindowSetCurrentValue(8, reward->value.item.category, ITF_MES_VAR_RAW_VALUE);
     }
     sprintf(text, sFclStockCountFormat, reward->count);
     nmMesWindowSetCurrentString(6, text);
@@ -10216,7 +10219,7 @@ u32 FUN_00405e30(FclShopListOwner *owner)
         fclPanelStreamUpdate(((FclShopSlotMenuItem *)((FclShopListMeta *)link->obj)->data)->list);
     }
     finished = nmCmdListUpdate(owner);
-    finished = (finished == 3);
+    finished = (finished == NMCMD_UPDATE_CLOSED_FINISHED);
     if (nmCmdListGetMovedDown(owner) != 0 || nmCmdListGetMovedUp(owner) != 0) {
         sdkSndStartStream(0, 0, 0, 0);
     }
@@ -10952,7 +10955,7 @@ u32 FUN_0040a2b0(FclShopListOwner *owner)
     fclPanelStreamUpdate(((FclShopPersonaNode *)((FclShopListMeta *)link->obj)->data)->result);
   }
   isDone = nmCmdListUpdate(owner);
-  isDone = (isDone == 3);
+  isDone = (isDone == NMCMD_UPDATE_CLOSED_FINISHED);
   pad = nmCmdListGetMovedDown(owner);
   if ((pad != 0) || ((pad = nmCmdListGetMovedUp(owner)) != 0)) {
     sdkSndStartStream(0,0,0,0);
@@ -10989,7 +10992,7 @@ u32 FUN_0040a490(FclShopListOwner *owner)
         fclPanelStreamUpdate(((FclShopPersonaNode *)((FclShopListMeta *)link->obj)->data)->result);
     }
     finished = nmCmdListUpdate(owner);
-    finished = (finished == 3);
+    finished = (finished == NMCMD_UPDATE_CLOSED_FINISHED);
     if (nmCmdListGetMovedDown(owner) != 0 || nmCmdListGetMovedUp(owner) != 0) {
         sdkSndStartStream(0, 0, 0, 0);
     }
@@ -11143,7 +11146,7 @@ void FUN_0040a7f0(FclPanelStream* unused, void* payload, void* context)
                 fclDrawPackSprite(x, nameY, 0.0f, alpha, 0x8e, frame);
                 frFontDrawTextWidthScaled(x + 0xa3, nameY + 0x84, 0.0f, color,
                                      nameFonts[highlight].palette, 1,
-                                     gDatPersonaNames[(u16)entry->persona->id].text, 0x10, 0x6e);
+                                     gDatPersonaNames[(u16)entry->persona->id].text, FRFONT_ALIGN_MIDDLE, 0x6e);
                 sprintf(levelText, sFclCompendiumNumberFormat, entry->persona->level);
                 fclDrawNumber(x + 0x174, nameY + 0x85, 0.0f, alpha, numberFonts[highlight], levelText, 1);
             }
@@ -11846,7 +11849,7 @@ u32 fclRowMenuUpdate(FclRowMenu *owner)
 {
     u32 state;
 
-    if ((state = nmCmdListUpdate(owner->task)) == 2) {
+    if ((state = nmCmdListUpdate(owner->task)) == NMCMD_UPDATE_CLOSED) {
         fclRowMenuPlayPanel(owner, 4, 1);
         fclRowMenuPlayPanel(owner, 0, 1);
         fclRowMenuPlayPanel(owner, 1, 1);
@@ -11960,11 +11963,11 @@ void FUN_0040cc30(FclPanelStream* stream, void* payload, void* context)
             case 1:
             case 2:
                 frFontDrawText(x + 0x40, y + 0x61, 0.0f, alpha | 0xffffff00U,
-                            nameFonts[selected].palette, 1, entry->row->name, 0x10, 0);
+                            nameFonts[selected].palette, 1, entry->row->name, FRFONT_ALIGN_MIDDLE, 0);
                 return;
             case 0:
                 frFontDrawText(x + 0x40, y + 0x57, 0.0f, alpha | 0xffffff00U,
-                            nameFonts[selected].palette, 1, entry->row->name, 0x10, 0);
+                            nameFonts[selected].palette, 1, entry->row->name, FRFONT_ALIGN_MIDDLE, 0);
                 return;
             }
         }

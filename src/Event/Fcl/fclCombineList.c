@@ -3,6 +3,8 @@
 #include "pcId.h"
 #include "g_flags.h"
 #include "Event/Fcl/fclCombineIds.h"
+#include "nmCmdListIds.h"
+#include "frFontIds.h"
 
 
 
@@ -393,7 +395,7 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
     s32 accidentMode;
     NmContext *list = work->list;
 
-    if (nmCmdListUpdate(list) == 3) {
+    if (nmCmdListUpdate(list) == NMCMD_UPDATE_CLOSED_FINISHED) {
         if ((work->flags & FCL_LIST_CONFIRMED) != 0) {
             return 1;
         }
@@ -777,7 +779,7 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
         fclDrawPackSprite(x, y, 0.0f, alpha, 0x11, 0);
         fclDrawPackSprite(x, y, 0.0f, alpha, 0x12, 0);
         frFontDrawTextWidthScaled(x + 0x197, y + 0x33, 0.0f, alpha | 0xffffff00U,
-                             6, 1, datPersonaGetGivenName(PC_HERO), 0x10, 0x74);
+                             6, 1, datPersonaGetGivenName(PC_HERO), FRFONT_ALIGN_MIDDLE, 0x74);
         fclDrawPackSprite(x + 3, y, 0.0f, alpha, 0x13, 0);
         sprintf(heroLevelText, sFclFusionLevelFormat, (s32)datGetLevel(PC_HERO));
         fclDrawNumber(x + 0x26b, y + 0x35, 0.0f, alpha, 3, heroLevelText, 1);
@@ -874,7 +876,7 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
         fclDrawPackSprite(x, y, 0.0f, cardAlpha, 0x18,
                      (u8)((gPersonaTable[(u16)personaId].arcana - 1) * 2));
         frFontDrawTextWidthScaled(x + 0x8a, y + 0x35, 0.0f, (u8)cardAlpha | 0xffffff00U,
-                             6, 3, gDatPersonaNames[nameId].text, 0x10, 0x6e);
+                             6, 3, gDatPersonaNames[nameId].text, FRFONT_ALIGN_MIDDLE, 0x6e);
         fclDrawPackSprite(x, y, 0.0f, cardAlpha, 0x14, 0);
         sprintf(firstLevelText, sFclFusionLevelFormat, (s32)textData->decimal_value);
         fclDrawNumber(x + 0x157, y + 0x34, 0.0f, cardAlpha, 3, firstLevelText, 1);
@@ -906,7 +908,7 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
         fclDrawPackSprite(x, y + 0x1a, 0.0f, cardAlpha, 0x18,
                      (gPersonaTable[(u16)personaId].arcana - 1) * 2);
         frFontDrawTextWidthScaled(x + 0x8a, y + 0x4f, 0.0f, (u8)cardAlpha | 0xffffff00U,
-                             6, 3, gDatPersonaNames[nameId].text, 0x10, 0x6e);
+                             6, 3, gDatPersonaNames[nameId].text, FRFONT_ALIGN_MIDDLE, 0x6e);
         fclDrawPackSprite(x, y + 0x1a, 0.0f, cardAlpha, 0x14, 0);
         sprintf(secondLevelText, sFclFusionLevelFormat, (s32)textData->decimal_value);
         fclDrawNumber(x + 0x157, y + 0x4e, 0.0f, cardAlpha, 3, secondLevelText, 1);
@@ -962,7 +964,7 @@ void fclCombineListDrawStockRow(s32 x, s32 y, s32 alpha, NmContext *owner, FclTa
                 f32 depth = 0.0f;
                 u32 color = (u8)alpha | 0xffffff00;
                 s8 font = nameFonts[selected];
-                frFontDrawTextWidthScaled(textX, textY, depth, color, font, 1, gDatPersonaNames[id].text, 0x10, 0x6e);
+                frFontDrawTextWidthScaled(textX, textY, depth, color, font, 1, gDatPersonaNames[id].text, FRFONT_ALIGN_MIDDLE, 0x6e);
             }
             fclDrawNumber(x + 0x145, y + 0x7f, 0.0f, alpha, numberFonts[selected], text, 1);
         } else {
@@ -978,12 +980,12 @@ void fclCombineListDrawStockRow(s32 x, s32 y, s32 alpha, NmContext *owner, FclTa
                 f32 depth = 0.0f;
                 u32 color = (u8)alpha | 0xffffff00;
                 s8 font = nameFonts[selected];
-                frFontDrawTextWidthScaled(textX, textY, depth, color, font, 1, gDatPersonaNames[id].text, 0x10, 0x6e);
+                frFontDrawTextWidthScaled(textX, textY, depth, color, font, 1, gDatPersonaNames[id].text, FRFONT_ALIGN_MIDDLE, 0x6e);
                 fclDrawNumber(x + 0x145, y + 0x7f, 0.0f, alpha, numberFonts[selected], text, 1);
             } else {
                 f32 dimmed = gUnk_007cadd0 * (f32)alpha;
                 u32 color = (u8)(s32)dimmed | 0xffffff00;
-                frFontDrawTextWidthScaled(x + 0x76, y + 0x7e, 0.0f, color, (s8)nameFonts[0], 1, gDatPersonaNames[id].text, 0x10, 0x6e);
+                frFontDrawTextWidthScaled(x + 0x76, y + 0x7e, 0.0f, color, (s8)nameFonts[0], 1, gDatPersonaNames[id].text, FRFONT_ALIGN_MIDDLE, 0x6e);
                 fclDrawNumber(x + 0x145, y + 0x7f, 0.0f, (u8)dimmed, numberFonts[0], text, 1);
             }
         }
@@ -1052,7 +1054,7 @@ void fclCombineListDrawRecipeRow(s32 x, s32 y, s32 alpha, NmContext *owner, FclT
                 f32 depth = 0.0f;
                 s8 font = *nameFont;
                 const char *name = gDatPersonaNames[personaId].text;
-                frFontDrawTextWidthScaled(textX, textY, depth, color, font, 1, name, 0x10, 0x6e);
+                frFontDrawTextWidthScaled(textX, textY, depth, color, font, 1, name, FRFONT_ALIGN_MIDDLE, 0x6e);
             }
             fclDrawNumber(x + 0x145, rowY + 0x7f, 0.0f, alpha, *numberFont, text, 1);
             {
@@ -1080,7 +1082,7 @@ void fclCombineListDrawRecipeRow(s32 x, s32 y, s32 alpha, NmContext *owner, FclT
                 f32 depth = 0.0f;
                 s8 font = *nameFont;
                 const char *name = gDatPersonaNames[personaId].text;
-                frFontDrawTextWidthScaled(textX, textY, depth, mutedColor, font, 1, name, 0x10, 0x6e);
+                frFontDrawTextWidthScaled(textX, textY, depth, mutedColor, font, 1, name, FRFONT_ALIGN_MIDDLE, 0x6e);
             }
             {
                 f32 depth = 0.0f;
@@ -1162,7 +1164,7 @@ void fclCombineListDrawResult(s32 x, s32 y, s32 alpha, NmContext *unused, FclTas
             fclDrawPackSprite(x, y, depth, opacity, 0x39, sprite);
         }
         frFontDrawTextWidthScaled(x + 0x19c, y + 0x7e, 0.0f, (u8)alpha | 0xffffff00, (s8)nameFonts[selected], 1,
-                             gDatPersonaNames[displayId].text, 0x10, 0x6e);
+                             gDatPersonaNames[displayId].text, FRFONT_ALIGN_MIDDLE, 0x6e);
         sprintf(text, sFclFusionLevelFormat, result->level);
         fclDrawNumber(x + 0x260, y + 0x7f, 0.0f, alpha, numberFonts[selected], text, 1);
         return;
@@ -1188,7 +1190,7 @@ void fclCombineListDrawResult(s32 x, s32 y, s32 alpha, NmContext *unused, FclTas
         flags = data->preview.flags;
         if ((flags & 2) != 0 || (flags & 1) == 0) {
             frFontDrawTextWidthScaled(x + 0x19c, y + 0x7e, 0.0f, (u8)alpha | 0xffffff00, (s8)nameFonts[selected], 1,
-                                 gDatPersonaNames[id].text, 0x10, 0x6e);
+                                 gDatPersonaNames[id].text, FRFONT_ALIGN_MIDDLE, 0x6e);
             sprintf(text, sFclFusionLevelFormat, persona->level);
             fclDrawNumber(x + 0x260, y + 0x7f, 0.0f, alpha, numberFonts[selected], text, 1);
         } else {
@@ -1738,7 +1740,7 @@ s32 fclCombineListUpdateRecipeList(FclList* work)
     FclResourceData* resource_data;
     NmContext* task = work->list;
 
-    if (nmCmdListUpdate(task) == 3) {
+    if (nmCmdListUpdate(task) == NMCMD_UPDATE_CLOSED_FINISHED) {
         if ((work->flags & FCL_LIST_CONFIRMED) != 0) return 1;
         fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 6, FCL_PANEL_EXIT);
         return 2;

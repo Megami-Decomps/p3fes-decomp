@@ -33,6 +33,7 @@
 #include "GameIds/skillIds.h"
 #include "GameIds/encountIds.h"
 #include "g_flags.h"
+#include "frFontIds.h"
 
 void basRequestAnalyze(u32 unitId);
 u32 basIsAnalyzePending(void);
@@ -1601,8 +1602,8 @@ void bcmCreateSkillRowTexts(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     p = gBcmWork;
-    frFontSetFlagBits(1);
-    frFontClearFlagBits(2);
+    frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     for (i = 0; i < p->rowShown; i++)
     {
         handle = frFontCreateTextList(
@@ -1613,8 +1614,8 @@ void bcmCreateSkillRowTexts(void)
         slot = &p->rowHandles[i];
         *slot = handle;
     }
-    frFontClearFlagBits(1);
-    frFontSetFlagBits(2);
+    frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     p->flags |= 2;
 }
 
@@ -1689,14 +1690,14 @@ void bcmConfirmSkill(void)
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
     work->flags |= 0x20;
-    frFontSetFlagBits(1);
-    frFontClearFlagBits(2);
+    frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     handle = frFontCreateTextList(
         bcmSkillText(work->rows[work->rowList.selected].id),
         2, 6, 0, NULL);
     work->rowHandles[4] = handle;
-    frFontClearFlagBits(1);
-    frFontSetFlagBits(2);
+    frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     output = &work->panel.single.a;
     output->unk_00 = 0;
     output->label = work->rowHandles[4];
@@ -1749,8 +1750,8 @@ void FUN_00202A10(void)
         100, 100, 0.0f, -1, 2, 6, (s32)nmMesWindowGetHandle(7),
         work->rows[work->rowList.selected].id);
     bcmStoreOwnedResource(description);
-    frFontSetFlagBits(1);
-    frFontClearFlagBits(2);
+    frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     for (rowIndex = 0; rowIndex < work->rowShown; rowIndex++)
     {
         BcmRow* entry;
@@ -1764,8 +1765,8 @@ void FUN_00202A10(void)
         slot = &work->rowHandles[rowIndex];
         *slot = handle;
     }
-    frFontClearFlagBits(1);
-    frFontSetFlagBits(2);
+    frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
 }
 
 
@@ -1944,8 +1945,8 @@ void bcmCreateItemRowTexts(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    frFontSetFlagBits(1);
-    frFontClearFlagBits(2);
+    frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     for (i = 0; i < 4; i++)
     {
         if (i >= work->itemTotal)
@@ -1973,8 +1974,8 @@ void bcmCreateItemRowTexts(void)
         *slot = handle;
     }
     work->itemShown = i;
-    frFontClearFlagBits(1);
-    frFontSetFlagBits(2);
+    frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     work->flags |= 4;
 }
 
@@ -2076,8 +2077,8 @@ void FUN_00203410(void)
         100, 100, 0.0f, -1, 2, 6, (s32)nmMesWindowGetHandle(5),
         (u16)work->itemIds[work->itemList.selected] - 0xfa0);
     bcmStoreOwnedResource(descriptionHandle);
-    frFontSetFlagBits(1);
-    frFontClearFlagBits(2);
+    frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     for (rowIndex = 0; rowIndex < work->itemShown; rowIndex++)
     {
         targetIndex = rowIndex + work->itemList.scroll;
@@ -2104,8 +2105,8 @@ void FUN_00203410(void)
         slot = &work->listHandles[rowIndex];
         *slot = handle;
     }
-    frFontClearFlagBits(1);
-    frFontSetFlagBits(2);
+    frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
 }
 /* Item twin of bcmConfirmSkill: builds the confirmed-item panel and stores the item id in aux data 0x32. */
 // FUN_00203630
@@ -2118,13 +2119,13 @@ void bcmConfirmItem(void)
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
     work->flags |= 0x20;
-    frFontSetFlagBits(1);
-    frFontClearFlagBits(2);
+    frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     work->handle264 = frFontCreateTextList(
         datGetItemName(work->itemIds[work->itemList.selected], 0),
         2, 6, 0, NULL);
-    frFontClearFlagBits(1);
-    frFontSetFlagBits(2);
+    frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     output = &work->panel.single.b;
     output->label = work->handle264;
     selectedId = work->itemIds[work->itemList.selected];
@@ -2248,8 +2249,8 @@ void bcmCreatePersonaRowTexts(void)
     work->personaShown = count;
     if (count > 4)
         work->personaShown = 4;
-    frFontSetFlagBits(1);
-    frFontClearFlagBits(2);
+    frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     for (rowIndex = 0; rowIndex < work->personaShown; rowIndex++)
     {
         row = &work->personaRows[rowIndex];
@@ -2262,8 +2263,8 @@ void bcmCreatePersonaRowTexts(void)
         slot = &work->personaHandles[rowIndex];
         *slot = handle;
     }
-    frFontClearFlagBits(1);
-    frFontSetFlagBits(2);
+    frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     work->flags |= 8;
 }
 
@@ -2354,8 +2355,8 @@ void FUN_00203DE0(void)
         slot = &work->personaHandles[i];
         frFontListReleaseWhenFaded(*slot);
     }
-    frFontSetFlagBits(1);
-    frFontClearFlagBits(2);
+    frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     i = 0;
     heroId = (u16)heroId;
     while (i < work->personaShown)
@@ -2390,8 +2391,8 @@ void FUN_00203DE0(void)
         *slot = handle;
         i++;
     }
-    frFontClearFlagBits(1);
-    frFontSetFlagBits(2);
+    frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
 }
 
 #pragma push
@@ -2677,8 +2678,8 @@ void FUN_00204760(void)
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
     K_ASSERT((~work->flags & 0x10) != 0, 0xca2);
-    frFontSetFlagBits(1);
-    frFontClearFlagBits(2);
+    frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     for (i = 0; i < work->handlePairCount; i++)
     {
         action = &work->actions[i];
@@ -2757,8 +2758,8 @@ void FUN_00204760(void)
             break;
         }
     }
-    frFontClearFlagBits(1);
-    frFontSetFlagBits(2);
+    frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     work->flags |= 0x10;
 }
 #pragma pop
@@ -2944,8 +2945,8 @@ void FUN_00205000(void)
             work->handlePairs[i].second = NULL;
         }
     }
-    frFontSetFlagBits(1);
-    frFontClearFlagBits(2);
+    frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     for (j = 0; j < work->handlePairCount; j++)
     {
         action = &work->actions[j + work->actionList.scroll];
@@ -3023,8 +3024,8 @@ void FUN_00205000(void)
                 break;
         }
     }
-    frFontClearFlagBits(1);
-    frFontSetFlagBits(2);
+    frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
 }
 #pragma pop
 // FUN_002053C0
@@ -3228,8 +3229,8 @@ void bcmCreateTacticsList(void)
     work->tacticsShown = count;
     if (count > 4)
         work->tacticsShown = 4;
-    frFontSetFlagBits(1);
-    frFontClearFlagBits(2);
+    frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     for (i = 0; i < work->tacticsShown; i++)
     {
         label = frFontCreateTextList(sBcmTacticNames[work->tacticIds[i] - 1], 2, 0, 0, NULL);
@@ -3249,8 +3250,8 @@ void bcmCreateTacticsList(void)
         work->detailLabel = frFontCreateTextList(sBcmLabelAllMembers, 2, 6, 0, NULL);
         break;
     }
-    frFontClearFlagBits(1);
-    frFontSetFlagBits(2);
+    frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     work->tacticsList.flags = 0;
     work->tacticsList.selected = 0;
     work->tacticsList.scroll = 0;
@@ -3452,8 +3453,8 @@ void FUN_00206170(void)
         100, 100, 0.0f, -1, 2, 6, work->tacticsArchive,
         work->tacticIds[work->tacticsList.selected] - 1);
     bcmStoreOwnedResource(label);
-    frFontSetFlagBits(1);
-    frFontClearFlagBits(2);
+    frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     for (rowIndex = 0; rowIndex < work->tacticsShown; rowIndex++)
     {
         const char *const *resourceEntry;
@@ -3468,8 +3469,8 @@ void FUN_00206170(void)
         slot = &work->overlayItemLabels[rowIndex];
         *slot = label;
     }
-    frFontClearFlagBits(1);
-    frFontSetFlagBits(2);
+    frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
 }
 
 // Element addresses are held as pointer values: b210 adds base + scaled index before the member displacement (docs/matching-levers.md E.5).
@@ -3723,8 +3724,8 @@ void bcmCreateSupportList(void)
         work->targetList.selected = 0;
         work->targetList.scroll = 0;
     }
-    frFontSetFlagBits(1);
-    frFontClearFlagBits(2);
+    frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     for (labelIndex = 0; labelIndex < work->targetShown; labelIndex++)
     {
         targetIndex = labelIndex + work->targetList.scroll;
@@ -3766,8 +3767,8 @@ void bcmCreateSupportList(void)
         break;
     }
     work->detailLabel = label;
-    frFontClearFlagBits(1);
-    frFontSetFlagBits(2);
+    frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     work->flags |= 0x2000;
     work->panel.overlay.progress = work->targetTotal;
     work->panel.overlay.count = work->targetShown;
@@ -3914,8 +3915,8 @@ void FUN_00207010(void)
     label = FUN_003a5540(100, 100, 0.0f, -1, 2, 6,
                                     work->actionArchive, alpha);
     bcmStoreOwnedResource(label);
-    frFontSetFlagBits(1);
-    frFontClearFlagBits(2);
+    frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     for (rowIndex = 0; rowIndex < work->targetShown; rowIndex++)
     {
         targetIndex = rowIndex + work->targetList.scroll;
@@ -3950,8 +3951,8 @@ void FUN_00207010(void)
         slot = &work->overlayActionLabels[rowIndex];
         *slot = label;
     }
-    frFontClearFlagBits(1);
-    frFontSetFlagBits(2);
+    frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
 }
 /* Execute the highlighted entry of the Support list.
  * Switch on supportTypes[targetList.selected]: Analyze -> bseRequestSelection(1) (or a message window when flag

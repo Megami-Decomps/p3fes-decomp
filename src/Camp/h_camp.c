@@ -271,9 +271,9 @@ void* h_campUpdateTask(KwlnTask* task)
         switch (h_campGetRootCommand(sCampRootDrawTask)) {
         case -2:
             h_campBeginRootScreenExit(sCampRootDrawTask);
-            h_campRequestRootMenuTransition(work->menuTask, 0);
-            h_campRequestMenuTransition(sCampPanelTransitionTask, 0);
-            FUN_00122710(sCampKaniControlTask, 0);
+            h_campRequestRootMenuTransition(work->menuTask, CAMP_PAGE_CLOSE);
+            h_campRequestMenuTransition(sCampPanelTransitionTask, CAMP_PAGE_CLOSE);
+            FUN_00122710(sCampKaniControlTask, CAMP_PAGE_CLOSE);
             work->state = 4;
             break;
         case -1:  // No pending root command
@@ -288,15 +288,15 @@ void* h_campUpdateTask(KwlnTask* task)
             break;
         case 2:
             sCampSelectedEntry = 2;
-            h_campRequestMenuTransition(sCampPanelTransitionTask, 4);
-            FUN_00122710(sCampKaniControlTask, 4);
+            h_campRequestMenuTransition(sCampPanelTransitionTask, CAMP_PAGE_PERSONA_LIST);
+            FUN_00122710(sCampKaniControlTask, CAMP_PAGE_PERSONA_LIST);
             h_campBeginRootItemExit(sCampRootDrawTask);
             work->state = 11;
             break;
         case 3:
             sCampSelectedEntry = 3;
-            h_campRequestMenuTransition(sCampPanelTransitionTask, 15);
-            FUN_00122710(sCampKaniControlTask, 15);
+            h_campRequestMenuTransition(sCampPanelTransitionTask, CAMP_PAGE_EQUIP_CATEGORIES);
+            FUN_00122710(sCampKaniControlTask, CAMP_PAGE_EQUIP_CATEGORIES);
             h_campBeginRootItemExit(sCampRootDrawTask);
             work->state = 5;
             break;
@@ -307,8 +307,8 @@ void* h_campUpdateTask(KwlnTask* task)
         case 5:
             sCampSelectedEntry = 5;
             h_campBeginRootItemExit(sCampRootDrawTask);
-            h_campRequestMenuTransition(sCampPanelTransitionTask, 7);
-            FUN_00122710(sCampKaniControlTask, 7);
+            h_campRequestMenuTransition(sCampPanelTransitionTask, CAMP_PAGE_SOCIAL_LIST);
+            FUN_00122710(sCampKaniControlTask, CAMP_PAGE_SOCIAL_LIST);
             work->state = 13;
             break;
         case 6:
@@ -359,8 +359,8 @@ void* h_campUpdateTask(KwlnTask* task)
         }
         break;
     case 13:
-        h_campRequestMenuTransition(sCampPanelTransitionTask, 7);
-        FUN_00122710(sCampKaniControlTask, 7);
+        h_campRequestMenuTransition(sCampPanelTransitionTask, CAMP_PAGE_SOCIAL_LIST);
+        FUN_00122710(sCampKaniControlTask, CAMP_PAGE_SOCIAL_LIST);
         position.x = 50.0f;
         position.y = 50.0f;
         work->activeScreenTask = h_campComuCreateDrawTask(task, 0x18be, position);
@@ -374,8 +374,8 @@ void* h_campUpdateTask(KwlnTask* task)
         }
         break;
     case 15:
-        h_campRequestMenuTransition(sCampPanelTransitionTask, 6);
-        FUN_00122710(sCampKaniControlTask, 6);
+        h_campRequestMenuTransition(sCampPanelTransitionTask, CAMP_PAGE_SYSTEM);
+        FUN_00122710(sCampKaniControlTask, CAMP_PAGE_SYSTEM);
         work->activeScreenTask = h_campSystemCreateMenuDrawTask(task, 0x18be);
         work->state = 16;
         break;
@@ -837,7 +837,7 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
         work->state = 2;
         break;
     case 2:
-        h_campRequestRootMenuTransition(work->menuTask, 1);
+        h_campRequestRootMenuTransition(work->menuTask, CAMP_PAGE_ROOT);
         work->ribbonY = 200;
         work->state = 3;
         break;
@@ -854,8 +854,8 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
                 work->state = 5;
                 break;
             }
-            h_campRequestMenuTransition(sCampPanelTransitionTask, 1);
-            FUN_00122710(sCampKaniControlTask, 1);
+            h_campRequestMenuTransition(sCampPanelTransitionTask, CAMP_PAGE_ROOT);
+            FUN_00122710(sCampKaniControlTask, CAMP_PAGE_ROOT);
         }
         break;
     case 4:
@@ -1803,303 +1803,303 @@ u32 h_campRequestRootMenuTransition(KwlnTask* task, u32 command)
     }
     work->transitionComplete = 0;
     switch (command) {
-    case 0:
+    case CAMP_PAGE_CLOSE:
         work->state = 13;
         break;
-    case 1:
+    case CAMP_PAGE_ROOT:
     {
         u32 secondary = work->page;
         switch (secondary) {
-        case 0:
+        case CAMP_PAGE_CLOSE:
             work->state = 1;
             break;
-        case 1:
+        case CAMP_PAGE_ROOT:
             work->transitionComplete = 1;
             break;
-        case 2:
+        case CAMP_PAGE_STATUS:
             work->state = 11;
             break;
-        case 3:
+        case CAMP_PAGE_STATUS_PERSONA:
             work->state = 11;
             break;
-        case 4:
-        case 6:
-        case 7:
-        case 8:
-        case 9:
-        case 11:
-        case 12:
-        case 15:
-        case 16:
+        case CAMP_PAGE_PERSONA_LIST:
+        case CAMP_PAGE_SYSTEM:
+        case CAMP_PAGE_SOCIAL_LIST:
+        case CAMP_PAGE_SOCIAL_DETAIL:
+        case CAMP_PAGE_ITEMS:
+        case CAMP_PAGE_ITEM_EQUIPMENT:
+        case CAMP_PAGE_ITEM_KEY_ITEMS:
+        case CAMP_PAGE_EQUIP_CATEGORIES:
+        case CAMP_PAGE_EQUIP_ITEMS:
             work->state = 11;
             break;
-        case 13:
+        case CAMP_PAGE_SKILL_LIST:
             work->state = 11;
             break;
-        case 5:
-        case 10:
-        case 14:
+        case CAMP_PAGE_PERSONA_DETAIL:
+        case CAMP_PAGE_ITEM_TARGETS:
+        case CAMP_PAGE_SKILL_TARGETS:
             break;
         }
         break;
     }
-    case 2:
+    case CAMP_PAGE_STATUS:
     {
         u32 secondary = work->page;
         switch (secondary) {
-        case 0:
+        case CAMP_PAGE_CLOSE:
             work->state = 3;
             break;
-        case 1:
+        case CAMP_PAGE_ROOT:
             work->state = 3;
             break;
-        case 2:
+        case CAMP_PAGE_STATUS:
             work->transitionComplete = 1;
             break;
-        case 3:
+        case CAMP_PAGE_STATUS_PERSONA:
             work->state = 9;
             break;
-        case 9:
+        case CAMP_PAGE_ITEMS:
             work->transitionComplete = 1;
             break;
-        case 13:
-            work->transitionComplete = 1;
-            break;
-        }
-        break;
-    }
-    case 3:
-    {
-        u32 secondary = work->page;
-        switch (secondary) {
-        case 0:
-            work->state = 7;
-            break;
-        case 1:
-            work->state = 7;
-            break;
-        case 2:
-            work->state = 7;
-            break;
-        case 3:
-            work->state = 7;
-            break;
-        case 9:
-            work->transitionComplete = 1;
-            break;
-        case 13:
+        case CAMP_PAGE_SKILL_LIST:
             work->transitionComplete = 1;
             break;
         }
         break;
     }
-    case 9:
+    case CAMP_PAGE_STATUS_PERSONA:
     {
         u32 secondary = work->page;
         switch (secondary) {
-        case 0:
+        case CAMP_PAGE_CLOSE:
+            work->state = 7;
+            break;
+        case CAMP_PAGE_ROOT:
+            work->state = 7;
+            break;
+        case CAMP_PAGE_STATUS:
+            work->state = 7;
+            break;
+        case CAMP_PAGE_STATUS_PERSONA:
+            work->state = 7;
+            break;
+        case CAMP_PAGE_ITEMS:
             work->transitionComplete = 1;
             break;
-        case 1:
+        case CAMP_PAGE_SKILL_LIST:
+            work->transitionComplete = 1;
+            break;
+        }
+        break;
+    }
+    case CAMP_PAGE_ITEMS:
+    {
+        u32 secondary = work->page;
+        switch (secondary) {
+        case CAMP_PAGE_CLOSE:
+            work->transitionComplete = 1;
+            break;
+        case CAMP_PAGE_ROOT:
             work->state = 15;
             break;
-        case 2:
+        case CAMP_PAGE_STATUS:
             work->transitionComplete = 1;
             break;
-        case 3:
+        case CAMP_PAGE_STATUS_PERSONA:
             work->transitionComplete = 1;
             break;
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-        case 8:
+        case CAMP_PAGE_PERSONA_LIST:
+        case CAMP_PAGE_PERSONA_DETAIL:
+        case CAMP_PAGE_SYSTEM:
+        case CAMP_PAGE_SOCIAL_LIST:
+        case CAMP_PAGE_SOCIAL_DETAIL:
             break;
-        case 9:
+        case CAMP_PAGE_ITEMS:
             work->transitionComplete = 1;
             break;
-        case 10:
+        case CAMP_PAGE_ITEM_TARGETS:
             work->state = 19;
             break;
-        case 13:
+        case CAMP_PAGE_SKILL_LIST:
             work->transitionComplete = 1;
             break;
-        case 14:
+        case CAMP_PAGE_SKILL_TARGETS:
             work->state = 19;
             break;
-        case 11:
+        case CAMP_PAGE_ITEM_EQUIPMENT:
             work->state = 23;
             break;
-        case 12:
+        case CAMP_PAGE_ITEM_KEY_ITEMS:
             work->state = 29;
             break;
         }
         break;
     }
-    case 10:
+    case CAMP_PAGE_ITEM_TARGETS:
     {
         u32 secondary = work->page;
         switch (secondary) {
-        case 9:
+        case CAMP_PAGE_ITEMS:
             work->state = 17;
             break;
-        case 13:
+        case CAMP_PAGE_SKILL_LIST:
             work->state = 17;
             break;
         }
         break;
     }
-    case 11:
+    case CAMP_PAGE_ITEM_EQUIPMENT:
     {
         u32 secondary = work->page;
         switch (secondary) {
-        case 1:
+        case CAMP_PAGE_ROOT:
             work->state = 15;
             break;
-        case 9:
+        case CAMP_PAGE_ITEMS:
             work->state = 21;
             break;
-        case 12:
+        case CAMP_PAGE_ITEM_KEY_ITEMS:
             work->state = 31;
             break;
         }
         break;
     }
-    case 12:
+    case CAMP_PAGE_ITEM_KEY_ITEMS:
     {
         u32 secondary = work->page;
         switch (secondary) {
-        case 1:
+        case CAMP_PAGE_ROOT:
             work->state = 15;
             break;
-        case 9:
+        case CAMP_PAGE_ITEMS:
             work->state = 25;
             break;
-        case 11:
+        case CAMP_PAGE_ITEM_EQUIPMENT:
             work->state = 27;
             break;
         }
         break;
     }
-    case 13:
+    case CAMP_PAGE_SKILL_LIST:
     {
         u32 secondary = work->page;
         switch (secondary) {
-        case 0:
+        case CAMP_PAGE_CLOSE:
             work->transitionComplete = 1;
             break;
-        case 1:
+        case CAMP_PAGE_ROOT:
             work->state = 39;
             break;
-        case 2:
+        case CAMP_PAGE_STATUS:
             work->transitionComplete = 1;
             break;
-        case 3:
+        case CAMP_PAGE_STATUS_PERSONA:
             work->transitionComplete = 1;
             break;
-        case 9:
+        case CAMP_PAGE_ITEMS:
             work->transitionComplete = 1;
             break;
-        case 10:
+        case CAMP_PAGE_ITEM_TARGETS:
             work->transitionComplete = 1;
             break;
-        case 13:
+        case CAMP_PAGE_SKILL_LIST:
             work->transitionComplete = 1;
             break;
-        case 14:
+        case CAMP_PAGE_SKILL_TARGETS:
             work->state = 43;
             break;
         }
         break;
     }
-    case 14:
+    case CAMP_PAGE_SKILL_TARGETS:
     {
         u32 secondary = work->page;
         switch (secondary) {
-        case 13:
+        case CAMP_PAGE_SKILL_LIST:
             work->state = 41;
             break;
         }
         break;
     }
-    case 7:
+    case CAMP_PAGE_SOCIAL_LIST:
     {
         u32 secondary = work->page;
         switch (secondary) {
-        case 1:
+        case CAMP_PAGE_ROOT:
             work->state = 33;
             break;
-        case 7:
+        case CAMP_PAGE_SOCIAL_LIST:
             break;
-        case 8:
+        case CAMP_PAGE_SOCIAL_DETAIL:
             work->state = 37;
             break;
         }
         break;
     }
-    case 8:
+    case CAMP_PAGE_SOCIAL_DETAIL:
     {
         u32 secondary = work->page;
         switch (secondary) {
-        case 7:
+        case CAMP_PAGE_SOCIAL_LIST:
             work->state = 35;
             break;
-        case 8:
+        case CAMP_PAGE_SOCIAL_DETAIL:
             break;
         }
         break;
     }
-    case 15:
+    case CAMP_PAGE_EQUIP_CATEGORIES:
     {
         u32 secondary = work->page;
         switch (secondary) {
-        case 1:
+        case CAMP_PAGE_ROOT:
             work->state = 45;
             break;
-        case 16:
+        case CAMP_PAGE_EQUIP_ITEMS:
             work->state = 49;
             break;
         }
         break;
     }
-    case 16:
+    case CAMP_PAGE_EQUIP_ITEMS:
     {
         u32 secondary = work->page;
         switch (secondary) {
-        case 15:
+        case CAMP_PAGE_EQUIP_CATEGORIES:
             work->state = 47;
             break;
         }
         break;
     }
-    case 4:
+    case CAMP_PAGE_PERSONA_LIST:
     {
         u32 secondary = work->page;
         switch (secondary) {
-        case 1:
+        case CAMP_PAGE_ROOT:
             work->state = 45;
             break;
-        case 5:
+        case CAMP_PAGE_PERSONA_DETAIL:
             work->state = 55;
             break;
         }
         break;
     }
-    case 5:
+    case CAMP_PAGE_PERSONA_DETAIL:
     {
         u32 secondary = work->page;
         switch (secondary) {
-        case 4:
+        case CAMP_PAGE_PERSONA_LIST:
             work->state = 53;
             break;
         }
         break;
     }
-    case 6:
+    case CAMP_PAGE_SYSTEM:
     {
         u32 secondary = work->page;
         switch (secondary) {
-        case 1:
+        case CAMP_PAGE_ROOT:
             work->state = 57;
             break;
         }
@@ -2501,7 +2501,7 @@ KwlnTask* h_campCreateMenuTask(KwlnTask* parent)
     if (task == NULL) {
         return NULL;
     }
-    work->page = 0;
+    work->page = CAMP_PAGE_CLOSE;
     return task;
 }
 
@@ -3938,159 +3938,159 @@ u32 h_campRequestMenuTransition(KwlnTask* task, u32 command)
     work = task->workData;
     switch (command)
     {
-    case 0:
+    case CAMP_PAGE_CLOSE:
         work->state = 11;
         break;
-    case 1:
+    case CAMP_PAGE_ROOT:
         switch (work->timer)
         {
-        case 0:
+        case CAMP_PAGE_CLOSE:
             work->state = 1;
             break;
-        case 3:
+        case CAMP_PAGE_STATUS_PERSONA:
             work->state = 9;
             break;
-        case 4:
-        case 6:
-        case 7:
-        case 8:
-        case 9:
-        case 11:
-        case 12:
-        case 13:
-        case 15:
-        case 16:
+        case CAMP_PAGE_PERSONA_LIST:
+        case CAMP_PAGE_SYSTEM:
+        case CAMP_PAGE_SOCIAL_LIST:
+        case CAMP_PAGE_SOCIAL_DETAIL:
+        case CAMP_PAGE_ITEMS:
+        case CAMP_PAGE_ITEM_EQUIPMENT:
+        case CAMP_PAGE_ITEM_KEY_ITEMS:
+        case CAMP_PAGE_SKILL_LIST:
+        case CAMP_PAGE_EQUIP_CATEGORIES:
+        case CAMP_PAGE_EQUIP_ITEMS:
             work->state = 9;
             break;
-        case 5:
+        case CAMP_PAGE_PERSONA_DETAIL:
             work->state = 9;
             break;
         }
         break;
-    case 2:
+    case CAMP_PAGE_STATUS:
         switch (work->timer)
         {
-        case 0:
+        case CAMP_PAGE_CLOSE:
             work->state = 1;
             break;
-        case 1:
-        case 2:
+        case CAMP_PAGE_ROOT:
+        case CAMP_PAGE_STATUS:
             break;
-        case 3:
+        case CAMP_PAGE_STATUS_PERSONA:
             work->state = 7;
             break;
-        case 4:
-        case 6:
-        case 7:
-        case 8:
-        case 9:
-        case 13:
+        case CAMP_PAGE_PERSONA_LIST:
+        case CAMP_PAGE_SYSTEM:
+        case CAMP_PAGE_SOCIAL_LIST:
+        case CAMP_PAGE_SOCIAL_DETAIL:
+        case CAMP_PAGE_ITEMS:
+        case CAMP_PAGE_SKILL_LIST:
             work->state = 9;
             break;
-        case 5:
-        case 10:
-        case 11:
-        case 12:
+        case CAMP_PAGE_PERSONA_DETAIL:
+        case CAMP_PAGE_ITEM_TARGETS:
+        case CAMP_PAGE_ITEM_EQUIPMENT:
+        case CAMP_PAGE_ITEM_KEY_ITEMS:
             break;
         }
         break;
-    case 3:
+    case CAMP_PAGE_STATUS_PERSONA:
         switch (work->timer)
         {
-        case 0:
-        case 1:
+        case CAMP_PAGE_CLOSE:
+        case CAMP_PAGE_ROOT:
             break;
-        case 2:
+        case CAMP_PAGE_STATUS:
             work->state = 5;
             break;
-        case 3:
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-        case 9:
-        case 10:
-        case 11:
-        case 12:
-        case 13:
+        case CAMP_PAGE_STATUS_PERSONA:
+        case CAMP_PAGE_PERSONA_LIST:
+        case CAMP_PAGE_PERSONA_DETAIL:
+        case CAMP_PAGE_SYSTEM:
+        case CAMP_PAGE_SOCIAL_LIST:
+        case CAMP_PAGE_SOCIAL_DETAIL:
+        case CAMP_PAGE_ITEMS:
+        case CAMP_PAGE_ITEM_TARGETS:
+        case CAMP_PAGE_ITEM_EQUIPMENT:
+        case CAMP_PAGE_ITEM_KEY_ITEMS:
+        case CAMP_PAGE_SKILL_LIST:
             break;
         }
         break;
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-    case 15:
-    case 16:
+    case CAMP_PAGE_PERSONA_LIST:
+    case CAMP_PAGE_PERSONA_DETAIL:
+    case CAMP_PAGE_SYSTEM:
+    case CAMP_PAGE_SOCIAL_LIST:
+    case CAMP_PAGE_SOCIAL_DETAIL:
+    case CAMP_PAGE_EQUIP_CATEGORIES:
+    case CAMP_PAGE_EQUIP_ITEMS:
         switch (work->timer)
         {
-        case 0:
+        case CAMP_PAGE_CLOSE:
             break;
-        case 1:
+        case CAMP_PAGE_ROOT:
             work->state = 11;
             break;
-        case 2:
+        case CAMP_PAGE_STATUS:
             work->state = 11;
             break;
-        case 3:
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-        case 9:
-        case 10:
-        case 11:
-        case 12:
-        case 13:
+        case CAMP_PAGE_STATUS_PERSONA:
+        case CAMP_PAGE_PERSONA_LIST:
+        case CAMP_PAGE_PERSONA_DETAIL:
+        case CAMP_PAGE_SYSTEM:
+        case CAMP_PAGE_SOCIAL_LIST:
+        case CAMP_PAGE_SOCIAL_DETAIL:
+        case CAMP_PAGE_ITEMS:
+        case CAMP_PAGE_ITEM_TARGETS:
+        case CAMP_PAGE_ITEM_EQUIPMENT:
+        case CAMP_PAGE_ITEM_KEY_ITEMS:
+        case CAMP_PAGE_SKILL_LIST:
             break;
         }
         break;
-    case 9:
+    case CAMP_PAGE_ITEMS:
         switch (work->timer)
         {
-        case 0:
+        case CAMP_PAGE_CLOSE:
             break;
-        case 1:
+        case CAMP_PAGE_ROOT:
             work->state = 13;
             break;
-        case 2:
-        case 3:
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-        case 9:
-        case 10:
-        case 11:
-        case 12:
-        case 13:
+        case CAMP_PAGE_STATUS:
+        case CAMP_PAGE_STATUS_PERSONA:
+        case CAMP_PAGE_PERSONA_LIST:
+        case CAMP_PAGE_PERSONA_DETAIL:
+        case CAMP_PAGE_SYSTEM:
+        case CAMP_PAGE_SOCIAL_LIST:
+        case CAMP_PAGE_SOCIAL_DETAIL:
+        case CAMP_PAGE_ITEMS:
+        case CAMP_PAGE_ITEM_TARGETS:
+        case CAMP_PAGE_ITEM_EQUIPMENT:
+        case CAMP_PAGE_ITEM_KEY_ITEMS:
+        case CAMP_PAGE_SKILL_LIST:
             break;
         }
         break;
-    case 13:
+    case CAMP_PAGE_SKILL_LIST:
         switch (work->timer)
         {
-        case 0:
+        case CAMP_PAGE_CLOSE:
             break;
-        case 1:
+        case CAMP_PAGE_ROOT:
             work->state = 13;
             break;
-        case 2:
-        case 3:
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-        case 9:
-        case 10:
-        case 11:
-        case 12:
-        case 13:
+        case CAMP_PAGE_STATUS:
+        case CAMP_PAGE_STATUS_PERSONA:
+        case CAMP_PAGE_PERSONA_LIST:
+        case CAMP_PAGE_PERSONA_DETAIL:
+        case CAMP_PAGE_SYSTEM:
+        case CAMP_PAGE_SOCIAL_LIST:
+        case CAMP_PAGE_SOCIAL_DETAIL:
+        case CAMP_PAGE_ITEMS:
+        case CAMP_PAGE_ITEM_TARGETS:
+        case CAMP_PAGE_ITEM_EQUIPMENT:
+        case CAMP_PAGE_ITEM_KEY_ITEMS:
+        case CAMP_PAGE_SKILL_LIST:
             break;
         }
         break;
@@ -4524,151 +4524,151 @@ u32 FUN_00122710(KwlnTask* task, u32 command)
 
     work = task->workData;
     switch (command) {
-    case 0:
+    case CAMP_PAGE_CLOSE:
         work->state = 5;
         break;
-    case 1:
+    case CAMP_PAGE_ROOT:
         switch (work->unused_0c) {
-        case 0:
+        case CAMP_PAGE_CLOSE:
             work->state = 1;
             break;
-        case 1:
-        case 10:
-        case 14:
+        case CAMP_PAGE_ROOT:
+        case CAMP_PAGE_ITEM_TARGETS:
+        case CAMP_PAGE_SKILL_TARGETS:
             break;
-        case 2:
+        case CAMP_PAGE_STATUS:
             work->state = 3;
             break;
-        case 3:
+        case CAMP_PAGE_STATUS_PERSONA:
             work->state = 13;
             break;
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-        case 9:
-        case 11:
-        case 12:
-        case 13:
-        case 15:
-        case 16:
+        case CAMP_PAGE_PERSONA_LIST:
+        case CAMP_PAGE_PERSONA_DETAIL:
+        case CAMP_PAGE_SYSTEM:
+        case CAMP_PAGE_SOCIAL_LIST:
+        case CAMP_PAGE_SOCIAL_DETAIL:
+        case CAMP_PAGE_ITEMS:
+        case CAMP_PAGE_ITEM_EQUIPMENT:
+        case CAMP_PAGE_ITEM_KEY_ITEMS:
+        case CAMP_PAGE_SKILL_LIST:
+        case CAMP_PAGE_EQUIP_CATEGORIES:
+        case CAMP_PAGE_EQUIP_ITEMS:
             work->state = 3;
             break;
         }
         break;
-    case 2:
+    case CAMP_PAGE_STATUS:
         switch (work->unused_0c) {
-        case 0:
-        case 2:
-        case 10:
-        case 11:
-        case 12:
+        case CAMP_PAGE_CLOSE:
+        case CAMP_PAGE_STATUS:
+        case CAMP_PAGE_ITEM_TARGETS:
+        case CAMP_PAGE_ITEM_EQUIPMENT:
+        case CAMP_PAGE_ITEM_KEY_ITEMS:
             break;
-        case 1:
+        case CAMP_PAGE_ROOT:
             work->state = 5;
             break;
-        case 3:
+        case CAMP_PAGE_STATUS_PERSONA:
             work->state = 11;
             break;
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-        case 9:
-        case 13:
+        case CAMP_PAGE_PERSONA_LIST:
+        case CAMP_PAGE_PERSONA_DETAIL:
+        case CAMP_PAGE_SYSTEM:
+        case CAMP_PAGE_SOCIAL_LIST:
+        case CAMP_PAGE_SOCIAL_DETAIL:
+        case CAMP_PAGE_ITEMS:
+        case CAMP_PAGE_SKILL_LIST:
             work->state = 3;
             break;
         }
         break;
-    case 3:
+    case CAMP_PAGE_STATUS_PERSONA:
         switch (work->unused_0c) {
-        case 0:
-        case 1:
-        case 3:
-        case 5:
-        case 10:
-        case 11:
-        case 12:
+        case CAMP_PAGE_CLOSE:
+        case CAMP_PAGE_ROOT:
+        case CAMP_PAGE_STATUS_PERSONA:
+        case CAMP_PAGE_PERSONA_DETAIL:
+        case CAMP_PAGE_ITEM_TARGETS:
+        case CAMP_PAGE_ITEM_EQUIPMENT:
+        case CAMP_PAGE_ITEM_KEY_ITEMS:
             break;
-        case 2:
+        case CAMP_PAGE_STATUS:
             work->state = 9;
             break;
-        case 4:
-        case 6:
-        case 7:
-        case 8:
-        case 9:
-        case 13:
+        case CAMP_PAGE_PERSONA_LIST:
+        case CAMP_PAGE_SYSTEM:
+        case CAMP_PAGE_SOCIAL_LIST:
+        case CAMP_PAGE_SOCIAL_DETAIL:
+        case CAMP_PAGE_ITEMS:
+        case CAMP_PAGE_SKILL_LIST:
             work->state = 3;
             break;
         }
         break;
-    case 4:
-    case 5:
-    case 6:
+    case CAMP_PAGE_PERSONA_LIST:
+    case CAMP_PAGE_PERSONA_DETAIL:
+    case CAMP_PAGE_SYSTEM:
         switch (work->unused_0c) {
-        case 0:
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-        case 9:
-        case 10:
-        case 11:
-        case 12:
-        case 13:
+        case CAMP_PAGE_CLOSE:
+        case CAMP_PAGE_PERSONA_LIST:
+        case CAMP_PAGE_PERSONA_DETAIL:
+        case CAMP_PAGE_SYSTEM:
+        case CAMP_PAGE_SOCIAL_LIST:
+        case CAMP_PAGE_SOCIAL_DETAIL:
+        case CAMP_PAGE_ITEMS:
+        case CAMP_PAGE_ITEM_TARGETS:
+        case CAMP_PAGE_ITEM_EQUIPMENT:
+        case CAMP_PAGE_ITEM_KEY_ITEMS:
+        case CAMP_PAGE_SKILL_LIST:
             break;
-        case 1:
+        case CAMP_PAGE_ROOT:
             work->state = 5;
             break;
-        case 2:
+        case CAMP_PAGE_STATUS:
             work->state = 5;
             break;
-        case 3:
+        case CAMP_PAGE_STATUS_PERSONA:
             work->state = 5;
             break;
         }
         break;
-    case 7:
-    case 8:
-    case 9:
-    case 15:
-    case 16:
+    case CAMP_PAGE_SOCIAL_LIST:
+    case CAMP_PAGE_SOCIAL_DETAIL:
+    case CAMP_PAGE_ITEMS:
+    case CAMP_PAGE_EQUIP_CATEGORIES:
+    case CAMP_PAGE_EQUIP_ITEMS:
         switch (work->unused_0c) {
-        case 0:
-        case 2:
-        case 3:
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-        case 8:
+        case CAMP_PAGE_CLOSE:
+        case CAMP_PAGE_STATUS:
+        case CAMP_PAGE_STATUS_PERSONA:
+        case CAMP_PAGE_PERSONA_LIST:
+        case CAMP_PAGE_PERSONA_DETAIL:
+        case CAMP_PAGE_SYSTEM:
+        case CAMP_PAGE_SOCIAL_LIST:
+        case CAMP_PAGE_SOCIAL_DETAIL:
             break;
-        case 1:
+        case CAMP_PAGE_ROOT:
             work->state = 5;
             break;
         }
         break;
-    case 10:
-    case 11:
-    case 12:
-    case 14:
+    case CAMP_PAGE_ITEM_TARGETS:
+    case CAMP_PAGE_ITEM_EQUIPMENT:
+    case CAMP_PAGE_ITEM_KEY_ITEMS:
+    case CAMP_PAGE_SKILL_TARGETS:
         break;
-    case 13:
+    case CAMP_PAGE_SKILL_LIST:
         switch (work->unused_0c) {
-        case 0:
-        case 2:
-        case 3:
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-        case 8:
+        case CAMP_PAGE_CLOSE:
+        case CAMP_PAGE_STATUS:
+        case CAMP_PAGE_STATUS_PERSONA:
+        case CAMP_PAGE_PERSONA_LIST:
+        case CAMP_PAGE_PERSONA_DETAIL:
+        case CAMP_PAGE_SYSTEM:
+        case CAMP_PAGE_SOCIAL_LIST:
+        case CAMP_PAGE_SOCIAL_DETAIL:
             break;
-        case 1:
+        case CAMP_PAGE_ROOT:
             work->state = 7;
             break;
         }

@@ -19,6 +19,7 @@
 #include "Scene/mt_sceneFunc.h"
 #include "Event/mt_evtMisc.h"
 #include "itfMesRecords.h"
+#include "itfMesIds.h"
 
 // Message work helpers defined in this unit.
 void FUN_0039f2a0(void);
@@ -65,7 +66,7 @@ s32 evtMessageWindowOpenType0(EvtMessageWindow* window, BmdHeader* bmd)
     }
     window->type = 0;
     handle = itfMesMngInitialize(bmd);
-    itfMesMngChangeWindowType(handle, 4, 0);
+    itfMesMngChangeWindowType(handle, ITF_MES_WINDOW_DIALOG, 0);
     window->handle = handle;
     if (handle < 0) {
         K_Assert("mt_evtMessage.c", 0x27);
@@ -85,7 +86,7 @@ s32 evtMessageWindowOpenType1(EvtMessageWindow* window, BmdHeader* bmd)
     }
     window->type = 1;
     handle = itfMesMngInitialize(bmd);
-    itfMesMngChangeWindowType(handle, 4, 0);
+    itfMesMngChangeWindowType(handle, ITF_MES_WINDOW_DIALOG, 0);
     window->handle = handle;
     if (handle < 0) {
         K_Assert("mt_evtMessage.c", 0x27);
@@ -105,7 +106,7 @@ s32 evtMessageWindowOpenType2(EvtMessageWindow* window, BmdHeader* bmd)
     }
     window->type = 2;
     handle = itfMesMngInitialize(bmd);
-    itfMesMngChangeWindowType(handle, 4, 0);
+    itfMesMngChangeWindowType(handle, ITF_MES_WINDOW_DIALOG, 0);
     window->handle = handle;
     if (handle < 0) {
         K_Assert("mt_evtMessage.c", 0x27);
@@ -136,7 +137,7 @@ u32 evtMessageWindowIsOpen(EvtMessageWindow *window)
 void evtMessageWindowSetNumberArg(EvtMessageWindow* window, s32 slot, s32 value)
 {
     if (evtMessageWindowOpenTest(window)) {
-        itfMesMngSetVariable(window->handle, slot, value, 0);
+        itfMesMngSetVariable(window->handle, slot, value, ITF_MES_VAR_NUMBER);
     }
 }
 // FUN_0039EF30
@@ -175,7 +176,7 @@ void evtMessageWindowSetLinkLevelArg(EvtMessageWindow* window, u32 slot, s32 soc
 
     level = datGetSocialLinkLevel(socialLink);
     if (evtMessageWindowOpenTest(window)) {
-        itfMesMngSetVariable(window->handle, slot, level, 0);
+        itfMesMngSetVariable(window->handle, slot, level, ITF_MES_VAR_NUMBER);
     }
 }
 // FUN_0039F0C0
@@ -236,8 +237,8 @@ void evtMessageWindowReset(EvtMessageWindow* window)
       itfMesMngSetRowState(stream,0);
       itfMesMngCloseWindow(stream);
       itfMesMngReleaseRowText(stream,0);
-      itfMesMngClearFlagBits(stream,0x800000);
-      itfMesMngClearFlagBits(stream,0x100000);
+      itfMesMngClearFlagBits(stream,ITF_MES_AUTO_END);
+      itfMesMngClearFlagBits(stream,ITF_MES_NO_MARKER);
       itfMesMngSetRowState(stream,1);
       window->requestState = 0;
     }
@@ -259,8 +260,8 @@ void evtMessageWindowResetTyped(EvtMessageWindow* window)
       itfMesMngSetRowState(stream,0);
       itfMesMngCloseWindow(stream);
       itfMesMngReleaseRowText(stream,0);
-      itfMesMngClearFlagBits(stream,0x800000);
-      itfMesMngClearFlagBits(stream,0x100000);
+      itfMesMngClearFlagBits(stream,ITF_MES_AUTO_END);
+      itfMesMngClearFlagBits(stream,ITF_MES_NO_MARKER);
       itfMesMngSetRowState(stream,1);
       window->requestState = 0;
     }
@@ -291,7 +292,7 @@ void evtMessageWindowUpdate(EvtMessageWindow* window)
                 windowType = window->type;
                 switch (windowType) {
                 case 0:
-                    itfMesMngSetFlagBits(handle, 0x200000);
+                    itfMesMngSetFlagBits(handle, ITF_MES_OPEN_WITH_MESSAGE);
                     break;
                 case 1:
                     handle = itfMesMngMeasureText(handle, argument, 0);
@@ -351,8 +352,8 @@ void evtMessageWindowUpdate(EvtMessageWindow* window)
                 itfMesMngSetRowState(handle, 0);
                 itfMesMngCloseWindow(handle);
                 itfMesMngReleaseRowText(handle, 0);
-                itfMesMngClearFlagBits(handle, 0x800000);
-                itfMesMngClearFlagBits(handle, 0x100000);
+                itfMesMngClearFlagBits(handle, ITF_MES_AUTO_END);
+                itfMesMngClearFlagBits(handle, ITF_MES_NO_MARKER);
                 itfMesMngSetRowState(handle, 1);
                 window->requestState = 0;
             }

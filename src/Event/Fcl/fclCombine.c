@@ -7,6 +7,7 @@
 #include "GameIds/arcanaIds.h"
 #include "g_flags.h"
 #include "Event/Fcl/fclCombineIds.h"
+#include "nmCmdListIds.h"
 
 
 
@@ -559,7 +560,7 @@ u32 fclCombineRootListNodeInit(NmContext *unused, NmNode *node)
     work = nmSeqNodeGetWork(node);
     work->flags &= ~1;
     list = nmCmdListCreate(0, 0, 10, 32);
-    nmCmdListAddFlags(list, 0x800);
+    nmCmdListAddFlags(list, NMCMD_FLAG_HORIZONTAL);
     fclCombineFillStockSlots(slots);
     unlocked = datGetFlag(FLG_FUSION_MULTI_UNLOCKED) != 0;
     for (i = 0; i < 7; i++) {
@@ -628,12 +629,12 @@ NmCallback fclCombineRootListNodeUpdate(NmContext* ctx, NmNode* node)
     fclCombineList003ded70(work->arc);
     state = nmCmdListUpdate(item);
     switch (state) {
-    case 3:
+    case NMCMD_UPDATE_CLOSED_FINISHED:
         if (fclCombineList003df010(work->arc) != 0) {
             return nmStepDone;
         }
         break;
-    case 2:
+    case NMCMD_UPDATE_CLOSED:
         nmCmdListRequestClose(item);
         FUN_003c6f50(item);
         break;

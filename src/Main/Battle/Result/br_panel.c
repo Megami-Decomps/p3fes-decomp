@@ -7,6 +7,7 @@
 #include "Main/g_data.h"
 #include "Main/Battle/Panel/bp_tex.h"
 #include "frFont.h"
+#include "frFontIds.h"
 
 
 
@@ -41,11 +42,11 @@ void brPanelInit(BrPanelResultWork* work)
 
     work->flags = 0;
     work->entryCount = 0;
-    frFontSetFlagBits(1);
-    frFontClearFlagBits(2);
+    frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     work->panelHandle = frFontCreateTextList(datPersonaGetGivenName(PC_HERO), 1, 6, 0, NULL);
-    frFontClearFlagBits(1);
-    frFontSetFlagBits(2);
+    frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     frFontSetListColor(work->panelHandle, 0xffffff);
     frFontSetListDepth(work->panelHandle, RwIm2DGetNearScreenZ() - func_0021ea00(0x28));
     rect[0] = 0.0f;
@@ -137,8 +138,8 @@ void brPanel00234a00(u32* params)
     bpTexSetQuadFrame(&work->labelSlot, bpTexGetFrame(texture, 2));
     func_0021e380(&work->iconSlot, bpTexGetFrame(texture, 4), 1);
 
-    frFontSetFlagBits(1);
-    frFontClearFlagBits(2);
+    frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     for (entryIndex = 0;
          entryIndex < work->entryCount;
          entryIndex++) {
@@ -167,8 +168,8 @@ void brPanel00234a00(u32* params)
         }
         bpTexSetQuadFrame(&entry->slots[4], frame);
     }
-    frFontClearFlagBits(1);
-    frFontSetFlagBits(2);
+    frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
 
     bpTexSetQuadFrame(&work->counterSlot, bpTexGetFrame(texture, 6));
     bpTexSetQuadDepth(&work->counterSlot, func_0021ea00(0x1e));
@@ -292,11 +293,11 @@ void brPanelDraw(void)
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(entryFrame));
         RwIm2DRenderTriangle(entry->slots[0].vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(entry->slots[0].vertices, 4, 0, 2, 3);
-        frFontSetFlagBits(0x40);
+        frFontSetFlagBits(FRFONT_GLYPH_KEEP_RENDER_STATE);
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
         frFontDrawListEx(entry->fontHandle, 1, 0);
-        frFontClearFlagBits(0x40);
+        frFontClearFlagBits(FRFONT_GLYPH_KEEP_RENDER_STATE);
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(texture, 1)));
@@ -336,9 +337,9 @@ void brPanelDraw(void)
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(texture, 3)));
     RwIm2DRenderTriangle(work->slots[2].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->slots[2].vertices, 4, 0, 2, 3);
-    frFontSetFlagBits(0x40);
+    frFontSetFlagBits(FRFONT_GLYPH_KEEP_RENDER_STATE);
     frFontDrawListEx(work->panelHandle, 1, 0);
-    frFontClearFlagBits(0x40);
+    frFontClearFlagBits(FRFONT_GLYPH_KEEP_RENDER_STATE);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_00239140(1));
     RpSkyRenderStateSet(3, (void*)0x717fb);
     RpSkyRenderStateSet(2, (void*)0x44);

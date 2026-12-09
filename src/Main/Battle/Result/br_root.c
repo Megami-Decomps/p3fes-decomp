@@ -48,6 +48,8 @@
 #include "GameIds/skillIds.h"
 #include "g_flags.h"
 #include "Main/Social/sfl_ids.h"
+#include "Main/Battle/Data/datPersonaTypes.h"
+#include "itfMesIds.h"
 typedef struct Model Model;
 #define MDL_READASYNC 0
 #define MODEL_TYPE_FLD 4
@@ -471,7 +473,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     work->subMode3c = 2;
                     work->sixthPersonaSkillIdx = 0;
                     id = work->sixthPersonaSkills[work->sixthPersonaSkillIdx];
-                    nmMesWindowSetCurrentValue(0, id, 5);
+                    nmMesWindowSetCurrentValue(0, id, ITF_MES_VAR_SKILL_NAME);
                     if (gBtl != NULL)
                     {
                         value = func_001fb1b0(6, id);
@@ -507,7 +509,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     }
                     nmMesWindowCloseCurrent(1);
                     value = work->sixthPersonaSkillIdx;
-                    nmMesWindowSetCurrentValue(0, work->sixthPersonaSkills[value], 5);
+                    nmMesWindowSetCurrentValue(0, work->sixthPersonaSkills[value], ITF_MES_VAR_SKILL_NAME);
                     nmMesWindowRequestCurrentMessage(6);
                     work->subState38 = 2;
                     break;
@@ -527,7 +529,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     if (value < work->sixthPersonaSkillCount)
                     {
                         id = work->sixthPersonaSkills[value];
-                        nmMesWindowSetCurrentValue(0, id, 5);
+                        nmMesWindowSetCurrentValue(0, id, ITF_MES_VAR_SKILL_NAME);
                         if (gBtl != NULL)
                         {
                             value = func_001fb1b0(6, id);
@@ -670,7 +672,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                         break;
                     }
                     nmMesWindowCloseCurrent(0);
-                    nmMesWindowSetCurrentValue(0, datPersonaGetHeroStockCapacity() & 0xffff, 0);
+                    nmMesWindowSetCurrentValue(0, datPersonaGetHeroStockCapacity() & 0xffff, ITF_MES_VAR_NUMBER);
                     nmMesWindowRequestCurrentMessage(4);
                     sdkSndStartStream(1, 0, 8, 0);
                     work->phase = 3;
@@ -1153,7 +1155,7 @@ void brRootStartHeroLevelUp(void)
 {
     BrRootWork *work = (BrRootWork *)brRoot001f1c50();
     u32 level = datGetLevel(PC_HERO);
-    nmMesWindowSetCurrentValue(0, level, 0);
+    nmMesWindowSetCurrentValue(0, level, ITF_MES_VAR_NUMBER);
     nmMesWindowRequestCurrentMessage(2);
     brPanel002362e0();
     work->flags &= ~0x200000u;
@@ -1368,7 +1370,7 @@ void brRootApplyHeroExperience(KwlnTask* task)
             skill = &entries[firstSkill];
             for (n = 0; n < skillTotal; n++, skill++) {
                 switch (skill->type) {
-                case 1:
+                case PERSONA_LEARN_SKILL:
                     work->sixthPersonaSkills[work->sixthPersonaSkillCount] = skill->skillId;
                     work->sixthPersonaSkillCount++;
                     break;

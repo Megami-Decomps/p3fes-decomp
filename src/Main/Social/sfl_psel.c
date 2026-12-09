@@ -17,6 +17,7 @@
 #include "nmCmdList.h"
 #include "libc.h"
 #include "pcId.h"
+#include "frFontIds.h"
 
 static SflPselWork* sSflPsel; // 007ce2f8
 extern char D_007cc424[4]; /* "%d"; sized so it is gp-relative small data, as in retail */
@@ -542,8 +543,8 @@ void func_002170c0(void)
 
     K_ASSERT(sSflPsel != NULL, 0xcb);
     work = sSflPsel;
-    frFontSetFlagBits(1);
-    frFontClearFlagBits(2);
+    frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     for (i = 0; i < work->visibleCount; i++)
     {
         u32 listIndex = i + work->cursor.scroll;
@@ -566,8 +567,8 @@ void func_002170c0(void)
         frFontSetListDepth(handle, RwIm2DGetNearScreenZ() - func_0021ea00(0x28));
         panel->fontHandle = handle;
     }
-    frFontClearFlagBits(1);
-    frFontSetFlagBits(2);
+    frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     for (i = 0; i < work->visibleCount; i++)
     {
         SflPselPanel* panel = &work->panels[i];
@@ -1321,15 +1322,15 @@ void func_00219970(void)
     listIndex = work->cursor.selected;
     work->previewEntryIndex = work->orderIndices[listIndex];
     entry = &work->entries[work->previewEntryIndex];
-    frFontSetFlagBits(1);
-    frFontClearFlagBits(2);
+    frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     gFrFontWidthScale = 0x78;
     handle = frFontCreateTextList(
         datPersonaGetRow(entry->id),
         1, 0, 0, 0);
     gFrFontWidthScale = 0;
-    frFontClearFlagBits(1);
-    frFontSetFlagBits(2);
+    frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     frFontSetListDepth(handle, RwIm2DGetNearScreenZ() - func_0021ea00(0x28));
     work->previewPanel.fontHandle = handle;
     func_00218810(&work->previewPanel,

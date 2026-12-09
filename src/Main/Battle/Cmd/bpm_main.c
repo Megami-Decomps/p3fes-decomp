@@ -11,6 +11,7 @@
 #include "Main/Battle/Cmd/bpm_main.h"
 #include "Main/Battle/Cmd/bpe_main.h"
 #include "itfMesRecords.h"
+#include "frFontIds.h"
 extern void* func_0021c550(s32 index);
 void* FUN_00248f40(void*);
 void FUN_002491f0(void);
@@ -283,11 +284,11 @@ void* FUN_00248f40(void* destination)
 {
     void* resource;
 
-    frFontSetFlagBits(1);
-    frFontClearFlagBits(2);
+    frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     resource = frFontCreateTextList(destination, 2, 6, 0, NULL);
-    frFontClearFlagBits(1);
-    frFontSetFlagBits(2);
+    frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     return resource;
 }
 

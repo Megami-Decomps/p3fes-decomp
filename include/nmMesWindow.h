@@ -12,6 +12,15 @@
  *   nmMesWindowRequestCurrentMessage                 Fcl calls it unprototyped (full-width pass-through; `(u64)` demotes five Fcl functions). */
 struct BmdHeader;
 
+/* NmMesWindow::openState (nmMesWindowUpdateCurrent switches on it). */
+typedef enum NmMesWindowState
+{
+    NMMESWIN_CLOSED   = 0, /* nmMesWindowUpdateCurrent returns without work; nmMesWindowCloseCurrent / Release / fclDestroyMessage set it */
+    NMMESWIN_PRINTING = 1, /* set by nmMesWindowRequestCurrentMessage and nmMesWindowSetCurrentRunning(1); case 1 waits for itfMesMngGetRowState < 0 (the message row finished) */
+    NMMESWIN_PRINTED  = 2, /* case 2: opens the queued choice and waits until the selection ends; nmMesWindowCurrentOpenState reports 0 for it while paused */
+    NMMESWIN_CLOSING  = 3 /* case 3 calls nmMesWindowCloseCurrent(release) */
+} NmMesWindowState;
+
 /* One 0x10-byte message-window record (the nm message window, and the Fcl sound and message handles that share its layout). */
 typedef struct NmMesWindow
 {

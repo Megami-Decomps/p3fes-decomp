@@ -391,7 +391,7 @@ u32 fclMiscUpdateRequest(FclAssistManager* work, FclMiscRequest* request)
     s32 slot;
 
     if ((request->flags & 4) != 0) {
-        if ((itfMesMngGetFlags(request->handle.handle) & 0x3300) == 0) {
+        if ((itfMesMngGetFlags(request->handle.handle) & (ITF_MES_LABEL_PHASE_MASK | ITF_MES_FRAME_PHASE_MASK)) == 0) {
             fclMiscReleaseHandle(&request->handle);
             if ((work->stateFlags & 1) == 0) {
                 FclMiscMarkSlotForRelease(work, 0);
@@ -576,7 +576,7 @@ u8 FUN_003c91b0(NmMesWindow* handle, BmdHeader* resource)
   if (handle->handle < 0) {
     id = itfMesMngInitialize(resource);
     handle->handle = id;
-    itfMesMngApplyWindowPreset(id, 5);
+    itfMesMngApplyWindowPreset(id, ITF_MES_WINDOW_ASSIST);
     return 1;
   }
   return 0;
@@ -601,7 +601,7 @@ u32 FUN_003c9290(NmMesWindow* handle, u32 position, u32 size)
   if (handle->handle < 0) {
     return 0;
   }
-  itfMesMngSetFlagBits(handle->handle, 0x200000);
+  itfMesMngSetFlagBits(handle->handle, ITF_MES_OPEN_WITH_MESSAGE);
   itfMesMngRequestMessage(handle->handle, size, 0);
   FUN_003a5210(handle->handle, 1, 5, 0x20, 0);
   itfMesMngSetAssistSlot(handle->handle, position);
@@ -686,7 +686,7 @@ u32 func_003c94e0(BmdHeader* bmd)
   if (handle->handle < 0) {
     id = itfMesMngInitialize(bmd);
     handle->handle = id;
-    itfMesMngApplyWindowPreset(id, 6);
+    itfMesMngApplyWindowPreset(id, ITF_MES_WINDOW_POPUP);
     return 1;
   }
   return 0;
@@ -745,7 +745,7 @@ u8 func_003c9790(u32 resource)
   if (handle->handle < 0) {
     return 0;
   }
-  itfMesMngSetFlagBits(handle->handle, 0x200000);
+  itfMesMngSetFlagBits(handle->handle, ITF_MES_OPEN_WITH_MESSAGE);
   itfMesMngRequestMessage(handle->handle, resource, 0);
   FUN_003c9570(handle->handle);
   FUN_003a5210(handle->handle, 0, 0, 0x20, 0);

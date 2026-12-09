@@ -9,6 +9,7 @@
 #include "h_cutin.h"
 #include "Main/Battle/Data/datUnit.h"
 #include "pcId.h"
+#include "frFontIds.h"
 
 KwlnTask* func_00188640(void);
 #include "Event/Comu/comuFunction.h"
@@ -2063,7 +2064,7 @@ void func_0018e8e0(void* workData)
                         (s32)((f32)(s32)transition->position.valueF[0] - 10.0f),
                         (s32)transition->position.valueF[1] + 5,
                         transition->depth,
-                        alpha | 0xffffff00, 5, 1, work->currentLabel, 0x10, 0);
+                        alpha | 0xffffff00, 5, 1, work->currentLabel, FRFONT_ALIGN_MIDDLE, 0);
                     break;
                 }
                 case 2:
@@ -2076,7 +2077,7 @@ void func_0018e8e0(void* workData)
                         (s32)((f32)(s32)transition->position.valueF[0] - 10.0f),
                         (s32)transition->position.valueF[1] + 5,
                         transition->depth,
-                        alpha | 0xffffff00, 5, 1, work->previousLabel, 0x10, 0);
+                        alpha | 0xffffff00, 5, 1, work->previousLabel, FRFONT_ALIGN_MIDDLE, 0);
                     break;
                 }
                 }

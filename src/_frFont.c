@@ -1,6 +1,7 @@
 #include "Kosaka/k_assert.h"
 #include "frFont.h"
 #include "include_asm.h"
+#include "frFontIds.h"
 extern void FUN_0035ac50();
 #include "temporary.h"
 #include "rw/rwplcore.h"
@@ -837,7 +838,7 @@ u32 frFontFadeNodes(FrFontLineLayout* line)
   u32 result = 0;
   u32 mask = ~0xff;
   u32 changed = 1;
-  u32 type = 2;
+  u32 type = FRFONT_EFFECT_FADE_OUT;
 
   while (line != NULL) {
     FrFontGlyphData* fadeNode = line->glyphs;
@@ -901,7 +902,7 @@ int frFontStepNodeIntensity(FrFontLineLayout* line, FrFontGlyphData* glyph, u8 s
         step += 20;
     }
     color = &glyph->color;
-    if (previousEffect == 0 || previousEffect == glyph->effect) {
+    if (previousEffect == FRFONT_EFFECT_NONE || previousEffect == glyph->effect) {
         if (alpha >= step) {
             canFade = 1;
         }
@@ -913,7 +914,7 @@ int frFontStepNodeIntensity(FrFontLineLayout* line, FrFontGlyphData* glyph, u8 s
     if (previousLine != NULL && line->glyphs == glyph && line->enabled == 0) {
         s32 remaining;
         switch (previousLine->commandOwner) {
-        case 0xf214:
+        case FRFONT_WAIT_FRAMES:
             remaining = previousLine->commandValue;
             if (remaining > 0) {
                 canFade = 0;
@@ -922,7 +923,7 @@ int frFontStepNodeIntensity(FrFontLineLayout* line, FrFontGlyphData* glyph, u8 s
                 }
             }
             break;
-        case 0xf215:
+        case FRFONT_WAIT_VOICE_THEN_FRAMES:
             remaining = previousLine->commandValue;
             if (remaining != -1) {
                 if (remaining > 0) {
@@ -933,7 +934,7 @@ int frFontStepNodeIntensity(FrFontLineLayout* line, FrFontGlyphData* glyph, u8 s
                 canFade = 0;
             }
             break;
-        case 0xf247:
+        case FRFONT_WAIT_AUTO_VOICE:
             remaining = previousLine->commandValue;
             if (remaining != -1) {
                 if (remaining > 0) {
@@ -946,7 +947,7 @@ int frFontStepNodeIntensity(FrFontLineLayout* line, FrFontGlyphData* glyph, u8 s
             break;
         }
     }
-    if (line->commandPending == 0xf117 && (u8)line->lastGlyph->color == 255) {
+    if (line->commandPending == FRFONT_PENDING_MARK && (u8)line->lastGlyph->color == 255) {
         if (line->commandChanged == 0 && line->commandValue > 0) {
             if (line->commandValue == 65535) {
                 if (FUN_0035ae90() != 0) {
@@ -992,7 +993,7 @@ int frFontStepNodeIntensity(FrFontLineLayout* line, FrFontGlyphData* glyph, u8 s
     frame = glyph->frame;
     if ((u8)*color < 255) {
         switch (glyph->effect) {
-        case 1:
+        case FRFONT_EFFECT_SHAKE:
             offset = -(((frame * 2) % 5 - 2) * 16);
             break;
         }
@@ -1031,7 +1032,7 @@ int frFontDrawListEx(FrFontLineLayout* line, u32 mode, u32 unused)
     s8 instant;
     f32 depth;
 
-    if ((gFrFontGlyphFlags & 0x40) == 0) {
+    if ((gFrFontGlyphFlags & FRFONT_GLYPH_KEEP_RENDER_STATE) == 0) {
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, ready);
         RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEGOURAUD);
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
@@ -1080,7 +1081,7 @@ int frFontDrawListEx(FrFontLineLayout* line, u32 mode, u32 unused)
         if (line->next == NULL && line->enabled == 0) {
             s32 delay;
             switch (line->commandOwner) {
-            case 0xf214:
+            case FRFONT_WAIT_FRAMES:
                 if (ready != 0) {
                     delay = line->commandValue;
                     if (delay > 0) {
@@ -1089,7 +1090,7 @@ int frFontDrawListEx(FrFontLineLayout* line, u32 mode, u32 unused)
                     }
                 }
                 break;
-            case 0xf215:
+            case FRFONT_WAIT_VOICE_THEN_FRAMES:
                 if (func_0010a500(2) != 0) {
                     ready = 0;
                 } else {
@@ -1100,14 +1101,14 @@ int frFontDrawListEx(FrFontLineLayout* line, u32 mode, u32 unused)
                     }
                 }
                 break;
-            case 0xf246:
+            case FRFONT_WAIT_AUTO_FRAMES:
                 delay = line->commandValue;
                 if (delay != -1 && delay > 0) {
                     line->commandValue = delay - 1;
                     ready = 0;
                 }
                 break;
-            case 0xf247:
+            case FRFONT_WAIT_AUTO_VOICE:
                 if (func_0010a500(2) != 0) {
                     ready = 0;
                 } else {
@@ -1149,12 +1150,12 @@ s32 FUN_003b1710(FrFontLineLayout* line)
     for (line = line->line; line != NULL; line = line->next) {
         if (line->next == NULL && line->enabled == 0) {
             switch (line->commandOwner) {
-            case 0xf214:
+            case FRFONT_WAIT_FRAMES:
                 if (complete && line->commandValue > 0) {
                     complete = 0;
                 }
                 break;
-            case 0xf215:
+            case FRFONT_WAIT_VOICE_THEN_FRAMES:
                 if (func_0010a500(2) != 0) {
                     complete = 0;
                 } else {
@@ -1165,7 +1166,7 @@ s32 FUN_003b1710(FrFontLineLayout* line)
                     }
                 }
                 break;
-            case 0xf246:
+            case FRFONT_WAIT_AUTO_FRAMES:
             {
                 s32 value = line->commandValue;
 
@@ -1175,7 +1176,7 @@ s32 FUN_003b1710(FrFontLineLayout* line)
                 }
                 break;
             }
-            case 0xf247:
+            case FRFONT_WAIT_AUTO_VOICE:
                 if (func_0010a500(2) != 0) {
                     complete = 0;
                 } else {
@@ -1765,7 +1766,7 @@ FrFontLineLayout* frFontBuildText(FrFontDrawParams* params)
         params->cursor += 4;
     }
     gFrFontStateFlags &= ~0xff;
-    gFrFontGlyphFlags = (s64)(s16)(gFrFontGlyphFlags | 1) & -3;
+    gFrFontGlyphFlags = (s64)(s16)(gFrFontGlyphFlags | FRFONT_GLYPH_PROPORTIONAL) & ~FRFONT_GLYPH_FIXED_PITCH;
 
     while ((token = params->text[params->cursor++]) != 0) {
         if ((token & 0xf0) == 0xf0) {
@@ -1795,7 +1796,7 @@ FrFontLineLayout* frFontBuildText(FrFontDrawParams* params)
                 break;
             }
         } else if (token == '\n') {
-            if ((gFrFontGlyphFlags & 4) != 0) {
+            if ((gFrFontGlyphFlags & FRFONT_GLYPH_NEWLINE_CHARS) != 0) {
                 params->y += gFrFontLineSpacing * 8;
                 params->newLinePending = 1;
                 params->newPositionPending = 1;
@@ -1890,7 +1891,7 @@ FrFontLineLayout* frFontBuildText(FrFontDrawParams* params)
             line->depthBits = fixedScale >> 4;
         }
     }
-    gFrFontGlyphFlags = (s64)(s16)(gFrFontGlyphFlags & -2) | 2;
+    gFrFontGlyphFlags = (s64)(s16)(gFrFontGlyphFlags & ~FRFONT_GLYPH_PROPORTIONAL) | FRFONT_GLYPH_FIXED_PITCH;
     return params->layout;
 }
 #undef FUN_003b2900
@@ -1971,9 +1972,9 @@ u32 frFontRunTag(FrFontDrawParams* params, u32 requestedTag)
                 endOfText = 1;
             } else {
                 switch (tag) {
-                case 0xf104:
-                case 0xf110:
-                case 0xf131:
+                case FRFONT_TAG_TOKEN(1, FRFONT_TAG_END_MESSAGE):
+                case FRFONT_TAG_TOKEN(1, FRFONT_TAG_HIDE_LABEL):
+                case FRFONT_TAG_TOKEN(1, FRFONT_TAG_END_MESSAGE_HIDE_LABEL):
                     endOfText = 1;
                     break;
                 default:

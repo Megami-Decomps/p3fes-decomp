@@ -7,6 +7,7 @@
 #include "Main/Social/sfl_suit.h"
 #include "g_flags.h"
 #include "Main/Social/sfl_ids.h"
+#include "itfMesIds.h"
 extern void func_0020c590(void* panel, u16 id);
 #include "Main/Battle/Result/br_root.h"
 #include "Main/Battle/Result/br_card.h"
@@ -327,7 +328,7 @@ void brRewardUpdate(void)
             work->statPairCursor++;
             if (work->statPairCursor < work->statPairCount) {
                 nmMesWindowSetCurrentString(0, sSflStatNames[work->statPairs[work->statPairCursor].stat]);
-                nmMesWindowSetCurrentValue(1, work->statPairs[work->statPairCursor].amount, 0);
+                nmMesWindowSetCurrentValue(1, work->statPairs[work->statPairCursor].amount, ITF_MES_VAR_NUMBER);
                 nmMesWindowRequestCurrentMessage(0x17);
             } else {
                 work->nonPersonaCursor++;
@@ -1470,36 +1471,36 @@ void brRewardApplySuitCard(void)
         break;
     case 2:
         nmMesWindowSetCurrentString(0, datGetItemName((s16)selectedItem, 0));
-        nmMesWindowSetCurrentValue(1, itemCount, 0);
+        nmMesWindowSetCurrentValue(1, itemCount, ITF_MES_VAR_NUMBER);
         nmMesWindowRequestCurrentMessage(0xb);
         break;
     case 3:
-        nmMesWindowSetCurrentValue(0, money, 0);
+        nmMesWindowSetCurrentValue(0, money, ITF_MES_VAR_NUMBER);
         nmMesWindowRequestCurrentMessage(0xc);
         break;
     case 4:
         nmMesWindowSetCurrentString(0, datPersonaGetRow(persona->id));
-        nmMesWindowSetCurrentValue(1, amount, 0);
+        nmMesWindowSetCurrentValue(1, amount, ITF_MES_VAR_NUMBER);
         nmMesWindowRequestCurrentMessage(0x11);
         break;
     case 5:
         nmMesWindowSetCurrentString(0, datPersonaGetRow(persona->id));
-        nmMesWindowSetCurrentValue(1, amount, 0);
+        nmMesWindowSetCurrentValue(1, amount, ITF_MES_VAR_NUMBER);
         nmMesWindowRequestCurrentMessage(0x14);
         break;
     case 6:
         nmMesWindowSetCurrentString(0, datPersonaGetRow(persona->id));
-        nmMesWindowSetCurrentValue(1, amount, 0);
+        nmMesWindowSetCurrentValue(1, amount, ITF_MES_VAR_NUMBER);
         nmMesWindowRequestCurrentMessage(0x12);
         break;
     case 7:
         nmMesWindowSetCurrentString(0, datPersonaGetRow(persona->id));
-        nmMesWindowSetCurrentValue(1, amount, 0);
+        nmMesWindowSetCurrentValue(1, amount, ITF_MES_VAR_NUMBER);
         nmMesWindowRequestCurrentMessage(0x13);
         break;
     case 8:
         nmMesWindowSetCurrentString(0, datPersonaGetRow(persona->id));
-        nmMesWindowSetCurrentValue(1, amount, 0);
+        nmMesWindowSetCurrentValue(1, amount, ITF_MES_VAR_NUMBER);
         nmMesWindowRequestCurrentMessage(0x15);
         break;
     case 9:

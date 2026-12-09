@@ -291,6 +291,7 @@ KwlnTask* h_campPersonaCreateDispCtlFreeTask(void* stream, HCdvd* cdvd)
 #include "Main/Battle/Data/datPersona.h"
 #include "pcId.h"
 #include "GameIds/socialLinkIds.h"
+#include "frFontIds.h"
 
 /* The draw and settle passes both form the element address base first (E.5). */
 static inline CampMainDrawItem* campMainDrawItemAt(CampMainDrawItem* items, s32 index)
@@ -369,7 +370,7 @@ void h_campStatusDrawPersonaListRecord(CampMainDrawItem* item, MaestroBlobNode* 
             sprintf(text, "%s", datPersonaGetRow(persona->id));
             color = 0xff - item->alpha;
             color |= 0xffffff00u;
-            frFontDrawText((s32)item->position.x, (s32)item->position.y, 100.0f, color, 10, 1, text, 0x10, 0);
+            frFontDrawText((s32)item->position.x, (s32)item->position.y, 100.0f, color, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0);
         } else {
             s32 row = recordIndex - 14;
             DatPersonaWork* persona = datPersonaGetHeroPersona(personaIds[row]);

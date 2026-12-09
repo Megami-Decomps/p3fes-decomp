@@ -14,6 +14,8 @@
 #include "fmGslCont.h"
 #include "frFontRaster.h"
 #include "Graphics/primitive.h"
+#include "frFontIds.h"
+#include "itfMesIds.h"
 
 
 
@@ -141,7 +143,7 @@ u32 itfMesCmdInsertClubName(u32 arg, ItfMesCmdCtx* ctx)
     s32 place;
 
     place = func_0016e190((short)itfMesCmdArg(itfMesCmdData(ctx)));
-    K_ASSERT(place >= 0 && (u32)place < 7, 0x2eb);
+    K_ASSERT(place >= 0 && (u32)place < CLUB_COUNT, 0x2eb);
     frFontFlushPendingLayout(ctx);
     frFontLayoutText(sItfMesClubNames[place], ctx);
     return 0;
@@ -182,7 +184,7 @@ u32 itfMesCmdSetLabelText(u32 unused,ItfMesCmdCtx* ctx)
   offset = (s32)ctx->cursor;
   FUN_00521250(gItfMesInlineText,base + offset,index);
   gItfMesInlineText[index - 1] = 0;
-  gFrFontStateFlags = gFrFontStateFlags | 0x10;
+  gFrFontStateFlags = gFrFontStateFlags | FRFONT_STATE_INLINE_LABEL;
   ctx->cursor = ctx->cursor + index;
   return 0;
 }
@@ -233,7 +235,7 @@ u32 FUN_003ae750(u32 arg, ItfMesCmdCtx* ctx)
 // FUN_003AE820
 u32 itfMesCmdEndMessageHideLabel(u32 arg, ItfMesCmdCtx* ctx)
 {
-    gFrFontStateFlags = gFrFontStateFlags | 3;
+    gFrFontStateFlags = gFrFontStateFlags | (FRFONT_STATE_END | FRFONT_STATE_NO_LABEL);
     return 1;
 }
 // FUN_003AE840
@@ -559,7 +561,7 @@ u32 itfMesCmdHideChoiceIf(u32 arg, void* context)
         break;
     }
     if (passed != 0) {
-        gFrFontStateFlags |= 0x20;
+        gFrFontStateFlags |= FRFONT_STATE_HIDE_CHOICE;
     }
     return 0;
 }
@@ -580,7 +582,7 @@ u32 itfMesCmdChoiceAction(u32 arg, ItfMesCmdCtx* ctx)
     u32 value;
     u32 link;
 
-    if ((gFrFontGlyphFlags & 0x80) == 0) {
+    if ((gFrFontGlyphFlags & FRFONT_GLYPH_CHOICE_ACTION) == 0) {
         return 0;
     }
 
@@ -819,7 +821,7 @@ u32 FUN_003af5a0(u32 tagValue,ItfMesCmdCtx* ctx)
   if (ctx->target->commandValue < 0) {
     ctx->target->commandValue = 0;
   }
-  gFrFontStateFlags = gFrFontStateFlags | 0x80;
+  gFrFontStateFlags = gFrFontStateFlags | FRFONT_STATE_AUTO_ADVANCE_TIMED;
   return 0;
 }
 // FUN_003AF660
@@ -856,7 +858,7 @@ u32 FUN_003af660(u32 tagValue,ItfMesCmdCtx* ctx)
   if (ctx->target->commandValue < 0) {
     ctx->target->commandValue = 0;
   }
-  gFrFontStateFlags |= 0x40;
+  gFrFontStateFlags |= FRFONT_STATE_AUTO_ADVANCE_VOICE;
   return 0;
 }
 // FUN_003AF770

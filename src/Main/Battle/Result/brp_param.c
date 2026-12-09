@@ -8,6 +8,7 @@
 #include "g_flags.h"
 #include "Main/Battle/Panel/bp_tex.h"
 #include "libm.h"
+#include "frFontIds.h"
 
 static BrpParamWork* sBrpParam; // gBrpParamWork
 
@@ -665,15 +666,15 @@ void func_002791b0(u32 id)
     K_ASSERT(gBrpParamWork != NULL, 0x61);
     root = (BrpParamWork*)gBrpParamWork;
     item = &root->list12[root->fontCount];
-    frFontSetFlagBits(1);
-    frFontClearFlagBits(2);
+    frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     handle = frFontCreateTextList(
         gSkillNameTable[id & 0xffff], 1, 6, 0, NULL);
     frFontSetLinePosition(handle, 0x640, 0x320);
     frFontSetListDepth(handle, 0.0f);
     item->fontHandle = handle;
-    frFontClearFlagBits(1);
-    frFontSetFlagBits(2);
+    frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     root->fontCount++;
 }
 
@@ -701,15 +702,15 @@ void func_00279330(u32 id)
     if ((~work->flags & 2) == 0) {
         K_Assert("brp_param.c", 0x3e0);
     }
-    frFontSetFlagBits(1);
-    frFontClearFlagBits(2);
+    frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     handle = frFontCreateTextList(
         gSkillNameTable[id & 0xffff], 1, 6, 0, NULL);
     frFontSetLinePosition(handle, 0x640, 0x320);
     frFontSetListDepth(handle, 0.0f);
     work->labelFontHandle = handle;
-    frFontClearFlagBits(1);
-    frFontSetFlagBits(2);
+    frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     work->flags |= 2;
 }
 

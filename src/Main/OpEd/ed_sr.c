@@ -14,6 +14,15 @@
 
 /* GP-owned work records are shared with the adjacent opening/ending TU. */
 
+/* EdResTailWork::mode of the ending scroll tail. */
+typedef enum EdSrMode
+{
+    EDSR_MODE_LOAD     = 0, /* waits for the archive request, H_Fade_FadeIn */
+    EDSR_MODE_FADE_IN  = 1, /* fade done -> edSrStartCredits */
+    EDSR_MODE_CREDITS  = 2, /* until the scroll and the movie ended, then H_Fade_FadeOut */
+    EDSR_MODE_FADE_OUT = 3 /* clears the running flag when the fade ended */
+} EdSrMode;
+
 /* Work area of the ending scroll tail (gEdSrWork). */
 typedef struct EdResTailWork
 {
@@ -81,26 +90,26 @@ void edSrUpdate(void)
     }
     state = work->mode;
     switch (state) {
-    case 0:
+    case EDSR_MODE_LOAD:
         if (edResCheckRequest() == 0) {
             H_Fade_FadeIn();
-            work->mode = 1;
+            work->mode = EDSR_MODE_FADE_IN;
         }
         break;
-    case 1:
+    case EDSR_MODE_FADE_IN:
         if (H_Fade_IsFadeOutDone() != 0) {
             edSrStartCredits();
         }
         break;
-    case 2:
+    case EDSR_MODE_CREDITS:
         work->unk_1254++;
         if (edScrollIsRunning() == 0 &&
             kwlnTaskExists((KwlnTask*)work->task) == 0) {
             H_Fade_FadeOut();
-            work->mode = 3;
+            work->mode = EDSR_MODE_FADE_OUT;
         }
         break;
-    case 3:
+    case EDSR_MODE_FADE_OUT:
         if (H_Fade_IsFadeOutDone() != 0) {
             work->flags &= ~1u;
         }
@@ -136,7 +145,7 @@ void edSrStartCredits(void)
     task = func_0010bce0(work->parent, id);
     work->task = task;
     work->unk_1254 = 0;
-    work->mode = 2;
+    work->mode = EDSR_MODE_CREDITS;
 }
 
 // FUN_0027b2b0

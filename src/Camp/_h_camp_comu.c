@@ -7,7 +7,9 @@
 #include "Main/Battle/Data/datUnit.h"
 #include "pcId.h"
 #include "GameIds/socialLinkIds.h"
+#include "GameIds/itemIds.h"
 #include "g_flags.h"
+#include "frFontIds.h"
 /*
  * _h_camp_comu.c: part of the h_camp.c translation unit, included by it (docs/tu_split.md).
  * One compile unit with one pooled-literal set: retail's pool holds one `__FILE__` literal per part,
@@ -493,7 +495,7 @@ void* h_campComuUpdateDrawTask(KwlnTask* task)
         }
         break;
     case 2:
-        if (!h_campRequestRootMenuTransition(sCampMenuTask, 7)) {
+        if (!h_campRequestRootMenuTransition(sCampMenuTask, CAMP_PAGE_SOCIAL_LIST)) {
             return NULL;
         }
         if (work->portraitTask == NULL) {
@@ -593,7 +595,7 @@ void* h_campComuUpdateDrawTask(KwlnTask* task)
         origin.y = 0.0f;
         origin.x = 0.0f;
         h_campComuDrawLinkList(100.0f, origin, work->linkIds, work->linkCount, work->firstVisible, work->selected, 2, 0, 0);
-        if (!h_campRequestRootMenuTransition(sCampMenuTask, 8)) {
+        if (!h_campRequestRootMenuTransition(sCampMenuTask, CAMP_PAGE_SOCIAL_DETAIL)) {
             return NULL;
         }
         h_campComuRequestArcanaCardTexture(task);
@@ -977,7 +979,7 @@ void h_campComuDrawLinkRow(CampPair position, f32 depth, s32 id, s32 selected, s
                       (47.0f + position.y) - 1.0f, fade, depth);
         sprintf(text, "%s", gCampLinkTitles[id][datGetSocialLinkLevel(id)]);
         frFontDrawTextSpaced((s32)position.x + 173, 2.0f + (f32)((s32)position.y + 53), 100.0f, inverseFade | 0xffffff00U, 6, 1,
-                     (u8*)text, 0x10, -1);
+                     (u8*)text, FRFONT_ALIGN_MIDDLE, -1);
     } else {
         if (datGetSocialLinkLevel(id) != 10) {
             func_001159f0(sprite, gCampComuSprites[1], 0x2d, 84.0f + position.x, 34.0f + position.y, fade, depth);
@@ -1001,7 +1003,7 @@ void h_campComuDrawLinkRow(CampPair position, f32 depth, s32 id, s32 selected, s
         }
         sprintf(text, "%s", gCampLinkTitles[id][datGetSocialLinkLevel(id)]);
         frFontDrawTextSpaced((s32)position.x + 173, 2.0f + (f32)((s32)position.y + 53), 100.0f, inverseFade | 0xffffff00U, 10, 1,
-                     (u8*)text, 0x10, -1);
+                     (u8*)text, FRFONT_ALIGN_MIDDLE, -1);
     }
     if (FUN_00172160(id) != 0) {
         if (selected != 0) {
@@ -1599,13 +1601,13 @@ void h_campComuDrawDetailPersonaNames(CampPair position, f32 depth, s32 socialLi
                 func_001159f0(sprite, gCampComuSprites[6], 0x1d, 35.0f + position.x, 196.0f + position.y + (f32)rowY, fade,
                               depth);
                 frFontDrawText((s32)position.x + 56, 2.0f + (f32)((s32)position.y + 194 + rowY), 100.0f,
-                             color | 0xffffff00U, 6, 1, text, 0x10, 0);
+                             color | 0xffffff00U, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0);
             } else {
                 rowY = i * 24;
                 func_001159f0(sprite, gCampComuSprites[6], 0x19, 35.0f + position.x, 196.0f + position.y + (f32)rowY, fade,
                               depth);
                 frFontDrawText((s32)position.x + 56, 2.0f + (f32)((s32)position.y + 194 + rowY), 100.0f,
-                             color | 0xffffff00U, 10, 1, text, 0x10, 0);
+                             color | 0xffffff00U, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0);
             }
         }
     } else if (socialLink == SOCIAL_LINK_NYX_TEAM) {
@@ -1621,13 +1623,13 @@ void h_campComuDrawDetailPersonaNames(CampPair position, f32 depth, s32 socialLi
                 func_001159f0(sprite, gCampComuSprites[6], 0x1d, 35.0f + position.x, 196.0f + position.y + (f32)rowY, fade,
                               depth);
                 frFontDrawText((s32)position.x + 56, 2.0f + (f32)((s32)position.y + 194 + rowY), 100.0f,
-                             color | 0xffffff00U, 6, 1, text, 0x10, 0);
+                             color | 0xffffff00U, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0);
             } else {
                 rowY = i * 24;
                 func_001159f0(sprite, gCampComuSprites[6], 0x19, 35.0f + position.x, 196.0f + position.y + (f32)rowY, fade,
                               depth);
                 frFontDrawText((s32)position.x + 56, 2.0f + (f32)((s32)position.y + 194 + rowY), 100.0f,
-                             color | 0xffffff00U, 10, 1, text, 0x10, 0);
+                             color | 0xffffff00U, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0);
             }
         }
     } else {
@@ -1643,13 +1645,13 @@ void h_campComuDrawDetailPersonaNames(CampPair position, f32 depth, s32 socialLi
                 func_001159f0(sprite, gCampComuSprites[6], 0x1d, 35.0f + position.x, 196.0f + position.y + (f32)rowY, fade,
                               depth);
                 frFontDrawText((s32)position.x + 56, 2.0f + (f32)((s32)position.y + 194 + rowY), 100.0f,
-                             color | 0xffffff00U, 6, 1, text, 0x10, 0);
+                             color | 0xffffff00U, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0);
             } else {
                 rowY = i * 24;
                 func_001159f0(sprite, gCampComuSprites[6], 0x19, 35.0f + position.x, 196.0f + position.y + (f32)rowY, fade,
                               depth);
                 frFontDrawText((s32)position.x + 56, 2.0f + (f32)((s32)position.y + 194 + rowY), 100.0f,
-                             color | 0xffffff00U, 10, 1, text, 0x10, 0);
+                             color | 0xffffff00U, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0);
             }
         }
     }
@@ -1795,7 +1797,7 @@ static inline void campDetailName(CampPair position, s32 id, s32 fade)
     color = 255 - fade;
     sprintf(text, "%s", gCampLinkTitles[id][datGetSocialLinkLevel(id)]);
     color |= 0xffffff00U;
-    frFontDrawTextSpaced((s32)position.x + 253, (s32)position.y + 48, 100.0f, color, 6, 1, (u8*)text, 0x10, -1);
+    frFontDrawTextSpaced((s32)position.x + 253, (s32)position.y + 48, 100.0f, color, 6, 1, (u8*)text, FRFONT_ALIGN_MIDDLE, -1);
 }
 
 static inline void campDetailLevel(f32 alpha, CampPair position, s32 id, s32 level, s32 fade)
@@ -2727,7 +2729,7 @@ void FUN_0013d1a0(CampPair position, f32 depth, CampEquipmentWork* work, s32 alp
             slotType = item->slotType;
             sprintf(text, "%s", datGetItemName(itemId, slotType));
             frFontDrawText(textX, 1.0f + (1.0f + (textY + (f32)(row * 26))), depth,
-                                 color, 6, 1, text, 0x10, 0);
+                                 color, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0);
             switch (campEquipmentEntry(work, work->firstVisibleEntry + row)->equipmentClass) {
             case 0: {
                 s32 value;
@@ -2899,7 +2901,7 @@ void FUN_0013d1a0(CampPair position, f32 depth, CampEquipmentWork* work, s32 alp
             slotType = item->slotType;
             sprintf(text, "%s", datGetItemName(itemId, slotType));
             frFontDrawText(textX, 1.0f + (textY + (f32)(row * 26)), depth,
-                                 color, 10, 1, text, 0x10, 0);
+                                 color, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0);
             switch (campEquipmentEntry(work, work->firstVisibleEntry + row)->equipmentClass) {
             case 0: {
                 s32 value;
@@ -3139,7 +3141,7 @@ void h_campItemDrawEquipmentList(CampPair position, f32 depth, CampEquipmentWork
             slotType = item->slotType;
             sprintf(text, "%s", datGetItemName(itemId, slotType));
             frFontDrawTextWidthScaled(textX, 1.0f + (1.0f + (textY + (f32)(row * 26))), depth,
-                                 color, 6, 1, text, 0x10, 0x78);
+                                 color, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0x78);
             switch (campEquipmentEntry(work, work->firstVisibleEntry + row)->equipmentClass) {
             case 0: {
                 s32 value;
@@ -3311,7 +3313,7 @@ void h_campItemDrawEquipmentList(CampPair position, f32 depth, CampEquipmentWork
             slotType = item->slotType;
             sprintf(text, "%s", datGetItemName(itemId, slotType));
             frFontDrawTextWidthScaled(textX, 1.0f + (textY + (f32)(row * 26)), depth,
-                                 color, 10, 1, text, 0x10, 0x78);
+                                 color, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0x78);
             switch (campEquipmentEntry(work, work->firstVisibleEntry + row)->equipmentClass) {
             case 0: {
                 s32 value;
@@ -3493,7 +3495,7 @@ void FUN_0013fca0(CampPair position, f32 depth, CampEquipmentWork* work, s32 alp
     slotType = work->entries[work->firstVisibleEntry + cursor].slotType;
     sprintf(text, "%s", datGetItemName(itemId, slotType));
     frFontDrawText(55.0f + (f32)(s32)position.x, 1.0f + (11.0f + (f32)(s32)position.y), depth,
-                 inverseAlpha | 0xffffff00u, 10, 1, text, 0x10, 0);
+                 inverseAlpha | 0xffffff00u, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0);
     switch (work->entries[work->firstVisibleEntry + cursor].equipmentClass) {
     case 0: {
         s32 value;
@@ -3664,7 +3666,7 @@ void h_campItemDrawItemList(CampPair position, f32 texture,
       frFontDrawTextWidthScaled(
           textX,
           (int)(textBaseY + (float)variant + 1.0f + 1.0f), texture,
-          packedValue, 6, 1, textBuffer, 0x10, 0x78);
+          packedValue, 6, 1, textBuffer, FRFONT_ALIGN_MIDDLE, 0x78);
       value = campDetailEntry(
           detail, detail->firstVisibleEntry + entryIndex)->value;
       if (value >= 10) {
@@ -3700,7 +3702,7 @@ void h_campItemDrawItemList(CampPair position, f32 texture,
       frFontDrawTextWidthScaled(
           textX,
           (int)(textBaseY + (float)variant + 1.0f + 1.0f), texture,
-          packedValue, 10, 1, textBuffer, 0x10, 0x78);
+          packedValue, 10, 1, textBuffer, FRFONT_ALIGN_MIDDLE, 0x78);
       value = campDetailEntry(
           detail, detail->firstVisibleEntry + entryIndex)->value;
       if (value >= 10) {
@@ -3804,7 +3806,7 @@ void h_campItemDrawKeyItemList(CampPair position, f32 texture,
       frFontDrawTextWidthScaled(
           textX,
           (int)(textBaseY + (float)variant + 1.0f + 1.0f), texture,
-          packedValue, 6, 1, textBuffer, 0x10, 0x78);
+          packedValue, 6, 1, textBuffer, FRFONT_ALIGN_MIDDLE, 0x78);
       value = campDetailEntry(
           detail, detail->firstVisibleEntry + entryIndex)->value;
       if (value >= 10) {
@@ -3840,7 +3842,7 @@ void h_campItemDrawKeyItemList(CampPair position, f32 texture,
       frFontDrawTextWidthScaled(
           textX,
           (int)(textBaseY + (float)variant + 1.0f + 1.0f), texture,
-          packedValue, 10, 1, textBuffer, 0x10, 0x78);
+          packedValue, 10, 1, textBuffer, FRFONT_ALIGN_MIDDLE, 0x78);
       value = campDetailEntry(
           detail, detail->firstVisibleEntry + entryIndex)->value;
       if (value >= 10) {
@@ -4966,7 +4968,7 @@ void h_campItemDrawRecord(CampMenuDrawItem* record, s32 recordIndex, CampEquipme
     case 60:
         opacity = 255 - record->alpha;
         sprintf(text, sCampHpNameFormat, datPersonaGetGivenName(work->partyIds[(recordIndex - 30) / 10]));
-        frFontDrawTextWidthScaled(record->x, (s32)record->y + 3, record->scale, opacity | 0xffffff00U, 10, 1, text, 0x10, 0x78);
+        frFontDrawTextWidthScaled(record->x, (s32)record->y + 3, record->scale, opacity | 0xffffff00U, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0x78);
         break;
     case 31:
     case 41:
@@ -5150,7 +5152,7 @@ void h_campItemDrawRecord(CampMenuDrawItem* record, s32 recordIndex, CampEquipme
         }
         opacity = 255 - record->alpha;
         frFontDrawText((130.0f + (f32)(s32)record->x) - 10.0f, 10.0f + (f32)(s32)record->y, 100.0f, opacity | 0xffffff00U, 10,
-                     1, func_00173220(persona->id), 0x10, 0);
+                     1, func_00173220(persona->id), FRFONT_ALIGN_MIDDLE, 0);
         break;
     case 70:
         func_001159f0(inheritedParent, gCampScreenSprites[2], 8, record->x - 16.0f, record->y, (u8)record->alpha, record->scale);
@@ -6639,6 +6641,11 @@ void h_campItemDrawKeyItemRecord(CampMenuDrawItem* item, s32 type, CampEquipment
 }
 
 extern u32 nmMesWindowQueueCurrentChoice(s32 string);
+/* States of the Item page (h_campUpdateNewItemTask). The page has three tabs, Items, Equipment and Key Items (CAMP_ITEM_BUILD_LISTS
+ * builds the key item list from the ids 5001..5127 whose flag id - 0x1188 is set); the tab order on Right is Items -> Equipment ->
+ * Key Items -> Items and Left reverses it. A state named OPEN_X_FROM_Y / WAIT_X_FROM_Y is the switch from tab Y to tab X (the
+ * animation of h_campRequestRootMenuTransition's (target, current) pair); 14 / 15 are entered by Right on the Key Items tab and 29 / 30
+ * by Left on Items (their old names had the direction reversed; w5rev-camp checked all six pairs). */
 enum CampItemScreenState {
     CAMP_ITEM_LOAD = 0,
     CAMP_ITEM_WAIT_RESOURCES = 1,
@@ -6654,23 +6661,23 @@ enum CampItemScreenState {
     CAMP_ITEM_CLOSE_PERSONA_TARGETS = 11,
     CAMP_ITEM_OPEN_ITEMS_FROM_EQUIPMENT = 12,
     CAMP_ITEM_WAIT_ITEMS_FROM_EQUIPMENT = 13,
-    CAMP_ITEM_OPEN_SOCIAL_FROM_ITEMS = 14,
-    CAMP_ITEM_WAIT_SOCIAL_FROM_ITEMS = 15,
+    CAMP_ITEM_OPEN_ITEMS_FROM_KEY_ITEMS = 14,
+    CAMP_ITEM_WAIT_ITEMS_FROM_KEY_ITEMS = 15,
     CAMP_ITEM_OPEN_EQUIPMENT = 16,
     CAMP_ITEM_WAIT_EQUIPMENT = 17,
     CAMP_ITEM_EQUIPMENT = 18,
     CAMP_ITEM_CLOSE_EQUIPMENT = 19,
-    CAMP_ITEM_OPEN_EQUIPMENT_FROM_SOCIAL = 20,
-    CAMP_ITEM_WAIT_EQUIPMENT_FROM_SOCIAL = 21,
+    CAMP_ITEM_OPEN_EQUIPMENT_FROM_KEY_ITEMS = 20,
+    CAMP_ITEM_WAIT_EQUIPMENT_FROM_KEY_ITEMS = 21,
     CAMP_ITEM_OPEN_EQUIP_PROMPT = 22,
     CAMP_ITEM_WAIT_EQUIP_NOTICE = 23,
     CAMP_ITEM_WAIT_EQUIP_PROMPT = 24,
-    CAMP_ITEM_OPEN_SOCIAL_FROM_EQUIPMENT = 25,
-    CAMP_ITEM_WAIT_SOCIAL_FROM_EQUIPMENT = 26,
-    CAMP_ITEM_SOCIAL = 27,
-    CAMP_ITEM_CLOSE_SOCIAL = 28,
-    CAMP_ITEM_OPEN_SOCIAL = 29,
-    CAMP_ITEM_WAIT_SOCIAL = 30,
+    CAMP_ITEM_OPEN_KEY_ITEMS_FROM_EQUIPMENT = 25,
+    CAMP_ITEM_WAIT_KEY_ITEMS_FROM_EQUIPMENT = 26,
+    CAMP_ITEM_KEY_ITEMS = 27,
+    CAMP_ITEM_CLOSE_KEY_ITEMS = 28,
+    CAMP_ITEM_OPEN_KEY_ITEMS_FROM_ITEMS = 29,
+    CAMP_ITEM_WAIT_KEY_ITEMS_FROM_ITEMS = 30,
 };
 
 /* measured: the scoped loop invariants, dead-assignment and lifetime settings
@@ -6824,8 +6831,8 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 root->frame = 0;
             }
             if (work->openFrame == 4) {
-                h_campRequestMenuTransition(sCampPanelTransitionTask, 9);
-                FUN_00122710(sCampKaniControlTask, 9);
+                h_campRequestMenuTransition(sCampPanelTransitionTask, CAMP_PAGE_ITEMS);
+                FUN_00122710(sCampKaniControlTask, CAMP_PAGE_ITEMS);
             }
             work->openFrame++;
         } else {
@@ -6834,13 +6841,13 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
         break;
     }
     case CAMP_ITEM_BUILD_LISTS:
-        result = h_campRequestRootMenuTransition(sCampMenuTask, 9);
+        result = h_campRequestRootMenuTransition(sCampMenuTask, CAMP_PAGE_ITEMS);
         if (result != 0) {
             itemList = work->itemList;
             {
                 s32 inventoryId;
                 s32 inventoryCount = 0;
-                for (inventoryId = 4000; inventoryId < 0x1080; inventoryId++) {
+                for (inventoryId = ITEM_FIRST; inventoryId < ITEM_END; inventoryId++) {
                     stock = datGetItemCount(PC_HERO, (s16)inventoryId);
                     if (stock != 0) {
                         itemList->entries[inventoryCount].itemId = inventoryId;
@@ -6854,7 +6861,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             h_campBuildEquipmentList(work->equipmentListAlt);
             itemList = work->keyItemList;
             count = 0;
-            nextEntry = 0x1389;
+            nextEntry = KEYITEM_FIRST + 1;
             for (itemId = nextEntry; itemId < 0x1408; itemId++) {
                 result = datGetFlag(itemId - 0x1188);
                 if (result != 0) {
@@ -6960,7 +6967,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                         left = (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_LEFT) != 0;
                     }
                     if (left) {
-                        work->state = CAMP_ITEM_OPEN_SOCIAL;
+                        work->state = CAMP_ITEM_OPEN_KEY_ITEMS_FROM_ITEMS;
                     } else {
                         itemList = work->itemList;
                         h_campUpdatePagedCursor(itemList->entryCount, 5, &itemList->firstVisibleEntry,
@@ -7002,7 +7009,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 }
             }
         }
-        result = h_campRequestRootMenuTransition(sCampMenuTask, 10);
+        result = h_campRequestRootMenuTransition(sCampMenuTask, CAMP_PAGE_ITEM_TARGETS);
         if (result != 0) {
             h_campItemOpenTargetList(work);
             work->state = CAMP_ITEM_TARGETS;
@@ -7112,7 +7119,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 }
             }
         }
-        result = h_campRequestRootMenuTransition(sCampMenuTask, 9);
+        result = h_campRequestRootMenuTransition(sCampMenuTask, CAMP_PAGE_ITEMS);
         if (result != 0) {
             h_campItemCloseTargetList(work);
             work->state = CAMP_ITEM_ITEMS;
@@ -7128,7 +7135,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 }
             }
         }
-        result = h_campRequestRootMenuTransition(sCampMenuTask, 10);
+        result = h_campRequestRootMenuTransition(sCampMenuTask, CAMP_PAGE_ITEM_TARGETS);
         if (result != 0) {
             FUN_00143ee0(work);
             work->state = CAMP_ITEM_PERSONA_TARGETS;
@@ -7268,7 +7275,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 }
             }
         }
-        result = h_campRequestRootMenuTransition(sCampMenuTask, 9);
+        result = h_campRequestRootMenuTransition(sCampMenuTask, CAMP_PAGE_ITEMS);
         if (result != 0) {
             FUN_00144910(work);
             work->state = CAMP_ITEM_ITEMS;
@@ -7284,7 +7291,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 }
             }
         }
-        result = h_campRequestRootMenuTransition(sCampMenuTask, 9);
+        result = h_campRequestRootMenuTransition(sCampMenuTask, CAMP_PAGE_ITEMS);
         if (result != 0) {
             h_campItemSwitchEquipmentToItems(work);
             work->state = CAMP_ITEM_WAIT_ITEMS_FROM_EQUIPMENT;
@@ -7324,7 +7331,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             }
         }
         break;
-    case CAMP_ITEM_OPEN_SOCIAL_FROM_ITEMS:
+    case CAMP_ITEM_OPEN_ITEMS_FROM_KEY_ITEMS:
         for (index = 0; index < 0x28; index++) {
             drawItems = work->keyItemRecords;
             row = campMenuItemAt(drawItems, index);
@@ -7334,13 +7341,13 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 }
             }
         }
-        result = h_campRequestRootMenuTransition(sCampMenuTask, 9);
+        result = h_campRequestRootMenuTransition(sCampMenuTask, CAMP_PAGE_ITEMS);
         if (result != 0) {
             h_campItemSwitchKeyItemsToItems(work);
-            work->state = CAMP_ITEM_WAIT_SOCIAL_FROM_ITEMS;
+            work->state = CAMP_ITEM_WAIT_ITEMS_FROM_KEY_ITEMS;
         }
         break;
-    case CAMP_ITEM_WAIT_SOCIAL_FROM_ITEMS:
+    case CAMP_ITEM_WAIT_ITEMS_FROM_KEY_ITEMS:
         complete = true;
         {
             s32 rowIndex;
@@ -7384,7 +7391,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 }
             }
         }
-        result = h_campRequestRootMenuTransition(sCampMenuTask, 0xb);
+        result = h_campRequestRootMenuTransition(sCampMenuTask, CAMP_PAGE_ITEM_EQUIPMENT);
         if (result != 0) {
             h_campItemSwitchItemsToEquipment(work);
             work->state = CAMP_ITEM_WAIT_EQUIPMENT;
@@ -7465,7 +7472,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                     u32 right = (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_RIGHT) != 0 ||
                                 (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_RIGHT) != 0;
                     if (right) {
-                        work->state = CAMP_ITEM_OPEN_SOCIAL_FROM_EQUIPMENT;
+                        work->state = CAMP_ITEM_OPEN_KEY_ITEMS_FROM_EQUIPMENT;
                     } else {
                         equipmentList = work->equipmentListAlt;
                         h_campUpdatePagedCursor(equipmentList->entryCount, 5,
@@ -7563,7 +7570,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             return KWLNTASK_STOP;
         }
         break;
-    case CAMP_ITEM_OPEN_EQUIPMENT_FROM_SOCIAL:
+    case CAMP_ITEM_OPEN_EQUIPMENT_FROM_KEY_ITEMS:
         for (index = 0; index < 0x28; index++) {
             drawItems = work->keyItemRecords;
             row = campMenuItemAt(drawItems, index);
@@ -7573,13 +7580,13 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 }
             }
         }
-        result = h_campRequestRootMenuTransition(sCampMenuTask, 0xb);
+        result = h_campRequestRootMenuTransition(sCampMenuTask, CAMP_PAGE_ITEM_EQUIPMENT);
         if (result != 0) {
             h_campItemSwitchKeyItemsToEquipment(work);
-            work->state = CAMP_ITEM_WAIT_EQUIPMENT_FROM_SOCIAL;
+            work->state = CAMP_ITEM_WAIT_EQUIPMENT_FROM_KEY_ITEMS;
         }
         break;
-    case CAMP_ITEM_WAIT_EQUIPMENT_FROM_SOCIAL:
+    case CAMP_ITEM_WAIT_EQUIPMENT_FROM_KEY_ITEMS:
         complete = true;
         {
             s32 rowIndex;
@@ -7613,7 +7620,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             }
         }
         break;
-    case CAMP_ITEM_OPEN_SOCIAL_FROM_EQUIPMENT:
+    case CAMP_ITEM_OPEN_KEY_ITEMS_FROM_EQUIPMENT:
         for (index = 0; index < 0x28; index++) {
             drawItems = work->equipmentRecords;
             row = campMenuItemAt(drawItems, index);
@@ -7623,13 +7630,13 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 }
             }
         }
-        result = h_campRequestRootMenuTransition(sCampMenuTask, 0xc);
+        result = h_campRequestRootMenuTransition(sCampMenuTask, CAMP_PAGE_ITEM_KEY_ITEMS);
         if (result != 0) {
             h_campItemSwitchEquipmentToKeyItems(work);
-            work->state = CAMP_ITEM_WAIT_SOCIAL_FROM_EQUIPMENT;
+            work->state = CAMP_ITEM_WAIT_KEY_ITEMS_FROM_EQUIPMENT;
         }
         break;
-    case CAMP_ITEM_WAIT_SOCIAL_FROM_EQUIPMENT:
+    case CAMP_ITEM_WAIT_KEY_ITEMS_FROM_EQUIPMENT:
         complete = true;
         {
             s32 rowIndex;
@@ -7648,7 +7655,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             }
         }
         if (complete) {
-            work->state = CAMP_ITEM_SOCIAL;
+            work->state = CAMP_ITEM_KEY_ITEMS;
         }
         {
             s32 rowIndex;
@@ -7663,7 +7670,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             }
         }
         break;
-    case CAMP_ITEM_SOCIAL:
+    case CAMP_ITEM_KEY_ITEMS:
         complete = true;
         {
             s32 rowIndex;
@@ -7689,7 +7696,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 func_0018bc10(&work->title, 0, 2, 2, titleOrigin, titleOrigin, 0, 0,
                               100.0f, 0, 10);
                 h_campItemCloseKeyItemsTab(work);
-                work->state = CAMP_ITEM_CLOSE_SOCIAL;
+                work->state = CAMP_ITEM_CLOSE_KEY_ITEMS;
             } else {
                 u32 directionPressed = true;
                 if (((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_LEFT) == 0) &&
@@ -7697,12 +7704,12 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                     directionPressed = false;
                 }
                 if (directionPressed) {
-                    work->state = CAMP_ITEM_OPEN_EQUIPMENT_FROM_SOCIAL;
+                    work->state = CAMP_ITEM_OPEN_EQUIPMENT_FROM_KEY_ITEMS;
                 } else {
                     u32 right = (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_RIGHT) != 0 ||
                                  (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_RIGHT) != 0;
                     if (right) {
-                        work->state = CAMP_ITEM_OPEN_SOCIAL_FROM_ITEMS;
+                        work->state = CAMP_ITEM_OPEN_ITEMS_FROM_KEY_ITEMS;
                     } else {
                         itemList = work->keyItemList;
                         h_campUpdatePagedCursor(itemList->entryCount, 5, &itemList->firstVisibleEntry,
@@ -7712,7 +7719,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             }
         }
         break;
-    case CAMP_ITEM_CLOSE_SOCIAL:
+    case CAMP_ITEM_CLOSE_KEY_ITEMS:
         complete = true;
         {
             s32 rowIndex;
@@ -7734,7 +7741,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             return KWLNTASK_STOP;
         }
         break;
-    case CAMP_ITEM_OPEN_SOCIAL:
+    case CAMP_ITEM_OPEN_KEY_ITEMS_FROM_ITEMS:
         for (index = 0; index < 0x50; index++) {
             drawItems = campEquipmentDrawItems(work);
             row = campMenuItemAt(drawItems, index);
@@ -7744,13 +7751,13 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 }
             }
         }
-        result = h_campRequestRootMenuTransition(sCampMenuTask, 0xc);
+        result = h_campRequestRootMenuTransition(sCampMenuTask, CAMP_PAGE_ITEM_KEY_ITEMS);
         if (result != 0) {
             h_campItemSwitchItemsToKeyItems(work);
-            work->state = CAMP_ITEM_WAIT_SOCIAL;
+            work->state = CAMP_ITEM_WAIT_KEY_ITEMS_FROM_ITEMS;
         }
         break;
-    case CAMP_ITEM_WAIT_SOCIAL:
+    case CAMP_ITEM_WAIT_KEY_ITEMS_FROM_ITEMS:
         complete = true;
         {
             s32 rowIndex;
@@ -7769,7 +7776,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             }
         }
         if (complete) {
-            work->state = CAMP_ITEM_SOCIAL;
+            work->state = CAMP_ITEM_KEY_ITEMS;
         }
         {
             s32 rowIndex;

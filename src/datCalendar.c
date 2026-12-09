@@ -33,6 +33,7 @@
 #include "datCalendar.h"
 #include "g_flags.h"
 #include "datCalendarCondition.h"
+#include "frFontIds.h"
 typedef struct
 {
     f32 x;
@@ -5050,7 +5051,7 @@ void* clndUpdateConditionHelpDrawTask(KwlnTask* task)
                       6,
                       1,
                       sConditionMessages[work->messageIndex],
-                      0x18,
+                      FRFONT_ALIGN_CENTER_X | FRFONT_ALIGN_MIDDLE,
                       0);
         work->timer++;
         if (work->timer >= 0x5a)
@@ -5605,7 +5606,7 @@ void* bootupCheckMemcardUpdateTask(KwlnTask* task)
             break;
 
         case 1:
-            mcShowMessage(work->task, 0xf);
+            mcShowMessage(work->task, MC_MSG_CHECKING_CARD);
             work->timer = 0x3c;
             work->state = 2;
             break;
@@ -5636,11 +5637,11 @@ void* bootupCheckMemcardUpdateTask(KwlnTask* task)
         case 4:
             if (work->result == -6)
             {
-                mcShowMessage(work->task, 0x15);
+                mcShowMessage(work->task, MC_MSG_NO_SPACE_START_ANYWAY);
             }
             else
             {
-                mcShowMessage(work->task, 0x10);
+                mcShowMessage(work->task, MC_MSG_NO_CARD_START_ANYWAY);
             }
             work->state = 5;
             break;
@@ -5712,7 +5713,7 @@ void* func_00188900(KwlnTask* task)
             break;
 
         case 1:
-            mcShowMessage(work->task, 0x11);
+            mcShowMessage(work->task, MC_MSG_SAVE_NEW_CYCLE_PROMPT);
             work->state = 2;
             break;
 
@@ -5720,12 +5721,12 @@ void* func_00188900(KwlnTask* task)
             status = mcPollMessageAnswer(work->task);
             if (status == 1)
             {
-                mcShowMessage(work->task, 0x12);
+                mcShowMessage(work->task, MC_MSG_CYCLE_NOTICE);
                 work->state = 4;
             }
             else if (status == 2)
             {
-                mcShowMessage(work->task, 0x13);
+                mcShowMessage(work->task, MC_MSG_RETURN_TO_TITLE_PROMPT);
                 work->state = 3;
             }
             break;
@@ -5762,7 +5763,7 @@ void* func_00188900(KwlnTask* task)
                 if (status == 0)
                 {
                     work->task = mcCreateWndProcTask(task, 1);
-                    mcShowMessage(work->task, 0x13);
+                    mcShowMessage(work->task, MC_MSG_RETURN_TO_TITLE_PROMPT);
                     work->state = 3;
                 }
                 else

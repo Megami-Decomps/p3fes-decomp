@@ -2916,8 +2916,8 @@ u32 fclShopUpdateSequence(void* contextArg)
         datAddHeroEquipment(&scratch.delivery.equipment);
         datClearShopDelivery();
         FUN_003f0d60(shop->mode, scratch.delivery.bonus);
-        nmMesWindowSetCurrentValue(0, scratch.delivery.equipment.rank, 0x11);
-        nmMesWindowSetCurrentValue(1, scratch.delivery.equipment.id, 0x11);
+        nmMesWindowSetCurrentValue(0, scratch.delivery.equipment.rank, ITF_MES_VAR_RAW_VALUE);
+        nmMesWindowSetCurrentValue(1, scratch.delivery.equipment.id, ITF_MES_VAR_RAW_VALUE);
         result = FUN_00401890(scratch.delivery.equipment.id);
         if (result != 0) {
             nmMesWindowRequestCurrentMessage(0x17);
@@ -4841,8 +4841,8 @@ NmCallback fclShopArmsCombineNodeUpdate(NmContext *ctx, NmNode *node)
         break;
     case 13:
         work->phase = 14;
-        nmMesWindowSetCurrentValue(0, (s8)work->item.kind, 0x11);
-        nmMesWindowSetCurrentValue(1, work->item.id, 0x11);
+        nmMesWindowSetCurrentValue(0, (s8)work->item.kind, ITF_MES_VAR_RAW_VALUE);
+        nmMesWindowSetCurrentValue(1, work->item.id, ITF_MES_VAR_RAW_VALUE);
         if (FUN_00401890(work->item.id) != 0) {
             nmMesWindowRequestCurrentMessage(17);
         } else {
@@ -5972,9 +5972,9 @@ NmCallback fclShopBookRegistNodeUpdate(u32 contextHandle, NmNode* nodeHandle)
 
       nmMesWindowRequestCurrentMessage(0x17);
 
-      nmMesWindowSetCurrentMesFlags(0x4000000);
+      nmMesWindowSetCurrentMesFlags(ITF_MES_NO_BUTTON_ADVANCE);
 
-      nmMesWindowSetCurrentMesFlags(0x100000);
+      nmMesWindowSetCurrentMesFlags(ITF_MES_NO_MARKER);
 
     /* Fall through. */
     case 2:
@@ -6000,9 +6000,9 @@ NmCallback fclShopBookRegistNodeUpdate(u32 contextHandle, NmNode* nodeHandle)
 
         nmCmdListRequestClose(owner);
 
-        nmMesWindowClearCurrentMesFlags(0x4000000);
+        nmMesWindowClearCurrentMesFlags(ITF_MES_NO_BUTTON_ADVANCE);
 
-        nmMesWindowClearCurrentMesFlags(0x100000);
+        nmMesWindowClearCurrentMesFlags(ITF_MES_NO_MARKER);
 
         nmMesWindowReleaseCurrent();
       } else {
@@ -6017,9 +6017,9 @@ NmCallback fclShopBookRegistNodeUpdate(u32 contextHandle, NmNode* nodeHandle)
 
           work->flags |= 1;
 
-          nmMesWindowClearCurrentMesFlags(0x4000000);
+          nmMesWindowClearCurrentMesFlags(ITF_MES_NO_BUTTON_ADVANCE);
 
-          nmMesWindowClearCurrentMesFlags(0x100000);
+          nmMesWindowClearCurrentMesFlags(ITF_MES_NO_MARKER);
 
           nmMesWindowReleaseCurrent();
         } else {
@@ -6221,7 +6221,7 @@ NmCallback fclShopBookRegistNodeUpdate(u32 contextHandle, NmNode* nodeHandle)
 
       nmMesWindowSetCurrentDefaultChoice(1);
 
-      nmMesWindowClearCurrentMesFlags(0x4000000);
+      nmMesWindowClearCurrentMesFlags(ITF_MES_NO_BUTTON_ADVANCE);
 
     /* Fall through. */
     case 0xc:

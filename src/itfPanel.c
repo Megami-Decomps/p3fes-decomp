@@ -23,6 +23,8 @@
 #include "g_flags.h"
 
 #include "itfPanelTypes.h"
+#include "frFontIds.h"
+#include "itfMesIds.h"
 
 typedef int (*code)(...);
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
@@ -135,7 +137,7 @@ ItfMesFrameTask* itfPnlRegist2(s32 kind, u32 param)
     void* body;
 
     printf("itfPnlRegist2()\n");
-    if (kind < 0 || kind >= 0xf) {
+    if (kind < 0 || kind >= ITF_PNL_COUNT) {
         K_Assert("itfPanel.c", 0x1b5);
     }
     frame = H_Malloc(sizeof(ItfMesFrameTask));
@@ -149,27 +151,27 @@ ItfMesFrameTask* itfPnlRegist2(s32 kind, u32 param)
         memset(body, 0, bodySize[kind]);
     }
     switch (kind) {
-    case 10:
+    case ITF_PNL_DIALOG:
         frame->step[0] = itfPnlDialogReset;
         frame->step[1] = itfPnlDialogOpenStep;
         frame->step[2] = itfPnlDialogCloseStep;
         break;
-    case 11:
+    case ITF_PNL_DIALOG_CHOICE:
         frame->step[0] = itfPnlDialogChoiceReset;
         frame->step[1] = itfPnlDialogChoiceOpenStep;
         frame->step[2] = itfPnlDialogChoiceCloseStep;
         break;
-    case 12:
+    case ITF_PNL_ASSIST:
         frame->step[1] = itfPnlAssistOpenStep;
         frame->step[2] = itfPnlAssistCloseStep;
         frame->step[3] = NULL;
         break;
-    case 13:
+    case ITF_PNL_POPUP:
         frame->step[0] = itfPnlPopupReset;
         frame->step[1] = itfPnlPopupOpenStep;
         frame->step[2] = itfPnlPopupCloseStep;
         break;
-    case 14:
+    case ITF_PNL_NONE:
         frame->step[1] = NULL;
         frame->step[2] = NULL;
         frame->step[3] = NULL;
@@ -177,16 +179,16 @@ ItfMesFrameTask* itfPnlRegist2(s32 kind, u32 param)
     }
     if (param != 0) {
         switch (kind) {
-        case 6:
+        case ITF_PNL_WINDOW:
             ((ItfMesFrameAnim*)frame->body)->phase = param;
             break;
-        case 7:
+        case ITF_PNL_LABEL:
             ((ItfMesFrameAnim*)frame->body)->phase = param;
             break;
-        case 9:
+        case ITF_PNL_CHOICE_SHADE:
             ((ItfMesFrameAnim*)frame->body)->phase = param;
             break;
-        case 8:
+        case ITF_PNL_TEXTURED:
             ((ItfMesFrameAnim*)frame->body)->phase = param;
             break;
         }
@@ -1263,7 +1265,7 @@ void itfPnlSetAssistSlot(ItfMesFrameTask* frame, s32 assistSlot)
     if (frame == NULL) {
         K_Assert("itfPanel.c", 0x80b);
     }
-    if (frame->kind != 12) {
+    if (frame->kind != ITF_PNL_ASSIST) {
         K_Assert("itfPanel.c", 0x80c);
     }
     ((ItfMesFrameAnim*)frame->body)->slide = assistSlot;
@@ -1607,7 +1609,7 @@ s32 itfMesCmdInsertVariable(u32 arg, ItfMesCmdCtx* ctx)
 // FUN_003AC6C0
 s32 itfMesCmdEndMessage(u32 arg, ItfMesCmdCtx* ctx)
 {
-    gFrFontStateFlags = gFrFontStateFlags | 1;
+    gFrFontStateFlags = gFrFontStateFlags | FRFONT_STATE_END;
     return 1;
 }
 
@@ -1756,7 +1758,7 @@ s32 itfMesCmdNoop0e(u32 arg, ItfMesCmdCtx* ctx)
 // FUN_003ACA50
 s32 FUN_003aca50(u32 arg, ItfMesCmdCtx* ctx)
 {
-    if ((gFrFontGlyphFlags & 4) == 0) {
+    if ((gFrFontGlyphFlags & FRFONT_GLYPH_NEWLINE_CHARS) == 0) {
         frFontContextNewLine(ctx);
     }
     return 0;
@@ -1765,7 +1767,7 @@ s32 FUN_003aca50(u32 arg, ItfMesCmdCtx* ctx)
 // FUN_003ACA90
 s32 itfMesCmdHideLabel(u32 arg, ItfMesCmdCtx* ctx)
 {
-    gFrFontStateFlags = gFrFontStateFlags | 2;
+    gFrFontStateFlags = gFrFontStateFlags | FRFONT_STATE_NO_LABEL;
     return 0;
 }
 
@@ -1774,11 +1776,11 @@ u32 FUN_003acab0(u32 arg, ItfMesCmdCtx* ctx)
 {
     u32 result;
 
-    if ((gFrFontGlyphFlags & 8) != 0) {
-        gFrFontStateFlags = gFrFontStateFlags | 1;
+    if ((gFrFontGlyphFlags & FRFONT_GLYPH_END_ON_TAG_11) != 0) {
+        gFrFontStateFlags = gFrFontStateFlags | FRFONT_STATE_END;
         result = 1;
     } else {
-        if ((gFrFontGlyphFlags & 0x20) != 0) {
+        if ((gFrFontGlyphFlags & FRFONT_GLYPH_LINE_BREAK_ON_TAG_11) != 0) {
             frFontContextNewLine(ctx);
         }
         result = 0;
@@ -1847,7 +1849,7 @@ s32 itfMesCmdPlayVoice(u32 arg, ItfMesCmdCtx* ctx)
     if (datGetFlag(FLG_OPT_VOICE) == 0) {
         return 0;
     }
-    if ((gFrFontGlyphFlags & 0x100) != 0) {
+    if ((gFrFontGlyphFlags & FRFONT_GLYPH_NO_VOICE) != 0) {
         return 0;
     }
     func_0010a2e0(2, 2, packed);
@@ -1869,7 +1871,7 @@ u32 itfMesCmdPlayVoiceBank(u32 unused, ItfMesCmdCtx *ctx)
     if (datGetFlag(FLG_OPT_VOICE) == 0) {
         return 0;
     }
-    if ((gFrFontGlyphFlags & 0x100) != 0) {
+    if ((gFrFontGlyphFlags & FRFONT_GLYPH_NO_VOICE) != 0) {
         return 0;
     }
     func_0010a2e0(first, 2, second);
@@ -1950,7 +1952,7 @@ s32 FUN_003ad2a0(u32 arg, ItfMesCmdCtx* ctx)
     gp0xffffb938 = itfMesCmdArg(itfMesCmdData(ctx));
     data = ctx->cursor + ctx->text;
     gp0xffffb93c = itfMesCmdArg(data + 2);
-    gFrFontStateFlags = gFrFontStateFlags | 8;
+    gFrFontStateFlags = gFrFontStateFlags | FRFONT_STATE_ARGS_STORED;
     return 0;
 }
 

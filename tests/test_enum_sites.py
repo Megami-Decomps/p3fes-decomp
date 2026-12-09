@@ -384,6 +384,100 @@ class Replacer(unittest.TestCase):
         self.assertEqual(len(set(states.values())), len(states))
         self.assertEqual(sorted(set(range(33)) - set(states.values())), [22])
 
+    def test_wave5_ui_id_headers(self):
+        # camp: the 17 menu pages are the ids of the (target, current) dispatch table, the item tab states keep their direction after the renames
+        pages = E.parse_enum("include/Camp/h_camp.h", "CampMenuPage")
+        self.assertEqual(sorted(pages.values()), list(range(17)))
+        self.assertEqual((pages["CAMP_PAGE_CLOSE"], pages["CAMP_PAGE_ROOT"], pages["CAMP_PAGE_ITEM_KEY_ITEMS"]), (0, 1, 12))
+        items = E.parse_enum("src/Camp/_h_camp_comu.c", "CampItemScreenState")
+        self.assertEqual(sorted(items.values()), list(range(31)))
+        for state, name in ((14, "OPEN_ITEMS_FROM_KEY_ITEMS"), (15, "WAIT_ITEMS_FROM_KEY_ITEMS"), (20, "OPEN_EQUIPMENT_FROM_KEY_ITEMS"),
+                            (25, "OPEN_KEY_ITEMS_FROM_EQUIPMENT"), (27, "KEY_ITEMS"), (29, "OPEN_KEY_ITEMS_FROM_ITEMS"), (30, "WAIT_KEY_ITEMS_FROM_ITEMS")):
+            self.assertEqual(items["CAMP_ITEM_" + name], state, name)
+        system = E.parse_enum("src/Camp/_h_camp_system.c", "CampSystemMenuState")
+        self.assertEqual(sorted(system.values()), list(range(34)))
+        for name in ("CONFIG", "OLD_DOCUMENTS", "FUSION_SPELLS", "QUEST"):  # the page names say the page; each has an ENTER / WAIT / page / LEAVE / WAIT_LEAVE run
+            vals = [system[k] for k in system if k.endswith("_" + name) and k.startswith("CAMP_SYSTEM_")]
+            self.assertEqual(len(vals), 5, name)
+            self.assertEqual(vals, list(range(vals[0], vals[0] + 5)), name)
+        rows = E.parse_enum("src/Camp/_h_camp_system.c", "CampSystemRow")
+        self.assertEqual([rows[k] for k in sorted(rows, key=rows.get)], [0, 1, 2, 3, 4, 5])
+        self.assertEqual(E.parse_enum("src/Camp/_h_camp_fr_status.c", "CampFrStatusCommand")["CAMP_FRSTATUS_CMD_CLOSE"], -1)
+        # command lists: single-bit state flags, requests above them; fade states 0..5; update results 0..3
+        NMI = "include/nmCmdListIds.h"
+        flags = E.parse_defines(NMI, r"NMCMD_(?:FLAG|REQUEST)_")
+        self.assertEqual(len(flags), 20)
+        self.assertEqual(len(set(flags.values())), 20)
+        for name, v in flags.items():
+            self.assertEqual(bin(v).count("1"), 1, name)
+        self.assertEqual(sorted(E.parse_enum(NMI, "NmCmdListFadeState").values()), list(range(6)))
+        self.assertEqual(sorted(E.parse_enum(NMI, "NmCmdListUpdateResult").values()), [0, 1, 2, 3])
+        self.assertEqual(sorted(E.parse_enum("include/nmMesWindow.h", "NmMesWindowState").values()), [0, 1, 2, 3])
+        # memory card: the 29 rows of gMcMenuRows; opening / ending machines
+        self.assertEqual(sorted(E.parse_enum("include/mc.h", "McMessageId").values()), list(range(29)))
+        self.assertIn("29 rows at gMcMenuRows", (ROOT / "src/mc.c").read_text(errors="replace"))
+        self.assertEqual(sorted(E.parse_enum("src/Main/OpEd/op_root.c", "OpRootMode").values()), list(range(19)))
+        self.assertEqual(sorted(E.parse_enum("include/Main/OpEd/op_fade_mid.h", "BrpSeqState").values()), list(range(7)))
+        self.assertEqual(sorted(E.parse_enum("include/Main/Battle/Data/datPersonaTypes.h", "DatPersonaLearnType").values()), list(range(5)))
+        for name, v in E.parse_defines("include/Main/OpEd/op_fade_mid.h", "BRPSEQ_FLAG_").items():
+            self.assertEqual(bin(v).count("1"), 1, name)
+        # message window: window types 0..7, the 15 frame kinds (itfPnlRegist2 asserts kind < 0xf), phase fields in disjoint masks, option bits above them
+        ITF = "include/itfMesIds.h"
+        self.assertEqual(sorted(E.parse_enum(ITF, "ItfMesWindowType").values()), list(range(8)))
+        kinds = E.parse_enum(ITF, "ItfPnlKind")
+        self.assertEqual(sorted(v for k, v in kinds.items() if k != "ITF_PNL_COUNT"), list(range(15)))
+        self.assertEqual(kinds["ITF_PNL_COUNT"], 15)
+        masks = E.parse_defines(ITF, r"ITF_MES_\w*PHASE_MASK")
+        self.assertEqual(sorted(masks.values()), [0x7, 0x38, 0x300, 0xc00, 0x3000])
+        allmask = 0
+        for v in masks.values():
+            self.assertEqual(allmask & v, 0)
+            allmask |= v
+        for tag, mask in (("ItfMesFramePhase", "ITF_MES_FRAME_PHASE_MASK"), ("ItfMesChoiceFramePhase", "ITF_MES_CHOICE_FRAME_PHASE_MASK"),
+                          ("ItfMesLabelFramePhase", "ITF_MES_LABEL_PHASE_MASK"), ("ItfMesRowPhase", "ITF_MES_ROW_PHASE_MASK"),
+                          ("ItfMesChoicePhase", "ITF_MES_CHOICE_PHASE_MASK")):
+            for name, v in E.parse_enum(ITF, tag).items():
+                self.assertEqual(v & ~masks[mask], 0, name)
+        outside = E.parse_defines(ITF, "ITF_MES_OUTSIDE_FLAG_MASK")["ITF_MES_OUTSIDE_FLAG_MASK"]
+        for v, name in E.FAMILIES["itfmesflag"].by_value.items():
+            self.assertEqual(bin(v).count("1"), 1, name)
+            self.assertEqual(v & outside, v, name)
+            self.assertEqual(v & allmask, 0, name)
+        self.assertEqual(sorted(E.parse_enum(ITF, "ItfMesVariableFormat").values()), [0, 3, 4, 5, 6, 7, 8, 9, 16, 17])
+        self.assertEqual(sorted(E.parse_enum(ITF, "ItfMesClubId").values()), list(range(8)))
+        # font engine: the 74 handlers of the tag table (gFrFontTagHandlers[2..0x4b]), the wait tokens are tags 0x14 / 0x15 / 0x46 / 0x47 (two units) and 0x17
+        FRF = "include/frFontIds.h"
+        tags = E.parse_enum(FRF, "FrFontTag")
+        self.assertEqual(sorted(tags.values()), list(range(2, 0x4c)))
+        by_value = {v: k for k, v in tags.items()}
+        waits = E.parse_enum(FRF, "FrFontWaitTag")
+        self.assertEqual({k: 0xf000 | (v & 0xf00) | (v & 0xff) for k, v in waits.items()}, waits)
+        for name, token in waits.items():
+            self.assertIn(token & 0xff, by_value, name)
+            suffix = by_value[token & 0xff].replace("FRFONT_TAG_", "")
+            self.assertTrue(name.endswith(suffix.split("_")[0]) or "PENDING" in name or "WAIT" in name, (name, suffix))
+        for prefix in ("FRFONT_STATE_", "FRFONT_GLYPH_", "FRFONT_ALIGN_"):
+            for name, v in E.parse_defines(FRF, prefix).items():
+                self.assertEqual(bin(v).count("1"), 1, name)
+        self.assertEqual(sorted(E.parse_enum(FRF, "FrFontEffect").values()), [0, 1, 2])
+
+    def test_flagbits_call_chains_long_or_and_composites(self):
+        # `nmContextManager(ctx)->flags`, `x->flags = x->flags | BIT` and a flag word that is the OR of two named bits
+        src = ("void f(NmContext* ctx, NmManager* mgr) {\n"
+               "  if (nmContextManager(ctx)->flags & 0x400) {}\n"
+               "  mgr->flags = mgr->flags | 0x400000;\n"
+               "  gFrFontStateFlags = gFrFontStateFlags | 3;\n"
+               "  gFrFontStateFlags &= ~0xff;\n}\n")
+        m = E.mask_text(src)
+        by = {r["name"]: r for r in E.RULES}
+        got = []
+        for name in ("nmcmdflag-ctx", "nmcmdflag-mgr", "frstate-bits"):
+            r = by[name]
+            for rr, a, b, s in E.find_flagbits("src/nmCmdList.c" if name != "frstate-bits" else "src/frTagTable.c", src, m, [r]):
+                got.append((src[a:b], E.replacement(rr, rr["family"], rr["kind"], src[a:b])))
+        self.assertEqual(sorted(got, key=lambda x: x[0]), [("0x400", "NMCMD_FLAG_INPUT_LOCKED"), ("0x400000", "NMCMD_REQUEST_FINISH"),
+                                                           ("0xff", None), ("3", "FRFONT_STATE_END | FRFONT_STATE_NO_LABEL")])
+
     def test_switch_expression_and_table_rules(self):
         src = ("void f(EvtEventWork* menu, const s8* part, s32 kind) {\n"
                "  switch (gEvtFieldKinds[kind][menu->childCursor158]) { case 1: break; case 28: break; }\n"

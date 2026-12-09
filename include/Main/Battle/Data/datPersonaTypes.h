@@ -39,6 +39,16 @@ typedef char DatPersonaTableEntry_size_must_be_0x0e[sizeof(DatPersonaTableEntry)
 /* The persona definition table (0x007ce420): one 14-byte row per persona ID. */
 extern DatPersonaTableEntry* gPersonaTable;
 
+/* DatPersonaLearnEntry::type (the type of a row of a persona's learn table; the skill walkers of brp_seq.c and the result screen stop at 0). */
+typedef enum DatPersonaLearnType
+{
+    PERSONA_LEARN_END      = 0, /* brpSeq* walkers stop at type 0 (the table has 0x10 entries, the unused tail is 0) */
+    PERSONA_LEARN_SKILL    = 1, /* the only type counted / listed as a skill to learn (brpSeqCountSkillsToLearn, brpSeqGetLearnEntry, brpSeqCountUpcomingSkills) */
+    PERSONA_LEARN_UNUSED_2 = 2, /* medium: K_ASSERT(0, 0x4bc) in brpSeqCollectOwnedAndLearnableSkills, K_Assert at 0x612 / 0x644 / 0x686 in the counters: no valid table row has it */
+    PERSONA_LEARN_UNUSED_3 = 3, /* medium: K_ASSERT(0, 0x4cc) in the same function */
+    PERSONA_LEARN_BIRTH    = 4 /* medium: skipped by the skill walkers; brpSeqHasBirthReward looks for an entry of this type at or below the persona's level: the birth reward (evolve / gift) marker */
+} DatPersonaLearnType;
+
 // 4 bytes (0x04): skill learn table entry
 typedef struct DatPersonaLearnEntry
 {

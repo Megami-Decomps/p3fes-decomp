@@ -4,6 +4,7 @@
 #include "datCalendar.h"
 #include "GameIds/equipTypes.h"
 #include "g_flags.h"
+#include "frFontIds.h"
 /*
  * _h_camp_system.c: part of the h_camp.c translation unit, included by it (docs/tu_split.md).
  * One compile unit with one pooled-literal set: retail's pool holds one `__FILE__` literal per part,
@@ -65,7 +66,32 @@ u32 h_campSystemUpdateConfigRecords(CampMenuDrawItem* items, MaestroBlobNode** r
 u32 h_campSystemUpdateFusionSpellRecords(CampMenuDrawItem* items, MaestroBlobNode** resources, s32 scroll, s32 cursor);
 u32 h_campSystemUpdateQuestRecords(CampMenuDrawItem* items, MaestroBlobNode** resources, s32 count);
 
-/* Root, page entry/exit and input phases share the same transition records. */
+/* The System page's root rows (CampSystemMenuWork::selectedRow). The root's switch maps each row to the page it enters: 0 the Calendar,
+ * 1 the Quest page (the Elizabeth requests: datGetRequestSlotValue, FUN_00156F80), 2 Fusion Spells (FLG_FUSION_SPELL_FIRST + n,
+ * gSkillNameTable[0x110 + n]: FUN_00156240), 3 Old Documents (the 'Old Document 01..09' texts, flags 0x290 + i: FUN_00155070; the w5 README
+ * calls the row Dictionary), 4 Config (the FLG_OPT_* rows), 5 Back to title (a confirm window, then FLG_HERO_DIED + fade). In The
+ * Answer (datGetScenarioMode() != 0) the cursor starts on row 4 and the Up / Down handlers keep it on rows 4 and 5. */
+enum CampSystemRow
+{
+    CAMP_SYSTEM_ROW_CALENDAR = 0,
+    CAMP_SYSTEM_ROW_QUEST = 1,
+    CAMP_SYSTEM_ROW_FUSION_SPELLS = 2,
+    CAMP_SYSTEM_ROW_OLD_DOCUMENTS = 3,
+    CAMP_SYSTEM_ROW_CONFIG = 4,
+    CAMP_SYSTEM_ROW_BACK_TO_TITLE = 5,
+};
+
+/* Rows of the Config page (CampSystemMenuWork::configRow): rows 0..6 index optionValues[] and the seven FLG_OPT_* flags; the row after
+ * them is the CONFIRM branch of the page. */
+enum CampConfigRow
+{
+    CAMP_CONFIG_ROW_CONFIRM = 7,
+};
+
+/* Root, page entry/exit and input phases share the same transition records. The root rows and the page they enter: Calendar,
+ * Quest, Fusion Spells, Old Documents, Config (CampSystemRow); each page has an ENTER / WAIT / page / LEAVE / WAIT_LEAVE run of
+ * states (the w5 README's u-camp-system route reads the work state 3 list / 8 Config / 13 Old Documents / 18 Fusion Spells / 23 Quest /
+ * 28 Calendar). */
 enum CampSystemMenuState
 {
     CAMP_SYSTEM_REQUEST = 0,
@@ -74,26 +100,26 @@ enum CampSystemMenuState
     CAMP_SYSTEM_ROOT = 3,
     CAMP_SYSTEM_CLOSE_ROOT = 4,
     CAMP_SYSTEM_WAIT_CLOSE_ROOT = 5,
-    CAMP_SYSTEM_ENTER_OPTIONS = 6,
-    CAMP_SYSTEM_WAIT_OPTIONS = 7,
-    CAMP_SYSTEM_OPTIONS = 8,
-    CAMP_SYSTEM_LEAVE_OPTIONS = 9,
-    CAMP_SYSTEM_WAIT_LEAVE_OPTIONS = 10,
-    CAMP_SYSTEM_ENTER_UNLOCKED = 11,
-    CAMP_SYSTEM_WAIT_UNLOCKED = 12,
-    CAMP_SYSTEM_UNLOCKED = 13,
-    CAMP_SYSTEM_LEAVE_UNLOCKED = 14,
-    CAMP_SYSTEM_WAIT_LEAVE_UNLOCKED = 15,
-    CAMP_SYSTEM_ENTER_PERSONAS = 16,
-    CAMP_SYSTEM_WAIT_PERSONAS = 17,
-    CAMP_SYSTEM_PERSONAS = 18,
-    CAMP_SYSTEM_LEAVE_PERSONAS = 19,
-    CAMP_SYSTEM_WAIT_LEAVE_PERSONAS = 20,
-    CAMP_SYSTEM_ENTER_RECORDS = 21,
-    CAMP_SYSTEM_WAIT_RECORDS = 22,
-    CAMP_SYSTEM_RECORDS = 23,
-    CAMP_SYSTEM_LEAVE_RECORDS = 24,
-    CAMP_SYSTEM_WAIT_LEAVE_RECORDS = 25,
+    CAMP_SYSTEM_ENTER_CONFIG = 6,
+    CAMP_SYSTEM_WAIT_CONFIG = 7,
+    CAMP_SYSTEM_CONFIG = 8,
+    CAMP_SYSTEM_LEAVE_CONFIG = 9,
+    CAMP_SYSTEM_WAIT_LEAVE_CONFIG = 10,
+    CAMP_SYSTEM_ENTER_OLD_DOCUMENTS = 11,
+    CAMP_SYSTEM_WAIT_OLD_DOCUMENTS = 12,
+    CAMP_SYSTEM_OLD_DOCUMENTS = 13,
+    CAMP_SYSTEM_LEAVE_OLD_DOCUMENTS = 14,
+    CAMP_SYSTEM_WAIT_LEAVE_OLD_DOCUMENTS = 15,
+    CAMP_SYSTEM_ENTER_FUSION_SPELLS = 16,
+    CAMP_SYSTEM_WAIT_FUSION_SPELLS = 17,
+    CAMP_SYSTEM_FUSION_SPELLS = 18,
+    CAMP_SYSTEM_LEAVE_FUSION_SPELLS = 19,
+    CAMP_SYSTEM_WAIT_LEAVE_FUSION_SPELLS = 20,
+    CAMP_SYSTEM_ENTER_QUEST = 21,
+    CAMP_SYSTEM_WAIT_QUEST = 22,
+    CAMP_SYSTEM_QUEST = 23,
+    CAMP_SYSTEM_LEAVE_QUEST = 24,
+    CAMP_SYSTEM_WAIT_LEAVE_QUEST = 25,
     CAMP_SYSTEM_ENTER_CALENDAR = 26,
     CAMP_SYSTEM_WAIT_CALENDAR = 27,
     CAMP_SYSTEM_CALENDAR = 28,
@@ -142,7 +168,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
     CampSystemMenuWork* work = task->workData;
     switch (work->state) {
     case CAMP_SYSTEM_REQUEST:
-        status = h_campRequestRootMenuTransition(sCampMenuTask, 6);
+        status = h_campRequestRootMenuTransition(sCampMenuTask, CAMP_PAGE_SYSTEM);
         if (status == 0) {
             return NULL;
         }
@@ -196,22 +222,22 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
             if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) != 0) {
                 sdkSndStartStream(0, 0, 0, 1);
                 switch (work->selectedRow) {
-                case 0:
+                case CAMP_SYSTEM_ROW_CALENDAR:
                     work->state = CAMP_SYSTEM_ENTER_CALENDAR;
                     break;
-                case 1:
-                    work->state = CAMP_SYSTEM_ENTER_RECORDS;
+                case CAMP_SYSTEM_ROW_QUEST:
+                    work->state = CAMP_SYSTEM_ENTER_QUEST;
                     break;
-                case 2:
-                    work->state = CAMP_SYSTEM_ENTER_PERSONAS;
+                case CAMP_SYSTEM_ROW_FUSION_SPELLS:
+                    work->state = CAMP_SYSTEM_ENTER_FUSION_SPELLS;
                     break;
-                case 3:
-                    work->state = CAMP_SYSTEM_ENTER_UNLOCKED;
+                case CAMP_SYSTEM_ROW_OLD_DOCUMENTS:
+                    work->state = CAMP_SYSTEM_ENTER_OLD_DOCUMENTS;
                     break;
-                case 4:
-                    work->state = CAMP_SYSTEM_ENTER_OPTIONS;
+                case CAMP_SYSTEM_ROW_CONFIG:
+                    work->state = CAMP_SYSTEM_ENTER_CONFIG;
                     break;
-                case 5:
+                case CAMP_SYSTEM_ROW_BACK_TO_TITLE:
                     nmMesWindowRequestCurrentMessage(7);
                     nmMesWindowQueueCurrentChoice(0);
                     nmMesWindowSetCurrentDefaultChoice(1);
@@ -224,38 +250,38 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                 } else {
                     if (campDirectionRepeat(HPAD_BTN_UP)) {
                         if (datGetScenarioMode() != 0) {
-                            if (work->selectedRow != 4) {
+                            if (work->selectedRow != CAMP_SYSTEM_ROW_CONFIG) {
                                 sdkSndStartStream(0, 0, 0, 0);
                                 work->selectedRow--;
                             } else if (campDirectionFirstPress(HPAD_BTN_UP)) {
                                 sdkSndStartStream(0, 0, 0, 0);
-                                work->selectedRow = 5;
+                                work->selectedRow = CAMP_SYSTEM_ROW_BACK_TO_TITLE;
                             }
                         } else {
-                            if (work->selectedRow != 0) {
+                            if (work->selectedRow != CAMP_SYSTEM_ROW_CALENDAR) {
                                 sdkSndStartStream(0, 0, 0, 0);
                                 work->selectedRow--;
                             } else if (campDirectionFirstPress(HPAD_BTN_UP)) {
                                 sdkSndStartStream(0, 0, 0, 0);
-                                work->selectedRow = 5;
+                                work->selectedRow = CAMP_SYSTEM_ROW_BACK_TO_TITLE;
                             }
                         }
                     } else if (campDirectionRepeat(HPAD_BTN_DOWN)) {
                         if (datGetScenarioMode() != 0) {
-                            if (work->selectedRow != 5) {
+                            if (work->selectedRow != CAMP_SYSTEM_ROW_BACK_TO_TITLE) {
                                 sdkSndStartStream(0, 0, 0, 0);
                                 work->selectedRow++;
                             } else if (campDirectionFirstPress(HPAD_BTN_DOWN)) {
                                 sdkSndStartStream(0, 0, 0, 0);
-                                work->selectedRow = 4;
+                                work->selectedRow = CAMP_SYSTEM_ROW_CONFIG;
                             }
                         } else {
-                            if (work->selectedRow != 5) {
+                            if (work->selectedRow != CAMP_SYSTEM_ROW_BACK_TO_TITLE) {
                                 sdkSndStartStream(0, 0, 0, 0);
                                 work->selectedRow++;
                             } else if (campDirectionFirstPress(HPAD_BTN_DOWN)) {
                                 sdkSndStartStream(0, 0, 0, 0);
-                                work->selectedRow = 0;
+                                work->selectedRow = CAMP_SYSTEM_ROW_CALENDAR;
                             }
                         }
                     }
@@ -351,7 +377,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         }
         work->transitions[0].startPos = work->transitions[0].endPos;
         break;
-    case CAMP_SYSTEM_ENTER_OPTIONS:
+    case CAMP_SYSTEM_ENTER_CONFIG:
         work->configRow = 0;
         h_campSystemUpdateMenuRecords(work->transitions, work->drawResources, work->texture, work->selectedRow);
         h_campDrawItemFrameSelected(work);
@@ -395,19 +421,19 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         target.y = 385.0f;
         func_0018bc10(&work->entries[99], 0, 2, 1, target, target, 0, 0, 100.0f, 0, 10);
         work->entriesReady = 0;
-        work->state = CAMP_SYSTEM_WAIT_OPTIONS;
+        work->state = CAMP_SYSTEM_WAIT_CONFIG;
         break;
-    case CAMP_SYSTEM_WAIT_OPTIONS:
+    case CAMP_SYSTEM_WAIT_CONFIG:
         status = h_campSystemUpdateMenuRecords(work->transitions, work->drawResources, work->texture, work->selectedRow);
         if (status != 0) {
-            work->state = CAMP_SYSTEM_OPTIONS;
+            work->state = CAMP_SYSTEM_CONFIG;
         }
         h_campSystemUpdateConfigRecords(work->entries, work->drawResources, work->configRow, work->optionValues);
         break;
-    case CAMP_SYSTEM_OPTIONS:
+    case CAMP_SYSTEM_CONFIG:
         if (work->entriesReady != 0) {
             if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) != 0) {
-                if (work->configRow == 7) {
+                if (work->configRow == CAMP_CONFIG_ROW_CONFIRM) {
                     sdkSndStartStream(0, 0, 0, 1);
                     for (index = 0; index < FLG_OPT_COUNT; index = index + 1) {
                         if (index == 2) { /* the option that only works with voice on (panel 1): off when voice is off */
@@ -424,12 +450,12 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                     if (status == 0) {
                         H_Pad_StopRumble();
                     }
-                    work->state = CAMP_SYSTEM_LEAVE_OPTIONS;
+                    work->state = CAMP_SYSTEM_LEAVE_CONFIG;
                 }
             } else {
                 if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) {
                     sdkSndStartStream(0, 0, 0, 2);
-                    work->state = CAMP_SYSTEM_LEAVE_OPTIONS;
+                    work->state = CAMP_SYSTEM_LEAVE_CONFIG;
                 } else {
                     if (campDirectionRepeat(HPAD_BTN_UP)) {
                         if (work->configRow != 0) {
@@ -438,11 +464,11 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                         } else {
                             if (campDirectionFirstPress(HPAD_BTN_UP)) {
                                 sdkSndStartStream(0, 0, 0, 0);
-                                work->configRow = 7;
+                                work->configRow = CAMP_CONFIG_ROW_CONFIRM;
                             }
                         }
                     } else if (campDirectionRepeat(HPAD_BTN_DOWN)) {
-                        if (work->configRow != 7) {
+                        if (work->configRow != CAMP_CONFIG_ROW_CONFIRM) {
                             sdkSndStartStream(0, 0, 0, 0);
                             work->configRow++;
                         } else if (campDirectionFirstPress(HPAD_BTN_DOWN)) {
@@ -450,12 +476,12 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                             work->configRow = 0;
                         }
                     } else if (campDirectionFirstPress(HPAD_BTN_RIGHT)) {
-                        if (work->configRow != 7 && work->optionValues[work->configRow] != 0) {
+                        if (work->configRow != CAMP_CONFIG_ROW_CONFIRM && work->optionValues[work->configRow] != 0) {
                             sdkSndStartStream(0, 0, 0, 5);
                             work->optionValues[work->configRow] = 0;
                         }
                     } else if (campDirectionFirstPress(HPAD_BTN_LEFT)) {
-                        if (work->configRow != 7) {
+                        if (work->configRow != CAMP_CONFIG_ROW_CONFIRM) {
                             if (work->optionValues[work->configRow] == 0) {
                                 sdkSndStartStream(0, 0, 0, 5);
                             }
@@ -472,7 +498,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         h_campSystemUpdateConfigRecords(work->entries, work->drawResources, work->configRow, work->optionValues);
         work->entriesReady = complete;
         break;
-    case CAMP_SYSTEM_LEAVE_OPTIONS:
+    case CAMP_SYSTEM_LEAVE_CONFIG:
         h_campSystemUpdateConfigRecords(work->entries, work->drawResources, work->configRow, work->optionValues);
         h_campDrawItemFrame(work);
         target.x = 21.0f;
@@ -507,19 +533,19 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         target.y = 93.0f;
         func_0018bc10(&work->entries[6], 0, 2, 2, target, target, 0,
                       0, 100.0f, 0, 10);
-        work->state = CAMP_SYSTEM_WAIT_LEAVE_OPTIONS;
+        work->state = CAMP_SYSTEM_WAIT_LEAVE_CONFIG;
         target.x = 392.0f;
         target.y = 385.0f;
         func_0018bc10(&work->entries[99], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
         break;
-    case CAMP_SYSTEM_WAIT_LEAVE_OPTIONS:
+    case CAMP_SYSTEM_WAIT_LEAVE_CONFIG:
         status = h_campSystemUpdateConfigRecords(work->entries, work->drawResources, work->configRow, work->optionValues);
         if (status != 0) {
             work->state = CAMP_SYSTEM_ROOT;
         }
         h_campSystemUpdateMenuRecords(work->transitions, work->drawResources, work->texture, work->selectedRow);
         break;
-    case CAMP_SYSTEM_ENTER_UNLOCKED:
+    case CAMP_SYSTEM_ENTER_OLD_DOCUMENTS:
         h_campSystemUpdateMenuRecords(work->transitions, work->drawResources, work->texture, work->selectedRow);
         h_campDrawItemFrameSelected(work);
         work->unlockedCursor = 0;
@@ -571,22 +597,22 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         target.y = 385.0f;
         func_0018bc10(&work->entries[99], 0, 2, 1, target, target,
                       0, 0, 100.0f, 0, 10);
-        work->state = CAMP_SYSTEM_WAIT_UNLOCKED;
+        work->state = CAMP_SYSTEM_WAIT_OLD_DOCUMENTS;
         break;
-    case CAMP_SYSTEM_WAIT_UNLOCKED:
+    case CAMP_SYSTEM_WAIT_OLD_DOCUMENTS:
         status = h_campSystemUpdateMenuRecords(work->transitions, work->drawResources, work->texture, work->selectedRow);
         if (status != 0) {
-            work->state = CAMP_SYSTEM_UNLOCKED;
+            work->state = CAMP_SYSTEM_OLD_DOCUMENTS;
         }
         h_campSystemUpdateOldDocumentRecords(work->entries, work->drawResources, work->unlockedDocuments, work->unlockedCount,
                      work->unlockedScroll, work->unlockedCursor);
         work->entriesReady = 0;
         break;
-    case CAMP_SYSTEM_UNLOCKED:
+    case CAMP_SYSTEM_OLD_DOCUMENTS:
         if (work->entriesReady != 0) {
             if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) {
                 sdkSndStartStream(0, 0, 0, 2);
-                work->state = CAMP_SYSTEM_LEAVE_UNLOCKED;
+                work->state = CAMP_SYSTEM_LEAVE_OLD_DOCUMENTS;
             } else {
                 if (campDirectionRepeat(HPAD_BTN_UP)) {
                     index = work->unlockedCursor;
@@ -634,7 +660,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                                 work->unlockedCount, work->unlockedScroll, work->unlockedCursor);
         work->entriesReady = complete;
         break;
-    case CAMP_SYSTEM_LEAVE_UNLOCKED:
+    case CAMP_SYSTEM_LEAVE_OLD_DOCUMENTS:
         h_campSystemUpdateOldDocumentRecords(work->entries, work->drawResources, work->unlockedDocuments, work->unlockedCount,
                      work->unlockedScroll, work->unlockedCursor);
         h_campDrawItemFrame(work);
@@ -670,9 +696,9 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         target.y = 385.0f;
         func_0018bc10(&work->entries[99], 0, 2, 2, target, target,
                       0, 0, 100.0f, 0, 10);
-        work->state = CAMP_SYSTEM_WAIT_LEAVE_UNLOCKED;
+        work->state = CAMP_SYSTEM_WAIT_LEAVE_OLD_DOCUMENTS;
         break;
-    case CAMP_SYSTEM_WAIT_LEAVE_UNLOCKED:
+    case CAMP_SYSTEM_WAIT_LEAVE_OLD_DOCUMENTS:
         status = h_campSystemUpdateOldDocumentRecords(work->entries, work->drawResources, work->unlockedDocuments,
                               work->unlockedCount, work->unlockedScroll, work->unlockedCursor);
         if (status != 0) {
@@ -681,7 +707,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         }
         h_campSystemUpdateMenuRecords(work->transitions, work->drawResources, work->texture, work->selectedRow);
         break;
-    case CAMP_SYSTEM_ENTER_PERSONAS:
+    case CAMP_SYSTEM_ENTER_FUSION_SPELLS:
         h_campSystemUpdateMenuRecords(work->transitions, work->drawResources, work->texture, work->selectedRow);
         h_campDrawItemFrameSelected(work);
         target.x = 21.0f;
@@ -720,22 +746,22 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         target.y = 385.0f;
         func_0018bc10(&work->entries[99], 0, 2, 1, target, target,
                       0, 0, 100.0f, 0, 10);
-        work->state = CAMP_SYSTEM_WAIT_PERSONAS;
+        work->state = CAMP_SYSTEM_WAIT_FUSION_SPELLS;
         break;
-    case CAMP_SYSTEM_WAIT_PERSONAS:
+    case CAMP_SYSTEM_WAIT_FUSION_SPELLS:
         status = h_campSystemUpdateMenuRecords(work->transitions, work->drawResources, work->texture, work->selectedRow);
         if (status != 0) {
-            work->state = CAMP_SYSTEM_PERSONAS;
+            work->state = CAMP_SYSTEM_FUSION_SPELLS;
         }
         h_campSystemUpdateFusionSpellRecords(work->entries, work->drawResources, work->fusionSpellScroll,
                      work->fusionSpellCursor);
         work->entriesReady = 0;
         break;
-    case CAMP_SYSTEM_PERSONAS:
+    case CAMP_SYSTEM_FUSION_SPELLS:
         if (work->entriesReady != 0) {
             if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) {
                 sdkSndStartStream(0, 0, 0, 2);
-                work->state = CAMP_SYSTEM_LEAVE_PERSONAS;
+                work->state = CAMP_SYSTEM_LEAVE_FUSION_SPELLS;
             } else {
                 if (campDirectionRepeat(HPAD_BTN_UP)) {
                     if (work->fusionSpellScroll != 0 && work->fusionSpellCursor == 1) {
@@ -776,7 +802,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                                 work->fusionSpellCursor);
         work->entriesReady = complete;
         break;
-    case CAMP_SYSTEM_LEAVE_PERSONAS:
+    case CAMP_SYSTEM_LEAVE_FUSION_SPELLS:
         h_campSystemUpdateMenuRecords(work->transitions, work->drawResources, work->texture, work->selectedRow);
         h_campSystemUpdateFusionSpellRecords(work->entries, work->drawResources, work->fusionSpellScroll,
                      work->fusionSpellCursor);
@@ -814,9 +840,9 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         target.y = 385.0f;
         func_0018bc10(&work->entries[99], 0, 2, 2, target, target,
                       0, 0, 100.0f, 0, 10);
-        work->state = CAMP_SYSTEM_WAIT_LEAVE_PERSONAS;
+        work->state = CAMP_SYSTEM_WAIT_LEAVE_FUSION_SPELLS;
         break;
-    case CAMP_SYSTEM_WAIT_LEAVE_PERSONAS:
+    case CAMP_SYSTEM_WAIT_LEAVE_FUSION_SPELLS:
         h_campSystemUpdateMenuRecords(work->transitions, work->drawResources, work->texture, work->selectedRow);
         status = h_campSystemUpdateFusionSpellRecords(work->entries, work->drawResources, work->fusionSpellScroll,
                               work->fusionSpellCursor);
@@ -825,7 +851,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
             work->state = CAMP_SYSTEM_ROOT;
         }
         break;
-    case CAMP_SYSTEM_ENTER_RECORDS:
+    case CAMP_SYSTEM_ENTER_QUEST:
         h_campSystemUpdateMenuRecords(work->transitions, work->drawResources, work->texture, work->selectedRow);
         work->selectedQuest = 0;
         h_campDrawItemFrameSelected(work);
@@ -894,21 +920,21 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         cell = 0x181;
         target.y = (f32)cell;
         func_0018bc10(&work->entries[99], 0, 2, 1, target, target, 0, 0, 100.0f, 0, 10);
-        work->state = CAMP_SYSTEM_WAIT_RECORDS;
+        work->state = CAMP_SYSTEM_WAIT_QUEST;
         break;
-    case CAMP_SYSTEM_WAIT_RECORDS:
+    case CAMP_SYSTEM_WAIT_QUEST:
         h_campSystemUpdateQuestRecords(work->entries, work->drawResources, work->selectedQuest);
         status = h_campSystemUpdateMenuRecords(work->transitions, work->drawResources, work->texture, work->selectedRow);
         if (status != 0) {
             work->entriesReady = 0;
-            work->state = CAMP_SYSTEM_RECORDS;
+            work->state = CAMP_SYSTEM_QUEST;
         }
         break;
-    case CAMP_SYSTEM_RECORDS:
+    case CAMP_SYSTEM_QUEST:
         if (work->entriesReady != 0) {
             if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) {
                 sdkSndStartStream(0, 0, 0, 2);
-                work->state = CAMP_SYSTEM_LEAVE_RECORDS;
+                work->state = CAMP_SYSTEM_LEAVE_QUEST;
             } else {
                 if (campDirectionRepeat(HPAD_BTN_UP)) {
                     if (work->selectedQuest == 0) {
@@ -936,7 +962,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         complete = h_campSystemUpdateQuestRecords(work->entries, work->drawResources, work->selectedQuest);
         work->entriesReady = complete;
         break;
-    case CAMP_SYSTEM_LEAVE_RECORDS:
+    case CAMP_SYSTEM_LEAVE_QUEST:
         h_campSystemUpdateQuestRecords(work->entries, work->drawResources, work->selectedQuest);
         h_campDrawItemFrame(work);
         target.x = 22.0f;
@@ -1003,9 +1029,9 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         cell = 0x181;
         target.y = (f32)cell;
         func_0018bc10(&work->entries[99], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
-        work->state = CAMP_SYSTEM_WAIT_LEAVE_RECORDS;
+        work->state = CAMP_SYSTEM_WAIT_LEAVE_QUEST;
         break;
-    case CAMP_SYSTEM_WAIT_LEAVE_RECORDS:
+    case CAMP_SYSTEM_WAIT_LEAVE_QUEST:
         h_campSystemUpdateMenuRecords(work->transitions, work->drawResources, work->texture, work->selectedRow);
         status = h_campSystemUpdateQuestRecords(work->entries, work->drawResources, work->selectedQuest);
         if (status != 0) {
@@ -1398,7 +1424,7 @@ KwlnTask *h_campSystemCreateMenuDrawTask(KwlnTask *parent, u32 priority)
     }
 
     if (datGetScenarioMode() != 0) {
-        work->selectedRow = 4;
+        work->selectedRow = CAMP_SYSTEM_ROW_CONFIG;
     }
 
     return task;
@@ -1578,7 +1604,7 @@ void h_campSystemDrawOldDocumentRecord(CampMenuDrawItem* item, MaestroBlobNode**
             u32 color = 0xff - item->alpha;
             color |= 0xffffff00u;
             frFontDrawTextWidthScaled((s32)item->x, (s32)item->y + 2, item->scale, color, 6, 1,
-                                 gCampOldDocuments[unlockedDocuments[scroll + selected]].title, 0x10, 0x76);
+                                 gCampOldDocuments[unlockedDocuments[scroll + selected]].title, FRFONT_ALIGN_MIDDLE, 0x76);
         }
         break;
     case 2:
@@ -1587,7 +1613,7 @@ void h_campSystemDrawOldDocumentRecord(CampMenuDrawItem* item, MaestroBlobNode**
             for (i = 0; i < 6; i++) {
                 frFontDrawTextWidthScaled((s32)item->x, (s32)(5.0f + (f32)((s32)item->y + i * 24) - 5.0f - 4.0f),
                                      item->scale, color | 0xffffff00u, 10, 1,
-                                     gCampOldDocuments[unlockedDocuments[scroll + selected]].lines[i], 0x10, 0x78);
+                                     gCampOldDocuments[unlockedDocuments[scroll + selected]].lines[i], FRFONT_ALIGN_MIDDLE, 0x78);
             }
         }
         break;
@@ -1616,10 +1642,10 @@ void h_campSystemDrawOldDocumentRecord(CampMenuDrawItem* item, MaestroBlobNode**
             if (scroll + row < count) {
                 if (row == selected) {
                     frFontDrawTextWidthScaled((s32)item->x, (s32)item->y + row * 35 + 3, item->scale, color | 0xffffff00u, 6, 1,
-                                         gCampOldDocuments[unlockedDocuments[scroll + row]].title, 0x10, 0x78);
+                                         gCampOldDocuments[unlockedDocuments[scroll + row]].title, FRFONT_ALIGN_MIDDLE, 0x78);
                 } else {
                     frFontDrawTextWidthScaled((s32)item->x, (s32)item->y + row * 35 + 3, item->scale, color | 0xffffff00u, 10, 1,
-                                         gCampOldDocuments[unlockedDocuments[scroll + row]].title, 0x10, 0x78);
+                                         gCampOldDocuments[unlockedDocuments[scroll + row]].title, FRFONT_ALIGN_MIDDLE, 0x78);
                 }
             }
         }
@@ -1855,14 +1881,14 @@ void h_campSystemDrawFusionSpellRecord(CampMenuDrawItem* item, MaestroBlobNode**
             sprintf(text, sCampHpNameFormat, gSkillNameTable[spell]);
             color = shade | 0xffffff00u;
             frFontDrawText((s32)(68.0f + item->x - 33.0f), (s32)(2.0f + (96.0f + item->y - 87.0f)), item->scale, color, 6,
-                         1, text, 0x10, 0);
+                         1, text, FRFONT_ALIGN_MIDDLE, 0);
             recipe = FUN_0030c220((u16)spell);
             sprintf(text, sCampHpNameFormat, datPersonaGetRow(recipe->first));
             frFontDrawText((s32)(68.0f + item->x - 33.0f), (s32)(3.0f + (122.0f + item->y - 87.0f)), item->scale, color,
-                         10, 1, text, 0x10, 0);
+                         10, 1, text, FRFONT_ALIGN_MIDDLE, 0);
             sprintf(text, sCampHpNameFormat, datPersonaGetRow(recipe->second));
             frFontDrawText((s32)(68.0f + item->x - 33.0f), (s32)(3.0f + (29.0f + (122.0f + item->y - 87.0f))),
-                         item->scale, color, 10, 1, text, 0x10, 0);
+                         item->scale, color, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0);
         } else {
             func_001159f0(inheritedParent, resources[0], 0x1c, 127.0f + item->x - 33.0f, 127.0f + item->y - 87.0f,
                           item->alpha, item->scale);
@@ -1931,10 +1957,10 @@ void h_campSystemDrawFusionSpellRecord(CampMenuDrawItem* item, MaestroBlobNode**
                 sprintf(text, sCampHpNameFormat, gSkillNameTable[0x110 + scroll + i]);
                 if (cursor == i) {
                     frFontDrawText((s32)(35.0f + item->x), (s32)(8.0f + (9.0f + item->y + (f32)rowY) - 3.0f - 2.0f),
-                                 item->scale, color | 0xffffff00u, 6, 1, text, 0x10, 0);
+                                 item->scale, color | 0xffffff00u, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0);
                 } else {
                     frFontDrawText((s32)(35.0f + item->x), (s32)(8.0f + (9.0f + item->y + (f32)rowY) - 3.0f - 2.0f),
-                                 item->scale, color | 0xffffff00u, 10, 1, text, 0x10, 0);
+                                 item->scale, color | 0xffffff00u, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0);
                 }
             } else if (cursor == i) {
                 func_001159f0(inheritedParent, resources[0], 0x15, 99.0f + item->x, 15.0f + item->y + (f32)(i * 35),
@@ -2528,7 +2554,7 @@ void h_campSystemDrawCalendarRecord(CampMenuDrawItem* item, MaestroBlobNode** re
             if (available) {
                 sprintf(text, sCampHpNameFormat, gDatCalendarEventNames[event->type]->text);
                 frFontDrawText((s32)item->x, (s32)(2.0f + (item->y + (f32)(row * 28))),
-                             0.0f, alpha, 10, 1, text, 0x10, 0);
+                             0.0f, alpha, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0);
                 row++;
             }
         }
@@ -2543,7 +2569,7 @@ void h_campSystemDrawCalendarRecord(CampMenuDrawItem* item, MaestroBlobNode** re
                 linkName = (const char*)comuGetLinkShortName(event->linkId);
                 strcat(text, linkName);
                 frFontDrawText((s32)item->x, (s32)(2.0f + (item->y + (f32)(row * 28))),
-                             0.0f, alpha, 10, 1, text, 0x10, 0);
+                             0.0f, alpha, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0);
                 row++;
             }
         }
@@ -2974,10 +3000,10 @@ void* h_campSystemUpdateConfigMenuDrawTask(KwlnTask* task)
     case CAMP_SYSTEM_WAIT_MAESTRO:
         if (H_Maestro_00111f30(&work->drawResources[0]->state) != 0 &&
             H_Maestro_00111f30(&work->drawResources[1]->state) != 0) {
-            work->state = CAMP_SYSTEM_ENTER_OPTIONS;
+            work->state = CAMP_SYSTEM_ENTER_CONFIG;
         }
         break;
-    case CAMP_SYSTEM_ENTER_OPTIONS:
+    case CAMP_SYSTEM_ENTER_CONFIG:
         work->configRow = 0;
         target.x = 21.0f;
         target.y = 215.0f;
@@ -3017,10 +3043,10 @@ void* h_campSystemUpdateConfigMenuDrawTask(KwlnTask* task)
         target.y = 385.0f;
         func_0018bc10(&work->entries[99], 0, 2, 1, target, target, 0, 0, 100.0f, 0, 10);
         work->entriesReady = 0;
-        work->state = CAMP_SYSTEM_WAIT_OPTIONS;
+        work->state = CAMP_SYSTEM_WAIT_CONFIG;
         break;
-    case CAMP_SYSTEM_WAIT_OPTIONS:
-        work->state = CAMP_SYSTEM_OPTIONS;
+    case CAMP_SYSTEM_WAIT_CONFIG:
+        work->state = CAMP_SYSTEM_CONFIG;
         {
             s32 selected = work->configRow;
             CampMenuDrawItem* entries = work->entries;
@@ -3035,13 +3061,13 @@ void* h_campSystemUpdateConfigMenuDrawTask(KwlnTask* task)
             }
         }
         break;
-    case CAMP_SYSTEM_OPTIONS:
+    case CAMP_SYSTEM_CONFIG:
         if (++work->optionsFadeStep > 10) {
             work->optionsFadeStep = 10;
         }
         if (work->entriesReady != 0) {
             if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) != 0) {
-                if (work->configRow == 7) {
+                if (work->configRow == CAMP_CONFIG_ROW_CONFIRM) {
                     sdkSndStartStream(0, 0, 0, 1);
                     for (index = 0; index < FLG_OPT_COUNT; index = index + 1) {
                         if (index == 2) {
@@ -3058,12 +3084,12 @@ void* h_campSystemUpdateConfigMenuDrawTask(KwlnTask* task)
                         H_Pad_StopRumble();
                     }
                     gCampKeepOptionFlags = 1;
-                    work->state = CAMP_SYSTEM_LEAVE_OPTIONS;
+                    work->state = CAMP_SYSTEM_LEAVE_CONFIG;
                 }
             } else {
                 if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) {
                     sdkSndStartStream(0, 0, 0, 2);
-                    work->state = CAMP_SYSTEM_LEAVE_OPTIONS;
+                    work->state = CAMP_SYSTEM_LEAVE_CONFIG;
                 } else {
                     if (campDirectionRepeat(HPAD_BTN_UP)) {
                         if (work->configRow != 0) {
@@ -3072,11 +3098,11 @@ void* h_campSystemUpdateConfigMenuDrawTask(KwlnTask* task)
                         } else {
                             if (campDirectionFirstPress(HPAD_BTN_UP)) {
                                 sdkSndStartStream(0, 0, 0, 0);
-                                work->configRow = 7;
+                                work->configRow = CAMP_CONFIG_ROW_CONFIRM;
                             }
                         }
                     } else if (campDirectionRepeat(HPAD_BTN_DOWN)) {
-                        if (work->configRow != 7) {
+                        if (work->configRow != CAMP_CONFIG_ROW_CONFIRM) {
                             sdkSndStartStream(0, 0, 0, 0);
                             work->configRow++;
                         } else if (campDirectionFirstPress(HPAD_BTN_DOWN)) {
@@ -3084,12 +3110,12 @@ void* h_campSystemUpdateConfigMenuDrawTask(KwlnTask* task)
                             work->configRow = 0;
                         }
                     } else if (campDirectionFirstPress(HPAD_BTN_RIGHT)) {
-                        if (work->configRow != 7 && work->optionValues[work->configRow] != 0) {
+                        if (work->configRow != CAMP_CONFIG_ROW_CONFIRM && work->optionValues[work->configRow] != 0) {
                             sdkSndStartStream(0, 0, 0, 5);
                             work->optionValues[work->configRow] = 0;
                         }
                     } else if (campDirectionFirstPress(HPAD_BTN_LEFT)) {
-                        if (work->configRow != 7) {
+                        if (work->configRow != CAMP_CONFIG_ROW_CONFIRM) {
                             if (work->optionValues[work->configRow] == 0) {
                                 sdkSndStartStream(0, 0, 0, 5);
                             }
@@ -3121,7 +3147,7 @@ void* h_campSystemUpdateConfigMenuDrawTask(KwlnTask* task)
             work->entriesReady = allReady;
         }
         break;
-    case CAMP_SYSTEM_LEAVE_OPTIONS:
+    case CAMP_SYSTEM_LEAVE_CONFIG:
         {
             s32 selected = work->configRow;
             CampMenuDrawItem* entries = work->entries;
@@ -3167,12 +3193,12 @@ void* h_campSystemUpdateConfigMenuDrawTask(KwlnTask* task)
         target.y = 93.0f;
         func_0018bc10(&work->entries[6], 0, 2, 2, target, target, 0,
                       0, 100.0f, 0, 10);
-        work->state = CAMP_SYSTEM_WAIT_LEAVE_OPTIONS;
+        work->state = CAMP_SYSTEM_WAIT_LEAVE_CONFIG;
         target.x = 392.0f;
         target.y = 385.0f;
         func_0018bc10(&work->entries[99], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
         break;
-    case CAMP_SYSTEM_WAIT_LEAVE_OPTIONS:
+    case CAMP_SYSTEM_WAIT_LEAVE_CONFIG:
         if (--work->optionsFadeStep < 0) {
             work->optionsFadeStep = 0;
         }
@@ -3425,7 +3451,7 @@ void h_campSkillDrawList(CampSystemPosition position, f32 depth, CampSkillEntryP
                           15.0f + position.x, 2.0f + position.y + (f32)rowY, alpha, depth);
             sprintf(text, sCampHpNameFormat, datCalcGetSkillName(pool->items[pool->firstVisibleItem + row].skillId));
             frFontDrawTextWidthScaled((s32)(55.0f + (s32)position.x), (s32)(14.0f + (1.0f + (s32)position.y + rowY)), depth,
-                                 shade | 0xffffff00u, 6, 1, text, 0x10, 0x78);
+                                 shade | 0xffffff00u, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0x78);
             cost = pool->items[pool->firstVisibleItem + row].spCost;
             if (cost == 0) {
                 cost = pool->items[pool->firstVisibleItem + row].hpCost;
@@ -3463,7 +3489,7 @@ void h_campSkillDrawList(CampSystemPosition position, f32 depth, CampSkillEntryP
                           15.0f + position.x, 2.0f + position.y + (f32)rowY, alpha, 0x20, 0x43, 0x78, depth);
             sprintf(text, sCampHpNameFormat, datCalcGetSkillName(pool->items[pool->firstVisibleItem + row].skillId));
             frFontDrawTextWidthScaled((s32)(55.0f + (s32)position.x), (s32)(14.0f + (1.0f + (s32)position.y + rowY)), depth,
-                                 shade | 0xffffff00u, 10, 1, text, 0x10, 0x78);
+                                 shade | 0xffffff00u, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0x78);
             cost = pool->items[pool->firstVisibleItem + row].spCost;
             if (cost == 0) {
                 cost = pool->items[pool->firstVisibleItem + row].hpCost;
@@ -4114,7 +4140,7 @@ void h_campSkillDrawRecord(CampDrawRecord* record, s32 recordIndex, CampSystemDr
         s32 inverse = 0xff - record->alpha;
         sprintf(text, sCampHpNameFormat, datPersonaGetGivenName(work->partyIds[(recordIndex - 10) / 10]));
         frFontDrawTextWidthScaled((s32)record->position.x, (s32)(3.0f + (s32)record->position.y), record->depth, inverse | 0xffffff00U, 10, 1,
-                             text, 0x10, 0x78);
+                             text, FRFONT_ALIGN_MIDDLE, 0x78);
         break;
     }
     case 11:
@@ -4408,8 +4434,8 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
                     root->frame = 0;
                 }
                 if (work->frame == 4) {
-                    h_campRequestMenuTransition(sCampPanelTransitionTask, 13);
-                    FUN_00122710(sCampKaniControlTask, 13);
+                    h_campRequestMenuTransition(sCampPanelTransitionTask, CAMP_PAGE_SKILL_LIST);
+                    FUN_00122710(sCampKaniControlTask, CAMP_PAGE_SKILL_LIST);
                 }
             }
             work->frame++;
@@ -4445,7 +4471,7 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
         }
         break;
     case 4:
-        if (h_campRequestRootMenuTransition(sCampMenuTask, 13) != 0) {
+        if (h_campRequestRootMenuTransition(sCampMenuTask, CAMP_PAGE_SKILL_LIST) != 0) {
             h_campSkillOpenListRecords(work);
             work->state = 5;
         }
@@ -4553,7 +4579,7 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
                 }
             }
         }
-        if (h_campRequestRootMenuTransition(sCampMenuTask, 14) != 0) {
+        if (h_campRequestRootMenuTransition(sCampMenuTask, CAMP_PAGE_SKILL_TARGETS) != 0) {
             h_campSkillOpenTargetList(work);
             work->state = 9;
         }
@@ -4649,7 +4675,7 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
                 }
             }
         }
-        if (h_campRequestRootMenuTransition(sCampMenuTask, 13) != 0) {
+        if (h_campRequestRootMenuTransition(sCampMenuTask, CAMP_PAGE_SKILL_LIST) != 0) {
             h_campSkillCloseTargetList(work);
             work->state = 6;
         }
@@ -5127,7 +5153,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
                 color |= 0xffffff00u;
                 frFontDrawTextWidthScaled((s32)(40.0f + record->position.valueF[0]),
                                      (s32)(11.0f + record->position.valueF[1]), record->depth,
-                                     color, 10, 1, text, 0x10, 0x76);
+                                     color, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0x76);
             }
             func_001159f0(inheritedParent, gCampResources[9], 0x26, 247.0f + record->position.valueF[0],
                           7.0f + record->position.valueF[1], record->alpha, record->depth);
@@ -5161,7 +5187,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
                 color |= 0xffffff00u;
                 frFontDrawTextWidthScaled((s32)(40.0f + record->position.valueF[0]),
                                      (s32)(11.0f + record->position.valueF[1]), record->depth,
-                                     color, 6, 1, text, 0x10, 0x76);
+                                     color, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0x76);
             }
             func_001159f0(inheritedParent, gCampResources[9], 0x20, 247.0f + record->position.valueF[0],
                           7.0f + record->position.valueF[1], record->alpha, record->depth);
@@ -5202,7 +5228,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
                 color |= 0xffffff00u;
                 frFontDrawTextWidthScaled((s32)(40.0f + record->position.valueF[0]),
                                      (s32)(11.0f + record->position.valueF[1]), record->depth,
-                                     color, 10, 1, text, 0x10, 0x76);
+                                     color, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0x76);
             }
             func_001159f0(inheritedParent, gCampResources[9], 0x28, 247.0f + record->position.valueF[0],
                           7.0f + record->position.valueF[1], record->alpha, record->depth);
@@ -5230,7 +5256,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
                 color |= 0xffffff00u;
                 frFontDrawTextWidthScaled((s32)(40.0f + record->position.valueF[0]),
                                      (s32)(11.0f + record->position.valueF[1]), record->depth,
-                                     color, 6, 1, text, 0x10, 0x76);
+                                     color, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0x76);
             }
             func_001159f0(inheritedParent, gCampResources[9], 0x22, 247.0f + record->position.valueF[0],
                           7.0f + record->position.valueF[1], record->alpha, record->depth);
@@ -5265,7 +5291,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
                 color |= 0xffffff00u;
                 frFontDrawTextWidthScaled((s32)(40.0f + record->position.valueF[0]),
                                      (s32)(11.0f + record->position.valueF[1]), record->depth,
-                                     color, 10, 1, text, 0x10, 0x76);
+                                     color, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0x76);
             }
             func_001159f0(inheritedParent, gCampResources[9], 0x29, 247.0f + record->position.valueF[0],
                           7.0f + record->position.valueF[1], record->alpha, record->depth);
@@ -5293,7 +5319,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
                 color |= 0xffffff00u;
                 frFontDrawTextWidthScaled((s32)(40.0f + record->position.valueF[0]),
                                      (s32)(11.0f + record->position.valueF[1]), record->depth,
-                                     color, 6, 1, text, 0x10, 0x76);
+                                     color, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0x76);
             }
             func_001159f0(inheritedParent, gCampResources[9], 0x23, 247.0f + record->position.valueF[0],
                           7.0f + record->position.valueF[1], record->alpha, record->depth);
@@ -5327,7 +5353,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
                 color |= 0xffffff00u;
                 frFontDrawTextWidthScaled((s32)(40.0f + record->position.valueF[0]),
                                      (s32)(11.0f + record->position.valueF[1]), record->depth,
-                                     color, 10, 1, text, 0x10, 0x76);
+                                     color, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0x76);
             }
             return;
         }
@@ -5349,7 +5375,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
                 color |= 0xffffff00u;
                 frFontDrawTextWidthScaled((s32)(40.0f + record->position.valueF[0]),
                                      (s32)(11.0f + record->position.valueF[1]), record->depth,
-                                     color, 6, 1, text, 0x10, 0x76);
+                                     color, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0x76);
             }
         }
         return;
@@ -5454,7 +5480,7 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
                 u32 color = 0xff - record->alpha;
                 color |= 0xffffff00u;
                 frFontDrawText((s32)(170.0f + record->position.valueF[0]), (s32)(10.0f + record->position.valueF[1]), record->depth,
-                            color, 6, 1, text, 0x10, 0);
+                            color, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0);
             }
             digits.x = 434.0f + record->position.valueF[0];
             digits.y = 15.0f + record->position.valueF[1];
@@ -5476,7 +5502,7 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
                 u32 color = 0xff - record->alpha;
                 color |= 0xffffff00u;
                 frFontDrawText((s32)(170.0f + record->position.valueF[0]), (s32)(10.0f + record->position.valueF[1]), record->depth,
-                            color, 6, 1, text, 0x10, 0);
+                            color, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0);
             }
             digits.x = 434.0f + record->position.valueF[0];
             digits.y = 15.0f + record->position.valueF[1];
@@ -5494,7 +5520,7 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
                 u32 color = 0xff - record->alpha;
                 color |= 0xffffff00u;
                 frFontDrawText((s32)(170.0f + record->position.valueF[0]), (s32)(10.0f + record->position.valueF[1]), record->depth,
-                            color, 6, 1, text, 0x10, 0);
+                            color, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0);
             }
             digits.x = 434.0f + record->position.valueF[0];
             digits.y = 15.0f + record->position.valueF[1];
@@ -5512,7 +5538,7 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
                 u32 color = 0xff - record->alpha;
                 color |= 0xffffff00u;
                 frFontDrawText((s32)(170.0f + record->position.valueF[0]), (s32)(10.0f + record->position.valueF[1]), record->depth,
-                            color, 6, 1, text, 0x10, 0);
+                            color, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0);
             }
             break;
         }
@@ -5620,7 +5646,7 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
                     color |= 0xffffff00u;
                     frFontDrawText((s32)(53.0f + record->position.valueF[0]), (s32)(9.0f + record->position.valueF[1] + (f32)rowY),
                                  record->depth, color, (s8)textMode, 1,
-                                 text, 0x10, 0);
+                                 text, FRFONT_ALIGN_MIDDLE, 0);
                 }
                 switch (work->category) {
                 case 0: {

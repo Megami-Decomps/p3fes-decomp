@@ -3,6 +3,7 @@
 
 #include "Utils.h"
 #include "nmMesWindow.h"
+#include "nmCmdListIds.h"
 
 typedef struct NmContext NmContext;
 typedef struct NmNode NmNode;

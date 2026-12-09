@@ -10,6 +10,7 @@
 #include "Main/Battle/Result/br_res.h"
 #include "rw/rwcore.h"
 #include "pcId.h"
+#include "frFontIds.h"
 
 
 
@@ -217,15 +218,15 @@ void brHero00262790(void)
             bpTexSetQuadFrame(&work->statusIcons[i], value);
         }
     }
-    frFontSetFlagBits(1);
-    frFontClearFlagBits(2);
+    frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     gFrFontWidthScale = 0x78;
     /* The character-name table stores encoded bytes. */
     task = frFontCreateTextList(datPersonaGetGivenName(PC_HERO), 1, 5, 0, 0);
     gFrFontWidthScale = 0;
     work->name = task;
-    frFontClearFlagBits(1);
-    frFontSetFlagBits(2);
+    frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     tailValue = bpTexGetFrame(text1, 0x11);
     bpTexSetQuadFrame(&work->expLabel, tailValue);
     func_0021e380(&work->expBar, tailValue, 1);

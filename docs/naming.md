@@ -541,3 +541,15 @@ column labels, `EvtEditWindow`, `EvtOffsetPart`), and next to the field code `Fl
 `YFollowerReportProc`, `YFollowerAidKind`, `YFollowerDirection`, `FldPartySpread`, `FldPartyCombat`) and `MtSceneEaseMode` (`Scene/mt_scene.h`). Where a
 retail table indexes the value (node kind labels, column labels, page tables, the EPL file names of the battle effects) the enumerator is that table's own
 label; where only the code shows the meaning the name says what the code does with it and the confidence stays in the comment.
+
+The fifth enums lane (`enums-5`, `notes/recovery-inventory-61.md`) covers the UI units of readability wave 5: the camp menu (`CampMenuPage` in `Camp/h_camp.h`: the 17 page ids of the
+(target, current) transition table; `CampSystemRow`, `CampConfigRow`, `CampFrStatusCommand` next to their code, and the renamed states of `CampItemScreenState` /
+`CampSystemMenuState`: the third Item tab is the Key Items, the System rows are Calendar / Quest / Fusion Spells / Old Documents / Config), the command-list manager and the
+memory card window (`nmCmdListIds.h`: `NMCMD_FLAG_*` / `NMCMD_REQUEST_*`, `NmCmdListFadeState`, `NmCmdListUpdateResult`; `NmMesWindowState` in `nmMesWindow.h`; `McMessageId` in `mc.h` =
+the 29 rows of `gMcMenuRows`, `McOperation` / `McMessageKind` / `MC_WIN_*` in `mc.c`), the opening and ending units (`OpRootMode` = the 19 modes of `opRootUpdateMode`,
+`OpRootMenuItem`, `OPWAIT_*`, `OPMENU_*`, `OpLogoPhase`, `EdScroll*`, `EdSrMode`, `BrpSeqState` / `BRPSEQ_FLAG_*` / `BrpSeqReward` in `Main/OpEd/op_fade_mid.h`,
+`DatPersonaLearnType` in `datPersonaTypes.h`) and the message window and font engine (`include/itfMesIds.h`: window types, the 15 `ItfPnlKind` frame kinds, the phase fields of
+`ItfMes::flags` with their masks, the `ITF_MES_*` option bits, row / choice states, SET_MSG_VAR formats, club ids, farewell variants; `include/frFontIds.h`: the font state /
+glyph / align flags, `FrFontEffect`, `FRFONT_TAG_TOKEN`, the wait tokens and the 74 message tag commands, named after the handlers the tree has or proposes for them: no list of
+tag names from outside the tree was used). A flag word that is the OR of a few named bits is spelled as the OR (`FRFONT_STATE_END | FRFONT_STATE_NO_LABEL`); `&= ~0xff` over every bit
+stays a mask.

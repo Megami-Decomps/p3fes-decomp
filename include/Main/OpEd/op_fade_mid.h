@@ -31,6 +31,36 @@ typedef struct BrpUnlockedSkill
 typedef char BrpUnlockedSkill_size_must_be_0x08[
     sizeof(BrpUnlockedSkill) == 0x08 ? 1 : -1];
 
+/* BrpSeqWork::state: the stages of the level-up sequence (brpSeqUpdate switches on it; brpSeqNextStage picks the next). */
+typedef enum BrpSeqState
+{
+    BRPSEQ_STATE_WAIT_PORTRAIT    = 0, /* brpSeqUpdate case 0: waits for brpPersonaIsLoading() == 0 */
+    BRPSEQ_STATE_LEVEL_UP_MESSAGE = 1, /* brpSeqStartLevelUpMessage: record 0 with the persona's name */
+    BRPSEQ_STATE_STAT_GAINS       = 2, /* brpSeqStartStatGains: one message per stat with a gain */
+    BRPSEQ_STATE_SKILL_LEARN      = 3, /* brpSeqStartSkillLearn: new skills, the forget-a-skill grid when a ninth is added */
+    BRPSEQ_STATE_SKILL_CHANGE     = 4, /* brpSeqStartSkillChangePrompt: power-up / change prompt (oldSkillId -> newSkillId) */
+    BRPSEQ_STATE_BIRTH            = 5, /* medium: brpSeqStartBirthPrompt: evolve (rewardKind 0, 'shift %d') or gift item (1, 'get item %d') */
+    BRPSEQ_STATE_DONE             = 6 /* brpSeqFinish */
+} BrpSeqState;
+
+/* BrpSeqWork::flags. */
+#define BRPSEQ_FLAG_RUNNING          0x1      /* set at the end of brpSeqStart, cleared by brpSeqFinish; brpSeqIsRunning */
+#define BRPSEQ_FLAG_UNUSED_2         0x2      /* low: asserted clear in brpSeqStart / brpSeqFinish, never set in the tree */
+#define BRPSEQ_FLAG_EVOLVE_PENDING   0x4      /* set when the evolution is accepted (rewardKind 0); brpSeqApplyReward -> brpSeqAddEvolvedPersona clears it */
+#define BRPSEQ_FLAG_GIFT_PENDING     0x8      /* set when the gift is accepted (rewardKind 1); brpSeqApplyReward adds the item and clears it */
+#define BRPSEQ_FLAG_BIRTH_REWARD     0x10     /* medium: set by brpSeqStart from brpSeqHasBirthReward; brpSeqNextStage stage 4 starts the prompt and clears it */
+#define BRPSEQ_FLAG_SKILL_CHANGE     0x20     /* set by brpSeqRollSkillChange; stage 3 starts the change prompt and clears it */
+#define BRPSEQ_FLAG_BIRTH_SCENE      0x40     /* set around the evolve / gift scene (state 5); brpSeqDrawBirthScene calls func_0024b8a0 (the BrpBirthWork draw) and the update func_0024adf0 (its update) only while set */
+#define BRPSEQ_FLAG_WINDOW_OPEN      0x80     /* nmMesWindowOpenCurrent called by brpSeqStart; brpSeqShutdown destroys the window when set */
+#define BRPSEQ_FLAG_PORTRAIT_PENDING 0x100    /* medium: set at the end of brpSeqStart, cleared by state 0 once the portrait finished loading (brpSeqIsPortraitPending reads it; w5rev-op renamed the flag from PANEL_INTRO) */
+
+/* BrpSeqWork::rewardKind: what the birth stage gives. */
+typedef enum BrpSeqReward
+{
+    BRPSEQ_REWARD_EVOLVE = 0, /* brpSeqUpdate state 5: `if (~persona->flags & 8)`: evolvePersonaId = func_001fb560(personaId), 'shift %d' */
+    BRPSEQ_REWARD_GIFT   = 1 /* else: giftItemId = func_001fba70(personaId), 'get item %d' */
+} BrpSeqReward;
+
 typedef struct BrpSeqWork
 {
     u32 flags;                  // 0x000

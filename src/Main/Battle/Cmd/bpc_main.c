@@ -25,6 +25,7 @@
 #include "GameIds/skillIds.h"
 #include "pcId.h"
 #include "Main/Battle/Data/datUnit.h"
+#include "frFontIds.h"
 
 
 extern const char sBpcMainSourceFile[];
@@ -597,11 +598,11 @@ void func_002441b0(u32 mode)
             name = gDatCharNames[unit->datUnit->id].text;
             break;
         }
-        frFontSetFlagBits(1);
-        frFontClearFlagBits(2);
+        frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+        frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
         work->descriptionLine = frFontCreateTextList(name, 2, 6, 0, NULL);
-        frFontClearFlagBits(1);
-        frFontSetFlagBits(2);
+        frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+        frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
         frame = bpTexGetFrame(statusAtlas, 0x43);
         bpTexSetQuadFrame(&work->descriptionSprites[0], frame);
         func_0021e380(&work->descriptionSprites[1], frame, 1);
@@ -876,11 +877,11 @@ void bpcSelectUnit(u32 unitId)
         resource = gDatCharNames[charId].text;
         break;
     }
-    frFontSetFlagBits(1);
-    frFontClearFlagBits(2);
+    frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     work->descriptionLine = frFontCreateTextList(resource, 2, 6, 0, NULL);
-    frFontClearFlagBits(1);
-    frFontSetFlagBits(2);
+    frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     sdkSndStartStream(0, 0, 0, 0);
 }
 

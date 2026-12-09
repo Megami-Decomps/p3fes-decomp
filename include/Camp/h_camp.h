@@ -107,11 +107,40 @@ void FUN_0013fca0(CampPair position, f32 depth, CampEquipmentWork* work, s32 fad
 void FUN_00169110(s16 sourceId, CampPair position, CampEquipmentWork* work, s32 fade);
 void FUN_001691F0(s16 sourceId, CampPair position, CampEquipmentWork* primary, CampEquipmentWork* other, s32 fade);
 
+/* The camp menu pages: CampMenuWork::page (the current page; 0 while the camp is closed) and the `command` argument of
+ * h_campRequestRootMenuTransition / h_campRequestMenuTransition / FUN_00122710, which the page tasks pass when they open or
+ * leave a page. h_campRequestRootMenuTransition keys its transition animation on the (target page, current page) pair, and every
+ * pair of exactly these ids names one animation file (camp/status/anm/if_c_sta01.anm, if_c_sta07, if_c_per01 / per02, i_c_com01 /
+ * com02, i_c_ite01..08, if_c_skl01 / skl02, if_c_equ01 / equ02, if_c_sys01); w5rev-camp checked the 17 ids against the dispatch table.
+ * The names say which page asks for the id: Status 2 / 3 (h_campStatusUpdatePartsTask, h_campStatusUpdatePanelTask), Persona 4 / 5
+ * (h_campStatusUpdatePersonaDrawTask), System 6, S.Link 7 / 8 (h_campComuUpdateDrawTask), Items 9 .. 12 (h_campUpdateNewItemTask:
+ * the Items tab, its target list, the Equipment tab and the third tab, which lists the key items), Skill 13 / 14, Equip 15 / 16. */
+typedef enum CampMenuPage
+{
+    CAMP_PAGE_CLOSE = 0,           /* leave the camp (root command 0 -> state 13); the page tasks pass 0 to the kani controls when they close */
+    CAMP_PAGE_ROOT = 1,            /* the root list; every page asks for it to go back (root command 1 -> state 11); h_campUpdateTask passes 1 */
+    CAMP_PAGE_STATUS = 2,          /* Status (h_campStatusUpdatePartsTask, member status screen 0) */
+    CAMP_PAGE_STATUS_PERSONA = 3,  /* Status, the persona panel (h_campStatusUpdatePanelTask) */
+    CAMP_PAGE_PERSONA_LIST = 4,    /* Persona list */
+    CAMP_PAGE_PERSONA_DETAIL = 5,  /* Persona detail */
+    CAMP_PAGE_SYSTEM = 6,          /* System (h_campSystemUpdateMenuDrawTask) */
+    CAMP_PAGE_SOCIAL_LIST = 7,     /* S.Link list (h_campComuUpdateDrawTask) */
+    CAMP_PAGE_SOCIAL_DETAIL = 8,   /* S.Link detail */
+    CAMP_PAGE_ITEMS = 9,           /* Items tab */
+    CAMP_PAGE_ITEM_TARGETS = 10,   /* the target list of an item */
+    CAMP_PAGE_ITEM_EQUIPMENT = 11, /* Equipment tab (the tab switch animations are chosen by the (target, current) pair) */
+    CAMP_PAGE_ITEM_KEY_ITEMS = 12, /* third tab: the key items (ids 5001..5127 with flag id - 0x1188) */
+    CAMP_PAGE_SKILL_LIST = 13,     /* Skill list (h_campSkillUpdateSkillDrawTask) */
+    CAMP_PAGE_SKILL_TARGETS = 14,  /* Skill target list */
+    CAMP_PAGE_EQUIP_CATEGORIES = 15, /* Equip: the categories (h_campStatusUpdateSoubi1DrawTask) */
+    CAMP_PAGE_EQUIP_ITEMS = 16     /* Equip: the items of a category */
+} CampMenuPage;
+
 typedef struct CampMenuWork
 {
     u32 state;                 // 0x00: menu dispatcher state
     u32 animationState;        // 0x04: animation callback substate
-    u32 page;                  // 0x08: the current menu page (0 closed, 1 root, 2-16 the pages and sub-pages h_campRequestRootMenuTransition switches on)
+    u32 page;                  // 0x08: the current menu page (a CampMenuPage: 0 closed, 1 root, 2-16 the pages and sub-pages h_campRequestRootMenuTransition switches on)
     u32 timer;                 // 0x0c
     u32 transitionComplete;    // 0x10
     KwlnTask* childTasks[10];  // 0x14

@@ -20,6 +20,7 @@
 #include "Scene/mt_sceneFunc.h"
 #include "Event/mt_evtCustomEvent.h"
 #include "pcId.h"
+#include "itfMesIds.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 
 
@@ -485,11 +486,11 @@ u32 scrComuStartDayEventForLink(void)
         itfMesMngSetVariableText(handle, 4, comuDataGetDayEventPitch(event->pitchIdx));
         for (i = 0; i < 3; i++) {
             valueSlot = &event->prices[i];
-            itfMesMngSetVariable(handle, i + 5, *valueSlot, 0);
+            itfMesMngSetVariable(handle, i + 5, *valueSlot, ITF_MES_VAR_NUMBER);
         }
         for (i = 0; i < 3; i++) {
             rankSlot = &event->entryValues[i];
-            itfMesMngSetVariable(handle, i + 9, *rankSlot, 0);
+            itfMesMngSetVariable(handle, i + 9, *rankSlot, ITF_MES_VAR_NUMBER);
         }
         scrSetIntReturnVal(1);
     } else {
@@ -583,7 +584,7 @@ u32 scrComuGetLinkProgressCount(void)
 
         datGetItemName(linkId, 2);
         itfMesMngSetVariableValue(handle, i * 2, (short)linkId);
-        itfMesMngSetVariable(handle, i * 2 + 1, rank, 0);
+        itfMesMngSetVariable(handle, i * 2 + 1, rank, ITF_MES_VAR_NUMBER);
         itfMesMngSetVariableValue(handle, i + 0xd, 2);
     }
     scrSetIntReturnVal(progress + 2);
@@ -759,7 +760,7 @@ u32 scrComuGetLinkArcana(void)
     itfMesMngSetVariableText(handle, 0, comuGetLinkTitle(socialLink));
     arcana = datGetSocialLinkArcana(socialLink);
     itfMesMngSetVariableText(handle, 1, datCalcGetArcanaName(arcana));
-    itfMesMngSetVariable(handle, 2, level, 0);
+    itfMesMngSetVariable(handle, 2, level, ITF_MES_VAR_NUMBER);
     return 1;
 }
 
@@ -911,7 +912,7 @@ u32 scrComuGetPersonaSkills(void)
     handle = scrGetMesHandleIdx();
     K_ASSERT(handle >= 0, 0x424);
     K_ASSERT(sEntryListCount > sEntryListIndex, 0x427);
-    itfMesMngSetVariable(handle, 0, gPersonaTable[personaId].baseLevel, 0);
+    itfMesMngSetVariable(handle, 0, gPersonaTable[personaId].baseLevel, ITF_MES_VAR_NUMBER);
     itfMesMngSetVariableText(handle, 1, datPersonaGetRow(personaId));
     for (blankSkillIdx = 0; blankSkillIdx < 3; blankSkillIdx++) {
         itfMesMngSetVariableText(handle, blankSkillIdx + 2, FUN_003c43f0());

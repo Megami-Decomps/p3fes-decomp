@@ -7,6 +7,7 @@
 #include "dds3Process.h"
 #include "h_dbprt.h"
 #include "temporary.h"
+#include "itfMesIds.h"
 
 #define SCR_LOCALINT_MAX   256
 #define SCR_LOCALFLOAT_MAX 128
@@ -128,7 +129,7 @@ ScrData* scrStartScript(ScrHeader* header,
         mesHandleIdx = itfMesMngInitialize(msg);
         scr->mesHandleIdx = mesHandleIdx;
 
-        itfMesMngChangeWindowType(mesHandleIdx, 4, 0);
+        itfMesMngChangeWindowType(mesHandleIdx, ITF_MES_WINDOW_DIALOG, 0);
     }
 
     if (sScrTail == NULL)

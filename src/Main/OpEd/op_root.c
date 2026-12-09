@@ -37,6 +37,48 @@ extern void opFadeOut(void);
 extern void H_Fade_SetDuration(s16 duration);
 
 
+/* OpRootWork::mode: the 19-mode machine of the opening root (opRootUpdateMode is `switch (work->mode)` over exactly 0..18). 17 of the 19 modes were seen in the w5 runs
+ * (modes 2 / 3, the start-up card scan task, never: gMcSlotScanDone was already set); the `title=N` atom of the state logs is this word (u-title shows 0, 1, 4, 5,
+ * 6, 8, 17, 18, 9, 15, 14, 16, 10 in that order). gm_root reads the root's result: 0 = a new game (clndCreateNewGameTask), 1 = continue (clndCreateTask). */
+typedef enum OpRootMode
+{
+    OPROOT_MODE_LOGO             = 0, /* waits for the logo resources then opLogoStartRaster */
+    OPROOT_MODE_LOGO_WAIT        = 1, /* while opLogoIsRunning; then opFadeOut and mode 4 (or 2 when gMcSlotScanDone is 0) */
+    OPROOT_MODE_CHECK_START      = 2, /* creates the H_TstDvdChkDraw task */
+    OPROOT_MODE_CHECK_WAIT       = 3, /* task state 3 -> gMcSlotScanDone = 1 */
+    OPROOT_MODE_MOVIE_START      = 4, /* opResDestroyLogo, starts the H_SfdPlay movie (ids 0x23 / 1 alternately) */
+    OPROOT_MODE_MOVIE_WAIT       = 5, /* waits for the movie task, then opFadeIn + the title resources request */
+    OPROOT_MODE_TITLE_LOAD       = 6, /* opResCheckRequestTitle == 0 -> opWaitStart, BGM 0x73, mode 8 */
+    OPROOT_MODE_EXIT_NEW_GAME    = 7, /* waits for the fade-out and ends the root (result 0 = new game: gm_root clndCreateNewGameTask) */
+    OPROOT_MODE_TITLE            = 8, /* the title screen with the wait scene; a button opens the game list (0x11) */
+    OPROOT_MODE_MAIN_MENU        = 9, /* the 4-item list: 0 load, 1 new game, 2 config, 3 back to the game list */
+    OPROOT_MODE_IDLE_RESTART     = 10, /* idle timeout (450 frames) after the fade to black: opRootRestartOpening */
+    OPROOT_MODE_LOAD_WAIT        = 11, /* waits for the memory card window; a loaded save -> result 1 (continue), else fade in and mode 13 */
+    OPROOT_MODE_LOAD_START       = 12, /* after the fade-out: opRootStartLoadGame */
+    OPROOT_MODE_LOAD_RETURN      = 13, /* fade-in done -> opRootEnterMainMenu */
+    OPROOT_MODE_CONFIG_WAIT      = 14, /* while OpRootWork.flags bit 4 (the config task) is set, then mode 16 */
+    OPROOT_MODE_CONFIG_START     = 15, /* opRootStartConfigMenu */
+    OPROOT_MODE_CONFIG_RETURN    = 16, /* opRootEnterMainMenu */
+    OPROOT_MODE_GAME_SELECT      = 17, /* the 2-item list: 0 The Journey (Honpen file setup), 1 The Answer (Gojitudan) */
+    OPROOT_MODE_GAME_SELECT_WAIT = 18 /* waits for the file setup task, kwlnInitGameData, back to the main menu */
+} OpRootMode;
+
+/* OpRootWork::selectedItem while the root is in OPROOT_MODE_MAIN_MENU: the row of the 4-item list (named from the action each one runs; the row sprites were not read). */
+typedef enum OpRootMenuItem
+{
+    OPROOT_ITEM_LOAD_GAME       = 0, /* Cross -> BGM stop + fade, opRootStartLoadGame (the memory card window in load mode); named from the action (the row sprites were not read) */
+    OPROOT_ITEM_NEW_GAME        = 1, /* Cross -> gmRootSetResult(0) + fade-out + mode 7; gm_root: result 0 = clndCreateNewGameTask / Aiges calendar with func_0017d820(0) */
+    OPROOT_ITEM_CONFIG          = 2, /* Cross -> mode 15 opRootStartConfigMenu (h_campSystemCreateConfigMenuDrawTask) */
+    OPROOT_ITEM_RETURN_TO_TITLE = 3 /* medium: Cross -> the 2-item game list again (opMenuShowGameList + select 0, mode 0x11); the w5 README's u-title route calls it RETURN TO TITLE */
+} OpRootMenuItem;
+
+/* OpRootWork::selectedItem while the root is in OPROOT_MODE_GAME_SELECT: the row of the 2-item list. */
+typedef enum OpRootGameItem
+{
+    OPROOT_GAME_JOURNEY = 0, /* hmallocCreateHonpenFileSetupTask -> datSetScenarioMode(0) */
+    OPROOT_GAME_ANSWER  = 1 /* hmallocCreateGojitudanFileSetupTask -> datSetScenarioMode(1) */
+} OpRootGameItem;
+
 /* Work area of the opening/ending root task (0x4530 bytes, filled by opRootCreateTask). */
 typedef struct OpRootWork
 {
@@ -121,9 +163,8 @@ void sdkSndStartStream(s32 bank, s32 stream, s32 variant, s32 pan);
                               HPAD_BTN_CROSS | HPAD_BTN_SQUARE | HPAD_BTN_SELECT | HPAD_BTN_START)
 #define OPROOT_ANY_BUTTON 0xf9ff /* every button but L3 and R3: any of them restarts the menu's idle timer */
 
-/* The opening root's update. work->mode: 0 logo, 1 waiting for it, 2 and 3 the save step, 4 and 5 the opening movie, 6 loading the title,
- * 8 the title, 9 and 0x11 the menu lists, 10 leaving to the previous stage, 7 and 0xc to 0xf the exits chosen from the menu, 0x12 the
- * task started from the second list. */
+/* The opening root's update: one case per OpRootMode (the logo, the start-up card scan, the opening movie, the title, the two menu lists
+ * OPROOT_MODE_MAIN_MENU / OPROOT_MODE_GAME_SELECT, the exits and the tasks the menus start). */
 // FUN_00265030
 void opRootUpdateMode(void)
 {
@@ -144,40 +185,40 @@ void opRootUpdateMode(void)
         }
         switch (work->mode)
         {
-        case 0:
+        case OPROOT_MODE_LOGO:
             if (H_Fade_IsFadeOutDone() != 0 && opResCheckRequestLogo() == 0)
             {
                 func_0026a0f0();
-                work->mode = 1;
+                work->mode = OPROOT_MODE_LOGO_WAIT;
             }
             break;
-        case 1:
+        case OPROOT_MODE_LOGO_WAIT:
             if (opLogoIsRunning() == 0)
             {
                 opFadeOut();
                 if (gMcSlotScanDone != 0)
                 {
-                    work->mode = 4;
+                    work->mode = OPROOT_MODE_MOVIE_START;
                 }
                 else
                 {
-                    work->mode = 2;
+                    work->mode = OPROOT_MODE_CHECK_START;
                 }
             }
             break;
-        case 2:
+        case OPROOT_MODE_CHECK_START:
             work->dvdCheckTask = func_001938e0(NULL);
-            work->mode = 3;
+            work->mode = OPROOT_MODE_CHECK_WAIT;
             break;
-        case 3:
+        case OPROOT_MODE_CHECK_WAIT:
             if (kwlnTaskGetState(work->dvdCheckTask) == 3)
             {
                 work->dvdCheckTask = NULL;
                 gMcSlotScanDone = 1;
-                work->mode = 4;
+                work->mode = OPROOT_MODE_MOVIE_START;
             }
             break;
-        case 4:
+        case OPROOT_MODE_MOVIE_START:
             opRes00266dc0();
             if (sMovieToggle == 0)
             {
@@ -189,17 +230,17 @@ void opRootUpdateMode(void)
                 work->movieTask = func_0010bc20(work->task, 1);
                 sMovieToggle = 0;
             }
-            work->mode = 5;
+            work->mode = OPROOT_MODE_MOVIE_WAIT;
             break;
-        case 5:
+        case OPROOT_MODE_MOVIE_WAIT:
             if (kwlnTaskExists(work->movieTask) == 0)
             {
                 opFadeIn();
                 opResRequestTitle();
-                work->mode = 6;
+                work->mode = OPROOT_MODE_TITLE_LOAD;
             }
             break;
-        case 6:
+        case OPROOT_MODE_TITLE_LOAD:
             if (opResCheckRequestTitle() == 0)
             {
                 opFadeOut();
@@ -207,10 +248,10 @@ void opRootUpdateMode(void)
                 opWaitStart();
                 H_Snd_PlayBgm(0x73, 1);
                 work->idleFrames = 0;
-                work->mode = 8;
+                work->mode = OPROOT_MODE_TITLE;
             }
             break;
-        case 8:
+        case OPROOT_MODE_TITLE:
             if (opWaitIsIntroRunning() != 0 && opTitleIsReady() != 0 && opWaitIsTimerRunning() != 0)
             {
                 if (HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, OPROOT_TITLE_BUTTONS))
@@ -234,7 +275,7 @@ void opRootUpdateMode(void)
                     opFadeSetColor(&color);
                     opFadeStartIn();
                     work->stage = work->mode;
-                    work->mode = 10;
+                    work->mode = OPROOT_MODE_IDLE_RESTART;
                     break;
                 }
                 if (HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, OPROOT_TITLE_BUTTONS))
@@ -248,7 +289,7 @@ void opRootUpdateMode(void)
                 }
             }
             break;
-        case 9:
+        case OPROOT_MODE_MAIN_MENU:
         {
             s32 handled;
 
@@ -269,7 +310,7 @@ void opRootUpdateMode(void)
                 opFadeSetColor(&color);
                 opFadeStartIn();
                 work->stage = work->mode;
-                work->mode = 10;
+                work->mode = OPROOT_MODE_IDLE_RESTART;
                 break;
             }
             handled = 0;
@@ -278,28 +319,28 @@ void opRootUpdateMode(void)
                 sdkSndStartStream(0, 0, 0, 1);
                 switch (work->selectedItem)
                 {
-                case 1:
+                case OPROOT_ITEM_NEW_GAME:
                     gmRootSetResult(0);
                     H_Fade_FadeOut();
                     H_Fade_SetType(5);
                     H_Fade_SetDuration(0x14);
-                    work->mode = 7;
+                    work->mode = OPROOT_MODE_EXIT_NEW_GAME;
                     break;
-                case 0:
+                case OPROOT_ITEM_LOAD_GAME:
                     H_Fade_FadeOut();
                     H_Fade_SetType(5);
                     H_Fade_SetDuration(0x14);
                     H_Snd_StopBgm();
-                    work->mode = 0xc;
+                    work->mode = OPROOT_MODE_LOAD_START;
                     break;
-                case 2:
-                    work->mode = 0xf;
+                case OPROOT_ITEM_CONFIG:
+                    work->mode = OPROOT_MODE_CONFIG_START;
                     break;
-                case 3:
+                case OPROOT_ITEM_RETURN_TO_TITLE:
                     work->selectedItem = 0;
                     opMenuShowGameList();
                     func_0026db30(0);
-                    work->mode = 0x11;
+                    work->mode = OPROOT_MODE_GAME_SELECT;
                     break;
                 }
                 handled = 1;
@@ -353,25 +394,25 @@ void opRootUpdateMode(void)
             }
             break;
         }
-        case 10:
+        case OPROOT_MODE_IDLE_RESTART:
             if (opFadeIsRunning() == 0)
             {
                 opRootRestartOpening();
             }
             break;
-        case 7:
+        case OPROOT_MODE_EXIT_NEW_GAME:
             if (H_Fade_IsFadeOutDone() != 0)
             {
                 work->flags &= ~1;
             }
             break;
-        case 12:
+        case OPROOT_MODE_LOAD_START:
             if (H_Fade_IsFadeOutDone() != 0)
             {
                 opRootStartLoadGame();
             }
             break;
-        case 11:
+        case OPROOT_MODE_LOAD_WAIT:
             if (!(work->flags & 2))
             {
                 if (gMcSaveLoaded != 0)
@@ -384,29 +425,29 @@ void opRootUpdateMode(void)
                     H_Fade_FadeIn();
                     H_Fade_SetType(5);
                     H_Fade_SetDuration(0x14);
-                    work->mode = 0xd;
+                    work->mode = OPROOT_MODE_LOAD_RETURN;
                 }
             }
             break;
-        case 13:
+        case OPROOT_MODE_LOAD_RETURN:
             if (H_Fade_IsFadeOutDone() != 0)
             {
                 opRootEnterMainMenu();
             }
             break;
-        case 15:
+        case OPROOT_MODE_CONFIG_START:
             opRootStartConfigMenu();
             break;
-        case 14:
+        case OPROOT_MODE_CONFIG_WAIT:
             if (!(work->flags & 4))
             {
-                work->mode = 0x10;
+                work->mode = OPROOT_MODE_CONFIG_RETURN;
             }
             break;
-        case 16:
+        case OPROOT_MODE_CONFIG_RETURN:
             opRootEnterMainMenu();
             break;
-        case 17:
+        case OPROOT_MODE_GAME_SELECT:
         {
             s32 handled;
 
@@ -427,7 +468,7 @@ void opRootUpdateMode(void)
                 opFadeSetColor(&color);
                 opFadeStartIn();
                 work->stage = work->mode;
-                work->mode = 10;
+                work->mode = OPROOT_MODE_IDLE_RESTART;
                 break;
             }
             handled = 0;
@@ -437,14 +478,14 @@ void opRootUpdateMode(void)
                 handled = 1;
                 switch (work->selectedItem)
                 {
-                case 0:
+                case OPROOT_GAME_JOURNEY:
                     work->fileSetupTask = func_001928d0();
                     break;
                 default:
                     work->fileSetupTask = func_00192aa0();
                     break;
                 }
-                work->mode = 0x12;
+                work->mode = OPROOT_MODE_GAME_SELECT_WAIT;
             }
             if ((gPads[HPAD_PORT_1].btn[0].pressed & OPROOT_ANY_BUTTON) || (gPads[HPAD_PORT_1].btn[1].justPressed & OPROOT_ANY_BUTTON))
             {
@@ -495,7 +536,7 @@ void opRootUpdateMode(void)
             }
             break;
         }
-        case 18:
+        case OPROOT_MODE_GAME_SELECT_WAIT:
             if (kwlnTaskGetState(work->fileSetupTask) == 3)
             {
                 kwlnInitGameData();
@@ -503,7 +544,7 @@ void opRootUpdateMode(void)
                 work->fileSetupTask = NULL;
                 opMenuShowMainList();
                 func_0026da90(0);
-                work->mode = 9;
+                work->mode = OPROOT_MODE_MAIN_MENU;
             }
             break;
         }
@@ -527,7 +568,7 @@ void opRootStartLoadGame(void)
     gMcOtherGameSaveMode = 0;
     work->memcardTask = mcCreateProcTask(work->task, 0);
     work->flags |= 2;
-    work->mode = 0xb;
+    work->mode = OPROOT_MODE_LOAD_WAIT;
 }
 
 // FUN_00265bb0
@@ -539,7 +580,7 @@ void opRootStartConfigMenu(void)
     work = sOpRoot;
     work->configMenuTask = h_campSystemCreateConfigMenuDrawTask(work->task);
     work->flags |= 4;
-    work->mode = 0xe;
+    work->mode = OPROOT_MODE_CONFIG_WAIT;
 }
 
 /* Creates the opening root: the 'op' task (update / destroy) with a 0x4530-byte work, the 'op draw' child,
@@ -583,7 +624,7 @@ KwlnTask* opRootCreateTask(KwlnTask* parent)
     H_Fade_SetType(5);
     H_Fade_SetDuration(10);
     opResRequestLogo();
-    root->mode = 0;
+    root->mode = OPROOT_MODE_LOGO;
     root->flags |= 1;
     return task;
 }
@@ -606,13 +647,13 @@ void* opRootUpdateDrawTask(KwlnTask* task)
 
     K_ASSERT(sOpRoot != NULL, 0x9a);
     work = sOpRoot;
-    if (work->mode != 5 && (~work->flags & 1) == 0)
+    if (work->mode != OPROOT_MODE_MOVIE_WAIT && (~work->flags & 1) == 0)
     {
         opLogoDraw();
-        if (work->mode != 0xb)
+        if (work->mode != OPROOT_MODE_LOAD_WAIT)
             opMenuDrawTitleRasters();
         opWaitDraw();
-        if (work->mode != 0xb)
+        if (work->mode != OPROOT_MODE_LOAD_WAIT)
         {
             opMenuDrawTitleSprite();
             opTitleDraw();
@@ -669,7 +710,7 @@ void opRootRestartOpening(void)
             break;
     }
     opResRequestLogo();
-    root->mode = 0;
+    root->mode = OPROOT_MODE_LOGO;
 }
 
 // FUN_00266060
@@ -683,7 +724,7 @@ void opRootEnterMainMenu(void)
         H_Snd_PlayBgm(0x36, 1);
     }
     work->idleFrames = 0;
-    work->mode = 9;
+    work->mode = OPROOT_MODE_MAIN_MENU;
 }
 
 
@@ -712,5 +753,5 @@ void opRootEnterGameSelectMenu(void)
         H_Snd_PlayBgm(0x36, 1);
     }
     work->idleFrames = 0;
-    work->mode = 0x11;
+    work->mode = OPROOT_MODE_GAME_SELECT;
 }

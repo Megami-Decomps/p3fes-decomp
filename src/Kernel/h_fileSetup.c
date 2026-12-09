@@ -513,7 +513,7 @@ static void* hmallocUpdateTstDvdChkDrawTask(KwlnTask* task)
             break;
 
         case 1:
-            mcShowMessage(work->handle, 0x16);
+            mcShowMessage(work->handle, MC_MSG_NOTICE_22);
             work->state = 3;
             work->busy = 0;
             work->pending = 0;
@@ -558,19 +558,19 @@ static void* hmallocUpdateTstDvdChkDrawTask(KwlnTask* task)
                         }
                         if (work->found != 0)
                         {
-                            mcShowMessage(work->handle, 0x18);
+                            mcShowMessage(work->handle, MC_MSG_NOTICE_24);
                             work->state = 4;
                         }
                         else
                         {
-                            mcShowMessage(work->handle, 0x1a);
+                            mcShowMessage(work->handle, MC_MSG_NOTICE_26);
                         }
                     }
                     else if (status == 5 || status == 0x10 ||
                              status == 0x11 || status == 0x12 ||
                              status == 0x13 || (u32)(status - 0xfd) < 3)
                     {
-                        mcShowMessage(work->handle, 0x1a);
+                        mcShowMessage(work->handle, MC_MSG_NOTICE_26);
                         work->pending = 0;
                     }
                 }
@@ -621,14 +621,14 @@ static void* hmallocUpdateTstDvdChkDrawTask(KwlnTask* task)
                         mcCloseMessage(work->handle);
                         return KWLNTASK_STOP;
                     }
-                    mcShowMessage(work->handle, 0x1b);
+                    mcShowMessage(work->handle, MC_MSG_NOTICE_27);
                     work->pending = 0;
                 }
                 else if (status == 5 || status == 0x10 ||
                          status == 0x11 || status == 0x12 ||
                          status == 0x13 || (u32)(status - 0xfd) < 3)
                 {
-                    mcShowMessage(work->handle, 0x1b);
+                    mcShowMessage(work->handle, MC_MSG_NOTICE_27);
                     work->pending = 0;
                 }
             }

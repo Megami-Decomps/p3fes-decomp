@@ -6,6 +6,7 @@
 #include "Main/Battle/Data/datEquipment.h"
 #include "pcId.h"
 #include "g_flags.h"
+#include "frFontIds.h"
 /*
  * _h_camp_fr_status.c: part of the h_camp.c translation unit, included by it (docs/tu_split.md).
  * One compile unit with one pooled-literal set: retail's pool holds one `__FILE__` literal per part,
@@ -14,6 +15,18 @@
  */
 
 
+
+/* The command word the FR status window's draw tasks hand to their root (h_campFrStatusUpdatePartyStatusRootTask reads it through
+ * FUN_00166c00 / FUN_00167f30): the member status task (FUN_00164920 state 3) and the persona task set it from the pad, and the root
+ * acts on it (case 2 of the root: close, swap the two pages, step the member index with a wrap). Cross (Change list) is handled by the
+ * member status task itself, only when commandFlags == 0 (the single-member window). w5rev-camp checked the pad mapping mechanically. */
+enum CampFrStatusCommand
+{
+    CAMP_FRSTATUS_CMD_CLOSE = -1,          /* Circle: the root closes the window */
+    CAMP_FRSTATUS_CMD_SWITCH_PAGE = 1,     /* Right on the member status task / Left on the persona task: the root swaps the two pages (childKind 0 <-> 1) */
+    CAMP_FRSTATUS_CMD_NEXT_MEMBER = 2,     /* R1: memberIndex++ with a wrap */
+    CAMP_FRSTATUS_CMD_PREVIOUS_MEMBER = 3, /* L1: memberIndex-- with a wrap */
+};
 
 /* measured: invariant hoisting retains the transition row calculations
  * (off nd 6388/8276 B; on nd 0/8324 B). */
@@ -102,8 +115,8 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
         }
         break;
     case 2:
-        h_campRequestMenuTransition(sCampPanelTransitionTask, 2);
-        FUN_00122710(sCampKaniControlTask, 2);
+        h_campRequestMenuTransition(sCampPanelTransitionTask, CAMP_PAGE_STATUS);
+        FUN_00122710(sCampKaniControlTask, CAMP_PAGE_STATUS);
         {
             s32 i;
             for (i = 0; i < 4; i++) {
@@ -176,7 +189,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
                 }
             } else if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) {
                 sdkSndStartStream(0, 0, 0, 2);
-                work->command = (u32)-1;
+                work->command = (u32)CAMP_FRSTATUS_CMD_CLOSE;
                 work->state = 8;
             } else {
                 u32 leave = 1;
@@ -186,7 +199,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
                 }
                 if (leave != 0) {
                     sdkSndStartStream(0, 0, 0, 0);
-                    work->command = 1;
+                    work->command = CAMP_FRSTATUS_CMD_SWITCH_PAGE;
                     work->state = 8;
                 } else {
                     u32 up = (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_UP) != 0 ||
@@ -221,11 +234,11 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
                         } else if (work->commandFlags != 0) {
                             if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_L1) != 0) {
                                 sdkSndStartStream(0, 0, 0, 0);
-                                work->command = 3;
+                                work->command = CAMP_FRSTATUS_CMD_PREVIOUS_MEMBER;
                                 work->state = 8;
                             } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_R1) != 0) {
                                 sdkSndStartStream(0, 0, 0, 0);
-                                work->command = 2;
+                                work->command = CAMP_FRSTATUS_CMD_NEXT_MEMBER;
                                 work->state = 8;
                             }
                         }
@@ -265,7 +278,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
         position.x = 0.0f;
         position.y = 415.0f;
         func_0018bc10(&work->listRecords[8], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
-        h_campRequestMenuTransition(sCampPanelTransitionTask, 0);
+        h_campRequestMenuTransition(sCampPanelTransitionTask, CAMP_PAGE_CLOSE);
         work->state = 5;
         break;
     case 5:
@@ -328,7 +341,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
         helpBeforeSlide = slidePosition;
         slidePosition.x -= 300.0f;
         func_0018bc10(&work->listRecords[8], 0, 2, 2, helpBeforeSlide, slidePosition, 0, 0, 100.0f, 0, 10);
-        h_campRequestMenuTransition(sCampPanelTransitionTask, 0);
+        h_campRequestMenuTransition(sCampPanelTransitionTask, CAMP_PAGE_CLOSE);
         work->state = 7;
         break;
     case 7:
@@ -384,7 +397,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
         work->detailData = list;
         FUN_001685e0(sCampFrStatusFlashTask, 4);
         FUN_0013c240(work->detailData, (s16)work->pcId, (s16)work->category);
-        h_campRequestMenuTransition(sCampPanelTransitionTask, 0);
+        h_campRequestMenuTransition(sCampPanelTransitionTask, CAMP_PAGE_CLOSE);
         {
             s32 row;
             for (row = 0; row < 10; row++) {
@@ -565,7 +578,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
         }
         break;
     case 12:
-        h_campRequestMenuTransition(sCampPanelTransitionTask, 2);
+        h_campRequestMenuTransition(sCampPanelTransitionTask, CAMP_PAGE_STATUS);
         FUN_001685e0(sCampFrStatusFlashTask, 1);
         {
             s32 row;
@@ -840,7 +853,7 @@ void* h_campFrStatusUpdatePartyStatusRootTask(KwlnTask* task)
         } else {
             status = FUN_00167f30(work->child);
         }
-        if (status == -1) {
+        if (status == CAMP_FRSTATUS_CMD_CLOSE) {
             switch (work->childKind) {
             case 0:
                 FUN_00166c30(work->child);
@@ -852,9 +865,9 @@ void* h_campFrStatusUpdatePartyStatusRootTask(KwlnTask* task)
             FUN_001685e0(sCampFrStatusFlashTask, 3);
             work->bannerVisible = 0;
             work->state = 5;
-        } else if (status == 1) {
+        } else if (status == CAMP_FRSTATUS_CMD_SWITCH_PAGE) {
             work->state = 3;
-        } else if (status == 2 || status == 3) {
+        } else if (status == CAMP_FRSTATUS_CMD_NEXT_MEMBER || status == CAMP_FRSTATUS_CMD_PREVIOUS_MEMBER) {
             switch (work->childKind) {
             case 0:
                 FUN_00166c50(work->child);
@@ -863,7 +876,7 @@ void* h_campFrStatusUpdatePartyStatusRootTask(KwlnTask* task)
                 FUN_00167ef0(work->child);
                 break;
             }
-            if (status == 2) {
+            if (status == CAMP_FRSTATUS_CMD_NEXT_MEMBER) {
                 work->memberIndex++;
                 if (work->memberIndex >= work->memberCount) {
                     work->memberIndex = 0;
@@ -1083,7 +1096,7 @@ void h_campFrStatusDestroyFrStatusDispTask(KwlnTask* task)
 }
 
 /* Update of the persona bridge screen (h_campFrStatusCreatePersonaDrawTask's task): shows the member's persona, fades it in, and on input asks the
- * owner to close (command -1), switch member (1) or page (2/3, when transitionKind is set). */
+ * owner to close (CAMP_FRSTATUS_CMD_CLOSE), swap the member status and persona pages (SWITCH_PAGE) or, when transitionKind is set, step the member (NEXT_MEMBER / PREVIOUS_MEMBER). */
 /* measured: opt_lifetimes 5 edits -> 0 (retail reuses the task register for done and the case 3/5 fade level). */
 #pragma push
 #pragma opt_lifetimes on
@@ -1105,8 +1118,8 @@ void* h_campFrStatusUpdatePersonaDrawTask(KwlnTask* task)
         break;
     case 1:
         work->fadeTimer = 0;
-        h_campRequestMenuTransition(sCampPanelTransitionTask, 3);
-        FUN_00122710(sCampKaniControlTask, 3);
+        h_campRequestMenuTransition(sCampPanelTransitionTask, CAMP_PAGE_STATUS_PERSONA);
+        FUN_00122710(sCampKaniControlTask, CAMP_PAGE_STATUS_PERSONA);
         work->state = 2;
         break;
     case 2:
@@ -1138,30 +1151,30 @@ void* h_campFrStatusUpdatePersonaDrawTask(KwlnTask* task)
             if (work->transitionKind == 0) {
                 if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) {
                     sdkSndStartStream(0, 0, 0, 2);
-                    work->command = -1;
+                    work->command = CAMP_FRSTATUS_CMD_CLOSE;
                 } else {
                     u32 left = (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_LEFT) != 0 ||
                         (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_LEFT) != 0;
                     if (left != 0) {
                         sdkSndStartStream(0, 0, 0, 0);
-                        work->command = 1;
+                        work->command = CAMP_FRSTATUS_CMD_SWITCH_PAGE;
                     }
                 }
             } else if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) {
                 sdkSndStartStream(0, 0, 0, 2);
-                work->command = -1;
+                work->command = CAMP_FRSTATUS_CMD_CLOSE;
             } else {
                 u32 left = (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_LEFT) != 0 ||
                     (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_LEFT) != 0;
                 if (left != 0) {
                     sdkSndStartStream(0, 0, 0, 0);
-                    work->command = 1;
+                    work->command = CAMP_FRSTATUS_CMD_SWITCH_PAGE;
                 } else if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_R1) != 0) {
                     sdkSndStartStream(0, 0, 0, 0);
-                    work->command = 2;
+                    work->command = CAMP_FRSTATUS_CMD_NEXT_MEMBER;
                 } else if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_L1) != 0) {
                     sdkSndStartStream(0, 0, 0, 0);
-                    work->command = 3;
+                    work->command = CAMP_FRSTATUS_CMD_PREVIOUS_MEMBER;
                 }
             }
         }
@@ -2346,7 +2359,7 @@ void FUN_0016a700(MaestroBlobNode** resources, CampPair position, f32 depth, Cam
                     campItemName(list->entries[list->firstVisibleEntry + row].itemId,
                                  list->entries[list->firstVisibleEntry + row].slotType));
             frFontDrawText((s32)(292.0f + (s32)position.x), (s32)(1.0f + (52.0f + (s32)position.y + (f32)(row * 33))),
-                         depth, shade | 0xffffff00u, 6, 1, text, 0x10, 0);
+                         depth, shade | 0xffffff00u, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0);
         } else {
             frame = 9;
             switch (list->entries[item].categoryMask) {
@@ -2420,7 +2433,7 @@ void FUN_0016a700(MaestroBlobNode** resources, CampPair position, f32 depth, Cam
                     campItemName(list->entries[list->firstVisibleEntry + row].itemId,
                                  list->entries[list->firstVisibleEntry + row].slotType));
             frFontDrawText((s32)(292.0f + (s32)position.x), (s32)(52.0f + (s32)position.y + (f32)(row * 33)), depth,
-                         shade | 0xffffff00u, 10, 1, text, 0x10, 0);
+                         shade | 0xffffff00u, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0);
         }
     }
 }

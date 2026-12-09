@@ -7,6 +7,22 @@
 #include "Main/g_data.h"
 #include "Main/OpEd/ed_scroll.h"
 #include "Main/OpEd/ed_res.h"
+#include "frFontIds.h"
+
+/* The command bytes of the credits stream (edScrollUpdate reads them, the stream offset helper skips them: one byte each, two for BLANK_LINES). */
+typedef enum EdScrollCommand
+{
+    EDSCROLL_CMD_END         = 0, /* edScrollUpdate: sets flag 2 (stream finished) */
+    EDSCROLL_CMD_TEXT        = 1, /* 'regist string': a text line (record + glyph layout, 24 px) */
+    EDSCROLL_CMD_CAPTION     = 2, /* 'caption': the next line uses the caption style (centred, style 7) */
+    EDSCROLL_CMD_BLANK_LINES = 3, /* 'empty line': skips the next byte (count) x 24 px */
+    EDSCROLL_CMD_HALF_LINE   = 4 /* a 12 px gap (prints the 'line 0' debug string) */
+} EdScrollCommand;
+
+/* EdScrollListWork::flags. */
+#define EDSCROLL_FLAG_RUNNING    0x1      /* edScrollStart sets, the end of the final fade clears; edScrollIsRunning */
+#define EDSCROLL_FLAG_STREAM_END 0x2      /* set when command 0 is read */
+#define EDSCROLL_FLAG_FINAL_LINE 0x4      /* set when the last text line is registered: starts the deceleration */
 
 /* Work area of the ending scroll list (gEdScrollWork). */
 typedef struct EdScrollListWork
@@ -134,12 +150,12 @@ void edScrollUpdate(void)
 
     K_ASSERT(gEdScrollWork != NULL, 0x58);
     work = (EdScrollListWork*)gEdScrollWork;
-    if ((~work->flags & 1) == 0) {
-        if ((work->flags & 4) != 0) {
+    if ((~work->flags & EDSCROLL_FLAG_RUNNING) == 0) {
+        if ((work->flags & EDSCROLL_FLAG_FINAL_LINE) != 0) {
             work->currentHeight = work->active->y;
             work->phaseFrame = 0;
             work->state = 1;
-            work->flags &= ~4u;
+            work->flags &= ~EDSCROLL_FLAG_FINAL_LINE;
             kwlnSetClearColor(0, 0, 0, 0xff);
         }
         if (datGetScenarioMode() == 0) {
@@ -195,7 +211,7 @@ void edScrollUpdate(void)
                 } else {
                     drift = 0.0f;
                     work->active->y = 208.0f;
-                    work->flags &= ~1u;
+                    work->flags &= ~EDSCROLL_FLAG_RUNNING;
                 }
             }
             break;
@@ -203,19 +219,19 @@ void edScrollUpdate(void)
             break;
         }
         stream = edResGetStream();
-        if ((~work->flags & 2) != 0) {
+        if ((~work->flags & EDSCROLL_FLAG_STREAM_END) != 0) {
             height = work->height - drift;
             parse = 1;
             align = 0;
             while ((!(height < 448.0f)) == 0 && parse != 0) {
                 type = edScrollPeekCommand();
                 switch (type) {
-                case 0:
-                    work->flags |= 2;
+                case EDSCROLL_CMD_END:
+                    work->flags |= EDSCROLL_FLAG_STREAM_END;
                     parse = 0;
                     work->height += drift;
                     break;
-                case 1:
+                case EDSCROLL_CMD_TEXT:
                 {
                     entry = (EdScrollRecord*)edScrollAllocRecord();
                     align = align != 0;
@@ -225,7 +241,7 @@ void edScrollUpdate(void)
                     work->textIndex = frame + 1;
                     if (frame + 1 == brpParamReadWord1(stream)) {
                         work->active = entry;
-                        work->flags |= 4;
+                        work->flags |= EDSCROLL_FLAG_FINAL_LINE;
                     }
                     entry->y = work->height;
                     work->height += 24.0f;
@@ -233,17 +249,17 @@ void edScrollUpdate(void)
                     printf("regist string\n");
                     break;
                 }
-                case 2:
+                case EDSCROLL_CMD_CAPTION:
                     align = 1;
                     printf("caption\n");
                     break;
-                case 3:
+                case EDSCROLL_CMD_BLANK_LINES:
                     work->height =
                         (f32)edScrollPeekCommandArg() * 24.0f +
                         work->height + 0.0f;
                     printf("empty line\n");
                     break;
-                case 4:
+                case EDSCROLL_CMD_HALF_LINE:
                     work->height += 12.0f;
                     printf(sLine0Fmt);
                     break;
@@ -277,7 +293,7 @@ void edScrollDraw(void)
 
     K_ASSERT(gEdScrollWork != NULL, 0x58);
     work = (EdScrollListWork*)gEdScrollWork;
-    if ((~work->flags & 1) != 0) {
+    if ((~work->flags & EDSCROLL_FLAG_RUNNING) != 0) {
         return;
     }
     for (i = 0; i < 0x20; i++) {
@@ -368,8 +384,8 @@ void edScrollBuildRecord(u32* recordWork, char* text, s32 isCaption)
     start = text;
     length = func_00524388(text);
     count = 0;
-    frFontSetFlagBits(1);
-    frFontClearFlagBits(2);
+    frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     inToken = 0;
     width = 0.0f;
     for (i = 0; i < length + 1; i++, cursor++) {
@@ -438,8 +454,8 @@ void edScrollBuildRecord(u32* recordWork, char* text, s32 isCaption)
             break;
         }
     }
-    frFontClearFlagBits(1);
-    frFontSetFlagBits(2);
+    frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     record->count = count;
 }
 

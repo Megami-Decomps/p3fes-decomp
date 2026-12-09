@@ -2,6 +2,7 @@
 #include "include_asm.h"
 #include "Kosaka/k_assert.h"
 #include "nmCmdList.h"
+#include "nmCmdListIds.h"
 
 /* Creates a sequence node from a descriptor: copies the key, params and hash into the node object, sets the delay
  * / linger counts, links it into the delayed list and runs the context's create callback. */
@@ -250,12 +251,12 @@ NmContext* nmCmdListCreate(u32 flags, u32 extraSize, s32 visibleRows, s32 itemSp
     mgr->updateCallback = nmCmdListDefaultUpdateCallback;
     mgr->inputCallback = nmCmdListDefaultInputCallback;
     mgr->exitCallback = (NmCallback)nmCmdListDefaultExitCallback;
-    mgr->state = 0;
-    mgr->flags |= 8;
-    mgr->flags |= 0x1000;
+    mgr->state = NMCMD_STATE_HIDDEN;
+    mgr->flags |= NMCMD_FLAG_IDLE;
+    mgr->flags |= NMCMD_FLAG_OWNER_DRAWS;
     if ((flags & 1) != 0) {
         nmCmdListRequestOpen(ctx);
-        mgr->flags |= 0x200;
+        mgr->flags |= NMCMD_FLAG_MODAL;
     }
     return ctx;
 }

@@ -178,8 +178,8 @@ def parse_defines(header, prefix):
 
 
 class Family:
-    def __init__(self, name, names, include, bounds=None, skip=(), zero_ok=False):
-        self.name, self.include, self.zero_ok = name, include, zero_ok
+    def __init__(self, name, names, include, bounds=None, skip=(), zero_ok=False, compose=False):
+        self.name, self.include, self.zero_ok, self.compose = name, include, zero_ok, compose
         self.by_value = {}
         for n, v in names.items():
             if n.endswith("_COUNT") or n in skip or PLACEHOLDER.match(n) or n.endswith("_UNK_29"):
@@ -308,6 +308,45 @@ def load_families():
     f["adminiseq"] = Family("adminiseq", parse_enum("include/Main/admini.h", "AdminiSeqId"), "Main/admini.h", zero_ok=True, skip=("ADMINI_SEQ_INVALID",))
     f["mtsceneease"] = Family("mtsceneease", parse_enum("include/Scene/mt_scene.h", "MtSceneEaseMode"), "Scene/mt_scene.h", zero_ok=True,
                               bounds={6: "MT_SCENE_EASE_COUNT"})
+    ITF, FRF = "itfMesIds.h", "frFontIds.h"
+    f["itfwindow"] = Family("itfwindow", parse_enum("include/" + ITF, "ItfMesWindowType"), ITF, zero_ok=True)
+    f["itfpnl"] = Family("itfpnl", parse_enum("include/" + ITF, "ItfPnlKind"), ITF, zero_ok=True, bounds={15: "ITF_PNL_COUNT"})
+    f["itfmesflag"] = Family("itfmesflag", parse_defines("include/" + ITF, r"ITF_MES_(?!\w*MASK)"), ITF, compose=True)
+    f["itfrowstate"] = Family("itfrowstate", parse_enum("include/" + ITF, "ItfMesRowState"), ITF, zero_ok=True)
+    f["itfchoicestate"] = Family("itfchoicestate", parse_enum("include/" + ITF, "ItfMesChoiceState"), ITF, zero_ok=True)
+    f["itfvar"] = Family("itfvar", parse_enum("include/" + ITF, "ItfMesVariableFormat"), ITF, zero_ok=True)
+    f["itfclub"] = Family("itfclub", parse_enum("include/" + ITF, "ItfMesClubId"), ITF, zero_ok=True, bounds={7: "CLUB_COUNT"})
+    f["frstate"] = Family("frstate", parse_defines("include/" + FRF, "FRFONT_STATE_"), FRF, compose=True)
+    f["frglyph"] = Family("frglyph", parse_defines("include/" + FRF, "FRFONT_GLYPH_"), FRF, compose=True)
+    f["freffect"] = Family("freffect", parse_enum("include/" + FRF, "FrFontEffect"), FRF, zero_ok=True)
+    f["fralign"] = Family("fralign", parse_defines("include/" + FRF, "FRFONT_ALIGN_"), FRF, compose=True)
+    f["frwait"] = Family("frwait", parse_enum("include/" + FRF, "FrFontWaitTag"), FRF)
+    NMI = "nmCmdListIds.h"
+    f["nmcmdflag"] = Family("nmcmdflag", parse_defines("include/" + NMI, r"NMCMD_(?:FLAG|REQUEST)_"), NMI)
+    f["nmcmdstate"] = Family("nmcmdstate", parse_enum("include/" + NMI, "NmCmdListFadeState"), NMI, zero_ok=True)
+    f["nmcmdupdate"] = Family("nmcmdupdate", parse_enum("include/" + NMI, "NmCmdListUpdateResult"), NMI, zero_ok=True)
+    f["nmmeswin"] = Family("nmmeswin", parse_enum("include/nmMesWindow.h", "NmMesWindowState"), "nmMesWindow.h", zero_ok=True)
+    f["mcmsg"] = Family("mcmsg", parse_enum("include/mc.h", "McMessageId"), "mc.h", zero_ok=True)
+    f["mcop"] = Family("mcop", parse_enum("src/mc.c", "McOperation"), None, zero_ok=True)
+    f["mcmsgkind"] = Family("mcmsgkind", parse_enum("src/mc.c", "McMessageKind"), None, zero_ok=True)
+    f["mcwin"] = Family("mcwin", parse_defines("src/mc.c", "MC_WIN_"), None)
+    f["oproot"] = Family("oproot", parse_enum("src/Main/OpEd/op_root.c", "OpRootMode"), None, zero_ok=True)
+    f["opwait"] = Family("opwait", parse_defines("src/Main/OpEd/op_wait.c", "OPWAIT_"), None)
+    f["opmenu"] = Family("opmenu", parse_defines("src/Main/OpEd/op_menu.c", "OPMENU_"), None)
+    f["oplogo"] = Family("oplogo", parse_enum("src/Main/OpEd/op_logo.c", "OpLogoPhase"), None, zero_ok=True)
+    f["edscrollcmd"] = Family("edscrollcmd", parse_enum("src/Main/OpEd/ed_scroll.c", "EdScrollCommand"), None, zero_ok=True)
+    f["edscrollflag"] = Family("edscrollflag", parse_defines("src/Main/OpEd/ed_scroll.c", "EDSCROLL_FLAG_"), None)
+    f["edsrmode"] = Family("edsrmode", parse_enum("src/Main/OpEd/ed_sr.c", "EdSrMode"), None, zero_ok=True)
+    BRP = "Main/OpEd/op_fade_mid.h"
+    f["brpstate"] = Family("brpstate", parse_enum("include/" + BRP, "BrpSeqState"), BRP, zero_ok=True)
+    f["brpflag"] = Family("brpflag", parse_defines("include/" + BRP, "BRPSEQ_FLAG_"), BRP)
+    f["brpreward"] = Family("brpreward", parse_enum("include/" + BRP, "BrpSeqReward"), BRP, zero_ok=True)
+    f["personalearn"] = Family("personalearn", parse_enum("include/Main/Battle/Data/datPersonaTypes.h", "DatPersonaLearnType"),
+                               "Main/Battle/Data/datPersonaTypes.h", zero_ok=True)
+    f["campmenupage"] = Family("campmenupage", parse_enum("include/Camp/h_camp.h", "CampMenuPage"), None, zero_ok=True)  # included by h_camp.c itself
+    f["campsystemrow"] = Family("campsystemrow", parse_enum("src/Camp/_h_camp_system.c", "CampSystemRow"), None, zero_ok=True)
+    f["campconfigrow"] = Family("campconfigrow", parse_enum("src/Camp/_h_camp_system.c", "CampConfigRow"), None)
+    f["campfrcmd"] = Family("campfrcmd", parse_enum("src/Camp/_h_camp_fr_status.c", "CampFrStatusCommand"), None)
     f["dungeoncellopen"] = Family("dungeoncellopen", parse_defines("include/" + KF + "k_field.h", "DUNGEON_CELL_OPEN_"), KF + "k_field.h")
     f["dungeoncellpattern"] = Family("dungeoncellpattern", parse_defines("include/" + KF + "k_field.h", "DUNGEON_CELL_PATTERN_"), KF + "k_field.h")
     return f
@@ -973,6 +1012,182 @@ rule("mtscene-ease-call", "call", "mtsceneease", "the ease argument of MT_Scene_
 rule("adminiseq-call", "call", "adminiseq", "first argument of adminiChangeSeq: the AdminiSeqId (Y_Misc_ScrCmd_CALL_LMAP's 4 is the map sequence whose call / exit / check slots are Y_Misc_SeqCallMap / SeqExitMap / SeqCheckMap)",
      calls=[("adminiChangeSeq", 0)], files=Y_MISC)
 
+# ------------------------------------------------------------------------------------------------ camp menu (enums-5: w5-camp)
+CAMP_REQ_FUNCS = "h_campRequestRootMenuTransition|h_campRequestMenuTransition|FUN_00122710"
+rule("campmenupage-call", "call", "campmenupage",
+     "`command` argument of h_campRequestRootMenuTransition / h_campRequestMenuTransition / FUN_00122710 (the page tasks' requests): the id of the page to open; the "
+     "(target, current) pairs of exactly these ids select the animation files of the root transition table (w5rev-camp checked the 17 ids against the dispatch table)",
+     calls=[("h_campRequestRootMenuTransition", 1), ("h_campRequestMenuTransition", 1), ("FUN_00122710", 1)], files=r"^src/Camp/")
+rule("campmenupage-command", "cmp", "campmenupage",
+     "the `switch (command)` of the three request functions: one case per target page, the same ids the callers pass",
+     names=["command"], files=r"^src/Camp/h_camp\.c$", func=CAMP_REQ_FUNCS)
+rule("campmenupage-current", "cmp", "campmenupage",
+     "h_campRequestRootMenuTransition's `secondary = work->page`: the current page, switched on to pick the transition (each request stores `work->page = command` last)",
+     names=["secondary"], files=r"^src/Camp/h_camp\.c$", func="h_campRequestRootMenuTransition")
+rule("campmenupage-panel", "cmp", "campmenupage",
+     "the kani / panel control requests keep the current page in the word at +0xc (CampMenuWork::timer seen through h_campRequestMenuTransition, "
+     "CampPanelTransitionWork::unused_0c in FUN_00122710) and switch on it; the request stores the command there last",
+     names=["timer", "unused_0c"], recv=r"work->$", files=r"^src/Camp/h_camp\.c$", func="h_campRequestMenuTransition|FUN_00122710")
+rule("campmenupage-reset", "assign", "campmenupage", "h_campCreateMenuTask starts the page at 0 (closed)",
+     names=["page"], recv=r"work->$", files=r"^src/Camp/h_camp\.c$")
+rule("campsystemrow-cmp", "cmp", "campsystemrow",
+     "CampSystemMenuWork::selectedRow: the root switch maps rows 0 / 1 / 2 / 3 / 4 to Calendar / Quest / Fusion Spells / Old Documents / Config and 5 asks for the "
+     "back-to-title confirmation (w5rev-camp, from the state each row enters); the Answer's Up / Down handlers keep the cursor on rows 4 and 5",
+     names=["selectedRow"], recv=r"work->$", files=r"^src/Camp/_h_camp_system\.c$")
+rule("campsystemrow-assign", "assign", "campsystemrow", "the stores to the same field (the wrap-around of the cursor, the Answer's start row 4)",
+     names=["selectedRow"], recv=r"work->$", files=r"^src/Camp/_h_camp_system\.c$")
+rule("campconfigrow-cmp", "cmp", "campconfigrow",
+     "CampSystemMenuWork::configRow == 7 is the CONFIRM branch of the Config page; rows 0..6 index optionValues[] (the seven FLG_OPT_* flags)",
+     names=["configRow"], recv=r"work->$", files=r"^src/Camp/_h_camp_system\.c$")
+rule("campconfigrow-assign", "assign", "campconfigrow", "the stores to the same field (the cursor wraps from the first row to CONFIRM)",
+     names=["configRow"], recv=r"work->$", files=r"^src/Camp/_h_camp_system\.c$")
+rule("campfrcmd-status", "cmp", "campfrcmd",
+     "h_campFrStatusUpdatePartyStatusRootTask: `status` is the result of FUN_00166c00 / FUN_00167f30, the command word of the member status / persona draw task "
+     "(-1 close, 1 swap the member status and persona pages, 2 next member, 3 previous member); the root's case 2 and case 3 act on exactly these",
+     names=["status"], files=r"^src/Camp/_h_camp_fr_status\.c$", func="h_campFrStatusUpdatePartyStatusRootTask")
+rule("campfrcmd-assign", "assign", "campfrcmd",
+     "the stores of the two draw tasks' pad handling (h_campFrStatusUpdatePartyStatusDrawTask state 3, h_campFrStatusUpdatePersonaDrawTask state 2): Circle closes, Right / Left "
+     "swaps the page, R1 next member, L1 previous member (w5rev-camp, mechanically)",
+     names=["command"], recv=r"work->$", files=r"^src/Camp/_h_camp_fr_status\.c$",
+     func="h_campFrStatusUpdatePartyStatusDrawTask|h_campFrStatusUpdatePersonaDrawTask")
+
+# ------------------------------------------------------------------------------------------------ opening / ending, memory card, command lists (enums-5: w5-op)
+NM_FILES = r"^src/(nmCmdList|nmSequence)\.c$"
+rule("nmcmdflag-mgr", "flagbits", "nmcmdflag",
+     "NmManager::flags through the `mgr` local of nmCmdList.c / nmSequence.c (nmCmdListCreate): every bit's setter, clearer and reader is a function of nmCmdList.c (the header's per-bit comments; w5-op, reviewed)",
+     recv=r"mgr->$", files=NM_FILES)
+rule("nmcmdflag-ctx", "flagbits", "nmcmdflag", "the same word through `nmContextManager(ctx)->flags` (the getters, the lock / unlock pair, the open and close requests)",
+     recv=r"nmContextManager\(\w+\)->$", files=NM_FILES, callchain=True)
+rule("nmcmdflag-local", "flagbits", "nmcmdflag", "locals that copy NmManager::flags (`flags = mgr->flags` / `nmContextManager(ctx)->flags`) in the input, status and request functions",
+     recv=r"^$", files=r"^src/nmCmdList\.c$", func="nmCmdListUpdateInput|nmCmdListGetStatus|nmCmdListRequestOpen|nmCmdListRequestClose")
+rule("nmcmdflag-call", "call", "nmcmdflag", "second argument of nmCmdListAddFlags: bits OR-ed into NmManager::flags (the Velvet Room root list and the shop menu add the horizontal layout)",
+     calls=[("nmCmdListAddFlags", 1)])
+rule("nmcmdstate-cmp", "cmp", "nmcmdstate", "NmManager::state: the switch of nmCmdListUpdateFade (hidden, the two fades and their starts, shown)",
+     names=["state"], recv=r"mgr->$", files=NM_FILES)
+rule("nmcmdstate-assign", "assign", "nmcmdstate", "the stores to the same word (nmCmdListApplyRequests starts a fade, nmCmdListUpdateFade steps the machine, nmCmdListCreate starts hidden)",
+     names=["state"], recv=r"mgr->$", files=NM_FILES)
+rule("nmcmdupdate-getcmp", "getcmp", "nmcmdupdate",
+     "the result of nmCmdListUpdate tested by its callers (the Fcl shop, the Velvet Room pickers): 2 = closed, 3 = closed after the finish request; no list of the tree is modal "
+     "(every nmCmdListCreate passes flags 0), so the result is never a confirmed node id",
+     getters=["nmCmdListUpdate"], files=r"^src/(Event/Fcl/\w+|mc)\.c$")
+rule("nmmeswin-cmp", "cmp", "nmmeswin", "NmMesWindow::openState in nmCmdList.c: nmMesWindowUpdateCurrent's switch and the tests of the message window API",
+     names=["openState"], files=r"^src/nmCmdList\.c$", recv=r"(win|record|gFclMiscHandles\[\d+\])(->|\.)$")
+rule("nmmeswin-assign", "assign", "nmmeswin", "the stores to the same field (request / open / close)",
+     names=["openState"], files=r"^src/nmCmdList\.c$", recv=r"(win|record|gFclMiscHandles\[\d+\])(->|\.)$")
+rule("mcmsg-call", "call", "mcmsg",
+     "second argument of mcShowMessage(task, messageId): a row of the window's message table gMcMenuRows (29 rows at 0x006b3e00, texts read from the executable by w5rev-op)",
+     calls=[("mcShowMessage", 1)])
+rule("mcop-call", "call", "mcop", "second argument of mcStartOperation(work, operation)", calls=[("mcStartOperation", 1)], files=r"^src/mc\.c$")
+rule("mcop-cmp", "cmp", "mcop", "McWindowWork::operation: the switches of mcStartOperation and mcStepOperation (0 check the card, 1 prepare the slot, 2 save, 3 load)",
+     names=["operation"], recv=r"work->$", files=r"^src/mc\.c$")
+rule("mcmsgkind-getcmp", "getcmp", "mcmsgkind", "mcMenuRowKind(row): the low half of the row's info word (0 no input, 1 Cross answers, 2 Yes / No)",
+     getters=["mcMenuRowKind"], files=r"^src/mc\.c$")
+rule("mcmsgkind-switch", "switchexpr", "mcmsgkind", "mcStepMessageNode's switch over the row's kind", switchexprs=[r"mcMenuRowKind\([^()]*\)"], files=r"^src/mc\.c$")
+rule("mcwin-bits", "flagbits", "mcwin",
+     "McWindowWork::flags: shown (mcUpdateProcTask), save mode (mcCreateProcTask: mode == 1), the first panel-stream pass (mcUpdateProcDrawTask), saved (the finished save phase), "
+     "and the two five-frame fades of the window (mcUpdateWindowSequence / mcUpdateProcTask)",
+     recv=r"work->$", files=r"^src/mc\.c$", func="mcUpdateWindowSequence|mcUpdateProcTask|mcUpdateProcDrawTask|FUN_0041ff50|mcCreateProcTask")
+rule("oproot-cmp", "cmp", "oproot", "OpRootWork::mode: opRootUpdateMode is `switch (work->mode)` over exactly the 19 modes 0..18; the other tests are the state checks of the menu helpers",
+     names=["mode"], recv=r"(work|root)->$", files=r"^src/Main/OpEd/op_root\.c$")
+rule("oproot-assign", "assign", "oproot", "the stores to the same word (each mode names its successor; the helpers opRootStartLoadGame / opRootStartConfigMenu / opRootEnterMainMenu / opRootEnterGameSelectMenu / opRootRestartOpening set theirs)",
+     names=["mode"], recv=r"(work|root)->$", files=r"^src/Main/OpEd/op_root\.c$")
+rule("opwait-bits", "flagbits", "opwait", "OpWaitWork::flags of the title wait scene (active, meshes, timer running, intro sweep)",
+     recv=r"(work|sOpWait)->$", files=r"^src/Main/OpEd/op_wait\.c$")
+rule("opwait-local", "flagbits", "opwait", "opWaitStop's `flags = sOpWait->flags & ~1` local", recv=r"^$", files=r"^src/Main/OpEd/op_wait\.c$", func="opWaitStop")
+rule("opmenu-bits", "flagbits", "opmenu", "OpMenuWork::flags of the title menu (active, entrance slide-in, intro lockout, main list shown)",
+     recv=r"(work|sOpMenu)->$", files=r"^src/Main/OpEd/op_menu\.c$")
+rule("oplogo-cmp", "cmp", "oplogo", "OpLogoWork::phase: the logo fades in, is held and fades out (opLogoUpdate's two switches)",
+     names=["phase"], files=r"^src/Main/OpEd/op_logo\.c$")
+rule("oplogo-assign", "assign", "oplogo", "the stores to the same field", names=["phase"], files=r"^src/Main/OpEd/op_logo\.c$")
+rule("edscrollcmd-switch", "cmp", "edscrollcmd", "the command byte of the credits stream: edScrollUpdate's switch on edScrollPeekCommand() and the stream offset helper's switch",
+     names=["type", "command"], files=r"^src/Main/OpEd/ed_scroll\.c$", func=r"edScrollUpdate|edScrollAdvanceCommand|FUN_\w+")
+rule("edscrollflag-bits", "flagbits", "edscrollflag", "EdScrollListWork::flags (running, stream finished, final line registered)",
+     recv=r"work->$", files=r"^src/Main/OpEd/ed_scroll\.c$")
+rule("edsrmode-cmp", "cmp", "edsrmode", "EdResTailWork::mode: edSrUpdate's switch (through the `state` copy) and the stores of the mode machine",
+     names=["state"], files=r"^src/Main/OpEd/ed_sr\.c$", func="edSrUpdate")
+rule("edsrmode-assign", "assign", "edsrmode", "the stores to the same field", names=["mode"], recv=r"work->$", files=r"^src/Main/OpEd/ed_sr\.c$")
+BRP_FILE = r"^src/Main/OpEd/brp_seq\.c$"
+rule("brpstate-cmp", "cmp", "brpstate", "BrpSeqWork::state: brpSeqUpdate's switch and brpSeqNextStage's `state` copy (stat gains, skill learn, skill change, birth, done)",
+     names=["state"], recv=r"work->$", files=BRP_FILE)
+rule("brpstate-assign", "assign", "brpstate", "the starters' stores (each brpSeqStart* function enters its own stage)", names=["state"], recv=r"work->$", files=BRP_FILE)
+rule("brpstate-next", "cmp", "brpstate", "brpSeqNextStage's local `state`: the stage being tested, then the stage to fall through to",
+     names=["state"], files=BRP_FILE, func="brpSeqNextStage")
+rule("brpstate-next-assign", "assign", "brpstate", "the same local's stores", names=["state"], files=BRP_FILE, func="brpSeqNextStage")
+rule("brpflag-bits", "flagbits", "brpflag", "BrpSeqWork::flags through `work` / `gBrpSeqWork`",
+     recv=r"(work|gBrpSeqWork)->$", files=BRP_FILE)
+rule("brpreward-cmp", "cmp", "brpreward", "BrpSeqWork::rewardKind: the switch of the reward application and the stores of the birth prompt",
+     names=["rewardKind"], recv=r"work->$", files=BRP_FILE)
+rule("brpreward-assign", "assign", "brpreward", "the stores to the same field", names=["rewardKind"], recv=r"work->$", files=BRP_FILE)
+rule("personalearn-cmp", "cmp", "personalearn",
+     "DatPersonaLearnEntry::type of a persona's learn table row, directly or through the `kind` local the walkers copy it into: 0 ends the table, 1 is a skill to learn, 4 the birth reward "
+     "marker (brpSeqHasBirthReward looks for it); 2 and 3 assert (K_ASSERT(0, 0x4bc / 0x4cc))",
+     names=["type", "kind"], files=BRP_FILE,
+     func="func_002741f0|func_002743e0|brpSeqCountSkillsToLearn|brpSeqGetLearnEntry|brpSeqCountUpcomingSkills|brpSeqHasBirthReward|brpSeqCollectOwnedAndLearnableSkills")
+rule("personalearn-result", "cmp", "personalearn", "the result screen's learn walker (br_root.c): `switch (skill->type)` over the same table rows",
+     names=["type"], recv=r"skill->$", files=r"^src/Main/Battle/Result/br_root\.c$")
+
+# ------------------------------------------------------------------------------------------------ message window, panels and font engine (enums-5: w5-itf)
+ITF_SRC = r"^src/itfMesManager\.c$"
+rule("itfwindow-call", "call", "itfwindow",
+     "second argument of itfMesMngChangeWindowType / itfMesMngApplyWindowPreset and the `type` of itfMesBoxSetType: the window type (the script commands and the event / battle windows open type 4; "
+     "the Fcl assist window type 5; the popup commands 6 and 7)",
+     calls=[("itfMesMngChangeWindowType", 1), ("itfMesMngApplyWindowPreset", 1), ("itfMesBoxSetType", 1)])
+rule("itfwindow-cmp", "cmp", "itfwindow",
+     "ItfMes::type (`object->type`) and the `type` parameters of the preset / box functions: itfMesMngApplyWindowPreset's switch (types 4..7), itfMesCreateWindowFrame (type -> frame kind), "
+     "itfMesBoxSetType (type -> box), the choice and draw switches (w5-itf, reviewed: 4..5 high, 6 medium, 0..3 and 7 low)",
+     names=["type"], files=ITF_SRC)
+rule("itfwindow-assign", "assign", "itfwindow", "the store of ItfMes::type at the window's creation", names=["type"], files=ITF_SRC)
+rule("itfpnl-call", "call", "itfpnl", "first argument of itfPnlRegist2: the frame kind (6 window, 7 label, 9 choice shade, 10 dialog, 11 dialog choice, 12 assist, 13 popup, 14 none)",
+     calls=[("itfPnlRegist2", 0)])
+rule("itfpnl-cmp", "cmp", "itfpnl", "itfPnlRegist2's switches on the kind (the open / close steps of kinds 10..13, kind 14 has none)",
+     names=["kind"], files=r"^src/itfPanel\.c$", func="itfPnlRegist2")
+rule("itfpnl-bound", "bound", "itfpnl", "itfPnlRegist2 asserts kind < 0xf (the three retail kind tables have 15 rows)",
+     names=["kind"], files=r"^src/itfPanel\.c$", func="itfPnlRegist2")
+rule("itfmesflag-bits", "flagbits", "itfmesflag",
+     "ItfMes::flags option bits (`object->flags`): each bit's setter and reader is read from the code in itfMesManager.c (the header's per-bit comments; w5-itf, reviewed)",
+     recv=r"object->$", files=ITF_SRC)
+rule("itfmesflag-local", "flagbits", "itfmesflag", "the `flags` local that copies ItfMes::flags in itfMesDraw / the page builder",
+     recv=r"^$", files=ITF_SRC, func="itfMesDraw|itfMesUpdateFrames")
+rule("itfmesflag-call", "call", "itfmesflag",
+     "bits handed to itfMesMngSetFlagBits / itfMesMngClearFlagBits (the mask for outside callers is 0xffff0000) and to nmMesWindowSetCurrentMesFlags / nmMesWindowClearCurrentMesFlags "
+     "(which forward them): the presets of window types 4..7 and the event, shop and Fcl message code",
+     calls=[("itfMesMngSetFlagBits", 1), ("itfMesMngClearFlagBits", 1), ("nmMesWindowSetCurrentMesFlags", 0), ("nmMesWindowClearCurrentMesFlags", 0)])
+rule("itfrowstate-cmp", "cmp", "itfrowstate",
+     "ItfMesRow::state (`row->state`): itfMesMngRequestMessage sets 1, itfMesUpdateRow sets -1 after the last page, the popup command sets -2 while it waits for the close, the commands reset it to 0; "
+     "evtMessageWindowUpdate waits for `itfMesMngGetRowState < 0`",
+     names=["state"], recv=r"row->$", files=ITF_SRC)
+rule("itfrowstate-assign", "assign", "itfrowstate", "the stores to the same field", names=["state"], recv=r"row->$", files=ITF_SRC)
+rule("itfchoicestate-cmp", "cmp", "itfchoicestate",
+     "ItfMesSelection::state: itfMesMngOpenChoice sets 1, itfMesUpdateChoice moves 1 -> 2 -> 3 (confirmFade 0x80 .. 0) -> 4 (scrolls the window back) -> -1; the script commands reset it to 0",
+     names=["state"], recv=r"selection->$", files=ITF_SRC)
+rule("itfchoicestate-assign", "assign", "itfchoicestate", "the stores to the same field", names=["state"], recv=r"selection->$", files=ITF_SRC)
+rule("itfvar-call", "call", "itfvar", "the `format` argument of itfMesMngSetVariable(window, slot, value, format) and nmMesWindowSetCurrentValue(slot, value, format): 0 is the decimal number",
+     calls=[("itfMesMngSetVariable", 3), ("nmMesWindowSetCurrentValue", 2)])
+rule("itfvar-switch", "cmp", "itfvar", "itfMesMngSetVariable's `switch (format)`: decimal text, item / skill / arcana / character name, decorated number, raw value, the tables 6 / 7 / 9",
+     names=["format"], files=ITF_SRC, func="itfMesMngSetVariable")
+rule("itfclub-bound", "bound", "itfclub", "itfMesCmdInsertClubName asserts the club id < 7 (sItfMesClubNames has 7 rows)",
+     names=["place"], files=r"^src/frTagTable\.c$", func="itfMesCmdInsertClubName")
+rule("frstate-bits", "flagbits", "frstate", "gFrFontStateFlags: the bits the tag handlers leave during a text build (set by the handlers, read through frFontMaskFlags)",
+     member="gFrFontStateFlags", recv=r"^$")
+rule("frstate-call", "call", "frstate", "the mask argument of frFontMaskFlags: the state bits the caller asks about (3 = end | no label, 0xc0 = the two auto advance bits)",
+     calls=[("frFontMaskFlags", 0)])
+rule("frstate-row", "flagbits", "frstate", "ItfMesRow::flags is `frFontMaskFlags(3)` (end and no-label bits) in itfMesBuildPageText",
+     recv=r"row->$", files=ITF_SRC, func="itfMesBuildPageText")
+rule("frstate-local", "flagbits", "frstate", "itfMesBuildPageText's `fontFlags = frFontMaskFlags(0xc0)` local", member="fontFlags", recv=r"^$", files=ITF_SRC, func="itfMesBuildPageText")
+rule("frglyph-bits", "flagbits", "frglyph", "gFrFontGlyphFlags: the glyph defaults the text builders and tag handlers read (frFontCreateGlyphNode copies them into glyph->flags)",
+     member="gFrFontGlyphFlags", recv=r"^$")
+rule("frglyph-call", "call", "frglyph", "the bits handed to frFontSetFlagBits / frFontClearFlagBits (1 proportional, 2 fixed pitch, 0x80 choice action, 0x100 no voice)",
+     calls=[("frFontSetFlagBits", 0), ("frFontClearFlagBits", 0)])
+rule("fralign-call", "call", "fralign", "the `alignFlags` argument of frFontDrawText / frFontDrawTextSpaced / frFontDrawTextWidthScaled (_frFontEx.c: bit 2 right, 4 bottom, 8 centre x, 0x10 middle)",
+     calls=[("frFontDrawText", 7), ("frFontDrawTextSpaced", 7), ("frFontDrawTextWidthScaled", 7)])
+rule("fralign-bits", "flagbits", "fralign", "the three draw functions' own tests of alignFlags", member="alignFlags", recv=r"^$", files=r"^src/_frFontEx\.c$")
+rule("freffect-glyph", "cmp", "freffect", "glyph->effect in frFontStepNodeIntensity: effect 1 shifts the glyph vertically while it appears, 0 is no effect",
+     names=["effect", "previousEffect"], files=r"^src/_frFont\.c$", func="frFontStepNodeIntensity")
+rule("freffect-type", "assign", "freffect", "frFontFadeNodes fades the glyphs whose effect is 2 (alpha -8 per frame, moved down): its local `type`",
+     names=["type"], files=r"^src/_frFont\.c$", func="frFontFadeNodes")
+rule("frwait-cmp", "cmp", "frwait", "the line command tokens (FrFontLineLayout::commandOwner / commandPending) the font loops switch on: tags 0x14 / 0x15 / 0x46 / 0x47 with two units, 0x17 with one",
+     names=["commandOwner", "commandPending"], recv=r"(line|previousLine)->$", files=r"^src/_frFont\.c$")
+
 # ------------------------------------------------------------------------------------------------ site finders
 class Edit:
     def __init__(self, rule, path, start, end, old, new, line, family):
@@ -1122,12 +1337,18 @@ def find_flagbits(path, t, m, rules):
             continue
         member = re.escape(r.get("member", "flags"))
         L = r"((?:0[xX][0-9a-fA-F]+|\d+)[uU]?)(?![\w.])"
-        chain = r"((?:\w+(?:\[[^\]]*\])?(?:->|\.))*)"
+        if r.get("callchain"):  # receivers spelled through an accessor: `nmContextManager(ctx)->flags`
+            chain = r"((?:\w+(?:\[[^\]]*\]|\([^()]*\))?(?:->|\.))*)"
+        else:
+            chain = r"((?:\w+(?:\[[^\]]*\])?(?:->|\.))*)"
         for mm in re.finditer(r"(?<![\w])" + chain + member + r"\s*(?:&|\|=)\s*" + L, m):
             if chain_ok(r, mm.group(1)):
                 yield r, mm.start(2), mm.end(2), mm.group(2)
         for mm in re.finditer(r"(?<![\w])" + chain + member + r"\s*&=\s*~\s*" + L, m):
             if chain_ok(r, mm.group(1)):
+                yield r, mm.start(2), mm.end(2), mm.group(2)
+        for mm in re.finditer(r"(?<![\w])" + chain + member + r"\s*=\s*\1" + member + r"\s*\|\s*" + L, m):
+            if chain_ok(r, mm.group(1)):  # `x->flags = x->flags | BIT` (the long spelling of `|=`)
                 yield r, mm.start(2), mm.end(2), mm.group(2)
         for mm in re.finditer(r"(?<![\w])" + chain + member + r"\s*&=\s*" + L, m):  # the inverted mask: 0xfffeffff == ~0x10000
             if chain_ok(r, mm.group(1)) and lit_value(mm.group(2)) >= 0xff000000:
@@ -1408,7 +1629,16 @@ def replacement(rule_, family_name, kind, s):
         return rule_.get("bounds", fam.bounds).get(v)
     if v == 0 and not fam.zero_ok and family_name != "element":
         return None  # 0 is the empty slot / "no id" at every site, not the first row of the table
-    return fam.name_of(v)
+    nm = fam.name_of(v)
+    if nm is None and fam.compose and v:  # a flag word that is the OR of several named bits (`frFontMaskFlags(3)`)
+        parts, rest = [], v
+        for b, n in sorted(fam.by_value.items()):
+            if bin(b).count("1") == 1 and rest & b:
+                parts.append(n)
+                rest &= ~b
+        if parts and not rest and 1 < len(parts) <= 3:  # a long OR of every bit (`&= ~0xff`) names nothing
+            return " | ".join(parts)
+    return nm
 
 
 def s_in_call(r, t, a):
@@ -1456,7 +1686,7 @@ def scan(path, only=None):
                     r, new = r2, cand
                     break
         seen.add((a, b))
-        if new and " | " in new and (r.get("ands") or r.get("andcalls") or r.get("getters")) and not s_in_call(r, t, a):
+        if new and " | " in new and (r.get("ands") or r.get("andcalls") or r.get("getters") or r["kind"] == "flagbits") and not s_in_call(r, t, a):
             new = "(" + new + ")"  # `x & A | B` would bind wrong: the OR goes in parentheses
         line = t.count("\n", 0, a) + 1
         edits.append(Edit(r["name"], path, a, b, s, new, line, r["family"]))
@@ -1580,7 +1810,13 @@ FAMILY_INCLUDE = {"evtnode": EVT_IDS, "evtunitmode": EVT_IDS, "evtcevent": EVT_I
                   "dungeoncellpattern": "Kosaka/Field/k_field.h",
                   "fldpartyspread": "Yajima/y_misc_internal.h", "fldpartycombat": "Yajima/y_misc_internal.h", "yfollowermode": "Yajima/y_misc_internal.h",
                   "yreportproc": "Yajima/y_misc_internal.h", "yaidkind": "Yajima/y_misc_internal.h", "ydirection": "Yajima/y_misc_internal.h",
-                  "adminiseq": "Main/admini.h",
+                  "adminiseq": "Main/admini.h", "campmenupage": None, "campsystemrow": None, "campconfigrow": None, "campfrcmd": None,
+                  "itfwindow": "itfMesIds.h", "itfpnl": "itfMesIds.h", "itfmesflag": "itfMesIds.h", "itfvar": "itfMesIds.h", "itfclub": "itfMesIds.h", "itfrowstate": "itfMesIds.h", "itfchoicestate": "itfMesIds.h",
+                  "frstate": "frFontIds.h", "frglyph": "frFontIds.h", "freffect": "frFontIds.h", "fralign": "frFontIds.h", "frwait": "frFontIds.h",
+                  "nmcmdflag": "nmCmdListIds.h", "nmcmdstate": "nmCmdListIds.h", "nmcmdupdate": "nmCmdListIds.h", "nmmeswin": "nmMesWindow.h", "mcmsg": "mc.h",
+                  "mcop": None, "mcmsgkind": None, "mcwin": None, "oproot": None, "opwait": None, "opmenu": None, "oplogo": None, "edscrollcmd": None,
+                  "edscrollflag": None, "edsrmode": None, "brpstate": "Main/OpEd/op_fade_mid.h", "brpflag": "Main/OpEd/op_fade_mid.h",
+                  "brpreward": "Main/OpEd/op_fade_mid.h", "personalearn": "Main/Battle/Data/datPersonaTypes.h",
                   "mtsceneease": "Scene/mt_scene.h",
                   "fldmajorrange": "Kosaka/Field/k_majorIds.h",
                   "sflcardtype": "Main/Social/sfl_ids.h", "sflcardstate": "Main/Social/sfl_ids.h", "sflpanelmode": "Main/Social/sfl_ids.h",

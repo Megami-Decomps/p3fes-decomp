@@ -12,6 +12,7 @@
 #include "h_fade.h"
 #include "Main/Battle/Result/br_item.h"
 #include "pcId.h"
+#include "Main/Battle/Data/datPersonaTypes.h"
 
 
 
@@ -102,7 +103,7 @@ void brpSeqShutdown(void)
 
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
-    if ((work->flags & 0x80) != 0)
+    if ((work->flags & BRPSEQ_FLAG_WINDOW_OPEN) != 0)
         fclDestroyMessage();
     K_ASSERT(gBrpSeqWork != NULL, 0xc8);
     gBrpSeqWork = NULL;
@@ -135,19 +136,19 @@ void brpSeqStart(const BrpSeqParam *param)
 
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
-    K_ASSERT((~work->flags & 1) != 0, 0xd6);
-    K_ASSERT((~work->flags & 2) != 0, 0xd7);
-    K_ASSERT((~work->flags & 0x10) != 0, 0xd8);
-    K_ASSERT((~work->flags & 0x20) != 0, 0xd9);
+    K_ASSERT((~work->flags & BRPSEQ_FLAG_RUNNING) != 0, 0xd6);
+    K_ASSERT((~work->flags & BRPSEQ_FLAG_UNUSED_2) != 0, 0xd7);
+    K_ASSERT((~work->flags & BRPSEQ_FLAG_BIRTH_REWARD) != 0, 0xd8);
+    K_ASSERT((~work->flags & BRPSEQ_FLAG_SKILL_CHANGE) != 0, 0xd9);
 
-    work->flags &= ~4u;
-    work->flags &= ~8u;
+    work->flags &= ~BRPSEQ_FLAG_EVOLVE_PENDING;
+    work->flags &= ~BRPSEQ_FLAG_GIFT_PENDING;
     work->personaId = param->personaId;
     work->unitId = param->unitId;
-    if ((~work->flags & 0x80) != 0)
+    if ((~work->flags & BRPSEQ_FLAG_WINDOW_OPEN) != 0)
     {
         nmMesWindowOpenCurrent((void *)brRes002347e0());
-        work->flags |= 0x80;
+        work->flags |= BRPSEQ_FLAG_WINDOW_OPEN;
     }
 
     work->persona = datPersonaGetHeroPersonaById(work->personaId);
@@ -175,7 +176,7 @@ void brpSeqStart(const BrpSeqParam *param)
     persona = work->persona;
     datPersonaApplyLevelUps(persona, &work->initialBonus);
     if (func_002741f0() != 0)
-        work->flags |= 0x10;
+        work->flags |= BRPSEQ_FLAG_BIRTH_REWARD;
 
     work->firstStatIndex = 0;
     for (i = 0; i < 5; i++)
@@ -203,12 +204,12 @@ void brpSeqStart(const BrpSeqParam *param)
             (u32)entry->level + tableEntry->baseLevel;
     }
 
-    work->state = 0;
+    work->state = BRPSEQ_STATE_WAIT_PORTRAIT;
     if (work->firstStatIndex < 5 && work->lastStatIndex < 5)
         func_00279660();
     brpSeqUpdateParamPanel();
-    work->flags |= 0x100;
-    work->flags |= 1;
+    work->flags |= BRPSEQ_FLAG_PORTRAIT_PENDING;
+    work->flags |= BRPSEQ_FLAG_RUNNING;
 }
 #pragma pop
 
@@ -219,7 +220,7 @@ u32 brpSeqIsRunning(void)
 
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
-    return work->flags & 1;
+    return work->flags & BRPSEQ_FLAG_RUNNING;
 }
 
 extern void func_00276a80(void);
@@ -237,14 +238,14 @@ void brpSeqUpdate(void)
 
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
-    if ((~work->flags & 1) == 0) {
+    if ((~work->flags & BRPSEQ_FLAG_RUNNING) == 0) {
         switch (work->state) {
-        case 0:
-            if ((work->flags & 0x100) != 0 && brpPersonaIsLoading() == 0) {
-                work->flags &= ~0x100u;
+        case BRPSEQ_STATE_WAIT_PORTRAIT:
+            if ((work->flags & BRPSEQ_FLAG_PORTRAIT_PENDING) != 0 && brpPersonaIsLoading() == 0) {
+                work->flags &= ~BRPSEQ_FLAG_PORTRAIT_PENDING;
             }
             break;
-        case 1:
+        case BRPSEQ_STATE_LEVEL_UP_MESSAGE:
             switch (work->subState) {
             case 0:
                 nmMesWindowUpdateCurrent(0);
@@ -254,14 +255,14 @@ void brpSeqUpdate(void)
                         brpSeqStartStatGains();
                     } else {
                         nmMesWindowCloseCurrent(1);
-                        work->state = 2;
+                        work->state = BRPSEQ_STATE_STAT_GAINS;
                         brpSeqNextStage();
                     }
                 }
                 break;
             }
             break;
-        case 2:
+        case BRPSEQ_STATE_STAT_GAINS:
             switch (work->statStep) {
             case 0: {
                 s32 slot;
@@ -299,7 +300,7 @@ void brpSeqUpdate(void)
                 break;
             }
             break;
-        case 3:
+        case BRPSEQ_STATE_SKILL_LEARN:
             switch (work->skillStep) {
             case 0:
                 if (func_002797a0() == 0) {
@@ -455,7 +456,7 @@ void brpSeqUpdate(void)
                 break;
             }
             break;
-        case 5:
+        case BRPSEQ_STATE_BIRTH:
             switch (work->birthStep) {
             case 0:
                 nmMesWindowUpdateCurrent(0);
@@ -465,22 +466,22 @@ void brpSeqUpdate(void)
                         nmMesWindowCloseCurrent(1);
                         if ((~work->persona->flags & 8) != 0) {
                             work->evolvePersonaId = func_001fb560(work->personaId);
-                            work->rewardKind = 0;
-                            work->flags |= 4;
+                            work->rewardKind = BRPSEQ_REWARD_EVOLVE;
+                            work->flags |= BRPSEQ_FLAG_EVOLVE_PENDING;
                             printf("shift %d\n", work->evolvePersonaId);
                             func_0024a7f0();
-                            work->flags |= 0x40;
+                            work->flags |= BRPSEQ_FLAG_BIRTH_SCENE;
                             func_0024ab10(work->evolvePersonaId);
                             H_Fade_FadeOut();
                             H_Fade_SetType(2);
                             work->birthStep = 3;
                         } else {
                             work->giftItemId = func_001fba70(work->personaId) & 0xffff;
-                            work->rewardKind = 1;
-                            work->flags |= 8;
+                            work->rewardKind = BRPSEQ_REWARD_GIFT;
+                            work->flags |= BRPSEQ_FLAG_GIFT_PENDING;
                             printf("get item %d\n", work->giftItemId);
                             func_0024a7f0();
-                            work->flags |= 0x40;
+                            work->flags |= BRPSEQ_FLAG_BIRTH_SCENE;
                             brpBirth0024abd0();
                             H_Fade_FadeOut();
                             H_Fade_SetType(2);
@@ -519,12 +520,12 @@ void brpSeqUpdate(void)
                 if (brpBirth0024b9e0() == 0) {
                     nmMesWindowOpenCurrent((void*)brRes002347e0());
                     switch (work->rewardKind) {
-                    case 0:
+                    case BRPSEQ_REWARD_EVOLVE:
                         nmMesWindowSetCurrentString(0, datPersonaGetRow(work->personaId));
                         nmMesWindowSetCurrentString(1, datPersonaGetRow(work->evolvePersonaId));
                         nmMesWindowRequestCurrentMessage(0xb);
                         break;
-                    case 1:
+                    case BRPSEQ_REWARD_GIFT:
                         switch (datGetItemCategory(work->giftItemId)) {
                         case 0:
                         case 1:
@@ -555,7 +556,7 @@ void brpSeqUpdate(void)
             case 5:
                 if (brpBirth0024b9e0() == 0) {
                     func_0024ac90();
-                    work->flags &= ~0x40u;
+                    work->flags &= ~BRPSEQ_FLAG_BIRTH_SCENE;
                     func_002798f0();
                     func_00276b10();
                     brLvpnlEnableDrawing();
@@ -569,7 +570,7 @@ void brpSeqUpdate(void)
                 break;
             }
             break;
-        case 4:
+        case BRPSEQ_STATE_SKILL_CHANGE:
             switch (work->changeStep) {
             case 0:
                 nmMesWindowUpdateCurrent(1);
@@ -612,7 +613,7 @@ void brpSeqUpdate(void)
             }
             break;
         }
-        if ((work->flags & 0x40) != 0) {
+        if ((work->flags & BRPSEQ_FLAG_BIRTH_SCENE) != 0) {
             func_0024adf0();
         }
     }
@@ -631,7 +632,7 @@ void brpSeqUpdate(void)
 void brpSeqDrawBirthScene(void)
 {
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
-    if ((gBrpSeqWork->flags & 0x40) != 0) {
+    if ((gBrpSeqWork->flags & BRPSEQ_FLAG_BIRTH_SCENE) != 0) {
         func_0024b8a0();
     }
 }
@@ -653,11 +654,11 @@ void brpSeqNextStage(void)
     {
         switch (state)
         {
-        case 2:
+        case BRPSEQ_STATE_STAT_GAINS:
             value = work->pendingSkillCount;
             if (value == 0)
             {
-                state = 3;
+                state = BRPSEQ_STATE_SKILL_LEARN;
                 break;
             }
             if (value != 0)
@@ -665,27 +666,27 @@ void brpSeqNextStage(void)
                 brpSeqStartSkillLearn();
                 return;
             }
-            state = 3;
+            state = BRPSEQ_STATE_SKILL_LEARN;
             break;
-        case 3:
+        case BRPSEQ_STATE_SKILL_LEARN:
             brpSeqCommitSkillListChecked();
             brpSeqRollSkillChange();
-            if ((work->flags & 0x20) != 0)
+            if ((work->flags & BRPSEQ_FLAG_SKILL_CHANGE) != 0)
             {
                 brpSeqStartSkillChangePrompt();
                 return;
             }
-            state = 4;
+            state = BRPSEQ_STATE_SKILL_CHANGE;
             break;
-        case 4:
-            if ((work->flags & 0x10) != 0)
+        case BRPSEQ_STATE_SKILL_CHANGE:
+            if ((work->flags & BRPSEQ_FLAG_BIRTH_REWARD) != 0)
             {
                 brpSeq00273c70();
                 return;
             }
-            state = 5;
+            state = BRPSEQ_STATE_BIRTH;
             break;
-        case 5:
+        case BRPSEQ_STATE_BIRTH:
             brpSeqApplyReward();
             brpSeqFinish();
             return;
@@ -704,9 +705,9 @@ void brpSeqFinish(void)
 
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
-    K_ASSERT((~work->flags & 2) != 0, 0x3a8);
-    work->state = 6;
-    work->flags &= ~1u;
+    K_ASSERT((~work->flags & BRPSEQ_FLAG_UNUSED_2) != 0, 0x3a8);
+    work->state = BRPSEQ_STATE_DONE;
+    work->flags &= ~BRPSEQ_FLAG_RUNNING;
 }
 
 /* Gives the birth reward once accepted: flag 8 adds the gift equipment or one more of the gift item (capped at
@@ -719,7 +720,7 @@ void brpSeqApplyReward(void)
 
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
-    if ((work->flags & 8) != 0)
+    if ((work->flags & BRPSEQ_FLAG_GIFT_PENDING) != 0)
     {
         switch (datGetItemCategory(work->giftItemId))
         {
@@ -736,9 +737,9 @@ void brpSeqApplyReward(void)
             datSetItemCount(PC_HERO, (s16)work->giftItemId, (u16)exp);
             break;
         }
-        work->flags &= ~8u;
+        work->flags &= ~BRPSEQ_FLAG_GIFT_PENDING;
     }
-    if ((work->flags & 4) != 0)
+    if ((work->flags & BRPSEQ_FLAG_EVOLVE_PENDING) != 0)
         func_00274030();
 }
 
@@ -756,7 +757,7 @@ void brpSeqStartStatGains(void)
     nmMesWindowRequestCurrentMessage(1);
     sdkSndStartStream(1, 0, 8, 1);
     work->statStep = 0;
-    work->state = 2;
+    work->state = BRPSEQ_STATE_STAT_GAINS;
 }
 
 // FUN_00273c00
@@ -769,7 +770,7 @@ void brpSeqStartSkillLearn(void)
     func_00279750();
     sdkSndStartStream(1, 0, 8, 2);
     work->skillStep = 0;
-    work->state = 3;
+    work->state = BRPSEQ_STATE_SKILL_LEARN;
 }
 
 // FUN_00273c70
@@ -780,7 +781,7 @@ void brpSeq00273c70(void)
 
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
-    work->flags &= ~0x10u;
+    work->flags &= ~BRPSEQ_FLAG_BIRTH_REWARD;
     K_ASSERT((~work->unitId & 1) != 0, 0x3ef);
     name = datPersonaGetRow(work->personaId);
     nmMesWindowSetCurrentString(0, name);
@@ -789,7 +790,7 @@ void brpSeq00273c70(void)
     nmMesWindowSetCurrentDefaultChoice(0);
     sdkSndStartStream(1, 0, 8, 4);
     work->birthStep = 0;
-    work->state = 5;
+    work->state = BRPSEQ_STATE_BIRTH;
 }
 
 // FUN_00273D50
@@ -803,9 +804,9 @@ void brpSeqStartSkillChangePrompt(void)
     nmMesWindowSetCurrentString(1, gSkillNameTable[work->oldSkillId]);
     nmMesWindowRequestCurrentMessage(0xd);
     nmMesWindowQueueCurrentChoice(9);
-    work->flags &= ~0x20u;
+    work->flags &= ~BRPSEQ_FLAG_SKILL_CHANGE;
     work->changeStep = 0;
-    work->state = 4;
+    work->state = BRPSEQ_STATE_SKILL_CHANGE;
 }
 
 // FUN_00273e10
@@ -893,7 +894,7 @@ void func_00274030(void)
     datPersonaAddHeroPersona(work->evolvePersonaId);
     currentPersona = datPersonaGetHeroPersonaById(work->personaId);
     FUN_00176d10(datPersonaGetHeroPersonaById(work->evolvePersonaId), currentPersona);
-    work->flags &= ~4u;
+    work->flags &= ~BRPSEQ_FLAG_EVOLVE_PENDING;
 }
 
 // FUN_00274100
@@ -915,7 +916,7 @@ void brpSeqFinishSkillLearn(void)
         func_00279750();
         sdkSndStartStream(1, 0, 8, 2);
         work->skillStep = 0;
-        work->state = 3;
+        work->state = BRPSEQ_STATE_SKILL_LEARN;
     }
     else
         brpSeqNextStage();
@@ -960,9 +961,9 @@ u32 func_002741f0(void)
     {
         entry = &work->growthTable->skills[i];
         kind = entry->type;
-        if (kind == 0)
+        if (kind == PERSONA_LEARN_END)
             break;
-        if (entry->level <= levelDiff && kind == 4)
+        if (entry->level <= levelDiff && kind == PERSONA_LEARN_BIRTH)
             return 1;
     }
     return 0;
@@ -1003,17 +1004,17 @@ void func_002743e0(void *destination, s32 *count)
         kind = growth->type;
         switch (kind)
         {
-        case 2:
+        case PERSONA_LEARN_UNUSED_2:
             K_ASSERT(0, 0x4bc);
             break;
-        case 0:
-        case 4:
+        case PERSONA_LEARN_END:
+        case PERSONA_LEARN_BIRTH:
             break;
-        case 1:
+        case PERSONA_LEARN_SKILL:
             K_ASSERT(outCount < 16, 0x4c4);
             ((u16 *)destination)[outCount++] = growth->skillId;
             break;
-        case 3:
+        case PERSONA_LEARN_UNUSED_3:
             K_ASSERT(0, 0x4cc);
             break;
         default:
@@ -1148,7 +1149,7 @@ void brpSeqRollSkillChange(void)
             work->oldSkillId = oldSkill;
             work->newSkillId = newSkill;
             work->swapMode = 0;
-            work->flags |= 0x20;
+            work->flags |= BRPSEQ_FLAG_SKILL_CHANGE;
             return;
         case 1:
             count = 0;
@@ -1255,7 +1256,7 @@ void brpSeqRollSkillChange(void)
             work->oldSkillId = oldSkill;
             work->newSkillId = newSkill;
             work->swapMode = 1;
-            work->flags |= 0x20;
+            work->flags |= BRPSEQ_FLAG_SKILL_CHANGE;
             return;
         }
     }
@@ -1375,11 +1376,11 @@ s32 brpSeqCountSkillsToLearn(void)
         s32 idx = work->nextGrowthIndex + (u32)i;
         entry = &work->growthTable->skills[idx];
         kind = entry->type;
-        if (kind == 0)
+        if (kind == PERSONA_LEARN_END)
             break;
-        if (kind == 4)
+        if (kind == PERSONA_LEARN_BIRTH)
             continue;
-        if (kind != 1)
+        if (kind != PERSONA_LEARN_SKILL)
         {
             K_ASSERT(0, 0x612);
             continue;
@@ -1433,9 +1434,9 @@ DatPersonaLearnEntry* brpSeqGetLearnEntry(s32 index)
         recordIndex = work->nextGrowthIndex + slot;
         entry = &work->growthTable->skills[recordIndex];
         kind = entry->type;
-        if (kind != 4)
+        if (kind != PERSONA_LEARN_BIRTH)
         {
-            if (kind != 1)
+            if (kind != PERSONA_LEARN_SKILL)
             {
                 K_Assert("brp_seq.c", 0x644);
             }
@@ -1493,14 +1494,14 @@ s32 brpSeqCountUpcomingSkills(void)
     {
         s32 idx = work->nextGrowthIndex + slot;
         entry = &work->growthTable->skills[idx];
-        if (entry->type == 0)
+        if (entry->type == PERSONA_LEARN_END)
             break;
         switch (entry->type)
         {
         default:
             K_Assert("brp_seq.c", 0x686);
             break;
-        case 1:
+        case PERSONA_LEARN_SKILL:
             if (remaining < (s32)entry->level)
             {
                 for (i = 0; i < skillCount; i++)
@@ -1512,7 +1513,7 @@ s32 brpSeqCountUpcomingSkills(void)
                     unavailable++;
             }
             break;
-        case 4:
+        case PERSONA_LEARN_BIRTH:
             break;
         }
         slot++;
@@ -1526,7 +1527,7 @@ s32 brpSeqCountUpcomingSkills(void)
 u32 func_00275370(void)
 {
     OP_MATCH_ASSERT(gBrpSeqWork != NULL, 0xb0);
-    return gBrpSeqWork->flags & 0x100;
+    return gBrpSeqWork->flags & BRPSEQ_FLAG_PORTRAIT_PENDING;
 }
 
 // FUN_002753c0
@@ -1539,7 +1540,7 @@ void brpSeqStartLevelUpMessage(void)
     nmMesWindowSetCurrentString(0, datPersonaGetRow(work->personaId));
     nmMesWindowRequestCurrentMessage(0);
     work->subState = 0;
-    work->state = 1;
+    work->state = BRPSEQ_STATE_LEVEL_UP_MESSAGE;
 }
 
 // FUN_00275440

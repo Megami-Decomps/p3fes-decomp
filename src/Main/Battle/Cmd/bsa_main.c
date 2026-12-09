@@ -17,6 +17,7 @@
 #include "Main/Battle/Data/datCalcAffinity.h"
 #include "h_snd.h"
 #include "GameIds/elementIds.h"
+#include "frFontIds.h"
 
 
 void FUN_0017b1e0(u32 id);
@@ -98,16 +99,16 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
 
     /* Refresh the selected enemy ID for the analyze tracker. */
     FUN_0017b1e0(unit->datUnit->id);
-    frFontSetFlagBits(1);
-    frFontClearFlagBits(2);
+    frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+    frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     {
         FrFontLineLayout* resource;
 
         resource = frFontCreateTextList(
             gDatCharNames[work->voice.enemyId].text,
             2, 6, 0, NULL);
-        frFontClearFlagBits(1);
-        frFontSetFlagBits(2);
+        frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+        frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
         frFontSetListColor(resource, 0xffffffffu);
         frFontSetLinePosition(resource, 0xa10, 0x268);
         frFontSetListDepth(resource, 0.0f);
@@ -302,8 +303,8 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
         break;
     case 1:
         if ((~work->voice.flags & BSA_FLAG_RESOURCE) != 0) {
-            frFontSetFlagBits(1);
-            frFontClearFlagBits(2);
+            frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+            frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
             for (skillTextIndex = 0; skillTextIndex < work->voice.count; skillTextIndex++) {
                 skillName = frFontCreateTextList(
                     datCalcGetSkillName(skills[skillTextIndex]), 2, 6, 0, NULL);
@@ -314,8 +315,8 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
                 nameEntry = &work->voice.entries[skillTextIndex];
                 *nameEntry = skillName;
             }
-            frFontClearFlagBits(1);
-            frFontSetFlagBits(2);
+            frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
+            frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
         } else {
             for (lockedIndex = 0; lockedIndex < 8; lockedIndex++) {
                 image = bpTexGetFrame(analyzeAtlas, 0x32);
